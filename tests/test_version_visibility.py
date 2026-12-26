@@ -177,7 +177,7 @@ def test_KRITIK_CHANGELOG_guncel_surumleri_ICERIR():
 
 
 def test_KRITIK_F7_pre_commit_kancasi_CI_ile_BIREBIR_kanal_basligi():
-    """🔴 F7/BLD-3 (denetim 2026-08-24): pre-commit `scripts/check_changelog_surum.py` ham
+    """🔴 F7/BLD-3 (denetim 2026-08-24): pre-commit `tools/ci/check_changelog_surum.py` ham
     `s not in metin` (substring) yapıyordu; CI (yukarıdaki `test_KRITIK_CHANGELOG_guncel_surumleri`)
     2026-08-23'te kanal-başlıklı regex'e sertleştirildi. Betiğin KENDİ docstring'i 'mantık test ile
     BİREBİR aynı tutulur' der — ama ayrışmıştı. Sonuç: cross-kanal bir sürüm (ör. backend, mevcut
@@ -186,7 +186,7 @@ def test_KRITIK_F7_pre_commit_kancasi_CI_ile_BIREBIR_kanal_basligi():
     sebebi — kaybolur). Betik, CI ile AYNI kanal-başlıklı kontrolü yapmalı."""
     import sys as _sys
 
-    _sys.path.insert(0, str(KOK / "scripts"))
+    _sys.path.insert(0, str(KOK / "tools" / "ci"))
     import importlib
 
     mod = importlib.import_module("check_changelog_surum")

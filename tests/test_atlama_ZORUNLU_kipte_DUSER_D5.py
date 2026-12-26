@@ -3,7 +3,7 @@
 
 🔴 ÖLÇÜLEN DURUM (K5-F envanteri, HEAD 7f8f57c9): `tests/` içinde 481 atlama yeri; eser yokluğuna bağlı olanların çoğu (dosya / dizin
 `.exists()`, `shutil.which`, `find_spec`, `importorskip`, ürünün model çözücüsü) `capraz` kanalının DIŞINDAYDI. Yayın öncesi süit
-(`scripts/yayin_oncesi_suit.ps1`) `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1` ile koşar; bu bayraklar düz `skipif` /
+(`tools/release/yayin_oncesi_suit.ps1`) `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1` ile koşar; bu bayraklar düz `skipif` /
 `pytest.skip` / `importorskip`i GÖREMEZ → eser eksik makinede kapılar sessizce atlanır, süit YEŞİL biter (ölçüldü: ör. `apps/ui/src`
 gizli + ZORUNLU=1 → 54 skipped, varsayılanla birebir). D4.04 / D4.09 / D5.48 tek tek dönüştürmüştü; bu kapı SINIFI kilitler.
 

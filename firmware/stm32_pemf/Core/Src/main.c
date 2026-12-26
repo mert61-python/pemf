@@ -181,7 +181,7 @@
  *
  * SEBEP: proje `-specs=nano.specs` (newlib-nano) ile bağlanıyor ve newlib-nano'da
  * `printf` ailesinin FLOAT dönüşümü VARSAYILAN OLARAK BAĞLANMAZ. `-u _printf_float`
- * bayrağı ne `.cproject`te ne de `scripts/firmware_derle.py`de vardı. Sonuç:
+ * bayrağı ne `.cproject`te ne de `tools/build/firmware_derle.py`de vardı. Sonuç:
  * `snprintf(..., "%.3f", x)` o dönüşüm için HİÇBİR ŞEY basmaz — hata da vermez.
  *
  * Yani hatta giden satır şuydu:
@@ -199,7 +199,7 @@
  * Ölçülen maliyet: ~13,8 KB flash (2 MB'ın %0,7'si).
  *
  * Kapılar: `tests/test_stm_printf_float_kapisi.py` (kaynak) +
- * `scripts/firmware_derle.py` (bağlanan ELF'te sembolü ARAR, yoksa derleme DÜŞER).
+ * `tools/build/firmware_derle.py` (bağlanan ELF'te sembolü ARAR, yoksa derleme DÜŞER).
  * ⚠️ Bu yüzden derleme betiğine `-u _printf_float` EKLENMEZ: eklenirse betik kendi
  * sağladığı bayrağı doğrulamış olur ve CubeIDE'nin ürettiği ikiliyi ölçmez.
  */
@@ -1236,7 +1236,7 @@ int main(void) {
    * Paket boyu sizeof'tan; revizyon PEMF_PROTOKOL_REV'den — ikisi de ELLE YAZILMAZ. Kimlik yanıtı (STM_ID) bu satırın
    * GÖVDESİNİ yankılar (aşağıda, ana döngü) → sürüm dizesi tek yerde. */
   /* Y80 (YH D7, 2026-10-22): sürüm dizesi 2026-09'dan beri `DDS v2.3`tü ve HİÇ artırılmadı — 120 ve 121 baytlık imajlar aynı
-   * sürümü bastı (tezgâh 2026-10-14). Yayın adayı → `DDS v2.4`. Simülatör (tools/stm32_simulator.py) ve firmware README'si
+   * sürümü bastı (tezgâh 2026-10-14). Yayın adayı → `DDS v2.4`. Simülatör (tools/dev/stm32_simulator.py) ve firmware README'si
    * AYNI sürümü yazar (kapı: tests/test_YH_D7_firmware_surum_dizesi_Y80.py). Bir sonraki firmware yayınında YİNE artırın.
    * Y285 (sahip 2026-11-13): `DDS v2.6` — kayıp MLX90393 çalışırken 2 sn'de bir yeniden aranır (`pemf_sensor.c`); protokol / paket AYNI.
    * T2D-3 (Tezgâh-2, 2026-10-23): `DDS v2.5` — açılışta I2C hat kurtarması (yazılım reset'inden sonra MLX90393 kaybolmasın);
@@ -1253,7 +1253,7 @@ int main(void) {
                  (unsigned)NUM_COILS,
                  /* ⚠️ KIP DIZESI DE MASKEDEN TURER: elle yazilan etiket 2026-09-11 karma
                   * yapilandirmasinda YALAN soylerdi. Banner, flash sonrasi TEK dogrulama
-                  * noktasidir (scripts/stm_firmware_kimligi.py bu satiri okur) — maske de
+                  * noktasidir (tools/dev/stm_firmware_kimligi.py bu satiri okur) — maske de
                   * basilir ki hangi bobinin hangi kiple surulecegi UART'tan GORUNSUN. */
                  (PEMF_BOBIN_UNIPOLAR_MASKESI == 0x00U) ? "SYM-BIPOLAR"
                  : (PEMF_BOBIN_UNIPOLAR_MASKESI == ((1U << NUM_COILS) - 1U))

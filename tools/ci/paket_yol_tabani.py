@@ -13,7 +13,7 @@ KULLANIM
     python tools/ci/paket_yol_tabani.py modeller                                       # yalnız model zip tarifleri (zip gerekmez)
 
 Bağımlılık yok (stdlib). Taban yalnız `guncelle` ile ve BİLİNÇLİ yazılır (fark commit'te görünür). Kapılar:
-tests/test_C0_paket_yol_tabani_BIREBIR.py · tests/test_C0_baslatici_SOZLESME_listesi.py · scripts/katmanli_yayin_hazirla.ps1 (adım 0d).
+tests/test_C0_paket_yol_tabani_BIREBIR.py · tests/test_C0_baslatici_SOZLESME_listesi.py · tools/release/katmanli_yayin_hazirla.ps1 (adım 0d).
 """
 
 from __future__ import annotations
@@ -33,9 +33,9 @@ KATMAN_ZIPLERI = {"app": "base-app.zip", "deps": "base-deps.zip"}
 
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "build_tools" / "make_model_zip.py").is_file():
+        if (aday / "pyproject.toml").is_file() and (aday / "tools" / "build" / "make_model_zip.py").is_file():
             return aday
-    raise RuntimeError(f"depo kökü bulunamadı ({bas}): pyproject.toml + build_tools/make_model_zip.py işareti yok")
+    raise RuntimeError(f"depo kökü bulunamadı ({bas}): pyproject.toml + tools/build/make_model_zip.py işareti yok")
 
 
 KOK = _depo_koku(Path(__file__).resolve())
@@ -51,13 +51,13 @@ def zip_yollari(zip_yolu: Path) -> list[str]:
 def katmanlari_oku(paket_dizini: Path) -> dict[str, list[str]]:
     eksik = [ad for ad in KATMAN_ZIPLERI.values() if not (paket_dizini / ad).is_file()]
     if eksik:
-        raise FileNotFoundError(f"paket dizininde {eksik} yok ({paket_dizini}) — önce build_tools/make_base_zip.py")
+        raise FileNotFoundError(f"paket dizininde {eksik} yok ({paket_dizini}) — önce tools/build/make_base_zip.py")
     return {k: zip_yollari(paket_dizini / ad) for k, ad in KATMAN_ZIPLERI.items()}
 
 
 def model_tarifleri(kok: Path = KOK) -> dict[str, list[str]]:
     """Model zip'lerinin yol listesi — tek kaynak `make_model_zip.py` tabloları (`ai_models/<rel>`; zip'i üreten aynı eşleme)."""
-    tanim = importlib.util.spec_from_file_location("_c0_make_model_zip", kok / "build_tools" / "make_model_zip.py")
+    tanim = importlib.util.spec_from_file_location("_c0_make_model_zip", kok / "tools" / "build" / "make_model_zip.py")
     mmz = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(mmz)
     return {

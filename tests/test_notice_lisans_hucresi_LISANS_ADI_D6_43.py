@@ -4,7 +4,7 @@
 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28 — guii `assets/release/base-deps.zip` YALNIZ OKUNARAK, 100 METADATA):
   · `THIRD_PARTY_LICENSES.md` Python tablosunda 7 hücre lisans adı değildi: cycler "Copyright (c) 2015, matplotlib project",
     kiwisolver "=========================", matplotlib "License agreement for …", numpy / scipy "Copyright (c) …",
-    python-dateutil "Dual License", scikit-image "Files: *". İki kök neden (`scripts/lisans_envanteri_uret.py` `metadata_lisansi`):
+    python-dateutil "Dual License", scikit-image "Files: *". İki kök neden (`tools/release/lisans_envanteri_uret.py` `metadata_lisansi`):
     (1) `License:` alanının İLK SATIRI sınıflandırıcıdan ÖNCE geliyordu; (2) başlık yalnız ilk 80 satırda taranıyordu — lisans
     METNİNİ `License:` alanına koyan paketlerin sınıflandırıcısı 82.–981. satırdadır (numpy 981). Aynı `[:80]` sınırı
     `kopyleft_metadata_mu`'da da vardı: uzun lisans metninin ardındaki GPL sınıflandırıcısı kopyleft kapısına GÖRÜNMEZDİ.
@@ -96,7 +96,7 @@ def _sahte_paket(tmp_path: Path, fikstur: dict[str, str]) -> Path:
 
 
 def test_KRITIK_uretec_lisans_hucresini_LISANS_ADI_uretir(tmp_path):
-    from scripts import lisans_envanteri_uret as uretec
+    from tools.release import lisans_envanteri_uret as uretec
 
     tablo = uretec.paket_lisanslari(_sahte_paket(tmp_path, FIKSTUR))
     assert len(tablo) == len(FIKSTUR), f"aparat: sahte paketten {len(tablo)} METADATA okundu"
@@ -110,7 +110,7 @@ def test_KRITIK_uretec_lisans_hucresini_LISANS_ADI_uretir(tmp_path):
 
 
 def test_KRITIK_kopyleft_kapisi_UZUN_lisans_metninin_ARDINI_gorur():
-    from scripts import lisans_envanteri_uret as uretec
+    from tools.release import lisans_envanteri_uret as uretec
 
     meta = _meta("gizli", "1.0", ["Copyright (c) 2024 Ornek"], ["GNU General Public License v3 (GPLv3)"], uzun=120)
     assert uretec.kopyleft_metadata_mu(meta), (

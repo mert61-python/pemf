@@ -3,11 +3,11 @@
 """INC-A-51 (1) (Y693 · erken inceleme E:G5b-5c BI-2) — jest kapıları apps/ui DIŞINDAKİ depo dosyalarını da okuyor; frontend-ci yol süzgeci görmüyordu.
 
 Örnek: INC-E-34 / INC-E-38 kapıları (`i18n/__tests__/ayarlarYolu.ts`) sunucu kataloğunu (`apps/backend/i18n`), site kataloğunu (`apps/web/src/i18n`)
-ve destek belgelerini (`docs/RUNBOOK.md`, `moduller/README.md`) okur; K-2 / kritik anahtar kapıları kök `i18n/` ve `scripts/i18n/` okur. Bu dosyaları
-YALNIZ değiştiren commit frontend-ci'yi tetiklemiyordu ve `scripts/ci_durum.py alan_degisti()` yalnız sözleşmedeki `yollar`a baktığı için yayın CI
+ve destek belgelerini (`docs/RUNBOOK.md`, `moduller/README.md`) okur; K-2 / kritik anahtar kapıları kök `i18n/` ve `tools/i18n/` okur. Bu dosyaları
+YALNIZ değiştiren commit frontend-ci'yi tetiklemiyordu ve `tools/ci/ci_durum.py alan_degisti()` yalnız sözleşmedeki `yollar`a baktığı için yayın CI
 kapısı eski yeşili geçerli sayıyordu → uçta jest kırmızıyken "yeşil". GI3 kapısı (`test_GI3_GBC3_…`) yalnız iş adımlarını ve jest.config.js'i görür.
 KAPI: jest test / yardımcı dosyalarının (yorumlar atılmış KOD içinde, dosya okuyan dosyalarda) andığı her depo yolu frontend.yml push + pull_request
-`paths` süzgecinde VE `scripts/ci_sozlesmesi.json` frontend `yollar` listesinde kapsanır; üç liste aynı.
+`paths` süzgecinde VE `tools/ci/ci_sozlesmesi.json` frontend `yollar` listesinde kapsanır; üç liste aynı.
 """
 
 from __future__ import annotations
@@ -20,12 +20,12 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[1]
 UI_SRC = KOK / "apps" / "ui" / "src"
 IS_AKISI = KOK / ".github" / "workflows" / "frontend.yml"
-SOZLESME = KOK / "scripts" / "ci_sozlesmesi.json"
+SOZLESME = KOK / "tools" / "ci" / "ci_sozlesmesi.json"
 
 _YORUM = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 _OKUR = re.compile(r"readFileSync|readdirSync|existsSync")
 _DEPO_YOLU = re.compile(
-    r"""["'`]((?:\.\./)*(?:apps/(?:backend|web)|docs|moduller|scripts|tests|i18n|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
+    r"""["'`]((?:\.\./)*(?:apps/(?:backend|web)|docs|moduller|tools|tests|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
 )
 #: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../backend/i18n/tr.json")` — `apps/` öneki yok, `readFileSync` de yok).
 _GORELI_YOL = re.compile(r"""["'`]((?:\.\./)+[^"'`\s]+)["'`]""")
@@ -80,22 +80,26 @@ def _jest_kaynaklari() -> dict[str, str]:
 def test_tarayici_kendi_ornekleri():
     ornek = {
         "a.test.ts": 'const K = path.join(KOK, "apps/backend/i18n", "tr.json"); fs.readFileSync(K);',
-        "b.test.ts": '// "docs/YORUMDA.md" sayılmaz\nfs.readFileSync(path.resolve(__dirname, "../../../../../scripts/i18n/x.cjs"));',
+        "b.test.ts": '// "docs/YORUMDA.md" sayılmaz\nfs.readFileSync(path.resolve(__dirname, "../../../../../tools/i18n/x.cjs"));',
         "c.test.ts": 'expect("docs/OKUMAYAN.md").toBeTruthy();',
     }
-    assert jest_okudugu_depo_yollari(ornek) == {"apps/backend/i18n": {"a.test.ts"}, "scripts/i18n/x.cjs": {"b.test.ts"}}
+    assert jest_okudugu_depo_yollari(ornek) == {"apps/backend/i18n": {"a.test.ts"}, "tools/i18n/x.cjs": {"b.test.ts"}}
     # INC-A-63 (TD-11): klasöre göreli `require` / `import` / `path.resolve` — `readFileSync` olmasa da.
     d = "apps/ui/src/hooks/__tests__/"
     goreli = {
         d
         + "e.test.ts": 'const k = require("../../../../backend/config/x.json"); jest.mock("../../services/apiClient");',
-        d + "f.test.ts": 'import kritik from "../../../../../i18n/kritik-anahtarlar.json";',
+        d + "f.test.ts": 'import kritik from "../../../../../tools/i18n/kritik-anahtarlar.json";',
     }
     assert jest_okudugu_depo_yollari(goreli) == {
         "apps/backend/config/x.json": {d + "e.test.ts"},
-        "i18n/kritik-anahtarlar.json": {d + "f.test.ts"},
+        "tools/i18n/kritik-anahtarlar.json": {d + "f.test.ts"},
     }
-    assert _kapsar("i18n/**", "i18n") and _kapsar("i18n/**", "i18n/kapsam.json") and not _kapsar("i18n/**", "i18nx")
+    assert (
+        _kapsar("tools/i18n/**", "tools/i18n")
+        and _kapsar("tools/i18n/**", "tools/i18n/kapsam.json")
+        and not _kapsar("tools/i18n/**", "tools/i18nx")
+    )
     assert _kapsar("docs/RUNBOOK.md", "docs/RUNBOOK.md") and not _kapsar("docs/RUNBOOK.md", "docs")
 
 
@@ -121,7 +125,6 @@ def test_INC_A51_yollari_acikca_listede():
         "apps/web/src/i18n/**",
         "docs/RUNBOOK.md",
         "moduller/README.md",
-        "i18n/**",
-        "scripts/i18n/**",
+        "tools/i18n/**",
     ):
         assert y in yollar, y

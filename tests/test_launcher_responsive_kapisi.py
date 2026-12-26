@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """BAŞLATICI YERLEŞİM/ERİŞİLEBİLİRLİK KAPISI  [L, 2026-09-04 responsive denetimi].
 
-ÖLÇÜLEN DURUM (headless Edge + CDP ile, `scripts/responsive_kapisi.py`):
+ÖLÇÜLEN DURUM (headless Edge + CDP ile, `tools/ci/responsive_kapisi.py`):
   · 700×540'lık ASGARİ pencerede `login`, `select`, `ready` ve `error` ekranlarının başlığı üst
     şeridin ALTINDA kalıyordu (ilk içerik üstü 13-56 px < header altı 75 px) ve KAYDIRMAYLA DA
     ULAŞILAMIYORDU: `main { justify-content: center }` taşan içeriği iki uçtan birden kırpar.
@@ -178,7 +178,7 @@ def _responsive_kapisi():
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "responsive_kapisi_inc_c16", _KOK / "scripts" / "responsive_kapisi.py"
+        "responsive_kapisi_inc_c16", _KOK / "tools" / "ci" / "responsive_kapisi.py"
     )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

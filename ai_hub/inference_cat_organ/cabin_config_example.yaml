@@ -29,7 +29,7 @@
 #    Kapi: tests/test_kabin_config_65x50x50.py (dosya adi tarihce; olculer guncel).
 #
 # BASILI ISARET: ai_hub/PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.pdf (%100 olcekte bas, cetvelle dogrula)
-#   — uretim: scripts/kabin_marker_a4.py. Kilavuz: ai_hub/KABIN_KURULUM_KILAVUZU.md
+#   — uretim: tools/dev/kabin_marker_a4.py. Kilavuz: ai_hub/KABIN_KURULUM_KILAVUZU.md
 # =============================================================================
 
 

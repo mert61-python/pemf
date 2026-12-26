@@ -8,7 +8,7 @@ aynısı tam tersi için de geçerli."*
 
 Bu modül **yalnız KARAR verir**; indirme/yakma/kurma yapmaz. Sebebi: karar mantığı
 donanımsız, ağsız, tek başına sınanabilsin. Yan etkiler `firmware_manager` ve
-`scripts/stm_yak.py` tarafında.
+`tools/dev/stm_yak.py` tarafında.
 
 ═══════════════════════════════════════════════════════════════════════════════
 ÜÇ DURUMLU KARAR — bu depoda ZORUNLU kalıp

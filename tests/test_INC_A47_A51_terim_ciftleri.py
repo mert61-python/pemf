@@ -5,8 +5,8 @@
 (1) Kabin kalibrasyonu metinleri "altlık → riser", "örnek tabanı → sample base" diyor; sözlükte yoktu → başka bir metin "stand / base plate"
     derse K-4 yakalamazdı. (2) Ev sahibi "hayvanlarınızın bilgileri" iki şeritte iki EN karşılık taşıyordu ("your animals' information" E ·
     "Your animals' details." A) → TEK karşılık "your animals' information" (E'nin veri erişim cümlesiyle aynı), A'nın sayfa alt başlığı ona uydu.
-KAPI: üç çift `i18n/terimler.json`'da · arayüz kataloğu K-4'e uyar (TR'de terim geçen her anahtarın EN'inde karşılık) · K-4 bu çiftlerde sapmayı
-YAKALAR (karşıt örnek) · `i18n/KURALLAR.md` §6 özet satırı aynı çiftleri söyler.
+KAPI: üç çift `tools/i18n/terimler.json`'da · arayüz kataloğu K-4'e uyar (TR'de terim geçen her anahtarın EN'inde karşılık) · K-4 bu çiftlerde sapmayı
+YAKALAR (karşıt örnek) · `tools/i18n/KURALLAR.md` §6 özet satırı aynı çiftleri söyler.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ _spec = importlib.util.spec_from_file_location("_k4_kapisi", KOK / "tests" / "te
 _k4 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_k4)
 ihlaller = _k4.ihlaller  # K-4 kapısının KENDİ işlevi (kural kopyalanmaz)
-SOZLUK = json.loads((KOK / "i18n" / "terimler.json").read_text(encoding="utf-8"))
+SOZLUK = json.loads((KOK / "tools" / "i18n" / "terimler.json").read_text(encoding="utf-8"))
 CIFTLER = {
     "altl[ıi]": "riser",
     "örnek taban": "sample base",
@@ -55,7 +55,7 @@ def test_KARSIT_K4_ciftlerde_sapmayi_YAKALAR():
 
 
 def test_kurallar_belgesi_ozeti_ayni_ciftleri_soyler():
-    metin = (KOK / "i18n" / "KURALLAR.md").read_text(encoding="utf-8")
+    metin = (KOK / "tools" / "i18n" / "KURALLAR.md").read_text(encoding="utf-8")
     bolum = metin.split("## 6. Terim sözlüğü", 1)[1].split("\n## ", 1)[0]
     for parca in (
         "Altlık → Riser",

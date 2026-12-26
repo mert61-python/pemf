@@ -12,7 +12,7 @@
 > ✅ **UYGULANDI — yeniden yazım BİTTİ ve sahada.** `launcher/` bir Tauri/Rust workspace:
 > `launcher/Cargo.toml` → `members = ["core", "app"]`, sürüm `[workspace.package] version`;
 > `launcher/core/src/` (auth.rs · backend.rs · install.rs · manifest.rs · verify.rs · …);
-> `launcher/app/tauri.conf.json`; tek kaynak `versions.json` `"launcher"` → `build_tools/sync_versions.ps1` (belgeye sürüm
+> `launcher/app/tauri.conf.json`; tek kaynak `versions.json` `"launcher"` → `tools/build/sync_versions.ps1` (belgeye sürüm
 > numarası YAZILMAZ — bayatlar; eşlik kapısı `manifest.rs::KRITIK_L12_surum_TEK_KAYNAKLA_tutarli`). CI
 > `.github/workflows/launcher.yml` `.exe` / `.dmg` / `.deb` / `.AppImage` / `.rpm` üretiyor.
 > Aşağısı kararın GEREKÇESİDİR — yapılacak iş değil.
@@ -101,8 +101,8 @@ Gömülseydi: kullanıcı aynı 2.1 GB'ı iki kez indirirdi ve profil ayrımı a
 **v1 formatı** ad-hoc platform anahtarları kullanıyordu: `base`, `base_linux`.
 ⚠️ **Bugünkü format bu DEĞİL** — canlı manifest v2'dir (aşağıdaki "canlı şema"ya bakın).
 O tasarımın bir kez ısırdığı kayda geçmişti (kaynak betik `pemf-app-packages/publish.ps1`
-**artık YOK**; depodaki tek yayın betiği `scripts/publish_release.ps1`, manifest üretimi
-`scripts/make_manifest.py` — aynı sınıf uyarı bugün o betiğin "Eksikleri mevcut manifest'ten
+**artık YOK**; depodaki tek yayın betiği `tools/release/publish_release.ps1`, manifest üretimi
+`tools/release/make_manifest.py` — aynı sınıf uyarı bugün o betiğin "Eksikleri mevcut manifest'ten
 TAŞI" bloğunda duruyor):
 
 > *"base-linux.zip … Eksikse Linux client sessizce Windows base.zip indirir → backend hiç çalışmaz."*

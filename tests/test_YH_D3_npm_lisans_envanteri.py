@@ -33,7 +33,7 @@ KILITLER = {
 
 
 def _uretec():
-    sys.path.insert(0, str(KOK / "scripts"))
+    sys.path.insert(0, str(KOK / "tools" / "release"))
     import lisans_envanteri_uret as l
 
     return l
@@ -52,7 +52,7 @@ def test_KRITIK_npm_bolumu_URETECIN_ciktisiyla_BIREBIR():
     beklenen = _uretec()._npm_bolumu().strip()
     assert beklenen, "üretici npm bölümü üretmedi (kilit dosyaları okunamadı)"
     assert _npm_bolumu_dosyada() == beklenen, (
-        "THIRD_PARTY_LICENSES.md npm bölümü kilit dosyalarıyla güncel DEĞİL → `python scripts/lisans_envanteri_uret.py` "
+        "THIRD_PARTY_LICENSES.md npm bölümü kilit dosyalarıyla güncel DEĞİL → `python tools/release/lisans_envanteri_uret.py` "
         "(base-deps.zip gerekir; yalnız npm bölümü değişiyorsa üretici çıktısı birebir yapıştırılabilir)"
     )
 

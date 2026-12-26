@@ -57,12 +57,12 @@ def test_KRITIK_version_info_versions_json_ile_AYNI():
 def test_KRITIK_build_backend_exe_sync_cagirir():
     """Canlı yayın yolu sync'i atlarsa dosya yine donar — çağrı build betiğinde olmalı
     (build_installer:104 / build_apk:33 deseniyle aynı; yorum satırı sayılmaz)."""
-    src = (KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8", errors="replace")
+    src = (KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8", errors="replace")
     kod = [s for s in src.splitlines() if not s.strip().startswith("#")]
     # ⚠️ İKİ ayrı iddia (mutasyon turu kendi zaafımı yakaladı: Warn-DİZESİNDEKİ
     # "sync_versions.ps1 yok..." geçişi tek-iddialı kapıyı kandırıyordu):
     #   (a) yol GERÇEKTEN sync_versions.ps1'e kuruluyor, (b) o değişken GERÇEKTEN çağrılıyor.
-    assert any(re.search(r'Join-Path .*build_tools\\+sync_versions\.ps1', s) for s in kod), (
+    assert any(re.search(r'Join-Path .*tools\\+build\\+sync_versions\.ps1', s) for s in kod), (
         "build_backend_exe.ps1 sync_versions yolunu kurmuyor — version_info.txt canlı yayın "
         "yolunda yine donar (bulgu [5.4])"
     )
@@ -83,7 +83,7 @@ def test_KARSIT_KANIT_sync_check_temiz_agacta_yesil():
             "-ExecutionPolicy",
             "Bypass",
             "-File",
-            str(KOK / "build_tools" / "sync_versions.ps1"),
+            str(KOK / "tools" / "build" / "sync_versions.ps1"),
             "-Check",
         ],
         capture_output=True,

@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """D0Ö.08 (B-10.21 · B-10.22) KAPISI — e2e araçlarının backend ALT SÜRECİ gerçek sisteme dokunamaz.
 
-ARIZA (DENETIM-10 B-10.21/B-10.22; plan orkestratör notu: onaysız sürüş sınıfı): `tools/e2e_smoke.py`
+ARIZA (DENETIM-10 B-10.21/B-10.22; plan orkestratör notu: onaysız sürüş sınıfı): `tools/dev/e2e_smoke.py`
 backend'i `PEMF_STM_PORT` VERMEDEN başlatıyordu → varsayılan COM10: gerçek kart takılıysa seans senaryosu
 bobin 1, 2, 7'ye %25 / 50 Hz paket gönderebilirdi. İki araç da GERÇEK ProgramData cihaz sırrını okuyup
 yazıyor, gömülü Supabase adresiyle üretim `devices` tablosuna e2e kaydı upsert ediyordu; E-stop
@@ -66,7 +66,7 @@ def _arac_ortami(ad: str, tmp_path: Path, monkeypatch) -> tuple[dict, Path]:
     # Koşucu/conftest dış ortamda null arka uç verir → araç onu MİRAS alıp kapıyı maskelerdi.
     monkeypatch.setenv("PYTHON_KEYRING_BACKEND", "keyring.backends.Windows.WinVaultKeyring")
     monkeypatch.setattr(sys, "path", list(sys.path))  # araç kökü eklerse test sonunda geri gelir
-    spec = importlib.util.spec_from_file_location(f"e2e_kapisi_{ad}", KOK / "tools" / f"{ad}.py")
+    spec = importlib.util.spec_from_file_location(f"e2e_kapisi_{ad}", KOK / "tools" / "dev" / f"{ad}.py")
     arac = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(arac)
     yakalanan = {}
@@ -114,7 +114,7 @@ def test_KRITIK_e2e_backend_ortami_GERCEK_sisteme_DOKUNAMAZ(ad, tmp_path, monkey
         f"{ad} backend'i üretim devices tablosuna e2e kaydı gönderebilir: SUPABASE_URL={env.get('SUPABASE_URL')!r}"
     )
     assert env.get("PEMF_CLOUD_PATIENT_SYNC") == "0", f"{ad}: hasta bulut senkronu açık kalabilir"
-    # Backend KAYNAKTAN koşar → `scripts/start_hotspot.ps1` bulunabilir; etkileşimli oturumda Mobile Hotspot açılırdı.
+    # Backend KAYNAKTAN koşar → `backend/server/scripts/start_hotspot.ps1` bulunabilir; etkileşimli oturumda Mobile Hotspot açılırdı.
     assert env.get("PEMF_HOTSPOT") == "0", (
         f"{ad}: backend hotspot başlatabilir: PEMF_HOTSPOT={env.get('PEMF_HOTSPOT')!r}"
     )
@@ -144,7 +144,7 @@ def test_KRITIK_e2e_backend_ortami_GERCEK_sisteme_DOKUNAMAZ(ad, tmp_path, monkey
 def test_e2e_backend_SUREC_AGACIYLA_kapatilir_mosquitto_yetim_kalmaz(monkeypatch):
     """2026-11-15: e2e_full'ün backend'i ESP açıkken mosquitto başlatır; yalnız `terminate()` onu YETİM bırakıp 1883'ü tutuyordu.
     Windows'ta `taskkill /T /F` System32 TAM yoluyla çağrılmalı."""
-    import tools.e2e_ortam as eo
+    import tools.dev.e2e_ortam as eo
 
     cagrilar = []
 

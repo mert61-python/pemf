@@ -2,7 +2,7 @@
 /**
  * UX-078 (Y562 karar 8, LİSTE-243-TAMAM) — giris.json kolu: ev sahibi profil kartı "akıllı teşhis" diyordu; uyarı "ön değerlendirmedir,
  * kesin tanı değildir". Tıbbi tanı iddiası YOK → "yapay zekâ ön değerlendirmesi" (EN "AI preliminary assessment"; terim A:G5-K
- * `i18n/terimler.json` "ön değerlendirme" ↔ "preliminary assessment", 'diagnosis' yazılmaz). Kart açıklaması + ekran okuyucu ipucu.
+ * `tools/i18n/terimler.json` "ön değerlendirme" ↔ "preliminary assessment", 'diagnosis' yazılmaz). Kart açıklaması + ekran okuyucu ipucu.
  * Menü / sayfa başlığı A:G5-K, ai.json B:G5-AI, başlatıcı C:G5-L, site YAPILMAZ.
  * ⚠️ MUTASYON: "teşhis" / "diagnosis" geri gelirse KIRMIZI.
  */

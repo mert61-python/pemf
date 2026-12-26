@@ -1130,7 +1130,7 @@ fn durdur_iste(url: &str, onay_govdesi: bool) -> DurdurDenemesi {
     }
 }
 
-/// LN L4 · O-13.1 ikizi (DALGA-1-KAPANIS §5 #3): durdurma yanıtının PEMF imzası — `scripts/pemf_teardown.ps1` ile AYNI: `status` ∈
+/// LN L4 · O-13.1 ikizi (DALGA-1-KAPANIS §5 #3): durdurma yanıtının PEMF imzası — `backend/server/scripts/pemf_teardown.ps1` ile AYNI: `status` ∈
 /// {success, partial, error} + `stmStopped` + `mqttResults` (`_emergency_stop_all` her yanıtta basar; kapanış ucu da aynı sözlüğü döner).
 /// Eskiden yalnız `confirmed` okunuyordu → aynı porttaki yabancı bir servis `{"confirmed":true}` dönerse "doğrulandı" sayılır, ACİL DURDUR
 /// yedeği ATLANIRDI. İmza tutmazsa `UcYok` → çağıran ACİL DURDUR ucuna düşer (gönderim yalnız ARTAR — Ö.4-Y8).

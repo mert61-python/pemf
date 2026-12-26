@@ -5,11 +5,11 @@
 F4 taşıması (`apps/backend/`) import köklerini kaydırdı ve ÜÇ giriş betiği ÖLMÜŞTÜ —
 açılışta `ModuleNotFoundError: No module named 'utils'`:
 
-  · `scripts/stm_firmware_kimligi.py`  ⚠️ ürünün KENDİ hata mesajının operatöre önerdiği
+  · `tools/dev/stm_firmware_kimligi.py`  ⚠️ ürünün KENDİ hata mesajının operatöre önerdiği
     tanılama betiği (`utils/stm32_kimlik.uyum_denetle`: *"Dogrulama: python
-    scripts/stm_firmware_kimligi.py"*) — firmware uyumsuzluğunda operatör ÇALIŞMAYAN bir
+    tools/dev/stm_firmware_kimligi.py"*) — firmware uyumsuzluğunda operatör ÇALIŞMAYAN bir
     komuta yönlendiriliyordu
-  · `build_tools/source_crypto.py` · `build_tools/encrypt_sources.py` (kod şifreleme zinciri)
+  · `tools/build/source_crypto.py` · `tools/build/encrypt_sources.py` (kod şifreleme zinciri)
 
 Ve `docker/Dockerfile.ai` altı satırda `COPY utils/...` diyordu; `utils/` artık kökte değil
 → **GPU AI imajı hiç derlenmiyordu** (build context `..`, bkz. `docker-compose.ai.yml`).
@@ -35,29 +35,29 @@ import pytest
 from utils.path_utils import kaynak_kokunu_bul
 
 KOK = kaynak_kokunu_bul(__file__)
-BETIK_DIZINLERI = ("scripts/", "tools/", "build_tools/")
+BETIK_DIZINLERI = ("tools/",)  # C5: eski scripts/ + build_tools/ + i18n/ onun altında
 KOSUCU = Path(__file__).with_name("onsoz_kosucu.py")
 
 #: MUAFİYET — (dosya, modül): GEREKÇE. ⚠️ Kaba dizin muafiyeti YASAK; dosya+modül çifti.
 MUAF: dict[tuple[str, str], str] = {}
 
 #: F4'te fonksiyon İÇİNDE ölen dört betiğin ölen import'u — her koşumda GERÇEKTEN denetlenmeli.
-#: D0Ö.19 ek-2 (tur 5): her BETIK_DIZINLERI dizininden en az bir çift + `ai_hub` — yalnız scripts/ ve
+#: D0Ö.19 ek-2 (tur 5): her BETIK_DIZINLERI dizininden en az bir çift + `ai_hub` — yalnız tools/dev ve
 #: utils/database pinliyken ai_hub ya da tools/ taşınınca küme sessizce düşer, nöbetçi yeşil kalırdı.
 NOBETCI_CIFTLER = {
-    ("scripts/hasta_anahtari_emanet.py", "utils"),
-    ("scripts/vault_emanet.py", "database"),
-    ("scripts/xai_batch_rapor.py", "utils"),
-    ("scripts/soak_http_ws.py", "utils"),
-    ("scripts/xai_batch_rapor.py", "ai_hub"),
+    ("tools/dev/hasta_anahtari_emanet.py", "utils"),
+    ("tools/dev/vault_emanet.py", "database"),
+    ("tools/dev/xai_batch_rapor.py", "utils"),
+    ("tools/dev/soak_http_ws.py", "utils"),
+    ("tools/dev/xai_batch_rapor.py", "ai_hub"),
     ("tools/kurtarma.py", "utils"),
-    ("build_tools/source_crypto.py", "utils"),
+    ("tools/build/source_crypto.py", "utils"),
     # D0Ö.19 ek-3 (tur 6): `from utils import secrets_manager` — `ad` artık alt modül olarak aranıyor.
-    ("scripts/hasta_anahtari_emanet.py", "utils.secrets_manager"),
+    ("tools/dev/hasta_anahtari_emanet.py", "utils.secrets_manager"),
     ("tools/kurtarma.py", "utils.secrets_manager"),
 }
 #: Betiklerin fonksiyon içinde import ettiği birinci-taraf kök adlar — kümede OLMALI (klasör taşıma nöbetçisi).
-NOBETCI_KUME = {"utils", "database", "ai_hub", "scripts", "tools", "build_tools"}
+NOBETCI_KUME = {"utils", "database", "ai_hub", "tools"}
 
 
 def _takipli(desenler: list[str]) -> list[str]:
@@ -205,7 +205,7 @@ def test_KARSIT_KANIT_kosucu_FONKSIYON_ICI_olu_importu_GORUYOR(tmp_path):
     assert not _onsozleri_kostur(["olu_ic.py"], kok=tmp_path), "önsöz kapısı fonksiyon içini zaten görüyormuş"
 
 
-#: `_depo_koku` biçimi (scripts/stm_firmware_kimligi.py) — işaret bulunamayınca RuntimeError.
+#: `_depo_koku` biçimi (tools/dev/stm_firmware_kimligi.py) — işaret bulunamayınca RuntimeError.
 _KOK_BULUNAMAZ = (
     "import sys\nfrom pathlib import Path\n\n\n"
     "def _depo_koku(bas):\n    raise RuntimeError('depo koku bulunamadi')\n\n\n"
@@ -238,7 +238,7 @@ def test_KARSIT_KANIT_kosucu_GOLGE_BAYAT_KOPYA_ve_AD_ALANI_KIRMIZI(tmp_path):
     """D0Ö.19 ek: çözüm deponun KANONİK konumuna (`kok/<ad>`, `kok/apps/backend/<ad>`) düşmeli.
 
     · depo DIŞI gölge (bu makinede gerçek: site-packages'taki ultralytics `tests`'i),
-    · depo içinde BAYAT kopya (`scripts/arka/` — betik dizini yolda olduğu için önce o bulunur),
+    · depo içinde BAYAT kopya (`tools/dev/arka/` — betik dizini yolda olduğu için önce o bulunur),
     · depoda DÜZENLİ paket olan adın ad-alanı (namespace) parçası (`kok/arka/` `__init__`siz)
     üçü de KIRMIZI olmalı. Kanonik çözüm (yolu doğru kuran betik) yeşil kalmalı.
     """
@@ -252,9 +252,9 @@ def test_KARSIT_KANIT_kosucu_GOLGE_BAYAT_KOPYA_ve_AD_ALANI_KIRMIZI(tmp_path):
         f"import sys\nsys.path.insert(0, {str(golge.parent)!r})\nimport json\n\n\ndef f():\n    import arka\n",
         encoding="utf-8",
     )
-    (kok / "scripts" / "arka").mkdir(parents=True)
-    (kok / "scripts" / "arka" / "__init__.py").write_text("", encoding="utf-8")
-    (kok / "scripts" / "bayat.py").write_text("import json\n\n\ndef f():\n    import arka\n", encoding="utf-8")
+    (kok / "tools" / "dev" / "arka").mkdir(parents=True)
+    (kok / "tools" / "dev" / "arka" / "__init__.py").write_text("", encoding="utf-8")
+    (kok / "tools" / "dev" / "bayat.py").write_text("import json\n\n\ndef f():\n    import arka\n", encoding="utf-8")
     (kok / "arka").mkdir()
     (kok / "arka" / "parca.py").write_text("X = 1\n", encoding="utf-8")
     (kok / "ad_alani.py").write_text("import json\n\n\ndef f():\n    from arka import parca\n", encoding="utf-8")
@@ -264,10 +264,10 @@ def test_KARSIT_KANIT_kosucu_GOLGE_BAYAT_KOPYA_ve_AD_ALANI_KIRMIZI(tmp_path):
         "def f():\n    import arka\n",
         encoding="utf-8",
     )
-    sonuc = _ic_importlari_kostur(["golgeli.py", "scripts/bayat.py", "ad_alani.py", "kanonik.py"], kok=kok)
+    sonuc = _ic_importlari_kostur(["golgeli.py", "tools/dev/bayat.py", "ad_alani.py", "kanonik.py"], kok=kok)
     adlar = {r for r, _ in sonuc}
     assert "golgeli.py" in adlar, f"depo DIŞI gölge çözüm sayıldı: {sonuc}"
-    assert "scripts/bayat.py" in adlar, f"depo içi BAYAT kopya çözüm sayıldı: {sonuc}"
+    assert "tools/dev/bayat.py" in adlar, f"depo içi BAYAT kopya çözüm sayıldı: {sonuc}"
     assert "ad_alani.py" in adlar, f"düzenli paketin ad-alanı parçası çözüm sayıldı: {sonuc}"
     assert "kanonik.py" not in adlar, f"kanonik konuma çözen sağlam betik ölü sayıldı: {sonuc}"
 
@@ -446,7 +446,7 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
         "FONKSİYON/TRY İÇİNDE ÇÖZÜLEMEYEN BİRİNCİ-TARAF IMPORT:\n  "
         + "\n  ".join(f"{a} -> {b}" for a, b in olu)
         + "\n\nDüzeltme: betiğin önsözünde depo kökünü İŞARET DOSYASIYLA bulup kök + `apps/backend`i "
-        "sys.path'e ekleyin (örnek: scripts/stm_firmware_kimligi.py `_depo_koku`)."
+        "sys.path'e ekleyin (örnek: tools/dev/stm_firmware_kimligi.py `_depo_koku`)."
     )
 
 
@@ -499,9 +499,9 @@ def test_KARSIT_KANIT_D5_33_kosucu_yutulani_SAYAR(tmp_path):
 @pytest.mark.parametrize(
     "rel,beklenen_import",
     [
-        ("scripts/stm_firmware_kimligi.py", "utils.stm32_kimlik"),
-        ("build_tools/source_crypto.py", "utils.source_crypto"),
-        ("build_tools/encrypt_sources.py", "build_tools.source_crypto"),
+        ("tools/dev/stm_firmware_kimligi.py", "utils.stm32_kimlik"),
+        ("tools/build/source_crypto.py", "utils.source_crypto"),
+        ("tools/build/encrypt_sources.py", "tools.build.source_crypto"),
     ],
 )
 def test_DUZELTILEN_uc_betik_YASIYOR(rel: str, beklenen_import: str):

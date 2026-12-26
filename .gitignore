@@ -88,7 +88,7 @@ venv.bak/
 .DS_Store
 
 # PyInstaller Spec output (optional)
-build_tools/Output/
+tools/build/Output/
 
 # LatteKurulum binaries (Too large for basic git repo)
 lattekurulum/VC_redist.x64.exe
@@ -251,15 +251,18 @@ keystore.properties
 keys/
 
 # Kaynak sifreleme parolasi (2026-08-06) — ASLA depoya girmemeli
-build_tools/_static_password.py
+tools/build/_static_password.py
+# C5 (istem 91, 2026-12-26): kaynak sifreleme parolasi + Autologon ESKI adiyla da yok sayilir - birlesme gunu elle tasinana dek
+# `git status`a / `git add -A`ya dusmesin (sir!). Eski yolda IZLENEN dosya kalmadi.
+/build_tools/
 *.pyenc
 
 # ── BUILD CIKTILARI ve AYRI DEPOLAR (2026-08-10) ───────────────────────────────────────────
 # PEMF_BUILD/: PyInstaller frozen agaci — 3,5 GB, her build'de yeniden uretilir. Kaynagi
-# `scripts/build_backend_exe.ps1`; depoda tutmanin hicbir degeri yok, klonu imkansizlastirir.
+# `tools/build/build_backend_exe.ps1`; depoda tutmanin hicbir degeri yok, klonu imkansizlastirir.
 PEMF_BUILD/
 
-# firmware_cikti/: STM32 derleme ciktisi (.bin/.elf/.hex). Kaynagi `scripts/firmware_derle.py`;
+# firmware_cikti/: STM32 derleme ciktisi (.bin/.elf/.hex). Kaynagi `tools/build/firmware_derle.py`;
 # her derlemede yeniden uretilir. Denetim 2026-09-15'te `git status`u kirletiyordu ve ikili
 # artefaktin surum kontrolunde isi yok — yakilan firmware GitHub Release varligidir.
 firmware_cikti/
@@ -298,7 +301,7 @@ firmware/stm32_pemf/RemoteSystemsTempFiles/
 # E-stop bulut aynasi provizyonu (build-time uretilir, PAKETE gomulur, GIT'E GIRMEZ)
 data/cloud_mqtt_provision.json
 
-# Sifreli sir yedegi (build_tools/secrets_backup.py) — ASLA git'e girmez
+# Sifreli sir yedegi (tools/build/secrets_backup.py) — ASLA git'e girmez
 *.pemfsec
 
 # ── Tek-depoya birleştirmeden kalan ARŞİV .git dizinleri (2026-08-18) ────────────────────────

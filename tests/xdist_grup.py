@@ -62,7 +62,7 @@ def kapsam(nodeid: str) -> str:
     return GERCEK_MODEL if dosya.replace("\\", "/") in GERCEK_MODEL_DOSYALARI else dosya
 
 
-#: CH3 (istem 99 · Y438): parça içi birim SIRASI için dosya süre tablosu (scripts/ci_parca.py ile ORTAK) ve tabloda olmayan dosyanın süresi
+#: CH3 (istem 99 · Y438): parça içi birim SIRASI için dosya süre tablosu (tools/ci/ci_parca.py ile ORTAK) ve tabloda olmayan dosyanın süresi
 SURE_TABLOSU = Path(__file__).with_name("ci_parca_sureleri.json")
 VARSAYILAN_SN = 1.0
 

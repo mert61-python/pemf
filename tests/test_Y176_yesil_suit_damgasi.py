@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """Y176 (S-YH.7 = S-4BI.9) — yayın dizinine manifest yazımı Y30 YEŞİL-SÜİT DAMGASI ister; tek istisna "acil fren".
 
-ÖLÇÜLEN DURUM (YH D4 #8, 2026-10-22): `scripts/make_manifest.py` yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu
+ÖLÇÜLEN DURUM (YH D4 #8, 2026-10-22): `tools/release/make_manifest.py` yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu
 → Y30 (yayın öncesi ZORUNLU tam süit) yalnız `katmanli_yayin_hazirla.ps1` yolunda koşuyordu; BUILD.md §6'daki "doğrudan çağırmayın"
 uyarısı sözdü. Sahip kararı Y176: `yayin_oncesi_suit.ps1` TAM kipte (kancasız) geçince damga yazar, kırmızıda siler; `make_manifest.py`
 yayın dizinine yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister. İSTİSNA: yalnız `--rollout` / `--launcher-rollout` DÜŞÜREN (paket / sha
 değişmeyen) "acil fren" damgasız geçer ve bunu yüksek sesle yazar (bozuk yayını durdurmak ~1,5 sa süit beklemez).
 
-ÖLÇÜM (davranış, GERÇEK yayın dizinine DOKUNMADAN): iki betik geçici bir git deposuna KOPYALANIR (`<tmp>/scripts/…`) → kopyanın yayın
+ÖLÇÜM (davranış, GERÇEK yayın dizinine DOKUNMADAN): iki betik geçici bir git deposuna KOPYALANIR (`<tmp>/tools/release/…`) → kopyanın yayın
 dizini `<tmp>/assets/release`, git dizini `<tmp>/.git`. make_manifest kopyası gerçek git ile HEAD okur; Y30 betiği gerçek pwsh +
 gerçek pytest ile (geçici `tests/`) TAM kipte koşar.
 """
@@ -28,9 +28,9 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-MANIFEST_BETIK = KOK / "scripts" / "make_manifest.py"
-SIR_TARAYICI = KOK / "build_tools" / "paket_sir_taramasi.py"  # 18K K4: make_manifest'in içe aktardığı tek kaynak
-SUIT_BETIK = KOK / "scripts" / "yayin_oncesi_suit.ps1"
+MANIFEST_BETIK = KOK / "tools" / "release" / "make_manifest.py"
+SIR_TARAYICI = KOK / "tools" / "build" / "paket_sir_taramasi.py"  # 18K K4: make_manifest'in içe aktardığı tek kaynak
+SUIT_BETIK = KOK / "tools" / "release" / "yayin_oncesi_suit.ps1"
 YAYINDAKI = KOK / "assets" / "release" / "manifest.json"
 PWSH = shutil.which("pwsh")
 GIT = shutil.which("git")
@@ -73,12 +73,12 @@ def _git(depo: Path, *a: str) -> str:
 @pytest.fixture
 def depo(tmp_path: Path) -> Path:
     d = tmp_path / "depo"
-    (d / "scripts").mkdir(parents=True)
-    (d / "build_tools").mkdir()
+    (d / "tools" / "release").mkdir(parents=True)
+    (d / "tools" / "build").mkdir(parents=True)
     (d / "assets" / "release").mkdir(parents=True)
-    shutil.copy2(MANIFEST_BETIK, d / "scripts" / "make_manifest.py")
-    shutil.copy2(SIR_TARAYICI, d / "build_tools" / "paket_sir_taramasi.py")
-    shutil.copy2(SUIT_BETIK, d / "scripts" / "yayin_oncesi_suit.ps1")
+    shutil.copy2(MANIFEST_BETIK, d / "tools" / "release" / "make_manifest.py")
+    shutil.copy2(SIR_TARAYICI, d / "tools" / "build" / "paket_sir_taramasi.py")
+    shutil.copy2(SUIT_BETIK, d / "tools" / "release" / "yayin_oncesi_suit.ps1")
     _git(d, "init", "-q")
     _git(d, "add", "-A")
     _git(d, "commit", "-q", "-m", "y176")
@@ -111,7 +111,7 @@ def _damga_yaz(d: Path, **ek) -> Path:
         "agac": _agac(d),
         "zaman": int(time.time()),
         "kip": "TAM",
-        "betik": "scripts/yayin_oncesi_suit.ps1",
+        "betik": "tools/release/yayin_oncesi_suit.ps1",
         **ek,
     }
     y = _damga_yolu(d)
@@ -134,7 +134,7 @@ def _manifest(d: Path, *ek: str, dizin: Path | None = None, surum: str = "1.9.0"
     return subprocess.run(
         [
             sys.executable,
-            str(d / "scripts" / "make_manifest.py"),
+            str(d / "tools" / "release" / "make_manifest.py"),
             "--dir",
             str(dizin or (d / "assets" / "release")),
             "--version",
@@ -344,7 +344,7 @@ def _suit(d: Path, kancali: bool = False) -> subprocess.CompletedProcess:
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        str(d / "scripts" / "yayin_oncesi_suit.ps1"),
+        str(d / "tools" / "release" / "yayin_oncesi_suit.ps1"),
     ]
     if kancali:
         komut += ["-PytestOnek", f"{sys.executable},-m,pytest"]

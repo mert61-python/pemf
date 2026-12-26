@@ -195,7 +195,7 @@ ai_hub/
 
 **XAI koduna yapılacak düzeltmeler:** matplotlib `get_cmap` → `colormaps[]` (guii matplotlib 3.10.9 ile KIRIK) · explain_cat_disease sample_id tip bugı · EM ref-stats parametresi · HTML-escape + boyut tavanı · sessiz except'lere log · seed sabitleme · IG `internal_batch_size` · feline inline-XAI'nin fonksiyona çıkarılması.
 
-**Paketleme:** bağımlılıklar ÜÇ yüzeye (requirements.txt, build_tools/myenv-requirements.txt, ai_service/requirements-ai.txt) + PyInstaller spec hiddenimports · torch 2.1.2+cpu + numpy<2 pin uyumu doğrulaması (torch yükseltmesi bilinçli erteli — XAI kütüphaneleri 2.1.2 ile test edilmeli) · deps katman sha belirlenimciliği (PEMF_PKG_OUT) bilinçli yönetim · yeni .py'ler compile_pyd kapsamına (lazy-import/`__file__` desenleri derlenemeyebilir → şifreleme yoluna düşer, sahada import+çağrı testi zorunlu) · .pth/346MB pkl ölü ağırlıklar dağıtıma GİRMESİN.
+**Paketleme:** bağımlılıklar ÜÇ yüzeye (requirements.txt, tools/build/myenv-requirements.txt, ai_service/requirements-ai.txt) + PyInstaller spec hiddenimports · torch 2.1.2+cpu + numpy<2 pin uyumu doğrulaması (torch yükseltmesi bilinçli erteli — XAI kütüphaneleri 2.1.2 ile test edilmeli) · deps katman sha belirlenimciliği (PEMF_PKG_OUT) bilinçli yönetim · yeni .py'ler compile_pyd kapsamına (lazy-import/`__file__` desenleri derlenemeyebilir → şifreleme yoluna düşer, sahada import+çağrı testi zorunlu) · .pth/346MB pkl ölü ağırlıklar dağıtıma GİRMESİN.
 
 **Test disiplini (proje standardı):** her XAI iş kalemi için ayrı test, önce KIRMIZI, iki-yönlü mutasyon; PT↔ONNX parity testleri; XAI hatası ana analizi ASLA düşürmez (try/except + "açıklama üretilemedi" zarif düşüşü); süre benchmark'ı hedef donanımda (tahminler çağrı-sayısı temelli, ölçülmedi).
 
@@ -242,7 +242,7 @@ Efor tahminleri kod-okuma temellidir; her kalem proje test disipliniyle (RED→G
 > **KAPANIŞ 2026-08-27 (gece emri "cat_llm dışında hepsi bitsin"):** A1-A7 ✅ + B ✅ + C ✅
 > tamamlandı. Kilitler: `tests/test_xai_kalan_a_grubu.py` (19) + `tests/test_xai_batch_rapor.py`
 > (5) + `apps/ui/src/screens/__tests__/xaiKalanA.test.tsx` (7). B kararı: kullanıcı "hepsi bitsin"
-> dediği için Faz-5 beklemeden `scripts/xai_batch_rapor.py` TEK-CLI olarak yapıldı (görüntü/ses
+> dediği için Faz-5 beklemeden `tools/dev/xai_batch_rapor.py` TEK-CLI olarak yapıldı (görüntü/ses
 > CAM · RNA IG işaretli-CSV · EM sensitivity+SHAP; summary.csv + index.html + `--pdf`
 > → `PDFReportGenerator.generate_xai_report`; çıktı-dizini-girdi-dışında bekçisi bulgu-19'a karşı).
 > ⚠️ **`--pdf` ŞİMDİLİK KAPALI (İG-9.50, D0Ö.21):** PDF üreteci açılışta veri kökündeki tedavi
@@ -278,7 +278,7 @@ Efor tahminleri kod-okuma temellidir; her kalem proje test disipliniyle (RED→G
 | A6 | ✅ termal/ses `xai_method` allowlist | router + ai_service Form paramı; geçersiz → 422 | pytest ×10 |
 | A7 | ✅ `output_agg="duty"` varyantı | shap_kernel_em ilk n_duty kolon ortalaması; geçersiz agg → ValueError | pytest ×2 (mühendislenmiş karşıt-kanıtlı) |
 
-### B) Mod-2 batch/rapor katmanı — ✅ YAPILDI (`scripts/xai_batch_rapor.py`, 2026-08-27)
+### B) Mod-2 batch/rapor katmanı — ✅ YAPILDI (`tools/dev/xai_batch_rapor.py`, 2026-08-27)
 Tek CLI: `--modul {ct,histopat,termal,retikulosit,ses,rna,em_fantom,em_petri,em_kedi}`
 `--girdi <dosya|klasör> --cikti <dizin>` (+`--limit/--xai-method/--top-n/--no-shap/--embed/--pdf`).
 Çıktılar: XAI PNG/JPG'ler + `summary.csv` + `index.html` (galeri; `report_html._esc` tek-kaynak

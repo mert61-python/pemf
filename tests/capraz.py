@@ -30,7 +30,7 @@ KOK = Path(__file__).resolve().parent.parent
 
 #: Yayın makinesinde `1` yapılırsa kardeş kaynak eksikliği ATLAMA değil BAŞARISIZLIK sayılır.
 ZORUNLU = os.environ.get("PEMF_CAPRAZ_KAYNAK_ZORUNLU") == "1"
-#: CT1 c (istem 66 · Y324): Y30 (`scripts/yayin_oncesi_suit.ps1`) `1` yapar. CI de ZORUNLU koşar (model paketi tam — eser yoksa
+#: CT1 c (istem 66 · Y324): Y30 (`tools/release/yayin_oncesi_suit.ps1`) `1` yapar. CI de ZORUNLU koşar (model paketi tam — eser yoksa
 #: KIRMIZI); yalnız yayın makinesinde bulunan eser (`yalniz_yayin=True`: kurucu EXE, APK, base-deps.zip, TR tabanı …) CI'da GEREKÇELİ
 #: atlar (`tests/ci_atlanan_defteri.json`, sınıf Y), yayın makinesinde ZORUNLU kuralı aynen işler (atlamaz, düşer).
 YAYIN_MAKINESI = os.environ.get("PEMF_YAYIN_MAKINESI") == "1"

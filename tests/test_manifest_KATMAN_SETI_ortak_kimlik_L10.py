@@ -1,8 +1,8 @@
 # Author: mertaygn, cglrgrkn
 """LN L10 · ortak build kimliği (DUZELTME-D4B-İNCELEME §9 #7 — "make_manifest iki katmanın aynı build'den geldiğini ölçemez").
 
-`build_tools/make_base_zip.py` iki katmanı yayın dizinine yerleştirip doğruladıktan sonra `base-katman-seti.json`'a ikisinin sha'sını
-yazar (katmanların İÇİNE değil — deps sha'sı paket belirlenimciliği gereği sabit kalmalı). `scripts/make_manifest.py` yerelde win-x64
+`tools/build/make_base_zip.py` iki katmanı yayın dizinine yerleştirip doğruladıktan sonra `base-katman-seti.json`'a ikisinin sha'sını
+yazar (katmanların İÇİNE değil — deps sha'sı paket belirlenimciliği gereği sabit kalmalı). `tools/release/make_manifest.py` yerelde win-x64
 app + deps birlikte varsa kaydı okur; sha'lar TUTMAZSA (karma set: elle kopyalanmış eski deps / yeni app) manifest YAZILMAZ.
 Kimlik YOKSA (bu değişiklikten önceki çıktı dizini) yüksek sesli UYARI — karar S-LN.6.
 
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "make_manifest.py"
+BETIK = KOK / "tools" / "release" / "make_manifest.py"
 
 
 @pytest.fixture(scope="module")

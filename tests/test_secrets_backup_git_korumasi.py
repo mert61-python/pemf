@@ -49,7 +49,7 @@ def _git(kok: Path, *args: str) -> subprocess.CompletedProcess:
 @pytest.fixture()
 def sahte_git_repo(tmp_path, monkeypatch):
     """İzole kök: git repo + İZLENEN placeholder sır dosyaları + gerçek-görünümlü .pemfsec."""
-    monkeypatch.syspath_prepend(str(KOK / "build_tools"))
+    monkeypatch.syspath_prepend(str(KOK / "tools" / "build"))
     mod = importlib.import_module("secrets_backup")
     importlib.reload(mod)
 

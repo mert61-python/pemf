@@ -44,7 +44,7 @@ def _veri_yolu(ad: str) -> str:
 
 @functools.lru_cache(maxsize=1)
 def geometri_tablosu() -> dict:
-    """CST bobin merkezleri / eksenleri + cetvel ölçüsü (`bobin_geometrisi.json`, `tools/ikiz_veri_uret.py` üretir)."""
+    """CST bobin merkezleri / eksenleri + cetvel ölçüsü (`bobin_geometrisi.json`, `tools/dev/ikiz_veri_uret.py` üretir)."""
     with open(_veri_yolu(GEOMETRI_DOSYASI), encoding="utf-8") as fh:
         return json.load(fh)
 

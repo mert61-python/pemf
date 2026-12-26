@@ -253,7 +253,7 @@ def publish_bind_host(host: str) -> str:
 
     DENETIM P0 (proxy-auth): `apps/backend/servers/auth._loopback_only_bind()` yerel/uzak kararını
     bağlanılan host'a göre verir ama bunu env'den okur. `--host` CLI'da verilebildiğinden
-    (ör. `scripts/install_backend_service.ps1` "--host 0.0.0.0" sabitler) env ile GERÇEK
+    (ör. `backend/server/scripts/install_backend_service.ps1` "--host 0.0.0.0" sabitler) env ile GERÇEK
     ayrışabiliyordu → güvenlik kararı yanlış girdiyle alınırdı. Ayrı fonksiyon: `main()`
     tüm servisi ayağa kaldırdığı için testten çağrılamaz; bu sözleşme tek başına sınanabilir.
     """
@@ -752,7 +752,7 @@ def _start_update_checker_safe(logger: logging.Logger) -> None:
 # Eski servis kurulumunda ise `_oturum_var_mi()` False döner ve bu yol kendini devre dışı bırakır
 # — logon-task orada zaten işi yapıyor, iki başlatıcı çakışmasın.
 #
-# SSID/parola: `scripts/start_hotspot.ps1` TEK KAYNAK — HU-242.1 (Y538): parola cihaz başına (ilk açılışta üretilir, hotspot.json);
+# SSID/parola: `backend/server/scripts/start_hotspot.ps1` TEK KAYNAK — HU-242.1 (Y538): parola cihaz başına (ilk açılışta üretilir, hotspot.json);
 # burada parametre GEÇİLMEZ (komut satırında sır olmasın).
 #
 # Kapatmak için: PEMF_HOTSPOT=0
@@ -776,7 +776,7 @@ def _oturum_var_mi() -> bool:
 
 
 def _hotspot_betigi():
-    """Paketlenmiş `start_hotspot.ps1`in yolu (frozen: exe yanı; kaynak: scripts/)."""
+    """Paketlenmiş `start_hotspot.ps1`in yolu (frozen: exe yanı; kaynak: backend/server/scripts/)."""
     from pathlib import Path
 
     adaylar = []
@@ -790,7 +790,7 @@ def _hotspot_betigi():
         adaylar.append(Path(sys.executable).resolve().parent / "start_hotspot.ps1")
     except Exception:
         pass
-    adaylar.append(Path(__file__).resolve().parent / "scripts" / "start_hotspot.ps1")
+    adaylar.append(Path(__file__).resolve().parents[2] / "backend" / "server" / "scripts" / "start_hotspot.ps1")
     for p in adaylar:
         try:
             if p.is_file():

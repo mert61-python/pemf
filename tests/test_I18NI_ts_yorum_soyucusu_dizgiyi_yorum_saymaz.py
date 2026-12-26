@@ -17,7 +17,7 @@ import pytest
 
 def _kok() -> Path:
     p = Path(__file__).resolve().parent
-    while not (p / "i18n" / "kapsam.json").exists():
+    while not (p / "tools" / "i18n" / "kapsam.json").exists():
         p = p.parent
     return p
 

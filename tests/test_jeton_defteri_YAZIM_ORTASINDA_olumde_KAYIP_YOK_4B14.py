@@ -8,7 +8,7 @@ arka plandaki DAEMON iş parçacığına taşıdı (süreç kapanışında yarı
 yazım bozuk dosyanın ÜZERİNE yalnız yeni kaydı yazar → uzlaşmamış tüm tüketim KALICI kaybolur (bedava analiz; Y24 geriye dönük düşüm
 olmaz). Ölçüm: GERÇEK `servers.jeton` alt süreçte; defter dizinindeki bir dosya nesnesine ilk `write` çağrısında (bayt yazılmadan
 önce) süreç `os._exit(9)` ile ölür (profil kancası — deterministik; yarış penceresine bağlı DEĞİL).
-Ek kol: ürünün bu yollarda bıraktığı HER artık dosya (geçici / karantina) KVKK tam temizlik izinde (`scripts/pemf_footprint.ps1`)
+Ek kol: ürünün bu yollarda bıraktığı HER artık dosya (geçici / karantina) KVKK tam temizlik izinde (`backend/server/scripts/pemf_footprint.ps1`)
 defterle AYNI konumlarda ve AYNI kuralla bulunmalı (aksi hâlde "cihazı kaldırdım" diyen klinikte cihaz kimliği kalır)."""
 
 from __future__ import annotations
@@ -153,7 +153,7 @@ def test_KRITIK_urunun_biraktigi_artik_dosyalar_KVKK_tam_temizlik_izinde(tmp_pat
     )
     r = subprocess.run(
         ["pwsh", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(surucu),
-         str(KOK / "scripts" / "pemf_footprint.ps1")],
+         str(KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1")],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         env={**__import__("os").environ, "POWERSHELL_TELEMETRY_OPTOUT": "1", "POWERSHELL_UPDATECHECK": "Off"},
     )  # fmt: skip

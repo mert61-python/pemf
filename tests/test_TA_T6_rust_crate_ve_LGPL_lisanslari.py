@@ -13,7 +13,7 @@ import json
 import re
 from pathlib import Path
 
-from scripts import lisans_envanteri_uret as u
+from tools.release import lisans_envanteri_uret as u
 
 KOK = Path(__file__).resolve().parents[1]
 NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
@@ -33,7 +33,7 @@ def test_KRITIK_Cargo_lock_taki_HER_crate_NOTICE_ta_surumuyle_VAR():
     paketler = u.cargo_paketleri()
     assert len(paketler) >= 400, f"VAKUM: Cargo.lock'tan yalnız {len(paketler)} crate okundu"
     assert not rust_eksikleri(), (
-        f"NOTICE'ta olmayan crate(ler) — `python scripts/lisans_envanteri_uret.py --rust-yenile` + üret: {rust_eksikleri()[:20]}"
+        f"NOTICE'ta olmayan crate(ler) — `python tools/release/lisans_envanteri_uret.py --rust-yenile` + üret: {rust_eksikleri()[:20]}"
     )
 
 
@@ -69,7 +69,7 @@ def test_calisma_alani_uyeleri_crate_listesine_GIRMEZ_ve_envanter_kilitle_BIREBI
 
 def test_NOTICE_ureteci_ile_AYNI_rust_ve_LGPL_bolumleri():
     metin = NOTICE.read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert u._rust_bolumu() in metin, "Rust bölümü üreteçten farklı — `python scripts/lisans_envanteri_uret.py`"
+    assert u._rust_bolumu() in metin, "Rust bölümü üreteçten farklı — `python tools/release/lisans_envanteri_uret.py`"
     assert u._lgpl_bolumu() in metin, "LGPL bölümü üreteçten farklı"
 
 

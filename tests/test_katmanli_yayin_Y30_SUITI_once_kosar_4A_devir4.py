@@ -3,7 +3,7 @@
 
 ARIZA: D4.10, Y30'u yalnız `publish_release.ps1`'e (exe / mobil kanalı) bağladı. Launcher katmanlı yayını (`make_manifest.py` + elle GitHub
 release) betikli değildi → o hatta süit HİÇ koşmadan manifest üretilip yüklenebiliyordu (4-A §4.5 "Sınır / 4-B'ye").
-DÜZELTME: `scripts/katmanli_yayin_hazirla.ps1` — (0) `yayin_oncesi_suit.ps1` (ZORUNLU kip), geçmezse DURUR (atlama anahtarı yok); (1) GERÇEK
+DÜZELTME: `tools/release/katmanli_yayin_hazirla.ps1` — (0) `yayin_oncesi_suit.ps1` (ZORUNLU kip), geçmezse DURUR (atlama anahtarı yok); (1) GERÇEK
 `make_manifest.py`. BUILD.md §6 adım 0 bu betiği gösterir.
 
 Ölçüm (gerçek betikler, ağ / yükleme YOK): Y30'a sentetik hedef (`-Hedef`) verilir — kırmızı ya da yeşil tek test. Paket dizininde önceki

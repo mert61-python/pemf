@@ -3,7 +3,7 @@
 
 Dosya ürünle gider (dijital ikiz v2 bobin geometrisi; CST kaynaklı geometri Y282 alan tablosu DEĞİL — Y505-3 gereği KALIR) ama `kaynak`
 alanı geliştirme makinesinin iç denetim klasörü yollarını taşıyordu (`DENETIM/odak/ON-ANALIZ.md`, `DENETIM/odak/kabin_olcu_….json`).
-SÖZLEŞME: hem depodaki dosya hem üreteç (`tools/ikiz_veri_uret.py geometri`) kaynağı yolsuz anlatır; geometri verisi DEĞİŞMEZ.
+SÖZLEŞME: hem depodaki dosya hem üreteç (`tools/dev/ikiz_veri_uret.py geometri`) kaynağı yolsuz anlatır; geometri verisi DEĞİŞMEZ.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ _YOL = re.compile(r"DENETIM|[\\/][\w.-]+\.(?:md|json|py|csv)\b", re.I)
 
 
 def _uretec():
-    s = importlib.util.spec_from_file_location("_ikiz_veri_uret_not", KOK / "tools" / "ikiz_veri_uret.py")
+    s = importlib.util.spec_from_file_location("_ikiz_veri_uret_not", KOK / "tools" / "dev" / "ikiz_veri_uret.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     return m

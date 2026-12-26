@@ -26,6 +26,6 @@ def test_KRITIK_INCD40_deger_menudeki_GERCEK_adi_soyler_TR_EN():
 
 
 def test_INCD40_anahtar_K5_listesinde_KALIR_ve_iki_dilde_var():
-    kritik = json.loads((_KOK / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))["anahtarlar"]
+    kritik = json.loads((_KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))["anahtarlar"]
     assert any(a.get("yuzey") == "arayuz" and a["anahtar"] == "ana.kontrolPanelinden" for a in kritik)
     assert _oku("tr", "ana")["kontrolPanelinden"].strip() and _oku("en", "ana")["kontrolPanelinden"].strip()

@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 r"""BOOTSTRAP'IN KENDİ KONUM MANTIĞI DOSYANIN GERÇEK DERİNLİĞİYLE UYUŞUR.
 
-NE OLDU (2026-09-19): kök dizin temizliğinde `guii/bootstrap.ps1` → `guii/scripts/bootstrap.ps1`
+NE OLDU (2026-09-19): kök dizin temizliğinde `guii/bootstrap.ps1` → `guii/tools/dev/bootstrap.ps1`
 taşındı. Betik konumunu şöyle çözüyordu:
 
     $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -19,7 +19,7 @@ Yani yeni bir makinede sır koruması KURULMAMIŞ olurdu ve kimse fark etmezdi �
 "yarım kapsamla yeşil" sınıfının bir örneği daha ([[kapi-cozulemeyen-koku-sessizce-dusuruyordu]]).
 
 KAPININ BİÇİMİ — SABİT SAYI YOK. Beklenen `Split-Path -Parent` adımı, dosyanın depodaki
-GERÇEK derinliğinden TÜRETİLİR. Betik yarın `build_tools/` altına taşınırsa kapı kendini
+GERÇEK derinliğinden TÜRETİLİR. Betik yarın başka derinliğe taşınırsa kapı kendini
 ayarlar; taşınıp da hop sayısı düzeltilmezse KIRMIZI olur. Sabit `== 2` yazmak, aynı hatayı
 bir sonraki taşımada tekrar ettirirdi ([[pemf-tek-kaynaga-toplama-test-dikisini-koparir]]).
 """
@@ -135,7 +135,7 @@ def _izlenen_calisan_dosyalar() -> list[str]:
     ]
 
 
-#: `.\scripts\bootstrap.ps1` · `./scripts/bootstrap.ps1` · `scripts/bootstrap.ps1` · `bootstrap.ps1`
+#: `.\tools\dev\bootstrap.ps1` · `./tools/dev/bootstrap.ps1` · `tools/dev/bootstrap.ps1` · `bootstrap.ps1`
 _ANMA = re.compile(r"(?<![\w.-])((?:\.[/\\])?(?:[\w.-]+[/\\])*)" + re.escape(BETIK_ADI))
 
 
@@ -145,7 +145,7 @@ def _dizin_kismi(on_ek: str) -> str | None:
         ``                 → None        çıplak anma (`bootstrap.ps1 toolchain'i kurar`) — YOL DEĞİL
         `.\\` · `./`        → ``          "bulunduğun dizinde" = DEPO KÖKÜ iddiası
         `.\\scripts\\`       → `scripts`
-        `build_tools/alt/` → `build_tools/alt`
+        `tools/build/alt/` → `tools/build/alt`
 
     ⚠️ BU AYRIM BİR MUTASYONLA ORTAYA ÇIKTI (2026-09-19, M5). İlk hâl `lstrip("./")`
     kullanıyordu; `.\\bootstrap.ps1` ile çıplak `bootstrap.ps1` AYNI sonuca (``) düşüyordu
@@ -169,11 +169,11 @@ def test_KRITIK_konum_zinciri_GERCEK_derinlikle_uyusuyor():
     """🔴 ASIL REGRESYON: hop sayısı dosyanın derinliğinden bir eksikse `python.exe` bulunmaz.
 
     Beklenen TÜRETİLİR:
-        hop($GuiRoot) = betiğin depo kökünden derinliği   (scripts/ → 1)
+        hop($GuiRoot) = betiğin depo kökünden derinliği   (tools/dev/ → 2)
         hop($EmbRoot) = o + 1                              (embeddable kök = depo kökünün üstü)
     """
     rel = _betik_yolu()
-    derinlik = len(Path(rel).parts) - 1  # 'scripts/bootstrap.ps1' → 1
+    derinlik = len(Path(rel).parts) - 1  # 'tools/dev/bootstrap.ps1' → 2
     kaynak = (KOK / rel).read_text(encoding="utf-8")
     hop = hop_haritasi(kaynak)
 
@@ -219,11 +219,11 @@ def test_KRITIK_calisan_kodda_BAYAT_yol_YOK():
     ⚠️ KAPSAM: yalnız KOD (yorumlar ayıklanır) — ve bu kez gerekçesi CANLI ÖLÇÜLDÜ.
     `bootstrap.ps1` kendi içinde taşımayı anlatan bir not taşıyor:
 
-        # ⚠️ 2026-09-19'da `guii\\bootstrap.ps1` -> `guii\\scripts\\bootstrap.ps1` TASINDI.
+        # ⚠️ 2026-09-19'da `guii\\bootstrap.ps1` -> `guii\\tools\\dev\\bootstrap.ps1` TASINDI.
 
     Yorumları da tarayan bir kapı BU SATIR yüzünden şu an yanlış-kırmızı verirdi — aynı
     sınıfın 8. vakası. Bayat yorum kimseyi yanlış yola götürmez; bayat DİZE (`Warn "...
-    .\\scripts\\bootstrap.ps1 ile kurun"`) götürür, ve dizeler ayıklanmaz.
+    .\\tools\\dev\\bootstrap.ps1 ile kurun"`) götürür, ve dizeler ayıklanmaz.
     """
     rel = _betik_yolu()
     dogru = Path(rel).parent.as_posix().strip(".")
@@ -252,7 +252,7 @@ def test_KRITIK_calisan_kodda_BAYAT_yol_YOK():
     # sıfır özneye düşer ve sonsuza kadar yeşil kalır ("yarım kapsamla yeşil" sınıfı).
     assert konu_sayisi >= 1, (
         "taramada TEK BİR yol iddiası bile kalmadı — kapı vakum. Beklenen özne: "
-        "scripts/build_backend_exe.ps1 içindeki `Cozum: ...` uyarı dizesi."
+        "tools/build/build_backend_exe.ps1 içindeki `Cozum: ...` uyarı dizesi."
     )
 
 
@@ -311,7 +311,7 @@ def test_KARSIT_KANIT_bozuk_zincir_KIRMIZI_veriyor():
     )
     hop = hop_haritasi(bozuk)
     assert hop["GuiRoot"] == 0 and hop["EmbRoot"] == 1, hop
-    # scripts/ altındaki bir dosya için beklenen 1 ve 2 idi → kapı KIRMIZI olurdu.
+    # tek kademe alttaki bir dosya için beklenen 1 ve 2 idi → kapı KIRMIZI olurdu.
 
     dogru = (
         "$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path\n"
@@ -329,10 +329,10 @@ def test_KARSIT_KANIT_bozuk_zincir_KIRMIZI_veriyor():
 def test_KARSIT_KANIT_yol_deseni_dogru_ayiriyor():
     """Ön ek ayıklayıcısı hem yakalamalı hem yanlış-kırmızı vermemeli."""
     yakala = {
-        r".\scripts\bootstrap.ps1": "scripts",
-        "./scripts/bootstrap.ps1": "scripts",
-        "scripts/bootstrap.ps1": "scripts",
-        r"build_tools\alt\bootstrap.ps1": "build_tools/alt",
+        r".\tools\dev\bootstrap.ps1": "tools/dev",
+        "./tools/dev/bootstrap.ps1": "tools/dev",
+        "tools/dev/bootstrap.ps1": "tools/dev",
+        r"tools\build\alt\bootstrap.ps1": "tools/build/alt",
         # ⚠️ M5'in yakaladığı ayrım: `.\` DEPO KÖKÜ iddiasıdır, "iddia yok" değil.
         r".\bootstrap.ps1": "",
         "./bootstrap.ps1": "",
@@ -351,7 +351,7 @@ def test_KARSIT_KANIT_yol_deseni_dogru_ayiriyor():
 
     # Yorum ayıklamadan GEÇİRİLİNCE: yorumdaki bayat yol ihlal sayılmaz, koddaki sayılır.
     assert not _ANMA.findall(yorumsuz(r"# eskiden .\bootstrap.ps1 idi"))
-    assert _ANMA.findall(yorumsuz(r"& .\scripts\bootstrap.ps1 -VerifyOnly"))
+    assert _ANMA.findall(yorumsuz(r"& .\tools\dev\bootstrap.ps1 -VerifyOnly"))
 
 
 def test_KARSIT_KANIT_muafiyet_listesi_SISMEMIS():

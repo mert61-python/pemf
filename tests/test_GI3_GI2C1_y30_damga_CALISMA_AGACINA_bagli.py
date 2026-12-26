@@ -24,17 +24,27 @@ BOS = hashlib.sha256(b"").hexdigest()
 
 
 def _mm(d: Path):
-    """Depodaki GERÇEK `scripts/make_manifest.py` (kapsam ölçülsün); `damga_hatasi(kok=<geçici depo>)` geçici depoya bakar.
+    """Depodaki GERÇEK `tools/release/make_manifest.py` (kapsam ölçülsün); `damga_hatasi(kok=<geçici depo>)` geçici depoya bakar.
     `d` yalnız kopyanın aynı içerikte olduğunu kanıtlamak için."""
-    assert (d / "scripts" / "make_manifest.py").read_bytes() == (KOK / "scripts" / "make_manifest.py").read_bytes()
-    spec = importlib.util.spec_from_file_location("make_manifest_gi3_c1", KOK / "scripts" / "make_manifest.py")
+    assert (d / "tools" / "release" / "make_manifest.py").read_bytes() == (
+        KOK / "tools" / "release" / "make_manifest.py"
+    ).read_bytes()
+    spec = importlib.util.spec_from_file_location(
+        "make_manifest_gi3_c1", KOK / "tools" / "release" / "make_manifest.py"
+    )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
 
 
 def _damga(d: Path, **ek) -> None:
-    veri = {"head": _head(d), "zaman": int(time.time()), "kip": "TAM", "betik": "scripts/yayin_oncesi_suit.ps1", **ek}
+    veri = {
+        "head": _head(d),
+        "zaman": int(time.time()),
+        "kip": "TAM",
+        "betik": "tools/release/yayin_oncesi_suit.ps1",
+        **ek,
+    }
     _damga_yolu(d).write_text(json.dumps(veri), encoding="utf-8")
 
 
@@ -42,7 +52,7 @@ def test_KRITIK_suitten_SONRA_izlenen_dosya_degisince_damga_GECERSIZ(depo):
     m = _mm(depo)
     _damga(depo, agac=BOS)
     assert m.damga_hatasi(depo, time.time()) is None  # temiz ağaç, aynı HEAD → geçerli (karşıt)
-    (depo / "scripts" / "make_manifest.py").write_text("# test edilmemis degisiklik\n", encoding="utf-8")
+    (depo / "tools" / "release" / "make_manifest.py").write_text("# test edilmemis degisiklik\n", encoding="utf-8")
     neden = m.damga_hatasi(depo, time.time())
     assert neden and "agaci" in neden, f"izlenen dosya süitten sonra değişti ama damga GEÇERLİ sayıldı: {neden!r}"
 
@@ -58,7 +68,7 @@ def test_KARSIT_izlenMEYEN_dosya_ozeti_degistirmez_ve_KIRLI_agac_ayni_kalirsa_ge
     (depo / "dist").mkdir()
     (depo / "dist" / "paket.zip").write_bytes(b"x")  # derleme çıktısı (izlenmez)
     assert m._agac_ozeti(depo) == BOS
-    (depo / "scripts" / "make_manifest.py").write_text("# kirli ama SUIT BUNU test etti\n", encoding="utf-8")
+    (depo / "tools" / "release" / "make_manifest.py").write_text("# kirli ama SUIT BUNU test etti\n", encoding="utf-8")
     ozet = m._agac_ozeti(depo)
     assert ozet and ozet != BOS
     _damga(depo, agac=ozet)

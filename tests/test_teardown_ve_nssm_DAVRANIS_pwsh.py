@@ -1,13 +1,13 @@
 # Author: mertaygn, cglrgrkn
 """D1.44 · B-10.24 · B-10.68 + D1.45 · B-10.25 · B-10.28 — kurulum/kaldırma betikleri pwsh'ta DAVRANIŞLA.
 
-D1.44 (`scripts/setup_services.ps1` env + NSSM bloğu): kapılar metin aramasıydı — `PEMF_ALLOWED_HOSTS`
+D1.44 (`backend/server/scripts/setup_services.ps1` env + NSSM bloğu): kapılar metin aramasıydı — `PEMF_ALLOWED_HOSTS`
 ayrıştırmadan düşse (servis `*` host ile açılır), ayrıştırıcı `Contains('==')` olsa (servis PEMF_DATA_DIR /
 ENCRYPT_AT_REST olmadan açılır), ikinci bir `AppStopMethodConsole 1500` satırı eklense (NSSM graceful bobin
 STOP'undan önce öldürür; mevcut kapı İLK eşleşmeye bakıyordu) YEŞİL kalıyordu. Bu kapı bloğu (yalnız o
 ifadeler, AST'den) sahte `nssm` ile KOŞTURUR ve kaydedilen argümanları ölçer.
 
-D1.45 (`scripts/pemf_teardown.ps1`): KVKK varsayılan koruma filtresi, servis durdurma sırası (broker EN SON)
+D1.45 (`backend/server/scripts/pemf_teardown.ps1`): KVKK varsayılan koruma filtresi, servis durdurma sırası (broker EN SON)
 ve orkestratörün kasa silmelerini yalnız `-IncludePatientData` ile yapması — hepsi yorum/metin kapısındaydı.
 
 ⛔ GÜVENLİK (görev kuralı): gerçek betik DOT-SOURCE EDİLMEZ. Yalnız izin listesindeki fonksiyonlar AST'den
@@ -32,8 +32,8 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-TEARDOWN = KOK / "scripts" / "pemf_teardown.ps1"
-SETUP = KOK / "scripts" / "setup_services.ps1"
+TEARDOWN = KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 DEVICE_ENV = KOK / "infra" / "deploy" / "device.env"
 _PWSH = shutil.which("pwsh")
 
@@ -253,9 +253,9 @@ switch -Wildcard ($Senaryo) {
         if ($bas -lt 0 -or $son -lt $bas) { throw "nssm blogu bulunamadi ($bas, $son)" }
         foreach ($x in $ifadeler[$bas..$son]) { Denetle $x 'nssm_blogu' }
         $metin = ($ifadeler[$bas..$son] | ForEach-Object { $_.Extent.Text }) -join "`n"
-        New-Item -ItemType Directory -Force (Join-Path $Kok 'scripts'), (Join-Path $Kok 'infra\deploy'), (Join-Path $Kok 'app') | Out-Null
-        Copy-Item (Join-Path (Split-Path -Parent (Split-Path -Parent $Setup)) 'infra\deploy\device.env') (Join-Path $Kok 'infra\deploy\device.env')
-        $blok = Join-Path $Kok 'scripts\nssm_blogu.ps1'
+        New-Item -ItemType Directory -Force (Join-Path $Kok 'backend\server\scripts'), (Join-Path $Kok 'infra\deploy'), (Join-Path $Kok 'app') | Out-Null
+        Copy-Item (Join-Path (Split-Path -Parent $Setup) '..\..\..\infra\deploy\device.env') (Join-Path $Kok 'infra\deploy\device.env')
+        $blok = Join-Path $Kok 'backend\server\scripts\nssm_blogu.ps1'
         Set-Content -LiteralPath $blok -Value $metin -Encoding UTF8
         $NssmExe = 'nssm'; $ServiceBackend = 'PemfBackend'; $AppDir = Join-Path $Kok 'app'; $LogDir = Join-Path $Kok 'log'; $Mode = 'device'
         function Log { param($m, $c) }
@@ -611,7 +611,7 @@ def test_KRITIK_D192_ACIL_DURDUR_zaman_asimi_INNO_ve_NSIS_ikizleriyle_AYNI(tmp_p
     PowerShell yardımcısı 5 sn ile başarılı bir E-stop'u "başarısız" sayıp flush beklemesini atlıyordu."""
     kok = Path(__file__).resolve().parent.parent
     ikiz = max(
-        _ikiz_zaman_asimi(kok / "build_tools" / "PEMF_Backend_Setup.iss"),
+        _ikiz_zaman_asimi(kok / "tools" / "build" / "PEMF_Backend_Setup.iss"),
         _ikiz_zaman_asimi(kok / "launcher" / "app" / "windows" / "hooks.nsi"),
     )
     s = _kos(tmp_path, "estop_basari")

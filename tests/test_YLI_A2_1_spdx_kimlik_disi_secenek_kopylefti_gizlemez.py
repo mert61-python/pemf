@@ -25,7 +25,7 @@ KOK = next(p for p in Path(__file__).resolve().parents if (p / "versions.json").
 
 
 def _l():
-    sys.path.insert(0, str(KOK / "scripts"))
+    sys.path.insert(0, str(KOK / "tools" / "release"))
     import lisans_envanteri_uret as l
 
     return l

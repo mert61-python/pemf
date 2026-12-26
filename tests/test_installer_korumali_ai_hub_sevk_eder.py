@@ -2,8 +2,8 @@
 # Author: mertaygn, cglrgrkn
 """INNO INSTALLER KORUMASIZ `ai_hub` SEVK EDİYORDU (bulgu 30, cid. 5).
 
-`build_tools/build_installer.ps1` `guii\\dist`i temizleyip KENDİ PyInstaller'ını koşuyor ve
-`scripts/build_backend_exe.ps1:193-216`'daki KOD KORUMA adımını (compile_pyd.py / encrypt_sources.py)
+`tools/build/build_installer.ps1` `guii\\dist`i temizleyip KENDİ PyInstaller'ını koşuyor ve
+`tools/build/build_backend_exe.ps1:193-216`'daki KOD KORUMA adımını (compile_pyd.py / encrypt_sources.py)
 HİÇ çalıştırmıyordu. ISCC'yi de `/DBuildOutput` vermeden çağırdığı için `.iss` varsayılanı
 (`..\\dist\\PEMF_Backend`) düz kaynağı installer'a koyuyordu. Diskte ölçüldü — ikisi de VERSION=1.9.15:
 
@@ -38,7 +38,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-BETIK = KOK / "build_tools" / "build_installer.ps1"
+BETIK = KOK / "tools" / "build" / "build_installer.ps1"
 
 _PWSH = None
 for _ad in ("pwsh", "powershell"):
@@ -188,7 +188,7 @@ def test_iss_varsayilani_KORUMALI_agaci_gosterir():
     bakan bir kapı YANLIŞ-YEŞİL olur."""
     import re
 
-    iss = (KOK / "build_tools" / "PEMF_Backend_Setup.iss").read_text(encoding="utf-8")
+    iss = (KOK / "tools" / "build" / "PEMF_Backend_Setup.iss").read_text(encoding="utf-8")
     kod = [s for s in iss.splitlines() if not s.strip().startswith(";")]
 
     tanimlar = [s for s in kod if re.match(r"\s*#\s*define\s+BuildOutput\b", s)]
@@ -293,8 +293,8 @@ def test_KRITIK_ISCC_ye_DBuildOutput_GECILIR(tmp_path):
 @pwsh_gerekli
 def test_KRITIK_installer_kendi_PyInstallerini_KOSMAZ(tmp_path):
     """Backend build KORUMALI betiğe delege edilmeli; installer kendi PyInstaller'ını koşmamalı."""
-    (tmp_path / "scripts").mkdir()
-    delege = tmp_path / "scripts" / "build_backend_exe.ps1"
+    (tmp_path / "tools" / "build").mkdir(parents=True)
+    delege = tmp_path / "tools" / "build" / "build_backend_exe.ps1"
     delege.write_text(
         "$args -join [Environment]::NewLine | Set-Content -Path "
         f"'{(tmp_path / 'delege_argv.txt').as_posix()}' -Encoding UTF8\n"

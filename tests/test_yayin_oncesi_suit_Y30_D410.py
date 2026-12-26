@@ -28,7 +28,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIKLER = KOK / "scripts"
+BETIKLER = KOK / "tools" / "release"
 _PWSH = shutil.which("pwsh")
 
 
@@ -93,12 +93,12 @@ catch { Write-Host ('PUBLISH-HATA: ' + $_.Exception.Message); exit 9 }
 def _publish_golge(tmp_path: Path, suit_rc: int, ci_rc: int = 0, mt_rc: int = 0) -> tuple[int, list[str], str]:
     pwsh = _pwsh_gerekli()
     d = tmp_path / f"rc{suit_rc}"
-    (d / "scripts").mkdir(parents=True)
+    (d / "tools" / "release").mkdir(parents=True)
     (d / "bos_path").mkdir()
-    shutil.copy2(BETIKLER / "publish_release.ps1", d / "scripts" / "publish_release.ps1")
-    _yaz_bom(d / "scripts" / "yayin_oncesi_suit.ps1", _TASLAK_SUIT)
-    _yaz_bom(d / "scripts" / "yayin_ci_kapisi.ps1", _TASLAK_CI)
-    _yaz_bom(d / "scripts" / "yayin_mutasyon_kapisi.ps1", _TASLAK_MT)
+    shutil.copy2(BETIKLER / "publish_release.ps1", d / "tools" / "release" / "publish_release.ps1")
+    _yaz_bom(d / "tools" / "release" / "yayin_oncesi_suit.ps1", _TASLAK_SUIT)
+    _yaz_bom(d / "tools" / "release" / "yayin_ci_kapisi.ps1", _TASLAK_CI)
+    _yaz_bom(d / "tools" / "release" / "yayin_mutasyon_kapisi.ps1", _TASLAK_MT)
     _yaz_bom(d / "sarmal.ps1", _SARMAL)
     (d / "asset.bin").write_bytes(b"x")
     kayit = d / "kayit.txt"
@@ -109,7 +109,7 @@ def _publish_golge(tmp_path: Path, suit_rc: int, ci_rc: int = 0, mt_rc: int = 0)
     env["Y30_MT_RC"] = str(mt_rc)
     env.update({"HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "GIT_TERMINAL_PROMPT": "0"})
     komut = [pwsh, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(d / "sarmal.ps1")]
-    komut += ["-Publish", str(d / "scripts" / "publish_release.ps1"), "-Asset", str(d / "asset.bin")]
+    komut += ["-Publish", str(d / "tools" / "release" / "publish_release.ps1"), "-Asset", str(d / "asset.bin")]
     r = subprocess.run(
         komut, cwd=d, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180
     )

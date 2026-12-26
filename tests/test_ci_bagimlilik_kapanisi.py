@@ -235,7 +235,7 @@ def test_KARSIT_KANIT_ISLEV_ICI_import_ve_tasinan_kokler_OLCULUYOR_YS1g():
     assert "requests" in _modul_duzeyi_importlar(jeton, derin=True)
     bildirilen = _bildirilenler()
     assert "requests" in bildirilen and "torch" in bildirilen, "CI'ın kurduğu dosyalar (kilit + test) okunamıyor"
-    assert "build_tools/myenv-requirements.txt" in _ci_kurulan_dosyalar(), "CI derleme kilidini kurmuyor"
+    assert "tools/build/myenv-requirements.txt" in _ci_kurulan_dosyalar(), "CI derleme kilidini kurmuyor"
     sahte = _karsilanmayanlar(bildirilen - {"requests"})
     assert any(d.startswith("apps/backend/servers/") for d in sahte.get("requests", [])), (
         f"requests düşünce YAKALANMADI: {sahte}"

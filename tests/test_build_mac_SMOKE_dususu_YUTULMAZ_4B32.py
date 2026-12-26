@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""4B-3.2 (A3 inceleme, D4.22 ailesi) — `build_tools/build_mac.sh` smoke adımı (`"$APP_BIN" --help`) DÜŞERSE betik DURUR.
+"""4B-3.2 (A3 inceleme, D4.22 ailesi) — `tools/build/build_mac.sh` smoke adımı (`"$APP_BIN" --help`) DÜŞERSE betik DURUR.
 
 ARIZA (HEAD `0ef16a1e`): 6/7 adımındaki smoke `set +e; "$APP_BIN" --help; rc=$?; set -e; [[ $rc -eq 0 ]] && echo OK || echo "(--help
 desteklenmiyor olabilir …)"` — `&& … || echo` kalıbı sıfır dışı kodu YUTAR: import zinciri kırık / imzası geçersiz (Apple Silicon'da
@@ -22,7 +22,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "build_tools" / "build_mac.sh"
+BETIK = KOK / "tools" / "build" / "build_mac.sh"
 BASH = shutil.which("bash")
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CT1 f-3 (istem 66 · Y311 / Y325): FARK KAPSAMI KAPISI — `scripts/fark_kapsami.py`. Geçici git deposunda: taban commit'i + değişen
+"""CT1 f-3 (istem 66 · Y311 / Y325): FARK KAPSAMI KAPISI — `tools/ci/fark_kapsami.py`. Geçici git deposunda: taban commit'i + değişen
 dosya + sahte kapsam raporu (cobertura / lcov). Önce-KIRMIZI: testsiz yeni satır → çıkış 1 (dosya:satır yazılır); koşmuş satır → 0;
 etiketli istisna (rapora girmeyen satır) sayılmaz; kısmi dal AÇIK sayılır; rapor / taban yoksa kör → 2."""
 
@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("fark_kapsami_ct1f", KOK / "scripts" / "fark_kapsami.py")
+_spec = importlib.util.spec_from_file_location("fark_kapsami_ct1f", KOK / "tools" / "ci" / "fark_kapsami.py")
 fk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fk)
 

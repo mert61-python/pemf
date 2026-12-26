@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S-4B.3 [ÖNERİLEN UYGULANDI] (4-A incelemesi A1 S4) — Y30 süit betiğinin `PSModulePath` nötrleştirmesi otoyüklemeye DAYANIKLI.
 
-ARIZA (ölçüldü, 4-B): Y30 (`scripts/yayin_oncesi_suit.ps1`) pwsh 7'nin modül yolunu pytest'in açtığı Windows PowerShell 5.1'e sızdırmamak için
+ARIZA (ölçüldü, 4-B): Y30 (`tools/release/yayin_oncesi_suit.ps1`) pwsh 7'nin modül yolunu pytest'in açtığı Windows PowerShell 5.1'e sızdırmamak için
 değişkeni `Remove-Item Env:PSModulePath` ile SİLİYORDU. pwsh, silinmiş değişkeni bir sonraki modül yüklemesinde/otoyüklemesinde KENDİ yollarıyla
 yeniden kurar → python → `powershell.exe` 5.1 yine `Microsoft.PowerShell.Security`'nin 7 sürümünü görür, `Get-Acl … module could not be loaded`
 (sonda: silme = dokunmama = KIRMIZI; boş dize = YEŞİL). Bugün betikte silme ile çağrı arasında otoyükleme olmadığı için çalışıyor; araya
@@ -25,7 +25,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "yayin_oncesi_suit.ps1"
+BETIK = KOK / "tools" / "release" / "yayin_oncesi_suit.ps1"
 PWSH = shutil.which("pwsh")
 
 pytestmark = pytest.mark.skipif(

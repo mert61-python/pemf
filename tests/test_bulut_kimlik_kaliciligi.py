@@ -234,7 +234,7 @@ def test_KRITIK_depo_VERI_KOKUNUN_DISINDA():
 
 def test_KRITIK_teardown_KVKK_kaleminde():
     """Ödünleşimin karşılığı sevk edilmeli: KVKK silmesi bulut yetkisini de götürmeli."""
-    ps = (_KOK / "scripts" / "pemf_footprint.ps1").read_text(encoding="utf-8")
+    ps = (_KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1").read_text(encoding="utf-8")
     satirlar = [s for s in ps.splitlines() if "device_identity.json" in s and not s.strip().startswith("#")]
     assert satirlar, (
         "footprint'te `device_identity.json` kalemi YOK → sır KVKK silmesinden sonra makinede "

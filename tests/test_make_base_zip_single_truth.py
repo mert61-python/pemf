@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 
 GUII = Path(__file__).resolve().parent.parent
-BETIK = GUII / "build_tools" / "make_base_zip.py"
+BETIK = GUII / "tools" / "build" / "make_base_zip.py"
 
 
 def _sahte_dist(kok: Path) -> Path:
@@ -363,7 +363,7 @@ def test_KRITIK_SURUM_ZINCIRINDEKI_HER_dosya_APP_kokunde():
     }
     assert beklenen, "surum zinciri hicbir paket dosyasi okumuyor — kapi bos kalirdi"
 
-    kaynak = ast.parse((GUII / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8"))
+    kaynak = ast.parse((GUII / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
     kokler: set[str] = set()
     for dugum in ast.walk(kaynak):
         if isinstance(dugum, ast.Assign) and any(
@@ -473,7 +473,7 @@ def test_KRITIK_yarim_kalan_yazim_ONCEKI_zipi_BOZMAZ(ortam):
 
     Hedef eskiden doğrudan `'w'` ile açılıp KIRPILIYORDU. Yazım ortasında bir hata olursa
     `zipfile`ın `__exit__`i merkezi dizini YAZDIĞI için diskte "GEÇERLİ ama EKSİK" bir arşiv
-    kalıyordu (ölçüldü: `testzip()` → None). `scripts/make_manifest.py` böyle bir dosyayı yalnızca
+    kalıyordu (ölçüldü: `testzip()` → None). `tools/release/make_manifest.py` böyle bir dosyayı yalnızca
     `[UYARI]` ile geçip **sha'sını mühürler ve EXIT=0** verir → taze kurulum açılma aşamasında düşer.
     Daha ağır varyantı: kırpılan dosya `base-app.zip` olursa zarar ölü `base` kanalında değil
     **canlı `layers` kanalındadır**.

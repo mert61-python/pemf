@@ -8,7 +8,7 @@ Uygulama ikonunun master (kaynak) görselleri. Saf asset — kod içermez.
 - Boyut merdiveni: `icon_16..icon_512.png` (iOS boyutları dahil: 20/29/40/60/76/83.5→167/180)
 
 Bu master'lardan mobil (`../../apps/ui/`), launcher (`../../launcher/app/icons/`) ve web ikonları türetilir.
-Dağınık asset toplama: [`../../tools/organize_resources.py`](../../tools/README.md).
+Dağınık asset toplama: [`../../tools/dev/organize_resources.py`](../../tools/README.md).
 Kurumsal görseller (EXE simgesi, kılavuz): [`../brand/`](../README.md).
 
 ---

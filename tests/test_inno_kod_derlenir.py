@@ -26,7 +26,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-ISS = KOK / "build_tools" / "PEMF_Backend_Setup.iss"
+ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 ISCC_ADAYLARI = [
     Path(r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"),

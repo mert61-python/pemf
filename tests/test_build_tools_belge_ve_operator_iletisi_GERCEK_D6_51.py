@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D6.51 (B-10.185 · B-10.186) — build_tools belgesi ve operatör iletileri F4 (apps/backend) ve korumalı derleme ağacı sonrasına uyar.
+"""D6.51 (B-10.185 · B-10.186) — tools/build belgesi ve operatör iletileri F4 (apps/backend) ve korumalı derleme ağacı sonrasına uyar.
 
-Kusur: `build_tools/README.md` çözücüyü `../utils/source_crypto.py`'de (YOK — gerçeği `apps/backend/utils/source_crypto.py`) ve
+Kusur: `tools/build/README.md` çözücüyü `../utils/source_crypto.py`'de (YOK — gerçeği `apps/backend/utils/source_crypto.py`) ve
 installer çıktısını sabit `v1.9.20` örneğiyle gösteriyordu; `build_installer.ps1` sonunda operatöre PyInstaller çıktısı olarak SABİT
 `dist\\PEMF_Backend\\` yazıyordu (gerçek `$OutputDir` = `PEMF_BUILD\\dist\\PEMF_Backend`); `.iss` başlığı `..\\dist\\PEMF_Backend`
 beklediğini ve `PEMFBackendSetup_v{VERSION}` ürettiğini söylüyordu (tanımlar: `BuildOutput` `..\\PEMF_BUILD\\…`, `OutputBaseFilename`
@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-BT = KOK / "build_tools"
+BT = KOK / "tools" / "build"
 README = BT / "README.md"
 PS1 = BT / "build_installer.ps1"
 ISS = BT / "PEMF_Backend_Setup.iss"
@@ -41,7 +41,7 @@ def _git_dosyalari() -> set[str]:
 
 
 def test_KRITIK_build_tools_README_ters_tirnakli_KAYNAK_yollari_diskte_VAR_D6_51():
-    """Yol içeren (`/`) kaynak dosyası build_tools/'a göre diskte olmalı; çıplak ad depoda bir yerde izlenmeli. Çıktılar (zip / exe / apk /
+    """Yol içeren (`/`) kaynak dosyası tools/build/'a göre diskte olmalı; çıplak ad depoda bir yerde izlenmeli. Çıktılar (zip / exe / apk /
     dizin) kaynak uzantısı taşımadığı için ölçülmez."""
     adlar = _git_dosyalari()
     kotu = []
@@ -51,10 +51,10 @@ def test_KRITIK_build_tools_README_ters_tirnakli_KAYNAK_yollari_diskte_VAR_D6_51
             continue
         if "/" in tok or "\\" in tok:
             if not (BT / tok.replace("\\", "/")).resolve().exists():
-                kotu.append(f"{tok} (build_tools/'a göre YOK)")
+                kotu.append(f"{tok} (tools/build/'a göre YOK)")
         elif tok not in adlar and tok != "build-launcher.bat":  # README'nin "YOKtur" dediği tek ad
             kotu.append(f"{tok} (depoda izlenmiyor)")
-    assert not kotu, "build_tools/README.md olmayan kaynak yolunu gösteriyor: " + "; ".join(kotu)
+    assert not kotu, "tools/build/README.md olmayan kaynak yolunu gösteriyor: " + "; ".join(kotu)
 
 
 def test_KRITIK_README_installer_ornegi_iss_OutputBaseFilename_ile_UYUMLU_D6_51():

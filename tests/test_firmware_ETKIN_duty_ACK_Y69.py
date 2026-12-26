@@ -316,7 +316,7 @@ def test_KRITIK_canli_durum_dutyEtkin_yazilir_yoksa_DOKUNULMAZ_STM_kopunca_None(
 def _sim_ack(paket: bytes) -> str:
     """GERÇEK `_send_ack` (bağlantısız istemci; `_send` yakalanır) — simülatörün kabloya yazacağı satır."""
     # ⚠️ importorskip DEĞİL: simülatör depoda izli; yüklenemezse kapı sessizce atlanmamalı (Ö.7).
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     cozum, sebep = sim.decode_packet(paket)
     assert cozum is not None, f"simülatör paketi reddetti: {sebep}"
@@ -340,7 +340,7 @@ def test_KRITIK_simulator_rapor_islevi_firmware_ile_IZGARADA_birebir(exe_rapor):
     """Simülatörün `firmware_etkin_binde`'i (float32 benzetimi) GERÇEK firmware işleviyle aynı ızgarada birebir."""
     import struct
 
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     def f32(x: float) -> float:
         return struct.unpack("<f", struct.pack("<f", x))[0]
@@ -362,7 +362,7 @@ def test_KRITIK_simulator_rapor_islevi_firmware_ile_FLOAT32_SINIRINDA_birebir_H6
     Sevk edilen firmware'in ACK'ini basan simülatör (D0Ö.13) burada da birebir olmalı."""
     import struct
 
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     def f32(x: float) -> float:
         return struct.unpack("<f", struct.pack("<f", x))[0]

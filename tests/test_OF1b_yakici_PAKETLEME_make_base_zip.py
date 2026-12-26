@@ -22,10 +22,10 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "build_tools"))
+sys.path.insert(0, str(KOK / "tools" / "build"))
 import stm32prog_paket as sp  # noqa: E402
 
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 EXE, SLA = sp.EXE_REL, sp.SLA_REL
 
 
@@ -294,12 +294,12 @@ def test_OF1b_ST_ikilileri_DEPOYA_girmez():
 def test_KRITIK_OF1b_NOTICE_yakici_bolumu_URETECLE_ayni_ve_HER_ikiliyi_atfeder():
     """SLA0048 koşul 1 + üçüncü taraf bildirimi: NOTICE'taki yakıcı bölümü üreteçle AYNI; sabit listedeki `bin/` altındaki HER exe / dll
     adıyla bölümde geçer (listeye yeni DLL girince atfı unutulmasın). Qt (LGPL-3.0) LGPL tablosunda TAM sürüm kaynağıyla."""
-    sys.path.insert(0, str(KOK / "scripts"))
+    sys.path.insert(0, str(KOK / "tools" / "release"))
     import lisans_envanteri_uret as u
 
     metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     bolum = u._yakici_bolumu()
-    assert bolum in metin, "NOTICE yakıcı bölümü üreteçten farklı — `python scripts/lisans_envanteri_uret.py`"
+    assert bolum in metin, "NOTICE yakıcı bölümü üreteçten farklı — `python tools/release/lisans_envanteri_uret.py`"
     ikililer = {Path(r).name for r in sp.liste_oku()["dosyalar"] if r.count("/") == 1 and r.startswith("bin/")}
     assert ikililer, "aparat: listede bin/ ikilisi yok"
     eksik = sorted(a for a in ikililer if a not in bolum and a.replace(".dll", "") not in bolum and "Qt6" not in a)
@@ -347,5 +347,5 @@ def test_OF1b_komut_satiri_konsol_yeniden_yapilandirilamazsa_da_calisir(tmp_path
     monkeypatch.setattr(sys, "stdout", _Akis(sys.stdout))
     monkeypatch.setattr(sys, "argv", ["stm32prog_paket.py", "denetle", str(z)])
     with pytest.raises(SystemExit) as ci:
-        runpy.run_path(str(KOK / "build_tools" / "stm32prog_paket.py"), run_name="__main__")
+        runpy.run_path(str(KOK / "tools" / "build" / "stm32prog_paket.py"), run_name="__main__")
     assert ci.value.code == 1

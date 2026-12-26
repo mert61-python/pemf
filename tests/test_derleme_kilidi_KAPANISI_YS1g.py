@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""YS1g (26-11): DERLEME KİLİDİ (`build_tools/myenv-requirements.txt`) KAPALI olmalı — kilitteki her paketin koşulsuz (extra'sız, bu
+"""YS1g (26-11): DERLEME KİLİDİ (`tools/build/myenv-requirements.txt`) KAPALI olmalı — kilitteki her paketin koşulsuz (extra'sız, bu
 platformda geçerli) bağımlılığı ya kilitte ya da gerekçeli BİLİNÇLİ_DIŞARIDA listesinde.
 
-NEDEN: CI ürün ortamını `scripts/bootstrap.ps1` ile AYNI komutla kurunca (`pip install --no-deps -r build_tools/myenv-requirements.txt`)
+NEDEN: CI ürün ortamını `tools/dev/bootstrap.ps1` ile AYNI komutla kurunca (`pip install --no-deps -r tools/build/myenv-requirements.txt`)
 `import albumentations` (simsimd / stringzilla) ve `import celldetection` (pynvml → nvidia-ml-py, segmentation-models-pytorch) DÜŞTÜ: derleme
 makinesinde elle kuruluydular, kilitte YOKTULAR → donmuş EXE çalışıyordu ama kilitten yeni makinede kurulan ortam BOZUKTU.
 Ortam: çalışan yorumlayıcının kurulu dağıtımları (CI = taze kilit ortamı; yerel = gömülü derleme Python'u) — kilidin TAMAMI kurulu olmalı
@@ -19,7 +19,7 @@ from packaging.markers import default_environment
 from packaging.requirements import Requirement
 
 KOK = Path(__file__).resolve().parents[1]
-KILIT = KOK / "build_tools" / "myenv-requirements.txt"
+KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 
 #: Kilitteki bir paketin istediği ama kilide BİLEREK girmeyen dağıtımlar (her biri gerekçeli; kullanılmayan satır KIRMIZI).
 BILINCLI_DISARIDA = {

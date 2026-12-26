@@ -7,10 +7,10 @@ name: critical-path-tests
 # (Arayüz/site işleri için dosyanın SONUNDAKİ "KALDIRILDI (2026-08-12)" notuna bakınız.)
 #
 # CT2 (istem 66 · Y326 — endüstri standardı CI katmanları):
-#   · Katman 6 HIZLI PUSH + GECE TAM: `CI_KIP` (scripts/ci_hizli_kume.py) — production-hardening / main / master push'u, gece
+#   · Katman 6 HIZLI PUSH + GECE TAM: `CI_KIP` (tools/ci/ci_hizli_kume.py) — production-hardening / main / master push'u, gece
 #     (gece.yml → bu iş akışı `kip: tam`), elle `kip=tam` ve geniş etkili değişiklik TAM süit + paket toplamı; diğer dallar değişen
 #     alanlara göre HIZLI küme (paket toplamı ölçülmez, dalın değişen satırlarının fark kapsamı %100 HER kipte zorunlu).
-#   · Katman 1: her push'ta koşan işler (iş adları) scripts/ci_sozlesmesi.json `gerekli_isler`de — yayın betiği ve CT3 dal
+#   · Katman 1: her push'ta koşan işler (iş adları) tools/ci/ci_sozlesmesi.json `gerekli_isler`de — yayın betiği ve CT3 dal
 #     koruması AYNI listeyi okur. Gece işi gerekli DEĞİL (yayın commit'ine durum yazmaz).
 #   · Katman 2: Python = ürünün GÖNDERDİĞİ yama (`urun_python`, sevk ağacı python310.dll); Rust = ürünün derlendiği rustc
 #     (`urun_rust`, CY2) · Katman 7: junit özeti iş sayfasında,
@@ -43,8 +43,8 @@ on:
     # Kritik-yol suiti ~3 dk ve public depoda UCRETSIZ; her degisiklikte kosmasi dogru takas.
   pull_request:
   # CT2 c: elle tetiklemede kip seçilebilir (boş = otomatik: dala / değişikliğe göre).
-  # CH2 (istem 99 · Y438): `hedefli` = KIRMIZI SONRASI HIZLI DOĞRULAMA — `testler` (düşen düğümler; scripts/ci_kirmizi_tekrar.py üretir)
-  # ∪ `taban`dan bu yana değişenlerin hızlı kümesi. Hedefli yeşil yayın kapısını GEÇMEZ (scripts/ci_durum.py `ci-kip-tam` eseri ister).
+  # CH2 (istem 99 · Y438): `hedefli` = KIRMIZI SONRASI HIZLI DOĞRULAMA — `testler` (düşen düğümler; tools/ci/ci_kirmizi_tekrar.py üretir)
+  # ∪ `taban`dan bu yana değişenlerin hızlı kümesi. Hedefli yeşil yayın kapısını GEÇMEZ (tools/ci/ci_durum.py `ci-kip-tam` eseri ister).
   # `parca_sayisi` = backend parça sayısı (1 = tek iş — eski düzenle aynı commit'te karşılaştırma).
   workflow_dispatch:
     inputs:
@@ -93,9 +93,9 @@ jobs:
   # CH2 (istem 99 · Y438 — sahip: "cı nın 1 turu neden bu kadar uzun sürüyor … her kırmızı çıktığında çok vakit kaybediyoruz"): backend
   # süiti TEK işte ~75 dk sürüyordu (4 vCPU koşucuda xdist `auto` = 2 işçi; CY2: işçi artırmak RAM sayfalaması → makine ÇOĞALTILIR).
   # Şimdi PARÇALI: `backend-parca` matrisi — parça 1..K süiti dosya düzeyinde, junit sürelerine göre DENGELİ ve BELİRLENİMCİ böler
-  # (scripts/ci_parca.py; tests/ci_parca_sureleri.json; GERÇEK-MODEL dosyaları tek parçada), her parça kendi makinesinde `-n auto --dist
+  # (tools/ci/ci_parca.py; tests/ci_parca_sureleri.json; GERÇEK-MODEL dosyaları tek parçada), her parça kendi makinesinde `-n auto --dist
   # loadgroup` (Y312) + kendi kapsam verisi; parça 0 = TOPLAMA (`pytest tests --collect-only` düğüm listesi — KAYBOLAN test denetimi).
-  # Birleştirme işi AYNI gerekli adı taşır (`backend (windows-latest)` — scripts/ci_sozlesmesi.json DEĞİŞMEZ): junit birleştirme + test
+  # Birleştirme işi AYNI gerekli adı taşır (`backend (windows-latest)` — tools/ci/ci_sozlesmesi.json DEĞİŞMEZ): junit birleştirme + test
   # sayısı = toplama listesi, `coverage combine` + rapor, kapsam kilidi (paket toplamı — Y439 toleransı), atlanan / sqlcipher kapıları.
   # Kapılar: tests/test_ci_parca_BELIRLENIMCI_CH2.py · tests/test_ci_junit_birlestir_SAYIM_CH2.py · tests/test_ci_parcali_backend_CH2.py
   backend-parca:
@@ -104,7 +104,7 @@ jobs:
     # YGH: 25 dk 10-08'de (~790 test) kondu; süit bugün ~14 500 test. Parça ~12–15 dk; tek iş karşılaştırma kipi (parca_sayisi=1) ~75–90 dk
     # → tavan tek iş kipine göre. Kapı: tests/test_ci_paralel_xdist_Y312.py (≥ 60).
     timeout-minutes: 120
-    # YS1a (Y320, 26-11): windows-latest konsolu cp1252 — `scripts/ci_modelleri.py` Türkçe "ğ / ı" yazarken UnicodeEncodeError ile
+    # YS1a (Y320, 26-11): windows-latest konsolu cp1252 — `tools/ci/ci_modelleri.py` Türkçe "ğ / ı" yazarken UnicodeEncodeError ile
     # çıkış 1 verdi, testler HİÇ koşmadı (YG1 4e). Betik de kendini UTF-8'e çevirir; bu ikinci katman diğer Türkçe yazan adımlar için.
     # Kapı: tests/test_ci_modelleri_konsol_kodlamasi_YS1.py.
     env:
@@ -131,7 +131,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           # CT2 b (Y326 katman 2): ürünün GÖNDERDİĞİ yama — sevk ağacı `python310.dll` 3.10.2 = gömülü derleme Python'u (ölçüldü 28-11).
-          # "3.10" setup-python'da 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı). Kaynak: scripts/ci_sozlesmesi.json `urun_python`.
+          # "3.10" setup-python'da 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı). Kaynak: tools/ci/ci_sozlesmesi.json `urun_python`.
           # Kapı: tests/test_CT2b_ci_python_URUN_yamasi.py
           python-version: "3.10.2"
           cache: pip
@@ -144,7 +144,7 @@ jobs:
         env:
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python scripts/ci_hizli_kume.py kip --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
+        run: python tools/ci/ci_hizli_kume.py kip --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
 
       # CH2: bu parçanın test dosyaları (tam kipte bütün süit, diğer kiplerde küme) — belirlenimci LPT; boş parça (küçük küme) hazırlığı
       # ve pytest'i ATLAR, 0 testli junit yazar (birleştirme her parçadan bir junit bekler). Toplama parçası planı denetler (her hedef
@@ -154,8 +154,8 @@ jobs:
         run: |
           echo "CI_IMAJ=${ImageOS:-bilinmiyor}" >> "$GITHUB_ENV"
           kume=(); [ "$CI_KIP" = tam ] || kume=(--kume ci_kume.txt)
-          if [ "${{ matrix.parca }}" = 0 ]; then python scripts/ci_parca.py denetle --toplam "$CI_PARCA_TOPLAM" "${kume[@]}"; exit $?; fi
-          python scripts/ci_parca.py bol --parca "${{ matrix.parca }}" --toplam "$CI_PARCA_TOPLAM" "${kume[@]}" --cikti ci_parca.txt --bos-junit "pytest-junit-parca${{ matrix.parca }}.xml" --github-env "$GITHUB_ENV"
+          if [ "${{ matrix.parca }}" = 0 ]; then python tools/ci/ci_parca.py denetle --toplam "$CI_PARCA_TOPLAM" "${kume[@]}"; exit $?; fi
+          python tools/ci/ci_parca.py bol --parca "${{ matrix.parca }}" --toplam "$CI_PARCA_TOPLAM" "${kume[@]}" --cikti ci_parca.txt --bos-junit "pytest-junit-parca${{ matrix.parca }}.xml" --github-env "$GITHUB_ENV"
 
       # CH2 ÖNBELLEK (istem 99 c): ürün kilidiyle kurulmuş Python ortamı (yorumlayıcı + site-packages). Anahtar = kilit dosyalarının özeti +
       # koşucu imajı + PyPI'den kalkan tekerleğin özeti; `restore-keys` YOK (bayat ortam geri gelmez). İsabette kurulum adımları atlanır
@@ -166,7 +166,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: ${{ env.pythonLocation }}
-          key: py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.10.2-${{ hashFiles('build_tools/myenv-requirements.txt', 'requirements-test.txt') }}-mediapipe-fcf2ff89
+          key: py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.10.2-${{ hashFiles('tools/build/myenv-requirements.txt', 'requirements-test.txt') }}-mediapipe-fcf2ff89
 
       # SQLCipher: at-rest şifreleme / göç / karantina / kurtarma testleri GERÇEK kütüphaneyle koşsun.
       # ⚠️ A-46 (sahip kararı) + D2.07 (B-3.47): sqlcipher3 KURULAMAZSA İŞ KIRMIZI — sessiz düşüş YOK.
@@ -186,7 +186,7 @@ jobs:
           python -c "from sqlcipher3 import dbapi2; print('sqlcipher3 hazir, SQLite', dbapi2.sqlite_version)"
 
       # YS1g (sahip 26-11: "başka eksik varsa CI'da kuralım hepsini … koşmamış hiç test olmamalı"): ÜRÜN ortamı = DERLEME KİLİDİ
-      # (build_tools/myenv-requirements.txt, 237 sabit; scripts/bootstrap.ps1 ile AYNI komut: --no-deps + PyTorch CPU dizini), sonra
+      # (tools/build/myenv-requirements.txt, 237 sabit; tools/dev/bootstrap.ps1 ile AYNI komut: --no-deps + PyTorch CPU dizini), sonra
       # test eklentileri. Eskiden ağır AI hariçti → ~300 test "paket yok" diye ATLANIYOR, 114'ü kırmızıydı (0cf83c06).
       # S-YC1.1 (istem 77 YC1b · Y429, 05-12): `mediapipe==0.10.9` PyPI'den KALDIRILDI → kilit kurulamıyor, `cv2` yok, backend +
       # firmware kırmızı (önceden yalnız DAL KAPSAMLI pip önbelleği kurtarıyordu — ona güvenilmez). ORİJİNAL tekerlek (C1 çevrimdışı
@@ -208,10 +208,10 @@ jobs:
         if: env.CI_PARCA_BOS != '1' && steps.pyortam.outputs.cache-hit != 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install --no-deps -r build_tools/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --find-links "$env:RUNNER_TEMP/ci-tekerlek"
+          pip install --no-deps -r tools/build/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --find-links "$env:RUNNER_TEMP/ci-tekerlek"
           pip install -r requirements-test.txt
 
-      # YS1g: TypeScript isteyen pytest kapıları (i18n K-2 metin çıkarıcı `scripts/i18n/cikar_ts.cjs`, arayüz / site kaynak kapıları)
+      # YS1g: TypeScript isteyen pytest kapıları (i18n K-2 metin çıkarıcı `tools/i18n/cikar_ts.cjs`, arayüz / site kaynak kapıları)
       # apps/ui ve apps/web node_modules'undaki derleyiciyi kullanır; yoksa ATLIYOR (16) ya da düşüyordu (K-2). Arayüz web dışa
       # aktarımı (`frontend/dist`, build_backend_exe.ps1 ile AYNI `npm run export:web`) paket / statik sunum kapılarının girdisi.
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
@@ -277,7 +277,7 @@ jobs:
           # CT1 (istem 66, ölçüldü 27-11 CI eşinde): kısıtsız kurulum derleme kilidindeki packaging 26.2 → 26.4 ve typing-extensions
           # 4.15.0 → 4.16.0 YÜKSELTİYORDU — testler ürün kilidinden farklı sürümlerle koşuyordu. Kilit KISIT (-c) olarak verilir.
           # Kapı: tests/test_CT1e_ci_ortami_KILITLE_ayni.py
-          pip install "pre-commit>=4.0,<5.0" -c build_tools/myenv-requirements.txt
+          pip install "pre-commit>=4.0,<5.0" -c tools/build/myenv-requirements.txt
           pre-commit install-hooks
 
       # CH2: Python ortamı İZİ — önbellek ıskasında kurulan ortamın `pip freeze`i önbelleğe girer; isabette AYNI olmalı ve sqlcipher
@@ -300,10 +300,10 @@ jobs:
           python -c "from sqlcipher3 import dbapi2; print('sqlcipher3 hazir, SQLite', dbapi2.sqlite_version)"
 
       # KP-5 E13 (sahip Y279 · Y282, 12-11): AI ağırlıkları / git-ignored test eserleri (ODAK alan tablosu + ONNX dahil) AÇIK DEPOYA
-      # GİRMEZ — depo DIŞINDAKİ paketten GİZLİ ANAHTARLA indirilir, her dosya `scripts/ci_modelleri_listesi.json`daki SHA-256 ile
+      # GİRMEZ — depo DIŞINDAKİ paketten GİZLİ ANAHTARLA indirilir, her dosya `tools/ci/ci_modelleri_listesi.json`daki SHA-256 ile
       # doğrulanır, model kökü `PEMF_AI_MODELS_DIR`e yazılır. "Eser yoksa atla" koruması YOK (KP-4 [SAHİBE] 4): indirme / doğrulama
       # düşerse iş KIRMIZI. Anahtar: depo Settings → Secrets → Actions → `PEMF_CI_MODEL_ANAHTARI`; kaynak listenin `kaynak.url`i
-      # (ya da `PEMF_CI_MODEL_KAYNAGI` değişkeni). Paket: `python scripts/ci_modelleri.py paketle` (sahip, yerelde).
+      # (ya da `PEMF_CI_MODEL_KAYNAGI` değişkeni). Paket: `python tools/ci/ci_modelleri.py paketle` (sahip, yerelde).
       # CT1 b / e (istem 66 · Y324): paket artık TAM ağırlık ağacı + PT ikizleri + test girdileri (~4,2 GB, 2 GiB sınırı yüzünden
       # PARÇALI — `PEMF_CI_MODEL_KAYNAGI` parça adreslerini boşlukla ayrılmış taşır). Parçalar önbellekte: anahtar = LİSTE özeti (liste
       # her dosyanın ve parçanın SHA-256'sını taşır → paket değişince anahtar değişir); `restore-keys` YOK (eski paket geri yüklenmez).
@@ -315,7 +315,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: ${{ runner.temp }}/pemf_ci_paket
-          key: pemf-ci-modelleri-${{ hashFiles('scripts/ci_modelleri_listesi.json') }}
+          key: pemf-ci-modelleri-${{ hashFiles('tools/ci/ci_modelleri_listesi.json') }}
 
       - name: AI modelleri (gizli anahtarla indirme + SHA-256 doğrulama)
         if: env.CI_PARCA_BOS != '1'
@@ -325,7 +325,7 @@ jobs:
           PEMF_CI_MODEL_KAYNAGI: ${{ vars.PEMF_CI_MODEL_KAYNAGI }}
         # CT1 (ölçüldü 27-11, CI eşi): ağırlık ağacı DEPO İÇİ `assets/models/ai_models`'a açılır — yayın makinesinin (guii) düzeni;
         # 56 test bu yolu doğrudan okur (ör. test_yedek_kapsami büyük ağırlık karşıt-kanıtı) — RUNNER_TEMP'te ZORUNLU kipte KIRMIZIYDI.
-        run: python scripts/ci_modelleri.py indir --hedef "$GITHUB_WORKSPACE/assets/models/ai_models" --onbellek "$RUNNER_TEMP/pemf_ci_paket" --github-env "$GITHUB_ENV"
+        run: python tools/ci/ci_modelleri.py indir --hedef "$GITHUB_WORKSPACE/assets/models/ai_models" --onbellek "$RUNNER_TEMP/pemf_ci_paket" --github-env "$GITHUB_ENV"
 
       # YS1j → YS1l (tanı 21b5be65 · Windows Server 2025): koşucunun profil TEMP'inde doğan dosyaya `icacls /inheritance:r` kalıtımlı
       # ACE'leri SİLMİYOR, açık ACE'ye çeviriyor → "başka hesabın kilidi" (`/grant:r *S-1-5-19:(F)`) sonrası süreç hesabı (LA) erişimini
@@ -336,7 +336,7 @@ jobs:
       - name: Koşucu TEMP ACL'i (olağan profil biçimi)
         if: runner.os == 'Windows' && env.CI_PARCA_BOS != '1'
         shell: bash
-        run: python scripts/ci_temp_acl.py
+        run: python tools/ci/ci_temp_acl.py
 
       # YS1k: kurucu kanca testleri (18K ACİL DURDUR, SYH2 / Y296 kaldırma, i18n başlatıcı, kaldırma yetim süreç — 17 test) `makensis`
       # ister; koşucuda NSIS YOK ("makensis yok" diye ATLIYORLARDI). Ürün kurucusunu derleyen Tauri CLI 2.11.4'ün sabitlediği dağıtım
@@ -374,7 +374,7 @@ jobs:
 
       # ⚠️ Y30 / D4.10 (B-10.3): `-rs` her ATLAMAYI nedeniyle listeler — CI varsayılan kipte koşar ve kardeş kaynak
       # yoksa ≥193 test atlanır; nedenler görünmeden "yeşil" okunuyordu. Yayın öncesi ZORUNLU kip ayrı betikte:
-      # scripts/yayin_oncesi_suit.ps1 (publish_release.ps1'in zorunlu adımı).
+      # tools/release/yayin_oncesi_suit.ps1 (publish_release.ps1'in zorunlu adımı).
       # ⚠️ 4A-4.1 (4-A incelemesi): `-r<harfler>` pytest'in varsayılanı `fE`'nin YERİNE geçer — `-rs` tek başına kısa özetteki
       # FAILED/ERROR satırlarını siliyordu. `-rfEs`: kırmızılar ve atlama nedenleri birlikte.
       # ⚠️ Y312 · YGH (sahip 20-11 "CI paraleli de zincire"): adım PARALEL — `-n auto --dist loadgroup`. `loadgroup` ŞART:
@@ -387,7 +387,7 @@ jobs:
       # anlamsız olduğu için `--cov-fail-under=0`. Kapı: test_ci_workflow_gate.py (…ratchet…) · tests/test_ci_parcali_backend_CH2.py
       # YS1i (3bec8be9 koşusu): koşucu (runneradmin) YÜKSELTİLMİŞ → ürünün kilidi Administrators'a tam yetki verdiği için ACL /
       # ikinci-hesap benzetimleri ölçülemedi (24 kırmızı + 3 hata, kapsam %99,98). Süit, ürünün ve geliştiricinin koştuğu gibi
-      # UAC-SÜZGEÇLİ belirteçle koşar (scripts/ci_kisitli_belirtec.py: Administrators yalnız-ret, bütünlük orta). `shell: bash`:
+      # UAC-SÜZGEÇLİ belirteçle koşar (tools/ci/ci_kisitli_belirtec.py: Administrators yalnız-ret, bütünlük orta). `shell: bash`:
       # pwsh 7 açılışta PSModulePath'e kendi yollarını ekleyip alt powershell.exe 5.1'e sızdırıyordu → Get-Acl yüklenemiyordu (5).
       # ⚠️ Y439 (sahip 05-12 "Değişende %100, toplamda tolerans"; istem 77 YC1c) — R241 birleşiminde CH2 parçalı düzene TAŞINDI: parça
       # adımı ve birleştirme işindeki `coverage report` kapsam yüzünden DÜŞMEZ (iki kipte `--cov-fail-under=0` / `--fail-under=0`;
@@ -406,7 +406,7 @@ jobs:
           # `capraz.atla(…, yalniz_yayin=True)` ile gerekçeli atlar — tests/ci_atlanan_defteri.json). Kapı: test_CT1b_ci_modelleri_COK_PARCALI.py
           PEMF_CAPRAZ_KAYNAK_ZORUNLU: "1"
           COVERAGE_FILE: kapsam-parca${{ matrix.parca }}.dat
-        run: python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov --cov-report= --cov-fail-under=0 --junitxml=pytest-junit-parca${{ matrix.parca }}.xml
+        run: python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov --cov-report= --cov-fail-under=0 --junitxml=pytest-junit-parca${{ matrix.parca }}.xml
 
       # CH2: TOPLAMA parçası — aynı ortam ve bayraklarla YALNIZ toplar (tam kipte `tests`, diğer kiplerde küme); düğüm listesi birleştirme
       # işinin test sayısı denetiminin girdisi (parçaların birleşimi = bu liste; KAYBOLAN test = KIRMIZI). Toplama hatası iş KIRMIZI.
@@ -420,7 +420,7 @@ jobs:
           PEMF_CAPRAZ_KAYNAK_ZORUNLU: "1"
         run: |
           hedef=(tests); [ "$CI_KIP" = tam ] || hedef=(@ci_kume.txt)
-          python scripts/ci_kisitli_belirtec.py python scripts/ci_junit_birlestir.py toplama --cikti toplama.json -- "${hedef[@]}" -p no:cacheprovider
+          python tools/ci/ci_kisitli_belirtec.py python tools/ci/ci_junit_birlestir.py toplama --cikti toplama.json -- "${hedef[@]}" -p no:cacheprovider
 
       # YS1g: test başına sonuç (atlama NEDENİ dahil) junit eseri — kırmızı / atlama listesi günlükten değil buradan; CH2: parçanın junit'i
       # + kapsam verisi (toplama parçasında düğüm listesi) birleştirme işinin girdisi. Kırmızı koşuda da yüklenir.
@@ -436,7 +436,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # CH2 BİRLEŞTİRME — gerekli iş adı AYNEN `backend (windows-latest)` (scripts/ci_sozlesmesi.json · CT3 dal koruması değişmez). Parçalar
+  # CH2 BİRLEŞTİRME — gerekli iş adı AYNEN `backend (windows-latest)` (tools/ci/ci_sozlesmesi.json · CT3 dal koruması değişmez). Parçalar
   # bitince (kırmızı parçada da: kapılar teşhis için koşar, iş en sonda KIRMIZI biter — "skipped" gerekli iş yerine açık kırmızı).
   # Windows'ta: kapsam verisindeki yollar parça makineleriyle aynı (`D:\a\…`), kapı betikleri Windows'ta sınanmış.
   backend:
@@ -463,12 +463,12 @@ jobs:
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
-          python-version: "3.10.2"   # CT2 b: ürün yaması (scripts/ci_sozlesmesi.json urun_python)
+          python-version: "3.10.2"   # CT2 b: ürün yaması (tools/ci/ci_sozlesmesi.json urun_python)
 
       # Kapsam birleştirme / raporu parçalardaki coverage ile AYNI sürüm (ürün kilidi; pyproject okuması için tomli kilitten).
       - name: Kapsam aracı (ürün kilidindeki sürüm)
         shell: bash
-        run: python -m pip install "coverage[toml]" -c build_tools/myenv-requirements.txt
+        run: python -m pip install "coverage[toml]" -c tools/build/myenv-requirements.txt
 
       - name: Parça eserleri (indir)
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
@@ -482,7 +482,7 @@ jobs:
       - name: Junit birleştirme + test sayısı denetimi (KAYBOLAN test yok)
         if: ${{ !cancelled() }}
         shell: bash
-        run: python scripts/ci_junit_birlestir.py birlestir --parca-sayisi "$CI_PARCA_TOPLAM" --toplama parcalar/toplama.json --cikti pytest-junit.xml parcalar/pytest-junit-parca*.xml
+        run: python tools/ci/ci_junit_birlestir.py birlestir --parca-sayisi "$CI_PARCA_TOPLAM" --toplama parcalar/toplama.json --cikti pytest-junit.xml parcalar/pytest-junit-parca*.xml
 
       # ⚠️ A-46 / D2.07: testler geçse bile "sqlcipher" nedenli ATLAMA varsa iş KIRMIZI. Kurulum adımı
       # bağlayıcıyı içe aktaramazsa iş zaten orada durur; bu adım kalan sessiz yolu kapatır (bağlayıcı
@@ -502,24 +502,24 @@ jobs:
       - name: Test raporu özeti (iş sayfası)
         if: always()
         shell: bash
-        run: python scripts/ci_junit_ozet.py pytest-junit.xml --baslik "backend · ${{ env.CI_KIP }} kip · ${{ env.CI_PARCA_TOPLAM }} parça" --cikti "$GITHUB_STEP_SUMMARY"
+        run: python tools/ci/ci_junit_ozet.py pytest-junit.xml --baslik "backend · ${{ env.CI_KIP }} kip · ${{ env.CI_PARCA_TOPLAM }} parça" --cikti "$GITHUB_STEP_SUMMARY"
 
       - name: sqlcipher atlama kapısı (A-46)
         if: ${{ !cancelled() }}
-        run: python scripts/ci_sqlcipher_atlama_kapisi.py pytest-junit.xml
+        run: python tools/ci/ci_sqlcipher_atlama_kapisi.py pytest-junit.xml
 
       # CT1 c (istem 66 · Y324): SESSİZ ATLAMA BİTER — atlanan her test `tests/ci_atlanan_defteri.json`'da gerekçeli olmalı (yalnız Y =
       # yalnız yayın makinesi eseri, P = platform / ortam). Defterde olmayan atlama, M / D kaydı, model / eser nedenli kayıt ve koşuda
       # atlamayan (bayat) kayıt → KIRMIZI. Kapı: tests/test_CT1c_ci_atlanan_defteri_KAPI.py
       - name: Atlanan defteri kapısı (CT1 c)
         if: ${{ !cancelled() && env.CI_KIP == 'tam' }}
-        run: python scripts/ci_atlanan_kapisi.py pytest-junit.xml
+        run: python tools/ci/ci_atlanan_kapisi.py pytest-junit.xml
 
       # CT2 c: hızlı kümede (CH2: ve hedefli kipte) defterin her kaydı koşmaz → bayat kayıt denetimi YOK (`--kismi`); defterde OLMAYAN
       # atlama yine KIRMIZI.
       - name: Atlanan defteri kapısı — hızlı küme (kısmi)
         if: ${{ !cancelled() && env.CI_KIP != 'tam' }}
-        run: python scripts/ci_atlanan_kapisi.py pytest-junit.xml --kismi
+        run: python tools/ci/ci_atlanan_kapisi.py pytest-junit.xml --kismi
 
       # Kapsam RATCHET'i (2026-08-09 Tier 3 · CH2): parçaların kapsam verileri birleştirilir ve raporlanır. Y439 (sahip 05-12; R241
       # birleşimi — tek iş düzenindeki pytest adımı gibi): `coverage report` iki kipte `--fail-under=0` — kapsam yüzünden DÜŞMEZ; paket
@@ -544,8 +544,8 @@ jobs:
         # ENGELLEYİCİ. CH2: hedefli kip (yalnız düşen testler) dalın bütün değişikliğini koşmaz → fark kapsamı yalnız RAPOR edilir (hedefli
         # koşu yayın kapısını zaten geçmez — ci_durum.py `ci-kip-tam`).
         run: |
-          if [ "$CI_KIP" = tam ]; then python scripts/kapsam_tabani_kapisi.py --json coverage.json; else python scripts/kapsam_tabani_kapisi.py --json coverage.json --yalniz-json; fi
-          python scripts/fark_kapsami.py --covjson coverage.json || { [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }
+          if [ "$CI_KIP" = tam ]; then python tools/ci/kapsam_tabani_kapisi.py --json coverage.json; else python tools/ci/kapsam_tabani_kapisi.py --json coverage.json --yalniz-json; fi
+          python tools/ci/fark_kapsami.py --covjson coverage.json || { [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }
 
       # CT2 d (katman 7): kapsam raporu ESER olarak (kırmızıda da) — satır satır ölçüm (coverage.json) + junit.
       - name: Kapsam raporu eseri
@@ -558,7 +558,7 @@ jobs:
           if-no-files-found: warn
 
       # CH2 · S-CH1.1 (istem 99): koşunun KİPİ eser adında (`ci-kip-tam` / `ci-kip-hizli` / `ci-kip-hedefli`) — yayın kapısı
-      # (scripts/ci_durum.py) uç commit'teki `backend (windows-latest)` yeşilini YALNIZ tam kip koşusundan kabul eder; hızlı / hedefli
+      # (tools/ci/ci_durum.py) uç commit'teki `backend (windows-latest)` yeşilini YALNIZ tam kip koşusundan kabul eder; hızlı / hedefli
       # yeşil tam süiti yerine GEÇMEZ. Kırmızıda da yüklenir (son tam koşu kırmızıysa kapı onu görür). Kapı: tests/test_CT2a_yayin_CI_kapisi.py
       - name: CI kip işareti (yayın kapısı)
         if: always()
@@ -618,12 +618,12 @@ jobs:
         env:
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python scripts/ci_hizli_kume.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
+        run: python tools/ci/ci_hizli_kume.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
       - name: Başlatıcı değişmedi — cargo adımları atlandı
         if: env.CI_ALAN != '1'
         shell: bash
         run: echo "launcher/ değişmedi (hızlı kip) — cargo test / kapsam / audit tam kipte ve gece koşar" >> "$GITHUB_STEP_SUMMARY"
-      # CY2 (istem 70; CT2 b ilkesi Rust'a): derleyici = ÜRÜNÜN derlendiği rustc (scripts/ci_sozlesmesi.json `urun_rust`), kayan
+      # CY2 (istem 70; CT2 b ilkesi Rust'a): derleyici = ÜRÜNÜN derlendiği rustc (tools/ci/ci_sozlesmesi.json `urun_rust`), kayan
       # `stable` DEĞİL — 1.100'ün kapsam satır eşlemesi else'siz `if`in örtük kolunu / `?` hata kolunu / çağrılmayan kapanım satırını
       # ayrı sayıyordu (aynı kod GitHub %95,87 ↔ yerel %96,23). Kapı: tests/test_CY2_ci_rust_URUN_derleyicisi.py
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4  # stable dalının SHA'sı; sürüm aşağıda AÇIK
@@ -688,7 +688,7 @@ jobs:
       - name: Fark kapsamı kapısı (başlatıcı)
         if: env.CI_ALAN == '1'
         shell: bash
-        run: python scripts/fark_kapsami.py --lcov launcher/lcov.info:launcher
+        run: python tools/ci/fark_kapsami.py --lcov launcher/lcov.info:launcher
       # D3.15 (B-8.18): bağımlılık güvenlik denetimi HER PUSH'ta (eskiden yalnız `launcher-v*` etiketinde — yani yayından SONRA).
       # `launcher/.cargo/audit.toml`'daki gerekçeli yoksayma listesi okunur (çalışma dizini launcher) — onsuz 7 bakımsız uyarı
       # hattı hep kırmızı yapardı; listede olmayan her yeni açık / uyarı kırar. Yoksayma listesine gerçek açık EKLENMEZ.
@@ -703,7 +703,7 @@ jobs:
   # 1.17'nin "GNU Tools for STM32 12.3.rel1"i ile AYNI GCC 12.3.1 20230626; sürüm + SHA-256 sabit), boyut iş özetine · (2) bilgisayar koşum
   # takımı testleri (ISR + ana döngü: ACİL DURDUR, komut ayrıştırma, bekçi, pemf_sensor.c / pemf_akim.c) winlibs GCC + gcov ile → kart
   # yazılımı kapsam TABANI (tests/kapsam_tabani.json) + fark kapsamı %100. İkili SHA ↔ manifest tutarlılığı istem 64 OF1'in işi (Y322) —
-  # burada KURULMAZ (scripts/ci_sozlesmesi.json `on_denetim`). Kapı: tests/test_CT2f_firmware_CI_isi.py
+  # burada KURULMAZ (tools/ci/ci_sozlesmesi.json `on_denetim`). Kapı: tests/test_CT2f_firmware_CI_isi.py
   firmware:
     name: firmware (STM32 + bilgisayar)
     runs-on: windows-latest
@@ -716,14 +716,14 @@ jobs:
           fetch-depth: 0        # fark kapsamı tabanı (birleşme tabanı) için tam geçmiş
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
-          python-version: "3.10.2"   # CT2 b: ürün yaması (scripts/ci_sozlesmesi.json urun_python)
+          python-version: "3.10.2"   # CT2 b: ürün yaması (tools/ci/ci_sozlesmesi.json urun_python)
           cache: pip
       - name: Alan (kart yazılımı değişti mi?)
         shell: bash
         env:  # CH2: hedefli kipte testler / taban (launcher işindeki nota bakın)
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python scripts/ci_hizli_kume.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
+        run: python tools/ci/ci_hizli_kume.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
       - name: Arm GNU araç zinciri (12.3.rel1, sabit özet)
         shell: bash
         run: |
@@ -737,10 +737,10 @@ jobs:
           cygpath -w "$b" >> "$GITHUB_PATH"
       - name: STM32 derlemesi (arm-none-eabi-gcc)
         shell: bash
-        run: python scripts/firmware_derle.py --stm --cikti "$RUNNER_TEMP/fw_cikti"
+        run: python tools/build/firmware_derle.py --stm --cikti "$RUNNER_TEMP/fw_cikti"
       - name: Kart ikilisi boyutu (iş özeti)
         shell: bash
-        run: python scripts/ci_junit_ozet.py --fw-boyut "$RUNNER_TEMP/fw_cikti" --cikti "$GITHUB_STEP_SUMMARY"
+        run: python tools/ci/ci_junit_ozet.py --fw-boyut "$RUNNER_TEMP/fw_cikti" --cikti "$GITHUB_STEP_SUMMARY"
       - name: winlibs GCC (bilgisayar koşum takımı + gcov, sabit özet)
         if: env.CI_ALAN == '1'
         shell: bash
@@ -771,7 +771,7 @@ jobs:
         if: env.CI_ALAN == '1'
         run: |
           python -m pip install --upgrade pip
-          pip install --no-deps -r build_tools/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --find-links "$env:RUNNER_TEMP/ci-tekerlek"
+          pip install --no-deps -r tools/build/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --find-links "$env:RUNNER_TEMP/ci-tekerlek"
           pip install -r requirements-test.txt
       - name: Kart yazılımı bilgisayar testleri (gcc + gcov)
         if: env.CI_ALAN == '1'
@@ -779,13 +779,13 @@ jobs:
         env:
           PEMF_SIMULATE: ""
           PEMF_FW_KAPSAM: "1"
-        run: python scripts/ci_hizli_kume.py firmware-testleri --kume-dosyasi fw_testleri.txt && python -m pytest @fw_testleri.txt -n auto --dist loadgroup -rfEs --no-header -p no:cacheprovider --basetemp="$RUNNER_TEMP/fwtmp" --junitxml=firmware-junit.xml
+        run: python tools/ci/ci_hizli_kume.py firmware-testleri --kume-dosyasi fw_testleri.txt && python -m pytest @fw_testleri.txt -n auto --dist loadgroup -rfEs --no-header -p no:cacheprovider --basetemp="$RUNNER_TEMP/fwtmp" --junitxml=firmware-junit.xml
       - name: Kart yazılımı kapsamı (taban + fark kapsamı)
         if: env.CI_ALAN == '1'
         shell: bash
         run: |
-          python scripts/firmware_kapsam.py --kok "$RUNNER_TEMP/fwtmp" --gcov "$PEMF_GCOV" --lcov firmware.info --taban tests/kapsam_tabani.json
-          python scripts/fark_kapsami.py --lcov firmware.info:.
+          python tools/ci/firmware_kapsam.py --kok "$RUNNER_TEMP/fwtmp" --gcov "$PEMF_GCOV" --lcov firmware.info --taban tests/kapsam_tabani.json
+          python tools/ci/fark_kapsami.py --lcov firmware.info:.
       - name: Kart yazılımı raporu eseri
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -798,7 +798,7 @@ jobs:
           if-no-files-found: warn
 
   # CT2 d (Y326 katman 7): DAL / COMMIT BAŞINA TEK ÖZET — bu iş akışının bütün işlerinin sonucu tek tabloda (kırmızıda hangi iş, nereye
-  # bakılır). Gerekli liste DIŞINDA (kendisi bir toplama; gerekli işler scripts/ci_sozlesmesi.json).
+  # bakılır). Gerekli liste DIŞINDA (kendisi bir toplama; gerekli işler tools/ci/ci_sozlesmesi.json).
   ozet:
     name: CI özeti
     needs: [backend-parca, backend, sir-taramasi, launcher, firmware]
@@ -812,7 +812,7 @@ jobs:
           SONUCLAR: ${{ toJSON(needs) }}
           DAL: ${{ github.ref_name }}
           KOSU: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/ci_junit_ozet.py --isler-env SONUCLAR --cikti "$GITHUB_STEP_SUMMARY"
+        run: python3 tools/ci/ci_junit_ozet.py --isler-env SONUCLAR --cikti "$GITHUB_STEP_SUMMARY"
 
   # ⚠️ KALDIRILDI (2026-08-12): `arayüz (tsc + jest)` ve `site (build)` işleri.
   #
@@ -830,7 +830,7 @@ jobs:
   # Bu kontroller KAYBOLMADI, yeri değişti:
   #   * `pemf-vet-web` → kendi deposunda (`npx tsc --noEmit` + `npm run build` + vitest;
   #     yayın zaten `npx vercel --prod` ile oradan yapılıyor).
-  #   * `apps/ui` (mobil)   → kendi Expo projesinde; APK yayını `build_tools/build_apk.ps1` ile.
+  #   * `apps/ui` (mobil)   → kendi Expo projesinde; APK yayını `tools/build/build_apk.ps1` ile.
   # İkisine CI kurulacaksa AYRI depolarında kurulmalı, burada değil.
   #
   # ── GEÇERSİZ (2026-08-18, tek depoya geçildi) ────────────────────────────────

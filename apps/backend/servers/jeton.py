@@ -377,7 +377,7 @@ TUKETIM_REDDEDILDI = _KesinRed()
 
 
 #: 4B-1.4: atomik yazımın geçici dosyası ve bozuk defterin karantina dosyası (`<defter>` + ek). SABİT adlar: KVKK tam temizliği
-#: (`scripts/pemf_footprint.ps1`) defterle BİRLİKTE bunları da siler — ek değişirse orası da güncellenmeli.
+#: (`backend/server/scripts/pemf_footprint.ps1`) defterle BİRLİKTE bunları da siler — ek değişirse orası da güncellenmeli.
 DEFTER_GECICI_EKI = ".tmp"
 DEFTER_KARANTINA_EKI = ".bozuk"
 #: Defterin dosya adı (KVKK tam temizliği ve RUNBOOK karantina satırı bu adı anar).

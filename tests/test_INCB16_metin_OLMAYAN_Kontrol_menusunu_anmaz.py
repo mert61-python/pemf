@@ -105,7 +105,7 @@ def test_INCB16_eski_Kontrol_yolu_YALNIZ_kritik_bekleyenlerde(dil):
 
 
 def test_INCB16_kritik_bekleyen_liste_YALNIZ_KUCULUR():
-    kritik = {(x["yuzey"], x["anahtar"]) for x in _oku("i18n/kritik-anahtarlar.json")["anahtarlar"]}
+    kritik = {(x["yuzey"], x["anahtar"]) for x in _oku("tools/i18n/kritik-anahtarlar.json")["anahtarlar"]}
     kritik_degil = sorted(KRITIK_BEKLEYEN - kritik)
     assert not kritik_degil, f"listede kritik OLMAYAN anahtar var — B düzeltmeli, listeden çıkar: {kritik_degil}"
     hala = _eski_yol_gecenler("tr") | _eski_yol_gecenler("en")

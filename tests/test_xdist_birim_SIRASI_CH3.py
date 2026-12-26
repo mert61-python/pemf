@@ -82,7 +82,7 @@ def test_KRITIK_sure_tablosu_PARCALAYICIYLA_ortak_ve_bozuksa_BOS(tmp_path):
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "ci_parca_ch3_sira", xdist_grup.SURE_TABLOSU.parents[1] / "scripts" / "ci_parca.py"
+        "ci_parca_ch3_sira", xdist_grup.SURE_TABLOSU.parents[1] / "tools" / "ci" / "ci_parca.py"
     )
     cp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cp)

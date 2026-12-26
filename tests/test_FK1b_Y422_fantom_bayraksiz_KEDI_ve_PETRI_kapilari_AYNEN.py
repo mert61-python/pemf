@@ -201,9 +201,9 @@ def test_KRITIK_kilit_metinleri_KALKTI_petri_notu_IKI_DILDE(dil):
 
 
 def test_YAPISAL_dinamik_ve_kritik_listeler_GUNCEL():
-    dinamik = _json("i18n", "dinamik-anahtarlar.json")
+    dinamik = _json("tools", "i18n", "dinamik-anahtarlar.json")
     tum = json.dumps(dinamik, ensure_ascii=False)
     assert "fantomErtelendi" not in tum
-    kritik = {a["anahtar"] for a in _json("i18n", "kritik-anahtarlar.json")["anahtarlar"]}
+    kritik = {a["anahtar"] for a in _json("tools", "i18n", "kritik-anahtarlar.json")["anahtarlar"]}
     assert "ai.pro.odak.engel.fantomErtelendi" not in kritik
     assert {"ai.pro.model.dozOnaylanamaz", "ai.pro.model.petriDozOnaylanamaz"} <= kritik

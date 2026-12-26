@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """YS1i (GitHub windows-latest 3bec8be9): koşucu `runneradmin` YÜKSELTİLMİŞ → ürünün sır / veri kökü kilidi Administrators'a tam yetki
 verdiği için ACL / ikinci-hesap benzetimleri ölçülemedi (24 kırmızı + 3 hata, kapsam %99,98). Süit, ürünün ve geliştiricinin koştuğu gibi
-UAC-SÜZGEÇLİ belirteçle koşar: `scripts/ci_kisitli_belirtec.py` (Administrators yalnız-ret, en az ayrıcalık, bütünlük ORTA).
+UAC-SÜZGEÇLİ belirteçle koşar: `tools/ci/ci_kisitli_belirtec.py` (Administrators yalnız-ret, en az ayrıcalık, bütünlük ORTA).
 
 KAPI: (1) kısıtlı yol (`--zorla`) çocukta yönetici YOK, Administrators ETKİN DEĞİL; (2) çocuğun çıkış kodu AYNEN döner (kırmızı yutulmaz);
 (3) yükseltilmemiş süreçte komut doğrudan koşar; (4) komutsuz kullanım → 2; (5) CI pytest adımı sarmalayıcıyla ve `shell: bash` (pwsh 7'nin
@@ -20,7 +20,7 @@ import pytest
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "ci_kisitli_belirtec.py"
+BETIK = KOK / "tools" / "ci" / "ci_kisitli_belirtec.py"
 
 _SONDA = r"""
 import ctypes, sys
@@ -137,11 +137,13 @@ def test_KRITIK_CI_pytest_adimi_KISITLI_belirtecle_ve_bash_altinda_kosar():
     ]
     adim = [a for a in is_["steps"] if "pytest @ci_parca.txt" in str(a.get("run", ""))]
     assert len(adim) == 1, adim
-    assert str(adim[0]["run"]).startswith("python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt "), adim[0]["run"]
+    assert str(adim[0]["run"]).startswith("python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt "), adim[0][
+        "run"
+    ]
     toplama = [a for a in is_["steps"] if "ci_junit_birlestir.py toplama" in str(a.get("run", ""))]
     assert (
         len(toplama) == 1
-        and "python scripts/ci_kisitli_belirtec.py python scripts/ci_junit_birlestir.py toplama" in toplama[0]["run"]
+        and "python tools/ci/ci_kisitli_belirtec.py python tools/ci/ci_junit_birlestir.py toplama" in toplama[0]["run"]
     )
     assert toplama[0].get("shell") == "bash"
     assert adim[0].get("shell") == "bash", (

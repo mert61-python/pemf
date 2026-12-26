@@ -384,7 +384,7 @@ def test_TY2b_seans_kip_metni_KRITIK_listede_iki_dilde():
 
     assert ceviri.t("donanim.hata.surusKipiSeansta", dil="tr") == SEANS_TR
     assert ceviri.t("donanim.hata.surusKipiSeansta", dil="en") == SEANS_EN
-    with open(os.path.join(KOK, "i18n", "kritik-anahtarlar.json"), encoding="utf-8") as fh:
+    with open(os.path.join(KOK, "tools", "i18n", "kritik-anahtarlar.json"), encoding="utf-8") as fh:
         kritik = json.load(fh)["anahtarlar"]
     assert any(
         k["yuzey"] == "sunucu"

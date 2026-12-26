@@ -1,6 +1,6 @@
 # Author: mertaygn, cglrgrkn
 """D3I-A1.4 — kapanış ucu (`/api/hardware/kapanis_durdur`) YANITLI HTTP hatasını (eski backend 405, 5xx) 2 sn'den GEÇ dönerse
-`scripts/pemf_teardown.ps1::Invoke-PemfAcilDurdurIstegi` ve Inno `PemfEstopPortaGonder` (`build_tools/PEMF_Backend_Setup.iss`) onu
+`backend/server/scripts/pemf_teardown.ps1::Invoke-PemfAcilDurdurIstegi` ve Inno `PemfEstopPortaGonder` (`tools/build/PEMF_Backend_Setup.iss`) onu
 zaman aşımı sayıp `throw` ediyor → operatörün ACİL DURDUR ucu (`/api/hardware/emergency_stop`) HİÇ denenmeden kill. Launcher
 (`durdur_iste`: `ureq::Error::Status` → `UcYok` → ACİL DURDUR) ve NSIS (18K K2 `5b9144ad`: `-not $_.Exception.Response -and … ≥ 2 sn`)
 yanıtlı hatayı süreden bağımsız "uç yok" sayar; 2 sn eşiği yalnız YANITSIZ hataya (asılı backend: ikinci 10 sn'lik istek kaldırmayı
@@ -31,7 +31,7 @@ import pytest
 import test_teardown_ve_nssm_DAVRANIS_pwsh as h
 
 KOK = Path(__file__).resolve().parents[1]
-ISS = KOK / "build_tools" / "PEMF_Backend_Setup.iss"
+ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 _PS51 = shutil.which("powershell.exe") or shutil.which("powershell")
 _PS7 = shutil.which("pwsh")
 YORUMLAYICILAR = [
@@ -205,7 +205,7 @@ def test_KRITIK_inno_YANITLI_hata_sureden_bagimsiz_ACIL_DURDUR_yanitsiz_yavas_TE
 def test_IKIZ_kurali_teardown_inno_nsis_AYNI_ifade():
     """Üç PowerShell ikizi aynı koşulu taşır (launcher Rust ikizi `durdur_iste` / `safe_stop_coils` — kendi testleri)."""
     kural = r"-not \$_\.Exception\.Response -and \(\(Get-Date\) - \$t0\)\.TotalSeconds -ge 2\) \{ throw \}"
-    teardown = (KOK / "scripts" / "pemf_teardown.ps1").read_text(encoding="utf-8-sig")
+    teardown = (KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1").read_text(encoding="utf-8-sig")
     nsis = (KOK / "launcher" / "app" / "windows" / "hooks.nsi").read_bytes().decode("utf-8", "replace")
     inno = _inno_komut_govdesi(1)
     assert re.search(kural, teardown), "teardown"

@@ -15,7 +15,7 @@ görüyordu — bozuk model paketi olan klinik Onar'la kurtarılamıyordu.
 ⚠️ 2026-08-04 P3 düzeltmesinin kapısı bu hatayı GÖREMİYORDU: fixture'ı `ai_models/home/` diye
 ELLE uyduruyordu — üretimde hiç oluşmayan bir düzen. Kapı, arıza canlıyken yeşil kalıyordu.
 
-Bu dosya Rust tarafındaki `PROFIL_MODULLERI` tablosunun `build_tools/make_model_zip.py`'deki
+Bu dosya Rust tarafındaki `PROFIL_MODULLERI` tablosunun `tools/build/make_model_zip.py`'deki
 paket listeleriyle senkron kalmasını sağlar: yeni bir AI modülü bir profile eklenip Rust tablosu
 güncellenmezse, o modülü içeren kurulumda "Onar" yine eksik profil çıkarır.
 """
@@ -51,13 +51,13 @@ def _ortak_moduller() -> dict[str, set]:
 def _paket_tablosu() -> tuple[dict[str, str], dict[str, set]]:
     # D5-L TUR 2 (lc6): İZLENEN derleme aracı — dosya yoksa atla (ZORUNLU kipte DÜŞ); VARKEN içe aktarılamıyorsa ürün hatasıdır,
     # ATLANMAZ. Eskiden `except Exception: pytest.skip` kırık aracı ZORUNLU kipte de sessizce atlıyordu (kapı kör).
-    capraz.atla_yoksa("build_tools/make_model_zip.py", izlenen=True)
-    sys.path.insert(0, str(_KOK / "build_tools"))
+    capraz.atla_yoksa("tools/build/make_model_zip.py", izlenen=True)
+    sys.path.insert(0, str(_KOK / "tools" / "build"))
     try:
         mmz = __import__("make_model_zip")
     except BaseException as e:  # D5-L TUR 3 (c7): içe aktarmada `sys.exit` (SystemExit) da teşhisli düşer, çöküş değil
         pytest.fail(
-            f"İZLENEN build_tools/make_model_zip.py içe aktarılamadı ({type(e).__name__}: {e}) — "
+            f"İZLENEN tools/build/make_model_zip.py içe aktarılamadı ({type(e).__name__}: {e}) — "
             "profil paket listesi okunamıyor; atlamak profil ↔ Rust tablosu kapısını kör ederdi"
         )
 

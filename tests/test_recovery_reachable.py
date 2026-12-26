@@ -95,7 +95,7 @@ def test_KRITIK_tools_paketi_IMPORT_EDILEBILIR():
 def test_KRITIK_spec_kurtarmayi_BUNDLE_EDIYOR():
     """Kaynak-metin kapısı: spec'ten düşerse kurtarma sahada yine ulaşılamaz olur ve bu
     ancak GERÇEK bir felakette fark edilirdi."""
-    spec = (GUII / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
+    spec = (GUII / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
     assert "'tools.kurtarma'" in spec, "spec `tools.kurtarma`yi bundle etmiyor"
 
 

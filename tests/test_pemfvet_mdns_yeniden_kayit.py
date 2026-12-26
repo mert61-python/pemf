@@ -12,7 +12,7 @@ hiç çalışmıyordu. Ölçüldü: `get_shared_zeroconf` HİÇ çağrılmıyor.
 ⚠️ RAPORUN ÖNERDİĞİ TEK SATIRLIK DÜZELTME YETERSİZDİ (analizle ortaya çıktı). İki ayrı senaryo var:
   S1 açılışta hiç adres yok → adres gelince `ensure_interfaces_current` arayüz KÜMESİNİ değişmiş
      görür ve callback'i çağırır → guard düzeltilirse TOPARLANIR.
-  S2 adres VAR ama default route YOK (offline klinik / hotspot-only, bkz. `scripts/start_hotspot.ps1`)
+  S2 adres VAR ama default route YOK (offline klinik / hotspot-only, bkz. `backend/server/scripts/start_hotspot.ps1`)
      → `_get_local_ip()` UDP connect'e dayandığı için kalıcı `127.0.0.1` döner; arayüz kümesi
      DEĞİŞMEDİĞİ için `zeroconf_singleton.ensure_interfaces_current` callback'leri HİÇ çağırmaz →
      guard'ı düzeltmek S2'de HİÇBİR ŞEY düzeltmez.

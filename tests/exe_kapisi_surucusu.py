@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""`scripts/build_backend_exe.ps1`'in AI HAZIRLIK KAPISI bloğunu EXE BAŞLATMADAN koşturan sürücü (D0Ö.03/06).
+"""`tools/build/build_backend_exe.ps1`'in AI HAZIRLIK KAPISI bloğunu EXE BAŞLATMADAN koşturan sürücü (D0Ö.03/06).
 
 Blok, PowerShell AYRIŞTIRICISIYLA betikten alınır ve GERÇEK metniyle çalıştırılır (kopya yok). `Start-Process`
 bir işlevle gölgelenir: EXE başlatılmaz, o anda sürece GEÇECEK ortam (Process env) JSON'a yazılır.
@@ -19,7 +19,7 @@ import subprocess
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "build_backend_exe.ps1"
+BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 PWSH = shutil.which("pwsh")
 
 #: Dış koşucunun/CI'nın ortama koyduğu yalıtım değişkenleri. Blok bunları KENDİSİ vermeli; miras alınırsa
@@ -107,10 +107,12 @@ class AltSurecVekili:
 
 
 def urun_senaryolari_modulu():
-    """`scripts/urun_senaryolari.py` (paket değil) — modül düzeyinde yalnız sabitler kurar, EXE başlatmaz."""
+    """`tools/dev/urun_senaryolari.py` (paket değil) — modül düzeyinde yalnız sabitler kurar, EXE başlatmaz."""
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("urun_senaryolari_kapi", KOK / "scripts" / "urun_senaryolari.py")
+    spec = importlib.util.spec_from_file_location(
+        "urun_senaryolari_kapi", KOK / "tools" / "dev" / "urun_senaryolari.py"
+    )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

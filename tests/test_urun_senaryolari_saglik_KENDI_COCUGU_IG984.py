@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""İG-9.84 (İG-9.8 ikizi) — `scripts/urun_senaryolari.py` `kostur` sağlık yoklaması YANITI KENDİ ÇOCUĞUNA bağlar; EXE yalnız
+"""İG-9.84 (İG-9.8 ikizi) — `tools/dev/urun_senaryolari.py` `kostur` sağlık yoklaması YANITI KENDİ ÇOCUĞUNA bağlar; EXE yalnız
 loopback'te ve işletim sisteminin verdiği BOŞ portta açılır.
 
 ARIZA (ölçüldü, HEAD 5bc99be1): `kostur` portu 8201'den başlayan SABİT bir sayaçla seçiyor, `/api/health` 200 dönen HERHANGİ

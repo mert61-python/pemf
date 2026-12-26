@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N-0 · PARTİ ARAÇLARI — `scripts/i18n/{katalog,uygula,uygula_ts.cjs,bayrak,kapsam}.py`: 13-I18N-PARTI oturumları bu araçlarla göçer.
+"""I18N-0 · PARTİ ARAÇLARI — `tools/i18n/{katalog,uygula,uygula_ts.cjs,bayrak,kapsam}.py`: 13-I18N-PARTI oturumları bu araçlarla göçer.
 
 Kilitlenen davranış:
   * katalog: kanonik biçim (denetle yazmaz), eşlik raporu (eksik anahtar / boş / yer tutucu / çoğul / sunucuda `{{dil}}` `{{anahtar}}`),
@@ -28,7 +28,7 @@ import pytest
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
-from scripts.i18n import auth_uret, bayrak, kapsam, katalog, launcher_uret, ortak, uygula  # noqa: E402
+from tools.i18n import auth_uret, bayrak, kapsam, katalog, launcher_uret, ortak, uygula  # noqa: E402
 
 _NODE = shutil.which("node")
 _TS_VAR = any((KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("apps/ui", "apps/web"))
@@ -50,7 +50,7 @@ def _json(kok: Path, rel: str) -> dict:
 
 
 def _kos(betik: str, *arg: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(KOK / "scripts" / "i18n" / betik), *arg], capture_output=True)
+    return subprocess.run([sys.executable, str(KOK / "tools" / "i18n" / betik), *arg], capture_output=True)
 
 
 # ── katalog ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -173,7 +173,7 @@ def test_taban_katalogda_ya_da_muaf_olmayan_TR_metni_GERILEME(tmp_path):
     sorun = katalog.taban_karsilastir(tmp_path, ["apps/backend/x.py"], tmp_path / "taban.json")
     assert len(sorun) == 1 and "'Silindi'" in sorun[0]
     defter = {"dosyalar": {"apps/backend/x.py": {"muaf": [{"metin": "Silindi", "gerekce": "iç ileti"}]}}}
-    _yaz(tmp_path, "i18n/kapsam.json", json.dumps(defter, ensure_ascii=False))
+    _yaz(tmp_path, "tools/i18n/kapsam.json", json.dumps(defter, ensure_ascii=False))
     assert katalog.taban_karsilastir(tmp_path, ["apps/backend/x.py"], tmp_path / "taban.json") == []
 
 
@@ -274,7 +274,7 @@ def test_uygula_python_ucten_uca(tmp_path):
     _yaz(tmp_path, dosya, _PY)
     for dil in ("tr", "en"):
         _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
-    _yaz(tmp_path, "i18n/kapsam.json", '{"dosyalar": {}}\n')
+    _yaz(tmp_path, "tools/i18n/kapsam.json", '{"dosyalar": {}}\n')
     rapor = _uctan_uca(
         tmp_path,
         dosya,
@@ -290,7 +290,7 @@ def test_uygula_python_ucten_uca(tmp_path):
         "ornek": {"hastaBulunamadi": "Hasta bulunamadı", "seansKaydedildi": "{{adet}} seans kaydedildi"}
     }
     assert _json(tmp_path, "apps/backend/i18n/en.json") == {"ornek": {"hastaBulunamadi": "Patient not found"}}
-    assert _json(tmp_path, "i18n/kapsam.json")["dosyalar"][dosya]["muaf"] == [
+    assert _json(tmp_path, "tools/i18n/kapsam.json")["dosyalar"][dosya]["muaf"] == [
         {"metin": "Modül düzeyi metin", "gerekce": "iç sabit (örnek)"}
     ]
 
@@ -621,7 +621,7 @@ def test_uygula_python_CRLF_ice_aktarma_satir_sonu_dosyaninki(tmp_path):
     _yaz(tmp_path, dosya, _PY.replace("\n", "\r\n"))
     for dil in ("tr", "en"):
         _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
-    _yaz(tmp_path, "i18n/kapsam.json", '{"dosyalar": {}}\n')
+    _yaz(tmp_path, "tools/i18n/kapsam.json", '{"dosyalar": {}}\n')
     _uctan_uca(tmp_path, dosya, {"Hasta bulunamadı": "ornek.hastaBulunamadi"}, {}, {})
     b = (tmp_path / dosya).read_bytes()
     assert b.count(b"\n") == b.count(b"\r\n"), "karışık satır sonu"
@@ -770,7 +770,7 @@ def test_uygula_python_COK_SATIRLI_fstring_ifadesi_konumdan_bagimsiz(tmp_path):
     _yaz(tmp_path, dosya, kaynak)
     for dil in ("tr", "en"):
         _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
-    _yaz(tmp_path, "i18n/kapsam.json", '{"dosyalar": {}}\n')
+    _yaz(tmp_path, "tools/i18n/kapsam.json", '{"dosyalar": {}}\n')
     assert (
         _kos("cikar.py", "--kok", str(tmp_path), "--dosya", dosya, "--cikti", str(tmp_path / "aday.json")).returncode
         == 0

@@ -12,14 +12,14 @@ on:
   push:
     branches: [ main, master, production-hardening, "feature/**", "fix/**", "duzeltme/**" ]
     # Yol filtresi: backend/firmware degisikligi bu hatti tetiklemesin.
-    # ⚠️ `scripts/responsive_kapisi.py` DE BURADA OLMALI: bu is akisi onu CALISTIRIYOR ama
+    # ⚠️ `tools/ci/responsive_kapisi.py` DE BURADA OLMALI: bu is akisi onu CALISTIRIYOR ama
     # izlemiyordu -> kapi betigini bozan bir degisiklik CI'da hic gorunmuyordu (2026-09-05'te
     # tam bu oldu: kapi ubuntu-24.04'te tarayiciyi acamiyordu ve kirmizi ancak ALAKASIZ bir
     # site degisikligiyle ortaya cikti). Bir isin CALISTIRDIGI her dosya tetikleyicisindedir.
-    # GI3 · GB-C3: vitest esigi tests/kapsam_tabani.json + scripts/fark_kapsami.py de (ci_sozlesmesi.json `yollar` ile AYNI).
-    paths: [ "apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
+    # GI3 · GB-C3: vitest esigi tests/kapsam_tabani.json + tools/ci/fark_kapsami.py de (ci_sozlesmesi.json `yollar` ile AYNI).
+    paths: [ "apps/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
   pull_request:
-    paths: [ "apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
+    paths: [ "apps/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
   workflow_dispatch:
 
 concurrency:
@@ -35,7 +35,7 @@ defaults:
 
 jobs:
   site:
-    # CT2 a: iş adı scripts/ci_sozlesmesi.json `kosulluysa_gerekli` ile AYNI (yol süzgeçli — koştuysa yeşil olmalı)
+    # CT2 a: iş adı tools/ci/ci_sozlesmesi.json `kosulluysa_gerekli` ile AYNI (yol süzgeçli — koştuysa yeşil olmalı)
     name: site (lint + tsc + vitest + build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -87,7 +87,7 @@ jobs:
       # Eşikler (vite.config.ts thresholds) tests/kapsam_tabani.json'dan. Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Fark kapsamı kapısı
         working-directory: .
-        run: python3 scripts/fark_kapsami.py --lcov apps/web/coverage/lcov.info:apps/web
+        run: python3 tools/ci/fark_kapsami.py --lcov apps/web/coverage/lcov.info:apps/web
 
       - name: Uretim derlemesi
         run: npx vite build
@@ -112,14 +112,14 @@ jobs:
       # Runner imaji artik Edge de tasidigi icin betik, BU ADIMDA KURULAN Chrome'u yok sayip
       # Edge'i seciyordu; o Edge de CDP portunu acamiyor (D-Bus) -> kapi kirmizi.
       # Adimin CIKTISI dogrudan betige verilir; tahmin listesi devreye HIC girmez.
-      # D6.56 (B-10.184): `--zorunlu` altinda betik 3 DONDURMEZ (scripts/responsive_kapisi.py) -> eski
+      # D6.56 (B-10.184): `--zorunlu` altinda betik 3 DONDURMEZ (tools/ci/responsive_kapisi.py) -> eski
       # "3 ise uyarip atla" dali ULASILAMAZDI ve kaldirildi; her sifir-disi kod adimi KIRMIZI yapar.
       - name: Gorunum alani + dokunma hedefi kapisi
         working-directory: .
         env:
           PEMF_TARAYICI: ${{ steps.tarayici.outputs.chrome-path }}
         run: |
-          python3 scripts/responsive_kapisi.py --hedef site --zorunlu --png-yok             --site-dist apps/web/dist --cikti /tmp/responsive-site || KOD=$?
+          python3 tools/ci/responsive_kapisi.py --hedef site --zorunlu --png-yok             --site-dist apps/web/dist --cikti /tmp/responsive-site || KOD=$?
           exit "${KOD:-0}"
 
       - name: Olcum raporu (bulgu varsa)

@@ -2,7 +2,7 @@
 """INC-E-9 (E:G4a erken incelemesi G4a-4 · R243 E:G4b) — hotspot betiğinin ProgramData'ya yazdığı HER dosya kaldırma envanterinde.
 
 R4b-F.1 (G4a) `C:\\ProgramData\\PEMF_System\\hotspot_durum.json`u ekledi (kullanıcının kendi hotspot ADINI taşır) ama ne kaldırma envanterine
-(`scripts/pemf_footprint.ps1` — teardown raporu + temizlik TEK kaynağı) ne Inno `[UninstallDelete]`e (`build_tools/PEMF_Backend_Setup.iss`)
+(`backend/server/scripts/pemf_footprint.ps1` — teardown raporu + temizlik TEK kaynağı) ne Inno `[UninstallDelete]`e (`tools/build/PEMF_Backend_Setup.iss`)
 girdi; kaldırmadan sonra kalıyordu (hotspot.json ikisinde de vardı). KAPI betiği okur: `Join-Path $env:ProgramData 'PEMF_System\\…'` ile
 kurulan her yol iki listede de olmalı; LOCALAPPDATA kopyaları kullanıcı başına `AppData\\Local\\PEMF_System` satırıyla kapsanır.
 """
@@ -13,9 +13,9 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "start_hotspot.ps1"
-AYAK_IZI = KOK / "scripts" / "pemf_footprint.ps1"
-INNO = KOK / "build_tools" / "PEMF_Backend_Setup.iss"
+BETIK = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
+AYAK_IZI = KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
+INNO = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 
 def _programdata_yollari() -> set[str]:

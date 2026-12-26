@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """I18NI-A1.3 — T11 sınıfı (bobin enerjileme / durdurma onayı / ACİL DURDUR mandal düğmesi / bayat bağlantı / doz uyarısı / seans-güncelleme
-engeli) güvenlik metinleri `i18n/kritik-anahtarlar.json` → `anahtarlar`'da OLMALI. Listede olmayan metin K-5'in "kritik anahtar iki dilde
+engeli) güvenlik metinleri `tools/i18n/kritik-anahtarlar.json` → `anahtarlar`'da OLMALI. Listede olmayan metin K-5'in "kritik anahtar iki dilde
 dolu" denetiminden, "her kritik anahtar için iki dilde jest testi + ekran kanıtı" kuralından ve sahip / hoca onayına çıkan TR / EN
 tablosundan (`_inceleme/kritik_tablo.tsv`) KAÇAR.
 
@@ -75,12 +75,12 @@ EKSIK = [
 
 
 def _liste():
-    d = json.loads((KOK / "i18n/kritik-anahtarlar.json").read_text(encoding="utf-8"))
+    d = json.loads((KOK / "tools/i18n/kritik-anahtarlar.json").read_text(encoding="utf-8"))
     return {(a["yuzey"], a["anahtar"]) for a in d["anahtarlar"]}
 
 
 def _katalog(yuzey):
-    from scripts.i18n import ortak  # K-5'in kendi yükleyicisi
+    from tools.i18n import ortak  # K-5'in kendi yükleyicisi
 
     return ortak.duzlestir(ortak.katalog_yukle(yuzey, "tr"))
 

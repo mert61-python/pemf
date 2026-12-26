@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5 H-2 (DEV-C4 / G-2 sınıfı) — `scripts/install_mosquitto.ps1` (LattePanda "ağ geçidi" kurulumu) KULLANIMDAN KALKMIŞ bir yoldur ve
+"""D5 H-2 (DEV-C4 / G-2 sınıfı) — `backend/server/scripts/install_mosquitto.ps1` (LattePanda "ağ geçidi" kurulumu) KULLANIMDAN KALKMIŞ bir yoldur ve
 desteklenen hiçbir kurulum / paket yoluna BAĞLANAMAZ.
 
 ÖLÇÜLEN (HEAD c1aaba61, `:113-133`): betik 'Mosquitto MQTT' güvenlik duvarı kuralını YALNIZ ADIYLA arar (`$firewallRule = Get-NetFirewallRule
@@ -8,8 +8,8 @@ desteklenen hiçbir kurulum / paket yoluna BAĞLANAMAZ.
 ya da uzak adresi Any olan kural (Y36: sahadaki makinede TAM OLARAK bu kural var — TCP 1883, uzak adres Any) "var" sayılır, sessiz geçilir. Ayrıca
 kendi "doğru" kuralı (1883 ← RFC1918, Private+Domain) P0-3 sözleşmesiyle (1883 YALNIZ hotspot alt ağından) ÇELİŞİR: desteklenen yol
 (`setup_services.ps1`, D3.42) bu kuralı ESP kapalıyken SİLER, ESP etkinken uyarır; betiğin kurduğu yerel 'mosquitto' Windows servisini de "anonim
-ikinci broker" diye uyarır. ROL: hiçbir desteklenen yol çağırmaz — Inno kurucusu (`build_tools/PEMF_Backend_Setup.iss`) ve launcher paketi
-(`build_tools/make_base_zip.py::ADD_SCRIPTS`) taşımaz, launcher / NSIS / CI çağırmaz; tek anan `scripts/setup_gateway.ps1` (o da eski ağ geçidi
+ikinci broker" diye uyarır. ROL: hiçbir desteklenen yol çağırmaz — Inno kurucusu (`tools/build/PEMF_Backend_Setup.iss`) ve launcher paketi
+(`tools/build/make_base_zip.py::ADD_SCRIPTS`) taşımaz, launcher / NSIS / CI çağırmaz; tek anan `backend/server/scripts/setup_gateway.ps1` (o da eski ağ geçidi
 akışı — `-StartGUI` depoda olmayan `main.py`yi anaconda ortamıyla açar) ve yalnız bir günlük iletisinde ("Önce install_mosquitto.ps1 …").
 KARAR (talimat): eski / ölü yol → ÜRÜN DEĞİŞMEZ, kapı yazılır, "kullanımdan kalkmış" işaretlenir. Bu kapının koruduğu davranış: adla doğrulayan bu
 betik desteklenen bir yola (PowerShell betiği, Inno kurucusu, launcher paketi / Rust / NSIS, backend Python, CI) ÇAĞRI ya da PAKET girdisi olarak
@@ -37,7 +37,7 @@ _pwsh_gerekir = pytest.mark.skipif(
 )
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_mosquitto.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_mosquitto.ps1"
 HEDEF = re.compile(r"install_mosquitto\.ps1", re.IGNORECASE)
 
 _DEDEKTOR = r"""
@@ -72,12 +72,12 @@ def ps_cagrilari(tmp_path: Path, dosyalar: list[Path]) -> list[dict]:
 def _desteklenen_ps_dosyalari() -> list[Path]:
     dosyalar = sorted(
         p
-        for kok in (KOK / "scripts", KOK / "build_tools")
+        for kok in (KOK / "backend" / "server" / "scripts", KOK / "tools")
         for desen in ("*.ps1", "*.psm1")
         for p in kok.rglob(desen)
         if p.resolve() != BETIK.resolve()
     )
-    assert len(dosyalar) >= 10 and KOK / "scripts" / "setup_services.ps1" in dosyalar, (
+    assert len(dosyalar) >= 10 and KOK / "backend" / "server" / "scripts" / "setup_services.ps1" in dosyalar, (
         f"aparat: taranacak PowerShell betikleri bulunamadı: {dosyalar}"
     )
     return dosyalar
@@ -120,13 +120,13 @@ def test_KRITIK_desteklenen_PowerShell_betikleri_KULLANIMDAN_KALKMIS_install_mos
 
 
 def _add_scripts() -> list[str]:
-    agac = ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
     for dugum in ast.walk(agac):
         if isinstance(dugum, ast.Assign) and any(
             isinstance(h, ast.Name) and h.id == "ADD_SCRIPTS" for h in dugum.targets
         ):
             return [e.value for e in dugum.value.elts if isinstance(e, ast.Constant)]
-    raise AssertionError("aparat: build_tools/make_base_zip.py içinde ADD_SCRIPTS ataması bulunamadı")
+    raise AssertionError("aparat: tools/build/make_base_zip.py içinde ADD_SCRIPTS ataması bulunamadı")
 
 
 def test_KRITIK_sahaya_giden_paket_KULLANIMDAN_KALKMIS_betigi_TASIMAZ():
@@ -154,7 +154,7 @@ def _kod_satirlari(p: Path) -> list[tuple[int, str]]:
 
 def test_KRITIK_kurucu_launcher_backend_ve_CI_KULLANIMDAN_KALKMIS_betigi_CAGIRMAZ():
     kumeler = [
-        (KOK / "build_tools", ("*.iss", "*.py")),
+        (KOK / "tools" / "build", ("*.iss", "*.py")),
         (KOK / "launcher" / "core" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "windows", ("*.nsi", "*.nsh")),

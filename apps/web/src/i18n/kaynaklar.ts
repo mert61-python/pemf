@@ -1,6 +1,6 @@
 /**
  * SİTE KATALOG KAYNAKLARI — `src/i18n/{tr,en}/<ad-alanı>.json` (arayüzle AYNI düzen ve kural; bkz. `apps/ui/src/i18n/kaynaklar.ts`).
- * Yeni ad alanı: `scripts/i18n/katalog.py adalani-ekle site <ad>` (iki dilin dosyasını açar, bu dosyayı günceller).
+ * Yeni ad alanı: `tools/i18n/katalog.py adalani-ekle site <ad>` (iki dilin dosyasını açar, bu dosyayı günceller).
  */
 import trOrtak from './tr/ortak.json'
 import enOrtak from './en/ortak.json'

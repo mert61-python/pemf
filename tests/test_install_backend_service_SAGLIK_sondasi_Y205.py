@@ -29,7 +29,7 @@ if PWSH is None:
     capraz.atla("pwsh (PowerShell 7) bulunamadı")
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_backend_service.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
 
 
 def _kod() -> str:

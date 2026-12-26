@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""D4.E02 (İG-9.23, 4-A devri) — onedir spec'inin `hookspath`'i `build_tools/` kancalarını HER derleme cwd'sinde görür.
+"""D4.E02 (İG-9.23, 4-A devri) — onedir spec'inin `hookspath`'i `tools/build/` kancalarını HER derleme cwd'sinde görür.
 
 ARIZA: spec `hookspath=[spec_dir]` diyordu; `spec_dir = os.getcwd()`. Üç ürün derleme yolu da (build_backend_exe.ps1, linux-backend.yml,
-build_mac.sh) DEPO KÖKÜNDEN koşar → hookspath depo kökü, `build_tools/hook-paho.mqtt.py` SESSİZCE yüklenmiyordu (4-A incelemesi A3
+build_mac.sh) DEPO KÖKÜNDEN koşar → hookspath depo kökü, `tools/build/hook-paho.mqtt.py` SESSİZCE yüklenmiyordu (4-A incelemesi A3
 ölçtü; kanıt `k4_4B_kapilari_HEAD.txt`).
 
 Ölçüm: PyInstaller KOŞMADAN, spec'in KENDİ kodu: baş kısmı (`spec_dir` / `project_path`) verilen cwd ile çalıştırılır, `Analysis(...)`
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 
 def _hookspath(cwd: Path) -> list[Path]:
@@ -40,11 +40,11 @@ def _hookspath(cwd: Path) -> list[Path]:
         os.chdir(eski)
 
 
-@pytest.mark.parametrize("cwd", ["depo_koku", "build_tools"])
+@pytest.mark.parametrize("cwd", ["depo_koku", "tools/build"])
 def test_KRITIK_build_tools_kancalari_her_derleme_cwdsinde_YUKLENIR(cwd):
-    kancalar = sorted(p.name for p in (KOK / "build_tools").glob("hook-*.py"))
-    assert kancalar, "build_tools'ta kanca yok (vakum) — kanca silindiyse bu test de silinmeli"
-    yollar = _hookspath(KOK if cwd == "depo_koku" else KOK / "build_tools")
+    kancalar = sorted(p.name for p in (KOK / "tools" / "build").glob("hook-*.py"))
+    assert kancalar, "tools/build'de kanca yok (vakum) — kanca silindiyse bu test de silinmeli"
+    yollar = _hookspath(KOK if cwd == "depo_koku" else KOK / "tools" / "build")
     yuklenmeyen = [k for k in kancalar if not any((y / k).is_file() for y in yollar)]
     assert not yuklenmeyen, (
         f"[{cwd}] hookspath {[str(y) for y in yollar]} bu kancaları GÖRMEZ (sessizce yüklenmez): {yuklenmeyen}"

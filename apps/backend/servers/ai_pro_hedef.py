@@ -14,7 +14,7 @@ delegasyon yapar (`_get_or_load_kedi`, `_get_or_load_catorgan`, `_localize_organ
 yalnız ODAK'tan — `_predict_and_drive_cpu/_gpu` sürüş kaynağı değil). Böylece 13+ testin monkeypatch çıpaları ETKİLİ kalır ve
 veteriner davranışı bit-bit aynıdır. Fantom/petri sağlayıcıları Faz 2'de bu dosyaya eklenecek.
 
-⚠️ ai_hub İMPORT'U MODÜL SEVİYESİNDE YASAK: `scripts/build_backend_exe.ps1` PYZ arşivinde
+⚠️ ai_hub İMPORT'U MODÜL SEVİYESİNDE YASAK: `tools/build/build_backend_exe.ps1` PYZ arşivinde
 ai_hub bytecode'u görürse build'i durdurur (kod koruması: ai_hub yalnız .pyd olarak sevk edilir).
 Tüm ai_hub erişimi fonksiyon gövdesinde olmalı — ai_router'ın kendi deseni de budur.
 Kapı: tests/test_ai_pro_saglayici_delegasyon.py

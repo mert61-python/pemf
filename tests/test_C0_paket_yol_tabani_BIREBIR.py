@@ -89,14 +89,14 @@ def test_KRITIK_taban_DOLU_ve_katmanlar_APP_SINIRIYLA_tutarli(pyt, taban):
 
 
 def test_KRITIK_yayin_betigi_kapiyi_MANIFESTTEN_ONCE_kosar_ve_LISTEDE():
-    betik = (KOK / "scripts" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
+    betik = (KOK / "tools" / "release" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
     i_kart = betik.index("kart_tutarlilik_kapisi.py')")
     i_kapi = betik.index("'tools\\ci\\paket_yol_tabani.py') denetle --paket-dizini $kartPaket")
-    i_man = betik.index("& $Python (Join-Path $kok 'scripts\\make_manifest.py')")
+    i_man = betik.index("& $Python (Join-Path $kok 'tools\\release\\make_manifest.py')")
     assert i_kart < i_kapi < i_man
     blok = betik[i_kapi:i_man]
     assert 'if ($LASTEXITCODE -ne 0) { throw "Paket yol tabani BIREBIR degil' in blok
-    soz = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
     assert any("paket yol tabanı" in s and "paket_yol_tabani.py" in s for s in soz["on_denetim"])
 
 

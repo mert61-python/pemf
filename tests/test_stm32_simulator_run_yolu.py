@@ -30,7 +30,7 @@ import time
 import pytest
 
 # ⚠️ importorskip DEĞİL: simülatör depoda izli; yüklenemezse bu kapı SESSİZCE atlanmamalı (Ö.7).
-import tools.stm32_simulator as sim
+import tools.dev.stm32_simulator as sim
 
 
 class _SahteCore:

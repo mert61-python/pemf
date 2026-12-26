@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CT1 e (istem 66): CI ortamı = DERLEME KİLİDİ (`build_tools/myenv-requirements.txt`) — kilitten sonra kurulan hiçbir şey kilitteki
+"""CT1 e (istem 66): CI ortamı = DERLEME KİLİDİ (`tools/build/myenv-requirements.txt`) — kilitten sonra kurulan hiçbir şey kilitteki
 sürümü değiştiremez.
 
 🔴 ÖLÇÜLEN (27-11, CI eşi = tests.yml adımlarının birebiri, `DENETIM\\araclar\\ci-esi\\kur.sh`): "gitleaks ikilisi" adımındaki kısıtsız
@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-KILIT = KOK / "build_tools" / "myenv-requirements.txt"
+KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 
 
 def _backend_isi() -> str:
@@ -40,9 +40,9 @@ def _kurulum_satirlari(is_: str) -> list[str]:
 
 def _kilitli_mi(satir: str) -> bool:
     return (
-        "-r build_tools/myenv-requirements.txt" in satir
+        "-r tools/build/myenv-requirements.txt" in satir
         or "-r requirements-test.txt" in satir
-        or "-c build_tools/myenv-requirements.txt" in satir
+        or "-c tools/build/myenv-requirements.txt" in satir
         or re.search(r"pip install --upgrade pip\s*$", satir) is not None
         or re.search(r"pip install (--only-binary \S+ )?[A-Za-z0-9_.\-]+==[\w.+]+\s*$", satir) is not None
     )
@@ -58,7 +58,7 @@ def test_KRITIK_backend_isindeki_HER_pip_kurulumu_KILITLI():
 def test_KARSIT_kisitsiz_pre_commit_kurulumu_YAKALANIR():
     assert not _kilitli_mi('pip install "pre-commit>=4.0,<5.0"')
     assert not _kilitli_mi("pip install requests")
-    assert _kilitli_mi('pip install "pre-commit>=4.0,<5.0" -c build_tools/myenv-requirements.txt')
+    assert _kilitli_mi('pip install "pre-commit>=4.0,<5.0" -c tools/build/myenv-requirements.txt')
     assert _kilitli_mi("pip install --only-binary sqlcipher3 sqlcipher3==0.6.2")
 
 
@@ -73,4 +73,4 @@ def test_KRITIK_torch_CPU_tekerlegi_ve_onbellekler():
     assert "--extra-index-url https://download.pytorch.org/whl/cpu" in is_
     assert _sabitler(KILIT)["torch"].endswith("+cpu")
     assert re.search(r"cache: pip", is_) and re.search(r"cache: npm", is_)
-    assert "key: pemf-ci-modelleri-${{ hashFiles('scripts/ci_modelleri_listesi.json') }}" in is_
+    assert "key: pemf-ci-modelleri-${{ hashFiles('tools/ci/ci_modelleri_listesi.json') }}" in is_

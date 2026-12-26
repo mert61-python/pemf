@@ -27,15 +27,19 @@ def _yorumsuz(metin: str) -> list[str]:
 
 
 def _ps_conf(betik: str) -> str:
-    m = re.search(r'\$conf = @"\r?\n(.*?)\r?\n"@', (KOK / "scripts" / betik).read_text(encoding="utf-8-sig"), re.S)
+    m = re.search(
+        r'\$conf = @"\r?\n(.*?)\r?\n"@',
+        (KOK / "backend" / "server" / "scripts" / betik).read_text(encoding="utf-8-sig"),
+        re.S,
+    )
     assert m, f"aparat: {betik} içinde $conf bloğu yok"
     return m.group(1)
 
 
 def _taban_anonim_degerleri() -> dict[str, list[str]]:
     kaynaklar = {
-        "scripts/setup_services.ps1": _ps_conf("setup_services.ps1"),
-        "scripts/install_mosquitto_service.ps1": _ps_conf("install_mosquitto_service.ps1"),
+        "backend/server/scripts/setup_services.ps1": _ps_conf("setup_services.ps1"),
+        "backend/server/scripts/install_mosquitto_service.ps1": _ps_conf("install_mosquitto_service.ps1"),
         "bin/mosquitto/mosquitto.conf": (KOK / "bin" / "mosquitto" / "mosquitto.conf").read_text(encoding="utf-8"),
         "config/mosquitto/mosquitto.conf": (KOK / "config" / "mosquitto" / "mosquitto.conf").read_text(
             encoding="utf-8"

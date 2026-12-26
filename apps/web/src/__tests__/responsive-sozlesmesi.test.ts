@@ -2,7 +2,7 @@
 /**
  * SİTE RESPONSIVE SÖZLEŞMESİ  [W, 2026-09-04 responsive denetimi]
  * ===============================================================
- * ÖLÇÜLEN DURUM (headless Edge + CDP, `scripts/responsive_kapisi.py`):
+ * ÖLÇÜLEN DURUM (headless Edge + CDP, `tools/ci/responsive_kapisi.py`):
  *  · 320 px telefonda `document.scrollWidth` 391 > 320 — SAYFA YATAY KAYIYORDU. Kök neden:
  *    ızgara öğesinin otomatik minimum genişliği (min-content) parçayı şişiriyordu (`ampirik-1`).
  *  · 768-1023 px tablette üst şeritteki bağlantılar + "PEMF Vet'i İndir" aynı satıra sığmıyor,
@@ -15,7 +15,7 @@
  *    (`site-3`).
  *
  * ⚠️ DOM YOK: bu depoda jsdom ortamı yok → ölçülen şey KAYNAĞIN kendisidir. Görsel doğrulama
- * `scripts/responsive_kapisi.py --hedef site` ile yapılır (40 ölçüm, 0 bulgu).
+ * `tools/ci/responsive_kapisi.py --hedef site` ile yapılır (40 ölçüm, 0 bulgu).
  * ⚠️ Yorumlar SOYULUR: bu dosyanın kendi açıklaması eski hatalı sınıfları anlatıyor.
  * ⚠️ CSS İDDİALARI BURADA DEĞİL: `index.css` bu vitest kurulumunda hiçbir sorgu ekiyle
  *    (?raw / ?inline / import.meta.glob) okunamıyor — Vite CSS eklentisi araya giriyor ve

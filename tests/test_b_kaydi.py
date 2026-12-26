@@ -6,7 +6,7 @@ SAHİP İSTEĞİ: "manyetik alan değerleriyle zamanı, sadece, başka yok — 2
 ve zaman. PWM üretmeye başlayınca kayıt başlasın, bitince dursun. Masaüstüne kaydetsin."
 
 İKİ PARÇA: kart (`esps3_pemf_coil.ino::bKaydiRaporla`) seri porta ayrıştırılabilir satır basar;
-`scripts/b_kaydi_topla.py` her oturumu masaüstünde ayrı CSV'ye yazar. S3 bir mikrodenetleyici —
+`tools/dev/b_kaydi_topla.py` her oturumu masaüstünde ayrı CSV'ye yazar. S3 bir mikrodenetleyici —
 PC dosya sistemine erişemez, o yüzden iş bölünmek ZORUNDA.
 
 ⚠️ TEST GİRDİLERİ GERÇEK: aşağıdaki gürültü satırları (`[MAG]`, `[MQTT]`, `[Sensör]`, açılış
@@ -25,7 +25,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 INO = KOK / "firmware" / "esps3_pemf_coil" / "esps3_pemf_coil.ino"
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "dev"))
 
 from b_kaydi_topla import Toplayici, dosya_adi, saat_metni, satiri_coz  # noqa: E402
 

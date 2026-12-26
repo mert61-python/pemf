@@ -4,7 +4,7 @@
 
 D2.75 komutu TEK kaynağa (`KURTARMA_EXE` = `%LOCALAPPDATA%\\PEMF Vet Client\\runtime\\PEMF_Backend\\PEMF_Backend.exe`) indirdi. Ama:
   (1) A-11 (sahip kararı) `install_backend_service.ps1` DESTEKLENEN ikinci kurulum yoludur; Inno kurulumu `{autopf}\\PEMF Backend`e
-      (`build_tools/PEMF_Backend_Setup.iss:58`) kurar. O kurulumların yazdığı KURTARMA-KODU.txt / OKU-KURTARMA.txt yalnız launcher yolunu
+      (`tools/build/PEMF_Backend_Setup.iss:58`) kurar. O kurulumların yazdığı KURTARMA-KODU.txt / OKU-KURTARMA.txt yalnız launcher yolunu
       söylüyor — cmd "sistem belirtilen yolu bulamıyor" der; metinde "yoksa şurada" satırı YOK.
   (2) OKU-KURTARMA.txt zarfı GÖRELİ adla verir (`--zarf kurtarma-zarfi.enc`); operatörün açtığı cmd `%USERPROFILE%`de başlar → araç
       "zarf bulunamadi" (rc 2) der (`tools/kurtarma.py:109` `zarf.exists()` çalışma dizinine göre).

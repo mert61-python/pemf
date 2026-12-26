@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 
 
 def _dist(tmp: Path, exe: bytes = b"EXE", torch: bytes = b"TORCH") -> Path:

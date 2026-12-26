@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""BE 3b · Y231 — `scripts/install_hotspot_task.ps1` `PEMF-Hotspot` görevini YÖNETİCİSİZ kurulabilecek biçimde (bu kullanıcının oturum
+"""BE 3b · Y231 — `backend/server/scripts/install_hotspot_task.ps1` `PEMF-Hotspot` görevini YÖNETİCİSİZ kurulabilecek biçimde (bu kullanıcının oturum
 açılışına bağlı tetikleyici) kaydeder.
 
 ÖLÇÜLEN KÖK (31.10, sahip makinesi): görev `New-ScheduledTaskTrigger -AtLogOn` KULLANICISIZ ("herhangi bir kullanıcı") kuruluyordu →
@@ -28,7 +28,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_hotspot_task.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_hotspot_task.ps1"
 PWSH = shutil.which("pwsh")
 
 pytestmark = [

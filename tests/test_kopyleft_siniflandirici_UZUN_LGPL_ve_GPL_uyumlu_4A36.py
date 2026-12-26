@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""4A-3.6 önce-kırmızı (A3 incelemesi): D4.08 `kopyleft_mu` (ÜRÜN betiği scripts/lisans_envanteri_uret.py).
+"""4A-3.6 önce-kırmızı (A3 incelemesi): D4.08 `kopyleft_mu` (ÜRÜN betiği tools/release/lisans_envanteri_uret.py).
 
 (a) YANLIŞ NEGATİF: LGPL'in UZUN adı (`GNU Lesser General Public License …`) `_LGPL` deseninde `[^,;()]*` ile virgül/parantez
     görene dek AÇGÖZLÜ silinir → aynı cümledeki "and GNU General Public License v3" / "and GPL-2.0" / "and GNU Affero …"
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from scripts.lisans_envanteri_uret import kopyleft_mu
+from tools.release.lisans_envanteri_uret import kopyleft_mu
 
 
 @pytest.mark.parametrize(

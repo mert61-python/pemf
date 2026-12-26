@@ -36,7 +36,7 @@ if str(KOK) not in sys.path:
 from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU, STM_PAKET_FMT  # noqa: E402
 
 # D0Ö.12 ek-2 (tur 5): `importorskip` DEĞİL — simülatör izli; yüklenemezse kapı sessizce ATLANMAZ.
-import tools.stm32_simulator as sim  # noqa: E402
+import tools.dev.stm32_simulator as sim  # noqa: E402
 
 
 def _backend_paketi(duty, phase, freq, dur, ref_ms=123, kip=0) -> bytes:
@@ -121,11 +121,11 @@ def test_KRITIK_ESKI_88_baytlik_paket_REDDEDILIR():
 def test_KRITIK_banner_KANAL_SAYISI_ile_tutarli():
     """⚠️ Banner'daki "5-ch" elle yazılmıştı ve geçişte bayatladı.
 
-    `scripts/stm_firmware_kimligi.py` banner'daki kanal sayısına bakıp "eski firmware"
+    `tools/dev/stm_firmware_kimligi.py` banner'daki kanal sayısına bakıp "eski firmware"
     kararı veriyor → bayat banner o aracı YANILTIR.
 
     MUTASYON: banner'ı tekrar sabit "5-ch" yap → KIRMIZI.
     """
-    kaynak = (KOK / "tools" / "stm32_simulator.py").read_text(encoding="utf-8", errors="replace")
+    kaynak = (KOK / "tools" / "dev" / "stm32_simulator.py").read_text(encoding="utf-8", errors="replace")
     assert "{NUM_COILS}-ch" in kaynak, "banner kanal sayisi NUM_COILS'ten TURETILMIYOR (elle yazilmis)"
     assert '"-> STM_READY: DDS v2.3 (5-ch' not in kaynak, "banner hala SABIT 5-ch"

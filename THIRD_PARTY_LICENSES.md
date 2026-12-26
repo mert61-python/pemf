@@ -9,7 +9,7 @@ yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-KARARI.md`](docs/AGPL-KARA
 ## Araştırma veri kümeleri (atıf)
 
 ⚠️ **Bu bölüm ÜRETECİN yazdığı bölümün ÖNÜNDE durmalıdır.**
-`scripts/lisans_envanteri_uret.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
+`tools/release/lisans_envanteri_uret.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
 bu bölüm oraya taşınırsa bir sonraki koşuda **sessizce silinir.**
 Kapı: `tests/test_veri_kumesi_atfi.py`
 
@@ -35,7 +35,7 @@ hukuki görüş değildir.
 
 ## Dağıtılan pakette tespit edilen bileşenler
 
-Aşağıdaki liste **üretilmiştir** (`scripts/lisans_envanteri_uret.py`); elle
+Aşağıdaki liste **üretilmiştir** (`tools/release/lisans_envanteri_uret.py`); elle
 düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı
 bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.
 
@@ -990,7 +990,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 ### Başlatıcı (Rust crate'leri)
 
 Kaynak: `launcher/Cargo.lock` (sürüm; çalışma alanı üyeleri hariç) + her crate'in `Cargo.toml` `license` alanı
-(`scripts/rust_crate_lisanslari.json`; `python scripts/lisans_envanteri_uret.py --rust-yenile` yerel kayıt defterinden
+(`tools/release/rust_crate_lisanslari.json`; `python tools/release/lisans_envanteri_uret.py --rust-yenile` yerel kayıt defterinden
 yeniden üretir). Çift lisanslı girdilerde (`A OR B`) izin veren seçenek kullanılır. `MPL-2.0` crate'ler dosya düzeyinde
 kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sürümdür.
 
@@ -1441,7 +1441,7 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 
 Kurulum paketi açık kaynak stlink araç takımının `st-flash` (kart yazılımını yazar / okur) ve `st-info` (ST-Link'leri seri
 numarasıyla listeler) komut satırı araçlarını **değiştirmeden** taşır (sürüm 1.9.0, resmî Windows x64 sürüm eseri
-https://github.com/stlink-org/stlink/releases/download/v1.9.0/stlink-1.9.0-x86_64-w64-mingw32.zip · SHA-256 `655d952a523a5d7730a3309920c320b23c8a7770fda55065764b55028a465d0c`; sabit liste `build_tools/stlink_dosyalari.json`).
+https://github.com/stlink-org/stlink/releases/download/v1.9.0/stlink-1.9.0-x86_64-w64-mingw32.zip · SHA-256 `655d952a523a5d7730a3309920c320b23c8a7770fda55065764b55028a465d0c`; sabit liste `tools/build/stlink_dosyalari.json`).
 Araçlar yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. İkililerin içinde libusb 1.0.30 statik bağlıdır
 (LGPL-2.1-or-later — LGPL tablosu ve yazılı kaynak teklifi aşağıda). Lisans metni kurulu uygulamada ayrıca
 `PEMF_Backend/tools/stlink/doc/LICENSE-stlink.md` altındadır. Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde
@@ -1490,7 +1490,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ### Kart yazılımı yakıcısı — STM32CubeProgrammer (`tools/stm32prog/`)
 
 Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları
-**değiştirmeden** taşır (sürüm 2.18.0, 193 dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).
+**değiştirmeden** taşır (sürüm 2.18.0, 193 dosya; sabit liste `tools/build/stm32prog_dosyalari.json`).
 Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada
 `PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).
 Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde dağıtılır (SEGGER J-Link DLL'inin yeniden dağıtımı SEGGER'in

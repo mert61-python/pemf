@@ -143,7 +143,7 @@ def _datas_ekleri(agac) -> set:
 def test_spec_katalogu_paketler_ve_APP_katmaninda():
     import ast
 
-    spec = ast.parse((KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
+    spec = ast.parse((KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
     # C0 (PLAN-C §b C0-2): hedef tek tablodan (`utils/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
     from utils import paket_yollari
 
@@ -159,7 +159,7 @@ def test_spec_katalogu_paketler_ve_APP_katmaninda():
     }
     assert atamalar.get("_i18n_dir") == "os.path.join(backend_path, 'i18n')"
     # APP_ROOTS üst düzey atamasının liste değişmezleri (yorumdaki satır sayılmaz; `[...] + [...]` biçiminde sol taraf).
-    zipb = ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8"))
+    zipb = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
     liste = None
     for n in zipb.body:
         if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "APP_ROOTS":

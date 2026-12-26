@@ -63,7 +63,7 @@ def test_KRITIK_parca_matrisi_TOPLAMA_ve_K_parca_tek_is_KARSILASTIRMA_kipi():
 
 
 def test_KRITIK_gerekli_ad_BIRLESTIRME_isinde_parca_isleri_SOZLESMEDE_DEGIL():
-    soz = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
     adlar = {g["ad"] for g in soz["gerekli_isler"]}
     b = _is("backend")
     assert b["name"] == "backend (${{ matrix.os }})" and b["strategy"]["matrix"]["os"] == ["windows-latest"]
@@ -111,14 +111,14 @@ def test_KRITIK_birlestirme_ADIM_SIRASI_ve_kirmizi_parcada_TESHIS_kosar():
     assert indir["with"] == {"pattern": "backend-parca-*", "path": "parcalar", "merge-multiple": True}
     j = _adim(b, "Junit birleştirme + test sayısı denetimi (KAYBOLAN test yok)")["run"]
     assert j == (
-        'python scripts/ci_junit_birlestir.py birlestir --parca-sayisi "$CI_PARCA_TOPLAM" --toplama parcalar/toplama.json '
+        'python tools/ci/ci_junit_birlestir.py birlestir --parca-sayisi "$CI_PARCA_TOPLAM" --toplama parcalar/toplama.json '
         "--cikti pytest-junit.xml parcalar/pytest-junit-parca*.xml"
     )
     kur = _adim(b, "Kapsam aracı (ürün kilidindeki sürüm)")["run"]
-    assert kur == 'python -m pip install "coverage[toml]" -c build_tools/myenv-requirements.txt', (
+    assert kur == 'python -m pip install "coverage[toml]" -c tools/build/myenv-requirements.txt', (
         "parçalardan farklı coverage sürümü"
     )
-    assert "\ncoverage==" in "\n" + (KOK / "build_tools" / "myenv-requirements.txt").read_text(encoding="utf-8")
+    assert "\ncoverage==" in "\n" + (KOK / "tools" / "build" / "myenv-requirements.txt").read_text(encoding="utf-8")
 
 
 def test_KRITIK_parca_ESERLERI_kirmizida_da_ve_dosya_adlari_birlestirmeyle_AYNI():
@@ -144,7 +144,7 @@ def test_KRITIK_parca_ESERLERI_kirmizida_da_ve_dosya_adlari_birlestirmeyle_AYNI(
     )
     liste = _adim(p, "Parça listesi (dosya düzeyi, belirlenimci)")["run"]
     assert '--bos-junit "pytest-junit-parca${{ matrix.parca }}.xml"' in liste and "--github-env" in liste
-    assert 'python scripts/ci_parca.py denetle --toplam "$CI_PARCA_TOPLAM"' in liste, (
+    assert 'python tools/ci/ci_parca.py denetle --toplam "$CI_PARCA_TOPLAM"' in liste, (
         "toplama parçası planı denetlemiyor"
     )
 
@@ -179,7 +179,7 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
         (
             "Python ortamı önbelleği (kilit özeti)",
             "${{ env.pythonLocation }}",
-            "py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.10.2-${{ hashFiles('build_tools/myenv-requirements.txt', "
+            "py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.10.2-${{ hashFiles('tools/build/myenv-requirements.txt', "
             "'requirements-test.txt') }}-mediapipe-fcf2ff89",
         ),
         (

@@ -3,7 +3,7 @@
 
 Y sınıfı = yalnız yayın makinesinde bulunan esere bağlı test (kurucu EXE, APK, `base-deps.zip`, sevk ağacı, Tauri NSIS şablonu,
 gömülü derleme Python'u, depo dışı TR tabanı). CI'da bu eserler yok → test GEREKÇELİ atlar (`tests/ci_atlanan_defteri.json`, sınıf Y).
-Y30 (`scripts/yayin_oncesi_suit.ps1`, yayın makinesi) `PEMF_YAYIN_MAKINESI=1` verir: bu kipte `yalniz_yayin_makinesi` işaretli bir
+Y30 (`tools/release/yayin_oncesi_suit.ps1`, yayın makinesi) `PEMF_YAYIN_MAKINESI=1` verir: bu kipte `yalniz_yayin_makinesi` işaretli bir
 test — ya da işaretli modülün toplaması — ATLARSA sonuç BAŞARISIZLIĞA çevrilir (eser eksik yayın makinesi yayın YAPMAZ).
 Kapı: tests/test_CT1c_ci_atlanan_defteri_KAPI.py"""
 

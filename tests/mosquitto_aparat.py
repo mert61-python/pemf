@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """GERÇEK mosquitto ile yerel broker aparatı (1-G · D1.104). ⚠️ pytest TOPLAMAZ (`test_` ön eki yok).
 
-· Broker YALNIZ 127.0.0.1 + rastgele boş portta koşar. Yapılandırma ÜRÜNÜN kurulum betiğinden (`scripts/setup_services.ps1`
+· Broker YALNIZ 127.0.0.1 + rastgele boş portta koşar. Yapılandırma ÜRÜNÜN kurulum betiğinden (`backend/server/scripts/setup_services.ps1`
   içindeki `$conf = @" … "@`) türetilir: listener satırı test portuna, `$MosqDataRoot` test dizinine, dosya günlüğü
   stderr'e çevrilir — kurulum yapılandırmasından `include_dir` düşerse kapı bunu ÖLÇER (aparat kendi yapılandırmasını
   uydurmaz).
@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-_KURULUM = KOK / "scripts" / "setup_services.ps1"
+_KURULUM = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 
 
 def ikili() -> Path | None:

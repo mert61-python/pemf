@@ -79,7 +79,7 @@ def gercek_hc(stm_cevrimici: bool = True):
 
 def paket_coz(paket: bytes):
     """Firmware aynasıyla çöz → (duty, faz, freq, süre, ref_ms, kip). NACK'lenecek paket → AssertionError."""
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     sonuc, sebep = sim.decode_packet(paket)
     assert sonuc is not None, f"paket firmware'ce NACK'lenir: {sebep!r}"
@@ -91,7 +91,7 @@ def paket_alanlari(paket: bytes):
     (D1.101 · Y20: tavan üstü duty backend'den AYNEN geçer, kart reddeder) — ret/kabul kararı `paket_coz`/`paket_reddi`."""
     import struct
 
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     a = struct.unpack(sim.PKT_FMT, paket)
     n = sim.NUM_COILS
@@ -107,7 +107,7 @@ def paket_alanlari(paket: bytes):
 
 def paket_reddi(paket: bytes) -> str:
     """Firmware aynası paketi REDDEDERSE NACK sebebi (firmware metniyle aynı); KABUL ederse AssertionError."""
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     sonuc, sebep = sim.decode_packet(paket)
     assert sonuc is None, "paket firmware'ce KABUL edilir (ret bekleniyordu)"

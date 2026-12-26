@@ -73,13 +73,13 @@ def test_KRITIK_banner_ayristirici_GERCEK_firmware_bicimini_okuyor():
 
 
 def test_KRITIK_desen_TEK_KAYNAKTAN_geliyor():
-    """⚠️ `scripts/stm_firmware_kimligi.py` KENDI regex'ini TASIMAMALI.
+    """⚠️ `tools/dev/stm_firmware_kimligi.py` KENDI regex'ini TASIMAMALI.
 
     Saha betigi ile backend kapisi AYNI banner'i FARKLI okursa, biri "uyumlu" digeri
     "uyumsuz" der ve hangisine inanilacagi belirsizlesir. (Bu depoda bedeli olculmus sinif:
     `_DB_ERROR` demetleri iki DB modulunde sessizce ayrismisti.)
     """
-    metin = (KOK / "scripts" / "stm_firmware_kimligi.py").read_text(encoding="utf-8")
+    metin = (KOK / "tools" / "dev" / "stm_firmware_kimligi.py").read_text(encoding="utf-8")
     assert "from utils.stm32_kimlik import" in metin, (
         "saha betigi ortak ayristiriciyi kullanmiyor -> kendi kopyasini tasiyor olabilir"
     )
@@ -113,7 +113,7 @@ def test_KRITIK_uyumsuzluk_mesaji_EYLEM_soyluyor():
     _, sebep = uyum_denetle(banner_ayristir(ESKI_BANNER), 7)
     assert "5" in sebep and "7" in sebep, f"mesaj hangi sayilarin catistigini soylemiyor: {sebep!r}"
     # D6.57 (B-10.191): eskiden yalniz "SAHA-ISLERI-REHBERI" ALT-DIZESINE bakiliyordu — hedef bolum (B-2) KALDIRILMISTI.
-    assert "Yapilacak" in sebep and "scripts/stm_yak.py" in sebep, (
+    assert "Yapilacak" in sebep and "tools/dev/stm_yak.py" in sebep, (
         "mesaj operatore YAPILACAK ISI (yakma araci) gostermiyor"
     )
     _rehber_basvurulari_GECERLI(sebep)
@@ -127,7 +127,7 @@ def _rehber_basvurulari_GECERLI(sebep: str) -> None:
     """Destek metnindeki her dosya yolu depoda VAR; bolum basvurusu varsa o baslik VAR ve ⛔ / KALDIRILDI DEGIL (D6.57)."""
     import re
 
-    for yol in re.findall(r"(?<![\w/])((?:docs|scripts|firmware|apps|tools)/[\w./-]+\.(?:md|py))", sebep):
+    for yol in re.findall(r"(?<![\w/])((?:docs|firmware|apps|tools|backend)/[\w./-]+\.(?:md|py))", sebep):
         assert (KOK / yol).exists(), f"mesaj olmayan dosyaya yonlendiriyor: {yol} — {sebep!r}"
     for yol, bolum in re.findall(_BOLUM_RE, sebep):
         bolum = bolum.strip("'").replace("§", "").strip()
@@ -155,7 +155,7 @@ def test_KRITIK_KESIN_uyumsuzluk_mesajlari_GECERLI_rehbere_yonlendirir_D6_57(ban
 
     uyumlu, sebep = uyum_denetle(banner_ayristir(banner), 7)
     assert uyumlu is False, f"{banner!r} KESIN uyumsuz olmali: {uyumlu} {sebep!r}"
-    assert "Yapilacak" in sebep and "scripts/stm_yak.py" in sebep, sebep
+    assert "Yapilacak" in sebep and "tools/dev/stm_yak.py" in sebep, sebep
     assert "SAHA-ISLERI-REHBERI.md B-2" not in sebep, sebep
     _rehber_basvurulari_GECERLI(sebep)
 
@@ -164,7 +164,7 @@ def test_KRITIK_RED_kaniti_mesaji_GECERLI_rehbere_yonlendirir_D6_57():
     from utils.stm32_kimlik import KANIT_RED, uyum_karari
 
     uyumlu, sebep, _kod = uyum_karari(None, KANIT_RED, crc=5)
-    assert uyumlu is False and "scripts/stm_yak.py" in sebep, sebep
+    assert uyumlu is False and "tools/dev/stm_yak.py" in sebep, sebep
     _rehber_basvurulari_GECERLI(sebep)
 
 
@@ -175,11 +175,11 @@ def test_KARSIT_D6_57_bolum_denetimi_KALDIRILMIS_bolumu_YAKALAR():
 
 
 def test_KRITIK_servis_betigi_ESKI_firmware_cozumu_GUNCEL_yolu_onerir_D6_57(monkeypatch, capsys):
-    """scripts/stm_firmware_kimligi.py eski-firmware dalinda sabit tarihli masaustu klasoru DEGIL, yakma araci + temiz workspace."""
+    """tools/dev/stm_firmware_kimligi.py eski-firmware dalinda sabit tarihli masaustu klasoru DEGIL, yakma araci + temiz workspace."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "_stm_firmware_kimligi_d657", KOK / "scripts" / "stm_firmware_kimligi.py"
+        "_stm_firmware_kimligi_d657", KOK / "tools" / "dev" / "stm_firmware_kimligi.py"
     )
     betik = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(betik)
@@ -191,11 +191,11 @@ def test_KRITIK_servis_betigi_ESKI_firmware_cozumu_GUNCEL_yolu_onerir_D6_57(monk
     out = capsys.readouterr().out
     assert rc == 1 and "ESKI FIRMWARE" in out, out
     assert "PEMF_STM32_workspace_20" not in out, f"sabit tarihli masaustu klasoru oneriliyor:\n{out}"
-    assert "scripts/stm_yak.py" in out and "scripts/stm_workspace_kopyala.py" in out, out
+    assert "tools/dev/stm_yak.py" in out and "tools/dev/stm_workspace_kopyala.py" in out, out
     for yol in (
-        "scripts/stm_yak.py",
-        "scripts/stm_workspace_kopyala.py",
-        "scripts/README.md",
+        "tools/dev/stm_yak.py",
+        "tools/dev/stm_workspace_kopyala.py",
+        "tools/README.md",
         "firmware/stm32_pemf/README.md",
     ):
         assert yol in out and (KOK / yol).exists(), f"{yol} onerilmiyor ya da yok:\n{out}"

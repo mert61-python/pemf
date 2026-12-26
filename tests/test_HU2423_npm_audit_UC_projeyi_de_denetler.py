@@ -3,7 +3,7 @@
 
 KUSUR: npm-audit adımı `set -euo pipefail` + `for d in apps/ui apps/web DEMA` → ilk KIRMIZI projede döngü duruyordu: apps/ui kırmızıysa
 apps/web (ÖDEME sitesi) ve DEMA hiç denetlenmiyor, iş özeti hangisinin kırmızı olduğunu söylemiyordu.
-SÖZLEŞME: üç proje de denetlenir (karar `scripts/ci_audit.py npm`), kırmızılar toplanıp iş özetine (`$GITHUB_STEP_SUMMARY`) yazılır ve
+SÖZLEŞME: üç proje de denetlenir (karar `tools/ci/ci_audit.py npm`), kırmızılar toplanıp iş özetine (`$GITHUB_STEP_SUMMARY`) yazılır ve
 adım SONDA düşer; `npm audit`in kendisi düşerse (kilit / kayıt hatası — denetim KÖR) o proje de kırmızı sayılır. İş akışının GERÇEK `run`
 betiği bash'te koşar; `npm` / `python3` sahte (PATH önünde), ağ yok.
 """

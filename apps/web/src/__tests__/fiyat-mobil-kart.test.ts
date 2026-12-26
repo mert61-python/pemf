@@ -2,7 +2,7 @@
 /**
  * FİYAT KARŞILAŞTIRMASI — MOBİL SATIR KARTI  [2026-09-05, responsive denetimi kalanı]
  * ==================================================================================
- * ÖLÇÜLEN DURUM (headless Edge + CDP, `scripts/responsive_kapisi.py` altyapısı):
+ * ÖLÇÜLEN DURUM (headless Edge + CDP, `tools/ci/responsive_kapisi.py` altyapısı):
  *
  *   görünüm    kap(px)  gizli(px)  kaydırmasız görünen sütun
  *   320×568      280       280       2 / 5
@@ -20,7 +20,7 @@
  * İÇİNDE kalır ve aynı değeri veren planlar tek satırda birleşir (fark katlaması).
  *
  * ⚠️ DOM YOK: bu depoda jsdom yok → ölçülen şey KAYNAKTIR. Görsel/piksel doğrulama
- * `scripts/responsive_kapisi.py --hedef site --durum pricing` ile yapıldı (8 ölçüm, 0 bulgu;
+ * `tools/ci/responsive_kapisi.py --hedef site --durum pricing` ile yapıldı (8 ölçüm, 0 bulgu;
  * kart bloğunu hedefleyen CSS mutasyonu kapıyı KIRMIZI yaptı → kapı bu bloğu gerçekten ölçüyor).
  * ⚠️ Yorumlar SOYULUR: bu dosyanın kendi açıklaması eski hatalı yapıyı anlatıyor.
  */

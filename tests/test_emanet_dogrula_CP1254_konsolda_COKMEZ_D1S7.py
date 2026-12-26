@@ -13,7 +13,7 @@ from betik_alt_sureci import kostur, yalitik_ortam
 from cryptography.fernet import Fernet
 
 DEPO = Path(__file__).resolve().parents[1]
-BETIK = str(DEPO / "scripts" / "hasta_anahtari_emanet.py")
+BETIK = str(DEPO / "tools" / "dev" / "hasta_anahtari_emanet.py")
 
 
 def _ortam(tmp_path: Path, kodlama: str) -> dict:

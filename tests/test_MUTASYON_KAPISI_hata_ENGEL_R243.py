@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """ARAC-MUTASYON-KAPISI (R243 D:G2a; SURUM-243 "Mutasyon kapısı (R3)") — sonuçtaki HATA sayısı > 0 yayını DURDURUR.
 
-ÖLÇÜLEN KUSUR: `scripts/mutasyon_kapisi.py` satır başına yalnız `skor`, `uc`, `bekleyen` okuyordu. Koşucu (cosmic-ray / mutmut /
+ÖLÇÜLEN KUSUR: `tools/ci/mutasyon_kapisi.py` satır başına yalnız `skor`, `uc`, `bekleyen` okuyordu. Koşucu (cosmic-ray / mutmut /
 cargo-mutants / C) bir mutantı koşamadığında (içe aktarma / derleme / araç hatası) onu `hata` sayar ve skora KATMAZ → ölçülmemiş
 mutantla skor %100 görünüp kapı "geçti" diyordu. Gerçek sonuç kökünde Rust satırlarında `hata > 0` var (22-12 ölçüsü). Kural:
 `hata > 0` engel ("hatanın nedenini gider, modülü yeniden koş"); alan yok / 0 → bugünkü gibi. Aparat `test_MT2c_yayin_mutasyon_kapisi`.

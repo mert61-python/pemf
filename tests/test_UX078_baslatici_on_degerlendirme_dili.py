@@ -8,7 +8,7 @@ sesinden ön değerlendirme", Veteriner "Cihazla seans + klinik analizler".
 
 UX-078: "Teşhis" dili ("Akıllı Teşhis", "teşhis platformu", "ön-teşhis") uyarının ("ön değerlendirmedir, kesin tanı değildir") tersini
 söylüyordu → "Yapay zekâ ile ön değerlendirme"; uygulamanın yeni menü adları: veteriner / araştırma "Yapay zekâ", ev sahibi "Kedim"
-(A:G5-K, `kabuk.json`). Terim (A:G5-K `i18n/terimler.json`): "ön değerlendirme" ↔ "preliminary assessment"; "diagnosis" yazılmaz.
+(A:G5-K, `kabuk.json`). Terim (A:G5-K `tools/i18n/terimler.json`): "ön değerlendirme" ↔ "preliminary assessment"; "diagnosis" yazılmaz.
 Yalnız "kesin tanı için veterinere danışın" uyarısı (tanı İDDİASI değil, tersi) kalır.
 """
 
@@ -48,7 +48,7 @@ def test_KRITIK_UX078_baslatici_katalogunda_TESHIS_dili_YOK(dil, desen):
 
 
 def test_KRITIK_UX078_on_degerlendirme_TERIMI_iki_dilde_ESLESIR():
-    """K-4 terim çifti (A:G5-K `i18n/terimler.json`): TR'de "ön değerlendirme" geçen her değerin EN'inde "preliminary assessment"."""
+    """K-4 terim çifti (A:G5-K `tools/i18n/terimler.json`): TR'de "ön değerlendirme" geçen her değerin EN'inde "preliminary assessment"."""
     tr, en = dict(_degerler(_ui("tr"))), dict(_degerler(_ui("en")))
     tr_gecen = [y for y, v in tr.items() if "ön değerlendirme" in v.lower()]
     assert len(tr_gecen) >= 4, f"ön değerlendirme dili yayılmadı: {tr_gecen}"

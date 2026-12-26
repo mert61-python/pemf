@@ -372,7 +372,7 @@ def test_KRITIK_tools_README_paket_boyutu_KAYNAKLA_UYUSUR():
     Ölçülen bayatlık: README "88 bayt" diyordu, kaynak `assert PKT_SIZE == 121`
     (2026-09-10'da bobin 5→7). Protokolü hata ayıklayan kişi yanlış sayıyla karşılanıyordu.
     """
-    kaynak = (KOK / "tools" / "stm32_simulator.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "tools" / "dev" / "stm32_simulator.py").read_text(encoding="utf-8")
     m = re.search(r"assert\s+PKT_SIZE\s*==\s*(\d+)", kaynak)
     assert m, "stm32_simulator.py içinde `assert PKT_SIZE == N` yok — çıpa bayat"
     gercek = m.group(1)

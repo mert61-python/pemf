@@ -33,7 +33,7 @@ from controllers.hardware_controller import STM_BOBIN_SAYISI, HardwareController
 from utils.stm32_protocol_limits import FREQ_MAX_HZ, FREQ_MIN_HZ, PHASE_MAX_DEG, PHASE_MIN_DEG  # noqa: E402
 
 # `importorskip` DEĞİL — simülatör izli; yüklenemezse kapı sessizce ATLANMAZ (D0Ö.12 ek-2 dersi).
-import tools.stm32_simulator as sim  # noqa: E402
+import tools.dev.stm32_simulator as sim  # noqa: E402
 
 
 class _SahteCore:

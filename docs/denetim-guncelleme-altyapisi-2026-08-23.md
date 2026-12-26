@@ -30,7 +30,7 @@ ikisi tam da bu sınıftandı (mekanizma doğru, etki gerçek değil) — oran d
 
 ## 🔴 P0 — TIBBİ GÜVENLİK: Inno kurulumu bobinleri enerjili bırakıyor
 
-**Dosya:** `build_tools/PEMF_Backend_Setup.iss:269` · **iki hakem de P0 dedi** · *bu rapor
+**Dosya:** `tools/build/PEMF_Backend_Setup.iss:269` · **iki hakem de P0 dedi** · *bu rapor
 yazarken elle de doğrulandı.*
 
 Kurulum, çalışan backend'i öldürmeden önce bobinleri durdurmuyor.
@@ -51,7 +51,7 @@ graceful blok **tamamen atlanır** → geriye yalnız sinyalsiz `taskkill /F` ka
 yolu koşmaz: **STM kuyruk-flush'ı ve ESP bobinlerine MQTT STOP yayını yapılmaz.**
 
 Bobin 1–5 firmware'in ölü-adam devresiyle ~1500 ms'de düşer. **Bobin 6–8'in link-watchdog'u
-yoktur** (`scripts/pemf_teardown.ps1:72-73` bunu zaten belgeliyor) → seans süresi boyunca
+yoktur** (`backend/server/scripts/pemf_teardown.ps1:72-73` bunu zaten belgeliyor) → seans süresi boyunca
 (20–120 dk) hastanın üzerinde enerjili kalır.
 
 **Bu deponun kendi standardının ihlali.** Kardeş NSIS yolu doğru yapıyor —
@@ -289,7 +289,7 @@ güncelleyin — ters sırada client'lar 404 alır."* §6'da `mobile.android` bl
 **hiçbir adım yok**. Sonuç ya sessiz donma (OTA önceki versionCode'da kalır) ya da 404.
 
 ### Y3. `mobile` bloğu URL doğrulaması olmadan taşınıyor, CI kapısı bu bloğu gezmiyor
-`scripts/make_manifest.py:367` — `CARRY_ONLY = ("launcher", "mobile")` bloğu içindeki `url` hiç
+`tools/release/make_manifest.py:367` — `CARRY_ONLY = ("launcher", "mobile")` bloğu içindeki `url` hiç
 incelenmeden yeni manifest'e yazılıyor. Yayın öncesi tek kapı olan regresyon testi
 (`manifest.rs:461`) yalnız `runtimes` + `models` geziyor.
 
@@ -424,7 +424,7 @@ yüklendi (silme yok). Doğrulandı: HTTP 206, sha `9bce6a7dcf32`, 2.965.445 bay
 - **Y1 + Y2** — runbook düzeltildi: her varlık **iki adla** yüklenir (sürümsüz = makine/OTA,
   sürümlü = site), manifest'in mobil bloğu APK'dan **sonra** tazelenir, site **en son** deploy
   edilir.
-- **Yeni kapı:** `scripts/site_indirme_dogrula.py` — sitenin ürettiği her indirme adresine
+- **Yeni kapı:** `tools/release/site_indirme_dogrula.py` — sitenin ürettiği her indirme adresine
   gerçekten bakar ve yayın akışının **son adımı**dır. ⚠️ Yerel testler "üretildi mi"yi ölçer;
   1.9.34 arızasında dosya üretilmişti ama **yüklenmemişti** — o boşluğu yalnız bu betik kapatır.
   Ayrıca `test_site_indirme_varligi_URETILDI.py`ye Windows ikizi eklendi (APK tarafı korunuyordu,

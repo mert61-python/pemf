@@ -59,7 +59,7 @@ def _ai_hub_kaynagi():
 
 
 #: Sayfa üreteci — kenar TEK sabitten gelir ve yaml ile aynı olmalı.
-_URETEC = _KOK / "scripts" / "kabin_marker_a4.py"
+_URETEC = _KOK / "tools" / "dev" / "kabin_marker_a4.py"
 
 
 def _yaml_isaret(gorece: str) -> "tuple[str, float]":

@@ -1,8 +1,8 @@
 /**
- * K-2 (jest tarafı) · SABİT METİN YASAĞI — arayüzde kapsam defterinde (`i18n/kapsam.json`) `tamam` işaretli her TS / TSX dosyasında
- * kullanıcıya görünebilecek SABİT metin kalmaz (gerekçeli muaflar hariç). Çıkarıcı pytest tarafıyla AYNI: `scripts/i18n/cikar_ts.cjs`
+ * K-2 (jest tarafı) · SABİT METİN YASAĞI — arayüzde kapsam defterinde (`tools/i18n/kapsam.json`) `tamam` işaretli her TS / TSX dosyasında
+ * kullanıcıya görünebilecek SABİT metin kalmaz (gerekçeli muaflar hariç). Çıkarıcı pytest tarafıyla AYNI: `tools/i18n/cikar_ts.cjs`
  * (TypeScript derleyici API'si). jest her koşuda TypeScript'e sahip olduğu için bu kapı ATLANMAZ (pytest tarafı node_modules yoksa
- * TS dosyalarını atlar — bkz. tests/test_i18n_sabit_metin_K2.py). Muaf kuralı `scripts/i18n/kapsam.py::muaf_mi` ile AYNI: dosyanın
+ * TS dosyalarını atlar — bkz. tests/test_i18n_sabit_metin_K2.py). Muaf kuralı `tools/i18n/kapsam.py::muaf_mi` ile AYNI: dosyanın
  * `muaf` listesi · `genelMuaf` (birebir) · `genelMuafDesen` (tam eşleşen düzenli ifade) · `durum: muaf` dosya.
  *
  * Aynı dosya çıkarıcının KENDİSİNİ de sınar (kör kapı olmasın): bilinen bir sabit metinli kaynak aday VERMELİ.
@@ -11,7 +11,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { cikarKaynak } = require("../../../../../scripts/i18n/cikar_ts.cjs");
+const { cikarKaynak } = require("../../../../../tools/i18n/cikar_ts.cjs");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const ts = require("typescript");
 
@@ -22,7 +22,7 @@ type Defter = {
   genelMuafDesen?: { desen: string }[];
   dosyalar: Record<string, Kayit>;
 };
-const defter = JSON.parse(readFileSync(join(KOK, "i18n", "kapsam.json"), "utf8")) as Defter;
+const defter = JSON.parse(readFileSync(join(KOK, "tools/i18n", "kapsam.json"), "utf8")) as Defter;
 const genelMuaf = new Set(defter.genelMuaf.map((m) => m.metin));
 const desenler = (defter.genelMuafDesen ?? []).map((d) => new RegExp(`^(?:${d.desen})$`));
 

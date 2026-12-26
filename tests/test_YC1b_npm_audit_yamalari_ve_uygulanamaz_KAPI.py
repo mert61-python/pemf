@@ -27,7 +27,7 @@ KOK = Path(__file__).resolve().parents[1]
 UI_KILIT = KOK / "apps" / "ui" / "package-lock.json"
 WEB_KILIT = KOK / "apps" / "web" / "package-lock.json"
 DEMA_KILIT = KOK / "dema-terapi-simülatörü" / "package-lock.json"
-BORC = KOK / "scripts" / "audit_borcu.json"
+BORC = KOK / "tools" / "ci" / "audit_borcu.json"
 GLOB_EBEVEYN = {"@jest/reporters", "jest-config", "jest-runtime", "test-exclude"}
 # tar 7.x → yalnız bu tek yollu geliştirme zinciri (her halkanın TEK tüketicisi bir üstteki)
 TAR_ZINCIR = {"tar": {"@mapbox/node-pre-gyp"}, "@mapbox/node-pre-gyp": {"@vercel/nft"}, "@vercel/nft": {"@vercel/node"}}

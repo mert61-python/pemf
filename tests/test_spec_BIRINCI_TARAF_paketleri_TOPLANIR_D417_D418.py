@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 BIRINCI_TARAF = ("controllers", "services", "database", "servers", "utils", "ai", "ai_hub")
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")

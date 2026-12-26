@@ -4,7 +4,7 @@
 ARIZA (PLAN-C §b spec notu, ölçüldü): koruma kapılarının hepsi "korumalı dizinde düz .py kaldı mı" diye soruyordu. Dizin YOKSA ya da
 boşsa (yanlış ad, taşınmış hedef, spec'in paketlemediği kaynak) cevap "hayır" → kapı YEŞİL. C'de ad `pemf_ai`ye dönerken bir kopyası
 unutulsa koruma sessizce ölürdü. Düzeltme: beş kapı (compile_pyd, encrypt_sources, build_backend_exe.ps1, pyz_koruma_kapisi,
-make_base_zip) adı `build_tools/paket_sozlesmesi.KORUMALI_PAKET`'ten okur ve hedef dizin VAR + korumalı modül > 0 iddia eder.
+make_base_zip) adı `tools/build/paket_sozlesmesi.KORUMALI_PAKET`'ten okur ve hedef dizin VAR + korumalı modül > 0 iddia eder.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-for _y in (KOK, KOK / "scripts", KOK / "tests"):
+for _y in (KOK, KOK / "tools" / "build", KOK / "tests"):
     if str(_y) not in sys.path:
         sys.path.insert(0, str(_y))
 
@@ -27,7 +27,7 @@ import capraz  # noqa: E402
 import pyz_koruma_kapisi as pk  # noqa: E402
 import sevk_agaci_ai_hub_kapisi as sk  # noqa: E402
 
-from build_tools import paket_sozlesmesi as ps  # noqa: E402
+from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
 
 def _modul(ad: str, yol: Path):
@@ -55,7 +55,7 @@ def _dist(tmp: Path, *, hedef: bool = True, pyd: bool = True, duz: bool = False)
 @pytest.fixture
 def cpyd():
     capraz.paket_yoksa_atla("Cython", sebep="compile_pyd Cython ister (requirements-build, Y365)")
-    return _modul("_c0_compile_pyd", KOK / "build_tools" / "compile_pyd.py")
+    return _modul("_c0_compile_pyd", KOK / "tools" / "build" / "compile_pyd.py")
 
 
 def test_KRITIK_compile_pyd_hedef_YOKSA_KIRMIZI(cpyd, tmp_path, monkeypatch, capsys):
@@ -87,7 +87,7 @@ def test_KARSIT_compile_pyd_hedef_ZATEN_korumali_ise_GECER(cpyd, tmp_path, monke
 @pytest.fixture
 def es(monkeypatch):
     monkeypatch.setenv("PEMF_SOURCE_KEY", "c0-test-parolasi")
-    from build_tools import encrypt_sources
+    from tools.build import encrypt_sources
 
     return encrypt_sources
 
@@ -210,7 +210,7 @@ def test_KRITIK_build_betigi_koruma_denetle_SIFIR_DISI_cikista_DURUR_ve_bos_hede
 
     surucu, cikti = tmp_path / "s.ps1", tmp_path / "k.json"
     surucu.write_text(_SURUCU, encoding="utf-8-sig")
-    r = _pwsh(surucu, str(KOK / "scripts" / "build_backend_exe.ps1"), str(cikti))
+    r = _pwsh(surucu, str(KOK / "tools" / "build" / "build_backend_exe.ps1"), str(cikti))
     assert r.returncode == 0 and cikti.exists(), f"sürücü koşmadı:\n{r.stdout[-1200:]}\n{r.stderr[-1200:]}"
     k = json.loads(cikti.read_text(encoding="utf-8-sig"))
     assert k["cagri"] == 1 and k["sonraki"] == "IfStatementAst", k
@@ -227,16 +227,17 @@ def test_koruma_uzantilari_ve_sayim(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "dosya", ["build_tools/compile_pyd.py", "scripts/pyz_koruma_kapisi.py", "scripts/sevk_agaci_ai_hub_kapisi.py"]
+    "dosya",
+    ["tools/build/compile_pyd.py", "tools/build/pyz_koruma_kapisi.py", "tools/build/sevk_agaci_ai_hub_kapisi.py"],
 )
 def test_betik_DOGRUDAN_kosulunca_depo_kokunu_yola_ekler_ve_sozlesmeyi_bulur(dosya, monkeypatch):
-    """`python build_tools/compile_pyd.py` (PYTHONPATH'siz) → depo kökü sys.path'te değil: betik kendisi ekler, sözleşme bulunur."""
+    """`python tools/build/compile_pyd.py` (PYTHONPATH'siz) → depo kökü sys.path'te değil: betik kendisi ekler, sözleşme bulunur."""
     if dosya.endswith("compile_pyd.py"):
         capraz.paket_yoksa_atla("Cython", sebep="compile_pyd Cython ister (requirements-build, Y365)")
     temiz = [p for p in sys.path if Path(p or ".").resolve() != KOK]
     monkeypatch.setattr(sys, "path", temiz)
-    monkeypatch.delitem(sys.modules, "build_tools.paket_sozlesmesi", raising=False)
-    monkeypatch.delitem(sys.modules, "build_tools", raising=False)
+    monkeypatch.delitem(sys.modules, "tools.build.paket_sozlesmesi", raising=False)
+    monkeypatch.delitem(sys.modules, "tools.build", raising=False)
     m = _modul("_c0_dogrudan_" + Path(dosya).stem, KOK / dosya)
     assert m.KORUMALI_PAKET == ps.KORUMALI_PAKET and str(KOK) in sys.path
 

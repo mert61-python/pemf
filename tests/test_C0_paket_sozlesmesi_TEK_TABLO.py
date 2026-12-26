@@ -6,7 +6,7 @@ project_path)`) ve korumalı paketin adı 7 yerde literal yazılıydı. C taşı
 başlatıcı `_internal/frontend/dist/index.html`, `_internal/bin/mosquitto` arar); ad bir yerde değişip spec `a.pure` süzgecinde unutulursa
 korunan modüller PYZ'de okunur bytecode kalır ve eski adı arayan kapılar YEŞİL yanar.
 DÜZELTME: tek tablo `apps/backend/utils/paket_yollari.py` (çalışma anı okuyucuları da onu okur) · derleme tarafı
-`build_tools/paket_sozlesmesi.py` · kapılar sabiti okur ve boş hedefte KIRMIZI (ayrı dosya: test_C0_koruma_BOS_HEDEF_KIRMIZI.py).
+`tools/build/paket_sozlesmesi.py` · kapılar sabiti okur ve boş hedefte KIRMIZI (ayrı dosya: test_C0_koruma_BOS_HEDEF_KIRMIZI.py).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ if str(KOK) not in sys.path:
 
 from utils import paket_yollari as py  # noqa: E402
 
-from build_tools import paket_sozlesmesi as ps  # noqa: E402
+from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
 #: Bugünkü (2.4.0 = Y1 uyum yayını) paket içi yollar — değişirse sahadaki güncelleme uyumu (PLAN-C §b tablo) YENİDEN kanıtlanır.
 BUGUNKU = {
@@ -122,7 +122,7 @@ def test_sozlesme_komut_satiri(tmp_path, capsys):
 
 
 # ── spec: hedefler tablodan, kaynak yolundan TÜRETİLMEZ ────────────────────────────────────────────────────────────────────
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 
 def _spec_agaci() -> ast.Module:
@@ -149,10 +149,10 @@ def test_KRITIK_spec_KORUMALI_PAKET_literali_YOK():
 @pytest.mark.parametrize(
     "dosya",
     [
-        "build_tools/compile_pyd.py",
-        "build_tools/encrypt_sources.py",
-        "scripts/pyz_koruma_kapisi.py",
-        "scripts/sevk_agaci_ai_hub_kapisi.py",
+        "tools/build/compile_pyd.py",
+        "tools/build/encrypt_sources.py",
+        "tools/build/pyz_koruma_kapisi.py",
+        "tools/build/sevk_agaci_ai_hub_kapisi.py",
     ],
 )
 def test_KRITIK_koruma_zinciri_KORUMALI_PAKET_literali_YOK(dosya):
@@ -167,14 +167,14 @@ def test_KRITIK_koruma_zinciri_KORUMALI_PAKET_literali_YOK(dosya):
 
 
 def test_KRITIK_make_base_zip_korumasiz_kapisi_SABITTEN():
-    src = (KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")
+    src = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
     assert "from paket_sozlesmesi import KORUMALI_PAKET, KORUMALI_UZANTILAR" in src
     assert "'/_internal/ai_hub/' in" not in src and "f'/_internal/{KORUMALI_PAKET}/' in" in src
     assert "'korumali paket BOS DEGIL (.pyd / .pyenc > 0)'" in src
 
 
 def test_KRITIK_build_betigi_KORUMALI_PAKET_literali_YOK():
-    ps1 = (KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
+    ps1 = (KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
     assert "_internal\\ai_hub" not in ps1, "build_backend_exe.ps1 korumalı paket yolunu literal yazıyor"
     assert "paket_sozlesmesi.py\" korumali-paket" in ps1 and "--paket $kp" in ps1
 
@@ -247,7 +247,7 @@ def test_sozlesme_DOGRUDAN_kosu(monkeypatch, capsys):
 
     monkeypatch.setattr(sys, "argv", ["paket_sozlesmesi.py", "korumali-paket"])
     with pytest.raises(SystemExit) as cikis:
-        runpy.run_path(str(KOK / "build_tools" / "paket_sozlesmesi.py"), run_name="__main__")
+        runpy.run_path(str(KOK / "tools" / "build" / "paket_sozlesmesi.py"), run_name="__main__")
     assert cikis.value.code == 0 and capsys.readouterr().out.strip() == "ai_hub"
 
 

@@ -24,7 +24,7 @@ Faz 4 yayına bağlı (yayın donmuş) · ~~Faz 3-4 hâlâ plan~~ · Ölçümler
 > | Parça | Nerede |
 > |---|---|
 > | Banner ayrıştırıcı (**tek kaynak**) | `utils/stm32_kimlik.py` — `banner_ayristir` · `uyum_denetle` |
-> | Saha betiği artık oradan import eder | `scripts/stm_firmware_kimligi.py` (kendi regex'i **kaldırıldı**) |
+> | Saha betiği artık oradan import eder | `tools/dev/stm_firmware_kimligi.py` (kendi regex'i **kaldırıldı**) |
 > | Banner okuma | `headless_core._stm_kimligini_isle`, `STM_READY` dalından çağrılır |
 > | Durum alanları | `core.stm_uyumlu` · `core.stm_uyumsuzluk_sebebi` |
 > | Sağlık ucu | `/api/health` → `stmUyumlu` · `stmUyumsuzlukSebebi` |
@@ -78,7 +78,7 @@ if "STM_READY" in decoded or "STM_OK:" in decoded:
     self._set_stm_connected(True)          # ⚠️ İÇERİĞE HİÇ BAKMIYOR
 ```
 
-Sonuç zinciri (`scripts/stm_firmware_kimligi.py`de zaten belgeli):
+Sonuç zinciri (`tools/dev/stm_firmware_kimligi.py`de zaten belgeli):
 
 | | eski firmware (5 bobin) | yeni firmware (7 bobin) |
 |---|---|---|
@@ -96,7 +96,7 @@ Ama `STM_READY` basıldığı için uygulama STM'i **BAĞLI** gösterir.
 
 **1.1 · Banner'ı ayrıştır ve SAKLA**
 `STM_READY` satırından `surum` (`DDS v2.3`), `kanal` (7), `kip` (UNIPOLAR/SYM-BIPOLAR/KARMA),
-`maske` (0x60) çıkarılır. `scripts/stm_firmware_kimligi.py` bu regex'i **zaten** içeriyor —
+`maske` (0x60) çıkarılır. `tools/dev/stm_firmware_kimligi.py` bu regex'i **zaten** içeriyor —
 kopyalanmaz, ortak yardımcıya taşınır (depo kuralı: tek kaynak).
 
 **1.2 · UYUM KAPISI — bağlıyı "hazır" saymayı bırak**
@@ -110,7 +110,7 @@ Backend'in paketlediği kanal sayısı ile kartın söylediği kanal sayısı **
   > başlamaz. ~~`docs/SAHA-ISLERI-REHBERI.md` B-2 ile~~ STM'i yeniden yakın."*
   >
   > ⚠️ TARİHÇE (öneri metni): `SAHA-ISLERI-REHBERI` B-2 bugün "Doz kalibrasyonu — KALDIRILDI" (Ö.4-Y5); yeniden yakma yolu
-  > Faz 2 `scripts/stm_yak.py` ve Faz 3 açılış denetimi (varsayılan KAPALI — Y1).
+  > Faz 2 `tools/dev/stm_yak.py` ve Faz 3 açılış denetimi (varsayılan KAPALI — Y1).
 
 ⚠️ **Güvenlik değişmezi:** bu kapı **acil durdurmayı ASLA engellemez.** Uyumsuz firmware'de
 bile STOP yolu açık kalır (depo kuralı: bobinler her şeyden önce durur).
@@ -136,7 +136,7 @@ bile STOP yolu açık kalır (depo kuralı: bobinler her şeyden önce durur).
 | **Yakıcı:** `STM32_Programmer_CLI.exe` | ✅ **CubeIDE ile geliyor** | bu makinede: `C:\ST\STM32CubeIDE_1.17.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.0.*\tools\bin\` |
 | **Derleyici:** `arm-none-eabi-gcc` | ✅ **CubeIDE ile geliyor** | `...externaltools.gnu-tools-for-stm32.12.3.rel1.win32_1.1.0.*\tools\bin\` |
 | ST-Link sürücüsü | ✅ | `stlink_server` kurulu görünüyor |
-| İkili üretimi | ✅ `scripts/firmware_derle.py --stm --cikti` | `pemf.bin/.hex/.elf` + SHA256 |
+| İkili üretimi | ✅ `tools/build/firmware_derle.py --stm --cikti` | `pemf.bin/.hex/.elf` + SHA256 |
 | Dağıtım kanalı | ⚠️ **eksik parça** | §2.3 |
 
 ⚠️ Sürüm klasör adları CubeIDE sürümüne göre değişir → yol **glob ile aranmalı**, sabit
@@ -217,7 +217,7 @@ güncelleme "kimse yokken" yapılacaksa cihazın hastasız olduğundan emin olun
 | Faz | İş | Çıktı | Süre |
 |---|---|---|---|
 | ~~**1**~~ | ✅ **BİTTİ** — ÖLÇEREK doğrulandı 2026-09-22: `headless_core.stm_uyumlu` (3 durumlu), `system_router` → `stmUyumlu`, uyumsuzda seans **409** (`api_server` + `ai_router`). Kapı: `tests/test_stm_firmware_uyum_kapisi.py` (13) + `tests/test_stm_uyumluluk_denetimi_2026_09_03.py` (5) — 18 yeşil. ⚠️ Bu satır **BEKLEYEN iş olarak duruyordu**; kod çoktan canlıydı — belge durum satırı kanıt değildir | Sessiz uyumsuzluk **bitti** | bitti |
-| ~~**2**~~ | ✅ **BİTTİ 2026-09-22** — `scripts/stm_yak.py`. Kapı: `tests/test_stm_yak_GUVENLIK.py` (15 test, **7 mutasyon 7'si kırmızı**). Ön kontroller DAVRANIŞSAL sınandı (sahte backend'e gerçek HTTP) | Tek komutla güvenli reflash | bitti |
+| ~~**2**~~ | ✅ **BİTTİ 2026-09-22** — `tools/dev/stm_yak.py`. Kapı: `tests/test_stm_yak_GUVENLIK.py` (15 test, **7 mutasyon 7'si kırmızı**). Ön kontroller DAVRANIŞSAL sınandı (sahte backend'e gerçek HTTP) | Tek komutla güvenli reflash | bitti |
 | ~~**3**~~ | ✅ **BİTTİ 2026-09-22** — sahip (b)'yi seçti: **admin ucu YERİNE AÇILIŞ DENETİMİ**. `servers/firmware_manager` (manifest → `surum_uyumu.plan_yap` → indir → `stm_yakma.yakma_akisi`), `backend_service.main`de client kontrolünden SONRA. ~~Kill-switch `PEMF_FW_AUTO_UPDATE=0`.~~ ⚠️ **Y1 (sahip, 2026-09-29): yakma VARSAYILAN KAPALI** — `PEMF_FW_AUTO_UPDATE` varsayılanı `"0"`; yalnız açık `=1` yakar, kapalıyken açılış denetimi yalnız ölçer (`firmware_manager`: "kart DEĞİŞTİRİLMEDİ"). Kapı: `tests/test_surum_uyumu.py` (20 test, **6 mutasyon 6'sı kırmızı**) + `tests/test_firmware_manager.py` (14 test, **8 mutasyon 8'i kırmızı**) | Cihaz firmware'i KENDİ alır | bitti |
 | **4** | **Uyum varlığı (Y17 · D1.120/D1.121, 1-H 2026-10-06)** — kurallar `exe/latest.json`'a DEĞİL, AYRI yayın varlığına: `https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/firmware_uyum.json` (`firmware_manager.UYUM_URL`). Biçim: `{"firmware":{"stm32":{"version","url","sha256","previousStable"?}},"uyumluluk":[{"clientMin","clientMax","firmwareMin","firmwareMax"}]}`; `url` aynı depoda bir release varlığı (kaynak pini). Karar STM el sıkışmasından SONRA verilir. Yayınlanmamışsa (404) "kural yok" → EYLEM_YOK — kod güvenle sevk edilebilir. ⚠️ Yayınlamak sahibin "yayınla" kararı (Y17); yakma ayrıca `PEMF_FW_AUTO_UPDATE=1` ister (Y1) ve zincir tezgâhta (Oturum 13) doğrulanmadan açılmaz. `publish_release.ps1` bu varlığı henüz üretmiyor | Sürüm takipli dağıtım | yayına bağlı |
 

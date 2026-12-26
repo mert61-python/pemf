@@ -5,7 +5,7 @@ Aynı model çıktısı (alan adı / sınıf kimliği / belirti) iki yerde metne
 (`DETAIL_LABELS`, `VALUE_LABELS`) + `screens/AiHubScreen.tsx` (`DISEASE_FEATURE_TR`) ve sunucu PDF'i `apps/backend/utils/ai_rapor_ogeleri.py`
 (`ETIKETLER`, `DEGERLER`, `BELIRTILER`). ÖLÇÜLDÜ (I18N-0, taban `c1e098ef`): 164 ortak kimliğin 69'unda Türkçe BİLEREK farklı (ekran kısa,
 PDF sade — 78099b44, sahip bildirimi 2026-10-18) ve bazı kimlikler yalnız bir tarafta. TR birebir kuralı bunları DONDURUR:
-  * ortak kimlikte TR ve EN iki tarafta AYNI — ya da `i18n/ai-etiket-farklari.json` → `farkli` listesinde (gerekçeli);
+  * ortak kimlikte TR ve EN iki tarafta AYNI — ya da `tools/i18n/ai-etiket-farklari.json` → `farkli` listesinde (gerekçeli);
   * yalnız bir tarafta olan kimlik o listenin `yalnizArayuz` / `yalnizSunucu` kümesinde;
   * yeni bir kimlik eklemek ya da ortak değeri bir tarafta değiştirmek → listeyi gerekçeyle güncellemeden geçemez.
 Tablo değeri göç sonrası bir katalog anahtarıdır (`ai.etiket.x`) ya da göç öncesi Türkçe metnin kendisi; kapı ikisini de çözer.
@@ -25,9 +25,9 @@ for p in (KOK, KOK / "apps" / "backend"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
-FARK = json.loads((KOK / "i18n" / "ai-etiket-farklari.json").read_text(encoding="utf-8"))
+FARK = json.loads((KOK / "tools" / "i18n" / "ai-etiket-farklari.json").read_text(encoding="utf-8"))
 CIFT = re.compile(r'(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\s*:\s*"((?:[^"\\]|\\.)*)"')
 ANAHTAR = re.compile(r"^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+$")
 UI_TABLO = {

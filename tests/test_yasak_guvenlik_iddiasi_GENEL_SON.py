@@ -88,10 +88,10 @@ OZNE_ESP_DISI = r"(backend|back-end|sunucu|server|arayüz|arayuz|istemci|fronten
 SATICI_KOKLERI = ("firmware/stm32_pemf/Drivers/", "training_archive/", "bin/")
 DOSYA_MUAF = {
     "CHANGELOG.md": "sürüm tarihçesi",
-    "i18n/kapsam.json": "i18n meta (katalog/kaynak dizgelerinin aynası — kaynakları ayrıca taranır)",
-    "i18n/kritik-anahtarlar.json": "i18n meta",
-    "build_tools/dema_iddia_denetimi.py": "iddia denetleyicisinin kendisi (yasak deseni tanımlar)",
-    "build_tools/PEMF_Backend_onedir.spec": "denetleyiciyi çağıran derleme adımı yorumu",
+    "tools/i18n/kapsam.json": "i18n meta (katalog/kaynak dizgelerinin aynası — kaynakları ayrıca taranır)",
+    "tools/i18n/kritik-anahtarlar.json": "i18n meta",
+    "tools/build/dema_iddia_denetimi.py": "iddia denetleyicisinin kendisi (yasak deseni tanımlar)",
+    "tools/build/PEMF_Backend_onedir.spec": "denetleyiciyi çağıran derleme adımı yorumu",
 }
 
 

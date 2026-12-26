@@ -5,7 +5,7 @@ kimliği de üretir; kimlik kabin YAML'ının İÇİNE değil, ESP başlığı g
 yazılır; geliştirme aracı (soak yayıncısı) `--kullanici/--parola` alır. Kabin MQTT'si varsayılan KAPALI kalır.
 
 ÖLÇÜLEN KUSUR (1-G §8 #8): kimlikli broker'da (A-04) kabin CV yayıncısının (`ai_hub/cv_ortak/mqtt_publish`) ve
-`scripts/soak_publish_5hz_8coil.py`'nin bağlanabileceği bir kimlik YOKTU (yalnız backend + ESP) — tek yol parolayı kabin
+`tools/dev/soak_publish_5hz_8coil.py`'nin bağlanabileceği bir kimlik YOKTU (yalnız backend + ESP) — tek yol parolayı kabin
 YAML'ına elle yazmaktı (sır depoya girer) ya da backend/ESP kimliğini paylaşmak (CV, bobin control'üne yazabilir hâle gelir).
 
 KAPI: GERÇEK `utils.mqtt_kimlik` (izole makine deposu) + GERÇEK `cabin_config.load_cabin_config` + GERÇEK mosquitto 2.0.18
@@ -181,11 +181,11 @@ def test_KRITIK_GERCEK_broker_pemf_cv_STATEe_yazar_CONTROL_ve_ACKe_YAZAMAZ(broke
 
 
 def test_KRITIK_GERCEK_broker_soak_sondasi_kullanici_parola_ile_BAGLANIR(broker):
-    sys.path.insert(0, str(KOK / "scripts"))
+    sys.path.insert(0, str(KOK / "tools" / "dev"))
     try:
         import soak_publish_5hz_8coil as soak
     finally:
-        sys.path.remove(str(KOK / "scripts"))
+        sys.path.remove(str(KOK / "tools" / "dev"))
     tuketici = _istemci(broker, "pemf_backend")
     tuketici.subscribe("pemf/coil/+/sensors", qos=1)
     time.sleep(0.4)

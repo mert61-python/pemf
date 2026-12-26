@@ -66,6 +66,27 @@ TASINMIS_ASSETS = {
     "pemf_gui/resources": "assets/brand",
 }
 TASINMIS_ASSETS_SAYISI = 3
+# C5 (istem 91 · PLAN-C §a, 2026-12-26): `scripts/` · `build_tools/` · kök `i18n/` → `tools/{build,ci,dev,i18n,release}` (ürün betikleri →
+# `backend/server/scripts`). `build_tools` benzersizdir → her biçimde aranır; `scripts` (package.json, `apps/*/scripts`) ve `i18n`
+# (`apps/ui/src/i18n`, `launcher/i18n`, paket içi `_internal/i18n`) başka anlamda da yaşar → YALNIZ depo köküne giden biçimler.
+TASINMIS_TOOLS = {
+    "build_tools": "tools/build",
+    "scripts": "tools/{build,ci,dev,release} · backend/server/scripts",
+    "i18n": "tools/i18n",
+}
+TASINMIS_TOOLS_SAYISI = 3
+#: Eskiden `tools/` kökünde duran geliştirici araçları → `tools/dev/` (`kurtarma.py` + `destek_paketi.py` ÜRÜN: yerinde).
+TASINMIS_ARACLAR = (
+    "com_sniffer",
+    "e2e_full",
+    "e2e_ortam",
+    "e2e_smoke",
+    "generate_test_data",
+    "ikiz_veri_uret",
+    "odak_frekans_tablosu",
+    "organize_resources",
+    "stm32_simulator",
+)
 KABUK_UZANTILAR = {".sh", ".bash", ".ps1", ".psm1", ".yml", ".yaml", ".bat", ".cmd"}
 
 CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".bat", ".cmd"}
@@ -76,7 +97,7 @@ CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".
 #   • `pemf`, `.pfx`, `pf_` gibi daha uzun kelimelerin parçası (desen zaten sınır arıyor)
 MUAF_DOSYALAR = {
     "tests/test_tasinmis_dizin_calisan_kodda_YOK.py",
-    "scripts/responsive_kapisi.py",  # `--hedef pf` = KİMLİK (baseline anahtarı), dizin değil
+    "tools/ci/responsive_kapisi.py",  # `--hedef pf` = KİMLİK (baseline anahtarı), dizin değil
 }
 
 # SHP-13 KAPI (istem 136 G5-K): `frontend.yml` uygulamanın görünüm kapısını `responsive_kapisi.py --hedef pf` ile koşar. Dosyayı MUAF
@@ -186,6 +207,33 @@ def _assets_desenleri(eski: str) -> list[re.Pattern[str]]:
     return [re.compile(r"(?<![\w:-])" + re.escape(eski) + r"(?![\w-])")]
 
 
+def _tools_desenleri(eski: str) -> list[re.Pattern[str]]:
+    """C5 adları için yol / modül biçimleri (bkz. `TASINMIS_TOOLS`). `<commit>:scripts/…` (`git show`) eski commit'in yoludur."""
+    a = re.escape(eski)
+    if eski == "build_tools":
+        return [re.compile(r"(?<![\w:-])" + a + r"(?![\w-])")]
+    ortak = [
+        # `stm_unipolar_senkronla.py` taşınmadı, SİLİNDİ: belgeler eski adıyla anar
+        re.compile(r"(?<![\w.$/\\@:-])" + a + r"[/\\]+(?!stm_unipolar_senkronla)(?=[\w*{$])"),
+        # `Path(ceviri.__file__).resolve().parents[1] / "i18n"` = sunucunun KENDİ kataloğu (apps/backend/i18n), depo kökü değil
+        re.compile(
+            r"(?:(?<![A-Za-z])_?KOK\w*|\bkok|(?<!ceviri\.__file__\)\.resolve\(\)\.)parents\[\d\]|\.parent)\)?\s*/\s*[\"']"
+            + a
+            + r"[\"'/\\]"
+        ),
+        re.compile(r"\bjoin\(\s*(?:project_path|GUII|_?KOK|kok)\s*,\s*[\"']" + a + r"[\"'/\\]"),
+        # `..\..\scripts\x` · `../../i18n/x`; regex metnindeki `\.\./\.\./i18n` (launcher içi göreli) yakalanmaz
+        re.compile(r"(?<![\w.\\/-])(?:\.{1,2}[\\/]+)+" + a + r"[\\/]+(?=[\w*{$])"),
+        *_kabuk_desenleri(eski)[1:],
+    ]
+    if eski == "scripts":  # `from scripts.x import` · `import scripts` · `-m scripts.x`
+        ortak += [re.compile(r"\bfrom scripts(?:\.\w+)* import\b|\bimport scripts\b|-m scripts\.")]
+    return ortak
+
+
+_ARAC_DESENI = re.compile(r"(?<![\w-])tools(?:[/\\.]+|[\"']\s*[,/]\s*[\"'])(?:" + "|".join(TASINMIS_ARACLAR) + r")\b")
+
+
 def docstring_satirlari(metin: str) -> set[int]:
     """Python docstring'lerinin kapladığı satır numaraları.
 
@@ -233,6 +281,7 @@ def _ihlaller() -> dict[str, list[str]]:
         kabuk = Path(rel).suffix.lower() in KABUK_UZANTILAR
         desenler = [_desen(eski) for eski in TASINMIS] + [d for eski in TASINMIS_INFRA for d in _infra_desenleri(eski)]
         desenler += [d for eski in TASINMIS_ASSETS for d in _assets_desenleri(eski)]
+        desenler += [d for eski in TASINMIS_TOOLS for d in _tools_desenleri(eski)] + [_ARAC_DESENI]
         if kabuk:
             desenler += [d for eski in TASINMIS_KABUK for d in _kabuk_desenleri(eski)]
         for no, satir in enumerate(metin.splitlines(), 1):
@@ -253,7 +302,7 @@ def test_KRITIK_tasinmis_dizin_adi_calisan_kodda_YOK():
     assert not bulgu, (
         "Taşınmış dizin adı ÇALIŞAN kodda duruyor:\n"
         + "\n".join(f"  {k}\n    " + "\n    ".join(v) for k, v in sorted(bulgu.items()))
-        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS}. Bu satırlar çalıştıklarında var olmayan yola giderler."
+        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS | TASINMIS_TOOLS}. Bu satırlar çalıştıklarında var olmayan yola giderler."
     )
 
 
@@ -281,6 +330,25 @@ def test_KRITIK_C4_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
     """Eski ada yeniden eklenen dosya iki yerde kaynak doğurur (taşıma sonrası dal birleştirmesinin en olası kazası)."""
     kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
     assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: {TASINMIS_ASSETS[eski]}"
+
+
+@pytest.mark.parametrize("eski", sorted(TASINMIS_TOOLS))
+def test_KRITIK_C5_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
+    kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
+    assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: {TASINMIS_TOOLS[eski]}"
+    kok_araci = sorted(y for y in _izlenen_dosyalar() if y.count("/") == 1 and y.startswith("tools/"))
+    assert kok_araci == ["tools/README.md", "tools/__init__.py", "tools/destek_paketi.py", "tools/kurtarma.py"], (
+        f"tools/ kökünde yalnız iki ÜRÜN alt komutu durur, araçlar alt dizine: {kok_araci}"
+    )
+
+
+@pytest.mark.parametrize(
+    "yol", ["build_tools/_static_password.py", "tools/build/_static_password.py", "build_tools/tools/Autologon64.exe"]
+)
+def test_KRITIK_C5_SIR_dosyasi_ESKI_ve_YENI_yolda_yok_sayilir(yol):
+    """Kaynak şifreleme parolası git dışıdır; birleşme günü elle taşınana dek eski adında durur → `git add -A` onu sahnelememeli."""
+    r = subprocess.run(["git", "check-ignore", "-q", "--no-index", yol], cwd=KOK, timeout=60)
+    assert r.returncode == 0, f"SIR / git dışı dosya artık yok sayılmıyor: {yol}"
 
 
 @pytest.mark.parametrize("yol", ["release_assets/ai_models/ai_hub/x/y.json", "pemf-app-packages/base-katman-seti.json"])
@@ -320,7 +388,7 @@ def test_KARSIT_KANIT_mesru_kullanim_YANLIS_KIRMIZI_vermez():
     d = _desen("pf")
     for temiz in (
         "PEMF_ESP_ENABLED=1",
-        "from scripts import pf_kalan",
+        "from tools.ci import pf_kalan",
         "sertifika.pfx dosyasi",
         "apps/ui/dist",
         "pemf-vet-web.vercel.app",  # ⚠️ CANLI alan adı — asla yeniden adlandırılmaz
@@ -389,7 +457,7 @@ def test_KARSIT_KANIT_C3_infra_depo_yolu_YAKALANIR_paket_ve_kurulum_yolu_YAKALAN
 
 def test_KARSIT_KANIT_C4_assets_eski_yolu_YAKALANIR_yenisi_ve_git_gecmisi_YAKALANMAZ():
     """C4: model ağırlığı / yayın hazırlığı / görsel eski yolunun her ayraç biçimi yakalanır; yeni yol, eski commit'ten okuma ve
-    `tools/organize_resources.py`nin kendi dizini meşrudur."""
+    `tools/dev/organize_resources.py`nin kendi dizini meşrudur."""
     desenler = [d for eski in TASINMIS_ASSETS for d in _assets_desenleri(eski)]
     for bozuk in (
         'KAYNAK = KOK / "release_assets" / "ai_models"',
@@ -400,7 +468,7 @@ def test_KARSIT_KANIT_C4_assets_eski_yolu_YAKALANIR_yenisi_ve_git_gecmisi_YAKALA
         "exclude: '^(release_assets/ai_models|firmware/stm32_pemf)/'",
         "OUTDIR = os.path.join(GUII, 'pemf-app-packages')",
         "$kartPaket = Join-Path $kok 'pemf-app-packages'",
-        "python scripts/make_manifest.py --dir pemf-app-packages",
+        "python tools/release/make_manifest.py --dir pemf-app-packages",
         'ico = base / "pemf_gui" / "resources" / "icons"',
         "_icon = os.path.join(project_path, 'pemf_gui', 'resources', 'icons', 'x.ico')",
         r'SetupIconFile=..\pemf_gui\resources\icons\x.ico',
@@ -441,14 +509,14 @@ def test_KARSIT_KANIT_SHP13_hedef_CLI_kimligi_ayiklanir_YOL_ve_satirin_kalani_YA
     """SHP-13 KAPI: `--hedef pf` (responsive_kapisi CLI kimliği) CI satırında yanlış kırmızı vermez; ama ayıklama yalnız O SÖZCÜK."""
     d = _desen("pf")
     for temiz in (
-        "run: python3 scripts/responsive_kapisi.py --hedef pf --zorunlu --png-yok --pf-dist apps/ui/dist",
-        "python scripts/responsive_kapisi.py --hedef=pf",
+        "run: python3 tools/ci/responsive_kapisi.py --hedef pf --zorunlu --png-yok --pf-dist apps/ui/dist",
+        "python tools/ci/responsive_kapisi.py --hedef=pf",
         "x --hedef pf",
     ):
         assert not d.search(taranan_kod(temiz, kabuk=True)), f"YANLIŞ KIRMIZI (CLI kimliği): {temiz}"
     for bozuk in (
-        "python3 scripts/responsive_kapisi.py --hedef pf --pf-dist pf/dist",  # kimlik ayıklanır, YOL kalır
-        "python3 scripts/responsive_kapisi.py --hedef pf && cd pf",
+        "python3 tools/ci/responsive_kapisi.py --hedef pf --pf-dist pf/dist",  # kimlik ayıklanır, YOL kalır
+        "python3 tools/ci/responsive_kapisi.py --hedef pf && cd pf",
         "--hedef pf/dist",
         "--hedef pf\\dist",
         "--hedefx pf",
@@ -462,6 +530,9 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     assert len(TASINMIS_KABUK) == TASINMIS_KABUK_SAYISI, f"F4 kabuk tablosu değişmiş: {TASINMIS_KABUK}"
     assert len(TASINMIS_INFRA) == TASINMIS_INFRA_SAYISI, f"infra tablosu değişmiş: {TASINMIS_INFRA}"
     assert len(TASINMIS_ASSETS) == TASINMIS_ASSETS_SAYISI, f"assets tablosu değişmiş: {TASINMIS_ASSETS}"
+    assert len(TASINMIS_TOOLS) == TASINMIS_TOOLS_SAYISI and len(TASINMIS_ARACLAR) == 9, (
+        f"tools tablosu değişmiş: {TASINMIS_TOOLS}"
+    )
     assert KABUK_UZANTILAR >= {".sh", ".ps1", ".yml"}, "kabuk uzantı kapsamı daraltılmış"
     assert len(TASINMIS) == TASINMIS_SAYISI, (
         f"eşleme tablosu değişmiş ({len(TASINMIS)} ≠ {TASINMIS_SAYISI}) — bilinçli "
@@ -469,3 +540,52 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     )
     assert len(MUAF_DOSYALAR) <= 3, f"muafiyet listesi şişmiş: {MUAF_DOSYALAR}"
     assert CALISAN_UZANTILAR >= {".sh", ".ps1", ".py", ".yml"}, "uzantı kapsamı daraltılmış"
+
+
+def test_KARSIT_KANIT_C5_tools_eski_yolu_YAKALANIR_mesru_scripts_ve_i18n_YAKALANMAZ():
+    """C5: eski kök yolunun her biçimi yakalanır; uygulama içi `scripts` / `i18n`, paket içi katalog ve eski commit'ten okuma meşrudur."""
+    desenler = [d for eski in TASINMIS_TOOLS for d in _tools_desenleri(eski)] + [_ARAC_DESENI]
+    for bozuk in (
+        "python scripts/fark_kapsami.py --covjson coverage.json",
+        r"pwsh -File .\scripts\yayin_oncesi_suit.ps1",
+        "run: python3 ./scripts/ci_durum.py",
+        'BETIK = KOK / "scripts" / "stm_yak.py"',
+        "SCRIPTS = os.path.join(GUII, 'scripts')",
+        r'Join-Path $kok "..\scripts\x.ps1"',
+        r'$b = "..\..\scripts\setup_services.ps1"',
+        'json.load(open("../../i18n/kapsam.json"))',
+        'K = Path(__file__).resolve().parents[1] / "i18n" / "kapsam.json"',
+        "cd scripts",
+        "  working-directory: scripts",
+        "from scripts.i18n import ortak",
+        "python -m scripts.i18n.katalog esle",
+        "pip install -r build_tools/myenv-requirements.txt",
+        'sys.path.insert(0, str(KOK / "build_tools"))',
+        "from build_tools import paket_sozlesmesi",
+        'DEFTER = KOK / "i18n" / "kapsam.json"',
+        'paths: [ "i18n/**" ]',
+        "python tools/e2e_smoke.py",
+        "from tools.e2e_ortam import ortam",
+        'BETIK = KOK / "tools" / "stm32_simulator.py"',
+    ):
+        assert any(d.search(yorumsuz(bozuk)) for d in desenler), f"eski yol KAÇIRILIYOR: {bozuk}"
+    for temiz in (
+        "python tools/ci/fark_kapsami.py",
+        r"Join-Path $kok 'tools\release\make_manifest.py'",
+        'KOK / "backend" / "server" / "scripts" / "setup_services.ps1"',
+        'KOK / "tools" / "i18n" / "kapsam.json"',
+        "from tools.i18n import ortak",
+        "from tools.build import paket_sozlesmesi",
+        "node apps/ui/scripts/postexport-web.js",
+        '["scripts"]["lint"]',
+        'KOK / "apps" / "backend" / "i18n" / "tr.json"',
+        'kat = tmp_path / "i18n"',
+        '"PEMF_Backend/_internal/i18n/tr.json"',
+        '["git", "show", f"{UC}:scripts/make_manifest.py"]',
+        "python tools/kurtarma.py --kodu-goster",
+        "test_build_tools_belge",
+        'json.loads((Path(ceviri.__file__).resolve().parents[1] / "i18n" / "tr.json").read_text())',
+        r're.search(r"include_str!\("\.\./\.\./i18n/tr\.json"\)", rs)',
+        '("firmware/README.md", "scripts/stm_unipolar_senkronla.py"): (1, _STM_AYNA),',
+    ):
+        assert not any(d.search(yorumsuz(temiz)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"

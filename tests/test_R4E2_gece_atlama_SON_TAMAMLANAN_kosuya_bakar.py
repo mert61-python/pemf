@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """R4-E.2 (istem 120 R2 · 2.4.1 R4 mercek E) — GECE ATLAMASI SON TAMAMLANAN KOŞUYA DA BAKAR.
 
-KUSUR: `scripts/ci_gece_atla.py` yalnız son BAŞARILI gece koşusunun sha'sına bakıyordu. Gece 1 S'de yeşil → sonra S'de elle (dispatch)
+KUSUR: `tools/ci/ci_gece_atla.py` yalnız son BAŞARILI gece koşusunun sha'sına bakıyordu. Gece 1 S'de yeşil → sonra S'de elle (dispatch)
 KIRMIZI koşu (kararsız test / runner imajı / model paketi) → gece 2 "son başarılı == S" → ATLAR, koşu YEŞİL biter → `ci_durum.py` gece
 uyarısı (son tamamlanan koşu = bu yeşil atlama) kırmızıyı göstermez. Modül belgesi "son koşu KIRMIZIYSA o sha başarılı sayılmaz"
 diyordu; kod bunu yapmıyordu.
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_gece_atla_r4e2", KOK / "scripts" / "ci_gece_atla.py")
+_spec = importlib.util.spec_from_file_location("ci_gece_atla_r4e2", KOK / "tools" / "ci" / "ci_gece_atla.py")
 ga = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ga)
 

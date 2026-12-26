@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AII-3.8 — toplu XAI CLI (`scripts/xai_batch_rapor.py`) kartı araştırmacıya DOĞRU kararı ve eğitim-dışı uyarısını yazar.
+"""AII-3.8 — toplu XAI CLI (`tools/dev/xai_batch_rapor.py`) kartı araştırmacıya DOĞRU kararı ve eğitim-dışı uyarısını yazar.
 
 AI1.X10 kartlara iki metin ekledi: termal "açıklanan karar: Hasta / Sağlıklı" (modülün `hedef`'inden) ve EM "⚠ eğitim aralığı dışı nokta: N".
 ÖLÇÜLDÜ (A3): kartın karar eşlemesini TERSİNE çeviren mutant (X10_MC) ve sayaç = 0 mutantı (X10_MB, uyarı hiç çıkmaz) AI-1 kapısı +
@@ -23,7 +23,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def cli():
-    spec = importlib.util.spec_from_file_location("xai_batch_rapor_aii38", KOK / "scripts" / "xai_batch_rapor.py")
+    spec = importlib.util.spec_from_file_location("xai_batch_rapor_aii38", KOK / "tools" / "dev" / "xai_batch_rapor.py")
     m = importlib.util.module_from_spec(spec)
     sys.modules["xai_batch_rapor_aii38"] = m
     spec.loader.exec_module(m)

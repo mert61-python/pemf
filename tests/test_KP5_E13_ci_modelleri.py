@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-5 E13 (sahip Y279 / Y282): CI model paketi — `scripts/ci_modelleri.py`. Ağ YOK (indirme açıcısı sahte; yerel zip).
+"""KP-5 E13 (sahip Y279 / Y282): CI model paketi — `tools/ci/ci_modelleri.py`. Ağ YOK (indirme açıcısı sahte; yerel zip).
 
 Sözleşme: (a) paket listeye göre doğrulanır — SHA-256 uyuşmazlığı, eksik dosya ya da listede OLMAYAN girdi → çıkış 1 (CI KIRMIZI,
 "eser yoksa atla" YOK); (b) yerleştirme yalnız iki köke (`modeller/` → PEMF_AI_MODELS_DIR, `depo/` → depo kökü), zip-slip / mutlak
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_modelleri_kp5", KOK / "scripts" / "ci_modelleri.py")
+_spec = importlib.util.spec_from_file_location("ci_modelleri_kp5", KOK / "tools" / "ci" / "ci_modelleri.py")
 cm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cm)
 
@@ -199,6 +199,6 @@ def test_KRITIK_is_akisi_adimi_testlerden_ONCE_gizli_anahtarla_hata_YUTMAZ():
     adim = re.search(r"- name: AI modelleri[^\n]*\n(?:\s{8}.*\n)+", is_)
     assert adim, "backend işinde AI model adımı yok"
     a = adim.group(0)
-    assert "${{ secrets.PEMF_CI_MODEL_ANAHTARI }}" in a and "python scripts/ci_modelleri.py indir" in a
+    assert "${{ secrets.PEMF_CI_MODEL_ANAHTARI }}" in a and "python tools/ci/ci_modelleri.py indir" in a
     assert "continue-on-error" not in a and "|| true" not in a and "|| echo" not in a, "model adımı hatayı yutuyor"
     assert is_.index("- name: AI modelleri") < is_.index("- name: Kritik-yol testleri"), "model adımı testlerden SONRA"

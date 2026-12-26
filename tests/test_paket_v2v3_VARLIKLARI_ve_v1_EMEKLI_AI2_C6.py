@@ -135,7 +135,7 @@ def test_KRITIK_KURU_KURULUM_spec_agacindan_v2_v3_varsayilanlari_YUKLENIR(spec_d
     )
 
     # compile_pyd aynı ağaçta: v2 / v3 modülleri hedef, v1 yok, veri dosyaları derlenmez
-    s = importlib.util.spec_from_file_location("_cpyd_ai2c6", KOK / "build_tools" / "compile_pyd.py")
+    s = importlib.util.spec_from_file_location("_cpyd_ai2c6", KOK / "tools" / "build" / "compile_pyd.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     hedefler = {p_.relative_to(ic).as_posix() for p_ in m.hedefler(tmp_path / "dist" / "PEMF_Backend")}

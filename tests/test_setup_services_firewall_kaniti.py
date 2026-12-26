@@ -36,7 +36,7 @@ import capraz
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-PS1 = REPO / "scripts" / "setup_services.ps1"
+PS1 = REPO / "backend" / "server" / "scripts" / "setup_services.ps1"
 PWSH = shutil.which("pwsh")
 
 pytestmark = pytest.mark.skipif(

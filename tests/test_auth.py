@@ -133,7 +133,7 @@ def test_klinik_profili_ETKILENMEZ(monkeypatch):
 
 def test_auth_KAPALIYKEN_loopback_yerel_kalir(monkeypatch):
     """Kural auth ZORUNLU değilken devreye girmez → geliştirme/e2e akışları bozulmaz
-    (tools/e2e_smoke.py 127.0.0.1'e bağlanır ama PEMF_REQUIRE_AUTH'u siler)."""
+    (tools/dev/e2e_smoke.py 127.0.0.1'e bağlanır ama PEMF_REQUIRE_AUTH'u siler)."""
     from servers import auth
 
     monkeypatch.setenv("PEMF_API_HOST", "127.0.0.1")
@@ -167,7 +167,7 @@ def test_server_profilinde_basliksiz_proxy_istegi_401(monkeypatch):
 def test_baglanilan_host_env_e_YAYINLANIR(monkeypatch):
     """Güvenlik kararının girdisi GERÇEK bağlama olmalı.
 
-    `--host` CLI'da verilebiliyor (scripts/install_backend_service.ps1 "--host 0.0.0.0"
+    `--host` CLI'da verilebiliyor (backend/server/scripts/install_backend_service.ps1 "--host 0.0.0.0"
     sabitler) → env'deki PEMF_API_HOST gerçekle ayrışabilirdi ve
     `_loopback_only_bind()` yanlış girdiyle karar verirdi. Mutasyon testi bu sözleşmenin
     hiç korunmadığını gösterdi; burada kilitleniyor.

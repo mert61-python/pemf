@@ -70,7 +70,7 @@ DEĞİL, **depo kökündeki** `infra/supabase/` dizinindedir (buradan `../../../
 ### Jeton ücretlendirme + canlı-şema sertleştirme
 
 Bu `.sql` dosyaları da bu dizindedir ama yukarıdaki v1→v2 sırasından **bağımsızdır**; canlıya
-depo kökünden `python scripts/supabase_sql.py --dosya apps/backend/database/<dosya>.sql --yaz` (ya da SQL Editor) ile
+depo kökünden `python tools/dev/supabase_sql.py --dosya apps/backend/database/<dosya>.sql --yaz` (ya da SQL Editor) ile
 uygulanır (betik kökte, SQL bu dizinde — F4 taşımasından beri; D6.60).
 
 | Dosya | Ne yapar | Zorunlu mu |
@@ -89,7 +89,7 @@ hazırlığında, sahiple** uygulanır. ⚠️ Ön koşul (dosyanın başındaki
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|
-| `supabase_profil.sql` | `treatment_sessions.profil` + `patients.profil` (`text not null default ''`); `upsert_session` / `upsert_patient` aynı imzayla yükteki `profil`i yazar (normalize, boş gelen dolu değeri ezmez); yetkiler rol rol (yalnız `anon`). Uygulama: `python scripts/supabase_sql.py --dosya apps/backend/database/supabase_profil.sql --yaz` | Hasta / seans bulut senkronu (`PEMF_CLOUD_PATIENT_SYNC=1`) açılacaksa |
+| `supabase_profil.sql` | `treatment_sessions.profil` + `patients.profil` (`text not null default ''`); `upsert_session` / `upsert_patient` aynı imzayla yükteki `profil`i yazar (normalize, boş gelen dolu değeri ezmez); yetkiler rol rol (yalnız `anon`). Uygulama: `python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_profil.sql --yaz` | Hasta / seans bulut senkronu (`PEMF_CLOUD_PATIENT_SYNC=1`) açılacaksa |
 | `supabase_profil_geri_al.sql` | Geri alma: iki fonksiyonu önceki gövdelerine döndürür; kolonları SİLMEZ (veri kaybı yok) | Yalnız geri dönüş gerekirse |
 
 ## Şifreleme modeli (iki katman)

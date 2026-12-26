@@ -32,7 +32,7 @@ from types import SimpleNamespace
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "start_hotspot.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PS51 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 ps51_gerek = pytest.mark.skipif(os.name != "nt", reason="Windows yok")
 ORTAM_ATLA = ("PROGRAMDATA", "LOCALAPPDATA", "PSMODULEPATH", "PEMF_HOTSPOT_PASS", "PEMF_HOTSPOT_SSID", "PEMF_HOTSPOT")

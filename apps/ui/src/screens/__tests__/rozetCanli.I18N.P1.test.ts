@@ -2,7 +2,7 @@
 /**
  * I18N-P1 · bağlantı rozeti ("CANLI" / "OFFLINE") iki dilde.
  * Ekran görüntüsü taramasında (05b) EN'de Türkçe "CANLI" kaldığı görüldü: tek sözcüklü büyük harf dizgisi çıkarıcıda sabit adı sanılıyordu
- * (`scripts/i18n/cikar_ts.cjs` düzeltildi, P1-A3). Burada: TR değerleri göç öncesiyle BAYT BAYT aynı, EN doğru, iki ekran anahtarı GERÇEKTEN kullanıyor.
+ * (`tools/i18n/cikar_ts.cjs` düzeltildi, P1-A3). Burada: TR değerleri göç öncesiyle BAYT BAYT aynı, EN doğru, iki ekran anahtarı GERÇEKTEN kullanıyor.
  */
 import { readFileSync } from "fs";
 import { join } from "path";

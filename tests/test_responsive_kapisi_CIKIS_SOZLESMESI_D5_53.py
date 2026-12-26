@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D5.53 (B-10.96 · B-10.165 · B-10.166) — responsive kapısının ÇIKIŞ KODU SÖZLEŞMESİ davranışla ölçülür.
 
-Sözleşme (`scripts/responsive_kapisi.py` başlığı): 0 temiz · 1 YENİ bulgu · 2 kullanım/altyapı hatası · 3 ORTAM YOK (tarayıcı ya da
+Sözleşme (`tools/ci/responsive_kapisi.py` başlığı): 0 temiz · 1 YENİ bulgu · 2 kullanım/altyapı hatası · 3 ORTAM YOK (tarayıcı ya da
 derleme çıktısı yok; `--zorunlu` ile 2'ye döner). `.github/workflows/site.yml` adımı bunu `… || KOD=$?` ile yakalar ve AYNEN çıkar:
 sıfır-dışı her kod adımı KIRMIZI yapar (D6.56 · B-10.184: adım `--zorunlu` taşıdığı için 3 ULAŞILAMAZDI — eski "3 → uyarı + 0"
 dalı ölüydü, kaldırıldı).
@@ -30,7 +30,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 WF = KOK / ".github" / "workflows" / "site.yml"
-BETIK = KOK / "scripts" / "responsive_kapisi.py"
+BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 ADIM = "Gorunum alani + dokunma hedefi kapisi"
 
 
@@ -69,7 +69,7 @@ def test_KRITIK_site_yml_adimi_cikis_kodunu_YUTMAZ_D6_56(tmp_path, betik_kodu, b
             pytest.fail("zorunlu kip ama bash bulunamadı — site.yml adım sözleşmesi ÖLÇÜLEMEDİ")
         pytest.skip("bash yok")
     run = _adim_betigi()
-    assert "scripts/responsive_kapisi.py" in run, "adım responsive_kapisi.py'yi çağırmıyor — kapı bayat"
+    assert "tools/ci/responsive_kapisi.py" in run, "adım responsive_kapisi.py'yi çağırmıyor — kapı bayat"
     betik = tmp_path / "adim.sh"
     betik.write_text(f"python3() {{ return {betik_kodu}; }}\n" + run, encoding="utf-8", newline="\n")
     r = subprocess.run([bash, "-e", "-o", "pipefail", str(betik)], capture_output=True, text=True, timeout=60)

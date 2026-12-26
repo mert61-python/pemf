@@ -18,7 +18,7 @@ import { donanimRozetDurumu, StmUyumBandi, stmUyumBandiMetni } from "@/component
 const K1 =
   "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).";
 const K2 = "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil).";
-const AYRINTI = "Kart uygulamanin 121 baytlik paketini SISTEMATIK reddediyor (… STM_NACK: CRC). Yapilacak: scripts/stm_yak.py";
+const AYRINTI = "Kart uygulamanin 121 baytlik paketini SISTEMATIK reddediyor (… STM_NACK: CRC). Yapilacak: tools/dev/stm_yak.py";
 
 it("KRİTİK: uyumsuz → KIRMIZI bant, sade metin + kod; teknik ayrıntı YALNIZ açılınca", () => {
   mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-PAKET", mesaj: K1, ayrinti: AYRINTI } };

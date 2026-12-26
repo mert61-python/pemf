@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5.46 (B-10.73) — `scripts/build_backend_exe.ps1`'in iki derleme koruması DAVRANIŞLA kapılı.
+"""D5.46 (B-10.73) — `tools/build/build_backend_exe.ps1`'in iki derleme koruması DAVRANIŞLA kapılı.
 
 KORUMALAR (betikte vardı, hiçbir test ÇALIŞTIRMIYORDU — silinmeleri 112 testte YEŞİL, ölçüldü):
   (b) BAYAT BULUT PROVİZYONU: `make_cloud_provision.py` başarısızsa eski `data\\cloud_mqtt_provision.json` SİLİNİR — kalırsa
@@ -28,7 +28,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "build_backend_exe.ps1"
+BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 PWSH = shutil.which("pwsh")
 
 pytestmark = pytest.mark.skipif(

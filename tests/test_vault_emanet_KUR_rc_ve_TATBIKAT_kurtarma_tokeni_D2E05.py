@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D2.E05 (İG-9.86 · Y86 · A-84) — `scripts/vault_emanet.py`: `--kur` hata dönüş kodu; `--tatbikat` KURTARMA token'ıyla; varsayılan
+"""D2.E05 (İG-9.86 · Y86 · A-84) — `tools/dev/vault_emanet.py`: `--kur` hata dönüş kodu; `--tatbikat` KURTARMA token'ıyla; varsayılan
 kira süresi kısa, kurtarma token'ı açık 10 yıl + yenileme adımı.
 
 İG-9.86 (ölçüldü): `--kur` adım hatalarını yalnız basıp HER durumda 0 dönüyordu (Vault kapalı / her istek 403 → rc 0);

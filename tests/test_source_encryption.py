@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-from build_tools import source_crypto as sc
+from tools.build import source_crypto as sc
 
 PW = "test-parola-123"
 KAYNAK = b"DEGER = 42\n\ndef topla(a, b):\n    return a + b\n"
@@ -134,7 +134,7 @@ def test_parola_yokken_yukleyici_SESSIZCE_devre_disi(monkeypatch):
 # ── build betiği güvenlik kapısı ────────────────────────────────────────────
 def test_build_betigi_KAYNAK_AGACINI_sifrelemeyi_REDDEDER(tmp_path, monkeypatch, capsys):
     """En tehlikeli kaza: geliştirme ağacını şifrelemek. Yol 'dist' içermiyorsa DURMALI."""
-    from build_tools import encrypt_sources as es
+    from tools.build import encrypt_sources as es
 
     kaynak_gibi = tmp_path / "guii" / "ai_hub"
     kaynak_gibi.mkdir(parents=True)

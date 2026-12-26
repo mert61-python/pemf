@@ -2,9 +2,9 @@
 """TD1-d / TD1-e (tezgâh Oturum 13, K10 · FAZ H) — servis betiği ve ürün yakma akışı uyumu BANNER'la değil KANITLA söyler.
 
 ÖLÇÜLEN KUSUR (tezgâh 2026-10-14):
-  * `scripts/stm_firmware_kimligi.py` 120 baytlık saha imajlı kartta "✅ UYUMLU FIRMWARE YUKLU … Bobinler baslamiyorsa sebep
+  * `tools/dev/stm_firmware_kimligi.py` 120 baytlık saha imajlı kartta "✅ UYUMLU FIRMWARE YUKLU … Bobinler baslamiyorsa sebep
     firmware DEGIL" dedi (K10, YANLIŞ YÖN) — banner 120 / 121 ayırt edemiyor.
-  * Ürün yakma akışı (`scripts/stm_yak.py` → `utils/stm_yakma.yakma_akisi`) yakmadan ÖNCE ve SONRA aynı banner'ı görüp iki
+  * Ürün yakma akışı (`tools/dev/stm_yak.py` → `utils/stm_yakma.yakma_akisi`) yakmadan ÖNCE ve SONRA aynı banner'ı görüp iki
     yönde de "uyum=True" dedi; yakmanın gerçekleştiğini kanıtlayan tek şey `-v` + elle geri okumaydı.
 SÖZLEŞME:
   * Betik: banner tek başına → "DOĞRULANAMADI"; kartın paketimize yanıtı (STM_OK / sistematik CRC NACK) ya da Y68 kimlik
@@ -34,7 +34,7 @@ GERCEK_ACK = (
 
 @pytest.fixture(scope="module")
 def betik():
-    p = KOK / "scripts" / "stm_firmware_kimligi.py"
+    p = KOK / "tools" / "dev" / "stm_firmware_kimligi.py"
     spec = importlib.util.spec_from_file_location("_stm_firmware_kimligi_td1", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

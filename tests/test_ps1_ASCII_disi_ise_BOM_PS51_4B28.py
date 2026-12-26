@@ -2,8 +2,8 @@
 """4B-2.8 (4-B incelemesi A2) — S-4B.1'in sınıfı GENEL: ASCII dışı bayt taşıyan her izlenen `.ps1` UTF-8 BOM'lu olmalı.
 
 Windows PowerShell 5.1 BOM'suz dosyayı ANSI (bu makinede cp1254) okur. S-4B.1 yalnız `restore_assets.ps1`'i düzeltti; ölçüldü
-(`_inceleme/kayit/k2_ps51_ayristirma_sonda.txt`): 20 izlenen .ps1'den 2'si BOM'suz + ASCII dışı — `build_tools/build_installer.ps1`
-(BUILD.md: `.\\build_tools\\build_installer.ps1`) sürüm bilgisi dizesinde 5.1 ayrıştırıcısı şirket adını `'Ä°BÄ°A Tekn…'` okuyor
+(`_inceleme/kayit/k2_ps51_ayristirma_sonda.txt`): 20 izlenen .ps1'den 2'si BOM'suz + ASCII dışı — `tools/build/build_installer.ps1`
+(BUILD.md: `.\\tools\\build\\build_installer.ps1`) sürüm bilgisi dizesinde 5.1 ayrıştırıcısı şirket adını `'Ä°BÄ°A Tekn…'` okuyor
 (pwsh 7: `'İBİA Teknol…'`; `_inceleme/kayit/k2_ps51_sirket_adi_sonda.txt`) → EXE'nin CompanyName / LegalCopyright alanı bozuk.
 Ayrıştırma hatası VERMEDİĞİ için (0 hata) yalnız ParseFile'a bakan kapı bunu görmez — kural bayt düzeyinde.
 """
@@ -38,5 +38,5 @@ def test_KRITIK_ASCII_disi_bayt_tasiyan_her_ps1_BOMlu():
 
 
 def test_KARSIT_olcucu_kor_degil():
-    assert (KOK / "scripts" / "restore_assets.ps1").read_bytes().startswith(b"\xef\xbb\xbf")
-    assert any(c > 127 for c in (KOK / "scripts" / "restore_assets.ps1").read_bytes())
+    assert (KOK / "tools" / "release" / "restore_assets.ps1").read_bytes().startswith(b"\xef\xbb\xbf")
+    assert any(c > 127 for c in (KOK / "tools" / "release" / "restore_assets.ps1").read_bytes())

@@ -1,5 +1,5 @@
 {
- "aciklama": "PAKET YOL TABANI (C0 · Y364 · PLAN-C §b C0-1 / C0-6). Yayın paketinin yol listesi: base-app / base-deps zip'leri + model zip tarifleri (build_tools/make_model_zip.py). Kapı: tools/ci/paket_yol_tabani.py denetle (katmanli_yayin_hazirla.ps1 adım 0d) — BİREBİR; beklenen fark YALNIZ izin_listesi (önek eşlemesi) ya da istege_bagli_desenler ile. Yalnız `guncelle` yazar.",
+ "aciklama": "PAKET YOL TABANI (C0 · Y364 · PLAN-C §b C0-1 / C0-6). Yayın paketinin yol listesi: base-app / base-deps zip'leri + model zip tarifleri (tools/build/make_model_zip.py). Kapı: tools/ci/paket_yol_tabani.py denetle (katmanli_yayin_hazirla.ps1 adım 0d) — BİREBİR; beklenen fark YALNIZ izin_listesi (önek eşlemesi) ya da istege_bagli_desenler ile. Yalnız `guncelle` yazar.",
  "surum": 1,
  "kaynak": "63d119ee istem 120 R3 2.4.2 derlemesi (app d89103a7 + deps 5bf8741e 2.4.0 - S-R242.6; R1d yeni ODAK seti kal_e6b7e5775c1ce306 meta 40)",
  "istege_bagli_desenler": [
@@ -3899,7 +3899,7 @@
     "pycc/platform.py",
     "pythoncapi_compat.h",
     "runtests.py",
-    "scripts/__init__.py",
+    "tools/ci/__init__.py",
     "scripts/generate_lower_listing.py",
     "stencils/__init__.py",
     "stencils/stencil.py",

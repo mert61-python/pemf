@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """K-3 · KULLANILAN HER ANAHTAR KATALOGDA (T14) — statik: kaynaktaki `t("…")`, `i18n.t("…")`, `ceviri.t("…")`, `kritikMetin("…")`,
 `dil::t("…")` / `t_ile("…"`, `data-i18n="…"`, NSIS `$(PEMF_…)` anahtarı o yüzeyin TR kataloğunda var (çoğul kökü `_one/_other` ile
-sayılır). Dinamik: ilk argümanı DEĞİŞMEZ dizgi olmayan çeviri çağrısı yalnız `i18n/dinamik-anahtarlar.json` izin listesindeyse geçer ve
+sayılır). Dinamik: ilk argümanı DEĞİŞMEZ dizgi olmayan çeviri çağrısı yalnız `tools/i18n/dinamik-anahtarlar.json` izin listesindeyse geçer ve
 listedeki önek + değerlerin HEPSİ katalogda bulunur.
 
 Neden kapı: arayüzde tür denetimi yanlış anahtarı yakalar, ama sunucu (Python), launcher (Rust / HTML / NSIS) ve DEMA'da yakalayan YOK —
@@ -25,9 +25,9 @@ for p in (KOK, KOK / "tests"):
 
 import i18n_yardimci as iy  # noqa: E402
 
-from scripts.i18n import cikar, ortak  # noqa: E402
+from tools.i18n import cikar, ortak  # noqa: E402
 
-DINAMIK = json.loads((KOK / "i18n" / "dinamik-anahtarlar.json").read_text(encoding="utf-8"))
+DINAMIK = json.loads((KOK / "tools" / "i18n" / "dinamik-anahtarlar.json").read_text(encoding="utf-8"))
 #: Çeviri çağrısı, ilk argüman değişmez dizgi DEĞİL (şablon / değişken / ifade). Yorum satırları önceden soyulur.
 DINAMIK_CAGRI = re.compile(r"""(?:\bi18n\.t|\bceviri\.t|\bkritikMetin|\bdil::t|\bt_ile|(?<![\w.])t)\(\s*(?!["'\s)])""")
 #: Çevirmenin KENDİ tanımı (`def t(`, `pub fn t(`, `export function t(`) çağrı değildir — satırdan çıkarılıp öyle bakılır.

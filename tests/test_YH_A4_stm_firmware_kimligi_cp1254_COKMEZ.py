@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""YH · A4 (istem 50 · Tezgâh-2 listesi 7): `scripts/stm_firmware_kimligi.py` Türkçe Windows konsolunda (cp1254) KARAR satırında
+"""YH · A4 (istem 50 · Tezgâh-2 listesi 7): `tools/dev/stm_firmware_kimligi.py` Türkçe Windows konsolunda (cp1254) KARAR satırında
 ("✅ UYUMLU" / "❌ … FIRMWARE" / "❓ DOĞRULANAMADI") `UnicodeEncodeError` ile ÇÖKÜYORDU — tezgâhta yalnız `PYTHONIOENCODING=utf-8` ile
 geçiyordu; yani aracın tek işi olan cevabı tam basacağı anda düşüyordu. Düzeltme: `main()` çıkışı UTF-8'e çevirir (`make_manifest`
 deseni; yönlendirilmiş akışta `reconfigure` yoksa sessiz geçer).
@@ -23,7 +23,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 def _betik():
     spec = importlib.util.spec_from_file_location(
-        "stm_firmware_kimligi_yh_a4", KOK / "scripts" / "stm_firmware_kimligi.py"
+        "stm_firmware_kimligi_yh_a4", KOK / "tools" / "dev" / "stm_firmware_kimligi.py"
     )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

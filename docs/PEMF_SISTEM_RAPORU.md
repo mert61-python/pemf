@@ -605,7 +605,7 @@ C:\nssm\nssm.exe status PemfMqttBridge
 > `nssm stop PemfBackend`; loglar `<PEMF_LOG_DIR>\backend_service.log` ve `crash.log`
 > (bkz. `docs/RUNBOOK.md` "Hızlı komutlar" / "Log yerleri").
 > ⚠️ `PemfBackend` servisi **yalnız Inno installer yolunda** kurulur
-> (`build_tools/PEMF_Backend_Setup.iss` → `scripts/setup_services.ps1`); **launcher yoluyla
+> (`tools/build/PEMF_Backend_Setup.iss` → `backend/server/scripts/setup_services.ps1`); **launcher yoluyla
 > kurulan sahadaki makinede servis kaydı YOKTUR** — `Get-Service *PEMF*` boş döner
 > (ölçüldü 2026-09-13, `docs/LAUNCHER_SPEC.md` "Açık sorular").
 >

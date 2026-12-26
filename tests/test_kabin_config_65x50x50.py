@@ -116,7 +116,7 @@ def test_cat_organ_yaml_yoksa_DEFAULT_a_duser(monkeypatch, tmp_path):
 
 
 def test_marker_sayfasi_uretici_sabitleri_yaml_ile_AYNI():
-    src = (KOK / "scripts" / "kabin_marker_a4.py").read_text(encoding="utf-8")
+    src = (KOK / "tools" / "dev" / "kabin_marker_a4.py").read_text(encoding="utf-8")
     assert re.search(r'^DICT_ADI = "DICT_5X5_50"$', src, re.M) and re.search(r"^MARKER_ID = 0$", src, re.M)
     assert re.search(rf"^KENAR_CM = {ISARET_KENAR_CM:g}\.0", src, re.M)
     # sayfadaki talimat kabin sayılarını yaml ile aynı söyler
@@ -130,7 +130,7 @@ def test_marker_sayfasi_cv2_ile_ID0_ve_KENAR_bulunur():
         pytest.skip("cv2.aruco yok")
     import sys
 
-    sys.path.insert(0, str(KOK / "scripts"))
+    sys.path.insert(0, str(KOK / "tools" / "dev"))
     import kabin_marker_a4 as km
 
     ok, mesaj = km.dogrula(km.sayfa_uret())
@@ -162,7 +162,7 @@ def test_marker_pdf_A4_sayfa_boyutunda_uretilir(tmp_path):
         pytest.skip("cv2.aruco yok")
     import sys
 
-    sys.path.insert(0, str(KOK / "scripts"))
+    sys.path.insert(0, str(KOK / "tools" / "dev"))
     import kabin_marker_a4 as km
 
     assert km.main(["--cikti", str(tmp_path)]) == 0

@@ -268,7 +268,7 @@ def _tablo_oku(yol: str) -> dict:
 
 #: FT1 (istem 92 · Y418, sahip 04-12: "frekans başına CST tablosu eklensin"): AI model katmanındaki (Y282) frekans tabloları
 #: `alan_tablosu_f<f>.npz` = 100 Hz tablosu + CST'nin bobin akımı BAŞINA frekans farkı (çerçeve girdabı; üretici
-#: `tools/odak_frekans_tablosu.py`). Genlik tarafı DEĞİŞMEZ: gerçek bobinin akım oranı yine RL modelinden (ODK8). Tablo yoksa / 100 Hz
+#: `tools/dev/odak_frekans_tablosu.py`). Genlik tarafı DEĞİŞMEZ: gerçek bobinin akım oranı yine RL modelinden (ODK8). Tablo yoksa / 100 Hz
 #: tablosuyla tutarsızsa sürüş 100 Hz tablosuyla (bugünkü davranış BİREBİR). E tablosu frekans başına YOK: CST'de kabin geneli hava E'si
 #: dışa aktarılmadı → E = 100 Hz E tablosu × akım türevi (f × RL akım oranı; `td_e_tepe`), CF4: hava E'de ±%4,75, iletkende ±%1,4.
 TABLO_FREKANSLARI = (76.0, 107.0, 147.0)

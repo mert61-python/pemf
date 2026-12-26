@@ -186,7 +186,7 @@ def test_KRITIK_D1101_reddedilen_paket_CALISAN_bobine_dokunmaz(kosu):
 @pytest.mark.parametrize("ad", [v[0] for v in VAKALAR])
 def test_KRITIK_D1101_simulator_ayni_paketi_FIRMWARE_gibi_yanitlar(kosu, ad):
     """Simülatör firmware'in aynasıdır (`paket_coz` / ürün senaryoları onu kullanır): aynı paket, aynı karar, aynı metin."""
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     v = next(x for x in kosu["plan"] if x["ad"] == ad)
     yanit = _yanit(kosu, v)

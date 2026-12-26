@@ -30,7 +30,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
 #: (a) bölge / hedef tespiti KİLİDİ iddiası (TR, EN) — "seans … tespit edilmeden başlamaz", "target check".
 BOLGE_KILIDI_TR = re.compile(
@@ -244,7 +244,7 @@ def test_KRITIK_D6_70_kilavuz_AI_Pro_kurali_GERCEK_kesmeleri_anar():
 
 def test_KRITIK_D6_70_DEMA_kaynagi_ISO_13485_ve_termal_iddia_TASIMAZ():
     """DEMA simülatörü kaynağı (App + katalog + index / metadata) dayanaksız ISO 13485 ve termal kesme iddiası taşımaz (A-37 · A-47).
-    Sevk edilen `dist` ayrıca `build_tools.dema_iddia_denetimi` + `test_D191_…` ile derlemede durdurulur."""
+    Sevk edilen `dist` ayrıca `tools.build.dema_iddia_denetimi` + `test_D191_…` ile derlemede durdurulur."""
     kok = KOK / DEMA_KAYNAK
     dosyalar = [
         *kok.rglob("*.tsx"),

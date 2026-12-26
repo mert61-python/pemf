@@ -20,7 +20,7 @@ from pathlib import Path
 
 from c_soyucu import c_soy
 
-from build_tools.secrets_backup import _SW_DOSYALAR
+from tools.build.secrets_backup import _SW_DOSYALAR
 
 KOK = Path(__file__).resolve().parents[1]
 ESP_REL = "firmware/esp8266_pemf_coil"

@@ -23,14 +23,14 @@ KOK = Path(__file__).resolve().parents[1]
 
 
 def _mmz():
-    s = importlib.util.spec_from_file_location("_mmz_4b24", KOK / "build_tools" / "make_model_zip.py")
+    s = importlib.util.spec_from_file_location("_mmz_4b24", KOK / "tools" / "build" / "make_model_zip.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     return m
 
 
 def _cekirdek() -> tuple[str, ...]:
-    for d in ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")).body:
+    for d in ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")).body:
         if isinstance(d, ast.Assign) and any(getattr(h, "id", "") == "CORE_MODELS" for h in d.targets):
             return tuple(v.replace("pemf_backend/_internal/ai_models/", "") for v in ast.literal_eval(d.value))
     raise AssertionError("CORE_MODELS bulunamadi")

@@ -22,7 +22,7 @@
 Yani **tüm GÜÇLÜ kopyleft (AGPL/GPL) yüzeyi tek bir pakettir** (LGPL bileşenler yukarıda — kaynak açma yükümlülüğü doğurmaz, dinamik bağlama koşuluyla). Bu, sorunu çözülebilir kılan en önemli bulgu.
 
 > ⚠️ Bu envanter `dist-info` bırakan paketleri kapsar; PyInstaller çoğu metadata'yı ayıklar.
-> Tam envanter için `build_tools/myenv-requirements.txt` esas alınmalıdır.
+> Tam envanter için `tools/build/myenv-requirements.txt` esas alınmalıdır.
 
 ## 2. Neden sorun
 

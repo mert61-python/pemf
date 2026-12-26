@@ -1,5 +1,5 @@
 # ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/kilit_hashle.py uret --tekerlek-dizini <dizin>
-# Grup: lock · kaynak: build_tools/myenv-requirements.txt (birebir küme)
+# Grup: lock · kaynak: tools/build/myenv-requirements.txt (birebir küme)
 # Kurulum (kur.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-lock.txt
 #   (çevrimiçi: --extra-index-url https://download.pytorch.org/whl/cpu · çevrimdışı: --no-index --find-links <paket>\tekerlekler)
 absl-py==2.4.0 \

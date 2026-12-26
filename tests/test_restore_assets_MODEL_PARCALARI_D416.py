@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D4.16 (B-9.24) — `scripts/restore_assets.ps1` manifestteki `model_parts` parçalarını (research-2.zip) sha DOĞRULAMALI indirip açar.
+"""D4.16 (B-9.24) — `tools/release/restore_assets.ps1` manifestteki `model_parts` parçalarını (research-2.zip) sha DOĞRULAMALI indirip açar.
 
 ARIZA: FAZ 4.5'ten (2026-08-26) beri araştırma profilinin iki büyük PT'si (renal XAI + in-process Yara-Kapanma, ~1,7 GB) 2 GiB
 release sınırı yüzünden research.zip'e sığmaz ve AYRI parça zip'inde (`model_parts.research[0]` = research-2.zip) gider. Betik yalnız
@@ -26,7 +26,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "restore_assets.ps1"
+BETIK = KOK / "tools" / "release" / "restore_assets.ps1"
 MANIFEST_URL = "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.8.0/manifest.json"
 
 pytestmark = pytest.mark.skipif((shutil.which("pwsh") is None) and not capraz.ZORUNLU, reason="pwsh yok")
@@ -172,7 +172,7 @@ def test_KARSIT_parcasiz_manifest_eski_davranisla_GECER(tmp_path):
 
 
 # ── S-4B.1 (4-A incelemesi A1 S3; Y123 önerilen): Windows PowerShell 5.1 ─────────────────────────────────────────────
-# BUILD.md taze makinede `.\scripts\restore_assets.ps1` diye çağırıyor (Windows'un varsayılan kabuğu 5.1; pwsh 7 henüz yok
+# BUILD.md taze makinede `.\tools\release\restore_assets.ps1` diye çağırıyor (Windows'un varsayılan kabuğu 5.1; pwsh 7 henüz yok
 # olabilir). Dosya BOM'suz UTF-8 ve Türkçe / em-dash taşıyordu → 5.1 onu ANSI okur: 18 ayrıştırma hatası, betik HİÇ başlamaz.
 _PS51 = shutil.which("powershell.exe")
 

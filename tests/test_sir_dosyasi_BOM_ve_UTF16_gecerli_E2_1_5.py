@@ -3,8 +3,8 @@
 `.corrupt.<zaman>` adına KENARA ALINIR; sonraki her açılış "karantina kanıtı var" ile DB'siz kalır.
 
 D2.80 okuma İZNİ hatasını bozuk dalından ayırdı ama içerik çözümü `_ham.decode("utf-8")` kaldı (secrets_manager.py:652). Ürünün
-kendi emanet geri yükleme yönergeleri operatöre bu dosyayı ELLE düzenletir (`scripts/hasta_anahtari_emanet.py:250-252`,
-`scripts/vault_emanet.py:276-279, 478-480`: "<veri_koku>/pemf_secrets.json -> auto.<alan> alanlarına DÜZ METİN yazın"). Windows
+kendi emanet geri yükleme yönergeleri operatöre bu dosyayı ELLE düzenletir (`tools/dev/hasta_anahtari_emanet.py:250-252`,
+`tools/dev/vault_emanet.py:276-279, 478-480`: "<veri_koku>/pemf_secrets.json -> auto.<alan> alanlarına DÜZ METİN yazın"). Windows
 PowerShell 5.1 `Set-Content -Encoding UTF8` BOM'lu, `Out-File`/`>` UTF-16LE yazar; eski Notepad "UTF-8" = BOM'lu. Geri yüklenen
 anahtar(lar)ı taşıyan GEÇERLİ dosya karantinaya gider; ileti "yedekten geri yükleyin" ya da (karantina kanıtı dalında) "(2) kalıcı
 kaybı KABUL ediyorsanız karantina dosyalarını kaldırın; cihaz temiz anahtarlarla açılır" der — felaket günü yanlış yola iter.

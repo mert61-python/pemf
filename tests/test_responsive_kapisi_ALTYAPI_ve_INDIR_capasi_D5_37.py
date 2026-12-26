@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "responsive_kapisi.py"
+BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 
 
 def _modul():

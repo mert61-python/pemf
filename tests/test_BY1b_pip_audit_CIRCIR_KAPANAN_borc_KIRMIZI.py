@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""BY1 b (istem 71 · Y346-1) — pip-audit CIRCIR KAPISI: borç listesi (`scripts/audit_borcu.json`) YALNIZ KÜÇÜLÜR.
+"""BY1 b (istem 71 · Y346-1) — pip-audit CIRCIR KAPISI: borç listesi (`tools/ci/audit_borcu.json`) YALNIZ KÜÇÜLÜR.
 
 CT2 e'de pip tarafı `pip-yoksay` ile yalnız YOKSAYIYORDU: yükseltmeyle kapanan bir açığın satırı listede sessizce kalıyor, liste
-gerçeği söylemiyordu (ve aynı kimlik ileride geri gelse de kırmızı vermezdi). Artık `scripts/ci_audit.py pip` pip-audit'in TAM
+gerçeği söylemiyordu (ve aynı kimlik ileride geri gelse de kırmızı vermezdi). Artık `tools/ci/ci_audit.py pip` pip-audit'in TAM
 (yoksaymasız) JSON çıktısını borçla karşılaştırır:
   · listede OLMAYAN açık → KIRMIZI (gerçek açık listeye eklenmez — paket yükseltilir)
   · borçta olup artık BULUNMAYAN kimlik → KIRMIZI ("satırı silin")
@@ -21,7 +21,7 @@ import pytest
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_audit_by1b", KOK / "scripts" / "ci_audit.py")
+_spec = importlib.util.spec_from_file_location("ci_audit_by1b", KOK / "tools" / "ci" / "ci_audit.py")
 au = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(au)
 
@@ -151,7 +151,7 @@ def _kilit(yol: Path) -> dict[str, str]:
 
 def test_KRITIK_borctaki_her_paket_SEVK_KILIDINDE_ayni_surumle():
     """Yükseltilen paketin satırı eski sürümle, çıkarılan paketin satırı (ör. Y358 `tables`) listede BAYAT kalamaz."""
-    sevk = _kilit(KOK / "build_tools" / "myenv-requirements.txt")
+    sevk = _kilit(KOK / "tools" / "build" / "myenv-requirements.txt")
     test = _kilit(KOK / "requirements-test.txt")
     for k in au.borc_oku()["pip"]["bilinen_borc"]:
         ad = re.sub(r"[-_.]+", "-", k["paket"]).lower()
@@ -161,7 +161,7 @@ def test_KRITIK_borctaki_her_paket_SEVK_KILIDINDE_ayni_surumle():
 
 
 def test_kilit_okuyucu_ad_ve_surum():
-    sevk = _kilit(KOK / "build_tools" / "myenv-requirements.txt")
+    sevk = _kilit(KOK / "tools" / "build" / "myenv-requirements.txt")
     assert sevk.get("pyjwt") and sevk.get("typing-extensions"), "kilit okuyucusu ad normalleştirmesini kaçırıyor"
 
 
@@ -182,7 +182,7 @@ def test_KRITIK_security_yml_CIRCIR_kipini_kullanir_kod_YUTULMAZ():
     run = _pip_audit_run()
     assert "|| true" not in run and "pip-yoksay" not in run, "pip-audit yine yalnız yoksayıyor / kod yutuluyor"
     ciktilar = []
-    for kaynak in ("build_tools/myenv-requirements.txt", "requirements-test.txt"):
+    for kaynak in ("tools/build/myenv-requirements.txt", "requirements-test.txt"):
         m = re.search(
             rf'rc=0; pip-audit -r {re.escape(kaynak)} --no-deps --disable-pip --desc -f json -o ("\$RUNNER_TEMP/[\w.-]+") \|\| rc=\$\?\n'
             r'\s*\[ "\$rc" -le 1 \] \|\| \{ echo "::error::[^"]+"; exit "\$rc"; \}',
@@ -190,7 +190,7 @@ def test_KRITIK_security_yml_CIRCIR_kipini_kullanir_kod_YUTULMAZ():
         )
         assert m, f"{kaynak}: JSON çıktılı pip-audit + çıkış kodu denetimi yok"
         ciktilar.append(m.group(1))
-    karar = [s.strip() for s in run.splitlines() if "scripts/ci_audit.py pip" in s]
-    assert karar == [f"python scripts/ci_audit.py pip {ciktilar[0]} {ciktilar[1]}"], karar
+    karar = [s.strip() for s in run.splitlines() if "tools/ci/ci_audit.py pip" in s]
+    assert karar == [f"python tools/ci/ci_audit.py pip {ciktilar[0]} {ciktilar[1]}"], karar
     assert run.strip().splitlines()[-1].strip() == karar[0], "karar adımından sonra çıkış kodunu ezen satır var"
     assert "set -uo pipefail" in run

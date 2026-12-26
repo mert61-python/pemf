@@ -2,7 +2,7 @@
 r"""`build_installer.ps1` kendi web-UI kaynağını SİLMEMELİ.
 
 DENETİM BULGUSU (2026-08-17). 2026-08-15'teki "tek kaynak" değişikliğinden beri
-`build_tools/build_installer.ps1` içinde:
+`tools/build/build_installer.ps1` içinde:
 
     $FrontendDir = Join-Path $ProjectRoot "apps/ui"     # (satır ~252)
     ...
@@ -19,7 +19,7 @@ Sonuç: taze export edilen `apps/ui\dist` silinir, kopyalama `ItemNotFoundExcept
 derlenemez**. Yalnız `PEMF_SKIP_FRONTEND=1` ile derlenebiliyor. Ayrıca `apps/ui\dist` silinmiş kaldığı
 için sonraki backend build'i de etkilenir.
 
-⚠️ AYNALAMA ARTIK GEREKSİZDİR: `build_tools/PEMF_Backend_onedir.spec` web arayüzünü doğrudan
+⚠️ AYNALAMA ARTIK GEREKSİZDİR: `tools/build/PEMF_Backend_onedir.spec` web arayüzünü doğrudan
 `apps/ui/dist`'ten paketliyor (yayınlanan `base-app.zip` bununla doğrulandı: `frontend\dist\version.json`
 diskte VAR ama zip'te YOK → spec `apps/ui/dist` okuyor). Doğru düzeltme kopyalamayı "kaynak == hedef"
 durumunda ATLAMAK.
@@ -40,7 +40,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-PS1 = KOK / "build_tools" / "build_installer.ps1"
+PS1 = KOK / "tools" / "build" / "build_installer.ps1"
 
 # Aynalama bloğunun ÇIPALARI — betikte AÇIK işaretçiler.
 # ⚠️ Neden açık marker: blok bir `if/else` içeriyor ve "ilk `Write-OK`a kadar" gibi örtük bir son,

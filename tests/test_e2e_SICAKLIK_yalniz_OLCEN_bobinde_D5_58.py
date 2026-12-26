@@ -2,8 +2,8 @@
 # Author: mertaygn, cglrgrkn
 """D5.58 (B-10.175) KAPISI — e2e araçları sıcaklığı YALNIZ ölçebilen bobinde bekler (ölçülebilirlik tek kaynağı: topoloji).
 
-ARIZA (DENETİM-10 B-10.175): `tools/e2e_full.py` "sicaklik telemetrisi akiyor" kontrolünü STM bobini 1'de (`objectTemp > 0`),
-`tools/e2e_smoke.py` herhangi bir çalışan bobinde yapıyordu. STM protokolünde sıcaklık alanı YOK; sim de (2026-09-20'den beri)
+ARIZA (DENETİM-10 B-10.175): `tools/dev/e2e_full.py` "sicaklik telemetrisi akiyor" kontrolünü STM bobini 1'de (`objectTemp > 0`),
+`tools/dev/e2e_smoke.py` herhangi bir çalışan bobinde yapıyordu. STM protokolünde sıcaklık alanı YOK; sim de (2026-09-20'den beri)
 STM bobinine sıcaklık UYDURMAZ → kontroller ya hep KALIR ya da biri sim'e STM sıcaklığını geri verirse GEÇER (değişmezi bozmanın
 ödülü). Sıra (madde notu): önce B-10.177 (sim kapısı `sensor_data` yayınını da ölçer), sonra bu.
 
@@ -40,7 +40,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-ARACLAR = ["tools/e2e_full.py", "tools/e2e_smoke.py"]
+ARACLAR = ["tools/dev/e2e_full.py", "tools/dev/e2e_smoke.py"]
 _ESP_KUME_CAGRILARI = frozenset({"esp_slotlari", "_esp_bobinleri"})
 _GORUNTU_CAGRILARI = frozenset({"print", "_konsola_guvenli"})
 _SICAKLIK_ALANI = "objectTemp"

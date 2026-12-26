@@ -13,7 +13,7 @@ Kapalı döngünün kediye bağlı beş noktası `apps/backend/servers/ai_pro_he
   3. Kedi yolu DAVRANIŞ olarak aynı (golden), kod taşınmadı.
 
 Ayrıca yapısal kapı: `ai_pro_hedef` modül seviyesinde `ai_hub` import ETMEZ — ederse frozen EXE
-build'i `scripts/build_backend_exe.ps1`in PYZ koruma kapısında durur (ai_hub yalnız .pyd sevk
+build'i `tools/build/build_backend_exe.ps1`in PYZ koruma kapısında durur (ai_hub yalnız .pyd sevk
 edilir).
 """
 
@@ -188,7 +188,7 @@ def test_KRITIK_kedi_hedef_kumesi_TEK_KAYNAK_ve_0_6(air):
 
 
 def test_YAPISAL_ai_pro_hedef_modul_seviyesinde_ai_hub_IMPORT_ETMEZ():
-    """PYZ koruma kapısı (scripts/build_backend_exe.ps1): ai_hub bytecode'u EXE arşivine girerse
+    """PYZ koruma kapısı (tools/build/build_backend_exe.ps1): ai_hub bytecode'u EXE arşivine girerse
     build DURUR — ai_hub yalnız Cython .pyd olarak sevk edilir. ai_router'ın deseni de budur.
     MUTASYON: dosyanın başına `from ai_hub...` ekleyin → KIRMIZI."""
     from pathlib import Path

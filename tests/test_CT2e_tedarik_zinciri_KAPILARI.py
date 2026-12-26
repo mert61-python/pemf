@@ -19,7 +19,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 W = KOK / ".github" / "workflows"
-_spec = importlib.util.spec_from_file_location("ci_audit_ct2e", KOK / "scripts" / "ci_audit.py")
+_spec = importlib.util.spec_from_file_location("ci_audit_ct2e", KOK / "tools" / "ci" / "ci_audit.py")
 au = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(au)
 
@@ -89,18 +89,18 @@ def test_KRITIK_pip_audit_BLOKLAYICI_surum_kilitten_liste_gerekceli():
     adimlar = _guvenlik()["pip-audit"]["steps"]
     metin = "\n".join(str(a.get("run", "")) for a in adimlar)
     assert not any(a.get("continue-on-error") for a in adimlar) and "|| true" not in metin, "pip-audit hâlâ bloklamıyor"
-    assert "grep -i '^pip_audit==' build_tools/myenv-requirements.txt" in metin, "pip-audit sürümü kilitten değil"
+    assert "grep -i '^pip_audit==' tools/build/myenv-requirements.txt" in metin, "pip-audit sürümü kilitten değil"
     # BY1 b (istem 71): yoksayma listesi yerine TAM JSON + `ci_audit.py pip` cırcırı (ayrıntı: test_BY1b_pip_audit_CIRCIR_…).
-    for kaynak in ("build_tools/myenv-requirements.txt", "requirements-test.txt"):
+    for kaynak in ("tools/build/myenv-requirements.txt", "requirements-test.txt"):
         assert re.search(rf"pip-audit -r {re.escape(kaynak)} --no-deps --disable-pip --desc -f json -o ", metin), kaynak
-    assert "python scripts/ci_audit.py pip " in metin
-    kilit = (KOK / "build_tools" / "myenv-requirements.txt").read_text(encoding="utf-8")
+    assert "python tools/ci/ci_audit.py pip " in metin
+    kilit = (KOK / "tools" / "build" / "myenv-requirements.txt").read_text(encoding="utf-8")
     assert re.search(r"^pip_audit==\d", kilit, re.M)
 
 
 def test_KRITIK_npm_audit_BLOKLAYICI_uc_agac():
     run = "\n".join(str(a.get("run", "")) for a in _guvenlik()["npm-audit"]["steps"])
-    assert "set -euo pipefail" in run and "scripts/ci_audit.py npm" in run
+    assert "set -euo pipefail" in run and "tools/ci/ci_audit.py npm" in run
     for d in ("apps/ui", "apps/web", "dema-terapi-simülatörü"):
         assert d in run, d
 

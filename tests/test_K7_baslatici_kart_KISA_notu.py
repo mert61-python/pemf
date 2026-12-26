@@ -4,7 +4,7 @@
 tam `app.<sürüm>` notu KULLANILAMAZ: 880 × 600 başlatıcı penceresinde onay kartının "Güncelle" / "Şimdi değil" düğmelerini alt çubuğun arkasına
 itti (`DENETIM\\ZINCIR\\R242\\kayit\\r4\\not\\` · `C_sonda` ölçümü: kısa not → düğme alt kenarı 545 px, tam not EN → 576 px > alt çubuk).
 
-SÖZLEŞME: `docs/surum_notlari.json` `app.<sürüm>.kart` / `kart_en` = kartın KISA notu (TEK KAYNAK); `scripts/surum_notlari.py uygulama <manifest>`
+SÖZLEŞME: `docs/surum_notlari.json` `app.<sürüm>.kart` / `kart_en` = kartın KISA notu (TEK KAYNAK); `tools/release/surum_notlari.py uygulama <manifest>`
 manifest kökünü YALNIZ ondan yazar — kısa not yoksa ya da karta sığmazsa HİÇBİR ŞEY yazmaz (tam nota DÜŞMEZ). Sığma kapısı: aynı sürümün
 başlatıcı notu + uygulama kısa notu (kartta alt alta) karakter bütçesi — 2.4.2'nin ÖLÇÜLEN sığan notlarıyla ayarlı; kesin ölçüm başsız tarayıcıda
 (R3, GERÇEK EKRAN).
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "release"))
 sn = importlib.import_module("surum_notlari")
 
 #: Yayınlanmış 2.4.2'nin commit'i (`release(2.4.2): R4b paketleri — manifest + … güncelleme kartı notu YEREL`) — `yayin/2.4.3`'ün atası; CI

@@ -12,7 +12,7 @@ SÖZLEŞME: duty reddi = "Bobin 1 çift yönlü kipte en fazla %50 çalışabili
 başlatın" (+ Y74 seçeneği / "Sıfırla" adımı). Tekil bobin START'ı kartın yanıtını ≤ 0,5 sn bekler: bu bobinin duty reddinde
 `status:"error"` + `mesaj`, koşu kaydı AÇILMAZ; kabul / yanıtsız kartta davranış DEĞİŞMEZ; STOP BEKLEMEZ (Ö.4-Y8). Duty tavanı
 firmware'de KALIR (backend sınır EKLEMEZ, Ö.4-Y9). Aparat: GERÇEK HeadlessCore gönderici + el sıkışma + HardwareController; kart bayt
-düzeyinde sahte, NACK gerekçesi ve ACK satırı firmware hizalı simülatörden (`tools.stm32_simulator`) — duty kuralı testte KOPYALANMAZ.
+düzeyinde sahte, NACK gerekçesi ve ACK satırı firmware hizalı simülatörden (`tools.dev.stm32_simulator`) — duty kuralı testte KOPYALANMAZ.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-import tools.stm32_simulator as sim  # noqa: E402
+import tools.dev.stm32_simulator as sim  # noqa: E402
 
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"

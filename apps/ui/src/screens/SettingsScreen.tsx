@@ -1270,7 +1270,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       ) : null}
 
       {/* SHP-8 (a) KALAN: "Tüm PWM Sinyallerini Sıfırla" sahip kararıyla günlük ekrandan kalktı (ACİL DURDUR'un zayıf eşi) ama metinleri
-          `i18n/kritik-anahtarlar.json`'da (D'nin dosyası; kaynak bu ekran) — liste güncellenene dek yalnız SERVİS bölümünde KALIR (bir durdurma
+          `tools/i18n/kritik-anahtarlar.json`'da (D'nin dosyası; kaynak bu ekran) — liste güncellenene dek yalnız SERVİS bölümünde KALIR (bir durdurma
           yolunu sessizce silmemek güvenli yön; K-e). Onay AYNEN; söküm kapısı sorulmaz (bu eylemin kendisi durdurmadır). */}
       <Card style={styles.card}>
         <TouchableOpacity

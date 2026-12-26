@@ -19,12 +19,12 @@ import logging
 import re
 from pathlib import Path
 
-import tools.organize_resources as org
-import tools.stm32_simulator as sim
+import tools.dev.organize_resources as org
+import tools.dev.stm32_simulator as sim
 
 KOK = Path(__file__).resolve().parent.parent
 README = KOK / "tools" / "README.md"
-SNIFFER = KOK / "tools" / "com_sniffer.py"
+SNIFFER = KOK / "tools" / "dev" / "com_sniffer.py"
 TRANSPORT = KOK / "apps" / "backend" / "utils" / "stm32_transport.py"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
@@ -71,7 +71,7 @@ def test_KRITIK_simulator_docstring_ve_bilgi_iletisi_KAYNAKLA_ayni_D6_55(capsys)
     assert f"Toplam: {sim.PKT_SIZE} bayt" in doc and f"float[{sim.NUM_COILS}]" in doc, (
         "docstring paket toplamı / bobin sayısı kaynaktan farklı"
     )
-    assert "apps/backend/utils/stm32_simulator.py" not in doc and "tools/stm32_simulator.py" in doc, (
+    assert "apps/backend/utils/stm32_simulator.py" not in doc and "tools/dev/stm32_simulator.py" in doc, (
         "docstring betiğin yolunu yanlış söylüyor"
     )
     sim.set_gui_port("127.0.0.1", 5100)

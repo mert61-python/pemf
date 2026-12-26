@@ -2,7 +2,7 @@
 """PAKET İÇİ YOLLAR — TEK TABLO (C0 · Y364 · PLAN-C §b C0-2).
 
 Donmuş EXE'de (`PEMF_Backend/_internal/` = `sys._MEIPASS`) neyin NEREDE durduğunu söyleyen tek kaynak. İki taraf AYNI sabitleri okur:
-  * derleme: `build_tools/PEMF_Backend_onedir.spec` (datas HEDEFLERİ) + kod koruma zinciri (`build_tools/paket_sozlesmesi.py` üzerinden)
+  * derleme: `tools/build/PEMF_Backend_onedir.spec` (datas HEDEFLERİ) + kod koruma zinciri (`tools/build/paket_sozlesmesi.py` üzerinden)
   * çalışma anı: `utils/model_downloader.py` · `utils/ceviri.py` · `utils/path_utils.py` · `servers/api_server.py`
 
 NEDEN: C planı kaynak klasörlerini taşıyacak. Eskiden spec bazı hedefleri KAYNAK yolundan türetiyordu (`os.path.relpath(root, project_path)`)

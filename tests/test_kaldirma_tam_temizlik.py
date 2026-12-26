@@ -29,7 +29,7 @@ _KOK = Path(__file__).resolve().parents[1]
 _FIREWALL_RS = _KOK / "launcher" / "core" / "src" / "firewall.rs"
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 _HOOKS = _KOK / "launcher" / "app" / "windows" / "hooks.nsi"
-_FOOTPRINT = _KOK / "scripts" / "pemf_footprint.ps1"
+_FOOTPRINT = _KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
 
 
 # ── 1) Firewall: eklenen her kuralın SİLİNEN karşılığı olmalı ────────────────

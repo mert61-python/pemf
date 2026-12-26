@@ -20,7 +20,7 @@ Her satırda **beklenen** yazıyor; farklı bir şey olursa o bir bulgudur.
 
 > **İşaretlemeli sürüm:** [`saha-test-listesi.html`](saha-test-listesi.html) — aynı liste,
 > telefonda/tablette dokunarak ✓/✕ işaretlenir, işaretler tarayıcıda saklanır. O dosya **bu
-> belgeden üretilir** (`scripts/saha_test_html_uret.py`); senaryo eklerken YALNIZ burayı
+> belgeden üretilir** (`tools/dev/saha_test_html_uret.py`); senaryo eklerken YALNIZ burayı
 > düzenle, sonra betiği koştur.
 
 ---

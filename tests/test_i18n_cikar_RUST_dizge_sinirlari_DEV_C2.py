@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""DEV-C2 — i18n çıkarıcısı (`scripts/i18n/cikar.py::rust_adaylari`) Rust DİZGE / KARAKTER SABİTİ sınırlarını doğru bulur.
+"""DEV-C2 — i18n çıkarıcısı (`tools/i18n/cikar.py::rust_adaylari`) Rust DİZGE / KARAKTER SABİTİ sınırlarını doğru bulur.
 
 ARIZA (LN L8c, 2026-10-22; hafıza "K-2 Rust dizgesi `}`"): çıkarıcı yorumları soyuyor ama dizge İÇERİĞİNİ bırakıyordu; `#[cfg(test)]` /
 `#[test]` bölgelerini süslü parantez sayarak bulurken dizgedeki (`"\\n}\\n"`) ve karakter sabitindeki (`'}'`) parantezi de saydı → test bölgesi
@@ -22,7 +22,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import cikar  # noqa: E402
+from tools.i18n import cikar  # noqa: E402
 
 _TEST_MODULU = r'''pub fn uretim() -> String { t("rust.ornek.anahtar") }
 

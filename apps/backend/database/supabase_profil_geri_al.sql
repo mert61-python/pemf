@@ -13,7 +13,7 @@
 --     alter table public.treatment_sessions drop column if exists profil;
 --     alter table public.patients drop column if exists profil;
 --
--- UYGULAMA (sahiple): python scripts/supabase_sql.py --dosya apps/backend/database/supabase_profil_geri_al.sql --yaz
+-- UYGULAMA (sahiple): python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_profil_geri_al.sql --yaz
 -- İdempotent, TEK İŞLEM.
 
 begin;

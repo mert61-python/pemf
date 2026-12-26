@@ -2,7 +2,7 @@
 /**
  * D5.37 (B-10.217) — /download birincil indirme düğmesi `data-kapi="indir"` çıpasını TAŞIR.
  *
- * Responsive kapısının (`scripts/responsive_kapisi.py`) /download kritiği artık YALNIZ `main [data-kapi='indir']` seçicisine
+ * Responsive kapısının (`tools/ci/responsive_kapisi.py`) /download kritiği artık YALNIZ `main [data-kapi='indir']` seçicisine
  * pinli (eski `main button` geri düşüşü, Windows indirme düğmesi gizlense de başka bir düğmeyle karşılanıyordu). Çıpa kaynakta
  * kaybolursa CI'daki site işi "kritik YOK" der; bu test aynı şeyi tarayıcısız, commit anında söyler.
  *

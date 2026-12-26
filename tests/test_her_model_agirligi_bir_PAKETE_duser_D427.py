@@ -37,7 +37,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 RA = KOK / "assets" / "models" / "ai_models"
 RNA_PT = "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt"
 
@@ -78,7 +78,7 @@ json.dump(yakalanan, open(cikti, "w", encoding="utf-8"), ensure_ascii=False)
 
 def _mmz():
     """make_model_zip içe aktarımı yan etkisiz (modül docstring'i); tablo TEK KAYNAK olarak okunur."""
-    s = importlib.util.spec_from_file_location("_mmz_d427", KOK / "build_tools" / "make_model_zip.py")
+    s = importlib.util.spec_from_file_location("_mmz_d427", KOK / "tools" / "build" / "make_model_zip.py")
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     return m
@@ -86,7 +86,7 @@ def _mmz():
 
 def _cekirdek_onekleri() -> tuple[str, ...]:
     """make_base_zip içe aktarılamaz (üst düzeyde paketler) → CORE_MODELS AST'den."""
-    for d in ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")).body:
+    for d in ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")).body:
         if isinstance(d, ast.Assign) and any(getattr(h, "id", "") == "CORE_MODELS" for h in d.targets):
             return tuple(v.replace("pemf_backend/_internal/ai_models/", "") for v in ast.literal_eval(d.value))
     raise AssertionError("make_base_zip.py'de CORE_MODELS bulunamadi")

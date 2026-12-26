@@ -35,8 +35,8 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SETUP = KOK / "scripts" / "setup_services.ps1"
-FOOTPRINT = KOK / "scripts" / "pemf_footprint.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
+FOOTPRINT = KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
 _PWSH = shutil.which("pwsh")
 
 pytestmark = [

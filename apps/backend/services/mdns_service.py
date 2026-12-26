@@ -42,7 +42,7 @@ def _get_local_ip() -> str:
 
     ⚠️ İKİ AŞAMALI (denetim 2026-08-17; kardeşi `servers/auto_discovery._get_local_ip`). UDP
     `connect` DEFAULT ROUTE ister. Offline klinikte ya da hotspot-only kurulumda (bkz.
-    `scripts/start_hotspot.ps1`: *"özellikle offline klinikte GetInternetConnectionProfile null"*)
+    `backend/server/scripts/start_hotspot.ps1`: *"özellikle offline klinikte GetInternetConnectionProfile null"*)
     default route YOKTUR → burada kalıcı olarak `127.0.0.1` dönülüyordu ve çağıranların 127.*
     guard'ı yüzünden `_mqtt` (`pemf-gateway.local`) SÜREÇ ÖMRÜ BOYUNCA hiç yayınlanmıyordu.
     Log ise "arayüz gelince kaydolacak" diyordu; o söz TUTULAMIYORDU çünkü tek kurtarma yolu

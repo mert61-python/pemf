@@ -11,7 +11,7 @@ Aynı sentetik olay "kart komutu kabul etti" sayılıp sistematik-NACK kararın�
 
 Kapı: GERÇEK `HeadlessCore._set_stm_connected` / `_handle_stm_line` → GERÇEK olay veriyolu + `_register_event_bus_handlers`
 → GERÇEK `live_state` → GERÇEK `HardwareController` (`kayitci_donanim.gercek_hc`). STM ACK'i firmware aynasından
-(`tools.stm32_simulator`) gönderilen paketin kendisiyle üretilir. Başarısız el sıkışma GERÇEK
+(`tools.dev.stm32_simulator`) gönderilen paketin kendisiyle üretilir. Başarısız el sıkışma GERÇEK
 `Stm32SerialTransport._wait_for_handshake` ile koşar (`on_line` = ürünün bağladığı `_handle_stm_line`, headless_core).
 
 Arayüz yarısı (İG-6.1): `apps/ui/src/context/__tests__/__fixtures__/stmKopusuManuelBobin.ws.json` bu dosyadaki
@@ -47,8 +47,8 @@ def _firmware_satiri(desen: str) -> str:
 
 
 def _ack_satiri(paket: bytes) -> str:
-    """Firmware aynası: gönderilen paketin STM_OK satırı (tools/stm32_simulator `_send_ack`)."""
-    import tools.stm32_simulator as sim
+    """Firmware aynası: gönderilen paketin STM_OK satırı (tools/dev/stm32_simulator `_send_ack`)."""
+    import tools.dev.stm32_simulator as sim
 
     cozum, sebep = sim.decode_packet(paket)
     assert cozum is not None, f"paket firmware'ce NACK'lenir: {sebep!r}"

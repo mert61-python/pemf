@@ -4,7 +4,7 @@
 🔴 ÖLÇÜLEN (HEAD ebf1c3fe): `dema-terapi-simülatörü/README.md` Google AI Studio şablonunun aynısıydı: "Run and deploy your AI Studio app",
 AI Studio bağlantısı ve "Set the `GEMINI_API_KEY` … to your Gemini API key" ADIMI. Oysa simülatörün kaynağı Gemini'yi çağırmaz (`src/` içinde
 `@google/genai` / `GEMINI_API_KEY` yok — bu kapı ölçer), dizin A-37 gereği TANITIM / EĞİTİM aracıdır ve ürün onu `dist/` olarak `/simulator`dan
-sunar (derleme `build_tools/build_installer.ps1`, paket denetimi `build_tools/dema_iddia_denetimi.py`). Belgeyi okuyan geliştirici gereksiz bir
+sunar (derleme `tools/build/build_installer.ps1`, paket denetimi `tools/build/dema_iddia_denetimi.py`). Belgeyi okuyan geliştirici gereksiz bir
 API anahtarı arıyor ve aracın ne olduğunu (etiketini) belgeden öğrenemiyordu.
 
 ÖLÇÜT (iki yönlü, kodla): kaynak Gemini'yi ÇAĞIRMIYORSA README anahtar KURULUM adımı vermez ve "AI Studio app" şablon başlığını taşımaz; kaynak

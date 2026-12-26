@@ -7,7 +7,7 @@ scratch — aşağıda "MAX_PATH" bölümü.)
 > **TEK KAYNAK `versions.json`** — güncel sürümler için **oraya** bakın; bu belgeye sürüm yazmayın.
 > (Buraya elle yazılan anlık görüntü 2026-08-06'da donmuştu: `1.9.5 / 2.3.3 / 1.9.9` yazarken gerçek
 > sürümler `1.9.16 / 2.3.17 / 1.9.31`ti. Belge okuyanı yanılttığı için kaldırıldı.)
-> Sürüm değiştirmek için `versions.json`u düzenleyip `.\build_tools\sync_versions.ps1` çalıştırın;
+> Sürüm değiştirmek için `versions.json`u düzenleyip `.\tools\build\sync_versions.ps1` çalıştırın;
 > hedef dosyaları (`VERSION`, `apps/ui/app.json`, `launcher/app/tauri.conf.json`) o yazar — build
 > scriptleri de başlarken otomatik çağırır.
 
@@ -23,12 +23,12 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 
 | # | Hedef | Komut (guii kökünden) | Çıktı |
 |---|-------|------------------------|-------|
-| 1 | **Backend** (frozen EXE) | `.\scripts\build_backend_exe.ps1` | `PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe` |
-| 2 | **Katmanlı runtime** (base-app + base-deps) | `python build_tools\make_base_zip.py` | `assets\release\base-app.zip` + `base-deps.zip` (+ sha/size) |
+| 1 | **Backend** (frozen EXE) | `.\tools\build\build_backend_exe.ps1` | `PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe` |
+| 2 | **Katmanlı runtime** (base-app + base-deps) | `python tools\build\make_base_zip.py` | `assets\release\base-app.zip` + `base-deps.zip` (+ sha/size) |
 | 3 | **Installer** (launcher/Tauri) | `cd launcher\app; npx @tauri-apps/cli build` | `launcher\target\release\bundle\nsis\PEMF Vet Client_<sürüm>_x64-setup.exe` |
-| 3b | **Installer** (Inno offline) | `.\build_tools\build_installer.ps1 [-Mode device\|server]` | Inno Setup .exe (her şeyi bundle) |
+| 3b | **Installer** (Inno offline) | `.\tools\build\build_installer.ps1 [-Mode device\|server]` | Inno Setup .exe (her şeyi bundle) |
 | 4 | **Web frontend** | `cd apps/ui; npm run export:web` + mirror | `apps/ui\dist` → `frontend\dist` + runtime |
-| 5 | **Android APK** | `.\build_tools\build_apk.ps1` | `assets\release\PEMF_Vet_Mobil.apk` |
+| 5 | **Android APK** | `.\tools\build\build_apk.ps1` | `assets\release\PEMF_Vet_Mobil.apk` |
 
 > Tüm PowerShell komutları **guii kök dizininden** çalıştırılır. Scriptler kendi konumlarından
 > `guii` kökünü bulur; hard-code `C:\` yol yoktur (APK scratch hariç, o da otomatik).
@@ -39,20 +39,20 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 > temiz makinede klinik-kurulum (Yol A) ve build/yayın (Yol B) adımlarını sıralı verir.
 > Bu dosya (BUILD.md) başvurudur: her adımın nedeni + tuzakları.
 
-## 0. Sıfır Makine Kurulumu — `scripts/bootstrap.ps1`
+## 0. Sıfır Makine Kurulumu — `tools/dev/bootstrap.ps1`
 
 **Boş bir Windows laptopta** (hiçbir toolchain yokken) tüm build+publish araç zincirini tek komutla kurar.
 Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 
 ```powershell
-.\scripts\bootstrap.ps1                 # her şeyi kur (idempotent — tekrar çalıştırılabilir)
-.\scripts\bootstrap.ps1 -SkipAndroid    # APK toolchain'i (NDK ~1GB) atla → backend+launcher+installer yeter
-.\scripts\bootstrap.ps1 -SkipMsvc       # MSVC zaten kuruluysa atla
-.\scripts\bootstrap.ps1 -VerifyOnly     # hiçbir şey kurma, sadece durum tablosu ver
+.\tools\dev\bootstrap.ps1                 # her şeyi kur (idempotent — tekrar çalıştırılabilir)
+.\tools\dev\bootstrap.ps1 -SkipAndroid    # APK toolchain'i (NDK ~1GB) atla → backend+launcher+installer yeter
+.\tools\dev\bootstrap.ps1 -SkipMsvc       # MSVC zaten kuruluysa atla
+.\tools\dev\bootstrap.ps1 -VerifyOnly     # hiçbir şey kurma, sadece durum tablosu ver
 ```
 
 - **Kurar:** Node.js (LTS), Git, GitHub CLI, JDK 17, Inno Setup 6, Rust (+`cargo-tauri`), MSVC C++ Build Tools, Android `cmdline-tools` + **NDK `27.1.12297006`** + **CMake `3.22.1`**.
-- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `build_tools\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\build_tools\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `scripts/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
+- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
 - **Taşınmaz:** `gh`/Vercel **oturumu** makineye özeldir → her makinede bir kez `gh auth login` (bootstrap sonunda hatırlatır).
 - **Gerekir:** yönetici PowerShell (MSVC + winget için) + internet (crates.io / npm / Android CDN indirmeleri).
 
@@ -60,7 +60,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 > **(a) Runtime** — frozen EXE / offline installer Python KURULU OLMADAN her makinede çalışır (✅ zaten öyle; klinik laptopuna kurulan bu).
 > **(b) Build** — bu klasör *kaynağı + AI modelini + Python env'i + npm cache'i* taşır, ama derleme **araçlarını** (Node/Rust/MSVC/JDK/Android/Inno/gh) taşımaz. `bootstrap.ps1` o boşluğu doldurur → **klasör + bootstrap + internet = herhangi bir laptopta build+publish.**
 
-### 0b. `git clone`'dan gelen makinede — `scripts\restore_assets.ps1`
+### 0b. `git clone`'dan gelen makinede — `tools\release\restore_assets.ps1`
 
 Yukarıdaki (b) maddesi **klasörü kopyalayarak** taşımayı anlatır. **Git'ten** gelindiğinde bir
 parça eksiktir: AI model ağırlıkları.
@@ -83,9 +83,9 @@ ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 ```powershell
 git clone https://github.com/mert61-python/pemf.git guii
 cd guii
-.\scripts\bootstrap.ps1                  # toolchain (Node/Rust/MSVC/JDK/Android/Inno/gh)
-.\scripts\restore_assets.ps1     # AI model ağırlıkları (Releases'ten, SHA256 doğrulamalı; model_parts parçaları dahil — D4.16)
-.\scripts\build_backend_exe.ps1  # artık derlenebilir
+.\tools\dev\bootstrap.ps1                  # toolchain (Node/Rust/MSVC/JDK/Android/Inno/gh)
+.\tools\release\restore_assets.ps1     # AI model ağırlıkları (Releases'ten, SHA256 doğrulamalı; model_parts parçaları dahil — D4.16)
+.\tools\build\build_backend_exe.ps1  # artık derlenebilir
 ```
 
 - Betik indirme adresini **manifest'ten okur**, etiketi tahmin etmez: `home.zip` bugün
@@ -102,7 +102,7 @@ cd guii
 
 | Araç | Ne için | Not |
 |------|---------|-----|
-| **embedded python** (klasör kökü) | Backend build + katmanlı paket | guii'nin **üstünde** `python.exe` — self-contained, tüm deps pinli (myenv/sistem Python GEREKMEZ). Override: `scripts\build_backend_exe.ps1 -Python <path>` |
+| **embedded python** (klasör kökü) | Backend build + katmanlı paket | guii'nin **üstünde** `python.exe` — self-contained, tüm deps pinli (myenv/sistem Python GEREKMEZ). Override: `tools\build\build_backend_exe.ps1 -Python <path>` |
 | **PyInstaller** | Backend frozen EXE | Yoksa script otomatik `pip install` eder |
 | **Node.js + npm + npx** | Web export + APK + launcher | `npm ci --legacy-peer-deps` |
 | **Rust + cargo** (1.97+) | Launcher (Tauri) | `npx @tauri-apps/cli` (tauri-cli 2.11.4) |
@@ -116,9 +116,9 @@ cd guii
 ## 1. Backend — frozen EXE
 
 ```powershell
-.\scripts\build_backend_exe.ps1              # embedded python otomatik seçilir; web TAZE export edilir
-.\scripts\build_backend_exe.ps1 -SkipWeb     # web zaten güncel frontend\dist'te ise (hızlı)
-.\scripts\build_backend_exe.ps1 -BuildRoot C:\PEMF_BUILD   # derin/uzun hedefte MAX_PATH kaçışı
+.\tools\build\build_backend_exe.ps1              # embedded python otomatik seçilir; web TAZE export edilir
+.\tools\build\build_backend_exe.ps1 -SkipWeb     # web zaten güncel frontend\dist'te ise (hızlı)
+.\tools\build\build_backend_exe.ps1 -BuildRoot C:\PEMF_BUILD   # derin/uzun hedefte MAX_PATH kaçışı
 ```
 
 - **Çıktı:** `guii\PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe` (+ `_internal\` = mosquitto + cloudflared + web + ai_models ~3,9GB).
@@ -142,8 +142,8 @@ $env:PYTHONPATH=""; $env:PYTHONHOME=""; $env:PYTHONNOUSERSITE="1"
 Önce **1. Backend build** yapılmış olmalı (paketler onu böler).
 
 ```powershell
-python .\build_tools\make_base_zip.py
-# override:      python .\build_tools\make_base_zip.py <DIST_YOLU>   (veya PEMF_DIST env)
+python .\tools\build\make_base_zip.py
+# override:      python .\tools\build\make_base_zip.py <DIST_YOLU>   (veya PEMF_DIST env)
 # varsayilan YALNIZ katmanlar (D4.32): diskteki bayat tek-parca SILINIR ki yanlislikla yayinlanmasin
 # tek-parca monolit (1.9.48'den beri YAYINLANMAZ; yalniz bilincli inceleme icin): --monolith
 ```
@@ -185,7 +185,7 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
   yapamaz — **BİLİNEN ve KABUL EDİLEN** durum (launcher ≥1.9.51 katmanları da sayar).
   `make_base_zip.py` tek-parçayı varsayılan olarak üretmez ve diskteki bayat kopyayı siler; `make_manifest.py`
   Windows tek-parçasını manifeste HİÇ koymaz (D4.32). Tek-parça dosyayı ASLA yükleme (YAYINLANMAZ).
-- ⚠️ Manifest'i **elle düzenlemeyin** — `python scripts/make_manifest.py` üretir. Betik artık
+- ⚠️ Manifest'i **elle düzenlemeyin** — `python tools/release/make_manifest.py` üretir. Betik artık
   `layers` + `mobile` bloklarını da taşır/üretir, `rollout` geri-çekmesini korur ve şu iki
   durumda **manifest yazmadan HATA verir**: (a) önceki manifest'te olan bir bölüm kaybolacaksa,
   (b) katmanlar yeni ama aynı platformun (linux/mac) tek-parçası eskiden taşınıyorsa; (c) yerel app katmanında
@@ -201,13 +201,13 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
 
 ### Bozuk bir yayını geri çekmek (rollout)
 
-Ölçek iki AYRI karardır; ikisi de `scripts/make_manifest.py` ile yönetilir:
+Ölçek iki AYRI karardır; ikisi de `tools/release/make_manifest.py` ile yönetilir:
 
 ```powershell
 # runtime (base/app/deps) yayınını durdur:
-python scripts/make_manifest.py --dir assets/release ... --rollout 0
+python tools/release/make_manifest.py --dir assets/release ... --rollout 0
 # CLIENT (launcher) yayınını durdur:
-python scripts/make_manifest.py --dir assets/release ... --launcher-rollout 0
+python tools/release/make_manifest.py --dir assets/release ... --launcher-rollout 0
 ```
 
 > ⚠️ **Launcher rollout'u neden ayrı ve neden kritik (2026-08-09 denetimi):** runtime katmanlarında
@@ -225,7 +225,7 @@ python scripts/make_manifest.py --dir assets/release ... --launcher-rollout 0
 ### Platform çıkarma / geri getirme
 
 ```powershell
-python scripts/make_manifest.py --dir assets/release ... `
+python tools/release/make_manifest.py --dir assets/release ... `
   --drop-platform mac-arm64 --drop-platform linux-x64
 ```
 
@@ -313,10 +313,10 @@ Client v1.9.3'ten itibaren **açılışta kendini otomatik günceller** (kullan�
 ## 3b. Installer — Inno offline (alternatif, her şeyi bundle)
 
 ```powershell
-.\build_tools\build_installer.ps1                # device (varsayılan)
-.\build_tools\build_installer.ps1 -Mode server   # server profili
+.\tools\build\build_installer.ps1                # device (varsayılan)
+.\tools\build\build_installer.ps1 -Mode server   # server profili
 ```
-- PyInstaller (onedir) + Inno Setup (`build_tools\PEMF_Backend_Setup.iss`). Sürümü `VERSION`'dan senkronlar.
+- PyInstaller (onedir) + Inno Setup (`tools\build\PEMF_Backend_Setup.iss`). Sürümü `VERSION`'dan senkronlar.
 - İnternetsiz tam kurulum (backend + web + ai_models gömülü). Launcher'ın aksine indirme yapmaz.
 
 ---
@@ -338,10 +338,10 @@ Sonra `apps/ui\dist`'i iki yere **mirror**'la (robocopy /MIR):
 ## 5. Android APK
 
 ```powershell
-.\build_tools\build_apk.ps1                  # guii\pf → C:\pb aynala + assembleRelease + APK'yı geri getir
-.\build_tools\build_apk.ps1 -Clean           # scratch'i sıfırdan (tam yeniden kopyala)
-.\build_tools\build_apk.ps1 -RemoveScratch   # build sonrası C:\pb'yi sil (C: temiz; sonraki build yavaş)
-.\build_tools\build_apk.ps1 -ShortDir C:\x   # farklı kısa kök
+.\tools\build\build_apk.ps1                  # guii\pf → C:\pb aynala + assembleRelease + APK'yı geri getir
+.\tools\build\build_apk.ps1 -Clean           # scratch'i sıfırdan (tam yeniden kopyala)
+.\tools\build\build_apk.ps1 -RemoveScratch   # build sonrası C:\pb'yi sil (C: temiz; sonraki build yavaş)
+.\tools\build\build_apk.ps1 -ShortDir C:\x   # farklı kısa kök
 ```
 
 - **Çıktı:** `guii\assets\release\PEMF_Vet_Mobil.apk`.
@@ -363,7 +363,7 @@ Sonra `apps/ui\dist`'i iki yere **mirror**'la (robocopy /MIR):
 #    ⚠️ `-ManifestArgs:` iki noktali yazilir (deger `--` ile basliyor). make_manifest'i DOGRUDAN cagirmak Y30'u ATLAR.
 #    Y312: pytest-xdist kuruluysa (requirements-test.txt) tam suit PARALEL kosar: -n min(8, fiziksel cekirdek, RAM GB / 5) --dist loadgroup
 #    (seri ~1 sa 47 dk → paralel ~20 dk). xdist yoksa SERI + uyari (yayin durmaz). Elle seri: yayin_oncesi_suit.ps1 -Isci 0.
-pwsh -File scripts\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
+pwsh -File tools\release\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
 # 1) ONCE paketler → client-app-v<sürüm> ETIKETI  (siradan surumde YALNIZ base-app.zip degisir)
 #    ⚠️ 2. TUR DENETIMI [3.4] (2026-08-20): burasi eskiden SABIT client-app-v1.8.0 diyordu —
 #    1.9.16'dan beri paket URL'leri SURUM-BASINA etikete yazilir; v1.8.0'a yuklenen paket
@@ -412,7 +412,7 @@ cd apps/web; git push                        # Vercel GitHub'a BAGLI -> push = u
 # 5) INDIRME DOGRULAMASI — yayin BU ADIM YESIL OLMADAN bitmis SAYILMAZ.
 #    Sitenin URETTIGI her indirme adresine gercekten bakar (yerel testler yalniz "uretildi mi"
 #    diye sorar; 1.9.34 arizasinda dosya URETILMIS ama YUKLENMEMISTI).
-..\python.exe scripts\site_indirme_dogrula.py    # cikis 0 = tum butonlar canli
+..\python.exe tools\release\site_indirme_dogrula.py    # cikis 0 = tum butonlar canli
 ```
 
 > ⚠️ **SIRA: paketler ÖNCE, manifest SONRA.** Manifest yeni sha'yı ilan ettiği anda tüm client'lar
@@ -473,11 +473,11 @@ guii\
 ├─ versions.json               # ⭐ TÜM sürümlerin TEK KAYNAĞI
 ├─ keys/                      # 🔑 Android imzalama anahtarı YEDEĞİ (gitignore'lu — bkz. keys/README.md)
 ├─ BUILD.md                    # bu dosya
-├─ scripts\
+├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
+├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
+├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)
-│  └─ install_backend_service.ps1
-├─ build_tools\
 │  ├─ make_base_zip.py         # (2) katmanlı paket (base-app + base-deps) paketleyici
 │  ├─ build_installer.ps1      # (3b) Inno offline installer
 │  ├─ PEMF_Backend_Setup.iss   # Inno script
@@ -507,17 +507,17 @@ kopyalayıp kaynağı doğrudan okumayı engeller; **tersine mühendisliği ENGE
 
 ### Kurulum (bir kez)
 ```powershell
-copy build_tools\_static_password.example.py build_tools\_static_password.py
+copy tools\build\_static_password.example.py tools\build\_static_password.py
 # içine SOURCE_PASSWORD = "..." yazın  (.gitignore'lu; keys/ ile birlikte YEDEKLEYİN)
 ```
 ⚠️ Parola kaybolursa şifrelenmiş build'ler açılamaz.
 
 ### Build akışı
 ```powershell
-.\scripts\build_backend_exe.ps1                      # 1) EXE (spec parolayı gömer)
-python build_tools\encrypt_sources.py --dry-run      # 2) neyin şifreleneceğini gör
-python build_tools\encrypt_sources.py --verify       # 3) şifrele (.py → .pyenc, düz kaynak SİLİNİR)
-python build_tools\make_base_zip.py                  # 4) paketle
+.\tools\build\build_backend_exe.ps1                      # 1) EXE (spec parolayı gömer)
+python tools\build\encrypt_sources.py --dry-run      # 2) neyin şifreleneceğini gör
+python tools\build\encrypt_sources.py --verify       # 3) şifrele (.py → .pyenc, düz kaynak SİLİNİR)
+python tools\build\make_base_zip.py                  # 4) paketle
 ```
 - Betik **yalnız `dist` içeren yolda** çalışır → kaynak ağacını yanlışlıkla şifrelemek imkânsız.
 - `__init__.py` şifrelenmez (paket keşfi bozulur).
@@ -529,7 +529,7 @@ görünmüyor. EXE çalıştırıldı ve **em_fantom · disease · kidney_ct · 
 uçlarının hepsi `success` döndü → runtime çözücü frozen ortamda çalışıyor.
 
 ### ✅ `.pyd` derleme — YAPILDI (1.9.32)
-Asıl koruma `build_tools/compile_pyd.py`; `scripts/build_backend_exe.ps1` build sırasında onu
-otomatik çalıştırır. Korumasız düz `.py` kalırsa `build_tools/make_base_zip.py` /
-`build_tools/build_installer.ps1` / `scripts/pyz_koruma_kapisi.py` paketi ÜRETMEZ.
+Asıl koruma `tools/build/compile_pyd.py`; `tools/build/build_backend_exe.ps1` build sırasında onu
+otomatik çalıştırır. Korumasız düz `.py` kalırsa `tools/build/make_base_zip.py` /
+`tools/build/build_installer.ps1` / `tools/build/pyz_koruma_kapisi.py` paketi ÜRETMEZ.
 Şifreleme (`.pyenc`) bunun tamamlayıcısıdır.

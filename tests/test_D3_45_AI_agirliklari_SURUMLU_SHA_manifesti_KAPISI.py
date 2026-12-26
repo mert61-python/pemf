@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """D3.45 (B-10.95) + Y33 — AI ağırlıklarının SHA-256 manifesti SÜRÜMLÜ (izlenen) ve takipli ağırlıklar HER KOŞUDA ona göre doğrulanır.
 
-ÖLÇÜLEN KÖR KAPI (2026-10-25): `scripts/model_butunluk.py` doğru çalışıyordu ama hiçbir test / CI adımı onu koşmuyordu; manifest
+ÖLÇÜLEN KÖR KAPI (2026-10-25): `tools/release/model_butunluk.py` doğru çalışıyordu ama hiçbir test / CI adımı onu koşmuyordu; manifest
 (`assets/models/ai_models_sha256.json`) `.gitignore`'daki `assets/models/*` yüzünden SÜRÜM DIŞIYDI → `docs/VERIFICATION.md` §6'daki
 "✅ DOĞRULANDI" elle yapılmış bir koşumun kaydıydı; bozulan / değişen ağırlığı hiçbir otomatik adım görmüyordu.
 SÖZLEŞME: manifest izlenir (Y33 — izlenmeyen 46 ağırlığın listesi de depoda); git'te izlenen her ağırlık manifestte ve bayt-birebir
@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "release"))
 import model_butunluk as mb  # noqa: E402
 
 

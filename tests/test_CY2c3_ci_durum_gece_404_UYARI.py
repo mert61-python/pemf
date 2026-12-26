@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """CY2 c3 (Y353-8, sahip 30-11: "404 = uyarı, yayını durdurmasın") — yayın CI kapısında gece iş akışı 404'ü UYARI.
 
-ARIZA (CY1, uç ab60d17e ölçümü): `scripts/ci_durum.py` gece tam koşusunu `actions/workflows/gece.yml/runs` ile soruyor; gece.yml
+ARIZA (CY1, uç ab60d17e ölçümü): `tools/ci/ci_durum.py` gece tam koşusunu `actions/workflows/gece.yml/runs` ile soruyor; gece.yml
 varsayılan dalda (production-hardening) kayıtlı olmadığı için GitHub 404 veriyor → `_gh` RuntimeError → "CI durumu OKUNAMADI —
 yayın DURDU (fail-closed)". Belge "gece hiç koşmadı = UYARI" diyordu ama 404 ele alınmıyordu → CT2'den beri İLK yayın kendi CI
 kapısında duruyordu (gerekli 7 işin 7'si yeşilken).
@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_durum_cy2c3", KOK / "scripts" / "ci_durum.py")
+_spec = importlib.util.spec_from_file_location("ci_durum_cy2c3", KOK / "tools" / "ci" / "ci_durum.py")
 cd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cd)
 SOZ = cd.sozlesme_oku()

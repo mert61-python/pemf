@@ -3,11 +3,11 @@
 
 İG-8.28 ve B-8.13 düzeltmelerinden sonra derle → kopyala → yak → kimlik zinciri bu araçlarla yürüyecek (sahaya ELLE
 yakılacak firmware dahil). Üç sahte-yeşil:
-  (215) `scripts/firmware_derle.py`: `arm-none-eabi-nm` yokken printf-float kapısı koşmadan "SONUC: TEMIZ" → `_printf_float`'
+  (215) `tools/build/firmware_derle.py`: `arm-none-eabi-nm` yokken printf-float kapısı koşmadan "SONUC: TEMIZ" → `_printf_float`'
         siz (tüm sensör telemetrisi sessizce ölü) bir ELF yakılabilirdi. Artık ölçülemeyen ürün 1 döner.
-  (219) `scripts/stm_firmware_kimligi.py`: karar kendi `kanal >= 7` eşiğindeydi; backend `kanal == paket genişliği` der →
+  (219) `tools/dev/stm_firmware_kimligi.py`: karar kendi `kanal >= 7` eşiğindeydi; backend `kanal == paket genişliği` der →
         8 kanallı kartta betik "YENİ FIRMWARE YÜKLÜ", HEAD aynı kartı 409 ile reddeder (plan C1b-89, Y7 sorusu).
-  (220) `scripts/stm_workspace_kopyala.py`: protokol işaretleri HAM metinde aranıyordu — `Coil_KipUygula` tanımı ve
+  (220) `tools/dev/stm_workspace_kopyala.py`: protokol işaretleri HAM metinde aranıyordu — `Coil_KipUygula` tanımı ve
         çağrısı silinip yorumu kalan kaynak "tam" sayılıyordu.
 Betikler gerçek seri port / derleyici / CubeIDE OLMADAN, mantık işlevleriyle sınanır (`betik_alt_sureci.betik_modulu`).
 """

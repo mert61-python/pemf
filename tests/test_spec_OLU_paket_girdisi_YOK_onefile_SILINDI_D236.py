@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar (DLL/yol mantığı)"
@@ -36,7 +36,7 @@ _ISTEGE_BAGLI = {
     "bin/cloudflared": "uzaktan erişim tüneli — elle eklenir (infra/deploy/README §4)",
     "apps/ui/dist": "web arayüzü derleme çıktısı (expo export; build_installer önce üretir)",
     "dema-terapi-simülatörü/dist": "simülatör yerelde derlenir, depoda takipsiz (D1.91 denetimi gömmeden önce)",
-    "build_tools/_static_password.py": "kaynak şifreleme parolası — .gitignore'da; yoksa şifresiz derleme",
+    "tools/build/_static_password.py": "kaynak şifreleme parolası — .gitignore'da; yoksa şifresiz derleme",
 }
 
 _SURUCU = r'''
@@ -142,11 +142,11 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
 
 
 def test_KRITIK_A31_onefile_spec_SILINDI_belge_ve_kapilar_ANMAZ_D236():
-    assert not (KOK / "build_tools" / "PEMF_Backend_onefile.spec").exists(), "A-31: onefile spec'i hâlâ depoda"
+    assert not (KOK / "tools" / "build" / "PEMF_Backend_onefile.spec").exists(), "A-31: onefile spec'i hâlâ depoda"
     kendi = Path(__file__).resolve()
     anan = [
         str(p.relative_to(KOK))
-        for p in [KOK / "build_tools" / "README.md", *sorted((KOK / "tests").glob("test_*.py"))]
+        for p in [KOK / "tools" / "build" / "README.md", *sorted((KOK / "tests").glob("test_*.py"))]
         if p.resolve() != kendi and "PEMF_Backend_onefile" in p.read_text(encoding="utf-8", errors="replace")
     ]
     assert not anan, f"silinen onefile spec'ini anan belge/kapı: {anan}"

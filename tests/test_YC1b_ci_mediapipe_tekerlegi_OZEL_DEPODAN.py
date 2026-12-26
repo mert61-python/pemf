@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """S-YC1.1 (istem 77 YC1b · Y429, 05-12) — PyPI'den KALDIRILAN ürün tekerleği CI'da özel depodan, SHA-256 doğrulamalı kurulur.
 
-YC1'in CI'ında (`ead8144f`) backend + firmware işleri kırmızıydı: `pip install --no-deps -r build_tools/myenv-requirements.txt`
+YC1'in CI'ında (`ead8144f`) backend + firmware işleri kırmızıydı: `pip install --no-deps -r tools/build/myenv-requirements.txt`
 "No matching distribution found for mediapipe==0.10.9" → dosyanın TAMAMI kurulmuyor → `No module named 'cv2'`. Önceden yalnız DAL
 KAPSAMLI pip önbelleği kurtarıyordu (yeni dal / ph ileri sarımı → yine kırmızı). Çözüm: ORİJİNAL tekerlek (C1 çevrimdışı paketi, sha
 = C1 `tools/python/requirements-lock.txt`) özel depo `mert61-python/pemf-ci-modelleri` sürüm `ci-tekerlekler-2026-12-05`'te; iki iş
@@ -20,9 +20,9 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 WF = KOK / ".github" / "workflows" / "tests.yml"
-KILIT = KOK / "build_tools" / "myenv-requirements.txt"
+KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 ISLER = ("backend-parca", "firmware")  # CH2 (istem 99): backend kurulumu parça işinde
-KURULUM = "pip install --no-deps -r build_tools/myenv-requirements.txt"
+KURULUM = "pip install --no-deps -r tools/build/myenv-requirements.txt"
 FIND_LINKS = '--find-links "$env:RUNNER_TEMP/ci-tekerlek"'
 _VARLIK = re.compile(r"https://api\.github\.com/repos/mert61-python/pemf-ci-modelleri/releases/assets/(\d+)(\s|$)")
 _SHA = re.compile(r'echo "([0-9a-f]{64})  \$f" \| sha256sum -c -')
@@ -87,7 +87,7 @@ def tekerlek_hatalari(wf: dict, kilit_metni: str, urun_python: str) -> list[str]
 
 
 def _urun_python() -> str:
-    return json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))["urun_python"]
+    return json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))["urun_python"]
 
 
 def test_KRITIK_iki_is_tekerlegi_OZEL_DEPODAN_SHA256_ile_kurar():

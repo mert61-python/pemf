@@ -260,7 +260,7 @@ def test_YAPISAL_scratch_pt_dagitim_karari_KAYITLI():
         assert m and m.group(1) in mz.PROFILLER, f"parca adi sozlesme disi: {ad}"
     # uretim-ani siniri: sabit dogru + zip_yaz gercekten denetliyor
     assert mz.GITHUB_ASSET_SINIRI == 2147483648
-    src = (KOK / "build_tools" / "make_model_zip.py").read_text(encoding="utf-8")
+    src = (KOK / "tools" / "build" / "make_model_zip.py").read_text(encoding="utf-8")
     zy = src[src.index("def zip_yaz") : src.index("def sha256")]
     assert "GITHUB_ASSET_SINIRI" in zy and "SystemExit" in zy, "2GiB uretim bekcisi zip_yaz'da yok"
     assert zy.index("GITHUB_ASSET_SINIRI") < zy.index("os.replace"), "bekci rename'den SONRA (gec)"
@@ -271,12 +271,12 @@ def test_YAPISAL_celldetection_DORT_yuzeyde_pinli():
     = frozen'da sessiz ImportError → 503 (yanlış sınıf) ya da imajda eksik paket."""
     pin = "celldetection==0.4.9"
     assert pin in (KOK / "requirements.txt").read_text(encoding="utf-8")
-    assert pin in (KOK / "build_tools" / "myenv-requirements.txt").read_text(encoding="utf-8")
+    assert pin in (KOK / "tools" / "build" / "myenv-requirements.txt").read_text(encoding="utf-8")
     assert pin in (KOK / "ai_service" / "requirements-ai.txt").read_text(encoding="utf-8")
-    spec = (KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
+    spec = (KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
     assert "'celldetection'" in spec, "spec hiddenimports'ta celldetection yok"
     # çift-cv2 tuzağı üç requirements yüzeyinde de NOTLU olmalı (albumentations→headless)
-    for dosya in ("requirements.txt", "build_tools/myenv-requirements.txt", "ai_service/requirements-ai.txt"):
+    for dosya in ("requirements.txt", "tools/build/myenv-requirements.txt", "ai_service/requirements-ai.txt"):
         icerik = (KOK / dosya).read_text(encoding="utf-8")
         i = icerik.index("celldetection==")
         assert "headless" in icerik[max(0, i - 900) : i], f"{dosya}: çift-cv2 notu pinin yanında yok"
@@ -304,7 +304,7 @@ def _mmz():
     kapısı — paket-nitelikli import İKİNCİ kimlik doğurur; ölçüldü: kapı patladı)."""
     import sys as _sys
 
-    yol = str(KOK / "build_tools")
+    yol = str(KOK / "tools" / "build")
     if yol not in _sys.path:
         _sys.path.insert(0, yol)
     import make_model_zip as m
@@ -342,7 +342,7 @@ def test_YAPISAL_PARCALAR_ile_PARCA_ASSETS_esli():
 
     mz = _mmz()
 
-    spec = importlib.util.spec_from_file_location("mmani", KOK / "scripts" / "make_manifest.py")
+    spec = importlib.util.spec_from_file_location("mmani", KOK / "tools" / "release" / "make_manifest.py")
     mmani = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mmani)
     zip_taraf = {f"{ad}.zip" for ad in mz.PARCALAR}

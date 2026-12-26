@@ -20,7 +20,7 @@ BAĞLANTISINI (`[x](y)`), D6.28 (`test_readme_kod_yollari_COZULUR_D6_28`) yalnı
   · Deponun `.gitignore`'u dışlıyorsa geçer (yerel / üretilen çıktı — D6.28 ile aynı ölçü; `.git/info/exclude` SAYILMAZ).
   · Kalan her parça `ISTISNALAR`'da GEREKÇELİ olmalı (dış yol · üretilen çıktı · örnek ad · başka depo); KULLANILMAYAN istisna da KIRMIZI
     (dosya düzeltilince istisna listesi bayatlamasın).
-CI: README değişince ya da izlenen herhangi bir dosya silinince / adı değişince hızlı kipte bu dosya koşar (`scripts/ci_hizli_kume.py`
+CI: README değişince ya da izlenen herhangi bir dosya silinince / adı değişince hızlı kipte bu dosya koşar (`tools/ci/ci_hizli_kume.py`
 ESLEME tablosu; kapı aşağıda).
 """
 
@@ -51,8 +51,8 @@ _YASAK = frozenset("*?<>{}$%|=@…:")
 _CIZILI = re.compile(r"~~.+?~~")
 _KIRP = "\"'(),;"
 
-_YAYIN_ZIP = "yayın varlığı — `build_tools/make_model_zip.py` üretir, GitHub sürümüne yüklenir; depoda izlenmez"
-_TABAN_ZIP = "katmanlı runtime yayın varlığı — `build_tools/make_base_zip.py` üretir; depoda izlenmez"
+_YAYIN_ZIP = "yayın varlığı — `tools/build/make_model_zip.py` üretir, GitHub sürümüne yüklenir; depoda izlenmez"
+_TABAN_ZIP = "katmanlı runtime yayın varlığı — `tools/build/make_base_zip.py` üretir; depoda izlenmez"
 _SIR = "çalışma anında veri kökünün `config/credentials/` altına yazılan SIR dosyası — depoda OLMAMALI"
 _STM_AYNA = "a280fa42 ile silindi (unipolar ayna projesi) — README silindiğini söylüyor"
 
@@ -87,11 +87,11 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         "depo DIŞI (geliştirme makinesinin DENETIM klasörü)",
     ),
     ("assets/icons/README.md", "icon_16..icon_512.png"): (1, "aralık gösterimi (`icon_16.png` … `icon_512.png`)"),
-    ("build_tools/README.md", "base-deps.zip"): (1, _TABAN_ZIP),
-    ("build_tools/README.md", "home.zip"): (1, _YAYIN_ZIP),
-    ("build_tools/README.md", "vet.zip"): (1, _YAYIN_ZIP),
-    ("build_tools/README.md", "research.zip"): (1, _YAYIN_ZIP),
-    ("build_tools/README.md", "build-launcher.bat"): (1, "README YOKLUĞUNU söylüyor (`build-launcher.bat` YOKtur)"),
+    ("tools/build/README.md", "base-deps.zip"): (1, _TABAN_ZIP),
+    ("tools/build/README.md", "home.zip"): (1, _YAYIN_ZIP),
+    ("tools/build/README.md", "vet.zip"): (1, _YAYIN_ZIP),
+    ("tools/build/README.md", "research.zip"): (1, _YAYIN_ZIP),
+    ("tools/build/README.md", "build-launcher.bat"): (1, "README YOKLUĞUNU söylüyor (`build-launcher.bat` YOKtur)"),
     ("config/README.md", "credentials.json"): (1, _SIR),
     ("config/README.md", "mosquitto_acl.conf"): (1, _SIR),
     ("config/README.md", "mosquitto_passwords.txt"): (1, _SIR),
@@ -131,8 +131,8 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         1,
         "canlı GitHub varlığı (`firmware-uyum` etiketi); kaynağı bu dizinde",
     ),
-    ("scripts/README.md", "latest.json"): (1, "GitHub sürüm varlığı — depoda değil"),
-    ("scripts/README.md", "home/vet/research.zip"): (
+    ("tools/README.md", "latest.json"): (1, "GitHub sürüm varlığı — depoda değil"),
+    ("tools/README.md", "home/vet/research.zip"): (
         1,
         "üç yayın varlığının kısaltması (`home.zip` / `vet.zip` / `research.zip`)",
     ),
@@ -383,7 +383,7 @@ def test_KRITIK_tum_README_yollari_COZULUR_ve_istisnalar_GEREKCELI():
 # 2) CI EŞLEMESİ — README ya da izlenen dosya silinince / adı değişince hızlı kipte bu kapı koşar
 # ──────────────────────────────────────────────────────────────────────────
 
-_spec = importlib.util.spec_from_file_location("ci_hizli_kume_s2426", KOK / "scripts" / "ci_hizli_kume.py")
+_spec = importlib.util.spec_from_file_location("ci_hizli_kume_s2426", KOK / "tools" / "ci" / "ci_hizli_kume.py")
 hk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hk)
 

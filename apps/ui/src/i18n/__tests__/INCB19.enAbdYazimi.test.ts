@@ -7,7 +7,7 @@
  */
 import en from "@/i18n/en/ai.json";
 
-const kritik: { anahtarlar: { yuzey: string; anahtar: string }[] } = require("../../../../../i18n/kritik-anahtarlar.json");
+const kritik: { anahtarlar: { yuzey: string; anahtar: string }[] } = require("../../../../../tools/i18n/kritik-anahtarlar.json");
 
 function duzlestir(d: Record<string, unknown>, on = ""): [string, string][] {
   return Object.entries(d).flatMap(([k, v]) =>

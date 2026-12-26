@@ -74,7 +74,7 @@ def kosu(tmp_path_factory):
 
 def test_ref_ms_yerlesimi_paket_bicimiyle_AYNI():
     """Konum kurgusu kör değil: değiştirilen paket simülatörün (main.c ile identik yerleşim) çözdüğü `ref_ms`'i taşır."""
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     paket = _ref_ms_ile(_hc_paketi([(1, 100.0, 30.0)], 0x00), 777)
     sonuc, sebep = sim.decode_packet(paket)
@@ -105,7 +105,7 @@ def test_KRITIK_MT2_ref_ms_reddedilen_paket_bobini_HIC_surmez(kosu, ad):
 
 @pytest.mark.parametrize("ad", [v[0] for v in VAKALAR])
 def test_simulator_ayni_ref_ms_paketini_FIRMWARE_gibi_karar_verir(kosu, ad):
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     v = next(x for x in kosu["plan"] if x["ad"] == ad)
     sonuc, sebep = sim.decode_packet(v["paket"])

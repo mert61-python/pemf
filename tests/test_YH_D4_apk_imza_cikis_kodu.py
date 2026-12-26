@@ -22,7 +22,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "build_tools" / "build_apk.ps1"
+BETIK = KOK / "tools" / "build" / "build_apk.ps1"
 _PWSH = shutil.which("pwsh")
 
 _CAGIR = r"""param([string]$Betik, [string]$Sahte)

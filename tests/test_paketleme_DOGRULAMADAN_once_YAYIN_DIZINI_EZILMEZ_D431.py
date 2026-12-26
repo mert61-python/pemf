@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """D4.31 (B-9.3 · B-9.4) — başarısız paketleme GEÇERLİ yayın zip'ini EZMEZ; EXE'siz app katmanı manifeste MÜHÜRLENMEZ.
 
-ARIZA 1 (B-9.3, ölçüldü): `build_tools/make_base_zip.py` zip'leri önce yayın dizinine (`os.replace`) yazıyor, YAPI DOĞRULAMASINI
+ARIZA 1 (B-9.3, ölçüldü): `tools/build/make_base_zip.py` zip'leri önce yayın dizinine (`os.replace`) yazıyor, YAPI DOĞRULAMASINI
 SONRA koşuyordu. EXE'siz ya da korumasız (düz .py) bir dist ile koşu çıkış 1 + "VALIDATION: FAIL" verirken önceki GEÇERLİ
 `base-app.zip`'i EXE'siz bir zip'le EZMİŞ oluyordu. Doğru düzen: `.tmp`'ye yaz → `.tmp`'yi doğrula → YALNIZ PASS'te yerine koy.
 
-ARIZA 2 (B-9.4, ölçüldü): `scripts/make_manifest.py` yereldeki `base-app.zip`'in İÇERİĞİNE bakmadan sha'sını mühürlüyordu.
+ARIZA 2 (B-9.4, ölçüldü): `tools/release/make_manifest.py` yereldeki `base-app.zip`'in İÇERİĞİNE bakmadan sha'sını mühürlüyordu.
 guii'deki yerel `base-app.zip` 7 girdilik bir taslak (6 betik + `_app_roots.json`, EXE YOK) — acil `--rollout 0` yolunda bu
 klasörle koşulursa çıkış 0 ve canlı URL'ye EXE'siz app katmanı: taze kurulum / "Onar" / geri çağırma fail-closed düşer.
 
@@ -26,8 +26,8 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
-MAKE_MANIFEST = KOK / "scripts" / "make_manifest.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
+MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
 
 
 def _sha(p: Path) -> str:

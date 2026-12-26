@@ -13,7 +13,7 @@ HTML 5 kademede kalmış, Markdown'a eklenen senaryolar sahada HİÇ görünmüy
 sonucu sessizdi — test eden kişi listenin eksik olduğunu ANLAYAMAZ, çünkü her iki dosya da
 kendi içinde tutarlı görünür.
 
-ÇÖZÜM: tek kaynak Markdown; HTML'in `const VERI` bloğu `scripts/saha_test_html_uret.py`
+ÇÖZÜM: tek kaynak Markdown; HTML'in `const VERI` bloğu `tools/dev/saha_test_html_uret.py`
 ile üretilir. Bu kapı, üretilenle diskteki HTML'i kıyaslar.
 """
 
@@ -29,7 +29,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-BETIK = KOK / "scripts" / "saha_test_html_uret.py"
+BETIK = KOK / "tools" / "dev" / "saha_test_html_uret.py"
 MD = KOK / "docs" / "SAHA-TEST-LISTESI.md"
 HTML = KOK / "docs" / "saha-test-listesi.html"
 
@@ -59,7 +59,7 @@ def test_KRITIK_html_markdown_ile_SENKRON(uretici):
     beklenen = uretici.html_uret(HTML.read_text(encoding="utf-8"), uretici.veri_blogu(kademeler))
     assert beklenen == HTML.read_text(encoding="utf-8"), (
         "saha-test-listesi.html, SAHA-TEST-LISTESI.md ile AYRISMIS -> sahada eksik liste "
-        "kosulur ve bu SESSIZ olur. Duzeltme: python scripts/saha_test_html_uret.py"
+        "kosulur ve bu SESSIZ olur. Duzeltme: python tools/dev/saha_test_html_uret.py"
     )
 
 

@@ -34,9 +34,9 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SETUP = KOK / "scripts" / "setup_services.ps1"
-BETIK = KOK / "scripts" / "install_backend_service.ps1"
-MOSQ = KOK / "scripts" / "install_mosquitto_service.ps1"  # Y205 · S-D5.16: üçüncü okuyucu
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
+MOSQ = KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"  # Y205 · S-D5.16: üçüncü okuyucu
 PWSH = shutil.which("pwsh")
 PS51 = shutil.which("powershell")
 

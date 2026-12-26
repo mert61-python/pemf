@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""STM32 YAKMA GÜVENLİK KAPILARI — `scripts/stm_yak.py` (plan Faz 2).
+"""STM32 YAKMA GÜVENLİK KAPILARI — `tools/dev/stm_yak.py` (plan Faz 2).
 
 Yakma MCU'yu **resetler**: o an sürülen bobinler ANİDEN durur. Hasta üzerindeyken bu
 kabul edilemez. Bu yüzden betiğin ön kontrolleri pazarlığa kapalıdır ve burada
@@ -34,7 +34,7 @@ from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listes
 from utils.path_utils import kaynak_kokunu_bul
 
 KOK = kaynak_kokunu_bul(__file__)
-BETIK_DIZINI = KOK / "scripts"
+BETIK_DIZINI = KOK / "tools" / "dev"
 CEKIRDEK = KOK / "apps" / "backend" / "utils" / "stm_yakma.py"
 
 
@@ -42,10 +42,10 @@ CEKIRDEK = KOK / "apps" / "backend" / "utils" / "stm_yakma.py"
 def yak_modulu():
     """Çekirdek: `utils.stm_yakma`.
 
-    ⚠️ ÖNCEDEN `scripts/stm_yak.py`yi sınıyordu. Ölçüldü (2026-09-22): sevk edilen pakete
-    `scripts/*.py` HİÇ girmiyor (`make_base_zip.ADD_SCRIPTS` yalnız altı `.ps1`). Sahip
+    ⚠️ ÖNCEDEN `tools/dev/stm_yak.py`yi sınıyordu. Ölçüldü (2026-09-22): sevk edilen pakete
+    `tools/dev/*.py` HİÇ girmiyor (`make_base_zip.ADD_SCRIPTS` yalnız altı `.ps1`). Sahip
     kararıyla firmware güncellemesi OTOMATİK olacak, yani akış KURULU CİHAZDA koşacak —
-    mantık `scripts/` altında kalsaydı sahada hiç bulunmazdı ve kapı SEVK EDİLMEYEN kodu
+    mantık `tools/dev/` altında kalsaydı sahada hiç bulunmazdı ve kapı SEVK EDİLMEYEN kodu
     sınıyor olurdu. Çekirdek `apps/backend/utils/` altına taşındı; betik ince CLI yüzü.
     """
     return importlib.import_module("utils.stm_yakma")
@@ -248,9 +248,9 @@ def test_bootloader_alanina_DOKUNULMAZ(yak_modulu):
 
 
 def test_KRITIK_yakma_mantigi_SEVK_EDILEN_yerde():
-    """🔴 `scripts/*.py` PAKETE GİRMİYOR — mantık orada kalırsa sahada HİÇ BULUNMAZ.
+    """🔴 `tools/dev/*.py` PAKETE GİRMİYOR — mantık orada kalırsa sahada HİÇ BULUNMAZ.
 
-    Ölçüldü 2026-09-22: `build_tools/make_base_zip.ADD_SCRIPTS` yalnız ALTI `.ps1` taşıyor.
+    Ölçüldü 2026-09-22: `tools/build/make_base_zip.ADD_SCRIPTS` yalnız ALTI `.ps1` taşıyor.
     Sahip kararıyla firmware güncellemesi otomatik; akış kurulu cihazda koşacak.
     Bu kapı, mantığın `utils/` altında (bundle'lanan yer) kalmasını sabitler.
     """
@@ -259,7 +259,7 @@ def test_KRITIK_yakma_mantigi_SEVK_EDILEN_yerde():
     assert CEKIRDEK.is_file(), "çekirdek `utils/stm_yakma.py` YOK"
 
     # ADD_SCRIPTS gerçekten yalnız .ps1 mı — varsayım değil, ÖLÇÜM
-    mbz = (KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")
+    mbz = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
     agac = ast.parse(mbz)
     listeler = [
         d.value

@@ -243,7 +243,7 @@ def _sabit_oku(dosya: Path, ad: str) -> tuple[str, ...]:
 def test_envanter_yollari_model_paketi_listeleriyle_TUTARLI():
     """Envanterdeki her ağırlık, sevk edilen paketlerden birinde GERÇEKTEN olmalı.
 
-    Envanter (frozen'da build_tools yok diye) açık yazılır; bu test tek-kaynak sapmasını
+    Envanter (frozen'da tools/build yok diye) açık yazılır; bu test tek-kaynak sapmasını
     yakalar — paket listesinden çıkarılmış bir ağırlığa kapı hâlâ bakıyorsa ya da tersi.
     """
     # ⚠️ Üçüncü kategori (aşağıdaki `gomulu_kok`) dosya sistemine bakar; ağaç eksikken sevk
@@ -254,13 +254,13 @@ def test_envanter_yollari_model_paketi_listeleriyle_TUTARLI():
 
     # D5-L TUR 2 (lc6): İZLENEN derleme aracı — dosya yoksa atla (ZORUNLU kipte DÜŞ); VARKEN içe aktarılamıyorsa ürün hatasıdır,
     # ATLANMAZ. Eskiden `except Exception: pytest.skip` kırık aracı ZORUNLU kipte de sessizce atlıyordu (kapı kör).
-    capraz.atla_yoksa("build_tools/make_model_zip.py", izlenen=True)
-    sys.path.insert(0, str(_KOK / "build_tools"))
+    capraz.atla_yoksa("tools/build/make_model_zip.py", izlenen=True)
+    sys.path.insert(0, str(_KOK / "tools" / "build"))
     try:
         mmz = importlib.import_module("make_model_zip")
     except BaseException as e:  # D5-L TUR 3 (c7): içe aktarmada `sys.exit` (SystemExit) da teşhisli düşer, çöküş değil
         pytest.fail(
-            f"İZLENEN build_tools/make_model_zip.py içe aktarılamadı ({type(e).__name__}: {e}) — "
+            f"İZLENEN tools/build/make_model_zip.py içe aktarılamadı ({type(e).__name__}: {e}) — "
             "paket listeleri okunamıyor; atlamak envanter ↔ paket tutarlılık kapısını kör ederdi"
         )
 
@@ -272,7 +272,7 @@ def test_envanter_yollari_model_paketi_listeleriyle_TUTARLI():
 
     # ⚠️ `make_base_zip` IMPORT EDİLMEZ: modül seviyesinde frozen build arayıp `sys.exit` ediyor
     # (ölçüldü — testi kendi ortam kontrolüyle düşürüyordu). Sabit AST ile okunur.
-    cekirdek_onekler = _sabit_oku(_KOK / "build_tools" / "make_base_zip.py", "CORE_MODELS")
+    cekirdek_onekler = _sabit_oku(_KOK / "tools" / "build" / "make_base_zip.py", "CORE_MODELS")
     cekirdek_onekler = tuple(p.replace("pemf_backend/_internal/ai_models/", "") for p in cekirdek_onekler)
 
     # ÜÇÜNCÜ kategori: EXE'ye GÖMÜLÜ küçük modeller (profil paketinde değil, çekirdekte de değil;

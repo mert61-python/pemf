@@ -172,7 +172,7 @@ def test_graceful_shutdown_nssm_butcesine_sigiyor():
     # olmayan bir marjı doğruluyordu. Artık İKİSİ DE kaynaktan okunuyor — kopya sürüklenemez.
     toplam = bs._GRACEFUL_SHUTDOWN_TIMEOUT_S + bs._SAFE_STOP_BUDGET_S
 
-    ps1 = Path(__file__).resolve().parent.parent / "scripts" / "setup_services.ps1"
+    ps1 = Path(__file__).resolve().parent.parent / "backend" / "server" / "scripts" / "setup_services.ps1"
     assert ps1.exists(), f"setup_services.ps1 yok: {ps1}"
     # YORUM satirlarini ele: dosyada aciklama olarak "AppStopMethodConsole 15s" gecıyor ve
     # naif bir regex onu yakalayip 15 ms sanıyordu (ilk yazimda tam olarak bu oldu).

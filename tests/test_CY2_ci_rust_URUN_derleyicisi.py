@@ -6,7 +6,7 @@ derlendiği rustc ile koşar.
 satır eşlemesi else'siz `if` / `if let`in örtük kolunu, `?` hata kolunu ve çağrılmayan kapanım tanımı satırını AYRI sayar → AYNI kod
 GitHub'da %95,87, yerelde %96,23 idi (Y345-1'in "koşucu tabanı" aslında DERLEYİCİ farkıydı; 1.100.1 yan yana kurulup aynı koşum
 takımıyla ölçülünce yerel = GitHub ±2 satır). Kayan `stable` her yeni Rust sürümünde kapsamı kod değişmeden kaydırıp CI'ı kırmızıya
-çevirebilirdi. Sözleşme: `scripts/ci_sozlesmesi.json` `urun_rust` = tests.yml launcher işinin AÇIK derleyici sürümü (tam SHA'lı eylem)
+çevirebilirdi. Sözleşme: `tools/ci/ci_sozlesmesi.json` `urun_rust` = tests.yml launcher işinin AÇIK derleyici sürümü (tam SHA'lı eylem)
 → GitHub ölçümü = yerel ölçüm = sahaya giden derleme; başlatıcı kapsam tabanı TEK değer (`ci_satir` = `satir`, CY2 c).
 Ürünün kendi derleyicisi (yayın makinesi; `launcher.yml`) bu kapının konusu DEĞİL — CI ürüne uydurulur; yükseltme AYRI karar.
 """
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-SOZ = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+SOZ = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
 TESTS = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
 TABAN = json.loads((KOK / "tests" / "kapsam_tabani.json").read_text(encoding="utf-8"))["paketler"]["baslatici_cargo"]
 _ADIM = re.compile(
@@ -35,7 +35,7 @@ def _launcher_isi() -> str:
 def test_KRITIK_sozlesmede_URUN_rust_TAM_surum():
     v = SOZ.get("urun_rust")
     assert v and re.fullmatch(r"\d+\.\d+\.\d+", v), (
-        f"scripts/ci_sozlesmesi.json `urun_rust` yok ya da tam sürüm değil: {v!r}"
+        f"tools/ci/ci_sozlesmesi.json `urun_rust` yok ya da tam sürüm değil: {v!r}"
     )
 
 

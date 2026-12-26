@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """URUN SENARYO TAKIMI kendi kapisi (2026-09-17).
 
-`scripts/urun_senaryolari.py` sevk edilen EXE'yi calistirip olcer; CI'da EXE YOKTUR, bu
+`tools/dev/urun_senaryolari.py` sevk edilen EXE'yi calistirip olcer; CI'da EXE YOKTUR, bu
 yuzden BU dosya senaryolari KOSTURMAZ. Koruduğu sey baska: takimin GUVENILIR kalmasi.
 
 ⚠️ NEDEN GEREKLI. Bir olcum takimi sessizce degersizlesebilir ve bunu kimse fark etmez:
@@ -29,7 +29,7 @@ import ast
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "urun_senaryolari.py"
+BETIK = KOK / "tools" / "dev" / "urun_senaryolari.py"
 
 #: ⚠️ BU SAYAC BIR KEZ ISIRMADI. Ilk yazimda 48'di ama TUM `kayit(...)` cagrilarini sayiyordu;
 #: oysa besi OLCUM DEGIL, "backend acilamadi" hata yolu. Gercek senaryo 48, toplam kod 53 ->
@@ -71,7 +71,7 @@ def _senaryo_kodlari() -> list[str]:
 
 def test_KRITIK_betik_yerinde():
     assert BETIK.exists(), (
-        "scripts/urun_senaryolari.py YOK -> urun-seviyesi dogrulama kayboldu. Suit yesilken "
+        "tools/dev/urun_senaryolari.py YOK -> urun-seviyesi dogrulama kayboldu. Suit yesilken "
         "urunun hasta gecmisini kaybettigi 2026-09-13 sinifi bir daha olculemez."
     )
 

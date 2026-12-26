@@ -25,7 +25,7 @@ PAKET BOYUNU backend'in PAKETLEDIGI genislik/boyla (`utils.stm32_transport.STM_P
 `STM_PAKET_BOYU`) karsilastirir (D1.103 · B-1.20: yalniz kanal sayisina bakmak 7 kanalli ama 120 baytlik
 firmware'i "uyumlu" sayiyordu — o firmware her paketi NACK'ler).
 
-⚠️ TEK KAYNAK: desen eskiden `scripts/stm_firmware_kimligi.py` icindeydi. KOPYALANMADI —
+⚠️ TEK KAYNAK: desen eskiden `tools/dev/stm_firmware_kimligi.py` icindeydi. KOPYALANMADI —
 o betik artik BURADAN import eder. (Bu depoda ayni deseni iki yere yazmanin bedeli olculdu:
 `_DB_ERROR` demetleri iki DB modulunde sessizce AYRISMISTI.)
 
@@ -291,7 +291,7 @@ def uyum_karari(
             f"STM_NACK: CRC)"
             + (f"; kartin kimligi: {kimlik.ham}" if kimlik is not None else "")
             + ". Karttaki firmware farkli paket boyu bekliyor (or. 120 baytlik eski saha imaji). HICBIR bobin calismaz. "
-            "Yapilacak: kart bu surumun firmware'i ile yakilmali (scripts/stm_yak.py, kullanim: scripts/README.md — "
+            "Yapilacak: kart bu surumun firmware'i ile yakilmali (tools/dev/stm_yak.py, kullanim: tools/README.md — "
             "dogrulama: el sikismada STM_OK, CRC NACK yok).",
             UYUM_KODU_PAKET,
         )
@@ -316,14 +316,14 @@ def uyum_karari(
             "Kartin firmware kimligi OKUNAMADI: kart resetlenmeden baglandi (STM_READY gorulmedi; el sikisma sifir-duty "
             "yoklamasina STM_OK ile tamamlandi). Uyum DOGRULANAMADI — seans engellenmez; kart paketleri reddederse sistematik "
             "red seansi durdurur. Kimligi okutmak icin kartin RESET dugmesine basin ya da backend kapaliyken python "
-            "scripts/stm_firmware_kimligi.py calistirin.",
+            "tools/dev/stm_firmware_kimligi.py calistirin.",
             UYUM_KODU_KIMLIK,
         )
     if dogrulanamadi:
         return (
             None,
             "Kart el sikisma dogrulamasina yanit vermedi (kimlik sorgusu yaniti, STM_OK ya da NACK yok) — uyum DOGRULANAMADI. "
-            "Kartin RESET dugmesine basin ya da backend kapaliyken python scripts/stm_firmware_kimligi.py calistirin.",
+            "Kartin RESET dugmesine basin ya da backend kapaliyken python tools/dev/stm_firmware_kimligi.py calistirin.",
             UYUM_KODU_KIMLIK,
         )
     return None, "", None
@@ -401,7 +401,7 @@ def uyum_denetle(
     if kimlik is None:
         return None, (
             "Kartin firmware kimligi OKUNAMADI (STM_READY satiri taninmadi). Eski ya da "
-            "yabanci bir firmware olabilir. Dogrulama: python scripts/stm_firmware_kimligi.py"
+            "yabanci bir firmware olabilir. Dogrulama: python tools/dev/stm_firmware_kimligi.py"
         )
     if paket_boyu is None:
         from utils.stm32_transport import STM_PAKET_BOYU  # tembel: katman dongusu yok, cagiran boyu verebilir
@@ -413,7 +413,7 @@ def uyum_denetle(
             f"Kart {kimlik.kanal} kanalli firmware kosuyor ({kimlik.surum}), uygulama "
             f"{paket_kanal} kanalli paket gonderiyor. Paket genisligi birebir olmak ZORUNDA — "
             f"aksi halde firmware her paketi NACK'ler ve HICBIR bobin calismaz. "
-            f"Yapilacak: STM'i bu surumun firmware'i ile yeniden yakin (scripts/stm_yak.py, kullanim: scripts/README.md)."
+            f"Yapilacak: STM'i bu surumun firmware'i ile yeniden yakin (tools/dev/stm_yak.py, kullanim: tools/README.md)."
         )
     if kimlik.paket_boyu is not None:
         # Y68 (TD1): kart paket boyunu BEYAN ETTI (banner `pkt=` ya da kimlik sorgusu) → kesin karar.
@@ -422,14 +422,14 @@ def uyum_denetle(
         return False, (
             f"Kart {fw_boyu} baytlik paket bekledigini bildiriyor ({kimlik.surum}, proto={kimlik.protokol}), uygulama "
             f"{paket_boyu} baytlik paket gonderiyor. Paket boyu birebir olmak ZORUNDA — aksi halde firmware her paketi "
-            f"NACK'ler ve HICBIR bobin calismaz. Yapilacak: STM'i bu surumun firmware'i ile yeniden yakin (scripts/stm_yak.py, kullanim: scripts/README.md)."
+            f"NACK'ler ve HICBIR bobin calismaz. Yapilacak: STM'i bu surumun firmware'i ile yeniden yakin (tools/dev/stm_yak.py, kullanim: tools/README.md)."
         )
     if fw_boyu != paket_boyu:
         return False, (
             f"Kart {kimlik.kanal} kanalli ama {fw_boyu} baytlik paket bekleyen ESKI bir firmware kosuyor "
             f"({kimlik.surum}; banner'da surus kipi alani 'uni=' YOK — 2026-09-10/11 surumu), uygulama {paket_boyu} "
             f"baytlik paket gonderiyor. Paket boyu birebir olmak ZORUNDA — aksi halde firmware her paketi NACK'ler ve "
-            f"HICBIR bobin calismaz. Yapilacak: STM'i bu surumun firmware'i ile yeniden yakin (scripts/stm_yak.py, kullanim: scripts/README.md)."
+            f"HICBIR bobin calismaz. Yapilacak: STM'i bu surumun firmware'i ile yeniden yakin (tools/dev/stm_yak.py, kullanim: tools/README.md)."
         )
     if kimlik.maske is not None:
         # ⚠️ TD1 (tezgâh 2026-10-14 ÖLÇTÜ, A1): `uni=` basan ama `pkt=` basmayan banner 120 baytlik (e2b63a5…a280fa4,

@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * I18N-P · KRİTİK (GÜVENLİK) ANAHTARLAR — `i18n/kritik-anahtarlar.json`'daki her arayüz anahtarı İKİ dilde sınanır:
+ * I18N-P · KRİTİK (GÜVENLİK) ANAHTARLAR — `tools/i18n/kritik-anahtarlar.json`'daki her arayüz anahtarı İKİ dilde sınanır:
  *   · TR ve EN katalogda DOLU; yer tutucu kümesi AYNI (çevirmen `{{ad}}`'ı düşürüp eylemi kaybettirmesin);
  *   · EN, TR'nin kopyası DEĞİL (çevrilmemiş kritik metin sessizce geçmesin);
  *   · kaynak dosya anahtarı GERÇEKTEN kullanıyor (metin ekrana ulaşıyor);
@@ -15,7 +15,7 @@ import { EN, TR, kullanilanAnahtarlar } from "@/i18n/__tests__/kaynakMetni";
 
 const KOK = join(__dirname, "..", "..", "..", "..", "..");
 type Kayit = { yuzey: string; anahtar: string; tur: string; kaynak: string };
-const liste = (JSON.parse(readFileSync(join(KOK, "i18n", "kritik-anahtarlar.json"), "utf8")) as { anahtarlar: Kayit[] }).anahtarlar.filter(
+const liste = (JSON.parse(readFileSync(join(KOK, "tools/i18n", "kritik-anahtarlar.json"), "utf8")) as { anahtarlar: Kayit[] }).anahtarlar.filter(
   (k) => k.yuzey === "arayuz",
 );
 

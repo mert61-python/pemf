@@ -1,5 +1,5 @@
 {
- "aciklama": "CT1 c (istem 66 · Y324): CI'da ATLANMASINA izin verilen testler. Yalnız iki sınıf: Y = yalnız yayın makinesinde bulunan eser (CI'da gerekçeli atlar; test `yalniz_yayin_makinesi` işaretli, Y30'da `PEMF_YAYIN_MAKINESI=1` ile atlarsa KIRMIZI) · P = platform / ortam (CI koşucusunda var olamaz). Model / test girdisi (M) ve diğer (D) GİREMEZ — kapı: `scripts/ci_atlanan_kapisi.py` (CI'da defterde olmayan atlama, M / D kaydı, bayat kayıt KIRMIZI). Kimlik = junit `classname::name`.",
+ "aciklama": "CT1 c (istem 66 · Y324): CI'da ATLANMASINA izin verilen testler. Yalnız iki sınıf: Y = yalnız yayın makinesinde bulunan eser (CI'da gerekçeli atlar; test `yalniz_yayin_makinesi` işaretli, Y30'da `PEMF_YAYIN_MAKINESI=1` ile atlarsa KIRMIZI) · P = platform / ortam (CI koşucusunda var olamaz). Model / test girdisi (M) ve diğer (D) GİREMEZ — kapı: `tools/ci/ci_atlanan_kapisi.py` (CI'da defterde olmayan atlama, M / D kaydı, bayat kayıt KIRMIZI). Kimlik = junit `classname::name`.",
  "kayitlar": [
   {
    "test": "tests.test_ag_yalitimi::test_SONDA_provizyon_yolunda_dosya_uretir",
@@ -132,7 +132,7 @@
   {
    "test": "tests.test_CT2b_ci_python_URUN_yamasi::test_KRITIK_sevk_agacinin_python_DLLi_SOZLESMEYLE_AYNI",
    "sinif": "Y",
-   "gerekce": "Sevk ağacı (`PEMF_BUILD\\dist\\PEMF_Backend`, `build_backend_exe.ps1` çıktısı) yalnız yayın makinesinde; Y30 betiği `PEMF_SEVK_AGACI`'nı verir — ürünün gönderdiği python310.dll yaması CI sözleşmesiyle (scripts/ci_sozlesmesi.json urun_python) AYNI olmalı."
+   "gerekce": "Sevk ağacı (`PEMF_BUILD\\dist\\PEMF_Backend`, `build_backend_exe.ps1` çıktısı) yalnız yayın makinesinde; Y30 betiği `PEMF_SEVK_AGACI`'nı verir — ürünün gönderdiği python310.dll yaması CI sözleşmesiyle (tools/ci/ci_sozlesmesi.json urun_python) AYNI olmalı."
   },
   {
    "test": "tests.test_OF1c_stflash_ACIK_LISANSLI_yakici_SECIM_ve_AKIS_Y347::test_KRITIK_OF1c_GERCEK_st_flash_surum_ve_STLINK_YOK_hata_yolu",

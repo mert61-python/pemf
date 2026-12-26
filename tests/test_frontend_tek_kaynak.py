@@ -74,9 +74,9 @@ def test_KRITIK_ikinci_arayuz_kaynagi_YOK():
 @pytest.mark.parametrize(
     "yol,desen,aciklama",
     [
-        ("build_tools/build_installer.ps1", r'\$FrontendDir\s*=\s*Join-Path\s+\$ProjectRoot\s+"([^"]+)"', "installer"),
+        ("tools/build/build_installer.ps1", r'\$FrontendDir\s*=\s*Join-Path\s+\$ProjectRoot\s+"([^"]+)"', "installer"),
         (
-            "build_tools/PEMF_Backend_onedir.spec",
+            "tools/build/PEMF_Backend_onedir.spec",
             r"frontend_dir\s*=\s*os\.path\.join\(project_path,\s*'([^']+)'",
             "onedir spec",
         ),
@@ -98,7 +98,7 @@ def test_KRITIK_build_backend_exe_PfDir_TEK_kaynagi_gosterir_D5_60():
     """D5.60 (B-10.238): CANLI yayın yolu (`build_backend_exe.ps1` → web export → `frontend/dist` → EXE) kapı dışıydı — `$PfDir`
     `frontend` yapılınca betiği anan 46 test dosyası YEŞİL kalıyordu (paket eski arayüzü taşırdı). Satır başına çıpalı (yorum
     satırı sayılmaz) ve HER atama aynı kaynağı göstermeli (ikinci bir `$PfDir = …` ataması ilkini gölgeleyemez)."""
-    metin = (_KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
+    metin = (_KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
     atamalar = re.findall(r'^[ \t]*\$PfDir\s*=\s*Join-Path\s+\$GuiRoot\s+"([^"]+)"', metin, re.M)
     assert atamalar, (
         "build_backend_exe.ps1'de `$PfDir = Join-Path $GuiRoot \"…\"` ataması yok — web export kaynağı ölçülemiyor"
@@ -132,7 +132,7 @@ def test_paket_ICI_yolu_frontend_dist_OLARAK_KALIR():
     durumuna düşürürdü — kaynak yolu düzeltirken kolayca yapılabilecek bir hata.
     """
     for spec in ("PEMF_Backend_onedir.spec",):
-        metin = (_KOK / "build_tools" / spec).read_text(encoding="utf-8")
+        metin = (_KOK / "tools" / "build" / spec).read_text(encoding="utf-8")
         # C0 (PLAN-C §b C0-2): hedef TEK tablodan (`utils/paket_yollari.FRONTEND_DIST`) — biçim sabit, DEĞER 'frontend/dist' kalmalı.
         from utils import paket_yollari
 

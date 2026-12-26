@@ -89,7 +89,7 @@ def test_KRITIK_acilisi_BLOKLAMAZ(bs, monkeypatch, caplog):
 
     monkeypatch.setattr(_t, "Thread", _SahteThread)
     monkeypatch.setattr(bs, "_oturum_var_mi", lambda: True)
-    monkeypatch.setattr(bs, "_hotspot_betigi", lambda: KOK / "scripts" / "start_hotspot.ps1")
+    monkeypatch.setattr(bs, "_hotspot_betigi", lambda: KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1")
     monkeypatch.delenv("PEMF_HOTSPOT", raising=False)
 
     import logging
@@ -177,12 +177,12 @@ def test_KRITIK_SSID_parola_BACKENDDE_GECILMEZ(bs):
 
 def test_betik_paketle_BIRLIKTE_gidiyor():
     """`start_hotspot.ps1` app katmanında olmalı; yoksa frozen kurulumda bulunamaz."""
-    mbz = (KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")
+    mbz = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
     assert "start_hotspot.ps1" in mbz, "betik pakete girmiyor → kurulumda bulunamaz"
 
 
 def test_betik_SSID_i_hala_tasiyor():
-    p = KOK / "scripts" / "start_hotspot.ps1"
+    p = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
     s = p.read_text(encoding="utf-8", errors="replace")
     assert "PEMF-Gateway" in s, "SSID kaynaktan kaybolmus"
 

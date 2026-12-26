@@ -2,7 +2,7 @@
 """R4-D.9 (2.4.2 bağımsız incelemesi, DÜŞÜK; istem 136 G1 — G0 önerisi K7) — 2.4.2'nin yeni güvenlik iletileri K-5 kritik listesinde.
 
 ÖLÇÜLEN KÖRLÜK (`ZINCIR\\R242\\r4\\bulgular\\D.md` R4-D.9): AI Pro "kayıp duraklatması / Sürdür" iletileri ve plaka ızgarası engeli kritik listede
-(`i18n/kritik-anahtarlar.json`) YOKTU; kardeşleri (`sahipDegil*`, `seansSurerkenHedef`, `odak.engel.*`, `durdurulamadi`) listede → K-5 bu
+(`tools/i18n/kritik-anahtarlar.json`) YOKTU; kardeşleri (`sahipDegil*`, `seansSurerkenHedef`, `odak.engel.*`, `durdurulamadi`) listede → K-5 bu
 metinlerin iki dilde dolu kalmasını kilitlemiyordu (bugün metinler doğru — etki yalnız kapı). Bu kapı listeyi + her anahtarın İKİ katalogda
 dolu olduğunu sınar (K-5'in kendisi listedekileri sınar; liste eksikse K-5 kör).
 """
@@ -35,7 +35,7 @@ KATALOG = {
 
 
 def _liste() -> list[dict]:
-    return json.loads((KOK / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))["anahtarlar"]
+    return json.loads((KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))["anahtarlar"]
 
 
 def _deger(yuzey: str, dil: str, anahtar: str) -> str | None:

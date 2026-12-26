@@ -25,8 +25,8 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_backend_service.ps1"
-SETUP = KOK / "scripts" / "setup_services.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 DEVICE_ENV = KOK / "infra" / "deploy" / "device.env"
 _PWSH = shutil.which("pwsh")
 
@@ -85,7 +85,7 @@ foreach ($f in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Lan
     if (Saf $f) { . ([ScriptBlock]::Create($f.Extent.Text)) } else { [void]$izinli.Remove($f.Name) }
 }
 # 2) Sahte kökler (korunan değişkenlere betik içinde atama yapılmaz).
-$GuiRoot = $Depo; $ScriptDir = Join-Path $Depo 'scripts'; $AppDir = Join-Path $Kok 'dist'
+$GuiRoot = $Depo; $ScriptDir = Join-Path $Depo 'backend\server\scripts'; $AppDir = Join-Path $Kok 'dist'
 $ExePath = Join-Path $AppDir 'PEMF_Backend.exe'; $SvcBinary = $ExePath; $UsingExe = $true; $Mode = 'device'
 $EnableTunnel = [switch]($Senaryo -eq 'tunel'); $RequireAuth = [switch]$false
 $korunan = 'GuiRoot', 'ScriptDir', 'AppDir', 'ExePath', 'SvcBinary', 'UsingExe', 'Mode', 'EnableTunnel', 'RequireAuth', 'BackendFile', 'FirewallProgram'
@@ -210,7 +210,7 @@ def test_KARSIT_EnableTunnel_ile_tunel_ACIK_ve_kimlik_ZORUNLU_D273(tmp_path):
 
 def test_KRITIK_profil_YOKSA_servise_DOKUNMADAN_durur_D273(tmp_path):
     sahte_depo = tmp_path / "depo_yok"
-    (sahte_depo / "scripts").mkdir(parents=True)
+    (sahte_depo / "backend" / "server" / "scripts").mkdir(parents=True)
     s = _kos(tmp_path, "varsayilan", depo=sahte_depo)
     assert not s["ortam"], f"profil yokken ortam kuruldu (şifrelemesiz kurulum): {s['ortam']}"
     assert 0 <= s["koruma"] < s["ilk_nssm"], (

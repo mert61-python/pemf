@@ -23,8 +23,8 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "build_tools"))
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "build"))
+sys.path.insert(0, str(KOK / "tools" / "release"))
 import kart_tutarlilik_kapisi as kk  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402
 from test_OF1b_yakici_PAKETLEME_make_base_zip import _ICERIK, _kaynak_ve_liste, _paketle  # noqa: E402
@@ -37,7 +37,7 @@ def _stlink_listesi_DOGRULANMAMIS(tmp_path_factory):
     `test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py`'de (make_base_zip DOGRULANMIS / DOGRULANMAMIS + KAPI_TABLOSU). Liste DOĞRULANMAMIŞ
     kopyaya sabitlenir (alt süreç make_base_zip de `os.environ`'dan alır) → bu testler depodaki bayrağa bağlı kalmaz. `monkeypatch` YOK:
     ortam elle kaydedilip geri yüklenir (autouse + monkeypatch yıkım sırası dersi)."""
-    veri = json.loads((KOK / "build_tools" / "stlink_dosyalari.json").read_text(encoding="utf-8"))
+    veri = json.loads((KOK / "tools" / "build" / "stlink_dosyalari.json").read_text(encoding="utf-8"))
     veri["tezgah_dogrulamasi"] = {
         "dogrulandi": False,
         "neden": "test: doğrulanmamış liste (bu dosyanın konusu st-flash değil)",

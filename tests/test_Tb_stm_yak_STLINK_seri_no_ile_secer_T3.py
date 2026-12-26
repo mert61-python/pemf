@@ -164,7 +164,7 @@ def test_KRITIK_secilemezse_hicbir_komut_YOK(ortamlar, tmp_path, sn_ler, liste_r
 
 
 def _cli(argv):
-    p = KOK / "scripts" / "stm_yak.py"
+    p = KOK / "tools" / "dev" / "stm_yak.py"
     spec = importlib.util.spec_from_file_location("_stm_yak_tb", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

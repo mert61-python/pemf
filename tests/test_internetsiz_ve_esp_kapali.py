@@ -548,9 +548,18 @@ def test_KRITIK_DAVRANIS_lifespan_PEMF_SIMULATE_YAZMAZ_sim_BASLATMAZ_D5_58(monke
 
 #: D5.58 TUR 3b (çürütme 3 a5 / a5b): AST kolu yalnız `apps/backend/**`'u tarıyordu — backend'in ÇALIŞMA ANINDA içe aktardığı depo
 #: kökü modülleri (`pemf_gui/config.py`: `database/patient_database.py` onu modül düzeyinde içe aktarır; `ai_hub`, `ai_service`,
-#: `build_tools` PyInstaller kancaları …) kapsam DIŞIYDI. Geliştirme ağaçları hariç: çalışma anında backend'e GİRMEZLER; sim'i
-#: kendi başlattıkları backend alt sürecine env ile verirler (`tools/e2e_ortam.py`, `scripts/urun_senaryolari.py`).
-_GELISTIRME_AGACLARI = ("tests/", "tools/", "scripts/", "training_archive/")
+#: PyInstaller kancaları …) kapsam DIŞIYDI. Geliştirme ağaçları hariç: çalışma anında backend'e GİRMEZLER; sim'i
+#: kendi başlattıkları backend alt sürecine env ile verirler (`tools/dev/e2e_ortam.py`, `tools/dev/urun_senaryolari.py`).
+#: C5: `tools/build/` hariç tutulmaz (eski `build_tools/` de taranıyordu); `tools/kurtarma.py` + `tools/destek_paketi.py` ÜRÜN (EXE bayrakları).
+_GELISTIRME_AGACLARI = (
+    "tests/",
+    "tools/dev/",
+    "tools/ci/",
+    "tools/i18n/",
+    "tools/release/",
+    "tools/python/",
+    "training_archive/",
+)
 
 
 def _izlenen_calisma_agaci_py() -> list[Path]:

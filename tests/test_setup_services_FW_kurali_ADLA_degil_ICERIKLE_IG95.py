@@ -26,7 +26,7 @@ from pathlib import Path
 import capraz
 
 KOK = Path(__file__).resolve().parents[1]
-SETUP = KOK / "scripts" / "setup_services.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 PWSH = shutil.which("pwsh")
 EXE = r"C:\PEMF\runtime\PEMF_Backend\PEMF_Backend.exe"
 

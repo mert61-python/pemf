@@ -30,9 +30,9 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Wi
 
 def _ayna(tmp: Path) -> Path:
     kok = tmp / "ayna"
-    (kok / "build_tools").mkdir(parents=True)
+    (kok / "tools" / "build").mkdir(parents=True)
     for ad in ("__init__.py", "make_model_zip.py", "PEMF_Backend_onedir.spec", "dema_iddia_denetimi.py"):
-        shutil.copy2(KOK / "build_tools" / ad, kok / "build_tools" / ad)
+        shutil.copy2(KOK / "tools" / "build" / ad, kok / "tools" / "build" / ad)
     shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
     (kok / "assets" / "models").mkdir(parents=True)
     shutil.copy2(
@@ -49,7 +49,7 @@ def _kos(kok: Path, tmp: Path) -> tuple[subprocess.CompletedProcess, list]:
     (tmp / "surucu.py").write_text(d427._SURUCU, encoding="utf-8")
     cikti = tmp / "c.json"
     p = subprocess.run(
-        [sys.executable, str(tmp / "surucu.py"), str(kok / "build_tools" / "PEMF_Backend_onedir.spec"), str(cikti)],
+        [sys.executable, str(tmp / "surucu.py"), str(kok / "tools" / "build" / "PEMF_Backend_onedir.spec"), str(cikti)],
         cwd=str(kok),
         capture_output=True,
         text=True,
@@ -109,7 +109,7 @@ def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_p
         (kok / rel / "index.html").write_text("<html></html>", encoding="utf-8")
     dema = kok / "dema-terapi-simülatörü" / "dist"
     dema.mkdir(parents=True)
-    from build_tools.dema_iddia_denetimi import ZORUNLU_ETIKET
+    from tools.build.dema_iddia_denetimi import ZORUNLU_ETIKET
 
     (dema / "index.html").write_text(
         f"<title>DEMA Simülatörü — tanıtım/eğitim amaçlıdır, {ZORUNLU_ETIKET}</title>", encoding="utf-8"
@@ -145,7 +145,7 @@ def test_KRITIK_kaynak_TASININCA_paket_hedefi_DEGISMEZ(tmp_path):
     yeni = kok / "backend" / "ai" / "src" / "ai_hub_kaynak"
     yeni.parent.mkdir(parents=True)
     shutil.move(str(kok / "ai_hub"), str(yeni))
-    sozlesme = kok / "build_tools" / "paket_sozlesmesi.py"
+    sozlesme = kok / "tools" / "build" / "paket_sozlesmesi.py"
     metin = sozlesme.read_text(encoding="utf-8")
     assert metin.count('KORUMALI_KAYNAK = "ai_hub"') == 1
     sozlesme.write_text(

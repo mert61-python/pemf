@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5.13 (B-9.10) — `build_tools/sync_versions.ps1 -Check` hedef dosyası OLMAYAN kanalı SORUN sayar (çıkış ≠ 0).
+"""D5.13 (B-9.10) — `tools/build/sync_versions.ps1 -Check` hedef dosyası OLMAYAN kanalı SORUN sayar (çıkış ≠ 0).
 
 ARIZA (ölçüldü, HEAD 5bc99be1): `Set-Value` hedef dosya yoksa `[ATLA] … dosya yok` yazıp `return` ediyordu — `$sorun`
 artmıyordu. `-Check` ("CI için") bu yüzden bir kanalın hedefi (ör. `launcher/app/tauri.conf.json`) kaybolsa / yeniden adlansa
@@ -39,7 +39,7 @@ pytestmark = pytest.mark.skipif((PWSH is None) and not capraz.ZORUNLU, reason="p
 
 def _agac(tmp: Path) -> Path:
     kok = tmp / "agac"
-    for rel in ("build_tools/sync_versions.ps1", "versions.json", *HEDEFLER):
+    for rel in ("tools/build/sync_versions.ps1", "versions.json", *HEDEFLER):
         hedef = kok / rel
         hedef.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / rel, hedef)
@@ -55,7 +55,7 @@ def _check(kok: Path) -> subprocess.CompletedProcess:
             "-ExecutionPolicy",
             "Bypass",
             "-File",
-            str(kok / "build_tools" / "sync_versions.ps1"),
+            str(kok / "tools" / "build" / "sync_versions.ps1"),
             "-Check",
         ],
         capture_output=True,

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-21 (Y596 · erken inceleme A:G5-K2 PLT-3, DÜŞÜK) — kurtarma kodu bandının "Sonra hatırlat" erişilebilirlik etiketi TR'de "bu açılışta
- * gizler" diyor, EN'de "for this session" diyordu. Terim sözlüğünde (i18n/terimler.json, K-4) Session = SEANS (tedavi seansı); "uygulamanın bu
+ * gizler" diyor, EN'de "for this session" diyordu. Terim sözlüğünde (tools/i18n/terimler.json, K-4) Session = SEANS (tedavi seansı); "uygulamanın bu
  * açılışı" anlamında "session" demek kullanıcıya "bu tedavi seansında" diye okunur.
  * KALICI KAPI: A'nın `bant.json` `kurtarma.*` bölümünde TR metni "seans" demiyorsa EN metni "session" DEMEZ.
  */

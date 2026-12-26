@@ -27,7 +27,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'api/**/*.ts', 'scripts/**/*.mjs'],
       exclude: ['**/__tests__/**', '**/*.test.*', '**/*.d.ts'],
-      // CT1 f: lcov → fark kapsamı kapısı (scripts/fark_kapsami.py). Eşik = TABAN (tests/kapsam_tabani.json; yalnız yukarı).
+      // CT1 f: lcov → fark kapsamı kapısı (tools/ci/fark_kapsami.py). Eşik = TABAN (tests/kapsam_tabani.json; yalnız yukarı).
       reporter: ['text-summary', 'json-summary', 'lcov'],
       thresholds: {
         lines: KAPSAM_TABANI.satir,

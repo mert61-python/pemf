@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """CT2 d (istem 66 · Y326 katman 7) — GÖRÜNÜRLÜK: junit özeti iş sayfasında, kapsam raporu eser, dal / commit başına TEK özet.
 
-`scripts/ci_junit_ozet.py` (üçüncü parti eylem YOK): junit → sayılar + kırmızılar + atlananlar (neden · defter sınıfı); kart ikilisi
+`tools/ci/ci_junit_ozet.py` (üçüncü parti eylem YOK): junit → sayılar + kırmızılar + atlananlar (neden · defter sınıfı); kart ikilisi
 boyutu; `toJSON(needs)` → iş tablosu (kırmızı varsa çıkış 1). İş akışı: özet / eser adımları `if: always()` (kırmızıda da).
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_junit_ozet_ct2d", KOK / "scripts" / "ci_junit_ozet.py")
+_spec = importlib.util.spec_from_file_location("ci_junit_ozet_ct2d", KOK / "tools" / "ci" / "ci_junit_ozet.py")
 oz = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(oz)
 
@@ -69,7 +69,7 @@ def _isler() -> dict:
 
 def test_KRITIK_is_akisinda_ozet_ve_ESER_adimlari_kirmizida_da_kosar():
     b = _isler()["backend"]["steps"]
-    oz_ = [s for s in b if "scripts/ci_junit_ozet.py pytest-junit.xml" in str(s.get("run", ""))]
+    oz_ = [s for s in b if "tools/ci/ci_junit_ozet.py pytest-junit.xml" in str(s.get("run", ""))]
     assert oz_ and oz_[0]["if"] == "always()" and "$GITHUB_STEP_SUMMARY" in oz_[0]["run"]
     eser = [s for s in b if "coverage.json" in str((s.get("with") or {}).get("path", ""))]
     assert eser and eser[0]["if"] == "always()", "kapsam raporu eser olarak (kırmızıda da) yüklenmiyor"

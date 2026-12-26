@@ -2,8 +2,8 @@
 # Author: mertaygn, cglrgrkn
 """KAYNAK ŞİFRELEME — kripto ilkeleri (2026-08-06).
 
-⚠️ NEDEN `utils/` ALTINDA: frozen EXE `utils` paketini bundle'lar, `build_tools`'u ETMEZ.
-Çözücü sahada çalışacağı için ilkeler burada durmalı; `build_tools/source_crypto.py` yalnız
+⚠️ NEDEN `utils/` ALTINDA: frozen EXE `utils` paketini bundle'lar, `tools/build`'i ETMEZ.
+Çözücü sahada çalışacağı için ilkeler burada durmalı; `tools/build/source_crypto.py` yalnız
 buradan yeniden dışa aktarır (build tarafı aynı kodu kullanır → şifreleme/çözme AYNI algoritma).
 
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
@@ -55,7 +55,7 @@ def decrypt_bytes(blob: bytes, password: str) -> bytes:
 def read_password() -> str:
     """Parolayı çöz. SIRA: ortam değişkeni → gömülü parola modülü.
 
-    Sahip parolayı `build_tools/_static_password.py` içine statik yazar; PyInstaller spec'i
+    Sahip parolayı `tools/build/_static_password.py` içine statik yazar; PyInstaller spec'i
     onu frozen EXE'ye `_internal/_static_password.py` olarak gömer (bkz. PEMF_Backend_onedir.spec).
     Parola yoksa boş döner → şifreleme uygulanmamış build demektir, yükleyici devre dışı kalır.
     """
@@ -64,9 +64,9 @@ def read_password() -> str:
         return env
     # SIRA ÖNEMLİ: frozen EXE'de parola `_internal/_static_password.py` olarak durur (spec onu
     # kök seviyeye koyar) → `_static_password` ilk denenir. Kaynaktan çalışırken
-    # `build_tools._static_password` bulunur. `pemf_source_key` ileride farklı bir paketleme
+    # `tools.build._static_password` bulunur. `pemf_source_key` ileride farklı bir paketleme
     # kullanılırsa diye korunur.
-    for modul in ("_static_password", "build_tools._static_password", "pemf_source_key"):
+    for modul in ("_static_password", "tools.build._static_password", "pemf_source_key"):
         try:
             m = __import__(modul, fromlist=["SOURCE_PASSWORD"])
             pw = str(getattr(m, "SOURCE_PASSWORD", "") or "").strip()

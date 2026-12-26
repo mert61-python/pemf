@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """18K K4 · D3.26 + D3.43 · Y38 — PAKETE SIR GİRMESİN (yayın dosyaları herkese açık depoya çıkar; yayımlanan sır geri alınamaz).
 
-Tek kaynak `build_tools/paket_sir_taramasi.py`; üç çağıran: `make_base_zip` doğrulaması (yerleştirmeden ÖNCE, TÜM katmanlar),
+Tek kaynak `tools/build/paket_sir_taramasi.py`; üç çağıran: `make_base_zip` doğrulaması (yerleştirmeden ÖNCE, TÜM katmanlar),
 `make_manifest` (sha mühürlenmeden ÖNCE, her yerel paket), Inno `build_installer.ps1` Adım 6.5 (eskiden yalnız UYARI). Y38: bulut E-stop
 aynasının kimliği (`cloud_mqtt_provision.json`) pakete GÖMÜLMEZ — spec eklemez, tarama görürse FAIL; izin listesi gerekçeli
 (`mosquitto.conf`, `mosquitto_acl.conf`).
@@ -26,11 +26,11 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-TARAYICI = KOK / "build_tools" / "paket_sir_taramasi.py"
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
-MANIFEST = KOK / "scripts" / "make_manifest.py"
-INNO = KOK / "build_tools" / "build_installer.ps1"
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+TARAYICI = KOK / "tools" / "build" / "paket_sir_taramasi.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
+MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
+INNO = KOK / "tools" / "build" / "build_installer.ps1"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 HF = "hf" + "_" + "SAHTEBELIRTECSAHTEBELIRTECSAHTEBELI"  # 34 karakter — gerçek HF biçimi, düşük entropi
 GH = "ghp" + "_" + "SAHTE" * 7 + "S"  # 36 karakter

@@ -13,7 +13,7 @@ from pathlib import Path
 
 _KOK = Path(__file__).resolve().parents[1]
 _SUNUCU = _KOK / "apps" / "backend" / "i18n"
-_KRITIK = _KOK / "i18n" / "kritik-anahtarlar.json"
+_KRITIK = _KOK / "tools" / "i18n" / "kritik-anahtarlar.json"
 _INGILIZ = re.compile(r"\b(tumour|colour|neighbour|grey|recognis|centre|behaviour)", re.I)
 _ENGEL = ("dozSapmasi", "dozTavanUstu", "hedefKabinDisi", "izgaraOturmadi")
 

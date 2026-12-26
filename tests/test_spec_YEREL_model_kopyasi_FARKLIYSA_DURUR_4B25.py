@@ -31,9 +31,9 @@ _MODUL = "ai_hub/inference_ornek_4b25"
 
 def _ayna(tmp: Path, yerel: bytes | None) -> Path:
     kok = tmp / "ayna"
-    (kok / "build_tools").mkdir(parents=True)
+    (kok / "tools" / "build").mkdir(parents=True)
     for ad in ("__init__.py", "make_model_zip.py", "PEMF_Backend_onedir.spec"):
-        shutil.copy2(KOK / "build_tools" / ad, kok / "build_tools" / ad)
+        shutil.copy2(KOK / "tools" / "build" / ad, kok / "tools" / "build" / ad)
     ra = kok / "assets" / "models" / "ai_models" / _MODUL
     ra.mkdir(parents=True)
     (ra / "scaler.pkl").write_bytes(b"IZLENEN-assets_models-kopyasi")
@@ -56,7 +56,7 @@ def _kos(kok: Path, tmp: Path) -> tuple[subprocess.CompletedProcess, list]:
     (tmp / "surucu.py").write_text(d427._SURUCU, encoding="utf-8")
     cikti = tmp / "c.json"
     p = subprocess.run(
-        [sys.executable, str(tmp / "surucu.py"), str(kok / "build_tools" / "PEMF_Backend_onedir.spec"), str(cikti)],
+        [sys.executable, str(tmp / "surucu.py"), str(kok / "tools" / "build" / "PEMF_Backend_onedir.spec"), str(cikti)],
         cwd=str(kok),
         capture_output=True,
         text=True,

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YC1c (istem 77 · Y442, 06-12) — filelock 3.29.0'ın 27 YENİ tavsiyesi `scripts/audit_borcu.json` → `pip.uygulanamaz`'da: KAPI.
+"""YC1c (istem 77 · Y442, 06-12) — filelock 3.29.0'ın 27 YENİ tavsiyesi `tools/ci/audit_borcu.json` → `pip.uygulanamaz`'da: KAPI.
 
 05-12'de yayımlanan 27 filelock tavsiyesi CI pip-audit'ini kırmızı yaptı (yayın ucu 39022955). Yamaları filelock 4.2.12 / 4.3.0'da; 4.1.1 ve
 sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı CPython 3.10 → YAMALI SÜRÜM UYUMSUZ. Satırlar YALNIZ erişilemezlik koşulları
@@ -23,8 +23,8 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BORC = KOK / "scripts" / "audit_borcu.json"
-SEVK_KILIDI = KOK / "build_tools" / "myenv-requirements.txt"
+BORC = KOK / "tools" / "ci" / "audit_borcu.json"
+SEVK_KILIDI = KOK / "tools" / "build" / "myenv-requirements.txt"
 PAKET_YOL = KOK / "tools" / "ci" / "paket_yol_tabani.json"
 URUN_KOKLERI = ("apps/backend", "ai_hub", "ai", "ai_service", "moduller", "pemf_gui")
 YENI_27 = frozenset(

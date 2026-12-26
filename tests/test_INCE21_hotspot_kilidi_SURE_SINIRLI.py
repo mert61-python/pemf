@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""INC-E-21 (R4 artımlı R4a-4 GY-3 · Y634 · R243 E:G5-H) — `scripts/start_hotspot.ps1` hotspot kilidi SÜRESİZ tutulamaz.
+"""INC-E-21 (R4 artımlı R4a-4 GY-3 · Y634 · R243 E:G5-H) — `backend/server/scripts/start_hotspot.ps1` hotspot kilidi SÜRESİZ tutulamaz.
 
 ÖLÇÜLEN: INC-E-7'nin adlandırılmış kilidi süreç ömrü boyunca tutuluyor; kilit İÇİNDEKİ WinRT beklemeleri (`AsTask(...).Wait(-1)` — açılış
 `AwaitResult` / `AwaitAction`, kapanış `$bekle`) SÜRESİZDİ ve bekleyen koşu 130 sn bekliyordu (backend açılış koşusunun 120 sn bütçesinden
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-PS1 = KOK / "scripts" / "start_hotspot.ps1"
+PS1 = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 BACKEND = KOK / "apps" / "backend" / "backend_service.py"
 
 

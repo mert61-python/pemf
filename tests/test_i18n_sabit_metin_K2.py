@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""K-2 · SABİT METİN YASAĞI (T14) — kapsam defterinde (`i18n/kapsam.json`) `tamam` işaretli dosyada kullanıcıya görünebilecek SABİT metin
-kalmaz; gerekçeli muaflar (dosyanın `muaf` listesi + `genelMuaf`) hariç. Çıkarıcı göç aracıyla AYNI (`scripts/i18n/cikar.py`).
+"""K-2 · SABİT METİN YASAĞI (T14) — kapsam defterinde (`tools/i18n/kapsam.json`) `tamam` işaretli dosyada kullanıcıya görünebilecek SABİT metin
+kalmaz; gerekçeli muaflar (dosyanın `muaf` listesi + `genelMuaf`) hariç. Çıkarıcı göç aracıyla AYNI (`tools/i18n/cikar.py`).
 Ayrıca: yüzeylerin HER kaynak dosyası defterde (yeni dosya sınıflandırılmadan geçemez); `muaf` dosya gerekçeli; göç bitince
 (`k2Kapsam: "hepsi"`) `bekliyor` dosya kalmaz.
 
@@ -22,9 +22,9 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import cikar, kapsam, ortak  # noqa: E402
+from tools.i18n import cikar, kapsam, ortak  # noqa: E402
 
-DEFTER = json.loads((KOK / "i18n" / "kapsam.json").read_text(encoding="utf-8"))
+DEFTER = json.loads((KOK / "tools" / "i18n" / "kapsam.json").read_text(encoding="utf-8"))
 _TS_VAR = bool(shutil.which("node")) and any(
     (KOK / a / "node_modules" / "typescript").is_dir() for a in ("apps/ui", "apps/web")
 )
@@ -68,7 +68,7 @@ def test_K2_tamam_dosyalarda_sabit_metin_yok_ts_tsx():
 def test_K2_her_yuzey_dosyasi_defterde():
     eksik = [f for y in ortak.YUZEYLER for f in ortak.yuzey_dosyalari(y, KOK) if f not in DEFTER["dosyalar"]]
     assert not eksik, (
-        f"kapsam defterinde olmayan kaynak dosya(lar): {eksik} → `scripts/i18n/kapsam.py uret` ve grubunu doğrulayın"
+        f"kapsam defterinde olmayan kaynak dosya(lar): {eksik} → `tools/i18n/kapsam.py uret` ve grubunu doğrulayın"
     )
 
 

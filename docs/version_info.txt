@@ -1,7 +1,7 @@
 # UTF-8
 #
 # PEMF Backend Version Information Resource
-# Bu dosya build_tools\build_installer.ps1 tarafindan VERSION dosyasindan uretilir.
+# Bu dosya tools\build\build_installer.ps1 tarafindan VERSION dosyasindan uretilir.
 #
 
 VSVersionInfo(

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D3I-A3.4 KAPI ADAYI (kapsam 7 sondası) — `scripts/supabase_sql.py` (D3.12 / D3.24 / D3.28, `12ca5599`) yazma kapısı: KENDİ kötü deyim derlemem, GERÇEK
+"""D3I-A3.4 KAPI ADAYI (kapsam 7 sondası) — `tools/dev/supabase_sql.py` (D3.12 / D3.24 / D3.28, `12ca5599`) yazma kapısı: KENDİ kötü deyim derlemem, GERÇEK
 `main()` (argv), sahte EN ALT katta (`urllib.request.urlopen` kaydeder, ağ YOK; PAT ortamdan sahte). Ölçüt: `--yaz`sız istek GİTTİ mi
 (rc 3 = RET) ve gidenlerde gövdede `read_only: true` var mı.
 
@@ -22,7 +22,7 @@ _KOK = Path(__file__).resolve().parent.parent
 
 
 def _arac():
-    spec = importlib.util.spec_from_file_location("supabase_sql_sonda", _KOK / "scripts" / "supabase_sql.py")
+    spec = importlib.util.spec_from_file_location("supabase_sql_sonda", _KOK / "tools" / "dev" / "supabase_sql.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

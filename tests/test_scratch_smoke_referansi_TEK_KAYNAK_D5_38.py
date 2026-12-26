@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D5.38 (B-10.214) — scratch GPU smoke betiğinin 24H referansı, gerçek-model testinin referansıyla TEK KAYNAK.
 
-ÖLÇÜLEN KUSUR: `scripts/ai_service_scratch_smoke_istek.py` 24H `mean_gap_um`yi SABİT 428,0 ile karşılaştırıyordu; gap ekseni
+ÖLÇÜLEN KUSUR: `tools/dev/ai_service_scratch_smoke_istek.py` 24H `mean_gap_um`yi SABİT 428,0 ile karşılaştırıyordu; gap ekseni
 2026-09-09'da düzeltilince test referansı 240,8 µm oldu (`tests/test_scratch_gercek_model.REFERANSLAR`), betik eski değerde kaldı →
 doğru çalışan GPU imajını "gap sapti" diye REDDEDERDİ (n_cells 2085 / closure 29,3 de eski paket değerleriydi).
 
@@ -17,7 +17,7 @@ import ast
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "ai_service_scratch_smoke_istek.py"
+BETIK = KOK / "tools" / "dev" / "ai_service_scratch_smoke_istek.py"
 TEST = KOK / "tests" / "test_scratch_gercek_model.py"
 
 

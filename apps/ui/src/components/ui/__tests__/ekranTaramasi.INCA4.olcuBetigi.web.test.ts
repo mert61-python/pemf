@@ -3,7 +3,7 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * INC-A-4 (Y582 erken inceleme A-G5K-3 + A-PLT-4) — SHP-13 KAPI'nın tarayıcıda koşan ölçü betikleri (`scripts/ekran_taramasi.py` OLC / SON)
+ * INC-A-4 (Y582 erken inceleme A-G5K-3 + A-PLT-4) — SHP-13 KAPI'nın tarayıcıda koşan ölçü betikleri (`tools/ci/ekran_taramasi.py` OLC / SON)
  * ölçemediği yeri SESSİZCE "temiz" saymaz.
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR (22-12, başsız Edge sondası + taban ilk dolumunun ham ölçüsü):
@@ -19,7 +19,7 @@
 import * as fs from "fs";
 import * as path from "path";
 
-const BETIK_YOLU = "scripts/ekran_taramasi.py";
+const BETIK_YOLU = "tools/ci/ekran_taramasi.py";
 const KAYNAK = fs.readFileSync(path.resolve(__dirname, "../../../../../..", BETIK_YOLU), "utf8");
 
 type Betik = "OLC" | "SON" | "HEKIM" | "KARTLAR";

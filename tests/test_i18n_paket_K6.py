@@ -21,7 +21,7 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import launcher_uret, ortak  # noqa: E402
+from tools.i18n import launcher_uret, ortak  # noqa: E402
 
 
 def _yorumsuz_ts(s: str) -> str:
@@ -29,7 +29,7 @@ def _yorumsuz_ts(s: str) -> str:
 
 
 def test_K6_sunucu_spec_datas_ve_app_katmani():
-    spec = ast.parse((KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
+    spec = ast.parse((KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
     eklenen = {
         (ast.unparse(n.args[0].elts[0]), ast.unparse(n.args[0].elts[1]))
         for n in ast.walk(spec)
@@ -46,7 +46,7 @@ def test_K6_sunucu_spec_datas_ve_app_katmani():
 
     assert paket_yollari.I18N == "i18n"
     assert ("_i18n_dir", "'i18n'") in eklenen or ("_i18n_dir", "_ps.PY.I18N") in eklenen
-    zipb = ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8"))
+    zipb = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
     kokler = []
     for n in zipb.body:
         if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "APP_ROOTS":
@@ -64,14 +64,14 @@ def test_K6_sunucu_donmus_dal_once():
 
 
 def test_K6_launcher_katalogu_ikiliye_gomulu_ve_arayuz_katalogu_esit():
-    from scripts.i18n import cikar
+    from tools.i18n import cikar
 
     # I18NI-A2.7: yorumdaki eski `include_str!` satırı sayılmaz; her dilin SABİTİ kendi dosyasını gömer (EN_JSON ← en.json)
     rs, _ = cikar._rust_soy((KOK / "launcher/core/src/dil.rs").read_text(encoding="utf-8"))
     for dil in ortak.DILLER:
         assert re.search(
             rf'const\s+{dil.upper()}_JSON\s*:\s*&str\s*=\s*include_str!\("\.\./\.\./i18n/{dil}\.json"\)\s*;', rs
-        ), f"launcher {dil} kataloğu ikiliye gömülmüyor (const {dil.upper()}_JSON ← i18n/{dil}.json)"
+        ), f"launcher {dil} kataloğu ikiliye gömülmüyor (const {dil.upper()}_JSON ← launcher/i18n/{dil}.json)"
     assert launcher_uret.main(["--denetle"]) == 0
     html = (KOK / "launcher/app/ui/index.html").read_text(encoding="utf-8")
     i_js, i_mod = html.find('<script src="i18n_katalog.js"></script>'), html.find('<script type="module">')

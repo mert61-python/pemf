@@ -84,14 +84,14 @@ GitHub'a yayınlayabilmek. Beş adım, **sırası önemli.**
   ```
   (Bu durumda AI modelleri git'te yok — Adım 2 onları indirir.)
 
-### Adım 1 — Toolchain: `scripts/bootstrap.ps1`
+### Adım 1 — Toolchain: `tools/dev/bootstrap.ps1`
 Boş makineye tüm derleme araçlarını tek komutla kurar (Node, Git, gh, JDK 17, Inno Setup, Rust +
 cargo-tauri, MSVC C++ Build Tools, Android NDK 27 + CMake 3.22.1). **İdempotent** — tekrar
 çalıştırılabilir.
 ```powershell
-.\scripts\bootstrap.ps1                 # her şeyi kur
-.\scripts\bootstrap.ps1 -SkipAndroid    # APK'ya ihtiyaç yoksa NDK'yı (~1 GB) atla
-.\scripts\bootstrap.ps1 -VerifyOnly     # sadece durum tablosu (ne var / ne eksik)
+.\tools\dev\bootstrap.ps1                 # her şeyi kur
+.\tools\dev\bootstrap.ps1 -SkipAndroid    # APK'ya ihtiyaç yoksa NDK'yı (~1 GB) atla
+.\tools\dev\bootstrap.ps1 -VerifyOnly     # sadece durum tablosu (ne var / ne eksik)
 ```
 Sonra **bir kez** oturum aç (bunlar makineye özeldir, taşınmaz):
 ```powershell
@@ -103,7 +103,7 @@ gh auth login          # GitHub Releases yayını için (hesap: mert61-python)
 (~3,9 GB; iki büyük `.pt` — renal + scratch CPN — 2 GiB asset sınırı gereği ana `research.zip`'te değil, ayrı parça `research-2.zip`'tedir: manifest `model_parts.research`; `restore_assets.ps1` D4.16'dan beri onu da getirir) git'te tutulamıyor (GitHub 100 MiB sınırı + LFS ücretli) → Releases'ten iner, **SHA256
 doğrulamalı** (atlanamaz — tıbbi cihaz, yanlış ağırlık yanlış klinik çıktı demek).
 ```powershell
-.\scripts\restore_assets.ps1
+.\tools\release\restore_assets.ps1
 ```
 
 ### Adım 3 — Makine-özel sırlar: `secrets_backup.py restore` ⭐ (yeni makinenin kilit adımı)
@@ -111,7 +111,7 @@ Git'e **hiçbir zaman** girmeyen 7 sır (2× ESP `Secrets.h`, 2× ESP `data/conf
 E-stop provizyonu, Android `keystore.properties`, release imza anahtarı `.jks`) bu adımda yerine
 oturur. Yedek dosyasını (USB'den) getirip:
 ```powershell
-..\python.exe build_tools\secrets_backup.py restore --in D:\yedek\pemf-sirlar.pemfsec
+..\python.exe tools\build\secrets_backup.py restore --in D:\yedek\pemf-sirlar.pemfsec
 ```
 Betik bittiğinde ekrana **iki hatırlatma** basar — ikisini de yapın:
 1. **skip-worktree** (dört tracked sır dosyasının `git add -A` ile yanlışlıkla commit'lenmesini
@@ -121,11 +121,11 @@ Betik bittiğinde ekrana **iki hatırlatma** basar — ikisini de yapın:
 
 > ⚠️ `.pemfsec` **şifresiz** (parola sahip kararıyla kaldırıldı) — sadece base64 ile toplanmış.
 > Dosyayı ele geçiren sırları okur. Git'e koymayın, e-posta/genel buluta yollamayın; USB /
-> şifre-yöneticisi eki gibi erişimi sınırlı yerde taşıyın. Ayrıntı: `build_tools/secrets_backup.py`.
+> şifre-yöneticisi eki gibi erişimi sınırlı yerde taşıyın. Ayrıntı: `tools/build/secrets_backup.py`.
 
 ### Adım 4 — Derle + doğrula
 ```powershell
-.\scripts\build_backend_exe.ps1 -SkipWeb     # frozen backend EXE (~5-10 dk, çıktı guii\PEMF_BUILD)
+.\tools\build\build_backend_exe.ps1 -SkipWeb     # frozen backend EXE (~5-10 dk, çıktı guii\PEMF_BUILD)
 ```
 **Temiz-makine boot testi** (Python KURULU OLMADAN çalışmalı — frozen olmanın kanıtı):
 ```powershell
@@ -152,4 +152,4 @@ artık her zaman %100).
 
 ---
 
-*Referanslar: build derinliği [`BUILD.md`](../BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`build_tools/secrets_backup.py`](../build_tools/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../versions.json).*
+*Referanslar: build derinliği [`BUILD.md`](../BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../versions.json).*

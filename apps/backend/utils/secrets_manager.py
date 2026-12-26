@@ -408,7 +408,7 @@ def _config_dir() -> Path:
 # Böylece veri kökü yenilense de sır device_id ile birlikte sabit kalır → uyuşmazlık HİÇ OLUŞMAZ.
 #
 # ⚠️ KVKK ÖDÜNLEŞİMİ VE KARŞILIĞI: sır artık hasta-verisi silme kapsamının dışında bir yerde.
-# Bu bilinçli; karşılığı `scripts/pemf_footprint.ps1`e `Kvkk = $true` kalemi olarak eklendi →
+# Bu bilinçli; karşılığı `backend/server/scripts/pemf_footprint.ps1`e `Kvkk = $true` kalemi olarak eklendi →
 # sıradan kaldır-kur sırrı KORUR (arıza olmaz), KVKK silmesi sırrı da GÖTÜRÜR (doğru davranış).
 #
 # ⚠️ DPAPI kapsamı LOCAL_MACHINE (`_dpapi`, flag 0x4): LocalSystem servisi de masaüstü kullanıcısı
@@ -602,7 +602,7 @@ _REGISTRY: dict[str, tuple] = {
     # KeyError DEĞİL; adversaryal review F1). Parola dpapi=True.
     # Okuma zinciri: env (PEMF_MQTT_CLOUD_*) → PAKETE GÖMÜLÜ provizyon dosyası (sahip kararı
     # 2026-08-19 gece, "indir-kur yeterli olsun": data/cloud_mqtt_provision.json — git'e girmez,
-    # build-time üretilir, bkz. build_tools/make_cloud_provision.py; ilk okumada buraya —
+    # build-time üretilir, bkz. tools/build/make_cloud_provision.py; ilk okumada buraya —
     # pemf_secrets.json'a — taşınır, parola DPAPI'lenir).
     "mqtt_cloud_host": (
         "operator",

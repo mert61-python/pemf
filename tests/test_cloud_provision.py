@@ -30,7 +30,7 @@ def _uret(tmp_path, host="ornek123.s1.eu.hivemq.cloud", user="kullanici1", pw="p
     )
     hedef = tmp_path / "cloud_mqtt_provision.json"
     r = subprocess.run(
-        [sys.executable, str(KOK / "build_tools" / "make_cloud_provision.py")],
+        [sys.executable, str(KOK / "tools" / "build" / "make_cloud_provision.py")],
         capture_output=True,
         text=True,
         timeout=60,
@@ -108,7 +108,7 @@ def test_Y38_spec_provizyonu_GOMMEZ():
     """18K K4 · Y38 (sahip): bulut E-stop aynasının kimliği pakete GÖMÜLMEZ (2026-08-19 gece kararı kalktı; eski ad
     `test_spec_kosullu_gomme_ICERIR`). Davranış kapısı `test_18K_K4_…Y38_spec_provizyon_dosyasi_VARKEN_bile_GOMMEZ` (spec sahte
     PyInstaller'la, dosya varken); burası metin bekçisi. Üretici + SecretsManager zinciri (yukarıdaki testler) A-04 kurulumu için durur."""
-    spec = (KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8", errors="replace")
+    spec = (KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8", errors="replace")
     assert "Y38" in spec and "PAKETE GOMULMEZ" in spec
     assert not re.search(r"datas\.append\(\([^)]*(cloud_prov|cloud_mqtt_provision)", spec), (
         "provizyon yine datas'a ekleniyor"

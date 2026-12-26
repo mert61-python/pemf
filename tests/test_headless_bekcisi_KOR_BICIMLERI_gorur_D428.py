@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D4.28 (B-10.93) — headless import bekçisi (`scripts/check_headless_imports.py`, build'in ilk kapısı) GUI importunun
+"""D4.28 (B-10.93) — headless import bekçisi (`tools/build/check_headless_imports.py`, build'in ilk kapısı) GUI importunun
 kör biçimlerini görür; spec'in EXE'den ÇIKARDIĞI bir modülü açık import eden backend kodu derlemeyi DURDURUR.
 
 ARIZA: bekçi yalnız modül düzeyi `import PyQt6` biçimini görüyordu. Sınıf gövdesinde, `except` / `else` dalında, `raise`
@@ -8,7 +8,7 @@ ya da matplotlib Qt backend'i olarak gelen GUI importları ÇIKIŞ 0 (YEŞİL) v
 yazdırılıyor, çıkış kodunu etkilemiyordu; listesi ({windows, pemf_gui, styles, threads}) spec'in gerçek `excludes`'undan
 ayrışmıştı (spec tkinter + mpl Qt backend'lerini çıkarıyor, pemf_gui'yi ÇIKARMIYOR). Bekçinin hiçbir pytest kapısı yoktu.
 
-Ölçüm: bekçinin GERÇEK dosyası sahte bir köke (`<kok>/scripts/`) kopyalanır → `ROOT` o kök olur; GERÇEK `main()` alt
+Ölçüm: bekçinin GERÇEK dosyası sahte bir köke (`<kok>/tools/build/`) kopyalanır → `ROOT` o kök olur; GERÇEK `main()` alt
 süreçte koşar ve çıkış kodu ölçülür. Kökte GERÇEK spec'in kopyası, `apps/backend/backend_service.py` (vaka gövdesi),
 `apps/backend/servers/api_server.py` ve `pemf_gui/config.py` durur. Ayrıca gerçek depo ağacı bugün YEŞİL kalmalı.
 """
@@ -24,17 +24,16 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BEKCI = KOK / "scripts" / "check_headless_imports.py"
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+BEKCI = KOK / "tools" / "build" / "check_headless_imports.py"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 
 def _kok_kur(tmp_path: Path, govde: str, spec: bool = True) -> Path:
     kok = tmp_path / "kok"
-    (kok / "scripts").mkdir(parents=True)
-    shutil.copy2(BEKCI, kok / "scripts" / BEKCI.name)
+    (kok / "tools" / "build").mkdir(parents=True)
+    shutil.copy2(BEKCI, kok / "tools" / "build" / BEKCI.name)
     if spec:
-        (kok / "build_tools").mkdir()
-        shutil.copy2(SPEC, kok / "build_tools" / SPEC.name)
+        shutil.copy2(SPEC, kok / "tools" / "build" / SPEC.name)
     be = kok / "apps" / "backend"
     (be / "servers").mkdir(parents=True)
     (be / "servers" / "__init__.py").write_text("", encoding="utf-8")
@@ -48,7 +47,7 @@ def _kok_kur(tmp_path: Path, govde: str, spec: bool = True) -> Path:
 
 def _kos(kok: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, "-X", "utf8", str(kok / "scripts" / BEKCI.name)],
+        [sys.executable, "-X", "utf8", str(kok / "tools" / "build" / BEKCI.name)],
         cwd=str(kok),
         capture_output=True,
         text=True,

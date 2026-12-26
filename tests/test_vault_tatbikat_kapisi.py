@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """VAULT KURTARMA TATBIKATI — aracin kendi kapisi (2026-09-17).
 
-`scripts/vault_emanet.py --tatbikat` calisan Vault + gercek hasta DB'si ister; CI'da ikisi de
+`tools/dev/vault_emanet.py --tatbikat` calisan Vault + gercek hasta DB'si ister; CI'da ikisi de
 YOKTUR, bu yuzden bu dosya tatbikati KOSTURMAZ. Korudugu sey uc degismez:
 
   1. TATBIKAT CLI'YE BAGLI MI. Fonksiyon yazilip dispatch'e eklenmezse `--tatbikat` diye bir
@@ -32,7 +32,7 @@ import ast
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "vault_emanet.py"
+BETIK = KOK / "tools" / "dev" / "vault_emanet.py"
 
 
 def _agac() -> ast.Module:

@@ -158,7 +158,7 @@ def test_KRITIK_gecersiz_liste_KULLANIM_HATASI(tmp_path):
 def test_KRITIK_ci_parca_YALNIZ_dosya_hedefinde_suzgec_DUGUM_kimliginde_ARGUMAN(tmp_path):
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("ci_parca_ch3", KOK / "scripts" / "ci_parca.py")
+    spec = importlib.util.spec_from_file_location("ci_parca_ch3", KOK / "tools" / "ci" / "ci_parca.py")
     cp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cp)
     assert cp.SUZGEC_SECENEGI == cps.SECENEK

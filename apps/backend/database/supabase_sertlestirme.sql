@@ -1,7 +1,7 @@
 -- PEMF Vet — CANLI ŞEMA SERTLEŞTİRME (rol yetkilerini geri alma)
 -- =================================================================================
 -- BULUNDUĞU AN: 2026-08-21, canlı projeye ilk kez SQL erişimi sağlandığında ölçüldü
--- (`scripts/supabase_sql.py --denetim`).
+-- (`tools/dev/supabase_sql.py --denetim`).
 --
 -- NE BULUNDU: `public` şemasındaki DÖRT tablonun tamamında `anon` ve/veya `authenticated`
 -- rollerine DOĞRUDAN tablo yetkisi duruyordu — SELECT, INSERT, UPDATE, DELETE, TRUNCATE,
@@ -34,8 +34,8 @@
 -- GERİ ALMA: bu dosya bir sertleştirmedir; geri almak gerekirse ilgili `grant` verilir. Ancak
 -- geri vermeden ÖNCE "hangi istemci hangi tabloya doğrudan gidiyor?" sorusu cevaplanmalıdır.
 --
--- Çalıştırma (depo kökünden):  python scripts/supabase_sql.py --dosya apps/backend/database/supabase_sertlestirme.sql --yaz
--- Doğrulama :  python scripts/supabase_sql.py --denetim
+-- Çalıştırma (depo kökünden):  python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_sertlestirme.sql --yaz
+-- Doğrulama :  python tools/dev/supabase_sql.py --denetim
 
 -- ── 1) YALNIZ RPC ile erişilen tablolar: doğrudan yetki KALMASIN ─────────────────
 revoke all on public.devices            from anon, authenticated;
@@ -64,7 +64,7 @@ revoke all on function public._pemf_verify_device(text, text) from anon, authent
 -- ⚠️ ANON'A AÇIK KALMASI GEREKENLER (tasarım — dokunmayın): resolve_device (eşleştirme),
 -- upsert_device / upsert_patient / upsert_session / resolve_patients / resolve_sessions
 -- (hepsi `p_secret` ile kendini doğrular), usage_counts (yalnız toplamlar).
--- Kapı: `scripts/supabase_sql.py --denetim` 5. madde bu listeyi kilitler.
+-- Kapı: `tools/dev/supabase_sql.py --denetim` 5. madde bu listeyi kilitler.
 
 -- ── 4) KÖK NEDEN — ✅ ÇÖZÜLDÜ (sahip kararı: "okumaları RPC'ye taşı") ────────────
 -- Sapmanın kaynağı, Supabase'in yeni tabloya otomatik anon/authenticated yetkisi vermesidir.
@@ -80,7 +80,7 @@ revoke all on function public._pemf_verify_device(text, text) from anon, authent
 --     alter default privileges in schema public revoke all on tables from anon, authenticated;
 --
 -- Deneyle doğrulandı: kapatmadan sonra oluşturulan yeni bir tablo HİÇ yetki almıyor.
--- Kapı: `scripts/supabase_sql.py --denetim` (istisna kümesi artık BOŞ) +
+-- Kapı: `tools/dev/supabase_sql.py --denetim` (istisna kümesi artık BOŞ) +
 -- `tests/test_supabase_okuma_rpc_uzerinden.py` (istemciler tabloya doğrudan gidemez).
 
 -- Not: mevcut RLS politikaları ve SECURITY DEFINER RPC yetkileri DEĞİŞMEZ — bu dosya yalnız

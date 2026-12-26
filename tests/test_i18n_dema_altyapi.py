@@ -25,7 +25,7 @@ import pytest
 KOK = Path(__file__).resolve().parent.parent
 DEMA = KOK / "dema-terapi-simülatörü"
 I18N = DEMA / "src" / "i18n"
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools"))
 
 from i18n import ortak  # noqa: E402
 
@@ -124,7 +124,7 @@ def _kos(tmp_path: Path, senaryolar: list[dict]) -> list[dict]:
     girdi = tmp_path / "senaryolar.json"
     girdi.write_text(json.dumps(senaryolar, ensure_ascii=False), encoding="utf-8")
     r = subprocess.run(
-        [_NODE, str(betik), str(KOK / "scripts" / "i18n" / "cikar_ts.cjs"), str(DEMA), str(girdi)],
+        [_NODE, str(betik), str(KOK / "tools" / "i18n" / "cikar_ts.cjs"), str(DEMA), str(girdi)],
         capture_output=True,
     )
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
@@ -142,8 +142,8 @@ def test_kataloglar_ayni_anahtarlar_ingilizce_dolu():
 
 
 def test_bayrak_kaynakta_ANA_DEGERLE_ayni():
-    """I18NI-A3.8: eskiden "kaynakta false" pinliydi (bayrağı açan commit'te kırmızı) — DEMA sabiti tek kaynakla (`i18n/bayrak.json`) aynı."""
-    from scripts.i18n import bayrak
+    """I18NI-A3.8: eskiden "kaynakta false" pinliydi (bayrağı açan commit'te kırmızı) — DEMA sabiti tek kaynakla (`tools/i18n/bayrak.json`) aynı."""
+    from tools.i18n import bayrak
 
     deger = "true" if bayrak.ana_deger(KOK) else "false"
     assert f"export const I18N_EN_ACIK: boolean = {deger};" in (I18N / "bayrak.ts").read_text(encoding="utf-8")

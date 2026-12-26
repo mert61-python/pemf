@@ -3,8 +3,8 @@
 taşımazsa (HTML, yabancı JSON, `status` taklidi) AYNI porta operatörün ACİL DURDUR ucu (`/api/hardware/emergency_stop`) da denenir.
 
 Launcher (`backend.rs::durdur_yanitini_yorumla` → `UcYok` → `estop_ucuyla_durdur`) ve NSIS PREUNINSTALL (YLI-A3.3) bunu yapıyordu; Inno
-`PemfEstopPortaGonder` (`build_tools/PEMF_Backend_Setup.iss`) yanıtın imzasına HİÇ bakmıyordu (imzasız 2xx'i "uç var" sayıp ACİL DURDUR'u
-atlıyordu) ve `scripts/pemf_teardown.ps1::Invoke-PemfAcilDurdurIstegi` imzasız yanıtı çağırana döndürüyordu → `Send-PemfAcilDurdur`
+`PemfEstopPortaGonder` (`tools/build/PEMF_Backend_Setup.iss`) yanıtın imzasına HİÇ bakmıyordu (imzasız 2xx'i "uç var" sayıp ACİL DURDUR'u
+atlıyordu) ve `backend/server/scripts/pemf_teardown.ps1::Invoke-PemfAcilDurdurIstegi` imzasız yanıtı çağırana döndürüyordu → `Send-PemfAcilDurdur`
 "PEMF değil" deyip SONRAKİ porta geçiyordu (bu porttaki backend ACİL DURDUR almıyordu). Üç ikiz AYNI senaryo tablosuyla koşar.
 
 İmza (dört ikizde aynı): `status` ∈ {success, partial, error} + `stmStopped` + `mqttResults` (`_emergency_stop_all` her yanıtta basar).

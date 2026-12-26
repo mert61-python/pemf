@@ -14,10 +14,10 @@ modeli olmayan alan göstergesi D1.91'de kaldırıldı. Dizin CANLI — silinmez
 
 ## Üründe nerede
 
-- **Derleme:** kurulum paketi hazırlanırken [`build_tools/build_installer.ps1`](../build_tools/build_installer.ps1) "Adım 4.6"
+- **Derleme:** kurulum paketi hazırlanırken [`tools/build/build_installer.ps1`](../tools/build/build_installer.ps1) "Adım 4.6"
   bu dizinde `npm ci` → `npm run lint` (tip denetimi) → `npm run build` koşar; çıktı `dist/` (depoda TAKİPSİZ, `.gitignore`).
-- **Paketleme:** [`build_tools/PEMF_Backend_onedir.spec`](../build_tools/PEMF_Backend_onedir.spec) `dist/`i gömmeden önce
-  [`build_tools/dema_iddia_denetimi.py`](../build_tools/dema_iddia_denetimi.py) ile denetler; A-37 ile çelişen bayat bir
+- **Paketleme:** [`tools/build/PEMF_Backend_onedir.spec`](../tools/build/PEMF_Backend_onedir.spec) `dist/`i gömmeden önce
+  [`tools/build/dema_iddia_denetimi.py`](../tools/build/dema_iddia_denetimi.py) ile denetler; A-37 ile çelişen bayat bir
   `dist` derlemeyi DURDURUR (yeniden `npm run build`).
 - **Sunum:** backend `dist/`i `/simulator` yolundan sunar (`apps/backend/servers/api_server.py`, "DEMA Simülatörü host etme");
   arayüzün DEMA ekranı (`apps/ui/src/screens/DemaSimulatorScreen.tsx`) onu `/simulator/index.html?dil=…` ile çerçevede açar.

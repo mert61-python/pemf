@@ -10,7 +10,7 @@ Simülatör dizini CANLI — SİLİNMEZ.
 cihazıdır", "Canlı" rozetli V/m ölçer; ürün menüsünden erişilen ekran "canlı olarak izleyebilirsiniz" diyordu. Sevk edilen
 `dist` depoda TAKİPSİZ: kaynak düzelse de bayat dist iddiaları pakete taşır (ölçüldü: guii'deki dist 4 iddia + etiket yok).
 
-Kapı: (1) kaynak ortak ölçütle (`build_tools.dema_iddia_denetimi`) temiz; (2) spec'in GERÇEK `sim_dir` bloğu AST'den çıkarılıp
+Kapı: (1) kaynak ortak ölçütle (`tools.build.dema_iddia_denetimi`) temiz; (2) spec'in GERÇEK `sim_dir` bloğu AST'den çıkarılıp
 bayat ve temiz bir dist'le KOŞTURULUR — bayatta derleme DURUR, temizde gömülür (yorum/metin pini değil, davranış);
 (3) `PEMF_DEMA_DIST_ZORUNLU=1` ise gerçek dist de denetlenir (yoksa KIRMIZI; temiz klonda/CI'da dist yok → atlanır).
 """
@@ -29,7 +29,7 @@ _DEMA = _KOK / "dema-terapi-simülatörü"
 if str(_KOK) not in sys.path:
     sys.path.insert(0, str(_KOK))
 
-from build_tools.dema_iddia_denetimi import ZORUNLU_ETIKET, denetle  # noqa: E402
+from tools.build.dema_iddia_denetimi import ZORUNLU_ETIKET, denetle  # noqa: E402
 
 _BAYAT_JS = (
     'h1("EU ISO 13485 Tıbbi Cihazlar yönetmeliğine uyumlu tek DEMA terapi cihazıdır.");span("V/m");span("Canlı");'
@@ -64,7 +64,7 @@ def test_KARSIT_olcut_bayat_iddialari_YAKALAR(tmp_path):
 
 
 def _spec_sim_blogu() -> ast.Module:
-    agac = ast.parse((_KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
+    agac = ast.parse((_KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
     bloklar = [
         d
         for d in agac.body
@@ -75,7 +75,7 @@ def _spec_sim_blogu() -> ast.Module:
 
 
 def _spec_kos(sim_dir: Path) -> list:
-    from build_tools import paket_sozlesmesi as _ps  # C0: blok hedefi tek tablodan okur (`_ps.PY.DEMA_DIST`)
+    from tools.build import paket_sozlesmesi as _ps  # C0: blok hedefi tek tablodan okur (`_ps.PY.DEMA_DIST`)
 
     ns = {"os": os, "sim_dir": str(sim_dir), "datas": [], "_ps": _ps}
     exec(compile(_spec_sim_blogu(), "PEMF_Backend_onedir.spec", "exec"), ns)  # noqa: S102 — spec'in GERÇEK blogu

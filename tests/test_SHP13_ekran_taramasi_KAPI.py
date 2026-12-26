@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""SHP-13 KAPI (istem 136 G5-K) — `scripts/ekran_taramasi.py` (tara.py'nin depo hâli) tarayıcısız kolları + gezinme sözleşmesi.
+"""SHP-13 KAPI (istem 136 G5-K) — `tools/ci/ekran_taramasi.py` (tara.py'nin depo hâli) tarayıcısız kolları + gezinme sözleşmesi.
 
 KİLİTLENEN: (1) gezinme MENÜ ADIYLA DEĞİL `menu-<rota>` testID ile (AppShell bu kimlikleri taşır) ve profil kartı katalog ANAHTARIYLA;
 (2) 10 ekran × 7 boyut (21-12 ekran turunun ölçüsü); (3) bulgu anahtarı piksel sayısından arınmış, KARARLI (ölçekle oynamaz);
@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location("ekran_taramasi_shp13", KOK / "scripts" / "ekran_taramasi.py")
+_spec = importlib.util.spec_from_file_location("ekran_taramasi_shp13", KOK / "tools" / "ci" / "ekran_taramasi.py")
 et = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(et)
 
@@ -329,13 +329,13 @@ def test_INCA4_dikey_kirpik_anahtari_da_piksel_sayisindan_arinir():
 
 def test_KRITIK_INCA4_olcu_betiginin_jest_testi_frontend_suzgecinde():
     """OLC / SON betiklerinin DAVRANIŞ testi jest'te (`ekranTaramasi.INCA4.olcuBetigi.web.test.ts`, jsdom) ve betiği depodaki .py'den
-    okur → yalnız `scripts/ekran_taramasi.py` değişince de frontend işi KOŞMALI (süzgeç = sözleşme `yollar`, GI3 · GB-C3)."""
+    okur → yalnız `tools/ci/ekran_taramasi.py` değişince de frontend işi KOŞMALI (süzgeç = sözleşme `yollar`, GI3 · GB-C3)."""
     import yaml
 
-    f = "scripts/ekran_taramasi.py"
+    f = "tools/ci/ekran_taramasi.py"
     jest_testi = KOK / "apps/ui/src/components/ui/__tests__/ekranTaramasi.INCA4.olcuBetigi.web.test.ts"
     assert jest_testi.exists() and f in jest_testi.read_text(encoding="utf-8")
-    soz = json.loads((KOK / "scripts/ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools/ci/ci_sozlesmesi.json").read_text(encoding="utf-8"))
     assert f in next(g["yollar"] for g in soz["kosulluysa_gerekli"] if g["dosya"] == "frontend.yml")
     d = yaml.safe_load((KOK / ".github/workflows/frontend.yml").read_text(encoding="utf-8"))
     tetik = d.get("on") or d.get(True)
@@ -373,7 +373,7 @@ def test_KRITIK_Y578_genis_ekranda_hekim_cipi_baslikta_ihlal_tabana_YAZILMAZ(tmp
     olc.write_text(json.dumps([_olc(boyut="tablet-yan", hekim=None)]), encoding="utf-8")
     assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 2
     assert "HEKIM" in capsys.readouterr().out
-    assert "hekim=js(HEKIM)" in (KOK / "scripts/ekran_taramasi.py").read_text(
+    assert "hekim=js(HEKIM)" in (KOK / "tools/ci/ekran_taramasi.py").read_text(
         encoding="utf-8"
     )  # tarayıcı kolu ölçüyü ALIR
 
@@ -428,7 +428,7 @@ def test_KRITIK_INCA79_is_ya_da_olcu_karti_cizilmemisse_2_sessiz_yesil_YOK(tmp_p
     olc.write_text(json.dumps([_bosta(kartlar={"is": 0, "olcu": 3, "binen": []})]), encoding="utf-8")
     assert et.main(["--olcum", str(olc), "--taban", str(tmp_path / "t.json"), "--bosta"]) == 2
     assert "seans sürüyor ya da Ayrıntı kapalı" in capsys.readouterr().out
-    kaynak = (KOK / "scripts/ekran_taramasi.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "tools/ci/ekran_taramasi.py").read_text(encoding="utf-8")
     assert 'o["kartlar"] = js(KARTLAR)' in kaynak  # tarayıcı kolu ölçüyü ALIR
 
 
@@ -471,7 +471,7 @@ def test_KRITIK_frontend_isi_pf_gorunum_kapisini_dis_aktarimdan_sonra_ZORUNLU_ko
     i_disa = _sira(adimlar, lambda a: "npm run export:web" in str(a.get("run", "")), "web dışa aktarımı")
     i_tar = _sira(adimlar, lambda a: "setup-chrome" in str(a.get("uses", "")), "tarayıcı kurulumu")
     i_kapi = _sira(
-        adimlar, lambda a: "scripts/responsive_kapisi.py" in str(a.get("run", "")), "uygulama görünüm kapısı"
+        adimlar, lambda a: "tools/ci/responsive_kapisi.py" in str(a.get("run", "")), "uygulama görünüm kapısı"
     )
     kapi, tar = adimlar[i_kapi], adimlar[i_tar]
     assert i_disa < i_kapi and i_tar < i_kapi, (
@@ -495,11 +495,11 @@ def test_KRITIK_gorunum_kapisinin_okudugu_TABAN_da_suzgecte_ve_sozlesmede():
     """GI3 · GB-C3 kapısı yalnız `run:` metnindeki dosyaları görür; `responsive_kapisi.py` tabanı (baseline) DOLAYLI okur → burada kilitli."""
     import yaml
 
-    soz = json.loads((KOK / "scripts/ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools/ci/ci_sozlesmesi.json").read_text(encoding="utf-8"))
     yollar = next(g["yollar"] for g in soz["kosulluysa_gerekli"] if g["dosya"] == "frontend.yml")
     d = yaml.safe_load((KOK / ".github/workflows/frontend.yml").read_text(encoding="utf-8"))
     tetik = d.get("on") or d.get(True)
-    for f in ("scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json"):
+    for f in ("tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json"):
         assert f in yollar, f"sözleşme (frontend.yml yollar) {f} içermiyor"
         assert f in tetik["push"]["paths"] and f in tetik["pull_request"]["paths"], (
             f"frontend.yml süzgeci {f} içermiyor"

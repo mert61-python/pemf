@@ -56,8 +56,8 @@ def test_KRITIK_site_unvani_TEK_KAYNAK():
     "dosya",
     [
         "docs/version_info.txt",  # PEMF_Backend.exe sürüm kaynağı (PyInstaller)
-        "build_tools/build_installer.ps1",  # aynı kaynağı ÜRETEN betik (ikisi ayrışmamalı)
-        "build_tools/PEMF_Backend_Setup.iss",  # Inno kurulum yayıncısı
+        "tools/build/build_installer.ps1",  # aynı kaynağı ÜRETEN betik (ikisi ayrışmamalı)
+        "tools/build/PEMF_Backend_Setup.iss",  # Inno kurulum yayıncısı
         "launcher/app/tauri.conf.json",  # client kurulumu (UAC'de görünen)
     ],
 )
@@ -70,8 +70,8 @@ def test_KRITIK_eski_unvan_KALMADI(dosya):
     "dosya",
     [
         "docs/version_info.txt",
-        "build_tools/build_installer.ps1",
-        "build_tools/PEMF_Backend_Setup.iss",
+        "tools/build/build_installer.ps1",
+        "tools/build/PEMF_Backend_Setup.iss",
         "launcher/app/tauri.conf.json",
     ],
 )
@@ -102,7 +102,7 @@ def test_KRITIK_uygulama_kimligi_DEGISMEDI():
 def test_KRITIK_kaldirma_araci_ESKI_adi_da_tarar():
     """Inno kurulumu `SOFTWARE\\<yayıncı>` altına yazar. Ünvan değiştiği için kaldırma aracı
     HER İKİ adı da taramalı; yoksa eski adla kurulmuş makinelerde registry kalıntısı kalır."""
-    src = _oku("scripts/pemf_footprint.ps1")
+    src = _oku("backend/server/scripts/pemf_footprint.ps1")
     assert UNVAN in src, "footprint güncel üretici adını taramıyor"
     assert ESKI_UNVAN in src, (
         "footprint ESKİ üretici adını taramayı bırakmış → o adla kurulmuş makineler tam temizlenemez"
@@ -118,7 +118,7 @@ def test_KRITIK_client_ESKI_uretici_anahtari_da_taranir():
 
     (Kaldırma KAYDI `Uninstall\\<ürün adı>` olduğu için yerinde güncelleme bozulmaz —
     Programlar listesinde çift kayıt oluşmaz; risk yalnız yetim registry anahtarıdır.)"""
-    src = _oku("scripts/pemf_footprint.ps1")
+    src = _oku("backend/server/scripts/pemf_footprint.ps1")
     assert "HKCU:\\Software\\pemfmedical" in src, (
         "eski client üretici anahtarı (pemfmedical) taranmıyor → kaldırmada geride kalır"
     )
@@ -129,7 +129,7 @@ def test_version_info_ile_uretici_betik_AYRISMIYOR():
     """`docs/version_info.txt` elle de düzenlenebiliyor, `build_installer.ps1` onu ÜRETİYOR.
     İkisi ayrışırsa build sessizce eski adı geri yazar."""
     vi = _oku("docs/version_info.txt")
-    ps = _oku("build_tools/build_installer.ps1")
+    ps = _oku("tools/build/build_installer.ps1")
     for alan in ("CompanyName", "LegalCopyright"):
         d_vi = re.search(rf"StringStruct\(u'{alan}', u'([^']*)'\)", vi)
         d_ps = re.search(rf"StringStruct\(u'{alan}', u'([^']*)'\)", ps)

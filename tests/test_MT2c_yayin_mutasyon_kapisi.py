@@ -3,7 +3,7 @@
 durdurma) mutasyon skoru `tests/mutasyon_tabani.json` tabanının ALTINDAYSA, sonuç yok / yarımsa, modülün kaynağı son koşudan beri
 değiştiyse (artımlı kip) ya da son TAM koşu ayda birden eskiyse yayın DURUR. Taban YALNIZ YUKARI gider.
 
-Ölçüm (ağ YOK): `scripts/mutasyon_kapisi.py` sahte sonuç dizinleri + geçici git deposuyla; `yayin_mutasyon_kapisi.ps1` gerçek pwsh
+Ölçüm (ağ YOK): `tools/ci/mutasyon_kapisi.py` sahte sonuç dizinleri + geçici git deposuyla; `yayin_mutasyon_kapisi.ps1` gerçek pwsh
 ile gölge depoda; `publish_release.ps1` Y30 sarmalında (süit → CI → MUTASYON → kimlik) mutasyon kırmızısında kimlik adımına GEÇMEZ.
 """
 
@@ -21,7 +21,7 @@ import pytest
 from test_yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("mutasyon_kapisi_mt2c", KOK / "scripts" / "mutasyon_kapisi.py")
+_spec = importlib.util.spec_from_file_location("mutasyon_kapisi_mt2c", KOK / "tools" / "ci" / "mutasyon_kapisi.py")
 mk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mk)
 SIMDI = dt.datetime(2026, 12, 2, 12, 0, 0)
@@ -216,7 +216,7 @@ def test_KRITIK_gercek_taban_GECERLI_dort_baslik_ve_YALNIZ_YUKARI():
     "betik,sonraki",
     [
         ("publish_release.ps1", "| git credential fill"),
-        ("katmanli_yayin_hazirla.ps1", r"(Join-Path $kok 'scripts\make_manifest.py')"),
+        ("katmanli_yayin_hazirla.ps1", r"(Join-Path $kok 'tools\release\make_manifest.py')"),
     ],
 )
 def test_KRITIK_yayin_betikleri_CI_SONRA_MUTASYON_kapisi_kimlik_manifest_ONCE(betik, sonraki):
@@ -246,11 +246,12 @@ def test_KRITIK_yayin_mutasyon_kapisi_ASCII_ve_PS51_kurali():
 
 def _golge_depo(tmp_path: Path) -> tuple[Path, str]:
     d = tmp_path / "golge"
-    (d / "scripts").mkdir(parents=True)
+    for grup in ("ci", "release"):
+        (d / "tools" / grup).mkdir(parents=True)
     (d / "tests").mkdir()
     # Tek tek kopyalanır: iki dosya adı tek demette gitleaks generic-api-key kuralına takılıyordu (Türkçe kapisi içindeki api).
-    shutil.copy2(BETIKLER / "mutasyon_kapisi.py", d / "scripts" / "mutasyon_kapisi.py")
-    shutil.copy2(BETIKLER / "yayin_mutasyon_kapisi.ps1", d / "scripts" / "yayin_mutasyon_kapisi.ps1")
+    shutil.copy2(KOK / "tools" / "ci" / "mutasyon_kapisi.py", d / "tools" / "ci" / "mutasyon_kapisi.py")
+    shutil.copy2(BETIKLER / "yayin_mutasyon_kapisi.ps1", d / "tools" / "release" / "yayin_mutasyon_kapisi.ps1")
     (d / "tests" / "mutasyon_tabani.json").write_text(json.dumps(_taban(X=(100.0, ["a.py"]))), encoding="utf-8")
     (d / "a.py").write_text("a = 1\n", encoding="utf-8")
     _git(d, "init", "-q")
@@ -267,7 +268,7 @@ def test_KRITIK_yayin_mutasyon_kapisi_GERCEK_pwsh_dusukte_1_tabandayken_0(tmp_pa
         _kosu(tmp_path / ad, "k", "2026-12-01 10:00:00", [("X", skor, uc, 0)])
         sonuclar[ad] = subprocess.run(
             [pwsh, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-             str(d / "scripts" / "yayin_mutasyon_kapisi.ps1"), "-Python", sys.executable, "-Sonuc", str(tmp_path / ad),
+             str(d / "tools" / "release" / "yayin_mutasyon_kapisi.ps1"), "-Python", sys.executable, "-Sonuc", str(tmp_path / ad),
              "-Simdi", "2026-12-02 12:00:00"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         )  # fmt: skip

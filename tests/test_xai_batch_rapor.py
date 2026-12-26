@@ -27,7 +27,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def cli():
-    spec = importlib.util.spec_from_file_location("xai_batch_rapor", KOK / "scripts" / "xai_batch_rapor.py")
+    spec = importlib.util.spec_from_file_location("xai_batch_rapor", KOK / "tools" / "dev" / "xai_batch_rapor.py")
     m = importlib.util.module_from_spec(spec)
     sys.modules["xai_batch_rapor"] = m
     spec.loader.exec_module(m)

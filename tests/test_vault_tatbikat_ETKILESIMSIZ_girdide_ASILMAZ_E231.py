@@ -36,7 +36,7 @@ def test_KRITIK_tatbikat_TOKENSIZ_NUL_girdide_ASILMAZ_SINANMADI_der_E231(tmp_pat
     with SahteVault(kok="kok-sahte-e231", kurtarma="kurtarma-sahte-e231") as v:
         env["PEMF_VAULT_ADRES"] = v.adres
         p = subprocess.Popen(
-            [sys.executable, str(DEPO / "scripts" / "vault_emanet.py"), "--tatbikat"],
+            [sys.executable, str(DEPO / "tools" / "dev" / "vault_emanet.py"), "--tatbikat"],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

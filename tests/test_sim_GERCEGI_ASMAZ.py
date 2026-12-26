@@ -9,7 +9,7 @@ koyduk, ESP çıkardık."
      (`STM_COIL_IDS`/`ESP_COIL_IDS`); 2026-09-10'da bobin 6-7 ESP'den STM'e taşındı ve
      bu döngü onu HİÇ görmedi. Aynı kural iki yerde → sessiz ayrışma.
   2. 🔴 HER bobine `objectTemp` uyduruyordu. STM protokolünde sıcaklık alanı YOK
-     (`tools/stm32_simulator.py` 121 baytlık pakette yok) ve backend'de `objectTemp`
+     (`tools/dev/stm32_simulator.py` 121 baytlık pakette yok) ve backend'de `objectTemp`
      YALNIZ MQTT yükünden gelir. Sim, sıcaklık bildiremeyen bobinleri bildiriyor gibi
      gösterince arayüzün "bu bobinde sıcaklık ölçümü yok — otomatik termal durdurma
      uygulanmaz" uyarısı SİMÜLASYONDA KAYBOLUYORDU: var olmayan bir koruma yeşil görünürdü.

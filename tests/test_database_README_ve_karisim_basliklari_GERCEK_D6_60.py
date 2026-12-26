@@ -5,7 +5,7 @@ karışım başlıkları KODUN BUGÜNKÜ hâlini söyler.
 
 Kusurlar (ölçüldü):
   B-3.62 F4 taşımasından (2026-09-18) beri README ve iki SQL başlığındaki
-         `python scripts/supabase_sql.py --dosya database/…` ile `psql -f database/…` komutları hiçbir tek dizinden
+         `python tools/dev/supabase_sql.py --dosya database/…` ile `psql -f database/…` komutları hiçbir tek dizinden
          çalışmıyordu (betik kökte, SQL `apps/backend/database/` altında).
   B-3.67 Her karışım başlığının "`self` üzerinden kullandığı ve ANA SINIFTA kalan üyeler" listesi bayattı: ana sınıfta
          olmayan üye sayıyor (ör. `_get_system_setting` `thdb_bakim`de), ana sınıftan kullandıklarını eksik sayıyordu;
@@ -81,9 +81,9 @@ def test_KRITIK_database_belgelerindeki_komut_yollari_DEPO_KOKUNDEN_cozulur_D6_6
 def test_KARSIT_yol_denetimi_KIRIK_yolu_yakalar_D6_60(tmp_path):
     ornek = tmp_path / "ornek.md"
     ornek.write_text(
-        "`python scripts/supabase_sql.py --dosya database/<dosya>.sql --yaz`\n"
+        "`python tools/dev/supabase_sql.py --dosya database/<dosya>.sql --yaz`\n"
         "psql -v ON_ERROR_STOP=1 -f database/supabase_devices.sql \"$URL\"\n"
-        "`python scripts/supabase_sql.py --dosya apps/backend/database/supabase_jetonlar.sql --yaz`\n"
+        "`python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_jetonlar.sql --yaz`\n"
         "`python tools/supabase_sql.py --denetim`\n",
         encoding="utf-8",
     )

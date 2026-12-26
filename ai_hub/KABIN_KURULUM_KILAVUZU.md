@@ -293,7 +293,7 @@ yaz; `to_origin_cm` / `to_marker_cm`'i §3'teki formülle yeniden hesapla. Kamer
    `qr_to_origin_cm = [a - 27.75, 17.5, 20.25 - c]` (+X = önden bakanın SOLU; 2026-10-23: a = 36, c = 19,5 → `[8.25, 17.5, 0.75]`)
    ve `to_marker_cm`i yeniden hesapla. 1 cm'lik sapma 3B konumda ~1 cm hata demektir.
 4. Işık: homojen, **parlama/yansıma yok** (marker üstünde ışık lekesi tespiti bozar).
-5. Yeniden üretmek için: `python scripts/kabin_marker_a4.py --masaustu` (300 DPI, kendi kendini doğrular).
+5. Yeniden üretmek için: `python tools/dev/kabin_marker_a4.py --masaustu` (300 DPI, kendi kendini doğrular).
 
 ---
 

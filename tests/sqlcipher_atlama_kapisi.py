@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """A-46 YEREL İKİZİ — "sqlcipher" nedenli ATLAMA pytest koşusunu KIRMIZI bitirir (2-A inceleme · sahip isteği 2026-10-07).
 
-CI'da `scripts/ci_sqlcipher_atlama_kapisi.py` junit dosyasından sayar ve işi düşürür (D2.07). Yerelde o betik koşmuyordu:
+CI'da `tools/ci/ci_sqlcipher_atlama_kapisi.py` junit dosyasından sayar ve işi düşürür (D2.07). Yerelde o betik koşmuyordu:
 sqlcipher3'süz bir ortamda (yalnız `requirements-test.txt` kurulmuş bir makine) şifreleme / göç / karantina / kurtarma
 kapılarının 66'sı ATLANIP 13'ü hiç TOPLANMADAN koşu YEŞİL bitiyordu (ölçüldü — CI-Windows eşdeğeri, 2-A incelemesi). Artık
 aynı ölçüt (atlama nedeninde harf duyarsız "sqlcipher") HER pytest koşusunda uygulanır: test ya da modül toplama atlaması →

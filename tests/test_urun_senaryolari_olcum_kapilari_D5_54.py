@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5.54 (B-10.99 · .100 · .101 · .167 · .168) — ürün-senaryo ölçüm aracının (`scripts/urun_senaryolari.py`) kendi kapıları DAVRANIŞLA.
+"""D5.54 (B-10.99 · .100 · .101 · .167 · .168) — ürün-senaryo ölçüm aracının (`tools/dev/urun_senaryolari.py`) kendi kapıları DAVRANIŞLA.
 
 Araç sevk edilen EXE'yi ölçer; CI'da EXE yoktur ve bu dosya da EXE BAŞLATMAZ: `main()` / grup fonksiyonları sahte `kostur` / `http` /
 `durdur` ve geçici bir GUII ağacıyla koşar. Ölçülen beş değişmez (her biri bugün mutantla YEŞİL kalıyordu — rapor):

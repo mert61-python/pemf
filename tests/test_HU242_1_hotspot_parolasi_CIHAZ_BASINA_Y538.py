@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """HU-242.1 · Y538 (sahip 17-12, güvenlik) — PC hotspot (PEMF-Gateway) parolası CİHAZ BAŞINA; ürün kodunda / depoda açık değer YOK.
 
-ÖLÇÜLEN (2.4.1, kullanım haritası `DENETIM\\HARITA` + grep): parola `scripts/start_hotspot.ps1` varsayılanında açık ve HER kurulumda AYNI
+ÖLÇÜLEN (2.4.1, kullanım haritası `DENETIM\\HARITA` + grep): parola `backend/server/scripts/start_hotspot.ps1` varsayılanında açık ve HER kurulumda AYNI
 (2026-08-04 kararı: ESP bobinleri 6-8 firmware'lerinde aynısını taşıyordu); ayrıca `setup_gateway.ps1` varsayılanı, `setup_services.ps1` /
 `backend_service.py` / `auth.py` yorumları ve 3 testte aynı değer. Depo açık → kodu gören herkes kliniğin cihaz Wi-Fi'sine girebilir
 (LAN'dan ACİL DURDUR uçları anahtarsız — tasarım gereği; eşleşmesiz LAN veri uçları LE1 ile kapalı).
@@ -25,7 +25,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 REPO = Path(__file__).resolve().parent.parent
-PS1 = REPO / "scripts" / "start_hotspot.ps1"
+PS1 = REPO / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PWSH = shutil.which("pwsh")
 ESKI = "pemf" + "1234"  # 2.4.1'e dek kodda açık duran değer — kaynakta parçalı tutulur (bu testin kendisi de taşımaz)
 # SHP-4 (2.4.3): okunur biçim — 5 sık Türkçe kelime + 2 rakam (ayrıntı: test_SHP4_hotspot_okunur_parola_ve_karekod.py)

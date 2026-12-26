@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """HU-242.4 (istem 120 R2 · Y538; kaynak HD p11, hafıza `kapi-tr-taban-K4-verilmezse-sessiz-atlar`) — K4 TR TABANI VARSAYILAN YOLU.
 
-KUSUR: `scripts/i18n/ortak.py::varsayilan_taban()` hâlâ `~/Desktop/DENETIM/I18N/…` gösteriyordu (DENETIM 01-12'de TK ile depo köküne
+KUSUR: `tools/i18n/ortak.py::varsayilan_taban()` hâlâ `~/Desktop/DENETIM/I18N/…` gösteriyordu (DENETIM 01-12'de TK ile depo köküne
 taşındı) → `PEMF_I18N_TABAN` verilmeyen HER yerel koşuda `test_i18n_tr_taban` SESSİZCE atlıyordu ("N passed, 1 skipped" — TR gerilemesi
 kaçar; 14-11'de bir taban kırmızısı günlerce böyle sızdı).
 SÖZLEŞME: `PEMF_I18N_TABAN` > deponun ÜST dizinlerinde (en çok 4 düzey: guii, `is\\<worktree>`) `DENETIM/I18N/taban-tr-metinler.json` >
@@ -17,7 +17,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
 TABAN = Path("DENETIM") / "I18N" / "taban-tr-metinler.json"
 

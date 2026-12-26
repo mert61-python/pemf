@@ -35,7 +35,7 @@ import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
 _SPECLER = {
-    "onedir": _KOK / "build_tools" / "PEMF_Backend_onedir.spec",
+    "onedir": _KOK / "tools" / "build" / "PEMF_Backend_onedir.spec",
 }
 # A-31 · D2.36: onefile spec'i SİLİNDİ — tek spec kaldı; iki kopyanın torch filtresi eşitliği kapısı (sapma riski) da
 # konusuz kaldığı için kaldırıldı. Kalan kapılar onedir'i AYNEN tarar.
@@ -74,7 +74,7 @@ def test_KRITIK_ai_hub_PYZden_cikariliyor(ad):
         f"diskteki .pyd'yi ATLAR (ölçüldü: 64/65 .pyd hiç yüklenmiyordu)"
     )
     # C0: süzgeç adı TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`) okur — literal ya da sabit; ikisinden biri ŞART ve sabit = ai_hub.
-    from build_tools import paket_sozlesmesi as _ps
+    from tools.build import paket_sozlesmesi as _ps
 
     govde = ast.unparse(d.value)
     assert "_ps.KORUMALI_PAKET" in govde or "'ai_hub'" in govde, f"{spec.name}: temizlik ai_hub'ı hedeflemiyor: {govde}"
@@ -173,7 +173,7 @@ def test_KRITIK_torch_filtresi_GERCEKTEN_CAGRILIYOR(ad):
 # ── 3) Kapı betikleri var ve build'e BAĞLI ───────────────────────────────────
 
 
-@pytest.mark.parametrize("betik", ["scripts/pyz_koruma_kapisi.py", "scripts/sevk_agaci_ai_hub_kapisi.py"])
+@pytest.mark.parametrize("betik", ["tools/build/pyz_koruma_kapisi.py", "tools/build/sevk_agaci_ai_hub_kapisi.py"])
 def test_kapi_betikleri_var(betik):
     assert (_KOK / betik).is_file(), f"{betik} yok"
 
@@ -183,7 +183,7 @@ def test_KRITIK_kapilar_build_betiginden_CAGRILIYOR_ve_DIE_ediyor(betik):
     """Kapı var olmak yetmez; build onu çağırmalı VE kırmızıda durmalı.
 
     Yalnız çağırıp `$LASTEXITCODE`'a bakmamak, kapıyı süs hâline getirir."""
-    ps = (_KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8")
+    ps = (_KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8")
     assert betik in ps, f"{betik} build betiğinden çağrılmıyor"
     i = ps.find(betik)
     pencere = ps[i : i + 700]
@@ -196,7 +196,7 @@ def test_calisma_ani_kontrolu_SkipProtect_ile_muaf():
 
     `.pyenc` de meşru sayılmalı: build_installer.ps1:574 ve make_base_zip.py sahip ölçütü
     'düz .py YOK mu' — .pyd zorunluluğu ayrı bir sahip kararıdır."""
-    ps = (_KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8")
+    ps = (_KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8")
     i = ps.find("yukleme -notin")
     assert i != -1, "çalışma-anı koruma kontrolü yok"
     pencere = ps[max(0, i - 900) : i + 200]

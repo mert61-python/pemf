@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """YLI-A3.3 (L4 · O-13.1 NSIS ikizi) — PREUNINSTALL ACİL DURDUR tek satırı yanıtı PEMF İMZASIYLA yorumlamalı.
 
-Launcher (`backend.rs::durdur_yanitini_yorumla`, LN L4) ve `scripts/pemf_teardown.ps1` imzasız 2xx'i "uç yok" sayıp operatörün ACİL
+Launcher (`backend.rs::durdur_yanitini_yorumla`, LN L4) ve `backend/server/scripts/pemf_teardown.ps1` imzasız 2xx'i "uç yok" sayıp operatörün ACİL
 DURDUR ucuna düşer; "doğrulandı" yalnız `confirmed:true` + `status:success` + imza. NSIS satırı hâlâ yalnız `confirmed`'a bakıyor ve
 ACİL DURDUR'a yalnız İSTİSNADA düşüyor (LN "SONRAKİ").
 

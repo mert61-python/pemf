@@ -20,7 +20,7 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import katalog, launcher_uret, ortak  # noqa: E402
+from tools.i18n import katalog, launcher_uret, ortak  # noqa: E402
 
 
 @pytest.mark.parametrize("yuzey", list(ortak.KATALOGLAR))
@@ -47,7 +47,7 @@ def test_K1_kaynaklar_ts_her_ad_alanini_iki_dilde_iceri_alir(yuzey):
 
 def test_K1_launcher_uretilmis_dosyalari_katalogla_ayni():
     assert launcher_uret.main(["--denetle"]) == 0, (
-        "launcher i18n_katalog.js / hooks.nsi LangString bloğu bayat → scripts/i18n/launcher_uret.py"
+        "launcher i18n_katalog.js / hooks.nsi LangString bloğu bayat → tools/i18n/launcher_uret.py"
     )
 
 

@@ -10,7 +10,7 @@ yanıtı ve yanıtın ürüne geri dönüşü o aparatta YOK. Bu araç zinciri K
 
   TestClient → GERÇEK FastAPI ucu → GERÇEK HardwareController (keep-alive dahil) → GERÇEK HeadlessCore HWSender + okuyucu
   → GERÇEK `Stm32SerialTransport` (port seçimi COM10, el sıkışma, kimlik sorgusu, doğrulama yoklaması)
-  → SAHTE `serial.Serial` (bu dosya: kablo) → firmware aynası `tools.stm32_simulator.Stm32SimClient` (simülatörün KENDİ kodu:
+  → SAHTE `serial.Serial` (bu dosya: kablo) → firmware aynası `tools.dev.stm32_simulator.Stm32SimClient` (simülatörün KENDİ kodu:
   paket çözümü + CRC, ACK `-> STM_OK: … K= E=`, `-> STM_NACK: <sebep>`, kimlik yanıtı, 1,5 sn bekçi).
 
 Kartın satırları GERÇEK okuyucuya döner → `_handle_stm_line` → taze olay veriyolu → GERÇEK `api_server` işleyicileri (NACK →
@@ -113,7 +113,7 @@ class _SanalSeriPort:
     """pyserial `Serial` yerine: açılınca kart "açılır" (simülatör istemcisi kendi iş parçacığında koşar)."""
 
     def __init__(self, kart: "SanalKart", device: str, *_a, timeout: float = 0.3, **_k):
-        import tools.stm32_simulator as sim
+        import tools.dev.stm32_simulator as sim
 
         self._kart = kart
         self.port = device
@@ -212,7 +212,7 @@ class SanalKart:
     # ── okuma ──
     def paketler(self, sonra: float = 0.0) -> list[bytes]:
         """`sonra` anından sonra porta yazılan 121 baytlık komut paketleri (kimlik sorgusu hariç)."""
-        import tools.stm32_simulator as sim
+        import tools.dev.stm32_simulator as sim
 
         with self._kilit:
             return [b for an, b in self.yazilanlar if an >= sonra and len(b) == sim.PKT_SIZE and b[:2] == b"\xaa\x55"]
@@ -220,7 +220,7 @@ class SanalKart:
     def cozulmus(self, sonra: float = 0.0, reddedileni_atla: bool = False) -> list[tuple]:
         """Paketler firmware aynasıyla çözülür → (duty, faz, freq, süre_dk, ref_ms, kip). Kartın REDDEDECEĞİ paket AssertionError
         (`reddedileni_atla` → kartın UYGULADIĞI paketler: reddedilen atlanır — kart reddi akışı)."""
-        import tools.stm32_simulator as sim
+        import tools.dev.stm32_simulator as sim
 
         cikti = []
         for b in self.paketler(sonra):
@@ -233,7 +233,7 @@ class SanalKart:
 
     def reddedilenler(self, sonra: float = 0.0) -> list[str]:
         """`sonra`dan sonra porta yazılıp firmware aynasının REDDETTİĞİ paketlerin ret sebepleri (sırayla)."""
-        import tools.stm32_simulator as sim
+        import tools.dev.stm32_simulator as sim
 
         return [s for s in (sim.decode_packet(b)[1] for b in self.paketler(sonra)) if s]
 
@@ -304,7 +304,7 @@ def sanal_kartli_sistem(monkeypatch, tmp_path):
     from servers import live_state as ls
     from utils import stm32_transport as st
 
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     kart = SanalKart()
     monkeypatch.delenv("PEMF_STM_PORT", raising=False)

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""SAHTE SOAK BACKEND'İ — `scripts/soak_http_ws.py`yi GERÇEK backend'e bağlanmadan ölçmek için.
+"""SAHTE SOAK BACKEND'İ — `tools/dev/soak_http_ws.py`yi GERÇEK backend'e bağlanmadan ölçmek için.
 
 ⚠️ BU DOSYA BİR TEST DEĞİL, YARDIMCIDIR (`topoloji.py` deseni): adı `test_*` olmadığı için pytest
 onu TOPLAMAZ. Kapılar: `test_soak_ws_OLCER.py` (D0Ö.22) · `test_soak_rss_OLCER.py` (D0Ö.15).

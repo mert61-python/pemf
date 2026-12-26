@@ -116,7 +116,7 @@ def test_pull_request_de_tetikler(dosya):
 #: CH2 (istem 99 · Y438): + `backend-parca` (backend süiti K paralel parça + toplama; `backend` artık BİRLEŞTİRME işi — gerekli ad aynı).
 BEKLENEN_ISLER = {"backend-parca", "backend", "launcher", "sir-taramasi", "firmware", "ozet"}
 #: CH2: backend testleri parça işinde koşar; bu adım (tek satır) süitin pytest adımıdır.
-_TEST_ADIMI = "python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt"
+_TEST_ADIMI = "python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt"
 #: CH2: parça işinin ağır adımları boş parçada (küçük küme) atlanır — Windows koşulu AYNEN, yalnız bu ek.
 _WIN_PARCA = "runner.os == 'Windows' && env.CI_PARCA_BOS != '1'"
 
@@ -183,7 +183,7 @@ def test_KRITIK_arayuz_ve_site_CI_Node_22_ve_USTU_YS1f(dosya, is_adi):
 
 def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS1g():
     """YS1g (sahip 26-11: "koşmamış hiç test olmamalı"): backend işi (1) ÜRÜN ortamını
-    DERLEME KİLİDİNDEN kurar (`--no-deps -r build_tools/myenv-requirements.txt`, bootstrap.ps1 komutu), (2) pytest'ten ÖNCE Node + apps/ui / apps/web bağımlılıklarını, arayüz web dışa aktarımını
+    DERLEME KİLİDİNDEN kurar (`--no-deps -r tools/build/myenv-requirements.txt`, bootstrap.ps1 komutu), (2) pytest'ten ÖNCE Node + apps/ui / apps/web bağımlılıklarını, arayüz web dışa aktarımını
     (`frontend/dist`) ve DEMA derlemesini kurar; (3) DEMA dist kapısı zorunlu kipte koşar (atlanamaz)."""
     adimlar, pyt = _parca_adimlari()
     metin = [str(a.get("run", "")) + " " + str(a.get("uses", "")) for a in adimlar]
@@ -191,7 +191,7 @@ def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS
         i
         for i, m in enumerate(metin)
         if re.search(
-            r"pip install --no-deps -r build_tools/myenv-requirements\.txt --extra-index-url https://download\.pytorch\.org/whl/cpu",
+            r"pip install --no-deps -r tools/build/myenv-requirements\.txt --extra-index-url https://download\.pytorch\.org/whl/cpu",
             m,
         )
     ]
@@ -429,7 +429,7 @@ def test_pre_commit_YAPILANDIRMASI_gitleaks_iceriyor():
 def test_bootstrap_pre_commit_KURAR():
     """Yapılandırma kurulmadıkça hiçbir şey yapmaz; bootstrap kurulumu üstlenmeli."""
     kok = Path(__file__).resolve().parent.parent
-    b = (kok / "scripts" / "bootstrap.ps1").read_text(encoding="utf-8", errors="replace")
+    b = (kok / "tools" / "dev" / "bootstrap.ps1").read_text(encoding="utf-8", errors="replace")
     assert "pre_commit install" in b or "pre-commit install" in b, (
         "bootstrap.ps1 pre-commit hook'unu KURMUYOR — yeni makinede kapi kapali kalir"
     )
@@ -462,7 +462,7 @@ _SABIT_YANLIS = re.compile(r"^\s*(false|0|\$\{\{\s*(false|0)\s*\}\})\s*$", re.I)
 BLOKLAMAYAN_IZINLI = {
     # Biçim kontrolü bilgi amaçlı (lint işi `ruff check` ile bloklar).
     ("lint.yml", "ruff", "Ruff format check (bilgi amaçlı — hata verse de iş başarısız olmaz)"): {"|| true"},
-    # (CT2 e · Y326 katman 8: pip-audit artık BLOKLAYICI — gerekçeli liste scripts/audit_borcu.json; eski bilgi-amaçlı izin KALKTI.)
+    # (CT2 e · Y326 katman 8: pip-audit artık BLOKLAYICI — gerekçeli liste tools/ci/audit_borcu.json; eski bilgi-amaçlı izin KALKTI.)
     # Tarayıcı kurulamazsa görünüm kapısı kendisi "ATLANDI" der (exit 3 → uyarı); kapının kendisi bloklar.
     ("site.yml", "site", "Tarayici (headless olcum icin)"): {"continue-on-error"},
     # (YS1b · Y320: `linux-backend.yml` "Doğrula + paketle" izni iş akışıyla birlikte KALKTI — İG-9.58 artık yok.)
@@ -601,7 +601,7 @@ def test_KRITIK_Windows_ratchet_adimi_KAPSAMI_OLCER():
     assert "parcalar/kapsam-parca*.dat" in govde and "set -euo pipefail" in govde, govde
     # 4-A inc. 4A-2.8: komut satırı `--cov-fail-under` / `coverage report --fail-under` pyproject eşiğini EZER, `--cov-config` /
     # `--rcfile` başka ayar dosyasına yönlendirir. İZİNLİ iki istisna — Y439 (istem 77 YC1c; R241'de CH2 parçalı düzene taşındı):
-    # adım kapsam yüzünden DÜŞMEZ, paket toplamını "Kapsam kilidi" adımı (scripts/kapsam_tabani_kapisi.py, taban + ≤ 10 satır
+    # adım kapsam yüzünden DÜŞMEZ, paket toplamını "Kapsam kilidi" adımı (tools/ci/kapsam_tabani_kapisi.py, taban + ≤ 10 satır
     # tolerans) karşılaştırır (tests/test_YC1c_Y439_kapsam_TOLERANSI.py):
     #   (1) parça pytest adımı: TAM OLARAK `--cov-fail-under=0` (parça toplamı anlamsız),
     #   (2) birleştirme adımı: TAM OLARAK `coverage report --fail-under=0`. Başka hiçbir adım / değer ezemez.

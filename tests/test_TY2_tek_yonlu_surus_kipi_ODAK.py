@@ -267,7 +267,7 @@ def test_KRITIK_TY2_tek_yonlu_ONNX_MANIFESTTE_ve_MODEL_PAKETLERINDE():
 
     with open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8") as fh:
         man = json.load(fh)["dosyalar"]
-    spec = importlib.util.spec_from_file_location("mmz_ty2", os.path.join(KOK, "build_tools", "make_model_zip.py"))
+    spec = importlib.util.spec_from_file_location("mmz_ty2", os.path.join(KOK, "tools", "build", "make_model_zip.py"))
     mmz = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mmz)
     for f in (100.0, 76.0, 107.0, 147.0):

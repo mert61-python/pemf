@@ -288,7 +288,7 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     ci = {
         d["yol"]: d
-        for d in json.load(open(os.path.join(KOK, "scripts", "ci_modelleri_listesi.json"), encoding="utf-8"))[
+        for d in json.load(open(os.path.join(KOK, "tools", "ci", "ci_modelleri_listesi.json"), encoding="utf-8"))[
             "dosyalar"
         ]
     }

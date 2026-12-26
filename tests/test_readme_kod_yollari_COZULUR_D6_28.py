@@ -6,7 +6,7 @@ yol (`` `../../x.bundle` ``) ve bağlantı ETİKETİ hiç ölçülmüyordu. Çö
   · `apps/ui/README.md:13`  `../../pemf-frontend-arsiv-2026-08-18.bundle` — böyle bir dosya YOK; eski depo geçmişi gitignore'lu
     `apps/ui/.git.arsiv-20260818-1647/` dizininde (yalnız geliştirme makinesinde);
   · `apps/web/README.md:76` `../../pemf-vet-web-arsiv-2026-08-18.bundle` — aynı (gerçeği `apps/web/.git.arsiv-20260818-1647/`, A-39);
-  · `apps/ui/README.md:46`  `..\\build_tools\\build_apk.ps1` "(guii kökünden)" — depo DIŞINI gösterir (betik `build_tools/build_apk.ps1`);
+  · `apps/ui/README.md:46`  `..\\tools\\build\\build_apk.ps1` "(guii kökünden)" — depo DIŞINI gösterir (betik `tools/build/build_apk.ps1`);
   · `apps/ui/README.md:42/:52` bağlantı etiketleri `../BUILD.md`, `../versions.json` — `apps/` altını gösterir (hedefleri `../../`).
 
 ÖLÇÜT: iki README'de kod çiti DIŞINDAKİ her kod-biçimli parça (`` `…` ``, boşluksuz) `../`, `..\\`, `apps/` ya da `apps\\` ile başlıyorsa yol
@@ -61,7 +61,7 @@ def cozulmeyen_kod_yollari(kok: Path = KOK, readme_ler: tuple[str, ...] = README
                     tamam = _coz(kok, rel, yol)
                 elif duz.startswith(_NOKTA) and len(duz) > len(_NOKTA):
                     # TUR 2 (çürütücü kolu): `./x` / `.\x` — README'nin dizininden YA DA depo kökünden ("guii kökünden" komutu) çözülür.
-                    # D6.28'in düzelttiği `.\build_tools\build_apk.ps1` tam bu biçimde; kol yokken bozulması (`cur628_n1`) YAŞIYORDU.
+                    # D6.28'in düzelttiği `.\tools\build\build_apk.ps1` tam bu biçimde; kol yokken bozulması (`cur628_n1`) YAŞIYORDU.
                     tamam = _coz(kok, rel, yol) or _coz(kok, "", yol)
                 else:
                     continue
@@ -116,11 +116,11 @@ def test_KRITIK_ui_ve_site_README_kod_yollari_COZULUR():
 
 def test_KARSIT_KANIT_nokta_onekli_yol_README_dizininden_ya_da_KOKTEN_cozulur(tmp_path):
     """TUR 2: `./x` / `.\\x` kod yolu README dizininden ya da depo kökünden çözülür; ikisinde de yoksa KIRIK; tek başına `./` yol değildir."""
-    readme = "`.\\build_tools\\b.ps1` `./src/a.ts` `.\\build_tools\\yok.ps1` `./`"
+    readme = "`.\\tools\\build\\b.ps1` `./src/a.ts` `.\\tools\\build\\yok.ps1` `./`"
     kok = _sahte_depo(
         tmp_path / "depo",
-        {"apps/x/README.md": readme, "apps/x/src/a.ts": "a", "build_tools/b.ps1": "b"},
+        {"apps/x/README.md": readme, "apps/x/src/a.ts": "a", "tools/build/b.ps1": "b"},
         {},
         gitignore=b"dist/\r\n",
     )
-    assert cozulmeyen_kod_yollari(kok, ("apps/x/README.md",)) == [("apps/x/README.md", 1, ".\\build_tools\\yok.ps1")]
+    assert cozulmeyen_kod_yollari(kok, ("apps/x/README.md",)) == [("apps/x/README.md", 1, ".\\tools\\build\\yok.ps1")]

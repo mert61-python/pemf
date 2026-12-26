@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""INC-E-6 (E:G4a erken incelemesi G4a-1, ORTA — R243 E:G4b): `scripts/start_hotspot.ps1`'in WinRT KOLUNU testte KOŞTURAN sahte katman.
+"""INC-E-6 (E:G4a erken incelemesi G4a-1, ORTA — R243 E:G4b): `backend/server/scripts/start_hotspot.ps1`'in WinRT KOLUNU testte KOŞTURAN sahte katman.
 
 SORUN: tam betik testleri `Add-Type`'ı (güvenlik için) ilk satırda FIRLATAN bir gölgeyle koşuyordu — PS 5.1'de sonraki
 `[…, ContentType = WindowsRuntime]` satırı GERÇEK WinRT'yi yükler, `CreateFromConnectionProfile` makinenin GERÇEK hotspot yöneticisini
@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-PS1 = KOK / "scripts" / "start_hotspot.ps1"
+PS1 = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PS51 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 NITELEYICI = re.compile(r", Windows\.Networking\.(?:NetworkOperators|Connectivity), ContentType = WindowsRuntime")
 BEKLEME_ISLEVI = re.compile(r"^\s*function Await(?:Result|Action)\(.*$", re.M)

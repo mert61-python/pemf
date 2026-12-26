@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """YH D5 · S-YH.9 [ÖNERİLEN UYGULANDI] — build AI hazırlık kapısı üretilen EXE'yi BOŞ bir loopback portunda ve yalnız 127.0.0.1'de açar.
 
-ÖLÇÜLEN (YH, 2026-10-22; `scripts/build_backend_exe.ps1` HEAD): kapı `$gatePort = 8177` (SABİT) ve `PEMF_API_HOST` vermeden EXE'yi açıyordu →
+ÖLÇÜLEN (YH, 2026-10-22; `tools/build/build_backend_exe.ps1` HEAD): kapı `$gatePort = 8177` (SABİT) ve `PEMF_API_HOST` vermeden EXE'yi açıyordu →
 backend varsayılanı `0.0.0.0` (`backend_service.build_arg_parser`). Sonuç: (1) 8177 bu makinede sahibin portu (testlerin `SAHIP_PORTLARI`,
 ORTAK §1 "dinleme de yasak"; D4B §8: "gerçek EXE ve 8177 bu oturumda yasaktı") — port doluysa kapı "yabancı süreç" diye YANLIŞ düşer ya da
 isteği başka bir backend'e gönderirdi; (2) build makinesinde LAN'a açık dinleyici ve her yeni EXE yolu için Windows güvenlik duvarı uyarısı
@@ -25,7 +25,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "build_backend_exe.ps1"
+BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 YASAK = {8000, 8100, 1883, 5173, 8177, 8200}
 _PWSH = shutil.which("pwsh")
 

@@ -7,7 +7,7 @@ ile bulur → Cython'da düşüp `.pyenc` yedek katmanına giren bir modül impo
 build'in AI hazırlık kapısı KIRMIZI yanar (envanterdeki modül), envanter dışı lazy import edilen bir yardımcı ise sahaya
 kaçar. Bugün sevk ağacında 0 `.pyenc` → tetik yok; katman `build_backend_exe.ps1`'de .pyd derlenemeyince devreye girer.
 
-Ölçüm: GERÇEK `build_tools/encrypt_sources.py` (alt süreç, test parolası `PEMF_SOURCE_KEY`) sentetik bir
+Ölçüm: GERÇEK `tools/build/encrypt_sources.py` (alt süreç, test parolası `PEMF_SOURCE_KEY`) sentetik bir
 `dist/PEMF_Backend/_internal/ai_hub` ağacını şifreler (düz `.py` silinir, `__init__.py` düz kalır); ardından TEMİZ bir alt
 süreçte GERÇEK `utils.encrypted_import.install()` (üretimdeki gibi `sys.meta_path` SONUNA) kurulur ve modül içe aktarılır.
 Modül, modül düzeyinde `Path(__file__)` ile yan veri dosyasını okur ve göreli import yapar.
@@ -23,7 +23,7 @@ import textwrap
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-SIFRELEYICI = KOK / "build_tools" / "encrypt_sources.py"
+SIFRELEYICI = KOK / "tools" / "build" / "encrypt_sources.py"
 BACKEND = KOK / "apps" / "backend"
 PAROLA = "d413-test-parolasi"
 

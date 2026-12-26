@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CH2 (istem 99 · Y438) — CI PARÇALAYICI (`scripts/ci_parca.py`): backend süiti K parçaya dosya düzeyinde, belirlenimci ve dengeli
+"""CH2 (istem 99 · Y438) — CI PARÇALAYICI (`tools/ci/ci_parca.py`): backend süiti K parçaya dosya düzeyinde, belirlenimci ve dengeli
 bölünür; KAYBOLAN / çift hedef yok; GERÇEK-MODEL dosyaları (CY2) ve aynı `xdist_group` dosyaları TEK parçada (parça içinde Y312
 zamanlayıcısı birimi aynen uygular).
 
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_parca_ch2", KOK / "scripts" / "ci_parca.py")
+_spec = importlib.util.spec_from_file_location("ci_parca_ch2", KOK / "tools" / "ci" / "ci_parca.py")
 cp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cp)
 sys.path.insert(0, str(KOK / "tests"))

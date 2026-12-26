@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-ISS = Path(__file__).resolve().parents[1] / "build_tools" / "PEMF_Backend_Setup.iss"
+ISS = Path(__file__).resolve().parents[1] / "tools" / "build" / "PEMF_Backend_Setup.iss"
 CAGRI = re.compile(r"\bPemfBobinleriGuveneAl\s*\(\s*\)\s*;")
 
 

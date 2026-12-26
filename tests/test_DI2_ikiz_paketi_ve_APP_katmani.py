@@ -3,7 +3,7 @@
 """DI2 (istem 98 · Y436) — dijital ikiz paketinin ürüne girişi.
 
 SÖZLEŞME:
-  * `build_tools/ikiz_paketi_denetimi.denetle(dist)`: index.html + `ikiz-paketi.json` (zorunlu alanlar) · bildirim klasörle BİREBİR (eksik /
+  * `tools/build/ikiz_paketi_denetimi.denetle(dist)`: index.html + `ikiz-paketi.json` (zorunlu alanlar) · bildirim klasörle BİREBİR (eksik /
     fazla / özet) · ≤ 20 MB · HTML'de satır içi `<script>` yok, dış adres yok, kök-mutlak yol yok → sorun listesi; spec sorun varsa DURUR.
   * Spec ikizi YALNIZ `apps/ikiz/dist/index.html` varsa ve denetimden geçerse tablodaki APP hedefine (`IKIZ_DIST`) gömer; DEMA'nın DEPS yolu
     DEĞİŞMEZ. `_internal/ikiz` APP sınırında (Python + Rust tatbikat kopyası). Öğrencinin V0.8'i / herhangi bir `dist` depoda YOK.
@@ -30,7 +30,7 @@ def _yukle(ad: str, yol: str):
 
 @pytest.fixture
 def pd():
-    return _yukle("_di2_ikiz_paketi_denetimi", "build_tools/ikiz_paketi_denetimi.py")
+    return _yukle("_di2_ikiz_paketi_denetimi", "tools/build/ikiz_paketi_denetimi.py")
 
 
 @pytest.fixture
@@ -102,11 +102,11 @@ def test_KRITIK_DI2_satir_ici_betik_DIS_adres_KOK_mutlak_yol_ve_BOYUT(pd, dist, 
 
 
 def test_KRITIK_DI2_spec_ikizi_YALNIZ_denetimden_gecerse_APP_hedefine_gomer():
-    spec = open(os.path.join(KOK, "build_tools", "PEMF_Backend_onedir.spec"), encoding="utf-8").read()
+    spec = open(os.path.join(KOK, "tools", "build", "PEMF_Backend_onedir.spec"), encoding="utf-8").read()
     blok = spec[spec.index("ikiz_dir = os.path.join(project_path, 'apps', 'ikiz', 'dist')") :]
     blok = blok[: blok.index("datas.append((ikiz_dir, _ps.hedef(_ps.PY.IKIZ_DIST)))") + 60]
     assert "if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):" in blok
-    assert "from build_tools.ikiz_paketi_denetimi import denetle as _ikiz_denetle" in blok
+    assert "from tools.build.ikiz_paketi_denetimi import denetle as _ikiz_denetle" in blok
     assert blok.index("raise SystemExit(") < blok.index("datas.append((ikiz_dir")
     assert "datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))" in spec  # DEMA DEPS yolu aynen
 

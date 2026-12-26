@@ -24,7 +24,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
 UI = KOK / "apps" / "ui" / "src"
 ANAHTAR = re.compile(r"guvenlik\.acilDurdur\.[A-Za-z0-9_]+")

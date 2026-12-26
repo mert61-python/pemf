@@ -3,10 +3,10 @@
 
 1.9.48'de (2026-09-11, sahip kararı) monolit KALICI olarak yayından çıktı: canlı manifestte `runtimes` boş, v1 `base` yok
 (ölçüldü: depodaki `assets/release/manifest.json`). Hat ise tersini öğretiyordu:
-  · `build_tools/make_base_zip.py` bayraksız koşuda 1,5 GB `base.zip` ÜRETİYORDU (yalnız `--no-monolith` kapatıyordu);
-  · `scripts/make_manifest.py` klasörde `base.zip` görünce `runtimes.win-x64` + v1 `base`'i YAYINLANMAMIŞ bir URL'ye bağlıyor,
+  · `tools/build/make_base_zip.py` bayraksız koşuda 1,5 GB `base.zip` ÜRETİYORDU (yalnız `--no-monolith` kapatıyordu);
+  · `tools/release/make_manifest.py` klasörde `base.zip` görünce `runtimes.win-x64` + v1 `base`'i YAYINLANMAMIŞ bir URL'ye bağlıyor,
     önceki manifestte win-x64 tek-parçası varsa "bayat" diye yayını DURDURUYORDU;
-  · README / BUILD / build_tools README / assets/release README / bootstrap.ps1 `base.zip`i güncel dağıtım birimi diye anlatıyordu
+  · README / BUILD / tools/build README / assets/release README / bootstrap.ps1 `base.zip`i güncel dağıtım birimi diye anlatıyordu
     (BUILD.md'yi harfiyen izleyen operatör 1,5 GB üretir; assets/release README "ESKİ launcher'lar için DURUR, silme" diyordu).
 
 Kapı üç kollu: (1) bayraksız paketleme `base.zip` bırakmaz; (2) GERÇEK make_manifest canlı manifest kopyasıyla `runtimes == {}`
@@ -28,17 +28,17 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
-MAKE_MANIFEST = KOK / "scripts" / "make_manifest.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
+MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
 CANLI_MANIFEST = KOK / "assets" / "release" / "manifest.json"
 
 #: Monoliti GÜNCEL ürün gibi anlatabilecek belgeler (plan D4.32 dosya listesi + 4B-2.3: istemcinin ne indirdiğini anlatan launcher README).
 BELGELER = (
     "README.md",
     "BUILD.md",
-    "build_tools/README.md",
+    "tools/build/README.md",
     "assets/release/README.md",
-    "scripts/bootstrap.ps1",
+    "tools/dev/bootstrap.ps1",
     "launcher/README.md",
 )
 #: `base.zip` belirteci — `base-app.zip` / `base-deps.zip` / `base-mac.zip` / `base-linux.zip` DEĞİL.

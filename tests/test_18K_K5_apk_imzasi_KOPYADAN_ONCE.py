@@ -22,7 +22,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "build_tools" / "build_apk.ps1"
+BETIK = KOK / "tools" / "build" / "build_apk.ps1"
 _PWSH = shutil.which("pwsh")
 
 DEBUG = ["Signer #1 certificate DN: CN=Android Debug, O=Android, C=US"]

@@ -48,8 +48,8 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 _API = KOK / "apps" / "backend" / "servers" / "api_server.py"
-_SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
-_INSTALLER = KOK / "build_tools" / "build_installer.ps1"
+_SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
+_INSTALLER = KOK / "tools" / "build" / "build_installer.ps1"
 
 
 def _takipli_ve_diskte(dizin: str) -> tuple[list[str], list[str]]:

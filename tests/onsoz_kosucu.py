@@ -64,7 +64,7 @@ YUTULAN: list[list] = []
 def onsoz_dugumleri(agac: ast.Module) -> list[ast.stmt]:
     """SON ÜST-DÜZEY IMPORT'a kadarki gövde — ondan sonrası ASLA koşturulmaz.
 
-    🔴 BU KURAL BİR YAN ETKİDEN DOĞDU (ölçüldü 2026-09-22): `build_tools/make_base_zip.py`
+    🔴 BU KURAL BİR YAN ETKİDEN DOĞDU (ölçüldü 2026-09-22): `tools/build/make_base_zip.py`
     `main()` KULLANMIYOR — tüm işini üst düzeyde yapıyor ve `_yaz(OUT_APP, …)` bir *Assign*
     olduğu için önceki sürüm onu ÇALIŞTIRIYORDU: her süit koşumunda `base-app.zip`
     yeniden üretiliyor, koşum 61,5 sn sürüyordu. Kapı, ölçtüğü şeyi BOZUYORDU.
@@ -227,7 +227,7 @@ def _kanonik_konumlar(ad: str, kok: Path) -> list[Path] | None:
     Dönüş: paketse arama dizinleri, düz modülse `[]`, çözülmüyor / kanonik değilse `None`.
 
     ⚠️ D0Ö.19 ek: "depo içinde HERHANGİ bir yer" yetmiyordu — betik dizini yolda olduğu için depo
-    içindeki bayat bir kopya (`scripts/utils/`) çözüm sayılıyordu. Kanonik: `kok/<ad>` ya da
+    içindeki bayat bir kopya (ör. `tools/dev/utils/`) çözüm sayılıyordu. Kanonik: `kok/<ad>` ya da
     `kok/apps/backend/<ad>` (paket dizini ya da `<ad>.py`). Depoda DÜZENLİ paket olan bir ad için
     ad-alanı spec'i de reddedilir: düzenli paket yoldaysa Python ad-alanı döndürmez; dönmesi
     gerçek paketin yolda OLMADIĞI demektir.

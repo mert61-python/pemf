@@ -5,7 +5,7 @@
 KURAL
 ===============================================================================
   * Katalog: `apps/backend/i18n/{tr,en}.json` (i18next JSON v4: iç içe anahtar, `{{ad}}` yer tutucu, `_one` / `_other` çoğul) — arayüz
-    / launcher / site kataloglarıyla AYNI biçim, AYNI kapı aracı (`scripts/i18n/katalog.py`, K-1…K-7).
+    / launcher / site kataloglarıyla AYNI biçim, AYNI kapı aracı (`tools/i18n/katalog.py`, K-1…K-7).
   * İsteğin dili: `X-PEMF-Dil: tr|en` başlığı > `?dil=tr|en` (URL ile açılan PDF / görsel / iframe) > `tr`. ⚠️ `Accept-Language`
     OKUNMAZ: WebView2 / tarayıcı onu işletim sisteminin dilinden kendisi doldurur → İngilizce Windows'ta Türkçe seçili arayüze İngilizce
     yanıt dönerdi. Başlıksız / geçersiz = `tr` → başlık göndermeyen eski istemci (yayındaki APK, eski arayüz) bugünkü gibi Türkçe alır.
@@ -40,7 +40,7 @@ DIL_BASLIGI = "X-PEMF-Dil"
 DIL_PARAMETRESI = "dil"
 CIHAZ_DILI_DOSYASI = "arayuz_dili.json"
 
-#: İNGİLİZCE BAYRAĞI (Y158) — TEK KAYNAK depo kökü `i18n/bayrak.json`; `scripts/i18n/bayrak.py` yazar, K-5 eşliği denetler. ⚠️ ELLE DEĞİŞTİRME.
+#: İNGİLİZCE BAYRAĞI (Y158) — TEK KAYNAK depo kökü `tools/i18n/bayrak.json`; `tools/i18n/bayrak.py` yazar, K-5 eşliği denetler. ⚠️ ELLE DEĞİŞTİRME.
 #: Kapalıyken İSTEK DIŞI dil (cihaz ayarı) her zaman tr — arayüz / launcher / site / DEMA ile aynı kural (I18NI-A3.4). İstek dili (başlık)
 #: etkilenmez: bayrak kapalı arayüz zaten `tr` gönderir.
 I18N_EN_ACIK: bool = True

@@ -50,7 +50,7 @@ pub const ENV_SAHIPLIK_SIRRI: &str = "PEMF_SAHIPLIK_SIRRI";
 /// AT-REST ŞİFRELEME (SQLCipher) — hasta verisi diske ŞİFRELİ yazılsın.
 ///
 /// ⚠️ 2026-08-08 DENETİM BULGUSU: bu değişken `backend_env()`'de YOKTU. Servis kurulumu
-/// (`scripts/setup_services.ps1`) onu geçiriyordu ama LAUNCHER yolu — yani siteden indirip kuran
+/// (`backend/server/scripts/setup_services.ps1`) onu geçiriyordu ama LAUNCHER yolu — yani siteden indirip kuran
 /// HER klinik — geçirmiyordu. Ölçüldü (frozen backend, izole veri dizini):
 ///     bayraksız → `atRestEncrypted=False`   |   `PEMF_ENCRYPT_AT_REST=1` → `atRestEncrypted=True`
 /// Yani sahadaki klinikler hasta verisini DÜZ METİN yazıyordu. PII maskeleme de sahip kararıyla
@@ -673,7 +673,7 @@ pub fn yerel_yol(yol: &str, bilgisayar: &str) -> String {
 
 /// LN L8 · S-E2I.4: kaldırma / KVKK tam temizliğinin sildiği PEMF kökleri — yedek hedefi bunların İÇİNDE olamaz (yedek de silinirdi;
 /// silme kapsamı DEĞİŞMEDİ, kural hedef seçiminde). Kurulum kökü · makine kökü `%PROGRAMDATA%\PEMF_System` · kullanıcı veri kökü
-/// `%APPDATA%\PEMF_GUI` · `%LOCALAPPDATA%\PEMF_System` · eski paylaşılan `%PROGRAMDATA%\PEMF_GUI` (`scripts/pemf_footprint.ps1`).
+/// `%APPDATA%\PEMF_GUI` · `%LOCALAPPDATA%\PEMF_System` · eski paylaşılan `%PROGRAMDATA%\PEMF_GUI` (`backend/server/scripts/pemf_footprint.ps1`).
 pub fn pemf_kokleri<F>(getenv: F, home: &Path, install_root: &Path) -> Vec<PathBuf>
 where
     F: Fn(&str) -> Option<String>,
@@ -1272,7 +1272,7 @@ pub fn kurulu_surum(install_root: &Path) -> String {
 /// Kurulu backend `PEMF_HEALTH_NONCE`'u yansıtabiliyor mu?
 ///
 /// Nonce desteği ile `VERSION` dosyasının PyInstaller bundle'ına eklenmesi AYNI sürümde geldi
-/// (bkz. `build_tools/PEMF_Backend_onedir.spec`). Dolayısıyla `_internal/VERSION` varlığı,
+/// (bkz. `tools/build/PEMF_Backend_onedir.spec`). Dolayısıyla `_internal/VERSION` varlığı,
 /// "bu backend nonce'u yansıtır" için güvenilir ve SÜRÜM AYRIŞTIRMAYA gerek bırakmayan bir
 /// göstergedir. Sahadaki ESKİ base.zip'lerde dosya YOKTUR → launcher hoşgörülü moda düşer ve
 /// kurulumu kırmaz. Yeni base.zip yayınlandığı anda doğrulama KENDİLİĞİNDEN katılaşır.
@@ -1782,7 +1782,7 @@ pub enum ProfileRecord {
 /// `ai_models/ai_hub/<modül>` → PROFİL ADI ters eşlemesi.
 ///
 /// ⚠️ DENETİM 2026-08-28 (bulgu #06 — ÖLÇÜLDÜ): profil zip'leri `ai_models/ai_hub/<modül>/...`
-/// düzeniyle açılır (`build_tools/make_model_zip.py::dosyalari_topla` her girdiyi
+/// düzeniyle açılır (`tools/build/make_model_zip.py::dosyalari_topla` her girdiyi
 /// `f"ai_models/{rel}"` yazar ve `rel` DAİMA `ai_hub/` ile başlar). Yayındaki `vet.zip`
 /// merkezî dizininde birebir doğrulandı: `ai_models/vet/` diye bir girdi YOKTUR.
 /// Yani `ai_models` altında tek bir dizin oluşur: `ai_hub`. Eski çıkarım o adı PROFİL sanıyor,

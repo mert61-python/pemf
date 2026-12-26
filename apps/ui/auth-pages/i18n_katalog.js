@@ -1,4 +1,4 @@
-// ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: apps/ui/src/i18n/{tr,en}/authSayfa.json · Üreteç: scripts/i18n/auth_uret.py
+// ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: apps/ui/src/i18n/{tr,en}/authSayfa.json · Üreteç: tools/i18n/auth_uret.py
 // (katalog / bayrak ile bu dosya ayrışırsa tests/test_i18n_auth_sayfa.py ve `bayrak.py --denetle` kırmızı.)
 (function () {
   var K = {
@@ -53,7 +53,7 @@
       "authSayfa.verified.sayfaBasligi": "PEMF Vet — E-posta Onaylandı"
     }
   };
-  var EN_ACIK = true; // i18n/bayrak.json — scripts/i18n/bayrak.py (elle değiştirmeyin)
+  var EN_ACIK = true; // tools/i18n/bayrak.json — tools/i18n/bayrak.py (elle değiştirmeyin)
   var dil = "tr";
   if (EN_ACIK) {
     var q = "";

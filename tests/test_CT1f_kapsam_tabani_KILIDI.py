@@ -5,7 +5,7 @@
 taban 100/99,29/94,38/100 · cargo 95 ↔ 96,04 · site 99/99/96/99 ↔ 100/100/98,21/100) → yeni kod yüzdeyi sessizce eritebiliyordu.
 Kapı: (a) taban dosyası geçerli (her paket, 0–100, ai_hub / kart yazılımı dışarıdakiler gerekçeli) · (b) pyproject `fail_under` = sunucu
 tabanı · (c) jest / vitest eşikleri JSON'dan okunur (sabit sayı YOK) · (d) cargo `--fail-under-lines` = taban − ölçülmüş pay · (e) her
-iş akışında fark kapsamı adımı + tam geçmiş · (f) `scripts/kapsam_tabani_kapisi.py`: taban altı → 1 (önce-KIRMIZI, gerçek coverage verisiyle),
+iş akışında fark kapsamı adımı + tam geçmiş · (f) `tools/ci/kapsam_tabani_kapisi.py`: taban altı → 1 (önce-KIRMIZI, gerçek coverage verisiyle),
 %100 tabanda yuvarlama payı YOK · (g) CLAUDE.md "Test kapsamı — kalıcı kural" bölümü taban dosyasını işaret eder."""
 
 from __future__ import annotations
@@ -23,12 +23,14 @@ except ModuleNotFoundError:  # pragma: no cover — 3.10 (depo kilidi)
     import tomli as _toml
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("kapsam_tabani_kapisi_ct1f", KOK / "scripts" / "kapsam_tabani_kapisi.py")
+_spec = importlib.util.spec_from_file_location(
+    "kapsam_tabani_kapisi_ct1f", KOK / "tools" / "ci" / "kapsam_tabani_kapisi.py"
+)
 ktk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ktk)
 TABAN = json.loads((KOK / "tests" / "kapsam_tabani.json").read_text(encoding="utf-8"))["paketler"]
 WF = KOK / ".github" / "workflows"
-_fk_spec = importlib.util.spec_from_file_location("fark_kapsami_ct1f_k", KOK / "scripts" / "fark_kapsami.py")
+_fk_spec = importlib.util.spec_from_file_location("fark_kapsami_ct1f_k", KOK / "tools" / "ci" / "fark_kapsami.py")
 fk = importlib.util.module_from_spec(_fk_spec)
 _fk_spec.loader.exec_module(fk)
 
@@ -106,8 +108,8 @@ def _adim(yml: str, ad: str) -> str:
 def test_KRITIK_her_is_akisinda_FARK_KAPSAMI_adimi_ve_TAM_gecmis():
     tests = (WF / "tests.yml").read_text(encoding="utf-8")
     a = _adim(tests, "Kapsam kilidi (taban + fark kapsamı)")
-    assert "python scripts/kapsam_tabani_kapisi.py --json coverage.json" in a
-    assert "python scripts/fark_kapsami.py --covjson coverage.json" in a
+    assert "python tools/ci/kapsam_tabani_kapisi.py --json coverage.json" in a
+    assert "python tools/ci/fark_kapsami.py --covjson coverage.json" in a
     assert tests.index("- name: Kritik-yol testleri") < tests.index("- name: Kapsam kilidi (taban + fark kapsamı)")
     assert "--lcov launcher/lcov.info:launcher" in _adim(tests, "Fark kapsamı kapısı (başlatıcı)")
     launcher = tests[tests.index("  launcher:\n") :]
@@ -117,7 +119,7 @@ def test_KRITIK_her_is_akisinda_FARK_KAPSAMI_adimi_ve_TAM_gecmis():
         ("site.yml", "apps/web/coverage/lcov.info:apps/web"),
     ):
         y = (WF / dosya).read_text(encoding="utf-8")
-        assert f"python3 scripts/fark_kapsami.py --lcov {lcov}" in _adim(y, "Fark kapsamı kapısı"), dosya
+        assert f"python3 tools/ci/fark_kapsami.py --lcov {lcov}" in _adim(y, "Fark kapsamı kapısı"), dosya
         assert "fetch-depth: 0" in y[: y.index("actions/setup-node")], f"{dosya}: sığ klonda fark tabanı bulunmaz (kör)"
         assert y.index("--coverage") < y.index("- name: Fark kapsamı kapısı"), dosya
     assert "'lcov'" in (KOK / "apps" / "web" / "vite.config.ts").read_text(encoding="utf-8")

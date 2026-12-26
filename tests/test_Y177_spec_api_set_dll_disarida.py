@@ -18,7 +18,7 @@ import os
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 
 def _agac():

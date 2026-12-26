@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """YH B5 (S-I18NI-A3.a) — hesap sayfaları (şifre sıfırlama / e-posta onayı) uygulamanın DIŞINDA, GitHub Pages'te SAHİBİN ELLE yaptığı kopyayla
-barınır (betik / iş akışı YOK — `i18n/KURALLAR.md` §4.13b). Sayfaların HTML'inde metin YOKTUR; metin `i18n_katalog.js`'ten dolar.
+barınır (betik / iş akışı YOK — `tools/i18n/KURALLAR.md` §4.13b). Sayfaların HTML'inde metin YOKTUR; metin `i18n_katalog.js`'ten dolar.
 
 Kapı:
   1. Dağıtım kümesi: `apps/ui/auth-pages/` TAM ÜÇ dosya (reset.html · verified.html · i18n_katalog.js) — yeni dosya eklenirse yönerge de güncellenir.
@@ -42,7 +42,7 @@ def test_sayfa_katalogu_ayni_dizinden_ve_ONCE_yukler(sayfa):
 
 def test_yayin_yonergesi_UC_DOSYA_BIRLIKTE_der():
     build = (KOK / "BUILD.md").read_text(encoding="utf-8")
-    kurallar = (KOK / "i18n" / "KURALLAR.md").read_text(encoding="utf-8")
+    kurallar = (KOK / "tools" / "i18n" / "KURALLAR.md").read_text(encoding="utf-8")
     satir = [x for x in build.splitlines() if "auth-pages" in x and "BİRLİKTE" in x]
     assert satir, "BUILD.md §6'da hesap sayfaları için 'üç dosya BİRLİKTE' satırı yok"
     blok = "\n".join(build.splitlines()[build.splitlines().index(satir[0]) : build.splitlines().index(satir[0]) + 4])

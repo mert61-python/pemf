@@ -48,7 +48,7 @@ def _kos(d: Path, *ek: str, python: str | None = None) -> tuple[int, str]:
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        str(d / "scripts" / "yayin_oncesi_suit.ps1"),
+        str(d / "tools" / "release" / "yayin_oncesi_suit.ps1"),
     ]
     if "-PytestOnek" not in ek:
         komut += ["-Python", python or sys.executable]

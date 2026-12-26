@@ -16,7 +16,7 @@ from pathlib import Path
 
 def _kok() -> Path:
     p = Path(__file__).resolve().parent
-    while not (p / "i18n" / "kapsam.json").exists():
+    while not (p / "tools" / "i18n" / "kapsam.json").exists():
         p = p.parent
     return p
 
@@ -53,7 +53,7 @@ def test_yerli_modul_dizini_ARAYUZ_yuzeyinde_ve_defterde():
 
     if str(KOK) not in sys.path:
         sys.path.insert(0, str(KOK))
-    from scripts.i18n import kapsam, ortak
+    from tools.i18n import kapsam, ortak
 
     dosyalar = ortak.yuzey_dosyalari("arayuz", KOK)
     assert "apps/ui/modules/apk-installer/index.ts" in dosyalar

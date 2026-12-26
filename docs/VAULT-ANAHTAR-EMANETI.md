@@ -60,10 +60,10 @@ Adımlar:
 docker compose -f infra/docker/docker-compose.vault.yml up -d
 
 # 2) Muhuru ac  (Vault her restart'ta MUHURLU baslar — bu normaldir)
-python scripts/vault_emanet.py --ac
+python tools/dev/vault_emanet.py --ac
 
 # 3) Anahtari al  (kurtarma token'i ile)
-python scripts/vault_emanet.py --geri-al --token "hvs.…"
+python tools/dev/vault_emanet.py --geri-al --token "hvs.…"
 
 # 4) Hedef makinede <veri_koku>/pemf_secrets.json icine DUZ METIN yaz:
 #      auto.sqlcipher_key       = <deger>
@@ -84,11 +84,11 @@ açın.
 ## 4. Günlük kullanım
 
 ```powershell
-python scripts/vault_emanet.py --durum      # muhurlu mu, emanet var mi
-python scripts/vault_emanet.py --ac         # yeniden baslatma sonrasi ac
-python scripts/vault_emanet.py --dogrula    # Vault kopyasi yerelle AYNI mi (parmak izi)
-python scripts/vault_emanet.py --tatbikat   # KURTARMA TATBIKATI (KURTARMA token'iyla — gizli istemle sorulur)
-python scripts/vault_emanet.py --yaz        # anahtar degistiyse emaneti TAZELE
+python tools/dev/vault_emanet.py --durum      # muhurlu mu, emanet var mi
+python tools/dev/vault_emanet.py --ac         # yeniden baslatma sonrasi ac
+python tools/dev/vault_emanet.py --dogrula    # Vault kopyasi yerelle AYNI mi (parmak izi)
+python tools/dev/vault_emanet.py --tatbikat   # KURTARMA TATBIKATI (KURTARMA token'iyla — gizli istemle sorulur)
+python tools/dev/vault_emanet.py --yaz        # anahtar degistiyse emaneti TAZELE
 ```
 
 ⚠️ **`--dogrula`yı ara ara koşturun.** Anahtar bir gün yenilenirse (makine değişimi, sır

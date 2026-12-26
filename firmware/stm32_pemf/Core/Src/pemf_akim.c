@@ -5,7 +5,7 @@
  *
  * Gerekçeler, seviye uyuşmazlığı ve kalibrasyon matematiği için `pemf_akim.h` başlığını oku.
  *
- * ✅ DERLENİYOR (2026-09-11): `scripts/firmware_derle.py`. ⚠️ "Bu depoda C derlenmez" diyen
+ * ✅ DERLENİYOR (2026-09-11): `tools/build/firmware_derle.py`. ⚠️ "Bu depoda C derlenmez" diyen
  * eski not YANLIŞTI — makinede ARM derleyicisi kuruluymuş.
  *
  * ⚠️ TEZGÂHTA DOĞRULANMADI ve **ACS712'ler HENÜZ BAĞLI DEĞİL** (arayüzde bobin 1-5 akımı

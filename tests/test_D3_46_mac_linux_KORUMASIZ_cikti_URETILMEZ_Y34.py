@@ -22,10 +22,10 @@ import pytest
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "build"))
 import pyz_koruma_kapisi as pk  # noqa: E402
 
-BETIK = KOK / "scripts" / "pyz_koruma_kapisi.py"
+BETIK = KOK / "tools" / "build" / "pyz_koruma_kapisi.py"
 
 
 def _dist(tmp_path: Path, dosyalar: list[str]) -> Path:
@@ -83,7 +83,7 @@ def test_KRITIK_D3_46_Y320_hicbir_is_akisi_MAC_LINUX_backend_paketi_URETMEZ():
 
 
 def test_KRITIK_D3_46_build_mac_PYINSTALLER_sonrasi_PAKETLEMEDEN_once_die():
-    src = (KOK / "build_tools" / "build_mac.sh").read_text(encoding="utf-8")
+    src = (KOK / "tools" / "build" / "build_mac.sh").read_text(encoding="utf-8")
     i_py = src.find("python -m PyInstaller")
     i_kapi = src.find('pyz_koruma_kapisi.py --yalniz-duz-py "$DIST_DIR/PEMF_Backend"')
     i_zip = src.find('zip -rqy "../$OUT_ZIP"')

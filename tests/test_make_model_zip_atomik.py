@@ -6,7 +6,7 @@
 
 **2A — atomiklik.** `zip_yaz` hedefi DOĞRUDAN `'w'` ile açıp KIRPIYORDU. Yazım ortasında bir hata
 olursa `zipfile`ın `__exit__`i merkezi dizini YAZDIĞI için diskte **"GEÇERLİ ama EKSİK"** bir
-`home.zip` kalıyordu (ölçüldü: 3 girdi yerine 1, `testzip()` yine `None`). `scripts/make_manifest.py`
+`home.zip` kalıyordu (ölçüldü: 3 girdi yerine 1, `testzip()` yine `None`). `tools/release/make_manifest.py`
 `home.zip` için bütünlük kontrolü YAPMAZ; sha'yı MÜHÜRLER ve EXIT=0 verir. Sonrası iki yoldan biri:
 sha değiştiği için URL yeni etikete taşınır ama BUILD.md yükleme listesinde `home.zip` YOK →
 "Ev Sahibi" profilinde **404**; ya da yüklenirse sha UYUŞUR → launcher eksik paketi kabul eder →
@@ -36,14 +36,14 @@ from pathlib import Path
 import pytest
 
 GUII = Path(__file__).resolve().parent.parent
-BETIK = GUII / "build_tools" / "make_model_zip.py"
+BETIK = GUII / "tools" / "build" / "make_model_zip.py"
 GERCEK_CIKTI = GUII / "assets" / "release"
 GERCEK_HOME = GERCEK_CIKTI / "home.zip"
 
 
 def _mmz():
-    """`build_tools/make_model_zip`i `test_cekirdek_model_cozumu.py` ile AYNI yoldan import et."""
-    yol = str(GUII / "build_tools")
+    """`tools/build/make_model_zip`i `test_cekirdek_model_cozumu.py` ile AYNI yoldan import et."""
+    yol = str(GUII / "tools" / "build")
     if yol not in sys.path:
         sys.path.insert(0, yol)
     import make_model_zip as m

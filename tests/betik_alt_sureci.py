@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""BETİK ALT SÜRECİ — `scripts/*.py`yi conftest yolları OLMADAN, yalıtılmış ortamda koşturan yardımcı.
+"""BETİK ALT SÜRECİ — `tools/{dev,build,ci,release}/*.py` betiklerini conftest yolları OLMADAN, yalıtılmış ortamda koşturan yardımcı.
 
 ⚠️ BU DOSYA BİR TEST DEĞİL, YARDIMCIDIR (`topoloji.py` deseni): adı `test_*` olmadığı için pytest
 onu TOPLAMAZ.
@@ -16,7 +16,7 @@ GEÇMEZ: bu yardımcıyla ağ gerektiren hiçbir şey koşturulmamalı.
 ⚠️ SINIRI (D0Ö.20 ek): bu bir ORTAM YÖNLENDİRMESİDİR, işletim sistemi engeli DEĞİL — alt süreç aynı
 kullanıcı belirteciyle koşar. Gerçek `C:\\ProgramData\\PEMF_System\\PEMF_GUI` sırlarından yalnız
 yollarını ORTAM DEĞİŞKENLERİNDEN türeten betikler korunur. Yolu SABİT kodlayan betik
-(ör. `scripts/supabase_sql.py` `_sir_dosyalari`) bu yardımcıyla KOŞTURULMAZ. "Kasa null" yalnız
+(ör. `tools/dev/supabase_sql.py` `_sir_dosyalari`) bu yardımcıyla KOŞTURULMAZ. "Kasa null" yalnız
 python-keyring'i kapsar (cmdkey / win32cred kapsam dışı).
 """
 
@@ -29,7 +29,8 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIKLER = KOK / "scripts"
+#: C5: betiklerin durduğu gruplar; ad TAM BİR grupta bulunmalı (`betik_yolu`).
+BETIK_GRUPLARI = tuple(KOK / "tools" / g for g in ("dev", "build", "ci", "release"))
 
 #: Alt sürece taşınan ortam — yalnız işletim sistemi/yorumlayıcı için gerekenler.
 TASINAN = (
@@ -76,9 +77,16 @@ def kostur(arg: list[str], cwd: Path, env: dict, sure: float = 300) -> subproces
     )
 
 
+def betik_yolu(ad: str) -> Path:
+    """`<ad>.py` → grubundaki yolu; yok / iki grupta birden → AssertionError (yanlış kopya ölçülmesin)."""
+    bulunan = [p for g in BETIK_GRUPLARI if (p := g / f"{ad}.py").is_file()]
+    assert len(bulunan) == 1, f"{ad}.py tools/ altında tek yerde olmalı: {bulunan}"
+    return bulunan[0]
+
+
 def betik_modulu(ad: str):
     """Betiği süreç İÇİNE modül olarak yükle (⚠️ conftest yolları VAR — yalnız mantık kolları için)."""
-    spec = importlib.util.spec_from_file_location(f"betik_kapi_{ad}", BETIKLER / f"{ad}.py")
+    spec = importlib.util.spec_from_file_location(f"betik_kapi_{ad}", betik_yolu(ad))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

@@ -59,7 +59,7 @@ def kurtarma_komutu(*argumanlar: str) -> str:
 
 
 # ⚠️ E2-3.7: A-11 (servis / Inno) kurulumu DESTEKLENEN ikinci yoldur; EXE orada launcher kökünde DEĞİL (`{autopf}\PEMF Backend`,
-# build_tools/PEMF_Backend_Setup.iss) → yönergeler o kurulumda "yol bulunamadı" alıyordu. Yönerge satırlarının altına eklenir.
+# tools/build/PEMF_Backend_Setup.iss) → yönergeler o kurulumda "yol bulunamadı" alıyordu. Yönerge satırlarının altına eklenir.
 KURTARMA_EXE_NOTU = (
     "  (Launcher DISI servis kurulumunda ayni komutu kurulum dizinindeki EXE ile verin:\n"
     '   "C:\\Program Files\\PEMF Backend\\PEMF_Backend.exe" ya da install_backend_service ile kuruldugu klasor.)\n'

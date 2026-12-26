@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CT1 g (istem 66 · Y326): kart yazılımı kapsamı — `scripts/firmware_kapsam.py` (gcov JSON → gerçek kaynak → lcov) + koşum takımının
+"""CT1 g (istem 66 · Y326): kart yazılımı kapsamı — `tools/ci/firmware_kapsam.py` (gcov JSON → gerçek kaynak → lcov) + koşum takımının
 `PEMF_FW_KAPSAM=1` gcc kolu. Derleyici GEREKMEZ (gcov çıktısı sahte): kopya adı gerçek kaynağa eşlenir, CubeMX başlatma işlevleri DIŞARIDA,
 eşlenmeyen dosya (koşum takımı / HAL) ölçülmez, birden çok derleme toplanır, .gcda yoksa kör → 2."""
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("firmware_kapsam_ct1g", KOK / "scripts" / "firmware_kapsam.py")
+_spec = importlib.util.spec_from_file_location("firmware_kapsam_ct1g", KOK / "tools" / "ci" / "firmware_kapsam.py")
 fk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fk)
 

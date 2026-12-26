@@ -6,7 +6,8 @@
 > **KALAN:** F2 (`apps/launcher/`) · F3 (`ai/hub` + `ai/service`) · ~~F5 (`tools/` üçe
 > bölünmesi)~~ ⛔ İPTAL (sahip kararı Y27 — klasör taşıma riski) · `libs/` (paylaşılan göç + cv_ortak) · derleme çıktılarının ağaç dışına
 > alınması. (Ölçüldü 2026-09-22: `launcher/`, `ai_hub/`, `ai_service/`, `build_tools/`
-> hâlâ kökte; `libs/` yok.)
+> hâlâ kökte; `libs/` yok. 2026-12-26 C5: `build_tools/` + `scripts/` + kök `i18n/` → `tools/{build,ci,dev,i18n,release}`, ürün betikleri
+> `backend/server/scripts/`.)
 
 ---
 
@@ -87,7 +88,7 @@ guii/
 | ~~`bootstrap.ps1`~~ | ✅ **`scripts/bootstrap.ps1` — TAŞINDI 2026-09-19** | ⚠️ **DİZİN taşımasından FARKLI bir sınıf:** betiğin KENDİ konum mantığı bir kademe yanlışa düştü. `$GuiRoot = $ScriptDir` artık `scripts/`i gösteriyordu → `$EmbRoot` = depo kökü → `python.exe` BULUNAMAZ → adım 5/5b/5c (**pre-commit hook + skip-worktree sır koruması**) `if (Test-Path $embPy)` yüzünden **sessizce atlanır**, betik yine `exit 0` döner. Yani yeni makinede sır koruması kurulmamış olurdu ve tablo "TÜM ARAÇ ZİNCİRİ HAZIR" derdi. Düzeltme: `Split-Path -Parent $ScriptDir` + 5 `$PSScriptRoot` → `$GuiRoot`. Doğrulama: `-VerifyOnly` yeni konumdan koştu, 5b/5c **gerçekten çalıştı** (hook kurulu + 4 sır dosyasına skip-worktree). Kapı: `tests/test_bootstrap_konumu.py` — beklenen `Split-Path` adımı dosyanın **gerçek derinliğinden türetilir**, sabit sayı yok · **7 mutasyon** |
 | `launcher/` | `apps/launcher/` | |
 | `ai_hub/` `ai_service/` | `ai/hub/` `ai/service/` | |
-| `build_tools/` `scripts/` `tools/` | ~~`tools/build` `tools/gates` `tools/ops`~~ ⛔ **İPTAL (F5 · Y27)** — üç dizin yerinde kalır | Bugün üçü karışık: derleme kapıları `scripts/`te, operasyon aracı `build_tools/`ta (bilinçli kabul — taşıma riski kazançtan büyük) |
+| `build_tools/` `scripts/` `tools/` | ~~`tools/build` `tools/gates` `tools/ops`~~ ⛔ **İPTAL (F5 · Y27)** — üç dizin yerinde kalır (2026-12-26 C5: C planıyla `tools/{build,ci,dev,i18n,release}`) | Bugün üçü karışık: derleme kapıları `scripts/`te, operasyon aracı `build_tools/`ta (bilinçli kabul — taşıma riski kazançtan büyük) |
 | `PEMF_BUILD/` `firmware_cikti/` `offline dağıtım/` | **ağaç dışı** → `../pemf-build/` | Derleme çıktısı kaynakla aynı yerde durmamalı |
 | `pemf-app-packages/` `release_assets/*.exe` | **ağaç dışı** → `../pemf-dist/` | Dağıtım artefaktı; GitHub Releases zaten arşiv |
 | `training_archive/` | **ayrı depo** ya da Git LFS | 297 MiB (311 MB), 435 takipli dosya (`git ls-files training_archive \| wc -l`, 2026-10-28); her klon indiriyor |

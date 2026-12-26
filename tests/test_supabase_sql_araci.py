@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""`scripts/supabase_sql.py` YAZMA KAPISI.
+"""`tools/dev/supabase_sql.py` YAZMA KAPISI.
 
 Bu arac CANLI Supabase projesine baglanir. Tek koruma, "salt okunur sandigim bir cagri semayi
 degistirmesin" kapisidir: `--yaz` verilmeden DDL/DML iceren SQL calistirilmaz.
@@ -24,7 +24,7 @@ _KOK = Path(__file__).resolve().parent.parent
 
 
 def _arac():
-    yol = _KOK / "scripts" / "supabase_sql.py"
+    yol = _KOK / "tools" / "dev" / "supabase_sql.py"
     spec = importlib.util.spec_from_file_location("supabase_sql_araci", yol)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
@@ -94,7 +94,7 @@ def test_KRITIK_arac_token_i_ASLA_yazdirmaz():
     """Depo PUBLIC. Arac ciktisinin gunluge/ekrana dusmesi olagan; token oraya sizmamali."""
     import re as _re
 
-    kaynak = (_KOK / "scripts" / "supabase_sql.py").read_text(encoding="utf-8")
+    kaynak = (_KOK / "tools" / "dev" / "supabase_sql.py").read_text(encoding="utf-8")
 
     # ⚠️ TEST GUCLENDIRILDI (M21 ilk turda KACTI): once "her `_pat()` satirinda 'Authorization'
     # gecsin" deniyordu. Ayni SATIRA ikinci bir baslik eklemek (X-Debug: _pat()) kapiyi asiyordu.

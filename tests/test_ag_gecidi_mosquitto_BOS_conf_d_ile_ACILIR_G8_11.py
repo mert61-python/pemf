@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""1-G §8 #11 (1-H) — ağ geçidi kurulumu (`scripts/install_mosquitto.ps1` + `config/mosquitto/mosquitto.conf`) hazırlanmamış
+"""1-G §8 #11 (1-H) — ağ geçidi kurulumu (`backend/server/scripts/install_mosquitto.ps1` + `config/mosquitto/mosquitto.conf`) hazırlanmamış
 kurulumda broker'ı AÇAR.
 
 ÖLÇÜLEN KUSUR (önceden var; G-3.3 / D1.104'ün ölçtüğü sınıf): `config/mosquitto/mosquitto.conf` SONDA
@@ -25,7 +25,7 @@ import mosquitto_aparat as ma
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_mosquitto.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_mosquitto.ps1"
 CONF = KOK / "config" / "mosquitto" / "mosquitto.conf"
 _INCLUDE = "include_dir C:/ProgramData/mosquitto/conf.d"
 

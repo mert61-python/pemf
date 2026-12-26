@@ -24,7 +24,7 @@
 -- Kapı: `tests/test_CH2_profil_BULUTA_S_SG8.py`.
 --
 -- SIRA: `supabase_secure_v2.sql` + `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql` uygulanmış olmalı (aşağıdaki kapı denetler).
--- UYGULAMA (yayın hazırlığında, SAHİPLE): python scripts/supabase_sql.py --dosya apps/backend/database/supabase_profil.sql --yaz
+-- UYGULAMA (yayın hazırlığında, SAHİPLE): python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_profil.sql --yaz
 -- GERİ ALMA (veri silmez, fonksiyonları eski gövdeye döndürür): `supabase_profil_geri_al.sql`.
 -- İdempotent: tekrar çalıştırmak aynı sonucu verir. TEK İŞLEM: herhangi bir adım düşerse hiçbiri uygulanmaz.
 

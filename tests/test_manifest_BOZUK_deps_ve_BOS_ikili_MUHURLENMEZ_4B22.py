@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-MAKE_MANIFEST = KOK / "scripts" / "make_manifest.py"
+MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
 
 ONCEKI = {
     "schema": 2,

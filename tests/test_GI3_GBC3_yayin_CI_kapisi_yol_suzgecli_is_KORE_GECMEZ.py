@@ -2,7 +2,7 @@
 """GI3 · GB-C3 = GI2-C.5 (YÜKSEK): yayın CI kapısı yol süzgeçli frontend-ci / site-ci'yi KÖRE geçirmez.
 
 Önce: (1) uç commit'te koşmamış yol süzgeçli iş yalnız UYARI veriyordu → arayüzü değiştiren ÖNCEKİ commit'te kırmızı kalan jest / vitest
-yayına geçebiliyordu; (2) işlerin OKUDUĞU `tests/kapsam_tabani.json` + `scripts/fark_kapsami.py` push süzgecinde yoktu → yalnız onları
+yayına geçebiliyordu; (2) işlerin OKUDUĞU `tests/kapsam_tabani.json` + `tools/ci/fark_kapsami.py` push süzgecinde yoktu → yalnız onları
 değiştiren commit (ör. kapsam tabanı yükseltmesi) jest / vitest eşiğini CI'da hiç ölçtürmüyordu.
 Şimdi: uçta koşmayan iş için daldaki SON tamamlanmış koşu sorulur — yok / kırmızı / ondan sonra alanı değişmişse DUR (fail-closed);
 yeşil ve alan o koşudan beri aynıysa geçer. Süzgeç ↔ sözleşme `yollar` ↔ işin okuduğu dosyalar kapıyla eşit.
@@ -22,7 +22,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 W = KOK / ".github" / "workflows"
-_spec = importlib.util.spec_from_file_location("ci_durum_gi3_gbc3", KOK / "scripts" / "ci_durum.py")
+_spec = importlib.util.spec_from_file_location("ci_durum_gi3_gbc3", KOK / "tools" / "ci" / "ci_durum.py")
 cd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cd)
 SOZ = cd.sozlesme_oku()
@@ -180,17 +180,17 @@ def test_KRITIK_sozlesme_yollari_ile_IS_AKISI_suzgeci_AYNI(g):
 
 @pytest.mark.parametrize("g", SOZ["kosulluysa_gerekli"], ids=lambda g: g.get("dosya", g["ad"]))
 def test_KRITIK_isin_OKUDUGU_depo_dosyalari_suzgecte(g):
-    """İşin `run:` adımlarında koşturduğu `scripts/` / `tests/` dosyaları + uygulama yapılandırmasının `../../` ile okuduğu depo dosyaları."""
+    """İşin `run:` adımlarında koşturduğu `tools/` / `tests/` dosyaları + uygulama yapılandırmasının `../../` ile okuduğu depo dosyaları."""
     d = _akis(g["dosya"])
     okunan: set[str] = set()
     for is_ in d["jobs"].values():
         for adim in is_.get("steps", []):
-            okunan |= set(re.findall(r"\b((?:scripts|tests)/[\w./-]+\.(?:py|json))", str(adim.get("run", ""))))
+            okunan |= set(re.findall(r"\b((?:tools|tests)/[\w./-]+\.(?:py|json))", str(adim.get("run", ""))))
     uygulama = {"frontend.yml": "apps/ui/jest.config.js", "site.yml": "apps/web/vite.config.ts"}[g["dosya"]]
     okunan |= set(
-        re.findall(r"\.\./\.\./((?:scripts|tests)/[\w./-]+\.(?:py|json))", (KOK / uygulama).read_text(encoding="utf-8"))
+        re.findall(r"\.\./\.\./((?:tools|tests)/[\w./-]+\.(?:py|json))", (KOK / uygulama).read_text(encoding="utf-8"))
     )
-    assert {"tests/kapsam_tabani.json", "scripts/fark_kapsami.py"} <= okunan, okunan  # sonda geçerli
+    assert {"tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py"} <= okunan, okunan  # sonda geçerli
     suzgec = g["yollar"]
     eksik = {
         f for f in okunan if f not in suzgec and not any(s.endswith("/**") and f.startswith(s[:-2]) for s in suzgec)

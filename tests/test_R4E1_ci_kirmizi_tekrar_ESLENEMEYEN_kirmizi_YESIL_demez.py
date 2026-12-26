@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""R4-E.1 (istem 120 R2 · 2.4.1 R4 mercek E) — `scripts/ci_kirmizi_tekrar.py` DOSYAYA EŞLENEMEYEN KIRMIZIYI SESSİZ DÜŞÜRMEZ.
+"""R4-E.1 (istem 120 R2 · 2.4.1 R4 mercek E) — `tools/ci/ci_kirmizi_tekrar.py` DOSYAYA EŞLENEMEYEN KIRMIZIYI SESSİZ DÜŞÜRMEZ.
 
 KUSUR: kırmızı testcase'in `classname`i çalışma kopyasındaki bir dosyaya eşlenemezse (koşudan sonra yeniden adlandırılmış / silinmiş test
 dosyası) `kirmizilar` onu atlıyordu → yalnız onlar kırmızıysa araç "kırmızı yok — yeniden koşturulacak test yok", ÇIKIŞ 0 (yanlış yeşil;
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_kirmizi_tekrar_r4e1", KOK / "scripts" / "ci_kirmizi_tekrar.py")
+_spec = importlib.util.spec_from_file_location("ci_kirmizi_tekrar_r4e1", KOK / "tools" / "ci" / "ci_kirmizi_tekrar.py")
 kt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kt)
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D4.29 (B-10.91 · B-10.142) — app-katmanı kök listesi Rust↔Python İKİ YÖNLÜ ve yorum-soyulmuş; `model_parts` kaybı DAVRANIŞLA.
 
-ARIZA 1 (B-10.91): app katmanının sınırı iki kopyada yaşıyor — üretim `build_tools/make_base_zip.py::APP_ROOTS` ve launcher
+ARIZA 1 (B-10.91): app katmanının sınırı iki kopyada yaşıyor — üretim `tools/build/make_base_zip.py::APP_ROOTS` ve launcher
 yükseltme tatbikatı `launcher/core/tests/upgrade_drill.rs::APP_ROOTS`. Rust testi (`tatbikat_sinirlari_URETIMLE_ayni`) TEK YÖNLÜ
 (Rust ⊆ Python) ve Python dosyası yoksa `eprintln! + return` ile SESSİZCE geçiyor; Python'da `deploy` ya da
 `cloud_mqtt_provision.json` kökünü silen değişikliği HİÇBİR test görmüyordu → o dosyalar deps katmanına kayar: her provizyon /
@@ -27,9 +27,9 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 UPGRADE_DRILL = KOK / "launcher" / "core" / "tests" / "upgrade_drill.rs"
-MAKE_MANIFEST = KOK / "scripts" / "make_manifest.py"
+MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
 
 #: Python'da OLUP Rust tatbikatında HENÜZ olmayan kökler — BİLİNÇLİ ve SÜRELİ fark. LN L10 · D4.29 (launcher oturumu): tatbikat üretimle
 #: BİREBİR yapıldı (provizyon · deploy · frontend_version · i18n · 6 betik eklendi; Rust tarafı da artık iki yönlü, yorum-soyulmuş,

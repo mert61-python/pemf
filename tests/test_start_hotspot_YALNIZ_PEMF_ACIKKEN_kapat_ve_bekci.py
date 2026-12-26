@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-PS1 = REPO / "scripts" / "start_hotspot.ps1"
+PS1 = REPO / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PWSH = shutil.which("pwsh")
 pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS betiği koşturulamaz"

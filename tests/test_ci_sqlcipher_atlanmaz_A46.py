@@ -14,7 +14,7 @@ SAHİP KARARI A-46: "sqlcipher3 kurulamazsa CI KIRMIZI olur; şifreleme/kurtarma
 
 BU DOSYA CI'I ÇALIŞTIRMAZ (A-43: hiçbir şey itilmez). İki şeyi kilitler:
   1. İş akışı TANIMI: backend işinde (YS1b · Y320: yalnız `windows-latest`) sqlcipher3 kurulur ve İÇE AKTARILARAK doğrulanır (düşüş yok);
-     test adımı junit üretir; ardından `scripts/ci_sqlcipher_atlama_kapisi.py` aynı dosyayla koşar.
+     test adımı junit üretir; ardından `tools/ci/ci_sqlcipher_atlama_kapisi.py` aynı dosyayla koşar.
   2. Sayaç betiğinin DAVRANIŞI: "sqlcipher" nedenli atlama (harf duyarsız) → 1; yoksa 0; junit yok/boş → 2.
 """
 
@@ -28,7 +28,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 IS_AKISI = KOK / ".github" / "workflows" / "tests.yml"
-BETIK = KOK / "scripts" / "ci_sqlcipher_atlama_kapisi.py"
+BETIK = KOK / "tools" / "ci" / "ci_sqlcipher_atlama_kapisi.py"
 
 #: Kurulumu SESSİZCE yutan biçimler.
 _DUSUSLER = (re.compile(r"\|\|\s*echo\b"), re.compile(r"\|\|\s*true\b"), re.compile(r"\|\|\s*exit\s+0\b"))
@@ -46,7 +46,7 @@ def _birlestirme():
 
 
 #: CH2: parça testi adımı (tek satır)
-_TEST = "python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt"
+_TEST = "python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt"
 
 
 def _kapsar(adim: dict, isletim: str) -> bool:
@@ -148,7 +148,7 @@ def test_KRITIK_test_adimi_JUNIT_uretir_ve_atlama_kapisi_ARDINDAN_kosar():
         birlestir = [
             (i, a)
             for i, a in enumerate(b_adimlar)
-            if "scripts/ci_junit_birlestir.py birlestir" in str(a.get("run", ""))
+            if "tools/ci/ci_junit_birlestir.py birlestir" in str(a.get("run", ""))
             and "parcalar/" + parca_junit.replace("${{ matrix.parca }}", "*") in str(a.get("run", ""))
         ]
         assert len(birlestir) == 1, f"{isletim}: parça junit'leri birleştirilmiyor"
@@ -162,7 +162,7 @@ def test_KRITIK_test_adimi_JUNIT_uretir_ve_atlama_kapisi_ARDINDAN_kosar():
             if i > i_test
             and _kapsar(a, isletim)
             and re.search(
-                r"scripts/ci_sqlcipher_atlama_kapisi\.py\s+" + re.escape(junit) + r"\b", str(a.get("run", ""))
+                r"tools/ci/ci_sqlcipher_atlama_kapisi\.py\s+" + re.escape(junit) + r"\b", str(a.get("run", ""))
             )
         ]
         assert kapi, f"{isletim}: test adımından SONRA '{junit}' ile sqlcipher atlama kapısı KOŞMUYOR"

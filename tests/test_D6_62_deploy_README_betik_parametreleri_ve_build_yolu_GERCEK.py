@@ -4,7 +4,7 @@
 KUSUR (ölçüldü, HEAD `ebf1c3fe`): §6 "Klinik tünel açıksa auth otomatik zorunlu (installer `-EnableTunnel` bunu yapar)" — Inno kurucusunun
 çağırdığı `setup_services.ps1`'de `-EnableTunnel` parametresi YOK (tünel profilden, `deploy\\device.env`; zorunlu auth'u backend kendisi
 uygular: `backend_service._force_auth_for_tunnel`); `-EnableTunnel` yalnız `install_backend_service.ps1`'in (A-11) parametresidir. §7
-"Build: `scripts\\build_backend_exe.ps1` → `C:\\PEMF_BUILD\\dist\\PEMF_Backend\\`" — betiğin varsayılan çıktı kökü `guii\\PEMF_BUILD`
+"Build: `tools\\build\\build_backend_exe.ps1` → `C:\\PEMF_BUILD\\dist\\PEMF_Backend\\`" — betiğin varsayılan çıktı kökü `guii\\PEMF_BUILD`
 (`-BuildRoot` verilmezse); `C:\\PEMF_BUILD` yalnız `-BuildRoot C:\\PEMF_BUILD` ile.
 
 KAPI: README'deki her `-Parametre`, aynı madde / satırda adı geçen betiğin (adı geçmiyorsa "kurucu / installer" = `setup_services.ps1`)
@@ -19,12 +19,12 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 README = KOK / "infra" / "deploy" / "README.md"
-#: "kurucu / installer" — Inno kurucusu (`build_tools/PEMF_Backend_Setup.iss`) `setup_services.ps1`'i çağırır (README §2).
+#: "kurucu / installer" — Inno kurucusu (`tools/build/PEMF_Backend_Setup.iss`) `setup_services.ps1`'i çağırır (README §2).
 KURUCU_BETIGI = "setup_services.ps1"
 
 
 def _parametreler(betik: str) -> set[str]:
-    metin = (KOK / "scripts" / betik).read_text(encoding="utf-8-sig")
+    metin = (KOK / "backend" / "server" / "scripts" / betik).read_text(encoding="utf-8-sig")
     m = re.search(r"^param\s*\((.*?)^\)", metin, re.S | re.M | re.I)
     assert m, f"aparat: {betik} param bloğu yok"
     govde = "\n".join(s for s in m.group(1).splitlines() if not s.lstrip().startswith("#"))
@@ -43,7 +43,7 @@ def _maddeler() -> list[str]:
 
 
 def test_KRITIK_README_parametreleri_betiklerde_TANIMLI():
-    betikler = sorted(p.name for p in (KOK / "scripts").glob("*.ps1"))
+    betikler = sorted(p.name for p in (KOK / "backend" / "server" / "scripts").glob("*.ps1"))
     hatalar = []
     for birim in _maddeler():
         adlar = {b for b in betikler if b in birim}
@@ -98,7 +98,7 @@ def test_KRITIK_backend_tunelde_auth_DAVRANIS_olarak_zorlar_D6_62(monkeypatch):
 
 
 def test_KRITIK_build_cikti_yolu_betigin_VARSAYILANI():
-    betik = (KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
+    betik = (KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
     assert re.search(r'if \(-not \$BuildRoot\) \{ \$BuildRoot = Join-Path \$GuiRoot "PEMF_BUILD" \}', betik), (
         "aparat: build_backend_exe.ps1 varsayılan çıktı kökü değişti — README §7 yeniden yazılmalı"
     )

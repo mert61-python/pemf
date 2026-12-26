@@ -3,7 +3,7 @@
 """D0Ö.17 (B-10.218) KAPISI — soak yayıncısı canlı `pemf/` konularına ONAYSIZ yayın yapmaz, yayın
 sonucunu ve TÜKETİMİ ölçmeden 0 dönmez.
 
-ARIZA (DENETIM-10 B-10.218): `scripts/soak_publish_5hz_8coil.py` varsayılan olarak GERÇEK
+ARIZA (DENETIM-10 B-10.218): `tools/dev/soak_publish_5hz_8coil.py` varsayılan olarak GERÇEK
 `pemf/coil/<n>/sensors` konusuna sahte telemetri basıyordu: ESP açık bir makinede (1.9.50 sahası)
 bobin 1-8'in canlı durumunu ezer ve ESP bayatlık bekçisini tazeler → gerçek sensör kopması
 MASKELENİR. `publish()` sonucunu okumadan ve hiçbir TÜKETİMİ ölçmeden 0 dönüyordu (abone yokken de).
@@ -95,7 +95,9 @@ def _betik(monkeypatch, yuk_rc=lambda i: 0, sonda_kodlari=(0, 0), kalibrasyon_ko
     paho.mqtt, mqtt_paket.client = mqtt_paket, client
     for ad, mod in (("paho", paho), ("paho.mqtt", mqtt_paket), ("paho.mqtt.client", client)):
         monkeypatch.setitem(sys.modules, ad, mod)
-    spec = importlib.util.spec_from_file_location("soak_publish_kapi", KOK / "scripts" / "soak_publish_5hz_8coil.py")
+    spec = importlib.util.spec_from_file_location(
+        "soak_publish_kapi", KOK / "tools" / "dev" / "soak_publish_5hz_8coil.py"
+    )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m, kayit

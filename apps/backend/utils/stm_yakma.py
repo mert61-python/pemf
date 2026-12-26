@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """STM32 YAKMA ÇEKİRDEĞİ — ön kontrol → yedek → yak → banner doğrula → gerekirse GERİ DÖN.
 
-⚠️ **NEDEN `utils/` ALTINDA** (ölçüldü 2026-09-22): sevk edilen pakete `scripts/` altından
-YALNIZ altı `.ps1` giriyor (`make_base_zip.ADD_SCRIPTS`); `scripts/*.py` **hiç gitmiyor**.
+⚠️ **NEDEN `utils/` ALTINDA** (ölçüldü 2026-09-22): sevk edilen pakete betiklerden
+YALNIZ altı `.ps1` giriyor (`make_base_zip.ADD_SCRIPTS`); `tools/dev/*.py` **hiç gitmiyor**.
 Sahip kararıyla firmware güncellemesi OTOMATİK olacak, yani bu mantık **kurulu cihazda**
-koşacak. `scripts/` altında kalsaydı sahada hiç bulunmazdı. `scripts/stm_yak.py` artık
-yalnız CLI yüzüdür (`build_tools/source_crypto.py` ile aynı yerleşik desen).
+koşacak. `tools/dev/` altında kalsaydı sahada hiç bulunmazdı. `tools/dev/stm_yak.py` artık
+yalnız CLI yüzüdür (`tools/build/source_crypto.py` ile aynı yerleşik desen).
 
 ⚠️ BU MODÜL YAZDIRMAZ — durumu `Adim` kayıtları olarak DÖNDÜRÜR. Arayüzsüz serviste
 `print`, drenajsız pipe'ı doldurup kilitlenmeye yol açabilir (bu depoda ölçülmüş sınıf).
@@ -78,13 +78,13 @@ CLI_ARAMA = (Path(r"C:\ST"), Path(r"C:\Program Files\STMicroelectronics"))
 #: Kapı: tests/test_GI3_GI2A2_kurulu_urunde_C_ST_yakicisi_CALISTIRILMAZ.py
 KULLANICI_YAZILIR_KOKLER = (Path(r"C:\ST"),)
 #: OF1 b · Y321 (sahip 25-11: "kurulum paketimize ekleyelim"): kurulu üründe yakıcı PAKETİN içinde — `<PEMF_Backend>\tools\stm32prog\`
-#: (base-deps katmanı; `build_tools/stm32prog_paket.py`). Sürüm SABİT: aynı klasördeki liste exe'nin sha256'sını taşır; liste / exe yoksa
+#: (base-deps katmanı; `tools/build/stm32prog_paket.py`). Sürüm SABİT: aynı klasördeki liste exe'nin sha256'sını taşır; liste / exe yoksa
 #: ya da sha tutmazsa (bozuk / elle değiştirilmiş) paketteki DENENMEZ, bugünkü sıraya (PATH → `CLI_ARAMA`) düşülür.
 PAKET_YAKICI_DIZINI = Path("tools") / "stm32prog"
 PAKET_YAKICI_LISTESI = "stm32prog_dosyalari.json"
 PAKET_YAKICI_EXE = "bin/STM32_Programmer_CLI.exe"
 #: OF1c · Y347 (sahip 28-11): AÇIK LİSANSLI yakıcı — stlink-org stlink `st-flash` (BSD-3-Clause; libusb 1.0.30 LGPL-2.1 içinde statik),
-#: kurulu üründe `<PEMF_Backend>\tools\stlink\` (base-deps; `build_tools/stlink_paket.py`). STM32CubeProgrammer SEGGER DLL'i yüzünden
+#: kurulu üründe `<PEMF_Backend>\tools\stlink\` (base-deps; `tools/build/stlink_paket.py`). STM32CubeProgrammer SEGGER DLL'i yüzünden
 #: yayın paketine GİREMEZ (S-OF.7) → seçim sırası (TEK yer, `yakici_bul`): paketteki st-flash → paketteki CubeProgrammer (yalnız iç test
 #: kiti taşır) → PATH → `CLI_ARAMA` (ayrı kurulan STM32CubeProgrammer). Sürüm SABİT: klasördeki liste HER dosyanın sha256'sını taşır
 #: (exe'ler + çip tanımı + lisans); biri eksik / farklıysa paketteki st-flash DENENMEZ. `st-info.exe` ST-Link'leri SERİ NO ile listeler (T-b).
@@ -439,7 +439,7 @@ def _json_al(url: str, timeout: float = 5.0) -> tuple[dict | None, str]:
 
 
 def seans_ve_bobin_kontrolu(backend: str) -> tuple[bool, str]:
-    """(guvenli_mi, açıklama) — HTTP ön kontrolü: YALNIZ AYRI süreçteki CLI içindir (`scripts/stm_yak.py`).
+    """(guvenli_mi, açıklama) — HTTP ön kontrolü: YALNIZ AYRI süreçteki CLI içindir (`tools/dev/stm_yak.py`).
 
     ⚠️ Backend'in KENDİ yakma kararı bunu KULLANMAZ: açılış denetimi `server.run()`'dan ÖNCE koşar, kendine HTTP soramaz —
     süreç içi seans/bobin durumunu okur (`firmware_manager._surec_ici_guvenlik_kontrolu`, `yakma_akisi(guvenlik_kontrolu=…)`).
@@ -881,7 +881,7 @@ def elle_kurtarma(
     yedek_dizin: Path | None = None,
     stlink_sn: str | None = None,
 ) -> Sonuc:
-    """T-a — ELLE KURTARMA (prosedür "Geri dönüş · Elle kurtarma"; CLI `scripts/stm_yak.py --kurtarma`): bilinen bir imajı (çoğunlukla
+    """T-a — ELLE KURTARMA (prosedür "Geri dönüş · Elle kurtarma"; CLI `tools/dev/stm_yak.py --kurtarma`): bilinen bir imajı (çoğunlukla
     Adım 2'nin tam yedeği — eski 120 B saha imajı olabilir) karta yazar ve uyum hükmüyle GERİ ALMAZ.
 
     ⚠️ NEDEN AYRI YOL: `yakma_akisi` artık kendini doğrulamayan firmware'den önceki imaja OTOMATİK döner (T-a). Elle kurtarmada yazılan

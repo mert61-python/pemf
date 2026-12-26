@@ -3,7 +3,7 @@
 sayfaların iki dilli metni.
 
 Sözleşme (her biri aşağıda bir test):
-  1. `i18n_katalog.js` ÜRETİLMİŞTİR: katalog (`authSayfa.*`) + bayrakla (`i18n/bayrak.json`) ayrışırsa kırmızı (`auth_uret.py --denetle`).
+  1. `i18n_katalog.js` ÜRETİLMİŞTİR: katalog (`authSayfa.*`) + bayrakla (`tools/i18n/bayrak.json`) ayrışırsa kırmızı (`auth_uret.py --denetle`).
   2. Sayfalardaki her `data-i18n*` / `tf("…")` anahtarı tr + en katalogda VAR, yer tutucu kümesi AYNI; katalogdaki her anahtar kullanılıyor.
   3. Sayfa HTML'inde SABİT Türkçe metin kalmadı (metin yalnız katalogdan dolar) — TR görünüm göç öncesiyle aynı kalsın diye aşağıdaki
      BİREBİR Türkçe değerler (göç öncesi sayfadan) kilitlidir.
@@ -29,7 +29,7 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import auth_uret, ortak  # noqa: E402
+from tools.i18n import auth_uret, ortak  # noqa: E402
 
 SAYFALAR = ("apps/ui/auth-pages/reset.html", "apps/ui/auth-pages/verified.html")
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")

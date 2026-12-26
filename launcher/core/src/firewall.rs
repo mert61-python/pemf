@@ -6,7 +6,7 @@
 //! Backend `0.0.0.0:8000`'i dinliyor ve keşif UDP 5051 kullanıyor, ama launcher yolunda gelen
 //! kurulumda inbound güvenlik duvarı kuralı HİÇ OLUŞTURULMUYOR:
 //!   * client kurulumu `installMode=currentUser` → NSIS YÜKSELTİLMİŞ DEĞİL, kural ekleyemez,
-//!   * kuralları oluşturan tek yer `scripts/install_backend_service.ps1` — o ise ESKİ,
+//!   * kuralları oluşturan tek yer `backend/server/scripts/install_backend_service.ps1` — o ise ESKİ,
 //!     servis-tabanlı (Inno) dağıtım yolu; launcher onu hiç çalıştırmaz.
 //!
 //! Sonuç: yayınlanan mobil APK klinik WiFi'sinde cihaza HİÇ bağlanamaz ve sebebi hiçbir yerde

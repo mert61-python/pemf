@@ -61,10 +61,10 @@ def test_kaynak_parolasi_ortam_once_sonra_gomulu_modul(monkeypatch):
 
     bos = types.ModuleType("_static_password")
     bos.SOURCE_PASSWORD = "   "
-    gomulu = types.ModuleType("build_tools._static_password")
+    gomulu = types.ModuleType("tools.build._static_password")
     gomulu.SOURCE_PASSWORD = "  gomulu-parola  "
     monkeypatch.setitem(sys.modules, "_static_password", bos)
-    monkeypatch.setitem(sys.modules, "build_tools._static_password", gomulu)
+    monkeypatch.setitem(sys.modules, "tools.build._static_password", gomulu)
     monkeypatch.setenv("PEMF_SOURCE_KEY", "x")
     monkeypatch.delenv("PEMF_SOURCE_KEY")
     assert read_password() == "gomulu-parola", "boş parola modülü atlanmadı / boşluk kırpılmadı"

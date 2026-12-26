@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """CT2 a (istem 66 · Y326 katman 1) — YAYIN CI KAPISI: uç commit'in GitHub CI'ında GEREKLİ işlerin hepsi yeşil değilse ya da biri
-koşmadıysa yayın DURUR; liste TEK yerde (`scripts/ci_sozlesmesi.json`, CT3 dal koruması da onu kullanır); gece kırmızısı UYARI.
+koşmadıysa yayın DURUR; liste TEK yerde (`tools/ci/ci_sozlesmesi.json`, CT3 dal koruması da onu kullanır); gece kırmızısı UYARI.
 
-Ölçüm (ağ YOK): `scripts/ci_durum.py` değerlendirmesi sahte check-run kayıtlarıyla; `yayin_ci_kapisi.ps1` gerçek pwsh ile sahte JSON
+Ölçüm (ağ YOK): `tools/ci/ci_durum.py` değerlendirmesi sahte check-run kayıtlarıyla; `yayin_ci_kapisi.ps1` gerçek pwsh ile sahte JSON
 dosyalarıyla; `publish_release.ps1` Y30 sarmalında (süit → CI kapısı → kimlik sırası) CI kırmızısında kimlik adımına GEÇMEZ.
 Sözleşme ↔ iş akışları: her gerekli iş HER push'ta koşan (yol süzgeçsiz, iş düzeyi koşulsuz) bir işin GERÇEK adıdır.
 """
@@ -22,7 +22,7 @@ from test_yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gere
 
 KOK = Path(__file__).resolve().parents[1]
 W = KOK / ".github" / "workflows"
-_spec = importlib.util.spec_from_file_location("ci_durum_ct2a", KOK / "scripts" / "ci_durum.py")
+_spec = importlib.util.spec_from_file_location("ci_durum_ct2a", KOK / "tools" / "ci" / "ci_durum.py")
 cd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cd)
 SOZ = cd.sozlesme_oku()
@@ -206,7 +206,7 @@ def test_KRITIK_kosulluysa_gerekli_isler_YOL_SUZGECLI_ve_gece_GEREKLI_DEGIL():
     "betik,sonraki",
     [
         ("publish_release.ps1", "| git credential fill"),
-        ("katmanli_yayin_hazirla.ps1", r"(Join-Path $kok 'scripts\make_manifest.py')"),
+        ("katmanli_yayin_hazirla.ps1", r"(Join-Path $kok 'tools\release\make_manifest.py')"),
     ],
 )
 def test_KRITIK_yayin_betikleri_Y30_SONRA_CI_kapisi_kimlik_manifest_ONCE(betik, sonraki):

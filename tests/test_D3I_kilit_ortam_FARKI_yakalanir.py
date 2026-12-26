@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D3I-A2.7 (D3.41 · D3.44) — `scripts/kilit_denetimi.py --ortam` (derleme betiğinde PyInstaller ÖNCESİ "fark → Die") KIRMIZI KOLU.
+"""D3I-A2.7 (D3.41 · D3.44) — `tools/ci/kilit_denetimi.py --ortam` (derleme betiğinde PyInstaller ÖNCESİ "fark → Die") KIRMIZI KOLU.
 
 ÖLÇÜLEN BOŞLUK: `tests/test_D3_41_…`teki tek ortam testi gerçek yorumlayıcının `ortam(...) == []` olduğunu ölçer — yokluk ölçütlü kapı:
 `ortam()`ın sürüm karşılaştırması `if False:` yapılınca (fark HİÇ raporlanmaz) D3.41 kümesi YEŞİL kalıyordu (ölçüldü). Bu dosya karşıtı
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "ci"))
 import kilit_denetimi as kd  # noqa: E402
 
 

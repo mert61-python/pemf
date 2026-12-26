@@ -106,7 +106,7 @@ günlüğe yazar — teslimdeki kesin redle aynı sonuç: o tek analiz ücretsiz
 | Web modeli | `apps/web/src/config.ts::JETON` | Plan hakları, maliyetler, paketler (kullanıcı metninin kaynağı) |
 | Arayüz | `src/components/AccountButton.tsx`, `src/lib/jeton.ts` | Hesap menüsünde kalan jeton |
 | Fiyat metni | `apps/web/src/lib/planFiyat.ts` | Plan fiyat gösterimi — **tek kaynak**; aylık ücreti olmayan planı "₺0/ay" diye basmayı önler |
-| Canlı DB | `scripts/supabase_sql.py` | SQL uygulama + çalışan sorgu/kilit izleme + `--denetim` (canlı güvenlik değişmezleri). Yazma `--yaz` kapısının arkasında |
+| Canlı DB | `tools/dev/supabase_sql.py` | SQL uygulama + çalışan sorgu/kilit izleme + `--denetim` (canlı güvenlik değişmezleri). Yazma `--yaz` kapısının arkasında |
 | Sertleştirme | `apps/backend/database/supabase_sertlestirme.sql` | Canlıda bulunan rol-yetkisi sapmalarının geri alınması (2026-08-21) |
 | Okuma RPC | `apps/backend/database/supabase_okuma_rpc.sql` | `abonelik_getir` · `jeton_bakiyem` · `jeton_defterim` — kullanıcı okumaları RPC'de; tablolarda **hiç** rol yetkisi yok |
 
@@ -136,8 +136,8 @@ Canlı projede (`wmsxonunkphjeregpvuj`) `token_balances` + `token_ledger` + `jet
 `jeton_donem_yenile` kuruldu ve doğrulandı. Panele yapıştırmak yerine artık araç kullanılıyor:
 
 ```
-python scripts/supabase_sql.py --dosya apps/backend/database/supabase_jetonlar.sql --yaz
-python scripts/supabase_sql.py --denetim        # canlı güvenlik değişmezleri
+python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_jetonlar.sql --yaz
+python tools/dev/supabase_sql.py --denetim        # canlı güvenlik değişmezleri
 ```
 
 > ⚠️ **KURULUM SIRASINDA CANLI BİR AÇIK OLUŞTU VE KAPATILDI — tekrarlanmasın.**

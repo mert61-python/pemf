@@ -2,7 +2,7 @@
 """E2-2.2 (2-E incelemesi, A2) — Windows PowerShell 5.1'de kaldırma raporu Türkçe harfli makine dışı yedek yolunu BOZAR.
 
 Launcher `backup_dir.txt`'yi BOM'suz UTF-8 yazar (`launcher/core/src/install.rs` `backup_dir_yaz` → `std::fs::write`). Klinik kaldırması
-Inno'dan `powershell.exe` (5.1) ile `setup_services.ps1 -Uninstall` → `pemf_teardown.ps1` olarak koşar (`build_tools/PEMF_Backend_Setup.iss`
+Inno'dan `powershell.exe` (5.1) ile `setup_services.ps1 -Uninstall` → `pemf_teardown.ps1` olarak koşar (`tools/build/PEMF_Backend_Setup.iss`
 `Exec('powershell.exe', …)`). 5.1'de `Get-Content -Raw` BOM'suz dosyayı ANSI (cp1254) okur → `D:\\Yedek\\Şube` → `D:\\Yedek\\Å\\x9eube`:
 hedef VAR iken rapor "şu an ERİŞİLEMİYOR: <bozuk yol>" der; operatöre verilen yer YANLIŞ (A-45/A-87: rapor yerini söyler).
 
@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-TEARDOWN = KOK / "scripts" / "pemf_teardown.ps1"
+TEARDOWN = KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _PS51 = shutil.which("powershell.exe") or shutil.which("powershell")
 _PWSH = shutil.which("pwsh")
 

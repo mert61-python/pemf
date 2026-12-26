@@ -31,26 +31,24 @@ _AGACLAR = {
     "apps/web/src": (".ts", ".tsx", ".css"),
     "apps/web/api": (".ts",),
     "apps/ui/src": (".ts", ".tsx"),
-    "servers": (".py",),
-    "controllers": (".py",),
-    "services": (".py",),
-    "database": (".sql",),
-    "scripts": (".py",),
-    "build_tools": (".py",),
+    "apps/backend": (".py", ".sql"),
+    "backend/server/scripts": (".ps1",),
+    "tools": (".py", ".ps1", ".cjs", ".json", ".spec", ".iss"),
     "tests": (".py",),
 }
 
 # Kaynak agaci ICINDE de mesru olarak yoksayilan seyler (uretim ciktisi / bagimlilik).
-_MESRU = ("node_modules", "__pycache__", ".gradle", "dist", "build", ".expo")
+# ⚠️ C5: "build" YOK — `tools/build/` KAYNAKTIR; burada kalsaydı oradaki yutulan dosya "meşru" sayılıp kapı körelirdi.
+_MESRU = ("node_modules", "__pycache__", ".gradle", "dist", ".expo")
 
 # ⚠️ BILEREK YOKSAYILAN KAYNAK DOSYALAR — her biri tek tek dogrulanmali.
-# `build_tools/_static_password.py`: kaynak sifreleme parolasini tasir; depoya GIRMEMELIDIR
+# `tools/build/_static_password.py`: kaynak sifreleme parolasini tasir; depoya GIRMEMELIDIR
 # (izlenen surumu `_static_password.example.py` sablonudur). Yoksayilmasi DOGRUDUR.
 # ⚠️ Bu kumeye ekleme yapmadan once sorun: dosya gercekten SIR mi, yoksa kaybolan bir
 # kaynak dosya mi? Ikincisiyse cozum muafiyet degil, .gitignore desenini daraltmaktir.
 _BILEREK_YOKSAYILAN = frozenset(
     {
-        "build_tools/_static_password.py",
+        "tools/build/_static_password.py",
     }
 )
 
@@ -80,8 +78,7 @@ def _adaylar() -> list[Path]:
     bulunan: list[Path] = []
     for agac, uzantilar in _AGACLAR.items():
         kok = _KOK / agac
-        if not kok.exists():
-            continue
+        assert kok.is_dir(), f"kaynak agaci YOK: {agac} — tasindiysa listeyi guncelleyin (eskiden sessizce atlaniyordu)"
         for p in kok.rglob("*"):
             if not p.is_file() or p.suffix not in uzantilar:
                 continue

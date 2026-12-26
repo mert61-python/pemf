@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KİMLİK (Credential Manager) SİLME SONUCU DOĞRULANIR — denetim 2026-09-06.
 
-`scripts/pemf_teardown.ps1::Remove-PemfCredentials` şunu yapıyordu:
+`backend/server/scripts/pemf_teardown.ps1::Remove-PemfCredentials` şunu yapıyordu:
 
     & cmdkey /delete:$c *>$null; Write-PemfLog "kimlik silindi (KVKK): $c"
 
@@ -43,8 +43,8 @@ import kayitci_cmdkey
 import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
-_TEARDOWN = _KOK / "scripts" / "pemf_teardown.ps1"
-_FOOTPRINT = _KOK / "scripts" / "pemf_footprint.ps1"
+_TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
+_FOOTPRINT = _KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
 _SECRETS = _KOK / "apps" / "backend" / "utils" / "secrets_manager.py"
 _SQLCIPHER = _KOK / "apps" / "backend" / "database" / "sqlcipher_util.py"
 _GUI_CONFIG = _KOK / "pemf_gui" / "config.py"
@@ -255,7 +255,7 @@ def test_KRITIK_footprint_runtime_keyring_adlarinin_HEPSINI_icerir():
     eksik = sorted(beklenen - set(liste))
     assert not eksik, (
         f"footprint Credentials listesinde runtime keyring adları EKSİK: {eksik} — "
-        f"teardown bu kayıtları hiç silmez; scripts/pemf_footprint.ps1 Credentials'a ekleyin. Mevcut: {liste}"
+        f"teardown bu kayıtları hiç silmez; backend/server/scripts/pemf_footprint.ps1 Credentials'a ekleyin. Mevcut: {liste}"
     )
 
 

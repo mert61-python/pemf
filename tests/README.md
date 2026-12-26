@@ -14,7 +14,7 @@ Backend'in otomatik testleri. Dal push'larında (main / master / production-hard
 ## Çalıştırma
 ```bash
 ..\python.exe -m pytest tests -q -rfEs   # guii kökünden, gömülü build Python'ıyla (çıplak `pytest` PATH'te YOK)
-# CI: parçalara bölünmüş (scripts/ci_parca.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...   (.github/workflows/tests.yml)
+# CI: parçalara bölünmüş (tools/ci/ci_parca.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...   (.github/workflows/tests.yml)
 ```
 - `conftest.py`: `guii` kökünü VE `apps/backend`'i `sys.path`'e ekler. **Asıl izolasyon MODÜL düzeyindedir** (toplama ÖNCESİ,
   hiçbir fixture çalışmadan): oturum için `PEMF_DATA_DIR` + `APPDATA` geçici dizine ezilir (`conftest.py` "TOPLAMA-ZAMANI
@@ -40,7 +40,7 @@ Backend'in otomatik testleri. Dal push'larında (main / master / production-hard
 
 ## Simülasyon modu
 - `PEMF_SIMULATE=1` (sanal STM+ESP+8-bobin sensör) [`../apps/backend/servers/api_server.py`](../apps/backend/servers/README.md) + `infra/deploy/*.env`'te kablolu — **ama pytest varsayılanı değil**: [`conftest.py`](conftest.py) süreç başında TEK normalizasyonla siler (dış kabuk/CI `PEMF_SIMULATE:""` ya da `1` verse de), test modülleri yazmaz, bir test env'de bırakırsa KIRMIZI olur (D0Ö.11 — kapı: [`test_pemf_simulate_tek_kaynak.py`](test_pemf_simulate_tek_kaynak.py)). Sim davranışı gereken test döngüyü doğrudan ve sınırlı turla koşturur.
-- STM sanal test: `../tools/stm32_simulator.py` (socket 5100).
+- STM sanal test: `../tools/dev/stm32_simulator.py` (socket 5100).
 
 ---
 İlgili: [firmware/](../firmware/README.md) · [apps/backend/controllers/](../apps/backend/controllers/README.md) · [tools/ (simülatörler)](../tools/README.md) · [.github/ (CI)](../.github/README.md)

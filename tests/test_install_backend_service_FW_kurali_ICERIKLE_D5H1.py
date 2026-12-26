@@ -37,7 +37,7 @@ pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS fonksiyonu koşturulamaz"
 )
 
-BETIK = Path(__file__).resolve().parents[1] / "scripts" / "install_backend_service.ps1"
+BETIK = Path(__file__).resolve().parents[1] / "backend" / "server" / "scripts" / "install_backend_service.ps1"
 FONK = "Ensure-PemfBackendFirewallKurali"
 PORT_FONK = "Get-PemfServisApiPortu"
 API = "PEMF Backend API"

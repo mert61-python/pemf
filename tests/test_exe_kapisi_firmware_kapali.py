@@ -2,8 +2,8 @@
 """D0Ö.03 (D-9.3) KAPISI — build AI kapısı ve ürün senaryoları EXE'yi firmware YAKAMAYACAK ortamla başlatır.
 
 ARIZA (DENETIM-09 D-9.3, sahte yakmayla ölçüldü): HEAD'de `PEMF_FW_AUTO_UPDATE` varsayılanı '1'
-(`backend_service.py` `_donanim_guncellemesi_safe`). Build AI kapısı (`scripts/build_backend_exe.ps1`)
-ve ürün senaryoları (`scripts/urun_senaryolari.py` `kostur`) EXE'yi bu değişkeni ve `PEMF_STM_PORT`'u
+(`backend_service.py` `_donanim_guncellemesi_safe`). Build AI kapısı (`tools/build/build_backend_exe.ps1`)
+ve ürün senaryoları (`tools/dev/urun_senaryolari.py` `kostur`) EXE'yi bu değişkeni ve `PEMF_STM_PORT`'u
 VERMEDEN başlatıyordu → build makinesinde gerçek STM (varsayılan COM10) takılıysa, banner ayrıştırıcısı
 (B-4.2) düzelip manifeste kural girdiği an kapı firmware YAKMAYA ulaşır; yakma, bobin sürülürken MCU'yu
 resetler. `PEMF_SIMULATE` `stm_bagli`yı ETKİLEMİYOR.

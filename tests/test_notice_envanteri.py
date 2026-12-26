@@ -50,7 +50,7 @@ def _envanter_adlari() -> set[str]:
 
 
 def _req_calisma_zamani() -> set[str]:
-    from scripts.lisans_envanteri_uret import _SEVK_EDILMEYEN, _req_paketleri
+    from tools.release.lisans_envanteri_uret import _SEVK_EDILMEYEN, _req_paketleri
 
     return {a for a in _req_paketleri() if a not in _SEVK_EDILMEYEN}
 
@@ -65,7 +65,7 @@ def test_KRITIK_NOTICE_her_SEVK_EDILEN_bagimliligi_LISTELER():
     eksik = sorted(a for a in _req_calisma_zamani() if _ad(a) not in adlar)
     assert not eksik, (
         f"NOTICE'ta {len(eksik)} sevk edilen bağımlılık YOK: {eksik}\n"
-        "Çözüm: `python scripts/lisans_envanteri_uret.py` (envanter ÜRETİLİR, elle yazılmaz)."
+        "Çözüm: `python tools/release/lisans_envanteri_uret.py` (envanter ÜRETİLİR, elle yazılmaz)."
     )
 
 
@@ -79,7 +79,7 @@ def test_KARSIT_KANIT_NOTICE_kapisi_GERCEKTEN_eksik_yakalar():
 
 def test_KARSIT_KANIT_NOTICE_ureteci_KENDI_ciktisiyla_UYUMLU():
     """Üreteç ile dosya ayrışmamalı: `--kontrol` farkı bildirirse envanter bayat demektir."""
-    from scripts.lisans_envanteri_uret import envanter
+    from tools.release.lisans_envanteri_uret import envanter
 
     satirlar = envanter()
     assert len(satirlar) >= 40, f"üreteç yalnız {len(satirlar)} bileşen buldu — kaynaklar okunamıyor"
@@ -99,7 +99,7 @@ def test_KRITIK_License_Expression_OKUNUR():
     (kopyleft kümesi iki okuyucuda da `{ultralytics}`), ama `License-Expression: AGPL-3.0`
     diyen YENİ bir paket kopyleft kapısına görünmez olurdu.
     """
-    from scripts.lisans_envanteri_uret import metadata_lisansi
+    from tools.release.lisans_envanteri_uret import metadata_lisansi
 
     modern = "Metadata-Version: 2.4\nName: ornek\nLicense-Expression: AGPL-3.0\nLicense-File: LICENSE\n"
     assert metadata_lisansi(modern) == "AGPL-3.0", (
@@ -109,7 +109,7 @@ def test_KRITIK_License_Expression_OKUNUR():
 
 def test_KARSIT_KANIT_eski_License_alani_HALA_okunur():
     """Yeni alanı eklemek eskisini düşürmenin bahanesi değil: iki biçim de sahada."""
-    from scripts.lisans_envanteri_uret import metadata_lisansi
+    from tools.release.lisans_envanteri_uret import metadata_lisansi
 
     klasik = "Name: ornek\nLicense: BSD-3-Clause\n"
     assert metadata_lisansi(klasik) == "BSD-3-Clause", "klasik `License:` alanı artık okunmuyor"
@@ -120,7 +120,7 @@ def test_KARSIT_KANIT_eski_License_alani_HALA_okunur():
 
 def test_KARSIT_KANIT_License_Expression_ONCELIKLI():
     """İki alan birden varsa PEP 639 alanı kazanmalı — eski alan bayat olabilir."""
-    from scripts.lisans_envanteri_uret import metadata_lisansi
+    from tools.release.lisans_envanteri_uret import metadata_lisansi
 
     ikisi = "Name: ornek\nLicense: UNKNOWN\nLicense-Expression: Apache-2.0\n"
     assert metadata_lisansi(ikisi) == "Apache-2.0", "eski `License:` alanı PEP 639'u eziyor"
@@ -131,7 +131,7 @@ def test_KARSIT_KANIT_License_Expression_ONCELIKLI():
 
 def _uretec_kos(monkeypatch, tmp_path, *argv: str) -> tuple[int, bytes, bytes]:
     """Üreteci yerinde (process içi) çalıştırır; hedef dosya tmp KOPYADIR, depo dosyasına DOKUNULMAZ."""
-    from scripts import lisans_envanteri_uret as uretec
+    from tools.release import lisans_envanteri_uret as uretec
 
     hedef = tmp_path / "THIRD_PARTY_LICENSES.md"
     hedef.write_bytes((KOK / "THIRD_PARTY_LICENSES.md").read_bytes())
@@ -163,12 +163,12 @@ def test_KARSIT_KANIT_paket_YOKKEN_kontrol_kipi_de_BASARI_demez(monkeypatch, tmp
 def test_KRITIK_NOTICE_i18n_npm_paketlerini_LISTELER():
     """I18N-0 (Y157): arayüze / siteye eklenen `i18next` + `react-i18next` ve dolaylı bağımlılıkları kilit dosyasındaki sürüm ve
     lisansla NOTICE'ta. Kaynak kilit dosyası (her yerde okunur) → CI'da da koşar, skip YOK."""
-    from scripts.lisans_envanteri_uret import npm_envanteri
+    from tools.release.lisans_envanteri_uret import npm_envanteri
 
     satirlar = npm_envanteri()
     adlar = {a for a, _, _ in satirlar}
     assert {"i18next", "react-i18next"} <= adlar, f"kilit dosyasında i18n paketleri okunamadı: {sorted(adlar)}"
     metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     eksik = [(a, s, li) for a, s, li in satirlar if f"| `{a}` | {s} | {li} |" not in metin]
-    assert not eksik, f"NOTICE'ta olmayan npm bileşenleri: {eksik} → `python scripts/lisans_envanteri_uret.py`"
+    assert not eksik, f"NOTICE'ta olmayan npm bileşenleri: {eksik} → `python tools/release/lisans_envanteri_uret.py`"
     assert all("doğrulanmadı" not in li for _, _, li in satirlar), f"lisansı kilitte boş npm paketi: {satirlar}"

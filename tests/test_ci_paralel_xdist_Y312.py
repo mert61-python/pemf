@@ -11,7 +11,7 @@ KAPI:
     (Windows) `--cov` yerinde (ayrıntıları kendi kapıları kilitler) · pytest-xdist + execnet test bağımlılıklarında SABİT sürümle ve CI
     bunları pytest adımından ÖNCE kurar · backend iş zaman aşımı ≥ 60 dk (25 dk ~790 testlik süitten kalmaydı).
   · uçtan uca (gerçek xdist + pytest-cov, 2 işçi, depo zamanlayıcısıyla): iki dosya farklı işçide koşar; işçilerde yürüyen kod kapsamda
-    BİRLEŞİR (%100); paralel koşunun junit'ini `scripts/ci_sqlcipher_atlama_kapisi.py` OKUR ("sqlcipher" nedenli atlama → 1; o test
+    BİRLEŞİR (%100); paralel koşunun junit'ini `tools/ci/ci_sqlcipher_atlama_kapisi.py` OKUR ("sqlcipher" nedenli atlama → 1; o test
     çıkarılınca → 0).
 """
 
@@ -32,7 +32,7 @@ import yaml
 KOK = Path(__file__).resolve().parents[1]
 TESTLER = KOK / "tests"
 IS_AKISI = KOK / ".github" / "workflows" / "tests.yml"
-ATLAMA_KAPISI = KOK / "scripts" / "ci_sqlcipher_atlama_kapisi.py"
+ATLAMA_KAPISI = KOK / "tools" / "ci" / "ci_sqlcipher_atlama_kapisi.py"
 #: matrix `os` → `runner.os`
 _ISLETIM = {"ubuntu-latest": "Linux", "windows-latest": "Windows"}
 
@@ -43,7 +43,7 @@ def _backend() -> dict:
 
 
 #: CH2: parça işinin süit adımı (kendi dosya listesi — tam süitin birleşimi toplama + sayım denetimiyle kilitli)
-_PARCA_TESTI = "python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt"
+_PARCA_TESTI = "python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt"
 
 
 def _kapsar(adim: dict, isletim: str) -> bool:
@@ -79,9 +79,9 @@ def _deger(argumanlar: list[str], bayrak: str) -> str | None:
     return None
 
 
-#: YS1i: süit UAC-süzgeçli belirteçle koşar (scripts/ci_kisitli_belirtec.py) — bu önek pytest argümanlarının ÖNÜNDE; kapı pytest kısmını
+#: YS1i: süit UAC-süzgeçli belirteçle koşar (tools/ci/ci_kisitli_belirtec.py) — bu önek pytest argümanlarının ÖNÜNDE; kapı pytest kısmını
 #: ölçer (önekin varlığını tests/test_ci_kisitli_belirtec_YS1i.py kilitler).
-_KISITLI_ONEK = ["python", "scripts/ci_kisitli_belirtec.py"]
+_KISITLI_ONEK = ["python", "tools/ci/ci_kisitli_belirtec.py"]
 
 
 def _oneksiz(a: list[str]) -> list[str]:

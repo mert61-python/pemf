@@ -27,8 +27,8 @@ if PWSH is None:
     capraz.atla("pwsh (PowerShell 7) bulunamadı")
 
 KOK = Path(__file__).resolve().parents[1]
-MOSQ = KOK / "scripts" / "install_mosquitto_service.ps1"
-SERVIS = KOK / "scripts" / "install_backend_service.ps1"
+MOSQ = KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
+SERVIS = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
 
 
 def _kod(yol: Path) -> str:

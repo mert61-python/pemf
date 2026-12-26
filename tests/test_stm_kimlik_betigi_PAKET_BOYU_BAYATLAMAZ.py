@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn
-"""Operatöre gösterilen paket boyu KAYNAKLA aynı kalsın — `scripts/stm_firmware_kimligi.py`.
+"""Operatöre gösterilen paket boyu KAYNAKLA aynı kalsın — `tools/dev/stm_firmware_kimligi.py`.
 
 BULGU (2026-09-22, donanım runbook'u türetilirken ölçüldü): betik operatöre **120 bayt**
 diyordu; gerçek paket **121 bayt** (2026-09-11'de `unipolar_maskesi` baytı eklendi).
@@ -10,7 +10,7 @@ NEDEN ÖNEMLİ — bu betik SAHA TEŞHİS ARACI:
 operatörü bu betiğe yönlendiriyor. Operatör "bağlı ama hiçbir bobin başlamıyor" arızasında
 bunu koşuyor ve ekranda yazan sayıya göre karar veriyor. Yanlış sayı → yanlış teşhis.
 
-⚠️ `scripts/*.py` PAKETE GİRMEZ ama bu betik sahada ELLE koşturulur; paketlenmemiş olması
+⚠️ `tools/dev/*.py` PAKETE GİRMEZ ama bu betik sahada ELLE koşturulur; paketlenmemiş olması
 onu önemsiz yapmaz.
 
 ÇIPA: sayı kaynaktan TÜRETİLMELİ (`STM_PAKET_BOYU`), elle yazılmamalı. Bu kapı hem
@@ -31,7 +31,7 @@ sys.path.insert(0, str(KOK / "apps" / "backend"))
 
 from utils.stm32_transport import STM_PAKET_BOYU  # noqa: E402
 
-BETIK = KOK / "scripts" / "stm_firmware_kimligi.py"
+BETIK = KOK / "tools" / "dev" / "stm_firmware_kimligi.py"
 
 
 def _kaynak() -> str:

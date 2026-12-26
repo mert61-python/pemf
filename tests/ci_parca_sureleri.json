@@ -1,5 +1,5 @@
 {
- "aciklama": "CI parçalama süre tablosu (istem 99 CH2) — dosya başına sn, junit eserlerinin medyanı. Üretici: python scripts/ci_parca.py sureler --junit <birleşik junit…>. Bilinmeyen dosya VARSAYILAN_SN.",
+ "aciklama": "CI parçalama süre tablosu (istem 99 CH2) — dosya başına sn, junit eserlerinin medyanı. Üretici: python tools/ci/ci_parca.py sureler --junit <birleşik junit…>. Bilinmeyen dosya VARSAYILAN_SN.",
  "kaynak": [
   "pytest-junit-47605079598.xml"
  ],

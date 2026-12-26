@@ -2,7 +2,7 @@
 """YH D2 — bağımlılık sabitleri (requirements) ile KURULU sürüm aynı; zeroconf ağa açık olduğu için hiçbir ortamda atlanmaz.
 
 ÖLÇÜLEN (YH, 2026-10-22): `requirements.txt` / `requirements-test.txt` `zeroconf==0.149.16` (SEC-8: 5 mDNS CVE düzeltmesi) diyordu ama
-derleme ortamında (gömülü Python — PyInstaller paketi BURADAN toplanır) **0.148.0** kuruluydu; build kilidi `build_tools/myenv-requirements.txt`
+derleme ortamında (gömülü Python — PyInstaller paketi BURADAN toplanır) **0.148.0** kuruluydu; build kilidi `tools/build/myenv-requirements.txt`
 0.149.0 diyordu, BUILD.md de "tekerlek yok, 0.148 kalır" diyordu (tekerlek VAR — `--no-deps --only-binary :all:` ile kuruldu). Yani CVE
 düzeltmesi kâğıt üstündeydi: sahaya giden paket eski mDNS yığınını taşıyacaktı ve hiçbir kapı sabit ile kurulu sürümü karşılaştırmıyordu.
 Aynı kilitte pillow / cryptography / opencv-python da `requirements.txt`in gerisinde kalmıştı (kurulu ortam requirements.txt ile aynıydı).
@@ -29,7 +29,7 @@ from packaging.version import InvalidVersion, Version
 KOK = Path(__file__).resolve().parents[1]
 URETIM = KOK / "requirements.txt"
 TEST = KOK / "requirements-test.txt"
-KILIT = KOK / "build_tools" / "myenv-requirements.txt"
+KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 _SATIR = re.compile(r"^\s*([A-Za-z0-9_.\-]+)(\[[^\]]*\])?\s*==\s*([^\s;#]+)")
 
 

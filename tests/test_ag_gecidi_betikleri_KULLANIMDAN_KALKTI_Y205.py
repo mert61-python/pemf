@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Y205 · S-D5.15 (sahip, 2026-10-28) — eski "ağ geçidi" betikleri (`scripts/install_mosquitto.ps1`, `scripts/setup_gateway.ps1`)
-emekliye ayrıldı: SİLİNMEZ (sahada eskiden koşturulmuş izlerin temizliği sahibin işi), başlıkta ve `scripts/README.md`'de
+"""Y205 · S-D5.15 (sahip, 2026-10-28) — eski "ağ geçidi" betikleri (`backend/server/scripts/install_mosquitto.ps1`, `backend/server/scripts/setup_gateway.ps1`)
+emekliye ayrıldı: SİLİNMEZ (sahada eskiden koşturulmuş izlerin temizliği sahibin işi), başlıkta ve `backend/server/scripts/README.md`'de
 "KULLANIMDAN KALKTI" yazar, desteklenen hiçbir yol onları çağırmaz / pakete koymaz. `install_mosquitto.ps1` için çağrı / paket
 kapısı D5 H-2'dedir; burada aynı ölçüt `setup_gateway.ps1` için koşar. Başlık eklenirken BOM + CRLF korunur (PS 5.1 BOM'suz UTF-8'i
 ANSI okur — Türkçe yorum bozulurdu).
@@ -20,7 +20,7 @@ EMEKLI = ("install_mosquitto.ps1", "setup_gateway.ps1")
 
 @pytest.mark.parametrize("ad", EMEKLI)
 def test_KULLANIMDAN_KALKAN_betik_SILINMEDI_basligi_ve_kodlamasi_KORUNUR(ad):
-    yol = KOK / "scripts" / ad
+    yol = KOK / "backend" / "server" / "scripts" / ad
     assert yol.is_file(), f"{ad} SİLİNMİŞ — Y205: emekliye ayrılır, silinmez"
     ham = yol.read_bytes()
     assert ham.startswith(b"\xef\xbb\xbf"), f"{ad}: UTF-8 BOM kayboldu (PS 5.1 Türkçe yorumu bozar)"
@@ -32,10 +32,12 @@ def test_KULLANIMDAN_KALKAN_betik_SILINMEDI_basligi_ve_kodlamasi_KORUNUR(ad):
 def _readme_satiri(ad: str) -> str:
     satirlar = [
         s
-        for s in (KOK / "scripts" / "README.md").read_text(encoding="utf-8").splitlines()
+        for s in (KOK / "backend" / "server" / "scripts" / "README.md").read_text(encoding="utf-8").splitlines()
         if s.startswith(f"| `{ad}` |")
     ]
-    assert len(satirlar) == 1, f"aparat: scripts/README.md'de `{ad}` için tek tablo satırı bekleniyordu: {satirlar}"
+    assert len(satirlar) == 1, (
+        f"aparat: backend/server/scripts/README.md'de `{ad}` için tek tablo satırı bekleniyordu: {satirlar}"
+    )
     return satirlar[0]
 
 
@@ -53,8 +55,8 @@ def test_setup_gateway_desteklenen_yola_BAGLANMAZ():
         "launcher paketi setup_gateway.ps1 taşıyor"
     )
     kumeler = [
-        (KOK / "build_tools", ("*.iss", "*.py", "*.ps1")),
-        (KOK / "scripts", ("*.ps1", "*.psm1", "*.py")),
+        (KOK / "tools", ("*.iss", "*.py", "*.ps1", "*.psm1")),
+        (KOK / "backend" / "server" / "scripts", ("*.ps1", "*.psm1", "*.py")),
         (KOK / "launcher" / "core" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "windows", ("*.nsi", "*.nsh")),

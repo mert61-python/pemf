@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """ŞİFRELİ KAYNAK YÜKLEYİCİ — sahada `.pyenc` modüllerini BELLEKTE çözer (2026-08-06).
 
-`build_tools/encrypt_sources.py` build çıktısındaki `.py` dosyalarını `.pyenc`'e çevirir ve
+`tools/build/encrypt_sources.py` build çıktısındaki `.py` dosyalarını `.pyenc`'e çevirir ve
 düz kaynağı siler. Bu modül, Python'un import mekanizmasına bir bulucu (finder) ekleyerek o
 dosyaları çalışma anında çözer ve normal modül gibi yükler.
 
@@ -17,7 +17,7 @@ TASARIM KARARLARI:
     "modül yok" demek, saha teşhisini imkânsız kılardı.
 
 ⚠️ Bu katman kopyalamayı zorlaştırır, tersine mühendisliği ENGELLEMEZ (anahtar üründe gider).
-Asıl koruma `.py → .pyd` native derlemedir. Bkz. build_tools/source_crypto.py.
+Asıl koruma `.py → .pyd` native derlemedir. Bkz. tools/build/source_crypto.py.
 """
 
 from __future__ import annotations

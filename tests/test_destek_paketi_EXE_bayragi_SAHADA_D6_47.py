@@ -30,7 +30,7 @@ from betik_alt_sureci import kostur, yalitik_ortam
 
 DEPO = Path(__file__).resolve().parents[1]
 RUNBOOK = DEPO / "docs" / "RUNBOOK.md"
-SPEC = DEPO / "build_tools" / "PEMF_Backend_onedir.spec"
+SPEC = DEPO / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 
 def _sozcukler(komut: str) -> list[str]:

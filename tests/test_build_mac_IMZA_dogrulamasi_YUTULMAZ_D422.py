@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D4.22 (B-10.202) — `build_tools/build_mac.sh` imza DOĞRULAMASI düşerse betik sıfır dışı kodla çıkar.
+"""D4.22 (B-10.202) — `tools/build/build_mac.sh` imza DOĞRULAMASI düşerse betik sıfır dışı kodla çıkar.
 
 ARIZA: imza bloğu `codesign --verify --deep --strict … && echo "[OK] imza doğrulandı"` diyordu. `set -euo pipefail` altında `&&`
 listesindeki (son olmayan) komutun başarısızlığı errexit'ten MUAFTIR ve o yüzden sıfır dışı dönen `if` bileşiği de betiği
@@ -20,7 +20,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "build_tools" / "build_mac.sh"
+BETIK = KOK / "tools" / "build" / "build_mac.sh"
 BASH = shutil.which("bash")
 
 pytestmark = pytest.mark.skipif((BASH is None) and not capraz.ZORUNLU, reason="bash yok")

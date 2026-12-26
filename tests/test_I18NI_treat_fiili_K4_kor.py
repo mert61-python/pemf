@@ -20,7 +20,7 @@ for p in (KOK, KOK / "tests"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
 FIIL = re.compile(r"\btreat(?:s|ed|ing)?\b", re.I)
 TR_TEDAVI = re.compile(r"tedavi|terapi", re.I)
@@ -40,7 +40,7 @@ def test_EN_treat_fiili_TR_tedavi_yokken_gecmez():
 def test_K4_sozlugu_treat_fiilini_YAKALAR():
     import test_i18n_terim_K4 as k4
 
-    sozluk = json.loads((KOK / "i18n" / "terimler.json").read_text(encoding="utf-8"))
+    sozluk = json.loads((KOK / "tools" / "i18n" / "terimler.json").read_text(encoding="utf-8"))
     tr = {"a": "Acil durdurma düğmesi ve hedef kontrolü: seans, uygulanacak bölge güvenle tespit edilmeden başlamaz."}
     en = {
         "a": "Emergency stop button and target check: a session does not start until the area to be treated has been safely detected."

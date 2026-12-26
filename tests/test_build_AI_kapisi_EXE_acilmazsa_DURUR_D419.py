@@ -2,7 +2,7 @@
 """D4.19 (B-10.74) — build AI kapısında üretilen EXE sağlık ucuna ULAŞILAMAZSA derleme DURUR (çıkış ≠ 0); açık `-SkipAiGate`
 olmadan "✓ Headless backend EXE hazır" BASILMAZ.
 
-ARIZA: `scripts/build_backend_exe.ps1` AI hazırlık kapısı EXE açılmazsa `Warn "… kapı ATLANDI"` deyip devam ediyor, betik
+ARIZA: `tools/build/build_backend_exe.ps1` AI hazırlık kapısı EXE açılmazsa `Warn "… kapı ATLANDI"` deyip devam ediyor, betik
 "✓ Headless backend EXE hazır" ve ÇIKIŞ 0 ile bitiyordu → hiç açılmayan (ölü doğmuş) bir EXE paketlemeye geçebilir; AI hazırlık,
 XAI zinciri, pip yasağı ve çalışma-anı kod koruması denetimleri BİRLİKTE düşer (hafıza: "build başarısızken çıkış 0").
 
@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "build_backend_exe.ps1"
+BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 PWSH = shutil.which("pwsh")
 
 pytestmark = pytest.mark.skipif((PWSH is None) and not capraz.ZORUNLU, reason="pwsh yok — build betiği pwsh ile koşar")

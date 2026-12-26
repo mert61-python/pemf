@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """I18NI-A3.4 — İSTEK DIŞI üretimler (cihaz dili) İngilizce bayrağına uymuyor.
 
-KURAL (T4, KURALLAR §0.4): bayrak (`I18N_EN_ACIK`, tek kaynak `i18n/bayrak.json`) KAPALIYKEN etkin dil HER yüzeyde tr. Arayüz
+KURAL (T4, KURALLAR §0.4): bayrak (`I18N_EN_ACIK`, tek kaynak `tools/i18n/bayrak.json`) KAPALIYKEN etkin dil HER yüzeyde tr. Arayüz
 (`dil.etkinDil`), site, DEMA ve launcher (`dil::baslangic_dili`, `ayarla`) bayrak kapalıyken kayıtlı `en` seçimini YOK SAYAR; sunucunun istek
 DIŞI dili (`ceviri.cihaz_dili` ← `<veri kökü>/arayuz_dili.json`) bayrak bilmez: dosyada `en` kalmışsa (bayrak açık bir inceleme / deneme
 kurulumundan, ya da `POST /api/settings/arayuz-dili` — uç bayrak kapalıyken de `en` yazar) arka plan üretimleri İngilizce olur, Türkçe arayüz
@@ -23,7 +23,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 
 def _bayrak() -> bool:
-    return bool(json.loads((KOK / "i18n" / "bayrak.json").read_text(encoding="utf-8"))["I18N_EN_ACIK"])
+    return bool(json.loads((KOK / "tools" / "i18n" / "bayrak.json").read_text(encoding="utf-8"))["I18N_EN_ACIK"])
 
 
 @pytest.fixture
@@ -69,5 +69,5 @@ def test_cihaz_dili_BAYRAGA_uyar(kok, monkeypatch, acik, beklenen):
 
 
 def test_sunucu_sabiti_ANA_KAYNAKLA_esles():
-    """`ceviri.I18N_EN_ACIK` `i18n/bayrak.json`la aynı (bayrak.py yazar; `--denetle` de denetler)."""
+    """`ceviri.I18N_EN_ACIK` `tools/i18n/bayrak.json`la aynı (bayrak.py yazar; `--denetle` de denetler)."""
     assert ceviri.I18N_EN_ACIK is _bayrak()

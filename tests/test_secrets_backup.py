@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""MAKİNE-ÖZEL SIR YEDEĞİ — build_tools/secrets_backup.py yuvarlak-tur + güvenlik kapıları.
+"""MAKİNE-ÖZEL SIR YEDEĞİ — tools/build/secrets_backup.py yuvarlak-tur + güvenlik kapıları.
 
 "Her makinede build" için sırlar git'e girmeden taşınabilir olmalı. Bu araç (parolasız, sahip
 kararı 2026-08-19) sırları TEK base64 arşive toplar. Kapılar: (a) backup→restore içerik BİREBİR
@@ -17,13 +17,13 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "build_tools" / "secrets_backup.py"
+BETIK = KOK / "tools" / "build" / "secrets_backup.py"
 
 
 @pytest.fixture()
 def sahte_repo(tmp_path, monkeypatch):
     """secrets_backup'ı izole yollarla koşmak için GUII/HOME'u geçici dizine bağla."""
-    monkeypatch.syspath_prepend(str(KOK / "build_tools"))
+    monkeypatch.syspath_prepend(str(KOK / "tools" / "build"))
     mod = importlib.import_module("secrets_backup")
     importlib.reload(mod)
     gui = tmp_path / "guii"

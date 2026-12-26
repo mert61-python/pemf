@@ -8,7 +8,7 @@ sürülmediğini sanır (E-stop yolu da `stop_all_coils`'i çağırır → acil 
 
 Ölçüt: günlükteki aralık, çağrının `is_running`'ini DEĞİŞTİRDİĞİ bobin kümesiyle aynı; `STM_BOBIN_SAYISI` yamalanınca
 (6) metin de "1-6" olur (sabit metin bu kolda yakalanır). STOP davranışı aynı: tek paket, dönüş True, tüm bobinler durur.
-Günlük iletisi Türkçe kalır (i18n/KURALLAR.md §0.5 — geliştirici günlüğü, katalog dışı).
+Günlük iletisi Türkçe kalır (tools/i18n/KURALLAR.md §0.5 — geliştirici günlüğü, katalog dışı).
 """
 
 from __future__ import annotations

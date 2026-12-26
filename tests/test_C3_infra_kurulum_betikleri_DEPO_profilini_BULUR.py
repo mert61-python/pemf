@@ -29,7 +29,7 @@ if PWSH is None:
     capraz.atla("pwsh (PowerShell 7) bulunamadı")
 
 KOK = Path(__file__).resolve().parents[1]
-BETIKLER = KOK / "scripts"
+BETIKLER = KOK / "backend" / "server" / "scripts"
 DEPO_PROFILI = KOK / "infra" / "deploy"
 _KOMUT = ("Join-Path", "Test-Path", "Where-Object", "Select-Object")
 
@@ -105,7 +105,7 @@ def test_KRITIK_betik_DEPODAN_kosunca_infra_deploy_PROFILINI_bulur(tmp_path, bet
 def test_KRITIK_PAKET_profili_depo_koluna_USTUN_ve_yolu_AYNI(tmp_path, betik):
     """Sahadaki kurulum: `_internal\\deploy` > EXE yanı `deploy` > depo kolu — sıra ve paket yolları taşımadan ETKİLENMEZ."""
     app = tmp_path / "kurulum"
-    dizin = app / "scripts"
+    dizin = app / "backend" / "server" / "scripts"
     dizin.mkdir(parents=True)
     kollar = [app / "infra" / "deploy", app / "deploy", app / "_internal" / "deploy"]  # en düşük öncelikten yükseğe
     for no, kol in enumerate(kollar):

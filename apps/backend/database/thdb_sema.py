@@ -24,7 +24,7 @@ delege `pass` / kurucudaki cagri yorumda / yanlis DB yolu — ucunde de YESIL):
     (davranis, sqlcipher3 GEREKTIRMEZ) + ::test_KRITIK_HER_IKI_goc_yolu_da_KORUNUYOR (AST) +
     tests/test_duz_metin_yedek_bayragi_tek_ad.py::test_KRITIK_tedavi_yolu_ORTAK_goce_DELEGE_eder (AST).
   · yarim-goc davranisi (geri alma / toparlama / gecici kilit): ayni dosyanin 4 davranis testi
-    sqlcipher3 ISTER. 48 urun senaryosu (scripts/urun_senaryolari.py) yalniz donmus EXE'de, elle.
+    sqlcipher3 ISTER. 48 urun senaryosu (tools/dev/urun_senaryolari.py) yalniz donmus EXE'de, elle.
 
 ⚠️ `_safe_add_column` var-olan sutunu SESSIZCE atlar (idempotent). Bunu "hata gizliyor" diye
 sertlestirmeyin: sema gocu her aciliste kosar ve ikinci kosuda patlamamalidir.

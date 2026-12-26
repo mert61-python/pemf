@@ -35,8 +35,8 @@ import pytest
 from test_setup_services_firewall_kaniti import _ps_lit, _pwsh_file
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_backend_service.ps1"
-SETUP = KOK / "scripts" / "setup_services.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 _PWSH = shutil.which("pwsh")
 
 # D5 M-3 TUR 3: ham `skipif` yerine ZORUNLU'ya bağlı atlama (yayın makinesinde Windows + pwsh yoksa DÜŞER).

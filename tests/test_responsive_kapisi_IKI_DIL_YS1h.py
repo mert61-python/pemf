@@ -13,7 +13,7 @@ import importlib.util
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "responsive_kapisi.py"
+BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 SAYFALAR = {"ana": "/", "download": "/download", "features": "/features", "pricing": "/pricing", "support": "/support"}
 
 

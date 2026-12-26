@@ -43,8 +43,8 @@ import pytest
 from test_setup_services_firewall_kaniti import _ps_lit, _pwsh_file
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_backend_service.ps1"
-SETUP = KOK / "scripts" / "setup_services.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 FONK = "Get-PemfPortDisSahibi"
 _PWSH = shutil.which("pwsh")
 

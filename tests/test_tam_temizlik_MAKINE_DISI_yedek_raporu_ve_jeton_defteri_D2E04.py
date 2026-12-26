@@ -28,7 +28,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-TEARDOWN = KOK / "scripts" / "pemf_teardown.ps1"
+TEARDOWN = KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _PWSH = shutil.which("pwsh")
 
 pytestmark = [

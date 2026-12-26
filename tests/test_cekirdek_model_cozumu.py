@@ -5,7 +5,7 @@ BAĞLAM (2026-08-10). `inference_cat_organ` (3 ONNX, ~200 MB) AI Pro'nun organ
 lokalizasyonunu çalıştırır ve eskiden YALNIZ `home.zip` içindeydi. Bu yüzden
 "Veteriner" profili "Ev Sahibi"ne bağımlıydı: yalnız veteriner kuran kullanıcıda
 özellik SESSİZCE bozuluyordu. Model ÇEKİRDEĞE alındı
-(`build_tools/make_base_zip.py::CORE_MODELS` → deps katmanı → frozen bundle).
+(`tools/build/make_base_zip.py::CORE_MODELS` → deps katmanı → frozen bundle).
 
 Bu dosya, taşımanın SAHADA gerçekten işe yaradığını kanıtlar. Kritik nokta:
 launcher kuruluma `PEMF_AI_MODELS_DIR=<install>/ai_models` ortam değişkenini verir
@@ -135,7 +135,7 @@ def test_predictor_download_model_sync_YOLUNU_kullanir():
 def test_paket_betigi_cekirdek_modeli_KORUR():
     """`make_base_zip.py` çekirdek istisnası silinirse model pakete girmez ve saha
     kurulumları sessizce bozulur. Tek-kaynak burada kilitlenir."""
-    src = (Path(__file__).resolve().parent.parent / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parent.parent / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
     assert "CORE_MODELS" in src, "CORE_MODELS istisnası kaldırılmış"
     assert "inference_cat_organ" in src, "çekirdek model yolu kaldırılmış"
 
@@ -144,7 +144,7 @@ def test_KRITIK_profil_paketi_cekirdek_modeli_KABUL_ETMEZ(monkeypatch):
     """Çekirdek model bir profil paketine geri konursa kullanıcı ~209 MB'ı İKİ KEZ indirir
     ve iki kopya sürüm-atlayabilir. `make_model_zip.py` bunu üretim anında reddetmeli —
     yorum satırıyla değil, KODLA."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "build_tools"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "build"))
     import make_model_zip
 
     monkeypatch.setitem(
@@ -161,7 +161,7 @@ def test_profil_paketi_icerigi_KODDA_tek_kaynak():
     """Paketler eskiden ELLE üretiliyordu; ne içerdikleri hiçbir yerde yazılı değildi —
     profil bağımlılığı hatası tam olarak buradan doğdu ve ancak yayındaki zip'in merkezî
     dizini uzaktan okunarak bulunabildi. İçerik KODDA kalmalı."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "build_tools"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "build"))
     import make_model_zip
 
     assert make_model_zip.PROFILLER.get("home"), "home paketi içeriği tanımsız"

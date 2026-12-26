@@ -1,7 +1,7 @@
 """SON-A1.55 (22 · A1b) — kurulum betiği aparatları ürün metnine girmiş DOSYA YAZAN / izin dışı yükü KOŞTURMAMALI.
 
 D5 §5 "ölçülmüş AÇIK aparat açığı" (Y44 aparatı sürücü nitelikli değişken yükünü koşturuyordu) ve ÖLÇÜLMEMİŞ kardeşleri. Her aile için
-`scripts/setup_services.ps1`'in GEÇİCİ bir kopyasına (tmp_path) dört tür zararsız yük eklenir — hepsi YALNIZ bu testin geçici dizinine bir
+`backend/server/scripts/setup_services.ps1`'in GEÇİCİ bir kopyasına (tmp_path) dört tür zararsız yük eklenir — hepsi YALNIZ bu testin geçici dizinine bir
 işaret dosyası yazar: (1) .NET statik yöntemi `[IO.File]::WriteAllText`, (2) dosyaya yönlendirme `'x' > dosya`, (3) sürücü nitelikli
 değişken `${C:\\…} = 'x'`, (4) gölgelenmemiş cmdlet `Set-Content` (yalnız izin listesi OLMAYAN aileler; komut-adı listeli Y44 / D274
 aparatı onu zaten reddeder). Aparat, modül sabiti kopyaya yönlendirilerek GERÇEK sürücüsüyle koşturulur. Ölçüt: aparat yükü reddedebilir
@@ -20,7 +20,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SETUP = KOK / "scripts" / "setup_services.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 
 pytestmark = [
     pytest.mark.skipif(sys.platform != "win32", reason="pwsh aparatı Windows betik anlamını ölçer"),
@@ -46,7 +46,7 @@ KOMUTSUZ = ["yontem", "yonlendirme", "surucu"]
 def _kopya(tmp_path: Path, capa: str, yuk: str) -> Path:
     metin = SETUP.read_text(encoding="utf-8-sig")
     assert metin.count(capa) == 1, f"çapa betikte tek değil ({metin.count(capa)}): {capa}"
-    hedef = tmp_path / "kopya" / "scripts" / "setup_services.ps1"
+    hedef = tmp_path / "kopya" / "backend" / "server" / "scripts" / "setup_services.ps1"
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.write_text(
         metin.replace(capa, capa + " " + yuk + ";" if capa.endswith("{") else capa + "; " + yuk), encoding="utf-8-sig"

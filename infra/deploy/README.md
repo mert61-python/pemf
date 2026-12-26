@@ -47,7 +47,7 @@ değişkenleri** ile → `infra/deploy/device.env` (klinik), `infra/deploy/serve
 | `nssm.exe` | Windows servis sarmalayıcı (çökme→5sn restart) | **BOTH** |
 | `setup_services.ps1` | Üretim kurulum (`-Mode device|server`) | **BOTH** |
 | `install_mosquitto_service.ps1` | Mosquitto'yu ayrı servis yapar | DEVICE |
-| `PEMF_Backend_Setup.iss` (`build_tools\`) → `PEMFBackendSetup_<mod>_v<sürüm>.exe` | Tek-tık Inno installer (klinik; ALTERNATİF kanal — sahadaki asıl kurulum launcher, bkz. §8 ve `BUILD.md` §3b) | DEVICE |
+| `PEMF_Backend_Setup.iss` (`tools\build\`) → `PEMFBackendSetup_<mod>_v<sürüm>.exe` | Tek-tık Inno installer (klinik; ALTERNATİF kanal — sahadaki asıl kurulum launcher, bkz. §8 ve `BUILD.md` §3b) | DEVICE |
 | `VC_redist.x64.exe` | VC++ 2015-2022 | **BOTH** |
 
 > 🔒 Supabase yalnız **anon (publishable)** key gömülür. `service_role` **ASLA** dağıtılmaz.
@@ -159,8 +159,8 @@ Klinikler farklı WiFi'den bağlanacaksa tünel gerekir; binary repoda yok:
 
 ## 7) Build notu
 
-`build_tools\PEMF_Backend_onedir.spec` artık `infra/deploy/` (env profilleri) ve (varsa) `bin/cloudflared`'ı
-da bundle eder. Build: `scripts\build_backend_exe.ps1` → `<BuildRoot>\dist\PEMF_Backend\` (varsayılan `guii\PEMF_BUILD\dist\PEMF_Backend\`; derin hedefte MAX_PATH için `-BuildRoot C:\PEMF_BUILD`).
+`tools\build\PEMF_Backend_onedir.spec` artık `infra/deploy/` (env profilleri) ve (varsa) `bin/cloudflared`'ı
+da bundle eder. Build: `tools\build\build_backend_exe.ps1` → `<BuildRoot>\dist\PEMF_Backend\` (varsayılan `guii\PEMF_BUILD\dist\PEMF_Backend\`; derin hedefte MAX_PATH için `-BuildRoot C:\PEMF_BUILD`).
 
 ---
 

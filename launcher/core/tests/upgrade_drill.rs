@@ -49,7 +49,7 @@ fn zip_uret(girdiler: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
     tampon.into_inner()
 }
 
-/// ⚠️ ÜRETİMDEKİ app-katmanı SINIRI — `build_tools/make_base_zip.py::APP_ROOTS` ile AYNI olmalı.
+/// ⚠️ ÜRETİMDEKİ app-katmanı SINIRI — `tools/build/make_base_zip.py::APP_ROOTS` ile AYNI olmalı.
 /// Tatbikat uydurma bir sınırla koşarsa gerçeği değil kendi kurgusunu doğrular (ilk yazımda tam
 /// bu oldu: exe sınırın dışında bırakılmıştı ve testler yanlış sonuç verdi).
 /// LN L10 · D4.29: liste üretimle BİREBİR (iki yönlü kapı `tatbikat_sinirlari_URETIMLE_ayni`) — eskiden yalnız 5 kök vardı ve kapı
@@ -466,7 +466,7 @@ fn py_liste<'a>(src: &'a str, ad: &str) -> (Vec<String>, &'a str, &'a str) {
 /// YOKSA PANİK (eskiden "atlaniyor" deyip yeşil dönüyordu — kör kapı).
 #[test]
 fn tatbikat_sinirlari_URETIMLE_ayni() {
-    let py = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../build_tools/make_base_zip.py");
+    let py = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/build/make_base_zip.py");
     let src = py_yorumsuz(&fs::read_to_string(&py).unwrap_or_else(|e| panic!("make_base_zip.py okunamadi ({py:?}): {e}")));
     let (mut uretim, blok, sonrasi) = py_liste(&src, "APP_ROOTS");
     if blok.contains("APP_ROOTS_FILE") {

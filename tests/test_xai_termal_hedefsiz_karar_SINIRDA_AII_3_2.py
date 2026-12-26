@@ -2,7 +2,7 @@
 """AII-3.2 — hedefsiz termal XAI çağrısının kararı karar SINIRINA yakın görüntüde de ONNX tahminiyle AYNI.
 
 `termal_cam_haritasi(hedef_sinif=None)` kararı PT lojitinden verir ("lojit >= 0 <=> predict eşiği 0,5"). Bu yolu
-`scripts/xai_batch_rapor.py --modul termal` kullanır (kart: "açıklanan karar: …"). AI-1 kapısı hedefsiz yolu yalnız
+`tools/dev/xai_batch_rapor.py --modul termal` kullanır (kart: "açıklanan karar: …"). AI-1 kapısı hedefsiz yolu yalnız
 lojiti sınırdan UZAK 03a'da ölçüyor → eşik `>= 0.0` → `>= 0.5` mutantı (A3 K1_MA) 8/8 YEŞİL kaldı (kör kapı).
 Bu kapı 03a ↔ 03b karışımından sınıra yakın iki görüntü kurar (ONNX olasılığı 0,5–0,61 ve 0,39–0,5) ve hedefsiz
 kararın ürünün ONNX `predict` kararıyla aynı olduğunu ölçer. (ONNX↔PT lojit farkı ölçüldü: maks 1,2e-4 / 186 görüntü.)

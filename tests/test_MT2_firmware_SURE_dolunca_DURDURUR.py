@@ -84,7 +84,7 @@ def _bit(kosu, bobin: int, bas_us: int, son_us: int) -> set:
 
 
 def test_paket_KURGUSU_simulatorle_ayni():
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     sonuc, sebep = sim.decode_packet(_paket({1: (100.0, 0.4, SURE_DK), 2: (100.0, 0.4, 0)}))
     assert sebep is None and sonuc[3][:2] == [SURE_DK, 0] and sonuc[0][0] == pytest.approx(0.4), (sonuc, sebep)

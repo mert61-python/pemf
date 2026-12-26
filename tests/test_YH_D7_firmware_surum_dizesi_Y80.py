@@ -3,9 +3,9 @@
 
 ÖLÇÜLEN (YH, 2026-10-22):
   · `main.c` banner'ı 2026-09'dan beri `DDS v2.3` — 120 ve 121 baytlık imajlar AYNI sürümü bastı (tezgâh 2026-10-14; Y80 kök nedeni:
-    "hiç artırılmadı"). Yayın adayı `DDS v2.4`. Simülatör (`tools/stm32_simulator.py`, kum havuzu / ekran görüntüleri onu konuşur) ve
+    "hiç artırılmadı"). Yayın adayı `DDS v2.4`. Simülatör (`tools/dev/stm32_simulator.py`, kum havuzu / ekran görüntüleri onu konuşur) ve
     firmware README'si sürümü AYRICA yazıyor → üçü aynı olmalı; v2.3'e geri dönüş (eski, ayırt edilemeyen imajların sürümü) kırmızı.
-  · `scripts/firmware_derle.py` başarılı derlemede stderr'e HİÇ bakmıyor, yine de "temiz derlendi (-Wall -Wextra)" diyordu (uyarı
+  · `tools/build/firmware_derle.py` başarılı derlemede stderr'e HİÇ bakmıyor, yine de "temiz derlendi (-Wall -Wextra)" diyordu (uyarı
     sayılmadan — sahte yeşil); nesne adları `hash(str(k))`ten (PYTHONHASHSEED'e göre her koşuda başka ad).
 Kapı: üç sürüm kaynağı aynı ve > 2.3; derleme betiği uyarıda 1 döner (sahte derleyici, gerçek araç zinciri GEREKMEZ) ve nesne adı sıradan.
 Altın ikilinin belirlenimciliği (iki derleme bayt aynı) gerçek araç zinciriyle ÖLÇÜLDÜ — rapor D7 (bu kapı CI'da araç istemez).
@@ -35,7 +35,7 @@ def _main_surumu() -> str:
 
 def test_KRITIK_Y80_main_c_simulator_ve_README_AYNI_surum_ve_v2_3_DEGIL():
     sys.path.insert(0, str(KOK))
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     ana = _main_surumu()
     sim_m = _SURUM.search(sim.Stm32SimClient._kimlik_govdesi())

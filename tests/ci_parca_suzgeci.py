@@ -9,7 +9,7 @@ Neden pytest 9.1.1 `Session.collect` (`_pytest/main.py`): son parçası DOSYA ol
 (`handle_dupes = False` — "komut satırında iki kez verilen dosya tekilleşmesin") → her argüman için `tests/` altındaki ~1 500 girdi
 yeniden düğüm + kanca + `stat` → 245 × 1 500. Aynı süiti TEK argümanla (`pytest tests`, toplama işi) toplamak 62 sn.
 
-ÇÖZÜM: `scripts/ci_parca.py bol` parça yalnız DOSYA hedeflerinden oluşuyorsa `ci_parca.txt`'ye `tests` + `--ci-parca-dosyalari=<liste>`
+ÇÖZÜM: `tools/ci/ci_parca.py bol` parça yalnız DOSYA hedeflerinden oluşuyorsa `ci_parca.txt`'ye `tests` + `--ci-parca-dosyalari=<liste>`
 yazar; bu süzgeç listede OLMAYAN test dosyalarını `pytest_ignore_collect` ile toplamaz (içe aktarılmaz — eskiden de argüman
 değillerdi). Toplanan düğüm kümesi ve SIRASI aynı (pytest dizin girdilerini adla sıralar; liste de sıralı). Düğüm kimliği (`dosya::test`)
 içeren hedefli parça eski biçimde (argüman) kalır. Listede olmayan / bulunamayan / dosya olmayan satır = kullanım HATASI (eski hâlde

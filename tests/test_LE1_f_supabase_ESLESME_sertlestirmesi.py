@@ -7,7 +7,7 @@ ile (kodsuz, sırsız) tünel adresini veriyordu; `device_id` = MAC (gizli deği
 KURAL: kimlikle çözümleme eşleştirmede telefona verilen SIRRI ister (cihaz bulut sırrı telefona VERİLMEZ; bulut yalnız SHA-256
 özetini tutar) · kod büyük / küçük harf duyarsız TEKİL · kodla ilk eşleştirme AYNEN (yayındaki istemciler adlı parametreyle çağırır)
 · yeni kurulumda `device_id` rastgele (≥ 128 bit), mevcut kimlik DEĞİŞMEZ (Y14). Canlıya YALNIZ LE2 5 (Y333).
-GERÇEK: SQL dosyası metni (Postgres yok — yapı + değişmez), `scripts/supabase_sql.py` denetimi (sahte EN ALT: `urlopen`),
+GERÇEK: SQL dosyası metni (Postgres yok — yapı + değişmez), `tools/dev/supabase_sql.py` denetimi (sahte EN ALT: `urlopen`),
 `servers.eslesme` + `/api/auth/exchange` (TestClient), `sync_worker` kayıt yolu (sahte EN ALT: Supabase istemcisi).
 """
 
@@ -104,7 +104,7 @@ def test_KARSIT_yetki_anon_resolve_device_ve_public_kapali():
 
 
 def _arac():
-    spec = importlib.util.spec_from_file_location("supabase_sql_le1f", _KOK / "scripts" / "supabase_sql.py")
+    spec = importlib.util.spec_from_file_location("supabase_sql_le1f", _KOK / "tools" / "dev" / "supabase_sql.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod

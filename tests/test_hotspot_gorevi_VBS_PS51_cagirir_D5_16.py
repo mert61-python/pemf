@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5.16 (B-10.75) — `scripts/install_hotspot_task.ps1`'in ürettiği VBS başlatıcı Windows PowerShell 5.1'i (System32 tam yolu) çağırır.
+"""D5.16 (B-10.75) — `backend/server/scripts/install_hotspot_task.ps1`'in ürettiği VBS başlatıcı Windows PowerShell 5.1'i (System32 tam yolu) çağırır.
 
 NEDEN: Mobile Hotspot WinRT API'si PowerShell 7'de YOK ("Operation is not supported on this platform (0x80131539)"); `pwsh`
 ile koşan görev netsh yedeğine düşer, o da yönetici ister ve SESSİZCE başarısız olur → ESP bobinleri (6-8) bağlanamaz
@@ -28,7 +28,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_hotspot_task.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_hotspot_task.ps1"
 PWSH = shutil.which("pwsh")
 
 # D5-L (L-1): platform (Windows) atlaması eser yokluğu DEĞİL — ayrı kalır; pwsh ARAÇ yokluğu ZORUNLU kipte DÜŞER

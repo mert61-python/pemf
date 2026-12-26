@@ -394,11 +394,11 @@ def test_KARSIT_KANIT_revoke_pinleri_SILINEN_revoke_u_YAKALAR(sql_bodies):
 
 
 def _beklenen_anon_rpc() -> set[str]:
-    """Anon'a BİLEREK açık RPC adları — TEK KAYNAK `scripts/supabase_sql._BEKLENEN_ANON_RPC` (canlı `--denetim` ile AYNI liste;
+    """Anon'a BİLEREK açık RPC adları — TEK KAYNAK `tools/dev/supabase_sql._BEKLENEN_ANON_RPC` (canlı `--denetim` ile AYNI liste;
     kopya değil, İÇE AKTARILIR)."""
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("supabase_sql_d510", _KOK / "scripts" / "supabase_sql.py")
+    spec = importlib.util.spec_from_file_location("supabase_sql_d510", _KOK / "tools" / "dev" / "supabase_sql.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     liste = set(mod._BEKLENEN_ANON_RPC)
@@ -433,7 +433,7 @@ def _sd_yetki_ihlalleri(sql_bodies: dict[str, str], beklenen_anon: set[str]) -> 
 
 
 def test_KRITIK_D5_10_SECURITY_DEFINER_anon_ve_authenticated_EXECUTE_yalniz_BILEREK(sql_bodies):
-    """D5.10 · B-9.14: anon-beklenen liste `scripts/supabase_sql`'den İÇE AKTARILIR; kalan her SECURITY DEFINER için anon VE
+    """D5.10 · B-9.14: anon-beklenen liste `tools/dev/supabase_sql`'den İÇE AKTARILIR; kalan her SECURITY DEFINER için anon VE
     authenticated EXECUTE geri alınmış olmalı (authenticated'a bilerek grant edilen kullanıcı RPC'leri hariç). ÖLÇÜLEN KÖRLÜK:
     `jeton_donem_yenile` revoke'undan `authenticated` silinince (oturumlu her kullanıcı kendine SINIRSIZ jeton yazar) eski kapı YEŞİLDİ."""
     ihlal = _sd_yetki_ihlalleri(sql_bodies, _beklenen_anon_rpc())

@@ -26,9 +26,9 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
-#: Kaynakta anahtar kullanımı — TEK KAYNAK `scripts/i18n/ortak.py` (aynı düzenli ifadeyi `katalog.py taban` da kullanır).
+#: Kaynakta anahtar kullanımı — TEK KAYNAK `tools/i18n/ortak.py` (aynı düzenli ifadeyi `katalog.py taban` da kullanır).
 ANAHTAR_KULLANIMI = ortak.ANAHTAR_KULLANIMI
 
 

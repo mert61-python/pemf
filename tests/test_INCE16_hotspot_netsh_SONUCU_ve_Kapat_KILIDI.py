@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""INC-E-16 (E:G4b erken incelemesi `ZINCIR/R243/inceleme/E-G4b.md` DÜŞÜK'leri · Y619 · R243 E:G5-H) — `scripts/start_hotspot.ps1`:
+"""INC-E-16 (E:G4b erken incelemesi `ZINCIR/R243/inceleme/E-G4b.md` DÜŞÜK'leri · Y619 · R243 E:G5-H) — `backend/server/scripts/start_hotspot.ps1`:
 
 (E-G4b-3 / E-G4b-6) netsh yedeği (ağ profili yok / WinRT başlatamadı) `netsh wlan set hostednetwork`'ün SONUCUNA bakmadan göç parolasını
 dosyaya yazıyor ve "PEMF'in ağı açık" kaydını (başka erişim noktası kaydını silerek) koşulsuz bırakıyordu → barındırılan ağı desteklemeyen

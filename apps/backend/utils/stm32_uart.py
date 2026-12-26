@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """STM32 UART OKUMA — port seçimi + açılış banner'ını dinleme. TEK KAYNAK.
 
-⚠️ **NEDEN `utils/` ALTINDA, `scripts/` ALTINDA DEĞİL** (ölçüldü 2026-09-22):
-sevk edilen pakete `scripts/` altından YALNIZ altı `.ps1` giriyor
-(`build_tools/make_base_zip.py::ADD_SCRIPTS`) — `scripts/*.py` **HİÇ gitmiyor**.
+⚠️ **NEDEN `utils/` ALTINDA, `tools/dev/` ALTINDA DEĞİL** (ölçüldü 2026-09-22):
+sevk edilen pakete betiklerden (`backend/server/scripts/`) YALNIZ altı `.ps1` giriyor
+(`tools/build/make_base_zip.py::ADD_SCRIPTS`) — `tools/dev/*.py` **HİÇ gitmiyor**.
 Donmuş EXE `utils`'i bundle'lar. Firmware güncellemesi kurulu cihazda banner okumak
-zorunda; mantık `scripts/` altında kalsaydı sahada **hiç bulunmazdı**.
-Aynı gerekçe `build_tools/source_crypto.py` başlığında da yazılı — bu, deponun yerleşik
-deseni: *ilkeler `utils`'de durur, `scripts/` yalnız CLI yüzüdür.*
+zorunda; mantık `tools/dev/` altında kalsaydı sahada **hiç bulunmazdı**.
+Aynı gerekçe `tools/build/source_crypto.py` başlığında da yazılı — bu, deponun yerleşik
+deseni: *ilkeler `utils`'de durur, `tools/dev/` yalnız CLI yüzüdür.*
 
 ⚠️ BU MODÜL **YAZDIRMAZ**. Kütüphanedir; `print` çağıran bir kütüphane, arayüzü olmayan
 bir serviste (NSSM/pipe) stdout'u doldurup kilitlenmeye yol açabilir — bu depoda

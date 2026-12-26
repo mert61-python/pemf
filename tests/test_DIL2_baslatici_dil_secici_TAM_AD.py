@@ -4,7 +4,7 @@
 ad (`apps/ui` `ayarlar.dil.secenekTr` / `secenekEn`); dil adları HER dilde kendi dilinde yazılır. Metin katalogdan (`launcher/i18n` `ui.langTr` /
 `ui.langEn`, K-6 eşliği — `i18n_katalog.js` üreticiyle); `applyLang` her dil değişiminde yazar; HTML varsayılanı da aynı (betik koşmadan önce).
 Ekran okuyucu için düğmelerde `lang` özniteliği. Dar pencerede (700 × 540, oturum açık + çevrimdışı rozeti) sığma ölçüsü: GERÇEK EKRAN kaydı
-(`scripts/responsive_kapisi.py --hedef launcher` + başsız Edge başlık ölçümü).
+(`tools/ci/responsive_kapisi.py --hedef launcher` + başsız Edge başlık ölçümü).
 """
 
 import json

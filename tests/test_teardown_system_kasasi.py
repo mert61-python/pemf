@@ -47,7 +47,7 @@ import kayitci_cmdkey
 import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
-_TEARDOWN = _KOK / "scripts" / "pemf_teardown.ps1"
+_TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 
 _PWSH = shutil.which("pwsh")
 _PS51 = shutil.which("powershell")  # Windows PowerShell 5.1 — üretim ana bilgisayarı

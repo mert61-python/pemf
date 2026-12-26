@@ -3,7 +3,7 @@
 
 NEDEN VAR: BUILD.md'ye bir belge eki kabuk heredoc'u üzerinden yazılırken `\b` ve `\r` kaçış
 dizileri YORUMLANDI ve dosyaya 0x08 (backspace) / 0x0D (CR) baytları olarak düştü. Sonuç göze
-çarpmıyordu — terminal `scripts\restore_assets.ps1` yerine `scriptsestore_assets.ps1` gösteriyor,
+çarpmıyordu — terminal `tools\release\restore_assets.ps1` yerine `scriptsestore_assets.ps1` gösteriyor,
 CR ise satırı başa sarıp önceki metnin üzerine yazıyordu. 5 build komutu KOPYALA-YAPIŞTIR
 YAPILDIĞINDA VAR OLMAYAN yola gidiyordu (2026-08-18'de ölçüldü: `.\bootstrap.ps1` → `.ootstrap.ps1`).
 
@@ -120,15 +120,15 @@ def test_KARSIT_KANIT_kapi_gercekten_yakaliyor():
     saglam = (KOK / "BUILD.md").read_bytes()
     assert not _kusurlu(saglam), "BUILD.md şu an temiz olmalı"
 
-    bozuk = saglam.replace(rb"scripts\restore_assets", b"scripts" + bytes([13]) + b"estore_assets")
+    bozuk = saglam.replace(rb"tools\release\restore_assets", b"scripts" + bytes([13]) + b"estore_assets")
     assert bozuk != saglam, "mutasyon uygulanamadı — test bayat"
     assert 0x0D in _kusurlu(bozuk), "kapı yenmiş CR'i KAÇIRIYOR"
 
-    # ⚠️ ÇIPA 2026-09-19'da GÜNCELLENDİ: `bootstrap.ps1` kökten `scripts/`e taşındı ve bu
+    # ⚠️ ÇIPA 2026-09-19'da GÜNCELLENDİ: `bootstrap.ps1` kökten taşındı (C5'ten beri tools/dev) ve bu
     # `.\bootstrap` deseni BUILD.md'de kalmadı. Test bunu kendi kendine bildirdi
     # ("mutasyon uygulanamadı — test bayat") — çıpanın kırılgan olduğunun kanıtı, sessiz
     # yeşile düşmediğinin de.
-    bozuk2 = saglam.replace(rb".\scripts\bootstrap", rb".\scripts" + bytes([8]) + b"ootstrap")
+    bozuk2 = saglam.replace(rb".\tools\dev\bootstrap", rb".\scripts" + bytes([8]) + b"ootstrap")
     assert bozuk2 != saglam, "mutasyon uygulanamadı — test bayat"
     assert 0x08 in _kusurlu(bozuk2), "kapı yenmiş BS'i KAÇIRIYOR"
 
@@ -149,8 +149,9 @@ def test_KARSIT_KANIT_muafiyet_kapiyi_BOSALTMIYOR():
     # anlatir, import adini DEGIL — ikisi bu tasimadan sonra AYRISTI.
     katmanlar = (
         "apps/backend",
-        "scripts",
-        "build_tools",
+        "backend/server/scripts",
+        "tools/build",
+        "tools/dev",
         "launcher",
         "apps/ui",
         "apps/web",

@@ -247,7 +247,7 @@ def test_KRITIK_CI_gitleaks_ikilisini_KURAR_ve_testleri_ZORUNLU_kosar():
         "backend-parca"
     ]["steps"]
     kur = [i for i, a in enumerate(adimlar) if "pre-commit install-hooks" in str(a.get("run", ""))]
-    pyt = [i for i, a in enumerate(adimlar) if "scripts/ci_kisitli_belirtec.py" in str(a.get("run", ""))]
+    pyt = [i for i, a in enumerate(adimlar) if "tools/ci/ci_kisitli_belirtec.py" in str(a.get("run", ""))]
     assert len(pyt) == 2, f"parça pytest + toplama adımı bekleniyordu: {pyt}"
     assert kur, "CI backend işinde gitleaks'i kuran `pre-commit install-hooks` adımı YOK"
     assert pyt and max(kur) < min(pyt), f"kurulum adımı pytest'ten SONRA ({kur} / {pyt})"

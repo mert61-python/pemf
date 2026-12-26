@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """YLI-A3.9 (L2 / L3 · i18n K-5) — LN'nin eklediği kart yazılımı (firmware / yakma) uyarıları kritik anahtar listesinde olmalı.
 
-`i18n/kritik-anahtarlar.json` türleri: `firmware` = "firmware bantları (FW-PAKET, FW-KIMLIK), STM uyumu, yakma". İkiz metin
+`tools/i18n/kritik-anahtarlar.json` türleri: `firmware` = "firmware bantları (FW-PAKET, FW-KIMLIK), STM uyumu, yakma". İkiz metin
 `rust.hata.guncellemeSeansSuruyor` (seans sürerken güncelleme ertelenir) listede; yakma ikizi `rust.hata.guncellemeYakmaSuruyor` ve
 kapanış / geri alma uyarıları listede DEĞİL → K-5'in "anlam birebir, iki dilde test" güvencesi bunlara uygulanmaz."""
 
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[2]
-if not (KOK / "i18n").is_dir():
+if not (KOK / "tools" / "i18n").is_dir():
     KOK = Path(__file__).resolve().parents[1]
 
 BEKLENEN = {
@@ -33,7 +33,7 @@ def _deger(katalog: dict, anahtar: str):
 
 @pytest.mark.parametrize("anahtar", sorted(BEKLENEN))
 def test_KRITIK_A3_9_firmware_yakma_uyarisi_kritik_listede(anahtar):
-    kritik = json.loads((KOK / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
+    kritik = json.loads((KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
     girdi = [x for x in kritik["anahtarlar"] if isinstance(x, dict) and x.get("anahtar") == anahtar]
     tr = json.loads((KOK / "launcher" / "i18n" / "tr.json").read_text(encoding="utf-8"))
     en = json.loads((KOK / "launcher" / "i18n" / "en.json").read_text(encoding="utf-8"))

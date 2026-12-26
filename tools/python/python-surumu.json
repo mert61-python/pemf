@@ -1,5 +1,5 @@
 {
- "aciklama": "C1 (istem 91 · Y364-6 · Y365) — geliştirici makinesinin Python'u: python.org gömülü 3.10.2 (ürünün sevk ettiği yama, scripts/ci_sozlesmesi.json urun_python). Depoya Python GİRMEZ; kur.ps1 bu dosyadaki dosyaları önce çevrimdışı paketten (-Kaynak), yoksa buradaki URL'den indirir ve SHA-256 ile doğrular, uyuşmazsa DURUR. Yer: depo kökünün ÜSTÜ (KÖK\\python.exe — bütün worktree'ler paylaşır, Y355). 04-12 ölçümü: gomulu_zip içindeki dosyalar bugünkü KÖK Python'uyla bayt bayt aynı (python310.dll · python.exe · python310.zip · _ssl.pyd · libcrypto); dev.msi ve DLL'ler Python Software Foundation Authenticode imzalı; dev.msi'den açılan include\\ + libs\\ bugünkü KÖK\\Include + KÖK\\libs ile aynı (fazlası yalnız greenlet paketinin başlıkları).",
+ "aciklama": "C1 (istem 91 · Y364-6 · Y365) — geliştirici makinesinin Python'u: python.org gömülü 3.10.2 (ürünün sevk ettiği yama, tools/ci/ci_sozlesmesi.json urun_python). Depoya Python GİRMEZ; kur.ps1 bu dosyadaki dosyaları önce çevrimdışı paketten (-Kaynak), yoksa buradaki URL'den indirir ve SHA-256 ile doğrular, uyuşmazsa DURUR. Yer: depo kökünün ÜSTÜ (KÖK\\python.exe — bütün worktree'ler paylaşır, Y355). 04-12 ölçümü: gomulu_zip içindeki dosyalar bugünkü KÖK Python'uyla bayt bayt aynı (python310.dll · python.exe · python310.zip · _ssl.pyd · libcrypto); dev.msi ve DLL'ler Python Software Foundation Authenticode imzalı; dev.msi'den açılan include\\ + libs\\ bugünkü KÖK\\Include + KÖK\\libs ile aynı (fazlası yalnız greenlet paketinin başlıkları).",
  "python": "3.10.2",
  "gomulu_zip": {
   "ad": "python-3.10.2-embed-amd64.zip",
@@ -12,7 +12,7 @@
   "url": "https://www.python.org/ftp/python/3.10.2/amd64/dev.msi",
   "sha256": "3b29a7d83136350923e8579f1ec0d5e66b2f67f78b50457d11f6f0ec236b3201",
   "boyut": 303104,
-  "icerik": "include\\ (C başlıkları) + libs\\python310.lib — Cython kod koruması (build_tools/compile_pyd.py) bunlarsız derlemez; gömülü zip'te YOK. tools/python/msi_ac.py ile yöneticisiz açılır (msiexec YOK)."
+  "icerik": "include\\ (C başlıkları) + libs\\python310.lib — Cython kod koruması (tools/build/compile_pyd.py) bunlarsız derlemez; gömülü zip'te YOK. tools/python/msi_ac.py ile yöneticisiz açılır (msiexec YOK)."
  },
  "pip": {
   "ad": "pip-26.1.2-py3-none-any.whl",
@@ -36,7 +36,7 @@
  },
  "pip_check_istisnasi": {
   "aciklama": "BİLEREK kurulmayan bağımlılıklar — `pip check`'in yalnız 'requires X, which is not installed' satırı sayılmaz (kilit_hashle.py pip-check).",
-  "opencv-python-headless": "albumentations / albucore / grad-cam ister; cv2'yi opencv-python 4.11.0.86 sağlar — ikisi birlikte kurulursa cv2 dosyaları çakışır (build_tools/myenv-requirements.txt notu: kurulum sonrası headless kaldırılır). --no-deps kurulum onu hiç almaz.",
+  "opencv-python-headless": "albumentations / albucore / grad-cam ister; cv2'yi opencv-python 4.11.0.86 sağlar — ikisi birlikte kurulursa cv2 dosyaları çakışır (tools/build/myenv-requirements.txt notu: kurulum sonrası headless kaldırılır). --no-deps kurulum onu hiç almaz.",
   "tslearn->scikit-learn": "tslearn 0.6.4 scikit-learn<1.7 ister; kilit 1.7.2 (CKD modeli pickle'ı 1.7.2'de doğrulandı — requirements.txt notu, altın değer testleri). tslearn kodda içe aktarılmıyor (yalnız kurtarma kilidinde); 04-12 bugünkü ortamda da aynı satır.",
   "celldetection->tensorboard": "celldetection 0.4.9 tensorboard ister; ürün ve testler kullanmıyor (temiz-oda: tensorboard'suz tam süit + derleme; spec tensorboard'u excludes'ta tutar). Bilerek dışarıda.",
   "mediapipe->opencv-contrib-python": "mediapipe 0.10.9 opencv-contrib-python ister; cv2'yi opencv-python 4.11.0.86 sağlar (contrib bayat ikiz, kilit_denetimi.py ISTISNA). Temiz-oda: contrib'siz tam süit + derleme yeşil."

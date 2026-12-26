@@ -128,7 +128,7 @@ biçim: "DPAPI:…"  →  Windows DPAPI, MAKİNEYE BAĞLI
 dosyasını yedeklemek KURTARMAZ — anahtar olmadan açılmaz.
 
 **Hazırlandı (çalıştırılmadı — nereye konacağı sahip kararı):**
-`scripts/hasta_anahtari_emanet.py` · `--parmak-izi` / `--disa-aktar <kasa-yolu>` / `--dogrula`.
+`tools/dev/hasta_anahtari_emanet.py` · `--parmak-izi` / `--disa-aktar <kasa-yolu>` / `--dogrula`.
 Depo içine yazmayı **reddeder** (depo public, dosya düz metin).
 
 ⚠️ `pemf-sirlar.pemfsec`e EKLENMEDİ, bilerek: o arşiv **parolasız** (sahip kararı 2026-08-19).
@@ -145,8 +145,8 @@ Depo içine yazmayı **reddeder** (depo public, dosya düz metin).
 | **B4 §3** | Supabase RLS | ✅ **canlıda yeniden doğrulandı**: 6 tablonun altısı da anon'a `401/42501`; `resolve_device` RPC çalışıyor ve geçersiz kodda `[]` dönüyor (sızıntı yok) |
 | **B4 §4** | Cloudflare NAMED tünel | ⏳ **ÖLÇÜLEMEDİ.** Elle başlattığım backend'de `tunnelUrl` boştu ama o **launcher koşulu DEĞİL** — §2 ile birebir aynı tuzak, bu kez fark ettim ve iddia etmiyorum. Doğru ölçüm: uygulamayı launcher'dan aç → `GET /api/health` → `tunnelUrl` |
 | **B4 §5** | CVE | ✅ düşük-riskli üçü **YAPILMIŞ** (cryptography 50.0.0 · python-multipart 0.0.31 · zeroconf 0.149.0). Kalan `onnx 1.15` + `torch 2.1.2`: ⛔ **SAHİP KARARI 2026-09-21: YAPILMAYACAK.** Risk profili DÜŞÜK ölçülmüştü; **açık iş değil** |
-| **B4 §6** | Model bütünlüğü | ✅ `scripts/model_butunluk.py` + `ai_models_sha256.json` (56 ağırlık). **Gömülü paket 56/56 bayt-birebir.** ⚠️ Kapının ilk hâli yanlış alarm verdi (profil katmanına bakıp "14 model eksik" dedi); çözüm dosya-başına olduğu için düzeltildi |
-| **B4 §7** | Soak | ⚠️ Eski betik **MQTT** üzerinden → ESP kapalıyken **hiçbir canlı yolu zorlamıyor**. Yerine `scripts/soak_http_ws.py` (HTTP+WS; bobin SÜRMEZ) |
+| **B4 §6** | Model bütünlüğü | ✅ `tools/release/model_butunluk.py` + `ai_models_sha256.json` (56 ağırlık). **Gömülü paket 56/56 bayt-birebir.** ⚠️ Kapının ilk hâli yanlış alarm verdi (profil katmanına bakıp "14 model eksik" dedi); çözüm dosya-başına olduğu için düzeltildi |
+| **B4 §7** | Soak | ⚠️ Eski betik **MQTT** üzerinden → ESP kapalıyken **hiçbir canlı yolu zorlamıyor**. Yerine `tools/dev/soak_http_ws.py` (HTTP+WS; bobin SÜRMEZ) |
 | **C4** | Launcher açık soruları | 2/3 **ölçülerek kapandı**: kurulum dizini `%LOCALAPPDATA%\PEMF Vet Client` (per-user) · backend **SERVİS DEĞİL, SÜREÇ**. 3.'sü (`.dmg` karantina) C5'e bağlı |
 | **C7** | `cloud_mqtt_provision` bayat-dosya | Üretim başarısızsa bayat dosya artık **siliniyor** — "BULUT-AYNASIZ çıkacak" uyarısı doğru oldu |
 | **C2 / C7-ESP** | ESP kalemleri | ⏸️ **UYKUDA** — ESP sökülü; kod silinmedi, ESP dönerse geri açılır |
@@ -197,7 +197,7 @@ veri `db.plain.bak`ta kalır. Sonraki açılışta:
 | 3 | `database/sqlcipher_util.py` + `treatment_history_db.py` | `os.remove(backup)` → `_yedegi_kenara_al` (zaman damgalı; **hiçbir şey silinmiyor**) |
 | 4 | `database/sqlcipher_util.py` | Toparlamaya ikinci şans: EACCES'te `_kilidi_gevset` + tekrar dene (eski sürümlerin kilitlediği yedekler sahada duruyor) |
 | 5 | `utils/path_utils.py` | Sessiz `except: pass` kaldırıldı — başarı da başarısızlık da **loglanıyor** |
-| 6 | `scripts/build_backend_exe.ps1` | AI kapısı yetim `mosquitto` bırakıp **sonraki build'i** düşürüyordu (DLL kilidi, üstelik `exit 0`). Üç noktadan kapatıldı |
+| 6 | `tools/build/build_backend_exe.ps1` | AI kapısı yetim `mosquitto` bırakıp **sonraki build'i** düşürüyordu (DLL kilidi, üstelik `exit 0`). Üç noktadan kapatıldı |
 
 ### Doğrulama
 
@@ -227,7 +227,7 @@ ve pakette gerçekten ne olduğu `scratchpad/pyz_modul_oku.py` ile PYZ'den okunu
 | # | İş | Durum / ne gerekiyor |
 |---|---|---|
 | ~~**A-1**~~ | ~~**`onnx 1.15` + `torch 2.1.2` CVE yükseltmesi**~~ | ⛔ **SAHİP KARARI 2026-09-21: YAPILMAYACAK.** Gerekçe: risk profili DÜŞÜK ölçüldü (model klasörü yerel, ağdan girdi almıyor); yükseltme 16 AI modülünün çıktısını yeniden doğrulamayı + EXE yeniden derlemeyi isterdi. **Açık iş listelerine KONMAZ** |
-| ~~**A-2**~~ | ~~**Model *lisans* envanteri**~~ | ⛔ **YAPILMAYACAK — sahip kararı 2026-09-21 (Ö.4-Y4).** ~~Ağırlıkların lisansları listelenmemiş. AGPL kalemi senin hariç tuttuğun A1'e bağlı; geri kalanı çıkarılabilir~~ — AGPL kalemi `docs/AGPL-KARARI.md`'de; Python paket lisans tablosu ayrı iştir (`scripts/lisans_envanteri_uret.py`) |
+| ~~**A-2**~~ | ~~**Model *lisans* envanteri**~~ | ⛔ **YAPILMAYACAK — sahip kararı 2026-09-21 (Ö.4-Y4).** ~~Ağırlıkların lisansları listelenmemiş. AGPL kalemi senin hariç tuttuğun A1'e bağlı; geri kalanı çıkarılabilir~~ — AGPL kalemi `docs/AGPL-KARARI.md`'de; Python paket lisans tablosu ayrı iştir (`tools/release/lisans_envanteri_uret.py`) |
 
 ## B · SENDE — bende yapılacak bir şey yok
 

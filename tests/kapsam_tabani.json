@@ -1,8 +1,8 @@
 {
- "aciklama": "KAPSAM TABANI (Y311 / Y325 / Y326 · istem 66 CT1 f-2 / g) — makinece okunur TEK kaynak; insan okur tablo ve geçmiş DENETIM\\KAPSAM-TABANI.md. Taban YALNIZ YUKARI gider; düşüş test eklenerek kapatılır, eşik DÜŞÜRÜLMEZ (CLAUDE.md 'Test kapsamı'). CI eşikleri buradan: scripts/kapsam_tabani_kapisi.py (sunucu + ai_hub; Y439: tabana göre kapsanmayan satır artışı ≤ python_tolerans GEÇER + UYARI, fazlası KIRMIZI) · pyproject fail_under (sunucu) bu tabanın AYNASI — CI pytest adımları `--cov-fail-under=0` ile ezer, karşılaştırma kapıda · apps/ui/jest.config.js · apps/web/vite.config.ts · tests.yml launcher --fail-under-lines (= baslatici_cargo.ci_esigi). Tutarlılık kapısı: tests/test_CT1f_kapsam_tabani_KILIDI.py",
+ "aciklama": "KAPSAM TABANI (Y311 / Y325 / Y326 · istem 66 CT1 f-2 / g) — makinece okunur TEK kaynak; insan okur tablo ve geçmiş DENETIM\\KAPSAM-TABANI.md. Taban YALNIZ YUKARI gider; düşüş test eklenerek kapatılır, eşik DÜŞÜRÜLMEZ (CLAUDE.md 'Test kapsamı'). CI eşikleri buradan: tools/ci/kapsam_tabani_kapisi.py (sunucu + ai_hub; Y439: tabana göre kapsanmayan satır artışı ≤ python_tolerans GEÇER + UYARI, fazlası KIRMIZI) · pyproject fail_under (sunucu) bu tabanın AYNASI — CI pytest adımları `--cov-fail-under=0` ile ezer, karşılaştırma kapıda · apps/ui/jest.config.js · apps/web/vite.config.ts · tests.yml launcher --fail-under-lines (= baslatici_cargo.ci_esigi). Tutarlılık kapısı: tests/test_CT1f_kapsam_tabani_KILIDI.py",
  "python_tolerans": {
   "kapsanmayan_satir": 10,
-  "kaynak": "Y439 (sahip 05-12 21:5x: \"Değişende %100, toplamda tolerans\"; istem 77 YC1c) — CI 1ee58ff1 (run 47540778725) backend 14 511 / 0 ama sunucu %99,99 (30 476 satırdan 2, sıraya / ortama bağlı) → pyproject fail_under = 100 pytest adımını düşürüyordu. Kural: pytest adımı kapsam yüzünden DÜŞMEZ; kapsam kilidi (scripts/kapsam_tabani_kapisi.py) Python paketlerinde (sunucu + ai_hub) tabanın izin verdiği kapsanmayan satır sayısını en çok bu kadar aşan ölçümü GEÇİRİR + UYARI (iş özetinde satırlar), fazlasını KIRMIZI yapar. Tolerans ölçüm gürültüsü içindir; taban YÜKSELTİLİR, DÜŞÜRÜLMEZ (Y311). Değişen satırlar (fark kapsamı) %100 AYNEN, toleranssız. Jest / site / başlatıcı / kart yazılımı tabanları DEĞİŞMEDİ. Kapı: tests/test_YC1c_Y439_kapsam_TOLERANSI.py"
+  "kaynak": "Y439 (sahip 05-12 21:5x: \"Değişende %100, toplamda tolerans\"; istem 77 YC1c) — CI 1ee58ff1 (run 47540778725) backend 14 511 / 0 ama sunucu %99,99 (30 476 satırdan 2, sıraya / ortama bağlı) → pyproject fail_under = 100 pytest adımını düşürüyordu. Kural: pytest adımı kapsam yüzünden DÜŞMEZ; kapsam kilidi (tools/ci/kapsam_tabani_kapisi.py) Python paketlerinde (sunucu + ai_hub) tabanın izin verdiği kapsanmayan satır sayısını en çok bu kadar aşan ölçümü GEÇİRİR + UYARI (iş özetinde satırlar), fazlasını KIRMIZI yapar. Tolerans ölçüm gürültüsü içindir; taban YÜKSELTİLİR, DÜŞÜRÜLMEZ (Y311). Değişen satırlar (fark kapsamı) %100 AYNEN, toleranssız. Jest / site / başlatıcı / kart yazılımı tabanları DEĞİŞMEDİ. Kapı: tests/test_YC1c_Y439_kapsam_TOLERANSI.py"
  },
  "paketler": {
   "sunucu": {
@@ -34,7 +34,7 @@
    "ci_olcum": {
     "lh": 15794,
     "lf": 16392,
-    "kosu": "CY2 (01-12): yerel koşum takımı, rustc 1.99.1 = CI derleyicisi (scripts/ci_sozlesmesi.json urun_rust) — GitHub ile AYNI satır eşlemesi (CY2 a: 1.100.1 yan yana ölçümde yerel = GitHub ±2 satır); 3 koşunun düşüğü cy2_yerel_k3 (595 / 596 / 598 eksik)",
+    "kosu": "CY2 (01-12): yerel koşum takımı, rustc 1.99.1 = CI derleyicisi (tools/ci/ci_sozlesmesi.json urun_rust) — GitHub ile AYNI satır eşlemesi (CY2 a: 1.100.1 yan yana ölçümde yerel = GitHub ±2 satır); 3 koşunun düşüğü cy2_yerel_k3 (595 / 596 / 598 eksik)",
     "commit": "b2e31914"
    },
    "ci_esigi": 96.28,
@@ -46,18 +46,18 @@
    "kaynak": "CT1 g (27-11) @ 78685622 CI eşi tam koşu (Python 3.10.11 venv, tam model paketi, ZORUNLU): ai_hub %73,18 — ilk ölçüm, olduğu gibi TABAN (Y326: geriye dönük kampanya YOK; yeni / değişen satır %100) · YC0T b (04-12, istem 77 · S-KU2.4): KU2 CI eşi tam koşu (Python 3.10.11 venv) %73,78 · birleşik yayın dalı @ f8d1c283 yerel tam pytest (gömülü 3.10, 5 işçi) %74,00 → taban 73,18 → 73,78 (iki ölçümün DÜŞÜĞÜ; CI model paketinde tek yönlü ONNX yok — S-YC.2)",
    "disarida": {
     "ai_hub/inference_cat_organ/calibrate_camera.py": "geliştirici kamera kalibrasyon aracı (satranç tahtası fotoğraflarından .npz üretir; CLI) — ürün çalışma yolunda içe aktarılmaz",
-    "model ağırlıkları (*.onnx / *.pt / *.pkl / *.npz)": "Python kodu değil; CI model paketiyle gelir (scripts/ci_modelleri_listesi.json)"
+    "model ağırlıkları (*.onnx / *.pt / *.pkl / *.npz)": "Python kodu değil; CI model paketiyle gelir (tools/ci/ci_modelleri_listesi.json)"
    }
   },
   "kart_yazilimi": {
-   "olcu": "STM32 güvenlik mantığı (main.c · pemf_sensor.c · pemf_akim.c), ana makine koşum takımları — ISR (tests/firmware_host_aparat.py) + ANA DÖNGÜ (tests/firmware_dongu_aparat.py: ACİL DURDUR, komut ayrıştırma, bekçi) — gcc --coverage + gcov → scripts/firmware_kapsam.py · satır",
+   "olcu": "STM32 güvenlik mantığı (main.c · pemf_sensor.c · pemf_akim.c), ana makine koşum takımları — ISR (tests/firmware_host_aparat.py) + ANA DÖNGÜ (tests/firmware_dongu_aparat.py: ACİL DURDUR, komut ayrıştırma, bekçi) — gcc --coverage + gcov → tools/ci/firmware_kapsam.py · satır",
    "satir": 91.94,
    "kaynak": "CT1 g (27-11) @ 78685622 · winlibs GCC 16.2.0 · yalnız ISR: main.c 165 / 682 = %24,19 → CT2 f2 (28-11, Y344-1: ana döngü düzeneği gcc'ye taşındı) @ 47faa160 + CT2: main.c 611 / 696 · pemf_sensor.c 450 / 491 · pemf_akim.c 102 / 116 = 1163 / 1303 = %89,26 (147 koşum takımı testi, MSVC ↔ gcc sonuç listesi birebir) → MT2 (istem 67 · 01-12) @ 08bc6206: mutasyon testinin bulduğu açıklara eklenen testler (süre auto-stop, paket doğrulayıcı, tek bobinde ölü-adam, ISR boşta) — CI eşi `kos.sh fw` (winlibs GCC 16.2.0): main.c 645 / 696 · pemf_sensor.c 451 / 491 · pemf_akim.c 102 / 116 = 1198 / 1303 = %91,94 (202 geçti / 1 atlandı)",
    "disarida": {
-    "CubeMX başlatma işlevleri (SystemClock_Config, MX_*_Init, HAL_*Msp*Init, Error_Handler, assert_failed)": "donanım saat / çevre birimi kurulumu — ana makinede anlamsız (scripts/firmware_kapsam.py DISARIDA_ISLEV)",
+    "CubeMX başlatma işlevleri (SystemClock_Config, MX_*_Init, HAL_*Msp*Init, Error_Handler, assert_failed)": "donanım saat / çevre birimi kurulumu — ana makinede anlamsız (tools/ci/firmware_kapsam.py DISARIDA_ISLEV)",
     "firmware/stm32_pemf/Drivers/** · stm32f4xx_hal_msp.c · stm32f4xx_it.c · system_stm32f4xx.c · syscalls.c · sysmem.c": "HAL / CMSIS / CubeMX üretimi ve sürücüler",
     "firmware/esp8266_pemf_coil/** · firmware/esps3_pemf_coil/**": "Ö.4-Y7: ESP devre dışı (kod silinmez) — ürünle sevk edilmez",
-    "koşum takımı sondası (main_host.c sonuna eklenen pemf_host_aktif_maske)": "gerçek kaynakta YOK — gerçek dosyanın satır sayısını aşan satırlar ölçülmez (scripts/firmware_kapsam.py _satir_sayisi)"
+    "koşum takımı sondası (main_host.c sonuna eklenen pemf_host_aktif_maske)": "gerçek kaynakta YOK — gerçek dosyanın satır sayısını aşan satırlar ölçülmez (tools/ci/firmware_kapsam.py _satir_sayisi)"
    }
   }
  }

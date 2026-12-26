@@ -40,7 +40,7 @@ import pytest
 from c_soyucu import c_soy
 
 # ⚠️ importorskip DEĞİL: simülatör depoda izli; yüklenemezse bu kapı SESSİZCE atlanmamalı (Ö.7).
-import tools.stm32_simulator as sim
+import tools.dev.stm32_simulator as sim
 
 KOK = Path(__file__).resolve().parents[1]
 BASLIK = KOK / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_surus.h"

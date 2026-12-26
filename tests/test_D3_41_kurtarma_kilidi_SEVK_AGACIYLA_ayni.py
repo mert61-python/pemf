@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """D3.41 + D3.44 (B-9.11 · B-9.15 · B-10.64 · B-10.65) — kurtarma kilidi sevk edilen paketle, requirements.txt ile ve derleme yorumlayıcısıyla
-AYNI; derleme betiği farkta DURUR. Tek kaynak `scripts/kilit_denetimi.py`.
+AYNI; derleme betiği farkta DURUR. Tek kaynak `tools/ci/kilit_denetimi.py`.
 
 ÖLÇÜLEN (10-25): 1.9.51 `_internal`ındaki 100 dağıtımın 12'si kilitte YOK (albumentations, scikit-image, pytorch-lightning, torchmetrics,
-werkzeug …) — `pip install --no-deps -r build_tools\\myenv-requirements.txt` ile kurtarma bunları kurmaz; kilitteki `opencv-contrib-python==4.9.0.80`
+werkzeug …) — `pip install --no-deps -r tools\\build\\myenv-requirements.txt` ile kurtarma bunları kurmaz; kilitteki `opencv-contrib-python==4.9.0.80`
 BAYAT İKİZ meta veri (kurulursa cv2'yi 4.9'a düşürür). cryptography / pillow / opencv / zeroconf sürümleri 15-YH'de (D2) zaten hizalanmıştı.
 ⛔ İNDİRME / KURULUM / KALDIRMA YOK: kilit ORTAMDAN yeniden yazıldı (ortam kilide göre değil). Sevk ağacı kolu sentetik ağaçla HER ZAMAN koşar;
 gerçek derleme çıktısı `PEMF_SEVK_AGACI` ile verilirse o da ölçülür (derleme betiği her derlemede `--sevk` koşar).
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "ci"))
 import kilit_denetimi as kd  # noqa: E402
 
 URETIM, KILIT = kd.sabitler(kd.URETIM), kd.sabitler(kd.KILIT)
@@ -104,7 +104,7 @@ def test_D3_41_GERCEK_sevk_agaci_kilitle_AYNI():
 
 
 def test_KRITIK_D3_44_derleme_betigi_ONCE_ortam_SONRA_sevk_DENETLER_ve_DURUR():
-    src = (KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
+    src = (KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
     i_ortam = src.find("kilit_denetimi.py\" --ortam")
     i_py = src.find("-m PyInstaller")
     i_sevk = src.find("kilit_denetimi.py\" --sevk")
@@ -125,4 +125,4 @@ def test_D3_41_istisna_kilitte_GEREKCELI_yorum():
 def test_D3_41_B_9_15_security_ci_KURTARMA_KILIDINI_tarar_bloklamaz():
     """Plan B-9.15: CVE taraması sevk edilen kilidi de görsün (bilgi amaçlı — sahip kararı; aynı izinli adım)."""
     src = (KOK / ".github" / "workflows" / "security.yml").read_text(encoding="utf-8")
-    assert "pip-audit -r build_tools/myenv-requirements.txt --no-deps --disable-pip" in src
+    assert "pip-audit -r tools/build/myenv-requirements.txt --no-deps --disable-pip" in src

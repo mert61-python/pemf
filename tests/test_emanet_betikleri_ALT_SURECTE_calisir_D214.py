@@ -49,7 +49,9 @@ def test_KRITIK_hasta_anahtari_emanet_PARMAK_IZI_alt_surecte_CALISIR_deger_BASMA
     (veri / "pemf_secrets.json").write_text(
         '{"auto": {"sqlcipher_key": "%s", "patient_fernet_key": "%s"}}' % (SQL_ANAHTARI, fernet), encoding="utf-8"
     )
-    p = kostur([str(DEPO / "scripts" / "hasta_anahtari_emanet.py"), "--parmak-izi"], cwd=DEPO, env=_ortam(tmp_path))
+    p = kostur(
+        [str(DEPO / "tools" / "dev" / "hasta_anahtari_emanet.py"), "--parmak-izi"], cwd=DEPO, env=_ortam(tmp_path)
+    )
     _iz_yok(p)
     assert p.returncode == 0, f"rc={p.returncode}\n{p.stdout[-800:]}{p.stderr[-800:]}"
     assert p.stdout.count("parmak=") == 2, f"iki anahtarın parmak izi basılmadı:\n{p.stdout[-800:]}"
@@ -67,7 +69,10 @@ def test_KRITIK_vault_emanet_TATBIKAT_alt_surecte_ZINCIRI_kosar_D214(tmp_path):
     with SahteVault(kok=KOK, kurtarma=KURTARMA, emanet=emanet, kurtarma_ttl=ON_YIL_SN) as v:
         env["PEMF_VAULT_ADRES"] = v.adres
         p = kostur(
-            [str(DEPO / "scripts" / "vault_emanet.py"), "--tatbikat", "--token", KURTARMA], cwd=DEPO, env=env, sure=120
+            [str(DEPO / "tools" / "dev" / "vault_emanet.py"), "--tatbikat", "--token", KURTARMA],
+            cwd=DEPO,
+            env=env,
+            sure=120,
         )
     _iz_yok(p)
     assert p.returncode == 0 and "TATBIKAT BASARILI" in p.stdout, f"rc={p.returncode}\n{p.stdout[-1200:]}"

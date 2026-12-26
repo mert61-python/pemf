@@ -4,7 +4,7 @@ r"""4A-1.6 (A1 incelemesi; 4-B ile) — Y30'un taşıyıcısı `publish_release.
 ÖLÇÜLEN (A1, 2026-10-11; `_inceleme/kayit/k3_ps51_ayristir.txt`, `k3_sonda.txt`): dosya BOM'suz UTF-8 ve `:49`daki çift tırnaklı
 dizgede `—` (U+2014) var. 5.1 BOM'suz betiği ANSI (cp1254/1252) okur → E2 80 94 baytlarının sonuncusu `”` (U+201D) olur ve
 PowerShell bunu TIRNAK sayar → "The string is missing the terminator" (2 ayrıştırma hatası). `KULLANIM` satırı betiği
-`.\scripts\publish_release.ps1` diye çağırıyor (Windows'un varsayılan kabuğu 5.1). Gölgeli publish 5.1'de: süit rc 3 ve rc 0'da
+`.\tools\release\publish_release.ps1` diye çağırıyor (Windows'un varsayılan kabuğu 5.1). Gölgeli publish 5.1'de: süit rc 3 ve rc 0'da
 kayıt BOŞ (süit hiç çağrılmaz), rc 9 — betik hiç başlamaz (fail-closed: yayın da olmaz). D4.10 kapısı yalnız pwsh'ta ölçüyor.
 `yayin_oncesi_suit.ps1` (BOM'lu) 5.1'de ayrışır ve çıkış kodlarını pwsh ile AYNI taşır (0/1/5/3 ölçüldü).
 
@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIKLER = KOK / "scripts"
+BETIKLER = KOK / "tools" / "release"
 _PS51 = shutil.which("powershell.exe")
 
 _TASLAK_SUIT = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'SUIT'\nexit [int]$env:Y30_SUIT_RC\n"
@@ -83,12 +83,12 @@ def test_KRITIK_publish_ve_suit_betigi_PS51_ayristiricisinda_HATASIZ(tmp_path):
 
 def _publish_51(tmp_path: Path, suit_rc: int):
     d = tmp_path / f"rc{suit_rc}"
-    (d / "scripts").mkdir(parents=True)
+    (d / "tools" / "release").mkdir(parents=True)
     (d / "bos_path").mkdir()
-    shutil.copy2(BETIKLER / "publish_release.ps1", d / "scripts" / "publish_release.ps1")
-    _bom(d / "scripts" / "yayin_oncesi_suit.ps1", _TASLAK_SUIT)
-    _bom(d / "scripts" / "yayin_ci_kapisi.ps1", _TASLAK_CI)
-    _bom(d / "scripts" / "yayin_mutasyon_kapisi.ps1", _TASLAK_MT)
+    shutil.copy2(BETIKLER / "publish_release.ps1", d / "tools" / "release" / "publish_release.ps1")
+    _bom(d / "tools" / "release" / "yayin_oncesi_suit.ps1", _TASLAK_SUIT)
+    _bom(d / "tools" / "release" / "yayin_ci_kapisi.ps1", _TASLAK_CI)
+    _bom(d / "tools" / "release" / "yayin_mutasyon_kapisi.ps1", _TASLAK_MT)
     _bom(d / "sarmal.ps1", _SARMAL)
     (d / "asset.bin").write_bytes(b"x")
     kayit = d / "kayit.txt"
@@ -99,7 +99,7 @@ def _publish_51(tmp_path: Path, suit_rc: int):
     env.update({"PATH": str(d / "bos_path"), "Y30_KAYIT": str(kayit), "Y30_SUIT_RC": str(suit_rc)})
     env.update({"HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "GIT_TERMINAL_PROMPT": "0"})
     komut = [_PS51, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(d / "sarmal.ps1")]
-    komut += ["-Publish", str(d / "scripts" / "publish_release.ps1"), "-Asset", str(d / "asset.bin")]
+    komut += ["-Publish", str(d / "tools" / "release" / "publish_release.ps1"), "-Asset", str(d / "asset.bin")]
     r = subprocess.run(
         komut, cwd=d, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180
     )

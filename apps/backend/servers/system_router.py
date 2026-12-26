@@ -103,7 +103,7 @@ async def system_info(request: Request):
 
 
 def _hotspot_dosyalari() -> list:
-    """HU-242.1 (Y538): `scripts/start_hotspot.ps1`in hotspot kimliği dosyaları — AYNI sıra (ProgramData, yazılamazsa kullanıcının
+    """HU-242.1 (Y538): `backend/server/scripts/start_hotspot.ps1`in hotspot kimliği dosyaları — AYNI sıra (ProgramData, yazılamazsa kullanıcının
     LOCALAPPDATA'sı)."""
     return [
         Path(os.environ.get("ProgramData") or os.environ.get("PROGRAMDATA") or r"C:\ProgramData")

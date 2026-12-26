@@ -6,7 +6,7 @@ Python'u, depo dışı TR tabanı) → CI'da gerekçeli atlar, Y30'da (`PEMF_YAY
 koşucusunda var olamayan: donanım, oturum belirteci, SYSTEM kasası, alt-süreç tasarımı) → gerekçeli atlama kalır. (M) model / test
 girdisi ve (D) diğer deftere GİREMEZ — defter kırmızıyı saklamak için kullanılamaz.
 
-Kapı (`scripts/ci_atlanan_kapisi.py <junit>`): defterde olmayan atlama → KIRMIZI · defterde M / D / bilinmeyen sınıf ya da gerekçesiz
+Kapı (`tools/ci/ci_atlanan_kapisi.py <junit>`): defterde olmayan atlama → KIRMIZI · defterde M / D / bilinmeyen sınıf ya da gerekçesiz
 kayıt → KIRMIZI · atlama nedeni model / eser yokluğu olan defter kaydı (M kılıklı Y / P) → KIRMIZI · koşuda ATLAMAYAN (geçen / yok) kayıt
 → KIRMIZI (bayat; `--kismi` yalnız koşuda olmayanı affeder). Y30 kipi: `tests/yayin_makinesi_kapisi.py` eklentisi `yalniz_yayin_makinesi`
 işaretli testin (ya da modülün) atlamasını BAŞARISIZLIĞA çevirir; `capraz.atla(…, yalniz_yayin=True)` CI ZORUNLU kipinde düşmez, atlar."""
@@ -26,7 +26,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 DEFTER = KOK / "tests" / "ci_atlanan_defteri.json"
-_spec = importlib.util.spec_from_file_location("ci_atlanan_kapisi_ct1c", KOK / "scripts" / "ci_atlanan_kapisi.py")
+_spec = importlib.util.spec_from_file_location("ci_atlanan_kapisi_ct1c", KOK / "tools" / "ci" / "ci_atlanan_kapisi.py")
 kapi = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kapi)
 
@@ -300,14 +300,14 @@ def _backend_isi() -> str:
 def test_KRITIK_CI_atlanan_kapisi_testlerden_SONRA_ve_CI_yayin_makinesi_DEGIL():
     is_ = _backend_isi()
     adim = re.search(r"- name: Atlanan defteri kapısı[^\n]*\n(?:\s{8}.*\n)+", is_)
-    assert adim and "python scripts/ci_atlanan_kapisi.py pytest-junit.xml" in adim.group(0)
+    assert adim and "python tools/ci/ci_atlanan_kapisi.py pytest-junit.xml" in adim.group(0)
     assert "continue-on-error" not in adim.group(0) and "--kismi" not in adim.group(0)
     assert is_.index("- name: Kritik-yol testleri") < is_.index("- name: Atlanan defteri kapısı")
     assert "PEMF_YAYIN_MAKINESI" not in is_, "CI yayın makinesi kipinde koşarsa Y testleri kırmızı olur"
 
 
 def test_KRITIK_Y30_betigi_yayin_makinesi_kipini_ve_Y_eserlerini_VERIR():
-    ps = (KOK / "scripts" / "yayin_oncesi_suit.ps1").read_text(encoding="utf-8-sig")
+    ps = (KOK / "tools" / "release" / "yayin_oncesi_suit.ps1").read_text(encoding="utf-8-sig")
     assert "$env:PEMF_YAYIN_MAKINESI = '1'" in ps
     assert re.search(r"PEMF_SEVK_AGACI.*PEMF_BUILD", ps, re.S) and re.search(r"PEMF_TAURI_NSIS_DIZINI.*nsis", ps, re.S)
     assert ps.index("$env:PEMF_YAYIN_MAKINESI = '1'") < ps.index("& $komut @argumanlar")

@@ -58,7 +58,7 @@ def test_KARSIT_metin_karsilastirmasi_TUZAK_kanit():
 
 def test_KRITIK_yayin_kart_kapisi_surum_ayristirma_2_4_0():
     spec = importlib.util.spec_from_file_location(
-        "kart_tutarlilik_kapisi", KOK / "scripts" / "kart_tutarlilik_kapisi.py"
+        "kart_tutarlilik_kapisi", KOK / "tools" / "release" / "kart_tutarlilik_kapisi.py"
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

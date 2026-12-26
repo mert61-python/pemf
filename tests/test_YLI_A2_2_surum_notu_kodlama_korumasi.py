@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YLI-A2.2 — `publish_release.ps1`'in BELGELİ iki dilli not kullanımı (`-Notes (python scripts\\surum_notlari.py goster … tr)`) varsayılan
+"""YLI-A2.2 — `publish_release.ps1`'in BELGELİ iki dilli not kullanımı (`-Notes (python tools\\release\\surum_notlari.py goster … tr)`) varsayılan
 konsol kod sayfasında Türkçe / İngilizce notu BOZAR: `goster` UTF-8 bayt basar, PowerShell yerel komut çıktısını `[Console]::OutputEncoding`
 (bu makinede OEM 857) ile çözer → "İngilizce dil seçeneği" → "─░ngilizce dil se├ğene─şi", "›" → "ÔÇ║". Betikte kodlama denetimi yoktu →
 bozuk metin süite (~1,5 sa), kimliğe ve manifest `notes`una / release gövdesine ilerliyordu (ölçüldü, YLI A2).
@@ -22,7 +22,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-BETIK = KOK / "scripts" / "publish_release.ps1"
+BETIK = KOK / "tools" / "release" / "publish_release.ps1"
 NOTLAR = KOK / "docs" / "surum_notlari.json"
 _PWSH = shutil.which("pwsh")
 _GIZLI = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -75,7 +75,14 @@ def _arac(tmp_path: Path, girdiler: list[str], belgeli: bool = False) -> dict:
     ]
     if belgeli:
         surum = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
-        komut += ["-Py", sys.executable, "-Notlar", str(KOK / "scripts" / "surum_notlari.py"), "-Surum", surum]
+        komut += [
+            "-Py",
+            sys.executable,
+            "-Notlar",
+            str(KOK / "tools" / "release" / "surum_notlari.py"),
+            "-Surum",
+            surum,
+        ]
     # PYTHONIOENCODING boş: `goster` kendi UTF-8 çıktısını basar; konsol kod sayfası DEĞİŞTİRİLMEZ (belgeli kullanımın aynısı).
     r = subprocess.run(
         komut,

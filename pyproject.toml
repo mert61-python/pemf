@@ -47,21 +47,25 @@ version = { file = "VERSION" }
 #
 # ⚠️ `ai_hub` BİLEREK YOK. 84 MB ve içinde 20 model ağırlığı var; dahası kod koruması
 # kararı gereği frozen EXE'de PYZ'den ÇIKARILIR ve diskteki `.pyd`/`.pyenc` olarak sevk
-# edilir (`build_tools/PEMF_Backend_onedir.spec`: `a.pure`'dan silinir). Onu kurulabilir
+# edilir (`tools/build/PEMF_Backend_onedir.spec`: `a.pure`'dan silinir). Onu kurulabilir
 # bir paket olarak ilan etmek o kararla çelişir ve yanlış sinyal verir.
 # ⚠️ `apps/ui/`, `apps/web/`, `launcher/` de yok: bunlar Python paketi değil.
 # ⚠️ YOL HARITASI (2026-09-18, klasor duzeni F4): bes urun paketi `apps/backend/`
 # altina tasindi ama IMPORT ADLARI DEGISMEDI (`from utils.x import y`). setuptools'a
-# bunu `package-dir` ile soyluyoruz; `scripts`/`build_tools` kokte KALDI, o yuzden
-# harita paket-basinadir, toptan degil.
+# bunu `package-dir` ile soyluyoruz; `tools` kokte (C5: eski `scripts` + `build_tools` + `i18n` onun altinda),
+# o yuzden harita paket-basinadir, toptan degil.
 packages = [
     "servers",
     "services",
     "database",
     "utils",
     "controllers",
-    "scripts",
-    "build_tools",
+    "tools",
+    "tools.build",
+    "tools.ci",
+    "tools.dev",
+    "tools.i18n",
+    "tools.release",
 ]
 
 [tool.setuptools.package-dir]
@@ -79,8 +83,13 @@ line-length = 120
 # `--force-exclude` ile aynı listeye uyar. Muafiyeti YALNIZ .pre-commit-config.yaml'a
 # yazmak YETMEZ — 2026-08-18'de tam bunu yaptım ve CI `lint` işi kırmızı döndü (ca280ea):
 # yerelde commit geçti, CI'da 10 hata. Yeni bir muafiyet gerekiyorsa ÖNCE buraya.
-extend-exclude = [
-    "ai_hub", "dist", "build", "builds", "buildPEMF", "assets/models",
+# ⚠️ C5 (istem 91): `tools/build/` KAYNAKTIR. Çapasız "build" her derinlikte eşleşir ve ruff'ın KENDİ varsayılan `exclude` listesinde de vardır →
+# derleme / paketleme betikleri lint + biçim denetiminden SESSİZCE düşerdi. Bu yüzden `extend-exclude` değil tam `exclude` yazılır (varsayılan liste
+# "build" hariç aynen + bizimkiler; kök `build/` çapalı). Kapı: tests/test_C5_tools_agaci_TEK_YER.py
+exclude = [
+    ".bzr", ".direnv", ".eggs", ".git", ".git-rewrite", ".hg", ".ipynb_checkpoints", ".mypy_cache", ".nox", ".pants.d", ".pyenv",
+    ".pytype", ".ruff_cache", ".svn", ".tox", ".venv", ".vscode", "__pypackages__", "_build", "buck-out", "node_modules", "site-packages", "venv",
+    "ai_hub", "dist", "./build", "builds", "buildPEMF", "assets/models",
     "dema-terapi-simülatörü", "web_static", "website", "templates",
     "frontend", "mobile", "bin", "data", "firmware", "lattekurulum",
     "__pycache__", ".pytest_cache",
@@ -104,9 +113,8 @@ select = ["F", "E9", "I"]
 # Kademe-1 YAPILDI (I eklendi). Sıradaki: B (yukarıdaki FastAPI-muafiyeti ile).
 
 [tool.ruff.lint.per-file-ignores]
-# Testler: assert-kullanımı vb. serbest. Scriptler: CLI print/deneysel kod.
+# Testler: assert-kullanımı vb. serbest.
 "tests/*" = ["F811", "F401"]
-"scripts/*" = ["F401"]
 
 [tool.ruff.format]
 # `ruff format` (black-uyumlu) HAZIR ama otomatik uygulanmadı — 28k satır tek-seferde
@@ -146,7 +154,7 @@ markers = [
 # dahil %78,72 ölçtü → eşik DEĞİŞMEZ (75; düşürülmez).
 # ⚠️ Y326 (istem 66 CT1 g, 26-11): `ai_hub` (AI Pro kararları, ODAK alanı, sabit düzlem, kedi hattı — ~95 dosya / ~22 bin satır) artık
 # ÖLÇÜLÜR: `source`'ta, ama SUNUCU toplamına (`fail_under`) GİRMEZ — `[tool.coverage.report] omit`. Kendi tabanı `tests/kapsam_tabani.json`
-# (`ai_hub`), kapı `scripts/kapsam_tabani_kapisi.py` + fark kapsamı `scripts/fark_kapsami.py` (değişen ai_hub satırı %100).
+# (`ai_hub`), kapı `tools/ci/kapsam_tabani_kapisi.py` + fark kapsamı `tools/ci/fark_kapsami.py` (değişen ai_hub satırı %100).
 # Ölçüm DIŞI (gerekçe `tests/kapsam_tabani.json` → ai_hub.disarida): geliştirici kalibrasyon aracı (ürün çalışma yolu değil).
 source =["servers", "services", "database", "controllers", "utils", "backend_service", "headless_core", "event_bus", "ai", "pemf_gui", "tools.kurtarma", "tools.destek_paketi", "ai_hub"]
 omit = ["*/__pycache__/*", "tests/*", "*/ai_hub/inference_cat_organ/calibrate_camera.py"]
@@ -171,7 +179,7 @@ omit = ["*/__pycache__/*", "tests/*", "*/ai_hub/inference_cat_organ/calibrate_ca
 # KP-4 C (2026-11-11): CI eşdeğeri (temiz klon kp2s @ 147bcaea, modelsiz / eserSİZ, tests.yml Windows adımı aynen) TOPLAM %99,98 (26504 ifade, 5 kapsanmayan — hepsi ai_router model yolları). Eşik 98 → 99. Taban artık 99.
 # KP-6 F (2026-11-16): kapanış (modelli tam süit, uç 03186e40) %100 (26 924 deyim, 0 eksik) + CI-eşdeğeri (E13 paketli, kp2s) ∪ K6C10 testleri %100 (0 eksik) → eşik 99 → 100 (yalnız ölçülen tutuyor; fail_under=100 tek eksik satırda da durdurur). Taban artık 100.
 # Y439 (sahip 05-12 "Değişende %100, toplamda tolerans"; istem 77 YC1c): CI pytest adımları bu eşiği komut satırından 0'la EZER (tests.yml) —
-# pytest adımı kapsam yüzünden düşmez; paket toplamını `scripts/kapsam_tabani_kapisi.py` tabanla karşılaştırır (kapsanmayan satır artışı
+# pytest adımı kapsam yüzünden düşmez; paket toplamını `tools/ci/kapsam_tabani_kapisi.py` tabanla karşılaştırır (kapsanmayan satır artışı
 # ≤ tests/kapsam_tabani.json `python_tolerans` → GEÇER + UYARI, fazlası KIRMIZI). Bu değer sunucu tabanının AYNASIDIR (test_CT1f) ve
 # DÜŞÜRÜLMEZ (Y311); yerel `pytest --cov` koşusunda hâlâ katıdır — yayın kapısı için kapı betiği geçerlidir.
 fail_under = 100
@@ -188,4 +196,4 @@ warn_return_any = false
 warn_unused_ignores = false
 disallow_untyped_defs = false
 check_untyped_defs = false
-exclude = "(ai_hub|dist|build|builds|buildPEMF|frontend|mobile|dema-terapi)/"
+exclude = "(^build|ai_hub|dist|builds|buildPEMF|frontend|mobile|dema-terapi)/"

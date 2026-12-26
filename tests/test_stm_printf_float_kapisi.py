@@ -59,7 +59,7 @@ if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
 MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
-DERLE = KOK / "scripts" / "firmware_derle.py"
+DERLE = KOK / "tools" / "build" / "firmware_derle.py"
 
 
 def _oku(p: Path) -> str:
@@ -139,7 +139,7 @@ def test_KRITIK_derleme_betigi_bayragi_SAGLAMAZ_urunu_OLCER():
     MUTASYON: betiğe `-u _printf_float` ekle → KIRMIZI.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("scripts/firmware_derle.py", izlenen=True)
+    capraz.atla_yoksa("tools/build/firmware_derle.py", izlenen=True)
     betik = _oku(DERLE)
     # ⚠️ YORUM SATIRLARI DUSULUR: bu betigin kendi aciklamasi bayragin adini ANLATIYOR
     # ("... `-u _printf_float` EKLENMEZ ..."). Duz metin aramasi o aciklamayi ihlal sanar

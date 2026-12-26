@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "responsive_kapisi.py"
+BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 KATALOG = KOK / "apps" / "ui" / "src" / "i18n"
 DIL_TS = KATALOG / "dil.ts"
 

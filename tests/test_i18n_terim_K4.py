@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""K-4 · TERİM SÖZLÜĞÜ (T12) — `i18n/terimler.json`: TR değerinde zorunlu terim geçiyorsa EN değerinde karşılığı geçer; yasak İngilizce
+"""K-4 · TERİM SÖZLÜĞÜ (T12) — `tools/i18n/terimler.json`: TR değerinde zorunlu terim geçiyorsa EN değerinde karşılığı geçer; yasak İngilizce
 (`treatment` / `therapy` / `token`) yalnız TR'de karşılığı (tedavi / terapi / token) varsa. Bütün yüzeylerin bütün katalogları.
 
 Neden kapı: "Seans" İngilizcede "treatment / therapy" olursa ürün tıbbi tedavi iddiasında bulunur (sahip kararı 2026-08-08'in tersi);
@@ -20,9 +20,9 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
-SOZLUK = json.loads((KOK / "i18n" / "terimler.json").read_text(encoding="utf-8"))
+SOZLUK = json.loads((KOK / "tools" / "i18n" / "terimler.json").read_text(encoding="utf-8"))
 
 
 def tr_katla(s: str) -> str:

@@ -5,10 +5,10 @@
 `apps/backend/servers/api_server.py` — o koşuda koşmadı; önceki iki turda %100, testler aynı) → pyproject `fail_under = 100` pytest
 ADIMINI düşürdü, kapsam kilidi adımı hiç koşmadı (satır numarası da yazılmadı). Sıraya / ortama bağlı 2 satır bütün yayını kilitliyordu.
 Kural (tek kaynak `tests/kapsam_tabani.json` → `python_tolerans`):
-  · pytest adımı kapsam yüzünden DÜŞMEZ (iki kipte `--cov-fail-under=0`); paket toplamını `scripts/kapsam_tabani_kapisi.py` karşılaştırır.
+  · pytest adımı kapsam yüzünden DÜŞMEZ (iki kipte `--cov-fail-under=0`); paket toplamını `tools/ci/kapsam_tabani_kapisi.py` karşılaştırır.
   · kayıtlı tabana göre kapsanmayan satır ARTIŞI ≤ 10 → GEÇER + UYARI (GitHub uyarı satırı + iş özetinde kapsanmayan satırlar);
     > 10 → KIRMIZI. Taban (yüzde) DÜŞÜRÜLMEZ (Y311) — tolerans gürültü payıdır, tabanı indirmez.
-  · DEĞİŞEN satırlar (fark kapsamı, `scripts/fark_kapsami.py`) %100 AYNEN, toleranssız.
+  · DEĞİŞEN satırlar (fark kapsamı, `tools/ci/fark_kapsami.py`) %100 AYNEN, toleranssız.
 """
 
 from __future__ import annotations
@@ -23,7 +23,9 @@ from pathlib import Path
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("kapsam_tabani_kapisi_y439", KOK / "scripts" / "kapsam_tabani_kapisi.py")
+_spec = importlib.util.spec_from_file_location(
+    "kapsam_tabani_kapisi_y439", KOK / "tools" / "ci" / "kapsam_tabani_kapisi.py"
+)
 ktk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ktk)
 JSON_TABAN = json.loads((KOK / "tests" / "kapsam_tabani.json").read_text(encoding="utf-8"))
@@ -211,9 +213,9 @@ def test_KRITIK_Y439_CI_pytest_adimi_kapsam_yuzunden_DUSMEZ_kilit_TAM_kipte_KARS
         "kapsam kilidi koşulsuz (yalnız iptalde atlanır) / kırmızıyı yutmadan koşmalı"
     )
     satirlar = [x.strip() for x in kilit["run"].splitlines() if x.strip()]
-    tam_kol = 'if [ "$CI_KIP" = tam ]; then python scripts/kapsam_tabani_kapisi.py --json coverage.json; else'
+    tam_kol = 'if [ "$CI_KIP" = tam ]; then python tools/ci/kapsam_tabani_kapisi.py --json coverage.json; else'
     assert satirlar[0].startswith(tam_kol), satirlar[0]
-    fark = [x for x in satirlar if x.startswith("python scripts/fark_kapsami.py --covjson coverage.json")]
+    fark = [x for x in satirlar if x.startswith("python tools/ci/fark_kapsami.py --covjson coverage.json")]
     assert len(fark) == 1, "fark kapsamı (toleranssız) adımdan çıkmış"
     yutma = fark[0].partition("||")[2].strip()
     assert yutma in (

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """R4-E.3 (istem 120 R2 · 2.4.1 R4 mercek E) — HIZLI KİPTE VERİ DOSYASI YETİM KALMAZ.
 
-KUSUR: `scripts/ci_hizli_kume.py` değişen dosyanın ADINI test metinlerinde arar; `scripts/rust_crate_lisanslari.json` (Rust crate lisans
-envanteri — `scripts/lisans_envanteri_uret.py` okur) adı hiçbir testte geçmiyordu → yalnız bu envanteri bozan (Cargo.lock'a dokunmayan)
+KUSUR: `tools/ci/ci_hizli_kume.py` değişen dosyanın ADINI test metinlerinde arar; `tools/release/rust_crate_lisanslari.json` (Rust crate lisans
+envanteri — `tools/release/lisans_envanteri_uret.py` okur) adı hiçbir testte geçmiyordu → yalnız bu envanteri bozan (Cargo.lock'a dokunmayan)
 bir push'ta hızlı küme `test_TA_T6_rust_crate_ve_LGPL_lisanslari.py`yi (envanter ↔ NOTICE ↔ Cargo.lock) KOŞTURMAZDI.
-SÖZLEŞME: CT eşleme tablosu envanteri T6'ya bağlar. KALICI KAPI: izlenen her `scripts/` / `docs/` / `build_tools/` JSON veri dosyası
+SÖZLEŞME: CT eşleme tablosu envanteri T6'ya bağlar. KALICI KAPI: izlenen her `tools/` / `docs/` JSON veri dosyası
 (GENIS → tam kip olanlar hariç) hızlı kümede SABİT kapılar DIŞINDA en az bir teste bağlanır.
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_hizli_kume_r4e3", KOK / "scripts" / "ci_hizli_kume.py")
+_spec = importlib.util.spec_from_file_location("ci_hizli_kume_r4e3", KOK / "tools" / "ci" / "ci_hizli_kume.py")
 hk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hk)
 
@@ -35,7 +35,7 @@ def _sabit(kok: Path) -> set[str]:
 
 def _veri_dosyalari() -> list[str]:
     r = subprocess.run(
-        ["git", "ls-files", "scripts/*.json", "docs/*.json", "build_tools/*.json"],
+        ["git", "ls-files", "tools/*.json", "docs/*.json"],
         cwd=KOK,
         capture_output=True,
         text=True,
@@ -45,7 +45,7 @@ def _veri_dosyalari() -> list[str]:
 
 
 def test_KRITIK_rust_crate_envanteri_tek_basina_degisince_T6_KOSAR():
-    k = hk.kume(["scripts/rust_crate_lisanslari.json"], KOK)
+    k = hk.kume(["tools/release/rust_crate_lisanslari.json"], KOK)
     assert T6 in k, (
         f"envanter değişince T6 (Cargo.lock ↔ NOTICE ↔ envanter) hızlı kümede yok: {sorted(set(k) - _sabit(KOK) - {BU})}"
     )
@@ -66,6 +66,6 @@ def test_KAPI_izlenen_veri_dosyasi_hizli_kumede_YETIM_kalmaz(dosya):
 def test_KARSIT_kimsenin_okumadigi_veri_dosyasi_YETIM_gorunur(tmp_path):
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "test_a.py").write_text("def test_a():\n    assert True\n", encoding="utf-8")
-    (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "kimsesiz_veri.json").write_text("{}", encoding="utf-8")
-    assert set(hk.kume(["scripts/kimsesiz_veri.json"], tmp_path)) - _sabit(tmp_path) == set()
+    (tmp_path / "tools" / "ci").mkdir(parents=True)
+    (tmp_path / "tools" / "ci" / "kimsesiz_veri.json").write_text("{}", encoding="utf-8")
+    assert set(hk.kume(["tools/ci/kimsesiz_veri.json"], tmp_path)) - _sabit(tmp_path) == set()

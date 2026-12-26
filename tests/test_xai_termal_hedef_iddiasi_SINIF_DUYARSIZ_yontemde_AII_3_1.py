@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN (A3, 2026-10-12, `bca9e544`, gerçek `GhostNetV2.pt`, CPU; `_inceleme/kayit/k1_termal_sonda.json`):
 termal uçların izin listesi `gradcam++`, `gradcam`, `eigencam`, `hirescam` (router `/api/ai/vision/thermal`, ai_service
-`/infer/thermal`, `scripts/xai_batch_rapor.py --xai-method`). `xai_termal_isi_haritasi` her yöntemde yanıta `hedef`
+`/infer/thermal`, `tools/dev/xai_batch_rapor.py --xai-method`). `xai_termal_isi_haritasi` her yöntemde yanıta `hedef`
 (Healthy / Sick) koyuyor; arayüz başlığı bunu "modeli “Sağlıklı” kararına götüren bölgeler", toplu CLI kartı
 "açıklanan karar: Sağlıklı" diye yazıyor. Ama `eigencam` hedeften BAĞIMSIZ (Sick ve Healthy haritası bayt-aynı, 6/6
 görüntü) ve `gradcam++` tek lojitte sınıf-duyarsız (rho 0,83–0,95) → bu yöntemlerde "Sağlıklı kararına götüren" iddiası

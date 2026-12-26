@@ -79,7 +79,7 @@ STM reflash'ı artık otomatik firmware güncellemesi yapıyor →
 Telefonda okumak için HTML sürümü:
 
 ```powershell
-python scripts\saha_test_html_uret.py
+python tools\dev\saha_test_html_uret.py
 ```
 
 → `docs/saha-test-listesi.html` (MD ile senkron; ayrışırsa kapı kırmızı olur).
@@ -232,7 +232,7 @@ korumasını bekleme; süreyi sen sınırla ve sıcaklığı `STM_TELE`'deki `T=
 
 ```powershell
 python -c "import psutil, websockets"   # ön-denetim: biri bile yoksa sorun var (websockets yok → çıkış 2; psutil yok → RSS OLCULMEDI)
-python scripts\soak_http_ws.py --port 8000 --dakika 4320 --aralik 60
+python tools\dev\soak_http_ws.py --port 8000 --dakika 4320 --aralik 60
 ```
 
 Betik **bobin sürmez** — HTTP + WebSocket yollarını zorlar, RSS'i izler. `--port` zorunludur.

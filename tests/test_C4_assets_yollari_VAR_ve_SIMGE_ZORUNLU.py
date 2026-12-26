@@ -21,10 +21,10 @@ import pytest
 from test_tasinmis_dizin_calisan_kodda_YOK import TASINMIS_ASSETS
 
 KOK = Path(__file__).resolve().parents[1]
-ISS = KOK / "build_tools" / "PEMF_Backend_Setup.iss"
-SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
+SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
-_tanim = importlib.util.spec_from_file_location("_c4_paket_sozlesmesi", KOK / "build_tools" / "paket_sozlesmesi.py")
+_tanim = importlib.util.spec_from_file_location("_c4_paket_sozlesmesi", KOK / "tools" / "build" / "paket_sozlesmesi.py")
 ps = importlib.util.module_from_spec(_tanim)
 _tanim.loader.exec_module(ps)
 
@@ -100,7 +100,7 @@ def test_KARSIT_iss_cozucusu_yorumu_atlar_jokeri_ve_tirnagi_ayiklar():
 @pytest.mark.parametrize("ad", ["stlink", "stm32prog"])
 def test_KRITIK_yakici_girdisi_TEK_dizinde_ve_git_DISI(ad):
     """`<ad>_paket.py hazirla` yazdığı yerden `make_base_zip` okur, yayın öncesi süit aynı yere bakar; dizin git'e giremez (lisans)."""
-    metin = (KOK / "build_tools" / f"{ad}_paket.py").read_text(encoding="utf-8")
+    metin = (KOK / "tools" / "build" / f"{ad}_paket.py").read_text(encoding="utf-8")
     dizinler = ["/".join(re.findall(r'"([^"]+)"', z)) for z in re.findall(r'GUII((?: / "[^"]+")+)', metin)]
     assert dizinler.count(f"assets/release/{ad}") == 2, f"okunan / yazılan öntanımlı dizin ayrıştı: {dizinler}"
     r = subprocess.run(
@@ -108,17 +108,17 @@ def test_KRITIK_yakici_girdisi_TEK_dizinde_ve_git_DISI(ad):
     )
     assert r.returncode == 0, f"yakıcı girdisi git'e girebilir: assets/release/{ad}"
     if ad == "stlink":
-        suit = (KOK / "scripts" / "yayin_oncesi_suit.ps1").read_text(encoding="utf-8-sig")
+        suit = (KOK / "tools" / "release" / "yayin_oncesi_suit.ps1").read_text(encoding="utf-8-sig")
         assert r"$stlinkDizini = Join-Path $kok 'assets\release\stlink'" in suit
 
 
 def test_KRITIK_agirlik_kaynagi_UC_arac_ve_URUNDE_ayni():
     """Paketleyen (`make_model_zip`), özetleyen (`model_butunluk`) ve çözen (`model_downloader`) aynı ağaca bakar."""
-    # ⚠️ Öbür testlerle AYNI adla yüklenir: `build_tools.make_model_zip` ikinci bir modül nesnesi doğurur ve
+    # ⚠️ Öbür testlerle AYNI adla yüklenir: `tools.build.make_model_zip` ikinci bir modül nesnesi doğurur ve
     # `test_make_model_zip_atomik` kimlik kapısını sıraya bağlı KIRMIZI yapar (C4 fark kapsamı koşusunda ölçüldü).
-    for dizin in ("build_tools", "scripts"):
-        if str(KOK / dizin) not in sys.path:
-            sys.path.insert(0, str(KOK / dizin))
+    for dizin in ("build", "release"):
+        if str(KOK / "tools" / dizin) not in sys.path:
+            sys.path.insert(0, str(KOK / "tools" / dizin))
     import make_model_zip
     import model_butunluk
     from utils import model_downloader

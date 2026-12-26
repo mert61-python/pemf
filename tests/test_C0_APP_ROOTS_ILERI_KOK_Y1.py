@@ -22,14 +22,14 @@ for _y in (KOK, KOK / "tests"):
     if str(_y) not in sys.path:
         sys.path.insert(0, str(_y))
 
-from build_tools import paket_sozlesmesi as ps  # noqa: E402
+from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
 ILERI = "PEMF_Backend/_internal/" + ps.ILERI_KORUMALI_PAKET
 ESKI = "PEMF_Backend/_internal/" + ps.KORUMALI_PAKET
 
 
 def _app_roots() -> list[str]:
-    agac = ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
     ad_alani: dict = {}
     for d in agac.body:
         if (

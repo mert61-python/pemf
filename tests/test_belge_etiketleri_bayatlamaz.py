@@ -35,7 +35,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 _FRONTEND_SURUM = KOK / "frontend_version.json"
-_SYNC = KOK / "build_tools" / "sync_versions.ps1"
+_SYNC = KOK / "tools" / "build" / "sync_versions.ps1"
 _INDEKS = KOK / "docs" / "README.md"
 _RUNBOOK = KOK / "docs" / "RUNBOOK.md"
 
@@ -68,7 +68,7 @@ def test_KRITIK_surum_alani_versions_json_ILE_UYUMLU():
     beklenen = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["frontendOta"]
     assert d.get("version") == beklenen, (
         f"frontend_version.json version={d.get('version')!r} ama versions.json "
-        f"frontendOta={beklenen!r} -> `build_tools/sync_versions.ps1` calistirin"
+        f"frontendOta={beklenen!r} -> `tools/build/sync_versions.ps1` calistirin"
     )
 
 

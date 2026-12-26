@@ -793,7 +793,7 @@
       </div>
     </div>
 
-    <!-- I18N: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: scripts/i18n/launcher_uret.py). Modül betiğinden ÖNCE eşzamanlı yüklenir. -->
+    <!-- I18N: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: tools/i18n/launcher_uret.py). Modül betiğinden ÖNCE eşzamanlı yüklenir. -->
     <script src="i18n_katalog.js"></script>
     <script type="module">
       const { invoke } = window.__TAURI__.core;
@@ -801,7 +801,7 @@
       const $ = (id) => document.getElementById(id);
 
       // ---------- i18n ----------
-      // Metin KAYNAĞI: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: i18n_katalog.js — scripts/i18n/launcher_uret.py). Sözlük artık burada YOK;
+      // Metin KAYNAĞI: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: i18n_katalog.js — tools/i18n/launcher_uret.py). Sözlük artık burada YOK;
       // `t()` yalnız katalogdan okur. Taşınan anahtarların gerekçe notları (JSON yorum taşıyamaz — gerekçe KAYBOLMASIN):
       //   Ana uygulama kartı (2026-09-06): en üstte, önceden seçili, KALDIRILAMAZ; boyutu katmanlardan.
       //   ⚠️ Ekranda "çekirdek" DENMEZ: sade-dil kapısı (test_client_arayuz_sade_dil) onu iç terim sayar.
@@ -847,7 +847,7 @@
        *
        * ✅ 2026-08-10'da BOŞALDI. `vet → home` bağı, AI Pro'nun organ lokalizasyonunu çalıştıran
        * `inference_cat_organ` modellerinin `home.zip` içinde olmasından geliyordu. O ~200 MB'lık
-       * ortak model ÇEKİRDEĞE alındı (`build_tools/make_base_zip.py::CORE_MODELS` → deps katmanı),
+       * ortak model ÇEKİRDEĞE alındı (`tools/build/make_base_zip.py::CORE_MODELS` → deps katmanı),
        * dolayısıyla artık her kurulumda vardır ve profiller arası HİÇBİR bağ kalmadı.
        *
        * Mekanizma (harita + `depNotice`) BİLEREK duruyor: ileride yeni bir ortak model çıkarsa

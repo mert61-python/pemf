@@ -4,7 +4,7 @@
 ÖLÇÜLEN (YH, 2026-10-22): telefon uygulaması güncelleme notunu manifest'in `mobile.android` bloğundan okur ve İngilizce arayüzde
 Türkçe `notes`u göstermez (`mobileUpdate.ts`, I18NI-A3.5: `notes_en` yoksa katalog metni). Ama `notes_en`in hiçbir KAYNAĞI yoktu
 (blok yayında elle yazılıyor) ve `publish_release.ps1` yalnız `-Notes` (Türkçe) taşıyordu → İngilizce kullanıcı sürüm notunu hiç
-görmezdi. Şimdi: `docs/surum_notlari.json` (iki dil) · `scripts/surum_notlari.py` (`goster` / `mobil`) · `publish_release.ps1 -NotesEn`.
+görmezdi. Şimdi: `docs/surum_notlari.json` (iki dil) · `tools/release/surum_notlari.py` (`goster` / `mobil`) · `publish_release.ps1 -NotesEn`.
 
 Kapı (ağ YOK; yayın betiği KOŞULMAZ — saf fonksiyonları AST'den çıkarılıp sahte girdiyle çağrılır; `-NotesEn` koruması yalnız
 gölgeli kopyada, PATH boş, sahte süitle):
@@ -29,11 +29,11 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "publish_release.ps1"
+BETIK = KOK / "tools" / "release" / "publish_release.ps1"
 NOTLAR = KOK / "docs" / "surum_notlari.json"
 _PWSH = shutil.which("pwsh")
 
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "release"))
 import surum_notlari as sn  # noqa: E402
 
 _TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
@@ -129,7 +129,7 @@ def test_goster_komutu_metni_UTF8_basar_ve_bilinmeyende_sifirdan_farkli_doner():
     surum = _surumler()["mobile"]
     env = {**os.environ, "PYTHONIOENCODING": ""}
     r = subprocess.run(
-        [sys.executable, str(KOK / "scripts" / "surum_notlari.py"), "goster", "mobile", surum, "tr"],
+        [sys.executable, str(KOK / "tools" / "release" / "surum_notlari.py"), "goster", "mobile", surum, "tr"],
         capture_output=True,
         env=env,
         timeout=60,
@@ -137,7 +137,7 @@ def test_goster_komutu_metni_UTF8_basar_ve_bilinmeyende_sifirdan_farkli_doner():
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
     assert r.stdout.decode("utf-8").strip() == sn.notlari_oku("mobile", surum)["notes"]
     r2 = subprocess.run(
-        [sys.executable, str(KOK / "scripts" / "surum_notlari.py"), "goster", "mobile", "0.0.1", "en"],
+        [sys.executable, str(KOK / "tools" / "release" / "surum_notlari.py"), "goster", "mobile", "0.0.1", "en"],
         capture_output=True,
         timeout=60,
     )
@@ -228,12 +228,12 @@ def test_KRITIK_manifest_notes_TURKCE_kalir_notes_en_yalniz_doluysa(tmp_path):
 def test_KRITIK_NotesEn_TEK_BASINA_suitten_ve_kimlikten_ONCE_durur(tmp_path):
     pwsh = _pwsh()
     d = tmp_path / "g"
-    (d / "scripts").mkdir(parents=True)
+    (d / "tools" / "release").mkdir(parents=True)
     (d / "bos_path").mkdir()
-    shutil.copy2(BETIK, d / "scripts" / "publish_release.ps1")
+    shutil.copy2(BETIK, d / "tools" / "release" / "publish_release.ps1")
     kayit = d / "kayit.txt"
     kayit.write_text("", encoding="utf-8")
-    (d / "scripts" / "yayin_oncesi_suit.ps1").write_bytes(
+    (d / "tools" / "release" / "yayin_oncesi_suit.ps1").write_bytes(
         b"\xef\xbb\xbf" + b"Add-Content -LiteralPath $env:Y30_KAYIT -Value 'SUIT'\nexit 0\n"
     )
     sarmal = (
@@ -264,7 +264,7 @@ def test_KRITIK_NotesEn_TEK_BASINA_suitten_ve_kimlikten_ONCE_durur(tmp_path):
             "-File",
             str(d / "sarmal.ps1"),
             "-Publish",
-            str(d / "scripts" / "publish_release.ps1"),
+            str(d / "tools" / "release" / "publish_release.ps1"),
             "-Asset",
             str(d / "asset.bin"),
         ],

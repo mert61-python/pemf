@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KA (istem 112) test yardımcısı — `tests/fikstur/ka/` gerçek tezgâh kareleri (09-12 `kamera_veri`, `scripts/ka_fikstur.py`) ve
+"""KA (istem 112) test yardımcısı — `tests/fikstur/ka/` gerçek tezgâh kareleri (09-12 `kamera_veri`, `tools/dev/ka_fikstur.py`) ve
 kalibrasyon fikstürü (`kal_ref.json`: kalibrasyon kopyasının iç parametre / boyut / kabin / düzlem / işaret alanları + KA1 REF pozu).
 Kamera / veri kökü / ProgramData YOK — testler yalnız bu dosyaları okur."""
 

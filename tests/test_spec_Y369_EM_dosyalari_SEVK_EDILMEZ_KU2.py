@@ -38,11 +38,11 @@ _SUZGEC = "_Y369_SEVK_DISI = {_r for _r, (_p, _gerekce) in _PAKET_DISI.items() i
 
 def _ayna(tmp: Path, suzgec_bos: bool = False) -> Path:
     kok = tmp / "ayna"
-    (kok / "build_tools").mkdir(parents=True)
+    (kok / "tools" / "build").mkdir(parents=True)
     for ad in ("__init__.py", "make_model_zip.py", "PEMF_Backend_onedir.spec"):
-        shutil.copy2(KOK / "build_tools" / ad, kok / "build_tools" / ad)
+        shutil.copy2(KOK / "tools" / "build" / ad, kok / "tools" / "build" / ad)
     if suzgec_bos:
-        spec = kok / "build_tools" / "PEMF_Backend_onedir.spec"
+        spec = kok / "tools" / "build" / "PEMF_Backend_onedir.spec"
         metin = spec.read_text(encoding="utf-8")
         assert metin.count(_SUZGEC) == 1, "Y369 süzgeç satırı spec'te bulunamadı (test düzeneği bayat)"
         spec.write_text(metin.replace(_SUZGEC, "_Y369_SEVK_DISI = set()"), encoding="utf-8")
@@ -67,7 +67,7 @@ def _datas(tmp: Path, kok: Path) -> list[tuple[str, str]]:
     (tmp / "surucu.py").write_text(d427._SURUCU, encoding="utf-8")
     cikti = tmp / "c.json"
     p = subprocess.run(
-        [sys.executable, str(tmp / "surucu.py"), str(kok / "build_tools" / "PEMF_Backend_onedir.spec"), str(cikti)],
+        [sys.executable, str(tmp / "surucu.py"), str(kok / "tools" / "build" / "PEMF_Backend_onedir.spec"), str(cikti)],
         cwd=str(kok),
         capture_output=True,
         text=True,
@@ -85,10 +85,10 @@ def _datas(tmp: Path, kok: Path) -> list[tuple[str, str]]:
 
 def test_on_kosul_test_yollari_PAKET_DISI_Y369_kaydinda():
     """Düzenek gerçek Y369 kayıtlarını kullanır — yollar listeden çıkarsa test sahte yeşil vermesin."""
-    # Modül `test_make_model_zip_atomik` / DK ile AYNI adla (`make_model_zip`) yüklenir: `build_tools.make_model_zip` adıyla ikinci
+    # Modül `test_make_model_zip_atomik` / DK ile AYNI adla (`make_model_zip`) yüklenir: `tools.build.make_model_zip` adıyla ikinci
     # kopya o kapının "modül İKİ isimle yüklenmiş" denetimini aynı xdist işçisinde düşürüyordu (ölçüldü KU2 Y30, 04-12).
-    if str(KOK / "build_tools") not in sys.path:
-        sys.path.insert(0, str(KOK / "build_tools"))
+    if str(KOK / "tools" / "build") not in sys.path:
+        sys.path.insert(0, str(KOK / "tools" / "build"))
     import make_model_zip
 
     for rel in (_RA_EM, _MODUL_EM):

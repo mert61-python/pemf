@@ -160,7 +160,7 @@ def _get_local_ip() -> str:
     """Makinenin yerel ağ IP adresini tespit eder.
 
     ⚠️ İKİ AŞAMALI (denetim 2026-08-17): UDP `connect` DEFAULT ROUTE gerektirir. Offline klinikte
-    ya da hotspot-only kurulumda (bkz. `scripts/start_hotspot.ps1`, `HOTSPOT_SUBNET`) default route
+    ya da hotspot-only kurulumda (bkz. `backend/server/scripts/start_hotspot.ps1`, `HOTSPOT_SUBNET`) default route
     YOKTUR; eskiden burada kalıcı olarak `127.0.0.1` dönülüyor ve `_pemfvet` HİÇ yayınlanmıyordu.
     Üstelik `zeroconf_singleton.ensure_interfaces_current` arayüz KÜMESİ değişmediği için
     callback'leri hiç çağırmıyordu → re-register de kurtarmıyordu.

@@ -4,7 +4,7 @@
 
 ⚠️ OLCULEN ARIZA (site-ci kirmizi, run 35339653466):
 `.github/workflows/site.yml` `browser-actions/setup-chrome` ile BILEREK Chrome kuruyordu.
-Ama `scripts/responsive_kapisi.tarayici_bul` sabit bir aday listesi tariyor ve o listede
+Ama `tools/ci/responsive_kapisi.tarayici_bul` sabit bir aday listesi tariyor ve o listede
 `/usr/bin/microsoft-edge`, `/usr/bin/google-chrome`dan ONCE geliyordu. GitHub runner imaji
 artik Edge de tasidigi icin betik, CI'in KURDUGU Chrome'u yok sayip Edge'i secti; o Edge de
 runner'da CDP portunu acamadi (D-Bus hatasi) ve kapi KIRMIZI dondu.
@@ -29,7 +29,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "responsive_kapisi.py"
+BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 WF = KOK / ".github" / "workflows" / "site.yml"
 
 

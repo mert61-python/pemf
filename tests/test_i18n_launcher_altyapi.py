@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import cikar, launcher_uret, ortak  # noqa: E402
+from tools.i18n import cikar, launcher_uret, ortak  # noqa: E402
 
 HOOKS = KOK / "launcher/app/windows/hooks.nsi"
 HTML = KOK / "launcher/app/ui/index.html"

@@ -18,8 +18,8 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
 BETIKLER = {
-    "install": KOK / "scripts" / "install_backend_service.ps1",
-    "setup": KOK / "scripts" / "setup_services.ps1",
+    "install": KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1",
+    "setup": KOK / "backend" / "server" / "scripts" / "setup_services.ps1",
 }
 
 

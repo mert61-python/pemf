@@ -2,7 +2,7 @@
 """D5 devri (DUZELTME-D4A-INCELEME §10 #4) — izlenen hiçbir Python dosyasında GEÇERSİZ KAÇIŞ DİZİSİ (`"\\P"`, `"\\s"` …) yok.
 
 Python 3.10/3.11 bunu `DeprecationWarning`, 3.12+ `SyntaxWarning` olarak bildirir; ileride sözdizimi hatası olacak. Kapı yokken uyarılar
-birikti (D4A incelemesi 3 test dosyası saydı; k5 HEAD `5bc99be1`'de 4 test + `build_tools/_static_password.example.py`). Onarım değeri
+birikti (D4A incelemesi 3 test dosyası saydı; k5 HEAD `5bc99be1`'de 4 test + `tools/build/_static_password.example.py`). Onarım değeri
 korur (ters bölü ikilendi — `ast.dump` önce = sonra). Kapı `git ls-files` ile İZLENEN tüm `.py` dosyalarını DERLER (çalıştırmaz).
 """
 

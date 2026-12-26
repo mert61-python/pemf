@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """A-46 YEREL İKİZİ (2-A inceleme · sahip isteği 2026-10-07) — "sqlcipher" nedenli ATLAMA her pytest koşusunu KIRMIZI bitirir.
 
-ÖLÇÜLEN AÇIK. CI'daki junit sayacı (`scripts/ci_sqlcipher_atlama_kapisi.py`, D2.07) yalnız CI'da koşuyordu; sqlcipher3 bu
+ÖLÇÜLEN AÇIK. CI'daki junit sayacı (`tools/ci/ci_sqlcipher_atlama_kapisi.py`, D2.07) yalnız CI'da koşuyordu; sqlcipher3 bu
 makinede kuruluyken sorun görünmüyordu, ama sqlcipher3'süz bir ortamda (CI-Windows eşdeğeri, 2-A incelemesi) 66 şifreleme /
 göç / karantina / kurtarma kapısı ATLANDI, 13'ü hiç TOPLANMADI ve koşu yalnız ilgisiz README kırmızılarıyla bitti.
 

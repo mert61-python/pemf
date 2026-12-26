@@ -4,7 +4,7 @@
 
 Sahip (Y322): kart yalnız uyumsuzsa yazılır; yeni kart sürümünü dağıtmak = `firmware-uyum` kuralını yükseltmek. Kural yükseltilip ikili /
 `firmware.stm32` girdisi unutulursa sahadaki her makine "ileri gidilemez" görür ve launcher istemciyi GERİ ALIR (Y16) → yayın DURMALI.
-Ölçü: GERÇEK kapı (`scripts/kart_tutarlilik_kapisi.py`) depodaki uyum kaynağı (`assets/release/firmware_uyum.json` = canlı varlık) ve
+Ölçü: GERÇEK kapı (`tools/release/kart_tutarlilik_kapisi.py`) depodaki uyum kaynağı (`assets/release/firmware_uyum.json` = canlı varlık) ve
 sahte girdilerle; yakıcı denetimi GERÇEK `stm32prog_paket.zip_hatalari` (sahte sabit listeyle, `PEMF_STM32PROG_LISTE`). Yayın betiği
 bağlantısı (CT2 kapısından SONRA, manifestten ÖNCE, sürüm ManifestArgs'tan) metin + denetim kancası kipinde gerçek koşuyla ölçülür.
 OF1b c: kural ≥ 2.7 durumu da sınanır (2.7 girdisi yoksa DUR, varsa geçer).
@@ -22,8 +22,8 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "scripts"))
-sys.path.insert(0, str(KOK / "build_tools"))
+sys.path.insert(0, str(KOK / "tools" / "release"))
+sys.path.insert(0, str(KOK / "tools" / "build"))
 import kart_tutarlilik_kapisi as kk  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402
 
@@ -37,7 +37,7 @@ def _stlink_listesi_DOGRULANMAMIS(tmp_path_factory):
     Bu dosyanın konusu kart kuralı ↔ ikili tutarlılığı (st-flash değil); st-flash'ın iki durumu `test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_
     Y347.py`'de (KAPI_TABLOSU). Liste DOĞRULANMAMIŞ kopyaya sabitlenir → bu testler depodaki bayrağa bağlı kalmaz. `monkeypatch` YOK:
     ortam elle kaydedilip geri yüklenir (autouse + monkeypatch yıkım sırası dersi)."""
-    veri = json.loads((KOK / "build_tools" / "stlink_dosyalari.json").read_text(encoding="utf-8"))
+    veri = json.loads((KOK / "tools" / "build" / "stlink_dosyalari.json").read_text(encoding="utf-8"))
     veri["tezgah_dogrulamasi"] = {
         "dogrulandi": False,
         "neden": "test: doğrulanmamış liste (bu dosyanın konusu st-flash değil)",
@@ -240,7 +240,7 @@ def test_OF1f_komut_satiri_cikis_kodlari(paket, capsys, monkeypatch):
     monkeypatch.setattr(sys, "stdout", _Akis(sys.stdout))
     monkeypatch.setattr(sys, "argv", ["kart_tutarlilik_kapisi.py", "--istemci", "1.9.56", "--paket-dizini", str(paket)])
     with pytest.raises(SystemExit) as ci:
-        runpy.run_path(str(KOK / "scripts" / "kart_tutarlilik_kapisi.py"), run_name="__main__")
+        runpy.run_path(str(KOK / "tools" / "release" / "kart_tutarlilik_kapisi.py"), run_name="__main__")
     assert ci.value.code == 1
 
 
@@ -255,16 +255,16 @@ def test_KRITIK_OF1f_kapi_URUNUN_uyum_adresiyle_AYNI_pini_konusur():
 
 
 def test_KRITIK_OF1f_yayin_betigi_KAPIYI_CT2_den_SONRA_manifestten_ONCE_kosar_ve_LISTEDE():
-    betik = (KOK / "scripts" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
+    betik = (KOK / "tools" / "release" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
     i_ci = betik.index("yayin_ci_kapisi.ps1')")
     i_kart = betik.index("kart_tutarlilik_kapisi.py')")
-    i_man = betik.index("scripts\\make_manifest.py')")
+    i_man = betik.index("tools\\release\\make_manifest.py')")
     assert i_ci < i_kart < i_man, "kart kapısı CT2 CI kapısından SONRA ve manifest yazılmadan ÖNCE koşmalı"
     assert "--istemci $kartSurum" in betik and "$ManifestArgs[$i] -eq '--version'" in betik, (
         "sürüm ManifestArgs'tan geçmiyor"
     )
     assert "throw \"Kart tutarlilik kapisi GECMEDI" in betik
-    soz = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
     satir = next(s for s in soz["on_denetim"] if "kart" in s)
     assert "istem 64 OF1" in satir and "kart_tutarlilik_kapisi.py" in satir and "kurulmadı" not in satir, satir
 
@@ -307,7 +307,7 @@ def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GEC
     from test_yayin_oncesi_suit_Y30_D410 import _pwsh_gerekli
 
     pwsh = _pwsh_gerekli()
-    betik = (KOK / "scripts" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
+    betik = (KOK / "tools" / "release" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
     # C0 (istem 91): 0c'den sonra 0d (paket yol tabanı) geldi → blok bir SONRAKİ adım başlığında biter (yalnız 0c).
     bas = betik.index("# --- 0c)")
     blok = betik[bas : betik.index("# --- ", bas + 1)]

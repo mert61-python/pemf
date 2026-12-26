@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CH2 (istem 99 · Y438) — KIRMIZI SONRASI HIZLI DOĞRULAMA (`scripts/ci_kirmizi_tekrar.py`): kırmızı koşunun düşen testleri doğru düğüm
+"""CH2 (istem 99 · Y438) — KIRMIZI SONRASI HIZLI DOĞRULAMA (`tools/ci/ci_kirmizi_tekrar.py`): kırmızı koşunun düşen testleri doğru düğüm
 kimliğiyle çıkarılır ve CI'da HEDEFLİ kipte (düşenler + koşunun commit'inden bu yana değişenler) ya da yerelde yeniden koşar.
 
 Ölçüm: ağ YOK — `gh` alt süreci sahte (çağrı biçimi kayıt edilir); yerel kip pytest yerine sahte `subprocess.call`.
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_kirmizi_tekrar_ch2", KOK / "scripts" / "ci_kirmizi_tekrar.py")
+_spec = importlib.util.spec_from_file_location("ci_kirmizi_tekrar_ch2", KOK / "tools" / "ci" / "ci_kirmizi_tekrar.py")
 kt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kt)
 

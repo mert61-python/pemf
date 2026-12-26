@@ -5,7 +5,7 @@
 (a) Araştırma paketi `ai_hub/petri_dish/yolo11m-seg.onnx`'i (89 662 211 B) `ai_hub/inference_petri_dish/yolo11m-seg.onnx` ile BAYT BAYT
     aynı ikinci kopya olarak taşıyordu; kodun okuduğu yalnız ikizi (`ai_router` · petri dedektörü · `petri_kare_topla`).
 (b) Veteriner paketi `em_kedi_legacy` (ResNet_kedi_v2 + 3 ölçekleyici, ~47 MB) taşıyordu; hiçbir kod okumuyor ("eski model, arşiv").
-İkisi de paketlerden çıktı ve `build_tools/make_model_zip.py::PAKET_DISI`'ye gerekçeyle girdi (arşivde — `assets/models` — kalır).
+İkisi de paketlerden çıktı ve `tools/build/make_model_zip.py::PAKET_DISI`'ye gerekçeyle girdi (arşivde — `assets/models` — kalır).
 Bu kapı listenin GERÇEKTEN güvenli olduğunu ölçer: pakette YOK · arşiv kaydında (izlenen `assets/models/ai_models_sha256.json`) VAR ·
 ürün kodu OKUMAZ · ikiz paketteyse bayt aynı ve aynı profilde · paketleyici paket dışı yolu pakete KOYMAZ. Kayıt dosyası izlendiği için
 kapı worktree / CI'da da kör değildir (gitignore'lu `assets/models/ai_models` ağırlıklarına bakmaz).
@@ -29,12 +29,12 @@ KAYIT = KOK / "assets" / "models" / "ai_models_sha256.json"
 # Yol geçebilecek (ürün OLMAYAN) yerler: paketleyici + launcher eski-kurulum tablosu + tarihli ölçüm yorumu + belge + arşiv / CI
 # model listeleri + eğitim arşivi + testler.
 IZINLI = (
-    "build_tools/make_model_zip.py",
+    "tools/build/make_model_zip.py",
     "launcher/core/src/install.rs",
     "launcher/app/ui/index.html",
     "ai_hub/__init__.py",
     "assets/models/ai_models_sha256.json",
-    "scripts/ci_modelleri_listesi.json",
+    "tools/ci/ci_modelleri_listesi.json",
     "CHANGELOG.md",
 )
 IZINLI_ONEK = ("tests/", "docs/", "training_archive/")
@@ -42,8 +42,8 @@ IZINLI_ONEK = ("tests/", "docs/", "training_archive/")
 
 @pytest.fixture(scope="module")
 def mmz():
-    capraz.atla_yoksa("build_tools/make_model_zip.py", izlenen=True)
-    sys.path.insert(0, str(KOK / "build_tools"))
+    capraz.atla_yoksa("tools/build/make_model_zip.py", izlenen=True)
+    sys.path.insert(0, str(KOK / "tools" / "build"))
     import make_model_zip
 
     return make_model_zip
@@ -126,7 +126,7 @@ def test_KRITIK_paket_disi_yolu_URUN_KODU_okumaz(mmz):
     )
     assert r.returncode in (0, 1), r.stderr
     dosyalar = [s.strip() for s in r.stdout.splitlines() if s.strip()]
-    assert "build_tools/make_model_zip.py" in dosyalar, "arama kör: paketleyicideki kayıt bile bulunamadı"
+    assert "tools/build/make_model_zip.py" in dosyalar, "arama kör: paketleyicideki kayıt bile bulunamadı"
     urun = [f for f in dosyalar if f not in IZINLI and not f.startswith(IZINLI_ONEK) and not f.endswith(".md")]
     assert urun == [], f"paket dışı model yolunu OKUYAN ürün dosyası var — paketten çıkarmak onu sahada kırar: {urun}"
 

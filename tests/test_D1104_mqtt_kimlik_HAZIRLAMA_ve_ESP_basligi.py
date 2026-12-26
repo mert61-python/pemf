@@ -334,7 +334,7 @@ def test_KRITIK_backend_exe_mqtt_kimlik_ALT_KOMUTU_sunucu_baslatmaz(monkeypatch)
 def test_KRITIK_kurulum_include_dir_SONDA_conf_d_ve_YER_TUTUCU_olusur():
     import mosquitto_aparat as ma
 
-    ps = (KOK / "scripts" / "setup_services.ps1").read_text(encoding="utf-8")
+    ps = (KOK / "backend" / "server" / "scripts" / "setup_services.ps1").read_text(encoding="utf-8")
     conf = ma.kurulum_yapilandirmasi(1883, Path("C:/V"), ps)
     yonerge = [s.split()[0] for s in conf.splitlines() if s.strip() and not s.lstrip().startswith("#")]
     assert yonerge[-1] == "include_dir" and conf.rstrip().endswith("include_dir C:/V/conf.d"), (
@@ -350,7 +350,7 @@ def test_KRITIK_kurulum_include_dir_SONDA_conf_d_ve_YER_TUTUCU_olusur():
 
 
 def test_KRITIK_kimlik_deposu_SIRADAN_kaldirmada_KALIR_KVKK_silmesinde_GIDER():
-    fp = (KOK / "scripts" / "pemf_footprint.ps1").read_text(encoding="utf-8")
+    fp = (KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1").read_text(encoding="utf-8")
     m = re.search(r"Path = 'C:\\ProgramData\\PEMF_System\\mqtt_kimlik\.json';\s*Owner = '\w+';\s*Kvkk = \$(\w+)", fp)
     assert m and m.group(1) == "true", "mqtt_kimlik.json izde yok ya da sıradan kaldırmada silinir (ESP'ler kopar)"
 

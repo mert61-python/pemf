@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""D1.09 · B-10.266 — `tools/e2e_full.py`'nin "ESP" diye etiketli kontrolleri GERÇEKTEN ESP yolunu sınar.
+"""D1.09 · B-10.266 — `tools/dev/e2e_full.py`'nin "ESP" diye etiketli kontrolleri GERÇEKTEN ESP yolunu sınar.
 
 Faz 4'te (2026-09-10) bobin 6-7 ESP8266'dan STM'e taşındı; ESP olarak yalnız slot 8 kaldı
 (`live_state.ESP_COIL_IDS`). `e2e_full` iki bölümde "tekil ESP bobin (7)" ve "D-3: ESP bobine
@@ -35,7 +35,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-KAYNAK = KOK / "tools" / "e2e_full.py"
+KAYNAK = KOK / "tools" / "dev" / "e2e_full.py"
 _YOL = re.compile(r"^/api/coil/(\d+)/control$")
 
 

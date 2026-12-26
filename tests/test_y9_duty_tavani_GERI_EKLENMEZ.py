@@ -36,7 +36,7 @@ if str(KOK) not in sys.path:
 from kayitci_donanim import gercek_hc, paket_alanlari, paket_coz, paket_reddi  # noqa: E402
 from topoloji import TUM_STM  # noqa: E402
 
-import tools.stm32_simulator as sim  # noqa: E402
+import tools.dev.stm32_simulator as sim  # noqa: E402
 
 _UNIPOLAR = [c for c in sorted(TUM_STM) if (sim.UNIPOLAR_YETENEK_MASKESI >> (c - 1)) & 1]
 _BIPOLAR = [c for c in sorted(TUM_STM) if c not in _UNIPOLAR]

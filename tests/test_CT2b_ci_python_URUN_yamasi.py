@@ -2,8 +2,8 @@
 """CT2 b (istem 66 · Y326 katman 2) — CI'ın Python yaması = ürünün GÖNDERDİĞİ yorumlayıcı.
 
 ÖLÇÜLDÜ (28-11): sevk ağacı `PEMF_BUILD\\dist\\PEMF_Backend\\_internal\\python310.dll` FileVersion 3.10.2 (SHA-256 gömülü derleme
-Python'unun `python310.dll`'iyle AYNI); derleme betiği (`scripts/build_backend_exe.ps1`) myenv yoksa gömülü 3.10.2'yi kullanır. CI ise
-setup-python "3.10" ile 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı: YS1g alt süreç bekçisi). Kaynak TEK: `scripts/ci_sozlesmesi.json`
+Python'unun `python310.dll`'iyle AYNI); derleme betiği (`tools/build/build_backend_exe.ps1`) myenv yoksa gömülü 3.10.2'yi kullanır. CI ise
+setup-python "3.10" ile 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı: YS1g alt süreç bekçisi). Kaynak TEK: `tools/ci/ci_sozlesmesi.json`
 `urun_python`. Ürünü yükseltmek AYRI karar ([SAHİBE]) — CI ürüne uydurulur.
   · ürün Python kodunu KOŞAN her Windows işi (setup-python) TAM yama sürümüyle
   · ubuntu işleri (ruff · pip-audit `--disable-pip`) yorumlayıcıdan bağımsız; 22.04 / 24.04'te 3.10.2 tekerleği yok → aynı KÜÇÜK sürüm
@@ -23,7 +23,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 W = KOK / ".github" / "workflows"
-URUN = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))["urun_python"]
+URUN = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))["urun_python"]
 
 
 def _setup_pythonlar() -> list[tuple[str, str, str, str]]:
@@ -94,7 +94,7 @@ def test_KRITIK_sevk_agacinin_python_DLLi_SOZLESMEYLE_AYNI():
     assert dll, f"sevk ağacında python3XY.dll yok: {agac}"
     surum = _dll_surumu(dll[0])
     assert surum == URUN, (
-        f"ürün {surum} gönderiyor, CI {URUN} ile koşuyor — scripts/ci_sozlesmesi.json `urun_python` + iş akışları güncellenmeli "
+        f"ürün {surum} gönderiyor, CI {URUN} ile koşuyor — tools/ci/ci_sozlesmesi.json `urun_python` + iş akışları güncellenmeli "
         "(ürünü yükseltmek AYRI karar)"
     )
 

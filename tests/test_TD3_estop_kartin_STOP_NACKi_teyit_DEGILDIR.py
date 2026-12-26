@@ -401,7 +401,7 @@ def test_T2D1_yanitsiz_metni_KRITIK_listede_ve_iki_dilde():
     assert _yanitsiz_metni("tr") == ESTOP_KART_YANITSIZ_METNI
     assert _yanitsiz_metni("en") and _yanitsiz_metni("en") != ESTOP_KART_YANITSIZ_METNI
     kok = Path(__file__).resolve().parents[1]
-    kritik = json.loads((kok / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
+    kritik = json.loads((kok / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
     assert any(
         g.get("yuzey") == "sunucu" and g.get("anahtar") == "firmware.estopKartYanitsiz" for g in kritik["anahtarlar"]
     ), "firmware.estopKartYanitsiz kritik listede değil"

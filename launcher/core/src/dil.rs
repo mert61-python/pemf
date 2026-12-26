@@ -2,7 +2,7 @@
 //!
 //! * Katalog `launcher/i18n/{tr,en}.json` (i18next JSON v4 — arayüz / sunucu / site ile AYNI biçim, AYNI kapılar K-1…K-7) İKİLİYE
 //!   GÖMÜLÜR (`include_str!`): ağdan / diskten okuma yok, donmuş pakette eksik dosya riski yok (K-6).
-//! * Arayüz (index.html) aynı kataloğun `ui.*` alt ağacını `i18n_katalog.js`'ten (katalogdan ÜRETİLİR — `scripts/i18n/katalog.py
+//! * Arayüz (index.html) aynı kataloğun `ui.*` alt ağacını `i18n_katalog.js`'ten (katalogdan ÜRETİLİR — `tools/i18n/katalog.py
 //!   launcher-js`; K-6 eşliği denetler) eşzamanlı okur; Rust iletileri `t()` ile.
 //! * Etkin dil: bayrak (`I18N_EN_ACIK`) KAPALIYKEN HER ZAMAN tr. Açıkken: uygulamanın seçimi (`<veri kökü>/PEMF_GUI/arayuz_dili.json` —
 //!   masaüstü arayüz dil seçince backend yazar) → yoksa Windows görüntüleme dili (`tr*` → tr, diğer → en) → yoksa tr.
@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{OnceLock, RwLock};
 
-/// İNGİLİZCE BAYRAĞI (Y158) — TEK KAYNAK depo kökü `i18n/bayrak.json`; bu sabit `scripts/i18n/bayrak.py` ile yazılır, K-5 eşliği
+/// İNGİLİZCE BAYRAĞI (Y158) — TEK KAYNAK depo kökü `tools/i18n/bayrak.json`; bu sabit `tools/i18n/bayrak.py` ile yazılır, K-5 eşliği
 /// denetler. ⚠️ ELLE DEĞİŞTİRME — yalnız inceleme oturumu açar.
 pub const I18N_EN_ACIK: bool = true;
 

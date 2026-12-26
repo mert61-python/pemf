@@ -21,7 +21,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 W = KOK / ".github" / "workflows"
-_spec = importlib.util.spec_from_file_location("ci_hizli_kume_ct2c", KOK / "scripts" / "ci_hizli_kume.py")
+_spec = importlib.util.spec_from_file_location("ci_hizli_kume_ct2c", KOK / "tools" / "ci" / "ci_hizli_kume.py")
 hk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hk)
 
@@ -59,12 +59,12 @@ def test_KRITIK_yayin_dali_gece_ve_istek_TAM(sahte_git, olay, dal, istek):
         "tests/kapsam_tabani.json",
         "pyproject.toml",
         "requirements-test.txt",
-        "build_tools/myenv-requirements.txt",
+        "tools/build/myenv-requirements.txt",
         ".github/workflows/tests.yml",
-        "scripts/ci_hizli_kume.py",
-        "scripts/fark_kapsami.py",
-        "scripts/ci_sozlesmesi.json",
-        "i18n/sunucu.tr.json",
+        "tools/ci/ci_hizli_kume.py",
+        "tools/ci/fark_kapsami.py",
+        "tools/ci/ci_sozlesmesi.json",
+        "tools/i18n/kapsam.json",
         "apps/backend/backend_service.py",
     ],
 )
@@ -211,8 +211,8 @@ def test_KRITIK_tam_ve_hizli_adim_AYRIMI():
     assert "python -m coverage report --fail-under=0" in satirlar and "CI_KIP" not in rapor["run"], rapor["run"]
     kilit = _adim("Kapsam kilidi (taban + fark kapsamı)", _birlestirme())
     assert (
-        'if [ "$CI_KIP" = tam ]; then python scripts/kapsam_tabani_kapisi.py --json coverage.json; else '
-        "python scripts/kapsam_tabani_kapisi.py --json coverage.json --yalniz-json; fi"
+        'if [ "$CI_KIP" = tam ]; then python tools/ci/kapsam_tabani_kapisi.py --json coverage.json; else '
+        "python tools/ci/kapsam_tabani_kapisi.py --json coverage.json --yalniz-json; fi"
     ) in kilit["run"], "tam kipte paket toplamı (kapsam kilidi) karşılaştırılmıyor ya da hızlı kipte ölçülüyor"
 
 
@@ -221,12 +221,12 @@ def test_KRITIK_fark_kapsami_IKI_kipte_paket_toplami_YALNIZ_tamda():
     assert k["if"] == "${{ !cancelled() }}", "kapsam kilidi kırmızı parçada da (teşhis) koşmalı"
     satirlar = [s for s in k["run"].splitlines() if s.strip()]
     assert re.search(
-        r'if \[ "\$CI_KIP" = tam \]; then python scripts/kapsam_tabani_kapisi\.py --json coverage\.json; else .*--yalniz-json; fi',
+        r'if \[ "\$CI_KIP" = tam \]; then python tools/ci/kapsam_tabani_kapisi\.py --json coverage\.json; else .*--yalniz-json; fi',
         satirlar[0],
     )
     # fark kapsamı tam + hızlı kipte ENGELLEYİCİ; YALNIZ hedefli kipte (düşen testler) rapor — CH2
     assert re.fullmatch(
-        r'python scripts/fark_kapsami\.py --covjson coverage\.json \|\| \{ \[ "\$CI_KIP" = hedefli \] && echo "[^"]*"; \}',
+        r'python tools/ci/fark_kapsami\.py --covjson coverage\.json \|\| \{ \[ "\$CI_KIP" = hedefli \] && echo "[^"]*"; \}',
         satirlar[1].strip(),
     ), satirlar[1]
 
@@ -371,5 +371,5 @@ def test_KRITIK_is_akisi_hedefli_girdileri_ve_KARSILASTIRMA_parca_sayisi():
 
 
 def test_sozlesme_gece_dosyasi_ayni():
-    soz = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
     assert (W / soz["gece"]["dosya"]).is_file()

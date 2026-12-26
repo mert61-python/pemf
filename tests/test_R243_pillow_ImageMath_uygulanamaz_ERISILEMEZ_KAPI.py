@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""R243 R3 (istem 136M · Y750, 26-12) — pillow 12.3.0 CVE-2026-137940 `scripts/audit_borcu.json` → `pip.uygulanamaz`'da: KAPI.
+"""R243 R3 (istem 136M · Y750, 26-12) — pillow 12.3.0 CVE-2026-137940 `tools/ci/audit_borcu.json` → `pip.uygulanamaz`'da: KAPI.
 
 22-12'de yayımlanan tavsiye (GHSA-rr9w-vmjp-9cg9) CI pip-audit'ini kırmızı yaptı (yayın ucu 5cc4f2de): `PIL.ImageMath` tam sayı bölme / mod
 işleminde INT32_MIN / -1 süreci çökertir. Yamalı sürüm YOK (son etkilenen 13.0.0 = PyPI'daki son sürüm). Satır YALNIZ erişilemezlik koşulları
@@ -22,8 +22,8 @@ from pathlib import Path
 import PIL
 
 KOK = Path(__file__).resolve().parents[1]
-BORC = KOK / "scripts" / "audit_borcu.json"
-KILITLER = ("build_tools/myenv-requirements.txt", "requirements-test.txt", "requirements.txt")
+BORC = KOK / "tools" / "ci" / "audit_borcu.json"
+KILITLER = ("tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements.txt")
 URUN_KOKLERI = ("apps/backend", "ai_hub", "ai", "ai_service", "moduller", "pemf_gui")
 KIMLIK, TAKMA_AD, SURUM = "CVE-2026-137940", "GHSA-rr9w-vmjp-9cg9", "12.3.0"
 _ANMA = re.compile(r"ImageMath|_imagingmath")

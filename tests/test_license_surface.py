@@ -41,19 +41,19 @@ def _paket_lisanslari():
     (`{ultralytics}`). Yani yaşanmış bir ihlal değil, GELECEK için açık bir delikti —
     `License-Expression: AGPL-3.0` diyen yeni bir paket bu kapıya GÖRÜNMEZ olurdu.
 
-    Ayrıştırıcı artık `scripts/lisans_envanteri_uret.py`de TEK yerde; NOTICE üreteci de
+    Ayrıştırıcı artık `tools/release/lisans_envanteri_uret.py`de TEK yerde; NOTICE üreteci de
     aynı fonksiyonu kullanıyor. (Kendi kopyasını yazmak, bu deponun 2026-09-15'te üç ayrı
     noktada ölçtüğü "aynı kural iki yerde → sessizce ayrıştı" arızasını tekrarlardı.)
     """
-    from scripts.lisans_envanteri_uret import paket_lisanslari
+    from tools.release.lisans_envanteri_uret import paket_lisanslari
 
     return {ad: lic for ad, (_surum, lic) in paket_lisanslari(PAKET).items()}
 
 
 def _kopyleft_mu(lisans: str) -> bool:
-    """TEK KAYNAK: sınıflandırıcı `scripts/lisans_envanteri_uret.py`de (D4.08, 2026-10-10). LGPL KASITLI DIŞARIDA:
+    """TEK KAYNAK: sınıflandırıcı `tools/release/lisans_envanteri_uret.py`de (D4.08, 2026-10-10). LGPL KASITLI DIŞARIDA:
     dinamik bağlamada kapalı kaynak ürünle birlikte dağıtılabilir ve bu projede öyle kullanılır."""
-    from scripts.lisans_envanteri_uret import kopyleft_mu
+    from tools.release.lisans_envanteri_uret import kopyleft_mu
 
     return kopyleft_mu(lisans)
 
@@ -74,7 +74,7 @@ def paket_gerekli():
 def _paket_kopyleft():
     """4A-3.7 (A3 incelemesi): kopyleft KARARI tüm lisans alanlarından (`paket_kopyleft`) — NOTICE'in tek alanı
     (`metadata_lisansi`) `License: UNKNOWN`/serbest metin/ilk sınıflandırıcı arkasında GPL sınıflandırıcısını gizliyordu."""
-    from scripts.lisans_envanteri_uret import paket_kopyleft
+    from tools.release.lisans_envanteri_uret import paket_kopyleft
 
     return paket_kopyleft(PAKET)
 
@@ -145,7 +145,7 @@ def test_KARSIT_KANIT_kopyleft_OLMAYAN_lisans_kopyleft_SAYILMAZ(lisans):
 def test_KRITIK_sahte_pakette_GPL_bagimlilik_YAKALANIR(tmp_path):
     """Uçtan uca (paket GEREKMEZ — CI'da koşar): sahte `base-deps.zip`te iki dist-info; gerçek ayrıştırıcı +
     sınıflandırıcı ikisini de kopyleft bulmalı (`License: GPL` + GPLv3 sınıflandırıcısı; PEP 639 bileşik ifade)."""
-    from scripts.lisans_envanteri_uret import paket_lisanslari
+    from tools.release.lisans_envanteri_uret import paket_lisanslari
 
     sahte = tmp_path / "base-deps.zip"
     with zipfile.ZipFile(sahte, "w") as z:

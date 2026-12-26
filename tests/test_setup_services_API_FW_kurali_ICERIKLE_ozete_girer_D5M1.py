@@ -56,7 +56,7 @@ from test_install_backend_service_FW_kurali_ICERIKLE_D5H1 import (
 from test_setup_services_firewall_kaniti import _ps_lit, _pwsh_file
 
 KOK = Path(__file__).resolve().parents[1]
-SETUP = KOK / "scripts" / "setup_services.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 KESIF = "PEMF UDP Discovery"
 STAGING = "PEMF Backend API (staging)"
 _PWSH = shutil.which("pwsh")

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """I18N-P1 · 11d (KRİTİK) — kurulum / kaldırma sihirbazı (`launcher/app/windows/hooks.nsi`): iletiler `launcher/i18n → nsis.*` kataloğundan, `LangString PEMF_<ad>` olarak
-ÜRETİLİR (`scripts/i18n/launcher_uret.py`); kodda yalnız `$(PEMF_<ad>)` başvurusu var.
+ÜRETİLİR (`tools/i18n/launcher_uret.py`); kodda yalnız `$(PEMF_<ad>)` başvurusu var.
 
 KRİTİK: kaldırma sırasında bobin E-stop teyidi (DOĞRULANDI / DOĞRULANAMADI — bobinleri ELLE kontrol edin) ve hasta kayıtlarının KORUNDUĞU (SİLİNMEDİ) bildirimi.
 Bu kapı: TR metin ESKİSİYLE bayt bayt aynı (altın tablo) · EN dolu / Türkçe harfsiz / aynı NSIS değişkenleri ($0 $1 $2 $INSTDIR $\r$\n …) · her anahtar hooks.nsi'de
@@ -123,7 +123,7 @@ def test_Y164_kaldirma_iletisi_KUTUNUN_KENDI_YAZISINI_aynen_anar(dil, anahtar):
 
 
 def test_KRITIK_sekiz_kritik_anahtar_kritik_listesinde_launcher_yuzeyinde():
-    liste = json.loads((KOK / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
+    liste = json.loads((KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
     kayitli = {k["anahtar"] for k in liste["anahtarlar"] if k["yuzey"] == "launcher"}
     assert kayitli >= {f"nsis.{k}" for k in KRITIK}, sorted({f"nsis.{k}" for k in KRITIK} - kayitli)
     tr = _nsis("tr")

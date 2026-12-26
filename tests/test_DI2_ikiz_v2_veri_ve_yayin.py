@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """DI2 (istem 98 · Y436) — dijital ikiz v2 veri yapıcıları (`servers/ikiz_veri.py`), canlı yayın (`servers/ikiz_yayini.py`) ve sabit veri
-üreteci (`tools/ikiz_veri_uret.py`).
+üreteci (`tools/dev/ikiz_veri_uret.py`).
 
 SÖZLEŞME (`DENETIM\\GELISTIRICI-MODULLERI\\ikiz-sozlesmesi-v2.md`):
   * geometri: bobinler ürünün ALAN MODELİYLE AYNI dönüşümle yerleşir — kabin merkezi → ölçüm → Δ_r (öteleme) geri → `AlanModeli.olcum_to_cst`
@@ -432,7 +432,9 @@ def test_DI2_telemetri_kopyasi_ISTEKTEN_bagimsiz(yay):
 def test_DI2_uretec_BELIRLENIMCI_filtreler_ve_cerceve_donusumu(tmp_path, K):
     import importlib.util
 
-    tanim = importlib.util.spec_from_file_location("_di2_uretec", os.path.join(KOK, "tools", "ikiz_veri_uret.py"))
+    tanim = importlib.util.spec_from_file_location(
+        "_di2_uretec", os.path.join(KOK, "tools", "dev", "ikiz_veri_uret.py")
+    )
     u = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(u)
     veri = tmp_path / "veri"
@@ -528,7 +530,7 @@ def test_DI2_uretec_BELIRLENIMCI_filtreler_ve_cerceve_donusumu(tmp_path, K):
 
 
 def test_DI2_uretec_BETIK_olarak_calisir_cikis_0(tmp_path, K, monkeypatch, capsys):
-    """DI3 kapı turu: `tools/ikiz_veri_uret.py` doğrudan betik koşumu (`__main__`) — etiketsiz `pragma: no cover` yerine (KP2-A4: test
+    """DI3 kapı turu: `tools/dev/ikiz_veri_uret.py` doğrudan betik koşumu (`__main__`) — etiketsiz `pragma: no cover` yerine (KP2-A4: test
     yazılabilen satıra etiket YASAK) gerçek koşum: argümanlar `sys.argv`'den, çıkış kodu 0, iki dosya yazılır."""
     import runpy
     import sys
@@ -572,7 +574,7 @@ def test_DI2_uretec_BETIK_olarak_calisir_cikis_0(tmp_path, K, monkeypatch, capsy
         ],
     )
     with pytest.raises(SystemExit) as cikis:
-        runpy.run_path(os.path.join(KOK, "tools", "ikiz_veri_uret.py"), run_name="__main__")
+        runpy.run_path(os.path.join(KOK, "tools", "dev", "ikiz_veri_uret.py"), run_name="__main__")
     assert cikis.value.code == 0
     assert sorted(p.name for p in cikti.iterdir()) == ["bobin_geometrisi.json", "ikiz_arsivi.json"]
     assert "1 nokta" in capsys.readouterr().out

@@ -8,7 +8,7 @@ kasaya yazıp `finally`'de siliyordu: her tam süitte 8 gerçek kasa çağrısı
 
 Sürücüler/betikler `cmdkey`i ADIYLA çağırır → PowerShell PATH sırasıyla çözer → PATH'in başındaki kayıtçı `cmdkey.cmd`
 gerçek `System32\\cmdkey.exe`den ÖNCE bulunur. Kayıtçı sahte kasa dosyası üzerinde gerçek cmdkey'in tel sözleşmesini taklit
-eder (ölçülen gerçek davranış, bkz. `scripts/pemf_teardown.ps1`):
+eder (ölçülen gerçek davranış, bkz. `backend/server/scripts/pemf_teardown.ps1`):
   /generic:<ad> ve /add:<ad> → ekler (rc 0) · /delete:<ad> → varsa siler (rc 0), yoksa "CMDKEY: Element not found." (rc 1) ·
   /list:<ad> → varsa ad 2 KEZ (başlık + "Target:"), yoksa "* NONE *" (ad 1 kez) · /list → her kayıt için "Target: <ad>".
 Her çağrı satır olarak kaydedilir (`cagrilar`): betiğin çağrılarının KAYITÇIYA geldiği iddia edilir (gelmeseydi gerçek

@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """🔴 KIRMIZI ÇİZGİ (TIBBİ GÜVENLİK) — Inno installer, bobinleri güvene ALMADAN kill etmemeli.
 
-DENETİM BULGUSU (2026-08-17). `build_tools/PEMF_Backend_Setup.iss` içindeki `ssInstall` adımı
+DENETİM BULGUSU (2026-08-17). `tools/build/PEMF_Backend_Setup.iss` içindeki `ssInstall` adımı
 şu sırayla çalışıyordu:
 
     Exec('taskkill.exe', '/F /IM PEMF_Backend.exe', ...);   // ← FORCE KILL ÖNCE
@@ -10,7 +10,7 @@ DENETİM BULGUSU (2026-08-17). `build_tools/PEMF_Backend_Setup.iss` içindeki `s
 `taskkill /F` = `TerminateProcess`, **sinyalsizdir** → `apps/backend/backend_service.py`'nin sinyal işleyicisi
 HİÇ koşmaz → `_safe_stop_outputs` çalışmaz → STM kuyruk-flush ve ESP bobinlerine MQTT STOP
 yayınlanmaz. Bobin 1-5 firmware'in ölü-adam devresiyle ≤1500 ms'de düşer; **bobin 6-8'in link
-watchdog'u YOKTUR** (`scripts/pemf_teardown.ps1`) → kalan seans süresince (varsayılan 20 dk, AI Pro
+watchdog'u YOKTUR** (`backend/server/scripts/pemf_teardown.ps1`) → kalan seans süresince (varsayılan 20 dk, AI Pro
 yolunda 120 dk'ya kadar) hastanın üzerinde enerjili kalır.
 
 Tetikleyici gerçek ve belgeli: kurulu bir cihazda offline Inno installer'ın ELLE yeniden
@@ -18,7 +18,7 @@ Tetikleyici gerçek ve belgeli: kurulu bir cihazda offline Inno installer'ın EL
 "(re-install)" için gerekçelendiriyor).
 
 ⚠️ ASİMETRİ KASITSIZDI: aynı deponun KALDIRMA yolu sırayı DOĞRU kuruyor
-(`scripts/setup_services.ps1`): *"Force-kill'i ÖNCE yaparsak bu graceful bobin-STOP ATLANIR →
+(`backend/server/scripts/setup_services.ps1`): *"Force-kill'i ÖNCE yaparsak bu graceful bobin-STOP ATLANIR →
 bobinler firmware-watchdog'una kadar açık kalır. Bu yüzden önce graceful-dur+bekle, SONRA
 remove + force-kill fallback."* NSIS yolu da doğru ve testle kilitli
 (`tests/test_kaldirma_yetim_surec_temizligi.py::test_estop_taskkillden_once_gonderilir`).
@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-ISS = Path(__file__).resolve().parent.parent / "build_tools" / "PEMF_Backend_Setup.iss"
+ISS = Path(__file__).resolve().parent.parent / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 
 @pytest.fixture(scope="module")
@@ -114,7 +114,7 @@ def test_kaldirma_yolu_ZATEN_dogru_referans_karsit_kanit():
     Bu test, düzeltmenin "yeni bir politika" değil **var olan değişmezin kurulum yoluna taşınması**
     olduğunu belgeler. `setup_services.ps1` gerekçesi kaybolursa burada görünür.
     """
-    ps1 = (Path(__file__).resolve().parent.parent / "scripts" / "setup_services.ps1").read_text(
+    ps1 = (Path(__file__).resolve().parent.parent / "backend" / "server" / "scripts" / "setup_services.ps1").read_text(
         encoding="utf-8", errors="replace"
     )
     assert "graceful bobin-STOP ATLANIR" in ps1, (
@@ -329,7 +329,7 @@ if __name__ == "__main__":
 
 
 def test_KRITIK_dagitim_mesaji_BU_KOSUDA_uretileni_gosterir():
-    ps1 = (Path(__file__).resolve().parent.parent / "build_tools" / "build_installer.ps1").read_text(
+    ps1 = (Path(__file__).resolve().parent.parent / "tools" / "build" / "build_installer.ps1").read_text(
         encoding="utf-8", errors="replace"
     )
     # Secim SURUME bagli olmali; klasordeki ilk dosyaya DEGIL.

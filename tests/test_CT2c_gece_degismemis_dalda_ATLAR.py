@@ -2,7 +2,7 @@
 """S-CI0912b (Y470, istem 110 R0) — gece-tam-suit DEĞİŞMEMİŞ varsayılan dalda tam süiti yeniden koşmaz.
 
 🔴 ÖLÇÜLEN (koordinatör 09-12): `gece.yml` her gece varsayılan dalın ucunda ~1 sa 20 dk tam süit koşuyordu — dal günlerce aynı uçta
-kalsa da (07/08/09-12 aynı `e8393169`). Sözleşme (scripts/ci_gece_atla.py):
+kalsa da (07/08/09-12 aynı `e8393169`). Sözleşme (tools/ci/ci_gece_atla.py):
   · zamanlanmış koşu + uç == son BAŞARILI gece koşusunun sha'sı → `tam` işi ATLANIR (koşu yeşil biter)
   · elle tetikleme her zaman koşar · son başarılı koşu yok / sorulamadı → KOŞAR (fail-safe) · son koşu kırmızıysa yeniden koşar
 """
@@ -18,7 +18,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 W = KOK / ".github" / "workflows"
-_spec = importlib.util.spec_from_file_location("ci_gece_atla_ct2c", KOK / "scripts" / "ci_gece_atla.py")
+_spec = importlib.util.spec_from_file_location("ci_gece_atla_ct2c", KOK / "tools" / "ci" / "ci_gece_atla.py")
 ga = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ga)
 
@@ -114,7 +114,7 @@ def test_KRITIK_gece_yml_tam_isi_karar_isine_BAGLI():
     adim = [s for s in karar_is["steps"] if s.get("id") == "karar"]
     assert len(adim) == 1
     run = adim[0]["run"]
-    assert run.startswith("python3 scripts/ci_gece_atla.py ") and '--cikti "$GITHUB_OUTPUT"' in run, run
+    assert run.startswith("python3 tools/ci/ci_gece_atla.py ") and '--cikti "$GITHUB_OUTPUT"' in run, run
     assert "${{" not in run, "bağlam değerleri run'a gömülmez (ortam değişkeninden)"
     env = adim[0]["env"]
     assert env["GH_TOKEN"] == "${{ github.token }}" and env["OLAY"] == "${{ github.event_name }}"

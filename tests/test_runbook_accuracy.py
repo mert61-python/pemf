@@ -92,8 +92,8 @@ def test_gosterilen_API_yollari_KAYITLI(metin):
 
 
 def test_gosterilen_make_manifest_bayraklari_GERCEK(metin):
-    """Yayıncı tablosundaki bayraklar `scripts/make_manifest.py`de tanımlı olmalı."""
-    src = (KOK / "scripts" / "make_manifest.py").read_text(encoding="utf-8", errors="replace")
+    """Yayıncı tablosundaki bayraklar `tools/release/make_manifest.py`de tanımlı olmalı."""
+    src = (KOK / "tools" / "release" / "make_manifest.py").read_text(encoding="utf-8", errors="replace")
     bolum = metin.split("## Kötü güncelleme", 1)[1].split("\n## ", 1)[0]
     kayip = [b for b in set(re.findall(r"`(--[\w\-]+)", bolum)) if b not in src]
     assert not kayip, f"RUNBOOK var olmayan make_manifest bayraklarini gosteriyor: {kayip}"

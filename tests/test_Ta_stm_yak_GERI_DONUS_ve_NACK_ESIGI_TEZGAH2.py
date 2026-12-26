@@ -124,7 +124,7 @@ def kart(monkeypatch):
 
 @pytest.fixture(scope="module")
 def betik():
-    p = KOK / "scripts" / "stm_firmware_kimligi.py"
+    p = KOK / "tools" / "dev" / "stm_firmware_kimligi.py"
     spec = importlib.util.spec_from_file_location("_stm_firmware_kimligi_ta", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -267,7 +267,7 @@ def test_KARSIT_kart_KENDINI_dogrularsa_TAMAM_ve_tek_yazim(yakma, kart, tmp_path
 
 
 def _cli(argv):
-    p = KOK / "scripts" / "stm_yak.py"
+    p = KOK / "tools" / "dev" / "stm_yak.py"
     spec = importlib.util.spec_from_file_location("_stm_yak_ta", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

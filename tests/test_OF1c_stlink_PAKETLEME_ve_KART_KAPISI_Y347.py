@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """OF1c (istem 64) · Y347 — açık lisanslı yakıcı (`st-flash`) PAKETTE: sabit liste · hazırlama · make_base_zip · kart tutarlılık kapısı.
 
-  - Sabit liste `build_tools/stlink_dosyalari.json`: sürüm 1.9.0, resmî Windows x64 zip'in SHA-256'sı (GitHub'ın yayımladığı özetle aynı),
+  - Sabit liste `tools/build/stlink_dosyalari.json`: sürüm 1.9.0, resmî Windows x64 zip'in SHA-256'sı (GitHub'ın yayımladığı özetle aynı),
     en küçük küme (st-flash + st-info + F429 çip tanımı + BSD-3 metni), yeniden dağıtım İZİNLİ (BSD-3; statik libusb LGPL-2.1 kaynak
     teklifiyle), tezgâh doğrulaması BEKLİYOR (Y347: "tezgâhta (OF2) doğrulanırsa pakete o girer").
   - `stlink_paket.hazirla`: resmî zip'in sha256 + boyutu listeyle aynı değilse HİÇBİR dosya açılmaz; açılan küme listeyle bayt bayt aynı.
@@ -26,14 +26,14 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "build_tools"))
-sys.path.insert(0, str(KOK / "scripts"))
+sys.path.insert(0, str(KOK / "tools" / "build"))
+sys.path.insert(0, str(KOK / "tools" / "release"))
 import kart_tutarlilik_kapisi as ktk  # noqa: E402
 import stlink_paket as sl  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402
 from utils import stm_yakma as sy  # noqa: E402
 
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 UST = "stlink-9.9.9-x86_64-w64-mingw32/"
 _ICERIK = {
     sl.EXE_REL: b"MZ-st-flash-sahte",
@@ -417,7 +417,7 @@ def test_KRITIK_OF1c_NOTICE_stlink_BSD3_metni_ve_libusb_LGPL_satiri_URETECLE_ayn
     metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     bolum = u._stlink_bolumu()
     assert bolum in metin, (
-        "THIRD_PARTY_LICENSES.md st-flash bölümü üreteçle aynı değil (`python scripts/lisans_envanteri_uret.py`)"
+        "THIRD_PARTY_LICENSES.md st-flash bölümü üreteçle aynı değil (`python tools/release/lisans_envanteri_uret.py`)"
     )
     bsd = sl.LISANS_KAYNAK.read_text(encoding="utf-8").replace("\r\n", "\n").strip()
     assert bsd in bolum and "Redistributions in binary form must reproduce" in bsd, "BSD-3 koşul 2: TAM metin belgede"
@@ -471,6 +471,6 @@ def test_OF1c_komut_satiri_konsol_yeniden_yapilandirilamazsa_da_calisir_ve_modul
     assert sl.main(["denetle", str(deps)]) == 1
     monkeypatch.setattr(sys, "argv", ["stlink_paket.py", "denetle", str(deps)])
     with pytest.raises(SystemExit) as e:
-        runpy.run_path(str(KOK / "build_tools" / "stlink_paket.py"), run_name="__main__")
+        runpy.run_path(str(KOK / "tools" / "build" / "stlink_paket.py"), run_name="__main__")
     assert e.value.code == 1
     assert "EKSİK / FARKLI" in capsys.readouterr().out

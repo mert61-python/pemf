@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CH2 (istem 99 · Y438) — JUNIT BİRLEŞTİRME + TEST SAYISI (`scripts/ci_junit_birlestir.py`): parçalı backend'de KAYBOLAN test olmaz.
+"""CH2 (istem 99 · Y438) — JUNIT BİRLEŞTİRME + TEST SAYISI (`tools/ci/ci_junit_birlestir.py`): parçalı backend'de KAYBOLAN test olmaz.
 
 · `toplama` pytest'in GERÇEK toplamasını (classname, name) olarak yazar — junit'in yazacağı biçim (pytest `mangle_test_address`);
   modül düzeyi atlama da beklenen listeye girer; toplama hatası çıkışı kırmızı yapar.
@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "ci_junit_birlestir.py"
+BETIK = KOK / "tools" / "ci" / "ci_junit_birlestir.py"
 _spec = importlib.util.spec_from_file_location("ci_junit_birlestir_ch2", BETIK)
 jb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(jb)

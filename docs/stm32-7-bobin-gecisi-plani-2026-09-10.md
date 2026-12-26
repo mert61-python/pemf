@@ -203,7 +203,7 @@ Yani "sensörler de STM'e bağlanacak" kararı **isteğe bağlı bir ek değil, 
 |---|---|
 | `firmware/.../main.c:212, 273-279` | `#define NUM_COILS 5`, struct |
 | `controllers/hardware_controller.py:363` | `fmt = '<BB 5f 5f 5f 5I H'` |
-| `tools/stm32_simulator.py:72-76` | `PKT_FMT`, `assert PKT_SIZE == 88`, `NUM_COILS = 5` |
+| `tools/dev/stm32_simulator.py:72-76` | `PKT_FMT`, `assert PKT_SIZE == 88`, `NUM_COILS = 5` |
 | `utils/stm32_transport.py:59` | `fmt = "<BB 5f 5f 5f 5I H"` (ping/stop paketi) |
 | **kapı** `tests/test_stm32_source_parity.py:92-144` | üç kaynağı eşler, 88'i pinler |
 
@@ -392,7 +392,7 @@ Bu tasarım bilinçli: istemci ve DB, verinin ESP'den mi STM'den mi geldiğini *
 | `Core/Inc/pemf_surus.h` | pin durumu bloğu (bobin 6-7 satırları). `PEMF_BOBIN_TERS_MASKESI` **0x00 KALIR** — §2.4 |
 | `controllers/hardware_controller.py` | `fmt` → `'<BB 7f 7f 7f 7I H'`; `range(1, 6)` → `range(1, 8)` (**8 yer**: 48, 63, 103, 116, 261, 275, 299, 328) ve `coil_id > 5` → `> 7` (140) |
 | `utils/stm32_transport.py:58-72` | ping/stop paketi `7f`; docstring |
-| `tools/stm32_simulator.py:75-79` | `PKT_FMT`, `assert PKT_SIZE == 121`, `NUM_COILS = 7` |
+| `tools/dev/stm32_simulator.py:75-79` | `PKT_FMT`, `assert PKT_SIZE == 121`, `NUM_COILS = 7` |
 | `headless_core.py:28` | `STM_COIL_COUNT = 5 → 7` (ayrıştırıcı zaten uzunluktan bağımsız) |
 
 ⚠️ **ACK format dizesi sürüklenme tuzağı.** `main.c:867` beş `%d` elle yazılı. Yediye çıkarken

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N-0 · ARAÇ KAPISI — `scripts/i18n/cikar.py` (+ `cikar_ts.cjs`) kullanıcıya görünen metni YAKALIYOR, kodu / günlüğü DIŞLIYOR mu?
+"""I18N-0 · ARAÇ KAPISI — `tools/i18n/cikar.py` (+ `cikar_ts.cjs`) kullanıcıya görünen metni YAKALIYOR, kodu / günlüğü DIŞLIYOR mu?
 
 Neden kapı: göç partileri (13-I18N-PARTI) ve K-2 (sabit metin yasağı) bu araca dayanır. Araç bir sınıfı sessizce kaçırırsa (ör. JSX metni,
 şablon içi parça, Rust #[error]) o sınıf kataloğa hiç taşınmaz ve K-2 "temiz" der — kör kapı. Her bölüm hem POZİTİF (görünen metin aday)
@@ -24,7 +24,7 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import cikar, ortak  # noqa: E402
+from tools.i18n import cikar, ortak  # noqa: E402
 
 _NODE = shutil.which("node")
 _TS_VAR = any((KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("apps/ui", "apps/web"))
@@ -328,7 +328,7 @@ _ORNEKLER = [
 def test_dogal_mi_python_ve_js_ayni():
     js = "const c=require(process.argv[1]);process.stdout.write(JSON.stringify(JSON.parse(process.argv[2]).map(c.dogalMi)))"
     r = subprocess.run(
-        [_NODE, "-e", js, str(KOK / "scripts" / "i18n" / "cikar_ts.cjs"), json.dumps(_ORNEKLER)],
+        [_NODE, "-e", js, str(KOK / "tools" / "i18n" / "cikar_ts.cjs"), json.dumps(_ORNEKLER)],
         capture_output=True,
         check=True,
     )

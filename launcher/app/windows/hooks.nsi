@@ -34,10 +34,10 @@ Var PEMF_EstopVarsayilanDenendi
   !endif
 !macroend
 
-; I18N (Y157): kullanıcı iletileri launcher/i18n/{tr,en}.json → nsis.* içinde; aşağıdaki blok ÜRETİLİR (scripts/i18n/launcher_uret.py).
+; I18N (Y157): kullanıcı iletileri launcher/i18n/{tr,en}.json → nsis.* içinde; aşağıdaki blok ÜRETİLİR (tools/i18n/launcher_uret.py).
 ; Hooks dosyası MUI_LANGUAGE'dan ÖNCE !include edilir → dil kimliği sayısal (1055 Türkçe, 1033 İngilizce); yalnız tauri.conf.json
 ; bundle.windows.nsis.languages dilleri yazılır (yüklenmemiş dile LangString = yarım tablo; ölçüldü, -WX kırmızı).
-; >>> I18N-DIL — ÜRETİLMİŞ (scripts/i18n/launcher_uret.py): ELLE DÜZENLEMEYİN. Kaynak launcher/i18n/{tr,en}.json → nsis.*
+; >>> I18N-DIL — ÜRETİLMİŞ (tools/i18n/launcher_uret.py): ELLE DÜZENLEMEYİN. Kaynak launcher/i18n/{tr,en}.json → nsis.*
 ; Yalnız tauri.conf.json bundle.windows.nsis.languages dilleri yazılır (yüklenmemiş dil = yarım tablo, -WX kırmızı).
 LangString PEMF_estopDogrulanamadi 1055 "PEMF: bobin E-stop DOĞRULANAMADI (nsExec=$0 $1) — bobinleri ELLE kontrol edin; iz: $PEMF_VeriKoku\logs\uninstall_estop.log"
 LangString PEMF_estopDogrulanamadiKutu 1055 "PEMF: bobin acil-durdurma DOĞRULANAMADI ($0).$\r$\n$\r$\nBobinleri ELLE kontrol edin (cihaz üzerindeki göstergeler / fiziksel kapatma).$\r$\n$\r$\nAyrıntı: $1$\r$\nKayıt: $PEMF_VeriKoku\logs\uninstall_estop.log"

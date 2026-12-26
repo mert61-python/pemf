@@ -34,7 +34,7 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 ```
 
 > ¹ **İki kurulum yolu var ve ikisi AYNI DEĞİL** — diyagram tek yolu anlatıyordu:
-> - **(a) Installer yolu** (`build_tools/PEMF_Backend_Setup.iss` → `scripts/setup_services.ps1`):
+> - **(a) Installer yolu** (`tools/build/PEMF_Backend_Setup.iss` → `backend/server/scripts/setup_services.ps1`):
 >   `PemfBackend` adlı **NSSM servisi**, `LocalSystem` hesabıyla.
 > - **(b) Launcher yolu — SAHADAKİ KURULUM** (ölçüldü 2026-09-13, `docs/LAUNCHER_SPEC.md`
 >   "Açık sorular"): launcher `PEMF_Backend.exe`yi **doğrudan spawn eder**, servis kaydı

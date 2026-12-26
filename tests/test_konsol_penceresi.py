@@ -9,7 +9,7 @@ konsol-altsistem bir program (powershell, ffmpeg, netsh, taskkill…) çalışt�
 YENİ BİR KONSOL açar. Tek bir yerde bayrağı unutmak yeterlidir; bu yüzden tek tek düzeltmek
 değil, KAYNAK DENETİMİ gerekir.
 
-⚠️ Bu dosya ÇALIŞMA-ZAMANI kodunu denetler. Derleme araçları (`build_tools/`) ve geliştirici
+⚠️ Bu dosya ÇALIŞMA-ZAMANI kodunu denetler. Derleme araçları (`tools/build/`) ve geliştirici
 test koşucuları (`tools/e2e_*`) hariçtir: onlar operatörün makinesinde değil, bizim konsolumuzda
 çalışır ve pencereleri zaten görünürdür.
 """

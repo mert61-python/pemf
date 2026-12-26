@@ -24,7 +24,7 @@
 `Desktop\PEMF` kopyası silindi. Donanım: NUCLEO-F429ZI (STM32F429ZITx), yazılım DDS
 **7 kanal** + PB1'den ESP'lere donanım faz senkron darbesi.
 Masaüstüne temiz bir kopya çıkarmak için (derleme artığı TAŞIMAZ, protokol aşamasını
-DOĞRULAR): `python scripts/stm_workspace_kopyala.py`.
+DOĞRULAR): `python tools/dev/stm_workspace_kopyala.py`.
 
 ## CubeIDE'de açma / derleme
 
@@ -48,8 +48,8 @@ DOĞRULAR): `python scripts/stm_workspace_kopyala.py`.
    (v2.4 → v2.5: açılışta I2C hat kurtarması — yazılım reset'inden sonra MLX90393 kaybolmaz; protokol / paket aynı).
    (`DDS v2.3` basan kart ESKİ imajdır — 120 ya da 121 baytlık olabilir, banner'dan ayırt edilemez; kesin karar `proto=` / `pkt=`.)
    ⚠️ **`5-ch` görüyorsanız ESKİ ikili yüklenmiştir** — Clean → Build → Debug tekrar.
-   Hızlı kontrol: `python scripts/stm_firmware_kimligi.py`.
-   Derleme CubeIDE'siz de doğrulanabilir: `python scripts/firmware_derle.py`.
+   Hızlı kontrol: `python tools/dev/stm_firmware_kimligi.py`.
+   Derleme CubeIDE'siz de doğrulanabilir: `python tools/build/firmware_derle.py`.
 
 ## ⚠️⚠️ ASLA KALDIRMAYIN — `g_printf_float_zorla`
 
@@ -79,7 +79,7 @@ ve yeniden import / ayar sıfırlama / başka makinede derleme ile **sessizce ka
 Kaynaktaki başvuru her IDE ve her makinede taşınır.
 
 Kapılar: `tests/test_stm_printf_float_kapisi.py` (kaynak + belirti) ve
-`scripts/firmware_derle.py` (bağlanan ELF'te `nm` ile sembolü ARAR, yoksa derleme DÜŞER).
+`tools/build/firmware_derle.py` (bağlanan ELF'te `nm` ile sembolü ARAR, yoksa derleme DÜŞER).
 ⚠️ Derleme betiğine `-u _printf_float` **EKLENMEZ** — eklerse kendi bayrağını doğrular,
 CubeIDE'nin ürettiği ikiliyi ölçmez.
 

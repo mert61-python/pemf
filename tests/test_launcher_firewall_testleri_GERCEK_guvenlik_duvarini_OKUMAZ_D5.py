@@ -8,7 +8,7 @@ ARIZA (ölçüldü, 2026-10-27): `launcher/core/src/firewall.rs` `durum_asla_PAN
 tablosu test sonucunu belirliyordu). Düzeltme: fail-open sözleşmesi saf yorumlayıcıda (`durum_yorumla`) ve PowerShell'i BAŞLATAMAYAN
 program adıyla (`durum_kos("<olmayan>", …)`) ölçülür; betiğin kendisi yalnız `mod golge`de GÖLGE NetSecurity ile koşar.
 
-KAPI (Rust kaynağı `scripts.i18n.cikar._rust_soy(…, dizge_bosalt=True)` ile soyulur — yorumlar VE dizge içerikleri boşluklanır; böylece
+KAPI (Rust kaynağı `tools.i18n.cikar._rust_soy(…, dizge_bosalt=True)` ile soyulur — yorumlar VE dizge içerikleri boşluklanır; böylece
 iddia metnindeki `durum_icin(…)` dizgesi çağrı sayılmaz, yoruma alınmış çağrı da sayılmaz):
   * `mod tests` bölgesinde `durum(` / `durum_icin(` ÇAĞRISI yalnız `#[cfg(not(windows))]` testlerinde olabilir (orada PowerShell'e gitmez);
   * `durum_kos(` çağrısının program argümanı `powershell` / `pwsh` OLAMAZ (ham metinde, yorum dışı);
@@ -25,7 +25,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import cikar  # noqa: E402
+from tools.i18n import cikar  # noqa: E402
 
 FIREWALL_RS = KOK / "launcher" / "core" / "src" / "firewall.rs"
 

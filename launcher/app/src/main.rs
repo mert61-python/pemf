@@ -1705,7 +1705,7 @@ async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::p
         // yükseltemez; client ise UAC isteyebilir.
         // ⚠️ HATA YUTULUR: kullanıcı UAC'yi reddederse kaldırma NORMAL devam eder — yetim bir
         // firewall kuralı, kaldırmayı düşürmeyi haklı çıkarmaz. Tam temizlik için
-        // `scripts/pemf_teardown.ps1` zaten var.
+        // `backend/server/scripts/pemf_teardown.ps1` zaten var.
         // DEV-D5.b: temizliğin ÇIKIŞ KODU da günlüğe yazılır (kodlu sarmalayıcı; eskiden yalnız UAC reddi görülüyordu).
         // Sonuç yine YUTULUR — kaldırma her durumda sürer.
         // SON-A1.53: yalnız BU launcher'ın exe'sinin (aynı kök) adlı kuralları + yetim kurallar silinir — servis kurulumunun aynı

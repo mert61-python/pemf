@@ -28,7 +28,7 @@ from test_TE7_pdf_seans_raporu_hasta_bobin_surum_sure import (  # noqa: F401
 )
 
 ALT = {
-    # Teknoloji adı İngilizce açılımıyla PARANTEZDE (i18n/terimler.json istisnası + Y163: "PEMF açılımı … TR metinde de aynen") — cümlenin
+    # Teknoloji adı İngilizce açılımıyla PARANTEZDE (tools/i18n/terimler.json istisnası + Y163: "PEMF açılımı … TR metinde de aynen") — cümlenin
     # kendisi rapor dilinde; Türkçe çeviri ("Darbeli Elektromanyetik Alan") sahibin kararına ([SAHİBE] S-d3).
     "tr": "PEMF (Pulsed Electromagnetic Field Therapy) — Veteriner Uygulaması",
     "en": "PEMF (Pulsed Electromagnetic Field Therapy) — Veterinary Application",

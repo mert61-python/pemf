@@ -44,7 +44,7 @@ _GIRISLER = {
     "ai_service": (_KOK / "ai_service" / "app.py", "onnxruntime"),
     "ai_hub": (_KOK / "ai_hub" / "__init__.py", None),
 }
-_SPEC = _KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+_SPEC = _KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 # Frozen'da metadata'sı ŞART olan paketler: kodu bundle'a giriyor ama çalışma anında
 # `importlib.metadata.version()` ile sorgulanıyor (ya da bir bağımlısı sorguluyor).

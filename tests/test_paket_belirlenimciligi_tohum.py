@@ -53,7 +53,7 @@ def _derle(tohum: str) -> str:
 
 def test_KRITIK_build_betigi_PYTHONHASHSEED_i_SABITLER():
     """Kapinin kendisi. Bu satir kalkarsa her yayin kliniklere gereksiz 1,4 GB indirir."""
-    betik = (_KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8", errors="replace")
+    betik = (_KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8", errors="replace")
     assert '$env:PYTHONHASHSEED   = "0"' in betik or '$env:PYTHONHASHSEED = "0"' in betik, (
         "build_backend_exe.ps1 PYTHONHASHSEED'i sabitlemiyor → base_library.zip her build'de "
         "farkli cikar → base-deps.zip sha'si bosuna degisir → her klinik 1,4 GB yeniden indirir"

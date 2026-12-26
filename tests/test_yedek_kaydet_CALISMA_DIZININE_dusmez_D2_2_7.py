@@ -6,7 +6,7 @@ yazılıp "oluşturuldu ve doğrulandı" denmez. [KARAR — önerilen seçenek]
 hesabında (`systemprofile` — NSSM LocalSystem kurulumu, A-11) dosya `Path.cwd()`e düşüyor: launcher backend'i `<kurulum>\\runtime\\
 PEMF_Backend` çalışma diziniyle başlatır (`launcher/core/src/backend.rs:470-474`), runtime güncellemesi o dizini `runtime.old`a taşıyıp
 sağlık kapısından sonra SİLER (`install.rs:517-520`), kaldırma `remove_install` kökü siler (`install.rs:1376-1382`); NSSM'de çalışma dizini
-`AppDirectory` (= exe/kurulum dizini, `scripts/setup_services.ps1:408`). Yanıt 200 `dogrulandi=True`, arayüz tostu "Yedek oluşturuldu ve
+`AppDirectory` (= exe/kurulum dizini, `backend/server/scripts/setup_services.ps1:408`). Yanıt 200 `dogrulandi=True`, arayüz tostu "Yedek oluşturuldu ve
 doğrulandı: …\\runtime\\PEMF_Backend\\pemf-vet-yedek-….pemfbak" — operatör yedeği olduğunu sanır, ilk güncellemede yedek yok olur.
 
 ÖNERİLEN (a): masaüstü bulunamazsa `%PUBLIC%\\Desktop` (Ortak Masaüstü — oturum açan her kullanıcının masaüstünde görünür; güncelleme /

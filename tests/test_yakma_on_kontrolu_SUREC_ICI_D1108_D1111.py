@@ -8,7 +8,7 @@
     veren ya da asılı bir backend bobin sürerken yakmaya izin veriliyordu. Yakma MCU'yu resetler — bobinler ANİDEN durur.
   * D1.111 orkestratör notu: backend'in KENDİ açılış yakması `server.run()`'dan ÖNCE koşar; HTTP ön kontrolü port doğru
     olsa bile ANLAMSIZ (kendine bağlanamaz → "kapalı → güvenli"; ya da o portta BAŞKA süreç cevap verir). Kontrol süreç
-    içi seans/bobin durumunu okumalı. HTTP ayrımı yalnız AYRI süreçteki CLI (`scripts/stm_yak.py`) içindir ve orada yalnız
+    içi seans/bobin durumunu okumalı. HTTP ayrımı yalnız AYRI süreçteki CLI (`tools/dev/stm_yak.py`) içindir ve orada yalnız
     BAĞLANTI REDDİ "kapalı" sayılır.
   * B-10.30: `if not guvenli` (DONANIM_MESGUL) dalı davranış kapısına bağlı değildi.
 

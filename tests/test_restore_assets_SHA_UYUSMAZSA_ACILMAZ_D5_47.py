@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5.47 (B-10.76) — `scripts/restore_assets.ps1`'in İKİ SHA256 doğrulaması (profil zip'i, base-deps) DAVRANIŞLA kapılı.
+"""D5.47 (B-10.76) — `tools/release/restore_assets.ps1`'in İKİ SHA256 doğrulaması (profil zip'i, base-deps) DAVRANIŞLA kapılı.
 
 ARIZA (kör kapı, ölçüldü): betikte üç SHA denetimi var — profil zip'i (`home/vet/research.zip`), model parçası
 (`research-2.zip`, D4.16) ve çekirdek modelin geldiği `base-deps.zip`. Yalnız parça denetimi davranışla ölçülüyordu; profil ve
@@ -29,7 +29,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "restore_assets.ps1"
+BETIK = KOK / "tools" / "release" / "restore_assets.ps1"
 MANIFEST_URL = "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.8.0/manifest.json"
 PWSH = shutil.which("pwsh")
 

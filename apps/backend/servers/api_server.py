@@ -6069,7 +6069,7 @@ def _hardware_simulation_loop():
          (`STM_COIL_IDS` / `ESP_COIL_IDS`); 2026-09-10'da bobin 6-7 ESP'den STM'e taşındı
          ve bu döngü onu hiç görmedi. Aynı kural iki yerde = sessiz ayrışma.
       2. **HER bobine `objectTemp` uyduruyordu.** STM protokolünde SICAKLIK ALANI YOK
-         (`tools/stm32_simulator.py`: 121 baytlık pakette sıcaklık yok); backend'de
+         (`tools/dev/stm32_simulator.py`: 121 baytlık pakette sıcaklık yok); backend'de
          `objectTemp` YALNIZ MQTT yükünden gelir (`payload.get("object_temp")`). Yani
          STM'deki bobinler gerçekte HİÇ sıcaklık bildirmez. Sim onları bildiriyor gibi
          gösterince arayüzdeki "bu bobinde sıcaklık ölçümü yok — otomatik termal durdurma

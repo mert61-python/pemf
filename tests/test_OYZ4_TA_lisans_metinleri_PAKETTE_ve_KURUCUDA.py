@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
+MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 TAURI_CONF = KOK / "launcher" / "app" / "tauri.conf.json"
 LISANSLAR = ("THIRD_PARTY_LICENSES.md", "licenses/GPL-3.0.txt", "licenses/LGPL-2.1.txt", "licenses/LGPL-3.0.txt")
 
@@ -92,7 +92,7 @@ def test_KRITIK_paketleme_dogrulamasi_lisans_kapisini_RAPORLAR(paket):
 def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_path):
     """Kaynak depoda bir lisans dosyası eksikse (ör. `licenses/` silindi) paket ÜRETİLMEZ — sessizce metinsiz paket yayınlanmasın."""
     sahte_kok = tmp_path / "kok"
-    (sahte_kok / "build_tools").mkdir(parents=True)
+    (sahte_kok / "tools" / "build").mkdir(parents=True)
     # OF1 b: make_base_zip yakıcı modülünü (stm32prog_paket + sabit liste) da içe aktarır · OF1c: açık lisanslı st-flash (stlink_paket)
     for ad in (
         "make_base_zip.py",
@@ -103,9 +103,9 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
         "stlink_dosyalari.json",
         "stlink_LICENSE.md",
     ):
-        shutil.copy2(KOK / "build_tools" / ad, sahte_kok / "build_tools" / ad)
+        shutil.copy2(KOK / "tools" / "build" / ad, sahte_kok / "tools" / "build" / ad)
     # C0 (istem 91): make_base_zip korumalı paket adını paket sözleşmesinden okur (tablo + depo kökü işareti de gerekir)
-    for rel in ("build_tools/paket_sozlesmesi.py", "apps/backend/utils/paket_yollari.py", "pyproject.toml"):
+    for rel in ("tools/build/paket_sozlesmesi.py", "apps/backend/utils/paket_yollari.py", "pyproject.toml"):
         (sahte_kok / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / rel, sahte_kok / rel)
     shutil.copy2(KOK / "THIRD_PARTY_LICENSES.md", sahte_kok / "THIRD_PARTY_LICENSES.md")
@@ -113,7 +113,7 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
     for ad in ("GPL-3.0.txt", "LGPL-3.0.txt"):  # LGPL-2.1 (soxr, zeroconf) EKSİK
         shutil.copy2(KOK / "licenses" / ad, sahte_kok / "licenses" / ad)
     cikti = tmp_path / "cikti"
-    r = _paketle(sahte_kok / "build_tools" / "make_base_zip.py", _sahte_dist(tmp_path), cikti)
+    r = _paketle(sahte_kok / "tools" / "build" / "make_base_zip.py", _sahte_dist(tmp_path), cikti)
     assert r.returncode != 0, "lisans metni eksikken paketleme GEÇTİ"
     cikis = r.stdout + r.stderr
     # Eylem söyleyen ileti (çöküş izi değil): hangi dosya eksik + nasıl üretilir; zip yazımına hiç başlanmaz (geçici dosya da yok).

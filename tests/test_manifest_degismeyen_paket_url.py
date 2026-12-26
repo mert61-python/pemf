@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 r"""Paket İÇERİĞİ değişmediyse manifest URL'si YENİ ETİKETE TAŞINMAMALI (sessiz 404).
 
-DENETİM BULGUSU (2026-08-17). `scripts/make_manifest.py` diskte bulduğu HER paket için URL'yi
+DENETİM BULGUSU (2026-08-17). `tools/release/make_manifest.py` diskte bulduğu HER paket için URL'yi
 `--tag`'ten yeniden kuruyor:
 
     entry = {"url": f"{base_url}/{name}", "sha256": sha256(path), ...}
@@ -44,7 +44,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-BETIK = KOK / "scripts" / "make_manifest.py"
+BETIK = KOK / "tools" / "release" / "make_manifest.py"
 PY = sys.executable
 
 

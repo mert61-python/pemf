@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """C1 (istem 91 · Y365 · Y366-4 · PLAN-C §e "kilit değişince yeniden üretme") — ÇEVRİMDIŞI PAKET BAYAT KAPISI.
 
-Paket adı dört hash'li kilidin birleşik SHA'sının ilk 8 hanesini taşır (`tools/python/kilit_hashle.py kilitsha8`). Kilit değişip paket
+Paket adı Python + npm + cargo kilitlerinin birleşik SHA'sının ilk 8 hanesini taşır (`tools/python/kilit_hashle.py kilitsha8`). Kilit değişip paket
 yeniden üretilmezse internetsiz kurulum ESKİ paketle `kur.ps1`'de "BAYAT" diye durur — bunu yayından ÖNCE yakala. Güncel kilitsha8'in
 paketi şu yerlerden birinde olmalı:
   (a) yerel: `<dizin>\\<kilitsha8>\\paket.json` ya da `<dizin>\\pemf-cevrimdisi-<kilitsha8>-p*.zip` (SSD `E:\\PEMF-cevrimdisi`, PEMF_CEVRIMDISI_KAYNAK)

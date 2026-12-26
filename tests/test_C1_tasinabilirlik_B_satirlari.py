@@ -1,7 +1,7 @@
 """C1 (istem 91 · PLAN-C §d C1 "B §d 13 satır") — makineye özel / depo dışına bağlı çalışan araç satırları (yeni uçta yeniden ölçüldü).
 
-#1  scripts/i18n/ortak.py TR tabanı `~/Desktop/DENETIM/…` → PEMF_I18N_TABAN > KÖK\\DENETIM (Y355 tek kök; worktree KÖK\\is\\<ad>) > Masaüstü
-#2–4 build_tools/gui.code-workspace (ölü conda yolu, kullanıcı adı) — zaten silinmişti; geri gelmesin
+#1  tools/i18n/ortak.py TR tabanı `~/Desktop/DENETIM/…` → PEMF_I18N_TABAN > KÖK\\DENETIM (Y355 tek kök; worktree KÖK\\is\\<ad>) > Masaüstü
+#2–4 tools/build/gui.code-workspace (ölü conda yolu, kullanıcı adı) — zaten silinmişti; geri gelmesin
 #5  pre-commit CHANGELOG kancası PATH'teki python'a SESSİZ düşüyordu → tek çözücü, bulunamazsa DÜŞER (CI'da setup-python)
 #6  bootstrap.ps1 Python yoksa uyarı + exit 0 → EYLEM + exit 1 (tests/test_C1_tasinabilirlik_KUR_TEST.py)
 #7–9 build_backend_exe.ps1 ölü myenv adayları · #11 build_installer.ps1 ölü adaylar + PATH python · #13 install_backend_service.ps1 ölü C:\\PEMF_BUILD
@@ -33,7 +33,7 @@ def _ps1(goreli: str) -> str:
 # ---------------------------------------------------------------- #1 TR tabanı
 @pytest.fixture
 def ortak():
-    tanim = importlib.util.spec_from_file_location("_c1_i18n_ortak", KOK / "scripts" / "i18n" / "ortak.py")
+    tanim = importlib.util.spec_from_file_location("_c1_i18n_ortak", KOK / "tools" / "i18n" / "ortak.py")
     m = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(m)
     return m
@@ -65,7 +65,7 @@ def test_1_TR_tabani_sirasi(ortak, tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- #2–4
 def test_2_4_olu_conda_calisma_alani_geri_gelmez():
-    assert not (KOK / "build_tools" / "gui.code-workspace").exists()
+    assert not (KOK / "tools" / "build" / "gui.code-workspace").exists()
     r = subprocess.run(
         ["git", "-C", str(KOK), "grep", "-l", "-I", "-F", r".conda\envs\gui\python.exe", "--", ".", ":!docs"],
         capture_output=True,
@@ -108,8 +108,8 @@ def test_5_kanca_tek_cozucu_sessiz_dusus_yok(tmp_path):
         capraz.atla("bash (Git Bash) yok — pre-commit kancası bash -c ile koşar")  # ZORUNLU kipte DÜŞER (D5-F)
     kanca = _kanca()
     depo = tmp_path / "is" / "x" / "guii"
-    (depo / "scripts").mkdir(parents=True)
-    (depo / "scripts" / "check_changelog_surum.py").write_text(
+    (depo / "tools" / "ci").mkdir(parents=True)
+    (depo / "tools" / "ci" / "check_changelog_surum.py").write_text(
         "import sys; print('KANCA', sys.executable)", encoding="utf-8"
     )
     sahte_bin = tmp_path / "bin"
@@ -139,7 +139,7 @@ def test_5_kanca_tek_cozucu_sessiz_dusus_yok(tmp_path):
 
 # ---------------------------------------------------------------- #7–9 · #11 · #13 · #12 (statik; mutant = eski satır geri gelir)
 def test_7_9_build_backend_exe_olu_myenv_yok_PEMF_PYTHON_ve_EYLEM():
-    s = _ps1("scripts/build_backend_exe.ps1")
+    s = _ps1("tools/build/build_backend_exe.ps1")
     blok = s[s.index("# --- 1. Yorumlayıcı seç") : s.index("Info \"Yorumlayıcı: $PY\"")]
     assert "myenv" not in blok.split("\n", 2)[2], "ölü myenv adayı geri geldi"
     assert "if ($env:PEMF_PYTHON) { $cands += $env:PEMF_PYTHON }" in blok
@@ -147,7 +147,7 @@ def test_7_9_build_backend_exe_olu_myenv_yok_PEMF_PYTHON_ve_EYLEM():
 
 
 def test_11_build_installer_olu_aday_ve_PATH_python_yok():
-    s = _ps1("build_tools/build_installer.ps1")
+    s = _ps1("tools/build/build_installer.ps1")
     blok = s[s.index("$PythonCandidates = @()") : s.index("$env:PYTHONNOUSERSITE")]
     blok = "\n".join(x for x in blok.splitlines() if not x.lstrip().startswith("#")) + "\n"
     for olu in ("build_envs", 'myenv\\Scripts\\python.exe"),', '    "python"\n'):
@@ -156,13 +156,13 @@ def test_11_build_installer_olu_aday_ve_PATH_python_yok():
 
 
 def test_13_install_backend_service_olu_C_PEMF_BUILD_adayi_yok():
-    s = _ps1("scripts/install_backend_service.ps1")
+    s = _ps1("backend/server/scripts/install_backend_service.ps1")
     (satir,) = [x for x in s.splitlines() if x.startswith("$ExePath     = @(")]
     assert "C:\\PEMF_BUILD" not in satir and "$GuiRoot\\PEMF_BUILD\\dist\\PEMF_Backend\\PEMF_Backend.exe" in satir
 
 
 def test_12_build_apk_kisa_kok_ortamdan_varsayilan_C_pb():
-    s = _ps1("build_tools/build_apk.ps1")
+    s = _ps1("tools/build/build_apk.ps1")
     assert '[string]$ShortDir = $(if ($env:PEMF_APK_KISA_DIZIN) { $env:PEMF_APK_KISA_DIZIN } else { "C:\\pb" }),' in s
 
 
@@ -170,7 +170,7 @@ def test_12_build_apk_kisa_kok_ortamdan_varsayilan_C_pb():
 def test_12_build_apk_parametre_ifadesi_PS51de_degerlenir(tmp_path):
     if not shutil.which("powershell.exe"):
         capraz.atla("Windows PowerShell 5.1 yok")
-    s = _ps1("build_tools/build_apk.ps1")
+    s = _ps1("tools/build/build_apk.ps1")
     param = s[s.index("param(") : s.index(")\n", s.index("[switch]$RemoveScratch")) + 2]
     surucu = tmp_path / "p.ps1"
     surucu.write_text(param + "\nWrite-Output \"KISA=$ShortDir\"\n", encoding="utf-8-sig")

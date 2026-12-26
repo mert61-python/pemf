@@ -200,7 +200,7 @@ def test_KRITIK_FT1_uretici_ADI_yukleyici_ADIYLA_AYNI():
 
     sys.path.insert(0, KOK)
     from ai_hub.odak import alan
-    from tools import odak_frekans_tablosu as ft
+    from tools.dev import odak_frekans_tablosu as ft
 
     assert [ft.tablo_adi(f) for f in ft.VARSAYILAN_FREKANSLAR] == [
         alan.frekans_tablosu_adi(f) for f in alan.TABLO_FREKANSLARI
@@ -309,7 +309,7 @@ def test_KRITIK_FT1_tablolar_MODEL_PAKETLERINDE_ve_MANIFESTTE_depoda_YOK():
 
     from ai_hub.odak import alan
 
-    tanim = importlib.util.spec_from_file_location("_ft1_mmz", os.path.join(KOK, "build_tools", "make_model_zip.py"))
+    tanim = importlib.util.spec_from_file_location("_ft1_mmz", os.path.join(KOK, "tools", "build", "make_model_zip.py"))
     mmz = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(mmz)
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]

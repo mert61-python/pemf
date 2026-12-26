@@ -33,7 +33,7 @@ from pathlib import Path
 import pytest
 
 GUII = Path(__file__).resolve().parent.parent
-BETIK = GUII / "build_tools" / "make_base_zip.py"
+BETIK = GUII / "tools" / "build" / "make_base_zip.py"
 
 # `base_library.zip` içeriği — iki koşuda AYNI, yalnız SIRA farklı olacak.
 _IC_GIRDILER = {

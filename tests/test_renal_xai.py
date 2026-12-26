@@ -209,7 +209,7 @@ def test_YAPISAL_renal_pt_dagitim_karari_KAYITLI():
     """ÖLÇÜLDÜ (2026-08-26): GitHub asset sınırı 2GiB — PT'li research.zip (2.51GB) 422 ile
     reddedildi. PT bilerek LİSTEDE DEĞİL; karar+gerekçe kodda kayıtlı olmalı (sessizce
     'unutulmuş' sanılmasın). GPU-mount yolu çalışır; saha inişi launcher çoklu-zip işine bağlı."""
-    src = (KOK / "build_tools" / "make_model_zip.py").read_text(encoding="utf-8")
+    src = (KOK / "tools" / "build" / "make_model_zip.py").read_text(encoding="utf-8")
     i = src.index('"research": (')
     govde = src[i : src.index("}", i)]
     assert "v22_kmc_classictrio_kmc.pt" not in govde or "BILEREK" in govde, (

@@ -70,7 +70,7 @@ fn gercek_base_paketi_dogrulanir_ve_acilir() {
     assert_eq!(platform::current(), platform::MAC_ARM64);
 }
 
-/// `scripts/make_manifest.py` çıktısı launcher tarafından okunabiliyor mu?
+/// `tools/release/make_manifest.py` çıktısı launcher tarafından okunabiliyor mu?
 ///
 /// Üreticiyle tüketici ayrı dillerde (Python / Rust) — şema sapması ancak gerçek
 /// çıktı ayrıştırılarak yakalanır. `PEMF_MANIFEST_FILE` ile dosya verilir.

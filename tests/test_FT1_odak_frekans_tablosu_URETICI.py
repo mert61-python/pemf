@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""FT1 (istem 92 · Y418): `tools/odak_frekans_tablosu.py` — CST kaba dışa aktarımlarından frekans başına alan tablosu (FARK yöntemi).
+"""FT1 (istem 92 · Y418): `tools/dev/odak_frekans_tablosu.py` — CST kaba dışa aktarımlarından frekans başına alan tablosu (FARK yöntemi).
 
 Sentetik CST dosyaları (küçük düzgün ızgara, ürün tablosundan FARKLI kök + ölçek 0,235 + ters işaret + küresel faz): saf RL (girdapsız)
 çözümde fark SIFIR → tablo 100 Hz'le aynı; bilinen girdap farkı eklenince tablo = taban + fark / k_c; akım oranı k_I CST fazından; yazım
@@ -19,7 +19,7 @@ import pytest
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, KOK)
 
-from tools import odak_frekans_tablosu as ft  # noqa: E402
+from tools.dev import odak_frekans_tablosu as ft  # noqa: E402
 
 TKOK = np.array([-40.0, -40.0, -40.0])  # ürün tablosu ızgarası (10 mm, 9 × 9 × 9)
 CKOK = np.array([-23.0, -27.0, -21.0])  # CST kaba ızgara (10 mm, 5 × 6 × 5) — kökler ÇAKIŞMAZ
@@ -143,7 +143,7 @@ def test_KRITIK_FT1_YAZIM_belirlenimci_ve_KAYIT_girdi_SHA_komut(kur):
     u = json.loads(str(z["uretim"]))
     girdi = os.path.join(cst, "coil1_B_f107_kaba.txt")
     assert u["girdiler"]["coil1_B_f107_kaba.txt"] == hashlib.sha256(open(girdi, "rb").read()).hexdigest()
-    assert len(u["girdiler"]) == 14 and u["komut"].startswith("python tools/odak_frekans_tablosu.py --cst")
+    assert len(u["girdiler"]) == 14 and u["komut"].startswith("python tools/dev/odak_frekans_tablosu.py --cst")
     assert u["taban_sha256"] == hashlib.sha256(open(taban, "rb").read()).hexdigest() and len(u["arac_sha256"]) == 64
     assert str(z["kimlik"]) == u["kimlik"] and len(u["kimlik"]) == 16 and z["B"].dtype == np.float16
 

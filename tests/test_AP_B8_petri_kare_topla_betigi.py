@@ -18,7 +18,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 @pytest.fixture()
 def betik():
-    spec = importlib.util.spec_from_file_location("petri_kare_topla", KOK / "scripts" / "petri_kare_topla.py")
+    spec = importlib.util.spec_from_file_location("petri_kare_topla", KOK / "tools" / "dev" / "petri_kare_topla.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

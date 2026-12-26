@@ -93,11 +93,11 @@ def test_main_yayin_KIRMIZI_gelistirme_UYARI(kp, sha8, tmp_path, capsys, monkeyp
 
 
 def test_yayin_betigi_0e_manifestten_ONCE_ve_sozlesmede(kp):
-    s = (KOK / "scripts" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
+    s = (KOK / "tools" / "release" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
     kapi = s.index("tools\\ci\\cevrimdisi_paket_kapisi.py') --kip yayin")
     assert s.index("tools\\ci\\paket_yol_tabani.py') denetle") < kapi < s.index("# --- 1) MANIFEST ---")
     assert "throw \"Cevrimdisi kurulum paketi BAYAT" in s[kapi : kapi + 400]
-    soz = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
     assert any("cevrimdisi_paket_kapisi.py --kip yayin" in x for x in soz["on_denetim"])
 
 

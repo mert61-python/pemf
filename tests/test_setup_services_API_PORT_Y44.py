@@ -27,7 +27,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-SETUP = KOK / "scripts" / "setup_services.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 _PWSH = shutil.which("pwsh")
 
 pytestmark = [
@@ -144,7 +144,7 @@ switch ($Senaryo) {
         foreach ($x in $dilim) { Denetle $x }
         . Yukle @('Test-PemfApiPortDegeri', 'Get-PemfProfilEnvDosyasi', 'Read-PemfProfilEnv')
         $AppDir = Join-Path $Kok 'app'; $Mode = 'device'
-        $blok = Join-Path $Kok 'scripts\on_dogrulama.ps1'
+        $blok = Join-Path $Kok 'backend\server\scripts\on_dogrulama.ps1'
         Set-Content -LiteralPath $blok -Value (($dilim | ForEach-Object { $_.Extent.Text }) -join "`n") -Encoding UTF8
         # Dot-source edilen dosyadaki `exit N` yalnız o dosyayı bitirir ve $LASTEXITCODE'u N yapar (gerçek betikte
         # `-File` ile koşulduğunda kurulumun TAMAMI N ile biter) — ölçüldü 2026-10-03.
@@ -161,7 +161,7 @@ exit 0
 def _kos(tmp_path: Path, senaryo: str, girdi=None) -> tuple[subprocess.CompletedProcess, object]:
     aparat = tmp_path / "aparat.ps1"
     aparat.write_text(_APARAT, encoding="utf-8-sig")
-    (tmp_path / "kok" / "scripts").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "kok" / "backend" / "server" / "scripts").mkdir(parents=True, exist_ok=True)
     gp = tmp_path / "girdi.json"
     gp.write_text(json.dumps(girdi if girdi is not None else [], ensure_ascii=False), encoding="utf-8")
     cikti = tmp_path / "cikti.json"

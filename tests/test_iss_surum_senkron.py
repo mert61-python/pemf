@@ -5,7 +5,7 @@
 ===============================================================================
 ÖLÇÜLEN DURUM (2026-09-13)
 ===============================================================================
-`build_tools/PEMF_Backend_Setup.iss` → `MyAppVersion "1.9.33"`
+`tools/build/PEMF_Backend_Setup.iss` → `MyAppVersion "1.9.33"`
 `guii/VERSION`                       → `1.9.50`
 **17 sürüm sessizce ayrışmıştı.**
 
@@ -44,7 +44,7 @@ if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
 VERSION_DOSYASI = KOK / "VERSION"
-ISS = KOK / "build_tools" / "PEMF_Backend_Setup.iss"
+ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 #: `#define MyAppVersion   "1.9.50"` — satır başında (yorum `;` ile başlar, elenir).
 _DEFINE = re.compile(r'^\s*#define\s+MyAppVersion\s+"([^"]+)"\s*$')
@@ -111,7 +111,7 @@ def test_build_installer_HALA_senkronluyor():
 
     MUTASYON: `build_installer.ps1`den `Sync-ReleaseVersion` çağrısını sil → KIRMIZI.
     """
-    betik = (KOK / "build_tools" / "build_installer.ps1").read_text(encoding="utf-8", errors="replace")
+    betik = (KOK / "tools" / "build" / "build_installer.ps1").read_text(encoding="utf-8", errors="replace")
     assert "Sync-ReleaseVersion -Version" in betik, (
         "build_installer.ps1 artik .iss surumunu VERSION'dan yazmiyor -> iki koridor da korumasiz"
     )

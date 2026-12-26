@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YS1j → YS1l (GitHub windows-latest): `scripts/ci_temp_acl.py` ACL benzetimlerinin ("başka hesabın kilidi") ÖLÇÜLEBİLDİĞİ bir TEMP
+"""YS1j → YS1l (GitHub windows-latest): `tools/ci/ci_temp_acl.py` ACL benzetimlerinin ("başka hesabın kilidi") ÖLÇÜLEBİLDİĞİ bir TEMP
 sağlar. YS1l tanısı (uç 21b5be65): koşucunun profil TEMP'inde `icacls /inheritance:r` kalıtımlı ACE'leri SİLMİYOR (açık ACE'ye
 çeviriyor) → kilitten sonra süreç hesabı erişimini korur; 19 kırmızı + 3 hata. YS1j'nin ACE-bayrağı sondası bunu göremedi
 (`GetNamedSecurityInfoW` `ID`'yi ebeveynle karşılaştırıp HESAPLAR) — ölçüm artık İŞLEVSEL.
@@ -23,7 +23,7 @@ import pytest
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "ci_temp_acl.py"
+BETIK = KOK / "tools" / "ci" / "ci_temp_acl.py"
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="NTFS ACL (icacls) yalnız Windows")
 
@@ -243,7 +243,7 @@ def test_KRITIK_CI_TEMP_olaganlastirma_PYTESTTEN_ONCE_kosar_YS1j():
         "backend-parca"
     ]
     adimlar = [str(a.get("run", "")) for a in is_["steps"]]
-    acl = [i for i, r in enumerate(adimlar) if r.strip().startswith("python scripts/ci_temp_acl.py")]
+    acl = [i for i, r in enumerate(adimlar) if r.strip().startswith("python tools/ci/ci_temp_acl.py")]
     pt = [
         i for i, r in enumerate(adimlar) if "ci_kisitli_belirtec.py pytest" in r or "ci_junit_birlestir.py toplama" in r
     ]

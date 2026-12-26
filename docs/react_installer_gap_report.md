@@ -4,8 +4,8 @@ Tarih: 2026-06-04 · **Durum: ⚠️ TARİHÇE — ana bulgu KAPANDI**
 
 > **DURUM NOTU (2026-09-13, ölçüldü).** Bu raporun 1 numaralı kök nedeni
 > ("`build_installer.ps1` React web export adımını çalıştırmıyor") artık GEÇERLİ DEĞİL:
-> `build_tools/build_installer.ps1:242` "React Frontend Web Export" adımını taşıyor ve
-> `scripts/build_backend_exe.ps1` aynı deseni tekrarlıyor (`expo export` → `frontend\dist`).
+> `tools/build/build_installer.ps1:242` "React Frontend Web Export" adımını taşıyor ve
+> `tools/build/build_backend_exe.ps1` aynı deseni tekrarlıyor (`expo export` → `frontend\dist`).
 > Ayrıca mimari o tarihten sonra **PyQt GUI'den headless backend + Tauri launcher'a** geçti;
 > raporun DEMA/iframe ve `APPDATA\PEMF_GUI\frontend_dist` anlatımları o eski yapıya aittir.
 >
@@ -15,7 +15,7 @@ Tarih: 2026-06-04 · **Durum: ⚠️ TARİHÇE — ana bulgu KAPANDI**
 
 ## Kapsam
 
-Bu rapor `build_tools\build_installer.ps1` ile uretilen setup kurulduktan sonra React tarafinda gorulen eksikleri inceler:
+Bu rapor `tools\build\build_installer.ps1` ile uretilen setup kurulduktan sonra React tarafinda gorulen eksikleri inceler:
 
 - Akilli Teshis / AI modulleri
 - Fotograf yukleme ile analiz
@@ -38,7 +38,7 @@ En kritik kok nedenler:
 
 ### 1. Installer React build almiyor
 
-`build_tools\build_installer.ps1` PyInstaller ve Inno Setup calistiriyor, fakat `frontend` icin `npm run typecheck`, `npx expo export --platform web` veya `frontend\dist` temizleme/dogrulama adimi yok.
+`tools\build\build_installer.ps1` PyInstaller ve Inno Setup calistiriyor, fakat `frontend` icin `npm run typecheck`, `npx expo export --platform web` veya `frontend\dist` temizleme/dogrulama adimi yok.
 
 Sonuc: Setup, mevcut `frontend\dist` klasorunu oldugu gibi paketliyor.
 
@@ -122,7 +122,7 @@ Kaynakta bu akisa karsi koruma eklendi; ancak kurulu uygulamanin calistirdigi JS
 
 ### A. Build pipeline duzeltmesi
 
-`build_tools\build_installer.ps1` icine PyInstaller'dan once zorunlu React export adimi eklenmeli:
+`tools\build\build_installer.ps1` icine PyInstaller'dan once zorunlu React export adimi eklenmeli:
 
 1. `frontend\dist` temizle.
 2. `npm ci` veya mevcut lock'a gore dependency dogrula.

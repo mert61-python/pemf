@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""SAHTE HashiCorp Vault HTTP ucu — `scripts/vault_emanet.py` kapıları için (D2.14 · D2.E05 · A-84 · Y86).
+"""SAHTE HashiCorp Vault HTTP ucu — `tools/dev/vault_emanet.py` kapıları için (D2.14 · D2.E05 · A-84 · Y86).
 
 Gerçek Vault YOK (`vault.exe` indirmek yasak); yalnız betiğin kullandığı KV v2 / sys / token yolları. Loopback'te işletim
 sisteminin verdiği RASTGELE yüksek portta dinler; yasaklı portlar (8000/8100/1883/5173/8177/8200) REDDEDİLİR. Her isteğin

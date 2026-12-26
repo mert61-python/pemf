@@ -129,7 +129,7 @@ def _cozulen_veri_yollari(kokler: dict, veri_dizini: Path | None) -> dict:
 
 def _guncellemenin_degistirdigi_kokler(kurulum: Path) -> list[Path]:
     """Güncelleme `runtime`ı takaslar (`runtime.new` → `runtime`, eski `runtime.old`); paket kökleri onun içinde."""
-    paket = KOK / "build_tools" / "make_base_zip.py"
+    paket = KOK / "tools" / "build" / "make_base_zip.py"
     runtime = kurulum / "runtime"
     kokler = [runtime, kurulum / "runtime.new", kurulum / "runtime.old", kurulum / "cache"]
     kokler += [runtime / k for k in _liste_degeri(paket, "APP_ROOTS")]
@@ -196,7 +196,12 @@ def test_KRITIK_hotspot_json_yolu_GERCEKTEN_ProgramData_altina_cozulur_kurulum_k
     betik.write_text(_HOTSPOT_YOLU, encoding="utf-8-sig", newline="\n")
     ortam = {k: v for k, v in os.environ.items() if not k.startswith("PEMF_")}
     ortam.update({k: str(v) for k, v in kokler.items() if k != "KURULUM"})
-    ortam.update({"ProgramData": str(kokler["PROGRAMDATA"]), "KRD1_PS1": str(KOK / "scripts" / "start_hotspot.ps1")})
+    ortam.update(
+        {
+            "ProgramData": str(kokler["PROGRAMDATA"]),
+            "KRD1_PS1": str(KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"),
+        }
+    )
     kabuk = shutil.which("pwsh") or shutil.which("powershell")
     r = subprocess.run(
         [kabuk, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(betik)],

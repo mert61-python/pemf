@@ -73,7 +73,10 @@ def test_KRITIK_AYNA_projesi_ve_senkron_betigi_KALKTI():
     assert not (KOK / "firmware" / "stm32_pemf_unipolar").exists(), (
         "stm32_pemf_unipolar GERI GELMIS -> tek kaynak bozuldu; kip artik maskeyle secilir"
     )
-    assert not (KOK / "scripts" / "stm_unipolar_senkronla.py").exists(), "ayna senkron betigi geri gelmis"
+    kopya = [
+        p for d in ("tools", "backend/server/scripts", "firmware") for p in (KOK / d).rglob("stm_unipolar_senkronla.py")
+    ]
+    assert not kopya, f"ayna senkron betigi geri gelmis: {kopya}"
     firmalar = sorted(p.name for p in (KOK / "firmware").iterdir() if p.is_dir())
     assert firmalar == ["esp8266_pemf_coil", "esps3_pemf_coil", "stm32_pemf"], (
         f"firmware/ icerigi {firmalar} — beklenen: TEK stm klasoru + iki ESP kodu ayri"

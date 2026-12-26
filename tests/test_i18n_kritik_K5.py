@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """K-5 · GÜVENLİK METİNLERİ (T11) + BAYRAK (T4).
 
-  * `i18n/kritik-anahtarlar.json`'daki HER anahtar kendi yüzeyinin kataloğunda iki dilde DOLU; ACİL DURDUR düğme metninin İngilizcesi
+  * `tools/i18n/kritik-anahtarlar.json`'daki HER anahtar kendi yüzeyinin kataloğunda iki dilde DOLU; ACİL DURDUR düğme metninin İngilizcesi
     "EMERGENCY STOP" içerir.
   * Arayüzün çeviriden BAĞIMSIZ yedeği (`apps/ui/src/i18n/kritik.ts::KRITIK_YEDEK`) kataloğun AYNISI (iki dil, birebir) ve listedeki her
     arayüz anahtarını içerir — katalog bozuk / anahtar eksik / i18n başlatılamamış olsa da ACİL DURDUR etiketi boş kalmaz (Ö.4-Y8).
   * `GlobalEmergencyStop` kritik deseni kullanır (`kritikMetin` + `useKritikDil`), react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ.
-  * Bayrak tek kaynakta (`i18n/bayrak.json`) ve her yüzey onunla AYNI (`scripts/i18n/bayrak.py --denetle`); test kancası
+  * Bayrak tek kaynakta (`tools/i18n/bayrak.json`) ve her yüzey onunla AYNI (`tools/i18n/bayrak.py --denetle`); test kancası
     `__bayrakTestiAyarla` üretim kodundan ÇAĞRILMAZ.
   * Kapsam defterinde `tamam` olan dosyada listenin `bekleyen` her kritik metni ya listedeki bir anahtarın TR değeridir, ya gerekçeli muaftır
     (`kapsam.muaf_mi`), ya da `birlesikIstisna`'da (şablon / birleştirme tam cümle anahtarlarına bölündü) — parti kritik metni listeye
@@ -27,9 +27,9 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from scripts.i18n import bayrak, kapsam, ortak  # noqa: E402
+from tools.i18n import bayrak, kapsam, ortak  # noqa: E402
 
-LISTE = json.loads((KOK / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
+LISTE = json.loads((KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
 KRITIK_TS = KOK / "apps" / "ui" / "src" / "i18n" / "kritik.ts"
 
 
@@ -64,7 +64,7 @@ def bekleyen_ihlalleri(liste: dict, defter: dict) -> list[str]:
 
 def test_K5_tamam_dosyada_bekleyen_kritik_metin_listede():
     sorun = bekleyen_ihlalleri(LISTE, kapsam.defter_oku(KOK))
-    assert not sorun, "kritik metin taşındı ama i18n/kritik-anahtarlar.json'a eklenmedi:\n" + "\n".join(sorun)
+    assert not sorun, "kritik metin taşındı ama tools/i18n/kritik-anahtarlar.json'a eklenmedi:\n" + "\n".join(sorun)
 
 
 def test_K5_KARSIT_bekleyen_denetimi_listesiz_tasimayi_YAKALAR():

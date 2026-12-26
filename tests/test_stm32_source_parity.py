@@ -1,6 +1,6 @@
 # Author: mertaygn, cglrgrkn
 """Denetim 2026-08-04 (P3): STM32 protokol sabitleri ÜÇ ayrı kaynakta ELLE kopyalanmış durumda —
-firmware/main.c (otorite), apps/backend/utils/stm32_protocol_limits.py (backend) ve tools/stm32_simulator.py
+firmware/main.c (otorite), apps/backend/utils/stm32_protocol_limits.py (backend) ve tools/dev/stm32_simulator.py
 (E2E test cihazı) — ve hiçbir derleme-zamanı ya da test-zamanı kontrolü bunları karşılaştırmıyordu.
 
 Sürüklenme GERÇEKTEN OLDU: simülatörün FREQ_MAX'ı 10 kHz'de kalmıştı, firmware ve backend ise
@@ -64,15 +64,15 @@ def test_duration_max_firmware_ile_backend_ayni(fw_src):
     assert _define_int(fw_src, "DURATION_MAX_MINUTES") == lim.DURATION_MAX_MINUTES == 9999
 
 
-# ── firmware ↔ simülatör (tools/stm32_simulator.py) ──────────────────────────
+# ── firmware ↔ simülatör (tools/dev/stm32_simulator.py) ──────────────────────────
 
 
 @pytest.fixture(scope="module")
 def sim():
     import importlib.util
 
-    p = Path(__file__).resolve().parent.parent / "tools" / "stm32_simulator.py"
-    capraz.atla_yoksa("tools/stm32_simulator.py", izlenen=True)  # D5-F: eski düz pytest.skip
+    p = Path(__file__).resolve().parent.parent / "tools" / "dev" / "stm32_simulator.py"
+    capraz.atla_yoksa("tools/dev/stm32_simulator.py", izlenen=True)  # D5-F: eski düz pytest.skip
     spec = importlib.util.spec_from_file_location("_stm32_sim", p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

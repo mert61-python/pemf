@@ -6036,8 +6036,8 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
 # Yani sütunun bilgi içeriği sıfırdı — sessiz ölümün panzehri olarak eklenen uç, kendisi kördü.
 # "Gömülü" iddiası da yanlıştı: bu modüllerin çoğunun ağırlığı profil paketlerinde (model zip'i).
 #
-# Yollar `build_tools/make_model_zip.py::PROFILLER` + `make_base_zip.py::CORE_MODELS` ile aynı
-# olmalı; sapmayı `tests/test_ai_hazirlik_envanteri.py` kilitler (frozen'da build_tools yok,
+# Yollar `tools/build/make_model_zip.py::PROFILLER` + `make_base_zip.py::CORE_MODELS` ile aynı
+# olmalı; sapmayı `tests/test_ai_hazirlik_envanteri.py` kilitler (frozen'da tools/build yok,
 # bu yüzden liste burada AÇIK yazılır — tek-kaynak sapması testle yakalanır).
 _AI_MODUL_ENVANTERI = [
     # (ad, import yolu, model göreli yolu) — model yolu None OLAMAZ (kapı testi bunu yasaklar).

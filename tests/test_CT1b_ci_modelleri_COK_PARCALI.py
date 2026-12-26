@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """CT1 b (istem 66 · Y324 · CI-STANDART #3): CI model paketi GENİŞLER — tam ağırlık ağacı (~4,2 GB) + PT ikizleri + test girdileri.
-GitHub sürüm varlığı dosya başına 2 GiB sınırlı → paket PARÇALI (`scripts/ci_modelleri.py`). Ağ YOK (indirme açıcısı sahte).
+GitHub sürüm varlığı dosya başına 2 GiB sınırlı → paket PARÇALI (`tools/ci/ci_modelleri.py`). Ağ YOK (indirme açıcısı sahte).
 
 Sözleşme: (a) `paketle` dosyaları parça sınırına (varsayılan 1900 MiB) göre parçalara böler, her dosya TEK parçada; tek dosya
 sınırı aşarsa çıkış 1; parça adı / SHA-256 / bayt listeye (`paket.parcalar`) yazılır · (b) `indir` birden çok parçayı (yerel ya da
@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_modelleri_ct1b", KOK / "scripts" / "ci_modelleri.py")
+_spec = importlib.util.spec_from_file_location("ci_modelleri_ct1b", KOK / "tools" / "ci" / "ci_modelleri.py")
 cm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cm)
 
@@ -240,7 +240,9 @@ def test_KRITIK_depodaki_liste_Y369_EM_dosyasi_TASIMAZ_ODAK_veri_dosyalari_TAM()
     """YC1 1b (Y401 · Y369): CI paketi = dalın SON model listesi — hocanın EM doz modelleri (make_model_zip `PAKET_DISI` Y369 kayıtları;
     ne `modeller/` ne modül yanı `depo/` kopyası) GİRMEZ; bütünlük listesindeki (`assets/models/ai_models_sha256.json`) BÜTÜN ODAK
     veri dosyaları (tek / çift yönlü ONNX + frekans alan tabloları) GİRER. Eski paket 26 EM girdisi taşıyor, 23 ODAK dosyası eksikti."""
-    _mspec = importlib.util.spec_from_file_location("make_model_zip_ct1b", KOK / "build_tools" / "make_model_zip.py")
+    _mspec = importlib.util.spec_from_file_location(
+        "make_model_zip_ct1b", KOK / "tools" / "build" / "make_model_zip.py"
+    )
     mmz = importlib.util.module_from_spec(_mspec)
     _mspec.loader.exec_module(mmz)
     y369 = {r for r, (_p, gerekce) in mmz.PAKET_DISI.items() if gerekce.startswith("Y369")}
@@ -263,7 +265,7 @@ def test_KRITIK_is_akisi_paket_ONBELLEGI_liste_ozetiyle_ve_ZORUNLU_kip():
     ob = re.search(r"- name: AI model paketi önbelleği\n(?:\s{8}.*\n)+", is_)
     assert ob, "model paketi önbellek adımı yok (CT1 e)"
     a = ob.group(0)
-    assert "actions/cache" in a and "hashFiles('scripts/ci_modelleri_listesi.json')" in a and "restore-keys" not in a
+    assert "actions/cache" in a and "hashFiles('tools/ci/ci_modelleri_listesi.json')" in a and "restore-keys" not in a
     assert is_.index("- name: AI model paketi önbelleği") < is_.index("- name: AI modelleri")
     adim = re.search(r"- name: AI modelleri[^\n]*\n(?:\s{8}.*\n)+", is_).group(0)
     assert "--onbellek" in adim

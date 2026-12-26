@@ -151,8 +151,8 @@ def test_baselinedaki_eser_KAYBOLMAZ(olculen):
 
 
 def _ci_paketi_eserleri() -> set:
-    """CI model paketinin (E13, `scripts/ci_modelleri_listesi.json`) depo ağacına koyduğu `ai_hub/**/*.pkl` eserleri (ai_hub göreli)."""
-    veri = json.loads((KOK / "scripts" / "ci_modelleri_listesi.json").read_text(encoding="utf-8"))
+    """CI model paketinin (E13, `tools/ci/ci_modelleri_listesi.json`) depo ağacına koyduğu `ai_hub/**/*.pkl` eserleri (ai_hub göreli)."""
+    veri = json.loads((KOK / "tools" / "ci" / "ci_modelleri_listesi.json").read_text(encoding="utf-8"))
     on = "depo/ai_hub/"
     return {d["yol"][len(on) :] for d in veri["dosyalar"] if d["yol"].startswith(on) and d["yol"].endswith(".pkl")}
 

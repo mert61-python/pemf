@@ -5,7 +5,7 @@ Manifest AYNI paketi İKİ ŞEMADA birden anlatır:
   • v2 (yeni launcher)  : `runtimes.<platform>` / `models.<profil>`
   • v1 (geriye uyum)    : `base` / `base_linux` / `base_mac` / `profiles.<profil>`
 
-`scripts/make_manifest.py` her iki yere AYNI sözlük NESNESİNİ koyar → üretimde ayrışamaz.
+`tools/release/make_manifest.py` her iki yere AYNI sözlük NESNESİNİ koyar → üretimde ayrışamaz.
 Ancak sahip notlarında "manifest ÇİFT-base gotcha'sı: sha/size İKİ yerde" diye kayıtlı bir
 tuzak var: manifest ELLE düzenlendiğinde (sürüm bumpı, tek bir asset'in yeniden yayını) biri
 güncellenip diğeri unutulabiliyor. Sonuç sinsi: v1 okuyan ESKİ istemciler bayat bir sha256

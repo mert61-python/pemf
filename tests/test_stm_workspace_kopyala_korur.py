@@ -39,7 +39,7 @@ DUZENLEME = "/* sahibin CubeIDE duzenlemesi */"
 
 def _betik():
     spec = importlib.util.spec_from_file_location(
-        "stm_workspace_kopyala_kapi", KOK / "scripts" / "stm_workspace_kopyala.py"
+        "stm_workspace_kopyala_kapi", KOK / "tools" / "dev" / "stm_workspace_kopyala.py"
     )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

@@ -66,7 +66,7 @@ def _erisilen_kok_modulleri() -> set[str]:
     import importlib.util
     from collections import deque
 
-    sp = importlib.util.spec_from_file_location("_chi_d402", KOK / "scripts" / "check_headless_imports.py")
+    sp = importlib.util.spec_from_file_location("_chi_d402", KOK / "tools" / "build" / "check_headless_imports.py")
     chi = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(chi)
     backend = (KOK / BACKEND).resolve()
@@ -133,9 +133,22 @@ def test_KRITIK_kapsam_source_URUN_KODUNA_esit():
 
 
 def test_KARSIT_KANIT_turetme_paket_disi_ve_test_dizinini_ALMAZ():
-    """Türetme `scripts`/`build_tools` (kurulum paketi ama ürün çalışma kodu değil) ve `tests`i ürün saymaz."""
+    """Türetme `tools.*` alt paketlerini (kurulum paketi ama ürün çalışma kodu değil) ve `tests`i ürün saymaz."""
     urun = urun_kumesi(_pyproject())
-    assert not {"scripts", "build_tools", "tests", "ai_hub", "__init__"} & urun, sorted(urun)
+    assert (
+        not {
+            "tools",
+            "tools.build",
+            "tools.ci",
+            "tools.dev",
+            "tools.i18n",
+            "tools.release",
+            "tests",
+            "ai_hub",
+            "__init__",
+        }
+        & urun
+    ), sorted(urun)
 
 
 def test_KARSIT_KANIT_kok_turetme_AI_HUB_ve_TOOLS_paketini_ALMAZ():

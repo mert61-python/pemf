@@ -2,7 +2,7 @@
 """D6.41 (B-11.12 · Y27) — F5 (`tools/` üçe bölünmesi) iki belgede TEK anlamda: İPTAL (sahip kararı Y27).
 
 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28):
-  · `docs/ARIZA-LISTESI.md:206` "~~F5 `tools/`~~ | ✅ KAPANDI 2026-09-21" — oysa `tools/build`, `tools/gates`, `tools/ops` YOK;
+  · `docs/ARIZA-LISTESI.md:206` "~~F5 `tools/`~~ | ✅ KAPANDI 2026-09-21" — oysa (o gün) `tools/build`, `tools/gates`, `tools/ops` YOK;
     o gün kapatılan iş F5 değil, belge bağlantı onarımıydı (aynı satırın gövdesi bunu söylüyor).
   · `docs/KLASOR-YAPISI-PLANI.md:6` "KALAN: … F5 (`tools/` üçe bölünmesi)" ve `:175` faz tablosunda F5 açık.
   → İki belge aynı fazı biri KAPANDI, öteki KALAN diyordu. Sahip kararı Y27: "F5 İPTAL; plan 'iptal' der, 'KAPANDI' satırı düzeltilir".
@@ -20,7 +20,8 @@ from utils.path_utils import kaynak_kokunu_bul
 KOK = Path(kaynak_kokunu_bul(__file__))
 ARIZA = KOK / "docs" / "ARIZA-LISTESI.md"
 PLAN = KOK / "docs" / "KLASOR-YAPISI-PLANI.md"
-F5_DIZINLERI = ("tools/build", "tools/gates", "tools/ops")
+#: `tools/build` listede DEĞİL: C5 (istem 91 · Y364, 2026-12-26) onu C planıyla açtı (eski `build_tools/`); F5'in üçlü bölünmesi hâlâ İPTAL.
+F5_DIZINLERI = ("tools/gates", "tools/ops")
 
 
 def _cizgisiz(md: str) -> str:

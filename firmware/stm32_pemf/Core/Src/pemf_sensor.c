@@ -6,7 +6,7 @@
  * Gerekçeler ve güvenlik şartları için `pemf_sensor.h` başlığını oku.
  * Kayıt/sabit türetmesi: docs/stm32-sensor-protokolu.md
  *
- * ✅ DERLENİYOR (2026-09-11): `scripts/firmware_derle.py` — `-Wall -Wextra -O2` temiz,
+ * ✅ DERLENİYOR (2026-09-11): `tools/build/firmware_derle.py` — `-Wall -Wextra -O2` temiz,
  * bağlama da temiz. ⚠️ "Bu depoda C DERLENMEZ" DİYEN ESKİ NOT YANLIŞTI: makinede CubeIDE'nin
  * `arm-none-eabi-gcc`'si kuruluymuş. Her firmware değişiminde o betiği KOŞTUR.
  *

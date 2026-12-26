@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28):
   · `docs/TEMIZ-MAKINE.md:24` "Yayımcı: IBIA Teknoloji Ltd. Şti. (UAC uyarısında bu görünmeli)" — `launcher/app/tauri.conf.json`
-    `bundle.windows`'ta imza ayarı (`certificateThumbprint` / `signCommand`) YOK, `build_tools/PEMF_Backend_Setup.iss`'te `SignTool`
+    `bundle.windows`'ta imza ayarı (`certificateThumbprint` / `signCommand`) YOK, `tools/build/PEMF_Backend_Setup.iss`'te `SignTool`
     YOK → kurulum Authenticode ile imzalanmaz; UAC "Bilinmeyen yayımcı" gösterir. `bundle.publisher` yalnız paket meta verisidir.
     Sahip kararı Y28: kod imzası ŞİMDİLİK alınmaz; belge "Bilinmeyen yayımcı" uyarısını ve SHA ile doğrulamayı anlatır.
   · Gerçek ikilinin imzası (`Get-AuthenticodeSignature`) bu kapıda ÖLÇÜLMEZ (assets/release'e dokunulmaz) — kaynak düzeyinde imza
@@ -21,7 +21,7 @@ from utils.path_utils import kaynak_kokunu_bul
 KOK = Path(kaynak_kokunu_bul(__file__))
 BELGE = KOK / "docs" / "TEMIZ-MAKINE.md"
 TAURI = KOK / "launcher" / "app" / "tauri.conf.json"
-ISS = KOK / "build_tools" / "PEMF_Backend_Setup.iss"
+ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 
 def _yol_a() -> str:

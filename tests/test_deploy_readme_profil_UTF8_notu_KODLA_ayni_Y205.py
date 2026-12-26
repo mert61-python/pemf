@@ -16,7 +16,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 @pytest.mark.parametrize("betik", ["setup_services.ps1", "install_backend_service.ps1"])
 def test_profil_okuyucusu_UTF8_okur(betik):
-    kod = (KOK / "scripts" / betik).read_text(encoding="utf-8")
+    kod = (KOK / "backend" / "server" / "scripts" / betik).read_text(encoding="utf-8")
     m = re.search(r"function Read-PemfProfilEnv\b.*?\n\}", kod, re.S)
     assert m, f"aparat: {betik} içinde Read-PemfProfilEnv bulunamadı"
     okuma = re.findall(r"Get-Content\b[^\n]*", m.group(0))

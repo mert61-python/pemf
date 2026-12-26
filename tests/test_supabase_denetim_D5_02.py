@@ -24,7 +24,9 @@ _KOK = Path(__file__).resolve().parent.parent
 
 
 def _arac():
-    spec = importlib.util.spec_from_file_location("supabase_sql_denetim_d502", _KOK / "scripts" / "supabase_sql.py")
+    spec = importlib.util.spec_from_file_location(
+        "supabase_sql_denetim_d502", _KOK / "tools" / "dev" / "supabase_sql.py"
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod

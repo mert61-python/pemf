@@ -5,7 +5,7 @@
 Sahip (25-11): "müşteri bilgisayarı latte panda olcak zaten. kurulum paketimize ekleyelim". LattePanda'da CubeIDE YG2'de kaldırıldı →
 yakıcı yalnız PATH / `C:\\ST` / `C:\\Program Files\\STMicroelectronics` altında aranıyordu, orada YOK. Artık sıra:
   1. kurulu (donmuş) üründe `<PEMF_Backend>\\tools\\stm32prog\\bin\\STM32_Programmer_CLI.exe` — sürüm SABİT: aynı klasördeki
-     `stm32prog_dosyalari.json` exe'nin sha256'sını taşır (paketleme `build_tools/stm32prog_paket.py`); sha tutmazsa / liste yoksa /
+     `stm32prog_dosyalari.json` exe'nin sha256'sını taşır (paketleme `tools/build/stm32prog_paket.py`); sha tutmazsa / liste yoksa /
      bozuksa paketteki DENENMEZ (elle değiştirilmiş ya da yarım ikili karta dokunmaz),
   2. bugünkü sıra AYNEN (PATH → `CLI_ARAMA` glob).
 EN ALT kat sahte: dosya sistemi (tmp), `sys.frozen` / `sys.executable`, `shutil.which`, `CLI_ARAMA`. Yakıcı ÇALIŞTIRILMAZ (yalnız bulunur;

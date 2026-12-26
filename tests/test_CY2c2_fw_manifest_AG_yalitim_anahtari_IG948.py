@@ -12,8 +12,8 @@ ANAHTAR: `PEMF_FW_MANIFEST_AG=0` → ağ okuması YAPILMAZ (kaynak pini ve açı
 karar BEKLE (internetsiz sahayla AYNI dal). Depoda paketlenmiş / yerel bir uyum varlığı YOK; "yerel manifest" = kural okunamadı.
 ÜRÜN VARSAYILANI DEĞİŞMEZ: değişken tanımsız (ya da '0' dışında her değer) = bugünkü davranış (ağdan okur).
 Süit: `tests/conftest.py` autouse `_fw_manifest_agi_kapali` TÜM testlerde '0' verir; ağ kolunu ölçen kapılar değişkeni
-KENDİLERİ siler (testin `monkeypatch`i). Betikler: build AI kapısı (`scripts/build_backend_exe.ps1`) ve
-`scripts/urun_senaryolari.py` EXE'ye '0' verir (İG-9.48: yalıtım betikten gelir) — kara kutu kapısı yedek ölçümü 1 sn'ye
+KENDİLERİ siler (testin `monkeypatch`i). Betikler: build AI kapısı (`tools/build/build_backend_exe.ps1`) ve
+`tools/dev/urun_senaryolari.py` EXE'ye '0' verir (İG-9.48: yalıtım betikten gelir) — kara kutu kapısı yedek ölçümü 1 sn'ye
 çekip bu yolu HER koşuda gözler (karşıt kolda `github.com` GÖRÜLÜR, yalıtılmış kollarda görülmez).
 
 MUTASYON (≥ 2): anahtar denetimi yok · '0' yerine "tanımlı mı" · conftest fikstürü yok · betiklerden birinde satır yok → KIRMIZI.

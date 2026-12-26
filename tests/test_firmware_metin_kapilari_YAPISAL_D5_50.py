@@ -10,7 +10,7 @@ Eski kapılar ham metinde alt-dize arıyordu; şu mutantlar 48 testte YEŞİL ka
   (b)  PB1 sync darbesi `g_sync_pulse_countdown = 0U;` — darbe 100 µs yerine hiç inmez (kalıcı HIGH);
   (c)  `coil_gpio[NUM_COILS]` 7. girdi silinir — C sıfırla doldurur (portA = NULL, ISR NULL'a yazar) — `DIZI_TANIMI` artık yapı tiplerini de
        görür (`test_stm_bobin_sayisi_tek_kaynak.py`), burada coil_gpio'nun ölçüldüğü ayrıca pinlenir.
-(d) printf-float nm kapısı (`scripts/firmware_derle.py`) ZATEN KAPALI (5d299048 / D1.29: `not in` → `in`, nm dalı `if False and`, nm yoksa
+(d) printf-float nm kapısı (`tools/build/firmware_derle.py`) ZATEN KAPALI (5d299048 / D1.29: `not in` → `in`, nm dalı `if False and`, nm yoksa
     geçer — üçü de mevcut kapılarda KIRMIZI); kaynakta `g_printf_float_zorla` KALIR, derleme betiğine `-u _printf_float` EKLENMEZ.
 Yorum soyucu: `tests/c_soyucu.py::c_soy` (dizge-farkında).
 """

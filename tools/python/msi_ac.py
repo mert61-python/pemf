@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """C1 (istem 91 · Y364-6 · Y365) — python.org bileşen MSI'sini (ör. `dev.msi`: `include\\` + `libs\\python310.lib`) YÖNETİCİSİZ açar.
 
-Neden: gömülü Python zip'i (`python-3.10.2-embed-amd64.zip`) C başlıklarını ve `python310.lib`'i TAŞIMAZ; `build_tools/compile_pyd.py`
+Neden: gömülü Python zip'i (`python-3.10.2-embed-amd64.zip`) C başlıklarını ve `python310.lib`'i TAŞIMAZ; `tools/build/compile_pyd.py`
 (Cython kod koruması) bunlarsız derleyemez. Bugünkü makinede `KÖK\\Include` + `KÖK\\libs` elle kopyalanmıştı — temiz makinede yoktu.
 `msiexec /a` UAC isteyebilir (görünür pencere) → bu betik MSI'yi (OLE bileşik dosyası) yalnız standart kitaplıkla okur, gömülü kabini
 `expand.exe` (Windows'la gelir) ile açar ve dosyaları MSI'nin kendi `File` / `Component` / `Directory` tablolarına göre yerleştirir.

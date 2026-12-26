@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """RESTORE_ASSETS ÇEKİRDEK MODELİ — 2. tur denetimi bulgu [3.5] (2026-08-20).
 
-ÖLÇÜLEN DURUM: `scripts/restore_assets.ps1` yalnız home/vet/research profil zip'lerini
+ÖLÇÜLEN DURUM: `tools/release/restore_assets.ps1` yalnız home/vet/research profil zip'lerini
 indiriyordu; oysa `inference_cat_organ` (3 ONNX, ~200 MB — AI Pro organ lokalizasyonunun
 çekirdeği) 2026-08-10'da home.zip'ten ÇIKARILIP yalnız `base-deps.zip`e taşındı (make_base_zip
 CORE_MODELS istisnası). Uzaktan ölçüldü: üç profil zip'inin 37 girdisinin HİÇBİRİNDE cat_organ
@@ -26,7 +26,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "restore_assets.ps1"
+BETIK = KOK / "tools" / "release" / "restore_assets.ps1"
 
 
 def _powershell():

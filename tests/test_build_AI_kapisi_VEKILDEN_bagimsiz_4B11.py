@@ -29,7 +29,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "build_backend_exe.ps1"
+BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 PWSH = shutil.which("pwsh")
 
 _SURUCU = r"""

@@ -30,7 +30,7 @@ pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS fonksiyonu koşturulamaz"
 )
 
-BETIK = Path(__file__).resolve().parents[1] / "scripts" / "install_mosquitto_service.ps1"
+BETIK = Path(__file__).resolve().parents[1] / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
 FONK = "Ensure-PemfMosquittoServisFirewallRule"
 AD = "PEMF Mosquitto MQTT"
 HOTSPOT = "192.168.137.0/24"

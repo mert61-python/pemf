@@ -11,7 +11,7 @@ geçildi), **ama paket ölü değil** — `config.py` hâlâ kullanılıyor:
 
 ## ⚠️ Dikkat
 - **Silme** — GUI olarak bayat ama `config.py` **canlı** (backend import ediyor).
-- PyInstaller spec'i bu paketi EXE'den **çıkarmaz** (`Analysis(excludes=…)`'ta yok). `scripts/check_headless_imports.py`
+- PyInstaller spec'i bu paketi EXE'den **çıkarmaz** (`Analysis(excludes=…)`'ta yok). `tools/build/check_headless_imports.py`
   exclude listesini spec'in kendisinden okur (D4.28) — bu yüzden `pemf_gui` importu headless guard'ı kızdırmaz;
   pakete Qt importu girerse guard yine KIRMIZI olur.
 

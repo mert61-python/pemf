@@ -34,7 +34,7 @@ ALT_BILGI = "pdf.altBilgi.varsayilan"
 HUKUKI = ("ai.rapor.kesinTani", "Kesin tanı ve tedavi kararını veteriner hekim verir.")
 TEDAVI = re.compile(r"tedavi|TEDAV[İI]|Tedavi")
 TREATMENT = re.compile(r"(?i)treatment|therapy|therapeutic")
-#: Terim sözlüğünün gerekçeli istisnası (`i18n/terimler.json` → istisnalar): PEMF açılımı ürün adıdır, "tedavi" iddiası değil.
+#: Terim sözlüğünün gerekçeli istisnası (`tools/i18n/terimler.json` → istisnalar): PEMF açılımı ürün adıdır, "tedavi" iddiası değil.
 PEMF_ACILIMI = "Pulsed Electromagnetic Field Therapy"
 
 

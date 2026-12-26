@@ -2,8 +2,8 @@
 # Author: mertaygn, cglrgrkn
 """İG-9.48 KARA KUTU KAPISI — build AI kapısı ve ürün senaryoları EXE'yi açarken ÜRÜN gerçek sisteme dokunmaz.
 
-ARIZA SINIFI (İG-9.48 · D0Ö.03 / D0Ö.06 / D0Ö.09): `scripts/build_backend_exe.ps1` AI hazırlık kapısı ve
-`scripts/urun_senaryolari.py` `kostur` derlenen EXE'yi build / geliştirici makinesinde açar. Eskiden yalnız `PEMF_SIMULATE=1`
+ARIZA SINIFI (İG-9.48 · D0Ö.03 / D0Ö.06 / D0Ö.09): `tools/build/build_backend_exe.ps1` AI hazırlık kapısı ve
+`tools/dev/urun_senaryolari.py` `kostur` derlenen EXE'yi build / geliştirici makinesinde açar. Eskiden yalnız `PEMF_SIMULATE=1`
 veriliyordu: EXE takılı STM'e (COM10) bağlanıyor, oto-firmware açık kalıyor, canlı Supabase'e `upsert_device` yazıyordu.
 Bugün iki betik yalıtım ortamı verir; mevcut kapılar (`test_exe_kapisi_firmware_kapali`, `test_build_kapisi_yalitimi`) yalnız
 DEĞİŞKENLERİN DEĞERİNE bakar — ürünün o değişkenleri GERÇEKTEN onurlandırıp onurlandırmadığını ölçmez.

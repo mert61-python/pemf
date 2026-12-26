@@ -13,7 +13,7 @@ Bu kapı:
       `os.system`, `os.spawnv`, `os.startfile` SAHTE iken koşar → bekçi bozulsa bile hiçbir gerçek süreç başlamaz.
   (2) Bekçi aşırı engellemez (adı cmdkey olmayan program başlatma yoluna ulaşır) ve kayıtçı uçtan uca çalışır (sahte kasaya yazar).
   (3) `kur` sonrası pwsh 7 ve PS 5.1 yalın `cmdkey`i KAYITÇIYA çözer (Get-Command kanıtı; araç çalıştırılmaz).
-  (4) `scripts/pemf_teardown.ps1` cmdkey'i yalnız ADIYLA çağırır: tam yollu çağrıyı PATH kayıtçısı (ve işlev gölgesi) yakalamaz —
+  (4) `backend/server/scripts/pemf_teardown.ps1` cmdkey'i yalnız ADIYLA çağırır: tam yollu çağrıyı PATH kayıtçısı (ve işlev gölgesi) yakalamaz —
       ürün betiği tam yola geçerse önce aparat değişmeli; bu kapı o geçişi teardown testleri gerçek kasaya gitmeden yakalar.
 """
 
@@ -34,7 +34,7 @@ import pytest
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="cmdkey / Credential Manager yalnız Windows")
 
 _KOK = Path(__file__).resolve().parents[1]
-_TEARDOWN = _KOK / "scripts" / "pemf_teardown.ps1"
+_TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _PWSH = shutil.which("pwsh")
 _PS51 = shutil.which("powershell")
 _SYS32_CMDKEY = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "cmdkey.exe")

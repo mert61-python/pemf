@@ -391,7 +391,7 @@ class HedefSaglayici(Protocol):
 - **Yükleme sırası**: iki döngüde `provider.load()` `VideoCapture(0)`'dan ÖNCE (kamera tutma süresi yükten
   bağımsız); kamera açılamayınca `_active_session.is_active=False` + `update_live_session_state(False)`.
 - **Import disiplini**: `apps/backend/servers/ai_pro_hedef.py` ai_hub'ı YALNIZ fonksiyon gövdesinde import eder
-  (`scripts/build_backend_exe.ps1:248-260` PYZ koruma kapısı; tip için `TYPE_CHECKING`).
+  (`tools/build/build_backend_exe.ps1:248-260` PYZ koruma kapısı; tip için `TYPE_CHECKING`).
 
 ### 3.2 Veri modeli (yalnız-ek alanlar; mevcut anahtarlar aynen)
 
@@ -489,7 +489,7 @@ hemen önce alınacak; #6 (koordinat çerçevesi) hoca görüşmesine bağlı ve
 | Payload'lara `model`; hazirlik/baslat, calibrate, organ, propose model set (aktif seans/hazırlık + farklı model → 409); start mühürden; stop/teardown sıfırlama; `varsayilan_hedef`e çekme (kedi organ 5 fantoma sızmasın) | `apps/backend/servers/ai_router.py` |
 | Dört organ kapısı → `provider.target_ids`; `(0, 1, 2, 3, 4, 5, 6)` literal'i SIFIR kez | `apps/backend/servers/ai_router.py` |
 | status/WS/frame yalnız-ek alanlar (3.2) + `hazirlikAsama` + `arastirmaAiProAcik`; cache `model` + tazelik koşulu | `apps/backend/servers/ai_router.py` |
-| Bayrak `PEMF_ARASTIRMA_AIPRO` propose/start'ta; `infra/deploy/device.env` satırı + NSSM env yolu (karar #17) | `apps/backend/servers/ai_router.py`, `infra/deploy/device.env`, `scripts/setup_services.ps1` |
+| Bayrak `PEMF_ARASTIRMA_AIPRO` propose/start'ta; `infra/deploy/device.env` satırı + NSSM env yolu (karar #17) | `apps/backend/servers/ai_router.py`, `infra/deploy/device.env`, `backend/server/scripts/setup_services.ps1` |
 | `_ai_hazirlik_hata` → `{kod, mesaj}`; yükleme kameradan ÖNCE; sağlayıcı bazlı join timeout; kamera açılamayınca `_active_session` pasif | `apps/backend/servers/ai_router.py` |
 | `efield_live.set_context(..., model=None)`; start/stop/teardown `set_context([])`; `_predictor(model)` router önbelleğinden | `apps/backend/servers/efield_live.py` |
 | Kedi XAI baz-noktası fiilen kullanılan achieved_B/duty_sum ile (karar #9) | `apps/backend/servers/ai_router.py` |
@@ -512,7 +512,7 @@ ve `/api/ai/ai_pro/frame` token'sız 401 DEĞİL (mutasyon: prefix'i sil → kı
 Yeni fixture: `_ai_hedef_modeli` snapshot/restore autouse.
 
 **Bitiş:** veteriner akışı bit-bit aynı; `model` payload→mühür→start zincirinde; route-contract 98 sabit;
-auth-muafiyet pozitif kilitli; sağlayıcı kaydında fantom/petri henüz yok; `scripts/pyz_koruma_kapisi.py` yeşil.
+auth-muafiyet pozitif kilitli; sağlayıcı kaydında fantom/petri henüz yok; `tools/build/pyz_koruma_kapisi.py` yeşil.
 
 ### Faz 2 — Fantom ve Petri sağlayıcıları (backend) + koordinat çerçevesi (yayın: app 1.9.45 ile birlikte)
 
@@ -592,9 +592,9 @@ Tam akış `BUILD.md` §6'dadır; burada YALNIZ bu yayına özgü sıra ve tuzak
    devraldığını söylediyse ("ben yapıyorum", "oyun oynayacağım") tıklama/yükleme DERHAL durur.
 1. **Ağaç temiz + süit yeşil** (şu an öyle: 2496/0). `PEMF_ARASTIRMA_AIPRO` **0 kalmalı**
    (`infra/deploy/device.env`) — tezgâh ölçümü (`docs/VERIFICATION.md` §15) bitmeden 1 yapılmaz.
-2. **Backend frozen EXE** (`scripts\build_backend_exe.ps1`). ⚠️ Backend build ile APK build
+2. **Backend frozen EXE** (`tools\build\build_backend_exe.ps1`). ⚠️ Backend build ile APK build
    **PARALEL KOŞMAZ**; bu yayında APK zaten üretilmiyor.
-3. **Katmanlı paketler** (`build_tools/make_base_zip.py`). BEKLENEN: yeni kod yalnız `apps/backend/servers/`
+3. **Katmanlı paketler** (`tools/build/make_base_zip.py`). BEKLENEN: yeni kod yalnız `apps/backend/servers/`
    (EXE'ye gömülü), `ai_hub/` ve `apps/ui/` (frontend) → **deps sha DEĞİŞMEZ** (`99ac8a491f37`) ve
    `research.zip` DOKUNULMAZ. Deps sha değiştiyse DUR ve nedenini bul (paket-belirlenimciliği
    kaydına bak: sürüm dosyaları app katmanında olmalı) — yoksa her klinik 1,49 GB indirir.
@@ -615,7 +615,7 @@ Tam akış `BUILD.md` §6'dadır; burada YALNIZ bu yayına özgü sıra ve tuzak
 |---|---|
 | Mobil: `/calibrate {model, client_id}`; `/frame` opsiyonel Form `model`; `mobileResult.targets` → `HedefSecici` (dokun → `/organ`); intrinsics kapısı; kadraj rehberi ("kabin işareti (arka duvar) ve plaka AYNI karede olmalı — telefonu kabin önünden, hafif yukarıdan tutun") **ya da** karar #15 = hayır ise mobilde kartlar "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın" | `AiProPanel.tsx`, `apps/backend/servers/ai_router.py` |
 | Dokümanlar: `apps/backend/servers/README.md`, `ai_hub/README.md` (:26, :34), `ai_hub/PEMF_AI_Test_Girdileri/00_README_OKU.txt` AI PRO bölümü ('Araştırma Modu: Fantom (05) / Petri (06b ArUco)'), `docs/VERIFICATION.md` AI Pro tezgâh maddesi, **`ai_hub/KABIN_KURULUM_KILAVUZU.md` "Fantom/Petri yerleşimi"** (tepsi konumu, kalınlık, marker görünürlüğü, telefon açısı kısıtı), bu dokümanın DURUM bloğu; README sapmaları (petri/phantom README 5X5_100/5 cm → 5X5_50/**15 cm**; ilk düzeltme 10 cm yazmıştı, 2026-09-09 sahip ölçümüyle 15 cm'e çıkıldı — READMEler bugün 15,0 cm diyor) | docs |
-| CHANGELOG (mevcut ASCII üslubuyla): `## app 1.9.44 — … (hasta-güvenliği: sunucu-kameralı AI Pro seansında lokalizasyon her karede patlıyor, bobin sürülmüyordu — düzeltildi; hazırlık ucu seans sürerken hedef değiştirebiliyordu — kapatıldı)`; `## app 1.9.45 (+ mobile 2.3.34) — Araştırma AI Pro: Fantom + Petri`; `versions.json`; `sync_versions.ps1`; `scripts/check_changelog_surum.py` + `test_version_visibility` | CHANGELOG.md, versions.json |
+| CHANGELOG (mevcut ASCII üslubuyla): `## app 1.9.44 — … (hasta-güvenliği: sunucu-kameralı AI Pro seansında lokalizasyon her karede patlıyor, bobin sürülmüyordu — düzeltildi; hazırlık ucu seans sürerken hedef değiştirebiliyordu — kapatıldı)`; `## app 1.9.45 (+ mobile 2.3.34) — Araştırma AI Pro: Fantom + Petri`; `versions.json`; `sync_versions.ps1`; `tools/ci/check_changelog_surum.py` + `test_version_visibility` | CHANGELOG.md, versions.json |
 | Paket: `research.zip`'e DOKUNULMAZ; yeni kod yalnız `apps/backend/servers/` (exe PYZ) + `ai_hub/` (Cython .pyd) + `apps/ui/` → deps sha değişmez (`make_base_zip.py` APP_ROOTS); sevk-ağacı ai_hub kapısı + PYZ temizliği kapısı; frozen EXE'de `/api/ai/hazirlik?derin=1` çıktısında `arastirmaAiPro` doğrulanır | build |
 | Yayın runbook: backend build + APK build PARALEL KOŞMAZ; iki isim (sürümsüz+sürümlü); manifest en son; "sahip masaüstünü devralınca dur"; yayın yalnız açık "yayınla" ile | runbook |
 

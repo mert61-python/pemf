@@ -6,7 +6,7 @@ OLCULEN ACIK. `firmware/*/Secrets.h` ve `firmware/*/data/config.json` depoda SAB
 olarak takipli; bu makinede GERCEK WiFi + bulut MQTT kimlik bilgileriyle DOLU. Ayrimi
 `skip-worktree` bayragi saglar ve o bayrak KLON-YERELDIR — depoya girmez.
 
-Bayragi uygulayan tek yer `build_tools/secrets_backup.py` RESTORE akisiydi. Yani:
+Bayragi uygulayan tek yer `tools/build/secrets_backup.py` RESTORE akisiydi. Yani:
 
     sir yedegini restore eden makine   -> korunur
     TAZE KLON + Secrets.h'i ELLE dolduran makine -> KORUNMAZ
@@ -38,8 +38,8 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-_BOOTSTRAP = KOK / "scripts" / "bootstrap.ps1"
-_YEDEK = KOK / "build_tools" / "secrets_backup.py"
+_BOOTSTRAP = KOK / "tools" / "dev" / "bootstrap.ps1"
+_YEDEK = KOK / "tools" / "build" / "secrets_backup.py"
 
 #: Bootstrap'in cagirdigi alt komut. Tek kaynak: secrets_backup._SW_DOSYALAR.
 _ALT_KOMUT = "sir-korumasi"

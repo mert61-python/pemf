@@ -3,7 +3,7 @@
 
 · tests.yml `firmware` işi: STM32 derlemesi HER push'ta resmî Arm GNU Toolchain 12.3.rel1 ile (CubeIDE 1.17 "GNU Tools for STM32
   12.3.rel1" ile aynı GCC 12.3.1; sürüm + SHA-256 sabit) + boyut iş özetine; bilgisayar koşum takımı testleri winlibs GCC (sabit
-  özet) + gcov → `scripts/firmware_kapsam.py --taban` (kart yazılımı tabanı) + fark kapsamı
+  özet) + gcov → `tools/ci/firmware_kapsam.py --taban` (kart yazılımı tabanı) + fark kapsamı
 · f2: ana döngü koşum takımı (ACİL DURDUR, komut ayrıştırma, bekçi) artık gcc'yle de derlenir (MSVC kolu AYNEN) — HAL `__weak`
   gcc'de gerçek zayıf sembol, TerminateProcess öncesi `__gcov_dump` (yalnız kapsam kipinde); `pemf_akim.c` ölçülür; sondanın
   eklediği satırlar ölçülmez. Ölçüldü (28-11): MSVC ↔ gcc 147 / 147 aynı sonuç; kart yazılımı %24,19 → %89,26.
@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("firmware_kapsam_ct2f", KOK / "scripts" / "firmware_kapsam.py")
+_spec = importlib.util.spec_from_file_location("firmware_kapsam_ct2f", KOK / "tools" / "ci" / "firmware_kapsam.py")
 fk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fk)
 TAKIM = KOK / "tests" / "firmware_host" / "dongu"
@@ -35,7 +35,7 @@ def _adimlar() -> str:
 
 def test_KRITIK_firmware_isi_ARM_12_3_rel1_SABIT_OZETLE_derler():
     is_ = _is()
-    soz = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    soz = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
     assert is_["name"] in {g["ad"] for g in soz["gerekli_isler"]} and "if" not in is_
     run = _adimlar()
     assert (
@@ -45,7 +45,7 @@ def test_KRITIK_firmware_isi_ARM_12_3_rel1_SABIT_OZETLE_derler():
     assert re.search(
         r'echo "d52888bf59c5262ebf3e6b19b9f9e6270ecb60fd218cf81a4e793946e805a654  \$z" \| sha256sum -c -', run
     )
-    derle = [a for a in is_["steps"] if "scripts/firmware_derle.py --stm" in str(a.get("run", ""))]
+    derle = [a for a in is_["steps"] if "tools/build/firmware_derle.py --stm" in str(a.get("run", ""))]
     assert len(derle) == 1 and "if" not in derle[0], "STM32 derlemesi HER push'ta koşmuyor"
     assert "--fw-boyut" in run, "kart ikilisi boyutu iş özetine yazılmıyor"
 
@@ -59,10 +59,10 @@ def test_KRITIK_firmware_isi_GCOV_ile_olcer_TABAN_ve_FARK_kapsami():
     test = next(a for a in _is()["steps"] if "@fw_testleri.txt" in str(a.get("run", "")))
     assert test["env"]["PEMF_FW_KAPSAM"] == "1" and '--basetemp="$RUNNER_TEMP/fwtmp"' in test["run"]
     assert (
-        "scripts/firmware_kapsam.py --kok \"$RUNNER_TEMP/fwtmp\" --gcov \"$PEMF_GCOV\" --lcov firmware.info --taban tests/kapsam_tabani.json"
+        "tools/ci/firmware_kapsam.py --kok \"$RUNNER_TEMP/fwtmp\" --gcov \"$PEMF_GCOV\" --lcov firmware.info --taban tests/kapsam_tabani.json"
         in run
     )
-    assert "python scripts/fark_kapsami.py --lcov firmware.info:." in run
+    assert "python tools/ci/fark_kapsami.py --lcov firmware.info:." in run
 
 
 def test_KRITIK_gcc_portu_MSVC_kolu_AYNEN_GCC_kolu_VAR():

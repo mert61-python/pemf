@@ -20,9 +20,9 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
-from scripts.i18n import cikar, kapsam, launcher_uret  # noqa: E402
+from tools.i18n import cikar, kapsam, launcher_uret  # noqa: E402
 
-DEFTER = json.loads((KOK / "i18n" / "kapsam.json").read_text(encoding="utf-8"))
+DEFTER = json.loads((KOK / "tools" / "i18n" / "kapsam.json").read_text(encoding="utf-8"))
 
 
 def _gecici_kok(tmp_path: Path, diller: list[str]) -> Path:

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""1-G inceleme G-3.3 — A-11 kurulum yolunun broker servisi (`scripts/install_mosquitto_service.ps1`) hazırlanmamış
+"""1-G inceleme G-3.3 — A-11 kurulum yolunun broker servisi (`backend/server/scripts/install_mosquitto_service.ps1`) hazırlanmamış
 kurulumda AÇILIR.
 
 ÖLÇÜLEN KUSUR (`b733a79`, önceden var; D1.104'ün ölçtüğü sınıf): betik yapılandırmayı
@@ -25,7 +25,7 @@ import mosquitto_aparat as ma
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "install_mosquitto_service.ps1"
+BETIK = KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
 
 
 def _betik() -> str:

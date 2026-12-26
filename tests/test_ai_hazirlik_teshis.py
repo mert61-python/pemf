@@ -197,7 +197,7 @@ def test_KRITIK_spec_paket_METADATASINI_topluyor():
     import ast
     from pathlib import Path
 
-    yol = Path(__file__).resolve().parents[1] / "build_tools" / "PEMF_Backend_onedir.spec"
+    yol = Path(__file__).resolve().parents[1] / "tools" / "build" / "PEMF_Backend_onedir.spec"
     agac = ast.parse(yol.read_text(encoding="utf-8", errors="replace"))
     cagri = next(
         (
@@ -219,7 +219,7 @@ def test_KRITIK_build_betigi_AI_KAPISINI_kosuyor():
     üretilen EXE'de derin=1 taraması yapıp eksik modülde build'i KIRMIZI yapmalı."""
     from pathlib import Path
 
-    ps = (Path(__file__).resolve().parents[1] / "scripts" / "build_backend_exe.ps1").read_text(
+    ps = (Path(__file__).resolve().parents[1] / "tools" / "build" / "build_backend_exe.ps1").read_text(
         encoding="utf-8", errors="replace"
     )
     assert "/api/ai/hazirlik?derin=1" in ps, "build kapısı derin taramayı çağırmıyor"

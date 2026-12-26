@@ -13,13 +13,13 @@ cihaz/dış-kaynak gerektirir — aşağıdaki komutları **cihazda/panelde** ç
 | 3 | Supabase RLS canlı | ✅ **DOĞRULANDI (yeniden: 2026-09-13)** | 6 tablonun altısı da anon'a **401/42501**; RPC kapısı çalışıyor |
 | 4 | Cloudflare NAMED tünel | ⏳ **HÂLÂ ÖLÇÜLMEDİ** | ⚠️ 2026-09-13'te elle başlatılan backend'de `tunnelUrl` boştu ama o **launcher koşulu DEĞİL**. Doğru ölçüm: uygulamayı launcher'dan aç → `GET /api/health` → `tunnelUrl`. NAMED için Cloudflare token'ı gerekir (sahipte) |
 | 5 | Bağımlılık CVE | ✅ **düşük-riskli 3'ü YAPILDI** / ⛔ onnx+torch YAPILMAYACAK (sahip kararı 2026-09-21 · Ö.4-Y3) | ölçüldü: cryptography 50.0.0 · multipart 0.0.31 · zeroconf 0.149.0 |
-| 6 | AI model bütünlüğü | ✅ **DOĞRULANDI (2026-09-13)** · **otomatik kapı (D3.45, 2026-10-25)** | `scripts/model_butunluk.py` — gömülü paket **56/56 bayt-birebir**. Manifest `assets/models/ai_models_sha256.json` artık SÜRÜMLÜ (Y33); git'te izlenen 10 ağırlık HER test koşusunda ürünün doğrulayıcısıyla denetlenir (`tests/test_D3_45_AI_agirliklari_SURUMLU_SHA_manifesti_KAPISI.py`); takipsiz 46'sı ortamda varsa aynı çağrıda |
+| 6 | AI model bütünlüğü | ✅ **DOĞRULANDI (2026-09-13)** · **otomatik kapı (D3.45, 2026-10-25)** | `tools/release/model_butunluk.py` — gömülü paket **56/56 bayt-birebir**. Manifest `assets/models/ai_models_sha256.json` artık SÜRÜMLÜ (Y33); git'te izlenen 10 ağırlık HER test koşusunda ürünün doğrulayıcısıyla denetlenir (`tests/test_D3_45_AI_agirliklari_SURUMLU_SHA_manifesti_KAPISI.py`); takipsiz 46'sı ortamda varsa aynı çağrıda |
 | 6b | AI model **lisansı** | ⛔ YAPILMAYACAK | ⛔ **SAHİP KARARI 2026-09-21: YAPILMAYACAK.** Envanter işi kapatıldı; AGPL kalemi `docs/AGPL-KARARI.md`'de duruyor |
-| 7 | Yük/soak | ⚠️ **kısa koşu: RSS/DB temiz · HTTP kaydı yok · WS ÖLÇÜLMEDİ** / ⏳ uzun koşu | 25 dk: RSS +%0,9 (sızıntı YOK), DB sabit. ⚠️ **O koşu WS AÇMIYORDU** (B-9.26; `/ws` istemcisi 2026-09-30'da eklendi): WS kararlılığı o koşuda ÖLÇÜLMEDİ — yeniden koşulmalı. ⚠️ eski betik **MQTT** üzerinden → ESP kapalıyken hiçbir canlı yolu zorlamıyor; yerine `scripts/soak_http_ws.py`. 72 saatlik klinik koşusu sahipte |
+| 7 | Yük/soak | ⚠️ **kısa koşu: RSS/DB temiz · HTTP kaydı yok · WS ÖLÇÜLMEDİ** / ⏳ uzun koşu | 25 dk: RSS +%0,9 (sızıntı YOK), DB sabit. ⚠️ **O koşu WS AÇMIYORDU** (B-9.26; `/ws` istemcisi 2026-09-30'da eklendi): WS kararlılığı o koşuda ÖLÇÜLMEDİ — yeniden koşulmalı. ⚠️ eski betik **MQTT** üzerinden → ESP kapalıyken hiçbir canlı yolu zorlamıyor; yerine `tools/dev/soak_http_ws.py`. 72 saatlik klinik koşusu sahipte |
 | 8 | KVKK anonimleştirme | ✅ **DOĞRULANDI** | `tests/test_kvkk_anonymization.py` — 6/6 (ölçüm 2026-10-28; ilk yazımda 3/3) + `.plain.bak` ACL fix |
 | 9 | firmware `[FIX-1c]` duty geçişi | ⏳ donanım | Bench testi (aşağıda) — **YAYIN ÖNCESİ ZORUNLU** |
 | 16 | ~~STM reflash + doz kalibrasyonu~~ | ⛔ KALDIRILDI | doz kalibrasyonu silindi (sahip 2026-09-21); reflash → otomatik firmware güncellemesi |
-| 17 | **Donmuş EXE ürün senaryoları** | ✅ **DOĞRULANDI (son: 2026-09-20)** | `scripts/urun_senaryolari.py` — **48/48**. Sevk edilen ikiliyi çalıştırır; suit'in göremediği açılış sırasını ölçer (§17) |
+| 17 | **Donmuş EXE ürün senaryoları** | ✅ **DOĞRULANDI (son: 2026-09-20)** | `tools/dev/urun_senaryolari.py` — **48/48**. Sevk edilen ikiliyi çalıştırır; suit'in göremediği açılış sırasını ölçer (§17) |
 
 ---
 
@@ -120,7 +120,7 @@ Get-Content "C:\ProgramData\PEMF_System\PEMF_GUI\logs\backend_service.log" | Sel
 > kuralıyla sürüm DIŞIYDI, hiçbir test / CI adımı doğrulayıcıyı koşmuyordu). Manifest izlenir (Y33); izlenen ağırlıklar her koşuda
 > doğrulanır; doğrulayıcının tek baytlık (aynı boyut) bozulmayı yakaladığı da kapıda ölçülür. Manifest gerçek kaynakla 56/56 (2026-10-25).
 >
-> **Bütünlük ✅ — yeniden ölçüldü 2026-09-17:** `scripts/model_butunluk.py --dogrula` hem
+> **Bütünlük ✅ — yeniden ölçüldü 2026-09-17:** `tools/release/model_butunluk.py --dogrula` hem
 > kaynakta (`assets/models/ai_models`) hem **sevk edilen kopyada**
 > (`PEMF_BUILD/dist/PEMF_Backend/_internal/ai_models`) **56/56 bayt-birebir**, çıkış kodu 0.
 >
@@ -132,7 +132,7 @@ Get-Content "C:\ProgramData\PEMF_System\PEMF_GUI\logs\backend_service.log" | Sel
 # Bütünlük: dağıtılan model SHA256'ları beklenenle eşleşiyor mu (bozulma/değişim yok):
 # ⚠️ D6.71 (s): launcher kurulumunda model kökü KURULUM dizinindeki `ai_models`'tır (`launcher/core/src/install.rs`,
 #    `PEMF_AI_MODELS_DIR`); `%PROGRAMDATA%\PEMF_GUI\ai_models` arama sırasındaki 2. köktür. Manifest `.json`/`.txt` da kapsar —
-#    bu süzgeç bütünlüğün tamamını göstermez; tam doğrulama: `scripts/model_butunluk.py --dogrula`.
+#    bu süzgeç bütünlüğün tamamını göstermez; tam doğrulama: `tools/release/model_butunluk.py --dogrula`.
 Get-ChildItem "C:\ProgramData\PEMF_GUI\ai_models\*" -Recurse -Include *.onnx,*.pt |
   ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash, $_.Name }
 ```
@@ -148,7 +148,7 @@ Get-ChildItem "C:\ProgramData\PEMF_GUI\ai_models\*" -Recurse -Include *.onnx,*.p
 # (--port ZORUNLU; RSS o portu DİNLEYEN süreçten okunur. /ws ön-uçuşu geçmezse koşu başlamaz (2);
 #  /ws koparsa, RSS okunamazsa ya da tek örnek alınırsa sonuç TEMİZ DEĞİLDİR — SUPHELI /
 #  OLCULMEDI — ve çıkış ≠0. Ön-denetim: python -c "import psutil, websockets")
-python scripts\soak_http_ws.py --port 8000 --dakika 4320 --aralik 60
+python tools\dev\soak_http_ws.py --port 8000 --dakika 4320 --aralik 60
 # ⛔ soak_publish_5hz_8coil.py ESP kapalıyken (varsayılan) hiçbir şey ölçmez — kullanmayın.
 # Paralel izleme (her 30sn): süreç belleği + DB büyümesi
 # ⚠️ D0Ö.15 ek: eski döngü "PEMF*" ile launcher'ı da eşliyordu (birden çok süreçte WorkingSet64
@@ -206,7 +206,7 @@ D1.101 · Y20), ISR bipolar darbeyi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` ile kıst�
 > ⚠️ **Üstelik artık iki kat gerekli:** STM sürüş dalgası HG-2 (`356d576`) ile **asimetrik
 > DC-bias'lıdan simetrik bipolara** çevrildi (bkz. `firmware/README.md` "DALGA SÖZLEŞMESİ DEĞİŞTİ"). Eski bir STM tezgâhı
 > yapılmış olsaydı bile o ölçüm **geçersiz** olurdu — `[FIX-1c]` doğrulaması **yeni firmware üzerinde** yapılmalı.
-> Pratikte: güncel firmware karta yakıldıktan sonra (Faz 2 `scripts/stm_yak.py`) **aynı tezgâh oturumunda** ölçün.
+> Pratikte: güncel firmware karta yakıldıktan sonra (Faz 2 `tools/dev/stm_yak.py`) **aynı tezgâh oturumunda** ölçün.
 > ~~§16 reflash'ı ile~~ — §16'daki elle reflash + doz kalibrasyonu KALDIRILDI (Ö.4-Y5; geri EKLENMEZ).
 >
 > Özet tablosundaki `⏳ … YAYIN ÖNCESİ ZORUNLU` satırı **doğruydu**; yanlış olan bu başlıktı.
@@ -508,10 +508,10 @@ devredildi — bkz. [`docs/stm32-uzaktan-guncelleme-plani.md`](stm32-uzaktan-gun
 > ⚠️ **Tarih ve kapsam (D6.72 · B-10.189):** son koşu 2026-09-20 (`4d7a1e7`: "48/48 bugün iki yeni artefaktta koşuldu");
 > aşağıdaki ayrıntılı sonuç 2026-09-17 koşusudur. **Faz 3 açılış firmware denetimi / yakma yolu ÜRÜN DÜZEYİNDE ÖLÇÜLMEZ:**
 > senaryolar EXE'yi `PEMF_SIMULATE=1`, `PEMF_FW_AUTO_UPDATE=0` ve `--no-headless-services` ile başlatır
-> (`scripts/urun_senaryolari.py`) — bilinçli (Y2: klon / tezgâh backend'i karta yakmaz). Faz 3 commit'leri (2026-09-22)
+> (`tools/dev/urun_senaryolari.py`) — bilinçli (Y2: klon / tezgâh backend'i karta yakmaz). Faz 3 commit'leri (2026-09-22)
 > son koşudan SONRADIR.
 
-**Betik:** `scripts/urun_senaryolari.py` · **Kapısı:** `tests/test_urun_senaryolari_kapisi.py`
+**Betik:** `tools/dev/urun_senaryolari.py` · **Kapısı:** `tests/test_urun_senaryolari_kapisi.py`
 
 ### Neden test suiti yetmiyor
 
@@ -528,11 +528,11 @@ okunarak "doğrulanmış" sayılmaz.
 
 ```bash
 # önce paketle (EXE bayatsa betik zaten DURUR)
-pwsh -NoProfile -File scripts/build_backend_exe.ps1
+pwsh -NoProfile -File tools/build/build_backend_exe.ps1
 
-python scripts/urun_senaryolari.py HEPSI          # 48 senaryo
-python scripts/urun_senaryolari.py A              # yalnız veri yolu
-python scripts/urun_senaryolari.py C --exe <yol>  # başka bir paketi ölç
+python tools/dev/urun_senaryolari.py HEPSI          # 48 senaryo
+python tools/dev/urun_senaryolari.py A              # yalnız veri yolu
+python tools/dev/urun_senaryolari.py C --exe <yol>  # başka bir paketi ölç
 ```
 
 ⚠️ Betik **bayat-ikili nöbetiyle** başlar: EXE izlenen kaynaklardan eskiyse ölçüm anlamsızdır
@@ -608,19 +608,19 @@ gerçek açık maddeyi (makine-dışı kopya) de gizliyordu.
 
 ```bash
 docker compose -f infra/docker/docker-compose.vault.yml up -d
-python scripts/vault_emanet.py --ac        # Vault her restart'ta MÜHÜRLÜ başlar
-python scripts/vault_emanet.py --durum
+python tools/dev/vault_emanet.py --ac        # Vault her restart'ta MÜHÜRLÜ başlar
+python tools/dev/vault_emanet.py --durum
 #   MUHURLU : False
 #   KV mount: VAR
 #   EMANET  : VAR (surum 1) alanlar=['_not','_veri_koku',
 #             'auto.patient_fernet_key','auto.sqlcipher_key']
 
-python scripts/vault_emanet.py --dogrula
+python tools/dev/vault_emanet.py --dogrula
 #   ✓ auto.sqlcipher_key      : guncel
 #   ✓ auto.patient_fernet_key : guncel
 #   SONUC: EMANET GUNCEL.
 
-python scripts/vault_emanet.py --tatbikat   # KURTARMA token'ı gizli istemle sorulur (ya da --token) — aşağıya bakın
+python tools/dev/vault_emanet.py --tatbikat   # KURTARMA token'ı gizli istemle sorulur (ya da --token) — aşağıya bakın
 #   [0] kurtarma token'i gecerli; kalan omur ~3650 gun
 #   patients.db                ACILDI (2 tablo)   patients=1
 #   pemf_treatment_history.db  ACILDI (15 tablo)  treatment_sessions=12

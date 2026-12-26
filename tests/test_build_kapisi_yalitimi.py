@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D0Ö.06 (B-10.66) KAPISI — build AI kapısı gate EXE'yi YALITILMIŞ ortamda başlatır.
 
-ARIZA (DENETIM-10 B-10.66): `scripts/build_backend_exe.ps1` AI hazırlık kapısı üretilen EXE'yi yalnız
+ARIZA (DENETIM-10 B-10.66): `tools/build/build_backend_exe.ps1` AI hazırlık kapısı üretilen EXE'yi yalnız
 `PEMF_SIMULATE=1` ile başlatıyordu; geri kalan ortam build makinesininkiydi → her build GERÇEK veri
 kökünde göç ve ACL işlemi yapıyor, gerçek `ProgramData\\PEMF_System\\device_identity.json` bulut
 sırrını okuyup yazıyor, buluta cihaz kaydı gönderiyor, STM takılıysa seri porta bağlanıyordu.

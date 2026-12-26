@@ -7,7 +7,7 @@ OLCULEN ACIK. `pyproject.toml` 96 satir ve YALNIZ arac ayari tasiyordu: `[projec
 dizinin kendisi import kokuydu.
 
 Somut maliyetleri:
-  · `controllers/`, `scripts/`, `build_tools/` paket gibi import ediliyor ama
+  · `controllers/`, `tools/*` (o gün `scripts/`, `build_tools/`) paket gibi import ediliyor ama
     `__init__.py`'leri YOK — PEP 420 ortam-paketlerine bel baglanmis. Bir ad cakismasi
     ya da `sys.path` sirasi degisikligi sessizce yanlis modulu yukleyebilir.
   · IEC 62304 acisindan "yazilim ogesi" tanimlamak icin kurulabilir bir birim ve
@@ -45,7 +45,7 @@ _VERSION = KOK / "VERSION"
 _SURUMLER = KOK / "versions.json"
 
 #: `__init__.py` tasimasi gereken, uretimde/araclarda paket gibi import edilen dizinler.
-_PAKET_DIZINLERI = ("controllers", "scripts", "build_tools")
+_PAKET_DIZINLERI = ("controllers", "tools", "tools/build", "tools/ci", "tools/dev", "tools/i18n", "tools/release")
 
 
 def paket_yolu(ad: str) -> Path:
@@ -58,7 +58,7 @@ def paket_yolu(ad: str) -> Path:
     kendiliginden dogru kalir.
     """
     harita = _tomi().get("tool", {}).get("setuptools", {}).get("package-dir", {})
-    return KOK / harita.get(ad, ad)
+    return KOK / harita.get(ad, ad.replace(".", "/"))  # `tools.build` gibi alt paket = alt dizin
 
 
 #: ⚠️ tests/ BILEREK YOK — pytest toplama davranisini bozar.
@@ -128,7 +128,7 @@ def test_KRITIK_VERSION_versions_json_ile_UYUMLU():
     beklenen = json.loads(_SURUMLER.read_text(encoding="utf-8"))["backend"]
     assert surum == beklenen, (
         f"VERSION={surum!r} ama versions.json backend={beklenen!r} -> zincir kopmus. "
-        "`build_tools/sync_versions.ps1` calistirin."
+        "`tools/build/sync_versions.ps1` calistirin."
     )
     assert re.fullmatch(r"\d+\.\d+\.\d+", surum), f"beklenmeyen surum bicimi: {surum!r}"
 

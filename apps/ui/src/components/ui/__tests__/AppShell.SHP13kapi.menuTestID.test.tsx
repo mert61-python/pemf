@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-13 KAPI (istem 136 G5-K) — ekran taraması (`scripts/ekran_taramasi.py`, tara.py'nin depo hâli) gezinmeyi MENÜ ADIYLA DEĞİL testID ile
+ * SHP-13 KAPI (istem 136 G5-K) — ekran taraması (`tools/ci/ekran_taramasi.py`, tara.py'nin depo hâli) gezinmeyi MENÜ ADIYLA DEĞİL testID ile
  * yapar: UX-072 (menü 10 → 6) / UX-078 (Teşhis → Yapay zekâ) adları değişince ölçü sahte boş dönmesin. G8 öğreticisi de aynı kimlikleri kullanır.
  * SÖZLEŞME: her rota öğesi `menu-<rota>` (kenar çubuğu, ray, alt menü, "Daha Fazla" sayfası), "Daha Fazla" `menu-daha-fazla`, çıkış `menu-cikis`.
  */

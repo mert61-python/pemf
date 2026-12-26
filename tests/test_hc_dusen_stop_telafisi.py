@@ -29,7 +29,7 @@ if str(KOK) not in sys.path:
 from controllers.hardware_controller import HardwareController  # noqa: E402
 
 # `importorskip` DEĞİL — simülatör izli; yüklenemezse kapı sessizce ATLANMAZ.
-import tools.stm32_simulator as sim  # noqa: E402
+import tools.dev.stm32_simulator as sim  # noqa: E402
 
 
 class _DusurenKuyruk:

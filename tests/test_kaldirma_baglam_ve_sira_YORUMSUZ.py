@@ -18,7 +18,7 @@ Bugünkü silme o dalın içinde → DOĞRU. Satır dalın dışına taşınsa (
 izler; `$LOCALAPPDATA`/`$APPDATA` altı `PEMF_System`/`PEMF_GUI` silmesi `all` bağlamında → KIRMIZI.
 
 D1.47 (yorum ve sıra):
-  (a) `scripts/setup_services.ps1 -Uninstall`: graceful `nssm stop` ve servis-durdu bekleme döngüsü
+  (a) `backend/server/scripts/setup_services.ps1 -Uninstall`: graceful `nssm stop` ve servis-durdu bekleme döngüsü
       force-kill (`Stop-AppProcs` ÇAĞRISI) öncesinde — "bobin HER kill'den önce durur" kararının kaldırma kolu;
       eski kapı yalnız bir YORUM dizesine bakıyordu.
   (b) NSIS yorumu `;` VE `#` ile başlar — yalnız `;` tanıyan ayıklayıcı `# Exec…` satırını kod sayar.
@@ -35,7 +35,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
-SETUP = KOK / "scripts" / "setup_services.ps1"
+SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 
 # ── NSIS ────────────────────────────────────────────────────────────────────
 

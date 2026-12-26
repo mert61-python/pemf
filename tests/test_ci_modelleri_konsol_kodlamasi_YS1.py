@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YS1a (istem 63 · Y320) — GitHub `windows-latest` koşucusunun konsolu cp1252: `scripts/ci_modelleri.py` paketi indirip doğruladı,
+"""YS1a (istem 63 · Y320) — GitHub `windows-latest` koşucusunun konsolu cp1252: `tools/ci/ci_modelleri.py` paketi indirip doğruladı,
 sonra "tamam: … doğrulandı" yazarken `UnicodeEncodeError` ("ğ" cp1252'de yok); `main`in `except ValueError` dalı bunu yakalayıp
 "!!! liste hatası" yazarken ("ı") AYNI hatayla düştü → çıkış 1, Windows backend işinin testleri HİÇ koşmadı (YAYIN-GUNU.md YG1 4e).
 Yerelde görünmedi: koşucularımız `PYTHONIOENCODING=utf-8` kuruyor.
@@ -26,7 +26,7 @@ from pathlib import Path
 import yaml
 
 KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "scripts" / "ci_modelleri.py"
+BETIK = KOK / "tools" / "ci" / "ci_modelleri.py"
 _spec = importlib.util.spec_from_file_location("ci_modelleri_ys1", BETIK)
 cm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cm)
@@ -40,10 +40,10 @@ ICERIK = {
 def _sahte_depo(tmp_path: Path, zip_icerigi: dict[str, bytes]) -> tuple[Path, Path]:
     """Betiğin BAYT BAYT kopyası sahte depo kökünde (`KOK = parents[1]` → liste sahte depodan okunur) + yerel sahte paket."""
     depo = tmp_path / "depo"
-    (depo / "scripts").mkdir(parents=True)
-    shutil.copyfile(BETIK, depo / "scripts" / "ci_modelleri.py")
+    (depo / "tools" / "ci").mkdir(parents=True)
+    shutil.copyfile(BETIK, depo / "tools" / "ci" / "ci_modelleri.py")
     liste = {"dosyalar": [{"yol": y, "sha256": hashlib.sha256(b).hexdigest()} for y, b in ICERIK.items()]}
-    (depo / "scripts" / "ci_modelleri_listesi.json").write_text(json.dumps(liste), encoding="utf-8")
+    (depo / "tools" / "ci" / "ci_modelleri_listesi.json").write_text(json.dumps(liste), encoding="utf-8")
     paket = tmp_path / "paket.zip"
     with zipfile.ZipFile(paket, "w") as z:
         for y, b in zip_icerigi.items():
@@ -61,7 +61,7 @@ def _cp1252_konsolda_kos(tmp_path: Path, zip_icerigi: dict[str, bytes]) -> subpr
     return subprocess.run(
         [
             sys.executable,
-            str(depo / "scripts" / "ci_modelleri.py"),
+            str(depo / "tools" / "ci" / "ci_modelleri.py"),
             "indir",
             "--hedef",
             str(hedef),

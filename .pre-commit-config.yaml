@@ -56,7 +56,7 @@ repos:
     hooks:
       - id: changelog-surum-kapisi
         name: CHANGELOG surum kapisi (versions.json)
-        entry: bash -c 'P="${PEMF_PYTHON:-}"; for a in ../python.exe ../../python.exe; do [ -n "$P" ] || { [ -x "$a" ] && P="$a"; }; done; [ -n "$P" ] || { [ -n "${CI:-}" ] && P=python; }; [ -n "$P" ] || { echo "Python yok (PEMF_PYTHON verin ya da depo kokunden .\kur.ps1)"; exit 1; }; "$P" scripts/check_changelog_surum.py'
+        entry: bash -c 'P="${PEMF_PYTHON:-}"; for a in ../python.exe ../../python.exe; do [ -n "$P" ] || { [ -x "$a" ] && P="$a"; }; done; [ -n "$P" ] || { [ -n "${CI:-}" ] && P=python; }; [ -n "$P" ] || { echo "Python yok (PEMF_PYTHON verin ya da depo kokunden .\kur.ps1)"; exit 1; }; "$P" tools/ci/check_changelog_surum.py'
         language: system
         files: ^versions\.json$
         pass_filenames: false

@@ -67,7 +67,7 @@ def test_KRITIK_protokol_ve_paket_AYNI_surum_ARTTI():
     sys.path.insert(0, str(KOK))
     from utils.stm32_transport import STM_PAKET_BOYU
 
-    import tools.stm32_simulator as sim
+    import tools.dev.stm32_simulator as sim
 
     assert STM_PAKET_BOYU == 121 and sim.PKT_SIZE == 121 and sim.PROTOKOL_REV == 3, "protokol / paket DEĞİŞMEMELİ"
     m = re.search(r'"-> STM_READY: DDS v(\d+)\.(\d+) ', c_soy(MAIN_C.read_text(encoding="utf-8")))

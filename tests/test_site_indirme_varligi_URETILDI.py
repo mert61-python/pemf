@@ -68,7 +68,7 @@ def test_KRITIK_sitenin_isaret_ettigi_APK_URETILMIS():
     assert yol.exists(), (
         f"Site '{ad}' dosyasini indirtiyor ama o dosya URETILMEMIS "
         f"(assets/release/ altinda yok). Yayinlanirsa 'Android icin indir' 404 verir — "
-        "2026-08-22'de tam bu oldu. `build_tools/build_apk.ps1` calistirin ve surumlu adla "
+        "2026-08-22'de tam bu oldu. `tools/build/build_apk.ps1` calistirin ve surumlu adla "
         "kopyalayin."
     )
     assert yol.stat().st_size > 50 * 1024 * 1024, (
@@ -137,7 +137,7 @@ def test_KARSIT_KANIT_APK_icindeki_surum_versions_json_ile_AYNI():
 #
 # ⚠️ BU KAPI TEK BASINA YETMEZ ve bunu bilerek soyluyoruz: o yayinda surumlu EXE
 # `assets/release/` altinda ZATEN URETILMISTI — eksik olan YUKLEME idi. Yukleme yalniz agla
-# olculebilir: `scripts/site_indirme_dogrula.py` (yayin akisinin son adimi).
+# olculebilir: `tools/release/site_indirme_dogrula.py` (yayin akisinin son adimi).
 
 
 def _site_exe_adi() -> str:
@@ -209,12 +209,12 @@ def test_YUKLEME_dogrulamasi_YAYIN_AKISINDA_zorunlu():
 
     Yerel kapilar "uretildi mi"yi olcer. 2026-08-22 arizasinda dosya URETILMISTI ama
     YUKLENMEMISTI — yani bu dosyadaki hicbir test o arizayi yakalayamazdi. Yukleme yalniz agla
-    olculur; o olcum `scripts/site_indirme_dogrula.py`de ve yayin runbook'unun SON adimidir.
+    olculur; o olcum `tools/release/site_indirme_dogrula.py`de ve yayin runbook'unun SON adimidir.
     Betik ya da runbook adimi silinirse bu bosluk sessizce geri gelir.
     """
-    betik = _KOK / "scripts" / "site_indirme_dogrula.py"
+    betik = _KOK / "tools" / "release" / "site_indirme_dogrula.py"
     assert betik.exists(), (
-        "scripts/site_indirme_dogrula.py YOK — 'yuklendi mi?' sorusunu soran tek kapi bu; "
+        "tools/release/site_indirme_dogrula.py YOK — 'yuklendi mi?' sorusunu soran tek kapi bu; "
         "yerel testler yalnizca 'uretildi mi?'yi olcer"
     )
     build = (_KOK / "BUILD.md").read_text(encoding="utf-8", errors="replace")
@@ -227,13 +227,13 @@ def test_YUKLEME_dogrulamasi_YAYIN_AKISINDA_zorunlu():
 
 
 def _dogrulayici(monkeypatch, kod: int):
-    """`scripts/site_indirme_dogrula.py` — `urllib.request.urlopen` SAHTE (ağ YOK): her adres `kod` döner."""
+    """`tools/release/site_indirme_dogrula.py` — `urllib.request.urlopen` SAHTE (ağ YOK): her adres `kod` döner."""
     import importlib.util
     import io
     import urllib.error
 
     spec = importlib.util.spec_from_file_location(
-        "site_indirme_dogrula_d560", _KOK / "scripts" / "site_indirme_dogrula.py"
+        "site_indirme_dogrula_d560", _KOK / "tools" / "release" / "site_indirme_dogrula.py"
     )
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

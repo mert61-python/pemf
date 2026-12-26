@@ -1496,7 +1496,7 @@ const DISEASE_FEATURE_TR: Record<string, string> = {
   has_Dehydration: "ai.hastalik.semptom.dehidrasyon",
   has_Fever: "ai.hastalik.ozellik.atesSemptom",
 };
-// Bilinmeyen özellik kimliği HAM gösterilir (eski davranış: `?? f`). Dinamik anahtar → i18n/dinamik-anahtarlar.json (kapalı küme).
+// Bilinmeyen özellik kimliği HAM gösterilir (eski davranış: `?? f`). Dinamik anahtar → tools/i18n/dinamik-anahtarlar.json (kapalı küme).
 const diseaseFeatureAdi = (f: string): string => {
   const k = DISEASE_FEATURE_TR[f];
   return k ? i18n.t(k as never) : f;

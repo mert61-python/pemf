@@ -225,7 +225,7 @@ def _kod(metin: str) -> str:
 
 
 def test_KRITIK_servis_kipi_conf_d_YALNIZ_yoneticiye_yazilabilir_setup_services():
-    ps = _kod((KOK / "scripts" / "setup_services.ps1").read_text(encoding="utf-8-sig"))
+    ps = _kod((KOK / "backend" / "server" / "scripts" / "setup_services.ps1").read_text(encoding="utf-8-sig"))
     govde = re.search(r"function Protect-PemfDir\(\[string\]\$Dir\) \{(.*?)\n\}", ps, re.S)
     assert govde, "Protect-PemfDir işlevi yok"
     g = govde.group(1)
@@ -243,7 +243,9 @@ def test_KRITIK_servis_kipi_conf_d_YALNIZ_yoneticiye_yazilabilir_setup_services(
 
 
 def test_KRITIK_servis_kipi_conf_d_YALNIZ_yoneticiye_yazilabilir_install_mosquitto_service():
-    ps = _kod((KOK / "scripts" / "install_mosquitto_service.ps1").read_text(encoding="utf-8-sig"))
+    ps = _kod(
+        (KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1").read_text(encoding="utf-8-sig")
+    )
     m = re.search(r"& icacls \$ConfDir /inheritance:r ([^\n]*)", ps)
     assert m, "A-11 servis yolunda conf.d sertleştirilmiyor (her yerel hesap broker'a plugin bırakabilir — LocalSystem)"
     hak = re.findall(r"/grant '\*(S-[0-9-]+):\(OI\)\(CI\)(\w+)'", m.group(1))

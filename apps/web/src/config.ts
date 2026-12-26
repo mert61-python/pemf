@@ -164,7 +164,7 @@ export const DOWNLOAD_HOST = {
   // kartı "1.9.32", telefon kartı "2.3.18" gösteriyor ve sebebi hiçbir yerde yazmıyordu. Telefon
   // uygulaması AYRI sürüm döngüsüne sahiptir (ayrı yayın etiketi); numaraların eşleşmesi beklenmez.
   androidVersion: '2.4.3', // istem 136M R3 (Y370; client-app-v2.4.3) · 2.4.2 yayın 21-12 · 2.4.1 yayın 11-12 · 2.4.0 yayın 06-12 (istem 77 · Y370 tek numara; LE1 eşleştirme — client-app-v2.4.0) · 2.3.36 2026-11-25 YAYINDA (client-app-v1.9.53) · 2.3.35 2026-11-03 YAYINDA (client-app-v1.9.51): Ingilizce dil secenegi; Android guncelleme bildirimi Turkce karakterlerle
-  // (yayin akisi: scripts/site_indirme_dogrula.py).
+  // (yayin akisi: tools/release/site_indirme_dogrula.py).
   /** İndir sayfasında telefon kartında gösterilir — uygulamanın ROLÜNÜ açıklar (tek başına
    *  terapi uygulamaz; masaüstündeki cihazın uzaktan kumandasıdır). */
   get androidRolNotu() { return i18n.t('icerik.indir.androidRol') },

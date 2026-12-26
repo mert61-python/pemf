@@ -29,7 +29,7 @@ SOZLESME
   · Veri dizininde kaynagi ve yukumlulugu ACIKLAYAN bir README bulunur.
   · `THIRD_PARTY_LICENSES.md` veri kumelerini de listeler (paketler yetmez).
   · ⚠️ Atif bolumu URETECIN yazdigi bolumun ONUNDE durur; aksi halde
-    `scripts/lisans_envanteri_uret.py` bir sonraki kosuda onu SILER.
+    `tools/release/lisans_envanteri_uret.py` bir sonraki kosuda onu SILER.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def test_KRITIK_NOTICE_veri_kumelerini_de_LISTELER():
 def test_KRITIK_veri_atfi_URETECIN_ONUNDE_durur():
     """⚠️ Bolum yanlis yere konursa bir sonraki uretec kosusunda SESSIZCE SILINIR.
 
-    `scripts/lisans_envanteri_uret.py` dosyayi `_BASLIK_SONU`ndan itibaren YENIDEN YAZAR
+    `tools/release/lisans_envanteri_uret.py` dosyayi `_BASLIK_SONU`ndan itibaren YENIDEN YAZAR
     (`ust = mevcut[:bas]`). Atif bolumu o basligin ALTINDA kalirsa kaybolur ve kimse
     fark etmez.
     """
@@ -112,7 +112,7 @@ def test_KARSIT_KANIT_uretec_atif_bolumunu_KORUR():
 
     if str(KOK) not in sys.path:
         sys.path.insert(0, str(KOK))
-    from scripts.lisans_envanteri_uret import _BASLIK_SONU, _tablo, envanter
+    from tools.release.lisans_envanteri_uret import _BASLIK_SONU, _tablo, envanter
 
     mevcut = _NOTICE.read_text(encoding="utf-8")
     ust = mevcut[: mevcut.index(_BASLIK_SONU)]

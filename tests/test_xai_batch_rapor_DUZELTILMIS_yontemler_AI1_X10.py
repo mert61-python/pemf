@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AI1.X10 — `scripts/xai_batch_rapor.py` (guii'nin TEK toplu XAI CLI'ı) düzeltilmiş yöntemleri kullanır; hocanın `xai_run.py`'si guii'ye
+"""AI1.X10 — `tools/dev/xai_batch_rapor.py` (guii'nin TEK toplu XAI CLI'ı) düzeltilmiş yöntemleri kullanır; hocanın `xai_run.py`'si guii'ye
 ikinci CLI olarak GİRMEZ.
 
 ÖLÇÜLEN DURUM (2026-10-11; `DUZELTME-AI1.md` X10): `--xai-method` varsayılanı `gradcam++` termale (tek lojitte sınıf-duyarsız — X1) ve sese
@@ -25,7 +25,7 @@ F = ["x", "y", "z", "organ_id", "achieved_B", "duty_sum"]
 
 @pytest.fixture(scope="module")
 def cli():
-    spec = importlib.util.spec_from_file_location("xai_batch_rapor_ai1", KOK / "scripts" / "xai_batch_rapor.py")
+    spec = importlib.util.spec_from_file_location("xai_batch_rapor_ai1", KOK / "tools" / "dev" / "xai_batch_rapor.py")
     m = importlib.util.module_from_spec(spec)
     sys.modules["xai_batch_rapor_ai1"] = m
     spec.loader.exec_module(m)
@@ -33,7 +33,7 @@ def cli():
 
 
 def test_KRITIK_cli_xai_method_VARSAYILANI_zorlamaz():
-    agac = ast.parse((KOK / "scripts" / "xai_batch_rapor.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "tools" / "dev" / "xai_batch_rapor.py").read_text(encoding="utf-8"))
     cagri = next(
         c
         for c in ast.walk(agac)

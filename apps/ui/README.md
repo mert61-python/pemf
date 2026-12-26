@@ -45,13 +45,13 @@ npm test / lint / typecheck # jest · eslint · tsc
 
 | Çıktı | Nasıl | Sonuç |
 |---|---|---|
-| **APK** | `.\build_tools\build_apk.ps1` (guii kökünden; betik: [`../../build_tools/build_apk.ps1`](../../build_tools/build_apk.ps1)) | `assets\release\PEMF_Vet_Mobil.apk` |
+| **APK** | `.\tools\build\build_apk.ps1` (guii kökünden; betik: [`../../tools/build/build_apk.ps1`](../../tools/build/build_apk.ps1)) | `assets\release\PEMF_Vet_Mobil.apk` |
 | **iOS IPA** | `npx eas build -p ios --profile production` (EAS bulut) | expo.dev → `.ipa` |
 | **Web UI** | `npm run export:web` → `apps\ui\dist` → `robocopy /MIR` ile `..\..\frontend\dist` + kurulu `_internal\frontend\dist` | Backend `/` kökünden servis eder |
 
 ## ⚠️ Dikkat
 
-- **Sürüm:** `apps/ui/app.json`'daki sürüm/`androidVersionCode` **elle değil** — kök [`../../versions.json`](../../versions.json) tek-kaynağından `build_tools/sync_versions.ps1` yazar. `androidVersionCode` her yayında artmalı (Play Store şartı, geri alınamaz).
+- **Sürüm:** `apps/ui/app.json`'daki sürüm/`androidVersionCode` **elle değil** — kök [`../../versions.json`](../../versions.json) tek-kaynağından `tools/build/sync_versions.ps1` yazar. `androidVersionCode` her yayında artmalı (Play Store şartı, geri alınamaz).
 - **`gradlew clean` YAPMA** → `react-native-async-storage` codegen bozulur. `build_apk.ps1` zaten clean yapmaz.
 - **APK MAX_PATH:** guii derin bir yolda → ninja/CMake ANSI-260 sınırını aşar. `build_apk.ps1` kaynağı kısa köke (`C:\pb`) aynalayıp orada derleyerek çözer (`LongPathsEnabled` tek başına yetmez).
 - **Web değişikliği** yalnız burada export edilir; `frontend/dist`'e aynalanmadıkça backend eski UI'yi sunar.
