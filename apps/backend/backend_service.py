@@ -776,7 +776,7 @@ def _oturum_var_mi() -> bool:
 
 
 def _hotspot_betigi():
-    """Paketlenmiş `start_hotspot.ps1`in yolu (frozen: exe yanı; kaynak: backend/server/scripts/)."""
+    """Paketlenmiş `start_hotspot.ps1`in yolu (exe yanı); kaynak kipinde YOK → None, hotspot açılmaz."""
     from pathlib import Path
 
     adaylar = []
@@ -790,7 +790,8 @@ def _hotspot_betigi():
         adaylar.append(Path(sys.executable).resolve().parent / "start_hotspot.ps1")
     except Exception:
         pass
-    adaylar.append(Path(__file__).resolve().parents[2] / "backend" / "server" / "scripts" / "start_hotspot.ps1")
+    # ⚠️ Depodaki betiğe (backend/server/scripts) BİLEREK bakılmaz: kaynak kipinde geliştirici makinesinin Wi-Fi'sini açardı,
+    # paketli kipte üç üst dizin kurulumun DIŞIdır (oradaki yabancı .ps1 çalıştırılmamalı).
     for p in adaylar:
         try:
             if p.is_file():

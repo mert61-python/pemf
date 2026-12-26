@@ -253,6 +253,28 @@ def test_KRITIK_SAHADA_kurulum_dizini_DISINDAKI_profil_OKUNMAZ(tmp_path, betik):
     assert _bulunan(tmp_path, betik, app, dizin, "device") is None
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="kurulum betikleri yalnız Windows'ta koşar")
+def test_KRITIK_kurulum_betiklerinin_koku_DEPODA_depo_koku_SAHADA_kurulum_dizini(tmp_path):
+    """`bin\\mosquitto` ikilisi, `PEMF_BUILD\\dist` EXE'si ve dağıtım profili bu kökten aranır: yanlış kök → "Bundle yok" / profil sessizce yok."""
+    adlar = ("install_backend_service.ps1", "install_mosquitto_service.ps1")
+    kurulum = tmp_path / "PEMF_Backend"
+    satirlar = []
+    for ad in adlar:
+        kural = re.findall(r"^\$GuiRoot\s*=.*$", (KOK / URUN_BETIKLERI / ad).read_text(encoding="utf-8-sig"), re.M)
+        assert len(kural) == 1, f"{ad}: $GuiRoot ataması {len(kural)} kez"
+        for dizin in (KOK / "backend" / "server" / "scripts", kurulum / "scripts"):
+            satirlar += [f"$ScriptDir = '{dizin}'", kural[0], '"KOK>$GuiRoot"']
+    betik = tmp_path / "kokler.ps1"
+    betik.write_text("\n".join(satirlar) + "\n", encoding="utf-8-sig")
+    r = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(betik)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env={**os.environ, "PSModulePath": ""},
+    )  # fmt: skip
+    assert r.returncode == 0, r.stderr[-800:]
+    kokler = [Path(x[4:]) for x in r.stdout.splitlines() if x.startswith("KOK>")]
+    assert kokler == [KOK, kurulum] * len(adlar), kokler
+
+
 def test_gate_defterleri_yeni_yerinde_okunur():
     for y in (
         "tools/ci/ci_sozlesmesi.json",

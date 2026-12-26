@@ -841,7 +841,7 @@ def test_hotspot_betigi_paket_PATLARSA_EXE_yanindaki_doner(monkeypatch, tmp_path
 
 
 def test_hotspot_betigi_HICBIRI_yoksa_ya_da_okunamazsa_None(monkeypatch, tmp_path):
-    """Paket yolu okunamaz (erişim hatası), exe yolu çözülemez, kaynak yolu yok → None."""
+    """Paket yolu okunamaz (erişim hatası), exe yolu çözülemez → None; depodaki betik (backend/server/scripts) aday DEĞİL (C5)."""
     import utils.path_utils as pu
 
     paket = tmp_path / "erisilemez" / "start_hotspot.ps1"
@@ -858,7 +858,10 @@ def test_hotspot_betigi_HICBIRI_yoksa_ya_da_okunamazsa_None(monkeypatch, tmp_pat
 
     monkeypatch.setattr(pathlib.Path, "is_file", _is_file)
     assert bs._hotspot_betigi() is None
-    assert sorulan == ["start_hotspot.ps1", "start_hotspot.ps1"]
+    assert sorulan == ["start_hotspot.ps1"]
+    assert gercek_is_file(Path(bs.__file__).parents[2] / "backend" / "server" / "scripts" / "start_hotspot.ps1"), (
+        "vakum: depoda betik yok"
+    )
 
 
 @pytest.fixture
