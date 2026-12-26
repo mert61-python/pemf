@@ -118,9 +118,10 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | `build/` · `dist/` | **ÜRETİLEN** — PyInstaller varsayılan-konum ikizleri (regenerable) |
 | [`pemf-app-packages/`](pemf-app-packages/README.md) | Güncelleme-sunucusu hazırlık: `base-app.zip` + `base-deps.zip` + `manifest.json` |
 | [`launcher/`](launcher/README.md) | **Tauri v2 ince istemci** ("PEMF Vet Client") — indirir/doğrular/backend'i başlatır, kendini günceller |
-| [`deploy/`](deploy/README.md) | `device.env` / `server.env` / `staging.env` dağıtım profilleri |
+| [`infra/deploy/`](infra/deploy/README.md) | `device.env` / `server.env` / `staging.env` dağıtım profilleri (pakette `_internal/deploy/`) |
+| [`infra/supabase/`](apps/backend/database/README.md) | Kurulumdan sonra ELLE uygulanan Supabase SQL yamaları (sıra ve gerekçe: bağlantıdaki README) |
 | `offline dağıtım/` | **YEREL** (git'te izlenmez, gitignore'lu) — İnternetsiz USB kurulum (Inno DiskSpanning `.bin` dilimleri) |
-| `docker/` | Yalnız yerel Vault anahtar emaneti (`docker-compose.vault.yml` + `vault/config/vault.hcl`) — uygulama Docker dağıtımı Y344 ile EMEKLİ (git geçmişinde) |
+| `infra/docker/` | Yalnız yerel Vault anahtar emaneti (`docker-compose.vault.yml` + `vault/config/vault.hcl`) — uygulama Docker dağıtımı Y344 ile EMEKLİ (git geçmişinde) |
 | `bin/` | Gömülü ikililer: mosquitto (MQTT — ESP kapalıyken kullanılmaz), cloudflared (tünel), nssm (servis) — git'te yalnız `bin/mosquitto/` izlenir |
 | `lattekurulum/` | **YEREL** (git'te izlenmez, gitignore'lu) — LattePanda klinik mini-PC kurulum yardımcıları |
 
@@ -156,7 +157,7 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 - **Runtime taşınabilir:** frozen EXE / offline installer Python KURULU OLMADAN her makinede çalışır.
 - **Build taşınabilir değil ama otomatik:** `scripts/bootstrap.ps1` boş bir Windows'ta tüm araç zincirini kurar.
 - **Build Python'ı = gömülü** (klasör kökündeki `python.exe`; myenv + sistem Python **kaldırıldı**, gerekmez).
-- Dağıtım (device/server): [`deploy/README.md`](deploy/README.md).
+- Dağıtım (device/server): [`infra/deploy/README.md`](infra/deploy/README.md).
 
 ## Önemli Kurallar (yeni geliştirici — bunları bozma)
 

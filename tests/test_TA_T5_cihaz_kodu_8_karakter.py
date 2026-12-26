@@ -4,7 +4,7 @@
 Önce: iki üretici (`utils/path_utils.get_pairing_code`, `utils/secrets_manager._gen_pairing`) 6 karakter üretiyordu (31⁶ ≈ 887 milyon);
 bulut `resolve_device` sır almadan kodu çözüyor ve hız sınırı yok. Şimdi YENİ kodlar 8 karakter (31⁸ ≈ 852 milyar); cihazda kayıtlı
 6 karakterli kod GEÇERLİ kalır (geçiş); depodaki her `resolve_device` tanımı 6 VE 8'i kabul eder; göç dosyası
-`supabase/cihaz_kodu_8_karakter.sql` (canlıya AÇILIŞ GÜNÜ). Mobil istemci 8 karakterliyi "kod" sayar (`KOD_MAX_UZUNLUK`).
+`infra/supabase/cihaz_kodu_8_karakter.sql` (canlıya AÇILIŞ GÜNÜ). Mobil istemci 8 karakterliyi "kod" sayar (`KOD_MAX_UZUNLUK`).
 Sahte EN ALT katta: veri kökü (`get_app_data_directory` → tmp_path).
 """
 
@@ -75,7 +75,7 @@ def test_sir_deposu_ureteci_de_8_karakter_ve_AYNI_alfabe():
 def _izlenen_sql() -> list[Path]:
     r = subprocess.run(["git", "ls-files", "-z", "*.sql"], cwd=KOK, capture_output=True, timeout=120, check=True)
     izli = [KOK / p for p in r.stdout.decode("utf-8").split("\0") if p]
-    goc = KOK / "supabase" / "cihaz_kodu_8_karakter.sql"
+    goc = KOK / "infra" / "supabase" / "cihaz_kodu_8_karakter.sql"
     return sorted(set(izli) | {goc})
 
 
@@ -95,7 +95,7 @@ def test_KRITIK_depodaki_HER_resolve_device_tanimi_6_VE_8_karakteri_kabul_eder()
 
 
 def test_goc_dosyasi_YALNIZ_resolve_device_imzasi_ayni_yetki_anon_ve_islem_icinde():
-    metin = (KOK / "supabase" / "cihaz_kodu_8_karakter.sql").read_text(encoding="utf-8").lower()
+    metin = (KOK / "infra" / "supabase" / "cihaz_kodu_8_karakter.sql").read_text(encoding="utf-8").lower()
     assert re.search(
         r"create\s+or\s+replace\s+function\s+public\.resolve_device\s*\(\s*p_code\s+text\s+default\s+null\s*,\s*p_device_id\s+text\s+default\s+null\s*\)",
         metin,
@@ -104,7 +104,7 @@ def test_goc_dosyasi_YALNIZ_resolve_device_imzasi_ayni_yetki_anon_ve_islem_icind
     assert "grant execute on function public.resolve_device(text,text) to anon" in metin
     assert metin.count("create or replace function") == 1 and "upsert_device" not in re.sub(r"--[^\n]*", "", metin)
     assert re.search(r"^begin;", metin, re.M) and re.search(r"^commit;", metin, re.M)
-    taban = (KOK / "supabase" / "resolve_device_bayat_gorunur.sql").read_text(encoding="utf-8").lower()
+    taban = (KOK / "infra" / "supabase" / "resolve_device_bayat_gorunur.sql").read_text(encoding="utf-8").lower()
     govde = lambda m: re.search(r"\$\$(.*?)\$\$", m, re.S).group(1)  # noqa: E731
     assert govde(metin) == govde(taban), "göç gövdesi taban (bayat_gorunur) ile ayrıştı — tek fark length koşulu olmalı"
 

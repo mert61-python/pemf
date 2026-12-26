@@ -34,7 +34,7 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 TEARDOWN = KOK / "scripts" / "pemf_teardown.ps1"
 SETUP = KOK / "scripts" / "setup_services.ps1"
-DEVICE_ENV = KOK / "deploy" / "device.env"
+DEVICE_ENV = KOK / "infra" / "deploy" / "device.env"
 _PWSH = shutil.which("pwsh")
 
 pytestmark = [
@@ -253,8 +253,8 @@ switch -Wildcard ($Senaryo) {
         if ($bas -lt 0 -or $son -lt $bas) { throw "nssm blogu bulunamadi ($bas, $son)" }
         foreach ($x in $ifadeler[$bas..$son]) { Denetle $x 'nssm_blogu' }
         $metin = ($ifadeler[$bas..$son] | ForEach-Object { $_.Extent.Text }) -join "`n"
-        New-Item -ItemType Directory -Force (Join-Path $Kok 'scripts'), (Join-Path $Kok 'deploy'), (Join-Path $Kok 'app') | Out-Null
-        Copy-Item (Join-Path (Split-Path -Parent (Split-Path -Parent $Setup)) 'deploy\device.env') (Join-Path $Kok 'deploy\device.env')
+        New-Item -ItemType Directory -Force (Join-Path $Kok 'scripts'), (Join-Path $Kok 'infra\deploy'), (Join-Path $Kok 'app') | Out-Null
+        Copy-Item (Join-Path (Split-Path -Parent (Split-Path -Parent $Setup)) 'infra\deploy\device.env') (Join-Path $Kok 'infra\deploy\device.env')
         $blok = Join-Path $Kok 'scripts\nssm_blogu.ps1'
         Set-Content -LiteralPath $blok -Value $metin -Encoding UTF8
         $NssmExe = 'nssm'; $ServiceBackend = 'PemfBackend'; $AppDir = Join-Path $Kok 'app'; $LogDir = Join-Path $Kok 'log'; $Mode = 'device'

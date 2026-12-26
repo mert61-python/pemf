@@ -363,7 +363,7 @@ def _hesap_yedegini_coz(yedek: Path, cikti: Path) -> int:
 
 def _veri_kokunu_hizala() -> None:
     """⚠️ E2-3.6: araç, backend'in OKUDUĞU veri köküne yazmalı. Launcher backend'e `PEMF_DATA_DIR=%PROGRAMDATA%\\PEMF_System` verir
-    (`deploy/device.env` de aynı kök); operatörün cmd penceresinde bu değişken YOKTUR → araç `%APPDATA%\\PEMF_GUI`ye düşüp kurtarılan
+    (`infra/deploy/device.env` de aynı kök); operatörün cmd penceresinde bu değişken YOKTUR → araç `%APPDATA%\\PEMF_GUI`ye düşüp kurtarılan
     anahtarları backend'in hiç okumadığı yere yazıyor, `--kodu-goster` "üretilmemiş" diyordu (ölçüldü). Açık `PEMF_DATA_DIR` her zaman
     önceliklidir; yoksa makine-geneli kök VARSA o kullanılır. Kullanılan kök her koşuda söylenir."""
     if not os.environ.get("PEMF_DATA_DIR", "").strip() and os.environ.get("PROGRAMDATA"):

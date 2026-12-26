@@ -167,7 +167,7 @@ def _saat(deger: str) -> float:
 
 
 def test_KRITIK_A84_varsayilan_kira_KISA_kurtarma_tokeni_ACIK_10_yil_uretilir_D2E05(ortam, monkeypatch, capsys):
-    hcl = (KOK_DIZIN / "docker" / "vault" / "config" / "vault.hcl").read_text(encoding="utf-8")
+    hcl = (KOK_DIZIN / "infra" / "docker" / "vault" / "config" / "vault.hcl").read_text(encoding="utf-8")
     deger = {k: v for k, v in re.findall(r'^\s*(default_lease_ttl|max_lease_ttl)\s*=\s*"([^"]+)"', hcl, re.M)}
     assert _saat(deger["default_lease_ttl"]) <= 768, f"varsayılan kira süresi KISALTILMADI (A-84): {deger}"
     assert _saat(deger["max_lease_ttl"]) >= 87600, f"üst sınır 10 yılın altında — kurtarma token'ı üretilemez: {deger}"

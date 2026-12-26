@@ -40,7 +40,7 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 >   "Açık sorular"): launcher `PEMF_Backend.exe`yi **doğrudan spawn eder**, servis kaydı
 >   **YOK** (`Get-Service *PEMF*` ve `Win32_Service` boş döner); per-user
 >   `%LOCALAPPDATA%\PEMF Vet Client`. `nssm stop PemfBackend` bu makinede boş döner.
->   ⚠️ Bu yolda backend `deploy/device.env`i kendi okumaz; ortam değişkenlerini launcher
+>   ⚠️ Bu yolda backend `infra/deploy/device.env`i kendi okumaz; ortam değişkenlerini launcher
 >   açıkça verir (`launcher/core/src/install.rs::ENV_*`).
 
 > **Bobin topolojisi — tek kaynak `apps/backend/servers/live_state.py::STM_COIL_IDS` /

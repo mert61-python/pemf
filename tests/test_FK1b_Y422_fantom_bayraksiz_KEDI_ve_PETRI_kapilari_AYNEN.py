@@ -179,7 +179,7 @@ def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_kedi_p
     assert not any(
         "PEMF_ARASTIRMA_AIPRO_FANTOM" in s or "fantomSurusKapali" in s for s in sabitler
     )  # yorumlar sayılmaz
-    satirlar = (KOK / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
+    satirlar = (KOK / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
     atamalar = [s.strip() for s in satirlar if s.strip() and not s.lstrip().startswith("#")]
     assert not any(s.startswith("PEMF_ARASTIRMA_AIPRO_FANTOM=") for s in atamalar), atamalar
     assert "PEMF_ARASTIRMA_AIPRO=0" in atamalar and "PEMF_KEDI_AIPRO_SURUS=0" in atamalar, atamalar

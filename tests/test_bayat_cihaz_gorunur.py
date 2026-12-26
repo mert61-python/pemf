@@ -30,7 +30,7 @@ import pytest
 
 _KOK = Path(__file__).resolve().parent.parent
 _KURULUM_SQL = _KOK / "apps" / "backend" / "database" / "supabase_devices.sql"
-_CANLI_SQL = _KOK / "supabase" / "resolve_device_bayat_gorunur.sql"
+_CANLI_SQL = _KOK / "infra" / "supabase" / "resolve_device_bayat_gorunur.sql"
 _ISTEMCI_TS = _KOK / "apps" / "ui" / "src" / "services" / "deviceRegistry.ts"
 
 _BIRIM_SN = {
@@ -140,7 +140,7 @@ def test_KRITIK_canliya_uygulanacak_SQL_dosyasi_VAR_ve_IMZASI_AYNI():
     geri gelir; bkz. `apps/backend/database/README.md` uyarısı). Bu yüzden ayrı, YALNIZ `resolve_device`e
     dokunan bir dosya gerekiyor."""
     assert _CANLI_SQL.is_file(), (
-        "supabase/resolve_device_bayat_gorunur.sql YOK -> sahadaki canli projede pencere 5 dk "
+        "infra/supabase/resolve_device_bayat_gorunur.sql YOK -> sahadaki canli projede pencere 5 dk "
         "kalir ve duzeltme kullaniciya HIC ulasmaz (kurulum betigi tekrar calistirilamaz)."
     )
     govde = _yorumsuz(_CANLI_SQL)
@@ -171,7 +171,7 @@ def test_KRITIK_canliya_uygulanacak_SQL_dosyasi_VAR_ve_IMZASI_AYNI():
 def test_canli_SQL_adimi_BELGELENMIS():
     """Elle çalıştırılacak bir SQL, README'de yazılı değilse fiilen yok sayılır.
 
-    (2026-08-04 denetiminin dersi: `supabase/` dosyaları README'de listelenmediği için hiç
+    (2026-08-04 denetiminin dersi: `infra/supabase/` dosyaları README'de listelenmediği için hiç
     denetlenmemişti.)"""
     readme = (_KOK / "apps" / "backend" / "database" / "README.md").read_text(encoding="utf-8")
     assert "resolve_device_bayat_gorunur.sql" in readme, (

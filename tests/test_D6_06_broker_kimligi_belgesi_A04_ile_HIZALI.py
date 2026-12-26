@@ -1,14 +1,14 @@
 # Author: mertaygn, cglrgrkn
 """D6.06 (B-4.27) + D6.34 (B-9.6) — dağıtım belgeleri broker kimliğini A-04 kararıyla AYNI anlatır.
 
-KUSUR (ölçüldü, HEAD `ebf1c3fe`): `deploy/README.md` §6 güvenlik kontrol listesi "Klinik MQTT: `allow_anonymous=false` +
-`PEMF_MQTT_USER/PASS`" ve `deploy/device.env` "üretimde SET EDİN + allow_anonymous=false" diyordu. Gerçek (A-04 · D1.104): broker
+KUSUR (ölçüldü, HEAD `ebf1c3fe`): `infra/deploy/README.md` §6 güvenlik kontrol listesi "Klinik MQTT: `allow_anonymous=false` +
+`PEMF_MQTT_USER/PASS`" ve `infra/deploy/device.env` "üretimde SET EDİN + allow_anonymous=false" diyordu. Gerçek (A-04 · D1.104): broker
 TABANI anonimdir (üç üretici + ağ geçidi belgesi `allow_anonymous true`), kimlik ESP dönüşünde `PEMF_Backend.exe --mqtt-kimlik hazirla`
 ile gelir (kimlik parçası / satır içi yönergeler anonimi ezer); tabana `allow_anonymous false` yazmak kimliksiz ESP firmware'ini
 broker'dan koparır (bobin 8'in STOP yolu). `PEMF_MQTT_USER/PASS` broker'ı kimlikli YAPMAZ — yalnız hazırlanmamışken backend'in
 gönderdiği operatör kimliğidir (`api_server._mqtt_credentials`).
 
-KAPI: (1) üç broker üreticisinin (+ ağ geçidi belgesi) yorum dışı TABAN değeri okunur; (2) `deploy/` altındaki HİÇBİR belge tabana
+KAPI: (1) üç broker üreticisinin (+ ağ geçidi belgesi) yorum dışı TABAN değeri okunur; (2) `infra/deploy/` altındaki HİÇBİR belge tabana
 `allow_anonymous=false` talimatı vermez (yorum satırı da talimattır — `.env` belgeleri yorumla anlatır); (3) README §6 MQTT satırı
 tabanın anonim olduğunu, hazırlama komutunu ve `PEMF_MQTT_USER/PASS`'ın broker'ı kimlikli yapmadığını söyler — üreticilerden biri
 tabanı değiştirirse (1) KIRMIZI olur ve belge yeniden yazılmak zorundadır.
@@ -48,7 +48,7 @@ def _taban_anonim_degerleri() -> dict[str, list[str]]:
 
 
 def _readme_mqtt_satiri() -> str:
-    readme = re.sub(r"<!--.*?-->", "", (KOK / "deploy" / "README.md").read_text(encoding="utf-8"), flags=re.S)
+    readme = re.sub(r"<!--.*?-->", "", (KOK / "infra" / "deploy" / "README.md").read_text(encoding="utf-8"), flags=re.S)
     bolum = readme.split("## 6) Güvenlik kontrol listesi", 1)
     assert len(bolum) == 2, "README §6 güvenlik kontrol listesi yok"
     madde = re.split(r"\n(?=- \[ \] )", bolum[1].split("\n## ", 1)[0])
@@ -60,7 +60,7 @@ def _readme_mqtt_satiri() -> str:
 def test_KRITIK_broker_TABANI_anonim_dort_kaynakta_AYNI():
     degerler = _taban_anonim_degerleri()
     assert all(v == ["true"] for v in degerler.values()), (
-        f"broker tabanının allow_anonymous değeri değişti: {degerler} — A-04 belgeleri (deploy/README §6, device.env) "
+        f"broker tabanının allow_anonymous değeri değişti: {degerler} — A-04 belgeleri (infra/deploy/README §6, device.env) "
         "bu kapıyla birlikte YENİDEN yazılmalı"
     )
 
@@ -69,13 +69,13 @@ def test_KRITIK_deploy_belgeleri_tabana_allow_anonymous_false_TALIMATI_vermez():
     yasak = re.compile(r"allow_anonymous\s*=\s*false", re.I)
     bulunan = [
         f"{p.relative_to(KOK).as_posix()}:{i}: {s.strip()}"
-        for p in sorted((KOK / "deploy").iterdir())  # D6.34: profil (.env) yorumları da talimattır
+        for p in sorted((KOK / "infra" / "deploy").iterdir())  # D6.34: profil (.env) yorumları da talimattır
         if p.is_file() and p.suffix in (".md", ".env", ".txt")
         for i, s in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1)
         if yasak.search(s)
     ]
     assert not bulunan, (
-        "deploy/ belgesi tabana `allow_anonymous=false` talimatı veriyor — kimliksiz ESP broker'a bağlanamaz (bobin 8 STOP yolu); "
+        "infra/deploy/ belgesi tabana `allow_anonymous=false` talimatı veriyor — kimliksiz ESP broker'a bağlanamaz (bobin 8 STOP yolu); "
         f"A-04: kimlik `--mqtt-kimlik hazirla` ile gelir: {bulunan}"
     )
 
@@ -97,7 +97,7 @@ def test_KRITIK_README_MQTT_maddesi_A04_GERCEGINI_soyler():
 
 def test_KRITIK_device_env_MQTT_blogu_A04_GERCEGINI_soyler():
     """D6.34: profil `PEMF_MQTT_USER/PASS` satırlarının hemen üstündeki açıklama bloğu (yorum = talimat) A-04 gerçeğini söyler."""
-    satirlar = (KOK / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
+    satirlar = (KOK / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
     i = next((n for n, s in enumerate(satirlar) if re.match(r"#?\s*PEMF_MQTT_USER=", s.strip())), None)
     assert i is not None, "aparat: device.env'de PEMF_MQTT_USER satırı yok"
     blok = []

@@ -137,7 +137,7 @@ Filename: "http://localhost:8000"; Description: "Web arayuzunu simdi ac"; \
 Type: files; Name: "{commondesktop}\PEMF Web Arayuzu.url"
 Type: filesandordirs; Name: "{app}"
 ; DENETIM 2026-08-04 (P1): burada `{commonappdata}\PEMF_System` KOKU siliniyordu.
-; O agac uretim profilinin VERI KOKUDUR (deploy/device.env: PEMF_DATA_DIR=C:\ProgramData\PEMF_System)
+; O agac uretim profilinin VERI KOKUDUR (infra/deploy/device.env: PEMF_DATA_DIR=C:\ProgramData\PEMF_System)
 ; ve altinda `PEMF_GUI\` = patients.db + tedavi gecmisi + .sqlcipher_key + pemf_secrets.json bulunur.
 ; [UninstallDelete] usPostUninstall'da, yani asagidaki CurUninstallStepChanged onayindan SONRA ve
 ; ONDAN BAGIMSIZ calisir -> operator "HAYIR, hasta verisi KORUNSUN" dese bile veri SILINIYORDU.

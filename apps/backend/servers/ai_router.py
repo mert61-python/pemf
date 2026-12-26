@@ -1203,7 +1203,7 @@ _ai_hedef_yerel = _ai_threading.local()
 #: ⚠️ Kapı UI'da değil BACKEND'de: AI Pro uçları sahip kararıyla auth-muaf ve backend istemci
 #: profilini bilmez → yalnız düğmeyi gizlemek yeterli değildi (eski/yanlış istemci ya da curl
 #: doğrudan propose+approve+start yapabilirdi).
-#: Taşıyıcı: deploy/device.env satırı (kurulum NSSM ortamına yazar; backend .env'i KENDİ okumaz).
+#: Taşıyıcı: infra/deploy/device.env satırı (kurulum NSSM ortamına yazar; backend .env'i KENDİ okumaz).
 #: Bu bayrak YALNIZ PETRİ'yi (ve kedi / fantom DIŞI araştırma modellerini) açar. Bu makinede ve LattePanda'da petri için AÇIK (Y145 / T3).
 #: FK1b · Y422 (sahip 05-12 — "2.4.0'da açılsın"): FANTOM bayraktan BAĞIMSIZ, üründe AÇIK. T-f'nin (Y195) ayrı fantom bayrağı
 #: (`PEMF_ARASTIRMA_AIPRO_FANTOM`) KALDIRILDI — backend OKUMAZ; launcher (`install.rs`) onu hâlâ "0" taşıyabilir, etkisizdir. T-f'nin
@@ -1257,7 +1257,7 @@ def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
 #: Kapalıyken analiz, hazırlık, öneri ve onay ekranı GÖRÜNÜR kalır; AI Pro'dan BAŞLATMA, onay mührü ve BOBİN SÜRÜŞÜ eylem
 #: söyleyen iletiyle reddedilir. Elle seans (Kontrol), araştırma sağlayıcıları (kendi bayrakları) ve ACİL DURDUR ETKİLENMEZ
 #: (Ö.4-Y8). Anlam araştırma bayrağıyla AYNI: yok / boş / bozuk = KAPALI; yalnız `1|true|yes|on` açar. Tezgâhta kabin → EM
-#: çerçevesi doğrulanınca SAHİP onayıyla açılır (TEZGAH-LISTESI §F6). Taşıyıcı (S-AIK.6 açık #1, LN L8): `deploy/device.env`
+#: çerçevesi doğrulanınca SAHİP onayıyla açılır (TEZGAH-LISTESI §F6). Taşıyıcı (S-AIK.6 açık #1, LN L8): `infra/deploy/device.env`
 #: satırı `=0` (servis kurulumu) + launcher geçişi (`install.rs::ENV_KEDI_AIPRO_SURUS`, varsayılan "0", ortam korunur) — bayrak
 #: yine KAPALI; yokluğu da KAPALI (fail-closed yön). Kapı: tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py
 KEDI_AIPRO_SURUS_BAYRAGI = "PEMF_KEDI_AIPRO_SURUS"

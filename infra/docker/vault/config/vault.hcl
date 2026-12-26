@@ -1,7 +1,7 @@
 // HashiCorp Vault — PEMF sır emaneti (escrow) yapılandırması.
 //
 // ⚠️ Bu Vault, uygulamanın çalışma-anı sır kaynağı DEĞİLDİR; yalnız makine-dışı yedek tutar.
-//    Gerekçe: docker/docker-compose.vault.yml başlığı.
+//    Gerekçe: infra/docker/docker-compose.vault.yml başlığı.
 
 // Kalıcı depolama: konteyner durunca emanet KAYBOLMAZ.
 // (`-dev` kipi belleğe yazar ve tam da korunmak istediğimiz kaybı üretir.)

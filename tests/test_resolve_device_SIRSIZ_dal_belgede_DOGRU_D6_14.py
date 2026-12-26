@@ -4,7 +4,7 @@
 
 ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `apps/backend/database/supabase_secure_v2.sql:86-87` "resolve_device DEĞİŞMEDİ — mobil app cihazı
 PAIRING-KODU … ile çözer; … Tünel-URL okuması pairing-kodu-gate'li kalır (v1 doğruydu)" diyor. Oysa `resolve_device` gövdesi
-(`supabase_devices.sql`, canlıya uygulanan `supabase/resolve_device_bayat_gorunur.sql`) `(p_device_id is not null and d.device_id =
+(`supabase_devices.sql`, canlıya uygulanan `infra/supabase/resolve_device_bayat_gorunur.sql`) `(p_device_id is not null and d.device_id =
 p_device_id) or (p_code …)` — TAM `device_id`i bilen herkes, pairing kodu OLMADAN son 30 günde görülmüş cihazın `tunnel_url` /
 `local_ip`sini okur. Aynı dosyanın başlığı `device_id`in "GİZLİ DEĞİL" olduğunu söylüyor. Dal BİLEREK korunur: eşleşmiş mobil
 uygulama keşif merdiveninde kayıtlı kimlikle yeniden bağlanır (`apps/ui/src/services/deviceRegistry.ts` `uzakCihaziKimlikleCoz` →
@@ -22,7 +22,7 @@ KOK = Path(__file__).resolve().parents[1]
 SQL_DOSYALARI = sorted(
     [
         *(KOK / "apps" / "backend" / "database").glob("*.sql"),
-        *(KOK / "supabase").glob("*.sql"),
+        *(KOK / "infra" / "supabase").glob("*.sql"),
         *(KOK / "apps" / "ui" / "supabase").glob("*.sql"),
     ]
 )

@@ -26,7 +26,7 @@ import pytest
 
 _KOK = Path(__file__).resolve().parent.parent
 # ⚠️ İKİ DİZİN. Kapı başlangıçta yalnız `apps/backend/database/`e bakıyordu; 2026-08-09 denetiminde eklenen
-# `supabase/upsert_device_envanter.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
+# `infra/supabase/upsert_device_envanter.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
 # imza çakışması vardı (dağıtımdan önce elle yakalandı). Yeni SQL'in nereye konacağı sabit
 # değilse, kapı da tek bir dizine bakmamalı.
 # ⚠️ D4.25 (B-3.58, 2026-10-10): İKİ dizin de YETMEDİ — `apps/ui/supabase/subscriptions.sql` (abonelik tablosu, RLS +
@@ -67,7 +67,7 @@ def test_KRITIK_README_her_izlenen_SQL_dosyasini_ANAR():
     """D4.25: Supabase SQL'leri sahibi tarafından ELLE ve SIRAYLA uygulanır; README'de anılmayan dosya ya hiç uygulanmaz
     ya da yanlış sırada uygulanır (4. dosya listede YOKTU — 2026-08-18). Üçüncü konum (`apps/ui/supabase/`) da anılmalı."""
     metin = (_KOK / "apps" / "backend" / "database" / "README.md").read_text(encoding="utf-8")
-    # 4-A inc. 4A-2.6: ad README'de ALT-DİZE olarak değil, AYRI bir ad olarak geçmeli — yoksa yeni `supabase/devices.sql`
+    # 4-A inc. 4A-2.6: ad README'de ALT-DİZE olarak değil, AYRI bir ad olarak geçmeli — yoksa yeni `infra/supabase/devices.sql`
     # ("supabase_devices.sql"in alt dizesi), `okuma_rpc.sql`, `v2.sql` anılmadan geçiyordu.
     anilmayan = sorted(
         p.relative_to(_KOK).as_posix()
@@ -530,7 +530,7 @@ def test_security_definer_fonksiyonlari_sabit_search_path_kullanir(sql_bodies):
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # İMZA ÇAKIŞMASI (2026-08-10'da dağıtımdan ÖNCE yakalandı)
 #
-# `supabase/upsert_device_envanter.sql` ilk hâlinde `create or replace function
+# `infra/supabase/upsert_device_envanter.sql` ilk hâlinde `create or replace function
 # public.upsert_device(...11 parametre...)` diyordu. PostgreSQL fonksiyonları (ad + argüman
 # tipleri) ile anahtarlar: bu ifade yayındaki 7-parametreli fonksiyonu DEĞİŞTİRMEZ, yanına
 # İKİNCİSİNİ EKLER. Sonrasında 7 argümanlı her çağrı — geriye-uyum yolu ve güncellenmemiş her

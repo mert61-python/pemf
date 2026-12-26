@@ -220,7 +220,7 @@ class CloudSyncWorker:
             if not getattr(self, "_cozumleme_uyarildi", False):
                 self._cozumleme_uyarildi = True
                 logger.warning(
-                    "Eşleştirme sırrı özeti bulut kaydına yazılamadı (supabase/eslesme_sirri_ve_tekil_kod.sql dağıtılmamış "
+                    "Eşleştirme sırrı özeti bulut kaydına yazılamadı (infra/supabase/eslesme_sirri_ve_tekil_kod.sql dağıtılmamış "
                     "olabilir; uzaktan kimlikle bağlanma kodla eşleştirmeye düşer): %s",
                     e,
                     exc_info=True,
@@ -687,7 +687,7 @@ class CloudSyncWorker:
                             logger.warning(
                                 "Filo envanteri: upsert_device SÜRÜM ALANLARINI kabul etmiyor "
                                 "(SQL dağıtılmamış) → eski imzayla devam. Geri çağırma için "
-                                "supabase/upsert_device_envanter.sql dağıtılmalı. Ayrıntı: %s",
+                                "infra/supabase/upsert_device_envanter.sql dağıtılmalı. Ayrıntı: %s",
                                 _env_err,
                             )
                         self.client.rpc("upsert_device", _temel).execute()

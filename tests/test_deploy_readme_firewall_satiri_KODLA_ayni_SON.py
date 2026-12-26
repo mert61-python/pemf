@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SON-A2.54 (22 · A2b) — `deploy/README.md` kurulum adımındaki güvenlik duvarı satırı `scripts/setup_services.ps1`'in GERÇEKTEN kurduğu
+"""SON-A2.54 (22 · A2b) — `infra/deploy/README.md` kurulum adımındaki güvenlik duvarı satırı `scripts/setup_services.ps1`'in GERÇEKTEN kurduğu
 kuralları söyler: API (TCP, varsayılan 8000 — `PEMF_API_PORT`), keşif (UDP 5051) ve broker (TCP 1883) — 1883 kuralı YALNIZ hotspot alt
 ağından (`$Hotspot`) açılır ve ESP kapalıyken de kurulur (`Ensure-PemfMosquittoFirewallRule`: oluşturma dalı `$EspEtkin`'e bağlı değil).
 Eski satır "Firewall: TCP 8000, TCP 1883, UDP 5051." 1883'ün kaynak kısıtını söylemiyordu; D67 §5 SONRAKİ öncülü ("ESP kapalıyken 1883 kuralı
@@ -26,10 +26,12 @@ def _hotspot_alt_agi() -> str:
 def _firewall_satiri() -> str:
     satirlar = [
         s
-        for s in (KOK / "deploy" / "README.md").read_text(encoding="utf-8").splitlines()
+        for s in (KOK / "infra" / "deploy" / "README.md").read_text(encoding="utf-8").splitlines()
         if re.match(r"\s*-\s*Firewall:", s)
     ]
-    assert len(satirlar) == 1, f"aparat: deploy/README.md'de tek 'Firewall:' satırı bekleniyordu ({len(satirlar)})"
+    assert len(satirlar) == 1, (
+        f"aparat: infra/deploy/README.md'de tek 'Firewall:' satırı bekleniyordu ({len(satirlar)})"
+    )
     return satirlar[0]
 
 

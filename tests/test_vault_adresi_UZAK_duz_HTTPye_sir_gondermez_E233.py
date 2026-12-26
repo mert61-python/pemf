@@ -5,7 +5,7 @@ anahtarlarını oraya GÖNDERMEZ.
 D2.E05 sabit `http://127.0.0.1:8200` adresini `PEMF_VAULT_ADRES` ile değiştirilebilir yaptı (sınama / farklı port için); değer
 hiç denetlenmiyor. Ölçüldü: `PEMF_VAULT_ADRES=http://192.0.2.10:8201` ile `--yaz` → TEK istek, `X-Vault-Token` = KÖK token,
 gövdede `auto.sqlcipher_key` + `auto.patient_fernet_key` DÜZ METİN, şema http, ana makine uzak. `--kur` beş isteği aynı token'la
-oraya yollar. Vault yalnız bu makinedeki konteynerdir (`docker/docker-compose.vault.yml`, 127.0.0.1:8200); uzak Vault
+oraya yollar. Vault yalnız bu makinedeki konteynerdir (`infra/docker/docker-compose.vault.yml`, 127.0.0.1:8200); uzak Vault
 gerekiyorsa TLS (https) şarttır.
 
 Kapı: betiğin KENDİ `main()`i (süreç içi), sentetik sır kökü (tmp_path), HTTP isteği EN ALT katta (`http.client.HTTPConnection

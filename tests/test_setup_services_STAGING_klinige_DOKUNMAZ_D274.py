@@ -210,7 +210,7 @@ def _kos(tmp_path: Path, senaryo: str, ortak: bool = False) -> dict:
     for bos in (app / "_internal" / "bin" / "nssm" / "nssm.exe", app / "PEMF_Backend.exe", app / "pemf_teardown.ps1"):
         bos.write_bytes(b"")
     for profil in ("staging.env", "device.env"):
-        shutil.copy2(KOK / "deploy" / profil, app / "deploy" / profil)
+        shutil.copy2(KOK / "infra" / "deploy" / profil, app / "deploy" / profil)
     aparat = tmp_path / "aparat.ps1"
     aparat.write_text(_APARAT, encoding="utf-8-sig")
     cikti = tmp_path / "cikti.json"
@@ -310,7 +310,7 @@ def test_KRITIK_tam_temizlik_STAGING_servisini_de_tanir_D274(tmp_path):
 
 def _staging_env() -> dict:
     d = {}
-    for ln in (KOK / "deploy" / "staging.env").read_text(encoding="utf-8").splitlines():
+    for ln in (KOK / "infra" / "deploy" / "staging.env").read_text(encoding="utf-8").splitlines():
         t = ln.strip()
         if t and not t.startswith("#") and "=" in t:
             a, b = t.split("=", 1)

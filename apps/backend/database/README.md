@@ -46,20 +46,20 @@ dizinde ama README'de hiç listelenmiyordu (denetim 2026-08-04, P2 — sıra hi�
 > çalışmayı `raise exception` ile **durduran** bir kapı eklendi (`_pemf_verify_device` varlığına bakar).
 > Kapıyı kaldırmayın.
 
-### Kurulumdan SONRA elle uygulanan yamalar (depo kökü `supabase/`)
+### Kurulumdan SONRA elle uygulanan yamalar (depo kökü `infra/supabase/`)
 
 Yukarıdaki üç dosya v2'den sonra tekrar çalıştırılamadığı için, yayına çıkmış bir projede tek bir
 RPC'yi güncellemek gerektiğinde **ayrı, dar kapsamlı** bir dosya yazılır. Bunlar bu dizinde
-DEĞİL, **depo kökündeki** `supabase/` dizinindedir (buradan `../../../supabase/`) ve
+DEĞİL, **depo kökündeki** `infra/supabase/` dizinindedir (buradan `../../../infra/supabase/`) ve
 **sahibi tarafından elle** (SQL Editor → yapıştır → Run) uygulanır:
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|
-| `../../../supabase/resolve_device_bayat_gorunur.sql` | `resolve_device` tazelik penceresini 5 dk → **30 gün** yapar. Pencere istemcinin `STALE_MS`i ile eşit olduğu için bayat satır istemciye hiç ulaşmıyor, "cihaz kapalı" teşhisi ölü kod kalıyordu; kullanıcı doğru kodda bile **"Kodu kontrol edin"** görüyordu (denetim 2026-08-17) | **Evet** — uygulanmazsa saha teşhisi yanlış yöne bakmaya devam eder. APK/web yayını gerekmez. |
-| `../../../supabase/cihaz_kodu_8_karakter.sql` | **TA T5 · çoklu klinik P2 (a)**: `resolve_device` 6 VE **8** karakterli eşleştirme kodunu kabul eder (yeni cihaz kodları 8 karakter: 31⁸ ≈ 852 milyar; sır almayan RPC'de kaba kuvvet uzayı ~961 kat; DoS-nötr — kilit / sayaç yok). Gövde `resolve_device_bayat_gorunur.sql` ile aynı, tek fark `length(p_code) in (6, 8)` | **Evet — AÇILIŞ GÜNÜ** (sahip "aç"): uygulanmadan yeni (8 karakterli) kodlu cihaz uzaktan eşleşemez. Önce canlı tanımı `pg_get_functiondef` ile karşılaştır. |
-| `../../../supabase/eslesme_sirri_ve_tekil_kod.sql` | **LE1 f (istem 68 · canlı denetim 2026-11-26 S1 + S2)**: `resolve_device` KİMLİKLE çözümlemede eşleştirme sırrı (`p_sir`, bulutta yalnız SHA-256 özeti `devices.resolve_sir_ozet`) ister — kod yolu AYNEN; eski `(text, text)` aşırı yüklemesi düşer (PGRST203 olmasın) · `set_resolve_secret` (cihaz kendi `p_secret`iyle özeti yazar) · `devices_pairing_code_tekil` büyük / küçük harf duyarsız TEKİL dizin (A-30). Canlıya YALNIZ LE2 5 (Y333; yedek → uygula → `--denetim` 6 + 7 TEMİZ → geri oku). Geri alma bloğu dosya sonunda. |
-| `../../../supabase/upsert_device_envanter.sql` | `upsert_device`e envanter alanları ekler (bcrypt modeli korunur) | Envanter alanları kullanılacaksa |
-| `../../../supabase/seans_kimligi_bilesik_anahtar.sql` | `treatment_sessions` birincil anahtarını `(id)` → **`(device_id, id)`** bileşiğine çevirir. `id` kliniğin YEREL SQLite `AUTOINCREMENT`'inden geldiği için her klinik 1, 2, 3… diye başlıyordu → çoklu klinikte sessiz veri kaybı (denetim 2026-08-30). Bugün `supabase_patients.sql` tabloyu zaten `(device_id, id)` ile kurar (D6.12); bu yama `(id)` anahtarıyla kurulmuş ESKİ projeler içindir | **Evet** — birincil anahtarı `(id)` olan HER projede (tek klinik de): `supabase_secure_v2.sql`in `upsert_session`ı `on conflict (device_id, id)` ister, o tekil kısıt yoksa her seans yazımı hata verir. Canlı proje uygulanmış (2026-10-21 ölçüldü). |
+| `../../../infra/supabase/resolve_device_bayat_gorunur.sql` | `resolve_device` tazelik penceresini 5 dk → **30 gün** yapar. Pencere istemcinin `STALE_MS`i ile eşit olduğu için bayat satır istemciye hiç ulaşmıyor, "cihaz kapalı" teşhisi ölü kod kalıyordu; kullanıcı doğru kodda bile **"Kodu kontrol edin"** görüyordu (denetim 2026-08-17) | **Evet** — uygulanmazsa saha teşhisi yanlış yöne bakmaya devam eder. APK/web yayını gerekmez. |
+| `../../../infra/supabase/cihaz_kodu_8_karakter.sql` | **TA T5 · çoklu klinik P2 (a)**: `resolve_device` 6 VE **8** karakterli eşleştirme kodunu kabul eder (yeni cihaz kodları 8 karakter: 31⁸ ≈ 852 milyar; sır almayan RPC'de kaba kuvvet uzayı ~961 kat; DoS-nötr — kilit / sayaç yok). Gövde `resolve_device_bayat_gorunur.sql` ile aynı, tek fark `length(p_code) in (6, 8)` | **Evet — AÇILIŞ GÜNÜ** (sahip "aç"): uygulanmadan yeni (8 karakterli) kodlu cihaz uzaktan eşleşemez. Önce canlı tanımı `pg_get_functiondef` ile karşılaştır. |
+| `../../../infra/supabase/eslesme_sirri_ve_tekil_kod.sql` | **LE1 f (istem 68 · canlı denetim 2026-11-26 S1 + S2)**: `resolve_device` KİMLİKLE çözümlemede eşleştirme sırrı (`p_sir`, bulutta yalnız SHA-256 özeti `devices.resolve_sir_ozet`) ister — kod yolu AYNEN; eski `(text, text)` aşırı yüklemesi düşer (PGRST203 olmasın) · `set_resolve_secret` (cihaz kendi `p_secret`iyle özeti yazar) · `devices_pairing_code_tekil` büyük / küçük harf duyarsız TEKİL dizin (A-30). Canlıya YALNIZ LE2 5 (Y333; yedek → uygula → `--denetim` 6 + 7 TEMİZ → geri oku). Geri alma bloğu dosya sonunda. |
+| `../../../infra/supabase/upsert_device_envanter.sql` | `upsert_device`e envanter alanları ekler (bcrypt modeli korunur) | Envanter alanları kullanılacaksa |
+| `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql` | `treatment_sessions` birincil anahtarını `(id)` → **`(device_id, id)`** bileşiğine çevirir. `id` kliniğin YEREL SQLite `AUTOINCREMENT`'inden geldiği için her klinik 1, 2, 3… diye başlıyordu → çoklu klinikte sessiz veri kaybı (denetim 2026-08-30). Bugün `supabase_patients.sql` tabloyu zaten `(device_id, id)` ile kurar (D6.12); bu yama `(id)` anahtarıyla kurulmuş ESKİ projeler içindir | **Evet** — birincil anahtarı `(id)` olan HER projede (tek klinik de): `supabase_secure_v2.sql`in `upsert_session`ı `on conflict (device_id, id)` ister, o tekil kısıt yoksa her seans yazımı hata verir. Canlı proje uygulanmış (2026-10-21 ölçüldü). |
 
 ### Abonelik tablosu — ÜÇÜNCÜ konum (`apps/ui/supabase/`)
 
@@ -85,7 +85,7 @@ Seans ve hasta / denek kaydının **arayüz profili** (veterinarian / researcher
 **eklemelidir** (kolon ekler, RPC imzaları AYNI kalır) ve cihaz kodu bu dosya uygulanmadan da çalışır — canlıya **yayın
 hazırlığında, sahiple** uygulanır. ⚠️ Ön koşul (dosyanın başındaki kapı denetler, eksikse hiçbir şey yapmadan durur):
 `supabase_secure_v2.sql` uygulanmış ve `treatment_sessions` birincil anahtarı `(device_id, id)` olmalı (yeni kurulumda
-`supabase_patients.sql` böyle kurar; `(id)` ile kurulmuş eski projede `../../../supabase/seans_kimligi_bilesik_anahtar.sql`).
+`supabase_patients.sql` böyle kurar; `(id)` ile kurulmuş eski projede `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql`).
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|

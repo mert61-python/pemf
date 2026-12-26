@@ -73,7 +73,7 @@ def tam(tmp_path_factory):
     "girdi",
     [
         "config",
-        "deploy",
+        "infra/deploy",
         "bin/mosquitto",
         "bin/nssm",
         "web_static",

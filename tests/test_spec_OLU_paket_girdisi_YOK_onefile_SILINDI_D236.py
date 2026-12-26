@@ -33,7 +33,7 @@ pytestmark = pytest.mark.skipif(
 # Derleme makinesinde bulunur, depoda YOKTUR — her biri spec'te açık uyarı/atla dalıyla.
 _ISTEGE_BAGLI = {
     "data/cloud_mqtt_provision.json": "sahibe özel bulut provizyonu (make_cloud_provision.py üretir; yoksa spec UYARI basar)",
-    "bin/cloudflared": "uzaktan erişim tüneli — elle eklenir (deploy/README §4)",
+    "bin/cloudflared": "uzaktan erişim tüneli — elle eklenir (infra/deploy/README §4)",
     "apps/ui/dist": "web arayüzü derleme çıktısı (expo export; build_installer önce üretir)",
     "dema-terapi-simülatörü/dist": "simülatör yerelde derlenir, depoda takipsiz (D1.91 denetimi gömmeden önce)",
     "build_tools/_static_password.py": "kaynak şifreleme parolası — .gitignore'da; yoksa şifresiz derleme",
@@ -130,7 +130,7 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
     """Ölçüm boş geçmesin: spec sonuna dek koştu ve depodaki zorunlu girdiler datas'ta."""
     gomulen = {g.lower() for s, _ in kosum["datas"] if (g := _depo_goreli(s))}
     for zorunlu in (
-        "deploy",
+        "infra/deploy",
         "config/pemf_config.json",
         "frontend_version.json",
         "ai_hub/__init__.py",

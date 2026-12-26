@@ -33,7 +33,7 @@ import re
 from pathlib import Path
 
 _KOK = Path(__file__).resolve().parents[1]
-_GOC = _KOK / "supabase" / "seans_kimligi_bilesik_anahtar.sql"
+_GOC = _KOK / "infra" / "supabase" / "seans_kimligi_bilesik_anahtar.sql"
 _KANONIK = _KOK / "apps" / "backend" / "database" / "supabase_secure_v2.sql"
 #: ⚠️ TEK DOSYAYA PINLENMEZ (2026-09-18): `treatment_sessions` tablosunun CREATE'i B4
 #: bolmesiyle `thdb_sema.py`ye tasindi ve bu kapi "seans id uretimi degismis" diye KIRMIZI

@@ -1,5 +1,5 @@
 # =============================================================================
-# HASHICORP VAULT — SIR EMANETİ (escrow).  `docker compose -f docker/docker-compose.vault.yml up -d`
+# HASHICORP VAULT — SIR EMANETİ (escrow).  `docker compose -f infra/docker/docker-compose.vault.yml up -d`
 # =============================================================================
 # ⚠️ BU VAULT, UYGULAMANIN ÇALIŞMA-ANI SIR KAYNAĞI **DEĞİLDİR**.
 #

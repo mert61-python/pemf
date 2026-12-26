@@ -2,7 +2,7 @@
 """S-LN.5 (DEVREDEN; Y96 · Y182 · Y202) — çok hesaplı klinikte paylaşılan grup adımı KURULUM BELGESİNDE ve kodla aynı adları taşır.
 
 Eksik (LN raporu, 10-22): ikinci Windows hesabı için paylaşılan yerel grup + `PEMF_DATA_GROUP_SID` adımı hiçbir kurulum belgesinde yoktu.
-D3 T-g (Y182) adımı launcher'a taşıdı ("Paylaşımı kur (yönetici)", tek seferlik UAC); belge yine sessizdi. `deploy/README.md` §8 adımı,
+D3 T-g (Y182) adımı launcher'a taşıdı ("Paylaşımı kur (yönetici)", tek seferlik UAC); belge yine sessizdi. `infra/deploy/README.md` §8 adımı,
 grup adını, ortam değişkenini ve hakkın YALNIZ `PEMF_GUI` ağacına verildiğini (Y202) anlatır.
 
 KAPI: belgedeki grup adı / ortam değişkeni / düğme etiketi KAYNAKTAN okunur (Rust sabiti, launcher TR kataloğu) — biri yeniden
@@ -19,9 +19,9 @@ KOK = Path(__file__).resolve().parents[1]
 
 
 def _bolum() -> str:
-    metin = (KOK / "deploy" / "README.md").read_text(encoding="utf-8")
+    metin = (KOK / "infra" / "deploy" / "README.md").read_text(encoding="utf-8")
     m = re.search(r"^## 8\) Çok hesaplı klinik.*?(?=^## |\Z)", metin, re.S | re.M)
-    assert m, "deploy/README.md §8 (çok hesaplı klinik) yok"
+    assert m, "infra/deploy/README.md §8 (çok hesaplı klinik) yok"
     return m.group(0)
 
 

@@ -715,7 +715,7 @@ _PAIRING_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 # TA T5 (çoklu klinik P2, seçenek a — DoS-nötr): YENİ kodlar 8 karakter (31⁸ ≈ 852 milyar; 6'lık 31⁶ ≈ 887 milyon). Bulut
 # `resolve_device` sır almadan kodu çözer ve hız sınırı yok → kaba kuvvet uzayı büyütülür, kilit / sayaç EKLENMEZ.
 # GEÇİŞ: cihazda kayıtlı 6 karakterli kod GEÇERLİ kalır (yeniden üretilmez; telefonlar yeniden eşleşmez) —
-# `supabase/cihaz_kodu_8_karakter.sql` RPC'de 6 VE 8'i kabul eder. Kodu 8'e çevirmek: PEMF_RESET_PAIRING_CODE=1.
+# `infra/supabase/cihaz_kodu_8_karakter.sql` RPC'de 6 VE 8'i kabul eder. Kodu 8'e çevirmek: PEMF_RESET_PAIRING_CODE=1.
 _PAIRING_CODE_LENGTH = 8
 _PAIRING_CODE_ESKI_UZUNLUK = 6
 

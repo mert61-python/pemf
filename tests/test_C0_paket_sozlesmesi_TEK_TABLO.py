@@ -65,7 +65,7 @@ def test_KRITIK_tek_tablo_ICE_AKTARMA_yapmaz_dosyadan_yuklenebilir():
 def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
     assert dict(ps.ZORUNLU_GIRDILER) == {
         "config": "config",
-        "deploy": "deploy",
+        "infra/deploy": "deploy",
         "bin/mosquitto": "bin/mosquitto",
         "bin/nssm": "bin/nssm",
         "web_static": "web_static",
@@ -89,9 +89,15 @@ def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
     (tmp_path / "VERSION").write_text("1\n", encoding="utf-8")
     eksik = ps.zorunlu_eksikler(tmp_path)
     assert "config" not in eksik and "VERSION" not in eksik
-    assert {"deploy", "bin/mosquitto", "bin/nssm", "web_static", "templates", "ai_hub", "frontend_version.json"} <= set(
-        eksik
-    )
+    assert {
+        "infra/deploy",
+        "bin/mosquitto",
+        "bin/nssm",
+        "web_static",
+        "templates",
+        "ai_hub",
+        "frontend_version.json",
+    } <= set(eksik)
     (tmp_path / "bin" / "cloudflared").mkdir(parents=True)
     assert ps.uretilen_eksikler(tmp_path) == ["apps/ui/dist", "dema-terapi-simülatörü/dist"]
     assert ps.kaynak(tmp_path, "bin/nssm") == os.path.join(str(tmp_path), "bin", "nssm")

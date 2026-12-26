@@ -360,7 +360,7 @@ app = FastAPI(
 
 # CORS configurable: üretimde PEMF_CORS_ORIGINS="https://app1,https://app2" ile daraltın.
 # Native uygulamada Origin yok (CORS uygulanmaz); web paneli için anlamlıdır.
-# DENETIM P0: VARSAYILAN "*" idi. deploy/device.env bunu daraltiyor ama backend .env dosyalarini
+# DENETIM P0: VARSAYILAN "*" idi. infra/deploy/device.env bunu daraltiyor ama backend .env dosyalarini
 # OTOMATIK YUKLEMEZ (load_dotenv yok) → env yalniz NSSM servis kaydinda uygulanir. Tauri launcher
 # ("PEMF Vet Client", canli dagitim yolu) exe'yi DOGRUDAN spawn edip yalniz 2 env verdiginden
 # ACAO:* etkin kaliyordu: operatorun actigi HERHANGI bir web sayfasi cihaza fetch atip
@@ -430,7 +430,7 @@ app.add_middleware(GZipMiddleware, minimum_size=GZIP_ASGARI_BAYT)
 # (kurumsal intranet FQDN'li klinik için çıkış kapısı).
 #
 # Değer sözlüğü:  "*" (VARSAYILAN) = koruma kapalı (dev/test — sessiz davranış değişikliği yok;
-# korumayı deploy/*.env + launcher backend_env "auto" ile açar) · "auto[,ek...]" = yukarıdaki
+# korumayı infra/deploy/*.env + launcher backend_env "auto" ile açar) · "auto[,ek...]" = yukarıdaki
 # sınıflandırma · açık liste = eski TrustedHost davranışı aynen.
 # Kilit: tests/test_allowed_hosts_rebinding.py
 import ipaddress as _ipaddress

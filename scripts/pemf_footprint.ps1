@@ -34,7 +34,7 @@ function Get-PemfFootprint {
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_GUI\ai_models';           Owner = 'shared';  Kvkk = $false }
         # ⚠️ DENETİM 2026-08-04 (P1): 'C:\ProgramData\PEMF_System' KÖKÜ Kvkk=$false olarak
         # listeleniyordu ve koşulsuz `Remove-Item -Recurse` ile siliniyordu. Oysa üretim profili
-        # (deploy/device.env:58) `PEMF_DATA_DIR=C:\ProgramData\PEMF_System` veriyor ve
+        # (infra/deploy/device.env:58) `PEMF_DATA_DIR=C:\ProgramData\PEMF_System` veriyor ve
         # apps/backend/utils/path_utils.py bunu `<PEMF_DATA_DIR>\PEMF_GUI` yapıyor → hasta DB'si (patients.db),
         # tedavi geçmişi, `.sqlcipher_key` ve `pemf_secrets.json` TAM OLARAK o ağacın içindeydi.
         # Sonuç: "HASTA VERİSİ KORUNACAK" diyen varsayılan kaldırma, hasta verisini SİLİYORDU.
@@ -44,7 +44,7 @@ function Get-PemfFootprint {
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\mosquitto';        Owner = 'shared';  Kvkk = $false }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\hotspot.json';     Owner = 'shared';  Kvkk = $false }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\hotspot_durum.json'; Owner = 'shared';  Kvkk = $false }  # R4b-F.1: acik yabanci AP adi (INC-E-9)
-        # staging profili (deploy/staging.env: PEMF_DATA_DIR=C:\ProgramData\PEMF_Staging) —
+        # staging profili (infra/deploy/staging.env: PEMF_DATA_DIR=C:\ProgramData\PEMF_Staging) —
         # footprint'te HİÇ yoktu → kaldırma sonrası kalıntı kalıyordu (KVKK "sildim" raporu eksik).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\logs';            Owner = 'shared';  Kvkk = $false }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\mosquitto';       Owner = 'shared';  Kvkk = $false }
@@ -78,7 +78,7 @@ function Get-PemfFootprint {
         # ESP'lere YAKILAN parolanın tek kaynağı. Sıradan kaldır-kur DOKUNMAZ (silinseydi yeniden kurulumda yeni parola
         # üretilir, yakılmış ESP'ler broker'a BAĞLANAMAZ — bobinin STOP yolu kopardı); KVKK silmesi götürür.
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\mqtt_kimlik.json';    Owner = 'shared'; Kvkk = $true }
-        # D2.74: staging profili bulut kimliğini AYRI tutar (deploy/staging.env PEMF_DEVICE_IDENTITY_DIR=C:\ProgramData\PEMF_Staging).
+        # D2.74: staging profili bulut kimliğini AYRI tutar (infra/deploy/staging.env PEMF_DEVICE_IDENTITY_DIR=C:\ProgramData\PEMF_Staging).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\device_identity.json'; Owner = 'shared'; Kvkk = $true }
         # ⚠️ Y85 (İG-9.88 · D2.E04): faturalanmamış AI tüketim defteri (`servers/jeton.py` → `<PEMF_DATA_DIR>\PEMF_GUI\jeton_bekleyen.json`
         # — Y202: yukarıdaki KVKK `PEMF_GUI` satırlarıyla silinir; aşağıdaki kök yolları taşınmamış ESKİ konumdur; PEMF_DATA_DIR yoksa

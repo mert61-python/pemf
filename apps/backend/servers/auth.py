@@ -103,7 +103,7 @@ def get_api_token() -> str:
     # DENETIM P3: ACIK ENV OVERRIDE ONCE. Docstring "Token kaynagi: env PEMF_API_TOKEN, yoksa
     # dosya" diyor ama uygulama once SecretsManager'a bakiyordu; SecretsManager env'i yalnizca
     # LEGACY-MIGRATE kaynagi olarak kullanir → anahtar bir kez pemf_secrets.json'a yazildiktan
-    # sonra operatorun deploy/device.env ile verdigi PEMF_API_TOKEN SESSIZCE YOK SAYILIYORDU
+    # sonra operatorun infra/deploy/device.env ile verdigi PEMF_API_TOKEN SESSIZCE YOK SAYILIYORDU
     # (token dondurmek/istemcilere sabit token dagitmak imkansizlasir). Bu, sir dosyasi
     # kalicilasmadigi surece gorunmuyordu; .tmp tikanmasi duzelince yuzeye cikti.
     _env_tok = os.getenv("PEMF_API_TOKEN", "").strip()
@@ -294,7 +294,7 @@ def is_local_request(client_host, via_proxy: bool = False) -> bool:
         if any(ip in net for net in _trusted_proxies()):
             return False
         # DENETIM P0 (proxy-auth'un ters-proxy yarisi, `server` profili — Docker'a OZEL DEGIL):
-        # deploy/server.env PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1 ile public sunucu
+        # infra/deploy/server.env PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1 ile public sunucu
         # kurar; TLS'i operatorun kendi IIS/Nginx/Caddy'si sonlandirir. Nginx `proxy_pass` ile
         # X-Forwarded-For'u KENDILIGINDEN EKLEMEZ (proxy_set_header gerekir) → via_proxy False
         # kalir, soket kaynak-IP'si 127.0.0.1 olur ve 127.0.0.0/8 _trusted_nets'te oldugu icin
@@ -399,7 +399,7 @@ def is_loopback_request(client_host, via_proxy: bool = False) -> bool:
             return False
         # DENETIM 2026-08-06: `is_local_request`'teki ters-proxy fail-closed'unun AYNISI, burada
         # DAHA DA gerekli — bu yardimci Supabase access/refresh token TASIYAN uclari korur.
-        # deploy/server.env = PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1: backend yalniz
+        # infra/deploy/server.env = PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1: backend yalniz
         # loopback dinler, TLS'i operatorun IIS/Nginx'i sonlandirir ve `proxy_pass` XFF'i
         # KENDILIGINDEN EKLEMEZ → INTERNETTEN gelen istek soket-IP 127.0.0.1 + basliksiz gelir
         # ve bu fonksiyon onu "ayni bilgisayar" sayardi. Cihaz-token'i olan UZAK biri (ornegin

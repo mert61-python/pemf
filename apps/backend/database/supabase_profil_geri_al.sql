@@ -3,7 +3,7 @@
 -- =============================================================================
 --
 -- NE YAPAR: `upsert_session` ve `upsert_patient`i `supabase_profil.sql` ÖNCESİ gövdelerine döndürür (bulut artık profil YAZMAZ).
--- Gövdeler birebir: `upsert_session` → `../../../supabase/seans_kimligi_bilesik_anahtar.sql`, `upsert_patient` → `supabase_secure_v2.sql`.
+-- Gövdeler birebir: `upsert_session` → `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql`, `upsert_patient` → `supabase_secure_v2.sql`.
 -- Yetkiler rol rol aynen yeniden yazılır (yalnız anon).
 --
 -- NE YAPMAZ: `profil` kolonlarını SİLMEZ — eklemeli kolon zararsızdır ve bulutta biriken profil bilgisi kaybolmaz. Cihazlar bu dosyadan

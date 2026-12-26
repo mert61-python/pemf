@@ -106,13 +106,13 @@ function Get-PemfProfilEnvDosyasi([string]$AppDir, [string]$Mode, [string]$Betik
     @(
         (Join-Path $AppDir "_internal\deploy\$Mode.env"),
         (Join-Path $AppDir "deploy\$Mode.env"),
-        (Join-Path $BetikDizini "..\deploy\$Mode.env")
+        (Join-Path $BetikDizini "..\infra\deploy\$Mode.env")
     ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 
 # D5 M-4 (ürün kararı): profil UTF-8 okunur — Windows PowerShell 5.1 `Get-Content` kodlamasız ANSI (Türkçe Windows'ta cp1254) varsayar;
 # BOM'suz UTF-8 profilde ASCII dışı her değer bozulurdu (Arap-Hint rakamlı geçerli port Y44'te kurulumu durdururdu, Türkçe karakterli
-# yol / ad servise bozuk giderdi). PS 7 zaten UTF-8 okur; BOM'lu UTF-8 de aynı okunur. Profili YAZAN kod yolu yok: deploy\*.env depodan
+# yol / ad servise bozuk giderdi). PS 7 zaten UTF-8 okur; BOM'lu UTF-8 de aynı okunur. Profili YAZAN kod yolu yok: infra\deploy\*.env depodan
 # AYNEN (UTF-8, BOM'suz) paketlenir. İki betikte BİREBİR. Kapı: tests/test_profil_env_UTF8_okunur_PS51_PS7_AYNI_karar_D5M4.py
 function Read-PemfProfilEnv([string]$Dosya) {
     $d = [ordered]@{}
@@ -313,7 +313,7 @@ if ($EnableTunnel -and -not $RequireAuth) {
 $ProfilDosyasi = Get-PemfProfilEnvDosyasi $AppDir $Mode $ScriptDir
 $AppEnv = Get-PemfServisOrtami $ProfilDosyasi $LogDir $UsingExe $GuiRoot $EnableTunnel $RequireAuth
 if (-not $AppEnv) {
-    Write-Status "HATA: dağıtım profili deploy\$Mode.env bulunamadı ($AppDir / $ScriptDir\..) — at-rest şifreleme ve veri kökü KURULAMAZ; servis DEĞİŞTİRİLMEDİ." "Red"
+    Write-Status "HATA: dağıtım profili deploy\$Mode.env bulunamadı ($AppDir / $ScriptDir\..\infra) — at-rest şifreleme ve veri kökü KURULAMAZ; servis DEĞİŞTİRİLMEDİ." "Red"
     Write-Status "       Profili EXE'nin yanına (deploy\$Mode.env) koyun ya da depodaki betikten çalıştırın." "Red"
     pause; exit 1
 }

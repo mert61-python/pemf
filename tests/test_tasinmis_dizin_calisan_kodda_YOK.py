@@ -49,6 +49,15 @@ TASINMIS_KABUK = {
     "controllers": "apps/backend/controllers",
 }
 TASINMIS_KABUK_SAYISI = 5
+# C3 (istem 91 · PLAN-C §a, 2026-12-26): kök `supabase/` · `deploy/` · `docker/` → `infra/`. Bu üç ad kodda başka anlamda da yaşar
+# (paket içi `_internal/deploy`, EXE yanı `deploy\$Mode.env`, `import supabase`, `apps/ui/supabase`) → bütün çalışan dosyalarda ama YALNIZ
+# depo köküne giden yol biçimleri aranır (`_infra_desenleri`).
+TASINMIS_INFRA = {
+    "supabase": "infra/supabase",
+    "deploy": "infra/deploy",
+    "docker": "infra/docker",
+}
+TASINMIS_INFRA_SAYISI = 3
 KABUK_UZANTILAR = {".sh", ".bash", ".ps1", ".psm1", ".yml", ".yaml", ".bat", ".cmd"}
 
 CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".bat", ".cmd"}
@@ -141,6 +150,22 @@ def _kabuk_desenleri(eski: str) -> list[re.Pattern[str]]:
     ]
 
 
+def _infra_desenleri(eski: str) -> list[re.Pattern[str]]:
+    """C3 adları için DEPO yolu biçimleri (bkz. `TASINMIS_INFRA`)."""
+    a = re.escape(eski)
+    return [
+        # depo köküne göreli: `deploy/device.env`, `-f docker/docker-compose.vault.yml` (`_internal/deploy/…`, `@supabase/…` YAKALANMAZ)
+        re.compile(r"(?<![\w.$/\\@-])" + a + r"/(?=[\w*{$])"),
+        # `KOK / "deploy"` · `parents[1] / "deploy"` · `os.path.join(project_path, 'deploy')`
+        re.compile(r"(?:(?<![A-Za-z])_?KOK\w*|\bkok|parents\[\d\]|\.parent)\)?\s*/\s*[\"']" + a + r"[\"'/\\]"),
+        re.compile(r"\bjoin\(\s*(?:project_path|GUII|_?KOK|kok)\s*,\s*[\"']" + a + r"[\"'/\\]"),
+        # betikten depo köküne: `"..\deploy\$Mode.env"`, `"../../../supabase"`
+        re.compile(r"\.\.[\\/]+" + a + r"(?=[\\/\"'])"),
+        # `cd deploy`, `-d docker`, `working-directory: deploy`
+        *_kabuk_desenleri(eski)[1:],
+    ]
+
+
 def docstring_satirlari(metin: str) -> set[int]:
     """Python docstring'lerinin kapladığı satır numaraları.
 
@@ -186,7 +211,7 @@ def _ihlaller() -> dict[str, list[str]]:
             continue
         atlanan = docstring_satirlari(metin) if rel.endswith((".py", ".spec")) else set()
         kabuk = Path(rel).suffix.lower() in KABUK_UZANTILAR
-        desenler = [_desen(eski) for eski in TASINMIS]
+        desenler = [_desen(eski) for eski in TASINMIS] + [d for eski in TASINMIS_INFRA for d in _infra_desenleri(eski)]
         if kabuk:
             desenler += [d for eski in TASINMIS_KABUK for d in _kabuk_desenleri(eski)]
         for no, satir in enumerate(metin.splitlines(), 1):
@@ -207,7 +232,7 @@ def test_KRITIK_tasinmis_dizin_adi_calisan_kodda_YOK():
     assert not bulgu, (
         "Taşınmış dizin adı ÇALIŞAN kodda duruyor:\n"
         + "\n".join(f"  {k}\n    " + "\n    ".join(v) for k, v in sorted(bulgu.items()))
-        + f"\nEşleme: {TASINMIS}. Bu satırlar çalıştıklarında var olmayan yola giderler."
+        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA}. Bu satırlar çalıştıklarında var olmayan yola giderler."
     )
 
 
@@ -293,6 +318,40 @@ def test_KARSIT_KANIT_D5_30_F4_adlari_kabukta_YAKALANIR_importta_YAKALANMAZ():
         assert not any(d.search(yorumsuz(temiz, kabuk=True)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"
 
 
+def test_KARSIT_KANIT_C3_infra_depo_yolu_YAKALANIR_paket_ve_kurulum_yolu_YAKALANMAZ():
+    """C3: eski kök yolunun beş biçimi yakalanır; paket içi / EXE yanı `deploy`, supabase paketi ve `apps/ui/supabase` meşrudur."""
+    desenler = [d for eski in TASINMIS_INFRA for d in _infra_desenleri(eski)]
+    for bozuk in (
+        'metin = (KOK / "deploy" / "device.env").read_text()',
+        '_GOC = _KOK / "supabase" / "x.sql"',
+        'hcl = (KOK_DIZIN / "docker" / "vault")',
+        'env = (Path(__file__).resolve().parent.parent / "deploy" / "server.env")',
+        'satir = (PS1.parents[1] / "deploy" / profil)',
+        "deploy_dir = os.path.join(project_path, 'deploy')",
+        r'(Join-Path $BetikDizini "..\deploy\$Mode.env")',
+        'yama_yolu = (DB / "../../../supabase" / YAMA_ADI)',
+        'print("docker compose -f docker/docker-compose.vault.yml up -d")',
+        '    ("deploy/device.env", x),',
+        "cd deploy",
+        "  working-directory: docker",
+    ):
+        assert any(d.search(yorumsuz(bozuk)) for d in desenler), f"eski kök yolu KAÇIRILIYOR: {bozuk}"
+    for temiz in (
+        'KOK / "infra" / "deploy" / "device.env"',
+        "os.path.join(project_path, 'infra', 'deploy')",
+        '"PEMF_Backend/_internal/deploy",',
+        r'(Join-Path $AppDir "_internal\deploy\$Mode.env"),',
+        r'(Join-Path $AppDir "deploy\$Mode.env"),',
+        r'(Join-Path $BetikDizini "..\infra\deploy\$Mode.env")',
+        "import { createClient } from '@supabase/supabase-js'",
+        "from supabase import create_client",
+        '*(KOK / "apps" / "ui" / "supabase").glob("*.sql"),',
+        "npx vercel deploy --prod",
+        "scp base.zip deploy@sunucu.invalid:/srv/",
+    ):
+        assert not any(d.search(yorumsuz(temiz)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"
+
+
 def test_KARSIT_KANIT_D5_30_bash_dolar_diyez_YORUM_SAYILMAZ():
     d = _desen("pf")
     assert d.search(yorumsuz("[ ${#PWD} -gt 0 ] && cd pf", kabuk=True)), (
@@ -334,6 +393,7 @@ def test_KARSIT_KANIT_SHP13_hedef_CLI_kimligi_ayiklanir_YOL_ve_satirin_kalani_YA
 def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     """ "Kırmızıyı sustur" diye tabloyu ya da muafiyeti şişiren yamayı yakalar."""
     assert len(TASINMIS_KABUK) == TASINMIS_KABUK_SAYISI, f"F4 kabuk tablosu değişmiş: {TASINMIS_KABUK}"
+    assert len(TASINMIS_INFRA) == TASINMIS_INFRA_SAYISI, f"infra tablosu değişmiş: {TASINMIS_INFRA}"
     assert KABUK_UZANTILAR >= {".sh", ".ps1", ".yml"}, "kabuk uzantı kapsamı daraltılmış"
     assert len(TASINMIS) == TASINMIS_SAYISI, (
         f"eşleme tablosu değişmiş ({len(TASINMIS)} ≠ {TASINMIS_SAYISI}) — bilinçli "

@@ -114,7 +114,7 @@ def _urun_predict_sakla():
 
 
 def test_YAPISAL_S_AIK6_bayrak_device_env_ve_launcher_ile_TASINIR_varsayilan_KAPALI():
-    """S-AIK.6 açık #1 (LN L8): bayrağın taşıyıcısı yazılı — `deploy/device.env` satırı `=0` (servis kurulumu NSSM'e yazar) ve
+    """S-AIK.6 açık #1 (LN L8): bayrağın taşıyıcısı yazılı — `infra/deploy/device.env` satırı `=0` (servis kurulumu NSSM'e yazar) ve
     launcher backend ortamına KOŞULSUZ `"0"` varsayılanla geçirir (ortamdaki değer korunur). Y142 bayrağı KAPALI kalır.
     MUTASYON: satırı silin / `=1` yapın ya da launcher varsayılanını `"1"` yapın → KIRMIZI."""
     from pathlib import Path
@@ -122,7 +122,7 @@ def test_YAPISAL_S_AIK6_bayrak_device_env_ve_launcher_ile_TASINIR_varsayilan_KAP
     kok = Path(__file__).resolve().parents[1]
     satir = [
         s
-        for s in (kok / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
+        for s in (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
         if s.startswith(f"{BAYRAK}=")
     ]
     assert satir == [f"{BAYRAK}=0"], f"device.env taşıyıcısı yok ya da KAPALI değil: {satir}"

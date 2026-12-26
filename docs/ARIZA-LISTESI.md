@@ -40,7 +40,7 @@ yazmıyor; ekranda ya da log'da da ayrım yok.
 **Ölçüldü:**
 - Testler **yalnız `PEMF_KEEP_PLAIN_BAK`'ı** tanıyor — `PEMF_KEEP_PLAIN_BACKUP` için **sıfır**
   test. Yani iki isimden biri tamamen kapısız.
-- İkisi de `deploy/device.env`'de **yok** → **servis (NSSM) kurulumunda ulaşılamaz**, çünkü
+- İkisi de `infra/deploy/device.env`'de **yok** → **servis (NSSM) kurulumunda ulaşılamaz**, çünkü
   servis ortamı o dosyadan yazılır ve etkileşimli kullanıcının ortamını miras almaz.
   ⚠️ **Düzeltme:** ilk okumamda bunu "jeton bayrağıyla aynı sınıf (launcher geçirmiyor)" diye
   yazmıştım — **yanlış**. Ölçtüm: `launcher/core/src/backend.rs:484` haritayı `cmd.env(k, v)` ile

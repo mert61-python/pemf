@@ -7,7 +7,7 @@
   · `/api/discovery` yanıtı (`apps/backend/servers/system_router`)
   · Bulut cihaz-kaydı satırı (`apps/backend/servers/sync_worker` → Supabase `devices`)
 
-Oysa gerçek port dinamik: launcher boş port arıyor (`find_free_port`) ve `deploy/staging.env`
+Oysa gerçek port dinamik: launcher boş port arıyor (`find_free_port`) ve `infra/deploy/staging.env`
 `8010` veriyor. 8000 MEŞGULKEN telefon YANLIŞ porta bağlanır; `checkHealth` onu eler ve keşif
 merdiveni bir sonraki basamağa düşer → ilk bağlanma saniyelerden ~70 sn'ye (subnet taraması) çıkar.
 

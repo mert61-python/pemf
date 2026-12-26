@@ -85,5 +85,5 @@ def test_KRITIK_D3_07_cagri_PROFIL_KOSULUNA_bagli_degil_ve_DOGRULANDI_dan_ONCE_d
 
 @pytest.mark.parametrize("profil", ["device.env", "server.env", "staging.env"])
 def test_KRITIK_D3_07_uc_profil_de_AT_REST_ister(profil):
-    satir = [s.strip() for s in (PS1.parents[1] / "deploy" / profil).read_text(encoding="utf-8").splitlines()]
+    satir = [s.strip() for s in (PS1.parents[1] / "infra" / "deploy" / profil).read_text(encoding="utf-8").splitlines()]
     assert "PEMF_ENCRYPT_AT_REST=1" in satir, f"{profil} PEMF_ENCRYPT_AT_REST=1 taşımıyor"

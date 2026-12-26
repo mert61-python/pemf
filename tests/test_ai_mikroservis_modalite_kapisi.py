@@ -25,7 +25,7 @@ reticulocytes, em_fantom, kidney_ct, histopath, cat_organ.
 `apps/backend/servers/ai_router.py` HİÇ çalışmaz."* Petri kapısı bu kurala uyuyor; diğerleri `apps/backend/utils/`te kaldı.
 
 ⚠️ SEVK EDİLEN KLİNİKTE ETKİN DEĞİL: `PEMF_AI_SERVICE_URL` tüm depoda yalnız
-`docker/docker-compose.micro.yml`de set ediliyor; `deploy/*.env`de yok, launcher geçirmiyor,
+`docker/docker-compose.micro.yml`de set ediliyor; `infra/deploy/*.env`de yok, launcher geçirmiyor,
 `ai_service/README.md` servisi "opsiyoneldir" diye tanımlıyor. Ciddiyet bu yüzden 3.
 
 ✅ KALAN İŞ 2026-08-17'DE KAPANDI (ilk turda kapsam dışı bırakılmıştı):

@@ -66,7 +66,7 @@ create index if not exists idx_patients_device on public.patients(device_id);
 -- YEREL SQLite AUTOINCREMENT'inden gelir (her klinik 1, 2, 3 …); `supabase_secure_v2.sql` `upsert_session`ı
 -- `on conflict (device_id, id)` ile kurar. Eskiden burada `id text primary key` vardı → README sırasıyla kurulan YENİ bir
 -- projede `(device_id, id)` üzerinde tekil kısıt olmadığı için HER seans yazımı hata veriyordu. `(id)` ile kurulmuş ESKİ bir
--- proje: `supabase/seans_kimligi_bilesik_anahtar.sql` (README). Kapı: tests/test_supabase_kanonik_kurulum_seans_anahtari_D6_12.py
+-- proje: `infra/supabase/seans_kimligi_bilesik_anahtar.sql` (README). Kapı: tests/test_supabase_kanonik_kurulum_seans_anahtari_D6_12.py
 create table if not exists public.treatment_sessions (
   id               text not null,
   device_id        text not null,

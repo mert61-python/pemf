@@ -84,8 +84,8 @@ revoke all on function public.upsert_device(text,text,text,text,integer,text,tex
 grant execute on function public.upsert_device(text,text,text,text,integer,text,text) to anon;
 
 -- NOT: resolve_device DEĞİŞMEDİ ve cihaz-sırrı (p_secret) İSTEMEZ. İKİ dalı var (`supabase_devices.sql`, canlıda
--- `supabase/resolve_device_bayat_gorunur.sql`): TAM 8 (eski kurulumlarda 6) karakterli PAIRING-KODU (operatörün paylaştığı;
--- TA T5 · `supabase/cihaz_kodu_8_karakter.sql`) YA DA TAM device_id.
+-- `infra/supabase/resolve_device_bayat_gorunur.sql`): TAM 8 (eski kurulumlarda 6) karakterli PAIRING-KODU (operatörün paylaştığı;
+-- TA T5 · `infra/supabase/cihaz_kodu_8_karakter.sql`) YA DA TAM device_id.
 -- ⚠️ D6.14 (B-3.61): device_id dalı SIRSIZDIR — device_id'yi bilen herkes (yukarıda: device_id GİZLİ DEĞİL) kod OLMADAN
 -- son 30 günde görülmüş TEK cihazın tunnel_url / local_ip'sini okur; tünel-URL okuması pairing koduyla KAPILI DEĞİLDİR.
 -- Dal BİLEREK korunur: eşleşmiş mobil uygulama kayıtlı kimlikle yeniden bağlanır (`apps/ui/src/services/deviceRegistry.ts`
@@ -132,7 +132,7 @@ begin
   -- SQLite tablosundan gelir ve orada AUTOINCREMENT'tir → her klinik 1,2,3… kullanır.
   -- `on conflict (id)` iken ikinci kliniğin seansı SESSİZCE yazılmıyordu (ne INSERT, ne
   -- UPDATE, ne hata). Anahtar `(device_id, id)` yapıldı; göç:
-  -- `supabase/seans_kimligi_bilesik_anahtar.sql`.
+  -- `infra/supabase/seans_kimligi_bilesik_anahtar.sql`.
   on conflict (device_id, id) do update set
     end_time=excluded.end_time, duration_minutes=excluded.duration_minutes, session_status=excluded.session_status
   where public.treatment_sessions.device_id = p_device_id;

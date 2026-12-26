@@ -22,8 +22,8 @@ from pathlib import Path
 import pytest
 
 _KOK = Path(__file__).resolve().parent.parent
-SQL = _KOK / "supabase" / "eslesme_sirri_ve_tekil_kod.sql"
-ESKI = _KOK / "supabase" / "cihaz_kodu_8_karakter.sql"  # canlıdaki (Y305) tanımın depo eşi
+SQL = _KOK / "infra" / "supabase" / "eslesme_sirri_ve_tekil_kod.sql"
+ESKI = _KOK / "infra" / "supabase" / "cihaz_kodu_8_karakter.sql"  # canlıdaki (Y305) tanımın depo eşi
 
 
 def _tek(s: str) -> str:

@@ -20,8 +20,8 @@ from pathlib import Path
 from utils.path_utils import kaynak_kokunu_bul
 
 KOK = Path(kaynak_kokunu_bul(__file__))
-#: `deploy/README.md` `{REMOTE_ADDR}` IIS değişkenidir (karşıt vaka — yer tutucu değil).
-YER_TUTUCU_MUAF = {("deploy/README.md", "{REMOTE_ADDR}")}
+#: `infra/deploy/README.md` `{REMOTE_ADDR}` IIS değişkenidir (karşıt vaka — yer tutucu değil).
+YER_TUTUCU_MUAF = {("infra/deploy/README.md", "{REMOTE_ADDR}")}
 
 
 def _cizgisiz(md: str) -> str:

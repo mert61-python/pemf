@@ -435,7 +435,7 @@ def test_KRITIK_PEMF_SIMULATE_urun_kodunda_YAZILMAZ_D5_58():
       (2) KAPALI DÜNYA: `"PEMF_SIMULATE"` dizge sabiti TEK yerde — sim karar `if`'inin `os.environ.get(...)` argümanı (takma ad
           `_AD = "PEMF_SIMULATE"` ile dolaylı yazım da ikinci sabit olur); anahtarın ≥5 karakterlik PARÇASI olan sabit yok
           (`"PEMF_" + "SIMULATE"` birleştirmesi); `PEMF_SIMULATE=` anahtar sözcüğü yok.
-    Sim kararı yalnız sunucu / staging / Docker ortam dosyasından gelir (`deploy/*.env`, `docker/*`); ürün onu YAZMAZ.
+    Sim kararı yalnız sunucu / staging ortam dosyasından gelir (`infra/deploy/*.env`); ürün onu YAZMAZ.
     Davranış kolu: `test_KRITIK_DAVRANIS_lifespan_PEMF_SIMULATE_YAZMAZ_sim_BASLATMAZ_D5_58`.
 
     MUTASYON: lifespan'e STM-kopuk koşullu `setdefault` (a4) → KIRMIZI; takma adla `os.environ[_AD] = "1"` → KIRMIZI."""

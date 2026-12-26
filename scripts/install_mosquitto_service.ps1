@@ -6,7 +6,7 @@
 # bin\mosquitto\ ikilisini kullanır — internet GEREKMEZ (sahada offline kurulum).
 #
 # Kullanım (Yönetici PowerShell):
-#   .\install_mosquitto_service.ps1                 (profil deploy\device.env)
+#   .\install_mosquitto_service.ps1                 (profil infra\deploy\device.env)
 #   .\install_mosquitto_service.ps1 -Mode server
 #   .\install_mosquitto_service.ps1 -Uninstall
 # =============================================================================
@@ -235,7 +235,7 @@ Write-Status "Sertleştirilmiş mosquitto.conf yazıldı: $ConfPath" "Green"
 # --- 5. Firewall (TCP 1883) — adla değil İÇERİKLE (D5 G-2; bkz. Ensure-PemfMosquittoServisFirewallRule) ---
 # ESP kipi backend'in göreceği değerden (Y205 · S-D5.16): A-11 yolunda backend servisi (install_backend_service.ps1) deploy\<Mode>.env
 # profilini makine ortamının ÜSTÜNE koyar → aynı profil aynı ayrıştırıcıyla okunur; profilde PEMF_ESP_ENABLED yoksa makine ortamı.
-$ProfilDosyasi = @((Join-Path $GuiRoot "_internal\deploy\$Mode.env"), (Join-Path $GuiRoot "deploy\$Mode.env")) |
+$ProfilDosyasi = @((Join-Path $GuiRoot "_internal\deploy\$Mode.env"), (Join-Path $GuiRoot "deploy\$Mode.env"), (Join-Path $GuiRoot "infra\deploy\$Mode.env")) |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 $Profil = if ($ProfilDosyasi) { Read-PemfProfilEnv $ProfilDosyasi } else { $null }
 $MosqFirewallOk = Ensure-PemfMosquittoServisFirewallRule -EspEtkin (Test-PemfEspEtkin $Profil ([Environment]::GetEnvironmentVariable('PEMF_ESP_ENABLED', 'Machine')))

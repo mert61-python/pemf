@@ -165,10 +165,10 @@ def test_KRITIK_eslesme_kaydi_VERI_KOKUNDE_cozulur_guncellemenin_degistirdigi_ko
 
 
 def test_KRITIK_dagitim_ortam_dosyalarinin_veri_koku_kurulum_kokunun_DISINDA():
-    """Servis (Inno) dağıtımı veri kökünü `deploy/{device,server}.env`'den alır (backend .env yüklemez — NSSM verir); değer makine geneli
+    """Servis (Inno) dağıtımı veri kökünü `infra/deploy/{device,server}.env`'den alır (backend .env yüklemez — NSSM verir); değer makine geneli
     ProgramData kökü olmalı, kurulum (`runtime`) ağacı değil. Yol SALT karşılaştırılır (gerçek ProgramData'ya yazılmaz)."""
     for ad in ("device.env", "server.env"):
-        satirlar = (KOK / "deploy" / ad).read_text(encoding="utf-8").splitlines()
+        satirlar = (KOK / "infra" / "deploy" / ad).read_text(encoding="utf-8").splitlines()
         deger = [s.split("=", 1)[1].strip() for s in satirlar if s.startswith("PEMF_DATA_DIR=")]
         assert len(deger) == 1, (ad, deger)
         parcalar = [p.lower() for p in deger[0].replace("/", "\\").split("\\") if p]

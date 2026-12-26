@@ -78,15 +78,10 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         1,
         "2026-08-26 tarihî teslim notu; KU2 ile silindi (11. satır çizili)",
     ),
-    ("ai_service/README.md", "docker/Dockerfile.ai"): (1, "Docker EMEKLİ (Y344) — README kaldırıldığını söylüyor"),
     ("ai_service/README.md", "docker-compose.ai.yml"): (1, "Docker EMEKLİ (Y344) — README kaldırıldığını söylüyor"),
     ("apps/backend/database/README.md", "dosya.sql"): (1, "örnek ad (`psql -f dosya.sql`)"),
     ("apps/backend/servers/README.md", "latest.json"): (1, "GitHub sürüm varlığı — depoda değil"),
     ("apps/backend/utils/README.md", "torch/__init__.py"): (1, "dış paket dosyası (kurulu torch, site-packages)"),
-    ("apps/backend/utils/README.md", "docker/Dockerfile.ai"): (
-        2,
-        "Docker EMEKLİ (Y344) — README 'eskiden' diye anıyor",
-    ),
     ("apps/ikiz/README.md", "DENETIM\\GELISTIRICI-MODULLERI\\ikiz-sozlesmesi-v2.md"): (
         1,
         "depo DIŞI (geliştirme makinesinin DENETIM klasörü)",
@@ -101,7 +96,7 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
     ("config/README.md", "mosquitto_acl.conf"): (1, _SIR),
     ("config/README.md", "mosquitto_passwords.txt"): (1, _SIR),
     ("config/README.md", "hivemq_users.json"): (1, _SIR),
-    ("deploy/README.md", "conf.d\\pemf_kimlik.conf"): (
+    ("infra/deploy/README.md", "conf.d\\pemf_kimlik.conf"): (
         1,
         "kurulumda broker `conf.d`'sine yazılan dosya — depoda değil",
     ),

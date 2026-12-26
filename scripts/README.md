@@ -106,4 +106,4 @@ Build, yayın, servis-kurulum, gateway/hotspot ve kaldırma scriptleri.
 - `pemf_footprint.ps1` tek-kaynaktır — yeni artefakt eklersen önce burayı güncelle.
 
 ---
-İlgili: [BUILD.md](../BUILD.md) · [deploy/](../deploy/README.md) · [build_tools/](../build_tools/README.md) · [launcher/](../launcher/README.md)
+İlgili: [BUILD.md](../BUILD.md) · [infra/deploy/](../infra/deploy/README.md) · [build_tools/](../build_tools/README.md) · [launcher/](../launcher/README.md)

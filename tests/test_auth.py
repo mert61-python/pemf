@@ -86,7 +86,7 @@ def test_trusted_proxies_default_empty_keeps_lan_exemption(monkeypatch):
 
 
 # ───────────────── DENETIM P0: ters-proxy yarısı — `server` profili (Docker DEĞİL) ─────────────────
-# deploy/server.env public bir demo sunucu kurar: PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1,
+# infra/deploy/server.env public bir demo sunucu kurar: PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1,
 # TLS'i operatörün KENDİ IIS/Nginx/Caddy'si sonlandırır. Nginx `proxy_pass` X-Forwarded-For'u
 # kendiliğinden EKLEMEZ (`proxy_set_header` gerekir) → via_proxy False kalır, soket kaynak-IP'si
 # 127.0.0.1 olur, 127.0.0.0/8 de _trusted_nets'te → internetten gelen HER istek "yerel" sayılıp
@@ -213,11 +213,11 @@ def test_main_baglanilan_hostu_YAYINLAR():
 
 
 def test_server_env_profili_TRUSTED_PROXIES_beyan_eder():
-    """İkinci savunma katmanı: kod kuralından bağımsız olarak deploy/server.env loopback'i
+    """İkinci savunma katmanı: kod kuralından bağımsız olarak infra/deploy/server.env loopback'i
     açıkça ters-proxy ilan etmeli. Biri kaldırılsa diğeri açığı kapatmaya devam eder."""
     from pathlib import Path
 
-    env = (Path(__file__).resolve().parent.parent / "deploy" / "server.env").read_text(encoding="utf-8")
+    env = (Path(__file__).resolve().parent.parent / "infra" / "deploy" / "server.env").read_text(encoding="utf-8")
     satir = [s.strip() for s in env.splitlines() if s.strip().startswith("PEMF_TRUSTED_PROXIES=")]
     assert satir, "server.env PEMF_TRUSTED_PROXIES beyan etmiyor (ters-proxy fail-closed değil)"
     assert "127.0.0.1" in satir[0]

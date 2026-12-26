@@ -228,8 +228,8 @@ print('[spec] Y38: cloud_mqtt_provision.json PAKETE GOMULMEZ (bulut E-stop aynas
 mosquitto_dir = os.path.join(project_path, 'bin', 'mosquitto')
 datas.append((mosquitto_dir, _ps.PY.MOSQUITTO))
 
-# Dağıtım profilleri (deploy/device.env, deploy/server.env) → setup_services.ps1 -Mode okur
-deploy_dir = os.path.join(project_path, 'deploy')
+# Dağıtım profilleri (infra/deploy/device.env, infra/deploy/server.env) → setup_services.ps1 -Mode okur
+deploy_dir = os.path.join(project_path, 'infra', 'deploy')
 datas.append((deploy_dir, _ps.PY.DEPLOY))  # C0: zorunlu (APP kökü `_internal/deploy`)
 
 # cloudflared (opt-in uzaktan erişim tüneli) — REPODA varsa bundle (offline saha için elle eklenir)

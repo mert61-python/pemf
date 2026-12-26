@@ -109,7 +109,7 @@ def test_KRITIK_B_2_20_beyanli_proxy_arkasinda_XFF_SON_atlamasi_istemcidir(uygul
 
 
 def test_KRITIK_IG_9_51_sunucu_profilinde_proxynin_ILETTIGI_uydurma_cf_basligi_anahtar_DEGIL(uygulama, monkeypatch):
-    """deploy/server.env: PEMF_ENABLE_TUNNEL=0, PEMF_TRUSTED_PROXIES=127.0.0.1,::1 (nginx). İstemcinin gönderdiği cf-connecting-ip
+    """infra/deploy/server.env: PEMF_ENABLE_TUNNEL=0, PEMF_TRUSTED_PROXIES=127.0.0.1,::1 (nginx). İstemcinin gönderdiği cf-connecting-ip
     nginx'ten AYNEN geçer — her istekte yeni değer = yeni kova olmamalı; anahtar XFF'in son atlaması (nginx'in eklediği)."""
     istemci, ar, auth = uygulama
     from servers.api_server import _rl_client_ip

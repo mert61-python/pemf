@@ -27,7 +27,7 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 BETIK = KOK / "scripts" / "install_backend_service.ps1"
 SETUP = KOK / "scripts" / "setup_services.ps1"
-DEVICE_ENV = KOK / "deploy" / "device.env"
+DEVICE_ENV = KOK / "infra" / "deploy" / "device.env"
 _PWSH = shutil.which("pwsh")
 
 pytestmark = [

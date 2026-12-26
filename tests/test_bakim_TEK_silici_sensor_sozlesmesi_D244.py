@@ -168,7 +168,7 @@ def test_KRITIK_iki_ad_birden_varsa_YENI_AD_kazanir(ortam, monkeypatch):
 
 
 def test_KRITIK_A33_device_env_saklama_sureleri_BACKEND_varsayilanlariyla_AYNI():
-    """A-33: saklama süreleri dağıtım dosyasından yönetilir — `deploy/device.env` her `PEMF_RETAIN_*` anahtarını backend'in GERÇEKTEN
+    """A-33: saklama süreleri dağıtım dosyasından yönetilir — `infra/deploy/device.env` her `PEMF_RETAIN_*` anahtarını backend'in GERÇEKTEN
     uyguladığı varsayılanla (yorum satırı) belgeler. Etkin satır DEĞİL: launcher bu anahtarları henüz geçirmiyor (Rust kapısı).
     MUTASYON: headless varsayılanı değişir ya da belge satırı silinir → KIRMIZI."""
     import ast
@@ -189,7 +189,7 @@ def test_KRITIK_A33_device_env_saklama_sureleri_BACKEND_varsayilanlariyla_AYNI()
         and isinstance(d.args[1], ast.Constant)
     }
     assert len(kod) == 5, f"araç: headless saklama çağrıları okunamadı: {kod}"
-    metin = (kok / "deploy" / "device.env").read_text(encoding="utf-8")
+    metin = (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
     belge = {a: int(v) for a, v in re.findall(r"^#\s*(PEMF_RETAIN_[A-Z_]+)=(\d+)\s*$", metin, re.M)}
     etkin = re.findall(r"^\s*PEMF_RETAIN_[A-Z_]+\s*=", metin, re.M)
     assert belge == kod, f"device.env saklama belgesi backend varsayılanlarıyla AYNI değil: belge={belge} kod={kod}"

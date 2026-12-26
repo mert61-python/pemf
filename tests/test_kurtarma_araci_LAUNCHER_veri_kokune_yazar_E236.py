@@ -3,7 +3,7 @@
 anahtarları launcher backend'inin OKUDUĞU veri köküne yazar; `--kodu-goster` cihazın kodunu gösterir.
 
 Launcher backend'e `PEMF_DATA_DIR=%PROGRAMDATA%\\PEMF_System` + `PEMF_ENCRYPT_AT_REST=1` verir (launcher/core/src/install.rs:602-665;
-`deploy/device.env` de aynı kök) ve kurulum = kur-ve-BAŞLAT (`install_and_launch` → `flow::start_backend`, launcher/app/src/main.rs:619-667):
+`infra/deploy/device.env` de aynı kök) ve kurulum = kur-ve-BAŞLAT (`install_and_launch` → `flow::start_backend`, launcher/app/src/main.rs:619-667):
 yeni makinede backend bir kez açılıp o köke YENİ anahtar + kurtarma kodu yazar. Operatörün cmd penceresinde `PEMF_DATA_DIR` YOKTUR →
 araç `%APPDATA%\\PEMF_GUI`ye düşer (ölçüldü, 2-E incelemesi E2-3.6): `--kodu-goster` "URETILMEMIS" (rc 1); `--yaz` kurtarılan anahtarları
 `%APPDATA%\\PEMF_GUI\\pemf_secrets.json`e yazıp "sır deposuna yazıldı" (rc 0) der; backend yeniden açılınca kendi (ilk açılış) anahtarını

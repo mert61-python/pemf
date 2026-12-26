@@ -4,7 +4,7 @@
 `upsert_session`ın `ON CONFLICT` hedefi AYNI.
 
 ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `apps/backend/database/README.md` zorunlu sıra `supabase_devices.sql → supabase_patients.sql →
-supabase_secure_v2.sql`; bileşik anahtar yaması (`supabase/seans_kimligi_bilesik_anahtar.sql`) "Çoklu klinik kullanılacaksa" diye
+supabase_secure_v2.sql`; bileşik anahtar yaması (`infra/supabase/seans_kimligi_bilesik_anahtar.sql`) "Çoklu klinik kullanılacaksa" diye
 KOŞULLU. Ama `supabase_patients.sql` tabloyu `id text primary key` ile kuruyor, `supabase_secure_v2.sql` `upsert_session`ı
 `on conflict (device_id, id)` ile kuruyor → README'ye uyan YENİ bir kurulumda `(device_id, id)` üzerinde tekil kısıt YOK; PostgreSQL
 her seans yazımında "there is no unique or exclusion constraint matching the ON CONFLICT specification" hatası verir (tek klinikte
@@ -158,7 +158,7 @@ def test_bilesik_anahtar_yamasi_YENI_kurulumda_da_GUVENLI_PK_kisit_adi_AYNI_D6_1
     m = TABLO.search(_yorumsuz((DB / "supabase_patients.sql").read_text(encoding="utf-8")))
     assert m, "aparat: supabase_patients.sql'de treatment_sessions tablosu yok"
     ad = re.search(r"constraint\s+(\w+)\s+primary\s+key", m.group(1))
-    yama_yolu = (DB / "../../../supabase" / YAMA_ADI).resolve()
+    yama_yolu = (DB / "../../../infra/supabase" / YAMA_ADI).resolve()
     assert yama_yolu.is_file(), f"aparat: README'deki yama dosyası yok: {yama_yolu}"
     yama = _yorumsuz(yama_yolu.read_text(encoding="utf-8"))
     dusen = re.findall(r"drop\s+constraint\s+(?:if\s+exists\s+)?(\w+)", yama)

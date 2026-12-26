@@ -152,7 +152,7 @@ def _kok_token() -> str:
 #: alınır. Dosyaya / günlüğe yazılmaz.
 _KURTARMA_TOKENI: str | None = None
 #: A-84: kurtarma token'ı yenilenemez (renewable=False) — kalan ömrü bundan kısaysa tatbikat `--token-uret` ile YENİSİNİ
-#: üretip saklamayı söyler (token yenileme adımı). Vault'un varsayılan kira süresi kısaltıldı (docker/vault/config/vault.hcl);
+#: üretip saklamayı söyler (token yenileme adımı). Vault'un varsayılan kira süresi kısaltıldı (infra/docker/vault/config/vault.hcl);
 #: kurtarma token'ı kendi 10 yıllık TTL'iyle üretilir (`token_uret`).
 _YENILEME_ESIGI_SN = 365 * 24 * 3600
 
@@ -195,7 +195,7 @@ def _kurtarma_tokeni() -> str:
     if kod == 0:
         raise SystemExit(
             f"  HATA: Vault'a ULASILAMIYOR ({ADRES}) -> tatbikat YAPILAMADI.\n"
-            "  -> docker compose -f docker/docker-compose.vault.yml up -d   ve   python scripts/vault_emanet.py --ac"
+            "  -> docker compose -f infra/docker/docker-compose.vault.yml up -d   ve   python scripts/vault_emanet.py --ac"
         )
     if kod != 200:
         raise SystemExit(
@@ -226,7 +226,7 @@ def durum() -> int:
     kod, s = _istek("/v1/sys/health?uninitcode=200&sealedcode=200")
     if kod == 0:
         print(f"  Vault'a ULASILAMIYOR ({ADRES}) — konteyner kapali olabilir:")
-        print("    docker compose -f docker/docker-compose.vault.yml up -d")
+        print("    docker compose -f infra/docker/docker-compose.vault.yml up -d")
         return 1
     print(f"  adres       : {ADRES}")
     # ⚠️ E2-3.2: okunamayan durum "YOK" DEĞİLDİR — eskiden 403 / 500 yanıtında "YOK (--yaz)" basıp 0 dönüyordu (ölçüldü).
@@ -402,7 +402,7 @@ def tatbikat() -> int:
         # operatoru "emanet bozuldu mu?" diye yanlis yone surukler.
         if kod == 0:
             print("  -> Vault konteyneri kapali olabilir:")
-            print("     docker compose -f docker/docker-compose.vault.yml up -d")
+            print("     docker compose -f infra/docker/docker-compose.vault.yml up -d")
         print("  -> Vault her yeniden baslatmada MUHURLU gelir:")
         print("     python scripts/vault_emanet.py --ac")
         return 1

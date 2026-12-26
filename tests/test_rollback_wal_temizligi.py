@@ -10,7 +10,7 @@ verir. İfade `os.remove(_side)`'a HİÇ ulaşmıyordu; çevreleyen `try/except`
 "Rollback: -wal temizlenemedi" uyarısı basıyordu. Yani **koruma ölü koddu.**
 
 Sonuç: geri yüklenen yedeğin yanında bayat `-wal` kalır. Şifreli kurulumda (üretim profili:
-`deploy/device.env` → `PEMF_ENCRYPT_AT_REST=1`) her SQLCipher dosyasının page-1'inde kendi rastgele
+`infra/deploy/device.env` → `PEMF_ENCRYPT_AT_REST=1`) her SQLCipher dosyasının page-1'inde kendi rastgele
 salt'ı olduğu için WAL çerçeveleri geri yüklenen dosyanın salt'ıyla uyuşmaz → `hmac check failed
 for pgno=1` → `file is not a database` → karantina → cihaz **BOŞ tedavi geçmişiyle** açılır.
 (Düz-metin profilde sonuç bozulma değil, SESSİZ NO-OP: bayat WAL replay edilir, `integrity_check`

@@ -60,7 +60,7 @@ MODEL_DUZENI_ONEKI = "ai_hub"
 # Git'te İZLENEN girdiler: kaynak (depo köküne göre) → paket hedefi (`_internal`'a göre; '.' = `_internal` kökü). Yoksa derleme DURUR.
 ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (
     ("config", PY.CONFIG),
-    ("deploy", PY.DEPLOY),
+    ("infra/deploy", PY.DEPLOY),
     ("bin/mosquitto", PY.MOSQUITTO),
     ("bin/nssm", PY.NSSM),
     ("web_static", PY.WEB_STATIC),

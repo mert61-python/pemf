@@ -131,7 +131,7 @@ def test_tunel_istegi_403():
 
 
 def test_sunucu_profilinde_loopback_GUVENILMEZ(monkeypatch):
-    """DENETİM 2026-08-06: `deploy/server.env` = PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1.
+    """DENETİM 2026-08-06: `infra/deploy/server.env` = PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1.
     Orada backend'e DIŞARIDAN doğrudan bağlanmak imkânsızdır → 127.0.0.1'den gelen her istek
     operatörün ters-proxy'sinden gelir ve nginx `proxy_pass` XFF'i KENDİLİĞİNDEN EKLEMEZ.
     Bu clause olmasaydı cihaz-token'lı UZAK biri masaüstü oturumunu okuyabilir ya da kendi

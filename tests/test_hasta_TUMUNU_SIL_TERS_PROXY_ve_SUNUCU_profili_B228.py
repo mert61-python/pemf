@@ -6,7 +6,7 @@ kipi) "cihazın kendisi" SAYILMAZ.
 loopback-bağlı + kimlik kipi fail-closed kuralı dahil)" diyor; `tests/test_hasta_TUMUNU_SIL_yalniz_cihazdan_D211_A03.py` yalnız
 LAN, LAN+token ve tünel BAŞLIKLI kolları ölçüyor. Yardımcıyı düz "soket 127.0.0.1/::1 ve başlık yok" denetimine indirgeyen
 mutant (k6e) D2.11 + D2.43 + ayrıcalıklı uçlar + auth + api_design kümesinde 67/67 YEŞİL (ölçüldü, `kayit/k6_mutasyon.txt`) —
-o hâlde `deploy/server.env` (PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1) kurulumunda X-Forwarded-For EKLEMEYEN bir nginx
+o hâlde `infra/deploy/server.env` (PEMF_API_HOST=127.0.0.1 + PEMF_REQUIRE_AUTH=1) kurulumunda X-Forwarded-For EKLEMEYEN bir nginx
 arkasından gelen İNTERNET isteği (soket 127.0.0.1, başlıksız) tüm hasta defterini silebilirdi. Bugünkü ürün DOĞRU (HEAD'de yeşil).
 """
 

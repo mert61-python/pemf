@@ -154,7 +154,7 @@
 > · **Kedi XAI baz-nokta kayması düzeltildi** (karar #9): açıklama artık dozun FİİLEN hesaplandığı
 >   `achieved_B`/`duty_sum` ile üretiliyor (eskiden modül varsayılanı 2.0 ile, doz 1.5 ile).
 > · **Onay izine istemci profili** (`client_mode`) yazılıyor — backend yetki VERMEZ, yalnız kaydeder.
-> · **Araştırma bayrağı `PEMF_ARASTIRMA_AIPRO`** (varsayılan KAPALI, taşıyıcı `deploy/device.env`):
+> · **Araştırma bayrağı `PEMF_ARASTIRMA_AIPRO`** (varsayılan KAPALI, taşıyıcı `infra/deploy/device.env`):
 >   kedi dışı modelle öneri ve seans başlatma BACKEND'de kapılı; bayrak açıkken alınmış onay bayrak
 >   kapanınca da başlatılamaz; durum `/ai/pro/status` ve `/api/ai/hazirlik` uçlarında görünür.
 >
@@ -383,7 +383,7 @@ class HedefSaglayici(Protocol):
   güvenlik sınırı değişmezine dokunulmaz.~~ Backend'de tedavi duty tavanı ve 48 °C sınırı YOKTUR (Y9 · A-47 — geri
   EKLENMEZ); frekans protokol sınırı TAŞIYICIDIR ve değişmez.
 - **Bayrak**: `PEMF_ARASTIRMA_AIPRO` backend'de uygulanır: `propose` ve `start` (mühür) model ≠ kedi iken
-  bayrak `'1'` değilse 409. Taşıyıcı: `deploy/device.env` satırı (karar #17); status/hazirlik yanıtına yalnız-ek
+  bayrak `'1'` değilse 409. Taşıyıcı: `infra/deploy/device.env` satırı (karar #17); status/hazirlik yanıtına yalnız-ek
   `arastirmaAiProAcik: bool`, `arastirmaAiProNeden: str`. Backend `.env`'i otomatik yüklemez
   (`api_server.py:176-177`) → servis env'ine giriş yolu Faz 1 iş kalemi.
 - **efield_live**: `set_context(regions, organ_id=None, model=None)` opsiyonel parametre; `_predictor(model)`
@@ -489,7 +489,7 @@ hemen önce alınacak; #6 (koordinat çerçevesi) hoca görüşmesine bağlı ve
 | Payload'lara `model`; hazirlik/baslat, calibrate, organ, propose model set (aktif seans/hazırlık + farklı model → 409); start mühürden; stop/teardown sıfırlama; `varsayilan_hedef`e çekme (kedi organ 5 fantoma sızmasın) | `apps/backend/servers/ai_router.py` |
 | Dört organ kapısı → `provider.target_ids`; `(0, 1, 2, 3, 4, 5, 6)` literal'i SIFIR kez | `apps/backend/servers/ai_router.py` |
 | status/WS/frame yalnız-ek alanlar (3.2) + `hazirlikAsama` + `arastirmaAiProAcik`; cache `model` + tazelik koşulu | `apps/backend/servers/ai_router.py` |
-| Bayrak `PEMF_ARASTIRMA_AIPRO` propose/start'ta; `deploy/device.env` satırı + NSSM env yolu (karar #17) | `apps/backend/servers/ai_router.py`, `deploy/device.env`, `scripts/setup_services.ps1` |
+| Bayrak `PEMF_ARASTIRMA_AIPRO` propose/start'ta; `infra/deploy/device.env` satırı + NSSM env yolu (karar #17) | `apps/backend/servers/ai_router.py`, `infra/deploy/device.env`, `scripts/setup_services.ps1` |
 | `_ai_hazirlik_hata` → `{kod, mesaj}`; yükleme kameradan ÖNCE; sağlayıcı bazlı join timeout; kamera açılamayınca `_active_session` pasif | `apps/backend/servers/ai_router.py` |
 | `efield_live.set_context(..., model=None)`; start/stop/teardown `set_context([])`; `_predictor(model)` router önbelleğinden | `apps/backend/servers/efield_live.py` |
 | Kedi XAI baz-noktası fiilen kullanılan achieved_B/duty_sum ile (karar #9) | `apps/backend/servers/ai_router.py` |
@@ -591,7 +591,7 @@ Tam akış `BUILD.md` §6'dadır; burada YALNIZ bu yayına özgü sıra ve tuzak
 0. **Sahip onayı:** yayın YALNIZ açık "yayınla" talimatıyla yapılır. Sahip masaüstünü
    devraldığını söylediyse ("ben yapıyorum", "oyun oynayacağım") tıklama/yükleme DERHAL durur.
 1. **Ağaç temiz + süit yeşil** (şu an öyle: 2496/0). `PEMF_ARASTIRMA_AIPRO` **0 kalmalı**
-   (`deploy/device.env`) — tezgâh ölçümü (`docs/VERIFICATION.md` §15) bitmeden 1 yapılmaz.
+   (`infra/deploy/device.env`) — tezgâh ölçümü (`docs/VERIFICATION.md` §15) bitmeden 1 yapılmaz.
 2. **Backend frozen EXE** (`scripts\build_backend_exe.ps1`). ⚠️ Backend build ile APK build
    **PARALEL KOŞMAZ**; bu yayında APK zaten üretilmiyor.
 3. **Katmanlı paketler** (`build_tools/make_base_zip.py`). BEKLENEN: yeni kod yalnız `apps/backend/servers/`
@@ -659,7 +659,7 @@ kapalı (`PEMF_AI_SERVICE_URL` yalnız docker-compose.micro.yml) → ertelenebil
 | 14 | ~191 MB ölü ağırlık research.zip'ten çıkarılsın mı? | AYRI yayın; bu işte dokunulmaz |
 | 15 ✅ | Mobil (telefon kamerası) fantom/petri kapalı döngü v1'de var mı? | **KESİN (2026-09-08):** HAYIR — v1 yalnız kabin (sunucu) kamerası. Telefon iç parametreleri kalibre değil, marker arka duvarda. Mobilde kartlar "bu model masaüstü kabin kamerası ister" der; kedi akışı telefonda aynen kalır. Mobil sürüm artışı GEREKMEZ |
 | 16 | AI geçmişi (/ai/log) kaydı | EVET: onay anında `module_id em_fantom|em_petri`, `input_type camera`, `mode=userMode` (denetim izi #10 ile birleşir) |
-| 17 | Bayrak taşıyıcısı `PEMF_ARASTIRMA_AIPRO` | `deploy/device.env` satırı (Inno kurulumla servis env'ine iner) + NSSM env; UI status'tan okur |
+| 17 | Bayrak taşıyıcısı `PEMF_ARASTIRMA_AIPRO` | `infra/deploy/device.env` satırı (Inno kurulumla servis env'ine iner) + NSSM env; UI status'tan okur |
 | 18 | "Araştırma paketi kurulu değil" yönlendirme metni | Launcher'daki gerçek profil-ekleme yolu neyse o (kullanıcıya görünen adıyla; 'Client/Launcher' kelimeleri yasak) — sahip söyler |
 | 19 | Petri makullik reddi flap'ında STOP davranışı | Mevcut 3-ardışık STOP + hedef dönünce otomatik devam; şeritte "son görülme" sayacı; test ile kilitlenir |
 | 20 | CI'da ağırlıksız stub testleri kabul mü? | EVET (stub CI'da, gerçek pipeline `entegrasyon` marker ile yerelde zorunlu) |

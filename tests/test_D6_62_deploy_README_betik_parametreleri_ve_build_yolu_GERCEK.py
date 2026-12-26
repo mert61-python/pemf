@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""D6.62 (c) (B-3.101) — `deploy/README.md`'nin betik parametreleri, kurucu bayrağı ve build çıktı yolu iddiaları betiklerin KENDİSİYLE aynı.
+"""D6.62 (c) (B-3.101) — `infra/deploy/README.md`'nin betik parametreleri, kurucu bayrağı ve build çıktı yolu iddiaları betiklerin KENDİSİYLE aynı.
 
 KUSUR (ölçüldü, HEAD `ebf1c3fe`): §6 "Klinik tünel açıksa auth otomatik zorunlu (installer `-EnableTunnel` bunu yapar)" — Inno kurucusunun
 çağırdığı `setup_services.ps1`'de `-EnableTunnel` parametresi YOK (tünel profilden, `deploy\\device.env`; zorunlu auth'u backend kendisi
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-README = KOK / "deploy" / "README.md"
+README = KOK / "infra" / "deploy" / "README.md"
 #: "kurucu / installer" — Inno kurucusu (`build_tools/PEMF_Backend_Setup.iss`) `setup_services.ps1`'i çağırır (README §2).
 KURUCU_BETIGI = "setup_services.ps1"
 
@@ -63,7 +63,7 @@ def test_KRITIK_README_parametreleri_betiklerde_TANIMLI():
             for p in parametreler
             if p.lower() not in tanimli
         ]
-    assert not hatalar, f"deploy/README betikte TANIMSIZ parametre anıyor: {hatalar}"
+    assert not hatalar, f"infra/deploy/README betikte TANIMSIZ parametre anıyor: {hatalar}"
 
 
 def test_KRITIK_kurucu_EnableTunnel_DEGIL_tunel_profilden_auth_backendde():

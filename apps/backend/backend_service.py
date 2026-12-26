@@ -266,7 +266,7 @@ def publish_bind_port(port: int) -> int:
 
     ⚠️ DENETİM 2026-08-17: keşif kanalları (mDNS, `/api/discovery`, bulut cihaz-kaydı) portu
     `8000` olarak SABİT yayınlıyordu, oysa gerçek port dinamik (launcher `find_free_port` ile
-    boş port arıyor; `deploy/staging.env` 8010 veriyor). 8000 meşgulken telefon YANLIŞ porta
+    boş port arıyor; `infra/deploy/staging.env` 8010 veriyor). 8000 meşgulken telefon YANLIŞ porta
     bağlanıyordu. Aynı gerekçe `publish_bind_host`taki gibi: `--port` CLI'da verilebildiği için
     env ile GERÇEK ayrışabilir; tek gerçek kaynak burada yazılır."""
     os.environ["PEMF_API_PORT"] = str(int(port))

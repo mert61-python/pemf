@@ -116,16 +116,16 @@ def test_KRITIK_dagitim_profilleri_korumayi_ACIYOR():
     """Altyapinin varligi yetmez (2026-08-04'ten beri vardi ve hicbir kurulumda calismiyordu) —
     profiller acmali. Varsayilan '*' kutuphane duzeyinde korunur (dev/testler etkilenmez)."""
     for ad in ("device.env", "server.env", "staging.env"):
-        metin = (_KOK / "deploy" / ad).read_text(encoding="utf-8", errors="replace")
+        metin = (_KOK / "infra" / "deploy" / ad).read_text(encoding="utf-8", errors="replace")
         satirlar = [
             s.strip()
             for s in metin.splitlines()
             if s.strip().startswith("PEMF_ALLOWED_HOSTS=") and not s.strip().startswith("#")
         ]
-        assert satirlar, f"deploy/{ad} PEMF_ALLOWED_HOSTS ayarlamiyor — koruma o profilde OLU"
+        assert satirlar, f"infra/deploy/{ad} PEMF_ALLOWED_HOSTS ayarlamiyor — koruma o profilde OLU"
         deger = satirlar[-1].split("=", 1)[1].strip()
         assert deger == "auto" or deger.startswith("auto,"), (
-            f"deploy/{ad}: beklenen 'auto' modu, bulunan {deger!r} (statik liste LAN IP'yi bilemez)"
+            f"infra/deploy/{ad}: beklenen 'auto' modu, bulunan {deger!r} (statik liste LAN IP'yi bilemez)"
         )
 
 

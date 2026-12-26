@@ -57,7 +57,7 @@ Adımlar:
 
 ```powershell
 # 1) Vault'u ayaga kaldir (yeni makinede: vault-veri birimini geri yukleyin)
-docker compose -f docker/docker-compose.vault.yml up -d
+docker compose -f infra/docker/docker-compose.vault.yml up -d
 
 # 2) Muhuru ac  (Vault her restart'ta MUHURLU baslar — bu normaldir)
 python scripts/vault_emanet.py --ac
@@ -134,13 +134,13 @@ her iki veritabanında da `ACILAMADI` diyor ve **çıkış kodu 1** veriyor.
 Emanet bir Docker **adlandırılmış birimindedir** (`pemf-vault-veri`). Şunlar onu uyarısız siler:
 
 ```powershell
-docker compose -f docker/docker-compose.vault.yml down -v   # ⚠️ -v BIRIMI SILER
+docker compose -f infra/docker/docker-compose.vault.yml down -v   # ⚠️ -v BIRIMI SILER
 docker volume rm pemf-vault-veri
 docker volume prune -a          # konteyner kaldirilmissa birimi "kullanilmiyor" sayar
 # Docker Desktop -> Troubleshoot -> "Clean / Purge data"
 ```
 
-Durdurmak için **`down` değil `stop`**: `docker compose -f docker/docker-compose.vault.yml stop`
+Durdurmak için **`down` değil `stop`**: `docker compose -f infra/docker/docker-compose.vault.yml stop`
 
 ⚠️ Vault'un **denetim kaydı fail-closed**tır: `vault-log` birimi silinirse Vault yazamaz ve
 **istekleri reddeder** — emanet yerinde olsa bile okunamaz hâle gelir.

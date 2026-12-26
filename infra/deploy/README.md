@@ -16,8 +16,8 @@
 
 
 **Ana fikir:** Aynı frozen EXE (`PEMF_Backend.exe`) her yerde çalışır. Fark **yalnız ortam
-değişkenleri** ile → `deploy/device.env` (klinik), `deploy/server.env` (sunucu/demo),
-`deploy/staging.env` (üretim-benzeri doğrulama — audit B-9.4). Python kodu değişmez; kurulum scripti
+değişkenleri** ile → `infra/deploy/device.env` (klinik), `infra/deploy/server.env` (sunucu/demo),
+`infra/deploy/staging.env` (üretim-benzeri doğrulama — audit B-9.4); pakette `_internal\deploy\` altındadır. Python kodu değişmez; kurulum scripti
 `setup_services.ps1 -Mode device|server|staging` doğru profili okur.
 
 > **Profil dosyaları UTF-8 kaydedilir (Y205 · S-D5.21):** `deploy\*.env` elle düzenlenirse UTF-8 olarak kaydedin. Kurulum betikleri
@@ -159,7 +159,7 @@ Klinikler farklı WiFi'den bağlanacaksa tünel gerekir; binary repoda yok:
 
 ## 7) Build notu
 
-`build_tools\PEMF_Backend_onedir.spec` artık `deploy/` (env profilleri) ve (varsa) `bin/cloudflared`'ı
+`build_tools\PEMF_Backend_onedir.spec` artık `infra/deploy/` (env profilleri) ve (varsa) `bin/cloudflared`'ı
 da bundle eder. Build: `scripts\build_backend_exe.ps1` → `<BuildRoot>\dist\PEMF_Backend\` (varsayılan `guii\PEMF_BUILD\dist\PEMF_Backend\`; derin hedefte MAX_PATH için `-BuildRoot C:\PEMF_BUILD`).
 
 ---

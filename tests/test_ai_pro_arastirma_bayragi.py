@@ -11,7 +11,7 @@ tests/test_koordinat_donusumu_karakterizasyon.py
 
 NEDEN BACKEND'DE, UI'DA DEĞİL: AI Pro uçları sahip kararıyla auth-muaf ve backend istemci
 profilini bilmez. Yalnız düğmeyi gizlemek yetmezdi — eski/yanlış bir istemci ya da curl doğrudan
-propose → approve → start yapabilirdi. Bayrak `deploy/device.env` ile taşınır (kurulum onu NSSM
+propose → approve → start yapabilirdi. Bayrak `infra/deploy/device.env` ile taşınır (kurulum onu NSSM
 servis ortamına yazar; backend `.env`i KENDİ okumaz).
 
 Bayrak KEDİYİ ETKİLEMEZ (veteriner akışı bayraktan bağımsız) ve analiz/önizleme yollarını da
@@ -191,15 +191,15 @@ def test_KRITIK_bayrak_durumu_STATUS_ve_HAZIRLIK_uclarinda_gorunur(env):
 
 
 def test_YAPISAL_bayrak_device_env_ile_TASINIR(env):
-    """Bayrağın taşıyıcısı yazılı olmalı: `deploy/device.env` satırı kurulumla servis ortamına
+    """Bayrağın taşıyıcısı yazılı olmalı: `infra/deploy/device.env` satırı kurulumla servis ortamına
     iner (backend `.env` dosyasını KENDİ okumaz — api_server bunu açıkça belirtir).
     MUTASYON: satırı device.env'den silin → KIRMIZI (bayrak sahada hiç açılamaz)."""
     from pathlib import Path
 
     kok = Path(__file__).resolve().parents[1]
-    env_dosyasi = (kok / "deploy" / "device.env").read_text(encoding="utf-8")
+    env_dosyasi = (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
     assert "PEMF_ARASTIRMA_AIPRO=" in env_dosyasi, (
-        "deploy/device.env bayrağı taşımıyor — saha kurulumunda araştırma AI Pro hiç açılamaz "
+        "infra/deploy/device.env bayrağı taşımıyor — saha kurulumunda araştırma AI Pro hiç açılamaz "
         "(kurulum env'leri bu dosyadan NSSM'e yazar)"
     )
     satir = [s for s in env_dosyasi.splitlines() if s.startswith("PEMF_ARASTIRMA_AIPRO=")]

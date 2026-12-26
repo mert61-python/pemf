@@ -41,7 +41,7 @@ _DENETIM = KOK / "docs" / "DEPO-DENETIMI-2026-09-15.md"
 _TAKIPCI = KOK / "docs" / "ARIZA-LISTESI.md"
 _AI_PRO = KOK / "apps" / "backend" / "servers" / "ai_pro_hedef.py"
 _AI_ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
-_DEVICE_ENV = KOK / "deploy" / "device.env"
+_DEVICE_ENV = KOK / "infra" / "deploy" / "device.env"
 _LAUNCHER_YML = KOK / ".github" / "workflows" / "launcher.yml"
 
 

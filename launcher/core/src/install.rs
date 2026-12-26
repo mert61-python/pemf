@@ -29,7 +29,7 @@ pub const ENV_LOG_DIR: &str = "PEMF_LOG_DIR";
 pub const ENV_DATA_DIR: &str = "PEMF_DATA_DIR";
 pub const ENV_API_PORT: &str = "PEMF_API_PORT";
 /// DENETİM P0: launcher backend'i yalnız model-kökü + port ile başlatıyordu. Backend `.env`
-/// dosyalarını OTOMATİK YÜKLEMEZ (`load_dotenv` yok) — `deploy/device.env`'deki sıkılaştırma
+/// dosyalarını OTOMATİK YÜKLEMEZ (`load_dotenv` yok) — `infra/deploy/device.env`'deki sıkılaştırma
 /// yalnız NSSM servis kaydında uygulanır. Launcher exe'yi doğrudan spawn ettiği için
 /// `PEMF_REQUIRE_AUTH` tanımsız kalıyor ve `apps/backend/servers/auth.py` varsayılanı "0" → uzak/tünel
 /// erişiminde bile kimlik doğrulaması KAPALI oluyordu. LAN/localhost istekleri
@@ -69,7 +69,7 @@ pub const ENV_ENCRYPT_AT_REST: &str = "PEMF_ENCRYPT_AT_REST";
 /// UZAKTAN ERİŞİM (Cloudflare tüneli) — farklı ağdan bağlanma.
 ///
 /// ⚠️ 2026-08-12 SAHA BULGUSU — `ENV_ENCRYPT_AT_REST` ile AYNI SINIF HATA. Bu değişken
-/// `backend_env()`'de YOKTU. Servis kurulumu (`deploy/device.env` → `PEMF_ENABLE_TUNNEL=1`)
+/// `backend_env()`'de YOKTU. Servis kurulumu (`infra/deploy/device.env` → `PEMF_ENABLE_TUNNEL=1`)
 /// onu geçiriyordu ama LAUNCHER yolu — yani siteden indirip kuran HER klinik — geçirmiyordu.
 /// Backend'de varsayılan KAPALI (`backend_service::_maybe_start_tunnel`), dolayısıyla:
 ///   • tünel hiç başlamıyor → cihazın `tunnel_url`i boş,
@@ -92,7 +92,7 @@ pub const ENV_ENABLE_TUNNEL: &str = "PEMF_ENABLE_TUNNEL";
 /// STM32 PORT OTO-ALGILAMASI — bobin 1-5'in seri bağlantısı.
 ///
 /// ⚠️ 2026-08-17 DENETİM BULGUSU — `ENV_ENCRYPT_AT_REST` ve `ENV_ENABLE_TUNNEL` ile AYNI SINIFIN
-/// ÜÇÜNCÜ ÖRNEĞİ. Bu değişken `backend_env()`'de YOKTU. Servis kurulumu (`deploy/device.env`) onu
+/// ÜÇÜNCÜ ÖRNEĞİ. Bu değişken `backend_env()`'de YOKTU. Servis kurulumu (`infra/deploy/device.env`) onu
 /// `auto` olarak AÇIKÇA veriyor — hem de yanındaki uyarıyla: *"boş bırakılırsa kod oto-algılama
 /// YAPMAZ → sabit COM10'a düşer (yanlış port riski)"*. Ama LAUNCHER yolu — yani siteden indirip
 /// kuran HER klinik, BUILD.md'nin "ANA dağıtım" dediği yol — geçirmiyordu.
@@ -121,7 +121,7 @@ pub const ENV_STM_PORT: &str = "PEMF_STM_PORT";
 
 /// ARAŞTIRMA AI PRO SÜRÜŞ BAYRAĞI (2026-09-09) — bu sınıfın ALTINCI örneği olmasın.
 ///
-/// `deploy/device.env` bu anahtarı 2026-09-09'da (`71c0676`, "FAZ 1e") tanımladı ama launcher
+/// `infra/deploy/device.env` bu anahtarı 2026-09-09'da (`71c0676`, "FAZ 1e") tanımladı ama launcher
 /// backend'e GEÇİRMİYORDU. Sonucu sessiz ve yanıltıcıydı: tezgâh doğrulaması bitince operatör
 /// `PEMF_ARASTIRMA_AIPRO=1` yazıp servisi yeniden başlatır, launcher'ın başlattığı backend'de
 /// HİÇBİR ŞEY değişmez ve "açtım" sanır. (Yön fail-safe — sürüş kapalı kalır — ama operatörün
@@ -138,14 +138,14 @@ pub const ENV_STM_PORT: &str = "PEMF_STM_PORT";
 /// Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_ARASTIRMA_AIPRO: &str = "PEMF_ARASTIRMA_AIPRO";
 
-/// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · S-AIK.6 açık #1 · Y142) — yalnız TAŞIYICI: `deploy/device.env` → launcher → backend.
+/// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · S-AIK.6 açık #1 · Y142) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend.
 /// Backend semantiği (`apps/backend/servers/ai_router.py::_kedi_aipro_surus_acik`): yok / boş = KAPALI; yalnız `1|true|yes|on`
 /// açar. Varsayılanımız `"0"` — davranış DEĞİŞMEZ (Y142: tezgâhta F6 doğrulanıp sahip onaylayana dek KAPALI); taşıyıcı yokken
 /// operatör açsa bile launcher'ın başlattığı backend'e ULAŞMAZDI (ARAŞTIRMA bayrağının aynı kaçış sınıfı). Varsayılanı `"1"`
 /// YAPMAYIN. Ortamda tanımlıysa DOKUNULMAZ. Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_KEDI_AIPRO_SURUS: &str = "PEMF_KEDI_AIPRO_SURUS";
 
-/// FANTOM AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (D3 T-f · Y195, GÜVENLİK) — yalnız TAŞIYICI: `deploy/device.env` → launcher → backend. Eskiden fantom
+/// FANTOM AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (D3 T-f · Y195, GÜVENLİK) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend. Eskiden fantom
 /// sürüşü petri ile ORTAK `PEMF_ARASTIRMA_AIPRO` bayrağına bağlıydı; fantom hattı boş kabinde de tümör bulup "sürülebilir" dediği için
 /// AYRI bayrak. Backend semantiği (`ai_router.py::_arastirma_aipro_fantom_acik`): yok / boş = KAPALI; yalnız `1|true|yes|on` açar.
 /// Varsayılanımız `"0"` — davranış DEĞİŞMEZ (kapalı); taşıyıcı olmadan operatör açsa bile backend'e ULAŞMAZDI. Varsayılanı `"1"` YAPMAYIN.
@@ -201,7 +201,7 @@ pub const ENV_JETON_ENFORCED: &str = "PEMF_JETON_ENFORCED";
 /// ⚠️ NEDEN ACIKCA GECIRILIYOR — "miras alinir" GEREKCESI YETERSIZ. Olculdu:
 /// `backend.rs` haritayi `cmd.env(k, v)` ile uygular ve `env_clear()` YOKTUR, yani
 /// launcher'in DOGURDUGU backend ortami zaten miras alir. Ama:
-///   · SERVIS (NSSM) kurulumu ortami `deploy/device.env`ten yazar, miras ALMAZ;
+///   · SERVIS (NSSM) kurulumu ortami `infra/deploy/device.env`ten yazar, miras ALMAZ;
 ///   · miras, launcher SURECININ kendi ortamina baglidir — bayrak launcher ACILDIKTAN sonra
 ///     tanimlanirsa gorunmez (ortam surec baslangicinda dondurulur).
 /// Bu depo ayni "gecirilmiyor" sinifina YEDI kez dustu; ortulu bir mekanizmaya guvenmek
@@ -2689,7 +2689,7 @@ mod tests {
             // varsayılan "0" = bugünkü canlı davranış (satış açılmadı, modül tam no-op),
             // ortamdaki değer korunur.
             ENV_JETON_ENFORCED,
-            // DÜZ-METİN YEDEK EMANETİ (2026-09-15): `deploy/device.env` bayrağı taşıyor ama
+            // DÜZ-METİN YEDEK EMANETİ (2026-09-15): `infra/deploy/device.env` bayrağı taşıyor ama
             // launcher geçirmiyordu → `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`
             // KIRMIZI döndü (CI koşusu 35002368710). Bu, "backend'de altyapı var, launcher
             // geçirmiyor" sınıfının SEKİZİNCİ örneğiydi. KOŞULSUZ eklenir; varsayılan "0" =
@@ -2976,11 +2976,11 @@ mod tests {
     ///   * `ENV_STM_PORT`        (2026-08-17) → ST-Link COM10 değilse **bobin 1-5 hiç bağlanmıyordu**
     ///     (ESP 6-8 MQTT'den çalıştığı için cihaz "yarı çalışıyor" görünüyordu).
     ///
-    /// Ortak kök neden: `deploy/device.env` bir davranışı ayarlıyor, backend `.env` dosyalarını
+    /// Ortak kök neden: `infra/deploy/device.env` bir davranışı ayarlıyor, backend `.env` dosyalarını
     /// OTOMATİK YÜKLEMEZ (`load_dotenv` yok → `apps/backend/servers/api_server.py`'nin kendi notu), launcher da
     /// o değişkeni geçirmiyor. Servis yolu doğru, launcher yolu geride kalıyor.
     ///
-    /// KAPI: `deploy/device.env`'deki HER etkin anahtar ya launcher tarafından GEÇİRİLMELİ ya da
+    /// KAPI: `infra/deploy/device.env`'deki HER etkin anahtar ya launcher tarafından GEÇİRİLMELİ ya da
     /// aşağıda GEREKÇESİYLE muaf tutulmalı. Yeni bir anahtar eklendiğinde bu test kırılır ve karar
     /// vermek ZORUNLU olur — "unutmak" artık sessiz bir seçenek değil.
     #[test]
@@ -2988,10 +2988,11 @@ mod tests {
         let env_dosyasi = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join("..")
+            .join("infra")
             .join("deploy")
             .join("device.env");
         let icerik = std::fs::read_to_string(&env_dosyasi)
-            .expect(&format!("deploy/device.env okunamadi ({env_dosyasi:?})"));
+            .expect(&format!("infra/deploy/device.env okunamadi ({env_dosyasi:?})"));
 
         // Etkin (yorumlanmamış) anahtarlar.
         let anahtarlar: Vec<String> = icerik
@@ -3054,7 +3055,7 @@ mod tests {
 
         assert!(
             eksik.is_empty(),
-            "deploy/device.env bu anahtarlari ayarliyor ama launcher backend'e GECIRMIYOR ve \
+            "infra/deploy/device.env bu anahtarlari ayarliyor ama launcher backend'e GECIRMIYOR ve \
              muafiyet listesinde de yoklar: {eksik:?}\n\
              Bu, sahada UC KEZ yasanan hata sinifinin ta kendisi (bkz. testin docstring'i). \
              Ya `backend_env_with`e ekleyin ya da yukaridaki `muaf` listesine GEREKCESIYLE yazin."

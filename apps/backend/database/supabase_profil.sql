@@ -23,7 +23,7 @@
 -- satırları `profil` taşır; daha önce profilsiz gönderilmiş kayıtlar kayıt başına BİR KEZ yeniden gönderilir (geri doldurma).
 -- Kapı: `tests/test_CH2_profil_BULUTA_S_SG8.py`.
 --
--- SIRA: `supabase_secure_v2.sql` + `../../../supabase/seans_kimligi_bilesik_anahtar.sql` uygulanmış olmalı (aşağıdaki kapı denetler).
+-- SIRA: `supabase_secure_v2.sql` + `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql` uygulanmış olmalı (aşağıdaki kapı denetler).
 -- UYGULAMA (yayın hazırlığında, SAHİPLE): python scripts/supabase_sql.py --dosya apps/backend/database/supabase_profil.sql --yaz
 -- GERİ ALMA (veri silmez, fonksiyonları eski gövdeye döndürür): `supabase_profil_geri_al.sql`.
 -- İdempotent: tekrar çalıştırmak aynı sonucu verir. TEK İŞLEM: herhangi bir adım düşerse hiçbiri uygulanmaz.
@@ -43,7 +43,7 @@ begin
     join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
    where c.conrelid = 'public.treatment_sessions'::regclass and c.contype = 'p';
   if v_pk is distinct from array['device_id', 'id'] then
-    raise exception 'supabase_profil.sql DURDU: once supabase/seans_kimligi_bilesik_anahtar.sql uygulanmali (treatment_sessions birincil anahtari: %)', v_pk;
+    raise exception 'supabase_profil.sql DURDU: once infra/supabase/seans_kimligi_bilesik_anahtar.sql uygulanmali (treatment_sessions birincil anahtari: %)', v_pk;
   end if;
 end $$;
 
@@ -51,7 +51,7 @@ end $$;
 alter table public.treatment_sessions add column if not exists profil text not null default '';
 alter table public.patients add column if not exists profil text not null default '';
 
--- 2) upsert_session — gövde `supabase/seans_kimligi_bilesik_anahtar.sql` ile AYNI + profil
+-- 2) upsert_session — gövde `infra/supabase/seans_kimligi_bilesik_anahtar.sql` ile AYNI + profil
 create or replace function public.upsert_session(p_device_id text, p_session jsonb, p_secret text)
 returns void language plpgsql security definer set search_path = public as $$
 declare

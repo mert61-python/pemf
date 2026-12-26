@@ -288,7 +288,7 @@ doğrulandı) — değişmez "**sunucu penceresi istemci `STALE_MS`inden GENİŞ
 **⚠️ ELLE YAPILACAK.** Yayında olan projede kurulum betiği **tekrar çalıştırılamaz**
 (`apps/backend/database/README.md`: sırsız v1 aşırı-yükleri geri gelir). Bu yüzden dar kapsamlı bir dosya var:
 
-1. Supabase Dashboard → **SQL Editor** → `supabase/resolve_device_bayat_gorunur.sql` içeriğini
+1. Supabase Dashboard → **SQL Editor** → `infra/supabase/resolve_device_bayat_gorunur.sql` içeriğini
    yapıştır → **Run**. (Tek transaction; yalnız `resolve_device`i değiştirir, `upsert_device`e
    dokunmaz.)
 2. **KABUL ÖLÇÜTÜ:** cihazı kapat, **10 dakika** bekle, telefonda eşleştirme kodunu gir. Görülmesi
@@ -413,7 +413,7 @@ turundaki artık-referans demektir (kapılar yakalamadıysa bildirin).
 
 **Bağlam:** Araştırma modunda AI Pro artık kedi yerine iki modelle çalışıyor (Fantom Tümör, Petri
 Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçli olarak **kapalı**:
-`PEMF_ARASTIRMA_AIPRO=0` (bkz. `deploy/device.env`). Sebep ölçülmüş bir belirsizlik, tahmin değil:
+`PEMF_ARASTIRMA_AIPRO=0` (bkz. `infra/deploy/device.env`). Sebep ölçülmüş bir belirsizlik, tahmin değil:
 
   · Karar #6'ya göre fantom/petri kabinde YATAY, tabanın hemen üstünde duracak. ~~Kamera lensi de
     taban hizasında (Y=−25 cm) olduğu için ışın hedef düzlemini SIĞ açıyla keser: gerçek bir
@@ -607,7 +607,7 @@ gerçek açık maddeyi (makine-dışı kopya) de gizliyordu.
 ### Bugün ölçülen (komutlar ve çıktıları)
 
 ```bash
-docker compose -f docker/docker-compose.vault.yml up -d
+docker compose -f infra/docker/docker-compose.vault.yml up -d
 python scripts/vault_emanet.py --ac        # Vault her restart'ta MÜHÜRLÜ başlar
 python scripts/vault_emanet.py --durum
 #   MUHURLU : False
@@ -646,7 +646,7 @@ sessizce bozulabilir ve parmak izi karşılaştırması bunu **göremez**.
 - **Token yenileme adımı (A-84):** tatbikat kurtarma token'ının kalan ömrünü yazar; bir yıldan az
   kalınca `--token-uret` ile **yenisini üretip saklamayı** söyler (token `renewable=false`; eskisini
   yenisini sakladıktan sonra iptal edin). Vault'un varsayılan kira süresi 32 güne indirildi
-  (`docker/vault/config/vault.hcl`); kurtarma token'ı kendi açık 10 yıllık TTL'iyle üretilir.
+  (`infra/docker/vault/config/vault.hcl`); kurtarma token'ı kendi açık 10 yıllık TTL'iyle üretilir.
 - Anahtar **hiçbir biçimde yazdırılmaz** (ne tam ne kısmi).
 - Gerçek DB'ye **dokunulmaz** — geçici bir kopya açılır, sonunda silinir.
 - PII basılmaz; yalnız **satır sayısı**.
@@ -676,14 +676,14 @@ Emanet bir Docker **adlandırılmış birimindedir** (`pemf-vault-veri`). Şunla
 hiçbir uyarı vermez — sildikten sonra `--durum` yalnızca "EMANET: YOK" der:
 
 ```bash
-docker compose -f docker/docker-compose.vault.yml down -v   # ⚠️ -v BİRİMİ SİLER
+docker compose -f infra/docker/docker-compose.vault.yml down -v   # ⚠️ -v BİRİMİ SİLER
 docker volume rm pemf-vault-veri
 docker volume prune -a          # konteyner kaldırılmışsa birimi "kullanılmıyor" sayar
 # Docker Desktop → Troubleshoot → "Clean / Purge data"
 ```
 
 Konteyneri durdurmak için **`down` değil `stop`** kullanın:
-`docker compose -f docker/docker-compose.vault.yml stop`
+`docker compose -f infra/docker/docker-compose.vault.yml stop`
 
 > ⚠️ Vault'un **denetim kaydı fail-closed**tır: `vault-log` birimi silinirse Vault yazamaz
 > ve **istekleri reddeder** — emanet yerinde olsa bile okunamaz hâle gelir.

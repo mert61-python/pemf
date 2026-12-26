@@ -258,7 +258,7 @@ def test_KARSIT_KANIT_ortak_goc_politikayi_cagirir():
 
 
 def test_KRITIK_bayrak_device_env_ile_TASINIR():
-    """Servis (NSSM) ortami `deploy/device.env`ten yazilir ve etkilesimli kullanicinin
+    """Servis (NSSM) ortami `infra/deploy/device.env`ten yazilir ve etkilesimli kullanicinin
     ortamini MIRAS ALMAZ -> satir yoksa bayrak servis kurulumunda hic ulasilamaz.
 
     ⚠️ Launcher'in dogurdugu backend icin durum FARKLI ve bu ayrim olculdu:
@@ -266,10 +266,10 @@ def test_KRITIK_bayrak_device_env_ile_TASINIR():
     YOKTUR -> orada ortam miras alinir. Yani bu, "launcher bayragi gecirmiyor" sinifi
     DEGILDIR; eksik olan yalniz servis yoludur.
     """
-    metin = (_KOK / "deploy" / "device.env").read_text(encoding="utf-8")
+    metin = (_KOK / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
     satirlar = [s.strip() for s in metin.splitlines() if s.strip().startswith(f"{_KANONIK}=")]
     assert satirlar == [f"{_KANONIK}=0"], (
-        f"deploy/device.env satiri beklenen halde degil: {satirlar or 'YOK'}. "
+        f"infra/deploy/device.env satiri beklenen halde degil: {satirlar or 'YOK'}. "
         f"'{_KANONIK}=0' olmali — varsayilan guvenli-sil (sahip karari 2026-08-08)."
     )
 

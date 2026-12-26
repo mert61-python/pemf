@@ -6,7 +6,7 @@
 Kusur [ÖLÇTÜM]: `path_utils.initialize_database` `db` yoksa paketteki boş DÜZ-METİN şablonu (`_MEIPASS\\database\\*_template.db`)
 veri köküne kopyalıyordu — 09-13 veri kaybının 3. yolu: yarım göç toparlaması düşerse canlı DB'nin yerine BOŞ şablon konur, klinik
 geçmişi kaybolmuş görünür. 1.9.50 EXE'si şablonları taşıyor (kopyalayıcı sahada CANLI); HEAD spec'i şablonları F4'ten beri bulamıyor
-(sessiz düşüş) ama spec'i "düzeltmek" yolu uyandırırdı. `deploy/README.md` paket içeriğinde "`_internal\\database\\*_template.db` —
+(sessiz düşüş) ama spec'i "düzeltmek" yolu uyandırırdı. `infra/deploy/README.md` paket içeriğinde "`_internal\\database\\*_template.db` —
 BOTH" diyordu.
 
 Ölçüm: frozen benzetimi — `sys._MEIPASS` içinde İŞARETLİ şablonlar olan geçici paket kökü, `PEMF_DATA_DIR` boş geçici veri kökü;
@@ -106,5 +106,5 @@ def test_KRITIK_sablon_DB_dosyalari_depoda_YOK_ve_paket_belgesi_SAVUNMAZ_D234():
         for p in (KOK / d).glob("*_template.db")
     ]
     assert not kalan, f"DB şablonları hâlâ depoda: {kalan}"
-    readme = (KOK / "deploy" / "README.md").read_text(encoding="utf-8")
-    assert "_template.db" not in readme, "deploy/README paket içeriğinde hâlâ `*_template.db` listeliyor"
+    readme = (KOK / "infra" / "deploy" / "README.md").read_text(encoding="utf-8")
+    assert "_template.db" not in readme, "infra/deploy/README paket içeriğinde hâlâ `*_template.db` listeliyor"

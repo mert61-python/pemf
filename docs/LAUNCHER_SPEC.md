@@ -338,7 +338,7 @@ mosquitto'yu yeniden başlatır) yardımcı süreçler kapatılır. Sebep: backe
       `Get-Service *PEMF*` ve `Win32_Service` sorgusu **hiçbir kayıt döndürmedi**; mosquitto da
       servis değil, backend'in kendi başlattığı bir alt süreç (`_internal\bin\mosquitto\`).
       Yani launcher `PEMF_Backend.exe`yi doğrudan spawn ediyor.
-      ⚠️ **SONUÇ (ayrı kayıt):** `deploy/device.env` sıkılaştırmaları YALNIZ NSSM servis
+      ⚠️ **SONUÇ (ayrı kayıt):** `infra/deploy/device.env` sıkılaştırmaları YALNIZ NSSM servis
       kaydında uygulanır; süreç yolunda backend `.env` dosyalarını **kendi okumaz**. Bu yüzden
       ortam değişkenleri (ör. `PEMF_ENCRYPT_AT_REST`, `PEMF_REQUIRE_AUTH`) launcher tarafından
       **açıkça** verilmek zorundadır — bkz. `launcher/core/src/install.rs::ENV_*`.

@@ -53,7 +53,7 @@ def _kos(tmp_path: Path, senaryo: str) -> dict:
     p = subprocess.run(
         [_PWSH, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(aparat),
          "-Betik", str(BETIK), "-Setup", str(SETUP), "-Depo", str(KOK), "-Kok", str(tmp_path / "kok"),
-         "-Senaryo", senaryo, "-Girdi", str(KOK / "deploy" / "device.env"), "-Cikti", str(cikti)],
+         "-Senaryo", senaryo, "-Girdi", str(KOK / "infra" / "deploy" / "device.env"), "-Cikti", str(cikti)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
     )  # fmt: skip
     assert p.returncode == 0 and cikti.exists(), (
@@ -64,7 +64,7 @@ def _kos(tmp_path: Path, senaryo: str) -> dict:
 
 def _profil(ad: str) -> dict:
     d = {}
-    for ln in (KOK / "deploy" / f"{ad}.env").read_text(encoding="utf-8").splitlines():
+    for ln in (KOK / "infra" / "deploy" / f"{ad}.env").read_text(encoding="utf-8").splitlines():
         t = ln.strip()
         if t and not t.startswith("#") and "=" in t:
             k, v = t.split("=", 1)
