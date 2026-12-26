@@ -276,7 +276,9 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
 
 def test_uret_kilit_kurala_uymazsa_DURUR(cp, gercek_kilitli_kok, tmp_path):
     y = gercek_kilitli_kok / "tools/python/requirements-build.txt"
-    y.write_text(y.read_text(encoding="utf-8").replace("cython==", "cythonx=="), encoding="utf-8")
+    s = y.read_text(encoding="utf-8")
+    assert s.count("\nsetuptools==") == 1, "mutant uygulanamadı"
+    y.write_text(s.replace("\nsetuptools==", "\nsetuptoolsx=="), encoding="utf-8")
     with pytest.raises(cp.PaketHatasi, match="kilitler kurala uymuyor"):
         cp.uret(_arg(gercek_kilitli_kok, tmp_path / "c"))
     assert not any((tmp_path / "c").glob("*/paket.json"))

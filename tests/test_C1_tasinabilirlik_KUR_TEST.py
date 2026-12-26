@@ -47,8 +47,8 @@ def _kilit_hashle():
 # ---------------------------------------------------------------- CI tek kaynak
 def test_tests_yml_pytest_ve_cargo_bayraklari_sozlesmeden():
     t = (WF / "tests.yml").read_text(encoding="utf-8")
-    satirlar = [s for s in t.splitlines() if re.search(r"run: python scripts/ci_kisitli_belirtec\.py pytest ", s)]
-    assert len(satirlar) == 2, "tests.yml'de iki pytest komutu (tam + hızlı küme) bekleniyordu"
+    satirlar = [s for s in t.splitlines() if re.search(r"^\s*run: .*\bpytest @", s)]
+    assert len(satirlar) == 2, "tests.yml'de iki pytest komutu (backend parçaları — CH2 · kart yazılımı) bekleniyordu"
     for s in satirlar:
         parcalar = s.split()
         konum = [parcalar.index(b) for b in CI["pytest_bayraklari"] if b in parcalar]
