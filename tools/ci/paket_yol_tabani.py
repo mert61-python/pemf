@@ -94,13 +94,24 @@ def ozetsiz(yol: str) -> str:
     return _ICERIK_OZETI.sub(r"\1<ozet>", yol)
 
 
+#: pip'in "kullanıcı bu paketi AÇIKÇA istedi" işareti (0 bayt, çalışma anında okunmaz). `pip install --no-deps -r <kilit>` (kur.ps1 / CI)
+#: HER pakete yazar, bağımlılık çözerek kurulmuş ortam yalnız üst düzeydekilere → aynı ürün iki ortamda farklı yol listesi verir
+#: (C1 temiz-oda provası: 61 fark, başka hiçbir dosya değil). Karşılaştırmada iki yönde de sayılmaz; dist-info'nun kendisi (METADATA,
+#: RECORD …) karşılaştırmada KALIR (S-C1.4).
+_KURULUM_ISARETI = re.compile(r"\.dist-info/REQUESTED$")
+
+
+def _sayilir(yol: str) -> bool:
+    return not _KURULUM_ISARETI.search(yol)
+
+
 def karsilastir(
     beklenen: list[str], gercek: list[str], istege_bagli: list[str], izinler: list[dict]
 ) -> dict[str, list[str]]:
     """Eksik / fazla yollar (içerik özeti normalleştirilmiş — `ozetsiz`). İsteğe bağlı desenler iki yönde de fark sayılmaz; izin
     listesi (`eski_onek` → `yeni_onek`) eşleşen eksik / fazla ÇİFTİNİ kabul eder (yalnız biri varsa — ör. yeni ad var ama eski yok
     değil de taşınan dosya düştüyse — KIRMIZI kalır)."""
-    b, g = {ozetsiz(y) for y in beklenen}, {ozetsiz(y) for y in gercek}
+    b, g = {ozetsiz(y) for y in beklenen if _sayilir(y)}, {ozetsiz(y) for y in gercek if _sayilir(y)}
     eksik = {y for y in b - g if not _istege_bagli_mi(y, istege_bagli)}
     fazla = {y for y in g - b if not _istege_bagli_mi(y, istege_bagli)}
     for iz in izinler:

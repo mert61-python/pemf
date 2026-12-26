@@ -2,7 +2,7 @@
 # PEMF HEADLESS BACKEND — PyInstaller EXE build runner.  Faz 4.
 # -----------------------------------------------------------------------------
 # Mevcut, kanıtlanmış build ortamına (build_onedir_exe.ps1) uyumlu:
-#   * Yorumlayıcı   : -Python > myenv > embeddable  (FRESH venv KURMAZ, indirme YOK)
+#   * Yorumlayıcı   : -Python > PEMF_PYTHON > embeddable (KÖK\python.exe — kur.ps1 kurar; FRESH venv KURMAZ, indirme YOK)
 #   * İzolasyon     : PYTHONNOUSERSITE=1 + PYTHONPATH=""  (Conda/Roaming sızıntısı yok)
 #   * Çıktı yolu    : guii\PEMF_BUILD (VARSAYILAN, tek-yer + taşınabilir).
 #                     En uzun yol ~238<260 + LongPathsEnabled=1. Derin hedefte
@@ -10,8 +10,8 @@
 #   * Guard         : önce check_headless_imports.py (KIRMIZI ise build YOK)
 #
 # Kullanım:
-#   .\scripts\build_backend_exe.ps1                 # myenv/embeddable otomatik, çıktı guii\PEMF_BUILD
-#   .\scripts\build_backend_exe.ps1 -Python "...\myenv\Scripts\python.exe"
+#   .\scripts\build_backend_exe.ps1                 # embeddable otomatik, çıktı guii\PEMF_BUILD
+#   .\scripts\build_backend_exe.ps1 -Python "...\python.exe"
 #   .\scripts\build_backend_exe.ps1 -BuildRoot C:\PEMF_BUILD   # MAX_PATH kaçışı (derin/uzun hedef)
 # Çıktı: <BuildRoot>\dist\PEMF_Backend\PEMF_Backend.exe  (varsayılan guii\PEMF_BUILD\...)
 # =============================================================================
@@ -65,14 +65,14 @@ if (Test-Path $SyncScript) {
     Warn "sync_versions.ps1 yok; VERSION/version_info.txt oldugu gibi kullanilacak."
 }
 
-# --- 1. Yorumlayıcı seç: -Python > myenv (guii veya üst) > embeddable ---
+# --- 1. Yorumlayıcı seç: -Python > PEMF_PYTHON > embeddable (KÖK\python.exe, Y355) ---
+# C1 (B §d-7..9): `myenv` adayları ÖLÜYDÜ (myenv 2026-08-01'de silindi) — kaldırıldı. Sessiz düşüş yok: hiçbiri yoksa EYLEM'le durur.
 $cands = @()
 if ($Python) { $cands += $Python }
-$cands += (Join-Path $GuiRoot "myenv\Scripts\python.exe")
-$cands += (Join-Path $EmbRoot "myenv\Scripts\python.exe")
+if ($env:PEMF_PYTHON) { $cands += $env:PEMF_PYTHON }
 $cands += (Join-Path $EmbRoot "python.exe")          # embeddable
 $PY = $cands | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $PY) { Die "Build için Python bulunamadı (myenv/embeddable). -Python ile belirtin." }
+if (-not $PY) { Die "Build için Python bulunamadı ($EmbRoot\python.exe). EYLEM: depo kökünden .\kur.ps1 ya da -Python / PEMF_PYTHON verin." }
 Info "Yorumlayıcı: $PY"
 & $PY --version
 

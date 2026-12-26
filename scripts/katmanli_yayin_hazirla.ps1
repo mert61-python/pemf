@@ -91,6 +91,16 @@ if ($kancaVar) {
   if ($LASTEXITCODE -ne 0) { throw "Paket yol tabani BIREBIR degil (cikis=$LASTEXITCODE; fark yukarida) - manifest YAZILMADI, katmanli yayin DURDU (C0)." }
 }
 
+# --- 0e) C1 (istem 91 · Y365 · PLAN-C §e): ÇEVRİMDIŞI PAKET BAYAT DEĞİL — güncel kilitsha8'in (tools/python kilitleri) geliştirici
+# çevrimdışı kurulum paketi SSD'de ya da özel depo sürüm ekinde (cevrimdisi-<kilitsha8>) olmalı; kilit değişip paket yeniden
+# üretilmediyse internetsiz kurulum kur.ps1'de "BAYAT" der. Ürünü etkilemez ama yayın onu bekler. Kapı: tests/test_C1_tasinabilirlik_PAKET_KAPISI.py
+if ($kancaVar) {
+  Write-Host "[KATMANLI-YAYIN] !!! CEVRIMDISI PAKET KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
+} else {
+  & $Python (Join-Path $kok 'tools\ci\cevrimdisi_paket_kapisi.py') --kip yayin
+  if ($LASTEXITCODE -ne 0) { throw "Cevrimdisi kurulum paketi BAYAT (cikis=$LASTEXITCODE; EYLEM yukarida) - manifest YAZILMADI, katmanli yayin DURDU (C1)." }
+}
+
 # --- 1) MANIFEST ---
 Write-Host "[KATMANLI-YAYIN] Y30 GECTI -> manifest uretiliyor: make_manifest.py $($ManifestArgs -join ' ')"
 & $Python (Join-Path $kok 'scripts\make_manifest.py') @ManifestArgs

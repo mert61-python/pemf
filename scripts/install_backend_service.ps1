@@ -50,7 +50,8 @@ $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $GuiRoot     = Split-Path -Parent $ScriptDir
 # ⚠️ 2026-09-19: giris noktasi apps\backend altina tasindi (klasor duzeni F-E).
 $BackendFile = "$GuiRoot\apps\backend\backend_service.py"
-$ExePath     = @("$GuiRoot\PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe", "C:\PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe", "$GuiRoot\dist\PEMF_Backend\PEMF_Backend.exe") |
+# C1 (B §d-13): ölü `C:\PEMF_BUILD\dist\…` adayı kaldırıldı (derleme yalnız -BuildRoot C:\PEMF_BUILD verilirse oraya yazar — D6.62).
+$ExePath     = @("$GuiRoot\PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe", "$GuiRoot\dist\PEMF_Backend\PEMF_Backend.exe") |
                Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $ExePath) { $ExePath = "$GuiRoot\dist\PEMF_Backend\PEMF_Backend.exe" }
 

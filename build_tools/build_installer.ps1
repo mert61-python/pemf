@@ -133,12 +133,11 @@ $PythonCandidates = @()
 if ($env:PEMF_BUILD_PYTHON) {
     $PythonCandidates += $env:PEMF_BUILD_PYTHON
 }
+if ($env:PEMF_PYTHON) { $PythonCandidates += $env:PEMF_PYTHON }
+# C1 (B §d-11): ölü adaylar (myenv — 2026-08-01'de silindi · C:\build_envs) ve PATH'teki "python"a SESSİZ düşüş kaldırıldı
+# (Windows'ta PATH'teki python çoğu zaman Store yönlendiricisi). Yorumlayıcı = KÖK\python.exe (kur.ps1 kurar).
 $PythonCandidates += @(
-    (Join-Path (Split-Path -Parent $ProjectRoot) "python.exe"),   # embedded (klasor koku) — ASIL
-    (Join-Path $ProjectRoot "myenv\Scripts\python.exe"),          # legacy (kaldirildi, geriye uyum)
-    (Join-Path (Split-Path -Parent $ProjectRoot) "myenv\Scripts\python.exe"),
-    "C:\build_envs\pemf_py310\Scripts\python.exe",
-    "python"
+    (Join-Path (Split-Path -Parent $ProjectRoot) "python.exe")    # embedded (klasor koku) — ASIL
 )
 
 $env:PYTHONNOUSERSITE = "1"

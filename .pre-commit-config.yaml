@@ -49,13 +49,14 @@ repos:
   # push'tan SONRAYDI — 2026-08-14'te mobile=2.3.14 CHANGELOG'suz push edildi ve
   # kirmizi "Run failed" e-postasi uretti (kosu 31809975681). Bu kanca ayni
   # denetimi commit ANINA tasir; yalniz versions.json degisince kosar.
-  # `../python.exe` = depo yaninda duran embedded Python (bootstrap.ps1 duzeni);
-  # yoksa PATH'teki python'a duser (gelistirici makinesi disinda da calissin).
+  # C1 (B §d-5): TEK Python cozucu — PEMF_PYTHON > ../python.exe (KOK, Y355) > ../../python.exe (worktree KOK/is/<ad>) >
+  # yalniz CI'da (CI=1) PATH'teki python (setup-python). Hicbiri yoksa DUSER (eskiden PATH'teki python'a SESSIZCE duserdi —
+  # Windows'ta o cogu zaman Store yonlendiricisi: "Python bulunamadi", cikis 49). Kapi: tests/test_C1_tasinabilirlik_B_satirlari.py
   - repo: local
     hooks:
       - id: changelog-surum-kapisi
         name: CHANGELOG surum kapisi (versions.json)
-        entry: bash -c 'P=../python.exe; [ -x "$P" ] || P=python; "$P" scripts/check_changelog_surum.py'
+        entry: bash -c 'P="${PEMF_PYTHON:-}"; for a in ../python.exe ../../python.exe; do [ -n "$P" ] || { [ -x "$a" ] && P="$a"; }; done; [ -n "$P" ] || { [ -n "${CI:-}" ] && P=python; }; [ -n "$P" ] || { echo "Python yok (PEMF_PYTHON verin ya da depo kokunden .\kur.ps1)"; exit 1; }; "$P" scripts/check_changelog_surum.py'
         language: system
         files: ^versions\.json$
         pass_filenames: false
