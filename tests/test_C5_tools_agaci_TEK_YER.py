@@ -275,6 +275,48 @@ def test_KRITIK_kurulum_betiklerinin_koku_DEPODA_depo_koku_SAHADA_kurulum_dizini
     assert kokler == [KOK, kurulum] * len(adlar), kokler
 
 
+_DIZEDE_YOL = re.compile(
+    r"(?<![\w./\\<>{}-])((?:tools|backend[/\\]server)[/\\][\w./\\-]+\.(?:py|ps1|cjs|json|txt|spec|iss|csv))\b"
+)
+#: Pakette kurulu yakıcılar (`tools\\stlink`) ve git'e girmeyen parola dosyası — izlenen depo yolu değil.
+_DEPO_DISI = ("tools/stlink/", "tools/stm32prog/", "tools/build/_static_password.py")
+
+
+def _dizelerdeki_yollar(kaynak: str) -> set[str]:
+    """Belge dizeleri DIŞINDAKİ metin sabitlerinde (operatöre basılan komutlar) anılan araç yolları."""
+    agac = ast.parse(kaynak)
+    belge = {
+        id(d.body[0].value)
+        for d in ast.walk(agac)
+        if isinstance(d, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and d.body
+        and isinstance(d.body[0], ast.Expr)
+    }
+    return {
+        m.replace("\\.", ".").replace("\\", "/")  # `\\.` = regex metnindeki kaçışlı nokta
+        for d in ast.walk(agac)
+        if isinstance(d, ast.Constant) and isinstance(d.value, str) and id(d) not in belge
+        for m in _DIZEDE_YOL.findall(d.value)
+    }
+
+
+def test_KRITIK_iletilerde_anilan_arac_yolu_DEPODA_VAR():
+    """Operatöre "önce … çalıştırın" diyen hata iletileri normal koşuda basılmaz; yolu bayatsa ancak arıza anında fark edilirdi."""
+    izlenen = set(IZLENEN)
+    kotu, n = [], 0
+    for y in IZLENEN:
+        if y.endswith(".py") and y.startswith(("tools/", "apps/backend/", "ai_hub/")):
+            for yol in _dizelerdeki_yollar((KOK / y).read_text(encoding="utf-8-sig")):
+                n += 1
+                if yol not in izlenen and not yol.startswith(_DEPO_DISI):
+                    kotu.append(f"{y}: {yol}")
+    assert n > 40, f"vakum: {n} anış"
+    assert not kotu, "iletide olmayan araç yolu:\n" + "\n".join(sorted(kotu))
+    assert _dizelerdeki_yollar('"""tools/ci/belge.py"""\nprint("once: python tools\\\\dev\\\\yok.py --x")') == {
+        "tools/dev/yok.py"
+    }
+
+
 def test_gate_defterleri_yeni_yerinde_okunur():
     for y in (
         "tools/ci/ci_sozlesmesi.json",
