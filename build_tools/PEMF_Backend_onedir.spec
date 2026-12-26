@@ -641,6 +641,21 @@ def _torch_kaynagi_mi(hedef: str) -> bool:
 
 a.datas = [x for x in a.datas if not _torch_kaynagi_mi(x[0])]
 
+# ── C2 (istem 91 C1b): pytest'in GEÇİCİ önbelleği pakete girmez ─────────────────────────────────────────────────────────────────
+# Ölçüldü (C1 temiz-oda provası, 04-12): derlemeden ÖNCE koşan xdist süiti `torch/_inductor/__pycache__/` altında
+# `test_operators.cpython-310-pytest-9.1.1.pyc.<pid>` bıraktı (assertion rewrite, işçi yarışı); `collect_data_files` `.pyc`yi dışlar ama
+# `.pyc.<pid>`i "veri dosyası" sayar → ürüne 2 dosya girdi. Kapı: tests/test_C2_spec_PYTEST_artigi_PAKETE_GIRMEZ.py
+def _pytest_artigi_mi(hedef: str) -> bool:
+    """`x.pyc.<pid>` (yarım kalan önbellek yazımı) ya da `x.cpython-310-pytest-9.1.1.pyc`."""
+    ad = os.path.basename(str(hedef).replace('\\', '/')).lower()
+    govde, _, son = ad.rpartition('.')
+    return (son.isdigit() and govde.endswith('.pyc')) or (ad.endswith('.pyc') and '-pytest-' in ad)
+
+
+_pytest_atilan = [x[0] for x in a.datas if _pytest_artigi_mi(x[0])]
+a.datas = [x for x in a.datas if not _pytest_artigi_mi(x[0])]
+print(f"[C2] pytest gecici onbellegi pakete ALINMADI: {len(_pytest_atilan)} dosya {_pytest_atilan[:3]}")
+
 # ── Y177 (S-YH.11): Windows "API set" saplamaları (`api-ms-win-*.dll`) PAKETE GİRMEZ ──────────────────────────────────────────────
 # YH D5 ölçtü (1.9.51 adayı, 2026-10-22): PyInstaller'ın ikili bağımlılık çözümü 40 `api-ms-win-*.dll`'i derleme makinesinin Windows
 # Kits (UCRT redist) kurulumundan topluyordu → paket derleme makinesinin SDK kurulumuna bağlıydı. Windows 10 / 11'de UCRT ve API set
