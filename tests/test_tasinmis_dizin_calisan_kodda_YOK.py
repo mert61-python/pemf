@@ -412,6 +412,8 @@ def test_KRITIK_C6_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
         "apps/ui/android/keystore.properties",
         "frontend/ui/android/keystore.properties",
         "apps/ui/android/app/release.jks",
+        "apps/ui/android/local.properties",  # bunu ve `.expo`yu eski yerde YALNIZ `/apps/ui/` kuralı korur
+        "apps/ui/.expo/devices.json",
         "apps/web/.vercel/project.json",
         "frontend/web/.vercel/project.json",
         "apps/web/.env.local",
