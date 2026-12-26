@@ -5,10 +5,10 @@
 (a) Araştırma paketi `ai_hub/petri_dish/yolo11m-seg.onnx`'i (89 662 211 B) `ai_hub/inference_petri_dish/yolo11m-seg.onnx` ile BAYT BAYT
     aynı ikinci kopya olarak taşıyordu; kodun okuduğu yalnız ikizi (`ai_router` · petri dedektörü · `petri_kare_topla`).
 (b) Veteriner paketi `em_kedi_legacy` (ResNet_kedi_v2 + 3 ölçekleyici, ~47 MB) taşıyordu; hiçbir kod okumuyor ("eski model, arşiv").
-İkisi de paketlerden çıktı ve `build_tools/make_model_zip.py::PAKET_DISI`'ye gerekçeyle girdi (arşivde — `release_assets` — kalır).
-Bu kapı listenin GERÇEKTEN güvenli olduğunu ölçer: pakette YOK · arşiv kaydında (izlenen `release_assets/ai_models_sha256.json`) VAR ·
+İkisi de paketlerden çıktı ve `build_tools/make_model_zip.py::PAKET_DISI`'ye gerekçeyle girdi (arşivde — `assets/models` — kalır).
+Bu kapı listenin GERÇEKTEN güvenli olduğunu ölçer: pakette YOK · arşiv kaydında (izlenen `assets/models/ai_models_sha256.json`) VAR ·
 ürün kodu OKUMAZ · ikiz paketteyse bayt aynı ve aynı profilde · paketleyici paket dışı yolu pakete KOYMAZ. Kayıt dosyası izlendiği için
-kapı worktree / CI'da da kör değildir (gitignore'lu `release_assets/ai_models` ağırlıklarına bakmaz).
+kapı worktree / CI'da da kör değildir (gitignore'lu `assets/models/ai_models` ağırlıklarına bakmaz).
 Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (em_kedi + em_kedi_legacy · em_petri · em_phantom · inference_em_fantom ·
 inference_em_petri) paketlerden ÇIKTI ve projeden silinir; diskteki kopyalar (KU2b / CI model paketi yenilenince) kalkana dek PAKET_DISI'de
 `Y369:` türüyle durur (arşiv DEĞİL — geri dönüşsüz silinecek).
@@ -25,7 +25,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-KAYIT = KOK / "release_assets" / "ai_models_sha256.json"
+KAYIT = KOK / "assets" / "models" / "ai_models_sha256.json"
 # Yol geçebilecek (ürün OLMAYAN) yerler: paketleyici + launcher eski-kurulum tablosu + tarihli ölçüm yorumu + belge + arşiv / CI
 # model listeleri + eğitim arşivi + testler.
 IZINLI = (
@@ -33,7 +33,7 @@ IZINLI = (
     "launcher/core/src/install.rs",
     "launcher/app/ui/index.html",
     "ai_hub/__init__.py",
-    "release_assets/ai_models_sha256.json",
+    "assets/models/ai_models_sha256.json",
     "scripts/ci_modelleri_listesi.json",
     "CHANGELOG.md",
 )

@@ -17,7 +17,7 @@ Somut zarar: yalnız "Ev Sahibi" seçen kullanıcıya ≈0,7 GB gösteriliyordu,
 bir sayıdır — ve bu depo "uydurma sayı göstermektense hiç gösterme" ilkesini başka yerlerde
 (usageStats, DownloadStats, "SHA-256 doğrulanır" ifadesi) zaten uyguluyor.
 
-⚠️ TEK KAYNAK `pemf-app-packages/manifest.json`tir (yayınlanan paketlerin kendisi). Bu kapı
+⚠️ TEK KAYNAK `assets/release/manifest.json`tir (yayınlanan paketlerin kendisi). Bu kapı
 site sabitlerini ona karşı kilitler; paketler yeniden üretilip boyut kayarsa burada patlar.
 ⚠️ Manifest yerel bir YAPI ÇIKTISIDIR: yoksa test ATLANIR (temiz klonda yanlış-kırmızı olmasın).
 
@@ -39,7 +39,7 @@ import capraz
 import pytest
 
 _KOK = Path(__file__).resolve().parent.parent
-_MANIFEST = _KOK / "pemf-app-packages" / "manifest.json"
+_MANIFEST = _KOK / "assets" / "release" / "manifest.json"
 _SITE_CONFIG = _KOK / "apps/web" / "src" / "config.ts"
 _SITE_README = _KOK / "apps/web" / "README.md"
 _SITE_KATALOG = {d: _KOK / "apps/web" / "src" / "i18n" / d / "indirme.json" for d in ("tr", "en")}
@@ -60,8 +60,8 @@ def _gb(bayt: int) -> float:
 
 @pytest.fixture(scope="module")
 def manifest() -> dict:
-    # D5-F: `pemf-app-packages/manifest.json` İZLENİR (git ls-files) — eski düz pytest.skip, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("pemf-app-packages/manifest.json", izlenen=True)
+    # D5-F: `assets/release/manifest.json` İZLENİR (git ls-files) — eski düz pytest.skip, ZORUNLU kipte DÜŞER
+    capraz.atla_yoksa("assets/release/manifest.json", izlenen=True)
     return json.loads(_MANIFEST.read_text(encoding="utf-8"))
 
 

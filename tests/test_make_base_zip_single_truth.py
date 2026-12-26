@@ -58,7 +58,7 @@ def _sahte_dist(kok: Path) -> Path:
 def _calistir(dist: Path, *ek, cikti: Path = None):
     """⚠️ 2026-08-15: çıktı `PEMF_PKG_OUT` ile tmp'ye yönlendirilir.
 
-    Eskiden betik GERÇEK `pemf-app-packages/` üzerinde koşuyor, aşağıdaki fixture da yayın
+    Eskiden betik GERÇEK `assets/release/` üzerinde koşuyor, aşağıdaki fixture da yayın
     ziplerini yedekleyip geri yazıyordu. Bu, yayın/yükleme ile aynı anda test koşulursa BOZUK
     asset yayınlanmasına yol açabilirdi — bu tur gerçekten yakalandı: 1,4 GB'lık `base-deps.zip`
     GitHub'a yüklenirken bu test koşacaktı. Artık gerçek klasöre HİÇ dokunulmuyor.

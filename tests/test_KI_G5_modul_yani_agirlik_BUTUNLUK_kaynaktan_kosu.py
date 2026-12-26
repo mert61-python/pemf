@@ -4,7 +4,7 @@
 ÖLÇÜLEN (HEAD `fc7bcd6d` + KI): altı yükleme yeri ağırlığı `os.path.exists(<modül>/<ağırlık>)` ise DOĞRUDAN yüklüyor, bütünlük denetimli
 `download_model_sync` yalnız modül yanında dosya YOKSA çağrılıyordu: `cat_disease` (XGBoost.pkl — git'te İZLENEN 53 MB, her kaynak koşusunda
 modül yanında), `cat_thermal` (GhostNetV2.onnx), `em_kedi` / `inference_em_fantom` (BiLSTM_XXL_Raw.onnx), `inference_em_petri`
-(BaggingRegressor.onnx), `inference_human_kidney_rna` XAI (mlp_medium_kirc.pt). Y369 (sahip 04-12): üç EM modülü silindi → üç yer kaldı. Yönlendirici yalnız `release_assets` kopyasını denetliyordu →
+(BaggingRegressor.onnx), `inference_human_kidney_rna` XAI (mlp_medium_kirc.pt). Y369 (sahip 04-12): üç EM modülü silindi → üç yer kaldı. Yönlendirici yalnız `assets/models` kopyasını denetliyordu →
 modül yanındaki kurcalanmış / başka sürüm ağırlık uyarısız yükleniyordu. Donmuş pakette ≥ 5 MB ağırlık modül yanına gömülmez (spec) — yol hep
 çözücüden geçer (kurulu 1.9.51 `_internal/ai_hub`: modül yanında yalnız ölçekleyiciler / küçük ONNX, hepsi `yan_dosya_coz` ile denetimli).
 
@@ -13,7 +13,7 @@ kesikse ya da okunamazsa `ModelButunlukHatasi` (YÜKLENMEZ → AI ucu 503 + aç�
 AYNEN döner (özet bile hesaplanmaz).
 
 Sahte EN ALT katta: modül kaynağının geçici kopyası + yanında kurcalanmış ağırlık dosyası; manifest GERÇEK takipli dosya
-(`release_assets/ai_models_sha256.json`); donmuş benzetimi `sys.frozen` + `sys._MEIPASS` (içinde manifestin paketteki konumu).
+(`assets/models/ai_models_sha256.json`); donmuş benzetimi `sys.frozen` + `sys._MEIPASS` (içinde manifestin paketteki konumu).
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 AI = KOK / "ai_hub"
-MANIFEST = KOK / "release_assets" / "ai_models_sha256.json"
+MANIFEST = KOK / "assets" / "models" / "ai_models_sha256.json"
 
 # Modül yanı ana ağırlık yükleme yerleri (dosya → manifest anahtarı).
 YERLER = {

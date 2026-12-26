@@ -26,7 +26,7 @@ def _kok(tmp_path, onnx_bayt: bytes):
     hedef.mkdir(parents=True)
     en_iyi = (E.KOK / D / "best_model.txt").read_text(encoding="utf-8").strip()
     (hedef / f"{en_iyi}.onnx").write_bytes(onnx_bayt)
-    shutil.copy2(E.KOK / "release_assets" / "ai_models" / D / "preprocessor.pkl", hedef / "preprocessor.pkl")
+    shutil.copy2(E.KOK / "assets" / "models" / "ai_models" / D / "preprocessor.pkl", hedef / "preprocessor.pkl")
     return kok
 
 

@@ -44,7 +44,7 @@ def test_KRITIK_surum_uyumu_demeti_2_4_0_ESKIDEN_buyuk(eski):
 def test_KRITIK_kart_uyum_kurali_2_4_0_istemciyi_KAPSAR(dosya):
     from utils import surum_uyumu as su
 
-    kurallar = json.loads((KOK / "pemf-app-packages" / dosya).read_text(encoding="utf-8"))["uyumluluk"]
+    kurallar = json.loads((KOK / "assets" / "release" / dosya).read_text(encoding="utf-8"))["uyumluluk"]
     uyumlu, neden = su.uyumlu_mu(YENI, "2.7", kurallar)
     assert uyumlu is True, (dosya, neden)
     eski_uyumlu, _ = su.uyumlu_mu("1.9.53", "2.7", kurallar)

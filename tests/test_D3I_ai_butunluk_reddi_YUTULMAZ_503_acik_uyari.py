@@ -158,7 +158,7 @@ def donmus(tmp_path, monkeypatch):
 
     ic = tmp_path / "_internal"
     (ic / "ai_hub").mkdir(parents=True)
-    shutil.copy2(KOK / "release_assets" / "ai_models_sha256.json", ic / "ai_hub" / "ai_models_sha256.json")
+    shutil.copy2(KOK / "assets" / "models" / "ai_models_sha256.json", ic / "ai_hub" / "ai_models_sha256.json")
     d = ic / "ai_hub" / "inference_human_kidney_rna"
     shutil.copytree(KOK / "ai_hub" / "inference_human_kidney_rna", d)
     monkeypatch.setattr(sys, "_MEIPASS", str(ic), raising=False)

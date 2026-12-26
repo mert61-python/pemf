@@ -278,8 +278,8 @@ def test_envanter_yollari_model_paketi_listeleriyle_TUTARLI():
     # ÜÇÜNCÜ kategori: EXE'ye GÖMÜLÜ küçük modeller (profil paketinde değil, çekirdekte de değil;
     # spec `datas` ile bundle'a girer — ör. kidney_rna 1,2 MB ve kidney_disease 774 KB, ikisi de
     # `PEMF_BUILD/dist/.../_internal/ai_models/` altında ölçüldü). Bunları paket listesinde
-    # aramak yanlış alarmdı; tek-kaynağı `release_assets/ai_models` ağacıdır.
-    gomulu_kok = _KOK / "release_assets" / "ai_models"
+    # aramak yanlış alarmdı; tek-kaynağı `assets/models/ai_models` ağacıdır.
+    gomulu_kok = _KOK / "assets" / "models" / "ai_models"
 
     disarda = [
         (ad, model)

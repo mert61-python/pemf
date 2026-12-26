@@ -3,11 +3,11 @@
 
 Kör nokta (ölçüldü, `_inceleme/kayit/k2_mutasyon.txt`): profilden bir ağırlık düşürülünce (home `cat_disease/XGBoost.onnx`,
 vet `cat_thermal/GhostNetV2.pt`, research `renal …kmc.onnx`) D4.27'nin 51 dosyalık kümesi YEŞİL kalır:
-  · D4.27 envanter kolu yalnız diskte BULUNAN `release_assets` dosyalarını gezer — temiz klonda/CI'da yalnız 11 izlenen küçük
+  · D4.27 envanter kolu yalnız diskte BULUNAN `assets/models` dosyalarını gezer — temiz klonda/CI'da yalnız 11 izlenen küçük
     dosya var (büyük ağırlıklar izlenmez) → profil ağırlıklarını hiç görmez;
   · `test_ai_hazirlik_envanteri::test_envanter_yollari_model_paketi_listeleriyle_TUTARLI` ağaç kurulu değilse ATLANIR.
 Bu kapı beklenen kümeyi ÜRETİM KODUNDAN türetir (`_AI_MODUL_ENVANTERI` + `ai_router`'daki `download_model_sync("…")` çağrıları)
-ve paket kümesini KODDAN (PROFILLER / PARCALAR / CORE_MODELS + D4.27'nin app-katmanı kuralı = depoda İZLENEN `release_assets`
+ve paket kümesini KODDAN (PROFILLER / PARCALAR / CORE_MODELS + D4.27'nin app-katmanı kuralı = depoda İZLENEN `assets/models`
 dosyaları) okur — diskteki ağırlıklara bakmaz, atlanmaz.
 """
 
@@ -38,12 +38,12 @@ def _cekirdek() -> tuple[str, ...]:
 
 def _izlenen_app_katmani() -> set[str]:
     ham = subprocess.run(
-        ["git", "-c", "core.quotepath=off", "ls-files", "-z", "--", "release_assets/ai_models"],
+        ["git", "-c", "core.quotepath=off", "ls-files", "-z", "--", "assets/models/ai_models"],
         cwd=KOK,
         capture_output=True,
         timeout=120,
     ).stdout
-    on = "release_assets/ai_models/"
+    on = "assets/models/ai_models/"
     return {x.decode("utf-8")[len(on) :] for x in ham.split(b"\x00") if x}
 
 
@@ -81,7 +81,7 @@ def test_KRITIK_uretimin_cozdugu_HER_agirlik_bir_PAKETE_duser_agactan_BAGIMSIZ()
     cekirdek = _cekirdek()
     app = _izlenen_app_katmani()
     # KU2 · Y369: izlenen 3 EM ölçekleyicisi (`inference_em_petri/scaler_*.pkl`) silindi → 11 − 3 = 8.
-    assert len(app) >= 8, f"vakum: izlenen release_assets {len(app)}"
+    assert len(app) >= 8, f"vakum: izlenen assets/models {len(app)}"
     disarda = sorted(
         m for m in _uretimin_cozdugu() if m not in paketli and not m.lower().startswith(cekirdek) and m not in app
     )

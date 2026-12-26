@@ -34,8 +34,10 @@ def _ayna(tmp: Path) -> Path:
     for ad in ("__init__.py", "make_model_zip.py", "PEMF_Backend_onedir.spec", "dema_iddia_denetimi.py"):
         shutil.copy2(KOK / "build_tools" / ad, kok / "build_tools" / ad)
     shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
-    (kok / "release_assets").mkdir()
-    shutil.copy2(KOK / "release_assets" / "ai_models_sha256.json", kok / "release_assets" / "ai_models_sha256.json")
+    (kok / "assets" / "models").mkdir(parents=True)
+    shutil.copy2(
+        KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"
+    )
     (kok / "ai_hub" / "ornek").mkdir(parents=True)
     (kok / "ai_hub" / "ornek" / "infer.py").write_text("# ornek\n", encoding="utf-8")
     (kok / "config" / "alt").mkdir(parents=True)
@@ -81,6 +83,7 @@ def tam(tmp_path_factory):
         "ai_hub",
         "VERSION",
         "frontend_version.json",
+        "assets/brand/icons/pemf_heart_emf_icon.ico",
     ],
 )
 def test_KRITIK_izlenen_ZORUNLU_girdi_YOKSA_derleme_DURUR_ve_ADLANDIRIR(tmp_path, girdi):

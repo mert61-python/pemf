@@ -280,11 +280,14 @@ def test_OF1b_hazirla_ve_liste_uret_ve_denetle_komutlari(tmp_path, monkeypatch, 
 
 
 def test_OF1b_ST_ikilileri_DEPOYA_girmez():
-    """SLA0048: açık kaynak koşullarına sokulamaz → `release_assets/stm32prog/` izlenmez (release_assets/* dışlanıyor, istisna yok)."""
-    satirlar = [s.strip() for s in (KOK / ".gitignore").read_text(encoding="utf-8").splitlines()]
-    assert "release_assets/*" in satirlar
-    assert not any(s.startswith("!release_assets/stm32prog") for s in satirlar), "yakıcı kaynağı depoya açılmış"
-    r = subprocess.run(["git", "-C", str(KOK), "ls-files", "release_assets/stm32prog"], capture_output=True, text=True)
+    """SLA0048: açık kaynak koşullarına sokulamaz → `assets/release/stm32prog/` izlenmez ve `git add -A` onu GÖRMEZ (yok sayma kuralını git'in
+    kendisi yanıtlar; C4'e dek metin aranıyordu — sonraki bir `!` satırı kuralı geri açsa görülmezdi)."""
+    for rel in ("bin/STM32_Programmer_CLI.exe", "bin/STLinkUSBDriver.dll", "LICENSE.txt"):
+        r = subprocess.run(
+            ["git", "-C", str(KOK), "check-ignore", "-q", "--no-index", f"assets/release/stm32prog/{rel}"], timeout=60
+        )
+        assert r.returncode == 0, f"yakıcı kaynağı depoya açılmış: {rel}"
+    r = subprocess.run(["git", "-C", str(KOK), "ls-files", "assets/release/stm32prog"], capture_output=True, text=True)
     assert r.stdout.strip() == "", f"ST ikilileri depoda izleniyor: {r.stdout[:200]}"
 
 

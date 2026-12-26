@@ -21,7 +21,7 @@ Neredeyse birebir (hücre farkı 1-2/2000, gap 24H'te BİREBİR) — platform fa
 rağmen model davranışı korunuyor. Kilit: `tests/test_scratch_gercek_model.py`
 (toleranslı; cell/PT/celldetection yoksa sebepli atlar). Test girdileri kanonik
 kardeş-kaynakta: `PEMF_AI_Test_Girdileri/12a-12b_YaraKapanma_*.tif` (dizin
-git-DIŞI — release_assets gibi yayın-makinesi kaynağı; CI'da test sebepli atlar).
+git-DIŞI — assets/models gibi yayın-makinesi kaynağı; CI'da test sebepli atlar).
 
 ⚠️ Kurulumda İKİ ölçülmüş tuzak yeniden yaşandı ve kapatıldı: çift-cv2 (headless)
 ve **numpy pin ezilmesi** (pip 2.2.6'ya yükseltti → 1.26.4 + protobuf 3.20.3 geri
@@ -66,7 +66,7 @@ pinlendi). myenv kurulumunda aynı geri-pinleme adımı ZORUNLU (BUILD notu).
 - ✅ `cell/` teslim alındı, gerçek-model doğrulaması GEÇTİ (yukarıdaki tablo).
   celldetection==0.4.9 bu makinede kurulu; klinik frozen'a sonraki build'de girer.
 - Ağırlık: `ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt` (~872 MB) —
-  `release_assets/ai_models/ai_hub/inference_paper_dilek_hoca/` tek-kaynağında;
+  `assets/models/ai_models/ai_hub/inference_paper_dilek_hoca/` tek-kaynağında;
   **hiçbir model-zip'ine girmez** (GitHub 2 GiB sınırı — renal emsali).
   Çözüm sırası: modül dizini → `pt_coz` (PEMF_AI_MODELS_DIR → model_downloader).
 

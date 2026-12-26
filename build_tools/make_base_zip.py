@@ -63,13 +63,13 @@ _args = [a for a in sys.argv[1:] if not a.startswith('--')]
 MONOLITH = '--monolith' in sys.argv
 DIST = _args[0] if _args else os.environ.get('PEMF_DIST') or os.path.join(GUII, 'PEMF_BUILD', 'dist', 'PEMF_Backend')
 PARENT = os.path.dirname(DIST)  # arcname'e PEMF_Backend/ oneki gelsin
-# ⚠️ DENETIM 2026-08-15: cikti dizini SABITTI ve testler betigi gercek `pemf-app-packages/`
+# ⚠️ DENETIM 2026-08-15: cikti dizini SABITTI ve testler betigi gercek `assets/release/`
 # uzerinde kosuyordu; test fixture'i YAYIN ZIPLERINI gecici olarak EZIP sonra geri yaziyordu.
 # Bu, yukleme/yayin ile AYNI ANDA test kosulursa bozuk asset yayinlanmasina yol acabilir
 # (bu turda gercekten yakalandi: 1,4 GB'lik base-deps yuklenirken test kosulacakti).
 # `PEMF_PKG_OUT` ile cikti yonlendirilebilir -> testler tmp_path'e yazar, yayin dosyalarina
 # HIC dokunmaz. Varsayilan davranis degismedi.
-OUTDIR = os.environ.get('PEMF_PKG_OUT') or os.path.join(GUII, 'pemf-app-packages')
+OUTDIR = os.environ.get('PEMF_PKG_OUT') or os.path.join(GUII, 'assets', 'release')
 os.makedirs(OUTDIR, exist_ok=True)
 OUT_APP = os.path.join(OUTDIR, 'base-app.zip')
 OUT_DEPS = os.path.join(OUTDIR, 'base-deps.zip')
@@ -204,7 +204,7 @@ for s in LISANS_DOSYALARI:
     app_items.append((os.path.join(GUII, *s.split('/')), 'PEMF_Backend/' + s))
 
 # OF1 b (istem 64) · Y321: kart yazilimi yakicisi (STM32CubeProgrammer CLI, SLA0048) DEPS katmaninda `PEMF_Backend/tools/stm32prog/`.
-# Kaynak depo DISI (`release_assets/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `build_tools/stm32prog_dosyalari.json` ile
+# Kaynak depo DISI (`assets/release/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `build_tools/stm32prog_dosyalari.json` ile
 # BIREBIR olmali (degilse paket URETILMEZ). Kaynak yoksa UYARI (gelistirici derlemesi) — yayin kapisi `scripts/kart_tutarlilik_kapisi.py`
 # deps'te yakici yoksa yayini DURDURUR. Kapi: tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
 if any(a.lower().startswith(stm32prog_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
@@ -232,7 +232,7 @@ if YAKICI_ITEMS and not _yakici_izni:
     )
 
 # OF1c (istem 64) · Y347: ACIK LISANSLI kart yazilimi yakicisi (stlink `st-flash`, BSD-3) DEPS katmaninda `PEMF_Backend/tools/stlink/`.
-# Kaynak depo DISI (`release_assets/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_paket.py hazirla <resmi zip>`), sabit liste
+# Kaynak depo DISI (`assets/release/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_paket.py hazirla <resmi zip>`), sabit liste
 # `build_tools/stlink_dosyalari.json` ile BIREBIR olmali. Tezgahta (OF2) dogrulanmadan YALNIZ ic test derlemesine (PEMF_STLINK_IC_TEST=1)
 # girer — yayin kapisi `scripts/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
 if any(a.lower().startswith(stlink_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):

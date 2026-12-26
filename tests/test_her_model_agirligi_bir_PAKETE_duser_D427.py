@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D4.27 (B-9.9) — `release_assets/ai_models`'taki HER dosya launcher'ın kurduğu bir pakete düşer; böbrek-RNA açıklaması launcher
+"""D4.27 (B-9.9) — `assets/models/ai_models`'taki HER dosya launcher'ın kurduğu bir pakete düşer; böbrek-RNA açıklaması launcher
 düzeninde ÇALIŞIR.
 
 Launcher kurulumu = katmanlı paket (base-app + base-deps) + profil paketleri (home / vet / research [+ research-2 parçası]).
@@ -13,7 +13,7 @@ sahaya varabileceği yollar yalnız şunlar:
 ARIZA (ölçüldü): `mlp_medium_kirc.pt` (RNA gen-katkısı açıklamasının PT ikizi) hiçbirinde değildi → sahadaki launcher kurulumunda
 RNA `explain=1` "Açıklama üretilemedi" (1.9.50'de canlı). Ayrıca app katmanının 10 küçük modeli (böbrek-hastalık, böbrek-RNA ONNX +
 scaler, em_petri scaler'ları) yalnız modül dizinindeki İZLENMEYEN yerel kopyalardan geliyordu. Var olan envanter kapısı
-(`test_ai_hazirlik_envanteri`) `release_assets`'te bulunmayı "gömülü" sayıyordu — katmanlı pakette o kopya HARİÇ (kör).
+(`test_ai_hazirlik_envanteri`) `assets/models`'te bulunmayı "gömülü" sayıyordu — katmanlı pakette o kopya HARİÇ (kör).
 
 Ölçüm: spec PyInstaller OLMADAN GERÇEK metniyle alt süreçte (D2.36 sürücüsü); davranış kolu GERÇEK `ai_router.analyze_kidney_rna`
 ucunu launcher düzeni benzetiminde (`sys.frozen`, `_MEIPASS` = yalnız app katmanı içeriği, `PEMF_AI_MODELS_DIR` = yalnız araştırma
@@ -38,7 +38,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
-RA = KOK / "release_assets" / "ai_models"
+RA = KOK / "assets" / "models" / "ai_models"
 RNA_PT = "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt"
 
 pytestmark = pytest.mark.skipif(
@@ -136,7 +136,7 @@ def _app_katmani(spec_datas) -> dict[str, str]:
     return sonuc
 
 
-def test_KRITIK_release_assets_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
+def test_KRITIK_assets_models_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
     mmz = _mmz()
     paketli = {r for t in (mmz.PROFILLER, mmz.PARCALAR) for liste in t.values() for r in liste}
     # DK (sahip 28-11): bilinçli paket dışı arşiv / ikiz — gerekçe + sıkı denetim `test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py`'de.
@@ -145,7 +145,7 @@ def test_KRITIK_release_assets_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
     app = _app_katmani(spec_datas)
     izlenen = _izlenenler()
     dosyalar = sorted(p.relative_to(RA).as_posix() for p in RA.rglob("*") if p.is_file())
-    assert len(dosyalar) >= 11, f"vakum: release_assets/ai_models'ta {len(dosyalar)} dosya (izlenen 11 bile yok)"
+    assert len(dosyalar) >= 11, f"vakum: assets/models/ai_models'ta {len(dosyalar)} dosya (izlenen 11 bile yok)"
     hedefsiz, izlenmeyen_kaynak = [], []
     for rel in dosyalar:
         if rel in paketli or rel in paket_disi or rel.lower().startswith(cekirdek):
@@ -156,7 +156,7 @@ def test_KRITIK_release_assets_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
         elif kaynak not in izlenen:
             izlenmeyen_kaynak.append(f"{rel} <- {kaynak}")
     assert not hedefsiz, (
-        "release_assets/ai_models'taki bu dosyalar HICBIR launcher paketine (profil / parca / cekirdek / app katmani) girmiyor "
+        "assets/models/ai_models'taki bu dosyalar HICBIR launcher paketine (profil / parca / cekirdek / app katmani) girmiyor "
         f"→ sahada sessizce yok: {hedefsiz}"
     )
     assert not izlenmeyen_kaynak, (

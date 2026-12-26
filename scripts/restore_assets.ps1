@@ -15,7 +15,7 @@
 #     3) .\scripts\restore_assets.ps1   # <-- BU: AI model agirliklari
 #     4) .\scripts\build_backend_exe.ps1
 #
-# ⚠️ OLCULDU (2026-08-18): `release_assets/ai_models` altindaki dosyalarin cogu yayinlanmis
+# ⚠️ OLCULDU (2026-08-18): `assets/models/ai_models` altindaki dosyalarin cogu yayinlanmis
 # paketlerde yedekli; hicbir yayinda kopyasi olmayan 11 kucuk dosyayi git tasiyor. Bu betik
 # yayinlardaki yariyi indirir. `tests/test_yedek_kapsami.py` bu ayrimi kilitler.
 #
@@ -35,7 +35,7 @@ param(
   [switch]$Force,                         # var olan dosyalarin uzerine yaz
   [string]$DepsZipYolu = "",              # TEST/offline: yerel base-deps.zip (indirme + sha atlanir)
   [switch]$YalnizCekirdek,                # TEST/offline: profilleri atla, yalniz cekirdek modeli ac
-  [string]$KokOverride = ""               # TEST: hedef kok (release_assets bunun altina yazilir)
+  [string]$KokOverride = ""               # TEST: hedef kok (assets\models bunun altina yazilir)
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -55,7 +55,7 @@ function Restore-CekirdekModeller {
       if ($ad -notmatch '^(?i)PEMF_Backend/_internal/ai_models/.+') { continue }
       if ($ad.EndsWith('/')) { continue }  # dizin girdisi
       $gorece = $ad -replace '^(?i)PEMF_Backend/_internal/', ''
-      $hedef = Join-Path $HedefKok ("release_assets/" + $gorece)
+      $hedef = Join-Path $HedefKok ("assets/models/" + $gorece)
       New-Item -ItemType Directory -Force (Split-Path -Parent $hedef) | Out-Null
       [System.IO.Compression.ZipFileExtensions]::ExtractToFile($girdi, $hedef, $true)
       $sayi++
@@ -77,7 +77,7 @@ if ($YalnizCekirdek) {
   Restore-CekirdekModeller -ZipYolu $DepsZipYolu -HedefKok $Kok | Out-Null
   return
 }
-$Hedef = Join-Path $Kok "release_assets\ai_models"
+$Hedef = Join-Path $Kok "assets\models\ai_models"
 New-Item -ItemType Directory -Force $Hedef | Out-Null
 
 Write-Host "PEMF varlik geri yukleme" -ForegroundColor Cyan
@@ -117,8 +117,8 @@ foreach ($p in $Profiller) {
   }
   Write-Host "[$p] sha256 dogrulandi"
 
-  # Zip icindeki yollar `ai_models/...` ile basliyor; `release_assets/` altina acilir.
-  Expand-Archive -Path $zip -DestinationPath (Join-Path $Kok "release_assets") -Force:$Force
+  # Zip icindeki yollar `ai_models/...` ile basliyor; `assets/models/` altina acilir.
+  Expand-Archive -Path $zip -DestinationPath (Join-Path $Kok "assets\models") -Force:$Force
   $toplam += $girdi.size
   Remove-Item $zip -Force
 }
@@ -153,7 +153,7 @@ foreach ($p in $Profiller) {
       throw "[$ad] SHA256 UYUSMUYOR (beklenen $($parca.sha256), gelen $sha) - indirme bozuk, kurulum iptal."
     }
     Write-Host "[$ad] sha256 dogrulandi"
-    Expand-Archive -Path $zip -DestinationPath (Join-Path $Kok "release_assets") -Force:$Force
+    Expand-Archive -Path $zip -DestinationPath (Join-Path $Kok "assets\models") -Force:$Force
     $toplam += $parca.size
     Remove-Item $zip -Force
     $n++

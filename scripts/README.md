@@ -17,10 +17,10 @@ Build, yayın, servis-kurulum, gateway/hotspot ve kaldırma scriptleri.
 | `check_headless_imports.py` | **Guard** — statik AST import-grafiği: headless backend'e Qt/GUI sızmadığını doğrular (kırmızıysa build durur) |
 | `pyz_koruma_kapisi.py` | **(5. koruma kapısı, `build_backend_exe.ps1`)** — sevk EXE'nin PYZ arşivinde düz `ai_hub` bytecode'u KALMADIĞINI denetler. Önceki 4 kapı yalnız "diskte düz .py kaldı mı?" soruyordu; ölçülünce PYZ içinde 87 ai_hub girişi okunabilir bytecode olarak duruyordu (Cython koruma katkısı=0) → gerçek koruma bu kapıyla kanıtlanır (denetim 2026-08-28 #07) |
 | `sevk_agaci_ai_hub_kapisi.py` | **(6. koruma kapısı, `build_backend_exe.ps1`)** — kaynaktaki HER `ai_hub` modülünün sevk ağacına girdiğini doğrular. `ai_hub/xai_tabular/ig_torch.py` adında "torch" geçtiği için torch-eleme filtresine takılıp üründe yalnız PYZ bytecode'u olarak yaşıyordu → yol-çıpasız filtrenin sessiz düşürmesini yakalar (denetim 2026-08-28 #07) |
-| `make_manifest.py` | `../pemf-app-packages/manifest.json` üretir (sha256/size hesaplı) — elle düzenlemeyi bitirir |
+| `make_manifest.py` | `../assets/release/manifest.json` üretir (sha256/size hesaplı) — elle düzenlemeyi bitirir |
 | `publish_release.ps1` | GitHub release oluştur + asset yükle + `latest.json` güncelle (`-Branch exe\|mobil`) |
 | `yayin_oncesi_suit.ps1` | **Y30 — yayın öncesi ZORUNLU tam süit** (`PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1`, `-rfEs` — kırmızılar ve atlama nedenleri kısa özette); `publish_release.ps1` kimlik/ağdan ÖNCE çağırır, süit geçmezse yayın DURUR (atlama anahtarı yok). Kapı: `tests/test_yayin_oncesi_suit_Y30_D410.py` |
-| `restore_assets.ps1` | Boş/yeni makinede depoyu çalışır kılar — yayınlardaki AI model ağırlıklarını (`home/vet/research.zip` + deps katmanından çekirdek `cat_organ`) indirip `../release_assets/ai_models`'a açar |
+| `restore_assets.ps1` | Boş/yeni makinede depoyu çalışır kılar — yayınlardaki AI model ağırlıklarını (`home/vet/research.zip` + deps katmanından çekirdek `cat_organ`) indirip `../assets/models/ai_models`'a açar |
 | `site_indirme_dogrula.py` | Yayın **SON adımı** — sitedeki (`apps/web/src/config.ts`) indirme bağlantıları GERÇEKTEN yayında mı (HTTP 200) doğrular; "yerelde üretildi ama sürümsüz adla yüklendi → 404" tuzağını yakalar |
 | `check_changelog_surum.py` | Pre-commit kancası — `../versions.json` sürümleri `../CHANGELOG.md`'de geçmeden commit'i durdurur (CI testiyle birebir mantık) |
 
@@ -29,7 +29,7 @@ Build, yayın, servis-kurulum, gateway/hotspot ve kaldırma scriptleri.
 |---|---|
 | `hasta_anahtari_emanet.py` | **Hasta verisi anahtarının makine-DIŞI emaneti** (escrow) + doğrulama. Saha DB'leri gerçekten şifreli (ölçüldü) ama açan anahtar tek bir yerde duruyordu — anakart/disk arızasında geçmiş açılamaz |
 | `vault_emanet.py` | **HashiCorp Vault** üzerinde hasta-anahtarı emaneti (yedek) yönetimi. ⚠️ Vault uygulamanın ÇALIŞMA-ANI kaynağı DEĞİLDİR (sahip kararı 2026-09-13): backend hâlâ yerel `pemf_secrets.json` (DPAPI) okur; Vault yalnız makine-dışı kopyayı tutar |
-| `model_butunluk.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`release_assets/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |
+| `model_butunluk.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`assets/models/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |
 
 ## CI · kapılar · yayın kapıları
 | Script | Görev |

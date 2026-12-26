@@ -16,7 +16,7 @@ otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→
 - **Docker:** EMEKLİ (Y344, 2026-11-27) — `docker/Dockerfile.ai` + `docker-compose.ai.yml` kaldırıldı (git geçmişinde).
   `CMD uvicorn ai_service.app:app --host 0.0.0.0 --port 8100` · `EXPOSE 8100`.
 - Temel imaj `nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04`, torch 2.7.1 **cu128**, `--gpus all`,
-  ağırlıklar salt-okunur mount: `../release_assets/ai_models:/models` (`PEMF_AI_MODELS_DIR=/models`).
+  ağırlıklar salt-okunur mount: `../assets/models/ai_models:/models` (`PEMF_AI_MODELS_DIR=/models`).
 
 ## Uçlar (port 8100)
 - Keşif/sağlık: `GET /health`, `/models`, `/infer/models`, `/benchmark`.
@@ -39,4 +39,4 @@ otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→
 - Bu servis opsiyoneldir: tek-EXE backend AI'yı gömülü çalıştırabilir; mikroservis GPU ölçekleme içindir (Docker dağıtımı Y344 ile emekli).
 
 ---
-İlgili: [ai_hub/ (model kodu)](../ai_hub/README.md) · [release_assets/ (ağırlıklar)](../release_assets/ai_models/) · [apps/backend/servers/ai_client](../apps/backend/servers/README.md)
+İlgili: [ai_hub/ (model kodu)](../ai_hub/README.md) · [assets/models/ (ağırlıklar)](../assets/models/ai_models/) · [apps/backend/servers/ai_client](../apps/backend/servers/README.md)

@@ -4,7 +4,7 @@
 🔴 ÖLÇÜLEN DURUM: AI altın değer / kedi XAI kapıları yüklemeyi `except Exception: skip` ile sarıyordu. Eser DİSKTEYKEN bile
 yükleme hatası (CKD `load_model`'de AttributeError, `CatDiseasePredictor.__init__` istisnası, yanlış yol FileNotFoundError'u)
 "eser yok" sayılıp ATLANIYORDU → sklearn/xgboost kayması modeli öldürse süit "atlandı" derdi. CKD asgari girdi testleri ise
-ön-koşulu MODÜL dizininde arıyordu; ürün ağırlıkları izlenen `release_assets/ai_models`ten çözdüğü için temiz klonda ve
+ön-koşulu MODÜL dizininde arıyordu; ürün ağırlıkları izlenen `assets/models/ai_models`ten çözdüğü için temiz klonda ve
 CI'da 4 test hiç koşmuyordu.
 
 Karar: eserin varlığı ÜRÜNÜN KENDİ ÇÖZÜCÜSÜYLE (modül yanı ya da `find_installed_model` — canlı çıkarımın baktığı kökler)

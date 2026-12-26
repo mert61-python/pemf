@@ -2,12 +2,12 @@
 """D4.32 (B-9.5 · B-11.4) — tek-parça monolit (`base.zip`) VARSAYILAN değil; manifest `runtimes` BOŞ; belgeler katmanlı modelde.
 
 1.9.48'de (2026-09-11, sahip kararı) monolit KALICI olarak yayından çıktı: canlı manifestte `runtimes` boş, v1 `base` yok
-(ölçüldü: depodaki `pemf-app-packages/manifest.json`). Hat ise tersini öğretiyordu:
+(ölçüldü: depodaki `assets/release/manifest.json`). Hat ise tersini öğretiyordu:
   · `build_tools/make_base_zip.py` bayraksız koşuda 1,5 GB `base.zip` ÜRETİYORDU (yalnız `--no-monolith` kapatıyordu);
   · `scripts/make_manifest.py` klasörde `base.zip` görünce `runtimes.win-x64` + v1 `base`'i YAYINLANMAMIŞ bir URL'ye bağlıyor,
     önceki manifestte win-x64 tek-parçası varsa "bayat" diye yayını DURDURUYORDU;
-  · README / BUILD / build_tools README / pemf-app-packages README / bootstrap.ps1 `base.zip`i güncel dağıtım birimi diye anlatıyordu
-    (BUILD.md'yi harfiyen izleyen operatör 1,5 GB üretir; pemf-app-packages README "ESKİ launcher'lar için DURUR, silme" diyordu).
+  · README / BUILD / build_tools README / assets/release README / bootstrap.ps1 `base.zip`i güncel dağıtım birimi diye anlatıyordu
+    (BUILD.md'yi harfiyen izleyen operatör 1,5 GB üretir; assets/release README "ESKİ launcher'lar için DURUR, silme" diyordu).
 
 Kapı üç kollu: (1) bayraksız paketleme `base.zip` bırakmaz; (2) GERÇEK make_manifest canlı manifest kopyasıyla `runtimes == {}`
 ve `base` yok — klasörde `base.zip` dursa bile; (3) (2)'nin ürettiği manifestte `runtimes == {}` iken belgelerde `base.zip`i
@@ -30,14 +30,14 @@ import pytest
 KOK = Path(__file__).resolve().parent.parent
 MAKE_BASE_ZIP = KOK / "build_tools" / "make_base_zip.py"
 MAKE_MANIFEST = KOK / "scripts" / "make_manifest.py"
-CANLI_MANIFEST = KOK / "pemf-app-packages" / "manifest.json"
+CANLI_MANIFEST = KOK / "assets" / "release" / "manifest.json"
 
 #: Monoliti GÜNCEL ürün gibi anlatabilecek belgeler (plan D4.32 dosya listesi + 4B-2.3: istemcinin ne indirdiğini anlatan launcher README).
 BELGELER = (
     "README.md",
     "BUILD.md",
     "build_tools/README.md",
-    "pemf-app-packages/README.md",
+    "assets/release/README.md",
     "scripts/bootstrap.ps1",
     "launcher/README.md",
 )
@@ -183,7 +183,7 @@ def _guncel_gibi_anan_satirlar(metin: str) -> list[str]:
 
 
 def test_olcucu_KENDI_karsit_vakalariyla_KANITLI():
-    assert _guncel_gibi_anan_satirlar(r"| base.zip (client runtime) | x | `pemf-app-packages\base.zip` |")
+    assert _guncel_gibi_anan_satirlar(r"| base.zip (client runtime) | x | `assets\release\base.zip` |")
     assert _guncel_gibi_anan_satirlar("Write-Host 'python make_base_zip.py    # base.zip'")
     assert not _guncel_gibi_anan_satirlar("`base-app.zip` + `base-deps.zip` · `base-mac.zip` · `base-linux.zip`")
     assert not _guncel_gibi_anan_satirlar("tek-parça `base.zip` 1.9.48'den beri YAYINLANMAZ")

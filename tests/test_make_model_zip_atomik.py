@@ -12,7 +12,7 @@ sha değiştiği için URL yeni etikete taşınır ama BUILD.md yükleme listesi
 "Ev Sahibi" profilinde **404**; ya da yüklenirse sha UYUŞUR → launcher eksik paketi kabul eder →
 modeller sessizce eksik.
 
-**2B — test edilemezlik.** Çıktı dizini SABİTTİ (`pemf-app-packages`), yani betiği test etmek
+**2B — test edilemezlik.** Çıktı dizini SABİTTİ (`assets/release`), yani betiği test etmek
 GERÇEK 318 MB'lık yayın varlığını ezerdi. `make_base_zip.py`deki `PEMF_PKG_OUT` yönlendirmesi buraya
 da getirildi; **varsayılan davranış değişmedi**.
 
@@ -37,7 +37,7 @@ import pytest
 
 GUII = Path(__file__).resolve().parent.parent
 BETIK = GUII / "build_tools" / "make_model_zip.py"
-GERCEK_CIKTI = GUII / "pemf-app-packages"
+GERCEK_CIKTI = GUII / "assets" / "release"
 GERCEK_HOME = GERCEK_CIKTI / "home.zip"
 
 
@@ -95,7 +95,7 @@ def mmz(tmp_path):
         yield m, cikti
     finally:
         mp.undo()
-        assert _nobet() == once, "GERCEK pemf-app-packages/home.zip DEGISTI — test yayin varligini ezdi"
+        assert _nobet() == once, "GERCEK assets/release/home.zip DEGISTI — test yayin varligini ezdi"
         assert not (GERCEK_CIKTI / "home.zip.tmp").exists(), "gercek dizinde .tmp artigi kaldi"
 
 
@@ -231,7 +231,7 @@ def test_KRITIK_cikti_dizini_PEMF_PKG_OUT_ile_yonlendirilebilir(tmp_path):
     ozel = tmp_path / "ozel"
 
     assert _reload_ile(str(ozel), tmp_path) == ozel, (
-        "PEMF_PKG_OUT YOK SAYILIYOR → testler gercek pemf-app-packages/home.zip uzerine yazar"
+        "PEMF_PKG_OUT YOK SAYILIYOR → testler gercek assets/release/home.zip uzerine yazar"
     )
 
 
@@ -241,7 +241,7 @@ def test_KARSIT_KANIT_PEMF_PKG_OUT_YOKSA_varsayilan_AYNI_kalir(tmp_path):
     Ayrıca import'un YAN ETKİSİZLİĞİ ölçülür: `make_base_zip`in modül-seviyesi `makedirs`ini körü
     körüne kopyalayan bir yama, `test_cekirdek_model_cozumu.py`nin düz import'unda GERÇEK dizini
     yaratmaya başlardı."""
-    assert _reload_ile(None, tmp_path) == GUII / "pemf-app-packages"
+    assert _reload_ile(None, tmp_path) == GUII / "assets" / "release"
 
     olmayan = tmp_path / "olmayan_cikti"
     _reload_ile(str(olmayan), tmp_path)

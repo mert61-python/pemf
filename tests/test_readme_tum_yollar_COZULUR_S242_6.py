@@ -127,7 +127,7 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         "`tauri.conf.json` `frontendDist` değeri — `launcher/app/`'e göreli (`launcher/app/ui/`)",
     ),
     ("launcher/README.md", "base.zip"): (1, "1.9.48 öncesi tek parça runtime — tarihî (eski kurulum davranışı)"),
-    ("pemf-app-packages/README.md", "firmware-uyum/firmware_uyum.json"): (
+    ("assets/release/README.md", "firmware-uyum/firmware_uyum.json"): (
         1,
         "canlı GitHub varlığı (`firmware-uyum` etiketi); kaynağı bu dizinde",
     ),

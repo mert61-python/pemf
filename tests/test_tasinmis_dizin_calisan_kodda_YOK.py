@@ -58,6 +58,14 @@ TASINMIS_INFRA = {
     "docker": "infra/docker",
 }
 TASINMIS_INFRA_SAYISI = 3
+# C4 (istem 91 · PLAN-C §a, 2026-12-26): model ağırlıkları, yayın hazırlığı ve görseller → `assets/`. İlk iki ad depoda benzersizdir →
+# her yol biçimi aranır; `pemf_gui/resources` yalnız depo köküne göreli biçimde (`tools/pemf_gui/resources` bir aracın KENDİ hedefidir).
+TASINMIS_ASSETS = {
+    "release_assets": "assets/models (ağırlıklar) · assets/release (APK, kurucu EXE, stlink, stm32prog)",
+    "pemf-app-packages": "assets/release",
+    "pemf_gui/resources": "assets/brand",
+}
+TASINMIS_ASSETS_SAYISI = 3
 KABUK_UZANTILAR = {".sh", ".bash", ".ps1", ".psm1", ".yml", ".yaml", ".bat", ".cmd"}
 
 CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".bat", ".cmd"}
@@ -166,6 +174,18 @@ def _infra_desenleri(eski: str) -> list[re.Pattern[str]]:
     ]
 
 
+def _assets_desenleri(eski: str) -> list[re.Pattern[str]]:
+    """C4 adları için yol biçimleri (bkz. `TASINMIS_ASSETS`). `<commit>:pemf-app-packages/…` (`git show`) eski commit'in yoludur."""
+    if "/" in eski:
+        ust, alt = eski.split("/")
+        return [
+            re.compile(r"(?<![\w/\\-])" + ust + r"[/\\]+" + alt + r"(?![\w-])"),
+            re.compile(r"\.\.[/\\]+" + ust + r"[/\\]+" + alt + r"(?![\w-])"),
+            re.compile(r"(?<!base_dir / )[\"']" + ust + r"[\"']\s*[,/]\s*[\"']" + alt + r"[\"'/\\]"),
+        ]
+    return [re.compile(r"(?<![\w:-])" + re.escape(eski) + r"(?![\w-])")]
+
+
 def docstring_satirlari(metin: str) -> set[int]:
     """Python docstring'lerinin kapladığı satır numaraları.
 
@@ -212,6 +232,7 @@ def _ihlaller() -> dict[str, list[str]]:
         atlanan = docstring_satirlari(metin) if rel.endswith((".py", ".spec")) else set()
         kabuk = Path(rel).suffix.lower() in KABUK_UZANTILAR
         desenler = [_desen(eski) for eski in TASINMIS] + [d for eski in TASINMIS_INFRA for d in _infra_desenleri(eski)]
+        desenler += [d for eski in TASINMIS_ASSETS for d in _assets_desenleri(eski)]
         if kabuk:
             desenler += [d for eski in TASINMIS_KABUK for d in _kabuk_desenleri(eski)]
         for no, satir in enumerate(metin.splitlines(), 1):
@@ -232,7 +253,7 @@ def test_KRITIK_tasinmis_dizin_adi_calisan_kodda_YOK():
     assert not bulgu, (
         "Taşınmış dizin adı ÇALIŞAN kodda duruyor:\n"
         + "\n".join(f"  {k}\n    " + "\n    ".join(v) for k, v in sorted(bulgu.items()))
-        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA}. Bu satırlar çalıştıklarında var olmayan yola giderler."
+        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS}. Bu satırlar çalıştıklarında var olmayan yola giderler."
     )
 
 
@@ -253,6 +274,20 @@ def test_KARSIT_KANIT_kapi_gercekten_yakaliyor():
 
     dw = _desen("pemf-vet-web")
     assert dw.search(yorumsuz("cd pemf-vet-web && npm run build")), "web taşıması KAÇIRILIYOR"
+
+
+@pytest.mark.parametrize("eski", sorted(TASINMIS_ASSETS))
+def test_KRITIK_C4_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
+    """Eski ada yeniden eklenen dosya iki yerde kaynak doğurur (taşıma sonrası dal birleştirmesinin en olası kazası)."""
+    kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
+    assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: {TASINMIS_ASSETS[eski]}"
+
+
+@pytest.mark.parametrize("yol", ["release_assets/ai_models/ai_hub/x/y.json", "pemf-app-packages/base-katman-seti.json"])
+def test_KRITIK_C4_birlesme_gununde_eski_yerdeki_agirlik_GIT_STATUSA_dusmez(yol):
+    """Git dışı ~3,9 GB, elle taşınana dek eski adında durur; `git add -A` onu sahnelememeli."""
+    r = subprocess.run(["git", "check-ignore", "-q", "--no-index", yol], cwd=KOK, timeout=60)
+    assert r.returncode == 0, f"eski yerdeki git dışı dosya artık yok sayılmıyor: {yol}"
 
 
 def test_KARSIT_KANIT_yorum_ayiklama_KODU_kesmiyor():
@@ -352,6 +387,38 @@ def test_KARSIT_KANIT_C3_infra_depo_yolu_YAKALANIR_paket_ve_kurulum_yolu_YAKALAN
         assert not any(d.search(yorumsuz(temiz)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"
 
 
+def test_KARSIT_KANIT_C4_assets_eski_yolu_YAKALANIR_yenisi_ve_git_gecmisi_YAKALANMAZ():
+    """C4: model ağırlığı / yayın hazırlığı / görsel eski yolunun her ayraç biçimi yakalanır; yeni yol, eski commit'ten okuma ve
+    `tools/organize_resources.py`nin kendi dizini meşrudur."""
+    desenler = [d for eski in TASINMIS_ASSETS for d in _assets_desenleri(eski)]
+    for bozuk in (
+        'KAYNAK = KOK / "release_assets" / "ai_models"',
+        "_m = os.path.join(project_path, 'release_assets', 'ai_models_sha256.json')",
+        r'$hedef = Join-Path $Depo "release_assets\ai_models"',
+        'on = "release_assets/ai_models/"',
+        '--hedef "$GITHUB_WORKSPACE/release_assets/ai_models"',
+        "exclude: '^(release_assets/ai_models|firmware/stm32_pemf)/'",
+        "OUTDIR = os.path.join(GUII, 'pemf-app-packages')",
+        "$kartPaket = Join-Path $kok 'pemf-app-packages'",
+        "python scripts/make_manifest.py --dir pemf-app-packages",
+        'ico = base / "pemf_gui" / "resources" / "icons"',
+        "_icon = os.path.join(project_path, 'pemf_gui', 'resources', 'icons', 'x.ico')",
+        r'SetupIconFile=..\pemf_gui\resources\icons\x.ico',
+        'open("pemf_gui/resources/docs/k.pdf")',
+    ):
+        assert any(d.search(yorumsuz(bozuk)) for d in desenler), f"eski yol KAÇIRILIYOR: {bozuk}"
+    for temiz in (
+        'KAYNAK = KOK / "assets" / "models" / "ai_models"',
+        "OUTDIR = os.path.join(GUII, 'assets', 'release')",
+        '["git", "show", f"{YAYIN_242}:pemf-app-packages/manifest.json"]',
+        'target_dir = base_dir / "pemf_gui" / "resources"',
+        'hedef = "tools/pemf_gui/resources"',
+        'from pemf_gui.config import ConfigManager',
+        'def test_make_release_assets_x():',
+    ):
+        assert not any(d.search(yorumsuz(temiz)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"
+
+
 def test_KARSIT_KANIT_D5_30_bash_dolar_diyez_YORUM_SAYILMAZ():
     d = _desen("pf")
     assert d.search(yorumsuz("[ ${#PWD} -gt 0 ] && cd pf", kabuk=True)), (
@@ -394,6 +461,7 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     """ "Kırmızıyı sustur" diye tabloyu ya da muafiyeti şişiren yamayı yakalar."""
     assert len(TASINMIS_KABUK) == TASINMIS_KABUK_SAYISI, f"F4 kabuk tablosu değişmiş: {TASINMIS_KABUK}"
     assert len(TASINMIS_INFRA) == TASINMIS_INFRA_SAYISI, f"infra tablosu değişmiş: {TASINMIS_INFRA}"
+    assert len(TASINMIS_ASSETS) == TASINMIS_ASSETS_SAYISI, f"assets tablosu değişmiş: {TASINMIS_ASSETS}"
     assert KABUK_UZANTILAR >= {".sh", ".ps1", ".yml"}, "kabuk uzantı kapsamı daraltılmış"
     assert len(TASINMIS) == TASINMIS_SAYISI, (
         f"eşleme tablosu değişmiş ({len(TASINMIS)} ≠ {TASINMIS_SAYISI}) — bilinçli "

@@ -4,7 +4,7 @@
 Soru (istem D1): versions.json yükseltilince (aday: app 1.9.51 · launcher 1.9.52 · mobil 2.3.35 / 42) bu makinedeki launcher (1.9.51)
 ve yerel kurulum (`installed_packages.json`, app 1.9.50) açılışta yayındakini indirip yerel kurulumu ezer mi?
 
-ÖLÇÜLEN (kod okuması + yayındaki manifest kopyası `pemf-app-packages/manifest.json`):
+ÖLÇÜLEN (kod okuması + yayındaki manifest kopyası `assets/release/manifest.json`):
   · launcher kendini yalnız `is_newer(manifest.launcher.version, kendi)` iken günceller (`launcher/core/src/manifest.rs::is_newer`);
   · runtime katmanları SÜRÜMLE değil SHA ile karşılaştırılır (`flow.rs::pending_updates`: `installed_packages.json` ↔ manifest) —
     sürüm numarası bu karara GİRMEZ; zorunlu güncelleme yalnız `min_supported_version` kurulu sürümden yeniyse (yayında: YOK);
@@ -36,7 +36,7 @@ def is_newer():
 
 
 def _ciftler() -> list[tuple[str, str, str]]:
-    v, m = _oku("versions.json"), _oku("pemf-app-packages/manifest.json")
+    v, m = _oku("versions.json"), _oku("assets/release/manifest.json")
     android = (m.get("mobile") or {}).get("android") or {}
     return [
         ("app (backend)", str(m["version"]), v["backend"]),
@@ -53,7 +53,7 @@ def test_KRITIK_aday_surumler_YAYINDAKINDEN_kucuk_degil(is_newer):
 
 
 def test_KRITIK_android_versionCode_yayindakinden_kucuk_degil():
-    v, m = _oku("versions.json"), _oku("pemf-app-packages/manifest.json")
+    v, m = _oku("versions.json"), _oku("assets/release/manifest.json")
     yay = int(((m.get("mobile") or {}).get("android") or {}).get("versionCode", 0))
     assert int(v["mobile"]["androidVersionCode"]) >= yay, (
         "versionCode geriledi: telefon yayındaki APK'yı yeni sayar (Play de reddeder)"
@@ -61,7 +61,7 @@ def test_KRITIK_android_versionCode_yayindakinden_kucuk_degil():
 
 
 def test_KRITIK_min_supported_version_adayi_ZORLAMAZ(is_newer):
-    v, m = _oku("versions.json"), _oku("pemf-app-packages/manifest.json")
+    v, m = _oku("versions.json"), _oku("assets/release/manifest.json")
     asgari = m.get("min_supported_version")
     assert not asgari or not is_newer(str(asgari), v["backend"]), (
         f"yayındaki min_supported_version ({asgari}) aday app sürümünden ({v['backend']}) yeni → launcher yerel kurulumu ZORLA günceller"

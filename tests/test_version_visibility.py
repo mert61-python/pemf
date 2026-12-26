@@ -276,8 +276,8 @@ def test_CHANGELOG_yayindaki_paket_shasini_ICERIR():
     D5-L (L-3.3): kapı eskiden manifestin `base.sha256`ını arıyordu — katmanlı şemada (`layers`) `base` YOK → HER ortamda, ZORUNLU
     kipte de ATLIYORDU (ölü kapı; CHANGELOG'dan kimlik silinince de "skipped" — mutantla ölçüldü). Kimlik artık launcher'ın geçirdiği
     sha'dan (`_yayin_kimlikleri`) ve yalnız o sürümün bölümünde aranır."""
-    capraz.atla_yoksa("pemf-app-packages/manifest.json", izlenen=True)  # D5-F: İZLENEN dosya — ZORUNLU kipte DÜŞER
-    m = json.loads((KOK / "pemf-app-packages" / "manifest.json").read_text(encoding="utf-8"))
+    capraz.atla_yoksa("assets/release/manifest.json", izlenen=True)  # D5-F: İZLENEN dosya — ZORUNLU kipte DÜŞER
+    m = json.loads((KOK / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
     bulgu = _buildid_bulgulari(m, (KOK / "CHANGELOG.md").read_text(encoding="utf-8"))
     assert not bulgu, (
         "yayindaki paketin kimligi CHANGELOG'da yayindaki surumun bolumunde yok — sahadan gelen buildId hicbir kayitla "

@@ -3,7 +3,7 @@
 
 NOT (2026-07, kullanıcı kararı): Hugging Face indirme tamamen kaldırıldı. Tüm AI
 modelleri artık offline paketlenir — EXE'ye gömülü ya da ProgramData\\PEMF_GUI\\ai_models
-/ release_assets altında staged. Bu modül yalnızca YEREL arama yapar; ağ erişimi,
+/ assets/models altında staged. Bu modül yalnızca YEREL arama yapar; ağ erişimi,
 HF token'ı veya huggingface_hub bağımlılığı YOKTUR. Public API (download_model_sync,
 find_installed_model) korunur.
 """
@@ -20,7 +20,7 @@ from utils.path_utils import get_app_data_directory, kaynak_kokunu_bul, resource
 
 logger = logging.getLogger(__name__)
 
-#: D3.48 (B-5.14 · Y18): takipli ağırlık özetleri — D3.45 `release_assets/ai_models_sha256.json` (göreli yol → SHA-256);
+#: D3.48 (B-5.14 · Y18): takipli ağırlık özetleri — D3.45 `assets/models/ai_models_sha256.json` (göreli yol → SHA-256);
 #: donmuş pakette `_internal/ai_hub/` altında (APP katmanı — her uygulama sürümüyle tazelenir; spec ekler, yoksa derleme DURUR).
 _MANIFEST_ADI = "ai_models_sha256.json"
 #: Aday manifest yolları → özetler (kök yeri değişirse — ör. testte `__file__` yönlendirilirse — yeniden okunur).
@@ -52,7 +52,7 @@ def _manifest_ozetleri() -> dict[str, str]:
     except Exception:
         logger.debug("model manifesti: paket yolu çözülemedi", exc_info=True)
     try:
-        adaylar.append(kaynak_kokunu_bul(__file__) / "release_assets" / _MANIFEST_ADI)
+        adaylar.append(kaynak_kokunu_bul(__file__) / "assets" / "models" / _MANIFEST_ADI)
     except Exception:
         logger.debug("model manifesti: kaynak kökü çözülemedi", exc_info=True)
     anahtar = tuple(str(a) for a in adaylar)
@@ -156,7 +156,7 @@ def _candidate_model_roots():
     Model arama önceliği:
     1. PEMF_AI_MODELS_DIR ile verilen klasör
     2. Kullanıcı AppData cache klasörü
-    3. proje-yanı release_assets\\ai_models
+    3. proje-yanı assets\\models\\ai_models
     4. PyInstaller bundle içindeki ai_models klasörü (EXE'ye gömülü modeller)
     5. Inno Setup ile kurulabilecek ortak ProgramData klasörü (EN SON)
 
@@ -173,7 +173,7 @@ def _candidate_model_roots():
     roots.append(get_persistent_model_dir())
 
     try:
-        roots.append(kaynak_kokunu_bul(__file__) / "release_assets" / "ai_models")
+        roots.append(kaynak_kokunu_bul(__file__) / "assets" / "models" / "ai_models")
     except Exception:
         pass
 
@@ -207,7 +207,7 @@ def _model_integrity_ok(path: Path, goreli: str | None = None) -> bool:
 
 def find_installed_model(repo_path: str):
     """
-    EXE'ye gömülü ya da ProgramData/release_assets altında kurulu modeli bulur.
+    EXE'ye gömülü ya da ProgramData/assets/models altında kurulu modeli bulur.
     Paket formatı repo_path ile aynıdır: ai_models/ai_hub/<model>/<file>.onnx
     Bulamazsa None döner.
     """
@@ -235,7 +235,7 @@ def find_installed_model(repo_path: str):
 
 def download_model_sync(repo_path: str):
     """
-    Modeli YEREL kaynaklardan çöz (EXE bundle / ProgramData / release_assets).
+    Modeli YEREL kaynaklardan çöz (EXE bundle / ProgramData / assets/models).
     Hugging Face indirme KALDIRILDI — internet erişimi yoktur.
     repo_path: örn 'ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx'
     """
@@ -245,7 +245,7 @@ def download_model_sync(repo_path: str):
 
     raise FileNotFoundError(
         f"Model bulunamadı: {repo_path}. Modeller EXE'ye gömülü ya da "
-        f"ProgramData\\PEMF_GUI\\ai_models / release_assets altında olmalı "
+        f"ProgramData\\PEMF_GUI\\ai_models / assets/models altında olmalı "
         f"(Hugging Face indirme kaldırıldı)."
     )
 

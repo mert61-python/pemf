@@ -204,7 +204,7 @@ export const CLIENT = {
       // ("Sürüm 1.9.30") yazarken 2.3.x APK indiriyordu. Aynı yanılgıyı `windowsTag`
       // için config yorumu zaten "kullanıcıyı yanıltır" diye tarif ediyor.
       version: `${DOWNLOAD_HOST.windowsTag.replace(/^launcher-v/, '')}`,
-      // Kurulum dosyası boyutu (MB; Windows Gezgini'nin gösterdiği 1024 tabanı) — `pemf-app-packages/manifest.json` `launcher.size`
+      // Kurulum dosyası boyutu (MB; Windows Gezgini'nin gösterdiği 1024 tabanı) — `assets/release/manifest.json` `launcher.size`
       // 301.181.214 B ≈ 287 MiB (launcher 1.9.55; WebView2 çevrimdışı kurucusu 294 MB). Kapı: `tests/test_site_paket_boyutlari.py` (±%10, tek kaynak manifest).
       sizeMB: 287,
     },
@@ -265,7 +265,7 @@ export type Module = {
  *
  *  ⚠️ DENETİM 2026-08-18: burada 52 yazıyordu ve bu sayı yalnızca client uygulamasının kendisiydi;
  *  oysa launcher kurulumdan sonra ZORUNLU olarak `app` + `deps` katmanlarını indiriyor
- *  (`pemf-app-packages/manifest.json` → layers.win-x64: app 0,07 GB + deps 1,36 GB = 1,43 GB).
+ *  (`assets/release/manifest.json` → layers.win-x64: app 0,07 GB + deps 1,36 GB = 1,43 GB).
  *  `PackageBuilder` "Tahmini indirme"yi bu sabit + profil boyutlarından hesapladığı için yalnız
  *  "Ev Sahibi" seçen bir kullanıcıya ≈0,7 GB gösteriliyordu; gerçek indirme ≈1,7 GB'dır (2,5 kat).
  *  Kırsal/kotalı bağlantıda bu, kullanıcıyı yanlış karara götüren bir sayıdır.

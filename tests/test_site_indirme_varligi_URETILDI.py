@@ -13,7 +13,7 @@ saatlerce fark edilmedi — mevcut testler yalnizca "site surumu versions.json i
 bakiyordu; DOSYANIN URETILIP URETILMEDIGINE bakan hicbir kapi yoktu.
 
 Bu dosya o bosluga bakar: surum yukseltildiyse, o surumun SURUMLU APK dosyasi
-`release_assets/` altinda GERCEKTEN durmali. Ag gerektirmez, belirlenimcidir; yayindan
+`assets/release/` altinda GERCEKTEN durmali. Ag gerektirmez, belirlenimcidir; yayindan
 once "yukleyecek dosya var mi?" sorusunu commit aninda sorar.
 
 ⚠️ Bu kapi "yuklendi mi"yi kanitlamaz (bunun icin ag lazim) — "URETILDI mi"yi kanitlar.
@@ -49,25 +49,25 @@ def _site_apk_adi() -> str:
 def _yayin_makinesi_mi() -> bool:
     """⚠️ Bu kapi YAYIN MAKINESINDE anlamlidir, CI'da degil.
 
-    `release_assets/*.apk` gitignore'ludur (her biri ~128 MB ikili) — taze klonda ve CI
+    `assets/release/*.apk` gitignore'ludur (her biri ~128 MB ikili) — taze klonda ve CI
     runner'inda HIC APK yoktur. Ilk yazimda bu dusunulmemisti ve kapi CI'da kosulsuz KIRMIZI
     verdi (kosu 32571564448). Dogru olcum: "hic APK yoksa burasi yayin makinesi degildir, atla".
 
     ⚠️ ATLAMA BIR ARKA KAPI DEGIL: en az bir APK varsa (yani burada APK URETILIYORSA) kapi
     CALISIR. Yakalamak istedigimiz ariza zaten "derledim ama surumlu kopyayi koymadim"dir.
     """
-    return any((_KOK / "release_assets").glob("*.apk"))
+    return any((_KOK / "assets" / "release").glob("*.apk"))
 
 
 @pytest.mark.yalniz_yayin_makinesi  # CT1 c (Y324): yalnız yayın makinesi eseri — CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI
 def test_KRITIK_sitenin_isaret_ettigi_APK_URETILMIS():
     if not _yayin_makinesi_mi():
-        capraz.atla("release_assets/ altinda hic APK yok — yayin makinesi degil (CI/taze klon)", yalniz_yayin=True)
+        capraz.atla("assets/release/ altinda hic APK yok — yayin makinesi degil (CI/taze klon)", yalniz_yayin=True)
     ad = _site_apk_adi()
-    yol = _KOK / "release_assets" / ad
+    yol = _KOK / "assets" / "release" / ad
     assert yol.exists(), (
         f"Site '{ad}' dosyasini indirtiyor ama o dosya URETILMEMIS "
-        f"(release_assets/ altinda yok). Yayinlanirsa 'Android icin indir' 404 verir — "
+        f"(assets/release/ altinda yok). Yayinlanirsa 'Android icin indir' 404 verir — "
         "2026-08-22'de tam bu oldu. `build_tools/build_apk.ps1` calistirin ve surumlu adla "
         "kopyalayin."
     )
@@ -80,8 +80,8 @@ def test_KRITIK_sitenin_isaret_ettigi_APK_URETILMIS():
 def test_KRITIK_surumsuz_APK_da_URETILMIS():
     """Manifest/OTA yolu surumsuz adi kullanir; ikisi de gerekir."""
     if not _yayin_makinesi_mi():
-        capraz.atla("release_assets/ altinda hic APK yok — yayin makinesi degil (CI/taze klon)", yalniz_yayin=True)
-    yol = _KOK / "release_assets" / "PEMF_Vet_Mobil.apk"
+        capraz.atla("assets/release/ altinda hic APK yok — yayin makinesi degil (CI/taze klon)", yalniz_yayin=True)
+    yol = _KOK / "assets" / "release" / "PEMF_Vet_Mobil.apk"
     assert yol.exists(), "PEMF_Vet_Mobil.apk yok — OTA (manifest) yolu bu adi kullanir"
 
 
@@ -91,8 +91,8 @@ def test_KRITIK_iki_APK_AYNI_ikili():
     (tibbi cihazda 'ayni surum, iki farkli ikili' kabul edilemez — bkz. make_base_zip monolith notu)."""
     import hashlib
 
-    a = _KOK / "release_assets" / _site_apk_adi()
-    b = _KOK / "release_assets" / "PEMF_Vet_Mobil.apk"
+    a = _KOK / "assets" / "release" / _site_apk_adi()
+    b = _KOK / "assets" / "release" / "PEMF_Vet_Mobil.apk"
     if not (a.exists() and b.exists()):
         capraz.atla("APK'lardan biri yok (yukaridaki testler zaten kirmizi)", yalniz_yayin=True)
     sa = hashlib.sha256(a.read_bytes()).hexdigest()
@@ -115,7 +115,7 @@ def test_KARSIT_KANIT_APK_icindeki_surum_versions_json_ile_AYNI():
     import zipfile
 
     surum = _surumler()["mobile"]["name"]
-    yol = _KOK / "release_assets" / _site_apk_adi()
+    yol = _KOK / "assets" / "release" / _site_apk_adi()
     if not yol.exists():
         capraz.atla("APK yok (yukaridaki test zaten kirmizi)", yalniz_yayin=True)
     with zipfile.ZipFile(yol) as z:
@@ -136,7 +136,7 @@ def test_KARSIT_KANIT_APK_icindeki_surum_versions_json_ile_AYNI():
 # EXE tarafinda HICBIR kapi yoktu.
 #
 # ⚠️ BU KAPI TEK BASINA YETMEZ ve bunu bilerek soyluyoruz: o yayinda surumlu EXE
-# `release_assets/` altinda ZATEN URETILMISTI — eksik olan YUKLEME idi. Yukleme yalniz agla
+# `assets/release/` altinda ZATEN URETILMISTI — eksik olan YUKLEME idi. Yukleme yalniz agla
 # olculebilir: `scripts/site_indirme_dogrula.py` (yayin akisinin son adimi).
 
 
@@ -152,19 +152,19 @@ def _site_exe_adi() -> str:
 
 def _exe_yayin_makinesi_mi() -> bool:
     """APK ikizindeki ayni olcu: hic setup EXE yoksa burasi yayin makinesi degildir."""
-    return any((_KOK / "release_assets").glob("PEMFVetClient-Setup*.exe"))
+    return any((_KOK / "assets" / "release").glob("PEMFVetClient-Setup*.exe"))
 
 
 @pytest.mark.yalniz_yayin_makinesi  # CT1 c (Y324): yalnız yayın makinesi eseri — CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI
 def test_KRITIK_sitenin_isaret_ettigi_WINDOWS_kurulumu_URETILMIS():
     if not _exe_yayin_makinesi_mi():
         capraz.atla(
-            "release_assets/ altinda hic setup EXE yok — yayin makinesi degil (CI/taze klon)", yalniz_yayin=True
+            "assets/release/ altinda hic setup EXE yok — yayin makinesi degil (CI/taze klon)", yalniz_yayin=True
         )
     ad = _site_exe_adi()
-    yol = _KOK / "release_assets" / ad
+    yol = _KOK / "assets" / "release" / ad
     assert yol.exists(), (
-        f"Site '{ad}' dosyasini indirtiyor ama o dosya URETILMEMIS (release_assets/ altinda yok). "
+        f"Site '{ad}' dosyasini indirtiyor ama o dosya URETILMEMIS (assets/release/ altinda yok). "
         "Yayinlanirsa 'Windows icin indir' 404 verir — 2026-08-22'de tam bu oldu."
     )
     assert yol.stat().st_size > 1024 * 1024, (
@@ -176,8 +176,8 @@ def test_KRITIK_sitenin_isaret_ettigi_WINDOWS_kurulumu_URETILMIS():
 def test_KRITIK_surumsuz_EXE_de_URETILMIS():
     """Self-update yolu (manifest.launcher.installer_url) surumsuz adi kullanir; ikisi de gerekir."""
     if not _exe_yayin_makinesi_mi():
-        capraz.atla("release_assets/ altinda hic setup EXE yok — yayin makinesi degil", yalniz_yayin=True)
-    yol = _KOK / "release_assets" / "PEMFVetClient-Setup.exe"
+        capraz.atla("assets/release/ altinda hic setup EXE yok — yayin makinesi degil", yalniz_yayin=True)
+    yol = _KOK / "assets" / "release" / "PEMFVetClient-Setup.exe"
     assert yol.exists(), "PEMFVetClient-Setup.exe yok — launcher self-update bu adi kullanir"
 
 
@@ -191,9 +191,9 @@ def test_KRITIK_iki_EXE_AYNI_ikili():
     import hashlib
 
     if not _exe_yayin_makinesi_mi():
-        capraz.atla("release_assets/ altinda hic setup EXE yok — yayin makinesi degil", yalniz_yayin=True)
-    a = _KOK / "release_assets" / _site_exe_adi()
-    b = _KOK / "release_assets" / "PEMFVetClient-Setup.exe"
+        capraz.atla("assets/release/ altinda hic setup EXE yok — yayin makinesi degil", yalniz_yayin=True)
+    a = _KOK / "assets" / "release" / _site_exe_adi()
+    b = _KOK / "assets" / "release" / "PEMFVetClient-Setup.exe"
     if not (a.exists() and b.exists()):
         capraz.atla("EXE'lerden biri yok (yukaridaki testler zaten kirmizi)", yalniz_yayin=True)
     sa = hashlib.sha256(a.read_bytes()).hexdigest()

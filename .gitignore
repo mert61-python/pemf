@@ -116,21 +116,25 @@ node_modules/
 buildPEMF/
 builds/
 mobile_builds/
-# ⚠️ YEDEK BOSLUGU KAPATILDI (denetim 2026-08-18). `release_assets/` toptan dislaniyordu.
+# ⚠️ YEDEK BOSLUGU KAPATILDI (denetim 2026-08-18). Agirlik agaci (C4'ten beri `assets/models/`) toptan dislaniyordu.
 # Icindeki 51 AI model dosyasindan 40'i yayinlanmis paketlerde (home/vet/research.zip + base-deps)
 # YEDEKLI; 11'i HICBIR YERDE yoktu -> bu makine olsa geri getirilemezlerdi. Onbiri de kucuk
 # (toplam 6 MB), git'in 100 MiB sert sinirinin cok altinda -> depoya alindi.
 # Buyuk agirliklar (857 MB'lik v22_kmc dahil) git'e ALINMAZ; Releases'te dururlar.
 # ⚠️ Git kurali: ust dizin dislanmissa icindeki dosya geri ALINAMAZ -> her seviye tek tek acilir.
-release_assets/*
+assets/models/*
 # D3.45 · Y33 (sahip): AI ağırlıklarının SHA-256 manifesti SÜRÜMLÜ (izlenen) — bütünlük kapısı buna dayanır.
-!release_assets/ai_models_sha256.json
-!release_assets/ai_models/
-release_assets/ai_models/*
-!release_assets/ai_models/ai_hub/
-release_assets/ai_models/ai_hub/*
-!release_assets/ai_models/ai_hub/inference_human_kidney_disease/
-!release_assets/ai_models/ai_hub/inference_human_kidney_rna/
+!assets/models/ai_models_sha256.json
+!assets/models/ai_models/
+assets/models/ai_models/*
+!assets/models/ai_models/ai_hub/
+assets/models/ai_models/ai_hub/*
+!assets/models/ai_models/ai_hub/inference_human_kidney_disease/
+!assets/models/ai_models/ai_hub/inference_human_kidney_rna/
+# C4 (istem 91, 2026-12-26): agirliklar + yayin ciktilari ESKI adlariyla da yok sayilir - birlesme gunu elle tasinana dek ~3,9 GB
+# `git status`a / `git add -A`ya dusmesin (eski yolda IZLENEN dosya kalmadi).
+/release_assets/
+/pemf-app-packages/
 lattekurulum/
 ai_hub/PEMF_AI_Test_Girdileri/
 github_pemf/
@@ -224,15 +228,18 @@ launcher/target/
 # Offline (çevrimdışı) dağıtım installer paketi — 3.5GB DiskSpanning, git dışı
 offline dağıtım/
 
-# DENETIM 2026-08-04 (P2): pemf-app-packages/ yayin cikti klasoru. `manifest.json` (3,5 KB)
+# DENETIM 2026-08-04 (P2): assets/release/ yayin cikti klasoru. `manifest.json` (3,5 KB)
 # BILEREK izlenir — CI'daki cift-base/URL-pin regresyon kapilari onun uzerinde kosar; izlenmezse
 # o testler temiz checkout'ta sessizce ATLANIR ve YESIL raporlanir (koruma sifira duser).
 # Paketlerin KENDISI (yuzlerce MB - GB) ASLA izlenmemeli.
-pemf-app-packages/*.zip
-pemf-app-packages/*.bin
-pemf-app-packages/*.exe
+assets/release/*.zip
+assets/release/*.bin
+assets/release/*.exe
+# Kart yazilimi yakici ikilileri (derleme girdisi, depo DISI): ST SLA0048 acik depoya konamaz (Y321); stlink de depoya girmez (Y347).
+/assets/release/stlink/
+/assets/release/stm32prog/
 # LN L10: iki katmanin ortak kimligi (make_base_zip yazar, make_manifest okur) — zip'lerle birlikte YEREL artefakt, yayina / depoya girmez.
-pemf-app-packages/base-katman-seti.json
+assets/release/base-katman-seti.json
 
 # Android release imzalama sirlari (2026-08-06) — ASLA depoya girmemeli
 keystore.properties
@@ -275,11 +282,11 @@ ppo_bom.txt
 # genel kurallari yukarida oldugu icin, istisnalar onlardan SONRA gelmezse ETKISIZ kalir
 # (olculdu: once 110. satira konuldu, 11 dosyadan yalniz 1'i gorundu).
 # Bu 11 dosya yayinlanmis HICBIR pakette yok; toplam 6 MB, git sinirlarinin cok altinda.
-!release_assets/ai_models/ai_hub/inference_human_kidney_disease/*.onnx
-!release_assets/ai_models/ai_hub/inference_human_kidney_disease/*.pkl
-!release_assets/ai_models/ai_hub/inference_human_kidney_disease/*.txt
-!release_assets/ai_models/ai_hub/inference_human_kidney_rna/*.onnx
-!release_assets/ai_models/ai_hub/inference_human_kidney_rna/*.pkl
+!assets/models/ai_models/ai_hub/inference_human_kidney_disease/*.onnx
+!assets/models/ai_models/ai_hub/inference_human_kidney_disease/*.pkl
+!assets/models/ai_models/ai_hub/inference_human_kidney_disease/*.txt
+!assets/models/ai_models/ai_hub/inference_human_kidney_rna/*.onnx
+!assets/models/ai_models/ai_hub/inference_human_kidney_rna/*.pkl
 
 # CubeIDE proje kopyasinin build ciktisi (kaynak degil; masaustu ortami da Debug/ uretir)
 firmware/stm32_pemf/Debug/
@@ -329,7 +336,7 @@ MqttKimlikYerel.h
 cabin_mqtt_kimlik.yaml
 
 # Y282 (sahip 12 Kasım 2026): ODAK alan tablosu + ONNX modelleri AÇIK DEPOYA GİRMEZ — AI model katmanında
-# (release_assets/ai_models/ai_hub/odak/veri/, yukarıdaki release_assets kuralıyla yok sayılır). Eski yerine geri girmesin:
+# (assets/models/ai_models/ai_hub/odak/veri/, yukarıdaki assets/models kuralıyla yok sayılır). Eski yerine geri girmesin:
 ai_hub/odak/veri/*.npz
 
 # CT2 (istem 66): CI adımlarının depo kökünde bıraktığı geçici çıktılar (hızlı küme listesi · kart yazılımı test listesi / gcov lcov / junit)

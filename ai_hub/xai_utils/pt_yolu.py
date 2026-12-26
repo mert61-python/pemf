@@ -8,7 +8,7 @@ download_model_sync ile çözünce imajda 'No module named utils.model_downloade
 zarif düşüşe takılıyordu. Çözüm sırası:
   1) PEMF_AI_MODELS_DIR (ai_service /models mount'u) altında göreli yol,
   2) utils.model_downloader.download_model_sync (klinik tek-EXE / geliştirme —
-     EXE bundle / ProgramData / release_assets YEREL araması),
+     EXE bundle / ProgramData / assets/models YEREL araması),
   3) açık FileNotFoundError (sessiz yanlış-yol yok).
 """
 

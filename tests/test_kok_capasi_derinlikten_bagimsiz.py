@@ -11,7 +11,7 @@ Hepsi modülün depo kökünden TAM İKİ seviye aşağıda olduğunu varsayıyo
     roots.append(Path(__file__).resolve().parent.parent / "bin" / "cloudflared")
 
 Yanlış aday `exists()` demez, sıradakine geçilir ve **hata verilmez**. Ölçülen etki alanı:
-`bin/cloudflared` (uzaktan erişim ölür), `release_assets/ai_models` (640 MB model bulunamaz →
+`bin/cloudflared` (uzaktan erişim ölür), `assets/models/ai_models` (640 MB model bulunamaz →
 YENİDEN İNDİRME, metered hat), `data/cloud_mqtt_provision.json` (bulut sırrı), `VERSION` ve
 `frontend_version.json` (sürüm raporu yanlışlanır), `config/config.json`, `bin/mosquitto`.
 
@@ -175,7 +175,7 @@ def test_KRITIK_cagrilar_CAGIRANIN_dosyasini_gecirir():
     (`monkeypatch.setattr(model_downloader, "__file__", ...)`) ve **5 test kırmızı döndü**.
 
     ⚠️ Testin kendi docstring'i neden önemli olduğunu yazıyor: bu makinede
-    `release_assets/ai_models` GERÇEKTEN dolu. İzolasyon koparsa test modeli oradan bulur ve
+    `assets/models/ai_models` GERÇEKTEN dolu. İzolasyon koparsa test modeli oradan bulur ve
     "çekirdek paketten çözülüyor" sanılır — yani kanıtlamak istediğinin TAM TERSİNİ "ispatlar".
     Sessiz yeşil üreten bir kırılma; bu yüzden sözleşme kapıyla kilitlendi.
     """

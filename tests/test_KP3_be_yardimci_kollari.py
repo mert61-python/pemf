@@ -246,11 +246,11 @@ def test_kaynak_kokte_yoksa_pemf_gui_yedegine_duser(monkeypatch, tmp_path):
     from utils.path_utils import resource_path
 
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
-    yedek = tmp_path / "pemf_gui" / "resources" / "icons" / "kalp.ico"
+    yedek = tmp_path / "pemf_gui" / "gorsel" / "icons" / "kalp.ico"
     yedek.parent.mkdir(parents=True)
     yedek.write_bytes(b"ico")
-    assert Path(resource_path("resources/icons/kalp.ico")) == yedek
-    assert Path(resource_path("resources/icons/yok.ico")) == tmp_path / "resources" / "icons" / "yok.ico"
-    (tmp_path / "resources" / "icons").mkdir(parents=True)
-    (tmp_path / "resources" / "icons" / "kalp.ico").write_bytes(b"asil")
-    assert Path(resource_path("resources/icons/kalp.ico")) == tmp_path / "resources" / "icons" / "kalp.ico"
+    assert Path(resource_path("gorsel/icons/kalp.ico")) == yedek
+    assert Path(resource_path("gorsel/icons/yok.ico")) == tmp_path / "gorsel" / "icons" / "yok.ico"
+    (tmp_path / "gorsel" / "icons").mkdir(parents=True)
+    (tmp_path / "gorsel" / "icons" / "kalp.ico").write_bytes(b"asil")
+    assert Path(resource_path("gorsel/icons/kalp.ico")) == tmp_path / "gorsel" / "icons" / "kalp.ico"

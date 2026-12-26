@@ -10,7 +10,7 @@
 
 ## 1. Ölçülen durum
 
-`pemf-app-packages/base-deps.zip` (yayındaki paket) içinde:
+`assets/release/base-deps.zip` (yayındaki paket) içinde:
 
 | Bulgu | Değer |
 |---|---|

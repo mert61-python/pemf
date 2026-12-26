@@ -8,8 +8,8 @@ YALNIZ izin listesiyle (ör. Y2'de `_internal/ai_hub/**` → `_internal/pemf_ai/
 Rust) baktığı sabit yolları da taşır (`baslatici_sozlesmesi`): biri tabanda yoksa ya da Rust kaynağında artık o yol yoksa KIRMIZI.
 
 KULLANIM
-    python tools/ci/paket_yol_tabani.py denetle --paket-dizini pemf-app-packages      # 0 = birebir · 1 = fark (EYLEM yazar)
-    python tools/ci/paket_yol_tabani.py guncelle --paket-dizini pemf-app-packages --kaynak "<commit / derleme notu>"
+    python tools/ci/paket_yol_tabani.py denetle --paket-dizini assets/release      # 0 = birebir · 1 = fark (EYLEM yazar)
+    python tools/ci/paket_yol_tabani.py guncelle --paket-dizini assets/release --kaynak "<commit / derleme notu>"
     python tools/ci/paket_yol_tabani.py modeller                                       # yalnız model zip tarifleri (zip gerekmez)
 
 Bağımlılık yok (stdlib). Taban yalnız `guncelle` ile ve BİLİNÇLİ yazılır (fark commit'te görünür). Kapılar:

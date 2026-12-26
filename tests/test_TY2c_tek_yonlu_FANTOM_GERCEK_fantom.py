@@ -59,7 +59,7 @@ def At(Kt):
 
 
 def _manifest():
-    with open(os.path.join(KOK, "release_assets", "ai_models_sha256.json"), encoding="utf-8") as fh:
+    with open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8") as fh:
         return json.load(fh)["dosyalar"]
 
 

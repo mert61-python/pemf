@@ -5,7 +5,7 @@
 Sahip şunu istedi: *"guii klasörü taşınabilir bir PEMF projesi olsun; makineye bir şey olursa
 git yedek olsun — build çıktıları lazım değil, kaynaklar lazım."*
 
-Ölçüldü: `release_assets/ai_models` altındaki 51 model dosyasından **40'ı** yayınlanmış
+Ölçüldü: `assets/models/ai_models` altındaki 51 model dosyasından **40'ı** yayınlanmış
 paketlerde yedekli (`home.zip` 8 + `vet.zip` 9 + `research.zip` 20 + çekirdek `base-deps` 3),
 ama **11'i hiçbir yerde yoktu** — bu makine ölse geri getirilemezlerdi. On biri de küçük
 (toplam 6 MB), yani git'in 100 MiB sert sınırının çok altında → depoya alındılar.
@@ -26,7 +26,7 @@ import capraz
 import pytest
 
 _KOK = Path(__file__).resolve().parent.parent
-_MODELLER = _KOK / "release_assets" / "ai_models"
+_MODELLER = _KOK / "assets" / "models" / "ai_models"
 
 #: Yayınlanmış paketlerde YEDEĞİ OLMAYAN, bu yüzden depoda DURMASI ŞART olan dosyalar.
 _DEPODA_DURMALI = (
@@ -58,7 +58,7 @@ def _izleniyor_mu(rel: str) -> bool:
     kuralları HİÇ değerlendirmez (`--no-index` olmadan) → `.gitignore` sonuna `*.onnx` eklemek ya da istisna satırını
     silmek bu kapıyı YEŞİL bırakıyordu; `git rm --cached` sonrası dosya diskte durduğu için yine yeşildi (ölçüldü)."""
     r = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", "--", f"release_assets/ai_models/{rel}"],
+        ["git", "ls-files", "--error-unmatch", "--", f"assets/models/ai_models/{rel}"],
         cwd=_KOK,
         capture_output=True,
     )
@@ -70,7 +70,7 @@ def _kural_disliyor_mu(rel: str) -> bool:
 
     ⚠️ 4-A inc. 4A-2.10: yalnız DEPONUN `.gitignore`'u sayılır — `.git/info/exclude` / `core.excludesFile` makineye özgüdür
     (kural yalnız oradaysa kapı yerelde yeşil, CI'da/başka makinede kırmızı ya da 857 MB'lık ağırlık `git add -A` ile girer)."""
-    return _gitignore_disliyor_mu(f"release_assets/ai_models/{rel}")
+    return _gitignore_disliyor_mu(f"assets/models/ai_models/{rel}")
 
 
 def _gitignore_disliyor_mu(yol: str) -> bool:
@@ -128,7 +128,7 @@ def test_KARSIT_KANIT_buyuk_agirliklar_depoya_ALINMAZ(rel):
     assert _kural_disliyor_mu(rel), f"{rel} .gitignore'da DISLANMIYOR — bir sonraki `git add -A` onu depoya alir"
     p = _MODELLER / rel
     # D5-F: eski düz pytest.skip — büyük ağırlık İZLENMEZ (Releases'te durur); ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa(f"release_assets/ai_models/{rel}")
+    capraz.atla_yoksa(f"assets/models/ai_models/{rel}")
     assert p.stat().st_size > _SERT_SINIR, f"{rel} artik kucuk — bu karsit-kanit guncellenmeli"
 
 

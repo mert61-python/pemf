@@ -102,14 +102,14 @@ if ($code -ne 0) { Die "gradle assembleRelease başarısız (exit $code)" }
 $apk = Join-Path $android "app\build\outputs\apk\release\app-release.apk"
 if (-not (Test-Path $apk)) { Die "APK üretilemedi: $apk" }
 
-# --- 3. İMZA DENETİMİ (tedarik zinciri) — release_assets'e KOPYALAMADAN ÖNCE ---------------------------------
+# --- 3. İMZA DENETİMİ (tedarik zinciri) — assets\release'e KOPYALAMADAN ÖNCE ---------------------------------
 # build.gradle, release keystore yapılandırılmamışsa DEBUG anahtara düşer ve uyarı basar; ancak
 # o uyari 2+ MB'lik gradle ciktisinin icinde kayboluyor. Debug keystore repoda commit'li ve
 # parolasi Android'in EVRENSEL varsayilani ('android'/'androiddebugkey') oldugundan, bu anahtarla
 # imzalanan bir APK'nin UZERINE ayni anahtarla imzalanmis SAHTE bir APK in-place kurulabilir ve
 # uygulama verisini (SecureStore'daki cihaz X-API-Key'i + Supabase oturumu) DEVRALIR.
 # 18K K5 · D3.25: denetim eskiden KOPYADAN SONRA koşuyordu ve yalnız 'hata'da duruyordu — debug imzalı APK (yalnız uyarı kutusu)
-# ya da apksigner yokken (yalnız uyarı) APK yayın adlarıyla (site + OTA'nın indirdiği) release_assets'te çıkış 0 ile KALIYORDU.
+# ya da apksigner yokken (yalnız uyarı) APK yayın adlarıyla (site + OTA'nın indirdiği) assets\release'te çıkış 0 ile KALIYORDU.
 # Artık gradle çıktısında doğrulanır; 'release' DIŞINDAKİ her sonuç (hata / debug / apksigner yok) → Die (çıkış 1), kopya YOK.
 #
 # YH D4 (D4B-INC §9 #10): `apksigner verify` HATASI (cikis kodu != 0: imzasiz / bozuk / sema uyusmaz APK) eskiden GORULMUYORDU —
@@ -131,12 +131,12 @@ function Test-ApkImzasi {
 $apksigner = Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools\*\apksigner.bat" -ErrorAction SilentlyContinue |
              Sort-Object FullName | Select-Object -Last 1
 if (-not $apksigner) {
-    Die "apksigner bulunamadi (Android SDK build-tools) - imza DOGRULANAMADI; APK release_assets'e KOPYALANMADI. Android SDK build-tools'u kurun ve yeniden derleyin."
+    Die "apksigner bulunamadi (Android SDK build-tools) - imza DOGRULANAMADI; APK assets\release'e KOPYALANMADI. Android SDK build-tools'u kurun ve yeniden derleyin."
 }
 $imza = Test-ApkImzasi -Apksigner $apksigner.FullName -Apk $apk
 if ($imza.durum -eq 'hata') {
     Write-Host $imza.cikti
-    Die "APK imza dogrulamasi BASARISIZ (apksigner cikis=$($imza.cikis)) - APK release_assets'e KOPYALANMADI; YAYINLAMAYIN."
+    Die "APK imza dogrulamasi BASARISIZ (apksigner cikis=$($imza.cikis)) - APK assets\release'e KOPYALANMADI; YAYINLAMAYIN."
 }
 if ($imza.durum -eq 'debug') {
     Write-Host ""
@@ -149,12 +149,12 @@ if ($imza.durum -eq 'debug') {
     Write-Host "#    storeFile=C:\\yol\\pemf-release.p12                     #" -ForegroundColor Yellow
     Write-Host "#    storePassword=...  keyAlias=pemf  keyPassword=...     #" -ForegroundColor Yellow
     Write-Host "############################################################" -ForegroundColor Red
-    Die "APK DEBUG keystore ile imzali - release_assets'e KOPYALANMADI. keystore.properties (ya da PEMF_KEYSTORE_FILE) ile yeniden derleyin."
+    Die "APK DEBUG keystore ile imzali - assets\release'e KOPYALANMADI. keystore.properties (ya da PEMF_KEYSTORE_FILE) ile yeniden derleyin."
 }
 Write-Host "[apk] Imza OK (release keystore): $($imza.dn)" -ForegroundColor Green
 
-# --- 4. APK'yı guii\release_assets'e geri getir (YALNIZ release imzası doğrulandıktan SONRA) ---
-$destDir = Join-Path $GuiRoot "release_assets"
+# --- 4. APK'yı guii\assets\release'e geri getir (YALNIZ release imzası doğrulandıktan SONRA) ---
+$destDir = Join-Path $GuiRoot "assets\release"
 if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir | Out-Null }
 $dest = Join-Path $destDir "PEMF_Vet_Mobil.apk"
 Copy-Item $apk $dest -Force

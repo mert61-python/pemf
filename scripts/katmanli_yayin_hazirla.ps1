@@ -10,7 +10,7 @@
 # Kapı: tests/test_katmanli_yayin_Y30_SUITI_once_kosar_4A_devir4.py
 #
 # KULLANIM (depo kökünden ya da herhangi bir yerden):
-#   pwsh -File scripts\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,pemf-app-packages,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
+#   pwsh -File scripts\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets\release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
 #   ⚠️ İki nokta (`-ManifestArgs:"…"`) ŞART: değer `--` ile başladığı için `pwsh -File` onu yeni bir parametre adı sanar.
 # Denetim / sandbox kancaları (yayın makinesinde KULLANILMAZ): -PytestOnek, -Hedef (yayin_oncesi_suit.ps1'e aynen geçer).
 # ⚠️ 4B-3.4: kancalar Y30'u daraltır ya da TÜMDEN atlar (ölçüldü: no-op -PytestOnek ile hiç test koşmadan manifest yazıldı) →
@@ -67,7 +67,7 @@ if ($kancaVar) {
 # --- 0c) istem 64 OF1 f (Y322 · Y80 · Y321): KART TUTARLILIĞI — kuralın yayınlanan istemci için istediği en düşük kart sürümü ≤
 # `firmware.stm32` sürümü (değilse sahadaki her makine istemciyi GERİ ALIR, Y16) · girdi pin / sha / banner · base-deps'te paketteki
 # yakıcı. Aynı ön denetim listesi (scripts/ci_sozlesmesi.json `on_denetim`). Ağ YOK; denetim kancası kipinde CI kapısı gibi damgalanır.
-$kartSurum = ''; $kartPaket = Join-Path $kok 'pemf-app-packages'
+$kartSurum = ''; $kartPaket = Join-Path $kok 'assets\release'
 for ($i = 0; $i -lt $ManifestArgs.Count - 1; $i++) {
   if ($ManifestArgs[$i] -eq '--version') { $kartSurum = $ManifestArgs[$i + 1] }
   if ($ManifestArgs[$i] -eq '--dir') { $kartPaket = $ManifestArgs[$i + 1] }

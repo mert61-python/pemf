@@ -318,10 +318,10 @@ def test_veri_koku_agda_dongu_disi_SORGU_BaseException_ile_duserse_None_karsit_y
 
 
 def test_favicon_KAYNAK_AGACINDAKI_tek_ikon_dosyasini_doner(yerel):
-    """kaynak ağacı → 200, `image/x-icon`, gövde = pemf_gui/resources/icons/pemf_heart_emf_icon.ico baytları."""
+    """kaynak ağacı → 200, `image/x-icon`, gövde = assets/brand/icons/pemf_heart_emf_icon.ico baytları."""
     from utils.path_utils import kaynak_kokunu_bul
 
-    ico = kaynak_kokunu_bul(sr.__file__) / "pemf_gui" / "resources" / "icons" / "pemf_heart_emf_icon.ico"
+    ico = kaynak_kokunu_bul(sr.__file__) / "assets" / "brand" / "icons" / "pemf_heart_emf_icon.ico"
     r = yerel.get("/favicon.ico")
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("image/x-icon")
@@ -335,7 +335,7 @@ def _donmus(monkeypatch, meipass, exe_dizini):
 
 
 def _ikon(kok_dizin, veri):
-    p = kok_dizin / "pemf_gui" / "resources" / "icons"
+    p = kok_dizin / "assets" / "brand" / "icons"
     p.mkdir(parents=True)
     (p / "pemf_heart_emf_icon.ico").write_bytes(veri)
 
@@ -360,7 +360,7 @@ def test_favicon_ERISILEMEYEN_aday_atlanir_hicbiri_yoksa_204(tmp_path, monkeypat
     exe.mkdir()
     _ikon(mei, b"MEI-IKON")
     _donmus(monkeypatch, mei, exe)
-    hedef = mei / "pemf_gui" / "resources" / "icons" / "pemf_heart_emf_icon.ico"
+    hedef = mei / "assets" / "brand" / "icons" / "pemf_heart_emf_icon.ico"
     orj = pathlib.Path.exists
     denenen = []
 

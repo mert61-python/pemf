@@ -17,7 +17,7 @@
           kaynak paketler --no-build-isolation ile onunla derlenir). Paketle `--no-index`.
         4 npm ci: apps\ui (--legacy-peer-deps) · apps\web · dema-terapi-simülatörü (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
-        6 Modeller: -ModelKaynagi <dizin> (release_assets\ai_models kopyası) ya da internetle scripts\restore_assets.ps1
+        6 Modeller: -ModelKaynagi <dizin> (assets\models\ai_models kopyası) ya da internetle scripts\restore_assets.ps1
         7 git: pre-commit kancası · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · bin\nssm
         8 Doğrulama tablosu: Python sürümü · pip check · kilit ↔ kurulu (eksik / sürüm farkı KIRMIZI) · kilit kuralları · npm · cargo ·
           model SHA · Cython başlıkları
@@ -292,9 +292,9 @@ function CargoKur([string]$PaketDizini) {
 
 # ---------------------------------------------------------------- 6. modeller
 function ModelKur {
-    Adim "6) AI modelleri (release_assets\ai_models)"
+    Adim "6) AI modelleri (assets\models\ai_models)"
     if ($ModelAtla) { Satir 'modeller' 'ATLANDI' '-ModelAtla'; return }
-    $hedef = Join-Path $Depo 'release_assets\ai_models'
+    $hedef = Join-Path $Depo 'assets\models\ai_models'
     if ($ModelKaynagi) {
         $rb = Cikti 'robocopy' @($ModelKaynagi, $hedef, '/E', '/XC', '/XN', '/XO', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/R:1', '/W:1')
         if ($rb.Rc -ge 8) { Satir 'modeller' 'KIRMIZI' "robocopy çıkış $($rb.Rc)"; return }
@@ -349,7 +349,7 @@ function Dogrula {
         else { Satir 'cargo crate''leri' 'KIRMIZI' 'eksik crate (çevrimdışı). EYLEM: internetle `cargo fetch --locked` ya da -Kaynak -Cevrimdisi' }
     }
     Push-Location $Depo
-    try { $m = Cikti $Py @('-I', 'scripts\model_butunluk.py', '--dogrula', 'release_assets\ai_models') } finally { Pop-Location }
+    try { $m = Cikti $Py @('-I', 'scripts\model_butunluk.py', '--dogrula', 'assets\models\ai_models') } finally { Pop-Location }
     if ($m.Rc -eq 0) { Satir 'model SHA' 'TAMAM' (Son $m.Metin 1) }
     elseif ($ModelAtla) { Satir 'model SHA' 'UYARI' 'modeller kurulmadı (-ModelAtla)' }
     else { Satir 'model SHA' 'KIRMIZI' (Son $m.Metin 2) }

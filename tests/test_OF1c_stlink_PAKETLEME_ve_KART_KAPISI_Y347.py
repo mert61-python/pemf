@@ -122,7 +122,7 @@ def test_KRITIK_OF1c_sozlesme_paketleme_ile_URUN_ayni_yolu_konusur():
 
 
 def test_OF1c_stlink_ikilileri_DEPOYA_girmez():
-    r = subprocess.run(["git", "-C", str(KOK), "ls-files", "release_assets/stlink"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(KOK), "ls-files", "assets/release/stlink"], capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout.strip() == "", r.stdout
 
 

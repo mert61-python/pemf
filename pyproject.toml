@@ -80,7 +80,7 @@ line-length = 120
 # yazmak YETMEZ — 2026-08-18'de tam bunu yaptım ve CI `lint` işi kırmızı döndü (ca280ea):
 # yerelde commit geçti, CI'da 10 hata. Yeni bir muafiyet gerekiyorsa ÖNCE buraya.
 extend-exclude = [
-    "ai_hub", "dist", "build", "builds", "buildPEMF", "release_assets",
+    "ai_hub", "dist", "build", "builds", "buildPEMF", "assets/models",
     "dema-terapi-simülatörü", "web_static", "website", "templates",
     "frontend", "mobile", "bin", "data", "firmware", "lattekurulum",
     "__pycache__", ".pytest_cache",
@@ -116,7 +116,7 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 # Isaretler (marker): kayitli olmayan marker PytestUnknownMarkWarning verir ve `-m` ile
-# secilemez. `entegrasyon` = agir/gercek-model testleri (release_assets agirliklari sart;
+# secilemez. `entegrasyon` = agir/gercek-model testleri (assets/models agirliklari sart;
 # yoksa tests/capraz.py ile ATLANIR). CI'da agirlik agaci olmadigi icin bu testler atlanir;
 # yerel tam suitte PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 atlamayi HATAYA cevirir.
 markers = [

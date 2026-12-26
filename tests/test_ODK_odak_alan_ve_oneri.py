@@ -429,7 +429,7 @@ def test_KRITIK_YEREL_alan_noktasi_EGITIMLE_ayni():
 
 def test_YAPISAL_URUN_MODELLERI_kalibrasyon_kimligi_ve_AI_MODEL_KATMANINDA(K):
     """ONNX modelleri (A4 dışa aktarımı) örnek kalibrasyonla AYNI kimlikte; Y282: dosyalar AI MODEL KATMANINDAN çözülür
-    (`release_assets/ai_models/ai_hub/odak/veri/`), depodaki `VERI_DIZINI`de YOK (yalnız üst veri)."""
+    (`assets/models/ai_models/ai_hub/odak/veri/`), depodaki `VERI_DIZINI`de YOK (yalnız üst veri)."""
     from ai_hub.odak.alan import ALAN_TABLOSU, VERI_DIZINI, kalibrasyon_kimligi, model_katmani_yolu
     from ai_hub.odak.model import KIPLER, model_al
 

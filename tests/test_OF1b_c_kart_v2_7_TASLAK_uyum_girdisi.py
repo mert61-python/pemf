@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""OF1b c (istem 64) · Y322 — kart yazılımı DDS v2.7'nin uyum varlığı TASLAĞI (`pemf-app-packages/firmware_uyum_v2.7_taslak.json`).
+"""OF1b c (istem 64) · Y322 — kart yazılımı DDS v2.7'nin uyum varlığı TASLAĞI (`assets/release/firmware_uyum_v2.7_taslak.json`).
 
 Taslak canlı kaynağın (`firmware_uyum.json`) biçimiyle BİREBİR; yalnız `firmware.stm32` 2.7 (ikili `DENETIM\\ZINCIR\\firmware\\
 pemf-stm32-DDS-v2.7.bin`, sha256 / boyut ondan). BU zincirde kural YÜKSELTİLMEZ (sahip kararı): taslağın kuralı canlıyla AYNI olmalı.
@@ -27,8 +27,8 @@ from test_OF1f_kart_TUTARLILIK_kapisi_Y322 import (  # noqa: F401 — paket: ger
 )
 
 KOK = Path(__file__).resolve().parents[1]
-TASLAK = KOK / "pemf-app-packages" / "firmware_uyum_v2.7_taslak.json"
-CANLI = KOK / "pemf-app-packages" / "firmware_uyum.json"
+TASLAK = KOK / "assets" / "release" / "firmware_uyum_v2.7_taslak.json"
+CANLI = KOK / "assets" / "release" / "firmware_uyum.json"
 PIN = "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/"
 
 

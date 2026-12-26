@@ -53,4 +53,4 @@ npx @tauri-apps/cli build         # cargo + NSIS
 - Sürüm bump: `Cargo.toml` **ve** `tauri.conf.json` AYNI olmalı.
 
 ---
-İlgili: [BUILD.md §3](../BUILD.md) · [launcher sözleşmesi](../docs/LAUNCHER_SPEC.md) · [pemf-app-packages/ (manifest)](../pemf-app-packages/README.md)
+İlgili: [BUILD.md §3](../BUILD.md) · [launcher sözleşmesi](../docs/LAUNCHER_SPEC.md) · [assets/release/ (manifest)](../assets/release/README.md)

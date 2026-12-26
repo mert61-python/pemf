@@ -19,7 +19,7 @@ KALICI kilitleniyor, bozuk bir yayin geri cekilemiyordu. Client artik "bu platfo
 paket yok" deyip DURUR — sessizce kilitli cihaz kurmaktansa ACIK HATA.
 
 OLCULDU (2026-09-17):
-  · `pemf-app-packages/manifest.json` -> `runtimes: []`, `layers` yalniz `win-x64`
+  · `assets/release/manifest.json` -> `runtimes: []`, `layers` yalniz `win-x64`
   · `pemf-update` deposunun ALTI release'inin hicbirinde Linux varligi yok (0/6)
   · `linux-backend.yml` -> `permissions: contents: read` + yalniz `upload-artifact`,
     yani release'e YAZAMAZ; "workflow'u bir kez kostur" cozumu de yanlisti
@@ -43,7 +43,7 @@ KOK = Path(__file__).resolve().parents[1]
 _SPEC = KOK / "docs" / "LAUNCHER_SPEC.md"
 _DENETIM = KOK / "docs" / "DEPO-DENETIMI-2026-09-15.md"
 _MANIFEST_RS = KOK / "launcher" / "core" / "src" / "manifest.rs"
-_YEREL_MANIFEST = KOK / "pemf-app-packages" / "manifest.json"
+_YEREL_MANIFEST = KOK / "assets" / "release" / "manifest.json"
 
 
 def _rust_kod(p: Path) -> str:

@@ -5,7 +5,7 @@ hesap): CST `bobin1..7_ekutu.txt` (LF 100 Hz) B tablosuyla aynı küresel faz + 
 kısmı — 12-11 ölçüldü: gerçel kısım enerjinin < %0,2'si (saf Faraday). E(t) = Σ_c Ê_c · i_c′(t) / ω_CST; i_c(t) B ile AYNI genlik (ölçülen B
 kalibrasyonu) / RL dalga biçimi / Y280 hizası. E DOĞRUDAN ÖLÇÜLMEDİ → arayüz "hesaplanan" der. Analiz bağlamında (ODAK dışı) vekil yol AYNEN
 ("yaklaşık"). E tablosu yoksa yalnız gösterim eksik kalır — sürüş ENGELLENMEZ (doz denetimi B ile).
-Tablo AI MODEL KATMANINDA (Y282: `release_assets/ai_models/ai_hub/odak/veri/e_tablosu.npz`, açık depoda YOK, takipli manifestte)."""
+Tablo AI MODEL KATMANINDA (Y282: `assets/models/ai_models/ai_hub/odak/veri/e_tablosu.npz`, açık depoda YOK, takipli manifestte)."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def test_YAPISAL_E_tablosu_AI_MODEL_KATMANINDA_izgara_B_ile_AYNI_manifestte():
     et, bt = e_tablosu(), alan_tablosu()
     assert np.allclose(et["kok"], bt["kok"]) and et["adim"] == bt["adim"] and np.array_equal(et["boyut"], bt["boyut"])
     assert et["f_cst_hz"] == 100.0 and et["E"].shape == bt["B"].shape
-    man = json.load(open(os.path.join(KOK, "release_assets", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
+    man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     rel = f"ai_hub/odak/veri/{E_TABLOSU}"
     assert rel in man and md._dosya_ozeti(md.Path(yol)) == man[rel]["sha256"]
 

@@ -2,7 +2,7 @@
 """AII-3.13 — eski gerçek-model XAI testlerinin atlama koşulu ürünün model kökünü (`PEMF_AI_MODELS_DIR`) görür ve 4-A SKIP→FAIL'e uyar.
 
 ÖLÇÜLDÜ (A3, 2026-10-12, `_inceleme/kayit/k5_skip_*.txt`): `test_ckd_xai.py` (8), `test_gradient_xai_ses_termal.py` (3) ve
-`test_xai_faz2_kuyruk.py` (4) gerçek-model testleri atlama koşulunu `KOK/release_assets/...` ya da modül dizinine bağlıyor → ağırlık
+`test_xai_faz2_kuyruk.py` (4) gerçek-model testleri atlama koşulunu `KOK/assets/models/...` ya da modül dizinine bağlıyor → ağırlık
 `PEMF_AI_MODELS_DIR`'dan VERİLDİĞİNDE ve `PEMF_GOLDEN_REQUIRED=1` iken bile 15'i de ATLANIYOR (ağırlıklı + golden: 66 geçti / 15 atlandı;
 ağırlıksız + golden: AI-1'in 13 testi HATA, bu 15'i yine atlandı). Klon / CI koşularının hiçbirinde koşmuyorlar (kalıcı kör nokta).
 Kapı: model kökü verildiğinde bu dosyaların atlama koşulu "var" der; golden kipte atlamaz.
@@ -41,7 +41,7 @@ def _kosul(modul: str, isaret: str) -> bool:
 
 def test_KRITIK_termal_ses_gercek_PT_testleri_MODEL_KOKUNU_gorur(agirlik_var):
     assert _kosul("test_gradient_xai_ses_termal", "gercek_pt_gerekir") is False, (
-        "test_gradient_xai_ses_termal: ağırlık PEMF_AI_MODELS_DIR'da VAR ama gerçek-PT testleri ATLANIYOR (KOK/release_assets'e bağlı)"
+        "test_gradient_xai_ses_termal: ağırlık PEMF_AI_MODELS_DIR'da VAR ama gerçek-PT testleri ATLANIYOR (KOK/assets/models'e bağlı)"
     )
 
 

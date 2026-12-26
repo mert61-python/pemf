@@ -3,7 +3,7 @@
 """Yara Kapanma (Scratch) — GERÇEK 872MB CPN modeliyle uçtan-uca doğrulama.
 
 Plan §6 "gerçek model" satırı: cell/ teslimi (2026-08-26 23:12, cell.zip) +
-release_assets PT + celldetection==0.4.9 kuruluysa koşar; CI'da (hiçbiri yok)
+assets/models PT + celldetection==0.4.9 kuruluysa koşar; CI'da (hiçbiri yok)
 sessizce atlanır. Referanslar sahibin paketinden (Linux/GPU ortamı) — bu yüzden
 TOLERANSLI: hücre ±%2, kapanma ±0.5 puan, ort. gap ±%5 (plan v2 bulgu 18:
 birebir-eşitlik farklı donanımda kırılgandır).
@@ -35,7 +35,7 @@ if importlib.util.find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn") is Non
 
 import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m  # noqa: E402
 
-# PT: modül dizini → pt_coz (release_assets) — yoksa atla (sessiz değil, sebepli)
+# PT: modül dizini → pt_coz (assets/models) — yoksa atla (sessiz değil, sebepli)
 try:
     if not m.DEFAULT_MODEL.exists():
         from ai_hub.xai_utils.pt_yolu import pt_coz

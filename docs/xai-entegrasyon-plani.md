@@ -3,7 +3,7 @@
 > **DURUM (2026-08-26): FAZ 1 ✅ + FAZ 2 ÇEKİRDEĞİ ✅** — Faz 1 kalem 1-6 (commit 762e8be→4ab9872,
 > +de0726a CKD-CI uyarlaması). **Faz 2 (896bed8+d6414c9):** ses+termal Grad-CAM ısı haritaları —
 > `explain=true` → `xai_image_base64`; weights_only=True; tek-iş kilidi; sessizlik kapısı XAI'den
-> önce; PT ikizleri release_assets'te (21+15MB, downloader yerel çözer); grad-cam 1.5.7 + timm
+> önce; PT ikizleri assets/models'te (21+15MB, downloader yerel çözer); grad-cam 1.5.7 + timm
 > 1.0.28 dört yüzeyde (⚠️ çift-cv2 tuzağı notlu); UI opt-in "🔍 Isı haritası" anahtarı (termal+ses,
 > canlı döngüye asla). Backend süit 1827, frontend 578/578.
 > **GÜNCELLEME (2026-08-26 gece — 6-denetçili eksik-denetimi, tam teslim `Desktop\entegre` ile):**
@@ -121,7 +121,7 @@ ai_hub/
 | # | Konu | KARAR |
 |---|---|---|
 | 1 | Kapsam | **Klinik önce** (Faz 1: EM + cat_disease + AI Pro güven dökümü), araştırma Faz 2+ |
-| 2 | PT ağırlık dağıtımı | **Klinik makinelerde DE kullanılabilir** — mekanizma: `release_assets/ai_models` + model_downloader (ilk kullanımda iner, tıpkı bugünkü 858MB histopat ONNX gibi → OTA katmanları BÜYÜMEZ) + ai_service /models mount. CPU'da gradient-XAI 10-30 sn → **async "açıklama hazırlanıyor" UI deseni zorunlu**; GPU'lu kurulumda :8100'den 200-500 ms |
+| 2 | PT ağırlık dağıtımı | **Klinik makinelerde DE kullanılabilir** — mekanizma: `assets/models/ai_models` + model_downloader (ilk kullanımda iner, tıpkı bugünkü 858MB histopat ONNX gibi → OTA katmanları BÜYÜMEZ) + ai_service /models mount. CPU'da gradient-XAI 10-30 sn → **async "açıklama hazırlanıyor" UI deseni zorunlu**; GPU'lu kurulumda :8100'den 200-500 ms |
 | 3 | Kalıcılık | **(b) Anlık gösterim** — görsel kaydedilmez (bugünkü overlay davranışı); top-özellik METNİ `result_detail`e (şifreli) yazılır. KVKK'da yeni yüzey yok |
 | 4 | AGPL / CT-XAI | **ONAY** — araştırma fazında EigenCAM eklenir (mevcut AGPL kararının devamı; ultralytics zaten kullanımda). yolov8s.pt (21,5MB) dağıtılır |
 | 5 | Büyük kalemler | Histopat 859MB PT: **klinik makinelerde de** (karar #2 mekanizmasıyla ilk kullanımda iner). paper_dilek_hoca: ~~ATLANDI~~ → **2026-08-26 gece ENTEGRE EDİLDİ** (bkz. `docs/scratch-entegrasyon-plani.md` — closure metrikli yeni teslimle sahip kararı tazelendi). cat_llm: kapsam dışı |
@@ -160,7 +160,7 @@ ai_hub/
 ## 5. Faz 2 — GPU Mikroservis Gradient-XAI (:8100)
 
 - `requirements-ai.txt` += `grad-cam`, `shap`, `captum`, `timm` (cu128/torch 2.7.1 ile uyum testi).
-- PT ağırlıkları /models mount'una: EfficientNet_Lite0.pt (15MB) + GhostNetV2.pt (21MB) + yolov8s.pt (22,5MB, AGPL kararına bağlı) — release_assets/ai_models tek-kaynağına eklenir, model_downloader manifest'i güncellenir.
+- PT ağırlıkları /models mount'una: EfficientNet_Lite0.pt (15MB) + GhostNetV2.pt (21MB) + yolov8s.pt (22,5MB, AGPL kararına bağlı) — assets/models/ai_models tek-kaynağına eklenir, model_downloader manifest'i güncellenir.
 - Yeni `/explain/<modul>` uçları REGISTRY deseniyle; **kapılar utils ortak modülünden** (sessizlik kapısı ARKASINDA — sessiz kayda duygu ısı-haritası üretilmemeli; modalite kapıları aynen).
 - Tek-iş XAI kuyruğu (semaphore=1/model) + grad-enabled ayrı forward yolu (mevcut inference no_grad ise) + `GradCAMExplainer`/`YoloEigenCAM`'in model mutasyonu (eval, device taşıma, kalıcı hook) nedeniyle **XAI için ayrı model instance** cache'i.
 - cat_sound XAI'si: guii'nin `weights_only=True` + backend sessizlik kapısı korunarak; `--xai`nin "runtime'ı pt'ye zorla" davranışı yalnız XAI-yolu instance'ında.
@@ -184,7 +184,7 @@ ai_hub/
 - renal_histopath ensemble HiRes-CAM + disagreement haritası (859MB PT — yalnız ai_service; disagreement klinik "model kararsızlığı" göstergesi olarak değerli).
 - human_kidney_ct EigenCAM — **ONAYLI** (Faz 0 karar #4).
 - renal histopat PT — **klinik makinelerde de** (karar #2/#5 mekanizması: downloader ile ilk kullanımda iner).
-- paper_dilek_hoca: ~~ATLANDI~~ → **ENTEGRE (2026-08-26 gece, ayrı plan: `docs/scratch-entegrasyon-plani.md`)** — closure metrikli yeni teslim sahip kararını tazeledi; 872MB PT release_assets'te, cell/ paketi ✅ teslim alındı (2026-08-26) — `ai_hub/inference_paper_dilek_hoca/cell/`.
+- paper_dilek_hoca: ~~ATLANDI~~ → **ENTEGRE (2026-08-26 gece, ayrı plan: `docs/scratch-entegrasyon-plani.md`)** — closure metrikli yeni teslim sahip kararını tazeledi; 872MB PT assets/models'te, cell/ paketi ✅ teslim alındı (2026-08-26) — `ai_hub/inference_paper_dilek_hoca/cell/`.
 - cat_llm: kapsam dışı (Ollama daemon dağıtım modeline yabancı).
 
 ---

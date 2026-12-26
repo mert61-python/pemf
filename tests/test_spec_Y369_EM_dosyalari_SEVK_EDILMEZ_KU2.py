@@ -3,7 +3,7 @@
 
 Ölçüldü (KU2 derleme dumanı, 04-12): EM kodu ve profil tarifi kalktıktan sonra spec, modül dizinindeki git dışı EM ölçekleyicilerini
 (`ai_hub/inference_em_petri/scaler_*.pkl` ×3) "küçük model dosyası" diye app katmanına gömüyordu → `base-app.zip` EM taşırdı. Profil
-tarifinden çıkan küçük EM dosyaları (`release_assets/ai_models/ai_hub/em_*`) D4.27 döngüsüne de düşer, gömülü `ai_models`'a da girer.
+tarifinden çıkan küçük EM dosyaları (`assets/models/ai_models/ai_hub/em_*`) D4.27 döngüsüne de düşer, gömülü `ai_models`'a da girer.
 Süzgecin tek kaynağı `make_model_zip.PAKET_DISI`'nin Y369 kayıtları (KU2b'de blok silinince süzgeç boşalır).
 
 Ölçüm: spec PyInstaller OLMADAN, D4.27 testinin KENDİ sürücüsüyle, GEÇİCİ AYNA proje kökünde (gerçek depo ağacına yazılmaz).
@@ -28,7 +28,7 @@ from paket_sozlesmesi_aynasi import sozlesme_aynasi  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 
-_RA_EM = "ai_hub/em_kedi/scaler_X.pkl"  # release_assets'teki küçük EM dosyası (app katmanı + gömülü ai_models yolu)
+_RA_EM = "ai_hub/em_kedi/scaler_X.pkl"  # assets/models'teki küçük EM dosyası (app katmanı + gömülü ai_models yolu)
 _MODUL_EM = "ai_hub/inference_em_petri/scaler_X.pkl"  # modül yanındaki git dışı EM ölçekleyicisi (ölçülen sızıntı)
 _KONTROL = (
     "ai_hub/inference_ornek_y369/olcek.pkl"  # hiçbir pakette olmayan EM DIŞI küçük dosya → app katmanına GÖMÜLMELİ
@@ -46,8 +46,8 @@ def _ayna(tmp: Path, suzgec_bos: bool = False) -> Path:
         metin = spec.read_text(encoding="utf-8")
         assert metin.count(_SUZGEC) == 1, "Y369 süzgeç satırı spec'te bulunamadı (test düzeneği bayat)"
         spec.write_text(metin.replace(_SUZGEC, "_Y369_SEVK_DISI = set()"), encoding="utf-8")
-    ra = kok / "release_assets" / "ai_models"
-    for rel, icerik in ((_RA_EM, b"EM-release_assets"), (_KONTROL, b"KONTROL-release_assets")):
+    ra = kok / "assets" / "models" / "ai_models"
+    for rel, icerik in ((_RA_EM, b"EM-assets_models"), (_KONTROL, b"KONTROL-assets_models")):
         (ra / rel).parent.mkdir(parents=True, exist_ok=True)
         (ra / rel).write_bytes(icerik)
     (kok / _MODUL_EM).parent.mkdir(parents=True)
@@ -56,7 +56,9 @@ def _ayna(tmp: Path, suzgec_bos: bool = False) -> Path:
     (kok / _KONTROL).parent.mkdir(parents=True)
     (kok / _KONTROL).parent.joinpath("infer.py").write_text("# ornek\n", encoding="utf-8")
     shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
-    shutil.copy2(KOK / "release_assets" / "ai_models_sha256.json", kok / "release_assets" / "ai_models_sha256.json")
+    shutil.copy2(
+        KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"
+    )
     # C0: spec paket içi yolları tek tablodan okur ve izlenen zorunlu girdi yoksa DURUR → ayna sözleşmeyi de taşır.
     return sozlesme_aynasi(kok)
 
@@ -97,14 +99,14 @@ def test_on_kosul_test_yollari_PAKET_DISI_Y369_kaydinda():
 def test_KRITIK_Y369_EM_dosyalari_app_katmanina_modul_dizinine_ve_gomulu_ai_models_a_GIRMEZ(tmp_path):
     datas = _datas(tmp_path, _ayna(tmp_path))
     kaynaklar = {s for s, _d in datas}
-    assert "release_assets/ai_models/" + _RA_EM not in kaynaklar, (
-        "release_assets EM dosyası sevk ağacına girdi (app / ai_models)"
+    assert "assets/models/ai_models/" + _RA_EM not in kaynaklar, (
+        "assets/models EM dosyası sevk ağacına girdi (app / ai_models)"
     )
     assert _MODUL_EM not in kaynaklar, (
         "modül yanındaki EM ölçekleyicisi app katmanına girdi (KU2 derleme dumanında ölçülen)"
     )
     # KARŞIT (aynı koşu): EM dışı küçük dosya hem app katmanına hem gömülü ai_models'a gider; EM paketinin .py'si kalır
-    hedefler = {d for s, d in datas if s == "release_assets/ai_models/" + _KONTROL}
+    hedefler = {d for s, d in datas if s == "assets/models/ai_models/" + _KONTROL}
     assert hedefler == {"ai_hub/inference_ornek_y369", "ai_models/ai_hub/inference_ornek_y369"}, hedefler
     assert "ai_hub/inference_em_petri/__init__.py" in kaynaklar
 
@@ -113,4 +115,4 @@ def test_KARSIT_suzgec_bosken_ayni_EM_dosyalari_GOMULUR(tmp_path):
     """Süzgeç (tek satır) boş kümeye çevrilince ölçülen sızıntı geri gelir → kapı süzgecin kendisini ölçüyor."""
     kaynaklar = {s for s, _d in _datas(tmp_path, _ayna(tmp_path, suzgec_bos=True))}
     assert _MODUL_EM in kaynaklar
-    assert "release_assets/ai_models/" + _RA_EM in kaynaklar
+    assert "assets/models/ai_models/" + _RA_EM in kaynaklar

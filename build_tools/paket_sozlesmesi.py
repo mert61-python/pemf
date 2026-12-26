@@ -53,7 +53,7 @@ ILERI_KORUMALI_PAKET: str = PY.ILERI_KORUMALI_PAKET
 # Kaynak ağacında korumalı paketin dizini (depo köküne göre). C planında `backend/ai/src/pemf_ai`'ye taşınır; paket hedefi bu değerden
 # TÜRETİLMEZ (eskiden `os.path.relpath(root, project_path)` idi → kaynak taşınınca `_internal` yolu sessizce değişirdi).
 KORUMALI_KAYNAK = "ai_hub"
-# Model DÜZENİ ad alanı (`release_assets/ai_models/ai_hub/<modül>/…`, profil zipleri, `ai_models_sha256.json` anahtarları, D4.27 / Y369
+# Model DÜZENİ ad alanı (`assets/models/ai_models/ai_hub/<modül>/…`, profil zipleri, `ai_models_sha256.json` anahtarları, D4.27 / Y369
 # tabloları). Kod paketinin adı değil VERİ ad alanıdır: Y2'de `KORUMALI_PAKET` `pemf_ai` olurken bu DEĞİŞMEZ (PLAN-C §b tablo #6).
 MODEL_DUZENI_ONEKI = "ai_hub"
 
@@ -69,6 +69,9 @@ ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (
     ("VERSION", "."),
     ("frontend_version.json", "."),
 )
+# EXE simgesinin kaynağı (git'te izlenir; pakete DOSYA olarak girmez, EXE'nin içine gömülür). Yoksa PyInstaller öntanımlı simgeyle
+# SESSİZCE derlerdi (`icon=None`) → zorunlu girdiler gibi derlemeyi durdurur (C4, istem 91).
+EXE_SIMGESI = "assets/brand/icons/pemf_heart_emf_icon.ico"
 # ÜRETİLEN / dış girdiler (git DIŞI: web dışa aktarımı, DEMA derlemesi, elle eklenen cloudflared). Kaynak-yalnız worktree'de ve CI'da
 # yoktur → spec DURDURMAZ, adını basar; yayın paketinde yoklukları paket yol tabanında KIRMIZI (app / deps yol listesi birebir değil).
 URETILEN_GIRDILER: tuple[tuple[str, str], ...] = (
@@ -87,7 +90,8 @@ def kaynak(kok: str | os.PathLike, rel: str) -> str:
 
 def zorunlu_eksikler(kok: str | os.PathLike) -> list[str]:
     """İzlenen zorunlu girdilerden kaynakta OLMAYANLAR (boş liste = tamam)."""
-    return [rel for rel, _hedef in ZORUNLU_GIRDILER if not os.path.exists(kaynak(kok, rel))]
+    girdiler = [rel for rel, _hedef in ZORUNLU_GIRDILER] + [EXE_SIMGESI]
+    return [rel for rel in girdiler if not os.path.exists(kaynak(kok, rel))]
 
 
 def uretilen_eksikler(kok: str | os.PathLike) -> list[str]:

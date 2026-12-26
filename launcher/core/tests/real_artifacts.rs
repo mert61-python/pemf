@@ -83,7 +83,8 @@ fn uretilen_manifest_launcher_tarafindan_okunur() {
     // o dosya zaten make_manifest.py çıktısıdır, dolayısıyla sözleşmeyi gerçekten sınar.
     let path = std::env::var("PEMF_MANIFEST_FILE").unwrap_or_else(|_| {
         repo_root()
-            .join("pemf-app-packages")
+            .join("assets")
+            .join("release")
             .join("manifest.json")
             .to_string_lossy()
             .into_owned()

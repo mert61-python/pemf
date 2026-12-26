@@ -15,7 +15,7 @@ olmadan dorduncusu kacinilmazdi.
 
   1. `requirements.txt` — SEVK EDILEN calisma-zamani bagimliliklari. Bu liste HER ZAMAN
      okunabilir (temiz checkout, CI dahil) ve dagitilan seyin BEYANIDIR.
-  2. `pemf-app-packages/base-deps.zip` icindeki `dist-info/METADATA` — gercek lisans
+  2. `assets/release/base-deps.zip` icindeki `dist-info/METADATA` — gercek lisans
      METINLERI. Yalniz paket varsa okunur.
 
 ⚠️ NEDEN TEK BASINA (2) YETMEZ: PyInstaller cogu paketin metadata'sini AYIKLAR. Olculdu
@@ -38,7 +38,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 _REQ = KOK / "requirements.txt"
-_PAKET = KOK / "pemf-app-packages" / "base-deps.zip"
+_PAKET = KOK / "assets" / "release" / "base-deps.zip"
 _HEDEF = KOK / "THIRD_PARTY_LICENSES.md"
 
 _BASLIK_SONU = "## Dağıtılan pakette tespit edilen bileşenler"
@@ -708,7 +708,7 @@ def main() -> int:
         f"{_BASLIK_SONU}\n\n"
         "Aşağıdaki liste **üretilmiştir** (`scripts/lisans_envanteri_uret.py`); elle\n"
         "düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı\n"
-        "bağımlılıkları) + `pemf-app-packages/base-deps.zip` içindeki `dist-info/METADATA`.\n\n"
+        "bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.\n\n"
         "⚠️ PyInstaller çoğu paketin metadata'sını ayıkladığı için sürüm/lisans alanları\n"
         "pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.\n\n"
         + _tablo(satirlar)

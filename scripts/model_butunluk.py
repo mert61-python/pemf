@@ -4,10 +4,10 @@
 
 ⚠️ NEDEN GEREKLİ
 ================
-Ağırlıklar TEK kaynakta durur (`release_assets/ai_models`, bkz. bellek `pemf-model-single-source`)
+Ağırlıklar TEK kaynakta durur (`assets/models/ai_models`, bkz. bellek `pemf-model-single-source`)
 ama sahaya **kopyalanarak** gider:
-    release_assets/ai_models  →  %LOCALAPPDATA%\\PEMF Vet Client\\ai_models
-    release_assets/ai_models  →  <EXE>/_internal/ai_models
+    assets/models/ai_models  →  %LOCALAPPDATA%\\PEMF Vet Client\\ai_models
+    assets/models/ai_models  →  <EXE>/_internal/ai_models
 
 Kopya yolu sessizdir: yarım inen bir zip, bozulan bir sektör ya da elle değiştirilmiş bir
 ağırlık **hata vermez** — model yüklenir ve YANLIŞ TEŞHİS üretir. Sürüm numarası da yakalamaz,
@@ -19,14 +19,14 @@ serileştirildiğini izler (sessiz "invalid results" sınıfı). Bu betik BAYT e
 
 KULLANIM
 --------
-    # Manifesti KAYNAKTAN uret (release_assets/ai_models) -> release_assets/ai_models_sha256.json
+    # Manifesti KAYNAKTAN uret (assets/models/ai_models) -> assets/models/ai_models_sha256.json
     python scripts/model_butunluk.py --uret
 
     # Dagitilan bir kopyayi manifeste gore dogrula
     python scripts/model_butunluk.py --dogrula "C:/Users/<kullanici>/AppData/Local/PEMF Vet Client/ai_models"
 
     # Kaynagin kendisi manifestle uyumlu mu (kapi; CI/test)
-    python scripts/model_butunluk.py --dogrula release_assets/ai_models
+    python scripts/model_butunluk.py --dogrula assets/models/ai_models
 
 Çıkış kodu: 0 = tamam, 1 = uyuşmazlık/eksik, 2 = kullanım hatası.
 """
@@ -40,8 +40,8 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-KAYNAK = KOK / "release_assets" / "ai_models"
-MANIFEST = KOK / "release_assets" / "ai_models_sha256.json"
+KAYNAK = KOK / "assets" / "models" / "ai_models"
+MANIFEST = KOK / "assets" / "models" / "ai_models_sha256.json"
 
 #: Yalnız model AĞIRLIKLARI özetlenir. `.json`/`.txt` yardımcıları sık ve masum değişir
 #: (etiket listesi, config) — onları kapıya sokmak kapıyı gürültüden kullanılamaz yapar.
@@ -152,7 +152,7 @@ def dogrula(hedef: Path, tam: bool = False) -> int:
         print(
             "\nSONUC: BOZULMA — dagitilan bir agirlik kaynakla AYNI DEGIL.\n"
             "  Bu SESSIZ bir arizadir: model yine yuklenir ve YANLIS TESHIS uretebilir.\n"
-            "  Duzeltme: o dosyalari release_assets/ai_models'ten yeniden kopyalayin."
+            "  Duzeltme: o dosyalari assets/models/ai_models'ten yeniden kopyalayin."
         )
         return 1
     if tam and eksik:

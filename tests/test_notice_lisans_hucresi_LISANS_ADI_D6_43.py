@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D6.43 (B-11.15 · B-11.17 · Ö.4-Y4) — NOTICE lisans hücresi bir LİSANS ADIDIR; AGPL karar notunun modül sayısı koddan ölçülür.
 
-ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28 — guii `pemf-app-packages/base-deps.zip` YALNIZ OKUNARAK, 100 METADATA):
+ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28 — guii `assets/release/base-deps.zip` YALNIZ OKUNARAK, 100 METADATA):
   · `THIRD_PARTY_LICENSES.md` Python tablosunda 7 hücre lisans adı değildi: cycler "Copyright (c) 2015, matplotlib project",
     kiwisolver "=========================", matplotlib "License agreement for …", numpy / scipy "Copyright (c) …",
     python-dateutil "Dual License", scikit-image "Files: *". İki kök neden (`scripts/lisans_envanteri_uret.py` `metadata_lisansi`):

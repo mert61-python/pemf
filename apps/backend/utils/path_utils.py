@@ -18,7 +18,7 @@ def kaynak_kokunu_bul(baslangic=None):
     `apps/backend/pemf_backend/utils/`) bu varsayım iki seviye kayar ve kök SESSİZCE yanlış
     dizine düşerdi. Sessiz, çünkü çağıran yerlerin hepsi aday listesi kuruyor
     (`roots.append(...)`) — yanlış aday bulunamaz, sıradakine geçilir ve hata VERİLMEZ.
-    Etkisi ölçülebilir olurdu: `bin/cloudflared` (uzaktan erişim), `release_assets/ai_models`
+    Etkisi ölçülebilir olurdu: `bin/cloudflared` (uzaktan erişim), `assets/models/ai_models`
     (640 MB'lık model — bulunamazsa YENİDEN İNDİRME), `data/cloud_mqtt_provision.json` (sır),
     `VERSION`/`frontend_version.json` bulunamazdı.
 

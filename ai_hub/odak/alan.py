@@ -43,7 +43,7 @@ DUTY_AZAMI = 0.5
 VERI_DIZINI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri")
 ALAN_TABLOSU = "alan_tablosu.npz"
 #: Y282 (sahip 12 Kasım 2026): alan tablosu + ONNX modelleri (CST'den türetilmiş) AÇIK DEPODA YOK — diğer ağırlıklar gibi AI MODEL
-#: KATMANINDA (`release_assets/ai_models/ai_hub/odak/veri/`; kurulu: model dizini). `VERI_DIZINI`de yalnız küçük üst veri (model
+#: KATMANINDA (`assets/models/ai_models/ai_hub/odak/veri/`; kurulu: model dizini). `VERI_DIZINI`de yalnız küçük üst veri (model
 #: `.json`, `numune.json`) kalır. Çözüm + bütünlük (takipli manifest SHA-256, fail-closed) `utils.model_downloader`.
 MODEL_GORELI = "ai_hub/odak/veri"
 #: ODK8 (sahip 13 Kasım 2026): AI Pro sürüş frekansları. Kalibrasyon (duty → genlik eğrisi, kazançlar) 100 Hz'de ÖLÇÜLDÜ; diğer
@@ -55,7 +55,7 @@ TEMEL_FREKANS = 100.0
 def model_katmani_yolu(ad: str) -> str:
     """AI model katmanındaki ODAK dosyası (`alan_tablosu.npz` / `model_<KIP>.onnx`). Çözüm `yan_dosya_coz`: modül yanı (donmuş pakete
     gömülü kopya varsa) → model kökleri (başlatıcı `install_root/ai_models` — vet / research paketleri; kaynaktan koşuda
-    `release_assets/ai_models`). Bulunamazsa FileNotFoundError (çağıran: ODAK engeli `modelYok` — SÜRMEZ); özeti tutmazsa
+    `assets/models/ai_models`). Bulunamazsa FileNotFoundError (çağıran: ODAK engeli `modelYok` — SÜRMEZ); özeti tutmazsa
     `ModelButunlukHatasi` (YÜKLENMEZ)."""
     from utils.model_downloader import yan_dosya_coz
 

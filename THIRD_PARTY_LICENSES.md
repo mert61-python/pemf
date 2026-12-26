@@ -37,7 +37,7 @@ hukuki görüş değildir.
 
 Aşağıdaki liste **üretilmiştir** (`scripts/lisans_envanteri_uret.py`); elle
 düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı
-bağımlılıkları) + `pemf-app-packages/base-deps.zip` içindeki `dist-info/METADATA`.
+bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.
 
 ⚠️ PyInstaller çoğu paketin metadata'sını ayıkladığı için sürüm/lisans alanları
 pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.

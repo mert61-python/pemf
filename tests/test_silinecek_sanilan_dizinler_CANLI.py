@@ -286,11 +286,11 @@ def test_KARSIT_KANIT_modul_basi_taramasi_bu_importu_KACIRIR():
 # ÖLÇÜLEN (HEAD ebf1c3fe): DEPO-DENETIMI §5 madde 11 "Ölü dizinleri kaldır: `ai/config.py` (arşive taşı), `website/`, `web_static/` …
 # `pemf_gui/` → `config/` olarak yeniden adlandır" ve §0 "research-2.zip … **Yetim** — manifestte hiç geçmiyor" — bu dosyanın kendi
 # kapıları dördünü de CANLI ölçer (web_static spec'te, website kararlı, ai/config yüklenir, `pemf_gui.config` backend_service'te);
-# `pemf-app-packages/manifest.json` `model_parts.research[0].url` → `…/research-2.zip`.
+# `assets/release/manifest.json` `model_parts.research[0].url` → `…/research-2.zip`.
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 _DEPO = KOK / "docs" / "DEPO-DENETIMI-2026-09-15.md"
-_MANIFEST = KOK / "pemf-app-packages" / "manifest.json"
+_MANIFEST = KOK / "assets" / "release" / "manifest.json"
 #: Canlılığı bu dosyada / backend_service'te ölçülen adlar.
 _CANLI_ADLAR = ("ai/config.py", "website/", "web_static/", "pemf_gui/")
 _KALDIR_FIILI = re.compile(r"(kaldır|silin(ir|meli|ecek)|arşive taşı|yeniden adlandır)", re.I)

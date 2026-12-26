@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-_MANIFEST = Path(__file__).resolve().parent.parent / "pemf-app-packages" / "manifest.json"
+_MANIFEST = Path(__file__).resolve().parent.parent / "assets" / "release" / "manifest.json"
 
 # (v2 bölümü, v2 anahtarı, v1 alan adı)
 _RUNTIME_PAIRS = [
@@ -34,7 +34,7 @@ _RUNTIME_PAIRS = [
 
 @pytest.fixture(scope="module")
 def manifest() -> dict:
-    # ⚠️ DENETİM 2026-08-04 (P2): burada `pytest.skip` vardı ve `pemf-app-packages/manifest.json`
+    # ⚠️ DENETİM 2026-08-04 (P2): burada `pytest.skip` vardı ve `assets/release/manifest.json`
     # git'te İZLENMİYORDU → temiz bir CI checkout'unda dosya hiç bulunmuyor, üç test de sessizce
     # ATLANIYOR ve CI YEŞİL raporluyordu. Yani kapı, koruduğunu sandığı ayrışmayı hiç görmüyordu.
     # Manifest artık izleniyor (3,5 KB; paketlerin kendisi .gitignore'da) ve YOKLUĞU HATADIR.

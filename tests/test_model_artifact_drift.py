@@ -134,7 +134,7 @@ def test_baselinedaki_eser_KAYBOLMAZ(olculen):
     """Eser silinirse ya da yeniden adlandırılırsa çıkarım çalışma anında patlar; burada yakala.
 
     ⚠️ 2026-08-12: bu test CI'da düşüyordu. Sebep eser kaybı DEĞİL — BASELINE'ın 14 eserinden
-    yalnız 9'u depoda izlenir; kalanlar tek-kaynak `release_assets/ai_models`tedir (2,1 GB,
+    yalnız 9'u depoda izlenir; kalanlar tek-kaynak `assets/models/ai_models`tedir (2,1 GB,
     `.gitignore`). Temiz checkout'ta o 5'i hiç var olmaz, dolayısıyla "kayıp" sanılıyordu.
     Fixture yalnız `ai_hub/` ağacının TAMAMEN yokluğunu atlıyor, bu ara durumu görmüyordu.
 

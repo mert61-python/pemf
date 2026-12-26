@@ -45,7 +45,7 @@ npm test / lint / typecheck # jest · eslint · tsc
 
 | Çıktı | Nasıl | Sonuç |
 |---|---|---|
-| **APK** | `.\build_tools\build_apk.ps1` (guii kökünden; betik: [`../../build_tools/build_apk.ps1`](../../build_tools/build_apk.ps1)) | `release_assets\PEMF_Vet_Mobil.apk` |
+| **APK** | `.\build_tools\build_apk.ps1` (guii kökünden; betik: [`../../build_tools/build_apk.ps1`](../../build_tools/build_apk.ps1)) | `assets\release\PEMF_Vet_Mobil.apk` |
 | **iOS IPA** | `npx eas build -p ios --profile production` (EAS bulut) | expo.dev → `.ipa` |
 | **Web UI** | `npm run export:web` → `apps\ui\dist` → `robocopy /MIR` ile `..\..\frontend\dist` + kurulu `_internal\frontend\dist` | Backend `/` kökünden servis eder |
 

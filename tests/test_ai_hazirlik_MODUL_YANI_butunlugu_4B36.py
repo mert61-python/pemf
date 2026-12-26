@@ -7,7 +7,7 @@ dosyası) süzgecinden geçer. Ölçüldü (`kayit/k3_sonda.txt`, katmanlı düz
 hazırlık **ok**, GERÇEK çıkarım (`load_model`) `InvalidProtobuf` ile DÜŞER — profil kökünde SAĞLAM kopya olsa bile (çıkarım modül-yanını
 önce alır). Aynı kesik dosya kökteyken hazırlık doğru biçimde `model_yok` (asimetri). Operatör/build AI kapısı "hazır" görür.
 
-Ölçüm: D4.E01 kapısının deseni (`sys.frozen` + `sys._MEIPASS` = tmp `_internal`, `PEMF_AI_MODELS_DIR` = tmp); izlenen `release_assets`
+Ölçüm: D4.E01 kapısının deseni (`sys.frozen` + `sys._MEIPASS` = tmp `_internal`, `PEMF_AI_MODELS_DIR` = tmp); izlenen `assets/models`
 ağırlığı yalnız OKUNUR, kesik kopya tmp'de üretilir. Çıkarım kolu GERÇEK `inference_human_kidney_disease.load_model` (modül dizini donmuş
 düzendeki gibi `_MEIPASS/ai_hub/<modül>`).
 """
@@ -23,7 +23,7 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 KD = "ai_hub/inference_human_kidney_disease"
 REL = f"{KD}/ExtraTrees.onnx"
-KAYNAK = KOK / "release_assets" / "ai_models" / KD
+KAYNAK = KOK / "assets" / "models" / "ai_models" / KD
 
 
 @pytest.fixture

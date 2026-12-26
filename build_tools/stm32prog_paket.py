@@ -7,7 +7,7 @@ kaldırıldı; yakıcı yalnız PATH / `C:\\ST` / `C:\\Program Files\\STMicroele
 
 LİSANS (OF1 a, rapor `DENETIM\\OTO-FIRMWARE.md`): SLA0048 Rev4 ikili yeniden dağıtıma izin verir — koşullar: telif bildirimi + koşullar +
 feragat dağıtımla birlikte (`doc/` → `tools/stm32prog/doc/`), ST adı tanıtımda kullanılmaz, yalnız ST mikrodenetleyicisiyle kullanılır,
-açık kaynak koşullarına SOKULMAZ → ST ikilileri DEPOYA (git) KONMAZ: paketleme anında depo DIŞI kaynaktan (`release_assets/stm32prog/`,
+açık kaynak koşullarına SOKULMAZ → ST ikilileri DEPOYA (git) KONMAZ: paketleme anında depo DIŞI kaynaktan (`assets/release/stm32prog/`,
 `.gitignore`'da) alınır. Üçüncü taraf bileşenler `THIRD_PARTY_LICENSES.md` (üreteç `scripts/lisans_envanteri_uret.py`).
 
 SABİT SÜRÜM: `build_tools/stm32prog_dosyalari.json` (sürüm + her dosyanın sha256 / boyutu). Kaynak listeyle BİREBİR değilse paket
@@ -122,7 +122,7 @@ def paket_ogeleri(kaynak: Path | None = None, liste_yolu: Path | None = None) ->
     """make_base_zip için (tam yol, arcname) çiftleri + durum metni. Kaynak dizini YOKSA boş liste (UYARI — geliştirici derlemesi; yayın
     kapısı durdurur). Kaynak VAR ama listeyle birebir değilse `YakiciKaynakHatasi` (yarım / başka sürüm paketlenmez)."""
     liste_yolu = Path(liste_yolu or os.environ.get("PEMF_STM32PROG_LISTE") or LISTE)
-    kaynak = Path(kaynak or os.environ.get("PEMF_STM32PROG_KAYNAK") or (GUII / "release_assets" / "stm32prog"))
+    kaynak = Path(kaynak or os.environ.get("PEMF_STM32PROG_KAYNAK") or (GUII / "assets" / "release" / "stm32prog"))
     liste = liste_oku(liste_yolu)
     izin = dagitim_izni(liste)
     if not izin and os.environ.get(IC_TEST_ANAHTARI, "").strip() != "1":
@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     h = alt.add_parser("hazirla")
     h.add_argument("tools")
     h.add_argument("--sla", required=True)
-    h.add_argument("--hedef", default=str(GUII / "release_assets" / "stm32prog"))
+    h.add_argument("--hedef", default=str(GUII / "assets" / "release" / "stm32prog"))
     d = alt.add_parser("denetle")
     d.add_argument("deps_zip")
     u = alt.add_parser("liste-uret")

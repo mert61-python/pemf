@@ -31,7 +31,7 @@ def client():
 # gerçekten çıkarım yapar; onlar için İKİ şey gerekir ve ikisi de CI'da YOKTUR:
 #   • `onnxruntime` — `requirements-test.txt`e bilerek alınmadı (ağır AI bağımlılığı),
 #   • `.onnx` ağırlıkları — `ai_hub/inference_human_kidney_disease/` altında yalnız KOD ve
-#     metadata izlenir; ağırlıklar tek-kaynak `release_assets/ai_models`tedir (`.gitignore`).
+#     metadata izlenir; ağırlıklar tek-kaynak `assets/models/ai_models`tedir (`.gitignore`).
 # Bu yüzden CI'da uç 500 dönüyor ve 3 test düşüyordu (2026-08-12 teşhisi). Yalnız
 # `onnxruntime` eklemek ÇÖZMEZDİ — ağırlık yine olmazdı; o yüzden bağımlılık eklenmedi.
 #
@@ -45,7 +45,7 @@ def _cikarim_neden_olmaz() -> str:
     except Exception as e:
         return f"onnxruntime yok ({type(e).__name__})"
     # D3.03 (B-10.82): ön-koşul ÜRÜNÜN çözücüsüyle — modül dizininde ONNX yok ama ürün onu izlenen
-    # `release_assets/ai_models`ten çözüyor; eski modül-dizini `glob("*.onnx")` ön-koşulu bu yüzden temiz klonda ve CI'da
+    # `assets/models/ai_models`ten çözüyor; eski modül-dizini `glob("*.onnx")` ön-koşulu bu yüzden temiz klonda ve CI'da
     # 4 testi HİÇ koşturmuyordu (CKD altın değerleri aynı ortamda yükleniyordu).
     from golden import eser as _eser
 

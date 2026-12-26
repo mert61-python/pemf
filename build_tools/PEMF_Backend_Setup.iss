@@ -70,7 +70,7 @@ PrivilegesRequired=admin
 MinVersion=6.1sp1
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
-SetupIconFile={#ProjectRoot}\pemf_gui\resources\icons\pemf_heart_emf_icon.ico
+SetupIconFile={#ProjectRoot}\assets\brand\icons\pemf_heart_emf_icon.ico
 ShowLanguageDialog=no
 
 [Languages]
@@ -96,7 +96,7 @@ Source: "{#ProjectRoot}\scripts\pemf_uninstall_all.ps1"; DestDir: "{app}"; Flags
 ; bunlari find_installed_model ile candidate-root #1'de (C:\ProgramData\PEMF_GUI\ai_models) bulur -> HF token
 ; ve internet GEREKMEZ. (Eskiden model HF'den indiriliyordu; LocalSystem kullanici-env token'ini goremedigi
 ; icin indirme 401 -> TUM AI endpoint'leri 500 veriyordu. Bundle bunu kokten cozer; offline klinik calisir.)
-Source: "{#ProjectRoot}\release_assets\ai_models\*"; DestDir: "{commonappdata}\PEMF_GUI\ai_models"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ProjectRoot}\assets\models\ai_models\*"; DestDir: "{commonappdata}\PEMF_GUI\ai_models"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; VC++ Redistributable (gecici; torch/onnx/opencv MSVC runtime gerektirir)
 ; skipifsourcedoesntexist KALDIRILDI â€” redist yoksa ISCC compile FAIL etsin (sessiz-eksik installer Ã¼retilmesin;
 ; aksi halde taze klinikte VCRUNTIME140.dll eksik â†’ torch/onnx/cv2 yÃ¼klÃ¼ EXE aÃ§Ä±lmaz, sessiz baÅŸarÄ±sÄ±zlÄ±k).

@@ -21,7 +21,7 @@ satırı, bobin başına k_c / k_I / faz / işaret, fark istatistiği. Yazım BE
 
 KULLANIM
     python tools/odak_frekans_tablosu.py --cst <coil*_B_f<f>_kaba.txt dizini (f100 dahil)> \\
-        --taban release_assets/ai_models/ai_hub/odak/veri/alan_tablosu.npz --cikti <dizin> [--frekanslar 76 107 147]
+        --taban assets/models/ai_models/ai_hub/odak/veri/alan_tablosu.npz --cikti <dizin> [--frekanslar 76 107 147]
 Çıkış kodu 0 = yazıldı · 2 = girdi hatası (eksik dosya / düzgün olmayan ızgara / taban uyumsuz)."""
 
 from __future__ import annotations

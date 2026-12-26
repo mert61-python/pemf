@@ -13,7 +13,7 @@
 > launcher 1.9.39 çoklu-model-zip** (`model_parts`; cargo 223 `--locked`; research-2.zip
 > **1.81 GB, sha 10e177b8…** üretildi; make_manifest + BUILD.md runbook AYNI commit'te).
 > İki düşman-doğrulama turu 10+ hakem-onaylı bulguyu yayına çıkmadan kapattı.
-> ~~**Kalan tek iş:** bir sonraki yayında research-2.zip asset yüklemesi (BUILD.md §6 kuralı).~~ ✅ **YAPILDI:** `pemf-app-packages/manifest.json`
+> ~~**Kalan tek iş:** bir sonraki yayında research-2.zip asset yüklemesi (BUILD.md §6 kuralı).~~ ✅ **YAPILDI:** `assets/release/manifest.json`
 > `model_parts.research` → `client-app-v1.9.27/research-2.zip` (1.814.085.825 B, sha `10e177b8…`); launcher ≥1.9.39 araştırma
 > profilinde indirir, `scripts/restore_assets.ps1` de getirir (D4.16).
 **Keşif:** 5 paralel okuyucu · **Denetim:** 5 bağımsız denetçi (v1'de 18 eksik bulundu, bu sürümde kapatıldı)
@@ -40,7 +40,7 @@
 1. 🔴 **BLOKER — `cell/` kırık POSIX symlink** (her iki teslimde). CpnInterface + `multi_norm("cstm-mix")` sahibin `training/paper_dilek_hoca/cell/`'inde; pip `celldetection` bunları export ETMİYOR (ölçüldü). `multi_norm` tahminle yazılmaz → **sahibinden istenir**. 872 MB .pt ise pakette GERÇEKTEN var.
 2. 🔴 **Global `torch.load` monkey-patch** (süreç-geneli weights_only=False — Audit P3 sınıfı) → kapsamlı contextmanager'a daraltılır, finally ile geri alınır (yapısal testli).
 3. 🔴 **`sys.path.insert(0, parent)`** → paket-nitelikli importlar.
-4. 🟠 **872 MB PT → 2 GiB dersi** (renal 858 MB emsali, HTTP 422 ölçülmüştü). PT hiçbir model-zip'ine giremez → `release_assets` tek-kaynak + GPU `/models` mount. Sahaya iniş launcher çoklu-model-zip backlog'una bağlı.
+4. 🟠 **872 MB PT → 2 GiB dersi** (renal 858 MB emsali, HTTP 422 ölçülmüştü). PT hiçbir model-zip'ine giremez → `assets/models` tek-kaynak + GPU `/models` mount. Sahaya iniş launcher çoklu-model-zip backlog'una bağlı.
 5. 🟠 **celldetection frozen EXE'ye GİRMEZ** (deps 6. değişim + CPU'da CPN dakikalar) → mikroservis-öncelikli (§3).
 6. 🟡 `_labels/_binary/contours` JSON'a girmez; yanıt = özet metrik + base64 görseller.
 7. 🟡 **EigenCAM kaba-bölgeseldir**; UI "bölgesel model ilgisi" der. Fonksiyon default'u `gradcam++` ≠ CLI default'u `eigencam` → servis metodu AÇIKÇA geçer.
@@ -123,7 +123,7 @@
 - ⚠️ **Sahaya iniş bağı**: pf PYZ'ye gömülü → UI ancak app YAYINIYLA sahaya iner (Faz 4'e bağlı).
 
 ### Faz 4 — Dağıtım + yayın runbook (kısmen cell/ bekler)
-- PT → `release_assets/ai_models/ai_hub/inference_paper_dilek_hoca/` (tek-kaynak; zip-bekçi testi — renal deseni).
+- PT → `assets/models/ai_models/ai_hub/inference_paper_dilek_hoca/` (tek-kaynak; zip-bekçi testi — renal deseni).
 - **Karar 0.1 kalemleri (frozen):** celldetection dört yüzeye (`requirements.txt` + `myenv-requirements.txt` + spec hiddenimports + `requirements-ai.txt`) + çift-cv2 kontrolü CPU tarafında da + **deps 6. değişim** yayın notuna + backend süreç belleği +~2 GB notu (872 MB model in-process; lazy yükleme, sadece ilk scratch isteğinde).
 - `requirements-ai.txt` += celldetection pin + **transitif kontrol**: çift-cv2 tuzağı (grad-cam dersi) + torch 2.7.1+cu128'in EZİLMEDİĞİ imaj-içi doğrulama.
 - **Dockerfile.ai-full kararı**: `COPY ai_models /models` → full-imaj ~872 MB büyür (~3 GB, Mac offline paketi) — öneri: kabul (offline paket zaten büyük), notu düşülür.
@@ -133,10 +133,10 @@
 - Kapanış: `docs/xai-entegrasyon-plani.md`'deki "paper_dilek_hoca ATLANDI" notunun güncellenmesi + memory kaydı.
 
 ### Faz 4.5 — Launcher çoklu-model-zip (karar 0.1'in ÖN KOŞULU)
-Sahip frozen yolu seçtiği için 872 MB PT'nin klinik/CPU makinelere inişi ancak research paketinin bölünmesiyle mümkün (2 GiB sınırı). Backlog'daki 1.9.39 işi bu modülün saha kapsamına ALINDI: launcher manifest'te `research` profilinin ÇOKLU zip beyanını desteklemeli (`research.zip` + `research-2.zip` …); eski launcher'lar tek-zip'i okumaya devam eder (geriye-uyumlu). Bu iş bitene kadar: GPU/geliştirme makineleri (release_assets ya da /models mount) TAM çalışır; kliniklerde model dosyası yoksa "model kurulmamış" zarif mesajı.
+Sahip frozen yolu seçtiği için 872 MB PT'nin klinik/CPU makinelere inişi ancak research paketinin bölünmesiyle mümkün (2 GiB sınırı). Backlog'daki 1.9.39 işi bu modülün saha kapsamına ALINDI: launcher manifest'te `research` profilinin ÇOKLU zip beyanını desteklemeli (`research.zip` + `research-2.zip` …); eski launcher'lar tek-zip'i okumaya devam eder (geriye-uyumlu). Bu iş bitene kadar: GPU/geliştirme makineleri (assets/models ya da /models mount) TAM çalışır; kliniklerde model dosyası yoksa "model kurulmamış" zarif mesajı.
 
 ### Geri alma stratejisi
-Router+contract değişikliği **tek commit'te izole** (revert = sayaç 97→96 dahil tek geri alım); ai_service imajı tag'li → önceki tag'e dönüş; PT release_assets'te kalabilir (zararsız yetim). Frontend PYZ-gömülü olduğundan UI geri alımı = app sürüm geri alımı (mevcut rollout mekanizması).
+Router+contract değişikliği **tek commit'te izole** (revert = sayaç 97→96 dahil tek geri alım); ai_service imajı tag'li → önceki tag'e dönüş; PT assets/models'te kalabilir (zararsız yetim). Frontend PYZ-gömülü olduğundan UI geri alımı = app sürüm geri alımı (mevcut rollout mekanizması).
 
 ---
 

@@ -123,10 +123,10 @@ def test_KRITIK_SOF7_make_base_zip_izinsizde_yakicisiz_NORMAL_ic_testte_DAMGALI(
 def izinsiz_paket(tmp_path, monkeypatch):
     _kaynak, liste = _kaynak_ve_liste(tmp_path, izin=False)
     monkeypatch.setenv("PEMF_STM32PROG_LISTE", str(liste))
-    d = tmp_path / "pemf-app-packages"
-    d.mkdir()
+    d = tmp_path / "assets" / "release"
+    d.mkdir(parents=True)
     (d / "firmware_uyum.json").write_text(
-        (KOK / "pemf-app-packages" / "firmware_uyum.json").read_text(encoding="utf-8"), encoding="utf-8"
+        (KOK / "assets" / "release" / "firmware_uyum.json").read_text(encoding="utf-8"), encoding="utf-8"
     )
     return d
 

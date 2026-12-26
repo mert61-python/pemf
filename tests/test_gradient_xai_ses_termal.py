@@ -4,7 +4,7 @@
 
 ÖLÇÜLEN DURUM: termal/ses analizleri sınıf+olasılık döner ama modelin görüntünün/melin
 NERESİNE baktığı görünmez. Grad-CAM ailesi gradient ister → PT ikizleri Faz-0 karar #2
-gereği release_assets tek-kaynağına kondu (GhostNetV2.pt ~21MB, EfficientNet_Lite0.pt
+gereği assets/models tek-kaynağına kondu (GhostNetV2.pt ~21MB, EfficientNet_Lite0.pt
 ~15MB; download_model_sync YEREL çözer). ⚠️ grad-cam hook'ları thread-safe DEĞİL →
 modül-seviyesi TEK-İŞ kilidi; XAI kendi PT instance'ını kullanır (canlı ONNX yoluna
 dokunmaz); çıktı BELLEK-İÇİ base64 (karar #3: anlık gösterim, disk yok).

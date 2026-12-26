@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """Y176 (S-YH.7 = S-4BI.9) — yayın dizinine manifest yazımı Y30 YEŞİL-SÜİT DAMGASI ister; tek istisna "acil fren".
 
-ÖLÇÜLEN DURUM (YH D4 #8, 2026-10-22): `scripts/make_manifest.py` yayın dizinine (`pemf-app-packages`) doğrudan çağrıyla da yazabiliyordu
+ÖLÇÜLEN DURUM (YH D4 #8, 2026-10-22): `scripts/make_manifest.py` yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu
 → Y30 (yayın öncesi ZORUNLU tam süit) yalnız `katmanli_yayin_hazirla.ps1` yolunda koşuyordu; BUILD.md §6'daki "doğrudan çağırmayın"
 uyarısı sözdü. Sahip kararı Y176: `yayin_oncesi_suit.ps1` TAM kipte (kancasız) geçince damga yazar, kırmızıda siler; `make_manifest.py`
 yayın dizinine yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister. İSTİSNA: yalnız `--rollout` / `--launcher-rollout` DÜŞÜREN (paket / sha
 değişmeyen) "acil fren" damgasız geçer ve bunu yüksek sesle yazar (bozuk yayını durdurmak ~1,5 sa süit beklemez).
 
 ÖLÇÜM (davranış, GERÇEK yayın dizinine DOKUNMADAN): iki betik geçici bir git deposuna KOPYALANIR (`<tmp>/scripts/…`) → kopyanın yayın
-dizini `<tmp>/pemf-app-packages`, git dizini `<tmp>/.git`. make_manifest kopyası gerçek git ile HEAD okur; Y30 betiği gerçek pwsh +
+dizini `<tmp>/assets/release`, git dizini `<tmp>/.git`. make_manifest kopyası gerçek git ile HEAD okur; Y30 betiği gerçek pwsh +
 gerçek pytest ile (geçici `tests/`) TAM kipte koşar.
 """
 
@@ -31,7 +31,7 @@ KOK = Path(__file__).resolve().parents[1]
 MANIFEST_BETIK = KOK / "scripts" / "make_manifest.py"
 SIR_TARAYICI = KOK / "build_tools" / "paket_sir_taramasi.py"  # 18K K4: make_manifest'in içe aktardığı tek kaynak
 SUIT_BETIK = KOK / "scripts" / "yayin_oncesi_suit.ps1"
-YAYINDAKI = KOK / "pemf-app-packages" / "manifest.json"
+YAYINDAKI = KOK / "assets" / "release" / "manifest.json"
 PWSH = shutil.which("pwsh")
 GIT = shutil.which("git")
 
@@ -75,7 +75,7 @@ def depo(tmp_path: Path) -> Path:
     d = tmp_path / "depo"
     (d / "scripts").mkdir(parents=True)
     (d / "build_tools").mkdir()
-    (d / "pemf-app-packages").mkdir()
+    (d / "assets" / "release").mkdir(parents=True)
     shutil.copy2(MANIFEST_BETIK, d / "scripts" / "make_manifest.py")
     shutil.copy2(SIR_TARAYICI, d / "build_tools" / "paket_sir_taramasi.py")
     shutil.copy2(SUIT_BETIK, d / "scripts" / "yayin_oncesi_suit.ps1")
@@ -136,7 +136,7 @@ def _manifest(d: Path, *ek: str, dizin: Path | None = None, surum: str = "1.9.0"
             sys.executable,
             str(d / "scripts" / "make_manifest.py"),
             "--dir",
-            str(dizin or (d / "pemf-app-packages")),
+            str(dizin or (d / "assets" / "release")),
             "--version",
             surum,
             "--tag",
@@ -183,7 +183,7 @@ def _onceki_yaz(d: Path, katman_rollout: int = 100, launcher_rollout: int = 100)
     m = json.loads(json.dumps(ONCEKI))
     m["layers"]["win-x64"]["rollout"] = katman_rollout
     m["launcher"]["rollout"] = launcher_rollout
-    y = d / "pemf-app-packages" / "manifest.json"
+    y = d / "assets" / "release" / "manifest.json"
     y.write_text(json.dumps(m), encoding="utf-8")
     return y
 
@@ -193,20 +193,20 @@ def _onceki_yaz(d: Path, katman_rollout: int = 100, launcher_rollout: int = 100)
 
 def test_KRITIK_yayin_dizinine_DAMGASIZ_yazilmaz(depo):
     once = _onceki_yaz(depo).read_bytes()
-    _zipler(depo / "pemf-app-packages")
+    _zipler(depo / "assets" / "release")
     r = _manifest(depo)
     assert r.returncode == 1, f"damgasız yayın dizinine YAZDI: rc={r.returncode}\n{r.stderr[-800:]}"
     assert "Y30 yesil-suit damgasi gecersiz" in r.stderr and "damga YOK" in r.stderr, r.stderr[-800:]
-    assert (depo / "pemf-app-packages" / "manifest.json").read_bytes() == once, "red YAZDIKTAN SONRA geldi"
+    assert (depo / "assets" / "release" / "manifest.json").read_bytes() == once, "red YAZDIKTAN SONRA geldi"
 
 
 def test_KARSIT_gecerli_damga_ile_YAZAR(depo):
     _onceki_yaz(depo)
-    _zipler(depo / "pemf-app-packages")
+    _zipler(depo / "assets" / "release")
     _damga_yaz(depo)
     r = _manifest(depo)
     assert r.returncode == 0, r.stderr[-800:]
-    m = json.loads((depo / "pemf-app-packages" / "manifest.json").read_text(encoding="utf-8"))
+    m = json.loads((depo / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
     assert m["layers"]["win-x64"]["app"]["sha256"] != ONCEKI["layers"]["win-x64"]["app"]["sha256"], (
         "yeni paket mühürlenmedi"
     )
@@ -225,16 +225,16 @@ def test_KARSIT_gecerli_damga_ile_YAZAR(depo):
 )
 def test_KRITIK_gecersiz_damga_RED(depo, ek, neden):
     once = _onceki_yaz(depo).read_bytes()
-    _zipler(depo / "pemf-app-packages")
+    _zipler(depo / "assets" / "release")
     _damga_yaz(depo, **ek)
     r = _manifest(depo)
     assert r.returncode == 1 and neden in r.stderr, f"rc={r.returncode} beklenen neden '{neden}'\n{r.stderr[-800:]}"
-    assert (depo / "pemf-app-packages" / "manifest.json").read_bytes() == once, "geçersiz damgayla YAZDI"
+    assert (depo / "assets" / "release" / "manifest.json").read_bytes() == once, "geçersiz damgayla YAZDI"
 
 
 def test_KRITIK_bozuk_JSON_damga_RED(depo):
     _onceki_yaz(depo)
-    _zipler(depo / "pemf-app-packages")
+    _zipler(depo / "assets" / "release")
     _damga_yolu(depo).write_text("{bozuk", encoding="utf-8")
     r = _manifest(depo)
     assert r.returncode == 1 and "bozuk" in r.stderr, r.stderr[-800:]
@@ -242,7 +242,7 @@ def test_KRITIK_bozuk_JSON_damga_RED(depo):
 
 def test_KRITIK_yeni_commit_damgayi_GECERSIZ_kilar(depo):
     _onceki_yaz(depo)
-    _zipler(depo / "pemf-app-packages")
+    _zipler(depo / "assets" / "release")
     _damga_yaz(depo)
     (depo / "yeni.txt").write_text("x", encoding="utf-8")
     _git(depo, "add", "yeni.txt")
@@ -269,7 +269,7 @@ def test_KRITIK_ACIL_FREN_rollout_dusurme_DAMGASIZ_gecer_ve_YUKSEK_SESLE_yazar(d
     r = _manifest(depo, "--rollout", "0")
     assert r.returncode == 0, f"acil fren damga beklemeden geçmeliydi: {r.stderr[-800:]}"
     assert "[ACIL FREN]" in r.stderr, r.stderr[-800:]
-    m = json.loads((depo / "pemf-app-packages" / "manifest.json").read_text(encoding="utf-8"))
+    m = json.loads((depo / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
     assert m["layers"]["win-x64"]["rollout"] == 0
     assert m["layers"]["win-x64"]["app"] == ONCEKI["layers"]["win-x64"]["app"], "fren paketi DEĞİŞTİRDİ"
 
@@ -278,7 +278,7 @@ def test_KRITIK_ACIL_FREN_launcher_rollout_dusurme_DAMGASIZ_gecer(depo):
     _onceki_yaz(depo)
     r = _manifest(depo, "--launcher-rollout", "0")
     assert r.returncode == 0 and "[ACIL FREN]" in r.stderr, r.stderr[-800:]
-    m = json.loads((depo / "pemf-app-packages" / "manifest.json").read_text(encoding="utf-8"))
+    m = json.loads((depo / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
     assert m["launcher"]["rollout"] == 0
 
 
@@ -294,12 +294,12 @@ def test_KRITIK_biri_DUSER_oteki_YUKSELIRSE_fren_DEGIL_damga_ister(depo):
     once = _onceki_yaz(depo, katman_rollout=50, launcher_rollout=50).read_bytes()
     r = _manifest(depo, "--rollout", "0", "--launcher-rollout", "100")
     assert r.returncode == 1 and "damga YOK" in r.stderr, f"karışık çağrıda yükseltme damgasız geçti: {r.stderr[-800:]}"
-    assert (depo / "pemf-app-packages" / "manifest.json").read_bytes() == once
+    assert (depo / "assets" / "release" / "manifest.json").read_bytes() == once
 
 
 def test_KRITIK_YENI_PAKETLE_rollout_dusurme_fren_DEGIL(depo):
     _onceki_yaz(depo)
-    _zipler(depo / "pemf-app-packages", b"YENI")
+    _zipler(depo / "assets" / "release", b"YENI")
     r = _manifest(depo, "--rollout", "0")
     assert r.returncode == 1 and "damga YOK" in r.stderr, f"yeni paketi 'fren' diye damgasız yazdı: {r.stderr[-800:]}"
 
@@ -319,9 +319,9 @@ def test_KRITIK_rollout_VERILMEDEN_fren_DEGIL(depo):
 def test_KARSIT_GERCEK_yayin_manifestiyle_launcher_FRENI_damgasiz_gecer(depo):
     """BUILD.md "Bozuk bir yayını geri çekmek": yayındaki manifestin kopyası + paketsiz dizin + `--launcher-rollout 0` → damgasız
     geçmeli (paket kimliği yayınla AYNI kalmalı — betiğin ürettiği yapı yayındakiyle uyumlu)."""
-    # D5-F: eski düz skipif — `pemf-app-packages/manifest.json` İZLENİR, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("pemf-app-packages/manifest.json", izlenen=True)
-    hedef = depo / "pemf-app-packages" / "manifest.json"
+    # D5-F: eski düz skipif — `assets/release/manifest.json` İZLENİR, ZORUNLU kipte DÜŞER
+    capraz.atla_yoksa("assets/release/manifest.json", izlenen=True)
+    hedef = depo / "assets" / "release" / "manifest.json"
     shutil.copy2(YAYINDAKI, hedef)
     m = json.loads(hedef.read_text(encoding="utf-8"))
     r = _manifest(depo, "--launcher-rollout", "0", surum=m["version"], etiket=m["tag"])
@@ -396,7 +396,7 @@ def test_KRITIK_UCTAN_UCA_suit_damgasi_make_manifesti_ACAR(depo):
     _git(depo, "add", "-A")
     _git(depo, "commit", "-q", "-m", "testler")
     _onceki_yaz(depo)
-    _zipler(depo / "pemf-app-packages")
+    _zipler(depo / "assets" / "release")
     assert _manifest(depo).returncode == 1, "süitten ÖNCE yazdı"
     r = _suit(depo)
     assert r.returncode == 0, (r.stdout + r.stderr)[-1200:]

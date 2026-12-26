@@ -30,7 +30,7 @@ DEMA_DIST = "dema-terapi-simülatörü/dist"
 IKIZ_DIST = "ikiz/dist"
 # Model bütünlük manifesti (D3.48) — korumalı paketin dizininde (APP katmanı).
 MODEL_MANIFESTI = KORUMALI_PAKET + "/ai_models_sha256.json"
-# Gömülü / çekirdek model ağacı (`release_assets/ai_models/**`).
+# Gömülü / çekirdek model ağacı (`assets/models/ai_models/**`).
 AI_MODELLERI = "ai_models"
 # Sunucu çeviri katalogları (`utils/ceviri.py`).
 I18N = "i18n"

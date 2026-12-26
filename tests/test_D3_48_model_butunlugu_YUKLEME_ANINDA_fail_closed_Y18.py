@@ -1,6 +1,6 @@
 # Author: mertaygn, cglrgrkn
 """D3.48 (B-5.14) + İG-5.40 · Y18 (sahip) — model ve yan dosyalara YÜKLEME ANINDA bütünlük denetimi: takipli SHA manifesti (D3.45
-`release_assets/ai_models_sha256.json`; donmuşta `_internal/ai_hub/`) ya da `.sha256` yan dosyası. Tutmazsa yüklenmez, logger.error yazılır,
+`assets/models/ai_models_sha256.json`; donmuşta `_internal/ai_hub/`) ya da `.sha256` yan dosyası. Tutmazsa yüklenmez, logger.error yazılır,
 sonraki köke SESSİZ düşüş yok; AI ucu 503 + açık uyarı. Manuel seans ve ACİL DURDUR etkilenmez.
 
 ÖLÇÜLEN (HEAD): doz yolundaki em_kedi `scaler_X.pkl`ı `scale_[0]` ×1,10 kurcalanınca GERÇEK yükleyici uyarısız yüklüyor (plan: D1 0,162 →

@@ -21,7 +21,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-PAKET = KOK / "pemf-app-packages" / "base-deps.zip"
+PAKET = KOK / "assets" / "release" / "base-deps.zip"
 
 #: BİLİNEN ve KARARI BEKLEYEN istisna. Buraya bir şey eklemek, hukuki bir karar vermektir —
 #: `docs/AGPL-KARARI.md` güncellenmeden eklenmemelidir.
@@ -65,7 +65,7 @@ def paket_gerekli():
     ⚠️ D4.08 (B-10.139): eskiden modül düzeyi `pytestmark = skipif(not PAKET.exists())` vardı → paketsiz ortamda
     (temiz checkout, CI) dosyadaki TÜM testler atlanıyordu; paket gerektirmeyen 4 test (LGPL sınıflandırıcı, NOTICE,
     karar notu) CI'da hiç koşmuyordu. Kapı artık yalnız pakete bakan üç teste uygulanır."""
-    capraz.atla_yoksa("pemf-app-packages/base-deps.zip", yalniz_yayin=True)
+    capraz.atla_yoksa("assets/release/base-deps.zip", yalniz_yayin=True)
 
 
 # ── kapı ─────────────────────────────────────────────────────────────────────

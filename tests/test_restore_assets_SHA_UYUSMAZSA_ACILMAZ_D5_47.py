@@ -5,7 +5,7 @@
 ARIZA (kör kapı, ölçüldü): betikte üç SHA denetimi var — profil zip'i (`home/vet/research.zip`), model parçası
 (`research-2.zip`, D4.16) ve çekirdek modelin geldiği `base-deps.zip`. Yalnız parça denetimi davranışla ölçülüyordu; profil ve
 base-deps denetimleri `if ($false)` yapılınca mevcut 3 restore testi YEŞİL kalıyordu → bozuk / değiştirilmiş bir indirme
-SESSİZCE `release_assets\ai_models` altına açılır ve derlenen EXE'ye girer (tıbbi cihaz: yanlış ağırlık = yanlış klinik çıktı).
+SESSİZCE `assets/models/ai_models` altına açılır ve derlenen EXE'ye girer (tıbbi cihaz: yanlış ağırlık = yanlış klinik çıktı).
 
 ÖLÇÜM (ağsız): betik GERÇEKTEN pwsh'ta koşar; `Invoke-WebRequest` GÖLGE işlev (URL → yerel sahte dosya; haritada olmayan adres
 REDDEDİLİR; sahte URL'ler `.invalid`) — gölgenin devrede olduğu (CommandType = Function) betikten ÖNCE denetlenir, değilse 99.
@@ -122,7 +122,7 @@ def _kos(tmp_path: Path, *, profil_sha_bozuk: bool = False, deps_sha_bozuk: bool
     assert "GOLGE DEVREDE DEGIL" not in r.stdout, (
         "Invoke-WebRequest gölgesi devreye girmedi — betik KOŞTURULMADI (ağ koruması)"
     )
-    hub = kok / "release_assets" / "ai_models" / "ai_hub"
+    hub = kok / "assets" / "models" / "ai_models" / "ai_hub"
     acilan = sorted(p.relative_to(hub).as_posix() for p in hub.rglob("*") if p.is_file()) if hub.is_dir() else []
     artik_zip = sorted(p.name for p in temp.rglob("*.zip"))
     return r, acilan, artik_zip, gunluk.read_text(encoding="utf-8")

@@ -5,7 +5,7 @@
 # betik ilerlemez. `publish_release.ps1` bu betiği ağa / kimlik bilgisine dokunmadan ÖNCE çağırır ve çıkış kodu
 # 0 değilse DURUR. (Ö.4-Y1: yayın durdurulmuştur — bu betik ve publish bugün koşturulmaz.)
 #
-# Neden ayrı ve ZORUNLU kipte: CI `pytest tests`i varsayılan kipte koşar; orada kardeş kaynak (release_assets
+# Neden ayrı ve ZORUNLU kipte: CI `pytest tests`i varsayılan kipte koşar; orada kardeş kaynak (assets\models
 # ağırlıkları, izlenmeyen test girdileri, apps/ui) yoksa ≥193 test SESSİZCE atlanıyordu (88'i KRİTİK/KARŞIT).
 # "Yayın makinesi bayrağı ayarlar" güvencesinin hiçbir betikte karşılığı yoktu. Burada:
 #   PEMF_CAPRAZ_KAYNAK_ZORUNLU=1  → tests/capraz.py atlamayı BAŞARISIZLIĞA çevirir
@@ -23,7 +23,7 @@
 # Y176 (S-YH.7 = S-4BI.9) YEŞİL-SÜİT DAMGASI — yalnız TAM kipte (kancasız: -PytestOnek YOK, -Hedef 'tests'):
 #   koşu BAŞINDA eski damga silinir (kırmızı / yarıda kesilen koşu eski damgayı bırakmaz), süit GEÇİNCE
 #   `<git-dizini>\pemf-y30-damga.json` yazılır (koşu başındaki HEAD · izlenen ağaç özeti `agac` (GI3 · GI2-C.1) · UTC zaman · kip TAM). `make_manifest.py` yayın
-#   dizinine (`pemf-app-packages`) yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister; tek istisna paket / sha değiştirmeyen
+#   dizinine (`assets\release`) yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister; tek istisna paket / sha değiştirmeyen
 #   ve rollout'u DÜŞÜREN "acil fren" çağrısıdır. Kancalı (denetim / sandbox) koşu damgaya DOKUNMAZ.
 #   Kapı: tests/test_Y176_yesil_suit_damgasi.py
 #
@@ -120,9 +120,9 @@ if (-not $env:PEMF_SEVK_AGACI) {
   $sevkAgaci = Join-Path $kok 'PEMF_BUILD\dist\PEMF_Backend'
   if (Test-Path -LiteralPath $sevkAgaci) { $env:PEMF_SEVK_AGACI = $sevkAgaci }
 }
-# OF1c (Y347): gercek st-flash testi (Y) — yayin gunu `stlink_paket.py hazirla` depo disi release_assets\stlink'i hazirlar
+# OF1c (Y347): gercek st-flash testi (Y) — yayin gunu `stlink_paket.py hazirla` depo disi assets\release\stlink'i hazirlar
 if (-not $env:PEMF_STFLASH_GERCEK) {
-  $stlinkDizini = Join-Path $kok 'release_assets\stlink'
+  $stlinkDizini = Join-Path $kok 'assets\release\stlink'
   if (Test-Path -LiteralPath $stlinkDizini) { $env:PEMF_STFLASH_GERCEK = $stlinkDizini }
 }
 if (-not $env:PEMF_TAURI_NSIS_DIZINI) {

@@ -9,7 +9,7 @@ listeyle (`scripts/ci_modelleri_listesi.json`) doğrular ve yerleştirir. İndir
 
 KULLANIM:
     # sahip (yerelde, bir kez / modeller değişince): paketi kur, listeyi yaz
-    python scripts/ci_modelleri.py paketle --modeller <release_assets/ai_models> --cikti <pemf_ci_modelleri.zip> [--parca-mb 1900]
+    python scripts/ci_modelleri.py paketle --modeller <assets/models/ai_models> --cikti <pemf_ci_modelleri.zip> [--parca-mb 1900]
     # CI: indir + doğrula + yerleştir (PEMF_AI_MODELS_DIR'i GITHUB_ENV'e yazar)
     python scripts/ci_modelleri.py indir --hedef <dizin> [--github-env $GITHUB_ENV] [--yerel-zip <zip|parça…>] [--onbellek <dizin>]
     # sahip / koordinatör (parçalar yüklendikten sonra; R4-E.2): parça adreslerini LİSTEYE yaz — dal ile birlikte sürümlenir

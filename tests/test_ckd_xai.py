@@ -23,7 +23,7 @@ from fastapi.testclient import TestClient
 
 KOK = Path(__file__).resolve().parents[1]
 
-# CKD model agirliklari BILEREK repo disi (.gitignore *.onnx/*.pkl — release_assets tek-kaynak).
+# CKD model agirliklari BILEREK repo disi (.gitignore *.onnx/*.pkl — assets/models tek-kaynak).
 # CI checkout'unda YOKLAR (kosu b4d223b dersi): gercek-model testleri ACIK reason'la atlanir
 # (sessiz kayip degil); endpoint KABLOLAMA testleri mock'la her ortamda kosar.
 from golden.eser import ckd_eserleri as _ckd_eserleri  # noqa: E402

@@ -40,7 +40,7 @@ SAHTE_ONNX = b"\x00" * 200_000
 def _kokleri_izole_et(monkeypatch, tmp_path: Path) -> None:
     """PEMF_AI_MODELS_DIR ve bundle DIŞINDAKİ tüm model köklerini boş dizine yönlendir.
 
-    ⚠️ `release_assets/ai_models` (proje-yanı kök) bu makinede GERÇEKTEN dolu. İzole
+    ⚠️ `assets/models/ai_models` (proje-yanı kök) bu makinede GERÇEKTEN dolu. İzole
     edilmezse testler modeli oradan bulur ve "çekirdek paketten çözülüyor" sanılır —
     testin kanıtlamak istediği şeyin tam tersi. Kök #4 `model_downloader.__file__`
     üzerinden hesaplandığı için modül niteliği yamanır (çağrı anında okunur)."""

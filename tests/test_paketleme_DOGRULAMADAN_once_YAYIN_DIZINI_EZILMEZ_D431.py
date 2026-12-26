@@ -9,7 +9,7 @@ ARIZA 2 (B-9.4, ölçüldü): `scripts/make_manifest.py` yereldeki `base-app.zip
 guii'deki yerel `base-app.zip` 7 girdilik bir taslak (6 betik + `_app_roots.json`, EXE YOK) — acil `--rollout 0` yolunda bu
 klasörle koşulursa çıkış 0 ve canlı URL'ye EXE'siz app katmanı: taze kurulum / "Onar" / geri çağırma fail-closed düşer.
 
-Betikler GERÇEKTEN alt süreçte koşar; çıktı `PEMF_PKG_OUT` / `--dir` ile tmp'ye yönlenir (gerçek `pemf-app-packages/`a dokunulmaz).
+Betikler GERÇEKTEN alt süreçte koşar; çıktı `PEMF_PKG_OUT` / `--dir` ile tmp'ye yönlenir (gerçek `assets/release/`a dokunulmaz).
 Her kolda ÇIKIŞ KODU da ölçülür (`exit 0` ile biten hata yolu = sahte başarı KIRMIZI).
 """
 

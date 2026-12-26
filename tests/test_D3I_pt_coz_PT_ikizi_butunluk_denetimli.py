@@ -45,8 +45,8 @@ def kok(tmp_path, monkeypatch):
     monkeypatch.setattr(md, "_ozet_onbellegi", {})
     monkeypatch.setenv("PEMF_AI_MODELS_DIR", str(tmp_path / "modeller"))
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "pd"))  # 2. kök boş (sahte ev kökü sızmasın)
-    # Makinenin GERÇEK kökleri (kalıcı AppData `.ai_models`, `release_assets/ai_models`, paket) dışarıda: yayın makinesinde (guii, Y30)
-    # `release_assets/ai_models`te gerçek GhostNetV2.pt durur → kesik adaydan sonraki kök onu bulur, KARŞIT kol yanlış nedenle
+    # Makinenin GERÇEK kökleri (kalıcı AppData `.ai_models`, `assets/models/ai_models`, paket) dışarıda: yayın makinesinde (guii, Y30)
+    # `assets/models/ai_models`te gerçek GhostNetV2.pt durur → kesik adaydan sonraki kök onu bulur, KARŞIT kol yanlış nedenle
     # kırmızı olurdu (ölçüldü 2026-11-03; temiz klonda o kökler boş). Ürünün kök SIRASI korunur, yalnız tmp altındakiler kalır.
     tum_kokler = md._candidate_model_roots
     monkeypatch.setattr(
@@ -149,7 +149,7 @@ os._exit(0)
 
 def _gercek_agirlik_koku() -> Path | None:
     """Gerçek ağırlık kökü: önce `PEMF_AI_MODELS_DIR` (denetim koşucusu verir), yoksa ÜRÜNÜN kendi kök listesi (`_candidate_model_roots`;
-    yayın makinesinde `release_assets/ai_models`). Y30 (`yayin_oncesi_suit.ps1`) değişkeni VERMEZ — yalnız ona bakılınca iki uçtan uca
+    yayın makinesinde `assets/models/ai_models`). Y30 (`yayin_oncesi_suit.ps1`) değişkeni VERMEZ — yalnız ona bakılınca iki uçtan uca
     kol PEMF_GOLDEN_REQUIRED=1'de her yayında düşüyordu (ölçüldü 2026-11-03)."""
     from utils.model_downloader import _candidate_model_roots
 
@@ -166,7 +166,7 @@ def uctan_uca(tmp_path_factory):
 
     gercek = _gercek_agirlik_koku()
     if gercek is None:
-        atla("gerçek ağırlık kökü yok (PEMF_AI_MODELS_DIR / ürün kökleri: release_assets/ai_models)")
+        atla("gerçek ağırlık kökü yok (PEMF_AI_MODELS_DIR / ürün kökleri: assets/models/ai_models)")
     tmp = tmp_path_factory.mktemp("d3i_e1")
     kok = tmp / "modeller"
     for hedef, kaynak in ((CT_ONNX, CT_ONNX), (CT_PT, RETIC_PT)):  # PT ikizi yerine BAŞKA modelin yüklenebilir ağırlığı

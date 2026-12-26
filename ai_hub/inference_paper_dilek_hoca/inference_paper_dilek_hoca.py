@@ -5,7 +5,7 @@
 
 Model: **CPN — Contour Proposal Network** (celldetection paketi)
     Backbone: ResNeXt-101 + UNet decoder
-    Agirlik: ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt (~872 MB, release_assets tek-kaynak)
+    Agirlik: ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt (~872 MB, assets/models tek-kaynak)
     Kaynak: https://github.com/FZJ-INM1-BDA/celldetection (Apache-2.0 — dogrulandi 2026-08-26)
 
 Task: PEMF calismasinin mikroskop hucre goruntulerinde tekil hucre instance
@@ -16,7 +16,7 @@ VENDOR NOTU (2026-08-26 — guii sertlestirmeleri, plan: docs/scratch-entegrasyo
   * Gelen kod `torch.load`'u GLOBAL monkey-patch'liyordu (weights_only=False surec
     geneli!) — Audit P3 sinifi regresyon. Patch `_cpn_yukleme_kapsami()`
     contextmanager'ina DARALTILDI: yalniz CPN ckpt yuklemesi sirasinda gecerli,
-    finally ile geri alinir. ckpt release_assets tek-kaynagindan gelir.
+    finally ile geri alinir. ckpt assets/models tek-kaynagindan gelir.
   * `sys.path.insert(0, parent)` KALDIRILDI — "cell"/"xai_utils" gibi jenerik adlar
     ana servisin import uzayini kirletiyordu. Importlar paket-nitelikli.
   * PT cozumu tek yol: modul dizini -> ai_hub.xai_utils.pt_yolu.pt_coz

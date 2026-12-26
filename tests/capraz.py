@@ -3,7 +3,7 @@
 
 Bazı testler kasten depo sınırını aşar: mobil uygulama (`apps/ui/`), pazarlama sitesi
 (`apps/web/` — KENDİ git deposu, kendi Vercel projesi) ve derleme çıktıları
-(`release_assets/ai_models`, `*/dist`). Bu yollar `.gitignore` ile BİLEREK dışlanmıştır;
+(`assets/models/ai_models`, `*/dist`). Bu yollar `.gitignore` ile BİLEREK dışlanmıştır;
 `git ls-files` hepsinde **0 dosya** döner.
 
 ARIZA: CI'ın temiz checkout'unda o dosyalar YOKTUR, dolayısıyla bu testler

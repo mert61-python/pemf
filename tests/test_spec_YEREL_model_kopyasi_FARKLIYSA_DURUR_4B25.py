@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""4B-2.5 (4-B incelemesi A2) — D4.27: modül dizinindeki YEREL model kopyası izlenen `release_assets` kopyasından FARKLIYSA spec
+"""4B-2.5 (4-B incelemesi A2) — D4.27: modül dizinindeki YEREL model kopyası izlenen `assets/models` kopyasından FARKLIYSA spec
 SESSİZCE izlenen kopyayı gömüyor (ölçüldü: `_inceleme/kayit/k2_cift_kopya_sonda.txt` — uyarı 0 satır).
 
-Geliştirici modeli modül dizininde yeniler (kaynaktan koşan backend onu yükler, testler onunla geçer) ama `release_assets`'i
+Geliştirici modeli modül dizininde yeniler (kaynaktan koşan backend onu yükler, testler onunla geçer) ama `assets/models`'i
 unutursa EXE ESKİ ağırlığı sevk eder — geliştirme ile sevk FARKLI yazılım. Doğru: iki kopya farklıysa derleme DURUR ve hangisinin
 doğru olduğunu sorar. Ölçüm: spec PyInstaller OLMADAN, D4.27 testinin KENDİ sürücüsüyle, GEÇİCİ AYNA proje kökünde (cwd) —
 gerçek depo ağacına yazılmaz.
@@ -34,9 +34,9 @@ def _ayna(tmp: Path, yerel: bytes | None) -> Path:
     (kok / "build_tools").mkdir(parents=True)
     for ad in ("__init__.py", "make_model_zip.py", "PEMF_Backend_onedir.spec"):
         shutil.copy2(KOK / "build_tools" / ad, kok / "build_tools" / ad)
-    ra = kok / "release_assets" / "ai_models" / _MODUL
+    ra = kok / "assets" / "models" / "ai_models" / _MODUL
     ra.mkdir(parents=True)
-    (ra / "scaler.pkl").write_bytes(b"IZLENEN-release_assets-kopyasi")
+    (ra / "scaler.pkl").write_bytes(b"IZLENEN-assets_models-kopyasi")
     md = kok / _MODUL
     md.mkdir(parents=True)
     (md / "infer.py").write_text("# ornek\n", encoding="utf-8")
@@ -44,8 +44,10 @@ def _ayna(tmp: Path, yerel: bytes | None) -> Path:
         (md / "scaler.pkl").write_bytes(yerel)
     # I18N-0: spec sunucu çeviri kataloğu (apps/backend/i18n) YOKSA derlemeyi DURDURUR (katalog sessizce paketlenmesin) → ayna da taşır.
     shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
-    # D3.48: spec model bütünlük manifesti (release_assets/ai_models_sha256.json) YOKSA derlemeyi DURDURUR → ayna da taşır.
-    shutil.copy2(KOK / "release_assets" / "ai_models_sha256.json", kok / "release_assets" / "ai_models_sha256.json")
+    # D3.48: spec model bütünlük manifesti (assets/models/ai_models_sha256.json) YOKSA derlemeyi DURDURUR → ayna da taşır.
+    shutil.copy2(
+        KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"
+    )
     # C0: spec paket içi yolları tek tablodan okur ve izlenen zorunlu girdi yoksa DURUR → ayna sözleşmeyi de taşır.
     return sozlesme_aynasi(kok)
 
@@ -70,16 +72,16 @@ def test_KRITIK_yerel_kopya_FARKLIYSA_spec_DURUR_ve_dosyayi_ADLANDIRIR(tmp_path)
     kok = _ayna(tmp_path, yerel=b"YENI-EGITILMIS-yerel-kopya")
     p, _ = _kos(kok, tmp_path)
     assert p.returncode != 0, (
-        "modul dizinindeki yerel kopya release_assets'ten FARKLI ama spec SESSIZCE gecti (izlenen ESKI kopya sevk edilirdi)\n"
+        "modul dizinindeki yerel kopya assets/models'ten FARKLI ama spec SESSIZCE gecti (izlenen ESKI kopya sevk edilirdi)\n"
         + p.stdout[-1200:]
     )
     assert "scaler.pkl" in (p.stdout + p.stderr), (p.stdout + p.stderr)[-1200:]
 
 
-@pytest.mark.parametrize("yerel", [None, b"IZLENEN-release_assets-kopyasi"], ids=["yerel_yok", "bayt_bayt_ayni"])
+@pytest.mark.parametrize("yerel", [None, b"IZLENEN-assets_models-kopyasi"], ids=["yerel_yok", "bayt_bayt_ayni"])
 def test_KARSIT_yerel_kopya_YOK_ya_da_AYNI_ise_izlenen_kopya_GOMULUR(tmp_path, yerel):
     kok = _ayna(tmp_path, yerel=yerel)
     p, datas = _kos(kok, tmp_path)
     assert p.returncode == 0, p.stdout[-1200:] + p.stderr[-1200:]
     kaynaklar = [s.replace("\\", "/") for s, d in datas if s.replace("\\", "/").endswith(_MODUL + "/scaler.pkl")]
-    assert kaynaklar and all("/release_assets/ai_models/" in s for s in kaynaklar), kaynaklar
+    assert kaynaklar and all("/assets/models/ai_models/" in s for s in kaynaklar), kaynaklar

@@ -4,7 +4,7 @@
 
 Sahip (Y322): kart yalnız uyumsuzsa yazılır; yeni kart sürümünü dağıtmak = `firmware-uyum` kuralını yükseltmek. Kural yükseltilip ikili /
 `firmware.stm32` girdisi unutulursa sahadaki her makine "ileri gidilemez" görür ve launcher istemciyi GERİ ALIR (Y16) → yayın DURMALI.
-Ölçü: GERÇEK kapı (`scripts/kart_tutarlilik_kapisi.py`) depodaki uyum kaynağı (`pemf-app-packages/firmware_uyum.json` = canlı varlık) ve
+Ölçü: GERÇEK kapı (`scripts/kart_tutarlilik_kapisi.py`) depodaki uyum kaynağı (`assets/release/firmware_uyum.json` = canlı varlık) ve
 sahte girdilerle; yakıcı denetimi GERÇEK `stm32prog_paket.zip_hatalari` (sahte sabit listeyle, `PEMF_STM32PROG_LISTE`). Yayın betiği
 bağlantısı (CT2 kapısından SONRA, manifestten ÖNCE, sürüm ManifestArgs'tan) metin + denetim kancası kipinde gerçek koşuyla ölçülür.
 OF1b c: kural ≥ 2.7 durumu da sınanır (2.7 girdisi yoksa DUR, varsa geçer).
@@ -27,7 +27,7 @@ sys.path.insert(0, str(KOK / "build_tools"))
 import kart_tutarlilik_kapisi as kk  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402
 
-DEPO_UYUM = KOK / "pemf-app-packages" / "firmware_uyum.json"
+DEPO_UYUM = KOK / "assets" / "release" / "firmware_uyum.json"
 _YAKICI = {sp.EXE_REL: b"MZ-cli", sp.SLA_REL: b"<html>SLA0048"}
 
 
@@ -70,8 +70,8 @@ def paket(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     monkeypatch.setenv("PEMF_STM32PROG_LISTE", str(liste))
-    d = tmp_path / "pemf-app-packages"
-    d.mkdir()
+    d = tmp_path / "assets" / "release"
+    d.mkdir(parents=True)
     with zipfile.ZipFile(d / "base-deps.zip", "w") as z:
         for r, b in _YAKICI.items():
             z.writestr(sp.ARC_ONEKI + r, b)
@@ -322,7 +322,7 @@ def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GEC
     surucu = (
         "$ErrorActionPreference = 'Stop'\n"
         f"$Python = '{sys.executable}'\n$kok = '{kok}'\n$kancaVar = $false\n"
-        "$ManifestArgs = @('--dir', 'pemf-app-packages', '--version', '9.9.9', '--tag', 'client-app-v9.9.9')\n"
+        "$ManifestArgs = @('--dir', 'assets/release', '--version', '9.9.9', '--tag', 'client-app-v9.9.9')\n"
         + blok
         + "\nWrite-Host 'BLOK-SONRASI'\n"
     )
@@ -332,7 +332,7 @@ def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GEC
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
     )  # fmt: skip
     argv = json.loads((tmp_path / "kart_tutarlilik_kapisi.py.argv").read_text(encoding="utf-8"))
-    assert argv == ["--istemci", "9.9.9", "--paket-dizini", str(kok / "pemf-app-packages")], argv
+    assert argv == ["--istemci", "9.9.9", "--paket-dizini", str(kok / "assets" / "release")], argv
     if cikis:
         assert (
             r.returncode != 0

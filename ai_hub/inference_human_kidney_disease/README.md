@@ -6,7 +6,7 @@ Single-sample inference for the UCI-CKD classifier.
 
 The training pipeline exports an **ONNX zoo** (several checkpoints) alongside a fitted preprocessor and metadata.
 In the repo the `.onnx` files and `preprocessor.pkl` are tracked under
-`release_assets/ai_models/ai_hub/inference_human_kidney_disease/` (resolved via `yan_dosya_coz`); the small
+`assets/models/ai_models/ai_hub/inference_human_kidney_disease/` (resolved via `yan_dosya_coz`); the small
 metadata files live in this directory, and the frozen backend embeds all of them next to the module:
 
 | File | Purpose |

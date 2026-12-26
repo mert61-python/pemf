@@ -2,7 +2,7 @@
 
 Veteriner **PEMF Vet Client** için indirme/tanıtım sitesi. Vite + React + TypeScript + Tailwind v4.
 Kullanıcı buradan **client’ı (Windows kurulum dosyası ~287 MB — NSIS launcher + gömülü WebView2 çevrimdışı kurucusu; tek kaynak
-`pemf-app-packages/manifest.json` `launcher.size`)** indirir; asıl uygulama ve AI modelleri (seçilen profillere göre ~1,5–5 GB) client içinden iner.
+`assets/release/manifest.json` `launcher.size`)** indirir; asıl uygulama ve AI modelleri (seçilen profillere göre ~1,5–5 GB) client içinden iner.
 
 ## Ürün modeli (siteyi anlamak için)
 

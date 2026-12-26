@@ -735,7 +735,7 @@ async def favicon():
     if getattr(sys, "frozen", False):
         bases += [Path(getattr(sys, "_MEIPASS", ".")), Path(sys.executable).resolve().parent]
     for base in bases:
-        ico = base / "pemf_gui" / "resources" / "icons" / "pemf_heart_emf_icon.ico"
+        ico = base / "assets" / "brand" / "icons" / "pemf_heart_emf_icon.ico"
         try:
             if ico.exists():
                 return Response(content=ico.read_bytes(), media_type="image/x-icon")

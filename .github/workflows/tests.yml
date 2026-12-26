@@ -323,9 +323,9 @@ jobs:
         env:
           PEMF_CI_MODEL_ANAHTARI: ${{ secrets.PEMF_CI_MODEL_ANAHTARI }}
           PEMF_CI_MODEL_KAYNAGI: ${{ vars.PEMF_CI_MODEL_KAYNAGI }}
-        # CT1 (ölçüldü 27-11, CI eşi): ağırlık ağacı DEPO İÇİ `release_assets/ai_models`'a açılır — yayın makinesinin (guii) düzeni;
+        # CT1 (ölçüldü 27-11, CI eşi): ağırlık ağacı DEPO İÇİ `assets/models/ai_models`'a açılır — yayın makinesinin (guii) düzeni;
         # 56 test bu yolu doğrudan okur (ör. test_yedek_kapsami büyük ağırlık karşıt-kanıtı) — RUNNER_TEMP'te ZORUNLU kipte KIRMIZIYDI.
-        run: python scripts/ci_modelleri.py indir --hedef "$GITHUB_WORKSPACE/release_assets/ai_models" --onbellek "$RUNNER_TEMP/pemf_ci_paket" --github-env "$GITHUB_ENV"
+        run: python scripts/ci_modelleri.py indir --hedef "$GITHUB_WORKSPACE/assets/models/ai_models" --onbellek "$RUNNER_TEMP/pemf_ci_paket" --github-env "$GITHUB_ENV"
 
       # YS1j → YS1l (tanı 21b5be65 · Windows Server 2025): koşucunun profil TEMP'inde doğan dosyaya `icacls /inheritance:r` kalıtımlı
       # ACE'leri SİLMİYOR, açık ACE'ye çeviriyor → "başka hesabın kilidi" (`/grant:r *S-1-5-19:(F)`) sonrası süreç hesabı (LA) erişimini

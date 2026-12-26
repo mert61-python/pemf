@@ -9,6 +9,7 @@ Uygulama ikonunun master (kaynak) görselleri. Saf asset — kod içermez.
 
 Bu master'lardan mobil (`../../apps/ui/`), launcher (`../../launcher/app/icons/`) ve web ikonları türetilir.
 Dağınık asset toplama: [`../../tools/organize_resources.py`](../../tools/README.md).
+Kurumsal görseller (EXE simgesi, kılavuz): [`../brand/`](../README.md).
 
 ---
 İlgili: [apps/ui/](../../apps/ui/README.md) · [launcher/](../../launcher/README.md) · [proje geneli](../../README.md)

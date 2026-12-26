@@ -11490,8 +11490,15 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "Model bulunamadı: {{repo_path}}. Modeller EXE'ye gömülü ya da ProgramData\\PEMF_GUI\\ai_models / release_assets altında olmalı (Hugging Face indirme kaldırıldı).",
+     "metin": "Model bulunamadı: {{repo_path}}. Modeller EXE'ye gömülü ya da ProgramData\\PEMF_GUI\\ai_models / assets/models altında olmalı (Hugging Face indirme kaldırıldı).",
      "gerekce": "iç istisna iletisi — `ai_router` yakalar (10c: `_ai_hazirlik_hata_goster`); operatöre `ai.hata.*` gider",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "Model bulunamadı: {{repo_path}}. Modeller EXE'ye gömülü ya da ProgramData\\PEMF_GUI\\ai_models / release_assets altında olmalı (Hugging Face indirme kaldırıldı).",
+     "gerekce": "iç istisna iletisi — `ai_router` yakalar (10c: `_ai_hazirlik_hata_goster`); operatöre `ai.hata.*` gider (C4 öncesi yol — TR tabanındaki eski metnin karşılığı)",
      "turler": [
       "istisna"
      ]

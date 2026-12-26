@@ -285,7 +285,7 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
 
     from ai_hub.odak.alan import model_katmani_yolu
 
-    man = json.load(open(os.path.join(KOK, "release_assets", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
+    man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     ci = {
         d["yol"]: d
         for d in json.load(open(os.path.join(KOK, "scripts", "ci_modelleri_listesi.json"), encoding="utf-8"))[
@@ -302,12 +302,12 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
         c = ci.get(f"modeller/{rel}")
         assert c and c["sha256"] == man[rel]["sha256"] and c["bayt"] == man[rel]["bayt"], rel
         r = subprocess.run(
-            ["git", "-C", KOK, "check-ignore", "-q", "--no-index", f"release_assets/ai_models/{rel}"],
+            ["git", "-C", KOK, "check-ignore", "-q", "--no-index", f"assets/models/ai_models/{rel}"],
             capture_output=True,
         )
         assert r.returncode == 0, f"{rel} .gitignore'da değil"
     izli = subprocess.run(
-        ["git", "-C", KOK, "ls-files", "ai_hub/odak/veri", "release_assets/ai_models/ai_hub/odak"],
+        ["git", "-C", KOK, "ls-files", "ai_hub/odak/veri", "assets/models/ai_models/ai_hub/odak"],
         capture_output=True,
         text=True,
     ).stdout.split()

@@ -9,7 +9,7 @@ seri numarasıyla listeler, T-b) — "tezgâhta (OF2) doğrulanırsa pakete o gi
 LİSANS (rapor `DENETIM\\OTO-FIRMWARE.md` OF1c a): stlink BSD-3-Clause — ikili yeniden dağıtımda telif bildirimi + koşullar + feragat
 belgede (`doc/LICENSE-stlink.md` = depodaki `build_tools/stlink_LICENSE.md`; ayrıca `THIRD_PARTY_LICENSES.md`). Windows ikilileri libusb
 1.0.30'u (LGPL-2.1-or-later) STATİK taşır → st-flash'ın ve libusb'nin tam kaynağı + yazılı kaynak teklifi `THIRD_PARTY_LICENSES.md` LGPL
-bölümünde (kullanıcı değiştirilmiş libusb ile yeniden derleyebilir, LGPL-2.1 §6). İkililer DEPOYA KONMAZ (depo dışı `release_assets/stlink/`).
+bölümünde (kullanıcı değiştirilmiş libusb ile yeniden derleyebilir, LGPL-2.1 §6). İkililer DEPOYA KONMAZ (depo dışı `assets/release/stlink/`).
 
 SABİT SÜRÜM: `build_tools/stlink_dosyalari.json` — resmî zip'in (`kaynak`) sha256 + boyutu ve pakete giren her dosyanın sha256 / boyutu.
 Zip listeyle aynı değilse HİÇBİR dosya açılmaz; açılan küme listeyle birebir değilse paket ÜRETİLMEZ. Liste pakete de girer
@@ -132,7 +132,7 @@ def paket_ogeleri(kaynak: Path | None = None, liste_yolu: Path | None = None) ->
     """make_base_zip için (tam yol, arcname) çiftleri + durum metni. İzin yoksa / tezgâhta doğrulanmamışsa (iç test anahtarı yoksa) / kaynak
     dizini yoksa boş liste. Kaynak VAR ama listeyle birebir değilse `YakiciKaynakHatasi` (yarım / başka sürüm paketlenmez)."""
     liste_yolu = Path(liste_yolu or os.environ.get("PEMF_STLINK_LISTE") or LISTE)
-    kaynak = Path(kaynak or os.environ.get("PEMF_STLINK_KAYNAK") or (GUII / "release_assets" / "stlink"))
+    kaynak = Path(kaynak or os.environ.get("PEMF_STLINK_KAYNAK") or (GUII / "assets" / "release" / "stlink"))
     liste = liste_oku(liste_yolu)
     if not dagitim_izni(liste):
         return [], "İZİNSİZ: yeniden dağıtım izni kayıtlı değil — st-flash pakete KONMADI"
@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     alt = ap.add_subparsers(dest="komut", required=True)
     h = alt.add_parser("hazirla")
     h.add_argument("resmi_zip")
-    h.add_argument("--hedef", default=str(GUII / "release_assets" / "stlink"))
+    h.add_argument("--hedef", default=str(GUII / "assets" / "release" / "stlink"))
     d = alt.add_parser("denetle")
     d.add_argument("deps_zip")
     a = ap.parse_args(argv)

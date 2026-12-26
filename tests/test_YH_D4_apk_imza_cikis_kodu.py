@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN (YH, 2026-10-22; `build_apk.ps1:139` HEAD): çıktı yalnız "CN=Android Debug" için okunuyordu; doğrulama BAŞARISIZ olunca (imzasız /
 bozuk / şema uyuşmaz APK, çıkış ≠ 0) akış "release" dalına düşüp boş DN üzerinde `.Trim()` çağırıyordu — ya anlamsız bir "null" hatası
-ya da yanlış "Imza OK". Doğrulanamayan APK `release_assets\\` altında yayın adıyla (site + OTA'nın indirdiği adlar) kalıyordu.
+ya da yanlış "Imza OK". Doğrulanamayan APK `assets\\release\\` altında yayın adıyla (site + OTA'nın indirdiği adlar) kalıyordu.
 
 Kapı (APK / gradle / gerçek apksigner YOK): karar fonksiyonu `Test-ApkImzasi` betikten AST ile çıkarılır, sahte apksigner (`.cmd`, istenen
 çıktı + çıkış kodu) ile çağrılır. Ana akışın 'hata' dalı statik olarak: yayın adlarını yeniden adlandırır ve `Die` (çıkış 1) ile durur.
@@ -106,7 +106,7 @@ def test_KRITIK_basarili_ama_SERTIFIKASIZ_cikti_HATA_sayilir(tmp_path):
 
 
 def test_KRITIK_ana_akis_HATA_dalinda_KOPYADAN_ONCE_DURUR():
-    """18K K5 · D3.25 (eski ad `…_HATA_dalinda_yayin_adlarini_kaldirir_ve_DURUR`): doğrulama artık gradle çıktısında, release_assets'e
+    """18K K5 · D3.25 (eski ad `…_HATA_dalinda_yayin_adlarini_kaldirir_ve_DURUR`): doğrulama artık gradle çıktısında, assets/release'e
     KOPYADAN ÖNCE — 'hata' dalı yayın adlarını yeniden adlandırmak yerine hiç oluşturmadan Die ile durur. Davranış kapısı:
     tests/test_18K_K5_apk_imzasi_KOPYADAN_ONCE.py (gerçek sıra, sahte apksigner + Copy-Item kaydı)."""
     metin = BETIK.read_text(encoding="utf-8-sig")
@@ -115,6 +115,6 @@ def test_KRITIK_ana_akis_HATA_dalinda_KOPYADAN_ONCE_DURUR():
     dal = m.group(1)
     assert re.search(r"^\s*Die ", dal, re.M), "hata dalı Die (çıkış 1) ile durmuyor"
     assert metin.index("-Apk $apk") < metin.index("Copy-Item $apk"), (
-        "imza release_assets kopyasından SONRA doğrulanıyor"
+        "imza assets/release kopyasından SONRA doğrulanıyor"
     )
     assert "$certs" not in metin, "eski çıktı-yalnız karar (`$certs`) hâlâ betikte"

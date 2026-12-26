@@ -24,11 +24,11 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 | # | Hedef | Komut (guii kökünden) | Çıktı |
 |---|-------|------------------------|-------|
 | 1 | **Backend** (frozen EXE) | `.\scripts\build_backend_exe.ps1` | `PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe` |
-| 2 | **Katmanlı runtime** (base-app + base-deps) | `python build_tools\make_base_zip.py` | `pemf-app-packages\base-app.zip` + `base-deps.zip` (+ sha/size) |
+| 2 | **Katmanlı runtime** (base-app + base-deps) | `python build_tools\make_base_zip.py` | `assets\release\base-app.zip` + `base-deps.zip` (+ sha/size) |
 | 3 | **Installer** (launcher/Tauri) | `cd launcher\app; npx @tauri-apps/cli build` | `launcher\target\release\bundle\nsis\PEMF Vet Client_<sürüm>_x64-setup.exe` |
 | 3b | **Installer** (Inno offline) | `.\build_tools\build_installer.ps1 [-Mode device\|server]` | Inno Setup .exe (her şeyi bundle) |
 | 4 | **Web frontend** | `cd apps/ui; npm run export:web` + mirror | `apps/ui\dist` → `frontend\dist` + runtime |
-| 5 | **Android APK** | `.\build_tools\build_apk.ps1` | `release_assets\PEMF_Vet_Mobil.apk` |
+| 5 | **Android APK** | `.\build_tools\build_apk.ps1` | `assets\release\PEMF_Vet_Mobil.apk` |
 
 > Tüm PowerShell komutları **guii kök dizininden** çalıştırılır. Scriptler kendi konumlarından
 > `guii` kökünü bulur; hard-code `C:\` yol yoktur (APK scratch hariç, o da otomatik).
@@ -65,7 +65,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 Yukarıdaki (b) maddesi **klasörü kopyalayarak** taşımayı anlatır. **Git'ten** gelindiğinde bir
 parça eksiktir: AI model ağırlıkları.
 
-⚠️ **Neden git'te yoklar (ölçüldü 2026-08-26):** `release_assets/ai_models` ~3.940 MB ve içinde
+⚠️ **Neden git'te yoklar (ölçüldü 2026-08-26):** `assets/models/ai_models` ~3.940 MB ve içinde
 100 MiB'ı aşan altı dosya var (`ginoro_CpnResNeXt101UNet-…pt` tek başına 872 MiB, `v22_kmc_classictrio_kmc` .onnx/.pt ~857 MiB). GitHub tek
 dosyada 100 MiB'ı **sert** reddediyor; Git LFS ise **ücretli** (public depo muafiyeti LFS'e
 geçmiyor). Bu yüzden bölünme şöyle:
@@ -167,7 +167,7 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
 > beri `make_base_zip.py` tek-parçayı **varsayılan olarak ÜRETMEZ** (diskteki bayat kopyayı siler); `--monolith` verilirse
 > aynı dosya kümesinden üretir ve `base.zip == app+deps` (yalnız `--monolith`) eşitliğini doğrulayıp uyuşmazsa DURUR.
 
-- **Çıktı:** `guii\pemf-app-packages\base-app.zip` + `base-deps.zip` + ekranda `APPZIP_SHA/SIZE` ve
+- **Çıktı:** `guii\assets\release\base-app.zip` + `base-deps.zip` + ekranda `APPZIP_SHA/SIZE` ve
   `DEPSZIP_SHA/SIZE` (yalnız `--monolith` ile ayrıca tek-parça ve `BASEZIP_SHA/SIZE`). Zip'ler önce `.tmp`'ye yazılır,
   doğrulama `.tmp`'lerde koşar, yalnız PASS'te yerine konur (D4.31) — FAIL'de önceki paketler aynen kalır.
 - **Kayıp dosya kapısı:** her dosya tam bir katmana gitmeli; script toplamı doğrular ve
@@ -205,9 +205,9 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
 
 ```powershell
 # runtime (base/app/deps) yayınını durdur:
-python scripts/make_manifest.py --dir pemf-app-packages ... --rollout 0
+python scripts/make_manifest.py --dir assets/release ... --rollout 0
 # CLIENT (launcher) yayınını durdur:
-python scripts/make_manifest.py --dir pemf-app-packages ... --launcher-rollout 0
+python scripts/make_manifest.py --dir assets/release ... --launcher-rollout 0
 ```
 
 > ⚠️ **Launcher rollout'u neden ayrı ve neden kritik (2026-08-09 denetimi):** runtime katmanlarında
@@ -225,7 +225,7 @@ python scripts/make_manifest.py --dir pemf-app-packages ... --launcher-rollout 0
 ### Platform çıkarma / geri getirme
 
 ```powershell
-python scripts/make_manifest.py --dir pemf-app-packages ... `
+python scripts/make_manifest.py --dir assets/release ... `
   --drop-platform mac-arm64 --drop-platform linux-x64
 ```
 
@@ -294,7 +294,7 @@ Client v1.9.3'ten itibaren **açılışta kendini otomatik günceller** (kullan�
 3. `PEMFVetClient-Setup.exe` **ve** `PEMFVetClient-Setup-<sürüm>.exe` adlarına kopyala +
    `gh release upload launcher-v<sürüm>` (yeni tag). ⚠️ İkisi de gerekir: ilkini self-update,
    ikincisini site indirir.
-4. **`pemf-app-packages/manifest.json` → `launcher` alanını güncelle:**
+4. **`assets/release/manifest.json` → `launcher` alanını güncelle:**
    ```json
    "launcher": {
      "version": "1.9.4",
@@ -344,7 +344,7 @@ Sonra `apps/ui\dist`'i iki yere **mirror**'la (robocopy /MIR):
 .\build_tools\build_apk.ps1 -ShortDir C:\x   # farklı kısa kök
 ```
 
-- **Çıktı:** `guii\release_assets\PEMF_Vet_Mobil.apk`.
+- **Çıktı:** `guii\assets\release\PEMF_Vet_Mobil.apk`.
 - **NEDEN kısa-dizin (MAX_PATH):** Android CMake/ninja, obje dosyası yoluna **kaynak yolunun tamamını gömer** → yol ~2 katına çıkar. ninja `Stat()` **ANSI Win32 API** → 260 sınırını `LongPathsEnabled` açık olsa bile **aşamaz**. guii derin (58 char) → `:app:buildCMakeRelWithDebInfo` (safe-area-context codegen) patlar. **Çözüm:** kaynağı kısa köke (`C:\pb`, 5 char) aynala, orada derle.
 - Script `.cxx / .gradle / .transforms`'u kopyadan **hariç tutar** (hız + kısa-kökte TAZE CMake config = kısa obje yolları). node_modules'ün ön-derlenmiş `build` JS'i KORUNUR.
 - **KAYNAK guii'de kalır**; `C:\pb` yalnızca geçici build-scratch (varsayılan korunur → hızlı incremental; `-RemoveScratch` ile temizlenir).
@@ -363,7 +363,7 @@ Sonra `apps/ui\dist`'i iki yere **mirror**'la (robocopy /MIR):
 #    ⚠️ `-ManifestArgs:` iki noktali yazilir (deger `--` ile basliyor). make_manifest'i DOGRUDAN cagirmak Y30'u ATLAR.
 #    Y312: pytest-xdist kuruluysa (requirements-test.txt) tam suit PARALEL kosar: -n min(8, fiziksel cekirdek, RAM GB / 5) --dist loadgroup
 #    (seri ~1 sa 47 dk → paralel ~20 dk). xdist yoksa SERI + uyari (yayin durmaz). Elle seri: yayin_oncesi_suit.ps1 -Isci 0.
-pwsh -File scripts\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,pemf-app-packages,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
+pwsh -File scripts\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
 # 1) ONCE paketler → client-app-v<sürüm> ETIKETI  (siradan surumde YALNIZ base-app.zip degisir)
 #    ⚠️ 2. TUR DENETIMI [3.4] (2026-08-20): burasi eskiden SABIT client-app-v1.8.0 diyordu —
 #    1.9.16'dan beri paket URL'leri SURUM-BASINA etikete yazilir; v1.8.0'a yuklenen paket
@@ -371,14 +371,14 @@ pwsh -File scripts\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,pemf-app-pack
 #    (net.rs 404'u deterministik sayar, TEKRAR DENEMEZ). Sabit olan YALNIZ manifest'in adresi
 #    (asagida adim 2). Kilit: tests/test_yayin_runbook_etiketi.py
 gh release create client-app-v<sürüm> -R mert61-python/pemf-update --title "PEMF app <sürüm>" --notes "..."
-gh release upload client-app-v<sürüm> -R mert61-python/pemf-update pemf-app-packages\base-app.zip
-#    (bagimliliklar degistiyse ayrica:)  ... pemf-app-packages\base-deps.zip
+gh release upload client-app-v<sürüm> -R mert61-python/pemf-update assets\release\base-app.zip
+#    (bagimliliklar degistiyse ayrica:)  ... assets\release\base-deps.zip
 #    make_manifest ciktisiyla KARSILASTIR: hangi paketin URL'si hangi etiketi gosteriyorsa dosya
 #    ORADA olmali; "URL KORUNDU" denenler zaten eski etiketinde duruyor, dokunma.
 #    dogrulama: gh release view client-app-v<sürüm> -R mert61-python/pemf-update --json assets
 # 2) paketler YUKLENDIKTEN ve DOGRULANDIKTAN SONRA manifest → SABIT adres client-app-v1.8.0
 #    (launcher manifesti HEP buradan okur; sabit olan budur, paketler DEGIL) ← SIRA ONEMLI (asagi bak)
-gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber pemf-app-packages\manifest.json
+gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 3) launcher setup + APK                 → launcher-v<surum>
 #    ⚠️ HER VARLIK IKI ADLA YUKLENIR — ikisi FARKLI tuketici icindir:
 #      · SURUMSUZ ad  -> makine okur:   manifest.launcher.installer_url (self-update) + mobile.android.url (OTA)
@@ -386,19 +386,19 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber pemf-
 #    Yalniz surumsuzu yuklemek indirme butonunu SESSIZCE 404 yapar. 2026-08-22'de once APK'da,
 #    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: tests/test_site_indirme_varligi_URETILDI.py (uretim)
 #    + adim 5 (yukleme). Silme YOK, yalniz ek ad -> --clobber GEREKMEZ.
-# ⚠️ SURUMSUZ Setup.exe de release_assets\'ten (TAZE) alinir — APK ile SIMETRIK (denetim 2026-08-24, C7):
+# ⚠️ SURUMSUZ Setup.exe de assets\release\'ten (TAZE) alinir — APK ile SIMETRIK (denetim 2026-08-24, C7):
 #    depo KOKUNDEKI PEMFVetClient-Setup.exe gitignore'lu ve BAYAT (hicbir build tazelemiyor); kokten
 #    yuklenirse ayni etikete eski launcher gider ve manifest sha taze kopyadan alininca saha
 #    self-update'i fail-closed 404 duser. Kilit: tests/test_yayin_runbook_etiketi.py (C7 kapisi).
-gh release create launcher-v1.9.13 -R mert61-python/pemf-update --title "PEMF Vet Client 1.9.13" --notes "..." release_assets\PEMFVetClient-Setup.exe release_assets\PEMF_Vet_Mobil.apk
-gh release upload launcher-v1.9.13 -R mert61-python/pemf-update release_assets\PEMFVetClient-Setup-1.9.13.exe release_assets\PEMF_Vet_Mobil-2.3.22.apk
+gh release create launcher-v1.9.13 -R mert61-python/pemf-update --title "PEMF Vet Client 1.9.13" --notes "..." assets\release\PEMFVetClient-Setup.exe assets\release\PEMF_Vet_Mobil.apk
+gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\PEMFVetClient-Setup-1.9.13.exe assets\release\PEMF_Vet_Mobil-2.3.22.apk
 # 3b) APK YUKLENDIKTEN SONRA manifest'in mobil blogunu tazele ve manifest'i YENIDEN yukle.
 #    ⚠️ make_manifest `mobile` blogunu URETMEZ, onceki manifest'ten TASIR (CARRY_ONLY) — yani
 #    elle guncellenmezse OTA sessizce ONCEKI versionCode'da DONAR. Manifest'in kendi notu da
 #    sirayi sart kosuyor: "APK'yi yukledikten SONRA burayi guncelleyin; ters sirada 404".
 #    Alanlar: mobile.android.version / versionCode / url / sha256 / size  (versionCode apps/ui/app.json
 #    ile AYNI olmali; kucuk/esit birakmak guncellemeyi sessizce kapatir).
-gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber pemf-app-packages\manifest.json
+gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 4b) HESAP SAYFALARI (sifre sifirlama / e-posta onayi) — GitHub Pages, SAHIBIN ELLE kopyasi (betik / is akisi YOK):
 #    apps/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_katalog.js
 #    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: tests/test_YH_B5_auth_sayfa_dagitim.py
@@ -443,7 +443,7 @@ gider. Freni `manifest.json` → `layers.<platform>.rollout` (0-100):
 
 ```powershell
 # 1) DURDUR: manifest'te rollout: 0 yap, sonra YALNIZ manifest'i yeniden yükle
-gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber pemf-app-packages\manifest.json
+gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 2) Düzeltilmiş paketi yayınla, sonra kademeli aç: 10 → 50 → 100 (her adımda manifest'i yükle)
 ```
 
@@ -487,8 +487,8 @@ guii\
 ├─ apps/ui\                         # mobil + web React (Expo) kaynağı
 ├─ frontend\dist\              # (4) web export hedefi
 ├─ PEMF_BUILD\dist\PEMF_Backend# (1) frozen backend çıktısı (katmanlı paket kaynağı)
-├─ pemf-app-packages\          # base-app.zip + base-deps.zip + manifest.json
-└─ release_assets\             # PEMF_Vet_Mobil.apk
+├─ assets\release\            # base-app.zip + base-deps.zip + manifest.json + PEMF_Vet_Mobil.apk + kurucu EXE
+└─ assets\models\ai_models\   # AI ağırlıkları (~3,9 GB; git'te yalnız küçükler)
 ```
 
 ---

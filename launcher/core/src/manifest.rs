@@ -477,7 +477,7 @@ mod tests {
     /// Sahadaki GERÇEK manifest ayrıştırılabiliyor mu? (geriye uyumun asıl testi)
     #[test]
     fn depodaki_gercek_manifest_ayristirilir() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../pemf-app-packages/manifest.json");
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/release/manifest.json");
         // ⚠️ DENETİM 2026-08-04 (P2): burada SESSİZ erken-dönüş vardı ve manifest git'te
         // İZLENMİYORDU → CI (`cargo test --locked --lib`) temiz checkout'ta dosyayı hiç bulamıyor,
         // test `atlandi` deyip YEŞİL raporlanıyordu. Yani URL-pin/şema regresyon kapısı CI'da
@@ -865,11 +865,11 @@ mod tests {
         assert!(launcherli_manifest("1.9.53").launcher_guncellemesi("1.9.52").is_some());
     }
 
-    /// Yayındaki manifestin depodaki kopyası (`pemf-app-packages/manifest.json`, YH D1'in ölçtüğü) ile BU derlemenin kendi sürümü:
+    /// Yayındaki manifestin depodaki kopyası (`assets/release/manifest.json`, YH D1'in ölçtüğü) ile BU derlemenin kendi sürümü:
     /// launcher açılışta kendini geri indirmez. Kopya yoksa SESSİZ geçmez.
     #[test]
     fn KRITIK_L12_bu_derleme_YAYINDAKI_manifest_kopyasiyla_kendini_GERI_INDIRMEZ() {
-        let yol = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pemf-app-packages/manifest.json");
+        let yol = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/release/manifest.json");
         let raw = std::fs::read_to_string(&yol).unwrap_or_else(|e| panic!("yayındaki manifest kopyası okunamadı {}: {e}", yol.display()));
         let m = Manifest::parse(&raw).unwrap();
         let yayindaki = m.launcher.as_ref().map(|l| l.version.clone()).unwrap_or_default();

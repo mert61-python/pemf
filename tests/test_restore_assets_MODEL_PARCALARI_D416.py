@@ -137,7 +137,7 @@ def _kur(tmp_path: Path, *, parca_sha_bozuk: bool = False, parcasiz: bool = Fals
     assert "GOLGE DEVREDE DEGIL" not in r.stdout, (
         "Invoke-WebRequest golgesi devreye girmedi — betik KOSTURULMADI (ag korumasi)"
     )
-    return r, kok / "release_assets" / "ai_models" / "ai_hub", gunluk.read_text(encoding="utf-8")
+    return r, kok / "assets" / "models" / "ai_models" / "ai_hub", gunluk.read_text(encoding="utf-8")
 
 
 def test_KRITIK_model_parcasi_sha_DOGRULAMALI_indirilip_ACILIR(tmp_path):

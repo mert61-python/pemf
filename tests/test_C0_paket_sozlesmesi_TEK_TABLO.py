@@ -97,6 +97,7 @@ def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
         "templates",
         "ai_hub",
         "frontend_version.json",
+        "assets/brand/icons/pemf_heart_emf_icon.ico",
     } <= set(eksik)
     (tmp_path / "bin" / "cloudflared").mkdir(parents=True)
     assert ps.uretilen_eksikler(tmp_path) == ["apps/ui/dist", "dema-terapi-simülatörü/dist"]

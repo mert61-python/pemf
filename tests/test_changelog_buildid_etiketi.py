@@ -24,7 +24,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 
 def test_KRITIK_en_ustteki_buildId_sahadaki_kimlikle_AYNI():
-    manifest = json.loads((KOK / "pemf-app-packages" / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((KOK / "assets" / "release" / "manifest.json").read_text(encoding="utf-8"))
     saha_buildid = manifest["layers"]["win-x64"]["app"]["sha256"][:12]
 
     ch = (KOK / "CHANGELOG.md").read_text(encoding="utf-8", errors="replace")

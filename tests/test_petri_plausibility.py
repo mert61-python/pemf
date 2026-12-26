@@ -162,7 +162,7 @@ def _yolo_yolu():
     if _md and (Path(_md) / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx").exists():
         return Path(_md) / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx"
     for aday in (
-        KOK / "release_assets" / "ai_models" / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx",
+        KOK / "assets" / "models" / "ai_models" / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx",
         KOK / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx",
         KOK / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.pt",
     ):
@@ -181,7 +181,7 @@ def _yolo_ve_petri_girdisi():
     `usefixtures` adları modül kapsamlı `boru_hatti`dan ÖNCE kurulur (model yokken boru hattı hiç kurulmaz)."""
     if _MODEL is None:
         capraz.atla(
-            "YOLO petri modeli (yolo11m-seg) bulunamadı — PEMF_AI_MODELS_DIR / release_assets/ai_models / ai_hub"
+            "YOLO petri modeli (yolo11m-seg) bulunamadı — PEMF_AI_MODELS_DIR / assets/models/ai_models / ai_hub"
         )
     capraz.atla_yoksa("ai_hub/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg")
 

@@ -89,7 +89,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | [`apps/backend/database/`](apps/backend/database/README.md) | Yerel SQLite/**SQLCipher** kalıcılık (hasta/seans/sensör/auth) + MQTT outbox |
 | [`apps/backend/utils/`](apps/backend/utils/README.md) | STM32 seri/protokol-limit, sırlar, yollar, config, PDF, telemetri, model-çözüm (offline) |
 | [`ai/`](ai/README.md) | Kural-tabanlı **tedavi-parametre önerisi** + global AI config (teşhis DEĞİL) |
-| [`pemf_gui/`](pemf_gui/README.md) | Eski PyQt GUI kalıntısı — GUI ölü, ama `config.py`+ikon shim'i **canlı** (backend import eder) |
+| [`pemf_gui/`](pemf_gui/README.md) | Eski PyQt GUI kalıntısı — GUI ölü, ama `config.py` **canlı** (backend import eder); ikon / görseller [`assets/brand/`](assets/README.md) |
 | [`config/`](config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
 
 ### Yapay Zekâ
@@ -97,7 +97,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 |---|---|
 | [`ai_hub/`](ai_hub/README.md) | Teşhis modeli **kodu** (14+ model; Yara Kapanma / Scratch CPN dahil) + gömülü küçük ağırlıklar + **ODAK** (`ai_hub/odak/` — AI Pro petri / fantom / kedi faz + duty'si: CST bobin alanı + tezgâh MLX kalibrasyonu + KNN, fizikle denetimli) + **kabin kamerası sabit düzlem kalibrasyonu** (`ai_hub/cv_ortak/sabit_duzlem.py`) + `PEMF_AI_Test_Girdileri/` |
 | [`ai_service/`](ai_service/README.md) | Bağımsız **GPU (CUDA) inference mikroservisi** (:8100, onnxruntime-gpu + torch cu128 — scratch CPN; opsiyonel) |
-| `release_assets/` | **Model ağırlık deposu (~3,9 GB) TEK-KAYNAK** + `PEMF_Vet_Mobil.apk` — git'te yalnız [`release_assets/ai_models/`](release_assets/ai_models/) altındaki küçük dosyalar izlenir; `README.md` ve büyük ağırlıklar yalnız yerelde |
+| [`assets/models/`](assets/README.md) | **Model ağırlık deposu (~3,9 GB) TEK-KAYNAK** — git'te yalnız [`assets/models/ai_models/`](assets/models/ai_models/) altındaki küçük dosyalar + `ai_models_sha256.json` izlenir; büyük ağırlıklar yalnız yerelde |
 
 ### Frontend / Web
 | Klasör | Ne işe yarar |
@@ -116,7 +116,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | [`scripts/`](scripts/README.md) | Ops: build/yayın/servis-kurulum/gateway-hotspot/teardown-uninstall |
 | `PEMF_BUILD/` | **ÜRETİLEN** — kanonik frozen-backend çıktısı (`dist/PEMF_Backend`, katmanlı paket girdisi) |
 | `build/` · `dist/` | **ÜRETİLEN** — PyInstaller varsayılan-konum ikizleri (regenerable) |
-| [`pemf-app-packages/`](pemf-app-packages/README.md) | Güncelleme-sunucusu hazırlık: `base-app.zip` + `base-deps.zip` + `manifest.json` |
+| [`assets/release/`](assets/release/README.md) | Güncelleme-sunucusu hazırlık: `base-app.zip` + `base-deps.zip` + `manifest.json`; `PEMF_Vet_Mobil.apk` ve kurucu EXE de burada (ikililer yalnız yerelde) |
 | [`launcher/`](launcher/README.md) | **Tauri v2 ince istemci** ("PEMF Vet Client") — indirir/doğrular/backend'i başlatır, kendini günceller |
 | [`infra/deploy/`](infra/deploy/README.md) | `device.env` / `server.env` / `staging.env` dağıtım profilleri (pakette `_internal/deploy/`) |
 | [`infra/supabase/`](apps/backend/database/README.md) | Kurulumdan sonra ELLE uygulanan Supabase SQL yamaları (sıra ve gerekçe: bağlantıdaki README) |
@@ -149,10 +149,10 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 | Hedef | Komut | Çıktı |
 |---|---|---|
 | Backend (frozen EXE) | `.\scripts\build_backend_exe.ps1` | `PEMF_BUILD\dist\PEMF_Backend\` |
-| Katmanlı runtime (base-app + base-deps) | `python build_tools\make_base_zip.py` | `pemf-app-packages\base-app.zip` + `base-deps.zip` |
+| Katmanlı runtime (base-app + base-deps) | `python build_tools\make_base_zip.py` | `assets\release\base-app.zip` + `base-deps.zip` |
 | Launcher (installer) | `cd launcher\app; npx @tauri-apps/cli build` | `...\nsis\...setup.exe` |
 | Web frontend | `cd apps/ui; npm run export:web` + mirror | `frontend\dist` |
-| Android APK | `.\build_tools\build_apk.ps1` | `release_assets\PEMF_Vet_Mobil.apk` |
+| Android APK | `.\build_tools\build_apk.ps1` | `assets\release\PEMF_Vet_Mobil.apk` |
 
 - **Runtime taşınabilir:** frozen EXE / offline installer Python KURULU OLMADAN her makinede çalışır.
 - **Build taşınabilir değil ama otomatik:** `scripts/bootstrap.ps1` boş bir Windows'ta tüm araç zincirini kurar.

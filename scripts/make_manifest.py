@@ -12,7 +12,7 @@ paketini indirmişti. Digest/boyut da elle yazılıyordu → yanlış sha256 = k
 
 Kullanım:
   python scripts/make_manifest.py \
-      --dir pemf-app-packages \
+      --dir assets/release \
       --version 1.8.0 \
       --tag client-app-v1.8.0 \
       --repo mert61-python/pemf-update
@@ -103,14 +103,14 @@ APP_ASGARI_YAPI = {
 
 
 # ── Y176 (S-YH.7 = S-4BI.9): YAYIN DİZİNİNE YAZIM YEŞİL-SÜİT DAMGASI İSTER ─────────────────────────────────────────
-# Bu betik yayın dizinine (`pemf-app-packages`) doğrudan çağrıyla da yazabiliyordu → Y30 (yayın öncesi ZORUNLU tam süit) atlanırdı
+# Bu betik yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu → Y30 (yayın öncesi ZORUNLU tam süit) atlanırdı
 # (BUILD.md §6 uyarısı yalnız sözdü). Artık yayın dizinine yazmak `scripts/yayin_oncesi_suit.ps1`'in TAM kipte (kancasız) geçince
 # git dizinine yazdığı damgayı ister: AYNI HEAD · ≤ 24 sa · kip TAM. TEK İSTİSNA — ACİL FREN: paket kimliği (url / sha256 / size /
 # sürüm / etiket …) ÖNCEKİ manifestle AYNI ve yalnız `--rollout` / `--launcher-rollout` DÜŞÜRÜLÜYORSA damgasız yazılır ve bu yüksek
 # sesle günlüğe yazılır (bozuk bir yayını durdurmak ~1,5 sa süit beklemez — BUILD.md "Bozuk bir yayını geri çekmek"). Testler geçici
 # dizine yazar → etkilenmez. Kapı: tests/test_Y176_yesil_suit_damgasi.py
 KOK_DIZINI = Path(__file__).resolve().parents[1]
-YAYIN_DIZINI = KOK_DIZINI / "pemf-app-packages"
+YAYIN_DIZINI = KOK_DIZINI / "assets" / "release"
 # 18K K4 · D3.43 · Y38: paket sır taraması tek kaynaktan (make_base_zip / Inno ile AYNI kural); gömülü Python (._pth) yolu kendisi eklemez.
 sys.path.insert(0, str(KOK_DIZINI / "build_tools"))
 import paket_sir_taramasi  # noqa: E402

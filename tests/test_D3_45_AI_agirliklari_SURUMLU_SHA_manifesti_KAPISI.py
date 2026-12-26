@@ -2,7 +2,7 @@
 """D3.45 (B-10.95) + Y33 — AI ağırlıklarının SHA-256 manifesti SÜRÜMLÜ (izlenen) ve takipli ağırlıklar HER KOŞUDA ona göre doğrulanır.
 
 ÖLÇÜLEN KÖR KAPI (2026-10-25): `scripts/model_butunluk.py` doğru çalışıyordu ama hiçbir test / CI adımı onu koşmuyordu; manifest
-(`release_assets/ai_models_sha256.json`) `.gitignore`'daki `release_assets/*` yüzünden SÜRÜM DIŞIYDI → `docs/VERIFICATION.md` §6'daki
+(`assets/models/ai_models_sha256.json`) `.gitignore`'daki `assets/models/*` yüzünden SÜRÜM DIŞIYDI → `docs/VERIFICATION.md` §6'daki
 "✅ DOĞRULANDI" elle yapılmış bir koşumun kaydıydı; bozulan / değişen ağırlığı hiçbir otomatik adım görmüyordu.
 SÖZLEŞME: manifest izlenir (Y33 — izlenmeyen 46 ağırlığın listesi de depoda); git'te izlenen her ağırlık manifestte ve bayt-birebir
 (ÜRÜNÜN doğrulayıcısıyla: `model_butunluk.dogrula`); doğrulayıcı tek baytlık bozulmayı yakalar. Takipsiz ağırlıklar ortamda varsa aynı
@@ -31,7 +31,7 @@ def _git(*a: str) -> list[str]:
 
 
 def _takipli() -> list[str]:
-    on = "release_assets/ai_models/"
+    on = "assets/models/ai_models/"
     return sorted(
         p[len(on) :] for p in _git("ls-files", "-z", "--", on) if Path(p).suffix.lower() in mb.AGIRLIK_UZANTILARI
     )
@@ -40,7 +40,7 @@ def _takipli() -> list[str]:
 def test_KRITIK_D3_45_manifest_SURUMLU_Y33():
     # `check-ignore --no-index`: 0 = yok sayılıyor (sürüm dışı), 1 = izlenebilir; dizin durumundan bağımsız (.gitignore kuralı).
     r = subprocess.run(
-        ["git", "-C", str(KOK), "check-ignore", "-q", "--no-index", "release_assets/ai_models_sha256.json"],
+        ["git", "-C", str(KOK), "check-ignore", "-q", "--no-index", "assets/models/ai_models_sha256.json"],
         capture_output=True,
     )
     if r.returncode not in (0, 1):

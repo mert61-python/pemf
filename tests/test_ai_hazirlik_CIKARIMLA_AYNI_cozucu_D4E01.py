@@ -8,7 +8,7 @@ Canlı çıkarım `yan_dosya_coz` ile önce modül-yanına bakar → çalışır
 kaynaktan beslendiği için yanlış teşhis üretir (4-A incelemesi A3 ölçtü; kanıt `k4_ig921.txt`).
 
 Ölçüm: katmanlı düzen benzetimi (TEMP; `sys.frozen` + `sys._MEIPASS`), backend BAŞLATILMAZ. Gerçek ağırlık yalnız OKUNUR (izlenen
-`release_assets` kopyası tmp'ye). Hazır önce-kırmızı 4-A incelemesinden (`test_zz_K4_D4E01_…`) alındı, karşıtlarla tamamlandı.
+`assets/models` kopyası tmp'ye). Hazır önce-kırmızı 4-A incelemesinden (`test_zz_K4_D4E01_…`) alındı, karşıtlarla tamamlandı.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def duzen(tmp_path, monkeypatch):
 
 def _koy(hedef: Path) -> Path:
     hedef.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(KOK / "release_assets" / "ai_models" / REL, hedef)
+    shutil.copy2(KOK / "assets" / "models" / "ai_models" / REL, hedef)
     return hedef
 
 

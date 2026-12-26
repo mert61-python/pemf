@@ -3234,7 +3234,7 @@ mod tests {
     /// farklıysa (yerleştiren kaydı yeni derlemenin sha'sıyla yazarsa) launcher yayındaki app'i indirip yerleştirileni EZER.
     #[test]
     fn KRITIK_L12_kurulu_kayit_1_9_50_iken_APP_katmani_YENIDEN_INMEZ() {
-        let yol = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pemf-app-packages/manifest.json");
+        let yol = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/release/manifest.json");
         let raw = fs::read_to_string(&yol).unwrap_or_else(|e| panic!("yayındaki manifest kopyası okunamadı {}: {e}", yol.display()));
         let m = Manifest::parse(&raw).unwrap();
         let Some(l) = m.layers_for_current_platform() else {
@@ -3607,7 +3607,7 @@ mod tests {
     #[test]
     fn uretim_manifesti_ayristirilabilir() {
         let p = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../pemf-app-packages/manifest.json");
+            .join("../../assets/release/manifest.json");
         let Ok(raw) = fs::read_to_string(&p) else { return };
         let m = Manifest::parse(&raw).expect("URETIM MANIFESTI AYRISTIRILAMADI");
 

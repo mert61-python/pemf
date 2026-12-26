@@ -57,7 +57,7 @@ scikit-learn==1.7.2             # CKD modeli PICKLE'dan yüklenir (statik import
 shap==0.49.1
 slicer==0.0.8                    # shap bagimliligi
 # XAI Faz 2 (2026-08-26): gradient isi haritalari (ses/termal Grad-CAM). Karar #2:
-# klinik CPU yolunda da calisir (PT ikizleri release_assets'ten; CPU'da sn'ler surer,
+# klinik CPU yolunda da calisir (PT ikizleri assets/models'ten; CPU'da sn'ler surer,
 # UI async). torch 2.1.2+cpu ile kurulum DOGRULANDI; numpy pinine dokunulmadi.
 # ⚠️ grad-cam, opencv-python-headless CEKER — mevcut opencv-python ile CIFT-cv2
 # cakismasi: kurulumdan sonra headless KALDIRILIP opencv-python yeniden kurulmali
@@ -73,7 +73,7 @@ captum==0.8.0                    # RNA IG (hasta basina top-gen katkilari); torc
 # (pytorch-lightning/tensorboard/albumentations/scikit-image/segmentation-models-pytorch)
 # ve albumentations opencv-python-headless CEKER → grad-cam'dekiyle AYNI cift-cv2
 # kurali: kurulumdan sonra headless KALDIRILIP opencv-python yeniden kurulmali.
-# 872MB PT release_assets tek-kaynak (2GiB kurali) — sahaya inis launcher coklu-zip.
+# 872MB PT assets/models tek-kaynak (2GiB kurali) — sahaya inis launcher coklu-zip.
 # ⚠️ OLCULDU: pip celldetection kurulumunda numpy 2.2.6 + protobuf 7.x'e YUKSELTTI →
 # kurulum SONRASI numpy==1.26.4 + protobuf==3.20.3 --force-reinstall --no-deps ZORUNLU.
 celldetection==0.4.9

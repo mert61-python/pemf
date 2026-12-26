@@ -31,7 +31,7 @@ def sozlesme_aynasi(ayna: Path) -> Path:
     )
     ps = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(ps)
-    for rel, _hedef in ps.ZORUNLU_GIRDILER:
+    for rel in [rel for rel, _hedef in ps.ZORUNLU_GIRDILER] + [ps.EXE_SIMGESI]:
         gercek, kopya = KOK / rel, ayna / rel
         if kopya.exists():
             continue

@@ -6,7 +6,7 @@
     `bundle.windows`'ta imza ayarı (`certificateThumbprint` / `signCommand`) YOK, `build_tools/PEMF_Backend_Setup.iss`'te `SignTool`
     YOK → kurulum Authenticode ile imzalanmaz; UAC "Bilinmeyen yayımcı" gösterir. `bundle.publisher` yalnız paket meta verisidir.
     Sahip kararı Y28: kod imzası ŞİMDİLİK alınmaz; belge "Bilinmeyen yayımcı" uyarısını ve SHA ile doğrulamayı anlatır.
-  · Gerçek ikilinin imzası (`Get-AuthenticodeSignature`) bu kapıda ÖLÇÜLMEZ (release_assets'e dokunulmaz) — kaynak düzeyinde imza
+  · Gerçek ikilinin imzası (`Get-AuthenticodeSignature`) bu kapıda ÖLÇÜLMEZ (assets/release'e dokunulmaz) — kaynak düzeyinde imza
     yapılandırmasının YOKLUĞU ölçülür; imza yapılandırması eklenirse kapı belgeyi güncellemeye zorlar.
 """
 
@@ -53,12 +53,12 @@ def test_KRITIK_kurulum_IMZASIZ_iken_belge_imzali_yayimci_IDDIA_ETMEZ():
 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # TEMIZ-MAKINE belge kolları (D6.42 · D6.70 · A-47) — kurulum dosyası boyutu MANİFESTTEN; "termal koruma cihazda gömülü" YOK.
-# ÖLÇÜLEN (HEAD ebf1c3fe): `:22` "Kurulum ~11 MB'lık launcher'ı yazar" ↔ `pemf-app-packages/manifest.json` `launcher.size` =
+# ÖLÇÜLEN (HEAD ebf1c3fe): `:22` "Kurulum ~11 MB'lık launcher'ı yazar" ↔ `assets/release/manifest.json` `launcher.size` =
 # 265.032.239 B (1.9.51; `tauri.conf.json` `webviewInstallMode: offlineInstaller` — WebView2 çevrimdışı kurucusu pakette).
 # `:30-31` "Yerel acil-durdurma + termal koruma zaten cihazda gömülü" ↔ A-47: termal kesme / 48 °C engelleme HİÇBİR katmanda yok.
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-MANIFEST = KOK / "pemf-app-packages" / "manifest.json"
+MANIFEST = KOK / "assets" / "release" / "manifest.json"
 #: Belgedeki MB değeri manifestten en çok bu oranda sapabilir (yuvarlama payı).
 BOYUT_TOLERANSI = 0.10
 

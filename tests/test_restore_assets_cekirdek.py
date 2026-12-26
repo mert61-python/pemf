@@ -59,7 +59,7 @@ def _deps_zip(yol: Path, girdiler: dict[str, bytes]) -> Path:
 
 def test_KRITIK_cekirdek_model_deps_zipinden_gelir(tmp_path):
     """Yerel sahte deps zip'i ile: YALNIZ `_internal/ai_models/` altı (çekirdek modeller)
-    release_assets'e açılır; torch gibi dev deps kalabalığı AÇILMAZ."""
+    assets/models'e açılır; torch gibi dev deps kalabalığı AÇILMAZ."""
     zipp = _deps_zip(
         tmp_path / "base-deps.zip",
         {
@@ -74,13 +74,13 @@ def test_KRITIK_cekirdek_model_deps_zipinden_gelir(tmp_path):
     r = _kostur("-YalnizCekirdek", "-DepsZipYolu", str(zipp), "-KokOverride", str(hedef_kok))
     assert r.returncode == 0, f"betik çekirdek-model modunu tanımıyor/başaramadı (bulgu [3.5]):\n{r.stdout}\n{r.stderr}"
 
-    ra = hedef_kok / "release_assets"
+    ra = hedef_kok / "assets" / "models"
     a = ra / "ai_models/ai_hub/inference_cat_organ/models/a.onnx"
     assert a.is_file() and a.read_bytes() == b"CAT-ORGAN-A", (
         f"çekirdek model deps'ten AÇILMADI — temiz makinede make_base_zip kapısı yine düşer: {r.stdout!r}"
     )
     assert (ra / "ai_models/ai_hub/inference_cat_organ/lib/b.bin").is_file()
-    # deps kalabalığı release_assets'e SIZMAZ
+    # deps kalabalığı assets/models'e SIZMAZ
     assert not list(hedef_kok.rglob("dev.dll")), "torch/deps kalabalığı da açılmış — filtre yok"
     assert not list(hedef_kok.rglob("PEMF_Backend.exe")), "exe açılmış — filtre yok"
 
@@ -109,4 +109,4 @@ def test_ters_bolulu_zip_girdileri_de_calisir(tmp_path):
 
     r = _kostur("-YalnizCekirdek", "-DepsZipYolu", str(zipp), "-KokOverride", str(hedef_kok))
     assert r.returncode == 0, f"{r.stdout}\n{r.stderr}"
-    assert (hedef_kok / "release_assets/ai_models/ai_hub/inference_cat_organ/models/c.onnx").is_file()
+    assert (hedef_kok / "assets/models/ai_models/ai_hub/inference_cat_organ/models/c.onnx").is_file()

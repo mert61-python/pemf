@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
             pass
     ap = argparse.ArgumentParser(description="Kart tutarlılık kapısı (Y322) — yayın ön denetimi")
     ap.add_argument("--istemci", required=True, help="yayınlanan istemci sürümü (ManifestArgs --version)")
-    ap.add_argument("--paket-dizini", default=str(KOK / "pemf-app-packages"))
+    ap.add_argument("--paket-dizini", default=str(KOK / "assets" / "release"))
     ap.add_argument("--uyum", default="", help="uyum varlığı (varsayılan <paket dizini>/firmware_uyum.json)")
     ap.add_argument("--deps", default="", help="base-deps katmanı (varsayılan <paket dizini>/base-deps.zip)")
     try:

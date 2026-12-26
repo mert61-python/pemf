@@ -238,7 +238,7 @@ def test_KRITIK_depodaki_liste_TAM_agac_ve_test_girdileri_PARCALAR_2GiB_altinda(
 
 def test_KRITIK_depodaki_liste_Y369_EM_dosyasi_TASIMAZ_ODAK_veri_dosyalari_TAM():
     """YC1 1b (Y401 · Y369): CI paketi = dalın SON model listesi — hocanın EM doz modelleri (make_model_zip `PAKET_DISI` Y369 kayıtları;
-    ne `modeller/` ne modül yanı `depo/` kopyası) GİRMEZ; bütünlük listesindeki (`release_assets/ai_models_sha256.json`) BÜTÜN ODAK
+    ne `modeller/` ne modül yanı `depo/` kopyası) GİRMEZ; bütünlük listesindeki (`assets/models/ai_models_sha256.json`) BÜTÜN ODAK
     veri dosyaları (tek / çift yönlü ONNX + frekans alan tabloları) GİRER. Eski paket 26 EM girdisi taşıyor, 23 ODAK dosyası eksikti."""
     _mspec = importlib.util.spec_from_file_location("make_model_zip_ct1b", KOK / "build_tools" / "make_model_zip.py")
     mmz = importlib.util.module_from_spec(_mspec)
@@ -247,7 +247,7 @@ def test_KRITIK_depodaki_liste_Y369_EM_dosyasi_TASIMAZ_ODAK_veri_dosyalari_TAM()
     assert len(y369) == 26, sorted(y369)
     yollar = {d["yol"] for d in cm.liste_oku()["dosyalar"]}
     assert not {y for y in yollar if y.partition("/")[2] in y369}, "CI paketinde Y369 EM dosyası var"
-    butunluk = json.loads((KOK / "release_assets" / "ai_models_sha256.json").read_text(encoding="utf-8"))["dosyalar"]
+    butunluk = json.loads((KOK / "assets" / "models" / "ai_models_sha256.json").read_text(encoding="utf-8"))["dosyalar"]
     odak = {f"modeller/{r}" for r in butunluk if r.startswith("ai_hub/odak/veri/")}
     assert len(odak) >= 45 and odak <= yollar, sorted(odak - yollar)
 
@@ -267,21 +267,21 @@ def test_KRITIK_is_akisi_paket_ONBELLEGI_liste_ozetiyle_ve_ZORUNLU_kip():
     assert is_.index("- name: AI model paketi önbelleği") < is_.index("- name: AI modelleri")
     adim = re.search(r"- name: AI modelleri[^\n]*\n(?:\s{8}.*\n)+", is_).group(0)
     assert "--onbellek" in adim
-    assert '--hedef "$GITHUB_WORKSPACE/release_assets/ai_models"' in adim, "ağaç yayın makinesi düzeninde açılmıyor"
+    assert '--hedef "$GITHUB_WORKSPACE/assets/models/ai_models"' in adim, "ağaç yayın makinesi düzeninde açılmıyor"
     test = re.search(r"- name: Kritik-yol testleri[^\n]*\n(?:\s{8}.*\n)+", is_).group(0)
     assert re.search(r'PEMF_CAPRAZ_KAYNAK_ZORUNLU: "1"', test), "CI süiti eser yoksa ATLIYOR (ZORUNLU kip yok)"
 
 
 def test_KRITIK_pakette_git_te_IZLENEN_dosya_YOK():
-    """🔴 ölçüldü (27-11, CI eşi): `release_assets/ai_models` altındaki 11 dosya git'te İZLENİR; paket onları guii kopyasıyla (LF) EZİYORDU,
-    checkout kopyası CRLF (autocrlf) → spec'in bayt karşılaştırması (4B-2.5: modül kopyası ↔ release_assets kopyası) düştü, 16 spec
+    """🔴 ölçüldü (27-11, CI eşi): `assets/models/ai_models` altındaki 11 dosya git'te İZLENİR; paket onları guii kopyasıyla (LF) EZİYORDU,
+    checkout kopyası CRLF (autocrlf) → spec'in bayt karşılaştırması (4B-2.5: modül kopyası ↔ assets/models kopyası) düştü, 16 spec
     testi KIRMIZI. İzlenen dosya checkout'tan gelir — pakete GİRMEZ."""
     import subprocess
 
     hedefler = []
     for d in cm.liste_oku()["dosyalar"]:
         kok, goreli = d["yol"].split("/", 1)
-        hedefler.append(f"release_assets/ai_models/{goreli}" if kok == "modeller" else goreli)
+        hedefler.append(f"assets/models/ai_models/{goreli}" if kok == "modeller" else goreli)
     cikti = subprocess.run(["git", "ls-files", "-z", "--", *hedefler], cwd=KOK, capture_output=True, check=True).stdout
     izlenen = sorted(x for x in cikti.decode("utf-8").split("\x00") if x)
     assert not izlenen, f"pakette git'te İZLENEN dosya (checkout'u ezer): {izlenen}"

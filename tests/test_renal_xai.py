@@ -26,7 +26,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 KOK = Path(__file__).resolve().parents[1]
-_PT = KOK / "release_assets/ai_models/ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt"
+_PT = KOK / "assets/models/ai_models/ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt"
 
 
 def _torch_var() -> bool:
@@ -41,7 +41,7 @@ def _torch_var() -> bool:
 from golden.eser import eser_var_mi as _eser_var_mi  # noqa: E402
 from golden.eser import zorunlu_mu as _zorunlu_mu  # noqa: E402
 
-# D5-F (K5-F P5): eskiden `_PT.exists()` (yalnız KOK/release_assets) + düz skipif — ağırlık PEMF_AI_MODELS_DIR'dan verilince
+# D5-F (K5-F P5): eskiden `_PT.exists()` (yalnız KOK/assets/models) + düz skipif — ağırlık PEMF_AI_MODELS_DIR'dan verilince
 # de atlıyor, `PEMF_GOLDEN_REQUIRED=1` (yayın öncesi süit) kipinde de ATLIYORDU. Kardeşleri (AII-3.13) ile aynı desen: ürünün
 # model kökü görülür, golden zorunlu kipte atlanmaz (koşar ve DÜŞER).
 gercek_pt_gerekir = pytest.mark.skipif(

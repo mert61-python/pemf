@@ -4,7 +4,7 @@
 
 Yayın planı (Y475): `firmware-uyum` varlığı İLERİ (firmware.stm32 = v2.7 + firmwareMin 2.7) yüklenir; sorun çıkarsa GERİ (firmware.stm32 = v2.6
 af85ec8c + firmwareMax 2.6) yüklenir ve kurulu ürün açılışta kartı KENDİLİĞİNDEN v2.6'ya döndürür. Bu dosya o yolu gerçek kartsız ölçer.
-Varlıklar depodaki iki kaynaktan TÜRETİLİR (`pemf-app-packages/firmware_uyum.json` v2.6 girdisi + `firmware_uyum_v2.7_taslak.json` v2.7
+Varlıklar depodaki iki kaynaktan TÜRETİLİR (`assets/release/firmware_uyum.json` v2.6 girdisi + `firmware_uyum_v2.7_taslak.json` v2.7
 girdisi; kurallar Y475 / Y322) — DENETIM\\ZINCIR\\V27\\ taslaklarıyla aynı kural.
 
 GERÇEK zincir: `backend_service._donanim_guncellemesi_safe` → `acilis_denetimi` → `manifest_oku` → `plan_yap` → Y80 → `firmware_indir` (gerçek
@@ -41,7 +41,7 @@ from stlink_sahte import probe as stlink_probu
 from test_OF1e_KARAR_TABLOSU_bayrak_kart_manifest_yakici_kural import _Yanit, hc, ortam  # noqa: F401 — fikstür
 
 KOK = Path(__file__).resolve().parents[1]
-PAKET = KOK / "pemf-app-packages"
+PAKET = KOK / "assets" / "release"
 
 #: Tezgâhta (09-12 `v27_deneme`, OF2 3b) kartın GERÇEK bastığı satırlar; v2.6 = Y285 banner'ı (UID yok).
 BANNER = {

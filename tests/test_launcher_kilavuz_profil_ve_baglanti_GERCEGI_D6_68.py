@@ -22,7 +22,7 @@ from i18n_yardimci import launcher_ui as ui
 
 KOK = Path(__file__).resolve().parent.parent
 UI = KOK / "launcher" / "app" / "ui" / "index.html"
-MANIFEST = KOK / "pemf-app-packages" / "manifest.json"
+MANIFEST = KOK / "assets" / "release" / "manifest.json"
 LIVE_STATE = KOK / "apps" / "backend" / "servers" / "live_state.py"
 
 ICERIR = {"tr": r"(?i)\biçerir\b|\bkapsar\b|\bdahil", "en": r"(?i)\binclud(?:es|ing)\b|\bcontains?\b"}

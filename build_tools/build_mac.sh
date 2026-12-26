@@ -194,7 +194,7 @@ cat <<EOF
 
 Sıradaki adımlar (yayın):
   1. base-mac.zip → GitHub release 'client-app-v$(cat VERSION 2>/dev/null || echo X.Y.Z)' varlıklarına yükle
-  2. pemf-app-packages/manifest.json → 'base_mac' bloğu ekle (url + yukarıdaki sha256 + size)
+  2. assets/release/manifest.json → 'base_mac' bloğu ekle (url + yukarıdaki sha256 + size)
   3. apps/web/src/config.ts → macosReady: true
   4. Vercel deploy → mac istemcisi sitede canlı
 EOF

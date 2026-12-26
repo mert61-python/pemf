@@ -461,8 +461,8 @@ if (Test-Path $LeakedConfig) {
 }
 Write-OK "Sir taramasi temiz (yasak ad / yol + HF / GitHub belirteci yok)."
 
-$AiAssetsDir = Join-Path $ProjectRoot "release_assets\ai_models"
-# GUNCEL YAPI: model aileleri release_assets\ai_models\ai_hub\<aile>\ altinda (inference_* dahil, ~17 aile).
+$AiAssetsDir = Join-Path $ProjectRoot "assets\models\ai_models"
+# GUNCEL YAPI: model aileleri assets\models\ai_models\ai_hub\<aile>\ altinda (inference_* dahil, ~17 aile).
 # Sabit dosya-listesi STALE oluyordu (yeni inference_* modellerini kacirdi) -> DINAMIK dogrulama: her
 # aile-dizininde en az bir agirlik (.onnx/.pkl) olmali; yoksa uyar. Yeni model eklenince otomatik kapsanir.
 if (Test-Path $AiAssetsDir) {
@@ -472,7 +472,7 @@ if (Test-Path $AiAssetsDir) {
         $ModelFamilies = @(Get-ChildItem $AiHubDir -Directory -ErrorAction SilentlyContinue)
     }
     if ($ModelFamilies.Count -eq 0) {
-        Write-Warn "release_assets\ai_models\ai_hub altinda model-aile dizini bulunamadi!"
+        Write-Warn "assets\models\ai_models\ai_hub altinda model-aile dizini bulunamadi!"
     }
     foreach ($fam in $ModelFamilies) {
         $weights = @(Get-ChildItem $fam.FullName -Recurse -File -ErrorAction SilentlyContinue |
@@ -487,7 +487,7 @@ if (Test-Path $AiAssetsDir) {
     $AiFiles = (Get-ChildItem $AiAssetsDir -Recurse -File).Count
     Write-OK "AI paketi: $($ModelFamilies.Count) model-aile, $OnnxCount ONNX, $([math]::Round($AiSize / 1MB, 1)) MB ($AiFiles dosya)"
 } else {
-    Write-Warn "release_assets\ai_models bulunamadi; AI component bos kurulacak."
+    Write-Warn "assets\models\ai_models bulunamadi; AI component bos kurulacak."
 }
 
 # --- Adim 7: Inno Setup ile Setup.exe Olustur ---

@@ -82,52 +82,52 @@
   {
    "test": "tests.test_license_surface::test_KRITIK_YENI_kopyleft_bagimlilik_EKLENMEZ",
    "sinif": "Y",
-   "gerekce": "`pemf-app-packages/base-deps.zip` (katmanlı paketin bağımlılık katmanı) yayın makinesinde `katmanli_yayin_hazirla.ps1` ile üretilir; açık depoya ve CI'a girmez (Y327: yayın eseri CI'da üretilmez)."
+   "gerekce": "`assets/release/base-deps.zip` (katmanlı paketin bağımlılık katmanı) yayın makinesinde `katmanli_yayin_hazirla.ps1` ile üretilir; açık depoya ve CI'a girmez (Y327: yayın eseri CI'da üretilmez)."
   },
   {
    "test": "tests.test_license_surface::test_bilinen_istisna_HALA_GECERLI",
    "sinif": "Y",
-   "gerekce": "`pemf-app-packages/base-deps.zip` (katmanlı paketin bağımlılık katmanı) yayın makinesinde `katmanli_yayin_hazirla.ps1` ile üretilir; açık depoya ve CI'a girmez (Y327: yayın eseri CI'da üretilmez)."
+   "gerekce": "`assets/release/base-deps.zip` (katmanlı paketin bağımlılık katmanı) yayın makinesinde `katmanli_yayin_hazirla.ps1` ile üretilir; açık depoya ve CI'a girmez (Y327: yayın eseri CI'da üretilmez)."
   },
   {
    "test": "tests.test_license_surface::test_ultralytics_AGPL_olarak_tespit_ediliyor",
    "sinif": "Y",
-   "gerekce": "`pemf-app-packages/base-deps.zip` (katmanlı paketin bağımlılık katmanı) yayın makinesinde `katmanli_yayin_hazirla.ps1` ile üretilir; açık depoya ve CI'a girmez (Y327: yayın eseri CI'da üretilmez)."
+   "gerekce": "`assets/release/base-deps.zip` (katmanlı paketin bağımlılık katmanı) yayın makinesinde `katmanli_yayin_hazirla.ps1` ile üretilir; açık depoya ve CI'a girmez (Y327: yayın eseri CI'da üretilmez)."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KARSIT_KANIT_APK_icindeki_surum_versions_json_ile_AYNI",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KRITIK_iki_APK_AYNI_ikili",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KRITIK_iki_EXE_AYNI_ikili",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KRITIK_sitenin_isaret_ettigi_APK_URETILMIS",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KRITIK_sitenin_isaret_ettigi_WINDOWS_kurulumu_URETILMIS",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KRITIK_surumsuz_APK_da_URETILMIS",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_site_indirme_varligi_URETILDI::test_KRITIK_surumsuz_EXE_de_URETILMIS",
    "sinif": "Y",
-   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `release_assets/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
+   "gerekce": "Kurucu EXE / Android APK yayın makinesinde derlenip `assets/release/`'e konur (Y327: yayın eseri CI'da üretilmez); site indirme bağlantısının gerçek esere işaret ettiği Y30'da ölçülür."
   },
   {
    "test": "tests.test_CT2b_ci_python_URUN_yamasi::test_KRITIK_sevk_agacinin_python_DLLi_SOZLESMEYLE_AYNI",
@@ -137,7 +137,7 @@
   {
    "test": "tests.test_OF1c_stflash_ACIK_LISANSLI_yakici_SECIM_ve_AKIS_Y347::test_KRITIK_OF1c_GERCEK_st_flash_surum_ve_STLINK_YOK_hata_yolu",
    "sinif": "Y",
-   "gerekce": "Gerçek st-flash (stlink 1.9.0, resmî zip) depo DIŞI release_assets\\stlink'te — yalnız yayın makinesinde; test PEMF_STFLASH_GERCEK=<tools\\stlink> verilince koşar (karta bağlanmaz: --version + ST-Link YOK hata yolu). Y30'da koşar. (istem 64 OF1c; birleştirme 01-12)"
+   "gerekce": "Gerçek st-flash (stlink 1.9.0, resmî zip) depo DIŞI assets\\release\\stlink'te — yalnız yayın makinesinde; test PEMF_STFLASH_GERCEK=<tools\\stlink> verilince koşar (karta bağlanmaz: --version + ST-Link YOK hata yolu). Y30'da koşar. (istem 64 OF1c; birleştirme 01-12)"
   }
  ]
 }

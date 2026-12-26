@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """ODK · Y282 (sahip 12 Kasım 2026 akşam, "b olsun"; Y279 ile tutarlı): ODAK alan tablosu + 5 ONNX modeli (CST'den türetilmiş) AÇIK
-DEPOYA GİRMEZ — diğer ağırlıklar gibi AI MODEL KATMANINDA (`release_assets/ai_models/ai_hub/odak/veri/`, git-ignored; kurulu: model dizini).
+DEPOYA GİRMEZ — diğer ağırlıklar gibi AI MODEL KATMANINDA (`assets/models/ai_models/ai_hub/odak/veri/`, git-ignored; kurulu: model dizini).
 SÖZLEŞME: depoda izlenmez · eski yerine geri giremez (`.gitignore`) · `.gitignore` ONNX istisnası ve 2 MB kuralı istisnası KALKTI ·
 takipli SHA-256 manifestinde (yüklemede fail-closed) · dosya yoksa ODAK SÜRMEZ, engel `modelYok` eylem söyler (TR + EN).
 Geçmiş temizliği + CI gizli anahtarlı indirme KP-5'te (DENETIM `47-KAPSAM-KP5.txt`)."""
@@ -40,11 +40,11 @@ def _git(*a):
 
 def test_KRITIK_Y282_ODAK_dosyalari_DEPODA_IZLENMEZ_ve_ESKI_YERINE_GIREMEZ():
     # izlenen VE çalışma ağacında duran (commit kapısı silmeyi sahnelemeden önce koşar: silinmiş dosya index'te durur)
-    izli = _git("ls-files", "ai_hub/odak", "release_assets/ai_models/ai_hub/odak").stdout.split()
+    izli = _git("ls-files", "ai_hub/odak", "assets/models/ai_models/ai_hub/odak").stdout.split()
     izli = [f for f in izli if f.endswith((".onnx", ".npz")) and os.path.exists(os.path.join(KOK, f))]
     assert not izli, f"ODAK ağırlığı depoda izleniyor: {izli}"
     for f in DOSYALAR:
-        for yol in (f"ai_hub/odak/veri/{f}", f"release_assets/ai_models/ai_hub/odak/veri/{f}"):
+        for yol in (f"ai_hub/odak/veri/{f}", f"assets/models/ai_models/ai_hub/odak/veri/{f}"):
             assert _git("check-ignore", "-q", "--no-index", yol).returncode == 0, (
                 f"{yol} .gitignore'da değil (açık depoya girebilir)"
             )
@@ -59,7 +59,7 @@ def test_KRITIK_Y282_manifestte_ve_BAYT_BIREBIR_yukleyici_AI_MODEL_KATMANINDAN()
 
     from ai_hub.odak.alan import model_katmani_yolu
 
-    man = json.load(open(os.path.join(KOK, "release_assets", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
+    man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     for f in DOSYALAR:
         rel = f"ai_hub/odak/veri/{f}"
         assert rel in man, f"{rel} bütünlük manifestinde yok"

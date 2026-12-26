@@ -4,7 +4,7 @@
 
 ⚠️ NEDEN AYRI BIR BETIK. `tests/test_site_indirme_varligi_URETILDI.py` dosyanin YERELDE
 URETILDIGINI olcer; ag gerektirmez. Ama 2026-08-22 yayininda ariza tam da o kapinin GORMEDIGI
-yerde oldu: `release_assets/PEMFVetClient-Setup-1.9.34.exe` URETILMISTI ama yayina yalniz
+yerde oldu: `assets/release/PEMFVetClient-Setup-1.9.34.exe` URETILMISTI ama yayina yalniz
 SURUMSUZ ad (`PEMFVetClient-Setup.exe`) yuklendi. Site adi etiketten TURETIYOR
 (`PEMFVetClient-Setup-<surum>.exe`) → "Windows icin indir" dugmesi **404** verdi ve bir gun
 boyunca fark edilmedi.
@@ -102,7 +102,7 @@ def main() -> int:
         print(
             "\nEn olasi sebep: varlik yayina SURUMSUZ adla yuklendi (OTA icin gerekli) ama site\n"
             "SURUMLU adi bekliyor. Cozum: ayni ikiliyi surumlu adla da yukleyin —\n"
-            "  gh release upload <etiket> -R <sahip>/<depo> release_assets/<surumlu-ad>\n"
+            "  gh release upload <etiket> -R <sahip>/<depo> assets/release/<surumlu-ad>\n"
             "(Silme YOK, yalniz ek ad. --clobber gerekmez.)"
         )
         return 1

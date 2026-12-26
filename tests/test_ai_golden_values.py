@@ -19,7 +19,7 @@ sürümleri arası float32 gürültüsü ~1e-6'dır, ölçekleme kayması ise 1e
 eşik ikisini rahatça ayırır.
 
 ATLAMA: `.onnx` ağırlıkları depoda YOK (`.gitignore`), 2,1 GB'lık tek kaynak
-`release_assets/ai_models`. Eser yoksa test atlanır — AMA `PEMF_GOLDEN_REQUIRED=1` ile
+`assets/models/ai_models`. Eser yoksa test atlanır — AMA `PEMF_GOLDEN_REQUIRED=1` ile
 atlama YASAKLANIR; yayın makinesi bunu ayarlayarak sessiz atlamayı imkânsız kılar.
 """
 

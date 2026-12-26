@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""18K K5 · D3.25 — `build_apk.ps1` APK imzasını release_assets'e KOPYALAMADAN ÖNCE doğrular; debug imza / doğrulanamayan imza /
+"""18K K5 · D3.25 — `build_apk.ps1` APK imzasını assets/release'e KOPYALAMADAN ÖNCE doğrular; debug imza / doğrulanamayan imza /
 apksigner yokluğu → açık Die (çıkış 1), KOPYA YOK.
 
-ÖLÇÜLEN (HEAD `9dccf7d9` öncesi): kopya (`release_assets\\PEMF_Vet_Mobil.apk` + sürümlü ad — site ve OTA bu adları indirir) imza
+ÖLÇÜLEN (HEAD `9dccf7d9` öncesi): kopya (`assets\\release\\PEMF_Vet_Mobil.apk` + sürümlü ad — site ve OTA bu adları indirir) imza
 denetiminden ÖNCE yapılıyordu; debug imzada yalnız uyarı kutusu (çıkış 0), apksigner yokken yalnız uyarı (çıkış 0) → debug anahtarıyla
 (depoda commit'li, parolası herkeste aynı) imzalı APK yayın adıyla kalıyordu.
 
@@ -79,7 +79,7 @@ def test_KRITIK_18K_K5_DEBUG_imzali_APK_KOPYALANMAZ_ve_DURUR(tmp_path):
     rc, kopyalar, cikti = _kos(tmp_path, (DEBUG, 0))
     print("K5OLC|debug|", rc, kopyalar)
     assert rc == 1, f"debug imzalı APK'da betik durmadı (rc={rc}):\n{cikti[-1200:]}"
-    assert kopyalar == [], f"debug imzalı APK release_assets'e kopyalandı: {kopyalar}"
+    assert kopyalar == [], f"debug imzalı APK assets/release'e kopyalandı: {kopyalar}"
 
 
 def test_KRITIK_18K_K5_apksigner_YOKKEN_KOPYALANMAZ_ve_DURUR(tmp_path):

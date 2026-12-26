@@ -25,10 +25,10 @@ import zipfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-KAYNAK = KOK / "release_assets" / "ai_models"
+KAYNAK = KOK / "assets" / "models" / "ai_models"
 # ⚠️ DENETİM 2026-08-17 (`make_base_zip.py` ile AYNI gerekçe ve AYNI değişken adı): çıktı dizini
 # SABİTTİ, bu yüzden bu betiği test etmek GERÇEK yayın varlığını ezerdi — 318 MB'lık
-# `pemf-app-packages/home.zip`, manifest'te `client-app-v1.9.11` etiketine PİNLİ. Ezilen/sha'sı
+# `assets/release/home.zip`, manifest'te `client-app-v1.9.11` etiketine PİNLİ. Ezilen/sha'sı
 # değişen dosyada `make_manifest.py` URL'yi YENİ etikete taşır, ama BUILD.md yükleme listesinde
 # `home.zip` YOK → "Ev Sahibi" profilinde deterministik 404.
 # `PEMF_PKG_OUT` ile testler tmp'ye yazar, yayın dosyalarına HİÇ dokunmaz.
@@ -36,7 +36,7 @@ KAYNAK = KOK / "release_assets" / "ai_models"
 # ⚠️ `mkdir` BİLEREK `zip_yaz` İÇİNDE kalıyor; `make_base_zip.py`nin modül-seviyesi `makedirs`i
 # KOPYALANMAZ — `tests/test_cekirdek_model_cozumu.py` bu modülü düz import ediyor ve import'un
 # dosya sistemi yan etkisi OLMAMALI.
-CIKTI = Path(os.environ.get("PEMF_PKG_OUT") or (KOK / "pemf-app-packages"))
+CIKTI = Path(os.environ.get("PEMF_PKG_OUT") or (KOK / "assets" / "release"))
 
 # Deterministik zip: aynı girdi → aynı sha256. make_base_zip.py ile AYNI sabit.
 SABIT_TARIH = (1980, 1, 1, 0, 0, 0)
@@ -44,7 +44,7 @@ SABIT_TARIH = (1980, 1, 1, 0, 0, 0)
 # ⚠️ ÇEKİRDEKTE olan modeller — hiçbir profil paketine GİRMEZ (bkz. modül docstring'i).
 CEKIRDEK_HARIC = ("ai_hub/inference_cat_organ/",)
 
-# Profil → paket içeriği. Yollar `release_assets/ai_models` köküne GÖRELİ ve zip içinde
+# Profil → paket içeriği. Yollar `assets/models/ai_models` köküne GÖRELİ ve zip içinde
 # `ai_models/<yol>` olarak yer alır (launcher `install_root/ai_models` altına açar;
 # bkz. launcher/core/src/install.rs::models_dir).
 #: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `ai_hub.odak.model.SET_ONEKI`
@@ -143,7 +143,7 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",
         # ⚠️ RENAL PT (v22_...pt ~858MB) BILEREK LISTEDE DEGIL (2026-08-26, OLCULDU):
         # GitHub release asset siniri 2 GiB (2147483648 B) — PT'li research.zip 2.51GB
-        # HTTP 422 'size must be less than 2147483648' ile REDDEDILDI. PT release_assets
+        # HTTP 422 'size must be less than 2147483648' ile REDDEDILDI. PT assets/models
         # tek-kaynaginda durur: GPU mikroservis (/models mount) renal XAI'yi CALISTIRIR;
         # klinik tek-EXE'de PT yoksa zarif 'Aciklama uretilemedi' dususu. Sahaya inis
         # LAUNCHER COKLU-MODEL-ZIP destegi (research'u bolme) isine bagli — plan notu.
@@ -243,7 +243,7 @@ PARCALAR: dict[str, tuple[str, ...]] = {
 }
 
 # ── BİLİNÇLİ PAKET DIŞI (sahip 28-11 · istem 61 DK [SAHİBE] a / b — "önerdiğinle devam") ──────────────────────────
-# `release_assets/ai_models`'ta DURAN (arşiv / kaynak) ama HİÇBİR profil paketine girmeyen ağırlıklar:
+# `assets/models/ai_models`'ta DURAN (arşiv / kaynak) ama HİÇBİR profil paketine girmeyen ağırlıklar:
 # yol → (bu yolu taşıyan SON paketin profili, gerekçe). Eski kurulumun diskinde kalmış modül dizininden profil çıkarımı
 # için launcher `install.rs::PROFIL_MODULLERI` bu modülleri KORUR (`tests/test_profil_modul_haritasi.py`). Yeni pakette
 # olmadıkları için kurulu istemcide DK yetim temizliği (`model_listesi::yetimleri_sil`) bir sonraki model
@@ -251,7 +251,7 @@ PARCALAR: dict[str, tuple[str, ...]] = {
 # `tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
 # bayt aynı).
 # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri projeden SİLİNİR (ARŞİVSİZ). Kod + paket tarifi KU2'de çıktı; diskteki
-# kopyalar (`release_assets`, CI model paketi) KU2b'de / CI paketi EM'siz yeniden üretilince kalkar — o güne dek D427 kapısı onları
+# kopyalar (`assets/models`, CI model paketi) KU2b'de / CI paketi EM'siz yeniden üretilince kalkar — o güne dek D427 kapısı onları
 # "pakete düşmeyen ağırlık" saymasın diye burada GEREKÇELİ durur; dosyalar kalkınca bu blok ve manifest satırları da silinir.
 _Y369 = "Y369: hoca EM doz modeli SILINDI (sahip 04-12) — urun kodu okumuyor; KU2b'de diskten kalkar"
 _Y369_VET = (

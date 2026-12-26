@@ -46,7 +46,7 @@ manifest.json indir  →  profil seç (home/vet/research)  →  platforma uygun 
 | 1 | `$PEMF_AI_MODELS_DIR` | hepsi |
 | 2 | `%PROGRAMDATA%\PEMF_GUI\ai_models` | **yalnız Windows** (`PROGRAMDATA` yoksa atlanır) |
 | 3 | `get_app_data_directory()/.ai_models` | hepsi |
-| 4 | proje-yanı `release_assets/ai_models` | geliştirme |
+| 4 | proje-yanı `assets/models/ai_models` | geliştirme |
 | 5 | PyInstaller bundle içi `ai_models` | gömülü build |
 
 `find_installed_model("ai_hub/em_kedi/X.onnx")` bu köklerin altında `<kök>/ai_hub/em_kedi/X.onnx`
@@ -83,7 +83,7 @@ kullanır, profil paketini **yeniden indirmez** (2 GB'a kadar gereksiz indirme o
 
 ## Base paketi — modeller GÖMÜLMEZ
 
-> ✅ **DURUM (ölçüldü, `pemf-app-packages/manifest.json`): tek-parça `base.zip` ARTIK YOK.**
+> ✅ **DURUM (ölçüldü, `assets/release/manifest.json`): tek-parça `base.zip` ARTIK YOK.**
 > Paket **katmanlı** (monolit 1.9.48'de kaldırıldı). Canlı manifest `"runtimes": {}` ve
 > `layers["win-x64"]` altında **`base-app.zip` 81.363.203 B (~81 MB)** +
 > **`base-deps.zip` 1.487.710.488 B (~1,49 GB)** + `"rollout": 100` taşıyor.
@@ -133,7 +133,7 @@ TAŞI" bloğunda duruyor):
 > `permissions: contents: read` ve yalnız `upload-artifact` kullanıyordu — **release'e
 > yazamazdı**; geri getirilirse o adım ayrıca açılmalı.
 
-**v2 — CANLI ŞEMA** (hedef DEĞİL; `pemf-app-packages/manifest.json`'dan alındı): açık
+**v2 — CANLI ŞEMA** (hedef DEĞİL; `assets/release/manifest.json`'dan alındı): açık
 platform anahtarları, **eksik anahtarda sessiz fallback YOK, sert hata**. Tek-parça
 `runtimes` yerine **`layers`** (app + deps) ve **`rollout`** freni var:
 

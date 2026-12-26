@@ -275,11 +275,11 @@ if not (os.path.isfile(os.path.join(_i18n_dir, 'tr.json')) and os.path.isfile(os
     raise SystemExit(f"apps/backend/i18n/{{tr,en}}.json yok ({_i18n_dir}) — sunucu çevirileri paketlenemez (I18N K-6)")
 datas.append((_i18n_dir, _ps.PY.I18N))
 
-# D3.48 (B-5.14 · Y18): model bütünlük manifesti (D3.45 takipli, `release_assets/ai_models_sha256.json`) → `_internal/ai_hub/` (APP katmanı —
+# D3.48 (B-5.14 · Y18): model bütünlük manifesti (D3.45 takipli, `assets/models/ai_models_sha256.json`) → `_internal/ai_hub/` (APP katmanı —
 # her uygulama sürümüyle tazelenir; make_base_zip.APP_ROOTS). Yoksa derleme DURUR: manifestsiz paket yükleme-anı özet denetimini sessizce kapatırdı.
-_model_manifest = os.path.join(project_path, 'release_assets', 'ai_models_sha256.json')
+_model_manifest = os.path.join(project_path, 'assets', 'models', 'ai_models_sha256.json')
 if not os.path.isfile(_model_manifest):
-    raise SystemExit(f"release_assets/ai_models_sha256.json yok ({_model_manifest}) — model bütünlük manifesti paketlenemez (D3.48)")
+    raise SystemExit(f"assets/models/ai_models_sha256.json yok ({_model_manifest}) — model bütünlük manifesti paketlenemez (D3.48)")
 datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))  # C0: hedef korumalı paketin dizini (tek tablo)
 
 # DEMA simülatör (FastAPI '/simulator')
@@ -326,12 +326,12 @@ if os.path.exists(_pw_src):
 else:
     print('[..] _static_password.py yok -> kaynak sifreleme KAPALI (duz .py kalir)')
 
-# ⚠️ D4.27 (B-9.9): release_assets/ai_models'taki, HİÇBİR profil / parça / çekirdek paketine girmeyen küçük (<5 MB) model
+# ⚠️ D4.27 (B-9.9): assets/models/ai_models'taki, HİÇBİR profil / parça / çekirdek paketine girmeyen küçük (<5 MB) model
 # dosyaları launcher'ın kurduğu katmanlı düzende YALNIZ app katmanından (`_internal/ai_hub/<modül>`) gelebilir
 # (`_internal/ai_models` katmanlı pakette çekirdek dışında HARİÇ — make_base_zip EXCLUDE). Eskiden app katmanı onları modül
 # dizinindeki İZLENMEYEN yerel kopyalardan alıyordu (ölçüldü: 10 dosya — böbrek-hastalık 4 ONNX + preprocessor, böbrek-RNA ONNX
 # + scaler, em_petri 3 scaler; `.gitignore` *.onnx / *.pkl) → temiz makinede (clone + restore_assets + build) pakete HİÇ
-# girmezlerdi ve böbrek-hastalık / böbrek-RNA / em_petri sahada sessizce ölürdü. Kaynak artık depoda İZLENEN release_assets
+# girmezlerdi ve böbrek-hastalık / böbrek-RNA / em_petri sahada sessizce ölürdü. Kaynak artık depoda İZLENEN assets/models
 # kopyasıdır (bu makinede modül yanındakilerle bayt bayt aynı); modül dizinindeki aynı adlı kopya ATLANIR (aynı hedefe iki kaynak yok).
 # Kapı: tests/test_her_model_agirligi_bir_PAKETE_duser_D427.py
 from build_tools.make_model_zip import CEKIRDEK_HARIC as _CEKIRDEK_HARIC
@@ -340,14 +340,14 @@ from build_tools.make_model_zip import PARCALAR as _PARCALAR
 from build_tools.make_model_zip import PROFILLER as _PROFILLER
 
 _paketli_modeller = {_r for _tablo in (_PROFILLER, _PARCALAR) for _liste in _tablo.values() for _r in _liste}
-# KU2 · Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri SİLİNDİ — diskteki kopyaları (release_assets git dışı, modül yanı
+# KU2 · Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri SİLİNDİ — diskteki kopyaları (assets/models git dışı, modül yanı
 # ölçekleyiciler, CI model paketi) KU2b'ye dek durur ama SEVK EDİLMEZ: app katmanı, modül dizini ve gömülü ai_models üçünde de atlanır.
 # Ölçüldü (KU2 derleme dumanı 04-12): süzgeçsiz `_internal/ai_hub/inference_em_petri/scaler_*.pkl` ×3 sevk ağacına giriyordu (profil
 # tarifinden çıkan küçük EM dosyaları D4.27 döngüsüne de düşerdi). Kaynak tek: make_model_zip PAKET_DISI'nin Y369 kayıtları — o blok
 # KU2b'de silinince süzgeç kendiliğinden boşalır. Kapı: tests/test_spec_Y369_EM_dosyalari_SEVK_EDILMEZ_KU2.py
 _Y369_SEVK_DISI = {_r for _r, (_p, _gerekce) in _PAKET_DISI.items() if _gerekce.startswith('Y369')}
-_app_modelleri = {}  # 'ai_hub/<modül>/<dosya>' -> izlenen release_assets kaynağı
-_ra_ai_models = os.path.join(project_path, 'release_assets', 'ai_models')
+_app_modelleri = {}  # 'ai_hub/<modül>/<dosya>' -> izlenen assets/models kaynağı
+_ra_ai_models = os.path.join(project_path, 'assets', 'models', 'ai_models')
 for root, _, files in os.walk(os.path.join(_ra_ai_models, _ps.MODEL_DUZENI_ONEKI)):
     for f in files:
         full = os.path.join(root, f)
@@ -361,7 +361,7 @@ for root, _, files in os.walk(os.path.join(_ra_ai_models, _ps.MODEL_DUZENI_ONEKI
         ):
             continue
         _app_modelleri[_rel_ra] = full
-print(f"[D4.27] app katmanina release_assets'tan gomulen model dosyasi: {len(_app_modelleri)}")
+print(f"[D4.27] app katmanina assets/models'tan gomulen model dosyasi: {len(_app_modelleri)}")
 
 # C0: kaynak `_ps.KORUMALI_KAYNAK` (zorunlu — yukarıda denetlendi) · paket hedefi `_ps.KORUMALI_PAKET` altına SABİT: eskiden
 # `os.path.relpath(root, project_path)` idi → kaynak `backend/ai/src/...`ye taşınınca `_internal` yolu SESSİZCE değişirdi (PLAN-C §b).
@@ -384,7 +384,7 @@ for root, _, files in os.walk(ai_hub_dir):
         if _rel_m in _app_modelleri:
             if not _filecmp.cmp(full, _app_modelleri[_rel_m], shallow=False):
                 _yerel_farkli.append(_rel_m)
-            continue  # D4.27: izlenen release_assets kopyası aşağıda gömülür (tek kaynak)
+            continue  # D4.27: izlenen assets/models kopyası aşağıda gömülür (tek kaynak)
         if f.endswith(('.py', '.json', '.txt', '.yaml', '.yml')):
             datas.append((full, rel))
         # ⚠️ .npz ŞART (düşman-doğrulama 2026-08-27): xai_ref_stats.npz'ler (EM canlı XAI
@@ -394,8 +394,8 @@ for root, _, files in os.walk(ai_hub_dir):
             datas.append((full, rel))
 if _yerel_farkli:
     raise SystemExit(
-        "[BUILD FAIL] 4B-2.5: modul dizinindeki YEREL model kopyasi izlenen release_assets kopyasindan FARKLI — EXE izlenen "
-        f"kopyayi sevk eder, kaynaktan kosan backend yereli yukler: {_yerel_farkli}. Dogru olani release_assets/ai_models'a "
+        "[BUILD FAIL] 4B-2.5: modul dizinindeki YEREL model kopyasi izlenen assets/models kopyasindan FARKLI — EXE izlenen "
+        f"kopyayi sevk eder, kaynaktan kosan backend yereli yukler: {_yerel_farkli}. Dogru olani assets/models/ai_models'a "
         "koyun (git'te izlenir) ya da yerel kopyayi silin."
     )
 for _rel_ra, _kaynak in sorted(_app_modelleri.items()):
@@ -403,7 +403,7 @@ for _rel_ra, _kaynak in sorted(_app_modelleri.items()):
     datas.append((_kaynak, os.path.join(_ps.KORUMALI_PAKET, *os.path.dirname(_rel_ra).split('/')[1:])))
 
 # TÜM AI MODELLERİNİ EXE'YE GÖM (Hugging Face KALDIRILDI → self-contained; ProgramData staging'e
-# bağımlı kalma). release_assets/ai_models/** → _internal/ai_models/** ; download_model_sync /
+# bağımlı kalma). assets/models/ai_models/** → _internal/ai_models/** ; download_model_sync /
 # find_installed_model resource_path("ai_models") köküyle bundle'dan çözer. Akıllı Teşhis + AI Pro
 # modellerinin TAMAMI (landmark/disease/segmentation/thermal/reticulocytes/em_*/cat_*/kidney_*/
 # histopath/cat_organ + em_kedi) EXE içinde taşınır. Bundle ~+2.1GB büyür.
@@ -411,12 +411,12 @@ for _rel_ra, _kaynak in sorted(_app_modelleri.items()):
 # PEMF_EMBED_MODELS=0 → GÖMME (varsayılan 1 = mevcut davranış, Windows/Linux build'leri
 # BİREBİR aynı kalır). Neden gerekli: yayındaki base.zip (1.29 GB, 6191 dosya) ai_models
 # İÇERMİYOR — modeller launcher'ın ayrıca indirdiği profil paketlerinden (home/vet/research)
-# geliyor ve o zip'lerdeki dosyalar release_assets/ai_models ile BİREBİR AYNI (boyutları
+# geliyor ve o zip'lerdeki dosyalar assets/models/ai_models ile BİREBİR AYNI (boyutları
 # eşleştirildi). Gömülü build'de kullanıcı aynı 2.1 GB'ı İKİ KEZ indirir ve profil ayrımı
 # anlamsızlaşır (vet kullanıcısında research modelleri de bulunur). Yeni platformlar
 # (macOS/Linux) yayındaki Windows base'iyle aynı hizada kalsın diye bayrak eklendi.
 _embed_models = os.environ.get('PEMF_EMBED_MODELS', '1') != '0'
-ai_models_src = os.path.join(project_path, 'release_assets', 'ai_models')
+ai_models_src = os.path.join(project_path, 'assets', 'models', 'ai_models')
 if not _embed_models:
     print("[BILGI] PEMF_EMBED_MODELS=0 -> ai_models GOMULMEDI (modeller profil paketlerinden iner).")
 elif os.path.exists(ai_models_src):
@@ -700,7 +700,7 @@ print(f'[KORUMA] {_ps.KORUMALI_PAKET} PYZ disi birakildi ({_ai_pyz_once} giris) 
 
 pyz = PYZ(a.pure)
 
-_icon = os.path.join(project_path, 'pemf_gui', 'resources', 'icons', 'pemf_heart_emf_icon.ico')
+_icon = _ps.kaynak(project_path, _ps.EXE_SIMGESI)  # yoklugu yukaridaki ZORUNLU girdi denetimi yakalar
 _version = os.path.join(project_path, 'docs', 'version_info.txt')
 
 exe = EXE(
@@ -717,7 +717,7 @@ exe = EXE(
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
-    icon=_icon if os.path.exists(_icon) else None,
+    icon=_icon,
     version=_version if os.path.exists(_version) else None,
     uac_admin=False,
 )

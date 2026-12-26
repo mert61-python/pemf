@@ -11,7 +11,7 @@ GERÇEK `phantom_cv_v3` / `petri_cv_v2` boru hatlarını (AI-2: hocanın v3 / v2
   · ağır modeller kare başına YENİDEN yüklenmiyor mu,
   · bir karenin GERÇEK süresi ne (petri YOLO CPU tahmini "1-3 s"ti — ÖLÇÜM raporlanır).
 
-⚠️ Ağırlıklar (release_assets/ai_models) yoksa `capraz.atla_yoksa` ile ATLANIR ve bu ATLAMA açıkça
+⚠️ Ağırlıklar (assets/models/ai_models) yoksa `capraz.atla_yoksa` ile ATLANIR ve bu ATLAMA açıkça
 raporlanır — CI'da sessizce boş çalışan bir kapı olmasın. Yerel tam süitte
 `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` ile atlama HATAYA döner.
 """
@@ -28,7 +28,7 @@ pytestmark = pytest.mark.entegrasyon
 _TEST_GIRDI = "ai_hub/PEMF_AI_Test_Girdileri"
 
 #: D4.09 (B-10.224): sağlayıcıların GERÇEKTEN yüklediği ağırlıklar (ürün envanteri `_AI_MODUL_ENVANTERI` ile aynı yollar).
-#: Ön-koşul eskiden `release_assets/ai_models` DİZİNİYDİ — dizin temiz klonda da var (izlenen küçük dosyalar), ağırlık
+#: Ön-koşul eskiden `assets/models/ai_models` DİZİNİYDİ — dizin temiz klonda da var (izlenen küçük dosyalar), ağırlık
 #: yokken test atlanmak yerine FileNotFoundError ile KIRMIZI oluyordu.
 #: Y369: fantom tespiti klasik CV (ağırlıksız); petri yalnız kuyucuk tespiti için YOLO ister (EM doz modelleri silindi).
 _AGIRLIK = {
