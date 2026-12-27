@@ -20,9 +20,10 @@ jest.mock("@/components/domain/ObservationNotesModal", () => {
   };
 });
 let mockSnap: Record<string, unknown>;
+let mockBagli = true;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: mockSnap, wsConnected: true, eslesmemis: false, sonVeriZamani: null, telemetryStale: false, connectionQuality: "live", haveRealData: true,
+    snapshot: mockSnap, wsConnected: mockBagli, eslesmemis: false, sonVeriZamani: null, telemetryStale: false, connectionQuality: "live", haveRealData: true,
     sensorHistory: {}, unreadCount: 0, markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
@@ -80,6 +81,7 @@ async function durdurVeNotuAc(u: Cizim) {
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockBagli = true;
   suren = null;
   (globalThis as { fetch?: unknown }).fetch = jest.fn(async (u: string) => {
     if (u.endsWith("/session/active")) return yanit(suren === null ? { is_active: false } : { is_active: true, db_session_id: suren, elapsed_sec: 0 });
@@ -212,5 +214,34 @@ describe("DA-01 — birinci seansın bittiği görülmeden başlayan ikinci sean
     await ciz(u);
     await act(async () => void fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac")));
     expect(JSON.parse(u.getByTestId("gozlem-penceresi").props.children as string)).toMatchObject({ patientName: "Pamuk", dbSessionId: 41 });
+  });
+});
+
+describe("DA-05 (INC-B-49 DG-4) — canlı bağlantı YOKKEN durdurulan seansın adı", () => {
+  async function kopuk(no: number) {
+    goruntu(false, "");
+    const u = render(<DashboardScreen />);
+    await ilerle(0);
+    await uzaktanBaslat(u, 41, "Pamuk");
+    await ilerle(2100);
+    mockBagli = false;
+    await ciz(u);
+    suren = no; // canlı görüntü donuk: hâlâ Pamuk
+    await ilerle(2100);
+    await act(async () => void fireEvent.press(u.getByLabelText(i18n.t("seans.kart.durdurEtiketi"))));
+    await ilerle(0);
+    mockBagli = true; // donuk görüntüde not satırı bekler (`useGozlemNotuGosterilebilir`); bağlantı gelince çıkar
+    goruntu(false, "");
+    await ciz(u);
+    await act(async () => void fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac")));
+    return JSON.parse(u.getByTestId("gozlem-penceresi").props.children as string) as { patientName: string; dbSessionId: number | null };
+  }
+
+  it("KRİTİK SIRA: 41 (Pamuk) bitti, 42 başladı (no HTTP'den geldi, ad gelmedi) → not adsız, 42'ye", async () => {
+    expect(await kopuk(42)).toMatchObject({ patientName: "", dbSessionId: 42 });
+  });
+
+  it("KARŞIT: aynı seans sürüyor → not Pamuk'un, 41'e", async () => {
+    expect(await kopuk(41)).toMatchObject({ patientName: "Pamuk", dbSessionId: 41 });
   });
 });

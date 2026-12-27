@@ -14,9 +14,10 @@ jest.mock("@/components/domain/ObservationNotesModal", () => ({
   ObservationNotesModal: (p: { session: NotOturumu }) => { mockNot = p.session; return null; },
 }));
 let mockSnap: Record<string, unknown>;
+let mockBagli = true;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
+    snapshot: mockSnap, wsConnected: mockBagli, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
     markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
@@ -73,6 +74,7 @@ const durdur = async (u: Ekran) => {
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockBagli = true;
   suren = null;
   baslatilanNo = 41;
   stopYaniti = null;
@@ -135,4 +137,30 @@ it("KRİTİK SIRA: Durdur UÇUŞTAYKEN 42 başladı ve no'su geldi → not durdu
   await act(async () => bitir(yanit({ status: "success" })));
   await ilerle(0);
   expect(mockNot).toMatchObject({ patientName: "Pamuk", dbSessionId: 41 });
+});
+
+describe("DA-05 (INC-B-49 DG-4) — canlı bağlantı YOKKEN durdurulan seansın adı", () => {
+  it("KRİTİK SIRA: bağlantı koptu, 41 (Pamuk) bitti, 42 başladı (no HTTP'den geldi, ad gelmedi) → not adsız, 42'ye; 'Pamuk' yazılmaz", async () => {
+    const u = await ac();
+    await adim(u, 41, "Pamuk");
+    await ilerle(2100);
+    mockBagli = false;
+    await adim(u, 41, "Pamuk");
+    suren = 42; // canlı görüntü donuk: hâlâ Pamuk
+    await ilerle(2100);
+    expect(u.queryByText(/Pamuk için seans/)).toBeNull();
+    await durdur(u);
+    expect(mockNot).toMatchObject({ patientName: "", dbSessionId: 42 });
+  });
+
+  it("KARŞIT: bağlantı koptu ama aynı seans (41) sürüyor → not Pamuk'un, 41'e", async () => {
+    const u = await ac();
+    await adim(u, 41, "Pamuk");
+    await ilerle(2100);
+    mockBagli = false;
+    await adim(u, 41, "Pamuk");
+    await ilerle(2100);
+    await durdur(u);
+    expect(mockNot).toMatchObject({ patientName: "Pamuk", dbSessionId: 41 });
+  });
 });

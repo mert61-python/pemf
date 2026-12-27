@@ -83,6 +83,20 @@ export function durdurulanSeans(
   return { patientName: onceki.patientName, dbSessionId: onceki.dbSessionId ?? (baskaHayvan ? null : simdi.dbSessionId) };
 }
 
+/**
+ * DA-05 (INC-B-49 DG-4) — bağlantı YOKKEN canlı görüntüdeki ad haber değildir: no (HTTP mutabakatı) yeni seansa geçmişken ad hâlâ öncekininki
+ * olabilir. Aynı seansın bilinen adı durur; başka seansa geçildiyse ad boş kalır (bağlantı gelince dolar). `yedek`: bu ekrandan başlatılanın adı.
+ */
+export function bayatAdSuz(
+  onceki: (Pick<ObsSession, "dbSessionId"> & { patientName: string }) | null,
+  simdi: { patientName: string; dbSessionId: number | null },
+  bagli: boolean,
+  yedek = "",
+): { patientName: string; dbSessionId: number | null } {
+  if (bagli) return simdi;
+  return { patientName: onceki === null ? yedek : baskaSeansMi(onceki, simdi.dbSessionId) ? "" : onceki.patientName, dbSessionId: simdi.dbSessionId };
+}
+
 export interface GozlemGirdisi {
   isActive: boolean;
   treatment: Pick<ActiveTreatment, "mode" | "frequencyHz" | "intensityMt" | "durationSec"> | null;
@@ -92,6 +106,8 @@ export interface GozlemGirdisi {
   seansNesli?: number;
   /** `/session/stop` uçuşta (DA-01) — bkz. `durdurulanSeans`. */
   durduruluyor: boolean;
+  /** Canlı veri bağlantısı var mı (DA-05) — bkz. `bayatAdSuz`. */
+  bagli: boolean;
   /** `useSessionControl().durdurmaTeyitsiz` — sahte kancalarda olmayabilir (teyitli sayılır). */
   durdurmaTeyitsiz?: () => boolean;
   mandalAktif: boolean;
@@ -115,7 +131,7 @@ export interface GozlemKenari {
 }
 
 export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
-  const { isActive, treatment, patientName, dbSessionId, seansNesli, durduruluyor, durdurmaTeyitsiz, mandalAktif, acikNot } = g;
+  const { isActive, treatment, patientName, dbSessionId, seansNesli, durduruluyor, bagli, durdurmaTeyitsiz, mandalAktif, acikNot } = g;
   // INC-A-63 (DG-11): Durdur kilitlenmez (D1.82 · Y47) — her basış AYRI sayılır; başarısız basış yalnız KENDİ işaretini geri alır.
   const basislarRef = useRef(new Set<number>());
   const basisNoRef = useRef(0);
@@ -137,7 +153,7 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
     if (isActive && treatment) {
       // Yeni seans `obsKey` değiştiği için öncekinin adını taşımaz; kenarsız geçiş ve boşalan ad: `seansAdiIlerlet`.
       const onceki = sonSeansRef.current?.obsKey === sayacRef.current ? sonSeansRef.current : null;
-      const simdi = durdurulanSeans(onceki, { patientName, dbSessionId }, durduruluyor);
+      const simdi = durdurulanSeans(onceki, bayatAdSuz(onceki, { patientName, dbSessionId }, bagli), durduruluyor);
       const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, simdi);
       seansAdlariRef.current = ad.adlar;
       sonSeansRef.current = {
@@ -150,7 +166,7 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
         dbSessionId: simdi.dbSessionId,
       };
     }
-  }, [isActive, treatment, patientName, dbSessionId, seansNesli, durduruluyor]);
+  }, [isActive, treatment, patientName, dbSessionId, seansNesli, durduruluyor, bagli]);
 
   useEffect(() => {
     if (oncekiAktifRef.current && !isActive && sonSeansRef.current && !durdurmaTeyitsiz?.() && basislarRef.current.size > 0) {

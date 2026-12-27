@@ -193,6 +193,7 @@ export function DashboardScreen() {
     dbSessionId: dbSessionId ?? null,
     seansNesli,
     durduruluyor: sessionStopping,
+    bagli: !baglantiYok,
     durdurmaTeyitsiz,
     mandalAktif: snapshot.estopMandali?.aktif === true,
     acikNot,

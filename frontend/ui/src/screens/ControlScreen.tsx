@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
   TextInput,
 } from "react-native";
-import { colors, spacing, typography, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+import { colors, spacing, typography, radius, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { emitToast } from "@/services/toastBridge";
 import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
 import type { ActiveTreatment, BaslatmaTuru, CoilStatus } from "@/types/domain";
@@ -22,12 +22,12 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { useResponsive } from "@/hooks/useResponsive";
-import { baskaSeansMi, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
+import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { clampTherapyParams } from "@/services/therapyLimits";
-import { useAppNav, type OtomatikAlan } from "@/context/AppNavContext";
+import { useAppNav, type OneriSatiri, type OtomatikAlan, type OtomatikDoz } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
@@ -96,6 +96,10 @@ const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "med
 
 /** INC-B-46 (5): ekran üstü iletide kayıtlı ayar adının en çok harfi (360 dp telefonda 4 satıra sığsın; tam ad satırda). */
 const ILETI_AD_SINIRI = 20;
+/** Hazır ayar'ın CİHAZA giden alanları ("Yoğunluk (kayıt)" yalnız kayda yazılır). */
+const CIHAZ_ALANLARI: readonly OtomatikAlan[] = ["freq", "duty", "duration"];
+/** Sunucunun "literatürde karşılığı yok, genel doz" kaynağı. */
+const GENEL_DOZ = "default_wellness";
 
 const AUTO_TARGETS = [
   "Doku İyileşmesi", "Eklem Ağrısı", "Kas Spazmı",
@@ -178,22 +182,28 @@ export function ControlScreen() {
   // auto_preset yanıtındaki "source": "literature_exact" | "default_wellness" (denetim #01 rozeti).
   const [autoKaynak, setAutoKaynak] = useState<string | null>(otoBellek?.kaynak ?? null);
   const [autoKanit, setAutoKanit] = useState<KanitDuzeyi | null>(otoBellek?.kanit ?? null);
-  /** INC-B-40 (2): seçili hedefte ELLE yazılan alanlar — geç gelen öneri yalnız bunları ezmez. Yeni hedef seçilince boşalır. */
+  /** INC-B-40 (2): UÇUŞTAKİ öneri için korunan alanlar (istek yola çıktıktan sonra elle yazılanlar) — geç gelen öneri yalnız bunları ezmez. */
   const [elleAlanlar, setElleAlanlar] = useState<readonly OtomatikAlan[]>(otoBellek?.elle ?? []);
   const elleAlanlarRef = useRef<ReadonlySet<OtomatikAlan>>(new Set(elleAlanlar));
-  /** INC-B-46 (1): alanlardaki dozun AİT OLDUĞU hedef; öneri alınamazsa seçim buna döner. Öneri uçuştayken yalnız ELLE yazım değiştirir:
-   *  yazılan değer SEÇİLİ hedef içindir (INC-B-48 (3)). */
-  const dozunHedefiRef = useRef(otoBellek?.dozunHedefi ?? autoTarget);
-  /** INC-B-46 (1): önerisi alınamayan hedef — kalıcı satır; yeni istekte kalkar. "Değerler değişmedi" diyen satır alan elle değişince de kalkar
-   *  (yanlış olur); elle yazılmış hedefin satırı (INC-B-48 (3)) yazım sürerken doğru kalır, durur. */
-  const [oneriAlinamayan, setOneriAlinamayan] = useState<string | null>(null);
+  /** DA-03 (INC-B-46 (1) · INC-B-48 (3)): alanlarda DURAN dozun künyesi; öneri alınamazsa seçim buna döner. Ref, uçuştaki yanıt içindir. */
+  const [doz, setDoz] = useState<OtomatikDoz>(
+    () => otoBellek?.doz ?? { hedef: autoTarget, elle: [], eksik: false, genel: false, yogunluk: autoIntensity },
+  );
+  const dozRef = useRef(doz);
+  const dozYaz = useCallback((d: OtomatikDoz) => {
+    dozRef.current = d;
+    setDoz(d);
+  }, []);
+  /** INC-B-46 (1): önerisi alınamayan hedefin satırı; yeni istekte kalkar. DA-04: ekrandan çıkıp dönünce durur. */
+  const [oneriSatiri, setOneriSatiri] = useState<OneriSatiri | null>(otoBellek?.satir ?? null);
+  /** DA-04: hedef elle dozla seçildi ama cihaza giden hiçbir alan yazılmadı → alanlar başka hedefin dozu; Başlat yazılana dek bekler. */
+  const elleDozBekliyor = doz.eksik && !doz.elle.some((a) => CIHAZ_ALANLARI.includes(a));
   useEffect(() => {
-    if (!autoLoading) dozunHedefiRef.current = autoTarget;
     kontrolHafizasinaYaz(kontrolHafizasi, "otomatik", {
       hedef: autoTarget, freq: autoFreq, duty: autoDuty, duration: autoDuration, intensity: autoIntensity,
-      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading, dozunHedefi: dozunHedefiRef.current,
+      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading, doz, satir: oneriSatiri,
     });
-  }, [kontrolHafizasi, autoTarget, autoFreq, autoDuty, autoDuration, autoIntensity, autoKaynak, autoKanit, elleAlanlar, autoLoading]);
+  }, [kontrolHafizasi, autoTarget, autoFreq, autoDuty, autoDuration, autoIntensity, autoKaynak, autoKanit, elleAlanlar, autoLoading, doz, oneriSatiri]);
 
   // ── Manuel Mod state ───────────────────────────────────────────────────
   // Y469 (istem 110 R1 · tezgâh 09-12, sahip: "silinmemeli"): toplu satır, bobin seçimi ve kart değerleri Kontrol belleğinden (AP-B1:
@@ -267,6 +277,8 @@ export function ControlScreen() {
   // INC-A-6: kaynak / kanıt satırı YALNIZ gösterilen değerlerin kaynağıdır — yeni hedef seçilince (yanıt gelmeden / gelmezse), değer elle
   // değişince silinir; önce gönderilen isteğin GEÇ yanıtı sonrakinin değerlerini / satırını ezmez (sıra numarası).
   const presetSiraRef = useRef(0);
+  const yogunlukRef = useRef(autoIntensity); // uçuştaki yanıt SON yazılan yoğunluğu görür
+  yogunlukRef.current = autoIntensity;
   const kaynakSil = useCallback(() => {
     setAutoKaynak(null);
     setAutoKanit(null);
@@ -278,11 +290,24 @@ export function ControlScreen() {
     setElleAlanlar(alanlar);
   }, []);
   const elleDegis = (alan: OtomatikAlan, yaz: (v: string) => void) => (v: string) => {
-    if (elleAlanlarRef.current.size === 0) setOneriAlinamayan(null);
-    dozunHedefiRef.current = autoTarget; // INC-B-48 (3): öneri düşerse yazılan doz önceki hedefin adıyla kayda geçmesin
-    elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
     yaz(v);
-    kaynakSil();
+    if (autoLoading) elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
+    const onceki = dozRef.current;
+    const baskaHedef = onceki.hedef !== autoTarget; // yalnız öneri uçuştayken
+    // GUV-2: "Yoğunluk (kayıt)" cihaza gitmez → tek başına dozun hedefini değiştirmez (öneri düşerse yazılan da geri alınır).
+    if (baskaHedef && !CIHAZ_ALANLARI.includes(alan)) return;
+    // INC-B-48 (3): yazılan değer SEÇİLİ hedef içindir — öneri düşerse önceki hedefin adıyla kayda geçmez.
+    const taban: OtomatikDoz = baskaHedef ? { ...onceki, hedef: autoTarget, elle: [...elleAlanlarRef.current], eksik: true, genel: false } : onceki;
+    const elle = [...new Set([...taban.elle, alan])];
+    const hepsiElle = CIHAZ_ALANLARI.every((a) => elle.includes(a));
+    dozYaz({
+      hedef: taban.hedef, elle, eksik: taban.eksik && !hepsiElle, genel: taban.genel && !hepsiElle, yogunluk: alan === "intensity" ? v : autoIntensity,
+    });
+    // "Değerler değişmedi" ilk yazımda yanlış olur; "yazmadığınız alanlar önceki değerinde" hepsi yazılana dek doğrudur.
+    setOneriSatiri((satir) => (satir?.elle && !hepsiElle ? satir : null));
+    // INC-A-6: karışık değerin kaynak / kanıt satırı yazılmaz. DA-06: "literatür protokolü yok" ise durur — yazılmayan alanlar hâlâ genel doz.
+    setAutoKanit(null);
+    setAutoKaynak(taban.genel && !hepsiElle ? GENEL_DOZ : null);
   };
   // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset). `elle`: yalnız yarım kalan istek yinelenirken dolu.
   const applyAutoPreset = useCallback(async (target: string, elle: readonly OtomatikAlan[] = []) => {
@@ -290,29 +315,35 @@ export function ControlScreen() {
     elleAyarla(elle);
     setAutoLoading(true);
     kaynakSil();
-    setOneriAlinamayan(null);
+    setOneriSatiri(null);
     const sira = ++presetSiraRef.current;
     const rec = await apiPost<any>("/hardware/auto_preset", { target_condition: target }, null); // hata kollarında null döner (reddetmez)
     if (sira !== presetSiraRef.current) return; // INC-A-6: eski isteğin geç yanıtı
     setAutoLoading(false);
+    const korunan = elleAlanlarRef.current;
     const p = rec?.parameters;
     if (p?.freq == null || p.duty == null || p.duration == null) {
       // INC-B-46 (1): öneri alınamadı (ağ / 8 sn / 5xx / dozsuz yanıt) → alanlar önceki hedefin dozunda kaldı, seçim de ONA döner: yeni hedefin
-      // adı eski dozla başlatılmaz. Bu hedef için elle değer yazıldıysa dozun hedefi artık budur → seçim kalır (INC-B-48 (3)). Kaynak / kanıt
-      // satırı geri gelmez (INC-A-6).
-      setAutoTarget(dozunHedefiRef.current);
-      setOneriAlinamayan(target);
+      // adı eski dozla başlatılmaz. Bu hedef için elle değer yazıldıysa dozun hedefi artık budur → seçim kalır (INC-B-48 (3)). DA-03: künye
+      // değişmediği için "yazmadığınız alanlar önceki değerinde" bilgisi yeniden denemede de kaybolmaz.
+      const d = dozRef.current;
+      setAutoTarget(d.hedef);
+      if (d.hedef !== target) setAutoIntensity(d.yogunluk);
+      setOneriSatiri({ hedef: target, elle: d.eksik || (d.hedef === target && korunan.size > 0) });
+      setAutoKaynak(d.genel ? GENEL_DOZ : null); // DA-06: dönülen dozun uyarısı da döner (kaynak / kanıt bilgisi INC-A-6 gereği dönmez)
       return;
     }
-    const korunan = elleAlanlarRef.current;
     if (!korunan.has("freq")) setAutoFreq(String(p.freq));
     if (!korunan.has("duty")) setAutoDuty(String(p.duty));
     if (!korunan.has("duration")) setAutoDuration(String(Math.round(p.duration)));
-    if (p.intensity != null && !korunan.has("intensity")) setAutoIntensity(String(p.intensity));
+    const yeniYogunluk = p.intensity != null && !korunan.has("intensity") ? String(p.intensity) : yogunlukRef.current;
+    setAutoIntensity(yeniYogunluk);
+    const genel = p.source === GENEL_DOZ && !CIHAZ_ALANLARI.every((a) => korunan.has(a));
+    dozYaz({ hedef: target, elle: [...korunan], eksik: false, genel, yogunluk: yeniYogunluk });
     if (korunan.size > 0) {
       // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz. INC-D-75 (7): "literatürde karşılığı yok" uyarısı ise
       // kaybolmaz — öteki alanlar genel dozu aldı.
-      if (p.source === "default_wellness") setAutoKaynak(p.source);
+      if (genel) setAutoKaynak(GENEL_DOZ);
       return;
     }
     // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
@@ -320,7 +351,21 @@ export function ControlScreen() {
     setAutoKaynak(typeof p.source === "string" ? p.source : null);
     // UX-014: kanıt düzeyi YALNIZ sunucu verirse (bilinen değer) — uydurulmaz.
     setAutoKanit(KANIT_DUZEYLERI.has(p.evidence) ? p.evidence : null);
-  }, [kaynakSil, elleAyarla]);
+  }, [kaynakSil, elleAyarla, dozYaz]);
+  const oneriMetni = ({ hedef: ham, elle }: OneriSatiri): string => {
+    const hedef = hedefEtiketi(t, ham);
+    const secili = hedefEtiketi(t, autoTarget);
+    if (!elle) return t("kontrol.ekran.oneriAlinamadi", { hedef, secili });
+    if (ham !== autoTarget) return t("kontrol.ekran.oneriAlinamadiSeciliElle", { hedef, secili });
+    return elleDozBekliyor ? t("kontrol.ekran.oneriElleBekliyor", { hedef }) : t("kontrol.ekran.oneriAlinamadiElle", { hedef });
+  };
+  /** DA-04 (INC-B-49 DG-3 · K-b71): önerisi alınamayan hedef elle dozla seçilir; alanlar önceki hedefin dozunu gösterdiği için Başlat bekler. */
+  const elleDozlaSec = (hedef: string) => {
+    setAutoTarget(hedef);
+    dozYaz({ hedef, elle: [], eksik: true, genel: false, yogunluk: autoIntensity });
+    setOneriSatiri({ hedef, elle: true });
+    kaynakSil();
+  };
   // INC-B-40 (1), geç gelen veri: öneri uçuştayken ekrandan çıkıldıysa yanıt sökülen ekrana gelir → dönüşte aynı hedef için yeniden istenir.
   useEffect(() => {
     if (otoBellek?.bekliyor) void applyAutoPreset(otoBellek.hedef, otoBellek.elle);
@@ -426,8 +471,9 @@ export function ControlScreen() {
   const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   const seansBayat = isActive && (telemetryStale || baglantiYok);
+  // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
   const suruyorMetni = seansBayat
-    ? (seansHastaAdi ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
+    ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
     : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorAdsiz"));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <View style={[styles.suruyorSatiri, seansBayat && styles.suruyorSatiriBayat]} testID="kontrol-seans-suruyor">
@@ -879,7 +925,8 @@ export function ControlScreen() {
       // INC-B-46 (2): `isActive` hiç düşmeden (arka plan / iki mutabakat arası) BAŞKA seansa geçildi → bu ekrandan başlatılanın adı da taşınmaz.
       const baskaSeans = baskaSeansMi(onceki, dbSessionId);
       if (baskaSeans) setBaslatilanAd("");
-      const simdi = durdurulanSeans(onceki, { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId }, sessionStopping);
+      const gorunen = { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId };
+      const simdi = durdurulanSeans(onceki, bayatAdSuz(onceki, gorunen, !baglantiYok, baslatilanAd), sessionStopping);
       const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, simdi);
       seansAdlariRef.current = ad.adlar;
       lastSessionRef.current = {
@@ -894,7 +941,7 @@ export function ControlScreen() {
         dbSessionId: simdi.dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
       };
     }
-  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, seansNesli, sessionStopping, acikNot]);
+  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, seansNesli, sessionStopping, baglantiYok, baslatilanAd, acikNot]);
 
   useEffect(() => {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
@@ -1127,16 +1174,19 @@ export function ControlScreen() {
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
           {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
               INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
-          {oneriAlinamayan !== null && (
+          {oneriSatiri !== null && (
             <Text style={styles.kaynakUyari} testID="kontrol-oneri-alinamadi" accessibilityLiveRegion="polite">
-              {elleAlanlar.length > 0
-                ? t("kontrol.ekran.oneriAlinamadiElle", { hedef: hedefEtiketi(t, oneriAlinamayan) })
-                : t("kontrol.ekran.oneriAlinamadi", { hedef: hedefEtiketi(t, oneriAlinamayan), secili: hedefEtiketi(t, autoTarget) })}
+              {oneriMetni(oneriSatiri)}
             </Text>
+          )}
+          {oneriSatiri !== null && oneriSatiri.hedef !== autoTarget && (
+            <TouchableOpacity style={styles.elleSec} onPress={() => elleDozlaSec(oneriSatiri.hedef)} accessibilityRole="button" testID="kontrol-oneri-elle-sec">
+              <Text style={styles.elleSecYazi}>{t("kontrol.ekran.oneriElleSec", { hedef: hedefEtiketi(t, oneriSatiri.hedef) })}</Text>
+            </TouchableOpacity>
           )}
           {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin
               literatürde karşılığı yok, genel dozla devam ediliyor — operatör bunu bilmeli. */}
-          {!autoLoading && autoKaynak === "default_wellness" && (
+          {!autoLoading && autoKaynak === GENEL_DOZ && (
             <Text style={styles.kaynakUyari}>
               {t("kontrol.ekran.literaturYok")}
             </Text>
@@ -1167,7 +1217,7 @@ export function ControlScreen() {
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
             onPress={handleStartAuto}
-            disabled={isActive || loading || baglantiYok || autoLoading}
+            disabled={isActive || loading || baglantiYok || autoLoading || elleDozBekliyor}
             testID="kontrol-otomatik-baslat"
           />
         </View>
@@ -1658,6 +1708,8 @@ const styles = StyleSheet.create({
   suruyorSatiriBayat: { borderColor: colors.warning, backgroundColor: "#2a1f05" },
   suruyorMetin: { flex: 1, minWidth: 160, color: colors.text, fontSize: typography.body, fontWeight: "700" },
   suruyorDurdur: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: 10, backgroundColor: "#ef4444" },
+  elleSec: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  elleSecYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
   suruyorDurdurYazi: { color: "#fff", fontWeight: "800", fontSize: typography.body },
   // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
   onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },

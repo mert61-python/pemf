@@ -30,6 +30,23 @@ export interface SelectedPatient {
 
 /** INC-B-40: Hazır ayar sekmesinin elle yazılabilen alanları. */
 export type OtomatikAlan = "freq" | "duty" | "duration" | "intensity";
+/** DA-03: Hazır ayar alanlarında DURAN dozun künyesi (istek uçuştayken seçili hedeften farklı olabilir). */
+export interface OtomatikDoz {
+  hedef: string;
+  /** Bu hedef için elle yazılan alanlar. */
+  elle: readonly OtomatikAlan[];
+  /** Hedefin önerisi HİÇ alınmadı ve cihaza giden alanların hepsi yazılmadı → yazılmayanlar önceki hedefin dozudur. */
+  eksik: boolean;
+  /** Hedefin literatür karşılığı yok (genel doz) ve cihaza giden alanların hepsi elle yazılmadı → uyarı durur (DA-06). */
+  genel: boolean;
+  /** Bu dozun "Yoğunluk (kayıt)" metni. */
+  yogunluk: string;
+}
+/** "Öneri alınamadı" satırı. `elle`: yazılan değerler duruyor, yazılmayanlar önceki değerinde; değilse hiçbir şey değişmedi. */
+export interface OneriSatiri {
+  hedef: string;
+  elle: boolean;
+}
 
 /**
  * AP-B1 (S-AP.1, sahip 13 Kasım 2026 "Seans sürsün"): Kontrol ekranının BU UYGULAMA OTURUMUNDAKİ belleği — rota / sekme değişince ekran
@@ -45,11 +62,13 @@ export interface KontrolHafizasi {
   /**
    * INC-B-40 (1) (Y701 · Y469 gerekçesi): Hazır ayar sekmesinin hedefi, dozu (giriş METİNLERİ) ve kaynak / kanıt satırı. `elle`: elle yazılan
    * alanlar; `bekliyor`: literatür isteği uçuşta — ekran sökülürse dönüşte yeniden istenir (yeni hedef adı + eski doz kalmasın).
-   * `dozunHedefi` (INC-B-46 (1)): alanlardaki dozun ait olduğu hedef — yinelenen istek de alınamazsa seçim buna döner.
+   * `doz` (INC-B-46 (1) · DA-03): alanlardaki dozun künyesi — yinelenen istek de alınamazsa seçim buna döner. `satir` (DA-04): "öneri
+   * alınamadı" satırı ekrandan çıkıp dönünce de durur.
    */
   otomatik?: {
     hedef: string; freq: string; duty: string; duration: string; intensity: string;
-    kaynak: string | null; kanit: "high" | "medium" | "low" | null; elle: OtomatikAlan[]; bekliyor: boolean; dozunHedefi: string;
+    kaynak: string | null; kanit: "high" | "medium" | "low" | null; elle: OtomatikAlan[]; bekliyor: boolean;
+    doz: OtomatikDoz; satir: OneriSatiri | null;
   };
   /** UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) açık mı. */
   gelismisAcik?: boolean;

@@ -202,9 +202,10 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
 
   // INC-B-40 (4) (R4a16-GUV-3 / MET-1): seans kartı bağlantı düşünce "VERİ DOĞRULANMADI" derken bu satır "sürüyor" demeye devam ediyordu.
   it.each([
-    ["bağlantı düştü", () => { mockBagli = false; }],
-    ["canlı veri bayatladı", () => { mockBayat = true; }],
-  ])("KRİTİK SIRA (INC-B-40): seans sürerken %s → satır 'sürüyor' DEMEZ, 'olabilir — doğrulanamadı' der, Durdur KALIR; geri gelince canlı metin", async (_ad, dussun) => {
+    // DA-05: bağlantı yokken o arada BAŞKA hayvanın seansı başlamış olabilir → eski ad yazılmaz.
+    ["bağlantı düştü", () => { mockBagli = false; }, "⚠️ Seans sürüyor olabilir — durum doğrulanamadı"],
+    ["canlı veri bayatladı", () => { mockBayat = true; }, "⚠️ Pamuk için seans sürüyor olabilir — durum doğrulanamadı"],
+  ])("KRİTİK SIRA (INC-B-40 · DA-05): seans sürerken %s → satır 'sürüyor' DEMEZ, 'olabilir — doğrulanamadı' der, Durdur KALIR; geri gelince canlı metin", async (_ad, dussun, bayatMetin) => {
     mockAktif = true;
     mockSnap.patient = { name: "Pamuk" };
     const u = render(<ControlScreen />);
@@ -213,7 +214,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     dussun();
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
-    expect(u.queryByText("⚠️ Pamuk için seans sürüyor olabilir — durum doğrulanamadı")).not.toBeNull();
+    expect(u.queryByText(bayatMetin)).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-seans-suruyor-durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
     mockSnap.patient = null;
