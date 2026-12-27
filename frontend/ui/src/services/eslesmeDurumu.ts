@@ -69,6 +69,18 @@ export function eslesmeDinle(d: Dinleyici): () => void {
   };
 }
 
+/** DA-13: eşleştirme rehberi kabukta (`AppShell`) çizilir; içerikteki "eşleştirin" düğmesi onu buradan açtırır. */
+const rehberAcicilar = new Set<() => void>();
+export function eslesmeRehberiniAc(): void {
+  rehberAcicilar.forEach((ac) => ac());
+}
+export function eslesmeRehberiDinle(ac: () => void): () => void {
+  rehberAcicilar.add(ac);
+  return () => {
+    rehberAcicilar.delete(ac);
+  };
+}
+
 /** Yanıt "eşleştirilmemiş cihaz" reddi mi? (401 / 403 + makine-okur `kod`; başka gövde / durum → false). */
 export function eslesmemisYanitMi(durum: number, govde: unknown): boolean {
   if (durum !== 401 && durum !== 403) return false;

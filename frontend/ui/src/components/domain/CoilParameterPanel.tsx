@@ -9,6 +9,7 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity } from "react-nativ
 import { useState, useCallback, useEffect, useRef } from "react";
 import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
+import { eslesmeRehberiniAc } from "@/services/eslesmeDurumu";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import type { CoilDeviceAck } from "@/types/domain";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,8 @@ interface Props {
   connected: boolean;
   /** INC-A-20: uygulama–cihaz bağlantısı yok (kart `connected=false` alır) — bant "Cihaza bağlantı yok" der, "Bobin bağlı değil" DEMEZ. */
   cihazBaglantisiYok?: boolean;
+  /** DA-13: bağlantı yok çünkü bu telefon / tarayıcı eşleştirilmemiş → neden + eşleştirme rehberini açan satır ("cihaz açık mı" yanıltırdı). */
+  eslesmemis?: boolean;
   running: boolean;
   objectTemp: number;
   /** GERÇEKTEN ölçülmüş alan adları; yoksa ilgili okuma kısa çizgi (—) gösterilir. */
@@ -81,6 +84,7 @@ export function CoilParameterPanel({
   coilId,
   connected,
   cihazBaglantisiYok = false,
+  eslesmemis = false,
   running,
   objectTemp,
   measuredFields,
@@ -483,7 +487,12 @@ export function CoilParameterPanel({
         </TouchableOpacity>
       </View>
 
-      {!connected && (
+      {!connected && cihazBaglantisiYok && eslesmemis ? (
+        <TouchableOpacity style={[styles.offlineBanner, styles.eslesmeSatiri]} onPress={eslesmeRehberiniAc} accessibilityRole="button"
+          testID={`bobin-eslesme-${coilId}`}>
+          <Text style={styles.offlineText}>{t("kabuk.baglanti.eslesmemis")}</Text>
+        </TouchableOpacity>
+      ) : !connected && (
         <View style={styles.offlineBanner}>
           <Text style={styles.offlineText}>{cihazBaglantisiYok ? t("kontrol.panel.cihazaBaglantiYok") : t("kontrol.panel.bobinBagliDegil")}</Text>
         </View>
@@ -634,6 +643,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     alignItems: "center",
   },
+  eslesmeSatiri: { minHeight: touch.min, justifyContent: "center" },
   offlineText: { color: "#f59e0b", fontSize: typography.small, fontWeight: "600" },
   sourceBadgeStm: {
     backgroundColor: "#1e3a5f",

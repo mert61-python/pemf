@@ -41,7 +41,7 @@ let mockHasta: { id: string; name: string } | null = null;
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-const mockPanel: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean }[] = [];
+const mockPanel: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean; eslesmemis?: boolean }[] = [];
 jest.mock("@/components/domain/CoilParameterPanel", () => ({
   CoilParameterPanel: (p: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean }) => {
     mockPanel.push(p);
@@ -53,6 +53,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { eslesmeGerekli, eslesmeRehberiDinle, eslesmeTamam } from "@/services/eslesmeDurumu";
 
 const cagrilar: string[] = [];
 let seansAktif = false;
@@ -130,6 +131,34 @@ describe("UX-101 — bağlantı yokken Başlat pasif", () => {
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(false);
     u.unmount();
+  });
+
+  it("KRİTİK SIRA (DA-13): ret SONRADAN gelir → 'önce bağlanın' yerine eşleştirme düğmesi (rehberi açar) ve kartlara neden; eşleşince eski satır", async () => {
+    mockBagli = false;
+    mockHasta = { id: "h1", name: "Boncuk" };
+    const ac = jest.fn();
+    const birak = eslesmeRehberiDinle(ac);
+    const u = await ekran();
+    expect(u.queryByTestId("kontrol-eslesme")).toBeNull();
+    mockPanel.length = 0;
+    act(() => eslesmeGerekli());
+    expect(u.queryAllByTestId("kontrol-once-baglanin")).toHaveLength(0);
+    expect(mockPanel.every((p) => p.eslesmemis === true && p.cihazBaglantisiYok === true)).toBe(true);
+    fireEvent.press(u.getByTestId("kontrol-eslesme"));
+    expect(ac).toHaveBeenCalledTimes(1);
+    act(() => eslesmeTamam());
+    expect(u.queryByTestId("kontrol-eslesme")).toBeNull();
+    expect(u.queryAllByTestId("kontrol-once-baglanin").length).toBeGreaterThan(0);
+    birak();
+    u.unmount();
+  });
+
+  it("KARŞIT (DA-13): bağlantı varken eşleştirme satırı çıkmaz", async () => {
+    act(() => eslesmeGerekli());
+    const u = await ekran();
+    expect(u.queryByTestId("kontrol-eslesme")).toBeNull();
+    u.unmount();
+    act(() => eslesmeTamam());
   });
 
   it("KRİTİK SIRA (veri geç gelir): önce bağlantısız çiz, bağlantı gelince düğmeler ETKİN, uyarı kalkar", async () => {

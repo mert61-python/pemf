@@ -67,7 +67,7 @@ import { Text } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AppShell } from "@/components/ui/AppShell";
-import { eslesmeGerekli, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { eslesmeGerekli, eslesmeRehberiniAc, eslesmeTamam } from "@/services/eslesmeDurumu";
 
 const setup = () =>
   render(
@@ -118,6 +118,17 @@ describe("eşleştirilmemiş cihaz", () => {
     });
     expect(u.queryByTestId("rehber")).toBeNull(); // bu kabukta ikinci kez KENDİLİĞİNDEN açılmaz
     expect(u.getByTestId("eslesme-banner")).toBeTruthy();
+  });
+
+  it("KRITIK DA-13: içerikteki eşleştirme satırı (Kontrol) kapatılmış rehberi yeniden açar; kabuk sökülünce etkisiz", async () => {
+    act(() => eslesmeGerekli());
+    const u = setup();
+    fireEvent.press(await u.findByTestId("rehber"));
+    await waitFor(() => expect(u.queryByTestId("rehber")).toBeNull());
+    act(() => eslesmeRehberiniAc());
+    expect(u.getByText("REHBER-ACIK:eslesmemis")).toBeTruthy();
+    u.unmount();
+    expect(() => eslesmeRehberiniAc()).not.toThrow();
   });
 
   it("KRITIK: eşleşince şerit kalkar; çevrimdışı şeridi eşleştirilmemiş şeridiyle ÇİFT çıkmaz", async () => {

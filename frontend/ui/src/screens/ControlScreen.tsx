@@ -21,7 +21,9 @@ import type { ActiveTreatment, BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
+import { useEslesmemis } from "@/hooks/useEslesmemis";
 import { useResponsive } from "@/hooks/useResponsive";
+import { eslesmeRehberiniAc } from "@/services/eslesmeDurumu";
 import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
@@ -118,7 +120,12 @@ export function ControlScreen() {
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
-  const onceBaglanin = baglantiYok ? (
+  const eslesmemis = useEslesmemis(); // DA-13: eşleştirilmemiş telefonda neden ve düğme ("önce bağlanın" ne yapılacağını söylemez)
+  const onceBaglanin = baglantiYok && eslesmemis ? (
+    <TouchableOpacity style={styles.eslesmeSatiri} onPress={eslesmeRehberiniAc} accessibilityRole="button" testID="kontrol-eslesme">
+      <Text style={styles.onceBaglanin}>{t("kabuk.baglanti.eslesmemis")}</Text>
+    </TouchableOpacity>
+  ) : baglantiYok ? (
     <Text style={styles.onceBaglanin} testID="kontrol-once-baglanin">{t("kontrol.ekran.onceBaglanin")}</Text>
   ) : null;
   // D1.89: WS'teki AKTİF seans (ölçülen yoğunluk + AI Pro duty temsili bunun alanlarıdır). Etkin değilse null.
@@ -1376,6 +1383,7 @@ export function ControlScreen() {
                 // INC-A-5 (UX-101): bağlantı yokken kartın durumu bilinmez → "bağlı değil" (Başlat + girişler pasif; DURDUR panelde bundan BAĞIMSIZ).
                 connected={isCoilConnected(coil) && !baglantiYok}
                 cihazBaglantisiYok={baglantiYok}
+                eslesmemis={eslesmemis}
                 running={coil.running}
                 objectTemp={coil.objectTemp}
                 frequencyHz={coil.frequencyHz}
@@ -1734,6 +1742,7 @@ const styles = StyleSheet.create({
   elleSecYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
   suruyorDurdurYazi: { color: "#fff", fontWeight: "800", fontSize: typography.body },
   // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
+  eslesmeSatiri: { minHeight: touch.min, justifyContent: "center" },
   onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },
   // INC-A-14 + SHP-14 c: satır SARAR — telefonda (360 px) iki hücre yan yana sığmaz, her düğme tam genişlikte tek satır; genişte yan yana.
   manualBtnRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },

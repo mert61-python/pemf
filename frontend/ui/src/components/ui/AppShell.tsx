@@ -10,7 +10,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
-import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
+import { eslesmeDinle, eslesmeGerekliMi, eslesmeRehberiDinle } from "@/services/eslesmeDurumu";
 import { colors, radius, spacing, typography, rf, rs, gradients, elevation, touch } from "@/theme/tokens";
 import { ShellLayoutProvider } from "@/context/ShellLayoutContext";
 import { IconButton } from "@/components/ui/IconButton";
@@ -190,6 +190,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     if (eslesmeGerekliMi()) dinleyici(true);
     return birak;
   }, []);
+  useEffect(() => eslesmeRehberiDinle(() => setRehberAcik(true)), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
