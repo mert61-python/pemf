@@ -114,7 +114,7 @@ async function sekmeAc(): Promise<Ekran> {
   return u;
 }
 const seciliMi = (u: Ekran, id: number) =>
-  u.getAllByRole("button").find((d) => d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]))
+  u.getAllByRole("button").find((d) => d.props.accessibilityState?.selected !== undefined /* DA-10: sürüş kipi kutusu da "Bobin N" der */ && d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]))
     ?.props.accessibilityState.selected;
 const surusUclari = () => [...istekler.map((i) => i.yol), ...mockApiPost.mock.calls.map((c) => String(c[0]))]
   .filter((y) => /session|coil|hardware|surus|emergency/.test(y));
@@ -319,7 +319,7 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
   it.each(["tr", "en"])("KRİTİK (%s): kip farklı olsa da ileti üçünü de söyler — hangi ayar yüklendi, seans BAŞLAMADI, hangi düğme; yön sözcüğü yok", async (dil) => {
     const u = await sekmeAc();
     await act(async () => { await i18n.changeLanguage(dil); });
-    const baslamadi = dil === "tr" ? /yüklendi, seans BAŞLAMADI/ : /loaded.* NOT started/;
+    const baslamadi = dil === "tr" ? /^Seans BAŞLAMADI\./ : /^Session NOT started\./;
     for (const [unipolar, tur, dugme, kip] of [
       [null, "toplu", "kontrol.ekran.topluBaslat", null],
       [[true, true, true, false, false, true, true], "bobin", "kontrol.ekran.bobinAyarlariylaBaslat", "1, 3"], // seçili 1, 3, 5
@@ -327,13 +327,13 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
       depo[0].ayar.unipolar = unipolar as never;
       depo[0].ayar.baslatma_turu = tur;
       const s = await ileti(u);
-      expect(s).toMatch(/^"Kısa seans"/);
-      expect(s).toMatch(baslamadi);
+      expect(s).toMatch(baslamadi); // DA-09: 320 px + büyük yazıda son satır kesilse de en önemli söz BAŞTA
+      expect(s).toContain('"Kısa seans"');
       expect(s).toContain(`"${T(dugme)}"`);
       expect(s).not.toMatch(YON);
       if (kip === null) expect(s).not.toMatch(/kipi|drive mode/i);
       else {
-        expect(s).toMatch(dil === "tr" ? /Sürüş kipi farklı/ : /Drive mode differs/);
+        expect(s).toMatch(dil === "tr" ? /sürüş kipi farklı/ : /drive mode differs/);
         expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: kip }))).not.toBeNull(); // hangi bobinler: satırda
       }
     }
@@ -356,11 +356,11 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
     for (const [unipolar, tur] of [[null, "normal"], [[true, true, true, true, false, false, false], "kip"]] as const) { // kip aynı · 5 dışında hepsi farklı
       depo[0].ayar.unipolar = unipolar as never;
       const s = await ileti(u);
-      expect(s).toMatch(/^"Sabah uygulanan uzu…"/);
+      expect(s).toContain('"Sabah uygulanan uzu…"');
       expect(s).toContain(`"${T("kontrol.ekran.bobinAyarlariylaBaslat")}"`);
       expect(s.length).toBeLessThanOrEqual(SINIR[tur]);
       // TD-3: ikinci turda çıkan GERÇEKTEN kip iletisi; bobin listesi boş ayar = bütün bobinler → satır altısını da sayar
-      expect(/Sürüş kipi farklı|Drive mode differs/.test(s)).toBe(tur === "kip");
+      expect(/sürüş kipi farklı|drive mode differs/.test(s)).toBe(tur === "kip");
       expect(u.queryByText(kipSatiri) !== null).toBe(tur === "kip");
     }
     expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: uzunAd, dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull(); // satırda ad TAM
@@ -376,7 +376,7 @@ describe("INC-B-46 (5) — iletide adın sınırı", () => {
     const u = await sekmeAc();
     mockTost.mockClear();
     await bas(u, `sablon-yukle-${A}`);
-    expect(String(mockTost.mock.calls[0][0]).startsWith(beklenen)).toBe(true);
+    expect(String(mockTost.mock.calls[0][0]).includes(beklenen)).toBe(true);
   });
 });
 

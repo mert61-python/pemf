@@ -1,9 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
- * UX-006 (B3 · Y684 (a) — KISMİ: duty / faz; sürüş kipi katlanması 2.4.4 INC-A-44) — Manuel açılınca duty / faz / PWM ayrıntısı üstte; ilk bakışta
+ * UX-006 (B3 · Y684 (a)) + DA-10 (INC-A-44: sürüş kipi de katın altında) — Manuel açılınca duty / faz / PWM ayrıntısı üstte; ilk bakışta
  * gereken Frekans · Süre · Bobinler aşağıda kalıyordu. KURAL: toplu satırda Frekans + Süre üstte; duty / faz "Gelişmiş ▸" altında, varsayılan
- * KAPALI; KATLIYKEN başlık güncel duty ve faz DEĞERİNİ söyler (görünmeyen değerle sürüş olmaz); açınca alanlar, değer korunur. DUTY / FREKANS
- * SINIRI EKLENMEZ. Sürüş kipi açıkta. Açık / kapalı Kontrol belleğinde (AP-B1).
+ * KAPALI; KATLIYKEN başlık güncel duty, faz ve sürüş kipi DEĞERİNİ söyler (görünmeyen değerle sürüş olmaz); açınca alanlar, değer korunur. DUTY / FREKANS
+ * SINIRI EKLENMEZ. Açık / kapalı Kontrol belleğinde (AP-B1).
  */
 let mockKaynak = "literature_exact";
 let mockKanit: string | undefined;
@@ -81,12 +81,12 @@ beforeEach(() => {
   mockHafiza = undefined;
 });
 
-describe("UX-006 (kısmi) — duty / faz 'Gelişmiş ▸' katında, başlık değeri söyler", () => {
-  it("KRİTİK: varsayılan KATLI — duty / faz alanı YOK, başlık 'Gelişmiş ▸ · duty %25 · faz 0°'; Frekans + Süre üstte", async () => {
+describe("UX-006 + DA-10 — duty / faz / sürüş kipi 'Gelişmiş ▸' katında, başlık değeri söyler", () => {
+  it("KRİTİK: varsayılan KATLI — duty / faz alanı YOK, başlık 'Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi …'; Frekans + Süre üstte", async () => {
     const u = await manuel();
     expect(u.queryByLabelText("Duty (%)")).toBeNull();
     expect(u.queryByLabelText("Faz (°)")).toBeNull();
-    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0°")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi bilinmiyor")).not.toBeNull();
     expect(u.queryAllByLabelText("Frekans (Hz)").length).toBeGreaterThan(0);
     expect(u.queryAllByLabelText("Süre (dk)").length).toBeGreaterThan(0);
   });
@@ -98,7 +98,7 @@ describe("UX-006 (kısmi) — duty / faz 'Gelişmiş ▸' katında, başlık de�
     fireEvent.changeText(u.getByLabelText("Faz (°)"), "90");
     expect(u.queryByText("Gelişmiş ▾")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
-    expect(u.queryByText("Gelişmiş ▸ · duty %40 · faz 90°")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş ▸ · duty %40 · faz 90° · sürüş kipi bilinmiyor")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     expect(u.getByLabelText("Duty (%)").props.value).toBe("40"); // değer korunur
   });
@@ -109,13 +109,27 @@ describe("UX-006 (kısmi) — duty / faz 'Gelişmiş ▸' katında, başlık de�
     fireEvent.changeText(u.getByLabelText("Duty (%)"), " ");
     fireEvent.changeText(u.getByLabelText("Faz (°)"), "");
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
-    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0°")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi bilinmiyor")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     fireEvent.changeText(u.getByLabelText("Faz (°)"), ".");
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
     expect((platformAlert as jest.Mock).mock.calls).toEqual([
       ["Geçersiz değer", "\".\" sayı olarak okunamadı. Lütfen Faz (°) alanını kontrol edin."],
     ]);
+  });
+
+  it("KRİTİK (DA-10): sürüş kipi seçicisi katlıyken YOK, açınca bobin seçiminin ÜSTÜNDE; GEÇ GELEN VERİ: kip bildirilince başlık yeniden yazılır", async () => {
+    const u = await manuel();
+    expect(u.queryByText("⚡ Sürüş Kipi")).toBeNull();
+    const onceki = mockSnap.coils;
+    mockSnap.coils = onceki.map((c) => ({ ...c, bipolarYetenek: c.id <= 5, unipolarIstek: c.id === 2 || c.id > 5 })) as never;
+    u.rerender(<ControlScreen />);
+    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi karışık (tek yönlü: 2)")).not.toBeNull();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    const agac = JSON.stringify(u.toJSON());
+    expect(agac.indexOf("⚡ Sürüş Kipi")).toBeGreaterThan(agac.indexOf("Faz (°)"));
+    expect(agac.indexOf("⚡ Sürüş Kipi")).toBeLessThan(agac.indexOf("kontrol-toplu-baslat"));
+    mockSnap.coils = onceki;
   });
 
   it("KARŞIT (AP-B1): açık kat Kontrol belleğinde — ekran sökülüp dönünce AÇIK", async () => {

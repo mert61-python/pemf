@@ -160,11 +160,14 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // ── Seçili hasta yok → KAPI (soft kipte çocuklar yine render edilir) ────────
 }
 
-export function PatientGate({ children, soft = false, seansSuruyor = false }: {
+export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false }: {
   children: React.ReactNode;
   soft?: boolean;
   /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
   seansSuruyor?: boolean;
+  /** DA-11 (INC-B-22): içerik seçimi KENDİSİ soruyorsa (araştırma AI Pro'nun "1. adım: örnek" satırı) üstteki kart çizilmez — örnek bir kez
+   *  sorulur. Yalnız `soft` ile anlamlı (sert kapıda içerik gizli olduğundan soracak kimse kalmazdı); seçiliyken şerit AYNEN. */
+  secimIcerikte?: boolean;
 }) {
   const { t } = useTranslation();
   const { selectedPatient, navigateTo, setSelectedPatient } = useAppNav();
@@ -233,11 +236,12 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
         </Card>
     );
     // Y469: çocuklar HER durumda parçanın 2. konumunda; SHP-12 c (c): seans sürerken kart 3. konuma (içeriğin altına) iner.
+    const gosterilen = soft && secimIcerikte ? null : kart;
     return (
       <>
-        {seansSuruyor ? null : kart}
+        {seansSuruyor ? null : gosterilen}
         {soft ? children : null}
-        {seansSuruyor ? kart : null}
+        {seansSuruyor ? gosterilen : null}
       </>
     );
   }

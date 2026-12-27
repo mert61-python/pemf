@@ -1994,7 +1994,8 @@ export function AiProPanel({
                   kamera: overlayB64 ? "✓" : "◌",
                   // INC-B-19 (G5b3a-4): kapı kesiyorken (kamera oynamış / kalite …) "✓ kabin konumu" DENMEZ — konum yöntemi bilinse de kullanılamıyor
                   konum: yontemAktif && !kapiEylemAktif && !kapiUyari ? "✓" : "◌",
-                  ozne: (ozneVar || catDetected) ? "✓" : "◌",
+                  // DA-12 (INC-M-3 (3)): plaka görünse de ızgarası doğrulanmadıysa "✓ petri plakası" DENMEZ — kapı metni "Plaka doğrulanmadı" diyor
+                  ozne: (ozneVar || catDetected) && !izgaraDogrulanmadi ? "✓" : "◌",
                   ozneAdi: modelProf.ozne,
                 })}
               </Text>

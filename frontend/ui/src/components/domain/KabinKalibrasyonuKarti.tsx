@@ -70,6 +70,8 @@ interface IsaretOzeti {
 interface Durum {
   var: boolean;
   gecerli: boolean;
+  /** Dosya okunamadı / bozuk (yalnız nedeni belirtir; metin `hataMetni`). */
+  hata?: string | null;
   hataMetni?: string;
   kaynak?: "isaret" | "elle" | null;
   isaret?: IsaretOzeti | null;
@@ -497,6 +499,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   // KA KP11 (istem 112): dosyada son iyi poz var (sürüş onu kullanır) ama SON denetim geçersiz (0 / 9, kalite, yetersiz …) → yeşil "konum
   // hazır" DEĞİL, sarı "son geçerli konum kullanılıyor" + sunucunun neden / eylem metni (kalite kaldıysa `ai.kalite.*` metni).
   const sonGecersiz = !!durum?.gecerli && isr?.gecerli === false;
+  // DA-12 (INC-M-3 (2)): sunucu metni "kabin işaretleri bulunamadı" der; işaretler GÖRÜNÜYORSA bu yanlıştır — eksik olan konumun hesabı.
+  // Bozuk kalibrasyon dosyasında (`hata`) sunucunun nedeni AYNEN.
+  const konumYokMetni = durum && !durum.hata && (isr?.gorunen ?? 0) > 0
+    ? t("ai.kalibrasyon.isaret.konumHesaplanmadi")
+    : (durum?.hataMetni ?? t("ai.kalibrasyon.durumYok"));
   const isaretMetni = !durum
     ? null
     : isaretSayili && sonGecersiz
@@ -507,7 +514,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         ? t("ai.kalibrasyon.isaret.durumHazirDegil", {
             n: isr?.gorunen,
             toplam: isr?.toplam,
-            eylem: isr?.eylem ?? durum.hataMetni ?? t("ai.kalibrasyon.durumYok"),
+            eylem: isr?.eylem ?? konumYokMetni,
           })
         : t("ai.kalibrasyon.isaret.durumBilinmiyor");
   // KA KP15: "son oynama" notu yalnız son 24 saatteyse (eski oynama temel akışı kalabalıklaştırmasın; kayıt dosyada kalır)
@@ -912,7 +919,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
           </Text>
         ) : (
           <Text style={[styles.durum, styles.uyari]} testID="kabin-kalibrasyonu-durum">
-            {durum.hataMetni ?? t("ai.kalibrasyon.durumYok")}
+            {konumYokMetni}
           </Text>
         )
       ) : null}

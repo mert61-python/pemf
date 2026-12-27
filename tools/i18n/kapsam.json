@@ -186,7 +186,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 9
+   "dosyaSayisi": 10
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 96
+   "dosyaSayisi": 97
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1950,6 +1950,17 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/hastaKimligi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -4936,6 +4947,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-28 (istem 136 G5b-1b) — kullanıcı metni YOK (yalnız gözlem notu seansı)"
+  },
+  "frontend/ui/src/hooks/useSeansBenimseme.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/hooks/useIkizKamerasi.ts": {
    "yuzey": "arayuz",

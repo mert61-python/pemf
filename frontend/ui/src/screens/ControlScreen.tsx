@@ -39,7 +39,7 @@ import { ModulPaneli, ModulSecici } from "@/components/domain/ModulSecici";
 import { PatientGate } from "@/components/domain/PatientGate";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { SurusKipiSecici } from "@/components/domain/SurusKipiSecici";
+import { kipOzeti, SurusKipiSecici } from "@/components/domain/SurusKipiSecici";
 import { KayitliAyarim } from "@/components/domain/KayitliAyarim";
 import { bobinListesi, type Sablon } from "@/services/seansSablonlari";
 import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/bobinGorunurlugu";
@@ -152,19 +152,23 @@ export function ControlScreen() {
   // AP-B1 (S-AP.1): son sekme Kontrol belleğinden — AI Pro seansı sürerken Sensörler'e gidip dönen kullanıcı AI Pro sekmesine döner
   // (eskiden ekran sökülüp "Manuel" ile açılıyordu). Bellek yoksa (sağlayıcısız çizim) eskisi gibi "Manuel".
   // UX-005: bellek varken (uygulama) ilk açılış "Hazır ayar (literatür)" — son kullanılan sekme AYNEN geri gelir; sağlayıcısız eski çizimler Manuel.
-  const [activeTab, setActiveTab] = useState<TabKey>(() => (kontrolHafizasi ? kontrolHafizasi.current.sekme ?? "automatic" : "manual"));
+  // DA-12 (INC-M-3 (1)): araştırmada menü adı "Deney (AI Pro)" → ilk açılış AI Pro. Belleğe yalnız SEÇİLEN sekme yazılır: varsayılan yazılsaydı
+  // veteriner profilinde açılan "Hazır ayar", araştırmaya geçince seçilmiş sekme sanılırdı.
+  const { userMode } = useUserMode();
+  const [activeTab, setActiveTab] = useState<TabKey>(() =>
+    kontrolHafizasi ? kontrolHafizasi.current.sekme ?? (userMode === "researcher" ? "aipro" : "automatic") : "manual");
+  const sekmeSec = useCallback((sekme: TabKey) => {
+    setActiveTab(sekme);
+    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", sekme);
+  }, [kontrolHafizasi]);
   // UX-031: hasta seçmeden Başlat'a basıldı → hızlı seçim paneli (seçilince / kapatılınca kalkar).
   const [hastaIstendi, setHastaIstendi] = useState(false);
   // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
   const [etkinModul, setEtkinModul] = useState<string | null>(null);
-  useEffect(() => {
-    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", activeTab);
-  }, [activeTab, kontrolHafizasi]);
   // AI Pro hedef modelleri PROFİLE göre — tek kaynak `aiProProfilleri.MODELLER_PROFILE_GORE`
   // (sahip kararı #13: kedi araştırmacıda, fantom/petri veterinerde HİÇ görünmez).
   // ⚠️ Bazı testler `useUserMode`u yalnız `{ userMode }` ile mock'lar; liste bilinmeyen profilde
   // kediye düşer → ESKİ veteriner davranışı korunur.
-  const { userMode } = useUserMode();
   const aiProModelleri = modelleriAl(userMode);
   const aiProBaslik = aiProModelleri.includes("kedi")
     ? t("kontrol.ekran.aiProKamera")
@@ -988,7 +992,7 @@ export function ControlScreen() {
     }));
     if (!gelismisAcik) gelismisDegistir();
     setYuklenen(s);
-    setActiveTab("manual");
+    sekmeSec("manual");
     // INC-D-75 (9): listenin aşağısından yüklenince satır görünür alanın ÜSTÜNDE kalır (kaydırma kabuğun) → aynı bilgi iletiyle de söylenir.
     // INC-B-46 (5): kip farklıyken de "BAŞLAMADI" + düğme adı söylenir; yön sözcüğü yok (yer kaydırmaya bağlı); ileti en çok 4 satır
     // gösterir ve sonundan (düğme adı) keser → uzun ad kısalır, hangi bobinlerin farklı olduğu iletiye girmez (ikisinin tamamı satırda).
@@ -1016,7 +1020,7 @@ export function ControlScreen() {
           ⚠️ Sert kapı burada TEHLİKELİ olurdu: hasta seçili değilken ACİL DURDUR butonu da
           gizlenir, bobinler çalışırken operatör onlara ULAŞAMAZDI. Seansı asıl engelleyen
           şey başlatma yolundaki `requirePatient` sert kontrolüdür. */}
-      <PatientGate soft seansSuruyor={isActive}>
+      <PatientGate soft seansSuruyor={isActive} secimIcerikte={userMode === "researcher" && activeTab === "aipro" && etkinModul === null}>
       {/* ── Active Session Progress ────────────────────────────── */}
       {/* DONANIM UYARISI: kart yalnız KENDİ seans state'ine (useSessionControl) bakıyordu. AI Pro,
           AI-Auto, fiziksel kontrol veya başka bir istemci bobinleri enerjileyebilir ama session_*
@@ -1126,7 +1130,7 @@ export function ControlScreen() {
           <TouchableOpacity
             key={tab.key}
             style={[styles.tab, isCompact && styles.tabDar, isCompact && tab.key === "automatic" && styles.tabUzunAd, activeTab === tab.key && styles.tabActive]}
-            onPress={() => setActiveTab(tab.key)}
+            onPress={() => sekmeSec(tab.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === tab.key }}
             accessibilityLabel={tab.label}
@@ -1266,7 +1270,7 @@ export function ControlScreen() {
           <View style={styles.masterCard}>
             <Text style={styles.masterTitle}>{t("kontrol.ekran.topluUygulama")}</Text>
             {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
-                sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim); sürüş kipi açıkta (kip kolu 2.4.4 — INC-A-44). */}
+                sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
             <View style={styles.paramRow}>
               <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} />
               <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration} />
@@ -1274,7 +1278,7 @@ export function ControlScreen() {
             <TouchableOpacity style={styles.gelismisBaslik} onPress={gelismisDegistir} testID="kontrol-gelismis"
               accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}>
               <Text style={styles.gelismisYazi}>
-                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0" }) /* boş alan → Başlat'ın kullandığı varsayılan */}
+                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0", kip: kipOzeti(coils) }) /* boş alan → Başlat'ın kullandığı varsayılan */}
               </Text>
             </TouchableOpacity>
             {gelismisAcik ? (
@@ -1283,12 +1287,12 @@ export function ControlScreen() {
                 <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} />
               </View>
             ) : null}
-            <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
             {/* Sürüş kipi TOPLU panelde: bobin başına kip seçilir ama tek bir pakette
                 gider (protokolde tek maske alanı var) → tek yer, tek kaynak. Seans
                 aktifken kilitli: koşan sürüşün kipini ortasında değiştirmek doz
-                tanımını bozar. */}
-            <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} />
+                tanımını bozar. DA-10: katlıyken seçilen kip başlıkta yazar; kart başka kiple sürüyorsa uyarı katlıyken de görünür. */}
+            <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} katli={!gelismisAcik} />
+            <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
             {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             {onceBaglanin}

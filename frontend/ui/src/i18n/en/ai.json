@@ -757,6 +757,7 @@
       "kareEski": "⚠ OLD image — from the {{saat}} check, not live. Press \"{{denetle}}\" for a current image.",
       "kareEtiketi": "Cabin camera frame — markers found in green, not visible in gray",
       "kareSaati": "Image from the moment of the check — {{saat}} (not live)",
+      "konumHesaplanmadi": "the position has not been calculated yet. Press 'Check markers'.",
       "oynadi": "The camera moved ({{tarih}}, {{mm}} mm) — the position was renewed from the markers automatically.",
       "yazildi": "The position was found from the cabin markers and saved."
     },

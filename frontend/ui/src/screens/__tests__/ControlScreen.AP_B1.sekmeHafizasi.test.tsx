@@ -19,7 +19,7 @@ jest.mock("@/context/LiveDataContext", () => ({
     clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "researcher" }) }));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 let mockHafiza: { current: Record<string, unknown> } | undefined;
