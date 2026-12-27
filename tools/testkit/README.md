@@ -4,6 +4,8 @@ Pytest dosyaları **ölçtükleri kodun yanında** durur; hepsinin paylaştığ�
 
 ## Yeni test nereye
 
+Dosya ve klasör adları C12'de İngilizceye çevriliyor; yeni dosya İngilizce adla açılır.
+
 | Test neyi ölçüyor | Klasör |
 |---|---|
 | Sunucu (`backend/server/`: API, veritabanı, cihaz, seans, güvenlik, kurtarma) | `backend/server/tests/` |

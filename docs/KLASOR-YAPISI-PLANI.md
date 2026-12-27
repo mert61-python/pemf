@@ -44,6 +44,8 @@ guii/
 
 ## Yeni dosya nereye
 
+Dosya ve klasör adları C12'de İngilizceye çevriliyor; yeni dosya İngilizce adla açılır.
+
 | Ne ekliyorsun | Nereye |
 |---|---|
 | Sunucu kodu | `backend/server/src/pemf_backend/<iş>/` (klasörlerin görevi: [`backend/server/README.md`](../backend/server/README.md)); import `from pemf_backend.<iş>.<modül>` |
