@@ -14,7 +14,6 @@ import logging
 import os
 import re
 import sqlite3
-import sys
 import threading
 import uuid
 from datetime import datetime, timedelta
@@ -22,20 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from pemf_backend.common import ceviri
-
-try:
-    from pemf_backend.config import get_config
-except ModuleNotFoundError:
-    # Support direct script execution (e.g. Spyder %runfile)
-    # ⚠️ `pemf_gui` depo KOKUNDE (2026-09-18, F4): bu modul `backend/server/src/pemf_backend/database/`
-    # altina indi, "bir ust dizin" artik kok DEGIL.
-    from pemf_backend.common.path_utils import kaynak_kokunu_bul
-
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    project_root = str(kaynak_kokunu_bul(__file__))
-    if project_root not in sys.path:
-        sys.path.insert(0, project_root)
-    from pemf_backend.config import get_config
+from pemf_backend.config import get_config
 
 # P0 audit 2026-06-28: hasta PII whole-DB SQLCipher sifrelemesi (paylasilan yardimci modul).
 # P0 audit 2026-06-28: SQLCipher baglantilarinda exception'lar sqlcipher3.dbapi2.* tipinde gelir;

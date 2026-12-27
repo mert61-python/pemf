@@ -3,7 +3,7 @@
 yeniden kullanılmaz · anahtarsız şifreli dosyada eylem söyleyen ileti, karantina taşınamazsa açılış durur (dosya yerinde) ·
 ertelenmiş VACUUM yine düşerse işaret KALIR · denetim noktası hatasında kalıcı işaret · kilit alınamazsa silme yok · boş girdi
 erken dönüşleri · içe aktarmada geçersiz tarih varsayılana düşer · şifre çözme katmanı hata verirse yer tutucu / düz metin ·
-tekil (`get_patient_database`) yedek kökü ve arka plan yeniden açması · `pemf_gui` doğrudan alınamazsa depo kökü sys.path'e girer.
+tekil (`get_patient_database`) yedek kökü ve arka plan yeniden açması.
 
 Sahte EN ALT katta: `sqlite3.connect` (yalnız bu testin DB yolu için), bağlantı sarmalayıcısı (gerçek bağlantıya delege; yalnız
 seçilen ifade gerçek SQLite hata biçimiyle düşer), kasa (`pemf_backend.security.secrets_manager.get_secret` — yalnız `sqlcipher_key`, ötekiler
@@ -649,46 +649,6 @@ def test_acilista_ACILAMAYAN_DB_arka_planda_acilir_istek_yolu_KILIDI_kalkar(tmp_
     assert Path(d.db_file) == kok / "patients.db"
     assert pdb._acilis_kilidi == {}
     assert pdb.get_patient_database(kok) is d
-
-
-# ---------------------------------------------------------------- içe aktarma yedek yolu (modül düzeyi)
-
-
-def test_pemf_gui_dogrudan_ALINAMAZSA_depo_koku_sys_path_basina_eklenir(monkeypatch):
-    """Doğrudan betik koşusu (Spyder %runfile): ilk `from pemf_backend.config import get_config` ModuleNotFoundError → depo kökü
-    (`kaynak_kokunu_bul`) sys.path'in BAŞINA eklenir ve get_config yine `pemf_backend.config`ten gelir. Kopya modül ayrı adla yüklenir
-    (sys.modules'a girmez)."""
-    import pemf_backend.config as pgc
-    from pemf_backend.common.path_utils import kaynak_kokunu_bul
-
-    kok = str(kaynak_kokunu_bul(pdb.__file__))
-    gercek_import = builtins.__import__
-    sayac = {"pemf_backend.config": 0}
-
-    def _import(ad, globals=None, locals=None, fromlist=(), level=0):
-        if ad == "pemf_backend.config" and level == 0:
-            sayac[ad] += 1
-            if sayac[ad] == 1:
-                raise ModuleNotFoundError("No module named 'pemf_gui'", name="pemf_gui")
-        return gercek_import(ad, globals, locals, fromlist, level)
-
-    def _ayni(p):
-        try:
-            return os.path.normcase(os.path.abspath(p)) == os.path.normcase(os.path.abspath(kok))
-        except Exception:
-            return False
-
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if not _ayni(p)])
-    monkeypatch.setattr(builtins, "__import__", _import)
-    spec = importlib.util.spec_from_file_location("kp2_patient_database_kopya", pdb.__file__)
-    kopya = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(kopya)
-    yol_basi = sys.path[0]
-    monkeypatch.undo()
-    assert "kp2_patient_database_kopya" not in sys.modules
-    assert sayac["pemf_backend.config"] == 2
-    assert _ayni(yol_basi), f"depo kökü sys.path başına eklenmedi: {yol_basi!r}"
-    assert kopya.get_config is pgc.get_config
 
 
 def test_veri_koku_cozulemez_ve_EV_pemf_gui_YOKSA_dizin_kurulur_DB_acilir(tmp_path, monkeypatch, tekil_temiz):

@@ -60,13 +60,7 @@ def resource_path(relative_path):
         base_path = kaynak_kokunu_bul(__file__)
         relative_path = _kaynak_yolu(relative_path)
 
-    path = base_path / relative_path
-    if not path.exists():
-        fallback_path = base_path / "pemf_gui" / relative_path
-        if fallback_path.exists():
-            return str(fallback_path)
-
-    return str(path)
+    return str(base_path / relative_path)
 
 
 #: Kullanıcı-başına eski konumdan makine-geneline taşınacak dosyalar.

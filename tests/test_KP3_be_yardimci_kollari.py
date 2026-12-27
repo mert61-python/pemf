@@ -14,7 +14,7 @@
 - `gizli_surec`: Windows dışı → bayrak 0; `baslat(ayrik=True)` konsolsuz + AYRIK bayraklarla Popen'a gider, çağıranın bayrağı ezilmez.
 - `panel_yayin`: `pemf_backend.common.ceviri` olmayan GPU imajında panel adı ham anahtardır; `None` panel kodlayıcıya HİÇ verilmez.
 - `runtime_guards`: dondurulmuş derlemede ultralytics gereksinim denetimi KAPATILIR; kapı yarım kapalıysa "etkin değil" der.
-- `path_utils.resource_path`: kaynak kökte yoksa `pemf_gui/` altındaki yedeğe düşer.
+- `path_utils.resource_path`: kurulu üründe paket içi, kaynaktan koşarken `backend/server/…`.
 
 Sahte EN ALT katta: saat (`time` modül özniteliği), `subprocess` (modül özniteliği), istek başlıkları, logger, `pemf_backend.common.ceviri` içe aktarımı.
 """
@@ -246,15 +246,17 @@ def test_dondurulmus_derlemede_gereksinim_denetimi_kapanir_yarim_kapi_etkin_degi
 
 
 # ── path_utils.resource_path ──────────────────────────────────────────────────────────────────────────────────────────
-def test_kaynak_kokte_yoksa_pemf_gui_yedegine_duser(monkeypatch, tmp_path):
+def test_KRITIK_resource_path_EXEde_paket_ici_KAYNAKTAN_kosarken_backend_server(monkeypatch, tmp_path):
+    """Aynı çağrı iki yerde de doğru dosyayı gösterir: kurulu üründe `_MEIPASS/config/…`, kaynaktan koşarken `backend/server/config/…`
+    (C8). Dosya yoksa bile yol verilir, başka klasöre DÜŞMEZ."""
     from pemf_backend.common.path_utils import resource_path
 
+    from pemf_testkit import kok
+
+    sablon = Path(resource_path("config/config.json.template"))
+    assert sablon == kok() / "backend" / "server" / "config" / "config.json.template" and sablon.is_file()
+    assert Path(resource_path("VERSION")) == kok() / "VERSION"
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
-    yedek = tmp_path / "pemf_gui" / "gorsel" / "icons" / "kalp.ico"
-    yedek.parent.mkdir(parents=True)
-    yedek.write_bytes(b"ico")
-    assert Path(resource_path("gorsel/icons/kalp.ico")) == yedek
-    assert Path(resource_path("gorsel/icons/yok.ico")) == tmp_path / "gorsel" / "icons" / "yok.ico"
-    (tmp_path / "gorsel" / "icons").mkdir(parents=True)
-    (tmp_path / "gorsel" / "icons" / "kalp.ico").write_bytes(b"asil")
-    assert Path(resource_path("gorsel/icons/kalp.ico")) == tmp_path / "gorsel" / "icons" / "kalp.ico"
+    (tmp_path / "pemf_gui" / "config").mkdir(parents=True)
+    (tmp_path / "pemf_gui" / "config" / "yok.json").write_text("{}", encoding="utf-8")
+    assert Path(resource_path("config/yok.json")) == tmp_path / "config" / "yok.json"

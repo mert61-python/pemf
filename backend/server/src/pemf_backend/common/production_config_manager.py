@@ -27,13 +27,8 @@ from typing import Any, Dict, Optional
 from cryptography.fernet import Fernet
 
 from pemf_backend.common import ceviri
-
-try:
-    from pemf_backend.common.path_utils import get_app_data_directory as get_shared_app_data_directory
-    from pemf_backend.common.path_utils import kaynak_kokunu_bul
-except ImportError:  # pragma: no cover — ULASILAMAZ: yalnız doğrudan betik koşumunda
-    from path_utils import get_app_data_directory as get_shared_app_data_directory
-    from path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import get_app_data_directory as get_shared_app_data_directory
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 logger = logging.getLogger(__name__)
 
@@ -41,14 +36,9 @@ logger = logging.getLogger(__name__)
 def _sahip():
     """⚠️ D2.81 (A-29): `config.json`un SAHİBİ `pemf_backend.config` modülü — şifreli alan anahtarı (`get_config()._encrypt_value` /
     `_decrypt_value`) ve TEK okuyucu / atomik yazıcı / kilit (`config_json_oku` / `config_json_yaz`) oradadır. PCM ayrı anahtar,
-    ayrı kilit ya da ayrı ACL TUTMAZ. (`pemf_gui` depo kökünde; doğrudan betik koşumunda kök sys.path'e eklenir.)"""
-    try:
-        from pemf_backend import config as sahip_modulu
-    except ModuleNotFoundError:  # pragma: no cover — ULASILAMAZ: yalnız doğrudan betik koşumunda
-        kok = str(kaynak_kokunu_bul(__file__))
-        if kok not in sys.path:
-            sys.path.insert(0, kok)
-        from pemf_backend import config as sahip_modulu
+    ayrı kilit ya da ayrı ACL TUTMAZ."""
+    from pemf_backend import config as sahip_modulu
+
     return sahip_modulu
 
 
