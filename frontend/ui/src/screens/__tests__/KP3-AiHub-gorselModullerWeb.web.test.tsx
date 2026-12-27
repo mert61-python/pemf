@@ -184,12 +184,12 @@ describe.each(MODULLER)("$uc", (m) => {
   });
 });
 
-/** Modülün ucuna giden isteği `cevapla` çağrılana dek bekletir (öteki istekler olağan). */
+/** Modülün ucuna giden isteği `cevapla` çağrılana dek bekletir (öteki istekler olağan). Durum 0 = bağlantı koptu. */
 function beklet(uc: string) {
   const olagan = global.fetch as unknown as (u: unknown, i: unknown) => Promise<unknown>;
   let cevapla!: (durum: number, veri: unknown) => void;
   global.fetch = jest.fn((u: unknown, i: unknown) => String(u).includes(uc)
-    ? new Promise((coz) => { cevapla = (durum, veri) => coz({ ok: durum < 400, status: durum, json: async () => veri, text: async () => JSON.stringify(veri), headers: { get: () => "application/json" } }); })
+    ? new Promise((coz, reddet) => { cevapla = (durum, veri) => durum === 0 ? reddet(new Error("koptu")) : coz({ ok: durum < 400, status: durum, json: async () => veri, text: async () => JSON.stringify(veri), headers: { get: () => "application/json" } }); })
     : olagan(u, i)) as unknown as typeof fetch;
   return async (durum: number, veri: unknown) => { cevapla(durum, veri); await s.bosalt(8); };
 }
@@ -219,9 +219,18 @@ describe.each(MODULLER)("DA-18 SIRA · $uc", (m) => {
     expect(ileti()).toBeNull();
 
     await metneBas(s, T(m.baslat));
+    await galeridenSec("E");
+    await cevapla(0, null);
+    expect(ileti()).toBeNull();
+
+    await metneBas(s, T(m.baslat));
     await cevapla(200, SONUC);
     expect(s.metin()).not.toBe(bosta);
     expect(postlar("/ai/log")).toHaveLength(2);
+
+    await metneBas(s, T(m.baslat));
+    await cevapla(0, null);
+    expect(ileti()).not.toBeNull();
   });
 });
 

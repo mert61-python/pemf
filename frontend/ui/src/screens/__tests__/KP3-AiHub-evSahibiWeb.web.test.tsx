@@ -192,6 +192,19 @@ describe("şiddetli ağrı → klinik araması", () => {
     expect(linkYamasi).toHaveBeenCalledWith("tel:02325550011");
   });
 
+  it("eski yerel kayıt okunamazsa ekran çalışır, telefonun nereye yazılacağı söylenir", async () => {
+    const oku = AsyncStorage.getItem as jest.Mock; // resmî sahte zaten jest.fn — asıl uygulaması geri konur
+    const asil = oku.getMockImplementation()!;
+    oku.mockImplementation((k: string, ...r: unknown[]) => (k === "pemf_clinic_phone" ? Promise.reject(new Error("depo kapalı")) : asil(k, ...r)));
+    try {
+      await siddetliSonuc();
+      expect(oku).toHaveBeenCalledWith("pemf_clinic_phone");
+      expect(s.metin()).toContain(T("ai.hayvanSahibi.klinikTelefonuYok"));
+    } finally {
+      oku.mockImplementation(asil);
+    }
+  });
+
   it("KRİTİK BG37: hiçbir yerde telefon yoksa (kayıttaki not numara değil) nereye yazılacağı söylenir, [Telefonu ekle] Ayarlar'a götürür; arama YAPILMAZ", async () => {
     mockVetContact = "Ayşe Hanım";
     await siddetliSonuc();
@@ -337,6 +350,14 @@ describe("web'de dosya nesnesi yokken (eski web seçicisi: base64 / data: URI)",
     const f = alanlar(postlar("/ai/vision/landmark")[0].govde).file as File;
     expect(f.type).toBe("image/png");
     expect(await blobMetni(f)).toBe("PNGBAYT");
+  });
+
+  it("data: URI türünü söylemiyorsa fotoğraf JPEG sayılır", async () => {
+    ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? [200, { status: "success", detected: true, fgs_total: 0 }] : undefined);
+    await ekraniCiz(s);
+    await eskiSeciciylePick({ uri: `data:;base64,${btoa("BAYT")}` }, new Error("küçültülemedi"));
+    const f = alanlar(postlar("/ai/vision/landmark")[0].govde).file as File;
+    expect([f.type, await blobMetni(f)]).toEqual(["image/jpeg", "BAYT"]);
   });
 
   it("ne dosya ne base64 ne data: URI → istek GİTMEZ, hata iletisi görünür", async () => {

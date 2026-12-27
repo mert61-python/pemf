@@ -5,7 +5,7 @@
  */
 import { renderHook } from "@testing-library/react-native";
 import { useSeansBenimseme, type BenimsemeGirdisi } from "@/hooks/useSeansBenimseme";
-import { durdurulanSeans } from "@/hooks/useGozlemNotuKenari";
+import { bayatAdSuz, durdurulanSeans } from "@/hooks/useGozlemNotuKenari";
 import type { ActiveTreatment } from "@/types/domain";
 
 const ws = (elapsedSec = 0): ActiveTreatment => ({ mode: "Otomatik", frequencyHz: 15, intensityMt: 1, remainingMin: 30, elapsedSec, durationSec: 1800, isActive: true });
@@ -85,4 +85,15 @@ describe("durdurma uçuştayken notun seansı (`durdurulanSeans`)", () => {
     ["no bilinmiyordu, ad aynı → no alınır", [{ patientName: "Pamuk", dbSessionId: null }, pamuk, true], pamuk],
     ["no bilinmiyordu, başka hayvan → no ALINMAZ", [{ patientName: "Pamuk", dbSessionId: null }, { patientName: "Boncuk", dbSessionId: 42 }, true], { patientName: "Pamuk", dbSessionId: null }],
   ])("%s", (_ad, girdi, beklenen) => expect(durdurulanSeans(...girdi)).toEqual(beklenen));
+});
+
+describe("bağlantı yokken canlı görüntünün adı haber sayılmaz (`bayatAdSuz`, DA-05)", () => {
+  const pamuk = { patientName: "Pamuk", dbSessionId: 41 };
+  it.each<[string, Parameters<typeof bayatAdSuz>, ReturnType<typeof bayatAdSuz>]>([
+    ["bağlıyken canlı değer aynen", [pamuk, { patientName: "Boncuk", dbSessionId: 42 }, true, "Mia"], { patientName: "Boncuk", dbSessionId: 42 }],
+    ["izlenen seans yok → bu ekrandan başlatılanın adı", [null, { patientName: "Pamuk", dbSessionId: 42 }, false, "Mia"], { patientName: "Mia", dbSessionId: 42 }],
+    ["izlenen seans yok, başlatılan da yok → ad boş", [null, { patientName: "Pamuk", dbSessionId: 42 }, false], { patientName: "", dbSessionId: 42 }],
+    ["aynı seans → bilinen ad durur", [pamuk, { patientName: "", dbSessionId: 41 }, false, "Mia"], pamuk],
+    ["başka seansa geçildi → ad boş", [pamuk, { patientName: "Pamuk", dbSessionId: 42 }, false, "Mia"], { patientName: "", dbSessionId: 42 }],
+  ])("%s", (_ad, girdi, beklenen) => expect(bayatAdSuz(...girdi)).toEqual(beklenen));
 });

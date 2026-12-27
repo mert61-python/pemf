@@ -200,7 +200,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     "ai.hayvanSahibi.ozet.agri": "Ağrı belirtisi — veterinerinizi arayın",
     "ai.hayvanSahibi.ozet.tespitYok": "Yüz net görünmüyor — karşıdan çekin",
     "ai.hayvanSahibi.agriSkoru": "Ağrı puanı:",
-    "ai.hayvanSahibi.klinikTelefonuYok": "Veterinerinizin telefonu kayıtlı değil. Ayarlar › Hesabım › Düzenle bölümüne yazın; sonra buradan tek dokunuşla ararsınız.",
+    "ai.hayvanSahibi.klinikTelefonuYok": "Veterinerinizin telefonu kayıtlı değil. Ayarlar › Hesabım bölümünde Düzenle'ye basıp yazın; sonra buradan tek dokunuşla ararsınız.",
     "ai.hayvanSahibi.klinigiAra": "Veteriner Kliniğini Ara",
     "ai.ses.oneri.mutlu.baslik": "Mutlu ve Keyifli",
     "ai.ses.oneri.agri.metin": "Bu ses bir ağrı ya da rahatsızlık işareti olabilir. Dostunuzu yakından gözlemleyin; belirti sürerse veteriner hekiminize danışın.",

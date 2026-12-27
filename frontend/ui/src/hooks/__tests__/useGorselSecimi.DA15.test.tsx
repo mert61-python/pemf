@@ -190,6 +190,14 @@ describe("yarıda kalan çekim geri alınır (INC-B-2 / K-b21)", () => {
     expect(await AsyncStorage.getItem(YARIM_SECIM_ANAHTARI)).not.toBeNull();
   });
 
+  it("hiç iz yoksa telefona sorulmaz, ekran boş kalır", async () => {
+    platform("android");
+    kur();
+    await bekle();
+    expect(mockSecici.bekleyen).not.toHaveBeenCalled();
+    expect([baslarken.mock.calls.length, mockToast.mock.calls.length]).toEqual([0, 0]);
+  });
+
   it("süre sınırının hemen altı alınır", async () => {
     platform("android");
     await izKoy(iz({ zaman: Date.now() - YARIM_SECIM_OMRU_MS + 30_000 }));

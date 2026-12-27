@@ -563,7 +563,7 @@ function VeterinerAra() {
 }
 
 /** Ev sahibi değerlendirmesinin sonucu: ya ekrana yazılacak yanıt + kayıt sözü ya da kullanıcıya söylenecek hata. */
-interface EvYaniti { veri?: AiResult; kayit?: KayitSozu; hata?: string }
+type EvYaniti = { hata: string } | { hata?: undefined; veri: AiResult; kayit: KayitSozu };
 
 /** BG41: sunucunun görüntü türü reddi ("Bu modül … bekliyor; … gri tonlamalı tıbbi görüntü (CT / röntgen …)") ev sahibine uzman dili —
  *  ne yapacağını söyleyen tek cümle. Sözleşme: sunucu kataloğunda `ai.alan.uyusmuyor` bu sözcüklerle başlar (kapı: aiHub.BG39_BG47). */
@@ -623,7 +623,7 @@ async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, siny
       clearTimeout(to);
     }
     const data = await response.json();
-    if (sinyal.aborted) return {}; // INC-B-29: bırakılan değerlendirme kayda da gitmez
+    if (sinyal.aborted) return { veri: data, kayit: null }; // INC-B-29: bırakılan değerlendirme ne ekrana (uçuş bırakıldı) ne kayda gider
     if (!response.ok || data.status !== "success") return { hata: evFotografHatasi(data?.detail) };
     // AI Geçmişi'ne kaydet (ev sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu). ⚠️ D2.69 (B-6.29): seçili hastanın
     // ADIYLA. UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin").
@@ -653,11 +653,12 @@ async function evSesiDegerlendir(ses: { webFile: any; uri: string; fileName: str
     });
     clearTimeout(to);
     const data = await response.json();
-    if (sinyal.aborted) return {};
+    if (sinyal.aborted) return { veri: data, kayit: null };
     if (!response.ok || data.status !== "success") return { hata: aiDetayCumlesi(data?.detail, i18n.t("ai.hata.analizSirasinda")) };
     // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ (Geçmiş'te / hayvan kartında uyarısız "Kavga %56" kalıyordu)
-    if (data.guvenilir !== false) void logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
-    return { veri: data };
+    const kayit = data.guvenilir === false ? null
+      : logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
+    return { veri: data, kayit };
   } catch (e) {
     return { hata: aiHataMesaji(e, i18n.t("ai.hata.hataIleti", { ileti: errorMessage(e).slice(0, 120) })) };
   }
@@ -694,8 +695,8 @@ function PetOwnerAiScreen() {
   // INC-B-29 (Y666): "Yeni Fotoğraf" ve yeni seçim uçuştakini iptal eder — eski yanıt ne ekrana ne kayda.
   const ucus = useAnalizUcusu<EvYaniti>("ev_fotograf", (y) => {
     if (y.hata !== undefined) { hataYaz(y.hata); return; }
-    setResult(y.veri ?? null);
-    setKayit(y.kayit ?? null);
+    setResult(y.veri);
+    setKayit(y.kayit);
   });
   const loading = ucus.bas !== null;
   // Cache'i güncel tut → unmount'ta (tab değişimi) sonuç/görüntü korunur. resetAiCachesForOwner (profil/hasta değişimi) temizler.
@@ -1012,7 +1013,7 @@ function PetOwnerSoundCard() {
   // BG38: ses değerlendirmesi de ekrandan bağımsız sürer; yeni ses seçilince uçuştaki bırakılır (sonucu yeni sesin altına düşmez).
   const ucus = useAnalizUcusu<EvYaniti>("ev_ses", (y) => {
     if (y.hata !== undefined) { hataYaz(y.hata); return; }
-    setResult(y.veri ?? null);
+    setResult(y.veri);
   });
   const loading = ucus.bas !== null;
 
@@ -1062,7 +1063,7 @@ function PetOwnerSoundCard() {
 
   const analyze = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
-    const ses = { webFile, uri: audioUri!, fileName: fileName || "sound.mp3" }; // düğme ses yokken pasif
+    const ses = { webFile, uri: audioUri!, fileName }; // düğme ses yokken pasif; adsız dosyanın adını `sesFormDataHazirla` verir
     ucus.baslat((sinyal) => evSesiDegerlendir(ses, hasta, sinyal));
   };
 
