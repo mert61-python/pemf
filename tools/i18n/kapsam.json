@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 101
+   "dosyaSayisi": 103
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -4993,6 +4993,17 @@
    "birlesikIstisna": [],
    "not": "UX-052 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (ai.tanitim.* + ai.hayvanSahibi.*)"
   },
+  "frontend/ui/src/components/domain/GecmisKaydi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/GelistiriciModulleriKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5647,6 +5658,17 @@
    ],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
+  },
+  "frontend/ui/src/services/analizKaydi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/services/apiClient.ts": {
    "yuzey": "arayuz",

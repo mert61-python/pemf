@@ -951,6 +951,10 @@
     },
     "yenidenKare": "Yeniden kare al"
   },
+  "kayit": {
+    "gecmiseKaydet": "Geçmişe kaydet",
+    "kaydedilmedi": "Bu sonuç geçmişte yok. Kaydetmek için kutuya dokunun."
+  },
   "kopru": {
     "etiket": "Bu {{hedef}} için AI Pro seansı: Deney (AI Pro) ekranına git",
     "hedefFantom": "tümör",

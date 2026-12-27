@@ -27,7 +27,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 // Her test FARKLI hasta id'si alır → ekranın KENDİ resetAiCachesForOwner mekanizması
 // modül-seviyesi cache'leri temizler (moduleCache testler arası sızıyordu — ölçüldü;

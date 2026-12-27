@@ -25,7 +25,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({

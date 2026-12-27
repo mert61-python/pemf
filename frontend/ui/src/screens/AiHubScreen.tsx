@@ -31,6 +31,7 @@ import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { useToast } from "@/components/ui/ToastProvider";
 import { aranacakNumara } from "@/utils/telefonNumarasi";
 import { ucuslariUnut, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
+import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analizKaydi";
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
 import { apiGet, apiPost, authHeaders, platformAlert, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
@@ -61,6 +62,7 @@ import { useEntitlement } from "@/context/EntitlementContext";
 import { UpgradeModal, type UpgradeFeature } from "@/components/UpgradeModal";
 import { useResponsive } from "@/hooks/useResponsive";
 import { PatientGate } from "@/components/domain/PatientGate";
+import { GecmisKaydi } from "@/components/domain/GecmisKaydi";
 import { EvSahibiTanitimKartlari, type TanitimKarti } from "@/components/domain/EvSahibiTanitimKartlari";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
@@ -152,12 +154,13 @@ const AI_KAYIT_ZAMAN_ASIMI_MS = 60_000;
 // Tüm AI modelleri sonuçlarını buradan ŞİFRELİ ai_analyses geçmişine yazar (profesyonel + detaylı).
 // result_detail utils/aiDetail.cleanDetail ile temizlenir (görsel/binary/devasa alanlar atılır).
 // extra: modül-id + girdi-tipi + sonuç detayı (cleanDetail ile temizlenir) + opsiyonel güven. mode oto.
-async function logAiResult(
-  hasta: HastaAnligi,
-  module: string,
-  summary: string,
-  extra?: { moduleId?: string; inputType?: string; detail?: unknown; confidence?: number }
-): Promise<number | string | null> {
+// DA-21: kayıt ekrandaki sonuç nesnesine bağlanır (`sonuc`; verilmezse `detail` ekrana konan nesnenin kendisidir) → karttaki "Geçmişe
+// kaydet" işareti o kaydı siler / yeniden yazar.
+interface KayitEki { moduleId: string; inputType: string; detail: object; confidence?: number; sonuc?: object }
+function logAiResult(hasta: HastaAnligi, module: string, summary: string, extra: KayitEki): Promise<number | string | null> {
+  return kaydiBagla(extra.sonuc ?? extra.detail, () => aiKaydiYaz(hasta, module, summary, extra));
+}
+async function aiKaydiYaz(hasta: HastaAnligi, module: string, summary: string, extra: KayitEki): Promise<number | string | null> {
   // UX-104 (B6, G5b-4a): kaydın KİMLİĞİ döner (sonuç kartının "Veterinere gönder"i o kaydın PDF'ini paylaşır); kayıt yazılamazsa null.
   let yanit: { id?: number | string } | null = null;
   try {
@@ -166,10 +169,10 @@ async function logAiResult(
       module,
       summary,
       mode: currentAiMode || "",
-      module_id: extra?.moduleId || "",
-      input_type: extra?.inputType || "",
-      result_detail: cleanDetail(extra?.detail),
-      confidence: extra?.confidence ?? null,
+      module_id: extra.moduleId,
+      input_type: extra.inputType,
+      result_detail: cleanDetail(extra.detail),
+      confidence: extra.confidence ?? null,
       // C2-4.3: analizi BAŞLATAN hekim (görüntüden) — tamamlanma anındaki hekim DEĞİL.
       operator_email: hasta.operatorEmail || "",
       // ⚠️ Hasta KİMLİĞİ (opak) — ad bazlı eşlemenin üç kırılganlığını kapatır (bkz. currentPatient). Ad ile AYNI görüntüden
@@ -559,8 +562,6 @@ function VeterinerAra() {
   );
 }
 
-/** Analiz kaydının (gecikmeli) kimliği; kayıt yazılamazsa null'a çözülür. */
-type KayitSozu = Promise<number | string | null> | null;
 /** Ev sahibi değerlendirmesinin sonucu: ya ekrana yazılacak yanıt + kayıt sözü ya da kullanıcıya söylenecek hata. */
 interface EvYaniti { veri?: AiResult; kayit?: KayitSozu; hata?: string }
 
@@ -681,8 +682,9 @@ function PetOwnerAiScreen() {
   const [imageFile, setImageFile] = useState<any>(moduleCache.pet_owner?.imageFile ?? null);
   const [result, setResult] = useState<AiResult | null>(moduleCache.pet_owner?.result ?? null);
   // UX-104 (B6, G5b-4a): sonucun Geçmiş kaydı — rapor düğmesi o kaydın PDF'ini verir (eskiden Geçmiş → kayıt → kaydır → 962 px).
-  // DA-16: kayıt SÖZÜ sonuçla birlikte önbellekte durur → ekrandan çıkıp dönünce düğme geri gelir; kimlik yalnız KENDİ sonucuna bağlanır.
-  const [kayit, setKayit] = useState<KayitSozu>(moduleCache.pet_owner?.kayit ?? null);
+  // DA-16 / DA-21: kayıt SÖZÜ sonuç nesnesine bağlıdır (`kayitBagi`) → ekrandan çıkıp dönünce düğme geri gelir, o arada silinen kaydınki
+  // gelmez; kimlik yalnız KENDİ sonucuna bağlanır.
+  const [kayit, setKayit] = useState<KayitSozu>(() => (result && kayitBagi(result)?.soz) ?? null);
   const [gelenKimlik, setGelenKimlik] = useState<{ kayit: KayitSozu; kimlik: number | string | null } | null>(null);
   useEffect(() => { void kayit?.then((kimlik) => setGelenKimlik({ kayit, kimlik })); }, [kayit]);
   const kayitKimligi = kayit && gelenKimlik?.kayit === kayit ? gelenKimlik.kimlik : null;
@@ -703,7 +705,7 @@ function PetOwnerAiScreen() {
     return () => clearTimeout(t);
   }, [ucus.bas]);
   // Cache'i güncel tut → unmount'ta (tab değişimi) sonuç/görüntü korunur. resetAiCachesForOwner (profil/hasta değişimi) temizler.
-  useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile, kayit }; }, [result, imageUri, imageBase64, imageFile, kayit]);
+  useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile }; }, [result, imageUri, imageBase64, imageFile]);
 
   // ── "KALDIĞIN YERDEN" (sahip isteği 2026-09-12, ev sahibi önerisi #2) ────────────
   // Ev sahibi uygulamayı "Mia'ya tekrar bakayım" diye açıyor. Seçili hastanın SON analizini
@@ -741,8 +743,8 @@ function PetOwnerAiScreen() {
     })();
     return () => { iptal = true; };
     // ⚠️ `result` bağımlılıkta: yeni analiz bitince şerit KENDİNİ tazeler, yoksa bir
-    // önceki sonucu göstermeye devam ederdi (kullanıcı "güncellenmedi" sanır).
-  }, [secili?.name, secili?.id, result, benimEpostam]);
+    // önceki sonucu göstermeye devam ederdi (kullanıcı "güncellenmedi" sanır). `kayit`: silinen kayıt şeritte kalmaz (DA-21).
+  }, [secili?.name, secili?.id, result, kayit, benimEpostam]);
 
   const goruntuyuKaldir = () => {
     // KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi BIRAKILIR — tam boyutlu görüntüler bellekte birikiyordu.
@@ -961,6 +963,8 @@ function PetOwnerAiScreen() {
                   {Platform.OS === "web" ? <Text style={styles.photoGuideItem}>{t("ai.hayvanSahibi.raporNasilGider")}</Text> : null}
                 </View>
               ) : null}
+              {/* DA-21: işaret kalkınca kaydın PDF düğmesi de kalkar (silinen kaydın raporu yok). */}
+              <GecmisKaydi sonuc={result} onDegis={setKayit} />
             </View>
           );
         })()}
@@ -1141,6 +1145,7 @@ function PetOwnerSoundCard() {
           )}
           {/* BG39: ses tek başına sağlık güvencesi değil — her ses sonucunun altında (fotoğraf / belirti sonucundaki gibi). */}
           <Text testID="pet-ses-on-degerlendirme" style={[styles.body, { marginTop: spacing.sm }]}>{t("ai.ses.onDegerlendirmeNotu")}</Text>
+          <GecmisKaydi sonuc={result!} />
         </View>
       )}
     </Card>
@@ -1602,7 +1607,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
       setResultBelirtiSayisi(selectedSymptoms.length);
       const top = res.results?.[0];
       // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
-      if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: { ...res, xai: suzulmusXai }, confidence: top.probability });
+      if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: { ...res, xai: suzulmusXai }, confidence: top.probability, sonuc: res.results });
     }
     // Hata durumunda apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi).
   };
@@ -1693,6 +1698,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
               {t("ai.hastalik.varsayilanVital")}
             </Text>
           )}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -2501,6 +2507,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
               not={result.counts && Object.values(result.counts).every((v) => !Number(v)) ? tespitYokHaritaNotu() : undefined} />
           )}
           {result.xai_error && <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text>}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3132,6 +3139,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
           )}
           {/* Analizden seansa köprü (Faz 3): bu ekran otonom seans BAŞLATMAZ, yalnız
               Kontrol → AI Pro'ya geçer ve model kartını ön-seçer. */}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3596,6 +3604,7 @@ function PetriModule({ patientName }: { patientName: string }) {
           {/* Analizden seansa köprü (Faz 3): bu ekran otonom seans BAŞLATMAZ, yalnız
               Kontrol → AI Pro'ya geçer ve model kartını ön-seçer. */}
           {result.success ? <AiProKopruDugmesi model="petri" /> : null}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3757,6 +3766,7 @@ function RnaModule({ patientName }: { patientName: string }) {
             );
           })}
           {result.xai_error ? <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text> : null}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3926,6 +3936,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
               </>
             );
           })()}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4168,6 +4179,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
             <XaiIsiHaritasi base64={result.xai_image_base64} etiket={t("ai.ses.melIsiHaritasi")} />
           )}
           {result.xai_error && <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text>}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4388,6 +4400,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
                 : tespitYokHaritaNotu()} />
           ) : null}
           {result.xai_error ? <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text> : null}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4545,6 +4558,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
               not={t("ai.patoloji.kararsizlikNot")} />
           ) : null}
           {result.xai_error ? <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text> : null}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4730,15 +4744,16 @@ function ScratchModule({ patientName }: { patientName: string }) {
       const basarili = r.ok && data.status === "success";
       // D2.E09 (Y87): kayıt ekrandan BAĞIMSIZ — modül kapansa / hasta değişse de başlatılan hastaya.
       // UX-069: hücre tespit edilemediyse (`uyari`) kayıt YAZILMAZ
+      const gosterilen = { ...data, _xai_istendi: xaiAc };
       if (basarili && !data.uyari) {
         logAiResult(hasta, "Yara Kapanma (Scratch)", `Kapanma %${data.closure?.closure_pct ?? "?"} · ${data.n_cells} hücre`,
-          { moduleId: "cell_scratch", inputType: "image", detail: data });
+          { moduleId: "cell_scratch", inputType: "image", detail: data, sonuc: gosterilen });
       }
       if (!mountedRef.current) return;
       isitRef.current++; setModelIsiniyor(false); // INC-D-20: model yanıt verdi → artık bellekte (sonraki analizde ipucu yok)
       if (basarili) {
         // B4 (2026-09-03): ısı haritası bu analizde İSTENDİ mi → istenip gelmeyeni sessiz bırakmamak için.
-        setResult({ ...data, _xai_istendi: xaiAc }); setYenidenGerek(false);
+        setResult(gosterilen); setYenidenGerek(false);
         // Isı haritası İSTENDİYSE ve geldiyse sahne onunla açılır (diğer modüllerle parite: ısı haritası
         // sonuç kartında hemen görünür). Eskiden hep "Kapanma"ya iniyor, [XAI] chip'i sessiz kalıyordu.
         setGaleri(data.uyari ? "input" : (xaiAc && data.xai_image_base64 ? "xai" : "closure"));
@@ -4908,6 +4923,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
               )}
             </>
           )}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -5271,6 +5287,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
             );
           })}
           {organAyrintiAcik ? <Text style={styles.ctHint}>{t("ai.organ.koordinatNotu")}</Text> : null}
+          <GecmisKaydi sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}

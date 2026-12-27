@@ -161,3 +161,36 @@ it("KRİTİK BG40: bilgisayarda düğme 'gönder' demez; PDF Raporlar klasörün
   await metneBas(s, T("ai.hayvanSahibi.yeniFotograf"));
   expect(kutu()).toBeNull();
 });
+
+const isaret = () => document.querySelector('[data-testid="gecmise-kaydet"] [role="checkbox"]') as HTMLElement | null;
+
+it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir, düğmesi kalkar; yeniden konunca yeni kayıt + düğmesi gelir; ekrandan çıkıp dönünce aynı", async () => {
+  let no = 40;
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 41,
+    (y) => (y === "/ai/log" ? [200, { status: "success", id: ++no }] : y === "/ai/log/delete" ? [200, { status: "success" }] : undefined));
+  expect(isaret()!.getAttribute("aria-checked")).toBe("true");
+  expect(postlar("/ai/log")).toHaveLength(1);
+  const seritOkuma = () => web.istekler.filter((i) => i.yontem === "GET" && i.yol.startsWith("/ai/log?limit=20")).length;
+  const once = seritOkuma();
+  await etiketeBas(s, T("ai.kayit.gecmiseKaydet"));
+  await s.bosalt(6);
+  expect(postlar("/ai/log/delete").map((i) => i.govde)).toEqual([{ id: 41, operator_email: "dr@klinik.com" }]);
+  expect(isaret()!.getAttribute("aria-checked")).toBe("false");
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  expect(seritOkuma()).toBeGreaterThan(once); // "son analiz" şeridi silinen kaydı göstermeyi bırakır
+  await s.sok(); s = new Sahne();
+  await ekraniCiz(s);
+  await s.bosalt(6);
+  expect(isaret()!.getAttribute("aria-checked")).toBe("false");
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  await etiketeBas(s, T("ai.kayit.gecmiseKaydet"));
+  await s.bosalt(6);
+  expect(postlar("/ai/log")).toHaveLength(2);
+  expect(postlar("/ai/log")[1].govde).toEqual(postlar("/ai/log")[0].govde); // aynı hayvan, aynı özet, aynı hekim
+  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+});
+
+it("DA-21 KARŞIT: yüz bulunamadı → kayıt yok, işaret de yok", async () => {
+  await evSahibiDegerlendir({ status: "success", detected: false, fgs_total: null });
+  expect(isaret()).toBeNull();
+});

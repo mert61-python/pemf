@@ -951,6 +951,10 @@
     },
     "yenidenKare": "Take the frame again"
   },
+  "kayit": {
+    "gecmiseKaydet": "Save to history",
+    "kaydedilmedi": "This result is not in the history. Tap the box to save it."
+  },
   "kopru": {
     "etiket": "AI Pro session for this {{hedef}}: go to the Experiment (AI Pro) screen",
     "hedefFantom": "tumor",
