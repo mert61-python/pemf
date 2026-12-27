@@ -169,6 +169,10 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
             )
             torch.save(sentetik.state_dict(), profil / rel)
     (tmp_path / "ProgramData").mkdir()
+    from pemf_backend.common import ceviri
+
+    # Aşağıdaki sahte `_MEIPASS`'ta `i18n/` yok: katalog ilk kez burada okunursa BOŞ önbelleğe girer, sonraki testler "anahtar yok" der.
+    monkeypatch.setattr(ceviri, "_kataloglar", ceviri.kataloglar())
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(app_dir.parents[1]), raising=False)
     monkeypatch.setenv("PEMF_AI_MODELS_DIR", str(profil))
