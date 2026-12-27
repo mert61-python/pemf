@@ -2177,7 +2177,7 @@ mod tests {
     /// Python yarısı: backend/server/tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py aynı tabloyu GERÇEK çözücüyle koşar.
     #[test]
     fn KRITIK_INC_C35_dis_kayit_yerleri_backendin_yazdigi_klasoru_LISTELER() {
-        let tablo: serde_json::Value = serde_json::from_str(include_str!("../backend/server/tests/veri/dis_kayit_yerleri.json")).unwrap();
+        let tablo: serde_json::Value = serde_json::from_str(include_str!("../tests/veri/dis_kayit_yerleri.json")).unwrap();
         let ornekler = tablo["ornekler"].as_array().unwrap();
         assert!(ornekler.len() >= 4, "tablo boşaldı");
         for o in ornekler {
