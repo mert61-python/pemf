@@ -5,7 +5,7 @@
  */
 import i18n from "i18next";
 
-import { cleanDetail, detailRows } from "@/utils/aiDetail";
+import { cleanDetail, detailRows, trValue } from "@/utils/aiDetail";
 
 /** ai_router yanıtlarından örnekler (alan adları birebir). */
 const YANITLAR: Record<string, Record<string, unknown>> = {
@@ -19,6 +19,14 @@ const YANITLAR: Record<string, Record<string, unknown>> = {
     organ: "mide", mirror_warning: true, anatomic_consistency: { passed: true }, kabin_uyarisi: "kabin farklı", bulunamadi: true,
     bulunamadi_mesaji: "kedi yok", pnp_scale_px_per_cm: 12.1, reliability_components: { a: 1 },
   },
+  petri: {
+    n_wells: 24, method: "sabit_duzlem", coord_frame: "cabin_plane", pemf_source: "sabit_duzlem", kosulsuz: true, paneller: [{ k: "a" }],
+    yolo_ayar: { conf: 0.25, iou: 0.5, imgsz: 640, plate_type: 24, aday_imgsz: 640, n_yolo_candidates: 30 }, resize: { max: 1600 },
+    plausibility: { conf: 0.4 }, plate: { type: 24 }, classification: { qc: true },
+    kalibrasyon: { kip: "sabit_duzlem", gecerli: true, tarih: "2026-12-20", izdusum_hatasi_px: 0.4, lens_farki_mm: 0.1, eski: false, taban_yukseltmesi_mm: 0, engeller: [] },
+  },
+  fantom: { n_tumor: 2, coord_frame: "phantom", layout: { a: 1 }, ring: { r: 3 }, phantom_frame: { w: 1 }, kosulsuz: false },
+  retikulosit: { counts: { erythrocyte: 2, "punctate reticulocyte": 1, "aggregate reticulocyte": 3 } },
   termal: { prediction: "healthy", girdi_dogrulama: { durum: "uyumlu" }, xai_gosterim: "x", xai_hedef: "y", xai_disagreement_max: 0.1 },
 };
 
@@ -26,6 +34,35 @@ it.each(Object.keys(YANITLAR))("KRİTİK: %s yanıtının geçmiş satırlarınd
   const satirlar = detailRows(YANITLAR[ad]);
   expect(satirlar.length).toBeGreaterThan(0); // ARA DOĞRULAMA
   expect(satirlar.map((r) => r.label).filter((l) => l in YANITLAR[ad] || l.includes("_"))).toEqual([]);
+  expect(satirlar.map((r) => r.value).filter((v) => /[a-z]_[a-z]|erythrocyte|reticulocyte|\b(iou|imgsz|kip|gecerli)\b/.test(v))).toEqual([]);
+});
+
+it("KRİTİK (DA-18 / BG22): Petri, Fantom, termal ve hücre kayıtları kullanıcının dilinde; hesap gövdeleri görünmez", async () => {
+  const satir = (o: Record<string, unknown>) => Object.fromEntries(detailRows(o).map((r) => [r.label, r.value]));
+  expect(satir(YANITLAR.petri)).toEqual({
+    "Kuyu sayısı": "24", "Kalibrasyon yöntemi": "Sabit düzlem (kabin kalibrasyonu)", "Koordinat çerçevesi": "Kabin (kalibrasyon düzlemi)",
+    "PEMF yerleşim kaynağı": "Sabit düzlem (kabin kalibrasyonu)", "Koşulsuz analiz (denetimler atlandı)": "Evet",
+    "Tespit ayarları": "Güven: %25, Kutu örtüşme sınırı (IoU): 0.50", "Kabin kalibrasyonu": "Geçerli: Evet, Tarih: 2026-12-20…",
+  });
+  expect(satir(YANITLAR.fantom)).toEqual({ "Tümör sayısı": "2", "Koordinat çerçevesi": "Fantom çerçevesi (kabin konumu yok)", "Koşulsuz analiz (denetimler atlandı)": "Hayır" });
+  expect(satir(YANITLAR.retikulosit)).toEqual({
+    "Hücre sayımı": "Eritrosit (alyuvar): 2, Noktalı retikülosit (genç alyuvar): 1, Kümeli retikülosit (genç alyuvar): 3",
+  });
+  expect(satir({ prediction: { label: "Sick", confidence: 0.973, probability_sick: 1 } })).toEqual({ Tahmin: "Sonuç: Riskli, Güven: %97, Hastalık olasılığı: %100" });
+  expect(trValue("Sick")).toBe("Riskli"); // özet: "Termal: Riskli" (eskiden "Termal: Sick")
+});
+
+it("olasılık alanı yüzdeyle söylenir; 0–1 dışı, sayı olmayan değer ve öteki alanlar AYNEN", async () => {
+  const deger = (o: Record<string, unknown>) => detailRows(o)[0].value;
+  expect(deger({ top_1_prob: 0.704 })).toBe("%70");
+  expect(deger({ confidence: 0 })).toBe("%0");
+  expect(deger({ confidence: 87.5 })).toBe("87.500");
+  expect(deger({ confidence: -1 })).toBe("-1");
+  expect(deger({ confidence: "yüksek" })).toBe("yüksek");
+  expect(deger({ mm_per_px: 0.5 })).toBe("0.500");
+  await i18n.changeLanguage("en");
+  expect(deger({ top_1_prob: 0.704 })).toBe("70%");
+  await i18n.changeLanguage("tr");
 });
 
 it("hekime anlamlı alanlar etiketle KALIR (gizlenmez); iç içe nesnede de hesap alanı görünmez", () => {

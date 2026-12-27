@@ -47,6 +47,9 @@ export const INTERNAL_KEYS = new Set([
 const GOSTERIM_DISI = new Set([
   "fgs_bantlari", "xai", "explain", "xai_error", "xai_method", "xai_gosterim", "xai_hedef", "xai_disagreement_max", "girdi_dogrulama",
   "pnp_scale_px_per_cm", "reliability_components", "anatomic_consistency", "rms_dbfs", "belirsizlik", "prob_ckd", "bulunamadi",
+  // DA-18 (INC-B-43 PLT-6): Petri / Fantom hesap gövdeleri — araştırma profili "plausibility · 6 alan", "resize: …" görüyordu
+  "paneller", "plausibility", "resize", "plate", "classification", "layout", "ring", "phantom_frame",
+  "kip", "eski", "izdusum_hatasi_px", "lens_farki_mm", "taban_yukseltmesi_mm", "imgsz", "aday_imgsz", "n_yolo_candidates", "plate_type",
 ]);
 
 /**
@@ -103,6 +106,9 @@ export const DETAIL_LABELS: Record<string, string> = {
   bulunamadi_mesaji: "ai.etiket.bulunamadi_mesaji", kabin_uyarisi: "ai.etiket.kabin_uyarisi", mirror_warning: "ai.etiket.mirror_warning",
   guvenilir: "ai.etiket.guvenilir", low_evidence: "ai.etiket.low_evidence", filled_fields: "ai.etiket.filled_fields",
   total_fields: "ai.etiket.total_fields", imputed_fields: "ai.etiket.imputed_fields",
+  // DA-18 / BG22: termal olasılık + Petri / Fantom'un kullanıcıya anlamlı alanları
+  probability_sick: "ai.etiket.probability_sick", kosulsuz: "ai.etiket.kosulsuz", kalibrasyon: "ai.etiket.kalibrasyon",
+  gecerli: "ai.etiket.gecerli", tarih: "ai.etiket.tarih", yolo_ayar: "ai.etiket.yolo_ayar", iou: "ai.etiket.iou",
   eylem: "ai.etiket.eylem", cancer_reasons: "ai.etiket.cancer_reasons", source: "ai.etiket.source",
 };
 
@@ -122,10 +128,13 @@ const VALUE_LABELS: Record<string, string> = {
   "no pain": "ai.deger.no_pain", "mild": "ai.deger.mild", "mild pain": "ai.deger.mild_pain",
   "moderate": "ai.deger.moderate", "moderate pain": "ai.deger.moderate_pain", "severe": "ai.deger.severe", "severe pain": "ai.deger.severe_pain",
   // genel durum
-  "normal": "ai.deger.normal", "healthy": "ai.deger.healthy", "cancer": "ai.deger.cancer", "abnormal": "ai.deger.abnormal",
+  "normal": "ai.deger.normal", "healthy": "ai.deger.healthy", "sick": "ai.deger.sick", "cancer": "ai.deger.cancer", "abnormal": "ai.deger.abnormal",
   "positive": "ai.deger.positive", "negative": "ai.deger.negative", "unknown": "ai.deger.unknown", "none": "ai.deger.none",
   "idle": "ai.deger.idle", "updated": "ai.deger.updated", "running": "ai.deger.running", "stopped": "ai.deger.stopped",
   "yes": "ai.deger.yes", "no": "ai.deger.no",
+  // kan hücresi sınıfları (BG22 — ham İngilizce sınıf adları görünüyordu)
+  "erythrocyte": "ai.deger.erythrocyte", "punctate reticulocyte": "ai.deger.punctate_reticulocyte",
+  "aggregate reticulocyte": "ai.deger.aggregate_reticulocyte",
   // böbrek CT sınıfları
   "stone": "ai.deger.stone", "cyst": "ai.deger.cyst", "tumor": "ai.deger.tumor", "kidney": "ai.deger.kidney",
   // kedi sesi sınıfları
@@ -147,6 +156,7 @@ const VALUE_LABELS: Record<string, string> = {
   "phantom_layout": "ai.deger.phantom_layout", "cabin_aruco": "ai.deger.cabin_aruco", "plate": "ai.deger.plate",
   "cabin_placement": "ai.deger.cabin_placement", "cabin_cst_phantom_box": "ai.deger.cabin_cst_phantom_box",
   "cst_phantom_box": "ai.deger.cst_phantom_box", "aruco": "ai.deger.aruco", "placement": "ai.deger.placement",
+  "sabit_duzlem": "ai.deger.sabit_duzlem", "cabin_plane": "ai.deger.cabin_plane", "coil": "ai.deger.coil", "phantom": "ai.deger.phantom",
   // Böbrek CT / patoloji:
   "kidney stone": "ai.deger.kidney_stone", "kidney cyst": "ai.deger.kidney_cyst",
   "grade0": "ai.deger.grade0", "grade1": "ai.deger.grade1", "grade2": "ai.deger.grade2", "grade3": "ai.deger.grade3", "grade4": "ai.deger.grade4",
@@ -207,13 +217,20 @@ function fmtScalar(v: unknown): string {
   return "—"; // nesne/dizi → burada özetlenmez (fmtVal ayrı ele alır)
 }
 
+/** Olasılık alanları (0–1) yüzdeyle söylenir: "Hastalık olasılığı: 1" %1 sanılıyordu (BG22). Küme sunucu PDF'iyle aynı (`OLASILIK_ALANLARI`). */
+const OLASILIK_ALANLARI = new Set([
+  "prob", "probability", "probability_sick", "top_1_prob", "top_2_prob", "top_3_prob", "confidence", "conf", "score",
+]);
+const olasilikMi = (k: string, v: unknown): v is number => OLASILIK_ALANLARI.has(k) && typeof v === "number" && v >= 0 && v <= 1;
+const yuzdeMetni = (v: number): string => i18n.t("ai.ortak.yuzde", { deger: Math.round(v * 100) });
+
 /** Düz nesneyi "etiket: değer, ..." biçiminde çevir; iç-içe nesne alt-değerleri ATLANIR ([object Object] önlenir). */
 function fmtFlatObject(o: Record<string, unknown>): string {
   const keys = Object.keys(o).filter((k) => !isHeavyKey(k) && !INTERNAL_KEYS.has(k) && !GOSTERIM_DISI.has(k));
   const parts: string[] = [];
   for (const k of keys.slice(0, 8)) {
     const val = o[k];
-    if (val != null && typeof val !== "object") parts.push(`${etiketAdi(k)}: ${fmtScalar(val)}`);
+    if (val != null && typeof val !== "object") parts.push(`${etiketAdi(k)}: ${olasilikMi(k, val) ? yuzdeMetni(val) : fmtScalar(val)}`);
   }
   if (parts.length === 0) return keys.length ? i18n.t("ai.etiket.alanSayisi", { count: keys.length }) : "—";
   return parts.join(", ") + (keys.length > parts.length ? "…" : "");
@@ -265,7 +282,7 @@ export function detailRows(detail: unknown): { label: string; value: string }[] 
   for (const [k, v] of Object.entries(detail as Record<string, unknown>)) {
     if (INTERNAL_KEYS.has(k) || GOSTERIM_DISI.has(k) || isHeavyKey(k)) continue;
     if (typeof v === "string" && v.length > DISPLAY_STRING_LEN) continue;
-    const value = fmtVal(v);
+    const value = olasilikMi(k, v) ? yuzdeMetni(v) : fmtVal(v);
     // Anlamsız boş satırları atla (null/boş nesne → "—"), ama gerçek 0/false gösterilir.
     if (value === "—") continue;
     rows.push({ label: etiketAdi(k), value });

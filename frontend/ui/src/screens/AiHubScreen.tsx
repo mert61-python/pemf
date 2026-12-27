@@ -61,7 +61,7 @@ import { useEntitlement } from "@/context/EntitlementContext";
 import { UpgradeModal, type UpgradeFeature } from "@/components/UpgradeModal";
 import { useResponsive } from "@/hooks/useResponsive";
 import { PatientGate } from "@/components/domain/PatientGate";
-import { EvSahibiTanitimKartlari } from "@/components/domain/EvSahibiTanitimKartlari";
+import { EvSahibiTanitimKartlari, type TanitimKarti } from "@/components/domain/EvSahibiTanitimKartlari";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { effectiveScope } from "@/utils/patientScope";
@@ -382,7 +382,7 @@ export function AiHubScreen() {
           <PetOwnerAiScreen key={aiCacheOwnerKey} />
         </PatientGate>
         {/* UX-052: hayvan seçilmeden de ne yapılabildiği görünür (yüz · ses · belirti); seçim kartın içinde, kapı AYNEN. */}
-        {!selectedPatient?.name && <EvSahibiTanitimKartlari />}
+        {!selectedPatient?.name && <EvSahibiTanitimKartlari onKart={tanitimKartiniYaz} />}
       </>
     );
   }
@@ -662,8 +662,15 @@ async function evSesiDegerlendir(ses: { webFile: any; uri: string; fileName: str
   }
 }
 
+/** DA-18 (PLT-4): hayvan seçilmeden dokunulan tanıtım kartı — açılan değerlendirme o bölümle başlar; o hayvanda kalıcı (`moduleCache`),
+ *  hayvan değişince yeniden yüzle başlar. */
+let tanitimKarti: TanitimKarti | null = null;
+const tanitimKartiniYaz = (kart: TanitimKarti | null): void => { tanitimKarti = kart; };
+
 function PetOwnerAiScreen() {
   const { t } = useTranslation();
+  const [ilkBolum] = useState<TanitimKarti>(() => moduleCache.pet_owner_bolum ?? tanitimKarti ?? "yuz");
+  useEffect(() => { moduleCache.pet_owner_bolum = ilkBolum; tanitimKarti = null; }, [ilkBolum]);
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
   const { hataYaz, anlikToast, analizHatasi } = useAnalizHatasi(true);  // UX-067 · UX-104: indirme iletisi anlık tost (analiz hata kutusuna düşmez)
@@ -765,9 +772,22 @@ function PetOwnerAiScreen() {
   // buradan KALDIRILDI. Ev kullanıcısı cihaz sürmez; ağrı bulgusunda veteriner hekime yönlendirilir.
 
   const kameraVar = cihazKamerasiVar();
+  const sesBolumu = (
+    <View key="ses" style={{ marginBottom: spacing.xl }} testID="pet-bolum-ses">
+      <ModulAdi.Provider value={t("ai.ses.baslik")}><PetOwnerSoundCard /></ModulAdi.Provider>
+    </View>
+  );
+  const belirtiBolumu = (
+    <View key="belirti" style={{ marginBottom: spacing.xl }} testID="pet-bolum-belirti">
+      <DiseaseModule patientName={secili?.name || ""} />
+    </View>
+  );
 
   return (
     <View style={styles.container}>
+      {ilkBolum === "ses" ? sesBolumu : null}
+      {ilkBolum === "belirti" ? belirtiBolumu : null}
+      <View style={{ marginBottom: spacing.xl }} testID="pet-bolum-yuz">
   {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
   keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
@@ -945,14 +965,9 @@ function PetOwnerAiScreen() {
           );
         })()}
       </Card>
-
-      <View style={{ marginTop: spacing.xl }}>
-        <ModulAdi.Provider value={t("ai.ses.baslik")}><PetOwnerSoundCard /></ModulAdi.Provider>
       </View>
-
-      <View style={{ marginTop: spacing.xl }}>
-        <DiseaseModule patientName={secili?.name || ""} />
-      </View>
+      {ilkBolum !== "ses" ? sesBolumu : null}
+      {ilkBolum !== "belirti" ? belirtiBolumu : null}
     </View>
   );
 }
