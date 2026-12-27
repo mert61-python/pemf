@@ -36,7 +36,11 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit.ortak.OF1e_KARAR_TABLOSU_bayrak_kart_manifest_yakici_kural import _Yanit, ortam
+from pemf_testkit.ortak.OF1e_KARAR_TABLOSU_bayrak_kart_manifest_yakici_kural import (  # noqa: F401  `ortam` `hc`yi ister
+    _Yanit,
+    hc,
+    ortam,
+)
 from pemf_testkit.stlink_sahte import liste as stlink_listesi
 from pemf_testkit.stlink_sahte import probe as stlink_probu
 

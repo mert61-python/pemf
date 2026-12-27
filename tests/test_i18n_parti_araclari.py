@@ -17,6 +17,7 @@ Kilitlenen davranış:
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -579,6 +580,20 @@ def test_kapsam_metin_tarayan_listesi_bilinen_kapilari_bulur():
     andigi, _ = liste[ortak_on + "nsis_estop_IMZASI_YLI_A3_3.py"]
     assert "launcher/app/windows/hooks.nsi" in andigi, andigi
     assert not [t for t in liste if t.startswith("tools/") and not t.startswith(ortak_on)], "aparatlar kapı değildir"
+
+
+def test_kapsam_metin_tarayan_listesi_YAZILIR_ve_baslik_yolu_DEPODA_VAR(tmp_path, monkeypatch):
+    kayit = [("tests/test_a.py", ["frontend/ui/a.tsx", "launcher/b.rs"], True), ("tests/test_b.py", ["x.py"], False)]
+    monkeypatch.setattr(kapsam, "metin_tarayan_testler", lambda kok: kayit if kok == tmp_path else None)
+    assert kapsam.metin_tarayan_yaz(tmp_path) == 2
+    satirlar = (tmp_path / kapsam.METIN_TARAYAN).read_text(encoding="utf-8").splitlines()
+    baslik = [s for s in satirlar if s.startswith("#")]
+    assert satirlar[len(baslik) :] == [
+        "tests/test_a.py [ÇEVRİLDİ] :: frontend/ui/a.tsx launcher/b.rs",
+        "tests/test_b.py :: x.py",
+    ]
+    anilan = re.findall(r"`([\w/]+\.py)", "\n".join(baslik))
+    assert anilan and all((KOK / y).is_file() for y in anilan), f"başlık olmayan dosyaya yolluyor: {anilan}"
 
 
 @ts_gerekli

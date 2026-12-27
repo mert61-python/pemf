@@ -17,7 +17,14 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit.ortak.ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3 import FANTOM, KAHIN, _b64, gomulu, servis
+from pemf_testkit.ortak.ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3 import (  # noqa: F401  `servis` `onbellek`i ister
+    FANTOM,
+    KAHIN,
+    _b64,
+    gomulu,
+    onbellek,
+    servis,
+)
 
 PLAKA = KAHIN / "petri" / "WhatsApp Image 2026-10-02 at 19.40.15(2).jpeg"
 TEKIL = KAHIN / "petri" / "real_petri.jpg"
