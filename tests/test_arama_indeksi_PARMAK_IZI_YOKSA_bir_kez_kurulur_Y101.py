@@ -16,7 +16,7 @@ import pytest
 
 @pytest.fixture
 def hasta_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -29,7 +29,7 @@ def _adlar(sonuc):
 
 
 def _eski_kuralla_kur(hasta_db, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     gercek_kural = pdb.PatientDatabase._normalize_search_value
     monkeypatch.setattr(pdb.PatientDatabase, "_normalize_search_value", lambda self, v: str(v or "").strip().lower())
@@ -41,7 +41,7 @@ def _eski_kuralla_kur(hasta_db, monkeypatch):
 
 
 def test_KRITIK_parmak_izi_dosyasi_YOK_dolu_ESKI_indeks_acilista_yeniden_KURULUR(hasta_db, temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     fp_dosyasi = _eski_kuralla_kur(hasta_db, monkeypatch)
     assert fp_dosyasi.exists(), "ön koşul: parmak izi dosyası yazılmış olmalı"
@@ -54,7 +54,7 @@ def test_KRITIK_parmak_izi_dosyasi_YOK_dolu_ESKI_indeks_acilista_yeniden_KURULUR
 
 
 def test_KARSIT_yeniden_kurulum_TEK_seferlik_dosya_yazildiktan_sonra_KURMAZ(hasta_db, temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     fp_dosyasi = _eski_kuralla_kur(hasta_db, monkeypatch)
     fp_dosyasi.unlink()

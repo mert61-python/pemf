@@ -123,7 +123,7 @@ def _frekansli_model(o, monkeypatch):
 
 
 def test_KRITIK_ONERI_147_Hz_MUHURE_SURUS_karta_147_DURDURMA_100(o, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     from pemf_testkit.kayitci_donanim import paket_coz
 

@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 KOK = Path(__file__).resolve().parents[2]
 UYUM_ADI = "firmware_uyum.json"
 DEPS_ADI = "base-deps.zip"
-#: canlı uyum varlığının yeri (`apps/backend/servers/firmware_manager.UYUM_URL` ile aynı depo + etiket; kapı ikisini eşler)
+#: canlı uyum varlığının yeri (`backend/server/src/pemf_backend/update/firmware_manager.UYUM_URL` ile aynı depo + etiket; kapı ikisini eşler)
 DEPO = "mert61-python/pemf-update"
 ETIKET = "firmware-uyum"
 

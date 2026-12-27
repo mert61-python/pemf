@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """:8100'e DOĞRUDAN yapılan çağrılar MODALİTE/SESSİZLİK KAPISIZDI.
 
-DENETİM BULGUSU (2026-08-17, fix-12'den sarkan kalem). Görüntü uçlarındaki kapı `apps/backend/servers/ai_router.py`
+DENETİM BULGUSU (2026-08-17, fix-12'den sarkan kalem). Görüntü uçlarındaki kapı `backend/server/src/pemf_backend/api/ai_router.py`
 içinde `_kapili_devret` ile devretmenin önüne alındı — ama bu yalnız **backend üzerinden** geçen
 istekleri korur. `ai_service/app.py` (`:8100`) kendi başına kapısızdı ve uçları **auth-muaf**:
 
@@ -14,11 +14,11 @@ transportta birebir duruyordu. Aynısı ses ucunda: sessiz kayıt için model yi
 
 ⚠️ Deponun KENDİ kuralı bunu yazıyor (`ai_hub/inference_petri_dish/plausibility.py`):
 *"denetim ROUTER'da DEĞİL burada durmalı, çünkü `PEMF_AI_SERVICE_URL` tanımlıyken
-`apps/backend/servers/ai_router.py` HİÇ çalışmaz."* Petri kapısı boru hattının İÇİNDE olduğu için iki yolda da
+`backend/server/src/pemf_backend/api/ai_router.py` HİÇ çalışmaz."* Petri kapısı boru hattının İÇİNDE olduğu için iki yolda da
 çalışıyordu; kurala uyan tek kapı oydu.
 
-DÜZELTME = kapıyı KOPYALAMAK DEĞİL, aynı modülü iki transporttan çağırmak. `apps/backend/utils/image_domain` ve
-`apps/backend/utils/ses_kalitesi` yaprak modüller (depo-içi bağımlılığı SIFIR, yalnız cv2/numpy/stdlib) ve
+DÜZELTME = kapıyı KOPYALAMAK DEĞİL, aynı modülü iki transporttan çağırmak. `backend/server/src/pemf_backend/ai/image_domain` ve
+`backend/server/src/pemf_backend/ai/ses_kalitesi` yaprak modüller (depo-içi bağımlılığı SIFIR, yalnız cv2/numpy/stdlib) ve
 (Docker imajı Y344'te emekli edildi — eski `COPY` kapısı geçmişte). Kapıları `ai_hub/`e TAŞIMAK bilerek
 REDDEDİLDİ: `pyproject.toml` coverage `omit */ai_hub/*` + mypy `exclude (ai_hub|...)` yüzünden iki
 güvenlik kapısı kalıcı kör noktaya girerdi (2026-08-09 ratchet kararının tersi).
@@ -66,7 +66,7 @@ def client(app_modulu, monkeypatch):
     """`:8100` uygulamasının gerçek TestClient'ı; predictor'lar SAHTE (GPU/model gerekmez).
 
     ⚠️ `PEMF_AI_DOMAIN_GUARD` ortamdan SİLİNİR: sızmış bir `0` değeri kapıyı kapatır ve test
-    sessizce yanlış-yeşile döner (`apps/backend/utils/image_domain.py` bu env'i ÇAĞRI ANINDA okuyor)."""
+    sessizce yanlış-yeşile döner (`backend/server/src/pemf_backend/ai/image_domain.py` bu env'i ÇAĞRI ANINDA okuyor)."""
     from fastapi.testclient import TestClient
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
@@ -143,7 +143,7 @@ def test_KRITIK_A24_8100_modalite_denetimi_IC_HATADA_REDDEDER(client, app_modulu
     yutup isteği modele geçiriyordu (decode edilemeyen girdi yolu AYRI ve değişmedi). Fikstürsüz: her ortamda koşar."""
     import cv2
     import numpy as np
-    from utils import image_domain
+    from pemf_backend.ai import image_domain
 
     def _bozuk_analiz(img):
         raise RuntimeError("sentetik ic hata (A-24 kapisi)")
@@ -166,7 +166,7 @@ def _ffmpeg_yolu() -> str:
     ⚠️ `ai_service/app.py` `shutil.which("ffmpeg")` kullanıyor (konteynerde apt ile kurulu) ama bu
     geliştirme makinesinde PATH'te ffmpeg YOK. Testleri atlamak, sessizlik kapısının HİÇ
     ölçülmemesi demekti — kapı için kabul edilemez. Bunun yerine `app.shutil.which` yamalanır ve
-    deponun `apps/backend/servers/ai_router.py`de zaten kullandığı `imageio_ffmpeg` ikilisine yönlendirilir;
+    deponun `backend/server/src/pemf_backend/api/ai_router.py`de zaten kullandığı `imageio_ffmpeg` ikilisine yönlendirilir;
     böylece kapı GERÇEK bir transcode üzerinden ölçülür."""
     import shutil
 
@@ -259,17 +259,17 @@ def test_KAPI_TEK_KAYNAK_nesne_kimligi():
     tam olarak iki transportun ayrışmasıydı; ikinci bir kopya aynı hatayı yeniden üretir."""
     # ⚠️ Fixture'siz DOGRUDAN import: CI agir AI paketlerini kurmuyor (bkz. app_modulu).
     capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
-    import servers.ai_router as R
+    import pemf_backend.api.ai_router as R
 
     import ai_service.app as A
 
     assert A._DomainMismatch is R._ImgDomainMismatch, (
         "iki transport AYNI DomainMismatch sinifini kullanmiyor → kapi KOPYALANMIS"
     )
-    assert A._domain_check.__module__ == "utils.image_domain", (
-        f"kapi apps/backend/utils/image_domain'den GELMIYOR (modul: {A._domain_check.__module__})"
+    assert A._domain_check.__module__ == "pemf_backend.ai.image_domain", (
+        f"kapi backend/server/src/pemf_backend/ai/image_domain'den GELMIYOR (modul: {A._domain_check.__module__})"
     )
-    assert A._ses_sessiz_mi.__module__ == "utils.ses_kalitesi"
+    assert A._ses_sessiz_mi.__module__ == "pemf_backend.ai.ses_kalitesi"
 
 
 def test_HICBIR_gorsel_uc_kapisiz_KALMAMALI():
@@ -496,15 +496,15 @@ def test_ASGARI_GIRDI_TEK_KAYNAK_nesne_kimligi():
     Bu bulgunun kök nedeni tam olarak iki transportun ayrışmasıydı."""
     # ⚠️ Fixture'siz DOGRUDAN import: CI agir AI paketlerini kurmuyor (bkz. app_modulu).
     capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
-    import servers.ai_router as R
+    import pemf_backend.api.ai_router as R
 
     import ai_service.app as A
 
     assert A._AsgariGirdiYok is R._AsgariGirdiYok, "iki transport AYRI istisna sinifi kullaniyor"
     assert A._ckd_kapisi is R._ckd_kapisi, "CKD kapisi KOPYALANMIS"
     assert A._vital_kapisi is R._vital_kapisi, "vital kapisi KOPYALANMIS"
-    assert A._ckd_kapisi.__module__ == "utils.klinik_asgari", (
-        f"kapi apps/backend/utils/klinik_asgari'den GELMIYOR (modul: {A._ckd_kapisi.__module__})"
+    assert A._ckd_kapisi.__module__ == "pemf_backend.ai.klinik_asgari", (
+        f"kapi backend/server/src/pemf_backend/ai/klinik_asgari'den GELMIYOR (modul: {A._ckd_kapisi.__module__})"
     )
 
 
@@ -512,8 +512,8 @@ def test_ASGARI_esikler_TASINDI_ve_ARDA_KOPYA_KALMADI():
     """Eşikler taşınırken gevşetilmemiş/sertleştirilmemiş olmalı VE router'da kopya kalmamalı.
 
     İki kaynak kalırsa biri sessizce kayar — bu bulgunun kök neden sınıfı."""
-    import servers.ai_router as R
-    from utils.klinik_asgari import CKD_CEKIRDEK, CKD_MIN_ALAN
+    import pemf_backend.api.ai_router as R
+    from pemf_backend.ai.klinik_asgari import CKD_CEKIRDEK, CKD_MIN_ALAN
 
     assert CKD_MIN_ALAN == 6, "asgari alan esigi DEGISTIRILMIS (tasima, sertlestirme degil)"
     assert CKD_CEKIRDEK == ("sc", "bu", "sg", "al", "hemo")

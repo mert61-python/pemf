@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `utils/stm32_transport.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ GERÇEK COM AÇILMAZ: seri nesnesi,
+"""KP-3 C · `device/stm32_transport.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ GERÇEK COM AÇILMAZ: seri nesnesi,
 port listesi (`list_ports.comports`) ve `serial_for_url` EN ALT katta sahtelenir.
 
 - Aday yoksa açılış denenmez; el sıkışma beklenmedik istisnayla düşerse açılan port KAPATILIR ve port soğumaya alınır.
@@ -21,7 +21,7 @@ import threading
 import time
 
 import pytest
-from utils import stm32_transport as st
+from pemf_backend.device import stm32_transport as st
 
 
 def _tasima(zaman: float = 0.5) -> st.Stm32SerialTransport:

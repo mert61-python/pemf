@@ -59,7 +59,7 @@ def _acik_mi(c) -> bool:
 
 def _hasta_kur(monkeypatch, yol: Path):
     """B-3.48 yolu: anahtar VAR, sqlcipher3 binding YOK, bayrak 0 → düz bağlantı şifreli dosyayı açamaz."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "0")
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
@@ -69,8 +69,8 @@ def _hasta_kur(monkeypatch, yol: Path):
 
 def _tedavi_kur(monkeypatch, app: Path):
     """Şifresiz kurulum (bayrak 0, anahtar yok) ama dosya SQLite değil → düz bağlantının journal_mode'u düşer."""
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")

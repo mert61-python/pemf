@@ -4,7 +4,7 @@
 
 Sahadaki yol: Inno kaldırması "hasta verisini de sil = EVET" → `setup_services.ps1 -Uninstall -PurgeData` →
 `Invoke-PemfTeardown -Scope backend -IncludePatientData`. Footprint'te `~\\.pemf_gui` (Kvkk, Owner 'gui') backend kapsamında DEĞİL; oysa
-backend de oraya yazar (`pemf_gui/config.py` PEMF_DATA_DIR yoksa config + eski anahtar dosyaları; `patient_database.get_patient_database`,
+backend de oraya yazar (`backend/server/src/pemf_backend/config.py` PEMF_DATA_DIR yoksa config + eski anahtar dosyaları; `patient_database.get_patient_database`,
 `pdf_report_generator` geri düşüşü — LocalSystem servisinde `systemprofile\\.pemf_gui`). `-Scope client` ise ana hasta DB'sini
 (`PEMF_System\\PEMF_GUI`, Owner 'shared') bile bırakır ve aynı satırı yazar.
 

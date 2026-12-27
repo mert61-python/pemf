@@ -5,7 +5,7 @@ Ana kapı tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py davranışı uç
 nesne olmayan kayıt (fail-closed), okuma hatasından sonra 30 sn yeniden deneme penceresi (istek yolunda disk G/Ç fırtınası yok),
 sunucu profili / hata kolları (genel anahtar yenileme), eşleştirme kaydı denetlenemezken `check_token` (eşleştirme anahtarı GEÇMEZ),
 durdurma gövdesi sınırları, liste / kaldırma uçlarının kayıt arızası (503, eylem iletisi), açılış geçişi (servis DÜŞMEZ).
-GERÇEK: `servers.eslesme`, `servers.auth`, uçlar (TestClient — loopback), `backend_service._lan_erisim_gecisi`. Sahte EN ALT: disk okuma.
+GERÇEK: `pemf_backend.security.eslesme`, `pemf_backend.security.auth`, uçlar (TestClient — loopback), `backend_service._lan_erisim_gecisi`. Sahte EN ALT: disk okuma.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def es():
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     eslesme._sifirla_test_icin()
     yield eslesme
@@ -27,7 +27,7 @@ def es():
 
 
 def test_KRITIK_kayit_URETIMDE_veri_kokunde_durur(es, monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(es, "_dosya_yolu", None)
     assert es._dosya() == path_utils.get_app_data_directory() / es.KAYIT_ADI
@@ -69,8 +69,8 @@ def test_KARSIT_ad_TEMIZLENIR_ve_kisaltilir(es):
 
 
 def test_KARSIT_genel_anahtar_SUNUCU_profilinde_yenilenmez_ve_HATA_servisi_dusurmez(es, monkeypatch):
-    from servers import auth
-    from utils import secrets_manager as sm
+    from pemf_backend.security import auth
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.delenv("PEMF_API_TOKEN", raising=False)
     monkeypatch.setattr(auth, "_loopback_only_bind", lambda: True)
@@ -86,7 +86,7 @@ def test_KARSIT_genel_anahtar_SUNUCU_profilinde_yenilenmez_ve_HATA_servisi_dusur
 
 
 def test_KRITIK_eslesme_kaydi_DENETLENEMEZKEN_check_token_eslesme_anahtarini_GECIRMEZ(es, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     anahtar, _ = es.eslestir("A")
     assert auth.check_token(anahtar) is True
@@ -112,13 +112,13 @@ def test_KRITIK_eslesme_kaydi_DENETLENEMEZKEN_check_token_eslesme_anahtarini_GEC
     ],
 )
 def test_KRITIK_durdurma_govdesi_SINIRLARI(govde, beklenen):
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.durdurma_komutu_mu(govde) is beklenen
 
 
 def test_KARSIT_liste_ve_kaldirma_KAYIT_ARIZASINDA_503_eylem_iletisi(es, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     def _patla(*a, **k):
         raise es.KayitOkunamiyor("disk")
@@ -131,7 +131,7 @@ def test_KARSIT_liste_ve_kaldirma_KAYIT_ARIZASINDA_503_eylem_iletisi(es, monkeyp
 
 
 def test_KARSIT_acilis_gecisi_HATADA_servisi_DURDURMAZ(es, monkeypatch, caplog):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     lg = logging.getLogger("le1-gecis")
     monkeypatch.setattr(es, "genel_anahtari_bir_kez_yenile", lambda: "atlandi:yapildi")
@@ -147,13 +147,13 @@ def test_KARSIT_acilis_gecisi_HATADA_servisi_DURDURMAZ(es, monkeypatch, caplog):
 
 
 def test_KARSIT_ACL_kilidi_DUSERSE_kayit_yine_yazilir_ve_UYARI_kok_nedenle(es, monkeypatch, caplog):
-    from utils import file_acl
+    from pemf_backend.security import file_acl
 
     def _patla(*a, **k):
         raise OSError("icacls yok")
 
     monkeypatch.setattr(file_acl, "lock_down_file", _patla)
-    with caplog.at_level(logging.WARNING, logger="servers.eslesme"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.security.eslesme"):
         anahtar, _ = es.eslestir("A")
     es._sifirla_test_icin()
     assert es.anahtar_gecerli(anahtar) is True, "ACL düşünce kayıt yazılmadı"

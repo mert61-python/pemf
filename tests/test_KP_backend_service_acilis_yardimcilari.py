@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/backend_service.py · sözleşmeler: modül başı kapıları (depo kökü, şifreli yükleyici, pip / dış ağ
+"""KP-1 · backend/server/src/pemf_backend/backend_service.py · sözleşmeler: modül başı kapıları (depo kökü, şifreli yükleyici, pip / dış ağ
 kapısı yedeği), günlük biçimleyici + `_configure_logging` (JSON / konsol / yedek dizin), çökme kancası, ortam portu, sır
 dosyası ACL kilidi, ağ paylaşımı uyarısı, eşleştirme kodu maskesi, DB hazırlığı, API bağlantısı (mandal diskten), Supabase
 kimliği, bulut eşitleme / DB bakımı / tünel / güncelleme denetleyicisi başlatıcıları, oturum yoklaması, hotspot betiği ve
@@ -27,7 +27,7 @@ import wave
 from collections import Counter
 from pathlib import Path
 
-import backend_service as bs
+import pemf_backend.backend_service as bs
 import pytest
 
 from pemf_testkit.ortak.KP_backend_service_acilis_yardimcilari import _gunlukcu, _SatirIciThread
@@ -99,8 +99,8 @@ def test_depo_koku_sys_path_te_YOKSA_basa_eklenir(monkeypatch):
 def test_kapilar_PATLARSA_modul_yine_yuklenir_dis_ag_degerleri_DOGRUDAN_yazilir(monkeypatch):
     """Şifreli yükleyici, pip yasağı ve dış-ağ kapısı istisna atarsa → modül yine yüklenir (main çağrılabilir) ve
     YOLO_OFFLINE=true + NO_ALBUMENTATIONS_UPDATE=1 doğrudan yazılır (gizlilik kilidi sessizce düşmez)."""
-    import utils.encrypted_import as ei
-    import utils.runtime_guards as rg
+    import pemf_backend.common.runtime_guards as rg
+    import pemf_backend.security.encrypted_import as ei
 
     cagri: list[str] = []
 
@@ -128,7 +128,7 @@ def test_kapilar_PATLARSA_modul_yine_yuklenir_dis_ag_degerleri_DOGRUDAN_yazilir(
 
 def test_duz_bicimleyici_istek_kimligi_OKUNAMAZSA_tire_yazar(monkeypatch):
     """`get_request_id` istisna atarsa → satırdaki [rid] alanı '-' olur (günlük satırı düşmez)."""
-    import utils.request_context as rc
+    import pemf_backend.api.request_context as rc
 
     def _patla():
         raise LookupError("bağlam yok")
@@ -335,7 +335,7 @@ def test_ortam_portu_DEGISKEN_YOKSA_8000_uyarisiz(monkeypatch):
 @pytest.fixture
 def icacls(monkeypatch):
     """`file_acl`'ın KENDİ subprocess adı: icacls çağrıları kaydedilir (gerçek ACL değişmez)."""
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     kayit = {"cagri": [], "patla": False}
 
@@ -356,8 +356,8 @@ def icacls(monkeypatch):
 def test_ACL_her_sir_dosyasi_BIR_kez_surec_hesabi_KORUNARAK_kilitlenir(icacls, monkeypatch, tmp_path):
     """Sır yolları + sabit adlar + `*.plain.bak*` → var olan her dosya için icacls TAM BİR kez (aynı yol iki kaynaktan
     gelse de) ve süreç hesabına ek ACE ile (keep_current_user); özet INFO dosya sayısını söyler."""
-    import servers.auth as auth
-    import utils.secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    import pemf_backend.security.secrets_manager as sm
 
     app = tmp_path / "veri"
     app.mkdir()
@@ -387,8 +387,8 @@ def test_ACL_her_sir_dosyasi_BIR_kez_surec_hesabi_KORUNARAK_kilitlenir(icacls, m
 
 def test_ACL_yol_kaynaklari_PATLARSA_sabit_adaylar_yine_kilitlenir(icacls, monkeypatch, tmp_path):
     """`secrets_path`, `_token_file` ve `*.plain.bak*` taraması istisna atarsa → sabit adlı var olan dosyalar yine kilitlenir."""
-    import servers.auth as auth
-    import utils.secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    import pemf_backend.security.secrets_manager as sm
 
     def _patla(*a, **k):
         raise PermissionError(13, "erişim yok")
@@ -413,8 +413,8 @@ def test_ACL_yol_kaynaklari_PATLARSA_sabit_adaylar_yine_kilitlenir(icacls, monke
 def test_ACL_icacls_DUSERSE_var_olan_dosya_BASARISIZ_islenemeyen_aday_UYARI(icacls, monkeypatch, tmp_path):
     """icacls hata verirse VAR olan dosya başarısız sayılır (yok olan sayılmaz); işlenemeyen aday WARNING ile başarısız
     sayılır → ERROR özet doğru sayıyı (2) ve YAPILACAK'ı söyler; hiçbir dosya 'kilitlendi' sayılmaz."""
-    import servers.auth as auth
-    import utils.secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    import pemf_backend.security.secrets_manager as sm
 
     class _BozukYol:
         def __str__(self):
@@ -437,8 +437,8 @@ def test_ACL_icacls_DUSERSE_var_olan_dosya_BASARISIZ_islenemeyen_aday_UYARI(icac
 
 
 def test_ACL_kilit_yardimcisi_YOKSA_hicbir_sey_denenmez(icacls, monkeypatch, tmp_path):
-    """`utils.file_acl.lock_down_file` içe aktarılamazsa → sessizce döner: icacls çağrısı ve günlük kaydı YOK."""
-    import utils.file_acl as fa
+    """`pemf_backend.security.file_acl.lock_down_file` içe aktarılamazsa → sessizce döner: icacls çağrısı ve günlük kaydı YOK."""
+    import pemf_backend.security.file_acl as fa
 
     monkeypatch.delattr(fa, "lock_down_file")
     app = tmp_path / "veri4"
@@ -483,7 +483,7 @@ def test_veri_koku_denetimi_PATLARSA_False_ve_DEBUG(tmp_path):
 
 def test_eslestirme_kodu_MASKELI_cihaz_kimligi_ACIK_loglanir():
     """Kayıtlı eşleştirme kodu K7M2PQ → günlükte yalnız 'K*****' (tam kod hiçbir satırda yok), cihaz kimliği açık yazılır."""
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     d = get_app_data_directory()
     (d / "pairing_code.txt").write_text("K7M2PQ", encoding="utf-8")
@@ -521,7 +521,7 @@ def test_db_hazirligi_SAGLAMSA_kayit_yok(monkeypatch, tmp_path):
     """Sağlam (izole) veri kökünde yarım göç artığı (`patients.db` YOK + `patients.db.plain.bak` VAR) → DB hazırlığı GERÇEKTEN
     koşar: artık geri konur (`patients.db` aynı içerikle döner, `.plain.bak` kalmaz); istisna kaçmaz, ERROR kaydı yok.
     (KP1-IC.6: eskiden yalnız "ERROR yok" ölçülüyordu — `initialize_database()` hiç çağrılmasa da yeşildi.)"""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     (tmp_path / "saglam_kok").mkdir()
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "saglam_kok"))
@@ -541,7 +541,7 @@ def test_db_hazirligi_SAGLAMSA_kayit_yok(monkeypatch, tmp_path):
 
 @pytest.fixture
 def api_durum(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api.state, "core", api.state.core)
     monkeypatch.setattr(api.state, "hardware", api.state.hardware)
@@ -556,8 +556,8 @@ def api_durum(monkeypatch):
 def test_API_baglantisi_cekirdek_HC_ve_DISKTEKI_mandali_kurar(api_durum, tmp_path):
     """Çekirdek bağlanınca → api.state.core = çekirdek, api.state.hardware = o çekirdeği saran HardwareController ve
     veri kökündeki KURULU ACİL DURDUR mandalı START kabulünden önce yüklenir (mandallı)."""
-    from controllers.hardware_controller import HardwareController
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device.hardware_controller import HardwareController
 
     (tmp_path / "estop_mandali.json").write_text(json.dumps({"aktif": True, "neden": "kp_onceki"}), encoding="utf-8")
     cekirdek = types.SimpleNamespace(app_data_dir=str(tmp_path))
@@ -571,7 +571,7 @@ def test_API_baglantisi_cekirdek_HC_ve_DISKTEKI_mandali_kurar(api_durum, tmp_pat
 
 def test_API_baglantisi_mandal_kaliciligi_KURULAMAZSA_baglanti_surer(api_durum, caplog):
     """Mandal dosya yolu kurulamazsa (app_data_dir yok) → ERROR + iz, bağlantı yine tamamlanır (HC kurulur)."""
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     cekirdek = types.SimpleNamespace(app_data_dir=None)
     with caplog.at_level(logging.ERROR, logger="backend_service"):
@@ -584,10 +584,9 @@ def test_API_baglantisi_mandal_kaliciligi_KURULAMAZSA_baglanti_surer(api_durum, 
 
 
 def test_supabase_kimligi_SIRDAN_okunursa_yapilandirmaya_BAKILMAZ(monkeypatch):
-    """Kasa URL + anahtar verirse → aynen döner; pemf_gui.config hiç okunmaz."""
-    import utils.secrets_manager as sm
-
-    import pemf_gui.config as pc
+    """Kasa URL + anahtar verirse → aynen döner; pemf_backend.config hiç okunmaz."""
+    import pemf_backend.config as pc
+    import pemf_backend.security.secrets_manager as sm
 
     deger = {"supabase_url": "https://kp.ornek", "supabase_anon_key": "sb_publishable_kp"}
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: deger.get(ad, ""))
@@ -596,10 +595,9 @@ def test_supabase_kimligi_SIRDAN_okunursa_yapilandirmaya_BAKILMAZ(monkeypatch):
 
 
 def test_supabase_kimligi_kasa_BOS_yapilandirma_PATLARSA_gomulu_varsayilan(monkeypatch):
-    """Kasa boş + pemf_gui.config istisna → gömülü varsayılan URL ve anon anahtar."""
-    import utils.secrets_manager as sm
-
-    import pemf_gui.config as pc
+    """Kasa boş + pemf_backend.config istisna → gömülü varsayılan URL ve anon anahtar."""
+    import pemf_backend.config as pc
+    import pemf_backend.security.secrets_manager as sm
 
     def _patla(*a, **k):
         raise OSError("config okunamadı")
@@ -612,8 +610,8 @@ def test_supabase_kimligi_kasa_BOS_yapilandirma_PATLARSA_gomulu_varsayilan(monke
 def test_bulut_esitleme_COZULEN_kimlikle_baslar_hata_DUSURMEZ(monkeypatch):
     """Bulut eşitleme → `init_cloud_sync(supabase_url, supabase_key)` çözülen kimlikle çağrılır + INFO; başlatıcı istisna
     atarsa ERROR + iz, istisna kaçmaz."""
-    import servers.sync_worker as sw
-    import utils.secrets_manager as sm
+    import pemf_backend.network.sync_worker as sw
+    import pemf_backend.security.secrets_manager as sm
 
     deger = {"supabase_url": "https://kp.bulut", "supabase_anon_key": "sb_publishable_b"}
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: deger.get(ad, ""))
@@ -640,7 +638,7 @@ def test_bulut_esitleme_COZULEN_kimlikle_baslar_hata_DUSURMEZ(monkeypatch):
 
 def test_db_bakimi_CEKIRDEGIN_veri_koku_ile_baslar_hata_DUSURMEZ(monkeypatch, tmp_path):
     """DB bakımı → `start_headless_db_maintenance(core.app_data_dir)` + INFO; başlatıcı istisna → ERROR, istisna kaçmaz."""
-    import services.headless_db_maintenance as hm
+    import pemf_backend.maintenance.headless_db_maintenance as hm
 
     cagri: list = []
     monkeypatch.setattr(hm, "start_headless_db_maintenance", lambda app_data_dir=None: cagri.append(app_data_dir))
@@ -661,8 +659,8 @@ def test_db_bakimi_CEKIRDEGIN_veri_koku_ile_baslar_hata_DUSURMEZ(monkeypatch, tm
 
 @pytest.fixture
 def tunel(monkeypatch):
-    import servers.auth as auth
-    import servers.tunnel_manager as tm
+    import pemf_backend.network.tunnel_manager as tm
+    import pemf_backend.security.auth as auth
 
     _env_gecici(monkeypatch, "PEMF_REQUIRE_AUTH")
     _env_gecici(monkeypatch, "PEMF_ENABLE_TUNNEL")
@@ -703,11 +701,11 @@ def test_tunel_kimlik_ZATEN_aciksa_uyari_yok(tunel, monkeypatch):
 
 
 def test_tunel_auth_modulu_YOKSA_ortam_yine_ZORLANIR(tunel, monkeypatch):
-    """servers.auth içe aktarılamazsa → PEMF_REQUIRE_AUTH=1 yine yazılır ve GÜVENLİK uyarısı basılır."""
-    import servers as servers_paketi
+    """pemf_backend.security.auth içe aktarılamazsa → PEMF_REQUIRE_AUTH=1 yine yazılır ve GÜVENLİK uyarısı basılır."""
+    import pemf_backend.security as servers_paketi
 
     monkeypatch.delattr(servers_paketi, "auth")
-    monkeypatch.setitem(sys.modules, "servers.auth", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.security.auth", None)
     lg, h = _gunlukcu("tunel_authsuz")
     bs._force_auth_for_tunnel(lg)
     assert os.environ["PEMF_REQUIRE_AUTH"] == "1"
@@ -731,7 +729,7 @@ def test_tunel_bekcisi_PATLARSA_ERROR_istisna_kacmaz(tunel, monkeypatch):
 
 def test_guncelleme_denetleyicisi_BASLAR_hata_DUSURMEZ(monkeypatch):
     """Güncelleme denetleyicisi bir kez başlatılır; başlatıcı istisna atarsa ERROR + iz, istisna kaçmaz."""
-    import servers.update_manager as um
+    import pemf_backend.update.update_manager as um
 
     cagri: list = []
     monkeypatch.setattr(um, "start_update_checker", lambda interval_sec=6 * 3600: cagri.append(interval_sec))
@@ -777,7 +775,7 @@ def test_oturum_WINDOWS_DISINDA_False(monkeypatch):
 
 def test_hotspot_betigi_PAKETTEKI_varsa_o_doner(monkeypatch, tmp_path):
     """Paket kaynak yolundaki start_hotspot.ps1 varsa → o yol döner."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     betik = tmp_path / "paket" / "start_hotspot.ps1"
     betik.parent.mkdir()
@@ -788,7 +786,7 @@ def test_hotspot_betigi_PAKETTEKI_varsa_o_doner(monkeypatch, tmp_path):
 
 def test_hotspot_betigi_paket_PATLARSA_EXE_yanindaki_doner(monkeypatch, tmp_path):
     """Paket yolu istisna atarsa → çalıştırılabilirin yanındaki start_hotspot.ps1 döner."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     def _patla(*p):
         raise RuntimeError("_MEIPASS yok")
@@ -803,7 +801,7 @@ def test_hotspot_betigi_paket_PATLARSA_EXE_yanindaki_doner(monkeypatch, tmp_path
 
 def test_hotspot_betigi_HICBIRI_yoksa_ya_da_okunamazsa_None(monkeypatch, tmp_path):
     """Paket yolu okunamaz (erişim hatası), exe yolu çözülemez → None; depodaki betik (backend/server/scripts) aday DEĞİL (C5)."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     paket = tmp_path / "erisilemez" / "start_hotspot.ps1"
     monkeypatch.setattr(pu, "packaged_resource_path", lambda *p: paket)
@@ -820,7 +818,7 @@ def test_hotspot_betigi_HICBIRI_yoksa_ya_da_okunamazsa_None(monkeypatch, tmp_pat
     monkeypatch.setattr(pathlib.Path, "is_file", _is_file)
     assert bs._hotspot_betigi() is None
     assert sorulan == ["start_hotspot.ps1"]
-    assert gercek_is_file(Path(bs.__file__).parents[2] / "backend" / "server" / "scripts" / "start_hotspot.ps1"), (
+    assert gercek_is_file(Path(bs.__file__).parents[4] / "backend" / "server" / "scripts" / "start_hotspot.ps1"), (
         "vakum: depoda betik yok"
     )
 
@@ -828,7 +826,7 @@ def test_hotspot_betigi_HICBIRI_yoksa_ya_da_okunamazsa_None(monkeypatch, tmp_pat
 @pytest.fixture
 def hotspot(monkeypatch, tmp_path):
     """Kullanıcı oturumu (kernel32 sahte), paket betiği tmp'de, PowerShell çağrısı kaydedilir, iş parçacığı satır içi."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.delenv("PEMF_HOTSPOT", raising=False)
     k = _SahteKernel32(oturum=1)
@@ -910,7 +908,7 @@ def test_hotspot_SERVIS_oturumunda_ATLANIR_betik_aranmaz(hotspot, monkeypatch):
 
 def test_hotspot_betik_YOKSA_uyari_PowerShell_cagrilmaz(hotspot, monkeypatch, tmp_path):
     """Betik hiçbir adayda yok → 'start_hotspot.ps1 bulunamadı' WARNING, PowerShell çağrılmaz."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "packaged_resource_path", lambda *p: tmp_path / "yok" / "start_hotspot.ps1")
     monkeypatch.setattr(sys, "executable", str(tmp_path / "yok2" / "python.exe"))
@@ -925,7 +923,7 @@ def test_hotspot_betik_YOKSA_uyari_PowerShell_cagrilmaz(hotspot, monkeypatch, tm
 
 @pytest.fixture
 def isitma(monkeypatch):
-    import utils.agir_import as ai
+    import pemf_backend.ai.agir_import as ai
 
     monkeypatch.delenv("PEMF_AI_WARMUP", raising=False)
     monkeypatch.setattr(threading, "Thread", _SatirIciThread)
@@ -982,7 +980,7 @@ def test_isitma_gecici_WAV_SILINEMEZSE_isitma_yine_TAMAM(isitma, monkeypatch):
 
 @pytest.fixture
 def firmware(monkeypatch):
-    import servers.firmware_manager as fm
+    import pemf_backend.update.firmware_manager as fm
 
     monkeypatch.delenv("PEMF_FW_AUTO_UPDATE", raising=False)
     kayit: list = []

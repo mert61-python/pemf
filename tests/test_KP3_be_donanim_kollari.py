@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `controllers/hardware_controller.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ Ürün kodu (bobin sürüşü /
+"""KP-3 C · `device/hardware_controller.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ Ürün kodu (bobin sürüşü /
 STOP / ACİL DURDUR yolu) DEĞİŞMEDİ; yalnız test. Gerçek kart / COM YOK: denetleyici `__new__` ile kurulur (tests/test_son16_gaps.py
 deseni), gönderim kuyruğu bellek içi.
 
@@ -24,8 +24,8 @@ import time
 import types
 
 import pytest
-from controllers import hardware_controller as hcm
-from controllers.hardware_controller import HardwareController
+from pemf_backend.device import hardware_controller as hcm
+from pemf_backend.device.hardware_controller import HardwareController
 
 
 def _hc(bobin_sayisi: int = hcm.STM_BOBIN_SAYISI) -> HardwareController:
@@ -82,17 +82,17 @@ def test_baslatma_kapisi_fail_open_ve_hazirlik_tersi(monkeypatch, caplog):
     assert hw._stm_surus_hazir() is False
     monkeypatch.undo()
     hw = _hc()
-    import servers
+    import pemf_backend.device as servers
 
     monkeypatch.delattr(servers, "live_state", raising=False)
-    monkeypatch.setitem(sys.modules, "servers.live_state", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.device.live_state", None)
     with caplog.at_level(logging.DEBUG, logger="kp3.hc"):
         assert hw._stm_baslatma_engeli() == ""
     assert any("STM surus durumu okunamadi" in r.getMessage() for r in caplog.records)
 
 
 def test_red_sorgusu_okunamazsa_baslatma_engellenmez(monkeypatch, caplog):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     hw = _hc()
     monkeypatch.setattr(live_state, "stm_surus_hazir", lambda: True)
@@ -119,7 +119,7 @@ def test_gonderici_canlilik_denetimi_patlarsa_olu_sayilir(caplog):
 
 
 def test_topolojide_olmayan_bobin_sifir_gider_paket_sayaci_kurulur():
-    from utils.stm32_transport import STM_PAKET_FMT
+    from pemf_backend.device.stm32_transport import STM_PAKET_FMT
 
     hw = _hc(bobin_sayisi=5)
     hw.coils_state[1].update(is_running=True, duty=0.25, phase=90.0, freq=50.0, duration=30)

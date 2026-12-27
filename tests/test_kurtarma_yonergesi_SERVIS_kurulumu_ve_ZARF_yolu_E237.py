@@ -7,7 +7,7 @@ D2.75 komutu TEK kaynağa (`KURTARMA_EXE` = `%LOCALAPPDATA%\\PEMF Vet Client\\ru
       (`tools/build/PEMF_Backend_Setup.iss:58`) kurar. O kurulumların yazdığı KURTARMA-KODU.txt / OKU-KURTARMA.txt yalnız launcher yolunu
       söylüyor — cmd "sistem belirtilen yolu bulamıyor" der; metinde "yoksa şurada" satırı YOK.
   (2) OKU-KURTARMA.txt zarfı GÖRELİ adla verir (`--zarf kurtarma-zarfi.enc`); operatörün açtığı cmd `%USERPROFILE%`de başlar → araç
-      "zarf bulunamadi" (rc 2) der (`tools/kurtarma.py:109` `zarf.exists()` çalışma dizinine göre).
+      "zarf bulunamadi" (rc 2) der (`backend/server/src/pemf_backend/kurtarma.py:109` `zarf.exists()` çalışma dizinine göre).
 Kapı: üreticiler GERÇEK çağrılır (`kod_dosyasi_metni`, makine dışı notun gerçek `_copy_offsite` yazıcısı).
 """
 
@@ -21,8 +21,8 @@ import pytest
 
 @pytest.fixture
 def notlar(temp_app_data, tmp_path, monkeypatch):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
-    from utils import backup_recovery as br
+    from pemf_backend.maintenance import backup_recovery as br
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     nas = tmp_path / "NAS"
     monkeypatch.setenv("PEMF_BACKUP_DIR", str(nas))

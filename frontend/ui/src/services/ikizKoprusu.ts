@@ -114,7 +114,7 @@ export function hazirMi(veri: unknown): boolean {
 }
 
 // ─── DI2 (istem 98 · Y436) — SÖZLEŞME v2 (`ikiz-sozlesmesi-v2.md`): ikiz `hazir`'da `surum: 2` (+ `yetenekler`) derse sunucunun v2
-// gövdeleri (`servers/ikiz_veri.py`) BEYAZ LİSTEYLE kopyalanıp `surum: 2` ile gönderilir. `durum` / `alan` v1 biçiminde (`surum: 1`) AYNEN.
+// gövdeleri (`field/ikiz_veri.py`) BEYAZ LİSTEYLE kopyalanıp `surum: 2` ile gönderilir. `durum` / `alan` v1 biçiminde (`surum: 1`) AYNEN.
 export const IKIZ_V2 = 2;
 export const V2_YETENEKLERI = ["geometri", "sensor", "hedef", "arsiv", "kamera"] as const;
 export type IkizYetenegi = (typeof V2_YETENEKLERI)[number];

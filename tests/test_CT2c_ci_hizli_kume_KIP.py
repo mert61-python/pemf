@@ -47,7 +47,7 @@ def sahte_git(monkeypatch):
     ],
 )
 def test_KRITIK_yayin_dali_gece_ve_istek_TAM(sahte_git, olay, dal, istek):
-    sahte_git["degisen"] = ["apps/backend/servers/auth.py"]
+    sahte_git["degisen"] = ["backend/server/src/pemf_backend/security/auth.py"]
     assert hk.kip_belirle(olay, dal, istek)[0] == "tam"
 
 
@@ -69,11 +69,11 @@ def test_KRITIK_yayin_dali_gece_ve_istek_TAM(sahte_git, olay, dal, istek):
         "tools/ci/fark_kapsami.py",
         "tools/ci/ci_sozlesmesi.json",
         "tools/i18n/kapsam.json",
-        "apps/backend/backend_service.py",
+        "backend/server/src/pemf_backend/backend_service.py",
     ],
 )
 def test_KRITIK_genis_etkili_dosya_TAM(sahte_git, dosya):
-    sahte_git["degisen"] = [dosya, "apps/backend/servers/auth.py"]
+    sahte_git["degisen"] = [dosya, "backend/server/src/pemf_backend/security/auth.py"]
     kip, neden, _, _ = hk.kip_belirle("push", "duzeltme/x", "")
     assert kip == "tam" and dosya in neden, (kip, neden)
 
@@ -82,13 +82,13 @@ def test_KRITIK_taban_yoksa_ve_cok_dosyada_TAM(sahte_git):
     sahte_git["taban"] = None
     assert hk.kip_belirle("push", "duzeltme/x", "")[0] == "tam"
     sahte_git["taban"] = "b" * 40
-    sahte_git["degisen"] = [f"apps/backend/utils/m{i}.py" for i in range(hk.SINIR + 1)]
+    sahte_git["degisen"] = [f"backend/server/src/pemf_backend/common/m{i}.py" for i in range(hk.SINIR + 1)]
     assert hk.kip_belirle("push", "duzeltme/x", "")[0] == "tam"
 
 
 def test_KRITIK_dar_degisiklik_HIZLI_kume_dogru(sahte_git):
     sahte_git["degisen"] = [
-        "apps/backend/utils/secrets_manager.py",
+        "backend/server/src/pemf_backend/security/secrets_manager.py",
         "tests/test_secrets_manager_LINUX_kalici_makine_kimligi_D412.py",
     ]
     kip, _, _, kume = hk.kip_belirle("push", "duzeltme/x", "")
@@ -107,8 +107,8 @@ def test_KRITIK_dar_degisiklik_HIZLI_kume_dogru(sahte_git):
 
 
 def test_kume_ANAHTARI_init_ve_kisa_ad(tmp_path):
-    assert hk.anahtar("apps/backend/servers/auth.py") == "auth"
-    assert hk.anahtar("apps/backend/servers/__init__.py") == "servers"
+    assert hk.anahtar("backend/server/src/pemf_backend/security/auth.py") == "auth"
+    assert hk.anahtar("backend/server/src/pemf_backend/api/__init__.py") == "api"
     assert hk.anahtar("firmware/stm32_pemf/Core/Src/main.c") == "main.c"
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "test_a.py").write_text("import zzmodul\n", encoding="utf-8")
@@ -150,7 +150,7 @@ def test_KRITIK_firmware_testleri_APARATI_ortak_parcadan_alani_da_BULUR(tmp_path
 
 def test_alan_karari(sahte_git):
     assert hk.alan_degisti("launcher", ["launcher/core/src/lib.rs"])
-    assert not hk.alan_degisti("launcher", ["apps/backend/servers/auth.py"])
+    assert not hk.alan_degisti("launcher", ["backend/server/src/pemf_backend/security/auth.py"])
     assert hk.alan_degisti("firmware", ["firmware/stm32_pemf/Core/Src/main.c"])
     assert hk.alan_degisti("firmware", ["tests/firmware_dongu_aparat.py"])
     assert hk.alan_degisti("firmware", ["tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py"])
@@ -158,7 +158,7 @@ def test_alan_karari(sahte_git):
 
 def test_main_github_env_yazar(sahte_git, tmp_path):
     env = tmp_path / "env"
-    sahte_git["degisen"] = ["apps/backend/servers/auth.py"]
+    sahte_git["degisen"] = ["backend/server/src/pemf_backend/security/auth.py"]
     assert (
         hk.main(
             [
@@ -315,10 +315,10 @@ def test_KRITIK_hedefli_kip_testler_ve_TABANDAN_beri_degisenler(sahte_git, tmp_p
     (tmp_path / "tests").mkdir()
     for ad in ("test_a.py", "test_b.py", "test_ci_x.py", "test_c.py"):
         (tmp_path / "tests" / ad).write_text("import modul_c\n" if ad == "test_c.py" else "x = 1\n", encoding="utf-8")
-    sahte_git["degisen"] = ["apps/backend/modul_c.py"]
+    sahte_git["degisen"] = ["backend/server/src/pemf_backend/modul_c.py"]
     neden, degisen, kume = hk.hedefli_kume("tests/test_a.py::test_bir tests/test_b.py", "b" * 40, tmp_path)
     assert kume == ["tests/test_a.py::test_bir", "tests/test_b.py", "tests/test_c.py", "tests/test_ci_x.py"], kume
-    assert degisen == ["apps/backend/modul_c.py"] and "2 hedef" in neden
+    assert degisen == ["backend/server/src/pemf_backend/modul_c.py"] and "2 hedef" in neden
     _, degisen, kume = hk.hedefli_kume("tests/test_b.py tests/test_b.py", "", tmp_path)
     assert degisen == [] and kume == ["tests/test_b.py", "tests/test_ci_x.py"], (
         "taban yoksa yalnız testler + sabit kapılar"

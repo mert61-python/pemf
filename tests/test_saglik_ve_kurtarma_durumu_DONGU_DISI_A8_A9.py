@@ -99,7 +99,7 @@ def test_KRITIK_saglik_ASILI_DBde_SURE_SINIRLI_ve_TEK_UCUS(o, monkeypatch, tmp_p
     (ortak havuz tükenmez). Durum dürüst: dbReady BİLİNMİYOR (null) + neden — `false` DEĞİL: launcher güncelleme sonrası tek istekte
     `dbReady == false` görürse güncellemeyi GERİ ALIR (yavaş ama sağlam açılış yanlışlıkla geri alınırdı); null = bilinmiyor → normal onay.
     MUTASYON: tek-uçuş yok → KIRMIZI; süre dolunca `false` / `true` → KIRMIZI."""
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     sayac = _asili_kok(o, monkeypatch, tmp_path)
     # ⚠️ Ölçüt SORGU sayısı (her sorgu kendi iş parçacığında): `connect` sayacı kör kalıyordu — `get_treatment_db`'nin kayıt kilidi

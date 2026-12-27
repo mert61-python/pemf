@@ -90,7 +90,7 @@ def _vacuum_dusur(monkeypatch, nesne):
 
 @pytest.fixture
 def hdb(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -125,8 +125,8 @@ def test_KARSIT_hasta_VACUUM_basarili_ise_SILINEN_sayi_ve_vacuum_TRUE(hdb):
 
 @pytest.fixture
 def uc(hdb, monkeypatch):
-    from servers import api_server as api
-    from servers import patient_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
 
     monkeypatch.setattr(patient_router, "get_patient_database", lambda: hdb)
     return TestClient(api.app, client=("127.0.0.1", 51234))
@@ -137,8 +137,8 @@ def _iz(denetim_db, eylem):
 
 
 def test_KRITIK_hasta_ucu_VACUUM_duserse_SILINDI_der_iz_GERCEK_sayi(uc, hdb, monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)
@@ -155,8 +155,8 @@ def test_KRITIK_hasta_ucu_VACUUM_duserse_SILINDI_der_iz_GERCEK_sayi(uc, hdb, mon
 
 @pytest.fixture
 def tdb(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path / "gecmis2")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -174,7 +174,7 @@ def test_KRITIK_AI_DELETE_sonrasi_VACUUM_duserse_SILINEN_sayi_ve_VACUUM_ERTELENI
 
 
 def test_KRITIK_AI_ucu_VACUUM_duserse_iz_OK_ve_GERCEK_sayi(tdb, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     c = TestClient(api.app, client=("127.0.0.1", 51234))
     _vacuum_dusur(monkeypatch, tdb)
@@ -189,8 +189,8 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_hasta_ucu_yanitiyla_AYNI(uc, hdb, monkeyp
     Bayatlarsa KIRMIZI; yenilemek: `D257_FIKSTUR_YAZ=1`."""
     import os
 
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     tdb = TreatmentHistoryDB(tmp_path / "gecmis3")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)

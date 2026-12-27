@@ -17,7 +17,7 @@ AI Pro sürüşü ve canlı E `odak/` modellerinden):
   petri_dish/       → YOLO11m-seg
 
 NOT: ONNX model dosyaları exe'ye dahil edilmez.
-     Runtime'da utils.model_downloader üzerinden Hugging Face'den indirilir.
+     Runtime'da pemf_backend.ai.model_downloader üzerinden Hugging Face'den indirilir.
 """
 
 # ── ÇALIŞMA-ANI PİP YASAĞI (denetim 2026-08-28 #10) ──────────────────────────
@@ -26,7 +26,7 @@ NOT: ONNX model dosyaları exe'ye dahil edilmez.
 # noktalarında zaten çağırıyor — bu üçüncü kilit, ai_hub'ı DOĞRUDAN import eden yolları
 # (testler, XAI CLI, scratch ısıtma) kapsar. Idempotent; hiçbir yan etkisi yok.
 try:
-    from utils.runtime_guards import pip_kurulumunu_yasakla as _pip_yasakla
+    from pemf_backend.common.runtime_guards import pip_kurulumunu_yasakla as _pip_yasakla
 
     _pip_yasakla()
 except Exception:  # utils yolu yoksa (izole kullanım) asgari kilit
@@ -35,7 +35,7 @@ except Exception:  # utils yolu yoksa (izole kullanım) asgari kilit
     _os.environ.setdefault("YOLO_AUTOINSTALL", "false")
 # DIŞARIYA KULLANIM VERİSİ YOK (18K K3 · D3.13) — ultralytics DNS / Analytics / Sentry, albumentations pypi sorgusu; aynı üç kilit yeri.
 try:
-    from utils.runtime_guards import dis_ag_cagrilarini_kapat as _dis_ag_kapat
+    from pemf_backend.common.runtime_guards import dis_ag_cagrilarini_kapat as _dis_ag_kapat
 
     _dis_ag_kapat()
 except Exception:

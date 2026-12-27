@@ -4,7 +4,7 @@
 (var olmayan yere bakan `os.path.exists` korumalı datas) kalmaz; onefile spec'i ve ona bağlı belge satırı / kapı kapsamı kaldırıldı.
 
 Kusur [ÖLÇTÜM]: iki spec de `<proje>\\database\\*_template.db`yi `exists()` korumasıyla ekliyordu; F4 (`283c419`) şablonları
-`apps/backend/database`e taşıdığından girdi paket hattında SESSİZCE düşüyordu. Yönlendirmek, Y26'nın kapattığı şablon-kopya yolunu
+`backend/server/src/pemf_backend/database`e taşıdığından girdi paket hattında SESSİZCE düşüyordu. Yönlendirmek, Y26'nın kapattığı şablon-kopya yolunu
 (D2.34) uyandırırdı → çözüm KALDIRMA. Onefile spec'i ölçülüp reddedilmiş bir biçimdi ama ikinci kopya olarak yaşıyor ve kapılar onu
 da tarıyordu.
 
@@ -35,7 +35,7 @@ pytestmark = pytest.mark.skipif(
 # Derleme makinesinde bulunur, depoda YOKTUR — her biri spec'te açık uyarı/atla dalıyla.
 _ISTEGE_BAGLI = {
     "data/cloud_mqtt_provision.json": "sahibe özel bulut provizyonu (make_cloud_provision.py üretir; yoksa spec UYARI basar)",
-    "bin/cloudflared": "uzaktan erişim tüneli — elle eklenir (infra/deploy/README §4)",
+    "backend/server/bin/cloudflared": "uzaktan erişim tüneli — elle eklenir (infra/deploy/README §4)",
     "frontend/ui/dist": "web arayüzü derleme çıktısı (expo export; build_installer önce üretir)",
     "frontend/dema-simulator/dist": "simülatör yerelde derlenir, depoda takipsiz (D1.91 denetimi gömmeden önce)",
     "tools/build/_static_password.py": "kaynak şifreleme parolası — .gitignore'da; yoksa şifresiz derleme",
@@ -133,10 +133,10 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
     gomulen = {g.lower() for s, _ in kosum["datas"] if (g := _depo_goreli(s))}
     for zorunlu in (
         "infra/deploy",
-        "config/pemf_config.json",
+        "backend/server/config/pemf_config.json",
         "frontend_version.json",
         "ai_hub/__init__.py",
-        "bin/mosquitto",
+        "backend/server/bin/mosquitto",
     ):
         assert zorunlu in gomulen, (
             f"{zorunlu} datas'ta yok — sürücü spec'i koşturamadı mı? {sorted(g for g in gomulen if g)[:20]}"

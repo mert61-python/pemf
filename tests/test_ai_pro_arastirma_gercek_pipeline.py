@@ -67,7 +67,7 @@ def _kare(gorece: str):
 @pytest.fixture()
 def kedi_izi(monkeypatch):
     """Kedi modeli çağrılırsa test ÇÖKSÜN: araştırma yolu em_kedi'ye dokunmamalı."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     def _kedi_yasak(*a, **k):
         raise AssertionError("araştırma sağlayıcısı KEDİ modelini yükledi — araştırma-yalnız kurulumda çalışmaz")
@@ -87,7 +87,7 @@ def test_ENTEGRASYON_fantom_gercek_kareden_hedef_ve_doz(kedi_izi):
 
     import cv2
     import numpy as np
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     yol = (
         Path(__file__).resolve().parent
@@ -169,7 +169,7 @@ def test_ENTEGRASYON_fantom_SENTETIK_ArUco_karede_LOKALIZE_ve_doz_A21(kedi_izi):
 
     import cv2
     import numpy as np
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     yol = (
         Path(__file__).resolve().parent
@@ -203,7 +203,7 @@ def test_ENTEGRASYON_petri_gercek_kareden_hedef_ve_SURE_olcumu(kedi_izi):
 
     import cv2
     import numpy as np
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     yol = (
         Path(__file__).resolve().parent
@@ -262,8 +262,8 @@ def test_ENTEGRASYON_analiz_ve_saglayici_AYNI_onbellegi_paylasir():
     ⚠️ AĞIRLIK GEREKMEZ (4-A kapanış, 2026-10-10): yalnız önbellek anahtarı ve yükleyici KİMLİĞİ ölçülür, model yüklenmez —
     D4.09'da buraya da `_agirlik_gerekli` eklenmişti; temiz klonda GEÇEN test atlanıyor, ZORUNLU kipte YALANCI kırmızı
     veriyordu (kapanış süiti tabanla karşılaştırmasında "passed -> skipped" olarak ölçüldü)."""
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
 
     for ad, anahtar, yukleyici in (
         ("fantom", "em_fantom_cv", air._yukle_em_fantom_cv),

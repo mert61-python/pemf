@@ -29,8 +29,8 @@ class _Olay:
 
 @pytest.fixture()
 def kur(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers.seans_alan_kaydi import SeansAlanKaydi
+    from pemf_backend.api import api_server as api
+    from pemf_backend.session.seans_alan_kaydi import SeansAlanKaydi
 
     yayinlar: list[dict] = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m: yayinlar.append(m))
@@ -39,7 +39,7 @@ def kur(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "_push_notification", lambda m, s="info": bildirimler.append((m, s)))
 
     # Masaüstü yerine tmp_path'e yazan TAZE kaydedici (süreç geneli örneği kirletme).
-    monkeypatch.setattr("servers.seans_alan_kaydi.seans_csv_dizini", lambda: (tmp_path, "test"))
+    monkeypatch.setattr("pemf_backend.session.seans_alan_kaydi.seans_csv_dizini", lambda: (tmp_path, "test"))
     kayit = SeansAlanKaydi()
     monkeypatch.setattr(api, "_seans_alan", kayit)
 

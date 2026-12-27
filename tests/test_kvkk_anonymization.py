@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 
 def _pdb(temp_app_data):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     return PatientDatabase(str(temp_app_data / "patients.db"))
 

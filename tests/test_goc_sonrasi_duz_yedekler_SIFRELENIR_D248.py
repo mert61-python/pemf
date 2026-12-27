@@ -53,7 +53,7 @@ def _anahtarla_acilir(mod, yol: Path, anahtar: str) -> bool:
 
 
 def _gocu_kur(app: Path, monkeypatch) -> Path:
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: K)
     monkeypatch.delenv("PEMF_KEEP_PLAIN_BACKUP", raising=False)
@@ -64,7 +64,7 @@ def _gocu_kur(app: Path, monkeypatch) -> Path:
 
 def test_KRITIK_goc_sonrasi_DUZ_yedekler_SIFRELENIR_silinmez(baglayici, tmp_path, monkeypatch, caplog):
     """MUTASYON: göç sonrası düz yedekleri şifreleme adımını kaldırmak → KIRMIZI."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     db = _gocu_kur(app, monkeypatch)
@@ -104,7 +104,7 @@ def test_KRITIK_goc_sonrasi_DUZ_yedekler_SIFRELENIR_silinmez(baglayici, tmp_path
 def test_KRITIK_bir_yedek_SIFRELENEMEZSE_dokunulmaz_neden_LOGLANIR(baglayici, tmp_path, monkeypatch, caplog):
     """Bir kopyanın yerine konması düşerse (dosya kilitli) o kopya DÜZ ama SAĞLAM kalır, adıyla loglanır; diğerleri
     yine şifrelenir; geçici dosya kalmaz."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     db = _gocu_kur(app, monkeypatch)
@@ -139,7 +139,7 @@ def test_KRITIK_A291_yedek_DIZINI_listelenemezse_digeri_SIFRELENIR_gunluk_YALAN_
     `backups/` yine ŞİFRELENİR, günlük okunamayan dizini adıyla söyler ve başarılı göçü "migrate hatasi" diye loglamaz.
     Eskiden listeleme istisnası döngüyü kesip göçün dış `except`ine düşüyordu (ölçüldü).
     MUTASYON: dizin başına listeleme korumasını kaldırmak → KIRMIZI (backups/ düz kalır)."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     db = _gocu_kur(app, monkeypatch)
@@ -177,7 +177,7 @@ def test_KRITIK_A291_yedek_DIZINI_listelenemezse_digeri_SIFRELENIR_gunluk_YALAN_
 def test_KARSIT_goc_IPTAL_olursa_yedeklere_DOKUNULMAZ(baglayici, tmp_path, monkeypatch):
     """Göç doğrulanmış başarıyla bitmezse (kilit) yedekler ŞİFRELENMEZ — canlı DB düzken yedeği şifrelemek, geri
     dönüş kopyasını anahtara bağlar."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     db = _gocu_kur(app, monkeypatch)
@@ -201,7 +201,7 @@ def test_KRITIK_dogrulanamayan_sifreli_kopya_YERINE_KONMAZ_yedek_KAYBOLMAZ(tmp_p
     MUTASYON: şema karşılaştırmalı doğrulamayı kaldırmak → KIRMIZI (yedek boş kopyayla değişir = VERİ KAYBI)."""
     import sqlite3 as _sq
 
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     sahte_sqlcipher.baglayici_kur("sahte", monkeypatch)
     app = tmp_path / "PEMF_GUI"
@@ -240,8 +240,8 @@ def test_KRITIK_plan_kapisi_duz_donem_on_yedegi_gocten_sonra_HASTA_ADI_tasimaz(t
     """Plan kapısı (gerçek TreatmentHistoryDB, gerçek sqlcipher3): düz dönemde şema sürümü 2 iken açılış göç öncesi
     yedek üretir (hasta adı DÜZ içerir — ön koşul); bayrak + anahtarla ikinci açılış gerçek at-rest göçünü koşar.
     Sonra `migration_backups/` ve `backups/` altında hasta adı baytı OLMAMALI; yedekler yerinde ve anahtarla açılır."""
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     gercek = sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
     app = tmp_path / "PEMF_GUI"
@@ -270,7 +270,7 @@ def test_KRITIK_plan_kapisi_duz_donem_on_yedegi_gocten_sonra_HASTA_ADI_tasimaz(t
         assert [s.get("patient_name") for s in db.get_session_history(limit=5)] == ["DuzDonemHasta-D248"]
     finally:
         db.close_connections()
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     assert su.yedek_sifrelemesini_bekle(), "arka plan yedek şifrelemesi bitmedi (Y94)"
     dosyalar = [p for alt in ("migration_backups", "backups") for p in sorted((app / alt).glob("*.db"))]

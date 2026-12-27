@@ -6,7 +6,7 @@ KUSUR: D5 / Y204 / S-D5.8 kapıları (`if "application/json" not in (content-typ
 Origin / kimlik katmanı ayrıca koruyor (sömürü yok) ama kapının vaadi ("başka sayfanın ön-uçuşsuz isteği kamerayı açamaz, akışı kesemez,
 bildirim / hasta silemez …") yalnız o katmana kalıyordu. 2.4.1'de 12 yerde aynı kalıp.
 SÖZLEŞME: ortam türü (`;` öncesi, boşluk / büyük-küçük harf serbest) TAM `application/json` olmalı; parametre (`; charset=utf-8`) serbest.
-KALICI KAPI: `apps/backend`'de `"…json…" in / not in <…>` ALT DİZE karşılaştırması kalmaz (AST — yorum / belge dizesi sayılmaz).
+KALICI KAPI: `backend/server/src/pemf_backend`'de `"…json…" in / not in <…>` ALT DİZE karşılaştırması kalmaz (AST — yorum / belge dizesi sayılmaz).
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ SIZAN_TURLER = (
 
 def _alt_dize_json_denetimleri() -> list[str]:
     bulunan = []
-    for p in sorted((KOK / "apps" / "backend").rglob("*.py")):
+    for p in sorted((KOK / "backend" / "server" / "src" / "pemf_backend").rglob("*.py")):
         for x in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
             if (
                 isinstance(x, ast.Compare)
@@ -85,7 +85,7 @@ def test_KARSIT_parametreli_ve_buyuk_harfli_JSON_kabul(api, kk, ik):
 
 
 def test_KRITIK_kapanis_durdurmasi_sizan_icerik_turuyle_YURUTULMEZ(monkeypatch, tmp_path):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -112,7 +112,7 @@ def test_KRITIK_ESTOP_SIFIRLA_sizan_icerik_turuyle_KALKMAZ_parametreli_JSON_ile_
     """Acil durdurma mandalını kaldıran uç (1-C inceleme i3-F-6): ortam türü `;` ÖNCESİDİR. MUTASYON (R242 R3 kapısı A2):
     `split(";")[-1]` hayatta kalıyordu → `text/plain;application/json` (ön-uçuşsuz) mandalı kaldırır, `application/json; charset=utf-8`
     reddedilirdi."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     o = ap.kur(monkeypatch, tmp_path)
     try:

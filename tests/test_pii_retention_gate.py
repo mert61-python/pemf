@@ -21,7 +21,7 @@ from pemf_testkit import kok
 
 
 def _db(dizin):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(dizin)
 
@@ -137,7 +137,7 @@ def test_zaten_maskelenmis_kayit_TEKRAR_SAYILMAZ(dolu):
 
 @pytest.fixture
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -145,7 +145,7 @@ def api():
 @pytest.fixture
 def client(api, tmp_path, monkeypatch, dolu):
     monkeypatch.setattr(api, "_app_data_dir", lambda: tmp_path)
-    from database import treatment_history_db as thm
+    from pemf_backend.database import treatment_history_db as thm
 
     monkeypatch.setattr(thm, "get_treatment_db", lambda _d: dolu)
     return TestClient(api.app, client=("127.0.0.1", 51234))
@@ -218,20 +218,24 @@ def test_KRITIK_firmware_README_yanlis_termal_iddiasi_ICERMEZ():
 def test_STM_protokolunde_sicaklik_alani_YOK():
     """İddianın dayanağı: STM paketi duty/phase/freq/duration taşır, sıcaklık TAŞIMAZ."""
 
-    hc = (kok() / "apps" / "backend" / "controllers" / "hardware_controller.py").read_text(encoding="utf-8")
+    hc = (kok() / "backend" / "server" / "src" / "pemf_backend" / "device" / "hardware_controller.py").read_text(
+        encoding="utf-8"
+    )
     assert "temperature" not in hc.lower(), "STM kontrolcusune sicaklik eklendi — README/UI sinir notlari GUNCELLENMELI"
 
 
 # ── D6.53 (B-11.x · Faz 4) — firmware/README topoloji ve termal tablosu BUGÜNKÜ bobin kümeleriyle aynı ──────────────────────
 # ÖLÇÜLEN (HEAD ebf1c3fe): `firmware/README.md:42` "ESP bobinler (6-8): ESP32-S3 / ESP8266" ve termal tablosu `:156-157`
-# "1-5 STM32 … | 6-8 ESP32 (MQTT)" ↔ `apps/backend/servers/live_state.py` `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}`
+# "1-5 STM32 … | 6-8 ESP32 (MQTT)" ↔ `backend/server/src/pemf_backend/device/live_state.py` `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}`
 # (Faz 4: bobin 6-7 STM'den sürülür, sıcaklıkları `STM_TELE` `T=` alanıyla — MLX90614). Kümeler AST'den okunur (ürün import EDİLMEZ).
 
 
 def _canli_bobin_kumeleri() -> tuple[set[int], set[int]]:
     import ast
 
-    kaynak = (kok() / "apps" / "backend" / "servers" / "live_state.py").read_text(encoding="utf-8")
+    kaynak = (kok() / "backend" / "server" / "src" / "pemf_backend" / "device" / "live_state.py").read_text(
+        encoding="utf-8"
+    )
     kume = {}
     for d in ast.walk(ast.parse(kaynak)):
         if (

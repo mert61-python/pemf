@@ -2,8 +2,8 @@
 # Author: mertaygn, cglrgrkn
 """D6.47 (B-10.60 · Y32) — backend çökmüşken destek paketi SAHADA alınabilir: `PEMF_Backend.exe --destek-paketi`.
 
-Kusur: RUNBOOK "Backend çökmüşse: `python tools\\destek_paketi.py`" diyordu (tools/README de aynı yolu anlatıyordu). Sahada Python
-YOK; tek çalıştırılabilir launcher'ın kurduğu `PEMF_Backend.exe`dir ve aracın EXE'de alt komutu yoktu (spec yalnız `tools.kurtarma`yı
+Kusur: RUNBOOK "Backend çökmüşse: `python backend\\server\\src\\pemf_backend\\destek_paketi.py`" diyordu (tools/README de aynı yolu anlatıyordu). Sahada Python
+YOK; tek çalıştırılabilir launcher'ın kurduğu `PEMF_Backend.exe`dir ve aracın EXE'de alt komutu yoktu (spec yalnız `pemf_backend.kurtarma`yı
 paketliyordu; araç donmuş EXE'de depo kökünü arayıp içe aktarmada ölürdü — D2.35'in ikizi). Destek tam da backend ayakta değilken
 gerekir. Sahip kararı Y32: EXE'ye DESTEK PAKETİ bayrağı eklenir.
 
@@ -41,7 +41,7 @@ def _sozcukler(komut: str) -> list[str]:
 
 # ── (1) gerçek alt komut ──────────────────────────────────────────────────────
 def test_KRITIK_EXE_destek_paketi_alt_komutu_SUNUCUSUZ_zip_uretir_D6_47(temp_app_data, tmp_path):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     hedef = tmp_path / "paket" / "destek.zip"
     try:
@@ -62,7 +62,7 @@ def test_KRITIK_EXE_girisi_main_ARGVSIZ_sys_argv_ile_destek_paketi_uretir_D6_47(
     """Tur 2 (çürütücü): donmuş EXE `raise SystemExit(main())` ile girer — `argv` None, bayraklar `sys.argv`ta. Yukarıdaki kol
     `main([...])`i açık argv ile çağırdığından `_destek_paketi_mi`nin `sys.argv` dalı ölçülmüyordu (o dal bozulsa sahada alt
     komut yine ÇALIŞMAZDI)."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     hedef = tmp_path / "paket" / "destek_argvsiz.zip"
     monkeypatch.setattr(
@@ -88,7 +88,7 @@ sys.path.insert(0, PAKET)
 sys.path.append(BACKEND)
 sonuc = {{}}
 try:
-    import tools.destek_paketi as d
+    import pemf_backend.destek_paketi as d
     sonuc["ice_aktarma"] = "tamam"
     sonuc["depo_koku_yolda"] = any(p and Path(p).resolve() == Path(DEPO).resolve() for p in sys.path)
     try:
@@ -103,12 +103,15 @@ print("SONUC " + json.dumps(sonuc, default=str))
 
 def test_KRITIK_donmus_EXEde_depo_DISINDA_destek_paketi_ICE_AKTARILIR_D6_47(tmp_path):
     paket = tmp_path / "paket"
-    (paket / "tools").mkdir(parents=True)
-    shutil.copy2(DEPO / "tools" / "destek_paketi.py", paket / "tools" / "destek_paketi.py")
-    (paket / "tools" / "__init__.py").write_text("", encoding="utf-8")
+    shutil.copytree(
+        DEPO / "backend" / "server" / "src" / "pemf_backend",
+        paket / "pemf_backend",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     surucu = tmp_path / "donmus_surucu.py"
     surucu.write_text(
-        _SURUCU.format(paket=str(paket), backend=str(DEPO / "apps" / "backend"), depo=str(DEPO)), encoding="utf-8"
+        _SURUCU.format(paket=str(paket), backend=str(DEPO / "backend" / "server" / "src"), depo=str(DEPO)),
+        encoding="utf-8",
     )
     p = kostur([str(surucu)], cwd=tmp_path, env=yalitik_ortam(tmp_path / "ev"), sure=120)
     satir = next((s for s in p.stdout.splitlines() if s.startswith("SONUC ")), None)
@@ -152,13 +155,17 @@ def _spec_gizli_ve_haric(agac: ast.AST) -> tuple[set[str], set[str], bool]:
 
 
 def test_KRITIK_backend_servisinin_cagirdigi_HER_tools_araci_PAKETE_girer_D6_47():
-    kaynak = (DEPO / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8")
+    kaynak = (DEPO / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
     araclar = {
         d.module
         for d in ast.walk(ast.parse(kaynak))
-        if isinstance(d, ast.ImportFrom) and d.module and d.module.startswith("tools.")
+        if isinstance(d, ast.ImportFrom)
+        and d.module
+        and d.module in ("pemf_backend.destek_paketi", "pemf_backend.kurtarma")
     }
-    assert "tools.destek_paketi" in araclar, f"backend_service `tools.destek_paketi`yi çağırmıyor: {sorted(araclar)}"
+    assert "pemf_backend.destek_paketi" in araclar, (
+        f"backend_service `pemf_backend.destek_paketi`yi çağırmıyor: {sorted(araclar)}"
+    )
     paketlenen, haric, bagli = _spec_gizli_ve_haric(ast.parse(SPEC.read_text(encoding="utf-8")))
     assert bagli, "aparat: spec'te `hiddenimports=hidden` bulunamadı"
     eksik = sorted(araclar - paketlenen)
@@ -169,8 +176,8 @@ def test_KRITIK_backend_servisinin_cagirdigi_HER_tools_araci_PAKETE_girer_D6_47(
 
 # ── (4) belgeler ──────────────────────────────────────────────────────────────
 def test_KRITIK_RUNBOOK_destek_paketi_komutlari_SAHADA_calisir_D6_47():
-    import backend_service as bs
-    from utils.backup_recovery import KURTARMA_EXE
+    import pemf_backend.backend_service as bs
+    from pemf_backend.maintenance.backup_recovery import KURTARMA_EXE
 
     metin = RUNBOOK.read_text(encoding="utf-8")
     bolum = re.search(r"^## Destek paketi.*?(?=^## )", metin, re.S | re.M)

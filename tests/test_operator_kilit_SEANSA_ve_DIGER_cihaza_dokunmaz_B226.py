@@ -27,7 +27,7 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -77,7 +77,7 @@ def _aktif(o):
 
 def test_KRITIK_kilit_AYNI_hekimin_DIGER_cihazindaki_jetonu_DUSURMEZ(o):
     """Masaüstünde 'Kilitle' — Ayşe'nin tabletindeki seans jetonu yaşar. MUTASYON: `iptal_email` → KIRMIZI."""
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     j_masaustu = _jeton(o, ilk=True)
     j_tablet = _jeton(o)

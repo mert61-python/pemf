@@ -23,7 +23,7 @@ import pytest
 
 
 def _db(dizin):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(dizin)
 

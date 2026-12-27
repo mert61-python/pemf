@@ -20,8 +20,9 @@ LAN_KOKENI = "http://192.168.50.23"
 
 @pytest.fixture
 def uygulama(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, eslesme
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.security import eslesme
 
     monkeypatch.delenv("PEMF_API_TOKEN", raising=False)
     monkeypatch.setattr(auth, "_require", True)
@@ -46,7 +47,7 @@ def test_capraz_kokenli_sayfa_loopbackten_genel_anahtari_ALAMAZ(uygulama, koken)
 
 def test_kimlik_zorunlu_degilken_de_anahtar_ucu_capraz_kokene_VERMEZ(uygulama, monkeypatch):
     """Orta katman kimlik istemiyorsa (geliştirici kipi) anahtar ucunun KENDİ Origin denetimi tek savunma."""
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", False)
     yerel = TestClient(uygulama, client=("127.0.0.1", 50112))
@@ -80,8 +81,8 @@ class _Istek:
 
 
 def test_yetki_yardimcilari_capraz_kokeni_cihaz_saymaz():
-    from servers import system_router
-    from servers.auth import capraz_kokenli_mi, cihazin_kendisinden_mi, is_privileged_request
+    from pemf_backend.api import system_router
+    from pemf_backend.security.auth import capraz_kokenli_mi, cihazin_kendisinden_mi, is_privileged_request
 
     lan = _Istek("127.0.0.1", {"Origin": LAN_KOKENI})
     kendi = _Istek("127.0.0.1", {"Origin": "http://127.0.0.1:8000"})

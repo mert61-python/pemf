@@ -42,7 +42,7 @@ def test_KRITIK_E15_onerideki_hasta_seans_satirina_ve_gecmise_BAGLANIR(o):
     s = _seans(o, sid)
     assert (s["ad"], s["hasta_kimligi"]) == ("Boncuk", U1), f"AI Pro satırı hastaya bağlanmadı: {s}"
     o.c.post("/api/ai/pro/stop")
-    from servers.history_router import get_db
+    from pemf_backend.api.history_router import get_db
 
     o.api.app.dependency_overrides[get_db] = lambda: o.db  # geçmiş ucu aynı (aparat) tedavi DB'sini okusun
     try:
@@ -77,7 +77,7 @@ def test_KARSIT_E15_tunelden_AI_Pro_erisimi_DEGISMEZ_ve_hasta_baglanir(o):
 
 # ── D2.E07 · kapanış ────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_E07_durdurulan_AI_Pro_satiri_KAPANIR_yeniden_acilista_ELEKTRIK_KESINTISI_olmaz(o):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     sid = _oner_onayla_baslat(o, {"patient_id": U1, "patient_name": "Boncuk"})
     assert o.c.post("/api/ai/pro/stop").status_code == 200
@@ -129,12 +129,12 @@ class _BozulanKedi:
 
 def test_KRITIK_E07_dongunun_KENDI_kesintisi_satiri_KESINTIYE_UGRADI_diye_kapatir(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera): doz modeli bozulunca N turda STOP → satır `interrupted`, `end_time` dolu."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
 
-    gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
+    gercek_tahmin = __import__("pemf_backend.api.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:
         monkeypatch.setattr(ns.air, "_predict_and_drive", gercek_tahmin)
@@ -196,9 +196,9 @@ def test_KRITIK_E07_operator_durdurmasi_DONGU_teardownu_once_kossa_da_KESINTI_sa
             def release(self):
                 pass
 
-        from servers import ai_pro_hedef
+        from pemf_backend.ai import ai_pro_hedef
 
-        gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
+        gercek_tahmin = __import__("pemf_backend.api.ai_router", fromlist=["x"])._predict_and_drive
         monkeypatch.setattr(ns.air, "_predict_and_drive", gercek_tahmin)
         monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "predict", lambda self, *a, **k: ([0.3] * 7, [0.0] * 7, 1.0))
         monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)

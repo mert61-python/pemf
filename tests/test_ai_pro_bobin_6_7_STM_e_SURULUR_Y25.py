@@ -62,7 +62,7 @@ def _son_duty(o, once):
 
 
 def test_KRITIK_D183_surus_bobin_1_7_STMe_GIDER_6_7_MQTTye_GITMEZ(o):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     ap.muhurlu_seans_yaz(o.api, sure_dk=10)
     once = ap.paket_sayisi(o)
@@ -76,7 +76,7 @@ def test_KRITIK_D183_surus_bobin_1_7_STMe_GIDER_6_7_MQTTye_GITMEZ(o):
 
 
 def test_KARSIT_D183_muhur_YOKKEN_hicbir_bobin_surulmez(o):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     once = ap.paket_sayisi(o)
     with estop_mandali.surus_baglami(estop_mandali.nesil()):
@@ -126,7 +126,7 @@ def test_KRITIK_D184_DONGU_ws_perCoil_SURULDU_ve_teardown_ai_stop_KIMLIGI_sirali
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)  # ⚠️ ayrı kurulum: `o` aparatı döngüyü no-op'a yamalar
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), list(P7), 0.5))
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)  # em_kedi ağırlığı depoda yok
 
@@ -195,8 +195,7 @@ def test_KRITIK_D184_TUM_bobinler_REDDEDILINCE_frame_SURULDU_demez(o, monkeypatc
 
 def test_KRITIK_D183_TEK_KAYNAK_STM_COIL_IDS_kullanilir_disindaki_bobin_SURULMEDI(o, monkeypatch):
     """Topoloji tek kaynaktan: 6-7 STM kümesinde değilse sürülmez, ÖLÜ konuya yayınlanmaz, "sürülmedi" olur."""
-    from servers import live_state
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali, live_state
 
     monkeypatch.setattr(live_state, "STM_COIL_IDS", {1, 2, 3, 4, 5})
     ap.muhurlu_seans_yaz(o.api, sure_dk=10)

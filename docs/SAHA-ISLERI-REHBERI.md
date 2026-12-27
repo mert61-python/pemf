@@ -5,7 +5,7 @@
 > verilen belge doğrudur. (Depo dersi: belgeler sessizce bayatlıyor.)
 
 **Önerilen sıra:** ~~B-1 → B-3 → B-4~~ **B-3 → B-4.** ⚠️ ESP alt sistemi KAPALI (`PEMF_ESP_ENABLED` varsayılanı `"0"` —
-`apps/backend/servers/live_state.py`; ESP kodu SİLİNMEZ): B-1 (ESP32-S3 reflash) bugün ilk iş DEĞİLDİR, yalnız ESP yeniden
+`backend/server/src/pemf_backend/device/live_state.py`; ESP kodu SİLİNMEZ): B-1 (ESP32-S3 reflash) bugün ilk iş DEĞİLDİR, yalnız ESP yeniden
 açılırsa gerekir. B-3'ün donanım senaryoları güncel STM firmware'li cihaz ister. B-4 fiziksel, ne zaman olsa olur.
 
 ---

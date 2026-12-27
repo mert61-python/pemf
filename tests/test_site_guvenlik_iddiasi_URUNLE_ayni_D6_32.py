@@ -5,7 +5,7 @@
 🔴 ÖLÇÜLEN (HEAD ebf1c3fe):
   (a) Ana sayfa / Özellikler "Klinik Güvenlik" kartı (`frontend/web/src/i18n/tr/icerik.json` `ozellik.f5.aciklama`, `config.ts:546-547` FEATURES)
       "Acil durdurma düğmesi, otomatik süre sınırı ve HEDEF KONTROLÜ: seans, uygulanacak bölge güvenle TESPİT EDİLMEDEN BAŞLAMAZ" diyordu.
-      Ürün: `/api/session/start` (`apps/backend/servers/api_server.py:3947`) Manuel / Otomatik kipte hedef / bölge / kamera verisi İSTEMEZ
+      Ürün: `/api/session/start` (`backend/server/src/pemf_backend/api/api_server.py:3947`) Manuel / Otomatik kipte hedef / bölge / kamera verisi İSTEMEZ
       (`SessionStartPayload.target_condition = ""` varsayılan; bölge tespiti yalnız AI Pro'nun kendi akışında) — hedefsiz Manuel seans 200 ile başlar.
   (b) SSS'teki "sıcaklık kesmesi her koşulda önceliklidir" (B-7.12 = B-11.8) Y166 ile (`be8ca509`) kalktı; termal kesme / 48 °C interlock YOK (A-47,
       `firmware/stm32_pemf/Core/Src/main.c` `PEMF_NTC_TERMAL_ENABLED` varsayılan 0). İddianın GERİ GELMESİ bu kapıda KOŞULSUZ yasak.
@@ -69,7 +69,7 @@ def _config_dizgileri() -> str:
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -77,8 +77,9 @@ def istemci():
 
 @pytest.fixture
 def izole_db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server, coil_run_tracker
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     kok = tmp_path / "izole_gecmis"
     kok.mkdir(parents=True, exist_ok=True)
@@ -91,7 +92,8 @@ def izole_db(tmp_path, monkeypatch):
 @pytest.fixture
 def hedefsiz_manuel_seans(istemci, izole_db, monkeypatch):
     """GERÇEK HardwareController + kayıtçı kuyrukla hedef / bölge verisi OLMAYAN Manuel seans; (durum kodu, gönderilen paket sayısı)."""
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

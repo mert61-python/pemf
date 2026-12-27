@@ -23,7 +23,7 @@ export const akimOlcumuYokMetni = (): string => i18n.t("kontrol.alan.akimYok");
 
 /**
  * CH4 · Y154 (sahip 2026-10-15): AKIM SENSÖRÜ (ACS712) TÜMDEN KAPALI — akım HİÇ GÖSTERİLMEZ (satır / sütun çizilmez). Tek bayrak
- * backend'de (`apps/backend/utils/akim_olcumu.py`, `PEMF_AKIM_OLCUMU`, varsayılan KAPALI) → anlık görüntünün `akimOlcumu` alanı.
+ * backend'de (`backend/server/src/pemf_backend/device/akim_olcumu.py`, `PEMF_AKIM_OLCUMU`, varsayılan KAPALI) → anlık görüntünün `akimOlcumu` alanı.
  * Akım YALNIZ `true` iken çizilir; alanı göndermeyen eski backend → gizli (sahte akım gösterme riski yerine eksik satır).
  */
 export function akimOlcumuAcik(snapshot: { akimOlcumu?: boolean } | null | undefined): boolean {

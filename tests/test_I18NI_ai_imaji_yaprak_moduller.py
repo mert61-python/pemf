@@ -31,8 +31,8 @@ import pytest  # noqa: E402
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_gpu_profili_panel_adlari_istek_dilinde(monkeypatch, uc, tablo, dil):
     from fastapi.testclient import TestClient
-    from servers import ai_router, api_server
-    from utils import panel_yayin
+    from pemf_backend.ai import panel_yayin
+    from pemf_backend.api import ai_router, api_server
 
     from pemf_testkit import i18n_yardimci as iy
 

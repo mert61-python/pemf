@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D6.09 (B-3.7 · B-3.16) — SQLCipher anahtarının YERİNİ söyleyen her metin GERÇEK yeri söyler.
 
-Kusur: `utils.secrets_manager` başlığı DPAPI'li sırlar arasında `config_fernet_key` sayıyordu — öyle bir sır YOK
+Kusur: `pemf_backend.security.secrets_manager` başlığı DPAPI'li sırlar arasında `config_fernet_key` sayıyordu — öyle bir sır YOK
 (`config.json`un şifreli alanları `patient_fernet_key` ile; 1.9.50'nin `.pemf_key`i düz dosyadır, yalnız ACL ile
 korunur ve yalnız OKUNUR). Hasta / tedavi DB'sinin fail-closed iletileri ve RUNBOOK'un `atRestEncrypted=false` satırı
 operatöre "`.sqlcipher_key`/keyring anahtarını doğrulayın" diyordu; anahtar ise D2.45'ten beri YALNIZ
@@ -44,8 +44,8 @@ _ESKI_YER = re.compile(r"keyring|(?<![A-Za-z_.])\.sqlcipher_key\b|config_fernet_
 @pytest.fixture
 def sm(monkeypatch):
     """İzole veri kökünde (conftest) temiz SecretsManager; ACL kilidi kaydedilmez, uygulanmaz."""
-    from utils import file_acl
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import secrets_manager as _sm
 
     monkeypatch.setattr(file_acl, "lock_down_file", lambda *a, **k: True)
     monkeypatch.setattr(file_acl, "lock_down_dir", lambda *a, **k: True, raising=False)
@@ -74,7 +74,7 @@ def kasa(monkeypatch):
 @pytest.fixture
 def olculen_yer(sm, kasa, temp_app_data, monkeypatch):
     """Taze kurulumda anahtarın GERÇEK yeri: (dosya adı, bölüm, anahtar adı) — ürün zincirinden ölçülür."""
-    from database.sqlcipher_util import get_sqlcipher_key
+    from pemf_backend.database.sqlcipher_util import get_sqlcipher_key
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     anahtar = get_sqlcipher_key(temp_app_data, None)
@@ -104,7 +104,7 @@ def _yer_dogru(metin: str, yer: tuple[str, str, str], nerede: str) -> None:
 
 # ── (1) başlık ↔ kayıt ────────────────────────────────────────────────────────
 def test_secrets_manager_basligindaki_SIRLAR_kayitta_VAR_ve_DPAPI_listesi_TAM_D6_09():
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     baslik = sm.__doc__ or ""
     kayit = sm._REGISTRY
@@ -146,7 +146,7 @@ def _bindingsiz(monkeypatch):
 
 
 def test_KRITIK_hasta_DB_fail_closed_iletisi_GERCEK_yeri_soyler_D6_09(olculen_yer, temp_app_data, monkeypatch):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     _bindingsiz(monkeypatch)
     with pytest.raises(RuntimeError) as hata:
@@ -156,7 +156,7 @@ def test_KRITIK_hasta_DB_fail_closed_iletisi_GERCEK_yeri_soyler_D6_09(olculen_ye
 
 
 def test_KRITIK_tedavi_DB_fail_closed_iletisi_GERCEK_yeri_soyler_D6_09(olculen_yer, temp_app_data, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     _bindingsiz(monkeypatch)
     with pytest.raises(RuntimeError) as hata:
@@ -168,7 +168,7 @@ def test_KRITIK_tedavi_DB_fail_closed_iletisi_GERCEK_yeri_soyler_D6_09(olculen_y
 def test_hasta_DB_SIFRESIZ_uyarisi_GERCEK_yeri_soyler_D6_09(olculen_yer, temp_app_data, monkeypatch, caplog):
     """Bayrak 0 + binding yok: hasta DB'si düz açılır ve günlüğe tek seferlik uyarı yazar — uyarı anahtarın yerini
     söyler."""
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     _bindingsiz(monkeypatch)
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "0")
@@ -186,7 +186,7 @@ def test_RUNBOOK_atRestEncrypted_satiri_GERCEK_yeri_soyler_D6_09(olculen_yer):
 
 
 # ── D6.37 (B-11.6 · A-13) — RUNBOOK / database README: BİRİNCİL yer + makine dışı yedek için kurtarma zarfı ──────────
-README_DB = KOK / "apps" / "backend" / "database" / "README.md"
+README_DB = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "README.md"
 #: Eski kaynaklar — satırda geçebilir ama YALNIZ "eski" diye anılan cümlede ve ölçülen yerden SONRA.
 _ESKI_KAYNAK = re.compile(r"keyring|kimlik kasas|(?<![A-Za-z_.])\.sqlcipher_key\b", re.IGNORECASE)
 
@@ -205,7 +205,7 @@ def _birincil_yer_dogru(metin: str, yer: tuple[str, str, str], nerede: str) -> N
 
 
 def _makine_disi_zarf(metin: str, nerede: str) -> None:
-    from utils.backup_recovery import ENVELOPE_NAME
+    from pemf_backend.maintenance.backup_recovery import ENVELOPE_NAME
 
     assert ENVELOPE_NAME in metin and "kurtarma kodu" in metin.casefold(), (
         f"{nerede} makine dışı yedeğin açılış yolunu (kurtarma kodu + {ENVELOPE_NAME}) göstermiyor"

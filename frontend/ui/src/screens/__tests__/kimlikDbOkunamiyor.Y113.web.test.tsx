@@ -54,7 +54,7 @@ const A = "dr.a@klinik.com";
 const B = "dr.b@klinik.com";
 const TARIH = "2026-10-01 10:00:00";
 const IKI_HEKIM: SahteOperator[] = [{ email: A, display_name: "Dr. A" }, { email: B, display_name: "Dr. B" }];
-// Arka ucun (servers.auth.KIMLIK_DB_OKUNAMIYOR) 503 gövdesi — yalnız baş kısmı bu sözleşmenin parçası.
+// Arka ucun (pemf_backend.security.auth.KIMLIK_DB_OKUNAMIYOR) 503 gövdesi — yalnız baş kısmı bu sözleşmenin parçası.
 const ARKA_UC_ARIZA = "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi hekime ait olduğu doğrulanamıyor; (arka uç).";
 const ARIZA = "Cihazın kimlik veritabanı okunamıyor —";
 const CARE = "uygulamayı kapatıp yeniden açın";

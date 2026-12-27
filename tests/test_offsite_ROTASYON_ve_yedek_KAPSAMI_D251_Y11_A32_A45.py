@@ -50,7 +50,7 @@ SQLITE_BASLIK = b"SQLite format 3\x00"
 @pytest.fixture
 def sirlar(monkeypatch):
     """Sır deposu = bellek içi sözlük (gerçek `pemf_secrets.json` / DPAPI / kasa YOK)."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     depo: dict = {}
     monkeypatch.setattr(sm, "get_secret", lambda k, default="", generate=True: depo.get(k, default))
@@ -67,8 +67,8 @@ def nas(tmp_path, monkeypatch):
 
 
 def _duz_db(app: Path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -80,7 +80,7 @@ def _duz_db(app: Path, monkeypatch):
 
 def _sifreli_db(app: Path, sirlar: dict):
     pytest.importorskip("sqlcipher3", reason="SQLCipher yoksa şifreli kol anlamsız")
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     class _DB(TreatmentHistoryDB):
         def _get_sqlcipher_key(self):
@@ -96,7 +96,7 @@ def _sifreli_db(app: Path, sirlar: dict):
 
 
 def _isci(app: Path, db, keep: int):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir, w.db, w.patient_db = app, db, None
@@ -107,7 +107,7 @@ def _isci(app: Path, db, keep: int):
 
 def _tur(monkeypatch, w, gun: int):
     """Gerçek `_run_backup` turu; yalnız saat yamalı (her tur ayrı gün damgası)."""
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     an = _dt(2026, 10, 1, 3, 0, 0) + timedelta(days=gun)
 
@@ -234,7 +234,7 @@ def test_KRITIK_A45_offsite_rotasyonu_YALNIZ_kendi_adli_ACILAN_yedekleri_siler_y
     try:
         db.start_session(treatment_mode="Manuel", patient_name="Pamuk")
         w = _isci(temp_app_data, db, keep=2)
-        with caplog.at_level(logging.WARNING, logger="services.headless_db_maintenance"):
+        with caplog.at_level(logging.WARNING, logger="pemf_backend.maintenance.headless_db_maintenance"):
             for gun in range(4):
                 _tur(monkeypatch, w, gun)
     finally:
@@ -285,7 +285,7 @@ def _ayarlar_kur(app: Path):
 def test_KRITIK_A32_hesaplar_config_ve_sistem_ayarlari_YEDEKLENIR_SIRSIZ_ve_geri_yuklenir(
     temp_app_data, nas, tmp_path, monkeypatch, sirlar
 ):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     AuthDB(temp_app_data).enroll_operator(AYSE, "Dr. Ayşe", PIN)
     _ayarlar_kur(temp_app_data)
@@ -330,9 +330,8 @@ def test_KRITIK_A32_hesaplar_config_ve_sistem_ayarlari_YEDEKLENIR_SIRSIZ_ve_geri
 def test_KRITIK_A32_sifreli_kurulumda_hesap_yedegi_SIFRELI_ve_kurtarma_araciyla_GERI_YUKLENIR(
     temp_app_data, nas, tmp_path, monkeypatch, sirlar
 ):
-    from database.auth_db import AuthDB
-
-    from tools import kurtarma
+    from pemf_backend import kurtarma
+    from pemf_backend.security.auth_db import AuthDB
 
     AuthDB(temp_app_data).enroll_operator(AYSE, "Dr. Ayşe", PIN)
     db = _sifreli_db(temp_app_data, sirlar)

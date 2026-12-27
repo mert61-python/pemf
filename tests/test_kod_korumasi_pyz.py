@@ -218,7 +218,7 @@ def test_KRITIK_yukleme_bicimi_YUKLEYICI_SINIFINA_bakar():
     var oluş sebebi tam olarak bu ayrımdır."""
     import inspect
 
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     kaynak = inspect.getsource(ai_router._modul_yukleme_bicimi)
     assert "__loader__" in kaynak, "yükleme biçimi yükleyici sınıfına bakmıyor"
@@ -229,8 +229,8 @@ def test_KRITIK_yukleme_bicimi_YUKLEYICI_SINIFINA_bakar():
 
 def test_yukleme_bicimi_gercek_modulleri_siniflandiriyor():
     """Davranışsal: bilinen modüller doğru sınıflanmalı, bilinmeyen 'yok' dönmeli."""
-    from servers.ai_router import _modul_yukleme_bicimi
+    from pemf_backend.api.ai_router import _modul_yukleme_bicimi
 
     assert _modul_yukleme_bicimi("hicboyle_bir_modul_yok_12345") == "yok"
     # Bu testin kendisi düz kaynaktan yüklenir (frozen olmayan ortam).
-    assert _modul_yukleme_bicimi("servers.ai_router") in ("py", "pyc", "pyd", "pyenc", "pyz")
+    assert _modul_yukleme_bicimi("pemf_backend.api.ai_router") in ("py", "pyc", "pyd", "pyenc", "pyz")

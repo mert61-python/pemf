@@ -18,8 +18,8 @@ import pytest
 
 @pytest.fixture
 def kok(tmp_path, monkeypatch):
-    import utils.secrets_manager as sm
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     sm._cache = None
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -30,7 +30,7 @@ def kok(tmp_path, monkeypatch):
 
 
 def _ayri_surec(monkeypatch):
-    import database.treatment_history_db as thdb_mod
+    import pemf_backend.database.treatment_history_db as thdb_mod
 
     monkeypatch.setattr(thdb_mod, "_treatment_db_instance", None)
     monkeypatch.setattr(thdb_mod, "_acilis_kilidi", {})
@@ -38,7 +38,7 @@ def _ayri_surec(monkeypatch):
 
 
 def _cli(kok, hedef):
-    from tools.destek_paketi import main as destek_main
+    from pemf_backend.destek_paketi import main as destek_main
 
     return destek_main(["--veri-dizini", str(kok), "--cikti", str(hedef)])
 
@@ -49,7 +49,7 @@ def _durum(kok, sid):
 
 
 def test_GB_C2_destek_paketi_CLI_SUREN_seansi_MUHURLEMEZ_ve_paket_DByi_okur(kok, tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     backend = TreatmentHistoryDB(kok)  # ayakta olan backend'in örneği
     try:
@@ -100,7 +100,7 @@ def test_GB_C2_destek_paketi_CLI_veri_koku_YOKSA_klasor_KURMAZ(kok, tmp_path, mo
 
 
 def test_GB_C2_salt_okuma_ornegi_YAZAMAZ_ve_kurtarma_KOSMAZ(kok, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     backend = TreatmentHistoryDB(kok)
     try:
@@ -133,8 +133,8 @@ def test_GB_C2_salt_okuma_ornegi_YAZAMAZ_ve_kurtarma_KOSMAZ(kok, monkeypatch):
 
 def test_GB_C2_KARSIT_backend_surecindeki_paket_TEKIL_ornegi_kullanir(kok, tmp_path, monkeypatch):
     """Arayüz düğmesi (`POST /api/support/bundle`) backend sürecinde koşar: var olan tekil örnek kullanılır, salt-okuma örneği KURULMAZ."""
-    import database.treatment_history_db as thdb_mod
-    from utils.support_bundle import olustur
+    import pemf_backend.database.treatment_history_db as thdb_mod
+    from pemf_backend.maintenance.support_bundle import olustur
 
     _ayri_surec(monkeypatch)
     tekil = thdb_mod.get_treatment_db(kok)

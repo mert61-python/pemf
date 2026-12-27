@@ -35,7 +35,7 @@ REPO = kok()
 
 @pytest.fixture()
 def api(monkeypatch):
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     # Yayın/yan-etki yolları test dışı: WS yayını, bildirim, reconcile (arka plan thread açar).
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda *a, **k: None)

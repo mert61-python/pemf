@@ -44,7 +44,7 @@ def tur_kaydi(monkeypatch):
 
 
 def test_KRITIK_D514_PIN_ozeti_GERCEK_yolda_en_az_200k_tur(temp_app_data, tur_kaydi):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     db = AuthDB(temp_app_data)
     ok, err = db.enroll_operator("d514@klinik.com", "Dr. D514", "135790")
@@ -57,7 +57,7 @@ def test_KRITIK_D514_PIN_ozeti_GERCEK_yolda_en_az_200k_tur(temp_app_data, tur_ka
 
 
 def test_KRITIK_D514_yedek_paketi_anahtari_en_az_200k_tur(tur_kaydi):
-    from utils.data_export import decrypt_bundle, encrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle, encrypt_bundle
 
     parola = "d514-yedek-parolasi-uzun"
     blob = encrypt_bundle({"surum": 1, "veri": [1, 2, 3]}, parola)
@@ -71,7 +71,7 @@ def test_KRITIK_D514_yedek_paketi_anahtari_en_az_200k_tur(tur_kaydi):
 
 
 def test_KRITIK_D514_PIN_kilidi_en_az_300_sn(temp_app_data, monkeypatch):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     db = AuthDB(temp_app_data)
     e = "kilit@klinik.com"
@@ -93,7 +93,7 @@ def test_KRITIK_D514_PIN_kilidi_en_az_300_sn(temp_app_data, monkeypatch):
 
 
 def test_KRITIK_D514_yedek_parolasi_en_az_12_karakter():
-    from utils.data_export import MIN_PAROLA, parola_gecerli_mi
+    from pemf_backend.maintenance.data_export import MIN_PAROLA, parola_gecerli_mi
 
     assert MIN_PAROLA >= YEDEK_PAROLA_ASGARI, f"MIN_PAROLA {MIN_PAROLA} < {YEDEK_PAROLA_ASGARI}"
     on_bir = "kedi-pemf-1"  # 11 karakter, 4+ farklı karakter (yalnız UZUNLUK kuralına takılmalı)

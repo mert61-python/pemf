@@ -143,7 +143,7 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
             shutil.copy2(RA / rel, profil / rel)
         elif rel == RNA_PT:
             # D3.48: SENTETİK ağırlık takipli özeti taşımaz → yalnız bu anahtar manifest dışı (yoksa bütünlük reddi — doğru davranış).
-            from utils import model_downloader as _md
+            from pemf_backend.ai import model_downloader as _md
 
             _gercek = dict(_md._manifest_ozetleri())
             monkeypatch.setattr(_md, "_manifest_ozetleri", lambda: {k: v for k, v in _gercek.items() if k != RNA_PT})
@@ -173,7 +173,7 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "ProgramData"))
     monkeypatch.delenv("PEMF_AI_SERVICE_URL", raising=False)
 
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as ihr
 

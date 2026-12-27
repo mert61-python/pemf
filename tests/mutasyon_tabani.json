@@ -6,7 +6,7 @@
    "baslik": "ACİL DURDUR",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/utils/estop_mandali.py"
+    "backend/server/src/pemf_backend/device/estop_mandali.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -21,7 +21,7 @@
    "baslik": "ACİL DURDUR",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/servers/api_server.py"
+    "backend/server/src/pemf_backend/api/api_server.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -36,7 +36,7 @@
    "baslik": "GÜVENLİK SINIRLARI",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/utils/stm32_protocol_limits.py"
+    "backend/server/src/pemf_backend/device/stm32_protocol_limits.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -51,7 +51,7 @@
    "baslik": "GÜVENLİK SINIRLARI",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/controllers/hardware_controller.py"
+    "backend/server/src/pemf_backend/device/hardware_controller.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -66,7 +66,7 @@
    "baslik": "SÜRÜM UYUMU",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/utils/surum_uyumu.py"
+    "backend/server/src/pemf_backend/update/surum_uyumu.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -81,7 +81,7 @@
    "baslik": "SÜRÜM UYUMU",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/utils/stm32_kimlik.py"
+    "backend/server/src/pemf_backend/device/stm32_kimlik.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -96,7 +96,7 @@
    "baslik": "AI PRO DURDURMA",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/servers/ai_router.py"
+    "backend/server/src/pemf_backend/api/ai_router.py"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -111,7 +111,7 @@
    "baslik": "AI PRO DURDURMA",
    "dil": "py",
    "dosyalar": [
-    "apps/backend/servers/ai_pro_hedef.py"
+    "backend/server/src/pemf_backend/ai/ai_pro_hedef.py"
    ],
    "skor": 100.0,
    "gecmis": [

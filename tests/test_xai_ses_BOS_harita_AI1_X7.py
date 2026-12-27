@@ -66,7 +66,10 @@ def _form_varsayilani(kaynak: Path, fonksiyon: str, arg: str):
 
 
 def test_KRITIK_router_ve_modul_varsayilani_GRADCAM():
-    assert _form_varsayilani(KOK / "apps/backend/servers/ai_router.py", "analyze_cat_sound", "xai_method") == "gradcam"
+    assert (
+        _form_varsayilani(KOK / "backend/server/src/pemf_backend/api/ai_router.py", "analyze_cat_sound", "xai_method")
+        == "gradcam"
+    )
     assert (
         _form_varsayilani(KOK / "ai_hub/inference_cat_sound/inference_cat_sound.py", "xai_ses_isi_haritasi", "method")
         == "gradcam"

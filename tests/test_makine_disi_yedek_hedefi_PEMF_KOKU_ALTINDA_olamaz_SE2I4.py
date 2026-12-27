@@ -20,7 +20,7 @@ def test_KRITIK_SE2I4_hedef_PEMF_KOKU_ALTINDAYSA_kopya_YAPILMAZ_ERROR(o, monkeyp
     """MUTASYON: kök denetimi kaldırılır → KIRMIZI."""
     hedef = o.kok / "harici_yedek"
     monkeypatch.setenv("PEMF_BACKUP_DIR", str(hedef))
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite(o.dosyalar)
     kopyalanan = sorted(p.name for p in hedef.glob("*")) if hedef.exists() else []
     assert not kopyalanan, f"veri kökünün İÇİNDEKİ 'makine dışı' hedefe kopyalandı: {kopyalanan}"

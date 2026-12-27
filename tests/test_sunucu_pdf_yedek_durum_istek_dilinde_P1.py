@@ -20,7 +20,7 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -37,7 +37,7 @@ def _t(tr, en, dil):
 
 
 def test_yedek_parola_iletileri_TR_bayt_bayt_EN_ingilizce(dil):
-    from utils.data_export import MIN_PAROLA, parola_gecerli_mi
+    from pemf_backend.maintenance.data_export import MIN_PAROLA, parola_gecerli_mi
 
     assert parola_gecerli_mi("") == (
         False,
@@ -67,7 +67,7 @@ def test_yedek_parola_iletileri_TR_bayt_bayt_EN_ingilizce(dil):
 
 
 def test_yedek_dosya_hatalari_TR_bayt_bayt_EN_ingilizce(dil):
-    from utils.data_export import ExportError, decrypt_bundle, encrypt_bundle
+    from pemf_backend.maintenance.data_export import ExportError, decrypt_bundle, encrypt_bundle
 
     with pytest.raises(ExportError) as e:
         decrypt_bundle(b"degil", "Bu-Yeterince-Uzun-Bir-Parola")
@@ -94,7 +94,7 @@ def test_yedek_dosya_hatalari_TR_bayt_bayt_EN_ingilizce(dil):
 
 
 def test_seans_durumu_etiketi_istek_dilinde_ham_deger_degismez(dil):
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     assert durum_etiketi("completed") == _t("Tamamlandı", "Completed", dil)
     assert durum_etiketi("EMERGENCY_STOPPED") == _t("Acil Durduruldu", "Emergency Stopped", dil)
@@ -110,9 +110,9 @@ fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok -> PDF metni çıkarı
 
 
 def _rapor(tmp_path, dil_kodu):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils import ceviri
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.common import ceviri
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     kok = tmp_path / f"pdf_{dil_kodu}"
     kok.mkdir(parents=True, exist_ok=True)

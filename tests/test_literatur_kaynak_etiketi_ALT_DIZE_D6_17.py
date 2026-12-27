@@ -49,7 +49,7 @@ _KISMI = {
 @pytest.fixture
 def istemci(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api.state, "core", types.SimpleNamespace(stm_uyumlu=None), raising=False)
     with TestClient(api.app) as c:

@@ -33,7 +33,7 @@ from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 DUZ_DB = b"SQLite format 3\x00" + b"ESKI-KOK" * 8
 
 _SURUCU = r"""
@@ -46,8 +46,8 @@ sys.path[:0] = [{kok!r}, {backend!r}]
 KIP, OLDUR = {kip!r}, {oldur!r}
 sonuc = {{"kip": KIP}}
 SIRA = []
-import utils.path_utils as _pu
-import database.sqlcipher_util as _su
+import pemf_backend.common.path_utils as _pu
+import pemf_backend.database.sqlcipher_util as _su
 _o_kopya, _o_toparla, _o_tasi = getattr(_pu, "_kopyala_dogrula", None), _su._yarim_goc_toparla, _su._tasi_yeniden_dene
 def _kopya(kaynak, varis):  # taban (5df8406d) ölçümünde `_kopyala_dogrula` yok — orada sıra yalnız toparlamayı gösterir
     SIRA.append("kopya:" + os.path.basename(str(varis)))
@@ -67,12 +67,12 @@ if _o_kopya is not None:
 
 
 def _oku():
-    from database.patient_database import get_patient_database
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.common.path_utils import get_app_data_directory
     sonuc["hastalar"] = sorted(str(h.get("name")) for h in get_patient_database().get_all_patients())
     if KIP == "main":
-        from servers import api_server as api
+        from pemf_backend.api import api_server as api
         tdb = api._get_treatment_db()
     else:
         tdb = TreatmentHistoryDB(get_app_data_directory())
@@ -81,9 +81,9 @@ def _oku():
 
 
 if KIP in ("eski", "yeni", "kesinti"):
-    from database.patient_database import get_patient_database
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.common.path_utils import get_app_data_directory
     app = get_app_data_directory()
     pdb = get_patient_database()
     tdb = TreatmentHistoryDB(app)
@@ -101,16 +101,16 @@ if KIP in ("eski", "yeni", "kesinti"):
         tdb.close_connections()
     sonuc["kok"] = str(app)
 else:
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
     yan = []
     bs._start_cloud_sync = lambda logger: yan.append("cloud_sync")
     bs._start_update_checker_safe = lambda logger: yan.append("update_checker")
     bs._donanim_guncellemesi_kur = lambda core, logger, event_bus=None: yan.append("donanim")
     bs._start_db_maintenance = lambda core, logger: yan.append("db_bakim")
     bs._harden_secret_file_acls = lambda d, logger: yan.append("acl")
-    import utils.agir_import as _ai
+    import pemf_backend.ai.agir_import as _ai
     _ai.torch_isit = lambda *a, **k: yan.append("torch")
-    import servers.auto_discovery as _ad
+    import pemf_backend.network.auto_discovery as _ad
     _ad._get_local_ip = lambda: "127.0.0.1"
 
     class _Casus:
@@ -157,7 +157,7 @@ def _kos(tmp_path: Path, kip: str, at_rest: str, makine: bool, oldur: str = "") 
     )
     if makine:
         env["PEMF_DATA_DIR"] = str(tmp_path / "makine")
-    kod = _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), kip=kip, oldur=oldur)
+    kod = _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent), kip=kip, oldur=oldur)
     betik = tmp_path / f"surucu_{kip}.py"
     betik.write_text(kod, encoding="utf-8")
     p = kostur([str(betik)], cwd=tmp_path, env=env, sure=420)
@@ -212,7 +212,7 @@ def test_KRITIK_D3I_A2_6_yarim_at_rest_gocunden_sonra_GERCEK_acilis_GUNCEL_veriy
 
 @pytest.fixture
 def kokler(tmp_path, monkeypatch):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     eski_appdata = tmp_path / "kullanici" / "AppData" / "Roaming"
     eski = eski_appdata / "PEMF_GUI"

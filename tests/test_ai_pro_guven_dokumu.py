@@ -68,7 +68,7 @@ def _organ(rel, dok=None):
 
 
 def test_KRITIK_extract_organ_target_dokumu_TASIR():
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     dok = {
         "pose_confidence": 0.9,
@@ -84,7 +84,7 @@ def test_KRITIK_extract_organ_target_dokumu_TASIR():
 
 def test_KARSIT_KANIT_extract_dokumsuz_organ_None():
     """Eski pipeline çıktısı (components'sız) veya organ_id=0 → döküm None; akış kırılmaz."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     assert air._extract_organ_target({3: _organ(0.65)}, 3, None)[7] is None
     assert air._extract_organ_target({3: _organ(0.9, {"x": 1})}, 0, None)[7] is None  # Tüm Vücut
@@ -94,8 +94,8 @@ def test_KARSIT_KANIT_extract_dokumsuz_organ_None():
 # ── 3) uçtan uca: cache → /status ────────────────────────────────────────────
 @pytest.fixture()
 def air_env(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap = dict(air._ai_organ_cache)
     air._ai_organ_cache.update(
@@ -193,7 +193,7 @@ def test_YAPISAL_pipeline_entry_dokumu_yazar():
 def test_YAPISAL_frame_yaniti_dokumu_tasir():
     from pathlib import Path
 
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     src = Path(air.__file__).read_text(encoding="utf-8", errors="replace")
     i = src.index('post("/api/ai/ai_pro/frame")')

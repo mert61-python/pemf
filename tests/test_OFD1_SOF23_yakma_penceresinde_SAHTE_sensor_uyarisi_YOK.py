@@ -5,7 +5,7 @@
 
 ÖLÇÜLEN KUSUR (LattePanda, 2.4.0 adayı; `DENETIM\\OTO-FIRMWARE.md` OF2 3): 17:31:57 yakma başladı (kart durduruldu) → 17:32:07
 `WARNING … bobin 6 manyetik alan sensörü (MLX90393) veri göndermiyor — … kullanıcı uyarıldı (son B= 10.0 sn önce)`; yakma 17:32:21'de
-bitti. Sensörün susması YAKMANIN sonucuydu; MLX bekçisi (Y285, `utils/mlx_bekci.py`) yakma penceresini (`utils/firmware_yakma_penceresi`)
+bitti. Sensörün susması YAKMANIN sonucuydu; MLX bekçisi (Y285, `device/mlx_bekci.py`) yakma penceresini (`device/firmware_yakma_penceresi`)
 dikkate almıyordu → kullanıcıya yanlış uyarı.
 
 SÖZLEŞME (GERÇEK `HeadlessCore._handle_stm_line` → GERÇEK `MlxBekci` (sahte yalnız saat) → GERÇEK `_mlx_bekci_tikla`; pencere GERÇEK
@@ -33,7 +33,7 @@ ESIK_S = 10.0
 
 @pytest.fixture
 def pencere():
-    from utils import firmware_yakma_penceresi as p
+    from pemf_backend.device import firmware_yakma_penceresi as p
 
     assert not p.acik_mi(), "aparat: yakma penceresi testten ÖNCE açık (başka testin artığı)"
     yield p

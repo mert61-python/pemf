@@ -56,7 +56,10 @@ def _ayna(tmp: Path, suzgec_bos: bool = False) -> Path:
     (kok / "ai_hub" / "inference_em_petri" / "__init__.py").write_text("# fantom CV paketi kalir\n", encoding="utf-8")
     (kok / _KONTROL).parent.mkdir(parents=True)
     (kok / _KONTROL).parent.joinpath("infer.py").write_text("# ornek\n", encoding="utf-8")
-    shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
+    shutil.copytree(
+        KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n",
+        kok / "backend" / "server" / "src" / "pemf_backend" / "i18n",
+    )
     shutil.copy2(
         KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"
     )

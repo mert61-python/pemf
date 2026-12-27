@@ -46,7 +46,7 @@ def _satir(o, sid):
 
 
 def test_KRITIK_B4_AI_Pro_satiri_HEDEF_FREKANS_ve_ODAK_DOZU_tasir(o):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     sid, specs = _baslat(o, patient_name="Boncuk", frek_hz=76)
     s = _satir(o, sid)
@@ -59,7 +59,7 @@ def test_KRITIK_B4_AI_Pro_satiri_HEDEF_FREKANS_ve_ODAK_DOZU_tasir(o):
 
 
 def test_KRITIK_B4_ELLE_durdurma_STOPPED_KPI_tamamlanan_SAYMAZ_durdurulan_SAYAR(o):
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     sid, _ = _baslat(o, patient_name="Boncuk")
     once = system_router.get_kpi_summary()

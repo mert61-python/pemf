@@ -48,7 +48,7 @@ class _SahteMesaj:
 @pytest.fixture()
 def kur(monkeypatch):
     """Yayınları yakala, bildirimi sustur, ESP bobini'yı BAĞLI başlat."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     yayinlar: list[dict] = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m: yayinlar.append(m))
@@ -68,7 +68,7 @@ def kur(monkeypatch):
 @pytest.fixture(autouse=True)
 def _esp_canli_durum_SIZMAZ():
     """D1.40 nöbeti: dosyanın her testinden sonra ESP bobininin canlı durumu test ÖNCESİNE döner."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     with api._live_state_lock:
         once = {k: api._live_state["coils"][ESP_BOBIN - 1].get(k) for k in ("connected", "running")}

@@ -15,7 +15,7 @@ useDefault = true
 description = "Tek tek doğrulanmış SAHTE test sabitleri (2026-08-10)"
 
 # ── Kurtarma zarfı testleri ────────────────────────────────────────────────────────────────
-# `apps/backend/utils/backup_recovery` zarfı, SQLCipher ve Fernet anahtarlarını 150-bit kurtarma kodundan
+# `backend/server/src/pemf_backend/maintenance/backup_recovery` zarfı, SQLCipher ve Fernet anahtarlarını 150-bit kurtarma kodundan
 # türetilen bir anahtarla şifreler. Testin bu anahtarlara İHTİYACI var — ama makinenin GERÇEK
 # sırlarına dokunmamak için sabit, apaçık sahte değerler kullanılır:
 #   test-sqlcipher-anahtari-0123456789abcdef
@@ -39,7 +39,7 @@ regexes = [
   '''s3cr3t-sqlcipher-anahtari-xyz''',
   '''p4t13nt-fernet-key''',
   # ── Supabase PUBLISHABLE anahtari (2026-08-18, kosu 32144281513'te tetiklendi) ──
-  # `apps/backend/backend_service.py:31` `_DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_..."`.
+  # `backend/server/src/pemf_backend/backend_service.py:31` `_DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_..."`.
   # `sb_publishable_*` TASARIMI GEREGI HERKESE ACIK anahtar sinifidir (eski `anon` JWT'nin
   # yeni bicimi): mobil uygulamanin ve masaustu istemcinin icinde ZATEN gomulu dagitilir,
   # yetki sinirini RLS cizer. Sizamayacak bir deger "sizinti" sayilinca her dokunusta

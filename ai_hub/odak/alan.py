@@ -44,7 +44,7 @@ VERI_DIZINI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri")
 ALAN_TABLOSU = "alan_tablosu.npz"
 #: Y282 (sahip 12 Kasım 2026): alan tablosu + ONNX modelleri (CST'den türetilmiş) AÇIK DEPODA YOK — diğer ağırlıklar gibi AI MODEL
 #: KATMANINDA (`assets/models/ai_models/ai_hub/odak/veri/`; kurulu: model dizini). `VERI_DIZINI`de yalnız küçük üst veri (model
-#: `.json`, `numune.json`) kalır. Çözüm + bütünlük (takipli manifest SHA-256, fail-closed) `utils.model_downloader`.
+#: `.json`, `numune.json`) kalır. Çözüm + bütünlük (takipli manifest SHA-256, fail-closed) `pemf_backend.ai.model_downloader`.
 MODEL_GORELI = "ai_hub/odak/veri"
 #: ODK8 (sahip 13 Kasım 2026): AI Pro sürüş frekansları. Kalibrasyon (duty → genlik eğrisi, kazançlar) 100 Hz'de ÖLÇÜLDÜ; diğer
 #: frekanslarda duty → genlik, kalibre RL modelinin tepe akım oranıyla taşınır (B adımında MLX ile doğrulanacak).
@@ -57,7 +57,7 @@ def model_katmani_yolu(ad: str) -> str:
     gömülü kopya varsa) → model kökleri (başlatıcı `install_root/ai_models` — vet / research paketleri; kaynaktan koşuda
     `assets/models/ai_models`). Bulunamazsa FileNotFoundError (çağıran: ODAK engeli `modelYok` — SÜRMEZ); özeti tutmazsa
     `ModelButunlukHatasi` (YÜKLENMEZ)."""
-    from utils.model_downloader import yan_dosya_coz
+    from pemf_backend.ai.model_downloader import yan_dosya_coz
 
     yol = yan_dosya_coz(os.path.join(VERI_DIZINI, ad), f"{MODEL_GORELI}/{ad}")
     if not os.path.isfile(yol):

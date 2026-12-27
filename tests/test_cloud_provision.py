@@ -63,7 +63,7 @@ def test_KRITIK_placeholder_gorunce_URETMEZ(tmp_path):
 
 def test_KRITIK_bundled_cloud_env_sonra_dosya(tmp_path, monkeypatch):
     """SecretsManager zinciri: env öncelikli; env yoksa gömülü dosya; ikisi de yoksa boş."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     prov = tmp_path / "p.json"
     prov.write_text(json.dumps({"mqtt_cloud_host": "dosyadan.hivemq.cloud", "mqtt_cloud_port": "8883"}), "utf-8")

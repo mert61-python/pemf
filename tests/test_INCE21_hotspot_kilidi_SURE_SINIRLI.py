@@ -23,7 +23,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 PS1 = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
-BACKEND = KOK / "apps" / "backend" / "backend_service.py"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
 
 
 def _betik() -> str:

@@ -27,7 +27,7 @@ YENILEME = "SAHTE-REFRESH-TOKEN-v1-9c2f"
 @pytest.fixture(autouse=True)
 def _temiz_oturum():
     """Modül-düzeyi bellek deposu testler arası SIZMASIN."""
-    from servers import auth_router
+    from pemf_backend.api import auth_router
 
     auth_router._desktop_session.clear()
     yield
@@ -35,13 +35,13 @@ def _temiz_oturum():
 
 
 def _yerel() -> TestClient:
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 1234))
 
 
 def _lan() -> TestClient:
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("192.168.1.50", 1234))
 
@@ -111,7 +111,7 @@ def test_LAN_oturumu_OKUYAMAZ():
 
 def test_yardimci_LAN_i_yerel_SAYMAZ():
     """`is_local_request` LAN'ı yerel sayar (bu doğru, DEĞİŞTİRİLMEDİ); yeni sıkı yardımcı saymaz."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.is_local_request("192.168.1.50") is True  # mevcut davranış korunuyor
     assert auth.is_loopback_request("192.168.1.50") is False
@@ -137,7 +137,7 @@ def test_sunucu_profilinde_loopback_GUVENILMEZ(monkeypatch):
     Bu clause olmasaydı cihaz-token'lı UZAK biri masaüstü oturumunu okuyabilir ya da kendi
     oturumunu yerleştirebilirdi (oturum sabitleme). `is_local_request` aynı korumayı zaten
     taşıyor; token TAŞIYAN bu uçta evleviyetle gerekli. Klinik profili (0.0.0.0) etkilenmez."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_LOOPBACK_BIND", None)
     monkeypatch.setattr(auth, "_require", None)
@@ -156,7 +156,7 @@ def test_sunucu_profilinde_loopback_GUVENILMEZ(monkeypatch):
 
 def test_klinik_profili_ETKILENMEZ(monkeypatch):
     """Yanlış-pozitif kilidi: klinik/launcher (device.env PEMF_API_HOST=0.0.0.0) çalışmaya devam."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_LOOPBACK_BIND", None)
     monkeypatch.setattr(auth, "_require", None)
@@ -171,7 +171,7 @@ def test_klinik_profili_ETKILENMEZ(monkeypatch):
 
 def test_beyan_edilmis_proxy_403(monkeypatch):
     """Başlık EKLEMEYEN bir ters-proxy loopback'ten bağlanırsa da reddedilmeli."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", None)
     monkeypatch.setenv("PEMF_TRUSTED_PROXIES", "127.0.0.1/32")
@@ -236,7 +236,7 @@ def test_tokenlar_loga_SIZMAZ(caplog):
 
 def test_diske_YAZILMAZ(monkeypatch, tmp_path):
     """SecretsManager (pemf_secrets.json) KALICI yazar — oturum oraya GİTMEMELİ."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     yazildi = []
     monkeypatch.setattr(sm, "set_secret", lambda k, v: yazildi.append(k))
@@ -248,7 +248,7 @@ def test_diske_YAZILMAZ(monkeypatch, tmp_path):
 
 def test_surec_belleginde_tutulur_ve_SIFIRLANABILIR():
     """Kalıcılık KASITLI olarak client tarafında; backend yeniden başlarsa oturum kaybolur."""
-    from servers import auth_router
+    from pemf_backend.api import auth_router
 
     _yerel().post("/api/auth/desktop-session", json={"access_token": TOKEN})
     assert auth_router._desktop_session["access_token"] == TOKEN
@@ -258,6 +258,6 @@ def test_surec_belleginde_tutulur_ve_SIFIRLANABILIR():
 
 def test_auth_muafiyetine_EKLENMEDI():
     """Sunucu profilinde (REQUIRE_AUTH=1 + loopback-bind) cihaz-token istenmesi DOĞRU davranış."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert not any("desktop-session" in p for p in auth._EXEMPT_PREFIXES)

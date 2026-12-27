@@ -196,7 +196,7 @@ veri `db.plain.bak`ta kalır. Sonraki açılışta:
 | 2 | `backend_service.py` | `.plain.bak` için `keep_current_user=True` — Users/Authenticated Users yine dışarıda, **koruma kaybolmuyor** |
 | 3 | `database/sqlcipher_util.py` + `treatment_history_db.py` | `os.remove(backup)` → `_yedegi_kenara_al` (zaman damgalı; **hiçbir şey silinmiyor**) |
 | 4 | `database/sqlcipher_util.py` | Toparlamaya ikinci şans: EACCES'te `_kilidi_gevset` + tekrar dene (eski sürümlerin kilitlediği yedekler sahada duruyor) |
-| 5 | `utils/path_utils.py` | Sessiz `except: pass` kaldırıldı — başarı da başarısızlık da **loglanıyor** |
+| 5 | `common/path_utils.py` | Sessiz `except: pass` kaldırıldı — başarı da başarısızlık da **loglanıyor** |
 | 6 | `tools/build/build_backend_exe.ps1` | AI kapısı yetim `mosquitto` bırakıp **sonraki build'i** düşürüyordu (DLL kilidi, üstelik `exit 0`). Üç noktadan kapatıldı |
 
 ### Doğrulama

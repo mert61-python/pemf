@@ -32,7 +32,7 @@ _AGACLAR = {
     "frontend/web/src": (".ts", ".tsx", ".css"),
     "frontend/web/api": (".ts",),
     "frontend/ui/src": (".ts", ".tsx"),
-    "apps/backend": (".py", ".sql"),
+    "backend/server/src/pemf_backend": (".py", ".sql"),
     "backend/server/scripts": (".ps1",),
     "tools": (".py", ".ps1", ".cjs", ".json", ".spec", ".iss"),
     "tests": (".py",),
@@ -113,7 +113,7 @@ def test_KARSIT_KANIT_uretim_ciktisi_HALA_yoksayiliyor():
     ornekler = [
         "frontend/web/node_modules/x.js",
         "frontend/web/dist/index.html",
-        "apps/backend/servers/__pycache__/x.pyc",
+        "backend/server/src/pemf_backend/api/__pycache__/x.pyc",
     ]
     yoksayilan = _check_ignore(ornekler)
     if yoksayilan is None:

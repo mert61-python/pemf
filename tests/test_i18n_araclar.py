@@ -68,7 +68,7 @@ def iki():
 
 
 def test_python_gorunen_metin_aday_kod_ve_gunluk_degil():
-    adaylar, hatalar = cikar.py_adaylari("apps/backend/servers/ornek.py", _PY)
+    adaylar, hatalar = cikar.py_adaylari("backend/server/src/pemf_backend/api/ornek.py", _PY)
     assert not hatalar
     m = _metinler(adaylar)
     # POZİTİF
@@ -363,7 +363,7 @@ def test_yuzey_dosyalari_testleri_dislar_ve_bilinen_dosyalari_kapsar():
     assert "frontend/ui/src/screens/AuthScreen.tsx" in arayuz
     assert not any("__tests__" in d or d.endswith(".d.ts") for d in arayuz)
     sunucu = ortak.yuzey_dosyalari("sunucu")
-    assert "apps/backend/servers/api_server.py" in sunucu
+    assert "backend/server/src/pemf_backend/api/api_server.py" in sunucu
     launcher = ortak.yuzey_dosyalari("launcher")
     assert {"launcher/app/ui/index.html", "launcher/app/windows/hooks.nsi", "launcher/app/src/main.rs"} <= set(launcher)
     assert ortak.dosyanin_yuzeyi("frontend/web/src/pages/Home.tsx") == "site"
@@ -373,10 +373,12 @@ def test_yuzey_dosyalari_testleri_dislar_ve_bilinen_dosyalari_kapsar():
 def test_cli_taban_bicimi(tmp_path):
     cikti = tmp_path / "taban.json"
     # Örnek dosya: `klinik_asgari.py` (AI mikroservisiyle ORTAK yaprak modül → Türkçe sabitleri kaynakta KALIR; `seans_durum.py` P1-10e'de katalog anahtarına taşındı).
-    rc = cikar.main(["--dosya", "apps/backend/utils/klinik_asgari.py", "--taban", "--cikti", str(cikti)])
+    rc = cikar.main(
+        ["--dosya", "backend/server/src/pemf_backend/ai/klinik_asgari.py", "--taban", "--cikti", str(cikti)]
+    )
     assert rc == 0
     veri = json.loads(cikti.read_text(encoding="utf-8"))
-    assert veri["dosyalar"] == ["apps/backend/utils/klinik_asgari.py"]
+    assert veri["dosyalar"] == ["backend/server/src/pemf_backend/ai/klinik_asgari.py"]
     assert veri["metinler"], "klinik_asgari.py Türkçe iletiler taşır"
     assert set(veri["metinler"][0]) == {"yuzey", "dosya", "satir", "metin", "ham", "tur", "baglam", "birlesik"}
     assert any(x["metin"] == "yaş negatif olamaz" for x in veri["metinler"])

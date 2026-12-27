@@ -28,8 +28,8 @@ YEREL = ("127.0.0.1", 52134)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -38,7 +38,7 @@ def o(monkeypatch, tmp_path):
     operator_tokens.temizle_hepsi()
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(o.api, "get_patient_database", lambda *a, **k: pdb)
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda *a, **k: pdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda *a, **k: pdb)
     o.hasta = pdb.add_patient({"name": "Karabas", "species": "Kedi", "owner_email": "sahip.b@ornek.com"})
     o.yerel = TestClient(o.api.app, client=YEREL)
     try:
@@ -108,7 +108,7 @@ def _oner_onayla_baslat(o, c, baslik=None, onay_eposta="dr.x@klinik.com"):
 
 
 def test_KRITIK_saha_kipinde_TUNELDEN_KIMLIKSIZ_oneri_HASTAYA_baglanmaz_erisim_DEGISMEZ(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True, raising=False)
     # ⚠️ LE1 S-LE.2 (sahip 28-11): tünelden KİMLİKSİZ AI Pro artık hiç ulaşmaz (eşleştirme ister) — öneri / onay / başlatma 401;
@@ -118,7 +118,7 @@ def test_KRITIK_saha_kipinde_TUNELDEN_KIMLIKSIZ_oneri_HASTAYA_baglanmaz_erisim_D
 
 
 def test_KARSIT_TUNELDEN_CIHAZ_TOKENLI_oneri_BAGLANIR(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True, raising=False)
     specs, satir, sahip = _oner_onayla_baslat(o, o.c, {**TUNEL, "X-API-Key": auth.get_api_token()})
@@ -145,7 +145,7 @@ def test_KRITIK_kimlik_ZORUNLU_DEGILKEN_TUNELDEN_KIMLIKSIZ_oneri_HASTAYA_baglanm
     (yukarıdaki KRİTİK test); kimlik ZORUNLU OLMAYAN kipte (`auth._require=False`) ise öneri uca ULAŞIR → mühürde hasta YOK, seans
     sahipsiz açılır, sahibin e-postası yazılmaz (tedavi engellenmez). YC0 (istem 77 · Y311): LE birleşiminden sonra
     `ai_router` `_uzaktan_kimliksiz_mi` → hasta bağını koparan kol yalnız bu kipte koşuyordu (CI eşi sunucu %99,98)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", False, raising=False)
     specs, satir, sahip = _oner_onayla_baslat(o, o.c, TUNEL)

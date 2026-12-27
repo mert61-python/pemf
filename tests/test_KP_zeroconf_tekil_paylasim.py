@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `utils/zeroconf_singleton.py` · sözleşmeler: süreç başına TEK paylaşılan Zeroconf, yalnız GERÇEK LAN IPv4'lerine açık bağlanma
+"""KP-1 · `network/zeroconf_singleton.py` · sözleşmeler: süreç başına TEK paylaşılan Zeroconf, yalnız GERÇEK LAN IPv4'lerine açık bağlanma
 (loopback / APIPA / 0.0.0.0 / IPv6 / yinelenen ayıklanır), bağlanamazsa güvenli varsayılana (InterfaceChoice.All) düşme, arayüz seti
 GENİŞLEYİNCE yeniden bağlanıp yayıncıları yeniden kaydetme (geri çağrılar kilit DIŞINDA — kilitlenme yok), yalnız DARALINCA Zeroconf'a
 dokunmama (saha 2026-08-29: hotspot gel-git'i mDNS kaydını 2-4 sn öldürüyordu), kapanışta kapatıp sıfırlama.
@@ -15,8 +15,8 @@ import threading
 from types import SimpleNamespace
 
 import ifaddr
+import pemf_backend.network.zeroconf_singleton as zs
 import pytest
-import utils.zeroconf_singleton as zs
 import zeroconf
 
 

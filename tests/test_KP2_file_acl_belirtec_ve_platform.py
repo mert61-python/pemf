@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""KP-2 · apps/backend/utils/file_acl.py · sözleşmeler: süreç belirteci açılamaz / bilgi boyutu boş / bilgi okunamaz / SID metne
+"""KP-2 · backend/server/src/pemf_backend/security/file_acl.py · sözleşmeler: süreç belirteci açılamaz / bilgi boyutu boş / bilgi okunamaz / SID metne
 çevrilemezse SID None — belirteç HER durumda kapatılır, ayrılmamış bellek serbest bırakılmaz · SID yoksa `keep_current_user`
 dizin kilidi UYGULANMAZ (False + uyarı, `icacls` hiç çağrılmaz) · SID okunursa dizin kilidi süreç ACE'iyle (`(OI)(CI)F`) tek
 `icacls` çağrısı · bilgisayar adı okunamaz / grup SID'i çözülemez / API yüklenemezse "bu makinenin yerel grubu" DEĞİL · Windows
@@ -17,7 +17,7 @@ import logging
 import sys
 
 import pytest
-from utils import file_acl as fa
+from pemf_backend.security import file_acl as fa
 
 
 class _Fn:

@@ -12,8 +12,8 @@ import pytest
 @pytest.fixture
 def analiz(tmp_path, monkeypatch):
     """İzole DB + içinde Türkçe karakterli, HETEROJEN detaylı bir AI analizi."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "ai_gecmis"
     kok.mkdir(parents=True, exist_ok=True)

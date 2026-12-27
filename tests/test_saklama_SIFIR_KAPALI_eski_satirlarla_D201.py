@@ -31,7 +31,7 @@ _ENV = (
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     for ad in _ENV:
@@ -109,9 +109,9 @@ def test_KRITIK_operatorun_SECTIGI_pii_suresi_SIFIR_cagiranin_365ini_EZER(db):
 
 
 def test_KRITIK_GERCEK_headless_bakim_turu_PEMF_RETAIN_SIFIR_hicbir_sey_silmez(db, monkeypatch):
-    """Üretimdeki asıl silici (`services/headless_db_maintenance`) ortamdaki `0`ı "adım kapalı" okumalı.
+    """Üretimdeki asıl silici (`maintenance/headless_db_maintenance`) ortamdaki `0`ı "adım kapalı" okumalı.
     MUTASYON: `_retain_days` 0'ı varsayılana çevirirse (`… or default`) → KIRMIZI."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     k = _eski_satirlar(db)
     for ad in _ENV:

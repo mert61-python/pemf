@@ -43,7 +43,7 @@ kararsızlıktan **çok daha ciddi** bir şey çıktı:
 dıştaki `except Exception` tarafından **yutuluyordu** → sonraki açılışta uygulama BOŞ bir
 veritabanı yaratır ve klinik hasta geçmişini **BOŞ** görür (veri `.plain.bak`ta durur).
 
-Düzeltme (`apps/backend/database/sqlcipher_util.py`): sınırlı yeniden-deneme (`_tasi_yeniden_dene`) +
+Düzeltme (`backend/server/src/pemf_backend/database/sqlcipher_util.py`): sınırlı yeniden-deneme (`_tasi_yeniden_dene`) +
 ikinci taşıma kalıcı olarak düşerse **orijinali geri koyma** + açılışta **yarım-göç
 toparlama** (`_yarim_goc_toparla`).
 Kapı: `tests/test_goc_yarim_kalirsa_db_kaybolmaz.py` (4 test, 3/3 mutasyon KIRMIZI).
@@ -77,7 +77,7 @@ def _sir_onbellegini_izole_et():
     dizinine taşınır → onların DÜZ-METİN patients.db'si şifreli sanılıp "file is not a database"
     ile patlar. Bu fixture olmadan bu dosya 12 ilgisiz testi düşürüyordu.
     """
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     sm._cache = None
     yield
@@ -85,7 +85,7 @@ def _sir_onbellegini_izole_et():
 
 
 def _db(app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(app_data)
 
@@ -95,7 +95,7 @@ def _duz_metin_klinik_kur(app_data, monkeypatch, hasta):
 
     Bayrak KAPALI + binding yok gibi → sahadaki eski launcher kurulumunun tam durumu.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
@@ -160,7 +160,7 @@ def test_KRITIK_korumasiz_duz_metin_ARTIK_diskte_KALMAZ(temp_app_data, monkeypat
     _yukselt(monkeypatch)
     _db(temp_app_data)
     # Y94: düz dönem yedek şifrelemesi açılıştan SONRA arka planda — disk taranmadan önce bitmesi beklenir (yoksa geçici dosya yarışı).
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     assert su.yedek_sifrelemesini_bekle(), "arka plan yedek şifrelemesi bitmedi"
 

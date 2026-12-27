@@ -58,7 +58,7 @@ def _gunluk_bakim_tek_tur(api):
 
 
 def _headless_tur(db):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     bakim = HeadlessDBMaintenance.__new__(HeadlessDBMaintenance)
     bakim.db = db

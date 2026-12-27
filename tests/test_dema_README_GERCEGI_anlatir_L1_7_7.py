@@ -61,7 +61,7 @@ def test_KRITIK_README_A37_etiketini_ve_urun_yolunu_anlatir():
     assert sunum and "`/simulator`" in sunum.group(1) and "api_server.py" in sunum.group(1), (
         "README 'Sunum' maddesi backend'in simülatörü hangi yoldan (`/simulator`, api_server.py) sunduğunu söylemiyor"
     )
-    kod = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    kod = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert re.search(r'app\.mount\("/simulator",', kod), (
         "README `/simulator` diyor ama backend o yolu bağlamıyor — belge ya da kod bayat"
     )

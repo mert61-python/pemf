@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """AYRICALIKLI UÇLAR — LAN MUAFİYETİ YOK (2026-08-09 üretim-hazırlık denetimi, ENGEL).
 
-ARIZA: `apps/backend/servers/auth.is_local_request` LAN'ı (10/8, 172.16/12, 192.168/16) auth-MUAF sayar ve
+ARIZA: `backend/server/src/pemf_backend/security/auth.is_local_request` LAN'ı (10/8, 172.16/12, 192.168/16) auth-MUAF sayar ve
 middleware bunu TÜM uçlara uygular. 2026-08-08'de eklenen uçlar niteliksel olarak farklıydı:
   • /api/data/export      → TÜM hasta+seans+AI geçmişini ÇAĞIRANIN parolasıyla tek dosyada verir
   • /api/ai/log/delete_all → VACUUM'lu, geri dönülemez siler
@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def app():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server.app
 
@@ -41,10 +41,12 @@ def _operator_birakmaz():
     yield
     import sys
 
-    adb = getattr(sys.modules.get("database.auth_db"), "_auth_db", None)  # tekil yoksa kurulmaz (yan etki yok)
+    adb = getattr(
+        sys.modules.get("pemf_backend.security.auth_db"), "_auth_db", None
+    )  # tekil yoksa kurulmaz (yan etki yok)
     if adb is None:
         return
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     adb.remove_operator("a@x.com")
     operator_tokens.iptal_email("a@x.com")
@@ -79,7 +81,7 @@ def test_loopback_gecer(app, yol, govde):
 @pytest.mark.parametrize("yol,govde", AYRICALIKLI)
 def test_LAN_gecerli_token_ile_gecer(app, yol, govde, monkeypatch):
     """Eşleştirilmiş mobil uygulama LAN'da token taşır → meşru kullanım KIRILMAMALI."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "DOGRU-TOKEN")
     r = _lan(app).post(yol, json=govde, headers={"X-API-Key": "DOGRU-TOKEN"})
@@ -88,7 +90,7 @@ def test_LAN_gecerli_token_ile_gecer(app, yol, govde, monkeypatch):
 
 @pytest.mark.parametrize("yol,govde", AYRICALIKLI)
 def test_LAN_yanlis_token_REDDEDILIR(app, yol, govde, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "DOGRU-TOKEN")
     r = _lan(app).post(yol, json=govde, headers={"X-API-Key": "YANLIS"})
@@ -104,7 +106,7 @@ def test_KRITIK_tunel_istegi_loopback_SAYILMAZ(app):
 
 def test_bearer_basligi_da_kabul_edilir(app, monkeypatch):
     """Mobil istemci bazı yollarda Authorization: Bearer kullanır."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "T")
     r = _lan(app).post("/api/ai/log/delete", json={"id": 1}, headers={"Authorization": "Bearer T"})
@@ -112,7 +114,7 @@ def test_bearer_basligi_da_kabul_edilir(app, monkeypatch):
 
 
 def test_sorgu_parametresi_token_da_kabul_edilir(app, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "T")
     r = _lan(app).post("/api/ai/log/delete?token=T", json={"id": 1})
@@ -164,7 +166,7 @@ def test_KRITIK_UZAK_istemci_PII_okuyamaz(app, yol, monkeypatch):
     # ⚠️ `require_auth()` degeri MODUL DUZEYINDE onbellege alinir (`auth._require`), ilk
     # cagrida okunur. Yalniz `setenv` etkisizdir — onbellek sifirlanmali ki GERCEK kod
     # yolu (env okuma) calissin.
-    from servers import auth as _auth
+    from pemf_backend.security import auth as _auth
 
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
     monkeypatch.setattr(_auth, "_require", None)
@@ -179,13 +181,13 @@ def test_LAN_okumasi_KORUNUR_karsit_kanit(app, monkeypatch):
     """⚠️ LE1 (istem 68 · sahip Y329 — A-01 / A-02 / Y206 DEĞİŞTİ): auth AÇIKKEN klinik ağındaki EŞLEŞTİRİLMEMİŞ cihaz PII okuyamaz
     (401 + `kod: eslestirilmemis`); EŞLEŞTİRİLMİŞ cihaz (kod takasıyla aldığı cihaza özel anahtar) okur — mobil uygulama ve web
     arayüzü bir kez eşleştirilince kırılmaz. Eski karşı-kanıt ("LAN anahtarsız okur") kararın kendisiyle birlikte ters döndü."""
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     anahtar, _ = eslesme.eslestir("test-telefon")
     # ⚠️ `require_auth()` degeri MODUL DUZEYINDE onbellege alinir (`auth._require`), ilk
     # cagrida okunur. Yalniz `setenv` etkisizdir — onbellek sifirlanmali ki GERCEK kod
     # yolu (env okuma) calissin.
-    from servers import auth as _auth
+    from pemf_backend.security import auth as _auth
 
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
     monkeypatch.setattr(_auth, "_require", None)
@@ -203,7 +205,7 @@ def test_LOOPBACK_okumasi_KORUNUR_karsit_kanit(app, monkeypatch):
     # ⚠️ `require_auth()` degeri MODUL DUZEYINDE onbellege alinir (`auth._require`), ilk
     # cagrida okunur. Yalniz `setenv` etkisizdir — onbellek sifirlanmali ki GERCEK kod
     # yolu (env okuma) calissin.
-    from servers import auth as _auth
+    from pemf_backend.security import auth as _auth
 
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
     monkeypatch.setattr(_auth, "_require", None)

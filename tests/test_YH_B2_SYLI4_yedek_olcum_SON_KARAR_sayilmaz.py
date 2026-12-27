@@ -19,9 +19,9 @@ from __future__ import annotations
 import logging
 import time
 
-import backend_service as bs
+import pemf_backend.backend_service as bs
 import pytest
-from utils import stm32_kimlik
+from pemf_backend.device import stm32_kimlik
 
 from pemf_testkit.ortak.firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import BANNER_FMT, zincir  # noqa: F401 — fikstür
 
@@ -99,7 +99,7 @@ def test_KARSIT_SYLI4_dogrudan_GERCEK_karar_yedek_DEGIL_ve_baslangicta_alan_fals
 
 def test_KRITIK_SYLI4_saglik_ucu_yedekOlcum_alanini_TASIR(zincir, bayraksiz):
     """Başlatıcının okuduğu yer `/api/health` → `firmwareGuncelleme` (system_router `_firmware_guncelleme_durumu`)."""
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     bs._donanim_guncellemesi_safe(_Cekirdek(bagli=False), _LOG, yalniz_olcum=True)
     fg = sr._firmware_guncelleme_durumu()

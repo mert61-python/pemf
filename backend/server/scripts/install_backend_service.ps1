@@ -49,8 +49,8 @@ Write-Host ""
 $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 # C5: depoda betik backend\server\scripts altında (kök üç üst dizin); başka yere kopyalanmışsa eski kural (bir üst dizin).
 $GuiRoot     = if ($ScriptDir -match '[\\/]backend[\\/]server[\\/]scripts$') { Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $ScriptDir)) } else { Split-Path -Parent $ScriptDir }
-# ⚠️ 2026-09-19: giris noktasi apps\backend altina tasindi (klasor duzeni F-E).
-$BackendFile = "$GuiRoot\apps\backend\backend_service.py"
+# ⚠️ 2026-09-19: giris noktasi backend\server\src\pemf_backend altina tasindi (klasor duzeni F-E).
+$BackendFile = "$GuiRoot\backend\server\src\pemf_backend\backend_service.py"
 # C1 (B §d-13): ölü `C:\PEMF_BUILD\dist\…` adayı kaldırıldı (derleme yalnız -BuildRoot C:\PEMF_BUILD verilirse oraya yazar — D6.62).
 $ExePath     = @("$GuiRoot\PEMF_BUILD\dist\PEMF_Backend\PEMF_Backend.exe", "$GuiRoot\dist\PEMF_Backend\PEMF_Backend.exe") |
                Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -300,7 +300,7 @@ if (Test-Path $ExePath) {
         pause; exit 1
     }
     if (-not (Test-Path $BackendFile)) {
-        Write-Status "HATA: apps/backend/backend_service.py bulunamadı: $BackendFile" "Red"
+        Write-Status "HATA: backend/server/src/pemf_backend/backend_service.py bulunamadı: $BackendFile" "Red"
         pause; exit 1
     }
     $SvcBinary       = $foundPython.Source

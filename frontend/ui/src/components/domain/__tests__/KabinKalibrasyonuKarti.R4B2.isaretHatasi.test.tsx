@@ -26,7 +26,7 @@ const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (
 import { colors } from "@/theme/tokens";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const SUNUCU_TR = require("../../../../../../apps/backend/i18n/tr.json");
+const SUNUCU_TR = require("../../../../../../backend/server/src/pemf_backend/i18n/tr.json");
 const HATA: string = SUNUCU_TR.ai.kalibrasyon.isaret.neden.hata;
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 4.1, zaman: "2026-12-18T10:00:00+0300", sonOynama: null };

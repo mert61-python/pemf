@@ -15,7 +15,7 @@ import urllib.request
 import urllib.response
 
 import pytest
-from servers import tunnel_manager as tm
+from pemf_backend.network import tunnel_manager as tm
 
 
 class _Akis:
@@ -186,7 +186,7 @@ def ortam(monkeypatch, tmp_path):
     monkeypatch.setattr(urllib.request, "urlopen", uo)
     monkeypatch.setattr(socket, "create_connection", soket)
     monkeypatch.setattr(tm, "_BIN_DIR", tmp_path / "onbellek")
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     sirlar: dict = {}
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: sirlar.get(ad, ""))

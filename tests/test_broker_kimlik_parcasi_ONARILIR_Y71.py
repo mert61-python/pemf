@@ -8,7 +8,7 @@ geçerli kalır; okunamayan depo EZİLMEZ.
 Açılışta parça yeniden kurulmuyordu → broker ANONİM açılıyor (sahte ack E-stop onayını taklit edebilir — D-2.1), ESP'ler
 kimlikle bağlanmaya çalışıyor; tek çare elle `--mqtt-kimlik hazirla` + yeniden başlatma.
 
-KAPI: GERÇEK `MosquittoSupervisor.start()` (izleme döngüsü dahil) + GERÇEK `utils.mqtt_kimlik`; sahte olan yalnız broker
+KAPI: GERÇEK `MosquittoSupervisor.start()` (izleme döngüsü dahil) + GERÇEK `pemf_backend.network.mqtt_kimlik`; sahte olan yalnız broker
 ikilisi (boş dosya + taban yapılandırma), süreç başlatma (`subprocess.Popen` kayıtçısı — gerçek mosquitto ÇALIŞMAZ), port
 durumu ve süreç listesi. Ağa çıkılmaz.
 """
@@ -28,7 +28,7 @@ import pytest
 def test_KRITIK_surec_yollari_GERCEK_Windows_APIsiyle_kendi_surecini_YOLUYLA_bulur():
     """Aparatın sahtelediği `_surec_yollari`nın kendisi: GERÇEK ctypes çağrısı test sürecini doğru ikili yoluyla bulmalı —
     yoksa sahada "kendi broker'ımız" hiç tanınmaz (yeniden başlatma sessizce olmaz)."""
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     bulunan = dict(hs._surec_yollari(Path(sys.executable).name))
     assert os.getpid() in bulunan, f"test süreci listede yok: {sorted(bulunan)[:10]}"
@@ -43,8 +43,8 @@ class _Olaylar:
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from services import headless_services as hs
-    from utils import mqtt_kimlik
+    from pemf_backend.network import headless_services as hs
+    from pemf_backend.network import mqtt_kimlik
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "yerel"))  # D3I-A2.9: broker çalışma kopyası hesaba özel kökte
@@ -278,7 +278,7 @@ def test_KRITIK_H71_servis_pid_GERCEK_sc_queryex_ile_okunur():
     """Aparatın sahtelediği `_servis_pid`'in kendisi: GERÇEK `sc queryex` çıktısı (Türkçe Windows'ta da etiketler İngilizce)
     çalışan bir servisin PID'ini vermeli (her zaman çalışan RpcSs — svchost.exe içinde); olmayan servis → None. Okunamazsa
     servis süreci "kendi broker" sanılıp sonlandırılabilirdi. Salt-okur: hiçbir servis başlatılmaz/durdurulmaz."""
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     sup = hs.MosquittoSupervisor(
         port=18831, interval_seconds=60, ensure_running=False, start_mdns=False, event_bus=_Olaylar()

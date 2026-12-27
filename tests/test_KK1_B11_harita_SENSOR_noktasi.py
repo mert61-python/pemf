@@ -17,7 +17,7 @@ BOBIN = {1: {"freq": 100.0, "duty": 0.5, "phase": 0.0}}
 
 
 def _ca():
-    from servers import canli_alan
+    from pemf_backend.field import canli_alan
 
     return canli_alan
 
@@ -108,8 +108,8 @@ def test_alt_surec_istegi_NOKTA_yalniz_verildiginde():
 
 
 def test_KRITIK_hesapci_NOKTA_degeri_seans_detayinin_fizigiyle_AYNI_ve_onbellekli(monkeypatch):
-    from servers import canli_alan_hesapci as h
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.field import canli_alan_hesapci as h
 
     from pemf_testkit import canli_alan_aparati as ap
 
@@ -144,8 +144,8 @@ def test_KRITIK_hesapci_NOKTA_degeri_seans_detayinin_fizigiyle_AYNI_ve_onbellekl
 
 
 def test_seans_sensor_konumu_SAGLAYICI_kollari(monkeypatch):
-    from servers import api_server as apis
-    from servers import sensor_konumu as sk
+    from pemf_backend.api import api_server as apis
+    from pemf_backend.cabin import sensor_konumu as sk
 
     satirlar = {"v": []}
 

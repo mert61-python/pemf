@@ -23,7 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // SÖZLEŞMEYE UYUM (TA T1 · Y292-1 — sahip (a)'yı seçti): yayınlanan Mesafeli Satış / İptal-İade metinleri "iptal,
     // içinde bulunulan (bedeli tahsil edilmiş) dönemin SONUNDA geçerli olur; bu dönem sonuna kadar erişim devam eder" der
     // (Legal.tsx). tier KORUNUR, yenileme durur (status='canceled') ve ödenmiş dönemin sonu `current_period_end`e yazılır;
-    // hakkı okuyan iki katman (`servers/entitlement.py`, `frontend/ui/src/config/entitlement.ts`) `canceled` / `past_due`
+    // hakkı okuyan iki katman (`security/entitlement.py`, `frontend/ui/src/config/entitlement.ts`) `canceled` / `past_due`
     // satırında `şimdi < current_period_end` iken erişimi SÜRDÜRÜR, sonra keser (NULL → keser). Dönem sonu iptal SONRASI
     // abonelik yeniden okunarak bulunur (son ödenmiş siparişin endPeriod'u); okunamazsa alan YAZILMAZ — callback /
     // webhook'un daha önce yazdığı değer korunur (upsert merge-duplicates). Okuma hatası iptali BOZMAZ (iyzico'da iptal oldu).

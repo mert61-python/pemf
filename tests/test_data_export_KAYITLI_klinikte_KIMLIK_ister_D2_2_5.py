@@ -28,8 +28,8 @@ LAN = ("192.168.1.95", 53395)
 
 @pytest.fixture
 def cihaz(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import auth, operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth, operator_tokens
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "CIHAZ-TOKEN")
     monkeypatch.setattr(auth, "get_api_token", lambda: "CIHAZ-TOKEN")
@@ -59,7 +59,7 @@ def _kayit(app) -> str:
 
 def _lan_tokeni(app) -> str:
     """LE1 (Y329): LAN cihazı anahtarı YALNIZ eşleştirmeyle alır (`/api/auth/token` LAN'a 403) → eşleştirilmiş cihaz anahtarı."""
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     (t,) = istekler(app, [("GET", "/api/auth/token", None, None)], client=LAN)
     assert t.status_code == 403 and t.json().get("kod") == "eslestirilmemis", (
@@ -87,7 +87,7 @@ def test_KRITIK_D2_2_5_kayitli_operatorlu_klinikte_KIMLIKSIZ_tum_klinik_paketi_V
     g = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
     hasta = 0
     if r.status_code == 200 and g.get("data_b64"):
-        from utils.data_export import decrypt_bundle
+        from pemf_backend.maintenance.data_export import decrypt_bundle
 
         hasta = len(decrypt_bundle(base64.b64decode(g["data_b64"]), "SALDIRGAN-parolasi-d225").get("patient_db") or [])
     assert r.status_code == 428 and "data_b64" not in g, (
@@ -106,7 +106,7 @@ def test_KARSIT_D2_2_5_KIMLIKLI_hekim_LANdan_tum_klinigi_alir_A01_A28(cihaz):
         client=LAN,
     )
     assert r.status_code == 200, r.text[:300]
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     paket = decrypt_bundle(base64.b64decode(r.json()["data_b64"]), PAROLA)
     assert len(paket["patient_db"]) == 3 and len(paket["treatment_sessions"]) == 3, (

@@ -65,8 +65,8 @@ def _ack_satiri(paket: bytes) -> str:
 
 
 def _cekirdek(bus):
-    import headless_core as hcm
-    from utils.simple_signal import SimpleSignal
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.common.simple_signal import SimpleSignal
 
     core = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     core.logger = logging.getLogger("test-d174")
@@ -83,9 +83,9 @@ def _cekirdek(bus):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    import event_bus as eb
-    from servers import api_server as api
-    from servers import live_state as ls
+    import pemf_backend.event_bus as eb
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -166,7 +166,7 @@ def test_KRITIK_kopus_sonrasi_watchdog_satiri_baslatma_kapisini_ACMAZ(ortam):
 
 
 def test_KRITIK_basarisiz_el_sikismada_okunan_satir_kapiyi_ACMAZ(ortam):
-    from utils.stm32_transport import Stm32PortCandidate, Stm32SerialTransport
+    from pemf_backend.device.stm32_transport import Stm32PortCandidate, Stm32SerialTransport
 
     o = ortam
     satirlar = [(_firmware_satiri("Watchdog Timeout") + "\r\n").encode("utf-8")]
@@ -224,7 +224,7 @@ def test_KARSIT_kacirilan_baglanti_olayi_GERCEK_ACK_ile_iyilesir(ortam):
     işleyicileri kaydolmadan yayınlandı (kaçtı). Eskiden her STM_OK canlı durumu 'online' yapıp bunu örtüyordu;
     düzeltmeden sonra GERÇEK ACK, çekirdeğin bağlantı gerçeğinden iyileştirmeli — yoksa çalışan kart kalıcı 'warning'de
     kalır ve her START reddedilir."""
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     o = ortam
     with o.core._stm_state_lock:
@@ -242,7 +242,7 @@ def test_KRITIK_ACK_islenirken_araya_KOPUS_girerse_canli_durum_online_OLMAZ(orta
     yok, olay yok) durumu hiç düzeltmez, kart takılana dek kart yokken START kabul edilirdi.
     Yarış penceresi GERÇEK koddan üretilir: kopuş, `_handle_stm_line`'ın iki adımı arasında çağrılan `_parse_stm_ok`a
     enjekte edilir."""
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     o = ortam
     o.core._set_stm_connected(True)

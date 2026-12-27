@@ -52,7 +52,7 @@ def _dist_kaynagi():
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 

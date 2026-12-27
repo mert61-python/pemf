@@ -17,7 +17,7 @@ def client():
     """⚠️ 2026-08-09: kayıt/çıkarma uçları artık AYRICALIKLI (loopback veya token) — LAN muafiyeti
     yok. TestClient'ın varsayılan `testclient` host'u IP bile değil, fail-closed reddedilir.
     Masaüstü client'ın GERÇEK adresini kullan; LAN reddi `test_privileged_endpoints.py`'de."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
 

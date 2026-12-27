@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D2-2.3 (2-D incelemesi A2) — `tools/kurtarma.py --hesap-yedegi` DÜZ yedek dalı çıktıya YARIM `auth_users.db` bırakmaz.
+"""D2-2.3 (2-D incelemesi A2) — `backend/server/src/pemf_backend/kurtarma.py --hesap-yedegi` DÜZ yedek dalı çıktıya YARIM `auth_users.db` bırakmaz.
 
 ÖLÇÜLEN KUSUR: şifresiz hesap yedeği `shutil.copy2(yedek, cikti)` ile DOĞRUDAN çıktıya (veri dizinindeki `auth_users.db`) kopyalanıyor.
 Disk dolunca (gerçek biçim: hedefe bir kısmı yazılır, sonra ENOSPC) [ÖLÇTÜM sonda k2_kurtarma]:
@@ -25,9 +25,9 @@ EPOSTA, PIN = "dr.d223@klinik.invalid", "112233"
 
 @pytest.fixture
 def duz_yedek(tmp_path, monkeypatch):
-    from database.auth_db import AuthDB
-    from database.yedek_dosyasi import duz_dbyi_yedekle
-    from utils import file_acl
+    from pemf_backend.database.yedek_dosyasi import duz_dbyi_yedekle
+    from pemf_backend.security import file_acl
+    from pemf_backend.security.auth_db import AuthDB
 
     monkeypatch.setattr(file_acl, "lock_down_file", lambda *a, **k: False)
     eski = tmp_path / "eski_makine"
@@ -41,7 +41,7 @@ def duz_yedek(tmp_path, monkeypatch):
 
 
 def _kos(yedek, cikti):
-    from tools import kurtarma
+    from pemf_backend import kurtarma
 
     try:
         return kurtarma.main(["--hesap-yedegi", str(yedek), "--cikti", str(cikti)])
@@ -52,7 +52,7 @@ def _kos(yedek, cikti):
 def test_KRITIK_D2_2_3_duz_hesap_yedegi_kopyasi_disk_DOLUNCA_yarim_auth_users_db_KALMAZ_ve_yeniden_deneme_CALISIR(
     duz_yedek, tmp_path, monkeypatch
 ):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     veri = tmp_path / "yeni_makine" / "PEMF_GUI"
     veri.mkdir(parents=True)
@@ -79,7 +79,7 @@ def test_KRITIK_D2_2_3_duz_hesap_yedegi_kopyasi_disk_DOLUNCA_yarim_auth_users_db
 
 
 def test_KARSIT_D2_2_3_duz_dal_saglam_diskte_bugunku_gibi_kopyalar_ve_var_olan_ciktiya_DOKUNMAZ(duz_yedek, tmp_path):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     veri = tmp_path / "y" / "PEMF_GUI"
     veri.mkdir(parents=True)

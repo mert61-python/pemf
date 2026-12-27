@@ -10,7 +10,7 @@ SÖZLEŞME: 429 iletisi İKİ gerçek nedeni de söyler (model hazırlanıyor YA
 
 from __future__ import annotations
 
-from utils import ceviri
+from pemf_backend.common import ceviri
 
 
 def test_KRITIK_mesgul_iletisi_model_hazirlaniyor_nedenini_de_soyler_TR():

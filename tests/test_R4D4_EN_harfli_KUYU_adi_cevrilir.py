@@ -16,7 +16,8 @@ from pemf_testkit import i18n_yardimci as iy
 
 
 def _mod(dil: str, mod: str):
-    from utils import ceviri, seans_durum
+    from pemf_backend.common import ceviri
+    from pemf_backend.session import seans_durum
 
     j = ceviri.istek_dili_var.set(dil)
     try:

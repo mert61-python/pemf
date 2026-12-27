@@ -2,11 +2,11 @@
 """BETİKLER AÇILIYOR MU — taşıma artığı `ModuleNotFoundError`. (Docker COPY bölümü Y344 ile emekli — Docker dağıtımı kaldırıldı.)
 
 🔴 ÖLÇÜLEN DURUM (2026-09-21, sahip isteği "bütün modülleri kontrol et"):
-F4 taşıması (`apps/backend/`) import köklerini kaydırdı ve ÜÇ giriş betiği ÖLMÜŞTÜ —
+F4 taşıması (`backend/server/src/pemf_backend/`) import köklerini kaydırdı ve ÜÇ giriş betiği ÖLMÜŞTÜ —
 açılışta `ModuleNotFoundError: No module named 'utils'`:
 
   · `tools/dev/stm_firmware_kimligi.py`  ⚠️ ürünün KENDİ hata mesajının operatöre önerdiği
-    tanılama betiği (`utils/stm32_kimlik.uyum_denetle`: *"Dogrulama: python
+    tanılama betiği (`device/stm32_kimlik.uyum_denetle`: *"Dogrulama: python
     tools/dev/stm_firmware_kimligi.py"*) — firmware uyumsuzluğunda operatör ÇALIŞMAYAN bir
     komuta yönlendiriliyordu
   · `tools/build/source_crypto.py` · `tools/build/encrypt_sources.py` (kod şifreleme zinciri)
@@ -32,12 +32,16 @@ import sys
 from pathlib import Path
 
 import pytest
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit import TESTKIT_YOLU
 
 KOK = kaynak_kokunu_bul(__file__)
-BETIK_DIZINLERI = ("tools/",)  # C5: eski scripts/ + build_tools/ + i18n/ onun altında
+BETIK_DIZINLERI = (
+    "tools/",
+    "backend/server/src/pemf_backend/kurtarma",
+    "backend/server/src/pemf_backend/destek_paketi",
+)  # C5: eski scripts/ + build_tools/ + i18n/ onun altında
 KOSUCU = TESTKIT_YOLU / "pemf_testkit" / "onsoz_kosucu.py"
 
 #: MUAFİYET — (dosya, modül): GEREKÇE. ⚠️ Kaba dizin muafiyeti YASAK; dosya+modül çifti.
@@ -47,19 +51,19 @@ MUAF: dict[tuple[str, str], str] = {}
 #: D0Ö.19 ek-2 (tur 5): her BETIK_DIZINLERI dizininden en az bir çift + `ai_hub` — yalnız tools/dev ve
 #: utils/database pinliyken ai_hub ya da tools/ taşınınca küme sessizce düşer, nöbetçi yeşil kalırdı.
 NOBETCI_CIFTLER = {
-    ("tools/dev/hasta_anahtari_emanet.py", "utils"),
-    ("tools/dev/vault_emanet.py", "database"),
-    ("tools/dev/xai_batch_rapor.py", "utils"),
-    ("tools/dev/soak_http_ws.py", "utils"),
+    ("tools/dev/hasta_anahtari_emanet.py", "pemf_backend"),
+    ("tools/dev/vault_emanet.py", "pemf_backend"),
+    ("tools/dev/xai_batch_rapor.py", "pemf_backend"),
+    ("tools/dev/soak_http_ws.py", "pemf_backend"),
     ("tools/dev/xai_batch_rapor.py", "ai_hub"),
-    ("tools/kurtarma.py", "utils"),
-    ("tools/build/source_crypto.py", "utils"),
-    # D0Ö.19 ek-3 (tur 6): `from utils import secrets_manager` — `ad` artık alt modül olarak aranıyor.
-    ("tools/dev/hasta_anahtari_emanet.py", "utils.secrets_manager"),
-    ("tools/kurtarma.py", "utils.secrets_manager"),
+    ("backend/server/src/pemf_backend/kurtarma.py", "pemf_backend"),
+    ("tools/build/source_crypto.py", "pemf_backend"),
+    # D0Ö.19 ek-3 (tur 6): `from pemf_backend.security import secrets_manager` — `ad` artık alt modül olarak aranıyor.
+    ("tools/dev/hasta_anahtari_emanet.py", "pemf_backend.security.secrets_manager"),
+    ("backend/server/src/pemf_backend/kurtarma.py", "pemf_backend.security.secrets_manager"),
 }
 #: Betiklerin fonksiyon içinde import ettiği birinci-taraf kök adlar — kümede OLMALI (klasör taşıma nöbetçisi).
-NOBETCI_KUME = {"utils", "database", "ai_hub", "tools"}
+NOBETCI_KUME = {"pemf_backend", "ai_hub", "tools"}
 
 
 def _takipli(desenler: list[str]) -> list[str]:
@@ -142,11 +146,11 @@ def test_KARSIT_KANIT_D5_55_ilk_taraf_import_hatasindan_dogan_SystemExit_RAPORLA
 
 
 def test_KARSIT_KANIT_kosucu_YOLU_DARALTIYOR(tmp_path):
-    """`apps/backend` yolu BIRAKILIRSA ölü betik sağlam görünür — daraltma ŞART."""
-    (tmp_path / "backend_isteyen.py").write_text("import utils.path_utils\n", encoding="utf-8")
+    """`backend/server/src/pemf_backend` yolu BIRAKILIRSA ölü betik sağlam görünür — daraltma ŞART."""
+    (tmp_path / "backend_isteyen.py").write_text("import pemf_backend.common.path_utils\n", encoding="utf-8")
     sonuc = _onsozleri_kostur(["backend_isteyen.py"], kok=tmp_path)
     assert sonuc and sonuc[0][0] == "backend_isteyen.py", (
-        "test süreci `conftest` yüzünden `apps/backend`i taşıyor; koşucu yolu daraltmazsa "
+        "test süreci `conftest` yüzünden `backend/server/src/pemf_backend`i taşıyor; koşucu yolu daraltmazsa "
         "ölü betikler ÇÖZÜLÜR görünür ve kapı hiçbir şey ölçmez."
     )
 
@@ -175,11 +179,11 @@ def _muaf_mi(rel: str, hata: str) -> bool:
 def test_KARSIT_KANIT_kosucu_FONKSIYON_ICI_olu_importu_GORUYOR(tmp_path):
     """D0Ö.19: fonksiyon/try İÇİNDEKİ birinci-taraf import — gövde koşturulmadan — görülmeli.
 
-    Pozitif (yol kurmadan `apps/backend` paketini fonksiyonda import eden) VE negatif (yolu önsözde
+    Pozitif (yol kurmadan `backend/server/src/pemf_backend` paketini fonksiyonda import eden) VE negatif (yolu önsözde
     kuran; `try` içinde BİLEREK eksik üçüncü-taraf; aynı dizindeki kardeş modül) örneklerle.
     """
-    (tmp_path / "apps" / "backend" / "arka").mkdir(parents=True)
-    (tmp_path / "apps" / "backend" / "arka" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "backend" / "server" / "src" / "arka").mkdir(parents=True)
+    (tmp_path / "backend" / "server" / "src" / "arka" / "__init__.py").write_text("", encoding="utf-8")
     (tmp_path / "kardes.py").write_text("X = 1\n", encoding="utf-8")
     (tmp_path / "olu_ic.py").write_text(
         "import json\n\n\ndef f():\n    try:\n        from arka import x\n    except Exception:\n        pass\n",
@@ -187,7 +191,7 @@ def test_KARSIT_KANIT_kosucu_FONKSIYON_ICI_olu_importu_GORUYOR(tmp_path):
     )
     (tmp_path / "saglam_ic.py").write_text(
         "import sys\nfrom pathlib import Path\n\n"
-        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'apps' / 'backend'))\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'backend' / 'server' / 'src'))\n"
         "import json\n\n\ndef f():\n    import arka\n    import kardes\n"
         "    try:\n        import kesinlikle_olmayan_ucuncu_taraf_xyz\n    except ImportError:\n        pass\n",
         encoding="utf-8",
@@ -198,8 +202,8 @@ def test_KARSIT_KANIT_kosucu_FONKSIYON_ICI_olu_importu_GORUYOR(tmp_path):
         "import sys\nfrom pathlib import Path\n\n"
         "KOK = Path(__file__).resolve().parent\n"
         "(KOK / 'YAN_ETKI_KOSTU.txt').write_text('x')\n"
-        "if str(KOK / 'apps' / 'backend') not in sys.path:\n"
-        "    sys.path.insert(0, str(KOK / 'apps' / 'backend'))\n\n\n"
+        "if str(KOK / 'backend' / 'server' / 'src') not in sys.path:\n"
+        "    sys.path.insert(0, str(KOK / 'backend' / 'server' / 'src'))\n\n\n"
         "def f():\n    import arka\n",
         encoding="utf-8",
     )
@@ -243,7 +247,7 @@ def test_KARSIT_KANIT_kosucu_KOK_BULUNAMAYINCA_KIRMIZI(tmp_path):
 
 
 def test_KARSIT_KANIT_kosucu_GOLGE_BAYAT_KOPYA_ve_AD_ALANI_KIRMIZI(tmp_path):
-    """D0Ö.19 ek: çözüm deponun KANONİK konumuna (`kok/<ad>`, `kok/apps/backend/<ad>`) düşmeli.
+    """D0Ö.19 ek: çözüm deponun KANONİK konumuna (`kok/<ad>`, `kok/backend/server/src/pemf_backend/<ad>`) düşmeli.
 
     · depo DIŞI gölge (bu makinede gerçek: site-packages'taki ultralytics `tests`'i),
     · depo içinde BAYAT kopya (`tools/dev/arka/` — betik dizini yolda olduğu için önce o bulunur),
@@ -251,13 +255,13 @@ def test_KARSIT_KANIT_kosucu_GOLGE_BAYAT_KOPYA_ve_AD_ALANI_KIRMIZI(tmp_path):
     üçü de KIRMIZI olmalı. Kanonik çözüm (yolu doğru kuran betik) yeşil kalmalı.
     """
     kok = tmp_path / "depo"
-    (kok / "apps" / "backend" / "arka").mkdir(parents=True)
-    (kok / "apps" / "backend" / "arka" / "__init__.py").write_text("", encoding="utf-8")
+    (kok / "backend" / "server" / "src" / "arka").mkdir(parents=True)
+    (kok / "backend" / "server" / "src" / "arka" / "__init__.py").write_text("", encoding="utf-8")
     golge = tmp_path / "golge_site" / "arka"
     golge.mkdir(parents=True)
     (golge / "__init__.py").write_text("", encoding="utf-8")
     (kok / "golgeli.py").write_text(
-        f"import sys\nsys.path.insert(0, {str(golge.parent)!r})\nimport json\n\n\ndef f():\n    import arka\n",
+        f"import sys\nsys.path.insert(0, {str(golge.parent)!r})\nimport json\n\n\ndef f():\n    import arka.parent\n",
         encoding="utf-8",
     )
     (kok / "tools" / "dev" / "arka").mkdir(parents=True)
@@ -268,7 +272,7 @@ def test_KARSIT_KANIT_kosucu_GOLGE_BAYAT_KOPYA_ve_AD_ALANI_KIRMIZI(tmp_path):
     (kok / "ad_alani.py").write_text("import json\n\n\ndef f():\n    from arka import parca\n", encoding="utf-8")
     (kok / "kanonik.py").write_text(
         "import sys\nfrom pathlib import Path\n\n"
-        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'apps' / 'backend'))\nimport json\n\n\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'backend' / 'server' / 'src'))\nimport json\n\n\n"
         "def f():\n    import arka\n",
         encoding="utf-8",
     )
@@ -308,13 +312,13 @@ def test_KARSIT_KANIT_kosucu_UCUNCU_TARAF_RuntimeError_betik_KUSURU_sayilmaz(tmp
 def test_KARSIT_KANIT_kosucu_ALT_MODUL_HARFE_DUYARLI(tmp_path):
     """D0Ö.19 ek-2 (tur 5): import harfe DUYARLIDIR (Windows'ta da, PYTHONCASEOK yokken); `is_file()` NTFS'te
     duyarsız olduğu için harfi yanlış noktalı import Windows'ta YEŞİL kalıyordu (Linux CI yakalardı)."""
-    arka = tmp_path / "apps" / "backend" / "arka"
+    arka = tmp_path / "backend" / "server" / "src" / "arka"
     arka.mkdir(parents=True)
     (arka / "__init__.py").write_text("", encoding="utf-8")
     (arka / "Buyuk.py").write_text("X = 1\n", encoding="utf-8")
     onsoz = (
         "import sys\nfrom pathlib import Path\n\n"
-        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'apps' / 'backend'))\nimport json\n\n\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'backend' / 'server' / 'src'))\nimport json\n\n\n"
     )
     (tmp_path / "harf_yanlis.py").write_text(onsoz + "def f():\n    import arka.buyuk\n", encoding="utf-8")
     (tmp_path / "harf_dogru.py").write_text(onsoz + "def f():\n    import arka.Buyuk\n", encoding="utf-8")
@@ -324,9 +328,9 @@ def test_KARSIT_KANIT_kosucu_ALT_MODUL_HARFE_DUYARLI(tmp_path):
 
 
 def test_KARSIT_KANIT_kosucu_ALT_MODUL_tasininca_KIRMIZI(tmp_path):
-    """D0Ö.20 ek (tur 4): yalnız ÜST paket çözülüyordu — `utils.file_acl` taşınsa ya da silinse kapı
+    """D0Ö.20 ek (tur 4): yalnız ÜST paket çözülüyordu — `pemf_backend.security.file_acl` taşınsa ya da silinse kapı
     YEŞİL kalırdı (`utils` hâlâ çözülüyor). Noktalı adın her parçası paket konumlarında aranır."""
-    arka = tmp_path / "apps" / "backend" / "arka"
+    arka = tmp_path / "backend" / "server" / "src" / "arka"
     (arka / "alt").mkdir(parents=True)
     (arka / "__init__.py").write_text("", encoding="utf-8")
     (arka / "var.py").write_text("X = 1\n", encoding="utf-8")
@@ -334,7 +338,7 @@ def test_KARSIT_KANIT_kosucu_ALT_MODUL_tasininca_KIRMIZI(tmp_path):
     (arka / "alt" / "derin.py").write_text("X = 1\n", encoding="utf-8")
     onsoz = (
         "import sys\nfrom pathlib import Path\n\n"
-        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'apps' / 'backend'))\nimport json\n\n\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'backend' / 'server' / 'src'))\nimport json\n\n\n"
     )
     govdeler = {
         "tasinmis.py": "def f():\n    from arka.olmayan import x\n",
@@ -353,11 +357,11 @@ def test_KARSIT_KANIT_kosucu_ALT_MODUL_tasininca_KIRMIZI(tmp_path):
 
 
 def test_KARSIT_KANIT_kosucu_FROM_PAKET_import_ALT_MODUL_tasininca_KIRMIZI(tmp_path):
-    """D0Ö.19 ek-3 (tur 6): `from paket import ad`daki `ad` hiç denetlenmiyordu — `utils/secrets_manager.py`
-    taşınsa `from utils import secrets_manager` (emanet, kurtarma) YEŞİL kalırdı. `__init__`i ad BAĞLAMAYAN
+    """D0Ö.19 ek-3 (tur 6): `from paket import ad`daki `ad` hiç denetlenmiyordu — `security/secrets_manager.py`
+    taşınsa `from pemf_backend.security import secrets_manager` (emanet, kurtarma) YEŞİL kalırdı. `__init__`i ad BAĞLAMAYAN
     (yalnız docstring/yorum ya da hiç yok = ad-alanı) pakette `ad` YALNIZ alt modül olabilir → aranır.
     Karşıt: `__init__` bir şey bağlıyorsa `ad` öznitelik olabilir → karar VERİLMEZ (sahte KIRMIZI yok)."""
-    arka = tmp_path / "apps" / "backend"
+    arka = tmp_path / "backend" / "server" / "src"
     (arka / "bos_paket" / "alt").mkdir(parents=True)
     (arka / "bos_paket" / "__init__.py").write_text('"""yalniz docstring"""\n# yorum\n', encoding="utf-8")
     (arka / "bos_paket" / "var_modul.py").write_text("X = 1\n", encoding="utf-8")
@@ -375,7 +379,7 @@ def test_KARSIT_KANIT_kosucu_FROM_PAKET_import_ALT_MODUL_tasininca_KIRMIZI(tmp_p
     (arka / "bom_paket" / "var3.py").write_text("X = 1\n", encoding="utf-8")
     onsoz = (
         "import sys\nfrom pathlib import Path\n\n"
-        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'apps' / 'backend'))\nimport json\n\n\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parent / 'backend' / 'server' / 'src'))\nimport json\n\n\n"
     )
     govdeler = {
         "from_tasinmis.py": "def f():\n    from bos_paket import secrets_yok as sm\n",
@@ -405,12 +409,12 @@ def test_KARSIT_KANIT_kosucu_FROM_PAKET_import_ALT_MODUL_tasininca_KIRMIZI(tmp_p
 def test_KARSIT_KANIT_yol_dilimi_YALNIZ_yol_kurulumunu_kosturur(tmp_path):
     """D0Ö.19 ek (make_base_zip dersi): dilim, bileşik deyimdeki yan etkiyi ve `sys.path`ten SONRAKİ
     yeniden atamayı KOŞTURMAMALI; yolu yine de kurmalı (fonksiyon içi import çözülür)."""
-    (tmp_path / "apps" / "backend" / "arka").mkdir(parents=True)
-    (tmp_path / "apps" / "backend" / "arka" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "backend" / "server" / "src" / "arka").mkdir(parents=True)
+    (tmp_path / "backend" / "server" / "src" / "arka" / "__init__.py").write_text("", encoding="utf-8")
     (tmp_path / "bilesik.py").write_text(
         "import sys\nfrom pathlib import Path\n\n"
         "KOK = Path(__file__).resolve().parent\n"
-        "for _yol in (KOK / 'apps' / 'backend',):\n"
+        "for _yol in (KOK / 'backend' / 'server' / 'src',):\n"
         "    (KOK / 'YAN_BILESIK.txt').write_text('x')\n"
         "    if str(_yol) not in sys.path:\n"
         "        sys.path.insert(0, str(_yol))\n"
@@ -428,21 +432,21 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
     """D0Ö.19/20/21 (B-10.57 · B-10.32 · B-9.25 · B-9.27) — betikler F4'ten beri fonksiyon İÇİNDE ölüydü.
 
     `hasta_anahtari_emanet._sirlari_oku` (`utils`), `vault_emanet.tatbikat` (`database`),
-    `xai_batch_rapor` ses kolu (`utils.ses_kalitesi`), `soak_http_ws._veri_koku` (`utils`):
+    `xai_batch_rapor` ses kolu (`pemf_backend.ai.ses_kalitesi`), `soak_http_ws._veri_koku` (`utils`):
     önsöz sağlam göründü, iş yapan fonksiyon ilk çağrıda `ModuleNotFoundError` verdi — çoğu
     `except` ile yutuldu (emanet ACL'siz yazıldı, soak yanlış kökü ölçtü, rapor exit 0).
     Tüm birinci-taraf import düğümleri betiğin KENDİ kurduğu `sys.path` ile, conftest yolları
     olmadan (alt süreç, daraltılmış yol) çözülmeli ve çözüm deponun KANONİK konumuna (kök ya da
-    `apps/backend`) düşmeli.
+    `backend/server/src/pemf_backend`) düşmeli.
     """
     from pemf_testkit.onsoz_kosucu import ilk_taraf_adlari
 
-    # ⚠️ D0Ö.19 ek — VAKUM NÖBETÇİLERİ: birinci-taraf küme `apps/backend` yoluna bağlı; klasör taşınır
+    # ⚠️ D0Ö.19 ek — VAKUM NÖBETÇİLERİ: birinci-taraf küme `backend/server/src/pemf_backend` yoluna bağlı; klasör taşınır
     # da koşucu güncellenmezse `utils`/`database` kümeden SESSİZCE düşer ve hiçbir fonksiyon içi
     # import denetlenmez (dosya sayısı yine >30). Hem kümeyi hem gerçekten denetlenen çiftleri ölç.
     kume = ilk_taraf_adlari(KOK)
     assert NOBETCI_KUME <= kume, (
-        f"birinci-taraf kümede YOK: {sorted(NOBETCI_KUME - kume)} — klasör (apps/backend, ai_hub, tools…) taşındı mı?"
+        f"birinci-taraf kümede YOK: {sorted(NOBETCI_KUME - kume)} — klasör (backend/server/src/pemf_backend, ai_hub, tools…) taşındı mı?"
     )
     dosyalar = _betikler()
     assert len(dosyalar) > 30, f"VAKUM: yalnız {len(dosyalar)} betik tarandı — tarama bozuk"
@@ -453,7 +457,7 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
     assert not olu, (
         "FONKSİYON/TRY İÇİNDE ÇÖZÜLEMEYEN BİRİNCİ-TARAF IMPORT:\n  "
         + "\n  ".join(f"{a} -> {b}" for a, b in olu)
-        + "\n\nDüzeltme: betiğin önsözünde depo kökünü İŞARET DOSYASIYLA bulup kök + `apps/backend`i "
+        + "\n\nDüzeltme: betiğin önsözünde depo kökünü İŞARET DOSYASIYLA bulup kök + `backend/server/src/pemf_backend`i "
         "sys.path'e ekleyin (örnek: tools/dev/stm_firmware_kimligi.py `_depo_koku`)."
     )
 
@@ -470,7 +474,7 @@ def test_KRITIK_giris_betikleri_ACILISTA_patlamiyor():
     assert not olu, (
         "AÇILIŞTA ÖLÜ BETİK:\n  "
         + "\n  ".join(f"{a} -> {b}" for a, b in olu)
-        + "\n\nDüzeltme: betiğe depo kökü + `apps/backend` sys.path kurulumu ekleyin. "
+        + "\n\nDüzeltme: betiğe depo kökü + `backend/server/src` sys.path kurulumu ekleyin. "
         "⚠️ Kökü işaret dosyasıyla YUKARI arayın, sabit derinlikle (`parents[1]`) yazmayın."
     )
 
@@ -507,8 +511,8 @@ def test_KARSIT_KANIT_D5_33_kosucu_yutulani_SAYAR(tmp_path):
 @pytest.mark.parametrize(
     "rel,beklenen_import",
     [
-        ("tools/dev/stm_firmware_kimligi.py", "utils.stm32_kimlik"),
-        ("tools/build/source_crypto.py", "utils.source_crypto"),
+        ("tools/dev/stm_firmware_kimligi.py", "pemf_backend.device.stm32_kimlik"),
+        ("tools/build/source_crypto.py", "pemf_backend.security.source_crypto"),
         ("tools/build/encrypt_sources.py", "tools.build.source_crypto"),
     ],
 )

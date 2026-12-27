@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""MT1 (istem 67 · Y326) C1 — `utils/surum_uyumu` mutasyon testinde HAYATTA KALAN gerçek test açıkları.
+"""MT1 (istem 67 · Y326) C1 — `update/surum_uyumu` mutasyon testinde HAYATTA KALAN gerçek test açıkları.
 
 🔴 ÖLÇÜLEN (28-11, cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`): 94 mutanttan 14'ü hayatta kaldı. Gerçek açık olan üç sınıf:
   1. ÜST SINIR EŞİTLİĞİ — `_karsilastir`'ın `(a > b) - (a < b)` → `(a >= b) - …`, `_aralikta`'nın `> 0` → `>= 0` / `> -1` ve
@@ -18,7 +18,7 @@ ile değerlendirilmez · `*` → `/` geçerli çağrıyı değiştirmez · `froz
 from __future__ import annotations
 
 import pytest
-from utils.surum_uyumu import (
+from pemf_backend.update.surum_uyumu import (
     CLIENT_GERI_AL,
     EYLEM_YOK,
     FIRMWARE_GUNCELLE,
@@ -74,7 +74,7 @@ def test_MT1_C1_uyum_karari_UST_SINIRDA_uyumlu_ve_plan_KARTA_DOKUNMAZ():
 
 
 def test_MT1_C1_surum_demeti_YALNIZ_ILK_UC_parca_update_manager_ILE_AYNI():
-    from servers.update_manager import _vtuple
+    from pemf_backend.update.update_manager import _vtuple
 
     for s in ("1.9.51.7", "2.3.1.0", "v2.4.0.9-rc"):
         assert len(surum_demeti(s)) == 3

@@ -2,7 +2,7 @@
 """2-F · Ö.4-Y8 — saklama / KVKK yüzeyleri tedavi DB'si KİLİTLİYKEN ACİL DURDUR'u ve STOP'u bekletmez.
 
 2-F'nin yeni ya da değişen yüzeyleri: `/api/settings/retention` GET (PII + anonimleştirme bekleyen sayıları — iki DB okuması) ve POST
-(`anonymize_acknowledge` onay YAZIMI), günlük bakım turunun KVKK anonimleştirmesi (`services.kvkk_anonimlestirme.tur`) ve haftalık VACUUM.
+(`anonymize_acknowledge` onay YAZIMI), günlük bakım turunun KVKK anonimleştirmesi (`pemf_backend.maintenance.kvkk_anonimlestirme.tur`) ve haftalık VACUUM.
 Hepsi tedavi DB'sinde yazım kilidi bekleyebilir (VACUUM / anonimleştirme / başka yazar). Kural: bunlar olay döngüsünü tutmaz; ACİL DURDUR
 yanıtı ve donanım STOP'u kilit sürerken de gecikmez.
 ÖLÇÜM: tek PAYLAŞILAN olay döngüsü (httpx ASGITransport — TestClient her istekte yeni döngü açar, bunu göremez), GERÇEK `HardwareController`
@@ -25,8 +25,8 @@ from pemf_testkit import ai_pro_aparati as ap
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database import patient_database as pmod
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import patient_database as pmod
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -89,7 +89,7 @@ class _Kilit:
 
 
 def test_KRITIK_retention_onay_yazimlari_ve_bakim_turu_KILITTE_beklerken_ACIL_DURDUR_gecikmez(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     o.db.anonim_onayi_yaz(gun=kv.ESIK_GUN, sayi=1, kim="")  # bakım turu kanonik adımdan sonra tedavi DB'sine yazacak
 

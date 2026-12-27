@@ -29,11 +29,11 @@ from pathlib import Path
 
 # Ürün modülleri (headless_core, database.*) MODÜL düzeyinde — fikstür `APPDATA`'yı sahte eski köke çevirmeden ÖNCE — içe aktarılır:
 # içe aktarma sırasında veri kökü çözülürse göç hiçbir yere koşmaz (conftest: APPDATA = PEMF_DATA_DIR → aynı dizin → göç yok).
-import headless_core
+import pemf_backend.headless_core as headless_core
 import pytest
-from database import patient_database as pdb_mod
-from database import sqlcipher_util as su
-from database import treatment_history_db as thdb_mod
+from pemf_backend.database import patient_database as pdb_mod
+from pemf_backend.database import sqlcipher_util as su
+from pemf_backend.database import treatment_history_db as thdb_mod
 
 from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
@@ -41,7 +41,7 @@ from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 ISARET = ".eski_kok_gocu_tamam"
 DUZ_DB = b"SQLite format 3\x00" + b"ESKI-KOK" * 8
 SIFRELI_DB = b"\x00\x01SIFRELI-SEANS-SAYFASI" * 4
@@ -82,14 +82,14 @@ sys.path[:0] = [{kok!r}, {backend!r}]
 KIP, KILITLI = {kip!r}, {kilitli!r}
 sonuc = {{"kip": KIP}}
 GUNLUK = []
-import utils.path_utils as _pu
+import pemf_backend.common.path_utils as _pu
 
 class _Topla(logging.Handler):
     def emit(self, r):
         m = r.getMessage()
         if "GÖÇ" in m:
             GUNLUK.append(r.levelname + " " + m[:200])
-logging.getLogger("utils.path_utils").addHandler(_Topla())
+logging.getLogger("pemf_backend.common.path_utils").addHandler(_Topla())
 if KILITLI:
     # Sahte EN ALT katta: YALNIZ eski kökteki hasta DB'sinin `open`'ı paylaşım ihlali (AV / yedekleyici kilidi). Gerisi gerçek.
     _kaynak = os.path.normcase(os.path.join(os.environ["APPDATA"], "PEMF_GUI", "patients.db"))
@@ -101,8 +101,8 @@ if KILITLI:
     builtins.open = _open
 
 if KIP in ("eski", "hedef_anahtar"):
-    from database.patient_database import get_patient_database
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.common.path_utils import get_app_data_directory
     app = get_app_data_directory()
     pdb = get_patient_database()
     if KIP == "eski":
@@ -121,7 +121,7 @@ if KIP in ("eski", "hedef_anahtar"):
             if os.path.exists(p):
                 os.remove(p)
 else:
-    import headless_core as _hc
+    import pemf_backend.headless_core as _hc
     _hc.HeadlessCore.DB_YENIDEN_DENEME_ARALIKLARI_SN = (0.1, 0.2, 0.3)
     DENEME = []
     _o_dene = _pu.goc_engelini_yeniden_dene
@@ -131,16 +131,16 @@ else:
         DENEME.append([os.path.basename(str(db)), r, _pu.goc_engeli(db)])
         return r
     _pu.goc_engelini_yeniden_dene = _dene
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
     bs._start_cloud_sync = lambda logger: None
     bs._start_update_checker_safe = lambda logger: None
     bs._donanim_guncellemesi_kur = lambda core, logger, event_bus=None: None
     bs._donanim_guncellemesi_safe = lambda core, logger: None
     bs._start_db_maintenance = lambda core, logger: None
     bs._harden_secret_file_acls = lambda d, logger: None
-    import utils.agir_import as _ai
+    import pemf_backend.ai.agir_import as _ai
     _ai.torch_isit = lambda *a, **k: None
-    import servers.auto_discovery as _ad
+    import pemf_backend.network.auto_discovery as _ad
     _ad._get_local_ip = lambda: "127.0.0.1"
     HEDEF = os.path.join(os.environ["PEMF_DATA_DIR"], "PEMF_GUI")
 
@@ -150,7 +150,7 @@ else:
 
         def run(self):
             from fastapi.testclient import TestClient
-            from servers import api_server as api
+            from pemf_backend.api import api_server as api
             c = TestClient(api.app, client=("127.0.0.1", 50077), raise_server_exceptions=False)
             def saglik(dil=None):
                 r = c.get("/api/health", headers={{"X-PEMF-Dil": dil}} if dil else None)
@@ -173,7 +173,7 @@ else:
                 if sonuc["engel"] is None:
                     time.sleep(0.02)
             try:
-                from database.patient_database import get_patient_database
+                from pemf_backend.database.patient_database import get_patient_database
                 sonuc["hastalar"] = sorted(str(h.get("name")) for h in get_patient_database().get_all_patients())
             except Exception as e:
                 sonuc["hastalar"] = "HATA " + type(e).__name__
@@ -215,7 +215,7 @@ def _kos(tmp_path: Path, ad: str, kip: str, ev: str, makine: str | None, kilitli
         env["PEMF_DATA_DIR"] = str(tmp_path / makine)
     betik = tmp_path / f"surucu_{ad}.py"
     betik.write_text(
-        _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), kip=kip, kilitli=kilitli),
+        _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent), kip=kip, kilitli=kilitli),
         encoding="utf-8",
     )
     p = kostur([str(betik)], cwd=tmp_path, env=env, sure=420)
@@ -305,7 +305,7 @@ def test_KARSIT_Y200_temiz_goc_ve_goc_GEREKMEYEN_kurulum_DByi_ACAR_isaret_YALNIZ
 
 @pytest.fixture
 def kokler(tmp_path, monkeypatch):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     eski_appdata = tmp_path / "kullanici" / "AppData" / "Roaming"
     eski = eski_appdata / "PEMF_GUI"

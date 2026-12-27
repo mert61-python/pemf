@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """OYZ (istem 56 AŞAMA 3b-2) — GA canlı alan haritası ODM'nin bobin başına ÖTELEMESİNİ içeren kalibrasyonu kullanır.
 
-GA (canlı alan, `servers/canli_alan_hesapci.py`) ODM'den (`bobin_oteleme_mm`, 18-11 tezgâh ölçümü) ÖNCE yazıldı; birleşimde ikisi de korunur.
+GA (canlı alan, `field/canli_alan_hesapci.py`) ODM'den (`bobin_oteleme_mm`, 18-11 tezgâh ölçümü) ÖNCE yazıldı; birleşimde ikisi de korunur.
 SÖZLEŞME:
   - Hesapçının haritası, bobin r için M_r(P) = CST_r(P − Δ_r) alanıyla hesaplanır: yalnız ötelenen bobin sürülürken harita, ÖTELEMESİZ
     modelin P − Δ noktalarındaki alanına eşittir (8 bit yuvarlamasıyla) ve ötelemesiz haritadan belirgin biçimde ayrılır.
@@ -37,7 +37,7 @@ def _coz(v) -> np.ndarray:
 
 
 def test_KRITIK_OYZ_canli_harita_ODM_OTELEMESIYLE_hesaplanir_kimlik_TASIR():
-    from servers.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
+    from pemf_backend.field.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
 
     from ai_hub.odak.alan import backend_to_olcum
 
@@ -67,7 +67,7 @@ def test_KRITIK_OYZ_canli_harita_ODM_OTELEMESIYLE_hesaplanir_kimlik_TASIR():
 
 
 def test_KRITIK_OYZ_oteleme_DEGISINCE_harita_YENIDEN_bayat_degil():
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     T = ap.tablo()
     hangi = {"A": ap.model(100.0, K=_K([0.0, 0.0, 0.0]), T=T)}
@@ -81,8 +81,8 @@ def test_KRITIK_OYZ_oteleme_DEGISINCE_harita_YENIDEN_bayat_degil():
 
 
 def test_KRITIK_OYZ_VARSAYILAN_saglayici_OTELEMEYI_veri_kokunden_okur(tmp_path, monkeypatch):
-    from servers import canli_alan_hesapci
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.field import canli_alan_hesapci
 
     from ai_hub.odak import alan as alan_mod
     from ai_hub.odak import oneri

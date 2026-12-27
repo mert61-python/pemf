@@ -25,9 +25,9 @@ ZARF = "kurtarma-zarfi.enc"
 
 @pytest.fixture
 def o(temp_app_data, tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -68,9 +68,13 @@ def _yarim_kopya(monkeypatch):
 
 def test_KRITIK_D212_db_kopyasi_YARIM_kalinca_geri_yuklenebilir_DENMEZ_ozet_ERROR_ve_sayi(o, monkeypatch, caplog):
     _yarim_kopya(monkeypatch)
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite([o.yedek, o.zarf])
-    mesajlar = [(r.levelno, r.getMessage()) for r in caplog.records if r.name == "services.headless_db_maintenance"]
+    mesajlar = [
+        (r.levelno, r.getMessage())
+        for r in caplog.records
+        if r.name == "pemf_backend.maintenance.headless_db_maintenance"
+    ]
     assert not any(lv == logging.INFO and "geri yuklenebilir" in m for lv, m in mesajlar), (
         "off-site .db kopyası YARIM kaldı ama özet 'geri yuklenebilir' (INFO) dedi — felaket günü yarım dosya seçilir"
     )
@@ -92,7 +96,7 @@ def test_KRITIK_D212_yarim_kopya_ONCEKI_saglam_off_site_kopyaya_DOKUNMAZ(o, monk
 
 
 def test_KARSIT_D212_saglam_kopyada_ozet_INFO_geri_yuklenebilir_ve_dosyalar_ESIT(o, caplog):
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite([o.yedek, o.zarf])
     assert any(r.levelno == logging.INFO and "geri yuklenebilir" in r.getMessage() for r in caplog.records)
     for p in (o.yedek, o.zarf):
@@ -114,7 +118,7 @@ def test_KRITIK_D212_kopya_SESSIZCE_eksik_yazilirsa_ozet_dogrulamasi_YAKALAR(o, 
         return gercek(kaynak, hedef, *a, **k)
 
     monkeypatch.setattr(shutil, "copy2", _sessiz_eksik)
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite([o.yedek, o.zarf])
     assert not any(r.levelno == logging.INFO and "geri yuklenebilir" in r.getMessage() for r in caplog.records)
     assert any(r.levelno >= logging.ERROR for r in caplog.records)
@@ -134,9 +138,13 @@ def test_KRITIK_D212_ayni_BOYUTTA_bozuk_kopya_geri_yuklenebilir_DENMEZ_ve_son_ad
         return gercek(kaynak, hedef, *a, **k)
 
     monkeypatch.setattr(shutil, "copy2", _copy2)
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite([o.yedek, o.zarf])
-    k = [(r.levelno, r.getMessage()) for r in caplog.records if r.name == "services.headless_db_maintenance"]
+    k = [
+        (r.levelno, r.getMessage())
+        for r in caplog.records
+        if r.name == "pemf_backend.maintenance.headless_db_maintenance"
+    ]
     assert not any(lv == logging.INFO and "geri yuklenebilir" in m for lv, m in k), (
         "aynı boyutta BOZUK .db kopyası için 'geri yuklenebilir' (INFO) denildi — SHA-256 doğrulaması çalışmıyor"
     )

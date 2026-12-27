@@ -55,13 +55,13 @@ class _SahteConfig:
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     """Ayar dosyasını VE üretim yapılandırmasını tmp'ye/belleğe yönlendir."""
-    from servers import settings_router
+    from pemf_backend.api import settings_router
 
     monkeypatch.setattr(settings_router, "_settings_file", tmp_path / "system_settings.json")
     sahte = _SahteConfig()
     monkeypatch.setattr(settings_router, "get_production_config", lambda: sahte)
 
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # SERT KAPI: gerçek yapılandırmaya dokunma ihtimali sıfırlanmadan devam etme.
     assert settings_router.get_production_config() is sahte

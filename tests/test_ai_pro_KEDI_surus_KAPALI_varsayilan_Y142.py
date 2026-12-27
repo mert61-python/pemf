@@ -70,7 +70,7 @@ def o(monkeypatch, tmp_path):
 
 def _onayli_kayit(model: str = "kedi", organ: int = 2) -> str:
     """Onaylı öneri kaydı — onay UCUNU atlayarak (eski istemci / yarış: onay bayrak kapanmadan önce alınmış)."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create("ai_pro", {"organ_id": organ, "duration_minutes": 5, "model": model})
     ai_approval.approve(rec["id"], "hekim@test.local")
@@ -88,7 +88,7 @@ def _gpu_kolu(o, monkeypatch):
             gpu["em_kedi"] += 1
         raise AssertionError(f"aparat: beklenmeyen senkron GPU çağrısı {url!r}")
 
-    from servers import ai_client, ai_pro_hedef
+    from pemf_backend.ai import ai_client, ai_pro_hedef
 
     monkeypatch.setattr(o.air, "ai_service_enabled", lambda: True)
     monkeypatch.setattr(ai_client, "_post_sync", _servis)
@@ -104,7 +104,7 @@ _URUN: dict = {}
 
 @pytest.fixture(autouse=True)
 def _urun_predict_sakla():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     _URUN["_predict_and_drive"] = air._predict_and_drive
     _URUN["_ai_pro_loop"] = air._ai_pro_loop  # `ap.kur` döngüyü no-op'a yamalar — döngü kolu GERÇEĞİNİ çağırır
@@ -137,7 +137,7 @@ def test_YAPISAL_S_AIK6_bayrak_device_env_ve_launcher_ile_TASINIR_varsayilan_KAP
 
 @pytest.mark.parametrize("deger", KAPALI, ids=lambda d: "YOK" if d is None else repr(d))
 def test_KRITIK_Y142_bayrak_KAPALIYKEN_kedi_AI_Pro_BASLATILMAZ_onay_YANMAZ(o, monkeypatch, deger):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _bayrak(monkeypatch, deger)
     pid = _onayli_kayit()
@@ -167,7 +167,7 @@ def test_KRITIK_Y142_GPU_kolu_dahil_baslatma_REDDEDILIR(o, monkeypatch):
 
 
 def test_KRITIK_Y142_onay_ucu_bayrak_KAPALIYKEN_kedi_onerisini_ONAYLAMAZ(o, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _bayrak(monkeypatch, None)
     rec = ai_approval.create("ai_pro", {"organ_id": 2, "duration_minutes": 5, "model": "kedi"})
@@ -183,7 +183,7 @@ def test_KRITIK_Y142_onay_ucu_bayrak_KAPALIYKEN_kedi_onerisini_ONAYLAMAZ(o, monk
 
 def test_KRITIK_Y142_REDDET_ve_bulunamayan_oneri_DAVRANISI_AYNI(o, monkeypatch):
     """Red ucu kapıdan ETKİLENMEZ (gerekçe kayda geçer); bilinmeyen öneri yine 404."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _bayrak(monkeypatch, None)
     rec = ai_approval.create("ai_pro", {"organ_id": 2, "duration_minutes": 5, "model": "kedi"})
@@ -247,7 +247,7 @@ def test_KARSIT_Y142_bayrak_ACIKKEN_oneri_ve_durum_SURUS_ACIK_der(o, monkeypatch
 
 
 def test_KRITIK_Y142_EN_ALT_KAT_muhurlu_kedi_seansinda_surus_BOBIN_SURMEZ(o, monkeypatch):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     _bayrak(monkeypatch, None)
     ap.muhurlu_seans_yaz(o.api, sure_dk=10, model="kedi")
@@ -294,8 +294,8 @@ def test_KRITIK_Y142_kare_yolu_muhurlu_kedi_seansinda_SURMEZ_ve_seans_SURULEBILI
 
 def _dongu_bir_tur(o, monkeypatch):
     """GERÇEK `_ai_pro_loop` bir tur (sahte kamera; mühür + döngü mührü VAR) → (uyku, hatalar, önceki paket sayısı)."""
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
@@ -366,14 +366,14 @@ def test_KARSIT_Y142_bayrak_ACIKKEN_GPU_acik_ODAK_muhurlu_kedi_GERCEK_saglayicid
     """Karşıt kanıt (GPU servisi AÇIK, doz yolu GERÇEK sağlayıcıdan): bayrak açıkken ODAK mühürlü kedi seansı 7 bobini ODAK planıyla
     sürer → `..._GPU_kolu_dahil_baslatma_REDDEDILIR` boşuna yeşil değil. AP-17 (sahip 14 Kasım, BİLİNÇLİ sözleşme değişikliği): sürüş
     kaynağı yalnız ODAK — hocanın em_kedi modeli (GPU servisi) ÇAĞRILMAZ (eski hâli "GPU kolu em_kedi ile SÜRER" idi)."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     _bayrak(monkeypatch, "1")
     gpu = _gpu_kolu(o, monkeypatch)
     odak = []
     plan = {"engel": None, "duty": list(D7), "faz": list(P7)}
     monkeypatch.setattr(ai_pro_hedef, "odak_plani", lambda *a, **k: odak.append(a[2]) or dict(plan))
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create(
         "ai_pro",
@@ -429,7 +429,7 @@ def test_KRITIK_Y142_ELLE_seans_ve_ACIL_DURDUR_ETKILENMEZ(o, monkeypatch):
 
 def test_KRITIK_Y142_ARASTIRMA_saglayicisi_kedi_bayragindan_ETKILENMEZ(o, monkeypatch):
     """Kedi bayrağı KAPALI, araştırma bayrağı AÇIK → araştırma modeli bugünkü gibi başlar ve sürer."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     class _Sag:
         ad = "sahte"

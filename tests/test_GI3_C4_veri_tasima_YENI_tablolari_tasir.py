@@ -17,7 +17,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _izole():
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     sm._cache = None
     yield
@@ -26,7 +26,7 @@ def _izole():
 
 @pytest.fixture
 def duz(monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)

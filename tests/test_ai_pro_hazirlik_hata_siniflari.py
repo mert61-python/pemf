@@ -49,9 +49,9 @@ class _KapaliCap:
 
 @pytest.fixture()
 def env(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     izler = {"kamera_acildi": 0, "yukleme": 0}
 
@@ -173,7 +173,7 @@ def test_KRITIK_hata_sinifi_MODEL_PAKETI_ve_eylem_soyler(env):
 def test_KRITIK_hata_sinifi_KAMERA_metninde_VideoCapture_YOK(env):
     """Kamera açılamadı → kod 'kamera'; iç API adı kullanıcıya gitmez (yalnız log'a)."""
     air, apis, client, sag, izler = env
-    import servers.ai_router as air2
+    import pemf_backend.api.ai_router as air2
 
     monkey = air2.cv2
     eski = monkey.VideoCapture

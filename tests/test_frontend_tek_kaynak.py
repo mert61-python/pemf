@@ -134,8 +134,8 @@ def test_paket_ICI_yolu_frontend_dist_OLARAK_KALIR():
     """
     for spec in ("PEMF_Backend_onedir.spec",):
         metin = (_KOK / "tools" / "build" / spec).read_text(encoding="utf-8")
-        # C0 (PLAN-C §b C0-2): hedef TEK tablodan (`utils/paket_yollari.FRONTEND_DIST`) — biçim sabit, DEĞER 'frontend/dist' kalmalı.
-        from utils import paket_yollari
+        # C0 (PLAN-C §b C0-2): hedef TEK tablodan (`common/paket_yollari.FRONTEND_DIST`) — biçim sabit, DEĞER 'frontend/dist' kalmalı.
+        from pemf_backend.common import paket_yollari
 
         assert paket_yollari.FRONTEND_DIST == "frontend/dist", paket_yollari.FRONTEND_DIST
         assert "datas.append((frontend_dir, _ps.hedef(_ps.PY.FRONTEND_DIST)))" in metin, (

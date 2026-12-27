@@ -112,12 +112,12 @@ def test_BI2_B1_tek_bobinli_blokta_da_RUN_once_STOP_sonra_ve_sayac_iner():
 def test_BI2_B1_UC_DUZEYI_session_start_blok_sonunda_ACIL_DURDUR_ucu_STOP_SONDA(monkeypatch, tmp_path):
     """Aynı yarış GERÇEK uçlarla: `/api/session/start` (KT1 tek paket) blok sonu paketi kuyruğa verilirken başka iş parçacığında
     `_emergency_stop_all` (ACİL DURDUR ucunun gövdesi) koşar → karta giden SON paket STOP olmalı."""
-    import database.treatment_history_db as thdb
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.database.treatment_history_db as thdb
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc, paket_alanlari
 

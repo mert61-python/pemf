@@ -39,7 +39,7 @@ def _surulen(hc, coil_id=_STM_B):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -56,7 +56,7 @@ def ortam(monkeypatch):
 
 
 def test_KRITIK_update_coil_0Hz_baslatma_bobini_DURDURUR_ve_baslatmadi_der(ortam):
-    from utils.stm32_protocol_limits import normalize_esp_frequency_hz, normalize_frequency_hz
+    from pemf_backend.device.stm32_protocol_limits import normalize_esp_frequency_hz, normalize_frequency_hz
 
     _api, hc, _y, _k = ortam
     _surulen(hc)
@@ -116,9 +116,9 @@ def test_KRITIK_batch_0Hz_PARK_istegi_STOP_olarak_uygulanir(ortam):
 
 
 def test_KRITIK_seans_0Hz_BASLAMAZ_bobin_SURULMEZ_neden_DURUSTCE_soylenir(ortam, monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import coil_run_tracker
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     api, hc, _y, _k = ortam
     db = TreatmentHistoryDB(tmp_path)

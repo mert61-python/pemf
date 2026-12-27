@@ -35,7 +35,7 @@ YABANCI = "plugin C:/kotu/eklenti.dll\nlistener 1884 0.0.0.0\nallow_anonymous tr
 
 @pytest.fixture
 def mk(monkeypatch, tmp_path):
-    from utils import mqtt_kimlik
+    from pemf_backend.network import mqtt_kimlik
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "hesap" / "AppData" / "Local"))
@@ -94,7 +94,7 @@ def _kimlik_etkin(mk, etkin, bd: Path) -> None:
 
 
 def _sup():
-    from services.headless_services import MosquittoSupervisor
+    from pemf_backend.network.headless_services import MosquittoSupervisor
 
     return MosquittoSupervisor.__new__(MosquittoSupervisor)
 

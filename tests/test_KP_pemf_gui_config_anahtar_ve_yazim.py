@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `pemf_gui/config.py` · sözleşmeler: config.json JSON NESNESİ olmalı · erişim reddi onarılamazsa hata çağırana yükselir (varsayılanlar
+"""KP-1 · `backend/server/src/pemf_backend/config.py` · sözleşmeler: config.json JSON NESNESİ olmalı · erişim reddi onarılamazsa hata çağırana yükselir (varsayılanlar
 klinik ayarlarını ezmesin) · atomik yazımda takas düşerse dosya ÖNCEKİ baytlarla kalır, geçici dosya silinemese de ASIL hata yükselir,
 ACL kilidi düşse de yazım tamamlanır · veri kökü yoksa `~/.pemf_gui` · eski `~/.pemf_gui` dosyaları kanonik dizine İLERİ taşınır (var olan
 EZİLMEZ, eski SİLİNMEZ, kopya kilitlenir; kilit / kopya hatası açılışı durdurmaz) · birincil alan anahtarı alınamazsa / boşsa fail-closed
 (yeni anahtar ÜRETİLMEZ) · eski anahtar çözücüsü bozuk `.pemf_key` / MAC hatasında atlar · şifreleme boş değeri olduğu gibi döner, base64
 olmayan değer çözülmeden döner · düz-metin sır göçü şifreleme / kayıt düşerse açılışı durdurmaz.
 
-Gerçek veri kökü / kasa YOK: dizinler `tmp_path`; dosya açma (`pemf_gui.config.open`), `os.replace` / `os.remove`, ACL (`utils.file_acl`) ve
-anahtar kaynağı (`utils.secrets_manager.get_secret`) EN ALT katta sahte.
+Gerçek veri kökü / kasa YOK: dizinler `tmp_path`; dosya açma (`pemf_backend.config.open`), `os.replace` / `os.remove`, ACL (`pemf_backend.security.file_acl`) ve
+anahtar kaynağı (`pemf_backend.security.secrets_manager.get_secret`) EN ALT katta sahte.
 """
 
 from __future__ import annotations
@@ -17,11 +17,10 @@ import logging
 import os
 from pathlib import Path
 
+import pemf_backend.config as cfg
+import pemf_backend.security.file_acl as fa
+import pemf_backend.security.secrets_manager as sm
 import pytest
-import utils.file_acl as fa
-import utils.secrets_manager as sm
-
-import pemf_gui.config as cfg
 
 
 @pytest.fixture

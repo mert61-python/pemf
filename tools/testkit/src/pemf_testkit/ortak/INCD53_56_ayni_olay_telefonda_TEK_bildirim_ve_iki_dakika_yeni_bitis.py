@@ -61,7 +61,7 @@ def _zil(o):
 
 
 def _t(anahtar, dil="tr", **k):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.t(anahtar, dil=dil, **k)
 

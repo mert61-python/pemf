@@ -37,7 +37,7 @@ class _SonsuzYanit:
 
 def test_installer_indirme_boyut_tavani_UYGULANIR():
     """Tavan aşılınca indirme İPTAL edilmeli; aksi halde disk dolana kadar yazılır."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     hedef = io.BytesIO()
     with pytest.raises(ValueError, match="boyut siniri asildi"):
@@ -48,7 +48,7 @@ def test_installer_indirme_boyut_tavani_UYGULANIR():
 
 def test_installer_tavani_GERCEK_degeriyle_makul():
     """Tavan tanımlı ve makul olmalı — devasa bir değer korumayı etkisizleştirir."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     assert 16 * 1024 * 1024 <= um._MAX_INSTALLER_BYTES <= 2 * 1024 * 1024 * 1024, (
         f"_MAX_INSTALLER_BYTES makul aralıkta değil: {um._MAX_INSTALLER_BYTES}"
@@ -60,7 +60,7 @@ def test_installer_tavani_GERCEK_degeriyle_makul():
 
 def test_sinir_altindaki_indirme_SORUNSUZ_tamamlanir():
     """Koruma meşru güncellemeyi engellememeli (fail-closed ≠ hep-reddet)."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     class _Sonlu:
         def __init__(self):
@@ -84,7 +84,7 @@ def test_manifest_boyut_tavani_UYGULANIR(monkeypatch):
     import ast
     import inspect
 
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     src = inspect.getsource(um)
     assert "_MAX_MANIFEST_BYTES + 1" in src, "manifest okuması tavanla sınırlanmıyor → tüm gövde belleğe alınır"
@@ -116,7 +116,7 @@ class _SahteManifestYaniti:
 
 
 def _kontrol_et(monkeypatch, govde: bytes):
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     istekler: list = []
     monkeypatch.setattr(
@@ -132,7 +132,7 @@ def test_KRITIK_manifest_TAVANI_ASAN_govde_DAVRANISLA_reddedilir_D5_29(monkeypat
     """D5.29 (B-10.251): kaynak-metin kapısı (yukarıda) `r.read(-1)` ya da `raise` → `pass` mutantında YEŞİL kalıyordu (9 dosya).
     GERÇEK `check_for_update`'e tavan + `fazla` baytlık GEÇERLİ bir manifest (yeni sürüm ilan ediyor) döndüren sahte `urlopen` verilir:
     okuma tavan+1 ile SINIRLI olmalı (sınırsız okuma RAM'i tüketir) ve manifest REDDEDİLMELİ (güncelleme ÖNERİLMEZ). Ağ YOK."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     kafa, kuyruk = b'{"version": "99.0.0", "dolgu": "', b'"}'
     govde = kafa + b"x" * (um._MAX_MANIFEST_BYTES + fazla - len(kafa) - len(kuyruk)) + kuyruk
@@ -160,7 +160,7 @@ def test_sirlar_dosyasi_yazildiktan_sonra_ACL_KILITLENIR(tmp_path, monkeypatch):
     """`pemf_secrets.json` TÜM sırları taşır (SQLCipher anahtarı dahil). Windows'ta
     `os.chmod` no-op olduğundan tek koruma `lock_down_file`'dır — çağrı düşerse dosya
     yerel `Users`'a okunur kalır ve kimse fark etmez."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     veri = tmp_path / "PEMF_GUI"
     veri.mkdir(parents=True, exist_ok=True)
@@ -168,7 +168,7 @@ def test_sirlar_dosyasi_yazildiktan_sonra_ACL_KILITLENIR(tmp_path, monkeypatch):
     monkeypatch.setattr(sm, "_cache", None, raising=False)
 
     cagrilar = []
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     gercek = fa.lock_down_file
 
@@ -196,7 +196,7 @@ def test_sirlar_dosyasi_Users_a_ACIK_DEGIL(tmp_path, monkeypatch):
     """Uçtan uca: gerçek icacls çıktısında yerel `Users` ACE'si kalmamalı."""
     import subprocess
 
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     veri = tmp_path / "PEMF_GUI"
     veri.mkdir(parents=True, exist_ok=True)
@@ -226,7 +226,7 @@ def test_sirlar_dosyasi_Users_a_ACIK_DEGIL(tmp_path, monkeypatch):
 
 def test_installer_baslatilmadiysa_gecici_dizin_SILINIR(tmp_path):
     """`_discard_temp_dir` yalnız kendi ürettiği `pemf_upd_*` dizinini siler."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     dest = um._private_temp_path("PEMF_Update_9.9.9.exe")
     ozel = dest.parent
@@ -239,7 +239,7 @@ def test_installer_baslatilmadiysa_gecici_dizin_SILINIR(tmp_path):
 def test_discard_YABANCI_dizine_dokunmaz(tmp_path):
     """Güvenlik: silme yalnız `pemf_upd_` önekli dizinlerle sınırlı olmalı — yanlış bir
     yol verilirse kullanıcı verisini silmemeli."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     yabanci = tmp_path / "hasta_verisi"
     yabanci.mkdir()
@@ -257,7 +257,7 @@ def test_eski_yetim_dizinler_supuruluyor(monkeypatch, tmp_path):
     import os
     import time as _t
 
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     monkeypatch.setattr(um.tempfile, "gettempdir", lambda: str(tmp_path))
 

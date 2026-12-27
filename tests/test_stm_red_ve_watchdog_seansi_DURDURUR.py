@@ -52,9 +52,9 @@ def _estop_olayi(db, sid, sebep):
 
 @pytest.mark.parametrize("bobinler", list(SEANS_KUMELERI.values()), ids=list(SEANS_KUMELERI))
 def test_KRITIK_sistematik_NACK_aktif_STM_seansini_DURDURUR_kayit_tamamlandi_DEGIL(ortam, bobinler):
-    import event_bus as eb
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
-    from servers import live_state as ls
+    import pemf_backend.event_bus as eb
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    from pemf_backend.device import live_state as ls
 
     api, db, hw, bildirimler = ortam
     sid = _aktif_seans_kur(api, db, bobinler)
@@ -84,8 +84,8 @@ def test_KRITIK_sistematik_NACK_aktif_STM_seansini_DURDURUR_kayit_tamamlandi_DEG
 @pytest.mark.parametrize("bobinler", list(SEANS_KUMELERI.values()), ids=list(SEANS_KUMELERI))
 def test_KRITIK_STM_watchdog_aktif_STM_seansini_DURDURUR(ortam, bobinler):
     """1-A açık madde 7: watchdog dalının topoloji koşulu — bobin 6-7 seansı da durmalı."""
-    import event_bus as eb
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    import pemf_backend.event_bus as eb
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
 
     api, db, hw, _b = ortam
     sid = _aktif_seans_kur(api, db, bobinler)
@@ -144,16 +144,16 @@ def test_KRITIK_bayat_red_kararindan_sonra_YENI_NACK_dizisi_seansi_YINE_DURDURUR
     (süreç geneli `time` yaması diğer iş parçacıklarını da etkilerdi)."""
     import logging
 
-    import headless_core as hcm
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    import pemf_backend.headless_core as hcm
     from fastapi.testclient import TestClient
-    from servers import coil_run_tracker
-    from servers import live_state as ls
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.session import coil_run_tracker
 
     api, db, _hw, _b = ortam
     monkeypatch.setattr(api.state, "hardware", _SeansDonanimi())
     monkeypatch.setattr(coil_run_tracker, "_treatment_db_getter", lambda: db)
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     core = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     core.logger = logging.getLogger("test-d151")
@@ -193,7 +193,7 @@ def test_KRITIK_bayat_red_kararindan_sonra_YENI_NACK_dizisi_seansi_YINE_DURDURUR
 def test_KARSIT_TAZE_red_kararinda_her_NACK_YENI_kenar_URETMEZ():
     """Kenar her NACK'te tekrarlanmasın: kart reddettikçe keep-alive 2 Hz NACK üretir; taze kararda 4., 5., 6. NACK
     yeni "sistematik red" sayılırsa seans başına saniyede iki E-stop ve bildirim seli doğar."""
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     ls.stm_komut_kabulu_bildir()
     try:

@@ -30,13 +30,13 @@ _UYARI = "ağ paylaşımında"
     ids=["unc", "uzun_onekli_unc", "egik_cizgili_unc"],
 )
 def test_KRITIK_UNC_veri_koku_AG_sayilir_Y118(yol):
-    from utils.path_utils import veri_koku_ag_paylasiminda_mi
+    from pemf_backend.common.path_utils import veri_koku_ag_paylasiminda_mi
 
     assert veri_koku_ag_paylasiminda_mi(yol) is True, f"UNC veri kökü ağ paylaşımı sayılmadı: {yol}"
 
 
 def test_KRITIK_eslenmis_AG_SURUCUSU_AG_sayilir_Y118(monkeypatch):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     sorulan = []
 
@@ -52,7 +52,7 @@ def test_KRITIK_eslenmis_AG_SURUCUSU_AG_sayilir_Y118(monkeypatch):
 
 def test_KARSIT_YEREL_disk_ve_uzun_onekli_yerel_yol_AG_sayilmaz_Y118(tmp_path):
     """GERÇEK `GetDriveTypeW`: test kökü (sabit disk) ve B2B2-3'ün `\\\\?\\C:\\…` biçimi YEREL — yanlış alarm yok."""
-    from utils.path_utils import veri_koku_ag_paylasiminda_mi
+    from pemf_backend.common.path_utils import veri_koku_ag_paylasiminda_mi
 
     assert veri_koku_ag_paylasiminda_mi(tmp_path) is False
     assert veri_koku_ag_paylasiminda_mi("\\\\?\\" + str(tmp_path)) is False
@@ -60,10 +60,10 @@ def test_KARSIT_YEREL_disk_ve_uzun_onekli_yerel_yol_AG_sayilmaz_Y118(tmp_path):
 
 @pytest.fixture()
 def saglik(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     def _al(tur: int, **baslik):
-        import utils.path_utils as pu
+        import pemf_backend.common.path_utils as pu
 
         monkeypatch.setattr(pu, "_surucu_turu", lambda kok: tur)
         istemci = TestClient(api_server.app, client=("127.0.0.1", 51234))

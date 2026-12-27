@@ -28,7 +28,7 @@ from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 
 #: uç → (kurcalanan takipli ağırlık, istek biçimi)
 UCLAR = {
@@ -56,8 +56,8 @@ sys.path[:0] = [{kok!r}, {backend!r}]
 import numpy as np
 from PIL import Image
 from fastapi.testclient import TestClient
-from servers import api_server as api
-import servers.ai_router as air
+from pemf_backend.api import api_server as api
+import pemf_backend.api.ai_router as air
 air.ai_service_enabled = lambda: False
 api.app.dependency_overrides[air.require_research] = lambda: None
 buf = io.BytesIO()
@@ -120,7 +120,8 @@ def uc_sonuclari(tmp_path_factory):
     yol = tmp / "cocuk.py"
     uclar = {u: (_YOL[u], b) for u, (_, b) in UCLAR.items()}
     yol.write_text(
-        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), uclar=uclar), encoding="utf-8"
+        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent), uclar=uclar),
+        encoding="utf-8",
     )
     p = kostur([str(yol)], cwd=tmp, env=env, sure=900)
     satir = [s for s in p.stdout.splitlines() if s.startswith("SONUC ")]
@@ -152,7 +153,7 @@ def test_KARSIT_D3I_A2_4_butunluk_reddinde_ACIL_DURDUR_calisir(uc_sonuclari):
 def donmus(tmp_path, monkeypatch):
     """`_MEIPASS/ai_hub/ai_models_sha256.json` (paketteki manifest) + `_MEIPASS/ai_hub/inference_human_kidney_rna/` (D4.27: < 5 MB, app
     katmanı). Kaynak kökün manifesti GÖRÜNMEZ yapılır → yalnız paketteki manifest kullanılır."""
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     ic = tmp_path / "_internal"
     (ic / "ai_hub").mkdir(parents=True)

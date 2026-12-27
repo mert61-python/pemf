@@ -9,7 +9,7 @@ olmadan / reddedilmişken / süresi geçmişken / ikinci kez tedavi BAŞLAMAMALI
 import time
 
 import pytest
-from servers import ai_approval as ap
+from pemf_backend.ai import ai_approval as ap
 
 SPEC = {"D": [0.1] * 7, "P": [0.0] * 7, "organ_id": 2, "duration_minutes": 20}
 

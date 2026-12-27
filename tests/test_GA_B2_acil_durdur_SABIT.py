@@ -16,7 +16,7 @@ import pytest
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     olaylar: list[str] = []
 

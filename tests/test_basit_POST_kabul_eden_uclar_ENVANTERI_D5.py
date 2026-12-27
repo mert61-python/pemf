@@ -208,7 +208,7 @@ def siniflandir(app) -> dict:
 
 @functools.lru_cache(maxsize=1)
 def _urun_siniflari() -> dict:
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     return siniflandir(api.app)
 
@@ -500,7 +500,7 @@ def test_KRITIK_ENVANTER_BAYAT_DEGIL():
 
 
 def test_envanter_SINIF_ve_KIMLIK_MUAFIYETI_degismedi():
-    from servers import auth
+    from pemf_backend.security import auth
 
     siniflar = _urun_siniflari()
     fark = []
@@ -700,8 +700,8 @@ def test_KRITIK_siniflandirici_SENTETIK_uygulamada_her_sinifi_DOGRU_ve_DAVRANISL
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as api
-    from servers import auth
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -722,7 +722,7 @@ def ortam(monkeypatch):
         try:
             yield SimpleNamespace(api=api, hc=hc)
         finally:
-            from utils import estop_mandali as m
+            from pemf_backend.device import estop_mandali as m
 
             m.sifirla("test")
 
@@ -765,7 +765,7 @@ def _statik_tutarli(anahtar: str, beklenen: str) -> None:
     ],
 )
 def test_KRITIK_dinamik_a_JSON_zorunlu_uclar_basit_POSTu_REDDEDER(ortam, yol, gecerli_json_karsit):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     dil_once = ceviri.cihaz_dili_ayarli_mi()
     c = _istemci(ortam)
@@ -855,8 +855,8 @@ def test_dinamik_c_FORM_uclari_basit_form_ve_multipart_POSTu_HANDLERA_ulastirir(
 
 
 def test_dinamik_d_HAM_uclar_icerik_turune_BAKMADAN_yurutur(ortam, monkeypatch):
-    from servers import auth_router
-    from utils import secrets_manager
+    from pemf_backend.api import auth_router
+    from pemf_backend.security import secrets_manager
 
     c = _istemci(ortam)
     capraz = _duz_metin(c, "/api/client/error", json.dumps({"message": "kapi-capraz-izi"}).encode())
@@ -882,8 +882,8 @@ def test_dinamik_d_HAM_uclar_icerik_turune_BAKMADAN_yurutur(ortam, monkeypatch):
 
 
 def test_KRITIK_dinamik_d_icerik_turu_ve_KOKEN_kapili_uclar_basit_POSTu_REDDEDER(ortam):
-    from servers import auth_router
-    from utils import estop_mandali as m
+    from pemf_backend.api import auth_router
+    from pemf_backend.device import estop_mandali as m
 
     m.mandalla("manual")
     capraz = _duz_metin(_istemci(ortam), "/api/hardware/estop_mandali/sifirla", b'{"onay": true}')

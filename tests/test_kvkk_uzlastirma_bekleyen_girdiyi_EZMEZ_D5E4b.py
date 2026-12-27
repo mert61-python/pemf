@@ -9,7 +9,7 @@ seansı `upsert_patient`'a yalnız ad + e-posta verir) → girdi `[ad, "", e-pos
 geçen SAHİP ADI `[ANONIM]` olmaz, SÜRESİZ kalır (sonda: `'Fatma Sahipova-E4y aradi, [ANONIM] iyi'`).
 
 Düzeltme: uzlaştırma var olan girdiyi KORUR, ayna satırının girdide olmayan metinlerini SONA ekler (ad başta kalır).
-Kurulum EN ALT katta: tedavi adımının düşmesi GERÇEK SQLite tetikleyicisiyle (`RAISE(ABORT)`). GERÇEK `services.kvkk_anonimlestirme.tur`.
+Kurulum EN ALT katta: tedavi adımının düşmesi GERÇEK SQLite tetikleyicisiyle (`RAISE(ABORT)`). GERÇEK `pemf_backend.maintenance.kvkk_anonimlestirme.tur`.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ EPOSTA = "e4b@ornek.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -42,7 +42,7 @@ def o(tmp_path, monkeypatch):
 
 def _kur(pdb, tdb, ayna_ad=AD):
     """Kanonik kart (ad + SAHİP + e-posta) · ayna satırı üretimdeki gibi yalnız ad + e-posta · seans · sahibi anan AI kaydı · onay."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = pdb.add_patient({"name": AD, "owner": SAHIP, "owner_email": EPOSTA})
     with pdb._get_connection() as c:
@@ -82,7 +82,7 @@ def _ozet(tdb) -> str:
 
 def test_KRITIK_tedavi_adimi_dusen_girdiyi_uzlastirma_EZMEZ_sahip_adi_sonunda_SILINIR(o):
     """MUTASYON: uzlaştırma girdiyi ayna metinleriyle ezer (HEAD) → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     pid = _kur(pdb, tdb)
@@ -105,7 +105,7 @@ def test_KRITIK_tedavi_adimi_dusen_girdiyi_uzlastirma_EZMEZ_sahip_adi_sonunda_SI
 def test_KRITIK_ayna_satirindaki_FARKLI_eski_ad_da_girdiye_EKLENIR(o):
     """Ayna satırı kanonik addan FARKLI (eski) bir ad taşıyorsa uzlaştırma onu da girdiye EKLER (eskiden yalnız ezerek ekliyordu) —
     hem kanonik ad hem ayna adı serbest metinden silinir; ad başta kalır."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     eski = "Minnos Eskiad-E4b"

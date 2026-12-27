@@ -51,7 +51,7 @@ def _gecerli_doc(anahtar_ham: str) -> dict:
 
 @pytest.fixture()
 def sm(tmp_path, monkeypatch):
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import secrets_manager as _sm
 
     dosya = tmp_path / "pemf_secrets.json"
     monkeypatch.setattr(_sm, "secrets_path", lambda: dosya)

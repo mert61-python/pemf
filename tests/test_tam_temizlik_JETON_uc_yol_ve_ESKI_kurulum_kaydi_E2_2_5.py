@@ -4,7 +4,7 @@
 
 Ölçülen [amut.sh b d2e04k]: footprint'te `~\\.pemf\\jeton_bekleyen.json` `Kvkk=$false` yapılınca (sıradan kaldır-kur faturalanmamış tüketim
 defterini SİLER — Y85 ihlali), staging defteri footprint'ten düşünce ve teardown eski `PEMFVetClient\\backup_dir.txt`'yi okumayınca
-teardown/footprint kümesi (8 dosya) **105 passed** kalır. `servers/jeton.py:112`: `PEMF_DATA_DIR` yoksa defter `~\\.pemf`'tedir (launcher
+teardown/footprint kümesi (8 dosya) **105 passed** kalır. `security/jeton.py:112`: `PEMF_DATA_DIR` yoksa defter `~\\.pemf`'tedir (launcher
 makine veri kökünü yazamadığında); staging profili `PEMF_DATA_DIR=C:\\ProgramData\\PEMF_Staging`.
 
 ⛔ Gölge koşum: D2.E04'ün KANITLANMIŞ aparatı (`_APARAT`) DEĞİŞTİRİLMEDEN (kök pytest tmp_path altında); ağaca yalnız ek SENTETİK dosyalar.

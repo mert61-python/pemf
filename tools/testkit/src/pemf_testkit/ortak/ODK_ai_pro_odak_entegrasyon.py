@@ -106,8 +106,8 @@ def _kok_kur(kok):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    from servers import ai_router as air0
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air0
 
     from ai_hub.odak import oneri
     from pemf_testkit.kayitci_donanim import gercek_hc

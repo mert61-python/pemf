@@ -3,14 +3,14 @@
 """AI MİKROSERVİS MODUNDA MODALİTE KAPISI ATLANIYORDU (yanlış modaliteye "%100 güven").
 
 DENETİM BULGUSU (2026-08-17). Her görüntü ucunda `delegate_infer` çağrısı modalite kapısından
-(`_decode_image` → `apps/backend/utils/image_domain.check`) **ÖNCE** dönüyordu:
+(`_decode_image` → `backend/server/src/pemf_backend/ai/image_domain.check`) **ÖNCE** dönüyordu:
 
     if ai_service_enabled():
         return await delegate_infer("histopath", file=file, image_base64=image_base64)
     img = await _decode_image(file, image_base64, label="histopath")   # ← KAPI, ARTIK ULAŞILMAZ
 
 `ai_service/app.py` (730 satır) ne modalite denetimi ne sessizlik kapısı içeriyor ve
-`docker/Dockerfile.ai` imaja yalnız `ai_hub/` + `ai_service/` kopyaladığı için `apps/backend/utils/` orada YOK.
+`docker/Dockerfile.ai` imaja yalnız `ai_hub/` + `ai_service/` kopyaladığı için `backend/server/src/pemf_backend/` orada YOK.
 Deneysel olarak ölçüldü (gerçek CT fixture'ı → Böbrek Patoloji ucu):
 
     GÖMÜLÜ mod      (PEMF_AI_SERVICE_URL yok)  →  HTTP 422 "boyalı patoloji preparatı bekliyor"
@@ -22,7 +22,7 @@ reticulocytes, em_fantom, kidney_ct, histopath, cat_organ.
 
 ⚠️ Deponun KENDİ kuralı bunu yazıyor (`ai_hub/inference_petri_dish/plausibility.py`):
 *"denetim ROUTER'da DEĞİL burada durmalı, çünkü `PEMF_AI_SERVICE_URL` tanımlıyken
-`apps/backend/servers/ai_router.py` HİÇ çalışmaz."* Petri kapısı bu kurala uyuyor; diğerleri `apps/backend/utils/`te kaldı.
+`backend/server/src/pemf_backend/api/ai_router.py` HİÇ çalışmaz."* Petri kapısı bu kurala uyuyor; diğerleri `backend/server/src/pemf_backend/`te kaldı.
 
 ⚠️ SEVK EDİLEN KLİNİKTE ETKİN DEĞİL: `PEMF_AI_SERVICE_URL` tüm depoda yalnız
 `docker/docker-compose.micro.yml`de set ediliyor; `infra/deploy/*.env`de yok, launcher geçirmiyor,
@@ -36,7 +36,7 @@ reticulocytes, em_fantom, kidney_ct, histopath, cat_organ.
     ve ffmpeg bu makinede VAR (`imageio_ffmpeg.get_ffmpeg_exe()`, PATH'te değil). Ölçüldü:
     ffmpeg 27-31 ms + RMS 2-9 ms.
 (b) `:8100`e **doğrudan** çağrılar → `tests/test_ai_servis_8100_kapisi.py`. Kapılar `ai_hub/`e
-    TAŞINMADI (coverage/mypy kör noktası olurdu); `apps/backend/utils/` imaja alındı ve `ai_service/app.py`
+    TAŞINMADI (coverage/mypy kör noktası olurdu); `backend/server/src/pemf_backend/` imaja alındı ve `ai_service/app.py`
     AYNI modülü çağırıyor — nesne kimliği testiyle kopyalama YASAKLANDI.
 """
 
@@ -63,14 +63,14 @@ def _fikstur_gerekli(p: Path) -> None:
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     return ai_router
 
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
 
@@ -184,7 +184,7 @@ def test_KARSIT_KANIT_FIKSTURSUZ_gri_goruntu_GRI_KABUL_EDEN_ucta_DEVREDILIR(clie
 def test_KRITIK_A24_modalite_denetimi_IC_HATADA_REDDEDER(client, api, monkeypatch, mikroservis_modu):
     """A-24 (sahip kararı): modalite kapısı İÇ HATADA REDDEDER — analiz yapılmaz, neden söylenir. Eskiden
     `image_domain.check` istisnayı DEBUG'a yazıp denetimi ATLIYORDU (fail-open) ve istek modele/GPU servisine gidiyordu."""
-    from utils import image_domain
+    from pemf_backend.ai import image_domain
 
     devredilen = []
 
@@ -209,7 +209,7 @@ def test_KARSIT_KANIT_A24_BILINMEYEN_ve_KURALSIZ_bilincli_GECER():
     """A-24'ün "bilinmeyen türdeki bilinçli geçiş ayrı kalır" kısmı: modalitesi belirlenemeyen (boş) görüntü ve kuralı
     olmayan etiket denetlenmez — iç hata yolu bunları REDDE çevirmemeli."""
     import numpy as np
-    from utils import image_domain
+    from pemf_backend.ai import image_domain
 
     assert image_domain.check(np.zeros((0, 0, 3), dtype=np.uint8), "histopath") is None  # UNKNOWN → geçer
     assert image_domain.check(np.zeros((8, 8, 3), dtype=np.uint8), "kurali_olmayan_etiket") is None
@@ -337,7 +337,7 @@ def test_HICBIR_uc_kapidan_ONCE_devretmez_yapisal():
     Kapı artık uç→kapı-dizesi haritası kullanıyor; tek bir dizeye bakan hâli sesi görmezdi.
     ⚠️ RNA ucu hâlâ kapsam dışı — CSV girdisinin modalite kapısı yok, olması da beklenmiyor.
     """
-    src = (KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
 
     # ⚠️ `#` YORUMLARI ATMAK YETMEZ: DOCSTRING'ler de atılmalı. Bu kapı ilk yazımda kendi
     # açıklama docstring'imdeki `delegate_infer(...)` örneğini kusur sandı. Kapı yalnız GERÇEKTEN
@@ -405,7 +405,9 @@ def test_yapisal_kapi_SES_ucunu_GERCEKTEN_denetliyor_karsit_kanit():
     """
     import ast
 
-    agac = ast.parse((KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
+    )
 
     ses = [
         d.lineno

@@ -2,7 +2,7 @@
 """D2-1.9 (2-D incelemesi, A1) — cihaz DIŞI (LAN) bir istemcinin REDDEDİLECEK geri yükleme isteği `_VERI_TASIMA_KILIDI`'ni tam DB okuması
 boyunca tutar; cihazın KENDİ yedeği bu sırada yanlış metinli 409 alır.
 
-ÖLÇÜLEN KUSUR (HEAD a76ee0d, `servers/api_server.py:6533-6620`): kilit `_enforce_privileged`'dan hemen sonra alınır; Y111 cihaz denetimi
+ÖLÇÜLEN KUSUR (HEAD a76ee0d, `api/api_server.py:6533-6620`): kilit `_enforce_privileged`'dan hemen sonra alınır; Y111 cihaz denetimi
 ise paketin çözülmesinden, hedefin TÜM tedavi satırlarının (`export_rows`) ve hastalarının okunmasından SONRA gelir. LAN'daki eşleşmiş bir
 istemcinin (telefon uygulaması) dolu cihaza gönderdiği ve zaten 403 alacak geri yükleme isteği bu süre boyunca kilidi tutar: 150 bin sensör
 satırlı şifreli hedefte ~1 sn — cihazın kendi "Şifreli Yedek Oluştur"u 5/6 denemede 409 "Geri yükleme bu cihazda sürüyor — … İşlemi
@@ -30,8 +30,8 @@ CIHAZ = ("127.0.0.1", 50123)
 
 @pytest.fixture
 def kur(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import auth
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "CIHAZ-TOKEN")
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")

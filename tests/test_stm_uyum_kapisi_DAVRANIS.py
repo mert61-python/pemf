@@ -37,8 +37,8 @@ BOZUK_BANNER = "-> STM_READY: eski surum, kanal bilgisi yok"
 
 
 def _karar(banner: str):
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     return uyum_denetle(banner_ayristir(banner), STM_PAKET_BOBIN_SAYISI)
 
@@ -56,10 +56,11 @@ class _Cekirdek:
 @pytest.fixture
 def seans_ortami(tmp_path, monkeypatch):
     """GERÇEK HC (kayıtçı kuyruk) + tmp tedavi DB'si: STM seansı uyum kapısına ULAŞIR ve geçerse sürer."""
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker, live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -140,7 +141,7 @@ def cekirdek():
     import logging
     import threading
 
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("test-uyum-davranis")

@@ -41,7 +41,7 @@ def _esp_acik(monkeypatch):
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -141,7 +141,7 @@ _STM_KUMELERI = [[min(TUM_STM)], [max(TUM_STM)], sorted(TUM_STM)]
 @pytest.fixture
 def stm_hc(api, monkeypatch):
     """GERÇEK HC + `update_coil` sayacı; red sayacı ve uyum kapısı önceki testten sızmaz."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -181,8 +181,8 @@ def test_KRITIK_DB_hazir_degilse_STM_seansi_BOBIN_ENERJILEMEZ(client, api, db_bo
 def test_KARSIT_DB_hazirken_ayni_STM_govdesi_GERCEKTEN_surer(client, api, stm_hc, tmp_path, monkeypatch):
     """Aparat canlılığı: aynı gövde DB hazırken 200 alır ve bobini GERÇEKTEN sürer. Bu kol düşerse
     yukarıdaki ikizin yeşili 'kapı tuttu' değil 'seans zaten hiç başlamıyordu' demektir."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import coil_run_tracker
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import paket_coz
 
@@ -330,7 +330,7 @@ def test_dbReady_ile_seans_kapisi_AYNI_kaynaktan(client, api, monkeypatch):
 
 
 def test_is_ready_saglam_dbde_True(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     try:
@@ -341,7 +341,7 @@ def test_is_ready_saglam_dbde_True(temp_app_data):
 
 def test_KRITIK_is_ready_BOZUK_dosyada_False(temp_app_data):
     """SQLCipher anahtarı yanlış / dosya bozuk → şema okunamaz. Bu, gerçek arızanın modeli."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     try:

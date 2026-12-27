@@ -22,14 +22,14 @@ import pytest
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
-_ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
+_ROUTER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 
 # D5-F (K5-F P3): burada modül düzeyi düz `skipif(not ….exists())` vardı — İZLENEN kaynak; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de de
 # sessizce ATLIYORDU. Atlama artık kaynağı OKUYAN yolda ve `capraz` üzerinden (zorunlu kipte DÜŞER).
 
 
 def _kaynak() -> str:
-    capraz.atla_yoksa("apps/backend/servers/ai_router.py", izlenen=True)
+    capraz.atla_yoksa("backend/server/src/pemf_backend/api/ai_router.py", izlenen=True)
     return _ROUTER.read_text(encoding="utf-8")
 
 
@@ -41,7 +41,7 @@ def test_KRITIK_yardimci_kodlanan_dizinin_boyutunu_verir():
         (d for d in agac.body if isinstance(d, ast.FunctionDef) and d.name == "_kare_boyutu"),
         None,
     )
-    assert fn is not None, "apps/backend/servers/ai_router.py içinde _kare_boyutu yardımcısı yok"
+    assert fn is not None, "backend/server/src/pemf_backend/api/ai_router.py içinde _kare_boyutu yardımcısı yok"
 
     # Yardımcıyı numpy'siz, sahte bir dizi ile çalıştır (shape yeterli).
     # ⚠️ İmzada `np.ndarray` tip notu var; numpy CI'da yüklü olmayabilir → sahte modülle bağla.

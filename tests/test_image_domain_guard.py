@@ -9,7 +9,7 @@ bilmez. Bu testler gerçek test görüntüleriyle (ai_hub/PEMF_AI_Test_Girdileri
 
 import cv2
 import pytest
-from utils import image_domain as dom
+from pemf_backend.ai import image_domain as dom
 
 from pemf_testkit import capraz, kok
 
@@ -186,7 +186,7 @@ def test_bos_goruntu_cokertmez():
 # ── UÇ SEVİYESİ: 422 + anlaşılır mesaj (500 "Analiz hatası" DEĞİL) ──────────
 def test_uc_422_ve_anlasilir_mesaj_dondurur():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     c = TestClient(api_server.app)
     with open(CT, "rb") as f:
@@ -199,7 +199,7 @@ def test_uc_422_ve_anlasilir_mesaj_dondurur():
 
 def test_uc_dogru_goruntuyu_KABUL_eder():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     c = TestClient(api_server.app)
     with open(CT, "rb") as f:

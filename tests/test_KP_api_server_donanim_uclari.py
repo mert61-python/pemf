@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: donanım uçları — `/api/hardware/auto_preset` (çekirdek yok 503,
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: donanım uçları — `/api/hardware/auto_preset` (çekirdek yok 503,
 önerici bağımlılığı yok 501, hesap hatası 500 — ham hata sızmaz), `/api/hardware/command` (çekirdek/donanım yok 503, bilinmeyen
 komut "error" + katalog metni, donanım istisnası 500, AI Pro plan dışı kaydı patlasa da bobin STOP'u gider),
 `/api/hardware/selftest` ve `/reset_pwm` (donanım yok 503; STM sıfırlaması patlasa da ESP STOP yayını denenir),
@@ -30,8 +30,8 @@ DUTY_NACK_1 = "-> STM_NACK: RANGE coil=1 field=duty value_milli=800000 max_milli
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -57,7 +57,7 @@ def ortam(monkeypatch):
 
 
 def _t(anahtar, **k):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.t(anahtar, dil="tr", **k)
 
@@ -142,7 +142,7 @@ def test_komut_DONANIM_istisnasi_500_ham_hata_SIZMAZ(ortam, monkeypatch):
 def test_komut_STOP_AI_Pro_plan_kaydi_patlasa_da_bobin_durdurulur(ortam, monkeypatch, caplog):
     """`stop_coil` + AI Pro plan dışı kaydı istisna atıyor → bobin STOP'u (`update_coil(..., start=False)`) YİNE gider, yanıt
     success; "Y54: AI Pro plan disi kaydi yapilamadi" yazılır."""
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     def _patlayan(_b):
         raise RuntimeError("plan kilidi bozuk")
@@ -219,7 +219,7 @@ def test_kart_yaniti_OKUMA_yolu_yok_ya_da_patlarsa_bos(ortam, monkeypatch):
 
 def test_kart_yaniti_BOZUK_ack_satiri_sonraki_NACKi_engellemez(ortam, monkeypatch):
     """Yanıtlar: ayrıştırılamayan ACK satırı (ayrıştırıcı istisna) + bu bobinin duty NACK'i → `stm_duty_reddi_metni(NACK)`."""
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     def _coz(_satir):
         raise ValueError("bozuk STM_OK")

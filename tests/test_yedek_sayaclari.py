@@ -33,7 +33,7 @@ _AYAR_TSX = kok() / "frontend" / "ui" / "src" / "screens" / "SettingsScreen.tsx"
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51235))
 
@@ -112,7 +112,7 @@ def _fk_kopyasi_olustur(client, adet: int = 3) -> None:
     aradaki farkı göremez — kapı, yakalaması gereken hatayı kaçırır. Ölçülerek eklendi:
     bu kurulum olmadan 'FK sayacı yine sızsın' mutasyonu YEŞİL geçiyordu.
     """
-    from servers.api_server import _get_treatment_db
+    from pemf_backend.api.api_server import _get_treatment_db
 
     thdb = _get_treatment_db()
     for i in range(adet):
@@ -189,7 +189,7 @@ def test_KRITIK_import_yaniti_SEANS_ANALIZ_sayaclarini_ve_GERCEK_eklenen_hastayi
     `**_n_disari` silinince ya da `patients` 0'a sabitlenince süit YEŞİL kalıyor, arayüz "0 seans, 0 analiz"
     / "0 hasta" diyordu. Senaryo: kaynakta seans + AI analizi + hasta; hasta hedefte silinir → geri
     yüklemede GERÇEKTEN eklenir."""
-    from servers.api_server import _get_treatment_db
+    from pemf_backend.api.api_server import _get_treatment_db
 
     thdb = _get_treatment_db()
     hid = _hasta_ekle(client, "SayacTest-GeriYukle")

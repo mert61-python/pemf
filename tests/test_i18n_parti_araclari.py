@@ -95,8 +95,8 @@ def test_esle_sorunlari_yakalar_temiz_katalogda_sessiz(tmp_path):
             "fazla": "Extra",
         }
     }
-    _yaz(tmp_path, "apps/backend/i18n/tr.json", json.dumps(tr, ensure_ascii=False))
-    _yaz(tmp_path, "apps/backend/i18n/en.json", json.dumps(en, ensure_ascii=False))
+    _yaz(tmp_path, "backend/server/src/pemf_backend/i18n/tr.json", json.dumps(tr, ensure_ascii=False))
+    _yaz(tmp_path, "backend/server/src/pemf_backend/i18n/en.json", json.dumps(en, ensure_ascii=False))
     s = "\n".join(katalog.esle(tmp_path, ["sunucu"]))
     for parca in (
         "en'de YOK: hasta.eksik",
@@ -109,17 +109,21 @@ def test_esle_sorunlari_yakalar_temiz_katalogda_sessiz(tmp_path):
         assert parca in s, f"{parca!r} yakalanmadı:\n{s}"
     temiz = {"hasta": {"yer": "{{ad}} kaydedildi", "seans_one": "{{count}} seans", "seans_other": "{{count}} seans"}}
     temiz_en = {"hasta": {"yer": "{{ad}} saved", "seans_one": "{{count}} session", "seans_other": "{{count}} sessions"}}
-    _yaz(tmp_path, "apps/backend/i18n/tr.json", json.dumps(temiz, ensure_ascii=False))
-    _yaz(tmp_path, "apps/backend/i18n/en.json", json.dumps(temiz_en, ensure_ascii=False))
+    _yaz(tmp_path, "backend/server/src/pemf_backend/i18n/tr.json", json.dumps(temiz, ensure_ascii=False))
+    _yaz(tmp_path, "backend/server/src/pemf_backend/i18n/en.json", json.dumps(temiz_en, ensure_ascii=False))
     assert katalog.esle(tmp_path, ["sunucu"]) == []
 
 
 def test_anahtar_ekle_iki_dilde_farkli_TR_ustune_yazmaz(tmp_path):
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
+        _yaz(tmp_path, f"backend/server/src/pemf_backend/i18n/{dil}.json", "{}\n")
     katalog.anahtar_ekle(tmp_path, "sunucu", "hasta.kayit.tamam", "{{ad}} kaydedildi", "{{ad}} saved")
-    assert _json(tmp_path, "apps/backend/i18n/tr.json") == {"hasta": {"kayit": {"tamam": "{{ad}} kaydedildi"}}}
-    assert _json(tmp_path, "apps/backend/i18n/en.json") == {"hasta": {"kayit": {"tamam": "{{ad}} saved"}}}
+    assert _json(tmp_path, "backend/server/src/pemf_backend/i18n/tr.json") == {
+        "hasta": {"kayit": {"tamam": "{{ad}} kaydedildi"}}
+    }
+    assert _json(tmp_path, "backend/server/src/pemf_backend/i18n/en.json") == {
+        "hasta": {"kayit": {"tamam": "{{ad}} saved"}}
+    }
     with pytest.raises(SystemExit, match="FARKLI"):
         katalog.anahtar_ekle(tmp_path, "sunucu", "hasta.kayit.tamam", "Başka metin", "Other")
     with pytest.raises(SystemExit, match="yer tutucu"):
@@ -147,7 +151,7 @@ def test_taban_katalogda_ya_da_muaf_olmayan_TR_metni_GERILEME(tmp_path):
         "metinler": [
             {
                 "yuzey": "sunucu",
-                "dosya": "apps/backend/x.py",
+                "dosya": "backend/server/src/pemf_backend/x.py",
                 "satir": 1,
                 "metin": "Kaydedildi",
                 "ham": "Kaydedildi",
@@ -155,7 +159,7 @@ def test_taban_katalogda_ya_da_muaf_olmayan_TR_metni_GERILEME(tmp_path):
             },
             {
                 "yuzey": "sunucu",
-                "dosya": "apps/backend/x.py",
+                "dosya": "backend/server/src/pemf_backend/x.py",
                 "satir": 2,
                 "metin": "Silindi",
                 "ham": "Silindi",
@@ -163,7 +167,7 @@ def test_taban_katalogda_ya_da_muaf_olmayan_TR_metni_GERILEME(tmp_path):
             },
             {
                 "yuzey": "sunucu",
-                "dosya": "apps/backend/y.py",
+                "dosya": "backend/server/src/pemf_backend/y.py",
                 "satir": 1,
                 "metin": "Başka",
                 "ham": "Başka",
@@ -172,12 +176,18 @@ def test_taban_katalogda_ya_da_muaf_olmayan_TR_metni_GERILEME(tmp_path):
         ]
     }
     _yaz(tmp_path, "taban.json", json.dumps(taban, ensure_ascii=False))
-    _yaz(tmp_path, "apps/backend/i18n/tr.json", json.dumps({"x": {"k": "Kaydedildi"}}, ensure_ascii=False))
-    sorun = katalog.taban_karsilastir(tmp_path, ["apps/backend/x.py"], tmp_path / "taban.json")
+    _yaz(
+        tmp_path,
+        "backend/server/src/pemf_backend/i18n/tr.json",
+        json.dumps({"x": {"k": "Kaydedildi"}}, ensure_ascii=False),
+    )
+    sorun = katalog.taban_karsilastir(tmp_path, ["backend/server/src/pemf_backend/x.py"], tmp_path / "taban.json")
     assert len(sorun) == 1 and "'Silindi'" in sorun[0]
-    defter = {"dosyalar": {"apps/backend/x.py": {"muaf": [{"metin": "Silindi", "gerekce": "iç ileti"}]}}}
+    defter = {
+        "dosyalar": {"backend/server/src/pemf_backend/x.py": {"muaf": [{"metin": "Silindi", "gerekce": "iç ileti"}]}}
+    }
     _yaz(tmp_path, "tools/i18n/kapsam.json", json.dumps(defter, ensure_ascii=False))
-    assert katalog.taban_karsilastir(tmp_path, ["apps/backend/x.py"], tmp_path / "taban.json") == []
+    assert katalog.taban_karsilastir(tmp_path, ["backend/server/src/pemf_backend/x.py"], tmp_path / "taban.json") == []
 
 
 @pytest.mark.parametrize("sonu", ["\n", "\r\n"], ids=["LF", "CRLF"])
@@ -215,7 +225,7 @@ def dil_hatasi(dil):
 """
 
 _PY_BEKLENEN = """from fastapi import HTTPException
-from utils import ceviri
+from pemf_backend.common import ceviri
 
 VARSAYILAN = "Modül düzeyi metin"
 
@@ -273,10 +283,10 @@ def _uctan_uca(
 
 
 def test_uygula_python_ucten_uca(tmp_path):
-    dosya = "apps/backend/servers/ornek.py"
+    dosya = "backend/server/src/pemf_backend/api/ornek.py"
     _yaz(tmp_path, dosya, _PY)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
+        _yaz(tmp_path, f"backend/server/src/pemf_backend/i18n/{dil}.json", "{}\n")
     _yaz(tmp_path, "tools/i18n/kapsam.json", '{"dosyalar": {}}\n')
     rapor = _uctan_uca(
         tmp_path,
@@ -289,10 +299,12 @@ def test_uygula_python_ucten_uca(tmp_path):
     nedenler = {r["metin"]: r["neden"] for r in rapor["reddedilen"]}
     assert "modül düzeyi" in nedenler["Varsayılan argüman metni"]  # varsayılan argüman içe aktarmada değerlendirilir
     assert "çakışır" in nedenler["Dil kodu geçersiz: {{dil}}"]
-    assert _json(tmp_path, "apps/backend/i18n/tr.json") == {
+    assert _json(tmp_path, "backend/server/src/pemf_backend/i18n/tr.json") == {
         "ornek": {"hastaBulunamadi": "Hasta bulunamadı", "seansKaydedildi": "{{adet}} seans kaydedildi"}
     }
-    assert _json(tmp_path, "apps/backend/i18n/en.json") == {"ornek": {"hastaBulunamadi": "Patient not found"}}
+    assert _json(tmp_path, "backend/server/src/pemf_backend/i18n/en.json") == {
+        "ornek": {"hastaBulunamadi": "Patient not found"}
+    }
     assert _json(tmp_path, "tools/i18n/kapsam.json")["dosyalar"][dosya]["muaf"] == [
         {"metin": "Modül düzeyi metin", "gerekce": "iç sabit (örnek)"}
     ]
@@ -507,7 +519,7 @@ def test_kapsam_her_yuzey_dosyasi_kendi_yuzeyinin_grubunda_her_grup_dolu():
     [
         ("frontend/ui/src/components/ui/GlobalEmergencyStop.tsx", "arayuz-05b-guvenlik-kritik"),
         ("frontend/ui/src/screens/ControlScreen.tsx", "arayuz-05a-kontrol-kritik"),
-        ("apps/backend/servers/api_server.py", "sunucu-10b-ana-sunucu"),
+        ("backend/server/src/pemf_backend/api/api_server.py", "sunucu-10b-ana-sunucu"),
         ("launcher/app/windows/hooks.nsi", "launcher-11d-nsis"),
         ("frontend/web/src/pages/Legal.tsx", "site-12e-yasal"),
     ],
@@ -522,34 +534,50 @@ def test_kapsam_kritik_ve_yasal_dosyalar_dogru_grupta(dosya, grup):
 
 
 def test_kapsam_uret_durumu_korur_isaretle_muafi_bozmaz(tmp_path):
-    for rel in ("apps/backend/servers/a_router.py", "apps/backend/servers/b_router.py", "apps/backend/x.py"):
+    for rel in (
+        "backend/server/src/pemf_backend/api/a_router.py",
+        "backend/server/src/pemf_backend/api/b_router.py",
+        "backend/server/src/pemf_backend/x.py",
+    ):
         _yaz(tmp_path, rel, "x = 1\n")
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
     taban = tmp_path / "taban.json"
-    taban.write_text(json.dumps({"metinler": [{"dosya": "apps/backend/x.py"}] * 2}), encoding="utf-8")
+    taban.write_text(
+        json.dumps({"metinler": [{"dosya": "backend/server/src/pemf_backend/x.py"}] * 2}), encoding="utf-8"
+    )
     d = kapsam.uret(tmp_path, taban)
-    assert d["dosyalar"]["apps/backend/x.py"]["metin"] == 2
+    assert d["dosyalar"]["backend/server/src/pemf_backend/x.py"]["metin"] == 2
     assert {k: v["grup"] for k, v in d["dosyalar"].items()} == {
-        "apps/backend/servers/a_router.py": "sunucu-10a-yonlendirici",
-        "apps/backend/servers/b_router.py": "sunucu-10a-yonlendirici",
-        "apps/backend/x.py": "sunucu-10h-servis",
+        "backend/server/src/pemf_backend/api/a_router.py": "sunucu-10a-yonlendirici",
+        "backend/server/src/pemf_backend/api/b_router.py": "sunucu-10a-yonlendirici",
+        "backend/server/src/pemf_backend/x.py": "sunucu-10h-servis",
     }
     assert (
-        kapsam.main(["--kok", str(tmp_path), "dosya", "apps/backend/servers/b_router.py", "muaf", "--gerekce", "iç"])
+        kapsam.main(
+            [
+                "--kok",
+                str(tmp_path),
+                "dosya",
+                "backend/server/src/pemf_backend/api/b_router.py",
+                "muaf",
+                "--gerekce",
+                "iç",
+            ]
+        )
         == 0
     )
     assert kapsam.main(["--kok", str(tmp_path), "isaretle", "sunucu-10a-yonlendirici", "tamam"]) == 0
     d = kapsam.uret(tmp_path, taban)  # yeniden üretim kararları KORUR
     durum = {k: v["durum"] for k, v in d["dosyalar"].items()}
     assert durum == {
-        "apps/backend/servers/a_router.py": "tamam",
-        "apps/backend/servers/b_router.py": "muaf",
-        "apps/backend/x.py": "bekliyor",
+        "backend/server/src/pemf_backend/api/a_router.py": "tamam",
+        "backend/server/src/pemf_backend/api/b_router.py": "muaf",
+        "backend/server/src/pemf_backend/x.py": "bekliyor",
     }
     assert {g["ad"]: g["durum"] for g in d["gruplar"]}["sunucu-10a-yonlendirici"] == "tamam"
     with pytest.raises(SystemExit, match="GEREKÇE"):
-        kapsam.main(["--kok", str(tmp_path), "dosya", "apps/backend/x.py", "muaf"])
+        kapsam.main(["--kok", str(tmp_path), "dosya", "backend/server/src/pemf_backend/x.py", "muaf"])
 
 
 def test_kapsam_muaf_mi_dosya_genel_desen_ve_muaf_dosya():
@@ -641,15 +669,15 @@ def test_uygula_tsx_CRLF_cok_satirli_jsx_metni_ve_html_varligi(tmp_path):
 
 
 def test_uygula_python_CRLF_ice_aktarma_satir_sonu_dosyaninki(tmp_path):
-    dosya = "apps/backend/servers/ornek.py"
+    dosya = "backend/server/src/pemf_backend/api/ornek.py"
     _yaz(tmp_path, dosya, _PY.replace("\n", "\r\n"))
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
+        _yaz(tmp_path, f"backend/server/src/pemf_backend/i18n/{dil}.json", "{}\n")
     _yaz(tmp_path, "tools/i18n/kapsam.json", '{"dosyalar": {}}\n')
     _uctan_uca(tmp_path, dosya, {"Hasta bulunamadı": "ornek.hastaBulunamadi"}, {}, {})
     b = (tmp_path / dosya).read_bytes()
     assert b.count(b"\n") == b.count(b"\r\n"), "karışık satır sonu"
-    assert b"\r\nfrom utils import ceviri\r\n" in b
+    assert b"\r\nfrom pemf_backend.common import ceviri\r\n" in b
 
 
 _TSX_KANCA = """import React, { useCallback } from "react";
@@ -786,7 +814,7 @@ def test_uygula_python_COK_SATIRLI_fstring_ifadesi_konumdan_bagimsiz(tmp_path):
     argüman `ast.unparse` ile yazılır, sonuç derlenir ve ifade AYNEN taşınır."""
     import ast as _ast
 
-    dosya = "apps/backend/servers/rapor.py"
+    dosya = "backend/server/src/pemf_backend/api/rapor.py"
     kaynak = (
         "from datetime import datetime\n\n\n"
         "def altbilgi(n):\n"
@@ -798,7 +826,7 @@ def test_uygula_python_COK_SATIRLI_fstring_ifadesi_konumdan_bagimsiz(tmp_path):
     )
     _yaz(tmp_path, dosya, kaynak)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/backend/i18n/{dil}.json", "{}\n")
+        _yaz(tmp_path, f"backend/server/src/pemf_backend/i18n/{dil}.json", "{}\n")
     _yaz(tmp_path, "tools/i18n/kapsam.json", '{"dosyalar": {}}\n')
     assert (
         _kos("cikar.py", "--kok", str(tmp_path), "--dosya", dosya, "--cikti", str(tmp_path / "aday.json")).returncode
@@ -827,7 +855,7 @@ def test_uygula_python_COK_SATIRLI_fstring_ifadesi_konumdan_bagimsiz(tmp_path):
         "n": "n",
         "tarih": "datetime.now().strftime('%d/%m/%Y')",
     }
-    assert _json(tmp_path, "apps/backend/i18n/tr.json")["rapor"]["altbilgi"].count("{{tarih}}") == 1
+    assert _json(tmp_path, "backend/server/src/pemf_backend/i18n/tr.json")["rapor"]["altbilgi"].count("{{tarih}}") == 1
 
 
 # ── bileşen / hook DIŞI işlev (I18N-P1): `i18n.t` + `import i18n from "i18next"` ────────────────────────────────

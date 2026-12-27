@@ -26,8 +26,8 @@ import pytest
 
 
 def _duz_db(monkeypatch, app: Path):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -77,7 +77,7 @@ def _os_sahte(monkeypatch, sema, **degisen):
 
 
 def test_yerine_koyma_ve_kenar_geri_koyma_duserse_ELLE_iletisi_kenardaki_WAL_DURUR(temp_app_data, monkeypatch, caplog):
-    import database.thdb_sema as sema
+    import pemf_backend.database.thdb_sema as sema
 
     db = _duz_db(monkeypatch, temp_app_data)
     yol = Path(db.db_path)
@@ -120,7 +120,7 @@ def test_yerine_koyma_ve_kenar_geri_koyma_duserse_ELLE_iletisi_kenardaki_WAL_DUR
 
 
 def test_geri_alma_duser_ve_gecici_silinemezse_uyari_hata_yukselir_imza_kalir(temp_app_data, monkeypatch, caplog):
-    import database.thdb_sema as sema
+    import pemf_backend.database.thdb_sema as sema
 
     db = _duz_db(monkeypatch, temp_app_data)
     yol = Path(db.db_path)
@@ -151,7 +151,7 @@ def test_geri_alma_duser_ve_gecici_silinemezse_uyari_hata_yukselir_imza_kalir(te
 
 
 def test_sifir_baytlik_yedek_silinemese_de_goc_kosar(temp_app_data, monkeypatch, caplog):
-    import database.thdb_sema as sema
+    import pemf_backend.database.thdb_sema as sema
 
     db = _duz_db(monkeypatch, temp_app_data)
     db._set_system_setting("db_schema_version", "0", "KP3 aparat: göç zorla")

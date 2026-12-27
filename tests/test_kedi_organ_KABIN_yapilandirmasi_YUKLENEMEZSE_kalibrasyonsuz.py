@@ -56,8 +56,8 @@ def test_KARSIT_DE08_yaml_VARSA_kalibre_ve_kabin_koordinati_var(ongorucu):
 @pytest.mark.parametrize("kol", ["yok", "bozuk", "gercek_yok"])
 def test_KRITIK_DE08_AI_Pro_hedefi_DOGRULANAMAZ_ve_operatore_EYLEM_soylenir(ongorucu, monkeypatch, kol):
     """AI Pro lokalizasyonu: hedef SÜRÜLEMEZ (localized False) ve 1-C'nin kabin bildirimi (eylem söyler) çıkar."""
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     p = ongorucu(kol)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: p)
@@ -72,8 +72,8 @@ def test_KRITIK_DE08_AI_Pro_hedefi_DOGRULANAMAZ_ve_operatore_EYLEM_soylenir(ongo
 @pytest.mark.parametrize("kol", ["yok", "bozuk", "gercek_yok"])
 def test_KRITIK_DE08_AI_Hub_yaniti_KALIBRASYONSUZ_oldugunu_soyler(ongorucu, monkeypatch, kol):
     from fastapi.testclient import TestClient
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     p = ongorucu(kol)
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
@@ -89,8 +89,8 @@ def test_KRITIK_DE08_AI_Hub_yaniti_KALIBRASYONSUZ_oldugunu_soyler(ongorucu, monk
 
 def test_KARSIT_DE08_AI_Hub_yaniti_YAML_varken_uyari_TASIMAZ(ongorucu, monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     p = ongorucu("var")
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
@@ -103,8 +103,8 @@ def test_KARSIT_DE08_AI_Hub_yaniti_YAML_varken_uyari_TASIMAZ(ongorucu, monkeypat
 
 def test_KRITIK_DE08_GPU_yolu_da_DOGRULANAMAZ_ve_bildirir(monkeypatch):
     """GPU profili (`_localize_organ_gpu`): servis aynı öngörücüyü koşar ve `kabin_uyarisi` döner → CPU yoluyla aynı."""
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     yanit = {
         "status": "success",

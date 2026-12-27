@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /* JETON BAKİYESİ — istemci tarafı okuma (7. parti, 2026-08-20).
    Bakiye SUNUCU-OTORİTERDİR; burada yalnız OKUNUR ve gösterilir. Tüketim istemciden
-   yapılmaz — cihaz tarafı (servers/jeton.py) `api/tokens.ts` üzerinden ister.
+   yapılmaz — cihaz tarafı (security/jeton.py) `api/tokens.ts` üzerinden ister.
 
    ⚠️ Hata durumunda EKRANI BOZMA: bakiye okunamazsa `null` döner ve arayüz o bölümü hiç
    göstermez (yanlış sayı göstermektense hiç göstermemek — DownloadStats ile aynı ilke). */

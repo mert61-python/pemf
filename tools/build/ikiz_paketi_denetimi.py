@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""DI2 (istem 98 · Y436) — DİJİTAL İKİZ PAKETİ DENETİMİ (öğrencinin çevrimdışı derlemesi `apps/ikiz/dist` → paket `_internal/ikiz/dist`).
+"""DI2 (istem 98 · Y436) — DİJİTAL İKİZ PAKETİ DENETİMİ (öğrencinin çevrimdışı derlemesi `frontend/ikiz/dist` → paket `_internal/ikiz/dist`).
 
 Spec (`PEMF_Backend_onedir.spec`) gömmeden ÖNCE çağırır; sorun varsa derleme DURUR. Kurallar (sözleşme v2 §2 + kabul 15 / 22):
   * `index.html` + `ikiz-paketi.json` var; bildirim `{surum, kaynakDepo, kaynakCommit, tarih, lisanslar, dosyalar: {göreli yol: sha256}}`

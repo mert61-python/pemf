@@ -36,7 +36,7 @@ _BEKLENEN_OLCUMLER = {
 
 # ── A4: fgs bantları ─────────────────────────────────────────────────────────
 def test_KRITIK_fgs_bantlari_yukleniyor_ve_GECERLI():
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     air._FGS_BANTLARI_CACHE = None  # modül-cache'i sıfırla → gerçek dosyadan yüklensin
     bant = air._fgs_bantlari()
@@ -50,7 +50,7 @@ def test_KRITIK_fgs_bantlari_yukleniyor_ve_GECERLI():
 
 def test_KARSIT_KANIT_dosya_yokken_bos_dict_ZARIF(monkeypatch):
     """Kalibrasyon dosyası okunamazsa panel GİZLENİR (boş dict) — landmark yanıtı DÜŞMEZ."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "_FGS_BANTLARI_CACHE", None)
     monkeypatch.setattr(air, "project_root", str(KOK / "OLMAYAN_DIZIN"))
@@ -100,7 +100,7 @@ def test_YAPISAL_landmark_yaniti_bantlari_tasir():
     ⚠️ TUR 2 (çürütücü dc): "dosyadaki HERHANGİ bir sözlük" kabul ediliyordu — alan yanıttan silinip `hw_params = {"fgs_total": …,
     "fgs_bantlari": _fgs_bantlari()}` iç sözlüğüne taşınınca YEŞİLDİ. Artık YALNIZ `/api/ai/vision/landmark` ucunun DÖNDÜRDÜĞÜ
     (`return JSONResponse(content={…})`) sözlük. Değer akışı: `test_KRITIK_D557_landmark_yaniti_FGS_alanlarini_UST_DUZEYDE_tasir`."""
-    src = (KOK / "apps/backend/servers/ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/server/src/pemf_backend/api/ai_router.py").read_text(encoding="utf-8")
     donus = _donus_sozlukleri(_uc_dugumu(src, "/api/ai/vision/landmark"))
     assert donus, "aparat: landmark ucunun yanıt sözlüğü bulunamadı (çıpa kaymış)"
     for s in donus:
@@ -132,7 +132,7 @@ def _uc_dugumu(src: str, yol: str):
 def test_KRITIK_fgs_bantlari_TEK_KAYNAK_paritesi():
     """Kanonik modül fonksiyonu (ai_service bunu kullanır) router'ın döndürdüğüyle BİREBİR
     aynı olmalı — ayrışırsa GPU ve gömülü profil farklı bant gösterir."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     from ai_hub.cat_landmark.inference_cat_landmark import fgs_bantlari
 
@@ -227,9 +227,9 @@ def test_KRITIK_D557_landmark_yaniti_FGS_alanlarini_UST_DUZEYDE_tasir(profil, mo
     model = _sahte_poz_modeli(kp_piksel, kutu)
     jpg = _renkli_jpg()
     if profil == "gomulu":
-        import servers.ai_router as air
-        import servers.api_server as apis
-        from utils import image_domain
+        import pemf_backend.api.ai_router as air
+        import pemf_backend.api.api_server as apis
+        from pemf_backend.ai import image_domain
 
         monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
         monkeypatch.setattr(air, "_get_or_load_model", lambda ad, yukleyici: model)
@@ -303,9 +303,9 @@ def test_KRITIK_D557_landmark_IKI_tespitte_olcumler_ILK_tespitin_KUTUSUYLA(profi
     model = SimpleNamespace(predict=lambda *a, **k: [sonuc])
     jpg = _renkli_jpg()
     if profil == "gomulu":
-        import servers.ai_router as air
-        import servers.api_server as apis
-        from utils import image_domain
+        import pemf_backend.api.ai_router as air
+        import pemf_backend.api.api_server as apis
+        from pemf_backend.ai import image_domain
 
         monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
         monkeypatch.setattr(air, "_get_or_load_model", lambda ad, yukleyici: model)
@@ -347,7 +347,7 @@ def test_KRITIK_ai_service_termal_ses_allowlist_422():
 # ── A6: termal/ses xai_method allowlist ──────────────────────────────────────
 @pytest.fixture(scope="module")
 def client():
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     return TestClient(apis.app)
 

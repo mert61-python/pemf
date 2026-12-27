@@ -31,7 +31,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU, STM_PAKET_FMT  # noqa: E402
+from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU, STM_PAKET_FMT  # noqa: E402
 
 # D0Ö.12 ek-2 (tur 5): `importorskip` DEĞİL — simülatör izli; yüklenemezse kapı sessizce ATLANMAZ.
 import tools.dev.stm32_simulator as sim  # noqa: E402

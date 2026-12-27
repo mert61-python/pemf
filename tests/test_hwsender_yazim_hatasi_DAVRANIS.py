@@ -45,7 +45,7 @@ def _bekle(kosul, sure=5.0):
 
 @pytest.fixture
 def aparat(monkeypatch):
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     d = types.SimpleNamespace(
         baglanti_nesneleri=[], acilan=[], kapanan=[], stm=[], geri_cagri=None, yazim_davranisi=None

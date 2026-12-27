@@ -23,9 +23,9 @@ TEK = "tek@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -96,7 +96,7 @@ def test_KRITIK_yerel_istemci_de_KIMLIKSIZSE_428(o):
 
 def test_KRITIK_operator_listesi_OKUNAMAZSA_FAIL_CLOSED_428(o, monkeypatch):
     """Bilemiyorsak kimliksiz isteği operatörsüz klinik sanıp kabul ETMEYİZ. MUTASYON: hata dalında False → KIRMIZI."""
-    from database import auth_db
+    from pemf_backend.security import auth_db
 
     class _Bozuk:
         def list_operators(self, kati=False):

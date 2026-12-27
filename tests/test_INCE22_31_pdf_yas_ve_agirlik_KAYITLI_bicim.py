@@ -20,7 +20,7 @@ from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import HASTA
 
 
 def _dilde(dil, f, *a):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:
@@ -30,13 +30,13 @@ def _dilde(dil, f, *a):
 
 
 def _yas(dil, deger):
-    from utils.pdf_report_generator import _yas_metni
+    from pemf_backend.reports.pdf_report_generator import _yas_metni
 
     return _dilde(dil, _yas_metni, deger)
 
 
 def _kilo(dil, deger):
-    from utils.pdf_report_generator import _agirlik_metni
+    from pemf_backend.reports.pdf_report_generator import _agirlik_metni
 
     return _dilde(dil, _agirlik_metni, deger)
 

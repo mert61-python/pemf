@@ -60,7 +60,7 @@ def test_KRITIK_precommit_eslint_kancasi_HATA_duzeyinde_degisen_arayuz_dosyalari
         "frontend/web/src/App.tsx",
         "frontend/ui/eslint.config.js",
         "frontend/ui/node_modules/x/y.ts",
-        "apps/backend/servers/api_server.py",
+        "backend/server/src/pemf_backend/api/api_server.py",
     ):
         assert not desen.search(yol), f"kanca kapsam dışı {yol} için koşuyor"
 

@@ -31,8 +31,8 @@ DOLU = {
 
 @pytest.fixture
 def uc(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
-    from servers import patient_router
+    import pemf_backend.database.patient_database as pdb
+    from pemf_backend.api import patient_router
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")

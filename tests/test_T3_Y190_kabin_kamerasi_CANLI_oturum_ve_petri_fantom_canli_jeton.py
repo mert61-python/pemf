@@ -48,7 +48,7 @@ def canli(veri, monkeypatch):
 
 
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-# 1. CANLI OTURUM (utils.kabin_kamerasi)
+# 1. CANLI OTURUM (pemf_backend.cabin.kabin_kamerasi)
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 
@@ -144,14 +144,14 @@ def test_canli_baslat_ACILAMAZSA_None_ve_kamera_birakilir(canli):
 @pytest.fixture()
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
 
 def test_KRITIK_canli_baslat_ucu_MESGULDE_409_SECIMSIZDE_409_ACILAMAZSA_503_basarida_oturum(istemci, monkeypatch):
-    from servers import settings_router as sr
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.api import settings_router as sr
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     acildi = []
     monkeypatch.setattr(kk, "canli_baslat", lambda *a, **k: acildi.append(1) or {"indeks": 2, "acik": True})
@@ -176,7 +176,7 @@ def test_KRITIK_canli_baslat_ucu_MESGULDE_409_SECIMSIZDE_409_ACILAMAZSA_503_basa
 
 
 def test_KRITIK_canli_kare_ucu_KAPALIYSA_409_eylem_soyler_TAM_parametresi_gecer(istemci, monkeypatch):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setattr(kk, "canli_kare", lambda tam=False, cv2=None, bekle_sn=0.0: None)
     r = istemci.get("/api/settings/kabin-kamerasi/canli/kare")
@@ -203,7 +203,7 @@ def test_KRITIK_canli_kare_ucu_KAPALIYSA_409_eylem_soyler_TAM_parametresi_gecer(
 def test_KRITIK_canli_durdur_ucu_oturumu_KAPATIR_tarama_CANLI_acikken_409_secim_degisince_canli_KAPANIR(
     istemci, canli, monkeypatch
 ):
-    from servers import settings_router as sr
+    from pemf_backend.api import settings_router as sr
 
     kk, _ = canli
     cv = _SahteCv2()
@@ -247,7 +247,7 @@ def _istek(yol, oturum=None):
 @pytest.mark.parametrize("yol", ["/api/ai/vision/em_petri", "/api/ai/vision/em_fantom"])
 def test_KRITIK_petri_fantom_CANLI_baslikla_DAKIKA_yoluna_girer_basliksiz_KARE_basi(yol, monkeypatch, tmp_path):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_canli_oturumlar", {})
     monkeypatch.setattr(
@@ -282,8 +282,8 @@ def test_canli_metinleri_IKI_dilde_ve_kullaniciyi_OLMAYAN_Ayarlar_bolumune_yolla
 def test_KRITIK_petri_fantom_canli_TESPIT_YOK_karesi_dakikayi_UCRETLENDIRMEZ_sonucu_olan_karesi_eder():
     """Y148 / TD9: canlı dakika yalnız SONUÇ teslim edilen kovada ücretlenir. Petri / fantom "tespit yok" yanıtı 200 +
     `status: no_detection` döner — `sonuc_izle` sarmalayıcısı olmadan bu kare dakikayı ücretlendirirdi (ölçüldü: sarmalayıcı yoktu)."""
-    j = importlib.import_module("servers.jeton")
-    from servers import ai_router as air
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import ai_router as air
 
     assert j.sonucsuz_mu({"status": "no_detection", "n_wells": 0}) is True
     assert j.sonucsuz_mu({"status": "success", "n_wells": 3, "n_cancer": 1}) is False  # KARŞIT

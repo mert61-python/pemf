@@ -53,8 +53,8 @@ def _canli(db, belirtecler) -> int:
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     db = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -82,7 +82,7 @@ def _seans(db, eski_gun=0, pid=None):
 
 
 def _anonim_kur(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = o.pdb.add_patient({"name": AD, "owner": SAHIP, "owner_email": EPOSTA})
     with o.pdb._get_connection() as c:
@@ -97,7 +97,7 @@ def _anonim_kur(o):
 
 
 def _anonim(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     assert kv.tur(o.pdb, o.db)["anonimlestirilen"] == 1
 

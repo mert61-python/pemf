@@ -67,7 +67,7 @@ class _Cv2:
 
 @pytest.fixture
 def kk(monkeypatch, tmp_path):
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     monkeypatch.setattr(kabin_kamerasi, "_veri_koku", lambda: tmp_path)
@@ -87,7 +87,7 @@ def _setler(cap):
 
 
 def test_KRITIK_PINLER():
-    from utils import kabin_kamerasi as k
+    from pemf_backend.cabin import kabin_kamerasi as k
 
     assert (k.SABIT_ODAK, k.ODAK_GERI_OKUMA_PAYI, k.OTOMATIK_POZLAMA, k.ELLE_POZLAMA) == (150, 5, (0.75, 1.0), 0.25)
 
@@ -108,7 +108,7 @@ def test_KRITIK_ILK_okumadan_ONCE_cozunurluk_SONRA_sabit_odak_ve_OTOMATIK_pozlam
 
 def test_KRITIK_odak_GERI_OKUNMAZSA_otomatik_odaga_DONER_ve_GUNLUK(kk, caplog):
     cv = _Cv2(odak_geri=0.0, pozlama_geri=0.0)
-    with caplog.at_level(logging.WARNING, logger="utils.kabin_kamerasi"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.cabin.kabin_kamerasi"):
         cap, _i = kk.kamera_ac(cv)
     assert ("set", 39, 1.0) in _setler(cap) and ("set", 21, 1.0) in _setler(cap), cap.sira
     assert "OTOMATIK odak (desteklenmiyor)" in caplog.text  # TE-5: yalnız durum değişince tek satır

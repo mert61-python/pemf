@@ -90,7 +90,7 @@ def test_KRITIK_fantom_KALINLIK_girilmeden_409_girilince_gecer(env):
 
 
 def test_KRITIK_baslatma_KALIBRASYON_YOKSA_409_ve_onay_TUKETILMEZ(env, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     tuketilen: list = []
     monkeypatch.setattr(
@@ -126,9 +126,9 @@ def test_KRITIK_SURUS_ANINDA_kalibrasyon_denetlenir_kedi_TABI_DEGIL(env):
 def test_KRITIK_ACIL_DURDUR_kalibrasyon_kapisina_BAGLI_DEGIL():
 
     kok = pemf_testkit.kok()
-    api = (kok / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    api = (kok / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert "_duzlem_kalibrasyonu_kapisi" not in api and "duzlem_surus_engeli" not in api
-    router = (kok / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    router = (kok / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     bas = router.index('@ai_router.post("/api/ai/pro/stop")')
     son = router.index("@ai_router.post", bas + 10)
     assert "_duzlem_kalibrasyonu_kapisi" not in router[bas:son], "AI Pro STOP kalibrasyon kapısına bağlandı"
@@ -323,8 +323,8 @@ def test_KRITIK_KAMERA_KIMLIGI_farkliysa_409_ayniysa_INDEKS_degisse_de_gecer(env
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_analiz_yanitinda_FIZIKSEL_neden_ISTEK_dilinde(dil):
-    from servers import ai_router as air
-    from utils import ceviri
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:
@@ -343,7 +343,7 @@ def test_KRITIK_analiz_yanitinda_FIZIKSEL_neden_ISTEK_dilinde(dil):
 
 
 def test_kapi_metni_HER_fiziksel_kod_icin_katalogda():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from ai_hub.cv_ortak import pemf_kapisi
 
@@ -369,7 +369,7 @@ class _SahteEM:
 def test_KRITIK_PetriSaglayici_GERCEK_hat_kamera_OYNAYINCA_lokalize_YOK_ipucu_NEDEN(
     env, monkeypatch, tmp_path, kamera, gecer
 ):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
@@ -400,8 +400,8 @@ def test_KRITIK_PetriSaglayici_GERCEK_hat_kamera_OYNAYINCA_lokalize_YOK_ipucu_NE
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_KOR_BOLGE_kapi_metni_YON_ve_on_SERIT_cm_istek_dilinde(env, dil):
-    from servers import ai_pro_hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.common import ceviri
 
     _kalibre(env)
     on = env["client"].get("/api/ai/pro/kalibrasyon").json()["gorusAlani"]["on"]
@@ -416,7 +416,7 @@ def test_KRITIK_KOR_BOLGE_kapi_metni_YON_ve_on_SERIT_cm_istek_dilinde(env, dil):
 
 
 def test_KRITIK_kalibre_etmeden_devam_edildiyse_ANALIZ_yanitinda_KALICI_uyari():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     d = air._pemf_alanlari(
         {"success": True, "pemf_valid": True, "warnings": [], "kalibrasyon": {"eski": True}}, "petri"

@@ -28,7 +28,7 @@ _AD = (
 
 @pytest.fixture
 def tm(monkeypatch, tmp_path):
-    from servers import tunnel_manager as tm
+    from pemf_backend.network import tunnel_manager as tm
 
     cagrilar: list[list[str]] = []
 
@@ -42,7 +42,7 @@ def tm(monkeypatch, tmp_path):
     monkeypatch.setattr(tm.subprocess, "Popen", _popen)
     monkeypatch.setattr(urllib.request, "urlopen", _ag)
     monkeypatch.setattr(tm, "_BIN_DIR", tmp_path / "onbellek")
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setattr(sm, "get_secret", lambda *a, **k: "")
     tm._cagrilar = cagrilar

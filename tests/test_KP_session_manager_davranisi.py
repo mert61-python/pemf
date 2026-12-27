@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP (Y236 · kapsam) — (uykudaki) `database/session_manager.py`: yapılandırma sınırları, parametre / sensör yığınları, seans sonu, zorla bitirme.
+"""KP (Y236 · kapsam) — (uykudaki) `session/session_manager.py`: yapılandırma sınırları, parametre / sensör yığınları, seans sonu, zorla bitirme.
 
 Bugün üründe çağıranı yok (D2.59 / D6.60) ama SİLİNMEZ ve yeniden bağlanırsa hasta geçmişine yazar; D259 yalnız PII yolunu kilitliyordu
 (%52). GERÇEK: TreatmentHistoryDB (tmp); hata kolları en alt katta (`db` yöntemleri) düşürülür → istisna yukarı SIZMAZ, sinyal yayılır.
@@ -15,8 +15,8 @@ import pytest
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database import session_manager as smod
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import session_manager as smod
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     db = TreatmentHistoryDB(tmp_path / "db")
@@ -48,7 +48,7 @@ def test_yapilandirma_SINIRLARI_uygulanir(ortam):
 
 def test_yapilandirma_HIC_bulunamazsa_varsayilanla_acilir(ortam, monkeypatch, caplog):
     smod, _db, tmp = ortam
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "kaynak_kokunu_bul", lambda *a, **k: tmp / "kaynak_yok")
     monkeypatch.setattr(pu, "resource_path", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("paket yok")))

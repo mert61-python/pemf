@@ -38,7 +38,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from database import sqlcipher_util as su  # noqa: E402
+from pemf_backend.database import sqlcipher_util as su  # noqa: E402
 
 #: SQLite dosya başlığı — şifreli dosyada BULUNMAZ.
 _BASLIK = b"SQLite format 3\x00"

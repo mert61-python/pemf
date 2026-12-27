@@ -74,8 +74,8 @@ def duz_kok(tmp_path, monkeypatch):
     """Anahtarsız (düz-metin) kurulum: şifreleme bu kapının konusu değil."""
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.delenv("PEMF_SQLCIPHER_KEY", raising=False)
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
 
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -86,7 +86,7 @@ def duz_kok(tmp_path, monkeypatch):
 
 def test_KRITIK_tedavi_DB_yeni_kolon_KILITTE_eklenemezse_acilis_DURUR_ve_LOGLANIR(duz_kok, caplog):
     """MUTASYON: `thdb_sema._safe_add_column` except dalını yeniden koşulsuz `pass` yapmak → KIRMIZI."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     db = duz_kok / "pemf_treatment_history.db"
     ilk = thdb.TreatmentHistoryDB(duz_kok)
@@ -116,7 +116,7 @@ def test_KRITIK_tedavi_DB_yeni_kolon_KILITTE_eklenemezse_acilis_DURUR_ve_LOGLANI
 
 def test_KRITIK_hasta_DB_yeni_kolon_KILITTE_eklenemezse_acilis_DURUR_ve_LOGLANIR(duz_kok, caplog):
     """İkiz. MUTASYON: `patient_database._safe_add_column` except dalını yeniden koşulsuz `pass` yapmak → KIRMIZI."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     db = duz_kok / "patients.db"
     ilk = pdb.PatientDatabase(str(db))
@@ -144,8 +144,8 @@ def test_KARSIT_kolon_VARKEN_ikinci_acilis_duplicate_column_ile_SESSIZ_gecer(duz
     """İdempotentlik korunur (thdb_sema notu: "ikinci koşuda patlamamalı"): her açılışta TÜM ALTER'lar
     `duplicate column` verir — sessiz geçmeli, WARNING basmamalı. MUTASYON: duplicate ayrımını kaldırmak
     (her OperationalError'da yükselt) → KIRMIZI."""
-    from database import patient_database as pdb
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     thdb.TreatmentHistoryDB(duz_kok).close_connections()
     pdb.PatientDatabase(str(duz_kok / "patients.db"))._reset_thread_conn()
@@ -191,9 +191,9 @@ def _sifreli_kolonu_dusur(mod, db: Path, tablo: str, kolon: str) -> None:
 
 @pytest.fixture
 def sifreli_kok(tmp_path, monkeypatch):
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     mod = su.import_sqlcipher()
     if mod is None:
@@ -213,8 +213,8 @@ def test_KRITIK_A261_SIFRELI_DB_yeni_kolon_KILITTE_karantinaya_ALINMAZ(sifreli_k
     `anahtar_uyusmazligi_mi`ya (tedavi: önbellekli anahtar + hata; hasta: `at_rest_encrypted` + hata) bakar. Yüklemi
     "locked"ı da uyuşmazlık sayacak biçimde genişleten mutant 28 kapıda YEŞİLDİ (ölçüldü) — şifreli kurulumda kilitli
     canlı DB karantinaya (kilitte `copy2` artığı / kilit kalkınca BOŞ DB) giderdi. Kilit anahtar uyuşmazlığı DEĞİLDİR."""
-    from database import patient_database as pdb
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     mod, kok = sifreli_kok
     if hangi == "tedavi":

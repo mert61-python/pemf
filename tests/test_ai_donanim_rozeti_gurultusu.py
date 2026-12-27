@@ -35,7 +35,7 @@ from pemf_testkit import kok
 KOK = kok()
 
 _EKRAN = KOK / "frontend" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
-_ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
+_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 _DOSYA = "frontend/ui/src/screens/AiHubScreen.tsx"
 
 #: Kaldırılan ölü bloğun anahtarları — geri gelirse "cihaz sürülüyor" iddiası da geri gelir.

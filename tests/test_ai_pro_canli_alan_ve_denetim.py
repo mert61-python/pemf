@@ -32,10 +32,10 @@ from pemf_testkit.kd_kalibrasyon_yardimci import (
 
 @pytest.fixture()
 def env(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
-    from servers import efield_live as ef
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    from pemf_backend.field import efield_live as ef
 
     class _Sag:
         ad = "sahte"

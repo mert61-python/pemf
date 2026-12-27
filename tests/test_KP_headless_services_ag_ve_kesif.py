@@ -1,4 +1,4 @@
-"""KP-1 · apps/backend/services/headless_services.py · sözleşmeler: modül ağ yardımcıları (`_windows_creationflags`, `_run_command`,
+"""KP-1 · backend/server/src/pemf_backend/network/headless_services.py · sözleşmeler: modül ağ yardımcıları (`_windows_creationflags`, `_run_command`,
 `_lan_ip_yedegi`, `get_local_ip`, `get_hostname`, `_is_tcp_port_open`, `_surec_yollari`) · `NetworkStatusService` (internet / hotspot /
 arayüz IP yoklaması, ağ geçidi kipi, yayın hatası, iş parçacığı yaşam döngüsü) · `UdpDiscoveryService` (soket kurulumu, kendini onarma,
 istek süzme, hız sınırı tahliyesi, dış hata, yaşam döngüsü).
@@ -21,8 +21,8 @@ import threading
 import time as _gercek_time
 
 import pytest
-from event_bus import EventPriority
-from services import headless_services as hs
+from pemf_backend.event_bus import EventPriority
+from pemf_backend.network import headless_services as hs
 
 AF_INET = _gercek_soket.AF_INET
 SOCK_DGRAM = _gercek_soket.SOCK_DGRAM

@@ -90,9 +90,7 @@ def atla(sebep: str, *, yalniz_yayin: bool = False) -> None:
 
 #: Depo içi üst düzey paketler (`tests/golden/eser.py` `_DEPO_PAKETLERI` ile AYNI ilke): bunlardan birinin eksikliği "isteğe
 #: bağlı paket yok" DEĞİL, ürün / taşıma hatasıdır — atlamaya gizlenmez.
-_DEPO_PAKETLERI = frozenset(
-    {"ai_hub", "utils", "servers", "database", "services", "controllers", "golden", "ai", "pemf_testkit"}
-)
+_DEPO_PAKETLERI = frozenset({"ai_hub", "pemf_backend", "golden", "ai", "pemf_testkit"})
 
 
 def paket_yoksa_atla(ad: str, *, sebep: str = ""):

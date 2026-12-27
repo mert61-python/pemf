@@ -19,7 +19,7 @@ import pytest
 
 
 def _db(temp_app_data):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     return AuthDB(temp_app_data)
 
@@ -182,7 +182,7 @@ def test_operator_cikarma(temp_app_data):
 
 def test_operator_cikarmak_KAYITLARI_SILMEZ(temp_app_data):
     """Operatör cihazdan çıkarılınca tıbbi kayıtları KALIR (yasal saklama + klinik sürekliliği)."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     th = TreatmentHistoryDB(temp_app_data)
     th.add_ai_analysis(module_id="m", patient_name="Pamuk", result_summary="s", operator_email="ayrilan@x.com")

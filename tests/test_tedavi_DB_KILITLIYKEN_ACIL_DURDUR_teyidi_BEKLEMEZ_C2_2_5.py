@@ -26,7 +26,7 @@ SINIR_SN = 3.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc

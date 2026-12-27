@@ -4,7 +4,7 @@
  *
  * 🔴 ÖLÇÜLEN (HEAD ebf1c3fe):
  *  (a) Ekran galerisi "Cihaz Kontrolü" açıklaması "8 bobin, frekans ve süre ayarı" / "8 coils …" (`i18n/*\/ekranlar.json`
- *      `ekran.kontrol.aciklama`). Ürün: STM32 7 bobin sürer (`apps/backend/servers/live_state.py` `STM_COIL_IDS = set(range(1, 8))`,
+ *      `ekran.kontrol.aciklama`). Ürün: STM32 7 bobin sürer (`backend/server/src/pemf_backend/device/live_state.py` `STM_COIL_IDS = set(range(1, 8))`,
  *      firmware `NUM_COILS 7U`); 8. yuva ESP'dedir ve ESP KAPALI (Y37: site HEAD'i esas alır — 7 bobin STM; ESP'li karma kip ancak
  *      AÇIKÇA anılırsa 7 + 1 sayılabilir).
  *  (b) `FEATURES[0].icon = 'wifi'` ama `components/Icons.tsx` `ICONS`ta `wifi` yoktu → "Otomatik cihaz bağlantısı" kartı Ana sayfa ve
@@ -19,7 +19,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import LIVE_STATE_SRC from '../../../../apps/backend/servers/live_state.py?raw'
+import LIVE_STATE_SRC from '../../../../backend/server/src/pemf_backend/device/live_state.py?raw'
 import CHANGELOG_SRC from '../../../../CHANGELOG.md?raw'
 import { EN, TR } from './_kaynakMetni'
 import { FEATURES, PATCH } from '../config'

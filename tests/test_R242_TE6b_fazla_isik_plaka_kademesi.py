@@ -44,7 +44,7 @@ def _gt_hatasi(kose_px, kod: str) -> float:
 
 def _dogrula_karesi(ad: str):
     """Doğrula yolu (`kalibrasyon_karesi`nin ızgara adımı): kare → `_kare_isle(…, geometri=True)`, kalibrasyon haritası REF."""
-    from servers import kabin_kalibrasyonu as kk
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
 
     return kk._kare_isle([fy.kare(ad)], fy.intr(), _sd(), fy.harita("ref"), geometri=True)
 
@@ -158,7 +158,7 @@ def test_esik_ve_kademe_PINLERI_varsayilan_maske_DEGISMEDI():
 
 def test_KRITIK_kalibrasyonsuz_elle_akista_KADEME_YOK_yalniz_skor():
     """Haritasız (elle kalibrasyon) akışta boyut / açı denetlenemez → kademe UYGULANMAZ (yalnız skorla gevşek maske kabul edilmesin)."""
-    from servers import kabin_kalibrasyonu as kk
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
 
     konum, neden, geo = kk._plaka_bul(fy.duzelt(fy.kare(P_KARELER[0])), _sd(), None, geometri=True, kademe=True)
     assert konum is None and neden == "geometri:skor" and geo["uzun_mm"] is None, (neden, geo)

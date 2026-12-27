@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """H-2.1 (1-H bağımsız incelemesi) — D1.114 oto-firmware YAKMA PENCERESİ yakma akışı İSTİSNAYLA bitse de KAPANIR.
 
-KÖR KAPI (ölçüldü, inceleme `kayit/h21eski_mutasyon.txt`): `utils.firmware_yakma_penceresi.ac()`'ın `try/finally`'si
+KÖR KAPI (ölçüldü, inceleme `kayit/h21eski_mutasyon.txt`): `pemf_backend.device.firmware_yakma_penceresi.ac()`'ın `try/finally`'si
 kaldırılıp pencere yalnız normal çıkışta kapatılınca firmware zincirinin 8 kapı dosyası (D1.108/111, D1.112, D1.113, D1.114,
 D1.115, D1.120, D1.121, `test_firmware_manager`) 87/87 YEŞİL kaldı — istisna yolu hiç ölçülmüyordu. O mutantta yakma
 akışı fırlatırsa (ör. `firmware_yedek` dizini yazılamıyor → `yedek_al` `mkdir` PermissionError) pencere SÜREÇ SONUNA DEK
@@ -28,11 +28,11 @@ from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link
 
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
-    fm = importlib.import_module("servers.firmware_manager")
-    sy = importlib.import_module("utils.stm_yakma")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = tmp_path / "indir" / "pemf_fw.bin"
     ikili.parent.mkdir()
     ikili.write_bytes(b"PEMF-FW-2.4" * 97)
@@ -58,9 +58,9 @@ def zincir(monkeypatch, tmp_path):
 
 
 def test_KRITIK_H21_yakma_akisi_FIRLATIRSA_pencere_KAPANIR_baslatma_ve_seans_ENGELLENMEZ(zincir):
-    from servers import update_manager as um
-    from utils import firmware_yakma_penceresi as pencere
-    from utils import surum_uyumu as su
+    from pemf_backend.device import firmware_yakma_penceresi as pencere
+    from pemf_backend.update import surum_uyumu as su
+    from pemf_backend.update import update_manager as um
 
     z = zincir
     gorulen = {}

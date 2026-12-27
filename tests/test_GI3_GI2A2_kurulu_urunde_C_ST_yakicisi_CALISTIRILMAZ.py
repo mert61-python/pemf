@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from utils import stm_yakma as sy
+from pemf_backend.update import stm_yakma as sy
 
 CLI_ADI = "STM32_Programmer_CLI.exe"
 

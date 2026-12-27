@@ -93,7 +93,7 @@ def test_KRITIK_kapi_portu_BOS_PORTTAN_ve_EXE_YALNIZ_loopbackte():
 
 
 def test_backend_PEMF_API_HOST_u_host_olarak_KULLANIR(monkeypatch):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     monkeypatch.setenv("PEMF_API_HOST", "127.0.0.1")
     assert bs.build_arg_parser().parse_args([]).host == "127.0.0.1"

@@ -23,7 +23,7 @@ ETIKET = {"tr": "Sürüş amacı", "en": "Drive goal"}
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -34,7 +34,7 @@ def dil(request):
 
 def _seanslar(tmp_path):
     """AI Pro seansı (`odak_amac=en_yuksek`, ürünün yazdığı biçimde) + eski kayıt (parametresiz)."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     sid = db.start_session(treatment_mode="AI Pro · Petri Kuyu · Kuyu D3", patient_name="Petri 1")
@@ -46,7 +46,7 @@ def _seanslar(tmp_path):
 
 
 def test_KRITIK_amac_GECMIS_listesi_ve_DETAY_ayni_satirdan_eski_kayitta_None(tmp_path):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     db, sid, eski = _seanslar(tmp_path)
     try:
@@ -60,8 +60,8 @@ def test_KRITIK_amac_GECMIS_listesi_ve_DETAY_ayni_satirdan_eski_kayitta_None(tmp
 
 def test_KRITIK_CSV_SON_sutun_SURUS_AMACI_iki_dilde_eski_sutunlar_AYNEN(tmp_path):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
 
     db, sid, eski = _seanslar(tmp_path)
     api.app.dependency_overrides[hr.get_db] = lambda: db
@@ -82,7 +82,7 @@ def test_KRITIK_CSV_SON_sutun_SURUS_AMACI_iki_dilde_eski_sutunlar_AYNEN(tmp_path
 
 def test_KRITIK_PDF_SURUS_AMACI_satiri_eski_kayitta_YOK(tmp_path, dil):
     fitz = capraz.paket_yoksa_atla("fitz")
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     db, sid, eski = _seanslar(tmp_path)
     try:
@@ -99,7 +99,7 @@ def test_KRITIK_PDF_SURUS_AMACI_satiri_eski_kayitta_YOK(tmp_path, dil):
 
 
 def test_surus_amaci_etiketi_BILINMEYEN_ya_da_BOS_kod_BOS(dil):
-    from utils.seans_durum import surus_amaci_etiketi
+    from pemf_backend.session.seans_durum import surus_amaci_etiketi
 
     assert surus_amaci_etiketi("en_yuksek") == AMAC[dil]
     assert surus_amaci_etiketi("odakli") == {"tr": "Odaklı", "en": "Focused"}[dil]

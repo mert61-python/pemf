@@ -36,10 +36,11 @@ def _basit_istekler(c, yol, ek=None):
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens, patient_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -78,7 +79,7 @@ def _bildirimler(o):
 
 
 def test_KRITIK_hasta_silme_basit_POSTla_YURUMEZ_415_hasta_DURUR(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     pid = o.hdb.add_patient({"name": "Kalan", "species": "Kedi", "operator_email": ""})
     yanitlar = _basit_istekler(o.lan, f"/api/patients/{pid}/delete")
@@ -92,7 +93,7 @@ def test_KRITIK_hasta_silme_basit_POSTla_YURUMEZ_415_hasta_DURUR(o):
 
 
 def test_KRITIK_bildirim_temizleme_basit_POSTla_YURUMEZ_415_bildirimler_DURUR(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     kodlar, kalan = {}, {}
     for ad, r in _basit_istekler(o.lan, "/api/notifications/clear").items():
@@ -112,7 +113,7 @@ def test_KRITIK_bildirim_temizleme_basit_POSTla_YURUMEZ_415_bildirimler_DURUR(o)
 
 
 def test_ileti_X_PEMF_Dil_en_INGILIZCE_basliksiz_TURKCE(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     pid = o.hdb.add_patient({"name": "Dil", "species": "Kedi", "operator_email": ""})
     tr = o.lan.post(f"/api/patients/{pid}/delete", headers={"Content-Type": "text/plain"}, content=b"{}").json()[

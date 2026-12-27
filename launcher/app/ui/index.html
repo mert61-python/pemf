@@ -837,7 +837,7 @@
       // ⚠️ BAĞIMLILIK UYDURMA DEĞİLDİ — ölçüldü (2026-08-10, uzak zip merkezi-dizini):
       //     home.zip  → ai_hub/inference_cat_organ/models/{fasterrcnn, rtmpose_s, yolov8m-seg}.onnx
       //     vet.zip   → cat_thermal, em_kedi, em_kedi_legacy
-      // AI Pro'nun organ lokalizasyonu (`servers/ai_router.py::_get_or_load_catorgan`) home'daki
+      // AI Pro'nun organ lokalizasyonu (`api/ai_router.py::_get_or_load_catorgan`) home'daki
       // bu üç modeli kullanır. Doğru çözüm, ORTAK modeli çekirdeğe almaktır — kullanıcıyı
       // istemediği bir profili kurmaya zorlamak değil. O paketleme değişikliği yapılana kadar:
       // zorlama KALDIRILDI, yerine AÇIK ve engellemeyen bir bilgi notu kondu (bkz. `depNotice`).

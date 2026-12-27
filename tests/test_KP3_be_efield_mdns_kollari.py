@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `servers/efield_live.py` + `servers/auto_discovery.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ AĞ YOK:
+"""KP-3 C · `field/efield_live.py` + `network/auto_discovery.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ AĞ YOK:
 zeroconf / soket EN ALT katta sahtelenir (çok noktaya yayın yapılmaz, 8.8.8.8'e UDP bağlanılmaz).
 
 E-alanı (canlı bar — kıskaç/tavan DEĞİL, yalnız gösterim):
@@ -19,8 +19,8 @@ import sys
 import types
 
 import pytest
-from servers import auto_discovery as ad
-from servers import efield_live as el
+from pemf_backend.field import efield_live as el
+from pemf_backend.network import auto_discovery as ad
 
 
 class _Dur(BaseException):
@@ -81,7 +81,7 @@ def _soket_modulu(ip=None, ad_hatasi=False):
 
 
 def test_mdns_adi_kimlik_ve_makine_adi_okunamazsa_taban(monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     def _patla():
         raise OSError("kimlik dosyası yok")
@@ -94,7 +94,7 @@ def test_mdns_adi_kimlik_ve_makine_adi_okunamazsa_taban(monkeypatch):
 
 
 def test_yerel_ip_lan_rota_aday_ve_geri_donus(monkeypatch):
-    from utils import zeroconf_singleton as zs
+    from pemf_backend.network import zeroconf_singleton as zs
 
     monkeypatch.setattr(ad, "socket", _soket_modulu(ip="192.168.4.20"))
     assert ad._get_local_ip() == "192.168.4.20"
@@ -115,7 +115,7 @@ def mdns_durumu(monkeypatch):
 
 
 def test_mdns_baslatma_ve_yeniden_kayit_hatasi_firlatmaz(mdns_durumu, monkeypatch, caplog):
-    from utils import zeroconf_singleton as zs
+    from pemf_backend.network import zeroconf_singleton as zs
 
     def _patla(*a, **k):
         raise RuntimeError("zeroconf soketi açılamadı")

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N-0 · SUNUCU ALTYAPISI (T5 / T6 / T7) — `utils/ceviri.py` + istek dili ara katmanı + cihaz dili ayarı + donmuş yol.
+"""I18N-0 · SUNUCU ALTYAPISI (T5 / T6 / T7) — `common/ceviri.py` + istek dili ara katmanı + cihaz dili ayarı + donmuş yol.
 
 Kilitlenen davranış:
   * isteğin dili `X-PEMF-Dil` > `?dil=` > tr; `Accept-Language` YOK SAYILIR (İngilizce Windows'un WebView2'si onu kendisi doldurur);
@@ -21,7 +21,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils import ceviri  # noqa: E402
+from pemf_backend.common import ceviri  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -144,8 +144,8 @@ def test_spec_katalogu_paketler_ve_APP_katmaninda():
     import ast
 
     spec = ast.parse((KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
-    # C0 (PLAN-C §b C0-2): hedef tek tablodan (`utils/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
-    from utils import paket_yollari
+    # C0 (PLAN-C §b C0-2): hedef tek tablodan (`common/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
+    from pemf_backend.common import paket_yollari
 
     assert paket_yollari.I18N == "i18n"
     ekler = _datas_ekleri(spec)
@@ -157,7 +157,7 @@ def test_spec_katalogu_paketler_ve_APP_katmaninda():
         for n in ast.walk(spec)
         if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
     }
-    assert atamalar.get("_i18n_dir") == "os.path.join(backend_path, 'i18n')"
+    assert atamalar.get("_i18n_dir") == "os.path.join(backend_path, 'pemf_backend', 'i18n')"
     # APP_ROOTS üst düzey atamasının liste değişmezleri (yorumdaki satır sayılmaz; `[...] + [...]` biçiminde sol taraf).
     zipb = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
     liste = None
@@ -178,7 +178,7 @@ def test_spec_katalogu_paketler_ve_APP_katmaninda():
 def istemci(tmp_path, monkeypatch):
     monkeypatch.setattr(ceviri, "_veri_koku", lambda: tmp_path)
     from fastapi.testclient import TestClient
-    from servers.api_server import app
+    from pemf_backend.api.api_server import app
 
     with TestClient(app) as c:
         yield c

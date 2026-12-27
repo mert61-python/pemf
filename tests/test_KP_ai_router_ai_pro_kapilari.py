@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/ai_router.py · sözleşmeler: AI Pro öneri / onay / başlatma / durdurma / kare / sürüş kapıları.
+"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: AI Pro öneri / onay / başlatma / durdurma / kare / sürüş kapıları.
 
 - `/propose`: araştırma modelinde otomatik hedefin seçili kimliği modelin hedeflerinde değilse 409; doz modeli sıfır doz
   üretirse 422 (`dozUretmedi`); uzak istek kimlik denetimi yapılamazsa hasta BAĞLANMAZ (fail-closed).
@@ -32,8 +32,8 @@ import types
 import cv2
 import numpy as np
 import pytest
-from servers import ai_router as air
-from utils import ceviri
+from pemf_backend.api import ai_router as air
+from pemf_backend.common import ceviri
 
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit.kd_kalibrasyon_yardimci import (
@@ -56,7 +56,7 @@ def ns(monkeypatch, tmp_path):
 
 
 def _oneri(model="kedi", organ=2, sure=5, onayla=True):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create("ai_pro", {"organ_id": organ, "duration_minutes": sure, "model": model})
     if onayla:
@@ -78,7 +78,7 @@ def _kos(coro):
 
 def test_uzak_istek_kimlik_denetimi_YAPILAMAZSA_hasta_BAGLANMAZ(monkeypatch):
     """X-Forwarded-For'lu istek + jeton çözümü DB hatası → True (kimliksiz say); çözüm başarılıysa False (karşıt)."""
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     istek = types.SimpleNamespace(headers={"x-forwarded-for": "203.0.113.5"}, query_params={})
 
@@ -105,7 +105,7 @@ def test_propose_arastirma_OTOMATIK_hedefin_secili_kimligi_GECERSIZSE_409(ns, mo
 
 def test_propose_doz_modeli_SIFIR_doz_uretirse_422_oneri_KAYDEDILMEZ(ns, monkeypatch):
     """Kedi organ 2, taze konum; doz modeli [0]*7 → 422 `ai.pro.hata.dozUretmedi`; onay kaydı oluşmaz."""
-    from servers import ai_approval, ai_pro_hedef
+    from pemf_backend.ai import ai_approval, ai_pro_hedef
 
     monkeypatch.setattr(ns.air, "_predict_and_drive", _GERCEK_TAHMIN)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "predict", lambda self, *a, **k: ([0.0] * 7, [0.0] * 7, 0.0))
@@ -141,7 +141,7 @@ def test_reject_BILINMEYEN_oneri_404(ns):
 
 def test_onay_izi_denetim_kaydi_YAZILAMASA_da_karar_kaydi_yazilir(monkeypatch):
     """session_events yazımı DB kilidiyle düşer → uyarı; AI Pro karar kaydı yine yazılır ve True döner."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     kayit = []
 
@@ -163,7 +163,8 @@ def test_onay_izi_denetim_kaydi_YAZILAMASA_da_karar_kaydi_yazilir(monkeypatch):
 
 def test_start_GUNCELLEME_suruyorsa_409_onay_TUKETILMEZ(ns, monkeypatch):
     """update_manager uygulama bayrağı açık → 409 `guncellemeSuruyor`; onay 'approved' kalır."""
-    from servers import ai_approval, update_manager
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.update import update_manager
 
     monkeypatch.setattr(update_manager, "_applying", True)
     monkeypatch.setattr(update_manager, "_applying_since", time.monotonic())
@@ -175,7 +176,7 @@ def test_start_GUNCELLEME_suruyorsa_409_onay_TUKETILMEZ(ns, monkeypatch):
 
 def test_start_guncelleme_DENETIMI_bozuksa_ENGELLEMEZ_sonraki_kapiya_gecer(ns, monkeypatch):
     """Güncelleme bayrağının zaman damgası bozuk (TypeError) → denetim yutulur; geçersiz öneri kendi kapısında 428 alır."""
-    from servers import update_manager
+    from pemf_backend.update import update_manager
 
     monkeypatch.setattr(update_manager, "_applying", True)
     monkeypatch.setattr(update_manager, "_applying_since", "bozuk")
@@ -185,7 +186,7 @@ def test_start_guncelleme_DENETIMI_bozuksa_ENGELLEMEZ_sonraki_kapiya_gecer(ns, m
 
 def test_start_muhurdeki_model_BILINMIYORSA_422_onay_TUKETILMEZ(ns):
     """Mühürde model 'zurafa' → 422 (sağlayıcı hatası metni); onay 'approved' kalır, döngü açılmaz."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     pid = _oneri(model="zurafa")
     r = ns.c.post("/api/ai/pro/start", json={"proposal_id": pid})
@@ -195,7 +196,8 @@ def test_start_muhurdeki_model_BILINMIYORSA_422_onay_TUKETILMEZ(ns):
 
 def test_start_STM_red_denetimi_BOZUKSA_baslatmayi_ENGELLEMEZ(ns, monkeypatch):
     """`stm_komutlari_reddediyor` hata verir → başlatma sürer: 200 'AI Pro Closed-Loop Started', onay tüketilir."""
-    from servers import ai_approval, live_state
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.device import live_state
 
     def _bozuk():
         raise RuntimeError("stm durum tablosu okunamadı")
@@ -210,7 +212,7 @@ def test_start_STM_red_denetimi_BOZUKSA_baslatmayi_ENGELLEMEZ(ns, monkeypatch):
 
 def test_start_dogrulama_ile_tuketim_ARASINDA_onay_tuketildiyse_428_dongu_ACILMAZ(ns, monkeypatch):
     """Eşzamanlı başka başlatma onayı tüketti (DB hazırlık denetimi penceresinde) → 428 `onayKullanildi`; döngü bayrağı inik."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     pid = _oneri()
 
@@ -244,8 +246,8 @@ def test_start_SIRASINDA_acil_durdurma_gelirse_409_ve_seans_PASIF(ns, monkeypatc
     """Seans yazıldıktan sonra mandal kurulur → 409 `baslatmaSirasindaDurduruldu`; kendi seansı pasif; döngü açılmaz; onay
     YANAR ('consumed', geri VERİLMEZ — D1.81 "güvenli yön") → mandal sıfırlansa da AYNI onayla `/start` 428 `onayKullanildi`
     alır, döngü yine açılmaz (TUR 2 · KP1-IB.5: iptalde onayı geri veren mutant bu iddiayla düşer)."""
-    from servers import ai_approval
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.device import estop_mandali
 
     gercek = ns.api.start_ai_session
     baslayan = []
@@ -277,7 +279,7 @@ def test_start_SIRASINDA_acil_durdurma_gelirse_409_ve_seans_PASIF(ns, monkeypatc
 
 def test_start_SIRASINDA_acil_durdurma_ve_seans_OKUNAMAZSA_yine_409_dongu_ACILMAZ(ns, monkeypatch):
     """Seans yazıldı, mandal kuruldu ve oturum okunamaz hâle geldi → pasife alma hatası yutulur; yanıt yine 409, döngü yok."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     gercek = ns.api.start_ai_session
     eski = {}
@@ -326,7 +328,7 @@ def test_stop_seans_OKUNAMASA_da_durdurma_tamamlanir(ns, monkeypatch):
 
 def test_stop_ESP_STOP_yayini_HATA_verse_de_E_baglami_temizlenir_seans_pasif(ns, monkeypatch):
     """Bobin 8 (ESP) STOP yayını OSError → STOP katmanı hatası yutulur; canlı E bağlamı temizlenir, AI seansı pasif."""
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     ap.muhurlu_seans_yaz(ns.api)
     monkeypatch.setattr(ns.api.state, "hardware", None)
@@ -350,7 +352,7 @@ def test_stop_ESP_STOP_yayini_HATA_verse_de_E_baglami_temizlenir_seans_pasif(ns,
 
 def test_stop_canli_E_baglami_TEMIZLENEMESE_de_seans_pasife_alinir(ns, monkeypatch):
     """efield_live.set_context hata → yutulur; AI seansı pasif, yanıt success."""
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     ap.muhurlu_seans_yaz(ns.api)
 
@@ -368,7 +370,7 @@ def test_stop_canli_E_baglami_TEMIZLENEMESE_de_seans_pasife_alinir(ns, monkeypat
 
 def test_satir_BASKA_yolca_kapatildiysa_muhru_EZILMEZ(monkeypatch):
     """DB'de satır 'completed' → `_finalize_session_db` ÇAĞRILMAZ; DB hatası da yükselmez (günlük)."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     finalize = []
     monkeypatch.setattr(api, "_finalize_session_db", lambda *a, **k: finalize.append(a))
@@ -467,7 +469,7 @@ def test_frame_kapi_REDDI_500e_cevrilmez_422_kalir(ns, monkeypatch):
 
 def test_frame_kayip_stopu_nesil_ARTIRILAMASA_da_STOP_denenir_STOP_hatasi_YUKSELMEZ(ns, monkeypatch):
     """kayip_nesli_artir hata → STOP iş parçacığı yine çağrılır; o da hata verir → `_frame_kayip_stopu` sessizce döner."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     cagri = []
 
@@ -519,7 +521,7 @@ def test_pasife_al_bobin_durumu_OKUNAMASA_ve_STOP_katmani_hata_verse_de_seans_PA
 
 def test_pasife_al_seans_OKUNAMAZSA_istisna_YUKSELMEZ(monkeypatch):
     """`_active_session` okunamaz → hata günlüğe; çağırana istisna gitmez."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api, "_active_session", None)
     assert air._ai_seansi_pasife_al("model yüklenemedi") is None
@@ -591,7 +593,7 @@ def test_cpu_lokalizasyon_gecici_dosya_motorca_SILINMIS_olsa_da_hedef_doner(monk
 
 def test_model_hazir_mi_COZUCU_hata_verirse_model_yok_ve_kok_neden(monkeypatch):
     """yan_dosya_coz PermissionError → ('model_yok', 'PermissionError: …')."""
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     def _engel(*a, **k):
         raise PermissionError("[WinError 5] Erişim engellendi")
@@ -611,7 +613,7 @@ def test_xai_zinciri_grad_cam_ICE_AKTARILAMAZSA_kod_hatali_ve_hazir_DEGIL(monkey
 
 def test_pip_yasagi_durumu_OKUNAMAZSA_etkin_degil_ve_sebep(monkeypatch):
     """runtime_guards.kurulum_yasagi_etkin_mi hata → {'etkin': False, 'sebep': 'RuntimeError: …'}."""
-    from utils import runtime_guards
+    from pemf_backend.common import runtime_guards
 
     def _bozuk():
         raise RuntimeError("meta_path okunamadı")

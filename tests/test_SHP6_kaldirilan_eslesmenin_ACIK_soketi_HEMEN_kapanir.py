@@ -7,7 +7,7 @@ dokunmuyordu → kaldırılan telefon uygulama kapanana / backend yeniden başla
 sonucu) almayı sürdürüyordu. İSTENEN: kaldır → o eşleşmenin soketi 1 sn içinde 1008 ile kapanır, yayın listesinden çıkar; öteki
 telefonların soketi AÇIK kalır; ACİL DURDUR eşleştirmesiz çalışmaya devam eder (uç anahtarsız — `test_guvenlik_degismezleri_DAVRANIS`).
 
-GERÇEK: uygulama (TestClient — istemci adresi soket düzeyinde), `servers.eslesme` (geçici veri kökü), `servers.live_state`, kaldırma ucu.
+GERÇEK: uygulama (TestClient — istemci adresi soket düzeyinde), `pemf_backend.security.eslesme` (geçici veri kökü), `pemf_backend.device.live_state`, kaldırma ucu.
 Sahte EN ALT: eşleştirme kodu değeri (sır deposu).
 """
 
@@ -27,10 +27,12 @@ YEREL = ("127.0.0.1", 52003)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, eslesme, live_state
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
+    from pemf_backend.device import live_state
+    from pemf_backend.security import eslesme
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.delenv("PEMF_API_TOKEN", raising=False)
     monkeypatch.setattr(auth, "_require", True)
@@ -137,7 +139,7 @@ def test_KRITIK_anahtar_denetimi_ile_kayit_ARASINDA_kaldirilirsa_soket_yine_KAPA
 
 
 def test_KARSIT_genel_anahtar_ve_cihazin_kendisi_KAYITSIZ_eslesme_kaldirma_onlari_kapatmaz(o):
-    from servers.auth import get_api_token
+    from pemf_backend.security.auth import get_api_token
 
     a = _eslestir(o, LAN, "Telefon A")
     genel = get_api_token()
@@ -156,7 +158,7 @@ def test_KARSIT_genel_anahtar_ve_cihazin_kendisi_KAYITSIZ_eslesme_kaldirma_onlar
 
 
 def test_KARSIT_eslesme_kimligi_OKUNAMAZSA_genel_anahtarla_baglanti_SURER_kayitsiz(o, monkeypatch):
-    from servers.auth import get_api_token
+    from pemf_backend.security.auth import get_api_token
 
     def _patla(_tok):
         raise OSError("kayıt okunamıyor")

@@ -11,7 +11,7 @@ Kaynak: Çağlar Hoca `ENTEGRASYON.md` §3 "Sonucu tüketirken kontrol edilecekl
      `oblique_view`, `low_resolution`, `ring_partial` → çekim TEKRARLANIR.
 
 NEDEN TEK MODÜL (ai_hub'da, backend'de değil): üç tüketici aynı kuralı uygular — AI Pro sağlayıcıları
-(`apps/backend/servers/ai_pro_hedef.py`, sürüş), AI Hub analiz uçları (`ai_router` gömülü + `ai_service/app.py` GPU servisi —
+(`backend/server/src/pemf_backend/ai/ai_pro_hedef.py`, sürüş), AI Hub analiz uçları (`ai_router` gömülü + `ai_service/app.py` GPU servisi —
 `docker/Dockerfile.ai` imaja yalnız `ai_hub/` + `ai_service/` kopyalar; `plausibility.py` ile aynı gerekçe) ve arayüz (bu
 modülün ürettiği eylem metinleri). Kopyalanırsa sürüklenir. Saf fonksiyonlar; cv2 / numpy İÇE AKTARILMAZ.
 

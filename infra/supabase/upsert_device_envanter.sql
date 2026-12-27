@@ -28,7 +28,7 @@
 -- ═════════════════════════════════════════════════════════════════════════════════════════════
 --
 -- ⚠️ GERİYE UYUM: backend yeni parametreleri gönderir, RPC kabul etmezse ESKİ imzaya düşer
--- (bkz. servers/sync_worker.py). Yani bu SQL dağıtılmadan da sistem çalışır — yalnızca envanter
+-- (bkz. network/sync_worker.py). Yani bu SQL dağıtılmadan da sistem çalışır — yalnızca envanter
 -- boş kalır. Dağıtıldığı anda alanlar dolmaya başlar; backend değişikliği GEREKMEZ.
 --
 -- ⚠️ KISA KESİNTİ: eski fonksiyon düşürülüp yenisi yaratılana kadar (milisaniyeler) araya denk

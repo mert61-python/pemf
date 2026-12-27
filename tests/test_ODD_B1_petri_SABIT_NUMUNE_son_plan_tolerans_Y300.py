@@ -63,7 +63,7 @@ def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_dogrulaninca_KENDILI
 ):
     """TE-4 (Y521, 2.4.2): pencere dolunca STOP + neden; plaka yeniden doğrulansa da sürüş KENDİLİĞİNDEN dönmez (kayıp
     duraklatması — tezgâh 15-12 TY3 #66: sahip elini kabine sokacaktı); operatör Sürdür'e basınca sürer ve eski neden kalkar."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     with _calistir(monkeypatch, tmp_path, pencere_s=2.5) as (ns, durum):
         _baslat_ve_sur(ns)
@@ -130,7 +130,7 @@ def test_KRITIK_petri_pencere_SON_BASARILI_plandan_sayilir_seans_basindan_DEGIL(
 
 
 def test_KRITIK_petri_seans_BASINDA_ilk_olcum_beklenir_kayip_SAYILMAZ_hemen_yeniden_olculur(monkeypatch, tmp_path):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     with _calistir(monkeypatch, tmp_path, pencere_s=30.0) as (ns, durum):
         durum["mod"] = "kayip"
@@ -152,7 +152,7 @@ def test_KRITIK_petri_seans_BASINDA_ilk_olcum_beklenir_kayip_SAYILMAZ_hemen_yeni
 # ── Kapılar devam eden sürüşte de geçerli ─────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_tolerans_suruşu_KAYIP_NESLI_kapisindan_gecer(monkeypatch, tmp_path):
     """Pencere içinde (son onaylı plan sürerken) bir kayıp STOP'u gelirse (ör. `/frame` yolu) eski gözleme dayanan sürüş REDDEDİLİR."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     with _calistir(monkeypatch, tmp_path, pencere_s=30.0) as (ns, durum):
         _baslat_ve_sur(ns)
@@ -179,7 +179,7 @@ def test_KRITIK_tolerans_suruşu_KAYIP_NESLI_kapisindan_gecer(monkeypatch, tmp_p
 
 def test_KRITIK_tolerans_suruşu_NIYET_NESLI_kapisindan_gecer(monkeypatch, tmp_path):
     """Pencere içinde durdurma nesli artarsa (acil durdurma / durdurma) aynı turdaki son-plan sürüşü REDDEDİLİR."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     with _calistir(monkeypatch, tmp_path, pencere_s=30.0) as (ns, durum):
         _baslat_ve_sur(ns)
@@ -200,7 +200,7 @@ def test_KRITIK_tolerans_suruşu_NIYET_NESLI_kapisindan_gecer(monkeypatch, tmp_p
 
 
 def test_KRITIK_tolerans_suruşu_ACIL_DURDUR_mandalinda_SURMEZ(monkeypatch, tmp_path):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     with _calistir(monkeypatch, tmp_path, pencere_s=30.0) as (ns, durum):
         _baslat_ve_sur(ns)
@@ -248,7 +248,7 @@ def test_KARSIT_KEDI_sifir_doz_DOZ_HATASI_bildirimi_AYNEN(monkeypatch, tmp_path)
 
 # ── Yardımcıların hata yolları: neden metni ve STOP hiçbir koşulda düşmez ─────────────────────────────────────────────
 def test_neden_metni_ENGEL_metni_uretilemezse_GENEL_nedene_duser_iki_dilde():
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     tr = air._sabit_numune_neden_metni(
         {"engel": "plakaUyumsuz", "engel_ek": {}}, dil="tr"
@@ -260,9 +260,9 @@ def test_neden_metni_ENGEL_metni_uretilemezse_GENEL_nedene_duser_iki_dilde():
 
 
 def test_STOP_kayip_nesli_ya_da_STOP_hata_verse_de_STOP_gider_ve_neden_doner(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as api
-    from utils import estop_mandali
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as api
+    from pemf_backend.device import estop_mandali
 
     cagri: list = []
 

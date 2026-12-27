@@ -2,7 +2,7 @@
 /**
  * Y46 (sahip) — açılışta mandal önceki oturumdan KURULUYSA bant nedeniyle gösterilir: "önceki oturumda ACİL DURDUR —
  * kilidi açılmadı". Backend diskten yüklenen mandalın nedenini `onceki_oturum:<asıl neden>` ve `oncekiOturum: true` olarak
- * verir (`utils/estop_mandali.kalicilik_kur`; Python kapısı `test_Y46_…`). Bozuk dosya: `onceki_oturum:dosya_okunamadi`.
+ * verir (`device/estop_mandali.kalicilik_kur`; Python kapısı `test_Y46_…`). Bozuk dosya: `onceki_oturum:dosya_okunamadi`.
  * Y45: seanssız kopma / watchdog nedenleri de operatör diliyle okunur.
  * ⚠️ MUTASYON: `mandalNedeni`'nin önceki-oturum dalı silinirse bant iç adı gizleyip genel "acil durdurma" der → KIRMIZI.
  */

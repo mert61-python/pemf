@@ -14,7 +14,7 @@ import pytest
 
 @pytest.fixture
 def tdb(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)

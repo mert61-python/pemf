@@ -22,7 +22,7 @@ import posixpath
 import re
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.ortak.readme_baglanti_ve_sayi_BAYATLAMAZ import (
     _cit_disi,

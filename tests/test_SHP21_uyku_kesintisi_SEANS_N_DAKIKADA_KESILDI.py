@@ -23,7 +23,7 @@ from pemf_testkit.ortak.stm_red_ve_watchdog_seansi_DURDURUR import _estop_bekle,
 
 @pytest.fixture(autouse=True)
 def _mandal_temiz():
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     estop_mandali.sifirla("test-izolasyon")
     yield
@@ -49,7 +49,7 @@ def _seans(api, db, once_sn=400.0, bobinler=(1,)):
 
 
 def _olaylari_dinle():
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     gelen: list = []
     assert eb.subscribe("session.*", lambda e: gelen.append((e.event_type, e.data)), "test.shp21")
@@ -64,23 +64,23 @@ def _bekle(kosul, sure=5.0):
 
 
 def _watchdog(veri):
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     assert eb.publish("hardware.stm.watchdog_timeout", veri) is True
     assert _estop_bekle()
 
 
 def _satir(db, sid):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     assert dongu_disi_yazim.bosalt(30), "kayıt kuyruğu 30 sn'de boşalmadı"  # yükte kapanış bekleme süresini aşabilir
     return {s["id"]: s for s in db.get_session_history()}[sid]
 
 
 def test_KRITIK_SHP21_uyku_bosluğu_SEANS_N_DAKIKADA_KESILDI_kayit_uyku_tek_olay(ortam):  # noqa: F811
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
-    from utils import estop_mandali
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     api, db, hw, bildirimler = ortam
     gelen = _olaylari_dinle()
@@ -155,7 +155,7 @@ def test_KARSIT_SHP21_SEANS_YOKKEN_uyku_seanssiz_ileti_olay_yok(ortam):  # noqa:
     with api._session_lock:
         api._active_session.clear()
         api._active_session.update({"is_active": False})
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     assert eb.publish("hardware.stm.watchdog_timeout", {"message": "Watchdog Timeout", "bosluk_ms": 90_000}) is True
     assert _bekle(lambda: bildirimler)
@@ -175,9 +175,9 @@ def test_SHP21_uyku_isareti_YALNIZ_watchdog_kapanisinda_operator_acil_durdurunda
 
 
 def test_SHP21_neden_eslemesi_ve_iki_dilde_katalog():
-    from servers import api_server as api
-    from utils import ceviri
-    from utils.seans_durum import DURDURMA_NEDENLERI
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import ceviri
+    from pemf_backend.session.seans_durum import DURDURMA_NEDENLERI
 
     assert api._acil_durdurma_nedeni("acil-durdurma:stm_watchdog_uyku") == "uyku"
     assert DURDURMA_NEDENLERI["uyku"] == "seans.durdurmaNedeni.uyku"
@@ -187,7 +187,7 @@ def test_SHP21_neden_eslemesi_ve_iki_dilde_katalog():
 
 
 def test_KRITIK_SHP21_olay_YAYINLANAMAZSA_bildirim_ve_STOP_yine_gider(ortam, monkeypatch):  # noqa: F811
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     api, db, hw, bildirimler = ortam
     sid, mono = _seans(api, db)
@@ -210,7 +210,7 @@ def test_KRITIK_INCD32_uyku_olayi_ACIL_DURDURDAN_SONRA_ve_yayincinin_is_parcacig
     İSTENEN: olay ACİL DURDUR başlatıldıktan SONRA, ayrı iş parçacığında; yavaş abone watchdog işleyicisini bekletmez."""
     import threading
 
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     api, db, hw, bildirimler = ortam
     sira: list = []

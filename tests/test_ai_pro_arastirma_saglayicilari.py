@@ -105,8 +105,8 @@ class _SahteCfg:
 @pytest.fixture()
 def sag(monkeypatch):
     """Fantom/petri sağlayıcılarını sahte önbellekle çalıştırır."""
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
 
     _SahtePipeline.izler = {}
     pred = _SahtePredictor()
@@ -305,8 +305,8 @@ def test_KRITIK_pipeline_patlarsa_SIFIR_doner_ve_ozne_yok(sag, monkeypatch):
 def test_KRITIK_saglayici_metasi_STATUS_ucuna_akar(monkeypatch):
     """Kare üstünde hedef seçimi, kalibrasyon rozeti ve onay uyarıları BU alanlardan beslenir.
     MUTASYON: cache.update'ten `**_saglayici_cache_alanlari()` satırını silin → KIRMIZI."""
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     snap = dict(air._ai_organ_cache)
@@ -334,7 +334,7 @@ def test_KRITIK_saglayici_metasi_STATUS_ucuna_akar(monkeypatch):
 def test_KRITIK_kedi_hattinda_meta_alanlari_BOS_kalir():
     """Veteriner tel sözleşmesi değişmez: kedi sağlayıcısı kare üstü aday üretmez. İG-5.22 (1-D): kedi meta'sı YALNIZ
     `ood` (eğitim aralığı dışı uyarısı) taşıyabilir — targets/method/E yine YOK."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     meta = hedef.saglayici_al("kedi").son_lokalizasyon_meta()
     assert set(meta) <= {"ood"}, (
@@ -384,7 +384,7 @@ def test_KRITIK_meta_UC_lokalizasyon_yolunda_da_cache_e_YAZILIR(sag, monkeypatch
     MUTASYON: üç bloktan birindeki `**_saglayici_cache_alanlari()` satırını silin → KIRMIZI."""
     from pathlib import Path
 
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     hedef, fantom, petri, pred, izler = sag
     _sonuc_kuyruguna(izler, _SahteSonuc(wells=[_SahteBolge((7, 7), (1.0, 2.0, 3.0), organ_id=1)]))

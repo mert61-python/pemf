@@ -85,16 +85,16 @@ else:
     s0 = socket.socket(); s0.bind(("127.0.0.1", 0)); port = s0.getsockname()[1]; s0.close()  # KAPALI port
 os.environ["PEMF_STM_PORT"] = "socket://127.0.0.1:%d" % port
 
-import backend_service as bs
-import servers.firmware_manager as fm
-import utils.stm_yakma as sy
+import pemf_backend.backend_service as bs
+import pemf_backend.update.firmware_manager as fm
+import pemf_backend.update.stm_yakma as sy
 yan = []
 bs._start_cloud_sync = lambda logger: yan.append("cloud_sync")
 bs._start_update_checker_safe = lambda logger: yan.append("update_checker")
 bs._harden_secret_file_acls = lambda d, logger: yan.append("acl")
-import utils.agir_import as _ai
+import pemf_backend.ai.agir_import as _ai
 _ai.torch_isit = lambda *a, **k: yan.append("torch")
-import servers.auto_discovery as _ad
+import pemf_backend.network.auto_discovery as _ad
 _ad._get_local_ip = lambda: "127.0.0.1"
 bs.DONANIM_KARAR_YEDEK_S = 1.0  # yedek (STM yok) ölçüm süresi — testte kısa
 
@@ -124,7 +124,7 @@ def _el_sikisma(_olay):
 def _hc(*a, **k):
     c = _o_hc(*a, **k)
     CORE["c"] = c
-    from event_bus import get_event_bus
+    from pemf_backend.event_bus import get_event_bus
     get_event_bus().subscribe("hardware.stm.connected", _el_sikisma, "d1121-sonda")
     return c
 bs.HeadlessCore = _hc
@@ -200,7 +200,7 @@ def _kos(tmp_path: Path, bayrak, stm_var: bool, kural_var: bool) -> dict:
     kod = _SURUCU.format(
         testkit=str(TESTKIT_YOLU),
         kok=str(KOK),
-        backend=str(KOK / "apps" / "backend"),
+        backend=str(KOK / "backend" / "server" / "src"),
         banner=saha_banneri(),
         manifest=json.dumps(KURALLI if kural_var else {}),
         stm_var=stm_var,
@@ -223,7 +223,7 @@ TABLO = [(b, s, k) for b in (None, "0", "1") for s in (False, True) for k in (Fa
     ids=[f"bayrak_{b or 'yok'}-stm_{'var' if s else 'yok'}-kural_{'var' if k else 'yok'}" for b, s, k in TABLO],
 )
 def test_KRITIK_karar_tablosu_YALNIZ_1_var_var_YAKAR_karar_EL_SIKISMADAN_SONRA(tmp_path, bayrak, stm_var, kural_var):
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     s = _kos(tmp_path, bayrak, stm_var, kural_var)
     assert "kacan" not in s, s.get("iz")
@@ -273,7 +273,7 @@ def tetik(monkeypatch):
     import threading
     import time
 
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     cagrilar: list = []
     kilit = threading.Lock()
@@ -360,9 +360,9 @@ def test_KRITIK_sessiz_el_sikismada_banner_BEKLENIR_surum_okunur(monkeypatch):
     import logging
     import time
 
-    import backend_service as bs
-    from servers import firmware_manager as fm
-    from utils import stm32_kimlik
+    import pemf_backend.backend_service as bs
+    from pemf_backend.device import stm32_kimlik
+    from pemf_backend.update import firmware_manager as fm
 
     class _Sessiz(_Cekirdek):
         sayac = 0

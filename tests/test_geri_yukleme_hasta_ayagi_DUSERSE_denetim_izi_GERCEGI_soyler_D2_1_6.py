@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D2-1.6 (2-D incelemesi, A1) — REPLACE_ALL'da hasta ayağı (patients.db) tedavi commit'inden SONRA düşerse DENETİM İZİ "ok" der.
 
-ÖLÇÜLEN KUSUR (HEAD a76ee0d, `servers/api_server.py::_ice_aktar`): tedavi DB'si yedektekiyle değiştirildikten sonra hasta kartlarının
+ÖLÇÜLEN KUSUR (HEAD a76ee0d, `api/api_server.py::_ice_aktar`): tedavi DB'si yedektekiyle değiştirildikten sonra hasta kartlarının
 eklenmesi düşerse (patients.db yazılamıyor) yanıt `200 status=success`, `uyari` yalnız Y12 metnini taşır; `data.import` denetim kaydı
 `outcome='ok'` ve `detail`'de başarısız / zaten-var sayısı YOK [ÖLÇTÜM sonda: "hasta": 0, outcome ok]. Arayüz `counts.patient_db_basarisiz`
 ile hata tostu gösteriyor — ama "hangi geri yükleme neyi değiştirdi" sorusunun TEK kalıcı cevabı olan iz (A-07: kritik olay süresiz) yarım
@@ -22,7 +22,7 @@ from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, dold
 
 @pytest.fixture
 def iki(tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)

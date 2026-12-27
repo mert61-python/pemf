@@ -31,7 +31,7 @@ def _sd():
 
 
 def _kk():
-    from servers import kabin_kalibrasyonu
+    from pemf_backend.cabin import kabin_kalibrasyonu
 
     return kabin_kalibrasyonu
 
@@ -103,10 +103,10 @@ def test_KRITIK_olcek_denetimi_HICBIR_varsayim_gecmezse_IZGARA_KURULMAZ():
 # ── (b) Doğrula karesi ucu (gerçek uç, sahte kamera = fikstür) ─────────────────────────────────────────────────────────────
 @pytest.fixture()
 def env(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.settings_router as sr
-    from servers import api_server as apis
-    from utils import kabin_kamerasi as kk
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.settings_router as sr
+    from pemf_backend.api import api_server as apis
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
@@ -264,8 +264,8 @@ def test_hat_geometri_denetimi_KALIBRASYONSUZ_ya_da_IZGARASIZ_yok(tmp_path):
 # ── AI Pro sağlayıcı: engel eşlemesi + panel metni (ölçüyle) ────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_plate_geometry_PLAKA_UYUMSUZ_engeli_metin_OLCUYU_soyler(dil):
-    from servers import ai_pro_hedef as h
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as h
+    from pemf_backend.common import ceviri
 
     meta = {"hata": "plate_geometry", "plaka_geometri": {"uzun_mm": 96.98, "kisa_mm": 59.64}}
     plan = h.plaka_engel_plani(meta)
@@ -285,7 +285,7 @@ def test_KRITIK_plate_geometry_PLAKA_UYUMSUZ_engeli_metin_OLCUYU_soyler(dil):
 def test_KRITIK_saglayici_meta_GEOMETRI_olcusunu_tasir_ve_KARE_LOKALIZE_SAYILMAZ(monkeypatch):
     from types import SimpleNamespace
 
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     sonuc = SimpleNamespace(
         success=False, error="plate_geometry", method="", plate={"geometri": {"uzun_mm": 97.0, "kisa_mm": 60.0}}

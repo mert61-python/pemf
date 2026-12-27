@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""FIRMWARE OTOMATİK GÜNCELLEME ORKESTRASYONU — `servers/firmware_manager`.
+"""FIRMWARE OTOMATİK GÜNCELLEME ORKESTRASYONU — `update/firmware_manager`.
 
 Sahip kararı 2026-09-22: cihaz firmware'i KENDİ alacak, açılışta, kullanıcı müdahalesi
 olmadan. Yani bu modül hasta başındaki bir cihazda **kendiliğinden yakma** tetikleyecek.
@@ -25,7 +25,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from utils import surum_uyumu as su
+from pemf_backend.update import surum_uyumu as su
 
 KURAL = [{"clientMin": "1.9.50", "clientMax": "", "firmwareMin": "2.3", "firmwareMax": ""}]
 
@@ -33,13 +33,13 @@ KURAL = [{"clientMin": "1.9.50", "clientMax": "", "firmwareMin": "2.3", "firmwar
 @pytest.fixture()
 def fm(monkeypatch):
     """Taze modül + dış dünya YAMALI (ağ yok, yakma yok, client sürümü sabit)."""
-    m = importlib.import_module("servers.firmware_manager")
+    m = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(m)  # modül-global durum testler arasında sızmasın
     monkeypatch.setattr(m.um, "get_current_version", lambda: "1.9.51")
     monkeypatch.setattr(m.um, "get_status", lambda: {"previousStable": {"version": "1.9.20"}})
     # OF1 e(i): açılış ön kontrolü yakıcıyı VAR görmeli (yokken BEKLE — ayrı kapı test_OF1e_*); yakma her testte SAHTE. YC1b (CI tam kip
     # 3e4ae26d): yama yokken yakıcı GELİŞTİRİCİ makinesindeki kurulu CubeProgrammer'dan (C:\ST) bulunuyordu — koşucuda yok → 6 kırmızı.
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_yakici.exe"))
     return m
@@ -108,7 +108,7 @@ def test_KRITIK_indirme_basarisizsa_YAKMA_YOK(fm, monkeypatch):
     monkeypatch.setattr(fm, "firmware_indir", lambda *a, **k: (None, "SHA256 tutmadı"))
     yakildi = []
     monkeypatch.setattr(fm, "_firmware_uygula", fm._firmware_uygula)  # gerçek yol
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     monkeypatch.setattr(sy, "yakma_akisi", lambda *a, **k: yakildi.append(a))
     d = fm.acilis_denetimi(firmware_surum="2.2", stm_bagli=True)
@@ -126,7 +126,7 @@ def test_KRITIK_firmware_guncelle_dali_YAKMA_cagirir(fm, monkeypatch, tmp_path):
     sahte.write_bytes(b"X")
     monkeypatch.setattr(fm, "manifest_oku", lambda **_k: _manifest(fw_surum="2.3"))
     monkeypatch.setattr(fm, "firmware_indir", lambda *a, **k: (sahte, ""))
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     cagri = {}
 
@@ -159,7 +159,7 @@ def test_KRITIK_client_geri_alma_LAUNCHERA_devredilir_Y16_D1119(fm, monkeypatch)
     ]
     monkeypatch.setenv("PEMF_LEGACY_EXE_UPDATE", "1")  # en kötü hâl: eski kanal açık + previousStable uyumlu
     monkeypatch.setattr(fm, "manifest_oku", lambda **_k: _manifest(fw_surum="", kurallar=kurallar))
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     yakildi = []
     monkeypatch.setattr(sy, "yakma_akisi", lambda *a, **k: yakildi.append(a))
@@ -197,7 +197,7 @@ def test_KARSIT_H101_ILERI_gidilebiliyorsa_istemciGeriAlinmali_FALSE(fm, monkeyp
     sahte = tmp_path / "fw.bin"
     sahte.write_bytes(b"X")
     monkeypatch.setattr(fm, "firmware_indir", lambda *a, **k: (sahte, ""))
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     monkeypatch.setattr(
         sy,
@@ -226,7 +226,7 @@ def test_KRITIK_yakma_basarisizsa_KOD_ile_yazilir(fm, monkeypatch, tmp_path):
     sahte.write_bytes(b"X")
     monkeypatch.setattr(fm, "manifest_oku", lambda **_k: _manifest(fw_surum="2.3"))
     monkeypatch.setattr(fm, "firmware_indir", lambda *a, **k: (sahte, ""))
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     monkeypatch.setattr(
         sy,
@@ -286,10 +286,10 @@ def test_KRITIK_acilis_SIRASI_client_kontrolunden_SONRA():
     """
     import ast
 
-    from utils.path_utils import kaynak_kokunu_bul
+    from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
     kok = kaynak_kokunu_bul(__file__)
-    kaynak = (kok / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8")
+    kaynak = (kok / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
     agac = ast.parse(kaynak)
     ana = next(d for d in ast.walk(agac) if isinstance(d, ast.FunctionDef) and d.name == "main")
 
@@ -338,9 +338,9 @@ def test_KRITIK_kill_switch_DEGERI_olculur_Y1_D1107(fm, monkeypatch, deger, uygu
     ÇAĞRISININ VARLIĞINI arıyordu — `uygula=bool(os.environ.get(...))` ('0' → AÇIK) ya da varsayılanın '1' kalması onu
     YEŞİL bırakıyordu. Bu kapı değeri davranışla ölçer.
     """
-    import backend_service as bs
-    from utils.stm32_kimlik import banner_ayristir
-    from utils.surum_uyumu import surum_demeti
+    import pemf_backend.backend_service as bs
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
+    from pemf_backend.update.surum_uyumu import surum_demeti
 
     kimlik = banner_ayristir("-> STM_READY: 2.3.0 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands...")
     assert kimlik is not None and surum_demeti(kimlik.surum) is not None, "aparat: banner ayrıştırılamadı (kapı kör)"

@@ -10,7 +10,7 @@ ses ısıtması (`ai-warmup`) modülü A9 kilidiyle alıyor ama `audio_to_mel_im
 sklearn / scipy … TEMBEL içe aktarır (DY'de 75 sn sürdü); aynı anda yara modeli ısıtması (`scratch-warmup`) kilit altında
 celldetection → albumentations / huggingface_hub kuruyordu. Kilitsiz taraf A9'u deliyordu: ısıtma düşer (ilk yara analizi ~33 sn) ve
 yarım kalan modül süreç boyunca öteki AI uçlarını zehirleyebilir (A9: tek koşumda 38 × 500).
-İSTENEN: ön-işleme çağrısı da süreç-geneli kilit (`utils.agir_import._KILIT`, RLock) altında; kilit `_KILIT_BEKLEME_SN` içinde
+İSTENEN: ön-işleme çağrısı da süreç-geneli kilit (`pemf_backend.ai.agir_import._KILIT`, RLock) altında; kilit `_KILIT_BEKLEME_SN` içinde
 alınamazsa agir_import ile AYNI kural (kilitsiz + UYARI — donmak 500'den kötü).
 """
 
@@ -20,7 +20,7 @@ import logging
 import threading
 import types
 
-import backend_service as bs
+import pemf_backend.backend_service as bs
 import pytest
 
 from pemf_testkit.ortak.KP_backend_service_acilis_yardimcilari import _gunlukcu, _SatirIciThread
@@ -32,7 +32,7 @@ _GercekThread = (
 
 @pytest.fixture
 def ses(monkeypatch):
-    import utils.agir_import as ai
+    import pemf_backend.ai.agir_import as ai
 
     monkeypatch.delenv("PEMF_AI_WARMUP", raising=False)
     monkeypatch.setattr(threading, "Thread", _SatirIciThread)
@@ -56,7 +56,7 @@ def test_KRITIK_ses_on_islemesi_A9_KILIDI_altinda_cagrilir(ses):
 
 
 def test_KRITIK_ses_isitmasi_bitince_kilit_BIRAKILIR(ses):
-    import utils.agir_import as ai
+    import pemf_backend.ai.agir_import as ai
 
     lg, _h = _gunlukcu("shp15_birakir")
     bs._start_ai_warmup_safe(lg)
@@ -75,7 +75,7 @@ def test_KRITIK_ses_isitmasi_bitince_kilit_BIRAKILIR(ses):
 
 
 def test_kilit_ALINAMAZSA_kilitsiz_cagrilir_UYARI(ses, monkeypatch):
-    import utils.agir_import as ai
+    import pemf_backend.ai.agir_import as ai
 
     monkeypatch.setattr(ai, "_KILIT_BEKLEME_SN", 0.05)
     tutuldu, birak = threading.Event(), threading.Event()

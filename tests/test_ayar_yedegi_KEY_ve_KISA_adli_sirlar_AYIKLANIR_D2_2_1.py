@@ -4,7 +4,7 @@
 ÖLÇÜLEN KUSUR: `yedek_dosyasi._SIR_ANAHTARI` ad deseni `pass|parola|sifre|secret|token|api_?key|private|credential|^user(name)?$`
 `key` ile BİTEN adları (yalnız `api_key`/`apikey` hariç) ve kısa adları (`pin`, `pwd`, `otp`, `psk`, `salt`, `hmac`, `kod`, `jwt`,
 `bearer`, `Authorization`, `cookie`) yakalamıyor. Kodun KENDİSİ `config.json`dan `supabase_key` okur
-(`backend_service._resolve_supabase_credentials` → `pemf_gui.config` — üretimde PEMF_DATA_DIR ile backend'in config.json'ı AYNI
+(`backend_service._resolve_supabase_credentials` → `pemf_backend.config` — üretimde PEMF_DATA_DIR ile backend'in config.json'ı AYNI
 dosya [ÖLÇTÜM sonda]); bu alan ayar yedeğine — ve makine dışı hedefe — DÜZ gidiyordu. Sır değeri bu dosyada sentetiktir.
 
 KARŞIT: şablon config'in (config/config.json.template) sır olmayan hiçbir alanı ayıklanmaz (geri yüklemede kaybolmaz).
@@ -22,7 +22,7 @@ KLON_KOK = kok()
 
 
 def _isci(app: Path):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir, w.db, w.patient_db = app, None, None
@@ -90,10 +90,12 @@ def test_KRITIK_D2_2_1_key_ile_biten_ve_kisa_adli_sir_alanlari_ayar_yedeginden_A
 
 
 def test_KARSIT_D2_2_1_sablon_configin_SIR_OLMAYAN_alanlari_AYIKLANMAZ():
-    from database.yedek_dosyasi import sirsiz_ayarlar
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.database.yedek_dosyasi import sirsiz_ayarlar
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
-    sablon = json.loads((KLON_KOK / "config" / "config.json.template").read_text(encoding="utf-8"))
+    sablon = json.loads(
+        (KLON_KOK / "backend" / "server" / "config" / "config.json.template").read_text(encoding="utf-8")
+    )
     sablon.setdefault("mqtt", {})["cloud_broker"] = {"tls_cert_sha256": "ab" * 32, "broker_url": "b.ornek.invalid"}
     sablon["system_settings_benzeri"] = {
         "clinic_name": "Klinik",

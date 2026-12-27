@@ -46,7 +46,7 @@ class _Yanit(io.BytesIO):
 
 @pytest.fixture()
 def fm(monkeypatch, tmp_path):
-    m = importlib.import_module("servers.firmware_manager")
+    m = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(m)
     acilan: list[Path] = []
     orj = m.um._private_temp_path
@@ -86,11 +86,11 @@ def test_KRITIK_indirme_HATASINDA_gecici_dizin_SILINIR(fm, monkeypatch):
 
 @pytest.fixture()
 def akis(fm, monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils import path_utils
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import path_utils
+    from pemf_backend.device import live_state as ls
 
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     veri = tmp_path / "veri"
     veri.mkdir()
     monkeypatch.setattr(path_utils, "get_app_data_directory", lambda: str(veri))

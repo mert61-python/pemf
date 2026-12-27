@@ -46,7 +46,7 @@ def _beklenen_tr(m: dict) -> str:
 
 @pytest.mark.parametrize("m", [OLCUMLU, AYARLI, BOZUK, PLAKA], ids=["olcumlu", "ayarli-esik", "olculemeyen", "plaka"])
 def test_TR_ileti_ai_hub_metniyle_BAYT_BAYT_ayni(m):
-    from servers import ai_kapi_metni
+    from pemf_backend.ai import ai_kapi_metni
 
     veri = dict(m, message=_beklenen_tr(m))
     # KATALOG yolu doğrudan (güvence dalı eşliği GİZLEMESİN — orkestratör mutantı: biçim .3f'e dönünce güvence yüzünden sağ kalıyordu)
@@ -55,7 +55,7 @@ def test_TR_ileti_ai_hub_metniyle_BAYT_BAYT_ayni(m):
 
 
 def test_TR_GUVENCE_kaynak_metni_degisirse_kaynagin_metni_AYNEN_doner():
-    from servers import ai_kapi_metni
+    from pemf_backend.ai import ai_kapi_metni
 
     for m in (PLAKA, OLCUMLU):
         veri = dict(m, message="kaynak metni değişti (hoca güncellemesi)")
@@ -65,7 +65,7 @@ def test_TR_GUVENCE_kaynak_metni_degisirse_kaynagin_metni_AYNEN_doner():
 
 @pytest.mark.parametrize("m", [OLCUMLU, AYARLI, BOZUK, PLAKA], ids=["olcumlu", "ayarli-esik", "olculemeyen", "plaka"])
 def test_EN_ileti_ingilizce_ve_olcumu_tasir(m):
-    from servers import ai_kapi_metni
+    from pemf_backend.ai import ai_kapi_metni
 
     en = ai_kapi_metni.petri_ret_metni(dict(m, message=_beklenen_tr(m)), dil="en")
     assert en and not TR_HARF.search(en), en
@@ -80,8 +80,8 @@ def test_EN_ileti_ingilizce_ve_olcumu_tasir(m):
 
 
 def test_ileti_yoksa_katalog_yedegi():
-    from servers import ai_kapi_metni
-    from utils import ceviri
+    from pemf_backend.ai import ai_kapi_metni
+    from pemf_backend.common import ceviri
 
     for d in ("tr", "en"):
         assert ai_kapi_metni.petri_ret_metni({}, dil=d) == ceviri.t("ai.hata.petriPlakaDegil", dil=d)
@@ -91,7 +91,7 @@ def test_ileti_yoksa_katalog_yedegi():
 @pytest.fixture(scope="module")
 def client():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51243))
 
@@ -101,7 +101,7 @@ DILLER = [({}, "tr"), ({"X-PEMF-Dil": "en"}, "en")]
 
 @pytest.mark.parametrize("baslik,dil", DILLER, ids=["basliksiz", "en"])
 def test_gomulu_uc_reddi_istek_dilinde(client, monkeypatch, baslik, dil):
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     class _RetSonuc(tp._SahtePetriSonuc):
         def __init__(self):
@@ -140,7 +140,7 @@ def test_gomulu_uc_reddi_istek_dilinde(client, monkeypatch, baslik, dil):
 
 @pytest.mark.parametrize("baslik,dil", DILLER, ids=["basliksiz", "en"])
 def test_GPU_yolu_reddi_istek_dilinde(client, monkeypatch, baslik, dil):
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     async def _sahte_devret(name, label=None, **kw):
         return {"error": pl.PETRI_REJECT, "plausibility": dict(OLCUMLU, message=pl.user_message(OLCUMLU))}

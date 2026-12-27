@@ -207,7 +207,7 @@ def _beklenen_env(log_dir: str) -> dict[str, str]:
 
 
 def test_KRITIK_D144_nssm_env_device_env_ve_temel_uclu_ve_SON_stop_butcesi(tmp_path):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     s = _kos(tmp_path, "nssm_blogu")
     env = [

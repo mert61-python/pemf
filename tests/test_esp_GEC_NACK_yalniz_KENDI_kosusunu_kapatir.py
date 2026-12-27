@@ -29,8 +29,8 @@ GOVDE = {"start": True, "freq": 100, "duty": 50, "phase": 0, "duration": 60}
 
 @pytest.fixture()
 def ortam(monkeypatch):
-    import servers.api_server as api
-    from servers import coil_run_tracker as crt
+    import pemf_backend.api.api_server as api
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     bildirimler: list = []

@@ -19,7 +19,7 @@ def _ui(dil: str, ad: str) -> dict:
 
 
 def test_KRITIK_INCD50_baslangic_bildirimi_alan_kaydinin_GERCEK_yerini_soyler_TR_EN():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     for dil in ("tr", "en"):
         m = ceviri.t("bildirim.alanKaydiBasladi", dil=dil, bitis="23:38")

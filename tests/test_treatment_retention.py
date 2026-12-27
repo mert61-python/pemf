@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """Kritik yol: treatment DB at-rest şifreleme görünürlük flag'i + retention/maintenance çalışması."""
 
-from database.treatment_history_db import get_treatment_db
+from pemf_backend.database.treatment_history_db import get_treatment_db
 
 
 def test_at_rest_encryption_flag_visible(temp_app_data):
@@ -61,7 +61,7 @@ def test_retention_steps_can_be_disabled(temp_app_data):
     zorlanıyor, bobin-çalışma kayıtları + seans olayları GERİ DÖNÜŞSÜZ siliniyor ve hasta/operatör
     adları maskeleniyordu; opt-out yoktu. Tıbbi-hukuki saklama süresi ülkeye/kliniğe göre değişir.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True
@@ -80,7 +80,7 @@ def test_retention_steps_can_be_disabled(temp_app_data):
 
 def test_retention_env_overrides_are_read(monkeypatch):
     """Bakım thread'i sabit süre yerine PEMF_RETAIN_* env'lerini okumalı."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance as M
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance as M
 
     monkeypatch.setenv("PEMF_RETAIN_SENSOR_DAYS", "0")
     assert M._retain_days("PEMF_RETAIN_SENSOR_DAYS", 90) == 0, "0 = kapalı olarak okunmalı"
@@ -108,9 +108,9 @@ def test_startup_backup_skipped_when_recent_one_exists(temp_app_data, monkeypatc
     import os
     import time
 
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance as M
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance as M
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")

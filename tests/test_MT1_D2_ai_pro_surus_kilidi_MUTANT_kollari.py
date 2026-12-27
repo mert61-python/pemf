@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""MT1 (istem 67 · Y326) D2 — `servers/ai_pro_hedef` AI Pro sürüş kilidi / hedef geçerliliği mutasyon testinde HAYATTA KALAN gerçek
+"""MT1 (istem 67 · Y326) D2 — `ai/ai_pro_hedef` AI Pro sürüş kilidi / hedef geçerliliği mutasyon testinde HAYATTA KALAN gerçek
 test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 
 🔴 ÖLÇÜLEN (28-11):
@@ -16,7 +16,7 @@ Eşdeğerler `esdeger.json`'da (tip ek açıklaması ×3 · geçersiz kalınlı�
 from __future__ import annotations
 
 import pytest
-from servers import ai_pro_hedef
+from pemf_backend.ai import ai_pro_hedef
 
 
 class _Kedi:

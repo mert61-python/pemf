@@ -37,11 +37,11 @@ class _KaydediciDonanim:
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import live_state as ls
-    from servers import operator_tokens
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.security import operator_tokens
 
     db = TreatmentHistoryDB(tmp_path)
     hw = _KaydediciDonanim()

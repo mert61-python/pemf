@@ -34,11 +34,11 @@ class _Kamera:
 
 
 def _kur(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit import ai_pro_aparati as ap
 
-    gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
+    gercek_tahmin = __import__("pemf_backend.api.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air, "_predict_and_drive", gercek_tahmin)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "predict", lambda self, *a, **k: ([0.3] * 7, [0.0] * 7, 1.0))

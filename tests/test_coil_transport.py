@@ -10,7 +10,7 @@ from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: ESP kapsami TUM_ESP'ten tu
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -102,7 +102,7 @@ def test_serial_write_failure_closes_port_and_drops_stale_payload():
     import inspect
     import re
 
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     src = inspect.getsource(headless_core.HeadlessCore._hw_sender_worker)
 

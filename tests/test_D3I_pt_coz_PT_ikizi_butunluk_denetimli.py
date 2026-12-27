@@ -8,7 +8,7 @@ XAI PT ikizleri (kidney_ct / histopath / cat_thermal / cat_sound / feline) ve di
 `PEMF_SCRATCH_WARMUP` varsayılan 1; yükleme `weights_only=False`) manifestle TUTMAYAN (başka sürüm / kurcalanmış) dosyayı SESSİZCE yüklüyordu.
 D3.48'in "başka sürüm yüklenmez, başka köke düşülmez, 503 + açık uyarı" sözleşmesi bu çözücüde yoktu.
 
-SÖZLEŞME: çözücü (`utils.model_downloader`) VARKEN `pt_coz` onu kullanır — `PEMF_AI_MODELS_DIR` 1. köktür ve aday aynı süzgeçten geçer:
+SÖZLEŞME: çözücü (`pemf_backend.ai.model_downloader`) VARKEN `pt_coz` onu kullanır — `PEMF_AI_MODELS_DIR` 1. köktür ve aday aynı süzgeçten geçer:
 özet tutmazsa `ModelButunlukHatasi` (ana model yolu → `_ai_fail` 503 + `ai.hata.modelButunluk`; XAI ikincil → açıklama üretilmez, analiz
 sürer), kesik kopyada sonraki kök. Çözücü YOKSA (ai_service imajı — sahada yok) eski davranış: yalnız mount.
 Uçtan uca kollar GERÇEK ağırlıkla (PEMF_AI_MODELS_DIR ya da ürün kökleri; yoksa atlanır, PEMF_GOLDEN_REQUIRED=1'de düşer): kidney_ct'nin PT ikizi yerine BAŞKA
@@ -31,7 +31,7 @@ from pemf_testkit import TESTKIT_YOLU
 from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 KOK = pemf_testkit.kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 TERMAL = "ai_hub/cat_thermal/GhostNetV2.pt"
 CPN = "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt"
 CT_ONNX = "ai_hub/inference_human_kidney_ct/yolov8s.onnx"
@@ -41,7 +41,7 @@ RETIC_PT = "ai_hub/feline_reticulocytes/yolov8s.pt"
 
 @pytest.fixture
 def kok(tmp_path, monkeypatch):
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     monkeypatch.setattr(md, "_manifest_onbellegi", {})
     monkeypatch.setattr(md, "_ozet_onbellegi", {})
@@ -98,13 +98,13 @@ def test_KARSIT_D3I_E1_DOGRULANAN_aday_dondurulur(kok):
 
 
 def test_KARSIT_D3I_E1_cozucusuz_IMAJ_profili_yalniz_mount(kok, monkeypatch):
-    """ai_service imajı (`utils.model_downloader` YOK — sahada kullanılmaz): eski davranış, mount'taki aday döner.
+    """ai_service imajı (`pemf_backend.ai.model_downloader` YOK — sahada kullanılmaz): eski davranış, mount'taki aday döner.
     MUTASYON: imaj kolu kaldırılır → KIRMIZI (GPU servisinde XAI ölür)."""
     from ai_hub.xai_utils.pt_yolu import pt_coz
 
     k, _ = kok
     p = _yaz(k, TERMAL, b"\x80\x02" + b"K" * 300_000)
-    monkeypatch.setitem(sys.modules, "utils.model_downloader", None)  # import → ImportError
+    monkeypatch.setitem(sys.modules, "pemf_backend.ai.model_downloader", None)  # import → ImportError
     assert Path(pt_coz(TERMAL)) == p
 
 
@@ -120,8 +120,8 @@ sys.path[:0] = [{kok!r}, {backend!r}]
 import numpy as np
 from PIL import Image
 from fastapi.testclient import TestClient
-from servers import api_server as api
-import servers.ai_router as air
+from pemf_backend.api import api_server as api
+import pemf_backend.api.ai_router as air
 air.ai_service_enabled = lambda: False
 api.app.dependency_overrides[air.require_research] = lambda: None
 buf = io.BytesIO()
@@ -153,7 +153,7 @@ def _gercek_agirlik_koku() -> Path | None:
     """Gerçek ağırlık kökü: önce `PEMF_AI_MODELS_DIR` (denetim koşucusu verir), yoksa ÜRÜNÜN kendi kök listesi (`_candidate_model_roots`;
     yayın makinesinde `assets/models/ai_models`). Y30 (`yayin_oncesi_suit.ps1`) değişkeni VERMEZ — yalnız ona bakılınca iki uçtan uca
     kol PEMF_GOLDEN_REQUIRED=1'de her yayında düşüyordu (ölçüldü 2026-11-03)."""
-    from utils.model_downloader import _candidate_model_roots
+    from pemf_backend.ai.model_downloader import _candidate_model_roots
 
     env = os.environ.get("PEMF_AI_MODELS_DIR", "")
     for k in ([Path(env)] if env else []) + list(_candidate_model_roots()):
@@ -193,7 +193,9 @@ def uctan_uca(tmp_path_factory):
         }
     )
     yol = tmp / "cocuk.py"
-    yol.write_text(_COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND)), encoding="utf-8")
+    yol.write_text(
+        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent)), encoding="utf-8"
+    )
     p = kostur([str(yol)], cwd=tmp, env=env, sure=900)
     satir = [x for x in p.stdout.splitlines() if x.startswith("SONUC ")]
     assert satir, p.stdout[-2000:] + p.stderr[-3000:]

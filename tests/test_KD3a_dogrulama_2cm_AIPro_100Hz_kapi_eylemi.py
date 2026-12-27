@@ -86,8 +86,8 @@ def test_KRITIK_AI_Pro_bobinleri_100_Hz_surer_ve_KART_kabul_eder(o):
 
 
 def test_KRITIK_kapi_FIZIKSEL_nedenle_kestiyse_durum_ucu_EYLEMI_tasir(monkeypatch):
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "_saglayici_meta", lambda: _meta("kamera_oynamis"))
     assert air._saglayici_cache_alanlari()["kapi_eylem"] == "", (
@@ -109,7 +109,7 @@ def test_KRITIK_kapi_FIZIKSEL_nedenle_kestiyse_durum_ucu_EYLEMI_tasir(monkeypatc
     ],
 )
 def test_KARSIT_fiziksel_olmayan_ya_da_GECEN_kapida_kapi_eylemi_BOS(monkeypatch, meta):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "_saglayici_meta", lambda: meta)
     assert air._saglayici_cache_alanlari()["kapi_eylem"] == ""

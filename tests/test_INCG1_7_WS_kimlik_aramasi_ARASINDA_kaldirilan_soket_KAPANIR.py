@@ -23,10 +23,12 @@ YEREL = ("127.0.0.1", 52103)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, eslesme, live_state
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
+    from pemf_backend.device import live_state
+    from pemf_backend.security import eslesme
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.delenv("PEMF_API_TOKEN", raising=False)
     monkeypatch.setattr(auth, "_require", True)
@@ -95,7 +97,7 @@ def test_KRITIK_anahtar_denetimi_ile_KIMLIK_ARAMASI_arasinda_kaldirilirsa_soket_
 
 def test_KARSIT_genel_anahtar_ve_gecerli_eslesme_yeniden_denetimden_GECER(o):
     """Koşulsuz yeniden denetim geçerli bağlantıları düşürmez: genel anahtar (kimlik "") ve kaldırılmamış eşleşme açık kalır."""
-    from servers.auth import get_api_token
+    from pemf_backend.security.auth import get_api_token
 
     a = _eslestir(o, LAN, "Telefon A")
     with (

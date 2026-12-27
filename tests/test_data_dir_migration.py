@@ -41,7 +41,7 @@ def _duz_db(icerik: bytes) -> bytes:
 
 
 def _goc(monkeypatch, eski_kok, hedef):
-    from utils.path_utils import _kullanicidan_makineye_gocur
+    from pemf_backend.common.path_utils import _kullanicidan_makineye_gocur
 
     monkeypatch.setenv("APPDATA", str(eski_kok))
     _kullanicidan_makineye_gocur(hedef)
@@ -164,7 +164,7 @@ def test_KRITIK_tek_dosya_kopyalanamazsa_DIGERLERI_yine_TASINIR(ortam, monkeypat
 
 def test_get_app_data_directory_override_ile_goc_TETIKLER(tmp_path, monkeypatch):
     """Uçtan uca: `PEMF_DATA_DIR` verildiğinde göç gerçekten çalışıyor mu."""
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     eski_kok = tmp_path / "kullanici"
     (eski_kok / "PEMF_GUI").mkdir(parents=True)
@@ -189,8 +189,8 @@ def test_goc_listesi_URETIM_adlarini_kullanir():
     """
     import inspect
 
-    from database.patient_database import PatientDatabase
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.database.patient_database import PatientDatabase
 
     uretim_hasta_db = inspect.signature(PatientDatabase.__init__).parameters["db_file"].default
     assert uretim_hasta_db in path_utils._GOC_DOSYALARI, (

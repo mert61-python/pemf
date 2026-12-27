@@ -2,10 +2,10 @@
 # Author: mertaygn, cglrgrkn
 """DONMUŞ EXE BENZETİMİ — `PEMF_Backend.exe --kurtarma` yolunun içe aktarma + çalıştırma kolu (D2.35 · D2.75).
 
-PyInstaller derlemesi YOK. `tools/kurtarma.py` depo DIŞINDAKİ bir paket dizinine (`<tmp>/paket/tools/`) kopyalanır; alt süreçte
-`sys.frozen = True`, `sys._MEIPASS = <paket>`. Paketlenmiş modüller (`utils`, `database`) için YALNIZ `apps/backend` sys.path'e
+PyInstaller derlemesi YOK. `backend/server/src/pemf_backend/kurtarma.py` depo DIŞINDAKİ bir paket dizinine (`<tmp>/paket/pemf_backend/`) kopyalanır; alt süreçte
+`sys.frozen = True`, `sys._MEIPASS = <paket>`. Paketlenmiş modüller (`utils`, `database`) için YALNIZ `backend/server/src` sys.path'e
 eklenir (PYZ benzetimi); depo kökü sys.path'te YOKTUR — aracın kendisi eklerse ölçülür. Ardından GERÇEK `backend_service._kurtarma_mi`
-ile aynı biçimde `tools.kurtarma.main(argv)` çağrılır.
+ile aynı biçimde `pemf_backend.kurtarma.main(argv)` çağrılır.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ sys.path.insert(0, PAKET)
 sys.path.append(BACKEND)
 sonuc = {{}}
 try:
-    import tools.kurtarma as k
+    import pemf_backend.kurtarma as k
     sonuc["ice_aktarma"] = "tamam"
     sonuc["open_envelope"] = hasattr(k, "open_envelope")
     sonuc["depo_koku_yolda"] = any(p and Path(p).resolve() == Path(DEPO).resolve() for p in sys.path)
@@ -44,14 +44,19 @@ print("SONUC " + json.dumps(sonuc, default=str))
 
 
 def donmus_kurtarma_kos(tmp_path: Path, argv: list[str]) -> tuple[dict, str]:
-    """`argv`i donmuş benzetimde `tools.kurtarma.main`e verir → (SONUC sözlüğü, tüm çıktı)."""
+    """`argv`i donmuş benzetimde `pemf_backend.kurtarma.main`e verir → (SONUC sözlüğü, tüm çıktı)."""
     paket = tmp_path / "paket"
-    (paket / "tools").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(DEPO / "tools" / "kurtarma.py", paket / "tools" / "kurtarma.py")
-    (paket / "tools" / "__init__.py").write_text("", encoding="utf-8")
+    shutil.copytree(
+        DEPO / "backend" / "server" / "src" / "pemf_backend",
+        paket / "pemf_backend",
+        ignore=shutil.ignore_patterns("__pycache__"),
+        dirs_exist_ok=True,
+    )
     surucu = tmp_path / "donmus_surucu.py"
     surucu.write_text(
-        _SURUCU.format(paket=str(paket), backend=str(DEPO / "apps" / "backend"), depo=str(DEPO), argv=list(argv)),
+        _SURUCU.format(
+            paket=str(paket), backend=str(DEPO / "backend" / "server" / "src"), depo=str(DEPO), argv=list(argv)
+        ),
         encoding="utf-8",
     )
     p = kostur([str(surucu)], cwd=tmp_path, env=yalitik_ortam(tmp_path / "ev"), sure=120)

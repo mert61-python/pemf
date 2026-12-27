@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: arka plan döngüleri ve yaşam döngüsü — süre bekçisi (süre dolunca
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: arka plan döngüleri ve yaşam döngüsü — süre bekçisi (süre dolunca
 STOP + seans pasif; canlı durum hatası yutulur; bozuk seans verisi döngüyü öldürmez), sensör kalıcılık döngüsü (kimliği bozuk /
 telemetrisiz bobin atlanır, ortam sıcaklığı ortalamaya girer, dakika sınırında satır üretilir; tazelik ve ölçüm hataları
 döngüyü öldürmez), ESP telemetri bekçisi (bayat bobin bağlantısız + STOP; yayın hatası döngüyü öldürmez), dakika
@@ -11,7 +11,7 @@ sarmalayıcısı (alan kaydı / canlı E bağlamı hataları yutulur).
 
 Döngüler TEK TUR koşar: `time.sleep` yalnız döngü iş parçacığında BaseException ile keser (`dongu_tek_tur` deseni; bakım
 döngüsü için ilk N uyku geçirilir). Sahte EN ALT katta: tedavi / hasta DB'si (`sqlite3.OperationalError`), MQTT yayını, WS
-yayını, kasa / broker sondası (`utils.mqtt_kimlik`), paho istemcisi, olay veriyolu `subscribe`, iş parçacığı sınıfı.
+yayını, kasa / broker sondası (`pemf_backend.network.mqtt_kimlik`), paho istemcisi, olay veriyolu `subscribe`, iş parçacığı sınıfı.
 """
 
 from __future__ import annotations
@@ -80,8 +80,8 @@ def _tur(fonk, atla: int = 0, dakika_atla: bool = False, sure: float = 20.0):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -406,7 +406,7 @@ def test_PERIYODIK_yazim_seanssizsa_DOKUNMAZ_hatada_GERI_koyar_basarida_bosaltir
 def test_BAKIM_KVKK_ve_vacuum_hatalari_yutulur(ortam, monkeypatch, caplog):
     """Seans yok + KVKK anonimleştirme turu istisna + tedavi ve hasta DB ertelenmiş VACUUM'u OperationalError → üç uyarı yazılır,
     retention (365 gün) çalışır, tur uykuya varır."""
-    from services import kvkk_anonimlestirme
+    from pemf_backend.maintenance import kvkk_anonimlestirme
 
     a = ortam.a
     db = _Db("bekleyen_vacuum_calistir")
@@ -522,7 +522,7 @@ def test_BAKIM_HAFTALIK_bakim_hatasi_ve_GENEL_hata_donguyu_OLDURMEZ(ortam, monke
 def test_ARKA_PLAN_baslatici_TEK_sefer_canli_E_hatasi_uyari(ortam, monkeypatch, caplog):
     """Gerçek başlatıcı (iş parçacıkları kaydedici sınıfla, açılmaz) + `efield_live.start_loop` istisna → dört döngü kaydedilir,
     "Canlı E-alanı döngüsü başlatılamadı" yazılır; ikinci çağrı HİÇBİR şey başlatmaz."""
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     c = sys.modules.get("pemf_testkit.plugin")
     assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
@@ -548,7 +548,7 @@ def test_ARKA_PLAN_baslatici_TEK_sefer_canli_E_hatasi_uyari(ortam, monkeypatch, 
 
 def test_BROKER_sondasi_DURDURULUNCA_tek_deneme_sessiz_doner(ortam, monkeypatch, caplog):
     """Sonda durdurma olayı kurulu + broker yanıtsız (None) → tek deneme, None döner, "OLCULEMEDI" uyarısı BASILMAZ."""
-    from utils import mqtt_kimlik
+    from pemf_backend.network import mqtt_kimlik
 
     a = ortam.a
     deneme: list = []
@@ -582,7 +582,7 @@ def test_LIFESPAN_kapanisi_MQTT_ve_mDNS_hatalarini_yutar(ortam, monkeypatch):
     """Lifespan kapanışında MQTT istemcisi `loop_stop` tamam, `disconnect` istisna + `stop_mdns` istisna → TestClient kapanışı
     istisnasız; MQTT hatasından SONRA mDNS kapatması da DENENİR: sıra loop_stop · disconnect · stop_mdns (TUR 2 · KP1-IA.2:
     `stop_mdns` çağrısı kaydedilmiyordu — LAN ilanı kapanışta hiç kapatılmasa da yeşildi)."""
-    from servers import auto_discovery
+    from pemf_backend.network import auto_discovery
 
     a = ortam.a
     kayit: list = []
@@ -608,7 +608,7 @@ def test_LIFESPAN_kapanisi_MQTT_ve_mDNS_hatalarini_yutar(ortam, monkeypatch):
 
 def test_OLAY_VERIYOLU_kaydi_PATLARSA_uyari_kayitli_sayilmaz(ortam, monkeypatch, caplog):
     """`event_bus.subscribe` istisna → "EventBus handler registration failed" uyarısı, `_event_bus_registered` False kalır."""
-    import event_bus
+    import pemf_backend.event_bus as event_bus
 
     a = ortam.a
     monkeypatch.setattr(a, "_event_bus_registered", False)
@@ -623,7 +623,7 @@ def test_Y53_tek_bobin_STOP_PATLARSA_teyitsiz_ek_metni(ortam, monkeypatch, caplo
     """Aşırı sıcaklık alarmı + bobin STOP yayını istisna → bobin "çalışmıyor" yayınlanır, uyarı bildirimi
     `bildirim.asiriSicaklik` + `bildirim.stopDogrulanamadiEk`, "Y53: bobin N STOP basarisiz" yazılır."""
     esp_yolu_gerekir()
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     a = ortam.a
     monkeypatch.setattr(a, "_mqtt_publish", _patlayan(OSError("broker yok")))
@@ -641,7 +641,7 @@ def test_Y53_tek_bobin_STOP_PATLARSA_teyitsiz_ek_metni(ortam, monkeypatch, caplo
 def test_SEANS_KAPANIS_sarmalayicisi_alan_kaydi_ve_E_baglami_hatasini_yutar(ortam, monkeypatch, caplog):
     """Seans pasife alınırken alan kaydı kapanışı ve canlı E bağlamı temizliği istisna → ikisi de yazılır, canlı durum yine
     "pasif" güncellenir (`activeTreatment.isActive` False)."""
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     a = ortam.a
     monkeypatch.setattr(a._seans_alan, "seans_bitti", _patlayan(OSError("CSV kilitli")))

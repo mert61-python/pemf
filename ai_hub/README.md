@@ -3,7 +3,7 @@
 Her teşhis modelinin **inference kodunun** evi. **Küçük** modeller (tabular/ONNX/scaler) buraya gömülüdür;
 **büyük** görüntü/YOLO/histopatoloji ağırlıkları burada YOKtur → `/models` mount'undan
 ([`../assets/models/ai_models`](../assets/models/ai_models/)) çözülür. Runtime çözümü
-[`../apps/backend/utils/model_downloader.py`](../apps/backend/utils/README.md) ile **yalnız yerel** (Hugging Face indirme yok).
+[`../backend/server/src/pemf_backend/ai/model_downloader.py`](../backend/server/src/pemf_backend/common/README.md) ile **yalnız yerel** (Hugging Face indirme yok).
 
 ## Bu klasördeki mevcut kılavuzlar
 | Dosya | İçerik |
@@ -39,7 +39,7 @@ Her teşhis modelinin **inference kodunun** evi. **Küçük** modeller (tabular/
 - **Mount'tan** (`/models`): büyük görüntü/YOLO/histopatoloji/ses ağırlıkları.
 
 ## Sistemdeki yeri
-- Backend içi: [`../apps/backend/servers/ai_router.py`](../apps/backend/servers/README.md) bu sınıfları lazy yükler (tek-EXE, offline).
+- Backend içi: [`../backend/server/src/pemf_backend/api/ai_router.py`](../backend/server/src/pemf_backend/api/README.md) bu sınıfları lazy yükler (tek-EXE, offline).
 - Ayrı GPU: [`../ai_service/`](../ai_service/README.md) aynı `ai_hub.*` kodunu import edip CUDA'da servis eder.
 
 ---

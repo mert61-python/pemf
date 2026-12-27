@@ -24,8 +24,8 @@ from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: on
 
 @pytest.fixture()
 def kurulum(tmp_path):
-    from utils import backup_recovery as br
-    from utils import secrets_manager as sm
+    from pemf_backend.maintenance import backup_recovery as br
+    from pemf_backend.security import secrets_manager as sm
 
     # Sentetik değer KISA tutulur: gitleaks "generic-api-key" kuralı anahtar adlı alana ≥10 karakterlik yüksek entropili değeri sır sayar.
     sm.set_secrets({"sqlcipher_key": "d213-sql", "patient_fernet_key": Fernet.generate_key().decode()})
@@ -61,7 +61,7 @@ def test_KRITIK_kod_DEGISINCE_KURTARMA_KODU_txt_YENI_kodu_tasir_zarf_onunla_acil
 def test_KRITIK_recovery_code_ucu_ZARFIN_kodunu_gosterir_D213(kurulum, monkeypatch):
     """`/api/system/recovery-code` (yalnız loopback) kod değişiminden sonraki ilk turda zarfı AÇAN kodu döndürmeli."""
     br, sm, veri, hedef = kurulum
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: veri)
     br.refresh_recovery_material(veri, [hedef])
@@ -76,7 +76,7 @@ def test_KRITIK_ESKI_koda_verilen_onay_YENI_kodu_onaylamaz_uyari_GERI_gelir_D213
     """Operatör eski kod için "Kaydettim" dedi; kod değişti → uyarı bandı (warn) YENİDEN istenmeli. Aksi hâlde operatör kasadaki
     eski kodla kalır ve bunu hiçbir yerden öğrenmez."""
     br, sm, veri, hedef = kurulum
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: veri)
     istemci = TestClient(api_server.app, client=("127.0.0.1", 51234))
@@ -96,7 +96,7 @@ def test_KRITIK_ESKI_koda_verilen_onay_YENI_kodu_onaylamaz_uyari_GERI_gelir_D213
 def test_KARSIT_kod_DEGISMEDIKCE_onay_SURER_ve_dosya_yeniden_YAZILMAZ_D213(kurulum, monkeypatch):
     """Karşıt: kod değişmedikçe onay geçerli kalır (alarm körlüğü yok) ve kod dosyası her turda yeniden yazılmaz."""
     br, sm, veri, hedef = kurulum
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: veri)
     istemci = TestClient(api_server.app, client=("127.0.0.1", 51234))

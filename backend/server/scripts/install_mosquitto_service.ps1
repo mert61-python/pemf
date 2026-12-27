@@ -131,7 +131,8 @@ if (-not $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Adm
 # --- Yollar ---
 $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $GuiRoot     = if ($ScriptDir -match '[\\/]backend[\\/]server[\\/]scripts$') { Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $ScriptDir)) } else { Split-Path -Parent $ScriptDir }  # C5: depo düzeni
-$BundledDir  = Join-Path $GuiRoot "bin\mosquitto"
+$BundledDir  = @((Join-Path $GuiRoot "backend\server\bin\mosquitto"), (Join-Path $GuiRoot "bin\mosquitto")) | Where-Object { Test-Path $_ } | Select-Object -First 1  # C8: depo · paket düzeni
+if (-not $BundledDir) { $BundledDir = Join-Path $GuiRoot "bin\mosquitto" }
 $InstallDir  = "C:\Program Files\PEMF\mosquitto"
 $DataRoot    = "C:\ProgramData\PEMF_System\mosquitto"
 $DataDir     = "$DataRoot\data"

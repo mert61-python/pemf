@@ -15,8 +15,8 @@ import types
 
 import numpy as np
 import pytest
-from servers import ai_pro_hedef
-from servers import ai_router as air
+from pemf_backend.ai import ai_pro_hedef
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur
 
@@ -36,7 +36,7 @@ class _Cap:
 
 @pytest.fixture()
 def guncelle(monkeypatch):
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     cagri = []
     yanit = {"yazildi": True, "farkMm": 12.0}
@@ -83,7 +83,7 @@ def test_KARSIT_kedi_hattinda_DENETIM_YOK(monkeypatch, guncelle):
 
 
 def test_hata_onizlemeyi_DURDURMAZ(monkeypatch, caplog):
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     def _patla(*a, **k):
         raise RuntimeError("kamera meşgul")

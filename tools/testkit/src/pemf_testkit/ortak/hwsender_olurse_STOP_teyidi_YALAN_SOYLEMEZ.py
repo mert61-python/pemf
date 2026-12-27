@@ -39,9 +39,9 @@ def _stop_mu(paket: bytes) -> bool:
 
 @pytest.fixture
 def aparat(monkeypatch, tmp_path, request):
-    import headless_core as hcm
-    from controllers.hardware_controller import HardwareController
-    from servers import live_state as _ls
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.device import live_state as _ls
+    from pemf_backend.device.hardware_controller import HardwareController
 
     # T2D-1: `ack_ver` → kart her pakete duty'leriyle GERÇEK biçimli `STM_OK` döner (uyumlu kart). Varsayılan sessiz kart: E-stop teyidi
     # "porta yazıldı"dan değil kartın tüm-sıfır ACK'inden gelir — sessiz kartta teyit YOK (tests/test_TD3_estop_kartin_STOP_NACKi_…).

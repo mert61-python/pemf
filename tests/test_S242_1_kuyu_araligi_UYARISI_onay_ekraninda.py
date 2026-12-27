@@ -95,7 +95,7 @@ def test_KRITIK_S242_1_GERCEK_hat_bant_karesi_SURULEBILIR_8_ustu_KESER(sentetik,
 
 
 def _saglayici(uyari: str, engeller=()):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Hat:
         def process_image(self, frame, **k):
@@ -150,9 +150,9 @@ def _saglayici(uyari: str, engeller=()):
 
 @pytest.fixture()
 def oneri(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
@@ -216,7 +216,7 @@ def test_KARSIT_S242_1_UCTAN_UCA_uyarisiz_karede_meta_ALANSIZ_engelde_ONERI_YOK(
 
 
 def test_S242_1_onbellek_alani_YALNIZ_sozluk_uyarilari_tasir():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     assert air._kapi_uyarilari(None) == [] and air._kapi_uyarilari({"surulebilir": True}) == []
     assert air._kapi_uyarilari({"uyarilar": ["x", {"kod": "kuyu_araligi_sapti", "sapma": 0.05}]}) == [

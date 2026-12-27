@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""KP-2 · apps/backend/utils/ceviri.py · sözleşmeler: okunamayan dil kataloğu boş sayılır ve o dilin anahtarları TÜRKÇE
+"""KP-2 · backend/server/src/pemf_backend/common/ceviri.py · sözleşmeler: okunamayan dil kataloğu boş sayılır ve o dilin anahtarları TÜRKÇE
 yedeğe düşer (günlüğe ERROR) · bozuk istek nesnesinde dil `tr` · cihaz dili diske yazılamazsa ASIL hata yükselir, geçici dosya
 kalmaz, unlink hatası asıl hatayı gölgelemez · sayıya çevrilemeyen `count` çoğul (`_other`) biçimi seçer · üretimde (katı
 kip kapalı) eksik yer tutucu boş dizgeye düşer, KeyError YOK.
@@ -17,7 +17,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from utils import ceviri
+from pemf_backend.common import ceviri
 
 
 @pytest.fixture()

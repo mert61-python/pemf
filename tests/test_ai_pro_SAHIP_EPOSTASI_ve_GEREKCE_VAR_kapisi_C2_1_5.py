@@ -22,8 +22,8 @@ from pemf_testkit.kd_kalibrasyon_yardimci import (
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -31,7 +31,7 @@ def o(monkeypatch, tmp_path):
     o = ap.kur(monkeypatch, tmp_path)
     o.pdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(o.api, "get_patient_database", lambda *a, **k: o.pdb)
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda *a, **k: o.pdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda *a, **k: o.pdb)
     operator_tokens.temizle_hepsi()
     try:
         with gercek_hc() as hc:

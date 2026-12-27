@@ -10,7 +10,7 @@
  *     Teknik desteği arayın (kod: FW-PAKET)."
  *   * doğrulanamadı (`uyumlu: null` + kod) → SARI: "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine
  *     bir kez basın (mavi değil)."
- * Metin backend'den gelir (tek kaynak `utils/stm32_kimlik.OPERATOR_METNI`); gelmezse aynı metin yedekte. Teknik ayrıntı
+ * Metin backend'den gelir (tek kaynak `device/stm32_kimlik.OPERATOR_METNI`); gelmezse aynı metin yedekte. Teknik ayrıntı
  * (destek / servis: python / yakma talimatı) yalnız "Teknik ayrıntı" açılınca. Kapatma düğmesi YOK — durum düzelince kalkar.
  * ⚠️ "Bağlı" ile "uyumlu" AYRI (hafıza "Bağlantı 2-durum"): bağlantı göstergesine üçüncü durum EKLENMEZ.
  * ⚠️ Bant hiçbir şeyi KAPILAMAZ (Ö.4-Y8: ACİL DURDUR her koşulda erişilebilir).

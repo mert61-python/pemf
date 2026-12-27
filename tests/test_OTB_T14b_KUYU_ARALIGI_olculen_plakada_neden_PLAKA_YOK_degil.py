@@ -28,7 +28,7 @@ KUYU_ARALIGI = {
 
 
 def _saglayici(uyari: str, olcum: dict):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Hat:
         def process_image(self, frame, **k):
@@ -72,7 +72,7 @@ def _saglayici(uyari: str, olcum: dict):
 
 
 def _serit(s, meta):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     with (
         um.patch.object(air, "_saglayici_meta", return_value=meta),
@@ -85,7 +85,7 @@ def _serit(s, meta):
 
 
 def test_KRITIK_T14b_kuyu_araligi_OLCULEN_karede_neden_PLAKA_YOK_degil_KAMERA_nedeni():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     s = _saglayici(ARALIK_UYARISI, {"sahne": {"kayma_px": 1.64, "esik_px": 12.0}, "kuyu_araligi": KUYU_ARALIGI})
     r = s.localize(KARE, 0)
@@ -108,7 +108,7 @@ def test_KARSIT_T14b_aralik_OLCULMEYEN_karede_bos_kabin_PLAKA_YOK_AYNEN():
 
 
 def test_KARSIT_T14b_kalibrasyon_ozeti_YOK_ya_da_BOZUK_ise_T14_AYNEN():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     assert hedef._kuyu_araligi_olculdu(types.SimpleNamespace()) is False
     assert hedef._kuyu_araligi_olculdu(types.SimpleNamespace(kalibrasyon=None)) is False
@@ -122,7 +122,7 @@ def test_KARSIT_T14b_kalibrasyon_ozeti_YOK_ya_da_BOZUK_ise_T14_AYNEN():
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_T14b_serit_metni_iki_dilde_KAMERA_nedeni(dil):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     s = _saglayici(ARALIK_UYARISI, {"kuyu_araligi": KUYU_ARALIGI})
     jeton = ceviri.istek_dili_var.set(dil)

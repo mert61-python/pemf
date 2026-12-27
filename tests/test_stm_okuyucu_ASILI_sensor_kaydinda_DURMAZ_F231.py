@@ -51,12 +51,12 @@ def _bekle(kosul, sure=5.0):
 def ortam(monkeypatch, tmp_path):
     import builtins
 
-    import event_bus as eb
-    import headless_core as hcm
-    from servers import api_server as api
-    from servers import live_state as ls
-    from servers import sensor_kaydedici as sk
-    from utils.simple_signal import SimpleSignal
+    import pemf_backend.event_bus as eb
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common.simple_signal import SimpleSignal
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.device import sensor_kaydedici as sk
 
     d = types.SimpleNamespace(acilan=[], kapanan=[], yazilan=[], port_var=True, el_sikisma_satiri=None)
     asili = threading.Event()  # set = disk geri geldi
@@ -259,7 +259,7 @@ def test_SONDA_asili_sensor_kaydi_YENIDEN_BAGLANMAYI_kilitlemez(ortam):
 def test_SONDA_asili_sensor_kaydi_ACIL_DURDUR_yanitini_ve_STOP_yazimini_GECIKTIRMEZ(ortam, monkeypatch):
     """Ö.4-Y8: okuyucu asılıyken (3 eşzamanlı istek + ACİL DURDUR, tek döngü) yanıt ve STOP'un porta yazımı ≤1 sn."""
     import httpx
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     o = ortam
     hc = HardwareController(o.core)

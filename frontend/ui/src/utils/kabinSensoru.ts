@@ -2,7 +2,7 @@
 /**
  * Y306 (sahip 19-11, madde 6): TEK MLX alan sensörü (MLX90393) var ve kabinde GEZDİRİLİYOR — firmware onu kartın kanal 6'sına yazar
  * (`PEMF_SENSOR_BOBIN_IDLERI`; firmware DEĞİŞMEZ). Değer bir BOBİNİN değil KABİNİN sensörüdür → her yerde "Kabin sensörü (MLX)" adıyla,
- * bobin satırlarından AYRI. Kanal → sensör eşlemesi TEK sabit (backend eşi `apps/backend/utils/kabin_sensoru.MLX_KANALI`). Eski seans
+ * bobin satırlarından AYRI. Kanal → sensör eşlemesi TEK sabit (backend eşi `backend/server/src/pemf_backend/cabin/kabin_sensoru.MLX_KANALI`). Eski seans
  * kayıtları da bu adla gösterilir (veri göçü YOK, yalnız gösterim). Değerin ölçülüp ölçülmediği yine `measuredFields`ten (Y6 / D1.67).
  */
 export const KABIN_SENSORU_KANALI = 6;

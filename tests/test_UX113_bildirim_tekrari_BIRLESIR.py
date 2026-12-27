@@ -21,7 +21,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def ls_ortam(monkeypatch):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     saat = {"t": 1000.0}
@@ -87,7 +87,7 @@ def test_UX113_birlesecek_satir_listeden_dustuyse_YENI_satir(ls_ortam):
 
 
 def test_UX113_iki_dilli_bildir_de_birlesir_mesajlar_KORUNUR(ls_ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     ls = ls_ortam.ls
     for _ in range(2):
@@ -117,7 +117,7 @@ def test_UX113_birlestirme_saati_bozuksa_FIRLATMAZ_bildirim_yine_eklenir(ls_orta
 
 def test_KRITIK_UX113_capraz_kol_iki_ACIL_DURDUR_ISTEGI_iki_STOP_tek_bildirim(ls_ortam, monkeypatch):
     """Bİ-5 çapraz kol: gerçek uç iki kez → donanıma İKİ STOP gider (birleştirme STOP'u yutmaz), zilde TEK satır tekrar 2."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     stop: list = []
     hc = SimpleNamespace(
@@ -140,7 +140,7 @@ def test_KRITIK_UX113_capraz_kol_iki_ACIL_DURDUR_ISTEGI_iki_STOP_tek_bildirim(ls
         with a._session_lock:
             a._active_session.clear()
             a._active_session.update(seans_once)
-        from utils import estop_mandali
+        from pemf_backend.device import estop_mandali
 
         estop_mandali.sifirla("test")
     assert len(stop) == 2, f"iki ACİL DURDUR isteği iki STOP göndermeli: {len(stop)}"

@@ -142,8 +142,8 @@ _SENT = {
 
 @pytest.fixture()
 def istemci(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
 

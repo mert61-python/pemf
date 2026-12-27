@@ -90,7 +90,7 @@ def test_TE7_KRITIK_bos_alan_TEK_bicim_bos_hucre_YOK(o, dil):
 
 def test_TE7_seans_PARAMETRESI_varsa_once_o_bos_parametre_kayda_duser():
     """Eski kayıt (seans parametresi dolu) aynen; boş / yalnız boşluk parametre hasta kaydına düşer."""
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     g = PDFReportGenerator.__new__(PDFReportGenerator)
     prm = {"patient_age": {"value": "7"}, "patient_species": {"value": "  "}}
@@ -107,7 +107,7 @@ def test_TE7_hasta_kaydi_OKUNAMAZSA_rapor_yine_uretilir_ve_uyarir(o, caplog, mon
         raise RuntimeError("tedavi DB kilitli")
 
     monkeypatch.setattr(type(o.db), "seans_hasta_kimligi", _patla)
-    with caplog.at_level(logging.WARNING, logger="utils.pdf_report_generator"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.reports.pdf_report_generator"):
         assert o.g._hasta_kaydi(sid) == {}
     kayit = [r for r in caplog.records if "hasta kaydi okunamadi" in r.getMessage()]
     assert kayit and kayit[0].exc_info, "hata izi (traceback) günlükte yok — kök neden bulunamaz"
@@ -167,7 +167,7 @@ def test_TE7_KRITIK_bobin_frekansi_ve_duty_YUVARLANMAZ(o):
 
 
 def test_TE7_ayar_bicimleyici_kenar_kollari():
-    from utils import pdf_report_generator as prg
+    from pemf_backend.reports import pdf_report_generator as prg
 
     assert [prg._fmt_ayar(v) for v in (None, "olculmedi", 0, 7.8, "7.80")] == ["-", "olculmedi", "0", "7.8", "7.8"]
     assert [prg._fmt_ayarlanan(v) for v in (None, "olculmedi", 0, -1, 0.04, 2.5)] == ["-", "-", "-", "-", "0.04", "2.5"]
@@ -224,7 +224,7 @@ def test_TE7_hasta_raporu_istatistigi_de_SANIYEYLE(o):
 
 
 def test_TE7_seans_saniyesi_bozuk_ya_da_ters_damgada_None():
-    from utils import pdf_report_generator as prg
+    from pemf_backend.reports import pdf_report_generator as prg
 
     assert prg._seans_saniyesi(None) is None
     assert prg._seans_saniyesi({"started_epoch": T0, "ended_epoch": None}) is None

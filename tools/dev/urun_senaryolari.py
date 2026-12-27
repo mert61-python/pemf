@@ -102,16 +102,18 @@ def bayat_ikili_nobeti() -> None:
             f"[DUR] EXE yok: {EXE}\n      Once paketleyin (tools/build/build_backend_exe.ps1) ya da --exe ile yol verin."
         )
     e = EXE.stat().st_mtime
-    # ⚠️ SABIT LISTE BAYATLAR — 2026-09-18'de tam bu oldu: B4 bolmesi `apps/backend/database/` altina bes
+    # ⚠️ SABIT LISTE BAYATLAR — 2026-09-18'de tam bu oldu: B4 bolmesi `backend/server/src/pemf_backend/database/` altina bes
     # YENI modul ekledi (`thdb_outbox` · `thdb_denetim` · `thdb_ai_gecmisi` · `thdb_telemetri`
     # · `thdb_pii`) ve elle yazilmis liste onlari GORMUYORDU. O hâlde `thdb_pii.py` degistirilip
     # senaryolar ESKI EXE'ye karsi kosturulsa nobet SESSIZCE gecerdi — yani olcum, olctugunu
     # sandigi kodu hic calistirmamis olurdu. Liste artik TURETILIYOR.
-    # ⚠️ D5.54 (B-10.99): turetme eskiden YALNIZ `apps/backend/database/` idi + elle yedi dosya — `services/`, `controllers/`,
+    # ⚠️ D5.54 (B-10.99): turetme eskiden YALNIZ `backend/server/src/pemf_backend/database/` idi + elle yedi dosya — `services/`, `controllers/`,
     # `utils/`un geri kalani, `headless_core.py` vb. degisip ESKI EXE'ye karsi olculse nobet yine SESSIZCE geciyordu.
-    # Artik EXE'ye giren backend agacinin TAMAMI: `apps/backend/**/*.py`.
+    # Artik EXE'ye giren backend agacinin TAMAMI: `backend/server/src/pemf_backend/**/*.py`.
     # Kapi: tests/test_urun_senaryolari_olcum_kapilari_D5_54.py
-    izlenen = sorted(p.relative_to(GUII).as_posix() for p in (GUII / "apps" / "backend").rglob("*.py"))
+    izlenen = sorted(
+        p.relative_to(GUII).as_posix() for p in (GUII / "backend" / "server" / "src" / "pemf_backend").rglob("*.py")
+    )
     bayat = [k for k in izlenen if (GUII / k).exists() and (GUII / k).stat().st_mtime > e]
     if bayat:
         raise SystemExit(f"[DUR] EXE BAYAT — sonradan degismis kaynaklar: {bayat}")
@@ -811,7 +813,9 @@ def grup_b() -> None:
 
         blok = _re2.search(
             r"_SERBEST_AI_UCLARI:\s*frozenset\s*=\s*frozenset\(\s*\{(.*?)\}\s*\)",
-            (GUII / "apps" / "backend" / "servers" / "jeton.py").read_text(encoding="utf-8"),
+            (GUII / "backend" / "server" / "src" / "pemf_backend" / "security" / "jeton.py").read_text(
+                encoding="utf-8"
+            ),
             _re2.S,
         )
         serbest = _re2.findall(r'"([^"]+)"', blok.group(1)) if blok else []
@@ -874,9 +878,11 @@ def _log_sizan_sir_adlari(sirlar, metin: str, yol: str = "") -> list[str]:
 
 
 def jeton_kodda_acik() -> bool:
-    """T3 · Y194: jeton KOD düzeyinde kapalıysa (`servers/jeton.py::JETON_SAHIP_ACIK = False`) EXE'de ortamla AÇILAMAZ → C grubu
+    """T3 · Y194: jeton KOD düzeyinde kapalıysa (`security/jeton.py::JETON_SAHIP_ACIK = False`) EXE'de ortamla AÇILAMAZ → C grubu
     (jeton açıkken güvenlik değişmezleri) ölçülemez."""
-    kaynak = (GUII / "apps" / "backend" / "servers" / "jeton.py").read_text(encoding="utf-8")
+    kaynak = (GUII / "backend" / "server" / "src" / "pemf_backend" / "security" / "jeton.py").read_text(
+        encoding="utf-8"
+    )
     m = re.search(r"^JETON_SAHIP_ACIK: bool = (True|False)$", kaynak, re.M)
     return bool(m) and m.group(1) == "True"
 

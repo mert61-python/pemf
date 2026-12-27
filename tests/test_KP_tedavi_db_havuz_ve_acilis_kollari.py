@@ -16,9 +16,9 @@ import os
 import threading
 from types import SimpleNamespace
 
-import database.treatment_history_db as thm
+import pemf_backend.database.treatment_history_db as thm
 import pytest
-from database.treatment_history_db import TreatmentHistoryDB
+from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
 
 @pytest.fixture
@@ -198,7 +198,7 @@ def test_KRITIK_acilista_acilamayan_DB_istek_yolunda_HEMEN_reddedilir_arka_plan_
     tekil.acilis_hatasini_kilitle(kok, RuntimeError("anahtar çözülemez"))
     with pytest.raises(RuntimeError, match="acilista ACILAMADI"):
         tekil.get_treatment_db(kok)
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "goc_engelini_yeniden_dene", lambda yol: None)
     yeni = tekil.acilista_acilamayani_yeniden_ac(kok)
@@ -211,7 +211,7 @@ def test_KRITIK_acilista_acilamayan_DB_istek_yolunda_HEMEN_reddedilir_arka_plan_
 
 
 def test_yeniden_acmada_eski_ornek_KAPANAMASA_da_yenisi_kurulur(tekil, tmp_path, monkeypatch, caplog):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "goc_engelini_yeniden_dene", lambda yol: None)
     eski = SimpleNamespace(

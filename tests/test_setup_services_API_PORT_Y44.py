@@ -67,7 +67,7 @@ TABLO = [
 
 
 def test_KRITIK_kural_ESLIGI_kurulum_dogrulamasi_backend_ortam_portu_ile_AYNI(tmp_path, monkeypatch):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     p, veri = _kos(tmp_path, "kural", TABLO)
     assert p.returncode == 0 and veri is not None, f"rc={p.returncode} {p.stdout[-800:]} {p.stderr[-800:]}"

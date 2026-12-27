@@ -46,7 +46,7 @@ from pemf_testkit.ortak.ai_panel_yayini import (
 KOK = kok()
 
 
-from utils.panel_yayin import (  # noqa: E402
+from pemf_backend.ai.panel_yayin import (  # noqa: E402
     PANEL_ADLARI,
     PETRI_PANEL_ADLARI,
     panelleri_yayina_hazirla,
@@ -67,7 +67,7 @@ SAHTE_PANELLER = {
 
 def _kodlayici(img):
     """Üretimdeki `_kapakli_kodla` — gerçek olan kullanılır, taklit DEĞİL."""
-    from servers.ai_router import _kapakli_kodla
+    from pemf_backend.api.ai_router import _kapakli_kodla
 
     return _kapakli_kodla(img)
 
@@ -104,7 +104,7 @@ def test_KRITIK_her_panelin_boyutu_KENDI_shapeIYLE_uyusur():
 
 def test_KRITIK_mozaik_paneli_KAPAGA_indirilir():
     """`07_combined` 1920×2880 → uzun kenar 1600'e inmeli."""
-    from servers.ai_router import MOZAIK_AZAMI_KENAR
+    from pemf_backend.api.ai_router import MOZAIK_AZAMI_KENAR
 
     yayin = {p["k"]: p for p in panelleri_yayina_hazirla(SAHTE_PANELLER, _kodlayici, PANEL_ADLARI)}
     m = yayin["07_combined"]
@@ -211,7 +211,9 @@ def test_KRITIK_kok_image_base64_KALDI_ve_paneller_EK_alan():
     import ast
     import io as _io
 
-    kaynak = _io.open(KOK / "apps" / "backend" / "servers" / "ai_router.py", encoding="utf-8").read()
+    kaynak = _io.open(
+        KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py", encoding="utf-8"
+    ).read()
     agac = ast.parse(kaynak)
     for ad in ("analyze_em_fantom", "analyze_em_petri"):
         fn = next(d for d in ast.walk(agac) if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)) and d.name == ad)
@@ -278,7 +280,7 @@ def test_KRITIK_iki_dagitim_AYNI_kapagi_kullanir():
     import io as _io
     import re
 
-    from servers.ai_router import MOZAIK_AZAMI_KENAR as GOMULU
+    from pemf_backend.api.ai_router import MOZAIK_AZAMI_KENAR as GOMULU
 
     servis = _io.open(KOK / "ai_service" / "app.py", encoding="utf-8").read()
     m = re.search(r"^MOZAIK_AZAMI_KENAR\s*=\s*(\d+)", servis, re.M)
@@ -302,7 +304,7 @@ def test_KRITIK_iki_dagitim_AYNI_kapagi_kullanir():
 @pytest.fixture(scope="module")
 def client():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51239))
 
@@ -310,7 +312,7 @@ def client():
 @pytest.fixture()
 def sahte_boru(monkeypatch):
     """Boru hattını taklit et; `render_panels` 7 anahtarı FARKLI shape'lerle döndürsün."""
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     uretilen: dict = {}
 
@@ -413,7 +415,7 @@ def test_KRITIK_mozaik_IKI_KEZ_kodlanmaz(client, sahte_boru, monkeypatch):
     MUTASYON: uçta `b64_image, _boyut = _kok_gorseli_sec(...)`ı
     `_bayt, _boyut = _kapakli_kodla(panels["07_combined"])`a geri çevir → KIRMIZI (8 çağrı).
     """
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     uretilen = sahte_boru(PETRI_PANEL_ADLARI, _SahtePetriSonuc)
     sayac = {"n": 0}
@@ -449,7 +451,7 @@ def test_KRITIK_PANEL_KODLANAMAZSA_kok_gorsel_YINE_doner(client, sahte_boru, mon
 
     MUTASYON: `kok_gorseli_sec`teki yedek kodlama satırını sil → KIRMIZI (boş görsel).
     """
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     sahte_boru(PETRI_PANEL_ADLARI, _SahtePetriSonuc)
     gercek = ai_router._kapakli_kodla
@@ -475,7 +477,7 @@ def test_KRITIK_TESPIT_YOKken_paneller_BOS_ama_gorsel_VAR(client, monkeypatch):
     ⚠️ Bu dalda `paneller` alanının TAMAMEN kaybolması istemcide `undefined.map` ile çökerdi;
     alan var ama boş olmalı.
     """
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     class _Bos(_SahtePetriSonuc):
         def __init__(self):

@@ -17,7 +17,7 @@
 import { apiGet } from "@/services/apiClient";
 import i18n from "i18next";
 
-/** Backend `GET /api/jeton/bakiye` yanıtı (servers/jeton.py::bakiye_ozeti). */
+/** Backend `GET /api/jeton/bakiye` yanıtı (security/jeton.py::bakiye_ozeti). */
 export interface JetonBakiyesi {
   etkin: boolean;
   bilinmiyor?: boolean;

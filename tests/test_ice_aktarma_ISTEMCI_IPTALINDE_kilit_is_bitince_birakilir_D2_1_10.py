@@ -24,7 +24,7 @@ from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, dold
 def test_KRITIK_D2E02_istemci_VAZGECINCE_kilit_is_BITINCE_birakilir_ikinci_istek_409_kayit_COGALMAZ(
     tmp_path, monkeypatch
 ):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)

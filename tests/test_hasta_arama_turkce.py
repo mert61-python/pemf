@@ -28,7 +28,7 @@ import pemf_testkit
 
 @pytest.fixture
 def hasta_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -128,15 +128,18 @@ def test_KRITIK_normalize_birlesik_nokta_URETMEZ(hasta_db):
 def test_KRITIK_arama_ve_PDF_AYNI_katlamayi_kullaniyor():
     """⚠️ 'AYNI BUG BAŞKA YERDE' KORUMASI. Türkçe collation tuzağı iki yüzeyde vardı: hasta
     arama indeksi VE PDF rapor filtresi. İkisi ayrı `str.lower()` kullanırsa biri düzeltilip
-    diğeri unutulur. Her ikisi de `utils.turkce_metin.arama_katla`ya bağlanmalı."""
+    diğeri unutulur. Her ikisi de `pemf_backend.common.turkce_metin.arama_katla`ya bağlanmalı."""
 
     kok = pemf_testkit.kok()
-    for dosya in ("apps/backend/database/patient_database.py", "apps/backend/utils/pdf_report_generator.py"):
+    for dosya in (
+        "backend/server/src/pemf_backend/database/patient_database.py",
+        "backend/server/src/pemf_backend/reports/pdf_report_generator.py",
+    ):
         src = (kok / dosya).read_text(encoding="utf-8")
         assert "arama_katla" in src, f"{dosya}: ortak Türkçe katlamayı kullanmıyor"
 
     # PDF filtresi artık ham `.lower()` ile hasta adı karşılaştırmamalı.
-    pdf = (kok / "apps/backend/utils/pdf_report_generator.py").read_text(encoding="utf-8")
+    pdf = (kok / "backend/server/src/pemf_backend/reports/pdf_report_generator.py").read_text(encoding="utf-8")
     i = pdf.find("patient_sessions = [")
     govde = pdf[max(0, i - 400) : i + 400]
     assert "arama_katla" in govde, "PDF hasta filtresi ortak katlamayı kullanmıyor"
@@ -144,7 +147,7 @@ def test_KRITIK_arama_ve_PDF_AYNI_katlamayi_kullaniyor():
 
 def test_util_arama_katla_dogrudan():
     """Ortak util: İ/I düzelir; aksan ve ı/i KORUNUR (mobil aramaNormalize.ts ile aynı)."""
-    from utils.turkce_metin import arama_katla
+    from pemf_backend.common.turkce_metin import arama_katla
 
     # İ/I bug'ı düzelir
     assert arama_katla("İhsan") == arama_katla("ihsan") == arama_katla("İHSAN")
@@ -167,7 +170,7 @@ def test_KRITIK_backend_mobil_AYNI_kural(hasta_db):
     AYNI hastayı AYNI terimle aynı bulmalı. Mobilin `aramaNormalize.test.ts`te kilitlediği
     vakaların backend'de de aynı sonucu vermesi, "aynı hasta iki cihazda farklı bulunuyor"
     sınıfını kapatır."""
-    from utils.turkce_metin import arama_katla
+    from pemf_backend.common.turkce_metin import arama_katla
 
     def mobil_eslesir(metin, sorgu):
         # aramaNormalize.ts::aramaEslesir'in Python ikizi (aynı token, includes).
@@ -187,7 +190,9 @@ def test_norm_surumu_parmak_izinde():
     Sürüm parmak-izine katılmazsa, düzeltme yayınlansa bile MEVCUT hastalar eski (bozuk)
     indeksle kalır ve Türkçe arama onlarda çalışmaz."""
 
-    src = (pemf_testkit.kok() / "apps" / "backend" / "database" / "patient_database.py").read_text(encoding="utf-8")
+    src = (
+        pemf_testkit.kok() / "backend" / "server" / "src" / "pemf_backend" / "database" / "patient_database.py"
+    ).read_text(encoding="utf-8")
     assert "_SEARCH_NORM_VERSION" in src, "normalize sürümü tanımlı değil"
     i = src.find("_fp = hashlib.sha256(")
     assert i != -1
@@ -199,13 +204,13 @@ def test_norm_surumu_parmak_izinde():
 
 
 def _yeniden_ac(temp_app_data):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     return pdb.PatientDatabase(str(temp_app_data / "patients.db"))
 
 
 def _kurulum_sayaci(monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     sayac: list[int] = []
     gercek = pdb.PatientDatabase._rebuild_search_index
@@ -219,10 +224,10 @@ def _kurulum_sayaci(monkeypatch):
 
 
 def test_KRITIK_norm_surumu_ARTINCA_mevcut_indeks_acilista_YENIDEN_KURULUR(hasta_db, temp_app_data, monkeypatch):
-    """D1.20 (B-10.129) DAVRANIŞ: `utils.turkce_metin.SURUM` artınca GERÇEK açılış yolu
+    """D1.20 (B-10.129) DAVRANIŞ: `pemf_backend.common.turkce_metin.SURUM` artınca GERÇEK açılış yolu
     (`_ensure_search_index`) parmak izini değiştirmeli ve MEVCUT hastanın indeksini yeniden kurmalı;
     yoksa normalize kuralı değişse de sahadaki hastalar Türkçe aramada bulunamaz."""
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     hasta_db.add_patient({"name": "İhsan", "owner": "T", "species": "Kedi"})
     fp_dosyasi = hasta_db._key_dir / ".patient_search_keyfp"
@@ -255,7 +260,7 @@ def test_KRITIK_ESKI_kuralla_kurulu_indeks_surum_ARTINCA_turkce_aramada_hastayi_
     MUTASYONLAR (hepsi KIRMIZI): `if count == 0 or (_stored_fp and _stored_fp != _fp)` →
     `if count == 0` (plan) · parmak izinden normalize sürümü çıkar · `_rebuild_search_index` no-op.
     """
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     gercek_kural = pdb.PatientDatabase._normalize_search_value
     monkeypatch.setattr(pdb.PatientDatabase, "_normalize_search_value", lambda self, v: str(v or "").strip().lower())
@@ -294,7 +299,7 @@ def test_KRITIK_D225_kurulum_COMMIT_dusurse_parmak_izi_YENI_surume_gecmez_sonrak
     import contextlib
     import sqlite3
 
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     gercek_kural = pdb.PatientDatabase._normalize_search_value
     monkeypatch.setattr(pdb.PatientDatabase, "_normalize_search_value", lambda self, v: str(v or "").strip().lower())
@@ -356,7 +361,7 @@ def test_KARSIT_surum_ayniyken_acilista_indeks_yeniden_KURULMAZ(hasta_db, temp_a
 
 def test_KRITIK_norm_surumu_TEK_KAYNAK_turkce_metin_SURUM_izlenir(tmp_path):
     """Bağımsız inceleme (r5): yukarıdaki kol sınıf niteliğini yamalıyor — `_SEARCH_NORM_VERSION`'ın
-    `utils.turkce_metin.SURUM`'a bağı koparılıp literale çevrilse (`= 3`) yeşil kalıyordu; o zaman SURUM
+    `pemf_backend.common.turkce_metin.SURUM`'a bağı koparılıp literale çevrilse (`= 3`) yeşil kalıyordu; o zaman SURUM
     artırılsa da parmak izi değişmez ve sahadaki hastalar Türkçe aramada bulunamaz (B-10.129'un zararı).
     AYRI süreçte (sınıf ilk kez yüklenir; süreç içi reload diğer testlerin sınıf kimliğini bozardı)
     SURUM artırılır → sınıf niteliği onu İZLEMELİ. Çocuk ağ bekçili."""
@@ -371,10 +376,10 @@ def test_KRITIK_norm_surumu_TEK_KAYNAK_turkce_metin_SURUM_izlenir(tmp_path):
         f"sys.path.insert(0, {testkit!r})\n"
         "from pemf_testkit import alt_surec_ag_bekcisi as _ag\n"
         f"sys.path.remove({testkit!r})\n"
-        f"sys.path[:0] = [{str(kok)!r}, {str(kok / 'apps' / 'backend')!r}]\n"
-        "import utils.turkce_metin as tm\n"
+        f"sys.path[:0] = [{str(kok)!r}, {str(kok / 'backend' / 'server' / 'src')!r}]\n"
+        "import pemf_backend.common.turkce_metin as tm\n"
         "tm.SURUM = tm.SURUM + 1\n"
-        "import database.patient_database as pdb\n"
+        "import pemf_backend.database.patient_database as pdb\n"
         'print("SONUC " + json.dumps({"sinif": pdb.PatientDatabase._SEARCH_NORM_VERSION, '
         '"surum": tm.SURUM, "ag": _ag.ENGELLENEN}))\n'
     )

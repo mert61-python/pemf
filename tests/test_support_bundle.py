@@ -33,7 +33,7 @@ def kurulum(tmp_path, monkeypatch):
     loglar.mkdir()
     monkeypatch.setenv("PEMF_LOG_DIR", str(loglar))
 
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(kok)
     with db._get_connection() as c:
@@ -61,7 +61,7 @@ def kurulum(tmp_path, monkeypatch):
     (loglar / "hasta.db").write_bytes(b"SQLite format 3\x00GIZLI")
     (loglar / "kurtarma-zarfi.enc").write_bytes(b"ZARF")
 
-    from database import treatment_history_db as thm
+    from pemf_backend.database import treatment_history_db as thm
 
     monkeypatch.setattr(thm, "get_treatment_db", lambda _d: db)
     yield kok, db
@@ -77,7 +77,7 @@ def _ac(veri):
 
 
 def test_KRITIK_gercek_hasta_adi_MASKELENIR(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     veri, _ozet = olustur(kok)
@@ -89,7 +89,7 @@ def test_KRITIK_gercek_hasta_adi_MASKELENIR(kurulum):
 
 
 def test_KRITIK_sir_ve_jeton_MASKELENIR(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     veri, _ = olustur(kok)
@@ -101,7 +101,7 @@ def test_KRITIK_sir_ve_jeton_MASKELENIR(kurulum):
 
 
 def test_maskeleme_NORMAL_satiri_bozmaz(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     _z, icerik = _ac(olustur(kok)[0])
@@ -118,10 +118,10 @@ def test_DB_okunamazsa_paket_YINE_uretilir(tmp_path, monkeypatch):
     # SAHTE jeton; testin amacı maskeleyicinin bunu YAKALADIĞINI kanıtlamak. Sır tarayıcısının
     # da bulması aslında doğru davranış — muafiyet AYNI SATIRA yazılmalı (gitleaks kuralı).
     (tmp_path / "logs" / "a.log").write_text("token=ABCDEF123456\n", encoding="utf-8")  # gitleaks:allow
-    from database import treatment_history_db as thm
+    from pemf_backend.database import treatment_history_db as thm
 
     monkeypatch.setattr(thm, "get_treatment_db", lambda _d: (_ for _ in ()).throw(RuntimeError("bozuk DB")))
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     veri, ozet = olustur(tmp_path)
     _z, icerik = _ac(veri)
@@ -136,10 +136,10 @@ def test_KRITIK_maskeleme_ZAYIFLADIYSA_uyarir(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_LOG_DIR", str(tmp_path / "logs"))
     (tmp_path / "logs").mkdir()
     (tmp_path / "logs" / "a.log").write_text("hasta=Pamuk\n", encoding="utf-8")
-    from database import treatment_history_db as thm
+    from pemf_backend.database import treatment_history_db as thm
 
     monkeypatch.setattr(thm, "get_treatment_db", lambda _d: (_ for _ in ()).throw(RuntimeError("sifreli DB acilamadi")))
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     _veri, ozet = olustur(tmp_path)
     assert "UYARI" in ozet, "maskeleme zayifladi ama paket bunu SOYLEMIYOR"
@@ -147,7 +147,7 @@ def test_KRITIK_maskeleme_ZAYIFLADIYSA_uyarir(tmp_path, monkeypatch):
 
 
 def test_maskeleme_TAM_calisirken_uyarmaz(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     _veri, ozet = olustur(kok)
@@ -158,7 +158,7 @@ def test_maskeleme_TAM_calisirken_uyarmaz(kurulum):
 
 
 def test_KRITIK_sir_dosyasi_ve_DB_pakete_GIRMEZ(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     veri, ozet = olustur(kok)
@@ -171,7 +171,7 @@ def test_KRITIK_sir_dosyasi_ve_DB_pakete_GIRMEZ(kurulum):
 
 
 def test_paket_NE_yaptigini_soyler(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     _z, icerik = _ac(olustur(kok)[0])
@@ -182,7 +182,7 @@ def test_paket_NE_yaptigini_soyler(kurulum):
 
 
 def test_saglik_ozeti_SURUM_tasir(kurulum):
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     _z, icerik = _ac(olustur(kok)[0])
@@ -193,7 +193,7 @@ def test_saglik_ozeti_SURUM_tasir(kurulum):
 
 def test_denetim_OZETI_var_ama_ICERIK_yok(kurulum):
     """Destek "3 kez toplu silme olmuş" bilgisini görmeli; kimin sildiğini görmek zorunda değil."""
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, db = kurulum
     db.denetim_yaz("ai_log.delete_all", operator_email="gizli@klinik.com", scope="TUM_KLINIK")
@@ -205,7 +205,7 @@ def test_denetim_OZETI_var_ama_ICERIK_yok(kurulum):
 
 def test_log_kuyrugu_TAVANLI(kurulum):
     """60 MB'lık dosyanın tamamı gönderilmemeli."""
-    from utils.support_bundle import olustur
+    from pemf_backend.maintenance.support_bundle import olustur
 
     kok, _ = kurulum
     (kok / "logs" / "buyuk.log").write_text("X" * 200_000, encoding="utf-8")
@@ -219,7 +219,7 @@ def test_log_kuyrugu_TAVANLI(kurulum):
 @pytest.fixture
 def client(kurulum, monkeypatch):
     kok, db = kurulum
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: kok)
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: db)
@@ -240,7 +240,7 @@ def test_uc_paket_uretir(client):
 
 def test_KRITIK_uc_LANdan_kimliksiz_REDDEDILIR():
     """Paket log ve sürüm bilgisi taşır; klinik ağındaki rastgele bir cihaz üretememeli."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     lan = TestClient(api_server.app, client=("192.168.1.77", 51234))
     assert lan.post("/api/support/bundle").status_code == 403

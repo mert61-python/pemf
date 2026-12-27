@@ -73,14 +73,14 @@ def _baslat_ve_sur(o) -> int:
         sid = o.api._active_session.get("db_session_id")
     ap.kare(o)
     assert ap.bekle(lambda: bool(ap.calisan(o)), 3), "aparat: AI Pro bobinleri sürmedi"
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     assert dongu_disi_yazim.bosalt(15)  # koşu başlatma kayıtları kuyrukta yazılır
     return sid
 
 
 def test_KRITIK_butce_TUKENDIYSE_kosular_bellekten_duser_DB_de_satirla_kapanir(o, monkeypatch):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     sid = _baslat_ve_sur(o)
     with o.db._get_connection() as c:
@@ -109,7 +109,7 @@ def test_KRITIK_butce_TUKENDIYSE_kosular_bellekten_duser_DB_de_satirla_kapanir(o
 
 
 def test_KARSIT_butce_VARKEN_koşular_tek_tek_ozetiyle_yazilir_satir_ONCE(o, monkeypatch):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     sid = _baslat_ve_sur(o)
     sira = []
@@ -131,7 +131,7 @@ def test_KARSIT_butce_VARKEN_koşular_tek_tek_ozetiyle_yazilir_satir_ONCE(o, mon
 
 
 def test_kosuyu_unut_GECERSIZ_kimlik_ve_kosusuz_bobin_DOKUNMAZ():
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     with crt._active_coil_runs_lock:
         once = dict(crt._active_coil_runs)

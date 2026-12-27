@@ -6,7 +6,7 @@
  * "✓ Taş veya kist bulgusu yok" rozeti ÇİZİLMEZ.
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSURLAR (HEAD ebf1c3fe):
- *  · B-6.31: `/api/ai/sound/cat` belirsizliği `guvenilir` ile taşır (`servers/ai_router.py` dönüşü `"guvenilir": ses_guvenilir_mi(_probs)`;
+ *  · B-6.31: `/api/ai/sound/cat` belirsizliği `guvenilir` ile taşır (`api/ai_router.py` dönüşü `"guvenilir": ses_guvenilir_mi(_probs)`;
  *    "düşük güven REDDEDİLMEZ, yalnız işaretlenir" — sahip kararı 2026-08-15). Ev sahibi kartı işareti gösterir; hekimin `CatSoundModule`'ü
  *    alanı HİÇ okumuyordu → zayıf sonuç kesin bulgu gibi ("Ağrılı %41") sunuluyordu.
  *  · B-6.32: `/api/ai/vision/kidney_ct` tespitsiz görüntüde `class_counts = {sınıf: 0 for sınıf in classes}`
@@ -54,7 +54,7 @@ import { aparat, cihazSahteleriniKur, cihazSahteleriniSok, hastaSec, kurAiHub, S
 const HEKIM = "dr.a@klinik.com";
 const HASTALAR = [{ id: "u-mia", name: "Mia", operator_email: HEKIM, species: "Kedi" }];
 
-/** `/api/ai/sound/cat` başarı dönüşünün alan kümesi (`servers/ai_router.py`). */
+/** `/api/ai/sound/cat` başarı dönüşünün alan kümesi (`api/ai_router.py`). */
 const ses = (guvenilir: boolean) => ({
   status: "success",
   top_1_class: "Paining", // sınıf adları GERÇEK model yapılandırmasından (ai_hub/inference_cat_sound/experiment_config.json)

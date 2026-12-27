@@ -42,7 +42,7 @@ KOK = kok()
 
 @pytest.fixture()
 def ayristir():
-    import headless_core as hc
+    import pemf_backend.headless_core as hc
 
     class _Sahte:
         _TELE_DESENI = hc.HeadlessCore._TELE_DESENI
@@ -142,7 +142,7 @@ def test_negatif_sicaklik_KABUL_EDILIR(ayristir):
 
 @pytest.fixture()
 def kur(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     yayinlar: list[dict] = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m: yayinlar.append(m))

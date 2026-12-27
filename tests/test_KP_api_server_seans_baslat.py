@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: `/api/session/start` — DB açılış nedeni (göç) 503 ayrıntısında;
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: `/api/session/start` — DB açılış nedeni (göç) 503 ayrıntısında;
 güncelleme sürerken 409, güncelleme yöneticisi sorgusu patlarsa başlatma sürer; başlangıç kaydının yan yazımları (hasta
 dokunuşu, hasta özeti, hasta aynası, seans meta, sahip e-postası, denetim ref'i) patlasa da seans 200 başlar ve DB satırı
 açılır; önceki seanstan kalan açık koşu kapatılamasa da başlar; canlı E bağlamı ve seans alan kaydı açılamasa da başlar;
@@ -32,7 +32,7 @@ def _log(caplog):
 
 
 def _t(anahtar, **k):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.t(anahtar, dil="tr", **k)
 
@@ -57,7 +57,7 @@ def test_DB_hazir_degil_ACILIS_nedeni_ayrintida_503(o, monkeypatch):
 
 def test_GUNCELLEME_suruyorken_409_sorgu_PATLARSA_baslar(o, monkeypatch):
     """Güncelleme uygulanıyor → 409 `seans.hata.guncellemeSuruyor`; güncelleme durumu sorgusu istisna → kapı yok sayılır, seans 200."""
-    from servers import update_manager
+    from pemf_backend.update import update_manager
 
     monkeypatch.setattr(update_manager, "is_update_in_progress", lambda: True)
     r = o.c.post("/api/session/start", json=GOVDE)
@@ -137,8 +137,8 @@ def test_BEKLENMEDIK_hasta_kaydi_bicimi_canli_ozet_ADLA_kurulur(o, monkeypatch, 
 def test_ARTIK_kosu_kapatilamasa_da_ve_E_baglami_alan_kaydi_ACILAMASA_da_baslar(o, monkeypatch, caplog):
     """Önceki seanstan açık koşu kaydı + koşu kapatma kuyruğu kapalı + canlı E bağlamı ve seans alan kaydı açılış istisnası →
     seans 200; "artik kosu kapatilamadi (bobin N)", "canlı E bağlamı temizlenemedi", "seans alan kaydı açılamadı" yazılır."""
-    from servers import efield_live
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
+    from pemf_backend.field import efield_live
 
     a = o.api
     gercek = dongu_disi_yazim.calistir
@@ -198,7 +198,7 @@ def test_KRITIK_UX009_INCA10_seans_baslangic_bildirimi_DOSYA_YOLU_gostermez_biti
     assert saat.group(0) in beklenen, (
         f"bitiş saati {saat.group(0)} ≠ başlangıç + {GOVDE['duration_minutes']} dk ({beklenen})"
     )
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     en = ceviri.t("bildirim.alanKaydiBasladi", dil="en", bitis="23:38")
     assert (

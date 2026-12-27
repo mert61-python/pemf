@@ -45,7 +45,7 @@ def _reset(path) -> None:
 
 def test_lock_down_file_acik_users_acesini_de_kaldirir(tmp_path):
     """AÇIK Users ACE'i `/inheritance:r` ile GİTMEZ — dosya kilitli sanılıp açık kalıyordu."""
-    from utils.file_acl import lock_down_file
+    from pemf_backend.security.file_acl import lock_down_file
 
     f = tmp_path / "pemf_secrets.json"
     f.write_text("SIR", encoding="utf-8")
@@ -62,7 +62,7 @@ def test_lock_down_file_acik_users_acesini_de_kaldirir(tmp_path):
 def test_lock_down_dir_icinde_olusan_tmp_kisitli_acl_miras_alir(tmp_path):
     """`_save()` .tmp'yi ACL'siz yazar (sıra zorunlu) → dizin kilitli DEĞİLSE düz-metin sırlar
     kısa süre Users-okunur kalır. Dizin kilidi bu pencereyi kapatmalı."""
-    from utils.file_acl import lock_down_dir
+    from pemf_backend.security.file_acl import lock_down_dir
 
     d = tmp_path / "PEMF_GUI"
     d.mkdir()
@@ -82,6 +82,6 @@ def test_lock_down_dir_icinde_olusan_tmp_kisitli_acl_miras_alir(tmp_path):
 
 
 def test_lock_down_dir_var_olmayan_yolda_false_doner(tmp_path):
-    from utils.file_acl import lock_down_dir
+    from pemf_backend.security.file_acl import lock_down_dir
 
     assert lock_down_dir(tmp_path / "yok") is False

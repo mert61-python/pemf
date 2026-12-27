@@ -50,7 +50,7 @@ _SAAT = [1000.0]
 
 @pytest.fixture
 def servis(monkeypatch):
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     monkeypatch.setattr(time, "time", lambda: _SAAT[0])
     monkeypatch.setattr(hs, "get_local_ip", lambda: "192.168.137.1")
@@ -102,7 +102,7 @@ def test_KRITIK_B_4_19_dolgu_kaynaklariyla_kurbana_YANSITMA_YOK(servis, monkeypa
 
 
 def test_KRITIK_B_4_26_rota_yokken_yanit_adresi_DONGU_degil(monkeypatch):
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     class _Bag:
         def connect(self, *a):

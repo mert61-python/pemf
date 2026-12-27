@@ -96,8 +96,8 @@ class _SahteCore:
 
 @pytest.fixture
 def hw():
-    from controllers.hardware_controller import HardwareController
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
+    from pemf_backend.device.hardware_controller import HardwareController
 
     with _ls._live_state_lock:
         _eski = _ls._live_state["stm"]
@@ -166,7 +166,7 @@ def _ham_paket(duty1: float, phase1: float = 0.0, freq1: float = 100.0, duty2: f
 
 @pytest.mark.parametrize("istek_mask", _ISTEKLER, ids=lambda v: f"istek_{v:#04x}")
 def test_KRITIK_simulator_ACK_NUM_COILS_alan_ve_etkin_KIP_basar(hw, monkeypatch, istek_mask):
-    from headless_core import HeadlessCore
+    from pemf_backend.headless_core import HeadlessCore
 
     n = sim.NUM_COILS
     assert len(_DEGERLER) == n, "kapı her bobine değer vermeli"
@@ -391,7 +391,7 @@ def test_etkin_kip_YETENEGI_de_NUM_COILS_bite_kirpar(hw, monkeypatch):
 
 
 def test_KRITIK_simulator_banner_FIRMWARE_maskesinden_turer(monkeypatch):
-    from utils.stm32_kimlik import banner_ayristir
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
 
     yetenek = _firmware_yetenek_maskesi()
     istemci, karsi = _sim_bagla(monkeypatch)
@@ -411,7 +411,7 @@ def test_KRITIK_simulator_banner_FIRMWARE_maskesinden_turer(monkeypatch):
 @pytest.mark.parametrize("maske", [0x00, 0x60, 0x7F], ids=lambda v: f"maske_{v:#04x}")
 def test_banner_kipi_UC_dalda_da_firmware_uclusu(monkeypatch, maske):
     """Banner kipi yalnız bugünkü 0x60'ta (KARMA) değil, main.c üçlüsünün HER dalında firmware'le aynı."""
-    from utils.stm32_kimlik import banner_ayristir
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
 
     monkeypatch.setattr(sim, "UNIPOLAR_YETENEK_MASKESI", maske)
     istemci, karsi = _sim_bagla(monkeypatch)

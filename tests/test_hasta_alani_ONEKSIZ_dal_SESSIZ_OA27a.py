@@ -5,7 +5,7 @@ D2.26 (B-3.108) öneksiz eski alanları da birincil → legacy anahtar zinciriyl
 başarısızlık ERROR DEĞİLDİR (`_decrypt_value(…, sessiz=True)`). 2-A incelemesi: `sessiz=True`'yu kaldıran mutant 30/30 YEŞİL —
 yalnız "Decryption failed" ERROR gürültüsü üretiyordu (her hasta listelemesinde, düz-metin eski kayıt başına bir ERROR →
 gerçek arızalar gürültüde kaybolur). Kapı günlüğü ölçer: öneksiz, base64'e benzeyen DÜZ-METİN bir alan okunurken
-`pemf_gui.config` ERROR basmaz; karşıt — `enc:` önekli (şifreli OLDUĞU bilinen) çözülemeyen alan ERROR basar.
+`pemf_backend.config` ERROR basmaz; karşıt — `enc:` önekli (şifreli OLDUĞU bilinen) çözülemeyen alan ERROR basar.
 GERÇEK `PatientDatabase` + GERÇEK yapılandırma şifreleyicisi; alan SQL ile yazılır (eski kayıt benzetimi).
 """
 
@@ -21,7 +21,7 @@ DUZ_ESKI = "QWxpVmVsaVlpbG1heg=="  # "AliVeliYilmaz" — eski sürümün düz-me
 
 @pytest.fixture
 def hasta_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")

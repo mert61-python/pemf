@@ -148,7 +148,7 @@ def test_a_ad_karsilastirmasi_BUYUK_KUCUK_harfe_duyarli_ve_yazilamazsa_ikinci_do
 
 @ps51_gerek
 def test_a_PS51_yazdigi_kayit_TURKCE_ad_ile_ucun_okuyucusuna_AYNEN_ulasir(tmp_path, monkeypatch):
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     a = tmp_path / "PEMF_System" / "hotspot_durum.json"
     _islevle(
@@ -282,7 +282,7 @@ def test_a_cagrilar_dogru_YERDE_ana_akis_ve_WinRT_kolu():
 
 
 def test_a_kayit_dosyalari_hotspot_json_ile_AYNI_klasorler_betik_ve_uc_AYNI(monkeypatch, tmp_path):
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     monkeypatch.setenv("ProgramData", str(tmp_path / "pd"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "lad"))
@@ -300,9 +300,9 @@ def test_a_kayit_dosyalari_hotspot_json_ile_AYNI_klasorler_betik_ve_uc_AYNI(monk
 # ── uç (cihaz ekranı) ───────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def uc(monkeypatch, tmp_path):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
     from fastapi.testclient import TestClient
-    from servers import api_server, system_router
+    from pemf_backend.api import api_server, system_router
 
     for ad in ("PEMF_HOTSPOT", "PEMF_HOTSPOT_PASS", "PEMF_HOTSPOT_SSID"):
         monkeypatch.delenv(ad, raising=False)  # koşucu (ci-esi) PEMF_HOTSPOT=0 verir
@@ -328,7 +328,7 @@ PAROLA = {"ssid": "PEMF-Gateway", "pass": "Kx7mQ2vR9tLp4Wn8"}
 
 
 def _anahtar() -> str:
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     return eslesme.eslestir("t")[0]
 
@@ -392,8 +392,8 @@ def test_b_KARSIT_PEMF_HOTSPOT_acik_degerlerde_davranis_AYNEN(uc, deger):
 
 @pytest.mark.parametrize("deger", ["0", "false", "False", " 0 ", "1", "", "true", "evet", "FALSE"])
 def test_b_kural_backend_servisinin_BASLATMAMA_kuraliyla_AYNI(monkeypatch, deger):
-    import backend_service
-    from servers import system_router
+    import pemf_backend.backend_service as backend_service
+    from pemf_backend.api import system_router
 
     monkeypatch.setenv("PEMF_HOTSPOT", deger)
     monkeypatch.setattr(backend_service.os, "name", "nt")

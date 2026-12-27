@@ -19,7 +19,7 @@ _BOBIN = 8
 
 
 def _crt(monkeypatch):
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     class _SahteDB:
         def start_coil_run(self, *a, **k):

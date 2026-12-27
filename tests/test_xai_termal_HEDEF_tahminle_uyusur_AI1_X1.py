@@ -125,8 +125,8 @@ def test_KRITIK_gecersiz_hedef_REDDEDILIR():
 # ── 2) router: tahmin XAI'ye geçer, açıklanan sınıf yanıta girer (ağırlıksız, her ortamda) ──────────────────────────
 @pytest.fixture()
 def istemci(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     return TestClient(apis.app), air

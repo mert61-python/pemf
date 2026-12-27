@@ -77,7 +77,7 @@
      "\\.join\\(\"backend_service\\.log\"\\)"
     ],
     [
-     "apps/backend/backend_service.py",
+     "backend/server/src/pemf_backend/backend_service.py",
      "dizin\\ /\\ \"backend_service\\.log\""
     ]
    ]

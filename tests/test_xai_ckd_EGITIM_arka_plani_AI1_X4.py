@@ -150,7 +150,7 @@ def test_KRITIK_referans_YOKSA_ya_da_BOZUKSA_aciklama_URETILMEZ(monkeypatch, tmp
 
 def test_KRITIK_hazirlik_probu_CKD_referansini_OLCER(monkeypatch, tmp_path):
     """`/api/ai/hazirlik` XAI zinciri: referans yoksa 'eksik' + hazır DEĞİL (spec'te yok → üretimde sessiz ölü sınıfı)."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as m
 

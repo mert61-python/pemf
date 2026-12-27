@@ -38,10 +38,10 @@ sys.path.insert(0, {testkit!r})
 from pemf_testkit import alt_surec_ag_bekcisi as _ag
 sys.path.remove({testkit!r})
 import json, os
-sys.path[:0] = [{kok!r}, {kok!r} + r"\apps\backend"]
+sys.path[:0] = [{kok!r}, {kok!r} + r"\backend\server\src"]
 KIP, ARGV = {kip!r}, {argv!r}
 sonuc = {{"kip": KIP}}
-import backend_service as bs
+import pemf_backend.backend_service as bs
 if KIP == "kur":
     bs._start_cloud_sync = lambda logger: None
     bs._start_update_checker_safe = lambda logger: None
@@ -49,9 +49,9 @@ if KIP == "kur":
     bs._donanim_guncellemesi_safe = lambda core, logger: None
     bs._start_db_maintenance = lambda core, logger: None
     bs._harden_secret_file_acls = lambda d, logger: None
-    import utils.agir_import as _ai
+    import pemf_backend.ai.agir_import as _ai
     _ai.torch_isit = lambda *a, **k: None
-    import servers.auto_discovery as _ad
+    import pemf_backend.network.auto_discovery as _ad
     _ad._get_local_ip = lambda: "127.0.0.1"
 
     class _Casus:
@@ -60,8 +60,8 @@ if KIP == "kur":
 
         def run(self):
             import logging
-            from database.patient_database import get_patient_database
-            from servers import api_server as api
+            from pemf_backend.database.patient_database import get_patient_database
+            from pemf_backend.api import api_server as api
             get_patient_database().add_patient({{"name": {hasta!r}, "species": "kedi"}})
             tdb = api._get_treatment_db()
             sid = tdb.start_session("Manual", target_condition="artrit", operator_name="Dr SonA2", patient_name={hasta!r},
@@ -73,9 +73,9 @@ if KIP == "kur":
     bs._build_server = lambda app, args: _Casus()
     sonuc["rc"] = bs.main(["--host", "127.0.0.1", "--port", "51993", "--no-headless-services"])
 elif KIP == "veri":
-    from utils.path_utils import get_app_data_directory
-    from database.patient_database import get_patient_database
-    from database.treatment_history_db import get_treatment_db
+    from pemf_backend.common.path_utils import get_app_data_directory
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.database.treatment_history_db import get_treatment_db
     sonuc["hastalar"] = sorted(str(h.get("name")) for h in get_patient_database().get_all_patients())
     tdb = get_treatment_db(get_app_data_directory())
     sonuc["atRest"] = getattr(tdb, "at_rest_encrypted", None)

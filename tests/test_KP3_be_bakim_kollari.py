@@ -21,7 +21,7 @@ import sqlite3
 from datetime import datetime, timedelta
 
 import pytest
-from database.treatment_history_db import TreatmentHistoryDB
+from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
 
 class _SecenekliImlec:

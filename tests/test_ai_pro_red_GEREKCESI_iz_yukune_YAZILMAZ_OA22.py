@@ -34,7 +34,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _oneri(o) -> str:
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     return ai_approval.create("ai_pro", {"organ_id": 2, "duration_minutes": 5, "model": "kedi"})["id"]
 

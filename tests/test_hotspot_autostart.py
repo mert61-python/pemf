@@ -32,7 +32,7 @@ KOK = kok()
 from pemf_testkit import capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
 
 # ⚠️ HOTSPOT WINDOWS'A ÖZGÜDÜR (2026-08-12). `_start_hotspot_safe` daha ikinci koşulda
-# `if os.name != "nt": return` ile ERKEN DÖNER (apps/backend/backend_service.py:545) — Mobile Hotspot API
+# `if os.name != "nt": return` ile ERKEN DÖNER (backend/server/src/pemf_backend/backend_service.py:545) — Mobile Hotspot API
 # ve `powershell.exe` yalnız orada vardır. Linux'ta o satırdan SONRAKİ hiçbir davranış oluşmaz.
 #
 # Bu, CI'da iki ayrı biçimde sorun çıkarıyordu:
@@ -52,7 +52,7 @@ SADECE_WINDOWS = pytest.mark.skipif(
 
 @pytest.fixture(scope="module")
 def bs():
-    import backend_service
+    import pemf_backend.backend_service as backend_service
 
     return backend_service
 

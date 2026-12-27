@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""DI2 (istem 98 · Y436) — dijital ikiz v2'nin ana sunucu bağlantıları (`servers/api_server.py` + `servers/auth.py`).
+"""DI2 (istem 98 · Y436) — dijital ikiz v2'nin ana sunucu bağlantıları (`api/api_server.py` + `security/auth.py`).
 
 SÖZLEŞME:
   * `/ws` `{"type": "ikiz_abone", "acik": bool}` → `_ikiz_yayini.abone`; bağlantı kopunca abonelik SİLİNİR. STM telemetrisi ikiz yayınına
@@ -33,14 +33,14 @@ TUNEL = {"cf-connecting-ip": "203.0.113.47"}
 
 @pytest.fixture
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
 
 @pytest.fixture
 def kimlikli(monkeypatch, api):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth, "_token", DOGRU)
@@ -114,7 +114,7 @@ def test_DI2_ikiz_gonderimi_YALNIZ_abonelere_alan_sensoru_saklanir(api, monkeypa
 
 # ── sağlayıcılar ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_DI2_geometri_saglayicisi_VERI_KOKUNDEKI_kalibrasyondan(api, monkeypatch, tmp_path):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(path_utils, "get_app_data_directory", lambda: str(tmp_path))
     g, kim = api._ikiz_geometri()
@@ -135,7 +135,7 @@ def test_KRITIK_DI2_geometri_saglayicisi_VERI_KOKUNDEKI_kalibrasyondan(api, monk
 
 
 def test_KRITIK_DI2_hedef_saglayicisi_AI_Pro_ve_seans_BEYAZ_LISTE(api, monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     class _HW:
         def calisan_bobin_durumu(self):
@@ -179,7 +179,7 @@ def test_DI2_sensor_baglami_KONUM_ve_ayni_noktanin_MODEL_degeri(api, monkeypatch
 
 # ── arşiv ucu (kimlikli) ──────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_DI2_arsiv_KIMLIK_ister_loopback_200_ETag_304(api, kimlikli):
-    from servers import ikiz_veri
+    from pemf_backend.field import ikiz_veri
 
     uzak = TestClient(api.app, client=("127.0.0.1", 51347), raise_server_exceptions=False)
     assert uzak.get("/api/ikiz/arsiv", headers=TUNEL).status_code == 401
@@ -248,7 +248,7 @@ def test_DI2_ikiz_DISI_html_ARAYUZ_CSPsini_korur(api, kimlikli, tmp_path):
 def test_DI2_ikiz_csp_HOST_yoksa_HICBIR_kaynak():
     from types import SimpleNamespace
 
-    from servers.api_server import _ikiz_csp
+    from pemf_backend.api.api_server import _ikiz_csp
 
     istek = SimpleNamespace(headers={}, url=SimpleNamespace(scheme=""))
     csp = _ikiz_csp(istek)
@@ -264,7 +264,7 @@ def test_KRITIK_DI2_paket_YOKSA_baglanmaz_ve_kesif_404_401_DEGIL(api, kimlikli, 
     uzak = TestClient(api.app, client=("127.0.0.1", 51347), raise_server_exceptions=False)
     assert uzak.get("/ikiz/ikiz-paketi.json", headers=TUNEL).status_code == 404  # uzakta da muaf (anahtarsız keşif)
     assert uzak.get("/ikizler", headers=TUNEL).status_code == 401  # önek: `/ikiz/` değil
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.is_exempt("/ikiz/index.html") and auth.is_exempt("/ikiz/assets/x.js")
     for yol in ("/ikiz", "/ikizler", "/api/ikiz/arsiv", "/api/ikiz/kamera/kare", "/x/ikiz/"):
@@ -291,8 +291,8 @@ def test_DI2_kok_ARAYUZ_baglamasindan_ONCE_eklenir(api, tmp_path):
 def test_KRITIK_DI2_FAIL_CLOSED_yalniz_ONEK_muaf(api, kimlikli, ikiz_koku, monkeypatch):
     monkeypatch.setattr(api, "_RL_REMOTE_MAX", 0)
     monkeypatch.setitem(
-        sys.modules, "servers.auth", None
-    )  # `from servers.auth import …` → ImportError (fail-closed dalı)
+        sys.modules, "pemf_backend.security.auth", None
+    )  # `from pemf_backend.security.auth import …` → ImportError (fail-closed dalı)
     c = TestClient(api.app, client=("192.168.1.20", 51348), raise_server_exceptions=False)
     assert c.get("/ikiz/index.html").status_code == 200
     assert c.get("/api/ikiz/arsiv").status_code == 503

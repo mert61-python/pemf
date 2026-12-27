@@ -14,7 +14,7 @@
   liste / ekleme / toplu silme / tümünü silme 500; boş seçim 400; DB'nin ValueError'ı 400.
 - `stm32_kimlik`: boş banner → kimlik yok; çeviri katmanı patlarsa E-stop "kart yanıtsız" metni Türkçe sabite düşer.
 
-Sahte EN ALT katta: DB nesneleri, enjekte alıcılar, sır / kimlik işlevleri (`servers.auth` öznitelikleri), CSV yazıcı.
+Sahte EN ALT katta: DB nesneleri, enjekte alıcılar, sır / kimlik işlevleri (`pemf_backend.security.auth` öznitelikleri), CSV yazıcı.
 """
 
 from __future__ import annotations
@@ -26,9 +26,11 @@ import types
 
 import pytest
 from fastapi import HTTPException
-from servers import api_server as api
-from servers import audit_log, auth, coil_run_tracker, patient_router, seans_alan_kaydi, session_router, update_router
-from utils import ceviri
+from pemf_backend.api import api_server as api
+from pemf_backend.api import patient_router, session_router, update_router
+from pemf_backend.common import ceviri
+from pemf_backend.security import audit_log, auth
+from pemf_backend.session import coil_run_tracker, seans_alan_kaydi
 
 
 class _Istek:
@@ -56,7 +58,7 @@ def test_denetim_izi_adres_db_ve_yazim_hatalari_firlatmaz(monkeypatch, caplog):
         assert audit_log.yaz(None, "patient.delete") is False
     assert any("DENETIM IZI YAZILAMADI (patient.delete)" in r.getMessage() for r in caplog.records)
     monkeypatch.setattr(audit_log, "_db", lambda: types.SimpleNamespace(denetim_yaz=lambda *a, **k: True))
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     def _yazim_patla(*a, **k):
         raise OSError("disk dolu")
@@ -80,7 +82,7 @@ def test_kimlik_cozumu_patlarsa_iz_sahipsiz_ve_beyan_ayrica_saklanir(monkeypatch
 
 # ── update_router ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_guncelleme_uclari_yonetici_patlarsa_okunur_yanit(monkeypatch):
-    from servers import update_manager
+    from pemf_backend.update import update_manager
 
     def _patla(*a, **k):
         raise RuntimeError("latest.json okunamadı")
@@ -159,7 +161,7 @@ def test_alan_kaydi_gecersiz_olcum_yazim_ve_kapanis_hatalari_seansi_etkilemez(ca
 
 # ── kvkk_anonimlestirme ───────────────────────────────────────────────────────────────────────────────────────────────
 def test_kvkk_denetim_noktasi_yapilamazsa_her_db_icin_uyari(caplog):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     class _KilitliDb:
         def _get_connection(self):
@@ -281,7 +283,7 @@ def test_hasta_db_yokken_uclar_500_bos_secim_400_deger_hatasi_400(monkeypatch):
 
     db = types.SimpleNamespace(operator_sahipleri=lambda ids: {}, delete_patients_bulk=_deger_hatasi)
     monkeypatch.setattr(patient_router, "get_patient_database", lambda: db)
-    from servers import silme_yetkisi
+    from pemf_backend.security import silme_yetkisi
 
     monkeypatch.setattr(silme_yetkisi, "sahiplik_kapisi", lambda *a, **k: None)
     with pytest.raises(HTTPException) as e:
@@ -293,7 +295,7 @@ def test_hasta_db_yokken_uclar_500_bos_secim_400_deger_hatasi_400(monkeypatch):
 
 # ── stm32_kimlik ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_bos_banner_kimliksiz_ceviri_patlarsa_estop_metni_turkce(monkeypatch):
-    from utils import stm32_kimlik as sk
+    from pemf_backend.device import stm32_kimlik as sk
 
     assert sk.banner_ayristir("") is None
     assert sk.banner_ayristir(None) is None

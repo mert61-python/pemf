@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) B1 / B2 — modül yöneticisi (`servers/modul_yonetici.py`) kenar kolları, `/api/moduller` uçları (`servers/modul_router.py`),
+"""GA (istem 53) B1 / B2 — modül yöneticisi (`modules/modul_yonetici.py`) kenar kolları, `/api/moduller` uçları (`api/modul_router.py`),
 ACİL DURDUR yayılımı (`api_server._modullere_acil_durdur`).
 
 SÖZLEŞME:
@@ -64,8 +64,8 @@ class _SahteSurec:
 
 @pytest.fixture
 def y(monkeypatch, tmp_path):
-    from servers import modul_kayit
-    from servers.modul_yonetici import ModulYoneticisi
+    from pemf_backend.modules import modul_kayit
+    from pemf_backend.modules.modul_yonetici import ModulYoneticisi
 
     _SahteSurec.ornekler = []
     gorunur = {"v": True}
@@ -78,7 +78,7 @@ def y(monkeypatch, tmp_path):
 
 
 def test_KRITIK_GA_B1_yonetici_TEK_etkin_GIZLI_ve_KOMUTLAR(y):
-    from servers.modul_kayit import ModulHatasi
+    from pemf_backend.modules.modul_kayit import ModulHatasi
 
     assert y.ozet() == {"etkin": None, "canli": False, "hata": None} and y.etkin_kimlik() is None
     with pytest.raises(ModulHatasi) as e:
@@ -124,8 +124,8 @@ def test_KRITIK_GA_B1_yonetici_TEK_etkin_GIZLI_ve_KOMUTLAR(y):
 
 
 def test_KRITIK_GA_B1_baglanamazsa_SURECI_KAPATIR_ve_KALP_hatalari(y, monkeypatch):
-    from servers import modul_yonetici
-    from servers.modul_kayit import ModulHatasi
+    from pemf_backend.modules import modul_yonetici
+    from pemf_backend.modules.modul_kayit import ModulHatasi
 
     class _Baglanmaz(_SahteSurec):
         def __init__(self, k):
@@ -163,7 +163,7 @@ def test_KRITIK_GA_B1_baglanamazsa_SURECI_KAPATIR_ve_KALP_hatalari(y, monkeypatc
 
 
 def test_KRITIK_GA_B2_acil_durdur_hepsi_PARALEL_BUTCE_ve_TEKIL(y, monkeypatch):
-    from servers import modul_yonetici
+    from pemf_backend.modules import modul_yonetici
 
     assert y.acil_durdur_hepsi() == []  # etkin yok
     y.sec("ornek")
@@ -240,7 +240,7 @@ class _Popen:
 
 
 def test_KRITIK_GA_B1_surec_istemcisi_YANIT_ESLEME_OLUM_ve_ACIL(tmp_path):
-    from servers.modul_yonetici import ModulSureci
+    from pemf_backend.modules.modul_yonetici import ModulSureci
 
     p = _Popen(lambda i: {"tamam": True, "islem": i["islem"]} if i["islem"] != "sus" else None)
     s = ModulSureci(tmp_path, baslatici=lambda k: p)
@@ -260,7 +260,7 @@ def test_KRITIK_GA_B1_surec_istemcisi_YANIT_ESLEME_OLUM_ve_ACIL(tmp_path):
 
 
 def test_KRITIK_GA_B1_surec_istemcisi_ACIL_onaysiz_OLDURUR_yazim_hatasi_TAKILMAZ(tmp_path):
-    from servers.modul_yonetici import ModulSureci
+    from pemf_backend.modules.modul_yonetici import ModulSureci
 
     p = _Popen(lambda i: None)  # hiç yanıtlamaz
     s = ModulSureci(tmp_path, baslatici=lambda k: p)
@@ -310,8 +310,8 @@ def test_KRITIK_GA_B1_surec_istemcisi_ACIL_onaysiz_OLDURUR_yazim_hatasi_TAKILMAZ
 
 
 def test_KRITIK_GA_B1_varsayilan_baslatici_GIZLI_ALT_SUREC(monkeypatch, tmp_path):
-    from servers import alt_surec, modul_yonetici
-    from utils import gizli_surec
+    from pemf_backend.common import alt_surec, gizli_surec
+    from pemf_backend.modules import modul_yonetici
 
     gelen = {}
 
@@ -335,7 +335,8 @@ def test_KRITIK_GA_B1_varsayilan_baslatici_GIZLI_ALT_SUREC(monkeypatch, tmp_path
 @pytest.fixture
 def c(y, monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from servers import api_server, modul_kayit, modul_yonetici
+    from pemf_backend.api import api_server
+    from pemf_backend.modules import modul_kayit, modul_yonetici
 
     monkeypatch.setattr(modul_yonetici, "_yonetici", y)
     monkeypatch.setattr(modul_kayit, "liste", lambda: [{"kimlik": "ornek"}])
@@ -353,7 +354,7 @@ def c(y, monkeypatch, tmp_path):
 
 
 def test_KRITIK_GA_B1_uclar_GIZLI_varsayilan_KODLU_hatalar(c, y, monkeypatch):
-    from servers import modul_kayit, modul_yonetici
+    from pemf_backend.modules import modul_kayit, modul_yonetici
 
     y._gorunur["v"] = False
     assert c.get("/api/moduller").json() == {
@@ -428,7 +429,8 @@ def test_KRITIK_OYZ_D5_modul_SECME_BASLATMA_basit_POSTla_YAPILAMAZ_durdurma_YAPI
 
 # ── B2: ACİL DURDUR yayılımı ────────────────────────────────────────────────────────────────────────
 def test_KRITIK_GA_B2_ACIL_DURDUR_STM_SONRASI_arka_planda_TAKILSA_da_DONER(monkeypatch):
-    from servers import api_server, modul_yonetici
+    from pemf_backend.api import api_server
+    from pemf_backend.modules import modul_yonetici
 
     from pemf_testkit.ai_pro_aparati import istemci, mandali_sifirla
 
@@ -466,7 +468,8 @@ def test_KRITIK_GA_B2_ACIL_DURDUR_STM_SONRASI_arka_planda_TAKILSA_da_DONER(monke
 
 
 def test_KRITIK_GA_B2_yayilim_HATASI_ACIL_DURDURU_dusurmez(monkeypatch, caplog):
-    from servers import api_server, modul_yonetici
+    from pemf_backend.api import api_server
+    from pemf_backend.modules import modul_yonetici
 
     monkeypatch.setattr(modul_yonetici, "varsa", lambda: (_ for _ in ()).throw(RuntimeError("bozuk")))
     with caplog.at_level("ERROR"):
@@ -479,14 +482,15 @@ def test_KRITIK_GA_B2_yayilim_HATASI_ACIL_DURDURU_dusurmez(monkeypatch, caplog):
 
 
 def test_KRITIK_GA_B1_alt_surec_MODUL_SURUCU_dagitimi(monkeypatch):
-    from servers import alt_surec, modul_surucu
+    from pemf_backend.common import alt_surec
+    from pemf_backend.modules import modul_surucu
 
     monkeypatch.setattr(modul_surucu, "main", lambda argv: 11 if argv == ["k"] else 0)
     assert alt_surec.calistir(["modul-surucu", "k"]) == 11
 
 
 def test_KRITIK_GA_B1_kapatma_stdin_KAPANMAZSA_oldurur(tmp_path):
-    from servers.modul_yonetici import ModulSureci
+    from pemf_backend.modules.modul_yonetici import ModulSureci
 
     p = _Popen(lambda i: None, olmez=True)
 

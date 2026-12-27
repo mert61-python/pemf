@@ -77,7 +77,7 @@ def load_model(model_name: str | None = None):
     # `/api/ai/disease/kidney` monolit Docker profilinde tamamen ölü. Klinik frozen EXE
     # etkilenmez: dosyalar modülün yanına gömülüdür, ilk koşul tutar.
     try:
-        from utils.model_downloader import yan_dosya_coz as _yan
+        from pemf_backend.ai.model_downloader import yan_dosya_coz as _yan
     except Exception:  # utils yolu yoksa eski davranış
 
         def _yan(yerel, _repo):

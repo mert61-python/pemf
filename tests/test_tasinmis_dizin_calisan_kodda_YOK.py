@@ -40,16 +40,16 @@ TASINMIS = {
 # ⚠️ SABİT SAYAÇ (depo deseni): listeden bir giriş SİLMEK kapıyı sessizce boşaltırdı.
 TASINMIS_SAYISI = 2
 
-# D5.30 (B-10.260): F4 taşıması (2026-09-18) — `servers/ services/ database/ utils/ controllers/` → `apps/backend/`. Bu adlar
+# D5.30 (B-10.260): F4 taşıması (2026-09-18) — `servers/ services/ database/ utils/ controllers/` → `backend/server/src/pemf_backend/`. Bu adlar
 # Python'da İMPORT adı olarak yaşar (`from utils.x import`) ve başka ağaçlarda meşru yol parçasıdır (`frontend/ui/src/services`),
 # bu yüzden YALNIZ Python OLMAYAN çalışan dosyalarda (kabuk / PowerShell / CI yml / bat) ve yol biçiminde aranır:
-# önünde `[\w.$/\\-]` olmayan `<ad>/` (ör. `cp -R servers/x`; `apps/backend/servers/` YAKALANMAZ) ve `cd <ad>` / `-d <ad>`.
+# önünde `[\w.$/\\-]` olmayan `<ad>/` (ör. `cp -R servers/x`; `backend/server/src/pemf_backend/` YAKALANMAZ) ve `cd <ad>` / `-d <ad>`.
 TASINMIS_KABUK = {
-    "servers": "apps/backend/servers",
-    "services": "apps/backend/services",
-    "database": "apps/backend/database",
-    "utils": "apps/backend/utils",
-    "controllers": "apps/backend/controllers",
+    "servers": "backend/server/src/pemf_backend (C8: işe göre alt klasör)",
+    "services": "backend/server/src/pemf_backend (C8: işe göre alt klasör)",
+    "database": "backend/server/src/pemf_backend/database",
+    "utils": "backend/server/src/pemf_backend (C8: işe göre alt klasör)",
+    "controllers": "backend/server/src/pemf_backend (C8: işe göre alt klasör)",
 }
 TASINMIS_KABUK_SAYISI = 5
 # C3 (istem 91 · PLAN-C §a, 2026-12-26): kök `supabase/` · `deploy/` · `docker/` → `infra/`. Bu üç ad kodda başka anlamda da yaşar
@@ -93,6 +93,24 @@ TASINMIS_FRONTEND = {
     "frontend/dist": "frontend/ui/dist",
 }
 TASINMIS_FRONTEND_SAYISI = 4
+# C8 (istem 91 · Y770, 2026-12-27): `apps/backend` düzleştirmesi bitti — sunucu `backend/server/src/pemf_backend/<14 klasör>`; kök `config/` ·
+# `bin/` · `moduller/` → `backend/server/`; `pemf_gui/config.py` → `pemf_backend.config`. `config/…`, `bin/…`, `moduller/…` PAKET İÇİNDE aynı
+# adla yaşar (`paket_yollari`) → bu üçünde yalnız DEPO köküne giden biçimler aranır. Çıplak içe aktarma adları her Python dosyasında aranır.
+TASINMIS_BACKEND = {
+    "apps/backend": "backend/server/src/pemf_backend",
+    "apps/ikiz": "frontend/ikiz",
+    "pemf_gui": "backend/server/src/pemf_backend/config.py",
+    "config": "backend/server/config",
+    "bin": "backend/server/bin",
+    "moduller": "backend/server/moduller",
+}
+TASINMIS_BACKEND_SAYISI = 6
+#: Eskiden üst düzey olan paketler: artık yalnız `pemf_backend.<klasör>` altında alınır (`from utils.x import …` → ModuleNotFoundError).
+_ESKI_PAKETLER = r"(?:servers|services|controllers|utils|pemf_gui)"
+#: TR tabanı / kapsam defteri göç öncesi yolla mühürlü: `tools/i18n/ortak.py`nin eski → yeni çeviri satırı (dosya dosya, 60'tan çok).
+_CEVIRI_SATIRI = re.compile(
+    r'^\("apps/(?:backend|ikiz)/[^"]*", "(?:backend/server/src/pemf_backend|frontend/ikiz)/[^"]*"\),$'
+)
 KABUK_UZANTILAR = {".sh", ".bash", ".ps1", ".psm1", ".yml", ".yaml", ".bat", ".cmd"}
 
 CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".bat", ".cmd"}
@@ -119,6 +137,9 @@ MUAF_SATIRLAR = {
     "tools/build/secrets_backup.py": (
         '"apps/ui/android/keystore.properties": "frontend/ui/android/keystore.properties",',
         '"pf/android/keystore.properties": "frontend/ui/android/keystore.properties",',
+    ),
+    "tests/test_readme_tum_yollar_COZULUR_S242_6.py": (  # pakete giren README'nin (DEPS katmanı) eski yolu anması
+        '("web_static/README.md", "apps/backend/utils/paket_yollari.py"): (1, "pakete giren dosya (DEPS katmanı): metni C8 değiştirmez"),',
     ),
     "tests/test_readme_baglanti_ve_sayi_BAYATLAMAZ.py": (
         'Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}',
@@ -240,7 +261,7 @@ def _tools_desenleri(eski: str) -> list[re.Pattern[str]]:
     ortak = [
         # `stm_unipolar_senkronla.py` taşınmadı, SİLİNDİ: belgeler eski adıyla anar
         re.compile(r"(?<![\w.$/\\@:-])" + a + r"[/\\]+(?!stm_unipolar_senkronla)(?=[\w*{$])"),
-        # `Path(ceviri.__file__).resolve().parents[1] / "i18n"` = sunucunun KENDİ kataloğu (apps/backend/i18n), depo kökü değil
+        # `Path(ceviri.__file__).resolve().parents[1] / "i18n"` = sunucunun KENDİ kataloğu (backend/server/src/pemf_backend/i18n), depo kökü değil
         re.compile(
             r"(?:(?<![A-Za-z])_?KOK\w*|\bkok|(?<!ceviri\.__file__\)\.resolve\(\)\.)parents\[\d\]|\.parent)\)?\s*/\s*[\"']"
             + a
@@ -280,6 +301,29 @@ def _frontend_desenleri(eski: str, kabuk: bool) -> list[re.Pattern[str]]:
     ]
 
 
+def _backend_desenleri(eski: str) -> list[re.Pattern[str]]:
+    """C8 adları için yol / modül biçimleri (bkz. `TASINMIS_BACKEND`). `<commit>:apps/backend/…` (`git show`) eski commit'in yoludur."""
+    ust, _, alt = eski.partition("/")
+    if alt:
+        return [
+            re.compile(r"(?<![\w:-])" + ust + r"[/\\]+" + alt + r"(?![\w-])"),
+            re.compile(r"[\"']" + ust + r"[\"']\s*[,/]\s*[\"']" + alt + r"[\"'/\\]"),
+        ]
+    if eski == "pemf_gui":
+        # `~/.pemf_gui` (kullanıcı klasörü), `PEMF_GUI` (kimlik kasası adı) ve `utils.pemf_gui_x` meşrudur
+        return [
+            re.compile(_KOK_IFADESI + r"[\"']pemf_gui[\"'/\\]"),
+            re.compile(r"(?<![\w.:/\\-])pemf_gui[/\\]+(?=[\w*{$])"),
+        ]
+    a = re.escape(eski)
+    return [
+        # yerel `kok / "bin"` (Git Bash kökü, örnek ağaç) ve `parents[N]` (kök çapası kapılarının işi) bilerek dışarıda
+        re.compile(r"(?:(?<![A-Za-z])_?KOK\w*|\bkok\(\))\s*/\s*[\"']" + a + r"[\"'/\\]"),
+        re.compile(r"\bjoin\(\s*(?:project_path|GUII|_?KOK|kok)\s*,\s*[\"']" + a + r"[\"'/\\]"),
+    ]
+
+
+_ESKI_IMPORT = re.compile(r"^\s*(?:from " + _ESKI_PAKETLER + r"(?:\.\w+)* import\b|import " + _ESKI_PAKETLER + r"\b)")
 _ARAC_DESENI = re.compile(r"(?<![\w-])tools(?:[/\\.]+|[\"']\s*[,/]\s*[\"'])(?:" + "|".join(TASINMIS_ARACLAR) + r")\b")
 
 
@@ -334,8 +378,13 @@ def _ihlaller() -> dict[str, list[str]]:
         if kabuk:
             desenler += [d for eski in TASINMIS_KABUK for d in _kabuk_desenleri(eski)]
         desenler += [d for eski in TASINMIS_FRONTEND for d in _frontend_desenleri(eski, kabuk)]
+        desenler += [d for eski in TASINMIS_BACKEND for d in _backend_desenleri(eski)]
+        if rel.endswith(".py"):
+            desenler.append(_ESKI_IMPORT)
         for no, satir in enumerate(metin.splitlines(), 1):
             if no in atlanan:
+                continue
+            if rel == "tools/i18n/ortak.py" and _CEVIRI_SATIRI.match(satir.strip()):
                 continue
             kod = taranan_kod(satir, kabuk)
             if any(d.search(kod) for d in desenler) and satir.strip() not in MUAF_SATIRLAR.get(rel, ()):
@@ -352,7 +401,7 @@ def test_KRITIK_tasinmis_dizin_adi_calisan_kodda_YOK():
     assert not bulgu, (
         "Taşınmış dizin adı ÇALIŞAN kodda duruyor:\n"
         + "\n".join(f"  {k}\n    " + "\n    ".join(v) for k, v in sorted(bulgu.items()))
-        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS | TASINMIS_TOOLS | TASINMIS_FRONTEND}. Bu satırlar çalıştıklarında var olmayan yola giderler."
+        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS | TASINMIS_TOOLS | TASINMIS_FRONTEND | TASINMIS_BACKEND}. Bu satırlar çalıştıklarında var olmayan yola giderler."
     )
 
 
@@ -387,8 +436,8 @@ def test_KRITIK_C5_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
     kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
     assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: {TASINMIS_TOOLS[eski]}"
     kok_araci = sorted(y for y in _izlenen_dosyalar() if y.count("/") == 1 and y.startswith("tools/"))
-    assert kok_araci == ["tools/README.md", "tools/__init__.py", "tools/destek_paketi.py", "tools/kurtarma.py"], (
-        f"tools/ kökünde yalnız iki ÜRÜN alt komutu durur, araçlar alt dizine: {kok_araci}"
+    assert kok_araci == ["tools/README.md", "tools/__init__.py"], (
+        f"tools/ kökünde betik durmaz (araçlar alt dizinde, ürün alt komutları C8'de `pemf_backend`de): {kok_araci}"
     )
 
 
@@ -431,6 +480,29 @@ def test_KRITIK_C6_SIR_dosyasi_ESKI_ve_YENI_yolda_yok_sayilir(yol):
     assert r.returncode == 0, f"SIR / git dışı dosya yok sayılmıyor: {yol}"
 
 
+@pytest.mark.parametrize("eski", ["apps", *sorted(e for e in TASINMIS_BACKEND if "/" not in e)])
+def test_KRITIK_C8_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
+    kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
+    assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: backend/server/ (ikiz: frontend/ikiz)"
+
+
+@pytest.mark.parametrize(
+    "yol",
+    [
+        "config/config.json",
+        "config/credentials/mqtt.json",
+        "bin/cloudflared/cloudflared.exe",
+        "backend/server/config/config.json",
+        "backend/server/config/credentials/mqtt.json",
+        "backend/server/bin/cloudflared/cloudflared.exe",
+    ],
+)
+def test_KRITIK_C8_SIR_dosyasi_ESKI_ve_YENI_yolda_yok_sayilir(yol):
+    """Geliştirici makinesinin ayarı ve cihaz kimlikleri git dışıdır; birleşme günü elle taşınana dek eski yerde durur."""
+    r = subprocess.run(["git", "check-ignore", "-q", "--no-index", yol], cwd=KOK, timeout=60)
+    assert r.returncode == 0, f"SIR / git dışı dosya yok sayılmıyor: {yol}"
+
+
 @pytest.mark.parametrize("yol", ["release_assets/ai_models/ai_hub/x/y.json", "pemf-app-packages/base-katman-seti.json"])
 def test_KRITIK_C4_birlesme_gununde_eski_yerdeki_agirlik_GIT_STATUSA_dusmez(yol):
     """Git dışı ~3,9 GB, elle taşınana dek eski adında durur; `git add -A` onu sahnelememeli."""
@@ -463,6 +535,41 @@ def test_KARSIT_KANIT_docstring_ayiklama_KOD_DIZESINI_kesmiyor():
     assert 3 not in atlanan, "üç-tırnaklı DEĞER docstring sanıldı — kapı körelir"
 
 
+def test_KARSIT_KANIT_C8_desenleri_KODU_yakalar_MESRU_adi_yakalamaz():
+    def yakalar(satir):
+        return any(d.search(satir) for e in TASINMIS_BACKEND for d in _backend_desenleri(e)) or bool(
+            _ESKI_IMPORT.search(satir)
+        )
+
+    for bozuk in (
+        'BACKEND = KOK / "apps" / "backend"',
+        'p = "apps/backend/servers/api_server.py"',
+        r'$b = Join-Path $k "apps\backend"',
+        'cp -R apps/ikiz/dist x',
+        'yol = KOK / "pemf_gui" / "config.py"',
+        'python pemf_gui/config.py',
+        'c = KOK / "config" / "config.json.template"',
+        'b = os.path.join(project_path, "bin", "nssm")',
+        'm = KOK / "moduller"',
+        'from utils.secrets_manager import get_secret',
+        '    from pemf_gui import config',
+        'import servers.api_server',
+    ):
+        assert yakalar(bozuk), f"kapı KAÇIRIYOR: {bozuk}"
+    for temiz in (
+        'BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"',
+        'c = KOK / "backend" / "server" / "config"',
+        'legacy = os.path.join(os.path.expanduser("~"), ".pemf_gui")',
+        'keyring.get_password("PEMF_GUI", ad)',
+        'Path(sys._MEIPASS) / "bin" / "mosquitto"',
+        'resource_path("config/config.json")',
+        'from pemf_backend.common.path_utils import resource_path',
+        'git show 5509697f:apps/backend/servers/auth.py',
+        'from google.protobuf import service',
+    ):
+        assert not yakalar(temiz), f"meşru kullanım yanlış kırmızı: {temiz}"
+
+
 def test_KARSIT_KANIT_mesru_kullanim_YANLIS_KIRMIZI_vermez():
     """`pf` daha uzun adların parçası olarak her yerde geçer; kapı onlara dokunmamalı."""
     d = _desen("pf")
@@ -493,8 +600,8 @@ def test_KARSIT_KANIT_D5_30_F4_adlari_kabukta_YAKALANIR_importta_YAKALANMAZ():
         assert any(d.search(yorumsuz(bozuk, kabuk=True)) for d in desenler), f"F4 kabuk yolu KAÇIRILIYOR: {bozuk}"
     for temiz in (
         "from utils.x import y",
-        "python apps/backend/utils/x.py",
-        "cd apps/backend/servers",
+        "python backend/server/src/pemf_backend/common/x.py",
+        "cd backend/server/src/pemf_backend/api",
         "$env:PEMF_DB = $database_url",
         "my_services/x",
     ):
@@ -561,7 +668,7 @@ def test_KARSIT_KANIT_C4_assets_eski_yolu_YAKALANIR_yenisi_ve_git_gecmisi_YAKALA
         '["git", "show", f"{YAYIN_242}:pemf-app-packages/manifest.json"]',
         'target_dir = base_dir / "pemf_gui" / "resources"',
         'hedef = "tools/pemf_gui/resources"',
-        'from pemf_gui.config import ConfigManager',
+        'from pemf_backend.config import ConfigManager',
         'def test_make_release_assets_x():',
     ):
         assert not any(d.search(yorumsuz(temiz)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"
@@ -616,6 +723,7 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
         f"tools tablosu değişmiş: {TASINMIS_TOOLS}"
     )
     assert len(TASINMIS_FRONTEND) == TASINMIS_FRONTEND_SAYISI, f"frontend tablosu değişmiş: {TASINMIS_FRONTEND}"
+    assert len(TASINMIS_BACKEND) == TASINMIS_BACKEND_SAYISI, f"backend tablosu değişmiş: {TASINMIS_BACKEND}"
     assert KABUK_UZANTILAR >= {".sh", ".ps1", ".yml"}, "kabuk uzantı kapsamı daraltılmış"
     assert len(TASINMIS) == TASINMIS_SAYISI, (
         f"eşleme tablosu değişmiş ({len(TASINMIS)} ≠ {TASINMIS_SAYISI}) — bilinçli "
@@ -624,7 +732,7 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     for rel, muaf in MUAF_SATIRLAR.items():
         satirlar = [s.strip() for s in (KOK / rel).read_text(encoding="utf-8").splitlines()]
         assert all(satirlar.count(m) == 1 for m in muaf), f"{rel}: muaf satır artık yok / değişti — muafiyeti sil"
-    assert sum(map(len, MUAF_SATIRLAR.values())) == 8, "satır muafiyeti şişmiş"
+    assert sum(map(len, MUAF_SATIRLAR.values())) == 9, "satır muafiyeti şişmiş"
     assert len(MUAF_DOSYALAR) <= 3, f"muafiyet listesi şişmiş: {MUAF_DOSYALAR}"
     assert CALISAN_UZANTILAR >= {".sh", ".ps1", ".py", ".yml"}, "uzantı kapsamı daraltılmış"
 
@@ -665,11 +773,11 @@ def test_KARSIT_KANIT_C5_tools_eski_yolu_YAKALANIR_mesru_scripts_ve_i18n_YAKALAN
         "from tools.build import paket_sozlesmesi",
         "node frontend/ui/scripts/postexport-web.js",
         '["scripts"]["lint"]',
-        'KOK / "apps" / "backend" / "i18n" / "tr.json"',
+        'KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / "tr.json"',
         'kat = tmp_path / "i18n"',
         '"PEMF_Backend/_internal/i18n/tr.json"',
         '["git", "show", f"{UC}:scripts/make_manifest.py"]',
-        "python tools/kurtarma.py --kodu-goster",
+        "python backend/server/src/pemf_backend/kurtarma.py --kodu-goster",
         "test_build_tools_belge",
         'json.loads((Path(ceviri.__file__).resolve().parents[1] / "i18n" / "tr.json").read_text())',
         r're.search(r"include_str!\("\.\./\.\./i18n/tr\.json"\)", rs)',
@@ -722,6 +830,6 @@ def test_KARSIT_KANIT_C6_frontend_eski_yolu_YAKALANIR_paket_ici_ad_YAKALANMAZ():
         "test -f frontend/ui/dist/index.html",
         r'$exe = Join-Path $Dist "_internal\frontend\dist\index.html"',
         "(cd frontend/dema-simulator && npm ci)",
-        "python apps/backend/backend_service.py",
+        "python backend/server/src/pemf_backend/backend_service.py",
     ):
         assert not yakalar(temiz, True), f"YANLIŞ KIRMIZI (kabuk): {temiz}"

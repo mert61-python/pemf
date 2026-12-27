@@ -6,7 +6,7 @@ SAHİP BİLDİRİMİ: "Kameraları tara" LattePanda'da ve bu makinede "İşlem z
 Çek 30–40 sn. ÖLÇÜLDÜ (KD, bu makine, OpenCV 4.11 = paketteki, MSMF, dahili HP kamera, soğuk süreç): taban kodla tarama 25,1 sn
 (istemcinin 8 sn'si), Fotoğraf Çek 23,6 sn, Canlı Kamera ilk kare 23,1 sn; `OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS=0` İLE açılış
 0,27 sn + istek ~0 sn. Değişken cv2 İÇE AKTARILDIKTAN SONRA kurulursa ETKİSİZ (ölçüldü: açılış 7,8 sn + istek 23,9 sn) → yalnız
-giriş noktasında, her üçüncü taraf içe aktarmadan önce. Ürünün TEK giriş noktası `apps/backend/backend_service.py` (PyInstaller
+giriş noktasında, her üçüncü taraf içe aktarmadan önce. Ürünün TEK giriş noktası `backend/server/src/pemf_backend/backend_service.py` (PyInstaller
 `Analysis` girdisi; `api_server` alt-girişi P2'de kaldırıldı).
 
 KAPI: (1) yapısal — giriş dosyasında `setdefault` deyiminden ÖNCE yalnız stdlib içe aktarması var; (2) davranışsal — ÇOCUK süreç
@@ -28,7 +28,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-GIRIS = KOK / "apps" / "backend" / "backend_service.py"
+GIRIS = KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
 DEGISKEN = "OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS"
 #: Değişkenden önce izin verilen içe aktarmalar (stdlib — hiçbiri cv2 / numpy yüklemez). Kapı sabiti test İÇİNDE (mutant kaynaktan okunmaz).
 _ONCE_IZINLI = {"__future__", "argparse", "logging", "logging.handlers", "os", "signal", "sys", "threading", "pathlib"}
@@ -81,8 +81,8 @@ class _Izle(importlib.abc.MetaPathFinder):
 
 
 sys.meta_path.insert(0, _Izle())
-sys.path[:0] = [os.path.join(KOK, "apps", "backend"), KOK]
-import backend_service  # noqa: F401  GERÇEK giriş noktası
+sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), KOK]
+import pemf_backend.backend_service as backend_service  # noqa: F401  GERÇEK giriş noktası
 import cv2  # noqa: F401  giriş noktası cv2'yi henüz yüklemediyse ilk içe aktarma burada — değer yine kaydedilir
 
 json.dump({"cv2_aninda": kayit.get("an"), "cv2_onceden_yuklu": "an" not in kayit}, open(CIKTI, "w"))

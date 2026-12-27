@@ -3,7 +3,7 @@
 """D6.10 (B-3.54 · B-3.55) — `sqlcipher_util` modül başlığı ve karantina kapısının gerekçesi KODLA aynı.
 
 ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28):
-  · `apps/backend/database/sqlcipher_util.py:11-12` "NOT: treatment_history_db.py kendi (calisan, test-edilmis) inline kopyasini
+  · `backend/server/src/pemf_backend/database/sqlcipher_util.py:11-12` "NOT: treatment_history_db.py kendi (calisan, test-edilmis) inline kopyasini
     korur; bu modul yeni cagiranlar (patient_database) icindir." — 2026-09-15'ten (A1 · 2/2) beri YANLIŞ: tedavi DB'si
     `thdb_sema.SemaKarisimi._migrate_to_encrypted_if_needed` → `sqlcipher_util.migrate_to_encrypted_if_needed`e DELEGE ediyor;
     tedavi DB modüllerinde (`treatment_history_db.py`, `thdb_*.py`) `sqlcipher_export` çağrısı YOK. (Aynı başlığın anahtar KAYNAĞI
@@ -25,7 +25,7 @@ from pathlib import Path
 from pemf_testkit import kok, suit_dosyasi
 
 KOK = kok()
-DB = KOK / "apps" / "backend" / "database"
+DB = KOK / "backend" / "server" / "src" / "pemf_backend" / "database"
 UTIL = DB / "sqlcipher_util.py"
 
 
@@ -97,7 +97,7 @@ def test_tedavi_DB_goc_govdesini_KOPYALAMAZ_ortak_govdeye_delege_eder():
     )
     m = _delege_eden_metot()
     importlar = {(d.module, a.name) for d in ast.walk(m) if isinstance(d, ast.ImportFrom) for a in d.names}
-    assert ("database.sqlcipher_util", "migrate_to_encrypted_if_needed") in importlar, (
+    assert ("pemf_backend.database.sqlcipher_util", "migrate_to_encrypted_if_needed") in importlar, (
         "tedavi DB'si migrate_to_encrypted_if_needed'i sqlcipher_util'den içe aktarmıyor"
     )
     assert "migrate_to_encrypted_if_needed" in _cagri_adlari(m), "tedavi DB'si ortak göç gövdesini ÇAĞIRMIYOR"

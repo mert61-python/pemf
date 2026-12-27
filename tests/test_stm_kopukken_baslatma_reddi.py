@@ -44,8 +44,8 @@ from __future__ import annotations
 import queue
 
 import pytest
-from controllers.hardware_controller import HardwareController
-from servers import live_state
+from pemf_backend.device import live_state
+from pemf_backend.device.hardware_controller import HardwareController
 
 
 class _FakeCore:

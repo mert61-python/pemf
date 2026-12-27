@@ -59,7 +59,7 @@ def test_KRITIK_ACIL_DURDUR_ucu_TEYITLIYSE_uygulandi_der(ortam):
 
 
 def test_KRITIK_kart_PROGRAMLANIRKEN_yazilan_STOP_teyit_sayilmaz_BLD1(ortam):
-    from utils import firmware_yakma_penceresi as fw
+    from pemf_backend.device import firmware_yakma_penceresi as fw
 
     ortam.donanim("kabul")
     ortam.mp.setattr(fw, "acik_mi", lambda: True)

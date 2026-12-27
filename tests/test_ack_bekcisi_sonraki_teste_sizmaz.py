@@ -45,7 +45,7 @@ KOK = kok()
 
 
 def _api():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     return api
 

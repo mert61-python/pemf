@@ -8,7 +8,7 @@ adımı uygulanır. Girdi yalnız onaylı turda (ya da kanonik tarafı zaten ano
 onaylıdır. A-27: hekim atfı (seansın `operator_name` / `operator_email`) KALIR.
 
 Kurulum EN ALT katta: tedavi / kanonik adımın düşmesi GERÇEK SQLite tetikleyicisiyle (`RAISE(ABORT)`), kart silmesi GERÇEK
-`PatientDatabase.delete_patient`. GERÇEK `services.kvkk_anonimlestirme.tur`.
+`PatientDatabase.delete_patient`. GERÇEK `pemf_backend.maintenance.kvkk_anonimlestirme.tur`.
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ IZ = "kvkk.bekleyen_silinen_hasta"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -62,7 +62,7 @@ def _seans(tdb, ad, pid):
 
 
 def _onay(tdb):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     tdb.anonim_onayi_yaz(gun=kv.ESIK_GUN, sayi=2, kim=HEKIM)
 
@@ -101,7 +101,7 @@ def _tedavi_metni(tdb) -> str:
 
 
 def test_KRITIK_A_onayli_anonim_hastanin_KARTI_SILINIRSE_tedavi_gecmisi_ANONIMLESIR_ve_girdi_DUSER(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1 = _hasta(pdb, "Pamuk Silinen-Y204")
@@ -140,7 +140,7 @@ def test_KRITIK_A_onayli_anonim_hastanin_KARTI_SILINIRSE_tedavi_gecmisi_ANONIMLE
 
 
 def test_KRITIK_B_kanonik_adimi_dusen_adayin_KARTI_SILINIRSE_tedavi_gecmisi_ANONIMLESIR(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1 = _hasta(pdb, "Zeytin Aday-Y204")
@@ -160,7 +160,7 @@ def test_KRITIK_B_kanonik_adimi_dusen_adayin_KARTI_SILINIRSE_tedavi_gecmisi_ANON
 
 def test_KARSIT_karti_DURAN_ve_ONAYSIZ_hastanin_tedavi_gecmisine_DOKUNULMAZ(o):
     """Onay yokken bekleyen girdi yazılmaz → kart silinse de tedavi geçmişi (bugünkü hasta silme kuralı) aynen kalır."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1 = _hasta(pdb, "Mavi Onaysiz-Y204")

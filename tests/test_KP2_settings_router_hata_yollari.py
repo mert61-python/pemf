@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""KP-2 · apps/backend/servers/settings_router.py · sözleşmeler: bozuk `system_settings.json` varsayılana düşer · sayısal
+"""KP-2 · backend/server/src/pemf_backend/api/settings_router.py · sözleşmeler: bozuk `system_settings.json` varsayılana düşer · sayısal
 olmayan MQTT portu kayıtlı portu korur · ayar dosyası yazılamazsa geçici dosya kalmaz ve ASIL hata yükselir (sahte "success"
 YOK, 500) · arayüz dili / kabin kamerası seçimi diske yazılamazsa eylem söyleyen 503 · AI Pro kamerayı tutuyorsa (gerçek
 `ai_router` bayrakları) kare 409 · `ai_router` yüklenemezse kamera "meşgul" sayılmaz.
@@ -40,7 +40,7 @@ class _SahteConfig:
 
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
-    from servers import settings_router as sr
+    from pemf_backend.api import settings_router as sr
 
     ayar = tmp_path / "ayarlar" / "system_settings.json"
     ayar.parent.mkdir()
@@ -55,7 +55,7 @@ def ortam(tmp_path, monkeypatch):
 
 
 def _veri_koku():
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     return get_app_data_directory()
 
@@ -122,7 +122,7 @@ def test_gecici_dosya_SILINEMESE_de_ASIL_yazma_hatasi_yukselir(ortam, monkeypatc
 
 
 def test_arayuz_dili_YAZILAMAZSA_503_eylem_metni_ve_ayar_degismez(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     _sr, c, _cfg, _ayar = ortam
     kok = _veri_koku()
@@ -135,8 +135,8 @@ def test_arayuz_dili_YAZILAMAZSA_503_eylem_metni_ve_ayar_degismez(ortam):
 
 
 def test_kabin_kamerasi_secimi_YAZILAMAZSA_503_eylem_metni_ve_secim_yok(ortam):
-    from utils import ceviri
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.common import ceviri
 
     _sr, c, _cfg, _ayar = ortam
     kok = _veri_koku()
@@ -152,8 +152,8 @@ def test_kabin_kamerasi_secimi_YAZILAMAZSA_503_eylem_metni_ve_secim_yok(ortam):
 
 
 def test_AI_hazirlik_ya_da_dongu_aktifse_kare_ve_tarama_409(ortam, monkeypatch):
-    from servers import ai_router
-    from utils import ceviri
+    from pemf_backend.api import ai_router
+    from pemf_backend.common import ceviri
 
     sr, c, _cfg, _ayar = ortam
     monkeypatch.setattr(ai_router, "_ai_hazirlik_active", False)
@@ -170,9 +170,9 @@ def test_AI_hazirlik_ya_da_dongu_aktifse_kare_ve_tarama_409(ortam, monkeypatch):
 
 
 def test_ai_router_YUKLENEMEZSE_kamera_mesgul_SAYILMAZ(ortam, monkeypatch):
-    import servers
+    import pemf_backend.api as servers
 
     sr, _c, _cfg, _ayar = ortam
     monkeypatch.delattr(servers, "ai_router", raising=False)
-    monkeypatch.setitem(sys.modules, "servers.ai_router", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.api.ai_router", None)
     assert sr._ai_kamerasi_mesgul() is False

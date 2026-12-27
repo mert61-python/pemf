@@ -30,7 +30,7 @@ class _Cekirdek:
 
 
 def _parse(satir: str):
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     return headless_core.HeadlessCore._parse_stm_ok(_Cekirdek(), satir)
 

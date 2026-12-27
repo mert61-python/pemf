@@ -28,10 +28,10 @@ SIR = "SAHTE-MQTT-PAROLA-D231"
 @pytest.fixture()
 def yonetici(tmp_path, monkeypatch):
     """Taze `ProductionConfigManager`; app-data tmp'de. ACL kilidi kayıtçı (konu ACL değil — D2.79/D2.81 ölçer)."""
-    from utils import production_config_manager as pcm
+    from pemf_backend.common import production_config_manager as pcm
 
     monkeypatch.setattr(pcm.ProductionConfigManager, "_get_app_data_dir", lambda self: tmp_path)
-    import utils.file_acl as _acl
+    import pemf_backend.security.file_acl as _acl
 
     monkeypatch.setattr(_acl, "lock_down_file", lambda *a, **k: True)
     # Singleton sıfırlanır: aksi hâlde süitin önceki örneği (başka app-data) miras alınır.

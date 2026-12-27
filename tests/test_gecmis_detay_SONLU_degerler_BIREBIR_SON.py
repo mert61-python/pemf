@@ -24,9 +24,9 @@ _SURE = 59.987654321
 
 @pytest.fixture
 def ortam(temp_app_data, monkeypatch):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
-    from servers import api_server, history_router
+    from pemf_backend.api import api_server, history_router
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")

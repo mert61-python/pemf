@@ -12,7 +12,7 @@ from pemf_testkit.ortak.AP_B6_kapi_uyarisi_NEDEN_ve_EYLEM_soyler import dil
 
 
 def test_KRITIK_izgara_dogrulanamadi_NEDEN_ve_EYLEM_iki_dilde(dil):
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     kapi = {"surulebilir": False, "nedenler": ["few_candidates", "ecc_failed"]}
     dil("tr")
@@ -25,7 +25,7 @@ def test_KRITIK_izgara_dogrulanamadi_NEDEN_ve_EYLEM_iki_dilde(dil):
 
 
 def test_KRITIK_makullik_reddi_de_NEDEN_soyler(dil):
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     from ai_hub.inference_petri_dish import plausibility as pl
 
@@ -42,14 +42,14 @@ def test_KRITIK_makullik_reddi_de_NEDEN_soyler(dil):
     ],
 )
 def test_suruleblir_ya_da_FIZIKSEL_nedende_BOS(kapi):
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     assert h.kapi_uyari_metni(kapi) == ""
 
 
 def test_durum_ucu_kapiUyari_verir():
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     eski = air._ai_organ_cache.get("kapi_uyari")
     try:

@@ -36,7 +36,7 @@ def yonetici(tmp_path, monkeypatch):
 
     ⚠️ Singleton `get_production_config()` KULLANILMAZ: o, süreç ömrü boyunca tek örnek tutar ve
     başka bir testin/tanı komutunun bıraktığı durumu taşır."""
-    from utils import production_config_manager as pcm
+    from pemf_backend.common import production_config_manager as pcm
 
     monkeypatch.setattr(pcm.ProductionConfigManager, "_get_app_data_dir", lambda self: tmp_path)
 
@@ -44,7 +44,7 @@ def yonetici(tmp_path, monkeypatch):
     # ⚠️ ACL sertleştirmesi de devre dışı: `_save_user_config` yazdığı dosyayı SYSTEM+Admin'e
     # kilitliyor ve test onu GERİ OKUYAMIYOR. (Bu kilit, gerçek kazanın da sebebiydi: dosya
     # okunamaz ama DİZİN yazılabilir kaldığı için `os.replace` başarılı oluyor.)
-    import utils.file_acl as _acl
+    import pemf_backend.security.file_acl as _acl
 
     monkeypatch.setattr(_acl, "lock_down_file", lambda *a, **k: None)
 
@@ -74,7 +74,7 @@ def test_KRITIK_okunamayan_config_VARSAYILANLARLA_EZILMEZ(yonetici, tmp_path):
     # D2.81 (B-3.41): ret artık SESSİZ değil — kaydedilmemiş DEĞİŞİKLİK varken `save()` yükseltir (`/api/settings` → 503).
     # (Değer bellekteki varsayılandan FARKLI olmalı: aynı değer değişiklik sayılmaz ve ret sessiz kalır — karşıt kol D2.81 kapısında.)
     y.set("mqtt.broker_url", "10.0.0.250", save=False)
-    from pemf_gui.config import ConfigKaydiReddedildi
+    from pemf_backend.config import ConfigKaydiReddedildi
 
     with pytest.raises(ConfigKaydiReddedildi):
         y.save()

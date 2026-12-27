@@ -26,8 +26,8 @@ import pytest
 @pytest.fixture
 def bes_seansli_db(tmp_path, monkeypatch):
     """5 seanslı GERÇEK tedavi DB'si; şema sürümü geri alınmış (göç dalı koşsun)."""
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -42,7 +42,7 @@ def bes_seansli_db(tmp_path, monkeypatch):
 
 
 def _gocu_patlat(monkeypatch):
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     def _patla(self):
         raise RuntimeError("disk dolu (taklit) — goc adimi dustu")
@@ -53,7 +53,7 @@ def _gocu_patlat(monkeypatch):
 
 
 def _seans_sayisi(kok: Path) -> int:
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     db = thdb.TreatmentHistoryDB(kok)
     try:
@@ -69,7 +69,7 @@ def test_KRITIK_rotasyon_TAZE_yedegi_silemez_rollback_canli_DByi_KORUR(bes_seans
     import os
     import time
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok = bes_seansli_db
     mb = kok / "migration_backups"
@@ -102,7 +102,7 @@ def test_KRITIK_yedek_GOC_SIRASINDA_kaybolursa_canli_DBye_dokunulmaz_NEDEN_soyle
     ile düşer; veri yine yerinde ama operatör yalnız "rollback başarısız" görür)."""
     import logging
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok = bes_seansli_db
 
@@ -126,7 +126,7 @@ def test_KRITIK_yedek_GOC_SIRASINDA_kaybolursa_canli_DBye_dokunulmaz_NEDEN_soyle
 def test_KRITIK_rollback_KOPYASI_dusurse_canli_DB_YERINDE_kalir(bes_seansli_db, monkeypatch):
     """Rollback kopyalanırken disk dolarsa canlı DB YERİNDE kalmalı (kopya önce geçici dosyaya).
     MUTASYON: eski sırayı (önce canlı DB'yi sil, sonra kopyala) geri koymak → KIRMIZI."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok = bes_seansli_db
     gercek_kopya = shutil.copy2
@@ -153,7 +153,7 @@ def test_KRITIK_rollback_KOPYASI_dusurse_canli_DB_YERINDE_kalir(bes_seansli_db, 
 
 def test_KARSIT_gecerli_yedekle_rollback_GERCEKTEN_geri_yukler(bes_seansli_db, monkeypatch):
     """Rollback "hiç geri yükleme"ye kaymasın: göç patlarsa canlı DB YEDEKTEN geri konur (göç öncesi hâl)."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok = bes_seansli_db
     gercek = _gocu_patlat(monkeypatch)
@@ -173,7 +173,7 @@ def test_KRITIK_A231_rotasyon_ADA_degil_DEGISIKLIK_ZAMANINA_gore_en_yeni_eskiler
     import os
     import time
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok = bes_seansli_db
     mb = kok / "migration_backups"
@@ -203,7 +203,7 @@ def test_KRITIK_A232_yedek_GOC_SIRASINDA_BOSALIRSA_canli_DBye_dokunulmaz(bes_sea
     CANLI DB'nin yerine konur → tedavi geçmişi BOŞ dosyayla değişir."""
     import logging
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok = bes_seansli_db
 

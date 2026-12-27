@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 import pytest
-from utils import backup_recovery as br
+from pemf_backend.maintenance import backup_recovery as br
 
 # ── Kod üretimi ve normalleştirme ────────────────────────────────────────────
 
@@ -112,7 +112,7 @@ def test_kdf_parametreleri_zarftan_okunur():
 def izole_sirlar(tmp_path, monkeypatch):
     """Sır deposunu tmp'ye al — testin makinenin GERÇEK pemf_secrets.json'ına
     dokunmadığından emin ol (daha önce bir ajan gerçek dosyayı ACL'le kilitlemişti)."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "data"))
     (tmp_path / "data").mkdir(parents=True, exist_ok=True)

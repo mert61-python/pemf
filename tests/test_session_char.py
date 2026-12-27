@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
@@ -40,7 +40,7 @@ def test_KRITIK_D178_seansi_belirlenemeyen_not_YENI_completed_satir_ACMAZ_409(cl
 
     Eskiden 200 + yeni 'completed' satır (istemcinin PLANLANAN süresiyle, koşusuz) — kusur buradaki karakterizasyonla
     donduruluyordu. Davranışlı kapı: tests/test_seans_notu_DOGRU_SEANSA_yazilir_D166_D178.py."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     client.post("/api/session/stop")  # aktif seans olmasın
     with api_server._session_lock:

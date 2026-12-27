@@ -31,10 +31,10 @@ KOK = pemf_testkit.kok()
 
 # ── (a) torch.load weights_only — AST, torch'suz ortamda da KOŞAR ───────────────────────────────────────────────
 def _torch_load_cagrilari() -> list[tuple[str, int, object]]:
-    """Ürün kaynağındaki (`ai_hub`, `apps/backend`) DOĞRUDAN `torch.load(...)` çağrıları → (dosya, satır, weights_only
+    """Ürün kaynağındaki (`ai_hub`, `backend/server/src/pemf_backend`) DOĞRUDAN `torch.load(...)` çağrıları → (dosya, satır, weights_only
     anahtar sözcüğünün sabit değeri | 'YOK' | 'SABIT_DEGIL')."""
     sonuc = []
-    for kok in (KOK / "ai_hub", KOK / "apps" / "backend"):
+    for kok in (KOK / "ai_hub", KOK / "backend" / "server" / "src" / "pemf_backend"):
         for py in kok.rglob("*.py"):
             if "tests" in py.parts or py.name.startswith("test_"):
                 continue
@@ -80,7 +80,7 @@ import json, os
 sys.path[:0] = [{kok!r}, {backend!r}]
 from starlette.requests import Request
 once = bool(getattr(Request.form, "_pemf_multipart_patched", False))
-import servers.api_server  # noqa: F401 — ölçülen: İÇE AKTARMANIN yan etkisi
+import pemf_backend.api.api_server  # noqa: F401 — ölçülen: İÇE AKTARMANIN yan etkisi
 sonra = bool(getattr(Request.form, "_pemf_multipart_patched", False))
 from fastapi import FastAPI, Form
 from fastapi.testclient import TestClient
@@ -114,7 +114,7 @@ def test_KRITIK_b_api_server_ICE_AKTARILINCA_3MB_form_alani_GECER_ayri_surec(tmp
             "PEMF_ENABLE_TUNNEL": "0",
         }
     )
-    kod = _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "apps" / "backend"))
+    kod = _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "backend" / "server" / "src"))
     (tmp_path / "cocuk.py").write_text(kod, encoding="utf-8")
     p = kostur([str(tmp_path / "cocuk.py")], cwd=tmp_path, env=env, sure=300)
     satir = next((s for s in p.stdout.splitlines() if s.startswith("SONUC ")), None)
@@ -132,7 +132,7 @@ def test_KRITIK_b_api_server_ICE_AKTARILINCA_3MB_form_alani_GECER_ayri_surec(tmp
 @pytest.mark.parametrize("alan", ["frequency", "duration_minutes"])
 def test_KRITIK_c_422_yaniti_HAM_GIRDIYI_hicbir_anahtarla_DONDURMEZ(alan):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ham = "HASTA-ADI-XYZ-Boncuk"
     c = TestClient(api.app, client=("127.0.0.1", 51236))

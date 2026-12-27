@@ -69,14 +69,14 @@ def _masaustu_dosyalari() -> set[Path]:
 def test_KRITIK_seans_kaydi_GERCEK_masaustune_YAZMAZ():
     """Üretim singleton'ıyla bir seans açılır ve gerçek masaüstü ÖNCE/SONRA karşılaştırılır.
 
-    ⚠️ Bu test üretim nesnesini (`servers.seans_alan_kaydi.seans_alan_kaydi`) kullanır,
+    ⚠️ Bu test üretim nesnesini (`pemf_backend.session.seans_alan_kaydi.seans_alan_kaydi`) kullanır,
     kendi kopyasını DEĞİL: sızdıran yol tam olarak oydu. Kendi örneğini kurup ölçmek
     arızayı GÖREMEZDİ.
 
     MUTASYON: `conftest._masaustunu_koru` fixture'ını sil → KIRMIZI (dosya gerçekten
     masaüstünde belirir).
     """
-    from servers.seans_alan_kaydi import seans_alan_kaydi
+    from pemf_backend.session.seans_alan_kaydi import seans_alan_kaydi
 
     onceki = _masaustu_dosyalari()
     yol = seans_alan_kaydi.seans_basladi(
@@ -105,7 +105,7 @@ def test_KRITIK_yazilan_yol_gercek_masaustunun_ALTINDA_DEGIL():
     diye sorar. İkisi ayrı: izolasyon dosyayı gerçek masaüstünün bir ALT KLASÖRÜNE
     yazsaydı ilk test yine yeşil kalırdı (glob alt klasöre inmiyor).
     """
-    from servers.seans_alan_kaydi import seans_alan_kaydi
+    from pemf_backend.session.seans_alan_kaydi import seans_alan_kaydi
 
     yol = seans_alan_kaydi.seans_basladi("SIZINTI-YOL", {"patient_name": "YolTesti"})
     try:
@@ -133,7 +133,7 @@ def test_KRITIK_masaustu_cozucusu_TEST_SIRASINDA_yamalanmis():
     MUTASYON: fixture'daki `mp.setattr(_sak, "masaustu_dizini", ...)` satırını sil →
     KIRMIZI.
     """
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     dizin, gerekce = sak.masaustu_dizini()
     assert gerekce == "test izolasyonu", (
@@ -151,7 +151,7 @@ def test_KRITIK_PDF_ciktisi_da_yonlendirilmis():
     Sınıfı kapatmak, örneği kapatmaktan ucuzdur — CSV'de bunu geç öğrendik.
     """
     pdfmod = capraz.paket_yoksa_atla(
-        "utils.pdf_report_generator", sebep="reportlab yok — PDF yolu bu ortamda kurulamaz"
+        "pemf_backend.reports.pdf_report_generator", sebep="reportlab yok — PDF yolu bu ortamda kurulamaz"
     )
     uretici = pdfmod.PDFReportGenerator.__new__(pdfmod.PDFReportGenerator)
     yol = Path(pdfmod.PDFReportGenerator._default_output_path(uretici, "PEMF_Rapor", "Test"))
@@ -172,7 +172,7 @@ def test_uretimde_masaustu_cozumu_HALA_calisiyor(monkeypatch, tmp_path):
     anında kurulduğu için ORİJİNALİ gösterir ve fixture onu etkilemez. Burada aynı
     orijinal yol, sahte bir ev dizini üzerinden sınanır.
     """
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     # ⚠️ `from ... import masaustu_dizini` BURADA İŞE YARAMAZ: bu satır test sırasında
     # koşar ve YAMALI niteliği alır (ilk yazımda tam olarak bu oldu, test kırmızı

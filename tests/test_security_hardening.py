@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 
 def _client():
-    from servers.api_server import app
+    from pemf_backend.api.api_server import app
 
     return app, TestClient(app)
 
@@ -32,7 +32,7 @@ def test_hsts_only_behind_tls_proxy(temp_app_data):
 
 def test_history_500_does_not_leak_exception_text(temp_app_data):
     """E-1: history_router bir hata verirse istemciye ham exception metni (DB yolu/şema) SIZMAZ."""
-    from servers import history_router
+    from pemf_backend.api import history_router
 
     app, c = _client()
 
@@ -82,7 +82,7 @@ def test_cors_default_blocks_internet_origin_allows_lan():
     import os
     import re
 
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # Modül-seviyesi yapılandırmayı doğrudan doğrula (importlib.reload kullanmıyoruz:
     # app'i yeniden kurmak test sırasına bağımlı yan etkiler üretir).
@@ -118,7 +118,7 @@ def test_corrupt_secrets_file_is_not_silently_regenerated(tmp_path, monkeypatch)
     "saklanmış ama çözülemiyor" halini kapsıyor, "dosya parse edilemiyor" hali korumayı atlıyordu.
     """
     import pytest
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     secrets_file = tmp_path / "pemf_secrets.json"
     secrets_file.write_text("{bozuk-json", encoding="utf-8")
@@ -146,8 +146,8 @@ def test_secrets_save_writes_file_when_not_admin(tmp_path, monkeypatch):
     """
     import inspect
 
-    import utils.file_acl as facl
-    from utils import secrets_manager as sm
+    import pemf_backend.security.file_acl as facl
+    from pemf_backend.security import secrets_manager as sm
 
     secrets_file = tmp_path / "pemf_secrets.json"
     monkeypatch.setattr(sm, "secrets_path", lambda: secrets_file)
@@ -197,7 +197,7 @@ def test_sqlcipher_key_does_not_swallow_brick_guard(tmp_path, monkeypatch):
     yazıyordu → patients.db, tedavi geçmişi ve TÜM yedekler kalıcı olarak çözülemez hale
     geliyordu. Tam da korumanın önlemek için var olduğu sonuç.
     """
-    import database.sqlcipher_util as scu
+    import pemf_backend.database.sqlcipher_util as scu
     import pytest
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
@@ -207,7 +207,7 @@ def test_sqlcipher_key_does_not_swallow_brick_guard(tmp_path, monkeypatch):
     def _brick(*a, **k):
         raise RuntimeError("Depolanmis sir cozulemedi (brick korumasi)")
 
-    monkeypatch.setattr("utils.secrets_manager.get_secret", _brick)
+    monkeypatch.setattr("pemf_backend.security.secrets_manager.get_secret", _brick)
 
     with pytest.raises(RuntimeError):
         scu.get_sqlcipher_key(tmp_path)
@@ -219,7 +219,7 @@ def test_sqlcipher_key_does_not_swallow_brick_guard(tmp_path, monkeypatch):
     def _other(*a, **k):
         raise OSError("keyring servisi yok")
 
-    monkeypatch.setattr("utils.secrets_manager.get_secret", _other)
+    monkeypatch.setattr("pemf_backend.security.secrets_manager.get_secret", _other)
     with pytest.raises(RuntimeError):
         scu.get_sqlcipher_key(tmp_path)
     assert not (tmp_path / ".sqlcipher_key").exists(), "sır okunamazken yeni anahtar dosyası yazıldı"

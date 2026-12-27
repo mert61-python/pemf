@@ -54,7 +54,7 @@ def _zincirli(caplog, parca: str) -> list:
 
 # ── headless_core ─────────────────────────────────────────────────────────────────────────────────────────────────
 def test_veri_koku_YOK_ya_da_DOSYA_ise_erisim_yok_DENMEZ(tmp_path):
-    from headless_core import veri_koku_erisilemez_mi
+    from pemf_backend.headless_core import veri_koku_erisilemez_mi
 
     dosya = tmp_path / "PEMF_GUI.txt"
     dosya.write_text("x", encoding="utf-8")
@@ -66,7 +66,7 @@ def test_veri_koku_YOK_ya_da_DOSYA_ise_erisim_yok_DENMEZ(tmp_path):
 def test_izin_hatasi_ama_veri_koku_YOKSA_eski_acilamadi_iletisi_kalir(tmp_path):
     """İzin biçimli hata (errno 13, winerror YOK — `open()` kilidi de böyle) + veri kökü bu makinede YOK → "paylaşım kartıyla erişim verin"
     demek yanlış eylem olurdu (kart yok olan dizine erişim veremez)."""
-    from headless_core import HeadlessCore
+    from pemf_backend.headless_core import HeadlessCore
 
     try:
         raise RuntimeError("SQLCipher anahtari okunamadi") from PermissionError(13, "Permission denied")
@@ -120,7 +120,7 @@ def test_okuyucu_MLX_tiklamasi_PATLASA_da_SURER_baglanti_KOPMUS_sayilmaz(cekirde
 # ── ai_pro_hedef ──────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("bozuk", [["x", "y", "z"], None, 5], ids=["metin", "yok", "skaler"])
 def test_govde_geometrisi_SAYI_OLMAYAN_koordinatli_organi_SAYMAZ(bozuk):
-    from servers.ai_pro_hedef import kedi_govde_geometrisi
+    from pemf_backend.ai.ai_pro_hedef import kedi_govde_geometrisi
 
     tam = kedi_govde_geometrisi(_organlar())
     bozuk_org = _organlar()
@@ -133,8 +133,8 @@ def test_govde_geometrisi_SAYI_OLMAYAN_koordinatli_organi_SAYMAZ(bozuk):
 
 
 def test_localize_govde_geometrisi_PATLARSA_lokalizasyon_SURER_odak_kedi_BAYAT_kalmaz(monkeypatch, caplog):
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(air, "_localize_organ_cpu", lambda f, oid: air._extract_organ_target(_organlar(), oid, None))
@@ -158,7 +158,7 @@ def test_localize_govde_geometrisi_PATLARSA_lokalizasyon_SURER_odak_kedi_BAYAT_k
     ],
 )
 def test_canli_uyari_ECC_ve_KIRPIK_plaka_KENDI_eylemini_iki_dilde_soyler(dil, neden, tr_bas, en_bas):  # noqa: F811
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     kapi = {"surulebilir": False, "nedenler": [neden, "oblique_view"]}  # ilk fiziksel olmayan neden söylenir
     dil("tr")
@@ -169,8 +169,8 @@ def test_canli_uyari_ECC_ve_KIRPIK_plaka_KENDI_eylemini_iki_dilde_soyler(dil, ne
 
 # ── ai_router ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_canli_E_yazilamazsa_SURUS_etkilenmez(monkeypatch, caplog):
-    from servers import ai_router as air
-    from servers import efield_live as ef
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.field import efield_live as ef
 
     sag = types.SimpleNamespace(son_odak_e={"cancer": 0.04, "healthy": 0.02, "ortam": None})
     monkeypatch.setattr(air, "_aktif_saglayici", lambda: sag)
@@ -197,7 +197,7 @@ def _oner(client, dil_: str):
     [("tr", "Model 'yok-boyle' tanınmıyor (geçerli: {})"), ("en", "Model 'yok-boyle' is not recognized (valid: {})")],
 )
 def test_bosta_TANIMSIZ_model_secimi_422_EYLEM_etkin_model_ve_hedef_DEGISMEZ(ortam, dil_, kalip):  # noqa: F811
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     air, c = ortam
     r = c.post(

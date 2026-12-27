@@ -30,7 +30,7 @@ BEKLENEN = {
     ("arayuz", "ai.pro.kayip.baslikBaslamadi"),
 }
 KATALOG = {
-    "sunucu": lambda dil: [KOK / "apps" / "backend" / "i18n" / f"{dil}.json"],
+    "sunucu": lambda dil: [KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / f"{dil}.json"],
     "arayuz": lambda dil: sorted((KOK / "frontend" / "ui" / "src" / "i18n" / dil).glob("*.json")),
 }
 

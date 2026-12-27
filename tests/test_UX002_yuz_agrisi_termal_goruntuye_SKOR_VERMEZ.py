@@ -2,7 +2,7 @@
 """UX-002 (B6 sonuç kartı tek kalıp, istem 136B G5b-4a) — yüz ağrısı (FGS) ucu TERMAL görüntüye skor VERMEZ.
 
 ÖLÇÜLEN (yayin bcccefbe, UX3 karşıt denetim §11): kedinin yan yatmış termal fotoğrafına "Şiddetli ağrı 9/10 — vakit
-kaybetmeden veterinere" deniyordu. Kök neden: `utils/image_domain.EXPECTED["landmark"] = {COLOR}` ve renk paletli termal
+kaybetmeden veterinere" deniyordu. Kök neden: `ai/image_domain.EXPECTED["landmark"] = {COLOR}` ve renk paletli termal
 kare (inferno / iron / jet …) modalite denetiminde "renkli fotoğraf" sayılıyor → landmark modeli çalışıp puan uyduruyordu.
 SÖZLEŞME: landmark ucunda mevcut termal palet tanıyıcı (`termal_analiz`, SG.G4) termal paleti DOĞRULARSA 422 + eylem
 ("renkli, karşıdan çekilmiş fotoğraf"); model ÇAĞRILMAZ. Kararsız / akromatik görüntü bu kapıda GEÇER (yanlış pozitifle meşru
@@ -42,7 +42,7 @@ def _jpg(img: np.ndarray) -> bytes:
 
 
 def test_KRITIK_termal_goruntu_landmark_kapisinda_REDDEDILIR(monkeypatch):
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
     with pytest.raises(dom.DomainMismatch) as e:
@@ -52,7 +52,7 @@ def test_KRITIK_termal_goruntu_landmark_kapisinda_REDDEDILIR(monkeypatch):
 
 
 def test_KARSIT_gercek_kedi_fotografi_landmark_kapisindan_GECER(monkeypatch):
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
     try:
@@ -63,7 +63,7 @@ def test_KARSIT_gercek_kedi_fotografi_landmark_kapisindan_GECER(monkeypatch):
 
 def test_KARSIT_kararsiz_ya_da_akromatik_goruntu_bu_kapida_GECER(monkeypatch):
     """Yalnız DOĞRULANMIŞ termal palet reddedilir — gri (akromatik) yüz fotoğrafı landmark'ın KENDİ renk kapısına kalır."""
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
     monkeypatch.setattr(dom, "termal_analiz", lambda img: (dom.TERMAL_KARARSIZ, {}))
@@ -74,7 +74,7 @@ def test_KARSIT_kararsiz_ya_da_akromatik_goruntu_bu_kapida_GECER(monkeypatch):
 
 
 def test_KRITIK_A24_termal_denetimi_IC_HATADA_landmark_REDDEDER(monkeypatch):
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
 
@@ -88,8 +88,8 @@ def test_KRITIK_A24_termal_denetimi_IC_HATADA_landmark_REDDEDER(monkeypatch):
 
 @pytest.fixture()
 def istemci(monkeypatch):
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     cagri = {"n": 0}
     gercek = air._get_or_load_model
@@ -107,7 +107,7 @@ def istemci(monkeypatch):
 
 @pytest.mark.parametrize("dil, beklenen", [("tr", RET_TR), ("en", None)])
 def test_KRITIK_uc_termal_goruntuye_422_ve_model_CAGRILMAZ(istemci, dil, beklenen):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     client, cagri = istemci
     r = client.post(

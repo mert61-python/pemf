@@ -7,7 +7,7 @@ M7 firmware -> tezgah/reflash; M3 frontend etiket -> jest).
 
 - M2: firmware NTC termal kesme yeniden acilirsa gonderdigi STM_EVT dizesi backend'de
   PARSE EDILMELI (CRITICAL olay + bobinleri sifirla). Dal yoksa satir sessizce yutulur.
-- M6: donanim-surumu TEK KAYNAK (utils.path_utils.HARDWARE_VERSION); system_router ve
+- M6: donanim-surumu TEK KAYNAK (pemf_backend.common.path_utils.HARDWARE_VERSION); system_router ve
   live_state ELLE 'HW-...' literali icermemeli (eskiden 2025.1 vs 2026.1 ayrisiyordu).
 """
 
@@ -18,8 +18,8 @@ from pemf_testkit import kok
 
 _KOK = kok()
 
-from event_bus import EventPriority  # noqa: E402
-from headless_core import HeadlessCore  # noqa: E402
+from pemf_backend.event_bus import EventPriority  # noqa: E402
+from pemf_backend.headless_core import HeadlessCore  # noqa: E402
 
 
 class _YakalayanBus:
@@ -85,9 +85,12 @@ def test_M6_donanim_surumu_TEK_KAYNAK_elle_literal_yok():
     """system_router ve live_state ELLE 'HW-20xx' literali icermemeli.
 
     Eskiden system_router 'HW-2025.1', live_state 'HW-2026.1' derdi -> ayni /status
-    uclari celisen deger donuyordu. Ikisi de utils.path_utils.HARDWARE_VERSION okumali.
+    uclari celisen deger donuyordu. Ikisi de pemf_backend.common.path_utils.HARDWARE_VERSION okumali.
     Yeniden bir literal eklenirse bu test kirilir."""
-    for rel in ("apps/backend/servers/system_router.py", "apps/backend/servers/live_state.py"):
+    for rel in (
+        "backend/server/src/pemf_backend/api/system_router.py",
+        "backend/server/src/pemf_backend/device/live_state.py",
+    ):
         src = (_KOK / rel).read_text(encoding="utf-8")
         literaller = re.findall(r'"HW-\d[^"]*"', src)
         assert not literaller, (
@@ -96,7 +99,7 @@ def test_M6_donanim_surumu_TEK_KAYNAK_elle_literal_yok():
 
 
 def test_M6_live_state_runtime_degeri_tek_kaynakla_esit():
-    import servers.live_state as ls
-    from utils.path_utils import HARDWARE_VERSION
+    import pemf_backend.device.live_state as ls
+    from pemf_backend.common.path_utils import HARDWARE_VERSION
 
     assert ls._live_state["system"]["hardwareVersion"] == HARDWARE_VERSION

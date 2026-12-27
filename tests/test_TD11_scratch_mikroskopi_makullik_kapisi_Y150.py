@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN KUSUR (SG ölçtü): araştırma Scratch ucu "karar 0.3: modalite kapısı YOK" ile her görüntüyü CPN hücre segmentasyonuna
 veriyordu — nesne fotoğrafına "488 hücre, kapanma %29,5" döndü ve 3 jeton (ağır araştırma) düştü. Düzeltme
-`utils/image_domain.scratch_analizi` (termal kapı SG G4 ilkesi: model-bağımsız, deterministik, ölçülmüş eşik, iki yönlü marj; iki ölçek
+`ai/image_domain.scratch_analizi` (termal kapı SG G4 ilkesi: model-bağımsız, deterministik, ölçülmüş eşik, iki yönlü marj; iki ölçek
 512 / 256) + `check(img, "scratch")` (yönlendiricinin gömülü ve GPU kolları `_decode_image` üzerinden) + `:8100 /infer/scratch` `_kapi`.
 Sahte YALNIZ en alt katta: `scratch_analiz` (CPN), GPU devri ve jeton taşıması; kapı ve uçlar GERÇEK. Eşikler testte LİTERAL (kapı
 sabiti mutasyon hedefinden okunmaz). Gerçek 12a / 12b ve H&E 08* izlenmez (`ai_hub/PEMF_AI_Test_Girdileri`) — yoksa atlanır; izlenen
@@ -42,7 +42,7 @@ EYLEM = "mikroskop"
 
 
 def _dom():
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     return dom
 
@@ -265,8 +265,8 @@ def test_KRITIK_A24_scratch_kapisi_COKERSE_REDDEDER(monkeypatch):
 # ── 4) Uçlar: gömülü + GPU kolu + :8100 — ret 422, model ÇAĞRILMAZ, geçen girdi DEĞİŞMEDEN analize gider ───────────────────
 @pytest.fixture()
 def uc(monkeypatch):
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 
@@ -392,7 +392,7 @@ def _jwt(sub: str) -> str:
 @pytest.fixture()
 def jetonlu(uc, tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
     okunan, giden = [], []

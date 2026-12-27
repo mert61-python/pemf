@@ -22,15 +22,15 @@ import logging
 import re
 
 import pytest
-from event_bus import EventPriority
-from headless_core import HeadlessCore
+from pemf_backend.event_bus import EventPriority
+from pemf_backend.headless_core import HeadlessCore
 
 from pemf_testkit import kok
 from pemf_testkit.topoloji import TUM_STM
 
 KOK = kok()
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
-HEADLESS_CORE = KOK / "apps" / "backend" / "headless_core.py"
+HEADLESS_CORE = KOK / "backend" / "server" / "src" / "pemf_backend" / "headless_core.py"
 SIFIRLAMA_SEMASI = frozenset(
     {"coil_id", "duty", "duty_cycle", "freq", "frequency", "phase", "duration_min", "running", "pwm_active"}
 )

@@ -91,7 +91,7 @@ def paylasilan_grup() -> str:
 @pytest.fixture()
 def ilk_hesap(monkeypatch):
     """Kilidi "ilk hesap" (başka bir hesap) uygular; ret günlüğünün "bir kez" kümesi her testte boş."""
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     monkeypatch.setattr(fa, "_surec_sid", lambda: _ILK_HESAP)
     monkeypatch.setattr(fa, "_grup_uyarisi_verilen", set(), raising=False)
@@ -256,7 +256,7 @@ def test_KARSIT_keep_current_user_FALSE_kilidinde_grup_VERILMEZ_Y96(tmp_path, mo
 def test_ret_nedeni_BIR_KEZ_gunluge_yazilir_Y96(sid, seviye, ifade, tmp_path, monkeypatch, caplog, ilk_hesap):
     """Grup verilmediğinde operatör NEDENİNİ öğrenir (geniş grup = ERROR, bulunamayan = WARNING); her kilitte tekrarlanmaz."""
     monkeypatch.setenv(_ORTAM, sid)
-    caplog.set_level(logging.WARNING, logger="utils.file_acl")
+    caplog.set_level(logging.WARNING, logger="pemf_backend.security.file_acl")
     f = tmp_path / "pemf_secrets.json"
     f.write_text("{}", encoding="utf-8")
     try:

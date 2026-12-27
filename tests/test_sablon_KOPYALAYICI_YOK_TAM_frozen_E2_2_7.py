@@ -38,7 +38,7 @@ def _tablolar(yol: Path) -> set[str]:
 
 
 def test_KRITIK_TAM_frozen_benzetiminde_paket_sablonu_veri_kokune_KOPYALANMAZ_E2_2_7(tmp_path, monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     paket = _isaretli_paket(tmp_path / "paket")
     monkeypatch.setattr(sys, "frozen", True, raising=False)

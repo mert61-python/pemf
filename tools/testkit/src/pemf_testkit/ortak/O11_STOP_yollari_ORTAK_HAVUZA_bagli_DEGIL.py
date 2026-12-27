@@ -29,12 +29,12 @@ def _stop_mu(paket: bytes) -> bool:
 
 @pytest.fixture
 def aparat(monkeypatch, tmp_path):
-    import headless_core as hcm
-    from controllers.hardware_controller import HardwareController
-    from servers import ai_router as air
-    from servers import api_server as api
-    from servers import live_state as _ls
-    from utils import estop_mandali
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as _ls
+    from pemf_backend.device.hardware_controller import HardwareController
 
     d = types.SimpleNamespace(acilan=[], yazilan=[], yayin=[], bildirim=[])
 

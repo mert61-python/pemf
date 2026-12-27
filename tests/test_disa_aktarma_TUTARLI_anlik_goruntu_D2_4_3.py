@@ -59,8 +59,8 @@ def _paket_tutarliligi(paket):
 @pytest.mark.parametrize("araya_giren", ["seans_yazimi", "geri_yukleme"])
 def test_KRITIK_D2_4_3_disa_aktarma_SURERKEN_commit_PAKETI_karistirmaz(monkeypatch, tmp_path, araya_giren):
     import httpx
-    from servers import api_server as api
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.api import api_server as api
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     monkeypatch.setattr(api, "_RL_REMOTE_MAX", 0)
     tdb_a, hdb_a = vta.cihaz_kur(monkeypatch, tmp_path / "A")
@@ -137,7 +137,7 @@ def test_KRITIK_D2_4_3_disa_aktarma_SURERKEN_commit_PAKETI_karistirmaz(monkeypat
 
 
 def test_KARSIT_D2_4_3_olagan_disa_aktarma_DEGISMEZ_ve_baglanti_islem_birakmaz(monkeypatch, tmp_path, caplog):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     tdb, hdb = vta.cihaz_kur(monkeypatch, tmp_path / "A")
     vta.doldur(tdb, hdb, ["H1", "H2"], seans_basi=2, sensor=2)

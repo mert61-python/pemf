@@ -95,7 +95,7 @@ def localsystem_adi(monkeypatch):
 def test_KRITIK_dosya_kilidi_getpass_MAKINE_HESABI_iken_UYGULANIR_surec_SIDi_verilir_D279(tmp_path, localsystem_adi):
     """getpass `<MAKİNE>$` (LocalSystem adı) dönerken GERÇEK `lock_down_file(tmp, keep_current_user=True)`: dönüş True; DACL'de
     SYSTEM, Administrators ve sürecin SID'i VAR, Users / Authenticated Users YOK. Bugün icacls 1332 → False (kilit hiç yok)."""
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     f = tmp_path / "pemf_secrets.json"
     f.write_text("{}", encoding="utf-8")
@@ -112,7 +112,7 @@ def test_KRITIK_dosya_kilidi_getpass_MAKINE_HESABI_iken_UYGULANIR_surec_SIDi_ver
 
 def test_KRITIK_dizin_kilidi_getpass_MAKINE_HESABI_iken_UYGULANIR_surec_SIDi_verilir_D279(tmp_path, localsystem_adi):
     """Aynı iddia sır DİZİNİ için (`lock_down_dir`, kalıtımlı): içinde YENİ doğan dosya Users'a kapalı, sürece açık."""
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     d = tmp_path / "PEMF_GUI"
     d.mkdir()
@@ -132,7 +132,7 @@ def test_KRITIK_LocalSystem_surecinde_kilit_SYSTEM_ve_Administrators_ile_UYGULAN
 ):
     """LocalSystem süreci benzetimi (SYSTEM olarak koşum YASAK): sürecin SID'i S-1-5-18. Kilit UYGULANIR (hep-ya-hiç düşmez) ve
     DACL yalnız SYSTEM + Administrators (Users yok). Test süreci SYSTEM olmadığı için dosyayı artık okuyamaz → `finally` reset."""
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     monkeypatch.setattr(fa, "_surec_sid", lambda: "S-1-5-18", raising=False)
     f = tmp_path / "auth_users.db"
@@ -151,7 +151,7 @@ def test_KRITIK_LocalSystem_surecinde_kilit_SYSTEM_ve_Administrators_ile_UYGULAN
 def test_KRITIK_surec_SIDi_OKUNAMAZSA_kilit_UYGULANMAZ_surec_kendini_disari_ATMAZ_D279(tmp_path, monkeypatch):
     """SID okunamazsa (belirteç hatası) kilit UYGULANMAZ ve False döner: ad tahminiyle (getpass) devam etmek LocalSystem'de
     hep-ya-hiç düşer ya da yanlış hesabı yazar; eksik ACE ile kilitlemek süreci KENDİ dosyasından dışarı atar (P3)."""
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     monkeypatch.setattr(fa, "_surec_sid", lambda: None, raising=False)
     f = tmp_path / "pemf_secrets.json"
@@ -171,8 +171,8 @@ def test_KRITIK_acilis_kilidi_sir_dosyalarinda_SUREC_HESABINI_korur_D279(tmp_pat
     import inspect
     import logging
 
-    import backend_service as bs
-    import utils.file_acl as fa
+    import pemf_backend.backend_service as bs
+    import pemf_backend.security.file_acl as fa
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

@@ -3,7 +3,7 @@
 adı ÇÖZÜLSÜN; dosya silinince ya da adı değişince README'deki anışı KIRMIZI versin.
 
 🔴 ÖLÇÜLEN (c8727638 = yayındaki 2.4.1, README tazelemesi 36727142 ÖNCESİ): bu kapı o ağaçta KIRMIZI — silinen em_* modelleri,
-F-taşımalarının artığı (`../servers/…`, `../utils/…` — dizin `apps/backend/` altına taşındı), yeniden adlandırılan betikler (sayı ve liste
+F-taşımalarının artığı (`../servers/…`, `../utils/…` — dizin `backend/server/src/pemf_backend/` altına taşındı), yeniden adlandırılan betikler (sayı ve liste
 istem 120 raporu `DENETIM\\YAYIN-242.md` R0). Mevcut kapılar bunu görmüyordu: `test_readme_baglanti_ve_sayi_BAYATLAMAZ` yalnız markdown
 BAĞLANTISINI (`[x](y)`), D6.28 (`test_readme_kod_yollari_COZULUR_D6_28`) yalnız iki README'de yalnız `../` / `apps/` önekli kod yolunu ölçer.
 
@@ -33,7 +33,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.ortak.readme_baglanti_ve_sayi_BAYATLAMAZ import _cit_disi, _izlenen, _sahte_depo
 
@@ -80,10 +80,10 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         "2026-08-26 tarihî teslim notu; KU2 ile silindi (11. satır çizili)",
     ),
     ("ai_service/README.md", "docker-compose.ai.yml"): (1, "Docker EMEKLİ (Y344) — README kaldırıldığını söylüyor"),
-    ("apps/backend/database/README.md", "dosya.sql"): (1, "örnek ad (`psql -f dosya.sql`)"),
-    ("apps/backend/servers/README.md", "latest.json"): (1, "GitHub sürüm varlığı — depoda değil"),
-    ("apps/backend/utils/README.md", "torch/__init__.py"): (1, "dış paket dosyası (kurulu torch, site-packages)"),
-    ("apps/ikiz/README.md", "DENETIM\\GELISTIRICI-MODULLERI\\ikiz-sozlesmesi-v2.md"): (
+    ("backend/server/src/pemf_backend/database/README.md", "dosya.sql"): (1, "örnek ad (`psql -f dosya.sql`)"),
+    ("backend/server/README.md", "latest.json"): (1, "GitHub sürüm varlığı — depoda değil"),
+    ("backend/server/README.md", "torch/__init__.py"): (1, "dış paket dosyası (kurulu torch, site-packages)"),
+    ("frontend/ikiz/README.md", "DENETIM\\GELISTIRICI-MODULLERI\\ikiz-sozlesmesi-v2.md"): (
         1,
         "depo DIŞI (geliştirme makinesinin DENETIM klasörü)",
     ),
@@ -93,10 +93,14 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
     ("tools/build/README.md", "vet.zip"): (1, _YAYIN_ZIP),
     ("tools/build/README.md", "research.zip"): (1, _YAYIN_ZIP),
     ("tools/build/README.md", "build-launcher.bat"): (1, "README YOKLUĞUNU söylüyor (`build-launcher.bat` YOKtur)"),
-    ("config/README.md", "credentials.json"): (1, _SIR),
-    ("config/README.md", "mosquitto_acl.conf"): (1, _SIR),
-    ("config/README.md", "mosquitto_passwords.txt"): (1, _SIR),
-    ("config/README.md", "hivemq_users.json"): (1, _SIR),
+    ("backend/server/config/README.md", "credentials.json"): (1, _SIR),
+    ("web_static/README.md", "apps/backend/utils/paket_yollari.py"): (
+        1,
+        "pakete giren dosya (DEPS katmanı): metni C8 değiştirmez",
+    ),
+    ("backend/server/config/README.md", "mosquitto_acl.conf"): (1, _SIR),
+    ("backend/server/config/README.md", "mosquitto_passwords.txt"): (1, _SIR),
+    ("backend/server/config/README.md", "hivemq_users.json"): (1, _SIR),
     ("infra/deploy/README.md", "conf.d\\pemf_kimlik.conf"): (
         1,
         "kurulumda broker `conf.d`'sine yazılan dosya — depoda değil",
@@ -198,7 +202,7 @@ def _izlenende_mi(
         hedefler = _yollu_adaylar(rel, govde)
         if any(h in dosyalar or h in dizinler for h in hedefler):
             return True
-        # `apps/backend/servers/live_state.esp_etkin` → `live_state.py` (Python özniteliği; uzantı bilinen türse dosya adıdır)
+        # `backend/server/src/pemf_backend/device/live_state.esp_etkin` → `live_state.py` (Python özniteliği; uzantı bilinen türse dosya adıdır)
         son = govde.split("/")[-1]
         if "." in son and _uzanti(son) not in UZANTILAR:
             modul = govde.rsplit(".", 1)[0] + ".py"

@@ -2,22 +2,22 @@
 """D4.02 · B-10.6 · B-10.7 — kapsam ölçümünün `source` kümesi ürün kodunun TAMAMINI kapsar.
 
 🔴 ÖLÇÜLEN DURUM (2026-10-10, 4-A): `[tool.coverage.run] source = ["servers", "database", "controllers", "utils"]` idi.
-F4 taşımasıyla (2026-09-18) `apps/backend/` altına giren `services/` paketi (Mosquitto / ağ durumu / UDP keşif
+F4 taşımasıyla (2026-09-18) `backend/server/src/pemf_backend/` altına giren `services/` paketi (Mosquitto / ağ durumu / UDP keşif
 süpervizörleri, cihaz kimlik bilgileri, DB bakımı) ve üst düzey `backend_service` (açılış FİRMWARE zinciri, ACİL DURDUR
 açılış yolu), `headless_core` (STM telemetri ayrıştırıcı) ve `event_bus` modülleri ÖLÇÜLMÜYORDU: bu yüzeylerde kapsam
 düşse de ratchet kıpırdamıyordu. Ayrıca eşik, ölçülen değerin 17–21 puan altındaydı (büyük gerilemeyi sessizce geçirir).
 
-KAPI: `source` = (pyproject `[tool.setuptools.package-dir]`'de `apps/backend/` altına eşlenen ürün paketleri) ∪
-(`apps/backend/` altındaki İZLENEN üst düzey `.py` modülleri) — TAM eşitlik: eksik ad = ölçülmeyen ürün kodu; fazla ad =
+KAPI: `source` = (pyproject `[tool.setuptools.package-dir]`'de `backend/server/src/pemf_backend/` altına eşlenen ürün paketleri) ∪
+(`backend/server/src/pemf_backend/` altındaki İZLENEN üst düzey `.py` modülleri) — TAM eşitlik: eksik ad = ölçülmeyen ürün kodu; fazla ad =
 var olmayan kaynak (coverage yalnız "never imported" UYARISI verir, düşmez). Küme kaynaktan TÜRETİLİR, elle yazılmaz.
 
 ⚠️ Kapsam sınırı (4-A inc. S-A2.3): `ai_service/` ayrı süreçtir (bilinçli dışarıda).
 S-4B.2 [ÖNERİLEN UYGULANDI] (4-A inc. S-4A.3): depo KÖKÜNDEKİ, backend sürecinde içe aktarılan kod da ürün kodudur. Küme ayrıca
 backend başlangıç köklerinden (`check_headless_imports.DEFAULT_ROOTS`) TÜM birinci-taraf import kenarlarıyla (eager / lazy, açık /
-korunan) ERİŞİLEN ve `apps/backend` DIŞINDA çözülen modüllerden TÜRETİLİR: kök paketi olduğu gibi girer (bugün `ai`, `pemf_gui`);
+korunan) ERİŞİLEN ve `backend/server/src/pemf_backend` DIŞINDA çözülen modüllerden TÜRETİLİR: kök paketi olduğu gibi girer (bugün `ai`, `pemf_gui`);
 iki bilinçli istisna `KOK_PAKET_ISTISNA`'da gerekçesiyle (ai_hub = mevcut ağır/ayrı politikası; tools = geliştirici araç paketi —
-içinden ERİŞİLEN modüller TEK TEK girer: bugün `tools.kurtarma` — `PEMF_Backend.exe --kurtarma` — ve
-`tools.destek_paketi` — `PEMF_Backend.exe --destek-paketi`, D6.47).
+içinden ERİŞİLEN modüller TEK TEK girer: bugün `pemf_backend.kurtarma` — `PEMF_Backend.exe --kurtarma` — ve
+`pemf_backend.destek_paketi` — `PEMF_Backend.exe --destek-paketi`, D6.47).
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ except ModuleNotFoundError:  # pragma: no cover
     import tomli as _toml
 
 KOK = kok()
-BACKEND = "apps/backend"
+BACKEND = "backend/server/src/pemf_backend"
 #: Backend'den erişilen ama PAKET düzeyinde kaynağa GİRMEYEN kök paketleri (gerekçe zorunlu).
 KOK_PAKET_ISTISNA = {
     "ai_hub": "Y326 (istem 66 CT1 g): ÖLÇÜLÜR (`source`) ama sunucu toplamının DIŞINDA (`report.omit`) — ayrı taban "
@@ -47,9 +47,9 @@ def _pyproject() -> dict:
 
 
 def urun_kumesi(t: dict) -> set[str]:
-    """Ürün paketleri (package-dir → apps/backend/…) ∪ apps/backend üst düzey izlenen modüller."""
+    """Ürün paketleri (package-dir → backend/server/src/pemf_backend/…) ∪ backend/server/src/pemf_backend üst düzey izlenen modüller."""
     paket_dizini = t["tool"]["setuptools"]["package-dir"]
-    paketler = {ad for ad, yol in paket_dizini.items() if yol.replace("\\", "/").startswith(BACKEND + "/")}
+    paketler = {ad for ad, yol in paket_dizini.items() if (yol.replace("\\", "/") + "/").startswith(BACKEND + "/")}
     ls = subprocess.run(["git", "ls-files", "-z", "--", BACKEND], cwd=KOK, capture_output=True, timeout=120)
     assert ls.returncode == 0, f"git ls-files düştü: {ls.stderr[:200]!r}"
     moduller = set()
@@ -57,14 +57,14 @@ def urun_kumesi(t: dict) -> set[str]:
         parca = yol.split("/")
         if len(parca) == 3 and parca[2].endswith(".py") and parca[2] != "__init__.py":
             moduller.add(parca[2][:-3])
-        # 4-A inc. 4A-2.12: `package-dir`'e eklenmeden gelen alt paket de ürün kodudur (çalışma anında apps/backend sys.path'te).
+        # 4-A inc. 4A-2.12: `package-dir`'e eklenmeden gelen alt paket de ürün kodudur (çalışma anında backend/server/src sys.path'te).
         if len(parca) == 4 and parca[3] == "__init__.py":
             moduller.add(parca[2])
     return paketler | moduller | kok_kumesi()
 
 
 def _erisilen_kok_modulleri() -> set[str]:
-    """Backend başlangıç köklerinden erişilen, `apps/backend` DIŞINDA (depo kökünde) çözülen birinci-taraf modüller."""
+    """Backend başlangıç köklerinden erişilen, `backend/server/src/pemf_backend` DIŞINDA (depo kökünde) çözülen birinci-taraf modüller."""
     import importlib.util
     from collections import deque
 
@@ -108,11 +108,11 @@ def _urun_dosyalari() -> list[str]:
 def test_KRITIK_kapsam_source_URUN_KODUNA_esit():
     t = _pyproject()
     urun = urun_kumesi(t)
-    assert len(urun) >= 8, f"VAKUM: ürün kümesi yalnız {sorted(urun)} — türetme bozuk (paket-dir / git ls-files)"
-    assert {"services", "backend_service"} <= urun, f"türetme ürün kodunu görmüyor: {sorted(urun)}"
-    assert {"ai", "pemf_gui"} <= urun, (
-        f"türetme backend'in içe aktardığı KÖK paketlerini görmüyor (S-4A.3): {sorted(urun)}"
+    assert len(urun) >= 2 and len(_urun_dosyalari()) >= 140, (
+        f"VAKUM: ürün kümesi yalnız {sorted(urun)} — türetme bozuk (paket-dir / git ls-files)"
     )
+    assert {"pemf_backend"} <= urun, f"türetme ürün kodunu görmüyor: {sorted(urun)}"
+    assert {"ai"} <= urun, f"türetme backend'in içe aktardığı KÖK paketlerini görmüyor (S-4A.3): {sorted(urun)}"
     source = set(t["tool"]["coverage"]["run"]["source"])
     # Y326: ai_hub ayrı tabanla ölçülür — source'ta OLMALI, sunucu raporunun (fail_under) DIŞINDA kalmalı
     assert "ai_hub" in source, "Y326: ai_hub ölçümden çıkarılmış"

@@ -17,10 +17,10 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import patient_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -55,7 +55,7 @@ def test_KRITIK_LAN_tokensiz_TUM_hastalari_SILEMEZ(o):
 def test_KRITIK_LAN_GECERLI_token_ile_de_SILEMEZ_A03(o, monkeypatch):
     """A-03: 'Telefon ya da ağdaki başka cihaz silemez' — ayrıcalıklı kapı (loopback VEYA token) burada YETMEZ.
     MUTASYON: denetimi `is_privileged_request`e gevşetmek → KIRMIZI."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "DOGRU-TOKEN")
     r = _sil(o, "192.168.1.50", {"X-API-Key": "DOGRU-TOKEN"})

@@ -20,7 +20,7 @@ from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin num
 
 
 def _cid(role):
-    from servers.api_server import _mqtt_client_id
+    from pemf_backend.api.api_server import _mqtt_client_id
 
     return _mqtt_client_id(role)
 
@@ -57,7 +57,7 @@ def test_ids_are_broker_safe():
 def test_emergency_stop_still_reaches_every_esp_coil(monkeypatch):
     """Kimlik degisikligi acil-durdurma kapsamini BOZMAMALI: 6,7,8'in hepsine yayin gider
     ve her yayin FARKLI bir client_id kullanir."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     seen = []
 
@@ -109,7 +109,7 @@ def test_KRITIK_estop_cloud_id_es_zamanli_carpismaz():
 
 def test_KRITIK_estop_cloud_id_7_haneli_PID_de_broker_sinirinda(monkeypatch):
     """Linux pid_max=4194304: kimlik EN KOTU pid'de de <=23 kalmali, yoksa ayna hic baglanamaz."""
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     monkeypatch.setattr(api.os, "getpid", lambda: 4194304)
     for role in ("ws", "pub", "estop-cloud"):
@@ -130,9 +130,9 @@ def test_KRITIK_GERCEK_yayinci_ve_bulut_aynasi_client_idyi_CAGRI_BASINA_uretir(m
     import types
 
     import paho.mqtt.client as pm
-    import utils.secrets_manager as sm
-    from servers import api_server as api
-    from servers import live_state
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state
 
     kimlikler: list = []
 

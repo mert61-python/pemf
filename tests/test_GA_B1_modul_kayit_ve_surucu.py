@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) B1 — modül kayıt defteri (`servers/modul_kayit.py`) + sürücü arayüzü / alt süreç kabuğu (`servers/modul_surucu.py`).
+"""GA (istem 53) B1 — modül kayıt defteri (`modules/modul_kayit.py`) + sürücü arayüzü / alt süreç kabuğu (`modules/modul_surucu.py`).
 
 SÖZLEŞME:
   - `modul.json` şema 1 doğrulaması (kimlik = klasör adı, iki dilli ad, bağlantı türü, sınırlar, bekçi süresi, surucu.py) — bozuk modül
@@ -39,7 +39,9 @@ def _modul(kok: Path, ad: str = "deneme", m: dict | None = None, surucu: str | N
     if m is not None:
         (d / "modul.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
     if surucu is not None:
-        (d / "surucu.py").write_text(surucu or "from servers.modul_surucu import BobinSurucusu\n", encoding="utf-8")
+        (d / "surucu.py").write_text(
+            surucu or "from pemf_backend.modules.modul_surucu import BobinSurucusu\n", encoding="utf-8"
+        )
     return d
 
 
@@ -69,7 +71,7 @@ def _modul(kok: Path, ad: str = "deneme", m: dict | None = None, surucu: str | N
     ],
 )
 def test_KRITIK_GA_B1_modul_json_DOGRULAMA(tmp_path, bozma, kod):
-    from servers.modul_kayit import ModulHatasi, oku
+    from pemf_backend.modules.modul_kayit import ModulHatasi, oku
 
     m = json.loads(json.dumps(GECERLI))
     bozma(m)
@@ -79,7 +81,7 @@ def test_KRITIK_GA_B1_modul_json_DOGRULAMA(tmp_path, bozma, kod):
 
 
 def test_KRITIK_GA_B1_modul_json_YOK_BOZUK_surucusuz(tmp_path):
-    from servers.modul_kayit import ModulHatasi, oku
+    from pemf_backend.modules.modul_kayit import ModulHatasi, oku
 
     for d, kod in (
         (_modul(tmp_path, "a1", m=None), "modulJsonYok"),
@@ -100,7 +102,7 @@ def test_KRITIK_GA_B1_kok_LISTE_bul(tmp_path, monkeypatch):
     kok.mkdir()
     import sys
 
-    from servers import modul_kayit
+    from pemf_backend.modules import modul_kayit
 
     monkeypatch.setenv("PEMF_MODULLER_KOKU", str(kok / "yok"))
     assert modul_kayit.liste() == []
@@ -137,7 +139,7 @@ def test_KRITIK_GA_B1_kok_LISTE_bul(tmp_path, monkeypatch):
 
 
 def test_KRITIK_GA_B1_ayar_SUNUCUDA_SINIR():
-    from servers.modul_kayit import ModulHatasi, ayar_dogrula
+    from pemf_backend.modules.modul_kayit import ModulHatasi, ayar_dogrula
 
     assert ayar_dogrula(GECERLI, {"frekans_hz": 100, "duty_yuzde": 50}) == {"frekans_hz": 100, "duty_yuzde": 50}
     for ayar, kod, alan in (
@@ -156,8 +158,8 @@ def test_KRITIK_GA_B1_ayar_SUNUCUDA_SINIR():
 
 
 def test_KRITIK_GA_B1_gorunurluk_VARSAYILAN_GIZLI_atomik(tmp_path, monkeypatch):
-    from servers import modul_kayit
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.modules import modul_kayit
 
     monkeypatch.setattr(path_utils, "get_app_data_directory", lambda: str(tmp_path))
     assert modul_kayit.gorunur_mu() is False  # dosya yok → GİZLİ
@@ -189,7 +191,7 @@ def test_KRITIK_GA_B1_gorunurluk_VARSAYILAN_GIZLI_atomik(tmp_path, monkeypatch):
 
 # ── sürücü arayüzü + kabuk ──────────────────────────────────────────────────────────────────────────
 def test_KRITIK_GA_B1_arayuz_VARSAYILANLAR_ve_KLASOR_ICI_yol(tmp_path):
-    from servers.modul_surucu import BobinSurucusu, SurucuHatasi
+    from pemf_backend.modules.modul_surucu import BobinSurucusu, SurucuHatasi
 
     s = BobinSurucusu({"kimlik": "x"}, str(tmp_path))
     for islem in ("baglan", "kes", "baslat", "durdur", "acil_durdur", "kalp", "durum"):
@@ -205,13 +207,13 @@ def test_KRITIK_GA_B1_arayuz_VARSAYILANLAR_ve_KLASOR_ICI_yol(tmp_path):
 
 
 def test_KRITIK_GA_B1_surucu_YUKLEME(tmp_path):
-    from servers.modul_kayit import ModulHatasi
-    from servers.modul_surucu import SurucuHatasi, surucuyu_yukle
+    from pemf_backend.modules.modul_kayit import ModulHatasi
+    from pemf_backend.modules.modul_surucu import SurucuHatasi, surucuyu_yukle
 
     d = _modul(
         tmp_path,
         m=GECERLI,
-        surucu="from servers.modul_surucu import BobinSurucusu\nclass Surucu(BobinSurucusu):\n    pass\n",
+        surucu="from pemf_backend.modules.modul_surucu import BobinSurucusu\nclass Surucu(BobinSurucusu):\n    pass\n",
     )
     s = surucuyu_yukle(str(d))
     assert type(s).__name__ == "Surucu" and s.modul["kimlik"] == "deneme" and s.klasor == str(d)
@@ -241,7 +243,7 @@ class _Kayitci:
         self.birak.wait(10)
 
     def baslat(self):
-        from servers.modul_surucu import SurucuHatasi
+        from pemf_backend.modules.modul_surucu import SurucuHatasi
 
         raise SurucuHatasi("kartYok")
 
@@ -294,7 +296,7 @@ def _bekle(cikti, kosul, sure=5.0):
 
 
 def test_KRITIK_GA_B1_kabuk_ACIL_takili_komutu_BEKLEMEZ_ve_EOF_ACIL_KES():
-    from servers.modul_surucu import kabuk
+    from pemf_backend.modules.modul_surucu import kabuk
 
     s, g, c = _Kayitci(), _Girdi(), _Cikti()
     t = threading.Thread(target=kabuk, args=(s, g, c), daemon=True)
@@ -333,7 +335,7 @@ def test_KRITIK_GA_B1_kabuk_ACIL_takili_komutu_BEKLEMEZ_ve_EOF_ACIL_KES():
 def test_KRITIK_GA_B1_kabuk_varsayilan_AKISLAR_ve_main(monkeypatch, tmp_path):
     import sys
 
-    from servers import modul_surucu
+    from pemf_backend.modules import modul_surucu
 
     s = _Kayitci()
     monkeypatch.setattr(sys, "stdin", io.StringIO('{"id": 1, "islem": "kalp"}\n'))
@@ -351,7 +353,7 @@ def test_KRITIK_GA_B1_kabuk_varsayilan_AKISLAR_ve_main(monkeypatch, tmp_path):
     d = _modul(
         tmp_path,
         m=GECERLI,
-        surucu="from servers.modul_surucu import BobinSurucusu\nclass Surucu(BobinSurucusu):\n    def acil_durdur(self):\n        pass\n    def kes(self):\n        pass\n",
+        surucu="from pemf_backend.modules.modul_surucu import BobinSurucusu\nclass Surucu(BobinSurucusu):\n    def acil_durdur(self):\n        pass\n    def kes(self):\n        pass\n",
     )
     cikti2 = io.StringIO()
     monkeypatch.setattr(sys, "stdout", cikti2)

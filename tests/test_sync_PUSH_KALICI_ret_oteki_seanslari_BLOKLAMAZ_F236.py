@@ -38,7 +38,7 @@ class _Bulut:
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     d = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -55,7 +55,7 @@ def _bayrak(db, sid):
 
 
 def test_KRITIK_KALICI_ret_oteki_seansi_BLOKLAMAZ_bayrak_KORUNUR_gunluk_TEK_ERROR(db, monkeypatch, caplog):
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     a = db.start_session("Manual", operator_name="Vet", patient_name="A")
     db.end_session(a, duration_minutes=10, session_status="completed")

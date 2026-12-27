@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""MT1 (istem 67 · Y326) D1 — AI Pro "ardışık kayıp → STOP" kararları (`servers/ai_router`) mutasyon testinde HAYATTA KALAN gerçek
+"""MT1 (istem 67 · Y326) D1 — AI Pro "ardışık kayıp → STOP" kararları (`api/ai_router`) mutasyon testinde HAYATTA KALAN gerçek
 test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 
 🔴 ÖLÇÜLEN (28-11):
@@ -23,7 +23,7 @@ import types
 
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 
@@ -120,8 +120,8 @@ def ns(monkeypatch, tmp_path):
 def _dongu_kos(ns, monkeypatch, bulundu_sirasi):
     """`_ai_pro_loop`'u sahte kamera + sahte saatle `len(bulundu_sirasi)` tur koştur; tur i'de hedef bulundu mu = sıra[i].
     Dönüş: (olaylar ["stop" | "bildir" | "surus"], ai_vision yayınları)."""
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     turlar = len(bulundu_sirasi)
     olaylar: list = []
@@ -201,7 +201,7 @@ def test_KRITIK_MT1_D1_dongu_hedef_YENIDEN_bulununca_kayip_sayaci_SIFIRDAN(ns, m
 def test_KRITIK_MT1_D1_frame_kayip_sayaci_SEANSA_ait_eski_muhur_DOKUNMAZ(monkeypatch):
     """i7-F-2: `/frame` kayıp sayacı GÜNCEL seansın onayına aittir — yeni seans sayacı SIFIRDAN başlar, eski seansın mührüyle gelen
     kare sayaca dokunmaz ve 0 döner; bulunduğunda sayaç 0."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(air, "_frame_kayip", {"onay": None, "seri": 0})
     seans = {"is_active": True, "onay_kimligi": "A"}

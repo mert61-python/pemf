@@ -14,7 +14,7 @@ KOK = kok()
 
 
 def test_KRITIK_T9b_TUM_PETRI_seansinda_mod_hedefi_Tum_petri_digerlerinde_AYNEN():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     p = hedef.PetriSaglayici()
     assert hedef.hedef_veri_adi(p, 0) == "Kuyu (otomatik)"  # seans yok
@@ -26,15 +26,15 @@ def test_KRITIK_T9b_TUM_PETRI_seansinda_mod_hedefi_Tum_petri_digerlerinde_AYNEN(
 
 
 def test_KRITIK_T9b_dongu_ve_kare_yolu_mod_metnini_TEK_kaynaktan_yazar():
-    kaynak = (KOK / "apps/backend/servers/ai_router.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend/server/src/pemf_backend/api/ai_router.py").read_text(encoding="utf-8")
     assert kaynak.count("ai_pro_hedef.hedef_veri_adi(_aktif_saglayici(), _gosterim_oid)") == 2
     assert "hedef_adi(_gosterim_oid)}\"" not in kaynak and ".hedef_adi(_gosterim_oid)}" not in kaynak
 
 
 @pytest.mark.parametrize("dil,beklenen", [("tr", "AI Pro · Petri Kuyu · Tüm petri"), ("en", "Whole well plate")])
 def test_T9b_mod_GOSTERIMI_iki_dilde(dil, beklenen):
-    from utils import ceviri
-    from utils.seans_durum import mod_etiketi
+    from pemf_backend.common import ceviri
+    from pemf_backend.session.seans_durum import mod_etiketi
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:

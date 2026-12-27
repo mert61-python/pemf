@@ -5,7 +5,7 @@ ARIZA SINIFI (PLAN-C §b, ölçüldü @ 8cabb143): spec üç hedefi KAYNAK yolun
 project_path)`) ve korumalı paketin adı 7 yerde literal yazılıydı. C taşımasında kaynak kayınca paket içi yol SESSİZCE değişir (sahadaki
 başlatıcı `_internal/frontend/dist/index.html`, `_internal/bin/mosquitto` arar); ad bir yerde değişip spec `a.pure` süzgecinde unutulursa
 korunan modüller PYZ'de okunur bytecode kalır ve eski adı arayan kapılar YEŞİL yanar.
-DÜZELTME: tek tablo `apps/backend/utils/paket_yollari.py` (çalışma anı okuyucuları da onu okur) · derleme tarafı
+DÜZELTME: tek tablo `backend/server/src/pemf_backend/common/paket_yollari.py` (çalışma anı okuyucuları da onu okur) · derleme tarafı
 `tools/build/paket_sozlesmesi.py` · kapılar sabiti okur ve boş hedefte KIRMIZI (ayrı dosya: test_C0_koruma_BOS_HEDEF_KIRMIZI.py).
 """
 
@@ -23,7 +23,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils import paket_yollari as py  # noqa: E402
+from pemf_backend.common import paket_yollari as py  # noqa: E402
 
 from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
@@ -52,6 +52,12 @@ BUGUNKU = {
         "frontend/dist": "frontend/ui/dist",
         "dema-terapi-simülatörü/dist": "frontend/dema-simulator/dist",
     },
+    # C8: paket içi üst klasör → izlenen kaynak dizini (yalnız kaynaktan koşu okur; paket HEDEFİ değişmez)
+    "KAYNAK_DIZINI": {
+        "config": "backend/server/config",
+        "bin": "backend/server/bin",
+        "moduller": "backend/server/moduller",
+    },
 }
 
 
@@ -61,7 +67,11 @@ def test_KRITIK_tek_tablo_degerleri_BUGUNKU_paketle_BIREBIR():
 
 
 def test_KRITIK_tek_tablo_ICE_AKTARMA_yapmaz_dosyadan_yuklenebilir():
-    agac = ast.parse((KOK / "apps" / "backend" / "utils" / "paket_yollari.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "common" / "paket_yollari.py").read_text(
+            encoding="utf-8"
+        )
+    )
     ice = [d for d in ast.walk(agac) if isinstance(d, (ast.Import, ast.ImportFrom))]
     assert not ice, "paket_yollari.py içe aktarma yapmamalı (derleme araçları onu ürün paketini koşturmadan yükler)"
     assert ps.PY.KORUMALI_PAKET == py.KORUMALI_PAKET and ps.KORUMALI_PAKET == py.KORUMALI_PAKET
@@ -69,10 +79,10 @@ def test_KRITIK_tek_tablo_ICE_AKTARMA_yapmaz_dosyadan_yuklenebilir():
 
 def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
     assert dict(ps.ZORUNLU_GIRDILER) == {
-        "config": "config",
+        "backend/server/config": "config",
         "infra/deploy": "deploy",
-        "bin/mosquitto": "bin/mosquitto",
-        "bin/nssm": "bin/nssm",
+        "backend/server/bin/mosquitto": "bin/mosquitto",
+        "backend/server/bin/nssm": "bin/nssm",
         "web_static": "web_static",
         "templates": "templates",
         "ai_hub": "ai_hub",
@@ -82,7 +92,7 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
     assert dict(ps.URETILEN_GIRDILER) == {
         "frontend/ui/dist": "frontend/dist",
         "frontend/dema-simulator/dist": "dema-terapi-simülatörü/dist",
-        "bin/cloudflared": "bin/cloudflared",
+        "backend/server/bin/cloudflared": "bin/cloudflared",
     }
     # Bugünkü depoda izlenen zorunlu girdilerin hepsi VAR (yoksa spec derlemeyi durdurur)
     assert ps.zorunlu_eksikler(KOK) == []
@@ -90,21 +100,21 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
 
 
 def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
-    (tmp_path / "config").mkdir()
+    (tmp_path / "backend" / "server" / "config").mkdir(parents=True)
     (tmp_path / "VERSION").write_text("1\n", encoding="utf-8")
     eksik = ps.zorunlu_eksikler(tmp_path)
-    assert "config" not in eksik and "VERSION" not in eksik
+    assert "backend/server/config" not in eksik and "VERSION" not in eksik
     assert {
         "infra/deploy",
-        "bin/mosquitto",
-        "bin/nssm",
+        "backend/server/bin/mosquitto",
+        "backend/server/bin/nssm",
         "web_static",
         "templates",
         "ai_hub",
         "frontend_version.json",
         "assets/brand/icons/pemf_heart_emf_icon.ico",
     } <= set(eksik)
-    (tmp_path / "bin" / "cloudflared").mkdir(parents=True)
+    (tmp_path / "backend" / "server" / "bin" / "cloudflared").mkdir(parents=True)
     assert ps.uretilen_eksikler(tmp_path) == ["frontend/ui/dist", "frontend/dema-simulator/dist"]
     assert ps.kaynak(tmp_path, "bin/nssm") == os.path.join(str(tmp_path), "bin", "nssm")
     assert ps.hedef("frontend/dist") == os.path.join("frontend", "dist") and ps.hedef(".") == "."
@@ -186,7 +196,7 @@ def test_KRITIK_build_betigi_KORUMALI_PAKET_literali_YOK():
 
 # ── çalışma anı okuyucuları aynı sabitleri kullanır ────────────────────────────────────────────────────────────────────────
 def test_KRITIK_calisma_ani_model_manifesti_TABLODAKI_yerde(monkeypatch, tmp_path):
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     assert py.MODEL_MANIFESTI.rsplit("/", 1)[1] == md._MANIFEST_ADI
     (tmp_path / "ai_hub").mkdir()
@@ -200,7 +210,7 @@ def test_KRITIK_calisma_ani_model_manifesti_TABLODAKI_yerde(monkeypatch, tmp_pat
 
 
 def test_KRITIK_calisma_ani_i18n_TABLODAKI_yerde(monkeypatch, tmp_path):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
@@ -208,7 +218,7 @@ def test_KRITIK_calisma_ani_i18n_TABLODAKI_yerde(monkeypatch, tmp_path):
 
 
 def test_KRITIK_calisma_ani_surum_TABLODAKI_yerde(monkeypatch, tmp_path):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
@@ -224,10 +234,10 @@ def test_KRITIK_calisma_ani_surum_TABLODAKI_yerde(monkeypatch, tmp_path):
 
 
 def test_KRITIK_calisma_ani_web_ve_DEMA_TABLODAKI_yerde():
-    src = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert "packaged_resource_path(_DEMA_DIST)" in src and "packaged_resource_path(_FRONTEND_DIST)" in src
     assert 'packaged_resource_path("frontend", "dist")' not in src
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     assert api._FRONTEND_DIST == py.FRONTEND_DIST and api._DEMA_DIST == py.DEMA_DIST
     # kaynaktan koşu: derleme çıktısı; donmuş EXE'deki paket içi yol → test_C6_frontend_agaci_TEK_YER
@@ -235,14 +245,16 @@ def test_KRITIK_calisma_ani_web_ve_DEMA_TABLODAKI_yerde():
 
 
 def test_tablo_dosyadan_yuklenen_kopya_URUNLE_ayni():
-    tanim = importlib.util.spec_from_file_location("_c0_py", KOK / "apps" / "backend" / "utils" / "paket_yollari.py")
+    tanim = importlib.util.spec_from_file_location(
+        "_c0_py", KOK / "backend" / "server" / "src" / "pemf_backend" / "common" / "paket_yollari.py"
+    )
     kopya = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(kopya)
     assert {k: getattr(kopya, k) for k in BUGUNKU} == BUGUNKU
 
 
 def test_KRITIK_calisma_ani_model_koku_TABLODAKI_yerde(monkeypatch, tmp_path):
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
     assert tmp_path / py.AI_MODELLERI in [Path(k) for k in md._candidate_model_roots()]

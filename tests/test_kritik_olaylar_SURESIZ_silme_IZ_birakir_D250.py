@@ -27,8 +27,8 @@ class _TurBitti(BaseException):
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     for ad in (
         "PEMF_RETAIN_EVENT_DAYS",
@@ -117,7 +117,7 @@ def _gunluk_tur(api):
 
 
 def _headless_tur(db):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     b = HeadlessDBMaintenance.__new__(HeadlessDBMaintenance)
     b.db = db

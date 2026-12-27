@@ -135,7 +135,10 @@ def test_KRITIK_ONERI_YARI_DOLU_TUM_PETRI_plaka_TAMAMI_hedef(A):
 
 @pytest.mark.parametrize("dil,parca", [("tr", "en az 3 kuyu"), ("en", "at least 3 wells")])
 def test_KRITIK_ENGEL_metinleri_EYLEM_soyler_iki_dilde(dil, parca):
-    for d, kok in (("tr", "apps/backend/i18n/tr.json"), ("en", "apps/backend/i18n/en.json")):
+    for d, kok in (
+        ("tr", "backend/server/src/pemf_backend/i18n/tr.json"),
+        ("en", "backend/server/src/pemf_backend/i18n/en.json"),
+    ):
         if d != dil:
             continue
         e = json.load(open(os.path.join(KOK, kok), encoding="utf-8"))["ai"]["pro"]["odak"]["engel"]

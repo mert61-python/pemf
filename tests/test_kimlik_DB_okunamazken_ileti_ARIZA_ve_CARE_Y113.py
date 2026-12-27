@@ -10,9 +10,9 @@ SAHİP KARARI Y113: kapılar KAPALI kalır (değerlendirme ve silme 428; STOP ve
 
 Arıza EN ALT katta, DÖRT gerçek biçimde (2-B incelemesinin ölçtüğü sınıf): GERÇEK SQLite kilidi (ikinci bağlantı
 `locking_mode=EXCLUSIVE` + `BEGIN EXCLUSIVE`), var olmayan dizin, SQLite olmayan dosya, Windows ACL reddi (ürünün kendi
-`utils.file_acl.lock_down_file` yardımcısı, yalnız SYSTEM + Administrators — yükseltilmemiş süreç OKUYAMAZ). Tekil `AuthDB`
-örneğinin `db_path`'i testin tmp'sindeki kopyaya çevrilir; `AuthDB`'nin ve `servers.auth`'un kendi kodu koşar.
-Beklenen metin bu dosyada SABİT yazılır (mutasyon hedefi `servers.auth`'tan okunmaz).
+`pemf_backend.security.file_acl.lock_down_file` yardımcısı, yalnız SYSTEM + Administrators — yükseltilmemiş süreç OKUYAMAZ). Tekil `AuthDB`
+örneğinin `db_path`'i testin tmp'sindeki kopyaya çevrilir; `AuthDB`'nin ve `pemf_backend.security.auth`'un kendi kodu koşar.
+Beklenen metin bu dosyada SABİT yazılır (mutasyon hedefi `pemf_backend.security.auth`'tan okunmaz).
 """
 
 from __future__ import annotations
@@ -40,9 +40,10 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens, patient_router
-    from servers.history_router import get_db
+    from pemf_backend.api import patient_router
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -128,11 +129,13 @@ def test_KRITIK_kimlik_DB_okunamazken_GUNLUK_ariza_care_ve_dosyayi_soyler(o, mon
     _iki_hekim_jetonlar(o)
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")
     with _Ariza(monkeypatch, o.tmp, kip):
-        with caplog.at_level(logging.ERROR, logger="servers.auth"):
+        with caplog.at_level(logging.ERROR, logger="pemf_backend.security.auth"):
             caplog.clear()
             r = o.lan.post("/api/ai/log/review", json={"analysis_id": aid, "status": "approved", "reviewed_by": ""})
     assert r.status_code == 428
-    satirlar = [k.getMessage() for k in caplog.records if k.name == "servers.auth" and k.levelno >= logging.ERROR]
+    satirlar = [
+        k.getMessage() for k in caplog.records if k.name == "pemf_backend.security.auth" and k.levelno >= logging.ERROR
+    ]
     assert any(s.startswith(ARIZA_BASI) and CARE in s and "auth_users.db" in s for s in satirlar), (
         f"günlük arızayı / çareyi / dosyayı söylemiyor: {satirlar}"
     )

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """SON-A1.4 (22-SON A1a §6a · D5 §5 AÇIK aparat sızıntısı) — `test_anahtar_uyusmazligi_karantina.py` sys.modules'u GERİ KOYAR.
 
-ÖLÇÜLEN SIZINTI (uç 8b002fc0): karantina testi `:96 / :134 / :161`'de `database.patient_database` ve `database.treatment_history_db`
+ÖLÇÜLEN SIZINTI (uç 8b002fc0): karantina testi `:96 / :134 / :161`'de `pemf_backend.database.patient_database` ve `pemf_backend.database.treatment_history_db`
 modüllerini `del sys.modules[...]` ile silip yeniden içe aktarıyor, GERİ KOYMUYOR. İçe aktarma anında işlev bağlayan ürün modülleri
-(`servers.patient_router.get_patient_database`, `servers.history_router.get_treatment_db`, `servers.sync_worker`, `servers.api_server`)
+(`pemf_backend.api.patient_router.get_patient_database`, `pemf_backend.api.history_router.get_treatment_db`, `pemf_backend.network.sync_worker`, `pemf_backend.api.api_server`)
 ESKİ modülü görmeye devam eder; sonraki dosyaların `database.*` üzerindeki yamaları (monkeypatch / tekil örnek) uca ULAŞMAZ. D5
 kapanış süitinde bu yüzden 503 kapısı 200 verdi (C136 yalnız o kapının fikstürünü bağımsız kıldı).
 
@@ -25,16 +25,16 @@ _TESTLER = Path(__file__).resolve().parent
 _SONRAKI = '''
 import sys
 
-import servers.history_router as _hr  # toplama anında (karantinadan ÖNCE) bağlanır — gerçek süitteki gibi
-import servers.patient_router as _pr
+import pemf_backend.api.history_router as _hr  # toplama anında (karantinadan ÖNCE) bağlanır — gerçek süitteki gibi
+import pemf_backend.api.patient_router as _pr
 
 
 def test_z_sonraki_dosyanin_urun_baglamalari_SYS_MODULES_ile_AYNI():
     sapma = [
         f"{urun.__name__}.{ad} ESKİ {db} modülüne bağlı (sys.modules'taki yeni modülün işlevi değil)"
         for urun, ad, db in (
-            (_pr, "get_patient_database", "database.patient_database"),
-            (_hr, "get_treatment_db", "database.treatment_history_db"),
+            (_pr, "get_patient_database", "pemf_backend.database.patient_database"),
+            (_hr, "get_treatment_db", "pemf_backend.database.treatment_history_db"),
         )
         if getattr(urun, ad) is not getattr(sys.modules[db], ad)
     ]
@@ -42,14 +42,14 @@ def test_z_sonraki_dosyanin_urun_baglamalari_SYS_MODULES_ile_AYNI():
 
 
 def test_z_paket_ozniteligi_SYS_MODULES_ile_AYNI_nesne():
-    # 22-SON kapanış: girdi geri konup paket özniteliği YENİ modülde kalırsa `from database import patient_database` ile
-    # `from database.patient_database import …` FARKLI modülleri görür — sonraki dosyaların yamaları ürüne ulaşmaz.
-    import database
+    # 22-SON kapanış: girdi geri konup paket özniteliği YENİ modülde kalırsa `from pemf_backend.database import patient_database` ile
+    # `from pemf_backend.database.patient_database import …` FARKLI modülleri görür — sonraki dosyaların yamaları ürüne ulaşmaz.
+    import pemf_backend.database as database
 
     sapma = [
-        f"database.{ad} paket özniteliği sys.modules['database.{ad}'] ile AYNI nesne değil"
+        f"database.{ad} paket özniteliği sys.modules['pemf_backend.database.{ad}'] ile AYNI nesne değil"
         for ad in ("patient_database", "treatment_history_db")
-        if getattr(database, ad, None) is not sys.modules.get(f"database.{ad}")
+        if getattr(database, ad, None) is not sys.modules.get(f"pemf_backend.database.{ad}")
     ]
     assert not sapma, sapma
 '''

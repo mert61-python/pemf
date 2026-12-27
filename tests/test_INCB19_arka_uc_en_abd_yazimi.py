@@ -12,7 +12,7 @@ import re
 from pemf_testkit import kok
 
 _KOK = kok()
-_SUNUCU_EN = _KOK / "apps" / "backend" / "i18n" / "en.json"
+_SUNUCU_EN = _KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / "en.json"
 _KRITIK = _KOK / "tools" / "i18n" / "kritik-anahtarlar.json"
 _INGILIZ = re.compile(r"\b(tumour|colour|neighbour|grey|recognis|centre|behaviour)", re.I)
 

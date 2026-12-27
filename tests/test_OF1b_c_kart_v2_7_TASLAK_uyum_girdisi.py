@@ -74,8 +74,8 @@ def test_KRITIK_kapi_taslagi_GECIRIR_kural_2_7_yukseltilmis_halini_de_canli_kayn
     [("2.4", "firmware_guncelle", "2.7"), ("2.5", "yok", ""), ("2.6", "yok", ""), ("2.7", "yok", "")],
 )
 def test_KRITIK_urun_okuma_yolu_taslakla_UYUMSUZ_kart_2_7ye_UYUMLU_karta_DOKUNMAZ(kart, eylem, hedef):
-    from servers import firmware_manager as fm
-    from utils import surum_uyumu as su
+    from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update import surum_uyumu as su
 
     t = _oku(TASLAK)
     girdi = fm._stm32_girdisi(t)

@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from utils import paket_yollari, path_utils
+from pemf_backend.common import paket_yollari, path_utils
 
 from pemf_testkit import kok
 
@@ -46,11 +46,11 @@ IZLENEN_DIZIN = {"/".join(y.split("/")[:i]) for y in IZLENEN for i in range(1, y
 
 # ---------------------------------------------------------------- ağaç
 def test_frontend_ve_apps_agaci_BILINEN_alt_dizinler():
-    assert {y.split("/")[1] for y in IZLENEN if y.startswith("frontend/")} == UYGULAMALAR, (
+    assert {y.split("/")[1] for y in IZLENEN if y.startswith("frontend/")} == UYGULAMALAR | {"ikiz"}, (
         "frontend/ kökünde kaynak durmaz (bayat ikinci arayüz: test_frontend_tek_kaynak)"
     )
-    # backend C8'de `backend/server/`e taşınır; ikiz'in (2 belge) yeri C8-TABLO'da karara bağlanır
-    assert {y.split("/")[1] for y in IZLENEN if y.startswith("apps/")} == {"backend", "ikiz"}
+    # C8: apps/ kalktı (backend → backend/server, ikiz belgeleri → frontend/ikiz)
+    assert not [y for y in IZLENEN if y.startswith("apps/")]
 
 
 def test_npm_projesi_listeleri_AYNI_uc_agac():
@@ -98,7 +98,7 @@ def test_KRITIK_kaynaktan_kosan_sunucu_DERLEME_CIKTISINI_donmus_EXE_PAKET_yolunu
     assert path_utils.packaged_resource_path(paket_ici) == tmp_path / kaynakta
     assert path_utils.packaged_resource_path(ust, alt) == tmp_path / kaynakta, "iki parçalı çağrı da çevrilmeli"
     assert path_utils.packaged_resource_path("VERSION") == tmp_path / "VERSION"
-    assert path_utils.packaged_resource_path("apps", "ikiz", "dist") == tmp_path / "apps" / "ikiz" / "dist"
+    assert path_utils.packaged_resource_path("frontend", "ikiz", "dist") == tmp_path / "frontend" / "ikiz" / "dist"
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "_internal"), raising=False)
@@ -130,7 +130,11 @@ def _taban(tmp_path: Path, *metinler: dict) -> Path:
         ("apps/web/src/config.ts", "frontend/web/src/config.ts", "site"),
         ("dema-terapi-simülatörü/src/App.tsx", "frontend/dema-simulator/src/App.tsx", "dema"),
         ("frontend/ui/src/screens/AiHubScreen.tsx", "frontend/ui/src/screens/AiHubScreen.tsx", "arayuz"),
-        ("apps/backend/servers/api_server.py", "apps/backend/servers/api_server.py", "sunucu"),
+        (
+            "backend/server/src/pemf_backend/api/api_server.py",
+            "backend/server/src/pemf_backend/api/api_server.py",
+            "sunucu",
+        ),
     ],
 )
 def test_KRITIK_tasinan_dosyanin_TR_metni_taban_kiyasinda_KALIR(tmp_path, eski, yeni, yuzey):
@@ -153,7 +157,7 @@ def test_KRITIK_kapsam_defteri_metin_sayisi_tasinan_dosyada_SIFIRLANMAZ(tmp_path
 
 def test_tasinan_onekler_GERCEK_agaclara_gider():
     for eski, yeni in ortak.TASINAN_ONEKLER:
-        assert yeni.rstrip("/") in IZLENEN_DIZIN and eski.rstrip("/") not in IZLENEN_DIZIN, (eski, yeni)
+        assert yeni.rstrip("/") in IZLENEN_DIZIN | IZLENEN_KUME and eski.rstrip("/") not in IZLENEN_DIZIN, (eski, yeni)
 
 
 # ---------------------------------------------------------------- sır arşivi
@@ -213,7 +217,7 @@ _CIKTI = re.compile(r"/(?:dist|node_modules|coverage)(?:/|$)")
 
 def _akis_yollari(metin: str) -> set[str]:
     kod = "\n".join(s for s in metin.splitlines() if not s.lstrip().startswith("#"))
-    return {m.rstrip("./") for m in re.findall(r"(?<![\w./-])(?:frontend|apps)/[\w./-]*", kod)}
+    return {m.rstrip("./") for m in re.findall(r"(?<![\w./-])(?:frontend|backend|apps)/[\w./-]*", kod)}
 
 
 def test_KRITIK_is_akislari_ve_ci_sozlesmesi_VAR_olan_agaca_gider():

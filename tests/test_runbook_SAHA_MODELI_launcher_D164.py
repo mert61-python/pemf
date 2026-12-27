@@ -76,7 +76,7 @@ def _kurulu_urun_varsayilani(monkeypatch) -> bool:
     ürüne bağlı (kaynakta 0, kurulu üründe 1) — tek sabit yok."""
     import sys
 
-    from servers import firmware_manager as fm
+    from pemf_backend.update import firmware_manager as fm
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setenv(fm.LAUNCHER_ISARETI, "1.9.56")

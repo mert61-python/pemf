@@ -19,7 +19,7 @@ def _bayt(yol, belirtecler) -> int:
 
 
 def test_KRITIK_isaret_tablosu_OKUNAMAZKEN_bekliyor_sayilir_ve_bakim_VACUUMU_kalintiyi_temizler(tmp_path):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     for i in range(3):
@@ -39,7 +39,7 @@ def test_KRITIK_isaret_tablosu_OKUNAMAZKEN_bekliyor_sayilir_ve_bakim_VACUUMU_kal
 
 
 def test_KARSIT_okunabilir_isaret_0_iken_VACUUM_kosmaz(tmp_path):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     assert pdb.vacuum_bekliyor_mu() is False and pdb.bekleyen_vacuum_calistir() is False

@@ -33,7 +33,7 @@ class _TurBitti(BaseException):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database import patient_database as pmod
+    from pemf_backend.database import patient_database as pmod
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -52,7 +52,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _yuk_kur(o, n_hasta, m_kimliksiz):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     eski = (datetime.now() - timedelta(days=2200)).isoformat()
     pids = [
@@ -163,7 +163,7 @@ def _istemci(o):
 
 
 def _olc(o, n_hasta, m_kimliksiz):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     _yuk_kur(o, n_hasta, m_kimliksiz)
     sid = _aktif_seans(o)

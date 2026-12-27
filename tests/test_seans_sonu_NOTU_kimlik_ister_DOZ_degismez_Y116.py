@@ -28,9 +28,9 @@ NOT = "Uyudu — Y116 gizli gozlem"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)
@@ -105,7 +105,7 @@ def test_KRITIK_kayitli_klinikte_KIMLIKSIZ_seans_notu_428_satir_DEGISMEZ_iz_REDD
 
 
 def test_KRITIK_kimlik_DB_OKUNAMAZKEN_seans_notu_428_ARIZA_iletisi(o, monkeypatch):
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     _hekimler(o)
     sid = _bitmis_seans(o)

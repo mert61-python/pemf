@@ -5,7 +5,7 @@
 SÖZLEŞME:
   * `tools/build/ikiz_paketi_denetimi.denetle(dist)`: index.html + `ikiz-paketi.json` (zorunlu alanlar) · bildirim klasörle BİREBİR (eksik /
     fazla / özet) · ≤ 20 MB · HTML'de satır içi `<script>` yok, dış adres yok, kök-mutlak yol yok → sorun listesi; spec sorun varsa DURUR.
-  * Spec ikizi YALNIZ `apps/ikiz/dist/index.html` varsa ve denetimden geçerse tablodaki APP hedefine (`IKIZ_DIST`) gömer; DEMA'nın DEPS yolu
+  * Spec ikizi YALNIZ `frontend/ikiz/dist/index.html` varsa ve denetimden geçerse tablodaki APP hedefine (`IKIZ_DIST`) gömer; DEMA'nın DEPS yolu
     DEĞİŞMEZ. `_internal/ikiz` APP sınırında (Python + Rust tatbikat kopyası). Öğrencinin V0.8'i / herhangi bir `dist` depoda YOK.
 """
 
@@ -105,7 +105,7 @@ def test_KRITIK_DI2_satir_ici_betik_DIS_adres_KOK_mutlak_yol_ve_BOYUT(pd, dist, 
 
 def test_KRITIK_DI2_spec_ikizi_YALNIZ_denetimden_gecerse_APP_hedefine_gomer():
     spec = open(os.path.join(KOK, "tools", "build", "PEMF_Backend_onedir.spec"), encoding="utf-8").read()
-    blok = spec[spec.index("ikiz_dir = os.path.join(project_path, 'apps', 'ikiz', 'dist')") :]
+    blok = spec[spec.index("ikiz_dir = os.path.join(project_path, 'frontend', 'ikiz', 'dist')") :]
     blok = blok[: blok.index("datas.append((ikiz_dir, _ps.hedef(_ps.PY.IKIZ_DIST)))") + 60]
     assert "if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):" in blok
     assert "from tools.build.ikiz_paketi_denetimi import denetle as _ikiz_denetle" in blok
@@ -114,7 +114,7 @@ def test_KRITIK_DI2_spec_ikizi_YALNIZ_denetimden_gecerse_APP_hedefine_gomer():
 
 
 def test_KRITIK_DI2_tablo_IKIZ_DIST_ve_APP_sinirinda_DEMA_degismez():
-    py = _yukle("_di2_paket_yollari", "apps/backend/utils/paket_yollari.py")
+    py = _yukle("_di2_paket_yollari", "backend/server/src/pemf_backend/common/paket_yollari.py")
     assert py.IKIZ_DIST == "ikiz/dist" and py.DEMA_DIST == "dema-terapi-simülatörü/dist"
 
     from pemf_testkit.ortak.C0_APP_ROOTS_ILERI_KOK_Y1 import _app_roots
@@ -129,8 +129,8 @@ def test_KRITIK_DI2_tablo_IKIZ_DIST_ve_APP_sinirinda_DEMA_degismez():
 def test_KRITIK_DI2_teslim_edilen_ikiz_derlemesi_IZLENIR_diger_dist_ciktilari_YUTULUR():
     # `-z` + bayt (Windows metin kipi `\r` ekler → hiçbir yol eşleşmez; C0 gitignore kapısındaki ders). Ölçü çalışma ağacının .gitignore'u.
     yollar = [
-        "apps/ikiz/dist/index.html",
-        "apps/ikiz/dist/assets/a.js",
+        "frontend/ikiz/dist/index.html",
+        "frontend/ikiz/dist/assets/a.js",
         "frontend/ui/dist/index.html",
         "frontend/web/dist/index.html",
         "frontend/dema-simulator/dist/index.html",
@@ -149,9 +149,9 @@ def test_KRITIK_DI2_teslim_edilen_ikiz_derlemesi_IZLENIR_diger_dist_ciktilari_YU
 
 def test_KRITIK_DI2_depoda_IKIZ_DERLEMESI_yok():
     izlenen = subprocess.run(
-        ["git", "-C", KOK, "ls-files", "apps/ikiz"], capture_output=True, text=True, check=True
+        ["git", "-C", KOK, "ls-files", "frontend/ikiz"], capture_output=True, text=True, check=True
     ).stdout.split()
-    assert sorted(izlenen) == ["apps/ikiz/README.md", "apps/ikiz/ikiz-paketi.ornek.json"] or izlenen == []
-    assert not os.path.exists(os.path.join(KOK, "apps", "ikiz", "dist", "index.html")), (
+    assert sorted(izlenen) == ["frontend/ikiz/README.md", "frontend/ikiz/ikiz-paketi.ornek.json"] or izlenen == []
+    assert not os.path.exists(os.path.join(KOK, "frontend", "ikiz", "dist", "index.html")), (
         "V0.8 / ikiz derlemesi ürün dalına KONMAZ (S-DI.2)"
     )

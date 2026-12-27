@@ -4,7 +4,7 @@
 
 ⚠️ BU DOSYA BİR TEST DEĞİL, YARDIMCIDIR (`topoloji.py` deseni): adı `test_*` olmadığı için pytest onu TOPLAMAZ.
 
-NEDEN (1-A §7 açık madde 13 / 1-B (iii)): emanet açıkken ürün `.plain.bak`'ı `utils.file_acl.lock_down_file` ile
+NEDEN (1-A §7 açık madde 13 / 1-B (iii)): emanet açıkken ürün `.plain.bak`'ı `pemf_backend.security.file_acl.lock_down_file` ile
 YALNIZ SYSTEM + Administrators'a kilitler (miras kesik). `test_escrow_ISTENIRSE_hala_saklanir` (ve
 `test_KARSIT_KANIT_ACL_TUTARSA_…`) bu dosyayı pytest tmp'sinde bırakıyordu.
 ÖLÇÜLEN (2026-10-01): kullanıcı dosyayı OKUYAMAZ; PowerShell `Remove-Item -Recurse -Force` dizini

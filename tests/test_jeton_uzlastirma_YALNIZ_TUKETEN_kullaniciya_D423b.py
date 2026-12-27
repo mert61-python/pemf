@@ -37,7 +37,7 @@ class _Istek:
 @pytest.fixture
 def j(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    mod = importlib.import_module("servers.jeton")
+    mod = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(mod, "JETON_ENFORCED", True)
     monkeypatch.setattr(mod, "_son_uzlastirma", None, raising=False)
     yield mod

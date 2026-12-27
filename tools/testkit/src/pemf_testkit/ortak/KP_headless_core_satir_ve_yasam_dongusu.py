@@ -11,10 +11,10 @@ import queue
 import threading
 from pathlib import Path
 
-import headless_core as hcm
+import pemf_backend.headless_core as hcm
 import pytest
-from event_bus import EventPriority
-from utils.simple_signal import SimpleSignal
+from pemf_backend.common.simple_signal import SimpleSignal
+from pemf_backend.event_bus import EventPriority
 
 GUNLUK = "HeadlessCore"
 

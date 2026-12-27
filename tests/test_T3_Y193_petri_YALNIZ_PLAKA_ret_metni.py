@@ -28,7 +28,7 @@ def test_KRITIK_plaka_reddi_TEKIL_kipe_yonlendirmez_yapilabilir_eylem_soyler():
 
 
 def test_KRITIK_katalog_TR_kaynakla_BAYT_BAYT_ayni_EN_tekil_demez():
-    from servers import ai_kapi_metni as akm
+    from pemf_backend.ai import ai_kapi_metni as akm
 
     from ai_hub.inference_petri_dish import plausibility as pl
 
@@ -43,10 +43,14 @@ def test_KRITIK_katalog_TR_kaynakla_BAYT_BAYT_ayni_EN_tekil_demez():
 def test_KARSIT_kod_eski_anahtari_KULLANMAZ_eski_anahtar_taban_icin_katalogda():
     import json
 
-    kaynak = (KOK / "apps" / "backend" / "servers" / "ai_kapi_metni.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "ai" / "ai_kapi_metni.py").read_text(
+        encoding="utf-8"
+    )
     assert not re.search(r"\"ai\.hata\.petriPlakaIzgara\"", kaynak), (
         "kod tekil kipe yönlendiren eski anahtarı kullanıyor"
     )
     for dil in ("tr", "en"):
-        j = json.loads((KOK / "apps" / "backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))
+        j = json.loads(
+            (KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8")
+        )
         assert j["ai"]["hata"]["petriPlakaIzgara"] and j["ai"]["hata"]["petriPlakaIzgaraYalnizPlaka"], dil

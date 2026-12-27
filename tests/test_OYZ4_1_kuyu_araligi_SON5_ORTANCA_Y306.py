@@ -130,7 +130,7 @@ def test_ortanca_PENCERE_5_alt_ortanca_ve_TOLERANS_olcumun():
 
 
 def test_KRITIK_saglayici_penceresi_HATTA_verilir_ve_AYNI_liste():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Hat:
         def __init__(self, cfg, **k):
@@ -145,7 +145,7 @@ def test_KRITIK_saglayici_penceresi_HATTA_verilir_ve_AYNI_liste():
 
 
 def test_KRITIK_pencere_SEANS_basinda_durdurmada_ve_REFERANS_kurulurken_BOSALIR():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from pemf_testkit.ortak.OTB_T8_SABIT_NUMUNE_izgara_referansi import _saglayici
     from pemf_testkit.petri_plaka_aparati import plaka_adaylari
@@ -166,7 +166,7 @@ def test_KRITIK_pencere_SEANS_basinda_durdurmada_ve_REFERANS_kurulurken_BOSALIR(
 @pytest.mark.parametrize("dx", [19.3, 12.0])
 def test_KRITIK_T8_kayma_REDDI_penceredeki_olcumlerden_BAGIMSIZ(dx):
     """Pencere "her şey yolunda" ölçümleriyle doluyken plaka kayarsa kare yine `plakaKaydi` ile reddedilir (Y300 30 sn + STOP AYNEN)."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from pemf_testkit.ortak.OTB_T8_SABIT_NUMUNE_izgara_referansi import _kayik, _saglayici
     from pemf_testkit.petri_plaka_aparati import plaka_adaylari

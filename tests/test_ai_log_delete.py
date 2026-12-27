@@ -12,7 +12,7 @@ Kilitlenen davranışlar:
 
 
 def _db(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(temp_app_data)
 

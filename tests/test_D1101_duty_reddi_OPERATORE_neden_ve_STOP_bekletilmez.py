@@ -39,7 +39,7 @@ _YANLIS_EYLEM = ("firmware sürümü", "yeniden programlayın", "Project → Cle
 
 def _nack_satiri(bobin: int = 1, duty: float = 80.0, kip: int = 0x00, diger=()) -> str:
     """Ürünün GERÇEK paketini firmware aynasıyla reddettir → kartın ham NACK satırı."""
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     ls.stm_komut_kabulu_bildir()  # HC başlatma kapısı süreç-geneli red kararına takılmasın
     with gercek_hc() as hc:
@@ -54,11 +54,11 @@ def _nack_satiri(bobin: int = 1, duty: float = 80.0, kip: int = 0x00, diger=()) 
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    import event_bus as eb
-    import headless_core as hcm
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import live_state as ls
+    import pemf_backend.event_bus as eb
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state as ls
 
     db = TreatmentHistoryDB(tmp_path)
     bildirimler: list = []
@@ -147,7 +147,7 @@ def _duty_bildirimleri(bildirimler) -> list[str]:
 
 
 def test_KRITIK_duty_reddi_TEK_NACK_ta_sistematik_CRC_ve_diger_RANGE_esigi_DEGISMEDI():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     duty = _nack_satiri()
     ls.stm_komut_kabulu_bildir()
@@ -170,7 +170,7 @@ def test_KRITIK_duty_reddi_TEK_NACK_ta_sistematik_CRC_ve_diger_RANGE_esigi_DEGIS
 
 
 def test_KRITIK_seansta_ILK_duty_reddi_seansi_DURDURUR_neden_ve_eylem_SOYLER(ortam, monkeypatch):
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
 
     api, db, core, bildirimler = ortam
     hw = _KaydediciDonanim()
@@ -216,7 +216,7 @@ def test_KRITIK_seanssiz_duty_reddi_STOP_paketlerini_BEKLETMEZ(ortam, monkeypatc
     """Bobin 2 çalışırken bobin 1'e 80 (bipolar) → kart reddeder. Reddedilen istek HC'de kalırsa sonraki HER paket — bobin
     2'nin STOP'u dahil — reddedilir; STOP ancak firmware ölü-adamıyla (1,5 sn) uygulanır. Kapı: ilk NACK'ten SONRA kuyruğa
     giren paketler firmware aynasınca KABUL edilir ve bobin 2'nin STOP'u karta gider."""
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     api, _db, core, bildirimler = ortam
     with api._session_lock:

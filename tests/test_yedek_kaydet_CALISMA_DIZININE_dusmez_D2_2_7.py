@@ -26,8 +26,8 @@ from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, doldur, istekler
 
 @pytest.fixture
 def k(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import seans_alan_kaydi as sak
+    from pemf_backend.api import api_server as api
+    from pemf_backend.session import seans_alan_kaydi as sak
 
     monkeypatch.setattr(sak, "masaustu_dizini", sak._orijinal_masaustu_dizini)  # ÜRÜN mantığı
     tdb, hdb = cihaz_kur(monkeypatch, tmp_path / "veri")

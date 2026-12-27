@@ -32,8 +32,8 @@ _DOSYA = "estop_mandali.json"
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import estop_mandali
 
     olaylar: list = []
     bildirimler: list = []

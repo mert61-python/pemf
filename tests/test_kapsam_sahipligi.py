@@ -45,13 +45,16 @@ _PF = KOK / "frontend" / "ui" / "src"
 
 #: `db.start_session(...)` çağıran üretim dosyaları — seans satırı AÇAN her yol.
 #: ⚠️ Yeni bir yol eklenirse bu liste değil, aşağıdaki AST taraması onu kendiliğinden bulur.
-SEANS_ACAN_DOSYALAR = ("apps/backend/servers/api_server.py", "apps/backend/servers/session_router.py")
+SEANS_ACAN_DOSYALAR = (
+    "backend/server/src/pemf_backend/api/api_server.py",
+    "backend/server/src/pemf_backend/api/session_router.py",
+)
 
 
 @pytest.fixture
 def izole_db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "kapsam_gecmisi"
     kok.mkdir(parents=True, exist_ok=True)
@@ -71,7 +74,7 @@ def test_KRITIK_AI_seansi_SAHIPLI_kaydedilir(izole_db, monkeypatch):
 
     Sahadaki etki: otonom seanslar kliniğin HER hekimine "Benim Seanslarım"da görünür.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     api_server.start_ai_session(10.0, 25.0, 5, range(1, 3), "AI Pro · Test", operator_email="Hekim@Klinik.COM")
     try:
@@ -91,7 +94,7 @@ def test_KRITIK_sahip_NORMALIZE_edilir(izole_db, monkeypatch):
     "Hekim@Klinik.COM" yazılırsa eşleşme tutmaz ve hekim KENDİ seansını "Benim
     Seanslarım"da GÖREMEZ — sessiz, tersine bir kayıp.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     api_server.start_ai_session(10.0, 25.0, 5, range(1, 3), "AI · Test", operator_email="  AYNI@X.COM ")
     try:
@@ -105,7 +108,7 @@ def test_KRITIK_sahip_NORMALIZE_edilir(izole_db, monkeypatch):
 def test_bos_sahip_None_yazilir_bos_dizgi_DEGIL(izole_db):
     """Sahip çözülemediğinde kayıt SAHİPSİZ olmalı (eski davranış) — boş dizgi değil,
     çünkü boş dizgi bazı sorgularda "eşleşen sahip" gibi davranabilir."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     api_server.start_ai_session(10.0, 25.0, 5, range(1, 3), "AI · Test", operator_email="")
     try:
@@ -149,7 +152,7 @@ def test_KRITIK_seans_satiri_acan_HER_yol_sahiplik_tasiyor():
             if not any(kw.arg == "operator_email" for kw in cagri.keywords):
                 eksik.append(f"{bagil}:{cagri.lineno}")
     assert toplam >= 2, f"onkosul: beklenenden az start_session cagrisi bulundu ({toplam}) -> capa bayatladi"
-    not_ucu = list(_start_session_cagrilari("apps/backend/servers/session_router.py"))
+    not_ucu = list(_start_session_cagrilari("backend/server/src/pemf_backend/api/session_router.py"))
     assert not not_ucu, (
         "D1.78: gözlem notu ucu YENİ seans satırı açıyor (start_session) — kurtarılmış/bitmiş seansın yanına ikinci "
         f"'completed' tedavi: satır {[c.lineno for c in not_ucu]}"
@@ -168,7 +171,7 @@ def test_KRITIK_sahip_SUNUCUDA_cozulur_istemci_beyani_DEGIL():
     MUTASYON: `cozumlenmis_operator(request, payload.operator_email)` yerine doğrudan
     `payload.operator_email` yaz → KIRMIZI.
     """
-    src = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert "_operator_kimligi = cozumlenmis_operator(request, payload.operator_email)" in src, (
         "seans sahibi artik SUNUCUDA cozulmuyor -> istemci baskasinin adina seans acabilir"
     )
@@ -183,7 +186,7 @@ def test_KRITIK_AI_PRO_sahibi_ONAY_MUHRUNDEN_gelir():
     MUTASYON: `operator_email=str(_onay.get("operator") or "")`i `payload.operator_email`e
     çevir → KIRMIZI (payload'da öyle bir alan bile yok).
     """
-    src = (KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     assert 'operator_email=str(_onay.get("operator") or "")' in src, "AI Pro seans sahibi onay muhrunden OKUNMUYOR"
 
 

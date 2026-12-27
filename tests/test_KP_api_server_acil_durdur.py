@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: ACİL DURDUR (`_emergency_stop_all`) hiçbir yan arızada istisna
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: ACİL DURDUR (`_emergency_stop_all`) hiçbir yan arızada istisna
 sızdırmaz ve STOP'ları gönderir (mandal kurulamaz, STM yazım izi / STOP sırası okunamaz, STM STOP patlar, onay bekçisi ve bulut
 aynası iş parçacığı açılamaz, mandal diske yazılamaz, kayıt kuyruğu yok, yakma penceresi okunamaz, teyit yayını patlar);
 seans kaydı kapanışında olay ve koşu kaydı hataları yutulur ve seans "Acil Durduruldu" mühürlenir; STM STOP yazım / kart yanıtı
@@ -9,7 +9,7 @@ uçlarında bozuk JSON 400, Sıfırla'da denetim izi yazılamasa da mandal kalka
 
 Sahte EN ALT katta: donanım (`state.hardware` + `core` yazım izi yöntemleri; G/Ç arıza biçimi `OSError`), MQTT yayını
 (`_mqtt_publish`), iş parçacığı açılışı (`threading.Thread.start` → `RuntimeError("can't start new thread")`, adla seçilir),
-kayıt kuyruğu (`utils.dongu_disi_yazim`), tedavi DB'si (`_get_treatment_db` → `sqlite3.OperationalError` atan kayıtçı),
+kayıt kuyruğu (`pemf_backend.common.dongu_disi_yazim`), tedavi DB'si (`_get_treatment_db` → `sqlite3.OperationalError` atan kayıtçı),
 bildirim gönderimi ve WS yayını kaydı.
 """
 
@@ -31,8 +31,8 @@ from pemf_testkit.topoloji import STM_BOBIN, TUM_ESP
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -117,8 +117,9 @@ def test_ESTOP_her_yan_arizada_istisnasiz_STOP_gonderir_kismi_sonuc(ortam, monke
     istisna sızmaz; her ESP bobinine iki STOP konusu yayınlanır, ESP sonucu "success", STM durmadı → status "partial",
     confirmed False, firmwareYakiliyor False; bekleyen onay kaydı temizlenir; `emergency_stop` WS iletisi nedenle gider; her
     arıza kendi metniyle günlüğe yazılır."""
-    from servers import live_state as ls
-    from utils import dongu_disi_yazim, estop_mandali, firmware_yakma_penceresi
+    from pemf_backend.common import dongu_disi_yazim
+    from pemf_backend.device import estop_mandali, firmware_yakma_penceresi
+    from pemf_backend.device import live_state as ls
 
     a = ortam.a
     # YH-A3 (Y289): bulut aynası iş parçacığı YALNIZ ESP AÇIKKEN açılır — "her yan arıza" senaryosu aynanın açılamamasını da kapsar.
@@ -173,8 +174,8 @@ def test_ESTOP_seans_kaydi_OLAY_ve_KOSU_hatasi_yutulur_seans_ACIL_DURDURULDU(ort
     """Aktif seans (db 77) + açık koşu kaydı + olay yazımı OperationalError + koşu kapatma kuyruğu RuntimeError → seans satırı
     `SEANS_DURUMU_ACIL_DURDURMA` ile kapanır, "estop: session_event yazilamadi" ve "estop: kosu kaydi kapatilamadi (bobin N)"
     yazılır, `db_finalized` damgalanır."""
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
 
     a = ortam.a
     db = _KayitDb()
@@ -242,7 +243,7 @@ def test_STM_yazim_teyidi_ARIZA_dallari(ortam, monkeypatch):
 def test_ESTOP_kart_RED_ve_YANITSIZ_bildirimi_patlasa_da_sonuc_doner(ortam, monkeypatch, caplog, yanit, gunluk):
     """STM STOP porta yazıldı ama kart reddetti / yanıt vermedi + bildirim kanalı patlıyor → sonuç `stmKartYaniti` = yanıt,
     confirmed False, `stmRedMesaji` ürünün metni; bildirim hatası "…bildirilemedi" ile yazılır."""
-    from utils import stm32_kimlik
+    from pemf_backend.device import stm32_kimlik
 
     a = ortam.a
     ortam.engelli.extend(["estop-cloud-mirror", "estop-ack-"])
@@ -333,7 +334,7 @@ def test_durdurma_is_parcacigi_ACILAMAZSA_eszamanli_kosar_sonuc_doner(ortam, cap
 )
 def test_kapanis_ve_sifirla_BOZUK_json_400(ortam, yol, anahtar):
     """Yerelden, `Content-Type: application/json` ama gövde ayrıştırılamıyor → 400 + onay metni; mandal / STOP yolu çalışmaz."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     with TestClient(ortam.a.app, client=("127.0.0.1", 50200)) as c:
         r = c.post(yol, content=b"{bozuk", headers={"content-type": "application/json"})
@@ -344,7 +345,8 @@ def test_kapanis_ve_sifirla_BOZUK_json_400(ortam, yol, anahtar):
 def test_sifirla_DENETIM_IZI_yazilamasa_da_mandal_kalkar(ortam, monkeypatch, caplog):
     """Mandal kurulu + Sıfırla {"onay": true} + denetim izi yazımı OperationalError → 200, mandalKuruluydu True, mandal artık kurulu
     değil, `bildirim.mandalSifirlandi` "warning" gider, "Mandal sıfırlama denetim izi yazılamadı." yazılır."""
-    from utils import ceviri, estop_mandali
+    from pemf_backend.common import ceviri
+    from pemf_backend.device import estop_mandali
 
     a = ortam.a
     db = _KayitDb()
@@ -362,7 +364,7 @@ def test_sifirla_DENETIM_IZI_yazilamasa_da_mandal_kalkar(ortam, monkeypatch, cap
 
 def test_KRITIK_INCD26_sifirla_DY1_kesigini_mandal_KALKMADAN_once_kaldirir(ortam, monkeypatch):
     """INC-D-26: Sıfırla DY-1 kesiğini kaldırır — mandal kalkmadan ÖNCE (arada taze START giremez, taze niyet BAYAT sayılmaz)."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     a = ortam.a
     monkeypatch.setattr(a, "_get_treatment_db", lambda: _KayitDb())

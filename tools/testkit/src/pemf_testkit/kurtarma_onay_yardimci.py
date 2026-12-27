@@ -9,7 +9,7 @@ from __future__ import annotations
 
 def dogrulayarak_onayla(istemci):
     """Soru al → doğru grubu yaz → onay yanıtı (çağıran durum kodunu / gövdeyi ölçer)."""
-    from servers.system_router import _kurtarma_kodu_oku
+    from pemf_backend.api.system_router import _kurtarma_kodu_oku
 
     s = istemci.get("/api/system/recovery-challenge")
     assert s.status_code == 200, f"aparat: doğrulama sorusu alınamadı ({s.status_code}): {s.text}"

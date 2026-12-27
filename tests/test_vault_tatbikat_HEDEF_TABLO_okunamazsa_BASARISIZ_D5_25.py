@@ -34,7 +34,7 @@ pytestmark = pytest.mark.skipif(_sqlcipher() is None, reason="sqlcipher3 yok —
 
 def _yalniz_baska_tablo(veri: Path, ad: str) -> None:
     """`ad` dosyasını emanet anahtarıyla şifreli ama hedef tablosu OLMAYAN (yalnız `baska_tablo`) bir DB ile değiştir."""
-    from database.sqlcipher_util import open_encrypted_conn
+    from pemf_backend.database.sqlcipher_util import open_encrypted_conn
 
     (veri / ad).unlink()
     c = open_encrypted_conn(veri / ad, SQL_ANAHTARI, _sqlcipher())
@@ -60,7 +60,7 @@ def test_KRITIK_D5_25_hedef_tablo_SAYILAMAZSA_tatbikat_BASARISIZ(ortam, monkeypa
 
 def test_KRITIK_D5_25_V1_anahtari_YOK_SAYAN_baglama_ile_tatbikat_BASARISIZ(ortam, monkeypatch, capsys):
     """Karşıt kanıt karara girer: bağlama anahtarı yok sayıp her anahtarla açıyorsa (yanlış anahtar REDDEDİLMEZ) BAŞARILI denmez."""
-    import database.sqlcipher_util as su
+    import pemf_backend.database.sqlcipher_util as su
 
     ve, tmp = ortam
     sentetik_veri_koku(tmp / "veri", SQL_ANAHTARI, Fernet.generate_key().decode())
@@ -75,7 +75,7 @@ def test_KRITIK_D5_25_V1_anahtari_YOK_SAYAN_baglama_ile_tatbikat_BASARISIZ(ortam
 
 
 def test_KRITIK_D5_25_V2_tatbikat_GERCEK_dosyayi_degil_KOPYAYI_acar(ortam, monkeypatch, capsys):
-    import database.sqlcipher_util as su
+    import pemf_backend.database.sqlcipher_util as su
 
     ve, tmp = ortam
     veri = sentetik_veri_koku(tmp / "veri", SQL_ANAHTARI, Fernet.generate_key().decode())

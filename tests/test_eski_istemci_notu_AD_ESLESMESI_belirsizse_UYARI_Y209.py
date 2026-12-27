@@ -98,7 +98,7 @@ def _olaylar(o, sid):
 
 
 def test_KRITIK_ayni_adli_iki_KIMLIKSIZ_seans_not_EN_SONA_kaydedilir_ama_KAYIT_ve_EKRAN_uyarir(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     eski = _seans(o, yas_s=3600)
     yeni = _seans(o, yas_s=600)
@@ -122,7 +122,7 @@ def test_KRITIK_ayni_adli_iki_KIMLIKSIZ_seans_not_EN_SONA_kaydedilir_ama_KAYIT_v
 
 
 def test_uyari_X_PEMF_Dil_en_INGILIZCE(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     _seans(o, yas_s=3600)
     _seans(o, yas_s=600)

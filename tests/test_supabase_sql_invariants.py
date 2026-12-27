@@ -28,7 +28,7 @@ from pemf_testkit import kok
 from pemf_testkit.ortak.supabase_sql_invariants import _strip_comments
 
 _KOK = kok()
-# ⚠️ İKİ DİZİN. Kapı başlangıçta yalnız `apps/backend/database/`e bakıyordu; 2026-08-09 denetiminde eklenen
+# ⚠️ İKİ DİZİN. Kapı başlangıçta yalnız `backend/server/src/pemf_backend/database/`e bakıyordu; 2026-08-09 denetiminde eklenen
 # `infra/supabase/upsert_device_envanter.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
 # imza çakışması vardı (dağıtımdan önce elle yakalandı). Yeni SQL'in nereye konacağı sabit
 # değilse, kapı da tek bir dizine bakmamalı.
@@ -64,7 +64,9 @@ def test_KRITIK_taranan_SQL_kumesi_IZLENEN_her_SQL_dosyasi():
 def test_KRITIK_README_her_izlenen_SQL_dosyasini_ANAR():
     """D4.25: Supabase SQL'leri sahibi tarafından ELLE ve SIRAYLA uygulanır; README'de anılmayan dosya ya hiç uygulanmaz
     ya da yanlış sırada uygulanır (4. dosya listede YOKTU — 2026-08-18). Üçüncü konum (`frontend/ui/supabase/`) da anılmalı."""
-    metin = (_KOK / "apps" / "backend" / "database" / "README.md").read_text(encoding="utf-8")
+    metin = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "README.md").read_text(
+        encoding="utf-8"
+    )
     # 4-A inc. 4A-2.6: ad README'de ALT-DİZE olarak değil, AYRI bir ad olarak geçmeli — yoksa yeni `infra/supabase/devices.sql`
     # ("supabase_devices.sql"in alt dizesi), `okuma_rpc.sql`, `v2.sql` anılmadan geçiyordu.
     anilmayan = sorted(
@@ -72,7 +74,9 @@ def test_KRITIK_README_her_izlenen_SQL_dosyasini_ANAR():
         for p in _sql_files()
         if not re.search(r"(?<![\w.-])" + re.escape(p.name) + r"(?![\w.-])", metin)
     )
-    assert not anilmayan, f"apps/backend/database/README.md su izlenen .sql dosya(lar)ini ANMIYOR: {anilmayan}"
+    assert not anilmayan, (
+        f"backend/server/src/pemf_backend/database/README.md su izlenen .sql dosya(lar)ini ANMIYOR: {anilmayan}"
+    )
 
 
 # 4-A inc. 4A-2.1: tablo adı TIRNAKLI da yazılabilir (`supabase db diff` / migra çıktısı `create table "public"."x"`);
@@ -674,7 +678,7 @@ def test_envanter_SQL_i_bcrypt_modelini_KORUR(sql_bodies):
 
 
 def test_KRITIK_jeton_defterindeki_tur_kisiti_CIHAZIN_gonderdiklerini_KAPSAR(sql_bodies):
-    """8. parti: kullandikca-ode eklendiginde `apps/backend/servers/jeton.py` tuketimi `tur="kullandikca"`
+    """8. parti: kullandikca-ode eklendiginde `backend/server/src/pemf_backend/security/jeton.py` tuketimi `tur="kullandikca"`
     ile gonderiyordu ama `token_ledger.tur` CHECK kisiti bu degeri TANIMIYORDU. Sonuc: RPC
     check-ihlaliyle patlar ve TUKETIM KAYBOLUR (kullanici bedava analiz yapar; ya da daha
     kotusu, cevrimdisi uzlastirma sonsuza dek basarisiz doner).
@@ -689,9 +693,13 @@ def test_KRITIK_jeton_defterindeki_tur_kisiti_CIHAZIN_gonderdiklerini_KAPSAR(sql
     izinli = set(re.findall(r"'([^']+)'", m.group(1)))
 
     # Cihaz tarafinin GERCEKTEN gonderdigi turler — kaynaktan okunur, elle yazilmaz.
-    jeton_py = (_KOK / "apps" / "backend" / "servers" / "jeton.py").read_text(encoding="utf-8", errors="replace")
+    jeton_py = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "jeton.py").read_text(
+        encoding="utf-8", errors="replace"
+    )
     gonderilen = set(re.findall(r'tur\s*=\s*"([a-z_]+)"', jeton_py))
-    assert gonderilen, "apps/backend/servers/jeton.py icinde tur= gonderimi bulunamadi (test kor kalmis)"
+    assert gonderilen, (
+        "backend/server/src/pemf_backend/security/jeton.py icinde tur= gonderimi bulunamadi (test kor kalmis)"
+    )
 
     eksik = gonderilen - izinli
     assert not eksik, (

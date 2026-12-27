@@ -56,7 +56,9 @@ def kart(monkeypatch):
         return k
 
     monkeypatch.setattr(serial, "Serial", _ac)
-    monkeypatch.setattr("utils.stm32_uart.portlari_listele", lambda: [])  # gerçek COM numaralandırması YOK
+    monkeypatch.setattr(
+        "pemf_backend.device.stm32_uart.portlari_listele", lambda: []
+    )  # gerçek COM numaralandırması YOK
     return durum
 
 
@@ -73,9 +75,9 @@ def betik():
 
 
 def test_KRITIK_arac_yoklama_sayisi_RED_ESIGININ_uc_kati_ve_PENCERE_yeter():
-    from utils import stm32_kimlik as sk
-    from utils import stm32_transport as st
-    from utils import stm32_uart as su
+    from pemf_backend.device import stm32_kimlik as sk
+    from pemf_backend.device import stm32_transport as st
+    from pemf_backend.device import stm32_uart as su
 
     assert sk.PAKET_RED_CRC_ESIGI == RED_ESIGI_ASGARI, "red eşiği değişti — kapıyı ve kart davranışını yeniden ölç"
     assert su.ARAC_DOGRULAMA_YOKLAMA_SAYISI >= YOKLAMA_ASGARI, (
@@ -88,7 +90,7 @@ def test_KRITIK_arac_yoklama_sayisi_RED_ESIGININ_uc_kati_ve_PENCERE_yeter():
 def test_KRITIK_backend_el_sikisma_penceresi_UZAMAZ_Y8():
     """Ö.4-Y8: backend el sıkışması pencere bitmeden dönmez → yeniden bağlanmada ACİL DURDUR'un porta ilk yazımı en çok bu kadar gecikir.
     T-a ilk denemesi pencereyi 4,2 sn'ye çıkarınca TD3 / T2D-1 kapısında yanıtsız kartta E-stop STOP'u porta yazılamadı."""
-    from utils import stm32_transport as st
+    from pemf_backend.device import stm32_transport as st
 
     assert st.DOGRULAMA_SURESI_SN <= PENCERE_AZAMI_SN, st.DOGRULAMA_SURESI_SN
     assert st.DOGRULAMA_YOKLAMA_SAYISI <= RED_ESIGI_ASGARI, (
@@ -98,9 +100,9 @@ def test_KRITIK_backend_el_sikisma_penceresi_UZAMAZ_Y8():
 
 def test_KRITIK_kart_dogrula_KAYIPLI_NACKte_eski_karti_REDDEDER(kart):
     """Servis araçlarının ortak doğrulaması (`stm32_uart.kart_dogrula`: kimlik betiği + `stm_yak` yakma sonrası)."""
-    from utils.stm32_kimlik import satirlardan_karar
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
-    from utils.stm32_uart import kart_dogrula
+    from pemf_backend.device.stm32_kimlik import satirlardan_karar
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_uart import kart_dogrula
 
     kart["tur"] = "eski"
     satirlar, ozet = kart_dogrula("COM_TA", 0.2)
@@ -110,7 +112,7 @@ def test_KRITIK_kart_dogrula_KAYIPLI_NACKte_eski_karti_REDDEDER(kart):
 
 
 def test_KARSIT_kart_dogrula_yeni_kart_ILK_yoklamada_kabul_fazladan_yoklama_YOK(kart):
-    from utils.stm32_uart import kart_dogrula
+    from pemf_backend.device.stm32_uart import kart_dogrula
 
     kart["tur"] = "yeni"
     _satirlar, ozet = kart_dogrula("COM_TA", 0.2)
@@ -159,7 +161,7 @@ class _Flash:
 
 @pytest.fixture
 def yakma(monkeypatch, tmp_path):
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     flash = _Flash(b"ONCEKI-FW-" * 16)
     monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_cli.exe"))
@@ -215,7 +217,7 @@ def _cli(argv):
 def test_KRITIK_KURTARMA_kipi_eski_imaji_yazar_ve_GERI_ALMAZ(yakma, kart, tmp_path, monkeypatch, capsys):
     """Prosedür "Elle kurtarma": `stm_yak.py --bin saha_yedek_1.bin` → eski (120 B) imaj uyumsuz sayılıp otomatik GERİ DÖNÜLÜRSE kurtarma
     kendini bozar. `--kurtarma` kipi: ön kontrol + yaz + bağımsız geri okuma + kart konuştu = TAMAM; uyum hükmü yalnız raporlanır."""
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     _sy, _ikili, flash = yakma
     monkeypatch.setattr(sy, "seans_ve_bobin_kontrolu", lambda _b: (True, "test: backend kapalı"))
@@ -233,7 +235,7 @@ def test_KRITIK_KURTARMA_kipi_eski_imaji_yazar_ve_GERI_ALMAZ(yakma, kart, tmp_pa
 
 
 def test_KRITIK_KURTARMA_sha_TUTMAZSA_yazmaz(yakma, kart, tmp_path, monkeypatch, capsys):
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     _sy, _ikili, flash = yakma
     monkeypatch.setattr(sy, "seans_ve_bobin_kontrolu", lambda _b: (True, "test: backend kapalı"))

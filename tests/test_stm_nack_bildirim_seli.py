@@ -31,7 +31,7 @@ from __future__ import annotations
 import time
 
 import pytest
-from servers import api_server as _api
+from pemf_backend.api import api_server as _api
 
 
 @pytest.fixture(autouse=True)

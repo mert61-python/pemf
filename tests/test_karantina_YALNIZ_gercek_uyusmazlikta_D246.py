@@ -64,8 +64,8 @@ def _sifreli_db_kur(mod, yol: Path, anahtar: str) -> None:
 
 def _tedavi_anahtarli(monkeypatch):
     """Gerçek sqlcipher3 + birincil anahtar K (SecretsManager yerine; legacy boş)."""
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
@@ -170,8 +170,8 @@ def test_KRITIK_WAL_sonrasi_sifreli_baglanti_ACILAMAZSA_fail_closed_DUZ_METIN_yo
 
 def test_KARSIT_sifresiz_kurulumda_WAL_dususu_DELETE_kipine_gecer(tmp_path, monkeypatch):
     """Şifreleme KAPALI kurulumda eski davranış korunur: WAL ayarlanamazsa düz bağlantı DELETE kipiyle sürer."""
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -217,7 +217,7 @@ def test_KARSIT_sifresiz_kurulumda_WAL_dususu_DELETE_kipine_gecer(tmp_path, monk
 def test_KRITIK_binding_YOKKEN_sifreli_hasta_DB_KARANTINAYA_alinmaz_fail_closed(baglayici, tmp_path, monkeypatch):
     """Anahtar var, sqlcipher3 binding YOK, bayrak 0: düz bağlantı şifreli dosyayı açamaz — bu UYUŞMAZLIK değildir.
     MUTASYON: karar koşulunu yeniden `self._cipher_key`e döndürmek → KIRMIZI."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -269,7 +269,7 @@ def test_KRITIK_kismi_karantina_GERI_ALINIR_ana_dosya_YERINDE(baglayici, tmp_pat
     """Ana dosya karantinaya taşındıktan sonra `-wal` taşınamazsa ana dosya GERİ konur (WAL'i ondan ayırmak sonraki
     açılışta BOŞ DB kurdururdu). `-wal`in yarım kopyası SİLİNMEZ, adıyla loglanır (özgünü yerinde).
     MUTASYON: geri alma dalını silmek → KIRMIZI."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -298,7 +298,7 @@ def test_KRITIK_kismi_karantina_UCUNCU_dosyada_duserse_ONCEKI_IKISI_de_GERI_ALIN
     İKİNCİ dosyada (`-wal`) düşüyor — geri alınacak tek dosya var; yalnız SON taşınanı geri koyan mutant 52 kapıda YEŞİLDİ
     (ölçüldü). Üçüncü dosyada (`-shm`) düşünce o mutant ana DB'yi karantinada bırakır, `-wal`'ı ana DB'siz yerine koyar →
     sonraki açılış BOŞ DB kurar (B-3.53'ün kendisi) ve günlük "geri alındı" der."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -321,7 +321,7 @@ def test_KRITIK_kismi_karantina_UCUNCU_dosyada_duserse_ONCEKI_IKISI_de_GERI_ALIN
 
 def test_KRITIK_kismi_karantina_geri_ALINAMAZSA_kurtarma_yonergesi_LOGLANIR(baglayici, tmp_path, monkeypatch, caplog):
     """Geri taşıma da düşerse operatöre hangi dosyanın nerede olduğu ve ne yapılacağı söylenir."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -338,7 +338,7 @@ def test_KRITIK_kismi_karantina_geri_ALINAMAZSA_kurtarma_yonergesi_LOGLANIR(bagl
 
 
 def test_KARSIT_tum_dosyalar_tasinirsa_karantina_ESKISI_GIBI(baglayici, tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

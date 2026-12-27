@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `servers/firmware_manager._firmware_uygula` — Y80 kaydı (`son_yakma.json`) YAZILAMAZSA (DAVRANIŞ iddiası):
+"""KP-3 C · `update/firmware_manager._firmware_uygula` — Y80 kaydı (`son_yakma.json`) YAZILAMAZSA (DAVRANIŞ iddiası):
 açılış denetimi DÜŞMEZ, sonuç yine dürüst ("yakıldı ama kart hedef sürümü bildirmedi", uygulanmadı), günlüğe "aynı ikili sonraki açılışta
 yeniden denenebilir" yazılır ve kayıt dosyası oluşmaz. ⚠️ Ürün kodu (firmware yakma) DEĞİŞMEDİ; yalnız test.
 
@@ -51,10 +51,10 @@ class _SahteKart:
 
 @pytest.fixture()
 def ortam(monkeypatch, tmp_path):
-    import servers.update_manager as um
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
+    import pemf_backend.update.update_manager as um
 
-    fm = importlib.reload(importlib.import_module("servers.firmware_manager"))
+    fm = importlib.reload(importlib.import_module("pemf_backend.update.firmware_manager"))
     monkeypatch.setattr(um, "get_current_version", lambda: "1.9.51")
     kart = _SahteKart()
     monkeypatch.setattr(sy, "_kos", kart.kos)
@@ -89,9 +89,9 @@ def ortam(monkeypatch, tmp_path):
         # Kart yakmadan sonra da 2.3 bildirir → hedefe ulaşılmadı → Y80 kaydı yazılmaya çalışılır.
         return sy.BannerKaynagi(isaret=lambda: 1, bekle=lambda isaret, sure: BANNER.format("2.3"))
 
-    veri_koku = Path(__import__("utils.path_utils", fromlist=["x"]).get_app_data_directory())
+    veri_koku = Path(__import__("pemf_backend.common.path_utils", fromlist=["x"]).get_app_data_directory())
     yield SimpleNamespace(fm=fm, kart=kart, banner=banner_kaynagi, kok=veri_koku / "firmware_yedek")
-    importlib.reload(importlib.import_module("servers.firmware_manager"))
+    importlib.reload(importlib.import_module("pemf_backend.update.firmware_manager"))
 
 
 def test_y80_kaydi_yazilamazsa_acilis_dusmez_sonuc_durust_gunluk_soyler(ortam, monkeypatch, caplog):

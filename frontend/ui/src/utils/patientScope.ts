@@ -50,7 +50,7 @@ export const eklemeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.ekleme
 /**
  * Y113 — CİHAZIN KİMLİK VERİTABANI OKUNAMIYOR (auth DB: kilit, dosya yok, bozuk, erişim izni). Kapılar KAPALI kalır; ama
  * kimliksiz istem "operatörünüzü seçin" DEMEZ — operatör listesi de okunamıyor, seçmek imkânsız; operatör yanlış eyleme
- * yönlendiriliyordu. Metin arızayı ve çareyi söyler. Arka uç ikizi: apps/backend/servers/auth.py `KIMLIK_DB_OKUNAMIYOR`
+ * yönlendiriliyordu. Metin arızayı ve çareyi söyler. Arka uç ikizi: backend/server/src/pemf_backend/security/auth.py `KIMLIK_DB_OKUNAMIYOR`
  * (`/api/operators` 503 ve 428 iletileri bu ÖN EKLE başlar — `OperatorContext` onu tanır).
  */
 export const KIMLIK_DB_ARIZA_ONEKI = "Cihazın kimlik veritabanı okunamıyor";
@@ -137,7 +137,7 @@ export function deleteScope(
  * "Tüm Klinik → Tümünü Seç → Sil" başka hekimlerin hasta ve SEANS kayıtlarını siliyor, araştırma profili kendisine
  * kapatılan "Tümünü Sil"i böyle dolanıyordu (DENETIM-06 B-6.26, İG-6.4).
  *
- * KURAL (sahip kararı Y349 · 2026-11-28 — Y92 / Y104'ün yerine; backend `servers/silme_yetkisi.py` AYNI kuralı jetondan uygular):
+ * KURAL (sahip kararı Y349 · 2026-11-28 — Y92 / Y104'ün yerine; backend `security/silme_yetkisi.py` AYNI kuralı jetondan uygular):
  *   * Kimlik yoksa → HİÇBİR kayıt (istek gitmez).
  *   * Cihazda kayıtlı operatör VARSA → cihaz DIŞINDAN (telefon / LAN / tünel: `cihazEkrani` false ya da verilmemiş) YALNIZ aktif
  *     operatörün kendi kaydı; BAŞKA hekimin kaydı ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından (`cihazEkrani` true —

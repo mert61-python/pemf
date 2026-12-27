@@ -37,8 +37,8 @@ def _say(yol, igneler) -> dict:
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -59,7 +59,7 @@ def _denetim_noktasi(*dbs):
 
 def test_KRITIK_anonimlestirme_sonrasi_ad_tedavi_ve_hasta_DB_DOSYASINDA_yok(o):
     """MUTASYON: tur sonundaki denetim noktası kaldırılır → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     pid = pdb.add_patient({"name": AD, "owner": SAHIP, "owner_email": EPOSTA})

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """K-6 · KATALOG PAKETE GİRER (T14) — her yüzeyin kataloğu sevk edilen pakette, çalışma anında DİSKTEN / AĞDAN aranmadan bulunur.
 
-  * Sunucu: PyInstaller `datas` (`apps/backend/i18n` → `_internal/i18n`, AST) + app katmanı kökü (`make_base_zip.APP_ROOTS`, AST) +
+  * Sunucu: PyInstaller `datas` (`backend/server/src/pemf_backend/i18n` → `_internal/i18n`, AST) + app katmanı kökü (`make_base_zip.APP_ROOTS`, AST) +
     `ceviri.katalog_dizini()` donmuş dalı ÖNCE (`sys._MEIPASS/i18n`).
   * Launcher: `core/src/dil.rs` iki kataloğu `include_str!` ile İKİLİYE gömer; arayüz kataloğu `ui/i18n_katalog.js` (frontendDist `./ui`
     içinde, `index.html` onu modül betiğinden ÖNCE eşzamanlı yükler) ve katalogla AYNI.
@@ -39,8 +39,8 @@ def test_K6_sunucu_spec_datas_ve_app_katmani():
         and isinstance(n.args[0], ast.Tuple)
         and len(n.args[0].elts) == 2
     }
-    # C0 (PLAN-C §b C0-2): hedef tek tablodan (`utils/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
-    from utils import paket_yollari
+    # C0 (PLAN-C §b C0-2): hedef tek tablodan (`common/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
+    from pemf_backend.common import paket_yollari
 
     assert paket_yollari.I18N == "i18n"
     assert ("_i18n_dir", "'i18n'") in eklenen or ("_i18n_dir", "_ps.PY.I18N") in eklenen
@@ -54,7 +54,7 @@ def test_K6_sunucu_spec_datas_ve_app_katmani():
 
 
 def test_K6_sunucu_donmus_dal_once():
-    src = (KOK / "apps/backend/utils/ceviri.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/server/src/pemf_backend/common/ceviri.py").read_text(encoding="utf-8")
     govde = src[src.index("def katalog_dizini") : src.index("def _duzlestir")]
     assert govde.index('getattr(sys, "frozen", False)') < govde.index("Path(__file__)"), (
         "donmuş dal yukarı yürüyen yoldan ÖNCE değil"

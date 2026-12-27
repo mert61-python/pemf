@@ -22,8 +22,8 @@ HEKIM = "dr.f214@klinik.vet"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -74,7 +74,7 @@ def _adli(tdb, ad) -> dict:
 
 def test_KRITIK_yalniz_ADLA_acilmis_seans_ve_kimliksiz_ayna_ANONIMLESIR_hekim_KALIR(o):
     """MUTASYON: kimliksiz ayna / seans kolu silinir → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     ad = "Işıl Kimliksiz-F214"
@@ -99,7 +99,7 @@ def test_KRITIK_yalniz_ADLA_acilmis_seans_ve_kimliksiz_ayna_ANONIMLESIR_hekim_KA
 
 def test_KRITIK_hastaya_HIC_baglanmamis_seans_ANONIMLESIR(o):
     """`upsert_patient` düşerse (`_pid=None`) seans `patient_id` NULL kalır, `patient_name` adı taşır."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     ad = "Boncuk Bagsiz-F214"
@@ -116,7 +116,7 @@ def test_KRITIK_hastaya_HIC_baglanmamis_seans_ANONIMLESIR(o):
 
 def test_KARSIT_ayni_adli_AKTIF_hasta_varken_kimliksiz_seans_DOKUNULMAZ(o):
     """Ad belirsiz (aynı adlı AKTİF hasta var) → kimliksiz seans kimin olduğu bilinemez, dokunulmaz (Y125 kuralı)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     ad = "Pamuk Belirsiz-F214"

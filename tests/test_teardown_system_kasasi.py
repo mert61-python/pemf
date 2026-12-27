@@ -3,7 +3,7 @@
 """SYSTEM (LocalSystem) KİMLİK KASASI TEARDOWN'DA TEMİZLENİR — denetim 2026-09-06.
 
 Ölçülen durum: backend servisi (PemfBackend, NSSM) LocalSystem olarak koşar;
-eski sürümlerin anahtar yolu (D2.45 öncesi `sqlcipher_util` / `pemf_gui.config` eski dalları)
+eski sürümlerin anahtar yolu (D2.45 öncesi `sqlcipher_util` / `pemf_backend.config` eski dalları)
 `keyring.set_password("PEMF_GUI", "<ad>", ...)` yazıyordu ve python-keyring'in Windows arka ucu bunu SYSTEM hesabının
 Credential Manager kasasına "<ad>@PEMF_GUI" hedefiyle koyar. Bugün anahtarlar `pemf_secrets.json`dadır (D6.09; üretim
 kodunda kasaya yazım YOK); kasadaki kayıt eski kurulumların artığıdır ve tam temizlikte yine silinmelidir.

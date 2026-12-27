@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/ai_router.py · sözleşmeler: içe aktarmada depo kökü sys.path'e eklenir; seans döngüsünde
+"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: içe aktarmada depo kökü sys.path'e eklenir; seans döngüsünde
 hedef-kaybı STOP'u hata verirse döngü ölmez; `/frame` aktif-seans denetimi hata verirse bobin SÜRÜLMEZ (fail-closed).
 
 - İçe aktarma: depo kökü (`kaynak_kokunu_bul`) `sys.path`te YOKSA listenin BAŞINA eklenir; varsa ikinci kez eklenmez. Modül
-  gövdesi aynı dosya yolundan AYRI bir ad altında (ikiz) yürütülür — gerçek `servers.ai_router` girdisine dokunulmaz.
+  gövdesi aynı dosya yolundan AYRI bir ad altında (ikiz) yürütülür — gerçek `pemf_backend.api.ai_router` girdisine dokunulmaz.
 - Seans döngüsü: hedef her turda kayıp (lokalizasyon hatası); 3. ve 4. turdaki STOP'ta donanım çekirdeği okunamaz (STOP
   yardımcısı yükselir) → hata KENDİ dalında yutulur ("hedef-kayip STOP hatasi"), tur hatası sayılmaz, döngü sürer; hiçbir
   bobin START almaz; kapanışta STM stop_all yine gider, seans pasife alınır, kamera bırakılır.
@@ -24,7 +24,7 @@ import types
 
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 
@@ -132,8 +132,8 @@ def test_seans_dongusu_hedef_kaybi_STOP_HATASI_kendi_dalinda_yutulur_dongu_SURER
     """4 tur, hedef her turda kayıp; 3. ve 4. turda STOP yardımcısı (donanım çekirdeği okunamaz) yükselir → her biri
     "AI Pro: hedef-kayip STOP hatasi" (RuntimeError) olarak yutulur, "AI Loop iteration error" YOK; 4 tur tamamlanır
     (uyku 4×); hiçbir bobin START almaz; kapanışta stop_all 1×, seans pasif, kamera bırakılır, bayrak iner."""
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     hw = _CekirdegiKirikDonanim()
     monkeypatch.setattr(dns.api.state, "hardware", hw)

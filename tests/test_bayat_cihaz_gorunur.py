@@ -31,7 +31,7 @@ import pytest
 from pemf_testkit import kok
 
 _KOK = kok()
-_KURULUM_SQL = _KOK / "apps" / "backend" / "database" / "supabase_devices.sql"
+_KURULUM_SQL = _KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_devices.sql"
 _CANLI_SQL = _KOK / "infra" / "supabase" / "resolve_device_bayat_gorunur.sql"
 _ISTEMCI_TS = _KOK / "frontend" / "ui" / "src" / "services" / "deviceRegistry.ts"
 
@@ -138,8 +138,8 @@ def test_KARSIT_KANIT_pencere_SINIRSIZ_degil():
 def test_KRITIK_canliya_uygulanacak_SQL_dosyasi_VAR_ve_IMZASI_AYNI():
     """Kurulum betiği yalnız YENİ kurulumları düzeltir; sahadaki proje elle güncellenmeli.
 
-    ⚠️ `apps/backend/database/supabase_devices.sql` v2 kuruluyken TEKRAR ÇALIŞTIRILAMAZ (sırsız aşırı-yükler
-    geri gelir; bkz. `apps/backend/database/README.md` uyarısı). Bu yüzden ayrı, YALNIZ `resolve_device`e
+    ⚠️ `backend/server/src/pemf_backend/database/supabase_devices.sql` v2 kuruluyken TEKRAR ÇALIŞTIRILAMAZ (sırsız aşırı-yükler
+    geri gelir; bkz. `backend/server/src/pemf_backend/database/README.md` uyarısı). Bu yüzden ayrı, YALNIZ `resolve_device`e
     dokunan bir dosya gerekiyor."""
     assert _CANLI_SQL.is_file(), (
         "infra/supabase/resolve_device_bayat_gorunur.sql YOK -> sahadaki canli projede pencere 5 dk "
@@ -164,7 +164,7 @@ def test_KRITIK_canliya_uygulanacak_SQL_dosyasi_VAR_ve_IMZASI_AYNI():
 
     # ⚠️ GERİLEME KAPISI: bu dosya `upsert_device`e DOKUNMAMALI. Ona dokunursa v2'nin bcrypt'li
     # imzasının yanına sırsız v1 aşırı-yüklemesi geri gelir ve anon'a yeniden grant edilir —
-    # `apps/backend/database/README.md`de yazılı olan tam o tuzak.
+    # `backend/server/src/pemf_backend/database/README.md`de yazılı olan tam o tuzak.
     assert "upsert_device" not in low, (
         "dosya `upsert_device`e dokunuyor -> v2 bcrypt modeli bozulur (sirsiz asiri-yuk geri gelir)"
     )
@@ -175,9 +175,11 @@ def test_canli_SQL_adimi_BELGELENMIS():
 
     (2026-08-04 denetiminin dersi: `infra/supabase/` dosyaları README'de listelenmediği için hiç
     denetlenmemişti.)"""
-    readme = (_KOK / "apps" / "backend" / "database" / "README.md").read_text(encoding="utf-8")
+    readme = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "README.md").read_text(
+        encoding="utf-8"
+    )
     assert "resolve_device_bayat_gorunur.sql" in readme, (
-        "elle uygulanacak SQL adimi apps/backend/database/README.md'de YOK -> sahibi calistirmayi bilemez"
+        "elle uygulanacak SQL adimi backend/server/src/pemf_backend/database/README.md'de YOK -> sahibi calistirmayi bilemez"
     )
 
 

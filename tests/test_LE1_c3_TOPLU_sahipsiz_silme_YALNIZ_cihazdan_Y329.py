@@ -29,7 +29,7 @@ from pemf_testkit.ortak.silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104 import
 @TURLER
 @pytest.mark.parametrize("yer", ["lan", "tunel"])
 def test_KRITIK_c3_sahipsiz_TOPLU_silme_telefondan_ve_tunelden_403_hicbiri_silinmez(o, monkeypatch, t, yer):
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _iki_hekim(o)
     if yer == "tunel":

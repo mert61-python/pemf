@@ -40,8 +40,8 @@ class _KartCore(_KayitciCore):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as api
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import estop_mandali
 
     estop_mandali.sifirla("gi3-b3")
     monkeypatch.setattr(api, "_push_notification", lambda *a, **k: None)
@@ -98,7 +98,7 @@ def test_KARSIT_GI2B3_yalniz_REDDEDILEN_bobin_hata_oteki_SUCCESS(ortam):
 
 def test_KARSIT_GI2B3_STOP_ve_0Hz_kart_yanitini_BEKLEMEZ(ortam, monkeypatch):
     """Ö.4-Y8: STOP (gövde start=False) ve bobin başına 0 Hz DURDURMA kart yanıtını beklemez; satırlar eski anlamıyla."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     c, hc, _kosu = ortam
     bekleme: list = []

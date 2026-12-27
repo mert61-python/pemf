@@ -33,7 +33,7 @@ from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 _DOSYA = "estop_mandali.json"
 _UC = "/api/hardware/kapanis_durdur"
 
@@ -45,8 +45,8 @@ sys.path.remove({testkit!r})
 import json
 sys.path[:0] = [{kok!r}, {backend!r}]
 from types import SimpleNamespace
-import backend_service
-from utils import estop_mandali
+import pemf_backend.backend_service as backend_service
+from pemf_backend.device import estop_mandali
 backend_service._wire_api_server(SimpleNamespace(app_data_dir={veri!r}))
 print("SONUC=" + json.dumps({{"durum": estop_mandali.durum(), "ag": list(_ag.ENGELLENEN)}}))
 """
@@ -55,7 +55,8 @@ print("SONUC=" + json.dumps({{"durum": estop_mandali.durum(), "ag": list(_ag.ENG
 def _yeniden_baslat(veri: Path, tmp_path: Path) -> dict:
     betik = tmp_path / "yeniden_baslat.py"
     betik.write_text(
-        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), veri=str(veri)), encoding="utf-8"
+        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent), veri=str(veri)),
+        encoding="utf-8",
     )
     r = kostur([str(betik)], cwd=tmp_path, env=yalitik_ortam(tmp_path / "ev"), sure=180)
     satir = [s for s in r.stdout.splitlines() if s.startswith("SONUC=")]
@@ -76,8 +77,8 @@ def _bekle(kosul, sure=3.0) -> bool:
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import estop_mandali
 
     olaylar: list = []
     calisan = {"bobin": False}

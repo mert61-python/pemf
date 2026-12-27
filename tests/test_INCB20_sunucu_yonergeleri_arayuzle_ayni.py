@@ -27,7 +27,7 @@ def _arayuz(dil: str) -> dict:
 
 
 def _kapi(dil: str) -> dict:
-    return _yukle("apps", "backend", "i18n", f"{dil}.json")["ai"]["pemf"]["kapi"]
+    return _yukle("backend", "server", "src", "pemf_backend", "i18n", f"{dil}.json")["ai"]["pemf"]["kapi"]
 
 
 def test_kamera_oynamis_iletisi_panelin_dugmesini_soyler():

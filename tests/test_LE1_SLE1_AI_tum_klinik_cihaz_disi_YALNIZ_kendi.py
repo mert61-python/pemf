@@ -28,7 +28,7 @@ from pemf_testkit.ortak.ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112 import (
 
 @pytest.mark.parametrize("yer", ["lan", "tunel"])
 def test_KRITIK_SLE1_cihaz_DISINDAN_tum_klinik_YALNIZ_kendi_sahipsiz_ve_baskasininki_KALIR(o, monkeypatch, yer):
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _iki_hekim(o)
     _tohum(o)

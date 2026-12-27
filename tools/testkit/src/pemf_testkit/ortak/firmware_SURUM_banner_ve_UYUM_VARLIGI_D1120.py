@@ -43,7 +43,7 @@ def saha_banneri() -> str:
     soy = c_soy(MAIN_C.read_text(encoding="utf-8"))
     m = re.search(r'"(-> STM_READY: DDS v[^"]*)"', soy)
     assert m, "main.c'de (yorum dışı) STM_READY biçim dizesi yok"
-    from utils.stm32_transport import STM_PAKET_BOYU, STM_PROTOKOL_REV
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOYU, STM_PROTOKOL_REV
 
     bicim = m.group(1).replace("\\r\\n", "")
     degerler: tuple = (7, "KARMA", 0x60, STM_PROTOKOL_REV, STM_PAKET_BOYU)

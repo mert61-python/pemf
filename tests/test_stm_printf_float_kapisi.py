@@ -191,7 +191,7 @@ def _cozumle(satir: str):
     KOPARIRDI (desen değişir, test eski kopyayla yeşil kalır). Üretimdeki nesnenin
     kendisi bağlanır.
     """
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     class _Sahte:
         STM_COIL_COUNT = 7

@@ -36,7 +36,7 @@ Two problem tiers are reported:
 Guarded boundaries into Qt-tainted modules are listed separately as SAFE, for
 transparency (e.g. opt-in legacy services behind try/except).
 
-Startup roots default to `backend_service` + `servers.api_server` because
+Startup roots default to `backend_service` + `pemf_backend.api.api_server` because
 backend_service.main() imports api_server unconditionally at startup.
 
   3. EXE EXCLUDE RISK -- a reachable module OPENLY imports a module that the
@@ -77,17 +77,17 @@ _TRY_DUGUMLERI = (ast.Try, *((ast.TryStar,) if hasattr(ast, "TryStar") else ()))
 # ⚠️ D4.28 (B-10.93): spec'in EXE'den CIKARDIGI moduller TEK KAYNAKTAN, spec'in `Analysis(excludes=[...])`
 # listesinden okunur (`spec_excludes`). Eskiden burada elle tutulan {windows, pemf_gui, styles, threads}
 # spec'ten ayrismisti: spec tkinter + mpl Qt backend'lerini cikariyor, pemf_gui'yi CIKARMIYOR
-# (pemf_gui.config headless'te canli). Headless zincir cikarilan bir modulu ACIK import ederse donmus EXE
+# (pemf_backend.config headless'te canli). Headless zincir cikarilan bir modulu ACIK import ederse donmus EXE
 # ModuleNotFoundError verir -> guard KIRMIZI (eskiden yalniz yazdiriliyordu, cikis 0 kaliyordu).
 SPEC_GORELI = Path("tools") / "build" / "PEMF_Backend_onedir.spec"
 ROOT = Path(__file__).resolve().parents[2]  # guii/
-DEFAULT_ROOTS = ["backend_service", "servers.api_server"]
+DEFAULT_ROOTS = ["pemf_backend.backend_service", "pemf_backend.api.api_server"]
 
 
-#: Import KOKLERI. `apps/backend` 2026-09-18'de (F4) eklendi; giris noktalari da
-#: 2026-09-19'da (F-E) oraya tasindi. Import ADLARI degismedi (`servers.api_server`),
+#: Import KOKLERI. `backend/server/src/pemf_backend` 2026-09-18'de (F4) eklendi; giris noktalari da
+#: 2026-09-19'da (F-E) oraya tasindi. Import ADLARI degismedi (`pemf_backend.api.api_server`),
 #: degisen yalniz DISK yolu — bu yuzden iki kok de aranir.
-IMPORT_KOKLERI = [ROOT, ROOT / "apps" / "backend"]
+IMPORT_KOKLERI = [ROOT, ROOT / "backend" / "server" / "src"]
 
 
 def module_to_path(modname: str):
@@ -303,7 +303,7 @@ def main(argv):
     roots = argv[1:] or DEFAULT_ROOTS
     # ⚠️ SESSIZ KAPSAM KAYBI (2026-09-19'da olculdu): burada eskiden
     #     roots = [r for r in roots if module_to_path(r) is not None]
-    # vardi. F4'te `servers/` -> `apps/backend/servers/` tasininca o kok
+    # vardi. F4'te `servers/` -> `backend/server/src/pemf_backend/` tasininca o kok
     # COZULEMEDI ve SESSIZCE listeden dustu; guard iki kokten BIRIYLE yesil
     # kalmaya devam etti. Kapsam yarilandi ve hicbir yerde uyari cikmadi.
     # Artik cozulemeyen kok HATADIR: yarim kapsamli yesil, kirmizidan tehlikelidir.

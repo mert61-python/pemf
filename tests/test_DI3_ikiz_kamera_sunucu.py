@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""DI3 (istem 98 · Y436 "ayarla açılan") — dijital ikize CANLI KABİN KAMERASI: sunucu (`servers/ikiz_kamera.py` + `utils/kabin_kamerasi.py`).
+"""DI3 (istem 98 · Y436 "ayarla açılan") — dijital ikize CANLI KABİN KAMERASI: sunucu (`field/ikiz_kamera.py` + `cabin/kabin_kamerasi.py`).
 
 SÖZLEŞME (sözleşme v2 §9 `pemf.ikiz.kamera`, plan §3):
   * Uçlar KİMLİKLİ: `/api/ikiz/kamera/{baslat,kare,durdur}` — uzak anahtarsız / eşleştirilmemiş LAN 401, kimlik katmanı yüklenemezken 503
@@ -59,7 +59,7 @@ def kal():
     return k
 
 
-# ═════════════════════════════════ 1. canlı oturum tüketicileri + paylaşım yuvası (utils.kabin_kamerasi) ═════════════════════════
+# ═════════════════════════════════ 1. canlı oturum tüketicileri + paylaşım yuvası (pemf_backend.cabin.kabin_kamerasi) ═════════════════════════
 def test_KRITIK_DI3_ikiz_YALNIZ_kendi_actigi_oturumu_kapatir_ONIZLEMEninkine_dokunmaz(kk):
     kam = kk.kam
     kk.canli_birak("ikiz")  # oturum yok → sessiz
@@ -124,7 +124,7 @@ def test_KRITIK_DI3_paylasim_yuvasi_YALNIZ_ikiz_isterken_dolar_bayatlar_ve_bosal
     assert kk._paylasilan is None, "ikiz artık istemiyor — eski kare bellekte kaldı"
 
 
-# ═════════════════════════════════ 2. kare kodlama + düzeltme + poz (servers.ikiz_kamera.ikiz_karesi) ═══════════════════════════
+# ═════════════════════════════════ 2. kare kodlama + düzeltme + poz (pemf_backend.field.ikiz_kamera.ikiz_karesi) ═══════════════════════════
 def _coz(govde):
     ham = base64.b64decode(govde["kare"]["veri"])
     assert ham[:2] == b"\xff\xd8", "JPEG değil"
@@ -214,7 +214,8 @@ def test_DI3_ileti_SINIRI_kalite_dusurulur_sigmazsa_HATA_kodlama_hatasi_HATA(ik,
 def test_DI3_kamera_kalibrasyonu_VERI_KOKUNDEN_yoksa_None(monkeypatch, tmp_path):
     import shutil
 
-    from servers import ai_pro_hedef, ikiz_kamera
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.field import ikiz_kamera
 
     monkeypatch.setattr(ai_pro_hedef, "duzlem_veri_koku", lambda: tmp_path)
     assert ikiz_kamera._kamera_kalibrasyonu() is None
@@ -225,7 +226,7 @@ def test_DI3_kamera_kalibrasyonu_VERI_KOKUNDEN_yoksa_None(monkeypatch, tmp_path)
 
 @pytest.fixture
 def kimlikli(monkeypatch, api):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth, "_token", DOGRU)
@@ -247,7 +248,7 @@ def test_KRITIK_DI3_kamera_uclari_KIMLIK_ister_FAIL_CLOSED_503(api, kimlikli, kk
         assert getattr(uzak, yontem)(yol, headers=dict(TUNEL, **{"X-API-Key": DOGRU}), **govde).status_code == 200, yol
     assert kk.kam.acilan == [0], "kimliksiz istek kamera açtı"
     monkeypatch.setattr(api, "_RL_REMOTE_MAX", 0)
-    monkeypatch.setitem(sys.modules, "servers.auth", None)  # kimlik katmanı yüklenemiyor
+    monkeypatch.setitem(sys.modules, "pemf_backend.security.auth", None)  # kimlik katmanı yüklenemiyor
     for yontem, yol in UCLAR:
         assert getattr(lan, yontem)(yol).status_code == 503, yol
 
@@ -299,7 +300,7 @@ def test_DI3_baslat_SECIMSIZ_MESGUL_ACILAMAZ_ve_beklenmeyen_hata_durumlari(api, 
 
 
 def test_KRITIK_DI3_AI_Pro_SURERKEN_kamera_ACILMAZ_kare_YALNIZ_paylasilan_yuvadan(api, kk, ik, monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     c = TestClient(api.app, client=("127.0.0.1", 51451))
     monkeypatch.setattr(air, "_ai_loop_active", True)

@@ -76,12 +76,12 @@ E = {
 
 @pytest.fixture
 def o(temp_app_data, tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)  # ad / sahip AYNEN saklansın (maskeleme opt-in)
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda *a, **k: hdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda *a, **k: hdb)
     kok = tmp_path / "gecmis"
     kok.mkdir()
     g = PDFReportGenerator(app_data_dir=kok)  # DB izolasyonu: gerçek kliniğe dokunma
@@ -111,7 +111,7 @@ def _seans(o, *, hasta=True, sure_sn=4.0, dakika=0, kosular=((5, 7.8, 25.0, 0.0)
 
 def _rapor(o, sidler, dil, tur="seans"):
     """Gerçek rapor yolu → (pdf yolu, derlenen story kopyası)."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     yakalanan: list = []
     gercek = o.g._build_pdf

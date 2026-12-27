@@ -41,7 +41,7 @@ _ffmpeg_gerekir = pytest.mark.skipif(
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 

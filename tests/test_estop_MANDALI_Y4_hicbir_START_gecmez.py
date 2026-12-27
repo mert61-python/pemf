@@ -35,7 +35,7 @@ _SIFIRLA_YOLU = "/api/hardware/estop_mandali/sifirla"
 
 def _mandal_modulu():
     try:
-        from utils import estop_mandali
+        from pemf_backend.device import estop_mandali
     except ImportError:  # önce-kırmızı: modül yok
         return None
     return estop_mandali
@@ -51,10 +51,10 @@ class _SahteAlanKaydi:
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import coil_run_tracker as crt
-    from servers import live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker as crt
 
     from pemf_testkit.ai_pro_aparati import (
         istemci,  # eşzamanlı istek: Selector döngülü istemci (bkz. ISTEMCI_SECENEKLERI)

@@ -5,9 +5,9 @@
 `MDNSService._ip_monitor_loop`un kurulum bloğu bir istisna atarsa `self._running = False; return`
 yapıyordu → `while self._running` döngüsüne HİÇ girilmiyordu. Sonuç İKİ yayıncıyı birden bitiriyor:
 
-  · `apps/backend/utils/zeroconf_singleton.ensure_interfaces_current`ın **TEK** çağrıcısı o döngüdür (depo
+  · `backend/server/src/pemf_backend/network/zeroconf_singleton.ensure_interfaces_current`ın **TEK** çağrıcısı o döngüdür (depo
     geneli ölçüldü) → arayüz/IP değişimi izleme tamamen durur;
-  · `apps/backend/servers/auto_discovery._reregister` **YALNIZCA** o callback listesinden çağrılıyor, yani
+  · `backend/server/src/pemf_backend/network/auto_discovery._reregister` **YALNIZCA** o callback listesinden çağrılıyor, yani
     `_pemfvet`in toparlanma yolu da SESSİZCE ölüyordu. Üstelik o yol bu denetimin kendi eklediği
     düzeltmeydi → iki yayıncı arasında **belgelenmemiş bağımlılık**.
 
@@ -43,9 +43,9 @@ class _SahteZeroconf:
 
 @pytest.fixture()
 def md(monkeypatch):
-    from services import mdns_service
+    from pemf_backend.network import mdns_service
 
-    monkeypatch.setattr("utils.zeroconf_singleton.add_reregister_callback", lambda cb: None)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.add_reregister_callback", lambda cb: None)
     return mdns_service
 
 
@@ -83,9 +83,9 @@ def test_KRITIK_kurulum_hatasi_ARAYUZ_MONITORUNU_OLDURMEZ(md, monkeypatch):
     def _patlat():
         raise RuntimeError("No adapter found for IP address (taklit yaris)")
 
-    monkeypatch.setattr("utils.zeroconf_singleton.get_shared_zeroconf", _patlat)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.get_shared_zeroconf", _patlat)
     monkeypatch.setattr(
-        "utils.zeroconf_singleton.ensure_interfaces_current",
+        "pemf_backend.network.zeroconf_singleton.ensure_interfaces_current",
         lambda: cagrildi.__setitem__("n", cagrildi["n"] + 1),
     )
 
@@ -110,8 +110,8 @@ def test_KRITIK_kurulum_SONRAKI_turda_YENIDEN_DENENIR(md, monkeypatch):
             raise RuntimeError("ilk denemede yaris (taklit)")
         return zc
 
-    monkeypatch.setattr("utils.zeroconf_singleton.get_shared_zeroconf", _bazen_patla)
-    monkeypatch.setattr("utils.zeroconf_singleton.ensure_interfaces_current", lambda: None)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.get_shared_zeroconf", _bazen_patla)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.ensure_interfaces_current", lambda: None)
     monkeypatch.setattr(mdns_service, "_get_local_ip", lambda: "192.168.137.1")
 
     svc = mdns_service.MDNSService(mqtt_port=1883)
@@ -131,8 +131,8 @@ def test_KARSIT_KANIT_kurulum_BASARILIYSA_tekrar_denenmez(md, monkeypatch):
         sayac["n"] += 1
         return zc
 
-    monkeypatch.setattr("utils.zeroconf_singleton.get_shared_zeroconf", _get)
-    monkeypatch.setattr("utils.zeroconf_singleton.ensure_interfaces_current", lambda: None)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.get_shared_zeroconf", _get)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.ensure_interfaces_current", lambda: None)
     monkeypatch.setattr(mdns_service, "_get_local_ip", lambda: "192.168.137.1")
 
     svc = mdns_service.MDNSService(mqtt_port=1883)
@@ -146,9 +146,9 @@ def test_KARSIT_KANIT_stop_dongunun_disina_cikarir(md, monkeypatch):
     """⚠️ Audit P3 kararı: `stop()` sonrası döngü DEVAM ETMEMELİ (sonsuz retry olmasın)."""
     mdns_service = md
     monkeypatch.setattr(
-        "utils.zeroconf_singleton.get_shared_zeroconf", lambda: (_ for _ in ()).throw(RuntimeError("x"))
+        "pemf_backend.network.zeroconf_singleton.get_shared_zeroconf", lambda: (_ for _ in ()).throw(RuntimeError("x"))
     )
-    monkeypatch.setattr("utils.zeroconf_singleton.ensure_interfaces_current", lambda: None)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.ensure_interfaces_current", lambda: None)
 
     svc = mdns_service.MDNSService(mqtt_port=1883)
     svc._running = False  # stop() sonrası

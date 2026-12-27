@@ -50,7 +50,7 @@ def _tablolar(yol: Path) -> set[str]:
 
 
 def test_KRITIK_paket_sablon_TASISA_bile_veri_kokune_KOPYALANMAZ_D234(tmp_path, monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(sys, "_MEIPASS", str(_isaretli_paket(tmp_path / "paket")), raising=False)
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "veri"))
@@ -62,7 +62,7 @@ def test_KRITIK_paket_sablon_TASISA_bile_veri_kokune_KOPYALANMAZ_D234(tmp_path, 
 
 def test_KARSIT_yarim_goc_TOPARLAMASI_initialize_databasede_KALIR_D234(tmp_path, monkeypatch):
     """Kaldırılan yalnız kopyalayıcı: `db` yok + `db.plain.bak` var → açılış düz-metin yedeği GERİ KOYAR (09-13 dersi)."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "veri"))
     kok = path_utils.get_app_data_directory()
@@ -83,8 +83,8 @@ def test_KARSIT_yarim_goc_TOPARLAMASI_initialize_databasede_KALIR_D234(tmp_path,
 
 
 def test_KRITIK_sema_DB_SINIFLARINDAN_tam_silinen_sablonun_her_tablosu_kurulur_D234(tmp_path):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "veri"
     kok.mkdir()
@@ -101,10 +101,10 @@ def test_KRITIK_sema_DB_SINIFLARINDAN_tam_silinen_sablonun_her_tablosu_kurulur_D
 
 def test_KRITIK_sablon_DB_dosyalari_depoda_YOK_ve_paket_belgesi_SAVUNMAZ_D234():
     """Y26: şablonlar depodan silinir (spec'i yeniden yönlendirmek yolu uyandıramaz); paket içeriği tablosu onları listelemez."""
-    # F4 öncesi kök `database/`, F4 sonrası `apps/backend/database/`; `resource_path`in yedek kökü `pemf_gui/`.
+    # F4 öncesi kök `database/`, F4 sonrası `backend/server/src/pemf_backend/database/`.
     kalan = [
         str(p.relative_to(KOK))
-        for d in ("database", "apps/backend/database", "pemf_gui/database")
+        for d in ("database", "backend/server/src/pemf_backend/database")
         for p in (KOK / d).glob("*_template.db")
     ]
     assert not kalan, f"DB şablonları hâlâ depoda: {kalan}"

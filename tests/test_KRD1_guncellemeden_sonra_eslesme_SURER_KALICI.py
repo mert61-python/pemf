@@ -13,7 +13,7 @@ tek yuvanın göçü):
   `machine_data_dir`), betiğin `$HotspotConf` ataması PowerShell sözdizimi ağacından alınıp sahte ProgramData ile DEĞERLENDİRİLİR;
 - güncelleme sonrası açılış (önbellek boş, açılış geçişi `_lan_erisim_gecisi` İKİ kez — güncelleme + sonraki açılış) eşleşmiş telefonun
   anahtarını geçersiz KILMAZ; genel anahtar en çok BİR kez yenilenir (işaret kayıtta kalır).
-GERÇEK: `servers.eslesme` (geçici veri kökü), `servers.auth.check_token`, `backend_service._lan_erisim_gecisi`, uygulama (TestClient).
+GERÇEK: `pemf_backend.security.eslesme` (geçici veri kökü), `pemf_backend.security.auth.check_token`, `backend_service._lan_erisim_gecisi`, uygulama (TestClient).
 Sahte EN ALT: eşleştirme kodu değeri + sır deposu yazımı (gerçek kasa AÇILMAZ).
 """
 
@@ -40,10 +40,11 @@ LAN = ("192.168.137.20", 52001)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, eslesme
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
+    from pemf_backend.security import eslesme
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.delenv("PEMF_API_TOKEN", raising=False)
     monkeypatch.setattr(auth, "_require", True)
@@ -70,7 +71,7 @@ def _liste_degeri(dosya: Path, ad: str) -> list:
 
 
 def test_KRITIK_guncelleme_sonrasi_acilis_ESLESMIS_telefonun_anahtarini_gecersiz_KILMAZ(o):
-    from backend_service import _lan_erisim_gecisi
+    from pemf_backend.backend_service import _lan_erisim_gecisi
 
     r = TestClient(o.api.app, client=LAN).post("/api/auth/exchange", json={"code": KOD, "ad": "Telefon A"})
     assert r.status_code == 200, r.text[:200]
@@ -87,9 +88,9 @@ def test_KRITIK_guncelleme_sonrasi_acilis_ESLESMIS_telefonun_anahtarini_gecersiz
 
 _VERI_TURU = """
 import json, os, sys
-sys.path.insert(0, os.path.join(sys.argv[1], "apps", "backend"))
-from utils import path_utils
-from servers import eslesme
+sys.path.insert(0, os.path.join(sys.argv[1], "backend", "server", "src"))
+from pemf_backend.common import path_utils
+from pemf_backend.security import eslesme
 print(json.dumps({"veri": str(path_utils.get_app_data_directory()), "eslesme": str(eslesme._dosya())}))
 """
 

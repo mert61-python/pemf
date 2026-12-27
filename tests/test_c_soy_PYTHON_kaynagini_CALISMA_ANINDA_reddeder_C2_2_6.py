@@ -23,7 +23,7 @@ _KOK = kok()
 from pemf_testkit.c_soyucu import c_soy  # noqa: E402
 from pemf_testkit.c_soyucu import c_soy as sok  # noqa: E402
 
-AI_ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
+AI_ROUTER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 
 
 def test_KRITIK_c_soy_GERCEK_python_kaynagini_REDDEDER():
@@ -33,7 +33,7 @@ def test_KRITIK_c_soy_GERCEK_python_kaynagini_REDDEDER():
 
 def test_KRITIK_meta_kapinin_kacirdigi_TAKMA_AD_ve_YEREL_degisken_bicimleri_de_REDDEDILIR():
     def _yerel():
-        p = _KOK / "apps" / "backend" / "backend_service.py"
+        p = _KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
         return c_soy(p.read_text(encoding="utf-8"))
 
     with pytest.raises(ValueError):

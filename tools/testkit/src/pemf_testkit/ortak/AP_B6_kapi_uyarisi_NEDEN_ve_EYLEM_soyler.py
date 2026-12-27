@@ -9,7 +9,7 @@ import pytest
 
 @pytest.fixture()
 def dil():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jetonlar = []
 

@@ -25,18 +25,21 @@ import pemf_testkit
 KOK = pemf_testkit.kok()
 
 #: Operatörün makinesinde çalışan (yani pencere gösterebilecek) kaynak ağaçları.
-CALISMA_ZAMANI = ("servers", "services", "utils", "database", "ai_hub", "hardware")
+CALISMA_ZAMANI = ("backend/server/src/pemf_backend", "ai_hub")
 #: Kök dizindeki tek dosya giriş noktaları.
-KOK_DOSYALAR = ("apps/backend/backend_service.py", "apps/backend/headless_core.py")
+KOK_DOSYALAR = (
+    "backend/server/src/pemf_backend/backend_service.py",
+    "backend/server/src/pemf_backend/headless_core.py",
+)
 
 SPAWN_ADLARI = {"Popen", "run", "call", "check_call", "check_output"}
 
 #: Bayrak vermesi GEREKMEYEN yerler ve sebepleri.
 MUAF = {
     # Yardımcının KENDİSİ — bayrağı burada uygular.
-    "apps/backend/utils/gizli_surec.py",
+    "backend/server/src/pemf_backend/common/gizli_surec.py",
     # Yalnız macOS kolunda çalışır (`ioreg`); Windows konsolu açamaz.
-    "apps/backend/utils/secrets_manager.py",
+    "backend/server/src/pemf_backend/security/secrets_manager.py",
 }
 
 
@@ -84,12 +87,12 @@ def _bayraksiz_spawnlar():
 
 
 def test_KRITIK_calisma_zamaninda_bayraksiz_spawn_YOK():
-    """Her `subprocess.*` çağrısı ya `creationflags` vermeli ya `utils.gizli_surec` kullanmalı.
+    """Her `subprocess.*` çağrısı ya `creationflags` vermeli ya `pemf_backend.common.gizli_surec` kullanmalı.
 
     Kırmızıya dönerse: operatör ekranında siyah konsol penceresi yanıp sönecek."""
     ihlaller = _bayraksiz_spawnlar()
     assert not ihlaller, (
-        "Bu spawn'lar operatör ekranında SİYAH KONSOL açar. `utils.gizli_surec.calistir/baslat` "
+        "Bu spawn'lar operatör ekranında SİYAH KONSOL açar. `pemf_backend.common.gizli_surec.calistir/baslat` "
         "kullanın (ya da creationflags verin):\n  " + "\n  ".join(ihlaller)
     )
 
@@ -97,7 +100,7 @@ def test_KRITIK_calisma_zamaninda_bayraksiz_spawn_YOK():
 def test_KRITIK_yardimci_CREATE_NO_WINDOW_uygular():
     """Bayrak sabiti kaybolursa yardımcı sessizce ETKİSİZ kalır ve yukarıdaki denetim
     "hepsi yardımcıyı kullanıyor" diye YEŞİL yanmaya devam eder — yanlış güvence."""
-    from utils.gizli_surec import CREATE_NO_WINDOW, bayraklar
+    from pemf_backend.common.gizli_surec import CREATE_NO_WINDOW, bayraklar
 
     assert CREATE_NO_WINDOW == 0x0800_0000
     if os.name == "nt":

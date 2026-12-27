@@ -29,8 +29,8 @@ def _kod_okuyucu(kayit: list):
 
 @pytest.mark.parametrize("uc", ["/api/health", "/api/system/info"])
 def test_eslesme_kodu_olay_dongusunde_OKUNMAZ_ve_ekrana_yine_gelir(uc, monkeypatch):
-    from servers import api_server
-    from utils import path_utils
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
 
     kayit: list = []
     monkeypatch.setattr(path_utils, "get_pairing_code", _kod_okuyucu(kayit))
@@ -46,8 +46,8 @@ def test_eslesme_kodu_olay_dongusunde_OKUNMAZ_ve_ekrana_yine_gelir(uc, monkeypat
 
 @pytest.mark.parametrize("uc", ["/api/health", "/api/system/info"])
 def test_kod_okunamazsa_alan_None_uc_yine_200(uc, monkeypatch):
-    from servers import api_server
-    from utils import path_utils
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
 
     def _patla():
         raise OSError("okunamadı")
@@ -67,8 +67,8 @@ def test_INCD28_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_SURE_siniri(uc,
     import time
     from concurrent.futures import ThreadPoolExecutor
 
-    from servers import api_server
-    from utils import path_utils
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
 
     birak = threading.Event()
     sayac: list = []
@@ -96,7 +96,7 @@ def test_INCD28_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_SURE_siniri(uc,
         birak.set()
     # INC-D-47 (G5S-INCD28-T1): sabit 0,2 sn uyku yerine asılı okumanın geleceği KAPANANA dek bekle — yükte okuyucu iş parçacığı geç
     # zamanlanırsa taze istek uçuştaki ESKİ geleceği yeniden kullanıyor, `len(sayac) == 2` sahte kırmızı oluyordu (ürün doğru).
-    from servers import system_router as _sr
+    from pemf_backend.api import system_router as _sr
 
     _son = time.monotonic() + 10.0
     while _sr._eslesme_ucusta is not None and not _sr._eslesme_ucusta.done() and time.monotonic() < _son:
@@ -109,8 +109,8 @@ def test_INCD28_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_SURE_siniri(uc,
 def test_INCD28_okuyucu_SystemExit_firlatsa_da_gelecek_SONUCLA_kapanir_kod_None(monkeypatch):
     """Okuyucu iş parçacığı `Exception` dışı bir şey fırlatsa (kapanışta SystemExit) da gelecek SONUÇLA (None) kapanır — istisna
     bekleyen uca taşınmaz (taşınsaydı `except Exception` onu yakalamaz, istek / olay döngüsü düşerdi)."""
-    from servers import system_router
-    from utils import path_utils
+    from pemf_backend.api import system_router
+    from pemf_backend.common import path_utils
 
     def _cikis():
         raise SystemExit("kapanış")

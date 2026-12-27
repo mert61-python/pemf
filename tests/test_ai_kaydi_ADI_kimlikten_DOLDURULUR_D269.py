@@ -17,10 +17,10 @@ MIA = "u-mia-0001"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "gecmis"
     kok.mkdir()
@@ -28,7 +28,7 @@ def o(tmp_path, monkeypatch):
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: d)
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: kok)
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda: hdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda: hdb)
     monkeypatch.setattr(api_server, "_ai_kimlik_tasindi", True)  # tek seferlik taşıma bu kapının konusu değil
     pid = hdb.add_patient({"name": "Mia", "species": "Kedi", "id": MIA})
     c = TestClient(api_server.app, client=("127.0.0.1", 50123))
@@ -74,7 +74,7 @@ def test_KARSIT_kimliksiz_eski_istemci_AYNEN(o):
 def test_KARSIT_A01_LAN_istemcisi_de_ayni_kurala_tabi(o):
     """A-01 (LAN güvenilir ağ): telefon/LAN istemcisinin kaydı da kimlikten adlanır; erişim sınıfı değişmez."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     d, _c, pid = o
     lan = TestClient(api_server.app, client=("192.168.1.77", 50124))

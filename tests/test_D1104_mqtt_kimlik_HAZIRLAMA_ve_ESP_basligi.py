@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""A-04 · D1.104 — yerel broker kimliğinin HAZIRLANMASI (`utils.mqtt_kimlik`), sır sızıntısı, ESP başlığı, yapısal pinler.
+"""A-04 · D1.104 — yerel broker kimliğinin HAZIRLANMASI (`pemf_backend.network.mqtt_kimlik`), sır sızıntısı, ESP başlığı, yapısal pinler.
 
 Gerçek-broker davranışı `test_D1104_broker_KIMLIKLI_sahte_ack_TEYIT_SAYILMAZ.py`'de. Bu dosya:
   · `$7$` özeti mosquitto biçiminde ve doğrulanır; hazırlama İDEMPOTENT (yakılmış ESP parolası değişmez); okunamayan depo
@@ -32,7 +32,7 @@ FW = KOK / "firmware"
 
 @pytest.fixture
 def mk(monkeypatch, tmp_path):
-    from utils import mqtt_kimlik
+    from pemf_backend.network import mqtt_kimlik
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "yerel"))  # D3I-A2.9: broker çalışma kopyası hesaba özel kökte
@@ -207,7 +207,7 @@ def test_KRITIK_ESPnin_HER_konusu_yetkide_yayin_YAZMA_abonelik_OKUMA(mk):
 def test_KRITIK_backendin_HER_yayin_konusu_ve_aboneligi_yetkide(mk):
     y = _yetki(mk)[mk.BACKEND_KULLANICI]
     kaynak = ""
-    for f in [*(KOK / "apps" / "backend").rglob("*.py")]:
+    for f in [*(KOK / "backend" / "server" / "src" / "pemf_backend").rglob("*.py")]:
         if "__pycache__" not in f.parts:
             kaynak += f.read_text(encoding="utf-8", errors="replace")
     yayin = set(re.findall(r'_mqtt_publish\(\s*f?"(pemf/[^"]+)"', kaynak))
@@ -224,11 +224,11 @@ def test_KRITIK_backendin_HER_yayin_konusu_ve_aboneligi_yetkide(mk):
 
 # ── backend ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_mqtt_credentials_ONCELIGI_hazir_kimlik_operator_anonim(mk, tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setenv("PEMF_MQTT_USER", "operator_k")
     monkeypatch.setenv("PEMF_MQTT_PASS", "operator_p")
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setattr(
         sm, "get_secret", lambda k, *a, **kw: {"mqtt_user": "operator_k", "mqtt_pass": "operator_p"}.get(k, "")
@@ -253,7 +253,7 @@ def test_KRITIK_ESP_acik_HAZIRLANMAMIS_broker_acilista_UYARILIR(mk, tmp_path, mo
     import threading
     import time
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     from pemf_testkit.ortak.broker_KIMLIKSIZ_uyarisi_CALISAN_brokerdan_O31 import _SahteBroker
 
@@ -297,7 +297,7 @@ def test_KRITIK_ESP_acik_HAZIRLANMAMIS_broker_acilista_UYARILIR(mk, tmp_path, mo
 
 
 def test_KRITIK_paketli_yedek_yapilandirmaya_kimlik_SONDA_eklenir(mk, tmp_path):
-    from services.headless_services import MosquittoSupervisor
+    from pemf_backend.network.headless_services import MosquittoSupervisor
 
     taban = tmp_path / "taban.conf"
     taban.write_text("listener 1883 0.0.0.0\nallow_anonymous true\n", encoding="utf-8")
@@ -324,8 +324,8 @@ def test_KRITIK_paketli_yedek_yapilandirmaya_kimlik_SONDA_eklenir(mk, tmp_path):
 
 
 def test_KRITIK_backend_exe_mqtt_kimlik_ALT_KOMUTU_sunucu_baslatmaz(monkeypatch):
-    import backend_service as bs
-    from utils import mqtt_kimlik
+    import pemf_backend.backend_service as bs
+    from pemf_backend.network import mqtt_kimlik
 
     cagri: list = []
     monkeypatch.setattr(mqtt_kimlik, "main", lambda av: cagri.append(av) or 0)

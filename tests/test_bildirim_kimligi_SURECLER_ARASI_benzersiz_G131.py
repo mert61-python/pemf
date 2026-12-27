@@ -12,7 +12,7 @@ Y64'te istediği açılış uyarısı rozetsiz kalır); süreçler arası benzer
 
 SÖZLEŞME: iki ardışık backend sürecinin bildirim kimlikleri ÇAKIŞMAZ (sonraki süreçteki her kimlik öncekilerin hepsinden
 büyük); süreç içinde kimlik 1'er artar (P3 kilit sözleşmesi aynen); kimlik JS Number'da kesin (< 2^53, tür `number` aynı).
-GERÇEK `servers.live_state._push_notification` iki AYRI Python sürecinde koşar (yeniden başlatma); çocukta ağ bekçisi.
+GERÇEK `pemf_backend.device.live_state._push_notification` iki AYRI Python sürecinde koşar (yeniden başlatma); çocukta ağ bekçisi.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 
 _COCUK = r"""
 import sys
@@ -33,7 +33,7 @@ from pemf_testkit import alt_surec_ag_bekcisi as _ag
 sys.path.remove({testkit!r})
 import json
 sys.path[:0] = [{kok!r}, {backend!r}]
-from servers import live_state
+from pemf_backend.device import live_state
 for k in range({adet}):
     live_state._push_notification("sonda %d" % k, "info")
 with live_state._live_state_lock:
@@ -47,7 +47,7 @@ def _surec(tmp_path: Path, ad: str, adet: int) -> list:
     dizin.mkdir()
     betik = dizin / "cocuk.py"
     betik.write_text(
-        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), adet=adet), encoding="utf-8"
+        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent), adet=adet), encoding="utf-8"
     )
     r = kostur([str(betik)], cwd=dizin, env=yalitik_ortam(dizin / "ev"), sure=180)
     satir = [s for s in r.stdout.splitlines() if s.startswith("SONUC=")]

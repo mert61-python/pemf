@@ -168,7 +168,7 @@ def test_c_yedek_parolasi_MIN_PAROLA_TS_ile_PYTHON_AYNI():
         _oku("frontend/ui/src/components/domain/BackupPassphraseDialog.tsx"),
         "TS MIN_PAROLA",
     )
-    py = _py_int_tanim("MIN_PAROLA", _oku("apps/backend/utils/data_export.py"))
+    py = _py_int_tanim("MIN_PAROLA", _oku("backend/server/src/pemf_backend/maintenance/data_export.py"))
     assert int(ts.group(1)) == int(py), f"MIN_PAROLA ayristi: TS {ts.group(1)} != Python {py}"
 
 
@@ -177,7 +177,7 @@ def test_c_yedek_parolasi_MIN_PAROLA_TS_ile_PYTHON_AYNI():
 
 def test_d_CKD_asgari_kural_TS_ile_PYTHON_AYNI():
     ts = _oku("frontend/ui/src/utils/ckdOnKontrol.ts")
-    py = _oku("apps/backend/utils/klinik_asgari.py")
+    py = _oku("backend/server/src/pemf_backend/ai/klinik_asgari.py")
     ts_min = _tek(r"^export const CKD_MIN_ALAN\s*=\s*(\d+)\s*;", ts, "TS CKD_MIN_ALAN").group(1)
     py_min = _py_int_tanim("CKD_MIN_ALAN", py)
     ts_cek = _ts_dizgi_listesi(_tek(r"^export const CKD_CEKIRDEK\s*=\s*\[([^\]]*)\]", ts, "TS CKD_CEKIRDEK").group(1))

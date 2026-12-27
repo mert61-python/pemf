@@ -38,7 +38,7 @@ def _acik_kosu_kayitlari(o, sid) -> tuple[int, int]:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -65,7 +65,7 @@ def _baslat_ve_sur(o):
         sid = o.api._active_session.get("db_session_id")
     ap.kare(o)
     assert ap.bekle(lambda: bool(ap.calisan(o)), 3), "aparat: AI Pro bobinleri sürmedi"
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     # OYZ4: bobin çalışma kayıtları kayıt işçisinde arka planda açılır (sürüş beklemez) — kilit / okuma ondan sonra
     assert dongu_disi_yazim.bosalt(30), "aparat: kayıt işçisi boşalmadı"
@@ -116,7 +116,7 @@ def test_KRITIK_C2_1_3_tedavi_DB_KILITLIYKEN_AI_Pro_STOP_yaniti_arayuz_zaman_asi
         f"tedavi DB kilitliyken /ai/pro/stop yanıtı {yanit_sn:.1f} sn bekledi — arayüz {ARAYUZ_ZAMAN_ASIMI_SN:.0f} sn'de "
         "'Durdurulamadı … ACİL DURDUR kullanın' der (bobinler durmuşken)"
     )
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     assert dongu_disi_yazim.bosalt(60), "kayıt kuyruğu kilit kalktıktan sonra boşalmadı"
     toplam, acik = _acik_kosu_kayitlari(o, sid)

@@ -11,7 +11,7 @@ Sahibin bu turda tek tek bildirdiği 14 iş ve bunları yaparken **ölçerek bul
 | # | İstek | Ne yapıldı | Kapı |
 |---|---|---|---|
 | 1 | "Exel/CSV indirin başına tamamını kelimesini ekle" | "Tümünü Excel/CSV İndir" | — (salt metin) |
-| 2 | "csv de tamamlandı yazmalı, ingilizce yazıyor completed" | Durum sütunu `durum_etiketi()` ile Türkçe; sözlük **tek kaynak** (`utils/seans_durum.py`) ve TS haritasıyla kilitli | `test_seans_durum_etiketi.py` (5) |
+| 2 | "csv de tamamlandı yazmalı, ingilizce yazıyor completed" | Durum sütunu `durum_etiketi()` ile Türkçe; sözlük **tek kaynak** (`session/seans_durum.py`) ve TS haritasıyla kilitli | `test_seans_durum_etiketi.py` (5) |
 | 3 | "kaydedilen pdf ler için karakter hatası, siyah kutucuk ı harflerine" | 4 yüzlü Unicode yazı tipi ailesi + stil sayfasındaki **her** Type1 metin stili çevrildi | `test_pdf_turkce_karakter.py` (6) |
 | 4 | "paylaşım seçeneği ve pdf butonu aynı işi yapıyor, birini kaldır" | Paylaş ikonu kaldırıldı (mobilde işlev kaybı yok — tek düğme orada paylaşım sayfasını açar) | — |
 | 5 | "toplu sil seçeneği eksik" + "hasta veri tabanında da" | İki ekranda seçim kipi + **atomik** toplu silme uçları | `test_toplu_silme.py` (14) · `useCokluSecim.test.tsx` (9) |

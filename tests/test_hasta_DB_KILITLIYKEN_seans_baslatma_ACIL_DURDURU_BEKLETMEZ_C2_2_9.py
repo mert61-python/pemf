@@ -27,7 +27,7 @@ SINIR_SN = 3.0
 
 
 def _hdb(tmp_path, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -37,7 +37,7 @@ def _hdb(tmp_path, monkeypatch):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import patient_router
+    from pemf_backend.api import patient_router
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc

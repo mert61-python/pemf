@@ -17,11 +17,12 @@ TUNEL_BASLIK = {"cf-ray": "8a1b2c3d4e5f-IST", "cf-connecting-ip": "203.0.113.9",
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import auth, operator_tokens, patient_router
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import auth, operator_tokens
 
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")

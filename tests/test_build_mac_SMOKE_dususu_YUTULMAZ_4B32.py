@@ -77,7 +77,7 @@ def test_KARSIT_smoke_GECERSE_paketlemeye_gecer(tmp_path):
 
 def test_KARSIT_KANIT_urun_help_DESTEKLER_cikis_0():
     """Yutmanın gerekçesi ("--help desteklenmiyor olabilir") ürün için yanlış: ana giriş --help'te 0 ile çıkar."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     with pytest.raises(SystemExit) as e:
         bs.main(["--help"])

@@ -2,11 +2,11 @@
 # Author: mertaygn, cglrgrkn
 """`_pemfvet` mDNS KAYDI, AÇILIŞTA LAN IP YOKSA BİR DAHA YAPILMIYORDU (denetim bulgusu 8, cid. 2).
 
-`apps/backend/servers/auto_discovery.start_mdns` LAN IP yoksa ilk kaydı bilerek ATLIYOR (loopback yayınlamak
+`backend/server/src/pemf_backend/network/auto_discovery.start_mdns` LAN IP yoksa ilk kaydı bilerek ATLIYOR (loopback yayınlamak
 telefonu kendi 127.0.0.1'ine gönderir) ve log *"arayüz gelince kaydolacak"* diyor. Ama `_reregister`
 `_mdns_service_info is None` ise ERKEN DÖNÜYORDU — yani tam da kaydın atlandığı durumda re-register
 hiç çalışmıyordu. Ölçüldü: `get_shared_zeroconf` HİÇ çağrılmıyor. Kardeş yayıncı doğru yapıyor
-(`apps/backend/services/mdns_service.py` → `MDNSService._reregister_mqtt` ServiceInfo'yu SIFIRDAN kuruyor) → `_mqtt` toparlanıyor,
+(`backend/server/src/pemf_backend/network/mdns_service.py` → `MDNSService._reregister_mqtt` ServiceInfo'yu SIFIRDAN kuruyor) → `_mqtt` toparlanıyor,
 `_pemfvet` toparlanmıyordu.
 
 ⚠️ RAPORUN ÖNERDİĞİ TEK SATIRLIK DÜZELTME YETERSİZDİ (analizle ortaya çıktı). İki ayrı senaryo var:
@@ -25,7 +25,7 @@ guard kalkarsa bir arayüz değişimi KASITLI OLARAK KALDIRILMIŞ servisi dirilt
 iki hatalı düzeltme yönünü BİRBİRİNDEN AYIRT EDİYOR.
 
 ⚠️ O GÜN KAPSAM DIŞIYDI, SONRADAN KAPANDI: `_mqtt` yayıncısının kendi `_get_local_ip`i (`mdns_service._get_local_ip`)
-aynı kör noktayı taşıyordu; bugün o da rota yoksa `utils.zeroconf_singleton._real_lan_ipv4s` (ifaddr) ikinci aşamasına
+aynı kör noktayı taşıyordu; bugün o da rota yoksa `pemf_backend.network.zeroconf_singleton._real_lan_ipv4s` (ifaddr) ikinci aşamasına
 düşüyor → offline klinikte `pemf-gateway.local` da yayınlanır.
 """
 
@@ -51,21 +51,21 @@ class _SahteZeroconf:
 
 @pytest.fixture()
 def ad(monkeypatch):
-    """`servers.auto_discovery` + izole modül global'leri + sahte Zeroconf.
+    """`pemf_backend.network.auto_discovery` + izole modül global'leri + sahte Zeroconf.
 
     ⚠️ MODÜL GLOBAL'LERİ TESTLER ARASI SIZAR: başka bir test `_mdns_service_info`yi dolu bırakırsa
     1. test düzeltme OLMADAN da geçer (yanlış-yeşil). Bu yüzden her testte sıfırlanıyor.
-    ⚠️ `from servers import auto_discovery` TEK yol: `import auto_discovery` ikinci bir modül nesnesi
+    ⚠️ `from pemf_backend.network import auto_discovery` TEK yol: `import auto_discovery` ikinci bir modül nesnesi
     ve İKİNCİ bir global kümesi doğurur (bu depoda bu tuzağa bir kez düşüldü).
-    ⚠️ Yama hedefi `utils.zeroconf_singleton.*`: `auto_discovery` bu adları FONKSİYON İÇİNDE import
-    ediyor, dolayısıyla `servers.auto_discovery.get_shared_zeroconf` diye bir isim YOK — oraya
+    ⚠️ Yama hedefi `pemf_backend.network.zeroconf_singleton.*`: `auto_discovery` bu adları FONKSİYON İÇİNDE import
+    ediyor, dolayısıyla `pemf_backend.network.auto_discovery.get_shared_zeroconf` diye bir isim YOK — oraya
     yamalamak AttributeError verir ve yanlış yere yamalanırsa test GERÇEK Zeroconf'u açıp UDP 5353'te
     çakışırdı. Her test sahtenin GERÇEKTEN çağrıldığını doğrular."""
-    from servers import auto_discovery
+    from pemf_backend.network import auto_discovery
 
     zc = _SahteZeroconf()
-    monkeypatch.setattr("utils.zeroconf_singleton.get_shared_zeroconf", lambda: zc)
-    monkeypatch.setattr("utils.zeroconf_singleton.add_reregister_callback", lambda cb: None)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.get_shared_zeroconf", lambda: zc)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.add_reregister_callback", lambda cb: None)
 
     monkeypatch.setattr(auto_discovery, "_mdns_service_info", None, raising=False)
     monkeypatch.setattr(auto_discovery, "_zeroconf_instance", None, raising=False)
@@ -114,7 +114,7 @@ def test_KRITIK_ROUTE_YOKKEN_ilk_kayit_LAN_IP_ile_YAPILIR(ad, monkeypatch):
     görüp callback'leri hiç çağırmaz. Kurtaran şey `_get_local_ip`'in ifaddr'a düşmesidir."""
     auto_discovery, zc = ad
     _rota_yok(monkeypatch, auto_discovery)
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.9.9"])
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.9.9"])
 
     assert auto_discovery._get_local_ip() == "192.168.9.9", (
         "rota yokken gercek LAN IP bulunamadi → `_pemfvet` hic yayinlanmaz"
@@ -148,7 +148,7 @@ def test_hicbir_kayitta_loopback_YAYINLANMAZ(ad, monkeypatch):
     atlanır. Bu test, yamanın "her hâlükârda bir şey yayınla"ya kaymadığının kanıtı."""
     auto_discovery, zc = ad
     _rota_yok(monkeypatch, auto_discovery)
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", lambda: [])
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", lambda: [])
 
     assert auto_discovery._get_local_ip() == "127.0.0.1"
     assert auto_discovery.start_mdns(port=8000) is True  # başlatma yine BAŞARILI sayılır

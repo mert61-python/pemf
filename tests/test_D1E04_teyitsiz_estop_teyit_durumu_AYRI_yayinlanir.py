@@ -45,11 +45,11 @@ def _ack(dutyler) -> str:
 
 @pytest.fixture
 def ortam(monkeypatch):
-    import event_bus as eb
-    import headless_core as hcm
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils.simple_signal import SimpleSignal
+    import pemf_backend.event_bus as eb
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common.simple_signal import SimpleSignal
+    from pemf_backend.device import live_state as ls
 
     yayinlar: list = []
     kaydet = lambda m, *a, **k: yayinlar.append(copy.deepcopy(m))  # noqa: E731

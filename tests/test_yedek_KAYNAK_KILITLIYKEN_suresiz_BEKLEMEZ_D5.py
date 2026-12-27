@@ -18,7 +18,7 @@ import threading
 import time
 
 import pytest
-from database import yedek_dosyasi as yd
+from pemf_backend.database import yedek_dosyasi as yd
 
 _log = logging.getLogger("test_yedek_kilit")
 _ASILI_SINIR_SN = 20.0

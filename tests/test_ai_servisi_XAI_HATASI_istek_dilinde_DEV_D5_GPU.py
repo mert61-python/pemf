@@ -31,7 +31,7 @@ def _servis_xai_hata_metinleri() -> set[str]:
 
 
 def test_KRITIK_servisin_HER_xai_error_metni_eslemede_VAR():
-    from servers import ai_client
+    from pemf_backend.ai import ai_client
 
     metinler = _servis_xai_hata_metinleri()
     assert len(metinler) >= 2, f"aparat: servisteki xai_error atamaları bulunamadı: {metinler}"
@@ -41,8 +41,8 @@ def test_KRITIK_servisin_HER_xai_error_metni_eslemede_VAR():
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_xai_hatasi_ISTEK_dilinde_katalog_metnine_cevrilir(dil):
-    from servers import ai_client
-    from utils import ceviri
+    from pemf_backend.ai import ai_client
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:
@@ -60,7 +60,7 @@ def test_KRITIK_xai_hatasi_ISTEK_dilinde_katalog_metnine_cevrilir(dil):
 
 
 def test_KARSIT_bilinmeyen_metin_ve_sozluk_olmayan_yanit_AYNEN():
-    from servers import ai_client
+    from pemf_backend.ai import ai_client
 
     assert ai_client._xai_hatasini_cevir({"xai_error": "başka bir şey"}) == {"xai_error": "başka bir şey"}
     assert ai_client._xai_hatasini_cevir({"top_1_class": "A"}) == {"top_1_class": "A"}
@@ -71,8 +71,8 @@ def test_KRITIK_iki_gonderim_yolu_da_ceviriden_GECER(monkeypatch):
     """`_post_sync` (iş parçacığı yolu) ve `_post_async` yanıtı çeviriden geçirir — sahte EN ALTTA: httpx istemcisi."""
     import asyncio
 
-    from servers import ai_client
-    from utils import ceviri
+    from pemf_backend.ai import ai_client
+    from pemf_backend.common import ceviri
 
     class _Yanit:
         def raise_for_status(self):

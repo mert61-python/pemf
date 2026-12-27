@@ -100,12 +100,12 @@ def _jpeg(bgr) -> str:
 
 @pytest.fixture()
 def ortam(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
-    import servers.kabin_isaret_konumu as kik
-    import servers.settings_router as sr
-    from utils import kabin_kamerasi as kk
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    import pemf_backend.api.settings_router as sr
+    import pemf_backend.cabin.kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", _sag("fantom"))
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", _sag("petri"))
@@ -292,7 +292,7 @@ def test_KRITIK_ayni_poz_YENIDEN_YAZILMAZ_kamera_oynayinca_YAZILIR_ve_GUNLUK(ort
     Rd, _ = cv2.Rodrigues(np.array([math.radians(2.0), 0.0, 0.0]))
     ortam["sahne"]["R"] = Rd @ ortam["sahne"]["R"]
     ortam["sahne"]["t"] = ortam["sahne"]["t"] + np.array([12.0, 0.0, 0.0])
-    with caplog.at_level(logging.WARNING, logger="servers.kabin_isaret_konumu"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.cabin.kabin_isaret_konumu"):
         j = _isaret(ortam).json()
     assert j["isaret"]["yazildi"] is True and j["isaret"]["kameraOynadi"] is True and j["isaret"]["farkMm"] > 10.0, j[
         "isaret"
@@ -515,7 +515,7 @@ def test_PETRI_FANTOM_karesi_hedef_bulmadan_ONCE_isaret_tazeler(ortam, monkeypat
 
 
 def test_ic_parametre_okunamazsa_None(monkeypatch):
-    import servers.kabin_isaret_konumu as kik
+    import pemf_backend.cabin.kabin_isaret_konumu as kik
 
     class _Cfg:
         def intrinsics_path(self):
@@ -526,7 +526,7 @@ def test_ic_parametre_okunamazsa_None(monkeypatch):
 
 
 def test_model_onbellegi_ve_kabin_olcusu_degisince_yeniden_kurulur(monkeypatch):
-    import servers.kabin_isaret_konumu as kik
+    import pemf_backend.cabin.kabin_isaret_konumu as kik
 
     m1, ext = kik.model()
     assert kik.model()[0] is m1 and ext == tuple(sh.EXT_CM)
@@ -621,7 +621,7 @@ def test_surus_karesi_araligi_bozuk_kare_ve_hata_yutma(ortam, monkeypatch, caplo
     kik.surus_karesi(np.zeros((4, 4, 3), np.uint8), {})
     assert cagri == ["surus"]
     monkeypatch.setattr(kik, "guncelle", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")))
-    with caplog.at_level(logging.WARNING, logger="servers.kabin_isaret_konumu"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.cabin.kabin_isaret_konumu"):
         kik.surus_karesi(np.zeros((4, 4, 3), np.uint8), {})
     assert any("tazelenemedi" in r.getMessage() for r in caplog.records)
 
@@ -642,7 +642,7 @@ def test_kameradan_dene_araligi_ve_kamera_hatasi(ortam, monkeypatch):
     kik._son_deneme["zaman"] = time.monotonic()
     assert kik.kameradan_dene() is False and ortam["alinan"] == []
     kik._son_deneme["zaman"] = 0.0
-    from servers import kabin_kalibrasyonu
+    from pemf_backend.cabin import kabin_kalibrasyonu
 
     monkeypatch.setattr(kabin_kalibrasyonu, "_kamera_karesi", lambda n: (_ for _ in ()).throw(RuntimeError("kamera")))
     assert kik.kameradan_dene() is False and kik._son_deneme["zaman"] > 0.0
@@ -667,7 +667,7 @@ def _alan_yaz(kok: Path) -> bytes:
 
 
 def test_KRITIK_KK1_SURUM3_pakete_ALINMAZ_1953_iki_yon(ortam):
-    from servers import kabin_kalibrasyon_paketi as pk
+    from pemf_backend.cabin import kabin_kalibrasyon_paketi as pk
 
     assert _isaret(ortam).json()["isaret"]["yazildi"]
     with pytest.raises(pk.PaketHatasi) as e:
@@ -693,7 +693,7 @@ def test_KRITIK_KK1_SURUM3_pakete_ALINMAZ_1953_iki_yon(ortam):
 
 
 def test_KK1_surum2_paketi_2_4_0da_okunur_isaret_dosyasi_tanisi(ortam):
-    from servers import kabin_kalibrasyon_paketi as pk
+    from pemf_backend.cabin import kabin_kalibrasyon_paketi as pk
 
     _alan_yaz(ortam["kok"])
     _v2_yaz(ortam["kok"])

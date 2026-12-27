@@ -3,7 +3,7 @@
 """CI: komutu UAC-SÜZGEÇLİ (yükseltilmemiş) belirteçle koşturur — YS1g (GitHub windows-latest 3bec8be9).
 
 NEDEN: GitHub `windows-latest` koşucusu (`runneradmin`) YÜKSELTİLMİŞ çalışır. Ürünün sır / veri kökü kilidi Administrators'a tam yetki verir
-(`utils/file_acl`) → yükseltilmiş süreç kilitli dosyayı YİNE okur; "okunamaz dosya / ikinci hesap" benzetimleri (ACL kapıları: D2.79, D2.80,
+(`security/file_acl`) → yükseltilmiş süreç kilitli dosyayı YİNE okur; "okunamaz dosya / ikinci hesap" benzetimleri (ACL kapıları: D2.79, D2.80,
 Y96, Y113, A14, E2-1.6 …) ölçülemedi — 24 kırmızı + 3 hata, kapsam %99,98 (`file_acl.py` / `config.py` yalnız o kollarda). Ürün sahada ve
 geliştirici makinesinde YÜKSELTİLMEMİŞ koşar; testler de öyle koşmalı (atlamak yerine).
 BELİRTEÇ: çağıranın belirteçinden `CreateRestrictedToken(LUA_TOKEN | DISABLE_MAX_PRIVILEGE)` — Administrators SID'i yalnız-ret, ayrıcalıklar

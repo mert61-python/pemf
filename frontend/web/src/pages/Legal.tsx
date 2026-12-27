@@ -298,7 +298,7 @@ const DOCS: Record<LegalSlug, (yp: YP) => ReactNode> = {
           hesap ve cihaz verileri fiilen yurt dışındaki bir işleyiciye (Supabase) gidiyor ve site
           yurt dışında barındırılıyor (Vercel). Aşağıdaki kalemler koddan ÖLÇÜLEREK yazıldı:
             • Supabase Auth  → e-posta, şifrenin geri döndürülemez özeti, oturum jetonları, kayıt profil alanları
-            • devices tablosu (60 sn'de bir heartbeat, servers/sync_worker._publish_device_registry):
+            • devices tablosu (60 sn'de bir heartbeat, network/sync_worker._publish_device_registry):
               device_id, cihaz adı, tunnel_url, yerel IP, port, eşleştirme kodu, last_seen,
               app_version, launcher_version, base_sha, at_rest_encrypted, (RPC) p_secret cihaz doğrulama anahtarı
               — D2.06: tests/test_kvkk_transfer_claims.py bu kümeyi AST ile koddan çıkarır, eşlemesiz yeni alan KIRMIZI

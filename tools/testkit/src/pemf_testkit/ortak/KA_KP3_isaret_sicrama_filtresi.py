@@ -12,7 +12,7 @@ from pemf_testkit import ka_fikstur_yardimci as fy
 
 
 def _kik():
-    from servers import kabin_isaret_konumu
+    from pemf_backend.cabin import kabin_isaret_konumu
 
     return kabin_isaret_konumu
 
@@ -28,7 +28,7 @@ KARE = {"indeks": 0, "kimlik": None}
 
 @pytest.fixture()
 def kok(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
     izler = []

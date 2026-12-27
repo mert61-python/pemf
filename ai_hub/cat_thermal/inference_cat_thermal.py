@@ -31,7 +31,7 @@ from PIL import Image
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 try:
-    from utils.model_downloader import modul_yani_agirlik as _modul_yani
+    from pemf_backend.ai.model_downloader import modul_yani_agirlik as _modul_yani
 except Exception:  # utils yolu yoksa (izole kullanim) eski davranis
     def _modul_yani(yerel, _repo):
         return yerel
@@ -55,7 +55,7 @@ class CatThermalPredictor:
         onnx_path = model_path or AVAILABLE_MODELS.get(model_name)
         if onnx_path is None or not os.path.exists(onnx_path):
             try:
-                from utils.model_downloader import download_model_sync
+                from pemf_backend.ai.model_downloader import download_model_sync
                 repo_path = f"ai_hub/cat_thermal/{model_name}.onnx"
                 onnx_path = download_model_sync(repo_path)
             except Exception as e:

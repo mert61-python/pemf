@@ -69,8 +69,8 @@ def _gercek_ret_zinciri(kok):
 def test_KRITIK_ERISIM_REDDI_saglikta_EYLEM_soyleyen_TEK_cumle_TR_ve_EN(monkeypatch, tmp_path):
     """MUTASYON: sınıflandırma kaldırılırsa (her hata "açılamadı") ya da tekilleştirme kaldırılırsa KIRMIZI."""
     from fastapi.testclient import TestClient
-    from headless_core import HeadlessCore
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.headless_core import HeadlessCore
 
     kok = tmp_path / "PEMF_GUI"
     kok.mkdir()
@@ -96,7 +96,7 @@ def test_KRITIK_ERISIM_REDDI_saglikta_EYLEM_soyleyen_TEK_cumle_TR_ve_EN(monkeypa
 def test_dosya_KILIDI_erisim_yok_SAYILMAZ_eski_metin_kalir(tmp_path):
     """Paylaşım ihlali (WinError 32: virüs tarayıcı / yedekleme dosyayı tutuyor) da `PermissionError`dır ama hesabın ERİŞİMİ VAR —
     "paylaşım kartıyla erişim verin" demek yanlış eylem olurdu."""
-    from headless_core import HeadlessCore, izin_hatasi_mi
+    from pemf_backend.headless_core import HeadlessCore, izin_hatasi_mi
 
     kilit = PermissionError(13, "Dosya başka bir işlem tarafından kullanılıyor", None, 32)
     try:
@@ -121,7 +121,7 @@ def test_dosya_KILIDI_erisim_yok_SAYILMAZ_eski_metin_kalir(tmp_path):
 
 
 def test_izin_hatasi_siniflandirmasi_ZINCIR_ve_DONGU_korumasi():
-    from headless_core import izin_hatasi_mi
+    from pemf_backend.headless_core import izin_hatasi_mi
 
     assert not izin_hatasi_mi(None)
     assert not izin_hatasi_mi(RuntimeError("x"))
@@ -134,7 +134,7 @@ def test_izin_hatasi_siniflandirmasi_ZINCIR_ve_DONGU_korumasi():
 def test_KRITIK_mandal_dosyasi_DENETLENEMEZSE_KURULU_ve_ACILISTA_GORUNUR_uyari_STOP_ve_SIFIRLA_aynen(tmp_path):
     """Y46: okunamayan mandal dosyası → mandal KURULU (güvenli taraf); Y64: açılışta ekran bildirimi; bellekteki mandal / Sıfırla AYNEN
     (Y4 yalnız Sıfırla). MUTASYON: `exists()` korumasız → `kalicilik_kur` İZİN hatası fırlatır → KIRMIZI."""
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     kok = tmp_path / "PEMF_GUI"
     kok.mkdir()
@@ -164,7 +164,7 @@ def test_KRITIK_mandal_dosyasi_DENETLENEMEZSE_KURULU_ve_ACILISTA_GORUNUR_uyari_S
 @_WIN
 def test_KRITIK_kurtarma_durumu_ERISIM_YOKKEN_500_DEGIL(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     kok = tmp_path / "PEMF_GUI"
     kok.mkdir()

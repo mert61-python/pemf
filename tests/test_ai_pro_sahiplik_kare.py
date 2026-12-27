@@ -29,8 +29,8 @@ from pemf_testkit import ai_pro_aparati as ap
 
 @pytest.fixture()
 def owned(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap = {
         "cache": dict(air._ai_organ_cache),
@@ -220,11 +220,11 @@ def test_B1_SAHIP_calibrate_calisir(owned):
 
 # ── start ownerClientId (ownedRef <3sn penceresi) ────────────────────────────────────────────────
 def test_B1_start_yaniti_ownerClientId_tasir(monkeypatch):
-    import servers.ai_router as air
-    from servers import ai_approval
+    import pemf_backend.api.ai_router as air
+    from pemf_backend.ai import ai_approval
 
     monkeypatch.setattr(air, "_ai_pro_loop", lambda *a, **k: None)
-    client = TestClient(__import__("servers.api_server", fromlist=["app"]).app)
+    client = TestClient(__import__("pemf_backend.api.api_server", fromlist=["app"]).app)
     try:
         rec = ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 20})
         ai_approval.approve(rec["id"], operator="test@klinik.com")

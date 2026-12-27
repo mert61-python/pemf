@@ -2,7 +2,7 @@
 """Faz-1 (B-2.2 session-state ayrımı — refactor-ÖNCESİ DAVRANIŞ KİLİDİ).
 
 `_active_session` + `start_session` / `stop_session` / `start_ai_session` — seansın in-memory
-yaşam-döngüsü. B-2.2 son kademesinde `_active_session` `apps/backend/servers/session_state.py`'ye taşınacak;
+yaşam-döngüsü. B-2.2 son kademesinde `_active_session` `backend/server/src/pemf_backend/session/session_state.py`'ye taşınacak;
 bunun ÖN KOŞULU `start_session`/`start_ai_session`'daki REBIND'i (`_active_session = {...}`) in-place
 mutasyona (`.clear()+.update()`) normalize etmek (aksi halde alias kopar). Bu testler MEVCUT gözlenen
 davranışı kilitler → normalizasyon + taşıma sonrası AYNI testler yeşil kalmalı = davranış birebir.
@@ -19,7 +19,7 @@ from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 class _SahteIstek:
     """`start_session` 2026-08-09'da `request` almaya başladı: kaydın SAHİBİNİ artık sunucu
-    belirliyor (bkz. servers.auth.cozumlenmis_operator) — `operator_email` istemci beyanı
+    belirliyor (bkz. pemf_backend.security.auth.cozumlenmis_operator) — `operator_email` istemci beyanı
     olmaktan çıktı. Bu dosya HTTP katmanını atlayıp fonksiyonu doğrudan çağırdığı için asgari
     bir istek nesnesi gerekiyor. Jeton yok → beyan yolu (cihazda kayıtlı operatör olmadığından
     beyan kabul edilir; kimlik kapısı tests/test_operator_identity_server_side.py'de test edilir).
@@ -32,7 +32,7 @@ class _SahteIstek:
 @pytest.fixture()
 def api(monkeypatch):
     """İzole api_server: MQTT/DB/broker mock + tüm seans state'i temiz."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # ⚠️ ESP ALT SİSTEMİ AÇIK (2026-09-12): bu dosya ESP bobinleriyle seans açıyor
     # (STM donanımı gerektirmesin diye). ESP kapalıyken `/session/start` artık o bobinleri
@@ -65,7 +65,7 @@ def api(monkeypatch):
     # ⚠️ 2-B D2.41: `_SahteIstek` varsayımı ("cihazda kayıtlı operatör YOK → beyan kabul", Kural 2) EN ALT katta sabitlenir.
     # Seans `operator_name`i artık kayıtlı operatör listesine bakıyor; başka bir dosyanın süreçte bıraktığı operatör bu
     # dosyayı sessizce "kayıtlı operatörlü cihaz" kipine sokuyordu (ölçüldü: test_operators_api / test_audit_trail sonrası).
-    from database import auth_db as _adb
+    from pemf_backend.security import auth_db as _adb
 
     class _OperatorsuzKayit:
         def operator_exists(self, _e, kati=False):
@@ -163,8 +163,8 @@ def test_active_session_identity_stable_across_ai_start(api):
 
 
 def test_active_session_shared_with_session_state_module(api):
-    """State gerçekten `apps/backend/servers/session_state.py`'ye taşındı + api_server aynı nesneye alias'lı."""
-    from servers import session_state
+    """State gerçekten `backend/server/src/pemf_backend/session/session_state.py`'ye taşındı + api_server aynı nesneye alias'lı."""
+    from pemf_backend.session import session_state
 
     assert api._active_session is session_state._active_session
     assert api._session_lock is session_state._session_lock
@@ -208,7 +208,7 @@ def _aktif_seans_SIZMAZ():
     ilk seans testi 409 alır, çalışan bir süre-watchdog'u başka testin seansını durdururdu. Test sonrası
     seans durumu temizlenir; `conftest._seans_ve_watchdog_nobeti` bunu doğrular."""
     yield
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     with _api._session_lock:
         _api._active_session.clear()

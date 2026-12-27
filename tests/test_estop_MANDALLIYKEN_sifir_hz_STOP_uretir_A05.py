@@ -56,7 +56,7 @@ _ISTEK = {
 
 
 def _mandalli_surulmus(o):
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     assert o.hc.update_coil(1, 100.0, 40.0, 0.0, 5, start=True) is True, "aparat: bobin 1 sürülmedi"
     o.api._emergency_stop_all("manual")

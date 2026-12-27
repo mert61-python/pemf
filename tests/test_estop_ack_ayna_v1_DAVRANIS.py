@@ -39,7 +39,7 @@ class _DurduranDonanim:
 
 @pytest.fixture
 def estop(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     hw = _DurduranDonanim()
     bildirimler: list = []
@@ -141,7 +141,7 @@ def test_KRITIK_b_bulut_aynasi_is_parcacigi_GERCEKTEN_BASLATILIR(estop, monkeypa
 
 
 def test_KRITIK_c_v1_takma_adi_AUTH_ZORUNLUYKEN_tokensiz_DURDURUR(estop, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     api, hw, _b, _y = estop
     monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: False)  # ack-bekçisi doğmasın

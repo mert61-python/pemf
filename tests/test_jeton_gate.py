@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """JETON KAPISI AI UÇLARINA BAĞLANIR — JETON-SISTEMI Adım 4 ("EN KRİTİK ADIM"), 2026-08-22.
 
-ÖLÇÜLEN DURUM: `apps/backend/servers/jeton.py` 16 testle kilitliydi ama HİÇBİR üretim kodundan çağrılmıyordu
+ÖLÇÜLEN DURUM: `backend/server/src/pemf_backend/security/jeton.py` 16 testle kilitliydi ama HİÇBİR üretim kodundan çağrılmıyordu
 (`JetonYoneticisi` yalnız modülün kendisinde + testlerde). `PEMF_JETON_ENFORCED` bayrağı bugün
 açılsa bile davranış DEĞİŞMEZDİ — sessiz no-op tuzağı. Bu dosya bağlantıyı kilitler.
 
@@ -34,7 +34,7 @@ from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 im
 @pytest.fixture()
 def jeton(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     importlib.reload(j)
     from pemf_testkit.jwt_test_anahtari import TEST_JWKS
@@ -60,7 +60,7 @@ class _Istek:
 
 def test_KRITIK_jeton_gate_ai_router_bagimliligi():
     """Modül yazılmış ama bağlanmamışsa bayrak açılınca hiçbir şey olmaz (sessiz no-op tuzağı)."""
-    from servers.ai_router import ai_router
+    from pemf_backend.api.ai_router import ai_router
 
     adlar = [getattr(d.dependency, "__name__", "") for d in (ai_router.dependencies or [])]
     assert "jeton_gate" in adlar, (
@@ -73,7 +73,7 @@ def test_KRITIK_jeton_gate_ai_router_bagimliligi():
 
 def test_KRITIK_GUVENLIK_tedavi_uclari_jeton_kapisinin_ARKASINDA_DEGIL():
     """4.3 — pazarlık edilemez: seans/bobin/acil-durdurma uçları jeton kapılı OLAMAZ."""
-    from servers.api_server import app
+    from pemf_backend.api.api_server import app
 
     for route in app.routes:
         path = getattr(route, "path", "")
@@ -122,7 +122,7 @@ def test_KRITIK_serbest_listede_OLU_yol_YOK(jeton):
     Muafiyet listeleri ADLA çalıştığı için tek harflik sapma sessizce ücretlendirmeye düşürür.
     Kapı: serbest listedeki HER yol uygulamada GERÇEKTEN kayıtlı bir rota olmalı.
     MUTASYON: listeye var olmayan bir yol ekleyin → KIRMIZI."""
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     gercek = {getattr(r, "path", "") for r in apis.app.routes}
     olu = sorted(p for p in jeton._SERBEST_AI_UCLARI if p not in gercek)
@@ -237,7 +237,7 @@ def test_KRITIK_402_sebep_basligi_TARAYICIYA_acik_CORS_expose():
     """Arayüz (web paneli / webview) cihaza başka KÖKENDEN istek atar: tarayıcı yalnız `Access-Control-Expose-Headers`'ta adı geçen
     yanıt başlığını JS'e verir — yoksa `cevrimdisi` sebebi hiç okunmaz, pencere başlığı "Jeton hakkı" kalır (gerçek uygulama)."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     c = TestClient(api_server.app, client=("127.0.0.1", 51241))
     r = c.get("/api/health", headers={"Origin": "http://localhost:8081"})

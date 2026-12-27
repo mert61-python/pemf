@@ -23,9 +23,9 @@ EPOSTA = "coklu217@ornek.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import session_manager as smod
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import session_manager as smod
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -40,7 +40,7 @@ def o(tmp_path, monkeypatch):
 
 def test_KRITIK_hastanin_TUM_seanslari_parametreleri_ve_yukleri_anonimlesir(o):
     """MUTASYON: seans / parametre / yük temizliği yalnız ilk seansa → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb, sm = o
     pid = pdb.add_patient({"name": AD, "owner": "Sahip F217", "owner_email": EPOSTA})

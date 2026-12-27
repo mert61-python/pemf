@@ -9,12 +9,12 @@ Ayrıca uygulanacak organ/süre, istemcinin gövdesinden DEĞİL onaylanan MÜH�
 
 import pytest
 from fastapi.testclient import TestClient
-from servers import ai_approval as ap
+from pemf_backend.ai import ai_approval as ap
 
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
@@ -29,7 +29,7 @@ def _kamerasiz(monkeypatch):
     sürdüğü için testler geçiyor, Ubuntu'da anında düşüyordu. Yani kırmızılık ÜRÜN HATASI DEĞİL,
     testin ortama bağımlılığıydı — kamerasız makinede loop'un durması DOĞRU davranış.
     Loop'un kendisi `test_kalan_regression_gaps.py`de sahte kamerayla davranışsal olarak sürülüyor."""
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     monkeypatch.setattr(ai_router, "_ai_pro_loop", lambda *a, **k: None)
 

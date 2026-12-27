@@ -108,7 +108,7 @@ def test_KRITIK_STM_KOPUNCA_sayac_durur(yalin):
 
 # ── okuyucu: boş okumada da tıklar ──────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_okuyucu_SESSIZ_kartta_da_bekciyi_tiklar(cekirdek):  # noqa: F811
-    from utils.mlx_bekci import MlxBekci
+    from pemf_backend.device.mlx_bekci import MlxBekci
 
     core, kart = cekirdek
     core._mlx_bekci_durumu = MlxBekci(esik_s=0.5)
@@ -125,8 +125,8 @@ def test_KRITIK_okuyucu_SESSIZ_kartta_da_bekciyi_tiklar(cekirdek):  # noqa: F811
 # ── api_server: olay → bayrak + iki dilli bildirim ──────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin, bildirim = [], []
     monkeypatch.setattr(a, "_ws_broadcast_sync", lambda m: yayin.append(m))

@@ -8,7 +8,7 @@ tanıtıcısı, sınırsız bellek ve kalıcı yazma kilidi riski getirirdi."""
 
 import threading
 
-from database.treatment_history_db import TreatmentHistoryDB
+from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
 
 def _db(temp_app_data):

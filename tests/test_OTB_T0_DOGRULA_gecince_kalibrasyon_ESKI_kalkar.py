@@ -99,7 +99,7 @@ def test_T0_yenileme_tarihi_OKUNAMAZSA_ESKI_kalir_ve_yenileme_YOKSA_hic_eski_deg
 
 def test_KRITIK_T0_kalibrasyon_KARTI_durumu_ESKI_degil_VERI_ODAKLI(sentetik, tmp_path, monkeypatch):
     """Kart (`/api/ai/pro/kalibrasyon` → `durum_ozeti`) AYNI kuraldan: kurulu dosyadaki geçen doğrulama kendiliğinden sayılır."""
-    from servers import kabin_kalibrasyonu as kk
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
 
     sd = _sd()
     _sentetik_kayit(tmp_path, sentetik)

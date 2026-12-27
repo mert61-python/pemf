@@ -27,7 +27,7 @@ PAROLA = "D2-4-2-parola"
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from utils import data_export as de
+    from pemf_backend.maintenance import data_export as de
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

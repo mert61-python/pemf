@@ -24,12 +24,12 @@ import pytest
 from pemf_testkit import kok, suit_dosyasi
 
 KOK = kok()
-DB = KOK / "apps" / "backend" / "database"
+DB = KOK / "backend" / "server" / "src" / "pemf_backend" / "database"
 UYARI_IMI = "AT-REST SIFRELEME KAPALI: tedavi gecmisi"
 
 
 def _sifresiz_ac(monkeypatch, caplog, temp_app_data, maske: str | None):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     if maske is None:

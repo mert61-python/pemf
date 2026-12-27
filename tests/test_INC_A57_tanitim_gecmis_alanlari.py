@@ -14,7 +14,7 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-UC = KOK / "apps" / "backend" / "database" / "thdb_seans.py"
+UC = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_seans.py"
 DEPO = KOK / "frontend" / "ui" / "src" / "ogretici" / "tanitimKarti.ts"
 
 

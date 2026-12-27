@@ -36,8 +36,8 @@ def test_KARSIT_kimlik_okunamazsa_surum_BOS(cekirdek):  # noqa: F811
 
 
 def test_KRITIK_canli_durum_surumu_tasir_eski_olay_bos_surum(monkeypatch):
-    from servers import api_server as api
-    from servers import live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state
 
     monkeypatch.setattr(live_state, "_ws_broadcast_sync", lambda m: None)
     monkeypatch.setitem(live_state._live_state, "stmUyum", None)

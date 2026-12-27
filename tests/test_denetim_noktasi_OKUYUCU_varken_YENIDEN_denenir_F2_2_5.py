@@ -57,7 +57,7 @@ class _Okuyucu:
 
 @pytest.fixture
 def tdb(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     d = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -68,7 +68,7 @@ def tdb(tmp_path, monkeypatch):
 
 
 def test_KRITIK_hasta_DB_bekleyen_VACUUM_okuyucu_varken_isaret_KALIR_sonra_kalinti_GIDER(tmp_path):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     for i in range(3):
@@ -95,7 +95,7 @@ def test_KRITIK_hasta_DB_bekleyen_VACUUM_okuyucu_varken_isaret_KALIR_sonra_kalin
 
 def test_KRITIK_hasta_tekil_silme_okuyucu_varken_isaret_YAZILIR_bakim_kalintiyi_TEMIZLER(tmp_path):
     """D2.29 hasta silmesi: denetim noktası okuyucu yüzünden düşerse kalıcı işaret → günlük bakımın bekleyen VACUUM'u temizler."""
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     pid = pdb.add_patient({"name": "Okuyucu Tekil F225", "owner": "Sahip"})

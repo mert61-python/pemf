@@ -17,7 +17,7 @@ SAAT = 3600.0
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     for ad in ("PEMF_RETAIN_PII_DAYS", "PEMF_MASK_HISTORY_PII", "PEMF_RETAIN_EVENT_DAYS", "PEMF_RETAIN_SENSOR_DAYS"):
         monkeypatch.delenv(ad, raising=False)
@@ -167,7 +167,7 @@ def test_idempotency_cakismasinda_ikinci_okuma_da_duserse_None(db, monkeypatch):
     monkeypatch.setattr(db, "_get_connection", _ikincide_dus)
     assert db.enqueue_outbox_message("pemf/a", "{}", idempotency_key="k") is None
     monkeypatch.setattr(db, "_get_connection", gercek)
-    from database.db_hatalari import _DB_INTEGRITY
+    from pemf_backend.database.db_hatalari import _DB_INTEGRITY
 
     hata = _DB_INTEGRITY[0] if isinstance(_DB_INTEGRITY, tuple) else _DB_INTEGRITY
 

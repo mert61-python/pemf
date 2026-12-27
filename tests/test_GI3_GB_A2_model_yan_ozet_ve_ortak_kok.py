@@ -17,7 +17,7 @@ import hashlib
 from pathlib import Path
 
 import pytest
-from utils import model_downloader as md
+from pemf_backend.ai import model_downloader as md
 
 GORELI = "ai_hub/odak/model_X.onnx"
 ICERIK = b"\x00" * 200_000  # .onnx asgari boyutunun (100 kB) üstünde
@@ -86,7 +86,9 @@ def kokler(tmp_path, monkeypatch):
     monkeypatch.delenv("PEMF_AI_MODELS_DIR", raising=False)
     monkeypatch.setenv("PROGRAMDATA", str(pd))
     monkeypatch.setattr(md, "get_persistent_model_dir", lambda: tmp_path / "kullanici")
-    monkeypatch.setattr(md, "__file__", str(tmp_path / "kaynak" / "apps" / "backend" / "utils" / "md.py"))
+    monkeypatch.setattr(
+        md, "__file__", str(tmp_path / "kaynak" / "backend" / "server" / "src" / "pemf_backend" / "ai" / "md.py")
+    )
     monkeypatch.setattr(md, "resource_path", lambda rel: str(paket / rel))
     return {
         "pd": pd / "PEMF_GUI" / "ai_models",

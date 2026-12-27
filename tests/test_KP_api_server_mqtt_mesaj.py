@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: MQTT bağlanma / ileti işleyicisi (`_on_mqtt_connect_api`,
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: MQTT bağlanma / ileti işleyicisi (`_on_mqtt_connect_api`,
 `_on_mqtt_message_api`) — köprü / ağ geçidi durumu, sayısal olmayan bobin konusu, `frequency` alanı, öz-sınama olayları,
 ESP alarmında STOP iş parçacığı açılamaması, bozuk yük.
 
@@ -23,8 +23,8 @@ from pemf_testkit.topoloji import ESP_BOBIN, esp_yolu_gerekir
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -114,7 +114,7 @@ def test_ozsinama_BASARISIZ_hata_bildirimi_ve_sonuc_yayini(ortam):
     """`selftest_fail` olayı → "error" düzeyli `bildirim.selfTestBasarisiz` (TR + EN, ayrıntı 160 karakterle kırpılmış) ve
     `selftest_result` WS iletisi {result: selftest_fail, message: kırpılmış ayrıntı}."""
     esp_yolu_gerekir()
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     uzun = "X" * 300
     ortam.api._on_mqtt_message_api(
@@ -140,7 +140,7 @@ def test_ozsinama_BASARISIZ_hata_bildirimi_ve_sonuc_yayini(ortam):
 def test_ozsinama_GECTI_ve_ATLANDI_kendi_duzeyinde_bildirilir(ortam, olay, anahtar, seviye):
     """`selftest_ok` → "success" + selfTestGecti; `selftest_skipped` → "info" + selfTestAtlandi; ayrıntı `detail`ten okunur ve yayına girer."""
     esp_yolu_gerekir()
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     ortam.api._on_mqtt_message_api(None, None, _ileti(f"pemf/coil/{ESP_BOBIN}/events", {"type": olay, "detail": "d1"}))
     assert [(m, s) for m, s, _ in ortam.bildirim] == [(ceviri.t(anahtar, dil="tr", coil=str(ESP_BOBIN)), seviye)]
@@ -151,7 +151,7 @@ def test_ESP_alarmi_STOP_is_parcacigi_ACILAMAZSA_isleyici_cokmez_alarm_bildirili
     """Canlı (retain'siz) aşırı-akım alarmı + STOP iş parçacığı açılamıyor (`RuntimeError`) → işleyici istisna sızdırmaz,
     `bildirim.bobinAlarm` "error" bildirimi yine gider ve hata "ESP alarm STOP failed" olarak günlüğe yazılır."""
     esp_yolu_gerekir()
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     gercek = threading.Thread
 

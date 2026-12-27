@@ -18,7 +18,7 @@
  ],
  "kosulluysa_gerekli": [
   {"is_akisi": "frontend-ci", "ad": "frontend (lint + tsc + jest)", "dosya": "frontend.yml",
-   "yollar": ["frontend/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "apps/backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "moduller/README.md", "tools/i18n/**"]},
+   "yollar": ["frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**"]},
   {"is_akisi": "site-ci", "ad": "site (lint + tsc + vitest + build)", "dosya": "site.yml",
    "yollar": ["frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py"]}
  ],

@@ -23,7 +23,7 @@ import pytest
 
 @pytest.fixture
 def db(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "gecmis")
     yield d
@@ -143,7 +143,7 @@ def test_KARSIT_kanit_2_acilistan_sonra_OKUNURSA_kanitla_DOGRU_muhurlenir(db, mo
 
 def test_ekran_ve_PDF_etiketi_iki_dilde_ve_aciklama_KATALOGDA():
     """Durum etiketi sunucu (PDF / CSV) ve arayüz haritasında; açıklama notu iki dilde dolu ve 'uydurulmadı / no estimated' der."""
-    from utils.seans_durum import DURUM_ETIKETLERI
+    from pemf_backend.session.seans_durum import DURUM_ETIKETLERI
 
     from pemf_testkit import i18n_yardimci as iy
 

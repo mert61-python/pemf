@@ -5,7 +5,7 @@
   `SystemExit` DEĞİL. Var olan dosyada `_require` hiçbir şey yükseltmez.
 - `_load_meta_and_aux` dört yan dosyanın HER BİRİNİ denetler (biri eksikse o dosyanın adıyla düşer — sonraki yükleyici hatası değil).
 - XAI yolu (`xai_top_genler`) da aynı yükleyiciden geçer → `FileNotFoundError` (uçtaki `except Exception` onu yakalar).
-- GERÇEK uygulama yığını (`servers.api_server.app` + tüm ara katmanlar; uvicorn 0.48 `run_asgi` yakalaması) üzerinde RNA isteği yan dosya
+- GERÇEK uygulama yığını (`pemf_backend.api.api_server.app` + tüm ara katmanlar; uvicorn 0.48 `run_asgi` yakalaması) üzerinde RNA isteği yan dosya
   eksikken 500 + `ai.hata.rnaAnaliz` döner, olay döngüsü YAŞAR, aynı döngüdeki komşu iş tamamlanır ve ARDINDAN gelen ACİL DURDUR isteği
   200 + `confirmed` döner. (Önce: SystemExit `starlette/middleware/base.py` alt görevinden döngüye kaçıyor, döngü / backend süreci
   düşüyordu — hafıza "basehttpmiddleware-altinda-systemexit-sureci-dusurur".)
@@ -23,7 +23,7 @@ from urllib.parse import urlencode
 
 import pandas as pd
 import pytest
-from utils import ceviri
+from pemf_backend.common import ceviri
 
 from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as ihr
 
@@ -101,9 +101,9 @@ def test_KRITIK_gercek_ASGI_yigininda_RNA_yan_dosya_eksik_500_dongu_YASAR_ardind
     """Gerçek `api_server.app` (tüm ara katmanlar) + uvicorn 0.48 `run_asgi` yakalaması, tek olay döngüsü: META eksik RNA isteği →
     500 + `ai.hata.rnaAnaliz` (uvicorn sarmalına istisna ULAŞMAZ), döngü yaşar, komşu iş 30/30, öngörücü önbelleğe girmez; ARDINDAN
     aynı döngüde `POST /api/hardware/emergency_stop` → 200 + `confirmed: true` (backend ACİL DURDUR'a cevap vermeye devam eder)."""
-    from servers import ai_client
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.ai import ai_client
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(ihr, "META_PATH", tmp_path / "kurulum_eksik" / "best_model_meta.json")
     monkeypatch.setattr(air, "_models", {})

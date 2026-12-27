@@ -24,7 +24,7 @@ class _Kart:
                (tezgâh: 3 yoklamaya 2 NACK); `sessiz` — banner basar, paketlere hiç yanıt vermez; `yeni` — STM_ID + STM_OK."""
 
     def __init__(self, tur: str):
-        from utils.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
+        from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
 
         self.tur = tur
         self.is_open = True

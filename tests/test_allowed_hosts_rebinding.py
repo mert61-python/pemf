@@ -35,7 +35,7 @@ _KOK = kok()
 
 @pytest.fixture()
 def api():
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     return api
 

@@ -62,7 +62,7 @@ def petri_v2():
 
     if not eser_var_mi(_YOLO):  # Y369: EM doz modeli (BaggingRegressor) silindi — yalnız YOLO
         atla(f"petri ağırlığı ürün çözücüsünde yok ({_YOLO})")
-    from utils.model_downloader import download_model_sync
+    from pemf_backend.ai.model_downloader import download_model_sync
 
     from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 

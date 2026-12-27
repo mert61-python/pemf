@@ -45,7 +45,7 @@ class _SahteIstek:
 @pytest.fixture
 def j(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    mod = importlib.import_module("servers.jeton")
+    mod = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(mod, "JETON_ENFORCED", True)
     # Önceki testin ipliği bu testin "uzlaştırma başladı" iddiasını SAHTE-YEŞİL yapmasın.
     monkeypatch.setattr(mod, "_son_uzlastirma", None, raising=False)
@@ -189,7 +189,7 @@ def test_KRITIK_uzlastirmada_KESIN_red_kaydi_DUSURUR_gecici_hata_KORUR_S4BI8(j, 
 
 def test_KARSIT_bayrak_KAPALIYKEN_hicbir_sey_yapilmaz(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    mod = importlib.import_module("servers.jeton")
+    mod = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(mod, "JETON_ENFORCED", False)
     monkeypatch.setattr(mod, "_son_uzlastirma", None, raising=False)
     monkeypatch.setattr(mod, "_bakiye_satiri_oku", lambda _t: pytest.fail("bayrak kapalıyken ağ çağrısı"))

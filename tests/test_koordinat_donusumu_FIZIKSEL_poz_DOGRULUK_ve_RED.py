@@ -169,7 +169,7 @@ def test_KRITIK_D1100_fantom_ArUco_COZULEMEYEN_bolge_konumsuz_dozsuz_ve_CIZILIR(
     assert hat._predictor.cagri == [] and t.D == [] and t.E_cancer is None, "konumsuz bölgeye doz hesaplandı"
     hat.render_panels(ctx, sonuc, lang="tr")  # GERÇEK çizim None konumla çökmemeli
 
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     assert ai_pro_hedef.FantomSaglayici()._adaylar(sonuc) == [], "konumsuz bölge AI Pro hedefi oldu"
 
@@ -184,7 +184,7 @@ def test_KRITIK_D1100_petri_ArUco_COZULEMEYEN_kuyu_konumsuz_alansiz_dozsuz(petri
     assert "ARKA" in (w.konum_hatasi or "") and hat._predictor.cagri == [] and w.D == []
     hat.render_panels(ctx, sonuc, lang="tr")
 
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     assert ai_pro_hedef.PetriSaglayici()._adaylar(sonuc) == [], "konumsuz kuyu AI Pro hedefi oldu"
 

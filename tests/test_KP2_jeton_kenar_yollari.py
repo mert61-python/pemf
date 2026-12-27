@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-2 · apps/backend/servers/jeton.py · sözleşmeler: bayrak / canlı oturum unutma / sonuçsuz kare kuralının kenarları · ayrım
+"""KP-2 · backend/server/src/pemf_backend/security/jeton.py · sözleşmeler: bayrak / canlı oturum unutma / sonuçsuz kare kuralının kenarları · ayrım
 istisnada bırakılır · eski defter taşıması silinemeyen / okunamayan dosyada veriyi KORUR · defter okunamaz / yazılamaz / karantina
 yazılamaz iken analiz yolu çökmez ve eski defter bozulmaz · aynı istek defterde iki kez durmaz · gönderici istisnası kaydı silmez ·
 Supabase taşıma katmanı (yapılandırma yok / boş satır / ağ istisnası) · uzlaştırma tetikleyicisi asla fırlatmaz, düşen iplik kaydı
 KORUR ve tek-uçuş kilidini bırakır · bozuk defter kararı engellemez · tüketim bağımlılığının hata yolları yanıtı bozmaz.
 
 Bugünkü davranış (Y194): `JETON_SAHIP_ACIK = False` → `JETON_ENFORCED` False. Ücretlendirme yolları `monkeypatch` ile True yapılarak
-sınanır (mevcut jeton testleriyle aynı desen). Sahte EN ALT katta: `requests.post`, kasa (`utils.secrets_manager.get_secret`),
+sınanır (mevcut jeton testleriyle aynı desen). Sahte EN ALT katta: `requests.post`, kasa (`pemf_backend.security.secrets_manager.get_secret`),
 `threading.Thread` (başlatılamayan iplik), `Path.unlink` (Windows kilidi). Defter yalnız tmp_path (`PEMF_DATA_DIR`).
 """
 
@@ -21,7 +21,7 @@ import threading
 import types
 
 import pytest
-from servers import jeton
+from pemf_backend.security import jeton
 
 ANALIZ = "/api/ai/vision/ornek_analiz"
 
@@ -69,8 +69,8 @@ def kok(tmp_path, monkeypatch):
 @pytest.fixture
 def supabase(monkeypatch):
     """Kasa + ağ EN ALT katta: yapılandırma var; `requests.post` çağrıları kaydedilir, yanıtlar sıradan verilir."""
+    import pemf_backend.security.secrets_manager as sm
     import requests
-    import utils.secrets_manager as sm
 
     gercek = sm.get_secret
     ayar = {"supabase_url": "https://ornek.supabase.test/", "supabase_anon_key": "anon-ornek"}

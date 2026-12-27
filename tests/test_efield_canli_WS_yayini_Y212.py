@@ -20,7 +20,7 @@ KOK = kok()
 
 
 def _dongu(monkeypatch, aktif: dict, yayinlar: list):
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     sayac = {"n": 0}
 
@@ -77,7 +77,7 @@ def test_KARSIT_yayinla_VERILMEZSE_davranis_eskisi_gibi_yalniz_onbellek(monkeypa
     """Eski çağıranlar (`yayinla` yok) bozulmaz: döngü yalnız önbelleği yazar. (Önbellek değil YAZIM kaydedilir: süreçte daha önce
     başlamış gerçek döngü boşta önbelleğe None yazar — dolu değeri yalnız bu testin döngüsü üretir.)"""
     aktif = {"seans": True}
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     yazilan: list = []
     asil = efield_live._set_live
@@ -101,12 +101,14 @@ def test_KARSIT_yayinla_VERILMEZSE_davranis_eskisi_gibi_yalniz_onbellek(monkeypa
 
 
 def test_KRITIK_backend_dongusu_efield_update_iletisiyle_ve_PERIYODIK_turle_yayar():
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     assert "efield_update" in live_state._WS_PERIYODIK_TURLER, (
         "efield_update periyodik değil — 2 Hz akış geri basınçta düşürülemez kalır"
     )
-    agac = ast.parse((KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
+    )
     cagrilar = [
         c
         for c in ast.walk(agac)

@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -204,7 +204,7 @@ class _StubCore:
 
 
 def _controller(kuyruk):
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     return HardwareController(_StubCore(kuyruk))
 
@@ -359,7 +359,7 @@ def _aktif_seans_SIZMAZ():
     ilk seans testi 409 alır, çalışan bir süre-watchdog'u başka testin seansını durdururdu. Test sonrası
     seans durumu temizlenir; `conftest._seans_ve_watchdog_nobeti` bunu doğrular."""
     yield
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     with _api._session_lock:
         _api._active_session.clear()

@@ -51,18 +51,20 @@ from pathlib import Path
 
 # ── DEPO KÖKÜ + BACKEND YOLU (D0Ö.19/20 · B-10.57, B-9.25) ──────────────────
 # ⚠️ F4 taşımasından beri `database` depo kökünde DEĞİL; yalnız kök eklendiği için `tatbikat`
-#    `from database.sqlcipher_util import …` satırında ölüyordu (kurtarma tatbikatı hiç koşamadı).
+#    `from pemf_backend.database.sqlcipher_util import …` satırında ölüyordu (kurtarma tatbikatı hiç koşamadı).
 #    Kök İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
 #    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend). Betik depo dışına mı taşındı?")
+    raise RuntimeError(
+        "depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend). Betik depo dışına mı taşındı?"
+    )
 
 
 KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (KOK, KOK / "apps" / "backend"):
+for _yol in (KOK, KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -419,7 +421,7 @@ def tatbikat() -> int:
         except Exception as e:
             print(f"  HATA: SQLCipher binding yok ({e}) -> tatbikat YAPILAMADI")
             return 1
-    from database.sqlcipher_util import open_encrypted_conn
+    from pemf_backend.database.sqlcipher_util import open_encrypted_conn
 
     kok = _veri_koku()
     print(f"  [2] veri koku: {kok}")

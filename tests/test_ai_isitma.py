@@ -54,7 +54,7 @@ KOK = kok()
 
 @pytest.fixture(scope="module")
 def bs():
-    import backend_service
+    import pemf_backend.backend_service as backend_service
 
     return backend_service
 
@@ -202,7 +202,7 @@ def test_KRITIK_HATA_servisi_DUSURMEZ(bs, monkeypatch):
     """
     import threading as _t
 
-    import utils.agir_import as _ai
+    import pemf_backend.ai.agir_import as _ai
 
     monkeypatch.delenv("PEMF_AI_WARMUP", raising=False)
 

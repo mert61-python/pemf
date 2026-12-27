@@ -39,7 +39,7 @@ manifest.json indir  →  profil seç (home/vet/research)  →  platforma uygun 
 
 ## Model yerleşimi — EN KRİTİK SÖZLEŞME
 
-`apps/backend/utils/model_downloader.py::_candidate_model_roots()` model arama köklerini şu öncelikle çözer:
+`backend/server/src/pemf_backend/ai/model_downloader.py::_candidate_model_roots()` model arama köklerini şu öncelikle çözer:
 
 | # | Kök | Platform |
 |---|---|---|
@@ -168,10 +168,10 @@ Launcher **iki formatı da okur** (v1 → sahadaki v1.8.0 kurulumları bozulmas�
 | `PEMF_DATA_DIR` | platform app-data (aşağıda) |
 | `PEMF_API_PORT` | `8000` (varsayılan; meşgulse artır) |
 
-Hazırlık kontrolü: `GET /api/health` (`apps/backend/servers/system_router.py`). 200 dönene kadar bekle,
+Hazırlık kontrolü: `GET /api/health` (`backend/server/src/pemf_backend/api/system_router.py`). 200 dönene kadar bekle,
 sonra tarayıcıyı aç. Zaman aşımında backend log'unu göster — sessizce başarısız olma.
 
-`get_app_data_directory()` (`apps/backend/utils/path_utils.py`) zaten üç platformu doğru çözüyor:
+`get_app_data_directory()` (`backend/server/src/pemf_backend/common/path_utils.py`) zaten üç platformu doğru çözüyor:
 Windows `%APPDATA%\PEMF_GUI` (launcher `PEMF_DATA_DIR` verirse `<PEMF_DATA_DIR>\PEMF_GUI` — makine-geneli
 `%PROGRAMDATA%\PEMF_System\PEMF_GUI`, yazılabilirse; seçilen kök `<kurulum>\veri_koku.txt`'e yazılır, kaldırma diyaloğu ve
 NSIS KVKK iletisi onu gösterir — LN L7), macOS `~/Library/Application Support/PEMF_GUI`,
@@ -224,7 +224,7 @@ bu iş için **açılmaz** (split-brain hasta DB'si riski — `update_manager.py
 `CLIENT_GERI_AL` dalı kaldırıldı.
 
 Sözleşme (yalnız yerel/LAN istek — tünele `null`): `GET /api/health` → `firmwareGuncelleme`
-(`servers/firmware_manager.durum()`):
+(`update/firmware_manager.durum()`):
 
 | Alan | Anlam |
 |---|---|
@@ -232,7 +232,7 @@ Sözleşme (yalnız yerel/LAN istek — tünele `null`): `GET /api/health` → `
 | `gerekce` | insan-okur neden (destek için) |
 | `uyum` | `true` uyumlu · `false` KESİN uyumsuz · `null` karar verilemedi (kural yok / sürüm okunamadı / manifest yok) |
 | `istemciGeriAlinmali` | `true` ⇔ `uyum=false` **ve** STM bağlı **ve** ileriye (firmware güncellemesiyle) gidilemiyor — plan `bekle`, ya da plan `firmware_guncelle` ama otomatik yakma KAPALI (**Y81**: açık `PEMF_FW_AUTO_UPDATE` ≠ `1` — kill-switch — ya da kaynak / tezgâh koşusu; kurulu üründe tanımsız = AÇIK, **Y321**) ya da bu SHA bir kez denenmiş (**Y80**). ⚠️ Yakıcı / ST-Link yoksa `false` (ileri gidilemez KESİN değil — BEKLE + ekranda eylem, OF1 e(i)) |
-| `uygulandi` / `hata` | son yakma denemesi (`hata` = `"[kod] …"`, kodlar `utils/stm_yakma.py`); **Y80**: aynı SHA'lı ikili bir kez denenip kart hedef sürümü bildirmediyse `hata` "sürüm tutmadı — elle bakın: …" der ve o ikili bir daha OTOMATİK yakılmaz (kayıt `<veri kökü>\firmware_yedek\son_yakma.json`) |
+| `uygulandi` / `hata` | son yakma denemesi (`hata` = `"[kod] …"`, kodlar `update/stm_yakma.py`); **Y80**: aynı SHA'lı ikili bir kez denenip kart hedef sürümü bildirmediyse `hata` "sürüm tutmadı — elle bakın: …" der ve o ikili bir daha OTOMATİK yakılmaz (kayıt `<veri kökü>\firmware_yedek\son_yakma.json`) |
 | `yedekOlcum` | **S-YLI.4** (yalnız-ek, YH B2): `true` ⇔ bu durum STM 20 sn içinde (`DONANIM_KARAR_YEDEK_S`) bağlanmadığı için yapılan YEDEK ÖLÇÜMDÜR — `kontrol_edildi=true` olsa da son karar DEĞİL, gerçek karar ilk el sıkışmada yazılır (o zaman `false`) |
 | `yakiliyor` | **Y82** (yalnız-ek): `true` ⇔ oto-firmware yakma penceresi AÇIK (MCU şu an yeniden programlanıyor). Okuma anında türetilir. Launcher kapanışta bunu görürse uyarır ve yakmanın bitmesini bekler; yakıcıyı (`STM32_Programmer_CLI`) öldürmez |
 | `yarimYakma` | **Y82** (yalnız-ek): `null` ya da önceki süreçte YARIDA KALAN yakmanın açılıştaki akıbeti `{sonuc, ayrinti}` — `tamamlanmis` (kart hedefi bildiriyor) · `geri_donuldu` (yedekten eski firmware geri yazıldı ve doğrulandı) · `elle` (otomatik yakma kapalı / STM bağlı değil — karta dokunulmadı; ayrıntı yedeğin yolunu söyler) · `basarisiz`. Kayıt `firmware_yedek\yarim_yakma.json`: yakmadan ÖNCE yazılır, doğrulamadan SONRA silinir |
@@ -304,7 +304,7 @@ mosquitto'yu yeniden başlatır) yardımcı süreçler kapatılır. Sebep: backe
 **Uygulama penceresinde indirme (D2.E01 WebView2 kolu · İG-6.20 · LN L9):** `on_download` işleyicisi kayıtlı (`indirme_karari`): uygulamanın kendi kökeni (`http://127.0.0.1:<port>` / `localhost`), o kökenin `blob:` adresi ve `data:` → İZİN (WebView2'nin önerdiği hedef — İndirilenler); başka http(s) adresi pencerede indirilmez, varsayılan tarayıcıda açılır; başka köken `blob:`'u ve diğer şemalar RED. Bitiş yalnız başarıyı günlüğe yazar (dosya adı yazılmaz). Gerçek WebView2'de indirme yeri / görünürlüğü TEZGÂH-2'de ölçülür.
 
 1. **SHA256 zorunlu.** Doğrulama başarısızsa kur**ma** ve dosyayı sil.
-2. **HTTPS + host pinleme.** `apps/backend/servers/update_manager.py::_ALLOWED_UPDATE_HOSTS` aynı
+2. **HTTPS + host pinleme.** `backend/server/src/pemf_backend/update/update_manager.py::_ALLOWED_UPDATE_HOSTS` aynı
    listeyi kullanıyor; launcher da aynısını uygulamalı (manifest ele geçse bile keyfi
    sunucudan çalıştırılabilir kod indirilmesin).
 3. **Zip-slip koruması.** Açarken her girdinin hedef yolu kurulum kökünün altında kalmalı

@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 r"""SESSİZ `except: pass` TEHLİKELİ BİR İŞİ YUTMASIN (triyaj, 2026-09-20).
 
-NE ÖLÇÜLDÜ. `apps/backend` altında **911 except handler**'ın **188'inin** gövdesi tek
+NE ÖLÇÜLDÜ. `backend/server/src/pemf_backend` altında **911 except handler**'ın **188'inin** gövdesi tek
 `pass`tı (%21). Çıplak sayı bir ölçüt DEĞİL: bir `conn.close()`u yutmak zararsızdır,
 bir `shutil.move`u yutmak bu depoda **gerçek veri kaybına** yol açtı.
 
@@ -121,7 +121,7 @@ RISKLI_BAGLAM = (
 #: yutma eklense de kapı görmüyordu. Artık SAYI da pinli: fazlası KIRMIZI.
 MUAF: dict[tuple[str, str], tuple[int, str]] = {
     (
-        "apps/backend/database/sqlcipher_util.py",
+        "backend/server/src/pemf_backend/database/sqlcipher_util.py",
         "migrate_to_encrypted_if_needed",
     ): (
         3,
@@ -132,7 +132,7 @@ MUAF: dict[tuple[str, str], tuple[int, str]] = {
         "DOKUNULMAZ, göç atlanır — sahip kararı 'düz-metin DB karantina YOK'; raise'e ÇEVRİLMEZ",
     ),
     (
-        "apps/backend/servers/ai_router.py",
+        "backend/server/src/pemf_backend/api/ai_router.py",
         "analyze_histopath",
     ): (
         1,
@@ -271,8 +271,8 @@ def tara(kaynak: str, rel: str) -> list[tuple[str, str, int, str]]:
 def _backend_dosyalari() -> list[str]:
     ch = subprocess.run(
         # D5.31 (B-10.209): `tools/build/*.py` de (sır yedeği / geri yükleme / paket kapıları — riskli bağlam). Eskiden
-        # yalnız `apps/backend` taranıyordu; `secrets_backup.cmd_restore`a eklenen sessiz `shutil.move` yutması YEŞİLDİ.
-        ["git", "ls-files", "apps/backend/*.py", "tools/build/*.py"],
+        # yalnız `backend/server/src/pemf_backend` taranıyordu; `secrets_backup.cmd_restore`a eklenen sessiz `shutil.move` yutması YEŞİLDİ.
+        ["git", "ls-files", "backend/server/src/pemf_backend/*.py", "tools/build/*.py"],
         cwd=KOK,
         capture_output=True,
         text=True,
@@ -295,7 +295,7 @@ def test_KRITIK_riskli_baglamda_SESSIZ_yutma_YOK():
     dosyalar = _backend_dosyalari()
     assert len(dosyalar) > 50, f"tarama çok dar ({len(dosyalar)}) — kapı boş dönüyor olabilir"
     for kok in (
-        "apps/backend/",
+        "backend/server/src/pemf_backend/",
         "tools/build/",
     ):  # D5.31: her kök gerçekten taranıyor (kök düşerse kapı sessizce daralır)
         assert any(d.startswith(kok) for d in dosyalar), f"tarama kökü BOŞ: {kok}"
@@ -530,10 +530,10 @@ def test_KARSIT_KANIT_DUZELTILEN_dortu_artik_sessiz_DEGIL():
     sır okunamazken yeni anahtar üretilmediği DAVRANIŞLA ölçülür: test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py.
     """
     hedefler = {
-        "apps/backend/database/sqlcipher_util.py": [
+        "backend/server/src/pemf_backend/database/sqlcipher_util.py": [
             "temizlenemedi",
         ],
-        "apps/backend/backend_service.py": [
+        "backend/server/src/pemf_backend/backend_service.py": [
             "ACL kilidi uygulanamadi",
         ],
     }

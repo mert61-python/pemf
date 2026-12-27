@@ -15,7 +15,7 @@ işlemleri geri alır. Kendi amacı için `monkeypatch.undo()` yazan bir test (�
 Ölçüldü: 13 test sızdırıyordu. Fixture kendi `MonkeyPatch` örneğine geçirildi.
 
 Bu dosya iki şeyi kilitler: (1) izolasyon gerçekten yürürlükte, (2) `monkeypatch.undo()`
-onu SÖKEMİYOR. Yollar üretim koduyla (`utils.path_utils`) doğrulanır, kopyalanmaz.
+onu SÖKEMİYOR. Yollar üretim koduyla (`pemf_backend.common.path_utils`) doğrulanır, kopyalanmaz.
 """
 
 import os
@@ -84,7 +84,7 @@ def test_KRITIK_gercek_kok_sentineli_conftest_EZMEDEN_ONCEKI_appdata():
 
 def test_izolasyon_yururlukte():
     """Üretim yol çözücüsü temp dizine bakmalı — gerçek `%APPDATA%`ya DEĞİL."""
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     coz = get_app_data_directory()
     for gercek in _gercek_kokler():
@@ -105,7 +105,7 @@ def test_KRITIK_makine_kimlik_deposu_da_IZOLE(tmp_path):
     yenilendiğinde o yanlış sır kullanılır ve yeni düzeltilen `secret_mismatch` arızası GERİ
     GELİR — üstelik sebebi test süiti olur.
     """
-    from utils.secrets_manager import _cihaz_kimlik_deposu
+    from pemf_backend.security.secrets_manager import _cihaz_kimlik_deposu
 
     assert "PEMF_DEVICE_IDENTITY_DIR" in os.environ, (
         "conftest makine kimlik deposunu izole etmemiş — süit gerçek cihaz sırrını EZEBİLİR"
@@ -126,7 +126,7 @@ def test_KRITIK_suit_gercek_cihaz_sirrini_YAZMAZ():
     gercek = Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "PEMF_System" / "device_identity.json"
     onceki = gercek.read_bytes() if gercek.is_file() else None
 
-    from utils.secrets_manager import get_secret
+    from pemf_backend.security.secrets_manager import get_secret
 
     get_secret("device_registry_secret")  # izole ortamda koşmalı
 
@@ -139,7 +139,7 @@ def test_KRITIK_monkeypatch_undo_izolasyonu_SOKEMEZ(monkeypatch):
 
     Koruma testin paylaşılan `monkeypatch`ine geri taşınırsa bu test kırmızıya döner.
     """
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     onceki = get_app_data_directory()
     # Testin kendi amacı için yaptığı tipik şey — sonra hepsini geri alması:
@@ -162,7 +162,7 @@ def test_KRITIK_undo_sonrasi_sir_yazimi_gercek_dizine_GITMEZ(monkeypatch, tmp_pa
     Yol karşılaştırması dolaylıdır; bu test GERÇEKTEN sır yazdırır ve gerçek dizinin
     dokunulmamış kaldığını dosya sistemiyle doğrular. Asıl hasar buydu.
     """
-    from utils.secrets_manager import secrets_path, set_secret
+    from pemf_backend.security.secrets_manager import secrets_path, set_secret
 
     gercekler = _gercek_kokler()
     onceki_durum = {g: (sorted(p.name for p in g.iterdir()) if g.is_dir() else None) for g in gercekler}
@@ -193,7 +193,7 @@ def test_KRITIK_koruma_TOPLAMA_zamaninda_kurulur():
 
     pytest test modüllerini TOPLAMA sırasında import eder; bu, hiçbir fixture çalışmadan önce
     olur. Bazı test modülleri modül seviyesinde üretim modülü import ediyor ve zincir
-    `pemf_gui/config.py`'deki modül-seviyesi singleton'a varıyor — o da constructor'ında
+    `backend/server/src/pemf_backend/config.py`'deki modül-seviyesi singleton'a varıyor — o da constructor'ında
     şifreleme anahtarı üretip DİSKE YAZIYOR. Yani sadece `import` etmek bile GERÇEK
     `%APPDATA%\\PEMF_GUI\\pemf_secrets.json` dosyasını oluşturuyordu (ölçüldü: fixture
     düzeltmesinden sonra bile 7 test sızdırıyordu).

@@ -13,7 +13,7 @@ bölümünde (kullanıcı değiştirilmiş libusb ile yeniden derleyebilir, LGPL
 
 SABİT SÜRÜM: `tools/build/stlink_dosyalari.json` — resmî zip'in (`kaynak`) sha256 + boyutu ve pakete giren her dosyanın sha256 / boyutu.
 Zip listeyle aynı değilse HİÇBİR dosya açılmaz; açılan küme listeyle birebir değilse paket ÜRETİLMEZ. Liste pakete de girer
-(`tools/stlink/stlink_dosyalari.json`): ürün (`utils.stm_yakma.paketteki_stflash`) HER dosyayı onunla doğrular.
+(`tools/stlink/stlink_dosyalari.json`): ürün (`pemf_backend.update.stm_yakma.paketteki_stflash`) HER dosyayı onunla doğrular.
 
 TEZGÂH DOĞRULAMASI (Y347): listede `tezgah_dogrulamasi.dogrulandi` JSON `true` DEĞİLSE make_base_zip st-flash'ı YALNIZ iç test derlemesine
 (`PEMF_STLINK_IC_TEST=1`, OF2 tatbikat kiti) koyar ve "YAYINLANAMAZ" damgalar; kart tutarlılık kapısı (`tools/release/kart_tutarlilik_kapisi.py`)
@@ -44,7 +44,7 @@ from stm32prog_paket import YakiciKaynakHatasi, _sha, kaynak_hatalari  # noqa: E
 from stm32prog_paket import zip_hatalari as _zip_hatalari
 
 LISTE = HERE / "stlink_dosyalari.json"
-#: Paket içi yer (`PEMF_Backend` kökü altında) — `utils.stm_yakma.PAKET_STLINK_DIZINI` ile AYNI (kapı ikisini eşler).
+#: Paket içi yer (`PEMF_Backend` kökü altında) — `pemf_backend.update.stm_yakma.PAKET_STLINK_DIZINI` ile AYNI (kapı ikisini eşler).
 ARC_ONEKI = "PEMF_Backend/tools/stlink/"
 LISTE_ADI = "stlink_dosyalari.json"
 EXE_REL = "bin/st-flash.exe"

@@ -53,7 +53,7 @@ def parse_args():
 
 
 try:  # D3I-A2.4 · D3.48: modül-yanı dosyalar YÜKLEMEDEN ÖNCE bütünlük denetiminden geçer (kidney_disease ile aynı çözücü)
-    from utils.model_downloader import yan_dosya_coz as _yan
+    from pemf_backend.ai.model_downloader import yan_dosya_coz as _yan
 except Exception:  # utils yolu yoksa eski davranış
 
     def _yan(yerel, _repo):
@@ -61,7 +61,7 @@ except Exception:  # utils yolu yoksa eski davranış
 
 
 try:  # KI G5: modül-yanı ANA ağırlık (XAI .pt; yalnız kaynaktan koşu — donmuşta modül yanında değil) da bütünlük denetiminden geçer
-    from utils.model_downloader import modul_yani_agirlik as _modul_yani
+    from pemf_backend.ai.model_downloader import modul_yani_agirlik as _modul_yani
 except Exception:  # utils yolu yoksa eski davranış
 
     def _modul_yani(yerel, _repo):
@@ -239,7 +239,7 @@ def xai_top_genler(df: "pd.DataFrame", top_n: int = 10,
     if pt_path is None:
         pt_path = HERE / meta.get("torch_state_dict", "mlp_medium_kirc.pt")
         if not Path(pt_path).exists():
-            from utils.model_downloader import download_model_sync
+            from pemf_backend.ai.model_downloader import download_model_sync
 
             pt_path = download_model_sync("ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt")
         else:  # KI G5: modül yanındaki .pt (kaynaktan koşu) — özet tutmazsa YÜKLENMEZ (`torch.load` öncesi)

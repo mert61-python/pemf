@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D6.51 (B-10.185 · B-10.186) — tools/build belgesi ve operatör iletileri F4 (apps/backend) ve korumalı derleme ağacı sonrasına uyar.
+"""D6.51 (B-10.185 · B-10.186) — tools/build belgesi ve operatör iletileri F4 (backend/server/src/pemf_backend) ve korumalı derleme ağacı sonrasına uyar.
 
-Kusur: `tools/build/README.md` çözücüyü `../utils/source_crypto.py`'de (YOK — gerçeği `apps/backend/utils/source_crypto.py`) ve
+Kusur: `tools/build/README.md` çözücüyü `../security/source_crypto.py`'de (YOK — gerçeği `backend/server/src/pemf_backend/security/source_crypto.py`) ve
 installer çıktısını sabit `v1.9.20` örneğiyle gösteriyordu; `build_installer.ps1` sonunda operatöre PyInstaller çıktısı olarak SABİT
 `dist\\PEMF_Backend\\` yazıyordu (gerçek `$OutputDir` = `PEMF_BUILD\\dist\\PEMF_Backend`); `.iss` başlığı `..\\dist\\PEMF_Backend`
 beklediğini ve `PEMFBackendSetup_v{VERSION}` ürettiğini söylüyordu (tanımlar: `BuildOutput` `..\\PEMF_BUILD\\…`, `OutputBaseFilename`
@@ -29,7 +29,7 @@ README = BT / "README.md"
 PS1 = BT / "build_installer.ps1"
 ISS = BT / "PEMF_Backend_Setup.iss"
 SPEC = BT / "PEMF_Backend_onedir.spec"
-CRYPTO = KOK / "apps" / "backend" / "utils" / "source_crypto.py"
+CRYPTO = KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "source_crypto.py"
 PWSH = shutil.which("pwsh")
 KAYNAK_UZANTI = (".py", ".ps1", ".spec", ".iss", ".sh", ".md", ".txt", ".bat")
 

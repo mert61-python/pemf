@@ -12,7 +12,7 @@ from pemf_testkit.topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten ture
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
@@ -24,7 +24,7 @@ def client():
 # onaydan geçiyor. Kapının KENDİSİ tests/test_ai_pro_approval_gate.py'de sınanır.
 def _onayli(specs: dict) -> str:
     """Verilen speklerle onaylanmış bir öneri üret → proposal_id."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create("ai_pro", specs)
     ai_approval.approve(rec["id"], operator="test@klinik.com")
@@ -32,7 +32,7 @@ def _onayli(specs: dict) -> str:
 
 
 def test_ai_pro_duration_capped_to_clinical_max(client, monkeypatch):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "_ai_pro_loop", lambda *a, **k: None)  # loop no-op → kamera/donanım yok
     try:
@@ -58,7 +58,7 @@ def test_ai_pro_rejects_unsupported_organ(client):
 def test_ai_pro_double_start_is_idempotent(client, monkeypatch):
     """İkinci start YENİ loop açmamalı. (Onay tek-kullanımlık olduğu için ikinci çağrı AYRI
     bir onayla yapılır — aksi halde kapı zaten 428 verir, loop guard'ı sınanmamış olurdu.)"""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "_ai_pro_loop", lambda *a, **k: None)
     try:
@@ -78,7 +78,7 @@ def test_stop_ai_pro_stops_coil_8_too(client, monkeypatch):
     seans açıp ESP 6,7,8'e duration=1800 publish ediyor ve /ai/pro/start'ı hiç çağırmadığı için
     loop-teardown da yok → açık STOP komutundan sonra bobin 8 ESP'de 30 dk enerjili kalıyordu.
     """
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     published = []
 
@@ -130,8 +130,8 @@ def test_external_stop_runs_teardown_and_stops_coils(client, monkeypatch):
     penceresine denk gelen bir E-stop'tan sonra bobinler keep-alive ile enerjili kalıyordu.
     Bu test kamerasız/donanımsız çalışır: loop ilk iterasyonda seansı pasif görüp çıkar.
     """
-    import servers.ai_router as air
-    import servers.api_server as api
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as api
 
     monkeypatch.setattr(air.cv2, "VideoCapture", _FakeCap)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
@@ -172,8 +172,8 @@ def test_target_lost_stops_coils_after_streak(client, monkeypatch):
     operatör bobinleri kapalı sanıyordu. Tek kare kaybında durdurmak kırılgan olurdu → ardışık
     _AI_LOST_STOP_STREAK kayıptan sonra durur, hedef bulununca sürüş devam eder.
     """
-    import servers.ai_router as air
-    import servers.api_server as api
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as api
 
     assert air._AI_LOST_STOP_STREAK >= 2, "tek kare kaybında durdurmak tedaviyi kırılgan yapar"
 

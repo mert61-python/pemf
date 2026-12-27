@@ -4,7 +4,7 @@
 
 Araç sevk edilen EXE'yi ölçer; CI'da EXE yoktur ve bu dosya da EXE BAŞLATMAZ: `main()` / grup fonksiyonları sahte `kostur` / `http` /
 `durdur` ve geçici bir GUII ağacıyla koşar. Ölçülen beş değişmez (her biri bugün mutantla YEŞİL kalıyordu — rapor):
-  (a) BAYAT-İKİLİ NÖBETİ: EXE'den sonra değişen HER `apps/backend/**/*.py` ölçümü DURDURUR (eskiden yalnız `database/*.py` + 7 sabit dosya:
+  (a) BAYAT-İKİLİ NÖBETİ: EXE'den sonra değişen HER `backend/server/src/pemf_backend/**/*.py` ölçümü DURDURUR (eskiden yalnız `database/*.py` + 7 sabit dosya:
       `services/`, `headless_core.py` … değişip eski EXE ölçülse nöbet geçiyordu).
   (b) C0 KARŞIT KANIT: jeton kapısı ücretli analizi 402 ile reddetmiyorsa (her uç 200) C0 GEÇMEZ — aksi hâlde C1-C4 hiçbir şey kanıtlamaz.
   (c) B8 SIR SIZINTISI: sır dosyası BÖLÜMLÜ (`secrets_manager._empty_doc`); `auto.api_token`'ın değeri log'da geçerse B8 bunu GÖRÜR
@@ -34,7 +34,7 @@ def _agac(tmp_path, eski_sn: float, yeni: dict[str, float]):
     exe.write_bytes(b"MZ")
     t0 = time.time() - 1000
     os.utime(exe, (t0, t0))
-    for rel, fark in {"apps/backend/database/patient_db.py": -eski_sn, **yeni}.items():
+    for rel, fark in {"backend/server/src/pemf_backend/database/patient_db.py": -eski_sn, **yeni}.items():
         p = guii / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("# sahte\n", encoding="utf-8")
@@ -44,7 +44,11 @@ def _agac(tmp_path, eski_sn: float, yeni: dict[str, float]):
 
 @pytest.mark.parametrize(
     "rel",
-    ["apps/backend/services/yeni_servis.py", "apps/backend/headless_core.py", "apps/backend/controllers/x/derin.py"],
+    [
+        "backend/server/src/pemf_backend/network/yeni_servis.py",
+        "backend/server/src/pemf_backend/headless_core.py",
+        "backend/server/src/pemf_backend/device/x/derin.py",
+    ],
 )
 def test_KRITIK_a_EXE_den_SONRA_degisen_HER_backend_py_olcumu_DURDURUR(tmp_path, monkeypatch, rel):
     us = urun_senaryolari_modulu()
@@ -60,7 +64,7 @@ def test_KRITIK_a_EXE_den_SONRA_degisen_HER_backend_py_olcumu_DURDURUR(tmp_path,
 
 def test_KARSIT_a_kaynaklar_EXE_den_ESKIYSE_nobet_GECER(tmp_path, monkeypatch, capsys):
     us = urun_senaryolari_modulu()
-    guii, exe = _agac(tmp_path, eski_sn=100, yeni={"apps/backend/services/yeni_servis.py": -50})
+    guii, exe = _agac(tmp_path, eski_sn=100, yeni={"backend/server/src/pemf_backend/network/yeni_servis.py": -50})
     monkeypatch.setattr(us, "GUII", guii)
     monkeypatch.setattr(us, "EXE", exe)
     us.bayat_ikili_nobeti()
@@ -86,7 +90,7 @@ def test_KRITIK_b_C0_tum_uclar_200_ise_KARSIT_KANIT_GECMEZ(tmp_path, monkeypatch
 
 def test_KRITIK_c_B8_BOLUMLU_sir_dosyasinda_api_token_sizintisini_GORUR():
     us = urun_senaryolari_modulu()
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     doc = sm._empty_doc()
     assert "api_token" in doc["auto"], "çıpa: _empty_doc şemasında auto.api_token yok — kapı bayat"
@@ -128,7 +132,7 @@ def test_KRITIK_e_bayat_EXE_de_SystemExit_YUTULMAZ_hicbir_grup_kosmaz(tmp_path, 
     us, cagri = _main_sahteli(tmp_path, monkeypatch, "HEPSI")
 
     def _bayat():
-        raise SystemExit("[DUR] EXE BAYAT — sonradan degismis kaynaklar: ['apps/backend/x.py']")
+        raise SystemExit("[DUR] EXE BAYAT — sonradan degismis kaynaklar: ['backend/server/src/pemf_backend/x.py']")
 
     monkeypatch.setattr(us, "bayat_ikili_nobeti", _bayat)
     with pytest.raises(SystemExit):

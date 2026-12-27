@@ -101,7 +101,7 @@ def test_KARSIT_kayip_STOPU_sonrasi_SURULMEDI_ve_seans_YOKKEN_elle_surulen_bobin
         j = ap.kare(o).json()
     assert ap.calisan(o) == [] and _suruldu(j["perCoil"]) == set(), (ap.calisan(o), _suruldu(j["perCoil"]))
     # Seans yokken (hazırlık karesi) telde başka yoldan çalışan bobin AI Pro'nun "sürüldü"sü sayılmaz.
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     o.c.post("/api/ai/pro/stop")
     ap.mandali_sifirla(o.c)
@@ -112,7 +112,7 @@ def test_KARSIT_kayip_STOPU_sonrasi_SURULMEDI_ve_seans_YOKKEN_elle_surulen_bobin
 
 
 def test_KRITIK_DONGU_KAYIP_turu_WS_perCoil_enerjili_bobini_SURULDU_gosterir(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

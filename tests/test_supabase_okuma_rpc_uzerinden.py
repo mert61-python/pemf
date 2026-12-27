@@ -35,8 +35,8 @@ _KOK = kok()
 
 # Taranan kaynak agaclari (uretim kodu; testler ve dokumanlar haric).
 # ⚠️ D5.40 (B-3.17): "servers", "services" F4 tasimasindan (09-18) beri depo kokunde YOK ve tarama sessizce `continue`
-# ediyordu → backend (`apps/backend/servers/entitlement.py` dahil) HIC taranmiyordu. Artik kok YOKSA kapi DUSER.
-_AGACLAR = ("frontend/web/api", "frontend/web/src", "frontend/ui/src", "apps/backend")
+# ediyordu → backend (`backend/server/src/pemf_backend/security/entitlement.py` dahil) HIC taranmiyordu. Artik kok YOKSA kapi DUSER.
+_AGACLAR = ("frontend/web/api", "frontend/web/src", "frontend/ui/src", "backend/server/src/pemf_backend")
 _UZANTI = (".ts", ".tsx", ".py")
 
 # ⚠️ SERVICE_ROLE ISTISNALARI — dosya bazinda. Bu dosyalardaki dogrudan tablo cagrilari
@@ -127,7 +127,10 @@ def test_KRITIK_kullanici_anahtariyla_DOGRUDAN_tablo_okunmaz():
 def test_KRITIK_D5_40_backend_ve_arayuz_GERCEKTEN_taraniyor():
     """Vakum degil: backend RPC okuyucusu (`entitlement.py`) ve arayuz hak baglami taranan kumede."""
     rel = {p.relative_to(_KOK).as_posix() for p in _kaynaklar()}
-    for beklenen in ("apps/backend/servers/entitlement.py", "frontend/ui/src/context/EntitlementContext.tsx"):
+    for beklenen in (
+        "backend/server/src/pemf_backend/security/entitlement.py",
+        "frontend/ui/src/context/EntitlementContext.tsx",
+    ):
         assert beklenen in rel, f"{beklenen} okuma-RPC kapisinda TARANMIYOR"
 
 
@@ -174,7 +177,7 @@ def test_KARSIT_KANIT_service_role_istisnasi_GERCEKTEN_service_role_kullaniyor()
 def test_KRITIK_okuma_RPC_leri_semada_TANIMLI_ve_sertlestirilmis():
     """Istemciler yeni RPC'leri cagiriyorsa, sema onlari SECURITY DEFINER + sabit search_path ile
     tanimlamali ve YALNIZ `authenticated`a acmali (anon'un kullanici satirinda isi yok)."""
-    sema = (_KOK / "apps" / "backend" / "database" / "supabase_okuma_rpc.sql").read_text(
+    sema = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_okuma_rpc.sql").read_text(
         encoding="utf-8", errors="replace"
     )
     for fn in ("abonelik_getir", "jeton_bakiyem", "jeton_defterim"):

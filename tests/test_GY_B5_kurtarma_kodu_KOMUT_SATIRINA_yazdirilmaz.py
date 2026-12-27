@@ -16,10 +16,10 @@ import re
 import subprocess
 from pathlib import Path
 
-from utils import backup_recovery as br
-from utils import secrets_manager as sm
+import pemf_backend.kurtarma as k
+from pemf_backend.maintenance import backup_recovery as br
+from pemf_backend.security import secrets_manager as sm
 
-import tools.kurtarma as k
 from pemf_testkit import kok
 
 DEPO = kok()
@@ -42,10 +42,10 @@ def test_KRITIK_B5_depo_metinlerinde_KOD_KOMUT_SATIRINA_ornegi_YOK():
     dosyalar = _izlenen_metinler()
     assert len(dosyalar) > 500, f"VAKUM: izlenen metin dosyası {len(dosyalar)}"
     for ek in (
-        "tools/kurtarma.py",
+        "backend/server/src/pemf_backend/kurtarma.py",
         "docs/RUNBOOK.md",
-        "apps/backend/utils/backup_recovery.py",
-        "apps/backend/services/headless_db_maintenance.py",
+        "backend/server/src/pemf_backend/maintenance/backup_recovery.py",
+        "backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py",
     ):
         assert ek in dosyalar, f"VAKUM: {ek} taranmıyor"
     bulunan = []
@@ -62,7 +62,7 @@ def test_KRITIK_B5_depo_metinlerinde_KOD_KOMUT_SATIRINA_ornegi_YOK():
 
 def test_KRITIK_B5_URUNUN_yazdigi_yonergeler_kodu_SORAR():
     kod = br.generate_recovery_code()
-    from services import headless_db_maintenance as hdm
+    from pemf_backend.maintenance import headless_db_maintenance as hdm
 
     for ad, metin in (("KURTARMA-KODU.txt", br.kod_dosyasi_metni(kod)), ("OKU-KURTARMA.txt", hdm._OFFSITE_README_TEXT)):
         assert "--kod" not in metin, f"{ad} kodu komut satırına yazdırıyor"

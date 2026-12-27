@@ -76,7 +76,7 @@ def test_KRITIK_start_modeli_MUHURDEN_okur_govdeyi_YOK_SAYAR(muhur_env):
 def test_KRITIK_muhurlu_duty_kirpma_SINIRINI_asmaz(muhur_env):
     """Sağlayıcı 0.9 ham döndürür; mühre yazılan D zarf kırpmasından geçmiş olmalı — onay
     ekranında gösterilen değer donanıma gidenle AYNI olsun."""
-    from utils.stm32_protocol_limits import AI_PRO_DUTY_MAX_RATIO
+    from pemf_backend.device.stm32_protocol_limits import AI_PRO_DUTY_MAX_RATIO
 
     air, apis, client, taze_cache, izler = muhur_env
     taze_cache("sahte")
@@ -143,7 +143,7 @@ def test_KRITIK_organ_ucu_AKTIF_modelle_uyusmayan_istegi_reddeder(muhur_env):
 
 def test_KRITIK_stop_aktif_modeli_VARSAYILANA_dondurur(muhur_env):
     """Fantom seansından sonra `model` göndermeyen istemcinin kareleri kediye dönmeli."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     air, apis, client, taze_cache, izler = muhur_env
     taze_cache("sahte")
@@ -168,7 +168,7 @@ def test_KARSIT_KANIT_model_ALANI_YOKKEN_kedi_akisi_AYNI(muhur_env, monkeypatch)
         izler_kedi["predict"] += 1
         return [0.2] * 7, [0.0] * 7, 0.1
 
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     # ⚠️ SINIF düzeyinde yamalanır. Eskiden ÖRNEĞE `predict = sahte` yazılıp `finally`de `predict = eski` geri
     # konuyordu; `eski` BAĞLI gerçek metottu → örnekte kalıcı bir `predict` özniteliği kalıyor, sonraki testlerin

@@ -11,9 +11,9 @@ from fastapi.testclient import TestClient
 @pytest.fixture()
 def muhur_env(monkeypatch):
     """Sahte bir hedef modeli kaydeder; propose/start akışını HTTP üzerinden koşturur."""
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     izler = {"predict": [], "localize": []}
 

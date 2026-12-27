@@ -26,7 +26,7 @@ def ortam(monkeypatch):
 
     if any(str(p.device).upper() == _YOK_PORT for p in list_ports.comports()):
         pytest.skip(f"{_YOK_PORT} bu makinede VAR — gerçek port açılmasın diye ölçüm atlandı")
-    from utils import stm32_transport as st
+    from pemf_backend.device import stm32_transport as st
 
     # "adim": her monotonic() çağrısında ilerleme (yalnız el sıkışma kolunda > 0 — bekleme/deneme/zaman aşımı döngüsü ilerlesin).
     saat = {"t": 1000.0, "adim": 0.0}

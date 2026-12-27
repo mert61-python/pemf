@@ -118,7 +118,7 @@ def test_KRITIK_launcher_okudugu_ALAN_backend_saglik_yanitinda_VAR(backend_rs):
     """1-B bağımsız inceleme (i2): zincirin iki ucu ayrı dilde — launcher `.get("dbReady")` bir harf değişse
     (`db_ready`) sonuç hep `None` olur ve launcher bilinmeyeni ONAYLAR (DB'yi bozan yayın onaylanır); Rust testi
     cargo koşmadığı için (B-8.7 → D5.41) Python'da 181 test yeşil kalıyordu. Alan adı GERÇEK sağlık yanıtından."""
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
     from fastapi.testclient import TestClient
 
     alanlar = launcher_db_alani(backend_rs)

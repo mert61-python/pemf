@@ -46,7 +46,7 @@ class _TekTur:
 
 
 def _monotonic_sabit(monkeypatch, deger_listesi):
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     degerler = list(deger_listesi)
 
@@ -168,10 +168,10 @@ def test_KRITIK_D263_0_bayt_ARTIKLAR_taze_sayilmaz_rotasyonda_SAGLAM_yedegi_silm
         # Üç yedek turu, hepsi disk dolu ile düşer (gerçek SQLite sayfa sınırı).
         _disk_dolu(monkeypatch, sqlite3, bdir)
         if sifreli:
-            from database.sqlcipher_util import import_sqlcipher
+            from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
             _disk_dolu(monkeypatch, import_sqlcipher(), bdir)
-        import services.headless_db_maintenance as hdm
+        import pemf_backend.maintenance.headless_db_maintenance as hdm
 
         anlar = [datetime.now() + timedelta(seconds=i) for i in range(3)]
 
@@ -240,7 +240,7 @@ def test_KRITIK_D263_yedek_SON_ADA_dogrudan_yazilmaz_dogrulanmadan_son_ad_OLUSMA
     bdir.mkdir(exist_ok=True)
     hedef = bdir / f"{'pemf_treatment_history_' if hangisi == 'tedavi' else 'pemf_patients_'}20261009_060606.db"
     if sifreli:
-        from database.sqlcipher_util import import_sqlcipher
+        from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
         mod = import_sqlcipher()
     else:

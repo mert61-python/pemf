@@ -22,7 +22,7 @@ KOK = kok()
 EN_KATALOGLAR = [
     *sorted((KOK / "frontend/ui/src/i18n/en").glob("*.json")),
     *sorted((KOK / "frontend/web/src/i18n/en").glob("*.json")),
-    KOK / "apps/backend/i18n/en.json",
+    KOK / "backend/server/src/pemf_backend/i18n/en.json",
     KOK / "launcher/i18n/en.json",
     KOK / "frontend/dema-simulator/src/i18n/en.json",
 ]

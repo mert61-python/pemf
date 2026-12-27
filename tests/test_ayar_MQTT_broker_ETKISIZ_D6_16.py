@@ -36,7 +36,10 @@ EN_NOT = (
     "MQTT broker address and port were saved but have NO EFFECT on the connection: the device does not read this setting and "
     "connects to the local broker at a fixed address (ESP path disabled)."
 )
-_IZINLI = {"apps/backend/servers/settings_router.py", "apps/backend/utils/production_config_manager.py"}
+_IZINLI = {
+    "backend/server/src/pemf_backend/api/settings_router.py",
+    "backend/server/src/pemf_backend/common/production_config_manager.py",
+}
 
 
 # ── (1) ölçüm ─────────────────────────────────────────────────────────────────
@@ -68,7 +71,7 @@ def test_KRITIK_uretimde_broker_AYARINI_okuyan_baglanti_YOK_D6_16():
         "broker ayarını okuyan yeni kod var — ayar bağlantıya bağlanmış olabilir; `/api/settings` 'etkisiz' yanıtını "
         f"(D6.16 / Y15) yeniden değerlendirin: {okuyan}"
     )
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     assert api_server._YEREL_BROKER[0] == "127.0.0.1", (
         f"aparat: yerel broker hedefi değişti: {api_server._YEREL_BROKER}"
@@ -94,19 +97,19 @@ class _SahteConfig:
 
 @pytest.fixture()
 def uc(tmp_path, monkeypatch):
-    from servers import settings_router
+    from pemf_backend.api import settings_router
 
     monkeypatch.setattr(settings_router, "_settings_file", tmp_path / "system_settings.json")
     sahte = _SahteConfig()
     monkeypatch.setattr(settings_router, "get_production_config", lambda: sahte)
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     assert settings_router.get_production_config() is sahte  # SERT KAPI: gerçek yapılandırmaya dokunulmaz
     return TestClient(api_server.app, client=("127.0.0.1", 51235)), sahte
 
 
 def test_KRITIK_katalog_metni_TR_ve_EN_BAYT_BAYT_D6_16():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     k = ceviri.kataloglar()
     tr, en = k["tr"].get("ayarlar.mqtt.etkisiz"), k["en"].get("ayarlar.mqtt.etkisiz")

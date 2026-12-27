@@ -22,7 +22,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils import ceviri  # noqa: E402
+from pemf_backend.common import ceviri  # noqa: E402
 
 
 @contextlib.contextmanager
@@ -36,7 +36,7 @@ def dilde(dil):
 
 # ── operatör hesabı ─────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_hesap_kayit_ve_sifirlama_iletileri_istek_dilinde(tmp_path):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     db = AuthDB(str(tmp_path))
     assert db.register("op@klinik.com", "Abc12345")[0] is True
@@ -79,7 +79,7 @@ ESKI_DISK_METNI = (
 
 
 def test_KRITIK_disk_kritik_nedeni_TR_bayt_bayt_EN_istek_dilinde(tmp_path, monkeypatch):
-    from database.treatment_history_db import disk_kritik_sebebi_mi
+    from pemf_backend.database.treatment_history_db import disk_kritik_sebebi_mi
 
     from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
@@ -113,7 +113,7 @@ def test_disk_kritik_ayrintisiz_degerde_f_dizgisiyle_ayni_None_basar(tmp_path, m
 
 def test_KRITIK_sagik_is_parcacigi_istek_dilini_tasir(monkeypatch):
     """`/api/health` `dbSebep`: sorgu yeni iş parçacığında koşar (bağlam miras alınmaz) → dil AÇIKÇA taşınır; tek-uçuş anahtarı dili içerir."""
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     def _sahte(_api):
         return None, False, ceviri.t("gecmis.hata.diskKritik", bos="5", esik="100")
@@ -142,7 +142,7 @@ ILERI = "ileri: cihaz saati 2036-10-20 22:40, son gorulen 2026-10-20 22:40"
 
 
 def test_KRITIK_saat_suphesi_metni_TR_bayt_bayt_EN_gosterimde():
-    from database.thdb_bakim import saat_suphesi_metni
+    from pemf_backend.database.thdb_bakim import saat_suphesi_metni
 
     assert saat_suphesi_metni(GERIDE, dil="tr") == GERIDE
     assert saat_suphesi_metni(ILERI, dil="tr") == ILERI
@@ -158,7 +158,7 @@ def test_KRITIK_saat_suphesi_metni_TR_bayt_bayt_EN_gosterimde():
 
 def test_KRITIK_saat_suphesi_GERCEK_uretici_degeri_gosterim_desenine_uyar(tmp_path, monkeypatch):
     """Desen, kaynağın gerçekten yazdığı değere uymalı (aksi hâlde EN görünümde Türkçe parça kalırdı)."""
-    from database.thdb_bakim import saat_suphesi_metni
+    from pemf_backend.database.thdb_bakim import saat_suphesi_metni
 
     from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
@@ -181,10 +181,10 @@ def test_KRITIK_saat_suphesi_GERCEK_uretici_degeri_gosterim_desenine_uyar(tmp_pa
 
 def test_KRITIK_ayarlar_ucu_saat_suphesini_istek_dilinde_gosterir_veri_degismez(tmp_path, monkeypatch):
     """GERÇEK uç: `GET /api/settings/retention` → `clockSuspect` başlıksız / `X-PEMF-Dil: tr` TR (veri BAYT BAYT), `en` EN; DB'deki değer değişmez."""
-    from database import patient_database as pmod
     from fastapi.testclient import TestClient
-    from servers import api_server as api_mod
-    from servers import system_router as sr
+    from pemf_backend.api import api_server as api_mod
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import patient_database as pmod
 
     from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
@@ -202,7 +202,7 @@ def test_KRITIK_ayarlar_ucu_saat_suphesini_istek_dilinde_gosterir_veri_degismez(
 
 
 def test_saat_suphesi_yardimcisi_dile_gore_cevirir_veri_degismez():
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     assert sr._saat_suphesi_metni(ILERI) == ILERI
     with dilde("en"):
@@ -213,7 +213,7 @@ def test_saat_suphesi_yardimcisi_dile_gore_cevirir_veri_degismez():
 # ── disk kritik: GERÇEK uçlar (seans başlatma 503 + /api/health dbSebep) istek dilinde ───────────────────
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import api_server as _api0
+    from pemf_backend.api import api_server as _api0
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc

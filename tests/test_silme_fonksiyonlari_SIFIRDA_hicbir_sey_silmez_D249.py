@@ -19,7 +19,7 @@ GUN = 86400.0
 
 @pytest.fixture
 def db(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path)
     try:

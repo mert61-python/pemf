@@ -165,7 +165,7 @@ def baglayici_kur(kip: str, monkeypatch):
     · `gercek` → kurulu sqlcipher3; yoksa ATLANIR (neden "sqlcipher3" içerir → A-46 / D2.07 CI adımı sayar).
     """
     import pytest
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     if kip == "gercek":
         gercek = su.import_sqlcipher()

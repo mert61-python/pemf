@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) B5 — sürücü denetleyicisi (`servers/modul_denetleyici.py`), KIRMIZI KANITLI: her kural için kuralı çiğneyen bir sürücü
+"""GA (istem 53) B5 — sürücü denetleyicisi (`modules/modul_denetleyici.py`), KIRMIZI KANITLI: her kural için kuralı çiğneyen bir sürücü
 yakalanır; örnek modül ve takılan test modülü TEMİZ geçer. Kurallar: beyan edilen bağlantı dışında ağ yok · keşif (zeroconf) yok · alt süreç
 yok · modül klasörü dışına yazma yok · dinamik kod yok · MQTT yalnız `pemf/modul/<kimlik>/` + kalıcı ileti yok · `Surucu(BobinSurucusu)`.
 """
@@ -14,20 +14,20 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-BAS = "from servers.modul_surucu import BobinSurucusu\n"
+BAS = "from pemf_backend.modules.modul_surucu import BobinSurucusu\n"
 SON = "\nclass Surucu(BobinSurucusu):\n    pass\n"
 
 
 def _kodlar(kaynak: str, baglanti: str = "seri", kimlik: str = "dene") -> list[str]:
-    from servers.modul_denetleyici import denetle_kaynak
+    from pemf_backend.modules.modul_denetleyici import denetle_kaynak
 
     return [k for _, k, _ in denetle_kaynak(kaynak, {"baglanti": baglanti, "kimlik": kimlik})]
 
 
 def test_KRITIK_GA_B5_ORNEK_ve_TEST_modulleri_TEMIZ():
-    from servers.modul_denetleyici import denetle
+    from pemf_backend.modules.modul_denetleyici import denetle
 
-    assert denetle(KOK / "moduller" / "ornek") == []
+    assert denetle(KOK / "backend" / "server" / "moduller" / "ornek") == []
     assert denetle(KOK / "tests" / "veri" / "moduller" / "takilan") == []
 
 
@@ -101,7 +101,7 @@ def test_KRITIK_GA_B5_IZINLI_kullanim_TEMIZ():
 
 
 def test_KRITIK_GA_B5_SURUCU_SINIFI_zorunlu_ve_dosya_hatalari(tmp_path, capsys):
-    from servers.modul_denetleyici import denetle, main
+    from pemf_backend.modules.modul_denetleyici import denetle, main
 
     assert "surucuSinifiYok" in _kodlar(BAS + "class Surucu:\n    pass\n")
     assert "surucuSinifiYok" in _kodlar(BAS)

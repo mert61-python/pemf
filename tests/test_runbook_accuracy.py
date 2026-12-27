@@ -72,7 +72,7 @@ def test_atif_verilen_MD_dosyalari_VAR(metin):
 
 
 def test_gosterilen_araclar_DISKTE(metin):
-    """`python tools\\kurtarma.py ...` gibi komutlar gerçekten çalışabilmeli."""
+    """`python backend\\server\\src\\pemf_backend\\kurtarma.py ...` gibi komutlar gerçekten çalışabilmeli."""
     kayip = [y for y in set(re.findall(r"python\s+([\w\\/]+\.py)", metin)) if not (KOK / y.replace("\\", "/")).exists()]
     assert not kayip, f"RUNBOOK var olmayan araclari gosteriyor: {kayip}"
 
@@ -81,7 +81,7 @@ def test_gosterilen_araclar_DISKTE(metin):
 
 
 def test_gosterilen_API_yollari_KAYITLI(metin):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     kayitli = {r.path for r in api_server.app.routes if hasattr(r, "path")}
     gecen = set(re.findall(r"127\.0\.0\.1:8000(/[\w/\-{}]+)", metin))

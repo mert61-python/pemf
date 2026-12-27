@@ -16,8 +16,8 @@ import pytest
 
 
 def _duz_db(monkeypatch, app: Path):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -57,7 +57,7 @@ def _checkpointsiz_wal_kur(db_yolu: Path, isaret: str) -> None:
 def _goc_dusur(monkeypatch, db, isaret: str, yerine_koyma_duser: bool):
     """Göç düşer; geri alma yedeği geçiciye kopyaladığı ANDA canlı DB'yi 'checkpoint düşmüş' hâle getir; istenirse yerine koyma
     (`geçici → canlı` os.replace) WinError 32 benzeri hatayla düşer."""
-    import database.thdb_sema as sema
+    import pemf_backend.database.thdb_sema as sema
 
     db._set_system_setting("db_schema_version", "2", "Y100 aparat: göç zorla")
 

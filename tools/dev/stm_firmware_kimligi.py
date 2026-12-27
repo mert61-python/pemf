@@ -42,7 +42,7 @@ import sys
 
 BAUD = 115200
 
-# ⚠️ DESEN BURADA DEGIL — TEK KAYNAK `apps/backend/utils/stm32_kimlik.py` (2026-09-18).
+# ⚠️ DESEN BURADA DEGIL — TEK KAYNAK `backend/server/src/pemf_backend/device/stm32_kimlik.py` (2026-09-18).
 # Eskiden bu satirda kendi regex'i vardi. Ayni banner'i iki yerde ayristirmak, bu depoda
 # bedeli OLCULMUS bir sinif: `_DB_ERROR` demetleri iki DB modulunde sessizce AYRISMISTI.
 # Backend'in UYUM KAPISI da ayni ayristiriciyi kullanir; bu betikle aynı seyi gormeleri SART.
@@ -51,36 +51,38 @@ from pathlib import Path
 
 
 # ── DEPO KÖKÜ + BACKEND YOLU ─────────────────────────────────────────────────
-# ⚠️ Bu dosya 2026-09-18 klasör taşımasından (F4: `apps/backend/`) beri ÖLÜYDÜ —
-#    `utils` artık depo kökünde değil, `apps/backend/` altında. Açılışta
+# ⚠️ Bu dosya 2026-09-18 klasör taşımasından (F4: `backend/server/src/pemf_backend/`) beri ÖLÜYDÜ —
+#    `utils` artık depo kökünde değil, `backend/server/src/pemf_backend/` altında. Açılışta
 #    `ModuleNotFoundError: No module named 'utils'` atıyordu. Ölçüldü 2026-09-21.
 # ⚠️ SABİT DERİNLİK (`parents[1]`) YAZILMAZ: taşımada sessizce kayar ve bu depoda tam
 #    o sınıf kod korumasını kırdı. Kök, İŞARET DOSYASIYLA yukarı aranır.
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend). Betik depo dışına mı taşındı?")
+    raise RuntimeError(
+        "depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend). Betik depo dışına mı taşındı?"
+    )
 
 
 _KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (_KOK, _KOK / "apps" / "backend"):
+for _yol in (_KOK, _KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
-from utils.stm32_kimlik import firmware_paket_boyu, satirlardan_karar  # noqa: E402
+from pemf_backend.device.stm32_kimlik import firmware_paket_boyu, satirlardan_karar  # noqa: E402
 
 # ⚠️ Paket boyu ELLE YAZILMAZ: 2026-09-11 protokol degisiminde (120 -> 121) betik
 #    120'de kaldi ve operatore YANLIS sayi gosterdi. Tek kaynak stm32_transport.
 #    Kapi: tests/test_stm_kimlik_betigi_PAKET_BOYU_BAYATLAMAZ.py
-from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU  # noqa: E402
+from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU  # noqa: E402
 
 
 def firmware_karari(satirlar: list[str]):
     """Kart uyumlu mu? → (True | False | None, sebep, kimlik). BACKEND'IN UYUM KAPISININ AYNISI.
 
     ⚠️ D1.29 (B-10.219, plan C1b-89): betik eskiden kendi `kanal >= 7` esigiyle karar veriyordu; backend
-    (`utils.stm32_kimlik.uyum_denetle`) ise `kanal == paket genisligi` der. 8 kanalli bir kart icin betik
+    (`pemf_backend.device.stm32_kimlik.uyum_denetle`) ise `kanal == paket genisligi` der. 8 kanalli bir kart icin betik
     "YENI FIRMWARE YUKLU", HEAD derlemesi ayni karti 409 ile reddederdi — sahip Y7 sorusuna YANLIS cevap alirdi.
     Artik karar TEK yerde: bu fonksiyon yalniz backend kuralini cagirir.
 
@@ -92,18 +94,18 @@ def firmware_karari(satirlar: list[str]):
     return uyumlu, sebep, kimlik
 
 
-# ⚠️ UART OKUMA ARTIK TEK KAYNAKTAN: `apps/backend/utils/stm32_uart.py`.
+# ⚠️ UART OKUMA ARTIK TEK KAYNAKTAN: `backend/server/src/pemf_backend/device/stm32_uart.py`.
 #    Sebep (olculdu 2026-09-22): sevk edilen pakete `tools/dev/*.py` HIC girmiyor; firmware
 #    guncellemesi kurulu cihazda banner okumak zorunda. Mantik `utils/` altinda, bu dosya
 #    yalniz CLI yuzu. Ikinci bir kopya yazmak bu depoda bedeli olculmus bir siniftir.
 #    TD1-d: dinleme + AKTIF dogrulama (kimlik sorgusu + sifir-duty yoklamasi) — backend el sikismasinin AYNISI.
-from utils.stm32_uart import kart_dogrula as _kart_dogrula  # noqa: E402
-from utils.stm32_uart import port_adaylari  # noqa: E402
+from pemf_backend.device.stm32_uart import kart_dogrula as _kart_dogrula  # noqa: E402
+from pemf_backend.device.stm32_uart import port_adaylari  # noqa: E402
 
 
 def _portlari_bul(istenen: str | None) -> list[str]:
     """CLI yuzu: portlari LISTELER (yazdirma burada, kutuphanede degil)."""
-    from utils.stm32_uart import portlari_listele
+    from pemf_backend.device.stm32_uart import portlari_listele
 
     hepsi = portlari_listele()
     if hepsi and not istenen:

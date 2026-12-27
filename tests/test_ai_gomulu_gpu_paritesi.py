@@ -8,10 +8,10 @@ Plan: `docs/ai-hub-gorsel-sahne-plani-2026-09-10.md` §4 ADIM 2.
 ⚠️ BU DEPONUN BEŞ KEZ ÖLÇÜLEN ARIZA SINIFI
 ===============================================================================
 Aynı AI ucu İKİ yerde uygulanıyor:
-  · gömülü  → `apps/backend/servers/ai_router.py`      (CPU, backend'in içinde)
+  · gömülü  → `backend/server/src/pemf_backend/api/ai_router.py`      (CPU, backend'in içinde)
   · GPU     → `ai_service/app.py`         (ayrı servis, :8100)
 
-`apps/backend/servers/ai_client.py` mikroservis JSON'unu **AYNEN** geçirir. Yani `app.py`'ye
+`backend/server/src/pemf_backend/ai/ai_client.py` mikroservis JSON'unu **AYNEN** geçirir. Yani `app.py`'ye
 eklenmeyen her alan **GPU dağıtımında sessizce kaybolur** — hata çıkmaz, alan yoktur.
 
 ÖLÇÜLEN SOMUT ZARAR (2026-09-11, ADIM 2 öncesi):

@@ -102,7 +102,7 @@ def test_KRITIK_Y65_DB_duzelince_yeniden_deneme_BASLAR_409_almaz(o, monkeypatch)
 
 
 def test_KRITIK_Y65_AI_Pro_satir_ACILAMAZSA_BASLAMAZ_ve_ONAY_YANMAZ(o, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     orj = _db_mesgul(o, monkeypatch)
     once = len(o.hc.core._hw_send_queue.paketler)

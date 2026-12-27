@@ -14,7 +14,7 @@ import pytest
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     saat = {"t": 5000.0}

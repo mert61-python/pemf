@@ -24,7 +24,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from controllers.hardware_controller import HardwareController  # noqa: E402
+from pemf_backend.device.hardware_controller import HardwareController  # noqa: E402
 
 # `importorskip` DEĞİL — simülatör izli; yüklenemezse kapı sessizce ATLANMAZ.
 import tools.dev.stm32_simulator as sim  # noqa: E402
@@ -56,7 +56,7 @@ class _SahteCore:
 
 @pytest.fixture
 def hc():
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
 
     with _ls._live_state_lock:
         _eski = _ls._live_state["stm"]

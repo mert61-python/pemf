@@ -48,8 +48,8 @@ def _tek_kur(o, monkeypatch):
 
 
 def test_KRITIK_TY2_surus_kipi_maskesi_DONANIM_istegi_ve_YETENEK(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    from servers import api_server
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    from pemf_backend.api import api_server
 
     def hw(v):
         monkeypatch.setattr(api_server.state, "hardware", v)
@@ -77,7 +77,7 @@ def test_KRITIK_TY2_donanim_SURUS_KIPI_ISTEGI_ayarlanani_doner():
 
 @pytest.mark.parametrize("dil, parca", [("tr", "onaydan sonra değişti"), ("en", "changed after approval")])
 def test_KRITIK_TY2_surus_kipi_engeli_MUHUR_ile_simdiki(monkeypatch, dil, parca):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     monkeypatch.setattr(hedef, "surus_kipi_maskesi", lambda: 0x60)
     assert hedef.surus_kipi_engeli(None) is None
@@ -87,7 +87,7 @@ def test_KRITIK_TY2_surus_kipi_engeli_MUHUR_ile_simdiki(monkeypatch, dil, parca)
 
 
 def test_KRITIK_TY2_TEK_YONLU_oneri_MUHUR_baslat_SURER_kip_degisince_SIFIR(o, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     At, tek = _tek_kur(o, monkeypatch)
     _hazirlik(o)
@@ -138,7 +138,7 @@ def test_KRITIK_TY2_KARISIK_kip_ve_TEK_YONLU_egrisiz_kalibrasyon_ve_CIFT_model_4
 
 
 def test_KRITIK_TY2_onaydan_sonra_KIP_DEGISIRSE_baslat_409_onay_TUKETILMEZ(o):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _hazirlik(o)
     r = _oner(o, doz_mT=0.4)
@@ -155,7 +155,7 @@ def test_KRITIK_TY2_onaydan_sonra_KIP_DEGISIRSE_baslat_409_onay_TUKETILMEZ(o):
 
 def test_KRITIK_TY2_dongu_PLANIN_maskesi_muhurden_FARKLIYSA_sifir(o, monkeypatch):
     """İki okuma arasında kip değişirse (plan başka kiple yapıldı) döngü yine SÜRMEZ."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     o.tekil.odak_ayari = {"doz_mT": 0.4, "kip": "FANTOM", "hedef_etiket": "", "frek_hz": 100.0, "kip_maskesi": 0x60}
     D, _, _ = o.tekil.predict(*M2, 1)
@@ -167,7 +167,7 @@ def test_KRITIK_TY2_dongu_PLANIN_maskesi_muhurden_FARKLIYSA_sifir(o, monkeypatch
 
 
 def test_KRITIK_TY2_odak_ayarla_MUHURDEKI_kip_maskesi_ESKI_muhur_CIFT_YONLU():
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     sag = types.SimpleNamespace(ad="fantom", odak_ayari=None)
     hedef.odak_ayarla(sag, {"doz_mT": 0.4, "kip": "FANTOM"}, "T1")
@@ -178,7 +178,7 @@ def test_KRITIK_TY2_odak_ayarla_MUHURDEKI_kip_maskesi_ESKI_muhur_CIFT_YONLU():
 
 @pytest.mark.parametrize("istek, tek", [(0x1F, True), (0, False)])
 def test_KRITIK_TY2_petri_TAVANLARI_secili_kiple(monkeypatch, istek, tek):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     from ai_hub.odak import oneri
 

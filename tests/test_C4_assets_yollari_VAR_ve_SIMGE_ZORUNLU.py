@@ -119,7 +119,7 @@ def test_KRITIK_agirlik_kaynagi_UC_arac_ve_URUNDE_ayni():
     # `test_make_model_zip_atomik` kimlik kapısını sıraya bağlı KIRMIZI yapar (C4 fark kapsamı koşusunda ölçüldü).
     import make_model_zip
     import model_butunluk
-    from utils import model_downloader
+    from pemf_backend.ai import model_downloader
 
     kaynak = KOK / "assets" / "models" / "ai_models"
     assert make_model_zip.KAYNAK == model_butunluk.KAYNAK == kaynak

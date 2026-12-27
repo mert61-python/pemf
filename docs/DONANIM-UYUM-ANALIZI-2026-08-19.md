@@ -25,7 +25,7 @@
 > ⚠️ **BU RAPOR 2026-08-19 TOPOLOJİSİNE GÖREDİR (8 bobin / 3 işlemci ailesi).**
 > 2026-09-10 faz-4 kararıyla **bobin 6-7 ESP32-S3'ten STM32'ye taşındı** → STM **1-7**
 > (`firmware/stm32_pemf/Core/Inc/pemf_sensor.h`, `pemf_surus.h`;
-> `apps/backend/servers/live_state.py` → `STM_COIL_IDS = set(range(1, 8))`), ESP tarafında
+> `backend/server/src/pemf_backend/device/live_state.py` → `STM_COIL_IDS = set(range(1, 8))`), ESP tarafında
 > yalnız **slot 8** kaldı (cihazı YOK) ve ESP alt sistemi `PEMF_ESP_ENABLED=0` ile
 > **KAPATILDI**. Aşağıdaki HG-* / D-* maddelerinin ESP'ye ilişkin kısımları ve
 > **REFLASH borçları TARİHSELDİR** — yapılacak iş listesi olarak okumayın.

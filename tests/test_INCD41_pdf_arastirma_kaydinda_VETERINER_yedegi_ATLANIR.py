@@ -5,7 +5,7 @@
 `vet_contact`ı → "Belirtilmemiş". Ama E:G5-H'den beri araştırma profilinde Örnek ekranının "Not" alanı `vet_contact` sütununa yazılır
 (PatientScreen). Operatörü boş bir araştırma seansının PDF'i "Veteriner: 24 saat inkübasyon" basıyordu — araştırma notu veteriner adı
 gibi. Artık SIRA: operator_name → (araştırma kaydı DEĞİLSE) vet_contact → "Belirtilmemiş". Araştırma kaydı = seans profili araştırma
-(`utils/profil.seans_profili`: yazılmış profil, yoksa araştırma AI Pro öneki) YA DA hasta / denek kaydının yazılmış profili araştırma.
+(`database/profil.seans_profili`: yazılmış profil, yoksa araştırma AI Pro öneki) YA DA hasta / denek kaydının yazılmış profili araştırma.
 Veteriner kaydında UX-019 sırası AYNEN.
 APARAT: TE-7'nin gerçek yolu (TreatmentHistoryDB + PatientDatabase geçici + generate_session_report) + satır üretecinin doğrudan çağrısı.
 """
@@ -20,8 +20,8 @@ NOT = "24 saat inkübasyon"
 
 
 def _vet(session, parameters, hasta, dil="tr"):
-    from utils import ceviri
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     g = PDFReportGenerator.__new__(PDFReportGenerator)
     jeton = ceviri.istek_dili_var.set(dil)
@@ -55,7 +55,7 @@ def test_INCD41_SIRA_veteriner_kaydinda_UX019_AYNEN(o):
     klinik = {"vet_contact": "Klinik 0000"}
     assert _vet({"profil": "veterinarian"}, {}, klinik) == "Klinik 0000"
     assert _vet({"treatment_mode": "Manuel"}, {}, dict(klinik, profil="veterinarian")) == "Klinik 0000"
-    # Profili boş ESKİ kayıt veteriner sayılır (utils/profil: araştırmaya düşmez — S-SG.7) → yedek SÜRER.
+    # Profili boş ESKİ kayıt veteriner sayılır (database/profil: araştırmaya düşmez — S-SG.7) → yedek SÜRER.
     assert _vet({"profil": "", "treatment_mode": "Manuel"}, {}, dict(klinik, profil="")) == "Klinik 0000"
     assert _vet({"profil": "veterinarian", "operator_name": "Dr. Ayşe"}, {}, klinik) == "Dr. Ayşe"
 

@@ -17,14 +17,14 @@ import types
 import cv2
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ka_fikstur_yardimci as fy
 from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur, _sahte_zaman
 
 
 def _kk():
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     return kabin_kamerasi
 
@@ -129,11 +129,11 @@ def test_izci_OLCULEMEYEN_karede_beklemez_KARARLI_ucuncu_karede_tamam():
 
 # ── Doğrula: ızgaradan ÖNCE işaret pozu ───────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_dogrula_karesi_IZGARADAN_ONCE_isaret_pozunu_tazeler_ozeti_doner(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.settings_router as sr
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.settings_router as sr
     from fastapi.testclient import TestClient
-    from servers import api_server as apis
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.api import api_server as apis
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
@@ -167,7 +167,7 @@ def test_KRITIK_dogrula_karesi_IZGARADAN_ONCE_isaret_pozunu_tazeler_ozeti_doner(
 
 # ── AI Pro: açılış kararlılığı + kalite dönünce hemen ölçüm ─────────────────────────────────────────────────────────────────
 def _hazirlik(monkeypatch, kareler, *, onbellek=None, relocalize=True, aralik=0.0):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     def _bitir():
         air._ai_hazirlik_active = False
@@ -224,7 +224,7 @@ def test_kalite_donmedi_ya_da_engel_yoksa_YENIDEN_OLCUM_tetiklenmez(monkeypatch)
 
 
 def test_KRITIK_seansta_kalite_donunce_isaret_pozu_ARALIKSIZ_denenir_hata_YUTULUR(monkeypatch, caplog):
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     cagri = []
     monkeypatch.setattr(kik, "surus_karesi", lambda f, k, **kw: cagri.append(kw))
@@ -240,7 +240,7 @@ def test_KRITIK_seansta_kalite_donunce_isaret_pozu_ARALIKSIZ_denenir_hata_YUTULU
 
 
 def test_surus_karesi_ZORLA_araligi_atlar(monkeypatch):
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     cagri = []
     monkeypatch.setattr(kik, "guncelle", lambda b, k, kaynak="": cagri.append(kaynak) or {})

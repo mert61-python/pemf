@@ -1,12 +1,12 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: `/ws` uç noktası (kimlik katmanı yüklenemezse 1011, bozuk Origin
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: `/ws` uç noktası (kimlik katmanı yüklenemezse 1011, bozuk Origin
 bağlantıyı düşürmez, LAN istemcisine token istenmez, geçersiz token'da accept hatası olsa da 1008, ping→pong, bozuk ileti
 yok sayılır, kapanışta istemci listeden düşer — zaten düşmüşse de), HTTP ara katmanları (`X-Build-Id`, OPTIONS kimliksiz
 geçer, token denetimi patlarsa 401, `/api/v1/` savunma yeniden yazımı), DNS-rebinding katmanı (http/websocket dışı kapsam
 geçer, yabancı Host'lu websocket 4400 ile kapanır, tünel adı kasadan), `_app_data_dir` yedeği.
 
 Sahte EN ALT katta: WebSocket taşıması (ASGI uç nesnesi: başlıklar, istemci, accept/close/send/receive kaydı), kasa
-(`utils.secrets_manager.get_secret`), API token'ı (`servers.auth._token`), yol yardımcısı (`utils.path_utils`).
+(`pemf_backend.security.secrets_manager.get_secret`), API token'ı (`pemf_backend.security.auth._token`), yol yardımcısı (`pemf_backend.common.path_utils`).
 Sunucu yalnız süreç içi (`TestClient` `with` içinde) — dinleyici yok.
 """
 
@@ -24,8 +24,8 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as a
-    from servers import auth
+    from pemf_backend.api import api_server as a
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", False)
     with a._ws_lock:
@@ -83,7 +83,7 @@ def _kos(api, ws):
 
 def test_WS_kimlik_katmani_YUKLENEMEZSE_1011_ile_kapanir_kabul_YOK(api, monkeypatch):
     """`require_auth` istisna atıyor → bağlantı KABUL EDİLMEZ, 1011 ile kapanır, istemci listesine girmez (fail-closed)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     def _patlayan():
         raise RuntimeError("auth modülü bozuk")
@@ -104,7 +104,7 @@ def test_WS_BOZUK_origin_baglantiyi_dusurmez_anlik_goruntu_gider(api):
 def test_WS_kimlik_ZORUNLU_ama_LAN_istemcisi_tokensiz_kabul(api, monkeypatch):
     """⚠️ LE1 (Y329): kimlik zorunlu + istemci LAN (192.168.x) + token yok → artık REDDEDİLİR (1008; canlı veri eşleştirme ister).
     Ad (düğüm kimliği) korunur; karşıtı aşağıda: cihazın kendisi (loopback) anahtarsız kabul edilir."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True)
     ws = _kos(api, _SahteWS(api, host="192.168.1.20"))
@@ -116,7 +116,7 @@ def test_WS_kimlik_ZORUNLU_ama_LAN_istemcisi_tokensiz_kabul(api, monkeypatch):
 
 def test_WS_UZAK_gecersiz_token_accept_patlasa_da_1008(api, monkeypatch):
     """Kimlik zorunlu + uzak istemci + yanlış token + `accept` istisna atıyor → yine 1008 (politika) ile kapanır, listeye girmez."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth, "_token", "dogru-jeton")
@@ -150,7 +150,7 @@ def test_paket_kimligi_VARSA_X_Build_Id_basligi(api, monkeypatch):
 def test_OPTIONS_kimlik_zorunlu_uzakta_bile_401_ALMAZ(api, monkeypatch):
     """Kimlik zorunlu + uzak istemci + korumalı yola OPTIONS (preflight değil) → kimlik denetimi atlanır: 401 DEĞİL (yol OPTIONS
     tanımlamadığı için 405)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True)
     with TestClient(api.app, client=("203.0.113.10", 50002)) as c:
@@ -160,8 +160,8 @@ def test_OPTIONS_kimlik_zorunlu_uzakta_bile_401_ALMAZ(api, monkeypatch):
 
 def test_token_denetimi_PATLARSA_401_api_anahtari_metni(api, monkeypatch):
     """Kimlik zorunlu + uzak istemci + `check_token` istisna atıyor → 401, gövde `hata.apiAnahtari` (fail-closed)."""
-    from servers import auth
-    from utils import ceviri
+    from pemf_backend.common import ceviri
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True)
 
@@ -214,7 +214,7 @@ def test_rebind_katmani_HTTP_WS_DISI_kapsami_aynen_gecirir(api):
 
 def test_rebind_katmani_YABANCI_hostlu_WEBSOCKET_4400_ile_kapanir(api, monkeypatch):
     """websocket kapsamı + yabancı DNS adı Host → iç uygulama ÇAĞRILMAZ, `websocket.close` kod 4400 gönderilir."""
-    from utils import secrets_manager
+    from pemf_backend.security import secrets_manager
 
     monkeypatch.setattr(secrets_manager, "get_secret", lambda *a, **k: "")
     giden: list = []
@@ -233,7 +233,7 @@ def test_rebind_katmani_YABANCI_hostlu_WEBSOCKET_4400_ile_kapanir(api, monkeypat
 
 def test_host_izni_TUNEL_adi_kasadan_eslesirse_izinli_kasa_patlarsa_RED(api, monkeypatch):
     """Host kasadaki `tunnel_hostname` ile aynı → izinli; kasa okuması istisna atarsa → izinsiz (fail-closed)."""
-    from utils import secrets_manager
+    from pemf_backend.security import secrets_manager
 
     monkeypatch.setattr(
         secrets_manager, "get_secret", lambda ad, **k: "Klinik.Ornek.Com" if ad == "tunnel_hostname" else ""
@@ -251,7 +251,7 @@ def test_host_izni_TUNEL_adi_kasadan_eslesirse_izinli_kasa_patlarsa_RED(api, mon
 @pytest.mark.parametrize("appdata_var", [True, False])
 def test_app_data_dizini_YARDIMCI_patlarsa_APPDATA_yedegi(api, monkeypatch, tmp_path, appdata_var):
     """`get_app_data_directory` istisna atıyor → `APPDATA/PEMF_GUI` (APPDATA yoksa `~/AppData/Roaming/PEMF_GUI`)."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     def _patlayan():
         raise OSError("ProgramData okunamadı")

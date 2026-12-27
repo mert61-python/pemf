@@ -21,15 +21,15 @@ KOD = "ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345"
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
 
 @pytest.fixture
 def kok(api, tmp_path, monkeypatch):
-    from servers import system_router as sr
-    from utils.backup_recovery import CODE_FILE_NAME
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME
 
     monkeypatch.setattr(api, "_app_data_dir", lambda: tmp_path)
     (tmp_path / CODE_FILE_NAME).write_text(f"PEMF — YEDEK KURTARMA KODU\n\n    {KOD}\n", encoding="utf-8")
@@ -65,7 +65,7 @@ def _uyari(istemci) -> bool:
 
 
 def test_KRITIK_B1_kod_cihaz_EKRANINDA_kod_ve_USB_listesiyle_doner(yerel, kok, monkeypatch):
-    from utils import kurtarma_belgesi as kb
+    from pemf_backend.reports import kurtarma_belgesi as kb
 
     monkeypatch.setattr(kb, "cikarilabilir_suruculer", lambda: ["E:\\"])
     r = yerel.get("/api/system/recovery-code")
@@ -77,7 +77,7 @@ def test_KRITIK_B1_kod_cihaz_EKRANINDA_kod_ve_USB_listesiyle_doner(yerel, kok, m
     [("/api/system/recovery-code", "get", None), ("/api/system/recovery-code/kaydet", "post", {"hedef": "raporlar"})],
 )
 def test_KRITIK_B1_kod_ve_belge_LAN_ve_TUNEL_istegine_VERILMEZ(api, lan, kok, uc, yontem, govde, monkeypatch):
-    from servers import seans_alan_kaydi
+    from pemf_backend.session import seans_alan_kaydi
 
     monkeypatch.setattr(seans_alan_kaydi, "raporlar_dizini", lambda: (kok / "Raporlar", "test"))
     tunel = TestClient(api.app, client=("127.0.0.1", 51234), headers={"cf-connecting-ip": "203.0.113.9"})
@@ -88,7 +88,7 @@ def test_KRITIK_B1_kod_ve_belge_LAN_ve_TUNEL_istegine_VERILMEZ(api, lan, kok, uc
 
 
 def test_KRITIK_B1_PDF_belge_klasorune_yalniz_kod_ve_talimat(yerel, kok, monkeypatch):
-    from servers import seans_alan_kaydi
+    from pemf_backend.session import seans_alan_kaydi
 
     monkeypatch.setattr(seans_alan_kaydi, "raporlar_dizini", lambda: (kok / "Raporlar", "test"))
     r = yerel.post("/api/system/recovery-code/kaydet", json={"hedef": "raporlar"})
@@ -100,7 +100,7 @@ def test_KRITIK_B1_PDF_belge_klasorune_yalniz_kod_ve_talimat(yerel, kok, monkeyp
 
 
 def test_KRITIK_B1_USB_yalniz_CIKARILABILIR_kok_keyfi_yol_REDDEDILIR(yerel, kok, monkeypatch, tmp_path_factory):
-    from utils import kurtarma_belgesi as kb
+    from pemf_backend.reports import kurtarma_belgesi as kb
 
     usb = tmp_path_factory.mktemp("usb")
     monkeypatch.setattr(kb, "cikarilabilir_suruculer", lambda: [str(usb)])
@@ -112,7 +112,7 @@ def test_KRITIK_B1_USB_yalniz_CIKARILABILIR_kok_keyfi_yol_REDDEDILIR(yerel, kok,
 
 
 def test_B1_belge_yazilamazsa_500_kod_dosyasi_yoksa_404(yerel, kok, monkeypatch):
-    from utils import kurtarma_belgesi as kb
+    from pemf_backend.reports import kurtarma_belgesi as kb
 
     def dus(*_a):
         raise PermissionError(13, "yazmaya kapalı")
@@ -120,7 +120,7 @@ def test_B1_belge_yazilamazsa_500_kod_dosyasi_yoksa_404(yerel, kok, monkeypatch)
     monkeypatch.setattr(kb, "kaydet", dus)
     r = yerel.post("/api/system/recovery-code/kaydet", json={"hedef": "raporlar"})
     assert r.status_code == 500 and KOD[:5] not in r.text
-    from utils.backup_recovery import CODE_FILE_NAME
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME
 
     (kok / CODE_FILE_NAME).unlink()
     assert yerel.post("/api/system/recovery-code/kaydet", json={"hedef": "raporlar"}).status_code == 404
@@ -128,7 +128,7 @@ def test_B1_belge_yazilamazsa_500_kod_dosyasi_yoksa_404(yerel, kok, monkeypatch)
 
 
 def test_B1_cikarilabilir_surucu_listesi_yalniz_SURUCU_TURU_2(monkeypatch):
-    from utils import kurtarma_belgesi as kb
+    from pemf_backend.reports import kurtarma_belgesi as kb
 
     gercek = kb.cikarilabilir_suruculer()  # gerçek Win32 çağrıları (liste boş olabilir) — çökmez
     assert isinstance(gercek, list) and all(s.endswith(":\\") for s in gercek)

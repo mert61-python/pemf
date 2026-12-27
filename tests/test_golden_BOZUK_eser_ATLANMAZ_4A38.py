@@ -12,8 +12,8 @@ from __future__ import annotations
 import os
 import shutil
 
+import pemf_backend.ai.model_downloader as md
 import pytest
-import utils.model_downloader as md
 from golden import eser as E
 from golden import yukleyici as Y
 

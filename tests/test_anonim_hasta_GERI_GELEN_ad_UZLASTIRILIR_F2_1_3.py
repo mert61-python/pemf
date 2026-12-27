@@ -8,7 +8,7 @@ liste boş) → ad SÜRESİZ kalıyordu:
        hasta kartı ZATEN VAR → atlanır): seans, ayna hasta ve AI kaydı adla geri döndü;
   R2 · bayat istemcinin anonim hastaya ESKİ adla açtığı seans (`_persist_session_start` → `upsert_patient` ayna satırına eski adı yazar);
   R3 · kalıcı bekleyen listesi bozuk okunursa (`anonim_bekleyen_oku` → {} + ERROR) bir sonraki `anonim_bekleyen_ekle` eski girdiyi SİLER.
-GERÇEK `PatientDatabase` + GERÇEK `TreatmentHistoryDB` (tmp), GERÇEK `services.kvkk_anonimlestirme.tur`.
+GERÇEK `PatientDatabase` + GERÇEK `TreatmentHistoryDB` (tmp), GERÇEK `pemf_backend.maintenance.kvkk_anonimlestirme.tur`.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ HEKIM = "dr.f213@klinik.vet"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -74,14 +74,14 @@ def _adli(tdb, ad) -> dict:
 
 
 def _onay(tdb):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     tdb.anonim_onayi_yaz(gun=kv.ESIK_GUN, sayi=1, kim=HEKIM)
 
 
 def test_KRITIK_R1_REPLACE_ALL_geri_yukleme_adi_getirirse_sonraki_tur_ANONIMLESTIRIR(o):
     """MUTASYON: tur başındaki uzlaştırma adımı silinir → KIRMIZI (geri yüklenen ad süresiz kalır)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     ad = "Pamuk Yedek-F213"
@@ -104,7 +104,7 @@ def test_KRITIK_R1_REPLACE_ALL_geri_yukleme_adi_getirirse_sonraki_tur_ANONIMLEST
 
 
 def test_KRITIK_R2_bayat_istemcinin_ESKI_adla_actigi_seans_ANONIMLESIR(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     ad = "Boncuk Bayat-F213"
@@ -120,7 +120,7 @@ def test_KRITIK_R2_bayat_istemcinin_ESKI_adla_actigi_seans_ANONIMLESIR(o):
 
 
 def test_KRITIK_R3_bekleyen_listesi_BOZUKKEN_eski_girdi_kaybolsa_da_ad_ANONIMLESIR(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     a, b = "Duman Liste-F213", "Zeytin Liste-F213"
@@ -150,7 +150,7 @@ def test_KRITIK_R3_bekleyen_listesi_BOZUKKEN_eski_girdi_kaybolsa_da_ad_ANONIMLES
 def test_KARSIT_hasta_yeniden_KAYDEDILDI_ya_da_AKTIF_dokunulmaz(o):
     """Klinik anonim hastanın kartını yeniden adla doldurdu (`update_patient` → `anonymized=0`) ya da hasta hiç anonim değil: uzlaştırma
     bunlara DOKUNMAZ (yalnız kanonik tarafı anonim olan hasta)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     ad = "Tarçın Geri-F213"

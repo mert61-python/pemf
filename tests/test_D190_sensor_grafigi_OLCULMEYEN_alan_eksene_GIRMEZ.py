@@ -62,7 +62,7 @@ class _Olay:
 
 @pytest.fixture()
 def yayinlar(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     yakalanan: list[dict] = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m: yakalanan.append(m))
@@ -88,7 +88,7 @@ def yayinlar(monkeypatch):
 
 
 def _uret(api, yakalanan) -> list[dict]:
-    from headless_core import HeadlessCore
+    from pemf_backend.headless_core import HeadlessCore
 
     ayristirici = SimpleNamespace(_TELE_DESENI=HeadlessCore._TELE_DESENI)
     for satir in _SATIRLAR:

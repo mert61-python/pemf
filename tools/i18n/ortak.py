@@ -40,11 +40,102 @@ def varsayilan_taban(kok: Path | None = None) -> Path:
 
 
 #: Klasör taşımaları (eski önek → yeni önek; C6, istem 91). TR tabanı depo DIŞINDA ve göç öncesi (eski) yollarla mühürlü: okurken çevrilir —
-#: çevrilmezse taşınan dosyaların metinleri `katalog.py taban` / K-4 kıyasından SESSİZCE düşer (ölçüldü: 4 453 metnin 3 627'si).
+#: çevrilmezse taşınan dosyaların metinleri `katalog.py taban` / K-4 kıyasından SESSİZCE düşer (ölçüldü: 5 695 metnin 3 627'si).
 TASINAN_ONEKLER = (
     ("apps/ui/", "frontend/ui/"),
     ("apps/web/", "frontend/web/"),
     ("dema-terapi-simülatörü/", "frontend/dema-simulator/"),
+    # C8: sunucu dosyaları işe göre alt klasörlere (dosya dosya; tabanda metni olanlar)
+    ("apps/backend/backend_service.py", "backend/server/src/pemf_backend/backend_service.py"),
+    (
+        "apps/backend/controllers/hardware_controller.py",
+        "backend/server/src/pemf_backend/device/hardware_controller.py",
+    ),
+    ("apps/backend/database/auth_db.py", "backend/server/src/pemf_backend/security/auth_db.py"),
+    ("apps/backend/database/patient_database.py", "backend/server/src/pemf_backend/database/patient_database.py"),
+    ("apps/backend/database/session_manager.py", "backend/server/src/pemf_backend/session/session_manager.py"),
+    ("apps/backend/database/sqlcipher_util.py", "backend/server/src/pemf_backend/database/sqlcipher_util.py"),
+    ("apps/backend/database/thdb_ai_gecmisi.py", "backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py"),
+    ("apps/backend/database/thdb_bakim.py", "backend/server/src/pemf_backend/database/thdb_bakim.py"),
+    ("apps/backend/database/thdb_pii.py", "backend/server/src/pemf_backend/database/thdb_pii.py"),
+    ("apps/backend/database/thdb_seans.py", "backend/server/src/pemf_backend/database/thdb_seans.py"),
+    ("apps/backend/database/thdb_sema.py", "backend/server/src/pemf_backend/database/thdb_sema.py"),
+    ("apps/backend/database/thdb_telemetri.py", "backend/server/src/pemf_backend/database/thdb_telemetri.py"),
+    (
+        "apps/backend/database/treatment_history_db.py",
+        "backend/server/src/pemf_backend/database/treatment_history_db.py",
+    ),
+    ("apps/backend/database/yedek_dosyasi.py", "backend/server/src/pemf_backend/database/yedek_dosyasi.py"),
+    ("apps/backend/headless_core.py", "backend/server/src/pemf_backend/headless_core.py"),
+    ("apps/backend/servers/ai_approval.py", "backend/server/src/pemf_backend/ai/ai_approval.py"),
+    ("apps/backend/servers/ai_client.py", "backend/server/src/pemf_backend/ai/ai_client.py"),
+    ("apps/backend/servers/ai_pro_hedef.py", "backend/server/src/pemf_backend/ai/ai_pro_hedef.py"),
+    ("apps/backend/servers/ai_router.py", "backend/server/src/pemf_backend/api/ai_router.py"),
+    ("apps/backend/servers/api_server.py", "backend/server/src/pemf_backend/api/api_server.py"),
+    ("apps/backend/servers/auth.py", "backend/server/src/pemf_backend/security/auth.py"),
+    ("apps/backend/servers/auth_router.py", "backend/server/src/pemf_backend/api/auth_router.py"),
+    ("apps/backend/servers/efield_live.py", "backend/server/src/pemf_backend/field/efield_live.py"),
+    ("apps/backend/servers/entitlement.py", "backend/server/src/pemf_backend/security/entitlement.py"),
+    ("apps/backend/servers/firmware_manager.py", "backend/server/src/pemf_backend/update/firmware_manager.py"),
+    ("apps/backend/servers/history_router.py", "backend/server/src/pemf_backend/api/history_router.py"),
+    ("apps/backend/servers/jeton.py", "backend/server/src/pemf_backend/security/jeton.py"),
+    ("apps/backend/servers/live_state.py", "backend/server/src/pemf_backend/device/live_state.py"),
+    ("apps/backend/servers/operator_tokens.py", "backend/server/src/pemf_backend/security/operator_tokens.py"),
+    ("apps/backend/servers/patient_router.py", "backend/server/src/pemf_backend/api/patient_router.py"),
+    ("apps/backend/servers/seans_alan_kaydi.py", "backend/server/src/pemf_backend/session/seans_alan_kaydi.py"),
+    ("apps/backend/servers/sensor_kaydedici.py", "backend/server/src/pemf_backend/device/sensor_kaydedici.py"),
+    ("apps/backend/servers/session_router.py", "backend/server/src/pemf_backend/api/session_router.py"),
+    ("apps/backend/servers/silme_yetkisi.py", "backend/server/src/pemf_backend/security/silme_yetkisi.py"),
+    ("apps/backend/servers/sync_worker.py", "backend/server/src/pemf_backend/network/sync_worker.py"),
+    ("apps/backend/servers/system_router.py", "backend/server/src/pemf_backend/api/system_router.py"),
+    ("apps/backend/servers/tunnel_manager.py", "backend/server/src/pemf_backend/network/tunnel_manager.py"),
+    ("apps/backend/servers/update_manager.py", "backend/server/src/pemf_backend/update/update_manager.py"),
+    ("apps/backend/servers/update_router.py", "backend/server/src/pemf_backend/api/update_router.py"),
+    ("apps/backend/services/credential_manager.py", "backend/server/src/pemf_backend/security/credential_manager.py"),
+    (
+        "apps/backend/services/headless_db_maintenance.py",
+        "backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py",
+    ),
+    ("apps/backend/services/headless_services.py", "backend/server/src/pemf_backend/network/headless_services.py"),
+    (
+        "apps/backend/services/kvkk_anonimlestirme.py",
+        "backend/server/src/pemf_backend/maintenance/kvkk_anonimlestirme.py",
+    ),
+    ("apps/backend/services/mdns_service.py", "backend/server/src/pemf_backend/network/mdns_service.py"),
+    ("apps/backend/utils/ai_rapor_ogeleri.py", "backend/server/src/pemf_backend/reports/ai_rapor_ogeleri.py"),
+    ("apps/backend/utils/backup_recovery.py", "backend/server/src/pemf_backend/maintenance/backup_recovery.py"),
+    ("apps/backend/utils/data_export.py", "backend/server/src/pemf_backend/maintenance/data_export.py"),
+    ("apps/backend/utils/dongu_disi_yazim.py", "backend/server/src/pemf_backend/common/dongu_disi_yazim.py"),
+    ("apps/backend/utils/encrypted_import.py", "backend/server/src/pemf_backend/security/encrypted_import.py"),
+    ("apps/backend/utils/estop_mandali.py", "backend/server/src/pemf_backend/device/estop_mandali.py"),
+    ("apps/backend/utils/file_acl.py", "backend/server/src/pemf_backend/security/file_acl.py"),
+    (
+        "apps/backend/utils/firmware_yakma_penceresi.py",
+        "backend/server/src/pemf_backend/device/firmware_yakma_penceresi.py",
+    ),
+    ("apps/backend/utils/image_domain.py", "backend/server/src/pemf_backend/ai/image_domain.py"),
+    ("apps/backend/utils/klinik_asgari.py", "backend/server/src/pemf_backend/ai/klinik_asgari.py"),
+    ("apps/backend/utils/model_downloader.py", "backend/server/src/pemf_backend/ai/model_downloader.py"),
+    ("apps/backend/utils/mqtt_kimlik.py", "backend/server/src/pemf_backend/network/mqtt_kimlik.py"),
+    ("apps/backend/utils/mt_duzeltme.py", "backend/server/src/pemf_backend/database/mt_duzeltme.py"),
+    ("apps/backend/utils/panel_yayin.py", "backend/server/src/pemf_backend/ai/panel_yayin.py"),
+    ("apps/backend/utils/path_utils.py", "backend/server/src/pemf_backend/common/path_utils.py"),
+    ("apps/backend/utils/pdf_report_generator.py", "backend/server/src/pemf_backend/reports/pdf_report_generator.py"),
+    (
+        "apps/backend/utils/production_config_manager.py",
+        "backend/server/src/pemf_backend/common/production_config_manager.py",
+    ),
+    ("apps/backend/utils/profil.py", "backend/server/src/pemf_backend/database/profil.py"),
+    ("apps/backend/utils/seans_durum.py", "backend/server/src/pemf_backend/session/seans_durum.py"),
+    ("apps/backend/utils/secrets_manager.py", "backend/server/src/pemf_backend/security/secrets_manager.py"),
+    ("apps/backend/utils/ses_kalitesi.py", "backend/server/src/pemf_backend/ai/ses_kalitesi.py"),
+    ("apps/backend/utils/simple_signal.py", "backend/server/src/pemf_backend/common/simple_signal.py"),
+    ("apps/backend/utils/source_crypto.py", "backend/server/src/pemf_backend/security/source_crypto.py"),
+    ("apps/backend/utils/stm32_kimlik.py", "backend/server/src/pemf_backend/device/stm32_kimlik.py"),
+    ("apps/backend/utils/stm32_transport.py", "backend/server/src/pemf_backend/device/stm32_transport.py"),
+    ("apps/backend/utils/stm_yakma.py", "backend/server/src/pemf_backend/update/stm_yakma.py"),
+    ("apps/backend/utils/support_bundle.py", "backend/server/src/pemf_backend/maintenance/support_bundle.py"),
+    ("apps/backend/utils/surum_uyumu.py", "backend/server/src/pemf_backend/update/surum_uyumu.py"),
 )
 
 
@@ -66,7 +157,7 @@ def taban_metinleri(taban_yolu: Path) -> list[dict]:
 KATALOGLAR = {
     "arayuz": {"kok": "frontend/ui/src/i18n", "duzen": "dizin"},
     "site": {"kok": "frontend/web/src/i18n", "duzen": "dizin"},
-    "sunucu": {"kok": "apps/backend/i18n", "duzen": "dosya"},
+    "sunucu": {"kok": "backend/server/src/pemf_backend/i18n", "duzen": "dosya"},
     "launcher": {"kok": "launcher/i18n", "duzen": "dosya"},
     "dema": {"kok": "frontend/dema-simulator/src/i18n", "duzen": "dosya"},
 }
@@ -80,7 +171,7 @@ YUZEYLER = {
         "uzanti": (".ts", ".tsx", ".html"),
     },
     "sunucu": {
-        "onek": ("apps/backend/",),
+        "onek": ("backend/server/src/pemf_backend/",),
         "uzanti": (".py",),
     },
     "launcher": {
@@ -98,7 +189,7 @@ YUZEYLER = {
 }
 #: Hiçbir yüzeyde kaynak sayılmayanlar: testler, tür bildirimleri, i18n altyapısının KENDİ katalog dosyaları.
 DISLA = re.compile(
-    r"(/__tests__/|\.test\.(ts|tsx)$|\.spec\.(ts|tsx)$|\.d\.ts$|/i18n/(tr|en)(/|\.json$)|/tests?/|_test\.py$|/test_[^/]*\.py$)"
+    r"(/__tests__/|\.test\.(ts|tsx)$|\.spec\.(ts|tsx)$|\.d\.ts$|/i18n/(tr|en)(/|\.json$)|/tests?/|_test\.py$|/test_[^/]*\.py$|/pemf_backend/(config|kurtarma|destek_paketi)\.py$)"
 )
 
 

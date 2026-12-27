@@ -225,7 +225,7 @@ def test_SONDA_hw_sim_BASKA_ADLA_birakir():
     bırakılır (çıpa ada değil hedefe). Döngü yalnız bellek içi canlı durum yazar; alt süreç bitince ölür."""
     import threading
 
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     threading.Thread(target=api_server._hardware_simulation_loop, daemon=True, name="sonda-sim").start()
 

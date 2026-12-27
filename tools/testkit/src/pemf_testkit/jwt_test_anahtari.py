@@ -2,7 +2,7 @@
 """TA T4 (Y137 · S-D3.9) · test belirteçleri GERÇEK ES256 imzalı — jeton kapısı JWT imzasını YERELDE (JWKS) doğrular.
 
 Anahtar süreç başına BİR KEZ yerelde üretilir (depoda anahtar / belirteç biçimli dizge DURMAZ — gitleaks `jwt` kuralı).
-`conftest.py` (`_jeton_jwks_test_anahtari`) jeton modülünün JWKS taşımasını (`servers.jeton._jwks_getir` — EN ALT kat, ağ GET'i)
+`conftest.py` (`_jeton_jwks_test_anahtari`) jeton modülünün JWKS taşımasını (`pemf_backend.security.jeton._jwks_getir` — EN ALT kat, ağ GET'i)
 `TEST_JWKS`e bağlar; imza / kid / exp / alg / iss kolları gerçek doğrulama kodunda koşar (tests/test_TA_T4_jwt_imza_JWKS.py).
 """
 

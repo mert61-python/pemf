@@ -4,11 +4,11 @@
 ÖLÇÜLEN KUSUR (tezgâh 2026-10-14):
   * `tools/dev/stm_firmware_kimligi.py` 120 baytlık saha imajlı kartta "✅ UYUMLU FIRMWARE YUKLU … Bobinler baslamiyorsa sebep
     firmware DEGIL" dedi (K10, YANLIŞ YÖN) — banner 120 / 121 ayırt edemiyor.
-  * Ürün yakma akışı (`tools/dev/stm_yak.py` → `utils/stm_yakma.yakma_akisi`) yakmadan ÖNCE ve SONRA aynı banner'ı görüp iki
+  * Ürün yakma akışı (`tools/dev/stm_yak.py` → `update/stm_yakma.yakma_akisi`) yakmadan ÖNCE ve SONRA aynı banner'ı görüp iki
     yönde de "uyum=True" dedi; yakmanın gerçekleştiğini kanıtlayan tek şey `-v` + elle geri okumaydı.
 SÖZLEŞME:
   * Betik: banner tek başına → "DOĞRULANAMADI"; kartın paketimize yanıtı (STM_OK / sistematik CRC NACK) ya da Y68 kimlik
-    yanıtı → kesin; aktif doğrulama (kimlik sorgusu + sıfır-duty) `utils/stm32_uart.kart_dogrula` (sevk edilen kod).
+    yanıtı → kesin; aktif doğrulama (kimlik sorgusu + sıfır-duty) `device/stm32_uart.kart_dogrula` (sevk edilen kod).
   * Yakma: TAMAM ancak (1) yakıcı + (2) BAĞIMSIZ geri okuma yazılan ikiliyle bayt bayt AYNI + (3) kart kendini doğruladı
     (Y68 beyanı / paket kabulü). Geri okuma tutmazsa GERI_OKUMA_TUTMADI + otomatik geri dönüş; eski firmware hâlâ koşuyorsa
     (CRC NACK) uyumsuz → geri dönüş. Kart / seri port SAHTE (EN ALT kat: `_kos` flash öykünmesi, `kart_dogrula` satırları).
@@ -113,7 +113,7 @@ class _Flash:
 
 @pytest.fixture
 def yakma(monkeypatch, tmp_path):
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_cli.exe"))
     monkeypatch.setattr(sy.time, "sleep", lambda _s: None)

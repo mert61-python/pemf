@@ -76,7 +76,7 @@ export const FREE_MODE = true
  * zekâ analizleri KLİNİK BİLGİSAYARINDA çalışıyor — "sunucuda sıra beklersiniz" çerçevesi
  * yanlıştı ve vaat bugün karşılanmıyor.
  * ⚠️ OLGU DÜZELTMESİ (8. parti): "karşılığı hiç yoktu" diye yazmıştım; ölçüm bunu ÇÜRÜTTÜ —
- * servers/entitlement.py içinde gerçek bir eş-zamanlılık sınırlayıcısı VAR, ama
+ * security/entitlement.py içinde gerçek bir eş-zamanlılık sınırlayıcısı VAR, ama
  * PEMF_TIER_ENFORCED kapalı olduğu için devrede değil. Kapalı mekanizma satılamayacağı için
  * vaadin kaldırılması yine de doğru. Jeton ölçülebilir ve dürüst bir birim:
  * 1 jeton = 1 yapay zekâ analizi.
@@ -87,15 +87,15 @@ export const FREE_MODE = true
  * ⚠️ TIBBİ GÜVENLİK: jeton TİCARİ kapıdır; süren seansı, acil durdurmayı, sensör okumayı ve
  * cihaz kontrolünü ASLA engellemez. Yalnız YENİ analiz isteğini kapılar. Analiz İNTERNET ister
  * (sahip kararı 2026-10-19, S-4B.5): jeton çevrimiçi düşülür, internetsiz analiz başlatılmaz; tam
- * düşüm anında kopan bağlantının ödemesi cihazda bekler, sonra uzlaşır (servers/jeton.py).
+ * düşüm anında kopan bağlantının ödemesi cihazda bekler, sonra uzlaşır (security/jeton.py).
  *
- * Şema: database/supabase_jetonlar.sql · Uçlar: api/tokens.ts · Cihaz tarafı: servers/jeton.py
+ * Şema: database/supabase_jetonlar.sql · Uçlar: api/tokens.ts · Cihaz tarafı: security/jeton.py
  */
 export const JETON = {
   /** Planın her dönem yenilenen hakkı (devretmez). */
   planHaklari: { baslangic: 50, pro: 500, pro_plus: 2000 },
   /** Bir işlemin kaç jeton yaktığı. Ağır araştırma modelleri daha çok kaynak tüketir. */
-  // TD9 (Y148): `canli_dakika` = canlı kamera kipinde DAKİKA başına (kareler ve sonuçsuz dakika ücretsiz) — servers/jeton.py.
+  // TD9 (Y148): `canli_dakika` = canlı kamera kipinde DAKİKA başına (kareler ve sonuçsuz dakika ücretsiz) — security/jeton.py.
   maliyet: { goruntu: 1, ses: 1, sensor: 1, agir_arastirma: 3, ai_pro_seans: 5, canli_dakika: 1 },
   /** Ek jeton paketleri — satın alınan jeton süresizdir; adet arttıkça birim fiyat düşer. */
   paketler: [
@@ -108,7 +108,7 @@ export const JETON = {
    * harcanan jeton birikir ve dönem sonunda (ya da eşik aşılınca) faturalanır. Hiç kullanılmazsa
    * ücret çıkmaz. Birim fiyat, paketli/planlı jetondan PAHALIDIR — taahhütsüzlüğün karşılığı.
    * ⚠️ borcTavani: faturalanmamış kullanım sınırı (cihaz tarafıyla TEK KAYNAK —
-   * servers/jeton.py::BORC_TAVANI; ayrışması testle kilitli). Tavan TİCARİdir: aşılsa bile
+   * security/jeton.py::BORC_TAVANI; ayrışması testle kilitli). Tavan TİCARİdir: aşılsa bile
    * seans/acil durdurma çalışır.
    */
   kullandikcaOde: { jetonFiyati: 2.9, borcTavani: 300, faturaEsigiTL: 500 },
@@ -489,10 +489,10 @@ export const PLANS: Plan[] = [
  * depolama klinik başına ayda ~₺1 mertebesinde kalırdı. Sorun ürünün olmaması ve veri ikametiydi.
  *
  * Yerine ZATEN VAR OLANLAR: yerel/harici-disk şifreli yedek + kurtarma zarfı
- * (utils/backup_recovery.py) ve şifreli cihaz taşıma (/api/data/export|import).
+ * (maintenance/backup_recovery.py) ve şifreli cihaz taşıma (/api/data/export|import).
  *
  * Buraya yeni bir kalem eklerken kural: SATILAN ŞEYİN KODU OLMALI. Kalan ikisinin var:
- * uzaktan erişim → servers/tunnel_manager.py (cloudflared + eşleştirme), cihaz yuvası →
+ * uzaktan erişim → network/tunnel_manager.py (cloudflared + eşleştirme), cihaz yuvası →
  * entitlement katmanı (henüz ENFORCED=false; ödeme başlayınca zorunlu kılınacak).
  */
 export const ADDONS = [

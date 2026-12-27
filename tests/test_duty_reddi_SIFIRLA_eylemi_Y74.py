@@ -39,7 +39,7 @@ _SIFIRLA = "sonra 'Kilidi aç'a basın"  # UX-011 TR DEĞİŞTİ (düğme adı "
 
 
 def _nack_satiri(bobin: int = 1, duty: float = 80.0) -> str:
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     ls.stm_komut_kabulu_bildir()
     with gercek_hc() as hc:
@@ -74,12 +74,12 @@ class _KaydediciDonanim:
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    import event_bus as eb
-    import headless_core as hcm
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils import estop_mandali
+    import pemf_backend.event_bus as eb
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as ls
 
     db = TreatmentHistoryDB(tmp_path)
     bildirimler: list = []
@@ -124,7 +124,7 @@ def _duty_bildirimleri(bildirimler) -> list[str]:
 
 
 def test_KRITIK_seansta_duty_reddi_bildirimi_SIFIRLA_der_mandal_KURULU_STOP_gider(ortam, monkeypatch):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     api, db, core, bildirimler = ortam
     hw = _KaydediciDonanim()
@@ -156,7 +156,7 @@ def test_KRITIK_seansta_duty_reddi_bildirimi_SIFIRLA_der_mandal_KURULU_STOP_gide
 
 
 def test_KRITIK_seanssiz_duty_reddi_mandal_KURMAZ_bildirim_SIFIRLA_DEMEZ(ortam, monkeypatch):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     api, _db, core, bildirimler = ortam
     with api._session_lock:
@@ -172,8 +172,8 @@ def test_KRITIK_seanssiz_duty_reddi_mandal_KURMAZ_bildirim_SIFIRLA_DEMEZ(ortam, 
 
 def test_KRITIK_ret_penceresinde_baslatma_engeli_ve_409_DUTY_eylemini_soyler(ortam, monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import live_state as ls
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as ls
 
     api, _db, _core, _b = ortam
     nack = _nack_satiri(bobin=1, duty=80.0)
@@ -211,7 +211,7 @@ def test_KRITIK_ret_penceresinde_baslatma_engeli_ve_409_DUTY_eylemini_soyler(ort
 
 def test_KRITIK_ret_penceresinde_AI_Pro_409_DUTY_eylemini_soyler(monkeypatch, tmp_path):
     """AI Pro başlatma (GERÇEK onay akışı) kart sistematik reddederken 409 — metin duty eylemi, firmware DEĞİL."""
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit import ai_pro_aparati as ap
 

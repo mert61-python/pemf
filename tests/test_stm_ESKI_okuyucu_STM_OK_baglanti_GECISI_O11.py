@@ -21,7 +21,7 @@ import threading
 import time
 import types
 
-import headless_core as hcm
+import pemf_backend.headless_core as hcm
 
 _STM_OK = b"-> STM_OK: CRC=0x0000\n"
 

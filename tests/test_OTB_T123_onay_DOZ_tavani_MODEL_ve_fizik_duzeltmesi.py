@@ -167,9 +167,9 @@ def test_KRITIK_T1_oneri_YANITI_tavanlari_TASIR_muhur_dozu_DEGISMEZ(monkeypatch)
     """`/propose` petri ODAK özetine `tavanlar` ekler (yalnız gösterim); mühürdeki doz / plan aynı."""
     import time
 
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
@@ -221,7 +221,7 @@ def test_KRITIK_T1_oneri_YANITI_tavanlari_TASIR_muhur_dozu_DEGISMEZ(monkeypatch)
 def test_T1_tavanlar_PETRI_DISINDA_yok():
     import types
 
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     assert hedef.odak_tavanlari(types.SimpleNamespace(ad="fantom")) is None
 
@@ -241,7 +241,7 @@ def test_KRITIK_T1_saglayici_tavanlari_SON_LOKALIZASYONUN_kuyulariyla_hata_olurs
     import shutil
     from pathlib import Path
 
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     from ai_hub.odak import oneri
 

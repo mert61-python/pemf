@@ -92,7 +92,7 @@ def _kur(tmp_path, tur, sid):
 @pytest.mark.parametrize("sid", ["S-1-1-0", "S-1-5-4"])
 @pytest.mark.parametrize("tur", ["dosya", "dizin"])
 def test_KRITIK_acik_genis_grup_grant_i_KILITTEN_SONRA_KALMAZ_E2_1_3(tmp_path, tur, sid):
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     hedef = _kur(tmp_path, tur, sid)
     try:
@@ -117,7 +117,7 @@ def test_KRITIK_acik_genis_grup_grant_i_KILITTEN_SONRA_KALMAZ_E2_1_3(tmp_path, t
 @pytest.mark.parametrize("sid", ["S-1-5-32-545", "S-1-5-11"])
 def test_KARSIT_acik_Users_ve_AU_zaten_kaldirilir_E2_1_3(tmp_path, sid):
     """Karşıt: 2026-08-04 düzeltmesinin kapsadığı Users / AU açık ACE'leri bugün de kaldırılır (kapı doğru yeri ölçüyor)."""
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     hedef = _kur(tmp_path, "dosya", sid)
     try:

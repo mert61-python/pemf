@@ -2,7 +2,7 @@
 """2-E incelemesi A-6 (E2-3.12 `k5c`) — D2.10'un KÖR KOLU: port AÇILIP el sıkışma ZAMAN AŞIMINA düşerse sonraki açılış hatası YENİ durumdur
 ve yeniden (bir kez) yazılır.
 
-D2.10 sözleşmesi (`utils/stm32_transport.py`): açılış hatası imza (port + tür + metin) DEĞİŞİNCE bir kez WARNING; "port açılıp el sıkışma
+D2.10 sözleşmesi (`device/stm32_transport.py`): açılış hatası imza (port + tür + metin) DEĞİŞİNCE bir kez WARNING; "port açılıp el sıkışma
 zaman aşımına düşerse sonraki açılış hatası yeni durum sayılır" (`self._hata_imzasi = None  # D2.10: port AÇILDI`). Bu satırı kaldıran
 mutant (`k5c`) 2-E'nin 5 testinde ve E2-3.12 kapısında YEŞİL kalıyordu: sahada kart takılıp (port açılır) yanıt vermeden çıkarılınca
 sonraki kesinti günlükte HİÇ görünmezdi (önceki kesintiyle aynı imza).

@@ -77,12 +77,12 @@ def test_tani_hatasi_kareyi_DUSURMEZ(betik, tmp_path):
 
 def test_KRITIK_veri_kokune_YAZMAZ(betik, tmp_path, monkeypatch):
     betik._yollari_kur()
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     kok = tmp_path / "ProgramData" / "PEMF_System" / "PEMF_GUI"
     kok.mkdir(parents=True)
     monkeypatch.setattr(pu, "get_app_data_directory", lambda *a, **k: str(kok))
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     monkeypatch.setattr(
         kabin_kamerasi, "kamera_ac", lambda *a, **k: pytest.fail("veri kökü reddinden ÖNCE kamera açıldı")
@@ -95,7 +95,7 @@ def test_KRITIK_model_yerelde_YOKSA_petri_paketi_YUKLENMEDEN_YOLOsuz_taniya_duse
     # Model çözücü ağa ÇIKMAZ ("Hugging Face indirme KALDIRILDI"); yerelde yoksa YOLO'suz tanı. Dosya yokken petri paketi İÇE AKTARILMAZ:
     # aktarım ürünün öteki petri modellerini de çözer — C08 kapısında sahte yol süreçteki sonraki 9 petri testine sızdı (kirlilik).
     betik._yollari_kur()
-    import utils.model_downloader as md
+    import pemf_backend.ai.model_downloader as md
 
     monkeypatch.setattr(md, "yan_dosya_coz", lambda yerel, goreli: str(Path(yerel).with_name("yok.onnx")))
 
@@ -111,7 +111,7 @@ def test_KRITIK_model_yerelde_YOKSA_petri_paketi_YUKLENMEDEN_YOLOsuz_taniya_duse
 
 def test_kamera_secilmemisse_EYLEM_soyleyip_cikar(betik, tmp_path, monkeypatch, capsys):
     betik._yollari_kur()
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     def _secilmedi(*a, **k):
         raise kabin_kamerasi.KameraSecilmedi()
@@ -123,7 +123,7 @@ def test_kamera_secilmemisse_EYLEM_soyleyip_cikar(betik, tmp_path, monkeypatch, 
 
 def test_ucdan_uca_sahte_kamera_ile_main(betik, tmp_path, monkeypatch):
     betik._yollari_kur()
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     cap = _Kamera([_kare(5)] * (betik.ISINMA + 2))
     monkeypatch.setattr(kabin_kamerasi, "kamera_ac", lambda *a, **k: (cap, 0))
@@ -156,8 +156,8 @@ def test_KARSIT_ODD8_acik_PEMF_DATA_DIR_ONCELIKLI_secim_yoksa_HICBIR_SEY_kurulma
 
 def test_KRITIK_ODD8_secim_yine_YOKSA_ileti_BAKILAN_koku_ve_ipucunu_soyler(betik, tmp_path, monkeypatch, capsys):
     betik._yollari_kur()
-    import utils.path_utils as pu
-    from utils import kabin_kamerasi
+    import pemf_backend.common.path_utils as pu
+    from pemf_backend.cabin import kabin_kamerasi
 
     monkeypatch.delenv("PEMF_DATA_DIR", raising=False)
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "PD"))
@@ -175,8 +175,8 @@ def test_KRITIK_ODD8_secim_yine_YOKSA_ileti_BAKILAN_koku_ve_ipucunu_soyler(betik
 
 def test_ODD8_kurulu_kok_kullanilinca_SOYLENIR(betik, tmp_path, monkeypatch, capsys):
     betik._yollari_kur()
-    import utils.path_utils as pu
-    from utils import kabin_kamerasi
+    import pemf_backend.common.path_utils as pu
+    from pemf_backend.cabin import kabin_kamerasi
 
     pd = tmp_path / "PD" / "PEMF_System" / "PEMF_GUI"
     pd.mkdir(parents=True)

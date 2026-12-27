@@ -2,7 +2,7 @@
 /**
  * Supabase 'devices' device-registry okuyucu — TEMASSIZ uzaktan erişim.
  * ====================================================================
- * Backend (servers/sync_worker) güncel tunnel_url'i Supabase 'devices' tablosuna
+ * Backend (network/sync_worker) güncel tunnel_url'i Supabase 'devices' tablosuna
  * yazar. Burada device_id ile çekip, aynı WiFi'de bulunamayan cihaza QR OKUTMADAN
  * uzaktan bağlanırız. 'last_seen' taze değilse cihaz offline sayılır.
  *

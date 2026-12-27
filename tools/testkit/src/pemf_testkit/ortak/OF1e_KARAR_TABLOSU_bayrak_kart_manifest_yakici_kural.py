@@ -23,11 +23,11 @@ def hc():
 
 @pytest.fixture()
 def ortam(monkeypatch, tmp_path, hc):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
-    fm = importlib.import_module("servers.firmware_manager")
-    sy = importlib.import_module("utils.stm_yakma")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     durum_temiz = copy.deepcopy(fm._durum)
     monkeypatch.setattr(fm.um, "get_current_version", lambda: "1.9.56")
     monkeypatch.setattr(fm, "_yedek_dizini", lambda: tmp_path / "firmware_yedek")

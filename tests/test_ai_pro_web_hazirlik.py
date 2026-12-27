@@ -37,8 +37,8 @@ class _FakeCap:
 
 @pytest.fixture()
 def air_env(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap_cache = dict(air._ai_organ_cache)
     snap_oid = air._ai_organ_id
@@ -107,7 +107,7 @@ def test_KRITIK_web_hazirlik_sonrasi_PROPOSE_calisir(air_env):
     air, apis, client, driven = air_env
     # Öneri hesabı em_kedi ister → mock'la (lokalizasyon zaten mock).
     monkeypatch_val = ([1.0] * 7, [0.0] * 7, 0.07)
-    import servers.ai_router as air2
+    import pemf_backend.api.ai_router as air2
 
     orig = air2._predict_and_drive
     air2._predict_and_drive = lambda x, y, z, o: monkeypatch_val

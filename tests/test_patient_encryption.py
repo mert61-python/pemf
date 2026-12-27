@@ -12,7 +12,7 @@ def _db(temp_app_data):
     # aktardığında testlerin yamaları YENİ modüle gidiyor, bayat sınıf ise yamasız anahtar
     # kaynağını okuyordu → makinede anahtar varsa ham okuma düşüyor, 'enc:' iddiası hiç koşmuyordu.
     # Kapı: tests/test_patient_encryption_sira_bagimsiz.py
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     return pdb.PatientDatabase(str(temp_app_data / "patients.db"))
 
@@ -21,7 +21,7 @@ def test_patient_roundtrip_encrypted_at_rest(temp_app_data, monkeypatch):
     # Bu test ALAN-düzeyi Fernet şifrelemesini doğrular (ham DB'de 'enc:' + düz-metin YOK).
     # Whole-DB SQLCipher'ı KAPAT: aksi halde makinenin keyring anahtarı varsa DB tümden şifreli
     # açılır → plain sqlite3.connect okuyamaz ve test makine-durumuna bağlı hale gelir (kararsız).
-    import database.patient_database as _pdb
+    import pemf_backend.database.patient_database as _pdb
 
     monkeypatch.setattr(_pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(_pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -65,7 +65,7 @@ def test_get_all_patients_paginates_in_sql(temp_app_data, monkeypatch):
     dilimi) vardı → /api/patients?limit=20 bile binlerce kayıtlık klinikte tüm tabloyu deşifre
     ediyor, o süre boyunca hasta-DB'sine erişen her işlem blokleniyordu.
     """
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
@@ -109,7 +109,7 @@ def test_unreadable_placeholder_never_overwrites_ciphertext(temp_app_data, monke
     (doğru anahtarla belki hâlâ kurtarılabilir) ciphertext, sabit metnin şifrelenmiş hâliyle
     EZİLİYOR ve hasta verisi KALICI kayboluyordu.
     """
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)

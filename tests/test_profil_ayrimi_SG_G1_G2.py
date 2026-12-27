@@ -5,7 +5,7 @@ SAHİP: "raporlar seans geçmişi vs de ayrılmalı profillere göre … klinikl
 analiz geçmişinde veteriner modunun ai analizi geçmişi de görünüyor".
 ÖLÇÜLEN KUSUR (önce-kırmızı, `e872da6a`): liste / rapor / KPI uçları profil BİLMİYORDU — araştırma profili veteriner seanslarını,
 AI analizlerini, hastalarını ve KPI'sını görüyordu; "Tümünü Sil" araştırmada veteriner kayıtlarına da uzanıyordu.
-SÖZLEŞME (`apps/backend/utils/profil.py`):
+SÖZLEŞME (`backend/server/src/pemf_backend/database/profil.py`):
   · istemci etkin profili `X-PEMF-Profil` ile bildirir; YENİ kayıt profiliyle yazılır;
   · başlık VARSA liste / sayım / KPI o profilin kümesi; YOKSA (eski istemci — yayınlanmış APK) bugünkü gibi süzgeçsiz;
   · ESKİ kayıt (profil boş) okumada TÜRETİLİR, veri değişmez: AI → `mode`, yoksa modül; seans → araştırma AI Pro öneki;
@@ -39,7 +39,7 @@ def _h(profil):
 def test_KAPI_arastirma_modulleri_ARAYUZUN_modul_tablosuyla_AYNI():
     """Sürüklenme kapısı: `AiHubScreen.ALL_MODULES` içinde `modes: ["researcher"]` olan kimlikler = `ARASTIRMA_AI_MODULLERI`
     (eski — `mode`suz — AI kaydının profili bu kümeden türetilir; ayrışırsa eski kayıt yanlış profilde görünür)."""
-    from utils.profil import ARASTIRMA_AI_MODULLERI
+    from pemf_backend.database.profil import ARASTIRMA_AI_MODULLERI
 
     kaynak = (KOK / "frontend/ui/src/screens/AiHubScreen.tsx").read_text(encoding="utf-8")
     # SGI-1.5: tablo bloğu ayrı okunur ve girdi çok satıra yayılsa da yakalanır; blokta geçen HER `id:` ayrıştırılmış olmalı (biçim
@@ -80,19 +80,19 @@ def test_KAPI_ISTEMCI_KOLU_profil_degisince_BASLIK_esZamanli_ve_ACIK_EKRAN_yenid
 
 def test_KAPI_arastirma_AI_Pro_onekleri_saglayici_adlariyla_AYNI():
     """Eski seansın profili `treatment_mode` önekinden türer (`AI Pro · {sağlayıcı.title}`); başlık değişirse kapı kırılır."""
-    from servers import ai_pro_hedef as h
-    from utils.profil import ARASTIRMA_SEANS_ONEKLERI, seans_profili
+    from pemf_backend.ai import ai_pro_hedef as h
+    from pemf_backend.database.profil import ARASTIRMA_SEANS_ONEKLERI, seans_profili
 
     for s in (h.FantomSaglayici, h.PetriSaglayici):
         assert seans_profili("", f"AI Pro · {s.title}") == ARS, f"{s.__name__}: '{s.title}' öneklerde yok"
     assert seans_profili("", f"AI Pro · {h.KediSaglayici.title}") == VET
     assert all(o.startswith("AI Pro · ") for o in ARASTIRMA_SEANS_ONEKLERI)
-    src = (KOK / "apps/backend/servers/ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/server/src/pemf_backend/api/ai_router.py").read_text(encoding="utf-8")
     assert 'f"AI Pro · {_saglayici.title}"' in src, "AI Pro seans adı biçimi değişti — öneki yeniden doğrulayın"
 
 
 def test_turetme_kurallari():
-    from utils.profil import ai_kaydi_profili, gecerli_profil, hasta_profilde_mi, seans_profili
+    from pemf_backend.database.profil import ai_kaydi_profili, gecerli_profil, hasta_profilde_mi, seans_profili
 
     assert gecerli_profil(" Researcher ") == ARS and gecerli_profil("admin") is None and gecerli_profil(None) is None
     assert ai_kaydi_profili(VET, "em_fantom") == VET, "yazılmış mode KAZANIR"
@@ -109,7 +109,7 @@ def test_turetme_kurallari():
 
 @pytest.fixture
 def tdb(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     db = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -156,7 +156,7 @@ def test_seans_gecmisi_sayfalamasi_SUZULMUS_kumeyle_tutarli(tdb):
 
 
 def test_KRITIK_istatistik_ve_KPI_PROFILIN_seanslari(tdb, monkeypatch):
-    from servers import api_server, history_router
+    from pemf_backend.api import api_server, history_router
 
     _seanslar(tdb)
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: tdb)
@@ -180,7 +180,7 @@ def test_KRITIK_istatistik_ve_KPI_PROFILIN_seanslari(tdb, monkeypatch):
 
 
 def test_tumunu_CSV_disa_aktarim_PROFILIN_seanslari(tdb):
-    from servers import api_server, history_router
+    from pemf_backend.api import api_server, history_router
 
     k = _seanslar(tdb)
     api_server.app.dependency_overrides[history_router.get_db] = lambda: tdb
@@ -233,7 +233,7 @@ def test_KRITIK_seans_baslatma_ISTEGIN_profilini_yazar(o, profil, beklenen):
 
 @pytest.fixture
 def ai(tdb, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     tdb.add_ai_analysis(mode=VET, module_id="landmark", result_summary="vet-fgs")
     tdb.add_ai_analysis(mode=ARS, module_id="em_fantom", result_summary="ars-fantom")
@@ -276,8 +276,8 @@ def test_KRITIK_AI_toplu_silme_YALNIZ_profilin_kayitlari(ai):
 
 @pytest.fixture
 def hc(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from servers import api_server, patient_router
+    from pemf_backend.api import api_server, patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(patient_router, "get_patient_database", lambda: pdb)
@@ -324,7 +324,7 @@ def test_KRITIK_hasta_TUMUNU_SIL_yalniz_profilin_listesi(hc):
 
 
 def test_cihaz_tasimasi_hasta_PROFILINI_korur(tmp_path, hc):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     _, kaynak = hc
     hedef = PatientDatabase(str(tmp_path / "hedef.db"))
@@ -342,8 +342,8 @@ def test_cihaz_tasimasi_hasta_PROFILINI_korur(tmp_path, hc):
 def test_KRITIK_GOC_eski_DB_acilir_iki_kez_ayni_veri_BIREBIR(tmp_path, monkeypatch):
     """Profil kolonu OLMAYAN (eski sürüm) tedavi + hasta DB'si: açılış kolonu ekler, satırlar birebir kalır, ikinci açılış
     hiçbir şey değiştirmez, eski satırlar türetilmiş profilleriyle listelenir."""
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     t = TreatmentHistoryDB(tmp_path / "g")

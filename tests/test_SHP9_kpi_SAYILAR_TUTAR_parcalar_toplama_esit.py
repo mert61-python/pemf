@@ -9,12 +9,12 @@ GERÇEK: TreatmentHistoryDB (geçici kök) + üretimdeki `system_router.get_kpi_
 
 from __future__ import annotations
 
-from database import treatment_history_db as thdb  # noqa: E402
+from pemf_backend.database import treatment_history_db as thdb  # noqa: E402
 
 
 def _kpi(monkeypatch, db):
-    from servers import api_server as _api
-    from servers import system_router
+    from pemf_backend.api import api_server as _api
+    from pemf_backend.api import system_router
 
     monkeypatch.setattr(_api, "_get_treatment_db", lambda: db)
     return system_router.get_kpi_summary()

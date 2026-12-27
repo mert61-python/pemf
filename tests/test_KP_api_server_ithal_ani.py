@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: İTHAL ANI dağıtım profili kararları (KP1-IA.3 — TUR 1'de "DONMUS /
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: İTHAL ANI dağıtım profili kararları (KP1-IA.3 — TUR 1'de "DONMUS /
 yeniden yükleme yasak" ADAY'ı sayılmıştı; çürütüldü) — `PEMF_ENABLE_DOCS` 0/1 kesin karar verir (auth / tünelden bağımsız), boşsa
 auth zorunlu YA DA tünel açıkken /docs KAPALI, yerel geliştirmede açık; `PEMF_CORS_ORIGINS` "*" açık opt-in, virgüllü liste
 kırpılır / boşlar atılır, boşsa LAN düzenli ifadesi; `PEMF_ALLOWED_HOSTS` "auto,…" → DNS-rebind koruma ara katmanı (ekstra adlar
@@ -10,7 +10,7 @@ paketlenmiş simülatör / arayüz `OnbellekPolitikaliStatik` ile mount, arayüz
 Teknik: modül YENİDEN YÜKLENMEZ (sys.modules silme yok). İlgili üst düzey deyimler ürünün KENDİ kaynağından GERÇEK satır
 numaralarıyla derlenir ve modül globallerinin KOPYASINDA koşar (canlı `app` ve modül durumu değişmez). Sahte EN ALT katta: yalnız
 kopya ad alanında `app` (add_middleware / mount kaydedici), `packaged_resource_path` (tmp); ortam `monkeypatch.setenv`;
-`sys.modules["headless_core"] = None` (üst paketi yok; monkeypatch geri koyar); `hardware_controller.sure_doldu_kancasi_bagla`
+`sys.modules["pemf_backend.headless_core"] = None` (üst paketi yok; monkeypatch geri koyar); `hardware_controller.sure_doldu_kancasi_bagla`
 özniteliği yok (uyumsuz eski HC; monkeypatch geri koyar).
 """
 
@@ -82,7 +82,7 @@ def _kos(a, isaret, adet=1, **ek):
 def test_ITHAL_ANI_PEMF_ENABLE_DOCS_kararlari(monkeypatch, docs, auth, tunel, beklenen):
     """PEMF_ENABLE_DOCS "0"/"1" (kırpılmış) → kesin karar (auth / tünelden bağımsız); başka değer → auth zorunlu YA DA tünel açıksa
     /docs KAPALI, ikisi de kapalıysa AÇIK (api_server.py:143-147)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     monkeypatch.setenv("PEMF_ENABLE_DOCS", docs)
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", auth)
@@ -101,7 +101,7 @@ def test_ITHAL_ANI_PEMF_ENABLE_DOCS_kararlari(monkeypatch, docs, auth, tunel, be
 def test_ITHAL_ANI_PEMF_CORS_ORIGINS_yildiz_liste_ve_LAN_varsayilani(monkeypatch, deger, beklenen):
     """PEMF_CORS_ORIGINS "*" → açık opt-in `["*"]`; virgüllü liste → kırpılmış, boşları atılmış liste; boş → açık köken YOK +
     `_LAN_ORIGIN_REGEX` (api_server.py:268-274)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     monkeypatch.setenv("PEMF_CORS_ORIGINS", deger)
     if beklenen is None:
@@ -112,7 +112,7 @@ def test_ITHAL_ANI_PEMF_CORS_ORIGINS_yildiz_liste_ve_LAN_varsayilani(monkeypatch
 def test_ITHAL_ANI_PEMF_ALLOWED_HOSTS_auto_ve_liste_ara_katmani(monkeypatch):
     """ "auto,Klinik.Local" → `_RebindKorumaMiddleware(ekstra=("klinik.local",))`; "a.ornek,b.ornek" → `TrustedHostMiddleware`
     (allowed_hosts listesi); "*" → ara katman EKLENMEZ (api_server.py:413-419)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
     from starlette.middleware.trustedhost import TrustedHostMiddleware
 
     isaret = '_allowed_hosts_secimi(os.getenv("PEMF_ALLOWED_HOSTS"'
@@ -133,7 +133,7 @@ def test_ITHAL_ANI_PEMF_ALLOWED_HOSTS_auto_ve_liste_ara_katmani(monkeypatch):
 @pytest.mark.parametrize(("deger", "beklenen"), [("abc", 600), ("", 600), ("42", 42), ("0", 0)])
 def test_ITHAL_ANI_bozuk_hiz_siniri_600_varsayilanina_duser(monkeypatch, deger, beklenen):
     """PEMF_RATELIMIT_REMOTE_PER_MIN sayı değil / boş → 600; sayı → aynen (0 = kapalı, uydurulmaz) (api_server.py:589-592)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     monkeypatch.setenv("PEMF_RATELIMIT_REMOTE_PER_MIN", deger)
     assert _kos(a, "PEMF_RATELIMIT_REMOTE_PER_MIN")["_RL_REMOTE_MAX"] == beklenen
@@ -142,11 +142,11 @@ def test_ITHAL_ANI_bozuk_hiz_siniri_600_varsayilanina_duser(monkeypatch, deger, 
 def test_ITHAL_ANI_eksik_paketli_yapida_geri_dusus_tanimlari(monkeypatch):
     """`headless_core` içe aktarılamıyor (eksik paketli yapı) → HeadlessCore / HardwareController None, `get_patient_database()`
     None (çağıranlar "DB yok" koluna düşer) (api_server.py:114-123)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     assert a.HeadlessCore is not None  # kopya ad alanının başlangıcı gerçek sınıf — None'ı ürün kodu üretmeli
-    monkeypatch.setitem(sys.modules, "headless_core", None)
-    ns = _kos(a, "from headless_core import HeadlessCore")
+    monkeypatch.setitem(sys.modules, "pemf_backend.headless_core", None)
+    ns = _kos(a, "from pemf_backend.headless_core import HeadlessCore")
     assert (ns["HeadlessCore"], ns["HardwareController"], ns["get_patient_database"]()) == (None, None, None)
     assert ns["get_patient_database"]("C:/herhangi") is None
     assert a.HeadlessCore is not None  # canlı modül DEĞİŞMEDİ
@@ -155,8 +155,8 @@ def test_ITHAL_ANI_eksik_paketli_yapida_geri_dusus_tanimlari(monkeypatch):
 def test_ITHAL_ANI_sure_kapagi_kancasi_BAGLANAMAZSA_uyari(monkeypatch, caplog):
     """Uyumsuz HC (`sure_doldu_kancasi_bagla` yok) → ithal istisnasız sürer + UYARI "D1.68: sure kapagi kancasi baglanamadi"
     (api_server.py:3359-3364)."""
-    from controllers import hardware_controller as hcm
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import hardware_controller as hcm
 
     monkeypatch.delattr(hcm, "sure_doldu_kancasi_bagla")
     caplog.set_level(logging.WARNING)
@@ -169,7 +169,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     """Paketlenmiş simülatör `dist` varsa "/simulator"a, `frontend/dist/index.html` varsa "/"ye `OnbellekPolitikaliStatik` ile mount
     (api_server.py:7894-7908); `frontend/dist`te index.html yok ama `frontend_temp`te varsa o; hiç arayüz yoksa mount YOK ve
     "Frontend derlemesi bulunamadı!" uyarısı."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     (tmp_path / "dema-terapi-simülatörü/dist").mkdir(parents=True)
     (tmp_path / "frontend" / "dist").mkdir(parents=True)
@@ -179,7 +179,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
         return tmp_path.joinpath(*p)
 
     app = _App()
-    # C0 (istem 91): paket içi yerler tek tablodan (`utils/paket_yollari`) — değerler bugünküyle AYNI kalmalı
+    # C0 (istem 91): paket içi yerler tek tablodan (`common/paket_yollari`) — değerler bugünküyle AYNI kalmalı
     assert (a._DEMA_DIST, a._FRONTEND_DIST) == ("dema-terapi-simülatörü/dist", "frontend/dist")
     _kos(a, "sim_path = str(packaged_resource_path(_DEMA_DIST))", 2, app=app, packaged_resource_path=_yol)
     _kos(a, "frontend_candidates = [", 3, app=app, packaged_resource_path=_yol)

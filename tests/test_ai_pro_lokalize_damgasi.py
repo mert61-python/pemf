@@ -25,8 +25,8 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture()
 def air_client(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     # TUZAK #3: modül-genel cache/bayrakları snapshot+restore (test izolasyonu).
     snap_cache = dict(air._ai_organ_cache)

@@ -44,7 +44,7 @@ def test_KRITIK_fantom_UCTAN_UCA_oneri_onay_BASLAT_SURER_bayraklar_YOKKEN(b):
 
 
 def test_KRITIK_muhurlu_fantom_PREDICT_ODAK_planini_SURER_fantomErtelendi_YOK(b):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     b.tekil.odak_ayari = {"doz_mT": 0.4, "kip": "FANTOM", "hedef_etiket": "", "frek_hz": 100.0}
     D, _P, e = b.tekil.predict(*M2, 1)

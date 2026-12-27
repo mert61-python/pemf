@@ -40,7 +40,7 @@ def istemci():
     "testclient" host'u IP değildir (yerel sayılmaz). Erişim sınıfı A-02: LAN token'sız, uzak kimlik ister (bölüm 4).
     """
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app, client=("127.0.0.1", 51234)) as c:
         yield c
@@ -130,7 +130,7 @@ def test_KRITIK_heterojen_detay_COKERTMEZ(detay):
 
     MUTASYON: `_metne_cevir`deki tip dallarından birini sil → KIRMIZI.
     """
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     ogeler = analiz_pdf_ogeleri({"patient_name": "X", "result_detail": detay})
     assert isinstance(ogeler, list)
@@ -150,7 +150,7 @@ def test_KRITIK_liste_OKUNUR_bicimde_yazilir():
 
     MUTASYON: `if isinstance(deger, (list, tuple)):` dalını sil → KIRMIZI.
     """
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     # 2026-10-18: bilinmeyen alan adı HAM yazılmaz → bilinen bir liste alanı ("warnings" → "Uyarılar").
     ogeler = analiz_pdf_ogeleri({"result_detail": {"warnings": list(range(30))}})
@@ -162,7 +162,7 @@ def test_KRITIK_liste_OKUNUR_bicimde_yazilir():
 
 def test_uzun_deger_KIRPILIR_ama_SOYLENIR():
     """⚠️ Sessizce atmak yerine "… (toplam N karakter)" demek: bilginin var olduğunu söyler."""
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     ogeler = analiz_pdf_ogeleri({"result_detail": {"not": "y" * 5000}})
     metin = next(o["aciklama"] for o in ogeler if o["etiket"] == "Not")
@@ -204,7 +204,9 @@ def test_A02_PDF_ucu_LAN_icin_AYRICALIKLI_kapiya_BAGLANMAZ():
     """A-02 pini: uç `_enforce_privileged` çağırmaz (LAN'ı da reddederdi). Geri eklenirse sahip kararına aykırı → KIRMIZI."""
     import ast
 
-    agac = ast.parse((KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
+    )
     hedef = next(
         (
             d
@@ -221,13 +223,13 @@ def test_A02_PDF_ucu_LAN_icin_AYRICALIKLI_kapiya_BAGLANMAZ():
 
 
 def test_KRITIK_A02_LAN_kimliksiz_PDF_ALIR_tunel_kimliksiz_ALAMAZ(analiz, monkeypatch):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(auth, "_require", True)  # üretim profili: device.env / launcher PEMF_REQUIRE_AUTH=1
 
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     _, sid = analiz
     anahtar, _ = eslesme.eslestir("test-telefon")

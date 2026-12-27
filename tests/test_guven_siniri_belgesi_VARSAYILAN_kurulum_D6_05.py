@@ -2,10 +2,10 @@
 """D6.05 (B-2.22) — güven sınırı belgeleri VARSAYILAN kurulumun gerçeğini anlatsın.
 
 🔴 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28):
-  · `apps/backend/servers/README.md` `patient_router.py` satırı "(hasta-auth guard)" diyordu — `_enforce_patient_auth`
+  · `backend/server/src/pemf_backend/api/README.md` `patient_router.py` satırı "(hasta-auth guard)" diyordu — `_enforce_patient_auth`
     yalnız `PEMF_REQUIRE_PATIENT_AUTH=1` iken çalışır, varsayılan `"0"` (`patient_router.py:23`): LAN'dan hasta CRUD token'sız.
     Okuyan, hasta uçlarının korunduğunu sanıyordu. Kliniğin TAMAMINI silme ise yalnız cihazın kendisinden (A-03).
-  · `docs/ARCHITECTURE.md` "LAN (güvenli) — auth-muaf" diyordu — ayrıcalıklı sınıf (`servers/auth.is_privileged_request`:
+  · `docs/ARCHITECTURE.md` "LAN (güvenli) — auth-muaf" diyordu — ayrıcalıklı sınıf (`security/auth.is_privileged_request`:
     dışa/içe aktarma, AI log silme, operatör kaydı) LAN'da da loopback ya da token ister; A-01 LAN'ı "güvenilir" sayar ve
     risk kaydı yazar.
   · ARCHITECTURE hasta/seans satırı "at-rest şifreli + PII maskeleme" diyordu — maskeleme varsayılan KAPALI
@@ -19,14 +19,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 KOK = Path(kaynak_kokunu_bul(__file__))
-SRV_README = KOK / "apps" / "backend" / "servers" / "README.md"
+SRV_README = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "README.md"
 ARCH = KOK / "docs" / "ARCHITECTURE.md"
-PATIENT_ROUTER = KOK / "apps" / "backend" / "servers" / "patient_router.py"
-THDB_PII = KOK / "apps" / "backend" / "database" / "thdb_pii.py"
-AUTH = KOK / "apps" / "backend" / "servers" / "auth.py"
+PATIENT_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "patient_router.py"
+THDB_PII = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_pii.py"
+AUTH = KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "auth.py"
 
 
 def _oku(p: Path) -> str:

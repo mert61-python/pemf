@@ -262,8 +262,8 @@ class _UdpKaydi:
 def _cekirdek(event_bus, tmp_path):
     """`HeadlessCore.__init__`'in DB açılışı ve ağ hizmetleri (MQTT / mDNS / UDP keşif) DIŞINDAKİ alanları — aynı değerlerle
     (KP-1 `test_KP_headless_core_hwsender_dongusu._cekirdek` deseni). Gönderici iş parçacığı GERÇEK `_hw_sender_worker`."""
-    import headless_core as hcm
-    from utils.simple_signal import SimpleSignal
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.common.simple_signal import SimpleSignal
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("HeadlessCore")
@@ -294,14 +294,14 @@ def sanal_kartli_sistem(monkeypatch, tmp_path):
     """Blok boyunca: GERÇEK çekirdek (HWSender + okuyucu) + GERÇEK HC (keep-alive AÇIK) + `api.state` bağlı + taze olay veriyolu
     (GERÇEK api_server işleyicileri kayıtlı) + sanal kart COM10'da bağlı ve doğrulanmış. Verir: (kart, core, hc, bus).
     Çıkışta: HC durur, gönderici / okuyucu / kart iş parçacıkları kapanır, canlı STM durumu geri alınır."""
-    import event_bus as eb
-    import headless_core as hcm
+    import pemf_backend.event_bus as eb
+    import pemf_backend.headless_core as hcm
     import serial
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.device import stm32_transport as st
+    from pemf_backend.device.hardware_controller import HardwareController
     from serial.tools import list_ports
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils import stm32_transport as st
 
     import tools.dev.stm32_simulator as sim
 
@@ -465,14 +465,15 @@ def paket_farki(paket: tuple, kart_sozlesmesi: dict) -> list[str]:
 def dt_ortami(monkeypatch, tmp_path):
     """DT davranış testlerinin ORTAK ortamı (`ortam` fikstürünün gövdesi): tmp tedavi DB'si + sanal kartlı sistem + TestClient.
     Verir: SimpleNamespace(api, kart, core, hc, db, c, ileri) — `ileri[0]` HardwareController saatini ileri sarar (sn)."""
-    import database.treatment_history_db as thdb
-    from controllers import hardware_controller as hcm
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.database.treatment_history_db as thdb
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker, history_router
-    from servers import live_state as ls
-    from utils import pdf_report_generator as pdfm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import hardware_controller as hcm
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.reports import pdf_report_generator as pdfm
+    from pemf_backend.session import coil_run_tracker
 
     db = TreatmentHistoryDB(tmp_path / "tedavi")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

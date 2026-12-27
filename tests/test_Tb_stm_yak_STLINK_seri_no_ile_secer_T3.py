@@ -2,7 +2,7 @@
 """T-b (T3 bulgusu, Y195) — `stm_yak.py` ve `STM32_Programmer_CLI` çağıran HER yol ST-Link'i SERİ NUMARASIYLA seçer (`sn=`); iki ST-Link
 takılıyken seçim yoksa karta DOKUNMADAN durur.
 
-ÖLÇÜLEN KUSUR (T3, 2026-10-23/24 `YAYIN-T3.md`): `utils.stm_yakma` her komutu `-c port=SWD` ile veriyordu → yakıcı İLK bulduğu proba
+ÖLÇÜLEN KUSUR (T3, 2026-10-23/24 `YAYIN-T3.md`): `pemf_backend.update.stm_yakma` her komutu `-c port=SWD` ile veriyordu → yakıcı İLK bulduğu proba
 bağlanır; tezgâhta iki kart (tezgâh + saha) takılıyken yedek / yazma / geri okuma YANLIŞ karta gidebilirdi. T3 betikleri bu yüzden her
 komutu elle `sn=` ile sabitledi.
 SÖZLEŞME:
@@ -75,12 +75,12 @@ class _Yakici:
 
 @pytest.fixture
 def ortamlar(monkeypatch, tmp_path):
+    import pemf_backend.update.stm_yakma as sy
     import serial
-    import utils.stm_yakma as sy
 
     durum = {"tur": "yeni"}
     monkeypatch.setattr(serial, "Serial", lambda port, baud=115200, timeout=None, **_k: _Kart(durum["tur"]))
-    monkeypatch.setattr("utils.stm32_uart.portlari_listele", lambda: [])
+    monkeypatch.setattr("pemf_backend.device.stm32_uart.portlari_listele", lambda: [])
     monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_cli.exe"))
     monkeypatch.setattr(sy.time, "sleep", lambda _s: None)
     ikili = tmp_path / "pemf.bin"
@@ -233,7 +233,9 @@ def test_KRITIK_backend_yakmasi_iki_STLINKte_KARTA_DOKUNMAZ(ortam, monkeypatch):
 
 
 def test_KRITIK_port_SWD_dizgisi_YALNIZ_baglan_icinde():
-    kaynak = (KOK / "apps" / "backend" / "utils" / "stm_yakma.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "update" / "stm_yakma.py").read_text(
+        encoding="utf-8"
+    )
     agac = ast.parse(kaynak)
     disarida = []
     for dugum in ast.walk(agac):

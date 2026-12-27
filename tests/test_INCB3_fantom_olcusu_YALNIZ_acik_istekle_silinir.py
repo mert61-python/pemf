@@ -17,7 +17,7 @@ UC = "/api/ai/pro/kalibrasyon/fantom"
 
 
 def _fantom_dosyada():
-    from servers import kabin_kalibrasyonu as kk
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
 
     from ai_hub.cv_ortak import sabit_duzlem as sd
 

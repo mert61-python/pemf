@@ -18,7 +18,8 @@ from pemf_testkit.ortak.ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 import 
 def test_KRITIK_K9_K11_petri_seansi_gunluk_MODELE_gore_canli_durum_ODAK_dozu_ve_bobin_sayisi(
     monkeypatch, tmp_path, caplog
 ):
-    from servers import ai_pro_hedef, live_state
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import live_state
 
     caplog.set_level(logging.INFO)
     with _calistir(monkeypatch, tmp_path, pencere_s=30.0) as (ns, durum):
@@ -43,7 +44,7 @@ def test_KRITIK_K9_K11_petri_seansi_gunluk_MODELE_gore_canli_durum_ODAK_dozu_ve_
 
 
 def test_KARSIT_K11_ODAK_ayari_yoksa_alanlar_BOS_kedi_gunlugu_cat_organ(monkeypatch, tmp_path, caplog):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     caplog.set_level(logging.INFO)
     with _calistir(monkeypatch, tmp_path, pencere_s=30.0) as (ns, durum):
@@ -56,7 +57,7 @@ def test_KARSIT_K11_ODAK_ayari_yoksa_alanlar_BOS_kedi_gunlugu_cat_organ(monkeypa
 
 
 def test_KRITIK_K10_kaybolan_kimligin_adi_PLAKA_etiketi_ic_numara_DEGIL():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     p = ai_pro_hedef.PetriSaglayici()
     p._kimlikler = [{"id": 3, "ad": "Kuyu A1", "px": (1, 1)}]

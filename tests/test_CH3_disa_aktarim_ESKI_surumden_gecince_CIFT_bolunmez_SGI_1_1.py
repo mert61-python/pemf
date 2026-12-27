@@ -22,7 +22,7 @@ _YENI = ("alan_duzeltme", "magnetic_field_mt_orijinal", "field_avg_orijinal")
 
 @pytest.fixture(autouse=True)
 def _duz_ve_izole():
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     sm._cache = None
     yield
@@ -30,8 +30,8 @@ def _duz_ve_izole():
 
 
 def _eski_surum(monkeypatch):
-    from database import thdb_sema
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import thdb_sema
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     orj = thdb_sema.SemaKarisimi._safe_add_column
 
@@ -45,7 +45,7 @@ def _eski_surum(monkeypatch):
 
 
 def _eski_satirli_yeni_cihaz(kok, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     with monkeypatch.context() as m:
         _eski_surum(m)
@@ -91,14 +91,14 @@ def _oku(db):
 
 @pytest.fixture
 def duz(monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
 
 
 def test_KRITIK_yeni_surum_paketi_ESKI_surumden_gecip_YUKSELTILINCE_bir_kez_bolunur(tmp_path, monkeypatch, duz):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     a = _eski_satirli_yeni_cihaz(tmp_path / "A", monkeypatch)
     assert [r[0] for r in _oku(a)[0]] == [pytest.approx(2.66), pytest.approx(2.0)], "öncül: A'da göç olmadı"
@@ -120,7 +120,7 @@ def test_KRITIK_yeni_surum_paketi_ESKI_surumden_gecip_YUKSELTILINCE_bir_kez_bolu
 
 
 def test_KARSIT_yeni_surumden_yeni_surume_tasima_DEGISMEZ(tmp_path, monkeypatch, duz):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     a = _eski_satirli_yeni_cihaz(tmp_path / "A", monkeypatch)
     paket = json.loads(json.dumps(a.export_rows(), default=str))

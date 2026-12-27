@@ -43,7 +43,7 @@ KOK = kok()
 
 @pytest.fixture()
 def api(monkeypatch):
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     bildirimler: list = []
     ws: list = []
@@ -146,7 +146,7 @@ def test_KRITIK_manuel_start_NACK_inde_kosu_kaydi_KAPANIR(istemci, monkeypatch):
     client, api, bildirimler = istemci
     # Aktif seans olmadan _begin_coil_run no-op olur → run-map'i doğrudan gözlemlemek için
     # sahte seans kimliği enjekte et (coil_run_tracker injection noktası).
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
 
@@ -182,7 +182,7 @@ def test_KRITIK_ack_TIMEOUT_unda_kayit_KALIR_yalniz_uyari(istemci, monkeypatch):
     """Ack QoS-0 — kaybolabilir. Onaysızlıkta kaydı kapatmak, gerçekten çalışan bobinin dozunu
     kayıttan silmek olurdu. Timeout: kayıt KALIR + uyarı çıkar."""
     client, api, bildirimler = istemci
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
 
@@ -211,7 +211,7 @@ def test_KRITIK_ack_TIMEOUT_unda_kayit_KALIR_yalniz_uyari(istemci, monkeypatch):
 
 def test_KARSIT_KANIT_basarili_ack_gurultu_URETMEZ(istemci, monkeypatch):
     client, api, bildirimler = istemci
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
 
@@ -242,7 +242,7 @@ def test_KARSIT_KANIT_basarili_ack_gurultu_URETMEZ(istemci, monkeypatch):
 def test_KARSIT_KANIT_bekci_timeout_sozlesmesi_2_saniye():
     """Gerçek timeout 2.0 sn (E-stop bekçisiyle aynı) — sessizce kısalırsa yavaş WiFi'de her
     start sahte uyarı üretir (alarm yorgunluğu), uzarsa NACK düzeltmesi gecikir."""
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     assert getattr(api, "_START_ACK_TIMEOUT", None) == 2.0, (
         f"_START_ACK_TIMEOUT beklenen 2.0, bulunan: {getattr(api, '_START_ACK_TIMEOUT', None)!r}"
@@ -253,7 +253,7 @@ def test_KRITIK_BATCH_start_NACK_inde_de_kayit_kapanir(istemci, monkeypatch):
     """Tekil yol duzeltilip batch unutulursa deponun 1 numarali deseni tekrarlanir
     (ayni kural, iki yuzey). Batch ESP satiri da ayni bekciye baglanmali."""
     client, api, bildirimler = istemci
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
 
@@ -298,7 +298,7 @@ def test_KRITIK_SEANS_start_NACK_inde_de_kayit_kapanir(istemci, monkeypatch):
     _begin_coil_run; bekci yalniz broker CANLIYKEN baglanir. Yani broker-olu yarisi DEGISMEZ; yalniz
     NACK yarisi kapanir (karsit-kanit asagida)."""
     client, api, bildirimler = istemci
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
 
@@ -352,7 +352,7 @@ def test_KRITIK_D2_geciken_NACK_araya_giren_kosuyu_KAPATMAZ(istemci, monkeypatch
     NACK'i, araya giren KABUL edilmiş start#2'nin ÇALIŞAN koşusunu düşürüyordu (+ 'bobin çalışmıyor'
     yanlış bildirim). Bekçi YALNIZ kendi run'ını (başlatıldığı andaki run_id) hedeflemeli."""
     client, api, bildirimler = istemci
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
     _sayac = {"n": 0}
@@ -397,7 +397,7 @@ def test_KARSIT_KANIT_SEANS_broker_OLU_iken_bekci_baglanmaz(istemci, monkeypatch
     uyarisi. Bekci broker oluyken baglanMAZ — NACK gelemez zaten (publish gitmedi) ve gereksiz
     timeout WARN 'esp_unreachable' ile CIFT uyari uretirdi. Bu test broker-olu yarisini kilitler."""
     client, api, bildirimler = istemci
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setattr(crt, "_db_session_id_getter", lambda: 42)
 

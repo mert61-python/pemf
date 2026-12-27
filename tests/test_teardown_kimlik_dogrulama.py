@@ -9,7 +9,7 @@
 KOŞULSUZ. cmdkey hedef yoksa exit 1 döner ("Eleman bulunamadı" — bu makinede ölçüldü),
 `$LASTEXITCODE` hiç okunmuyor, `$script:PemfFailed`e dokunulmuyordu → KVKK "tam temizlik"
 raporu, hiçbir şey silinmemişken "kimlik silindi" diyordu. Ağırlaştırıcı: footprint listesi
-'fernet_key@PEMF_GUI' derken runtime 'patient_fernet_key' yazar (apps/backend/utils/secrets_manager.py
+'fernet_key@PEMF_GUI' derken runtime 'patient_fernet_key' yazar (backend/server/src/pemf_backend/security/secrets_manager.py
 `_keyring_get("patient_fernet_key")`) — yani o kayıt HİÇBİR koşuda silinemezdi ve her koşu
 sahte "silindi" üretiyordu.
 
@@ -45,9 +45,9 @@ from pemf_testkit import capraz, kayitci_cmdkey, kok
 _KOK = kok()
 _TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _FOOTPRINT = _KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
-_SECRETS = _KOK / "apps" / "backend" / "utils" / "secrets_manager.py"
-_SQLCIPHER = _KOK / "apps" / "backend" / "database" / "sqlcipher_util.py"
-_GUI_CONFIG = _KOK / "pemf_gui" / "config.py"
+_SECRETS = _KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "secrets_manager.py"
+_SQLCIPHER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "sqlcipher_util.py"
+_GUI_CONFIG = _KOK / "backend" / "server" / "src" / "pemf_backend" / "config.py"
 
 _PWSH = shutil.which("pwsh")
 

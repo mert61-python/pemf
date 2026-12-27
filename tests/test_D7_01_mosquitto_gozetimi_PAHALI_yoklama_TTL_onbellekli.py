@@ -62,7 +62,7 @@ class _Kosucu:
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     exe = tmp_path / "bin" / "mosquitto.exe"
     exe.parent.mkdir()

@@ -12,7 +12,7 @@ def _saglayici(kareler):
     """`kareler`: her `localize` çağrısında sıradaki aday listesi (B-5 düzeneği)."""
     import types
 
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     sira = list(kareler)
 

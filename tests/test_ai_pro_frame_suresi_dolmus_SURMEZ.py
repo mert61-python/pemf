@@ -51,9 +51,9 @@ class _KayitciDonanim:
 def ai_pro(monkeypatch):
     import copy
 
-    import servers.ai_router as air
-    import servers.api_server as apis
-    from servers import live_state as ls
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    from pemf_backend.device import live_state as ls
 
     with ls._live_state_lock:
         canli_anlik = copy.deepcopy(ls._live_state)
@@ -120,7 +120,7 @@ def _esp_baslatmalari(yayinlar):
 
 
 def test_KRITIK_suresi_DOLMUS_seansta_frame_bobin_SURMEZ(ai_pro):
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     air, istemci, hw, yayinlar = ai_pro
     # Onaylı süre 1 sn önce doldu — MÜHÜRDE (seans başlangıcı); İG-5.9'dan beri sürüş kapısı globale değil mühre bakar.

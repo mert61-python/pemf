@@ -35,7 +35,7 @@ def _linker_flash_bayt() -> int:
 
 
 def test_KRITIK_yedek_UYGULAMA_ALANI_boyunda_okunur_yeni_ikili_boyunda_DEGIL(monkeypatch, tmp_path):
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = tmp_path / "pemf.bin"
     ikili.write_bytes(b"\x5a" * 1234)
     okuma: list[str] = []
@@ -64,7 +64,7 @@ def test_KRITIK_yedek_UYGULAMA_ALANI_boyunda_okunur_yeni_ikili_boyunda_DEGIL(mon
 
 
 def test_KRITIK_UYGULAMA_ALANI_sabiti_linker_FLASH_boyuna_ESIT():
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     assert getattr(sy, "UYGULAMA_ALANI_BAYT", None) == _linker_flash_bayt(), (
         f"stm_yakma.UYGULAMA_ALANI_BAYT={getattr(sy, 'UYGULAMA_ALANI_BAYT', None)} ≠ linker FLASH {_linker_flash_bayt()}"
     )

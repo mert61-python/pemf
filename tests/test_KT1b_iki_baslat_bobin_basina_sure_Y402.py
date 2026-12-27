@@ -172,7 +172,7 @@ def test_gecersiz_baslatma_turu_422(ortam):
 
 
 def test_KRITIK_seans_kaydi_baslatma_turu_ve_bobin_basina_ayar_GECMIS_ve_PDF(ortam):
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     o = ortam
     b1, b2, b3 = _BOBINLER[:3]
@@ -197,7 +197,7 @@ def test_KRITIK_seans_kaydi_baslatma_turu_ve_bobin_basina_ayar_GECMIS_ve_PDF(ort
     assert [s["coil_id"] for s in d["bobin_ayarlari"]] == [b1, b2, b3]
     gen = PDFReportGenerator.__new__(PDFReportGenerator)
     satirlar = gen._session_info_rows({"frequency_hz": 100}, prm, include_patient_info=True)
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     etiketler = [s[0] for s in satirlar]
     i = etiketler.index(ceviri.t("pdf.seans.baslatma"))
@@ -210,8 +210,8 @@ def test_KRITIK_seans_kaydi_baslatma_turu_ve_bobin_basina_ayar_GECMIS_ve_PDF(ort
 
 
 def test_toplu_seans_kaydi_tur_toplu_ve_PDF_toplu_etiketi(ortam):
-    from utils import ceviri
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     o = ortam
     r = o.c.post("/api/session/start", json=_govde(_BOBINLER[:2], None, duration_minutes=4, baslatma_turu="toplu"))
@@ -224,7 +224,7 @@ def test_toplu_seans_kaydi_tur_toplu_ve_PDF_toplu_etiketi(ortam):
 
 
 def test_KARSIT_turu_vermeyen_istemci_Otomatik_eski_KAYIT_YAZMAZ_PDF_ve_gecmis_BIREBIR(ortam):
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     o = ortam
     r = o.c.post("/api/session/start", json=_govde(_BOBINLER[:2]))
@@ -301,7 +301,7 @@ def test_batch_ESP_kolu_bobin_suresini_saniye_tasir(ortam, monkeypatch):
 
 
 def test_seans_ESP_kolu_bobin_suresini_saniye_tasir(ortam, monkeypatch):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     o = ortam
     monkeypatch.setattr(live_state, "esp_etkin", lambda: True)

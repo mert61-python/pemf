@@ -7,7 +7,7 @@ kesişim ∅ (DENETIM-02-2: 96 rotada). Üç test (`test_jeton_yoneticisi` ×2, 
 koruyordu; "tedavi ve E-stop jetondan bağımsız" değişmezinin ASIL taşıyıcısı `_islem_turu` + `_SERBEST_AI_UCLARI`dır. Kaçan
 mutant: `_islem_turu` `/api/hardware/` yollarını "goruntu"ya eşler → mevcut jeton testlerinin HEPSİ YEŞİL (ölçüldü).
 
-KAPI (davranış): `servers.api_server.app`in her HTTP rotası (yol parametreleri doldurulur) gerçek `_jeton_kapisi_karari`ndan
+KAPI (davranış): `pemf_backend.api.api_server.app`in her HTTP rotası (yol parametreleri doldurulur) gerçek `_jeton_kapisi_karari`ndan
 geçirilir; bayrak AÇIK, bakiye 0, ağ çağrıları (bakiye okuma + tüketim gönderimi) SAYILIR:
   · güvenlik uçları (acil durdurma, seans başlat/durdur, bobin kontrolü, AI Pro durdurma, AI Pro kare akışı) uygulamada VAR,
     karar SERBEST, ağ çağrısı 0; asenkron `jeton_gate` de onları ortak iş parçacığı havuzuna sokmadan bırakır (O-1.1);
@@ -58,7 +58,7 @@ def _somut(yol: str) -> str:
 
 @pytest.fixture(scope="module")
 def http_rotalari() -> list[str]:
-    from servers.api_server import app
+    from pemf_backend.api.api_server import app
 
     yollar = sorted({r.path for r in app.routes if isinstance(r, APIRoute)})
     assert len(yollar) >= 80, f"VAKUM: yalniz {len(yollar)} HTTP rotasi bulundu"
@@ -69,7 +69,7 @@ def http_rotalari() -> list[str]:
 def kapi(tmp_path, monkeypatch):
     """Bayrak AÇIK + bakiye 0; ağ çağrıları sayılır. Dönüş: yol → ("serbest" | "kapili:<kod>", [ağ çağrıları])."""
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     ag: list[str] = []
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_bakiye_satiri_oku", lambda token: (ag.append("bakiye_oku"), dict(_SIFIR_BAKIYE))[1])
@@ -212,7 +212,7 @@ def test_KRITIK_adinda_DURDURMA_anlami_olan_HER_rota_SERBEST_ag_SIFIR(http_rotal
 
 
 def test_KRITIK_jeton_gate_tasiyan_HER_rota_BILINCLI_siniflandirilmis(kapi):
-    from servers.api_server import app
+    from pemf_backend.api.api_server import app
 
     jetonlu = {
         r.path

@@ -71,8 +71,8 @@ def _kosu(o, sid, bobin):
 
 
 def _saati_ilerlet(monkeypatch, saniye):
-    from controllers import hardware_controller as hcm
-    from servers import coil_run_tracker as crt
+    from pemf_backend.device import hardware_controller as hcm
+    from pemf_backend.session import coil_run_tracker as crt
 
     gercek = time
     monkeypatch.setattr(
@@ -108,7 +108,7 @@ def test_KRITIK_sure_kapagi_bobini_durdurunca_KOSU_KAYDI_da_kapanir_sure_UYGULAN
 def test_KRITIK_sure_kapagi_kancasi_KEEPALIVE_is_parcacigini_BEKLETMEZ(o, monkeypatch):
     """Kayıt kapatma yavaşsa (DB kilidi, VACUUM 2–2,6 sn ölçülmüş) `_tick` onu beklememeli: keep-alive paketleri
     gecikirse firmware ölü-adamı (1,5 sn) seansın DİĞER bobinlerini de keser."""
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     _seans(o, [1])
     _tekil(o, 2, 60)

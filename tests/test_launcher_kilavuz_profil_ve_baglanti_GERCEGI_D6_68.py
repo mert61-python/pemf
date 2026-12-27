@@ -23,7 +23,7 @@ from pemf_testkit.i18n_yardimci import launcher_ui as ui
 KOK = kok()
 UI = KOK / "launcher" / "app" / "ui" / "index.html"
 MANIFEST = KOK / "assets" / "release" / "manifest.json"
-LIVE_STATE = KOK / "apps" / "backend" / "servers" / "live_state.py"
+LIVE_STATE = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "live_state.py"
 
 ICERIR = {"tr": r"(?i)\biçerir\b|\bkapsar\b|\bdahil", "en": r"(?i)\binclud(?:es|ing)\b|\bcontains?\b"}
 BUYUK = {"tr": r"(?i)daha büyük", "en": r"(?i)\blarger\b|\bbigger\b"}
@@ -94,7 +94,7 @@ def test_KRITIK_kilavuz_profil_BASKA_profilin_modellerini_icerir_DEMEZ_bag_yoksa
 
 
 def test_KRITIK_cihaz_baglantisi_metni_KIPE_gore_dogru_USB_ve_ESP_notu_D6_68():
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     stm, esp = _aralik(live_state.STM_COIL_IDS), _aralik(live_state.ESP_COIL_IDS)
     esp_acik = _esp_varsayilan_acik()
@@ -130,7 +130,7 @@ def test_KRITIK_cihaz_baglantisi_metni_KIPE_gore_dogru_USB_ve_ESP_notu_D6_68():
 
 def test_KARSIT_D6_68_kapinin_olcum_kaynaklari_GERCEK():
     """Aparat kendi kendine yeşil olmasın: bağlar bugün BOŞ, manifestte vet < home, ESP varsayılanı KAPALI, STM 1-7 / ESP 8."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     assert _profil_bagimliliklari() == {"home": [], "vet": [], "research": []}
     boyut = {k: v["size"] for k, v in json.loads(MANIFEST.read_text(encoding="utf-8"))["profiles"].items()}

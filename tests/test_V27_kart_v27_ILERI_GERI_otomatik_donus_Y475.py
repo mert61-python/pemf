@@ -54,7 +54,7 @@ KOK = kok()
 
 def _ac(o, kart: _Kart, varlik: dict, bayrak: str | None = None) -> tuple[dict, dict]:
     """Bir açılış: dünyayı kur, gerçek açılış denetimini koş; (durum, kayıt)."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     kayit = _dunya(o, kart, varlik, bayrak)
     bs._donanim_guncellemesi_safe(kart, logging.getLogger("v27"))
@@ -96,8 +96,8 @@ def test_V27_varlik_girdileri_GERCEK_tezgah_ikilileri_ve_kurallar_Y475():
 )
 def test_V27_GERCEK_varlik_URUN_okuma_yolu_plan_tablosu(ad, kart, eylem, hedef, istemci):
     """Kâhin Y475 / Y322'den: İLERİ 2.7'nin ALTINDAKİ kartı 2.7'ye yazar; GERİ yalnız [2.5, 2.6] dışındaki kartı 2.6'ya yazar (2.7 dahil)."""
-    from servers import firmware_manager as fm
-    from utils import surum_uyumu as su
+    from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update import surum_uyumu as su
 
     varlik = _varliklar(gercek=True)[ad]
     girdi = fm._stm32_girdisi(varlik)

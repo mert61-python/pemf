@@ -2,10 +2,10 @@
 """D6.04 · D6.36 (B-2.18 · B-2.21 · B-11.3) — klemp anlatımı ÜÇLÜ ayrımla yazılsın ve KODLA aynı olsun.
 
 🔴 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28):
-  · `servers/entitlement.py` modül docstring'i "Backend safety-limit'leri (freq/duty/48°C) bundan bağımsızdır" diyordu —
+  · `security/entitlement.py` modül docstring'i "Backend safety-limit'leri (freq/duty/48°C) bundan bağımsızdır" diyordu —
     backend'de duty tavanı da 48 °C sınırı da YOK (Y9 · A-47); okuyan, var olmayan bir termal korumaya güvenirdi.
-  · `docs/ARCHITECTURE.md`, `apps/backend/controllers/README.md` "duty'nin üst sınırı yoktur, firmware/timer doyurur",
-    `utils/stm32_protocol_limits.py` "Firmware/timer output saturates physically at one tick below the period" diyordu —
+  · `docs/ARCHITECTURE.md`, `backend/server/src/pemf_backend/device/README.md` "duty'nin üst sınırı yoktur, firmware/timer doyurur",
+    `device/stm32_protocol_limits.py` "Firmware/timer output saturates physically at one tick below the period" diyordu —
     D1.101 · Y20'den beri kart kip tavanının üstünü NACK'ler (`DUTY_MAX_BIPOLAR` 0,5 / `DUTY_MAX_UNIPOLAR` 1,0) ve ISR bipolar
     darbeyi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` ile kıstırır (shoot-through). "Duty tavanı yok / firmware doyurur" anlatımı bu
     TAŞIYICI klempin "gereksiz" sanılıp kaldırılmasına davetiyedir.
@@ -26,16 +26,16 @@ import re
 from pathlib import Path
 
 import pytest
-from utils import stm32_protocol_limits as L
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
+from pemf_backend.device import stm32_protocol_limits as L
 
 KOK = Path(kaynak_kokunu_bul(__file__))
 
 ARCH = KOK / "docs" / "ARCHITECTURE.md"
-CTRL = KOK / "apps" / "backend" / "controllers" / "README.md"
+CTRL = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "README.md"
 KOK_README = KOK / "README.md"
-ENT = KOK / "apps" / "backend" / "servers" / "entitlement.py"
-LIM = KOK / "apps" / "backend" / "utils" / "stm32_protocol_limits.py"
+ENT = KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "entitlement.py"
+LIM = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "stm32_protocol_limits.py"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 #: "Duty tavanı yok / firmware doyurur" ve "48 °C sınırı var" anlatımının bilinen biçimleri.
@@ -86,7 +86,7 @@ def test_sabitler_pinli_ve_kodla_ayni():
     "ad,metin",
     [
         ("docs/ARCHITECTURE.md", lambda: _oku(ARCH)),
-        ("apps/backend/controllers/README.md", lambda: _oku(CTRL)),
+        ("backend/server/src/pemf_backend/device/README.md", lambda: _oku(CTRL)),
         ("README.md", lambda: _oku(KOK_README)),
         ("entitlement.py docstring", _entitlement_docstring),
         ("stm32_protocol_limits.py yorumları", lambda: _yorumlar(LIM)),
@@ -143,8 +143,8 @@ def test_controllers_readme_firmware_klempini_TASIYICI_anlatir():
 
 VERIF = KOK / "docs" / "VERIFICATION.md"
 FW_README = KOK / "firmware" / "README.md"
-HC = KOK / "apps" / "backend" / "controllers" / "hardware_controller.py"
-API = KOK / "apps" / "backend" / "servers" / "api_server.py"
+HC = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "hardware_controller.py"
+API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 
 YASAK_D636 = YASAK + (
     re.compile(r"freq/duty/sıcaklık \*\*clamp'i bilinçli yok", re.I),

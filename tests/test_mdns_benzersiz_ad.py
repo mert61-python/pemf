@@ -25,7 +25,7 @@ from __future__ import annotations
 import logging
 
 import pytest
-from servers import auto_discovery as ad
+from pemf_backend.network import auto_discovery as ad
 
 from pemf_testkit import capraz
 
@@ -47,7 +47,7 @@ def test_KRITIK_ad_KARARLI():
 
 def test_KRITIK_ham_cihaz_kimligi_YAYINLANMAZ():
     """device_id tenant anahtarıdır; mDNS LAN'a multicast eder → yalnız geri-döndürülemez özet."""
-    from utils.path_utils import get_unique_device_id
+    from pemf_backend.common.path_utils import get_unique_device_id
 
     kimlik = str(get_unique_device_id() or "")
     adi = ad._mdns_ad("PEMF-Vet")
@@ -62,7 +62,7 @@ def test_env_ile_taban_ad_degistirilebilir(monkeypatch):
 
 def test_ad_uretimi_HICBIR_KOSULDA_patlamaz(monkeypatch):
     """Kimlik okunamazsa bugünkü davranışa düşer, istisna fırlatmaz."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "get_unique_device_id", lambda *a, **k: (_ for _ in ()).throw(OSError("yok")))
     assert ad._mdns_ad("PEMF-Vet")  # boş olmayan bir ad dönmeli
@@ -104,7 +104,7 @@ def test_KRITIK_ad_cakismasi_TOPARLANMAYI_OLDURMEZ(monkeypatch, caplog):
 
     Eskiden istisna tek dıştaki except'e düşüyor, `_mdns_started` False kalıyor ve callback
     hiç kaydedilmiyordu → cihaz o oturum boyunca mDNS'te GÖRÜNMÜYORDU."""
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.zeroconf_singleton as zs
 
     sahte = _CakisanZeroconf()
     kayitlar = []
@@ -113,7 +113,7 @@ def test_KRITIK_ad_cakismasi_TOPARLANMAYI_OLDURMEZ(monkeypatch, caplog):
     monkeypatch.setattr(ad, "_get_local_ip", lambda *a, **k: "192.168.1.37")
     monkeypatch.setattr(ad, "_mdns_started", False, raising=False)
 
-    with caplog.at_level(logging.WARNING, logger="servers.auto_discovery"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.network.auto_discovery"):
         sonuc = ad.start_mdns(port=8000, device_name="PEMF-Vet")
 
     assert sahte.denemeler == 1, "kayıt hiç denenmedi"
@@ -147,7 +147,7 @@ def test_KRITIK_start_mdns_BENZERSIZ_adi_GERCEKTEN_kullaniyor(monkeypatch):
     hiçbir şey değişmez. Ölçüldü: `device_name = _mdns_ad(device_name)` satırı silindiğinde
     saf-fonksiyon testleri YEŞİL kalıyordu. Bu test kablolamayı kilitler: gerçekten kaydedilen
     ServiceInfo'nun adına bakar."""
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.zeroconf_singleton as zs
 
     sahte = _KaydedenZeroconf()
     monkeypatch.setattr(zs, "get_shared_zeroconf", lambda *a, **k: sahte)
@@ -171,7 +171,7 @@ def test_KRITIK_start_mdns_BENZERSIZ_adi_GERCEKTEN_kullaniyor(monkeypatch):
 
 def test_KARSIT_KANIT_loopback_YAYINLANMAZ(monkeypatch):
     """Korunan değişmez: 127.* asla ServiceInfo'ya girmez (telefon kendi loopback'ine gider)."""
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.zeroconf_singleton as zs
 
     sahte = _CakisanZeroconf()
     monkeypatch.setattr(zs, "get_shared_zeroconf", lambda *a, **k: sahte)

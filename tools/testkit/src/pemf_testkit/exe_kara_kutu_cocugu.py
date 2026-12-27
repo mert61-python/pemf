@@ -45,7 +45,7 @@ from pemf_testkit import kok  # noqa: E402
 
 KOK = kok()
 sys.dont_write_bytecode = True
-for _yol in (KOK, KOK / "apps" / "backend"):
+for _yol in (KOK, KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -285,7 +285,7 @@ except Exception as _e:
 
 def _fw_durum() -> dict | None:
     """Donanım güncellemesi durumu (`firmware_manager.durum()`): uyum ölçümü pencere içinde GERÇEKTEN koştu mu (kapı kör değil)."""
-    fm = sys.modules.get("servers.firmware_manager")
+    fm = sys.modules.get("pemf_backend.update.firmware_manager")
     if fm is None:
         return None
     try:
@@ -337,7 +337,7 @@ class _SahteSunucu:
 
 def _ana() -> None:
     try:
-        import backend_service as bs
+        import pemf_backend.backend_service as bs
 
         bs._build_server = lambda app, args: _SahteSunucu()
         if YEDEK_SN is not None:

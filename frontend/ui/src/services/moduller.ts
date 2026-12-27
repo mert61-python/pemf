@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * GA (istem 53) B3 — geliştirici modülleri istemcisi (`/api/moduller`, sunucu `servers/modul_router.py`).
+ * GA (istem 53) B3 — geliştirici modülleri istemcisi (`/api/moduller`, sunucu `api/modul_router.py`).
  * ======================================================================================================
  * Modüller varsayılan GİZLİ (Y299); bir anda TEK etkin modül; sınırlar SUNUCUDA zorlanır. Sunucu hatayı `{"detail": {"kod", "alan"}}`
  * gövdesiyle döner → `modulHataMetni` iki dilde eylem söyler. ACİL DURDUR modüllere SUNUCUDA yayılır (bu istemciden bağımsız).

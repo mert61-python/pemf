@@ -46,13 +46,13 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51241))
 
 
 def _asgari() -> int:
-    from servers.api_server import GZIP_ASGARI_BAYT
+    from pemf_backend.api.api_server import GZIP_ASGARI_BAYT
 
     return GZIP_ASGARI_BAYT
 
@@ -94,8 +94,8 @@ class _SahteSonuc:
 @pytest.fixture()
 def sahte_boru(monkeypatch):
     """Petri boru hattını taklit et; 7 panel üretsin (modeller CI'da yüklü değil)."""
-    from servers import ai_router
-    from utils.panel_yayin import PETRI_PANEL_ADLARI
+    from pemf_backend.ai.panel_yayin import PETRI_PANEL_ADLARI
+    from pemf_backend.api import ai_router
 
     olculer = [(640, 480), (800, 600), (320, 240), (1024, 768), (500, 900), (1200, 400), (1600, 1067)]
     paneller = {k: _panel(w, h) for k, (w, h) in zip(PETRI_PANEL_ADLARI, olculer)}
@@ -198,7 +198,7 @@ def test_capa_SAGLIK_ucunun_durumuna_BAGLI_DEGIL(client, monkeypatch):
     """R241 R3: sağlık yanıtı durumla eşiğin ÜSTÜNE çıkınca (kart yazılımı durumu dolu — gerçek kullanım) ve biten bir AI seansının
     kaydı modül genelinde dururken (Y30 2. koşudaki sızıntının aynısı) küçük yanıt kapısı
     yine aynı sonucu verir; büyüyen sağlık yanıtı gzip gider (istemci açınca aynı içerik — TestClient gövdeyi kendisi açar)."""
-    from servers import api_server, system_router
+    from pemf_backend.api import api_server, system_router
 
     dolu = {
         "kontrol_edildi": True,
@@ -262,7 +262,9 @@ def test_YAPISAL_gzip_KAYITLI_ve_asgari_boyut_SABITE_BAGLI():
     ⚠️ Elle yazılmış bir sayı sabitle sessizce ayrışır ve yukarıdaki eşik kapısı anlamını
     yitirir (bu depoda "kopyalanan sabit" sınıfı defalarca ölçüldü).
     """
-    agac = ast.parse(io.open(KOK / "apps" / "backend" / "servers" / "api_server.py", encoding="utf-8").read())
+    agac = ast.parse(
+        io.open(KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py", encoding="utf-8").read()
+    )
     bulundu = False
     for d in ast.walk(agac):
         if not isinstance(d, ast.Call):

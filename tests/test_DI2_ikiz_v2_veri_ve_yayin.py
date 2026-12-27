@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""DI2 (istem 98 · Y436) — dijital ikiz v2 veri yapıcıları (`servers/ikiz_veri.py`), canlı yayın (`servers/ikiz_yayini.py`) ve sabit veri
+"""DI2 (istem 98 · Y436) — dijital ikiz v2 veri yapıcıları (`field/ikiz_veri.py`), canlı yayın (`field/ikiz_yayini.py`) ve sabit veri
 üreteci (`tools/dev/ikiz_veri_uret.py`).
 
 SÖZLEŞME (`DENETIM\\GELISTIRICI-MODULLERI\\ikiz-sozlesmesi-v2.md`):
@@ -37,7 +37,7 @@ def K():
 
 @pytest.fixture
 def iv():
-    from servers import ikiz_veri
+    from pemf_backend.field import ikiz_veri
 
     ikiz_veri.geometri_tablosu.cache_clear()
     ikiz_veri.arsiv.cache_clear()
@@ -88,7 +88,7 @@ def test_KRITIK_DI2_geometri_ALAN_MODELIYLE_ayni_donusum_ve_oteleme(iv, K):
         "camIc": [555.0, 350.0, 405.0],
         "tabanY": -175.0,
     }
-    from servers.canli_alan_hesapci import ADIM_MM, izgara
+    from pemf_backend.field.canli_alan_hesapci import ADIM_MM, izgara
 
     kok, boyut, _ = izgara(K["cerceve"]["cam_ic_mm"])
     assert g["alanIzgarasi"] == {
@@ -287,7 +287,7 @@ class _Saat:
 
 @pytest.fixture
 def yay(monkeypatch):
-    from servers import ikiz_yayini
+    from pemf_backend.field import ikiz_yayini
 
     giden = []
     durum = {"geo": ({"g": 1}, "k1"), "hedef": {"zaman": 1, "h": 1}, "baglam": ([1.0, 2.0, 3.0], 0.5)}
@@ -384,7 +384,7 @@ def test_KRITIK_DI2_yayin_SENSOR_yalniz_YENI_olcumde_ve_10_Hz(yay):
 
 
 def test_KRITIK_DI2_yayin_DONGU_son_abonede_biter_hata_DONGUYU_oldurmez(monkeypatch):
-    from servers import ikiz_yayini
+    from pemf_backend.field import ikiz_yayini
 
     monkeypatch.setattr(ikiz_yayini, "SENSOR_ARALIK_S", 0.01)
     monkeypatch.setattr(ikiz_yayini, "HEDEF_ARALIK_S", 0.02)

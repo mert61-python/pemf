@@ -61,8 +61,8 @@ DIZI = [[(P1, M1), (P2, M2), (P3, M3)], [(P1, M1)], [(P1, M1), (P3, M3)], [(P1, 
 
 @pytest.fixture()
 def sag(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
 
     cache = {"cls": _Hat, "cfg": _Cfg(), "predictor": None, "yolo": None, "yolo_path": "y.onnx"}
     monkeypatch.setattr(air, "_get_or_load_model", lambda ad, y: cache)
@@ -194,9 +194,9 @@ class _Saat:
 
 
 def test_KRITIK_seans_dongusu_MUHURLU_hedef_disinda_SURMEZ(sag, monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
-    from utils import estop_mandali
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    from pemf_backend.device import estop_mandali
 
     hedef, _s = sag
     tahmin = []

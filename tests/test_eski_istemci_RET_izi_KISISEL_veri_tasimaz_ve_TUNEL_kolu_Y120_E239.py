@@ -24,9 +24,9 @@ HASTA = "E239Pamuk"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import auth, operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import auth, operator_tokens
 
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)

@@ -45,8 +45,8 @@ def _yaml_yorumsuz(metin: str) -> str:
 # (eski üç kökte izlenen dosya kalmaması: test_tasinmis_dizin_calisan_kodda_YOK)
 def test_tools_agaci_BILINEN_alt_dizinler():
     ust = {y.split("/")[1] for y in IZLENEN if y.startswith("tools/")}
-    # kurtarma.py + destek_paketi.py ÜRÜNDÜR (EXE alt komutları) → C8'de backend'e taşınır
-    assert ust == ALT | {"README.md", "__init__.py", "kurtarma.py", "destek_paketi.py"}, ust
+    # kurtarma.py + destek_paketi.py ÜRÜNDÜR (EXE alt komutları) → C8'de `pemf_backend` köküne taşındı
+    assert ust == ALT | {"README.md", "__init__.py"}, ust
 
 
 def test_paket_listesi_tools_alt_paketleriyle_AYNI():
@@ -310,7 +310,7 @@ def test_KRITIK_iletilerde_anilan_arac_yolu_DEPODA_VAR():
         # testkit test kodudur (`tests/` gibi): bilerek olmayan yol içeren sahte metinler taşır
         if y.startswith("tools/testkit/"):
             continue
-        if y.endswith(".py") and y.startswith(("tools/", "apps/backend/", "ai_hub/")):
+        if y.endswith(".py") and y.startswith(("tools/", "backend/server/src/pemf_backend/", "ai_hub/")):
             for yol in _dizelerdeki_yollar((KOK / y).read_text(encoding="utf-8-sig")):
                 n += 1
                 if yol not in izlenen and not yol.startswith(_DEPO_DISI):

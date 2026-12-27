@@ -105,8 +105,8 @@ def _gercek_hedef_tuple(air, *, hedef_var: bool):
 @pytest.fixture()
 def seans_ortami(monkeypatch):
     """Gerçek `_ai_pro_loop`u koşturan ortam; `kos(tur, hedef_var=...)` ile döndürülür."""
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap_cache = dict(air._ai_organ_cache)
     snap_oid = air._ai_organ_id
@@ -215,7 +215,7 @@ def test_YAPISAL_hazirlik_ve_seans_lokalizasyonu_AYNI_bicimde_acar():
     çağrılarının HEPSİ yıldızlı (esnek) açılım kullanmalı — biri yıldızsızsa KIRMIZI."""
     from pathlib import Path
 
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     src = Path(air.__file__).read_text(encoding="utf-8")
     # Çağrı biçimi yola göre değişiyor (seans/hazırlık doğrudan, mobil kare `asyncio.to_thread`

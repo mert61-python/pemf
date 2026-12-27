@@ -17,12 +17,13 @@ import numpy as np
 
 
 def _dongu_kos(monkeypatch, tmp_path, esp_stop_icinde):
-    from servers import ai_pro_hedef, efield_live
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.field import efield_live
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
 
-    gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
+    gercek_tahmin = __import__("pemf_backend.api.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:
         monkeypatch.setattr(ns.air, "_predict_and_drive", gercek_tahmin)
@@ -73,7 +74,7 @@ def _dongu_kos(monkeypatch, tmp_path, esp_stop_icinde):
 
 
 def test_KRITIK_C2_1_15_eski_dongunun_gec_kapanisi_YENI_seansin_KORUDUGU_baglami_silmez(monkeypatch, tmp_path):
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     efield_live.set_context([])
     s2 = []
@@ -94,7 +95,7 @@ def test_KRITIK_C2_1_15_eski_dongunun_gec_kapanisi_YENI_seansin_KORUDUGU_baglami
 
 
 def test_KARSIT_C2_1_15_S2_yoksa_L1_doneminin_baglami_TEMIZLENIR(monkeypatch, tmp_path):
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     efield_live.set_context([])
     try:

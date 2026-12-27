@@ -31,7 +31,7 @@ GOVDE = b"MZ-sahte-installer"
 
 @pytest.fixture()
 def um(monkeypatch):
-    from servers import update_manager as m
+    from pemf_backend.update import update_manager as m
 
     monkeypatch.setenv("PEMF_LEGACY_EXE_UPDATE", "1")
     monkeypatch.setattr(m, "_applying", False)
@@ -42,7 +42,7 @@ def um(monkeypatch):
 @pytest.mark.parametrize("uc,islev", [("/api/update/apply", "apply_update"), ("/api/update/rollback", "rollback")])
 def test_KRITIK_LAN_tokensiz_istek_YETKI_kapisina_takilir(um, monkeypatch, uc, islev):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     cagri: list[str] = []
     monkeypatch.setattr(um, islev, lambda: cagri.append(islev) or {"ok": False, "error": "kayitci"})
@@ -57,7 +57,7 @@ def test_KRITIK_LAN_tokensiz_istek_YETKI_kapisina_takilir(um, monkeypatch, uc, i
 @pytest.mark.parametrize("uc,islev", [("/api/update/apply", "apply_update"), ("/api/update/rollback", "rollback")])
 def test_KARSIT_loopback_istegi_isleve_ULASIR(um, monkeypatch, uc, islev):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     cagri: list[str] = []
     monkeypatch.setattr(um, islev, lambda: cagri.append(islev) or {"ok": False, "error": "kayitci"})

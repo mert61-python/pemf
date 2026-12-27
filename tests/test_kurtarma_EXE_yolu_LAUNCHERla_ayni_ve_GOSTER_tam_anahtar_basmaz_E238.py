@@ -27,7 +27,7 @@ def _fonksiyon(kaynak: str, ad: str) -> str:
 
 
 def test_KRITIK_KURTARMA_EXE_launcherin_GERCEK_backend_yoluyla_ayni_E238():
-    from utils.backup_recovery import KURTARMA_EXE
+    from pemf_backend.maintenance.backup_recovery import KURTARMA_EXE
 
     ins = (DEPO / "launcher" / "core" / "src" / "install.rs").read_text(encoding="utf-8")
     plat = (DEPO / "launcher" / "core" / "src" / "platform.rs").read_text(encoding="utf-8")
@@ -46,9 +46,8 @@ def test_KRITIK_KURTARMA_EXE_launcherin_GERCEK_backend_yoluyla_ayni_E238():
 
 
 def test_KRITIK_goster_kipi_anahtarin_TAMAMINI_basmaz_E238(tmp_path, capsys):
-    from utils import backup_recovery as br
-
-    import tools.kurtarma as k
+    import pemf_backend.kurtarma as k
+    from pemf_backend.maintenance import backup_recovery as br
 
     anahtar = "E238-SENTETIK-ANAHTAR-0123456789-ABCDEFGHIJ"
     kod = br.generate_recovery_code()

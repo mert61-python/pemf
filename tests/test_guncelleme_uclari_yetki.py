@@ -30,7 +30,7 @@ import pytest
 from pemf_testkit import kok
 
 _KOK = kok()
-_ROUTER = _KOK / "apps" / "backend" / "servers" / "update_router.py"
+_ROUTER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "update_router.py"
 
 # Kurulum/geri-alma tetikleyen YIKICI uclar. (`/api/update/status` salt-okunur → kapisiz mesru.)
 _YIKICI_UCLAR = ["/api/update/apply", "/api/update/rollback"]

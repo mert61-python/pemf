@@ -67,8 +67,8 @@ class _SayacliZeroconf:
 
 def _mdns_sahnesi(mp) -> _SayacliZeroconf:
     """Kaydı KURULABİLİR kıl (TEST-NET yerel IP) ama ağa çıkarma (sayaçlı sahte)."""
-    import servers.auto_discovery as ad
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.auto_discovery as ad
+    import pemf_backend.network.zeroconf_singleton as zs
 
     sahte = _SayacliZeroconf()
     mp.setattr(zs, "get_shared_zeroconf", lambda *a, **k: sahte)
@@ -95,7 +95,7 @@ def _kayitli_conftest():
 
 def test_KRITIK_lifespan_GERCEK_mdns_kaydi_YAPMAZ(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     _c = _kayitli_conftest()
     sahte = _mdns_sahnesi(monkeypatch)
@@ -116,7 +116,7 @@ def _modul_kapsamli_lifespan():
     """Süitteki modül kapsamlı istemci fixture'larının `with` biçimi: FONKSİYON kapsamlı her şeyden
     ÖNCE lifespan'a girer. Sahne (sayaçlı sahte zeroconf) burada kendi MonkeyPatch'iyle kurulur."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     mp = pytest.MonkeyPatch()
     try:
@@ -142,7 +142,7 @@ def test_KRITIK_lifespan_SURE_SONUNA_KALAN_daemon_BASLATMAZ(monkeypatch):
     daily-maintenance 60 sn sonra o an yamalı DB'de retention/yedek koşuyordu. `PEMF_SIMULATE=1` burada
     YALNIZ hw-sim'in de engellendiğini sınamak için (koruma yoksa o da başlar)."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     _c = _kayitli_conftest()
     monkeypatch.setenv("PEMF_SIMULATE", "1")

@@ -47,10 +47,10 @@ ESKI_EN = [
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -126,7 +126,7 @@ def test_KRITIK_duty_ozeti_DB_hatasini_YUTMAZ(o, monkeypatch):
 
 def test_KRITIK_baslatmada_yogunluk_YOKSA_recete_UYDURULMAZ():
     """`/api/session/start` gövdesinde `intensity` yoksa kayda "25 mT" yazılmaz (`intensity_mt = payload.intensity or None`)."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     p = api.SessionStartPayload(patient_name="T2 Test", mode="Manuel", frequency=100, duty=50, duration_minutes=1)
     assert (p.intensity or None) is None, f"yoğunluk verilmediği hâlde reçete {p.intensity} mT yazılır"

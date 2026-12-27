@@ -17,7 +17,7 @@
  *
  * Yanlış güvence, korumasızlıktan tehlikelidir (aynı gerekçe: `CoilThermalHonesty.test.tsx`).
  * Bu testler uyarının VARLIĞINI korur ama **donanıma dayanan** iddiayı yasaklar. Gerçek kapağı
- * sunucu uygular (`servers/api_server.py::_esp_duration_seconds` + `HardwareController`); bkz.
+ * sunucu uygular (`api/api_server.py::_esp_duration_seconds` + `HardwareController`); bkz.
  * `tests/test_esp_gozetimsiz_sure_kapagi.py`.
  */
 jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(async () => ({ status: "success" })) }));

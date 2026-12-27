@@ -25,8 +25,8 @@ def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", 
     """ODAK planı yerine testin doz sahtesi: yönlendiricinin SAHTELENMİŞ `_predict_and_drive`'ı varsa o; yoksa testin önbelleğe koyduğu
     sahte `predictor.predict` (Y369: ürünün EM öngörücüsü silindi — bu yalnız TEST kanıt katı; ek girdiler None); ikisi de yoksa her
     bobin 0,3 (kapı testleri dozun DEĞERİNE bakmaz). `**_k`: IK1 `amac` / `karsilastir` (yok sayılır)."""
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
 
     x, y, z = konum["x_mm"], konum["y_mm"], konum["z_mm"]
     pd = air._predict_and_drive
@@ -34,7 +34,8 @@ def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", 
         # ODK5: kedi önerisi de ODAK'tan — eski kedi testlerinin doz kanıtı yönlendiricinin (sahte ya da gerçek) `_predict_and_drive`'ı.
         D, P, _ = air._predict_and_drive(x, y, z, hedef_id)
     elif not (
-        getattr(pd, "__module__", "") == "servers.ai_router" and getattr(pd, "__qualname__", "") == "_predict_and_drive"
+        getattr(pd, "__module__", "") == "pemf_backend.api.ai_router"
+        and getattr(pd, "__qualname__", "") == "_predict_and_drive"
     ):
         D, P, _ = air._predict_and_drive(x, y, z, hedef_id)
     else:
@@ -59,7 +60,7 @@ def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", 
 
 
 def _odak_sahtesi_kur():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     eski = ai_pro_hedef.odak_plani
     ai_pro_hedef.odak_plani = _odak_plani_tahminciden
@@ -68,7 +69,7 @@ def _odak_sahtesi_kur():
 
 @pytest.fixture(autouse=True)
 def kd_gecerli_kalibrasyon():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     eski = ai_pro_hedef.duzlem_surus_engeli
     ai_pro_hedef.duzlem_surus_engeli = lambda _saglayici: None
@@ -83,7 +84,7 @@ def kd_gecerli_kalibrasyon():
 @pytest.fixture(autouse=True)
 def odak_tahminci():
     """Yalnız ODAK sahtesi (düzlem kalibrasyon kapısı GERÇEK kalır)."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     eski_odak = _odak_sahtesi_kur()
     try:

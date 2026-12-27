@@ -10,7 +10,7 @@ jetonsuz değerlendirme yükünde ACİL DURDUR yanıtı 9,8 sn, STOP donanım ku
 STOP kuyruğa 9,9 sn. Ö.4-Y8: ACİL DURDUR hiçbir şeye kapılanmaz — gecikme de kapılanmadır. Ayrıca kilitte bu kayıtlar (red izi,
 bobin koşu kaydı) `busy_timeout` sonunda DÜŞÜYORDU (iz ve doz kaydı kaybı).
 
-DÜZELTME: `utils.dongu_disi_yazim.calistir` — döngüde tek işçili FIFO yürütücü, en çok 0,25 sn beklenir (normal yükte yanıt
+DÜZELTME: `pemf_backend.common.dongu_disi_yazim.calistir` — döngüde tek işçili FIFO yürütücü, en çok 0,25 sn beklenir (normal yükte yanıt
 yazımdan SONRA döner; DB meşgulse kayıt işçide tamamlanır); damgalar çağrı anında alınır.
 
 GERÇEK: `TreatmentHistoryDB` (aparat tmp), kayıtlı operatör (gerçek enroll/jeton), GERÇEK `HardwareController` (kayıtçı kuyruk),
@@ -37,7 +37,7 @@ SINIR_SN = 2.0  # önce: STOP kuyruğa 4,4–9,9 sn, yanıt 9,8 sn; düzeltmeyle
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -64,7 +64,7 @@ def o(monkeypatch, tmp_path):
             hc.stop_all_coils = _damgali
             yield o
     finally:
-        from utils import dongu_disi_yazim
+        from pemf_backend.common import dongu_disi_yazim
 
         assert dongu_disi_yazim.bosalt(30), "aparat: bekleyen kayıt yazımları 30 sn'de bitmedi"
         operator_tokens.temizle_hepsi()
@@ -215,7 +215,7 @@ def test_KARSIT_kilitsiz_RED_IZI_yanittan_ONCE_yazilir_yaris_yok(o):
 
 def test_KARSIT_kilitte_ertelenen_RED_IZI_KAYBOLMAZ(o):
     """Kilit sürerken atılan jetonsuz değerlendirmelerin red izleri kilit kalkınca TAMAMI yazılır (eskiden busy_timeout'ta düşüyordu)."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     c = TestClient(o.api.app, client=LAN, backend_options=o.secenek)
     once = _red_izi_sayisi(o)
@@ -237,7 +237,7 @@ def test_KARSIT_kilitte_ertelenen_RED_IZI_KAYBOLMAZ(o):
 def test_KARSIT_kilitte_BOBIN_KOSU_kaydi_KAYBOLMAZ_sira_ve_SURE_dogru(o):
     """Kilit sürerken başlatılıp durdurulan bobinin koşu kaydı kilit kalkınca yazılır; bitiş damgası ÇAĞRI anından (kuyruk
     beklemesi doz süresine eklenmez — D2.40); başlatma ve bitirme sırası korunur (açık koşu kalmaz)."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     _seans_ac(o)
 
@@ -281,7 +281,7 @@ def test_KRITIK_C2_2_5_durdurma_kapanisi_KUYRUKTAKI_kayitlardan_SONRA_kosar_ve_b
     kalkınca açılıp AÇIK kalırdı (kayıt 'sürülüyor' der, bobin durmuş)."""
     import asyncio
 
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     sira: list = []
     engel = threading.Event()
@@ -306,7 +306,7 @@ def test_KRITIK_C2_2_5_durdurma_kapanisi_KUYRUKTAKI_kayitlardan_SONRA_kosar_ve_b
 def test_KARSIT_C2_2_5_kilitte_baslatilan_bobinin_kosusu_ACIL_DURDURDA_KAPANIR(o):
     """Kilit sürerken başlatılan bobin, ardından ACİL DURDUR: yanıt beklemez; kilit kalkınca hiçbir koşu AÇIK kalmaz ve
     seans ACİL DURDURMA mührüyle kapanır (kayıt kaybolmaz)."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     _seans_ac(o)
     with o.api._session_lock:

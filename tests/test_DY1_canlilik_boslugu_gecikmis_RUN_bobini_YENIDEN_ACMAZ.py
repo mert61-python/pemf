@@ -30,7 +30,7 @@ def _run_yazildi_mi(d, n0) -> bool:
 
 @_OLUM
 def test_KRITIK_DY1_1_5_sn_bosluktan_sonra_gecikmis_RUN_YAZILMAZ_STOP_mandal_seans_ACIL_DURDUR(tmp_path):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     with _aparat(tmp_path / "k", olay=True, seans=True) as (core, hc, d, api):
         _surulen_bobin(hc, d)
@@ -67,7 +67,7 @@ def test_KRITIK_DY1_kesik_suresince_RUN_yazilmaz_yukaridan_gelen_STOP_ile_kalkar
         assert not _run_yazildi_mi(d, n0), "kesik sürerken keep-alive RUN'ı porta yazıldı"
         assert len(_wd(yayinlanan)) == 1, f"watchdog olayı {len(_wd(yayinlanan))} kez (TEK olmalı)"
         assert _wd(yayinlanan)[0].get("kaynak") == "uygulama_canlilik"
-        from utils.canlilik_bekcisi import ESIK_S
+        from pemf_backend.device.canlilik_bekcisi import ESIK_S
 
         assert _wd(yayinlanan)[0].get("bosluk_ms", 0) >= ESIK_S * 1000
         hc.stop_all_coils()
@@ -160,7 +160,7 @@ def test_KRITIK_DY1_canlandirilan_gonderici_KESIGI_devralir_bayat_RUN_yazmaz(tmp
 @_OLUM
 def test_KARSIT_DY1_sirasiz_paket_yazilir_sira_izini_bozmaz(tmp_path):
     """Sıra taşımayan (düz demet) paket — ör. başka üreticinin STOP'u — yazılır; kesik izinin sırası geri gitmez."""
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
         _surulen_bobin(hc, d)
@@ -199,7 +199,7 @@ def _kesik_kur(core, hc, d):
 def test_KRITIK_INCD26_yeniden_baglanmada_kesik_KALKAR_Sifirla_sonrasi_yeni_surus_YAZILIR(tmp_path):
     """Eski "kesik bağlantıdan bağımsız sürer"in tersi (üretim sırası, olay işleyicisi AÇIK): ölü tutamak → STOP'lar yazılamaz → bağlantı
     düşer + HC kopuşta "durdu"ya çekilir → kesik KALKAR; operatör Sıfırla + yeni START → bobin SÜRÜLÜR."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     with _aparat(tmp_path / "k", olay=True) as (core, hc, d, api):
         _surulen_bobin(hc, d)
@@ -227,7 +227,7 @@ def test_KRITIK_INCD26_kesik_STOPu_yazilamazsa_BAGLANTI_hemen_GECERSIZLENIR(tmp_
     """GY-1: kesiğin STOP'u yazılamazsa bağlantı ana yazım yolundaki gibi düşürülür (eskiden yalnız UYARI: ardından gelen her RUN ATLA
     edildiği için porta hiç yazım denenmiyor, ölü tutamak fark edilmiyordu). Olay işleyicisi YOK → HC bobini hâlâ "çalışıyor" sanır →
     yeni bağlantıda da kesik SÜRER (D1.55 canlandırma KRİTİK'i ile aynı kural)."""
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
         _olay_sayaci(core)
@@ -278,7 +278,7 @@ def test_KRITIK_INCD26_durmus_HCde_yeni_START_kesigi_kaldirir_KARSIT_surerken_ka
         assert core._canlilik_bekcisi.kesik, "aparat: STOP yazılmadan kesik kalktı"
         _surulen_bobin(hc, d)  # assert içeride: RUN yazıldı
         # Kesik kalkmadan ÖNCE üretilmiş (eşik altı sıralı) bir RUN kuyruktan SONRA çıksa da yazılmaz (BAYAT)
-        from controllers.hardware_controller import _SiraliPaket
+        from pemf_backend.device.hardware_controller import _SiraliPaket
 
         bayat_run = next(b for _, _, b in reversed(d.yazilan) if not _stop_mu(b))
         n1 = len(d.yazilan)

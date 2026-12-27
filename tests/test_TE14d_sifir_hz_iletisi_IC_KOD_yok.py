@@ -18,8 +18,8 @@ IC_KOD = re.compile(r"\bA-?\d{2}\b")
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_sifir_hz_seans_iletileri_IC_KOD_tasimaz(dil):
-    from servers import api_server
-    from utils import ceviri
+    from pemf_backend.api import api_server
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:
@@ -31,7 +31,7 @@ def test_KRITIK_sifir_hz_seans_iletileri_IC_KOD_tasimaz(dil):
 
 
 def test_sifir_hz_iletileri_ANLAM_aynen_TR():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t("seans.hata.sifirHzBobinler", dil="tr") == (
         "Bütün bobin kartlarında frekans 0 Hz: 0 Hz = DURDURMA — bobinler park edildi (durduruldu), seans BAŞLATILMADI. "

@@ -23,7 +23,7 @@ EMANET_YOLU = "klinik/hasta-anahtari"
 def sqlcipher_mod():
     """SQLCipher bağlaması (yoksa None — çağıran kolu atlar)."""
     try:
-        from database.sqlcipher_util import import_sqlcipher
+        from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
         return import_sqlcipher()
     except Exception:
@@ -33,7 +33,7 @@ def sqlcipher_mod():
 def sentetik_veri_koku(kok: Path, anahtar: str, fernet: str) -> Path:
     """Sentetik veri kökü (`<kok>/PEMF_GUI`): düz-metin değerli `pemf_secrets.json` + `anahtar`la şifreli iki GERÇEK SQLCipher
     veritabanı (tatbikatın açtığı tablolar). Değerler sentetiktir; gerçek kökler okunmaz."""
-    from database.sqlcipher_util import open_encrypted_conn
+    from pemf_backend.database.sqlcipher_util import open_encrypted_conn
 
     mod = sqlcipher_mod()
     veri = kok / "PEMF_GUI"

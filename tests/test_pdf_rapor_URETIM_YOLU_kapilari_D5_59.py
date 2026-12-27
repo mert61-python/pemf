@@ -48,14 +48,14 @@ _NOT = "<b>kapanmamış <img src='yok_D559.png'/> & notu"
 @pytest.fixture()
 def uretici(temp_app_data, tmp_path, monkeypatch):
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)  # not AYNEN saklanmalı (maskeleme opt-in)
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     return PDFReportGenerator(app_data_dir=tmp_path)  # DB izolasyonu: gerçek kliniğe dokunma
 
 
 def _seans_raporu(uretici, tmp_path, dil: str, notlar: str):
     """Gerçek DB → gerçek `generate_session_report` → (pdf yolu, derlenen story kopyası)."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     db = uretici.db
     sid = db.start_session(treatment_mode="Manuel", patient_name="Pamuk")
@@ -137,7 +137,7 @@ def test_KRITIK_D559d_hasta_raporu_basligi_hasta_adini_VERI_olarak_tasir(uretici
     adlı hastanın HASTA raporu `ValueError: Parse error` → kalıcı 500. Kapı: gerçek DB → gerçek `generate_patient_report`; istisna =
     `pytest.fail`; başlık adı VERİ olarak (aynen, büyük/küçük harf hariç) taşır — çift kaçış / etiket ayıklama da KIRMIZI.
     """
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     db = uretici.db
     sid = db.start_session(treatment_mode="Manuel", patient_name=_AD)

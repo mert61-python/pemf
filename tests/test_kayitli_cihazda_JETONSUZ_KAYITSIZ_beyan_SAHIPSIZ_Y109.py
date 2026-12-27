@@ -43,8 +43,9 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens, patient_router
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -186,13 +187,13 @@ def test_KRITIK_seans_KAYITSIZ_beyanla_BASLAR_sahipsiz_yazilir(o):
 
 
 def _oneri():
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     return ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 5, "model": "kedi"})["id"]
 
 
 def _muhur(pid):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     return ai_approval.get(pid).get("operator") or ""
 
@@ -214,13 +215,13 @@ def _onayla_baslat(o, istemci, beyan, jeton="", ek=None):
 @pytest.mark.parametrize("beyan", [GORSEL_ES, ORTAK], ids=["gorsel_es", "ortak_giris"])
 def test_KRITIK_D22_TUNEL_onay_200_KALIR_muhur_ve_seans_sahibi_SAHIPSIZ(o, monkeypatch, beyan):
     """D-2.2: operatör kimliği olmayan tünel isteği — onay 200, başlatma sürer; mühür ''. ⚠️ LE1 S-LE.2: cihaz anahtarı ŞART (07-01 değişti)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     _iki_hekim(o)
     monkeypatch.setattr(auth, "_require", True)  # saha kimlik kipi (PEMF_REQUIRE_AUTH=1)
     kontrol = o.tunel.post("/api/ai/log", json={"summary": "x"}, headers=TUNEL_BASLIK)
     assert kontrol.status_code == 401, f"ön koşul: tünel isteği uzak sayılmalı ({kontrol.status_code})"
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     # LE1 S-LE.2 (sahip 28-11): tünelden ANAHTARSIZ AI Pro artık 401 — operatör kimliği olmayan istek EŞLEŞTİRİLMİŞ cihaz anahtarıyla gelir.
     assert o.tunel.post("/api/ai/pro/approve", json={}, headers=TUNEL_BASLIK).status_code == 401

@@ -19,9 +19,9 @@ GUN = 24 * 3600
 
 
 def _dbler(monkeypatch, app: Path, sifreli: bool):
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     if sifreli:
         sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
@@ -42,7 +42,7 @@ def _dbler(monkeypatch, app: Path, sifreli: bool):
 
 
 def _servis(app: Path, tdb, hdb):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir = app

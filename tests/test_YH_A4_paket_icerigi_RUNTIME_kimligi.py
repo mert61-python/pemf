@@ -81,7 +81,7 @@ def test_KRITIK_app_katmani_ICERIK_kimligini_TASIR_belirlenimci_ve_yalniz_APP_ic
 
 
 def _donmus(monkeypatch, tmp: Path, isaret) -> None:
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     exe_dizini = tmp / "runtime" / "PEMF_Backend"
     exe_dizini.mkdir(parents=True)
@@ -95,7 +95,7 @@ def _donmus(monkeypatch, tmp: Path, isaret) -> None:
 
 
 def test_KRITIK_donmus_runtime_kendi_icerik_kimligini_okur(monkeypatch, tmp_path):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     _donmus(monkeypatch, tmp_path, {"roots": ["PEMF_Backend/PEMF_Backend.exe"], "icerik": "AB" * 32})
     assert path_utils.get_paket_icerigi() == "abababababab"
@@ -107,14 +107,14 @@ def test_KRITIK_donmus_runtime_kendi_icerik_kimligini_okur(monkeypatch, tmp_path
     ids=["dosya-yok", "bozuk-json", "alan-yok", "kisa", "hex-degil"],
 )
 def test_KRITIK_kimlik_UYDURULMAZ(monkeypatch, tmp_path, isaret):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     _donmus(monkeypatch, tmp_path, isaret)
     assert path_utils.get_paket_icerigi() == ""
 
 
 def test_kaynak_agacindan_kosuda_BOS(monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.delattr(sys, "frozen", raising=False)
     monkeypatch.setattr(path_utils, "_PAKET_ICERIGI", None)
@@ -124,8 +124,8 @@ def test_kaynak_agacindan_kosuda_BOS(monkeypatch):
 def test_KRITIK_health_paketIcerigi_SOYLER_buildId_KAYITTAN_aynen(monkeypatch, tmp_path):
     """`buildId` sözleşmesi ([5.5]) DEĞİŞMEZ: kayıttaki (launcher) app sha'sı; `paketIcerigi` çalışan dosyaların kimliği."""
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from utils import path_utils
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(api, "_BUILD_ID", "13d967121f94")
     monkeypatch.setattr(path_utils, "_PAKET_ICERIGI", "0123456789ab")

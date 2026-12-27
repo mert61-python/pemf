@@ -4,7 +4,7 @@ okuyordu. INC-D-28 yalnız `/api/health` ve `/api/system/info`'yu tek uçuşlu d
 `EslesmisCihazlarKarti` bu ucu cihazın ekranında 5 sn'de bir çağırır → asılı diskte her yoklama bir havuz işçisini sonsuza dek tutar
 (havuz tükenince öteki `to_thread` kullanıcıları — ACİL DURDUR yolundaki yazımlar dahil — bekler).
 KURAL: aynı tek uçuşlu okuma + süre sınırı; sınırda / hatada `kod` alanı YOK (liste AYNEN döner, kod uydurulmaz); okuma bitince taze kod.
-GERÇEK: uç (TestClient, yerel = cihazın kendi ekranı), `servers.eslesme` listesi (conftest veri kökü), tek uçuşlu okuyucu. Sahte: yalnız
+GERÇEK: uç (TestClient, yerel = cihazın kendi ekranı), `pemf_backend.security.eslesme` listesi (conftest veri kökü), tek uçuşlu okuyucu. Sahte: yalnız
 `get_pairing_code` (asılı / sayaçlı).
 """
 
@@ -21,8 +21,8 @@ UC = "/api/auth/eslesmis-cihazlar"
 
 
 def test_KRITIK_INCE31_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_liste_yine_doner(monkeypatch):
-    from servers import api_server, system_router
-    from utils import path_utils
+    from pemf_backend.api import api_server, system_router
+    from pemf_backend.common import path_utils
 
     birak = threading.Event()
     sayac: list = []
@@ -71,8 +71,8 @@ def test_KRITIK_INCE31_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_liste_yi
 
 
 def test_KARSIT_INCE31_kod_okunamazsa_alan_YOK_liste_AYNEN(monkeypatch):
-    from servers import api_server, system_router
-    from utils import path_utils
+    from pemf_backend.api import api_server, system_router
+    from pemf_backend.common import path_utils
 
     def _patla():
         raise OSError("okunamadı")

@@ -34,7 +34,7 @@ SINIR_SN = 3.0  # önce: 24–85 sn; düzeltmeyle ~1,3 sn (kilitte tek katı oku
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -57,7 +57,7 @@ def o(monkeypatch, tmp_path):
 
 def _kilitli_kopya(o, m):
     """auth DB'nin kopyası tekile bağlanır ve ikinci bağlantıyla GERÇEKTEN kilitlenir. Dönen bağlantı kilidi tutar."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     adb = get_auth_db()
     kopya = o.tmp / "kilitli" / "auth_users.db"
@@ -150,7 +150,7 @@ def test_KRITIK_kimlik_DB_KILITLIYKEN_ACIL_DURDUR_ve_STOP_BEKLEMEZ(o, monkeypatc
 def test_KARSIT_kimlik_okumasi_ESZAMANLI_PIN_dogrulamasi_altinda_YANLIS_ariza_uretmez(o):
     """Kısa zaman aşımı normal yükte yanlış 'okunamıyor' üretmemeli: PIN doğrulamaları (PBKDF2 + yazma, `AuthDB._lock` altında)
     art arda koşarken katı okumalar hep kayıtlı operatörü görür."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     r = o.yerel.post("/api/operators/enroll", json={"email": AYSE, "display_name": "A", "pin": "123456"})
     assert r.status_code == 200, r.text[:200]

@@ -26,8 +26,8 @@ N = 3
 
 
 def _cihaz(tmp_path: Path, monkeypatch, ad: str):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     app = tmp_path / f"cihaz_{ad}" / "PEMF_GUI"
     app.mkdir(parents=True)
@@ -43,8 +43,8 @@ def _cihaz(tmp_path: Path, monkeypatch, ad: str):
 
 @pytest.fixture
 def duz(monkeypatch, tmp_path):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -59,7 +59,7 @@ def duz(monkeypatch, tmp_path):
 
 
 def _tur(monkeypatch, w, gun: int, saat: int):
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     an = _dt(2026, 10, 1, saat, 0, 0) + timedelta(days=gun)
 
@@ -96,7 +96,7 @@ def test_KRITIK_A45_ayni_NAS_iki_cihaz_birbirinin_kopyasini_SILMEZ_ve_paylasim_S
     acik.append(a)
     b = _cihaz(tmp_path, monkeypatch, "B")
     acik.append(b)
-    with caplog.at_level(logging.WARNING, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.maintenance.headless_db_maintenance"):
         for gun in range(4):
             _tur(monkeypatch, a, gun, saat=3)
             _tur(monkeypatch, b, gun, saat=4)

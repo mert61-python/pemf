@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `servers/sensor_kaydedici.py` · sözleşmeler: gece yarısı geçişinde satır YENİ günün dosyasına gider ve önceki dosya kapanır (taban
+"""KP-1 · `device/sensor_kaydedici.py` · sözleşmeler: gece yarısı geçişinde satır YENİ günün dosyasına gider ve önceki dosya kapanır (taban
 süiti yalnız gece yarısını geçen koşuda bu satırları koşuyordu → sahte saatle kalıcı) · dosya sistemi hataları (listeleme, stat, silme, kapatma,
 flush, okunamayan dosya) kaydı ve canlı akışı DURDURMAZ · CSV bütünlüğü (virgül / tırnak taşıyan alan alıntılanır) · arka plan kuyruğu
 ASLA bloklamaz ve ASLA fırlatmaz (kuyruk dolu / kaydedici kurulamaz / beklenmeyen hata) · boşaltma beklemesi süre dolunca döner.
@@ -19,7 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from servers import sensor_kaydedici as sk
+from pemf_backend.device import sensor_kaydedici as sk
 
 
 @pytest.fixture
@@ -67,7 +67,7 @@ def test_gun_gecisinde_eski_dosya_KAPATILAMAZSA_yine_yeni_dosya_acilir(k):
 
 
 def test_kayit_dizini_cozucu_DUSERSE_ev_dizinine_duser(monkeypatch, tmp_path):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.delenv("PEMF_SENSOR_LOG_DIR", raising=False)
     monkeypatch.setattr(pu, "get_app_data_directory", lambda: (_ for _ in ()).throw(RuntimeError("kök yok")))
@@ -164,7 +164,7 @@ def test_flush_ve_kapat_HATASI_yutulur(k, caplog):
 
 
 def test_hata_bildirimi_GONDERILEMEZSE_kayit_yolu_firlatmaz(k, monkeypatch, caplog):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     monkeypatch.setattr(
         live_state, "_bildir", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("bildirim kuyruğu yok"))

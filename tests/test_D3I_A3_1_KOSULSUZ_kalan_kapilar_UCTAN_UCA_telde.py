@@ -90,8 +90,8 @@ def _sahte_sinif(taban):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -123,7 +123,7 @@ def _ai_dozu(o, once: int) -> list:
 
 def _muhurlu_baslat(o, model, *, kosulsuz, organ=1):
     """GERÇEK onay kaydı (öneri ucunu atlayarak — öneri kapısından bağımsız ölçmek için) + GERÇEK `/start`."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     spec = {"organ_id": organ, "duration_minutes": 5, "model": model}
     if kosulsuz:
@@ -167,7 +167,7 @@ def test_kosullu_muhur_ayni_sonuc_SURMEZ(o, monkeypatch):
 
 
 def test_start_GOVDEDEKI_kosulsuz_YOK_SAYILIR(o, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=ENGELLI, method="scale")
@@ -215,7 +215,7 @@ def test_kosulsuz_petri_BAYRAK_KAPALI_baslatma_409_ve_muhurlu_karede_SURMEZ(o, m
     r = _muhurlu_baslat(o, "petri", kosulsuz=True)
     assert r.status_code == 409, r.text[:200]
     # Mühür başka yoldan yazılmış olsa bile (sürüş-anı kapısı):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     o.air._ai_hedef_modeli = "petri"
     o.air._ai_organ_id = 1
@@ -275,7 +275,7 @@ def test_kosulsuz_HEDEF_KAYBINDA_STOP(o, monkeypatch):
 
 
 def test_oneri_KIP_UYUSMAZLIGI_409_iki_yonde(o, monkeypatch):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     o.petri.sonuc_fn = lambda: _sonuc(warnings=())
@@ -298,7 +298,7 @@ def test_oneri_KIP_UYUSMAZLIGI_409_iki_yonde(o, monkeypatch):
 
 def test_kosulsuz_NORMALIZASYON_dogrudan_cagri_FieldInfo_ve_dogruluk_nesneleri_ACMAZ(o):
     from fastapi import Form
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from ai_hub.cv_ortak import pemf_kapisi
 
@@ -312,7 +312,7 @@ def test_kosulsuz_NORMALIZASYON_dogrudan_cagri_FieldInfo_ve_dogruluk_nesneleri_A
 def _hazirlik_409_SEANS_nedeniyle(r):
     """409 SEANS kapısından gelmeli — kamera seçimi (T2D-2) gibi daha önceki bir 409 kipi hiç sınamadan geçirir.
     (Seçili kamera conftest `_kabin_kamerasi_bugunku` ile; o fikstür kalkarsa bu satır KIRMIZI olur, kapı körleşmez.)"""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     anahtar = "ai.pro.hata.seansSurerkenHedef"
     assert r.status_code == 409, r.text[:200]

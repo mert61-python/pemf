@@ -180,8 +180,8 @@ def test_KARSIT_bozuk_erisim_YAKALANIR():
 
 def test_K3_INCD31_durdurmaNedeni_defteri_KOD_TABLOLARIYLA_birebir():
     """INC-D-31 (erken inceleme D-G2a I18N-3): `seans.durdurmaNedeni.` dinamik izin kümesi 3 kodda kalmıştı; sunucu
-    (`utils/seans_durum.DURDURMA_NEDENLERI`) ve arayüz (`seansDegerEtiketi.ts` DURDURMA_NEDENLERI) 7 kod — defter kodla BİREBİR."""
-    from utils.seans_durum import DURDURMA_NEDENLERI
+    (`session/seans_durum.DURDURMA_NEDENLERI`) ve arayüz (`seansDegerEtiketi.ts` DURDURMA_NEDENLERI) 7 kod — defter kodla BİREBİR."""
+    from pemf_backend.session.seans_durum import DURDURMA_NEDENLERI
 
     ts = (KOK / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     arayuz = set(re.findall(r"""^\s*(\w+):\s*["']seans\.durdurmaNedeni\.""", ts, re.M))

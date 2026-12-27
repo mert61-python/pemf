@@ -4,7 +4,7 @@
 
 Üretir (`ai_hub/odak/veri/`, depoda izlenir — Y282 alan tablosu / ağırlık DEĞİL):
   * `bobin_geometrisi.json` — CST bobin merkezleri + eksenleri (CST çerçevesi; ON-ANALIZ halka uydurması, Y271 "eğim doğru") + sahibin cetvel
-    ölçüsü (ölçüm çerçevesi, gerçek bobin sırası). Kabin konumunu ÇALIŞMA ANINDA sunucu kalibrasyonla hesaplar (`servers/ikiz_veri.py`).
+    ölçüsü (ölçüm çerçevesi, gerçek bobin sırası). Kabin konumunu ÇALIŞMA ANINDA sunucu kalibrasyonla hesaplar (`field/ikiz_veri.py`).
   * `ikiz_arsivi.json` — `pemf.ikiz.arsiv` gövdesi: konumu bilinen MLX ölçüm noktaları (kabin çerçevesi) + duty → tepe akım eğrisi.
     Kişisel veri YOK (yalnız tezgâh ölçümleri; ham günlük yolları / notlar alınmaz).
 

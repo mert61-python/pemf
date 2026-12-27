@@ -21,9 +21,9 @@ C6 = {"id": 11, "label": "Kuyu C6", "x": 60.0, "y": -150.0, "z": 25.0, "reliabil
 
 @pytest.fixture()
 def o(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_surus_engeli", lambda _s: None)
@@ -121,7 +121,7 @@ def test_KARSIT_B3_TAZE_konum_oneri_VERILIR(o):
 
 
 def test_B3_ESKI_konum_etiketsiz_onizleme_HEDEF_ADI_ve_KEDI_organ_adi(o):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     c, kur = o
     kur(130.0, target_label="")

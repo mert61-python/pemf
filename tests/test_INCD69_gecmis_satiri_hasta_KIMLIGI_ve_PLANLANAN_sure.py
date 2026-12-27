@@ -46,7 +46,7 @@ def test_KRITIK_ayni_adli_IKI_hayvanin_seansi_KIMLIKLE_ayrilir(ortam):  # noqa: 
 
 
 def test_KRITIK_planlanan_sure_listede_PDFin_gerceklesen_suresine_GIRMEZ(ortam):  # noqa: F811
-    from utils.pdf_report_generator import PDFReportGenerator as P
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator as P
 
     toplu = _baslat_durdur(ortam, duration_minutes=20, baslatma_turu="toplu")
     b1, b2 = _BOBINLER[:2]
@@ -100,7 +100,7 @@ def test_plani_olmayan_seansa_0_yazilmaz(ortam):  # noqa: F811
 
 
 def test_KRITIK_AI_Pro_seansi_da_KIMLIK_ve_PLAN_tasir(o):  # noqa: F811
-    from servers.history_router import get_db
+    from pemf_backend.api.history_router import get_db
 
     sid = _oner_onayla_baslat(o, {"patient_id": U1, "patient_name": "Boncuk"})
     o.c.post("/api/ai/pro/stop")

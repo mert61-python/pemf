@@ -44,7 +44,7 @@ def _sonuc(warnings=(), plaus=None):
 
 def _saglayici(kareler):
     """kareler: [(adaylar, warnings, plausibility), …] — her `localize` bir kare tüketir (OTB T-6 düzeneği)."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     sira = list(kareler)
     simdiki = {}

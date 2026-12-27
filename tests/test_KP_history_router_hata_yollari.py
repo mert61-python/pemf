@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/history_router.py · sözleşmeler: seans GEÇMİŞİ uçlarının hata ve kenar yolları — liste / PDF /
+"""KP-1 · backend/server/src/pemf_backend/api/history_router.py · sözleşmeler: seans GEÇMİŞİ uçlarının hata ve kenar yolları — liste / PDF /
 hasta PDF'i / not / ayrıntı / bobin CSV'si / tek seans: DB ya da PDF üreticisi patlarsa 500 `gecmis.hata.islemBasarisiz`
 (ayrıntı ucu KENDİ 404'ünü 500'e çevirmez); CSV: geçersiz kimlik listesi 400 düz metin, geri yükleme sürerken 409; hasta PDF'i
 dosyayı gönderir ve gönderim sonrası geçici PII dosyasını siler; tekil silme DB'de düşerse 500 ve iz "ok" YAZILMAZ; toplu
@@ -30,7 +30,7 @@ CIHAZ = ("127.0.0.1", 50151)
 
 
 def _tr(anahtar, **k):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.t(anahtar, dil="tr", **k)
 
@@ -53,10 +53,10 @@ def _iz(tdb, olay, sure=2.0):
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -192,16 +192,16 @@ def test_TOPLU_SILME_DB_de_DUSERSE_500_kayitlar_DURUR(o, monkeypatch):
 
 
 def test_SUREN_SEANS_denetimi_api_server_YUKLENEMEZSE_silmeyi_engellemez(monkeypatch):
-    """`servers.api_server` içe aktarılamıyor (girdi None, paket özniteliği yok) → `_suren_seans_reddi` istisnasız döner (süren
+    """`pemf_backend.api.api_server` içe aktarılamıyor (girdi None, paket özniteliği yok) → `_suren_seans_reddi` istisnasız döner (süren
     seans bilinemez; bu süreçte seans durumu da yoktur)."""
-    import servers
-    from servers import api_server as _api  # noqa: F401 — geri koyma için yüklü olsun
-    from servers import history_router as hr
+    import pemf_backend.api as servers
+    from pemf_backend.api import api_server as _api  # noqa: F401 — geri koyma için yüklü olsun
+    from pemf_backend.api import history_router as hr
 
     monkeypatch.delattr(servers, "api_server")
-    monkeypatch.setitem(sys.modules, "servers.api_server", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.api.api_server", None)
     with pytest.raises(ImportError):
-        from servers import api_server  # noqa: F401
+        from pemf_backend.api import api_server  # noqa: F401
     assert hr._suren_seans_reddi(None, [5], "history.delete", "id=5") is None
 
 
@@ -251,7 +251,7 @@ def test_TEK_SEANS_var_200_yok_404_DB_hatasi_500(o, monkeypatch):
 
 def test_SAFE_UNLINK_olmayan_dosyada_sessiz_olani_siler(tmp_path):
     """Olmayan yol → istisna YOK; var olan dosya → silinir."""
-    from servers import history_router as hr
+    from pemf_backend.api import history_router as hr
 
     hr._safe_unlink(str(tmp_path / "yok.pdf"))
     f = tmp_path / "var.pdf"
@@ -263,7 +263,7 @@ def test_SAFE_UNLINK_olmayan_dosyada_sessiz_olani_siler(tmp_path):
 def test_PURGE_yalniz_ESKI_pdf_silinir_silinemeyen_isi_bozmaz(tmp_path, monkeypatch):
     """2 saatlik `eski.pdf` silinir; 2 saatlik `kilitli.pdf` PermissionError → durur, iş sürer; yeni `taze.pdf` ve `eski.txt`
     durur."""
-    from servers import history_router as hr
+    from pemf_backend.api import history_router as hr
 
     d = tmp_path / "temp_reports"
     d.mkdir()
@@ -288,7 +288,7 @@ def test_PURGE_yalniz_ESKI_pdf_silinir_silinemeyen_isi_bozmaz(tmp_path, monkeypa
 
 def test_PURGE_dizin_LISTELENEMEZSE_istisna_sizmaz(monkeypatch):
     """Rapor dizini var ama listeleme OSError → `_purge_old_reports` istisnasız döner."""
-    from servers import history_router as hr
+    from pemf_backend.api import history_router as hr
 
     listelenen: list = []
 
@@ -310,7 +310,7 @@ def test_EPOCH_HMS_gecersiz_epoch_bos(epoch):
     """Sayıya çevrilemeyen / taşan / NaN epoch → "" (rapor satırı bozulmaz); geçerli epoch → HH:MM:SS."""
     from datetime import datetime
 
-    from servers import history_router as hr
+    from pemf_backend.api import history_router as hr
 
     assert hr._epoch_to_hms(epoch) == ""
     assert hr._epoch_to_hms(0) == datetime.fromtimestamp(0).strftime("%H:%M:%S")

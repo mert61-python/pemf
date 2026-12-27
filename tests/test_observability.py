@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -53,7 +53,7 @@ def test_metrics_prometheus_format(client):
 # ── B-5.1: telemetri opt-in (DSN yoksa no-op) ─────────────────────────────────
 def test_telemetry_noop_without_dsn(monkeypatch):
     monkeypatch.delenv("PEMF_SENTRY_DSN", raising=False)
-    import utils.telemetry as t
+    import pemf_backend.maintenance.telemetry as t
 
     t._initialized = False
     assert t.init_telemetry() is False  # opt-in değil → kapalı
@@ -63,7 +63,7 @@ def test_telemetry_noop_when_sdk_missing(monkeypatch):
     monkeypatch.setenv("PEMF_SENTRY_DSN", "https://x@example.com/1")
     import builtins
 
-    import utils.telemetry as t
+    import pemf_backend.maintenance.telemetry as t
 
     t._initialized = False
     _real_import = builtins.__import__

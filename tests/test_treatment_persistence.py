@@ -5,7 +5,7 @@ sensör örnek batch yazımı, ve süre hesaplama. DB katmanı doğrudan (SQLCip
 
 class _SahteIstek:
     """`start_session` 2026-08-09'da `request` almaya başladı: kaydın SAHİBİNİ artık sunucu
-    belirliyor (bkz. servers.auth.cozumlenmis_operator) — `operator_email` istemci beyanı
+    belirliyor (bkz. pemf_backend.security.auth.cozumlenmis_operator) — `operator_email` istemci beyanı
     olmaktan çıktı. Bu dosya HTTP katmanını atlayıp fonksiyonu doğrudan çağırdığı için asgari
     bir istek nesnesi gerekiyor. Kimlik kapısı test_operator_identity_server_side.py'de test edilir.
     """
@@ -15,7 +15,7 @@ class _SahteIstek:
 
 
 def _db(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(temp_app_data)
 
@@ -97,9 +97,9 @@ def test_notes_do_not_overwrite_real_duration_after_stop(temp_app_data, monkeypa
     maruziyeti olarak görünüyordu. `db_finalized` bayrağı tam bunun için yazılıyordu ama hiç
     okunmuyordu.
     """
-    import database.treatment_history_db as thdb
+    import pemf_backend.database.treatment_history_db as thdb
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     db = thdb.TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True
@@ -147,8 +147,8 @@ def test_ai_session_opens_db_row_and_reuses_it(temp_app_data, monkeypatch):
     telemetrisinin kalıcı kaydı yoktu. Tekrarlı AI çağrısı (landmark auto_adjust her istekte
     çağırır) ise YENİ satır açmamalı.
     """
-    import database.treatment_history_db as thdb
-    from servers import api_server
+    import pemf_backend.database.treatment_history_db as thdb
+    from pemf_backend.api import api_server
 
     db = thdb.TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True
@@ -191,9 +191,9 @@ def test_MANUEL_seans_db_satirini_active_sessiona_damgalar(temp_app_data, monkey
     """
     import asyncio
 
-    import database.treatment_history_db as thdb
-    from servers import api_server
-    from servers.live_state import ESP_COIL_IDS as _ESP_IDS
+    import pemf_backend.database.treatment_history_db as thdb
+    from pemf_backend.api import api_server
+    from pemf_backend.device.live_state import ESP_COIL_IDS as _ESP_IDS
 
     db = thdb.TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True
@@ -262,8 +262,8 @@ def test_session_finalized_in_db_on_watchdog_and_estop(temp_app_data, monkeypatc
     """
     import time
 
-    import database.treatment_history_db as thdb
-    from servers import api_server as api
+    import pemf_backend.database.treatment_history_db as thdb
+    from pemf_backend.api import api_server as api
 
     db = thdb.TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True
@@ -318,7 +318,7 @@ def test_minute_acc_cleared_on_new_session(temp_app_data, monkeypatch):
     """
     import inspect
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     # Önceki hastadan artmış birikim
     with api._minute_acc_lock:
@@ -341,7 +341,7 @@ def test_migration_rollback_requires_valid_backup(temp_app_data, monkeypatch):
     import inspect
     import textwrap
 
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     src = inspect.getsource(TreatmentHistoryDB._run_startup_migrations_with_rollback)
     assert "_backup_ok" in src, "yedek geçerliliği doğrulanmalı"

@@ -10,7 +10,7 @@ Sahip kararları (SAHIP-CEVAPLARI.md):
   * Y82 (S-İH3 · O-1.2) — `/api/health` `firmwareGuncelleme.yakiliyor` (yalnız-ek); yakmadan ÖNCE "yarım yakma" kaydı, doğrulamadan
     SONRA silinir; açılışta kayıt görülürse kart sürümü doğrulanır, uyumsuzsa yedekten eski firmware'e GERİ DÖNÜLÜR.
 
-SAHTE EN ALT KATTA: ağ = `update_manager._pinli_ac` (manifest + ikili gövdesi), yakıcı = `utils.stm_yakma._kos` (`STM32_Programmer_CLI`
+SAHTE EN ALT KATTA: ağ = `update_manager._pinli_ac` (manifest + ikili gövdesi), yakıcı = `pemf_backend.update.stm_yakma._kos` (`STM32_Programmer_CLI`
 komutlarını bir sahte FLASH üzerinde uygular) + `programmer_cli`. Karar, indirme, SHA, yedek, yakma, geri okuma, banner ve tutma sınırı
 GERÇEK kodla koşar. ⚠️ Bu makinede gerçek `STM32_Programmer_CLI.exe` VAR — `programmer_cli` HER testte sahtelenir (hafıza).
 """
@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from utils import surum_uyumu as su
+from pemf_backend.update import surum_uyumu as su
 
 from pemf_testkit.ortak.firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import BANNER, KURAL, _ac, _yeni_surec, ortam
 
@@ -68,7 +68,7 @@ def test_KARSIT_Y81_bayrak_ACIKKEN_once_ILERI_gidilir_sinyal_YOK(ortam):
 
 def test_KRITIK_Y81_GERCEK_acilis_yolunda_bayrak_YOKKEN_sinyal_TRUE(ortam, monkeypatch):
     """`backend_service._donanim_guncellemesi_safe` (açılış kararı) — bayrak ortamda YOK (Y1 varsayılanı)."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     monkeypatch.delenv("PEMF_FW_AUTO_UPDATE", raising=False)
     core = SimpleNamespace(
@@ -142,8 +142,8 @@ def test_KRITIK_Y80_ilk_yakmanin_yedegi_TUTMA_sinirinda_BUDANMAZ(ortam):
 
 
 def test_KRITIK_Y82_durum_yakiliyor_PENCERE_ile_AYNI_ve_SAGLIK_ucunda(ortam):
-    from servers import system_router
-    from utils import firmware_yakma_penceresi as pencere
+    from pemf_backend.api import system_router
+    from pemf_backend.device import firmware_yakma_penceresi as pencere
 
     assert ortam.fm.durum().get("yakiliyor") is False, ortam.fm.durum()
     with pencere.ac():

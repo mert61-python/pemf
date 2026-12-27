@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `servers/firmware_manager.py` (yardımcı kollar; oto-firmware KAPALI kalır) · sözleşmeler: yakma penceresi okunamazsa sağlık
+"""KP-1 · `update/firmware_manager.py` (yardımcı kollar; oto-firmware KAPALI kalır) · sözleşmeler: yakma penceresi okunamazsa sağlık
 "yakılmıyor" der (ASLA düşmez) · firmware kaydı: kök yoksa okuma None / yazma HATA (Y82: yarım kayıt yazılamazsa yakılmaz) / silme sessiz,
 bozuk ya da nesne olmayan kayıt "bozuk" sayılır, silinemeyen kayıt günlüklenir · Y80: bozuk son-yakma kaydı "bu ikili denendi" sayılır
 (fail-closed) · uyum varlığı adresi pin dışındaysa ya da boyut tavanını aşarsa kural OKUNMAZ (None — bekle) · geçici dosya silinemese de
@@ -18,12 +18,12 @@ import logging
 from pathlib import Path
 
 import pytest
-from servers import firmware_manager as fm
-from servers import update_manager as um
+from pemf_backend.update import firmware_manager as fm
+from pemf_backend.update import update_manager as um
 
 
 def test_yakma_penceresi_okunamazsa_SAGLIK_dusmez_yakilmiyor_der(monkeypatch):
-    from utils import firmware_yakma_penceresi as pencere
+    from pemf_backend.device import firmware_yakma_penceresi as pencere
 
     monkeypatch.setattr(pencere, "acik_mi", lambda: (_ for _ in ()).throw(RuntimeError("pencere bozuk")))
     assert fm._yakiliyor_mu() is False and fm.durum()["yakiliyor"] is False
@@ -109,7 +109,7 @@ def test_gecici_dosya_silinemese_de_GECICI_DIZIN_temizlenir(tmp_path, monkeypatc
 
 
 def test_yedek_dizini_COZULEMEZSE_None(monkeypatch, caplog):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "get_app_data_directory", lambda: (_ for _ in ()).throw(RuntimeError("kök yok")))
     with caplog.at_level(logging.WARNING, logger=fm.logger.name):

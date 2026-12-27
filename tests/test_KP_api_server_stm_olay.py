@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: STM olay işleyicisi (`_handle_backend_event`) ve kart reddi yolları —
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: STM olay işleyicisi (`_handle_backend_event`) ve kart reddi yolları —
 kopma / firmware watchdog'unda donanım sıfırlaması ya da STOP iş parçacığı başarısız olsa da işleyici sürer ve operatöre söyler;
 Y45 mandalı kurulamazsa STOP yine gider; duty reddi (D1.101) kenar dışı tekrarda bildirilir, seanssız kenarda HC sıfırlanamasa
 da operatöre söylenir; seansta red ACİL DURDUR iş parçacığı açılamazsa "durdurulamadı" (False) döner; STM telemetrisinde
@@ -45,8 +45,8 @@ class _Hc:
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -118,7 +118,7 @@ def test_KOPMA_on_disconnect_ve_STOP_is_parcacigi_basarisiz_isleyici_SURER_ve_so
     """STM koptu + STM bobinli aktif seans + HC `on_disconnect` OSError + STOP iş parçacığı açılamıyor → işleyici istisna
     sızdırmaz; canlı STM durumu "warning", `bildirim.stmKoptuSeansDurdu` "error" bildirimi gider, STOP iş parçacığı denenmiştir
     ve iki arıza da günlüğe yazılır ("STM on_disconnect failed", "STM disconnect STOP failed")."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     a = ortam.api
     hc = _Hc(calisan=[STM_BOBIN], disc_hata=True)
@@ -154,7 +154,7 @@ def test_WATCHDOG_HC_sifirlama_ve_STOP_basarisiz_isleyici_SURER(ortam, monkeypat
 def test_Y45_mandal_KURULAMAZSA_STOP_yine_gider_mandal_yayini_YOK(ortam, monkeypatch, caplog):
     """Seanssız elle sürüşte kopma + `mandalla` istisna atıyor → `_y45_mandal_kur` False döner (mandal kurulmadı), HC
     `on_disconnect` (STOP) YİNE çağrılır, `estop_mandali` WS yayını yapılmaz, hata "Y45: mandal kurulamadi" ile yazılır."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     a = ortam.api
     hc = _Hc(calisan=[STM_BOBIN])
@@ -193,7 +193,7 @@ def test_Y45_mandal_sonrasi_YAYIN_hatasi_yutulur_ve_gunluge_yazilir(ortam, monke
 def test_DUTY_reddi_KENAR_DISI_tekrar_bastirilmamissa_bildirilir(ortam):
     """Duty tavanı NACK'i, kenar DIŞI (ilk_kez=False) ve bastırma penceresi boş → TEK "error" bildirimi:
     "⛔ " + `stm_duty_reddi_metni(ham, sifirla=mandalli_mi())`; ikinci aynı tekrar pencerede bastırılır."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     a, ls = ortam.api, ortam.ls
     a._stm_duty_reddini_isle(DUTY_NACK, False)
@@ -230,7 +230,7 @@ def test_SEANSTA_red_eylem_metni_birakilamasa_da_STOP_denenir(ortam, monkeypatch
     """STM bobinli aktif seans + mandal eylem metni bırakılamıyor (`eylem_birak` istisna) → uyarı "K12: mandal eylem metni
     bırakılamadı" yazılır, STOP iş parçacığı YİNE denenir; açılamadığı için `_stm_red_aktif_seansi_durdur` False döner ve
     "STM red sonrasi seans durdurma basarisiz" yazılır."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     a = ortam.api
     _stm_seansi(a, monkeypatch)

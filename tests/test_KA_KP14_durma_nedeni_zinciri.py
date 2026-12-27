@@ -24,7 +24,7 @@ YALIN = {"tr": "Durduruldu (plaka kaydı)", "en": "Stopped (plate moved)"}
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -34,7 +34,7 @@ def dil(request):
 
 
 def _m():
-    from servers import ai_pro_surus_muhasebesi
+    from pemf_backend.ai import ai_pro_surus_muhasebesi
 
     return ai_pro_surus_muhasebesi
 
@@ -68,7 +68,7 @@ def test_KARSIT_enerjiliyken_operator_durdurdu_neden_YOK_zincir_YOK():
 
 
 def test_etiket_zinciri_iki_dilde_bilinmeyen_kapanis_EKLENMEZ(dil):
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     assert durum_etiketi("stopped", "plaka_kaydi", "operator") == ZINCIR[dil]
     assert durum_etiketi("stopped", "plaka_kaydi") == YALIN[dil]
@@ -78,8 +78,8 @@ def test_etiket_zinciri_iki_dilde_bilinmeyen_kapanis_EKLENMEZ(dil):
 
 def _zincirli_seans(tmp_path):
     """Ürünün kapanış yazıcısıyla (`_ai_pro_duzeltmesini_yaz`) zincirli seans + zincirsiz (yalnız neden) seans."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     sid = db.start_session(treatment_mode="AI Pro · Petri Kuyu · Kuyu D3", patient_name="Petri 1")
@@ -93,7 +93,7 @@ def _zincirli_seans(tmp_path):
 
 
 def test_KRITIK_kapanis_PARAMETRESI_yazilir_liste_ve_DETAY_ayni_satirdan(tmp_path):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     db, sid, yalin = _zincirli_seans(tmp_path)
     try:
@@ -108,8 +108,8 @@ def test_KRITIK_kapanis_PARAMETRESI_yazilir_liste_ve_DETAY_ayni_satirdan(tmp_pat
 
 def test_KRITIK_CSV_durum_sutunu_ZINCIRLI_iki_dilde(tmp_path):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
 
     db, sid, yalin = _zincirli_seans(tmp_path)
     api.app.dependency_overrides[hr.get_db] = lambda: db
@@ -129,7 +129,7 @@ def test_KRITIK_CSV_durum_sutunu_ZINCIRLI_iki_dilde(tmp_path):
 
 def test_KRITIK_PDF_durum_satiri_ZINCIRLI(tmp_path, dil):
     fitz = capraz.paket_yoksa_atla("fitz")
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     db, sid, _ = _zincirli_seans(tmp_path)
     try:

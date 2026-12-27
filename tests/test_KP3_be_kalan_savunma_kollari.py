@@ -24,7 +24,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from utils import backup_recovery as br
+from pemf_backend.maintenance import backup_recovery as br
 
 # .gitleaks.toml izin listesindeki, ÖNCEDEN doğrulanmış SAHTE değerler (test_backup_recovery.py ile aynı)
 _KEYS = {"sqlcipher_key": "s3cr3t-sqlcipher-anahtari-xyz", "patient_fernet_key": "p4t13nt-fernet-key"}
@@ -33,7 +33,7 @@ _KEYS = {"sqlcipher_key": "s3cr3t-sqlcipher-anahtari-xyz", "patient_fernet_key":
 @pytest.fixture()
 def izole_sirlar(tmp_path, monkeypatch):
     """Sır deposu tmp'de (test_backup_recovery.py ile aynı): GERÇEK pemf_secrets.json'a dokunulmaz."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "data"))
     (tmp_path / "data").mkdir(parents=True, exist_ok=True)
@@ -133,7 +133,7 @@ def test_parametre_degisikligi_DB_ulasilamazsa_surus_yaniti_basarili_kayda_yazil
     tmp_path, monkeypatch, caplog
 ):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     def _db_yok():
         raise RuntimeError("tedavi DB'si açılamadı (aparat)")
@@ -174,8 +174,8 @@ DUTY_NACK = "-> STM_NACK: RANGE coil=1 field=duty value_milli=800000 max_milli=5
 
 
 def test_duty_reddi_metni_mandal_okunamazsa_yine_uretilir_sifirla_ipucusuz(monkeypatch):
-    from servers import live_state as ls
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as ls
 
     def _okunamaz():
         raise OSError("mandal dosyası okunamadı (aparat)")
@@ -213,7 +213,7 @@ class _KapanmayanBaglanti:
 
 @pytest.fixture()
 def tdb(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "gecmis")
     yield d

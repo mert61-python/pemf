@@ -20,7 +20,7 @@ import pytest
 @pytest.fixture
 def tekil(monkeypatch):
     """Süreç geneli tekil örneği test için yalıt (önceki/sonraki testlere sızmasın)."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setattr(thdb, "_treatment_db_instance", None)
     yield thdb

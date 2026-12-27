@@ -17,10 +17,10 @@ _YANLIS = ["DELETE_SELECTED", "delete_all", " DELETE_ALL", "DELETE_ALL ", "DELET
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import patient_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")

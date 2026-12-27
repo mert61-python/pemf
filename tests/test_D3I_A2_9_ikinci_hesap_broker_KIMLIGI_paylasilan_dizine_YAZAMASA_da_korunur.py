@@ -21,7 +21,7 @@ import pytest
 
 @pytest.fixture
 def mk(monkeypatch, tmp_path):
-    from utils import mqtt_kimlik
+    from pemf_backend.network import mqtt_kimlik
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "hesapB" / "AppData" / "Local"))
@@ -37,7 +37,7 @@ def _taban(tmp_path: Path) -> Path:
 
 
 def test_KRITIK_ilk_hesabin_calisma_kopyasi_DEGISTIRILEMESE_de_ikinci_hesabin_brokeri_KIMLIKLI(mk, tmp_path):
-    from services.headless_services import MosquittoSupervisor
+    from pemf_backend.network.headless_services import MosquittoSupervisor
 
     taban = _taban(tmp_path)
     mk.hazirla()
@@ -65,7 +65,7 @@ def test_KRITIK_ilk_hesabin_calisma_kopyasi_DEGISTIRILEMESE_de_ikinci_hesabin_br
 
 
 def test_KARSIT_hazirlanmamis_kimlikte_taban_AYNEN_ve_paylasilan_dizine_YAZILMAZ(mk, tmp_path):
-    from services.headless_services import MosquittoSupervisor
+    from pemf_backend.network.headless_services import MosquittoSupervisor
 
     taban = _taban(tmp_path)
     assert MosquittoSupervisor.__new__(MosquittoSupervisor)._kimlik_dahil_conf(taban) == taban

@@ -78,10 +78,11 @@ def test_KRITIK_Y20_bipolar_tavan_USTU_duty_update_coil_backendden_AYNEN_gecer(b
 
 @pytest.fixture
 def seans_ortami(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker, live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -163,7 +164,7 @@ def test_KRITIK_Y20_bipolar_tavan_USTU_duty_seans_yolunda_backendden_AYNEN_gecer
 
 @pytest.fixture
 def esp_ortami(seans_ortami, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     from pemf_testkit.topoloji import esp_yolu_gerekir
 

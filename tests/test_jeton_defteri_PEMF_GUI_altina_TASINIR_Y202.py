@@ -6,7 +6,7 @@ vermez (Y96 · Y202a: hak yalnız `<kök>\\PEMF_GUI`) → ikinci Windows hesabı
 açıldığında yolda kalan ödeme yazılamaz / uzlaşmaz). Karar (AYNEN): "`jeton_bekleyen.json` `PEMF_GUI` altına TAŞINIR (eski konumdan bir
 kez, veri kaybetmeden)" · ORTAK §10: "atomik, hedefte varsa EZME; jeton kapalı kalır — Y194".
 
-Ölçülen: GERÇEK `servers.jeton._defter_yolu` (taşıma `os.link` + eski adın silinmesi); süreç ölümü GERÇEK alt süreçte profil kancasıyla
+Ölçülen: GERÇEK `pemf_backend.security.jeton._defter_yolu` (taşıma `os.link` + eski adın silinmesi); süreç ölümü GERÇEK alt süreçte profil kancasıyla
 (`os._exit(9)` — `link` / `unlink` çağrısında ya da yeni dizindeki bir dosyaya ilk `write`'ta, bayt yazılmadan ÖNCE; deterministik),
 istisnalar EN ALT katta (`os.link`). Jeton kapalı kalır: bu yol yalnız defter açılınca koşar (`JETON_SAHIP_ACIK` değişmedi)."""
 
@@ -43,7 +43,7 @@ _COCUK = textwrap.dedent(
     import os, sys
     sys.path.insert(0, sys.argv[1])
     os.environ["PEMF_DATA_DIR"] = sys.argv[2]
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
     an = sys.argv[3]
     gui = os.path.normcase(os.path.abspath(os.path.join(sys.argv[2], "PEMF_GUI")))
 
@@ -71,7 +71,7 @@ def ortam(tmp_path, monkeypatch):
     veri = tmp_path / "veri"  # conftest tmp_path'e kendi yalıtım dizinlerini koyar — veri kökü AYRI
     veri.mkdir()
     monkeypatch.setenv("PEMF_DATA_DIR", str(veri))
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     monkeypatch.setattr(j, "_DEFTER_GOCU", {}, raising=False)  # her test YENİ bir süreç açılışı
     return j, veri, veri / DEFTER, veri / "PEMF_GUI" / DEFTER
@@ -81,7 +81,7 @@ def _uyarilar(caplog, parca: str) -> list[logging.LogRecord]:
     return [
         r
         for r in caplog.records
-        if r.name == "servers.jeton" and r.levelno >= logging.WARNING and parca in r.getMessage()
+        if r.name == "pemf_backend.security.jeton" and r.levelno >= logging.WARNING and parca in r.getMessage()
     ]
 
 
@@ -128,7 +128,7 @@ def test_KRITIK_Y202b_hedefte_defter_VARKEN_EZILMEZ_eski_BIRAKILIR_uyari_BIR_KEZ
             return gercek(kaynak, hedef, *a, **k)
 
         monkeypatch.setattr(os, "link", _yaris)
-    with caplog.at_level(logging.WARNING, logger="servers.jeton"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.security.jeton"):
         ilk, ikinci = j._defter_yolu(), j._defter_yolu()
     assert ilk == ikinci == yeni, f"hedefte defter varken kullanılan yol yanlış: {ilk} / {ikinci}"
     assert yeni.read_bytes() == baska, "hedefteki defter EZİLDİ (oradaki yolda kalan ödemeler kayboldu)"
@@ -149,7 +149,7 @@ def test_KRITIK_Y202b_hedefte_AYNI_BOYUTTA_FARKLI_defter_varken_eski_SILINMEZ(or
     eski.write_bytes(ICERIK)
     yeni.parent.mkdir(parents=True, exist_ok=True)
     yeni.write_bytes(farkli)
-    with caplog.at_level(logging.WARNING, logger="servers.jeton"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.security.jeton"):
         assert j._defter_yolu() == yeni
     assert eski.read_bytes() == ICERIK, (
         "hedefteki AYNI BOYUTLU farklı defter yüzünden eski defter silindi / değişti (kayıt kaybı)"
@@ -161,7 +161,7 @@ def test_KRITIK_Y202b_hedefte_AYNI_BOYUTTA_FARKLI_defter_varken_eski_SILINMEZ(or
 def test_KARSIT_Y202b_PEMF_DATA_DIR_YOKKEN_defter_bugunku_gibi_hesaba_ozel_pemf_dizininde(tmp_path, monkeypatch):
     """D67 orkestratör mutantı (`PEMF_DATA_DIR` yokken yol `~/.pemf/PEMF_GUI/`) YAŞADI: Y202 yalnız paylaşılan kökü taşır; geliştirici /
     tek hesap kipinde defter BUGÜNKÜ yerinde (`~/.pemf/jeton_bekleyen.json`) kalır — ikinci bir göç yolu açılmaz."""
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     ev = tmp_path / "ev"
     ev.mkdir()
@@ -180,7 +180,7 @@ def test_KRITIK_Y202b_hedefte_AYNI_BAYTLI_ayri_kopya_varken_eski_ad_silinir_uyar
     yeni.parent.mkdir(parents=True, exist_ok=True)
     yeni.write_bytes(ICERIK)
     assert not os.path.samefile(eski, yeni), "aparat: iki ad aynı dosya olmamalı"
-    with caplog.at_level(logging.WARNING, logger="servers.jeton"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.security.jeton"):
         yol = j._defter_yolu()
     assert yol == yeni and yeni.read_bytes() == ICERIK, (
         f"aynı içerikli hedef varken kullanılan yol / içerik yanlış: {yol}"
@@ -218,7 +218,7 @@ def test_KRITIK_Y202b_tasima_DUSERSE_eski_konum_kullanilir_KAYIT_KAYBOLMAZ_sonra
         raise PermissionError(13, "erişim engellendi (sahte, en alt kat)")
 
     monkeypatch.setattr(os, "link", _dus)
-    with caplog.at_level(logging.WARNING, logger="servers.jeton"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.security.jeton"):
         yol = j._defter_yolu()
     assert yol == eski, f"taşıma düşünce eski konumdaki defter BIRAKILDI — kayıtları görünmez olur: {yol}"
     assert eski.read_bytes() == ICERIK and not yeni.exists(), "taşıma düşünce defter değişti / yarım kopya kaldı"
@@ -238,7 +238,7 @@ def test_KRITIK_Y202b_tasima_ORTASINDA_OLUM_iki_konumdan_birinde_TAM_sonraki_aci
     j, veri, eski, yeni = ortam
     eski.write_bytes(ICERIK)
     r = subprocess.run(
-        [sys.executable, "-c", _COCUK, str(KOK / "apps" / "backend"), str(veri), an],
+        [sys.executable, "-c", _COCUK, str(KOK / "backend" / "server" / "src"), str(veri), an],
         capture_output=True, text=True, timeout=120,
     )  # fmt: skip
     assert r.returncode in (0, 9), f"çocuk süreç beklenmedik biçimde bitti (rc={r.returncode}):\n{r.stderr[-1500:]}"

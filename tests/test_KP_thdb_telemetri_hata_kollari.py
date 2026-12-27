@@ -18,7 +18,7 @@ import pytest
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     for ad in ("PEMF_RETAIN_PII_DAYS", "PEMF_MASK_HISTORY_PII", "PEMF_RETAIN_EVENT_DAYS", "PEMF_RETAIN_SENSOR_DAYS"):
         monkeypatch.delenv(ad, raising=False)

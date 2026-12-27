@@ -9,7 +9,7 @@ bölgede (denetim izi, sahip e-postası, DB satırı, artık koşular, ESP döng
 
 GERÇEK: `/api/session/start`, `/api/session/stop`, `HardwareController` (kayıtçı kuyruk), `coil_run_tracker`, tmp
 `TreatmentHistoryDB`. Sahte: yalnız istisna enjeksiyonu — (a) DB satırından ÖNCE (`_lookup_owner_email`), (b) DB satırından
-SONRA (ESP frekans normalizasyonu, `utils.stm32_protocol_limits`).
+SONRA (ESP frekans normalizasyonu, `pemf_backend.device.stm32_protocol_limits`).
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ _B1 = sorted(TUM_STM)[0]
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    import database.treatment_history_db as thdb
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.database.treatment_history_db as thdb
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -82,7 +82,7 @@ def _patlat(mp, api, nokta):
 
         mp.setattr(api, "_lookup_owner_email", _sahip)
     else:
-        import utils.stm32_protocol_limits as lim
+        import pemf_backend.device.stm32_protocol_limits as lim
 
         def _normallestir(*_a, **_k):
             raise RuntimeError("acik-9: beklenmeyen hata (DB satirindan SONRA, surusten ONCE)")

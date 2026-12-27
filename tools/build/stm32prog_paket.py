@@ -12,7 +12,7 @@ açık kaynak koşullarına SOKULMAZ → ST ikilileri DEPOYA (git) KONMAZ: paket
 
 SABİT SÜRÜM: `tools/build/stm32prog_dosyalari.json` (sürüm + her dosyanın sha256 / boyutu). Kaynak listeyle BİREBİR değilse paket
 ÜRETİLMEZ (yarım ya da başka sürüm yakıcı sahaya gitmez). Liste pakete de girer (`tools/stm32prog/stm32prog_dosyalari.json`): ürün
-(`utils.stm_yakma.paketteki_yakici`) exe'yi onunla doğrular.
+(`pemf_backend.update.stm_yakma.paketteki_yakici`) exe'yi onunla doğrular.
 
 KATMAN: base-deps (yalnız yakıcı / bağımlılık değişince iner; app katmanında olsaydı HER yayın ~55 MB fazla indirirdi). Mevcut kurulumun
 güncellemesinde deps sha'sı değişir → bir kez iner; geri alımda (`runtime.old`) eski deps'le birlikte gider (eski istemci paketteki
@@ -39,7 +39,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 GUII = HERE.parents[1]
 LISTE = HERE / "stm32prog_dosyalari.json"
-#: Paket içi yer (`PEMF_Backend` kökü altında) — `utils.stm_yakma.PAKET_YAKICI_DIZINI` ile AYNI (kapı ikisini eşler).
+#: Paket içi yer (`PEMF_Backend` kökü altında) — `pemf_backend.update.stm_yakma.PAKET_YAKICI_DIZINI` ile AYNI (kapı ikisini eşler).
 ARC_ONEKI = "PEMF_Backend/tools/stm32prog/"
 LISTE_ADI = "stm32prog_dosyalari.json"
 #: SLA0048 metni CubeProgrammer eklentisinin `tools/` ağacında değil, feature `about.html`'inde — `hazirla --sla` ile bu ada kopyalanır.

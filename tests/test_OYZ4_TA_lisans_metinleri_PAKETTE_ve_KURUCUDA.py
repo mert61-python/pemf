@@ -107,7 +107,11 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
     ):
         shutil.copy2(KOK / "tools" / "build" / ad, sahte_kok / "tools" / "build" / ad)
     # C0 (istem 91): make_base_zip korumalı paket adını paket sözleşmesinden okur (tablo + depo kökü işareti de gerekir)
-    for rel in ("tools/build/paket_sozlesmesi.py", "apps/backend/utils/paket_yollari.py", "pyproject.toml"):
+    for rel in (
+        "tools/build/paket_sozlesmesi.py",
+        "backend/server/src/pemf_backend/common/paket_yollari.py",
+        "pyproject.toml",
+    ):
         (sahte_kok / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / rel, sahte_kok / rel)
     shutil.copy2(KOK / "THIRD_PARTY_LICENSES.md", sahte_kok / "THIRD_PARTY_LICENSES.md")

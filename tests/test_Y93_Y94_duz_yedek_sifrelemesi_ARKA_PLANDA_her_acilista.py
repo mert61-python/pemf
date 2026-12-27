@@ -40,7 +40,7 @@ def _duz_db(yol: Path, ad: str) -> None:
 
 @pytest.fixture
 def kok(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: K)
     monkeypatch.delenv("PEMF_KEEP_PLAIN_BACKUP", raising=False)

@@ -71,7 +71,7 @@ def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     # Süreç-geneli sır önbelleği sızmasın (conftest deseni).
     try:
-        from utils import secrets_manager as sm
+        from pemf_backend.security import secrets_manager as sm
 
         if hasattr(sm, "_CACHE"):
             sm._CACHE.clear()
@@ -102,7 +102,7 @@ def test_KRITIK_ikinci_tasima_DUSERSE_veritabani_YERINDE_KALIR(ortam, monkeypatc
     MUTASYON: `migrate_to_encrypted_if_needed` içindeki geri-alma (restore) dalını sil
     → KIRMIZI (db dosyası kaybolur) — D2.08'den beri sqlcipher3 YOKKEN de (sahte kol).
     """
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     db = ortam / "test_gecmis.db"
     _duz_db_kur(db, "YarimKalanHasta")
@@ -138,7 +138,7 @@ def test_KRITIK_ikinci_tasima_DUSERSE_veritabani_YERINDE_KALIR(ortam, monkeypatc
 
 def test_KARSIT_KANIT_engel_yokken_goc_NORMAL_tamamlanir(ortam, baglayici):
     """Kural "hep iptal et"e kaymasın: engel yokken göç gerçekten olmalı."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     db = ortam / "test_normal.db"
     _duz_db_kur(db, "NormalHasta")
@@ -156,7 +156,7 @@ def test_KRITIK_onceki_yarim_gocten_KENDILIGINDEN_toparlar(ortam, baglayici):
 
     MUTASYON: baştaki yarım-göç toparlama dalını sil → KIRMIZI.
     """
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     db = ortam / "test_yarim.db"
     yedek = Path(str(db) + ".plain.bak")
@@ -177,7 +177,7 @@ def test_KRITIK_GECICI_kilit_yeniden_denemeyle_ASILIR(ortam, monkeypatch, baglay
     MUTASYON: `_tasi_yeniden_dene` içindeki döngüyü tek denemeye indir → KIRMIZI
     (geçici kilit göçü kalıcı olarak iptal ettirir).
     """
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     db = ortam / "test_gecici.db"
     _duz_db_kur(db, "GeciciKilitHasta")
@@ -212,7 +212,7 @@ def test_KRITIK_onceki_duz_metin_yedek_GOCTE_SILINMEZ_kenara_alinir(ortam, bagla
 
     MUTASYON: `backup = db + ".plain.bak"` ardına `os.unlink(backup)` → KIRMIZI (iki bağlayıcıda).
     """
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     db = ortam / "test_onceki_yedek.db"
     _duz_db_kur(db, "CanliHasta")
@@ -248,8 +248,8 @@ def test_KRITIK_toparlama_HATASI_LOGLANIR_davranis(tmp_path, monkeypatch, caplog
     """
     import logging
 
-    from database import sqlcipher_util as su
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.database import sqlcipher_util as su
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
 
@@ -300,10 +300,10 @@ def _tedavi_delegesini_bul():
     """Tedavi DB'sinin `_migrate_to_encrypted_if_needed` metodunu TAŞIYAN dosyada metodun AST düğümü.
 
     Dosya adı SABİT YAZILMAZ (B4 bölmesi metodu `thdb_sema.py`ye taşıdı; sonraki bölme kapıyı kör
-    bırakmasın) — `apps/backend/database/` altında tanım aranır."""
+    bırakmasın) — `backend/server/src/pemf_backend/database/` altında tanım aranır."""
     import ast
 
-    for yol in sorted((KOK / "apps" / "backend" / "database").glob("*.py")):
+    for yol in sorted((KOK / "backend" / "server" / "src" / "pemf_backend" / "database").glob("*.py")):
         agac = ast.parse(yol.read_text(encoding="utf-8"))
         for n in ast.walk(agac):
             if isinstance(n, ast.FunctionDef) and n.name == "_migrate_to_encrypted_if_needed":
@@ -345,7 +345,10 @@ def test_KRITIK_HER_IKI_goc_yolu_da_KORUNUYOR():
     # asıl delege (thdb_sema.py) HİÇ okunmuyordu.
     import ast
 
-    for yol in ("apps/backend/database/sqlcipher_util.py", "apps/backend/utils/path_utils.py"):
+    for yol in (
+        "backend/server/src/pemf_backend/database/sqlcipher_util.py",
+        "backend/server/src/pemf_backend/common/path_utils.py",
+    ):
         cagrilar = _cagri_adlari(ast.parse((KOK / yol).read_text(encoding="utf-8")))
         assert "_yarim_goc_toparla" in cagrilar or "migrate_to_encrypted_if_needed" in cagrilar, (
             f"{yol}: yarim-goc TOPARLAMA ne CAGRILIYOR ne de toparlamayi cagiran ortak goce "
@@ -355,7 +358,9 @@ def test_KRITIK_HER_IKI_goc_yolu_da_KORUNUYOR():
     # TEDAVİ YOLU — iki halka, ikisi de GERÇEK çağrıya pinli:
     #   (1) kurucu göç metodunu ÇAĞIRIR (treatment_history_db.TreatmentHistoryDB.__init__),
     #   (2) metot ortak göçe KENDİ DB yolunu (`self.db_path`) verir (thdb_sema.py).
-    thdb_agac = ast.parse((KOK / "apps/backend/database/treatment_history_db.py").read_text(encoding="utf-8"))
+    thdb_agac = ast.parse(
+        (KOK / "backend/server/src/pemf_backend/database/treatment_history_db.py").read_text(encoding="utf-8")
+    )
     kurucu = next(
         (
             f
@@ -391,7 +396,7 @@ def test_KRITIK_HER_IKI_goc_yolu_da_KORUNUYOR():
     # ⚠️ 2-B (Y95): HAM kaynak (C yorum sökücüsü DEĞİL). `c_soy` Python'da `'`/`"` paritesiyle dize durumunu çeviriyor;
     # docstring'deki bir kesme işareti (ör. "SSD/eMMC'de") paritesini değiştirince `migration_backups/*.db` bir C blok
     # yorumu başlatıp dosyanın kalanını boşalttı → AST "kapanmamış dize" ile düştü (ölçüldü). AST yorumu zaten görmez.
-    agac = ast.parse((KOK / "apps/backend/database/sqlcipher_util.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "backend/server/src/pemf_backend/database/sqlcipher_util.py").read_text(encoding="utf-8"))
     ortak = next(
         (n for n in ast.walk(agac) if isinstance(n, ast.FunctionDef) and n.name == "migrate_to_encrypted_if_needed"),
         None,
@@ -450,8 +455,8 @@ def test_KRITIK_tedavi_DB_kurucusu_yarim_gocu_KENDI_yolunda_TOPARLAR(tmp_path, m
     sahte bir dizeyle verilir, binding None'a çekilir → şifreleme hiç denenmez, yalnız toparlama
     koşar; tedavi DB'si düz-metin açılır (bayrak kapalı).
     """
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.delenv("PEMF_SQLCIPHER_KEY", raising=False)
@@ -530,7 +535,7 @@ def test_ikinci_kopya_PAYLASILAN_yardimcilari_kullaniyor():
     ⚠️ Bu yüzden `treatment_history_db` korumaları KENDİ yazmaz, `sqlcipher_util`den
     IMPORT eder. Böylece davranış tek yerde tanımlı kalır.
 
-    ⚠️ D2.09 (B-10.239, 2026-10-06): eski çıpa `"from database.sqlcipher_util import" in src` idi ve
+    ⚠️ D2.09 (B-10.239, 2026-10-06): eski çıpa `"from pemf_backend.database.sqlcipher_util import" in src` idi ve
     dosyadaki İLGİSİZ yerel importlar (metot içi `import_sqlcipher` / `get_sqlcipher_key`) onu her zaman
     karşılıyordu → tedavi modülüne YEREL bir `karantinaya_al` (düz-metin koruması yok) ya da
     `anahtar_uyusmazligi_mi` (her hata uyuşmazlık) kopyası konunca YEŞİL kaldı (ölçüldü). Artık:
@@ -540,15 +545,15 @@ def test_ikinci_kopya_PAYLASILAN_yardimcilari_kullaniyor():
     """
     import ast
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     for ad in ("anahtar_uyusmazligi_mi", "karantinaya_al"):
         fn = getattr(thdb, ad, None)
-        assert getattr(fn, "__module__", None) == "database.sqlcipher_util", (
+        assert getattr(fn, "__module__", None) == "pemf_backend.database.sqlcipher_util", (
             f"treatment_history_db.{ad} ortak `sqlcipher_util`den GELMIYOR ({getattr(fn, '__module__', None)}) "
             "-> tedavi DB'si kendi kopyasini kullaniyor, iki kopya ayrisir (duz-metin korumasi kaybolabilir)"
         )
-    db_dizin = KOK / "apps" / "backend" / "database"
+    db_dizin = KOK / "backend" / "server" / "src" / "pemf_backend" / "database"
     yerel = []
     for yol in [db_dizin / "treatment_history_db.py", *sorted(db_dizin.glob("thdb_*.py"))]:
         for n in ast.walk(ast.parse(yol.read_text(encoding="utf-8"))):
@@ -570,7 +575,7 @@ def test_KRITIK_toparlama_HATASI_sessizce_YUTULMAZ():
     """
     import ast
 
-    agac = ast.parse((KOK / "apps/backend/utils/path_utils.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "backend/server/src/pemf_backend/common/path_utils.py").read_text(encoding="utf-8"))
     fn = next(d for d in ast.walk(agac) if isinstance(d, ast.FunctionDef) and d.name == "initialize_database")
 
     def _cagiriyor(dugum):
@@ -633,7 +638,7 @@ def test_KRITIK_duz_metin_yedek_ASLA_SILINMEZ():
     #  4) A1·2/2 (2026-09-15): tedavi yolu artık göç gövdesini TAŞIMIYOR, ortak göçe DELEGE
     #     ediyor. Sıra sözleşmesi tek uygulamada ölçülür; delegasyonun kendisi
     #     `test_KRITIK_tedavi_yolu_ORTAK_goce_DELEGE_eder` ile ayrıca kilitli.
-    hedefler = (("apps/backend/database/sqlcipher_util.py", "migrate_to_encrypted_if_needed"),)
+    hedefler = (("backend/server/src/pemf_backend/database/sqlcipher_util.py", "migrate_to_encrypted_if_needed"),)
     for yol, fon_adi in hedefler:
         agac = ast.parse((KOK / yol).read_text(encoding="utf-8"))
         fon = next(
@@ -682,7 +687,9 @@ def test_KRITIK_toparlama_ACL_kilidinden_ONCE_kosar():
     """
     import ast
 
-    agac = ast.parse((KOK / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
+    )
 
     def _sira(govde, ad):
         for i, d in enumerate(govde):
@@ -724,8 +731,8 @@ def test_KRITIK_plain_bak_kilidi_kullaniciyi_DISARI_ATMAZ(tmp_path, monkeypatch)
     import inspect
     import logging
 
-    import backend_service as bs
-    import utils.file_acl as fa
+    import pemf_backend.backend_service as bs
+    import pemf_backend.security.file_acl as fa
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

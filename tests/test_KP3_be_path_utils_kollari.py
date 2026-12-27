@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `utils/path_utils.py` kapsanmayan kolları (veri kökü / eski kök göçü / cihaz kimliği / eşleştirme kodu / sürüm) — her test bir
+"""KP-3 C · `common/path_utils.py` kapsanmayan kolları (veri kökü / eski kök göçü / cihaz kimliği / eşleştirme kodu / sürüm) — her test bir
 DAVRANIŞ iddiası. ⚠️ Ürün kodu (VERİ GÖÇÜ) DEĞİŞMEDİ; gerçek ProgramData / APPDATA / ev dizini AÇILMAZ — hepsi tmp'ye yönlendirilir.
 
 - Anahtar göçü: eski kökteki sır dosyası bozuksa göç YAPILMAZ (uyarı, False — hedef ezilmez); ham anahtar okuyucu bozuk dosyada "".
@@ -21,7 +21,7 @@ import types
 import uuid
 
 import pytest
-from utils import path_utils as pu
+from pemf_backend.common import path_utils as pu
 
 LOG = pu.__name__
 

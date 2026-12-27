@@ -21,7 +21,7 @@ import pytest
 
 @pytest.fixture
 def hasta_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -65,7 +65,7 @@ def test_KRITIK_cihaz_tasimada_oneksiz_legacy_alan_YER_TUTUCU_olarak_yazilmaz(ha
     """Ürünün taşıma yolu (api_server `export_clinic_data` → `get_all_patients`; `import_clinic_data` →
     `add_patient(h, id)`) ile aynı adımlar: kaynakta çözülemeyen alan hedefe '[okunamayan kayıt]' olarak YAZILIRSA
     anahtar sonradan bulunsa bile veri KALICI kaybolur."""
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     hid = hasta_db.add_patient({"name": "Gecici", "owner": "T", "species": "Kedi"})
     _ham_yaz(hasta_db, hid, "name", _oneksiz(eski_anahtar, "TasinanHasta"))
@@ -88,7 +88,7 @@ def test_KARSIT_bilinmeyen_anahtarli_oneksiz_alan_YER_TUTUCU_duz_metin_AYNEN(has
     GÖSTERİLMEZ (yer-tutucu); Fernet olmayan eski düz-metin değer olduğu gibi döner.
     MUTASYON: yer-tutucu dalını kaldırmak (ham değeri döndürmek) → KIRMIZI."""
     from cryptography.fernet import Fernet
-    from database.patient_database import _UNREADABLE_PLACEHOLDER
+    from pemf_backend.database.patient_database import _UNREADABLE_PLACEHOLDER
 
     hid = hasta_db.add_patient({"name": "Gecici", "owner": "T", "species": "Kedi"})
     _ham_yaz(hasta_db, hid, "name", _oneksiz(Fernet(Fernet.generate_key()), "KimseninAnahtariDegil"))

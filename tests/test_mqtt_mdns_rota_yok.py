@@ -2,14 +2,14 @@
 # Author: mertaygn, cglrgrkn
 """`_mqtt` mDNS SERVİSİ, DEFAULT ROUTE YOKKEN HİÇ YAYINLANMIYORDU (denetim 2026-08-17, cid. 2).
 
-`apps/backend/services/mdns_service._get_local_ip` tek aşamalıydı: UDP `connect(("8.8.8.8", 80))` DEFAULT ROUTE
+`backend/server/src/pemf_backend/network/mdns_service._get_local_ip` tek aşamalıydı: UDP `connect(("8.8.8.8", 80))` DEFAULT ROUTE
 ister. Offline klinikte ya da hotspot-only kurulumda (`backend/server/scripts/start_hotspot.ps1` kendi yorumunda
 *"özellikle offline klinikte GetInternetConnectionProfile null"* diyor) route YOKTUR → fonksiyon
 kalıcı `127.0.0.1` dönüyor, çağıranların 127.* guard'ı (ilk kayıt **ve** re-register) kaydı atlıyor
 ve `pemf-gateway.local` SÜREÇ ÖMRÜ BOYUNCA yayınlanmıyordu.
 
 Log *"arayüz gelince kaydolacak"* diyordu ama o söz TUTULAMIYORDU: tek kurtarma yolu
-`apps/backend/utils/zeroconf_singleton.ensure_interfaces_current` ve o da arayüz KÜMESİ değişmediği için
+`backend/server/src/pemf_backend/network/zeroconf_singleton.ensure_interfaces_current` ve o da arayüz KÜMESİ değişmediği için
 (`set(ips) == set(_bound_ips)` → erken `return False`) callback'leri hiç çağırmıyor — hotspot IP'si
 zaten baştan var. Bu, `_pemfvet` için b30d7bd'de ölçülüp kabul edilen S2 senaryosunun BİREBİR aynısı.
 
@@ -71,12 +71,12 @@ def _rota_yok(monkeypatch, mod):
 
 @pytest.fixture()
 def md(monkeypatch):
-    """`services.mdns_service` + sahte Zeroconf. TEK import yolu (iki modül nesnesi tuzağı yok)."""
-    from services import mdns_service
+    """`pemf_backend.network.mdns_service` + sahte Zeroconf. TEK import yolu (iki modül nesnesi tuzağı yok)."""
+    from pemf_backend.network import mdns_service
 
     zc = _SahteZeroconf()
-    monkeypatch.setattr("utils.zeroconf_singleton.get_shared_zeroconf", lambda: zc)
-    monkeypatch.setattr("utils.zeroconf_singleton.add_reregister_callback", lambda cb: None)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.get_shared_zeroconf", lambda: zc)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.add_reregister_callback", lambda cb: None)
     return mdns_service, zc
 
 
@@ -84,7 +84,7 @@ def test_KRITIK_ROTA_YOKKEN_gercek_LAN_IP_bulunur(md, monkeypatch):
     """`_get_local_ip` rota yoksa ifaddr'a düşmeli — yoksa hiçbir kayıt yapılamaz."""
     mdns_service, _ = md
     sayac = _rota_yok(monkeypatch, mdns_service)
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.137.1"])
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.137.1"])
 
     ip = mdns_service._get_local_ip()
 
@@ -102,8 +102,8 @@ def test_KRITIK_ROTA_YOKKEN_mqtt_servisi_KAYDEDILIR(md, monkeypatch):
     `_running` kapatılarak sonsuz döngüden çıkılır."""
     mdns_service, zc = md
     sayac = _rota_yok(monkeypatch, mdns_service)
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.137.1"])
-    monkeypatch.setattr("utils.zeroconf_singleton.ensure_interfaces_current", lambda: False)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.137.1"])
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.ensure_interfaces_current", lambda: False)
 
     svc = mdns_service.MDNSService(mqtt_port=1883)
     svc._running = True
@@ -138,7 +138,7 @@ def test_ROTA_VARSA_davranis_DEGISMEZ_karsit_kanit(md, monkeypatch):
         cagrildi["ifaddr"] = True
         return ["10.0.0.9"]
 
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", _ifaddr)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", _ifaddr)
 
     class _Sahte:
         AF_INET = _stdlib_socket.AF_INET
@@ -172,8 +172,8 @@ def test_hicbir_ADAY_yoksa_loopback_DONER_ve_YAYINLANMAZ(md, monkeypatch):
     guard'ı kaydı atlar. Yamanın "her hâlükârda bir şey yayınla"ya kaymadığının kanıtı."""
     mdns_service, zc = md
     _rota_yok(monkeypatch, mdns_service)
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", lambda: [])
-    monkeypatch.setattr("utils.zeroconf_singleton.ensure_interfaces_current", lambda: False)
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", lambda: [])
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton.ensure_interfaces_current", lambda: False)
 
     assert mdns_service._get_local_ip() == "127.0.0.1"
 
@@ -190,7 +190,7 @@ def test_stop_sonrasi_reregister_CANLANDIRMAZ(md, monkeypatch):
     Yama `_running` guard'ına dokunmuyor; bu test onu kilitler."""
     mdns_service, zc = md
     _rota_yok(monkeypatch, mdns_service)
-    monkeypatch.setattr("utils.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.137.1"])
+    monkeypatch.setattr("pemf_backend.network.zeroconf_singleton._real_lan_ipv4s", lambda: ["192.168.137.1"])
 
     svc = mdns_service.MDNSService(mqtt_port=1883)
     svc._running = False  # stop() sonrası durum

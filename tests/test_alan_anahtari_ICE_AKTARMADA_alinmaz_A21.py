@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """2-A İNCELEME A2-1.1 · A2-1.3 (D2.45 · Y9 · Ö.4-Y8 · B-9.25) — ALAN ŞİFRELEME ANAHTARI İÇE AKTARMADA ALINMAZ.
 
-ÖLÇÜLEN KUSUR. `pemf_gui/config.py`nin modül düzeyi singleton'ı (`config = ConfigManager()`) birincil alan anahtarını
+ÖLÇÜLEN KUSUR. `backend/server/src/pemf_backend/config.py`nin modül düzeyi singleton'ı (`config = ConfigManager()`) birincil alan anahtarını
 (`patient_fernet_key`) KURULURKEN alıyordu; modül `backend_service` → `headless_core` → `patient_database` zincirinde
 İÇE AKTARILIRKEN yüklenir:
   * Sır dosyası BOZUKKEN ya da `patient_fernet_key` bu makinede ÇÖZÜLEMEZKEN (makine değişimi / Windows yeniden
@@ -29,14 +29,14 @@ from pemf_testkit import TESTKIT_YOLU, kok
 from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 
 
 @pytest.fixture
 def sm(monkeypatch):
     """İzole veri kökünde temiz SecretsManager (ACL kilidi kaydedilmez, uygulanmaz)."""
-    from utils import file_acl
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import secrets_manager as _sm
 
     monkeypatch.setattr(file_acl, "lock_down_file", lambda *a, **k: True)
     _sm._cache = None
@@ -54,10 +54,9 @@ def test_KRITIK_A21_alan_anahtari_ALINAMAZKEN_hasta_DB_DOKUNULMADAN_acilmaz_sir_
 ):
     """MUTASYON: anahtarı yeniden `__init__`te almak → KIRMIZI (kurucu düşer = modül düzeyi singleton içe aktarmada
     ölür); hasta DB kurucusunda anahtarı ALMAMAK → KIRMIZI (sır düzelince de açılmaz — Y43 iyileşmesi yok)."""
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
     from cryptography.fernet import Fernet
-
-    from pemf_gui.config import ConfigManager
+    from pemf_backend.config import ConfigManager
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -129,12 +128,12 @@ def _kurtarma_kos(tmp_path: Path, argv: list, sir: dict | None = None, on_kod: s
     )
     kod = (
         f"import sys; sys.path.insert(0, r'{TESTKIT_YOLU}'); from pemf_testkit import alt_surec_ag_bekcisi as _ag; sys.path.remove(r'{TESTKIT_YOLU}'); "
-        f"import runpy; sys.path.insert(0, r'{KOK}'); sys.path.insert(0, r'{BACKEND}')\n"
+        f"import runpy; sys.path.insert(0, r'{KOK}'); sys.path.insert(0, r'{BACKEND.parent}')\n"
         f"{on_kod}"
         f"sys.argv = ['PEMF_Backend.exe'] + {argv!r}\n"
         "rc = 0\n"
         "try:\n"
-        "    runpy.run_path(r'apps/backend/backend_service.py', run_name='__main__')\n"
+        "    runpy.run_path(r'backend/server/src/pemf_backend/backend_service.py', run_name='__main__')\n"
         "except SystemExit as e:\n"
         "    rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)\n"
         "print('AG=' + repr(_ag.ENGELLENEN)); print('RC=' + str(rc))\n"
@@ -145,7 +144,7 @@ def _kurtarma_kos(tmp_path: Path, argv: list, sir: dict | None = None, on_kod: s
 
 
 def _zarf(tmp_path: Path):
-    from utils.backup_recovery import build_envelope, generate_recovery_code
+    from pemf_backend.maintenance.backup_recovery import build_envelope, generate_recovery_code
 
     kod = generate_recovery_code()
     z = tmp_path / "kurtarma-zarfi.enc"
@@ -162,7 +161,7 @@ def _zarf(tmp_path: Path):
 
 
 def test_KRITIK_A13_TAZE_kurulumda_kurtarma_YAZ_anahtarlari_YAZAR(tmp_path):
-    """Belgelenen felaket kurtarma sırası (tools/kurtarma.py): yeni makineye kur → `--kurtarma --zarf --kod --yaz`.
+    """Belgelenen felaket kurtarma sırası (backend/server/src/pemf_backend/kurtarma.py): yeni makineye kur → `--kurtarma --zarf --kod --yaz`.
     İçe aktarma kendi anahtarını üretiyorsa araç onu "mevcut" sayıp DURUR (rc 3) — zarftaki anahtarlar yazılmaz."""
     z, kod = _zarf(tmp_path)
     p, app = _kurtarma_kos(tmp_path, ["--kurtarma", "--zarf", str(z), "--kod", kod, "--yaz"])
@@ -181,7 +180,7 @@ def test_KRITIK_A13_TAZE_kurulumda_kurtarma_YAZ_anahtarlari_YAZAR(tmp_path):
 def test_KRITIK_A13_COZULEMEYEN_eski_sir_dururken_kurtarma_araci_ACILIR(tmp_path):
     """Makine değişimi: eski veri kökü (çözülemeyen DPAPI sırlarıyla) yeni makinede duruyor; kurtarma aracı zarfı
     AÇABİLMELİ (göster kipi, yazmadan). Eskiden `import backend_service` ConfigManager'da `RuntimeError`la ölüyordu."""
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import secrets_manager as _sm
 
     z, kod = _zarf(tmp_path)
     sir = {
@@ -202,7 +201,7 @@ def test_KRITIK_A13_COZULEMEYEN_eski_sir_dururken_kurtarma_araci_ACILIR(tmp_path
 
 #: Sır deposunun `patient_fernet_key` taşıyan kaydını düşüren alt-kat taklidi (AV / kilit — `os.replace` PermissionError'ı).
 _ALAN_ANAHTARI_YAZIMI_DUSER = (
-    "from utils import secrets_manager as _sm\n"
+    "from pemf_backend.security import secrets_manager as _sm\n"
     "_o_save = _sm._save\n"
     "def _save(doc):\n"
     "    if (doc.get('auto') or {}).get('patient_fernet_key'):\n"

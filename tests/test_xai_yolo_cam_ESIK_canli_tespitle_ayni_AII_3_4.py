@@ -85,8 +85,8 @@ def sahte_cam(monkeypatch):
 
 
 def test_KRITIK_retikulosit_XAI_esigi_ROUTER_canli_esigiyle_ayni(sahte_cam, monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as ifr
 

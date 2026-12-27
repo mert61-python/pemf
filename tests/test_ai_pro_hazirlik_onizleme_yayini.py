@@ -40,8 +40,8 @@ class _DeadCap(_FakeCap):
 
 @pytest.fixture()
 def env(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap = dict(air._ai_organ_cache)
     air._ai_organ_cache.update(

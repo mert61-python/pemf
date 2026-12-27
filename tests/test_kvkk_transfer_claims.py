@@ -57,7 +57,9 @@ def test_m9_dayanagi_ANILIR(metin):
 def test_KRITIK_hasta_bulut_syncı_GERCEKTEN_kapali():
     """Metin "hasta ve seans kayıtları yurt dışına aktarılmaz … varsayılan kapalı" diyor.
     Varsayılan bir gün açılırsa metin YANLIŞ BEYAN hâline gelir."""
-    src = (KOK / "apps" / "backend" / "servers" / "sync_worker.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py").read_text(
+        encoding="utf-8"
+    )
     m = re.search(
         r'patient_sync_enabled\s*=\s*os\.environ\.get\(\s*"PEMF_CLOUD_PATIENT_SYNC"\s*,\s*"([^"]*)"\s*\)\s*==\s*"1"',
         src,
@@ -74,7 +76,7 @@ def test_KRITIK_hasta_syncı_KAPALIYKEN_RPC_YOLUNA_GIRILMEZ(monkeypatch):
     hasta/seans gönderme yollarına HİÇ girilmediği doğrulanır. Cihaz kayıt defteri yayını ise
     beklenen davranıştır — metin onu zaten beyan ediyor."""
     monkeypatch.delenv("PEMF_CLOUD_PATIENT_SYNC", raising=False)
-    from servers import sync_worker
+    from pemf_backend.network import sync_worker
 
     w = sync_worker.CloudSyncWorker(supabase_url="", supabase_key="", interval_sec=1)
     assert w.patient_sync_enabled is False, "bayrak varsayilan ACIK"
@@ -99,7 +101,7 @@ def test_bayrak_ACILINCA_hasta_yolu_calisir(monkeypatch):
     """Karşı-kanıt: test "hiç çağrılmıyor"u bayrak yüzünden mi yoksa yol ölü olduğu için mi
     görüyor? Bayrağı açınca yola girilmeli — yoksa üstteki test boş güvence olurdu."""
     monkeypatch.setenv("PEMF_CLOUD_PATIENT_SYNC", "1")
-    from servers import sync_worker
+    from pemf_backend.network import sync_worker
 
     w = sync_worker.CloudSyncWorker(supabase_url="", supabase_key="", interval_sec=1)
     girilen = []
@@ -117,7 +119,7 @@ def test_bayrak_ACILINCA_hasta_yolu_calisir(monkeypatch):
 # ── D2.06 (B-10.137 · B-10.138 · A-38): gönderilen alan kümesi ve saklama süreleri KODDAN türetilir ─────────────────────
 # Eski iki kapı kördü (ölçüldü — 9 mutantın 9'unda yeşil): cihaz alanları 16 boşluk girintiye bağlı bir düzenli ifadeyle
 # toplanıp yalnız ÖNCEDEN bilinen anahtarlara bakılıyordu (yeni bir anahtar ya da `_surum_alanlari`na eklenen alan görünmüyordu);
-# saklama kapısı metinde "365" yoksa ATLANIYOR, varsa `apps/backend/database/` içinde herhangi bir "365" geçmesini yeterli sayıyordu.
+# saklama kapısı metinde "365" yoksa ATLANIYOR, varsa `backend/server/src/pemf_backend/database/` içinde herhangi bir "365" geçmesini yeterli sayıyordu.
 # Şimdi: (a) `_publish_device_registry` içindeki HER sözlük anahtarı (RPC `p_` öneki soyulur) + `**_surum_alanlari()`nın ürettiği HER
 # anahtar AST ile çıkarılır; her biri metindeki karşılığa eşlenmeli, eşlemesi olmayan YENİ alan doğrudan KIRMIZI. (b) Devrede olan
 # saklama varsayılanları (headless bakımın `_retain_days(...)` çağrıları, ayar ucunun `_PII_VARSAYILAN_GUN`'ü, günlük bakımın
@@ -125,12 +127,12 @@ def test_bayrak_ACILINCA_hasta_yolu_calisir(monkeypatch):
 # (c) Geçmiş PII maskesi (`PEMF_MASK_HISTORY_PII`) varsayılanı KAPALI pinlenir — metin maskelemeyi "opt-in" anlatır (Ö.4: varsayılan-açık
 # maske GERİ EKLENMEZ).
 
-_SYNC = KOK / "apps" / "backend" / "servers" / "sync_worker.py"
-_HEADLESS = KOK / "apps" / "backend" / "services" / "headless_db_maintenance.py"
-_ROUTER = KOK / "apps" / "backend" / "servers" / "system_router.py"
-_PII = KOK / "apps" / "backend" / "database" / "thdb_pii.py"
-_API = KOK / "apps" / "backend" / "servers" / "api_server.py"
-_KVKK = KOK / "apps" / "backend" / "services" / "kvkk_anonimlestirme.py"
+_SYNC = KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py"
+_HEADLESS = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "headless_db_maintenance.py"
+_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "system_router.py"
+_PII = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_pii.py"
+_API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
+_KVKK = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "kvkk_anonimlestirme.py"
 
 
 def _fonksiyon(agac, ad):
@@ -216,7 +218,7 @@ def _modul_sabiti(yol, ad):
 
 
 def _anonimlestirme_esigi() -> int:
-    """Üretimdeki anonimleştirme eşiği: D2.54'ten beri günlük bakım `services.kvkk_anonimlestirme.tur`u çağırır, eşik o modülün
+    """Üretimdeki anonimleştirme eşiği: D2.54'ten beri günlük bakım `pemf_backend.maintenance.kvkk_anonimlestirme.tur`u çağırır, eşik o modülün
     `ESIK_GUN`ü. Günlük döngüde sabit eşikli eski `anonymize_inactive_patients(<gün>)` çağrısı KALMAMALI (iki eşik = metin birine yanlış)."""
     esik = int(_modul_sabiti(_KVKK, "ESIK_GUN"))
     api = ast.parse(_API.read_text(encoding="utf-8"))
@@ -232,7 +234,9 @@ def _anonimlestirme_esigi() -> int:
     dongu = _fonksiyon(api, "_daily_maintenance_loop")
     assert any(
         isinstance(d, ast.ImportFrom) and any(a.name == "kvkk_anonimlestirme" for a in d.names) for d in ast.walk(dongu)
-    ), "günlük bakım döngüsü services.kvkk_anonimlestirme'yi çağırmıyor (araç: üretimdeki eşik okunamaz)"
+    ), (
+        "günlük bakım döngüsü pemf_backend.maintenance.kvkk_anonimlestirme'yi çağırmıyor (araç: üretimdeki eşik okunamaz)"
+    )
     return esik
 
 
@@ -265,7 +269,9 @@ def test_KRITIK_saklama_sureleri_metinde_DEVREDEKI_kod_varsayilanlariyla_AYNI(me
 def test_KRITIK_A07_kritik_olaylar_SURESIZ_anlatilir(metin):
     """D2.50 · A-07: yazılım kritik seans olaylarını (`KRITIK_OLAY_TURLERI` — ACİL DURDUR dahil) süresiz saklıyorsa §6 'olay' maddesi
     bunu SÖYLEMELİ (A-38). MUTASYON: kod kritik listeyi boşaltır ya da metin 'SÜRESİZ'i düşürür → KIRMIZI."""
-    agac = ast.parse((KOK / "apps" / "backend" / "database" / "thdb_seans.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_seans.py").read_text(encoding="utf-8")
+    )
     turler = [
         tuple(e.value for e in d.value.elts)
         for d in ast.walk(agac)

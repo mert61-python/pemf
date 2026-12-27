@@ -41,7 +41,7 @@ _KANCA_KURULDU = False
 
 
 def _envanter_yolu() -> str:
-    from servers.ai_router import _AI_MODUL_ENVANTERI
+    from pemf_backend.api.ai_router import _AI_MODUL_ENVANTERI
 
     satir = [m for ad, _i, m in _AI_MODUL_ENVANTERI if ad == "kidney_rna"]
     assert len(satir) == 1, f"envanterde tek 'kidney_rna' satırı bekleniyordu: {satir}"
@@ -100,7 +100,7 @@ def duzen(tmp_path, monkeypatch):
     # bu sahte donmuş düzende (boş tmp model kökü) olursa bayat yol + `MODEL_DOWNLOAD_ERROR` süreç boyu `sys.modules`'ta kalır → ardından
     # koşan petri testleri "BaggingRegressor.onnx bulunamadı" (HTTP 500). Önce GERÇEK ortamda bir kez tara; düzen boyunca YENİ `ai_hub`
     # modülü yüklenmediğini teardown'da doğrula (envantere içe aktarmada yol çözen yeni paket eklenirse burada kırmızı).
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     for _ad, import_yolu, _model in air._AI_MODUL_ENVANTERI:
         air._modul_hazir_mi(import_yolu, False)
@@ -124,7 +124,7 @@ def _kopyala(kaynak_rel: str, hedef: Path) -> None:
 
 
 def _kidney_rna_satiri() -> dict:
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     yanit = asyncio.run(air.ai_hazirlik(derin=0))
     satir = [m for m in yanit["moduller"] if m["modul"] == "kidney_rna"]

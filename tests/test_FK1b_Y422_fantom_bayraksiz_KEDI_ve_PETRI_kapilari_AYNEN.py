@@ -63,9 +63,9 @@ def _sag(ad: str):
 
 @pytest.fixture()
 def env(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", _sag("fantom"))
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", _sag("petri"))
@@ -172,10 +172,10 @@ def test_KRITIK_durum_uclari_fantomu_ACIK_bildirir_petri_bayragi_KAPALIYKEN(env)
 
 
 def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_kedi_petri_KAPALI_kalir():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     assert not hasattr(ai_pro_hedef, "FANTOM_ODAK_ERTELENDI")
-    kod = (KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    kod = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     sabitler = {n.value for n in ast.walk(ast.parse(kod)) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
     assert not any(
         "PEMF_ARASTIRMA_AIPRO_FANTOM" in s or "fantomSurusKapali" in s for s in sabitler
@@ -192,7 +192,7 @@ def _json(*parca):
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_kilit_metinleri_KALKTI_petri_notu_IKI_DILDE(dil):
-    sunucu = _json("apps", "backend", "i18n", f"{dil}.json")
+    sunucu = _json("backend", "server", "src", "pemf_backend", "i18n", f"{dil}.json")
     pro = sunucu["ai"]["pro"]
     assert "fantomSurusKapali" not in pro["hata"] and "fantomErtelendi" not in pro["odak"]["engel"]
     model = _json("frontend", "ui", "src", "i18n", dil, "ai.json")["pro"][

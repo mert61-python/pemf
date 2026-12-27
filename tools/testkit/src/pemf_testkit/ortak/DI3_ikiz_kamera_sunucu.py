@@ -65,7 +65,7 @@ class _SahteKamera:
 def kk(monkeypatch, tmp_path):
     """Gerçek `kabin_kamerasi`, veri kökü testin dizini, seçim conftest'in `PEMF_KABIN_KAMERASI=0`ı; sahte kamera GERÇEK cv2'nin
     `VideoCapture`ı yerine (ürün kodu cv2'yi kendisi içe aktarsa da gerçek kamera AÇILMAZ). Her testten sonra canlı oturum kapanır."""
-    from utils import kabin_kamerasi as m
+    from pemf_backend.cabin import kabin_kamerasi as m
 
     monkeypatch.setenv("PEMF_KABIN_KAMERASI", "0")
     monkeypatch.setattr(m, "_veri_koku", lambda: tmp_path)
@@ -81,7 +81,7 @@ def kk(monkeypatch, tmp_path):
 
 @pytest.fixture
 def ik(monkeypatch):
-    from servers import ikiz_kamera
+    from pemf_backend.field import ikiz_kamera
 
     monkeypatch.setattr(ikiz_kamera, "_harita_onbellek", {})
     monkeypatch.setattr(ikiz_kamera, "_kamera_kalibrasyonu", lambda: None)
@@ -91,6 +91,6 @@ def ik(monkeypatch):
 # ═════════════════════════════════ 3. uçlar ═════════════════════════════════════════════════════════════════════════════════════
 @pytest.fixture
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server

@@ -19,7 +19,7 @@
  *   6. Fiyatlar KDV DÂHİL (sözleşme metniyle ve tahsilatla uyumlu).
  *
  * ⚠️ TIBBİ GÜVENLİK: jeton TİCARİ kapıdır. Süren seansı/acil durdurmayı ASLA engellemez —
- * yalnız yeni yapay zekâ analizini kapılar. Bu değişmez `servers/jeton.py` tarafında ayrıca
+ * yalnız yeni yapay zekâ analizini kapılar. Bu değişmez `security/jeton.py` tarafında ayrıca
  * test edilir; burada metnin bunu SÖYLEDİĞİ kilitlenir.
  */
 import { describe, expect, it } from 'vitest'

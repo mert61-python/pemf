@@ -206,7 +206,7 @@ class _SahteZamanlayici:
 
 @pytest.fixture()
 def air(monkeypatch, ipd):
-    from servers import ai_router as m
+    from pemf_backend.api import ai_router as m
 
     _SahteZamanlayici.kurulan = []
     monkeypatch.setattr(m._ai_threading, "Timer", _SahteZamanlayici)
@@ -214,7 +214,7 @@ def air(monkeypatch, ipd):
     monkeypatch.setattr(m, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(m, "_ai_loop_active", False)
     monkeypatch.setattr(m, "_ai_hazirlik_active", False)
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_active_session", {"is_active": False})
     monkeypatch.setitem(api_server._live_state, "coils", {i: {"id": i + 1, "running": False} for i in range(8)})
@@ -223,7 +223,7 @@ def air(monkeypatch, ipd):
 
 @pytest.fixture()
 def uc(air, ipd, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     isit_cagri = []
     bitti = threading.Event()
@@ -290,7 +290,7 @@ def test_isit_JSON_govdesiz_basit_POST_422_ve_arastirma_yetkisi_ister(uc, air):
     client, isit_cagri, _ = uc
     r = client.post("/api/ai/vision/scratch/isit")
     assert r.status_code == 422
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     def _yetkisiz():
         raise HTTPException(status_code=403, detail="arastirma yok")
@@ -340,13 +340,13 @@ def test_bosta_KILIT_DOLUYSA_60_sn_sonra_yeniden_model_YOKSA_kurmaz(air, ipd):
 # INC-B-36 / INC-B-35 (1) GUV-1: bırakma (gc + büyük bellek boşaltma, GIL altında yüzlerce ms) sürüş SÜRERKEN yapılmaz — HTTP ACİL DURDUR'un
 # koştuğu olay döngüsünü ve STM canlılık yazımını duraklatmasın. Kilit de tutulmaz: olay döngüsü aynı kilidi alıyor (`_scratch_kullanildi`).
 def _seans(air, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_active_session", {"is_active": True})
 
 
 def _bobin(air, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setitem(api_server._live_state, "coils", {i: {"id": i + 1, "running": i == 4} for i in range(8)})
 
@@ -420,7 +420,7 @@ def test_KRITIK_birakma_bosta_kilidi_DISINDA_arada_kullanildiysa_ikinci_zamanlay
 # K-b49 / INC-B-34 (5) DOG-1: ısıtma sürerken gelen analiz 429 alır; nedeni AYRI söylenir (gövde metni + `X-PEMF-Neden`) → arayüz bekleyip
 # kendiliğinden yeniden dener. Yanıt DÖNDÜRÜLMEZ, istisna fırlatılır: dönen 429 jeton düşürürdü (`jeton_tuketimi`).
 def _mesgul_istek(air, ipd, monkeypatch, onbellek, kilitli, beklerken=lambda: None):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     async def _coz(file, image_base64, label=""):
         return np.zeros((64, 64, 3), np.uint8)
@@ -469,7 +469,7 @@ def test_KARSIT_model_yuklu_baska_ANALIZ_surerken_429_genel_metin_neden_YOK(air,
 
 
 def test_gomulu_ANALIZ_son_kullanimi_yeniler(air, ipd, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     async def _coz(file, image_base64, label=""):
         return np.zeros((64, 64, 3), np.uint8)

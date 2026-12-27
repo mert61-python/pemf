@@ -34,7 +34,7 @@ class _SahteKamera:
 
 
 def _ortam(monkeypatch, tmp_path, *, pencere_s: float, mod: str):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     durum = {"mod": mod, "engel": dict(ENGEL_UYUMSUZ)}

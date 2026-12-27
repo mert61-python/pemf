@@ -79,9 +79,9 @@ def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmanin_fantom_petri_hedefinde_ciz
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_INCB36_ODAK_iletileri_MANUEL_sekmesini_soyler(dil):
-    engel = json.loads((KOK / f"apps/backend/i18n/{dil}.json").read_text(encoding="utf-8"))["ai"]["pro"]["odak"][
-        "engel"
-    ]
+    engel = json.loads((KOK / f"backend/server/src/pemf_backend/i18n/{dil}.json").read_text(encoding="utf-8"))["ai"][
+        "pro"
+    ]["odak"]["engel"]
     sekme = _ui(dil, "kontrol")["sekme"]["manuel"]
     kip = [a for a, m in engel.items() if "⚡" in m]
     assert len(kip) >= 5, kip

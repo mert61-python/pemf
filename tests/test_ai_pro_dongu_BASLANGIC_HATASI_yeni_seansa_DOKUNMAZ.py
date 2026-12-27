@@ -45,7 +45,7 @@ class _KapaliKamera(_AcikKamera):
 
 @pytest.fixture
 def d(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -103,7 +103,7 @@ def _kayitlar_bitti(neden: str) -> None:
     locked" → 503 (KU2 CI eşi N30[kamera]; ürünün TASARLANMIŞ "yeniden deneyin" yanıtı, kapının konusu değil). Aparat yeni seansı
     kuyruk BOŞALINCA açar — projenin bekleme deseni (`bosalt`, conftest `_kosu_kaydi_sizmaz`), uyku değil. Ölçülen yarış (A'nın
     döngüsü model / kamera adımında tutulurken B'nin açılması) değişmez: A'nın döngüsü kayıt kuyruğuna bağlı değil."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     assert dongu_disi_yazim.bosalt(30), f"aparat: {neden} kayıt kapanışı 30 sn'de bitmedi (kayıt işçisi takıldı)"
 

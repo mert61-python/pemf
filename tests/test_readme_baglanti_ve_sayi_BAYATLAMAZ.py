@@ -2,7 +2,7 @@
 """README bağlantıları ÇÖZÜLSÜN, sayısal iddialar KAYNAKLA UYUŞSUN.
 
 🔴 ÖLÇÜLEN DURUM (2026-09-21, F5 turu): depodaki **244 yerel bağlantının 54'ü KIRIKTI**
-(%22). Örüntü tekti: `../utils/README.md`, `../servers/README.md`, `../docs/ARCHITECTURE.md`
+(%22). Örüntü tekti: `../common/README.md`, `../api/README.md`, `../docs/ARCHITECTURE.md`
 — hepsi **F1–F4 klasör taşımalarının artığı**. Kod tarafında aynı sınıf bu depoda üç kez
 ısırdı (beş-biçimli dizin adı · betiğin kendi konumunu kırması · F4'ün `tools/e2e_*.py`yi
 iki gün ölü bırakması); belge tarafında ise **hiç ölçülmemişti**.
@@ -40,7 +40,7 @@ import urllib.parse
 from pathlib import Path
 
 import pytest
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.ortak.readme_baglanti_ve_sayi_BAYATLAMAZ import (
     _cit_disi,

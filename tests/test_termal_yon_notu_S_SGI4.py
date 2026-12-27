@@ -63,7 +63,7 @@ def _boya_jpg(skaler: np.ndarray, palet: str) -> np.ndarray:
 
 
 def test_KRITIK_DOGRULANDI_sonucunda_da_kamera_YONU_notu():
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     for p in (SAGLIKLI, HASTA):
         g = dom.termal_girdi_dogrulamasi(_oku(p))
@@ -73,7 +73,7 @@ def test_KRITIK_DOGRULANDI_sonucunda_da_kamera_YONU_notu():
 
 def test_KRITIK_TERS_palet_KAPI_KARARI_AYNI_ve_NOT_yine_VAR():
     """Ölçülen yanlış negatifin girdisi (hasta 03b inferno TERS): kapı kararı DEĞİŞMEDİ (geçer, doğrulandı) — azaltım NOT'tur."""
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     ters = _boya_jpg(255 - _inferno_skaleri(_oku(HASTA)), "INFERNO")
     g = dom.termal_girdi_dogrulamasi(ters)
@@ -85,7 +85,7 @@ def test_KRITIK_TERS_palet_KAPI_KARARI_AYNI_ve_NOT_yine_VAR():
 @pytest.mark.parametrize("palet", sorted(BEKLENEN_IPUCU))
 @pytest.mark.parametrize("yon", ["dogru", "TERS"])
 def test_KRITIK_not_ESLESEN_paletin_kamera_yonunu_soyler(palet, yon):
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     sk = _inferno_skaleri(_oku(SAGLIKLI))
     g = dom.termal_girdi_dogrulamasi(_boya_jpg(sk if yon == "dogru" else 255 - sk, palet))
@@ -94,7 +94,7 @@ def test_KRITIK_not_ESLESEN_paletin_kamera_yonunu_soyler(palet, yon):
 
 
 def test_KARSIT_renksiz_girdide_YON_NOTU_YOK_kapi_kapaliyken_GENEL_not(monkeypatch):
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     gri = cv2.cvtColor(_oku(HASTA), cv2.COLOR_BGR2GRAY)
     g = dom.termal_girdi_dogrulamasi(cv2.cvtColor(gri, cv2.COLOR_GRAY2BGR))
@@ -105,7 +105,7 @@ def test_KARSIT_renksiz_girdide_YON_NOTU_YOK_kapi_kapaliyken_GENEL_not(monkeypat
 
 
 def test_KARSIT_palet_bilinmiyorsa_GENEL_not():
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     assert dom.termal_yon_notu("kararsiz", {}) == ON + GENEL_IPUCU + SON
     assert dom.termal_yon_notu("bilinmiyor", {"palet": "yeni_palet"}) == ON + GENEL_IPUCU + SON

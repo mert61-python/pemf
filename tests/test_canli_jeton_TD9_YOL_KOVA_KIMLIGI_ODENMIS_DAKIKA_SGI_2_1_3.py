@@ -42,9 +42,9 @@ class _Termal:
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
-    from servers import ai_router as air
-    from servers import api_server
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
@@ -210,8 +210,8 @@ def test_KARSIT_SGI_2_1_canli_kipli_uclarda_baslik_DAKIKA_yoluna_girer(ortam, yo
 def test_KAPI_SGI_2_1_canli_uc_beyaz_listesi_GERCEK_goruntu_uclari():
     """Beyaz liste yol adıyla tutulur: uç yeniden adlandırılırsa canlı kip SESSİZCE kare başına dönmesin — her yol gerçek bir
     `goruntu` sınıfı POST ucu olmalı."""
-    j = importlib.import_module("servers.jeton")
-    from servers import api_server
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import api_server
 
     post = {r.path for r in api_server.app.routes if "POST" in (getattr(r, "methods", None) or set())}
     for yol in sorted(j._CANLI_UCLAR):

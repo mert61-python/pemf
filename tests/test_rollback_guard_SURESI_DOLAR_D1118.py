@@ -33,7 +33,7 @@ class _Yanit(io.BytesIO):
 
 
 def test_KRITIK_basarisiz_geri_alma_kurulumundan_sonra_guard_SURESI_DOLAR(monkeypatch):
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     monkeypatch.setenv("PEMF_LEGACY_EXE_UPDATE", "1")
     monkeypatch.setattr(um, "_applying", False)

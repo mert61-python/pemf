@@ -194,7 +194,7 @@ def test_ONCUL_gercek_saglik_ucu_X_Forwarded_For_ile_nonce_VERMEZ(monkeypatch):
     """Öncül (bugün yeşil): GERÇEK `/api/health` loopback'te nonce'u verir, aynı istek `X-Forwarded-For` taşırsa VERMEZ —
     yerel bir vekil (XFF ekleyen) üzerinden giden kapı isteği kendi EXE'mize ulaşsa bile nonce'u kaybeder."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setenv("PEMF_HEALTH_NONCE", "NONCE-4B11")
     with TestClient(api_server.app, client=("127.0.0.1", 51234)) as c:

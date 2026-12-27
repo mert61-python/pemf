@@ -48,8 +48,8 @@ class _Bulut:
 
 
 def _kur(temp_app_data, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     monkeypatch.setenv("PEMF_CLOUD_PATIENT_SYNC", "1")
     hdb = PatientDatabase(str(temp_app_data / "patients.db"))

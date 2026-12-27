@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `tools/kurtarma.py` (`PEMF_Backend.exe --kurtarma`, anakartı ölen kliniğin TEK yolu) · sözleşmeler: kurtarma kodu gösterimi
+"""KP-1 · `backend/server/src/pemf_backend/kurtarma.py` (`PEMF_Backend.exe --kurtarma`, anakartı ölen kliniğin TEK yolu) · sözleşmeler: kurtarma kodu gösterimi
 (okunamaz → rc 2, yok → rc 1, var → biçimli kod rc 0) · zarf yoksa rc 2 · mevcut anahtar (çözülemeyen dahil) varken ÜSTÜNE YAZMAZ rc 3 ·
 anahtarlar tek yazımda, düşerse HİÇBİRİ yazılmaz rc 4 · hesap yedeği: yok rc 2, bozuk düz yedek rc 2, doğrulanamayan kopya çıktı BIRAKMAZ rc 4,
 şifreli yedekte anahtar okunamaz / yok rc 2, çözülemez rc 4 · operatör ortamında PEMF_DATA_DIR yoksa makine kökü (ProgramData) kullanılır ve
 süreç içi çağrıdan sonra ortam GERİ alınır · eksik argüman → kullanım hatası, kod verilmezse gizli sorulur · donmuş EXE'de depo kökü ARANMAZ.
 
-Gerçek kasa / veri kökü YOK: sır deposu (`utils.secrets_manager.get_secret` / `set_secrets`), kopya (`shutil.copy2`) ve gizli giriş (`getpass`)
-EN ALT katta sahte; zarf GERÇEK `utils.backup_recovery.build_envelope` ile; dizinler tmp.
+Gerçek kasa / veri kökü YOK: sır deposu (`pemf_backend.security.secrets_manager.get_secret` / `set_secrets`), kopya (`shutil.copy2`) ve gizli giriş (`getpass`)
+EN ALT katta sahte; zarf GERÇEK `pemf_backend.maintenance.backup_recovery.build_envelope` ile; dizinler tmp.
 """
 
 from __future__ import annotations
@@ -15,11 +15,10 @@ import runpy
 import sys
 from pathlib import Path
 
+import pemf_backend.security.secrets_manager as sm
 import pytest
-import utils.secrets_manager as sm
-from utils import backup_recovery as br
-
-from tools import kurtarma as ku
+from pemf_backend import kurtarma as ku
+from pemf_backend.maintenance import backup_recovery as br
 
 KOD = "ABCDEFGHJKMNPQRSTUVW"
 
@@ -153,8 +152,8 @@ def test_eksik_argumanlar_KULLANIM_hatasi_kod_verilmezse_GIZLI_sorulur(ortam, mo
 def test_betik_olarak_calistirilinca_main_cikis_koduyla_biter(ortam, monkeypatch):
     monkeypatch.setattr(sm, "get_secret", lambda *a, **k: "")
     monkeypatch.setattr(sys, "argv", ["kurtarma.py", "--kodu-goster"])
-    kok = Path(ku.__file__).resolve().parents[1]
-    beklenen = [str(kok), str(kok / "apps" / "backend")]
+    src = Path(ku.__file__).resolve().parents[1]  # …/backend/server/src
+    beklenen = [str(src.parents[2]), str(src)]
     monkeypatch.setattr(
         sys, "path", [p for p in sys.path if p not in beklenen]
     )  # operatörün yalın python'u (yollar yok)
@@ -162,5 +161,5 @@ def test_betik_olarak_calistirilinca_main_cikis_koduyla_biter(ortam, monkeypatch
         runpy.run_path(ku.__file__, run_name="__main__")
     assert c.value.code == 1
     assert all(y in sys.path for y in beklenen), (
-        "kaynak ağacından koşunca depo kökü / apps/backend yola eklenmedi (utils bulunmaz)"
+        "kaynak ağacından koşunca depo kökü / backend/server/src yola eklenmedi (pemf_backend bulunmaz)"
     )

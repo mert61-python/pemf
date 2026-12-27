@@ -106,8 +106,8 @@ def _banner(kanal: int) -> str:
 
 @pytest.mark.parametrize("kanal", [5, 6, 7, 8])
 def test_KRITIK_219_betigin_karari_BACKEND_uyum_kapisiyla_AYNI(kanal, monkeypatch, capsys):
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     beklenen, _ = uyum_denetle(banner_ayristir(_banner(kanal)), STM_PAKET_BOBIN_SAYISI)
     assert beklenen is not None, "ön koşul: banner backend'ce okunmalı"

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `servers/auth.py` · sözleşmeler (güvenlik — FAIL-CLOSED): API token kaynağı sırası ortam → sır deposu → eski dosya → ÜRET (dosyaya
+"""KP-1 · `security/auth.py` · sözleşmeler (güvenlik — FAIL-CLOSED): API token kaynağı sırası ortam → sır deposu → eski dosya → ÜRET (dosyaya
 yazılır ve kilitlenir); sır deposu / kilit / dosya hatası açılışı durdurmaz, token BOŞ kalmaz · token dosyası kökü çözücü düşerse
 PEMF_DATA_DIR → APPDATA (win32) / Library (darwin) / ~/.local/share (diğer) · güvenilir ağ / proxy listesinde geçersiz değer yok sayılır ·
 "localhost" bağlaması loopback'tir, çözülemeyen host değildir · istek nesnesi bozuksa token / operatör jetonu BOŞ, ayrıcalık ve
 "cihazın kendisi" denetimi REDDEDER · kimlik DB'si okunamazsa arıza görünür (okunamıyor = True, yol "?"), operatör çözümlemesi SAHİPSİZ.
 
-Ağ / gerçek kasa / gerçek veri kökü YOK: sır deposu (`utils.secrets_manager.get_secret`), ACL (`utils.file_acl`), kimlik DB'si
-(`database.auth_db.get_auth_db`) ve istek nesnesi EN ALT katta sahte; modül önbellekleri her testte geri konur.
+Ağ / gerçek kasa / gerçek veri kökü YOK: sır deposu (`pemf_backend.security.secrets_manager.get_secret`), ACL (`pemf_backend.security.file_acl`), kimlik DB'si
+(`pemf_backend.security.auth_db.get_auth_db`) ve istek nesnesi EN ALT katta sahte; modül önbellekleri her testte geri konur.
 """
 
 from __future__ import annotations
@@ -18,10 +18,10 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pemf_backend.security.file_acl as fa
+import pemf_backend.security.secrets_manager as sm
 import pytest
-import utils.file_acl as fa
-import utils.secrets_manager as sm
-from servers import auth
+from pemf_backend.security import auth
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def temiz(monkeypatch, tmp_path):
 
 
 def _kok_cozulemez(monkeypatch):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "get_app_data_directory", lambda: (_ for _ in ()).throw(RuntimeError("kök yok")))
 
@@ -143,7 +143,7 @@ def test_KRITIK_bozuk_istekte_token_ve_operator_BOS_ayricalik_REDDEDILIR(temiz, 
 
 
 def test_KRITIK_kimlik_DB_okunamazsa_ariza_GORUNUR_operator_SAHIPSIZ(temiz, monkeypatch):
-    import database.auth_db as adb
+    import pemf_backend.security.auth_db as adb
 
     monkeypatch.setattr(adb, "_auth_db", None)
     assert auth._kimlik_db_yolu() == "?"

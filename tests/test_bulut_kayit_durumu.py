@@ -20,7 +20,7 @@ denemek yanıltıcı ikinci bir hata üretir.
 from __future__ import annotations
 
 import pytest
-from servers.sync_worker import CloudSyncWorker
+from pemf_backend.network.sync_worker import CloudSyncWorker
 
 import pemf_testkit
 
@@ -70,7 +70,7 @@ def test_KRITIK_RPC_ONCESI_hata_da_bayat_ok_BIRAKMAZ(monkeypatch):
     GÜNCELLENMİYORDU: bir kez "ok" olmuş cihaz sonsuza dek "ok" der, /api/health yalan söyler
     ve yeni arayüz rozeti yanlış susar.
     """
-    from servers import auto_discovery
+    from pemf_backend.network import auto_discovery
 
     monkeypatch.setattr(
         auto_discovery, "_get_local_ip", lambda *a, **k: (_ for _ in ()).throw(OSError("ag arayuzu okunamadi"))
@@ -97,7 +97,7 @@ def test_KRITIK_secret_mismatch_sonraki_turda_KORUNUR(monkeypatch):
     w._publish_device_registry()
     assert w._registry_status == "secret_mismatch"
 
-    from servers import auto_discovery
+    from pemf_backend.network import auto_discovery
 
     monkeypatch.setattr(
         auto_discovery, "_get_local_ip", lambda *a, **k: (_ for _ in ()).throw(OSError("ag arayuzu okunamadi"))
@@ -124,7 +124,7 @@ def test_KARSIT_KANIT_secret_mismatchte_fallback_DENENMEZ():
 def test_saglik_ucu_durumu_YAYINLIYOR():
     """Sözleşmenin ucu: /api/health alanı taşımalı (arayüz rozeti buna bağlı)."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     c = TestClient(api_server.app, client=("127.0.0.1", 51242))
     d = c.get("/api/health").json()

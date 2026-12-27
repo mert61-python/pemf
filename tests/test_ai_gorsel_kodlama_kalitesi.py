@@ -35,7 +35,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
+ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 
 #: Bu uçlar sonucu operatöre GÖSTERİR → kodlama kalitesi AÇIKÇA verilmeli.
 GOSTERIM_UCLARI = {
@@ -161,7 +161,7 @@ def test_KRITIK_mozaik_kodlayicisi_KAPAK_uyguluyor():
     """
     import cv2
     import numpy as np
-    from servers.ai_router import MOZAIK_AZAMI_KENAR, _kapakli_kodla
+    from pemf_backend.api.ai_router import MOZAIK_AZAMI_KENAR, _kapakli_kodla
 
     genis = np.zeros((400, 5000, 3), dtype=np.uint8)
     # ⚠️ ADIM 2'de imza (bayt, boyut) oldu: kapak kareyi KÜÇÜLTTÜĞÜ için istemcinin
@@ -186,7 +186,7 @@ def test_KRITIK_kapak_kucuk_goruntuyu_BUYUTMEZ():
     """
     import cv2
     import numpy as np
-    from servers.ai_router import _kapakli_kodla
+    from pemf_backend.api.ai_router import _kapakli_kodla
 
     kucuk = np.zeros((120, 200, 3), dtype=np.uint8)
     bayt, boyut = _kapakli_kodla(kucuk)
@@ -208,7 +208,7 @@ def test_KRITIK_q85_gercekten_dosyayi_KUCULTUYOR():
     """
     import cv2
     import numpy as np
-    from servers.ai_router import GOSTERIM_JPEG_KALITESI
+    from pemf_backend.api.ai_router import GOSTERIM_JPEG_KALITESI
 
     rng = np.random.default_rng(42)
     foto = rng.integers(0, 255, (1200, 1600, 3), dtype=np.uint8)
@@ -228,7 +228,7 @@ def test_KRITIK_q85_gercekten_dosyayi_KUCULTUYOR():
 
 def test_kalite_sabiti_MAKUL_aralikta():
     """Çok düşük kalite okunabilirliği bozar (plan: q85 altı UYGULANMAYACAK)."""
-    from servers.ai_router import GOSTERIM_JPEG_KALITESI
+    from pemf_backend.api.ai_router import GOSTERIM_JPEG_KALITESI
 
     assert 80 <= GOSTERIM_JPEG_KALITESI <= 92, (
         f"kalite {GOSTERIM_JPEG_KALITESI} -> plan q85'i sabitledi; q80 alti okunabilirlikle celisir"

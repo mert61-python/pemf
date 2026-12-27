@@ -14,8 +14,8 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-SEMA = KOK / "apps" / "backend" / "database" / "thdb_sema.py"
-THDB = KOK / "apps" / "backend" / "database" / "treatment_history_db.py"
+SEMA = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_sema.py"
+THDB = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "treatment_history_db.py"
 RUNBOOK = KOK / "docs" / "RUNBOOK.md"
 
 

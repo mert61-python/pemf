@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: ESP / MQTT yolu — `_mqtt_publish` (PUBACK beklemesi beklenmedik
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: ESP / MQTT yolu — `_mqtt_publish` (PUBACK beklemesi beklenmedik
 istisna verse de `is_published` karar verir, bağlantı hatası False), `_mqtt_credentials` (depo ve kasa okunamazsa ortam
 değişkenleri), START onay bekçisi (bayat NACK koşuyu kapatmaz, güncel NACK'te koşu kapatma / bildirim hatası yutulur, zaman
 aşımı yayını), bekçi iş parçacığı açılamazsa bekleyen kayıt temizlenir, ESP yayın döngüsü bir bobinin hatasında durmaz,
@@ -7,9 +7,9 @@ E-stop onay bekçisi bildirim hatasını yutar, reconcile (seans kapsıyorsa STO
 hatası yutulur), E-stop bulut aynası (teslim sayımı / bağlantı hatası), broker sondası, gözetimsiz süre çözümü.
 
 Sahte EN ALT katta: soket (`socket.create_connection`), paho istemcisi (`paho.mqtt.client.Client`), kasa
-(`utils.secrets_manager.get_secret`), makine kimlik deposu (`utils.mqtt_kimlik.backend_kimligi`), bildirim gönderimi
+(`pemf_backend.security.secrets_manager.get_secret`), makine kimlik deposu (`pemf_backend.network.mqtt_kimlik.backend_kimligi`), bildirim gönderimi
 (`_push_notification` — arıza biçimi `ConnectionResetError`), iş parçacığı açılışı (`threading.Thread.start` → `RuntimeError`),
-kayıt kuyruğu (`utils.dongu_disi_yazim.calistir` — yürütücü kapalı `RuntimeError`).
+kayıt kuyruğu (`pemf_backend.common.dongu_disi_yazim.calistir` — yürütücü kapalı `RuntimeError`).
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP, esp_yolu_gerekir
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -138,7 +138,7 @@ def _soket_acik(monkeypatch):
 
 
 def _kasa(monkeypatch, degerler: dict):
-    from utils import secrets_manager
+    from pemf_backend.security import secrets_manager
 
     monkeypatch.setattr(secrets_manager, "get_secret", lambda ad, *a, **k: degerler.get(ad, k.get("default")))
 
@@ -151,7 +151,7 @@ def test_yayin_PUBACK_beklemesi_beklenmedik_istisna_verse_de_is_published_karar_
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     _soket_acik(monkeypatch)
     _kasa(monkeypatch, {})
-    monkeypatch.setattr("utils.mqtt_kimlik.backend_kimligi", lambda: (None, None))
+    monkeypatch.setattr("pemf_backend.network.mqtt_kimlik.backend_kimligi", lambda: (None, None))
     paho = _paho_kur(monkeypatch, info=_Info(True, _WouldBlock("yanıt bekleniyor")))
     a._esp_commanded_running.pop(ESP_BOBIN, None)
     assert a._mqtt_publish(f"pemf/coil/{ESP_BOBIN}/control", {"command": "start", "command_id": "kp1"}) is True
@@ -167,7 +167,7 @@ def test_yayin_BAGLANTI_hatasi_False_ve_START_niyeti_kaydedilmez(api, monkeypatc
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     _soket_acik(monkeypatch)
     _kasa(monkeypatch, {})
-    monkeypatch.setattr("utils.mqtt_kimlik.backend_kimligi", lambda: (None, None))
+    monkeypatch.setattr("pemf_backend.network.mqtt_kimlik.backend_kimligi", lambda: (None, None))
     paho = _paho_kur(monkeypatch, connect_hata=ConnectionRefusedError(10061, "reddedildi"))
     a._esp_commanded_running.pop(ESP_BOBIN, None)
     assert a._mqtt_publish(f"pemf/coil/{ESP_BOBIN}/control", {"command": "start", "command_id": "kp2"}) is False
@@ -180,7 +180,8 @@ def test_yayin_BAGLANTI_hatasi_False_ve_START_niyeti_kaydedilmez(api, monkeypatc
 )
 def test_kimlik_DEPO_ve_KASA_okunamazsa_ortam_degiskenleri(api, monkeypatch, kullanici, parola, beklenen):
     """Makine kimlik deposu ve kasa istisna atıyor → (PEMF_MQTT_USER, PEMF_MQTT_PASS); ikisi de boşsa (None, None) — anonim."""
-    from utils import mqtt_kimlik, secrets_manager
+    from pemf_backend.network import mqtt_kimlik
+    from pemf_backend.security import secrets_manager
 
     def _patlayan(*_a, **_k):
         raise OSError("depo okunamadı")
@@ -213,7 +214,7 @@ def test_START_bekcisi_BAYAT_nack_kosuyu_kapatmaz_bildirim_hatasi_yutulur(api, m
 def test_START_bekcisi_GUNCEL_nack_kosu_kapatma_hatasi_ve_bildirim_hatasi_yutulur(api, monkeypatch, caplog):
     """Güncel START'a NACK + koşu kapatma kuyruğu kapalı (RuntimeError) + bildirim kanalı patlıyor → bekçi istisnasız döner,
     `coil_ack` nack yayınlanır, "NACK sonrasi run kapatma hatasi" (debug) yazılır."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     a = api.a
     b = ESP_BOBIN or 8
@@ -391,7 +392,7 @@ def test_broker_sondasi_ACIK_soket_True(api, monkeypatch):
 def test_gozetimsiz_sure_SAYI_DEGIL_ya_da_SIFIR_klinik_kapak(api, ham):
     """ESP süresi sayıya çevrilemiyor / 0 / negatif → `_esp_duration_seconds` klinik gözetimsiz kapağı verir
     (`GOZETIMSIZ_VARSAYILAN_DAKIKA` × 60 sn); STM dakika çevirisi sayı olmayanda 0 (süresiz değil, kapaklı yol)."""
-    from controllers.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA
+    from pemf_backend.device.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA
 
     assert api.a._esp_duration_seconds(ham) == GOZETIMSIZ_VARSAYILAN_DAKIKA * 60
     assert api.a._duration_seconds_to_stm_minutes(ham) == 0

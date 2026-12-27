@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * I18NI-A3.7 — kart uyumsuzluk bandının açılır teknik ayrıntısı (WS `stm_uyum.ayrinti` ← çekirdeğin `sebep`i, `utils/stm32_kimlik.uyum_karari`)
+ * I18NI-A3.7 — kart uyumsuzluk bandının açılır teknik ayrıntısı (WS `stm_uyum.ayrinti` ← çekirdeğin `sebep`i, `device/stm32_kimlik.uyum_karari`)
  * DESTEK metnidir ve Türkçe üretilir; İngilizce arayüzde düğme "Technical details (for support)" deyip Türkçe paragraf açıyordu (habersiz).
  * S-I18NI.2 [ÖNERİLEN UYGULANDI]: uyum kapısı modülüne (STM firmware uyum kararı) dokunmadan, EN düğme / erişilebilirlik etiketi ayrıntının
  * Türkçe olduğunu SÖYLER ("in Turkish"). Başlık (operatör eylemi) zaten iki dilde. Tam çeviri (`ayrintilar {tr,en}`) yayın hazırlığı listesinde.

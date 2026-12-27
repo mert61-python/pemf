@@ -35,7 +35,7 @@ from pemf_testkit.topoloji import ESP_BOBIN
 KOK = kok()
 FW8266 = KOK / "firmware" / "esp8266_pemf_coil"
 FWS3 = KOK / "firmware" / "esps3_pemf_coil"
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 
 
 def _oku(p: Path) -> str:
@@ -211,18 +211,21 @@ def s3_kimlik(cid: str, sab: dict) -> str:
 _MS = "9" * 13  # 13 haneli epoch-ms (2286'ya kadar)
 _BICIMLER = [
     (
-        "apps/backend/servers/api_server.py",
+        "backend/server/src/pemf_backend/api/api_server.py",
         "{on_ek}_{coil_id}_{int(time.time() * 1000)}_{next(_komut_sira) % 1_000_000}",
     ),
-    ("apps/backend/servers/api_server.py", "estop_{coil_id}_{int(_t.time() * 1000)}_{next(_estop_sira)}"),
-    ("apps/backend/servers/api_server.py", "stale_{cid}_{int(time.time() * 1000)}"),
-    ("apps/backend/servers/api_server.py", "{id_prefix}_{i}_{int(time.time() * 1000)}"),
-    ("apps/backend/servers/api_server.py", "reconcile_{coil_id}_{int(time.time() * 1000)}"),
-    ("apps/backend/servers/api_server.py", "estopcloud_{cid}_{int(time.time() * 1000)}"),
-    ("apps/backend/servers/api_server.py", "stop_{coil_id}_{int(_t.time() * 1000)}"),
+    (
+        "backend/server/src/pemf_backend/api/api_server.py",
+        "estop_{coil_id}_{int(_t.time() * 1000)}_{next(_estop_sira)}",
+    ),
+    ("backend/server/src/pemf_backend/api/api_server.py", "stale_{cid}_{int(time.time() * 1000)}"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "{id_prefix}_{i}_{int(time.time() * 1000)}"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "reconcile_{coil_id}_{int(time.time() * 1000)}"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "estopcloud_{cid}_{int(time.time() * 1000)}"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "stop_{coil_id}_{int(_t.time() * 1000)}"),
     # D1.83/D1.84 (1-D): `aipro_` START'ı kalktı (6-7 STM'e); `ai_stop_` artık `_komut_kimligi("ai_stop", …)` (sıra ekli).
-    ("apps/backend/backend_service.py", "service_stop_{coil_id}_{int(time.time() * 1000)}"),
-    ("apps/backend/backend_service.py", "startup_reconcile_{_cid}_{int(_t.time() * 1000)}"),
+    ("backend/server/src/pemf_backend/backend_service.py", "service_stop_{coil_id}_{int(time.time() * 1000)}"),
+    ("backend/server/src/pemf_backend/backend_service.py", "startup_reconcile_{_cid}_{int(_t.time() * 1000)}"),
 ]
 _ID_SATIRI = re.compile(r'(command_id|komut_id|cid = f|return f"\{on_ek\})')
 
@@ -268,7 +271,7 @@ def test_KRITIK_TUM_kimlik_bicimleri_FIRMWARE_tamponlarina_sigar_ve_ACK_yankisi_
     assert on_ekler == {"react", "react_batch", "sess", "telafi", "stop", "ai_stop"}, on_ekler
     assert yayin_ekleri == {"selftest", "reset"}, yayin_ekleri
 
-    from servers.live_state import ESP_COIL_IDS, STM_COIL_IDS
+    from pemf_backend.device.live_state import ESP_COIL_IDS, STM_COIL_IDS
 
     en_buyuk_bobin = max(set(range(1, 9)) | set(ESP_COIL_IDS) | set(STM_COIL_IDS))
     satirlar, sorunlar = [], []
@@ -351,8 +354,8 @@ def _surec_acilisi(bs, yayin) -> list:
 
 @pytest.fixture()
 def esp_ortami(monkeypatch):
-    import servers.api_server as api
-    from servers import coil_run_tracker as crt
+    import pemf_backend.api.api_server as api
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     monkeypatch.setattr(api, "_push_notification", lambda msg, sev="info": None)
@@ -382,7 +385,7 @@ def test_KRITIK_i6F1_ikinci_ACILIS_mutabakati_STOP_u_8266_tekrar_onbelleginde_YU
     surec#2 acilisi. Acilis mutabakatinin TEK isi tam bu durumda kosan ESP bobinini durdurmaktir (audit #15).
     Kimlik eskiden `startup_reconcile_{bobin}` SABİTti → 8266 önbelleğindeyse STOP UYGULANMAZ ama ACK(true) gider;
     düzeltmeyle süreç başına benzersiz (ms eki) → ikinci açılışın STOP'u uygulanır."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
     from fastapi.testclient import TestClient
 
     api, esp, iz, yayin = esp_ortami
@@ -412,7 +415,7 @@ def test_KRITIK_i6F1_acilis_STOP_u_ARAYA_GIREN_KOMUT_SAYISINDAN_bagimsiz_UYGULAN
     """Kapsam olcumu (model + GERCEK `_komut_kimligi` kimlikleri): iki acilis arasinda k komut. Onbellek 8 girdilik
     halka → k <= 7 ise ikinci acilis STOP'u yutulur. (k=8 KARSIT KANIT: model STOP'u UYGULAR — model korce kirmizi
     vermez.) Sonuc `.inceleme/kayit/mercek2_k_tarama.txt`e eklenir."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     api, esp, iz, yayin = esp_ortami
     _surec_acilisi(bs, yayin)

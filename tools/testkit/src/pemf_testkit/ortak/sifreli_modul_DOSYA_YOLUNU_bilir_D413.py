@@ -17,7 +17,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 SIFRELEYICI = KOK / "tools" / "build" / "encrypt_sources.py"
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 PAROLA = "d413-test-parolasi"
 _YOL_MODULU = """
 from pathlib import Path
@@ -32,7 +32,7 @@ _ICE_AKTAR = """
 import json, sys
 internal, backend, cikti = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path[:0] = [internal, backend]
-from utils import encrypted_import as ei
+from pemf_backend.security import encrypted_import as ei
 kurulu = ei.install()
 sonuc = {"kurulu": kurulu}
 try:
@@ -80,7 +80,7 @@ def _ice_aktar(tmp_path: Path, paket: Path) -> dict:
     ortam = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PEMF_SOURCE_KEY")}
     ortam["PEMF_SOURCE_KEY"] = PAROLA
     r = subprocess.run(
-        [sys.executable, "-B", str(surucu), str(paket.parents[1]), str(BACKEND), str(cikti)],
+        [sys.executable, "-B", str(surucu), str(paket.parents[1]), str(BACKEND.parent), str(cikti)],
         cwd=str(tmp_path),
         capture_output=True,
         text=True,

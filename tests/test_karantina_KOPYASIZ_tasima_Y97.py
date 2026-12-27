@@ -91,7 +91,7 @@ def test_KRITIK_gercek_okuyucu_kilidinde_karantina_KOPYA_BIRAKMAZ(tmp_path, hizl
     """GERÇEK açık tutamak (günlük yedeğin `copy2` okuyucusu, virüs tarayıcı …). HEAD: her denemede `copy2` hedefe tam
     kopya yazar, kaynak silinemez → `pemf_treatment_history.db.acilamadi-*` kalır. MUTASYON: `copy_function` kaldır →
     KIRMIZI."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -106,7 +106,7 @@ def test_KRITIK_gercek_okuyucu_kilidinde_karantina_KOPYA_BIRAKMAZ(tmp_path, hizl
 @pytest.mark.skipif(not _WIN, reason="okuyucu tutamaginin yeniden adlandirmayi kilitlemesi Windows'a ozgu")
 def test_KRITIK_gercek_kilitli_WAL_yarim_kopya_BIRAKMAZ_ana_dosya_yerinde(tmp_path, hizli, caplog):
     """Ana dosya taşınır, `-wal` kilitli → kısmi karantina geri alınır (D2.46) ve `-wal`in KOPYASI da kalmaz."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -125,7 +125,7 @@ def test_KRITIK_gercek_kilitli_WAL_yarim_kopya_BIRAKMAZ_ana_dosya_yerinde(tmp_pa
 @pytest.mark.parametrize("kilitli_ek", ["", "-wal"])
 def test_KRITIK_OS_katmaninda_kilit_karantina_KOPYA_BIRAKMAZ(tmp_path, hizli, monkeypatch, caplog, kilitli_ek):
     """Her platform (CI-Linux dahil): aynı arıza biçimi `os.rename`/`os.unlink` katmanında. `shutil.move` gerçek."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -142,7 +142,7 @@ def test_KRITIK_OS_katmaninda_kilit_karantina_KOPYA_BIRAKMAZ(tmp_path, hizli, mo
 
 def test_KARSIT_kilit_yoksa_karantina_ESKISI_GIBI_tasir(tmp_path, hizli):
     """Kopyasız kip yeniden ADLANDIRMAYI etkilemez: kilitsiz dosya (+ -wal) karantinaya taşınır, özgün içerikle."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

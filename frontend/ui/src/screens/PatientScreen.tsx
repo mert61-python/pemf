@@ -546,7 +546,7 @@ export function PatientScreen() {
     );
     if (!ok) return;
     setSiliniyor(true);
-    // TEK İSTEK, TEK TRANSACTION (bkz. servers/patient_router.remove_patients_bulk):
+    // TEK İSTEK, TEK TRANSACTION (bkz. api/patient_router.remove_patients_bulk):
     // N ayrı silme yarı yolda koparsa operatör hangi kayıtların gittiğini bilemezdi.
     const res = await apiPost<{ status: string; silinen?: number }>(
       "/patients/delete_bulk",

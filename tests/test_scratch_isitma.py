@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture()
 def acilis(monkeypatch):
-    from servers import ai_router, api_server
+    from pemf_backend.api import ai_router, api_server
 
     import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 

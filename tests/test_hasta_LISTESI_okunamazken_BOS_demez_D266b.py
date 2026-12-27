@@ -26,7 +26,7 @@ def _bozuk(hdb) -> None:
 
 @pytest.fixture()
 def cihaz(tmp_path, monkeypatch):
-    from servers import patient_router as pr
+    from pemf_backend.api import patient_router as pr
 
     tdb, hdb = cihaz_kur(monkeypatch, tmp_path / "A")
     monkeypatch.setattr(pr, "get_patient_database", lambda *a, **k: hdb)
@@ -37,7 +37,7 @@ def cihaz(tmp_path, monkeypatch):
 
 
 def test_KARSIT_A3_saglikli_DB_liste_hastalari_GOSTERIR(cihaz):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     tdb, hdb = cihaz
     hdb.add_patient({"name": "Mia", "species": "Kedi"})
@@ -51,7 +51,7 @@ def test_KARSIT_A3_saglikli_DB_liste_hastalari_GOSTERIR(cihaz):
 def test_KRITIK_A3_hasta_DB_okunamazken_liste_HASTA_YOK_demez(cihaz):
     """Masada hasta varken (DB'de 2 kayıt) okunamayan defter 'success + 0 hasta' DÖNMEMELİ — arayüz bunu 'Henüz hasta kaydı yok.'
     diye gösterir; operatör aynı hayvana yeni kart açar (geçici arızada → çift hasta)."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     tdb, hdb = cihaz
     hdb.add_patient({"name": "Mia", "species": "Kedi"})

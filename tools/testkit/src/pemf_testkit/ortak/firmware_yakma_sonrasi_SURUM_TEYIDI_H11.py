@@ -38,15 +38,15 @@ class _Kaynak:
 
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
-    fm = importlib.import_module("servers.firmware_manager")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(fm)
     # Y312 (PX, paralel süit): son dalın durumu (ör. Y80'in uzun "sürüm tutmadı" gerekçesi) süreçte KALIYORDU → sonraki dosyanın
     # `/api/health` gövdesi büyüdü (ölçüldü: D6_73 → test_gzip_sikistirma 1468 > 1024 bayt). Sonda temiz durum geri konur.
     durum_temiz = copy.deepcopy(fm._durum)
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = tmp_path / "pemf_fw.bin"
     ikili.write_bytes(b"PEMF-FW-2.4" * 97)
     ozet = hashlib.sha256(ikili.read_bytes()).hexdigest()

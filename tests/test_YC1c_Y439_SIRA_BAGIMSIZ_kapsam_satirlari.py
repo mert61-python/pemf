@@ -2,7 +2,7 @@
 """YC1c (istem 77 · Y439): sıraya / ortama bağlı kapsanan satırlar BELİRLENİMCİ testle kapanır (CLAUDE.md "Test kapsamı" madde 4 —
 tolerans ölçüm gürültüsü içindir; satır düzeltilir, taban düşürülmez).
 
-YC1c yerel tam pytest'i (39022955, 5 işçi, `--cov`) `apps/backend/database/thdb_seans.py:382`'yi — `end_session`'ın "seans yok" kolu —
+YC1c yerel tam pytest'i (39022955, 5 işçi, `--cov`) `backend/server/src/pemf_backend/database/thdb_seans.py:382`'yi — `end_session`'ın "seans yok" kolu —
 KOŞMADI: hiçbir test bu kolu doğrudan istemiyordu, yalnız başka testlerin akışında rastlantısal koşuyordu (işçi dağılımına bağlı).
 """
 
@@ -10,7 +10,7 @@ import pytest
 
 
 def test_YC1c_end_session_OLMAYAN_seans_ValueError_verir_mevcut_seansa_DOKUNMAZ(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     sid = db.start_session("Manuel", patient_name="Q")

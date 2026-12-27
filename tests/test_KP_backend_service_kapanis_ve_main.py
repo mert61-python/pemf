@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/backend_service.py · sözleşmeler: güvenli durdurma (STM / ESP adımı düşerse diğeri sürer),
+"""KP-1 · backend/server/src/pemf_backend/backend_service.py · sözleşmeler: güvenli durdurma (STM / ESP adımı düşerse diğeri sürer),
 açılış mutabakatı (aktif seans → atlanır; yayın hatası düşürmez), erken kapanış durdurması, sinyal işleyicileri (kapanış
 bayrağı + TEK erken STOP + uvicorn işleyicisinin sarılması), `_shutdown` (her adım best-effort, sıra), `main()` (bozuk
 ortam portu → 8000 + uyarı, açılış sırası, çökme → 1, her yolda `_shutdown`), doğrudan çalıştırma alt komutu.
@@ -21,7 +21,7 @@ import threading
 import time
 import types
 
-import backend_service as bs
+import pemf_backend.backend_service as bs
 import pytest
 
 # ── ortak aparat ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -119,7 +119,7 @@ def _sahte_api(sira: list, **ek):
 def test_STM_STOP_PATLARSA_ESP_STOPlari_yine_yayinlanir(kayitli_thread, caplog):
     """`stop_all_coils` istisna atarsa → 'STM safe stop failed' ERROR; ESP bobinlerinin İKİ konusuna da acil STOP yine
     yayınlanır (komut, kaynak, benzersiz kimlik)."""
-    from servers.live_state import ESP_COIL_IDS
+    from pemf_backend.device.live_state import ESP_COIL_IDS
 
     sira: list = []
     api = _sahte_api(sira)
@@ -210,7 +210,7 @@ def test_mutabakat_YAYIN_PATLARSA_uyari_STM_STOP_once_verilmis(mutabakat):
 
 def test_erken_durdurma_MANDAL_kurulamazsa_STOP_yine_verilir(monkeypatch, kayitli_thread):
     """Kapanış mandalı kurulamazsa → 'Kapanis (erken) mandali kurulamadi (durdurma SURUYOR)' ERROR ve STM STOP yine verilir."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     def _patla():
         raise RuntimeError("mandal kilidi bozuk")
@@ -225,7 +225,7 @@ def test_erken_durdurma_MANDAL_kurulamazsa_STOP_yine_verilir(monkeypatch, kayitl
 
 def test_erken_durdurma_STOP_adimi_PATLARSA_loglanir_kacmaz(monkeypatch):
     """Donanım STOP adımı istisna atarsa → 'Kapanis (erken) donanim STOP'u basarisiz' ERROR; kapanış mandalı KURULUR."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     def _patla(api):
         raise RuntimeError("STOP yolu çöktü")
@@ -265,7 +265,7 @@ class _Sunucu:
 def test_sinyal_KAPANIS_bayragi_ve_TEK_erken_STOP(monkeypatch, kayitli_thread):
     """SIGINT/SIGTERM/SIGBREAK kaydedilir; sinyal → server.should_exit=True ve AYRI iş parçacığında TEK erken durdurma
     (kapanış mandalı + STM STOP); ikinci sinyal yeni durdurma başlatmaz; sarılmış uvicorn işleyicisi özgünü de çağırır."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     sk = _SinyalKaydi()
     monkeypatch.setattr(bs, "signal", sk)
@@ -351,10 +351,10 @@ def test_sinyal_KAYDI_PATLAYAN_sinyal_atlanir_digerleri_kurulur(monkeypatch):
 @pytest.fixture
 def kapanis(monkeypatch):
     """Kapanış alt sistemleri: bulut / tünel / bakım / zeroconf kaydedicileri (gerçekleri ağ ve iş parçacığı kapatır)."""
-    import servers.sync_worker as sw
-    import servers.tunnel_manager as tm
-    import services.headless_db_maintenance as hm
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.maintenance.headless_db_maintenance as hm
+    import pemf_backend.network.sync_worker as sw
+    import pemf_backend.network.tunnel_manager as tm
+    import pemf_backend.network.zeroconf_singleton as zs
 
     sira: list = []
     ns = types.SimpleNamespace(sira=sira, patla=set())
@@ -381,7 +381,7 @@ def kapanis(monkeypatch):
 def test_shutdown_SIRA_mandal_pasif_STOP_kayit_sonra_alt_sistemler(kapanis, kayitli_thread):
     """Normal kapanış → kapanış mandalı kurulur; sıra: seans pasife → STM STOP → seans KAYDI (pasife alınan anlıkla) →
     HC durdur → bulut → tünel → bakım → çekirdek → zeroconf → olay veriyolu; 'stopped' INFO."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     seans = {"session_id": "kp-s1"}
     kayit_anlik: list = []
@@ -418,7 +418,7 @@ def test_shutdown_SIRA_mandal_pasif_STOP_kayit_sonra_alt_sistemler(kapanis, kayi
 def test_shutdown_HER_adim_PATLASA_da_hepsi_denenir_ve_loglanir(kapanis, monkeypatch):
     """Mandal, STOP, seans kaydı, HC, bulut, tünel, bakım, çekirdek, zeroconf ve veriyolu adımlarının HER biri istisna
     atsa → hepsi denenir, her biri kendi ERROR iletisiyle loglanır, 'stopped' yine yazılır."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     def _mandal_patla():
         kapanis.sira.append("mandal")
@@ -525,8 +525,8 @@ class _SahteSunucu:
 @pytest.fixture
 def ana(monkeypatch, tmp_path, kapanis):
     """main() aparatı: kök günlükçü değişmez (basicConfig kaydedilir), kancalar / ortam geri gelir, alt sistemler kayıtlı."""
-    import utils.agir_import as ai
-    import utils.file_acl as fa
+    import pemf_backend.ai.agir_import as ai
+    import pemf_backend.security.file_acl as fa
 
     for ad in ("PEMF_API_HOST", "PEMF_API_PORT", "PEMF_HEADLESS", "PEMF_LOG_JSON", "PEMF_SENTRY_DSN"):
         _env_gecici(monkeypatch, ad)
@@ -653,7 +653,7 @@ def test_main_sunucu_COKERSE_1_doner_kapanis_YINE_kosar(ana, caplog):
 
 def test_main_TELEMETRI_kurulamazsa_DEBUG_acilis_surer(ana, monkeypatch, caplog):
     """Uzaktan hata izleme kurulumu istisna atarsa → 'Telemetri init atlandı' DEBUG; açılış sürer, sunucu koşar, 0 döner."""
-    import utils.telemetry as tel
+    import pemf_backend.maintenance.telemetry as tel
 
     def _patla():
         raise ImportError("sentry_sdk bozuk")
@@ -675,8 +675,8 @@ def test_main_SINYAL_isleyicileri_API_ile_BAGLANIR_serve_SURERKEN_SIGTERM_erken_
     verilir ve ESP bobinlerine acil STOP yayınlanır; uvicorn'un özgün işleyicisi de çağrılır (kapanış bayrağı). Serve dışı yoldan
     (signal modülü) ikinci istek yeni erken STOP açmaz. `run()` dönünce `_shutdown` STOP'u yineler (idempotent) ve alt sistemleri
     kapatır. main() işleyicilere api_server BAĞLAMAZSA serve sürerken erken STOP hiç başlamaz (bobinler `run()` dönene dek sürülür)."""
-    from servers.live_state import ESP_COIL_IDS
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device.live_state import ESP_COIL_IDS
 
     anlik: dict = {}
 
@@ -741,8 +741,8 @@ def test_main_SINYAL_isleyicileri_API_ile_BAGLANIR_serve_SURERKEN_SIGTERM_erken_
 
 def test_dogrudan_calistirma_KURTARMA_alt_komutu_sunucu_ACMADAN_cikis(monkeypatch, capsys):
     """`python backend_service.py --kurtarma` (zarfsız) → sunucu kurulmadan kurtarma aracı '--zarf gerekli' ile çıkış 2."""
-    import utils.encrypted_import as ei
-    import utils.runtime_guards as rg
+    import pemf_backend.common.runtime_guards as rg
+    import pemf_backend.security.encrypted_import as ei
 
     monkeypatch.setattr(ei, "install", lambda: False)
     monkeypatch.setattr(rg, "pip_kurulumunu_yasakla", lambda: None)

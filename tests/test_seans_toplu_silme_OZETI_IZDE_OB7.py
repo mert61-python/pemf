@@ -19,10 +19,10 @@ AYSE = "dr.ayse@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)

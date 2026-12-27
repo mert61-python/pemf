@@ -24,8 +24,8 @@ KIMLIK = "uuid-sm-8842"
 
 @pytest.fixture
 def sm(tmp_path, monkeypatch):
-    from database import session_manager as smod
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import session_manager as smod
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     db = TreatmentHistoryDB(tmp_path)

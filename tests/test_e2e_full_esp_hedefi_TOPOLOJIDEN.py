@@ -269,7 +269,7 @@ def _arac(monkeypatch):
 
 
 def test_KRITIK_ESP_etiketli_kontroller_ESP_yolunu_hedefler():
-    from servers.live_state import ESP_COIL_IDS
+    from pemf_backend.device.live_state import ESP_COIL_IDS
 
     kontroller = esp_kontrolleri(KAYNAK.read_text(encoding="utf-8"))
     assert len(kontroller) >= 4, f"tarayıcı vakumda: yalnız {len(kontroller)} ESP kontrolü bulundu"
@@ -370,8 +370,8 @@ def f():
 
 def test_KRITIK_esp_slotlari_GERCEK_snapshottan_ESP_COIL_IDS_uretir(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server
-    from servers.live_state import ESP_COIL_IDS
+    from pemf_backend.api import api_server
+    from pemf_backend.device.live_state import ESP_COIL_IDS
 
     arac = _arac(monkeypatch)
     anlik = TestClient(api_server.app, client=("127.0.0.1", 51237)).get("/api/dashboard-snapshot").json()
@@ -384,7 +384,8 @@ def test_KRITIK_esp_alt_sistemi_acik_CANLI_durumla_degisir_topolojiyle_DEGIL(mon
     """GERÇEK `/api/dashboard-snapshot`: canlı `mqtt` alanı 'devre_disi' ↔ 'online' iken aracın sinyali
     değişmeli; topoloji (`esp_slotlari`) iki durumda AYNI — yani ayırt eden canlı alandır."""
     from fastapi.testclient import TestClient
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     arac = _arac(monkeypatch)
     istemci = TestClient(api_server.app, client=("127.0.0.1", 51237))

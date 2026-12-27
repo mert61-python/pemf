@@ -51,7 +51,7 @@ class _Flash:
 
 @pytest.fixture
 def yakma(monkeypatch, tmp_path):
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
 
     monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_cli.exe"))
     monkeypatch.setattr(sy.time, "sleep", lambda _s: None)

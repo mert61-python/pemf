@@ -29,14 +29,14 @@ from pemf_testkit import capraz, kok
 
 @pytest.fixture(scope="module")
 def client():
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     return TestClient(apis.app)
 
 
 # ── 1) kök-neden zinciri ─────────────────────────────────────────────────────
 def test_KRITIK_kok_neden_zinciri_SARMALANMIS_hatayi_KAYBETMEZ():
-    from servers.ai_router import _kok_neden_zinciri
+    from pemf_backend.api.ai_router import _kok_neden_zinciri
 
     try:
         try:
@@ -53,7 +53,7 @@ def test_KRITIK_kok_neden_zinciri_SARMALANMIS_hatayi_KAYBETMEZ():
 
 
 def test_KARSIT_KANIT_zincirsiz_hata_da_okunur_kalir():
-    from servers.ai_router import _kok_neden_zinciri
+    from pemf_backend.api.ai_router import _kok_neden_zinciri
 
     assert "ValueError: tek" in _kok_neden_zinciri(ValueError("tek"))
 
@@ -61,7 +61,7 @@ def test_KARSIT_KANIT_zincirsiz_hata_da_okunur_kalir():
 # ── 2) 503 yolu artık LOGLUYOR ───────────────────────────────────────────────
 def test_KRITIK_scratch_kurulum_eksigi_503_ama_LOGLANIR(client, monkeypatch, caplog):
     """Kullanıcı mesajı sade kalır; kök neden sunucu kaydına DÜŞER (eskiden hiç düşmüyordu)."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 
@@ -74,7 +74,7 @@ def test_KRITIK_scratch_kurulum_eksigi_503_ama_LOGLANIR(client, monkeypatch, cap
     monkeypatch.setattr(ipd, "scratch_analiz", _patla)
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     # araştırma kapısı: uç `require_research` bağımlılığı taşıyor — testte serbest bırak
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     apis.app.dependency_overrides[air.require_research] = lambda: True
     try:
@@ -111,19 +111,19 @@ def _kucuk_png() -> bytes:
 # ── 3) hazırlık ucu: kod ve model AYRI ───────────────────────────────────────
 def test_KRITIK_hazirlik_ucu_KOD_ve_MODEL_ayri_raporlar(client, monkeypatch):
     """Asıl yanlış-teşhisin panzehiri: modül kodu bozuksa 'model yok' DENMEZ."""
-    import servers.ai_router as air
-
-    # ⚠️ DENETİM 2026-08-28 #03: bu fixture eskiden model yolu olarak `None` veriyordu ve
-    # "saglam" modülün HAZIR sayılmasını bekliyordu — yani testin kendisi, kapının 12 modülde
-    # hiçbir dosyaya bakmadan PASS vermesini (bulgunun ta kendisini) kilitliyordu. Artık
-    # "saglam" GERÇEK bir ağırlık yolu alır; ayrık-teşhis sözleşmesi (kod ≠ model) korunur.
-    from servers.ai_router import _AI_MODUL_ENVANTERI as _gercek
+    import pemf_backend.api.ai_router as air
 
     # ⚠️ ÇÖZÜLEBİLEN bir ağırlık seçilir, envanterdeki İLK yol değil (CI'da ölçüldü): ağırlıkların
     # klonlanmadığı ortamda ilk yol çözülemez, "saglam" modül HAZIR olamaz ve kapı, ilgisi olmayan
     # bir sebeple kırmızı yanar. Sözleşme (kod ≠ model ayrımı) ortamdan bağımsızdır; testin onu
     # ölçebilmek için yalnızca gerçekten var olan TEK bir ağırlığa ihtiyacı vardır.
-    from utils.model_downloader import find_installed_model
+    from pemf_backend.ai.model_downloader import find_installed_model
+
+    # ⚠️ DENETİM 2026-08-28 #03: bu fixture eskiden model yolu olarak `None` veriyordu ve
+    # "saglam" modülün HAZIR sayılmasını bekliyordu — yani testin kendisi, kapının 12 modülde
+    # hiçbir dosyaya bakmadan PASS vermesini (bulgunun ta kendisini) kilitliyordu. Artık
+    # "saglam" GERÇEK bir ağırlık yolu alır; ayrık-teşhis sözleşmesi (kod ≠ model) korunur.
+    from pemf_backend.api.ai_router import _AI_MODUL_ENVANTERI as _gercek
 
     gercek_model = next((m for _a, _i, m in _gercek if m and find_installed_model(m)), None)
     if gercek_model is None:
@@ -161,7 +161,7 @@ def test_KRITIK_hazirlik_ucu_KOD_ve_MODEL_ayri_raporlar(client, monkeypatch):
 
 def test_KRITIK_hazirlik_ucu_gercek_envanterde_SCRATCH_var():
     """Envanter, sahada kırılan modülü GERÇEKTEN kapsamalı (yoksa kapı boş çalışır)."""
-    from servers.ai_router import _AI_MODUL_ENVANTERI
+    from pemf_backend.api.ai_router import _AI_MODUL_ENVANTERI
 
     adlar = {ad for ad, _i, _m in _AI_MODUL_ENVANTERI}
     assert "scratch" in adlar, "saha arızasının modülü envanterde YOK"

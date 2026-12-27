@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `utils/telemetry.py` · sözleşmeler (KVKK): uzaktan hata izleme VARSAYILAN KAPALI (DSN yoksa ve SDK yoksa no-op) · açılınca
+"""KP-1 · `maintenance/telemetry.py` · sözleşmeler (KVKK): uzaktan hata izleme VARSAYILAN KAPALI (DSN yoksa ve SDK yoksa no-op) · açılınca
 yalnız hata (performans izleme yok), PII gönderilmez, iz kırıntıları (log satırları) TAMAMEN düşer · giden olayda istek / kullanıcı / iz
 kırıntısı / ek alanlar silinir, ileti ve istisna değeri maskelenir, yığın çerçevesi yerelleri atılır · bozuk olay temizlikte çökmez ·
 başlatma hatası açılışı durdurmaz · ikinci çağrı yeniden başlatmaz.
@@ -14,7 +14,7 @@ import sys
 import types
 
 import pytest
-from utils import telemetry as tm
+from pemf_backend.maintenance import telemetry as tm
 
 
 @pytest.fixture

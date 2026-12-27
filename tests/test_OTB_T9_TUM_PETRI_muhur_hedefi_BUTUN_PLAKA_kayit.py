@@ -24,9 +24,9 @@ C6 = {"id": 11, "label": "Kuyu C6", "x": 60.0, "y": -150.0, "z": 25.0, "reliabil
 
 @pytest.fixture()
 def o(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_surus_engeli", lambda _s: None)
@@ -108,7 +108,7 @@ def test_KRITIK_T9_TUM_PETRI_kuyu_alani_YOK_SAYILIR_gorulmeyen_kuyu_409_DEGIL(o)
 
 def test_KRITIK_T9_onizlemede_SECILI_kuyu_varken_TUM_PETRI_yine_BUTUN_PLAKA(o):
     """Önizleme listesinde kuyu seçilmişse istek o kimlikle gelir (`organ_id` 7); TÜM PETRİ mührü yine 0 (döngü tek kuyuya bağlanmaz)."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     c, planlar = o
     air._ai_organ_cache["organ_id"] = 7
@@ -128,11 +128,11 @@ def test_T9_KUYUCUK_otomatik_yolu_AYNEN_Y143_secili_kuyu_muhurlenir(o):
 
 
 def test_KRITIK_T9_baslatma_KAYIT_hedefi_Tum_petri_dongu_BUTUN_PLAKAYI_izler(o, monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
-    from servers import ai_approval
-    from utils import kabin_kamerasi
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.cabin import kabin_kamerasi
 
     c, _ = o
     pid = _oner(c, odak_kip="TUM_PETRI", doz_mT=1.4).json()["proposalId"]
@@ -168,7 +168,7 @@ def test_KRITIK_T9_baslatma_KAYIT_hedefi_Tum_petri_dongu_BUTUN_PLAKAYI_izler(o, 
         petri = hedef.SAGLAYICILAR["petri"]
         assert petri.odak_ayari["kip"] == "TUM_PETRI" and petri.odak_ayari["doz_mT"] == pytest.approx(1.4)
         # canlı kart / durum: hedef adı bütün plaka (iki dilde), "Kuyu (otomatik)" DEĞİL
-        from utils import ceviri
+        from pemf_backend.common import ceviri
 
         for dil, beklenen in (("tr", "Tüm petri"), ("en", "Whole well plate")):
             jeton = ceviri.istek_dili_var.set(dil)
@@ -192,8 +192,8 @@ def test_KRITIK_T9_baslatma_KAYIT_hedefi_Tum_petri_dongu_BUTUN_PLAKAYI_izler(o, 
     ],
 )
 def test_T9_gecmis_karti_ve_PDF_AI_Pro_hedefi_IKI_DILDE(ham, tr, en):
-    from utils import ceviri
-    from utils.seans_durum import hedef_etiketi
+    from pemf_backend.common import ceviri
+    from pemf_backend.session.seans_durum import hedef_etiketi
 
     for dil, beklenen in (("tr", tr), ("en", en)):
         jeton = ceviri.istek_dili_var.set(dil)

@@ -128,7 +128,7 @@ def test_KRITIK_D2_4_1_geri_yukleme_SURERKEN_elle_seans_BASLATILMAZ(o):
 
 
 def test_KRITIK_D2_4_1_geri_yukleme_SURERKEN_AI_Pro_BASLATILMAZ_onay_YANMAZ(o):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     assert o.api._VERI_TASIMA_KILIDI.acquire(blocking=False), "aparat: kilit boş değil"
     try:

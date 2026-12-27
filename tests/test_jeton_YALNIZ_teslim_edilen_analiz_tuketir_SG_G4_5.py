@@ -59,9 +59,9 @@ class _Tahminci:
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
-    from servers import ai_router as air
-    from servers import api_server
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
@@ -176,7 +176,7 @@ def test_KARSIT_KANIT_yetersiz_bakiye_402_ve_tuketim_YOK(ortam):
 def test_KRITIK_tuketim_bagimliligi_router_da_ve_FONKSIYON_kapsamli():
     """Yapısal: tüketim yanıt GÖNDERİLMEDEN önce (fonksiyon kapsamı) koşar — istek kapsamında koşsaydı kopma sorusu yanıt
     teslim edildikten sonra sorulurdu (uvicorn tamamlanan yanıtta `http.disconnect` döner → hiçbir analiz ücretlenmezdi)."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     bag = {getattr(d.dependency, "__name__", ""): d for d in air.ai_router.dependencies}
     assert "jeton_gate" in bag and "jeton_tuketimi" in bag, sorted(bag)

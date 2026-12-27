@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import ast
 
-#: ⚠️ D5.05 · İG-5.63: kapı eskiden YALNIZ bu iki seviyeyi KÖR sayıyordu ve YALNIZ `apps/backend`i tarıyordu — WARNING/ERROR
-#: seviyesinde zinciri basmayan handler'lar (ölçüldü HEAD 5bc99be1: apps/backend 41, ai_service 12; em_fantom/em_petri XAI
+#: ⚠️ D5.05 · İG-5.63: kapı eskiden YALNIZ bu iki seviyeyi KÖR sayıyordu ve YALNIZ `backend/server/src/pemf_backend`i tarıyordu — WARNING/ERROR
+#: seviyesinde zinciri basmayan handler'lar (ölçüldü HEAD 5bc99be1: backend/server/src/pemf_backend 41, ai_service 12; em_fantom/em_petri XAI
 #: dahil) ve `ai_service/` HİÇ görülmüyordu. Artık HER seviyede zincirsiz log KÖR'dür; seviye yalnız CIRCIR sınıfını belirler:
 #: düşük (info/debug) kör handler hiçbir listeye ALINMAZ, yüksek seviyeli bugünkü borç `BILINEN_YUKSEK_SEVIYE_KOR`da BİREBİR.
 DUSUK_SEVIYE = {"info", "debug"}

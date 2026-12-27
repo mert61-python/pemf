@@ -9,8 +9,8 @@ yazdırılıyor, çıkış kodunu etkilemiyordu; listesi ({windows, pemf_gui, st
 ayrışmıştı (spec tkinter + mpl Qt backend'lerini çıkarıyor, pemf_gui'yi ÇIKARMIYOR). Bekçinin hiçbir pytest kapısı yoktu.
 
 Ölçüm: bekçinin GERÇEK dosyası sahte bir köke (`<kok>/tools/build/`) kopyalanır → `ROOT` o kök olur; GERÇEK `main()` alt
-süreçte koşar ve çıkış kodu ölçülür. Kökte GERÇEK spec'in kopyası, `apps/backend/backend_service.py` (vaka gövdesi),
-`apps/backend/servers/api_server.py` ve `pemf_gui/config.py` durur. Ayrıca gerçek depo ağacı bugün YEŞİL kalmalı.
+süreçte koşar ve çıkış kodu ölçülür. Kökte GERÇEK spec'in kopyası, `backend/server/src/pemf_backend/backend_service.py` (vaka gövdesi),
+`backend/server/src/pemf_backend/api/api_server.py` ve `backend/server/src/pemf_backend/config.py` durur. Ayrıca gerçek depo ağacı bugün YEŞİL kalmalı.
 """
 
 from __future__ import annotations
@@ -36,14 +36,13 @@ def _kok_kur(tmp_path: Path, govde: str, spec: bool = True) -> Path:
     shutil.copy2(BEKCI, kok / "tools" / "build" / BEKCI.name)
     if spec:
         shutil.copy2(SPEC, kok / "tools" / "build" / SPEC.name)
-    be = kok / "apps" / "backend"
-    (be / "servers").mkdir(parents=True)
-    (be / "servers" / "__init__.py").write_text("", encoding="utf-8")
-    (be / "servers" / "api_server.py").write_text("import json\n", encoding="utf-8")
+    be = kok / "backend" / "server" / "src" / "pemf_backend"
+    (be / "api").mkdir(parents=True)
+    (be / "__init__.py").write_text("", encoding="utf-8")
+    (be / "api" / "__init__.py").write_text("", encoding="utf-8")
+    (be / "api" / "api_server.py").write_text("import json\n", encoding="utf-8")
     (be / "backend_service.py").write_text(textwrap.dedent(govde).lstrip("\n"), encoding="utf-8")
-    (kok / "pemf_gui").mkdir()
-    (kok / "pemf_gui" / "__init__.py").write_text("", encoding="utf-8")
-    (kok / "pemf_gui" / "config.py").write_text("AYAR = 1\n", encoding="utf-8")
+    (kok / "backend" / "server" / "src" / "pemf_backend" / "config.py").write_text("AYAR = 1\n", encoding="utf-8")
     return kok
 
 
@@ -155,11 +154,11 @@ MESRU_BICIMLER = {
         """,
     "pemf_gui_korunan": """
         try:
-            from pemf_gui import config as _cfg
+            from pemf_backend import config as _cfg
         except ImportError:
             _cfg = None
         """,
-    "pemf_gui_acik": "from pemf_gui import config\n",
+    "pemf_gui_acik": "from pemf_backend import config\n",
     "mpl_agg": """
         import matplotlib
         matplotlib.use("Agg")

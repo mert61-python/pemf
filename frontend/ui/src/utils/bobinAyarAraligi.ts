@@ -2,7 +2,7 @@
 /**
  * KT1b (istem 89 · Y402): geçmiş detayındaki "Bobin başına ayar" satırı. Sunucu (`/history/{id}/details` →
  * `session.bobin_ayar_araligi`) alan başına [en küçük, en büyük] verir — PDF aynı sayılarla aynı satırı basar
- * (`apps/backend/utils/bobin_ayarlari.py`). Eski / Otomatik / AI Pro kaydında alan yoktur; satır çizilmez.
+ * (`backend/server/src/pemf_backend/session/bobin_ayarlari.py`). Eski / Otomatik / AI Pro kaydında alan yoktur; satır çizilmez.
  */
 import type { TFunction } from "i18next";
 

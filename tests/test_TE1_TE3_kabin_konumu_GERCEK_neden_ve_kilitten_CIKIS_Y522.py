@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import json
 
-from servers import ai_pro_hedef
-from servers import ai_router as air
+from pemf_backend.ai import ai_pro_hedef
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import i18n_yardimci as iy
 from pemf_testkit import kok

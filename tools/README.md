@@ -15,8 +15,8 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 ## Ürüne giren iki araç
 | Dosya | Görev |
 |---|---|
-| `kurtarma.py` | **Felaket kurtarma** — donanım arızasından sonra yedekleri yeni makinede açar. `--kodu-goster` / `--zarf … --kod … --yaz`. **Sahada** (Python yok) launcher'ın kurduğu EXE'nin alt komutu: `PEMF_Backend.exe --kurtarma …` (D2.75; komut `utils.backup_recovery.kurtarma_komutu`). Bkz. [RUNBOOK](../docs/RUNBOOK.md) |
-| `destek_paketi.py` | **Destek paketi üretici** (CLI) — backend çökmüşken de çalışır; PII-maskeli `.zip` üretir (`apps/backend/utils/support_bundle.py`). Arayüzdeki `POST /api/support/bundle` düğmesinin backend-ayakta-değilken alternatifi. `--cikti` / `--veri-dizini` / `--log-tavani`. **Sahada** (Python yok) launcher'ın kurduğu EXE'nin alt komutu: `PEMF_Backend.exe --destek-paketi …` (D6.47 · Y32). Bkz. [RUNBOOK](../docs/RUNBOOK.md) |
+| `kurtarma.py` | **Felaket kurtarma** — donanım arızasından sonra yedekleri yeni makinede açar. `--kodu-goster` / `--zarf … --kod … --yaz`. **Sahada** (Python yok) launcher'ın kurduğu EXE'nin alt komutu: `PEMF_Backend.exe --kurtarma …` (D2.75; komut `pemf_backend.maintenance.backup_recovery.kurtarma_komutu`). Bkz. [RUNBOOK](../docs/RUNBOOK.md) |
+| `destek_paketi.py` | **Destek paketi üretici** (CLI) — backend çökmüşken de çalışır; PII-maskeli `.zip` üretir (`backend/server/src/pemf_backend/maintenance/support_bundle.py`). Arayüzdeki `POST /api/support/bundle` düğmesinin backend-ayakta-değilken alternatifi. `--cikti` / `--veri-dizini` / `--log-tavani`. **Sahada** (Python yok) launcher'ın kurduğu EXE'nin alt komutu: `PEMF_Backend.exe --destek-paketi …` (D6.47 · Y32). Bkz. [RUNBOOK](../docs/RUNBOOK.md) |
 
 ## `release/` — yayın
 | Script | Görev |
@@ -58,7 +58,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 |---|---|
 | `stm_workspace_kopyala.py` | Masaüstüne temiz CubeIDE workspace'i çıkarır — derleme artığı TAŞIMAZ (bayat `.elf` flaşlama kazasının kökü) ve kaynağın protokol aşamasını DOĞRULAR: `NUM_COILS=7`, `unipolar_maskesi` (121 bayt), `Coil_KipUygula`, `&_printf_float`. Aynı gün yeniden koşumda eski kopyayı SİLMEZ, `<ad>_yedek_<HHMMSS>`e taşır (yedeği CubeIDE'de açmayın/flaşlamayın) |
 | `stm_firmware_kimligi.py` | Karttaki firmware'in açılış banner'ını okur — `7-ch` mi `5-ch` mi (yanlış ikili flaşlandı mı?) |
-| `stm_yak.py` | **STM32 güvenli reflash — CLI yüzü.** ⚠️ Mantık burada DEĞİL: [`../apps/backend/utils/stm_yakma.py`](../apps/backend/utils/README.md). Sevk edilen pakete yalnız `backend/server/scripts/`'in altı `.ps1`'i girer (`tools/build/make_base_zip.py::ADD_SCRIPTS`; pakette adı `scripts/`), `tools/dev/` **hiç gitmez** — mantık burada kalsaydı sahada hiç bulunmazdı |
+| `stm_yak.py` | **STM32 güvenli reflash — CLI yüzü.** ⚠️ Mantık burada DEĞİL: [`../backend/server/src/pemf_backend/update/stm_yakma.py`](../backend/server/src/pemf_backend/common/README.md). Sevk edilen pakete yalnız `backend/server/scripts/`'in altı `.ps1`'i girer (`tools/build/make_base_zip.py::ADD_SCRIPTS`; pakette adı `scripts/`), `tools/dev/` **hiç gitmez** — mantık burada kalsaydı sahada hiç bulunmazdı |
 
 ## `dev/` — benzetim · e2e · veri üretimi
 | Script | Görev |
@@ -75,7 +75,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 
 > **e2e notları (2026-11-14 güncellemesi):** iki betik de ACİL DURDUR senaryosundan sonra mandalı ürünün **Sıfırla** ucuyla (`{"onay": true}`) kaldırır — eskiden kaldırmıyordu ve sonraki başlatmalar 409 ile zincirleme düşüyordu. Smoke, AI Pro onay kapısına varmak için var olmayan bir kabin kamerası indeksini seçili sayar (`PEMF_KABIN_KAMERASI=63`, kamera AÇILMAZ). Full: akım ölçümü varsayılan kapalıyken sim akım uydurmaz (0.0 beklenir; `PEMF_AKIM_OLCUMU=1` ile akar) · sanal kart STOP'u teyit edemediğinde `/api/session/stop` 409 + `hardware_stop_unconfirmed` döner (kabul edilir, bobinlerin durduğu ayrıca doğrulanır) · kayıtlı operatör varken toplu silme `X-PEMF-Operator` jetonu ister · AI test girdileri önce `PEMF_AI_TEST_GIRDILERI`, sonra `ai_hub/PEMF_AI_Test_Girdileri/`, en son masaüstünde aranır.
 
-> ESP simülatörü burada değil — ESP sim [`../apps/backend/servers/api_server.py`](../apps/backend/servers/README.md) içindeki `PEMF_SIMULATE` yoludur.
+> ESP simülatörü burada değil — ESP sim [`../backend/server/src/pemf_backend/api/api_server.py`](../backend/server/src/pemf_backend/api/README.md) içindeki `PEMF_SIMULATE` yoludur.
 
 ## `dev/` — anahtar emaneti
 | Script | Görev |
@@ -106,7 +106,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `i18n/` | i18n kayıtları (`kapsam.json`, `terimler.json`, `kritik-anahtarlar.json` …) ve üretim / çıkarma araçları (`cikar.py`, `uygula.py`, `katalog.py` …); kurallar [KURALLAR.md](i18n/KURALLAR.md) |
 
 ## ⚠️ Not
-- Backend'in STM portu `PEMF_STM_PORT` ile seçilir: verilmezse sabit COM10, `auto` ST-Link oto-algılama, `socket://127.0.0.1:5100` simülatör (`apps/backend/utils/stm32_transport.py` → `serial_for_url`). `stm32_simulator.py --set-port` yalnız bu bilgiyi yazar, ayar UYGULAMAZ. Reconnect/self-heal testi: memory [[pemf-reconnect-selfheal]].
+- Backend'in STM portu `PEMF_STM_PORT` ile seçilir: verilmezse sabit COM10, `auto` ST-Link oto-algılama, `socket://127.0.0.1:5100` simülatör (`backend/server/src/pemf_backend/device/stm32_transport.py` → `serial_for_url`). `stm32_simulator.py --set-port` yalnız bu bilgiyi yazar, ayar UYGULAMAZ. Reconnect/self-heal testi: memory [[pemf-reconnect-selfheal]].
 
 ---
-İlgili: [BUILD.md](../BUILD.md) · [tests/](../tests/README.md) · [firmware/](../firmware/README.md) · [infra/deploy/](../infra/deploy/README.md) · [launcher/](../launcher/README.md) · [apps/backend/utils/stm32_transport](../apps/backend/utils/README.md)
+İlgili: [BUILD.md](../BUILD.md) · [tests/](../tests/README.md) · [firmware/](../firmware/README.md) · [infra/deploy/](../infra/deploy/README.md) · [launcher/](../launcher/README.md) · [backend/server/src/pemf_backend/device/stm32_transport](../backend/server/src/pemf_backend/common/README.md)

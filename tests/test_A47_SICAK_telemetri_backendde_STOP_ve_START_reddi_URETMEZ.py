@@ -89,12 +89,11 @@ def _temizle(api):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from headless_core import HeadlessCore
-    from servers import api_server as api
-    from servers import coil_run_tracker as crt
-    from servers import live_state
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import estop_mandali, live_state
+    from pemf_backend.headless_core import HeadlessCore
+    from pemf_backend.session import coil_run_tracker as crt
 
     from pemf_testkit.ai_pro_aparati import istemci
     from pemf_testkit.kayitci_donanim import gercek_hc

@@ -36,7 +36,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _onay(sure_dk: int = 7, organ: int = 3, model: str = "kedi") -> str:
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create("ai_pro", {"organ_id": organ, "duration_minutes": sure_dk, "model": model})
     ai_approval.approve(rec["id"], "hekim@test.local")
@@ -44,7 +44,7 @@ def _onay(sure_dk: int = 7, organ: int = 3, model: str = "kedi") -> str:
 
 
 def _durum(pid: str) -> str:
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     return (ai_approval.get(pid) or {}).get("status")
 
@@ -85,7 +85,7 @@ def test_KRITIK_c_ESZAMANLI_iki_start_yalniz_BASLAYANIN_onayi_tuketilir(o):
 
 
 def test_KRITIK_d_STM_RED_409_onay_KORUNUR_globaller_DEGISMEZ(o):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     once = _globaller(o.air)
     for _ in range(live_state.STM_RED_ESIGI + 1):

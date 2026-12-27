@@ -34,7 +34,7 @@ ETIKET = {
 
 @pytest.fixture(autouse=True)
 def _mandal_temiz():
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     estop_mandali.sifirla("test-izolasyon")
     yield
@@ -44,20 +44,20 @@ def _mandal_temiz():
 def _kuyruk_bosalsin():
     """Yükte `_emergency_stop_all` kapanışı `DURDURMA_KAYIT_BEKLEME_SN` içinde bitmeyebilir (YUK-KIRMIZISI 22-12 17:5x) — okumadan önce kayıt
     kuyruğu boşalır (davranış değil, okuma sırası)."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     assert dongu_disi_yazim.bosalt(30), "kayıt kuyruğu 30 sn'de boşalmadı"
 
 
 def _kart_watchdog(api):
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     assert eb.publish("hardware.stm.watchdog_timeout", {"message": "Watchdog Timeout"}) is True
     assert _estop_bekle()
 
 
 def _kart_koptu(api):
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     assert eb.publish("hardware.stm.disconnected", {"message": "port gitti"}) is True
     assert _estop_bekle()
@@ -73,9 +73,9 @@ def _operator(api):
     ids=["kart_watchdog", "kart_koptu", "operator"],
 )
 def test_KRITIK_DY2_acil_durdurma_nedeni_LISTE_DETAY_ve_CSV_iki_dilde(ortam, tetik, kod):  # noqa: F811
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
     from fastapi.testclient import TestClient
-    from servers import history_router as hr
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
 
     api, db, hw, _b = ortam
     sid = _aktif_seans_kur(api, db, [1])
@@ -103,7 +103,7 @@ def test_KRITIK_DY2_acil_durdurma_nedeni_LISTE_DETAY_ve_CSV_iki_dilde(ortam, tet
 
 @pytest.mark.parametrize("kaynak", ["stm_komut_reddi", "esp_alarm_8_overtemp"])
 def test_KARSIT_DY2_listede_olmayan_kaynak_neden_YAZMAZ_etiket_AYNEN(ortam, kaynak):  # noqa: F811
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     api, db, hw, _b = ortam
     sid = _aktif_seans_kur(api, db, [1])
@@ -137,7 +137,7 @@ def test_KARSIT_DY2_olagan_bitis_neden_YAZMAZ(ortam):  # noqa: F811
     ],
 )
 def test_DY2_neden_eslemesi(sebep, kod):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     assert api._acil_durdurma_nedeni(sebep) == kod
 
@@ -145,8 +145,8 @@ def test_DY2_neden_eslemesi(sebep, kod):
 def test_DY2_kod_kumesi_arayuz_ve_sunucu_eslemesinde_AYNI():
     """Sunucunun yazdığı her kod hem PDF / CSV eşlemesinde hem arayüz eşlemesinde (yoksa "Acil Durduruldu" yalın kalır)."""
 
-    from servers import api_server as api
-    from utils.seans_durum import DURDURMA_NEDENLERI
+    from pemf_backend.api import api_server as api
+    from pemf_backend.session.seans_durum import DURDURMA_NEDENLERI
 
     ts = (kok() / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     for kod in api.ACIL_DURDURMA_NEDENLERI.values():

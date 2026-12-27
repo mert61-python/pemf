@@ -17,7 +17,7 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-_BACKEND = KOK / "apps" / "backend"
+_BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 
 #: Bayat (yanlış) iddialar — HİÇBİR backend .py dosyasında geçmemeli.
 _YASAK = (
@@ -30,10 +30,10 @@ _YASAK = (
 
 #: Doğru iddialar — yerinde OLMALI (yorum silinip boş bırakılırsa da kırmızı).
 _GEREKLI = (
-    ("servers/ai_router.py", "48 °C termal kesme / interlock hiçbir katmanda YOK, A-47"),
-    ("servers/ai_router.py", "`auto_adjust` yukarıda 428 ile reddedildi"),
-    ("servers/api_server.py", "tedavi clamp'i YOK — Y9 · termal interlock YOK — A-47"),
-    ("servers/api_server.py", "D1.88'e kadar landmark her"),
+    ("api/ai_router.py", "48 °C termal kesme / interlock hiçbir katmanda YOK, A-47"),
+    ("api/ai_router.py", "`auto_adjust` yukarıda 428 ile reddedildi"),
+    ("api/api_server.py", "tedavi clamp'i YOK — Y9 · termal interlock YOK — A-47"),
+    ("api/api_server.py", "D1.88'e kadar landmark her"),
 )
 
 

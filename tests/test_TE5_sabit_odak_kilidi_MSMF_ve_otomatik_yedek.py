@@ -89,7 +89,7 @@ class _MsmfCv2:
 
 @pytest.fixture()
 def kk(monkeypatch, tmp_path):
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     monkeypatch.setattr(kabin_kamerasi, "_veri_koku", lambda: tmp_path)
@@ -118,7 +118,7 @@ def test_on_dogrulama_aparat_kareleri_GERCEK_kalite_kapisinda():
 
 def test_KRITIK_MSMF_geri_okuma_VARSAYILANI_verse_de_KABUL_edilen_kilit_GERI_ALINMAZ(kk, caplog):
     cv = _MsmfCv2()
-    with caplog.at_level(logging.INFO, logger="utils.kabin_kamerasi"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.cabin.kabin_kamerasi"):
         for _ in range(3):
             kk.kamera_ac(cv)
     for c in cv.capler:
@@ -129,7 +129,7 @@ def test_KRITIK_MSMF_geri_okuma_VARSAYILANI_verse_de_KABUL_edilen_kilit_GERI_ALI
 
 def test_KRITIK_surucu_REDDEDERSE_otomatik_odak_ve_TEK_tani_satiri(kk, caplog):
     cv = _MsmfCv2(kabul=False)
-    with caplog.at_level(logging.WARNING, logger="utils.kabin_kamerasi"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.cabin.kabin_kamerasi"):
         for _ in range(4):
             kk.kamera_ac(cv)
     assert all(c.af == 1.0 for c in cv.capler), "otomatik odağa dönülmedi"
@@ -146,7 +146,7 @@ def test_KARSIT_MSMF_DISINDA_geri_okuma_denetimi_AYNEN(kk, arka_uc):
 
 def test_KRITIK_sabit_odakta_NETLESMEYEN_goruntu_OTOMATIGE_doner_ve_NET_kare_alinir(kk, saat, caplog):
     cv = _MsmfCv2(odakta_net=lambda odak, af: af == 1.0)  # bu kurulumda 150 net değil (kamera yüksekliği farklı)
-    with caplog.at_level(logging.WARNING, logger="utils.kabin_kamerasi"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.cabin.kabin_kamerasi"):
         k = kk.kare_al(cv)
     assert k["kalite"] is None, "bulanık kare döndü"
     assert cv.capler[0].af == 1.0 and kk.odak_durumu() == {"kip": "otomatik", "deger": None, "neden": "net_degil"}, (
@@ -217,7 +217,7 @@ def test_CANLI_oturumda_da_bulanik_sabit_odak_BIRAKILIR(kk, monkeypatch):
 
 
 def test_AI_Pro_yeniden_acma_izcisi_YENI_kameraya_bagli(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     yeni = object()
     monkeypatch.setattr(air, "_kamera_yeniden_ac", lambda cap, acma: yeni)
@@ -228,7 +228,7 @@ def test_AI_Pro_yeniden_acma_izcisi_YENI_kameraya_bagli(monkeypatch):
 def test_KAYNAK_AI_Pro_donguleri_izciye_kamerayi_VERIR():
     import inspect
 
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     kaynak = inspect.getsource(air)
     assert "KararlilikIzci()" not in kaynak, "kamerasız izci: sabit odakta bulanık kalan AI Pro otomatiğe dönemez"
@@ -236,7 +236,7 @@ def test_KAYNAK_AI_Pro_donguleri_izciye_kamerayi_VERIR():
 
 
 def test_durum_ucu_odagi_TASIR(kk):
-    from servers import settings_router as sr
+    from pemf_backend.api import settings_router as sr
 
     bos = {"kip": None, "deger": None, "neden": None}
     assert sr.kabin_kamerasi_al().get("odak") == bos, "durum ucu odağı taşımıyor / kamera açılmadan durum uydurdu"

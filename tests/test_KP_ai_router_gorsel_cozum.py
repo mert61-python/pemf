@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/ai_router.py · sözleşmeler: görüntü çözümü ve yardımcı katman.
+"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: görüntü çözümü ve yardımcı katman.
 
 `_decode_image` (boyut / çözünürlük / HTML / bozuk bayt / modalite kapısı iç hatası), `_kapili_devret` (girdi yok / boyut),
 `_kapakli_kodla` + `_gecici_gorsel_yaz` + `_localize_organ_gpu` (kodlayıcı başarısız), `_localize_organ_gpu` (GPU yanıtındaki bozuk
@@ -27,8 +27,8 @@ import httpx
 import numpy as np
 import pytest
 from fastapi import HTTPException
-from servers import ai_client
-from servers import ai_router as air
+from pemf_backend.ai import ai_client
+from pemf_backend.api import ai_router as air
 from starlette.datastructures import UploadFile
 
 MB25 = 25 * 1024 * 1024
@@ -119,7 +119,7 @@ def test_decode_bozuk_bayt_GECERSIZ_goruntu_ve_boyutu_soyler():
     """Ne görüntü ne HTML olan 37 bayt → 415 + boyutu söyleyen katalog iletisi (GI3 GI2-A.4: tanınmayan girdi cv2'ye BIRAKILMAZ —
     eskiden cv2 çözemeyince ValueError → uçta 500). Başlığı tanınıp pikselleri çözülemeyen girdinin 'Geçersiz görüntü verisi…'
     iletisi `test_GI3_GI2A4_gorsel_cozum_BICIM_izin_listesi.py`de."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     veri = b"bu bir goruntu degil, duz metin 1234"
     veri = veri + b"!" * (37 - len(veri))
@@ -131,7 +131,7 @@ def test_decode_bozuk_bayt_GECERSIZ_goruntu_ve_boyutu_soyler():
 
 def test_decode_modalite_kapisi_HTTPException_firlatirsa_AYNEN_iletilir(monkeypatch):
     """Kapı kendisi HTTPException(413) verirse A-24 'denetim çalıştırılamadı' 422'sine SARILMAZ → aynı kod + detay."""
-    from utils import image_domain
+    from pemf_backend.ai import image_domain
 
     def _kapi(img, label):
         raise HTTPException(status_code=413, detail="kapi-ozel-ret")
@@ -144,8 +144,8 @@ def test_decode_modalite_kapisi_HTTPException_firlatirsa_AYNEN_iletilir(monkeypa
 
 def test_decode_kapi_ic_hatasi_ve_uzun_metin_URETILEMEZSE_kisa_katalog_metniyle_422(monkeypatch):
     """Modalite analizi iç hata verir (A-24) VE uzun metin üretilemez → 422 + `ai.alan.denetimKisa` (analiz yapılmaz)."""
-    from servers import ai_kapi_metni
-    from utils import ceviri, image_domain
+    from pemf_backend.ai import ai_kapi_metni, image_domain
+    from pemf_backend.common import ceviri
 
     def _analiz(img):
         raise cv2.error("OpenCV(4.11) cvtColor: bozuk kanal")
@@ -377,7 +377,7 @@ def test_eszamanli_ilk_yuklemede_yukleyici_TEK_kez_ikinci_cagri_ayni_nesneyi_ali
 
 @pytest.fixture
 def api_seans():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     with api._session_lock:
         eski = dict(api._active_session)
@@ -389,7 +389,7 @@ def api_seans():
 
 def test_kare_yabanci_seans_OKUNAMAZSA_bastirma_YOK(monkeypatch):
     """Sahip bilinir ama seans durumu okunamaz (bozuk `_active_session`) → kare yabancı SAYILMAZ (False)."""
-    from servers import api_server as api_seans
+    from pemf_backend.api import api_server as api_seans
 
     monkeypatch.setattr(air, "_ai_owner_client", "sahip-1")
     monkeypatch.setattr(api_seans, "_active_session", None)
@@ -407,7 +407,7 @@ def test_bildirim_GONDERILEMEZSE_istisna_yukselmez_seans_anahtari_yazilir(
     monkeypatch, api_seans, islev, sozluk, anahtar
 ):
     """Gönderim katmanı hata verir → çağırana istisna gitmez; seans anahtarı yazılır (aynı seansta tekrar denenmez)."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     monkeypatch.setattr(air, sozluk, {"anahtar": None})
     with api_seans._session_lock:
@@ -428,7 +428,7 @@ def test_bildirim_GONDERILEMEZSE_istisna_yukselmez_seans_anahtari_yazilir(
 
 def test_surus_muhru_seans_OKUNAMAZSA_None(monkeypatch):
     """`_active_session` okunamaz → mühür None (SÜRÜLMEZ)."""
-    from servers import api_server as api_seans
+    from pemf_backend.api import api_server as api_seans
 
     monkeypatch.setattr(api_seans, "_active_session", None)
     assert air._ai_pro_surus_muhru() is None
@@ -455,7 +455,7 @@ def test_muhur_YOKSA_surulebilir_DEGIL():
 
 def test_seans_onayi_OKUNAMAZSA_None_ve_plandan_cikarma_BOS(monkeypatch):
     """Seans okunamaz → onay None; `ai_pro_bobinlerini_plandan_cikar` hiçbir bobini çıkarmaz ([])."""
-    from servers import api_server as api_seans
+    from pemf_backend.api import api_server as api_seans
 
     monkeypatch.setattr(api_seans, "_active_session", None)
     assert air._ai_pro_seans_onayi() is None
@@ -474,7 +474,7 @@ def test_plandan_cikar_SAYI_olmayan_bobin_atlanir_gecerliler_cikarilir(monkeypat
 
 def test_hazirlik_hata_metni_BILINMEYEN_kod_bos_dizge():
     """Tanımsız hata kodu → '' (panel ham kodu göstermez); bilinen kod katalog metni verir."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert air._hazirlik_hata_metni("baska_bir_kod", "Kedi") == ""
     assert air._hazirlik_hata_metni("kamera", "Kedi") == ceviri.t("ai.pro.hazirlik.kamera", dil="tr")

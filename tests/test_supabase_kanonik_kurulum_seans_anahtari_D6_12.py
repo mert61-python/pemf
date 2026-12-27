@@ -3,7 +3,7 @@
 """D6.12 (B-3.59) — README'nin ZORUNLU kurulum sırası tutarlı bir şema kurar: `treatment_sessions` birincil anahtarı ile etkin
 `upsert_session`ın `ON CONFLICT` hedefi AYNI.
 
-ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `apps/backend/database/README.md` zorunlu sıra `supabase_devices.sql → supabase_patients.sql →
+ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `backend/server/src/pemf_backend/database/README.md` zorunlu sıra `supabase_devices.sql → supabase_patients.sql →
 supabase_secure_v2.sql`; bileşik anahtar yaması (`infra/supabase/seans_kimligi_bilesik_anahtar.sql`) "Çoklu klinik kullanılacaksa" diye
 KOŞULLU. Ama `supabase_patients.sql` tabloyu `id text primary key` ile kuruyor, `supabase_secure_v2.sql` `upsert_session`ı
 `on conflict (device_id, id)` ile kuruyor → README'ye uyan YENİ bir kurulumda `(device_id, id)` üzerinde tekil kısıt YOK; PostgreSQL
@@ -23,7 +23,7 @@ from pathlib import Path
 from pemf_testkit import kok
 
 KOK = kok()
-DB = KOK / "apps" / "backend" / "database"
+DB = KOK / "backend" / "server" / "src" / "pemf_backend" / "database"
 README = DB / "README.md"
 YAMA_ADI = "seans_kimligi_bilesik_anahtar.sql"
 

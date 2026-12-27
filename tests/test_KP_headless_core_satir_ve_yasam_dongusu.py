@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/headless_core.py · sözleşmeler: STOP paketi tanıma (`_tum_duty_sifir_mi` başlık), yazım izi (`_hw_yazimi_kaydet`
+"""KP-1 · backend/server/src/pemf_backend/headless_core.py · sözleşmeler: STOP paketi tanıma (`_tum_duty_sifir_mi` başlık), yazım izi (`_hw_yazimi_kaydet`
 çözülemeyen paket / kurulmamış iz), STOP teyidi beklemesi (ölü gönderici), HWSender canlandırma (canlı / kilit içi yarış), satır işleme
 (`_handle_stm_line`: boş satır, kimlik yanıtı, sınıflanamayan NACK, STM_SENS işleyici hatası, ACK alan uyuşmazlığı / taşma, yanıt izi
 yazılamaması, STM_ERR), telemetri savunma dönüşümleri, `stm_banner_bekle` süre dolumu, olay yayını hatası, `start_headless_services`,
@@ -25,10 +25,10 @@ import time
 import types
 from pathlib import Path
 
-import headless_core as hcm
+import pemf_backend.headless_core as hcm
 import pytest
-from event_bus import EventPriority
-from utils.stm32_transport import build_stm32_zero_duty_packet
+from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
+from pemf_backend.event_bus import EventPriority
 
 from pemf_testkit.ortak.KP_headless_core_satir_ve_yasam_dongusu import GUNLUK, _cekirdek, _Veriyolu, bus, c
 
@@ -423,8 +423,8 @@ def test_hizmet_KURULAMAZ_ya_da_BASLATILAMAZSA_uyari_ve_SONRAKI_hizmet_yine_dene
 @pytest.fixture
 def db_kurucular(monkeypatch):
     """Y43 kurucuları (EN ALT kat: DB modülünün yeniden açma işlevi) — sıra kaydı; `tedavi_hata` listesi sırayla fırlatılır."""
-    from database import patient_database as _pdb
-    from database import treatment_history_db as _thdb
+    from pemf_backend.database import patient_database as _pdb
+    from pemf_backend.database import treatment_history_db as _thdb
 
     d = types.SimpleNamespace(cagri=[], hasta=object(), oturum=object(), tedavi_hata=[])
 

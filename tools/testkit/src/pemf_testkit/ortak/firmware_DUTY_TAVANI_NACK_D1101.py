@@ -43,7 +43,7 @@ VAKALAR = [
 
 
 def _hc_paketi(komutlar, kip: int) -> bytes:
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

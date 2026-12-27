@@ -155,7 +155,7 @@ def _agir_kilit():
     thread'i ile istek yolundaki import ayni kilitten gecer.
     """
     try:
-        from utils.agir_import import _KILIT
+        from pemf_backend.ai.agir_import import _KILIT
         return _KILIT
     except Exception:
         # modul top-level'i zaten contextlib import ediyor (satir 39)

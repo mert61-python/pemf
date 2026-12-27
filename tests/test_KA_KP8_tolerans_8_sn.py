@@ -14,7 +14,7 @@ import types
 
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur
@@ -38,8 +38,8 @@ def ns(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("son_adim, stop_beklenir", [(0.0, False), (0.2, True)])
 def test_KRITIK_7_9_sn_STOP_yok_8_1_sn_TOLERANS_STOPU(ns, monkeypatch, son_adim, stop_beklenir):
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     ap.muhurlu_seans_yaz(ns.api, model="petri", onay_hedefi=1)
     monkeypatch.setattr(ai_pro_hedef.PetriSaglayici, "yukle", lambda self: None)

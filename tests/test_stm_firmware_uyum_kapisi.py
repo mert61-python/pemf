@@ -59,7 +59,7 @@ def test_KRITIK_banner_ayristirici_GERCEK_firmware_bicimini_okuyor():
     Kip dizesi BOSLUKLU olabilir ("UNIPOLAR tek-bacak") — naif `\\S+` ile ayristirilirsa ikiye
     bolunur ve maske kaybolur.
     """
-    from utils.stm32_kimlik import banner_ayristir
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
 
     k = banner_ayristir(YENI_BANNER)
     assert k is not None, "gercek firmware banner'i AYRISTIRILAMADI"
@@ -77,7 +77,7 @@ def test_KRITIK_desen_TEK_KAYNAKTAN_geliyor():
     `_DB_ERROR` demetleri iki DB modulunde sessizce ayrismisti.)
     """
     metin = (KOK / "tools" / "dev" / "stm_firmware_kimligi.py").read_text(encoding="utf-8")
-    assert "from utils.stm32_kimlik import" in metin, (
+    assert "from pemf_backend.device.stm32_kimlik import" in metin, (
         "saha betigi ortak ayristiriciyi kullanmiyor -> kendi kopyasini tasiyor olabilir"
     )
     assert "STM_READY:.*?" not in metin, (
@@ -95,7 +95,7 @@ def test_KRITIK_desen_TEK_KAYNAKTAN_geliyor():
     [(ESKI_BANNER, False), (YENI_BANNER, True), (BOZUK_BANNER, None)],
 )
 def test_KRITIK_uyum_karari_UC_DURUMLU(banner, beklenen):
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
 
     uyumlu, sebep = uyum_denetle(banner_ayristir(banner), 7)
     assert uyumlu is beklenen, f"{banner!r} -> {uyumlu}, beklenen {beklenen}"
@@ -105,7 +105,7 @@ def test_KRITIK_uyum_karari_UC_DURUMLU(banner, beklenen):
 
 def test_KRITIK_uyumsuzluk_mesaji_EYLEM_soyluyor():
     """Hata mesaji ne oldugunu DEGIL ne yapilacagini soylemeli (depo kurali)."""
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
 
     _, sebep = uyum_denetle(banner_ayristir(ESKI_BANNER), 7)
     assert "5" in sebep and "7" in sebep, f"mesaj hangi sayilarin catistigini soylemiyor: {sebep!r}"
@@ -148,7 +148,7 @@ def _rehber_basvurulari_GECERLI(sebep: str) -> None:
     ids=["kanal", "pkt_beyani", "uni_yok_eski"],
 )
 def test_KRITIK_KESIN_uyumsuzluk_mesajlari_GECERLI_rehbere_yonlendirir_D6_57(banner):
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
 
     uyumlu, sebep = uyum_denetle(banner_ayristir(banner), 7)
     assert uyumlu is False, f"{banner!r} KESIN uyumsuz olmali: {uyumlu} {sebep!r}"
@@ -158,7 +158,7 @@ def test_KRITIK_KESIN_uyumsuzluk_mesajlari_GECERLI_rehbere_yonlendirir_D6_57(ban
 
 
 def test_KRITIK_RED_kaniti_mesaji_GECERLI_rehbere_yonlendirir_D6_57():
-    from utils.stm32_kimlik import KANIT_RED, uyum_karari
+    from pemf_backend.device.stm32_kimlik import KANIT_RED, uyum_karari
 
     uyumlu, sebep, _kod = uyum_karari(None, KANIT_RED, crc=5)
     assert uyumlu is False and "tools/dev/stm_yak.py" in sebep, sebep
@@ -204,7 +204,9 @@ def test_KRITIK_servis_betigi_ESKI_firmware_cozumu_GUNCEL_yolu_onerir_D6_57(monk
 def _headless_agac():
     import ast
 
-    return ast.parse((KOK / "apps" / "backend" / "headless_core.py").read_text(encoding="utf-8"))
+    return ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "headless_core.py").read_text(encoding="utf-8")
+    )
 
 
 def _fonksiyon(agac, ad):
@@ -247,11 +249,11 @@ def test_KARSIT_KANIT_paket_genisligi_KAYNAKTAN_IMPORT_ediliyor():
     Sabiti `STM_PAKET_BOBIN_SAYISI = 7` diye ELLE YAZAN mutasyon o dizeyi yine icerdigi icin
     kapi YESIL kaliyordu — capa adin GECMESINE takilmisti, KAYNAGINA degil.
 
-    Artik AST ile IMPORT ifadesine pinli: deger `utils.stm32_transport`tan GELMELI.
+    Artik AST ile IMPORT ifadesine pinli: deger `pemf_backend.device.stm32_transport`tan GELMELI.
     """
     import ast
 
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     agac = _headless_agac()
     import_var = any(
@@ -261,7 +263,7 @@ def test_KARSIT_KANIT_paket_genisligi_KAYNAKTAN_IMPORT_ediliyor():
         for n in ast.walk(agac)
     )
     assert import_var, (
-        "headless_core paket genisligini `utils.stm32_transport`tan IMPORT ETMIYOR — "
+        "headless_core paket genisligini `pemf_backend.device.stm32_transport`tan IMPORT ETMIYOR — "
         "elle yazilmis bir sabit, firmware genisligi degisince kapiyi SESSIZCE yanlis yapar"
     )
     assert STM_PAKET_BOBIN_SAYISI >= 1
@@ -275,7 +277,7 @@ def test_KARSIT_KANIT_paket_genisligi_KAYNAKTAN_IMPORT_ediliyor():
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -299,8 +301,8 @@ class _SahteCekirdek:
 
 
 def _karar(banner: str):
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     return uyum_denetle(banner_ayristir(banner), STM_PAKET_BOBIN_SAYISI)
 
@@ -326,7 +328,7 @@ class _SahteDonanim:
 
 @pytest.fixture
 def uyumsuz_cekirdek(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     u, s = _karar(ESKI_BANNER)
     assert u is False, "on kosul: eski banner KESIN uyumsuz sayilmali"
@@ -343,7 +345,7 @@ def test_KRITIK_UYUMSUZ_firmware_ACIL_DURDURMAYI_engellemez(istemci, uyumsuz_cek
     hic sayilmiyordu — "uyumsuzlukta STM STOP'u atla" mutantinda YESIL kaliyordu (kor). Artik
     GERCEK `HardwareController` STOP'u verir, paket donanim kuyruguna gider (firmware aynasiyla
     cozulur, duty 0) ve yanit `stmStopped` der. Teyit (`confirmed`) BILEREK olculmez (A-63 → D1.105)."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
     from pemf_testkit.topoloji import TUM_STM
@@ -413,7 +415,7 @@ def test_KRITIK_saglik_ucu_UYUM_alanlarini_bildiriyor(istemci):
 def test_KARSIT_KANIT_UYUMLU_bannerda_kapi_KAPANMIYOR(istemci, monkeypatch):
     """⚠️ Kapi HEP reddetseydi ustteki testler yine gecerdi. Uyumlu banner seansi
     ENGELLEMEMELI — kapinin ayirt edici oldugunu bu test kanitlar."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     u, s = _karar(YENI_BANNER)
     assert u is True, 'on kosul: yeni banner uyumlu sayilmali'
@@ -450,7 +452,7 @@ def test_KARSIT_KANIT_BILINMEYEN_banner_seansi_ENGELLEMEZ(istemci):
     `None`i `False` gibi ele almak, banner bicimi degisen UYUMLU bir firmware'de calisan
     bir kligini durdururdu.
     """
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
 
     u, sebep = uyum_denetle(banner_ayristir(BOZUK_BANNER), 7)
     assert u is None, f"bilinmeyen banner {u} dondu — 'False' olsaydi calisan klinik dururdu"

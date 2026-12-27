@@ -13,13 +13,13 @@ import struct
 import zlib
 
 import pytest
-from controllers import hardware_controller
-from controllers.hardware_controller import (
+from pemf_backend.device import hardware_controller
+from pemf_backend.device.hardware_controller import (
     GOZETIMSIZ_VARSAYILAN_DAKIKA,
     STM_BOBIN_SAYISI,  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
     HardwareController,
 )
-from utils.stm32_protocol_limits import DURATION_MAX_MINUTES
+from pemf_backend.device.stm32_protocol_limits import DURATION_MAX_MINUTES
 
 from pemf_testkit.topoloji import TUM_STM
 
@@ -43,7 +43,7 @@ def hw():
     # varsayılanı "warning"dir, yani bu dosyadaki SÜRÜŞ testleri kapıya çarpar.
     # Bu kurulum kapıyı ETKİSİZLEŞTİRMEZ — kapının kendi kapısı ayrı dosyada ve
     # mutasyonla kanıtlı; burada yalnız "donanım bağlı" ön koşulu sağlanıyor.
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
 
     with _ls._live_state_lock:
         _stm_eski = _ls._live_state["stm"]

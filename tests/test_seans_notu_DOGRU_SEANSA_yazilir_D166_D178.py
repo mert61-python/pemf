@@ -21,7 +21,7 @@ from pemf_testkit import ai_pro_aparati as ap
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import database.treatment_history_db as thdb
+    import pemf_backend.database.treatment_history_db as thdb
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

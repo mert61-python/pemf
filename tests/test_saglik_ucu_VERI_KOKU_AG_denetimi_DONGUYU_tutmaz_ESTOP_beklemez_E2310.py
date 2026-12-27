@@ -38,8 +38,8 @@ async def _olc(app):
 
 @pytest.mark.parametrize("yavas", [False, True], ids=["taban", "surucu_turu_asili_3sn"])
 def test_KRITIK_saglik_ucu_surucu_turu_ASILSA_da_ESTOP_beklemez_E2310(monkeypatch, yavas):
-    from servers import api_server as api
-    from utils import path_utils
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import path_utils
 
     cagri = []
     asil = path_utils._surucu_turu
@@ -68,8 +68,8 @@ def test_KRITIK_asili_surucu_sorgusu_TEK_ucusta_ortak_havuzu_TUKETMEZ_E2310(monk
     1 kez başlar ve kısa bir `to_thread` işi hemen koşar."""
     import threading
 
-    from servers import api_server as api
-    from utils import path_utils
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import path_utils
 
     cagri = []
     birak = threading.Event()

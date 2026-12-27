@@ -37,7 +37,7 @@ def _sabit_test_kabini(monkeypatch):
 
 
 def _hedef(koord_cm, rel=0.95):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     return air._extract_organ_target({2: {"coord_cabin_cm": list(koord_cm), "reliability": rel}}, 2, None)
 

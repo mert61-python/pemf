@@ -19,8 +19,8 @@ import pytest
 
 @pytest.fixture
 def tedavi(monkeypatch, tmp_path):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -71,7 +71,7 @@ def test_KRITIK_WAL_dususunde_DELETE_gecisi_dusse_ERROR_degil_WARNING_baglanti_c
         except Exception as e:  # iddia ana iş parçacığında
             sonuc["hata"] = e
 
-    with caplog.at_level(logging.DEBUG, logger="database.treatment_history_db"):
+    with caplog.at_level(logging.DEBUG, logger="pemf_backend.database.treatment_history_db"):
         th = threading.Thread(target=_isci)
         th.start()
         th.join(30)

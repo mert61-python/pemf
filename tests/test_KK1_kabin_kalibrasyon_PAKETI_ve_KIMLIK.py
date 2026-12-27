@@ -460,7 +460,7 @@ class _Port:
 
 
 def test_kart_kimligi_ST_LINK_SERI_NO_ve_bilinmiyor_kollari():
-    from utils import kabin_kimligi as kk
+    from pemf_backend.cabin import kabin_kimligi as kk
 
     portlar = [_Port("COM3", "ONBOARD", 0x0483, 0x5740), _Port("COM10", KART_A["deger"])]
     assert kk.kart_kimligi("com10", lambda: portlar) == KART_A
@@ -508,7 +508,7 @@ def test_kart_kimligi_ST_LINK_SERI_NO_ve_bilinmiyor_kollari():
     ],
 )
 def test_KRITIK_kimlik_TABLOSU_ayni_farkli_bilinmiyor_kimliksiz(kal, bagli, beklenen):
-    from utils import kabin_kimligi as kk
+    from pemf_backend.cabin import kabin_kimligi as kk
 
     assert kk.karsilastir(kal, bagli) == beklenen
 
@@ -550,7 +550,7 @@ def test_kimlik_yan_dosyasi_okuma_ve_ENGEL_kollari(tmp_path, monkeypatch):
 
 
 def test_bagli_kart_kimligi_ONBELLEK_ve_port_saglayici(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     pk = _pk()
     pk._kimlik_onbellek.clear()
@@ -587,7 +587,7 @@ def test_bagli_kart_kimligi_ONBELLEK_ve_port_saglayici(monkeypatch):
 
 
 def test_HeadlessCore_bagli_stm_portu_YALNIZ_OKUR():
-    from headless_core import HeadlessCore, SeriBaglantiDurumu
+    from pemf_backend.headless_core import HeadlessCore, SeriBaglantiDurumu
 
     sahte = types.SimpleNamespace()
     assert HeadlessCore.bagli_stm_portu(sahte) is None  # bağlantı nesnesi yok
@@ -606,9 +606,9 @@ def test_HeadlessCore_bagli_stm_portu_YALNIZ_OKUR():
 # ── uçlar (gerçek uygulama, TestClient) ──────────────────────────────────────────────────────────────────────────────
 @pytest.fixture()
 def uc(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     pk = _pk()
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
@@ -658,9 +658,9 @@ def test_uc_DISA_AKTAR_yok_404_ve_base64_paket_ve_kimlik_kaynagi(uc):
 
 
 def test_uc_DISA_AKTAR_masaustune_YAZAR_ve_dogrular(uc, monkeypatch):
-    import servers.api_server as apis
-    import servers.auth as auth
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.api.api_server as apis
+    import pemf_backend.security.auth as auth
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     c, kok = uc["c"], uc["kok"]
     kaynak = _tam(kok)
@@ -844,8 +844,8 @@ def test_uc_DURUM_alan_kalibrasyonu_kimlik_ve_LENS_alanlari(uc, monkeypatch):
 
 
 def test_KRITIK_ODAK_plani_kimlik_FARKLI_onaysiz_SURMEZ_kalibrasyon_kilidi_ONCE(tmp_path, monkeypatch):
-    from servers import ai_pro_hedef as hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.common import ceviri
 
     from ai_hub.odak import alan as odak_alan
     from ai_hub.odak import oneri as odak_oneri
@@ -883,7 +883,7 @@ def test_KRITIK_ODAK_plani_kimlik_FARKLI_onaysiz_SURMEZ_kalibrasyon_kilidi_ONCE(
 
 
 def test_B10_yaniltici_MLX_metni_KALKTI_ice_aktarma_eylemi_iki_dilde():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     for anahtar in ("ai.pro.odak.engel.kalibrasyonYok", "ai.pro.odak.engel.kalibrasyonBozuk"):
         tr, en = ceviri.t(anahtar, dil="tr"), ceviri.t(anahtar, dil="en")
@@ -902,7 +902,7 @@ PAROLA = "kk1-yedek-kapisi-2026"
 
 @pytest.fixture()
 def yedek(monkeypatch, tmp_path):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     pk = _pk()
     kok = {"yol": tmp_path / "a"}
@@ -921,7 +921,7 @@ def _yedek_al(c) -> dict:
 
 
 def _yedek_ac(j) -> dict:
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     return decrypt_bundle(base64.b64decode(j["data_b64"]), PAROLA)
 
@@ -963,7 +963,7 @@ def test_KRITIK_veri_yedegi_kabin_kalibrasyonunu_KAPSAR_bos_bilgisayara_BAYT_BAY
 
 
 def test_kalibrasyonsuz_yedek_BUGUNKUYLE_BIREBIR_ve_hata_kollari_yedegi_DURDURMAZ(yedek, monkeypatch):
-    import utils.data_export as de
+    import pemf_backend.maintenance.data_export as de
 
     pk = _pk()
     c = yedek["c"]

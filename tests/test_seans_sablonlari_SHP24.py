@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""SHP-24 (Y554 / Y557 · R243 E:G7a) — seans şablonları ucu `/api/seans-sablonlari` (`servers/seans_sablonu_router.py`).
+"""SHP-24 (Y554 / Y557 · R243 E:G7a) — seans şablonları ucu `/api/seans-sablonlari` (`api/seans_sablonu_router.py`).
 
 SÖZLEŞME (SURUM-243 SHP-24 + istem 134 taslağı `sablon-shp24`):
   - Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, listeler, yeniden adlandırır / günceller, siler, tek dokunuşla YÜKLER.
@@ -45,14 +45,14 @@ def _ayar(**k):
 
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
-    from servers import seans_sablonu_router as m
+    from pemf_backend.api import seans_sablonu_router as m
 
     veri = (
         tmp_path / "veri"
     )  # conftest tmp_path'e kendi yalıtım dizinlerini koyar — şablon dosyası ayrı dizinde sayılır
     veri.mkdir()
     monkeypatch.setattr(m, "get_app_data_directory", lambda: veri)
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # Sunucu çöküşü 500 yanıtı olarak görülsün (istisna testten fırlamasın — durum kodu assert'iyle ölçülür)
     c = TestClient(api_server.app, client=("127.0.0.1", 51290), raise_server_exceptions=False)
@@ -116,8 +116,8 @@ def test_KRITIK_INCE5_frekans_duty_seans_baslatmayla_ESLIK_iki_ucta_da_sinir_YOK
     """G7a-4: sahip kuralı testi yalnız ÜST ucu (5000 Hz / %99,5) ölçüyordu → alt sınırın (eski 1–100 Hz / 1–50 % klempinin alt yarısı)
     ya da yüksek bir üst sınırın geri eklenmesi kaçıyordu. Eşlik: `/api/session/start` gövdesinin (`SessionStartPayload`) kabul ettiği
     değeri şablon da kabul eder (ve tersi) — bobin satırı (`BobinParametresi`) dahil."""
+    from pemf_backend.api.api_server import BobinParametresi, SessionStartPayload
     from pydantic import ValidationError
-    from servers.api_server import BobinParametresi, SessionStartPayload
 
     c, _, _ = ortam
     try:
@@ -280,7 +280,7 @@ class _Kaydedici:
 
 def test_KRITIK_SHP24_YUKLEME_BASLATMAZ_karta_ve_seansa_DOKUNMAZ(ortam, monkeypatch):
     c, _, _ = ortam
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     kayit = _Kaydedici()
     monkeypatch.setattr(api_server.state, "hardware", kayit)
@@ -297,7 +297,7 @@ def test_KRITIK_SHP24_YUKLEME_BASLATMAZ_karta_ve_seansa_DOKUNMAZ(ortam, monkeypa
 
 def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kendi_kokunde():
     """Karta yazan şablon ucu YOK: modül sürüş / seans / donanım katmanını içe almaz; bütün yolları `/api/seans-sablonlari` altında."""
-    from servers import seans_sablonu_router as m
+    from pemf_backend.api import seans_sablonu_router as m
 
     agac = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
     alinan = set()
@@ -306,7 +306,7 @@ def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kend
             alinan |= {a.name for a in d.names}
         elif isinstance(d, ast.ImportFrom):
             alinan.add(d.module or "")
-    # INC-E-5 (G7a-3): YASAK listesi (alt dize) `servers.modul_router` gibi bobin süren yolu kaçırıyordu → İZİN listesi: yalnız standart
+    # INC-E-5 (G7a-3): YASAK listesi (alt dize) `pemf_backend.api.modul_router` gibi bobin süren yolu kaçırıyordu → İZİN listesi: yalnız standart
     # kitaplık + çerçeve + veri kökü. Yeni içe alma bilinçli olarak buraya eklenir (incelemede görünür).
     izinli = {
         "__future__",
@@ -322,7 +322,7 @@ def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kend
         "typing",
         "fastapi",
         "pydantic",
-        "utils.path_utils",
+        "pemf_backend.common.path_utils",
     }
     sizan = sorted(alinan - izinli)
     assert not sizan, (
@@ -348,11 +348,11 @@ def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kend
 
 
 def test_KRITIK_SHP24_api_server_routeri_BAGLAR_ve_LAN_eslesmesiz_401(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     yollar = {getattr(r, "path", "") for r in api_server.app.routes}
     assert KOK in yollar and KOK + "/{kimlik}/yukle" in yollar, "include_router satırı yok"
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", True)  # üretim profili (PEMF_REQUIRE_AUTH=1)
     anahtar = {"gecerli": False}

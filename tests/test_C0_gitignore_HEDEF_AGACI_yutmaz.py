@@ -26,7 +26,7 @@ ORNEKLER = [
     "frontend/web/src/ornek.ts",
     "frontend/web/tests/test_ornek.py",
     "frontend/dema-simulator/src/ornek.ts",
-    "backend/server/src/pemf_backend/servers/ornek_router.py",
+    "backend/server/src/pemf_backend/api/ornek_router.py",
     "backend/server/src/pemf_backend/i18n/tr.json",
     "backend/server/config/ornek.json",
     "backend/server/bin/mosquitto/mosquitto.conf",
@@ -79,8 +79,8 @@ ORNEKLER = [
 
 #: Hedef ağacın klasör adları (PLAN-C §a) — kök `.gitignore`'da bunlara uyan ÇAPASIZ kural olmamalı.
 HEDEF_KLASORLER = {
-    "frontend", "ui", "web", "dema-simulator", "backend", "server", "src", "pemf_backend", "servers", "services", "utils", "database",
-    "controllers", "i18n", "config", "bin", "mosquitto", "moduller", "scripts", "tests", "ai", "pemf_ai", "oneri", "pemf_ai_service",
+    "frontend", "ui", "web", "dema-simulator", "backend", "server", "src", "pemf_backend", "api", "ai", "cabin", "field", "device", "session", "security", "database", "maintenance", "reports", "update", "network", "modules", "common",
+    "i18n", "config", "bin", "mosquitto", "moduller", "scripts", "tests", "ai", "pemf_ai", "oneri", "pemf_ai_service",
     "kahin", "golden", "xai_veri", "launcher", "firmware", "tools", "build", "ci", "release", "dev", "python", "testkit", "pemf_testkit",
     "infra", "supabase", "deploy", "docker", "assets", "models", "icons", "brand", "docs", "licenses",
 }  # fmt: skip

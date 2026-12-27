@@ -68,7 +68,7 @@ def _profil(ad: str) -> dict:
 
 def _etkin(monkeypatch, s: dict) -> tuple[str, int]:
     """Servisin GERÇEKTE bağlanacağı host/port: NSSM ortamı + NSSM argümanları → backend'in kendi ayrıştırıcısı."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     ortam = dict(x.split("=", 1) for x in s["ortam"])
     for k in ("PEMF_API_HOST", "PEMF_API_PORT"):

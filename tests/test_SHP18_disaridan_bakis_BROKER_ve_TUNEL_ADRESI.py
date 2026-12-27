@@ -24,7 +24,7 @@ TUNEL_ADRESI = "https://ornek-tunel.trycloudflare.com"
 
 
 def _gozetim_kurulumu(monkeypatch, esp: str | None, zorla: bool = True) -> dict:
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     if esp is None:
         monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
@@ -77,8 +77,9 @@ def test_KARSIT_a_ESP_acik_ama_operator_zorlamayi_KAPATTI_baslatilmaz(monkeypatc
 
 @pytest.fixture
 def uc(monkeypatch):
-    import servers.auth as auth
-    from servers import api_server, tunnel_manager
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.network import tunnel_manager
 
     monkeypatch.setenv("PEMF_ENABLE_TUNNEL", "1")
     monkeypatch.setattr(auth, "_require", True)

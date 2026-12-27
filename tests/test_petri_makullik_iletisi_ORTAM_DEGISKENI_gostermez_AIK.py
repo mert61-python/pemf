@@ -41,7 +41,7 @@ def test_KARSIT_AIK_K4_iletide_EYLEM_kalir(ad):
 
 def test_KRITIK_AIK_K4_422_ayrintisi_URUN_yolundan_ortam_degiskeni_tasimaz():
     """Router'ın 422 çevirisi boru hattının mesajını AYNEN geçirir — kullanıcıya giden ayrıntı da temiz olmalı."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     from ai_hub.inference_petri_dish import plausibility as pl
 

@@ -25,7 +25,7 @@ KOK = kok()
 
 @pytest.fixture()
 def api(monkeypatch):
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     bildirimler: list = []
     ws: list = []

@@ -48,7 +48,7 @@ def _gondericiyi_oldur(core) -> None:
 
 def _acil_durdur(monkeypatch, hc):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api.state, "hardware", hc)
     # ESP yayını bu kapının konusu değil; False → ack bekçisi iş parçacığı DOĞMAZ (teste taşmasın).
@@ -121,7 +121,7 @@ def test_KRITIK_OLU_gonderici_YENIDEN_BASLAR_ve_STOP_porta_YAZILIR(aparat):
 
 @_OLUM_UYARISI
 def test_KRITIK_OLU_gonderici_CANLANDIRILAMAZSA_STOP_False_START_RED_STOP_yine_KUYRUKTA(aparat, monkeypatch):
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     core, hc, d = aparat
     _surulen_bobin(hc, d, coil_id=2)

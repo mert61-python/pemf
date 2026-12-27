@@ -5,7 +5,7 @@ koşulları DAVRANIŞLA ölçülür.
 ARIZA 1 (B-10.92): kapı yalnız "portta HTTP 200 + rapor" bakıyordu — `PEMF_HEALTH_NONCE` vermiyor, `$proc.HasExited`
 okumuyordu. Üretilen EXE açılır açılmaz ölse bile aynı portta yanıt veren BAŞKA bir backend'in (yetim, elle açılmış,
 başka BuildRoot) tam-yeşil raporu build'i yeşil bitiriyor, ölü EXE "hazır" diye paketleniyordu. Launcher aynı sorunu
-nonce ile çözmüştü (`apps/backend/servers/system_router.py` `launcherNonce`, yalnız loopback).
+nonce ile çözmüştü (`backend/server/src/pemf_backend/api/system_router.py` `launcherNonce`, yalnız loopback).
 ARIZA 2 (B-10.135): kapıları tutan testler metne çapalıydı; `-ne 0`→`-lt 0` (pyz / sevk), eksik eşiği `-gt 999`,
 `PYTHONHASHSEED` atamasını yoruma almak süiti YEŞİL bırakıyordu.
 

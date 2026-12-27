@@ -102,7 +102,7 @@ def _anahtarla_acilir(mod, yol: Path) -> bool:
 
 
 def _sifrele(app: Path, mod):
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     return su.duz_metin_yedekleri_sifrele(app, f"'{K}'", mod, logging.getLogger("y95"), etiket="Y95")
 

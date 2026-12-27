@@ -131,7 +131,7 @@ class CatOrganPredictor:
 
         def resolve(fname):
             try:
-                from utils.model_downloader import download_model_sync
+                from pemf_backend.ai.model_downloader import download_model_sync
                 return Path(download_model_sync(f"ai_hub/inference_cat_organ/models/{fname}"))
             except Exception as e:
                 if type(e).__name__ == "ModelButunlukHatasi":  # D3I-A2.4 · Y18: bütünlük reddi yutulmaz (503 + açık uyarı)

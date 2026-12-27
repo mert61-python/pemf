@@ -4,8 +4,8 @@
 Güvenilmez metin (anonim broker'dan gelen MQTT topic'i, buluttan dönen hata gövdesi, istisna
 mesajı) günlüğe yazılınca içindeki CR/LF kalıcı denetim günlüğüne SAHTE bir satır ekler:
 
-    2026-10-01 03:00:00 ERROR [servers.sync_worker] [-] Sync sirasinda beklenmeyen hata: upsert reddedildi
-    2026-10-01 03:00:00 CRITICAL [servers.api_server] [-] SAHTE SATIR      <-- kayıt sahteciliği
+    2026-10-01 03:00:00 ERROR [pemf_backend.network.sync_worker] [-] Sync sirasinda beklenmeyen hata: upsert reddedildi
+    2026-10-01 03:00:00 CRITICAL [pemf_backend.api.api_server] [-] SAHTE SATIR      <-- kayıt sahteciliği
 
 `backend_service._PlainLogFormatter` eskiden nötrlemeyi `getMessage()` ÖNCESİNDE yalnız `record.msg`'ye
 ve *str* argümanlara uyguluyordu; istisna NESNESİ argümanda (`"…: %s", e`) nötrlenmeden geçiyordu.
@@ -29,9 +29,9 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils.dongu_guvenligi import dongu_hatasini_bildir  # noqa: E402
+from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir  # noqa: E402
 
-SAHTE = "2026-10-01 03:00:00 CRITICAL [servers.api_server] [-] SAHTE SATIR"
+SAHTE = "2026-10-01 03:00:00 CRITICAL [pemf_backend.api.api_server] [-] SAHTE SATIR"
 
 
 class _MetinliNesne:
@@ -42,7 +42,7 @@ class _MetinliNesne:
 
 
 def _bicimleyici() -> logging.Formatter:
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     # Üretimdeki biçim dizesi (`_configure_logging`) — aşağıdaki kablolama kolu aynısını doğrular.
     return bs._PlainLogFormatter(
@@ -192,7 +192,7 @@ def test_KARSIT_Y41_izsiz_kayit_TEK_satir_ve_JSON_kipi_etkilenmez():
     assert _yaz(lambda lg: lg.error("yalin")).count("\n") == 1
     import json
 
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     try:
         raise RuntimeError(f"satir1\n{SAHTE}")
@@ -204,7 +204,7 @@ def test_KARSIT_Y41_izsiz_kayit_TEK_satir_ve_JSON_kipi_etkilenmez():
 
 def test_KRITIK_uretim_yapilandirmasi_bu_bicimleyiciyi_KULLANIR(monkeypatch, tmp_path):
     """`_configure_logging`'in kurduğu GERÇEK dosya handler'ı → istisna argümanı tek satır."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     yakalanan: dict = {}
     monkeypatch.setattr(logging, "basicConfig", lambda **k: yakalanan.update(k))
@@ -217,7 +217,7 @@ def test_KRITIK_uretim_yapilandirmasi_bu_bicimleyiciyi_KULLANIR(monkeypatch, tmp
     handlers = yakalanan["handlers"]
     try:
         kayit = logging.LogRecord(
-            "servers.sync_worker",
+            "pemf_backend.network.sync_worker",
             logging.ERROR,
             __file__,
             1,
@@ -236,7 +236,7 @@ def test_KRITIK_uretim_yapilandirmasi_bu_bicimleyiciyi_KULLANIR(monkeypatch, tmp
 
 
 def test_KRITIK_Y41_uretim_dosya_gunlugunde_iz_ONEKLI(monkeypatch, tmp_path):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     yakalanan: dict = {}
     monkeypatch.setattr(logging, "basicConfig", lambda **k: yakalanan.update(k))
@@ -251,7 +251,7 @@ def test_KRITIK_Y41_uretim_dosya_gunlugunde_iz_ONEKLI(monkeypatch, tmp_path):
             raise RuntimeError(f"upsert reddedildi\n{SAHTE}")
         except RuntimeError:
             kayit = logging.LogRecord(
-                "servers.sync_worker", logging.ERROR, __file__, 1, "Sync hatasi", (), sys.exc_info()
+                "pemf_backend.network.sync_worker", logging.ERROR, __file__, 1, "Sync hatasi", (), sys.exc_info()
             )
         for h in handlers:
             h.handle(kayit)

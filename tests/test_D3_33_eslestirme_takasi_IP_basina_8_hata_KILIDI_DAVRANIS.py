@@ -17,10 +17,10 @@ KOD = "482913"
 
 @pytest.fixture
 def uc(monkeypatch):
-    import servers.auth as auth
-    import utils.secrets_manager as sm
-    from servers import api_server
-    from servers import auth_router as ar
+    import pemf_backend.security.auth as auth
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.api import api_server
+    from pemf_backend.api import auth_router as ar
 
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: KOD if ad == "pairing_code" else "")
     monkeypatch.setattr(auth, "get_api_token", lambda *a, **k: "d3-33-sahte-jeton")

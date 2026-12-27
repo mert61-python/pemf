@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/update_manager.py · sözleşmeler: URL çözümlenemezse (kaynak / yönlendirme) reddedilir · izin verilen
+"""KP-1 · backend/server/src/pemf_backend/update/update_manager.py · sözleşmeler: URL çözümlenemezse (kaynak / yönlendirme) reddedilir · izin verilen
 yönlendirme izlenir · geçici dizin silinemezse istisna sızmaz · eski `pemf_upd_*` süpürmesi (erişilemeyen dizin atlanır, genç dizine
 dokunulmaz; geçici kök yoksa 0) · donmuş derlemede sürüm yolu sırası (_MEIPASS → EXE → EXE/_internal) ve okunamayan sürüm dosyasının
 atlanması · ayrıştırılamayan sürüm → güncelleme ÖNERİLMEZ · yakma penceresi okunamazsa güncelleme bayrağına göre karar · aktif
@@ -13,7 +13,7 @@ Sahte EN ALT katta: ağ = `urllib.request.OpenerDirector.open` (urlopen VE pinli
 `subprocess.run` (PowerShell imza denetimi) ve update_manager'ın `subprocess.Popen` adı (installer ASLA çalışmaz — kayıtçı), geçici
 kök = `tempfile.tempdir` (tmp) / `tempfile.gettempdir` (kullanılabilir geçici dizin yok), dosya sistemi (`Path.stat` yalnız tek dizin
 için EACCES; indirilen dosyaya açık okuma tutamağı = AV tarayıcısı → silme WinError 32), `sys.frozen/_MEIPASS/executable`, `os.name`,
-içe aktarma engeli (`utils.firmware_yakma_penceresi`: sys.modules None + paket özniteliği; monkeypatch geri koyar). Aktif-tedavi için
+içe aktarma engeli (`pemf_backend.device.firmware_yakma_penceresi`: sys.modules None + paket özniteliği; monkeypatch geri koyar). Aktif-tedavi için
 GERÇEK `_build_ws_snapshot` çıktısı (yalnız `activeTreatment.isActive` çevrilir). Döngü olayı (`_stop`) sahte olay: gerçek bekleme YOK.
 Tek istisna (üst kat): denetleyici döngüsünün süpürme-hatası kolu için `sweep_stale_update_temp` istisna atar (ürün işlevi istisna
 yutar; kol yalnız savunma).
@@ -40,14 +40,14 @@ import urllib.error
 import urllib.request
 
 import pytest
-from servers import update_manager as um
-from utils import ceviri
+from pemf_backend.common import ceviri
+from pemf_backend.update import update_manager as um
 
 URL = "https://github.com/mert61-python/pemf-update/releases/download/exe-v999.0.0/PEMF_Setup.exe"
 ONCEKI_URL = "https://github.com/mert61-python/pemf-update/releases/download/exe-v1.0.0/PEMF_Setup.exe"
 GOVDE = b"MZ-KP-sahte-installer"
 SHA = hashlib.sha256(GOVDE).hexdigest()
-LOG = "servers.update_manager"
+LOG = "pemf_backend.update.update_manager"
 
 
 # ── Aparat ───────────────────────────────────────────────────────────────────
@@ -163,7 +163,7 @@ def _kayitlar(caplog, parca, seviye=None):
 @pytest.fixture
 def snapshot_sayaci(monkeypatch):
     """GERÇEK `_build_ws_snapshot`; `aktif_sonra` çağrı sayısından SONRA `activeTreatment.isActive` True döner."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     gercek = api._build_ws_snapshot
     durum = {"n": 0, "aktif_sonra": None}
@@ -322,7 +322,7 @@ def test_AYRISTIRILAMAYAN_surum_guncelleme_ONERMEZ_ve_uyari(caplog):
 
 def test_yakma_penceresi_OKUNAMAZSA_guncelleme_bayragina_gore(monkeypatch, caplog):
     """yakma penceresi modülü yok → debug kaydı; bayrak kapalı → False, bayrak açık ve taze → True."""
-    _modul_yok(monkeypatch, "utils.firmware_yakma_penceresi")
+    _modul_yok(monkeypatch, "pemf_backend.device.firmware_yakma_penceresi")
     monkeypatch.setattr(um, "_applying", False)
     monkeypatch.setattr(um, "_applying_since", None)
     with caplog.at_level(logging.DEBUG, logger=LOG):
@@ -335,7 +335,7 @@ def test_yakma_penceresi_OKUNAMAZSA_guncelleme_bayragina_gore(monkeypatch, caplo
 
 def test_aktif_tedavi_SNAPSHOT_YOKSA_fail_closed(monkeypatch, caplog):
     """api_server'da `_build_ws_snapshot` yok → True (güncelleme reddedilir) + uyarı."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.delattr(api, "_build_ws_snapshot")
     with caplog.at_level(logging.WARNING, logger=LOG):
@@ -352,7 +352,7 @@ def test_aktif_tedavi_SEANS_AKTIFSE_True_degilse_False(snapshot_sayaci):
 
 def test_aktif_tedavi_SNAPSHOT_ISTISNASI_fail_closed(monkeypatch, caplog):
     """snapshot RuntimeError → True + 'fail-closed' istisna kaydı."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     def _patla():
         raise RuntimeError("snapshot coktu")

@@ -29,14 +29,14 @@ DEPO = kok()
 _SURUCU = r"""
 import os, sys
 sys.path[:0] = [{backend!r}, {depo!r}]
-from utils import secrets_manager as sm
+from pemf_backend.security import secrets_manager as sm
 yazilan = []
 sm.get_secret = lambda ad, default="", generate=True: "var"   # makinede anahtar VAR (launcher bir kez açtı)
 sm.set_secrets = lambda d: yazilan.extend(sorted(d))
 if {deger_bas}:
     print("DEGER=" + repr(os.environ.get("PEMF_KURTARMA_USTUNE_YAZ")))
     raise SystemExit(0)
-import tools.kurtarma as k
+import pemf_backend.kurtarma as k
 rc = k.main(["--zarf", {zarf!r}, "--kod", {kod!r}, "--yaz"])
 print("RC=%s YAZILAN=%s" % (rc, ",".join(yazilan)))
 """
@@ -44,10 +44,9 @@ print("RC=%s YAZILAN=%s" % (rc, ",".join(yazilan)))
 
 @pytest.fixture()
 def zorlama(tmp_path, monkeypatch, capsys):
-    from utils import backup_recovery as br
-    from utils import secrets_manager as sm
-
-    import tools.kurtarma as k
+    import pemf_backend.kurtarma as k
+    from pemf_backend.maintenance import backup_recovery as br
+    from pemf_backend.security import secrets_manager as sm
 
     kod = br.generate_recovery_code()
     zarf = tmp_path / br.ENVELOPE_NAME
@@ -75,7 +74,11 @@ def zorlama(tmp_path, monkeypatch, capsys):
         s = tmp_path / ("deger.py" if deger_bas else "surucu.py")
         s.write_text(
             _SURUCU.format(
-                backend=str(DEPO / "apps" / "backend"), depo=str(DEPO), zarf=str(zarf), kod=kod, deger_bas=deger_bas
+                backend=str(DEPO / "backend" / "server" / "src"),
+                depo=str(DEPO),
+                zarf=str(zarf),
+                kod=kod,
+                deger_bas=deger_bas,
             ),
             encoding="utf-8",
         )

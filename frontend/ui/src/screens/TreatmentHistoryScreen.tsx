@@ -350,7 +350,7 @@ export function TreatmentHistoryScreen() {
     if (!ok) return;
     setSiliniyor(true);
     // ⚠️ TEK İSTEK: N ayrı silme isteği yarı yolda koparsa operatör hangi kayıtların gittiğini
-    // bilemezdi. Sunucu hepsini tek transaction'da siler (bkz. servers/history_router.delete_bulk).
+    // bilemezdi. Sunucu hepsini tek transaction'da siler (bkz. api/history_router.delete_bulk).
     const res = await apiPost<{ status: string; silinen?: number; istenen?: number }>(
       "/history/delete_bulk",
       { session_ids: kimlikler, confirm: TOPLU_SILME_ONAYI },

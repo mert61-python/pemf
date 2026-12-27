@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D1.109 · B-10.11 — OTA host pini AYNASI: backend (`servers/update_manager.py`) ile launcher (`launcher/core/src/net.rs`)
+"""D1.109 · B-10.11 — OTA host pini AYNASI: backend (`update/update_manager.py`) ile launcher (`launcher/core/src/net.rs`)
 AYNI güven kümesine bağlı.
 
 ÖLÇÜLEN KÖRLÜK (plan m317): iki liste bugün eşit (5 = 5) ama hiçbir kapı eşitliği ÖLÇMÜYORDU — Python listesine yalnız
@@ -51,7 +51,7 @@ def _rust_dize(ad: str) -> str:
 
 
 def test_KRITIK_ALLOWED_HOSTS_python_rust_KUME_ESIT():
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     rust = _rust_dizi("ALLOWED_HOSTS")
     python = set(um._ALLOWED_UPDATE_HOSTS)
@@ -66,7 +66,7 @@ def test_KRITIK_KAYNAK_nesne_depolari_python_rust_KUME_ESIT():
     """D1.110 (B-4.5): KAYNAK (manifestten gelen URL) pini de iki tarafta aynı opak nesne depolarına bağlı — Python
     `_validate_installer_url` ↔ Rust `validate_download_source`. Biri genişlerse (ör. `raw.` geri eklenirse) o taraf
     herhangi bir GitHub hesabının sunduğu baytı "güvenilir kaynak" sayar."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     rust = _rust_dizi("SOURCE_OBJECT_HOSTS")
     python = set(um._SOURCE_OBJECT_HOSTS)
@@ -77,7 +77,7 @@ def test_KRITIK_KAYNAK_nesne_depolari_python_rust_KUME_ESIT():
 
 
 def test_KRITIK_beklenen_depo_yolu_python_rust_AYNI():
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     assert _rust_dize("UPDATE_REPO_PATH") == f"/{um._UPDATE_REPO}/", (
         f"github.com yol pini iki tarafta farklı depoya sabitli: Rust {_rust_dize('UPDATE_REPO_PATH')!r} · "

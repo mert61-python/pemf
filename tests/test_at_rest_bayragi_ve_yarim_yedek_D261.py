@@ -32,8 +32,8 @@ ISCI = "D261-isci"
 
 
 def _tedavi_sifreli(monkeypatch, app: Path):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     mod = sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
@@ -46,8 +46,8 @@ def _tedavi_sifreli(monkeypatch, app: Path):
 
 
 def _tedavi_duz(monkeypatch, app: Path):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -59,7 +59,7 @@ def _tedavi_duz(monkeypatch, app: Path):
 
 
 def _hasta(monkeypatch, app: Path, sifreli: bool):
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     if sifreli:
         sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
@@ -225,7 +225,7 @@ def test_KRITIK_D261_yedek_DUSTUGUNDE_hedefte_0_bayt_ARTIK_kalmaz(temp_app_data,
         db, mod = _tedavi_duz(monkeypatch, temp_app_data), sqlite3
     elif kip == "hasta_sifreli":
         db = _hasta(monkeypatch, temp_app_data, True)
-        from database.sqlcipher_util import import_sqlcipher
+        from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
         mod = import_sqlcipher()
     else:

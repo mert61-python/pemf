@@ -10,7 +10,7 @@ araç `%APPDATA%\\PEMF_GUI`ye düşer (ölçüldü, 2-E incelemesi E2-3.6): `--k
 kullanır (göç hedefte anahtar varken dokunmaz) → yedekten kopyalanan DB AÇILMAZ.
 
 Kapı: üç ALT SÜREÇ, aynı sahte kökler (`betik_alt_sureci.yalitik_ortam`, tmp_path): C1 launcher ortamıyla GERÇEK `get_app_data_directory`
-+ `get_sqlcipher_key` + `get_or_create_code`; C2 operatör ortamıyla (PEMF_DATA_DIR YOK) GERÇEK `tools.kurtarma.main`; C3 launcher ortamıyla
++ `get_sqlcipher_key` + `get_or_create_code`; C2 operatör ortamıyla (PEMF_DATA_DIR YOK) GERÇEK `pemf_backend.kurtarma.main`; C3 launcher ortamıyla
 GERÇEK kök çözümü + `get_sqlcipher_key` → kurtarılan anahtarla şifreli sentetik DB açılır mı. Değerler sentetik, yazdırılmaz.
 """
 
@@ -28,7 +28,7 @@ from pemf_testkit.sahte_vault_sunucusu import sqlcipher_mod
 
 DEPO = kok()
 SQL = "e236-sql-kurtarilan"
-ON = f"import sys, json, io, contextlib\nsys.path[:0] = [{str(DEPO / 'apps' / 'backend')!r}, {str(DEPO)!r}]\n"
+ON = f"import sys, json, io, contextlib\nsys.path[:0] = [{str(DEPO / 'backend' / 'server' / 'src')!r}, {str(DEPO)!r}]\n"
 
 
 def _kos(tmp: Path, ad: str, govde: str, env: dict) -> dict:
@@ -44,7 +44,7 @@ def _kos(tmp: Path, ad: str, govde: str, env: dict) -> dict:
 @pytest.fixture()
 def klinik(tmp_path):
     """Yeni makine: launcher kurdu ve backend'i BİR KEZ açtı (C1). Döner: (operatör ortamı, launcher ortamı, zarf, kod)."""
-    from utils import backup_recovery as br
+    from pemf_backend.maintenance import backup_recovery as br
 
     kod = br.generate_recovery_code()
     zarf = tmp_path / "yedek" / br.ENVELOPE_NAME
@@ -59,9 +59,9 @@ def klinik(tmp_path):
     c1 = _kos(
         tmp_path,
         "c1",
-        "from utils.path_utils import get_app_data_directory\n"
-        "from database.sqlcipher_util import get_sqlcipher_key\n"
-        "from utils import backup_recovery as br\n"
+        "from pemf_backend.common.path_utils import get_app_data_directory\n"
+        "from pemf_backend.database.sqlcipher_util import get_sqlcipher_key\n"
+        "from pemf_backend.maintenance import backup_recovery as br\n"
         "d = get_app_data_directory(); k = get_sqlcipher_key(d); c = br.get_or_create_code()\n"
         "print('SONUC ' + json.dumps({'anahtar': bool(k), 'kod': bool(c)}))\n",
         launcher,
@@ -74,7 +74,7 @@ def _arac(tmp: Path, env: dict, argv: list[str]) -> dict:
     return _kos(
         tmp,
         "c2",
-        "import tools.kurtarma as k\n"
+        "import pemf_backend.kurtarma as k\n"
         "t = io.StringIO()\n"
         "with contextlib.redirect_stdout(t):\n"
         f"    rc = k.main({argv!r})\n"
@@ -100,8 +100,8 @@ def test_KRITIK_yaz_LAUNCHER_backendinin_KULLANDIGI_anahtari_kurtarir_yedek_DB_A
     c3 = _kos(
         tmp_path,
         "c3",
-        "from utils.path_utils import get_app_data_directory\n"
-        "from database.sqlcipher_util import get_sqlcipher_key, import_sqlcipher, open_encrypted_conn\n"
+        "from pemf_backend.common.path_utils import get_app_data_directory\n"
+        "from pemf_backend.database.sqlcipher_util import get_sqlcipher_key, import_sqlcipher, open_encrypted_conn\n"
         "d = get_app_data_directory(); k = get_sqlcipher_key(d); mod = import_sqlcipher(); db = d / 'patients.db'\n"
         f"c = open_encrypted_conn(db, {SQL!r}, mod)\n"
         "c.execute('CREATE TABLE IF NOT EXISTS patients (id INTEGER PRIMARY KEY)'); c.execute('INSERT INTO patients DEFAULT VALUES')\n"

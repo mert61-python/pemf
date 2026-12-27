@@ -64,8 +64,8 @@ def test_KRITIK_235_selftest_ve_reset_ucu_ESP_yayinini_GERCEKTEN_cagirir(o, monk
 
 # ── (236) ESP gözetimsiz kapağı TEK KAYNAKTAN (hardware_controller) ───────────────────────────────────────────
 def test_KRITIK_236_esp_kapagi_hardware_controller_SABITINDEN_okunur_AST_ve_davranis(monkeypatch):
-    from controllers import hardware_controller as hwc
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import hardware_controller as hwc
 
     fn = ast.parse(inspect.getsource(api._esp_duration_seconds)).body[0]
     govde = fn.body[1:] if ast.get_docstring(fn) is not None else fn.body

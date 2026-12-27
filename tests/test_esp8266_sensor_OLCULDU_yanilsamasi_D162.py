@@ -135,7 +135,7 @@ def test_KRITIK_D162_publishSensorData_dort_olcum_alanini_JsonSayi_ile_yazar():
 
 @pytest.fixture()
 def api(monkeypatch):
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     from pemf_testkit.topoloji import ESP_BOBIN
 

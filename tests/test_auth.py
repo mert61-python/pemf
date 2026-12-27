@@ -9,7 +9,7 @@ from pemf_testkit import kok
 
 
 def _reset_auth_cache():
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     auth._require = None
     auth._token = None
@@ -22,7 +22,7 @@ def test_auth_enforced(monkeypatch):
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
     monkeypatch.setenv("PEMF_API_TOKEN", "secret-test-token")
     _reset_auth_cache()
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     client = TestClient(api_server.app)
     try:
@@ -43,7 +43,7 @@ def test_auth_enforced(monkeypatch):
 def test_auth_disabled_by_default(monkeypatch):
     monkeypatch.delenv("PEMF_REQUIRE_AUTH", raising=False)
     _reset_auth_cache()
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     client = TestClient(api_server.app)
     try:
@@ -61,7 +61,7 @@ def test_trusted_proxy_address_is_never_local(monkeypatch):
     172.16.0.0/12'ye düştüğü için internetten gelen HER istek 'LAN' sayılıp auth-muaf oluyordu —
     PEMF_REQUIRE_AUTH=1 verilse bile (/api/auth/token kalıcı cihaz anahtarını döndürür).
     """
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", None)  # cache'i sıfırla
     monkeypatch.setenv("PEMF_TRUSTED_PROXIES", "172.18.0.0/16")
@@ -79,7 +79,7 @@ def test_trusted_proxy_address_is_never_local(monkeypatch):
 
 def test_trusted_proxies_default_empty_keeps_lan_exemption(monkeypatch):
     """Varsayılan BOŞ → mevcut LAN muafiyeti davranışı DEĞİŞMEZ (geriye uyumluluk)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", None)
     monkeypatch.delenv("PEMF_TRUSTED_PROXIES", raising=False)
@@ -107,7 +107,7 @@ def _server_profili(monkeypatch, token="server-token"):
 def test_loopback_bagliyken_loopback_YEREL_SAYILMAZ(monkeypatch):
     """Backend yalnız loopback'e bağlıysa dışarıdan doğrudan bağlanmak imkânsızdır →
     127.0.0.1'den gelen her istek zorunlu olarak ters-proxy'dendir → 'yerel' çıkarımı geçersiz."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     _server_profili(monkeypatch)
     try:
@@ -120,7 +120,7 @@ def test_loopback_bagliyken_loopback_YEREL_SAYILMAZ(monkeypatch):
 def test_klinik_profili_ETKILENMEZ(monkeypatch):
     """device.env PEMF_API_HOST=0.0.0.0 → masaüstü kısayolu ve LAN muafiyeti aynen sürer.
     Bu kural yalnız loopback'e bağlı kurulumu hedefler; klinikte regresyon OLMAMALI."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setenv("PEMF_API_HOST", "0.0.0.0")
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
@@ -136,7 +136,7 @@ def test_klinik_profili_ETKILENMEZ(monkeypatch):
 def test_auth_KAPALIYKEN_loopback_yerel_kalir(monkeypatch):
     """Kural auth ZORUNLU değilken devreye girmez → geliştirme/e2e akışları bozulmaz
     (tools/dev/e2e_smoke.py 127.0.0.1'e bağlanır ama PEMF_REQUIRE_AUTH'u siler)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setenv("PEMF_API_HOST", "127.0.0.1")
     monkeypatch.delenv("PEMF_REQUIRE_AUTH", raising=False)
@@ -151,7 +151,7 @@ def test_server_profilinde_basliksiz_proxy_istegi_401(monkeypatch):
     """UÇTAN UCA: başlık eklemeyen bir ters-proxy'nin yaptığı isteği birebir taklit et
     (kaynak 127.0.0.1, X-Forwarded-For YOK). Düzeltmeden önce 200 dönüyordu."""
     _server_profili(monkeypatch)
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # TestClient varsayılan istemci host'u 'testclient' (IP değil) → zaten uzak sayılır;
     # açığı görebilmek için proxy'nin gerçek soket adresini veriyoruz.
@@ -174,8 +174,8 @@ def test_baglanilan_host_env_e_YAYINLANIR(monkeypatch):
     `_loopback_only_bind()` yanlış girdiyle karar verirdi. Mutasyon testi bu sözleşmenin
     hiç korunmadığını gösterdi; burada kilitleniyor.
     """
-    import backend_service
-    from servers import auth
+    import pemf_backend.backend_service as backend_service
+    from pemf_backend.security import auth
 
     # CLI env'den FARKLI bir host dayatıyor → env gerçeğe uymalı
     monkeypatch.setenv("PEMF_API_HOST", "0.0.0.0")
@@ -207,7 +207,7 @@ def test_main_baglanilan_hostu_YAYINLAR():
     import ast
     import inspect
 
-    import backend_service
+    import pemf_backend.backend_service as backend_service
 
     tree = ast.parse(inspect.getsource(backend_service.main))
     cagrilar = {n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
@@ -234,7 +234,7 @@ def test_auth_endpoints_do_not_block_event_loop(temp_app_data):
     import ast
     import inspect
 
-    from servers import auth_router
+    from pemf_backend.api import auth_router
 
     src = inspect.getsource(auth_router)
     tree = ast.parse(src)
@@ -293,7 +293,7 @@ def test_non_ascii_code_does_not_500_and_counts_against_throttle():
     yazılmıyordu → saldırgan ASCII-dışı bayt ekleyerek kaba-kuvvet sayacını tamamen atlıyordu.
     """
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # INC-E-12 (E:G4b2): ölü `_safe_compare` silindi (son çağıranları SEC-1'in kaldırdığı uçlardı) — davranış takas ucunda ölçülür.
     c = TestClient(api_server.app)

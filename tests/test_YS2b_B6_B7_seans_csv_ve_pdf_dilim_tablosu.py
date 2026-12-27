@@ -24,7 +24,7 @@ from pemf_testkit import capraz
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -35,10 +35,10 @@ def dil(request):
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -56,7 +56,7 @@ def o(tmp_path, monkeypatch):
 
 
 def test_KRITIK_B6_coil_runs_csv_CIHAZ_EKRANINDAN_kaydet_1_masaustune_YAZAR(o):
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     c = TestClient(o.api.app, client=("127.0.0.1", 53217))
     r = c.get(f"/api/history/{o.sid}/coil_runs.csv?kaydet=1")
@@ -88,8 +88,8 @@ def test_KARSIT_B6_LAN_istegi_kaydet_1_gonderse_de_dosyayi_YANITTA_alir(o):
     [(0.75, "0,75", "0.75"), (0.754, "0,75", "0.75"), (10.5, "10,5", "10.5"), (35.0, "35", "35"), (9, "9", "9")],
 )
 def test_KRITIK_B7_konum_sayisi_EN_COK_2_ondalik_ayirici_DILDE(deger, tr, en):
-    from servers import sensor_konumu as sk
-    from utils import ceviri
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.common import ceviri
 
     for d, beklenen in (("tr", tr), ("en", en)):
         jeton = ceviri.istek_dili_var.set(d)
@@ -100,7 +100,7 @@ def test_KRITIK_B7_konum_sayisi_EN_COK_2_ondalik_ayirici_DILDE(deger, tr, en):
 
 
 def test_KRITIK_B7_konum_metni_PDF_CSV_ayni_bicim(dil):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     d = {"serbest": False, "sol_cm": 35, "on_cm": 9, "yukseklik_cm": 0.75}
     assert sk.konum_metni(d, "serbest") == ("35 / 9 / 0,75" if dil == "tr" else "35 / 9 / 0.75")
@@ -110,9 +110,9 @@ def test_KRITIK_B7_PDF_dilim_basliklari_SUTUNUNA_SIGAR_ust_uste_binmez(tmp_path,
     """Her başlık hücresinin çizim genişliği kendi sütununun iç genişliğini AŞMAZ (düz metin sarılmaz → taşar; Paragraph satır
     satır sarılır). İki dilde (EN başlıklar daha uzun)."""
     capraz.paket_yoksa_atla("reportlab")
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.reports import pdf_report_generator as prg
     from reportlab.pdfbase.pdfmetrics import stringWidth
-    from servers import sensor_konumu as sk
-    from utils import pdf_report_generator as prg
 
     monkeypatch.setattr(sk, "kabin_noktasi", lambda s, o_, y: None)
     g = prg.PDFReportGenerator(app_data_dir=tmp_path)

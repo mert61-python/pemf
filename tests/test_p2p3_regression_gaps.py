@@ -19,7 +19,7 @@ import pytest
 @pytest.fixture()
 def api(monkeypatch):
     """İzole api_server (test_session_lifecycle.py'deki yerleşik desen)."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_mqtt_publish", lambda *a, **k: True)
 
@@ -183,7 +183,7 @@ def test_stm_baglanti_durumu_ve_emit_AYNI_kilitte(api):
     import inspect
     import textwrap
 
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     # metot kaynağı girintili gelir → ast.parse için dedent şart
     kaynak = textwrap.dedent(inspect.getsource(headless_core.HeadlessCore._set_stm_connected))
@@ -222,8 +222,8 @@ def test_auth_db_ACL_sureci_disari_kilitlemez(tmp_path, monkeypatch):
     import inspect
     from pathlib import Path
 
-    import utils.file_acl as fa
-    from database import auth_db
+    import pemf_backend.security.file_acl as fa
+    from pemf_backend.security import auth_db
 
     imza = inspect.signature(fa.lock_down_file)
     cagrilar = []
@@ -280,7 +280,7 @@ def test_guncelleme_guardi_installer_baslayinca_ACIK_kalir():
     import ast
     import inspect
 
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     # ⚠️ D1.117 (B-10.151): eskiden var OLMAYAN `rollback_update` adı aranıyor, bulunamayınca `continue` ediliyordu —
     # `rollback()`'in koruması HİÇ ölçülmüyordu. Ad düzeltildi; bulunamazsa KIRMIZI (sessiz atlama yok). Davranış kapısı:

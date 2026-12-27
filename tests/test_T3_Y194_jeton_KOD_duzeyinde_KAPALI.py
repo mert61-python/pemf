@@ -25,7 +25,7 @@ def jeton_ortam_acik(tmp_path, monkeypatch):
     """Ortamda zorlama AÇIK (`1`) — bu makinede ölçülen durum; test sonunda modül temiz ortamla yeniden yüklenir."""
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("PEMF_JETON_ENFORCED", "1")
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     importlib.reload(j)
     yield j

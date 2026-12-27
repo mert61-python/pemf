@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `utils/secrets_manager.py` · sözleşmeler: KRİTİK anahtar şifrelenemezse düz-metin diske ASLA yazılmaz (fail-closed), kritik
+"""KP-1 · `security/secrets_manager.py` · sözleşmeler: KRİTİK anahtar şifrelenemezse düz-metin diske ASLA yazılmaz (fail-closed), kritik
 olmayan düz saklanır · makineye bağlı sarma Linux machine-id / macOS IOPlatformUUID ile ve kimlik yoksa fail-closed · veri kökü çözücüsü
 düşerse PEMF_DATA_DIR → APPDATA · dizin ACL kilidi düşerse geri çekilme süresi boyunca yeniden denenmez · bozuk dosya kenara alınamazsa
 ileti GERÇEĞİ söyler · atomik yazım düşerse yetim .tmp kalmaz ve önbellek değişmez · paket / ortam kaynağı (A-14) okunamazsa dosya
 otoritedir, dosyadaki değer çözülemiyorsa kaynak yazılır · eski kaynak okuyucuları (keyring, dosya) patlarsa boş sayılır · üreteçlerin
 biçimi · bilinmeyen anahtar KeyError (hiçbir şey yazılmaz).
 
-Gerçek kasa / keyring / cmdkey / gerçek veri kökü YOK: veri kökü ve makine deposu `tmp_path`; DPAPI sınırı (`_dpapi`), ACL (`utils.file_acl`),
+Gerçek kasa / keyring / cmdkey / gerçek veri kökü YOK: veri kökü ve makine deposu `tmp_path`; DPAPI sınırı (`_dpapi`), ACL (`pemf_backend.security.file_acl`),
 süreç (`subprocess.run`) ve platform (`platform.system`) EN ALT katta sahte. Modül süreç geneli durumu (önbellek, ACL bayrağı) geri konur.
 """
 
@@ -21,9 +21,9 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pemf_backend.security.file_acl as fa
+import pemf_backend.security.secrets_manager as sm
 import pytest
-import utils.file_acl as fa
-import utils.secrets_manager as sm
 
 
 @pytest.fixture
@@ -124,7 +124,7 @@ def test_macOS_kimligi_ioreg_IOPlatformUUID_dan_alinir_ioreg_YOKSA_kimlik_buluna
 
 
 def test_veri_koku_cozucusu_DUSERSE_PEMF_DATA_DIR_sonra_APPDATA(ortam, monkeypatch, tmp_path):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "get_app_data_directory", lambda: (_ for _ in ()).throw(RuntimeError("kök çözülemedi")))
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "pd"))

@@ -197,7 +197,7 @@ def _bekleyen_govde(veri: bytes, girdi: threading.Event, engel: threading.Event)
 
 
 def _ai_pro_onayi():
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 5, "model": "kedi"})
     ai_approval.approve(rec["id"], "hekim@test.local")
@@ -280,7 +280,7 @@ class _SahteLandmarkModeli:
 
 @pytest.fixture
 def lm(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     import ai_hub.cat_landmark.inference_cat_landmark as inf
 
@@ -370,7 +370,7 @@ def test_KARSIT_SIFIRLAdan_SONRA_varan_ayni_akisli_START_SURER(lm, ad, yol, uret
 
 
 def test_KRITIK_niyet_nesli_BAGLAMDAN_yoksa_SIMDIKI():
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     n = em.nesil()
     assert em.niyet_nesli() == n

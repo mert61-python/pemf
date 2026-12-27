@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """F2-1.1 (2-F incelemesi · A1) — anonimleştirmenin metin temizliği (`PiiKarisimi._kimlik_deseni`) KELİME SINIRI kullanmalı.
 
-ÖLÇÜLEN KUSUR (GERÇEK zincir: kanonik hasta → onay → `services.kvkk_anonimlestirme.tur` → `get_ai_analyses`): desen adı bir kelimenin
+ÖLÇÜLEN KUSUR (GERÇEK zincir: kanonik hasta → onay → `pemf_backend.maintenance.kvkk_anonimlestirme.tur` → `get_ai_analyses`): desen adı bir kelimenin
 İÇİNDE de eşliyor. Kısa hayvan adları klinik kelimelerin parçası olduğu için anonimleştirme TIBBİ KAYDI geri dönüşsüz bozuyordu:
 "Kara" → "[ANONIM]ciğer" (karaciğer), "[ANONIM]r" (karar); "Mia" → "ane[ANONIM]" (anemia); "Can" → "[ANONIM]dida" (Candida) ve
 değerlendirme geçmişindeki HEKİM e-postası "candan.vet@…" → "[ANONIM]dan.vet@…" (A-27 ihlali); "Mor" → AI ayrıntısının "n_tumors"
@@ -25,8 +25,8 @@ HEKIM = "dr.ayse@klinik.vet"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -41,7 +41,7 @@ def o(tmp_path, monkeypatch):
 def _anonimlestir(o, ad, ozet, ayrinti, red, hekim=HEKIM, sahip="Deniz Yalçın-11", eposta="dy11@ornek.com"):
     """Ürün yazıcılarıyla 5 yıl inaktif hasta + kimlikli AI kaydı (+ iki değerlendirme → Y114 geçmişi) + AI Pro ret gerekçesi (Y119),
     sonra onay + GERÇEK tur. Dönen: (AI kaydı, karar gerekçesi)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     pid = pdb.add_patient({"name": ad, "owner": sahip, "owner_email": eposta})

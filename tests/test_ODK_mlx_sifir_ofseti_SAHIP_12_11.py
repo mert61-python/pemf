@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 
 import pytest
-from utils import mlx_ofset as mo
+from pemf_backend.device import mlx_ofset as mo
 
 from pemf_testkit.ortak.KP_headless_core_satir_ve_yasam_dongusu import _cekirdek, _Veriyolu
 

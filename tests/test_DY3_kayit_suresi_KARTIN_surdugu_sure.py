@@ -20,7 +20,7 @@ from pemf_testkit.ortak.stm_red_ve_watchdog_seansi_DURDURUR import _estop_bekle,
 
 @pytest.fixture(autouse=True)
 def _mandal_temiz():
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     estop_mandali.sifirla("test-izolasyon")
     yield
@@ -53,7 +53,7 @@ def _kayit(db, sid):
 
 
 def _watchdog(veri):
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     assert eb.publish("hardware.stm.watchdog_timeout", veri) is True
     assert _estop_bekle()
@@ -106,7 +106,7 @@ def test_KARSIT_DY3_gelecek_an_SIMDIYE_kirpilir(ortam):  # noqa: F811
 
 
 def test_DY3_kart_surus_bitisi_ve_kayit_suresi_birim():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     simdi = time.monotonic()
     assert api._kart_surus_bitisi(None) == pytest.approx(time.monotonic(), abs=0.5)
@@ -120,14 +120,14 @@ def test_DY3_kart_surus_bitisi_ve_kayit_suresi_birim():
 
 
 def test_DY3_bobin_kosusu_verilen_anda_biter_gelecek_kirpilir(monkeypatch):
-    from servers import coil_run_tracker as crt
+    from pemf_backend.session import coil_run_tracker as crt
 
     gelen = []
 
     def _yakala(fn, *a, _bitis_an=None, ad=None):
         gelen.append(_bitis_an)
 
-    monkeypatch.setattr("utils.dongu_disi_yazim.calistir", _yakala)
+    monkeypatch.setattr("pemf_backend.common.dongu_disi_yazim.calistir", _yakala)
     simdi_m, simdi_d = time.monotonic(), time.time()
     crt._finish_coil_run(1, bitis_mono=simdi_m - 40)
     crt._finish_coil_run(1, bitis_mono=simdi_m + 40)
@@ -139,7 +139,7 @@ def test_DY3_bobin_kosusu_verilen_anda_biter_gelecek_kirpilir(monkeypatch):
 
 
 def test_DY3_bekci_kartin_durdugu_an(monkeypatch):
-    from utils import canlilik_bekcisi as cb
+    from pemf_backend.device import canlilik_bekcisi as cb
 
     saat = {"t": 100.0}
     monkeypatch.setattr(cb, "_saat", lambda: saat["t"])
@@ -169,8 +169,8 @@ def test_DY3_bekci_kartin_durdugu_an(monkeypatch):
 
 
 def test_DY3_olu_adam_esligi():
-    from controllers.hardware_controller import HardwareController as HC
-    from utils import canlilik_bekcisi as cb
+    from pemf_backend.device import canlilik_bekcisi as cb
+    from pemf_backend.device.hardware_controller import HardwareController as HC
 
     assert cb.OLU_ADAM_S == HC._FIRMWARE_DEADMAN_MS / 1000.0
 

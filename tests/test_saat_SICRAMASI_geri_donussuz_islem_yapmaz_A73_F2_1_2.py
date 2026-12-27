@@ -43,11 +43,11 @@ _ENV = (
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import patient_database as m_pdb
-    from database import thdb_ai_gecmisi, thdb_bakim, thdb_outbox, thdb_pii, thdb_seans, thdb_telemetri
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services import headless_db_maintenance as m_hl
+    from pemf_backend.database import patient_database as m_pdb
+    from pemf_backend.database import thdb_ai_gecmisi, thdb_bakim, thdb_outbox, thdb_pii, thdb_seans, thdb_telemetri
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance import headless_db_maintenance as m_hl
 
     for ad in ("PEMF_MASK_HISTORY_PII", "PEMF_ENCRYPT_AT_REST", *_ENV):
         monkeypatch.delenv(ad, raising=False)
@@ -112,8 +112,8 @@ def _say(tdb):
 
 def _turlar(pdb, tdb):
     """Üretimdeki iki geri dönüşsüz tur: günlük döngünün KVKK turu + headless bakım turu (GERÇEK gövde)."""
-    from services import headless_db_maintenance as m_hl
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import headless_db_maintenance as m_hl
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     kv.tur(pdb, tdb)
     h = m_hl.HeadlessDBMaintenance.__new__(m_hl.HeadlessDBMaintenance)
@@ -122,7 +122,7 @@ def _turlar(pdb, tdb):
 
 
 def _onaylar(pdb, tdb):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     tdb.anonim_onayi_yaz(gun=kv.ESIK_GUN, sayi=kv.bekleyen_sayisi(pdb), kim="dr@klinik.vet")
     tdb.pii_onayla(gun=365, sayi=tdb.redaksiyon_bekleyen_sayisi(365) or 0, kim="dr@klinik.vet")
@@ -203,10 +203,10 @@ def test_KARSIT_olagan_ilerleme_1_gun_saklama_ve_anonimlestirme_CALISIR(o):
 
 @pytest.fixture
 def api(o, monkeypatch):
-    from database import patient_database as pmod
     from fastapi.testclient import TestClient
-    from servers import api_server as api_mod
-    from servers import system_router as sr
+    from pemf_backend.api import api_server as api_mod
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import patient_database as pmod
 
     pdb, tdb = o
     monkeypatch.setattr(sr, "_pii_ayar_db", lambda: tdb)

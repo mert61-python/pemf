@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""KT1b (istem 89 · Y402) — `utils.bobin_ayarlari`: seansın bobin başına ayar kaydı (geçmiş + PDF tek kaynak).
+"""KT1b (istem 89 · Y402) — `pemf_backend.session.bobin_ayarlari`: seansın bobin başına ayar kaydı (geçmiş + PDF tek kaynak).
 
 Eski / Otomatik / AI Pro kaydı ve BOZUK kayıt okunurken satır UYDURULMAZ (None) — tıbbi raporda yarım değer gösterilmez.
 """
@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from utils import bobin_ayarlari as ba
-from utils import ceviri
+from pemf_backend.common import ceviri
+from pemf_backend.session import bobin_ayarlari as ba
 
 
 def _prm(**kv):

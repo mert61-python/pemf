@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: seans DURDURMA ve KAYIT kapanışı — `/api/session/stop` (STM STOP
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: seans DURDURMA ve KAYIT kapanışı — `/api/session/stop` (STM STOP
 istisnası teyitsiz sayılır → 409 + bildirim hatası yutulur; DB yazım hataları yanıtı bozmaz; seans DB'ye bağlı değilse
 tampon kaybı uyarısı; kalıcı kayıt genel hatası yutulur; seanssız durdurmada STM hatası teyitsiz), `_finalize_session_db`
 (dakika ortalaması / tampon yazımı / koşu kapatma / DB erişimi hataları — örnekler tampona GERİ konur, mühür sebebe göre),
@@ -7,7 +7,7 @@ ertelenmiş VACUUM (iş hatası ve iş parçacığı açılamaması), kapanış 
 (`_get_treatment_db`, `_kayit_db_hazir`, `_lookup_owner_email`, `_bobin_suresi_doldu`, `_bildir_teyitsiz_stop`).
 
 Sahte EN ALT katta: tedavi DB'si (`_get_treatment_db` → kayıtçı, arıza biçimi `sqlite3.OperationalError`), hasta DB'si
-(`get_patient_database`), donanım (`state.hardware`, G/Ç `OSError`), kayıt kuyruğu (`utils.dongu_disi_yazim.calistir`, yürütücü
+(`get_patient_database`), donanım (`state.hardware`, G/Ç `OSError`), kayıt kuyruğu (`pemf_backend.common.dongu_disi_yazim.calistir`, yürütücü
 kapalı `RuntimeError`), iş parçacığı açılışı (`threading.Thread.start`, adla), bildirim / WS kaydı.
 """
 
@@ -28,8 +28,8 @@ from pemf_testkit.topoloji import STM_BOBIN, TUM_STM
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin: list = []
     bildirim: list = []
@@ -121,7 +121,7 @@ class _Db:
 
 
 def _kosu_kapatma_bozuk(monkeypatch):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     gercek = dongu_disi_yazim.calistir
 
@@ -160,7 +160,7 @@ def test_STOP_STM_istisnasi_TEYITSIZ_409_ve_yan_hatalar_yutulur(ortam, monkeypat
     akümülatörü + tampon yazımı ve `end_session` OperationalError + bildirim kanalı patlıyor + ertelenmiş VACUUM patlıyor →
     409 {status: hardware_stop_unconfirmed, hardware_stop_unconfirmed: [STM], session_closed: True, sensor_samples: 0}; her
     arıza günlüğe yazılır, seans pasif."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     a = ortam.a
     db = _Db("add_sensor_samples_batch", "end_session", "bekleyen_vacuum_calistir")
@@ -314,8 +314,8 @@ def test_KAPANIS_kaydi_bos_goruntu_DB_ye_dokunmaz_olay_hatasi_yutulur_KESINTI(or
 
 def test_GERI_ALMA_canli_durum_hatasi_yutulur_DONANIM_REDDI_muhru(ortam, monkeypatch, caplog):
     """Aktif seans (db 63) geri alınıyor + canlı durum güncellemesi istisna → seans pasif, satır `SEANS_DURUMU_DONANIM_REDDI`."""
-    from database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
-    from servers import live_state as ls
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
+    from pemf_backend.device import live_state as ls
 
     a = ortam.a
     db = _Db()
@@ -366,7 +366,7 @@ def test_IPTAL_satiri_kimliksiz_DBsiz_ve_yazim_hatasi(ortam, monkeypatch, caplog
 
 def test_tedavi_DB_getirici_PATLARSA_None_ve_hazirlik_sebebi(ortam, monkeypatch):
     """`get_treatment_db` istisna → `_get_treatment_db` None; `is_ready` istisna → `_kayit_db_hazir` (False, ilk 200 karakter)."""
-    import database.treatment_history_db as thdb
+    import pemf_backend.database.treatment_history_db as thdb
 
     a = ortam.a
     monkeypatch.setattr(thdb, "get_treatment_db", _patlayan(sqlite3.OperationalError("unable to open database file")))

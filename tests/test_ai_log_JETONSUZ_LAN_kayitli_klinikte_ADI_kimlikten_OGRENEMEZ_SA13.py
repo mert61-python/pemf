@@ -23,9 +23,10 @@ AYSE = "dr.ayse@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server, operator_tokens
+    from pemf_backend.api import api_server
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     class O:
         pass
@@ -37,7 +38,7 @@ def o(tmp_path, monkeypatch):
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: o.d)
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: kok)
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda: hdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda: hdb)
     monkeypatch.setattr(api_server, "_ai_kimlik_tasindi", True)  # tek seferlik taşıma bu kapının konusu değil
     o.pid = hdb.add_patient({"name": "Karabas", "species": "Kedi", "id": KARABAS})
     o.lan = TestClient(api_server.app, client=LAN)
@@ -89,7 +90,7 @@ def test_KARSIT_operatorsuz_klinikte_Kural2_LAN_istegi_ADLANIR(o):
 
 
 def test_KARSIT_kimlik_DB_okunamazsa_DOLDURULMAZ_fail_closed(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "kayitli_operator_var", lambda: (_ for _ in ()).throw(RuntimeError("okunamadı")))
     assert _yaz(o, o.lan) == (o.pid, "")

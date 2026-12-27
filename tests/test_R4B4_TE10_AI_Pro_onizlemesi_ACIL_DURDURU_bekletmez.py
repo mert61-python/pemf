@@ -5,7 +5,7 @@ TEZGÂH (LattePanda, AI Pro Petri önizlemesi açık): `/api/health` p50 512 / p
 CPython'da GIL'i bekleyen iş parçacığı devri zamanlı bekleme ile ister; Windows zamanlayıcı çözünürlüğü 15,6 ms → GIL'i tutan saf-Python
 CV işi sürerken HER devir ~15,6 ms (`setswitchinterval` tek başına etkisiz: iş parçacığı açma 0,4 → 47 ms ikisinde de). ACİL DURDUR
 yolu onlarca devir içerir (kendi iş parçacığı, ESP STOP havuzu, olay döngüsüne dönüş) → önizleme sürerken ~8 → ~380 ms.
-SÖZLEŞME: CPU-yoğun AI Pro döngüleri (hazırlık önizlemesi + seans) `utils.yanit_onceligi` içinde koşar (Windows zamanlayıcısı 1 ms +
+SÖZLEŞME: CPU-yoğun AI Pro döngüleri (hazırlık önizlemesi + seans) `pemf_backend.ai.yanit_onceligi` içinde koşar (Windows zamanlayıcısı 1 ms +
 GIL devri 1 ms; döngü bitince eski değerler) → ACİL DURDUR yanıtı önizleme yüklü ↔ yüksüz yakın. Yük GERÇEK hazırlık döngüsünde (sahte
 kamera 1080p kare + GIL tutan saf-Python lokalizasyon = petri CV'nin Python kısmının eşdeğeri), ACİL DURDUR GERÇEK uçtan.
 """
@@ -102,9 +102,9 @@ def _acil_durdur_olc(c, kart: _Kart) -> tuple[list[float], list[float]]:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
-    from utils import kabin_kamerasi
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.cabin import kabin_kamerasi
 
     o = ap.kur(monkeypatch, tmp_path, dongu_noop=False)  # seans döngüsü GERÇEK (öncelik sözleşmesi)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
@@ -121,7 +121,7 @@ def o(monkeypatch, tmp_path):
 
 
 def test_KABUL_onizleme_YUKLU_iken_ACIL_DURDUR_yaniti_yuksuzdeki_gibi(o, monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     aralik_once = sys.getswitchinterval()
     lokal = []
@@ -162,8 +162,8 @@ def test_KABUL_onizleme_YUKLU_iken_ACIL_DURDUR_yaniti_yuksuzdeki_gibi(o, monkeyp
 
 @pytest.mark.parametrize("dongu", ["hazirlik", "seans"])
 def test_KRITIK_iki_AI_Pro_dongusu_de_ONCELIKLI_kosar_ve_cikista_geri_alir(o, monkeypatch, dongu):
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
 
     aralik_once = sys.getswitchinterval()
     icerde = []
@@ -183,7 +183,7 @@ def test_KRITIK_iki_AI_Pro_dongusu_de_ONCELIKLI_kosar_ve_cikista_geri_alir(o, mo
     assert sys.getswitchinterval() == aralik_once, f"{dongu} döngüsü bitince GIL aralığı eski değerine dönmeli"
 
 
-# ── utils.yanit_onceligi birim sözleşmesi (sahte winmm / kernel32 — süreç ayarı kirlenmez) ─────────────────────────────────────
+# ── pemf_backend.ai.yanit_onceligi birim sözleşmesi (sahte winmm / kernel32 — süreç ayarı kirlenmez) ─────────────────────────────────────
 class _Winmm:
     def __init__(self, sonuc=0, hata=None, bitis_hatasi=None):
         self.sonuc, self.hata, self.bitis_hatasi, self.olaylar = sonuc, hata, bitis_hatasi, []
@@ -203,7 +203,7 @@ class _Winmm:
 
 @pytest.fixture
 def yo(monkeypatch):
-    from utils import yanit_onceligi as yo
+    from pemf_backend.ai import yanit_onceligi as yo
 
     monkeypatch.setattr(yo, "_sayac", 0)
     monkeypatch.setattr(yo, "_eski_aralik", 0.005)
@@ -323,7 +323,7 @@ def test_guc_kisitlamasi_ayari_uygulanamazsa_zamanlayici_YINE_istenir(yo, monkey
 
 @pytest.mark.skipif(sys.platform != "win32", reason="gerçek winmm / kernel32 yalnız Windows'ta")
 def test_GERCEK_windows_cagrilari_calisir(monkeypatch):
-    from utils import yanit_onceligi as yo
+    from pemf_backend.ai import yanit_onceligi as yo
 
     # Windows 11: True · eski sürüm / sunucu (bayrak tanınmaz): False — ikisinde de istisna YOK
     assert isinstance(yo._zamanlayici_cozunurlugunu_koru(), bool), "SetProcessInformation istisnasız dönmeli"

@@ -22,13 +22,13 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from servers.live_state import ESP_COIL_IDS, STM_COIL_IDS  # noqa: E402
+from pemf_backend.device.live_state import ESP_COIL_IDS, STM_COIL_IDS  # noqa: E402
 
 #: ESP kapsamının geçtiği üretim dosyaları (D1.40: kök düzeyindeki eski yol F4'ten beri YOK).
 _ESP_KAPSAM_HEDEFLERI = (
-    "apps/backend/backend_service.py",
-    "apps/backend/servers/ai_router.py",
-    "apps/backend/servers/api_server.py",
+    "backend/server/src/pemf_backend/backend_service.py",
+    "backend/server/src/pemf_backend/api/ai_router.py",
+    "backend/server/src/pemf_backend/api/api_server.py",
 )
 
 
@@ -59,7 +59,7 @@ def test_KRITIK_kapsamlar_8_SLOTU_asmaz():
 
 def test_KRITIK_hardware_controller_kapsami_live_state_ile_AYNI():
     """`STM_BOBIN_SAYISI` ile `STM_COIL_IDS` ayrışırsa komut sessizce reddedilir."""
-    from controllers.hardware_controller import STM_BOBIN_SAYISI
+    from pemf_backend.device.hardware_controller import STM_BOBIN_SAYISI
 
     assert STM_BOBIN_SAYISI == len(STM_COIL_IDS), (
         f"hardware_controller {STM_BOBIN_SAYISI} bobin sanıyor, live_state "
@@ -69,7 +69,7 @@ def test_KRITIK_hardware_controller_kapsami_live_state_ile_AYNI():
 
 def test_KRITIK_ACK_kapsami_da_AYNI():
     """`STM_COIL_COUNT` küçük kalırsa bobin 6-7'nin ACK değerleri SESSİZCE atılır."""
-    from headless_core import HeadlessCore
+    from pemf_backend.headless_core import HeadlessCore
 
     assert HeadlessCore.STM_COIL_COUNT == len(STM_COIL_IDS), (
         f"STM_COIL_COUNT={HeadlessCore.STM_COIL_COUNT}, STM kapsami {len(STM_COIL_IDS)} — "
@@ -79,7 +79,7 @@ def test_KRITIK_ACK_kapsami_da_AYNI():
 
 def test_KRITIK_paket_genisligi_topolojiden_KUCUK_OLAMAZ():
     """Protokol daha geniş olabilir (fazla alan sıfır gider) ama DAHA DAR olamaz."""
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     assert STM_PAKET_BOBIN_SAYISI >= len(STM_COIL_IDS), (
         f"paket {STM_PAKET_BOBIN_SAYISI} bobin tasiyor ama topoloji {len(STM_COIL_IDS)} — "
@@ -94,20 +94,20 @@ def test_KRITIK_uretim_kodu_ESP_kimliklerini_ELLE_SAYMAZ():
     """`(6, 7, 8)` / `range(6, 9)` gibi ELLE yazılmış ESP kapsamı YASAK.
 
     ⚠️ FAZ 4'TE ÜÇ YERDE BULUNDU ve hiçbiri hata vermiyordu:
-      * `apps/backend/backend_service.py`  → kapanış STOP döngüsü `range(6, 9)`
-      * `apps/backend/servers/ai_router.py` × 2 → AI start/stop yolları `for _cid in (6, 7, 8)`
+      * `backend/server/src/pemf_backend/backend_service.py`  → kapanış STOP döngüsü `range(6, 9)`
+      * `backend/server/src/pemf_backend/api/ai_router.py` × 2 → AI start/stop yolları `for _cid in (6, 7, 8)`
 
     Bobin 6-7 STM'e taşındıktan sonra bu üç yer hâlâ MQTT'ye STOP/START basıyordu
     (dinleyen yok → boşa yayın) ve `ESP_COIL_IDS` ile AYRIŞMIŞ ikinci bir topoloji
     kaynağı oluşturuyordu. Ayrışmanın tersi daha tehlikeli: kapsam elle yazılı kalırsa
     yeni bir ESP bobini eklendiğinde kapanış/AI yolları onu ATLAR → bobin enerjili kalır.
 
-    MUTASYON: `apps/backend/backend_service.py`de `sorted(_ESP_COIL_IDS)` → `range(6, 9)` yaz → KIRMIZI.
+    MUTASYON: `backend/server/src/pemf_backend/backend_service.py`de `sorted(_ESP_COIL_IDS)` → `range(6, 9)` yaz → KIRMIZI.
     """
     import re as _re
 
     # ⚠️ D1.40 (B-10.108): ilk hedef eskiden kök düzeyindeki "backend_service.py" idi — dosya F4'te
-    # `apps/backend/`a taşındı ve `if not p.exists(): continue` onu SESSİZCE atlıyordu: kapanış STOP
+    # `backend/server/src/pemf_backend/`a taşındı ve `if not p.exists(): continue` onu SESSİZCE atlıyordu: kapanış STOP
     # döngüsüne `range(6, 9)` yazılsa YEŞİL (vakum). Artık doğru yol + yoksa KIRMIZI.
     HEDEFLER = _ESP_KAPSAM_HEDEFLERI
     # `(6, 7, 8)` · `[6, 7, 8]` · `range(6, 9)` — ESP kapsamını elle sayan kalıplar
@@ -121,7 +121,7 @@ def test_KRITIK_uretim_kodu_ESP_kimliklerini_ELLE_SAYMAZ():
             if DESEN.search(kod):
                 ihlal.append(f"{rel}:{no} {satir.strip()[:80]}")
     assert not ihlal, (
-        "ESP bobin kapsami ELLE sayilmis — tek kaynak `servers.live_state.ESP_COIL_IDS`. "
+        "ESP bobin kapsami ELLE sayilmis — tek kaynak `pemf_backend.device.live_state.ESP_COIL_IDS`. "
         "Bulunanlar: " + " | ".join(ihlal)
     )
 
@@ -235,7 +235,7 @@ def test_KRITIK_D140_coil_konusu_yayinlayan_dongu_LITERAL_kumeyle_donmez():
 
     izinli = {
         # Açılış mutabakatı: 1..8 TÜM slotlara STOP — güvenli yön (Ö.4-Y8: STOP genişler, daralmaz).
-        ("apps/backend/backend_service.py", "range(1, 9)"),
+        ("backend/server/src/pemf_backend/backend_service.py", "range(1, 9)"),
     }
     ihlal = []
     for rel in _ESP_KAPSAM_HEDEFLERI:
@@ -266,17 +266,21 @@ def test_KRITIK_D140_coil_konusu_yayinlayan_dongu_LITERAL_kumeyle_donmez():
 
 def test_KRITIK_D184_AI_Pro_6_7_MQTT_indeks_bicimi_KALDIRILDI():
     """D1.83/D1.84 (Y25, 1-D): 6-7 STM'e yönlendirildi — strict xfail işareti KALDIRILDI (kol artık kapıdır)."""
-    src = (KOK / "apps/backend/servers/ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/server/src/pemf_backend/api/ai_router.py").read_text(encoding="utf-8")
     assert "for idx in (5, 6):" not in src
 
 
 @pytest.mark.parametrize(
     ("dosya", "eski", "yeni"),
     [
-        ("apps/backend/servers/ai_router.py", "for _cid in sorted(_api2.ESP_COIL_IDS):", "for _cid in (6, 7):"),
-        ("apps/backend/backend_service.py", "for c in sorted(_ESP_COIL_IDS)", "for c in [8]"),
         (
-            "apps/backend/servers/ai_router.py",
+            "backend/server/src/pemf_backend/api/ai_router.py",
+            "for _cid in sorted(_api2.ESP_COIL_IDS):",
+            "for _cid in (6, 7):",
+        ),
+        ("backend/server/src/pemf_backend/backend_service.py", "for c in sorted(_ESP_COIL_IDS)", "for c in [8]"),
+        (
+            "backend/server/src/pemf_backend/api/ai_router.py",
             "for _cid in sorted(_api2.ESP_COIL_IDS):",
             "for _cid in sorted(_api2.ESP_COIL_IDS)[:1]:",
         ),

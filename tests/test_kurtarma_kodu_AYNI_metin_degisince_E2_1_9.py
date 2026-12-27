@@ -25,9 +25,9 @@ from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: on
 
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
-    from servers import api_server
-    from utils import backup_recovery as br
-    from utils import secrets_manager as sm
+    from pemf_backend.api import api_server
+    from pemf_backend.maintenance import backup_recovery as br
+    from pemf_backend.security import secrets_manager as sm
 
     veri = sm._data_dir()
     hedef = tmp_path / "yedek"
@@ -49,7 +49,7 @@ class _Topla(logging.Handler):
 
 def _yenile(br, veri, hedefler):
     t = _Topla()
-    lg = logging.getLogger("utils.backup_recovery")
+    lg = logging.getLogger("pemf_backend.maintenance.backup_recovery")
     lg.addHandler(t)
     try:
         br.refresh_recovery_material(veri, hedefler)
@@ -95,7 +95,7 @@ def test_KRITIK_1950den_yukseltme_ayni_kod_eski_metin_kod_DEGISTI_denmez_E2_1_9(
         re.search(r"[0-9a-f]{64}$", muhur.read_text(encoding="utf-8").strip()).group(0), encoding="utf-8"
     )  # öneksiz
     (veri / br.CODE_FILE_NAME).write_text(
-        f"PEMF — YEDEK KURTARMA KODU\n\n    {br.format_code(kod)}\n\nKURTARMA: python tools/kurtarma.py --zarf ... --kod <kod>\n",
+        f"PEMF — YEDEK KURTARMA KODU\n\n    {br.format_code(kod)}\n\nKURTARMA: python backend/server/src/pemf_backend/kurtarma.py --zarf ... --kod <kod>\n",
         encoding="utf-8",
     )  # 1.9.50'nin metni (aynı kod)
     ileti = _yenile(br, veri, [hedef])

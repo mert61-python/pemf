@@ -25,8 +25,8 @@ from pemf_testkit import ai_pro_aparati as ap
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database import patient_database as pmod
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import patient_database as pmod
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -137,7 +137,7 @@ async def _kademeli_acil(c, o, atis=8, aralik=0.25):
 def test_KRITIK_onay_yazimlari_KILITTE_beklerken_KADEMELI_ACIL_DURDUR_her_atista_gecikmez(o):
     """MUTASYON: anonimleştirme onay yazımı / PII yazımı / saat onayı döngüde senkron → bir atış döngü donmasının arkasında kalır →
     KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     o.db.anonim_onayi_yaz(gun=kv.ESIK_GUN, sayi=1, kim="")
 

@@ -28,7 +28,7 @@ def tek_tur(monkeypatch):
     """`_session_duration_watchdog`u test thread'inde SINIRLI TUR (varsayılan 1) koşturan ortam. `sleep`
     yalnız bu thread'de kesilir (başka thread'lerin uykusuna dokunulmaz) ve argümanı KAYDEDİLİR
     (`_kos.uykular`); `arada` verilirse turlar arasında (uykuda) koşar. Seans durumu test sonunda geri gelir."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     ana = threading.current_thread()
     gercek_uyku = time.sleep
@@ -101,7 +101,7 @@ def test_KRITIK_watchdog_DONGUSU_surer_ve_PERIYODU_1_sn(tek_tur):
     `for _ in range(1)` (watchdog ilk turdan sonra ÖLÜR; süre dolunca hiçbir seans durmaz) ya da
     `sleep(1)` → `sleep(60)` (seanslar 60 sn'ye kadar planlanandan UZUN sürer) YEŞİL kalırdı.
     1. turda süresi DOLMAMIŞ seans; uykuda süresi doldurulur; 2. tur onu durdurmalı, her uyku 1 sn."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     def _sureyi_doldur():
         with api_server._session_lock:
@@ -160,7 +160,8 @@ def test_KRITIK_arka_plan_baslaticisi_SURE_WATCHDOG_unu_baslatir(monkeypatch):
     """Lifespan'ın çağırdığı GERÇEK `_start_background_threads` süre-watchdog'unu başlatıyor mu —
     gerçek daemon AÇILMADAN: Thread kaydediciyle. (Lifespan'ın bu başlatıcıyı çağırdığını
     `test_lifespan_mdns_kaydi.py` conftest kaydıyla doğrular.)"""
-    from servers import api_server, efield_live
+    from pemf_backend.api import api_server
+    from pemf_backend.field import efield_live
 
     c = sys.modules.get("pemf_testkit.plugin")
     assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
@@ -196,7 +197,7 @@ def test_watchdog_uses_monotonic_not_wallclock(monkeypatch):
     """
     import inspect
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     src = inspect.getsource(api._session_duration_watchdog)
     assert "_planlanan_sure_doldu(sess)" in src, "watchdog süre ölçütünü TEK yardımcıdan almalı (Y306)"

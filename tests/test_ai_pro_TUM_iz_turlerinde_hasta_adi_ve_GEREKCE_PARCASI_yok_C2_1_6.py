@@ -27,7 +27,7 @@ GEREKCE = "Şükrü Çağlar Ğİz kilosu yüksek tırnakları uzun"
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc

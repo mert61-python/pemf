@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `utils/production_config_manager.py` (PCM) · sözleşmeler: süreç TEKİLİ ikinci kez kurulmaz (eşzamanlı kurulumda da config yeniden
+"""KP-1 · `common/production_config_manager.py` (PCM) · sözleşmeler: süreç TEKİLİ ikinci kez kurulmaz (eşzamanlı kurulumda da config yeniden
 yüklenmez) · gömülü varsayılan → paket (donmuş `_MEIPASS`) config ya da şablon → kullanıcı config'i sırası; bozuk paket / şablon dosyası
 açılışı durdurmaz · şablon kullanıcı config'ine YALNIZ eksik anahtarı ekler · şablon tamamlama / kayıt düşerse açılış sürer · kayıt hatası
 günlüklenir · noktalı yol olmayan ara düğümü kurar, skaler içine inen okuma varsayılanı döner · hassas değer şifrelenemezse düz-metin
 DÜRÜSTÇE yazılır ('enc:' öneki YOK) · çözme: sahibin zinciri → eski PCM `.pemf_key` (yalnız okunur) → çözülemezse ham değer + hata.
 
-Gerçek veri kökü / kasa YOK: veri dizini PEMF_DATA_DIR = tmp; config.json'un sahibi (`pemf_gui.config`) test dizinine bağlı TAZE gerçek
-örnek; alan anahtarı (`utils.secrets_manager.get_secret`) ve ACL (`utils.file_acl`) EN ALT katta sahte; PCM tekili her testte sıfırlanır.
+Gerçek veri kökü / kasa YOK: veri dizini PEMF_DATA_DIR = tmp; config.json'un sahibi (`pemf_backend.config`) test dizinine bağlı TAZE gerçek
+örnek; alan anahtarı (`pemf_backend.security.secrets_manager.get_secret`) ve ACL (`pemf_backend.security.file_acl`) EN ALT katta sahte; PCM tekili her testte sıfırlanır.
 """
 
 from __future__ import annotations
@@ -17,11 +17,11 @@ import logging
 import sys
 from pathlib import Path
 
+import pemf_backend.security.file_acl as fa
+import pemf_backend.security.secrets_manager as sm
 import pytest
-import utils.file_acl as fa
-import utils.secrets_manager as sm
 from cryptography.fernet import Fernet
-from utils import production_config_manager as pcm
+from pemf_backend.common import production_config_manager as pcm
 
 ANAHTAR = Fernet.generate_key().decode()
 
@@ -33,7 +33,7 @@ def ortam(tmp_path, monkeypatch):
     veri.mkdir()
     monkeypatch.setattr(fa, "lock_down_file", lambda *a, **k: True)
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: ANAHTAR if ad == "patient_fernet_key" else "")
-    from pemf_gui import config as sahip_modulu
+    from pemf_backend import config as sahip_modulu
 
     sahip = sahip_modulu.ConfigManager(config_file=str(veri / "config.json"))
     monkeypatch.setattr(sahip_modulu, "config", sahip)
@@ -125,7 +125,7 @@ def test_sablon_tamamlama_ya_da_kayit_DUSERSE_acilis_SURER(ortam, monkeypatch):
 
 def test_kayit_HATASI_gunluklenir_ve_CAGIRANA_yukselir(ortam, monkeypatch, caplog):
     m = _yeni()
-    from pemf_gui import config as sahip_modulu
+    from pemf_backend import config as sahip_modulu
 
     monkeypatch.setattr(sahip_modulu, "config_json_yaz", lambda *a, **k: (_ for _ in ()).throw(OSError("disk dolu")))
     with caplog.at_level(logging.ERROR, logger=pcm.logger.name):
@@ -145,7 +145,7 @@ def test_KRITIK_sifrelenemeyen_hassas_deger_DUZ_yazilir_enc_oneki_YOK(ortam, mon
     m = _yeni()
     assert m._encrypt_value("") == ""
     monkeypatch.setattr(sm, "get_secret", lambda *a, **k: (_ for _ in ()).throw(OSError("sır dizinine erişim yok")))
-    from pemf_gui import config as sahip_modulu
+    from pemf_backend import config as sahip_modulu
 
     monkeypatch.setattr(sahip_modulu, "config", sahip_modulu.ConfigManager(config_file=str(ortam / "baska.json")))
     with caplog.at_level(logging.WARNING, logger=pcm.logger.name):
@@ -164,7 +164,7 @@ def test_KRITIK_cozme_SAHIP_sonra_ESKI_PCM_anahtari_cozulemezse_HAM_deger(ortam,
     (ortam / ".pemf_key").write_bytes(eski)
     eski_sifreli = base64.urlsafe_b64encode(Fernet(eski).encrypt(b"1.9.50-parola")).decode()
     assert m._decrypt_value(eski_sifreli) == "1.9.50-parola", "1.9.50 PCM'inin yazdığı değer okunamıyor"
-    from pemf_gui import config as sahip_modulu
+    from pemf_backend import config as sahip_modulu
 
     monkeypatch.setattr(sahip_modulu, "get_config", lambda: (_ for _ in ()).throw(RuntimeError("sahip kurulamadı")))
     assert m._decrypt_value(eski_sifreli) == "1.9.50-parola", "sahip düşünce eski anahtara geçilmedi"

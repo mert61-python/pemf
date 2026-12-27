@@ -32,9 +32,9 @@ def _patlayan_t(*_a, **_k):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as api
-    from servers import live_state
-    from utils import ceviri
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import ceviri
+    from pemf_backend.device import live_state
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -73,7 +73,7 @@ def _ceviriyi_boz(o) -> None:
 
 
 def test_KRITIK_bildir_ureticisi_atsa_da_FIRLATMAZ():
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     giden: list = []
     live_state._bildir(lambda d: (_ for _ in ()).throw(TypeError("sahte")), "error", lambda m, t: giden.append((m, t)))

@@ -19,7 +19,7 @@ DRIVE = {"UNKNOWN": 0, "NO_ROOT_DIR": 1, "REMOVABLE": 2, "FIXED": 3, "REMOTE": 4
     "yol", [r"E:\PEMF_System", r"\\?\E:\PEMF_System", r"\\.\E:\PEMF_System"], ids=["duz", "uzun_onek", "cihaz_ad_alani"]
 )
 def test_KRITIK_ag_OLMAYAN_surucu_turu_ag_SAYILMAZ_E2311(monkeypatch, tur, yol):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     monkeypatch.setattr(pu, "_surucu_turu", lambda kok: DRIVE[tur])
     assert pu.veri_koku_ag_paylasiminda_mi(yol) is False, f"{tur} sürücüsündeki {yol} AĞ sayıldı (yanlış bant)"
@@ -29,7 +29,7 @@ def test_KRITIK_ag_OLMAYAN_surucu_turu_ag_SAYILMAZ_E2311(monkeypatch, tur, yol):
     "yol", [r"E:\PEMF_System", r"\\?\E:\PEMF_System", r"\\.\E:\PEMF_System"], ids=["duz", "uzun_onek", "cihaz_ad_alani"]
 )
 def test_KARSIT_DRIVE_REMOTE_ag_sayilir_E2311(monkeypatch, yol):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     monkeypatch.setattr(pu, "_surucu_turu", lambda kok: DRIVE["REMOTE"])
     assert pu.veri_koku_ag_paylasiminda_mi(yol) is True

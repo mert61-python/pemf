@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/database/thdb_seans.py · sözleşmeler: kanıt-okunamadı sayacı yazılamazsa seans MÜHÜRLENMEZ (active kalır) ·
+"""KP-1 · backend/server/src/pemf_backend/database/thdb_seans.py · sözleşmeler: kanıt-okunamadı sayacı yazılamazsa seans MÜHÜRLENMEZ (active kalır) ·
 açılış kurtarması (yaş filtresi genç seansı atlar; tarihi bozuk seans yine kurtarılır; bobin koşuları kapatılamasa da seans kapanır;
 seans tablosu okunamazsa 0 + uyarı) · olay saklama silmesi düşerse 0 · `end_session` (süre hesaplanamazsa 0 dk; pulse_duration_ms
 sütuna; PII parametresi opt-in maskeyle) · geçmiş süzgeçleri (başlangıç / bitiş tarihi / kip) · okuma hatalarında: geçmiş /
@@ -20,9 +20,9 @@ import logging
 import sqlite3
 
 import pytest
-from database.treatment_history_db import TreatmentHistoryDB
+from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
-LOG = "database.treatment_history_db"
+LOG = "pemf_backend.database.treatment_history_db"
 
 
 @pytest.fixture

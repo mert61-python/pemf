@@ -31,7 +31,7 @@ KOK = kok()
 import kart_tutarlilik_kapisi as ktk  # noqa: E402
 import stlink_paket as sl  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402
-from utils import stm_yakma as sy  # noqa: E402
+from pemf_backend.update import stm_yakma as sy  # noqa: E402
 
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 UST = "stlink-9.9.9-x86_64-w64-mingw32/"

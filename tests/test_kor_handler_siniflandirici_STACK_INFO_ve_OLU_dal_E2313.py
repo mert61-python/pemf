@@ -60,7 +60,9 @@ def test_KARSIT_zincir_basan_ya_da_firlatan_KOR_DEGIL_E2313(govde):
 
 
 def _a9_try() -> ast.Try:
-    agac = ast.parse((KOK / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
+    )
     for d in ast.walk(agac):
         if isinstance(d, ast.FunctionDef) and d.name == "_calistir":
             for t in ast.walk(d):

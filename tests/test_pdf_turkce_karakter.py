@@ -74,8 +74,8 @@ TYPE1_YEDEK_SAYISI = 16
 @pytest.fixture
 def rapor(tmp_path):
     """Bobin çalışması OLAN gerçek bir seans + üretilen PDF yolu."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     kok = tmp_path / "pdf_gecmis"
     kok.mkdir(parents=True, exist_ok=True)
@@ -183,7 +183,7 @@ def test_KRITIK_eksik_yuz_Type1e_DEGIL_normale_duser():
     """
     import logging
 
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     u = PDFReportGenerator.__new__(PDFReportGenerator)
     u.logger = logging.getLogger("test")
@@ -202,7 +202,9 @@ def test_KRITIK_kaynakta_Type1_yedegi_ARTMADI():
     tabloda Türkçe harfler yine siyah kutu olur — arıza tek bir tabloda yaşamaya devam eder
     (bu deponun tekrar eden sınıfı).
     """
-    src = (KOK / "apps" / "backend" / "utils" / "pdf_report_generator.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "reports" / "pdf_report_generator.py").read_text(
+        encoding="utf-8"
+    )
     n = src.count("'Helvetica')") + src.count("'Helvetica-Bold')")
     assert n == TYPE1_YEDEK_SAYISI, (
         f"Type1 yedekli getattr sayisi {n}, beklenen {TYPE1_YEDEK_SAYISI}. Arttiysa yeni bir "

@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.ortak.loglayan_ama_KOR_handler_YOK import _cagri_adi, _govde_agaci, kor_mu, kor_seviyesi
 
@@ -48,42 +48,42 @@ KOK = kaynak_kokunu_bul(__file__)
 #: düzeltilir (`exc_info=True`). ⚠️ E-stop yolundaki üç kayıt (`_estop_one`, `_emergency_stop_all`, `_durdurma_is_parcaciginda`)
 #: yalnız GÜNLÜK zinciri eksiği — ACİL DURDUR davranışına bu kapıyla DOKUNULMAZ (Ö.4-Y8).
 BILINEN_YUKSEK_SEVIYE_KOR = {
-    ("apps/backend/backend_service.py", "_resolve_supabase_credentials"): 1,
-    ("apps/backend/database/session_manager.py", "_apply_performance_config"): 1,
-    ("apps/backend/database/sqlcipher_util.py", "get_sqlcipher_key"): 1,
-    ("apps/backend/database/thdb_ai_gecmisi.py", "ai_analiz_kimliklerini_doldur"): 1,
-    ("apps/backend/database/thdb_ai_gecmisi.py", "get_ai_analyses"): 1,
-    ("apps/backend/database/thdb_denetim.py", "denetim_oku"): 1,
-    ("apps/backend/headless_core.py", "start_headless_services"): 3,
-    ("apps/backend/servers/api_server.py", "_bekleyen_vacuumu_arka_planda"): 1,
-    ("apps/backend/servers/api_server.py", "_bobin_suresi_doldu"): 1,
-    ("apps/backend/servers/api_server.py", "_durdurma_is_parcaciginda"): 1,
-    ("apps/backend/servers/api_server.py", "_emergency_stop_all"): 1,
-    ("apps/backend/servers/api_server.py", "_estop_cloud_mirror"): 1,
-    ("apps/backend/servers/api_server.py", "_estop_one"): 1,
-    ("apps/backend/servers/api_server.py", "_on_mqtt_message_api"): 1,
-    ("apps/backend/servers/api_server.py", "_register_event_bus_handlers"): 1,
-    ("apps/backend/servers/api_server.py", "_start_mdns_service"): 1,
-    ("apps/backend/servers/api_server.py", "_start_mqtt_for_api"): 1,
-    ("apps/backend/servers/auth.py", "get_api_token"): 1,
-    ("apps/backend/servers/auto_discovery.py", "_reregister"): 1,
-    ("apps/backend/servers/auto_discovery.py", "start_mdns"): 1,
-    ("apps/backend/servers/firmware_manager.py", "_yedek_dizini"): 1,
-    ("apps/backend/servers/sync_worker.py", "_publish_device_registry"): 1,
-    ("apps/backend/servers/tunnel_manager.py", "start_tunnel"): 1,
-    ("apps/backend/services/headless_services.py", "_ensure_linux_broker_config"): 1,
-    ("apps/backend/services/headless_services.py", "_kimlik_dahil_conf"): 1,
-    ("apps/backend/services/headless_services.py", "_kimlik_parcasini_onar"): 1,
-    ("apps/backend/services/headless_services.py", "_run"): 1,
-    ("apps/backend/services/headless_services.py", "_start_mdns"): 1,
-    ("apps/backend/services/mdns_service.py", "_reregister_mqtt"): 1,
-    ("apps/backend/services/mdns_service.py", "start"): 1,
-    ("apps/backend/utils/mqtt_kimlik.py", "kimlikleri_oku"): 1,
-    ("apps/backend/utils/pdf_report_generator.py", "__init__"): 1,
-    ("apps/backend/utils/pdf_report_generator.py", "generate_xai_report"): 1,
-    ("apps/backend/utils/production_config_manager.py", "_merge_json_config"): 1,
-    ("apps/backend/utils/support_bundle.py", "_pii_degerleri"): 1,
-    ("apps/backend/utils/telemetry.py", "init_telemetry"): 1,
+    ("backend/server/src/pemf_backend/backend_service.py", "_resolve_supabase_credentials"): 1,
+    ("backend/server/src/pemf_backend/session/session_manager.py", "_apply_performance_config"): 1,
+    ("backend/server/src/pemf_backend/database/sqlcipher_util.py", "get_sqlcipher_key"): 1,
+    ("backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py", "ai_analiz_kimliklerini_doldur"): 1,
+    ("backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py", "get_ai_analyses"): 1,
+    ("backend/server/src/pemf_backend/database/thdb_denetim.py", "denetim_oku"): 1,
+    ("backend/server/src/pemf_backend/headless_core.py", "start_headless_services"): 3,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_bekleyen_vacuumu_arka_planda"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_bobin_suresi_doldu"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_durdurma_is_parcaciginda"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_emergency_stop_all"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_estop_cloud_mirror"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_estop_one"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_on_mqtt_message_api"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_register_event_bus_handlers"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_start_mdns_service"): 1,
+    ("backend/server/src/pemf_backend/api/api_server.py", "_start_mqtt_for_api"): 1,
+    ("backend/server/src/pemf_backend/security/auth.py", "get_api_token"): 1,
+    ("backend/server/src/pemf_backend/network/auto_discovery.py", "_reregister"): 1,
+    ("backend/server/src/pemf_backend/network/auto_discovery.py", "start_mdns"): 1,
+    ("backend/server/src/pemf_backend/update/firmware_manager.py", "_yedek_dizini"): 1,
+    ("backend/server/src/pemf_backend/network/sync_worker.py", "_publish_device_registry"): 1,
+    ("backend/server/src/pemf_backend/network/tunnel_manager.py", "start_tunnel"): 1,
+    ("backend/server/src/pemf_backend/network/headless_services.py", "_ensure_linux_broker_config"): 1,
+    ("backend/server/src/pemf_backend/network/headless_services.py", "_kimlik_dahil_conf"): 1,
+    ("backend/server/src/pemf_backend/network/headless_services.py", "_kimlik_parcasini_onar"): 1,
+    ("backend/server/src/pemf_backend/network/headless_services.py", "_run"): 1,
+    ("backend/server/src/pemf_backend/network/headless_services.py", "_start_mdns"): 1,
+    ("backend/server/src/pemf_backend/network/mdns_service.py", "_reregister_mqtt"): 1,
+    ("backend/server/src/pemf_backend/network/mdns_service.py", "start"): 1,
+    ("backend/server/src/pemf_backend/network/mqtt_kimlik.py", "kimlikleri_oku"): 1,
+    ("backend/server/src/pemf_backend/reports/pdf_report_generator.py", "__init__"): 1,
+    ("backend/server/src/pemf_backend/reports/pdf_report_generator.py", "generate_xai_report"): 1,
+    ("backend/server/src/pemf_backend/common/production_config_manager.py", "_merge_json_config"): 1,
+    ("backend/server/src/pemf_backend/maintenance/support_bundle.py", "_pii_degerleri"): 1,
+    ("backend/server/src/pemf_backend/maintenance/telemetry.py", "init_telemetry"): 1,
 }
 
 
@@ -103,7 +103,14 @@ MUAFIYETLER = {
 def _kapsanan_dosyalar() -> list[Path]:
     ciktilar = subprocess.run(
         # D5.05 · İG-5.63: GPU mikroservisi (`ai_service/`, :8100) da taranır — 10 XAI handler'ı orada zincirsiz kalmıştı.
-        ["git", "ls-files", "apps/backend/*.py", "apps/backend/**/*.py", "ai_service/*.py", "ai_service/**/*.py"],
+        [
+            "git",
+            "ls-files",
+            "backend/server/src/pemf_backend/*.py",
+            "backend/server/src/pemf_backend/**/*.py",
+            "ai_service/*.py",
+            "ai_service/**/*.py",
+        ],
         cwd=KOK,
         capture_output=True,
         text=True,
@@ -235,7 +242,9 @@ def test_KARSIT_KANIT_siniflandirici_AYIRIYOR(kaynak: str, beklenen: bool, acikl
 
 def _a9_try() -> ast.Try:
     """GERÇEK A9 handler'ı: `backend_service._start_ai_warmup_safe` → `_calistir` içindeki `try`."""
-    agac = ast.parse((KOK / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
+    )
     dis = next(f for f in ast.walk(agac) if isinstance(f, ast.FunctionDef) and f.name == "_start_ai_warmup_safe")
     ic = next(f for f in ast.walk(dis) if isinstance(f, ast.FunctionDef) and f.name == "_calistir")
     return next(d for d in ast.walk(ic) if isinstance(d, ast.Try))
@@ -281,7 +290,7 @@ def test_KRITIK_alt_sistem_acan_yolda_KOR_handler_YOK():
     """Alt sistem açan hiçbir `try`, kök nedeni gizleyen düşük-seviye logla kapatılmasın."""
     dosyalar = _kapsanan_dosyalar()
     assert len(dosyalar) > 40, f"VAKUM: yalnız {len(dosyalar)} dosya tarandı — tarama bozuk"
-    # D5.05 · İG-5.63: ai_service kapsamı sessizce düşmesin (glob/kök değişirse kapı yine yalnız apps/backend'i tarardı).
+    # D5.05 · İG-5.63: ai_service kapsamı sessizce düşmesin (glob/kök değişirse kapı yine yalnız backend/server/src/pemf_backend'i tarardı).
     assert any(str(p).replace("\\", "/").endswith("ai_service/app.py") for p in dosyalar), (
         "VAKUM: ai_service/app.py taranmıyor"
     )
@@ -362,9 +371,9 @@ def test_muafiyetler_GERCEKTEN_gerekli_ve_KANITLI():
 @pytest.mark.parametrize(
     "rel,fonksiyon,kayip_yetenek",
     [
-        ("apps/backend/backend_service.py", "_calistir", "AI ısıtma"),
-        ("apps/backend/servers/sync_worker.py", "_ensure_client", "BULUT SENKRONU KAPALI"),
-        ("apps/backend/utils/zeroconf_singleton.py", "_real_lan_ipv4s", "InterfaceChoice.All"),
+        ("backend/server/src/pemf_backend/backend_service.py", "_calistir", "AI ısıtma"),
+        ("backend/server/src/pemf_backend/network/sync_worker.py", "_ensure_client", "BULUT SENKRONU KAPALI"),
+        ("backend/server/src/pemf_backend/network/zeroconf_singleton.py", "_real_lan_ipv4s", "InterfaceChoice.All"),
     ],
 )
 def test_DUZELTILEN_dort_yer_artik_KOR_DEGIL(rel: str, fonksiyon: str, kayip_yetenek: str):
@@ -405,7 +414,7 @@ def test_DAVRANIS_zincir_GERCEKTEN_log_kaydina_giriyor(monkeypatch, caplog):
     import sys
     import types
 
-    from utils import zeroconf_singleton as zs
+    from pemf_backend.network import zeroconf_singleton as zs
 
     class _PatlayanIfaddr(types.ModuleType):
         def get_adapters(self):

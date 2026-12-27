@@ -3,12 +3,12 @@
 """CH2 · S-SG.8 / Y151 — KAYDIN ARAYÜZ PROFİLİ BULUTA TAŞINIR (seans + hasta / denek), CANLI ŞEMA DEĞİŞMEDEN DE ÇALIŞIR.
 
 ÖLÇÜLEN DURUM (taban `4240d3be`): SG.G1 yerelde `treatment_sessions.profil` ve `patients.profil` kolonlarını ekledi, ama bulut senkronu
-(`servers/sync_worker.py`) profili TAŞIMIYORDU: PUSH yükünde `profil` yok, PULL INSERT'inde `profil` yok → buluttan inen kayıt hep profilsiz
+(`network/sync_worker.py`) profili TAŞIMIYORDU: PUSH yükünde `profil` yok, PULL INSERT'inde `profil` yok → buluttan inen kayıt hep profilsiz
 iniyor ve türetme kuralıyla (SG G1-2) görünüyordu; araştırma profilinde açılmış bir seans başka cihaza / yeniden kuruluma veteriner diye
 dönebilirdi. Bulut şemasında da `profil` kolonu yoktu (S-SG.8 [SAHİBE] → Y151: "yayından önce").
 
 SÖZLEŞME:
-  a) Şema DEPOYA yazılır (`apps/backend/database/supabase_profil.sql`), canlıya yayın hazırlığında SAHİPLE uygulanır: EKLEMELİ kolonlar
+  a) Şema DEPOYA yazılır (`backend/server/src/pemf_backend/database/supabase_profil.sql`), canlıya yayın hazırlığında SAHİPLE uygulanır: EKLEMELİ kolonlar
      (`profil text not null default ''`), RPC İMZALARI AYNI (yükteki `profil` anahtarı = isteğe bağlı parametre; eski imza KIRILMAZ,
      yeni aşırı-yük / PGRST203 YOK), boş gelen profil bulutta dolu değeri EZMEZ, bilinmeyen değer '' olur, `_pemf_verify_device` ve
      `where device_id = p_device_id` korumaları AYNEN, rol başına EXECUTE (public'ten revoke YETMEZ), tek işlem + ön koşul kapısı.
@@ -35,11 +35,11 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils.profil import PROFILLER, seans_profili  # noqa: E402
+from pemf_backend.database.profil import PROFILLER, seans_profili  # noqa: E402
 
-SQL = KOK / "apps" / "backend" / "database" / "supabase_profil.sql"
-GERI_AL = KOK / "apps" / "backend" / "database" / "supabase_profil_geri_al.sql"
-README = KOK / "apps" / "backend" / "database" / "README.md"
+SQL = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_profil.sql"
+GERI_AL = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_profil_geri_al.sql"
+README = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "README.md"
 
 
 def _govde(yol: Path) -> str:
@@ -145,7 +145,7 @@ def test_KRITIK_upsert_IMZA_AYNI_korumalar_AYNEN_bos_profil_EZMEZ(ad, yuk, tablo
     m = re.search(r"if\s+v_profil\s+not\s+in\s*\(([^)]*)\)\s+then\s+v_profil\s*:=\s*''", f)
     assert m, f"{ad}: bilinmeyen profil '' yapılmıyor"
     assert set(re.findall(r"'([a-z_]+)'", m.group(1))) == set(PROFILLER), (
-        "SQL profil kümesi utils/profil.PROFILLER ile AYNI değil"
+        "SQL profil kümesi database/profil.PROFILLER ile AYNI değil"
     )
 
 
@@ -260,7 +260,7 @@ def _bulut_seans(sid, mod, **ek):
 
 
 def _isci(bulut, monkeypatch):
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     monkeypatch.setenv("PEMF_CLOUD_PATIENT_SYNC", "1")
     w = CloudSyncWorker("", "")
@@ -271,13 +271,13 @@ def _isci(bulut, monkeypatch):
 
 
 def _seans_db(temp_app_data):
-    from database.treatment_history_db import get_treatment_db
+    from pemf_backend.database.treatment_history_db import get_treatment_db
 
     return get_treatment_db(temp_app_data)
 
 
 def _hasta_db(temp_app_data):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     return PatientDatabase(str(temp_app_data / "patients.db"))
 
@@ -320,7 +320,7 @@ def test_KRITIK_ESKI_sema_senkron_DURMAZ_yeniden_gonderme_SELI_YOK(temp_app_data
     pid = hdb.add_patient({"name": "Pamuk", "species": "kedi", "profil": "veterinarian"})
     bulut = _SahteBulut(yeni=False)
     w = _isci(bulut, monkeypatch)
-    caplog.set_level(logging.WARNING, logger="servers.sync_worker")
+    caplog.set_level(logging.WARNING, logger="pemf_backend.network.sync_worker")
     caplog.clear()  # kurucunun "URL / anahtar yok" uyarısı ölçüme girmez — yalnız senkron turları
     for _ in range(4):
         w._sync_sessions(sdb)
@@ -331,7 +331,11 @@ def test_KRITIK_ESKI_sema_senkron_DURMAZ_yeniden_gonderme_SELI_YOK(temp_app_data
     assert _seans(sdb, sid) == ("veterinarian", 1) and _hasta(hdb, pid) == ("veterinarian", 1), (
         "yerel profil / işaret bozuldu"
     )
-    sel = [r.getMessage() for r in caplog.records if r.name == "servers.sync_worker" and r.levelno >= logging.WARNING]
+    sel = [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "pemf_backend.network.sync_worker" and r.levelno >= logging.WARNING
+    ]
     assert not sel, f"eski şemada senkron uyarı / hata yazıyor: {sel}"
 
 
@@ -448,7 +452,7 @@ def test_PUSH_bekleyen_yerel_profil_BAYAT_bulut_degeriyle_EZILMEZ(temp_app_data,
 
 
 def test_canliya_istek_YOK_istemci_kurulmaz(monkeypatch):
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     w = CloudSyncWorker("", "")
     assert w.client is None and w._ensure_client() is False, (

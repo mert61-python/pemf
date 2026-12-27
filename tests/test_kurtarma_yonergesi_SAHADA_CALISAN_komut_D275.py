@@ -3,9 +3,9 @@
 """D2.75 (B-11.5) — kurtarma yönergesinin HER kopyası sahada ÇALIŞAN `PEMF_Backend.exe --kurtarma …` biçiminde.
 
 Kusur: `KURTARMA-KODU.txt` (ürün yazar), yedeklerin yanındaki `OKU-KURTARMA.txt` (ürün yazar), aracın kendi uyarıları ve RUNBOOK
-`python tools/kurtarma.py …` diyordu. Sahada Python YOK; tek çalıştırılabilir launcher'ın kurduğu `PEMF_Backend.exe`dir ve kurtarma
+`python backend/server/src/pemf_backend/kurtarma.py …` diyordu. Sahada Python YOK; tek çalıştırılabilir launcher'ın kurduğu `PEMF_Backend.exe`dir ve kurtarma
 onun `--kurtarma` alt komutudur → anakartı ölen klinik yönergeyi izleyince "Python bulunamadı" alır, yedeklerin açılamadığını sanırdı
-(metin 1.9.50'de de sahada). Düzeltme: komut TEK kaynaktan (`utils.backup_recovery.kurtarma_komutu`).
+(metin 1.9.50'de de sahada). Düzeltme: komut TEK kaynaktan (`pemf_backend.maintenance.backup_recovery.kurtarma_komutu`).
 
 Kapı: üreticiler GERÇEK çağrılır (kod dosyası metni, makine dışı yedeğin gerçek `_copy_offsite` yazıcısı, aracın `main`i), RUNBOOK
 okunur; her komut ayrıştırılır → ilk sözcük `PEMF_Backend.exe`, kalan GERÇEK `backend_service._kurtarma_mi`den geçer. KURTARMA-KODU.txt
@@ -43,7 +43,7 @@ def _sozcukler(komut: str) -> list[str]:
 
 
 def _sahada_calisir(komut: str) -> list[str]:
-    from backend_service import _kurtarma_mi
+    from pemf_backend.backend_service import _kurtarma_mi
 
     t = _sozcukler(komut)
     assert t and Path(t[0].replace("\\", "/")).name == "PEMF_Backend.exe", (
@@ -55,7 +55,7 @@ def _sahada_calisir(komut: str) -> list[str]:
 
 
 def test_KRITIK_KURTARMA_KODU_txt_komutu_SAHADA_ve_DONMUS_EXEde_calisir_D275(tmp_path):
-    from utils import backup_recovery as br
+    from pemf_backend.maintenance import backup_recovery as br
 
     komutlar = _komutlar(br.kod_dosyasi_metni(br.generate_recovery_code()))
     assert komutlar, "aparat: KURTARMA-KODU.txt metninde kurtarma komutu bulunamadı"
@@ -71,7 +71,7 @@ def test_KRITIK_KURTARMA_KODU_txt_komutu_SAHADA_ve_DONMUS_EXEde_calisir_D275(tmp
 @pytest.fixture
 def yazici(temp_app_data, tmp_path, monkeypatch):
     """Makine dışı yedek yazıcısı (`_copy_offsite`) — GERÇEK; yalnız iş parçacığı / DB kurulmaz (D2.36 deseni)."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     nas = tmp_path / "NAS"
     monkeypatch.setenv("PEMF_BACKUP_DIR", str(nas))
@@ -98,10 +98,9 @@ def test_KRITIK_OKU_KURTARMA_notu_komutlari_SAHADA_calisir_D275(yazici):
 def test_KRITIK_aracin_KENDI_uyarilari_SAHADA_calisan_komutu_soyler_D275(tmp_path, monkeypatch, capsys):
     """Aracın bastığı yönergeler (DURDURULDU zorlama satırı, hesap yedeğinde "önce anahtarları yerleştirin", başarı sonrası
     hesap adımı) gerçek koşulda üretilir; sır deposu en alt katta (kod `get_secret`) yönlendirilir."""
-    from utils import backup_recovery as br
-    from utils import secrets_manager as sm
-
-    import tools.kurtarma as k
+    import pemf_backend.kurtarma as k
+    from pemf_backend.maintenance import backup_recovery as br
+    from pemf_backend.security import secrets_manager as sm
 
     kod = br.generate_recovery_code()
     zarf = tmp_path / "kurtarma-zarfi.enc"

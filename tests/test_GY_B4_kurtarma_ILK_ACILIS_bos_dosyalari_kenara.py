@@ -16,11 +16,10 @@ import shutil
 import sqlite3
 from pathlib import Path
 
+import pemf_backend.kurtarma as k
 import pytest
-from utils import backup_recovery as br
-from utils import secrets_manager as sm
-
-import tools.kurtarma as k
+from pemf_backend.maintenance import backup_recovery as br
+from pemf_backend.security import secrets_manager as sm
 
 
 def _db(yol: Path, tablolar: dict[str, int]) -> None:

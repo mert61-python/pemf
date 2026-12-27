@@ -16,7 +16,7 @@ yazıyor). Yani bilgi vardı, kaydedilmiyordu.
 """
 
 import pytest
-from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA, TreatmentHistoryDB  # noqa: E402
+from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA, TreatmentHistoryDB  # noqa: E402
 
 from pemf_testkit import kok
 
@@ -63,8 +63,8 @@ def test_KRITIK_KPI_acil_durdurmayi_SAYAR(tmp_path):
     ⚠️ Bu test, yazan (`end_session`) ile okuyanın (`system_router` KPI sorgusu) AYRI yerlerde
     olmasından doğan ayrışmayı kilitler: durum sabiti değişip sorgu güncellenmezse sayaç sessizce
     sıfırlanır — kimse fark etmez."""
-    from servers import api_server as _api
-    from servers import system_router
+    from pemf_backend.api import api_server as _api
+    from pemf_backend.api import system_router
 
     db = TreatmentHistoryDB(tmp_path)
     for _ in range(2):
@@ -88,15 +88,17 @@ def test_KRITIK_KPI_acil_durdurmayi_SAYAR(tmp_path):
 def test_KRITIK_KPI_SORGUSU_durum_sabitini_ICERIR():
     """Yazan ile okuyanın ayrışmasını doğrudan kilitler: KPI sorgusu, `end_session`ın yazdığı
     durumu tanımıyorsa sayaç sessizce 0 kalır (bulgunun ta kendisi)."""
-    kaynak = (kok() / "apps" / "backend" / "servers" / "system_router.py").read_text(encoding="utf-8", errors="replace")
+    kaynak = (kok() / "backend" / "server" / "src" / "pemf_backend" / "api" / "system_router.py").read_text(
+        encoding="utf-8", errors="replace"
+    )
     # ⚠️ Aranan şey, durumun ELLE YAZILMIŞ hâli DEĞİL, SABİTİN KENDİSİdir. Elle yazılmış bir
     # kopya "şu an doğru" olurdu ama sabit değişince sessizce ayrışırdı — kilitlenmesi gereken
     # değişmez tam olarak budur: okuyan, yazanla AYNI kaynağı kullanır.
     # SHP-9 (a1, R243 D:G5-S): KPI artık elle durum LİSTESİ tutmaz — tamamlanan / açık DIŞINDAKİ her durum sayılır (liste `cancelled`
     # ve HARDWARE_REJECTED'i kaçırıyordu). Ayrışma değişmezi GÜÇLENDİ: sorgu dışlama sabitine bağlı VE yazıcının HİÇBİR durum sabiti
     # dışlamada değil (yeni sabit eklenince de sayılır; davranış kolu tests/test_SHP9_kpi_SAYILAR_TUTAR_parcalar_toplama_esit.py).
-    from database import treatment_history_db as _thdb
-    from servers import system_router as _sr
+    from pemf_backend.api import system_router as _sr
+    from pemf_backend.database import treatment_history_db as _thdb
 
     assert "NOT IN" in kaynak and "KPI_TAMAMLANMAYAN_DISI" in kaynak, "KPI sorgusu dışlama sabitine bağlı değil"
     yazici = [v.lower() for k, v in vars(_thdb).items() if k.startswith("SEANS_DURUMU_") and isinstance(v, str)]
@@ -123,7 +125,7 @@ class _DurduranDonanim:
 def aktif_kayitli_seans(tmp_path, monkeypatch):
     import time as _t
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

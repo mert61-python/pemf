@@ -19,7 +19,7 @@ import re
 from pemf_testkit import kok
 
 _KOK = kok()
-_SUNUCU_TR = _KOK / "apps" / "backend" / "i18n" / "tr.json"
+_SUNUCU_TR = _KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / "tr.json"
 _ARAYUZ_TR = _KOK / "frontend" / "ui" / "src" / "i18n" / "tr" / "ai.json"
 _KRITIK = _KOK / "tools" / "i18n" / "kritik-anahtarlar.json"
 _BOLUMLER = ("ai.pro.", "ai.kalibrasyon.", "ai.pemf.")

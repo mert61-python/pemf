@@ -10,7 +10,7 @@ bağlı değilken kullanıcı geri bildirimi çok eksik, her yerden kırmızı u
 Latte Panda'da düşün: internete bağlı olmasa bile hotspot açabiliyor ve bütün donanım
 kusursuz çalışıyor ama kırmızı dolu bir ekran var."
 
-KÖK NEDEN: `apps/backend/services/headless_services._determine_gateway_mode` hotspot AÇIK + internet
+KÖK NEDEN: `backend/server/src/pemf_backend/network/headless_services._determine_gateway_mode` hotspot AÇIK + internet
 YOK durumunu `"offline"` döndürüyor; `api_server` bunu
 `gateway = "online" if mode in ("online","hybrid") else "offline"` ile okuyordu →
 Dashboard'daki "Bağlantı" rozeti KIRMIZI. Oysa o an hotspot çalışıyor, STM kablolu,
@@ -58,7 +58,7 @@ def _olay(tur: str, veri: dict):
 @pytest.fixture
 def durum():
     """`_live_state`i testten sonra eski hâline döndürür."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     with live_state._live_state_lock:
         eski = {k: live_state._live_state[k] for k in ("gateway", "mqtt", "internet")}
@@ -78,7 +78,7 @@ def test_KRITIK_hotspot_ACIK_internet_YOKKEN_gateway_ONLINE(durum):
     MUTASYON: `cihaz_agi_var` hesabını eski hâline döndür
     (`"online" if mode in ("online","hybrid") else "offline"`) → KIRMIZI.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     api_server._handle_backend_event(
         _olay("network.status", {"gateway_mode": "offline", "hotspot_active": True, "internet_connected": False})
@@ -94,7 +94,7 @@ def test_KRITIK_hotspot_ACIK_internet_YOKKEN_gateway_ONLINE(durum):
 
 def test_KRITIK_internet_ile_cihaz_agi_AYRI_alanlar(durum):
     """İkisi tek alana sıkıştırılırsa arayüz hangisinin bozuk olduğunu SÖYLEYEMEZ."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # İnternet VAR, hotspot yok (kablolu klinik ağı).
     api_server._handle_backend_event(
@@ -111,7 +111,7 @@ def test_HICBIR_AG_YOKKEN_cihaz_agi_GERCEKTEN_offline(durum):
     Hotspot da yok, internet de yok → cihaz ağı GERÇEKTEN çevrimdışıdır ve öyle
     bildirilmelidir (mobil istemciler bağlanamaz).
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     api_server._handle_backend_event(
         _olay("network.status", {"gateway_mode": "disconnected", "hotspot_active": False, "internet_connected": False})
@@ -122,7 +122,7 @@ def test_HICBIR_AG_YOKKEN_cihaz_agi_GERCEKTEN_offline(durum):
 
 def test_snapshot_internet_alanini_TASIR(durum):
     """Arayüz alanı okuyamıyorsa ayrım işe yaramaz."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     # D5.58 TUR 3: eski gövde atlaması ("snapshot yardimcisi bu surumde yok") kaldırıldı — `_build_ws_snapshot`
     # ürünün WS / dashboard anlık görüntü kaynağıdır; yokluğu ATLAMA değil KIRMIZI (sessiz atlama bu kapıyı kör ederdi).
@@ -144,7 +144,7 @@ def test_KRITIK_varsayilan_ESP_KAPALI(monkeypatch):
     MUTASYON: varsayılanı `"1"` yap → KIRMIZI (sökülü donanım için MQTT denemeleri
     ve kalıcı sarı rozet geri gelir).
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     assert live_state.esp_etkin() is False
@@ -156,7 +156,7 @@ def test_KRITIK_bayrakla_ESP_GERI_GELIR(monkeypatch):
     Sahip: "ileride tekrar hibrit esp stm ya da sadece esp sistemine dönebilirim."
     Bu kapı, devre-dışı bırakmanın geri DÖNÜLEBİLİR olduğunu kanıtlar.
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     assert live_state.esp_etkin() is True
@@ -167,7 +167,7 @@ def test_KRITIK_ESP_kapaliyken_MQTT_rozeti_ARIZA_gostermez(durum, monkeypatch):
 
     MUTASYON: `mqtt.broker.status` işleyicisindeki `esp_etkin()` dalını sil → KIRMIZI.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     api_server._handle_backend_event(_olay("mqtt.broker.status", {"port_open": False, "running": False}))
@@ -179,7 +179,7 @@ def test_KRITIK_ESP_kapaliyken_MQTT_rozeti_ARIZA_gostermez(durum, monkeypatch):
 
 def test_KRITIK_ESP_ACIKKEN_broker_arizasi_YINE_bildirilir(durum, monkeypatch):
     """Karşıt kanıt: bayrak açıkken gerçek broker arızası GİZLENMEZ."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     api_server._handle_backend_event(_olay("mqtt.broker.status", {"port_open": False, "running": False}))
@@ -192,7 +192,7 @@ def test_KRITIK_ESP_kapaliyken_MQTT_dinleyicisi_BASLAMAZ(monkeypatch):
 
     MUTASYON: `_start_mqtt_for_api` başındaki `esp_etkin()` kapısını sil → KIRMIZI.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     cagrildi = {"paho": False}
@@ -232,7 +232,9 @@ def test_KRITIK_ESP_firmware_kaynagi_DURUYOR(yol):
 
 def test_KRITIK_ESP_calisma_zamani_kodu_da_DURUYOR():
     """MQTT/ESP sürüş yolları yorum satırına alınmadı, YERİNDE duruyor."""
-    kaynak = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8", errors="replace")
+    kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(
+        encoding="utf-8", errors="replace"
+    )
     for isaret in ("_start_mqtt_for_api", "_on_mqtt_message_api", "_mqtt_publish"):
         assert f"def {isaret}" in kaynak, (
             f"`{isaret}` kaldirilmis -> ESP'ye geri donus tek satirlik ayar olmaktan CIKTI"
@@ -256,7 +258,9 @@ def test_KRITIK_simulasyon_BAGLANTIDAN_turetilmez():
     """
     import ast
 
-    kaynak = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8", errors="replace")
+    kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(
+        encoding="utf-8", errors="replace"
+    )
     agac = ast.parse(kaynak)
     for dugum in ast.walk(agac):
         if not isinstance(dugum, ast.Compare):
@@ -329,8 +333,8 @@ def test_KRITIK_simulasyon_BAGLANTIDAN_turetilmez():
     ), f"sim karar if'i `_start_background_threads`'in dogrudan govdesinde degil: {getattr(fonk, 'name', fonk)!r}"
     diger = sorted(
         str(p.relative_to(KOK))
-        for p in (KOK / "apps" / "backend").rglob("*.py")
-        if p.relative_to(KOK).as_posix() != "apps/backend/servers/api_server.py"
+        for p in (KOK / "backend" / "server" / "src" / "pemf_backend").rglob("*.py")
+        if p.relative_to(KOK).as_posix() != "backend/server/src/pemf_backend/api/api_server.py"
         and "_hardware_simulation_loop" in p.read_text(encoding="utf-8", errors="replace")
     )
     assert not diger, f"sanal donanim dongusunu baska backend modulu aniyor (dolayli baslatma): {diger}"
@@ -347,7 +351,8 @@ def test_KRITIK_DAVRANIS_baglanti_KOPUKKEN_sim_BASLAMAZ(durum, monkeypatch, dege
     import threading
     from types import SimpleNamespace
 
-    from servers import api_server, efield_live
+    from pemf_backend.api import api_server
+    from pemf_backend.field import efield_live
 
     c = sys.modules.get("pemf_testkit.plugin")
     assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
@@ -429,7 +434,7 @@ def test_KRITIK_PEMF_SIMULATE_urun_kodunda_YAZILMAZ_D5_58():
     """D5.58 TUR 3 (çürütme 2 a4): TUR 2 kolları sim kararının METNİNİ ve döngünün TEK başvurusunu pinliyordu, karar GİRDİSİNİ
     değil — lifespan'de `if _live_state.get("stm") != "online": os.environ.setdefault("PEMF_SIMULATE", "1")` (STM kopuk diye
     üretim backend'i sanal donanıma geçer; B-10.131'in tam sınıfı) D5.58 kapılarında YEŞİLDİ, yalnız conftest'in hijyen bekçisi
-    ERROR verdi (ölçüldü). Artık `apps/backend/**/*.py` ürün kodunda:
+    ERROR verdi (ölçüldü). Artık `backend/server/src/pemf_backend/**/*.py` ürün kodunda:
       (1) hiçbir kapsamda `PEMF_SIMULATE` ortam YAZIMI yok (`os.environ[...] =`, `setdefault`, `update` (sözlük / anahtar sözcük),
           `putenv`, `pop`, `del`, `|=` …; `pop` / `del` de sayılır — fail-closed);
       (2) KAPALI DÜNYA: `"PEMF_SIMULATE"` dizge sabiti TEK yerde — sim karar `if`'inin `os.environ.get(...)` argümanı (takma ad
@@ -441,12 +446,14 @@ def test_KRITIK_PEMF_SIMULATE_urun_kodunda_YAZILMAZ_D5_58():
     MUTASYON: lifespan'e STM-kopuk koşullu `setdefault` (a4) → KIRMIZI; takma adla `os.environ[_AD] = "1"` → KIRMIZI."""
     import ast
 
-    dosyalar = sorted((KOK / "apps" / "backend").rglob("*.py"))
-    assert len(dosyalar) >= 50, f"VAKUM: apps/backend altında yalnız {len(dosyalar)} .py dosyası tarandı"
+    dosyalar = sorted((KOK / "backend" / "server" / "src" / "pemf_backend").rglob("*.py"))
+    assert len(dosyalar) >= 50, (
+        f"VAKUM: backend/server/src/pemf_backend altında yalnız {len(dosyalar)} .py dosyası tarandı"
+    )
     yazimlar: list[str] = []
     sabitler: list[tuple[str, int, object]] = []
     parcalar: list[str] = []
-    ana = "apps/backend/servers/api_server.py"
+    ana = "backend/server/src/pemf_backend/api/api_server.py"
     ana_agac = None
     for p in dosyalar:
         yol = p.relative_to(KOK).as_posix()
@@ -504,7 +511,9 @@ def test_KRITIK_DAVRANIS_lifespan_PEMF_SIMULATE_YAZMAZ_sim_BASLATMAZ_D5_58(monke
     from types import SimpleNamespace
 
     from fastapi.testclient import TestClient
-    from servers import api_server, efield_live, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
+    from pemf_backend.field import efield_live
 
     c = sys.modules.get("pemf_testkit.plugin")
     assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
@@ -546,11 +555,11 @@ def test_KRITIK_DAVRANIS_lifespan_PEMF_SIMULATE_YAZMAZ_sim_BASLATMAZ_D5_58(monke
     assert not sim, f"lifespan bağlantılar kopukken sanal donanım BAŞLATTI: {sim}"
 
 
-#: D5.58 TUR 3b (çürütme 3 a5 / a5b): AST kolu yalnız `apps/backend/**`'u tarıyordu — backend'in ÇALIŞMA ANINDA içe aktardığı depo
-#: kökü modülleri (`pemf_gui/config.py`: `database/patient_database.py` onu modül düzeyinde içe aktarır; `ai_hub`, `ai_service`,
+#: D5.58 TUR 3b (çürütme 3 a5 / a5b): AST kolu yalnız `backend/server/src/pemf_backend/**`'u tarıyordu — backend'in ÇALIŞMA ANINDA içe aktardığı depo
+#: kökü modülleri (`backend/server/src/pemf_backend/config.py`: `database/patient_database.py` onu modül düzeyinde içe aktarır; `ai_hub`, `ai_service`,
 #: PyInstaller kancaları …) kapsam DIŞIYDI. Geliştirme ağaçları hariç: çalışma anında backend'e GİRMEZLER; sim'i
 #: kendi başlattıkları backend alt sürecine env ile verirler (`tools/dev/e2e_ortam.py`, `tools/dev/urun_senaryolari.py`).
-#: C5: `tools/build/` hariç tutulmaz (eski `build_tools/` de taranıyordu); `tools/kurtarma.py` + `tools/destek_paketi.py` ÜRÜN (EXE bayrakları).
+#: C5: `tools/build/` hariç tutulmaz (eski `build_tools/` de taranıyordu); `backend/server/src/pemf_backend/kurtarma.py` + `backend/server/src/pemf_backend/destek_paketi.py` ÜRÜN (EXE bayrakları).
 _GELISTIRME_AGACLARI = (
     "tests/",
     "tools/dev/",
@@ -577,22 +586,26 @@ def _izlenen_calisma_agaci_py() -> list[Path]:
 
 
 def test_KRITIK_PEMF_SIMULATE_KAPALI_DUNYA_tum_calisma_agacinda_D5_58():
-    """D5.58 TUR 3b (çürütme 3 a5b): `pemf_gui/config.py`'de (apps/backend DIŞI, ama backend'in içe aktardığı) çağrılmayan
+    """D5.58 TUR 3b (çürütme 3 a5b): `backend/server/src/pemf_backend/config.py`'de (backend/server/src/pemf_backend DIŞI, ama backend'in içe aktardığı) çağrılmayan
     `def _gelistirici_sim_ac(): os.environ.setdefault("PEMF_SIMULATE", "1")` D5.58 kapı listesinde YEŞİLDİ (34 passed; ölçüldü) —
     işlev bir istek / iş parçacığı yolundan çağrılırsa canlı. Artık KAPALI DÜNYA çalışma ağacının tamamında (izlenen .py, geliştirme
     ağaçları hariç; vakum ≥150 dosya + çapalar): `"PEMF_SIMULATE"` dizge sabiti / `PEMF_SIMULATE=` anahtar sözcüğü YALNIZ
-    `apps/backend/servers/api_server.py`'de, TEK yerde (sim karar okuması — biçimini `test_KRITIK_PEMF_SIMULATE_urun_kodunda_YAZILMAZ_D5_58`
+    `backend/server/src/pemf_backend/api/api_server.py`'de, TEK yerde (sim karar okuması — biçimini `test_KRITIK_PEMF_SIMULATE_urun_kodunda_YAZILMAZ_D5_58`
     pinler); anahtarın ≥5 karakterlik PARÇASI olan sabit yok (birleştirme / f-dizge). Ayrıştırılamayan dosya da KIRMIZI (taranamayan
     dosya kapıyı kör eder).
 
-    MUTASYON: `pemf_gui/config.py`'ye çağrılmayan işlevde `setdefault` (a5b) → KIRMIZI; aynı yere içe aktarma anında yazım (a5) →
+    MUTASYON: `backend/server/src/pemf_backend/config.py`'ye çağrılmayan işlevde `setdefault` (a5b) → KIRMIZI; aynı yere içe aktarma anında yazım (a5) →
     KIRMIZI (davranış kolu: `test_KRITIK_DAVRANIS_api_server_ICE_AKTARILINCA_PEMF_SIMULATE_YAZILMAZ_D5_58`)."""
     import ast
 
     dosyalar = _izlenen_calisma_agaci_py()
     taranan = {p.relative_to(KOK).as_posix() for p in dosyalar}
     assert len(dosyalar) >= 150, f"VAKUM: çalışma ağacında yalnız {len(dosyalar)} izlenen .py tarandı"
-    capalar = {"apps/backend/servers/api_server.py", "apps/backend/database/patient_database.py", "pemf_gui/config.py"}
+    capalar = {
+        "backend/server/src/pemf_backend/api/api_server.py",
+        "backend/server/src/pemf_backend/database/patient_database.py",
+        "backend/server/src/pemf_backend/config.py",
+    }
     assert capalar <= taranan, f"VAKUM: çapa dosyaları taranmadı: {sorted(capalar - taranan)}"
     yerler: list[str] = []
     parcalar: list[str] = []
@@ -616,23 +629,23 @@ def test_KRITIK_PEMF_SIMULATE_KAPALI_DUNYA_tum_calisma_agacinda_D5_58():
     assert not parcalar, (
         f"PEMF_SIMULATE anahtarının PARÇASI dizge sabiti: {parcalar} -> birleştirilmiş anahtarla dolaylı yazım taranamaz"
     )
-    disarida = [y for y in yerler if not y.startswith("apps/backend/servers/api_server.py:")]
+    disarida = [y for y in yerler if not y.startswith("backend/server/src/pemf_backend/api/api_server.py:")]
     assert not disarida and len(yerler) == 1, (
-        f"PEMF_SIMULATE sabiti sim kararı DIŞINDA da geçiyor: {yerler} — backend'in içe aktardığı bir modül (apps/backend dışı "
+        f"PEMF_SIMULATE sabiti sim kararı DIŞINDA da geçiyor: {yerler} — backend'in içe aktardığı bir modül (backend/server/src/pemf_backend dışı "
         "dahil) sim kararını yazabilir / türetebilir (STM kopukken sanal donanım = SAHTE telemetri)"
     )
 
 
 def test_KRITIK_DAVRANIS_api_server_ICE_AKTARILINCA_PEMF_SIMULATE_YAZILMAZ_D5_58():
-    """D5.58 TUR 3b (çürütme 3 a5): `pemf_gui/config.py` modül gövdesinde `os.environ.setdefault("PEMF_SIMULATE", "1")` (backend onu
-    içe aktarma ANINDA yükler) D5.58 kollarında YEŞİLDİ — AST kolu `apps/backend/**` dışını görmüyordu, lifespan kolu env'i lifespan'den
+    """D5.58 TUR 3b (çürütme 3 a5): `backend/server/src/pemf_backend/config.py` modül gövdesinde `os.environ.setdefault("PEMF_SIMULATE", "1")` (backend onu
+    içe aktarma ANINDA yükler) D5.58 kollarında YEŞİLDİ — AST kolu `backend/server/src/pemf_backend/**` dışını görmüyordu, lifespan kolu env'i lifespan'den
     ÖNCE siler; yalnız conftest hijyen bekçisi YANLIŞ teşhisle ("toplama / fixture bıraktı") kırmızı veriyordu. TAZE alt süreçte (env'de
-    anahtar YOK) `servers.api_server` içe aktarılır → sonrasında anahtar hâlâ YOK. Hesaplanan anahtar / `chr()` hilesi gibi AST'nin
+    anahtar YOK) `pemf_backend.api.api_server` içe aktarılır → sonrasında anahtar hâlâ YOK. Hesaplanan anahtar / `chr()` hilesi gibi AST'nin
     göremediği içe aktarma anı yazımlarını da yakalar.
     Aparat: yalnız İÇE AKTARMA (lifespan / ağ / port YOK). Alt süreç pytest sürecinin İZOLE env'ini miras alır (conftest: veri kökü /
     APPDATA / makine kimliği oturum temp'inde, python-keyring null) — koşmadan ÖNCE doğrulanır; alt süreç de aynı APPDATA'yı görmeli.
 
-    MUTASYON: `pemf_gui/config.py` modül gövdesine `setdefault` (a5) → KIRMIZI."""
+    MUTASYON: `backend/server/src/pemf_backend/config.py` modül gövdesine `setdefault` (a5) → KIRMIZI."""
     import ast
     import os
     import subprocess
@@ -652,9 +665,9 @@ def test_KRITIK_DAVRANIS_api_server_ICE_AKTARILINCA_PEMF_SIMULATE_YAZILMAZ_D5_58
     ), "aparat: alt süreç İZOLE env miras almıyor (conftest veri kökü / makine kimliği / kasa yalıtımı yok) — koşulmadı"
     kod = (
         "import os, sys\n"
-        f"sys.path[:0] = [{str(KOK / 'apps' / 'backend')!r}, {str(KOK)!r}]\n"
+        f"sys.path[:0] = [{str(KOK / 'backend' / 'server' / 'src')!r}, {str(KOK)!r}]\n"
         f"once = os.environ.get({_SIM_ANAHTARI!r})\n"
-        "import servers.api_server\n"
+        "import pemf_backend.api.api_server\n"
         f"print('SONUC=' + repr((once, os.environ.get({_SIM_ANAHTARI!r}), os.environ.get('APPDATA'))))\n"
     )
     env = {k: v for k, v in os.environ.items() if k != _SIM_ANAHTARI}
@@ -671,13 +684,13 @@ def test_KRITIK_DAVRANIS_api_server_ICE_AKTARILINCA_PEMF_SIMULATE_YAZILMAZ_D5_58
     )
     satir = [s for s in r.stdout.splitlines() if s.startswith("SONUC=")]
     assert r.returncode == 0 and satir, (
-        f"aparat: alt süreç servers.api_server'ı içe aktaramadı (rc={r.returncode}): {r.stderr[-1500:]}"
+        f"aparat: alt süreç pemf_backend.api.api_server'ı içe aktaramadı (rc={r.returncode}): {r.stderr[-1500:]}"
     )
     once, sonra, appdata = ast.literal_eval(satir[-1][len("SONUC=") :])
     assert appdata == veri, f"aparat: alt süreç izole APPDATA'yı görmedi ({appdata!r} ≠ {veri!r})"
     assert once is None, f"aparat: alt süreç PEMF_SIMULATE={once!r} ile başladı (env süzülmedi)"
     assert sonra is None, (
-        f"servers.api_server İÇE AKTARILINCA PEMF_SIMULATE yazıldı ({sonra!r}) — sim kararı lifespan'den ÖNCE, içe aktarılan bir "
+        f"pemf_backend.api.api_server İÇE AKTARILINCA PEMF_SIMULATE yazıldı ({sonra!r}) — sim kararı lifespan'den ÖNCE, içe aktarılan bir "
         "modülde kuruluyor (üretimde STM kopukken / koşulsuz sanal donanım = SAHTE telemetri)"
     )
 
@@ -696,7 +709,7 @@ def test_KRITIK_ESP_kapaliyken_MQTT_PUBLISH_hic_denenmez(monkeypatch):
     """
     import socket as _socket
 
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     izler = {"soket": 0, "niyet": 0}
@@ -721,7 +734,7 @@ def test_KRITIK_ESP_ACIKKEN_publish_GERCEKTEN_denenir(monkeypatch):
     """Karşıt kanıt: bayrak açıkken yol kapanmamalı (geri dönüş GERÇEKTEN çalışmalı)."""
     import socket as _socket
 
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     izler = {"soket": 0}
@@ -765,7 +778,7 @@ def test_KRITIK_gateway_status_yayini_INTERNET_TASIR(durum, monkeypatch):
 
     MUTASYON: `_ws_broadcast_sync` çağrısındaki `"internet": ...` anahtarını sil → KIRMIZI.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     yayinlar: list[dict] = []
     monkeypatch.setattr(api_server, "_ws_broadcast_sync", lambda m: yayinlar.append(m))
@@ -786,7 +799,7 @@ def test_KRITIK_gateway_status_yayini_INTERNET_TASIR(durum, monkeypatch):
 
 def test_KRITIK_internet_GIDERSE_de_yayinlanir(durum, monkeypatch):
     """Karşıt kanıt: kural "hep online yaz" diye geçilemesin."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     yayinlar: list[dict] = []
     monkeypatch.setattr(api_server, "_ws_broadcast_sync", lambda m: yayinlar.append(m))
@@ -811,7 +824,7 @@ def test_KRITIK_networkOnline_INTERNETI_olcer_cihaz_agini_DEGIL(monkeypatch):
     """
     import asyncio
 
-    from servers import api_server, system_router
+    from pemf_backend.api import api_server, system_router
 
     class _Cekirdek:
         def get_service_status(self):
@@ -844,7 +857,7 @@ def test_networkOnline_internet_VARKEN_dogru(monkeypatch):
     """Karşıt kanıt: kural "hep False dön" diye geçilemesin."""
     import asyncio
 
-    from servers import api_server, system_router
+    from pemf_backend.api import api_server, system_router
 
     class _Cekirdek:
         def get_service_status(self):
@@ -882,7 +895,7 @@ def test_KRITIK_ag_durumu_DEGISMESE_DE_yeniden_yayinlanir(monkeypatch):
     """
     import time as _time
 
-    from services.headless_services import NetworkStatusService
+    from pemf_backend.network.headless_services import NetworkStatusService
 
     servis = NetworkStatusService(interval_seconds=0.01)
     yayinlar: list[str] = []
@@ -891,7 +904,7 @@ def test_KRITIK_ag_durumu_DEGISMESE_DE_yeniden_yayinlanir(monkeypatch):
     monkeypatch.setattr(servis, "_check_internet", lambda: True)
     monkeypatch.setattr(servis, "_check_hotspot", lambda: {"active": False, "ssid": "", "ip": "", "clients": 0})
     monkeypatch.setattr(servis, "_get_network_ips", lambda: {"ethernet": None, "wifi": None})
-    monkeypatch.setattr("services.headless_services._is_tcp_port_open", lambda *a, **k: False)
+    monkeypatch.setattr("pemf_backend.network.headless_services._is_tcp_port_open", lambda *a, **k: False)
 
     servis.check_once()
     assert yayinlar == ["network.status"], "ilk olcum yayinlanmadi"
@@ -902,7 +915,7 @@ def test_KRITIK_ag_durumu_DEGISMESE_DE_yeniden_yayinlanir(monkeypatch):
 
     # ...ama tazeleme aralığı dolduğunda yeniden yayınlanmalı.
     sahte_an = _time.monotonic() + servis.YENIDEN_YAYIN_S + 1.0
-    monkeypatch.setattr("services.headless_services.time.monotonic", lambda: sahte_an)
+    monkeypatch.setattr("pemf_backend.network.headless_services.time.monotonic", lambda: sahte_an)
     servis.check_once()
     assert len(yayinlar) == 2, (
         "ag durumu degismedigi icin BIR DAHA hic yayinlanmadi -> kaydolmayi kacirmis bir "

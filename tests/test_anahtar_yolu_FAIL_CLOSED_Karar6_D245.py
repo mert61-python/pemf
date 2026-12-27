@@ -50,8 +50,8 @@ def baglayici(request, monkeypatch):
 def sm(monkeypatch):
     """İzole veri kökünde (conftest `_gercek_kurulumu_koru`) temiz SecretsManager; ACL kilidi kaydedilir, uygulanmaz
     (eski kodun ürettiği anahtar dosyası tmp'de SYSTEM'e kilitlenip artık bırakmasın)."""
-    from utils import file_acl
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import secrets_manager as _sm
 
     monkeypatch.setattr(file_acl, "lock_down_file", lambda *a, **k: True)
     monkeypatch.delenv("PEMF_SQLCIPHER_KEY", raising=False)
@@ -171,7 +171,7 @@ def test_KRITIK_set_secret_DISKE_yazilamazsa_ONBELLEK_eski_degeri_KORUR(sm, monk
 def test_KRITIK_sir_dizini_OKUNAMAZSA_yeni_anahtar_URETILMEZ_sebep_LOGLANIR(sm, tmp_path, monkeypatch, caplog):
     """MUTASYON: `get_sqlcipher_key`'e `except Exception → eski yol` dalını geri koymak → KIRMIZI (yeni anahtar
     keyring'e ve `.sqlcipher_key`e yazılır)."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     sir = os.path.normcase(os.path.abspath(str(sm.secrets_path())))
@@ -219,8 +219,8 @@ def test_KRITIK_birincil_anahtar_COZULEMEZSE_tedavi_DB_legacy_yola_DUSMEZ_karant
     `dogru` kolu Karar 6'nın bilinçli sonucunu ölçer (plan "uyandırır"): sır çözülemiyorsa legacy anahtar DB'yi açsa
     bile ona düşülmez — DB açılmaz, dosya YERİNDE (backend DB'siz kısıtlı kipte açılır, Y9).
     MUTASYON: `_get_sqlcipher_key`'e `except Exception → legacy` dalını geri koymak → KIRMIZI."""
-    from database import patient_database as pdb
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     app = sm._data_dir()
@@ -253,7 +253,7 @@ def test_KRITIK_birincil_BOSKEN_legacy_aday_tek_basina_KARANTINA_karari_VEREMEZ(
     """Karantina yalnız BİRİNCİL anahtarın gerçek uyuşmazlığında. Birincil boş, legacy aday da DB'yi açmıyorsa
     (D2.04 ile aynı ilke: anahtar YOKKEN şifreli DB karantinaya alınmaz) DB açılmaz ama dosya YERİNDE kalır.
     MUTASYON: uyuşmazlık kararını yeniden SON adayın hatasından vermek → KIRMIZI."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "0")
     app = tmp_path / "PEMF_GUI"
@@ -273,8 +273,8 @@ def test_KRITIK_birincil_BOSKEN_legacy_aday_tek_basina_KARANTINA_karari_VEREMEZ(
 def test_KARSIT_birincil_NORMAL_donerken_D3_legacy_kurtarmasi_SURER(sm, monkeypatch, caplog):
     """D-3 (anahtar ayrışması kurtarması) korunur: birincil anahtar HATASIZ döner ama DB'yi açmaz, legacy açar →
     tedavi DB'si legacy anahtarla açılır, veri okunur, karantina YOK."""
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     gercek = sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
@@ -303,7 +303,7 @@ def test_KRITIK_ilk_anahtar_DISKE_yazilamazsa_hasta_DB_DOKUNULMAZ_ikinci_acilist
     düşer. Eskiden: aynı süreçte iki anahtar → göç önbellekteki anahtarla, bağlantı eski-yol anahtarıyla →
     karantina → ikinci açılışta (ve yeniden başlatmada) 0 HASTA (ölçüldü). Şimdi: ilk açılış fail-closed (DB'ye
     dokunulmaz, yeni anahtar dosyası yok), ikinci açılış anahtarı DİSKE yazıp göçer → 2 hasta; yeniden başlatmada 2."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
     app = sm._data_dir()
@@ -359,7 +359,7 @@ def test_KRITIK_gunluk_dizini_YAZILAMAZSA_backend_OLMEZ_sebep_YEDEK_gunlukte(tmp
     import io
     import tempfile
 
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     engel = tmp_path / "veri_koku_kilitli"
     engel.write_text("dizin yerine dosya", encoding="utf-8")
@@ -392,8 +392,8 @@ def test_KRITIK_gunluk_dizini_YAZILAMAZSA_backend_OLMEZ_sebep_YEDEK_gunlukte(tmp
 
 def test_KRITIK_supabase_kimligi_SIR_okunamazsa_sebep_LOGLANIR(monkeypatch, caplog):
     """`_resolve_supabase_credentials` SecretsManager hatasını SESSİZCE yutuyordu (ortam/varsayılana düşüş görünmez)."""
-    import backend_service as bs
-    from utils import secrets_manager as _sm
+    import pemf_backend.backend_service as bs
+    from pemf_backend.security import secrets_manager as _sm
 
     def _okunamaz(*a, **k):
         raise PermissionError(13, "Erisim engellendi (taklit)")

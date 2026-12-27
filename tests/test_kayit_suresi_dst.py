@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import time
 
-from servers.api_server import _kayit_suresi_dk
+from pemf_backend.api.api_server import _kayit_suresi_dk
 
 from pemf_testkit import kok
 
@@ -62,7 +62,7 @@ def test_KRITIK_finalize_ve_stop_MONOTONIC_kullaniyor():
     Kaynakta ham `int((_now - float(started_epoch))...)` doz-süresi hesabı KALMAMALI; hepsi
     `_kayit_suresi_dk` üzerinden gitmeli."""
 
-    src = (kok() / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    src = (kok() / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert "int((_now - float(started_epoch))" not in src, "ham wall-clock süre hesabı hâlâ var → DST bug'ı geri gelir"
     # Her iki bitiş yolu da start_mono geçirmeli (finalize parametresi + stop yerel değişkeni)
     assert src.count("_kayit_suresi_dk(") >= 2, "iki bitiş yolu da helper'ı kullanmıyor"

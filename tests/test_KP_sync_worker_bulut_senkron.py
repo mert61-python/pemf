@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/sync_worker.py · sözleşmeler: bulut senkron işçisi — sürüm alanları (api_server yüklenemezse
+"""KP-1 · backend/server/src/pemf_backend/network/sync_worker.py · sözleşmeler: bulut senkron işçisi — sürüm alanları (api_server yüklenemezse
 `app_version` / `at_rest_encrypted` YOK, launcher alanları ortamdan), cihaz kimliği okunamazsa "unknown-device", Supabase
 istemcisi (paket yok → ERROR + False; kurulum hatası İLK seferde tür adıyla UYARI, sonra DEBUG), bulut kayıt sırrı kasası
 okunamazsa "" ve sonraki çağrı yeniden dener, `publish_now` istemcisizken durum "istemci_yok", `start` (yapılandırma yoksa iş
@@ -13,9 +13,9 @@ KP-2 A3 / Y240 ile düzeldi: `_publish_device_registry` ilk yayında False + "er
 
 Sahte EN ALT katta: Supabase istemcisi (kayıtçı `rpc(...).execute()` / `table(...).upsert(...)`), `supabase` paketi
 (`sys.modules` girdisi: None ya da `create_client`i düşen modül — monkeypatch geri koyar), kasa
-(`utils.secrets_manager.get_secret`), ağ (`auto_discovery._get_local_ip`, `tunnel_manager.get_tunnel_url` /
+(`pemf_backend.security.secrets_manager.get_secret`), ağ (`auto_discovery._get_local_ip`, `tunnel_manager.get_tunnel_url` /
 `register_url_callback`), DB bağlantısı (`_get_connection` → OperationalError), bekleme (`stop_event` kayıtçısı: `wait` süreyi
-kaydeder ve döngüyü bitirir). Cihaz kimliği / eşleştirme kodu GERÇEK `utils.path_utils` (KP1-IA.6): veri kökü tmp, mevcut
+kaydeder ve döngüyü bitirir). Cihaz kimliği / eşleştirme kodu GERÇEK `pemf_backend.common.path_utils` (KP1-IA.6): veri kökü tmp, mevcut
 kurulumun `device_id.txt`si tohumlanır, eşleştirme kodunu gerçek üreteç tmp'ye yazar; veri kökü arızası GERÇEK `mkdir` arızası
 (PEMF_DATA_DIR bir DOSYANIN altı). Tek istisna `test_CIHAZ_KIMLIGI_okunamazsa_unknown_device`: gerçek `get_unique_device_id`
 dosya G/Ç'sini kendi içinde yakalar ve fırlatmaz → `__init__`in savunma kolu yalnız üst kat sahtesiyle ulaşılır (rapor GÖZLEM).
@@ -68,11 +68,11 @@ def _veri_koku_bozulur(ortam, monkeypatch):
 
 
 def _api_server_yuklenemez(monkeypatch):
-    import servers
-    from servers import api_server as _api  # noqa: F401 — geri koyma için yüklü olsun
+    import pemf_backend.api as servers
+    from pemf_backend.api import api_server as _api  # noqa: F401 — geri koyma için yüklü olsun
 
     monkeypatch.delattr(servers, "api_server")
-    monkeypatch.setitem(sys.modules, "servers.api_server", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.api.api_server", None)
 
 
 # ── sürüm alanları · kimlik · istemci · sır ───────────────────────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ def _api_server_yuklenemez(monkeypatch):
 def test_SURUM_ALANLARI_api_server_YUKLENEMEZSE_yalniz_launcher_alanlari(ortam, monkeypatch):
     """api_server içe aktarılamıyor + `PEMF_LAUNCHER_VERSION` / `PEMF_BASE_SHA` → {launcher_version, base_sha}; `app_version` ve
     `at_rest_encrypted` YOK (uydurulmaz), istisna sızmaz."""
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     monkeypatch.setenv("PEMF_LAUNCHER_VERSION", "1.9.51")
     monkeypatch.setenv("PEMF_BASE_SHA", "cfb481ee")
@@ -93,8 +93,8 @@ def test_CIHAZ_KIMLIGI_okunamazsa_unknown_device(ortam, monkeypatch):
     """`get_unique_device_id` OSError → `device_id` "unknown-device" (işçi yine kurulur). Not: gerçek `get_unique_device_id` dosya
     G/Ç'sini kendi içinde yakalar ve bugün fırlatmaz → bu savunma kolu yalnız üst kat sahtesiyle ulaşılır (çağıranın dayanıklılık
     sözleşmesi; KP1-IA.6 GÖZLEM)."""
-    from servers.sync_worker import CloudSyncWorker
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     def _patla(*a, **k):
         raise OSError(5, "makine kimliği okunamadı")
@@ -137,7 +137,7 @@ def test_ISTEMCI_kurulum_hatasi_ILK_kez_UYARI_sonra_DEBUG(ortam, monkeypatch, ca
 
 def test_KAYIT_SIRRI_kasa_okunamazsa_bos_SONRAKI_cagri_yeniden_dener(ortam, monkeypatch):
     """Kasa ilk okumada hata → `_registry_secret` ""; kasa düzelince sonraki çağrı sırrı okur ("" önbelleğe takılmaz)."""
-    from utils import secrets_manager
+    from pemf_backend.security import secrets_manager
 
     durum = {"bozuk": True}
 
@@ -165,7 +165,7 @@ def test_PUBLISH_NOW_istemcisiz_durum_istemci_yok(ortam):
 
 def test_START_yapilandirma_YOKSA_is_parcacigi_baslamaz(ortam):
     """URL / anahtar boş → `start` iş parçacığı açmaz (`thread` None)."""
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     w = CloudSyncWorker("", "")
     w.start()
@@ -176,7 +176,7 @@ def test_START_yapilandirma_YOKSA_is_parcacigi_baslamaz(ortam):
 def test_START_tunel_geri_cagrisi_publish_now_isci_baslar_STOP_bitirir(ortam, monkeypatch, geri_cagri_bozuk):
     """Yapılandırılmış işçi: tünel geri çağrısı `publish_now`a bağlanır (bağlanamasa da işçi başlar); "CloudSyncWorker" iş
     parçacığı açılır, `stop` sonrası yaşamaz."""
-    from servers import tunnel_manager
+    from pemf_backend.network import tunnel_manager
 
     kayit: list = []
 
@@ -289,7 +289,7 @@ def _upsert(ist):
 def test_KAYIT_tunel_URL_TTL_icinde_KORUNUR_asilinca_NULL(ortam, caplog):
     """1) tünel URL'si var → `p_tunnel_url` o; 2) URL anlık boş, TTL içinde → son bilinen korunur; 3) son doğrulama TTL'den eski →
     UYARI + `p_tunnel_url` None (ulaşılamayan adres yayınlanmaz)."""
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     ist = _Istemci()
     w = _isci(ist)
@@ -313,7 +313,7 @@ def test_KAYIT_surum_alanlari_REDDEDILIRSE_BIR_kez_uyari_eski_imza(ortam, caplog
     """`upsert_device` sürüm alanlı imzayı PGRST202 ile reddediyor, eski imzayı kabul ediyor → iki yayın da True, durum "ok";
     her yayında önce `p_app_version`lı sonra onsuz çağrı; "Filo envanteri" uyarısı YALNIZ bir kez; dört çağrının hepsinde
     `p_pairing_code` veri kökündeki KALICI `pairing_code.txt` (yeni kurulumda 8 karakter — TA T5; ürün alfabesi; iki yayın arasında değişmez)."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     def _davranis(ad, params):
         if "p_app_version" in params:
@@ -363,7 +363,7 @@ def test_PUBLISH_NOW_veri_koku_OLUSTURULAMAZSA_istisna_sizmaz_RPC_yok_ariza_IZ_b
     `publish_now` istisnasız döner (tünel yöneticisinin geri çağrı döngüsü kırılmaz), eksik yükle RPC / tablo yazımı YAPILMAZ ve
     arıza günlükte UYARI izi bırakır: `_publish_device_registry`nin "Device registry publish BASARISIZ: …" kolu. (KP1-IA.4 öncesi iz
     `publish_now`ın DEBUG "publish_now hatasi: …" koluydu — `AttributeError` orada yutuluyordu; KP-2 A3 / Y240 ile düzeldi.)"""
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     ist = _Istemci()
     w = _isci(ist)
@@ -380,7 +380,7 @@ def test_PUBLISH_NOW_veri_koku_OLUSTURULAMAZSA_istisna_sizmaz_RPC_yok_ariza_IZ_b
 def test_YENI_isci_kayit_durumu_UNKNOWN_ile_baslar(ortam, monkeypatch):
     """KP-2 A3 / Y240: yeni işçi (henüz kayıt yayını yok) → öznitelik `_registry_status` VAR ve "unknown"; `/api/health` alanı
     (`get_registry_status`) "unknown" der (öznitelik yokluğunun `getattr` varsayılanına değil kurucunun değerine dayanır)."""
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     w = _isci(_Istemci())
     monkeypatch.setattr(sw, "_sync_worker", w)
@@ -393,7 +393,7 @@ def test_KAYIT_ilk_yayin_RPC_ONCESI_duserse_False_durum_ERROR_ve_UYARI(ortam, mo
     (/api/health alanı) "error"; UYARI "Device registry publish BASARISIZ: …"; RPC yok (DENETIM 2026-08-28 #02 görünürlük
     sözleşmesi). KP1-IA.4 GERÇEK ÜRÜN HATASIYDI (`__init__` `_registry_status`'u kurmuyordu → except dalı `AttributeError`
     yükseltiyordu, durum "unknown" kalıyordu); KP-2 A3 (Y240) ile düzeldi."""
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     ist = _Istemci()
     w = _isci(ist)
@@ -412,7 +412,7 @@ def test_KAYIT_ilk_yayin_RPC_ONCESI_duserse_False_durum_ERROR_ve_UYARI(ortam, mo
 def test_INIT_CLOUD_SYNC_tek_ornek_get_cloud_sync_onu_doner(ortam, monkeypatch):
     """Tekil boşken `init_cloud_sync` işçi kurar (yapılandırmasız → iş parçacığı yok) ve `get_cloud_sync` onu döner; ikinci çağrı
     örneği DEĞİŞTİRMEZ."""
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     monkeypatch.setattr(sw, "_sync_worker", None)
     assert sw.get_cloud_sync() is None

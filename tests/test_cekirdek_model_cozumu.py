@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 
 import pytest
-from utils import model_downloader  # noqa: E402
+from pemf_backend.ai import model_downloader  # noqa: E402
 
 from pemf_testkit import kok
 

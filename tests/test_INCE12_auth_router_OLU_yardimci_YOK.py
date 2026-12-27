@@ -17,8 +17,8 @@ import re
 from pemf_testkit import kok, suit_dosyasi
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
-MODUL = BACKEND / "servers" / "auth_router.py"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
+MODUL = BACKEND / "api" / "auth_router.py"
 
 
 def _ozel_tanimlar(agac: ast.Module) -> dict[str, ast.AST]:

@@ -70,14 +70,14 @@ _ID = [f"{r}_{p}_{b}B_{i}" for i, (r, p, b, _x) in enumerate(REVIZYONLAR)]
 
 def _karar(banner: str):
     """Ürünün ÇAĞIRDIĞI biçim (headless_core / stm_yakma / betik: kimlik + kanal; paket boyu varsayılandan)."""
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     return uyum_denetle(banner_ayristir(banner), STM_PAKET_BOBIN_SAYISI)
 
 
 def test_ON_KOSUL_tablo_tam_ve_uygulama_7_kanal_121_bayt():
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
 
     assert (STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU) == (7, 121), "uygulamanın paketi değişti — tablo gözden geçirilmeli"
     assert len(REVIZYONLAR) == 37 and len({r for r, *_ in REVIZYONLAR}) == 24
@@ -85,7 +85,7 @@ def test_ON_KOSUL_tablo_tam_ve_uygulama_7_kanal_121_bayt():
 
 @pytest.mark.parametrize(("rev", "proje", "boy", "banner"), REVIZYONLAR, ids=_ID)
 def test_KRITIK_B120_her_firmware_revizyonunun_KARARI_paket_boyuyla_ESLESIR(rev, proje, boy, banner):
-    from utils.stm32_kimlik import banner_ayristir
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
 
     kimlik = banner_ayristir(banner)
     assert kimlik is not None, f"{rev}: gerçek firmware banner'ı TANINMADI (bilinmiyor) — {banner!r}"
@@ -151,7 +151,7 @@ class _Kart:
 
 
 def _tasima_sinifi(kart: _Kart, zaman_asimi: float):
-    from utils import stm32_transport as st
+    from pemf_backend.device import stm32_transport as st
 
     class _Tasima(st.Stm32SerialTransport):
         def __init__(self, logger, *a, **k):
@@ -171,8 +171,8 @@ def _tasima_sinifi(kart: _Kart, zaman_asimi: float):
 
 @pytest.fixture
 def isci(monkeypatch, caplog):
-    import headless_core as hcm
-    from utils import stm32_transport as st
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.device import stm32_transport as st
 
     monkeypatch.setattr(st, "VCP_SETTLE_TIME_SEC", 0.0)
     monkeypatch.setattr(st, "HANDSHAKE_PASSIVE_LISTEN_SEC", 0.05)
@@ -251,8 +251,8 @@ def test_KRITIK_B121_resetsiz_baglantida_kimlik_okunamadi_GUNLUKTE_gorunur_KABUL
 @pytest.mark.parametrize("sorgudan", [False, True], ids=["onceki-baglantidan", "kimlik-sorgusundan"])
 def test_INCD78_resetsiz_yeniden_baglantida_BILINEN_kimlik_korunur_UYARI_YOK(sorgudan, caplog):
     """Kablo takılıp çıkarıldı, kart resetlenmedi: kimlik daha önce okunduysa ya da kart sorguyu yanıtladıysa 'okunamadı' DENMEZ."""
-    import headless_core as hcm
-    from utils.stm32_kimlik import Stm32Kimlik, banner_ayristir
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.device.stm32_kimlik import Stm32Kimlik, banner_ayristir
 
     onceki = banner_ayristir(SAHA_BANNER)
     assert isinstance(onceki, Stm32Kimlik)
@@ -278,7 +278,7 @@ def test_KARSIT_B121_banner_gorulen_baglantida_UYARI_YOK_karar_UYUMLU(isci, capl
 
 
 def _el_sikis(kart: _Kart, caplog):
-    from utils import stm32_transport as st
+    from pemf_backend.device import stm32_transport as st
 
     st_mp = pytest.MonkeyPatch()
     st_mp.setattr(st, "VCP_SETTLE_TIME_SEC", 0.0)

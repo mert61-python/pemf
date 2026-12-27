@@ -25,8 +25,8 @@ _ONAY = {"onay": True}
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import auth
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth
 
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
     monkeypatch.setenv("PEMF_API_TOKEN", _SAHTE_TOKEN)
@@ -54,7 +54,7 @@ def ortam(monkeypatch, tmp_path):
 
 def _dene(api, ip: str, **istek):
     from fastapi.testclient import TestClient
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     m.mandalla("manual")
     assert m.mandalli_mi(), "aparat: mandal kurulmadı"

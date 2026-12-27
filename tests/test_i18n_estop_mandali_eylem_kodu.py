@@ -17,7 +17,7 @@ KOK = kok()
 
 
 def _temiz():
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     estop_mandali.sifirla("test")
     return estop_mandali

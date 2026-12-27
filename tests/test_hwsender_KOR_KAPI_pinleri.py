@@ -25,7 +25,7 @@ from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import (
 
 
 def test_KRITIK_i5F6_yazim_izi_bobin_6_ve_7_RUN_STOP_SAYILMAZ(tmp_path):
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     with _aparat(tmp_path / "m3") as (core, hc, d, api):
         for bobin in (6, 7):

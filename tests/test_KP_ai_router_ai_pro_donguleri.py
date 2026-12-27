@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/ai_router.py · sözleşmeler: AI Pro HAZIRLIK önizleme döngüsü ve SEANS döngüsü (sunucu kamerası).
+"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: AI Pro HAZIRLIK önizleme döngüsü ve SEANS döngüsü (sunucu kamerası).
 
 Döngüler test iş parçacığında EŞZAMANLI koşturulur (iş parçacığı açılmaz); kamera sahte (`cv2.VideoCapture`, gerçek kamera
 AÇILMAZ), `ai_router.time` modül-yerel sahte (uyku kaydedilir, gerçek bekleme YOK), sağlayıcı yükleme / lokalizasyon / doz
@@ -19,7 +19,7 @@ import time
 
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import (
@@ -37,8 +37,8 @@ def test_hazirlik_kare_OKUNAMAZSA_bekler_lokalizasyon_HATASI_onbellegi_gecersiz_
     monkeypatch,
 ):
     """Kare 1 okunamaz → uyku 0,3; kare 2 lokalizasyon hatası → localized=False; önizleme yayını hata → yutulur; kamera bırakılır."""
-    from servers import ai_pro_hedef
-    from servers import api_server as api
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import api_server as api
 
     def _bitir():
         air._ai_hazirlik_active = False
@@ -75,13 +75,13 @@ def test_hazirlik_kare_OKUNAMAZSA_bekler_lokalizasyon_HATASI_onbellegi_gecersiz_
 
 
 def test_hazirlik_api_server_ICE_AKTARILAMAZSA_onizleme_yayini_ATLANIR_dongu_surer(monkeypatch):
-    """KP-2 A4 (Y242 — eski etiketsiz pragma kaldırıldı, kol test edilebilir): `servers.api_server` içe aktarılamıyor (izole koşu:
+    """KP-2 A4 (Y242 — eski etiketsiz pragma kaldırıldı, kol test edilebilir): `pemf_backend.api.api_server` içe aktarılamıyor (izole koşu:
     `sys.modules` girdisi None → ModuleNotFoundError) → yayıncı yok sayılır, döngü kareyi okur ve lokalize eder, uyku 0,05;
     `api_server._ws_broadcast_sync` ÇAĞRILMAZ; kamera bırakılır, bayrak iner."""
     import sys
 
-    from servers import ai_pro_hedef
-    from servers import api_server as api
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import api_server as api
 
     def _bitir():
         air._ai_hazirlik_active = False
@@ -95,7 +95,7 @@ def test_hazirlik_api_server_ICE_AKTARILAMAZSA_onizleme_yayini_ATLANIR_dongu_sur
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "localize", lambda self, kare, oid: lokalize.append(oid) or None)
     yayin = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m: yayin.append(m))
-    monkeypatch.setitem(sys.modules, "servers.api_server", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.api.api_server", None)
     monkeypatch.setattr(air, "_localize_organ", _GERCEK_LOKALIZE)
     monkeypatch.setattr(air, "_ai_organ_cache", {**air._ai_organ_cache, "localized": True, "organ_id": -1, "at": 0.0})
     monkeypatch.setattr(air, "_ai_hazirlik_active", True)
@@ -129,7 +129,7 @@ def ns(monkeypatch, tmp_path):
 def test_seans_kabin_kamerasi_SECILMEDIYSE_kamera_ACILMAZ_bayrak_iner_seans_PASIF(ns, monkeypatch):
     """PEMF_KABIN_KAMERASI yok + ayar dosyası yok → KameraSecilmedi: VideoCapture çağrılmaz, `_ai_loop_active` False, kendi
     seansı (onay test-onay) pasif."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
@@ -166,9 +166,9 @@ def test_seans_dongusu_KAYIP_STOP_SURUS_YAYIN_ve_DONGU_SONU_hatalara_dayanikli(n
     """Tur 1 kare yok (uyku 0,5) · tur 2-4 lokalizasyon hatası (önbellek geçersiz; 3. kayıpta kayıp nesli artırılamasa da
     1-7'ye STOP) · tur 5 hedef (organ 2) bulundu → 7 bobin sürülür, 1200×1000 overlay yayın karesi 960×800 · her WS yayını hata
     verir (döngü sürer) · sonda stop_all / ESP STOP / E bağlamı temizliği hata verse de seans pasif, temizlik [] ile denendi."""
-    from servers import ai_pro_hedef
-    from servers import efield_live as ef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.field import efield_live as ef
 
     hw = _DonguDonanimi()
     monkeypatch.setattr(ns.api.state, "hardware", hw)
@@ -262,8 +262,8 @@ def test_seans_dongusu_KAYIP_STOP_SURUS_YAYIN_ve_DONGU_SONU_hatalara_dayanikli(n
 def test_seans_durumu_OKUNAMAZSA_dongu_ve_kapanis_COKMEZ_bayrak_iner_kamera_birakilir(ns, monkeypatch):
     """`_active_session` okunamaz: tur başı seans denetimi hatası yutulur (kare yok → uyku 0,5), döngü bayrağı inince kapanış
     seans adımında hata verir → yutulur; STM stop_all yine denenir, kamera bırakılır, bayrak iner."""
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     hw = _DonguDonanimi()
     monkeypatch.setattr(ns.api.state, "hardware", hw)

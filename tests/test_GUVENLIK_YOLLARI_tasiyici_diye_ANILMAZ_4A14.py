@@ -19,7 +19,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 _GECMIS_ANLATAN = {
-    "apps/backend/servers/jeton.py",
+    "backend/server/src/pemf_backend/security/jeton.py",
     "docs/JETON-SISTEMI.md",
     "docs/acik-isler-2026-09-12.md",  # tarihli anlık görüntü (4-A açık #9)
     "tests/test_jeton_bakiye_gorunurlugu.py",
@@ -48,9 +48,9 @@ def test_KRITIK_kaldirilan_GUVENLIK_YOLLARI_baska_dosyada_TASIYICI_diye_anilmaz(
     fazla = sorted(_gecen_dosyalar() - _GECMIS_ANLATAN)
     assert not fazla, (
         f"kaldırılan `GUVENLIK_YOLLARI` şu dosyalarda hâlâ anılıyor: {fazla} — tedavi/E-stop serbestliğinin taşıyıcısı "
-        "`servers/jeton.py::_islem_turu` + `_SERBEST_AI_UCLARI` (D4.11)"
+        "`security/jeton.py::_islem_turu` + `_SERBEST_AI_UCLARI` (D4.11)"
     )
 
 
 def test_KARSIT_olcucu_KOR_degil_jeton_py_gecmis_notu_bulunur():
-    assert "apps/backend/servers/jeton.py" in _gecen_dosyalar()
+    assert "backend/server/src/pemf_backend/security/jeton.py" in _gecen_dosyalar()

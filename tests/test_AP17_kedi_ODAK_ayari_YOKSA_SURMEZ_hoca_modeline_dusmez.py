@@ -13,7 +13,7 @@ import pytest
 
 @pytest.fixture
 def hoca(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     cagri: list[str] = []
     assert not hasattr(air, "_predict_and_drive_gpu") and not hasattr(air, "_predict_and_drive_cpu"), (
@@ -25,8 +25,8 @@ def hoca(monkeypatch):
 @pytest.mark.parametrize("gpu_servisi", [True, False])
 def test_KRITIK_kedi_ODAK_ayari_YOKSA_sifir_doz_ve_hoca_modeli_CAGRILMAZ(monkeypatch, hoca, gpu_servisi):
     """MUTASYON: `predict`te ODAK'sız kolu eski delegasyona (`_predict_and_drive_gpu` / `_cpu`) geri çevirin → KIRMIZI."""
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: gpu_servisi)
     sag = hedef.KediSaglayici()
@@ -41,8 +41,8 @@ def test_KRITIK_dozu_ODAK_olmayan_muhur_ODAK_sayilmaz_SURMEZ(monkeypatch, hoca):
     """Eski / ODAK'sız mühür (`odak` yok ya da `doz_mT` yok) → ayar temizlenir → döngünün zarfı (`_predict_and_drive`) sıfır döner
     (döngü sıfırı "doz yok" sayar, bobin sürülmez). MUTASYON: `odak_ayarla`da `doz_mT is None` denetimini kaldırın ya da kedi
     `predict`ini hoca yoluna çevirin → KIRMIZI."""
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     sag = hedef.KediSaglayici()
@@ -56,7 +56,7 @@ def test_KRITIK_dozu_ODAK_olmayan_muhur_ODAK_sayilmaz_SURMEZ(monkeypatch, hoca):
 
 def test_ODAK_ayari_VARSA_surus_ODAKtan_hoca_yine_CAGRILMAZ(monkeypatch, hoca):
     """Karşıt kanıt: ayar varsa sürüş ODAK planından (sıfırlama her şeyi kapatmadı)."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     plan = {"engel": None, "duty": [0.1, 0.2, 0.0, 0.0, 0.3, 0.0, 0.25], "faz": [0.0, 36.0, 0.0, 0.0, 180.0, 0.0, 18.0]}
     monkeypatch.setattr(hedef, "odak_plani", lambda *a, **k: dict(plan))

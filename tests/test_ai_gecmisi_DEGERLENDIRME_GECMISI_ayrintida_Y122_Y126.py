@@ -28,9 +28,9 @@ FIKSTUR_DIZIN = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "_
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -117,7 +117,7 @@ def test_KARSIT_olmayan_kayit_404(o):
 
 def test_KRITIK_Y122_PDF_ogeleri_onceki_degerlendirmeleri_ICERMEZ(o):
     """Y122: geçmiş PDF raporuna GİRMEZ — ayrıntı ucunun (metinli) kaydıyla PDF ögeleri kurulsa bile."""
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     aid = _iki_degerlendirmeli_kayit(o, beyan="tek@klinik.com")
     kayit = o.lan.get(f"/api/ai/log/{aid}").json()["data"]

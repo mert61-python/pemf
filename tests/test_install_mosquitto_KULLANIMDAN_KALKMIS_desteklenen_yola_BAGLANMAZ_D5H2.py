@@ -137,7 +137,7 @@ def test_KRITIK_kurucu_launcher_backend_ve_CI_KULLANIMDAN_KALKMIS_betigi_CAGIRMA
         (KOK / "launcher" / "core" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "windows", ("*.nsi", "*.nsh")),
-        (KOK / "apps" / "backend", ("*.py",)),
+        (KOK / "backend" / "server" / "src" / "pemf_backend", ("*.py",)),
         (KOK / ".github" / "workflows", ("*.yml", "*.yaml")),
     ]
     dosyalar = sorted(

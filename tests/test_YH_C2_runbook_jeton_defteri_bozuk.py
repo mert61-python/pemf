@@ -12,7 +12,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 RUNBOOK = KOK / "docs" / "RUNBOOK.md"
-JETON = KOK / "apps" / "backend" / "servers" / "jeton.py"
+JETON = KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "jeton.py"
 
 
 def _karantina_adi() -> str:

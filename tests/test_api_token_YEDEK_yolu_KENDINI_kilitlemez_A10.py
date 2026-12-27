@@ -33,8 +33,7 @@ def _yukseltilmis_mi() -> bool:
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from servers import auth
-    from utils import secrets_manager
+    from pemf_backend.security import auth, secrets_manager
 
     if _yukseltilmis_mi():
         pytest.skip("süreç YÜKSELTİLMİŞ — Administrators ACE okumaya izin verir, kendini kilitleme ölçülemez")

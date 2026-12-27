@@ -2,7 +2,7 @@
 /**
  * CANLI E-ALANI BARI (2026-08-06)
  *
- * Tedavi sürerken elektrik alanını gerçek zamanlı gösterir. Değer backend'de 2 Hz'de yazılır (`servers/efield_live.py`):
+ * Tedavi sürerken elektrik alanını gerçek zamanlı gösterir. Değer backend'de 2 Hz'de yazılır (`field/efield_live.py`):
  * ODAK seansında sürülen planın CST E'si (`kaynak: "cst"`). Y369: eski vekil model yolu (hocanın EM doz modeli + eğitim
  * aralığı etiketleri) silindi — ODAK değeri yoksa backend E göndermez (uydurma katsayıyla türetilmiş sayı YOK).
  *

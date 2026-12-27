@@ -20,7 +20,7 @@ from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import (  # noqa: F401  ayn�
 
 
 def _kosular(o, sid):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     # OYZ4: kayıt sürüş yolunda DEĞİL — FIFO kayıt işçisinde, beklenmeden açılır; okumadan önce işçi boşaltılır.
     assert dongu_disi_yazim.bosalt(30), "kayıt işçisi 30 sn'de boşalmadı"
@@ -32,7 +32,7 @@ def _kosular(o, sid):
 
 
 def test_KRITIK_T10_AI_Pro_suruste_BOBIN_CALISMA_KAYDI_acilir_turda_YINELENMEZ_kapanista_KAPANIR(o):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _hazirlik(o)
     pid = _oner(o, doz_mT=0.4).json()["proposalId"]
@@ -55,7 +55,8 @@ def test_KRITIK_T10_AI_Pro_suruste_BOBIN_CALISMA_KAYDI_acilir_turda_YINELENMEZ_k
 
 
 def test_T10_kayit_HATASI_surusu_DURDURMAZ(o, monkeypatch):
-    from servers import ai_approval, coil_run_tracker
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.session import coil_run_tracker
 
     def patla(*a, **k):
         raise RuntimeError("DB yok")

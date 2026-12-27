@@ -22,9 +22,9 @@ TEK = "tek@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -64,7 +64,7 @@ def _kayit_ve_iz(o, aid):
 
 def test_KRITIK_kilit_YARISINDA_iz_KAYITLA_ayni_hekimi_tasir(o, monkeypatch):
     """MUTASYON: başarı izini kimliği yeniden çözen `kimlikli_yaz` ile yazmak (bugünkü hâl) → KIRMIZI."""
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     j = _jeton(o, AYSE)
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")

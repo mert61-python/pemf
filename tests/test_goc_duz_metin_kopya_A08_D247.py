@@ -45,8 +45,8 @@ def ortam(tmp_path, monkeypatch):
     """Düz-metin DB + at-rest anahtarı; ACL kilidi kaydedilir (keep_current_user görülsün). Sürecin hesabını KORUYAN
     kilit GERÇEK uygulanır; hesabı DIŞARIDA bırakan kilit (emanet) tmp'de silinemez artık bırakacağı için yalnız
     kaydedilir (başarılı sayılır)."""
-    from database import sqlcipher_util as su
-    from utils import file_acl
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.security import file_acl
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -85,7 +85,7 @@ def _duz_metin_kopyalar(app: Path) -> list:
 def test_KRITIK_kalici_okuyucu_KILIDINDE_goc_duz_metin_KOPYA_yazmadan_DURUR(baglayici, ortam, caplog):
     """A-08(b): canlı DB'de gerçek okuyucu bağlantısı açıkken göç iptal olur ama `.plain.bak`a KOPYA bırakmaz; canlı DB
     yerinde ve düz-metin (karantina yok). MUTASYON: göç taşımasında `copy2` geri dönüşünü geri açmak → KIRMIZI."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app, db, _ = ortam
     okuyucu = sqlite3.connect(str(db))
@@ -106,7 +106,7 @@ def test_KRITIK_kalan_duz_metin_kopya_ADIYLA_loglanir_KORUMAYA_alinir_kapatildi_
     """A-08(a): önceki bir sürümün kilitli göçünden kalmış tam düz-metin `.plain.bak` diskte. Başarılı göç onu silmez
     (kenara alır), ama ADIYLA loglar, ACL ile KORUR ve "PII riski kapatıldı" DEMEZ.
     MUTASYON: kalan kopyaları korumayı/loglamayı kaldırmak ya da "kapatıldı"yı koşulsuz yazmak → KIRMIZI."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app, db, kilitler = ortam
     (app / "patients.db.plain.bak").write_bytes(db.read_bytes())  # eski sürümün copy2 artığı (tam düz-metin)
@@ -135,7 +135,7 @@ def test_KRITIK_emanet_kipinde_ONCEKI_kopya_da_ADIYLA_loglanir_KORUNUR(baglayici
     """Emanet kipinde (PEMF_KEEP_PLAIN_BACKUP=1) bu turun yedeği bilinçli saklanır; ÖNCEKİ turlardan kalan düz-metin
     kopya da SİLİNMEZ, adıyla loglanır ve korunur. Bu kipte özet satırı yoktur — adı YALNIZ kalan-kopya koruması söyler.
     MUTASYON: kalan kopyanın tek tek loglanmasını kaldırmak → KIRMIZI (varsayılan kipte özet satırı maskelerdi)."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app, db, kilitler = ortam
     monkeypatch.setenv("PEMF_KEEP_PLAIN_BACKUP", "1")
@@ -153,7 +153,7 @@ def test_KRITIK_emanet_kipinde_ONCEKI_kopya_da_ADIYLA_loglanir_KORUNUR(baglayici
 
 
 def test_KARSIT_kalan_kopya_YOKSA_kapatildi_DOGRU_soylenir(baglayici, ortam, caplog):
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app, db, _ = ortam
     with caplog.at_level(logging.WARNING):
@@ -167,7 +167,7 @@ def test_KARSIT_kalan_kopya_YOKSA_kapatildi_DOGRU_soylenir(baglayici, ortam, cap
 def test_KRITIK_plan_kapisi_kilitli_goc_sonra_basarili_goc_DISKTE_duz_metin_KOPYA_kalmaz(baglayici, ortam, caplog):
     """Plan kapısı: kalıcı okuyucu altında göç düşer, okuyucu kapanır, ikinci göç GERÇEK `migrate_to_encrypted_if_needed`
     ile başarılı olur. Eskiden 'SQLite format 3' başlıklı `*.plain.bak*` kalıyor ve günlük 'kapatıldı' diyordu."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     app, db, _ = ortam
     okuyucu = sqlite3.connect(str(db))
@@ -188,8 +188,8 @@ def test_KRITIK_plan_kapisi_kilitli_goc_sonra_basarili_goc_DISKTE_duz_metin_KOPY
 def test_KRITIK_acilista_KENARA_alinmis_duz_metin_kopyalar_da_KORUNUR(tmp_path, monkeypatch):
     """Açılış ACL sertleştirmesi yalnız `*.plain.bak`ı kilitliyordu; kenara alınmış `*.plain.bak.<zaman>` kopyaları
     (aynı tam düz-metin PII) korumasız kalıyordu. MUTASYON: deseni yeniden `*.plain.bak` yapmak → KIRMIZI."""
-    import backend_service as bs
-    from utils import file_acl
+    import pemf_backend.backend_service as bs
+    from pemf_backend.security import file_acl
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -209,8 +209,8 @@ def test_KRITIK_A241_acilista_CIPLAK_plain_bak_da_KORUNUR(tmp_path, monkeypatch)
     """2-A inceleme A2-4.1: D2.47 açılış desenini `*.plain.bak*`a genişletti; yukarıdaki kol yalnız kenara alınmış kopyayı
     ölçüyor. Deseni `*.plain.bak.*`a (nokta zorunlu) daraltan mutant 58 kapıda YEŞİLDİ (ölçüldü) → ÇIPLAK `<db>.plain.bak`
     (emanet kipi / eski sürümlerin ACL'siz yazdığı yedek — op-doğrulama #8'in asıl konusu) açılışta KORUMASIZ kalır."""
-    import backend_service as bs
-    from utils import file_acl
+    import pemf_backend.backend_service as bs
+    from pemf_backend.security import file_acl
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

@@ -223,7 +223,7 @@ def _fw_oto_varsayilan(monkeypatch) -> tuple[str, str]:
     `os.environ.get(..., "<varsayılan>")` AST'si okunurdu — varsayılan artık ortama bağlı (sabit kopya DEĞİL; karar değişirse belge de)."""
     import sys
 
-    from servers import firmware_manager as fm
+    from pemf_backend.update import firmware_manager as fm
 
     monkeypatch.delenv(fm.BAYRAK, raising=False)
     monkeypatch.setattr(sys, "frozen", True, raising=False)

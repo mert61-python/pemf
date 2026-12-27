@@ -39,7 +39,7 @@ from pemf_testkit.stlink_sahte import liste as stlink_liste  # T-b: sahte yakıc
 
 KOK = kok()
 
-from utils import stm_yakma as sy  # noqa: E402
+from pemf_backend.update import stm_yakma as sy  # noqa: E402
 
 
 @pytest.fixture()

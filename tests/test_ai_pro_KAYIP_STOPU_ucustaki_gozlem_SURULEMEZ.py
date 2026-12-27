@@ -189,7 +189,7 @@ class _SahteKamera:
 
 
 def _dongu_ortami(monkeypatch, tmp_path, durum, tahmin):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
 

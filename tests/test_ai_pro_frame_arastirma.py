@@ -41,9 +41,9 @@ def _jpg(boyut: int = 32) -> bytes:
 
 @pytest.fixture()
 def env(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     izler = {"lokalize": [], "predict": []}
 
@@ -192,7 +192,7 @@ def test_KRITIK_seans_YOKKEN_arastirma_karesi_de_bobin_SURMEZ(env):
     """Audit P0: süre-watchdog kapsamı dışındaki hiçbir kare bobin sürmez (model fark etmez)."""
     air, client, seans, izler, kedi_izi, surus = env
     seans("sahte", "telefon-1")
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     with apis._session_lock:
         apis._active_session.update({"is_active": False})
@@ -209,7 +209,7 @@ def test_KRITIK_ESKI_APK_modelsiz_kare_KEDI_hattinda_kalir(env):
     Kare ucu modeli gövdeden okumaz; aktif model kedi olduğunda araştırma sağlayıcısı hiç
     çağrılmaz. MUTASYON: `_aktif_saglayici()` varsayılanını araştırma modeline çevirin → KIRMIZI."""
     air, client, seans, izler, kedi_izi, surus = env
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     seans(hedef.VARSAYILAN_MODEL, "telefon-1")
 

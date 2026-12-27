@@ -44,7 +44,7 @@ _PF = KOK / "frontend" / "ui" / "src"
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -53,7 +53,7 @@ def istemci():
 @pytest.fixture(autouse=True)
 def temiz_red_durumu():
     """Her test TEMİZ başlasın: red sayacı süreç-genelidir, testler arası sızar."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     live_state.stm_komut_kabulu_bildir()
     yield
@@ -79,8 +79,9 @@ def izole_db(tmp_path, monkeypatch):
     için kapı YEŞİL kalıyordu. Asıl zarar DB'ye SATIR YAZILMASIDIR (geçmiş/PDF/KPI onu
     gerçek doz sanar), dolayısıyla kapı DB satırını saymalı.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server, coil_run_tracker
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     kok = tmp_path / "izole_gecmis"
     kok.mkdir(parents=True, exist_ok=True)
@@ -133,7 +134,8 @@ def test_KRITIK_hicbir_bobin_kabul_etmezse_seans_BASLAMAZ(istemci, monkeypatch, 
     """MUTASYON: `if stm_coils and not _stm_kabul and not esp_coils:` kapısını sil → KIRMIZI
     (200 "started" döner; sahibin bildirdiği arızanın ta kendisi).
     """
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     sahte = SahteDonanim(kabul=False)
     monkeypatch.setattr(api_server.state, "hardware", sahte)
@@ -168,7 +170,7 @@ def test_KRITIK_reddedilen_seans_AKTIF_KALMAZ(istemci, monkeypatch, seans_kapat)
 
     MUTASYON: `_seansi_geri_al(...)` çağrısını sil → KIRMIZI.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server.state, "hardware", SahteDonanim(kabul=False))
     _seans_baslat(istemci)
@@ -192,7 +194,7 @@ def test_KRITIK_reddedilen_bobin_icin_DB_kosu_satiri_YAZILMAZ(istemci, monkeypat
     MUTASYON: `_start_stm_coils` içinde `_begin_coil_run`i `if kabul` dalının DIŞINA al
     → KIRMIZI (reddedilen bobinler için satır yazılır).
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server.state, "hardware", SahteDonanim(kabul=False))
     _seans_baslat(istemci)
@@ -208,8 +210,8 @@ def test_KRITIK_reddedilen_seans_DBde_TAMAMLANDI_degil(istemci, monkeypatch, sea
 
     MUTASYON: `_finalize_session_db`teki `donanim-reddi` dalını sil → KIRMIZI ("completed").
     """
-    from database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
 
     monkeypatch.setattr(api_server.state, "hardware", SahteDonanim(kabul=False))
     _seans_baslat(istemci)
@@ -226,7 +228,7 @@ def test_KABUL_edilen_bobinle_seans_NORMAL_baslar(istemci, monkeypatch, seans_ka
     """⚠️ KARŞIT KANIT: kapı, sağlam donanımda seansı ENGELLEMEMELİ. Aşırı-kapılama,
     düzelttiğimiz arızanın tersi ama aynı ölçüde zararlıdır (tedavi hiç yapılamaz).
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server.state, "hardware", SahteDonanim(kabul=True))
     y = _seans_baslat(istemci)
@@ -244,7 +246,8 @@ def test_KRITIK_sistematik_red_seans_baslatmayi_ENGELLER(istemci, monkeypatch, s
     MUTASYON: `/session/start`taki `live_state.stm_komutlari_reddediyor()` kapısını sil →
     KIRMIZI (sahte donanım "kabul" dediği için seans 200 döner).
     """
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     monkeypatch.setattr(api_server.state, "hardware", SahteDonanim(kabul=True))
     for _ in range(live_state.STM_RED_ESIGI):
@@ -262,7 +265,8 @@ def test_KRITIK_TEK_nack_seansi_engellemez(istemci, monkeypatch, seans_kapat):
 
     MUTASYON: `STM_RED_ESIGI`yi 1 yap → KIRMIZI.
     """
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     monkeypatch.setattr(api_server.state, "hardware", SahteDonanim(kabul=True))
     live_state.stm_komut_reddi_bildir("STM_NACK: CRC")
@@ -277,7 +281,7 @@ def test_KRITIK_red_esigi_SABIT_UC_NACKte_pinli():
     Burada GERÇEK `stm_komut_reddi_bildir`e SABİT sayıda NACK basılır; eşik kaynaktan OKUNMAZ.
 
     MUTASYON: `STM_RED_ESIGI` 3 → 1000 / 4 / 2 → KIRMIZI (alt sınır 1 ayrıca `TEK_nack` karşıtında)."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     ilk_iki = [live_state.stm_komut_reddi_bildir("STM_NACK: CRC") for _ in range(2)]
     assert ilk_iki == [False, False], f"2 NACK'te sistematik red kenari olustu: {ilk_iki}"
@@ -294,7 +298,8 @@ def test_KRITIK_KABUL_gelince_red_karari_SIFIRLANIR():
     MUTASYON: `hardware.stm.coil_update` dalındaki `stm_komut_kabulu_bildir()` çağrısını
     sil → KIRMIZI.
     """
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     for _ in range(live_state.STM_RED_ESIGI):
         live_state.stm_komut_reddi_bildir("STM_NACK: CRC")
@@ -312,7 +317,7 @@ def test_KRITIK_red_karari_BAYATLAR():
     """⚠️ Kalıcı kilitlenme olmasın: yeni bilgi gelmezse karar geçerliliğini yitirir."""
     import time as _t
 
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     for _ in range(live_state.STM_RED_ESIGI):
         live_state.stm_komut_reddi_bildir("STM_NACK: CRC")
@@ -336,11 +341,11 @@ def test_KRITIK_reddedilen_seans_gecmise_TAMAMLANDI_yazilmaz():
 
     MUTASYON: `_finalize_session_db`teki `donanim-reddi` dalını sil → KIRMIZI ("completed").
     """
-    from database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
 
     assert SEANS_DURUMU_DONANIM_REDDI != "completed"
-    src = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert 'elif _sebep.startswith("donanim-reddi"):' in src, "donanim-reddi dali kayboldu"
     assert hasattr(api_server, "_seansi_geri_al"), "geri alma yardimcisi kayboldu"
 
@@ -348,8 +353,8 @@ def test_KRITIK_reddedilen_seans_gecmise_TAMAMLANDI_yazilmaz():
 def test_KRITIK_donanim_reddi_durumu_TURKCE_gosterilir():
     """Yeni durum kodu iki etiket haritasında da olmalı; yoksa operatör ham
     "Hardware_rejected" görür (sahibin ilk şikâyetiyle aynı sınıf)."""
-    from database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     assert durum_etiketi(SEANS_DURUMU_DONANIM_REDDI) == "Donanım Reddetti"
 
@@ -360,7 +365,7 @@ def test_KRITIK_NACK_dali_aktif_seansi_DURDURUR():
 
     MUTASYON: `_stm_red_aktif_seansi_durdur(_ham)` çağrısını sil → KIRMIZI.
     """
-    src = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     i_nack = src.index('if event.event_type in {"hardware.stm.error", "hardware.stm.nack"}:')
     govde = src[i_nack : i_nack + 2000]
     assert "_stm_red_aktif_seansi_durdur(" in govde, (
@@ -390,7 +395,8 @@ def test_KRITIK_ESP_kapaliyken_bobin8_KOSU_SATIRI_yazilmaz(istemci, monkeypatch,
     """MUTASYON: `if esp_coils and not live_state.esp_etkin():` kapısını sil → KIRMIZI
     (bobin 8 için hayalet satır yazılır).
     """
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     assert not live_state.esp_etkin(), "onkosul: ESP kapali olmali"
@@ -428,11 +434,11 @@ def test_KRITIK_ESP_ACIKKEN_eski_davranis_KORUNUR(monkeypatch):
 
     MUTASYON: kapıyı `if esp_coils:` yap (bayrağı yok say) → KIRMIZI.
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     assert live_state.esp_etkin(), "bayrak acikken ESP etkin olmali"
-    src = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     assert "if esp_coils and not live_state.esp_etkin():" in src, (
         "ESP kapisi bayraktan BAGIMSIZ hale gelmis -> geri donus tek satirlik olmaktan cikar"
     )

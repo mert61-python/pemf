@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/headless_core.py · sözleşmeler: GERÇEK `_hw_sender_worker` — UDP yayın soketi (SO_BROADCAST kurulumu, ESP'ye
+"""KP-1 · backend/server/src/pemf_backend/headless_core.py · sözleşmeler: GERÇEK `_hw_sender_worker` — UDP yayın soketi (SO_BROADCAST kurulumu, ESP'ye
 gönderim, gönderim hatasında döngünün sürmesi, kapanışta kapatma), kapanışta son seri bağlantının GÖNDERİCİ tarafından kapatılması,
 kapatma hatalarının yutulması (devralınan eski bağlantı, okuyucu, port kaybı, yazım hatası, kapanış), el sıkışma hataları (port
 açılamaz; READY'siz el sıkışmada kimlik görünürlüğü ya da doğrulama özeti işlenemezse bağlantı SÜRER), kuyruk DOLUYKEN NACK yeniden
@@ -24,17 +24,17 @@ import types
 import zlib
 from pathlib import Path
 
-import headless_core as hcm
+import pemf_backend.headless_core as hcm
 import pytest
-from event_bus import EventPriority
-from utils.simple_signal import SimpleSignal
-from utils.stm32_transport import (
+from pemf_backend.common.simple_signal import SimpleSignal
+from pemf_backend.device.stm32_transport import (
     STM_PAKET_BOBIN_SAYISI,
     STM_PAKET_FMT,
     Stm32OpenResult,
     Stm32PortCandidate,
     build_stm32_zero_duty_packet,
 )
+from pemf_backend.event_bus import EventPriority
 
 GUNLUK = "HeadlessCore"
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
@@ -536,8 +536,8 @@ def test_cekirdek_KURULUMU_DB_acilamazsa_Y43_is_parcacigi_baslar_HIZMETLER_isten
     """`HeadlessCore(start_headless_services=True, ensure_mosquitto=False)` iki DB de açılamazken → çekirdek kurulur (DB'siz kısıtlı),
     nedenler kaydedilir, Y43 arka plan iş parçacığı ("db-yeniden-ac", daemon) ÇALIŞIR; hizmetler sırayla `ensure_running=False` ve verilen
     API portuyla başlatılır; `system.core.started` yayınlanır. `quit` → Y43 ve gönderici iş parçacıkları biter, hizmetler durdurulur."""
-    from database import patient_database as _pdb
-    from database import treatment_history_db as _thdb
+    from pemf_backend.database import patient_database as _pdb
+    from pemf_backend.database import treatment_history_db as _thdb
 
     monkeypatch.setattr(_pdb, "_acilis_kilidi", dict(_pdb._acilis_kilidi))
     monkeypatch.setattr(_thdb, "_acilis_kilidi", dict(_thdb._acilis_kilidi))

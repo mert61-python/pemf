@@ -18,15 +18,15 @@ class _Cekirdek:
     """`HeadlessCore`un sağlık / liste ucunun okuduğu iki sözlüğü (aynı biçim: ad → metin · ad → (tür, istisna adı))."""
 
     def __init__(self, tur: str):
-        from headless_core import db_acilis_metni
+        from pemf_backend.headless_core import db_acilis_metni
 
         self.db_acilis_hatalari = {"hasta": db_acilis_metni(tur, "hasta", "PermissionError", "tr"), "tedavi": None}
         self.db_acilis_ayrintilari = {"hasta": (tur, "PermissionError")}
 
 
 def _istemci(monkeypatch, tur: str) -> TestClient:
-    from servers import api_server, patient_router
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.api import api_server, patient_router
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     g = patient_router.get_patient_database.__globals__  # ucun KENDİ modülü (bkz. D1S7 aparatı)
     monkeypatch.setitem(g, "_patient_db", None)

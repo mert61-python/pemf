@@ -38,7 +38,7 @@ _UCLAR = {
 
 @pytest.fixture
 def kisitli(tmp_path, monkeypatch):
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     veri = tmp_path / "kisitli" / "PEMF_GUI"
     veri.mkdir(parents=True)
@@ -61,7 +61,7 @@ def kisitli(tmp_path, monkeypatch):
 
 
 def _asili_icacls(monkeypatch, sayac):
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     def _run(args, *a, **k):
         if isinstance(args, (list, tuple)) and args and str(args[0]).lower() == "icacls":

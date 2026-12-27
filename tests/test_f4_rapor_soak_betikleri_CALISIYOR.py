@@ -14,7 +14,7 @@ Bu dosya DAVRANIŞI ölçer:
     okur — geçici `app_data_dir` bunu YALITMAZ.
   · `soak_http_ws._veri_koku()` ALT SÜREÇTE ürünün kullanıcı kökündeki (Windows `%APPDATA%\\PEMF_GUI`,
     Linux `~/.local/share/PEMF_GUI`) sahte .db ile o kökü seçer; iki kökte de .db varken makine kökü
-    kazanır (eskiden `utils.path_utils` sessizce düşüyor, soak yanlış kökün DB büyümesini ölçüyordu).
+    kazanır (eskiden `pemf_backend.common.path_utils` sessizce düşüyor, soak yanlış kökün DB büyümesini ölçüyordu).
 
 ⚠️ Sessiz WAV sessizlik kapısında durur → model YÜKLENMEZ, ağ gerekmez (bkz. betik_alt_sureci).
 """
@@ -125,7 +125,7 @@ def test_KRITIK_xai_IMPORT_hatasi_kayit_kayit_YUTULMAZ(tmp_path, monkeypatch):
 
 def test_KRITIK_xai_pdf_VERI_KOKUNE_dokunmadan_REDDEDILIR(tmp_path, monkeypatch):
     m = betik_modulu("xai_batch_rapor")
-    import utils.pdf_report_generator as pdfmod
+    import pemf_backend.reports.pdf_report_generator as pdfmod
 
     def _yasak(*a, **k):
         raise AssertionError("get_pdf_generator ÇAĞRILDI — veri kökünde tedavi DB'si açılır (İG-9.50)")
@@ -139,7 +139,7 @@ def test_KRITIK_xai_pdf_VERI_KOKUNE_dokunmadan_REDDEDILIR(tmp_path, monkeypatch)
 
 def test_KRITIK_soak_veri_koku_path_utils_YUKLENEMEZSE_SESSIZ_devam_etmez(monkeypatch):
     m = betik_modulu("soak_http_ws")
-    monkeypatch.setitem(sys.modules, "utils.path_utils", None)  # import → ImportError
+    monkeypatch.setitem(sys.modules, "pemf_backend.common.path_utils", None)  # import → ImportError
     with pytest.raises(SystemExit) as e:
         m._veri_koku()
     assert "path_utils" in str(e.value.code), f"hata iletisi ne olduğunu söylemiyor: {e.value.code!r}"
@@ -156,7 +156,7 @@ _SOAK_KOK_KODU = (
     "s = importlib.util.spec_from_file_location('soak_kapi', sys.argv[1])\n"
     "m = importlib.util.module_from_spec(s)\n"
     "s.loader.exec_module(m)\n"
-    "from utils.path_utils import get_app_data_directory\n"
+    "from pemf_backend.common.path_utils import get_app_data_directory\n"
     "k = get_app_data_directory()\n"
     # D0Ö.21 ek-2 (tur 5): sahte kök denetimi YAZIMDAN ÖNCE — ürün yol çözümü ortamı okumayan bir yönteme
     # geçerse sahte .db GERÇEK kullanıcı kökünde yazılıp ancak sonra kırmızıya düşülürdü.

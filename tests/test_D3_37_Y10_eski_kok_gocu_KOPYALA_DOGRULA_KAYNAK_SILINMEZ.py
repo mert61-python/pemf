@@ -31,7 +31,7 @@ def _sha(p: Path) -> str:
 
 @pytest.fixture
 def kokler(tmp_path, monkeypatch):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     eski_appdata = tmp_path / "systemprofile" / "AppData" / "Roaming"
     eski = eski_appdata / "PEMF_GUI"
@@ -120,8 +120,8 @@ def test_KRITIK_Y10_dogrulanamayan_kopya_YERLESMEZ_DB_ACILMAZ_kaynak_DEGISMEZ(ko
     assert not (yeni / "auth_users.db").exists() and not (yeni / "patients.db").exists(), "doğrulanmamış kopya yerleşti"
     assert not list(yeni.glob("*.goc.part")), "yarım kopya hedefte kaldı"
     assert pu.goc_engeli(yeni / "auth_users.db"), "göç hatası kaydedilmedi (DB açılırsa BOŞ kurulur)"
-    from database.auth_db import AuthDB
-    from database.sqlcipher_util import GocBekliyorHatasi
+    from pemf_backend.database.sqlcipher_util import GocBekliyorHatasi
+    from pemf_backend.security.auth_db import AuthDB
 
     with pytest.raises(GocBekliyorHatasi):
         AuthDB(yeni)
@@ -140,7 +140,7 @@ def test_KARSIT_Y10_ikinci_acilis_ve_hedefte_VAR_olan_DOKUNULMAZ(kokler):
 
 def test_KARSIT_Y10_engel_YOKKEN_DB_kurucusu_normal(kokler):
     pu, _, yeni = kokler
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     assert pu.goc_engeli(yeni / "auth_users.db") is None
     AuthDB(yeni)

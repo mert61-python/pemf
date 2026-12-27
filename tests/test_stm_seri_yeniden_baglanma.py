@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import threading
 
-from headless_core import SeriBaglantiDurumu
+from pemf_backend.headless_core import SeriBaglantiDurumu
 
 
 class _SahteConn:
@@ -201,7 +201,7 @@ def test_KRITIK_GERCEK_HWSender_ESKI_okuyucu_YENI_baglantiyi_DUSUREMEZ(monkeypat
     import time
     import types
 
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     d = types.SimpleNamespace(acilan=[], kapanan=[], stm=[], baglanti=[], kablo_cekildi=False)
     eski_okumada = threading.Event()
@@ -432,7 +432,7 @@ def test_KRITIK_kaybolan_port_KOPUK_sayilir(monkeypatch):
     import sys
     import types
 
-    from utils.stm32_transport import Stm32SerialTransport
+    from pemf_backend.device.stm32_transport import Stm32SerialTransport
 
     class _Port:
         def __init__(self, d):
@@ -462,7 +462,7 @@ def test_KRITIK_numaralandirma_PATLARSA_fail_open(monkeypatch):
     import sys
     import types
 
-    from utils.stm32_transport import Stm32SerialTransport
+    from pemf_backend.device.stm32_transport import Stm32SerialTransport
 
     lp = types.ModuleType("serial.tools.list_ports")
 
@@ -490,7 +490,7 @@ def test_KRITIK_SANAL_portlar_kopuk_SAYILMAZ():
     Onları "kayboldu" saymak simülatör tabanlı testleri ve uzak-seri köprüyü ANINDA
     koparırdı — kapının kendisi bir arıza kaynağı olurdu.
     """
-    from utils.stm32_transport import Stm32SerialTransport
+    from pemf_backend.device.stm32_transport import Stm32SerialTransport
 
     t = Stm32SerialTransport(None)
     for sanal in ("socket://127.0.0.1:5100", "loop://", "rfc2217://host:1234"):
@@ -499,7 +499,7 @@ def test_KRITIK_SANAL_portlar_kopuk_SAYILMAZ():
 
 def test_KRITIK_numaralandirilamazsa_FAIL_OPEN():
     """ "Bilmiyorum"u "koptu" saymak çalışan bağlantıyı boşuna düşürürdü."""
-    from utils.stm32_transport import Stm32SerialTransport
+    from pemf_backend.device.stm32_transport import Stm32SerialTransport
 
     t = Stm32SerialTransport(None)
     assert t.port_hala_var(None) is True, "port adi bilinmiyorken KOPUK denildi"

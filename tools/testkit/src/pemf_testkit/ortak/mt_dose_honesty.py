@@ -64,8 +64,8 @@ def _rapor_ogeleri(
     """Gerçek DB (İKİ seans; ayarlanan değerler `degerler`) → gerçek `generate_session_report` / `generate_patient_report` →
     (tablo hücreleri, paragraf metinleri). Derlenen PDF `_rapor_yolu(...)`nda kalır (TUR 3b parite kolu onu okur)."""
     assert len(degerler) == _SEANS_SAYISI, f"aparat: {len(degerler)} ayarlanan değer ≠ {_SEANS_SAYISI} seans"
-    from utils import ceviri
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)  # ad AYNEN saklansın (maskeleme opt-in)
     uretici = PDFReportGenerator(app_data_dir=tmp_path)  # DB izolasyonu: gerçek kliniğe dokunma

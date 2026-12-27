@@ -22,12 +22,12 @@ HEKIM = "dr.sf211@klinik.vet"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import patient_database as pmod
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import system_router as sr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import patient_database as pmod
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
@@ -58,7 +58,7 @@ def _anonim(o):
 
 def test_KRITIK_onay_GERI_ALININCA_yeni_hasta_ANONIMLESMEZ_ve_iz_kalir(o):
     """MUTASYON: geri alma onayı silmez / iz yazmaz → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     assert o.c.post("/api/settings/retention", json={"anonymize_acknowledge": True}).status_code == 200
     assert _anonim(o)["acknowledged"] is True, "aparat: onay yazılmadı"
@@ -76,7 +76,7 @@ def test_KRITIK_onay_GERI_ALININCA_yeni_hasta_ANONIMLESMEZ_ve_iz_kalir(o):
 
 def test_KRITIK_ekran_SON_TURUN_tarihini_ve_sayisini_gorur(o):
     """MUTASYON: GET `lastRun` döndürmez → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     assert _anonim(o)["lastRun"] is None, "aparat: tur yokken son tur bilgisi olmamalı"
     _hasta(o, "Eski SF211 A")

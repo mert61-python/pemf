@@ -46,7 +46,7 @@ def _tek_tur_watchdog(api, monkeypatch, publish, coil_idx=ESP_BOBIN - 1):
 def test_KRITIK_publish_False_iken_STOP_gonderildi_DENMEZ(monkeypatch, caplog):
     """Broker çökük (probe False): bildirim 'STOP gönderildi' DİYEMEZ; gönderilemediğini
     söylemeli (error) ve log'a düşmeli — bobin fiziksel olarak enerjili olabilir."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     with caplog.at_level("WARNING"):
         bildirimler = _tek_tur_watchdog(api, monkeypatch, lambda t, p: False)
@@ -65,7 +65,7 @@ def test_KRITIK_publish_False_iken_STOP_gonderildi_DENMEZ(monkeypatch, caplog):
 
 def test_KRITIK_publish_istisnasi_da_ayni_durust_yolda(monkeypatch):
     """Publish istisna atarsa da (False'la aynı sınıf) 'STOP gönderildi' denmez."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     def _patla(t, p):
         raise RuntimeError("broker socket error")
@@ -80,7 +80,7 @@ def test_KRITIK_publish_istisnasi_da_ayni_durust_yolda(monkeypatch):
 def test_KARSIT_KANIT_publish_True_iken_mevcut_bildirim_AYNEN(monkeypatch):
     """Başarılı publish'te davranış DEĞİŞMEZ: 'STOP gönderildi' (warning) — alarm yorgunluğu
     üretme; dürüstlük düzeltmesi aşırı-genişleyip başarılı yolu error'a çeviremez."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     bildirimler = _tek_tur_watchdog(api, monkeypatch, lambda t, p: True)
     assert bildirimler, "başarılı yolda bildirim kayboldu (aşırı-düzeltme)"

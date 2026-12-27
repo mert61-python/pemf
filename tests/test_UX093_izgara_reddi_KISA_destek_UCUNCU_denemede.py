@@ -13,8 +13,8 @@ değişmez. Arayüzde [Tekrar dene] UX-045'te (kapı nedeni şeritteyken).
 from __future__ import annotations
 
 import pytest
-from servers import ai_pro_hedef as h
-from servers import ai_router as air
+from pemf_backend.ai import ai_pro_hedef as h
+from pemf_backend.api import ai_router as air
 
 RED = {"pemf_kapisi": {"surulebilir": False, "nedenler": ["few_candidates"]}, "plaka_eslesen": 3, "targets": []}
 GECTI = {"pemf_kapisi": {"surulebilir": True, "nedenler": []}, "targets": []}
@@ -23,7 +23,7 @@ DESTEK = "teknik desteğe bildirin"
 
 @pytest.fixture()
 def dil():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jetonlar = []
 
@@ -101,7 +101,7 @@ def test_KARSIT_ret_GORMEYEN_deneme_sayilmaz_izgara_dogrulaninca_SIFIRLANIR(monk
 def test_yeniden_konumla_ucu_operator_DENEMESI_sayar(monkeypatch, sayac):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from servers.ai_router import ai_router
+    from pemf_backend.api.ai_router import ai_router
 
     sayac["bu_denemede"] = True
     app = FastAPI()

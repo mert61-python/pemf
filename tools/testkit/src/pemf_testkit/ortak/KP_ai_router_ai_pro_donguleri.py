@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 import types
 
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 _GERCEK_LOKALIZE = air._localize_organ
 _GERCEK_TAHMIN = air._predict_and_drive

@@ -30,7 +30,7 @@ def _gozcu_kaydi():
 
 @pytest.mark.operator_sizintisi_beklenir
 def test_C235_1_kol_operator_birakir_ve_tekil_DB_kilitli_kalir():
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     adb = get_auth_db()
     assert adb.enroll_operator(SIZAN, "S", "123456") == (True, None)
@@ -42,8 +42,8 @@ def test_C235_1_kol_operator_birakir_ve_tekil_DB_kilitli_kalir():
 
 
 def test_KRITIK_C235_2_kol_gozcu_KILITLI_DB_de_sizintiyi_KAYDETTI():
-    from database.auth_db import get_auth_db
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
+    from pemf_backend.security.auth_db import get_auth_db
 
     kc = _KILIT.pop("kc", None)
     if kc is not None:
@@ -62,7 +62,7 @@ def test_KRITIK_C235_2_kol_gozcu_KILITLI_DB_de_sizintiyi_KAYDETTI():
 
 
 def test_KARSIT_C235_temiz_test_gozcu_kaydina_GIRMEZ():
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     adb = get_auth_db()
     assert adb.enroll_operator("temiz@c235.test", "T", "123456") == (True, None)

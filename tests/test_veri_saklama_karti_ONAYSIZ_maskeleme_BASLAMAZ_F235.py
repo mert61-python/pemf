@@ -24,10 +24,10 @@ FIKSTUR_DIZINI = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    import database.patient_database as pdbm
-    from database import treatment_history_db as thm
-    from servers import api_server as api
-    from servers import system_router as sr
+    import pemf_backend.database.patient_database as pdbm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import treatment_history_db as thm
 
     for ad in ("PEMF_RETAIN_PII_DAYS", "PEMF_MASK_HISTORY_PII"):
         monkeypatch.delenv(ad, raising=False)
@@ -60,7 +60,7 @@ def _adlar(db):
 
 
 def _bakim_turu(db):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     b = HeadlessDBMaintenance.__new__(HeadlessDBMaintenance)
     b.db = db

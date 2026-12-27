@@ -13,7 +13,7 @@ import base64
 import json
 
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import kok
 from pemf_testkit.ortak.SHP22_BLDK_cihaz_bildirimi_SECILMIS_alt_kume import _cihaz, _zil
@@ -32,7 +32,7 @@ UCLAR = [
 @pytest.fixture
 def istemci(ortam22, monkeypatch):  # noqa: F811
     from fastapi.testclient import TestClient
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     ortam22.devir = {"hata": None}
 

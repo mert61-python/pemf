@@ -10,7 +10,7 @@ Kilitlenen sözleşme:
 """
 
 import pytest
-from servers import efield_live as ef
+from pemf_backend.field import efield_live as ef
 
 
 @pytest.fixture(autouse=True)

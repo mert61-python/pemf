@@ -4,7 +4,7 @@ patoloji geçer.
 
 ÖLÇÜLEN KUSUR (SG S-SG.3 · G5): canlı segmentasyon karelerinin 63'ü sıcak oda ışığında (ten, pembe-bej perde) `stain_ratio` 0,16–0,51
 ile "boyalı patoloji (H&E) gibi" 422 aldı; RGB gürültü (0,29) histopath'ta "grade2 %63" üretti. Gerçek patoloji 0,352–0,882 → eşikle
-ayrılmaz. Düzeltme `utils/image_domain._he_yapisi`: iki boya + doku + bulanıkta korunma (ölçüm tablosu modül yorumunda ve raporda).
+ayrılmaz. Düzeltme `ai/image_domain._he_yapisi`: iki boya + doku + bulanıkta korunma (ölçüm tablosu modül yorumunda ve raporda).
 Sahibin fotoğrafları depoya GİRMEZ: sıcak ışık sahneleri ölçülen dağılımı üreten SENTETİK kurgulardır (pembe-bej perde + kıvrım
 gölgesi + ten + ahşap + sıcak beyaz dengesi + sensör gürültüsü). Gerçek patoloji (`ai_hub/PEMF_AI_Test_Girdileri/08*.jpg`, izlenmez)
 varsa ölçülür; depoda izlenen sentetik H&E (pembe eozin zemin + mor çekirdekler + lif dokusu) mutasyon kapısını her makinede tutar.
@@ -24,7 +24,7 @@ PATOLOJI = ["08a_BobrekPatoloji_grade0.jpg", "08b_BobrekPatoloji_grade2.jpg", "0
 
 
 def _dom():
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     return dom
 

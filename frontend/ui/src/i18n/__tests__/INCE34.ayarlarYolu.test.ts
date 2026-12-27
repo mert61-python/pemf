@@ -51,7 +51,7 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
   // INC-E-38 (4) (Y686, R4a-13 TD-2): destek / kurulum belgeleri de taranır (yalnız Türkçe yazılı).
   it("INC-E-38 (4): destek belgeleri (RUNBOOK, moduller/README) taranır — Ayarlar yolları görülür (yalnız TR)", () => {
     const belge = degerler(dil).filter(([k, v]) => k.startsWith("belge:") && v.includes("Ayarlar →")).map(([k]) => k.replace(/:\d+$/, ""));
-    expect([...new Set(belge)].sort()).toEqual(dil === "tr" ? ["belge:docs/RUNBOOK.md", "belge:moduller/README.md"] : []);
+    expect([...new Set(belge)].sort()).toEqual(dil === "tr" ? ["belge:backend/server/moduller/README.md", "belge:docs/RUNBOOK.md"] : []);
   });
 
   // INC-E-38 (4) ek (Y688, erken inceleme B-G5b-4a XS-1): menüde "Kontrol" adında ekran / sekme YOK (B INC-B-16 / Y644 — gerçek adlar "Seans",

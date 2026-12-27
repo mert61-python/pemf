@@ -23,11 +23,11 @@ _B1, _B2 = sorted(TUM_STM)[:2]
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    import database.treatment_history_db as thdb
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.database.treatment_history_db as thdb
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

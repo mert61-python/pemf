@@ -34,7 +34,7 @@ SINIR_SN = 3.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import auth, operator_tokens
+    from pemf_backend.security import auth, operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -60,7 +60,7 @@ class _Kilit:
     """auth DB'nin kopyası tekile bağlanır ve ikinci bağlantıyla GERÇEKTEN kilitlenir; `birak()` kilidi kaldırır (yol kopyada kalır)."""
 
     def __init__(self, o, m):
-        from database.auth_db import get_auth_db
+        from pemf_backend.security.auth_db import get_auth_db
 
         adb = get_auth_db()
         self.kopya = o.tmp / "kilitli" / "auth_users.db"
@@ -161,7 +161,7 @@ def test_KRITIK_kimlik_DB_KILITLIYKEN_ESZAMANLI_beyanli_istekler_ACIL_DURDUR_ve_
 
 
 def test_KARSIT_kilit_KALKINCA_kimlik_kararlari_kisa_surede_DOGRU_ariza_mandallanmaz(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     _enroll(o)
     with monkeypatch.context() as m:

@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: cihaz TAŞIMA (yedek) hata yolları — `/api/data/export` (tedavi DB'si
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: cihaz TAŞIMA (yedek) hata yolları — `/api/data/export` (tedavi DB'si
 yok → 500; zayıf parola `ExportError` → 400 + ürünün parola gerekçesi; tablo okuması patlarsa 500; round-trip doğrulaması
 tutmazsa 500 ve günlükte tablo/sayılar; zamanlama (`ensure_future`) düşerse kilit BIRAKILIR, sonraki yedek alınır), `_disa_aktar`
 (geri yükleme kilidi arada alındıysa 409), `/api/data/import` (tedavi DB'si yok → 500; zamanlama düşerse kilit bırakılır; cihaz
@@ -32,7 +32,7 @@ JETON = "KP-CIHAZ-JETONU"
 
 
 def _tr(anahtar, **k):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.t(anahtar, dil="tr", **k)
 
@@ -51,8 +51,8 @@ def _istek(app, yontem, yol, govde=None, client=CIHAZ, basliklar=None, hata_yuks
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from servers import api_server as a
-    from servers import auth
+    from pemf_backend.api import api_server as a
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == JETON)
     monkeypatch.setattr(a, "_RL_REMOTE_MAX", 0)
@@ -90,7 +90,7 @@ class _AsyncioVekil:
 
 
 def _paket_b64(paket: dict) -> str:
-    from utils.data_export import encrypt_bundle
+    from pemf_backend.maintenance.data_export import encrypt_bundle
 
     return base64.b64encode(encrypt_bundle(paket, vta.PAROLA)).decode("ascii")
 
@@ -108,7 +108,7 @@ def test_DISA_AKTARMA_tedavi_DB_YOKSA_500_db_hazir_degil(o, monkeypatch):
 
 def test_DISA_AKTARMA_zayif_parola_ExportError_400_urun_gerekcesi(o):
     """Parola politikayı geçmiyor ("abc") → `encrypt_bundle` ExportError → 400, detay ürünün kendi parola gerekçesi."""
-    from utils.data_export import parola_gecerli_mi
+    from pemf_backend.maintenance.data_export import parola_gecerli_mi
 
     vta.doldur(o.tdb, o.hdb, ["Mia"], seans_basi=1)
     gecerli, sebep = parola_gecerli_mi("abc")
@@ -135,7 +135,7 @@ def test_DISA_AKTARMA_tablo_okumasi_PATLARSA_500_genel_hata_gunlukte(o, monkeypa
 def test_DISA_AKTARMA_round_trip_SAYISI_TUTMAZSA_500_ve_tablo_gunlukte(o, monkeypatch, caplog):
     """2 hasta × 2 seans; çözülen paket bir seans EKSİK döner (bozuk şifreli dosya) → 500 `yedek.hata.dogrulanamadi`, günlükte
     "round-trip doğrulaması BAŞARISIZ (treatment_sessions: 3 != 4)"; yanıtta paket YOK."""
-    from utils import data_export as de
+    from pemf_backend.maintenance import data_export as de
 
     vta.doldur(o.tdb, o.hdb, ["Mia", "Pamuk"], seans_basi=2)
     gercek = de.decrypt_bundle
@@ -281,7 +281,7 @@ def test_ICE_AKTARMA_LAN_hizli_doluluk_KILITLE_duserse_TAM_yol_403_ve_red_izi(o,
 def test_ICE_AKTARMA_v1_yedeginde_hasta_kartlari_PATIENTS_anahtarindan(o, monkeypatch):
     """v1 yedeği (`bundle_version` 1, `patient_db` YOK, hasta kartları `patients`ta) boş cihaza → 200, `counts.patient_db` = 2 ve
     kartlar paketteki kimlikleriyle hasta DB'sinde."""
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     vta.doldur(o.tdb, o.hdb, ["Mia", "Pamuk"], seans_basi=0, analiz=False)
     kaynak = vta.disa_aktar(o.a.app, client=CIHAZ)
@@ -309,7 +309,7 @@ def test_ICE_AKTARMA_v1_yedeginde_hasta_kartlari_PATIENTS_anahtarindan(o, monkey
 
 @pytest.fixture
 def masaustu(tmp_path, monkeypatch):
-    from servers import seans_alan_kaydi
+    from pemf_backend.session import seans_alan_kaydi
 
     d = tmp_path / "masaustu"
     d.mkdir()
@@ -322,7 +322,7 @@ def test_YEDEK_YAZ_gecici_TASINAMAZ_ve_SILINEMEZSE_ozgun_hata_yukselir(masaustu,
     onu ezmez); hedef dosya OLUŞMAZ."""
     import os
 
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     gercek_replace, gercek_unlink = os.replace, Path.unlink
 
@@ -348,7 +348,7 @@ def test_YEDEK_YAZ_gecici_TASINAMAZ_ve_SILINEMEZSE_ozgun_hata_yukselir(masaustu,
 def test_YEDEK_YAZ_DOGRULANAMAYAN_hedef_silinemese_de_RuntimeError(masaustu, monkeypatch):
     """Diskten geri okunan bayt EKSİK (9/10) + bozuk hedef silinemiyor → RuntimeError "… DOĞRULANAMADI (9 / 10 bayt)" (silme
     hatası yutulur; "doğrulandı" denmez)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     gercek_oku, gercek_unlink = Path.read_bytes, Path.unlink
 

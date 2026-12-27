@@ -58,7 +58,7 @@ def test_KRITIK_HATA_metni_kurulum_yolunda_OLMAYAN_adimi_anlatmaz_DEV_D5a():
         assert "PEMF_API_PORT geçersiz:" in metin and "düzeltin" in metin and "8000'e düşer" in metin, metin
     # Tur 2 kolu (mutant b5 — tanım değeri): metnin "8000'e düşer" / "(varsayılan 8000)" iddiası backend'in GERÇEK yedek portuyla
     # (`backend_service._VARSAYILAN_PORT`, `ortam_portu` bozuk değerde bunu döner) aynı.
-    bs = (KOK / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8")
+    bs = (KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
     m = re.search(r"^_VARSAYILAN_PORT = (\d+)$", bs, re.M)
     assert m, "aparat: backend_service._VARSAYILAN_PORT bulunamadı"
     metin = _hata_metni(BETIKLER["install"])

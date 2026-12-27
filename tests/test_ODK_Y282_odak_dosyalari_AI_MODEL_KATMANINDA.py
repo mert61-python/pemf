@@ -54,7 +54,7 @@ def test_KRITIK_Y282_ODAK_dosyalari_DEPODA_IZLENMEZ_ve_ESKI_YERINE_GIREMEZ():
 
 
 def test_KRITIK_Y282_manifestte_ve_BAYT_BIREBIR_yukleyici_AI_MODEL_KATMANINDAN():
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     from ai_hub.odak.alan import model_katmani_yolu
 
@@ -71,8 +71,8 @@ def test_KRITIK_Y282_manifestte_ve_BAYT_BIREBIR_yukleyici_AI_MODEL_KATMANINDAN()
 
 
 def test_KRITIK_Y282_dosya_YOKSA_SURMEZ_engel_modelYok_EYLEM_iki_dilde(monkeypatch):
-    from servers import ai_pro_hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.common import ceviri
 
     from ai_hub.odak import alan, oneri
 

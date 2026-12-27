@@ -191,7 +191,7 @@ BEKLENEN = {"tr": "Durduruldu (plaka kaydı)", "en": "Stopped (plate moved)"}
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -202,8 +202,8 @@ def dil(request):
 
 def _durmus_seans(tmp_path):
     """Ürünün kapanış yazıcıları ile: "Durduruldu" + `durdurma_nedeni` (YS2 a) — gerçek TreatmentHistoryDB (şifresiz tmp)."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     sid = db.start_session(treatment_mode="AI Pro · Petri Kuyu · Kuyu D3", patient_name="Petri 1")
@@ -213,7 +213,7 @@ def _durmus_seans(tmp_path):
 
 
 def test_KRITIK_B1_neden_GECMIS_listesi_ve_DETAY_ayni_satirdan(tmp_path):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     db, sid = _durmus_seans(tmp_path)
     try:
@@ -227,8 +227,8 @@ def test_KRITIK_B1_neden_GECMIS_listesi_ve_DETAY_ayni_satirdan(tmp_path):
 
 def test_KRITIK_B1_CSV_durum_sutunu_NEDENLI_iki_dilde(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
 
     db, sid = _durmus_seans(tmp_path)
     api.app.dependency_overrides[hr.get_db] = lambda: db
@@ -247,7 +247,7 @@ def test_KRITIK_B1_CSV_durum_sutunu_NEDENLI_iki_dilde(tmp_path, monkeypatch):
 
 def test_KRITIK_B1_PDF_durum_satiri_NEDENLI(tmp_path, dil):
     fitz = capraz.paket_yoksa_atla("fitz")
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     db, sid = _durmus_seans(tmp_path)
     try:
@@ -261,7 +261,7 @@ def test_KRITIK_B1_PDF_durum_satiri_NEDENLI(tmp_path, dil):
 
 
 def test_durum_etiketi_BILINMEYEN_ya_da_BOS_neden_EKLENMEZ(dil):
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     yalin = durum_etiketi("stopped")
     assert durum_etiketi("stopped", None) == yalin
@@ -273,7 +273,7 @@ def test_durum_etiketi_BILINMEYEN_ya_da_BOS_neden_EKLENMEZ(dil):
 def test_muhasebe_birim_kollari():
     """Muhasebe: anahtarsız çağrı yok sayılır · bilinmeyen neden hedef kaybına düşer · düzeltilmeyen durum (acil durdurma)
     AYNEN · yinelenen STOP süreyi iki kez saymaz · kayıt sınırı · enerjiliyken kapanış ÖLÇÜLEN süreyi verir."""
-    from servers import ai_pro_surus_muhasebesi as m
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
 
     for f in (m.basla, m.surdu):
         f(None)
@@ -312,8 +312,8 @@ def test_muhasebe_birim_kollari():
 
 def test_sabit_numune_neden_kodu_ENGELSIZ_karede_son_lokalizasyondan(monkeypatch):
     """Kare reddedildiyse (engel yok) kod son lokalizasyonun plaka engelinden: plakaKaydi → plaka kaydı, yoksa plaka doğrulanamadı."""
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "_saglayici_meta", lambda: {})
     monkeypatch.setattr(ai_pro_hedef, "plaka_engel_plani", lambda meta: {"engel": "plakaKaydi"})
@@ -353,8 +353,8 @@ def test_KRITIK_B1_genel_SEANS_DURDUR_ucu_da_ayni_duzeltmeyi_yazar(monkeypatch, 
 
 def test_muhasebe_sid_seans_OKUNAMAZSA_None_doner_dongu_DUSMEZ(monkeypatch):
     """Seans sözlüğü okunamaz (bozuk / yok) → anahtar None: muhasebe yalnız kayıt içindir, döngüyü düşürmez."""
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api, "_active_session", None)
     assert air._muhasebe_sid() is None

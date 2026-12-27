@@ -178,7 +178,7 @@ ACK_BEKLENEN_D = [50, 50, 50, 10, 50, 80, 100]
 
 
 def _hc_paketi(komutlar) -> bytes:
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -248,7 +248,7 @@ def ack_kur():
 
 
 def _parse(satir: str):
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     class _Cekirdek:
         STM_COIL_COUNT = 7
@@ -271,7 +271,7 @@ def test_KARSIT_E_yoksa_ya_da_sayisi_tutmazsa_anahtar_KONMAZ(ack_kur, etkin):
 
 
 def _olay(data: dict) -> None:
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     class _Olay:
         event_type = "hardware.stm.coil_update"
@@ -281,7 +281,7 @@ def _olay(data: dict) -> None:
 
 
 def test_KRITIK_canli_durum_dutyEtkin_yazilir_yoksa_DOKUNULMAZ_STM_kopunca_None():
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     with live_state._live_state_lock:
         eski_bobinler = {k: dict(v) for k, v in live_state._live_state["coils"].items()}

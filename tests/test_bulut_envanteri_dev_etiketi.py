@@ -30,7 +30,7 @@ import pytest
 from pemf_testkit import kok
 
 _KOK = kok()
-_SYNC = _KOK / "apps" / "backend" / "servers" / "sync_worker.py"
+_SYNC = _KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py"
 
 
 @pytest.fixture(autouse=True)
@@ -41,7 +41,7 @@ def _ortam_temiz(monkeypatch):
 
 
 def _ad() -> str:
-    from servers.sync_worker import _cihaz_adi
+    from pemf_backend.network.sync_worker import _cihaz_adi
 
     return _cihaz_adi()
 

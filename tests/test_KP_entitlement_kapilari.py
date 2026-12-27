@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""KP (Y236 · kapsam) — `servers/entitlement.py` abonelik kapıları: Supabase doğrulaması, başlık yedeği, önbellek, araştırma kapısı, AI kuyruğu.
+"""KP (Y236 · kapsam) — `security/entitlement.py` abonelik kapıları: Supabase doğrulaması, başlık yedeği, önbellek, araştırma kapısı, AI kuyruğu.
 
 Bugün `PEMF_TIER_ENFORCED` KAPALI (satış açılmadı) ama kapılar açıldığı gün tıbbi güvenlik iddiaları taşır: tedavi uçları ASLA kuyruğa
 girmez, Supabase kesintisinde ödeyen araştırmacı 402 yemez (fail-open), token yokken başlığa GÜVENİLMEZ (fail-closed, Audit P3), kuyruk
 zaman aşımında izin SIZMAZ (Audit P3). Bu dosyadan önce `_supabase_entitlement`, token yolu ve kuyruğun hiçbiri koşmuyordu (%50).
-Ağa ÇIKILMAZ: `requests.post` ve kasa okuması (`utils.secrets_manager.get_secret`) en alt katta sahte.
+Ağa ÇIKILMAZ: `requests.post` ve kasa okuması (`pemf_backend.security.secrets_manager.get_secret`) en alt katta sahte.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
-from servers import entitlement as en
+from pemf_backend.security import entitlement as en
 
 
 def _istek(baslik=None, yol="/api/ai/analiz", state=True):
@@ -39,8 +39,8 @@ class _Yanit:
 
 @pytest.fixture
 def supabase(monkeypatch):
+    import pemf_backend.security.secrets_manager as sm
     import requests
-    import utils.secrets_manager as sm
 
     cagrilar: list = []
     durum = {
@@ -272,7 +272,7 @@ def test_BOZUK_ortam_degerleri_modulu_OLDURMEZ_varsayilana_duser(monkeypatch):
     spec = importlib.util.spec_from_file_location("kp_entitlement_kopya", Path(en.__file__))
     kopya = importlib.util.module_from_spec(spec)
     # dataclass + ertelenmiş açıklama: `dataclasses` modülü sys.modules'tan arar → kopya YALNIZ bu test boyunca kayıtlı (gerçek
-    # `servers.entitlement` girdisine ve paket özniteliğine dokunulmaz).
+    # `pemf_backend.security.entitlement` girdisine ve paket özniteliğine dokunulmaz).
     monkeypatch.setitem(sys.modules, "kp_entitlement_kopya", kopya)
     spec.loader.exec_module(kopya)
     assert (kopya.AI_QUEUE_CONCURRENCY, kopya.AI_QUEUE_MAX_WAIT, kopya.DEFAULT_TIER) == (1, 30.0, "pro_plus")

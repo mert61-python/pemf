@@ -8,7 +8,7 @@ KURAL: kimlikle çözümleme eşleştirmede telefona verilen SIRRI ister (cihaz 
 özetini tutar) · kod büyük / küçük harf duyarsız TEKİL · kodla ilk eşleştirme AYNEN (yayındaki istemciler adlı parametreyle çağırır)
 · yeni kurulumda `device_id` rastgele (≥ 128 bit), mevcut kimlik DEĞİŞMEZ (Y14). Canlıya YALNIZ LE2 5 (Y333).
 GERÇEK: SQL dosyası metni (Postgres yok — yapı + değişmez), `tools/dev/supabase_sql.py` denetimi (sahte EN ALT: `urlopen`),
-`servers.eslesme` + `/api/auth/exchange` (TestClient), `sync_worker` kayıt yolu (sahte EN ALT: Supabase istemcisi).
+`pemf_backend.security.eslesme` + `/api/auth/exchange` (TestClient), `sync_worker` kayıt yolu (sahte EN ALT: Supabase istemcisi).
 """
 
 from __future__ import annotations
@@ -145,8 +145,9 @@ def test_KRITIK_denetim_KIMLIKSIZ_cozumleme_ve_TEKIL_kod_degismezleri(monkeypatc
 
 def test_KRITIK_takas_ESLESTIRME_SIRRINI_verir_cihaz_bulut_sirri_VERILMEZ(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server, eslesme
-    from utils import secrets_manager as sm
+    from pemf_backend.api import api_server
+    from pemf_backend.security import eslesme
+    from pemf_backend.security import secrets_manager as sm
 
     _g = sm.get_secret
     monkeypatch.setattr(sm, "get_secret", lambda k, *a, **kw: "K7M2Q9XA" if k == "pairing_code" else _g(k, *a, **kw))
@@ -176,7 +177,7 @@ class _Rpc:
 
 
 def _isci(monkeypatch, istemci):
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     w = sw.CloudSyncWorker.__new__(sw.CloudSyncWorker)
     w.client = istemci
@@ -185,8 +186,8 @@ def _isci(monkeypatch, istemci):
 
 
 def test_KRITIK_kayit_SIR_OZETINI_bir_kez_yazar_sirrin_kendisi_buluta_GITMEZ(monkeypatch):
-    from servers import eslesme
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
+    from pemf_backend.security import eslesme
 
     kayit = []
     w = _isci(monkeypatch, _Rpc(kayit))
@@ -219,9 +220,9 @@ def test_KARSIT_SQL_dagitilmadan_sir_ozeti_kaydi_sessizce_bekler(monkeypatch):
 
 
 def test_KRITIK_S2_kod_CAKISMASINDA_cihaz_YENI_kod_uretir(monkeypatch, tmp_path):
-    from servers import sync_worker as sw
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    from pemf_backend.common import path_utils
+    from pemf_backend.network import sync_worker as sw
+    from pemf_backend.security import secrets_manager as sm
 
     eski = path_utils.get_pairing_code()
     assert sm.get_secret("pairing_code") == eski  # sır deposu kodu SAKLADI (takas bu değeri karşılaştırır)
@@ -236,8 +237,8 @@ def test_KRITIK_S2_kod_CAKISMASINDA_cihaz_YENI_kod_uretir(monkeypatch, tmp_path)
 def test_KRITIK_yeni_kurulumda_cihaz_kimligi_RASTGELE_128_bit_mevcut_DEGISMEZ(monkeypatch):
     import uuid
 
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    from pemf_backend.common import path_utils
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setattr(uuid, "getnode", lambda: 0x1A2B3C4D5E6F)
     k = sm._gen_device_id()
@@ -260,7 +261,7 @@ from pemf_testkit.ortak.KP_sync_worker_bulut_senkron import (
 def test_KRITIK_S2_YAYIN_akisinda_kod_cakismasi_cihaz_YENI_kodla_yeniden_yazar(ortam):
     """Gerçek `_publish_device_registry` akışı: bulut tekil dizini 23505 verir → durum `kod_cakismasi`, yeni kod üretilir; sonraki
     kalp atışı YENİ kodla yazar ve sır özetini kaydeder (sahte EN ALT: Supabase istemcisi)."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     from pemf_testkit.ortak import KP_sync_worker_bulut_senkron as kp
 

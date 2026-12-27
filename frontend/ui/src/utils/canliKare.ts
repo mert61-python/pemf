@@ -14,7 +14,7 @@ import i18n from "i18next";
 
 /**
  * TD9 (Y148): canlı kip jetonu DAKİKA BAŞINA. Her canlı kare isteği oturum kimliğini bu başlıkla taşır; backend
- * (`servers/jeton.py`) oturumun ilk karesinden itibaren 60 sn'lik kova başına, yalnız SONUÇ teslim edilen kovada 1 jeton düşer.
+ * (`security/jeton.py`) oturumun ilk karesinden itibaren 60 sn'lik kova başına, yalnız SONUÇ teslim edilen kovada 1 jeton düşer.
  */
 export const CANLI_OTURUM_BASLIGI = "X-PEMF-Canli-Oturum";
 
@@ -52,7 +52,7 @@ export const CANLI_ASGARI_BEKLEME_MS = 250;
 
 export type CanliDurum = { tur: "sonuc" | "bulunamadi" | "red" | "hata"; metin: string };
 
-/** Termal makullik kapısının (`utils/image_domain.TERMAL_UYUMSUZ_MESAJI`) iletisinin değişmez parçası. */
+/** Termal makullik kapısının (`ai/image_domain.TERMAL_UYUMSUZ_MESAJI`) iletisinin değişmez parçası. */
 const TERMAL_UYUMSUZ_IZI = "termal kamera görüntüsüne benzemiyor";
 /** EN ikizi (S-I18N-P1.1): sunucu iletisi İSTEK DİLİNDE gelir → `ai.kapi.termal.uyumsuz` İngilizce değeri bu parçayı içerir (`tests/test_kimlik_db_oneki_iki_dilde_P1.py` kilitler). */
 const TERMAL_UYUMSUZ_IZI_EN = "does not look like a thermal camera image";

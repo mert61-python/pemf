@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) — yardımcı alt süreç altyapısı (`servers/alt_surec.py` + `backend_service --alt-surec`).
+"""GA (istem 53) — yardımcı alt süreç altyapısı (`common/alt_surec.py` + `backend_service --alt-surec`).
 
 SÖZLEŞME:
   - Komut: donmuş EXE'de `PEMF_Backend.exe --alt-surec <ad>` (sahada Python yok), kaynakta `python -X utf8 backend_service.py --alt-surec <ad>`.
@@ -24,13 +24,13 @@ import pytest
 
 
 def test_KRITIK_GA_alt_surec_KOMUT_donmus_ve_kaynak(monkeypatch):
-    from servers import alt_surec
+    from pemf_backend.common import alt_surec
 
     k = alt_surec.komut("canli-alan")
     assert k[:4] == [sys.executable, "-X", "utf8", "-c"] and k[-2:] == ["--alt-surec", "canli-alan"]
     assert os.path.isdir(k[5]) and os.path.isfile(
-        os.path.join(k[5], "servers", "alt_surec.py")
-    )  # apps/backend → sys.path
+        os.path.join(k[5], "pemf_backend", "common", "alt_surec.py")
+    )  # backend/server/src → sys.path
     assert os.path.basename(k[6]) == "backend_service.py" and os.path.isfile(k[6])
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", r"C:\PEMF\PEMF_Backend\PEMF_Backend.exe")
@@ -43,8 +43,9 @@ def test_KRITIK_GA_alt_surec_KOMUT_donmus_ve_kaynak(monkeypatch):
 
 
 def test_KRITIK_GA_alt_surec_DAGITICI_ve_backend_service_ALT_KOMUTU(monkeypatch):
-    import backend_service
-    from servers import alt_surec, canli_alan_hesapci
+    import pemf_backend.backend_service as backend_service
+    from pemf_backend.common import alt_surec
+    from pemf_backend.field import canli_alan_hesapci
 
     gelen = []
     monkeypatch.setattr(canli_alan_hesapci, "main", lambda argv: gelen.append(argv) or 7)
@@ -63,7 +64,7 @@ def test_KRITIK_GA_alt_surec_DAGITICI_ve_backend_service_ALT_KOMUTU(monkeypatch)
 
 
 def test_KRITIK_GA_json_satir_dongusu_BOZUK_ve_HATA_dongu_SURER(monkeypatch):
-    from servers.alt_surec import json_satir_dongusu
+    from pemf_backend.common.alt_surec import json_satir_dongusu
 
     def isle(istek):
         if istek.get("patla"):
@@ -150,7 +151,7 @@ class _SahteSurec:
 
 
 def test_KRITIK_GA_JsonSatirSureci_istek_YANIT_bozuk_yanit_KAPAT():
-    from servers.alt_surec import JsonSatirSureci
+    from pemf_backend.common.alt_surec import JsonSatirSureci
 
     surecler = []
 
@@ -172,7 +173,7 @@ def test_KRITIK_GA_JsonSatirSureci_istek_YANIT_bozuk_yanit_KAPAT():
 
 
 def test_KRITIK_GA_JsonSatirSureci_ZAMAN_ASIMI_oldurur_SONRAKI_yeniden_baslatir():
-    from servers.alt_surec import JsonSatirSureci
+    from pemf_backend.common.alt_surec import JsonSatirSureci
 
     surecler = []
 
@@ -190,7 +191,7 @@ def test_KRITIK_GA_JsonSatirSureci_ZAMAN_ASIMI_oldurur_SONRAKI_yeniden_baslatir(
 
 
 def test_KRITIK_GA_JsonSatirSureci_OLU_surec_ve_YAZMA_hatasi_None():
-    from servers.alt_surec import JsonSatirSureci
+    from pemf_backend.common.alt_surec import JsonSatirSureci
 
     surecler = []
 
@@ -222,7 +223,7 @@ def test_KRITIK_GA_JsonSatirSureci_OLU_surec_ve_YAZMA_hatasi_None():
 
 
 def test_KRITIK_GA_JsonSatirSureci_OLDURULEMEYEN_surec_GUNLUGE(caplog):
-    from servers.alt_surec import JsonSatirSureci
+    from pemf_backend.common.alt_surec import JsonSatirSureci
 
     s = _SahteSurec(lambda i: {"ok": 1}, takil=True, olmez=True)
     j = JsonSatirSureci(["x"], ad="inatci", baslatici=lambda k: s)
@@ -233,8 +234,7 @@ def test_KRITIK_GA_JsonSatirSureci_OLDURULEMEYEN_surec_GUNLUGE(caplog):
 
 
 def test_KRITIK_GA_JsonSatirSureci_VARSAYILAN_baslatici_GIZLI_DUSUK_oncelik(monkeypatch):
-    from servers import alt_surec
-    from utils import gizli_surec
+    from pemf_backend.common import alt_surec, gizli_surec
 
     gelen = {}
 
@@ -262,7 +262,7 @@ def test_KRITIK_GA_JsonSatirSureci_VARSAYILAN_baslatici_GIZLI_DUSUK_oncelik(monk
 
 def test_KRITIK_GA_GERCEK_alt_surec_gidis_donus_KALIBRASYONSUZ(tmp_path, monkeypatch):
     """Kaynak kipinde GERÇEK `python backend_service.py --alt-surec canli-alan`: sunucu açmadan yanıt verir, stdin kapanınca çıkar."""
-    from servers.alt_surec import JsonSatirSureci, komut
+    from pemf_backend.common.alt_surec import JsonSatirSureci, komut
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
     j = JsonSatirSureci(komut("canli-alan"), ad="canli-alan-test")
@@ -282,7 +282,7 @@ def test_KRITIK_GA_GERCEK_alt_surec_gidis_donus_KALIBRASYONSUZ(tmp_path, monkeyp
 def test_KRITIK_GA_JsonSatirSureci_OKUMA_ve_KAPATMA_hatasi_DUSURMEZ():
     import queue
 
-    from servers.alt_surec import JsonSatirSureci
+    from pemf_backend.common.alt_surec import JsonSatirSureci
 
     class _KirikBoru:
         def __iter__(self):

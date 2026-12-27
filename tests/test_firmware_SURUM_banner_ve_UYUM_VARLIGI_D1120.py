@@ -46,8 +46,8 @@ class _Cekirdek:
 
 @pytest.fixture
 def zincir(monkeypatch, tmp_path):
-    import utils.stm_yakma as sy
-    from servers import firmware_manager as fm
+    import pemf_backend.update.stm_yakma as sy
+    from pemf_backend.update import firmware_manager as fm
 
     monkeypatch.setattr(fm, "manifest_oku", lambda timeout=15.0: json.loads(json.dumps(KURALLI)))
     monkeypatch.setattr(fm.um, "get_current_version", lambda: "1.9.51")
@@ -76,9 +76,9 @@ def zincir(monkeypatch, tmp_path):
 
 
 def _kos(monkeypatch, bayrak):
-    import backend_service as bs
-    from servers import firmware_manager as fm
-    from utils import stm32_kimlik
+    import pemf_backend.backend_service as bs
+    from pemf_backend.device import stm32_kimlik
+    from pemf_backend.update import firmware_manager as fm
 
     kimlik = stm32_kimlik.banner_ayristir(saha_banneri())
     assert kimlik is not None and kimlik.surum == f"DDS v{KAYNAK_SURUM}", f"aparat: banner ayrıştırılamadı: {kimlik}"
@@ -92,7 +92,7 @@ def _kos(monkeypatch, bayrak):
 
 def test_KRITIK_banner_surumu_AYRISTIRILIR_karar_FIRMWARE_GUNCELLE_ve_bayrak_1de_YAKAR(zincir, monkeypatch):
     fm, kayit = zincir
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     d = _kos(monkeypatch, "1")
     assert d["eylem"] == su.FIRMWARE_GUNCELLE, (
@@ -107,7 +107,7 @@ def test_KRITIK_banner_surumu_AYRISTIRILIR_karar_FIRMWARE_GUNCELLE_ve_bayrak_1de
 @pytest.mark.parametrize("bayrak", [None, "0", "false"])
 def test_KARSIT_bayrak_1_DEGILSE_karar_olculur_YAKMA_0(zincir, monkeypatch, bayrak):
     fm, kayit = zincir
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     d = _kos(monkeypatch, bayrak)
     assert d["eylem"] == su.FIRMWARE_GUNCELLE, f"aparat: karar ölçülemedi ({d['gerekce']})"
@@ -121,7 +121,7 @@ def test_KARSIT_bayrak_1_DEGILSE_karar_olculur_YAKMA_0(zincir, monkeypatch, bayr
     [("DDS v2.3", "2.3"), ("DDS v2.2", "2.2"), ("DDS v10.12.1", "10.12.1"), ("v2.3-rc1", "2.3"), ("DDS", ""), ("", "")],
 )
 def test_KRITIK_firmware_surumu_SAYIYI_cikarir_bilinmeyende_BOS(ham, beklenen):
-    from utils import stm32_kimlik
+    from pemf_backend.device import stm32_kimlik
 
     assert stm32_kimlik.firmware_surumu(ham) == beklenen
 
@@ -137,7 +137,7 @@ class _Yanit(io.BytesIO):
 
 @pytest.fixture
 def acici(monkeypatch):
-    from servers import firmware_manager as fm
+    from pemf_backend.update import firmware_manager as fm
 
     istekler: list = []
     davranis = {"yanit": None}
@@ -171,7 +171,7 @@ def test_KRITIK_Y17_kurallar_AYRI_varliktan_okunur_exe_latest_json_DEGIL(acici):
 
 def test_KRITIK_Y17_varlik_YAYINLANMAMISSA_404_kural_YOK_hata_DEGIL(acici):
     fm, istekler, davranis = acici
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     davranis["yanit"] = urllib.error.HTTPError(istekler and istekler[-1] or "u", 404, "Not Found", {}, None)
     assert fm.manifest_oku() == {}, "yayınlanmamış varlık (404) 'okunamadı' sınıfına düştü"

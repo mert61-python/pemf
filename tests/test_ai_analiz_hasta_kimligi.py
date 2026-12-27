@@ -38,7 +38,7 @@ _PF = KOK / "frontend" / "ui" / "src"
 
 @pytest.fixture
 def db(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "ai_kimlik"
     kok.mkdir(parents=True, exist_ok=True)
@@ -72,7 +72,7 @@ def test_KRITIK_kimlik_MASKELEMEDEN_etkilenmez(tmp_path, monkeypatch):
 
     MUTASYON: `add_ai_analysis`ta `patient_uuid`yi de `_redact_pii`den geçir → KIRMIZI.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.setenv("PEMF_MASK_HISTORY_PII", "1")
     kok = tmp_path / "maskeli"
@@ -151,7 +151,7 @@ def test_KRITIK_TURKCE_ad_katlamasi_TEK_KAYNAKTAN(db):
 
     MUTASYON: `ai_analiz_kimliklerini_doldur`da `arama_katla(ad)` yerine `ad.lower()` → KIRMIZI.
     """
-    from utils.turkce_metin import arama_katla
+    from pemf_backend.common.turkce_metin import arama_katla
 
     db.add_ai_analysis(module_id="m", patient_name="İpek", result_summary="x")
     sonuc = db.ai_analiz_kimliklerini_doldur({arama_katla("İPEK"): "kedi-I"})
@@ -176,9 +176,9 @@ def test_KRITIK_log_ucu_patient_id_YAZIYOR(tmp_path, monkeypatch):
 
     Sahadaki etki: yeni analizler de kimliksiz kalır, taşıma ileriye dönük ÇALIŞMAZ.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "uc_kimlik"
     kok.mkdir(parents=True, exist_ok=True)
@@ -205,9 +205,9 @@ def test_KRITIK_log_ucu_patient_id_YAZIYOR(tmp_path, monkeypatch):
 def test_KRITIK_patient_id_GONDERMEYEN_eski_istemci_BOZULMAZ(tmp_path, monkeypatch):
     """⚠️ GERİYE UYUMLULUK: kimlik göndermeyen bir istemcide kayıt DÜŞMEMELİ; eskisi gibi
     ada bağlı çalışmalı."""
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "eski_istemci"
     kok.mkdir(parents=True, exist_ok=True)
@@ -278,7 +278,7 @@ def test_KRITIK_A62_kimlikli_hastada_AD_YEDEGI_YOK():
 @pytest.fixture
 def hasta_defteri(tmp_path, monkeypatch):
     """İçinde AYNI ADLI iki hayvan + tekil bir hayvan olan izole hasta defteri."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     kok = tmp_path / "defter"
     kok.mkdir(parents=True, exist_ok=True)
@@ -289,7 +289,7 @@ def hasta_defteri(tmp_path, monkeypatch):
         "boncuk": d.add_patient({"name": "Boncuk", "species": "Kedi"}),
     }
     monkeypatch.setattr(pdb, "get_patient_database", lambda *a, **k: d)
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     monkeypatch.setattr(api, "_ai_kimlik_tasindi", False, raising=False)
     return d, kimlikler
@@ -304,7 +304,7 @@ def test_KRITIK_HARITA_cakisan_adi_ELER(db, hasta_defteri, monkeypatch):
     MUTASYON: `_ai_hasta_kimliklerini_tasi_bir_kez`teki `if len(k) == 1` kısıtını kaldır
     → KIRMIZI (bir hayvanın analizi ÖBÜRÜNÜN kaydına gömülür; geri alınamaz).
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     db.add_ai_analysis(module_id="m", patient_name="Mia", result_summary="belirsiz")
     db.add_ai_analysis(module_id="m", patient_name="Boncuk", result_summary="tekil")
@@ -323,7 +323,7 @@ def test_KRITIK_tasima_TEK_SEFERLIK(db, hasta_defteri):
 
     MUTASYON: `_ai_kimlik_tasindi = True` atamasını sil → KIRMIZI (her POST'ta tüm tabloyu tarar).
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     db.add_ai_analysis(module_id="m", patient_name="Boncuk", result_summary="x")
     ilk = api_server._ai_hasta_kimliklerini_tasi_bir_kez(db)

@@ -47,7 +47,7 @@ def _sifreli_gibi_yaz(yol: Path, kip: str) -> None:
     if kip == "rastgele":
         yol.write_bytes(random.Random(204).randbytes(4096 * 3))
         return
-    from database.sqlcipher_util import import_sqlcipher
+    from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
     sqlcipher = import_sqlcipher()
     if sqlcipher is None:
@@ -61,7 +61,7 @@ def _sifreli_gibi_yaz(yol: Path, kip: str) -> None:
 
 
 def _dogru_anahtarla_hala_acilir(yol: Path) -> None:
-    from database.sqlcipher_util import import_sqlcipher, open_encrypted_conn
+    from pemf_backend.database.sqlcipher_util import import_sqlcipher, open_encrypted_conn
 
     c = open_encrypted_conn(yol, _DOGRU_ANAHTAR, import_sqlcipher())
     try:
@@ -77,7 +77,7 @@ def anahtarsiz(tmp_path, monkeypatch):
     kok.mkdir(parents=True)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.delenv("PEMF_SQLCIPHER_KEY", raising=False)
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
     return kok
@@ -93,7 +93,7 @@ def test_KRITIK_hasta_DB_anahtar_YOKKEN_sifreli_dosyayi_KARANTINAYA_ALMAZ(anahta
     `if not (self.at_rest_encrypted and anahtar_uyusmazligi_mi(e))` → `if not anahtar_uyusmazligi_mi(e)` → KIRMIZI
     (iki kol; sqlcipher3 YOKKEN rastgele kol). Eski plan mutantı (`self._cipher_key and` silinir) koşul değiştiği için
     artık UYGULANAMAZ."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
     db = anahtarsiz / "patients.db"
@@ -116,7 +116,7 @@ def test_KRITIK_hasta_DB_anahtar_YOKKEN_sifreli_dosyayi_KARANTINAYA_ALMAZ(anahta
 def test_KRITIK_tedavi_DB_anahtar_YOKKEN_sifreli_dosyayi_KARANTINAYA_ALMAZ(anahtarsiz, kip):
     """Tedavi ikizi. MUTASYON: `treatment_history_db._init_database` içinde
     `getattr(self, "_cipher_key_cache", None) and` silinir → KIRMIZI."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     db = anahtarsiz / "pemf_treatment_history.db"
     _sifreli_gibi_yaz(db, kip)

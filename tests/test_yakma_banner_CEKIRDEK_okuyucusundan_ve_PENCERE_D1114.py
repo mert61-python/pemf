@@ -50,7 +50,7 @@ ESKI_GERI = "-> STM_READY: 2.3.0 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for
 def test_KRITIK_CLI_port_ACILAMAZSA_PORT_MESGUL_hic_gorulmedi_DEGIL(monkeypatch, tmp_path):
     import serial
 
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = tmp_path / "pemf.bin"
     ikili.write_bytes(b"YENI" * 64)
     kos: list[list[str]] = []
@@ -87,8 +87,8 @@ def test_KRITIK_CLI_port_ACILAMAZSA_PORT_MESGUL_hic_gorulmedi_DEGIL(monkeypatch,
 # (2)+(3) Backend'in kendi yakması — çekirdek okuyucusu + pencere
 # ──────────────────────────────────────────────────────────────────────────
 def _cekirdek(bus):
-    import headless_core as hcm
-    from utils.simple_signal import SimpleSignal
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.common.simple_signal import SimpleSignal
 
     core = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     core.logger = logging.getLogger("test-d1114")
@@ -105,17 +105,17 @@ def _cekirdek(bus):
 
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
-    import backend_service as bs
-    import event_bus as eb
+    import pemf_backend.backend_service as bs
+    import pemf_backend.event_bus as eb
     import serial
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
-    fm = importlib.import_module("servers.firmware_manager")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(fm)
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m: None)
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda *a, **k: None)
     monkeypatch.setattr(api, "_push_notification", lambda *a, **k: None)
@@ -279,7 +279,7 @@ def test_KRITIK_pencere_ERKEN_denetimden_SONRA_acilirsa_KILIT_ICI_kapi_reddeder(
     açılır (yakma ön kontrolü). Kilit-İÇİ kapı yine reddetmeli — yoksa bobin, ön kontrol "bobin yok" dedikten SONRA
     sürülür ve MCU resetinde ANİDEN durur. (Erken denetim tek başına bu aralığı KAPATMAZ.) İki başlatma yolu da
     (`update_coil`: tekil/seans/AI Pro · `start_all_coils`: AI (Auto)) kendi kilit-içi kapısını taşır."""
-    from utils import firmware_yakma_penceresi as pencere
+    from pemf_backend.device import firmware_yakma_penceresi as pencere
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

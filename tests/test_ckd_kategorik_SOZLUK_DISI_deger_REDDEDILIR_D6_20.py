@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D6.20 · B-5.21 — CKD ucu 10 kategorik alanda SÖZLÜK DIŞI değeri (evet, var, 1, true …) 422 ile reddeder (router + :8100).
 
-ÖLÇÜLEN KUSUR (HEAD ebf1c3fe): `KidneyDiseaseInput` kategorikleri serbest `str`; `utils/klinik_asgari.ckd_kapisi` yalnız alan
+ÖLÇÜLEN KUSUR (HEAD ebf1c3fe): `KidneyDiseaseInput` kategorikleri serbest `str`; `ai/klinik_asgari.ckd_kapisi` yalnız alan
 SAYAR. Eğitilmiş `preprocessor.pkl` OneHotEncoder'ı `drop='first'` + `handle_unknown='ignore'` → sözlük dışı değer SESSİZCE
 düşürülen ilk kategoriye döner: `htn: "evet"` = hipertansiyon YOK (ölçüldü: 'evet' 0,115 notckd ↔ 'yes' 0,795 ckd;
 `_inceleme/D6.20/kayit/olcum_HEAD.json`). Yanıt 200 ve `filled_fields` o alanı DOLU sayıyordu.
@@ -39,7 +39,7 @@ _EN = (
 
 @pytest.fixture(scope="module")
 def istemci():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
@@ -123,7 +123,7 @@ def test_yer_tutucu_DOLU_sayilmaz_filled_fields_modelin_kullandigi(istemci, saht
 def test_NaN_EKSIK_sayilir_ne_gecersiz_ne_DOLU():
     """D67 orkestratör mutantı (`_bos_mu` NaN'ı tanımaz) YAŞADI: modelin `_eksik` kümesi NaN'ı içerir (impute) — :8100 gövdesi ya da
     iç çağıran float NaN verirse kategorik alan 'geçersiz' diye 422 almamalı, sayısal / kategorik NaN `filled_fields`'ta DOLU sayılmamalı."""
-    from utils.klinik_asgari import ckd_dolu, ckd_gecersiz_kategorik
+    from pemf_backend.ai.klinik_asgari import ckd_dolu, ckd_gecersiz_kategorik
 
     nan = float("nan")
     assert ckd_gecersiz_kategorik({"htn": nan, "dm": "yes"}) == {}, (
@@ -157,7 +157,7 @@ def test_sozluk_EGITIM_kategorileriyle_AYNI():
     capraz.atla_yoksa("ai_hub/inference_human_kidney_disease/preprocessor.pkl")
     import pickle
 
-    from utils.klinik_asgari import CKD_KATEGORIK
+    from pemf_backend.ai.klinik_asgari import CKD_KATEGORIK
 
     kok = pemf_testkit.kok()
     pre = pickle.loads((kok / "ai_hub/inference_human_kidney_disease/preprocessor.pkl").read_bytes())
@@ -193,7 +193,7 @@ def test_eksik_kumesi_MODELIN_eksik_kumesiyle_AYNI():
     eksik sayıp geçirir ama model onu eksik saymazsa, değer bilinmeyen kategori olarak SESSİZCE ilk kategoriye döner
     (kapının kapattığı klinik ters dönme yeniden açılır). Sonda kümesi testte sabit."""
     capraz.paket_yoksa_atla("onnxruntime", sebep="CKD çıkarım modülü onnxruntime ister (CI)")
-    from utils import klinik_asgari as ka
+    from pemf_backend.ai import klinik_asgari as ka
 
     from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as ihd
 

@@ -6,7 +6,7 @@ Donanımsız saf birim testler."""
 
 import math
 
-from utils.stm32_protocol_limits import (
+from pemf_backend.device.stm32_protocol_limits import (
     AI_PRO_DUTY_MAX_RATIO,
     DURATION_MAX_MINUTES,
     FREQ_MAX_HZ,

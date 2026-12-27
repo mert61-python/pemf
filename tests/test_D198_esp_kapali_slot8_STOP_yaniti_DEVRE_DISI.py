@@ -32,7 +32,7 @@ _STOP = {"freq": 0, "duty": 0, "phase": 0, "duration": 0, "start": False}
 
 @pytest.fixture()
 def ortam(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     yayinlar: list = []
 

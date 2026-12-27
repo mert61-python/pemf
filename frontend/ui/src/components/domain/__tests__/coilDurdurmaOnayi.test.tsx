@@ -4,7 +4,7 @@
  *
  * Panelin kendi notu "yalnız TEYİTLİ başarıda 'durduruldu' de" derken yüklem `status !== "error"`
  * idi. Backend, publish broker'a ulaşamayınca HTTP 200 + {status:"mqtt_unavailable"} döner
- * (servers/api_server.py — ESP tek-bobin STOP yolu); eski yüklem bunu TEYİT sayıyordu → durdurma
+ * (api/api_server.py — ESP tek-bobin STOP yolu); eski yüklem bunu TEYİT sayıyordu → durdurma
  * komutu hiç ulaşmamışken panel "durduruldu" der (sahte güvence, korumasızlıktan tehlikelidir).
  *
  * ⚠️ 2026-10-02 (A-47, 1-D): bu dosya eskiden iddiayı 48 °C OTOMATİK durdurması üzerinden ölçüyordu.

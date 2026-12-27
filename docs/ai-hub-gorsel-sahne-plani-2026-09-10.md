@@ -342,7 +342,7 @@ deseni — modeller CI'da yüklü değil). `render_panels` 7 anahtarı **farklı
 dizileriyle** döndürür; her panelin `image_w/image_h`'i **o panelin gerçek shape'iyle birebir**
 doğrulanır. Mutasyon: bir paneli yayından çıkar → KIRMIZI.
 
-**DURUM: TAMAMLANDI (2026-09-12).** `utils/panel_yayin.py` (tek kaynak) + dört çağrı yeri
+**DURUM: TAMAMLANDI (2026-09-12).** `ai/panel_yayin.py` (tek kaynak) + dört çağrı yeri
 (`ai_router` fantom/petri, `ai_service/app.py` fantom/petri). Kapı `tests/test_ai_panel_yayini.py`
 — **14 test, 11 mutasyon KIRMIZI** (birim + TestClient/sahte-boru-hattı + AST parite).
 
@@ -360,7 +360,7 @@ Planın ötesinde ölçülüp kapatılan **üç** şey:
    `docker/Dockerfile.ai` COPY satırına eklendi — artık unutulursa servis hiç açılmaz.
    `test_ai_servis_8100_kapisi.py::test_DOCKERFILE_kapi_modullerini_KOPYALIYOR` kapısı
    `utils.*`ten **tüm depo-içi paketlere** ve `try/except` içindeki import'lara genişletildi;
-   bu genişletme **önceden var olan** ikinci bir eksiği de buldu: `utils/runtime_guards.py`
+   bu genişletme **önceden var olan** ikinci bir eksiği de buldu: `common/runtime_guards.py`
    (pip yasağı) da kopyalanmıyordu, konteynerde zayıf `except` yedeğine düşüyordu.
 3. **`test_xai_kalan_a_grubu` içindeki İKİZ kırılgan çıpa.** ADIM 2'de router tarafındaki
    `src[i : i + 1600]` karakter penceresi AST'ye pinlenmişti; `app.py` tarafındaki ikizi ile
@@ -424,7 +424,7 @@ Backend'e `GZipMiddleware` (ölçüldü oran 0,73-0,75: 960,8 KB → 699,2 KB). 
 Tauri/doğrudan :8000 yolunda — docker/web'de nginx bunu zaten yapıyor
 (Dockerfile.frontend:41-46). Faydalı ama asıl çözüm değil.
 
-**DURUM: TAMAMLANDI (2026-09-12).** `servers/api_server.py`de `GZipMiddleware`,
+**DURUM: TAMAMLANDI (2026-09-12).** `api/api_server.py`de `GZipMiddleware`,
 `GZIP_ASGARI_BAYT = 1024` eşiğiyle CORS'tan hemen sonra kayıtlı.
 
 ⚠️ **ORAN BAĞIMSIZ ÖLÇÜLDÜ, PLANIN SAYISINA GÜVENİLMEDİ:** gerçek 7 panelli petri yanıtında

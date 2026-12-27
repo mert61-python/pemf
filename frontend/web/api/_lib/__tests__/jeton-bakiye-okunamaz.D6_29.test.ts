@@ -8,7 +8,7 @@
  *
  * ÖLÇÜT (sahte YALNIZ ağ kenarında): Supabase uçları (`/auth/v1/user`, `rpc/jeton_bakiyem`) sahte; `/api/tokens` isteği GERÇEK
  * `api/tokens.ts` handler'ına yönlenir; GERÇEK `jetonBakiyesiniOku()` çağrılır. Menü kutusu yalnız `jeton &&` koşulu altında (AST).
- * KARŞIT: satırı OLMAYAN kullanıcı (RPC 200 `[]`) GERÇEK okumadır → 200 `kayit_yok` + kalan 0 (cihaz `servers/jeton.py::_bakiye_satiri_oku`
+ * KARŞIT: satırı OLMAYAN kullanıcı (RPC 200 `[]`) GERÇEK okumadır → 200 `kayit_yok` + kalan 0 (cihaz `security/jeton.py::_bakiye_satiri_oku`
  * ile aynı anlam); satırı olan kullanıcı → gerçek toplam.
  * ⚠️ DOM YOK: menü durumu (`acik`, `jeton`) etkiyle dolar, sunucu çiziminde açılmaz → kutu koşulu kaynağın AST'sinden ölçülür.
  */

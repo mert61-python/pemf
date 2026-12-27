@@ -18,7 +18,7 @@ KUCUK_KAYMALAR = [((1, 0, 0), 0.7), ((0, 1, 0), 0.7), ((0, 1, 0), -0.7)]
 
 
 def _kik():
-    from servers import kabin_isaret_konumu
+    from pemf_backend.cabin import kabin_isaret_konumu
 
     return kabin_isaret_konumu
 
@@ -50,7 +50,7 @@ def ham():
 @pytest.fixture()
 def kok(monkeypatch, tmp_path, ham):
     """Kabin konumu ürünün KENDİ yoluyla yazılmış (poz + referans kare) geçici veri kökü."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
     izler = []

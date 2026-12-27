@@ -114,7 +114,7 @@ LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses
 
 # ── APP KATMANI SINIRI ────────────────────────────────────────────────────────────────────────
 # Bizim urettigimiz, HER surumde degisen seyler. Geri kalan her sey deps'tir.
-# NOT: apps/backend/servers/ apps/backend/database/ apps/backend/utils/ ayri dizin olarak GORUNMEZ — PyInstaller onlari .pyc olarak
+# NOT: backend/server/src/pemf_backend/ backend/server/src/pemf_backend/database/ backend/server/src/pemf_backend/ ayri dizin olarak GORUNMEZ — PyInstaller onlari .pyc olarak
 # PEMF_Backend.exe'nin icine gomer; bu yuzden exe app katmanindadir.
 APP_ROOTS_FILE = 'PEMF_Backend/_app_roots.json'
 APP_ROOTS = [
@@ -153,11 +153,11 @@ APP_ROOTS = [
     # Frontend OTA surum dosyasi (2026-09-05, AYNI yontemle olculdu: Range-merkezi-dizin kiyasi
     # 7021 dosyadan YALNIZ BUNUN farkli oldugunu gosterdi — 7020 girdi bayt-bayt ayniydi).
     # `sync_versions.ps1` bunu versions.json->frontendOta'dan HER yayinda yazar; VERSION'in
-    # ikizidir (apps/backend/utils/path_utils.py surumu once VERSION'dan, sonra BURADAN okur). DEPS'te
+    # ikizidir (backend/server/src/pemf_backend/common/path_utils.py surumu once VERSION'dan, sonra BURADAN okur). DEPS'te
     # kaldigi surece frontendOta her degistiginde 1,49 GB'lik deps katmani "bayat" gorunur ve
     # HER KLINIK HER YAYINDA 1,49 GB indirir — katmanli paketin varlik sebebi tam olarak budur.
     'PEMF_Backend/_internal/frontend_version.json',
-    # I18N-0 (Y157, 2026-10-19): sunucu ceviri kataloglari (`apps/backend/i18n` -> `_internal/i18n`; `utils/ceviri.py` okur). HER
+    # I18N-0 (Y157, 2026-10-19): sunucu ceviri kataloglari (`backend/server/src/pemf_backend/i18n` -> `_internal/i18n`; `common/ceviri.py` okur). HER
     # yayinda degisir (goc partileri anahtar ekler) ve KODLA birlikte gitmeli: deps'te kalsalardi (1) her katalog degisikligi kliniklere
     # 1,49 GB indirtirdi, (2) yalniz app katmani guncellenince yeni kod ESKI katalogu okur, yeni anahtarlar anahtar adiyla gorunurdu.
     'PEMF_Backend/_internal/i18n',
@@ -383,7 +383,7 @@ def _gecicileri_sil():
 def _icerik_ozeti(items):
     """YH-A4 (Tezgah-2 listesi 5): app katmaninin ICERIK kimligi — siralı (yol, icerik sha256) ciftlerinin sha256'si.
 
-    Zip kendi sha'sini tasiyamaz; `buildId` (bkz. utils.path_utils.get_build_id) launcher KAYDINDAN gelir ve runtime kayit disi
+    Zip kendi sha'sini tasiyamaz; `buildId` (bkz. pemf_backend.common.path_utils.get_build_id) launcher KAYDINDAN gelir ve runtime kayit disi
     degisince (yerel deneme kurulumu, elle kopya) ESKI paketi soyler (T2Y 13-11: ODK yerel runtime'i yayindaki buildId ile
     gorundu). Bu ozet katmanin KENDI sinir dosyasina (`_app_roots.json` → `icerik`) yazilir; backend `/api/health`
     `paketIcerigi` olarak verir. Belirlenimci: yazilan baytlarla AYNI kaynak (ic zip normallestirilmis), zaman damgasi yok;

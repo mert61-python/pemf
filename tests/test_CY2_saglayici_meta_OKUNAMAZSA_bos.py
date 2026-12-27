@@ -12,7 +12,7 @@ import logging
 
 
 def test_KRITIK_saglayici_meta_FIRLATIRSA_bos_sozluk_ve_gunluk(monkeypatch, caplog):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     class _Bozuk:
         def son_lokalizasyon_meta(self):
@@ -25,7 +25,7 @@ def test_KRITIK_saglayici_meta_FIRLATIRSA_bos_sozluk_ve_gunluk(monkeypatch, capl
 
 
 def test_KARSIT_saglayici_meta_None_ise_bos_dolu_ise_AYNEN(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     class _Saglayici:
         def __init__(self, meta):

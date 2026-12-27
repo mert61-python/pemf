@@ -4,7 +4,7 @@
  * =================================================================================================
  * ÖLÇÜLEN DURUM (taban `f4f07422`): Seans Detayı "Alan (ölçülen)" sütunu TD2 öncesi firmware'in ~5× ölçtüğü değeri notsuz gösteriyordu.
  * SÖZLEŞME: backend göçü eski kaydı ÷5 düzeltir, orijinali saklar ve `summary.alan_notu`'yu verir (tek kaynak
- * `apps/backend/utils/mt_duzeltme.NOT_METNI`); arayüz değeri " *" ile işaretler ve tablonun altında notu NEDEN + KAPSAM ile söyler.
+ * `backend/server/src/pemf_backend/database/mt_duzeltme.NOT_METNI`); arayüz değeri " *" ile işaretler ve tablonun altında notu NEDEN + KAPSAM ile söyler.
  * Yeni (TD2 sonrası) seansta not ÇIKMAZ.
  * Veri ELLE YAZILMADI: `__fixtures__/alanDuzeltme.CH3.json` GERÇEK `/api/history/{id}/details` yanıtından üretilir (bayatlık kapısı
  * `tests/test_CH3_gecmis_mT_BOLU5_Y152.py::test_arayuz_fiksturu_GERCEK_yanitla_AYNI`).

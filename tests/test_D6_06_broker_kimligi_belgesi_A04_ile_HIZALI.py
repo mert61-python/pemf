@@ -41,10 +41,12 @@ def _taban_anonim_degerleri() -> dict[str, list[str]]:
     kaynaklar = {
         "backend/server/scripts/setup_services.ps1": _ps_conf("setup_services.ps1"),
         "backend/server/scripts/install_mosquitto_service.ps1": _ps_conf("install_mosquitto_service.ps1"),
-        "bin/mosquitto/mosquitto.conf": (KOK / "bin" / "mosquitto" / "mosquitto.conf").read_text(encoding="utf-8"),
-        "config/mosquitto/mosquitto.conf": (KOK / "config" / "mosquitto" / "mosquitto.conf").read_text(
+        "bin/mosquitto/mosquitto.conf": (KOK / "backend" / "server" / "bin" / "mosquitto" / "mosquitto.conf").read_text(
             encoding="utf-8"
         ),
+        "config/mosquitto/mosquitto.conf": (
+            KOK / "backend" / "server" / "config" / "mosquitto" / "mosquitto.conf"
+        ).read_text(encoding="utf-8"),
     }
     return {
         ad: [s.split(None, 1)[1].strip() for s in _yorumsuz(m) if s.split(None, 1)[0] == "allow_anonymous"]

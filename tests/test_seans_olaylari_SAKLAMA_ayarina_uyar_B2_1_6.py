@@ -2,7 +2,7 @@
 """B2-1.6 (2-B bağımsız incelemesi · A1 bulgusu · kapı orkestratörce yeniden yazıldı) — günlük bakım döngüsü seans olaylarını
 (ACİL DURDUR kanıtı dahil) operatörün saklama ayarına (`PEMF_RETAIN_EVENT_DAYS`, 0 = silme) göre siler; sabit 365 gün ZORLAMAZ.
 
-ÖLÇÜLEN KUSUR: iki zamanlayıcı var. `services/headless_db_maintenance` `PEMF_RETAIN_EVENT_DAYS`'e uyar (vars. 365, 0 → adım
+ÖLÇÜLEN KUSUR: iki zamanlayıcı var. `maintenance/headless_db_maintenance` `PEMF_RETAIN_EVENT_DAYS`'e uyar (vars. 365, 0 → adım
 kapalı). `api_server._daily_maintenance_loop` ise `purge_old_session_events(365)` SABİT çağırıyordu → dağıtım dosyası (A-33)
 "seans olaylarını silme" (0) ya da "500 gün sakla" dese bile 365 günden eski `emergency_stop` olayları her gün siliniyordu.
 Doz kaydı için aynı çift-yazıcı çelişkisi 2026-08-17'de bu döngüden çıkarılarak giderilmişti.
@@ -26,8 +26,8 @@ class _TurBitti(BaseException):
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

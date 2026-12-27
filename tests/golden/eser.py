@@ -23,7 +23,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 #: Depo içi üst düzey paketler — bunlardan birinin ModuleNotFoundError'u "bağımlılık yok" değil ÜRÜN HATASIDIR.
-_DEPO_PAKETLERI = frozenset({"ai_hub", "utils", "servers", "database", "services", "controllers", "golden", "ai"})
+_DEPO_PAKETLERI = frozenset({"ai_hub", "pemf_backend", "golden", "ai"})
 
 
 def zorunlu_mu() -> bool:
@@ -43,7 +43,7 @@ def eser_var_mi(*rel_yollar: str) -> bool:
     ⚠️ 4A-3.8 (A3 incelemesi): eskiden yalnız `find_installed_model` soruluyordu; o, bütünlük süzgecinden (asgari boyut /
     sha yan dosyası) geçmeyen dosyayı GÖRMEZ → diskte DURAN kesik/yarım eser "yok" sayılıp ATLANIYORDU. Bozuk eser "yok"
     değil "VAR ama yüklenemiyor"dur → FAIL. Kökler ürünün KENDİ listesi (`_candidate_model_roots`; aynı ad/kök kuralı)."""
-    from utils.model_downloader import ModelButunlukHatasi, _candidate_model_roots, find_installed_model
+    from pemf_backend.ai.model_downloader import ModelButunlukHatasi, _candidate_model_roots, find_installed_model
 
     def _diskte(r: str) -> bool:
         try:

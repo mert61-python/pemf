@@ -210,7 +210,7 @@ def test_surus_karesi_ADAY_varken_kisa_aralikla_dener(kok, monkeypatch):
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_yeni_neden_kodlari_EYLEM_metni_istek_dilinde(dil):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     k = iy.katalog("sunucu", dil)
     jeton = ceviri.istek_dili_var.set(dil)

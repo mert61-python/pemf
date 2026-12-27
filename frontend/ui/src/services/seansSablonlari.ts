@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-24 (Y554 / Y557 · R243 B:G7b) — "Kayıtlı ayarım" istemcisi (`/api/seans-sablonlari`, sunucu `servers/seans_sablonu_router.py`).
+ * SHP-24 (Y554 / Y557 · R243 B:G7b) — "Kayıtlı ayarım" istemcisi (`/api/seans-sablonlari`, sunucu `api/seans_sablonu_router.py`).
  *
  * YÜKLEME ≠ BAŞLATMA: `yukle` yalnız değerleri döndürür; karta / seansa komut gitmez, sürüş kipi karta YAZILMAZ. Şablonda hasta alanı
  * yoktur (sunucu bilinmeyen alanı 422 ile reddeder). Hazır tedavi / tıbbi ad uygulamadan gelmez — adı kullanıcı verir.

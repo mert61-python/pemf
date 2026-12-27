@@ -271,7 +271,7 @@ pub fn firmware_kararini_bekle_ile(
 
 /// SHP-3 (sahip 21-12; 2.4.1 → 2.4.2 geçişinde backend açıldıktan sonra pencereye oturum devri 51 sn, normal açılış 10 sn): kart TAKILI
 /// DEĞİLSE firmware kararı hiç gelmez ve 45 sn'lik bütçenin tamamı bekleniyordu. Kartın varlığı BAŞLATICI tarafında sorulur (backend'e
-/// alan EKLENMEDEN — SHP-3 "(a) yolu"); karar backend'in port seçiminin AYNASIDIR (`apps/backend/utils/stm32_transport.py`
+/// alan EKLENMEDEN — SHP-3 "(a) yolu"); karar backend'in port seçiminin AYNASIDIR (`backend/server/src/pemf_backend/device/stm32_transport.py`
 /// `_select_candidate` / `_autodetect_stlink`). Şüphede `Var` / `Bilinmiyor` → eskisi gibi beklenir.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KartVarligi {
@@ -1080,7 +1080,7 @@ fn read_log_tail(path: &Path, n: usize) -> String {
 /// async seri-kuyruğa konduğu için porta yazılsın diye kısa bekler. Best-effort: backend cevap
 /// vermese/erişilemese bile çağıran süreci YİNE öldürür (bu adım güvenliği artırır, engellemez).
 /// E-stop HTTP bütçesi. DENETİM 2026-08-04: eskiden 3 sn idi; backend AYNI ucu kendi kaynağında
-/// "senkron MQTT publish yapar (~7sn worst-case)" diye belgeliyor (`apps/backend/servers/api_server.py`
+/// "senkron MQTT publish yapar (~7sn worst-case)" diye belgeliyor (`backend/server/src/pemf_backend/api/api_server.py`
 /// `emergency_stop` yorumu) ve `_estop_one` bobin-başına iki senkron publish yapıyor. 3 sn dolunca
 /// ureq isteği bırakıyordu, çağıran hemen `child.kill()` (TerminateProcess) çağırıyordu ve E-stop'u
 /// yürüten `asyncio.to_thread` thread'i ORTASINDA ölüyordu. STM bobinleri 1-5 firmware'in 1500 ms
@@ -2789,7 +2789,7 @@ mod tests {
         v
     }
 
-    /// GERÇEK teyitli durdurma yanıtının şekli (`apps/backend/servers/api_server.py::_emergency_stop_all`; kapanış ucu aynı sözlüğü döner).
+    /// GERÇEK teyitli durdurma yanıtının şekli (`backend/server/src/pemf_backend/api/api_server.py::_emergency_stop_all`; kapanış ucu aynı sözlüğü döner).
     const GERCEK_TEYITLI: &str =
         r#"{"status":"success","confirmed":true,"stmStopped":true,"mqttResults":[{"coilId":6,"mqtt":"success"}],"reason":"manual"}"#;
 
@@ -2897,7 +2897,7 @@ mod tests {
                 if n == 0 {
                     continue;
                 }
-                // GERÇEK yanıt şekli (apps/backend/servers/api_server.py `emergency_stop`): `confirmed` alanı
+                // GERÇEK yanıt şekli (backend/server/src/pemf_backend/api/api_server.py `emergency_stop`): `confirmed` alanı
                 // "her iki transport da doğrulandı" demektir. safe_stop_coils bunu OKUR ve
                 // doğrulanmadıysa bir kez daha dener → burada true dönerek tek denemede biter.
                 let body = GERCEK_TEYITLI.as_bytes();

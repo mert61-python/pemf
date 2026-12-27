@@ -29,7 +29,7 @@ CIHAZ_DISI = pytest.mark.parametrize("yer", ["lan", "tunel"])
 
 
 def _kimlik(o, monkeypatch, yer):
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _iki_hekim(o)
     if yer == "tunel":

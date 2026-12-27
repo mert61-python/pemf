@@ -34,7 +34,7 @@ def _sahte_panel_seti(anahtarlar) -> dict:
 def _jpeg(w: int = 256, h: int = 192, renkli: bool = False) -> bytes:
     """Yükleme için küçük gerçek JPEG — test varlığına bağımlılık YOK (CI'da hep koşar).
 
-    ⚠️ ALAN KAPISI (`utils.image_domain`) GİRDİYİ DENETLİYOR — rastgele renk gürültüsü
+    ⚠️ ALAN KAPISI (`pemf_backend.ai.image_domain`) GİRDİYİ DENETLİYOR — rastgele renk gürültüsü
     "boyalı patoloji preparatı (H&E)" sayılıp 422 ile reddediliyor (ölçüldü: stain_ratio 0,23 ·
     sat_mean 0,30). Bu yüzden kare modüle göre üretilir:
       · `em_petri`  → {COLOR, GRAYSCALE}: üç kanalı eşit gradyan `grayscale` olarak geçer.

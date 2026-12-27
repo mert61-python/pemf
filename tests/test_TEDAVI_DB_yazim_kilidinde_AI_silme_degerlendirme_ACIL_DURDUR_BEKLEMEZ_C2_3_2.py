@@ -29,7 +29,7 @@ SINIR_SN = 3.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import auth, operator_tokens
+    from pemf_backend.security import auth, operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc

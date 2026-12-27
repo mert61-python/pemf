@@ -137,7 +137,7 @@ def _tum_modeller(K):
 
 def _surus(tmp_path, monkeypatch, K, maske):
     """AI Pro'nun ODAK yolu (`ai_pro_hedef.odak_plani`) — fantom hedefi, doz verilmez (modelin tavanının %80'i)."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     kok = _veri_koku(tmp_path, K)
     monkeypatch.setattr(ai_pro_hedef, "duzlem_veri_koku", lambda: kok)
@@ -281,7 +281,7 @@ def test_KRITIK_R1d_YENI_SET_TAM_ust_veri_KIMLIK_tablo_ve_DUZ_setle_AYNI_modelle
 
 
 def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK():
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     from ai_hub.odak.alan import model_katmani_yolu
     from pemf_testkit.ortak.her_model_agirligi_bir_PAKETE_duser_D427 import _mmz

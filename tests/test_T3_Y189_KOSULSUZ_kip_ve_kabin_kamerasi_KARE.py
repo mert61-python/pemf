@@ -146,7 +146,7 @@ def test_kosulsuz_ayarla_KEDIDE_yok_sayilir_ve_petri_hattina_GECER(sag, monkeypa
             gelen.update(kw)
             super().__init__(cfg, **kw)
 
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(
         air,
@@ -260,14 +260,14 @@ def test_KRITIK_kare_al_SECILI_kameradan_1080p_ve_HER_durumda_birakir(veri, monk
 @pytest.fixture()
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
 
 def test_KRITIK_kare_ucu_mesgulde_409_secimsizde_409_okunamazsa_503_basarida_kare(istemci, monkeypatch):
-    from servers import settings_router as sr
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.api import settings_router as sr
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setattr(sr, "_ai_kamerasi_mesgul", lambda: True)
     r = istemci.post("/api/settings/kabin-kamerasi/kare")
@@ -298,9 +298,9 @@ def test_KRITIK_kare_ucu_mesgulde_409_secimsizde_409_okunamazsa_503_basarida_kar
 
 @pytest.fixture()
 def aipro(istemci, monkeypatch):
-    from servers import ai_approval as ap
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_approval as ap
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(air, "_ai_pro_loop", lambda *a, **k: None)

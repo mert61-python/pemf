@@ -25,7 +25,7 @@ T_SORGU_US = 2_500_000
 
 
 def _sifir_paket() -> bytes:
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     return build_stm32_zero_duty_packet(100.0)
 
@@ -55,8 +55,8 @@ def _satirlar(k: dict, onek: str) -> list[tuple[int, str]]:
 
 
 def test_KRITIK_banner_PROTOKOL_ve_PAKET_BOYU_basar_backend_ayni_okur(kosum):
-    from utils.stm32_kimlik import banner_ayristir, firmware_surumu, uyum_denetle
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU, STM_PROTOKOL_REV
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, firmware_surumu, uyum_denetle
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU, STM_PROTOKOL_REV
 
     ready = _satirlar(kosum["sorgu"], "STM_READY")
     assert ready, "banner basılmadı"
@@ -69,8 +69,8 @@ def test_KRITIK_banner_PROTOKOL_ve_PAKET_BOYU_basar_backend_ayni_okur(kosum):
 
 
 def test_KRITIK_kimlik_sorgusu_STM_ID_ile_yanitlanir_govde_BANNERDAN(kosum):
-    from utils.stm32_kimlik import kimlik_yaniti_ayristir
-    from utils.stm32_transport import STM_PAKET_BOYU, STM_PROTOKOL_REV
+    from pemf_backend.device.stm32_kimlik import kimlik_yaniti_ayristir
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOYU, STM_PROTOKOL_REV
 
     kimlik = _satirlar(kosum["sorgu"], "STM_ID")
     assert len(kimlik) == 1, f"kimlik yanıtı {len(kimlik)} kez: {kimlik}"

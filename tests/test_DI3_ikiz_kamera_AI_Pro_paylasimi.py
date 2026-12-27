@@ -21,7 +21,7 @@ import types
 import cv2
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 
@@ -81,8 +81,8 @@ def _kare(deger):
 
 @pytest.fixture
 def yuva(monkeypatch):
-    from servers import ikiz_kamera
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.field import ikiz_kamera
 
     monkeypatch.setattr(kk, "_paylasilan", None)
     monkeypatch.setattr(kk, "_paylasim_istegi", float("-inf"))
@@ -92,8 +92,8 @@ def yuva(monkeypatch):
 
 
 def _hazirlik_kur(monkeypatch, kareler):
-    from servers import ai_pro_hedef
-    from servers import api_server as api
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import api_server as api
 
     def _bitir():
         air._ai_hazirlik_active = False
@@ -186,8 +186,8 @@ class _Donanim:
 
 
 def test_KRITIK_DI3_SEANS_dongusu_kareyi_PAYLASIR_kanca_HATA_verse_de_surer(ns, yuva, monkeypatch):
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     kk, ik = yuva
     monkeypatch.setattr(ns.api.state, "hardware", _Donanim())

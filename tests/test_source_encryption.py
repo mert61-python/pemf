@@ -55,7 +55,7 @@ def test_bos_parola_reddedilir():
 
 # ── runtime yükleyici: UÇTAN UCA ────────────────────────────────────────────
 def test_sifrelenmis_modul_IMPORT_EDILEBILIR_ve_diske_duz_kaynak_YAZILMAZ(tmp_path, monkeypatch):
-    from utils import encrypted_import as ei
+    from pemf_backend.security import encrypted_import as ei
 
     mod = tmp_path / "gizli_modul.py"
     mod.write_bytes(KAYNAK)
@@ -87,7 +87,7 @@ def test_sifrelenmis_modul_IMPORT_EDILEBILIR_ve_diske_duz_kaynak_YAZILMAZ(tmp_pa
 
 
 def test_yanlis_parolayla_import_SESSIZ_KALMAZ(tmp_path, monkeypatch):
-    from utils import encrypted_import as ei
+    from pemf_backend.security import encrypted_import as ei
 
     (tmp_path / "bozuk_modul.pyenc").write_bytes(sc.encrypt_bytes(KAYNAK, PW))
     monkeypatch.syspath_prepend(str(tmp_path))
@@ -104,7 +104,7 @@ def test_yanlis_parolayla_import_SESSIZ_KALMAZ(tmp_path, monkeypatch):
 
 def test_DUZ_py_varsa_o_kullanilir_gelistirme_ortami_BOZULMAZ(tmp_path, monkeypatch):
     """Yükleyici meta_path SONUNDA durur → düz kaynak varken devreye girmez."""
-    from utils import encrypted_import as ei
+    from pemf_backend.security import encrypted_import as ei
 
     (tmp_path / "ikili_modul.py").write_bytes(b"KAYNAK = 'duz'\n")
     (tmp_path / "ikili_modul.pyenc").write_bytes(sc.encrypt_bytes(b"KAYNAK = 'sifreli'\n", PW))
@@ -123,7 +123,7 @@ def test_DUZ_py_varsa_o_kullanilir_gelistirme_ortami_BOZULMAZ(tmp_path, monkeypa
 
 def test_parola_yokken_yukleyici_SESSIZCE_devre_disi(monkeypatch):
     """Şifresiz build'lerde (geliştirme/test) hiçbir şey bozulmamalı."""
-    from utils import encrypted_import as ei
+    from pemf_backend.security import encrypted_import as ei
 
     monkeypatch.delenv("PEMF_SOURCE_KEY", raising=False)
     monkeypatch.setattr(ei, "_password", lambda: "")

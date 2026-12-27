@@ -190,7 +190,7 @@ def test_OF1f_komut_satiri_cikis_kodlari(paket, capsys, monkeypatch):
 
 
 def test_KRITIK_OF1f_kapi_URUNUN_uyum_adresiyle_AYNI_pini_konusur():
-    from servers import firmware_manager as fm
+    from pemf_backend.update import firmware_manager as fm
 
     assert fm.UYUM_URL == f"https://github.com/{kk.DEPO}/releases/download/{kk.ETIKET}/{kk.UYUM_ADI}"
     veri = json.loads(DEPO_UYUM.read_text(encoding="utf-8"))

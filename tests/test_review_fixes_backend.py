@@ -24,7 +24,7 @@ import pytest
     ],
 )
 def test_validate_installer_url_pins_https_and_host(url, ok):
-    from servers.update_manager import _validate_installer_url
+    from pemf_backend.update.update_manager import _validate_installer_url
 
     result_ok, err = _validate_installer_url(url)
     assert result_ok is ok
@@ -33,7 +33,7 @@ def test_validate_installer_url_pins_https_and_host(url, ok):
 
 
 def test_safe_ver_sanitizes_path_traversal():
-    from servers.update_manager import _safe_ver
+    from pemf_backend.update.update_manager import _safe_ver
 
     assert _safe_ver("1.4.0") == "1.4.0"
     assert "/" not in _safe_ver("../../evil")
@@ -44,8 +44,8 @@ def test_safe_ver_sanitizes_path_traversal():
 
 # ── Seans süresi ge=1: 0/negatif süre auto-end mantığını (total>0) hiç tetiklemez ──
 def test_session_duration_must_be_positive():
+    from pemf_backend.api.api_server import SessionStartPayload
     from pydantic import ValidationError
-    from servers.api_server import SessionStartPayload
 
     SessionStartPayload(duration_minutes=1)  # geçerli
     SessionStartPayload(duration_minutes=20)  # varsayılan-benzeri
@@ -57,7 +57,7 @@ def test_session_duration_must_be_positive():
 # ── Şifreli-arama: çok-ALANLI arama artık false-negative dönmez ('Ali Veli' = ad+sahip) ──
 @pytest.fixture
 def patient_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     return pdb.PatientDatabase(str(temp_app_data / "patients.db"))
 
@@ -85,7 +85,7 @@ def test_search_single_word_still_works(patient_db):
 
 # ── Operatör hesabı: e-posta/şifre kayıt + giriş (yerel PBKDF2) + şifre kuralı ──
 def test_auth_register_login_and_password_rules(tmp_path):
-    from database.auth_db import PASSWORD_RE, AuthDB
+    from pemf_backend.security.auth_db import PASSWORD_RE, AuthDB
 
     db = AuthDB(str(tmp_path))
     assert db.register("Op@Clinic.com", "Abc12345")[0] is True

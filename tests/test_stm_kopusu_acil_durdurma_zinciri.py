@@ -49,10 +49,10 @@ class _KaydediciDonanim:
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    import event_bus as eb
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import live_state as ls
+    import pemf_backend.event_bus as eb
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state as ls
 
     db = TreatmentHistoryDB(tmp_path)
     hw = _KaydediciDonanim()
@@ -118,8 +118,8 @@ def _durum(db, sid):
 
 @pytest.mark.parametrize("bobinler", list(SEANS_KUMELERI.values()), ids=list(SEANS_KUMELERI))
 def test_KRITIK_STM_kopusu_aktif_STM_seansini_ACIL_DURDURUR_ve_KAYDA_yazar(ortam, bobinler):
-    import event_bus as eb
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    import pemf_backend.event_bus as eb
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
 
     api, db, hw, bildirimler = ortam
     api._register_event_bus_handlers()

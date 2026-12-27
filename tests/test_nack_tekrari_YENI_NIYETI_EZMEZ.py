@@ -45,9 +45,9 @@ def _stop_mu(paket: bytes) -> bool:
 
 @pytest.fixture
 def aparat(monkeypatch, tmp_path):
-    import headless_core as hcm
-    from controllers.hardware_controller import HardwareController
-    from servers import live_state as _ls
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.device import live_state as _ls
+    from pemf_backend.device.hardware_controller import HardwareController
 
     d = types.SimpleNamespace(
         acilan=[],
@@ -204,7 +204,7 @@ def test_KRITIK_kalici_NACKte_RUN_tekrari_SINIRLI(aparat):
 
 def test_KARSIT_kalici_NACKte_STOP_tekrari_AZALMAZ(aparat):
     """Ö.4-Y8: STOP'un yeniden gönderimi azaltılmaz — RUN'a konan sınır STOP'a UYGULANMAZ."""
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     core, hc, d = aparat
     d.surekli_nack = True

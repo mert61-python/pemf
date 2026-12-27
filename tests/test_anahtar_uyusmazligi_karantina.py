@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from database import sqlcipher_util as su  # noqa: E402
+from pemf_backend.database import sqlcipher_util as su  # noqa: E402
 
 sqlcipher = su.import_sqlcipher()
 pytestmark = pytest.mark.skipif(sqlcipher is None, reason="sqlcipher3 binding yok")
@@ -38,9 +38,9 @@ def _sifreli_db_yaz(yol: Path, anahtar: str, satir: str = "kayit") -> None:
 
 def _modulu_yeniden_yuklet(monkeypatch, onek: str) -> None:
     """`onek` ile başlayan modülleri sys.modules'tan çıkarır (test yeniden içe aktarır); test sonunda HEM sys.modules girdisi HEM üst
-    paketin özniteliği ESKİ modüle döner. SON-A1.4 yalnız girdiyi geri koyuyordu: yeniden içe aktarma `database.patient_database`
-    paket özniteliğini YENİ modüle çevirdiği için sonraki dosyalarda `from database import patient_database` YENİ, `from
-    database.patient_database import …` ESKİ modülü görüyordu → yamalar ürüne ulaşmadı (22-SON kapanış süitinde 4 kırmızı:
+    paketin özniteliği ESKİ modüle döner. SON-A1.4 yalnız girdiyi geri koyuyordu: yeniden içe aktarma `pemf_backend.database.patient_database`
+    paket özniteliğini YENİ modüle çevirdiği için sonraki dosyalarda `from pemf_backend.database import patient_database` YENİ, `from
+    pemf_backend.database.patient_database import …` ESKİ modülü görüyordu → yamalar ürüne ulaşmadı (22-SON kapanış süitinde 4 kırmızı:
     SF211 · D254 ×2 · F2-2.2 KARŞIT). Kapı: tests/test_karantina_testi_SYS_MODULES_u_GERI_KOYAR_SON.py"""
     for mod in [m for m in list(sys.modules) if m.startswith(onek)]:
         ust, _, ad = mod.rpartition(".")
@@ -103,8 +103,8 @@ def _patient_db_ac(tmp_path, monkeypatch, anahtar: str):
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("PEMF_SQLCIPHER_KEY", anahtar)
-    _modulu_yeniden_yuklet(monkeypatch, "database.patient_database")
-    import database.patient_database as pdb
+    _modulu_yeniden_yuklet(monkeypatch, "pemf_backend.database.patient_database")
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: anahtar)
     return pdb
@@ -140,8 +140,8 @@ def test_KRITIK_karantina_ANAHTAR_YOKKEN_yapilmaz(tmp_path, monkeypatch):
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    _modulu_yeniden_yuklet(monkeypatch, "database.patient_database")
-    import database.patient_database as pdb
+    _modulu_yeniden_yuklet(monkeypatch, "pemf_backend.database.patient_database")
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")  # anahtar ÇÖZÜLEMEDİ
 
@@ -166,8 +166,8 @@ def test_KRITIK_TEDAVI_GECMISI_eski_anahtarda_backendi_OLDURMEZ(tmp_path, monkey
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    _modulu_yeniden_yuklet(monkeypatch, "database.treatment_history_db")
-    import database.treatment_history_db as thdb
+    _modulu_yeniden_yuklet(monkeypatch, "pemf_backend.database.treatment_history_db")
+    import pemf_backend.database.treatment_history_db as thdb
 
     monkeypatch.setattr(thdb.TreatmentHistoryDB, "_get_sqlcipher_key", lambda self: "YENI-ANAHTAR", raising=False)
     monkeypatch.setattr(thdb.TreatmentHistoryDB, "_get_sqlcipher_key_legacy", lambda self: "", raising=False)
@@ -191,7 +191,7 @@ def test_KRITIK_GOC_acilamayan_sifreli_DByi_KOPYALAMAZ(tmp_path, monkeypatch):
     En kötüsü: dosya kenara alınsa bile bir sonraki açılışta `varis.exists()` yine False olur ve
     AYNI bozuk dosya TEKRAR kopyalanır. Karantina hiçbir şey çözmez; cihaz bir daha hiç açılmaz.
     (Bu tam olarak sahada yaşandı ve elle kenara almak da yetmedi.)"""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "APPDATA" / "PEMF_GUI"
     hedef = tmp_path / "ProgramData" / "PEMF_GUI"
@@ -229,7 +229,7 @@ def test_KRITIK_ANAHTAR_gocer_ama_CIHAZ_KIMLIGI_gocmez(tmp_path):
     ama SADECE o. Cihaz kimliği kopyalanırsa iki kurulum aynı `device_id`yi paylaşır."""
     import json
 
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "eski"
     hedef = tmp_path / "hedef"
@@ -250,7 +250,7 @@ def test_KRITIK_hedefteki_anahtar_ASLA_EZILMEZ(tmp_path):
     kurulumu okunamaz hâle getirir — düzeltmeye çalıştığımız hatanın ta kendisi."""
     import json
 
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "eski"
     hedef = tmp_path / "hedef"
@@ -268,7 +268,7 @@ def test_KRITIK_hedefteki_anahtar_ASLA_EZILMEZ(tmp_path):
 
 
 def test_anahtar_YOKSA_sessizce_gecer(tmp_path):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "eski"
     hedef = tmp_path / "hedef"
@@ -283,7 +283,7 @@ def test_KRITIK_GOC_DUZ_METIN_DByi_KOPYALAR(tmp_path, monkeypatch):
     """Karşı-kanıt: göç TAMAMEN bozulmamalı. Düz-metin DB güvenle taşınır — hedefte şifreleme
     açıksa backend ilk açılışta onu kendi anahtarıyla şifreler. Bu test olmadan yukarıdaki
     test, göçü komple kapatarak da geçerdi ('vardiyalı klinikte boş klinik' regresyonu)."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "APPDATA" / "PEMF_GUI"
     hedef = tmp_path / "ProgramData" / "PEMF_GUI"
@@ -317,7 +317,7 @@ def test_KRITIK_GOC_SONSUZ_OZYINELEME_yapmaz(tmp_path, monkeypatch):
     açılmaması demekti. Yığın izi `faulthandler` ile kanıtlandı.
 
     Bu test, göç yolunun sır/kripto katmanına GERİ DÖNMESİNİ engeller."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "eski"
     hedef = tmp_path / "hedef"
@@ -326,8 +326,8 @@ def test_KRITIK_GOC_SONSUZ_OZYINELEME_yapmaz(tmp_path, monkeypatch):
     kaynak = eski / "pemf_patients.db"
     kaynak.write_bytes(b"SQLite format 3\x00")
 
-    import database.sqlcipher_util as su_mod
-    import utils.secrets_manager as sm_mod
+    import pemf_backend.database.sqlcipher_util as su_mod
+    import pemf_backend.security.secrets_manager as sm_mod
 
     def _patlat(*a, **k):
         raise AssertionError(
@@ -349,7 +349,7 @@ def test_KRITIK_GOC_SONSUZ_OZYINELEME_yapmaz(tmp_path, monkeypatch):
 def test_KRITIK_anahtar_gocunce_SIFRELI_DB_de_tasinir(tmp_path, monkeypatch):
     """Sahibin istediği asıl kazanım: anahtar taşındıktan sonra ŞİFRELİ tıbbi kayıt da
     yeni köke geçer — yani şifreli kurulumlarda "boş klinik" sorunu gerçekten çözülür."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "APPDATA" / "PEMF_GUI"
     hedef = tmp_path / "ProgramData" / "PEMF_GUI"
@@ -425,7 +425,7 @@ def test_KRITIK_GOC_SUREC_BASINA_BIR_KEZ_calisir(tmp_path, monkeypatch):
     Göç tasarım gereği tek seferliktir (bkz. fonksiyon başlığı: "bir kez"). Bu test, ikinci
     çağrının kenara alınmış dosyayı GERİ GETİRMEDİĞİNİ kilitler.
     """
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     eski = tmp_path / "APPDATA" / "PEMF_GUI"
     hedef = tmp_path / "ProgramData" / "PEMF_GUI"

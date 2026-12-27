@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · destek paketi (`utils/support_bundle.py` + `tools/destek_paketi.py`) kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
+"""KP-3 C · destek paketi (`maintenance/support_bundle.py` + `backend/server/src/pemf_backend/destek_paketi.py`) kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
 
 - PII listesi: eski DB'de olmayan tablonun sorgusu atlanır, okunabilen değerler yine maskelemeye girer.
 - Günlük kuyruğu okunamazsa pakete "[okunamadi: …]" yazılır (paket düşmez).
@@ -26,19 +26,19 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from utils import support_bundle as sb
+from pemf_backend.maintenance import support_bundle as sb
 
 from pemf_testkit import kok
 
 KOK = kok()
-ARAC = KOK / "tools" / "destek_paketi.py"
+ARAC = KOK / "backend" / "server" / "src" / "pemf_backend" / "destek_paketi.py"
 
 
-# Y312 (PX, ölçüldü): modül adı kapsam kaynağındaki `tools.destek_paketi` OLMALI. coverage.py izleme kararını dosya başına İLK
+# Y312 (PX, ölçüldü): modül adı kapsam kaynağındaki `pemf_backend.destek_paketi` OLMALI. coverage.py izleme kararını dosya başına İLK
 # yürütmede verir ve önbelleğe alır; takma adla (eski "kp3_destek_paketi") ilk yürütme dosyayı süreç boyunca ölçüm DIŞI bırakıyordu
-# → seri (alfabetik) koşuda `tools/destek_paketi.py` hiç ölçülmüyordu ("module-not-measured"), paralel `--cov`da işçi dağılımına göre
+# → seri (alfabetik) koşuda `backend/server/src/pemf_backend/destek_paketi.py` hiç ölçülmüyordu ("module-not-measured"), paralel `--cov`da işçi dağılımına göre
 # kısmen ölçülüp TOTAL'i düşürüyordu. Kopya `sys.modules`'a yine GİRMEZ (her çağrı taze yürütme).
-def _arac_kopyasi(ad="tools.destek_paketi"):
+def _arac_kopyasi(ad="pemf_backend.destek_paketi"):
     spec = importlib.util.spec_from_file_location(ad, ARAC)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -46,7 +46,7 @@ def _arac_kopyasi(ad="tools.destek_paketi"):
 
 
 def test_pii_listesi_eksik_tablo_atlanir_okunan_maskelenir(monkeypatch, tmp_path):
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     c = sqlite3.connect(":memory:")
     # eski şema: `operator_name` sütunu YOK → ortadaki sorgu patlar; sonraki sorgular (e-posta, hasta / sahip adı) yine okunmalı
@@ -69,8 +69,8 @@ def test_gunluk_kuyrugu_okunamazsa_isaret(tmp_path):
 def test_saglik_ozeti_okuyucular_patlasa_da_uretilir(monkeypatch, tmp_path):
     import platform
 
-    from servers import firmware_manager
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.update import firmware_manager
 
     def _patla(*a, **k):
         raise OSError("okunamadı")
@@ -108,7 +108,7 @@ def _ortam(monkeypatch, **degerler):
 
 def test_cli_veri_koku_secim_sirasi(monkeypatch, tmp_path):
     arac = _arac_kopyasi()
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(path_utils, "get_app_data_directory", lambda: tmp_path / "uygulama")
     makine = tmp_path / "pd" / "PEMF_System" / "PEMF_GUI"
@@ -131,7 +131,7 @@ def test_depo_koku_donmus_ve_isaretsiz_ve_sys_path(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert arac._depo_koku(tmp_path) is None
     monkeypatch.delattr(sys, "frozen")
-    arka = str(KOK / "apps" / "backend")
+    arka = str(KOK / "backend" / "server" / "src")
     monkeypatch.setattr(sys, "path", [p for p in sys.path if Path(p) not in (KOK, Path(arka))])
     _arac_kopyasi()
     assert str(KOK) in sys.path and arka in sys.path, "depo kökü / backend sys.path'e eklenmedi"

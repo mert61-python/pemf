@@ -10,15 +10,15 @@
    fonksiyonlardadır ve KOŞTURULMAZ.
 
 ⚠️ `sys.path` BİLEREK daraltılır: yalnız betiğin kendi dizini + site-packages. Test süreci
-   `conftest` yüzünden `apps/backend`i zaten taşıyor; onu bırakırsak ölü betikler ÇÖZÜLÜR
+   `conftest` yüzünden `backend/server/src/pemf_backend`i zaten taşıyor; onu bırakırsak ölü betikler ÇÖZÜLÜR
    görünür ve kapı hiçbir şey ölçmez.
 
 ⚠️ `--ic-importlar` (D0Ö.19, B-10.32): önsöz yalnız ÜST-DÜZEY import'ları ölçer; fonksiyon ya da
-   `try` İÇİNDEKİ import'lar (`def _sirlari_oku(): from utils import …`) koşturulmadığı için
+   `try` İÇİNDEKİ import'lar (`def _sirlari_oku(): from pemf_backend.common import …`) koşturulmadığı için
    F4 taşımasında ölen betikler (emanet, vault tatbikatı, XAI ses kolu, soak veri kökü) açılışta
    SAĞLAM göründü. Bu kipte, gövde KOŞTURULMADAN, betiğin AST'sindeki TÜM birinci-taraf import
    düğümlerinin üst paketi önsözün kurduğu `sys.path` ile `importlib.util.find_spec`'le çözülür
-   ve çözümün deponun KANONİK konumuna (`kok/<ad>` ya da `kok/apps/backend/<ad>`) düştüğü
+   ve çözümün deponun KANONİK konumuna (`kok/<ad>` ya da `kok/backend/server/src/<ad>`) düştüğü
    denetlenir (site-packages'taki aynı adlı paket, depo içindeki bayat kopya ve düzenli paketin
    ad-alanı parçası sayılmaz).
 
@@ -29,7 +29,7 @@
      yalnız paketin `__init__`i bir şey BAĞLIYORSA (öznitelik olabilir — karar için `__init__` AST'si
      çözümlenmeli, yapılmadı). `__init__`i yalnız docstring olan ya da hiç olmayan (ad-alanı) pakette
      `ad` YALNIZ alt modül olabilir → D0Ö.19 ek-3'ten beri dosya sisteminde aranır
-     (`from utils import secrets_manager`); noktalı adlar (`utils.x`) D0Ö.20 ek'ten beri aranır;
+     (`from pemf_backend.security import secrets_manager`); noktalı adlar (`utils.x`) D0Ö.20 ek'ten beri aranır;
    · modül düzeyinde, yol kurulumundan ÖNCE çağrılan bir fonksiyonun içindeki import;
    · `dar_yol` betik dizinini yola koyar; gömülü `._pth` çalışma anında koymaz (kapı daha hoşgörülü).
 
@@ -176,7 +176,7 @@ def yol_kurulumu_dugumleri(agac: ast.Module) -> list[ast.stmt]:
 def dar_yol(betik: Path, depo_koku: Path) -> list[str]:
     """Betiğin GERÇEK açılış yolu: kendi dizini + yorumlayıcının kendi yolları.
 
-    ⚠️ DEPO yolları ATILIR (conftest `apps/backend`i ekliyor; bırakılırsa ölü betikler
+    ⚠️ DEPO yolları ATILIR (conftest `backend/server/src/pemf_backend`i ekliyor; bırakılırsa ölü betikler
     çözülür görünür ve kapı hiçbir şey ölçmez).
     ⚠️ AMA stdlib/DLL dizinleri KALIR. İlk yazımda yalnız `site-packages` bırakmıştım ve
     gömülü Python'un DLL dizini düştüğü için 9 betik `No module named '_socket'` verdi —
@@ -201,13 +201,13 @@ _TEMIZ_MODULLER: dict = {}
 
 
 def ilk_taraf_adlari(kok: Path) -> set[str]:
-    """Deponun KENDİ üst-düzey Python adları: kökteki ve `apps/backend` altındaki modül/paketler.
+    """Deponun KENDİ üst-düzey Python adları: kökteki ve `backend/server/src/pemf_backend` altındaki modül/paketler.
 
     ⚠️ Yalnız bunlar denetlenir: üçüncü-taraf isteğe bağlı bağımlılıklar `try` içinde BİLEREK
     eksik olabilir (`sqlcipher3` yoksa `pysqlcipher3`); birinci-taraf bir ad ise asla eksik olamaz.
     """
     adlar: set[str] = set()
-    for taban in (kok, kok / "apps" / "backend"):
+    for taban in (kok, kok / "backend" / "server" / "src"):
         if not taban.is_dir():
             continue
         for p in taban.iterdir():
@@ -228,7 +228,7 @@ def _kanonik_konumlar(ad: str, kok: Path) -> list[Path] | None:
 
     ⚠️ D0Ö.19 ek: "depo içinde HERHANGİ bir yer" yetmiyordu — betik dizini yolda olduğu için depo
     içindeki bayat bir kopya (ör. `tools/dev/utils/`) çözüm sayılıyordu. Kanonik: `kok/<ad>` ya da
-    `kok/apps/backend/<ad>` (paket dizini ya da `<ad>.py`). Depoda DÜZENLİ paket olan bir ad için
+    `kok/backend/server/src/<ad>` (paket dizini ya da `<ad>.py`). Depoda DÜZENLİ paket olan bir ad için
     ad-alanı spec'i de reddedilir: düzenli paket yoldaysa Python ad-alanı döndürmez; dönmesi
     gerçek paketin yolda OLMADIĞI demektir.
     """
@@ -239,7 +239,7 @@ def _kanonik_konumlar(ad: str, kok: Path) -> list[Path] | None:
         return None
     if spec is None:
         return None
-    tabanlar = (kok.resolve(), kok.resolve() / "apps" / "backend")
+    tabanlar = (kok.resolve(), kok.resolve() / "backend" / "server" / "src")
     try:
         if spec.submodule_search_locations is not None:
             konumlar = {Path(x).resolve() for x in spec.submodule_search_locations}
@@ -263,7 +263,7 @@ def _depo_ici_mi(dosya: str, kok: Path) -> bool:
 def _alt_modul_var(tam_ad: str, konumlar: list[Path]) -> bool:
     """`a.b.c`: üst paketin kanonik dizinlerinden başlayarak her parça dosya sisteminde var mı?
 
-    ⚠️ D0Ö.20 ek (tur 4): yalnız üst paket çözülüyordu — `utils.file_acl` taşınsa kapı YEŞİL kalırdı.
+    ⚠️ D0Ö.20 ek (tur 4): yalnız üst paket çözülüyordu — `pemf_backend.security.file_acl` taşınsa kapı YEŞİL kalırdı.
     Modül KOŞTURULMAZ: alt paket dizini (`__init__`li ya da ad-alanı) ya da SON parça için `<parça>.py`.
     """
     parcalar = tam_ad.split(".")[1:]
@@ -306,8 +306,8 @@ def _init_ad_baglamaz(dizin: Path) -> bool:
 def _from_ad_hatalari(d: ast.ImportFrom, konumlar: list[Path], bakilan: set[str]) -> list[str]:
     """`from paket import ad`: `__init__`i ad bağlamayan pakette `ad` YALNIZ alt modül olabilir.
 
-    ⚠️ D0Ö.19 ek-3 (tur 6): `ad` hiç denetlenmiyordu — `utils/secrets_manager.py` taşınsa
-    `from utils import secrets_manager` (emanet, kurtarma) kapıda YEŞİL kalırdı. `__init__` bir şey
+    ⚠️ D0Ö.19 ek-3 (tur 6): `ad` hiç denetlenmiyordu — `security/secrets_manager.py` taşınsa
+    `from pemf_backend.security import secrets_manager` (emanet, kurtarma) kapıda YEŞİL kalırdı. `__init__` bir şey
     bağlıyorsa `ad` öznitelik olabilir: karar VERİLMEZ (kör alan, modül başlığında yazılı).
     """
     dizinler = _paket_dizinleri(d.module, konumlar)

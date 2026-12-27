@@ -2,7 +2,7 @@
 """2-F incelemesi §10 #4 (D5 · yardımcı E) — KVKK anonimleştirme kalıcı BEKLEYEN listesindeki hastanın kanonik KARTI SİLİNİRSE girdi
 listeden DÜŞER (iz + uyarı); kartı duran hastanın girdisi KALIR; hasta DB'si okunamazken hiçbir girdi düşmez.
 
-ÖLÇÜLEN KUSUR (HEAD 9c6d4505): `services.kvkk_anonimlestirme._bekleyenleri_isle` yalnız kanonik tarafı `anonymized=1` olan girdileri
+ÖLÇÜLEN KUSUR (HEAD 9c6d4505): `pemf_backend.maintenance.kvkk_anonimlestirme._bekleyenleri_isle` yalnız kanonik tarafı `anonymized=1` olan girdileri
 işler. Kartı silinen hastada `pdb.get_patient` → None → girdi hiç işlenmez, hiç düşmez: tedavi DB'sinin `system_settings`
 `kvkk_anonim_bekleyen` JSON'unda hastanın DÜZ ad / sahip / e-posta kopyası SÜRESİZ kalıyor, her gün yeniden okunuyor, günlükte tek satır
 yok, `tedavi_bekleyen` sayısı şişik kalıyordu. İki yol:
@@ -16,7 +16,7 @@ kalıyordu); tedavi adımı düşerse girdi KALIR. Bu dosya girdinin düşmesini
 kartı DURAN hastanın ayna satırında (silinenin adımı uygulanabilsin); adımın kendisi `test_kvkk_SILINEN_kartin_tedavi_gecmisi_ANONIMLESIR_Y204.py`.
 
 Kurulum EN ALT katta: tedavi / kanonik adımın düşmesi GERÇEK SQLite tetikleyicisiyle (`RAISE(ABORT)`), kart silmesi GERÇEK
-`PatientDatabase.delete_patient`, okunamayan hasta DB'si GERÇEK "no such table". GERÇEK `services.kvkk_anonimlestirme.tur`.
+`PatientDatabase.delete_patient`, okunamayan hasta DB'si GERÇEK "no such table". GERÇEK `pemf_backend.maintenance.kvkk_anonimlestirme.tur`.
 """
 
 from __future__ import annotations
@@ -34,8 +34,8 @@ IZ = "kvkk.bekleyen_silinen_hasta"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -68,7 +68,7 @@ def _seans(tdb, ad, pid):
 
 
 def _onay(tdb):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     tdb.anonim_onayi_yaz(gun=kv.ESIK_GUN, sayi=2, kim=HEKIM)
 
@@ -96,7 +96,7 @@ def _ham_liste(tdb) -> str:
 
 def _A_kur(pdb, tdb):
     """İki hasta onaylı turda kanonik olarak anonimleşir; tedavi adımı (GERÇEK tetikleyici) düşer → ikisi de listede."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     p1, p2 = _hasta(pdb, "Pamuk Silinen-E4"), _hasta(pdb, "Boncuk Duran-E4")
     _seans(tdb, "Pamuk Silinen-E4", p1)
@@ -115,7 +115,7 @@ def _A_kur(pdb, tdb):
 
 def test_KRITIK_A_tedavi_adimi_dusen_hastanin_KARTI_SILINIRSE_girdisi_DUSER_iz_ve_uyari(o, caplog):
     """MUTASYON: silinen kart sınaması yok → KIRMIZI (girdi süresiz kalır); iz yok → KIRMIZI; yalnız ilk girdi sınanır → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1, p2 = _A_kur(pdb, tdb)
@@ -155,7 +155,7 @@ def test_KRITIK_A_tedavi_adimi_dusen_hastanin_KARTI_SILINIRSE_girdisi_DUSER_iz_v
 
 
 def test_KRITIK_B_kanonik_adimi_dusen_adayin_KARTI_SILINIRSE_girdisi_DUSER(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1 = _hasta(pdb, "Zeytin Aday-E4")
@@ -178,7 +178,7 @@ def test_KRITIK_B_kanonik_adimi_dusen_adayin_KARTI_SILINIRSE_girdisi_DUSER(o):
 
 def test_KARSIT_karti_DURAN_anonim_hastanin_girdisi_KALIR_ve_sonra_ISLENIR(o):
     """Kart silinmedikçe hiçbir girdi düşmez; tedavi adımı düzelince girdi işlenip düşer (B-3.34 sözleşmesi aynen). Silinen-kart izi YOK."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1, p2 = _A_kur(pdb, tdb)
@@ -192,7 +192,7 @@ def test_KARSIT_karti_DURAN_anonim_hastanin_girdisi_KALIR_ve_sonra_ISLENIR(o):
 
 def test_KARSIT_hasta_DB_okunamazken_HICBIR_girdi_DUSMEZ(o):
     """Varlık okunamıyorsa (GERÇEK 'no such table') girdi 'silinmiş' SAYILMAZ — liste aynen kalır, iz yok (fail-safe)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = o
     p1, p2 = _A_kur(pdb, tdb)

@@ -48,7 +48,7 @@ class _Termal:
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
     monkeypatch.setattr(j, "_canli_oturumlar", {})
@@ -167,8 +167,8 @@ def test_KRITIK_teslim_EDILMEYEN_analiz_ayrimi_BIRAKIR_son_jeton_sonraki_analize
     """Uçtan uca: gerçek uygulama + jeton_gate / jeton_tuketimi. Termal kapının 422'si (uç istisnası) → jeton düşmez VE ayrım
     bırakılır; hemen ardından gelen geçerli analiz son jetonla 200 alır."""
     o = ortam
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     gercek = air._get_or_load_model
     o.monkeypatch.setattr(air, "_get_or_load_model", lambda ad, y: _Termal() if ad == "thermal" else gercek(ad, y))
@@ -289,10 +289,10 @@ def test_KRITIK_kesin_red_UZLASTIRMADA_kaydi_DUSURUR_eksi_bakiye_YOK_S4BI8(ortam
 def test_KRITIK_GERCEK_rpc_tasimasi_yalniz_YETERSIZ_cevabini_kesin_red_sayar(monkeypatch, durum, govde, beklenen):
     """Gerçek `_tuketim_gonder_canli` (sahte yalnız `requests.post` + `get_secret`): `{"ok": false, "sebep": "yetersiz"}` →
     kesin red (deftere yazılmaz); başarı → True; başka red / HTTP hatası → False (deftere, fail-open)."""
+    import pemf_backend.security.secrets_manager as sm
     import requests
-    import utils.secrets_manager as sm
 
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(
         sm, "get_secret",
         lambda ad, default="", generate=False: {"supabase_url": "http://sahte.invalid", "supabase_anon_key": "anon-sahte"}.get(ad, default),
@@ -321,8 +321,8 @@ def test_KRITIK_SONUCSUZ_canli_kare_ayrimi_BIRAKIR_son_jeton_elle_analize_kalir(
     import numpy as np
 
     o = ortam
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     class _Seg:
         def predict(self, **k):

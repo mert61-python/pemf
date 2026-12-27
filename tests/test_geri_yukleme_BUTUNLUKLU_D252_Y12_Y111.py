@@ -39,8 +39,8 @@ AYSE = "dr.ayse@klinik.com"
 @pytest.fixture
 def iki(tmp_path, monkeypatch):
     """A (kaynak, yedek alınır: Mia, Pamuk) · B (hedef, DOLU: Mia + Zeytin — Zeytin yedekte YOK)."""
-    from servers import api_server as api
-    from servers import auth, operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth, operator_tokens
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "CIHAZ-TOKEN")
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
@@ -81,7 +81,7 @@ def _govde(i, confirm="REPLACE_ALL"):
 def _paket_satirlari(i):
     import base64
 
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     return decrypt_bundle(base64.b64decode(i.paket["data_b64"]), PAROLA)
 
@@ -127,7 +127,7 @@ def test_KRITIK_D252_uc_REPLACE_silme_DUSERSE_basari_DEMEZ_kayitlar_DEGISMEZ(iki
 
 
 def test_KRITIK_P2u_EKLEME_kilitliyken_hata_YUTULMAZ_basari_0_seans_DONMEZ(tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)
@@ -212,8 +212,8 @@ def test_KRITIK_Y111_DOLU_cihazda_REPLACE_ALL_cihaz_DISINDAN_403_hicbir_sey_degi
 
 
 def test_KARSIT_Y111_BOS_cihaza_ilk_ice_aktarma_cihaz_disindan_BUGUNKU_gibi(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import auth
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "CIHAZ-TOKEN")
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")

@@ -19,9 +19,9 @@ AYSE = "dr.ayse@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     kok = tmp_path / "veri"
     kok.mkdir()
@@ -54,8 +54,8 @@ def _jeton(o):
 
 def test_KRITIK_destek_paketi_URETILIRKEN_Kilitle_iz_YETKILENDIREN_hekimin_adina(o, monkeypatch):
     """MUTASYON / HEAD: kimlik işlemden önce çözülmez → iz SAHİPSİZ → KIRMIZI."""
-    from servers import operator_tokens
-    from utils import support_bundle
+    from pemf_backend.maintenance import support_bundle
+    from pemf_backend.security import operator_tokens
 
     j = _jeton(o)
     orj = support_bundle.olustur
@@ -75,7 +75,7 @@ def test_KRITIK_destek_paketi_URETILIRKEN_Kilitle_iz_YETKILENDIREN_hekimin_adina
 
 
 def test_KARSIT_istekten_ONCE_iptal_edilmis_jetonla_iz_SAHIPSIZ(o):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     j = _jeton(o)
     operator_tokens.iptal(j)

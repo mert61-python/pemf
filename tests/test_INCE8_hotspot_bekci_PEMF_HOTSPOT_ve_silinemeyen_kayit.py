@@ -96,7 +96,7 @@ def test_KARSIT_INCE8_a_silinebilen_kayitlar_SILINIR_isaret_YAZILMAZ(m):
 
 @pytest.fixture
 def iki_kayit(tmp_path, monkeypatch):
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     pd, lad = tmp_path / "pd.json", tmp_path / "lad.json"
     monkeypatch.setattr(system_router, "_hotspot_durum_dosyalari", lambda: [pd, lad])

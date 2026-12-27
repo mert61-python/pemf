@@ -2,12 +2,12 @@
 # Author: mertaygn
 """STM32 GÜVENLİ REFLASH — CLI yüzü.
 
-⚠️ **MANTIK BURADA DEĞİL:** `apps/backend/utils/stm_yakma.py`. Sebebi ölçüldü (2026-09-22):
+⚠️ **MANTIK BURADA DEĞİL:** `backend/server/src/pemf_backend/update/stm_yakma.py`. Sebebi ölçüldü (2026-09-22):
 sevk edilen pakete betiklerden YALNIZ altı `.ps1` giriyor
 (`tools/build/make_base_zip.ADD_SCRIPTS`) — `tools/dev/*.py` **hiç gitmiyor**. Sahip kararıyla
 firmware güncellemesi OTOMATİK olacak, yani akış **kurulu cihazda** koşacak; mantık burada
 kalsaydı sahada hiç bulunmazdı. Bu dosya yalnız argüman ayrıştırır ve YAZDIRIR.
-(Aynı desen: `tools/build/source_crypto.py` → `utils/source_crypto.py`.)
+(Aynı desen: `tools/build/source_crypto.py` → `security/source_crypto.py`.)
 
 KULLANIM
     python tools/dev/stm_yak.py --bin firmware_cikti/pemf.bin
@@ -41,17 +41,17 @@ from pathlib import Path
 #    orada `sys.path[0]` otomatik olarak betiğin dizini OLMAZ.
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend)")
+    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend)")
 
 
 _KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (Path(__file__).resolve().parent, _KOK, _KOK / "apps" / "backend"):
+for _yol in (Path(__file__).resolve().parent, _KOK, _KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
-from utils.stm_yakma import TAMAM, elle_kurtarma, yakma_akisi  # noqa: E402
+from pemf_backend.update.stm_yakma import TAMAM, elle_kurtarma, yakma_akisi  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:

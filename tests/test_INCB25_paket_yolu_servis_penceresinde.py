@@ -29,7 +29,15 @@ def _duz(d: dict, on: str = ""):
 
 
 def _sunucu(dil: str) -> dict:
-    return dict(_duz(json.loads((_KOK / "apps" / "backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))))
+    return dict(
+        _duz(
+            json.loads(
+                (_KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / f"{dil}.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+        )
+    )
 
 
 def _servis_adi(dil: str) -> str:

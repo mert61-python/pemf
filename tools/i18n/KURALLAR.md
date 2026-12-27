@@ -24,7 +24,7 @@ sonrası). Sahip kararları Y157–Y161. Kısa özet kökteki `CLAUDE.md`'de. Ö
 |---|---|---|
 | arayüz (`frontend/ui`) | `src/i18n/{tr,en}/<adAlani>.json` (+ `kaynaklar.ts`) | `const { t } = useTranslation();` → `t("adAlani.x.y")` |
 | site (`frontend/web`) | `src/i18n/{tr,en}/<adAlani>.json` (+ `kaynaklar.ts`) | aynı (tek tırnak, noktalı virgülsüz — sitenin biçimi) |
-| sunucu (`apps/backend`) | `i18n/{tr,en}.json` | `from utils import ceviri` → `ceviri.t("alan.x", ad=deger)` |
+| sunucu (`backend/server/src/pemf_backend`) | `i18n/{tr,en}.json` | `from pemf_backend.common import ceviri` → `ceviri.t("alan.x", ad=deger)` |
 | launcher Rust | `launcher/i18n/{tr,en}.json` → `rust.*` | `pemf_launcher_core::dil::t("rust.x")` / `t_ile("rust.x", &[("ad", &deger)])` |
 | launcher arayüz | aynı katalog → `ui.*` (ÜRETİLİR: `ui/i18n_katalog.js`) | `index.html`'de `t().anahtar` — `t()` = eski sözlük + katalog (§4.11) |
 | NSIS | aynı katalog → `nsis.*` (ÜRETİLİR: `hooks.nsi` LangString bloğu) | `"$(PEMF_<anahtar>)"` |
@@ -171,8 +171,8 @@ raise HTTPException(status_code=404, detail=ceviri.t("hasta.hata.bulunamadi"))
 ```
 Dil isteğin `X-PEMF-Dil` başlığından (ara katman); başlıksız = tr (eski APK); `Accept-Language` YOK SAYILIR; istek dışında cihaz dili.
 Arayüz sunucu METNİNE göre DALLANMAZ: makine-okur alan (`kod`, `X-PEMF-Jeton-Sebep` deseni) eklenir; metin eşleşmesi yalnız eski sunucu
-geri uyumu için kalır. ⚠️ Yalnız stdlib kullanan YAPRAK modüller (`utils/klinik_asgari.py`, `image_domain`, `ses_kalitesi` — AI Docker
-imajına tek satırla girer) `utils.ceviri` İÇE AKTARMAZ: metin `kod` döner, çağıran yönlendirici çevirir.
+geri uyumu için kalır. ⚠️ Yalnız stdlib kullanan YAPRAK modüller (`ai/klinik_asgari.py`, `image_domain`, `ses_kalitesi` — AI Docker
+imajına tek satırla girer) `pemf_backend.common.ceviri` İÇE AKTARMAZ: metin `kod` döner, çağıran yönlendirici çevirir.
 
 ### 4.9 WS olayı
 ```python
@@ -297,7 +297,7 @@ bağımlılığı kuralı da orada; çıkarıcının Rust dizge / karakter sabit
 - Kaynak tarayan kapı dizgiyi YORUMDA da bulur; `//.*`'ı `re.S` ile koşmak DOSYA SONUNA kadar yutar → blok / satır yorumunu ayrı soy, ya da AST.
 - gitleaks `generic-api-key`: tanımlayıcı / grup adında `api` parçası kullanma (`sunucu-10b-ana-sunucu`); muafiyet genişletme, `--no-verify` YOK.
 - Bash heredoc ters bölüyü bozar → JSON / betik / commit iletisi Write ile yazılır.
-- Elle depo kökü çıpası (`Path(__file__).parents[N]`) yasak → `utils.path_utils.kaynak_kokunu_bul` (var olan kapı yakalar).
+- Elle depo kökü çıpası (`Path(__file__).parents[N]`) yasak → `pemf_backend.common.path_utils.kaynak_kokunu_bul` (var olan kapı yakalar).
 
 ## 11. Büyük dosya, kısmi dosya, bayrak
 

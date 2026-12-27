@@ -86,13 +86,13 @@ def test_KRITIK_tek_kare_CANLI_aciksa_kare_yoksa_canliyi_KAPATMAZ(canli, monkeyp
 @pytest.fixture()
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
 
 def test_KRITIK_uc_hazir_olmayan_karede_200_BEKLIYOR_kapali_oturumda_409(istemci, monkeypatch):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     gelen = []
 
@@ -109,7 +109,7 @@ def test_KRITIK_uc_hazir_olmayan_karede_200_BEKLIYOR_kapali_oturumda_409(istemci
 
 
 def test_KARSIT_hazir_karede_eski_yanit_AYNI(istemci, monkeypatch):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setattr(
         kk,

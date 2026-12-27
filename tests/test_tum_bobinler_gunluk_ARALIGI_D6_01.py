@@ -30,7 +30,7 @@ def _calisan(hc) -> list[int]:
 
 @pytest.mark.parametrize("bobin_sayisi", [None, 6])
 def test_start_all_gunlugu_SURULEN_bobin_araligini_yazar(caplog, monkeypatch, bobin_sayisi):
-    import controllers.hardware_controller as hcm
+    import pemf_backend.device.hardware_controller as hcm
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -53,7 +53,7 @@ def test_start_all_gunlugu_SURULEN_bobin_araligini_yazar(caplog, monkeypatch, bo
 
 @pytest.mark.parametrize("bobin_sayisi", [None, 6])
 def test_stop_all_gunlugu_DURDURULAN_bobin_araligini_yazar_STOP_davranisi_ayni(caplog, monkeypatch, bobin_sayisi):
-    import controllers.hardware_controller as hcm
+    import pemf_backend.device.hardware_controller as hcm
 
     from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 

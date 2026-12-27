@@ -162,7 +162,7 @@ def test_KRITIK_gecersiz_bobin_parametresi_422_ve_HICBIR_paket_yok(ortam, satir)
 
 
 def test_KARSIT_ESP_acikken_ESP_bobini_KENDI_parametresiyle_yayinlanir(ortam, monkeypatch):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     from pemf_testkit.topoloji import ESP_BOBIN
 

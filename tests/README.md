@@ -43,8 +43,8 @@ Backend'in otomatik testleri. Dal push'larında (main / master / production-hard
 | API sözleşme/tasarım/güvenlik, gözlemlenebilirlik, OTA rollback | ilgili `test_*` dosyaları |
 
 ## Simülasyon modu
-- `PEMF_SIMULATE=1` (sanal STM+ESP+8-bobin sensör) [`../apps/backend/servers/api_server.py`](../apps/backend/servers/README.md) + `infra/deploy/*.env`'te kablolu — **ama pytest varsayılanı değil**: [`plugin.py`](../tools/testkit/src/pemf_testkit/plugin.py) süreç başında TEK normalizasyonla siler (dış kabuk/CI `PEMF_SIMULATE:""` ya da `1` verse de), test modülleri yazmaz, bir test env'de bırakırsa KIRMIZI olur (D0Ö.11 — kapı: [`test_pemf_simulate_tek_kaynak.py`](test_pemf_simulate_tek_kaynak.py)). Sim davranışı gereken test döngüyü doğrudan ve sınırlı turla koşturur.
+- `PEMF_SIMULATE=1` (sanal STM+ESP+8-bobin sensör) [`../backend/server/src/pemf_backend/api/api_server.py`](../backend/server/src/pemf_backend/api/README.md) + `infra/deploy/*.env`'te kablolu — **ama pytest varsayılanı değil**: [`plugin.py`](../tools/testkit/src/pemf_testkit/plugin.py) süreç başında TEK normalizasyonla siler (dış kabuk/CI `PEMF_SIMULATE:""` ya da `1` verse de), test modülleri yazmaz, bir test env'de bırakırsa KIRMIZI olur (D0Ö.11 — kapı: [`test_pemf_simulate_tek_kaynak.py`](test_pemf_simulate_tek_kaynak.py)). Sim davranışı gereken test döngüyü doğrudan ve sınırlı turla koşturur.
 - STM sanal test: `../tools/dev/stm32_simulator.py` (socket 5100).
 
 ---
-İlgili: [firmware/](../firmware/README.md) · [apps/backend/controllers/](../apps/backend/controllers/README.md) · [tools/ (simülatörler)](../tools/README.md) · [.github/ (CI)](../.github/README.md)
+İlgili: [firmware/](../firmware/README.md) · [backend/server/src/pemf_backend/](../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../tools/README.md) · [.github/ (CI)](../.github/README.md)

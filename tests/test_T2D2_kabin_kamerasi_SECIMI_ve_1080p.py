@@ -109,7 +109,7 @@ def test_tarama_acilanlari_listeler_onizlemeli_ve_EN_YUKSEK_mod_okumadan_ONCE(ve
 def ayar_istemcisi(veri):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from servers import settings_router as sr
+    from pemf_backend.api import settings_router as sr
 
     app = FastAPI()
     app.include_router(sr.router)
@@ -151,7 +151,7 @@ def test_uc_tarama_AI_kamerayi_tutarken_409_eylem_metni(ayar_istemcisi, monkeypa
 
 
 def test_KRITIK_ai_router_SABIT_VideoCapture_0_KALMADI():
-    kaynak = (KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     kod = "\n".join(s.split("#", 1)[0] for s in kaynak.splitlines())  # yorum satırları dışında
     assert "VideoCapture(" not in kod, "ai_router kamerayı kabin_kamerasi.kamera_ac dışında açıyor"
     assert kaynak.count("kabin_kamerasi.kamera_ac(cv2)") >= 3, "hazırlık + AI Pro döngüsü seçili kamerayı açmıyor"
@@ -159,7 +159,7 @@ def test_KRITIK_ai_router_SABIT_VideoCapture_0_KALMADI():
 
 @pytest.fixture
 def hazirlik(veri, monkeypatch):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     cv = _SahteCv2()
     monkeypatch.setattr(air.cv2, "VideoCapture", cv.VideoCapture)
@@ -204,10 +204,10 @@ def test_KRITIK_hazirlik_dongusu_SECILI_kamerayi_EN_YUKSEK_mod_ile_acar(hazirlik
 
 @pytest.mark.parametrize("uc", ["/api/ai/pro/hazirlik/baslat", "/api/ai/pro/start"])
 def test_KRITIK_uclar_secim_YOKSA_409_eylem_metni_ve_onay_TUKETILMEZ(veri, monkeypatch, uc):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     from pemf_testkit import i18n_yardimci as iy
 

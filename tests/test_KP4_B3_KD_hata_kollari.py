@@ -43,13 +43,13 @@ def _tr(anahtar: str, **p) -> str:
 
 
 def _kml(ad: str, yol: str) -> dict:
-    from utils.kamera_kimligi import kimlik
+    from pemf_backend.cabin.kamera_kimligi import kimlik
 
     return kimlik(ad, yol)
 
 
 def _kk():
-    from servers import kabin_kalibrasyonu as kk
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
 
     return kk
 
@@ -90,7 +90,7 @@ def test_sonlu_sayi_denetimi_SAYI_olmayani_reddeder(deger, beklenen):
 
 
 def test_seans_durumu_OKUNAMAZSA_kalibrasyonu_ENGELLEMEZ(monkeypatch):
-    import servers
+    import pemf_backend.api as servers
 
     class _Bozuk:
         def __getattr__(self, ad):
@@ -160,7 +160,7 @@ def test_ic_parametre_OKUNAMAZSA_422_kare_boyutunu_soyler(monkeypatch, caplog):
 
 
 def test_kare_AI_PRO_kamerayi_tutuyorsa_409(env, monkeypatch):
-    import servers.settings_router as sr
+    import pemf_backend.api.settings_router as sr
 
     monkeypatch.setattr(sr, "_ai_kamerasi_mesgul", lambda: True)
     r = env["client"].post("/api/ai/pro/kalibrasyon/kare", json={})
@@ -168,7 +168,7 @@ def test_kare_AI_PRO_kamerayi_tutuyorsa_409(env, monkeypatch):
 
 
 def test_kare_kamera_SECILMEMISSE_409_secim_metni(env, monkeypatch):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     def _secilmedi(*a, **k):
         raise kk.KameraSecilmedi()
@@ -179,7 +179,7 @@ def test_kare_kamera_SECILMEMISSE_409_secim_metni(env, monkeypatch):
 
 
 def test_kare_ALINAMAZSA_503_secili_INDEKSI_soyler(env, monkeypatch):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setattr(kk, "kare_al", lambda *a, **k: None)
     r = env["client"].post("/api/ai/pro/kalibrasyon/kare", json={})
@@ -190,7 +190,7 @@ def test_kare_BOYUTU_bildirilenle_UYUSMAZSA_503(env, monkeypatch):
     import base64
 
     import cv2
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     ok, b = cv2.imencode(".jpg", np.zeros((10, 10, 3), np.uint8))
     kare = {
@@ -233,7 +233,7 @@ def test_kaydet_DOSYAYA_yazilamazsa_503_neden_turu_ve_kalibrasyon_YOK(env, monke
 
 
 def test_kaydet_DENETIM_IZI_yazilamazsa_kayit_DURMAZ(env, monkeypatch, caplog):
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
 
     class _DB:
         def record_session_event(self, *a, **k):
@@ -393,7 +393,7 @@ def test_sahne_yenile_KUYU_araligi_olculemezse_sahneye_gore_karar_YAZILAMAZSA_50
 def test_kabin_kamerasi_GECERSIZ_indeksli_kayit_SECIM_sayilmaz(monkeypatch, tmp_path):
     import json
 
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.delenv(kk.ORTAM_DEGISKENI, raising=False)
     monkeypatch.setattr(kk, "_veri_koku", lambda: tmp_path)
@@ -403,7 +403,7 @@ def test_kabin_kamerasi_GECERSIZ_indeksli_kayit_SECIM_sayilmaz(monkeypatch, tmp_
 
 
 def test_kabin_kamerasi_kalibrasyon_COZUNURLUGU_okunamazsa_ya_da_eksikse_SECMEZ(monkeypatch, tmp_path):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     sd = _sd()
     monkeypatch.setattr(kk, "_veri_koku", lambda: tmp_path)
@@ -421,8 +421,8 @@ def test_kabin_kamerasi_kalibrasyon_COZUNURLUGU_okunamazsa_ya_da_eksikse_SECMEZ(
 
 
 def test_kabin_kamerasi_AYGIT_YOLU_degisince_AD_VIDPID_ile_acilir_ve_gunluge_yazilir(monkeypatch, caplog):
-    from utils import kabin_kamerasi as kk
-    from utils import kamera_kimligi
+    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.cabin import kamera_kimligi
 
     eski_yol = r"\\?\usb#vid_1bcf&pid_28c4&mi_00#eski"
     yeni_yol = r"\\?\usb#vid_1bcf&pid_28c4&mi_00#yeni"
@@ -439,7 +439,7 @@ def test_msmf_kamera_listesi_WINDOWS_disinda_ve_HATADA_bos_SORGU_sonucunu_aynen_
     # bir kopyasında ölçülür (kapsam dosya adına bağlı); gerçek Media Foundation sorgusu (`_msmf_kameralar`) burada da sahte.
     import importlib.util
 
-    from utils import kamera_kimligi
+    from pemf_backend.cabin import kamera_kimligi
 
     spec = importlib.util.spec_from_file_location("kp4_kamera_kimligi_taze", kamera_kimligi.__file__)
     kmk = importlib.util.module_from_spec(spec)
@@ -460,8 +460,8 @@ def test_msmf_kamera_listesi_WINDOWS_disinda_ve_HATADA_bos_SORGU_sonucunu_aynen_
 
 
 def test_ai_pro_hedef_kalibrasyon_ve_SECIM_okunamazsa_FAIL_SAFE(monkeypatch, caplog):
-    from servers import ai_pro_hedef as h
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.ai import ai_pro_hedef as h
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     sd = _sd()
 

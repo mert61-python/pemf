@@ -47,20 +47,31 @@ _VERSION = KOK / "VERSION"
 _SURUMLER = KOK / "versions.json"
 
 #: `__init__.py` tasimasi gereken, uretimde/araclarda paket gibi import edilen dizinler.
-_PAKET_DIZINLERI = ("controllers", "tools", "tools/build", "tools/ci", "tools/dev", "tools/i18n", "tools/release")
+_PAKET_DIZINLERI = (
+    "backend/server/src/pemf_backend/device",
+    "tools",
+    "tools/build",
+    "tools/ci",
+    "tools/dev",
+    "tools/i18n",
+    "tools/release",
+)
 
 
 def paket_yolu(ad: str) -> Path:
     """Paketin DISKTEKI yeri.
 
     ⚠️ SABIT `KOK / ad` VARSAYIMI KIRILDI (2026-09-18, klasor duzeni F4): bes urun paketi
-    `apps/backend/` altina tasindi. Import ADLARI degismedi ama disk yolu degisti; bu kapi
+    `backend/server/src/pemf_backend/` altina tasindi. Import ADLARI degismedi ama disk yolu degisti; bu kapi
     paketleri KOKTE aradigi icin "dizin YOK" diye kirmizi dondu. Dogru kaynak, setuptools'a
     da verdigimiz `[tool.setuptools.package-dir]` haritasidir -- bir sonraki tasimada da
     kendiliginden dogru kalir.
     """
     harita = _tomi().get("tool", {}).get("setuptools", {}).get("package-dir", {})
-    return KOK / harita.get(ad, ad.replace(".", "/"))  # `tools.build` gibi alt paket = alt dizin
+    ust, _, alt = ad.partition(".")
+    return KOK / harita.get(
+        ad, "/".join([harita.get(ust, ust), *filter(None, [alt.replace(".", "/")])])
+    )  # alt paket = üst paketin alt dizini
 
 
 #: ⚠️ tests/ BILEREK YOK — pytest toplama davranisini bozar.
@@ -187,7 +198,23 @@ def test_KARSIT_KANIT_setuptools_paketleri_ACIKCA_listeli():
     t = _tomi()
     paketler = t.get("tool", {}).get("setuptools", {}).get("packages")
     assert paketler, "[tool.setuptools] packages listesi yok -> otomatik kesif patlar"
-    for zorunlu in ("servers", "services", "database", "utils", "controllers"):
+    for zorunlu in (
+        "pemf_backend",
+        "pemf_backend.api",
+        "pemf_backend.ai",
+        "pemf_backend.cabin",
+        "pemf_backend.field",
+        "pemf_backend.device",
+        "pemf_backend.session",
+        "pemf_backend.security",
+        "pemf_backend.database",
+        "pemf_backend.maintenance",
+        "pemf_backend.reports",
+        "pemf_backend.update",
+        "pemf_backend.network",
+        "pemf_backend.modules",
+        "pemf_backend.common",
+    ):
         assert zorunlu in paketler, f"{zorunlu} paket listesinde yok -> kurulumda EKSIK giderdi"
 
 

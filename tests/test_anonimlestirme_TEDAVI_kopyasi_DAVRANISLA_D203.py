@@ -25,7 +25,7 @@ DIGER_AD = "Boncuk Korunan-5520"
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     d = TreatmentHistoryDB(tmp_path)

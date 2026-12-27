@@ -159,8 +159,8 @@ class _Saat:
 
 @pytest.fixture()
 def dongu(sag, monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap = (dict(air._ai_organ_cache), air._ai_organ_id, air._ai_hedef_modeli)
     with apis._session_lock:
@@ -231,8 +231,8 @@ def test_KARSIT_seans_dongusu_GECERLI_sonucla_TAHMIN_cagrilir(dongu, monkeypatch
 
 @pytest.mark.parametrize("bayrak", ["1", None], ids=["bayrak_ACIK", "bayrak_KAPALI"])
 def test_KRITIK_propose_GECERSIZ_petri_karesinde_409(sag, monkeypatch, bayrak):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     hedef, fantom, petri, ong = sag

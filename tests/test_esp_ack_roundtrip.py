@@ -16,8 +16,8 @@ import inspect
 import threading
 import time
 
+import pemf_backend.api.api_server as api
 import pytest
-import servers.api_server as api
 
 from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 

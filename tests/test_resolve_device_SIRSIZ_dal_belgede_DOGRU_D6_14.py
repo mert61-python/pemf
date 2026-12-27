@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D6.14 (B-3.61) — `resolve_device`in SIRSIZ `device_id` dalı SQL notlarında doğru anlatılır (davranış karar gereği KALIR).
 
-ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `apps/backend/database/supabase_secure_v2.sql:86-87` "resolve_device DEĞİŞMEDİ — mobil app cihazı
+ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `backend/server/src/pemf_backend/database/supabase_secure_v2.sql:86-87` "resolve_device DEĞİŞMEDİ — mobil app cihazı
 PAIRING-KODU … ile çözer; … Tünel-URL okuması pairing-kodu-gate'li kalır (v1 doğruydu)" diyor. Oysa `resolve_device` gövdesi
 (`supabase_devices.sql`, canlıya uygulanan `infra/supabase/resolve_device_bayat_gorunur.sql`) `(p_device_id is not null and d.device_id =
 p_device_id) or (p_code …)` — TAM `device_id`i bilen herkes, pairing kodu OLMADAN son 30 günde görülmüş cihazın `tunnel_url` /
@@ -22,12 +22,12 @@ from pemf_testkit import kok
 KOK = kok()
 SQL_DOSYALARI = sorted(
     [
-        *(KOK / "apps" / "backend" / "database").glob("*.sql"),
+        *(KOK / "backend" / "server" / "src" / "pemf_backend" / "database").glob("*.sql"),
         *(KOK / "infra" / "supabase").glob("*.sql"),
         *(KOK / "frontend" / "ui" / "supabase").glob("*.sql"),
     ]
 )
-V2 = KOK / "apps" / "backend" / "database" / "supabase_secure_v2.sql"
+V2 = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_secure_v2.sql"
 SIRSIZ_DAL = re.compile(r"p_device_id\s+is\s+not\s+null\s+and\s+d\.device_id\s*=\s*p_device_id")
 GATE_IDDIASI = re.compile(r"pairing[\s_-]*kodu[\s_-]*gate", re.I)
 #: Tur 2 (çürütücü): aynı iddianın eş anlamlıları ("yalnız eşleştirme koduyla", "pairing koduyla kapılı") — birebir kalıp

@@ -15,7 +15,7 @@ from pemf_testkit.ortak.KA_KP3_isaret_sicrama_filtresi import KARE, _kik, _ref_y
 
 
 def _kk():
-    from servers import kabin_kalibrasyonu
+    from pemf_backend.cabin import kabin_kalibrasyonu
 
     return kabin_kalibrasyonu
 

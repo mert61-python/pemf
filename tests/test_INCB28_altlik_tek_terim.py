@@ -45,7 +45,9 @@ def test_altlik_ve_ornek_tabani_EN_tek_terim():
 
 
 def _sunucu_en() -> dict:
-    d = json.loads((_KOK / "apps" / "backend" / "i18n" / "en.json").read_text(encoding="utf-8"))
+    d = json.loads(
+        (_KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / "en.json").read_text(encoding="utf-8")
+    )
     return {k: v for k, v in _duz(d) if k.startswith("ai.")}
 
 

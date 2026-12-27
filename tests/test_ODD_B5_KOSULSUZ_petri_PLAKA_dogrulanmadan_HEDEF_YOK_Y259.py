@@ -42,7 +42,7 @@ def _sonuc(warnings=("layout_mismatch",)):
 
 
 def _saglayici(adaylar, kosulsuz=True, warnings=("layout_mismatch",)):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Hat:
         def process_image(self, frame, **k):
@@ -100,7 +100,7 @@ def _iki_halka():
 
 
 def test_KRITIK_B5_bos_kabin_iki_halka_HEDEF_YOK_lokalize_DEGIL_ve_NEDEN(monkeypatch):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     s = _saglayici(_iki_halka())
     sonuc = s.localize(KARE, 0)
@@ -170,8 +170,8 @@ def test_B5_oturtma_HESAPLANAMAZSA_fail_closed(monkeypatch):
     [("en", "Plate not verified: the visible wells do not fit the 24-well plate layout")],
 )
 def test_B5_neden_INGILIZCE(dil, beklenen):
-    from servers import ai_pro_hedef as hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:

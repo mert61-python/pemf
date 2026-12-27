@@ -170,7 +170,7 @@ while ($true) {
 
 Backend'de tedavi **duty tavanı ve sıcaklık eşiği bilinçli yok** (B-1.5 · Y9 — geri EKLENMEZ); termal kesme hiçbir
 katmanda YOK (A-47). ⚠️ **Frekans ve faz protokol-geçerlilik sınırı ise backend'de VAR ve TAŞIYICIDIR**
-(`utils/stm32_protocol_limits`: STM 1–25000 Hz, faz 0–360°, ESP ≤1000 Hz — `hardware_controller.py`
+(`device/stm32_protocol_limits`: STM 1–25000 Hz, faz 0–360°, ESP ≤1000 Hz — `hardware_controller.py`
 `normalize_frequency_hz` / `normalize_phase_deg`, `api_server.py` `normalize_esp_frequency_hz`): firmware aralık dışı
 freq/fazı satüre ETMEZ, NACK'ler (`main.c` `RANGE coil=… field=freq|phase`) → sınır kaldırılırsa bobin sessizce sürülmez.
 Duty üst sınırı FIRMWARE'dedir ve TAŞIYICIDIR: kip tavanının üstü NACK (`DUTY_MAX_BIPOLAR` 0,5 · `DUTY_MAX_UNIPOLAR` 1,0 —
@@ -280,13 +280,13 @@ Sonuç: cihaz 5 dakikadan uzun süredir kapalıysa kullanıcı `{durum:"yok"}` a
 **"Kodu kontrol edin"** yazıyordu — oysa kod DOĞRU, cihaz KAPALI. (2026-08-12 saha bildiriminin
 aynısı: kullanıcı defalarca kodu kontrol ediyor.)
 
-**Depoda yapılanlar.** `apps/backend/database/supabase_devices.sql` penceresi 30 güne çıkarıldı (yalnız YENİ
+**Depoda yapılanlar.** `backend/server/src/pemf_backend/database/supabase_devices.sql` penceresi 30 güne çıkarıldı (yalnız YENİ
 kurulumları etkiler) ve `frontend/ui/src/services/pairing.ts`in `default` mesajı iki sebebi birlikte
 söyleyecek şekilde dürüstleştirildi. Kapı: `tests/test_bayat_cihaz_gorunur.py` (10 mutasyonla
 doğrulandı) — değişmez "**sunucu penceresi istemci `STALE_MS`inden GENİŞ olmalı**".
 
 **⚠️ ELLE YAPILACAK.** Yayında olan projede kurulum betiği **tekrar çalıştırılamaz**
-(`apps/backend/database/README.md`: sırsız v1 aşırı-yükleri geri gelir). Bu yüzden dar kapsamlı bir dosya var:
+(`backend/server/src/pemf_backend/database/README.md`: sırsız v1 aşırı-yükleri geri gelir). Bu yüzden dar kapsamlı bir dosya var:
 
 1. Supabase Dashboard → **SQL Editor** → `infra/supabase/resolve_device_bayat_gorunur.sql` içeriğini
    yapıştır → **Run**. (Tek transaction; yalnız `resolve_device`i değiştirir, `upsert_device`e

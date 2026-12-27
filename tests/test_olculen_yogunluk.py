@@ -26,7 +26,7 @@ from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH
 
 @pytest.fixture()
 def ls():
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     with live_state._live_state_lock:
         live_state._live_state["activeTreatment"].update(
@@ -126,7 +126,7 @@ def test_KRITIK_telemetri_TEPE_ve_ORNEK_SAYISINI_tasir():
     MUTASYON: `if _n is not None and "magnetic_field" in govde` → `if _n is not None`
     yap ve `B=` içermeyen bir satır gönder → KIRMIZI.
     """
-    from headless_core import HeadlessCore
+    from pemf_backend.headless_core import HeadlessCore
 
     ayristir = HeadlessCore._parse_stm_tele
     sahte = HeadlessCore.__new__(HeadlessCore)
@@ -178,7 +178,7 @@ def test_KRITIK_ANLIK_deger_DUSEBILIR_seans_tepesi_DUSMEZ():
     MUTASYON: `update_measured_intensity`i tek değere döndür (tepe parametresini yok say)
     → KIRMIZI.
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     with live_state._live_state_lock:
         eski = dict(live_state._live_state["activeTreatment"])
@@ -208,7 +208,7 @@ def test_KRITIK_ANLIK_deger_DUSEBILIR_seans_tepesi_DUSMEZ():
 
 def test_KRITIK_seans_YOKKEN_olcum_YAZILMAZ():
     """Boştaki cihazın okuduğu alan (dünya alanı dahil) "uygulanan doz" DEĞİLDİR."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     with live_state._live_state_lock:
         eski = dict(live_state._live_state["activeTreatment"])
@@ -228,7 +228,7 @@ def test_KRITIK_seans_YOKKEN_olcum_YAZILMAZ():
 
 def test_DEGISMEDIYSE_yayin_YAPILMAZ():
     """Telemetri saniyede bir gelir; degismemis durumu yayinlamak WS'i bosuna mesgul eder."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     with live_state._live_state_lock:
         eski = dict(live_state._live_state["activeTreatment"])
@@ -257,10 +257,11 @@ def test_KRITIK_UCTAN_UCA_telemetriden_karta_ANLIK_deger_gider(tmp_path, monkeyp
 
     MUTASYON: api_server'da `_seans_alan.son_deger()` -> `_seans_alan.zirve()` → KIRMIZI.
     """
-    from servers import api_server, live_state
-    from servers.seans_alan_kaydi import seans_alan_kaydi
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
+    from pemf_backend.session.seans_alan_kaydi import seans_alan_kaydi
 
-    monkeypatch.setattr("servers.seans_alan_kaydi.seans_csv_dizini", lambda: (tmp_path, "test"))
+    monkeypatch.setattr("pemf_backend.session.seans_alan_kaydi.seans_csv_dizini", lambda: (tmp_path, "test"))
 
     with live_state._live_state_lock:
         eski = dict(live_state._live_state["activeTreatment"])

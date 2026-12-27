@@ -30,9 +30,9 @@ DEGER = {"pairingCode": KOD, "tunnelUrl": TUNEL, "deviceId": CIHAZ}
 
 @pytest.fixture
 def istemci(monkeypatch):
-    import servers.tunnel_manager as tm
-    import utils.path_utils as pu
-    from servers import api_server
+    import pemf_backend.common.path_utils as pu
+    import pemf_backend.network.tunnel_manager as tm
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(pu, "get_pairing_code", lambda *a, **k: KOD)
     monkeypatch.setattr(pu, "get_unique_device_id", lambda *a, **k: CIHAZ)

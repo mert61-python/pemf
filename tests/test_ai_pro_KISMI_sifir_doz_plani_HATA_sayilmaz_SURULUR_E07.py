@@ -79,7 +79,7 @@ def test_KRITIK_frame_TUM_sifir_zarf_HATA_sayilir_ve_SURULMEZ_karsit_kol_bos_gec
 
 
 def test_KARSIT_DONGU_KISMI_sifir_plan_SURULUR_hata_bildirimi_YOK(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

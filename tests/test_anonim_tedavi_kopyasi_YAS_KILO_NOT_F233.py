@@ -3,7 +3,7 @@
 kilosu ... anonimleştirilir". Tedavi DB'sindeki hasta KOPYASI (ayna satırı — cihaz taşımasıyla tam gelir, C2-9 kapısının aparatı da böyle
 kurar) ve eski seans parametreleri (`patient_age` / `patient_weight` — geçmiş ekranı JOIN'i ve PDF okur) anonimleşiyor mu?
 GERÇEK `PatientDatabase` + GERÇEK `TreatmentHistoryDB` (geçici dizin, şifresiz — `PEMF_MASK_HISTORY_PII` tanımsız = değerler gerçek yazılır),
-GERÇEK `services.kvkk_anonimlestirme.tur` (onaylı). Ölçüm: ham SQL + ham bayt (.db + -wal + -shm, kaçışlı biçim dahil).
+GERÇEK `pemf_backend.maintenance.kvkk_anonimlestirme.tur` (onaylı). Ölçüm: ham SQL + ham bayt (.db + -wal + -shm, kaçışlı biçim dahil).
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ NOT = f"Sahibi {SAHIP} ({TEL}) - alerjik"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
@@ -110,7 +110,7 @@ def _bayt_say(o, metin: str) -> int:
 
 
 def test_SONDA_onayli_anonimlestirmede_TEDAVI_KOPYASI_ve_seans_parametrelerinde_YAS_KILO_SAHIP_KALMAZ(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid, tpid, sid = _kur(o)
     once_ayna, once_param = _ayna(o, tpid), _param(o, sid)
@@ -154,7 +154,7 @@ def test_SONDA_onayli_anonimlestirmede_TEDAVI_KOPYASI_ve_seans_parametrelerinde_
 def test_KRITIK_KIMLIKSIZ_ayna_satiri_da_YAS_KILO_NOT_kaybeder(o):
     """F2-1.4'ün kimliksiz ayna satırı (istemci yalnız ad gönderdi) aynı kuralla: yaş / kilo / serbest not anonimleşir (orkestratör eki).
     MUTASYON: kimliksiz ayna güncellemesi yalnız ad/sahip/iletişim (F2-1.4'ün ilk hâli) → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = o.pdb.add_patient({"name": AD, "owner": SAHIP, "owner_email": EPOSTA, "age": "7", "weight": "12.5"})
     with o.pdb._get_connection() as c:

@@ -19,7 +19,7 @@ def _hat(paneller):
 
 @pytest.mark.parametrize("ad,panel_adi", [("petri", "04_classify"), ("fantom", "04_tumors")])
 def test_KRITIK_onizleme_TEK_panel_bandi_KIRPILMIS_ham_kare_boyutunda(ad, panel_adi):
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     kare = np.zeros((60, 80, 3), np.uint8)
     kare[30, 40] = (1, 2, 3)  # kuyu merkezi işareti (ham kare koordinatı)
@@ -32,7 +32,7 @@ def test_KRITIK_onizleme_TEK_panel_bandi_KIRPILMIS_ham_kare_boyutunda(ad, panel_
 
 
 def test_boyut_uymazsa_ON_IZLEME_ham_kareye_duser():
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     kare = np.zeros((60, 80, 3), np.uint8)
     ov = h.SAGLAYICILAR["petri"]._overlay(
@@ -42,6 +42,6 @@ def test_boyut_uymazsa_ON_IZLEME_ham_kareye_duser():
 
 
 def test_kedi_saglayicisi_etkilenmez():
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     assert not hasattr(h.SAGLAYICILAR["kedi"], "onizleme_paneli") or not h.SAGLAYICILAR["kedi"].onizleme_paneli

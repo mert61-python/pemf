@@ -29,21 +29,21 @@ ESKILER = ["1.9.53", "1.9.54", "1.9.55", "1.9.56", "1.9.9", "1.10.0", "2.3.36", 
 
 @pytest.mark.parametrize("eski", ESKILER)
 def test_KRITIK_update_manager_2_4_0_ESKIDEN_yeni(eski):
-    from servers.update_manager import _vtuple
+    from pemf_backend.update.update_manager import _vtuple
 
     assert _vtuple(YENI) > _vtuple(eski), eski
 
 
 @pytest.mark.parametrize("eski", ESKILER)
 def test_KRITIK_surum_uyumu_demeti_2_4_0_ESKIDEN_buyuk(eski):
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     assert su._karsilastir(su.surum_demeti(YENI), su.surum_demeti(eski)) == 1, eski
 
 
 @pytest.mark.parametrize("dosya", ["firmware_uyum.json", "firmware_uyum_v2.7_taslak.json"])
 def test_KRITIK_kart_uyum_kurali_2_4_0_istemciyi_KAPSAR(dosya):
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     kurallar = json.loads((KOK / "assets" / "release" / dosya).read_text(encoding="utf-8"))["uyumluluk"]
     uyumlu, neden = su.uyumlu_mu(YENI, "2.7", kurallar)

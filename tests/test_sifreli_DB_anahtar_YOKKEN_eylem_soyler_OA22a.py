@@ -35,9 +35,9 @@ def _eylem_satiri(caplog):
 
 @pytest.fixture
 def anahtarsiz(monkeypatch):
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -98,7 +98,7 @@ def test_KARSIT_duz_sqlite_dosyada_SIFRELI_iletisi_YOK(tmp_path, anahtarsiz, cap
 def test_KARSIT_sifreli_gorunur_mu_YALNIZ_basliksiz_dolu_dosyada(tmp_path):
     """Yardımcının kendisi: SQLite başlıklı dosya / boş dosya / başlıktan kısa dosya / olmayan yol → False; başlıksız dolu dosya → True
     (yukarıdaki düz-dosya karşıtı hata dalına hiç girmediği için ileti seçimini tek başına ölçmez)."""
-    from database.sqlcipher_util import sifreli_gorunur_mu
+    from pemf_backend.database.sqlcipher_util import sifreli_gorunur_mu
 
     baslikli = tmp_path / "a.db"
     baslikli.write_bytes(b"SQLite format 3\x00" + b"\x00" * 100)

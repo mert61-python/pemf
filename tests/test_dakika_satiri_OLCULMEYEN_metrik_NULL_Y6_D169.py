@@ -31,7 +31,7 @@ _ALANLAR = ("objectTemp", "ambientTemp", "magneticMt", "currentA")
 
 @pytest.fixture()
 def api(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m: None)
     monkeypatch.setattr(api, "_push_notification", lambda *a, **k: None)

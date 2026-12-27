@@ -146,12 +146,12 @@ def test_KARSIT_KANIT_RUNBOOK_ESPyi_SILMIYOR():
 # D6.46 (B-11.x) — "Belgeler" tablosundaki belge BUGÜNÜN topolojisiyle çelişiyorsa başında TARİHÇE bandı taşır
 # ÖLÇÜLEN (HEAD ebf1c3fe): `docs/README.md:12` PEMF_SISTEM_RAPORU'nu (1 Mart 2026) güncel "Belgeler" tablosunda "kapsamlı tam
 # sistem raporu" diye sunuyordu; raporun ilk 15 satırında bant YOK, gövdesi "ESP32-S3 Cihazları (×8)" / "Python GUI (PyQt6)"
-# diyor ↔ `servers/live_state.py` `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}`; PyQt GUI kaldırıldı.
+# diyor ↔ `device/live_state.py` `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}`; PyQt GUI kaldırıldı.
 # ═══════════════════════════════════════════════════════════════════════════════════════
 
 import ast as _ast
 
-_LIVE_STATE = KOK / "apps" / "backend" / "servers" / "live_state.py"
+_LIVE_STATE = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "live_state.py"
 #: Eski topoloji imzası: 8 ESP32-S3 bobini ya da PyQt6 GUI.
 _ESKI_TOPOLOJI = re.compile(r"ESP32-S3[^\n]{0,30}\([×x]\s*8\)|PyQt6")
 _BANT = re.compile(r"TARİHÇE|TARİHLİ KAYIT")

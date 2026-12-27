@@ -72,8 +72,8 @@ def _oku(yol):
 
 @pytest.fixture()
 def istemci(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     return TestClient(apis.app), air
@@ -126,7 +126,7 @@ def test_KRITIK_kedi_organ_ucu_ASCII_disi_TEMPte_gorseli_yazar(unicode_temp, ist
 
 
 def test_KRITIK_AI_Pro_CPU_karesi_ASCII_disi_TEMPte_yazilir(unicode_temp, monkeypatch):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     goren: list = []
 

@@ -18,8 +18,8 @@ _YENI = ("alan_duzeltme", "magnetic_field_mt_orijinal", "field_avg_orijinal")
 
 @pytest.fixture(autouse=True)
 def _duz(monkeypatch):
-    import utils.secrets_manager as sm
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     sm._cache = None
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -29,8 +29,8 @@ def _duz(monkeypatch):
 
 
 def _eski_db(kok, monkeypatch, field_avg):
-    from database import thdb_sema
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import thdb_sema
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     orj = thdb_sema.SemaKarisimi._safe_add_column
 
@@ -61,8 +61,8 @@ def _eski_db(kok, monkeypatch, field_avg):
 
 
 def test_KRITIK_olculmemis_NULL_kosu_ozeti_DUZELTILDI_isaretlenmez_not_uydurulmaz(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     sid, run_id = _eski_db(tmp_path, monkeypatch, None)
     db = TreatmentHistoryDB(tmp_path)
@@ -78,8 +78,8 @@ def test_KRITIK_olculmemis_NULL_kosu_ozeti_DUZELTILDI_isaretlenmez_not_uydurulma
 
 
 def test_KRITIK_ice_aktarma_sonrasi_goc_DUSERSE_ayar_BEKLIYOR_sonraki_acilis_TAMAMLAR(tmp_path, monkeypatch):
-    from database import thdb_telemetri
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import thdb_telemetri
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path)
     assert db._get_system_setting("mt_bolu5_goc") == "tamam", "öncül: taze DB'de göç bayrağı yok"

@@ -118,7 +118,7 @@ _URUN: dict = {}
 
 @pytest.fixture()
 def sy(monkeypatch):
-    m = importlib.import_module("utils.stm_yakma")
+    m = importlib.import_module("pemf_backend.update.stm_yakma")
     _URUN["saglik"] = getattr(m, "SAGLIK_ZAMAN_ASIMI_S", 5.0)
     # Zaman aşımı kolunu hızlandır (ürün varsayılanı 5/8 sn); HEAD'de sabit yoksa yine de koşar (yavaş).
     monkeypatch.setattr(m, "SAGLIK_ZAMAN_ASIMI_S", 0.5, raising=False)
@@ -184,12 +184,12 @@ class _Hc:
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
     """GERÇEK acilis_denetimi → GERÇEK _firmware_uygula → GERÇEK yakma_akisi; indirme ve yakıcı SAHTE."""
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
-    fm = importlib.import_module("servers.firmware_manager")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(fm)
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = tmp_path / "pemf_fw.bin"
     ikili.write_bytes(b"PEMF-FW-2.4" * 64)
     ozet = hashlib.sha256(ikili.read_bytes()).hexdigest()

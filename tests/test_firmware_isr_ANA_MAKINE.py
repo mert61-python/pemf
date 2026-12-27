@@ -77,7 +77,7 @@ def test_KRITIK_D126_olu_zaman_sabitleri_ASGARININ_altina_INMEZ(sabitler):
 
 
 def test_KRITIK_D121_paket_ALAN_SIRASI_firmware_ile_backend_AYNI(exe):
-    from utils.stm32_transport import STM_PAKET_FMT
+    from pemf_backend.device.stm32_transport import STM_PAKET_FMT
 
     olcu = {p[1]: int(p[2]) for p in (s.split() for s in fw.kos(exe, "ofset")) if p[0] == "O"}
     olcu.update({p[0]: int(p[1]) for p in (s.split() for s in fw.kos(exe, "ofset")) if p[0] in ("Z", "R")})

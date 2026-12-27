@@ -30,7 +30,7 @@ from pemf_testkit import ai_pro_aparati as ap
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -47,7 +47,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _m():
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     return estop_mandali
 
@@ -176,7 +176,7 @@ def test_KRITIK_i4F08_ESP_START_yayini_SURERKEN_SEANSSIZ_durdurma_TELAFI_STOP(o,
 def test_KRITIK_i4F06_SIFIRLA_ucu_UZAK_jetonsuz_istemciye_KAPALI_jetonla_ACIK(o, monkeypatch):
     """Tasarım: Sıfırla ucu muaf DEĞİL (yerel / LAN / jeton). Auth zorunluyken tünelden (uzak) JETONSUZ istek
     mandalı KALDIRAMAZ (Y4: operatörün bilinçli eylemi). Jeton SAHTE (test değeri; gerçek sır değil)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth, "_warned", True)
@@ -432,7 +432,7 @@ class _SahteKamera:
 @pytest.fixture
 def dongu(monkeypatch, tmp_path):
     """NESLI kapısının `dongu` fikstürüyle AYNI kurulum: GERÇEK `_ai_pro_loop`, sahte kamera, GERÇEK HC."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""KP-2 · apps/backend/utils/kabin_kamerasi.py · sözleşmeler: seçim diske yazılamazsa ASIL hata yükselir, geçici dosya kalmaz,
+"""KP-2 · backend/server/src/pemf_backend/cabin/kabin_kamerasi.py · sözleşmeler: seçim diske yazılamazsa ASIL hata yükselir, geçici dosya kalmaz,
 seçim yok kalır · tek karede hiç kare okunamazsa / JPEG kodlanamazsa None ve kamera HER durumda bırakılır · canlı okuyucu
 okuma hatasında durur (oturum kapalı görünür, günlüğe uyarı) ve kamera bırakma hatası iş parçacığını düşürmez · canlı oturum
 kaydında kodlayıcı yoksa modül düzeyi `cv2` ile gerçek JPEG üretilir · canlı karede JPEG kodlanamazsa `hazir: False`.
@@ -87,7 +87,7 @@ class _SahteCv2:
 
 @pytest.fixture()
 def kk(tmp_path, monkeypatch):
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     kok = tmp_path / "veri"

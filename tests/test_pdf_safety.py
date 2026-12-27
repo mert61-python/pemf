@@ -6,7 +6,7 @@ def test_pdf_notes_escape_blocks_ssrf_and_bad_markup(temp_app_data, monkeypatch)
         kilitlenmesi). (2) '<b>kalın' gibi kapanmamış etiket ValueError fırlatıp o seansın PDF'ini
         KALICI olarak 500 yapıyordu.
     """
-    from utils import pdf_report_generator as prg
+    from pemf_backend.reports import pdf_report_generator as prg
 
     if not prg.REPORTLAB_AVAILABLE:
         import pytest

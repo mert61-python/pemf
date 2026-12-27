@@ -313,11 +313,11 @@ bekliyor — yani testin kendisi bayrağın gereksizliğini kanıtlıyor.
 
 # ORTAK / SINIR DIŞI
 
-- **`servers/sync_worker.py:544` (P2)** — cihaz-registry anon tablo-fallback'i filo envanteri
+- **`network/sync_worker.py:544` (P2)** — cihaz-registry anon tablo-fallback'i filo envanteri
   sürüm alanlarını ayıklamıyor. RPC'siz kurulumlarda heartbeat kalıcı ölür → `tunnel_url` bayatlar
   ve **geri çağırmanın dayandığı filo envanteri hiç dolmaz** ("hangi klinik hangi sürümde?"
   sorusu cevapsız kalır). RPC yolunda geriye-uyum var, tablo yolunda yok.
-- **`servers/update_router.py:28` (P3)** — `/api/update/apply` ve `/rollback` `enforce_privileged`
+- **`api/update_router.py:28` (P3)** — `/api/update/apply` ve `/rollback` `enforce_privileged`
   taşımıyor; LAN auth-muaf olduğu için eski kanal (`PEMF_LEGACY_EXE_UPDATE=1`) açıkken hotspot'taki
   her cihaz kimliksiz kurulum/geri-alma tetikleyebilir. Kod arbitrari değil (SHA256 + Authenticode
   doğrulanıyor, aktif tedavide reddediliyor) — bu yüzden P0 değil.

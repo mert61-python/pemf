@@ -26,8 +26,8 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-SEMA = KOK / "apps" / "backend" / "database" / "thdb_sema.py"
-README = KOK / "apps" / "backend" / "database" / "README.md"
+SEMA = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_sema.py"
+README = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "README.md"
 #: Tur 2 (çürütücü): eski iki kalıp yalnız birebir sözü yakalıyordu ("tum goc adimlari GERI ALINABILIR", "göçler rollback'li"
 #: kaçıyordu) → her "geri alınabilir" iddiası (ASCII / Türkçe, büyük-küçük) ve göçü niteleyen her "rollback'li" yasak.
 _YASAK = re.compile(
@@ -43,7 +43,7 @@ def yedek_yeni_kolonu_tasir(tmp_path, monkeypatch) -> bool:
     """Eski şemalı (`treatment_sessions.updated_at` YOK, sürüm 2) düz DB → GERÇEK kurucu → `pre_migration_v2_*`
     yedeğinde kolon var mı."""
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)  # düz-metin: yedek sqlite3 ile okunur
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "gecmis"
     TreatmentHistoryDB(kok).close()

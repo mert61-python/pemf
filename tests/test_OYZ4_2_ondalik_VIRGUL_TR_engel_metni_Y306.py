@@ -12,7 +12,7 @@ import pytest
 
 
 def test_sayi_metni_TR_virgul_EN_nokta_binlik_YOK():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.sayi_metni(14.4, 2, dil="tr") == "14,40"
     assert ceviri.sayi_metni(14.4, 2, dil="en") == "14.40"
@@ -21,7 +21,7 @@ def test_sayi_metni_TR_virgul_EN_nokta_binlik_YOK():
 
 
 def test_sayi_metni_dil_VERILMEZSE_istek_dili(monkeypatch):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     monkeypatch.setattr(ceviri, "etkin_dil", lambda: "en")
     assert ceviri.sayi_metni(0.5) == "0.50"
@@ -31,7 +31,7 @@ def test_sayi_metni_dil_VERILMEZSE_istek_dili(monkeypatch):
 
 @pytest.mark.parametrize("dil,beklenen,olmayan", [("tr", "14,40 mm", "14.40"), ("en", "14.40 mm", "14,40")])
 def test_KRITIK_plaka_KAYDI_engel_metni_ondalik_DILE_gore(dil, beklenen, olmayan):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     plan = hedef.plaka_engel_plani(
         {"plaka_dogrulanmadi": "plakaKaydi", "plaka_ayrinti": {"gorulen": 20, "sapma": 14.4}}
@@ -43,7 +43,7 @@ def test_KRITIK_plaka_KAYDI_engel_metni_ondalik_DILE_gore(dil, beklenen, olmayan
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_eksik_sayi_SORU_isareti_ve_metin_yer_tutucu_AYNEN(dil):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     plan = hedef.plaka_engel_plani({"plaka_dogrulanmadi": "plakaUyumsuz", "plaka_ayrinti": {"bulunan": 5}})
     metin = hedef.odak_engel_metni(plan, dil=dil)

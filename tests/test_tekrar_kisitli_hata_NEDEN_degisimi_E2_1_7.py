@@ -24,7 +24,7 @@ def _topla():
 
 
 def test_KRITIK_neden_degisince_yeni_neden_HEMEN_basilir_E2_1_7(monkeypatch):
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setattr(sm, "_tekrar_gunluk", {})
     lg, kayit = _topla()
@@ -35,7 +35,7 @@ def test_KRITIK_neden_degisince_yeni_neden_HEMEN_basilir_E2_1_7(monkeypatch):
 
 
 def test_KRITIK_bastirilan_sayi_ESKI_nedene_yazilir_yeni_nedene_ayni_nedenle_DENMEZ_E2_1_7(monkeypatch):
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setattr(sm, "_tekrar_gunluk", {})
     lg, kayit = _topla()
@@ -53,7 +53,7 @@ def test_KRITIK_bastirilan_sayi_ESKI_nedene_yazilir_yeni_nedene_ayni_nedenle_DEN
 
 
 def test_KARSIT_ayni_neden_sure_dolunca_sayiyla_basilir_E2_1_7(monkeypatch):
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setattr(sm, "_tekrar_gunluk", {})
     lg, kayit = _topla()

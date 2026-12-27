@@ -64,7 +64,7 @@ def test_setup_gateway_desteklenen_yola_BAGLANMAZ():
         (KOK / "launcher" / "core" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "src", ("*.rs",)),
         (KOK / "launcher" / "app" / "windows", ("*.nsi", "*.nsh")),
-        (KOK / "apps" / "backend", ("*.py",)),
+        (KOK / "backend" / "server" / "src" / "pemf_backend", ("*.py",)),
         (KOK / ".github" / "workflows", ("*.yml", "*.yaml")),
     ]
     dosyalar = sorted(

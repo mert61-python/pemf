@@ -148,7 +148,7 @@ class _SahteKamera:
 
 def test_KRITIK_A16_ikinci_katman_DONGU_mühur_disi_organi_SURMEZ(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera): küresel hedef değişince döngü yeni organı lokalize eder ama SÜRMEZ."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

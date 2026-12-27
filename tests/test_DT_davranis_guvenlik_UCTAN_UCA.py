@@ -150,7 +150,7 @@ def _son_bildirim_id(o) -> int:
 
 
 def test_DT_akis9_seansta_kart_REDDI_bobinler_DURUR_mandal_KURULU_bildirim_ve_bant_EYLEMI_soyler(ortam):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     on = sozlesme("bobinAyarlariylaBaslat")
@@ -214,7 +214,7 @@ def test_DT_akis9_seansta_kart_REDDI_bobinler_DURUR_mandal_KURULU_bildirim_ve_ba
 
 
 def test_DT_akis9_seanssiz_kart_REDDI_mandal_KURMAZ_bildirim_SIFIRLA_demez_bobin_SURULMEZ(ortam):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     s = sozlesme("kartReddi")["seanssiz"]
@@ -245,7 +245,7 @@ def test_DT_akis9_seanssiz_UYGULA_kart_REDDI_mandal_KURMAZ_yanit_NEDENI_tasir_re
     reddeder; mandal KURULMAZ (Y74), sunucu yanıtı reddedilen satırda kartın nedenini + eylemini taşır (ekran onu gösterir) ve
     reddedilen değer karta HİÇ uygulanmaz — bobin ya ESKİ değerinde sürer ya durur ("ESKİ parametrelerle sürülmeye devam ediyor
     olabilir" uyarısı doğru)."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     s = sozlesme("kartReddi")["seanssiz_uygula"]

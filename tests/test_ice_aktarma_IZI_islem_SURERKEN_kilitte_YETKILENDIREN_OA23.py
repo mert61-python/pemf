@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """O-A2.3 (2-B incelemesi, düşük) — silme / dışa-içe aktarma izinde kimlik işlemden SONRA istekten yeniden çözülmez.
 
-C2-3.3 kimliği istek başına BİR KEZ çözüp ASGI `scope`'ta tutar (`servers.auth._jeton_kimligi`); bu, kimlik işlemden ÖNCE çözülmüşse
+C2-3.3 kimliği istek başına BİR KEZ çözüp ASGI `scope`'ta tutar (`pemf_backend.security.auth._jeton_kimligi`); bu, kimlik işlemden ÖNCE çözülmüşse
 korur. Silme uçları kapıda (`sahiplik_kapisi` / tekil AI silme) ve DOLU cihaz geri yüklemesi kimliği işlemden önce çözüyor (kapı:
 `test_silme_ve_not_BASARI_IZI_kilit_yarisinda_YETKILENDIREN_hekim_C2_3_3.py`). ÖLÇÜLEN KALINTI: BOŞ cihaza ilk içe aktarma kimliği
 hiç çözmeden işleme giriyor, başarı izi sonda İLK KEZ çözüyordu → işlem sürerken aynı hekimin "Kilitle"si izi SAHİPSİZ bırakıyordu
@@ -21,8 +21,8 @@ AYSE = "dr.ayse@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import auth, operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth, operator_tokens
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "CIHAZ-TOKEN")
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
@@ -54,7 +54,7 @@ def _jeton(o) -> str:
 
 
 def _islem_icinde_kilitle(monkeypatch, db, ad, jeton):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     orj = getattr(db, ad)
 
@@ -83,7 +83,7 @@ def test_KRITIK_OA23_bos_cihaza_ice_aktarma_SURERKEN_Kilitle_iz_YETKILENDIREN_he
 
 def test_KARSIT_istekten_ONCE_iptal_edilmis_jetonla_iz_SAHIPSIZ(o):
     """Araç kör değil: istekten ÖNCE iptal edilmiş jeton yine boş çözülür (iz kimliği gerçekten jetondan gelir)."""
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     j = _jeton(o)
     operator_tokens.iptal(j)

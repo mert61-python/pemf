@@ -17,8 +17,8 @@ _BASTA: dict = {}
 
 
 def test_1_SIZDIRAN_kol_activeTreatment_AKTIF_birakir():
-    from servers import api_server  # noqa: F401 — canlı durum modülü süreçte yüklü olsun
-    from servers import live_state as ls
+    from pemf_backend.api import api_server  # noqa: F401 — canlı durum modülü süreçte yüklü olsun
+    from pemf_backend.device import live_state as ls
 
     with ls._live_state_lock:
         _BASTA["isActive"] = bool(ls._live_state["activeTreatment"].get("isActive"))
@@ -27,7 +27,7 @@ def test_1_SIZDIRAN_kol_activeTreatment_AKTIF_birakir():
 
 
 def test_2_SONRAKI_test_TEMIZ_baslar():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     with ls._live_state_lock:
         aktif = bool(ls._live_state["activeTreatment"].get("isActive"))
@@ -44,8 +44,8 @@ def test_2_SONRAKI_test_TEMIZ_baslar():
 
 
 def test_3_SIZDIRAN_kol_GECEN_SURE_tabanini_KURUP_birakir():
-    from servers import api_server  # noqa: F401 — canlı durum modülü süreçte yüklü olsun
-    from servers import live_state as ls
+    from pemf_backend.api import api_server  # noqa: F401 — canlı durum modülü süreçte yüklü olsun
+    from pemf_backend.device import live_state as ls
 
     _BASTA["taban"] = ls._gecen_taban
     yazildi = ls.update_live_session_state(True, "H52 sızıntı taklidi", elapsed_sec=0, duration_sec=600)
@@ -54,7 +54,7 @@ def test_3_SIZDIRAN_kol_GECEN_SURE_tabanini_KURUP_birakir():
 
 
 def test_4_SONRAKI_test_GECEN_SUREYI_bayat_tabandan_OKUMAZ():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     taban = ls._gecen_taban
     with ls._live_state_lock:

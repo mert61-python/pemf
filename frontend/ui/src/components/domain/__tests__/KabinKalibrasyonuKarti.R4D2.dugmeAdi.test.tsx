@@ -2,7 +2,7 @@
  * R4-D.2 (istem 120 R2 · 2.4.1 R4 mercek D, ORTA): Doğrula karesinde plaka yanlış ayrılınca sunucu iletisi (`ai.kalibrasyon.plakaGeometri`)
  * "'Yeniden çek'e basın" diyordu — kartta böyle bir düğme YOK. SÖZLEŞME: iletide tırnak içinde anılan düğme, ileti görünürken kartta
  * GERÇEKTEN bir düğme (accessibilityRole="button") olarak durur ve basılınca yeni kare alınır. İleti metni sunucunun GERÇEK kataloğundan
- * (`apps/backend/i18n/<dil>.json`) — sözleşme kopya metne değil kaynağa bağlı. Pytest eşi `tests/test_R4D2_ileti_DUGME_adi_arayuzde_VAR.py`.
+ * (`backend/server/src/pemf_backend/i18n/<dil>.json`) — sözleşme kopya metne değil kaynağa bağlı. Pytest eşi `tests/test_R4D2_ileti_DUGME_adi_arayuzde_VAR.py`.
  */
 import { act, fireEvent, render } from "@testing-library/react-native";
 
@@ -25,9 +25,9 @@ const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (
 };
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const SUNUCU_TR = require("../../../../../../apps/backend/i18n/tr.json");
+const SUNUCU_TR = require("../../../../../../backend/server/src/pemf_backend/i18n/tr.json");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const SUNUCU_EN = require("../../../../../../apps/backend/i18n/en.json");
+const SUNUCU_EN = require("../../../../../../backend/server/src/pemf_backend/i18n/en.json");
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 4.1, zaman: "2026-12-18T10:00:00+0300", sonOynama: null };
 const DURUM = { var: true, gecerli: true, kaynak: "isaret", tarih: "2026-12-18T09:00:00+0300", isaret: ISARET, olculenLensTabanCm: 38.8, tabanYukseltmesiCm: 0 };

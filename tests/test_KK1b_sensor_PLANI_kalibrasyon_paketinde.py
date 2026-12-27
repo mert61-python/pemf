@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KK1b (istem 65, sahip Y341-5) — FK tezgâh planı `sensor_noktalari.json` KABİN KALİBRASYON PAKETİNDE (isteğe bağlı üye).
 
-SÖZLEŞME: plan kalibrasyon DEĞİL, plan dosyasıdır (`servers.sensor_konumu.HAZIR_DOSYA` — ad / klasör TEK kaynak). Veri kökünde varsa
+SÖZLEŞME: plan kalibrasyon DEĞİL, plan dosyasıdır (`pemf_backend.cabin.sensor_konumu.HAZIR_DOSYA` — ad / klasör TEK kaynak). Veri kökünde varsa
 Dışa aktar paketine BAYT BAYT girer + künyede ad / boyut / sha256; yoksa künyede hiç anılmaz (paket KK1 biçimiyle birebir, yine geçerli).
 İçe aktar KK1'in denetimlerini AYNEN uygular (zip güvenliği, boyut, sha256) + planı ÜRÜNÜN okuyucusuyla (`hazir_noktalar`, kopya mantık
 YOK) doğrular: kullanılabilir nokta yoksa / bozuksa TÜM paket REDDEDİLİR (diske tek bayt yazılmaz). Yazım KK1'in yedek + yarıda kalırsa
@@ -41,7 +41,7 @@ PLAN_AD = "sensor_noktalari.json"
 
 
 def _pk():
-    from servers import kabin_kalibrasyon_paketi
+    from pemf_backend.cabin import kabin_kalibrasyon_paketi
 
     return kabin_kalibrasyon_paketi
 
@@ -60,7 +60,7 @@ def _sha(v: bytes) -> str:
 
 # ── ad tek kaynak ────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_plan_adi_ve_klasoru_SENSOR_KONUMU_okuyucusundan_TEK_kaynak(tmp_path):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     pk = _pk()
     assert pk.plan_adi() == sk.HAZIR_DOSYA[-1] == PLAN_AD
@@ -71,7 +71,7 @@ def test_plan_adi_ve_klasoru_SENSOR_KONUMU_okuyucusundan_TEK_kaynak(tmp_path):
 
 # ── dışa aktarma ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_PLANLI_paket_plan_BAYT_BAYT_kunyede_sha_ve_GIDIS_DONUS(tmp_path):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     pk = _pk()
     a, b = tmp_path / "a", tmp_path / "b"
@@ -283,9 +283,9 @@ def test_veri_yedeginde_BOZUK_plan_bolumu_butunuyle_GECERSIZ_eylem_metniyle(tmp_
 # ── uçlar: özet + EYLEM söyleyen hata (TR + EN) ──────────────────────────────────────────────────────────────────────
 @pytest.fixture()
 def uc(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     pk = _pk()
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")

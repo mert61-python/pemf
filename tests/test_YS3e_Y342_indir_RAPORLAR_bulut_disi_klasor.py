@@ -36,7 +36,7 @@ def ev(tmp_path, monkeypatch):
 
 def _gercek_cozuculer(monkeypatch):
     """conftest yamasından ÖNCEKİ üretim çözücüleri (masaüstü + Raporlar) modüle geri konur."""
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     rapor = getattr(sak, "_orijinal_raporlar_dizini", None)
     assert rapor is not None, "üretimde Raporlar çözücüsü (raporlar_dizini) YOK — İndir hâlâ masaüstü çözücüsünden"
@@ -46,8 +46,8 @@ def _gercek_cozuculer(monkeypatch):
 
 
 def test_KRITIK_Y342_OneDrive_a_yonlendirilmis_masaustunde_INDIR_BULUTA_yazilmaz(ev, monkeypatch):
-    import servers.seans_alan_kaydi as sak
-    from servers.history_router import _diske_kaydet
+    import pemf_backend.session.seans_alan_kaydi as sak
+    from pemf_backend.api.history_router import _diske_kaydet
 
     _gercek_cozuculer(monkeypatch)
     assert sak.masaustu_dizini()[0] == ev / "OneDrive" / "Desktop", "aparat: yönlendirilmiş masaüstü benzetimi tutmadı"
@@ -60,7 +60,7 @@ def test_KRITIK_Y342_OneDrive_a_yonlendirilmis_masaustunde_INDIR_BULUTA_yazilmaz
 
 
 def test_KRITIK_Y342_kullanici_klasoru_BULUTTAYSA_yerel_uygulama_verisine(ev, monkeypatch):
-    from servers.history_router import _diske_kaydet
+    from pemf_backend.api.history_router import _diske_kaydet
 
     _gercek_cozuculer(monkeypatch)
     monkeypatch.setenv("OneDrive", str(ev))  # tüm kullanıcı klasörü eşitleniyor
@@ -79,7 +79,7 @@ def test_Y342_servis_hesabinda_kullanici_klasoru_YOK_calisma_dizini(tmp_path, mo
 def test_KRITIK_Y342_seans_CSV_ile_AYNI_KURAL_ayri_klasor(ev, monkeypatch):
     """ "İki kez yazma": seans CSV'si (Y331) ve İndir (Y342) TEK kuraldan — bulut altındaki kullanıcı klasöründe ikisi de yerel
     uygulama verisine düşer, yalnız alt klasör ayrı."""
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     rapor = _gercek_cozuculer(monkeypatch)
     monkeypatch.setenv("OneDrive", str(ev))
@@ -91,7 +91,7 @@ def test_KRITIK_Y342_seans_CSV_ile_AYNI_KURAL_ayri_klasor(ev, monkeypatch):
 def test_KRITIK_Y342_raporlar_cozucusu_TEST_SIRASINDA_yamalanmis_ve_masaustunden_AYRI():
     """`conftest._masaustunu_koru` Raporlar çözücüsünü de yönlendirir (süit gerçek eve yazmaz) — masaüstü sahtesinden AYRI dizine:
     aynı dizin olsaydı `_diske_kaydet`in masaüstüne geri dönüşü eski testlerde YEŞİL kalırdı."""
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     dizin, gerekce = sak.raporlar_dizini()
     assert gerekce == "test izolasyonu", f"Raporlar çözücüsü YAMALANMAMIŞ ({gerekce!r}) — süit gerçek eve yazabilir"
@@ -100,8 +100,8 @@ def test_KRITIK_Y342_raporlar_cozucusu_TEST_SIRASINDA_yamalanmis_ve_masaustunden
 
 @pytest.fixture
 def uc(monkeypatch, tmp_path):
-    import servers.seans_alan_kaydi as sak
-    from servers import api_server as api
+    import pemf_backend.session.seans_alan_kaydi as sak
+    from pemf_backend.api import api_server as api
 
     acilan = []
     hedef = tmp_path / "Raporlar"

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D4.13 (B-3.95) — şifreli (`.pyenc`) olarak sevk edilen bir ai_hub modülü `__file__`'ı TANIMLI yüklenir.
 
-ARIZA: `utils/encrypted_import.EncryptedFinder` spec'i `spec_from_loader(..., origin=...)` ile kuruyordu → `has_location`
+ARIZA: `security/encrypted_import.EncryptedFinder` spec'i `spec_from_loader(..., origin=...)` ile kuruyordu → `has_location`
 False, içe aktarma düzeneği `__file__`'ı ATAMIYOR. ai_hub modüllerinin çoğu yan dosyalarını `Path(__file__).parent`
 ile bulur → Cython'da düşüp `.pyenc` yedek katmanına giren bir modül import anında `NameError: __file__` ile ölür:
 build'in AI hazırlık kapısı KIRMIZI yanar (envanterdeki modül), envanter dışı lazy import edilen bir yardımcı ise sahaya
@@ -9,7 +9,7 @@ kaçar. Bugün sevk ağacında 0 `.pyenc` → tetik yok; katman `build_backend_e
 
 Ölçüm: GERÇEK `tools/build/encrypt_sources.py` (alt süreç, test parolası `PEMF_SOURCE_KEY`) sentetik bir
 `dist/PEMF_Backend/_internal/ai_hub` ağacını şifreler (düz `.py` silinir, `__init__.py` düz kalır); ardından TEMİZ bir alt
-süreçte GERÇEK `utils.encrypted_import.install()` (üretimdeki gibi `sys.meta_path` SONUNA) kurulur ve modül içe aktarılır.
+süreçte GERÇEK `pemf_backend.security.encrypted_import.install()` (üretimdeki gibi `sys.meta_path` SONUNA) kurulur ve modül içe aktarılır.
 Modül, modül düzeyinde `Path(__file__)` ile yan veri dosyasını okur ve göreli import yapar.
 """
 

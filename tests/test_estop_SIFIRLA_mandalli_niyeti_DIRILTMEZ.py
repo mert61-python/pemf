@@ -27,7 +27,7 @@ from __future__ import annotations
 def test_KRITIK_sifirla_nesli_ARTIRIR_mandal_yokken_ARTIRMAZ():
     """Birim: mandal kuruluyken Sıfırla nesli artırır (mandallıyken alınmış her niyet bayatlar); mandal yokken
     Sıfırla hiçbir şeyi değiştirmez (boş Sıfırla uçuştaki geçerli niyetleri öldürmesin)."""
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     em.sifirla("test-onkosul")
     n0 = em.nesil()

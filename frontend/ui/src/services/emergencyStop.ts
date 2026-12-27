@@ -166,7 +166,7 @@ async function adim1Bridge(): Promise<EmergencyStopResponse | null> {
  */
 
 /**
- * TD3 (tezgâh Oturum 13): kart STOP'u REDDETTİ (STM_NACK). Backend `utils/stm32_kimlik.ESTOP_KART_RED_METNI` ile AYNI metin
+ * TD3 (tezgâh Oturum 13): kart STOP'u REDDETTİ (STM_NACK). Backend `device/stm32_kimlik.ESTOP_KART_RED_METNI` ile AYNI metin
  * (eşlik: tests/test_TD3_estop_kartin_STOP_NACKi_teyit_DEGILDIR.py). Eylem söyler: gücü kes / USB'yi çıkar.
  */
 // I18N: `kritikMetin("guvenlik.acilDurdur.kartRedBaslik" | "…kartRedGovde")` (yukarıdaki not).

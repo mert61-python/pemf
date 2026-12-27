@@ -9,7 +9,7 @@ import pytest
 
 @pytest.fixture
 def patient_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -34,7 +34,7 @@ def test_patient_db_create_backup(patient_db, tmp_path):
 
 
 def test_treatment_composite_index_exists(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     with db._get_connection() as conn:

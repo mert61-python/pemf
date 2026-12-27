@@ -30,8 +30,9 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens, patient_router
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -105,7 +106,7 @@ def test_KRITIK_KILITLE_sonrasi_eski_jetonla_yeni_hasta_428(o):
 
 def test_KRITIK_kimlik_DB_OKUNAMAZKEN_yeni_hasta_428_ARIZA_iletisi(o, monkeypatch):
     """Y113 ile tutarlı: kimlik DB'si okunamıyorsa da kapı KAPALI; ileti arızayı ve çareyi söyler, "Operatör seçin" demez."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     _jeton(o)
     once = _say(o)

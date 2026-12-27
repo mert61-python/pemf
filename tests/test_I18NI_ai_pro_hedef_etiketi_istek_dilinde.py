@@ -20,8 +20,8 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from servers import ai_pro_hedef as aph  # noqa: E402
-from utils import ceviri  # noqa: E402
+from pemf_backend.ai import ai_pro_hedef as aph  # noqa: E402
+from pemf_backend.common import ceviri  # noqa: E402
 
 TURKCE = re.compile(r"[çğıöşüÇĞİÖŞÜ]|\b(Tümör|Kuyu|Hedef|otomatik)\b")
 
@@ -81,6 +81,6 @@ def test_EN_istekte_hedef_gosterim_adi_TURKCE_KALMAZ(sinif, ingilizce_istek):
 
 
 def test_yonlendirici_WS_yukunde_organName_targetName_GOSTERIM_adini_kullanir():
-    src = (KOK / "apps/backend/servers/ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/server/src/pemf_backend/api/ai_router.py").read_text(encoding="utf-8")
     ham = re.findall(r'"(?:organName|targetName)":\s*_(?:aktif_saglayici\(\)|saglayici)\.hedef_adi\(', src)
     assert not ham, f"ai_router WS / yanıt yükünde {len(ham)} organName / targetName VERİ adıyla (Türkçe) dolduruluyor"

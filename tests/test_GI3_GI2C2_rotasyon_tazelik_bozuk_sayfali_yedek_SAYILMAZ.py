@@ -20,16 +20,16 @@ from pathlib import Path
 
 import pytest
 
-_LOG = "services.headless_db_maintenance"
+_LOG = "pemf_backend.maintenance.headless_db_maintenance"
 
 
 @pytest.fixture
 def app(temp_app_data, monkeypatch):
     """Düz (şifresiz) kurulum: veri kökü tmp; sqlcipher anahtarı boş (bkz. test_KP_headless_db_maintenance_yasam_ve_hata_dallari)."""
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.delenv("PEMF_BACKUP_DIR", raising=False)
@@ -42,7 +42,7 @@ def app(temp_app_data, monkeypatch):
 
 @pytest.fixture
 def tdb(app):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(app)
     assert not getattr(db, "at_rest_encrypted", False), "aparat: düz kurulum bekleniyordu"
@@ -54,7 +54,7 @@ def tdb(app):
 
 @pytest.fixture
 def hdb(app):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     db = PatientDatabase(str(app / "pemf_patients.db"))
     assert not db.at_rest_encrypted, "aparat: düz kurulum bekleniyordu"
@@ -63,7 +63,7 @@ def hdb(app):
 
 def _servis(app_dir: Path, db, patient_db=None, keep=2):
     """Kurucusuz örnek (DB'ler aparattan); alanlar gerçek kurucunun ürettiği biçimde."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir = app_dir
@@ -105,7 +105,7 @@ def _yedek(yol: Path, yas_sn: float | None = None, bozuk: bool = False) -> Path:
 
 def _oncul_bozuk(yol: Path) -> None:
     """Aparat: dosya şeması OKUNUR (eski `tam=False` onu geçerli sayar) ama `quick_check` bozukluğu GÖRÜR."""
-    from database import yedek_dosyasi
+    from pemf_backend.database import yedek_dosyasi
 
     assert yedek_dosyasi.yedek_acilir_mi(yol) is True
     assert yedek_dosyasi.yedek_acilir_mi(yol, tam=True) is False

@@ -37,13 +37,13 @@ BANNER = "-> STM_READY: DDS v{} (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=
 
 @pytest.fixture()
 def z(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
-    fm = importlib.import_module("servers.firmware_manager")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(fm)
     durum_temiz = copy.deepcopy(fm._durum)
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = b"PEMF-FW-2.6" * 97
     manifest = {
         "firmware": {
@@ -199,7 +199,7 @@ def test_KARSIT_TI1_onceki_testin_bandi_ve_GERCEK_STLINK_fiksture_SIZMAZ(request
     """TI1 (istem 90): (1) önceki testin bıraktığı `FW-STLINK` bandı (KU2 CI eşindeki iki-prob ayrıntısı) fikstür kurulunca GÖRÜNMEZ ve
     çıkışta testin önceki hâline geri konur · (2) yakıcı BULUNSA da prob listesi fikstürün EN ALT kat sahtesinden gelir — makinedeki
     CubeProgrammer / takılı ST-Link sayılmaz (sahte kaldırılırsa sahte `MZ` ikilisi çalıştırılamaz → "liste alınamadı", sayım boş)."""
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     kalan = {
         "kod": "FW-STLINK",

@@ -11,14 +11,14 @@ Python `float("3,5")` → ValueError → kod SESSİZCE varsayılana düşüyordu
 Yani virgülle girilmiş kilosu olan küçük bir hayvan, sessizce orta-boy dozu alıyordu. Frontend
 nokta-normalize ediyor ama ESKİ kayıt / import / doğrudan-API virgül içerebilir.
 
-DÜZELTME: `utils.turkce_metin.sayiya_cevir` — virgül-toleranslı ("3,5"→3.5). Kilo VE yaş aynı
+DÜZELTME: `pemf_backend.common.turkce_metin.sayiya_cevir` — virgül-toleranslı ("3,5"→3.5). Kilo VE yaş aynı
 kaynağı kullanır (iki kardeş bug tek yerde). Geçersiz girdide (harf/boş/None) varsayılan korunur.
 """
 
 from __future__ import annotations
 
 import pytest
-from utils.turkce_metin import sayiya_cevir
+from pemf_backend.common.turkce_metin import sayiya_cevir
 
 from pemf_testkit import kok
 

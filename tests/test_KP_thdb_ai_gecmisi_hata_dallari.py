@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/database/thdb_ai_gecmisi.py · sözleşmeler: hekim değerlendirmesi (geçersiz durum, bozuk geçmiş, kilitli
+"""KP-1 · backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py · sözleşmeler: hekim değerlendirmesi (geçersiz durum, bozuk geçmiş, kilitli
 DB), tekil / toplu silme hata dalları, operatörsüz cihazda "her sahip sahipsiz" kapsamı, silme sonrası denetim noktası ve
 ertelenmiş KVKK VACUUM işareti (yazılamaz / okunamaz / VACUUM kilitli), Türkçe katlayıcı yokken kimlik taşıması, liste
 süzgeci + bozuk JSON alanları + okunamayan DB.
 
 GERÇEK `TreatmentHistoryDB` (tmp_path). Sahte EN ALT katta: sqlite3 bağlantısı — gerçek bağlantıyı saran ve seçilen SQL
 deyiminde gerçek arıza biçimiyle (`sqlite3.OperationalError: database is locked`) yükselen sarmalayıcı (`_create_connection`
-üretir; havuz önce kapatılır); içe aktarma (`builtins.__import__`, yalnız `utils.turkce_metin`). `vacuum_bekliyor_mu`nun
+üretir; havuz önce kapatılır); içe aktarma (`builtins.__import__`, yalnız `pemf_backend.common.turkce_metin`). `vacuum_bekliyor_mu`nun
 okuma hatası dalı, karışımın (mixin) beyan ettiği ana-sınıf arayüzü (`_get_system_setting`) yükselen asgari bir evsahibiyle
 sınanır — gerçek `_get_system_setting` kendi hatasını yuttuğu için o dal gerçek sınıfta tetiklenemez.
 """
@@ -19,9 +19,9 @@ import logging
 import sqlite3
 
 import pytest
-from database.thdb_ai_gecmisi import AiGecmisiKarisimi
+from pemf_backend.database.thdb_ai_gecmisi import AiGecmisiKarisimi
 
-_GUNLUKCU = "database.treatment_history_db"
+_GUNLUKCU = "pemf_backend.database.treatment_history_db"
 
 
 class _KilitliImlec:
@@ -60,7 +60,7 @@ class _KilitliBaglanti:
 
 @pytest.fixture
 def db(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "gecmis")
     try:
@@ -270,13 +270,13 @@ def test_bekleyen_VACUUM_kilitliyse_False_isaret_KALIR(db, monkeypatch, caplog):
 
 
 def test_kimlik_tasimasi_TURKCE_KATLAYICI_yoksa_ATLANIR_kayitlar_DEGISMEZ(db, monkeypatch, caplog):
-    """`utils.turkce_metin` içe aktarılamaz → sonuç {0,0,0} (hata anahtarı yok), uyarı; kimliksiz kayıt kimliksiz kalır."""
+    """`pemf_backend.common.turkce_metin` içe aktarılamaz → sonuç {0,0,0} (hata anahtarı yok), uyarı; kimliksiz kayıt kimliksiz kalır."""
     aid = _kayit(db, patient_name="Pamuk")
     gercek = builtins.__import__
 
     def _ice_aktar(ad, *a, **k):
-        if ad == "utils.turkce_metin":
-            raise ModuleNotFoundError("No module named 'utils.turkce_metin'", name=ad)
+        if ad == "pemf_backend.common.turkce_metin":
+            raise ModuleNotFoundError("No module named 'pemf_backend.common.turkce_metin'", name=ad)
         return gercek(ad, *a, **k)
 
     monkeypatch.setattr(builtins, "__import__", _ice_aktar)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """PAKET SÖZLEŞMESİ — derleme tarafı (C0 · Y364 · PLAN-C §b C0-2 / C0-3).
 
-Paket içi yolların TEK tablosu `apps/backend/utils/paket_yollari.py`'dir (çalışma anı okuyucusu da onu kullanır); bu modül onu dosya
+Paket içi yolların TEK tablosu `backend/server/src/pemf_backend/common/paket_yollari.py`'dir (çalışma anı okuyucusu da onu kullanır); bu modül onu dosya
 yolundan yükler (ürün paketlerinin `__init__`'ini koşturmadan) ve derleme tarafının bilmesi gerekenleri ekler:
   * KAYNAK → HEDEF eşlemesi (bugünkü kaynak düzeni; C aşamaları yalnız KAYNAK sütununu değiştirir, hedef sabit kalır),
   * hangi girdinin ZORUNLU (git'te izlenen — yoksa derleme DURUR) hangisinin ÜRETİLEN (git dışı; kaynak-yalnız worktree'de ve CI'da yok,
@@ -28,10 +28,12 @@ from types import ModuleType
 def _depo_koku(bas: Path) -> Path:
     """Depo kökü işaretle bulunur (sabit derinlik C taşımasında sessizce kayar)."""
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend" / "utils" / "paket_yollari.py").is_file():
+        if (aday / "pyproject.toml").is_file() and (
+            aday / "backend" / "server" / "src" / "pemf_backend" / "common" / "paket_yollari.py"
+        ).is_file():
             return aday
     raise RuntimeError(
-        f"depo kökü bulunamadı ({bas}): pyproject.toml + apps/backend/utils/paket_yollari.py işareti yok"
+        f"depo kökü bulunamadı ({bas}): pyproject.toml + backend/server/src/pemf_backend/common/paket_yollari.py işareti yok"
     )
 
 
@@ -39,7 +41,7 @@ KOK = _depo_koku(Path(__file__).resolve())
 
 
 def _yollari_yukle(kok: Path) -> ModuleType:
-    yol = kok / "apps" / "backend" / "utils" / "paket_yollari.py"
+    yol = kok / "backend" / "server" / "src" / "pemf_backend" / "common" / "paket_yollari.py"
     tanim = importlib.util.spec_from_file_location("_pemf_paket_yollari", yol)
     modul = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(modul)
@@ -59,10 +61,10 @@ MODEL_DUZENI_ONEKI = "ai_hub"
 
 # Git'te İZLENEN girdiler: kaynak (depo köküne göre) → paket hedefi (`_internal`'a göre; '.' = `_internal` kökü). Yoksa derleme DURUR.
 ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (
-    ("config", PY.CONFIG),
+    ("backend/server/config", PY.CONFIG),
     ("infra/deploy", PY.DEPLOY),
-    ("bin/mosquitto", PY.MOSQUITTO),
-    ("bin/nssm", PY.NSSM),
+    ("backend/server/bin/mosquitto", PY.MOSQUITTO),
+    ("backend/server/bin/nssm", PY.NSSM),
     ("web_static", PY.WEB_STATIC),
     ("templates", PY.TEMPLATES),
     (KORUMALI_KAYNAK, KORUMALI_PAKET),
@@ -78,7 +80,7 @@ URETILEN_GIRDILER: tuple[tuple[str, str], ...] = (
     *(
         (kaynak_rel, hedef_rel) for hedef_rel, kaynak_rel in PY.KAYNAK_KARSILIGI.items()
     ),  # web arayüzü + DEMA (C6: tek tablo)
-    ("bin/cloudflared", PY.CLOUDFLARED),
+    ("backend/server/bin/cloudflared", PY.CLOUDFLARED),
 )
 
 # Korumalı paketin sevk ağacında KORUMALI sayılan biçimleri (Windows `.pyd`, şifreli `.pyenc`, Linux / macOS `.so`).

@@ -17,7 +17,7 @@ import pytest
 
 @pytest.fixture
 def sm(monkeypatch, tmp_path):
-    import utils.secrets_manager as s
+    import pemf_backend.security.secrets_manager as s
 
     monkeypatch.setattr(s, "_data_dir", lambda: tmp_path)
     monkeypatch.setattr(s, "_cache", None)

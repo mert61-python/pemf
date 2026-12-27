@@ -13,7 +13,7 @@ KULLANıM:
        python tools/dev/stm32_simulator.py
 
   2. Backend'i simülatöre bağlayın: ortamda PEMF_STM_PORT=socket://127.0.0.1:5100
-     (apps/backend/utils/stm32_transport.py socket:// portu serial_for_url ile açar;
+     (backend/server/src/pemf_backend/device/stm32_transport.py socket:// portu serial_for_url ile açar;
      PEMF_STM_PORT verilmezse backend sabit COM10'u dener).
 
   Örnek:
@@ -86,7 +86,7 @@ PKT_FMT = "<BB {n}f {n}f {n}f {n}I H B I".format(n=NUM_COILS)
 PKT_SIZE = struct.calcsize(PKT_FMT)
 assert PKT_SIZE == 121, f"Paket boyutu {PKT_SIZE} != 121!"
 #: Y68 (TD1): protokol revizyonu ve kimlik sorgusu — firmware `main.c` PEMF_PROTOKOL_REV / KIMLIK_SORGU_B0..B3 ile AYNI
-#: (backend `utils/stm32_transport.STM_PROTOKOL_REV` / `STM_KIMLIK_SORGUSU`; kapı: tests/test_stm32_source_parity.py).
+#: (backend `device/stm32_transport.STM_PROTOKOL_REV` / `STM_KIMLIK_SORGUSU`; kapı: tests/test_stm32_source_parity.py).
 PROTOKOL_REV = 3
 KIMLIK_SORGUSU = bytes((0xA5, 0x5A, 0x49, 0x44))
 
@@ -101,7 +101,7 @@ PHASE_MAX = 360.0
 FREQ_MIN = 1.0
 # ⚠️ DENETİM 2026-08-04: burada 10000.0 yazıyordu. Firmware'in GERÇEK sınırı
 # FREQ_MAX = DDS_ISR_HZ / DDS_MIN_TICKS_PER_PERIOD = 50000/2 = 25000 Hz (main.c:158-160) ve
-# apps/backend/utils/stm32_protocol_limits.FREQ_MAX_HZ de 25000. Simülatör 10 kHz üstünü NACK'lediği için
+# backend/server/src/pemf_backend/device/stm32_protocol_limits.FREQ_MAX_HZ de 25000. Simülatör 10 kHz üstünü NACK'lediği için
 # E2E güvenlik testleri SEVKEDİLENDEN FARKLI bir cihazı doğruluyordu (10–25 kHz aralığı hiç
 # test edilmiyordu). Değer artık firmware ile AYNI formülden türetiliyor.
 DDS_ISR_HZ = 50000.0
@@ -532,7 +532,9 @@ def set_gui_port(host: str = SIM_HOST, port: int = SIM_PORT):
     print(
         f"Backend'i simülatöre bağlamak için ortamda PEMF_STM_PORT=socket://{host}:{port} verip backend'i yeniden başlatın."
     )
-    print("(apps/backend/utils/stm32_transport.py socket:// portunu serial_for_url ile açar; bu araç ayarı UYGULAMAZ.)")
+    print(
+        "(backend/server/src/pemf_backend/device/stm32_transport.py socket:// portunu serial_for_url ile açar; bu araç ayarı UYGULAMAZ.)"
+    )
 
 
 def main():

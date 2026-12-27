@@ -58,7 +58,7 @@ def test_arayuz_isaretcileri_iki_dilde_beklenen_dizgiyle_AYNI():
 
 @pytest.mark.parametrize("dil,onek", [("tr", TR_ONEK), ("en", EN_ONEK)])
 def test_kimlik_DB_arizasi_iletisi_sunucuda_ve_arayuzde_ON_EKLE_baslar(dil, onek):
-    sunucu = _json(f"apps/backend/i18n/{dil}.json")
+    sunucu = _json(f"backend/server/src/pemf_backend/i18n/{dil}.json")
     assert _yaprak(sunucu, "kimlik.dbOkunamiyor").startswith(onek), (
         f"sunucu {dil}: 503 / 428 iletisi ön ekle başlamıyor"
     )
@@ -68,14 +68,14 @@ def test_kimlik_DB_arizasi_iletisi_sunucuda_ve_arayuzde_ON_EKLE_baslar(dil, onek
 
 @pytest.mark.parametrize("dil,iz", [("tr", TR_IZ), ("en", EN_IZ)])
 def test_termal_uyumsuz_iletisi_iki_dilde_iz_parcasini_ICERIR(dil, iz):
-    sunucu = _json(f"apps/backend/i18n/{dil}.json")
+    sunucu = _json(f"backend/server/src/pemf_backend/i18n/{dil}.json")
     assert iz in _yaprak(sunucu, "ai.termal.uyumsuz"), f"sunucu {dil}: termal uyumsuz iletisi iz parçasını içermiyor"
 
 
 @pytest.mark.parametrize("dil,onek", [("tr", TR_ONEK), ("en", EN_ONEK)])
 def test_GERCEK_sunucu_islevleri_istek_dilinde_ON_EKLE_baslar_ve_iz_parcasini_icerir(dil, onek):
-    from servers.auth import kimlik_db_okunamiyor_metni
-    from utils import ceviri
+    from pemf_backend.common import ceviri
+    from pemf_backend.security.auth import kimlik_db_okunamiyor_metni
 
     assert kimlik_db_okunamiyor_metni(dil).startswith(onek)
     iz = TR_IZ if dil == "tr" else EN_IZ

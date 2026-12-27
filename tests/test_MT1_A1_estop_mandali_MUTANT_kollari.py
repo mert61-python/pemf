@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""MT1 (istem 67 · Y326) A1 — `utils/estop_mandali` (ACİL DURDUR mandalı + Y46 / Y59 / Y64 kalıcılık) mutasyon testinde HAYATTA
+"""MT1 (istem 67 · Y326) A1 — `device/estop_mandali` (ACİL DURDUR mandalı + Y46 / Y59 / Y64 kalıcılık) mutasyon testinde HAYATTA
 KALAN gerçek test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 
 🔴 ÖLÇÜLEN (28-11): yaşayan mutantların GERÇEK açık olanları —
@@ -24,7 +24,8 @@ import json
 import os
 import stat
 
-from utils import ceviri, estop_mandali
+from pemf_backend.common import ceviri
+from pemf_backend.device import estop_mandali
 
 
 def _kanca_ile(fn):

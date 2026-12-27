@@ -26,7 +26,7 @@ import struct
 import wave
 
 import pytest
-from utils.ses_kalitesi import (
+from pemf_backend.ai.ses_kalitesi import (
     BELIRSIZLIK_ESIGI,
     SESSIZLIK_ESIGI_DBFS,
     guvenilir_mi,

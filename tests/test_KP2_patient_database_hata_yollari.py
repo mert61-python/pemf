@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""KP-2 · apps/backend/database/patient_database.py · sözleşmeler: bağlantı kapatma / geri alma hatası yutulur ve bozuk bağlantı
+"""KP-2 · backend/server/src/pemf_backend/database/patient_database.py · sözleşmeler: bağlantı kapatma / geri alma hatası yutulur ve bozuk bağlantı
 yeniden kullanılmaz · anahtarsız şifreli dosyada eylem söyleyen ileti, karantina taşınamazsa açılış durur (dosya yerinde) ·
 ertelenmiş VACUUM yine düşerse işaret KALIR · denetim noktası hatasında kalıcı işaret · kilit alınamazsa silme yok · boş girdi
 erken dönüşleri · içe aktarmada geçersiz tarih varsayılana düşer · şifre çözme katmanı hata verirse yer tutucu / düz metin ·
 tekil (`get_patient_database`) yedek kökü ve arka plan yeniden açması · `pemf_gui` doğrudan alınamazsa depo kökü sys.path'e girer.
 
 Sahte EN ALT katta: `sqlite3.connect` (yalnız bu testin DB yolu için), bağlantı sarmalayıcısı (gerçek bağlantıya delege; yalnız
-seçilen ifade gerçek SQLite hata biçimiyle düşer), kasa (`utils.secrets_manager.get_secret` — yalnız `sqlcipher_key`, ötekiler
+seçilen ifade gerçek SQLite hata biçimiyle düşer), kasa (`pemf_backend.security.secrets_manager.get_secret` — yalnız `sqlcipher_key`, ötekiler
 gerçek), `shutil.move` (Windows kilidi: PermissionError), `time.sleep` (bekleme yok), kilit nesnesi. Dosya sistemi yalnız tmp_path.
 """
 
@@ -26,8 +26,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
-from database import patient_database as pdb
-from database import sqlcipher_util as su
+from pemf_backend.database import patient_database as pdb
+from pemf_backend.database import sqlcipher_util as su
 
 YER_TUTUCU = "[okunamayan kayıt]"
 
@@ -37,7 +37,7 @@ YER_TUTUCU = "[okunamayan kayıt]"
 
 def _kasa_anahtari(monkeypatch, anahtar: str) -> None:
     """Kasa EN ALT katta: `get_secret('sqlcipher_key')` → verilen anahtar; başka sırlar gerçek kasaya (test oturumunun izole kökü)."""
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     gercek = sm.get_secret
 
@@ -610,7 +610,7 @@ def tekil_temiz(monkeypatch):
 
 
 def test_veri_koku_cozulemezse_EV_altinda_pemf_gui_kullanilir(tmp_path, monkeypatch, tekil_temiz):
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     def _patlar():
         raise PermissionError(13, "Erisim engellendi")
@@ -655,19 +655,18 @@ def test_acilista_ACILAMAYAN_DB_arka_planda_acilir_istek_yolu_KILIDI_kalkar(tmp_
 
 
 def test_pemf_gui_dogrudan_ALINAMAZSA_depo_koku_sys_path_basina_eklenir(monkeypatch):
-    """Doğrudan betik koşusu (Spyder %runfile): ilk `from pemf_gui.config import get_config` ModuleNotFoundError → depo kökü
-    (`kaynak_kokunu_bul`) sys.path'in BAŞINA eklenir ve get_config yine `pemf_gui.config`ten gelir. Kopya modül ayrı adla yüklenir
+    """Doğrudan betik koşusu (Spyder %runfile): ilk `from pemf_backend.config import get_config` ModuleNotFoundError → depo kökü
+    (`kaynak_kokunu_bul`) sys.path'in BAŞINA eklenir ve get_config yine `pemf_backend.config`ten gelir. Kopya modül ayrı adla yüklenir
     (sys.modules'a girmez)."""
-    from utils.path_utils import kaynak_kokunu_bul
-
-    import pemf_gui.config as pgc
+    import pemf_backend.config as pgc
+    from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
     kok = str(kaynak_kokunu_bul(pdb.__file__))
     gercek_import = builtins.__import__
-    sayac = {"pemf_gui.config": 0}
+    sayac = {"pemf_backend.config": 0}
 
     def _import(ad, globals=None, locals=None, fromlist=(), level=0):
-        if ad == "pemf_gui.config" and level == 0:
+        if ad == "pemf_backend.config" and level == 0:
             sayac[ad] += 1
             if sayac[ad] == 1:
                 raise ModuleNotFoundError("No module named 'pemf_gui'", name="pemf_gui")
@@ -687,7 +686,7 @@ def test_pemf_gui_dogrudan_ALINAMAZSA_depo_koku_sys_path_basina_eklenir(monkeypa
     yol_basi = sys.path[0]
     monkeypatch.undo()
     assert "kp2_patient_database_kopya" not in sys.modules
-    assert sayac["pemf_gui.config"] == 2
+    assert sayac["pemf_backend.config"] == 2
     assert _ayni(yol_basi), f"depo kökü sys.path başına eklenmedi: {yol_basi!r}"
     assert kopya.get_config is pgc.get_config
 
@@ -696,8 +695,8 @@ def test_veri_koku_cozulemez_ve_EV_pemf_gui_YOKSA_dizin_kurulur_DB_acilir(tmp_pa
     """`get_app_data_directory` düştü, yedek kök `~/.pemf_gui` henüz YOK (temiz makine) → dizin kurulur, DB açılır.
     KP-3 A1 · sahip Y245 (03.11): H-1 düzeltildi — KP-2'de `xfail(strict=True)` belge testiydi (4033cafe: mkdir yok → RuntimeError
     'unable to open database file'); artık normal sözleşme testi. Kapsam YALNIZ "kök çözülemedi → yedek kök" yolu; Y200 göç kuralı
-    (göç bir dosyayı atlarsa boş DB kurulmaz) `utils/path_utils` göçünde AYNEN. Dizin yalnız sahte EV altında kurulur."""
-    import utils.path_utils as pu
+    (göç bir dosyayı atlarsa boş DB kurulmaz) `common/path_utils` göçünde AYNEN. Dizin yalnız sahte EV altında kurulur."""
+    import pemf_backend.common.path_utils as pu
 
     def _patlar():
         raise PermissionError(13, "Erisim engellendi")
@@ -725,7 +724,7 @@ def test_veri_koku_cozulemez_ve_EV_pemf_gui_YOKSA_dizin_kurulur_DB_acilir(tmp_pa
 def test_KP3_A1_yedek_kok_KURULAMAZSA_eski_davranis_RuntimeError_izin_hatasi_SIZMAZ(tmp_path, monkeypatch, tekil_temiz):
     """KP-3 A1 (Y245): yedek kök `~/.pemf_gui` kurulamazsa (izin / salt-okunur ev) davranış ESKİSİ GİBİ — DB açılışı `RuntimeError` ile düşer
     (çağıranlar bunu bekler: backend DB'siz kısıtlı kip, ACİL DURDUR etkilenmez); `mkdir`in `PermissionError`ı dışarı SIZMAZ ve dizin YOK."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     def _patlar():
         raise PermissionError(13, "Erisim engellendi")

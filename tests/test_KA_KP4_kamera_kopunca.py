@@ -15,7 +15,7 @@ import time
 
 import numpy as np
 import pytest
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _GERCEK_LOKALIZE, _GERCEK_TAHMIN, _Kamera, _sahte_zaman
@@ -67,8 +67,8 @@ def ns(monkeypatch, tmp_path):
 def test_KRITIK_seansta_kamera_KOPUNCA_once_STOP_sonra_ileti_YENIDEN_ACILINCA_lokalizasyondan_ONCE_surus_YOK(
     ns, monkeypatch
 ):
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     olaylar: list = []
     monkeypatch.setattr(ns.api.state, "hardware", _Donanim(olaylar))
@@ -143,8 +143,8 @@ def test_KRITIK_seansta_kamera_KOPUNCA_once_STOP_sonra_ileti_YENIDEN_ACILINCA_lo
 
 
 def test_KRITIK_hazirlikta_kamera_KOPUNCA_ileti_STOP_YOK_yeniden_acilir(monkeypatch):
-    from servers import ai_pro_hedef
-    from servers import api_server as api
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import api_server as api
 
     stoplar = []
     monkeypatch.setattr(api, "_stop_session_coils", lambda *a, **k: stoplar.append(a))
@@ -196,7 +196,7 @@ class _BirakilamazKamera:
 
 
 def test_yeniden_acma_KISITLI_secim_hatasi_ve_acilmayan_kamera(monkeypatch, caplog):
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     eski = _BirakilamazKamera()
     acma = {"son": time.monotonic()}
@@ -232,7 +232,7 @@ class _Acilan:
 
 
 def test_KRITIK_yeniden_acilinca_YENIDEN_LOKALIZASYON_kurulur_konum_gecersiz_bobin_SURULMEZ(monkeypatch):
-    from utils import kabin_kamerasi
+    from pemf_backend.cabin import kabin_kamerasi
 
     yeni = _Acilan()
     monkeypatch.setattr(kabin_kamerasi, "kamera_ac", lambda cv2: (yeni, 0))

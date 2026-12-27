@@ -5,7 +5,7 @@
  * `mode` ("Manuel" | "Otomatik" | "AI") ve `target_condition` (`AUTO_TARGETS` değerleri) seansa / literatür aramasına GİDEN ve DB'ye yazılan
  * VERİdir — Türkçe kalır, dil değişince DEĞİŞMEZ. Ekrana basılırken (geçmiş kartı, seans detayı, aktif seans kartı, ana ekran, KPI mod
  * dağılımı) değer → katalog anahtarı ile çevrilir; bilinmeyen değer (serbest metin, eski kayıt, "AI") AYNEN gösterilir.
- * Python karşılığı: `apps/backend/utils/seans_durum.py::mod_etiketi / hedef_etiketi` (PDF + CSV) — tablolar
+ * Python karşılığı: `backend/server/src/pemf_backend/session/seans_durum.py::mod_etiketi / hedef_etiketi` (PDF + CSV) — tablolar
  * `tests/test_seans_mod_hedef_etiketi_P1.py` ile ANAHTAR ANAHTAR karşılaştırılır.
  */
 import type { TFunction } from "i18next";
@@ -77,7 +77,7 @@ const aiProHedef = (t: TFunction, h: string): string => {
   return h;
 };
 
-/** YS2 a (B1): AI Pro durdurma nedeni KODU (backend `session_parameters.durdurma_nedeni`, `utils/seans_durum.DURDURMA_NEDENLERI` ile
+/** YS2 a (B1): AI Pro durdurma nedeni KODU (backend `session_parameters.durdurma_nedeni`, `session/seans_durum.DURDURMA_NEDENLERI` ile
  *  AYNI) → katalog anahtarı. Geçmiş listesi, seans detayı, PDF ve CSV aynı satırdan okur. */
 const DURDURMA_NEDENLERI: Record<string, string> = {
   plaka_kaydi: "seans.durdurmaNedeni.plaka_kaydi",
@@ -91,7 +91,7 @@ const DURDURMA_NEDENLERI: Record<string, string> = {
   uyku: "seans.durdurmaNedeni.uyku",
 };
 
-/** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `utils/seans_durum.KAPANIS_NEDENLERI`
+/** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `session/seans_durum.KAPANIS_NEDENLERI`
  *  ile AYNI) → katalog anahtarı. */
 const KAPANIS_NEDENLERI: Record<string, string> = { operator: "seans.kapanisNedeni.operator" };
 
@@ -106,7 +106,7 @@ export const nedenliDurum = (t: TFunction, durum: string, neden?: string | null,
   return t("seans.durumNedenli", { durum, neden: zincir });
 };
 
-/** KA KP13 (istem 112): AI Pro sürüş amacı KODU (backend `session_parameters.odak_amac`, `utils/seans_durum.SURUS_AMACLARI` ile AYNI) → onay
+/** KA KP13 (istem 112): AI Pro sürüş amacı KODU (backend `session_parameters.odak_amac`, `session/seans_durum.SURUS_AMACLARI` ile AYNI) → onay
  *  penceresindeki ad (`ai.pro.onay.odak.amac.*`). Boş / bilinmeyen kod (eski kayıt, AI Pro dışı seans) → "" (satır gösterilmez). */
 const SURUS_AMACLARI: Record<string, string> = {
   odakli: "ai.pro.onay.odak.amac.odakli",

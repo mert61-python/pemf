@@ -17,7 +17,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 KOK = Path(kaynak_kokunu_bul(__file__))
 #: `infra/deploy/README.md` `{REMOTE_ADDR}` IIS değişkenidir (karşıt vaka — yer tutucu değil).
@@ -51,7 +51,11 @@ def test_KRITIK_doldurulmamis_SABLON_yer_tutucusu_YOK():
 
 
 def test_KRITIK_satir_basvurusu_SEMBOLLE_eslesir_hybrid_recommender():
-    api = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8").splitlines()
+    api = (
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
     ariza = _cizgisiz((KOK / "docs" / "ARIZA-LISTESI.md").read_text(encoding="utf-8"))
     for satir in ariza.splitlines():
         if "hybrid_recommender" not in satir:
@@ -67,7 +71,7 @@ def test_KRITIK_satir_basvurusu_SEMBOLLE_eslesir_hybrid_recommender():
 
 
 def test_KRITIK_ESP_kapaliyken_saha_sirasi_ESP_reflash_ile_BASLAMAZ():
-    ls = (KOK / "apps" / "backend" / "servers" / "live_state.py").read_text(encoding="utf-8")
+    ls = (KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "live_state.py").read_text(encoding="utf-8")
     assert 'os.environ.get("PEMF_ESP_ENABLED", "0") == "1"' in ls, (
         "aparat: ESP varsayılanı değişti — kapıyı bilinçli güncelleyin"
     )

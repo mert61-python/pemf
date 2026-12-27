@@ -55,11 +55,13 @@ TANI_ALANLARI = (
 
 
 def _depo_koku(bas: Path) -> Path:
-    """Depo kökü İŞARET DOSYASIYLA (pyproject.toml + apps/backend) bulunur — `parents[1]` betik taşınınca kırılır."""
+    """Depo kökü İŞARET DOSYASIYLA (pyproject.toml + backend/server/src/pemf_backend) bulunur — `parents[1]` betik taşınınca kırılır."""
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend). Betik depo dışına mı taşındı?")
+    raise RuntimeError(
+        "depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend). Betik depo dışına mı taşındı?"
+    )
 
 
 def _kok() -> Path:
@@ -87,8 +89,8 @@ def veri_koku_sec(ortam=None) -> tuple[str, str]:
 
 
 def _yollari_kur() -> None:
-    """Depo kökü (`ai_hub`) + `apps/backend` (`utils`) içe aktarılabilsin (betik depo dışından da çağrılabilir)."""
-    for p in (_kok(), _kok() / "apps" / "backend"):
+    """Depo kökü (`ai_hub`) + `backend/server/src/pemf_backend` (`utils`) içe aktarılabilsin (betik depo dışından da çağrılabilir)."""
+    for p in (_kok(), _kok() / "backend" / "server" / "src"):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
 
@@ -96,7 +98,7 @@ def _yollari_kur() -> None:
 # KP-5 (test_betikler_ACILIYOR · F4 dersi): yol ÖNSÖZDE kurulur — fonksiyon içi `ai_hub` / `utils` importları ilk çağrıda çözülür
 # (örnek: tools/dev/stm_firmware_kimligi.py). `_yollari_kur()` aynı işi yapar, çağıranlar için kalır (tekrar eklemez).
 _KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (_KOK, _KOK / "apps" / "backend"):
+for _yol in (_KOK, _KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -126,7 +128,7 @@ def yolo_kur():
     Dosya YOKSA petri paketi HİÇ içe aktarılmaz: paket içe aktarımı ürünün öteki petri modellerini de çözer (gereksiz yük; testte sahte
     yolu süreçteki sonraki petri testlerine taşıyordu)."""
     try:
-        from utils.model_downloader import yan_dosya_coz
+        from pemf_backend.ai.model_downloader import yan_dosya_coz
 
         goreli = "ai_hub/inference_petri_dish/yolo11m-seg.onnx"
         yol = yan_dosya_coz(str(_kok() / goreli), goreli)
@@ -224,8 +226,8 @@ def main(argv=None) -> int:
     if kaynak == "kurulu":
         print(f"{ONEK} veri kökü: {kok} (kurulu uygulamanınki — kabin kamerası seçimi oradan okunur)")
     import cv2
-    from utils import kabin_kamerasi
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.cabin import kabin_kamerasi
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     cikti = a.cikti or varsayilan_cikti()
     if veri_koku_altinda_mi(cikti, Path(get_app_data_directory())):

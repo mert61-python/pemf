@@ -23,9 +23,9 @@ def _arayuz(dil: str) -> dict:
 
 
 def _sunucu_kapi(dil: str) -> dict:
-    return json.loads((_KOK / "apps" / "backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ai"]["pemf"][
-        "kapi"
-    ]
+    return json.loads(
+        (_KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8")
+    )["ai"]["pemf"]["kapi"]
 
 
 def test_panel_kalibrasyon_yok_iletisi_kartin_TEK_kurulum_dugmesini_soyler():

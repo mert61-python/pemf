@@ -46,8 +46,8 @@ def _koy(hedef: Path) -> Path:
 def test_KRITIK_hazirlik_canli_cikarimin_MODUL_YANINDA_buldugu_modeli_GORUR(duzen):
     meipass, _ = duzen
     modul_yani = _koy(meipass / REL)
-    import utils.model_downloader as md
-    from servers.ai_router import _model_hazir_mi
+    import pemf_backend.ai.model_downloader as md
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     cikarim = Path(md.yan_dosya_coz(modul_yani, REL))
     assert cikarim.is_file(), f"benzetim kurulamadı: çıkarım yolu yok {cikarim}"
@@ -58,19 +58,19 @@ def test_KRITIK_hazirlik_canli_cikarimin_MODUL_YANINDA_buldugu_modeli_GORUR(duze
 def test_KARSIT_profil_kokundeki_model_de_GORULUR(duzen):
     _, profil = duzen
     _koy(profil / REL)
-    from servers.ai_router import _model_hazir_mi
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     assert _model_hazir_mi(REL)[0] == "ok"
 
 
 def test_KARSIT_hicbir_yerde_yoksa_model_yok(duzen):
-    from servers.ai_router import _model_hazir_mi
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     durum, _ = _model_hazir_mi(REL)
     assert durum == "model_yok", f"dosya hiçbir yerde yokken hazırlık '{durum}' (sahte yeşil)"
 
 
 def test_KARSIT_envanter_yolu_tanimsiz_HATA_kalir():
-    from servers.ai_router import _model_hazir_mi
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     assert _model_hazir_mi(None)[0] == "envanter_eksik"

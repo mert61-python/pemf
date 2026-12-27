@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 KOK = Path(kaynak_kokunu_bul(__file__))
 BELGELER = ("docs/VERIFICATION.md", "docs/RUNBOOK.md")

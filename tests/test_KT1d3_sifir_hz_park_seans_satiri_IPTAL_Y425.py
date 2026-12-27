@@ -29,7 +29,7 @@ def _satir(b, f, d=25, faz=0, dk=5):
 
 
 def _donanim_reddi() -> str:
-    from database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
 
     return SEANS_DURUMU_DONANIM_REDDI
 
@@ -84,8 +84,8 @@ def test_KARSIT_BIR_kart_0Hz_oteki_REDDEDILIRSE_satir_DONANIM_REDDETTI(ortam, mo
 
 def test_KARSIT_iptal_etiketi_MEVCUT_anahtar_TR_EN():
     """Yeni katalog anahtarı YOK: satır mevcut `seans.durum.cancelled` ile gösterilir (TR "İptal Edildi" / EN "Canceled")."""
-    from utils import ceviri
-    from utils.seans_durum import DURUM_ETIKETLERI
+    from pemf_backend.common import ceviri
+    from pemf_backend.session.seans_durum import DURUM_ETIKETLERI
 
     assert DURUM_ETIKETLERI[_IPTAL] == "seans.durum.cancelled"
     assert ceviri.t("seans.durum.cancelled", dil="tr") == "İptal Edildi"

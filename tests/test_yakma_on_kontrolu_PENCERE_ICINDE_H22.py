@@ -32,13 +32,13 @@ BANNER = "-> STM_READY: DDS v2.4 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for
 
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
-    fm = importlib.import_module("servers.firmware_manager")
-    sy = importlib.import_module("utils.stm_yakma")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m: None)
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda *a, **k: None)
     monkeypatch.setattr(api, "_push_notification", lambda *a, **k: None)
@@ -75,7 +75,7 @@ def _baslat(hc):
 
 
 def test_KRITIK_H22_on_kontrolden_HEMEN_SONRA_gelen_START_yakmayla_CAKISAMAZ(zincir):
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     z = zincir
     hc = z["hc"]

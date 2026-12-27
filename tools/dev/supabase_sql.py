@@ -33,7 +33,7 @@ KULLANIM
   python tools/dev/supabase_sql.py --sql "select count(*) from public.devices"
 
   # GOC UYGULA (yazma) — acikca istenmeli
-  python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_jetonlar.sql --yaz
+  python tools/dev/supabase_sql.py --dosya backend/server/src/pemf_backend/database/supabase_jetonlar.sql --yaz
 
 ⚠️ YAZMA KAPISI: `--yaz` verilmeden SQL icinde DDL/DML gorulurse arac CALISTIRMAZ. Amac,
 "okuyacagim" diye acilan bir oturumun yanlislikla semayi degistirmesini onlemektir.
@@ -413,7 +413,7 @@ def _anon_rpc_beklenen(satir: dict) -> bool:
 #     ("subscriptions" | "token_balances" | "token_ledger", "authenticated", "SELECT")
 # Cunku okuma "RLS ile kendi satirini oku" desenine dayaniyordu ve Postgres'te RLS politikasi
 # TEK BASINA yetmez — rolun tablo SELECT yetkisi de gerekir. Okumalar
-# `apps/backend/database/supabase_okuma_rpc.sql` ile SECURITY DEFINER fonksiyonlara tasindi; artik HICBIR
+# `backend/server/src/pemf_backend/database/supabase_okuma_rpc.sql` ile SECURITY DEFINER fonksiyonlara tasindi; artik HICBIR
 # tabloda rol yetkisi yok ve `alter default privileges` sayesinde yenisi de olusmuyor.
 # ⚠️ BURAYA ISTISNA EKLEMEK, denetimin kendi kendine arka kapi acmasi demektir. Yeni bir tabloya
 # dogrudan erisim gerekiyorsa once "neden RPC olmasin?" sorusu cevaplanmalidir.
@@ -439,7 +439,7 @@ def denetim(ref: str) -> int:
     print(f"\n{'TEMIZ' if not bulgu else str(bulgu) + ' BULGU'}")
     if bulgu:
         print(
-            "Sertlestirme: python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_sertlestirme.sql --yaz"
+            "Sertlestirme: python tools/dev/supabase_sql.py --dosya backend/server/src/pemf_backend/database/supabase_sertlestirme.sql --yaz"
         )
     # D5.11 / D5.24 (B-9.13 · B-10.98): bulgu varken 0 donuyordu — betik / CI denetimi "gecti" saniyordu.
     return 1 if bulgu else 0

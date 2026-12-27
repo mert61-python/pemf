@@ -23,7 +23,7 @@ KILIT_SN = 7.0  # busy_timeout (5 sn) ÜSTÜ — bir denemeyi düşürür, ikinc
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -81,7 +81,7 @@ def _uzun_yazici(o, sure: float):
 
 
 def test_KRITIK_uzun_kilitte_AI_Pro_durdurma_KAPANISI_dusmez_satir_completed(o):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     sid = _baslat_ve_sur(o)
     zm = _uzun_yazici(o, KILIT_SN)
@@ -101,7 +101,7 @@ def test_KRITIK_uzun_kilitte_AI_Pro_durdurma_KAPANISI_dusmez_satir_completed(o):
 
 def test_KARSIT_kalici_kilitte_yeniden_deneme_SINIRLI_kapanis_dongu_disi_ve_bitiyor(o):
     """Kilit HİÇ kalkmazsa yeniden deneme sonsuz değildir: kuyruk sınırlı sürede boşalır (satır açık kalır — kurtarma yolu)."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     sid = _baslat_ve_sur(o)
     zm = _uzun_yazici(o, 40.0)

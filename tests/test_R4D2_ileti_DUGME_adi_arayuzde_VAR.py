@@ -67,8 +67,8 @@ def test_KAPI_iletide_anilan_her_DUGME_adi_arayuz_kataloğunda_VAR(dil):
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_plaka_geometri_iletisi_KARTIN_yeniden_kare_DUGMESINI_soyler(dil):
-    from servers import kabin_kalibrasyonu as kk
-    from utils import ceviri
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
+    from pemf_backend.common import ceviri
 
     j = ceviri.istek_dili_var.set(dil)
     try:

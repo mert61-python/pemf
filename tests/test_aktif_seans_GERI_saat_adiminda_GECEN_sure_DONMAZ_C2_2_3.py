@@ -24,7 +24,7 @@ YAS_S = 120
 
 @pytest.fixture
 def o(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     with api._session_lock:
         eski = dict(api._active_session)

@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """AI PRO HEDEF SAĞLAYICI DELEGASYONU — Faz 1 kapıları (2026-09-08).
 
-Kapalı döngünün kediye bağlı beş noktası `apps/backend/servers/ai_pro_hedef.py` arayüzünün arkasına alındı
+Kapalı döngünün kediye bağlı beş noktası `backend/server/src/pemf_backend/ai/ai_pro_hedef.py` arayüzünün arkasına alındı
 (plan: docs/arastirma-ai-pro-fantom-petri-plani.md). Bu dosya refaktörün ÜÇ vaadini ölçer:
 
   1. `_localize_organ` / `_predict_and_drive` gerçekten AKTİF SAĞLAYICIYA gider (isim ve tuple
@@ -23,7 +23,7 @@ import pytest
 
 @pytest.fixture()
 def air():
-    import servers.ai_router as _air
+    import pemf_backend.api.ai_router as _air
 
     return _air
 
@@ -67,7 +67,7 @@ def sahte_model(air, monkeypatch):
         def xai_sensitivity(self, x_mm, y_mm, z_mm, hedef_id):
             return [{"feature": "x", "etki": 1.0}]
 
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "sahte", _Sahte())
     monkeypatch.setattr(air, "_ai_hedef_modeli", "sahte")
@@ -100,7 +100,7 @@ def test_KRITIK_duty_kirpmasi_ZARFTA_tek_yerde(air, sahte_model):
     MUTASYON: `_predict_and_drive` içindeki `np.clip(...)` çağrısını kaldırın → KIRMIZI.
     Bu YENİ bir güvenlik sınırı değildir: aynı 0.50 politikası eskiden kedi `_cpu`/`_gpu`
     gövdelerinde yazılıydı; sağlayıcı arayüzünde tek kaynağa alındı."""
-    from utils.stm32_protocol_limits import AI_PRO_DUTY_MAX_RATIO
+    from pemf_backend.device.stm32_protocol_limits import AI_PRO_DUTY_MAX_RATIO
 
     D, P, e = air._predict_and_drive(1.0, 2.0, 3.0, 1)
 
@@ -125,7 +125,7 @@ def test_KRITIK_tahmin_hatasi_SIFIR_doner_bobin_SURULMEZ(air, monkeypatch):
         def predict(self, *a, **k):
             raise RuntimeError("model yok")
 
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "patlayan", _Patlayan())
     monkeypatch.setattr(air, "_ai_hedef_modeli", "patlayan")
@@ -136,7 +136,7 @@ def test_KRITIK_tahmin_hatasi_SIFIR_doner_bobin_SURULMEZ(air, monkeypatch):
 
 def test_KRITIK_bilinmeyen_model_ValueError_ve_dongu_VARSAYILANA_duser(air, monkeypatch):
     """Uçlar bilinmeyen modeli 422'ye çevirir; döngü ise ölmemeli (varsayılana düşer)."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     with pytest.raises(ValueError):
         hedef.saglayici_al("yok-boyle-model")
@@ -153,7 +153,7 @@ def test_KRITIK_KEDI_yolu_davranis_GOLDEN(air, monkeypatch):
     AP-17 (sahip 14 Kasım, BİLİNÇLİ sözleşme değişikliği): sürüş kaynağı yalnız ODAK — mühürde ODAK ayarı YOKSA D/P/E SIFIR ve
     hocanın em_kedi modeli ÇAĞRILMAZ (eski golden "em_kedi D=0,9 → 0,50 kırpma" idi; kırpma zarfta `..._ZARFTA_tek_yerde` ile ölçülür).
     Y369 (sahip 04-12): em_kedi ve yükleyicisi SİLİNDİ — yokluğu da doğrulanır."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     monkeypatch.setattr(air, "_ai_hedef_modeli", "kedi")
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
@@ -182,7 +182,7 @@ def test_KRITIK_kedi_hedef_kumesi_TEK_KAYNAK_ve_0_6(air):
     """Dört doğrulama noktası bu kümeyi kullanacak (Faz 1 ikinci parça). Kedi kümesi 0-6: Y369 · 4a (sahip 04-12) kaynağı ODAK kedi
     modellerinin eğitildiği CST kedisinin organları (karaciğer, böbrek, mide, bağırsak, mesane, pankreas) + Tüm Vücut; cat_organ 7-10'u
     (kalp, dalak, akciğer) lokalize eder ama ODAK kedi modeli onlar için eğitilmedi (eski kaynak em_kedi `ORGAN_IDS`'iydi)."""
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     assert hedef.saglayici_al("kedi").hedef_idleri() == frozenset(range(0, 7)) == hedef.KEDI_HEDEF_IDLERI
 
@@ -193,7 +193,7 @@ def test_YAPISAL_ai_pro_hedef_modul_seviyesinde_ai_hub_IMPORT_ETMEZ():
     MUTASYON: dosyanın başına `from ai_hub...` ekleyin → KIRMIZI."""
     from pathlib import Path
 
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     src = Path(hedef.__file__).read_text(encoding="utf-8")
     kacak = [

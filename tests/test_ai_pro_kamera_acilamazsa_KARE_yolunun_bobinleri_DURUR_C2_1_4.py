@@ -36,7 +36,7 @@ class _KameraYok:
 
 @pytest.fixture
 def ns(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc

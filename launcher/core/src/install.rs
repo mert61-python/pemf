@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 //! Kurulum düzeni + backend'e verilecek ortam değişkenleri.
 //!
-//! GERİYE UYUM: buradaki yollar `apps/backend/utils/path_utils.py::get_app_data_directory()`
+//! GERİYE UYUM: buradaki yollar `backend/server/src/pemf_backend/common/path_utils.py::get_app_data_directory()`
 //! ile BİREBİR aynı olmak zorunda. Backend hasta DB'sini, SQLCipher anahtarını ve
 //! sırlarını oraya yazar; launcher farklı bir dizin uydurursa yükseltilen kurulum
 //! kendi verisini bulamaz.
@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 /// Backend'in modelleri aradığı köklerden #1 (`PEMF_AI_MODELS_DIR`).
 ///
-/// Neden env ile veriyoruz: `apps/backend/utils/model_downloader.py::_candidate_model_roots()`
+/// Neden env ile veriyoruz: `backend/server/src/pemf_backend/ai/model_downloader.py::_candidate_model_roots()`
 /// sıralaması → 1) `$PEMF_AI_MODELS_DIR`  2) app_data/.ai_models  3) proje-yanı
 /// 4) bundle  5) `%PROGRAMDATA%\PEMF_GUI\ai_models` (GI3 GB-A2: her hesabın yazabildiği
 /// ortak kök EN SONA alındı — paketi gölgeleyemez). Kök #5 YALNIZ Windows'ta var
@@ -31,7 +31,7 @@ pub const ENV_API_PORT: &str = "PEMF_API_PORT";
 /// DENETİM P0: launcher backend'i yalnız model-kökü + port ile başlatıyordu. Backend `.env`
 /// dosyalarını OTOMATİK YÜKLEMEZ (`load_dotenv` yok) — `infra/deploy/device.env`'deki sıkılaştırma
 /// yalnız NSSM servis kaydında uygulanır. Launcher exe'yi doğrudan spawn ettiği için
-/// `PEMF_REQUIRE_AUTH` tanımsız kalıyor ve `apps/backend/servers/auth.py` varsayılanı "0" → uzak/tünel
+/// `PEMF_REQUIRE_AUTH` tanımsız kalıyor ve `backend/server/src/pemf_backend/security/auth.py` varsayılanı "0" → uzak/tünel
 /// erişiminde bile kimlik doğrulaması KAPALI oluyordu. LAN/localhost istekleri
 /// `is_local_request` ile zaten muaf olduğundan bunu açmak yerel arayüzü ETKİLEMEZ.
 pub const ENV_REQUIRE_AUTH: &str = "PEMF_REQUIRE_AUTH";
@@ -97,13 +97,13 @@ pub const ENV_ENABLE_TUNNEL: &str = "PEMF_ENABLE_TUNNEL";
 /// YAPMAZ → sabit COM10'a düşer (yanlış port riski)"*. Ama LAUNCHER yolu — yani siteden indirip
 /// kuran HER klinik, BUILD.md'nin "ANA dağıtım" dediği yol — geçirmiyordu.
 ///
-/// Sonuç zinciri (`apps/backend/utils/stm32_transport.py`): değişken boşsa `configured = FIXED_STM32_PORT`
+/// Sonuç zinciri (`backend/server/src/pemf_backend/device/stm32_transport.py`): değişken boşsa `configured = FIXED_STM32_PORT`
 /// (= `COM10`) ve oto-algılama YALNIZ `auto` ile açılır. ST-Link VCP'nin COM numarası Windows'un
 /// USB numaralandırmasına göre değişir (COM3/COM4/COM5…), dolayısıyla klinik PC'sinde COM10
 /// olmadığında backend sonsuza dek COM10'u dener (`_mark_bad` + 3 sn cooldown) →
 /// **bobin 1-5 hiç bağlanmaz.** ESP bobinleri 6-8 MQTT'den çalışmaya devam ettiği için cihaz
 /// "çalışıyor gibi görünür" — 1.9.28'de aynı sınıf için kaydedilen "yarısı çalışan cihaz" tablosu.
-/// Bu ayar ne arayüzde ne launcher'da açığa çıkarılmıştır (`apps/backend/servers/settings_router.py` yalnız
+/// Bu ayar ne arayüzde ne launcher'da açığa çıkarılmıştır (`backend/server/src/pemf_backend/api/settings_router.py` yalnız
 /// MQTT alanlarını yönetir), yani operatörün yapabileceği bir şey yoktur.
 ///
 /// GÜVENLİ Mİ: evet. `auto`, ST-Link'e ÖZGÜ USB PID setiyle (V1/V2/V2-1/V3) eşleşir ve LattePanda
@@ -127,7 +127,7 @@ pub const ENV_STM_PORT: &str = "PEMF_STM_PORT";
 /// HİÇBİR ŞEY değişmez ve "açtım" sanır. (Yön fail-safe — sürüş kapalı kalır — ama operatörün
 /// gördüğü durum ile gerçek durum ayrışır.)
 ///
-/// Backend semantiği (`apps/backend/servers/ai_router.py::_arastirma_aipro_acik`): yok/boş = KAPALI; yalnız
+/// Backend semantiği (`backend/server/src/pemf_backend/api/ai_router.py::_arastirma_aipro_acik`): yok/boş = KAPALI; yalnız
 /// `1|true|yes|on` açar. Bu yüzden varsayılanımız `"0"` — davranışı DEĞİŞTİRMEZ, sadece
 /// operatörün değerinin backend'e ULAŞMASINI sağlar.
 ///
@@ -139,7 +139,7 @@ pub const ENV_STM_PORT: &str = "PEMF_STM_PORT";
 pub const ENV_ARASTIRMA_AIPRO: &str = "PEMF_ARASTIRMA_AIPRO";
 
 /// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · S-AIK.6 açık #1 · Y142) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend.
-/// Backend semantiği (`apps/backend/servers/ai_router.py::_kedi_aipro_surus_acik`): yok / boş = KAPALI; yalnız `1|true|yes|on`
+/// Backend semantiği (`backend/server/src/pemf_backend/api/ai_router.py::_kedi_aipro_surus_acik`): yok / boş = KAPALI; yalnız `1|true|yes|on`
 /// açar. Varsayılanımız `"0"` — davranış DEĞİŞMEZ (Y142: tezgâhta F6 doğrulanıp sahip onaylayana dek KAPALI); taşıyıcı yokken
 /// operatör açsa bile launcher'ın başlattığı backend'e ULAŞMAZDI (ARAŞTIRMA bayrağının aynı kaçış sınıfı). Varsayılanı `"1"`
 /// YAPMAYIN. Ortamda tanımlıysa DOKUNULMAZ. Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
@@ -152,7 +152,7 @@ pub const ENV_KEDI_AIPRO_SURUS: &str = "PEMF_KEDI_AIPRO_SURUS";
 /// Ortamda tanımlıysa DOKUNULMAZ. Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_ARASTIRMA_AIPRO_FANTOM: &str = "PEMF_ARASTIRMA_AIPRO_FANTOM";
 
-/// SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 (a) · A-33 · D2.44): backend'in tek silicisi (`services/headless_db_maintenance`) bu adları
+/// SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 (a) · A-33 · D2.44): backend'in tek silicisi (`maintenance/headless_db_maintenance`) bu adları
 /// okur. Launcher ORTAMDA TANIMLI olanları backend'e AYNEN geçirir; VARSAYILAN YAZMAZ (backend varsayılanları tek kaynak: sensör 90 ·
 /// doz 3650 · seans olayı 365 · giden kutusu 30 · PII 365 gün). Boş / geçersiz değer backend'de o adımı KAPATIR ve uyarı yazar
 /// (S-F2-1.5) — launcher bu anlamı DEĞİŞTİRMEZ. Eski ad `PEMF_SENSOR_RETAIN_DAYS` da geçer (backend yalnız yeni ad yokken uygular).
@@ -175,7 +175,7 @@ pub const ENV_ALLOWED_HOSTS: &str = "PEMF_ALLOWED_HOSTS";
 
 /// JETON (TOKEN) KAPISI — bu sinifin **YEDINCI** ornegi (2026-09-13).
 ///
-/// `apps/backend/servers/jeton.py` tamamen yazili ve `ai_router`a bagli, ama kapi `PEMF_JETON_ENFORCED`
+/// `backend/server/src/pemf_backend/security/jeton.py` tamamen yazili ve `ai_router`a bagli, ama kapi `PEMF_JETON_ENFORCED`
 /// bayragina bakiyor ve launcher o bayragi **HIC gecirmiyordu**. Sonuc: bayrak makinede
 /// tanimlansa bile launcher'dan acilan backend onu GORMUYOR → jeton hicbir zaman dusmuyor.
 /// ENCRYPT_AT_REST / ENABLE_TUNNEL / STM_PORT / ALLOWED_HOSTS / DATA_DIR ile **birebir ayni**
@@ -185,7 +185,7 @@ pub const ENV_ALLOWED_HOSTS: &str = "PEMF_ALLOWED_HOSTS";
 /// ister ve bakiyesi olmayan klinikte analiz DURUR. Kapali iken `jeton.izin()` tam no-op.
 ///
 /// ⚠️ SEANS / ACIL DURDUR / SENSOR IZLEME HICBIR KOSULDA KAPILANMAZ — bu yollar jeton kapisina hic
-/// gelmez: `servers/jeton.py::_islem_turu` ai_router disindaki her yolu ve `_SERBEST_AI_UCLARI`ni
+/// gelmez: `security/jeton.py::_islem_turu` ai_router disindaki her yolu ve `_SERBEST_AI_UCLARI`ni
 /// serbest sayar (D4.11; kapi tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py);
 /// bayragin acilmasi onu DEGISTIRMEZ.
 ///
@@ -287,7 +287,7 @@ pub fn dizin_yazilabilir_mi(dir: &Path) -> bool {
 }
 
 /// Y96 (sahip, LN L8): çok hesaplı kurulumda veri kökünü kullanan hesapların üye olduğu PAYLAŞILAN YEREL grubun SID'i. Kurulum /
-/// yönetici ortama yazar; launcher veri kökünü bu grubun ACL'iyle kurar ve backend'e geçirir (`apps/backend/utils/file_acl.py`
+/// yönetici ortama yazar; launcher veri kökünü bu grubun ACL'iyle kurar ve backend'e geçirir (`backend/server/src/pemf_backend/security/file_acl.py`
 /// kilitleri `/inheritance:r` ile kalıtımı kaldırdığı için grubu orada da açıkça verir — o yarı 2-E'de yapıldı).
 pub const ENV_DATA_GROUP_SID: &str = "PEMF_DATA_GROUP_SID";
 
@@ -596,7 +596,7 @@ where
 // kaldırır ve operatöre yanlış güvence verir. Kontrol `yedek_hedefi_gecerli_mi`de.
 // ══════════════════════════════════════════════════════════════════════════════════════════
 
-/// Backend'e verilen off-site yedek hedefi (bkz. apps/backend/services/headless_db_maintenance._copy_offsite).
+/// Backend'e verilen off-site yedek hedefi (bkz. backend/server/src/pemf_backend/maintenance/headless_db_maintenance._copy_offsite).
 pub const ENV_BACKUP_DIR: &str = "PEMF_BACKUP_DIR";
 
 /// Operatörün seçtiği hedefin saklandığı dosya.
@@ -745,7 +745,7 @@ pub fn yedek_hedefi_gecerli_mi(hedef: &Path, veri_dizini: &Path, pemf_kokleri: &
 /// ⚠️ Bir bobin-güvenliği hatası bulunduğunda "hangi klinik hangi sürümde?" sorusunun cevabı
 /// YOKTU. Cihaz kaydı 60 sn'de bir heartbeat gönderiyor ama içinde SÜRÜM BİLGİSİ hiç yok;
 /// `rollout: 0` yalnız YENİ kurulumları durdurur, sahadaki mevcut cihazlara dokunmaz.
-/// Backend bu değişkenleri bulut kaydına yazar (bkz. apps/backend/servers/sync_worker.py).
+/// Backend bu değişkenleri bulut kaydına yazar (bkz. backend/server/src/pemf_backend/network/sync_worker.py).
 pub const ENV_LAUNCHER_VERSION: &str = "PEMF_LAUNCHER_VERSION";
 /// Kurulu app katmanının sha'sı — hangi build'in sahada olduğunu KESİN belirler.
 pub const ENV_BASE_SHA: &str = "PEMF_BASE_SHA";
@@ -2471,7 +2471,7 @@ mod tests {
     }
 
     /// DENETİM P0 regresyonu: launcher backend'i kimlik doğrulaması KAPALI başlatmamalı.
-    /// Backend `.env` dosyalarını okumaz; bu env verilmezse `apps/backend/servers/auth.py` varsayılanı "0"dır
+    /// Backend `.env` dosyalarını okumaz; bu env verilmezse `backend/server/src/pemf_backend/security/auth.py` varsayılanı "0"dır
     /// ve uzak/tünel erişimi kimliksiz açılır. LAN/localhost `is_local_request` ile muaf olduğu
     /// için bu bayrak yerel arayüzü bozmaz.
     #[test]
@@ -2579,7 +2579,7 @@ mod tests {
     #[test]
     fn backend_env_STM_PORT_OTO_ALGILAMAYI_acar() {
         // ⚠️ DENETİM 2026-08-17: bu satır olmadan backend sabit `COM10`a düşüyordu
-        // (`apps/backend/utils/stm32_transport.py`: oto-algılama YALNIZ `auto` ile açılır). ST-Link'in COM
+        // (`backend/server/src/pemf_backend/device/stm32_transport.py`: oto-algılama YALNIZ `auto` ile açılır). ST-Link'in COM
         // numarası Windows USB numaralandırmasına göre değişir → klinikte COM10 değilse
         // **bobin 1-5 hiç bağlanmıyordu**, ESP 6-8 çalıştığı için cihaz "yarı çalışıyor" görünüyordu.
         let env = backend_env_with(|_| None, Path::new("/opt/pemf"), 8123, "");
@@ -2683,7 +2683,7 @@ mod tests {
             // geçirmiyordu → operatör tezgâh sonrası "açtım" sanıp açamıyordu. KOŞULSUZ eklenir;
             // varsayılan "0" backend'in fail-safe'iyle AYNI, ortamdaki değer korunur.
             ENV_ARASTIRMA_AIPRO,
-            // JETON KAPISI (2026-09-13): `apps/backend/servers/jeton.py` hazırdı ve `ai_router`a bağlıydı ama
+            // JETON KAPISI (2026-09-13): `backend/server/src/pemf_backend/security/jeton.py` hazırdı ve `ai_router`a bağlıydı ama
             // launcher bayrağı geçirmiyordu → makinede `PEMF_JETON_ENFORCED=1` yazılsa bile
             // launcher'dan açılan backend görmüyordu (jeton HİÇ düşmüyordu). KOŞULSUZ eklenir;
             // varsayılan "0" = bugünkü canlı davranış (satış açılmadı, modül tam no-op),
@@ -2977,7 +2977,7 @@ mod tests {
     ///     (ESP 6-8 MQTT'den çalıştığı için cihaz "yarı çalışıyor" görünüyordu).
     ///
     /// Ortak kök neden: `infra/deploy/device.env` bir davranışı ayarlıyor, backend `.env` dosyalarını
-    /// OTOMATİK YÜKLEMEZ (`load_dotenv` yok → `apps/backend/servers/api_server.py`'nin kendi notu), launcher da
+    /// OTOMATİK YÜKLEMEZ (`load_dotenv` yok → `backend/server/src/pemf_backend/api/api_server.py`'nin kendi notu), launcher da
     /// o değişkeni geçirmiyor. Servis yolu doğru, launcher yolu geride kalıyor.
     ///
     /// KAPI: `infra/deploy/device.env`'deki HER etkin anahtar ya launcher tarafından GEÇİRİLMELİ ya da

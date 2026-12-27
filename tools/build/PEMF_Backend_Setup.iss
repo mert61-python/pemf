@@ -157,7 +157,7 @@ Root: HKLM; Subkey: "SOFTWARE\{#MyAppPublisher}\PEMF Backend"; ValueType: string
 // == DENETIM 2026-08-04 (P2): DiskSpanning + OTA UYUSMAZLIGI ==============================
 // [Setup] DiskSpanning=yes -> kurulum UC dosyaya bolunur: setup.exe (~2.7 MB) + "-1.bin" +
 // "-2.bin". UCU DE AYNI KLASORDE olmak ZORUNDADIR. Oysa OTA kanali
-// (servers/update_manager.py::apply_update) TEK dosya indirir: manifest'teki `installerUrl`
+// (update/update_manager.py::apply_update) TEK dosya indirir: manifest'teki `installerUrl`
 // -> setup.exe -> Popen(/VERYSILENT). Dilimleri indirecek kod YOKTUR; publish_release.ps1 de
 // tek `-AssetPath` alir.
 // ESKI DAVRANIS (tehlikeli): eksik dilim ancak DOSYA CIKARMA sirasinda anlasiliyordu; oysa

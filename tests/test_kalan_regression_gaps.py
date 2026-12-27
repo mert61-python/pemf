@@ -28,7 +28,7 @@ from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 @pytest.fixture()
 def api(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # ⚠️ ESP ALT SİSTEMİ AÇIK (2026-09-12): bu dosya ESP bobinleriyle seans açıyor
     # (STM donanımı gerektirmesin diye). ESP kapalıyken `/session/start` artık o bobinleri
@@ -176,7 +176,7 @@ def test_acil_durdurma_auth_MUAF_kalir():
     `_EXEMPT_EXACT` boşalırsa `/api/hardware/emergency_stop` 401 döner — operatör bobinleri
     durduramaz. `/api/v1` alias'i de aynı muafiyeti almalı (yeniden-yazım auth'tan ÖNCE koşar).
     """
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.is_exempt("/api/hardware/emergency_stop"), (
         "ACİL DURDURMA auth-muaf DEĞİL → token'sız durdurulamaz (fail-safe kayboldu)"
@@ -193,7 +193,7 @@ def test_keep_alive_firmware_olu_adam_esiginin_ALTINDA():
 
     Marj: en az 2 keep-alive bir eşik penceresine sığmalı (bir paket kaybını tolere et).
     """
-    from controllers import hardware_controller as hw
+    from pemf_backend.device import hardware_controller as hw
 
     esik_s = hw.HardwareController._FIRMWARE_DEADMAN_MS / 1000.0
     assert hw.HardwareController.KEEP_ALIVE_INTERVAL_S * 2 <= esik_s, (
@@ -216,7 +216,7 @@ def test_kapanis_ESP_STOP_butcesi_GERCEKTEN_uygulanir(monkeypatch):
     import time
     import types
 
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     assert bs._ESP_STOP_BUDGET_S > 0 and bs._STM_FLUSH_BUDGET_S > 0
     toplam = bs._GRACEFUL_SHUTDOWN_TIMEOUT_S + bs._SAFE_STOP_BUDGET_S
@@ -294,7 +294,7 @@ def test_bayat_payload_TEKRAR_gonderilmez():
     import time
     import types
 
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     assert 0 < headless_core._RETRY_MAX_AGE_S <= 5, (
         f"_RETRY_MAX_AGE_S makul degil: {headless_core._RETRY_MAX_AGE_S} (devasa deger = bayat komut replay'i serbest)"
@@ -364,7 +364,7 @@ def test_bayat_payload_TEKRAR_gonderilmez():
 def test_sure_cevrimi_TAVANA_yuvarlar():
     """Saniye→dakika çevrimi aşağı yuvarlarsa tedavi PLANLANANDAN KISA uygulanır
     (90 sn → 1 dk = %33 eksik doz). Tavana yuvarlama eksik-doza karşı korur."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     f = api._duration_seconds_to_stm_minutes
     assert f(60) == 1
@@ -538,8 +538,8 @@ def test_ai_pro_sure_olcumu_MONOTONIC(monkeypatch):
     kaynakta aranıyordu. Artık gerçek uç noktalar sürülüyor ve DUVAR SAATİ oynatılıyor: hem
     damganın hem kalan-süre hesabının monotonic olduğu tek testte ölçülür."""
     from fastapi.testclient import TestClient
-    from servers import ai_approval as ap
-    from servers import ai_router, api_server
+    from pemf_backend.ai import ai_approval as ap
+    from pemf_backend.api import ai_router, api_server
 
     saat = _KayanSaat()
     monkeypatch.setattr(ai_router, "time", saat)
@@ -611,7 +611,7 @@ class _SahteCv2:
 @pytest.fixture()
 def ai_pro_loop_ortami(api, monkeypatch):
     """`_ai_pro_loop`u GERÇEKTEN koşturan ortam; `tur` kadar iterasyondan sonra loop kapanır."""
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     izler: dict = {"stop_session_coils": [], "surus": []}
     monkeypatch.setattr(ai_router, "cv2", _SahteCv2())

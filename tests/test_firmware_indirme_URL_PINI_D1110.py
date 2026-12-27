@@ -50,7 +50,7 @@ REDDEDILEN = [
 
 @pytest.fixture()
 def fm(monkeypatch):
-    m = importlib.import_module("servers.firmware_manager")
+    m = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(m)
     return m
 
@@ -80,7 +80,7 @@ def test_KRITIK_reddedilen_URL_AGA_CIKMAZ_ve_REDDEDILDI_der(fm, ag_kaydi, url):
 
 @pytest.mark.parametrize("url", REDDEDILEN[4:])
 def test_KRITIK_kaynak_pini_RUST_IKIZI_gibi_DAR(url):
-    from servers.update_manager import _validate_installer_url
+    from pemf_backend.update.update_manager import _validate_installer_url
 
     ok, hata = _validate_installer_url(url)
     assert ok is False, f"kaynak pini GENİŞ — {url} kabul edildi (Rust validate_download_source reddeder)"
@@ -96,7 +96,7 @@ def test_KRITIK_kaynak_pini_RUST_IKIZI_gibi_DAR(url):
     ],
 )
 def test_KARSIT_mesru_kaynaklar_KABUL(url):
-    from servers.update_manager import _validate_installer_url
+    from pemf_backend.update.update_manager import _validate_installer_url
 
     ok, hata = _validate_installer_url(url)
     assert ok is True, f"meşru kaynak reddedildi ({hata}): {url}"
@@ -136,7 +136,7 @@ class _Sunucu:
 
 def test_KRITIK_yonlendirme_hedefi_DOGRULANIR_http_hedef_IZLENMEZ():
     """GERÇEK urllib: A → 302 → B (`http://`). Pinli açıcı yönlendirmeyi izlememeli; B hiç istek almamalı."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     b = _Sunucu()
     a = _Sunucu(yonlendir=f"http://127.0.0.1:{b.port}/kotu.bin")
@@ -168,7 +168,7 @@ def test_KRITIK_yonlendirme_hedefi_DOGRULANIR_http_hedef_IZLENMEZ():
     ],
 )
 def test_yonlendirme_kurali_RUST_validate_url_ikizi(hedef, kabul):
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     ok, _ = um._yonlendirme_hedefi_dogrula(hedef)
     assert ok is kabul, hedef
@@ -178,7 +178,7 @@ def test_yonlendirme_kurali_RUST_validate_url_ikizi(hedef, kabul):
 def test_KRITIK_eski_kanal_indirmeleri_de_PINLI_acicidan(monkeypatch, yol):
     """Eski EXE kanalının (varsayılan KAPALI; `PEMF_LEGACY_EXE_UPDATE=1` ile açılır) installer indirmeleri de aynı
     yönlendirme denetimli açıcıdan geçer — indirme zinciri TEK (firmware_manager başlığı)."""
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     url = "https://github.com/mert61-python/pemf-update/releases/download/exe-v9.9.9/PEMF_Setup.exe"
     monkeypatch.setenv("PEMF_LEGACY_EXE_UPDATE", "1")

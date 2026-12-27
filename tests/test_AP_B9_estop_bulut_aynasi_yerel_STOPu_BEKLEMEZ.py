@@ -21,7 +21,7 @@ import pytest
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     olaylar: list[str] = []
     yayinlar: list[str] = []
@@ -88,7 +88,7 @@ def test_KRITIK_ayna_is_parcacigi_ACILAMAZSA_yerel_yol_SURER(api, monkeypatch):
 
 def test_bulut_ZAMAN_ASIMI_yalniz_GUNLUGE_kullaniciya_bildirim_YOK(api, monkeypatch, caplog):
     import paho.mqtt.client as pm
-    from utils import secrets_manager
+    from pemf_backend.security import secrets_manager
 
     degerler = {
         "mqtt_cloud_host": "bulut.ornek",

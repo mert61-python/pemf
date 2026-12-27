@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N-P1 · SUNUCU 10d — AI analiz PDF öğeleri (`utils/ai_rapor_ogeleri.py`) istek dilinde.
+"""I18N-P1 · SUNUCU 10d — AI analiz PDF öğeleri (`reports/ai_rapor_ogeleri.py`) istek dilinde.
 
 Türkçe çıktı ESKİ uygulamanın çıktısıyla BAYT BAYT aynı (beklenen liste, taşıma ÖNCESİ kodla üretildi ve burada sabittir); `X-PEMF-Dil: en` → İngilizce:
 etiketler, sınıf / belirti adları, yüzde biçimi (%78 ↔ 78%), ondalık ayracı (virgül ↔ nokta), tarih (13 Ekim 2026 ↔ 13 Oct 2026), notlar. Arayüzle ORTAK kimliklerde
@@ -118,7 +118,7 @@ ESKI_TR = [
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -128,8 +128,8 @@ def dil(request):
 
 
 def test_Turkce_cikti_eski_kodla_BAYT_BAYT_ayni():
-    from utils import ceviri
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     jeton = ceviri.istek_dili_var.set("tr")
     try:
@@ -140,8 +140,8 @@ def test_Turkce_cikti_eski_kodla_BAYT_BAYT_ayni():
 
 
 def test_Ingilizce_cikti_Ingilizce_ve_bicimler_dile_gore():
-    from utils import ceviri
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     jeton = ceviri.istek_dili_var.set("en")
     try:
@@ -190,7 +190,7 @@ def test_Ingilizce_cikti_Ingilizce_ve_bicimler_dile_gore():
 
 def test_Ingilizce_ortak_kimliklerde_arayuzle_ayni_K7_ile_tutarli():
     """Ortak kimliğin EN'i arayüz kataloğundakiyle aynı (K-7'nin sunucu tarafı örneklemi)."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t("ai.etiket.detected", dil="en") != ""
     assert ceviri.t("ai.deger.no_pain", dil="en") == "No pain"
@@ -200,15 +200,15 @@ def test_Ingilizce_ortak_kimliklerde_arayuzle_ayni_K7_ile_tutarli():
 
 @pytest.mark.parametrize("n,tr,en", [(1, "1 kayıt", "1 record"), (3, "3 kayıt", "3 records")])
 def test_cogul_kayit(n, tr, en):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t("ai.rapor.kayit", dil="tr", count=n) == tr
     assert ceviri.t("ai.rapor.kayit", dil="en", count=n) == en
 
 
 def test_bilinmeyen_deger_ceviri_olmadan_aynen_ve_ham_alan_gosterilmez(dil):
-    from utils import ceviri
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri, turkce_deger
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri, turkce_deger
 
     assert turkce_deger("Tamamen-Bilinmeyen Deger") == "Tamamen-Bilinmeyen Deger"  # T8: eşlemesiz değer olduğu gibi
     assert turkce_deger(None) == "—"

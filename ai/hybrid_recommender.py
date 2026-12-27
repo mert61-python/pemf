@@ -357,8 +357,8 @@ class PatientProfileAdaptor:
         # Yaş adaptasyonu
         # ⚠️ Türkçe ondalık-virgül TOLERANSLI (saha bulgusu 2026-08-30): `float("2,5")` ValueError
         # verip SESSİZCE varsayılana düşüyordu → yanlış yaş kategorisi → yanlış doz. Tek kaynak:
-        # utils.turkce_metin.sayiya_cevir (kilo ile aynı düzeltme).
-        from utils.turkce_metin import sayiya_cevir
+        # pemf_backend.common.turkce_metin.sayiya_cevir (kilo ile aynı düzeltme).
+        from pemf_backend.common.turkce_metin import sayiya_cevir
 
         age = sayiya_cevir(patient_info.get('age', 5), 5.0)
         age_category = self.categorize_age(age)
@@ -370,7 +370,7 @@ class PatientProfileAdaptor:
         # ⚠️ Türkçe ondalık-virgül TOLERANSLI (saha bulgusu 2026-08-30, HASTA GÜVENLİĞİ):
         # `float("3,5")` ValueError → SESSİZCE 15 kg varsayılan → 3,5 kg'lık küçük hayvan "medium"
         # kategoriye düşüp YANLIŞ DOZ süresi alıyordu. sayiya_cevir "3,5"→3.5 çözer.
-        from utils.turkce_metin import sayiya_cevir
+        from pemf_backend.common.turkce_metin import sayiya_cevir
 
         weight = sayiya_cevir(patient_info.get('weight', 15), 15.0)
         weight_category = self.categorize_weight(weight)

@@ -11,7 +11,7 @@ NEDEN VAR (2026-09-11)
 REDDEDİYOR** (saha arızası: donanım bağlı değilken `/api/coil/1/control`
 `{"status":"success"}` dönüyordu — `tests/test_stm_kopukken_baslatma_reddi.py`).
 
-`servers.live_state._live_state["stm"]` varsayılanı **"warning"**dir; yani bobin
+`pemf_backend.device.live_state._live_state["stm"]` varsayılanı **"warning"**dir; yani bobin
 SÜRÜŞÜNÜ test eden her dosya kapıya çarpar. O testler bağlantıyı değil parametre/kuyruk
 semantiğini ölçüyor → ön koşulu açıkça kurmaları gerekir.
 
@@ -33,7 +33,7 @@ def stm_bagli():
         with stm_bagli():
             hw.update_coil(1, 50.0, 25.0, 0.0, 10, start=True)
     """
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
 
     with _ls._live_state_lock:
         eski = _ls._live_state["stm"]

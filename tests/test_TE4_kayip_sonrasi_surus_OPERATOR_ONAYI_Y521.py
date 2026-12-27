@@ -48,7 +48,7 @@ class _Kamera:
 @pytest.fixture
 def d(monkeypatch, tmp_path):
     """GERÇEK döngü + GERÇEK HC; lokalizasyon `durum["bulundu"]`a göre (her tur yeniden ölçülür)."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -211,7 +211,7 @@ def test_KRITIK_TE4_HC_kapisi_duraklatmada_TAZE_gozlem_de_REDDEDILIR_STOP_ve_ell
     """Asıl kapı DURUM KİLİDİ ALTINDA: duraklatmada taze gözlem damgalı START reddedilir (paket YOK); duraklatma SIRASINDA alınmış
     gözlem Sürdür'den sonra da sürmez (onaydan önceki kare); STOP ve gözlem bağlamı olmayan (elle) sürüş etkilenmez.
     MUTASYON: `kayip_surdur` kayıp neslini artırmazsa → duraklatmadaki gözlem Sürdür'le sürer → KIRMIZI."""
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -235,7 +235,7 @@ def test_KRITIK_TE4_HC_kapisi_duraklatmada_TAZE_gozlem_de_REDDEDILIR_STOP_ve_ell
 
 
 def test_TE4_mandal_birim_kollari_neden_ilk_kalir_surdur_bos_metinler():
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     assert m.kayip_duraklatmasi()["aktif"] is False
     s0 = m.kayip_duraklatmasi()["surdurme"]
@@ -263,8 +263,8 @@ def test_TE4_mandal_birim_kollari_neden_ilk_kalir_surdur_bos_metinler():
 
 
 def test_TE4_duraklatma_metni_katalog_hatasinda_TR_sabite_duser(monkeypatch):
-    from utils import ceviri
-    from utils import estop_mandali as m
+    from pemf_backend.common import ceviri
+    from pemf_backend.device import estop_mandali as m
 
     def _patla(*a, **k):
         raise KeyError("sahte")
@@ -280,7 +280,7 @@ def test_TE4_SURDUR_ucu_kapilari(monkeypatch, tmp_path):
     """Sürdür ucu: JSON zorunlu (basit POST 422) · onay false 422 · seans yok 409 · yabancı istemci 403 · duraklatma yok 409 ·
     başarı → duraklatma kalkar, mobil sayaç 0, yeniden ölçüm · ACİL DURDUR mandalı 409 (duraklatma KALIR). Bitir = `/ai/pro/stop`.
     MUTASYON: yabancı denetimi / sayaç sıfırlama / yeniden ölçüm / mandal denetimi silinirse → KIRMIZI."""
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     ns = ap.kur(monkeypatch, tmp_path)  # döngü yok (yarışsız birim): mühür elle, seans sahibi "sahip-1"
     try:
@@ -319,7 +319,7 @@ def test_TE4_SURDUR_ucu_kapilari(monkeypatch, tmp_path):
 
 def test_KRITIK_TE4_YENI_onayli_seans_onceki_duraklatmayi_KALDIRIR(d):
     """Önceki seansın kaybı yeni (hekim onaylı) seansı kilitlemez. MUTASYON: `/start`taki sıfırlama silinir → yeni seans sürmez."""
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     m.kayip_nesli_artir(neden="kamera")
     assert _durak(d)["aktif"] is True
@@ -328,8 +328,8 @@ def test_KRITIK_TE4_YENI_onayli_seans_onceki_duraklatmayi_KALDIRIR(d):
 
 
 def test_TE4_duraklatma_stopu_ASLA_firlatmaz_bildirim_yalniz_istenince(monkeypatch):
-    from servers import ai_router as air
-    from servers import api_server as api
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
 
     olay: list = []
     monkeypatch.setattr(api, "_stop_session_coils", lambda ids: olay.append(("stop", list(ids))) or [4])
@@ -348,7 +348,7 @@ def test_TE4_duraklatma_stopu_ASLA_firlatmaz_bildirim_yalniz_istenince(monkeypat
 
 def test_TE4_YANILTICI_metin_KALKTI_plaka_nedeni_kendiliginden_DEVAM_ETMEZ_der():
     """Eski panel nedeni "plaka yeniden doğrulanınca sürüş kendiliğinden devam eder" diyordu — Y521'le YANLIŞ olurdu."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     tr = ceviri.t("ai.pro.sabitNumune.durdu", dil="tr", sn=8, neden="X.")
     en = ceviri.t("ai.pro.sabitNumune.durdu", dil="en", sn=8, neden="X.")
@@ -391,7 +391,7 @@ def test_KRITIK_TE4_kayip_STOPu_NESLI_artirir_YENI_seansta_kayip_ONCESI_gozlem_S
     """Kayıp STOP'u nesli de ARTIRIR (yalnız duraklatma kurmaz): yeni onaylı seans duraklatmayı kaldırır ama nesle dokunmaz — kayıptan
     ÖNCE alınıp uçuşta kalmış gözlemi reddeden TEK savunma bu artıştır. MUTASYON (R242 R3 kapısı A1): `_kayip_nesli += 0` hayatta
     kalıyordu — öteki testlerde duraklatma da kurulu olduğu için eksik artış görünmüyordu."""
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -411,7 +411,7 @@ def test_KRITIK_TE4_kayip_STOPu_NESLI_artirir_YENI_seansta_kayip_ONCESI_gozlem_S
 
 def test_TE4_duraklatma_nedeni_40_karakterde_kirpilir():
     """`neden` makine kodudur (hedef / kamera / plaka) ve durum yanıtına girer: beklenmedik uzun metin 40 karakterde kesilir."""
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     m.kayip_nesli_artir(neden="x" * 60)
     try:

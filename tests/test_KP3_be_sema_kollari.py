@@ -18,9 +18,9 @@ import os
 import sqlite3
 
 import pytest
-from database import thdb_sema
-from database import treatment_history_db as thdb_mod
-from database.treatment_history_db import TreatmentHistoryDB
+from pemf_backend.database import thdb_sema
+from pemf_backend.database import treatment_history_db as thdb_mod
+from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
 
 @pytest.fixture

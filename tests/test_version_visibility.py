@@ -4,7 +4,7 @@
 
 ARIZA: `X-API-Version`, FastAPI `/docs` ve keşif yanıtları sahaya **1.4.1** diyordu. O sayı
 `frontendOta` kanalının sürümüdür (`frontend_version.json`); backend'in sürümü `VERSION` =
-**1.9.5**. `utils.path_utils.get_app_version()` yanlış kanalı ÖNCE okuyordu — oysa
+**1.9.5**. `pemf_backend.common.path_utils.get_app_version()` yanlış kanalı ÖNCE okuyordu — oysa
 `update_manager._version_paths()` doğrusunu yapıyordu; iki yer ayrışmıştı.
 
 Neden önemli: sürüm sessiz-otomatik güncellenen bir tıbbi cihazda olay teşhisinin ilk verisidir.
@@ -29,14 +29,14 @@ KOK = kok()
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
 
 
 def _temiz_surum():
     """Cache'lenmiş sürümü sıfırla — sıra testleri gerçek okumayı görmeli."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     path_utils._APP_VERSION = None
 
@@ -46,7 +46,7 @@ def _temiz_surum():
 
 def test_KRITIK_surum_BACKEND_kanalindan_okunur():
     _temiz_surum()
-    from utils.path_utils import get_app_version
+    from pemf_backend.common.path_utils import get_app_version
 
     beklenen = (KOK / "VERSION").read_text(encoding="utf-8").strip()
     assert get_app_version() == beklenen, "app surumu VERSION (backend kanali) yerine baska kanaldan okunuyor"
@@ -54,7 +54,7 @@ def test_KRITIK_surum_BACKEND_kanalindan_okunur():
 
 def test_KRITIK_frontendOta_surumu_app_surumu_SANILMAZ():
     _temiz_surum()
-    from utils.path_utils import get_app_version
+    from pemf_backend.common.path_utils import get_app_version
 
     fo = str(json.loads((KOK / "frontend_version.json").read_text(encoding="utf-8"))["version"])
     v = get_app_version()
@@ -65,15 +65,15 @@ def test_KRITIK_frontendOta_surumu_app_surumu_SANILMAZ():
 def test_iki_surum_kaynagi_AYRISMAZ():
     """`path_utils` ile `update_manager` aynı cevabı vermeli — ayrışma bu arızanın kökeniydi."""
     _temiz_surum()
-    from servers.update_manager import get_current_version
-    from utils.path_utils import get_app_version
+    from pemf_backend.common.path_utils import get_app_version
+    from pemf_backend.update.update_manager import get_current_version
 
     assert get_app_version() == get_current_version(), "path_utils ve update_manager farkli surum raporluyor"
 
 
 def test_VERSION_dosyasi_yoksa_frontend_version_a_DUSER(tmp_path, monkeypatch):
     """Geriye uyum: eski paketlerde `VERSION` bundle'lanmamış olabilir."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     _temiz_surum()
     monkeypatch.setattr(path_utils, "packaged_resource_path", lambda *p: tmp_path / "yok")
@@ -111,7 +111,7 @@ def test_health_SURUMU_bildirir(client):
 
 
 def test_buildId_launcher_sha_sindan_TURER(monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setenv("PEMF_BASE_SHA", "ABCDEF0123456789" + "0" * 48)
     assert path_utils.get_build_id() == "abcdef012345"
@@ -119,7 +119,7 @@ def test_buildId_launcher_sha_sindan_TURER(monkeypatch):
 
 def test_KRITIK_buildId_UYDURULMAZ(monkeypatch):
     """Launcher'sız çalıştırmada sahte bir kimlik üretmek, olay kaydını yanlış yönlendirir."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.delenv("PEMF_BASE_SHA", raising=False)
     assert path_utils.get_build_id() == ""
@@ -129,7 +129,7 @@ def test_KRITIK_buildId_UYDURULMAZ(monkeypatch):
 
 def test_buildId_yokken_header_EKLENMEZ(client):
     """Boş bir `X-Build-Id` "kimlik yok" değil "kimlik boş" diye okunur."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     if api_server._BUILD_ID:
         pytest.skip("bu ortamda PEMF_BASE_SHA tanimli")

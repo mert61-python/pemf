@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/system_router.py · sözleşmeler: sistem / sağlık uçları yardımcı OKUNAMAZSA düşmez (cihaz kimliği
+"""KP-1 · backend/server/src/pemf_backend/api/system_router.py · sözleşmeler: sistem / sağlık uçları yardımcı OKUNAMAZSA düşmez (cihaz kimliği
 "PEMF-001", eşleştirme kodu / tünel / sensör kaydı / oto-firmware None, bulut registry "unknown", aktif-tedavi BİLİNEMEZSE "aktif"
 (fail-safe), açılış nedeni üretilemezse genel "DB hazır değil" metni) · sağlık DB sorgusu ve veri-kökü-ağda sorgusu kendi iş
 parçacığında (anahtar üretilemezse None anahtarla; sorgu BaseException ile düşse de bekleyen ASILMAZ) · favicon (kaynak ağacı /
@@ -35,8 +35,8 @@ import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
-from servers import system_router as sr
-from utils import ceviri
+from pemf_backend.api import system_router as sr
+from pemf_backend.common import ceviri
 
 from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
@@ -45,7 +45,7 @@ from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: on
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -77,7 +77,7 @@ def _ucuslar(monkeypatch):
 @pytest.fixture
 def kok(api, tmp_path, monkeypatch):
     """Veri kökü tmp; tedavi DB tekili test boyunca BOŞ başlar (gerçek örnek açılırsa test sonunda kapatılır) ve eski hâline döner."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     k = tmp_path / "veri"
     k.mkdir()
@@ -93,7 +93,7 @@ def kok(api, tmp_path, monkeypatch):
 
 def _tedavi_db_acilamadi(monkeypatch, k):
     """Ürünün kendi "açılışta açılamadı" kaydı: `get_treatment_db(k)` istek yolunda RuntimeError atar (DB kurulmaz)."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setattr(thdb, "_treatment_db_instance", None)
     monkeypatch.setitem(thdb._acilis_kilidi, thdb._kilit_anahtari(k / "pemf_treatment_history.db"), "OperationalError")
@@ -108,7 +108,7 @@ def kilitli_kok(kok, monkeypatch):
 @pytest.fixture
 def lan_ip_sabit(monkeypatch):
     """`_get_local_ip` UDP connect ile rota sorar — ağ YOK: sabit LAN adresi (dönüş sözleşmesi: dizge)."""
-    from servers import auto_discovery
+    from pemf_backend.network import auto_discovery
 
     monkeypatch.setattr(auto_discovery, "_get_local_ip", lambda: "192.168.1.50")
 
@@ -143,7 +143,7 @@ def _veri_koku_bozuk(monkeypatch, tmp_path):
 
     monkeypatch.setattr(uuid, "getnode", _mac_yok)
     # LE1 f: kimlik artık MAC'ten türemez (rastgele + süreç geçicisi) → "kimlik okunamaz" kolu doğrudan kimlik okuyucusunda.
-    import utils.path_utils as _pu
+    import pemf_backend.common.path_utils as _pu
 
     monkeypatch.setattr(_pu, "get_unique_device_id", _mac_yok)
 
@@ -162,7 +162,7 @@ def _kayitlar(caplog, parca):
 def test_sistem_bilgisi_KIMLIK_ESLESTIRME_TUNEL_okunamazsa_varsayilanlar_doner(yerel, api, kok, monkeypatch, tmp_path):
     """veri kökü kurulamaz + MAC okunamaz + tünel modülü yok → 200; deviceId "PEMF-001", pairingCode None, tunnelUrl None."""
     _veri_koku_bozuk(monkeypatch, tmp_path)
-    _modul_yok(monkeypatch, "servers.tunnel_manager")
+    _modul_yok(monkeypatch, "pemf_backend.network.tunnel_manager")
     r = yerel.get("/api/system/info")
     assert r.status_code == 200, r.text[:300]
     g = r.json()
@@ -174,7 +174,7 @@ def test_sistem_bilgisi_KIMLIK_ESLESTIRME_TUNEL_okunamazsa_varsayilanlar_doner(y
 
 def test_sistem_bilgisi_SENSOR_KAYDI_modulu_yoksa_None_ve_debug(yerel, kok, monkeypatch, caplog):
     """sensör kaydedici içe aktarılamaz → `sensorKaydi` None (uç düşmez) + 'sensor kaydi durumu okunamadi' debug kaydı."""
-    _modul_yok(monkeypatch, "servers.sensor_kaydedici")
+    _modul_yok(monkeypatch, "pemf_backend.device.sensor_kaydedici")
     with caplog.at_level(logging.DEBUG, logger="system_router"):
         r = yerel.get("/api/system/info")
     assert r.status_code == 200, r.text[:300]
@@ -201,11 +201,11 @@ def test_saglik_KIMLIK_ve_ESLESTIRME_okunamazsa_PEMF_001_ve_None(
 
 def test_saglik_SYNC_WORKER_yuklenemezse_cloudRegistry_unknown(yerel, kilitli_kok, lan_ip_sabit, monkeypatch):
     """registry durumu "ok" iken sağlık "ok" der; sync_worker içe aktarılamazsa → sağlık yine 200, `cloudRegistry` "unknown"."""
-    from servers import sync_worker
+    from pemf_backend.network import sync_worker
 
     monkeypatch.setattr(sync_worker, "_sync_worker", types.SimpleNamespace(_registry_status="ok"))
     assert yerel.get("/api/health").json()["cloudRegistry"] == "ok"
-    _modul_yok(monkeypatch, "servers.sync_worker")
+    _modul_yok(monkeypatch, "pemf_backend.network.sync_worker")
     r = yerel.get("/api/health")
     assert r.status_code == 200, r.text[:300]
     assert r.json()["cloudRegistry"] == "unknown"
@@ -214,7 +214,7 @@ def test_saglik_SYNC_WORKER_yuklenemezse_cloudRegistry_unknown(yerel, kilitli_ko
 def test_saglik_AKTIF_TEDAVI_bilinemezse_sessionActive_TRUE_failsafe(yerel, kilitli_kok, lan_ip_sabit, monkeypatch):
     """loopback'te seans yokken `sessionActive` False; aktif-tedavi denetimi (update_manager) yüklenemezse → True (launcher ertelesin)."""
     assert yerel.get("/api/health").json()["sessionActive"] is False
-    _modul_yok(monkeypatch, "servers.update_manager")
+    _modul_yok(monkeypatch, "pemf_backend.update.update_manager")
     r = yerel.get("/api/health")
     assert r.status_code == 200, r.text[:300]
     assert r.json()["sessionActive"] is True
@@ -223,7 +223,7 @@ def test_saglik_AKTIF_TEDAVI_bilinemezse_sessionActive_TRUE_failsafe(yerel, kili
 def test_saglik_FIRMWARE_durumu_okunamazsa_None(yerel, kilitli_kok, lan_ip_sabit, monkeypatch):
     """oto-firmware durumu normalde sözlük; firmware_manager yüklenemezse → `firmwareGuncelleme` None, sağlık 200."""
     assert isinstance(yerel.get("/api/health").json()["firmwareGuncelleme"], dict)
-    _modul_yok(monkeypatch, "servers.firmware_manager")
+    _modul_yok(monkeypatch, "pemf_backend.update.firmware_manager")
     r = yerel.get("/api/health")
     assert r.status_code == 200, r.text[:300]
     assert r.json()["firmwareGuncelleme"] is None
@@ -292,7 +292,7 @@ def test_veri_koku_agda_dongu_disi_SORGU_BaseException_ile_duserse_None_karsit_y
     """karşıt: tmp (yerel disk) → False. Anahtar üretildikten sonra sorgu iş parçacığında BaseException → bekleyen asılmaz, None:
     iş parçacığı geleceği KENDİSİ None ile ÇÖZER (done, sonucu None) — zaman aşımı yolundan (sınır 5 sn; gelecek çözülmeden kalır)
     dönen None ile karışmaz."""
-    from utils import path_utils as _pu
+    from pemf_backend.common import path_utils as _pu
 
     assert _kos(sr._veri_koku_agda_dongu_disi(_saplama(lambda: tmp_path, None), sinir_sn=5.0)) is False
     sr._veri_agda_ucusta[1].result(timeout=5)
@@ -320,7 +320,7 @@ def test_veri_koku_agda_dongu_disi_SORGU_BaseException_ile_duserse_None_karsit_y
 
 def test_favicon_KAYNAK_AGACINDAKI_tek_ikon_dosyasini_doner(yerel):
     """kaynak ağacı → 200, `image/x-icon`, gövde = assets/brand/icons/pemf_heart_emf_icon.ico baytları."""
-    from utils.path_utils import kaynak_kokunu_bul
+    from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
     ico = kaynak_kokunu_bul(sr.__file__) / "assets" / "brand" / "icons" / "pemf_heart_emf_icon.ico"
     r = yerel.get("/favicon.ico")
@@ -384,7 +384,7 @@ def test_favicon_ERISILEMEYEN_aday_atlanir_hicbiri_yoksa_204(tmp_path, monkeypat
 @pytest.fixture
 def tdb(api, tmp_path, monkeypatch):
     """Gerçek TreatmentHistoryDB (tmp); `_get_treatment_db` onu döndürür (sözleşme: DB ya da None). Test sonunda kapatılır."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = tmp_path / "tdb"
     d.mkdir()
@@ -519,7 +519,7 @@ def test_istemci_hatasi_GUNLUK_YAZILAMAZSA_da_200_ve_istisna_GUNLUKTE(yerel, kok
 
 def test_kurtarma_kodu_OKUNAMAZSA_500_ve_katalog_iletisi(yerel, kok, caplog):
     """kod dosyası geçersiz UTF-8 → 500, detail = 'sistem.hata.kurtarmaOkunamadi'; içerik dönmez; istisna günlükte."""
-    from utils.backup_recovery import CODE_FILE_NAME
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME
 
     (kok / CODE_FILE_NAME).write_bytes(b"\xff\xfeKOD\xff")
     with caplog.at_level(logging.ERROR, logger="system_router"):
@@ -532,7 +532,7 @@ def test_kurtarma_kodu_OKUNAMAZSA_500_ve_katalog_iletisi(yerel, kok, caplog):
 
 def test_kurtarma_onayi_ISARET_yazilamazsa_onay_YINE_gecerli_ve_uyari(yerel, kok, caplog):
     """onay işareti yolu bir DİZİN → işaret yazılamaz (uyarı günlükte) ama onay 200 ve durum ucunda acknowledged=True, warn=False."""
-    from utils.backup_recovery import CODE_FILE_NAME, ONAY_ISARETI_ADI
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME, ONAY_ISARETI_ADI
 
     (kok / CODE_FILE_NAME).write_text("KOD: ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345\n", encoding="utf-8")
     (kok / ONAY_ISARETI_ADI).mkdir()
@@ -547,7 +547,7 @@ def test_kurtarma_onayi_ISARET_yazilamazsa_onay_YINE_gecerli_ve_uyari(yerel, kok
 
 def test_kurtarma_onayi_DB_ACILAMAZSA_500_ve_katalog_iletisi(yerel, kilitli_kok, caplog):
     """tedavi DB'si açılışta açılamamış → onay yazılamaz: 500, detail = 'sistem.hata.onayKaydedilemedi'; istisna günlükte."""
-    from utils.backup_recovery import CODE_FILE_NAME
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME
 
     (kilitli_kok / CODE_FILE_NAME).write_text(
         "KOD: ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345\n", encoding="utf-8"
@@ -578,7 +578,7 @@ def test_denetim_izi_DB_ACILAMAZSA_500_denetimOkunamadi(yerel, kilitli_kok):
 
 def test_destek_paketi_URETICI_yuklenemezse_500_destekPaketi(yerel, kilitli_kok, monkeypatch):
     """destek paketi modülü içe aktarılamaz → 500, detail = 'sistem.hata.destekPaketi' (veri dönmez)."""
-    _modul_yok(monkeypatch, "utils.support_bundle")
+    _modul_yok(monkeypatch, "pemf_backend.maintenance.support_bundle")
     r = yerel.post("/api/support/bundle", json={})
     assert r.status_code == 500
     assert r.json()["detail"] == ceviri.t("sistem.hata.destekPaketi")
@@ -591,7 +591,7 @@ def test_destek_paketi_DENETIM_IZI_modulu_yoksa_paket_YINE_doner(yerel, kilitli_
     loglar.mkdir()
     (loglar / "backend.log").write_text("satir-1\n", encoding="utf-8")
     monkeypatch.setenv("PEMF_LOG_DIR", str(loglar))
-    _modul_yok(monkeypatch, "servers.audit_log")
+    _modul_yok(monkeypatch, "pemf_backend.security.audit_log")
     r = yerel.post("/api/support/bundle", json={})
     assert r.status_code == 200, r.text[:300]
     g = r.json()
@@ -605,8 +605,8 @@ def test_destek_paketi_DENETIM_IZI_modulu_yoksa_paket_YINE_doner(yerel, kilitli_
 
 def test_saklama_durumu_HASTA_DB_acilamazsa_anonim_bekleyen_None_ve_uyari(yerel, kok, monkeypatch, caplog):
     """hasta DB'si açılışta açılamamış → GET retention 200; anonymization.pending None ("0 bekleyen" yalanı YOK) + uyarı günlükte."""
-    from database import patient_database as pdbm
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.common.path_utils import get_app_data_directory
+    from pemf_backend.database import patient_database as pdbm
 
     monkeypatch.setattr(pdbm, "_patient_db", None)
     monkeypatch.setitem(
@@ -638,7 +638,7 @@ def test_son_anonim_turu_IZ_OKUNAMAZSA_None_ve_uyari(caplog):
 
 def test_jeton_bakiye_KAPALIYKEN_etkin_false_ACIKKEN_kimliksiz_bilinmiyor(yerel, monkeypatch):
     """ücretlendirme kapalı → {"etkin": False}; açık + Bearer yok → {"etkin": True, "bilinmiyor": True, "sebep": "kimlik_yok"}."""
-    from servers import jeton
+    from pemf_backend.security import jeton
 
     monkeypatch.setattr(jeton, "JETON_ENFORCED", False)
     assert yerel.get("/api/jeton/bakiye").json() == {"etkin": False}

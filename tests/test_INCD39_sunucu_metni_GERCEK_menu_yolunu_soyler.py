@@ -38,7 +38,9 @@ def _deger(katalog: dict, anahtar: str) -> str:
 
 
 def _sunucu(dil: str) -> dict:
-    return json.loads((KOK / "apps" / "backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))
+    return json.loads(
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n" / f"{dil}.json").read_text(encoding="utf-8")
+    )
 
 
 def _gercek_yol(dil: str) -> str:

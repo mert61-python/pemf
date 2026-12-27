@@ -65,7 +65,7 @@ def test_KRITIK_kesik_modul_yani_agirligi_HAZIR_sayilmaz(duzen, monkeypatch, pro
     _koy(meipass, kesik=True)
     if profilde_saglam:
         _koy(profil, kesik=False)
-    from servers.ai_router import _model_hazir_mi
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     yuklenir = _cikarim_yuklenir(monkeypatch, meipass)
     assert not yuklenir, "benzetim kurulamadı: kesik ONNX ile çıkarım yüklendi (vakum)"
@@ -78,7 +78,7 @@ def test_KRITIK_kesik_modul_yani_agirligi_HAZIR_sayilmaz(duzen, monkeypatch, pro
 def test_KARSIT_saglam_modul_yani_HAZIR_ve_cikarim_yuklenir(duzen, monkeypatch):
     meipass, _ = duzen
     _koy(meipass, kesik=False)
-    from servers.ai_router import _model_hazir_mi
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     assert _cikarim_yuklenir(monkeypatch, meipass)
     assert _model_hazir_mi(REL)[0] == "ok"
@@ -87,6 +87,6 @@ def test_KARSIT_saglam_modul_yani_HAZIR_ve_cikarim_yuklenir(duzen, monkeypatch):
 def test_KARSIT_kesik_KOK_kopyasi_zaten_model_yok(duzen):
     _, profil = duzen
     _koy(profil, kesik=True)
-    from servers.ai_router import _model_hazir_mi
+    from pemf_backend.api.ai_router import _model_hazir_mi
 
     assert _model_hazir_mi(REL)[0] == "model_yok"

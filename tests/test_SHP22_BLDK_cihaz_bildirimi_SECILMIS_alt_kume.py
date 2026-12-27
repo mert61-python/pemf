@@ -25,7 +25,7 @@ from pemf_testkit.ortak.SHP22_BLDK_cihaz_bildirimi_SECILMIS_alt_kume import _cih
 
 
 def test_KRITIK_SHP22_meta_ile_zil_VE_telefon_meta_siz_YALNIZ_zil(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     ls = ortam.ls
     ls._bildir(lambda d: ceviri.t("bildirim.acilDurdurUygulandi", dil=d), "error", meta=ls.cihaz_meta("ACIL-DURDUR"))
@@ -42,7 +42,7 @@ def test_KRITIK_SHP22_meta_ile_zil_VE_telefon_meta_siz_YALNIZ_zil(ortam):
 
 
 def test_KRITIK_BLDK_hasta_adi_ve_profil_YUKTE_YOK_yalniz_izinli_alanlar(ortam):
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     ls = ortam.ls
     with ls._live_state_lock:
@@ -56,7 +56,7 @@ def test_KRITIK_BLDK_hasta_adi_ve_profil_YUKTE_YOK_yalniz_izinli_alanlar(ortam):
 
 
 def test_KRITIK_BLDK_ayni_olay_60_sn_icinde_TEK_telefon_bildirimi_zil_AYRI_satir(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     ls = ortam.ls
     m = ls.cihaz_meta("BLD-3")
@@ -75,7 +75,7 @@ def test_KRITIK_BLDK_ayni_olay_60_sn_icinde_TEK_telefon_bildirimi_zil_AYRI_satir
 
 
 def test_BLDK_zilin_2_sn_cift_iletisi_telefona_IKINCI_kez_GITMEZ(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     ls = ortam.ls
     for _ in range(2):
@@ -118,11 +118,11 @@ def test_cihaz_iletisi_EN_yoksa_TR_kullanir(ortam):
 
 
 def test_KRITIK_Kd15_uyku_telefon_bildirimi_session_sleep_interrupted_ABONESINDEN(ortam, monkeypatch):
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     kayit: list = []
     monkeypatch.setattr(a, "_event_bus_registered", False)
-    import event_bus
+    import pemf_backend.event_bus as event_bus
 
     monkeypatch.setattr(event_bus, "subscribe", lambda tur, fn, kimlik, **k: kayit.append((tur, fn)) or True)
     a._register_event_bus_handlers()
@@ -137,14 +137,14 @@ def test_KRITIK_Kd15_uyku_telefon_bildirimi_session_sleep_interrupted_ABONESINDE
 
 
 def test_Kd15_zil_uyku_satiri_telefona_GITMEZ_tek_kaynak_abone(ortam):
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     a._uyku_kesintisi_bildir(4, 15000, 1)
     assert len(_zil(ortam.yayin)) == 1 and _cihaz(ortam.yayin) == []
 
 
 def test_KRITIK_BLD5_iki_dakika_seans_basina_BIR_kez_kisa_seansta_HIC(ortam, monkeypatch):
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     simdi = {"t": 1000.0}
     import threading
@@ -176,7 +176,7 @@ def test_KRITIK_BLD5_iki_dakika_seans_basina_BIR_kez_kisa_seansta_HIC(ortam, mon
 
 
 def test_KRITIK_SHP22_seans_bitti_sure_bekcisi_dogal_bitiste_zil_ve_telefon(ortam, monkeypatch):
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     class _Dur(BaseException):
         pass
@@ -217,7 +217,7 @@ def test_KRITIK_SHP22_seans_bitti_sure_bekcisi_dogal_bitiste_zil_ve_telefon(orta
 
 def test_KRITIK_SHP22_ACIL_DURDUR_ucu_telefona_guvenlik_kanalindan(ortam, monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     hc = SimpleNamespace(
         core=SimpleNamespace(hw_yazim_isareti=lambda: (0, 0)),
@@ -237,7 +237,7 @@ def test_KRITIK_SHP22_ACIL_DURDUR_ucu_telefona_guvenlik_kanalindan(ortam, monkey
         with a._session_lock:
             a._active_session.clear()
             a._active_session.update(seans_once)
-        from utils import estop_mandali
+        from pemf_backend.device import estop_mandali
 
         estop_mandali.sifirla("test")
     c = _cihaz(ortam.yayin)
@@ -245,7 +245,7 @@ def test_KRITIK_SHP22_ACIL_DURDUR_ucu_telefona_guvenlik_kanalindan(ortam, monkey
 
 
 def test_BLD7_kabin_sensoru_telefona_YALNIZ_seans_surerken(monkeypatch):
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     with a._session_lock:
         once = dict(a._active_session)

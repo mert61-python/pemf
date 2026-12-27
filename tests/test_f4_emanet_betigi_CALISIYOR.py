@@ -7,11 +7,11 @@ Bu dosya DAVRANIŞI ölçer:
 
   · `hasta_anahtari_emanet.py --parmak-izi` ALT SÜREÇTE (conftest yolları yok) sahte veri kökü +
     sahte `pemf_secrets.json` ile rc=0 ve parmak izlerini basar (DEĞERLERİ basmaz). F4'ten beri
-    `_sirlari_oku` → `from utils import secrets_manager` ölüydü.
-  · `disa_aktar`: `utils.file_acl` yüklenemezse düz-metin emanet YAZILMAZ ve hata ne olduğunu söyler;
+    `_sirlari_oku` → `from pemf_backend.security import secrets_manager` ölüydü.
+  · `disa_aktar`: `pemf_backend.security.file_acl` yüklenemezse düz-metin emanet YAZILMAZ ve hata ne olduğunu söyler;
     ACL uygulanamazsa uyarı basılır. Eskiden ikisi de yazımdan SONRA `except: pass` ile yutuluyordu →
     emanet UYARISIZ ve ACL'SİZ diske düşüyordu (İG-9.16).
-  · `_veri_koku_adaylari`: `utils.path_utils` yüklenemezse sessizce devam ETMEZ (PEMF_DATA_DIR kökü
+  · `_veri_koku_adaylari`: `pemf_backend.common.path_utils` yüklenemezse sessizce devam ETMEZ (PEMF_DATA_DIR kökü
     aday listesinden düşer, YANLIŞ kökün anahtarı okunabilir).
 
 ⚠️ Sahte sırlar `secrets.token_*` ile üretilir; gerçek sır dosyasına dokunulmaz (bkz. betik_alt_sureci).
@@ -57,7 +57,7 @@ def test_KRITIK_parmak_izi_ALT_SURECTE_sahte_kokle_CALISIR(tmp_path):
 def test_KRITIK_disa_aktar_file_acl_YUKLENEMEZSE_emanet_YAZILMAZ(tmp_path, monkeypatch):
     m = betik_modulu("hasta_anahtari_emanet")
     monkeypatch.setattr(m, "_sirlari_oku", lambda: {_ALAN: _SAHTE})
-    monkeypatch.setitem(sys.modules, "utils.file_acl", None)  # import → ImportError
+    monkeypatch.setitem(sys.modules, "pemf_backend.security.file_acl", None)  # import → ImportError
     hedef = tmp_path / "kasa" / "emanet.txt"
     with pytest.raises(SystemExit) as e:
         m.disa_aktar(hedef)
@@ -70,7 +70,7 @@ def test_KRITIK_disa_aktar_ACL_UYGULANAMAZSA_UYARIR(tmp_path, monkeypatch, capsy
     m = betik_modulu("hasta_anahtari_emanet")
     monkeypatch.setattr(m, "_sirlari_oku", lambda: {_ALAN: _SAHTE})
     monkeypatch.setattr(m, "_dosya_sistemi", lambda yol: "exFAT", raising=False)
-    import utils.file_acl as acl
+    import pemf_backend.security.file_acl as acl
 
     monkeypatch.setattr(acl, "lock_down_file", lambda *a, **k: False)
     hedef = tmp_path / "kasa" / "emanet.txt"
@@ -89,7 +89,7 @@ def test_KRITIK_disa_aktar_NTFS_te_kilit_TUTMAZSA_YAZMAZ(tmp_path, monkeypatch, 
     m = betik_modulu("hasta_anahtari_emanet")
     monkeypatch.setattr(m, "_sirlari_oku", lambda: {_ALAN: _SAHTE})
     monkeypatch.setattr(m, "_dosya_sistemi", lambda yol: "NTFS", raising=False)
-    import utils.file_acl as acl
+    import pemf_backend.security.file_acl as acl
 
     monkeypatch.setattr(acl, "lock_down_file", lambda *a, **k: False)
     hedef = tmp_path / "kasa" / "emanet.txt"
@@ -110,7 +110,7 @@ def test_KRITIK_disa_aktar_ONCE_kilit_SONRA_icerik_ve_HESAP_disari_atilmaz(tmp_p
     """
     m = betik_modulu("hasta_anahtari_emanet")
     monkeypatch.setattr(m, "_sirlari_oku", lambda: {_ALAN: _SAHTE})
-    import utils.file_acl as acl
+    import pemf_backend.security.file_acl as acl
 
     kilitler = []
 
@@ -171,7 +171,7 @@ def test_KRITIK_disa_aktar_hedef_KLASORSE_kilide_DOKUNMAZ(tmp_path, monkeypatch,
     sahip klasörü dolaşamaz). Eski sırada yazım hemen düşer, kilide hiç varılmazdı."""
     m = betik_modulu("hasta_anahtari_emanet")
     monkeypatch.setattr(m, "_sirlari_oku", lambda: {_ALAN: _SAHTE})
-    import utils.file_acl as acl
+    import pemf_backend.security.file_acl as acl
 
     kilitler: list[str] = []
     monkeypatch.setattr(acl, "lock_down_file", lambda yol, **k: kilitler.append(str(yol)) or True)
@@ -203,7 +203,7 @@ def test_KRITIK_NTFS_te_kilit_TUTMAZSA_ONCEKI_emanet_DEGISMEZ(tmp_path, monkeypa
     m = betik_modulu("hasta_anahtari_emanet")
     monkeypatch.setattr(m, "_sirlari_oku", lambda: {_ALAN: _SAHTE})
     monkeypatch.setattr(m, "_dosya_sistemi", lambda yol: "NTFS", raising=False)
-    import utils.file_acl as acl
+    import pemf_backend.security.file_acl as acl
 
     monkeypatch.setattr(acl, "lock_down_file", lambda *a, **k: False)
     hedef = tmp_path / "kasa" / "emanet.txt"
@@ -254,7 +254,7 @@ def test_KRITIK_dogrula_IZIN_hatasi_ne_yapilacagini_SOYLER(tmp_path, monkeypatch
 
 def test_KRITIK_veri_koku_path_utils_YUKLENEMEZSE_SESSIZ_devam_etmez(monkeypatch):
     m = betik_modulu("hasta_anahtari_emanet")
-    monkeypatch.setitem(sys.modules, "utils.path_utils", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.common.path_utils", None)
     with pytest.raises(SystemExit) as e:
         m._veri_koku_adaylari()
     assert "path_utils" in str(e.value.code)
@@ -264,7 +264,7 @@ def test_KRITIK_veri_koku_CALISMA_ANI_hatasi_ne_yapilacagini_SOYLER(monkeypatch)
     """D0Ö.20 ek (tur 4): `get_app_data_directory()` (PEMF_DATA_DIR kökünde mkdir) izin hatası ham
     traceback değil, ne yapılacağını söyleyen bir çıkıştır."""
     m = betik_modulu("hasta_anahtari_emanet")
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     def _izin_yok():
         raise PermissionError(13, "Erisim engellendi")

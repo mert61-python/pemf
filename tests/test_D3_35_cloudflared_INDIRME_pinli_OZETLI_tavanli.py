@@ -51,7 +51,7 @@ class _Yanit:
 
 @pytest.fixture
 def tm(monkeypatch, tmp_path):
-    from servers import tunnel_manager as tm
+    from pemf_backend.network import tunnel_manager as tm
 
     tm._urller = []
     tm._popen = []
@@ -73,7 +73,7 @@ def tm(monkeypatch, tmp_path):
     monkeypatch.setattr(tm, "_bundled_cloudflared", lambda: None)
     monkeypatch.setattr(platform, "system", lambda: "Windows")
     monkeypatch.setattr(platform, "machine", lambda: "AMD64")
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setattr(sm, "get_secret", lambda *a, **k: "")
     return tm
@@ -176,7 +176,7 @@ def test_KARSIT_D3_35_ozeti_DOGRULANMIS_onbellek_indirmesiz_kullanilir(tm, monke
 
 def test_KARSIT_D3_35_pinli_Windows_ozeti_PAKETLI_ikiliyle_ayni():
     """Pin, 18K K6'nın ölçtüğü paketli ikilinin özeti (54 166 424 B, `main.Version=2026.6.1`)."""
-    from servers import tunnel_manager as tm
+    from pemf_backend.network import tunnel_manager as tm
 
     assert tm._CLOUDFLARED_SURUM == "2026.6.1"
     assert tm._CLOUDFLARED_OZET["cloudflared-windows-amd64.exe"] == (

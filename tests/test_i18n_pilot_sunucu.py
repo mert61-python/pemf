@@ -16,9 +16,10 @@ TR_404 = "Hasta bulunamadı — zaten silinmiş olabilir; listeyi yenileyin."
 
 @pytest.fixture
 def lan(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from servers import api_server as api
-    from servers import operator_tokens, patient_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(patient_router, "get_patient_database", lambda: hdb)
@@ -49,7 +50,7 @@ def test_yonlendirici_hata_iletisi_istek_dilinde(lan, baslik, beklenen):
 
 @pytest.fixture
 def pdf(tmp_path):
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     return PDFReportGenerator(app_data_dir=tmp_path)
 
@@ -67,15 +68,15 @@ def _metinler(story) -> list[str]:
 
 
 def _dilde(dil: str):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.istek_dili_var.set(dil)
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_pdf_baslik_bilgi_altbilgi_rapor_dilinde_iki_dil_KARISMAZ(pdf, dil):
-    from utils import ceviri
-    from utils.path_utils import get_app_version
+    from pemf_backend.common import ceviri
+    from pemf_backend.common.path_utils import get_app_version
 
     jeton = _dilde(dil)
     try:
@@ -121,8 +122,8 @@ def test_pdf_bos_baslik_hala_YAZILMAZ(pdf):
     "dil,beklenen", [("tr", "PEMF geçerliliği hesaplanamadı"), ("en", "PEMF validity could not be calculated")]
 )
 def test_ai_sonuc_metni_istek_dilinde_KOD_degismez(monkeypatch, dil, beklenen):
-    from servers import ai_router
-    from utils import ceviri
+    from pemf_backend.api import ai_router
+    from pemf_backend.common import ceviri
 
     from ai_hub.cv_ortak import pemf_kapisi
 

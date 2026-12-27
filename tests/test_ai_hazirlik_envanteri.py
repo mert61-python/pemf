@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from servers.ai_router import _AI_MODUL_ENVANTERI, _model_hazir_mi, _xai_zinciri_durumu
+from pemf_backend.api.ai_router import _AI_MODUL_ENVANTERI, _model_hazir_mi, _xai_zinciri_durumu
 
 from pemf_testkit import capraz, kok
 
@@ -52,7 +52,7 @@ def _model_agaci_kurulu() -> bool:
     Çoğunluk ikisini de eler: tek bir hatalı yol çoğunluğu bozmaz (hata GÖRÜNÜR kalır), ağırlığı
     klonlamayan bir ortam ise çoğunluğu asla sağlayamaz (sahte kırmızı DOĞMAZ).
     """
-    from utils.model_downloader import find_installed_model
+    from pemf_backend.ai.model_downloader import find_installed_model
 
     cozulen = sum(1 for _a, _i, m in _AI_MODUL_ENVANTERI if find_installed_model(m))
     return cozulen * 2 > len(_AI_MODUL_ENVANTERI)
@@ -99,7 +99,7 @@ def test_KRITIK_gomulu_durumu_HAZIR_saymaz(monkeypatch):
     ZORLA "gomulu" yapılır ve ucun onu HAZIR saymadığı ölçülür.
     """
     from fastapi.testclient import TestClient
-    from servers import ai_router, api_server
+    from pemf_backend.api import ai_router, api_server
 
     monkeypatch.setattr(ai_router, "_model_hazir_mi", lambda _yol: ("gomulu", ""))
     c = TestClient(api_server.app, client=("127.0.0.1", 51241))
@@ -117,7 +117,7 @@ def test_envanterdeki_her_model_yolu_bu_ortamda_COZULEBILIYOR(ad, _imp, model):
 
     (Yalnız ağırlık ağacı kurulu makinede anlamlıdır — gerekçe: `_model_agaci_kurulu`.)
     """
-    from utils.model_downloader import find_installed_model
+    from pemf_backend.ai.model_downloader import find_installed_model
 
     if not _model_agaci_kurulu():
         capraz.atla("AI ağırlık ağacı bu ortamda kurulu değil — eksik ağırlık ile yanlış yol ayırt edilemez")  # D5-F
@@ -174,7 +174,7 @@ def test_KRITIK_xai_probu_TORCH_XAI_AVAILABLE_kullanmiyor():
     """
     import inspect
 
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     kaynak = inspect.getsource(ai_router._xai_zinciri_durumu)
     assert "TORCH_XAI_AVAILABLE" not in kaynak.replace("`TORCH_XAI_AVAILABLE`", ""), (
@@ -310,7 +310,7 @@ def test_KRITIK_URETIMDE_cozulen_her_agirlik_envanterde_OLCULUYOR():
     """
     import re
 
-    src = (_KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    src = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     cozulen = set(re.findall(r'download_model_sync\(\s*"([^"]+)"', src))
     assert len(cozulen) >= 8, (
         f"`download_model_sync(\"...\")` çağrıları bulunamadı ({len(cozulen)}) — çözüm biçimi "

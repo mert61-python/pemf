@@ -34,7 +34,7 @@ def sk(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_SENSOR_LOG", "1")
     monkeypatch.delenv("PEMF_SENSOR_LOG_DAYS", raising=False)
     monkeypatch.delenv("PEMF_SENSOR_LOG_MB", raising=False)
-    import servers.sensor_kaydedici as m
+    import pemf_backend.device.sensor_kaydedici as m
 
     importlib.reload(m)
     yield m
@@ -47,7 +47,7 @@ def sk(tmp_path, monkeypatch):
 
 @pytest.fixture()
 def bildirimler(monkeypatch):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     alinan = []
 
@@ -69,16 +69,18 @@ def _yazilamaz(tmp_path, k):
 
 
 def _uyarilar(caplog):
-    return [r for r in caplog.records if r.name == "servers.sensor_kaydedici" and r.levelno >= logging.WARNING]
+    return [
+        r for r in caplog.records if r.name == "pemf_backend.device.sensor_kaydedici" and r.levelno >= logging.WARNING
+    ]
 
 
 def test_KRITIK_yazim_hatasi_SERI_basinda_WARNING_zincirli_ve_TEK_iki_dilli_bildirim(sk, tmp_path, caplog, bildirimler):
     """MUTASYON: hata yalnız DEBUG (HEAD) → KIRMIZI; bildirim yok → KIRMIZI; her satırda WARNING → KIRMIZI; seri kapanmaz → KIRMIZI."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     k = sk.kaydedici()
     _yazilamaz(tmp_path, k)
-    caplog.set_level(logging.DEBUG, logger="servers.sensor_kaydedici")
+    caplog.set_level(logging.DEBUG, logger="pemf_backend.device.sensor_kaydedici")
     assert [sk.kaydet(1, "sensors", YUK) for _ in range(3)] == [False] * 3, "aparat: yazılamaz klasörde satır yazıldı"
     uyarilar = _uyarilar(caplog)
     assert len(uyarilar) == 1, (
@@ -110,7 +112,7 @@ def test_KRITIK_yazim_hatasi_SERI_basinda_WARNING_zincirli_ve_TEK_iki_dilli_bild
 
 @pytest.fixture()
 def istemci():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     def _yap(basliklar=None):
         return TestClient(api_server.app, client=("127.0.0.1", 51307)).get("/api/system/info", headers=basliklar or {})

@@ -43,8 +43,11 @@ def _ayna(tmp: Path, yerel: bytes | None) -> Path:
     (md / "infer.py").write_text("# ornek\n", encoding="utf-8")
     if yerel is not None:
         (md / "scaler.pkl").write_bytes(yerel)
-    # I18N-0: spec sunucu çeviri kataloğu (apps/backend/i18n) YOKSA derlemeyi DURDURUR (katalog sessizce paketlenmesin) → ayna da taşır.
-    shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
+    # I18N-0: spec sunucu çeviri kataloğu (backend/server/src/pemf_backend/i18n) YOKSA derlemeyi DURDURUR (katalog sessizce paketlenmesin) → ayna da taşır.
+    shutil.copytree(
+        KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n",
+        kok / "backend" / "server" / "src" / "pemf_backend" / "i18n",
+    )
     # D3.48: spec model bütünlük manifesti (assets/models/ai_models_sha256.json) YOKSA derlemeyi DURDURUR → ayna da taşır.
     shutil.copy2(
         KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"

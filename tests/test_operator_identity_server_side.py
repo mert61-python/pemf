@@ -10,7 +10,7 @@ tek bir istek) başka bir hekimin adıyla seans başlatabilir, AI analizi ve has
 yazabilirdi. PBKDF2 + üstel kilitlenme + PIN'in tamamı, kimsenin doğrulamadığı bir dize
 yüzünden anlamsız kalıyordu — üstelik özelliğin AMACI kaydın doğru hekime atfedilmesiydi.
 
-YENİ KURAL (bkz. apps/backend/servers/auth.cozumlenmis_operator):
+YENİ KURAL (bkz. backend/server/src/pemf_backend/security/auth.cozumlenmis_operator):
   1) Jeton varsa → e-posta JETONDAN (beyan yok sayılır)
   2) Jeton yok + cihazda kayıtlı operatör yok → beyan kabul (tek veterinerli klinik bozulmaz)
   3) Jeton yok + beyan KAYITLI bir operatöre ait → REDDEDİLİR (kayıt sahipsiz yazılır)
@@ -28,7 +28,7 @@ from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YAS
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -48,7 +48,7 @@ def _temiz(client):
     # ⚠️ O-A2.4: temizlik testten SONRA da — yalnız öncesinde yapılınca SON test kaydettiği operatörü süreç-tekil auth DB'de
     # BIRAKIYORDU ve sıradaki dosya "kayıtlı operatörlü cihaz" kipinde (Kural 2 dışı) koşuyordu. Gözcü: conftest
     # `_operator_kaydi_sizmaz`.
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     operator_tokens.temizle_hepsi()
     _operatorleri_cikar(client)
@@ -73,7 +73,7 @@ def _jeton(client, eposta, pin="123456"):
 
 def _coz(api, beyan="", jeton=""):
     """`cozumlenmis_operator`ı sahte bir istekle çağır."""
-    from servers.auth import cozumlenmis_operator
+    from pemf_backend.security.auth import cozumlenmis_operator
 
     class _Sahte:
         headers = {}
@@ -173,7 +173,7 @@ def test_KRITIK_cihazdan_CIKARILAN_operatorun_jetonu_OLUR(client, api):
 
 
 def test_suresi_dolan_jeton_GECERSIZ(client, api, monkeypatch):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     _kaydet(client, "a@klinik.com")
     t = _jeton(client, "a@klinik.com")
@@ -188,7 +188,7 @@ def test_jeton_kullanimda_TAZELENIR(client):
     """Seans SÜRERKEN jetonun ölmesi, tedavinin kaydını sahipsiz bırakırdı."""
     import time as _t
 
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     _kaydet(client, "a@klinik.com")
     t = _jeton(client, "a@klinik.com")
@@ -206,7 +206,7 @@ def test_jeton_kullanimda_TAZELENIR(client):
 
 def test_jeton_sayisi_SINIRLI(client):
     """Erişimi olan biri sınırsız jeton üretip belleği şişirememeli."""
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     operator_tokens.temizle_hepsi()
     for i in range(operator_tokens._MAX_JETON + 20):

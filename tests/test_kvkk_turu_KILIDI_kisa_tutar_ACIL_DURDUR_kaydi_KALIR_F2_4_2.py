@@ -48,8 +48,8 @@ def _veri(pdb, tdb, n_hasta, n_kimliksiz):
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
@@ -86,7 +86,7 @@ def _es_yazar(yol, bitti: threading.Event, sonuc: dict, bekleme_sn: float):
 def test_KRITIK_F2_4_2_tur_suresince_esazamanli_yazim_DUSMEZ(db):
     """300 hasta + 3000 kimliksiz AI kaydı: eski tur kilidi ~5 sn KESİNTİSİZ tutuyordu → 1 sn bekleyen eşzamanlı yazım düşüyordu.
     MUTASYON: kimliksiz kayıtlar hasta başına yeniden taranır (HEAD) → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb, tdb = db
     _veri(pdb, tdb, 300, 3000)

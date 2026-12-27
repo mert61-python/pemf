@@ -21,9 +21,9 @@ NOT = "OKU-KURTARMA.txt"
 
 @pytest.fixture
 def o(temp_app_data, tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -49,12 +49,16 @@ def o(temp_app_data, tmp_path, monkeypatch):
 
 
 def _kayitlar(caplog):
-    return [(r.levelno, r.getMessage()) for r in caplog.records if r.name == "services.headless_db_maintenance"]
+    return [
+        (r.levelno, r.getMessage())
+        for r in caplog.records
+        if r.name == "pemf_backend.maintenance.headless_db_maintenance"
+    ]
 
 
 def test_KRITIK_D236_kurtarma_notu_YAZILAMAZSA_WARNING_ve_neden(o, caplog):
     (o.nas / NOT).mkdir(parents=True)  # hedefte aynı adlı dizin → gerçek OS hatası
-    with caplog.at_level(logging.DEBUG, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.DEBUG, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite([o.yedek, o.zarf])
     k = _kayitlar(caplog)
     assert any(lv == logging.INFO and "geri yuklenebilir" in m for lv, m in k), (
@@ -68,7 +72,7 @@ def test_KRITIK_D236_kurtarma_notu_YAZILAMAZSA_WARNING_ve_neden(o, caplog):
 
 
 def test_KARSIT_D236_not_yazilinca_uyari_yok_ve_metin_yerinde(o, caplog):
-    with caplog.at_level(logging.DEBUG, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.DEBUG, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite([o.yedek, o.zarf])
     assert (o.nas / NOT).is_file() and "NASIL GERI YUKLENIR" in (o.nas / NOT).read_text(encoding="utf-8")
     assert not [m for lv, m in _kayitlar(caplog) if lv >= logging.WARNING and "kurtarma notu" in m.lower()]

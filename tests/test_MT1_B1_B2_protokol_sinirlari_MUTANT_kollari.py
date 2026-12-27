@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""MT1 (istem 67 · Y326) B1 / B2 — PROTOKOL-GEÇERLİLİK sınırları (`utils/stm32_protocol_limits`, iki tür clamp'in TAŞIYICI olanı —
-hafıza "Clamp İKİ TÜR") ve START parametre hazırlığı (`controllers/hardware_controller`) mutasyon testinde HAYATTA KALAN gerçek
+"""MT1 (istem 67 · Y326) B1 / B2 — PROTOKOL-GEÇERLİLİK sınırları (`device/stm32_protocol_limits`, iki tür clamp'in TAŞIYICI olanı —
+hafıza "Clamp İKİ TÜR") ve START parametre hazırlığı (`device/hardware_controller`) mutasyon testinde HAYATTA KALAN gerçek
 test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 
 🔴 ÖLÇÜLEN (28-11):
@@ -21,8 +21,8 @@ kırpılır) · `ESP_NUM_COILS` / `ESP_LIVE_DUTY_MAX_RATIO` (ürün kodunda okuy
 from __future__ import annotations
 
 import pytest
-from controllers.hardware_controller import sifir_hz_durdurma_mi
-from utils import stm32_protocol_limits as L
+from pemf_backend.device import stm32_protocol_limits as L
+from pemf_backend.device.hardware_controller import sifir_hz_durdurma_mi
 
 
 @pytest.mark.parametrize("faz,beklenen", [(360.0, 360.0), (359.5, 359.5), (360.01, 360.0), (720.0, 360.0), (-5.0, 0.0)])
@@ -71,7 +71,7 @@ def test_MT1_B1_GECERSIZ_duty_ve_faz_SIFIRA_duser(gecersiz):
 def test_MT1_B2_saniye_cinsinden_sure_tavani_9999_DAKIKA():
     """`son_tarih_s = min(duration_seconds, DURATION_MAX_MINUTES * 60.0)` — 60 → 61 / 59 mutantları YAŞADI: saniyeyle verilen süre
     protokolün 9999 dk tavanını aşamaz (599 940 sn) ve tavanın altındaki süre aynen kalır."""
-    from controllers.hardware_controller import surus_parametrelerini_hazirla
+    from pemf_backend.device.hardware_controller import surus_parametrelerini_hazirla
 
     assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=10**9)["son_tarih_s"] == 9999 * 60.0
     assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=599_939.0)["son_tarih_s"] == 599_939.0
@@ -82,6 +82,6 @@ def test_MT1_B2_saniye_cinsinden_sure_tavani_9999_DAKIKA():
 def test_MT1_B2_saniye_suresi_YALNIZ_pozitifse_kullanilir(saniye, beklenen):
     """`duration_seconds > 0` → `> 1` YAŞADI (1 sn ve altı süre yok sayılıp dakika süresine düşerdi) ve `> -1` YAŞADI (−0,5 sn
     negatif son tarih olurdu → bobin anında süre dolmuş sayılır). Pozitif olmayan saniye dakika süresine (5 dk) düşer."""
-    from controllers.hardware_controller import surus_parametrelerini_hazirla
+    from pemf_backend.device.hardware_controller import surus_parametrelerini_hazirla
 
     assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=saniye)["son_tarih_s"] == beklenen

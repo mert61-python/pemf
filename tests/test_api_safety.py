@@ -26,7 +26,7 @@ def _esp_acik(monkeypatch):
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app)
 
@@ -84,9 +84,10 @@ def test_session_start_dedups_coil_ids(client, tmp_path, monkeypatch):
     503 alıyor, `if r.status_code == 200:` iddiayı hiç koşturmuyordu (dedup filtresi `if True:`
     yapılsa YEŞİL). Artık GERÇEK HardwareController (kayıtçı kuyruk) + tmp tedavi DB'si ile 200'e
     ULAŞILIR; aralık dışı (9) ve tekrarlar düşer, her bobin donanıma TEK KEZ başlatılır."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import coil_run_tracker, live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

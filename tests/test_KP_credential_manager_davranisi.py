@@ -1,7 +1,7 @@
-"""KP (Y236 · kapsam) — `services/credential_manager.py` DAVRANIŞ sözleşmesi (modül hiçbir testte koşmuyordu: %0).
+"""KP (Y236 · kapsam) — `security/credential_manager.py` DAVRANIŞ sözleşmesi (modül hiçbir testte koşmuyordu: %0).
 
-ESP / MQTT kimlik aracıdır (`python -m services.credential_manager …`; ESP kodu SİLİNMEZ — sahip kararı). Testler GERÇEK kasaya,
-veri köküne ya da ağa dokunmaz: kimlik dizini `tmp_path`, SecretsManager okuması en alt katta sahte (`utils.secrets_manager.get_secret`),
+ESP / MQTT kimlik aracıdır (`python -m pemf_backend.security.credential_manager …`; ESP kodu SİLİNMEZ — sahip kararı). Testler GERÇEK kasaya,
+veri köküne ya da ağa dokunmaz: kimlik dizini `tmp_path`, SecretsManager okuması en alt katta sahte (`pemf_backend.security.secrets_manager.get_secret`),
 ACL kilidi kaydedici. İddialar kapsam için değil sözleşme için: şifre deterministik ve bağlama özgü, roller yalnız kendi konularını
 görür, düz-metin dosyaların HEPSİ kilitlenir, `generate` şifreyi STDOUT'a yazmaz (Audit P3), `PEMF_REQUIRE_MASTER_SECRET=1` fail-fast.
 """
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from services import credential_manager as cm
+from pemf_backend.security import credential_manager as cm
 
 _KAYNAK = Path(cm.__file__)
 
@@ -25,7 +25,7 @@ def ortam(monkeypatch, tmp_path):
     kok = tmp_path / "config" / "credentials"
     monkeypatch.setattr(cm, "CREDENTIALS_DIR", kok)
     monkeypatch.setattr(cm, "lock_down_file", lambda p: kilitli.append(Path(p)) or True)
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setattr(sm, "get_secret", lambda *a, **k: None)
     monkeypatch.delenv("PEMF_MASTER_SECRET", raising=False)
@@ -140,7 +140,7 @@ def test_KRITIK_tum_disa_aktarimlar_dogru_icerik_ve_HEPSI_kilitli(ortam, tmp_pat
 
 
 def test_master_sir_ONCELIGI_arguman_ortam_kasa_dosya(ortam, monkeypatch):
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setenv("PEMF_MASTER_SECRET", "O" * 40)
     monkeypatch.setattr(sm, "get_secret", lambda *a, **k: "K" * 40)
@@ -212,8 +212,8 @@ def test_CLI_list_export_provision_ve_yardim(ortam, monkeypatch, capsys):
 
 
 def test_modul_kendi_basina_calistirilinca_main_kosar(monkeypatch, tmp_path, capsys):
-    """`python -m services.credential_manager` (yardım metni) — veri kökü `tmp_path` (APPDATA), gerçek köke DOKUNULMAZ."""
-    import utils.secrets_manager as sm
+    """`python -m pemf_backend.security.credential_manager` (yardım metni) — veri kökü `tmp_path` (APPDATA), gerçek köke DOKUNULMAZ."""
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.delenv("PEMF_DATA_DIR", raising=False)
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
@@ -227,9 +227,9 @@ def test_modul_kendi_basina_calistirilinca_main_kosar(monkeypatch, tmp_path, cap
 
 @pytest.mark.parametrize("sistem", ["Windows", "Linux"])
 def test_yardimcilar_YOKSA_modul_yine_yuklenir_ve_kilit_sessizce_atlanir(monkeypatch, tmp_path, sistem):
-    """`utils.file_acl` / `utils.path_utils` içe aktarılamazsa (eksik paket): kilit no-op, veri kökü platform varsayılanı."""
-    monkeypatch.setitem(sys.modules, "utils.file_acl", None)
-    monkeypatch.setitem(sys.modules, "utils.path_utils", None)
+    """`pemf_backend.security.file_acl` / `pemf_backend.common.path_utils` içe aktarılamazsa (eksik paket): kilit no-op, veri kökü platform varsayılanı."""
+    monkeypatch.setitem(sys.modules, "pemf_backend.security.file_acl", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.common.path_utils", None)
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
     monkeypatch.setenv("HOME", str(tmp_path / "ev"))
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "ev"))

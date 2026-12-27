@@ -29,7 +29,7 @@ DOK = {
 
 @pytest.fixture
 def air(monkeypatch):
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     monkeypatch.setattr(ai_router, "ai_service_enabled", lambda: False)
     return ai_router

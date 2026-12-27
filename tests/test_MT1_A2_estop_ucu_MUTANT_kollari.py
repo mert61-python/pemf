@@ -34,9 +34,8 @@ from pemf_testkit.topoloji import TUM_STM
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import estop_mandali, live_state
 
     bildirimler: list = []
     yayinlar: list = []
@@ -150,7 +149,7 @@ def test_MT1_A2_Y45_mandali_YALNIZ_bobin_calisirken_kurulur_donus_DOGRU(ortam, m
     [("stm_disconnected", "bildirim.mandalStmKopma"), ("stm_watchdog_timeout", "bildirim.mandalStmWatchdog")],
 )
 def test_MT1_A2_Y45_bildirimi_NEDENE_gore_kopma_ya_da_bekci(ortam, neden, anahtar):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     o = ortam
     o.api._y45_mandal_sonrasi(neden)
@@ -162,7 +161,7 @@ def test_MT1_A2_Y45_bildirimi_NEDENE_gore_kopma_ya_da_bekci(ortam, neden, anahta
 
 @pytest.mark.parametrize("seans_var", [False, True])
 def test_MT1_A2_sifirla_canli_durumu_YALNIZ_seans_YOKKEN_sistem_hazira_ceker(ortam, seans_var):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     o = ortam
     o.mandal.mandalla("manual")
@@ -201,7 +200,7 @@ def test_MT1_A2_sifirla_yazim_butcesi_IKI_saniye(ortam, monkeypatch):
 def test_MT1_A2_sifirla_denetim_izi_OPERATORU_kaydeder(ortam, monkeypatch):
     """`_kim = cozumlenmis_operator(request, "") or ""` → `and ""` YAŞADI: Sıfırla'nın denetim izinde (append-only `session_events`)
     KİM sıfırladı alanı hep boş kalırdı (i3-F-6)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     o = ortam
     o.mandal.mandalla("manual")
@@ -286,7 +285,7 @@ def test_MT1_A2_ESP_STOP_IKI_konuya_emergency_ile_gider_onay_YALNIZ_yayin_gidinc
 
 def test_MT1_A2_acil_durdur_canli_durumda_SEKIZ_bobini_de_sifirlar(ortam):
     """`for idx in range(8)` → `range(7)` YAŞADI: 8. bobin canlı durumda "çalışıyor / duty" kalır, ekran yanlış gösterirdi."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     o = ortam
     with live_state._live_state_lock:

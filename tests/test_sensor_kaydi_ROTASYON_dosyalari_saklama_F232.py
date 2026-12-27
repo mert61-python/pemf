@@ -17,7 +17,7 @@ import pytest
 
 @pytest.fixture
 def sk(tmp_path, monkeypatch):
-    from servers import sensor_kaydedici as mod
+    from pemf_backend.device import sensor_kaydedici as mod
 
     monkeypatch.delenv("PEMF_SENSOR_LOG", raising=False)
     return mod

@@ -49,7 +49,7 @@ def test_KRITIK_cli_xai_method_VARSAYILANI_zorlamaz():
 def test_KRITIK_termal_ve_ses_MODUL_varsayilanina_devreder(cli, monkeypatch, tmp_path):
     import subprocess
 
-    import utils.ses_kalitesi as sk
+    import pemf_backend.ai.ses_kalitesi as sk
 
     import ai_hub.cat_thermal.inference_cat_thermal as ict
     import ai_hub.inference_cat_sound.inference_cat_sound as ics

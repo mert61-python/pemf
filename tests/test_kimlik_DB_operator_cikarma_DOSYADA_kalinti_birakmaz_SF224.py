@@ -32,7 +32,7 @@ def _denetim_noktasi(db_path) -> None:
 
 def test_KRITIK_cikarilan_hekimin_eposta_ve_adi_DOSYADA_kalmaz(tmp_path):
     """MUTASYON: `AuthDB._conn` `secure_delete=ON` kurmaz → KIRMIZI."""
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     adb = AuthDB(tmp_path)
     assert adb.enroll_operator(E, AD, "123456")[0] is True
@@ -49,7 +49,7 @@ def test_KRITIK_cikarilan_hekimin_eposta_ve_adi_DOSYADA_kalmaz(tmp_path):
 
 
 def test_KARSIT_cikarilmayan_hekim_KALIR(tmp_path):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     adb = AuthDB(tmp_path)
     adb.enroll_operator(E, AD, "123456")

@@ -58,7 +58,9 @@ def test_KRITIK_AI_Pro_petri_saglayicisi_guveni_GONDERMEZ_varsayilanda_kalir():
     """AI Pro petri sağlayıcısı boru hattını `yolo_conf` vermeden kurar → sahip kararı (0,6) AI Pro'da da geçerli (ayrı kopya yok)."""
     import ast
 
-    kaynak = (kok() / "apps" / "backend" / "servers" / "ai_pro_hedef.py").read_text(encoding="utf-8")
+    kaynak = (kok() / "backend" / "server" / "src" / "pemf_backend" / "ai" / "ai_pro_hedef.py").read_text(
+        encoding="utf-8"
+    )
     cagrilar = [
         n
         for n in ast.walk(ast.parse(kaynak))

@@ -16,9 +16,9 @@ import pytest
 
 @pytest.fixture()
 def duraklatma(monkeypatch):
-    from servers import ai_pro_surus_muhasebesi as muh
-    from servers import ai_router as air
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as muh
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.device import estop_mandali
 
     monkeypatch.setattr(air, "_muhasebe_sid", lambda: 5151)
     muh.basla(5151)

@@ -25,7 +25,7 @@ from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, dold
 
 
 def _iki_cihaz(tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)
@@ -129,7 +129,7 @@ def test_KARSIT_D2E02_ARDISIK_ikinci_geri_yukleme_REPLACE_ile_calisir_kilit_BIRA
 def _kilit_sizmaz():
     """Bir testin istisnası kilidi tutarsa sonraki testler sahte 409 almasın (aparat güvenliği)."""
     yield
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     k = getattr(api, "_VERI_TASIMA_KILIDI", None)
     if k is not None and k.locked():

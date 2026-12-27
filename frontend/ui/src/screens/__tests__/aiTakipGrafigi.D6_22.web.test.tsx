@@ -9,7 +9,7 @@
  *  · B-6.10: `takipSerisi.ts` `Number(ham)` → `Number(null) === 0`: güvensiz kaydedilen analiz (Böbrek CT `logAiResult`'a güven
  *    vermez → `confidence: extra?.confidence ?? null`) grafikte 0 çubuğu oluyordu.
  *  · B-6.17: `TakipGrafigi` her artışı `colors.success` ile boyuyordu (güven artışı, tümör sayısı artışı = yeşil ▲).
- *  · İG-6.134: ölçüt tablosu `n_tumors` ve düz `closure_pct` arıyordu; GERÇEK yanıt `n_tumor` (`servers/ai_router.py` em_fantom
+ *  · İG-6.134: ölçüt tablosu `n_tumors` ve düz `closure_pct` arıyordu; GERÇEK yanıt `n_tumor` (`api/ai_router.py` em_fantom
  *    dönüşü; tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py `j["n_tumor"] == 5`) ve İÇ İÇE `closure.closure_pct`
  *    (`ai_hub/inference_paper_dilek_hoca` `scratch_analiz` → `"closure": res.get("closure")`; tests/test_scratch_endpoint.py
  *    `b["closure"]["closure_pct"] == 29.3`) — iki modülde takip grafiği HİÇ oluşmuyordu; eski test sahte (düz) şekille yeşildi.
@@ -83,7 +83,7 @@ const scratch = (kapanma: number) => ({
   input_image_base64: "R".repeat(5000),
   closure_image_base64: "C".repeat(5000),
 });
-/** Fantom — GERÇEK em_fantom yanıt şekli (`servers/ai_router.py` dönüş sözlüğü: n_tumor / n_healthy / tumor_regions …). */
+/** Fantom — GERÇEK em_fantom yanıt şekli (`api/ai_router.py` dönüş sözlüğü: n_tumor / n_healthy / tumor_regions …). */
 const fantom = (n: number) => ({
   status: "success",
   success: true,

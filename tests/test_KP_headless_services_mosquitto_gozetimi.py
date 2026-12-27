@@ -1,4 +1,4 @@
-"""KP-1 · apps/backend/services/headless_services.py · sözleşmeler: `MosquittoSupervisor` — izleyici / mDNS yaşam döngüsü, durum okuma,
+"""KP-1 · backend/server/src/pemf_backend/network/headless_services.py · sözleşmeler: `MosquittoSupervisor` — izleyici / mDNS yaşam döngüsü, durum okuma,
 broker başlatma zinciri (çalışıyorsa dokunma → kayıtlı servise `net start` → ayrık süreç), Popen bayrakları, ikili / yapılandırma arama
 (paketli, donmuş paket, POSIX), Linux LAN yapılandırması, kimlik parçası onarımı (Y71) hata / yabancı süreç / yeniden başlatılamama dalları,
 servis PID'i, süreç sonlandırma, port kapanma beklemesi, izleme döngüsü üstel geri çekilmesi, sürüm / servis yoklaması hata dalları,
@@ -7,8 +7,8 @@ olay yayını hatası.
 Sahte EN ALT katta: modülün KENDİ `platform` / `socket` / `subprocess` (run + Popen kaydedici — gerçek mosquitto / net / sc / tasklist /
 systemctl ÇALIŞMAZ) / `time` (monotonic + sleep sahte saat) / `os.kill` / `sys` (donmuş paket senaryosu) adları gerçek modüle devreden
 vekille; `ctypes.WinDLL` kayıtlı sahte kernel32 (süreç listesi). mDNS hizmeti kayıtçı sınıf: gerçeği zeroconf ile 5353'te çoklu yayın
-DİNLER (dinleyici port yasak) — bu dosyada yalnız gözetmenin onu nasıl sürdüğü sınanır. `utils.mqtt_kimlik`, `utils.platform_support`,
-`utils.path_utils` GERÇEK (tmp kökler: APPDATA / LOCALAPPDATA / PEMF_DEVICE_IDENTITY_DIR / PEMF_DATA_DIR).
+DİNLER (dinleyici port yasak) — bu dosyada yalnız gözetmenin onu nasıl sürdüğü sınanır. `pemf_backend.network.mqtt_kimlik`, `pemf_backend.network.platform_support`,
+`pemf_backend.common.path_utils` GERÇEK (tmp kökler: APPDATA / LOCALAPPDATA / PEMF_DEVICE_IDENTITY_DIR / PEMF_DATA_DIR).
 """
 
 from __future__ import annotations
@@ -28,8 +28,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from event_bus import EventPriority
-from services import headless_services as hs
+from pemf_backend.event_bus import EventPriority
+from pemf_backend.network import headless_services as hs
 
 PORT = 18830
 SC_CALISIYOR = "SERVICE_NAME: mosquitto\n        STATE              : 4  RUNNING\n"
@@ -202,7 +202,8 @@ def _kernel32_kur(monkeypatch, k32):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from utils import mqtt_kimlik, path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.network import mqtt_kimlik
 
     d = SimpleNamespace(tmp=tmp_path, port=PORT, oldurulen=[], oldurme_hatasi=None, mp=monkeypatch, mk=mqtt_kimlik)
     d.plat = _Platform()
@@ -245,7 +246,7 @@ def o(monkeypatch, tmp_path):
 
 @pytest.fixture
 def mdns(monkeypatch):
-    from services import mdns_service
+    from pemf_backend.network import mdns_service
 
     kayit = SimpleNamespace(ornekler=[], hata={}, calisiyor=True, ip="192.168.137.1")
 
@@ -730,7 +731,7 @@ def test_paket_dizinleri_DONMUS_exede_APPDATA_exe_yani_ve_MEIPASS_sirasiyla(o, m
 @pytest.fixture
 def casus(monkeypatch):
     """`platform_support.find_executable` GEÇİRGEN casus: argümanları kaydeder, GERÇEK aramayı yapar."""
-    from utils import platform_support as ps
+    from pemf_backend.network import platform_support as ps
 
     kayit: list = []
     gercek = ps.find_executable

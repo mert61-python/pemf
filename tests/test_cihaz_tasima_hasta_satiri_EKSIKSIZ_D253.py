@@ -39,7 +39,7 @@ def _ham_yaz(hdb, pid, **alanlar):
 
 
 def _tasi(tmp_path, monkeypatch, hazirla):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)

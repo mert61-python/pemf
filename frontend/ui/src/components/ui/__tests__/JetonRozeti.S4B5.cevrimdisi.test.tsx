@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * S-4B.5 (sahip kararı 2026-10-19) — ücretlendirme açıkken internetsiz yapay zekâ analizi YAPILMAZ (servers/jeton.py: 402
+ * S-4B.5 (sahip kararı 2026-10-19) — ücretlendirme açıkken internetsiz yapay zekâ analizi YAPILMAZ (security/jeton.py: 402
  * `cevrimdisi`). Rozet "—" iken dokununca çıkan açıklama eskiden "Analiz yapmaya devam edebilirsiniz; kullanım internet gelince
  * uzlaşır" diyordu → kullanıcı analizi dener, 402 alır. GERÇEK bileşen + GERÇEK `bilinmeyenBakiyeAciklamasi`; sahte yalnız bakiye
  * okuması (`apiGet`) ve toast köprüsü.

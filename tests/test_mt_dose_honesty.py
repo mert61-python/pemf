@@ -47,7 +47,7 @@ def test_KRITIK_STM_paketi_mT_TASIMIYOR():
     """
     import re as _re
 
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_FMT
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_FMT
 
     n = STM_PAKET_BOBIN_SAYISI
     # ⚠️ 2026-09-11: `B` = `unipolar_maskesi` (bobin başına bipolar/unipolar İSTEĞİ).
@@ -66,7 +66,9 @@ def test_KRITIK_STM_paketi_mT_TASIMIYOR():
     assert [g[1] for g in gruplar] == ["f", "f", "f", "I"], f"paket alan gruplari degismis: {gruplar}"
     assert all(int(g[0]) == n for g in gruplar), gruplar
 
-    hc = (KOK / "apps" / "backend" / "controllers" / "hardware_controller.py").read_text(encoding="utf-8")
+    hc = (KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "hardware_controller.py").read_text(
+        encoding="utf-8"
+    )
     # `update_coil` imzasında yoğunluk parametresi YOK.
     imza = hc.split("def update_coil(")[1].split(")")[0]
     assert "intensity" not in imza and "magnetic" not in imza, (
@@ -75,7 +77,7 @@ def test_KRITIK_STM_paketi_mT_TASIMIYOR():
 
 
 def test_KRITIK_ESP_komutu_mT_TASIMIYOR():
-    api = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    api = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
     # Seans başlatmada ESP'ye giden mqtt_payload gövdesi. (3. tur E1: command_id artık değişkene
     # çıkarıldı — D1.E10'dan beri `command_id = _komut_kimligi("sess", coil_id)`; anchor o atamaya
     # pinlenir, gövde mqtt_payload dict'idir. `payload.intensity` DB-run kaydında geçer ama tırnaksızdır;
@@ -244,7 +246,9 @@ def test_KRITIK_DERLENMIS_PDF_metni_story_ile_PARITE_story_DISI_mT_cizimi_YOK(
 
 def test_klinik_ici_tablo_AYARLANAN_der_siddet_DEMEZ():
     """Kaydı tutmak meşru; "şiddet" demek ölçülmüş gibi okutur."""
-    pdf = (KOK / "apps" / "backend" / "utils" / "pdf_report_generator.py").read_text(encoding="utf-8")
+    pdf = (KOK / "backend" / "server" / "src" / "pemf_backend" / "reports" / "pdf_report_generator.py").read_text(
+        encoding="utf-8"
+    )
     # ⚠️ D5.59 (B-10.146): eskiden burada `'"Ayarlanan (mT)"' in pdf` vardı — I18N göçünden beri o dize YALNIZ bir YORUMDA (başlık
     # `ceviri.t("pdf.seans.ayarlananMt")`); başlık "Yoğunluk (mT)" literaline ya da başka anahtara çevrilse de YEŞİLDİ (ölçüldü).
     # Başlığın KENDİSİ rapor üretim yolunda (gerçek DB → generate_session_report → bobin tablosu başlık hücresi, TR + EN) ölçülür:
@@ -260,12 +264,14 @@ def test_klinik_ici_tablo_AYARLANAN_der_siddet_DEMEZ():
 
 
 def test_CSV_basliklari_AYARLANAN_der():
-    hr = (KOK / "apps" / "backend" / "servers" / "history_router.py").read_text(encoding="utf-8")
+    hr = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "history_router.py").read_text(encoding="utf-8")
     assert "Siddet(mT)" not in hr, "CSV basligi hala 'Siddet(mT)'"
     # I18N: CSV basligi kataloga tasindi — olcut GEVSEMEDI, yer degistirdi (kaynak anahtari KULLANIR + TR birebir "Ayarlanan(mT)" + EN dolu).
     from pemf_testkit import i18n_yardimci as iy
 
-    iy.metin_kapisi("apps/backend/servers/history_router.py", "gecmis.csv.ayarlanan", "Ayarlanan(mT)", yuzey="sunucu")
+    iy.metin_kapisi(
+        "backend/server/src/pemf_backend/api/history_router.py", "gecmis.csv.ayarlanan", "Ayarlanan(mT)", yuzey="sunucu"
+    )
 
 
 # ── arayüz ───────────────────────────────────────────────────────────────────
@@ -297,7 +303,7 @@ def test_KRITIK_UI_alani_YALNIZ_KAYIT_oldugunu_soyler():
 def test_deger_VERITABANINDA_korunur(temp_app_data):
     """Etiketleri düzeltmek veriyi silmek değildir: operatörün girdiği hedef kayıtta kalmalı
     (klinik notu + ileride firmware desteği gelirse karşılaştırma tabanı)."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     try:

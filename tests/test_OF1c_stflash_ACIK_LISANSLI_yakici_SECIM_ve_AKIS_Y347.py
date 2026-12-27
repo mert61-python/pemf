@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from utils import stm_yakma as sy
+from pemf_backend.update import stm_yakma as sy
 
 from pemf_testkit.ortak.Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart  # bayt düzeyinde kart öykünmesi
 from pemf_testkit.stlink_sahte import TEK_SN, probe
@@ -138,7 +138,7 @@ def _akis(d, y: _Yakici, kuru: bool = False, **k):
 
     d["mp"].setattr(sy, "_kos", y)
     d["mp"].setattr(serial, "Serial", lambda port, baud=115200, timeout=None, **_k: _Kart("yeni"))
-    d["mp"].setattr("utils.stm32_uart.portlari_listele", lambda: [])
+    d["mp"].setattr("pemf_backend.device.stm32_uart.portlari_listele", lambda: [])
     d["mp"].setattr(sy.time, "sleep", lambda _s: None)
     ikili = d["tmp"] / "pemf.bin"
     ikili.write_bytes(b"YENI-FIRMWARE-" * 8)

@@ -9,11 +9,11 @@ tatbikat ise operatörün felaket günü yürüyeceği yolu baştan sona koşar:
     kök A (klinik cihazı): gerçek SecretsManager + PEMF_ENCRYPT_AT_REST=1 → hasta / seans / AI / operatör kaydı → günlük yedek
     (`HeadlessDBMaintenance._run_backup`) → makine dışı hedef (`PEMF_BACKUP_DIR` = "harici" klasör, Y11)
     → kök A ve sır deposu YOK EDİLİR (disk / anakart kaybı)
-    → boş kök B (yeni makine): `tools/kurtarma.py --zarf … --kod … --yaz` (kod insanın yazacağı biçimde: küçük harf, boşluklu)
+    → boş kök B (yeni makine): `backend/server/src/pemf_backend/kurtarma.py --zarf … --kod … --yaz` (kod insanın yazacağı biçimde: küçük harf, boşluklu)
     → aracın KENDİ yazdırdığı yönergeyle yedekler veri dizinine kopyalanır → `--hesap-yedegi` → uygulama veritabanlarını açar
     → kayıt sayıları + içerik A ile AYNI.
 
-⚠️ Her makine AYRI SÜREÇTİR. Süreç içi tekil nesneler (`pemf_gui.config` alan anahtarı, `secrets_manager._cache`, DB tekilleri)
+⚠️ Her makine AYRI SÜREÇTİR. Süreç içi tekil nesneler (`pemf_backend.config` alan anahtarı, `secrets_manager._cache`, DB tekilleri)
 A'nın anahtarını bellekte tutar: aynı süreçte B, zarf alan anahtarını hiç taşımasa da A'nın bellekteki anahtarıyla "açılırdı"
 (sahte yeşil). Kod sentetiktir, testin içinde ürünün kendisi üretir (A'nın `KURTARMA-KODU.txt`i) — gerçek kod hiçbir yerde yok.
 
@@ -38,7 +38,7 @@ from pemf_testkit import kok
 pytest.importorskip("sqlcipher3.dbapi2", reason="SQLCipher yoksa şifreli yedek tatbikatı anlamsız")
 
 KOK = kok()
-ARAC = KOK / "tools" / "kurtarma.py"
+ARAC = KOK / "backend" / "server" / "src" / "pemf_backend" / "kurtarma.py"
 ZARF = "kurtarma-zarfi.enc"
 HASTALAR = (("Boncuk", "Ayşe Yılmaz", "kedi"), ("Karamel", "Mehmet Çelik", "köpek"), ("Zeytin", "Şule Öztürk", "kedi"))
 OPERATOR = "hekim@tatbikat.invalid"
@@ -49,10 +49,10 @@ _COCUK = textwrap.dedent(
     import json, re, sys
     sys.path.insert(0, sys.argv[1])
     kip = sys.argv[2]
-    from utils.path_utils import get_app_data_directory
-    from database.auth_db import AuthDB
-    from database.patient_database import get_patient_database
-    from database.treatment_history_db import get_treatment_db
+    from pemf_backend.common.path_utils import get_app_data_directory
+    from pemf_backend.security.auth_db import AuthDB
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.database.treatment_history_db import get_treatment_db
 
     kok = get_app_data_directory()
     tdb = get_treatment_db(kok)
@@ -66,7 +66,7 @@ _COCUK = textwrap.dedent(
             tdb.add_ai_analysis(mode="vet", module_id="yara", patient_name=ad, result_summary=ad + " iyilesiyor", patient_uuid=pid)
         AuthDB(kok).enroll_operator(sys.argv[4], "Hekim Tatbikat", "482915")
     if kip != "oku":  # "kur" + "yedekle": ürünün günlük yedek turu (kod + zarf + makine dışı kopya)
-        from services.headless_db_maintenance import HeadlessDBMaintenance
+        from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
         HeadlessDBMaintenance(kok)._run_backup()
         kod = re.search(r"[A-Z2-7]{5}(?:-[A-Z2-7]{5}){5}", (kok / "KURTARMA-KODU.txt").read_text(encoding="utf-8")).group(0)
@@ -114,7 +114,7 @@ def _kos(args: list, env: dict) -> subprocess.CompletedProcess:
 
 
 def _cocuk(kip: str, env: dict) -> dict:
-    r = _kos(["-c", _COCUK, str(KOK / "apps" / "backend"), kip, json.dumps(HASTALAR), OPERATOR], env)
+    r = _kos(["-c", _COCUK, str(KOK / "backend" / "server" / "src"), kip, json.dumps(HASTALAR), OPERATOR], env)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
     return json.loads([s for s in r.stdout.splitlines() if s.startswith("OZET:")][-1][5:])
 
@@ -182,7 +182,7 @@ def test_KRITIK_uygulama_yeni_makinede_ONCE_acildiysa_rehberin_yolu_veriyi_ve_he
     araç DURUR (rc 3) ve zorlama satırını yazar → uygulama kapalıyken zorla → ilk açılışın boş dosyaları KENARA → yedekler + hesap
     yedeği → AYNI veri. Kenara alınmazsa `--hesap-yedegi` boş `auth_users.db` yüzünden durur (ölçüldü: hesaplar geri gelmez).
     Sonra: bu makine YENİ bir kurtarma kodu üretir (kod zarfa girmez) — yeni kod aynı anahtarları açar, eski kod yeni zarfı AÇMAZ."""
-    from utils.backup_recovery import open_envelope
+    from pemf_backend.maintenance.backup_recovery import open_envelope
 
     kok, harici, kod = tatbikat["kok"], tatbikat["harici"], tatbikat["kod"]
     env = _ortam(kok / "E")
@@ -232,7 +232,7 @@ def test_gizli_istemde_insan_yazimi_kod_zarfi_ACAR_ve_yazmaz(tatbikat, monkeypat
     """GY2'nin yolu: `--kod` VERİLMEZ → kod `getpass` gizli isteminden (süreç listesine / kabuk geçmişine girmez)."""
     import getpass
 
-    import tools.kurtarma as kurtarma
+    import pemf_backend.kurtarma as kurtarma
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "C"))
     monkeypatch.setattr(getpass, "getpass", lambda istem="": _insan_yazimi(tatbikat["kod"]))
@@ -243,9 +243,8 @@ def test_gizli_istemde_insan_yazimi_kod_zarfi_ACAR_ve_yazmaz(tatbikat, monkeypat
 
 
 def test_yanlis_kod_ACIK_hata_ve_HICBIR_sey_yazilmaz(tatbikat, monkeypatch, capsys, tmp_path):
-    from utils.backup_recovery import generate_recovery_code
-
-    import tools.kurtarma as kurtarma
+    import pemf_backend.kurtarma as kurtarma
+    from pemf_backend.maintenance.backup_recovery import generate_recovery_code
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "C"))
     rc = kurtarma.main(["--zarf", str(tatbikat["harici"] / ZARF), "--kod", generate_recovery_code(), "--yaz"])
@@ -254,7 +253,7 @@ def test_yanlis_kod_ACIK_hata_ve_HICBIR_sey_yazilmaz(tatbikat, monkeypatch, caps
 
 
 def test_bozuk_zarf_ACIK_hata(tatbikat, capsys, tmp_path):
-    import tools.kurtarma as kurtarma
+    import pemf_backend.kurtarma as kurtarma
 
     bozuk = tmp_path / ZARF
     bozuk.write_bytes((tatbikat["harici"] / ZARF).read_bytes()[:200])  # yarım kopya (USB çekildi / disk doldu)
@@ -265,7 +264,7 @@ def test_bozuk_zarf_ACIK_hata(tatbikat, capsys, tmp_path):
 def test_baska_kurulumun_zarfi_yedegi_ACMAZ_ve_BASKA_ANAHTAR_der(tatbikat):
     """Klinikte iki cihaz: B cihazının zarfı + kodu, A cihazının yedeğine uygulanırsa araç bunu "başka anahtar" diye söyler."""
     from cryptography.fernet import Fernet
-    from utils.backup_recovery import build_envelope, generate_recovery_code
+    from pemf_backend.maintenance.backup_recovery import build_envelope, generate_recovery_code
 
     kok, harici = tatbikat["kok"], tatbikat["harici"]
     kod2 = generate_recovery_code()

@@ -72,7 +72,7 @@ def test_KRITIK_kurucu_EnableTunnel_DEGIL_tunel_profilden_auth_backendde():
         "aparat: kurucu betiği artık -EnableTunnel alıyor — belge yeniden yazılmalı"
     )
     assert "enabletunnel" in _parametreler("install_backend_service.ps1")
-    bs = (KOK / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8")
+    bs = (KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py").read_text(encoding="utf-8")
     assert re.search(r"def _maybe_start_tunnel\(.*?\n    _force_auth_for_tunnel\(logger\)", bs, re.S), (
         "aparat: backend tünel açılırken auth'u artık zorlamıyor — README §6 iddiası yeniden ölçülmeli"
     )
@@ -85,8 +85,8 @@ def test_KRITIK_backend_tunelde_auth_DAVRANIS_olarak_zorlar_D6_62(monkeypatch):
     çağrının VARLIĞIYLA değil DAVRANIŞLA ölçülür — operatör kapalı bıraksa da işlevden sonra auth AÇIK (süreç içi; ağ / tünel YOK)."""
     import logging
 
-    import backend_service as bs
-    from servers import auth
+    import pemf_backend.backend_service as bs
+    from pemf_backend.security import auth
 
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "0")
     monkeypatch.setattr(

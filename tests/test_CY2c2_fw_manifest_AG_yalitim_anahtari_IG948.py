@@ -35,8 +35,8 @@ ANAHTAR = "PEMF_FW_MANIFEST_AG"
 
 def _ag_kaydedici(monkeypatch):
     """`manifest_oku`nun ağ zinciri (kaynak pini + pinli açıcı) KAYDEDİCİYLE değişir — gerçek ağa ÇIKILMAZ."""
-    from servers import firmware_manager as fm
-    from servers import update_manager as um
+    from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update import update_manager as um
 
     cagrilar: list[str] = []
 

@@ -42,11 +42,11 @@ class _Kapali:
 
 @pytest.fixture()
 def ortam(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
-    from utils import kabin_kamerasi as kk
-    from utils import kamera_kimligi
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.cabin import kamera_kimligi
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     kok = tmp_path / "veri"
@@ -116,7 +116,7 @@ def _bekle(kosul, sn=5.0):
 def test_KRITIK_secili_kamera_TAKILI_DEGILKEN_hazirlik_hatasi_KIMLIGI_istek_dilinde_soyler(ortam):
     """MUTASYON: hazırlıkta `KameraBulunamadi` için kodu yine `kamera_secilmedi` yazın ya da `_hazirlik_hata_goster`in yeni kodu
     yeniden üretmesini kaldırın → KIRMIZI."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     air, kk, aygitlar, acilan, c, _kok = ortam
     aygitlar[:] = _liste(HP, PUSAT)
@@ -134,7 +134,7 @@ def test_KRITIK_secili_kamera_TAKILI_DEGILKEN_hazirlik_hatasi_KIMLIGI_istek_dili
 
 
 def test_KARSIT_secim_HIC_YOKKEN_kod_ve_metin_SECILMEDI_kalir(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     air, kk, aygitlar, acilan, c, _kok = ortam
     aygitlar[:] = _liste(HP, PUSAT)

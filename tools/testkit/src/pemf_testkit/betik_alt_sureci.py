@@ -5,7 +5,7 @@
 ⚠️ BU DOSYA BİR TEST DEĞİL, YARDIMCIDIR (`topoloji.py` deseni): adı `test_*` olmadığı için pytest
 onu TOPLAMAZ.
 
-NEDEN: `tools/testkit/src/pemf_testkit/plugin.py` süreç yoluna depo kökü + `apps/backend` ekler; bir betiği süreç İÇİNDE
+NEDEN: `tools/testkit/src/pemf_testkit/plugin.py` süreç yoluna depo kökü + `backend/server/src/pemf_backend` ekler; bir betiği süreç İÇİNDE
 çağıran test, betiğin KENDİ yol kurulumu bozuk olsa da YEŞİL kalır. F4 artığı betikler tam böyle
 haftalarca ölü kaldı (D0Ö.19/20/21). Davranış kolları ALT SÜREÇTE koşmalı.
 

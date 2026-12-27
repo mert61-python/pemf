@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """TA T5 · ÇOKLU KLİNİK P2 (`resolve_device` kod kaba kuvveti) — seçenek (a): eşleştirme kodu 6 → 8 karakter (DoS-nötr).
 
-Önce: iki üretici (`utils/path_utils.get_pairing_code`, `utils/secrets_manager._gen_pairing`) 6 karakter üretiyordu (31⁶ ≈ 887 milyon);
+Önce: iki üretici (`common/path_utils.get_pairing_code`, `security/secrets_manager._gen_pairing`) 6 karakter üretiyordu (31⁶ ≈ 887 milyon);
 bulut `resolve_device` sır almadan kodu çözüyor ve hız sınırı yok. Şimdi YENİ kodlar 8 karakter (31⁸ ≈ 852 milyar); cihazda kayıtlı
 6 karakterli kod GEÇERLİ kalır (geçiş); depodaki her `resolve_device` tanımı 6 VE 8'i kabul eder; göç dosyası
 `infra/supabase/cihaz_kodu_8_karakter.sql` (canlıya AÇILIŞ GÜNÜ). Mobil istemci 8 karakterliyi "kod" sayar (`KOD_MAX_UZUNLUK`).
@@ -16,8 +16,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from utils import path_utils as pu
-from utils import secrets_manager as sm
+from pemf_backend.common import path_utils as pu
+from pemf_backend.security import secrets_manager as sm
 
 import pemf_testkit
 

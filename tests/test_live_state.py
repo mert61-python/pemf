@@ -17,7 +17,7 @@ from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal 
 @pytest.fixture()
 def api(monkeypatch):
     """İzole api_server: ESP publish mock + _live_state/_active_session bilinen temiz zemine sıfırla."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_mqtt_publish", lambda *a, **k: True)
     with api_server._live_state_lock:
@@ -142,7 +142,7 @@ def test_update_live_stm_status_syncs_stm_coils(api, monkeypatch):
     ⚠️ D0Ö.14 ek-2 (tur 5): yayın SIRASI bu kapının konusu DEĞİL — bugünkü sıra İG-6.1'in tetik
     dizisidir ve düzeltmesi onu değiştirecek (bkz. `test_KARAKTERIZASYON_kopus_yayin_SIRASI`).
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     api.update_live_stm_status(connected=True)
     assert api._live_state["stm"] == "online"
@@ -205,7 +205,7 @@ def test_KARAKTERIZASYON_kopus_yayin_SIRASI(api, monkeypatch):
     davranış değişikliğinin kaydıdır. (Tur 4'te bu iddia ana kapıda "ÖNCE geldi = kusur" diye yazılmıştı;
     geçerli bir İG-6.1 hafifletmesini regresyon diye adlandırırdı.)
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     api.update_live_stm_status(connected=True)
     yayinlar: list[dict] = []
@@ -316,7 +316,8 @@ def test_lifespan_wires_event_loop_into_live_state():
     WS broadcast'ler sessizce no-op olur (istemci güncelleme almaz). Bu, refactor'un TEK gerçek
     davranış-değişim noktasını uçtan-uca kilitler."""
     from fastapi.testclient import TestClient
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     live_state.set_event_loop(None)  # sıfırla → lifespan'in GERÇEKTEN set ettiğini kanıtla
     with TestClient(api_server.app):  # lifespan STARTUP
@@ -340,9 +341,9 @@ def test_get_active_session_is_readonly_on_expiry(api):
                 "start_time": time.time() - 120,  # 1dk seans, 2dk önce → dolmuş
             }
         )
-    # B-2.2: get_active_session apps/backend/servers/session_router.py'ye taşındı (davranış birebir; global _active_session'ı
+    # B-2.2: get_active_session backend/server/src/pemf_backend/api/session_router.py'ye taşındı (davranış birebir; global _active_session'ı
     # lazy-import ile okur → aynı salt-okunur invariant). Test yeni konumu çağırır.
-    from servers import session_router
+    from pemf_backend.api import session_router
 
     resp = session_router.get_active_session()  # P-1a: async def -> def (FastAPI threadpool); artık senkron
     # Yanıtta süre-dolmuş → is_active False GÖSTERİLİR...
@@ -369,7 +370,7 @@ def test_ws_broadcast_closes_dead_clients_and_bounds_backlog(api):
     denetimi kapatma satırı yoruma alınınca da yeşildi (yorum metni `.close(` içerir); sayaç
     denetimi yalnız erken-dönüş yoluna bakıyordu.
     """
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     assert live_state._WS_MAX_PENDING_BROADCASTS > 0
 
@@ -390,7 +391,7 @@ def test_KRITIK_ws_olu_istemci_KAPATILIR_ve_geri_basinc_sayaci_SIZMAZ(monkeypatc
     """
     import asyncio
 
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     class _OluIstemci:
         def __init__(self):
@@ -444,7 +445,7 @@ def test_ws_IPTAL_edilen_gonderim_de_sayaci_geri_sayar(monkeypatch):
     yalnız kapanıştaysa sızıntının etkisi sınırlıdır; kapı `finally` yerleşimini pinler.)"""
     import asyncio
 
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     class _IptalIstemci:
         def __init__(self):
@@ -486,7 +487,7 @@ def test_ws_bekleyen_sayaci_HER_gonderimde_BIRER_azalir(monkeypatch):
     gönderim tamamlanır ve sayaç TAM BİR azalır."""
     import asyncio
 
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     class _KademeliIstemci:
         def __init__(self):
@@ -540,7 +541,7 @@ def _aktif_seans_SIZMAZ():
     ilk seans testi 409 alır, çalışan bir süre-watchdog'u başka testin seansını durdururdu. Test sonrası
     seans durumu temizlenir; `conftest._seans_ve_watchdog_nobeti` bunu doğrular."""
     yield
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     with _api._session_lock:
         _api._active_session.clear()

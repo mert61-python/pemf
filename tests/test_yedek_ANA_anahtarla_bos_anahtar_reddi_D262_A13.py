@@ -2,7 +2,7 @@
 """D2.62 (B-3.71 · A-13) — şifreli yedek ANA (birincil) anahtarla; boş anahtar REDDEDİLİR; anahtar arızası artık bırakmaz.
 
 SAHİP KARARI A-13: yedek BİRİNCİL anahtarla şifrelenmeye devam eder (bugünkü). Gerekçe: kurtarma zarfı
-(`utils/backup_recovery.RECOVERY_SECRET_KEYS`) yalnız BİRİNCİL `sqlcipher_key`i taşır; yedek "DB'yi açan" (D-3 legacy) anahtarla
+(`maintenance/backup_recovery.RECOVERY_SECRET_KEYS`) yalnız BİRİNCİL `sqlcipher_key`i taşır; yedek "DB'yi açan" (D-3 legacy) anahtarla
 yazılsaydı makine dışı kurtarmada AÇILAMAZDI — denetim bu değişikliği regresyon olarak ölçtü. Bu dosya kararı KİLİTLER.
 
 KARARDAN BAĞIMSIZ (D2.62): `_get_sqlcipher_key()` boş dönerse şifreli DB'nin yedeği için hedef bağlantısı HİÇ AÇILMAZ (yedek
@@ -32,8 +32,8 @@ L = "D262-legacy-anahtar"
 
 
 def _anahtarlar(monkeypatch, birincil, legacy=""):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     if callable(birincil):
@@ -160,7 +160,7 @@ def test_KRITIK_OA21d_legacy_ile_acilmis_DBde_goc_oncesi_yedek_ALINIR_ve_geri_al
     monkeypatch.undo()
     _anahtarlar(monkeypatch, P, legacy=L)
     sahte_sqlcipher.baglayici_kur("gercek", monkeypatch)
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     yeniden = thdb.TreatmentHistoryDB(temp_app_data)
     try:

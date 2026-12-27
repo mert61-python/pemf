@@ -48,7 +48,7 @@ class _Saglikli:
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     dongu = asyncio.new_event_loop()
     tikanan, saglikli = _Tikanan(), _Saglikli()

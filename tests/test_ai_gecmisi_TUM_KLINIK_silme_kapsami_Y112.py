@@ -34,7 +34,7 @@ TEK = "tek@klinik.com"
 
 @pytest.mark.parametrize("yer", ["lan", "tunel"])
 def test_KRITIK_cihaz_DISINDAN_tum_klinik_YALNIZ_kendi_ve_sahipsiz_baska_hekiminki_KALIR(o, monkeypatch, yer):
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _iki_hekim(o)
     _tohum(o)
@@ -94,7 +94,7 @@ def test_KARSIT_ACIL_DURDUR_ve_STOP_kimlik_kapisindan_GECMEZ(o):
 
 def test_KARSIT_kimlik_DB_OKUNAMAZKEN_cihaz_disindan_tum_klinik_yalniz_KENDI_ve_BOS_sahipli(o, monkeypatch, tmp_path):
     """Fail-closed: kimin kayıtlı olduğu bilinmiyorken dolu e-postalı başkasının (ve ortak girişin) kaydı silinmez."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     j = _iki_hekim(o)
     _tohum(o)

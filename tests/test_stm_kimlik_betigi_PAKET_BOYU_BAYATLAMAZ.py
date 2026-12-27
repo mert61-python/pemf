@@ -6,7 +6,7 @@ BULGU (2026-09-22, donanım runbook'u türetilirken ölçüldü): betik operatö
 diyordu; gerçek paket **121 bayt** (2026-09-11'de `unipolar_maskesi` baytı eklendi).
 
 NEDEN ÖNEMLİ — bu betik SAHA TEŞHİS ARACI:
-Ürünün KENDİ hata mesajı (`apps/backend/utils/stm32_kimlik.py`) firmware uyumsuzluğunda
+Ürünün KENDİ hata mesajı (`backend/server/src/pemf_backend/device/stm32_kimlik.py`) firmware uyumsuzluğunda
 operatörü bu betiğe yönlendiriyor. Operatör "bağlı ama hiçbir bobin başlamıyor" arızasında
 bunu koşuyor ve ekranda yazan sayıya göre karar veriyor. Yanlış sayı → yanlış teşhis.
 
@@ -28,7 +28,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils.stm32_transport import STM_PAKET_BOYU  # noqa: E402
+from pemf_backend.device.stm32_transport import STM_PAKET_BOYU  # noqa: E402
 
 BETIK = KOK / "tools" / "dev" / "stm_firmware_kimligi.py"
 
@@ -51,7 +51,7 @@ def test_KRITIK_paket_boyu_KAYNAKTAN_turetiliyor():
     """
     k = _kaynak()
     assert re.search(r"from\s+utils\.stm32_transport\s+import\s+.*STM_PAKET_BOYU", k), (
-        "betik paket boyunu `utils.stm32_transport`tan IMPORT etmiyor. Elle yazılan sayı "
+        "betik paket boyunu `pemf_backend.device.stm32_transport`tan IMPORT etmiyor. Elle yazılan sayı "
         "2026-09-11'de 120'de kalmıştı (gerçek 121) ve operatöre yanlış gösterildi."
     )
     assert not re.search(r"^\s*STM_PAKET_BOYU\s*=", k, re.M), (

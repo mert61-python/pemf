@@ -12,7 +12,7 @@ VAR OLMASI bir ticari ayarın ayrıştırılmasına bağlı olamaz.
 (`PEMF_AI_SERVICE_TIMEOUT`) — `ai_router` onu da modül düzeyinde içe aktarıyor.
 
 Her bayrak AYRI ALT SÜREÇTE (conftest yolları ve önbellekli modüller YOK): gerçek
-`import servers.api_server` → `POST /api/hardware/emergency_stop` (sahte donanım) → 200, STOP
+`import pemf_backend.api.api_server` → `POST /api/hardware/emergency_stop` (sahte donanım) → 200, STOP
 çağrıldı, bayrak VARSAYILANA düştü, uyarı bayrağın ADIYLA yazıldı. Ortam izin listesidir
 (`tools/testkit/src/pemf_testkit/betik_alt_sureci.py`).
 
@@ -38,14 +38,14 @@ KOK = kok()
 #: (bayrak, bozuk değer, modül, öznitelik, beklenen varsayılan)
 BAYRAKLAR = [
     # 2026-10-19: `PEMF_JETON_OFFLINE_TAVAN` kaldırıldı (S-4B.5 — çevrimdışı analiz yok); jeton modülünün öteki sayısal bayrağı.
-    ("PEMF_JETON_CANLI_KARE_TAVANI", "altmis", "servers.jeton", "CANLI_KARE_TAVANI", 60),
-    ("PEMF_JETON_BORC_TAVANI", "yuz", "servers.jeton", "BORC_TAVANI", 300),
-    ("PEMF_JETON_TIMEOUT", "dort", "servers.jeton", "_SUPABASE_TIMEOUT", 4.0),
-    ("PEMF_AI_QUEUE_CONCURRENCY", "bir", "servers.entitlement", "AI_QUEUE_CONCURRENCY", 1),
-    ("PEMF_AI_QUEUE_MAX_WAIT", "otuz", "servers.entitlement", "AI_QUEUE_MAX_WAIT", 30.0),
-    ("PEMF_ENTITLEMENT_CACHE_TTL", "altmis", "servers.entitlement", "_CACHE_TTL", 60.0),
-    ("PEMF_ENTITLEMENT_TIMEOUT", "4,5", "servers.entitlement", "_SUPABASE_TIMEOUT", 4.0),
-    ("PEMF_AI_SERVICE_TIMEOUT", "yuzseksen", "servers.ai_client", "_TIMEOUT", 180.0),
+    ("PEMF_JETON_CANLI_KARE_TAVANI", "altmis", "pemf_backend.security.jeton", "CANLI_KARE_TAVANI", 60),
+    ("PEMF_JETON_BORC_TAVANI", "yuz", "pemf_backend.security.jeton", "BORC_TAVANI", 300),
+    ("PEMF_JETON_TIMEOUT", "dort", "pemf_backend.security.jeton", "_SUPABASE_TIMEOUT", 4.0),
+    ("PEMF_AI_QUEUE_CONCURRENCY", "bir", "pemf_backend.security.entitlement", "AI_QUEUE_CONCURRENCY", 1),
+    ("PEMF_AI_QUEUE_MAX_WAIT", "otuz", "pemf_backend.security.entitlement", "AI_QUEUE_MAX_WAIT", 30.0),
+    ("PEMF_ENTITLEMENT_CACHE_TTL", "altmis", "pemf_backend.security.entitlement", "_CACHE_TTL", 60.0),
+    ("PEMF_ENTITLEMENT_TIMEOUT", "4,5", "pemf_backend.security.entitlement", "_SUPABASE_TIMEOUT", 4.0),
+    ("PEMF_AI_SERVICE_TIMEOUT", "yuzseksen", "pemf_backend.ai.ai_client", "_TIMEOUT", 180.0),
 ]
 
 #: Çocuk sürecin ilk satırları: ağ bekçisi ürün importundan ÖNCE; `tests/` yolu hemen geri alınır.
@@ -61,7 +61,7 @@ _ALT_SUREC = (
     + r"""
 import importlib, json, threading
 sys.path[:0] = [{kok!r}, {backend!r}]
-import servers.api_server as api
+import pemf_backend.api.api_server as api
 from fastapi.testclient import TestClient
 
 class _HW:
@@ -170,7 +170,7 @@ print("SONUC " + json.dumps({{"sonuc": sonuc, "ag": _ag.ENGELLENEN, "sarmalayici
 #: Çocuğun başlatmasına izin verilen alt süreçler (torunlar bekçisizdir). Windows `platform` sürüm sorgusu
 #: `cmd.exe /c "ver"` çalıştırır (ağ yok) — ölçüldü (bağımsız inceleme r3 sonrası, 2026-10-01).
 #: 1-B inceleme (i6): desen başa çapalı değildi (`…; cmd.exe /c "ver"` ile BİTEN her komut izinliydi) → TAM eşleşme.
-#: D2.79 (D-3.1) artığı: SID düzeltmesinden beri `utils.file_acl`ın veri kökü kilidi çocukta GERÇEKTEN koşar (eskiden yalıtık
+#: D2.79 (D-3.1) artığı: SID düzeltmesinden beri `pemf_backend.security.file_acl`ın veri kökü kilidi çocukta GERÇEKTEN koşar (eskiden yalıtık
 #: ortamda `USERNAME` yokken `getpass` düşüyor, kilit SESSİZCE atlanıyordu) → YALNIZ onun tam komut biçimi izinli: boşluksuz yol,
 #: Users / Authenticated Users kaldırılır, SYSTEM + Administrators + (isteğe bağlı) S-1-5-18 / S-1-5-21-… süreç SID'i verilir.
 #: A14 aparatıyla AYNI desen (tests/test_acilis_DB_acilamasa_ACIL_DURDUR_yasar.py `_IZINLI_ALT_SUREC`) — biri değişirse öteki de.
@@ -211,7 +211,11 @@ def _kos(tmp_path, bayrak: str, deger: str | None, modul: str, oznitelik: str, e
     if deger is not None:
         env[bayrak] = deger
     kod = _ALT_SUREC.format(
-        testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "apps" / "backend"), modul=modul, oznitelik=oznitelik
+        testkit=str(TESTKIT_YOLU),
+        kok=str(KOK),
+        backend=str(KOK / "backend" / "server" / "src"),
+        modul=modul,
+        oznitelik=oznitelik,
     )
     (tmp_path / "alt.py").write_text(kod, encoding="utf-8")
     return kostur([str(tmp_path / "alt.py")], cwd=tmp_path, env=env, sure=240)
@@ -351,7 +355,7 @@ def test_KARSIT_bekci_gercek_ESTOP_bulut_aynasi_denemesini_GORUR(tmp_path):
     env["PEMF_CLOUD_PROVISION_PATH"] = str(prov)
     # YH-A3 (Y289): bulut aynası YALNIZ ESP AÇIKKEN denenir — karşıt kanıt aynanın gerçekten koştuğu dünyada ölçülür.
     env["PEMF_ESP_ENABLED"] = "1"
-    p = _kos(tmp_path, "PEMF_JETON_BORC_TAVANI", None, "servers.jeton", "BORC_TAVANI", env=env)
+    p = _kos(tmp_path, "PEMF_JETON_BORC_TAVANI", None, "pemf_backend.security.jeton", "BORC_TAVANI", env=env)
     s = _sonuc(p.stdout)
     assert p.returncode == 0 and s is not None, p.stderr[-600:]
     assert s["durum"] == 200 and s["stop"] >= 1, s
@@ -369,7 +373,7 @@ _PORT_COCUK = (
     + r"""
 import json
 sys.path[:0] = [{kok!r}, {backend!r}]
-import backend_service as bs
+import pemf_backend.backend_service as bs
 sonuc = {{"ag": _ag.ENGELLENEN}}
 try:
     sonuc["cli_port"] = bs.build_arg_parser().parse_args(["--port", "51998"]).port
@@ -393,7 +397,7 @@ def test_KRITIK_bozuk_PEMF_API_PORT_parseri_OLDURMEZ_CLI_portu_ve_ortam_portu(tm
     env = yalitik_ortam(tmp_path / "ev")
     if deger is not None:
         env["PEMF_API_PORT"] = deger
-    kod = _PORT_COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "apps" / "backend"))
+    kod = _PORT_COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "backend" / "server" / "src"))
     (tmp_path / "port.py").write_text(kod, encoding="utf-8")
     p = kostur([str(tmp_path / "port.py")], cwd=tmp_path, env=env, sure=120)
     s = _sonuc(p.stdout)

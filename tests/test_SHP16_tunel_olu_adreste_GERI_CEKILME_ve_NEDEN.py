@@ -15,7 +15,7 @@ import socket
 import urllib.error
 
 import pytest
-from servers import tunnel_manager as tm
+from pemf_backend.network import tunnel_manager as tm
 
 from pemf_testkit.ortak.KP_tunnel_manager_tunel_yasam_dongusu import (
     _durum,

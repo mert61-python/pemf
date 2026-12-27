@@ -79,7 +79,7 @@ def test_KARSIT_baska_makine_yonetici_paylasimi_ve_yerel_yol_TANINMAZ(o, ag_yok,
 
 def test_KRITIK_copy_offsite_ayni_makine_paylasiminda_WARNING_verir(o, ag_yok, monkeypatch, caplog):  # noqa: F811
     monkeypatch.setenv("PEMF_BACKUP_DIR", f"\\\\{BU_PC}\\PEMF_Yedek")
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite(o.dosyalar)
     uyarilar = [r for r in caplog.records if r.levelno == logging.WARNING and "PEMF_Yedek" in r.getMessage()]
     assert any("ayni bilgisayar" in r.getMessage() for r in uyarilar), (
@@ -89,7 +89,7 @@ def test_KRITIK_copy_offsite_ayni_makine_paylasiminda_WARNING_verir(o, ag_yok, m
 
 def test_KARSIT_baska_makine_hedefinde_AYNI_MAKINE_uyarisi_YOK(o, ag_yok, monkeypatch, caplog):  # noqa: F811
     monkeypatch.setenv("PEMF_BACKUP_DIR", "\\\\BASKA-PC\\PEMF_Yedek")
-    with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
         o.w._copy_offsite(o.dosyalar)
     assert not any("ayni bilgisayar" in r.getMessage() for r in caplog.records), (
         "başka makinenin paylaşımında yanlış uyarı"

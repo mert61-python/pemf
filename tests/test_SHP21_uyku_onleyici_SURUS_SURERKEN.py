@@ -5,7 +5,7 @@
 (`SetThreadExecutionState` / `PowerCreateRequest` 0 eşleşme). Uyku süresi seanstan kısaysa bilgisayar uyur → kart 1,5 sn sessizlikte
 ölü-adamla bobinleri keser (güvenli) ama seans yarıda kalır. İSTENEN: yalnız sürüş sürerken (seans, AI Pro, elle Kontrol — karta
 giden RUN paketi) uyku + ekran kapanması önlenir; son RUN'dan `BIRAK_S` sonra bırakılır; boştayken HİÇBİR çağrı yok.
-Kaynak tek: canlılık bekçisi (`utils/canlilik_bekcisi.yazildi`, HWSender'ın her başarılı RUN yazımı) → `utils/uyku_onleyici`.
+Kaynak tek: canlılık bekçisi (`device/canlilik_bekcisi.yazildi`, HWSender'ın her başarılı RUN yazımı) → `device/uyku_onleyici`.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import threading
 import time
 
 import pytest
-from utils import canlilik_bekcisi as cb
-from utils import uyku_onleyici as uo
+from pemf_backend.device import canlilik_bekcisi as cb
+from pemf_backend.device import uyku_onleyici as uo
 
 
 class _Saat:

@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -29,7 +29,7 @@ def client(api):
 
 @pytest.fixture(autouse=True)
 def _temiz(client):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     operator_tokens.temizle_hepsi()
     for o in client.get("/api/operators").json().get("data", []):
@@ -42,7 +42,7 @@ def _temiz(client):
 
 @pytest.fixture
 def db(api, tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: d)

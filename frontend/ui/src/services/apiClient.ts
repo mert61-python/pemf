@@ -60,7 +60,7 @@ function showError(title: string, message: string) {
   if (!emitToast(`${title}: ${message}`, "error")) platformAlert(title, message);
 }
 
-/** Jeton 402'sinin ret sebebi (backend `servers/jeton.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
+/** Jeton 402'sinin ret sebebi (backend `security/jeton.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
  *  yetersiz · borc_tavani · cevrimdisi · kimlik_yok. */
 export const JETON_SEBEP_BASLIGI = "X-PEMF-Jeton-Sebep";
 
@@ -244,7 +244,7 @@ export function setOperatorToken(token: string | null): void {
  * ETKİN ARAYÜZ PROFİLİ (SG.G1 / G2, sahip gözlemi 2026-10-13: "raporlar seans geçmişi vs de ayrılmalı profillere göre").
  *
  * `UserModeContext.setUserMode` günceller (profil KALICI DEĞİL — yalnız bellekte). Backend liste / rapor / KPI uçları
- * `X-PEMF-Profil` VARSA o profilin kayıtlarını döndürür ve yeni kaydı profiliyle yazar (`apps/backend/utils/profil.py`);
+ * `X-PEMF-Profil` VARSA o profilin kayıtlarını döndürür ve yeni kaydı profiliyle yazar (`backend/server/src/pemf_backend/database/profil.py`);
  * başlıksız (eski) istemci bugünkü gibi süzgeçsiz görür. ERİŞİM KAPISI DEĞİL (profiller herkese açık) — kimlik / sır taşımaz,
  * bu yüzden güvenli-taban kapısına bağlı değildir.
  */
@@ -256,7 +256,7 @@ export function setProfilBasligi(profil: string | null): void {
 
 /**
  * ARAYÜZ DİLİ (I18N · Y157–Y161): `X-PEMF-Dil: tr|en` HER istekte — sunucu iletileri, PDF ve AI metinleri bu dilde döner
- * (`apps/backend/utils/ceviri.py`). Değer `i18n/durum.ts`'ten (i18n katmanı dil değişiminde EŞZAMANLI günceller; ayrı modül → içe
+ * (`backend/server/src/pemf_backend/common/ceviri.py`). Değer `i18n/durum.ts`'ten (i18n katmanı dil değişiminde EŞZAMANLI günceller; ayrı modül → içe
  * aktarma döngüsü yok). ⚠️ `Accept-Language` KULLANILMAZ: WebView2 / tarayıcı onu işletim sistemi dilinden kendisi doldurur; İngilizce
  * Windows'ta Türkçe seçili arayüze İngilizce yanıt dönerdi. Başlıksız eski istemci (yayındaki APK) = tr. Kimlik / sır TAŞIMAZ.
  */

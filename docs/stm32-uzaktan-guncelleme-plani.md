@@ -23,7 +23,7 @@ Faz 4 yayına bağlı (yayın donmuş) · ~~Faz 3-4 hâlâ plan~~ · Ölçümler
 >
 > | Parça | Nerede |
 > |---|---|
-> | Banner ayrıştırıcı (**tek kaynak**) | `utils/stm32_kimlik.py` — `banner_ayristir` · `uyum_denetle` |
+> | Banner ayrıştırıcı (**tek kaynak**) | `device/stm32_kimlik.py` — `banner_ayristir` · `uyum_denetle` |
 > | Saha betiği artık oradan import eder | `tools/dev/stm_firmware_kimligi.py` (kendi regex'i **kaldırıldı**) |
 > | Banner okuma | `headless_core._stm_kimligini_isle`, `STM_READY` dalından çağrılır |
 > | Durum alanları | `core.stm_uyumlu` · `core.stm_uyumsuzluk_sebebi` |
@@ -71,7 +71,7 @@ güncelleme eklersek "yanlış sürümü sessizce yaydık" riskini otomatikleşt
                 sürüm   kanal sayısı            kip + maske
 ```
 
-Yani kart **kim olduğunu zaten söylüyor**. Backend ise `apps/backend/headless_core.py:396`de şunu yapıyor:
+Yani kart **kim olduğunu zaten söylüyor**. Backend ise `backend/server/src/pemf_backend/headless_core.py:396`de şunu yapıyor:
 
 ```python
 if "STM_READY" in decoded or "STM_OK:" in decoded:
@@ -218,7 +218,7 @@ güncelleme "kimse yokken" yapılacaksa cihazın hastasız olduğundan emin olun
 |---|---|---|---|
 | ~~**1**~~ | ✅ **BİTTİ** — ÖLÇEREK doğrulandı 2026-09-22: `headless_core.stm_uyumlu` (3 durumlu), `system_router` → `stmUyumlu`, uyumsuzda seans **409** (`api_server` + `ai_router`). Kapı: `tests/test_stm_firmware_uyum_kapisi.py` (13) + `tests/test_stm_uyumluluk_denetimi_2026_09_03.py` (5) — 18 yeşil. ⚠️ Bu satır **BEKLEYEN iş olarak duruyordu**; kod çoktan canlıydı — belge durum satırı kanıt değildir | Sessiz uyumsuzluk **bitti** | bitti |
 | ~~**2**~~ | ✅ **BİTTİ 2026-09-22** — `tools/dev/stm_yak.py`. Kapı: `tests/test_stm_yak_GUVENLIK.py` (15 test, **7 mutasyon 7'si kırmızı**). Ön kontroller DAVRANIŞSAL sınandı (sahte backend'e gerçek HTTP) | Tek komutla güvenli reflash | bitti |
-| ~~**3**~~ | ✅ **BİTTİ 2026-09-22** — sahip (b)'yi seçti: **admin ucu YERİNE AÇILIŞ DENETİMİ**. `servers/firmware_manager` (manifest → `surum_uyumu.plan_yap` → indir → `stm_yakma.yakma_akisi`), `backend_service.main`de client kontrolünden SONRA. ~~Kill-switch `PEMF_FW_AUTO_UPDATE=0`.~~ ⚠️ **Y1 (sahip, 2026-09-29): yakma VARSAYILAN KAPALI** — `PEMF_FW_AUTO_UPDATE` varsayılanı `"0"`; yalnız açık `=1` yakar, kapalıyken açılış denetimi yalnız ölçer (`firmware_manager`: "kart DEĞİŞTİRİLMEDİ"). Kapı: `tests/test_surum_uyumu.py` (20 test, **6 mutasyon 6'sı kırmızı**) + `tests/test_firmware_manager.py` (14 test, **8 mutasyon 8'i kırmızı**) | Cihaz firmware'i KENDİ alır | bitti |
+| ~~**3**~~ | ✅ **BİTTİ 2026-09-22** — sahip (b)'yi seçti: **admin ucu YERİNE AÇILIŞ DENETİMİ**. `update/firmware_manager` (manifest → `surum_uyumu.plan_yap` → indir → `stm_yakma.yakma_akisi`), `backend_service.main`de client kontrolünden SONRA. ~~Kill-switch `PEMF_FW_AUTO_UPDATE=0`.~~ ⚠️ **Y1 (sahip, 2026-09-29): yakma VARSAYILAN KAPALI** — `PEMF_FW_AUTO_UPDATE` varsayılanı `"0"`; yalnız açık `=1` yakar, kapalıyken açılış denetimi yalnız ölçer (`firmware_manager`: "kart DEĞİŞTİRİLMEDİ"). Kapı: `tests/test_surum_uyumu.py` (20 test, **6 mutasyon 6'sı kırmızı**) + `tests/test_firmware_manager.py` (14 test, **8 mutasyon 8'i kırmızı**) | Cihaz firmware'i KENDİ alır | bitti |
 | **4** | **Uyum varlığı (Y17 · D1.120/D1.121, 1-H 2026-10-06)** — kurallar `exe/latest.json`'a DEĞİL, AYRI yayın varlığına: `https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/firmware_uyum.json` (`firmware_manager.UYUM_URL`). Biçim: `{"firmware":{"stm32":{"version","url","sha256","previousStable"?}},"uyumluluk":[{"clientMin","clientMax","firmwareMin","firmwareMax"}]}`; `url` aynı depoda bir release varlığı (kaynak pini). Karar STM el sıkışmasından SONRA verilir. Yayınlanmamışsa (404) "kural yok" → EYLEM_YOK — kod güvenle sevk edilebilir. ⚠️ Yayınlamak sahibin "yayınla" kararı (Y17); yakma ayrıca `PEMF_FW_AUTO_UPDATE=1` ister (Y1) ve zincir tezgâhta (Oturum 13) doğrulanmadan açılmaz. `publish_release.ps1` bu varlığı henüz üretmiyor | Sürüm takipli dağıtım | yayına bağlı |
 
 **Faz 1–3 sevk edilebilir durumda.** Kalan tek iş Faz 4 ve o **yayına bağlı** — manifeste girdi yokken akış EYLEM_YOK/BEKLE döndüğü için kod bu haliyle zararsız.

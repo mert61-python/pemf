@@ -40,7 +40,7 @@ _STATIK_IZINLI = (
     "frontend/web/src/pages/Download.tsx",
 )
 
-_ARANAN_AGACLAR = ("frontend/web/src", "frontend/ui/src", "servers", "launcher/app/ui")
+_ARANAN_AGACLAR = ("frontend/web/src", "frontend/ui/src", "backend/server/src/pemf_backend", "launcher/app/ui")
 _UZANTI = (".ts", ".tsx", ".py", ".html")
 _EPOSTA = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 

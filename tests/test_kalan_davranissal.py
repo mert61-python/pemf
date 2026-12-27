@@ -29,7 +29,7 @@ def test_bayat_ESP_bobinine_GERCEK_stop_yayinlanir(monkeypatch):
     ESP güç kaybıyla değil WiFi/broker kopmasıyla sessizleştiyse kendi son `start` komutuyla
     HÂLÂ SÜRÜYOR olabilir. UI 'durdu' gösterirken bobin canlı hayvan üzerinde enerjili kalır.
     """
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     yayinlar = []
     monkeypatch.setattr(api, "_mqtt_publish", lambda t, p: yayinlar.append((t, p)) or True)
@@ -66,7 +66,7 @@ def test_kapanis_ESP_STOP_butcesi_thread_leri_GERCEKTEN_bekler(monkeypatch):
     Bütçe uygulanmazsa fonksiyon publish thread'lerini BEKLEMEDEN döner → süreç kapanırken
     ESP'lere STOP ulaşmaz ve bobinler firmware ölü-adam devresine kadar açık kalır.
     """
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     yayinlar = []
 
@@ -98,7 +98,7 @@ def test_kapanis_STM_flush_butcesi_kuyrugu_GERCEKTEN_bekler(monkeypatch):
     STM STOP yalnız async kuyruğa konur; sender thread seri porta YAZMADAN süreç kapanırsa
     bobinler firmware süre-watchdog'u dolana kadar çalışmaya devam eder.
     """
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     bos_cagrilari = {"n": 0}
 
@@ -151,7 +151,7 @@ def test_gecersiz_yedekle_rollback_CANLI_DByi_yok_etmez(temp_app_data, monkeypat
     geçerliliğini HESAPLAYAN satır). Koruma tamamen kaldırılsa bile yeşil kalıyordu.
     Bu test davranışa bakar: geçersiz yedekle canlı DB'nin satırları DURMALI.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     sid = db.start_session("Manuel", patient_name="Boncuk")
@@ -210,7 +210,7 @@ def test_plain_bak_ACL_basarisizsa_SILINIR(temp_app_data, monkeypatch):
     import re
     import textwrap
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     # ⚠️ ÇIPA TAŞINDI (A1·2/2): tedavi yolu artık göç gövdesini taşımıyor, ortak
     # uygulamaya delege ediyor. Sözleşme aynı; ölçülen kaynak ortak fonksiyon.
@@ -231,7 +231,7 @@ def test_plain_bak_ACL_basarisizsa_SILINIR(temp_app_data, monkeypatch):
         f"tedavi yolu ortak göçü KENDİ DB yoluyla çağırmıyor: {[ast.unparse(c) for c in _ortak_cagrilar]}"
     )
 
-    from database.sqlcipher_util import migrate_to_encrypted_if_needed as _ortak_goc
+    from pemf_backend.database.sqlcipher_util import migrate_to_encrypted_if_needed as _ortak_goc
 
     src = inspect.getsource(_ortak_goc)
 
@@ -255,7 +255,7 @@ def test_plain_bak_ACL_basarisizsa_SILINIR(temp_app_data, monkeypatch):
         "yeniden kendi kopyasını yazdı (üç ayrışma tam böyle doğmuştu)"
     )
 
-    from database.sqlcipher_util import goc_sonrasi_yedek_politikasi
+    from pemf_backend.database.sqlcipher_util import goc_sonrasi_yedek_politikasi
 
     _politika_src = inspect.getsource(goc_sonrasi_yedek_politikasi)
     assert re.search(r"duz_metin_yedegi_emanete_al_mi\(", _politika_src), (
@@ -272,7 +272,7 @@ def test_plain_bak_ACL_basarisizsa_SILINIR(temp_app_data, monkeypatch):
     # ⚠️ ÇIPA TAŞINDI (2026-09-15): varsayılan artık ortak yardımcıda tanımlı. Bu dosyanın
     # kaynağında aramak, kararın taşınmasından sonra KÖR bir kapı olurdu. Yardımcının
     # kaynağı okunur — yani "varsayılan güvenli-sil" iddiası yine DAVRANIŞA pinli kalır.
-    from database.sqlcipher_util import duz_metin_yedegi_emanete_al_mi
+    from pemf_backend.database.sqlcipher_util import duz_metin_yedegi_emanete_al_mi
 
     _yardimci_src = inspect.getsource(duz_metin_yedegi_emanete_al_mi)
     assert len(re.findall(r'os\.getenv\([A-Z_]+,\s*["\']0["\']\)', _yardimci_src)) >= 2, (
@@ -328,7 +328,7 @@ def test_plain_bak_goc_sonrasi_DISKTE_KALMAZ(temp_app_data, monkeypatch):
     """
     pytest.importorskip("sqlcipher3", reason="at-rest göç davranışı sqlcipher3 ister")
 
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(thdb.TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
@@ -344,7 +344,7 @@ def test_plain_bak_goc_sonrasi_DISKTE_KALMAZ(temp_app_data, monkeypatch):
 
 
 # (D2.81: `test_config_kaydi_ATOMIK` — PCM kaynağında `os.replace` / `.json.tmp` METNİ arıyordu — kaldırıldı. Yazım A-29 ile
-# `config.json`un sahibinin ortak atomik yazıcısına (`pemf_gui.config.config_json_yaz`) taşındı; atomiklik DAVRANIŞLA ölçülür:
+# `config.json`un sahibinin ortak atomik yazıcısına (`pemf_backend.config.config_json_yaz`) taşındı; atomiklik DAVRANIŞLA ölçülür:
 # tests/test_pcm_yazim_DAVRANISI_D231.py (PCM yolu: yarıda düşen yazım + eşzamanlı kayıtlar) ve
 # tests/test_config_TEK_SAHIP_pemf_key_ve_kilit_D281.py (sahibin yolu).)
 
@@ -357,7 +357,7 @@ def test_system_info_UZAK_istemciye_tunel_ve_eslestirme_SIZDIRMAZ(monkeypatch):
     herkes cihazı eşleştirebilir. `/api/health` bunu kapatmıştı, `system_info` tutarsızdı."""
     import inspect
 
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     src = inspect.getsource(system_router)
     for alan in ('"tunnelUrl"', '"pairingCode"', '"deviceId"'):
@@ -372,7 +372,7 @@ def test_system_info_UZAK_istemciye_tunel_ve_eslestirme_SIZDIRMAZ(monkeypatch):
 def test_pahali_yoklamalar_ONBELLEKLENIR():
     """`_cached_poll` kalkarsa her `/api/health` çağrısı netsh/powershell subprocess'i
     doğurur → saniyede birkaç istekte cihaz 'yoklama fırtınası'na girer (LattePanda'da CPU)."""
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     sinif = hs.NetworkStatusService
     assert getattr(sinif, "_EXPENSIVE_POLL_TTL_S", 0) > 0, "poll TTL yok"

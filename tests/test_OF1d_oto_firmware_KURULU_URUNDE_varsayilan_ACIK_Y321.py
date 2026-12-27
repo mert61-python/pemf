@@ -25,7 +25,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from utils import surum_uyumu as su
+from pemf_backend.update import surum_uyumu as su
 
 from pemf_testkit import cocuk_yollari
 
@@ -35,14 +35,14 @@ LAUNCHER = "PEMF_LAUNCHER_VERSION"
 
 @pytest.fixture()
 def fm(monkeypatch, tmp_path):
-    m = importlib.import_module("servers.firmware_manager")
+    m = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(m)
     monkeypatch.setattr(m.um, "get_current_version", lambda: "1.9.53")
     # GI3 GI2-A.2: yakıcı aramasının EN ALT katı (dosya sistemi) sahte — sonuç makinedeki gerçek `C:\ST` (CubeIDE) / PATH'e bağlı
     # kalmasın (kurulu üründe `C:\ST` artık aranmıyor). Yakıcı ÇALIŞTIRILMAZ (`_firmware_uygula` kayıtçı).
     # YC1b (CI tam kip 3e4ae26d): yama yokken yakıcı GELİŞTİRİCİ makinesindeki CubeProgrammer'dan (C:\ST) bulunuyordu — koşucuda 5
     # kırmızı. YC1c birleşimi: GI3 tarafı (sahte EN ALT katta — yakıcı her ortamda sahte kökte VAR) bunu da kapsar.
-    from utils import stm_yakma as sy
+    from pemf_backend.update import stm_yakma as sy
 
     cli = tmp_path / "STMicroelectronics" / "STM32CubeProgrammer" / "bin" / "STM32_Programmer_CLI.exe"
     cli.parent.mkdir(parents=True)
@@ -77,8 +77,8 @@ class _Gunluk:
 
 def _acilis(fm, monkeypatch) -> tuple[list[str], dict]:
     """GERÇEK `backend_service._donanim_guncellemesi_safe` → GERÇEK `acilis_denetimi`; yakmayı gerektiren kural (kart 2.4 < 2.5)."""
-    import backend_service as bs
-    from utils.stm32_kimlik import banner_ayristir
+    import pemf_backend.backend_service as bs
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
 
     kimlik = banner_ayristir("-> STM_READY: DDS v2.4 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands...")
     assert kimlik is not None, "aparat: banner ayrıştırılamadı (kapı kör)"

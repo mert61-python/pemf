@@ -5,7 +5,7 @@
  * D6.08 (B-3.2 · A-06) — Ayarlar → Veri Saklama Süresi: "Maskeleme KAPALI" metni 5 yıl (1825 gün) hasta anonimleştirmesiyle ÇELİŞMEZ.
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: maskeleme kapalıyken (`days: 0`) kart "hasta ve operatör adları süresiz saklanır" diyordu. Gerçek: günlük bakım
- * (`servers/api_server.py` → `services/kvkk_anonimlestirme.tur`, `ESIK_GUN = 1825`) 1825 gün tedavi görmeyen hastaların adını ve
+ * (`api/api_server.py` → `maintenance/kvkk_anonimlestirme.tur`, `ESIK_GUN = 1825`) 1825 gün tedavi görmeyen hastaların adını ve
  * iletişim bilgilerini — seans ve AI kayıtlarındakiler dahil — operatör ONAYIYLA anonimleştirir; hekim adı kalır (A-27). Maskeleme
  * kapalıyken süresi dolan seans kaydı maskelenmez (`thdb_bakim.apply_data_retention_policy`, süre 0 = adım kapalı); "süresiz" değildir.
  * GERÇEK: SettingsScreen, apiClient, config, katalog. GET yanıtı GERÇEK backend fikstürü (`retentionYeniKlinik.F235.json`, tazeliği

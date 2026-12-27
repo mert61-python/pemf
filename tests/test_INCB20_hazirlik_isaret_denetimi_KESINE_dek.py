@@ -13,8 +13,8 @@ import types
 
 import numpy as np
 import pytest
-from servers import ai_pro_hedef
-from servers import ai_router as air
+from pemf_backend.ai import ai_pro_hedef
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur
 
@@ -30,7 +30,7 @@ def _sag(ad):
 
 @pytest.fixture()
 def guncelle_yaniti(monkeypatch):
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     yanit: dict = {}
     monkeypatch.setattr(kik, "guncelle", lambda bgrler, kare, *, kaynak="ekran", gosterim=None: dict(yanit))
@@ -58,7 +58,7 @@ def test_KRITIK_sonuc_kesin_degilse_YENIDEN_DENE_der(guncelle_yaniti, yanit, yen
 
 
 def test_hata_ve_kedi(monkeypatch):
-    from servers import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
 
     def _patla(*a, **k):
         raise RuntimeError("x")

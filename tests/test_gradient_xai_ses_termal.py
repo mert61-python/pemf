@@ -114,8 +114,8 @@ def test_KRITIK_ses_isi_haritasi_URETIR(tmp_path):
 
 # ── 2b) PT yol çözücü (GPU-imaj smoke dersi, 2026-08-26) ─────────────────────
 def test_KRITIK_pt_coz_ONCE_models_mount_sonra_downloader(tmp_path, monkeypatch):
-    """ÖLÇÜLDÜ (cu128 smoke): imajda utils.model_downloader YOK (Dockerfile minimal) →
-    'No module named utils.model_downloader' ile XAI zarif düşüşe takılıyordu. pt_coz
+    """ÖLÇÜLDÜ (cu128 smoke): imajda pemf_backend.ai.model_downloader YOK (Dockerfile minimal) →
+    'No module named pemf_backend.ai.model_downloader' ile XAI zarif düşüşe takılıyordu. pt_coz
     imajda (çözücü YOK) PEMF_AI_MODELS_DIR mount'una bakar (ai_service yolu); çözücü VARSA onu kullanır.
     ⚠️ D3I-E.1 (D3.48 · Y18): çözücü varken mount adayı ÖNCE ve DENETİMSİZ dönüyordu (launcher bu değişkeni hep verir) — artık mount
     çözücünün 1. köküdür ve bütünlük süzgecinden geçer (kapı: tests/test_D3I_pt_coz_PT_ikizi_butunluk_denetimli.py). Bu test imaj kolunu
@@ -128,19 +128,19 @@ def test_KRITIK_pt_coz_ONCE_models_mount_sonra_downloader(tmp_path, monkeypatch)
     hedef.mkdir(parents=True)
     (hedef / "GhostNetV2.pt").write_bytes(b"x")
     monkeypatch.setenv("PEMF_AI_MODELS_DIR", str(tmp_path))
-    _gercek_md = sys.modules.get("utils.model_downloader")
-    monkeypatch.setitem(sys.modules, "utils.model_downloader", None)  # imaj profili: `import` → ImportError
+    _gercek_md = sys.modules.get("pemf_backend.ai.model_downloader")
+    monkeypatch.setitem(sys.modules, "pemf_backend.ai.model_downloader", None)  # imaj profili: `import` → ImportError
     p = pt_coz("ai_hub/cat_thermal/GhostNetV2.pt")
     assert str(p) == str(hedef / "GhostNetV2.pt"), f"mount önceliklenmedi: {p}"
     if _gercek_md is not None:
-        monkeypatch.setitem(sys.modules, "utils.model_downloader", _gercek_md)
+        monkeypatch.setitem(sys.modules, "pemf_backend.ai.model_downloader", _gercek_md)
     else:
-        monkeypatch.delitem(sys.modules, "utils.model_downloader")
+        monkeypatch.delitem(sys.modules, "pemf_backend.ai.model_downloader")
 
     # KARŞIT: env yok → downloader yolu. Gerçek dosyaya DAYANMAZ: PT ikizleri git dışı,
     # CI checkout'unda yoklar (ilk sürüm CI'da bu yüzden düştü) → downloader mock'lanır.
     monkeypatch.delenv("PEMF_AI_MODELS_DIR", raising=False)
-    import utils.model_downloader as _md
+    import pemf_backend.ai.model_downloader as _md
 
     cagri = {}
 
@@ -190,8 +190,8 @@ _SENT = {"xai_image_base64": base64.b64encode(b"x").decode(), "method": "gradcam
 
 @pytest.fixture()
 def istemci(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     return TestClient(apis.app), air

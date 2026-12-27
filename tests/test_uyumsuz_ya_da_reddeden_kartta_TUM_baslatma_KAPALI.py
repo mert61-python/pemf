@@ -27,8 +27,8 @@ _SURUS = {"freq": 100, "duty": 30, "phase": 0}
 
 @pytest.fixture(params=["uyumsuz_firmware", "sistematik_NACK"])
 def engel(request, monkeypatch):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -116,8 +116,8 @@ def test_KARSIT_uyum_BILINMIYORKEN_ve_red_YOKKEN_baslatma_ENGELLENMEZ(monkeypatc
     """Banner tanınmadıysa (`stm_uyumlu is None`) başlatma ENGELLENMEZ — tanınmayan ama uyumlu bir firmware çalışan
     kliniği durdurmasın (kayıtlı karar, `headless_core._stm_kimligini_isle`). Kapı "her şeyi reddet"e dönmesin."""
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

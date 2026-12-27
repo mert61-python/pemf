@@ -42,7 +42,7 @@ _TS_MODAL = KOK / "frontend" / "ui" / "src" / "components" / "domain" / "Session
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -55,9 +55,9 @@ def dolu_db(tmp_path):
     ⚠️ `history_router._app_data_dir` modül seviyesinde çözülür (süreç boyunca TEK DB) →
     bağımlılık ezmeden bu kapı, daha önce koşan testlerin satırlarına bağlı olurdu.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "durum_gecmisi"
     kok.mkdir(parents=True, exist_ok=True)
@@ -139,7 +139,7 @@ def test_KRITIK_python_ve_TS_sozlukleri_AYNI():
 
     MUTASYON: TS haritasından bir anahtar sil (ya da etiketini değiştir) → KIRMIZI.
     """
-    from utils.seans_durum import DURUM_ETIKETLERI
+    from pemf_backend.session.seans_durum import DURUM_ETIKETLERI
 
     ts = _ts_haritasi()
     assert ts, "TS haritasi bos ayiklandi -> capa bayatladi"
@@ -167,7 +167,7 @@ def test_KRITIK_SEANS_DETAY_MODALI_haritasi_da_python_ile_AYNI_SON_O1():
     ham "Emergency_stopped" gösteriyordu (2026-09-12 hatasının ikizi — iki dilde de).
 
     MUTASYON: modal haritasından bir anahtar sil → KIRMIZI."""
-    from utils.seans_durum import DURUM_ETIKETLERI
+    from pemf_backend.session.seans_durum import DURUM_ETIKETLERI
 
     gecmis, modal = _ts_haritasi(_TS), _ts_haritasi(_TS_MODAL)
     assert modal, "modal haritasi bos ayiklandi -> capa bayatladi"
@@ -187,14 +187,14 @@ def test_KRITIK_URETIMDE_yazilan_her_durum_cevrilebiliyor():
 
     Çıpa üretim kaynağına pinli: yeni bir durum sabiti eklenip haritalar unutulursa KIRMIZI.
     """
-    from utils.seans_durum import DURUM_ETIKETLERI
+    from pemf_backend.session.seans_durum import DURUM_ETIKETLERI
 
     # ⚠️ D2.09 (B-10.253, 2026-10-06): bu kapı yalnız `treatment_history_db.py`yi tarıyordu; B4 bölmesinden
     # (2026-09-18) sonra `ABORTED_DUE_TO_POWER` / `active` / `completed` `thdb_*.py`de ve kapı 5 durumdan
     # yalnız 2'sini görüyordu → `thdb_seans.py`deki güç-kesintisi literali haritada OLMAYAN bir değere
     # çevrilince YEŞİL kaldı (ölçüldü). Artık TÜM tedavi DB modülleri taranır; parametre varsayılanı
     # (`session_status: str = "…"`) ve `session_status or '…'` biçimi de okunur.
-    db_dizin = KOK / "apps" / "backend" / "database"
+    db_dizin = KOK / "backend" / "server" / "src" / "pemf_backend" / "database"
     yazilanlar = set()
     for yol in [db_dizin / "treatment_history_db.py", *sorted(db_dizin.glob("thdb_*.py"))]:
         src = yol.read_text(encoding="utf-8")
@@ -222,7 +222,7 @@ def test_KRITIK_URETIMDE_yazilan_her_durum_cevrilebiliyor():
 
 def test_bilinmeyen_durum_SILINMEZ_ham_deger_kalir():
     """Harita bayatlarsa hücre BOŞ kalmamalı: operatör "durum yok" sanardı."""
-    from utils.seans_durum import durum_etiketi
+    from pemf_backend.session.seans_durum import durum_etiketi
 
     assert durum_etiketi("quantum_flux") == "Quantum_flux"
     assert durum_etiketi(None) == ""

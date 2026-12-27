@@ -48,7 +48,7 @@ def ortam(monkeypatch, tmp_path):
 
 
 def test_DT_akis2_sozlesme_govdesinin_HER_alani_ucta_tanimli():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     s = sozlesme("bobinAyarlariylaBaslat")
     assert bilinmeyen_alanlar(api.SessionStartPayload, s["istek"]["govde"]) == [], (
@@ -109,7 +109,7 @@ def test_DT_akis2_suresi_dolan_bobin_KENDI_aninda_durur_otekiler_KESINTISIZ_sure
 
 
 def test_DT_akis1_toplu_baslat_HEPSI_ust_satirla_karta_gider(ortam):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     s = sozlesme("topluBaslat")
@@ -134,8 +134,8 @@ def test_DT_akis1_toplu_baslat_HEPSI_ust_satirla_karta_gider(ortam):
 
 
 def test_DT_akis3_sozlesme_govdeleri_ucta_tanimli():
-    from servers import api_server as api
-    from servers import session_router as sr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import session_router as sr
 
     s = sozlesme("parametreleriUygula")
     model = {"/coil/batch": api.BatchCoilPayload, "/session/parametre_guncelle": sr.ParametreGuncellePayload}
@@ -185,7 +185,7 @@ def test_DT_akis3_parametreleri_uygula_0Hz_bobin_DURUR_oteki_YENI_degerle_karta_
 
 
 def test_DT_akis10_durdur_HEPSINI_ayni_anda_keser_kart_bir_daha_SURULMEZ_kayit_kapanir(ortam):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     on = sozlesme("bobinAyarlariylaBaslat")
@@ -208,7 +208,7 @@ def test_DT_akis10_durdur_HEPSINI_ayni_anda_keser_kart_bir_daha_SURULMEZ_kayit_k
 
 
 def test_DT_akis11_bobin_karti_YALNIZ_o_bobini_kendi_degeriyle_surer_ve_durdurur(ortam):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     s = sozlesme("bobinKartiTekil")
@@ -238,7 +238,7 @@ def test_DT_akis11_bobin_karti_YALNIZ_o_bobini_kendi_degeriyle_surer_ve_durdurur
 def test_DT_akis6_surus_kipi_ILK_baslat_paketinde_karta_gider_kartin_ETKIN_kipi_ekranda_seansta_KILITLI(ortam):
     import re
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     s = sozlesme("surusKipi")
@@ -333,7 +333,7 @@ def _pdf_metni(o, sid, yol: str | None = None) -> list[str]:
 
 
 def test_DT_akis7_gecmis_AYRINTI_ve_PDF_KARTA_GIDEN_degerleri_gosterir(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     o = ortam
     t0, s = _seans_kaydi_zinciri(o)
@@ -380,7 +380,7 @@ def test_DT_akis7_DT_K2_gecmis_CSV_seans_ve_hasta_PDF_Frekans_alani_KARTA_GIDEN_
     import io
     import re
 
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     o = ortam
     t0, s = _seans_kaydi_zinciri(o)
@@ -407,7 +407,7 @@ def test_DT_akis7_DT_K2_gecmis_CSV_seans_ve_hasta_PDF_Frekans_alani_KARTA_GIDEN_
     # Hasta raporu PDF'i: tedavi geçmişi tablosunda bu seansın satırı (Tarih · Süre · Mod · Frekans · Hedef).
     t = _pdf_metni(o, None, f"/api/history/export_patient_pdf?patient_name={liste[0]['patient_name']}")
     h = t.index(ceviri.t("pdf.hasta.frekansHz"))
-    from utils.pdf_report_generator import (
+    from pemf_backend.reports.pdf_report_generator import (
         _tarih_metni,  # UX-077: PDF'te seans günü TEK biçimde ("23.12.2026"), ISO değil
     )
 
@@ -422,7 +422,7 @@ def test_DT_akis7_DT_K2_bobinler_AYNI_frekanstaysa_kayit_ve_PDF_O_frekansi_yazar
     PDF 'Frekans' 100 Hz (tek değer), 60 Hz DEĞİL — 60 hiçbir bobine gitmedi."""
     import copy
 
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     o = ortam
     on = sozlesme("bobinAyarlariylaBaslat")
@@ -447,7 +447,7 @@ def test_DT_akis7_DT_K2_bobinler_AYNI_frekanstaysa_kayit_ve_PDF_O_frekansi_yazar
 
 
 def test_DT_akis8_otomatik_hedef_ONERISI_sozlesmede_ve_baslatma_karta_ONERI_degerleriyle_gider(ortam):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     o = ortam
     s = sozlesme("otomatikBaslat")

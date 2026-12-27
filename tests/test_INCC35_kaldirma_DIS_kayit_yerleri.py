@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 import pytest
-from servers import seans_alan_kaydi as sak
+from pemf_backend.session import seans_alan_kaydi as sak
 
 from pemf_testkit import baslatici_sira_duzenegi as d
 from pemf_testkit import capraz, kok
@@ -192,10 +192,10 @@ def test_KRITIK_INC_C37_yedek_satiri_KLASORU_degil_GERCEK_yedek_dosyalarini_soyl
     import sqlite3
     import threading
 
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance
-    from utils import secrets_manager as sm
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.security import secrets_manager as sm
 
     depo: dict = {"patient_fernet_key": "x" * 32}
     monkeypatch.setattr(sm, "get_secret", lambda k, default="", generate=True: depo.get(k, default))

@@ -55,8 +55,8 @@ def _b64(veri: bytes) -> str:
 @pytest.fixture
 def casus(monkeypatch):
     """`PIL.Image.open`un AÇTIĞI biçimler ve `cv2.imdecode` çağrı sayısı (gerçek işlevler çağrılır)."""
+    from pemf_backend.api import ai_router as air
     from PIL import Image
-    from servers import ai_router as air
 
     gercek_open, gercek_imdecode = Image.open, air.cv2.imdecode
     kayit = {"pil": [], "cv2": 0}
@@ -77,8 +77,9 @@ def casus(monkeypatch):
 
 @pytest.fixture
 def lan(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, eslesme
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.security import eslesme
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(eslesme, "_dosya_yolu", tmp_path / eslesme.KAYIT_ADI)
@@ -90,7 +91,7 @@ def lan(monkeypatch, tmp_path):
 @pytest.mark.parametrize("bicim", ["TGA", "PCX", "SGI"])
 def test_KRITIK_GI2A4_anahtarsiz_LAN_yuklemesi_izin_DISI_bicimi_PILe_vermez_415(lan, casus, bicim):
     """MUTASYON: `formats=` kısıtını kaldırmak ya da listeye biçimi eklemek → ayrıştırıcıya ulaşır → KIRMIZI; 415 yerine 500 → KIRMIZI."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     veri = _pil_bayt(bicim)
     r = lan.post("/api/ai/vision/thermal", files={"file": (f"x.{bicim.lower()}", veri, "application/octet-stream")})
@@ -104,7 +105,7 @@ def test_KRITIK_GI2A4_anahtarsiz_LAN_yuklemesi_izin_DISI_bicimi_PILe_vermez_415(
 
 @pytest.mark.parametrize("bicim", ["JPEG", "PNG", "WEBP", "BMP", "TIFF", "MPO"])
 def test_KARSIT_GI2A4_izinli_bicimler_AYNEN_cozulur(casus, bicim):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     img = _kos(air._decode_image(None, _b64(_pil_bayt(bicim)), label="landmark"))
     assert isinstance(img, np.ndarray) and img.shape == (48, 64, 3), getattr(img, "shape", img)
@@ -115,8 +116,8 @@ def test_GI2A4_izin_listesi_YALNIZ_gecerli_PIL_ACMA_kimlikleri():
     """İzin listesindeki her ad Pillow'un AÇMA kimliği olmalı: olmayan bir ad (ör. "MPO" — MPO'yu JPEG eklentisi açar) tanınmayan
     girdide `Image.open`dan KeyError fırlatır ve listede ondan SONRA gelen biçimler hiç denenmez (S-GI2.5 önerisinde vardı; ölçüldü:
     Pillow 12.3.0'da `formats=(…, "MPO", "TGA")` TGA'yı AÇMIYOR). MUTASYON: listeye "MPO" eklemek → KIRMIZI."""
+    from pemf_backend.api import ai_router as air
     from PIL import Image
-    from servers import ai_router as air
 
     Image.init()
     assert air._IZINLI_GORSEL_BICIMLERI and all(b in Image.OPEN for b in air._IZINLI_GORSEL_BICIMLERI), (
@@ -127,7 +128,7 @@ def test_GI2A4_izin_listesi_YALNIZ_gecerli_PIL_ACMA_kimlikleri():
 def test_KARSIT_GI2A4_PNM_dekompresyon_bombasi_cv2ye_DENETIMSIZ_gitmez(casus):
     """PBM (P4) 8000×8000 = 64 MP, ~8 MB: eskiden PIL başlığından 50 MP kapısına takılıyordu. PIL kısıtlanınca cv2'ye bırakılsaydı
     denetimsiz çözülürdü (BGR ~192 MB). MUTASYON: tanınmayan girdiyi cv2'ye bırakmak → KIRMIZI."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     pbm = b"P4\n8000 8000\n" + b"\x00" * (8000 * 8000 // 8)
     with pytest.raises(HTTPException) as ex:
@@ -138,7 +139,7 @@ def test_KARSIT_GI2A4_PNM_dekompresyon_bombasi_cv2ye_DENETIMSIZ_gitmez(casus):
 
 def test_KARSIT_GI2A4_izinli_TIFF_bombasi_50MP_kapisina_YINE_takilir(casus):
     """İzinli biçimde başlık denetimi AYNEN: 8000×8000 TIFF başlığı → ValueError (50 MP), cv2 çağrılmaz."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     tif = _pil_bayt("TIFF", boyut=(8000, 8000), kip="1", compression="group4")
     assert len(tif) < 500_000, "aparat: dosya küçük, çözünürlük dev olmalı"
@@ -149,7 +150,7 @@ def test_KARSIT_GI2A4_izinli_TIFF_bombasi_50MP_kapisina_YINE_takilir(casus):
 
 def test_KARSIT_GI2A4_izinli_baslik_ama_COZULEMEYEN_veri_eski_GECERSIZ_iletisi(casus):
     """PIL başlığı tanır (PNG) ama piksel verisi bozuk → cv2 None → eski ValueError('Geçersiz görüntü verisi…') AYNEN."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     png = bytearray(_pil_bayt("PNG"))
     idat = png.index(b"IDAT")
@@ -160,7 +161,7 @@ def test_KARSIT_GI2A4_izinli_baslik_ama_COZULEMEYEN_veri_eski_GECERSIZ_iletisi(c
 
 
 def test_GI2A4_ileti_IKI_dilde_ve_boyutu_soyler():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     tr = ceviri.t("ai.hata.gorselBicimDesteklenmiyor", dil="tr", boyut=37)
     en = ceviri.t("ai.hata.gorselBicimDesteklenmiyor", dil="en", boyut=37)

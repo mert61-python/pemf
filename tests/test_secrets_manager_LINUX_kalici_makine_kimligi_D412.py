@@ -9,7 +9,7 @@ dosyasını geri yüklemeyi söyler (`pemf_secrets.json`'u geri yüklemek ÇÖZM
 
 Y344 (sahip 27-11, istem 66 CT2 f3): Docker dağıtımı emekli — bu dosya `test_docker_KALICI_makine_kimligi_D412.py` (+ 4B-1.6
 `test_docker_KIMLIK_birimi_belgede_ve_iletide_4B16.py`) idi; giriş betiği / Dockerfile / compose / DOCKER_README kolları dosyalarla
-birlikte kaldırıldı (git geçmişinde). Kalan kollar ÜRÜN kodunu (`utils/secrets_manager.py` Linux dalı) ölçer — kimlik dosyası artık
+birlikte kaldırıldı (git geçmişinde). Kalan kollar ÜRÜN kodunu (`security/secrets_manager.py` Linux dalı) ölçer — kimlik dosyası artık
 giriş betiği yerine testin kendisi tarafından yazılır.
 """
 
@@ -25,8 +25,8 @@ import pytest
 @pytest.fixture
 def linux_sm(monkeypatch, tmp_path):
     """Linux dalındaki GERÇEK SecretsManager; makine kimliği yalnız testin verdiği yollardan okunur."""
-    from utils import file_acl
-    from utils import secrets_manager as sm
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setattr(file_acl, "lock_down_file", lambda *a, **k: True)
     monkeypatch.delenv("PEMF_SQLCIPHER_KEY", raising=False)

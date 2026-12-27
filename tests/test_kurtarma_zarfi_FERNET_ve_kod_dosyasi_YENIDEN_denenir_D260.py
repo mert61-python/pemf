@@ -31,9 +31,9 @@ from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: on
 
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
-    from servers import api_server
-    from utils import backup_recovery as br
-    from utils import secrets_manager as sm
+    from pemf_backend.api import api_server
+    from pemf_backend.maintenance import backup_recovery as br
+    from pemf_backend.security import secrets_manager as sm
 
     veri = sm._data_dir()
     hedef = tmp_path / "yedek"

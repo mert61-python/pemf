@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `utils/pdf_report_generator.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
+"""KP-3 C · `reports/pdf_report_generator.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
 
 - Biçimleyiciler: geçersiz / taşan zaman → "-", sayıya çevrilemeyen değer AYNEN (rapor hücresi boş kalmaz, PDF düşmez).
 - Veri dizini çözülemezse ev dizinindeki `.pemf_gui`a düşülür (uyarıyla); ReportLab yoksa üreteç AÇIKÇA reddeder; modül, depo kökü
@@ -22,13 +22,13 @@ import sys
 from pathlib import Path
 
 import pytest
-from utils import path_utils
-from utils import pdf_report_generator as prg
+from pemf_backend.common import path_utils
+from pemf_backend.reports import pdf_report_generator as prg
 
 from pemf_testkit import kok
 
 KOK = kok()
-MODUL = KOK / "apps/backend/utils/pdf_report_generator.py"
+MODUL = KOK / "backend/server/src/pemf_backend/reports/pdf_report_generator.py"
 
 
 class _Db:

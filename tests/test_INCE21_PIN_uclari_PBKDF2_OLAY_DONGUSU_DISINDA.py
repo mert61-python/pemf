@@ -55,8 +55,8 @@ class _SahteAuthDb:
 
 @pytest.fixture
 def o(monkeypatch):
-    import database.auth_db as adb
-    from servers import api_server
+    import pemf_backend.security.auth_db as adb
+    from pemf_backend.api import api_server
 
     sahte = _SahteAuthDb()
     monkeypatch.setattr(adb, "get_auth_db", lambda: sahte)

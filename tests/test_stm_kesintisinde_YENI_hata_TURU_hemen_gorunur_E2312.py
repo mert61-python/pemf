@@ -31,9 +31,9 @@ def ortam(monkeypatch):
     if sys.platform != "win32":
         pytest.skip("serialwin32 yalnız Windows")
     import serial
+    from pemf_backend.device import stm32_transport as st
     from serial import serialwin32
     from serial.tools import list_ports
-    from utils import stm32_transport as st
 
     saat = {"t": 1000.0}
     monkeypatch.setattr(

@@ -42,7 +42,7 @@ class _SahteIstek:
 
 @pytest.fixture
 def jeton(monkeypatch):
-    from servers import jeton as _j
+    from pemf_backend.security import jeton as _j
 
     return _j
 
@@ -146,8 +146,8 @@ def test_KRITIK_bakiye_ucu_JETON_KAPISININ_ARKASINDA_DEGIL():
 
     MUTASYON: ucu `ai_router`a taşı → KIRMIZI.
     """
-    from servers import jeton as _j
-    from servers import system_router
+    from pemf_backend.api import system_router
+    from pemf_backend.security import jeton as _j
 
     yollar = {getattr(r, "path", "") for r in system_router.router.routes}
     assert "/api/jeton/bakiye" in yollar, "bakiye ucu system_router'da DEGIL"
@@ -163,7 +163,7 @@ def test_GUVENLIK_yollari_hala_jetondan_BAGIMSIZ():
 
     ⚠️ D4.11 (B-2.14): eskiden ölü `GUVENLIK_YOLLARI` kümesinin ADLARINI sayıyordu (üretimde `izin()`e hiç gelmezdi). Artık asıl
     taşıyıcı `_islem_turu` gerçek yollarla ölçülür (tüm rotalar: test_jeton_kapisi_TUM_ROTALARDA_…_D411.py)."""
-    from servers.jeton import _islem_turu
+    from pemf_backend.security.jeton import _islem_turu
 
     for yol in ("/api/session/start", "/api/session/stop", "/api/hardware/emergency_stop"):
         assert _islem_turu(yol) is None, f"{yol} jeton kapisinda ucretli sinifa dustu"

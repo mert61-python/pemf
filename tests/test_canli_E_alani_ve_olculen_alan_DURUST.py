@@ -51,7 +51,7 @@ def _baglam(ef, model=None):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -158,9 +158,9 @@ def test_KRITIK_D176a_achieved_B_YALNIZ_alani_OLCULEN_bobinlerden(o):
 
 @pytest.fixture
 def kayit(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state
-    from servers import seans_alan_kaydi as sak
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state
+    from pemf_backend.session import seans_alan_kaydi as sak
 
     k = sak.SeansAlanKaydi()
     monkeypatch.setattr(sak, "seans_csv_dizini", lambda: (tmp_path, "test"))  # Y331: seans CSV çözücüsü

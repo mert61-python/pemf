@@ -2,13 +2,13 @@
 """GÖZETİMSİZ ENERJİLENDİRME SINIRI — ESP TARAFI (ESP bobini-8).
 
 DENETİM BULGUSU (2026-08-17). 1.9.14'te eklenen klinik kapak (`GOZETIMSIZ_VARSAYILAN_DAKIKA = 120`)
-yalnız `apps/backend/controllers/hardware_controller.py` içinde, yani **8 bobinin 5'inde** yaşıyordu. ESP dalı
+yalnız `backend/server/src/pemf_backend/device/hardware_controller.py` içinde, yani **8 bobinin 5'inde** yaşıyordu. ESP dalı
 (`/api/coil/{id}/control` ve `/api/coil/batch`) `payload.duration`'ı HAM iletiyordu.
 
 Neden bu bir kusur:
   * `duration = 0` bu projenin KENDİ protokol sözleşmesinde **"süresiz"** demektir —
     `firmware/main.c:195` (`uint32_t dur_min; /**< Süre (dakika): 0 = süresiz */`) ve
-    `apps/backend/controllers/hardware_controller.py` ("duration=0 → sinirsiz").
+    `backend/server/src/pemf_backend/device/hardware_controller.py` ("duration=0 → sinirsiz").
   * STM yolu bu nöbetçiyi bilerek 120 dakikaya çevirir; ESP yolu onu olduğu gibi iletiyordu.
   * ESP bobinlerinde sunucu tarafında hiçbir son-tarih/watchdog yok: `_coil_deadline` yalnız
     `range(1, 6)`, seans açılmadığı için `_session_duration_watchdog` kapsam dışı,
@@ -29,8 +29,8 @@ sonsuz sürmez. Reddetmek Kontrol Paneli'ni bozardı.
 import os
 
 import pytest
-from controllers.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA  # noqa: E402
 from fastapi.testclient import TestClient
+from pemf_backend.device.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA  # noqa: E402
 
 from pemf_testkit import kok
 from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
@@ -40,7 +40,7 @@ BEKLENEN_KAPAK_SN = GOZETIMSIZ_VARSAYILAN_DAKIKA * 60
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -139,9 +139,11 @@ def test_kapak_STM_ile_AYNI_KAYNAKTAN_gelir():
     """Yapısal kapı: ESP kapağı kendi sabitini TAŞIMAMALI.
 
     İki transport ayrı sabit kullanırsa klinik sınır bir gün yalnız birinde güncellenir — bu
-    bulgunun kök nedeni tam olarak buydu. `apps/backend/servers/api_server.py` kapağı
-    `controllers.hardware_controller.GOZETIMSIZ_VARSAYILAN_DAKIKA`'dan türetmelidir."""
-    kaynak = (kok() / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    bulgunun kök nedeni tam olarak buydu. `backend/server/src/pemf_backend/api/api_server.py` kapağı
+    `pemf_backend.device.hardware_controller.GOZETIMSIZ_VARSAYILAN_DAKIKA`'dan türetmelidir."""
+    kaynak = (kok() / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(
+        encoding="utf-8"
+    )
     assert "GOZETIMSIZ_VARSAYILAN_DAKIKA" in kaynak, (
         "ESP kapagi klinik sabiti TEK KAYNAKTAN okumuyor — ayri bir sayi yazilmis olabilir."
     )

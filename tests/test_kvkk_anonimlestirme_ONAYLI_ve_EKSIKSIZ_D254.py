@@ -10,7 +10,7 @@ denenir; hekim atfı KALIR.
   tedavi geçmişindeki adlar SÜRESİZ kalıyordu.
 - A-27: anonimleştirme seans satırındaki HEKİM adını (`operator_name`) da `[ANONIM]` yapıyordu — hekim atfı kalmalı (anonimleştirme
   hastayı hedefler); `patient_veteriner` (hastanın veteriner hekimi) de seans parametresinden siliniyordu.
-Kapı fonksiyon zincirine pinli (`services.kvkk_anonimlestirme.tur` → kanonik `anonymize_inactive_patients` → tedavi-DB kopyası + AI
+Kapı fonksiyon zincirine pinli (`pemf_backend.maintenance.kvkk_anonimlestirme.tur` → kanonik `anonymize_inactive_patients` → tedavi-DB kopyası + AI
 kayıtları), günlük döngünün onu çağırdığı ayrıca ölçülür. GERÇEK `PatientDatabase` + GERÇEK `TreatmentHistoryDB` (geçici dizin).
 """
 
@@ -35,8 +35,8 @@ HEKIM_EPOSTA = "dr.mehmet@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
@@ -104,7 +104,7 @@ def _onayla(o, gun=1825):
 
 def test_KRITIK_A06_ONAYSIZ_hicbir_sey_anonimlesmez_bekleyen_SAYILIR_ve_UYARILIR(o, caplog):
     """MUTASYON: onay denetimi silinir → KIRMIZI (sessiz, geri dönüşsüz anonimleştirme)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = _hasta(o)
     _gecmis(o, pid)
@@ -120,7 +120,7 @@ def test_KRITIK_A06_ONAYSIZ_hicbir_sey_anonimlesmez_bekleyen_SAYILIR_ve_UYARILIR
 
 def test_KRITIK_ONAYLI_hasta_HER_YERDEN_anonim_hekim_atfi_KALIR(o):
     """MUTASYON: AI kayıtlarının anonimleştirmesi silinir / seans `operator_name` yeniden [ANONIM] yapılır → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = _hasta(o)
     sid, aid = _gecmis(o, pid)
@@ -147,7 +147,7 @@ def test_KRITIK_ONAYLI_hasta_HER_YERDEN_anonim_hekim_atfi_KALIR(o):
 
 def test_KRITIK_B334_tedavi_DB_adimi_DUSERSE_sonraki_turda_YENIDEN_denenir(o):
     """MUTASYON: kalıcı bekleyen listesi / yeniden deneme silinir → KIRMIZI (tedavi geçmişindeki ad süresiz kalırdı)."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = _hasta(o)
     _gecmis(o, pid)
@@ -172,7 +172,7 @@ def test_KRITIK_B334_tedavi_DB_adimi_DUSERSE_sonraki_turda_YENIDEN_denenir(o):
 def test_KRITIK_A09_esik_degisince_eski_onay_GECERSIZ(o):
     """Onay onaylanan eşiğe bağlı: 730 güne verilmiş onay 1825 günlük kural için sayılmaz (ya da tersi) → yeni onay gerekir.
     MUTASYON: onay eşikten bağımsız bir bayrağa döner → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = _hasta(o)
     _onayla(o, gun=730)
@@ -181,7 +181,7 @@ def test_KRITIK_A09_esik_degisince_eski_onay_GECERSIZ(o):
 
 
 def test_KRITIK_Y125_kimliksiz_AI_kaydi_ad_TEK_hastaya_cozulurse_anonim_BELIRSIZSE_dokunulmaz(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = _hasta(o)
     _gecmis(o, pid)
@@ -201,7 +201,7 @@ def test_KRITIK_Y125_kimliksiz_AI_kaydi_ad_TEK_hastaya_cozulurse_anonim_BELIRSIZ
 
 
 def test_KARSIT_aktif_hasta_ve_kaydi_DOKUNULMAZ(o):
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     aktif = _hasta(o, ad="Tarçın Aktif", gun=10)
     _gecmis(o, aktif, ad="Tarçın Aktif")
@@ -217,7 +217,7 @@ class _TurBitti(BaseException):
 def test_KRITIK_gunluk_dongu_ONAYSIZ_anonimlestirmez(o, monkeypatch):
     """Günlük döngü artık `kvkk_anonimlestirme.tur`u çağırır: onay yokken 5 yıl inaktif hasta anonimleşmez.
     MUTASYON: döngüye eski `anonymize_inactive_patients(1825)` geri konur → KIRMIZI."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     pid = _hasta(o)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: o.tdb)
@@ -253,10 +253,10 @@ def test_KRITIK_gunluk_dongu_ONAYSIZ_anonimlestirmez(o, monkeypatch):
 
 @pytest.fixture
 def api_istemcisi(o, monkeypatch):
-    from database import patient_database as pmod
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import system_router as sr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import patient_database as pmod
 
     monkeypatch.setattr(sr, "_pii_ayar_db", lambda: o.tdb)
     monkeypatch.setattr(pmod, "get_patient_database", lambda *a, **k: o.pdb)
@@ -267,7 +267,7 @@ def api_istemcisi(o, monkeypatch):
 def test_KRITIK_API_bekleyen_sayi_gosterilir_onay_ESIK_ve_SAYIYLA_kayda_gecer(o, api_istemcisi):
     """A-06 / A-09: Ayarlar ekranı bekleyen hasta sayısını görür; onay eşik + o anki sayıyla yazılır ve denetim izine geçer.
     MUTASYON: POST onayı yazmaz / GET bekleyeni göstermez → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pid = _hasta(o)
     c = api_istemcisi

@@ -94,7 +94,7 @@ def test_KRITIK_D170_KALAN_sure_bitis_mono_ESAS_alinir(o):
 
 
 def test_planlanan_sure_doldu_OLCUTU_bekciyle_TEK():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     m = time.monotonic()
     assert api._planlanan_sure_doldu({"duration_minutes": 1, "start_mono": m - 61}) is True
@@ -120,7 +120,8 @@ def test_planlanan_sure_doldu_OLCUTU_bekciyle_TEK():
 
 
 def test_rapor_PDF_CSV_durum_metni_DURDURULDU():
-    from utils import ceviri, seans_durum
+    from pemf_backend.common import ceviri
+    from pemf_backend.session import seans_durum
 
     jeton = ceviri.istek_dili_var.set("tr")
     try:

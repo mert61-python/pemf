@@ -247,7 +247,9 @@ def test_KRITIK_denetim_DURUM_KILIDI_altinda_kilide_takilan_START_ESTOP_sonrasi_
 def test_KRITIK_YOLDAN_BAGIMSIZ_bayat_nesil_update_coil_ve_start_all_REDDEDER(o):
     """Çağrı düzeyi (yoldan bağımsız): E-stop ÖNCESİ alınan niyet, Sıfırla'dan SONRA bile kabul edilmez; taze niyet edilir."""
     m = ap.mandal_modulu()
-    assert m is not None, "nesil jetonu yok: E-stop öncesi niyeti ayırt edecek mekanizma yok (utils.estop_mandali)"
+    assert m is not None, (
+        "nesil jetonu yok: E-stop öncesi niyeti ayırt edecek mekanizma yok (pemf_backend.device.estop_mandali)"
+    )
     tok = m.nesil()
     o.api._emergency_stop_all("manual")
     ap.mandali_sifirla(o.c)
@@ -284,7 +286,7 @@ class _SahteKamera:
 @pytest.fixture
 def dongu(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop`: sahte kamera + hızlı lokalizasyon; model yüklemesi no-op."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

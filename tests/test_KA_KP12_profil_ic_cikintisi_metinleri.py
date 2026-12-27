@@ -66,7 +66,7 @@ def test_KARSIT_kontrol_sensor_konumu_zaten_CIKINTIDAN_degismez():
 
 @pytest.mark.parametrize("d", ["tr", "en"])
 def test_sunucu_kor_bolge_ipucu_ve_kapi_metni_PROFIL_der(monkeypatch, dil, d):
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     monkeypatch.setattr(h, "gorus_alani_on_cm", lambda: 4.5)
     dil(d)

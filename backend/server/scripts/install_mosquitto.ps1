@@ -24,9 +24,9 @@ $MOSQUITTO_LOG_DIR     = "$MOSQUITTO_DATA_DIR\log"
 $MOSQUITTO_PERSIST_DIR = "$MOSQUITTO_DATA_DIR\data"
 $MOSQUITTO_CERTS_DIR   = "$MOSQUITTO_DATA_DIR\certs"
 
-# Proje config dizini (depo kökü config/mosquitto; C5: betik backend/server/scripts altında)
+# Proje config dizini (C8: `backend/server/config/mosquitto`, betiğin kardeşi; pakette EXE yanı `config`)
 $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
-$PROJECT_ROOT = if ($SCRIPT_DIR -match '[\\/]backend[\\/]server[\\/]scripts$') { Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $SCRIPT_DIR)) } else { Split-Path -Parent $SCRIPT_DIR }
+$PROJECT_ROOT = if ($SCRIPT_DIR -match '[\\/]backend[\\/]server[\\/]scripts$') { Split-Path -Parent $SCRIPT_DIR } else { Split-Path -Parent $SCRIPT_DIR }
 $PROJECT_CONFIG_DIR = Join-Path $PROJECT_ROOT "config\mosquitto"
 
 Write-Host "============================================" -ForegroundColor Cyan

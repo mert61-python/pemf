@@ -53,7 +53,7 @@ GENIS = [
         r"^tools/ci/(ci_[^/]+|fark_kapsami|kapsam_tabani_kapisi|firmware_kapsam)\.py$",
         r"^tools/ci/ci_[^/]+\.json$",
         r"^tools/i18n/[^/]+\.json$",
-        r"^apps/backend/[^/]+\.py$",  # üst düzey backend modülleri (backend_service, headless_core, event_bus — her yere girer)
+        r"^backend/server/src/pemf_backend/[^/]+\.py$",  # üst düzey backend modülleri (backend_service, headless_core, event_bus — her yere girer)
     )
 ]
 #: Her hızlı kümede koşan sabit kapılar (CI sözleşmesi, i18n K-kapıları).

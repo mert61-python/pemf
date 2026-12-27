@@ -21,8 +21,8 @@ from __future__ import annotations
 import threading
 import time
 
+import pemf_backend.api.api_server as api
 import pytest
-import servers.api_server as api
 
 from pemf_testkit.topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
 

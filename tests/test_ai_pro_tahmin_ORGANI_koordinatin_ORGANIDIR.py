@@ -179,7 +179,7 @@ def test_KRITIK_DONGU_yeniden_konumla_istegi_lokalizasyon_UCARKEN_YUTULMAZ(monke
 
     Bayrak lokalizasyondan SONRA tüketilseydi istek yutulur, yeniden konum ancak periyodik aralıkta
     (`_ORGAN_LOCALIZE_INTERVAL_S`) gelirdi."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -212,7 +212,7 @@ def test_KRITIK_DONGU_yeniden_konumla_istegi_lokalizasyon_UCARKEN_YUTULMAZ(monke
 @pytest.mark.parametrize("yazici", ["organ_ucu", "kuresel"])
 def test_KRITIK_DONGU_tahmine_KOORDINATIN_organi_gider(monkeypatch, tmp_path, yazici):
     """GERÇEK `_ai_pro_loop` (sahte kamera; gerçek kamera AÇILMAZ)."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

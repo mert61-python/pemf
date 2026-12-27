@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from utils import ceviri
+from pemf_backend.common import ceviri
 
 import pemf_testkit
 
@@ -46,7 +46,7 @@ def test_bozuk_dosya_sessiz_tr(kok, icerik):
 
 
 def test_bildirim_message_her_zaman_TR_mesajlar_iki_dil(kok):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     (kok / "arayuz_dili.json").write_text('{"dil": "en"}', encoding="utf-8")
     yakalanan = []

@@ -24,7 +24,7 @@ SINIR_SN = 3.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -32,7 +32,7 @@ def o(monkeypatch, tmp_path):
     o = ap.kur(monkeypatch, tmp_path)
     o.pdb_yol = tmp_path / "patients.db"
     o.pdb = PatientDatabase(str(o.pdb_yol))
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda *a, **k: o.pdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda *a, **k: o.pdb)
     monkeypatch.setattr(o.api, "_ai_kimlik_tasindi", True)
     o.secenek = dict(ap.ISTEMCI_SECENEKLERI)
     try:

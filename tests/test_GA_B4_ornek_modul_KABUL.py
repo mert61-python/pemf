@@ -28,7 +28,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-KART = KOK / "moduller" / "ornek" / "sahte_kart.py"
+KART = KOK / "backend" / "server" / "moduller" / "ornek" / "sahte_kart.py"
 
 
 def _olcum(ad: str, deger: float) -> None:
@@ -53,7 +53,7 @@ def _kart_istemci(ad: str):
 @pytest.fixture
 def kart(monkeypatch):
     """Sahte kart AYRI süreçte; sürücü alt süreci boru adını `PEMF_ORNEK_BORU`'dan alır."""
-    from utils import gizli_surec
+    from pemf_backend.common import gizli_surec
 
     ad = f"pemf-ga-test-{os.getpid()}-{uuid.uuid4().hex[:8]}"
     p = gizli_surec.baslat(
@@ -66,7 +66,7 @@ def kart(monkeypatch):
     assert hazir.wait(30), "sahte kart açılmadı"
     monkeypatch.setenv("PEMF_ORNEK_BORU", ad)
     monkeypatch.delenv("PEMF_MODULLER_KOKU", raising=False)
-    from servers import modul_kayit
+    from pemf_backend.modules import modul_kayit
 
     monkeypatch.setattr(modul_kayit, "gorunur_mu", lambda: True)
     baglanti = _kart_istemci(ad)
@@ -83,7 +83,7 @@ def kart(monkeypatch):
 
 @pytest.fixture
 def yonetici():
-    from servers.modul_yonetici import ModulYoneticisi
+    from pemf_backend.modules.modul_yonetici import ModulYoneticisi
 
     y = ModulYoneticisi()
     yield y
@@ -138,7 +138,7 @@ def test_KRITIK_GA_B4_A2_KALP_kesilince_KART_kendisi_keser(kart, yonetici):
 
 
 def test_KRITIK_GA_B4_A3_SINIR_DISI_ayar_karta_GITMEZ(kart, yonetici):
-    from servers.modul_kayit import ModulHatasi
+    from pemf_backend.modules.modul_kayit import ModulHatasi
 
     yonetici.sec("ornek")
     for ayar, kod in (
@@ -166,7 +166,7 @@ def test_KRITIK_GA_B4_A4_EBEVEYN_gidince_bobin_DURUR(kart, yonetici):
 
 
 def test_KRITIK_GA_B4_B6_surucu_COKUNCE_sunucu_AYAKTA_kart_DURUR(kart, yonetici):
-    from servers.modul_kayit import ModulHatasi
+    from pemf_backend.modules.modul_kayit import ModulHatasi
 
     _calistir(yonetici, kart)
     yonetici._etkin[2]._p.kill()
@@ -180,9 +180,9 @@ def test_KRITIK_GA_B4_B6_surucu_COKUNCE_sunucu_AYAKTA_kart_DURUR(kart, yonetici)
 
 
 def test_KRITIK_GA_B4_B6_TAKILAN_surucu_ACIL_50ms_ve_OLDURULUR(monkeypatch):
-    from servers import modul_kayit
-    from servers.modul_kayit import ModulHatasi
-    from servers.modul_yonetici import ModulYoneticisi
+    from pemf_backend.modules import modul_kayit
+    from pemf_backend.modules.modul_kayit import ModulHatasi
+    from pemf_backend.modules.modul_yonetici import ModulYoneticisi
 
     monkeypatch.setenv("PEMF_MODULLER_KOKU", str(KOK / "tests" / "veri" / "moduller"))
     monkeypatch.setattr(modul_kayit, "gorunur_mu", lambda: True)
@@ -212,7 +212,7 @@ def test_KRITIK_GA_B4_B6_TAKILAN_surucu_ACIL_50ms_ve_OLDURULUR(monkeypatch):
 
 
 def _hata_kodu(y, ayar):
-    from servers.modul_kayit import ModulHatasi
+    from pemf_backend.modules.modul_kayit import ModulHatasi
 
     try:
         y.uygula(ayar)
@@ -222,7 +222,8 @@ def _hata_kodu(y, ayar):
 
 
 def test_KRITIK_GA_B4_E2E_HTTP_ACIL_DURDUR_modul_kartini_KESER(kart, monkeypatch):
-    from servers import api_server, modul_yonetici
+    from pemf_backend.api import api_server
+    from pemf_backend.modules import modul_yonetici
 
     from pemf_testkit.ai_pro_aparati import istemci, mandali_sifirla
 
@@ -252,12 +253,12 @@ def test_KRITIK_GA_B4_B6_ACILIS_GECIKMEZ_yonetici_ilk_kullanimda():
     """Sunucu açılışı modül taramaz / süreç açmaz: api_server içe aktarılınca yönetici YOK (taze süreçte ölçülür)."""
     kod = (
         "import sys; sys.path[:0] = [sys.argv[1], sys.argv[2]];"
-        "import servers.api_server;"
-        "from servers import modul_yonetici;"
+        "import pemf_backend.api.api_server;"
+        "from pemf_backend.modules import modul_yonetici;"
         "print('YONETICI', modul_yonetici.varsa())"
     )
     r = subprocess.run(
-        [sys.executable, "-X", "utf8", "-c", kod, str(KOK), str(KOK / "apps" / "backend")],
+        [sys.executable, "-X", "utf8", "-c", kod, str(KOK), str(KOK / "backend" / "server" / "src")],
         capture_output=True,
         text=True,
         encoding="utf-8",

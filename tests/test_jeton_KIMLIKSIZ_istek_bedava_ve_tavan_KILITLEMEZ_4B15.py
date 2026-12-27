@@ -39,7 +39,7 @@ def j(tmp_path, monkeypatch):
     veri = tmp_path / "veri"
     veri.mkdir()
     monkeypatch.setenv("PEMF_DATA_DIR", str(veri))
-    mod = importlib.import_module("servers.jeton")
+    mod = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(mod, "JETON_ENFORCED", True)
     monkeypatch.setattr(mod, "_son_uzlastirma", None, raising=False)
     yield mod
@@ -51,8 +51,8 @@ def j(tmp_path, monkeypatch):
 @pytest.fixture
 def supabase_erisilebilir(monkeypatch):
     """Supabase ERİŞİLEBİLİR: geçerli jetonla bakiye satırı 0 (ön ödemeli, hakkı bitmiş) döner. Ağ YOK (requests.post sahte)."""
+    import pemf_backend.security.secrets_manager as sm
     import requests
-    import utils.secrets_manager as sm
 
     monkeypatch.setattr(
         sm, "get_secret",

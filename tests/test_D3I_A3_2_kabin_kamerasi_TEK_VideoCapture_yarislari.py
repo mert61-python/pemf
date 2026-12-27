@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D3I-A3.2 KAPI ADAYI — kabin kamerası "tek VideoCapture / AI Pro öncelikli" sözleşmesi EŞZAMANLI çağrılarda da tutar.
 
-Modül sözleşmesi (`utils/kabin_kamerasi.py` başlığı, Y190): "`kamera_ac` (AI Pro hazırlık / seans, tek kare) açık canlı oturumu ÖNCE
+Modül sözleşmesi (`cabin/kabin_kamerasi.py` başlığı, Y190): "`kamera_ac` (AI Pro hazırlık / seans, tek kare) açık canlı oturumu ÖNCE
 kapatır — AI Pro önceliklidir, iki `VideoCapture` çakışmaz". ÖLÇÜLEN (HEAD `199f9a76`): (1) canlı başlatma kamerayı AÇARKEN gelen
 `kamera_ac` canlıyı göremez → iki `VideoCapture` aynı anda açık ve AI Pro açtıktan SONRA canlı oturum da açık kalır; (2) uç girişteki
 AI Pro meşguliyet denetimi kilit dışında → AI Pro bu arada kamerayı alırsa canlı yine açılır; (3) eşzamanlı "Fotoğraf Çek" / tarama
@@ -68,7 +68,7 @@ class _Kamera:
 @pytest.fixture
 def kk(monkeypatch):
     import cv2
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     _Kamera.sifirla()
     monkeypatch.setattr(cv2, "VideoCapture", _Kamera)
@@ -112,9 +112,9 @@ def test_KRITIK_canli_baslat_AI_Pro_mesgulu_KILIT_ALTINDA_yeniden_sorar(kk):
 
 def test_KRITIK_canli_baslat_ucu_AI_Pro_girisi_SONRASI_devralirsa_409(kk, monkeypatch):
     """Uç girişte AI Pro meşgul değil; kamera açılışı beklerken AI Pro hazırlığı başlar → canlı açılmamalı (409)."""
-    import servers.ai_router as air
-    import servers.api_server as apis
-    import servers.settings_router as sr
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    import pemf_backend.api.settings_router as sr
     from fastapi.testclient import TestClient
 
     cagri = {"n": 0}

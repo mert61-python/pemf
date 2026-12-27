@@ -3,7 +3,7 @@
 """I18N-P1 (kapanış İngilizce taraması) · SEANS MODU + HEDEF DURUMU gösterimde değer → anahtar (PDF · CSV) ve arayüz eşliği.
 
 `treatment_mode` ("Manuel" | "Otomatik" | "AI") ve `target_condition` (arayüz `AUTO_TARGETS`) DB'ye giden VERİdir ve Türkçe kalır; PDF / CSV'ye
-basılırken istek dilinde çevrilir (`utils/seans_durum.py::mod_etiketi / hedef_etiketi`). Türkçe çıktı eskisiyle BAYT BAYT aynı; bilinmeyen değer
+basılırken istek dilinde çevrilir (`session/seans_durum.py::mod_etiketi / hedef_etiketi`). Türkçe çıktı eskisiyle BAYT BAYT aynı; bilinmeyen değer
 (serbest metin, eski kayıt, `AI`, None) AYNEN. ⚠️ Beklenen metinler BURADA sabittir (üründen okunmaz).
 Arayüz karşılığı `frontend/ui/src/utils/seansDegerEtiketi.ts`: iki tablo ANAHTAR ANAHTAR ve çözülen TR / EN etiketle karşılaştırılır.
 """
@@ -37,7 +37,7 @@ MODLAR = {"Manuel": ("Manuel", "Manual"), "Otomatik": ("Otomatik", "Automatic")}
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -54,7 +54,7 @@ def _gor(cift, dil):
 
 
 def test_hedef_etiketi_TR_ham_degerin_KENDISI_EN_ingilizce(dil):
-    from utils.seans_durum import hedef_etiketi
+    from pemf_backend.session.seans_durum import hedef_etiketi
 
     assert len(HEDEFLER) == 8, "kapı küçülmesin"
     for ham, cift in HEDEFLER.items():
@@ -62,7 +62,7 @@ def test_hedef_etiketi_TR_ham_degerin_KENDISI_EN_ingilizce(dil):
 
 
 def test_mod_etiketi_TR_ham_degerin_KENDISI_EN_ingilizce_AI_aynen(dil):
-    from utils.seans_durum import mod_etiketi
+    from pemf_backend.session.seans_durum import mod_etiketi
 
     for ham, cift in MODLAR.items():
         assert mod_etiketi(ham) == _gor(cift, dil), ham
@@ -70,7 +70,7 @@ def test_mod_etiketi_TR_ham_degerin_KENDISI_EN_ingilizce_AI_aynen(dil):
 
 
 def test_bilinmeyen_serbest_metin_bos_ve_metin_olmayan_AYNEN_doner(dil):
-    from utils.seans_durum import hedef_etiketi, mod_etiketi
+    from pemf_backend.session.seans_durum import hedef_etiketi, mod_etiketi
 
     for serbest in ("Eklem", "Tümör modeli (DEMO)", "", "ödem azaltma", "Belirtilmemiş"):
         assert hedef_etiketi(serbest) == serbest
@@ -87,12 +87,12 @@ def _yaprak_degeri(katalog, anahtar):
 
 
 def test_katalog_anahtarlari_TR_ham_deger_EN_Turkce_harfsiz():
-    from utils.seans_durum import HEDEF_ETIKETLERI, MOD_ETIKETLERI
+    from pemf_backend.session.seans_durum import HEDEF_ETIKETLERI, MOD_ETIKETLERI
 
     assert set(HEDEF_ETIKETLERI) == set(HEDEFLER) and set(MOD_ETIKETLERI) == set(MODLAR)
     tr_harf = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
-    tr = json.loads((KOK / "apps/backend/i18n/tr.json").read_text(encoding="utf-8"))
-    en = json.loads((KOK / "apps/backend/i18n/en.json").read_text(encoding="utf-8"))
+    tr = json.loads((KOK / "backend/server/src/pemf_backend/i18n/tr.json").read_text(encoding="utf-8"))
+    en = json.loads((KOK / "backend/server/src/pemf_backend/i18n/en.json").read_text(encoding="utf-8"))
     for tablo in (HEDEF_ETIKETLERI, MOD_ETIKETLERI):
         for ham, anahtar in tablo.items():
             assert _yaprak_degeri(tr, anahtar) == ham, f"TR katalog değeri ham değerden FARKLI: {anahtar}"
@@ -122,7 +122,7 @@ def _arayuz_tablosu():
 
 
 def test_arayuz_ve_sunucu_tablolari_ANAHTAR_ANAHTAR_ve_TR_EN_etiketle_AYNI():
-    from utils.seans_durum import HEDEF_ETIKETLERI, MOD_ETIKETLERI
+    from pemf_backend.session.seans_durum import HEDEF_ETIKETLERI, MOD_ETIKETLERI
 
     ui = _arayuz_tablosu()
     katalog = {
@@ -130,7 +130,9 @@ def test_arayuz_ve_sunucu_tablolari_ANAHTAR_ANAHTAR_ve_TR_EN_etiketle_AYNI():
         for dil in ("tr", "en")
     }
     sunucu = {
-        dil: dict(_duz(json.loads((KOK / f"apps/backend/i18n/{dil}.json").read_text(encoding="utf-8"))))
+        dil: dict(
+            _duz(json.loads((KOK / f"backend/server/src/pemf_backend/i18n/{dil}.json").read_text(encoding="utf-8")))
+        )
         for dil in ("tr", "en")
     }
     for ad, tablo in (("hedefEtiketi", HEDEF_ETIKETLERI), ("modEtiketi", MOD_ETIKETLERI)):
@@ -155,9 +157,9 @@ fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok -> PDF metni çıkarı
 
 
 def _pdf_metni(tmp_path, dil_kodu):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils import ceviri
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.common import ceviri
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     kok = tmp_path / f"pdf_{dil_kodu}"
     kok.mkdir(parents=True, exist_ok=True)
@@ -199,11 +201,11 @@ def test_PDF_TR_eski_degerlerle_AYNI_EN_ingilizce_ham_Turkce_deger_KALMADI(tmp_p
 
 @pytest.fixture
 def uc(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -245,9 +247,9 @@ def test_CSV_TR_eski_degerlerle_AYNI_EN_ingilizce_serbest_metin_ve_AI_aynen(uc):
 
 
 def test_PDF_ve_CSV_ham_seans_degerini_BASMAZ_gosterim_islevinden_gecer():
-    pdf = (KOK / "apps/backend/utils/pdf_report_generator.py").read_text(encoding="utf-8")
+    pdf = (KOK / "backend/server/src/pemf_backend/reports/pdf_report_generator.py").read_text(encoding="utf-8")
     assert pdf.count("mod_etiketi(") >= 3 and pdf.count("hedef_etiketi(") >= 2
     assert 'ceviri.t("pdf.seans.modu", mode=mod_etiketi(mode))' in pdf
-    hr = (KOK / "apps/backend/servers/history_router.py").read_text(encoding="utf-8")
+    hr = (KOK / "backend/server/src/pemf_backend/api/history_router.py").read_text(encoding="utf-8")
     assert '_csv_safe(hedef_etiketi(s.get("target_condition", "")))' in hr
     assert '_csv_safe(mod_etiketi(s.get("treatment_mode", "")))' in hr

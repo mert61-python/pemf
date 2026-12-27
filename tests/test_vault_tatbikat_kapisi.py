@@ -118,7 +118,7 @@ _YEREL_BASANLAR = {"cgitb"}
 #: Izinli akislarin dayandigi adlar — golgelenirse (`len = print`) izin listesi kor olur.
 _GOLGELENEMEZ = {"len", "open_encrypted_conn", "_istek", "print"}
 #: Korunan bir adi BAGLAYABILEN tek import (modul + ad birebir); baska kaynaktan baglamak golgelemedir.
-_KANONIK_IMPORT = {"open_encrypted_conn": ("database.sqlcipher_util", "open_encrypted_conn")}
+_KANONIK_IMPORT = {"open_encrypted_conn": ("pemf_backend.database.sqlcipher_util", "open_encrypted_conn")}
 #: Siri URETEN cagrilar ve TEK izinli baglamlari (atama hedef adlari) — D0Ö.18 ek-2 (tur 5, ORTA).
 #: ⚠️ D2.E05 · Y86 (sahip karari): `t` artik KURTARMA token'idir — tek kaynagi `_kurtarma_tokeni()`; kok token
 #: (`_kok_token`) tatbikatta YASAK kaynaktir (felakette elde olacak olan kurtarma token'i sinanmali).
@@ -447,7 +447,7 @@ def test_KAPI_TARAYICISI_gercek_gecisleri_GORUYOR():
 #: Oz-denetimin sentetik tatbikati: GERCEK tatbikatin sir akisinin iskeleti (izinli kullanimlar).
 _TABAN = (
     "def tatbikat():\n"
-    "    from database.sqlcipher_util import open_encrypted_conn\n"
+    "    from pemf_backend.database.sqlcipher_util import open_encrypted_conn\n"
     "    t = _kurtarma_tokeni()\n"
     "    kod, d = _istek('/v1/x', token=t)\n"
     "    if kod != 200:\n"

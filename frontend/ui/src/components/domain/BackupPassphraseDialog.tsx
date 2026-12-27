@@ -9,7 +9,7 @@
  *     TÜM hasta geçmişini taşır ve kopyası off-site'a gider, oradaki tek koruma paroladır.
  *   • `window.prompt` parolayı DÜZ METİN gösterir ve mobil/native'de hiç çalışmaz.
  *
- * Kural `MIN_PAROLA`da tek yerde; backend AYNI kuralı `utils/data_export.parola_gecerli_mi`
+ * Kural `MIN_PAROLA`da tek yerde; backend AYNI kuralı `maintenance/data_export.parola_gecerli_mi`
  * ile ayrıca uygular (istemci kontrolü kolaylıktır, kapı sunucudadır).
  */
 import { useEffect, useState } from "react";
@@ -21,7 +21,7 @@ import { Card } from "@/components/ui/Card";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
-/** Backend `utils/data_export.MIN_PAROLA` ile AYNI olmalı. */
+/** Backend `maintenance/data_export.MIN_PAROLA` ile AYNI olmalı. */
 export const MIN_PAROLA = 12;
 
 export type ParolaKipi = "olustur" | "gir";

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · `utils/stm32_uart.py` · sözleşmeler: ST-Link sanal COM portu adaylarda ÖNCE (backend `stm32_transport` ile aynı öncelik), açık
+"""KP-1 · `device/stm32_uart.py` · sözleşmeler: ST-Link sanal COM portu adaylarda ÖNCE (backend `stm32_transport` ile aynı öncelik), açık
 port isteği aynen · pyserial yoksa port listesi boş (çağıran karar verir) · açılış banner'ı dinlenirken boş / gürültü satırları atlanır,
 ilgi satırları toplanır, banner gelince kanal sayısıyla HEMEN döner, gelmezse süre dolunca None · kart doğrulaması boş okuma ve boşluk
 satırını banner saymaz, banner'dan sonra doğrulama yoklamasına geçer.
@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import pytest
 import serial
 import serial.tools.list_ports as lp
-from utils import stm32_uart as su
+from pemf_backend.device import stm32_uart as su
 
 from pemf_testkit.ortak.Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart
 

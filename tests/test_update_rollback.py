@@ -9,7 +9,7 @@ from pemf_testkit import kok
 
 @pytest.fixture
 def um(monkeypatch):
-    import servers.update_manager as m
+    import pemf_backend.update.update_manager as m
 
     m._status.clear()
     # 2026-08-09 denetimi (Tier 3, "tek güncelleme kanalı"): eski Inno/exe kanalı artık
@@ -67,7 +67,7 @@ def test_status_exposes_previous_stable(um):
 
 
 def test_rollback_endpoint_registered():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     paths = [r.path for r in api_server.app.routes if hasattr(r, "path")]
     assert "/api/update/rollback" in paths
@@ -85,7 +85,7 @@ def test_installer_temp_path_is_private_and_unpredictable():
     import tempfile
     from pathlib import Path
 
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     # NOT: _private_temp_path GERÇEK bir mkdtemp dizini yaratır. Bu test onu temizlemiyordu →
     # her koşuda %TEMP%'e 2 yetim `pemf_upd_*` dizini bırakıyordu (mutasyon testi takımı
@@ -177,7 +177,7 @@ import pytest
     ],
 )
 def test_nokta_segmentli_url_repo_pinini_atlatamaz(url):
-    from servers.update_manager import _validate_installer_url
+    from pemf_backend.update.update_manager import _validate_installer_url
 
     ok, msg = _validate_installer_url(url)
     assert not ok, f"PIN ATLATILDI — indirme saldirganin deposuna gider: {url}"
@@ -191,7 +191,7 @@ def test_nokta_segmentli_url_repo_pinini_atlatamaz(url):
     ],
 )
 def test_mesru_guncelleme_urlleri_hala_kabul_ediliyor(url):
-    from servers.update_manager import _validate_installer_url
+    from pemf_backend.update.update_manager import _validate_installer_url
 
     ok, msg = _validate_installer_url(url)
     assert ok, f"mesru URL reddedildi ({msg}): {url}"
@@ -227,7 +227,7 @@ def test_rust_ve_python_pin_ikizleri_ayni_yazimlari_reddediyor():
 def _guard_ayarla(active: bool, yas_sn: float | None):
     import time as _t
 
-    from servers import update_manager as um
+    from pemf_backend.update import update_manager as um
 
     um._applying = active
     um._applying_since = None if yas_sn is None else (_t.monotonic() - yas_sn)

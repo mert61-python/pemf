@@ -28,7 +28,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 GIRISLER = {
-    "backend": KOK / "apps" / "backend" / "backend_service.py",
+    "backend": KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py",
     "ai_service": KOK / "ai_service" / "app.py",
     "ai_hub": KOK / "ai_hub" / "__init__.py",
 }
@@ -77,9 +77,9 @@ def _kanca(olay, arg):
             _kaydet("connect", arg[1][0])
 sys.addaudithook(_kanca)
 
-sys.path[:0] = [os.path.join(KOK, "apps", "backend"), KOK, os.path.join(KOK, "ai_service")]
+sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), KOK, os.path.join(KOK, "ai_service")]
 if GIRIS == "backend":
-    import backend_service  # noqa: F401  GERÇEK giriş noktası — modül düzeyindeki kilitler burada koşar
+    import pemf_backend.backend_service as backend_service  # noqa: F401  GERÇEK giriş noktası — modül düzeyindeki kilitler burada koşar
 elif GIRIS == "ai_service":
     import app  # noqa: F401
 else:
@@ -147,7 +147,7 @@ def test_KRITIK_18K_K3_AI_ice_aktarma_ve_analiz_boyunca_DIS_AG_DNS_denemesi_YOK(
 
 def test_18K_K3_kilit_ultralytics_ve_albumentationsi_TANINAN_degerle_kapatir(monkeypatch):
     """ultralytics YALNIZ "true" dizgesini tanır (`str(os.getenv("YOLO_OFFLINE","")).lower() == "true"`); albumentations "1" / "true"."""
-    from utils.runtime_guards import dis_ag_cagrilarini_kapat
+    from pemf_backend.common.runtime_guards import dis_ag_cagrilarini_kapat
 
     monkeypatch.setenv("YOLO_OFFLINE", "false")
     monkeypatch.setenv("NO_ALBUMENTATIONS_UPDATE", "0")

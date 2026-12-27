@@ -2,7 +2,7 @@
 /**
  * GA (istem 53) A3 — CANLI 3B ALAN HARİTASI: sunucunun `alan_haritasi` iletisini (sürüm 1) çözen SAF yardımcılar.
  * ==============================================================================================================
- * Sunucu (`servers/canli_alan_hesapci.py`) kabin cam içini 20 mm ızgarayla örnekler: tepe |B| (mT) değerleri 8 bit (0..254 × ölçek),
+ * Sunucu (`field/canli_alan_hesapci.py`) kabin cam içini 20 mm ızgarayla örnekler: tepe |B| (mT) değerleri 8 bit (0..254 × ölçek),
  * 255 = alan tablosunun DIŞI (gösterilmez), C sırası x → y → z. Çerçeve "kabin" (backend): orijin cam içi merkez, +X önden bakanın
  * SOLU, +Y yukarı, +Z ARKAYA. En alt katman taban camının 5 mm üstü (plaka sıvı ortası).
  *

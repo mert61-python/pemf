@@ -26,7 +26,7 @@ KOK = str(kok())
 
 def _gercek_plan(tmp_path, monkeypatch):
     """ODAK alan kalibrasyonu (depodaki r1d v13) + çift yönlü kip — `_odak_predict` GERÇEK plan + model."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     d = tmp_path / "kabin_kalibrasyonu"
     d.mkdir()
@@ -78,7 +78,7 @@ def test_KRITIK_dogrulanmis_C3suz_kare_de_referans_OLMAZ_C3_gelince_kurulur_ve_C
 
 
 def test_KRITIK_etiket_BUYUK_kucuk_ve_bosluk_farki_kuyuyu_GORULMEDI_saymaz():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     s = T._saglayici([])
     hedef.odak_ayarla(s, {"doz_mT": 0.3, "kip": "KUYUCUK"}, "Kuyu c3 ")
@@ -87,7 +87,7 @@ def test_KRITIK_etiket_BUYUK_kucuk_ve_bosluk_farki_kuyuyu_GORULMEDI_saymaz():
 
 
 def test_KARSIT_TUM_PETRI_ve_hedefsiz_ayar_ILK_oturan_kare_REFERANS_AYNEN():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     for kip, etiket in (("TUM_PETRI", "Kuyu C3"), ("KUYUCUK", "")):
         s = T._saglayici([(T._c3siz(), [], T._plaus(True, 20))])

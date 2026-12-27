@@ -44,7 +44,7 @@ ONAY = "DELETE_SELECTED"
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -53,9 +53,9 @@ def istemci():
 @pytest.fixture
 def gecmis(tmp_path):
     """İçinde 4 seans (her biri bobin-çalışmalı) olan izole geçmiş DB'si."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "toplu_gecmis"
     kok.mkdir(parents=True, exist_ok=True)
@@ -158,7 +158,7 @@ def test_KRITIK_UST_SINIR_uygulanir(istemci, gecmis):
 
     MUTASYON: `if len(kimlikler) > self.TOPLU_SILME_AZAMI` kapısını sil → KIRMIZI.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db, kimlikler = gecmis
     fazla = list(range(1, TreatmentHistoryDB.TOPLU_SILME_AZAMI + 2))
@@ -188,7 +188,7 @@ def test_KRITIK_ATOMIK_yarim_silme_yok(gecmis):
 @pytest.fixture
 def hastalar(tmp_path, monkeypatch):
     """İzole hasta DB'si + 3 kayıt."""
-    from database import patient_database as pdb
+    from pemf_backend.database import patient_database as pdb
 
     # ⚠️ `PatientDatabase` DİZİN değil DOSYA yolu bekler (`db_file`); dizin verilince
     # sqlite "unable to open database file" der.
@@ -197,7 +197,7 @@ def hastalar(tmp_path, monkeypatch):
     monkeypatch.setattr(pdb, "_patient_db_instance", None, raising=False)
     db = pdb.PatientDatabase(str(kok / "patients.db"))
     monkeypatch.setattr(pdb, "get_patient_database", lambda *a, **k: db)
-    import servers.patient_router as pr
+    import pemf_backend.api.patient_router as pr
 
     monkeypatch.setattr(pr, "get_patient_database", lambda *a, **k: db)
     # ⚠️ KİMLİĞİ `add_patient`in DÖNDÜRDÜĞÜ değerden al: bu fonksiyon sözlükteki `id`yi

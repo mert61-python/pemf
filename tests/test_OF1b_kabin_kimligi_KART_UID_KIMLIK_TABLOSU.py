@@ -51,7 +51,7 @@ def _kahin(kal_sn, kal_uid, bag_sn, bag_uid) -> str:
 
 
 def _pk():
-    from servers import kabin_kalibrasyon_paketi
+    from pemf_backend.cabin import kabin_kalibrasyon_paketi
 
     return kabin_kalibrasyon_paketi
 
@@ -64,9 +64,9 @@ class _Port:
 @pytest.fixture
 def kart(monkeypatch, tmp_path):
     """Bağlı kart: GERÇEK çekirdek (satır işleyici + bağlantı durumu) + sahte USB numaralandırması (EN ALT kat)."""
-    from headless_core import SeriBaglantiDurumu
+    from pemf_backend.api import api_server
+    from pemf_backend.headless_core import SeriBaglantiDurumu
     from serial.tools import list_ports
-    from servers import api_server
 
     from pemf_testkit.ortak import KP_headless_core_satir_ve_yasam_dongusu as kp
 
@@ -103,7 +103,7 @@ def _yan_dosya(kok, kart_kimligi, onaylar=()):
 
 # ── ayrıştırıcı ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_banner_ve_kimlik_yanitindan_kart_uid_AYRISTIRILIR_v2_6_ve_bozukta_YOK():
-    from utils.stm32_kimlik import banner_ayristir, kimlik_yaniti_ayristir
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, kimlik_yaniti_ayristir
 
     assert getattr(banner_ayristir(B27.format(UID0)), "kart_uid", None) == UID0
     assert getattr(kimlik_yaniti_ayristir(ID27.format(UID1)), "kart_uid", None) == UID1
@@ -239,8 +239,8 @@ def test_disa_aktarma_kunyesi_dogrulanmis_ayni_kartta_IKI_ANAHTAR(kart, monkeypa
 # ── ACİL DURDUR kimliğe SORMAZ ───────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_ACIL_DURDUR_kimlik_FARKLI_ve_engel_VARKEN_kimlige_HIC_sormaz(kart, monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as apis
-    from utils import kabin_kimligi as kk
+    from pemf_backend.api import api_server as apis
+    from pemf_backend.cabin import kabin_kimligi as kk
 
     pk = _pk()
     _yan_dosya(kart.kok, YENI_IKILI)
@@ -263,7 +263,7 @@ def test_KRITIK_ACIL_DURDUR_kimlik_FARKLI_ve_engel_VARKEN_kimlige_HIC_sormaz(kar
 
 # ── saf kollar: biçim doğrulaması · tanınmayan tür · önbellek anahtarı · sağlayıcı hatası ─────────────────────────────
 def test_kimlik_BICIM_dogrulamasi_ve_TANINMAYAN_tur_KK1_kurali():
-    from utils import kabin_kimligi as kk
+    from pemf_backend.cabin import kabin_kimligi as kk
 
     assert (
         kk.uid_normal(f" {UID0.lower()} ") == UID0 and kk.uid_normal(UID0[:-1]) is None and kk.uid_normal(None) is None
@@ -289,7 +289,7 @@ def test_kimlik_BICIM_dogrulamasi_ve_TANINMAYAN_tur_KK1_kurali():
 
 
 def test_kart_kimligi_UID_varken_SN_YOKSA_uzak_kopru_ve_numaralandirma_hatasi():
-    from utils import kabin_kimligi as kk
+    from pemf_backend.cabin import kabin_kimligi as kk
 
     def patlar():
         raise OSError("SetupAPI")
@@ -312,7 +312,7 @@ def test_kart_kimligi_UID_varken_SN_YOKSA_uzak_kopru_ve_numaralandirma_hatasi():
 
 
 def test_bagli_kart_kimligi_ONBELLEK_anahtari_PORT_ve_UID_saglayici_hatasi(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     pk = _pk()
     pk._kimlik_onbellek.clear()

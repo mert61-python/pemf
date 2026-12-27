@@ -19,7 +19,7 @@ KOK = kok()
 
 
 def _dilde(dil):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     return jeton
@@ -27,7 +27,7 @@ def _dilde(dil):
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = _dilde(request.param)
     try:
@@ -41,7 +41,7 @@ def _t(tr, en, dil):
 
 
 def test_silme_ve_kimlik_istemleri_iki_dilde(dil):
-    from servers import auth, silme_yetkisi
+    from pemf_backend.security import auth, silme_yetkisi
 
     assert silme_yetkisi.kimliksiz_detay() == _t(
         "Operatör seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
@@ -72,7 +72,7 @@ def test_silme_ve_kimlik_istemleri_iki_dilde(dil):
 
 
 def test_jeton_retleri_seans_ve_acil_durdurma_guvencesini_iki_dilde_soyler(dil):
-    from servers import jeton
+    from pemf_backend.security import jeton
 
     for metin in (jeton._yetersiz_mesaj(), jeton._kimlik_gerekli_mesaj(), jeton._cevrimdisi_mesaj()):
         if dil == "tr":
@@ -84,7 +84,7 @@ def test_jeton_retleri_seans_ve_acil_durdurma_guvencesini_iki_dilde_soyler(dil):
 
 
 def test_gecmis_ve_sistem_iletileri_iki_dilde(dil):
-    from servers import history_router, system_router
+    from pemf_backend.api import history_router, system_router
 
     assert history_router._suruyor_detay() == _t(
         "Seans sürüyor — süren tedavinin kaydı silinemez; önce seansı durdurun.",
@@ -104,8 +104,8 @@ def test_gecmis_ve_sistem_iletileri_iki_dilde(dil):
 
 
 def test_auth_router_json_govdeleri_TR_bayt_bayt_ayni_EN_ingilizce(dil):
-    from servers import auth_router
-    from utils import ceviri
+    from pemf_backend.api import auth_router
+    from pemf_backend.common import ceviri
 
     g = auth_router._json_govde(ceviri.t("oturum.hata.tokenYerel"))
     k = auth_router._json_govde(ceviri.t("oturum.hata.cokFazlaBasarisiz"), "error", ok=False)
@@ -120,7 +120,7 @@ def test_auth_router_json_govdeleri_TR_bayt_bayt_ayni_EN_ingilizce(dil):
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -128,9 +128,9 @@ def istemci():
 
 @pytest.fixture
 def dolu_db(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "i18n_gecmisi"
     kok.mkdir(parents=True, exist_ok=True)

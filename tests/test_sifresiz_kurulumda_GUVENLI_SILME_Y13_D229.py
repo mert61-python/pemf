@@ -30,7 +30,7 @@ def _baytlar(yol) -> bytes:
 
 @pytest.fixture
 def tdb(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     db = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -43,7 +43,7 @@ def tdb(tmp_path, monkeypatch):
 
 @pytest.fixture
 def pdb(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     db = PatientDatabase(str(tmp_path / "patients.db"))

@@ -30,8 +30,8 @@ import json
 from pathlib import Path
 
 import pytest
-from utils import path_utils  # noqa: E402
-from utils import secrets_manager as sm  # noqa: E402
+from pemf_backend.common import path_utils  # noqa: E402
+from pemf_backend.security import secrets_manager as sm  # noqa: E402
 
 COZULEMEZ_DPAPI = sm._DPAPI_PREFIX + base64.b64encode(b"baska-makinenin-blobu").decode("ascii")
 COZULEMEZ_MKEY = sm._MKEY_PREFIX + base64.b64encode(b"baska-makinenin-fernet").decode("ascii")
@@ -144,7 +144,7 @@ def test_KRITIK_goc_listesi_URETIM_adini_kullanir():
     """Göç listesi üretimdeki gerçek dosya adını aramalı; aksi hâlde hasta kayıtları HİÇ taşınmaz."""
     import inspect
 
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     varsayilan = inspect.signature(PatientDatabase.__init__).parameters["db_file"].default
     assert varsayilan == "patients.db", "uretim adi degismis — goc listesi de guncellenmeli"

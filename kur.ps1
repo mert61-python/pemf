@@ -18,7 +18,7 @@
         4 npm ci: frontend\ui (--legacy-peer-deps) · frontend\web · frontend\dema-simulator (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
         6 Modeller: -ModelKaynagi <dizin> (assets\models\ai_models kopyası) ya da internetle tools\release\restore_assets.ps1
-        7 git: pre-commit kancası · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · bin\nssm
+        7 git: pre-commit kancası · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · backend\server\bin\nssm
         8 Doğrulama tablosu: Python sürümü · pip check · kilit ↔ kurulu (eksik / sürüm farkı KIRMIZI) · kilit kuralları · npm · cargo ·
           model SHA · Cython başlıkları
   Sırlar (secrets_backup.py restore, gh auth login, imza anahtarı) tasarım gereği makineye özel — elle (docs\TEMIZ-MAKINE.md).
@@ -367,8 +367,8 @@ function Dogrula {
     else { Satir 'model SHA' 'KIRMIZI' (Son $m.Metin 2) }
     $taban = if ($env:PEMF_I18N_TABAN) { $env:PEMF_I18N_TABAN } else { Join-Path $Kok 'DENETIM\I18N\taban-tr-metinler.json' }
     if (Test-Path $taban) { Satir 'i18n TR tabanı' 'TAMAM' $taban } else { Satir 'i18n TR tabanı' 'UYARI' "yok ($taban) — K-2 TR gerilemesi kapısı bu makinede koşmaz (yayın / denetim makinesinde ŞART). EYLEM: PEMF_I18N_TABAN" }
-    $nssm = Join-Path $Depo 'bin\nssm\nssm.exe'
-    if (Test-Path $nssm) { Satir 'bin\nssm' 'TAMAM' 'var' } else { Satir 'bin\nssm' 'UYARI' 'yok — yalnız Windows hizmeti kurulumu / derlemesi için. EYLEM: nssm 2.24 win64 nssm.exe → bin\nssm\' }
+    $nssm = Join-Path $Depo 'backend\server\bin\nssm\nssm.exe'
+    if (Test-Path $nssm) { Satir 'backend\server\bin\nssm' 'TAMAM' 'var' } else { Satir 'backend\server\bin\nssm' 'UYARI' 'yok — yalnız Windows hizmeti kurulumu / derlemesi için. EYLEM: nssm 2.24 win64 nssm.exe → backend\server\bin\nssm\' }
 }
 
 # ---------------------------------------------------------------- akış

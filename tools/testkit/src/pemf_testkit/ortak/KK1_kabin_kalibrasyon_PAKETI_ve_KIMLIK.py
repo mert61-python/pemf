@@ -22,7 +22,7 @@ KART_A = {"tur": "stlink-sn", "deger": "066DFF565251887067064422", "vidpid": "04
 
 
 def _pk():
-    from servers import kabin_kalibrasyon_paketi
+    from pemf_backend.cabin import kabin_kalibrasyon_paketi
 
     return kabin_kalibrasyon_paketi
 

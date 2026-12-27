@@ -18,7 +18,7 @@ import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from fastapi import HTTPException
-from servers import jeton
+from pemf_backend.security import jeton
 
 from pemf_testkit.jwt_test_anahtari import TEST_JWKS, TEST_KID, b64u, ec_jwk, es256_imzala, imzali_jwt
 
@@ -222,7 +222,7 @@ def test_JWKS_tasimasi_proje_adresinden_GET_eder_yapilandirma_yoksa_raise(monkey
 
 
 def test_proje_kok_kasadan_okunur_sondaki_bolu_atilir(monkeypatch):
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setattr(
         sm, "get_secret", lambda ad, *a, **k: "https://proje.supabase.test/" if ad == "supabase_url" else None
@@ -284,7 +284,7 @@ def test_KARSIT_imzasi_dogrulanan_kimlik_karar_alir_ve_yolda_kalan_odeme_KENDI_a
 
 
 def test_ileti_TR_ve_EN_eylem_soyler_seans_ve_acil_durdurma_etkilenmez():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     tr = json.loads((jeton.Path(ceviri.__file__).resolve().parents[1] / "i18n" / "tr.json").read_text(encoding="utf-8"))
     en = json.loads((jeton.Path(ceviri.__file__).resolve().parents[1] / "i18n" / "en.json").read_text(encoding="utf-8"))

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `utils/mqtt_kimlik.py` + `utils/model_downloader.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
+"""KP-3 C · `network/mqtt_kimlik.py` + `ai/model_downloader.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
 
 - MQTT kimlik deposu: boş parolalı depo OKUNAMAZ sayılır (uyarı, None — boş parolayla broker kurulmaz).
 - Anonim broker sondası: bağlantı reddedilirse "ölçülemedi" (None); CONNACK kabulünden sonra DISCONNECT gönderilemese de "anonim" (True).
@@ -26,8 +26,8 @@ import sys
 import types
 
 import pytest
-from utils import model_downloader as md
-from utils import mqtt_kimlik as mk
+from pemf_backend.ai import model_downloader as md
+from pemf_backend.network import mqtt_kimlik as mk
 
 from pemf_testkit import kok
 
@@ -121,7 +121,9 @@ def test_cli_hazirlama_hatasi_cikis_2_ve_dogrudan_kosu(monkeypatch, tmp_path, ca
     assert mk.main(["hazirla", "--broker-dizini", str(tmp_path)]) == 2
     assert "HATA: kimlik deposu bozuk" in capsys.readouterr().out
     monkeypatch.setattr(sys, "argv", ["mqtt_kimlik", "durum", "--broker-dizini", str(tmp_path)])
-    spec = importlib.util.spec_from_file_location("__main__", KOK / "apps/backend/utils/mqtt_kimlik.py")
+    spec = importlib.util.spec_from_file_location(
+        "__main__", KOK / "backend/server/src/pemf_backend/network/mqtt_kimlik.py"
+    )
     kopya = importlib.util.module_from_spec(spec)
     with pytest.raises(SystemExit) as e:
         spec.loader.exec_module(kopya)

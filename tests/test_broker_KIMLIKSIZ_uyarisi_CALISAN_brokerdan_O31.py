@@ -8,7 +8,7 @@ bağlıdır.
 (3) tersine, hazırlanmamış sistemde broker kimlik istiyorsa (ör. kendi yapılandırmasıyla servis) "anonim" uyarısı YANLIŞ
 — asıl sorun backend'in broker'a BAĞLANAMAMASI (ESP STOP yolu).
 
-KAPI: GERÇEK `_start_mqtt_for_api` (paho istemcisi bağlanmayan sahte; ESP etkin) + GERÇEK `utils.mqtt_kimlik` sondası →
+KAPI: GERÇEK `_start_mqtt_for_api` (paho istemcisi bağlanmayan sahte; ESP etkin) + GERÇEK `pemf_backend.network.mqtt_kimlik` sondası →
 loopback rastgele portta SAHTE broker (CONNECT'i okur, CONNACK döner). Kimlik İZOLE makine deposunda hazırlanır.
 """
 
@@ -34,8 +34,9 @@ class _SahteIstemci:
 @pytest.fixture
 def kos(monkeypatch, tmp_path, caplog):
     import paho.mqtt.client as paho
-    from servers import api_server, live_state
-    from utils import mqtt_kimlik
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
+    from pemf_backend.network import mqtt_kimlik
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     mqtt_kimlik._onbellek.clear()
@@ -98,7 +99,7 @@ def test_KRITIK_H82_hazirlanmamis_ama_OPERATOR_kimligi_VARSA_baglanamaz_DENMEZ(k
     """H-8.2 (1-H incelemesi): backend'in kimliği `_mqtt_credentials` önceliğiyle seçilir — A-04 kimliği hazırlanmamışsa
     operatörün `mqtt_user/mqtt_pass` sırrı. Sonda yalnız broker'ın KİMLİK İSTEDİĞİNİ ölçer; operatör kimliği varken
     "backend broker'a BAGLANAMAZ (ESP STOP yolu kapalı)" demek ölçülmemiş bir sonucu ölçülmüş gibi söylemektir."""
-    from utils import secrets_manager
+    from pemf_backend.security import secrets_manager
 
     monkeypatch.setattr(
         secrets_manager, "get_secret", lambda ad, *a, **k: {"mqtt_user": "operator", "mqtt_pass": "x1"}.get(ad)

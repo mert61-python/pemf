@@ -40,7 +40,7 @@ KOK = kok()
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # D3.05 (B-2.13): `kaydet=1` YALNIZ cihazın kendi ekranından (127.0.0.1) masaüstüne yazar — bu dosya o yolu sınar.
     with TestClient(api_server.app, client=("127.0.0.1", 51305)) as c:
@@ -57,9 +57,9 @@ def bos_db(tmp_path):
     (ölçüldü: veri ekleyen kapı eklendiğinde boş-DB kapısı kırmızıya döndü).
     Bağımlılık ezmesiyle her iki kapı da sıradan bağımsız olur.
     """
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
-    from servers.history_router import get_db
+    from pemf_backend.api import api_server
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "bos_gecmis"
     kok.mkdir(parents=True, exist_ok=True)
@@ -72,7 +72,7 @@ def bos_db(tmp_path):
 @pytest.fixture
 def raporlar():
     """conftest'in izole ettiği sahte masaüstü — üretimle AYNI çözücüden okunur."""
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     dizin, _ = sak.raporlar_dizini()  # Y342: İndir artık `PEMF Vet/Raporlar`a (conftest sahtesi)
     return Path(dizin)
@@ -129,7 +129,7 @@ def test_KRITIK_gecici_PII_pdf_SILINIR(istemci):
 
     MUTASYON: `finally: _safe_unlink(pdf_path)` satırını sil → KIRMIZI.
     """
-    from servers import history_router
+    from pemf_backend.api import history_router
 
     g = istemci.get("/api/history/export_pdf?session_ids=1&kaydet=1").json()
     assert g["status"] == "success"
@@ -169,7 +169,7 @@ def test_KRITIK_VERI_VARKEN_csv_diske_YAZILIR(istemci, raporlar):
     MUTASYON: `if kaydet: return _diske_kaydet(csv_bytes, "PEMF_Gecmis.csv")` satırını
     sil → KIRMIZI.
     """
-    from servers.history_router import get_db
+    from pemf_backend.api.history_router import get_db
 
     db = get_db()
     sid = db.start_session(
@@ -195,7 +195,7 @@ def test_KRITIK_VERI_VARKEN_csv_diske_YAZILIR(istemci, raporlar):
 
 def test_veri_varken_kaydet_YOKKEN_hala_CSV_akisi_doner(istemci):
     """Karşıt kanıt: veri varken de eski akış indirmesi bozulmadı."""
-    from servers.history_router import get_db
+    from pemf_backend.api.history_router import get_db
 
     get_db().start_session(treatment_mode="Manuel", patient_name="AkisTesti")
     y = istemci.get("/api/history/export_csv")

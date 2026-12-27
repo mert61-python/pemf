@@ -64,7 +64,7 @@ def test_KARSIT_GBB2_arayuz_cipleri_AYNEN(hedef, duty, tmp_path):
 
 def test_KRITIK_GBB2_auto_preset_UCU_akut_agri_yuzde_50(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api.state, "core", types.SimpleNamespace())
     r = TestClient(api.app).post("/api/hardware/auto_preset", json={"target_condition": "Akut Ağrı"})

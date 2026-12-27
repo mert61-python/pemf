@@ -38,7 +38,7 @@ def _sonuc(warnings=()):
 
 
 def _saglayici(kareler, warnings=()):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     sira = list(kareler)
 
@@ -96,8 +96,8 @@ def test_KRITIK_T15_plaka_DOGRULANMAYAN_karede_hocanin_CIZIMI_gonderilmez_dogrul
 
 
 def test_KRITIK_T14_bos_kabinde_FIZIKSEL_kamera_nedeni_yerine_PLAKA_YOK_ve_ham_kare():
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     s = _saglayici([[]], warnings=("kamera_oynamis: sabit sahne kalibrasyon karesiyle eslesmedi (az_eslesme)",))
     r = s.localize(KARE, 0)
@@ -129,8 +129,8 @@ def test_KARSIT_T14_plaka_VARKEN_fiziksel_neden_AYNEN():
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_T12_serit_SAPMA_ve_GORULEN_kuyu_sayisini_SOYLER(dil):
-    from servers import ai_pro_hedef as hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.common import ceviri
 
     dagin = plaka_adaylari()[:6]
     dagin[1] = {**dagin[1], "x": dagin[1]["x"] + 25.0}
@@ -154,8 +154,8 @@ def test_KRITIK_T12_serit_SAPMA_ve_GORULEN_kuyu_sayisini_SOYLER(dil):
 
 
 def test_KRITIK_T6_seans_DURMA_nedeni_GERCEK_neden_plakaKaydi_sayilariyla():
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     ref = plaka_adaylari()
     kaymis = [{**a, "x": a["x"] + 19.3} for a in ref]
@@ -173,7 +173,7 @@ def test_KRITIK_T6_seans_DURMA_nedeni_GERCEK_neden_plakaKaydi_sayilariyla():
 
 
 def test_KRITIK_T6_seans_DURMA_nedeni_FIZIKSEL_kapi_nedeni_ve_SON_CARE_genel():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     fiziksel = {
         "pemf_kapisi": {

@@ -28,7 +28,7 @@ YAZIM_SN = 0.4  # bobin başına yapay kayıt yazım süresi (kilitli DB benzeti
 
 
 def _kosular(o, sid):
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     assert dongu_disi_yazim.bosalt(30), "kayıt işçisi 30 sn'de boşalmadı"
     with o.db._get_connection() as c:
@@ -39,7 +39,8 @@ def _kosular(o, sid):
 
 
 def _baslat(o, monkeypatch):
-    from servers import ai_approval, coil_run_tracker
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.session import coil_run_tracker
 
     gercek = coil_run_tracker._begin_coil_run_govde
 
@@ -88,7 +89,7 @@ def test_arka_planda_ISCIDEN_ve_KAPANMIS_yurutucude_ESZAMANLI_hata_GUNLUGE(monke
     import logging
     import threading
 
-    from utils import dongu_disi_yazim as dy
+    from pemf_backend.common import dongu_disi_yazim as dy
 
     izler: list = []
     dy.sirada_calistir(lambda: dy.arka_planda(lambda: izler.append(threading.current_thread().name)), ad="ic-ice")
@@ -106,7 +107,7 @@ def test_arka_planda_ISCIDEN_ve_KAPANMIS_yurutucude_ESZAMANLI_hata_GUNLUGE(monke
     def patla():
         raise ValueError("kayit patladi")
 
-    with caplog.at_level(logging.ERROR, logger="utils.dongu_disi_yazim"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.common.dongu_disi_yazim"):
         dy.arka_planda(patla, ad="patlayan kayit")
         assert dy.bosalt(10)
         time.sleep(0.05)
@@ -114,8 +115,9 @@ def test_arka_planda_ISCIDEN_ve_KAPANMIS_yurutucude_ESZAMANLI_hata_GUNLUGE(monke
 
 
 def test_kosu_acma_BEST_EFFORT_bos_liste_kuyruk_hatasi_ve_kayit_hatasi_SURUSU_etkilemez(monkeypatch):
-    from servers import ai_router, coil_run_tracker
-    from utils import dongu_disi_yazim as dy
+    from pemf_backend.api import ai_router
+    from pemf_backend.common import dongu_disi_yazim as dy
+    from pemf_backend.session import coil_run_tracker
 
     cagri: list = []
     monkeypatch.setattr(dy, "arka_planda", lambda *a, **k: cagri.append(a))

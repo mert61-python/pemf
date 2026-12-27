@@ -63,7 +63,7 @@ def _dilim(sk, **ek):
 @pytest.fixture
 def sag(Kt, T, monkeypatch):  # noqa: F811
     """Ürün yolu: `nokta_tahmini` varsayılan sağlayıcıyı (`canli_alan_hesapci.varsayilan_model`) kullanır — gerçek AlanModeli + tek eğri."""
-    from servers import canli_alan_hesapci as h
+    from pemf_backend.field import canli_alan_hesapci as h
 
     cagri: list = []
     s = _saglayici(Kt, T, cagri)
@@ -73,7 +73,7 @@ def sag(Kt, T, monkeypatch):  # noqa: F811
 
 
 def _canli(sag, kip):
-    from servers import canli_alan_hesapci as h
+    from pemf_backend.field import canli_alan_hesapci as h
 
     return h.Hesapci(sag).isle(_hesap_istegi(BOBIN, kip=kip, nokta=P))["nokta"]["mT"]
 
@@ -81,7 +81,7 @@ def _canli(sag, kip):
 # ── KRİTİK: BI-A4 sondası — detay = canlı (tek yönlü) ─────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("kayit", ["31", "127", 31])
 def test_KRITIK_TY2d_tek_yonlu_seansin_DETAY_tahmini_CANLI_sensor_degeriyle_AYNI(sag, kayit):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     canli = _canli(sag, 0x1F)  # seans sırasında: Hepsi Unipolar
     cift = _canli(sag, 0)
@@ -93,7 +93,7 @@ def test_KRITIK_TY2d_tek_yonlu_seansin_DETAY_tahmini_CANLI_sensor_degeriyle_AYNI
 
 def test_KRITIK_TY2d_KARISIK_kip_yalniz_SURULEN_bobinin_biti_tek_yonlu(sag):
     """Kayıt yalnız bobin 1 tek yönlü (0x01) + sürülmeyen bobin 2 (0x02) → bobin 1 tek, 3 çift (canlı alanın kuralı: istek & çalışan)."""
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     beklenen = _canli(sag, 0x01)
     assert abs(beklenen - _canli(sag, 0)) > 1e-3 and abs(beklenen - _canli(sag, 0x05)) > 1e-3
@@ -107,7 +107,7 @@ def test_KRITIK_TY2d_KARISIK_kip_yalniz_SURULEN_bobinin_biti_tek_yonlu(sag):
 def test_KRITIK_TY2d_kayit_YOK_ya_da_SURULEN_bobinde_tek_yonlu_YOK_cift_yonlu_BIREBIR(sag, ek):
     """Eski kayıt (alan yok), 0, yalnız 6–7 (donanımda zaten tek yönlü) ya da yalnız SÜRÜLMEYEN bobin 2 → model KİPSİZ çağrılır (bugünkü
     davranış) ve değer çift yönlü canlı değerle aynı."""
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     cift = _canli(sag, 0)
     sag.cagri.clear()
@@ -117,7 +117,7 @@ def test_KRITIK_TY2d_kayit_YOK_ya_da_SURULEN_bobinde_tek_yonlu_YOK_cift_yonlu_BI
 
 @pytest.mark.parametrize("bozuk", ["abc", "", "1.5", "128", "-1", "0x1F"])
 def test_KRITIK_TY2d_BOZUK_kip_kaydi_tahmin_YOK_cift_yonlu_sayi_YAZILMAZ(sag, bozuk):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     sag.cagri.clear()
     d = _dilim(sk, surus_kipi=bozuk)
@@ -127,8 +127,8 @@ def test_KRITIK_TY2d_BOZUK_kip_kaydi_tahmin_YOK_cift_yonlu_sayi_YAZILMAZ(sag, bo
 
 
 def test_KRITIK_TY2d_tek_yonlu_EGRI_YOKSA_tahmin_YOK_cift_yonluye_DUSMEZ(Kt, T, monkeypatch):  # noqa: F811
-    from servers import canli_alan_hesapci as h
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.field import canli_alan_hesapci as h
 
     K = {k: v for k, v in Kt.items() if k != "duty_egrisi_olcum_tek"}
     monkeypatch.setattr(h, "varsayilan_model", _saglayici(K, T))
@@ -149,7 +149,7 @@ def test_KRITIK_TY2d_tek_yonlu_EGRI_YOKSA_tahmin_YOK_cift_yonluye_DUSMEZ(Kt, T, 
     ],
 )
 def test_TY2d_seans_surus_kipi_PARAMETREDEN_okur(parametreler, beklenen):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     assert sk.seans_surus_kipi(parametreler) == beklenen
 
@@ -159,14 +159,14 @@ def test_TY2d_seans_surus_kipi_PARAMETREDEN_okur(parametreler, beklenen):
     [(0, None), (None, None), (0x60, None), (0x20, None), (0x01, "1"), (0x10, "16"), (0x1F, "31"), (0x7F, "127")],
 )
 def test_KRITIK_TY2d_kip_kaydi_YALNIZ_1_5_ten_biri_tek_yonluyse(istek, beklenen):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     assert sk.kip_kaydi(istek) == beklenen
 
 
 # ── uçlar: detay / CSV / PDF kayıttaki kipi geçirir ───────────────────────────────────────────────────────────────────────
 def _konumlu_seans(db, kip):  # noqa: F811
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     sid = _seans(db)
     rid = db.start_coil_run(sid, 1, started_epoch=1000.0, frequency_hz=100, duty_percent=40, phase=0, hw_type="STM")
@@ -180,7 +180,7 @@ def _konumlu_seans(db, kip):  # noqa: F811
 
 @pytest.fixture
 def sahte_tahmin(monkeypatch):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     cagri: list = []
 
@@ -198,7 +198,7 @@ TEK1 = (False, True, True, True, True, False, False)  # bobin 1 tek yönlü (sü
 
 @pytest.mark.parametrize("kip,tahmin,bip", [("31", 4.0, TEK1), (None, 2.0, None)])
 def test_KRITIK_TY2d_DETAY_ve_CSV_kayittaki_kiple(db, sahte_tahmin, kip, tahmin, bip):  # noqa: F811
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     sid = _konumlu_seans(db, kip)
     d = h.get_session_full_details(sid, db=db)
@@ -211,7 +211,7 @@ def test_KRITIK_TY2d_DETAY_ve_CSV_kayittaki_kiple(db, sahte_tahmin, kip, tahmin,
 
 @pytest.mark.parametrize("kip,metin,bip", [("31", "4,00", TEK1), (None, "2,00", None)])
 def test_KRITIK_TY2d_PDF_kayittaki_kiple(db, sahte_tahmin, monkeypatch, kip, metin, bip):  # noqa: F811
-    from utils import pdf_report_generator as prg
+    from pemf_backend.reports import pdf_report_generator as prg
 
     sid = _konumlu_seans(db, kip)
     g = prg.PDFReportGenerator.__new__(prg.PDFReportGenerator)
@@ -241,7 +241,7 @@ def _seans_parametreleri(api, db) -> dict:
     "unipolar,beklenen", [([True] * 5 + [False] * 2, "31"), ([False] * 7, None), ([True] + [False] * 6, "1")]
 )
 def test_KRITIK_TY2d_Kontrol_seansi_BASLARKEN_surus_kipi_KAYDA(ortam, unipolar, beklenen):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     api, hc, db, c, _y = ortam
     r = c.post("/api/coil/surus_kipi", json={"unipolar": unipolar[: len(api.STM_COIL_IDS)]})

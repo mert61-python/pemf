@@ -25,14 +25,14 @@ from typing import Optional
 # Mikroservis konteynerde koşar: çalışırken kendine paket kurmaya kalkması hem sessiz bir
 # sürüm sapması hem de ağ erişimi olmayan kurulumda boşa gecikme demektir.
 try:
-    from utils.runtime_guards import pip_kurulumunu_yasakla as _pip_yasakla
+    from pemf_backend.common.runtime_guards import pip_kurulumunu_yasakla as _pip_yasakla
 
     _pip_yasakla()
 except Exception:
     os.environ.setdefault("YOLO_AUTOINSTALL", "false")  # yardımcı yoksa asgari kilit
 # DIŞARIYA KULLANIM VERİSİ YOK (18K K3 · D3.13) — ultralytics DNS / Analytics / Sentry, albumentations pypi sorgusu; yine ÖNCE.
 try:
-    from utils.runtime_guards import dis_ag_cagrilarini_kapat as _dis_ag_kapat
+    from pemf_backend.common.runtime_guards import dis_ag_cagrilarini_kapat as _dis_ag_kapat
 
     _dis_ag_kapat()
 except Exception:
@@ -44,41 +44,41 @@ import onnxruntime as ort
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import JSONResponse
 
-# ⚠️ MODALİTE + SESSİZLİK KAPILARI — TEK KAYNAK `apps/backend/utils/`, KOPYA DEĞİL.
+# ⚠️ MODALİTE + SESSİZLİK KAPILARI — TEK KAYNAK `backend/server/src/pemf_backend/`, KOPYA DEĞİL.
 # Deponun kendi kuralı (`ai_hub/inference_petri_dish/plausibility.py`): "denetim ROUTER'da DEĞİL
-# burada durmalı, çünkü PEMF_AI_SERVICE_URL tanımlıyken apps/backend/servers/ai_router.py HİÇ çalışmaz."
+# burada durmalı, çünkü PEMF_AI_SERVICE_URL tanımlıyken backend/server/src/pemf_backend/api/ai_router.py HİÇ çalışmaz."
 # Bu uçlar auth-muaftır ve backend'i atlayan bir istemci doğrudan çağırabilir; kapı yalnız
 # router'da kalırsa o yolda hiç çalışmaz — ölçüldü: CT kesiti → /infer/histopath → 200
 # {"top_1_class":"Grade 4","top_1_prob":1.0} (kapının var olma sebebi olan 2026-08-06 saha vakası).
 # ⚠️ IMPORT ÜST DÜZEY ve try/except İÇİNDE DEĞİL: fail-open bir kapı kapı değildir. Modüller
 # imajda yoksa (docker/Dockerfile.ai'deki COPY satırı silinirse) uvicorn açılışta ImportError ile
 # GÜRÜLTÜLÜ düşer — kapının sessizce kaybolması imkânsız.
-from utils.image_domain import DomainCheckError as _DomainCheckError
-from utils.image_domain import DomainMismatch as _DomainMismatch
-from utils.image_domain import check as _domain_check
-from utils.image_domain import denetlenir_mi as _domain_denetlenir_mi
-from utils.image_domain import termal_girdi_dogrulamasi as _termal_girdi_dogrulamasi
+from pemf_backend.ai.image_domain import DomainCheckError as _DomainCheckError
+from pemf_backend.ai.image_domain import DomainMismatch as _DomainMismatch
+from pemf_backend.ai.image_domain import check as _domain_check
+from pemf_backend.ai.image_domain import denetlenir_mi as _domain_denetlenir_mi
+from pemf_backend.ai.image_domain import termal_girdi_dogrulamasi as _termal_girdi_dogrulamasi
 
 # ⚠️ ASGARİ GİRDİ KAPILARI (denetim 2026-08-17) — router ile AYNI nesne, KOPYA DEĞİL.
 # Ölçüldü: bu iki uç boş gövdeyle 200 dönüyordu — `/infer/disease` → "Conjunctivitis %53" ve
 # `low_confidence: false`; `/infer/kidney_disease` → `prob_pct 78.0, label "ckd"`. O %78 hastanın
 # verisinden değil eğitim setinin ön-olasılığından gelir (sahip bildirimi 2026-08-07).
-from utils.klinik_asgari import AsgariGirdiYok as _AsgariGirdiYok
-from utils.klinik_asgari import ckd_kapisi as _ckd_kapisi
-from utils.klinik_asgari import vital_kapisi as _vital_kapisi
+from pemf_backend.ai.klinik_asgari import AsgariGirdiYok as _AsgariGirdiYok
+from pemf_backend.ai.klinik_asgari import ckd_kapisi as _ckd_kapisi
+from pemf_backend.ai.klinik_asgari import vital_kapisi as _vital_kapisi
 
 # ⚠️ ÜST DÜZEY, `try/except` DEĞİL — BİLİNÇLİ. `docker/Dockerfile.ai` bu modülü imaja
 # kopyalamayı unutursa servis ImportError ile AÇILMAZ; fail-open bir dal olsaydı panel
 # yayını GPU profilinde SESSİZCE boş dönerdi ve kimse fark etmezdi (bu deponun beş kez
 # ölçtüğü "gömülü'de var, GPU'da yok" sınıfı). Kapı: test_ai_servis_8100_kapisi.py.
-from utils.panel_yayin import PANEL_ADLARI as _PANEL_ADLARI
-from utils.panel_yayin import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
-from utils.panel_yayin import kok_gorseli_sec as _kok_gorseli_sec
-from utils.panel_yayin import panelleri_yayina_hazirla as _panelleri_hazirla
-from utils.ses_kalitesi import guvenilir_mi as _ses_guvenilir_mi
-from utils.ses_kalitesi import normalize_entropi as _ses_entropi
-from utils.ses_kalitesi import sessiz_mi as _ses_sessiz_mi
-from utils.ses_kalitesi import wav_rms_dbfs as _ses_wav_rms
+from pemf_backend.ai.panel_yayin import PANEL_ADLARI as _PANEL_ADLARI
+from pemf_backend.ai.panel_yayin import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
+from pemf_backend.ai.panel_yayin import kok_gorseli_sec as _kok_gorseli_sec
+from pemf_backend.ai.panel_yayin import panelleri_yayina_hazirla as _panelleri_hazirla
+from pemf_backend.ai.ses_kalitesi import guvenilir_mi as _ses_guvenilir_mi
+from pemf_backend.ai.ses_kalitesi import normalize_entropi as _ses_entropi
+from pemf_backend.ai.ses_kalitesi import sessiz_mi as _ses_sessiz_mi
+from pemf_backend.ai.ses_kalitesi import wav_rms_dbfs as _ses_wav_rms
 
 from ai_service import predictors
 from ai_service.gpu import gpu_ok as _gpu_ok
@@ -162,7 +162,7 @@ def _read_bgr(data: bytes):
 def _kapi(data: bytes, label: str):
     """Modalite kapısı: uyuşmazlıkta 422 `JSONResponse`, aksi hâlde `None`.
 
-    `utils.image_domain.check` ile AYNI nesneyi çağırır — kapının ikinci bir kopyası YOK
+    `pemf_backend.ai.image_domain.check` ile AYNI nesneyi çağırır — kapının ikinci bir kopyası YOK
     (bu bulgunun kök nedeni tam olarak iki transportun ayrışmasıydı).
     ⚠️ İG-5.57 (D67): kapının çözücüsü (cv2) okuyamadığı girdi KURALI OLAN etikette REDDEDİLİR (422, A-24). Eskiden
     "uç kendi `except`iyle 500 döner" varsayımıyla geçiriliyordu; ama modeller görüntüyü PIL ile açar — cv2'nin
@@ -207,7 +207,7 @@ def _jpg_b64(bgr) -> str:
 
 
 #: Çok panelli mozaiklerin en uzun kenar kapağı (px).
-#: ⚠️ `apps/backend/servers/ai_router.MOZAIK_AZAMI_KENAR` ile AYNI olmalı — ayrışırsa aynı analiz
+#: ⚠️ `backend/server/src/pemf_backend/api/ai_router.MOZAIK_AZAMI_KENAR` ile AYNI olmalı — ayrışırsa aynı analiz
 #: dağıtıma göre farklı çözünürlükte döner. Kapı: `test_ai_panel_yayini.py`.
 MOZAIK_AZAMI_KENAR = 1600
 
@@ -234,7 +234,7 @@ def _kare_olcusu(bgr) -> dict:
     """KODLANAN karenin gerçek boyutu — istemcinin oran kilidi için.
 
     ⚠️ PARİTE AÇIĞI (ADIM 2, 2026-09-11): bu dosyada `image_w` HİÇ YOKTU (grep 0 eşleşme).
-    `apps/backend/servers/ai_router.py` her görsel uçta `**_kare_boyutu(...)` gönderiyor ve
+    `backend/server/src/pemf_backend/api/ai_router.py` her görsel uçta `**_kare_boyutu(...)` gönderiyor ve
     `ai_client.py` mikroservis JSON'unu AYNEN geçirdiği için, buraya eklenmeyen her alan
     GPU dağıtımında SESSİZCE KAYBOLUYORDU.
 
@@ -802,7 +802,7 @@ def infer_thermal(file: UploadFile = File(...), explain: str = Form(None), xai_m
         t0 = time.time()
         result = clf.predict(tmp, threshold=0.5)
         dev = clf.session.get_providers()[0].replace("ExecutionProvider", "").lower()
-        # ⚠️ ZARF PARİTESİ (denetim 2026-08-28 #09): gömülü yol `apps/backend/servers/ai_router.py:1969`
+        # ⚠️ ZARF PARİTESİ (denetim 2026-08-28 #09): gömülü yol `backend/server/src/pemf_backend/api/ai_router.py:1969`
         # `{"prediction": result, "image_base64": ...}` döndürüyor ve arayüzün TÜM termal
         # paneli (`AiHubScreen.tsx:1517` geçmiş kaydı + `:1603` sonuç satırı) `result.prediction`
         # kapısının ARDINDA. Burada `**result` düz açıldığı için GPU/mikroservis profilinde
@@ -1142,7 +1142,7 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
         results = model.predict(source=tmp, conf=0.25, iou=0.7, imgsz=640, device=_yolo_device(), verbose=False)
         r = results[0]
         n = len(r.boxes) if r.boxes is not None else 0
-        # ⚠️ ZARF PARİTESİ (denetim 2026-08-28 #09): gömülü yol `apps/backend/servers/ai_router.py:2057`
+        # ⚠️ ZARF PARİTESİ (denetim 2026-08-28 #09): gömülü yol `backend/server/src/pemf_backend/api/ai_router.py:2057`
         # sınıf bazlı `counts` döndürüyor; arayüzde retikülosit ORANI (`AiHubScreen.tsx:1535`)
         # ve üç sayım satırı (`:1608-1612`) TAM O ALANIN kapısında. Burada yalnız toplam
         # `n_detections` dönüyordu → mikroservis profilinde oran ve sayımlar sessizce kayboluyordu.
@@ -1289,7 +1289,7 @@ def infer_em_petri(
     file: UploadFile = File(...),
     petri_diameter_cm: float = Form(None),
     # ── ROUTER PARİTESİ (2026-09-09): arayüzden ayarlanabilir 6 parametre + denetim anahtarı.
-    # ⚠️ Bu alanlar OLMADAN GPU dağıtımında ayarlar SESSİZCE ölü kalırdı: `apps/backend/servers/ai_client.py`
+    # ⚠️ Bu alanlar OLMADAN GPU dağıtımında ayarlar SESSİZCE ölü kalırdı: `backend/server/src/pemf_backend/ai/ai_client.py`
     # onları multipart form'da gönderiyor, FastAPI tanımadığı form alanını sessizce ATAR —
     # kullanıcı arayüzde eşiği değiştirir, sonuç hiç değişmez ve hiçbir yerde hata görünmez.
     yolo_conf: float = Form(None),
@@ -1312,7 +1312,7 @@ def infer_em_petri(
     """Petri kuyu (hocanın v2'si): 24'lük plaka ızgarası / tekil kap YOLO-seg + klasik CV (Y369: EM doz modeli silindi).
 
     Ayarlanabilir parametreler ve sınırları TEK KAYNAK:
-    `ai_hub/inference_petri_dish/petri_ayar.py` (gömülü uç `apps/backend/servers/ai_router.py` da onu
+    `ai_hub/inference_petri_dish/petri_ayar.py` (gömülü uç `backend/server/src/pemf_backend/api/ai_router.py` da onu
     kullanır → iki uç ayrışamaz).
     """
     from ai_hub.inference_petri_dish import petri_ayar as _pa

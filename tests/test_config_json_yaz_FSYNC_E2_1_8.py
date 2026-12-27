@@ -16,7 +16,7 @@ import os
 
 
 def test_KRITIK_config_json_yaz_tmp_yi_REPLACE_ONCESI_fsync_eder_E2_1_8(tmp_path, monkeypatch):
-    from pemf_gui import config as sahip
+    from pemf_backend import config as sahip
 
     olaylar = []
     gercek_fsync, gercek_replace = os.fsync, os.replace
@@ -31,7 +31,7 @@ def test_KRITIK_config_json_yaz_tmp_yi_REPLACE_ONCESI_fsync_eder_E2_1_8(tmp_path
 
     monkeypatch.setattr(os, "fsync", _fsync)
     monkeypatch.setattr(os, "replace", _replace)
-    monkeypatch.setattr("utils.file_acl.lock_down_file", lambda *a, **k: True)  # ACL konu değil
+    monkeypatch.setattr("pemf_backend.security.file_acl.lock_down_file", lambda *a, **k: True)  # ACL konu değil
     hedef = tmp_path / "config.json"
     sahip.config_json_yaz(str(hedef), {"mqtt": {"broker_url": "10.0.0.9"}})
     assert json.loads(hedef.read_text(encoding="utf-8"))["mqtt"]["broker_url"] == "10.0.0.9", "aparat: yazım olmadı"
@@ -44,11 +44,11 @@ def test_KRITIK_config_json_yaz_tmp_yi_REPLACE_ONCESI_fsync_eder_E2_1_8(tmp_path
 
 def test_KARSIT_yarim_yazim_eski_baytlari_birakir_E2_1_8(tmp_path, monkeypatch):
     """Karşıt (D2.31'in ölçtüğü kol): tmp'ye yazım düşerse hedef önceki baytlarla kalır — bu kapı fsync'e ÖZGÜ olanı ayırır."""
-    from pemf_gui import config as sahip
+    from pemf_backend import config as sahip
 
     hedef = tmp_path / "config.json"
     hedef.write_text('{"eski": 1}', encoding="utf-8")
-    monkeypatch.setattr("utils.file_acl.lock_down_file", lambda *a, **k: True)
+    monkeypatch.setattr("pemf_backend.security.file_acl.lock_down_file", lambda *a, **k: True)
 
     def _patlat(*a, **k):
         raise OSError(28, "No space left on device")

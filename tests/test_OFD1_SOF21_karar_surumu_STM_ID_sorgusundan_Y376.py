@@ -43,10 +43,10 @@ KAYITCI = "test-ofd1-karar"
 
 @pytest.fixture()
 def karar(monkeypatch, tmp_path, caplog):
-    import backend_service as bs
-    import headless_core as hcm
+    import pemf_backend.backend_service as bs
+    import pemf_backend.headless_core as hcm
 
-    fm = importlib.import_module("servers.firmware_manager")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
     durum_temiz = copy.deepcopy(fm._durum)
     manifest = {
         "firmware": {"stm32": {"version": "2.6", "url": FW_URL, "sha256": "a" * 64}},

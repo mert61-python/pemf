@@ -11,7 +11,7 @@
  *
  * ⚠️ Backend profil BİLMEZ (AI Pro uçları sahip kararıyla auth-muaf) ve bu tabloya göre yetki
  * VERMEZ; kısıt yalnız arayüzdedir. Güvenlik onay mührüyle sağlanır: `/propose` modeli mühürler,
- * `/start` onu mühürden okur (bkz. servers/ai_pro_hedef.py).
+ * `/start` onu mühürden okur (bkz. ai/ai_pro_hedef.py).
  *
  * ⚠️ Petri ile SÜRÜŞ ayrıca `PEMF_ARASTIRMA_AIPRO` bayrağına bağlıdır (fantom FK1b · Y422 ile bayraksız; tezgâh
  * doğrulaması bekliyor). Panel bunu `/ai/pro/status` yanıtındaki `arastirmaAiProAcik` alanından

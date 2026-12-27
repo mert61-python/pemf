@@ -7,7 +7,7 @@
 arasında okuyucu da üretip yazarsa ekran ≠ sır → ekrandaki kod "Kodu yenile"ye dek 403. TE-8 (tek kullanımlık kod) bunu her başarılı
 takasta koşturuyor.
 DÜZELTME: kod bellekte üretilir, geçici dosya + `os.replace` ile yazılır (dosya HİÇ yokken görülmez), paylaşım hatasında kısa yeniden deneme.
-GERÇEK: `servers.eslesme.kodu_yenile`, `utils.path_utils`, sır deposu (koşucunun sahte evi). Sahte EN ALT: `os.replace` / `Path.unlink` hatası.
+GERÇEK: `pemf_backend.security.eslesme.kodu_yenile`, `pemf_backend.common.path_utils`, sır deposu (koşucunun sahte evi). Sahte EN ALT: `os.replace` / `Path.unlink` hatası.
 """
 
 from __future__ import annotations
@@ -22,9 +22,9 @@ import pytest
 
 @pytest.fixture
 def k():
-    from servers import eslesme
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    from pemf_backend.common import path_utils
+    from pemf_backend.security import eslesme
+    from pemf_backend.security import secrets_manager as sm
 
     eslesme.kodu_yenile()
     return type(

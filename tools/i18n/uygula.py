@@ -9,7 +9,7 @@
   3) ..\\python.exe tools\\i18n\\uygula.py uygula eslem.json [--kuru]
        · TS / TSX: `uygula_ts.cjs` (jsx metni, görünür öznitelik, bileşen içi dizgi / şablon; `t` yoksa `useTranslation` eklenir).
        · Python (sunucu): dizgi → `ceviri.t("anahtar")`, f-string → `ceviri.t("anahtar", ad=ifade)` (biçim belirteçli / `.format` / `%` /
-         modül düzeyi REDDEDİLİR); `from utils import ceviri` yoksa eklenir.
+         modül düzeyi REDDEDİLİR); `from pemf_backend.common import ceviri` yoksa eklenir.
        · Katalog: tr = aracın `ham` değeri (BAYT BAYT — elle yazılmaz), en = eşlemedeki `en` (boşsa yazılmaz → `katalog.py parca-cikar
          --eksik-en` bulur). Aynı anahtar farklı TR ile → RED (aynı anlam = aynı anahtar; farklı anlam = farklı anahtar).
        · `muaf` kararları `tools/i18n/kapsam.json` → dosyanın `muaf` listesine (metin + gerekçe).
@@ -147,16 +147,18 @@ def py_uygula(dosya: str, metin: str, islemler: list[dict]) -> tuple[str, list[d
         uygulanan.append({**is_, "ham": a["ham"]})
     ss = b"\r\n" if b"\r\n" in kodlu else b"\n"  # eklenen satır dosyanın satır sonunu izler (karışık satır sonu yok)
     if duzen and not any(
-        isinstance(s, ast.ImportFrom) and s.module == "utils" and any(al.name == "ceviri" for al in s.names)
+        isinstance(s, ast.ImportFrom)
+        and s.module == "pemf_backend.common"
+        and any(al.name == "ceviri" for al in s.names)
         for s in agac.body
     ):
         ithal = [s for s in agac.body if isinstance(s, (ast.Import, ast.ImportFrom))]
         if ithal:
             son = ithal[-1]
             konum = _bayt_konumu(satir_baslari, son.end_lineno, son.end_col_offset)
-            duzen.append((konum, konum, ss + b"from utils import ceviri"))
+            duzen.append((konum, konum, ss + b"from pemf_backend.common import ceviri"))
         else:
-            duzen.append((0, 0, b"from utils import ceviri" + ss))
+            duzen.append((0, 0, b"from pemf_backend.common import ceviri" + ss))
     for bas, son, yeni in sorted(duzen, key=lambda x: (-x[0], -x[1])):
         kodlu = kodlu[:bas] + yeni + kodlu[son:]
     return kodlu.decode("utf-8"), uygulanan, red

@@ -12,7 +12,7 @@ import re
 
 from pemf_testkit import kok
 
-_KAYNAK = kok() / "apps" / "backend" / "servers" / "api_server.py"
+_KAYNAK = kok() / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 
 #: katalog anahtarı → beklenen tür (None = YALNIZ zil). Tabloda olmayan `_bildir` çağrısı serbest (meta'sız, yalnız zil).
 BEKLENEN = {
@@ -89,7 +89,7 @@ def test_KRITIK_SHP22_her_BLD_bildirimi_beklenen_turle_telefona_gider():
 
 
 def test_BEKLENEN_turler_live_state_tablosunda():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     for t in {t.rstrip("?") for t in BEKLENEN.values() if t}:
         assert t in ls.CIHAZ_BILDIRIM_TURLERI, t

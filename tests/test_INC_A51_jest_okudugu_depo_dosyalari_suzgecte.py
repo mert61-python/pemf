@@ -2,8 +2,8 @@
 # Author: mertaygn, cglrgrkn
 """INC-A-51 (1) (Y693 · erken inceleme E:G5b-5c BI-2) — jest kapıları frontend/ui DIŞINDAKİ depo dosyalarını da okuyor; frontend-ci yol süzgeci görmüyordu.
 
-Örnek: INC-E-34 / INC-E-38 kapıları (`i18n/__tests__/ayarlarYolu.ts`) sunucu kataloğunu (`apps/backend/i18n`), site kataloğunu (`frontend/web/src/i18n`)
-ve destek belgelerini (`docs/RUNBOOK.md`, `moduller/README.md`) okur; K-2 / kritik anahtar kapıları kök `i18n/` ve `tools/i18n/` okur. Bu dosyaları
+Örnek: INC-E-34 / INC-E-38 kapıları (`i18n/__tests__/ayarlarYolu.ts`) sunucu kataloğunu (`backend/server/src/pemf_backend/i18n`), site kataloğunu (`frontend/web/src/i18n`)
+ve destek belgelerini (`docs/RUNBOOK.md`, `backend/server/moduller/README.md`) okur; K-2 / kritik anahtar kapıları kök `i18n/` ve `tools/i18n/` okur. Bu dosyaları
 YALNIZ değiştiren commit frontend-ci'yi tetiklemiyordu ve `tools/ci/ci_durum.py alan_degisti()` yalnız sözleşmedeki `yollar`a baktığı için yayın CI
 kapısı eski yeşili geçerli sayıyordu → uçta jest kırmızıyken "yeşil". GI3 kapısı (`test_GI3_GBC3_…`) yalnız iş adımlarını ve jest.config.js'i görür.
 KAPI: jest test / yardımcı dosyalarının (yorumlar atılmış KOD içinde, dosya okuyan dosyalarda) andığı her depo yolu frontend.yml push + pull_request
@@ -26,9 +26,9 @@ SOZLESME = KOK / "tools" / "ci" / "ci_sozlesmesi.json"
 _YORUM = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 _OKUR = re.compile(r"readFileSync|readdirSync|existsSync")
 _DEPO_YOLU = re.compile(
-    r"""["'`]((?:\.\./)*(?:apps/backend|frontend/web|docs|moduller|tools|tests|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
+    r"""["'`]((?:\.\./)*(?:backend/server/src/pemf_backend|frontend/web|backend/server/moduller|docs|tools|tests|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
 )
-#: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../../apps/backend/i18n/tr.json")` — `readFileSync` de yok).
+#: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../../backend/server/src/pemf_backend/i18n/tr.json")` — `readFileSync` de yok).
 _GORELI_YOL = re.compile(r"""["'`]((?:\.\./)+[^"'`\s]+)["'`]""")
 
 
@@ -80,20 +80,23 @@ def _jest_kaynaklari() -> dict[str, str]:
 
 def test_tarayici_kendi_ornekleri():
     ornek = {
-        "a.test.ts": 'const K = path.join(KOK, "apps/backend/i18n", "tr.json"); fs.readFileSync(K);',
+        "a.test.ts": 'const K = path.join(KOK, "backend/server/src/pemf_backend/i18n", "tr.json"); fs.readFileSync(K);',
         "b.test.ts": '// "docs/YORUMDA.md" sayılmaz\nfs.readFileSync(path.resolve(__dirname, "../../../../../tools/i18n/x.cjs"));',
         "c.test.ts": 'expect("docs/OKUMAYAN.md").toBeTruthy();',
     }
-    assert jest_okudugu_depo_yollari(ornek) == {"apps/backend/i18n": {"a.test.ts"}, "tools/i18n/x.cjs": {"b.test.ts"}}
+    assert jest_okudugu_depo_yollari(ornek) == {
+        "backend/server/src/pemf_backend/i18n": {"a.test.ts"},
+        "tools/i18n/x.cjs": {"b.test.ts"},
+    }
     # INC-A-63 (TD-11): klasöre göreli `require` / `import` / `path.resolve` — `readFileSync` olmasa da.
     d = "frontend/ui/src/hooks/__tests__/"
     goreli = {
         d
-        + "e.test.ts": 'const k = require("../../../../../apps/backend/config/x.json"); jest.mock("../../services/apiClient");',
+        + "e.test.ts": 'const k = require("../../../../../backend/server/src/pemf_backend/config/x.json"); jest.mock("../../services/apiClient");',
         d + "f.test.ts": 'import kritik from "../../../../../tools/i18n/kritik-anahtarlar.json";',
     }
     assert jest_okudugu_depo_yollari(goreli) == {
-        "apps/backend/config/x.json": {d + "e.test.ts"},
+        "backend/server/src/pemf_backend/config/x.json": {d + "e.test.ts"},
         "tools/i18n/kritik-anahtarlar.json": {d + "f.test.ts"},
     }
     assert (
@@ -122,10 +125,10 @@ def test_INC_A51_yollari_acikca_listede():
     # E:G5b-5c kapıları (ayarlarYolu.ts) bu dal ucunda henüz yoksa da süzgeç onları kapsar — birleşince sessiz açık kalmaz.
     yollar = set(_sozlesme_yollari())
     for y in (
-        "apps/backend/i18n/**",
+        "backend/server/src/pemf_backend/i18n/**",
         "frontend/web/src/i18n/**",
         "docs/RUNBOOK.md",
-        "moduller/README.md",
+        "backend/server/moduller/README.md",
         "tools/i18n/**",
     ):
         assert y in yollar, y

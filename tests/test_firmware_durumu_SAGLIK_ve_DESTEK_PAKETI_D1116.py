@@ -27,7 +27,7 @@ GEREKCE = "1H-D1116 kapisi: manifest okunamadi (sahte)"
 
 @pytest.fixture()
 def fm():
-    m = importlib.import_module("servers.firmware_manager")
+    m = importlib.import_module("pemf_backend.update.firmware_manager")
     onceki = m.durum()
     m._durum_yaz(kontrol_edildi=True, eylem="bekle", gerekce=GEREKCE, uygulandi=False, hata="")
     try:
@@ -46,7 +46,7 @@ def _saglik(api, basliklar=None):
 
 
 def test_KRITIK_saglik_ucu_firmware_durumunu_GOSTERIR(fm):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     g = _saglik(api)
     fg = g.get("firmwareGuncelleme")
@@ -57,7 +57,7 @@ def test_KRITIK_saglik_ucu_firmware_durumunu_GOSTERIR(fm):
 
 
 def test_KRITIK_tunel_istemcisine_AYRINTI_SIZMAZ(fm):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     g = _saglik(api, {"cf-connecting-ip": "203.0.113.7"})
     assert g.get("firmwareGuncelleme") is None, (
@@ -66,7 +66,7 @@ def test_KRITIK_tunel_istemcisine_AYRINTI_SIZMAZ(fm):
 
 
 def test_KRITIK_destek_paketi_OZETinde_firmware_durumu_VAR(fm, tmp_path):
-    from utils import support_bundle
+    from pemf_backend.maintenance import support_bundle
 
     veri, ozet = support_bundle.olustur(tmp_path)
     assert (ozet.get("firmware_guncelleme") or {}).get("eylem") == "bekle", (

@@ -29,8 +29,8 @@ class _HC:
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     yayin: list[dict] = []
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m: yayin.append(m))
@@ -84,7 +84,7 @@ def test_KRITIK_yeteneksiz_bobin_istegi_DAIMA_unipolar_degismeyen_YAYINLANMAZ(or
 
 
 def test_canli_bobin_durumunda_alan_VAR():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     with ls._live_state_lock:
         assert all("unipolarIstek" in ls._live_state["coils"][i] for i in range(8))

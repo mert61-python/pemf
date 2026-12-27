@@ -27,7 +27,7 @@ EMK = KOK / "ai_hub" / "cat_disease"
 
 @pytest.fixture
 def md(monkeypatch):
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     monkeypatch.setattr(md, "_manifest_onbellegi", {})
     monkeypatch.setattr(md, "_ozet_onbellegi", {})
@@ -65,7 +65,7 @@ def _yukle(d: Path):
 
 def test_KRITIK_D3_48_kurcalanmis_olcekleyici_GERCEK_yukleyicide_REDDEDILIR(md, tmp_path, caplog):
     d = _modul_kopyasi(tmp_path, kurcalanmis=True)
-    with caplog.at_level(logging.ERROR, logger="utils.model_downloader"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.ai.model_downloader"):
         with pytest.raises(md.ModelButunlukHatasi) as e:
             _yukle(d)
     assert e.value.sebep == "ozet" and e.value.dosya.endswith("scaler_X.pkl")
@@ -95,7 +95,7 @@ def test_KRITIK_D3_48_IG_5_40_kurcalanmis_kok_kopyasi_SONRAKI_koke_DUSMEZ_logger
     r1, r2 = kokler
     _kurcala(EMK / "scaler_X.pkl", r1 / "ai_hub/cat_disease/scaler_X.pkl")
     shutil.copy2(EMK / "scaler_X.pkl", r2 / "ai_hub/cat_disease/scaler_X.pkl")  # SAĞLAM kopya ikinci kökte
-    with caplog.at_level(logging.ERROR, logger="utils.model_downloader"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.ai.model_downloader"):
         with pytest.raises(md.ModelButunlukHatasi):
             md.find_installed_model("ai_hub/cat_disease/scaler_X.pkl")
     assert capsys.readouterr().out == "", "ret print ile yazıldı (donmuş EXE'de stdout NUL)"
@@ -106,7 +106,7 @@ def test_KARSIT_D3_48_kesik_kopyada_eski_davranis_sonraki_kok_ve_GUNLUK(md, kokl
     r1, r2 = kokler
     (r1 / "ai_hub/cat_disease/scaler_X.pkl").write_bytes(b"x" * 10)  # asgari boyut (200 B) altı — yarım kurulum
     shutil.copy2(EMK / "scaler_X.pkl", r2 / "ai_hub/cat_disease/scaler_X.pkl")
-    with caplog.at_level(logging.ERROR, logger="utils.model_downloader"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.ai.model_downloader"):
         assert md.find_installed_model("ai_hub/cat_disease/scaler_X.pkl") == str(r2 / "ai_hub/cat_disease/scaler_X.pkl")
     assert any("küçük" in r.getMessage() for r in caplog.records)
 
@@ -118,7 +118,7 @@ def test_KARSIT_D3_48_manifestte_OLMAYAN_dosya_eski_davranis(md, kokler):
 
 
 def test_KRITIK_D3_48_Y18_AI_ucu_503_ve_ACIK_uyari_diger_hata_500(md):
-    from servers.ai_router import _ai_fail
+    from pemf_backend.api.ai_router import _ai_fail
 
     h = _ai_fail("Analiz hatası", md.ModelButunlukHatasi(r"C:\\x\\scaler_X.pkl", "ozet"))
     assert h.status_code == 503 and "scaler_X.pkl" in str(h.detail)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/services/headless_db_maintenance.py · sözleşmeler: kurucu (verilen / varsayılan veri kökü, tedavi DB tekili,
+"""KP-1 · backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py · sözleşmeler: kurucu (verilen / varsayılan veri kökü, tedavi DB tekili,
 hasta DB açılış kilidinde None, aralıklar EN AZ 1), `start` ikinci çağrıda ikinci iş parçacığı AÇMAZ, `stop` süren turu BEKLER,
 modül düzeyi başlat/durdur (idempotent, hata yutulur + günlükte, işçi bırakılır), disk denetimi (KRİTİK uyarısı / sağlayıcı hatası),
 bakım turu hatası, yedek doğrulama hatası, tazelikte okunamayan yedek, hasta yedeği hatası, yedek dizini kurulamaz, ayar yedeğinde kökü
@@ -9,7 +9,7 @@ işareti okunamaz → rotasyon YOK.
 
 Sahte EN ALT katta: disk kullanımı sağlayıcısı (gerçek `TreatmentHistoryDB._disk_usage_provider` yuvası), dosya sistemi arızaları GERÇEK
 (salt-okunur dosya, dizin yerine dosya / dosya yerine dizin, gömülü NUL) ya da yalnız hedef dosyada `pathlib.Path.stat` (glob ile stat
-arasında silinme / erişim reddi biçimi), sır deposu (`utils.secrets_manager.get_secret`). Tedavi DB'si GERÇEK (düz SQLite, tmp kök).
+arasında silinme / erişim reddi biçimi), sır deposu (`pemf_backend.security.secrets_manager.get_secret`). Tedavi DB'si GERÇEK (düz SQLite, tmp kök).
 Gerçek DB'nin istisnayı İÇERİDE yuttuğu metotlarda (bakım, yedek doğrulama, hasta yedeği) savunma dalı yalnız o metodu gerçek arıza
 biçimiyle (`sqlite3.DatabaseError` / `OperationalError`) patlatan küçük ikizle sınanır.
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-_LOG = "services.headless_db_maintenance"
+_LOG = "pemf_backend.maintenance.headless_db_maintenance"
 _MB = 1024 * 1024
 _Kullanim = collections.namedtuple("_Kullanim", "total used free")  # shutil.disk_usage dönüş biçimi
 
@@ -53,10 +53,10 @@ def _yazilabilir_yap(*yollar):
 @pytest.fixture
 def app(temp_app_data, monkeypatch):
     """Düz (şifresiz) kurulum: veri kökü tmp; sqlcipher anahtarı boş; göç kümesi kopyayla değiştirilir (test sonunda eskisi döner)."""
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.delenv("PEMF_BACKUP_DIR", raising=False)
@@ -78,7 +78,7 @@ def app(temp_app_data, monkeypatch):
 
 @pytest.fixture
 def tdb(app):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(app)
     assert not getattr(db, "at_rest_encrypted", False), "aparat: düz kurulum bekleniyordu"
@@ -91,7 +91,7 @@ def tdb(app):
 @pytest.fixture
 def kasa(monkeypatch):
     """Sır deposu EN ALT katta: bellek içi değerler; `patlat`taki ad okunurken gerçek arıza biçimiyle (OSError) düşer."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     durum = {"degerler": {}, "patlat": set(), "sorulan": []}
 
@@ -107,7 +107,7 @@ def kasa(monkeypatch):
 
 def _servis(app_dir: Path, db, patient_db=None, keep=14):
     """Kurucusuz örnek (DB'ler aparattan); alanlar gerçek kurucunun ürettiği biçimde."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir = app_dir
@@ -142,9 +142,9 @@ def _dbm_sayisi():
 def test_kurucu_VERILEN_kokte_tedavi_DB_tekili_hasta_DB_ACILIS_KILIDINDE_None_araliklar_EN_AZ_1(app, monkeypatch):
     """Kök dizgi olarak verilir + hasta DB'si açılışta açılamamış (kilit) + sıfır/negatif aralıklar → app_data_dir = Path(kök), tedavi DB'si
     o kökteki tekil, patient_db None (istisna kurucudan SIZMAZ), aralıklar 1 sa / 1 sa / 1 dk (sn), tutma 1; durdurma bayrağı inik, iş parçacığı yok."""
-    from database import patient_database as pdb
-    from database import treatment_history_db as thdb
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import treatment_history_db as thdb
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     monkeypatch.setattr(thdb, "_treatment_db_instance", None)
     monkeypatch.setattr(pdb, "_patient_db", None)
@@ -173,9 +173,9 @@ def test_kurucu_VERILEN_kokte_tedavi_DB_tekili_hasta_DB_ACILIS_KILIDINDE_None_ar
 def test_kurucu_kok_VERILMEZSE_uygulama_veri_dizini_hasta_DB_TEKILI_ve_VARSAYILAN_araliklar(app, monkeypatch):
     """Kök verilmez + hasta DB tekili açık → app_data_dir = uygulama veri dizini (PEMF_DATA_DIR/PEMF_GUI), tedavi DB'si orada,
     patient_db = açık hasta DB tekili; aralıklar 6 sa / 24 sa / 30 dk (sn), tutma 14."""
-    from database import patient_database as pdb
-    from database import treatment_history_db as thdb
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import treatment_history_db as thdb
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     monkeypatch.setattr(thdb, "_treatment_db_instance", None)
     acik_hasta_db = object()  # açılışta çekirdeğin açtığı tekil (kurucu ona yalnız referans tutar)
@@ -280,9 +280,9 @@ def test_modul_BASLAT_idempotent_TEK_isci_DURDUR_isciyi_birakir_ikinci_DURDUR_et
     """start_headless_db_maintenance(kök) iki kez → AYNI işçi, tek DBMaintenance iş parçacığı, işçi kökü = verilen kök;
     stop_headless_db_maintenance() → işçinin bayrağı kalkar, iş parçacığı biter, modül işçisi None; ikinci stop etkisiz
     (hiçbir şey denenmez: istisna yok, günlük kaydı — 'durdurulamadi' ERROR'u dahil — YOK)."""
-    import services.headless_db_maintenance as hdm
-    from database import patient_database as pdb
-    from database import treatment_history_db as thdb
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     caplog.set_level(logging.DEBUG, logger=_LOG)
     monkeypatch.setattr(hdm, "_worker", None)
@@ -316,8 +316,8 @@ def test_modul_BASLAT_idempotent_TEK_isci_DURDUR_isciyi_birakir_ikinci_DURDUR_et
 def test_modul_BASLAT_kurucu_PATLARSA_hata_GUNLUGE_doner_None_isci_yok(app, monkeypatch, caplog):
     """Tedavi DB'si açılışta açılamamış (açılış kilidi → kurucu RuntimeError) → start_headless_db_maintenance None döner, modül işçisi
     None kalır, yeni iş parçacığı yok; ERROR 'Headless DB bakim servisi baslatilamadi' istisna iziyle."""
-    import services.headless_db_maintenance as hdm
-    from database import treatment_history_db as thdb
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setattr(hdm, "_worker", None)
     monkeypatch.setattr(thdb, "_treatment_db_instance", None)
@@ -333,7 +333,7 @@ def test_modul_DURDUR_bakim_HIC_BASLAMAMISSA_etkisiz_SAHTE_hata_izi_YOK(monkeypa
     """Modül işçisi yokken (bakım açılışta başlatılamamış ya da hiç başlatılmamış; `_shutdown` her kapanışta çağırır)
     stop_headless_db_maintenance() → hiçbir şey denenmez: istisna yok, işçi None kalır, günlükte HİÇBİR kayıt yok
     ('durdurulamadi' ERROR'u + izi basılmaz)."""
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     monkeypatch.setattr(hdm, "_worker", None)
     caplog.set_level(logging.DEBUG, logger=_LOG)
@@ -347,7 +347,7 @@ def test_modul_DURDUR_isci_KENDI_is_parcacigindan_durdurulursa_hata_GUNLUGE_isci
 ):
     """Durdurma işçinin KENDİ iş parçacığında çağrılır (join → RuntimeError 'cannot join current thread') → istisna dışarı sızmaz,
     ERROR 'Headless DB bakim servisi durdurulamadi' izle yazılır, işçinin bayrağı kalkmış ve modül işçisi yine None olur."""
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     w = _servis(app, None)
     w._thread = threading.current_thread()  # durdurma çağrısı bakım iş parçacığının kendisinden geliyor
@@ -529,7 +529,7 @@ def test_yedek_dizini_KURULAMAZSA_tur_ERROR_ile_biter_hicbir_yedek_ya_da_kopya_Y
 def test_kurtarma_zarfi_YAZILAMAZSA_yedek_YINE_alinir_zarf_YOK_uyari(app, tdb, kasa, caplog):
     """Kurtarılacak anahtar var ama kurtarma kodu okunurken sır deposu düşer (OSError) → _run_backup tedavi yedeğini ALIR, zarf
     YAZILMAZ; WARNING 'kurtarma zarfi guncellenemedi (yedekler ALINDI)' OSError izle; sır deposuna önce anahtarlar sonra kod sorulur."""
-    from utils.backup_recovery import ENVELOPE_NAME
+    from pemf_backend.maintenance.backup_recovery import ENVELOPE_NAME
 
     kasa["degerler"]["sqlcipher_key"] = "KP-sentetik-anahtar"
     kasa["patlat"].add("backup_recovery_code")
@@ -574,8 +574,8 @@ def test_sifreli_anahtar_listesi_OKUNAMAZSA_bos_kume_uyari_ve_ad_desenli_sirlar_
     WARNING; ayar yedeği yine alınır ve adı sır desenli alan (mqtt.pass) yedeğe GİRMEZ, sırsız alanlar kalır."""
     import json
 
-    from services.headless_db_maintenance import HeadlessDBMaintenance
-    from utils.production_config_manager import ProductionConfigManager
+    from pemf_backend.common.production_config_manager import ProductionConfigManager
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     monkeypatch.delattr(ProductionConfigManager, "_ENCRYPTED_KEYS")
     assert HeadlessDBMaintenance._config_sir_yollari() == frozenset()
@@ -710,7 +710,7 @@ def test_dogrulanmis_kopya_SON_ada_tasinamaz_ve_GECICI_silinemezse_False_iki_uya
     """Son ad yerinde DİZİN var (os.replace reddeder) ve kaynak salt-okunur (geçici kopya da salt-okunur → silinemez) → False;
     WARNING 'off-machine kopya hatasi (DOGRULANMADI): <kaynak>' ve 'off-machine gecici kopya silinemedi: <geçici>' (ikisi de OSError izi);
     hedef dizin boş kalır."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     kaynak = tmp_path / "kaynak" / "pemf_treatment_history_20260101_080000.db"
     kaynak.parent.mkdir()
@@ -749,7 +749,7 @@ def test_makine_disi_kurulum_ISARETI_okunamazsa_ROTASYON_YAPILMAZ_eski_kopyalar_
     """Yerel kurulum kimliği dosyası yerine DİZİN var (okuma → PermissionError) → makine dışı kopya doğrulanır ama rotasyon YAPILMAZ:
     tutma 1 olsa da eski iki kopya KALIR, hedefe kurulum işareti yazılmaz; WARNING 'Makine disi kurulum isareti yazilamadi/okunamadi
     — rotasyon YAPILMADI: <hedef>' izle; kurtarma notu yine yazılır."""
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     usb = tmp_path / "usb"
     eski1 = _gecerli_yedek(tdb, usb / "pemf_treatment_history_20260101_080000.db")

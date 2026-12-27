@@ -182,9 +182,9 @@ def test_KAPAT_parola_URETMEZ_durum_OLCMEZ_dogrudan_kapatir(pc, durum):
 def uc(monkeypatch, tmp_path):
     from types import SimpleNamespace
 
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
     from fastapi.testclient import TestClient
-    from servers import api_server, system_router
+    from pemf_backend.api import api_server, system_router
 
     monkeypatch.setattr(auth, "_require", True)
     for ad in (
@@ -216,7 +216,7 @@ def test_KRITIK_uc_hotspot_acik_parola_YOK_iken_BEKLIYOR_parola_gelince_KALKAR(u
 
 
 def test_uc_hotspot_KAPALIYKEN_ve_LAN_istemcisine_BEKLIYOR_denmez(uc):
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     anahtar, _ = eslesme.eslestir("t")
     lan = uc.durum(("192.168.137.70", 52812), headers={"X-API-Key": anahtar})

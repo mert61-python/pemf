@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from servers import ai_router as air
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit import i18n_yardimci as iy
@@ -85,10 +85,10 @@ def test_olculemeyen_kare_KARAR_vermez_gri_kare_olculur():
 # ── Doğrula karesi: ızgara ARANMAZ ─────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture()
 def env(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.settings_router as sr
-    from servers import api_server as apis
-    from utils import kabin_kamerasi as kk
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.settings_router as sr
+    from pemf_backend.api import api_server as apis
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
@@ -153,8 +153,8 @@ def test_KRITIK_karisik_karelerde_YALNIZ_kaliteden_gecen_kare_olculur(env):
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_kalite_metni_HER_karar_icin_istek_dilinde(dil):
-    from servers import ai_pro_hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:
@@ -166,7 +166,7 @@ def test_kalite_metni_HER_karar_icin_istek_dilinde(dil):
 
 # ── AI Pro hazırlık döngüsü ────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_hazirlikta_kalite_kalan_kare_LOKALIZE_EDILMEZ_kapiUyari_KALITE_eylemi(monkeypatch):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     def _bitir():
         air._ai_hazirlik_active = False
@@ -241,8 +241,8 @@ def ns(monkeypatch, tmp_path):
 
 
 def test_KRITIK_seansta_kalite_kalan_turlar_KAYIP_sayilir_STOP_AYNEN_kalite_donunce_SURULUR(ns, monkeypatch):
-    from servers import ai_pro_hedef
-    from utils import estop_mandali
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import estop_mandali
 
     hw = _Donanim()
     monkeypatch.setattr(ns.api.state, "hardware", hw)

@@ -40,7 +40,7 @@ import { EFieldBar } from "@/components/domain/EFieldBar";
 const CANLI = "● canlı";
 const DURAKLADI = "duraklandı";
 
-/** `servers/efield_live.compute` dönüş şekli (alan kümesi); `ts` SUNUCU saatiyle (epoch sn). */
+/** `field/efield_live.compute` dönüş şekli (alan kümesi); `ts` SUNUCU saatiyle (epoch sn). */
 const eField = (sunucuTs: number) => ({
   healthy: 0.02, cancer: 0.05, avg: 0.035, activeCoils: 2, achievedB_T: 0.0025, dutySum: 0.8, ts: sunucuTs,
 });

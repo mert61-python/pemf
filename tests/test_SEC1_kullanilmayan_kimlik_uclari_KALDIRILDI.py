@@ -27,8 +27,8 @@ LOOPBACK = ("127.0.0.1", 52012)
 
 @pytest.fixture
 def uygulama(monkeypatch):
-    import servers.auth as auth
-    from servers import api_server
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth, "_loopback_only_bind", lambda: False)
@@ -49,7 +49,7 @@ def test_KRITIK_SEC1_kullanilmayan_kimlik_ucu_YOK_2xx_ve_sir_DONMEZ(uygulama, is
 
 
 def test_KRITIK_SEC1_uclar_ROTA_tablosunda_YOK():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     yollar = {getattr(r, "path", "") for r in api_server.app.routes}
     kalan = sorted({y for _, y, _ in KALDIRILAN} & yollar)
@@ -60,7 +60,7 @@ def test_KRITIK_SEC1_uclar_ROTA_tablosunda_YOK():
     "yol", ["/api/auth/exchange", "/api/auth/token", "/api/operators", "/api/operators/enroll", "/api/operators/verify"]
 )
 def test_KARSIT_SEC1_kullanilan_kimlik_uclari_YERINDE(yol):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     assert yol in {getattr(r, "path", "") for r in api_server.app.routes}, f"{yol} yanlışlıkla kaldırıldı"
 
@@ -68,13 +68,13 @@ def test_KARSIT_SEC1_kullanilan_kimlik_uclari_YERINDE(yol):
 @pytest.mark.parametrize("yol", ["/api/auth/register", "/api/auth/login", "/api/auth/reset", "/api/auth/login/x"])
 def test_KRITIK_INCE20_kaldirilan_uclarin_ONEKI_muaf_DEGIL(yol):
     """INC-E-20 (R4a-4 · Y634): uçlar kaldırıldı ama `auth._EXEMPT_PREFIXES` önekleri kalmıştı — aynı adla eklenecek bir uç kimliksiz açılırdı."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert not auth.is_exempt(yol), f"{yol} hâlâ kimlik muafiyetinde"
 
 
 @pytest.mark.parametrize("yol", ["/api/auth/exchange", "/api/health", "/api/session/stop"])
 def test_KARSIT_INCE20_kullanilan_muafiyetler_YERINDE(yol):
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.is_exempt(yol), f"{yol} muafiyeti düştü (eşleştirme takası / sağlık / STOP)"

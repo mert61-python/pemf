@@ -273,7 +273,7 @@ BILDIRIMLER = [
     "anahtar,parametre,eski_tr", BILDIRIMLER, ids=[f"{b[0]}-{i}" for i, b in enumerate(BILDIRIMLER)]
 )
 def test_TR_bayt_bayt_eski_metin_EN_ingilizce(anahtar, parametre, eski_tr):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t(anahtar, dil="tr", **parametre) == eski_tr
     en = ceviri.t(anahtar, dil="en", **parametre)
@@ -286,7 +286,7 @@ def test_TR_bayt_bayt_eski_metin_EN_ingilizce(anahtar, parametre, eski_tr):
 
 
 def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     for anahtar, parametre in (
         ("bildirim.teyitsizStop", {"kaynak": "x", "bobinler": [1]}),
@@ -323,7 +323,7 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
 
 @pytest.fixture
 def yayin(monkeypatch):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     giden = []
     monkeypatch.setattr(live_state, "_ws_broadcast_sync", lambda m: giden.append(m))
@@ -331,8 +331,8 @@ def yayin(monkeypatch):
 
 
 def test_bildir_message_Turkce_mesajlar_iki_dilde(yayin):
-    from servers import live_state
-    from utils import ceviri
+    from pemf_backend.common import ceviri
+    from pemf_backend.device import live_state
 
     live_state._bildir(lambda d: ceviri.t("bildirim.sistemKesildi", dil=d), "warning")
     (m,) = yayin
@@ -345,7 +345,7 @@ def test_bildir_message_Turkce_mesajlar_iki_dilde(yayin):
 
 
 def test_eski_cagri_mesajlar_olmadan_ayni_zarf(yayin):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     live_state._push_notification("düz metin", "info")
     n = yayin[0]["data"]
@@ -353,7 +353,7 @@ def test_eski_cagri_mesajlar_olmadan_ayni_zarf(yayin):
 
 
 def test_mqtt_kopma_bildirimi_gercek_islevden_iki_dilde(yayin):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     api_server._on_mqtt_disconnect_api(None, None, 1)
     n = yayin[0]["data"]
@@ -362,8 +362,8 @@ def test_mqtt_kopma_bildirimi_gercek_islevden_iki_dilde(yayin):
 
 
 def test_teyitsiz_stop_bildirimi_kaynak_iki_dilde_gunluk_TR(yayin):
-    from servers import api_server
-    from utils import ceviri
+    from pemf_backend.api import api_server
+    from pemf_backend.common import ceviri
 
     api_server._bildir_teyitsiz_stop([5, 2], lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
     n = yayin[0]["data"]
@@ -393,7 +393,7 @@ def test_teyitsiz_stop_bildirimi_kaynak_iki_dilde_gunluk_TR(yayin):
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c
@@ -411,8 +411,8 @@ def test_dogrulama_zarfi_ve_donanim_hazir_degil_istek_dilinde(istemci):
 
 
 def test_ara_katman_json_govdesi_TR_bayt_bayt_ayni():
-    from servers import api_server
-    from utils import ceviri
+    from pemf_backend.api import api_server
+    from pemf_backend.common import ceviri
 
     assert api_server._json_detay(ceviri.t("hata.authKatmani", dil="tr")) == '{"detail":"Auth katmani kullanilamiyor"}'
     assert (
@@ -427,8 +427,8 @@ def test_ara_katman_json_govdesi_TR_bayt_bayt_ayni():
 
 
 def test_sabit_mesaj_islevleri_istek_dilinde():
-    from servers import api_server
-    from utils import ceviri
+    from pemf_backend.api import api_server
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set("en")
     try:
@@ -448,7 +448,7 @@ def _nack(bobin, istenen, tavan, kip):
 
 
 def test_duty_reddi_metni_TR_bayt_bayt_EN_ingilizce():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     m = _nack(1, 800, 500, "bipolar")
     assert ls.stm_duty_reddi_metni(m, dil="tr") == (
@@ -479,8 +479,8 @@ def test_duty_reddi_metni_TR_bayt_bayt_EN_ingilizce():
 
 def test_duty_reddi_mandal_EYLEMI_istek_dili_EN_olsa_da_TURKCE_kalir():
     """`_stm_red_aktif_seansi_durdur` mandal eylemini `dil="tr"` ile alır: yazı DEĞİŞMEZ (ACİL DURDUR mandal bandı)."""
-    from servers import live_state as ls
-    from utils import ceviri
+    from pemf_backend.common import ceviri
+    from pemf_backend.device import live_state as ls
 
     jeton = ceviri.istek_dili_var.set("en")
     try:
@@ -494,7 +494,7 @@ def test_duty_reddi_mandal_EYLEMI_istek_dili_EN_olsa_da_TURKCE_kalir():
         ceviri.istek_dili_var.reset(jeton)
     import inspect
 
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     kaynak = inspect.getsource(api_server._stm_red_aktif_seansi_durdur)
     assert 'stm_duty_reddi_metni(ham, sifirla=True, dil="tr")' in kaynak, "mandal EYLEM metni Türkçe'ye sabitlenmemiş"
@@ -502,7 +502,7 @@ def test_duty_reddi_mandal_EYLEMI_istek_dili_EN_olsa_da_TURKCE_kalir():
 
 
 def test_duty_reddi_bildirimi_STM_seri_is_parcaciginda_iki_dilde(yayin, monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server.state, "hardware", None, raising=False)
     # seansız ilk kez: bildirim = duty metni + "STM bobin çıkışları durduruldu" (durdurulamadıysa sonuç eki YOK)
@@ -520,7 +520,8 @@ def test_duty_reddi_bildirimi_STM_seri_is_parcaciginda_iki_dilde(yayin, monkeypa
 
 
 def test_komut_red_metni_TR_sabitle_AYNI_EN_ingilizce():
-    from utils import ceviri, stm32_kimlik
+    from pemf_backend.common import ceviri
+    from pemf_backend.device import stm32_kimlik
 
     assert ceviri.t("firmware.komutRed", dil="tr") == stm32_kimlik.KOMUT_RED_METNI  # tek kaynak çifti (sabit ↔ katalog)
     assert stm32_kimlik.komut_red_metni("tr") == stm32_kimlik.KOMUT_RED_METNI
@@ -530,8 +531,8 @@ def test_komut_red_metni_TR_sabitle_AYNI_EN_ingilizce():
 
 def test_firmware_uyumsuz_seans_reddi_istek_dilinde(monkeypatch):
     """Gerçek uç yolu değil, işlev: `stm_red_mesaji` + 409 gövdeleri."""
-    from servers import api_server
-    from utils import ceviri
+    from pemf_backend.api import api_server
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set("en")
     try:

@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """MİKROSERVİS ↔ GÖMÜLÜ YOL ZARF PARİTESİ — denetim 2026-08-28 #09.
 
-Aynı arayüz iki taşımayı da tüketiyor: gömülü yol (`apps/backend/servers/ai_router.py`, klinik EXE) ve GPU
+Aynı arayüz iki taşımayı da tüketiyor: gömülü yol (`backend/server/src/pemf_backend/api/ai_router.py`, klinik EXE) ve GPU
 mikroservisi (`ai_service/app.py`, Docker). Yanıt zarfları AYRIŞINCA arayüz veriyi göremiyor ve
 panel SESSİZCE boş kalıyor — hata yok, uyarı yok, 200 OK.
 
@@ -34,7 +34,7 @@ from pemf_testkit import capraz, kok
 
 _KOK = kok()
 _SERVIS = _KOK / "ai_service" / "app.py"
-_ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
+_ROUTER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 
 
 def _yanit_anahtarlari(predictor_adi: str) -> set[str]:
@@ -154,7 +154,7 @@ def test_KRITIK_counts_sinif_adlari_gomulu_yolla_AYNI():
 
 def test_KRITIK_yan_dosya_cozucusu_VAR():
     """Ana model `/models`'e düşüyordu ama scaler/encoder modül dizinine sabitti."""
-    from utils.model_downloader import yan_dosya_coz
+    from pemf_backend.ai.model_downloader import yan_dosya_coz
 
     assert callable(yan_dosya_coz)
 
@@ -166,7 +166,7 @@ def test_KRITIK_yan_dosya_cozucusu_OLMAYAN_dosyayi_models_agacinda_arar(tmp_path
     ağırlık ağacı klonlanmadığı için çözücü hiçbir şey bulamıyor ve kapı, çözücünün kusuru
     yokken kırmızı yanıyordu. Ön koşul yoksa ölçülecek davranış da yoktur.
     """
-    from utils.model_downloader import find_installed_model, yan_dosya_coz
+    from pemf_backend.ai.model_downloader import find_installed_model, yan_dosya_coz
 
     hedef = "ai_hub/cat_disease/scaler_X.pkl"
     if not find_installed_model(hedef):
@@ -183,7 +183,7 @@ def test_yan_dosya_cozucusu_VAR_OLANI_oldugu_gibi_dondurur(tmp_path):
 
     ⚠️ BİLİNÇLİ SÖZLEŞME DEĞİŞİKLİĞİ (D3.48 · Y18): takipli manifestte özeti olan dosya artık yanında da DENETLENİR (sahte içerikli
     `ai_hub/cat_disease/scaler_X.pkl` reddedilir — `test_D3_48_…`); kısa devre manifest DIŞI yan dosya için aynen."""
-    from utils.model_downloader import yan_dosya_coz
+    from pemf_backend.ai.model_downloader import yan_dosya_coz
 
     var = tmp_path / "yerel_yan.pkl"
     var.write_bytes(b"x" * 500)
@@ -192,7 +192,7 @@ def test_yan_dosya_cozucusu_VAR_OLANI_oldugu_gibi_dondurur(tmp_path):
 
 def test_yan_dosya_cozucusu_HICBIR_KOSULDA_patlamaz():
     """Bulunamazsa yerel yolu döndürür; çağıran kendi hatasını üretir."""
-    from utils.model_downloader import yan_dosya_coz
+    from pemf_backend.ai.model_downloader import yan_dosya_coz
 
     assert yan_dosya_coz("/olmayan/x.pkl", "ai_hub/olmayan_modul/olmayan.pkl") == "/olmayan/x.pkl"
     assert yan_dosya_coz(None, "ai_hub/x/y.pkl") is not None  # type: ignore[arg-type]

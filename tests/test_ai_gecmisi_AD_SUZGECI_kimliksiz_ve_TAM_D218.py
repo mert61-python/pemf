@@ -19,9 +19,9 @@ A, B, C = "kimlik-A-mia-kedi", "kimlik-B-mia-kopek", "kimlik-C-miami"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "gecmis"
     kok.mkdir()

@@ -53,7 +53,7 @@ class _SahteKamera:
 
 def _kapanisi_kaldir():
     """Test yalıtımı: kapanış durumu süreç geneldir (ürün böyle olmalı); sonraki denemeye sızmasın."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     f = getattr(estop_mandali, "kapanis_kaldir", None)
     if f is not None:
@@ -86,9 +86,9 @@ class _Cekirdek:
 def k(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera, hızlı sahte lokalizasyon/doz), GERÇEK onay akışı, GERÇEK HC (kayıtçı kuyruk),
     GERÇEK `backend_service._shutdown`. Sahte olan: bulut/tünel/bakım/zeroconf kapatıcıları (konu dışı; ağ yok)."""
-    import backend_service as bs
-    from servers import ai_pro_hedef
-    from servers import api_server as _api0
+    import pemf_backend.backend_service as bs
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import api_server as _api0
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -98,10 +98,10 @@ def k(monkeypatch, tmp_path):
     ns.bs = bs
     monkeypatch.setattr(ns.air.cv2, "VideoCapture", _SahteKamera)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
-    import servers.sync_worker as _sw
-    import servers.tunnel_manager as _tm
-    import services.headless_db_maintenance as _hm
-    import utils.zeroconf_singleton as _zs
+    import pemf_backend.maintenance.headless_db_maintenance as _hm
+    import pemf_backend.network.sync_worker as _sw
+    import pemf_backend.network.tunnel_manager as _tm
+    import pemf_backend.network.zeroconf_singleton as _zs
 
     monkeypatch.setattr(_sw, "get_cloud_sync", lambda: None)
     monkeypatch.setattr(_tm, "stop_tunnel", lambda: None)
@@ -245,7 +245,7 @@ def test_KRITIK_kapanista_seans_KAYDI_donanim_STOPundan_SONRA_yazilir(k, monkeyp
 def test_KRITIK_kapanis_baslamisken_BAGLAMSIZ_START_HC_ve_ESP_yolunda_REDDEDILIR(k, monkeypatch):
     """Niyet bağlamı olmayan START (iş parçacığı / araç; `update_coil` bu durumda YALNIZ mandala bakar) kapanış
     sürerken geçmemeli: HC tekil + tümü, ESP START (`_esp_start_yayinla`) ve tek boğaz `_mqtt_publish` son savunması."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     _kapat(k)
     sonuc: dict = {}
@@ -346,7 +346,7 @@ def test_KARSIT_Y8_kapanis_sirasinda_ACIL_DURDUR_200_ve_STM_STOP_gonderilir_durd
 def test_KRITIK_kapanis_DISKE_YAZILMAZ_yeniden_baslatmada_mandal_KURMAZ(k, tmp_path):
     """Kapanış bir E-stop değildir: Y46 mandal dosyasına 'kurulu' yazılmamalı (yoksa her temiz kapanıştan sonra açılışta
     'önceki oturumda ACİL DURDUR — sıfırlanmadı' bandı ve Sıfırla'sız START reddi)."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     yol = tmp_path / "estop_mandali.json"
     estop_mandali.kalicilik_kur(yol)
@@ -384,7 +384,7 @@ class _EnjekteKilit:
 
 
 def _mutabakat(sahte):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     once = {t.ident for t in threading.enumerate()}
     bs._start_startup_reconcile(sahte, logging.getLogger("test_kapanis_mutabakat"))
@@ -428,7 +428,7 @@ def test_KRITIK_mutabakat_MQTT_STOP_kapsami_TOPOLOJIDEN_turer_ESPye_DARALTILMAZ(
     """Kapsam TEK kaynaktan: `live_state` topolojisinin (STM ∪ ESP) birleşimi — elle `range(1, 9)` değil, ESP_COIL_IDS'e
     daraltılmış da değil (önceki süreç eski bir sürüm olabilir: 1.9.50 AI Pro 6-7'ye MQTT START yayınlıyordu). Topoloji
     büyürse (bobin 9) kapsam da büyür."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     monkeypatch.setattr(live_state, "ESP_COIL_IDS", {8, 9})
     yayin: list = []
@@ -449,7 +449,7 @@ def test_KRITIK_mutabakat_MQTT_STOP_kapsami_TOPOLOJIDEN_turer_ESPye_DARALTILMAZ(
 # ── (c) B-1.29 — flush bütçesi ──────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_STM_flush_butcesi_MONOTONIK_duvar_saati_GERI_gidince_uzamaz(monkeypatch):
     """Ölü gönderici (kuyruk hiç boşalmaz) + duvar saati ilk okumadan sonra 5 sn GERİ: flush ≤ bütçe + ε sürmeli."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     gercek_time = time.time
     sayac = {"n": 0}

@@ -40,8 +40,8 @@ _HATALAR = ("goc_bekliyor", "anahtar_runtime")
 
 @pytest.fixture(params=[(d, h) for d in _DUSEN for h in _HATALAR], ids=lambda p: f"{p[0]}-{p[1]}")
 def senkron_aparati(request, monkeypatch):
-    import servers.sync_worker as sw
-    from database.sqlcipher_util import GocBekliyorHatasi
+    import pemf_backend.network.sync_worker as sw
+    from pemf_backend.database.sqlcipher_util import GocBekliyorHatasi
 
     dusen_db, hata_turu = request.param
     durum = types.SimpleNamespace(yayin=0, db_deneme=0, senkron=0, db_acilsin=threading.Event())

@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KURTARMA KODU GÖRÜNÜRLÜĞÜ (2026-08-09 denetimi, ENGEL'in ikinci yarısı).
 
-ARIZA: `apps/backend/utils/backup_recovery` kurtarma kodunu `<veri-dizini>\\KURTARMA-KODU.txt` dosyasına
+ARIZA: `backend/server/src/pemf_backend/maintenance/backup_recovery` kurtarma kodunu `<veri-dizini>\\KURTARMA-KODU.txt` dosyasına
 yazıp YALNIZCA log'a bir uyarı düşüyordu. Veteriner log okumaz.
 
 Sonuç: kod, şifreli veritabanıyla AYNI diskte duruyor. Disk ölürse ikisi de gider ve off-site
@@ -21,7 +21,7 @@ from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: on
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -39,7 +39,7 @@ def lan(api):
 @pytest.fixture
 def kod_dosyasi(api, tmp_path, monkeypatch):
     """Kurtarma kodu üretilmiş bir cihaz modeli."""
-    from utils.backup_recovery import CODE_FILE_NAME
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME
 
     monkeypatch.setattr(api, "_app_data_dir", lambda: tmp_path)
     p = tmp_path / CODE_FILE_NAME
@@ -68,7 +68,7 @@ def test_KRITIK_kurtarma_kodu_TUNELDEN_OKUNAMAZ(loopback, kod_dosyasi):
 def test_KRITIK_LAN_gecerli_TOKENLA_da_OKUYAMAZ(lan, kod_dosyasi, monkeypatch):
     """Eşleştirilmiş mobil uygulama bile bu kodu görmemeli: telefon kaybolursa tüm klinik
     verisinin ana anahtarı da kaybolur. Kapı `enforce_privileged` DEĞİL, katı loopback."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: True)
     r = lan.get("/api/system/recovery-code", headers={"X-API-Key": "GECERLI"})
@@ -100,14 +100,14 @@ def test_durum_ucu_KODU_SIZDIRMAZ(loopback, kod_dosyasi):
 def test_KRITIK_onaylanmadikca_UYARI_ister(loopback, kod_dosyasi, monkeypatch):
     """`warn=true` → arayüz kalıcı uyarı gösterir. Bu olmadan operatör kodun varlığını
     ÖĞRENEMİYORDU ve makine dışına kopyalamıyordu."""
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     monkeypatch.setattr(sr, "_kurtarma_durumu", lambda: (True, True, None, str(kod_dosyasi)))
     assert loopback.get("/api/system/recovery-status").json()["warn"] is True
 
 
 def test_onaylandiktan_sonra_UYARI_SUSAR(loopback, kod_dosyasi, monkeypatch):
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     monkeypatch.setattr(sr, "_kurtarma_durumu", lambda: (True, True, "2026-08-09T12:00:00", str(kod_dosyasi)))
     g = loopback.get("/api/system/recovery-status").json()
@@ -118,14 +118,14 @@ def test_sifreleme_KAPALIYKEN_de_kod_VARSA_UYARI_ister_D260(loopback, kod_dosyas
     """⚠️ D2.60 (B-3.64): eski hâli "düz-metin DB'de kurtarma zarfı anlamsızdır → uyarı yok" diyordu — plan bu öncülü YANLIŞ sayar:
     at-rest kapalıyken de hasta alanları `patient_fernet_key` ile şifreli ve zarf onu taşır. Kod dosyası yalnız kurtarılacak anahtar
     varken yazıldığı için "kod VAR" = "zarf var" → operatör onaylayana kadar uyarı GEREKİR (alarm körlüğü: anahtar yoksa kod da yok)."""
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     monkeypatch.setattr(sr, "_kurtarma_durumu", lambda: (False, True, None, "x"))
     assert loopback.get("/api/system/recovery-status").json()["warn"] is True
 
 
 def test_kod_dosyasi_YOKSA_uyari_YOK(loopback, monkeypatch):
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     monkeypatch.setattr(sr, "_kurtarma_durumu", lambda: (True, False, None, "x"))
     assert loopback.get("/api/system/recovery-status").json()["warn"] is False
@@ -136,7 +136,7 @@ def test_kod_dosyasi_YOKSA_uyari_YOK(loopback, monkeypatch):
 
 def test_onay_KALICI_yazilir(loopback, api, tmp_path, monkeypatch):
     monkeypatch.setattr(api, "_app_data_dir", lambda: tmp_path)
-    from utils.backup_recovery import CODE_FILE_NAME
+    from pemf_backend.maintenance.backup_recovery import CODE_FILE_NAME
 
     (tmp_path / CODE_FILE_NAME).write_text(
         "KOD: ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345", encoding="utf-8"
@@ -159,7 +159,7 @@ def test_durum_ucu_LANdan_kimliksiz_REDDEDILIR(lan):
 
 def test_durum_ucu_gecerli_TOKENLA_okunur(lan, kod_dosyasi, monkeypatch):
     """Meşru mobil kullanım kırılmamalı: durum (kod DEĞİL) token'la okunabilir."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "T")
     r = lan.get("/api/system/recovery-status", headers={"X-API-Key": "T"})

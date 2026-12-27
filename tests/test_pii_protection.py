@@ -13,7 +13,7 @@ import pytest
 def test_patient_db_fail_closed_when_encryption_requested(temp_app_data, monkeypatch):
     """PEMF_ENCRYPT_AT_REST=1 ama SQLCipher yok → düz-metin yazmaktansa RuntimeError."""
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -24,7 +24,7 @@ def test_patient_db_fail_closed_when_encryption_requested(temp_app_data, monkeyp
 def test_patient_db_plaintext_ok_when_encryption_off(temp_app_data, monkeypatch):
     """Şifreleme İSTENMEDİYSE (bayrak yok) düz-metin açılır — geriye uyumlu."""
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -58,7 +58,7 @@ def test_treatment_pii_real_by_default_when_plaintext(temp_app_data, monkeypatch
     kırılmıştı — testin kendisi bayattı, kod doğruydu.
     """
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = False  # şifresiz senaryo (dev/yanlış-yapılandırma)
@@ -77,7 +77,7 @@ def test_treatment_pii_masked_when_opt_in(temp_app_data, monkeypatch):
     sessizce ölürse bayrağı açan klinik korumasız kalır.
     """
     monkeypatch.setenv("PEMF_MASK_HISTORY_PII", "1")
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = False
@@ -90,7 +90,7 @@ def test_treatment_pii_masked_when_opt_in(temp_app_data, monkeypatch):
 
 
 def test_treatment_pii_intact_when_encrypted(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True  # SQLCipher açık (üretim) → değerler AYNEN
@@ -116,7 +116,7 @@ def test_treatment_nonpii_param_never_masked(temp_app_data, monkeypatch):
     Maskeleme bayrağı kapalıyken (varsayılan) e-posta da gerçek yazılır — sahip kararı.
     Bayrak açıkken YALNIZ PII maskelenir, duration etkilenmez (ayrım korunmalı).
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     # Varsayılan (maskeleme KAPALI)
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)

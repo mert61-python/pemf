@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Y306 (sahip 19-11, madde 6): MLX bir bobinin değil KABİNİN sensörü — PDF / CSV ve bildirimlerde de "Kabin sensörü (MLX)" adıyla, bobin
-satırlarından AYRI. Kanal → sensör eşlemesi TEK sabit (`utils.kabin_sensoru.MLX_KANALI`, bugün 6); eski kayıtlar da yeni adla (veri
+satırlarından AYRI. Kanal → sensör eşlemesi TEK sabit (`pemf_backend.cabin.kabin_sensoru.MLX_KANALI`, bugün 6); eski kayıtlar da yeni adla (veri
 göçü YOK — DB'de `coil_id` 6 kalır; JSON uçları AYNEN).
 GERÇEK: şifreli tedavi DB'si (geçici kök) + `export_coil_runs_csv` + katalog (TR + EN)."""
 
@@ -13,7 +13,7 @@ import pytest
 
 
 def test_tek_sabit_ve_kanal_denetimi():
-    from utils import kabin_sensoru as ks
+    from pemf_backend.cabin import kabin_sensoru as ks
 
     assert ks.MLX_KANALI == 6
     assert all(ks.kabin_sensoru_kanali_mi(v) for v in (6, "6", 6.0, " 6 "))
@@ -23,8 +23,8 @@ def test_tek_sabit_ve_kanal_denetimi():
 @pytest.fixture
 def db(tmp_path, monkeypatch):
     """CH3 düzeneği (düz kip): geçici veri kökünde gerçek şema."""
-    import utils.secrets_manager as sm
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     sm._cache = None
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -54,8 +54,8 @@ def _kosu(db, sid, bobin, alan, sure):
 
 @pytest.mark.parametrize("dil,ad", [("tr", "Kabin sensörü (MLX)"), ("en", "Cabin sensor (MLX)")])
 def test_KRITIK_CSV_kanal_6_alani_bobin_satirinda_BOS_AYRI_kabin_satirinda(db, dil, ad):
-    from servers import history_router as h
-    from utils import ceviri
+    from pemf_backend.api import history_router as h
+    from pemf_backend.common import ceviri
 
     sid = _seans(db)
     _kosu(db, sid, 1, 0.8, 60)
@@ -79,7 +79,7 @@ def test_KRITIK_CSV_kanal_6_alani_bobin_satirinda_BOS_AYRI_kabin_satirinda(db, d
 
 
 def test_KARSIT_kabin_kanalinda_alan_YOKSA_kabin_satiri_YOK(db):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     sid = _seans(db)
     _kosu(db, sid, 1, 0.8, 60)
@@ -96,7 +96,7 @@ def test_KARSIT_kabin_kanalinda_alan_YOKSA_kabin_satiri_YOK(db):
     ],
 )
 def test_KRITIK_bildirimler_KABIN_sensoru_der_bobin_DEMEZ(dil, beklenen):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     m = [ceviri.t(f"bildirim.{k}", dil=dil, coil=6) for k in ("alanDogrulanamadi", "alanDoygun")]
     for metin, parca in zip(m, beklenen):

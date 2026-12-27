@@ -42,8 +42,8 @@ def nas(tmp_path, monkeypatch):
 
 
 def _duz_db(app: Path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -54,7 +54,7 @@ def _duz_db(app: Path, monkeypatch):
 
 
 def _isci(app: Path, db):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir, w.db, w.patient_db = app, db, None
@@ -65,7 +65,7 @@ def _isci(app: Path, db):
 
 
 def _saat(monkeypatch, an: _dt, mono: float = 3600.0):
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     class _Saat:
         @staticmethod
@@ -160,7 +160,7 @@ def test_KRITIK_saat_GERIDE_rotasyon_bu_turun_YENI_yedegini_silmez_yerel_ve_maki
         assert len(gecmis) == N and _tasiyan(yerel, "EskiHasta"), "ön koşul: N geçerli yedek, okuyucu hastayı görüyor"
 
         db.start_session(treatment_mode="Manuel", patient_name="YeniHasta")  # saat 2026-01-01'e döndü (RTC / BIOS)
-        with caplog.at_level(logging.WARNING, logger="services.headless_db_maintenance"):
+        with caplog.at_level(logging.WARNING, logger="pemf_backend.maintenance.headless_db_maintenance"):
             for k in range(3):
                 _tur(monkeypatch, w, _dt(2026, 1, 1 + k, 9, 0, 0))
                 assert _tasiyan(yerel, "YeniHasta"), (
@@ -234,7 +234,7 @@ def test_KRITIK_gelecek_tarihli_TEK_yedek_gunluk_acilis_yedegini_BASTIRMAZ_ve_ye
         for an in (_dt(2026, 10, 1, 18, 0, 0), _dt(2026, 10, 2, 18, 0, 0), _dt(2036, 10, 3, 18, 0, 0)):
             _tur(monkeypatch, w, an)  # üçüncü gün saat 10 yıl İLERİ gitti, sonra NTP / operatör düzeltti
         db.start_session(treatment_mode="Manuel", patient_name="YeniHasta")
-        with caplog.at_level(logging.WARNING, logger="services.headless_db_maintenance"):
+        with caplog.at_level(logging.WARNING, logger="pemf_backend.maintenance.headless_db_maintenance"):
             alinan = [
                 _acilis(monkeypatch, w, _dt(2026, 10, 5, 9, 0, 0)),
                 _acilis(monkeypatch, w, _dt(2026, 10, 5, 9, 5, 0)),  # aynı sabah yeniden başlatma
@@ -283,7 +283,7 @@ def test_KRITIK_YALNIZ_gelecek_tarihli_yedekler_varken_acilis_yedegi_ALINIR(temp
         for an in (_dt(2036, 10, 1, 18, 0, 0), _dt(2036, 10, 2, 18, 0, 0)):
             _tur(monkeypatch, w, an)  # bütün geçmiş ileri saatle
         db.start_session(treatment_mode="Manuel", patient_name="YeniHasta")
-        with caplog.at_level(logging.WARNING, logger="services.headless_db_maintenance"):
+        with caplog.at_level(logging.WARNING, logger="pemf_backend.maintenance.headless_db_maintenance"):
             alinan = _acilis(monkeypatch, w, _dt(2026, 10, 5, 9, 0, 0))
         assert alinan == 1, f"yalnız gelecek tarihli yedekler 'taze' sayıldı → açılış yedeği ATLANDI ({alinan})"
         assert _tasiyan(yerel, "YeniHasta"), (

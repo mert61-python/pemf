@@ -33,11 +33,11 @@ ARIZA_BASI = "Cihazın kimlik veritabanı okunamıyor"
 
 @pytest.fixture
 def gecmis(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import history_router as hr
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
@@ -83,8 +83,8 @@ def test_KAPI_D2_2_6_kimlik_DB_arizasinda_TUMU_csv_FAIL_CLOSED_ve_ARIZAYI_soyler
 
 @pytest.fixture
 def dolu(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import auth, operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.security import auth, operator_tokens
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "CIHAZ-TOKEN")
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
@@ -143,7 +143,7 @@ def test_KAPI_D2_2_6_yerel_TERS_VEKIL_XFF_ile_gelen_LAN_istemcisi_cihazin_kendis
 
 
 def test_KAPI_D2_2_6_ayni_dakikada_IKINCI_yedek_ilkinin_UZERINE_yazmaz(dolu, _masaustunu_koru):
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     (r1,) = istekler(
         dolu.app, [("POST", "/api/data/export", {"passphrase": "birinci-parola-d226", "kaydet": True}, None)]

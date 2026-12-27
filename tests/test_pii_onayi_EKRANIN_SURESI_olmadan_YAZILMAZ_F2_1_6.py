@@ -18,9 +18,9 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import treatment_history_db as thm
-    from servers import api_server as api
-    from servers import system_router as sr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import system_router as sr
+    from pemf_backend.database import treatment_history_db as thm
 
     for ad in ("PEMF_RETAIN_PII_DAYS", "PEMF_MASK_HISTORY_PII"):
         monkeypatch.delenv(ad, raising=False)

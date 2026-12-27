@@ -20,10 +20,10 @@ import sqlite3
 import threading
 
 import pytest
-from database import auth_db as adb
-from database.thdb_denetim import DenetimKarisimi
-from database.thdb_pii import PiiKarisimi
-from utils import ceviri
+from pemf_backend.common import ceviri
+from pemf_backend.database.thdb_denetim import DenetimKarisimi
+from pemf_backend.database.thdb_pii import PiiKarisimi
+from pemf_backend.security import auth_db as adb
 
 
 def _kilitli(*a, **k):
@@ -36,7 +36,7 @@ def kimlik_db(tmp_path):
 
 
 def test_acl_kilidi_uygulanamazsa_acilis_dusmez(monkeypatch, tmp_path, caplog):
-    from utils import file_acl
+    from pemf_backend.security import file_acl
 
     def _icacls_patla(*a, **k):
         raise OSError("icacls bulunamadı")
@@ -98,7 +98,7 @@ class _DenetimDb(DenetimKarisimi):
 
 
 def test_denetim_izi_surum_ve_ayrinti_cozulemese_de_yazilir(monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     def _patla():
         raise OSError("VERSION okunamadı")

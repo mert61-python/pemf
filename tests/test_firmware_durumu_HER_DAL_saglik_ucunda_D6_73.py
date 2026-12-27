@@ -7,7 +7,7 @@ firmware_manager.durum()` (yerel/LAN istemci). AMA kapı KÖR: D1.116 kapısı d
 okuyor; H-1.2 kapısı `acilis_denetimi`nin DÖNÜŞ değerine bakıyor. Bir dalda dönüşü kurup `_durum_yaz`ı atlayan mutant (dal sonucu
 döner ama sağlık ucuna YAZILMAZ) 11 firmware kapı dosyasının HEPSİNDE yeşil kaldı (135 passed): "manifest okunamadı → BEKLE" dalı
 ve yakma sonucu dalı (`[kod] özet`).
-KAPI (planın yöntemi): `PEMF_FW_AUTO_UPDATE` kapalı (klonda koşucusu 0) + SAHTE yakıcı (`utils.stm_yakma._kos` — EN ALT kat; aparat
+KAPI (planın yöntemi): `PEMF_FW_AUTO_UPDATE` kapalı (klonda koşucusu 0) + SAHTE yakıcı (`pemf_backend.update.stm_yakma._kos` — EN ALT kat; aparat
 `test_firmware_yakma_sonrasi_SURUM_TEYIDI_H11`) ile `acilis_denetimi`nin bir dalı koşulur, ardından GERÇEK `/api/health` (TestClient,
 loopback istemci) çağrılır: `firmwareGuncelleme` o dalın eylem / gerekçe / sonuç alanlarını taşımalı. Dallar: manifest yok (BEKLE),
 bayrak kapalı karar (yakılmadı), yakma sonrası sürüm teyidi tutmadı, yakma başarılı, yakıcı hatası, aynı SHA ikinci kez (Y80).
@@ -30,7 +30,7 @@ ALANLAR = ("kontrol_edildi", "eylem", "gerekce", "uygulandi", "hata", "firmwareS
 
 def _saglik_firmware() -> dict:
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     r = TestClient(api.app, client=("127.0.0.1", 50173)).get("/api/health")
     assert r.status_code == 200, r.text

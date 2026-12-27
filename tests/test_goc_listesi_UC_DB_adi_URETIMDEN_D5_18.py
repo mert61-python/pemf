@@ -21,10 +21,10 @@ import inspect
 
 
 def test_KRITIK_D518_goc_listesi_UC_DB_adini_URETIMDEN_alir(temp_app_data):
-    from database.auth_db import AuthDB
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security.auth_db import AuthDB
 
     tedavi = TreatmentHistoryDB(temp_app_data)
     try:

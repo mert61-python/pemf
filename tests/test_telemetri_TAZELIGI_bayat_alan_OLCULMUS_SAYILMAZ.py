@@ -58,7 +58,7 @@ _ALANLAR = ("objectTemp", "ambientTemp", "magneticMt", "currentA")
 
 @pytest.fixture()
 def kur(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     yayinlar: list[dict] = []
     saat = _ModulSaati()
@@ -202,7 +202,7 @@ def test_KARSIT_firmware_periyodunda_gelen_olcum_TITRESMEZ(kur):
 
 def test_KRITIK_pencere_FIRMWARE_periyodundan_turer():
     """Pencere elle yazılmış bir sayı değil: firmware `SENSOR_ZIRVE_PENCERE_MS` ile eşlenir."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     kaynak = (KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c").read_text(encoding="utf-8")
     m = re.search(r"#define\s+SENSOR_ZIRVE_PENCERE_MS\s+(\d+)U", kaynak)

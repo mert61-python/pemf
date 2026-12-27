@@ -60,7 +60,7 @@ def _baytlar(yol) -> bytes:
 
 @pytest.fixture
 def pdb(tmp_path):
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     return PatientDatabase(str(tmp_path / "patients.db"))
 
@@ -78,7 +78,7 @@ def _gercek_baglanti(pdb):
 
 def test_KRITIK_Y121_toplu_silmede_VACUUM_duserse_KALICI_isaret(pdb, tmp_path):
     """MUTASYON: işaret yazılmaz → KIRMIZI."""
-    from database.patient_database import PatientDatabase
+    from pemf_backend.database.patient_database import PatientDatabase
 
     for i in range(3):
         pdb.add_patient({"name": f"Hasta Y121 {i}", "owner": "S"})
@@ -94,7 +94,7 @@ def test_KRITIK_Y121_toplu_silmede_VACUUM_duserse_KALICI_isaret(pdb, tmp_path):
 def test_KRITIK_Y121_gunluk_bakim_turu_bekleyen_VACUUMU_yapar_kalinti_GIDER(pdb, monkeypatch):
     """Günlük bakımın GERÇEK turu (ilk tur = açılış) seans yokken hasta DB'sinin bekleyen VACUUM'unu koşar: işaret kalkar, silinen
     hastaların saklanan değerleri dosyadan gider. MUTASYON: döngüde hasta DB çağrısı yok → KIRMIZI."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     kimlikler = [pdb.add_patient({"name": f"Kalinti Y121 {i}", "owner": "Sahip Y121"}) for i in range(3)]
     with pdb._get_connection() as c:
@@ -126,7 +126,7 @@ def test_KRITIK_Y121_gunluk_bakim_turu_bekleyen_VACUUMU_yapar_kalinti_GIDER(pdb,
 
 def test_KARSIT_seans_SURERKEN_bekleyen_VACUUM_yapilmaz(pdb, monkeypatch):
     """VACUUM tüm DB'yi kilitler — seans sürerken ATLANIR (D1.58 ile aynı kural), işaret kalır."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     pdb.add_patient({"name": "Seans Y121", "owner": "S"})
     _disk_dolu(pdb)

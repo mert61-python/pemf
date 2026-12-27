@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `servers/firmware_manager.py` (yarım yakma kurtarması) + `utils/stm32_kimlik.py` (uyum kararı) kapsanmayan kolları — her test
+"""KP-3 C · `update/firmware_manager.py` (yarım yakma kurtarması) + `device/stm32_kimlik.py` (uyum kararı) kapsanmayan kolları — her test
 bir DAVRANIŞ iddiası. ⚠️ Ürün kodu DEĞİŞMEDİ; gerçek kart / ST-Link YOK — `stm_yakma.yedekten_geri_don` ve kayıt yazıcısı sahtelenir.
 
 - Sürüm eşitliği: ayrıştırılamayan sürüm hedefe "ulaşılmış" SAYILMAZ; `2.4` ≡ `2.4.0`.
@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import logging
 
-from servers import firmware_manager as fm
-from utils import stm32_kimlik as sk
-from utils import stm_yakma as sy
+from pemf_backend.device import stm32_kimlik as sk
+from pemf_backend.update import firmware_manager as fm
+from pemf_backend.update import stm_yakma as sy
 
 
 def test_surum_esitligi_ayristirilamayan_ulasilmis_sayilmaz():

@@ -25,8 +25,7 @@ AZAMI_BEKLEME_S = 4.0
 @pytest.fixture()
 def yavas_yazim(monkeypatch):
     """`_yaz`ın ACL adımı `birak` verilene dek sürer (yavaş disk / takılan icacls); `girdi` = yazım kilidi tutuyor."""
-    from servers import eslesme
-    from utils import file_acl
+    from pemf_backend.security import eslesme, file_acl
 
     girdi, birak, bitti = threading.Event(), threading.Event(), threading.Event()
     gercek = file_acl.lock_down_file
@@ -48,9 +47,10 @@ def yavas_yazim(monkeypatch):
 
 def test_KRITIK_kayit_yazilirken_telefon_istegi_ACIL_DURDURu_BEKLETMEZ(monkeypatch, yavas_yazim):
     """MUTASYON: `_liste`deki kilitsiz önbellek okuması silinirse → ACİL DURDUR yazım bitene dek yanıt alamaz → KIRMIZI."""
-    import servers.auth as auth
-    from servers import api_server, eslesme
-    from utils import estop_mandali
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.security import eslesme
 
     monkeypatch.setattr(auth, "_require", True)
     anahtar, _kayit = eslesme.eslestir("telefon")
@@ -91,7 +91,7 @@ def test_KRITIK_kayit_yazilirken_telefon_istegi_ACIL_DURDURu_BEKLETMEZ(monkeypat
 
 def test_KRITIK_kaldirilan_cihaz_kaldir_DONDUKTEN_sonra_GECMEZ_kalan_gecer(yavas_yazim):
     """Kilitsiz okuma güvenliği gevşetmez: kaldırma yazımı sürerken kalan cihaz geçer (beklemez); `kaldir` dönünce kaldırılan GEÇMEZ."""
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     a, ka = eslesme.eslestir("kaldirilacak")
     b, _kb = eslesme.eslestir("kalan")
@@ -113,7 +113,7 @@ def test_KRITIK_kaldirilan_cihaz_kaldir_DONDUKTEN_sonra_GECMEZ_kalan_gecer(yavas
 
 def test_onbellek_YOKKEN_sorgu_diskten_KILITLE_okur_bozuk_kayitta_FAIL_CLOSED():
     """Kısa yol yalnız DOLU önbellekte: ilk sorgu diskten okur; bozuk kayıtta hiçbir anahtar geçmez."""
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     anahtar, _k = eslesme.eslestir("telefon")
     p = eslesme._dosya()

@@ -21,7 +21,7 @@ TUNEL = {"cf-connecting-ip": "203.0.113.4", "cf-ray": "9b-IST"}
 
 
 def _c(host: str):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=(host, 51304))
 
@@ -38,7 +38,7 @@ def test_KRITIK_D3_04_LAN_kimliksiz_liste_ve_PDF_AYNI_sinif_ALIR(analiz):
 
 
 def test_KRITIK_D3_04_tunel_kimliksiz_liste_ve_PDF_ALAMAZ(analiz, monkeypatch):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", True)  # üretim profili: device.env / launcher PEMF_REQUIRE_AUTH=1
     _, sid = analiz
@@ -49,7 +49,7 @@ def test_KRITIK_D3_04_tunel_kimliksiz_liste_ve_PDF_ALAMAZ(analiz, monkeypatch):
 
 
 def test_KARSIT_D3_04_toplu_silme_LANdan_kimliksiz_YAPILAMAZ(monkeypatch):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", True)
     r = _c("192.168.1.66").post("/api/ai/log/delete_all", json={"confirm": "SIL"})

@@ -23,7 +23,7 @@ MEYDAN = "0123456789abcdef" * 4
 
 
 def _saglik(monkeypatch, *, sir=SIR, meydan=MEYDAN, istemci="127.0.0.1", port=8123, basliklar=None):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     if sir is None:
         monkeypatch.delenv("PEMF_SAHIPLIK_SIRRI", raising=False)
@@ -78,7 +78,7 @@ def test_GBA3_kanit_YALNIZ_sir_meydan_okuma_ve_loopback_varken(monkeypatch, duru
 def test_GBA3_dinlenen_PORT_bilinmezse_kanit_YOK_fail_closed(monkeypatch, sunucu):
     """GI3 (Y242 — test yazılabilen satıra pragma YASAK): ASGI `scope["server"]` yoksa / portu tamsayı değilse (unix soketi,
     eksik sunucu bilgisi) kanıt ÜRETİLMEZ — port bağı olmadan HMAC aktarmaya açık olurdu. Karşıt: aynı istek portla kanıt alır."""
-    from servers import system_router
+    from pemf_backend.api import system_router
     from starlette.requests import Request
 
     monkeypatch.setenv("PEMF_SAHIPLIK_SIRRI", SIR)

@@ -72,8 +72,8 @@ class _Cv2:
 
 @pytest.fixture()
 def kk(tmp_path, monkeypatch):
-    from utils import kabin_kamerasi as kk
-    from utils import kamera_kimligi
+    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.cabin import kamera_kimligi
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     kok = tmp_path / "veri"
@@ -91,7 +91,7 @@ def _liste(*aygitlar):
 
 
 def test_vidpid_aygit_yolundan_ve_esleme_KURALLARI():
-    from utils import kamera_kimligi as kmk
+    from pemf_backend.cabin import kamera_kimligi as kmk
 
     assert kmk.vidpid(PUSAT["aygit_yolu"]) == "VID_1BCF&PID_28C4" and kmk.vidpid("yok") is None
     assert kmk.esle(PUSAT, _liste(HP, PUSAT)) == (1, "yol")
@@ -115,7 +115,7 @@ def test_KRITIK_secim_KIMLIKLE_saklanir_MSMF_sirasi_degisince_DOGRU_kamera_acili
 
 
 def test_KRITIK_kimlik_BULUNAMAZSA_kamera_ACILMAZ_ve_EYLEM_metni_kimligi_soyler(kk):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     kk, aygitlar, _kok = kk
     aygitlar[:] = _liste(HP, PUSAT)
@@ -156,7 +156,7 @@ def test_kare_al_ADET_ayni_acilista_son_N_kare_ve_KIMLIK(kk):
 
 
 def test_KRITIK_kare_ucu_KIMLIK_bulunamazsa_409_EYLEM_metni(kk):
-    import servers.api_server as apis
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     kk, aygitlar, _kok = kk

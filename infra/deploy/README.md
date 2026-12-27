@@ -5,7 +5,7 @@
 > Sahip ESP kartlarını sistemden **söktü**. Bobin 6-7 zaten 2026-09-10'da STM32'ye taşınmıştı;
 > geriye ESP olarak yalnız **slot 8** kalmıştı ve o da artık takılı değil.
 >
-> **Tek kaldıraç:** `PEMF_ESP_ENABLED` (varsayılan `0`) → `apps/backend/servers/live_state.esp_etkin()`
+> **Tek kaldıraç:** `PEMF_ESP_ENABLED` (varsayılan `0`) → `backend/server/src/pemf_backend/device/live_state.esp_etkin()`
 > * `0` — MQTT dinleyicisi hiç başlamaz, `_mqtt_publish` yayın yapmadan `False` döner,
 >   arayüzde "ESP / MQTT" rozeti çizilmez (durum `devre_disi`, arıza değil).
 > * `1` — aşağıda anlatılan her şey **aynen** geri gelir.
@@ -125,7 +125,7 @@ kendi gönderdiği sahte IP zincire girer ve oran-sınırlama sahte IP döndüre
 Klinikler farklı WiFi'den bağlanacaksa tünel gerekir; binary repoda yok:
 1. İndir: https://github.com/cloudflare/cloudflared/releases → `cloudflared-windows-amd64.exe`
 2. Şuraya koy: `guii\bin\cloudflared\cloudflared.exe`
-3. EXE'yi yeniden derle (`build_backend_exe.ps1`) — spec artık `bin/cloudflared`'ı otomatik bundle eder.
+3. EXE'yi yeniden derle (`build_backend_exe.ps1`) — spec artık `backend/server/bin/cloudflared`'ı otomatik bundle eder.
 4. Klinik kurulumunda tünel zaten `device.env` ile açık; ilk açılışta `tunnel_url` Supabase `devices`'a yazılır.
 
 ---
@@ -144,7 +144,7 @@ Klinikler farklı WiFi'den bağlanacaksa tünel gerekir; binary repoda yok:
 - [ ] Sunucu public → `PEMF_REQUIRE_AUTH=1` **+** reverse-proxy/TLS **+** CORS daraltma (asla `*`).
 - [ ] `service_role` anahtarı hiçbir yere konmadı (yalnız anon/publishable gömülü).
 - [ ] Klinik tünel açıksa auth **otomatik zorunlu**: backend tüneli açarken `PEMF_REQUIRE_AUTH=1`'i kendisi zorlar (`backend_service._force_auth_for_tunnel`); `deploy\device.env` ikisini birlikte açar. `-EnableTunnel` kurucunun (Inno → `setup_services.ps1`, tüneli profilden okur) değil, `install_backend_service.ps1`'in (A-11) parametresidir.
-- [ ] Klinik MQTT (A-04 · D1.104): broker tabanı **anonimdir** (`allow_anonymous true` — `bin\mosquitto\mosquitto.conf`,
+- [ ] Klinik MQTT (A-04 · D1.104): broker tabanı **anonimdir** (`allow_anonymous true` — `backend\server\bin\mosquitto\mosquitto.conf`,
   `setup_services.ps1`, `install_mosquitto_service.ps1`); ESP bugün kapalı. Tabana `allow_anonymous false` **yazmayın**: kimliksiz ESP
   firmware'i bağlanamaz, bobin 8'in STOP yolu kopar. Kimlik ESP dönüşünde tek adımla gelir — yönetici PowerShell'de
   `PEMF_Backend.exe --mqtt-kimlik hazirla --firmware <sketch dizini>`: kimlik deposu (`C:\ProgramData\PEMF_System\mqtt_kimlik.json`) +
@@ -159,7 +159,7 @@ Klinikler farklı WiFi'den bağlanacaksa tünel gerekir; binary repoda yok:
 
 ## 7) Build notu
 
-`tools\build\PEMF_Backend_onedir.spec` artık `infra/deploy/` (env profilleri) ve (varsa) `bin/cloudflared`'ı
+`tools\build\PEMF_Backend_onedir.spec` artık `infra/deploy/` (env profilleri) ve (varsa) `backend/server/bin/cloudflared`'ı
 da bundle eder. Build: `tools\build\build_backend_exe.ps1` → `<BuildRoot>\dist\PEMF_Backend\` (varsayılan `guii\PEMF_BUILD\dist\PEMF_Backend\`; derin hedefte MAX_PATH için `-BuildRoot C:\PEMF_BUILD`).
 
 ---
@@ -167,7 +167,7 @@ da bundle eder. Build: `tools\build\build_backend_exe.ps1` → `<BuildRoot>\dist
 ## 8) Çok hesaplı klinik — ikinci Windows hesabı (Y96 · Y182 · S-LN.5)
 
 Saha kurulumu launcher'dır. Hasta veri dizini `C:\ProgramData\PEMF_System\PEMF_GUI` onu ilk kuran Windows hesabına kilitlidir
-(backend `apps/backend/utils/file_acl.py`). Aynı bilgisayarda İKİNCİ bir Windows hesabı launcher'ı açarsa uygulama hasta kayıtlarını
+(backend `backend/server/src/pemf_backend/security/file_acl.py`). Aynı bilgisayarda İKİNCİ bir Windows hesabı launcher'ı açarsa uygulama hasta kayıtlarını
 açamaz (görünür arıza, veri bölünmez) ve launcher **Paylaşımı kur (yönetici)** düğmesini gösterir. Elle grup / ortam değişkeni adımı GEREKMEZ:
 
 1. Düğme tek seferlik yönetici izniyle (UAC) `PEMF Data Users` yerel grubunu kurar (yoksa), bu hesabı ve veriyi kuran hesabı gruba ekler ve

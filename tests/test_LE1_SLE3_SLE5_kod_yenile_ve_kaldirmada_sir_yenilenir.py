@@ -7,7 +7,7 @@ yenile" (`POST /api/auth/eslestirme-kodu/yenile`, YALNIZ loopback + bilinçli JS
 AYNI yeni koda; eski kod takasta 403; eşleşmiş telefonlar ETKİLENMEZ (anahtarları koddan bağımsız).
 S-LE.5 ÖLÇÜLEN: çözümleme (eşleştirme) sırrı cihaz başına tek ve kalıcı — kaldırılan telefon tünel adresini çözmeye devam ediyordu. KURAL:
 eşleştirme kaldırılınca sır YENİLENİR (bulut özeti bir sonraki kalp atışında yeni değere yazılır); öteki telefonların anahtarı geçerli kalır.
-GERÇEK: uçlar (TestClient), `servers.eslesme`, sır deposu + `pairing_code.txt` (conftest veri kökü), `sync_worker` (sahte EN ALT: Supabase).
+GERÇEK: uçlar (TestClient), `pemf_backend.security.eslesme`, sır deposu + `pairing_code.txt` (conftest veri kökü), `sync_worker` (sahte EN ALT: Supabase).
 """
 
 from __future__ import annotations
@@ -24,8 +24,9 @@ YOL = "/api/auth/eslestirme-kodu/yenile"
 
 @pytest.fixture
 def o(monkeypatch):
-    import servers.auth as auth
-    from servers import api_server, eslesme
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.security import eslesme
 
     monkeypatch.setattr(auth, "_require", True)
 
@@ -96,7 +97,7 @@ def test_KRITIK_SLE5_kaldirmada_cozumleme_sirri_YENILENIR_oteki_telefon_ETKILENM
 
 
 def test_KRITIK_SLE5_bulut_ozeti_kaldirmadan_sonra_YENI_sirla_yazilir(o):
-    from servers import sync_worker as sw
+    from pemf_backend.network import sync_worker as sw
 
     kayit = []
 

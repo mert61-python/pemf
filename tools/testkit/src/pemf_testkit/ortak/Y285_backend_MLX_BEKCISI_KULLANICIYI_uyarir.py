@@ -23,7 +23,7 @@ class _Saat:
 
 
 def _bekci(saat, esik=10.0):
-    from utils.mlx_bekci import MlxBekci
+    from pemf_backend.device.mlx_bekci import MlxBekci
 
     return MlxBekci(saat=saat, esik_s=esik)
 
@@ -31,8 +31,8 @@ def _bekci(saat, esik=10.0):
 # ── headless_core: satır → bekçi → olay ─────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def yalin():
-    import headless_core as hcm
-    from utils.simple_signal import SimpleSignal
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.common.simple_signal import SimpleSignal
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("test-y285")

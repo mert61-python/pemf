@@ -74,7 +74,7 @@ class _Model:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import auth
+    from pemf_backend.security import auth
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

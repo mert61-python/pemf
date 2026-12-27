@@ -22,8 +22,8 @@ L = "D2-2-8-legacy-anahtar"
 
 
 def _anahtarlar(monkeypatch, birincil, legacy=""):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.setenv("PEMF_ENCRYPT_AT_REST", "1")
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: birincil)
@@ -47,7 +47,7 @@ def test_KAPI_D2_2_8_legacy_acik_DBde_yedek_dogrulamasi_ve_tazelik_BIRINCIL_anah
         assert db.yedek_acilir_mi(hedef) is True, (
             "A-13 yedeği (birincil anahtarlı) bu kurulumun doğrulamasında AÇILAMAYAN sayıldı — doğrulama DB'yi açan (legacy) anahtarla"
         )
-        from services.headless_db_maintenance import HeadlessDBMaintenance
+        from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
         w = object.__new__(HeadlessDBMaintenance)
         w.app_data_dir, w.db, w.patient_db = temp_app_data, db, None

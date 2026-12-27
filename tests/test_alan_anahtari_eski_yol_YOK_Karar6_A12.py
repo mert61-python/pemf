@@ -3,7 +3,7 @@
 ESKİ YOL YOK, YENİ ANAHTAR YOK.
 
 D2.45 at-rest anahtarının (`sqlcipher_key`) eski yolunu sildi; hasta alanlarını şifreleyen `patient_fernet_key`in yolu
-(`pemf_gui/config.py::_get_or_create_key`) aynı deseni taşıyordu: SecretsManager'ın `RuntimeError` OLMAYAN her hatası
+(`backend/server/src/pemf_backend/config.py::_get_or_create_key`) aynı deseni taşıyordu: SecretsManager'ın `RuntimeError` OLMAYAN her hatası
 (sır dizinine erişilemiyor — ikinci Windows hesabı; ilk kalıcılaştırma bir kez düştü) → keyring → `.pemf_key_v2` →
 YOKSA YENİ Fernet anahtarı üretip keyring'e (GERÇEK Windows kimlik kasası) ya da dosyaya yazıyordu.
 ÖLÇÜLEN (inceleme sondası, gerçek `main()`, veri kökü başka SID'e kilitli): `keyring.set_password('PEMF_GUI',
@@ -26,8 +26,8 @@ import pytest
 
 @pytest.fixture
 def sm(monkeypatch):
-    from utils import file_acl
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import secrets_manager as _sm
 
     monkeypatch.setattr(file_acl, "lock_down_file", lambda *a, **k: True)
     _sm._cache = None
@@ -47,7 +47,7 @@ def kasa(monkeypatch):
 
 
 def _cfg(tmp_path: Path):
-    from pemf_gui.config import ConfigManager
+    from pemf_backend.config import ConfigManager
 
     return ConfigManager(config_file=str(tmp_path / "cfg" / "config.json"))
 

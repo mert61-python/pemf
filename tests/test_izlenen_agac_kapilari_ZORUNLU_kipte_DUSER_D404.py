@@ -71,7 +71,7 @@ def _gecici_kok(tmp_path: Path, ad: str, dosyalar: dict[str, str | Path]) -> Pat
             shutil.copy2(kaynak, kok / "tests" / hedef)
         else:
             (kok / "tests" / hedef).write_text(kaynak, encoding="utf-8")
-    assert not (kok / "firmware").exists() and not (kok / "apps").exists()
+    assert not (kok / "firmware").exists() and not (kok / "backend").exists()
     return kok
 
 

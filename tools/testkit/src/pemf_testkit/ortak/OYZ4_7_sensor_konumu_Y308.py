@@ -11,8 +11,8 @@ import pytest
 
 @pytest.fixture
 def kok(tmp_path, monkeypatch):
-    import utils.secrets_manager as sm
-    from database.treatment_history_db import TreatmentHistoryDB
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     sm._cache = None
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -23,7 +23,7 @@ def kok(tmp_path, monkeypatch):
 
 @pytest.fixture
 def db(kok):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(kok)
     yield d

@@ -2,7 +2,7 @@
 """K-7 · AI ETİKET EŞLİĞİ arayüz ↔ sunucu (T7) — sürüklenme kapısı.
 
 Aynı model çıktısı (alan adı / sınıf kimliği / belirti) iki yerde metne çevrilir: arayüz `frontend/ui/src/utils/aiDetail.ts`
-(`DETAIL_LABELS`, `VALUE_LABELS`) + `screens/AiHubScreen.tsx` (`DISEASE_FEATURE_TR`) ve sunucu PDF'i `apps/backend/utils/ai_rapor_ogeleri.py`
+(`DETAIL_LABELS`, `VALUE_LABELS`) + `screens/AiHubScreen.tsx` (`DISEASE_FEATURE_TR`) ve sunucu PDF'i `backend/server/src/pemf_backend/reports/ai_rapor_ogeleri.py`
 (`ETIKETLER`, `DEGERLER`, `BELIRTILER`). ÖLÇÜLDÜ (I18N-0, taban `c1e098ef`): 164 ortak kimliğin 69'unda Türkçe BİLEREK farklı (ekran kısa,
 PDF sade — 78099b44, sahip bildirimi 2026-10-18) ve bazı kimlikler yalnız bir tarafta. TR birebir kuralı bunları DONDURUR:
   * ortak kimlikte TR ve EN iki tarafta AYNI — ya da `tools/i18n/ai-etiket-farklari.json` → `farkli` listesinde (gerekçeli);
@@ -52,7 +52,7 @@ def ui_tablosu(tur: str, dil: str) -> dict[str, str]:
 def sunucu_tablosu(tur: str, dil: str) -> dict[str, str]:
     import importlib
 
-    m = importlib.import_module("utils.ai_rapor_ogeleri")
+    m = importlib.import_module("pemf_backend.reports.ai_rapor_ogeleri")
     return {k: _coz(v, "sunucu", dil) for k, v in getattr(m, SV_TABLO[tur]).items()}
 
 

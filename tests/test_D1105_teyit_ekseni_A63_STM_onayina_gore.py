@@ -36,7 +36,7 @@ from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
 
 @pytest.fixture
 def api_ortami(aparat, monkeypatch):  # noqa: F811
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     core, hc, d = aparat
     yayinlar: list = []

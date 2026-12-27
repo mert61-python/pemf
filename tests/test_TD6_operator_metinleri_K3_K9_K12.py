@@ -45,7 +45,7 @@ def _nack(bobin: int, istenen_milli: int, tavan_milli: int, kip: str) -> str:
 
 # ── 1) K3 metni ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_K3_duty_reddi_metni_SADE_ve_EYLEM():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     m = ls.stm_duty_reddi_metni(_nack(1, 800, 500, "bipolar"))
     assert m.startswith(K3_BOBIN1), m
@@ -82,7 +82,7 @@ class _Kart:
     `sessiz`: el sıkışmadan sonra paketlere yanıt yok."""
 
     def __init__(self, tur: str):
-        from utils.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
+        from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
 
         self.tur = tur
         self.port = "COM_TD6"
@@ -122,11 +122,11 @@ def ortam(monkeypatch):
     import socket as _s
     import types
 
-    import headless_core as hcm
-    from controllers.hardware_controller import HardwareController
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils import stm32_transport as st
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.device import stm32_transport as st
+    from pemf_backend.device.hardware_controller import HardwareController
 
     monkeypatch.setattr(st, "VCP_SETTLE_TIME_SEC", 0.0)
     monkeypatch.setattr(st, "HANDSHAKE_PASSIVE_LISTEN_SEC", 0.05)
@@ -268,7 +268,7 @@ def test_KRITIK_K3_STOP_kart_yanitini_BEKLEMEZ(ortam, monkeypatch):
 
 def test_KRITIK_K3_baska_bobinin_reddi_bu_baslatmayi_REDDETMEZ(monkeypatch):
     """İçerik eşlemesi: yalnız BU bobinin duty reddi ret sayılır (önceki canlı tutma paketinin yanıtı karışmasın)."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     satirlar = [("nack", _nack(2, 800, 500, "bipolar")), ("nack", "-> STM_NACK: CRC")]
     core = SimpleNamespace(stm_yanitlari_sonra=lambda taban: list(satirlar), _parse_stm_ok=lambda s: [])
@@ -281,7 +281,7 @@ def test_KRITIK_K3_baska_bobinin_reddi_bu_baslatmayi_REDDETMEZ(monkeypatch):
 
 # ── 3) K12 mandal bandı eylemi ─────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_K12_mandal_eylemi_YALNIZ_ayni_nedenli_mandala_gider():
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     try:
         estop_mandali.eylem_birak("stm_komut_reddi", "EYLEM-K3")
@@ -298,12 +298,12 @@ def test_KRITIK_K12_mandal_eylemi_YALNIZ_ayni_nedenli_mandala_gider():
 
 
 def test_KRITIK_K12_seansta_duty_reddi_mandal_bandina_K3_metnini_tasir(monkeypatch, tmp_path):
-    import event_bus as eb
-    import headless_core as hcm
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils import estop_mandali
+    import pemf_backend.event_bus as eb
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as ls
 
     class _Donanim:
         def stop_all_coils(self):

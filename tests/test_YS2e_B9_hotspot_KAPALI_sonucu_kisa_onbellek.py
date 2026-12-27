@@ -17,7 +17,7 @@ import pytest
 
 @pytest.fixture
 def ns(monkeypatch):
-    from services import headless_services as hs
+    from pemf_backend.network import headless_services as hs
 
     saat = {"t": 1000.0}
     monkeypatch.setattr(hs.time, "monotonic", lambda: saat["t"])

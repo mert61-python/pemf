@@ -5,7 +5,7 @@
 İş bir artalan iş parçacığında koşar, çağıran `join(sinir_sn)` ile bekler. Süre aşılırsa `pytest.fail` → YALNIZ o test (modül
 fikstüründe: o dosyanın testleri) KIRMIZI; süit sürer, backend işi 120 dk sınırında İPTAL olmaz. İleti kök neden kanıtıdır:
 TÜM iş parçacıklarının yığını · süreç / sistem belleği · torch iş parçacığı sayısı · süreç-geneli ağır-import kilidinin
-(`utils.agir_import._KILIT`, RLock — sahibi repr'de) ve Scratch tek-iş kilidinin durumu.
+(`pemf_backend.ai.agir_import._KILIT`, RLock — sahibi repr'de) ve Scratch tek-iş kilidinin durumu.
 ⚠️ Asılan iş parçacığı öldürülemez (Python'da yok): daemon olarak kalır, işçi süreç kapanınca biter. Kapı:
 `tests/test_CY1a_gercek_model_ZAMAN_SINIRI.py`.
 """
@@ -80,7 +80,7 @@ def _tani() -> str:
             satirlar.append("torch paralel: " + " | ".join(torch.__config__.parallel_info().strip().splitlines()[:12]))
         except Exception as e:  # noqa: BLE001
             satirlar.append(f"torch iş parçacığı: okunamadı ({type(e).__name__})")
-    agir = sys.modules.get("utils.agir_import")
+    agir = sys.modules.get("pemf_backend.ai.agir_import")
     satirlar.append(f"agir_import._KILIT: {agir._KILIT!r}" if agir is not None else "agir_import: yüklenmemiş")
     ipd = sys.modules.get("ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca")
     if ipd is not None:

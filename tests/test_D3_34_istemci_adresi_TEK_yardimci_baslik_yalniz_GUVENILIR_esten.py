@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""D3.34 (B-2.4 · B-2.5 · B-2.12 · B-2.20) + İG-9.51 — istemci adresi TEK yardımcıdan (`servers.auth.istemci_adresi`):
+"""D3.34 (B-2.4 · B-2.5 · B-2.12 · B-2.20) + İG-9.51 — istemci adresi TEK yardımcıdan (`pemf_backend.security.auth.istemci_adresi`):
 `cf-connecting-ip` yalnız TÜNEL AÇIKKEN (`PEMF_ENABLE_TUNNEL=1`) LOOPBACK eşten (cihazdaki cloudflared), `x-forwarded-for` yalnız
 BEYANLI ters-proxy'den (`PEMF_TRUSTED_PROXIES`; son atlama — proxy'nin eklediği) kabul edilir; öteki her durumda soket adresi.
 
@@ -34,10 +34,10 @@ def _istek(host: str, basliklar: dict | None = None):
 
 @pytest.fixture
 def uygulama(monkeypatch):
-    import servers.auth as auth
-    import utils.secrets_manager as sm
-    from servers import api_server
-    from servers import auth_router as ar
+    import pemf_backend.security.auth as auth
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.api import api_server
+    from pemf_backend.api import auth_router as ar
 
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: KOD if ad == "pairing_code" else "")
     monkeypatch.setattr(auth, "get_api_token", lambda *a, **k: "d3-34-sahte-jeton")
@@ -87,14 +87,14 @@ def test_KARSIT_B_2_5_tunel_istemcileri_AYRI_kovalarda(uygulama):
     ],
 )
 def test_KRITIK_B_2_12_denetim_izi_via_yalniz_GUVENILIR_esten(uygulama, host, basliklar, beklenen):
-    from servers.audit_log import istemci_ip
+    from pemf_backend.security.audit_log import istemci_ip
 
     assert istemci_ip(_istek(host, basliklar)) == beklenen
 
 
 def test_KRITIK_B_2_20_beyanli_proxy_arkasinda_XFF_SON_atlamasi_istemcidir(uygulama, monkeypatch):
     istemci, ar, auth = uygulama
-    from servers.api_server import _rl_client_ip
+    from pemf_backend.api.api_server import _rl_client_ip
 
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", [ipaddress.ip_network("127.0.0.1/32")])
     anahtarlar = {_rl_client_ip(_istek("127.0.0.1", {"x-forwarded-for": f"9.9.9.9, 203.0.113.{i}"})) for i in range(5)}
@@ -112,7 +112,7 @@ def test_KRITIK_IG_9_51_sunucu_profilinde_proxynin_ILETTIGI_uydurma_cf_basligi_a
     """infra/deploy/server.env: PEMF_ENABLE_TUNNEL=0, PEMF_TRUSTED_PROXIES=127.0.0.1,::1 (nginx). İstemcinin gönderdiği cf-connecting-ip
     nginx'ten AYNEN geçer — her istekte yeni değer = yeni kova olmamalı; anahtar XFF'in son atlaması (nginx'in eklediği)."""
     istemci, ar, auth = uygulama
-    from servers.api_server import _rl_client_ip
+    from pemf_backend.api.api_server import _rl_client_ip
 
     monkeypatch.setenv("PEMF_ENABLE_TUNNEL", "0")
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", [ipaddress.ip_network("127.0.0.1/32")])
@@ -137,7 +137,8 @@ def test_KARSIT_tunel_KAPALI_cihazda_loopback_cf_basligi_yok_sayilir(uygulama, m
 def test_YAPISAL_D3_34_dort_yer_TEK_yardimciyi_kullanir():
     import inspect
 
-    from servers import api_server, audit_log, auth_router
+    from pemf_backend.api import api_server, auth_router
+    from pemf_backend.security import audit_log
 
     kaynak = inspect.getsource(auth_router)
     for uc in ("async def _exchange_code_for_token(",):  # SEC-1: şifre sıfırlama ucu KALDIRILDI (R243 E:G4b)

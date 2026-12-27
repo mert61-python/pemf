@@ -39,7 +39,7 @@ class _FakeSupabase:
 
 
 def _kapali_seans_kur(temp_app_data):
-    from database.treatment_history_db import get_treatment_db
+    from pemf_backend.database.treatment_history_db import get_treatment_db
 
     db = get_treatment_db(temp_app_data)
     sid = db.start_session("Manual", operator_name="Vet", patient_name="Boncuk")
@@ -58,7 +58,7 @@ def _seans_oku(db, sid):
 
 
 def _pull_kos(db, satirlar, monkeypatch):
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     monkeypatch.setenv("PEMF_CLOUD_PATIENT_SYNC", "1")
     w = CloudSyncWorker("", "")
@@ -117,7 +117,7 @@ def test_KRITIK_D1_kapanis_sync_status_SIFIRLAR(temp_app_data):
     ÇEKMEZSE bir sonraki PUSH ('WHERE sync_status=0') kapanışı HİÇ görmez → bulut kopyası SONSUZA
     DEK 'active' kalır (diğer cihazlarda/raporlarda seans hep açık, end_time/duration bulutta hiç
     oluşmaz). Kapanış senkronlanmayı İŞARETLEMELİ."""
-    from database.treatment_history_db import get_treatment_db
+    from pemf_backend.database.treatment_history_db import get_treatment_db
 
     db = get_treatment_db(temp_app_data)
     sid = db.start_session("Manual", operator_name="Vet", patient_name="Boncuk")
@@ -147,7 +147,7 @@ def test_KRITIK_D1_bayat_active_PULL_PUSH_bayragini_SILMEZ(temp_app_data, monkey
     korunan kapanışın bekleyen PUSH bayrağını KOŞULSUZ `sync_status=1` ile silmemeli — yoksa
     kapanış CASE ile korunsa bile bir daha ASLA PUSH edilmez ve bulut sonsuza dek 'active' kalır.
     Kapanış korunuyorsa sync_status da korunur (aynı CASE koşulu)."""
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     db, sid = _kapali_seans_kur(temp_app_data)
     assert _sync_status_oku(db, sid) == 0, "önkoşul: kapanış PUSH bekliyor (sync_status=0)"
@@ -186,7 +186,7 @@ def test_KRITIK_D1_bayat_active_PULL_PUSH_bayragini_SILMEZ(temp_app_data, monkey
 def test_KARSIT_KANIT_gercek_kapanis_bulutttan_UYGULANIR(temp_app_data, monkeypatch):
     """Baska cihazda kapatilan seansin kapanisi yerelde de gorunmeli — koruma yalniz
     'dolu → NULL' yonunu keser, 'NULL/eski → dolu' yonunu DEGIL."""
-    from database.treatment_history_db import get_treatment_db
+    from pemf_backend.database.treatment_history_db import get_treatment_db
 
     db = get_treatment_db(temp_app_data)
     sid = db.start_session("Manual", operator_name="Vet", patient_name="Pamuk")  # ACIK birakildi

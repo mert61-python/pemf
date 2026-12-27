@@ -133,7 +133,7 @@ KARE = np.zeros((8, 8, 3), dtype=np.uint8)
 
 
 def test_KRITIK_T8_seansta_SIKISIK_kare_REFERANSLA_surer_plan_REFERANSTAN():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
@@ -164,7 +164,7 @@ def test_KRITIK_T8_HAZIRLIKTA_sikisik_kare_bugunku_gibi_REDDEDILIR():
 
 @pytest.mark.parametrize("ad,kare", [("kayma_bir_kuyu", "kuyu"), ("kayma_12mm", "12mm"), ("bos_kabin", "bos")])
 def test_KRITIK_T8_plaka_KAYINCA_ya_da_KALKINCA_kare_REDDEDILIR_Y300(ad, kare):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
@@ -185,7 +185,7 @@ def test_KRITIK_T8_plaka_KAYINCA_ya_da_KALKINCA_kare_REDDEDILIR_Y300(ad, kare):
 
 
 def test_KRITIK_T8_YENI_seans_YENI_referans_durdurma_TEMIZLER():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
@@ -300,7 +300,7 @@ def test_KRITIK_T7_seansta_kuyu_araligi_sapmasi_ENGEL_degil_UYARI_hazirlikta_ENG
 
 
 def test_KRITIK_T7_saglayici_bayragi_YALNIZ_referans_VARKEN_acar():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Hat:
         def __init__(self, cfg, **k):

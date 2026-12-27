@@ -26,10 +26,11 @@ from pemf_testkit.topoloji import TUM_STM
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker, live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

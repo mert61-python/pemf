@@ -4,7 +4,7 @@
 05-12'de yayımlanan 27 filelock tavsiyesi CI pip-audit'ini kırmızı yaptı (yayın ucu 39022955). Yamaları filelock 4.2.12 / 4.3.0'da; 4.1.1 ve
 sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı CPython 3.10 → YAMALI SÜRÜM UYUMSUZ. Satırlar YALNIZ erişilemezlik koşulları
 sürdükçe geçerli (YC1b `npm_uygulanamaz` deseni); bu kapı koşulları denetler, biri bozulursa KIRMIZI → satır artık "uygulanamaz" değildir:
-  (1) ürün kodu (apps/backend, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch Inductor / torch.hub /
+  (1) ürün kodu (backend/server/src/pemf_backend, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch Inductor / torch.hub /
       cpp_extension içe aktarmaz, hf_hub_download / snapshot_download / torch.compile çağırmaz; timm.create_model hep `pretrained=False`;
   (2) sevk ağacındaki (tools/ci/paket_yol_tabani.json dist-info'ları) dağıtımlardan filelock'u içe aktaran YALNIZ huggingface_hub
       `utils/_fixes.py` (kilit nesnesi yalnız indirme yolunda) ve torch `_inductor/codecache.py` (işlev içinde, yalnız torch.compile);
@@ -28,7 +28,7 @@ KOK = kok()
 BORC = KOK / "tools" / "ci" / "audit_borcu.json"
 SEVK_KILIDI = KOK / "tools" / "build" / "myenv-requirements.txt"
 PAKET_YOL = KOK / "tools" / "ci" / "paket_yol_tabani.json"
-URUN_KOKLERI = ("apps/backend", "ai_hub", "ai", "ai_service", "moduller", "pemf_gui")
+URUN_KOKLERI = ("backend/server/src/pemf_backend", "ai_hub", "ai", "ai_service", "backend/server/moduller")
 YENI_27 = frozenset(
     f"CVE-2026-{n}"
     for n in (
@@ -197,7 +197,9 @@ def test_KRITIK_yamali_surum_UYUMSUZ_kosulu_yorumlayici_3_10():
 def test_KRITIK_urun_kodu_filelock_yollarini_CAGIRMAZ():
     kaynak = urun_kaynaklari()
     assert len(kaynak) > 150, f"tarayıcı kör — {len(kaynak)} ürün dosyası"
-    assert any(y.startswith("apps/backend/") for y in kaynak) and any(y.startswith("ai_hub/") for y in kaynak)
+    assert any(y.startswith("backend/server/src/pemf_backend/") for y in kaynak) and any(
+        y.startswith("ai_hub/") for y in kaynak
+    )
     ihlal, timm = urun_ihlalleri(kaynak)
     assert ihlal == [], "filelock tavsiyeleri ERİŞİLEBİLİR oldu — uygulanamaz satırları GEÇERSİZ:\n" + "\n".join(ihlal)
     assert timm >= 2, f"timm.create_model çağrıları görülmedi ({timm}) — tarayıcı kör"

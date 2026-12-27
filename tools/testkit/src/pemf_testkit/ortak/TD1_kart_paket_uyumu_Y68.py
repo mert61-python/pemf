@@ -16,7 +16,7 @@ YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 p
 
 @pytest.fixture
 def cekirdek():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("test-td1")

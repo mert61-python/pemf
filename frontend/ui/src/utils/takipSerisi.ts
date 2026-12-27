@@ -26,7 +26,7 @@ import { gunAyMetni } from "@/utils/tarihBicimi";
  * Zaman serisine alınabilecek sayısal ölçütler — modül bazında; `etiket` bir katalog ANAHTARIDIR (gösterimde çevrilir).
  * `alan` noktalı YOL olabilir (iç içe yanıt alanı). `artisIyi`: artışın "iyiye gidiş" olduğu BİLİNEN ölçüt — yalnız onda artış yeşil,
  * azalış uyarı rengi alır; diğerlerinde değişim NÖTR gösterilir (D6.22 · B-6.17: güven ya da tümör sayısı artışı iyileşme değildir).
- * ⚠️ İG-6.134: alan adları GERÇEK yanıttan — em_fantom `n_tumor` (servers/ai_router.py), scratch İÇ İÇE `closure.closure_pct`
+ * ⚠️ İG-6.134: alan adları GERÇEK yanıttan — em_fantom `n_tumor` (api/ai_router.py), scratch İÇ İÇE `closure.closure_pct`
  * (`scratch_analiz` → `"closure": {...}`). Eski `n_tumors` / düz `closure_pct` hiçbir kayıtta yoktu: iki modülde grafik hiç oluşmuyordu.
  */
 export const IZLENEN_OLCUTLER: Record<string, { alan: string; etiket: string; birim: string; artisIyi?: boolean }> = {

@@ -32,7 +32,7 @@ def _referansli(sag) -> None:
 
 @pytest.fixture
 def petri(monkeypatch):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     s = ai_pro_hedef.saglayici_al("petri")
     monkeypatch.setattr(s, "odak_ayari", None, raising=False)
@@ -41,7 +41,7 @@ def petri(monkeypatch):
 
 
 def test_KRITIK_B2_SURESI_DOLAN_seans_odak_ayarini_ve_PLAKA_REFERANSINI_birakir(monkeypatch, tmp_path, petri):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -130,7 +130,7 @@ def _aday(px, label):
 
 
 def test_KRITIK_B4_takip_etiketi_CV_etiketiyle_CAKISINCA_ayni_kuyu_IKI_KEZ_listelenmez():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     sag = type(ai_pro_hedef.saglayici_al("petri"))()
     bir = sag._kimlik_ata([_aday((100, 100), "C2"), _aday((200, 100), "C3")])
@@ -146,7 +146,7 @@ def test_KRITIK_B4_takip_etiketi_CV_etiketiyle_CAKISINCA_ayni_kuyu_IKI_KEZ_liste
 
 
 def test_KARSIT_B4_cakisma_YOKSA_takip_etiketi_KORUNUR():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     sag = type(ai_pro_hedef.saglayici_al("petri"))()
     sag._kimlik_ata([_aday((100, 100), "C2")])
@@ -155,7 +155,7 @@ def test_KARSIT_B4_cakisma_YOKSA_takip_etiketi_KORUNUR():
 
 
 def test_B4_CV_etiketi_de_kullaniliyorsa_DOKUNULMAZ():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     adaylar = [
         {"label": "C2", "cv_label": "C3"},

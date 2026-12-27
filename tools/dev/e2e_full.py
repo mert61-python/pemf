@@ -792,10 +792,10 @@ def main():
         "import sys, runpy; "
         f"sys.path.insert(0, r'{GUII}'); "
         # ⚠️ F4 tasimasi: runpy.run_path betigin dizinini sys.path'e EKLEMEZ.
-        #    backend_service.py ilk satirlarinda `from utils.path_utils import` yapiyor
-        #    ve `utils` artik apps/backend altinda -> bu kok OLMADAN ModuleNotFoundError.
-        f"sys.path.insert(0, r'{GUII / 'apps' / 'backend'}'); "
-        f"runpy.run_path(r'{GUII / 'apps' / 'backend' / 'backend_service.py'}', run_name='__main__')"
+        #    backend_service.py ilk satirlarinda `from pemf_backend.common.path_utils import` yapiyor
+        #    ve `utils` artik backend/server/src/pemf_backend altinda -> bu kok OLMADAN ModuleNotFoundError.
+        f"sys.path.insert(0, r'{GUII / 'backend' / 'server' / 'src'}'); "
+        f"runpy.run_path(r'{GUII / 'backend' / 'server' / 'src' / 'pemf_backend' / 'backend_service.py'}', run_name='__main__')"
     )
     proc = subprocess.Popen(
         [str(PY), "-c", boot, "--host", "127.0.0.1", "--port", str(PORT)],

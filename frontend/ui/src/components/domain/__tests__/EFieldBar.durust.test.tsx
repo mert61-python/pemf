@@ -2,7 +2,7 @@
 /**
  * D1.76 · İG-5.83 · Y6 — canlı E barı HESAPLANMAYAN değeri sayı gibi göstermez ('—').
  *
- * Backend (servers/efield_live.py) hesaplanmayan değer için `null` gönderir (ör. çevresi olmayan ODAK kipi; alanı ölçülmeyen
+ * Backend (field/efield_live.py) hesaplanmayan değer için `null` gönderir (ör. çevresi olmayan ODAK kipi; alanı ölçülmeyen
  * bobinde `achievedB_T = null`). Y369 (sahip 01-12 / 04-12): eski VEKİL model yolunun neden alanları (`egitimAraligiDisi` /
  * `bOlculmuyor` / `egitimAraligiBilinmiyor`) ve "yaklaşık" etiketi KALKTI — backend yalnız ODAK / CST değeri (`kaynak: "cst"`) gönderir.
  * Eski bar sayı olmayan değeri `0` yapıp "0,0000" çiziyordu — "ölçüldü, sıfır" diye okunur (Y6 ihlali).

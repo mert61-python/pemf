@@ -4,12 +4,12 @@
 
 OLCULEN ARIZA. Goc kodunun iki kopyasi, ACL BASARISIZ oldugunda ZIT davraniyordu:
 
-    apps/backend/database/treatment_history_db.py  (tedavi + AI gecmisi)
+    backend/server/src/pemf_backend/database/treatment_history_db.py  (tedavi + AI gecmisi)
         _locked = bool(lock_down_file(backup))
         if _locked: ... return            <- kilitlendiyse emanet SAKLA
         # kilitlenemedi -> AKISI DUSUR   <- FAIL-CLOSED: guvenli-sil
 
-    apps/backend/database/sqlcipher_util.py  (HASTA DB'si)
+    backend/server/src/pemf_backend/database/sqlcipher_util.py  (HASTA DB'si)
         lock_down_file(backup)            <- DONUS DEGERI ATILIYOR
         logger.warning("... ESCROW saklandi (ACL-kilitli): %s")   <- KOSULSUZ
 
@@ -20,7 +20,7 @@ OLCULEN ARIZA. Goc kodunun iki kopyasi, ACL BASARISIZ oldugunda ZIT davraniyordu
      sifrelemenin kendisini anlamsiz kilar — tedavi DB'si tam bu gerekceyle fail-closed.
 
   2. LOG YALAN SOYLUYOR: `lock_down_file` BASARISIZLIKTA HATA FIRLATMAZ, `False` DONER
-     (apps/backend/utils/file_acl.py:110 — "best-effort, cagiran DURMAZ"). Yani `except` dali hic
+     (backend/server/src/pemf_backend/security/file_acl.py:110 — "best-effort, cagiran DURMAZ"). Yani `except` dali hic
      kosmaz; kod dogrudan "ESCROW saklandi (ACL-kilitli)" satirini basar. Uygulanmamis
      bir korumayi duyuran etiket — deponun kayitli hata sinifi: DUGME ETIKETI GERCEGI
      SOYLESIN.
@@ -77,7 +77,7 @@ def ortam(tmp_path, monkeypatch):
     # Bu dosyanin TAMAMI emanet dalini olcer -> bayrak ACIK.
     monkeypatch.setenv("PEMF_KEEP_PLAIN_BACKUP", "1")
     try:
-        from utils import secrets_manager as sm
+        from pemf_backend.security import secrets_manager as sm
 
         if hasattr(sm, "_CACHE"):
             sm._CACHE.clear()
@@ -89,7 +89,7 @@ def ortam(tmp_path, monkeypatch):
 def _acl_sonucu(monkeypatch, sonuc: bool):
     """`lock_down_file`i verilen sonucu DONECEK sekilde degistir (firlatmaz — gercek
     fonksiyonun sozlesmesi de boyle: hata olursa False doner, exception atmaz)."""
-    from utils import file_acl
+    from pemf_backend.security import file_acl
 
     cagri = {"sayi": 0}
 
@@ -102,7 +102,7 @@ def _acl_sonucu(monkeypatch, sonuc: bool):
 
 
 def _goc_kostur(ortam: Path, ad: str, caplog):
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     db = ortam / f"{ad}.db"
     _duz_db_kur(db, ad)
@@ -139,7 +139,7 @@ def test_KRITIK_ACL_UYGULANAMAZSA_duz_metin_yedek_DISKTE_KALMAZ(ortam, monkeypat
 def test_KRITIK_ACL_uygulanamayinca_log_ACL_KILITLI_DEMEZ(ortam, monkeypatch, caplog, baglayici):
     """⚠️ DUGME ETIKETI GERCEGI SOYLESIN.
 
-    `lock_down_file` basarisizlikta FIRLATMAZ, False doner (apps/backend/utils/file_acl.py:110).
+    `lock_down_file` basarisizlikta FIRLATMAZ, False doner (backend/server/src/pemf_backend/security/file_acl.py:110).
     Eski kod donusu atiyor ve kosulsuz "ESCROW saklandi (ACL-kilitli)" basiyordu — yani
     uygulanmamis bir korumayi duyuruyordu. Operator log'a bakip "korundu" saniyordu.
     """
@@ -184,7 +184,7 @@ def test_KARSIT_KANIT_bayrak_KAPALIYKEN_ACL_tutsa_bile_SILINIR(tmp_path, monkeyp
     monkeypatch.setenv("PEMF_KEEP_PLAIN_BACKUP", "0")
     monkeypatch.delenv("PEMF_KEEP_PLAIN_BAK", raising=False)
     try:
-        from utils import secrets_manager as sm
+        from pemf_backend.security import secrets_manager as sm
 
         if hasattr(sm, "_CACHE"):
             sm._CACHE.clear()

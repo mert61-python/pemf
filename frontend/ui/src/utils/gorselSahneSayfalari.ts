@@ -16,7 +16,7 @@
  *    metin ~0,35 px'e iniyor. ⚠️ Oran kilidi bunu ÇÖZMEZ (mozaik uzun-ince) — çözüm panellere
  *    bölmek + tam ekran/zoom.
  *
- * Backend (ADIM 3) artık 7 paneli de yayınlıyor (`utils/panel_yayin.py`). Bu modül o yükü
+ * Backend (ADIM 3) artık 7 paneli de yayınlıyor (`ai/panel_yayin.py`). Bu modül o yükü
  * gezilebilir sayfalara çevirir ve İKİ arızayı da tek kuralla kapatır.
  *
  * ⚠️ `01_input` SAYFASI YEREL DOSYAYI GÖSTERİR, sunucunun kopyasını DEĞİL. Sunucunun `01_input`

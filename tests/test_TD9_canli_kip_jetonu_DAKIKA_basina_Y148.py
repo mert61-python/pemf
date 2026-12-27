@@ -61,9 +61,9 @@ class _Seg:
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
-    from servers import ai_router as air
-    from servers import api_server
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
@@ -189,7 +189,7 @@ def test_KARSIT_gecersiz_oturum_kimligi_ELLE_sayilir(ortam):
 def test_canli_dakika_maliyeti_WEB_ile_AYNI():
     import re
 
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     web = (KOK / "frontend" / "web" / "src" / "config.ts").read_text(encoding="utf-8")
     m = re.search(r"maliyet:\s*\{([^}]*)\}", web)
     assert m and re.search(r"canli_dakika:\s*1\b", m.group(1)) and j.MALIYET.get("canli_dakika") == 1
@@ -197,7 +197,7 @@ def test_canli_dakika_maliyeti_WEB_ile_AYNI():
 
 def test_bekleme_suresi_SAHTE_saat_disinda_gercek_time_kullanilmaz():
     """Aparat kontrolü: modül `time`ı yamalanabilir (gerçek saat testleri yavaşlatmaz)."""
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     assert j.time is time or hasattr(j.time, "monotonic")
 
 
@@ -206,7 +206,7 @@ def test_KRITIK_arayuzun_IKI_canli_dongusu_oturum_basligini_GONDERIR():
     `useEmCanli`) onu gönderir — gönderilmezse canlı kareler "elle analiz" sayılıp kare başına ücretlenir (Y148 ihlali)."""
     import re
 
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     ts = (KOK / "frontend" / "ui" / "src" / "utils" / "canliKare.ts").read_text(encoding="utf-8")
     m = re.search(r'CANLI_OTURUM_BASLIGI = "([^"]+)"', ts)
     assert m and m.group(1).lower() == j.CANLI_OTURUM_BASLIGI, (m and m.group(1), j.CANLI_OTURUM_BASLIGI)

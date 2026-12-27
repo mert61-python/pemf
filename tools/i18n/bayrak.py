@@ -35,7 +35,7 @@ RS_SABITI = "launcher/core/src/dil.rs"
 TS_DESEN = re.compile(r"(export const I18N_EN_ACIK: boolean = )(true|false)")
 RS_DESEN = re.compile(r"(pub const I18N_EN_ACIK: bool = )(true|false)(;)")
 #: I18NI-A3.4: sunucunun istek DIŞI dili (cihaz ayarı) da bayrağa uyar.
-PY_SABITI = "apps/backend/utils/ceviri.py"
+PY_SABITI = "backend/server/src/pemf_backend/common/ceviri.py"
 PY_DESEN = re.compile(r"(?m)^(I18N_EN_ACIK: bool = )(True|False)(?=\r?$)")
 NSIS_DILLERI = {False: ["Turkish"], True: ["Turkish", "English"]}
 

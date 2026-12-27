@@ -3,7 +3,7 @@
 
 Sahip: "termalin canlısında termal görüntü olmamasına rağmen böyle analiz yapıyor." AI Hub "Termal Görüntü Analizi" CANLI kipte
 NORMAL web kamerasıyla (insan yüzü, oda) "Termal anormallik · %95 güven … Hasta (Riskli) (Doğruluk: %95.3)" gösterdi.
-Kök neden [ÖLÇTÜM `ec5e967c`]: `utils/image_domain.EXPECTED` termali BİLEREK dışarıda bırakıyordu (IR kamera gri ya da renk paletli
+Kök neden [ÖLÇTÜM `ec5e967c`]: `ai/image_domain.EXPECTED` termali BİLEREK dışarıda bırakıyordu (IR kamera gri ya da renk paletli
 çıktı verir) → termal uca giren HER görüntü softmax ile en yakın sınıfa güvenle teşhis alıyordu (2026-08-06 CT → "Grade 4 · %100"
 vakasının AYNI sınıfı).
 Düzeltme: `image_domain.termal_analiz` — renkli piksellerin TEK bir termal palete (inferno / magma / plasma / hot / jet / turbo /
@@ -100,8 +100,8 @@ class _SahteTahminci:
 
 @pytest.fixture()
 def uc(monkeypatch):
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     sahte = _SahteTahminci()
     gercek = air._get_or_load_model
@@ -193,7 +193,7 @@ def test_KRITIK_KARARSIZ_arayuz_goruntusu_GECER_ama_DOGRULANAMADI_der(uc):
 
 def test_KRITIK_A24_termal_denetimi_IC_HATADA_REDDEDER(uc, monkeypatch):
     client, sahte, _ = uc
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     def _bozuk(img):
         raise RuntimeError("palet tablosu bozuk")
@@ -216,8 +216,8 @@ def test_KARSIT_KANIT_kacis_kapagi_PEMF_AI_DOMAIN_GUARD_0(uc, monkeypatch):
 
 def test_KRITIK_mikroservis_kolunda_da_kapi_DEVRETMEDEN_once(monkeypatch):
     """GPU profili (`ai_service_enabled()`): termal olmayan görüntü GPU servisine HİÇ gitmez (422)."""
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     devredilen = []
 
@@ -258,7 +258,7 @@ def test_KRITIK_GPU_servisi_PARITE_ret_ve_girdi_dogrulama(monkeypatch):
 
 def test_olcum_dagilimi_IKI_YONDE_marj():
     """Eşikler ölçümden seçildi (modül başı); burada aparat girdilerinde iki yönde marj korunur mu (kapı sabiti modülden OKUNMAZ)."""
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     for p in (SAGLIKLI, HASTA):
         durum, m = dom.termal_analiz(_oku(p))

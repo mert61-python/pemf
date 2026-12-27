@@ -8,7 +8,7 @@
   · ama sunucu ad süzgeci (ev sahibi şeridi kimliksiz hastada, eski APK'nın yalnız-ad sorgusu, kimlik+ad'ın eski-kayıt kolu)
     "mia"/"ışık"/"ipek" yazımlı kaydı DÜŞÜRÜR. D2.18 ÖNCESİ `LIKE %ad%` ASCII harf farkını (mia/MIA) yakalıyordu.
 Ölçüldü (`kayit/k5_sonda_turkce.txt`). Kapı GERÇEK `TreatmentHistoryDB` + GERÇEK `/api/ai/log`. Eşdeğerlik ölçütü ürünün
-KENDİ taşıma kuralı (`utils.turkce_metin.arama_katla`); "Miami" (alt-dize) ve "MIA" (Türkçe'de "mıa") HARİÇ kalmalı (D2.18).
+KENDİ taşıma kuralı (`pemf_backend.common.turkce_metin.arama_katla`); "Miami" (alt-dize) ve "MIA" (Türkçe'de "mıa") HARİÇ kalmalı (D2.18).
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ ESKI = ["Mia", "mia", "MIA", " Mia ", "Işık", "ışık", "IŞIK", "İpek", "ip
 
 
 def _kur(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -34,7 +34,7 @@ def _ozet(kayitlar):
 
 
 def test_KRITIK_C2_1_10_ad_suzgeci_TASIMA_ve_ARAYUZ_ile_ayni_esdegerlikte(tmp_path, monkeypatch):
-    from utils.turkce_metin import arama_katla
+    from pemf_backend.common.turkce_metin import arama_katla
 
     _api, db = _kur(tmp_path, monkeypatch)
     try:

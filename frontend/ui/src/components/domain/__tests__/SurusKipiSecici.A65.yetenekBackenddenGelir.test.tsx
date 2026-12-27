@@ -4,7 +4,7 @@
  * ===========================================================================================================================
  * HEAD: alan yoksa yedek kural `id <= 5` (bobin 1-5 bipolar sayılıyordu) — yeteneği bobin NUMARASINDAN çıkarmak, donanım değişince
  * (sürücü kartı / bobin yerleşimi) sessizce yanlış düğme açar. Artık: alan `true` ise yetenekli; yoksa / `false` ise kilitli (bipolar
- * İSTENMEZ). Backend alanı her STM bobini için yayınlar (`apps/backend/servers/live_state.py` `bipolarYetenek`).
+ * İSTENMEZ). Backend alanı her STM bobini için yayınlar (`backend/server/src/pemf_backend/device/live_state.py` `bipolarYetenek`).
  * Gerçek bileşen; sahte yalnız `apiClient` (gövde kaydedici).
  */
 const mockApiPost = jest.fn(async (..._a: unknown[]) => ({ status: "success" }));

@@ -21,7 +21,7 @@ KOK = kok()
 EN_KATALOGLAR = [
     *sorted((KOK / "frontend/ui/src/i18n/en").glob("*.json")),
     *sorted((KOK / "frontend/web/src/i18n/en").glob("*.json")),
-    KOK / "apps/backend/i18n/en.json",
+    KOK / "backend/server/src/pemf_backend/i18n/en.json",
     KOK / "launcher/i18n/en.json",
     KOK / "frontend/dema-simulator/src/i18n/en.json",
 ]
@@ -56,8 +56,8 @@ def test_eski_ingilizce_modul_adi_HICBIR_EN_katalogda_yok():
 def test_yeni_adlar_arayuz_ve_sunucuda_AYNI_turkce_DEGISMEDI():
     ui_en = _yaprak(KOK / "frontend/ui/src/i18n/en/ai.json")
     ui_tr = _yaprak(KOK / "frontend/ui/src/i18n/tr/ai.json")
-    sv_en = _yaprak(KOK / "apps/backend/i18n/en.json")
-    sv_tr = _yaprak(KOK / "apps/backend/i18n/tr.json")
+    sv_en = _yaprak(KOK / "backend/server/src/pemf_backend/i18n/en.json")
+    sv_tr = _yaprak(KOK / "backend/server/src/pemf_backend/i18n/tr.json")
     beklenen = {  # (arayüz anahtarı, sunucu anahtarı): (EN, TR)
         ("modul.fantomTumor.ad", "ai.model.fantom"): ("Tumor Phantom", "Fantom Tümör"),
         ("modul.petriKuyu.ad", "ai.model.petri"): ("Well Plate", "Petri Kuyu"),

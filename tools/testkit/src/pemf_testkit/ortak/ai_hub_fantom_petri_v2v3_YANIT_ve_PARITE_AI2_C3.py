@@ -31,15 +31,15 @@ def onbellek():
     if not eser_var_mi(*yollar):
         atla(f"fantom / petri ağırlıkları ürün çözücüsünde yok {list(yollar)}")
     capraz.paket_yoksa_atla("ultralytics")
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     return {"em_fantom_cv": air._yukle_em_fantom_cv(), "em_petri_cv": air._yukle_em_petri_cv()}
 
 
 @pytest.fixture()
 def gomulu(onbellek, monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as api
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as api
     from fastapi.testclient import TestClient
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)

@@ -18,14 +18,14 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def raporlar():
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     dizin, _ = sak.raporlar_dizini()  # Y342: İndir artık `PEMF Vet/Raporlar`a (conftest sahtesi)
     return Path(dizin)
 
 
 def _istemci(host: str):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=(host, 51306))
 
@@ -33,7 +33,7 @@ def _istemci(host: str):
 @pytest.fixture
 def seans():
     """CSV yazma yolu ancak VERİ varken koşar (boş DB "kayıt yok" dalına girer — o dal hiç yazmaz; kör kapı olurdu)."""
-    from servers.history_router import get_db
+    from pemf_backend.api.history_router import get_db
 
     sid = get_db().start_session(
         treatment_mode="Manuel", target_condition="test", operator_name="op", patient_name="D305Testi"
@@ -72,7 +72,7 @@ def test_KARSIT_D3_05_cihazin_kendi_ekrani_MASAUSTUNE_yazar(raporlar, seans, uc)
 
 
 def test_KRITIK_D3_05_istek_nesnesi_YOKSA_yazilmaz_fail_closed():
-    from servers.history_router import _masaustune_yazilir_mi
+    from pemf_backend.api.history_router import _masaustune_yazilir_mi
 
     assert _masaustune_yazilir_mi(1, None) is False
     assert _masaustune_yazilir_mi(0, object()) is False

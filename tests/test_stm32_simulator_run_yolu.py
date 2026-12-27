@@ -42,8 +42,8 @@ class _SahteCore:
 
 @pytest.fixture
 def hw():
-    from controllers.hardware_controller import HardwareController
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
+    from pemf_backend.device.hardware_controller import HardwareController
 
     with _ls._live_state_lock:
         _eski = _ls._live_state["stm"]
@@ -87,7 +87,7 @@ def _satir_bekle(sok: socket.socket, onek: str, sure: float) -> str:
 
 
 def test_KRITIK_simulator_run_URUN_paketine_STM_OK_doner_ve_ACIK_kalir(hw, monkeypatch):
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     monkeypatch.setattr(sim, "READY_DELAY_S", 0.0)  # banner beklemesi ölçümü geciktirmesin
     # Bu kapı PAKET yolunu ölçer → işçiler boş (işçi davranışı aşağıdaki ayrı kapıda).

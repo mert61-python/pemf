@@ -3,9 +3,9 @@
 """KEŞİF KANALLARI PORTU `8000` SABİT YAYINLIYORDU, GERÇEK PORT DİNAMİK (denetim 2026-08-17).
 
 Üç yayıncı da portu sabit `8000` olarak duyuruyordu:
-  · mDNS `_pemfvet` kaydı (`apps/backend/servers/api_server` lifespan)
-  · `/api/discovery` yanıtı (`apps/backend/servers/system_router`)
-  · Bulut cihaz-kaydı satırı (`apps/backend/servers/sync_worker` → Supabase `devices`)
+  · mDNS `_pemfvet` kaydı (`backend/server/src/pemf_backend/api/api_server` lifespan)
+  · `/api/discovery` yanıtı (`backend/server/src/pemf_backend/api/system_router`)
+  · Bulut cihaz-kaydı satırı (`backend/server/src/pemf_backend/network/sync_worker` → Supabase `devices`)
 
 Oysa gerçek port dinamik: launcher boş port arıyor (`find_free_port`) ve `infra/deploy/staging.env`
 `8010` veriyor. 8000 MEŞGULKEN telefon YANLIŞ porta bağlanır; `checkHealth` onu eler ve keşif
@@ -20,7 +20,7 @@ import os
 import pathlib
 
 import pytest
-from servers.auto_discovery import get_api_port
+from pemf_backend.network.auto_discovery import get_api_port
 
 # ── 1) Tek gerçek kaynak: PEMF_API_PORT ──────────────────────────────────────
 
@@ -48,7 +48,7 @@ def test_publish_bind_port_env_i_YAZAR(monkeypatch):
 
     ⚠️ `main()` tüm servisi ayağa kaldırdığı için testten çağrılamaz; bu sözleşme tek başına
     sınanabilir olduğu için AYRI fonksiyon (kardeşinde de aynı gerekçe yazılı)."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     # D5: değişken YOKKEN `delenv(raising=False)` geri yüklenecek bir şey KAYDETMEZ → ürünün yazdığı 8123 sonraki dosyalara
     # sızıyordu [ÖLÇTÜM ortam sızıntısı envanteri]. Önce setenv: eski hâl (yok) kaydedilir, test sonunda değişken kaldırılır.
@@ -71,7 +71,7 @@ def _agac(modul):
 
 
 def test_KRITIK_mDNS_kaydi_SABIT_port_yayinlamaz():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     cagrilar = [
         d
@@ -91,7 +91,7 @@ def test_KRITIK_mDNS_kaydi_SABIT_port_yayinlamaz():
 
 @pytest.mark.parametrize(
     "modul_adi, alan",
-    [("servers.system_router", "port"), ("servers.sync_worker", "api_port")],
+    [("pemf_backend.api.system_router", "port"), ("pemf_backend.network.sync_worker", "api_port")],
 )
 def test_KRITIK_kesif_yaniti_SABIT_port_yayinlamaz(modul_adi, alan):
     """`/api/discovery` ve bulut cihaz-kaydı satırı sabit sayı taşımamalı."""
@@ -119,7 +119,7 @@ def test_KRITIK_main_gercek_portu_YAYINLAR():
     `main()`teki çağrıyı silen bir mutasyon sessizce geçiyordu (ölçüldü). `main()` tüm servisi
     ayağa kaldırdığı için çalıştırılamaz → `ast`.
     ⚠️ Yorumlar düğüm DEĞİL: "burada publish_bind_port çağrılmalı" yazan bir yorum geçemez."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     fnler = [n for n in ast.walk(_agac(bs)) if isinstance(n, ast.FunctionDef) and n.name == "main"]
     assert len(fnler) == 1, "main() bulunamadi (yeniden adlandirilmis?) -> kapi KOR kalirdi"

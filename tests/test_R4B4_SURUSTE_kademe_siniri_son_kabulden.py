@@ -128,7 +128,7 @@ def test_KRITIK_hazirlikta_KABUL_kademesi_okunur_suruste_o_kademe_ILK_denemede_A
 
 # ── sağlayıcı: sıra yalnız SEANSTA, son kabul hattan okunur ─────────────────────────────────────────────────────────────────
 def test_KRITIK_saglayici_SEANSTA_surus_sirasi_HAZIRLIKTA_ve_durdurunca_TAM_sira():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Pl:
         def __init__(self, cfg, **k):

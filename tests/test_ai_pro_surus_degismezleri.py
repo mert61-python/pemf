@@ -88,8 +88,8 @@ class _Saat:
 
 @pytest.fixture
 def dongu(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     anlik = (dict(air._ai_organ_cache), air._ai_organ_id, air._ai_owner_client)
     with apis._session_lock:
@@ -167,8 +167,8 @@ class _KayitciDonanim:
 
 @pytest.fixture
 def kare_ucu(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     anlik = (
         dict(air._ai_organ_cache),
@@ -233,7 +233,7 @@ def test_KRITIK_c_kedi_esigi_IKI_YONDE_gercek_frame_yolunda(kare_ucu, guven, sur
 
 @pytest.mark.parametrize(("guven", "bulunur"), [(0.29, False), (0.31, True)])
 def test_KRITIK_c_kedi_esigi_TUM_VUCUT_hedefinde_de(guven, bulunur):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     assert _hedef_tuple(air, guven, organ_id=0)[0] is bulunur
 
@@ -242,7 +242,7 @@ def test_KRITIK_c_kedi_esigi_TUM_VUCUT_hedefinde_de(guven, bulunur):
 
 
 def _arastirma_saglayici(guven: float):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     class _Sahte(ai_pro_hedef._EmCvSaglayici):
         ad = "d112_sahte"
@@ -287,13 +287,13 @@ def test_KRITIK_c_arastirma_esigi_IKI_YONDE_gercek_localize(guven, bulunur):
 
 
 def test_KRITIK_c_A23_kedi_esigi_DEGER_kapisi():
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     assert air._MIN_RELIABILITY >= 0.3, f"kedi eşiği {air._MIN_RELIABILITY} < 0,3 — kalibrasyonsuz hedef sürülür"
 
 
 def test_KRITIK_c_A23_arastirma_esigi_DEGER_kapisi():
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     assert ai_pro_hedef.MIN_GUVEN >= 0.3, f"araştırma eşiği {ai_pro_hedef.MIN_GUVEN} < 0,3"
 
@@ -301,8 +301,8 @@ def test_KRITIK_c_A23_arastirma_esigi_DEGER_kapisi():
 def test_KRITIK_c_A23_esikler_BAGIMSIZ_birinden_turemez():
     """A-23: biri değişince öteki SESSİZCE değişmesin → ikisi de kendi modülünde SAYI literali."""
     for yol, ad in (
-        ("apps/backend/servers/ai_router.py", "_MIN_RELIABILITY"),
-        ("apps/backend/servers/ai_pro_hedef.py", "MIN_GUVEN"),
+        ("backend/server/src/pemf_backend/api/ai_router.py", "_MIN_RELIABILITY"),
+        ("backend/server/src/pemf_backend/ai/ai_pro_hedef.py", "MIN_GUVEN"),
     ):
         agac = ast.parse((KOK / yol).read_text(encoding="utf-8"))
         atamalar = [
@@ -317,13 +317,13 @@ def test_KRITIK_c_A23_esikler_BAGIMSIZ_birinden_turemez():
 
 
 # A-23 bağımsızlığı KARAR YERİNDE (bağımsız inceleme r3): yukarıdaki AST kapısı yalnız ATAMAYA bakıyordu;
-# araştırma kararı `from servers.ai_router import _MIN_RELIABILITY` ile kedi eşiğine bağlansa (MIN_GUVEN
+# araştırma kararı `from pemf_backend.api.ai_router import _MIN_RELIABILITY` ile kedi eşiğine bağlansa (MIN_GUVEN
 # literal kalırken) 237 test YEŞİL kalıyordu. Her kol önce yamanın KENDİ hattında etkili olduğunu ölçer
 # (aparat canlı), sonra ÖTEKİ hattın kararının değişmediğini.
 
 
 def test_KRITIK_c_A23_kedi_esigi_degisince_ARASTIRMA_karari_DEGISMEZ(monkeypatch):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "_MIN_RELIABILITY", 0.9)
     assert _hedef_tuple(air, 0.31)[0] is False, "aparat kör: kedi eşiği yaması kedi kararına ulaşmıyor"
@@ -335,7 +335,7 @@ def test_KRITIK_c_A23_kedi_esigi_degisince_ARASTIRMA_karari_DEGISMEZ(monkeypatch
 
 
 def test_KRITIK_c_A23_arastirma_esigi_degisince_KEDI_surusu_DEGISMEZ(kare_ucu, monkeypatch):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     monkeypatch.setattr(ai_pro_hedef, "MIN_GUVEN", 0.9)
     aparat = _arastirma_saglayici(0.31).localize(np.zeros((8, 8, 3), dtype=np.uint8), 0)
@@ -349,14 +349,14 @@ def test_KRITIK_c_A23_arastirma_esigi_degisince_KEDI_surusu_DEGISMEZ(kare_ucu, m
 
 
 # A-23 BAĞIMLILIK (1-B inceleme i6): yukarıdaki iki kol MODÜL NİTELİĞİNİ yamar — öteki eşiğin DEĞER KOPYASI
-# (`from servers.ai_pro_hedef import MIN_GUVEN as _X`, içe aktarma anında bağlanır) yamadan etkilenmez ve
+# (`from pemf_backend.ai.ai_pro_hedef import MIN_GUVEN as _X`, içe aktarma anında bağlanır) yamadan etkilenmez ve
 # `conf >= max(_MIN_RELIABILITY, _X)` kararı iki kolda da YEŞİLDİ; kaynakta MIN_GUVEN 0,5 olunca kedi eşiği de
 # sessizce 0,5 olurdu. Bağımlılık AST'de ölçülür: (1) bir modül ötekinin eşiğine ad/nitelik/içe aktarma/getattr
 # dizesiyle HİÇ dokunmaz; (2) kendi eşiği karşılaştırmalarda ÇIPLAK ad olarak durur (ifade içine sarılmaz);
 # (3) karar yerlerinin sayısı düşmez (eşik başka bir ada taşınıp karşılaştırma oradan yapılamaz).
 _ESIK_MODULLERI = (
-    ("apps/backend/servers/ai_router.py", "_MIN_RELIABILITY", "MIN_GUVEN", 2),
-    ("apps/backend/servers/ai_pro_hedef.py", "MIN_GUVEN", "_MIN_RELIABILITY", 1),
+    ("backend/server/src/pemf_backend/api/ai_router.py", "_MIN_RELIABILITY", "MIN_GUVEN", 2),
+    ("backend/server/src/pemf_backend/ai/ai_pro_hedef.py", "MIN_GUVEN", "_MIN_RELIABILITY", 1),
 )
 
 
@@ -394,9 +394,9 @@ _A23_DOGRU = "ok = conf >= _MIN_RELIABILITY\nok2 = rel >= _MIN_RELIABILITY\n"
 @pytest.mark.parametrize(
     "mutant",
     [
-        "from servers.ai_pro_hedef import MIN_GUVEN as _ARASTIRMA_ESIGI\n"
+        "from pemf_backend.ai.ai_pro_hedef import MIN_GUVEN as _ARASTIRMA_ESIGI\n"
         "ok = conf >= max(_MIN_RELIABILITY, _ARASTIRMA_ESIGI)\nok2 = rel >= _MIN_RELIABILITY\n",
-        "import servers.ai_pro_hedef as h\nok = conf >= _MIN_RELIABILITY\nok2 = rel >= max(_MIN_RELIABILITY, h.MIN_GUVEN)\n",
+        "import pemf_backend.ai.ai_pro_hedef as h\nok = conf >= _MIN_RELIABILITY\nok2 = rel >= max(_MIN_RELIABILITY, h.MIN_GUVEN)\n",
         "ok = conf >= _MIN_RELIABILITY\nok2 = rel >= getattr(h, 'MIN_GUVEN')\n",
         "_ESIK = 0.5\nok = conf >= _ESIK\nok2 = rel >= _MIN_RELIABILITY\n",
     ],

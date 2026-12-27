@@ -23,7 +23,7 @@ türetilir: son bobin çalışması ve son sensör örneği.
 import time
 
 import pytest
-from database.treatment_history_db import TreatmentHistoryDB  # noqa: E402
+from pemf_backend.database.treatment_history_db import TreatmentHistoryDB  # noqa: E402
 
 
 def _seans_ac(db, hasta="Pamuk", baslangic_epoch=None):
@@ -136,7 +136,7 @@ def test_kapatilan_seans_ACIL_DURDURMADAN_ayirt_edilebilir(tmp_path):
     )
     # ⚠️ D1.42 (B-10.116): yalnız "completed/active değil" demek KÖRDÜ — kurtarma `EMERGENCY_STOPPED` diye
     # mühürlese (yaşanmamış bir ACİL DURDURMA tıbbi kayda uydurulur) yeşil kalıyordu. Durum TAM pinli.
-    from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
 
     assert r["session_status"] == "ABORTED_DUE_TO_POWER", f"kurtarılan seans durumu {r['session_status']!r}"
     assert r["session_status"] != SEANS_DURUMU_ACIL_DURDURMA

@@ -49,7 +49,7 @@ import pytest
 from pemf_testkit import capraz, kok
 
 KOK = kok()
-_API = KOK / "apps" / "backend" / "servers" / "api_server.py"
+_API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 _SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 _INSTALLER = KOK / "tools" / "build" / "build_installer.ps1"
 
@@ -92,8 +92,8 @@ def test_KRITIK_frontend_URUNUN_ANA_ARAYUZU():
     Silinirse backend `/` adresinde BOS SAYFA sunar (kendi `else` dalinda uyariyor).
     """
     kod = _kod(_API)
-    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`utils/paket_yollari.FRONTEND_DIST` = 'frontend/dist').
-    from utils import paket_yollari
+    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`common/paket_yollari.FRONTEND_DIST` = 'frontend/dist').
+    from pemf_backend.common import paket_yollari
 
     assert paket_yollari.FRONTEND_DIST == "frontend/dist"
     assert "packaged_resource_path(_FRONTEND_DIST)" in kod and "import FRONTEND_DIST as _FRONTEND_DIST" in kod, (
@@ -106,8 +106,8 @@ def test_KRITIK_frontend_URUNUN_ANA_ARAYUZU():
 def test_KRITIK_dema_simulatoru_CANLI_ve_EXEye_GIRIYOR():
     """⚠️ "ayri bir calisma, ayri depoya" diye isaretlenmisti — oysa URUN sunuyor."""
     kod = _kod(_API)
-    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`utils/paket_yollari.DEMA_DIST` = 'dema-terapi-simülatörü/dist').
-    from utils import paket_yollari
+    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`common/paket_yollari.DEMA_DIST` = 'dema-terapi-simülatörü/dist').
+    from pemf_backend.common import paket_yollari
 
     assert paket_yollari.DEMA_DIST == "dema-terapi-simülatörü/dist"
     assert "packaged_resource_path(_DEMA_DIST)" in kod and "import DEMA_DIST as _DEMA_DIST" in kod, (
@@ -228,7 +228,7 @@ def test_KRITIK_ai_paketi_URETIM_yolunda():
 
       1. Dosya 349 degil **376** satir (iddia yazildiginda bile bayatti).
       2. `ai/hybrid_recommender.py` URETIM kodundan cagriliyor:
-             apps/backend/servers/api_server.py (2026-09-19'da :2451 — satır kayar, sembolle arayın)
+             backend/server/src/pemf_backend/api/api_server.py (2026-09-19'da :2451 — satır kayar, sembolle arayın)
              `from ai.hybrid_recommender import get_literature_recommendation`
       3. `config.py` de YUKLENIYOR: `ai/__init__.py:23` -> `from . import config`.
          Yani "sifir import" degil; dogru ifade "sembolleri uretimde KULLANILMIYOR".
@@ -287,7 +287,7 @@ def test_KARSIT_KANIT_modul_basi_taramasi_bu_importu_KACIRIR():
 # iki büyük `.pt`'nin `model_parts.research` (research-2.zip) ile indiği README / TEMIZ-MAKINE / scratch planında yazar.
 # ÖLÇÜLEN (HEAD ebf1c3fe): DEPO-DENETIMI §5 madde 11 "Ölü dizinleri kaldır: `ai/config.py` (arşive taşı), `website/`, `web_static/` …
 # `pemf_gui/` → `config/` olarak yeniden adlandır" ve §0 "research-2.zip … **Yetim** — manifestte hiç geçmiyor" — bu dosyanın kendi
-# kapıları dördünü de CANLI ölçer (web_static spec'te, website kararlı, ai/config yüklenir, `pemf_gui.config` backend_service'te);
+# kapıları dördünü de CANLI ölçer (web_static spec'te, website kararlı, ai/config yüklenir, `pemf_backend.config` backend_service'te);
 # `assets/release/manifest.json` `model_parts.research[0].url` → `…/research-2.zip`.
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 

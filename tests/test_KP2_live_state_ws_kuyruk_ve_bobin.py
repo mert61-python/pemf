@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""KP-2 · apps/backend/servers/live_state.py · sözleşmeler: kuyrukta yalnız TEK SEFERLİK ileti varken sınırda gelen YENİ
+"""KP-2 · backend/server/src/pemf_backend/device/live_state.py · sözleşmeler: kuyrukta yalnız TEK SEFERLİK ileti varken sınırda gelen YENİ
 periyodik ileti düşer (sayılır + uyarı), ardından gelen tek seferlik ileti yine KABUL edilir ve sağlıklı istemci periyodiği hiç
 almaz · ölü istemcinin `close()`u da hata verse öbür ölü istemciler 1011 ile kapatılır, hepsi listeden çıkar · kapanmış olay
 döngüsüne yayın sayacı / kuyruğu SIZDIRMAZ; planlama başarısız olurken ileti sınırda zaten düşürüldüyse sayaç İKİ KEZ geri
@@ -9,7 +9,7 @@ modülü yüklenemezse anlık görüntü yine kurulur (`eField` None).
 
 GERÇEK: `live_state._ws_broadcast_sync` (asyncio gönderim kilidi, geri-basınç). Sahte EN ALT katta: WS istemcileri (send_text /
 close), olay döngüsü (gerçek `asyncio` döngüsü test iş parçacığında adım adım; planlamada yarışan iş parçacığını taklit eden
-döngü nesnesi), `servers.efield_live` modül kaydı (`sys.modules` + paket özniteliği birlikte, monkeypatch geri koyar).
+döngü nesnesi), `pemf_backend.field.efield_live` modül kaydı (`sys.modules` + paket özniteliği birlikte, monkeypatch geri koyar).
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ class _Olu:
 
 @pytest.fixture()
 def ls(monkeypatch):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     monkeypatch.setattr(ls, "_ws_send_lock", None)
     monkeypatch.setattr(ls, "_ws_pending", 0)
@@ -198,10 +198,10 @@ def test_etkin_duty_ARALIK_DISI_ve_DEGISMEYEN_deger_yayin_YAPMAZ_degisen_TEK_yay
 
 
 def test_efield_modulu_YUKLENEMEZSE_anlik_goruntu_kurulur_eField_None(ls, monkeypatch):
-    import servers
+    import pemf_backend.field as servers
 
     monkeypatch.delattr(servers, "efield_live", raising=False)
-    monkeypatch.setitem(sys.modules, "servers.efield_live", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.field.efield_live", None)
     assert ls._efield_snapshot() is None
     snap = ls._build_ws_snapshot()
     assert snap["eField"] is None and len(snap["coils"]) == 8 and "stm" in snap

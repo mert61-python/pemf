@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """TA T1 (Y292-1) · backend hak katmanı: iptal / ödeme gecikmesi = ÖDENMİŞ DÖNEM SONUNA KADAR erişim.
 
-Önce: `servers/entitlement.py` `canceled` / `past_due` satırını görür görmez hakkı kesiyordu (`current_period_end` RPC'den
+Önce: `security/entitlement.py` `canceled` / `past_due` satırını görür görmez hakkı kesiyordu (`current_period_end` RPC'den
 gelip hiç okunmuyordu) → iptal eden ödeyen kullanıcı dönem ortasında "Başlangıç"a düşüyordu; yayınlanan sözleşme ise dönem
 sonuna dek erişim vaat ediyor. Sahte EN ALT katta: `requests.post` (Supabase RPC yanıtı) + `get_secret`; ayrıştırıcı GERÇEK.
 Karşıt kollar: dönem bitti → yok · aktif → var · NULL → yok (bugünkü davranış).
@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from servers import entitlement as en
+from pemf_backend.security import entitlement as en
 
 
 class _Yanit:
@@ -28,8 +28,8 @@ class _Yanit:
 
 @pytest.fixture
 def satir(monkeypatch):
+    import pemf_backend.security.secrets_manager as sm
     import requests
-    import utils.secrets_manager as sm
 
     durum: dict = {"satir": {}}
     sir = {"supabase_url": "https://ornek.supabase.co", "supabase_anon_key": "anon"}

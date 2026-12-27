@@ -81,7 +81,7 @@ def _eski_yol_gecenler(dil: str) -> set:
     for a, b in _duz(seans, "seans.aiProMod"):
         if ESKI[dil].search(b):
             bulunan.add(("arayuz", a))
-    be = _oku(f"apps/backend/i18n/{dil}.json").get("ai", {})
+    be = _oku(f"backend/server/src/pemf_backend/i18n/{dil}.json").get("ai", {})
     for a, b in _duz(be, "ai"):
         if ESKI[dil].search(b):
             bulunan.add(("sunucu", a))
@@ -120,7 +120,7 @@ def test_KRITIK_INCD79_kritik_metin_GERCEK_menu_adini_soyler(yuzey, anahtar, dil
     if yuzey == "arayuz":
         metin = _deger(_oku(f"frontend/ui/src/i18n/{dil}/ai.json"), anahtar.removeprefix("ai."))
     else:
-        metin = _deger(_oku(f"apps/backend/i18n/{dil}.json"), anahtar)
+        metin = _deger(_oku(f"backend/server/src/pemf_backend/i18n/{dil}.json"), anahtar)
     adlar = KRITIK_DUZELEN[(yuzey, anahtar)]
     for ad in adlar:
         beklenen = _menu(dil, ad)
@@ -143,7 +143,7 @@ def test_INCB16_AI_Pro_koprusu_GERCEK_menu_adini_soyler(dil):
 @pytest.mark.parametrize("dil", ["tr", "en"])
 @pytest.mark.parametrize("kod", ODAK)
 def test_INCB16_ODAK_surulmedi_iletisi_GERCEK_ekran_adini_soyler(kod, dil):
-    metin = _deger(_oku(f"apps/backend/i18n/{dil}.json"), f"ai.pro.odak.engel.{kod}")
+    metin = _deger(_oku(f"backend/server/src/pemf_backend/i18n/{dil}.json"), f"ai.pro.odak.engel.{kod}")
     assert _menu(dil, "seans") in metin and _menu(dil, "deney").split(" (")[0] in metin, (
         f"{dil} {kod}: kişi ayrımı olmayan sunucu iletisi 'Seans (araştırmada Deney)' yolunu söylemeli: {metin!r}"
     )

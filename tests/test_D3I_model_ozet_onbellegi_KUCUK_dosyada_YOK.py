@@ -26,7 +26,7 @@ KOK = kok()
 
 @pytest.fixture
 def md(monkeypatch):
-    from utils import model_downloader as _md
+    from pemf_backend.ai import model_downloader as _md
 
     monkeypatch.setattr(_md, "_manifest_onbellegi", {})
     monkeypatch.setattr(_md, "_ozet_onbellegi", {})

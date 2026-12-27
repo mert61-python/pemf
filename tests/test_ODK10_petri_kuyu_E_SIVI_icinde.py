@@ -200,7 +200,7 @@ def test_KRITIK_kuyu_E_HESAPLANAMAZSA_havaya_DUSMEZ_plan_SURULUR(A, monkeypatch)
 
 
 def test_KRITIK_efield_live_ORTAM_tasinir_gecersiz_None():
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     ef.set_context([{"centroid_cabin_mm": [0.0, 0.0, 0.0]}], 1, "petri")
     try:
@@ -218,7 +218,7 @@ def test_KRITIK_efield_live_ORTAM_tasinir_gecersiz_None():
 
 
 def test_KRITIK_saglayici_E_ORTAMINI_tasir(monkeypatch):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     p = hedef.PetriSaglayici()
     hedef.odak_ayarla(p, {"doz_mT": 0.4, "kip": "KUYUCUK"}, "B3")

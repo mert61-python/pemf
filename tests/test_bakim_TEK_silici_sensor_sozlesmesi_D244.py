@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D2.44 (B-4.18) + O-B2.1 — sensör telemetrisi saklamasında TEK silici, TEK sözleşme (`PEMF_RETAIN_SENSOR_DAYS`, 0 = adım kapalı).
 
-ÖLÇÜLEN KUSUR: üretimde iki zamanlayıcı birlikte koşuyor. Asıl silici `services/headless_db_maintenance` `PEMF_RETAIN_SENSOR_DAYS`'i
+ÖLÇÜLEN KUSUR: üretimde iki zamanlayıcı birlikte koşuyor. Asıl silici `maintenance/headless_db_maintenance` `PEMF_RETAIN_SENSOR_DAYS`'i
 okur (vars. 90, 0 → adım kapalı). `api_server._daily_maintenance_loop` ise sensör örneklerini hiçbir yerde belgelenmemiş
 `PEMF_SENSOR_RETAIN_DAYS` (vars. 90) ile ve `max(1, …)` ile siliyordu → dağıtım dosyasında (A-33) "sensör verisini silme" (0) diyen
 klinikte telemetri yine 90 günde gidiyor; eski ada 0 yazılırsa 1 GÜNDEN eski tüm telemetri siliniyordu (O-B2.1: çift-yazıcı ad çelişkisi).
@@ -26,8 +26,8 @@ GUN = 86400.0
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     for ad in _ENV:
         monkeypatch.delenv(ad, raising=False)
@@ -98,7 +98,7 @@ def test_KRITIK_headless_eski_adi_YENI_AD_YOKKEN_takma_ad_olarak_UYGULAR_ve_UYAR
     _, db = ortam
     monkeypatch.setenv("PEMF_SENSOR_RETAIN_DAYS", "0")
     sid = _tohumla(db)
-    with caplog.at_level(logging.WARNING, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.maintenance.headless_db_maintenance"):
         _headless_tur(db)
     assert _say(db, sid)[0] == 3, f"eski ada 0 yazılmışken headless bakım telemetriyi sildi: {_say(db, sid)}"
     uyari = [r.getMessage() for r in caplog.records if "PEMF_SENSOR_RETAIN_DAYS" in r.getMessage()]
@@ -123,7 +123,11 @@ def test_KRITIK_A33_device_env_saklama_sureleri_BACKEND_varsayilanlariyla_AYNI()
     import re
 
     kok = pemf_testkit.kok()
-    agac = ast.parse((kok / "apps" / "backend" / "services" / "headless_db_maintenance.py").read_text(encoding="utf-8"))
+    agac = ast.parse(
+        (kok / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "headless_db_maintenance.py").read_text(
+            encoding="utf-8"
+        )
+    )
     tur = [n for n in ast.walk(agac) if isinstance(n, ast.FunctionDef) and n.name == "_run_maintenance"]
     assert len(tur) == 1
     kod = {

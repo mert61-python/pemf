@@ -18,8 +18,8 @@ import pytest
 
 @pytest.fixture
 def uc(monkeypatch):
-    from servers import api_server as api
-    from servers import system_router as sr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import system_router as sr
 
     def _kur(servis: dict, esp: bool = False):
         monkeypatch.setattr(api.state, "core", SimpleNamespace(get_service_status=lambda: servis))

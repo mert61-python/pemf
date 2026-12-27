@@ -5,8 +5,8 @@ tek-foto metni ("… yeniden çekin", yalnız Türkçe) EN arayüzde Türkçe ç
 
 
 def test_KRITIK_ipucu_kalite_nedeninde_CANLI_metin_iki_dilde():
-    from servers import ai_pro_hedef as h
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as h
+    from pemf_backend.common import ceviri
 
     s = h.PetriSaglayici()
     s._meta = {
@@ -23,7 +23,7 @@ def test_KRITIK_ipucu_kalite_nedeninde_CANLI_metin_iki_dilde():
 
 
 def test_fiziksel_nedende_kapi_eylemi_AYNEN():
-    from servers import ai_pro_hedef as h
+    from pemf_backend.ai import ai_pro_hedef as h
 
     s = h.PetriSaglayici()
     s._meta = {

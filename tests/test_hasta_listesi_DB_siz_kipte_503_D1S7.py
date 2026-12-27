@@ -15,19 +15,19 @@ from fastapi.testclient import TestClient
 def _ucun_db_modulu():
     """Liste ucunun GERÇEKTEN çağırdığı `get_patient_database`'in modül durumu (işlevin kendi globals'ı).
 
-    D5 kapanış süiti (ölçüldü): `test_anahtar_uyusmazligi_karantina.py` `database.patient_database`'i sys.modules'tan silip yeniden
-    içe aktarıyor; `servers.patient_router` ise işlevi içe aktarma anında bağladığı için ESKİ modülü kullanmaya devam ediyor. Aparat
+    D5 kapanış süiti (ölçüldü): `test_anahtar_uyusmazligi_karantina.py` `pemf_backend.database.patient_database`'i sys.modules'tan silip yeniden
+    içe aktarıyor; `pemf_backend.api.patient_router` ise işlevi içe aktarma anında bağladığı için ESKİ modülü kullanmaya devam ediyor. Aparat
     sys.modules'taki YENİ modülü yamalarsa uç eski modülün canlı DB'sini açar (200) — kapı ürünü değil aparatı ölçer. Bu yüzden durum,
     ucun kullandığı işlevin modülünde kurulur."""
-    from servers import patient_router
+    from pemf_backend.api import patient_router
 
     return patient_router.get_patient_database.__globals__
 
 
 @pytest.fixture
 def db_siz(monkeypatch):
-    from servers import api_server, patient_router
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.api import api_server, patient_router
+    from pemf_backend.common.path_utils import get_app_data_directory
 
     g = _ucun_db_modulu()
     kok = get_app_data_directory()
@@ -49,7 +49,7 @@ def test_KRITIK_DB_siz_kipte_hasta_listesi_503_ve_EYLEM_iletisi(db_siz, dil, par
 
 
 def test_KARSIT_DB_varken_liste_200(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setitem(_ucun_db_modulu(), "_acilis_kilidi", {})
     r = TestClient(api_server.app, client=("127.0.0.1", 50000)).get("/api/patients")

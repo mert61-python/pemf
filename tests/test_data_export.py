@@ -8,7 +8,7 @@ kilitler — yanlış çalışırsa klinik geçmişi sessizce kaybolur ya da aç
 """
 
 import pytest
-from utils.data_export import (
+from pemf_backend.maintenance.data_export import (
     BUNDLE_VERSION,
     MAGIC,
     MIN_PAROLA,
@@ -25,7 +25,7 @@ PAROLA2 = "baska-bir-parola-2026"
 
 
 def _db(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(temp_app_data)
 
@@ -110,7 +110,7 @@ def test_ice_aktarma_icerigi_korur(temp_app_data, tmp_path):
 
     hedef_dir = tmp_path / "yeni_cihaz"
     hedef_dir.mkdir()
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     hedef = TreatmentHistoryDB(hedef_dir)
     n = hedef.import_rows(paket, replace=False)
@@ -132,7 +132,7 @@ def test_ice_aktarma_icerigi_korur(temp_app_data, tmp_path):
 def test_replace_hedefi_TEMIZLER(temp_app_data, tmp_path):
     hedef_dir = tmp_path / "dolu_cihaz"
     hedef_dir.mkdir()
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     hedef = TreatmentHistoryDB(hedef_dir)
     hedef.add_ai_analysis(module_id="eski", patient_name="EskiHasta", result_summary="x")
@@ -154,7 +154,7 @@ def test_bilinmeyen_kolon_ICE_AKTARMAYI_KIRMAZ(temp_app_data, tmp_path):
 
     hedef_dir = tmp_path / "h2"
     hedef_dir.mkdir()
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     hedef = TreatmentHistoryDB(hedef_dir)
     assert hedef.import_rows(paket, replace=False)["ai_analyses"] == 1
@@ -169,7 +169,7 @@ def test_bilinmeyen_kolon_ICE_AKTARMAYI_KIRMAZ(temp_app_data, tmp_path):
 
 def test_KRITIK_kisa_parola_REDDEDILIR():
     import pytest as _p
-    from utils.data_export import MIN_PAROLA, ExportError, encrypt_bundle
+    from pemf_backend.maintenance.data_export import MIN_PAROLA, ExportError, encrypt_bundle
 
     for kotu in ("a", "1234", "kisa", ("abcdefgh" * 3)[: MIN_PAROLA - 1]):
         with _p.raises(ExportError):
@@ -179,14 +179,14 @@ def test_KRITIK_kisa_parola_REDDEDILIR():
 def test_KRITIK_tekrarli_parola_REDDEDILIR():
     """'aaaaaaaaaaaa' uzunluk kuralını geçer ama entropisi yoktur."""
     import pytest as _p
-    from utils.data_export import ExportError, encrypt_bundle
+    from pemf_backend.maintenance.data_export import ExportError, encrypt_bundle
 
     with _p.raises(ExportError):
         encrypt_bundle({"x": 1}, "aaaaaaaaaaaaaaaa")
 
 
 def test_gecerli_parola_KABUL_edilir():
-    from utils.data_export import decrypt_bundle, encrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle, encrypt_bundle
 
     blob = encrypt_bundle({"x": 1}, "klinik-yedek-2026")
     assert decrypt_bundle(blob, "klinik-yedek-2026") == {"x": 1}

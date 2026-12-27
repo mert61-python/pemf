@@ -32,8 +32,8 @@ class _Topla(logging.Handler):
 
 @pytest.mark.parametrize("ariza", ["icacls_hata_kodu", "surec_sid_okunamadi"])
 def test_KRITIK_acilis_sir_kilidi_UYGULANAMAZSA_ERROR_ve_YAPILACAK_basilir_E2_1_2(tmp_path, monkeypatch, ariza):
-    import backend_service as bs
-    import utils.file_acl as fa
+    import pemf_backend.backend_service as bs
+    import pemf_backend.security.file_acl as fa
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -65,8 +65,8 @@ def test_KRITIK_acilis_sir_kilidi_UYGULANAMAZSA_ERROR_ve_YAPILACAK_basilir_E2_1_
 
 def test_KARSIT_kilit_TUTARSA_ERROR_yok_dosya_YOKSA_basarisiz_sayilmaz_E2_1_2(tmp_path, monkeypatch):
     """Karşıt: kilit tutunca ERROR yok; aday listesindeki VAR OLMAYAN dosya (ör. `.sqlcipher_key` hiç yok) başarısızlık sayılmaz."""
-    import backend_service as bs
-    import utils.file_acl as fa
+    import pemf_backend.backend_service as bs
+    import pemf_backend.security.file_acl as fa
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

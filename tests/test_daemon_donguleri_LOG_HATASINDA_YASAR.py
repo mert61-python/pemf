@@ -85,7 +85,7 @@ class _Senaryo:
 
 
 def _tunel(s, mp):
-    import servers.tunnel_manager as tm
+    import pemf_backend.network.tunnel_manager as tm
 
     mp.setattr(tm, "logger", s.lg)
     mp.setattr(tm, "_internet_up", lambda: s.govde(False))  # sağlamken "çevrimdışı" → bekle, devam
@@ -102,7 +102,7 @@ def _tunel(s, mp):
 
 
 def _bulut_senkron(s, mp):
-    import servers.sync_worker as sw
+    import pemf_backend.network.sync_worker as sw
 
     mp.setattr(sw, "logger", s.lg)
     mp.setattr(sw, "get_patient_database", lambda *a, **k: object())
@@ -125,7 +125,7 @@ def _bulut_senkron(s, mp):
 
 
 def _guncelleme(s, mp):
-    import servers.update_manager as um
+    import pemf_backend.update.update_manager as um
 
     mp.setenv("PEMF_LEGACY_EXE_UPDATE", "1")
     mp.setattr(um, "logger", s.lg)
@@ -144,7 +144,7 @@ def _guncelleme(s, mp):
 
 
 def _mosquitto(s, mp):
-    import services.headless_services as hs
+    import pemf_backend.network.headless_services as hs
 
     mp.setattr(hs, "logger", s.lg)
     svc = hs.MosquittoSupervisor(interval_seconds=0.01, ensure_running=False, start_mdns=False, event_bus=_SahteBus())
@@ -160,7 +160,7 @@ def _mosquitto(s, mp):
 
 
 def _ag_durumu(s, mp):
-    import services.headless_services as hs
+    import pemf_backend.network.headless_services as hs
 
     mp.setattr(hs, "logger", s.lg)
     svc = hs.NetworkStatusService(interval_seconds=0.01, event_bus=_SahteBus())
@@ -176,7 +176,7 @@ def _ag_durumu(s, mp):
 
 
 def _udp_kesif(s, mp):
-    import services.headless_services as hs
+    import pemf_backend.network.headless_services as hs
 
     class _SahteSoket:
         def recvfrom(self, _n):
@@ -207,7 +207,7 @@ def _udp_kesif(s, mp):
 
 
 def _db_bakim(s, mp):
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     mp.setattr(hdm, "logger", s.lg)
     svc = hdm.HeadlessDBMaintenance.__new__(hdm.HeadlessDBMaintenance)  # gerçek DB AÇILMAZ
@@ -228,8 +228,8 @@ def _db_bakim(s, mp):
 
 
 def _mdns(s, mp, kurulum_hep_patlar=True):
-    import services.mdns_service as ms
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.mdns_service as ms
+    import pemf_backend.network.zeroconf_singleton as zs
 
     mp.setattr(ms, "logger", s.lg)
     mp.setattr(ms, "time", types.SimpleNamespace(time=time.time, sleep=lambda _s: time.sleep(0.005)))
@@ -347,7 +347,7 @@ def test_yardimci_ARGUMANLI_ve_yigin_izsiz_cagri_eski_gunluk_kaydiyla_AYNI():
     mesaj, seviye ve "yığın izi yok" AYNEN korunur (sarmalama yalnız fırlatmamayı ekler)."""
     import logging
 
-    from utils.dongu_guvenligi import dongu_hatasini_bildir
+    from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
 
     lg, kayitlar = _kayitci_logger()
     try:
@@ -362,7 +362,7 @@ def test_yardimci_ARGUMANLI_ve_yigin_izsiz_cagri_eski_gunluk_kaydiyla_AYNI():
 
 
 def test_yardimci_logger_PATLARSA_argumanli_mesaj_STDERRE_bicimlenir(sahte_stderr):
-    from utils.dongu_guvenligi import dongu_hatasini_bildir
+    from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
 
     lg = _Logger()
     lg.patlat.set()

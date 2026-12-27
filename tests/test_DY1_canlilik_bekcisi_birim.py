@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""DY-1 (R243 D:G2a) — `utils/canlilik_bekcisi` karar tablosu, ölçü özeti, firmware ölü-adam eşliği ve HWSender kancalarının hata kolları.
+"""DY-1 (R243 D:G2a) — `device/canlilik_bekcisi` karar tablosu, ölçü özeti, firmware ölü-adam eşliği ve HWSender kancalarının hata kolları.
 Tümleşik kol: tests/test_DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ.py. Saat sahte (`_saat`)."""
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ STOP_BAG = object()
 
 @pytest.fixture
 def cb(monkeypatch):
-    from utils import canlilik_bekcisi as m
+    from pemf_backend.device import canlilik_bekcisi as m
 
     saat = {"t": 100.0}
     monkeypatch.setattr(m, "_saat", lambda: saat["t"])
@@ -24,14 +24,14 @@ def cb(monkeypatch):
 
 
 def _paket(*duty):
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     d = list(duty) + [0.0] * (STM_PAKET_BOBIN_SAYISI - len(duty))
     return struct.pack("<BB", 0xAA, 0x55) + struct.pack(f"<{STM_PAKET_BOBIN_SAYISI}f", *d) + b"\x00" * 40
 
 
 def test_run_paketi_mi_yalniz_bicimli_ve_duty_sifirdan_buyuk(cb):
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     assert cb.run_paketi_mi(_paket(30.0)) is True
     assert cb.run_paketi_mi(_paket(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0)) is True
@@ -47,8 +47,8 @@ def test_run_paketi_mi_yalniz_bicimli_ve_duty_sifirdan_buyuk(cb):
 
 
 def test_esik_firmware_olu_adamindan_KISA_keep_alive_ikilisinden_UZUN():
-    from controllers.hardware_controller import HardwareController as HC
-    from utils import canlilik_bekcisi as m
+    from pemf_backend.device import canlilik_bekcisi as m
+    from pemf_backend.device.hardware_controller import HardwareController as HC
 
     assert m.ESIK_S < HC._FIRMWARE_DEADMAN_MS / 1000.0, "eşik ölü-adamdan uzun → kart durduktan SONRA da yazardı"
     assert m.ESIK_S > 2 * HC.KEEP_ALIVE_INTERVAL_S, "eşik olağan keep-alive boşluğuna çok yakın → yanlış kesik"
@@ -130,7 +130,7 @@ def test_INCD26_kaldir_esigi_kesik_sirasindan_KUCUK_verilse_de_tetik_sirasi_baya
 
 
 def test_INCD26_bekcisiz_cekirdekte_kaldir_NO_OP():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     o = types.SimpleNamespace(_canlilik_bekcisi=None)
     assert hcm.HeadlessCore.canlilik_kesigini_kaldir(o, "baglanti", uretilen=5) is False
@@ -267,7 +267,7 @@ class _Kaydedici:
 
 
 def _sahte_cekirdek():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     o = types.SimpleNamespace(logger=_Kaydedici(), yazim=[], olay=[], sifirla=[])
     o._hw_yazimi_kaydet = lambda m, s=0: o.yazim.append((bytes(m), s))
@@ -309,7 +309,7 @@ class _Bag:
 
 
 def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     o = _sahte_cekirdek()
     b = cb.CanlilikBekcisi()

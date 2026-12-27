@@ -49,7 +49,7 @@ def _izlenen_app_katmani() -> set[str]:
 
 
 def _uretimin_cozdugu() -> set[str]:
-    src = (KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     agac = ast.parse(src)
     envanter = set()
     for d in agac.body:
@@ -59,10 +59,10 @@ def _uretimin_cozdugu() -> set[str]:
     assert len(envanter) >= 13, f"vakum: _AI_MODUL_ENVANTERI {len(envanter)} girdi"
     cagri = set(re.findall(r'download_model_sync\(\s*"([^"]+)"', src))
     assert len(cagri) >= 8, f"vakum: download_model_sync cagrisi {len(cagri)}"
-    # ürün kodundaki (ai_hub + apps/backend; testler hariç) model-köküne göreli HER ağırlık yolu: `download_model_sync`,
+    # ürün kodundaki (ai_hub + backend/server/src/pemf_backend; testler hariç) model-köküne göreli HER ağırlık yolu: `download_model_sync`,
     # `pt_coz` (XAI PT ikizleri), `_yan` (yan dosya) ve sabitler aynı biçimi kullanır
     ham = subprocess.run(
-        ["git", "-c", "core.quotepath=off", "ls-files", "-z", "--", "ai_hub", "apps/backend"],
+        ["git", "-c", "core.quotepath=off", "ls-files", "-z", "--", "ai_hub", "backend/server/src/pemf_backend"],
         cwd=KOK,
         capture_output=True,
         timeout=120,

@@ -45,7 +45,7 @@ def _coz(v):
 
 def _beklenen(A, bobinler):
     """Ürün alan modelinin kendi zaman domeni tepe |B|'si (ızgaranın tablo içi noktaları)."""
-    from servers.canli_alan_hesapci import izgara, tablo_icinde
+    from pemf_backend.field.canli_alan_hesapci import izgara, tablo_icinde
 
     _, _, P = izgara(A.cam)
     ic = tablo_icinde(A, P)
@@ -62,7 +62,7 @@ def _sade(v):
 # ── a. hesapçı (alt süreç tarafı) ────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("kip, bip", [(0b101, KARISIK), (0x1F, (False,) * 7), (0x7F, (False,) * 7)])
 def test_KRITIK_TY2b_hesapci_KIP_bitli_bobinleri_TEK_YONLU_modelle_cizer(Kt, T, kip, bip):
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     cagri = []
     sag = _saglayici(Kt, T, cagri)
@@ -82,7 +82,7 @@ def test_KRITIK_TY2b_hesapci_KIP_bitli_bobinleri_TEK_YONLU_modelle_cizer(Kt, T, 
 
 
 def test_KRITIK_TY2b_hesapci_kip_YOK_0_ya_da_yalniz_6_7_CIFT_YONLU_BIREBIR(Kt, T):
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     cagri = []
     sag = _saglayici(Kt, T, cagri)
@@ -98,7 +98,7 @@ def test_KRITIK_TY2b_hesapci_kip_YOK_0_ya_da_yalniz_6_7_CIFT_YONLU_BIREBIR(Kt, T
 
 
 def test_KRITIK_TY2b_hesapci_kip_DEGISINCE_yeniden_hesaplar_ayni_kipte_ONBELLEK(Kt, T):
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     h = Hesapci(_saglayici(Kt, T))
     c1 = h.isle(_istek(BOBIN))
@@ -110,7 +110,7 @@ def test_KRITIK_TY2b_hesapci_kip_DEGISINCE_yeniden_hesaplar_ayni_kipte_ONBELLEK(
 
 
 def test_KRITIK_TY2b_hesapci_tek_yonlu_EGRI_YOK_ya_da_BOZUK_eylem_kodu_cift_yonlu_CIZMEZ(Kt, T):
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     K0 = copy.deepcopy(Kt)
     del K0["duty_egrisi_olcum_tek"]
@@ -123,8 +123,8 @@ def test_KRITIK_TY2b_hesapci_tek_yonlu_EGRI_YOK_ya_da_BOZUK_eylem_kodu_cift_yonl
 
 @pytest.mark.parametrize("kip", [-1, 0x80, "abc"])
 def test_TY2b_hesapci_GECERSIZ_kip_HATA_doner_harita_YOK(Kt, T, kip):
-    from servers.alt_surec import json_satir_dongusu
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.common.alt_surec import json_satir_dongusu
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     cikti = io.StringIO()
     json_satir_dongusu(Hesapci(_saglayici(Kt, T)).isle, io.StringIO(json.dumps(_istek(BOBIN, kip=kip)) + "\n"), cikti)
@@ -132,8 +132,8 @@ def test_TY2b_hesapci_GECERSIZ_kip_HATA_doner_harita_YOK(Kt, T, kip):
 
 
 def test_KRITIK_TY2b_hesapci_SENSOR_noktasi_da_AYNI_kiple(Kt, T):
-    from servers import sensor_konumu as sk
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     sag = _saglayici(Kt, T)
     P = [10.0, -150.0, 20.0]
@@ -145,7 +145,7 @@ def test_KRITIK_TY2b_hesapci_SENSOR_noktasi_da_AYNI_kiple(Kt, T):
 
 
 def test_TY2b_varsayilan_model_KIP_yalniz_verilince_iletir(monkeypatch):
-    from servers import canli_alan_hesapci as h
+    from pemf_backend.field import canli_alan_hesapci as h
 
     from ai_hub.odak import oneri
 
@@ -196,7 +196,7 @@ class _Hesap:
     ],
 )
 def test_KRITIK_TY2b_ana_sunucu_CALISAN_cift_yonlu_bobinlerin_tek_yonlu_bitini_yollar(istek, kip):
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     h = _Hesap()
     ek = {} if istek is None else {"surus_kipi": lambda: istek}
@@ -206,7 +206,7 @@ def test_KRITIK_TY2b_ana_sunucu_CALISAN_cift_yonlu_bobinlerin_tek_yonlu_bitini_y
 
 
 def test_TY2b_ana_sunucu_kip_SENSOR_noktasiyla_birlikte():
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     h = _Hesap()
     c = CanliAlan(
@@ -221,7 +221,7 @@ def test_TY2b_ana_sunucu_kip_SENSOR_noktasiyla_birlikte():
 
 
 def test_KRITIK_TY2b_surus_kipi_OKUNAMAZSA_harita_CIZILMEZ_hata():
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     def bozuk():
         raise RuntimeError("kip okunamadı")
@@ -233,7 +233,7 @@ def test_KRITIK_TY2b_surus_kipi_OKUNAMAZSA_harita_CIZILMEZ_hata():
 
 
 def test_KRITIK_TY2b_alt_surec_istegi_KIP_yalniz_sifir_degilken():
-    from servers.canli_alan import AltSurecHesap
+    from pemf_backend.field.canli_alan import AltSurecHesap
 
     istekler = []
     surec = types.SimpleNamespace(istek=lambda i, z: istekler.append(i) or {"durum": "tamam"}, kapat=lambda: None)
@@ -246,8 +246,8 @@ def test_KRITIK_TY2b_alt_surec_istegi_KIP_yalniz_sifir_degilken():
 
 
 def test_KRITIK_TY2b_UCTAN_UCA_ana_sunucu_JSON_hesapci_kip_degisince_harita_degisir(Kt, T):
-    from servers.canli_alan import AltSurecHesap, CanliAlan
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan import AltSurecHesap, CanliAlan
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     hc = Hesapci(_saglayici(Kt, T))
     surec = types.SimpleNamespace(istek=lambda i, z: hc.isle(json.loads(json.dumps(i))), kapat=lambda: None)
@@ -264,7 +264,7 @@ def test_KRITIK_TY2b_UCTAN_UCA_ana_sunucu_JSON_hesapci_kip_degisince_harita_degi
 
 
 def test_TY2b_api_canli_alan_SURUS_KIPI_tek_kaynak_donanim_istegi(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     assert api._canli_alan._surus_kipi is api._canli_alan_surus_kipi
     monkeypatch.setattr(api.state, "hardware", None)
@@ -287,8 +287,8 @@ class _HC:
 
 @pytest.fixture
 def uc(monkeypatch):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m: None)
     hc = _HC()
@@ -315,7 +315,7 @@ def _seans(api, s: dict) -> None:
 
 
 def _gonder(api, unipolar, dil=None):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     async def _k():
         if dil:
@@ -351,7 +351,7 @@ def test_KRITIK_TY2b_seans_YOKKEN_ya_da_BITMISKEN_kip_AYNEN_uygulanir(uc):
 
 
 def test_TY2b_seans_kip_metni_KRITIK_listede_iki_dilde():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t("donanim.hata.surusKipiSeansta", dil="tr") == SEANS_TR
     assert ceviri.t("donanim.hata.surusKipiSeansta", dil="en") == SEANS_EN
@@ -360,6 +360,6 @@ def test_TY2b_seans_kip_metni_KRITIK_listede_iki_dilde():
     assert any(
         k["yuzey"] == "sunucu"
         and k["anahtar"] == "donanim.hata.surusKipiSeansta"
-        and k["kaynak"] == "apps/backend/servers/api_server.py"
+        and k["kaynak"] == "backend/server/src/pemf_backend/api/api_server.py"
         for k in kritik
     )

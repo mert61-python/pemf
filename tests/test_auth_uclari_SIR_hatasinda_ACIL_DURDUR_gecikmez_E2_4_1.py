@@ -49,9 +49,8 @@ def o(monkeypatch, tmp_path):
 @pytest.fixture
 def sir_okunamaz_icacls_yavas(o):
     """Sır dosyası GERÇEK ACL ile okunamaz + soğuk önbellek + sertleştirme yeniden denenir + `icacls` 3 sn yavaş (gerçek komut koşar)."""
-    from servers import auth
-    from utils import file_acl
-    from utils import secrets_manager as sm
+    from pemf_backend.security import auth, file_acl
+    from pemf_backend.security import secrets_manager as sm
 
     sm.get_secret("api_token")  # sır dosyası VAR olsun (conftest veri kökü)
     sir = sm.secrets_path()
@@ -151,7 +150,7 @@ def test_KRITIK_sir_okunamazken_kimlik_ucu_DONGUYU_dondurmaz_ACIL_DURDUR_gecikme
 def test_KARSIT_sir_okunurken_token_ucu_AYNI_tokeni_verir_ve_LAN_disina_403_E2_4_1(o):
     """Davranış değişmez: yerel istemci cihaz token'ını alır (iki çağrıda aynı), tünelden gelen istek 403."""
     import httpx
-    from servers import auth
+    from pemf_backend.security import auth
 
     o.mp.setattr(auth, "_token", None)
 

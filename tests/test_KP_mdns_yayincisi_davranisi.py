@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""KP (Y236 · kapsam) — `services/mdns_service.py` (`pemf-gateway.local` → MQTT) yaşam döngüsü ve kenar kolları.
+"""KP (Y236 · kapsam) — `network/mdns_service.py` (`pemf-gateway.local` → MQTT) yaşam döngüsü ve kenar kolları.
 
 Mevcut kapılar (rota yok, benzersiz ad, monitör ölmez, yeniden kayıt) çekirdeği kilitliyor; başlat / durdur hata kolları, ad çakışması,
 döngünün hata sayacı ve bağımsız çalıştırma (`main`) koşmuyordu (%56). Ağa ÇIKILMAZ: modül-yerel `socket`, `time` ve paylaşılan Zeroconf
-(`utils.zeroconf_singleton`) en alt katta sahte; gerçek `zeroconf.ServiceInfo` yalnız nesne kurar (ağ yok).
+(`pemf_backend.network.zeroconf_singleton`) en alt katta sahte; gerçek `zeroconf.ServiceInfo` yalnız nesne kurar (ağ yok).
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from services import mdns_service as ms
+from pemf_backend.network import mdns_service as ms
 
 
 class _Zc:
@@ -35,7 +35,7 @@ class _Zc:
 
 @pytest.fixture
 def zc(monkeypatch):
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.zeroconf_singleton as zs
 
     durum = SimpleNamespace(zc=_Zc(), geri=[], esitle=0, lan=["192.168.137.1"])
     monkeypatch.setattr(zs, "get_shared_zeroconf", lambda: durum.zc)
@@ -78,7 +78,7 @@ def test_yerel_ip_UDP_sondasi_yoksa_LAN_adayi_o_da_yoksa_LOOPBACK(monkeypatch, z
     _udp(monkeypatch, None)
     zc.lan = []
     assert ms._get_local_ip() == "127.0.0.1"
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.zeroconf_singleton as zs
 
     monkeypatch.setattr(zs, "_real_lan_ipv4s", lambda: (_ for _ in ()).throw(OSError("ifaddr yok")))
     assert ms._get_local_ip() == "127.0.0.1"
@@ -172,7 +172,7 @@ def test_KRITIK_dongu_kurulum_hatasinda_OLMEZ_sayac_ve_arayuz_esitleme(monkeypat
 def test_dongu_esitleme_hatasini_bildirir_durdurulunca_cikar(monkeypatch, zc):
     bildirim: list = []
     monkeypatch.setattr(ms, "dongu_hatasini_bildir", lambda m, *a, **k: bildirim.append(m))
-    import utils.zeroconf_singleton as zs
+    import pemf_backend.network.zeroconf_singleton as zs
 
     monkeypatch.setattr(zs, "ensure_interfaces_current", lambda: (_ for _ in ()).throw(OSError("5353")))
     s = ms.MDNSService(ip_override="192.168.1.9")
@@ -229,7 +229,7 @@ def test_bagimsiz_calistirma_main_baslatamazsa_cikis_1_calisirsa_sinyalle_durur(
 
 
 def test_modul_DOGRUDAN_calistirilinca_main_kosar_yayin_kurulamazsa_CIKIS_1(monkeypatch):
-    """`python -m services.mdns_service` (bağımsız yayıncı) zeroconf yokken → yayın kurulamaz, süreç çıkış kodu 1 ile biter (asılı kalmaz)."""
+    """`python -m pemf_backend.network.mdns_service` (bağımsız yayıncı) zeroconf yokken → yayın kurulamaz, süreç çıkış kodu 1 ile biter (asılı kalmaz)."""
     import runpy
 
     monkeypatch.setattr(logging, "basicConfig", lambda **k: None)  # kök günlükçüye işleyici eklenmesin

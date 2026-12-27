@@ -259,7 +259,7 @@ export interface DashboardSnapshot {
   stmUyum?: StmUyum | null;
   /** OF1 e(i): otomatik kart güncellemesi gerekli ama yapılamıyor (backend WS `kart_guncelleme`). Yoksa eski backend → bant çizilmez. */
   kartGuncelleme?: KartGuncelleme | null;
-  /** CH4 · Y154: akım sensörü açık mı (backend `utils/akim_olcumu`, varsayılan KAPALI). Yalnız `true` iken akım çizilir. */
+  /** CH4 · Y154: akım sensörü açık mı (backend `device/akim_olcumu`, varsayılan KAPALI). Yalnız `true` iken akım çizilir. */
   akimOlcumu?: boolean;
 }
 
@@ -282,7 +282,7 @@ export interface StmUyum {
   uyumlu: boolean | null;
   /** "FW-PAKET" (uyumsuz) · "FW-KIMLIK" (doğrulanamadı) · null = bant yok */
   kod?: string | null;
-  /** Operatör metni (sade Türkçe + tek eylem) — backend `utils/stm32_kimlik.OPERATOR_METNI`. */
+  /** Operatör metni (sade Türkçe + tek eylem) — backend `device/stm32_kimlik.OPERATOR_METNI`. */
   mesaj?: string;
   /** Destek / servis ayrıntısı (teknik) — yalnız "Teknik ayrıntı" açılınca gösterilir. */
   ayrinti?: string;
@@ -302,7 +302,7 @@ export interface EstopTeyit {
 }
 
 /**
- * ACİL DURDURMA MANDALI (D1.81 · sahip kararı Y4) — backend `utils/estop_mandali.durum()`.
+ * ACİL DURDURMA MANDALI (D1.81 · sahip kararı Y4) — backend `device/estop_mandali.durum()`.
  * `aktif` iken hiçbir START kabul edilmez; yalnız operatörün ayrı "Sıfırla" eylemi kaldırır ve sıfırlama
  * kendi başına BAŞLATMAZ. `neden` acil durdurmanın kaynağıdır ("manual", "stm_disconnected", "esp_alarm_…").
  */

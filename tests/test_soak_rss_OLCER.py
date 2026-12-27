@@ -116,7 +116,7 @@ def test_KRITIK_veri_koku_REDDI_on_ucus_gibi_cikis_2(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "psutil", sahte_psutil("PEMF_Backend.exe", 500.0, port=sunucu.port))
 
     def _dusen_kok():
-        raise SystemExit("HATA: utils.path_utils yuklenemedi (sahte) — veri koku bulunamaz")
+        raise SystemExit("HATA: pemf_backend.common.path_utils yuklenemedi (sahte) — veri koku bulunamaz")
 
     monkeypatch.setattr(m, "_veri_koku", _dusen_kok)
     try:
@@ -126,7 +126,7 @@ def test_KRITIK_veri_koku_REDDI_on_ucus_gibi_cikis_2(monkeypatch, capsys):
     assert rc == 2 and "soak basladi" not in cikti, f"veri kökü reddi ön-uçuş gibi değil (rc={rc}):\n{cikti}"
     # D0Ö.22+15 ek-3 (tur 6): NEDEN pinli — önceki her ön-uçuş reddi (health/HTTP/WS) de rc 2 + "soak basladi"
     # yok verir, kapı yanlış sebeple yeşil kalabilirdi; neden artık stdout'ta da (`> log` günlüğü).
-    assert "Veri koku belirlenemedi" in cikti and "utils.path_utils yuklenemedi (sahte)" in cikti, (
+    assert "Veri koku belirlenemedi" in cikti and "pemf_backend.common.path_utils yuklenemedi (sahte)" in cikti, (
         f"veri kökü reddinin nedeni stdout'ta yok:\n{cikti}"
     )
 
@@ -138,7 +138,7 @@ def test_KRITIK_veri_koku_OSError_da_EYLEMLI_on_ucus_reddi(monkeypatch, tmp_path
     SystemExit → `main` bunu ön-uçuş reddi (2) sayar. Gerçek kök OLUŞTURULMAZ: ürün çağrısı yamalı, PROGRAMDATA tmp.
     D0Ö.22+15 ek-4 (tur 7): yalnız PermissionError sınanıyordu — `except PermissionError` daraltması yeşildi;
     olmayan sürücü (FileNotFoundError) ve dosya engeli (NotADirectoryError) da aynı sınıf."""
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     m = betik_modulu("soak_http_ws")
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "pd"))
@@ -159,7 +159,7 @@ def test_KRITIK_veri_koku_LISTELENEMEZSE_SESSIZCE_atlanmaz(monkeypatch, tmp_path
     düşüyordu. Artık açık `os.scandir` reddi eylem söyleyen ön-uçuş reddine (SystemExit → çıkış 2) çevrilir."""
     import os
 
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     m = betik_modulu("soak_http_ws")
     pd = tmp_path / "pd"
@@ -184,7 +184,7 @@ def test_KRITIK_veri_koku_TARANAMAZSA_da_EYLEMLI_on_ucus_reddi(monkeypatch, tmp_
     (ek-5 düzeltmesi: `glob` kolu ayrı — reddi kendisi yutar; bkz. `..._LISTELENEMEZSE_SESSIZCE_atlanmaz`.)"""
     import pathlib
 
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     m = betik_modulu("soak_http_ws")
     pd = tmp_path / "pd"

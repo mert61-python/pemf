@@ -252,7 +252,7 @@ def test_KRITIK_URUN_bobin_0_sondasini_YAN_ETKISIZ_duser(monkeypatch):
     1'de yan etki yapar (kapı ölçüyor). Kaydedici casustur — diske yazılmaz; bobin 1 durumu geri yüklenir."""
     import copy
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     # D0Ö.17 ek-4 (tur 7): betik SAHTE paho ile yüklenir (dosya başlığının sözü: paho kurulu olmasa da kapı koşar);
     # yük paho'dan bağımsız.
@@ -373,7 +373,7 @@ def test_KRITIK_sonda_MQTTv5_ve_QoS1_ile_yapilir(monkeypatch):
 def test_KRITIK_urunun_GERCEK_abonelikleri_betigin_AD_ALANINDA(monkeypatch):
     """Betik 'canlı' kararını ad alanına göre verir; ürün `pemf/` DIŞINDA (ya da ilk seviyesi joker)
     bir filtreye abone olursa betik onu canlı saymaz — bu kapı o gün KIRMIZI olmalı."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     m, _kayit = _betik(monkeypatch)
     filtreler: list[str] = []

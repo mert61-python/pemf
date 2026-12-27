@@ -26,12 +26,14 @@ _BOZUK = "import json\ndef f(:\n    pass\n"
 
 def _kur(tmp_path: Path, govde: str, bozuk_ad: str) -> Path:
     kok = d428._kok_kur(tmp_path, govde)
-    (kok / "apps" / "backend" / "servers" / f"{bozuk_ad}.py").write_text(_BOZUK, encoding="utf-8")
+    (kok / "backend" / "server" / "src" / "pemf_backend" / "api" / f"{bozuk_ad}.py").write_text(
+        _BOZUK, encoding="utf-8"
+    )
     return kok
 
 
 def test_KRITIK_startupta_EAGER_import_edilen_modul_ayristirilamazsa_bekci_DURUR(tmp_path):
-    r = d428._kos(_kur(tmp_path, "from servers import bozuk_eager\n", "bozuk_eager"))
+    r = d428._kos(_kur(tmp_path, "from pemf_backend.api import bozuk_eager\n", "bozuk_eager"))
     assert r.returncode != 0, (
         "startup kapanışındaki modül AYRIŞTIRILAMIYOR ama bekçi YEŞİL (çıkış 0) — PyInstaller onu pakete almadan sürer:\n"
         + r.stdout[-1200:]
@@ -40,7 +42,7 @@ def test_KRITIK_startupta_EAGER_import_edilen_modul_ayristirilamazsa_bekci_DURUR
 
 
 def test_KRITIK_LAZY_import_edilen_modul_ayristirilamazsa_bekci_DURUR(tmp_path):
-    govde = "def ozellik():\n    from servers import bozuk_lazy\n    return bozuk_lazy\n"
+    govde = "def ozellik():\n    from pemf_backend.api import bozuk_lazy\n    return bozuk_lazy\n"
     r = d428._kos(_kur(tmp_path, govde, "bozuk_lazy"))
     assert r.returncode != 0, f"lazy yoldaki ayrıştırılamayan modül sessizce boş sayıldı:\n{r.stdout[-1200:]}"
 

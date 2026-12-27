@@ -3,7 +3,7 @@
 """D6.55 (B-10.197 · B-10.198 · B-10.265) — tools/ belgesi, simülatörün açılış günlüğü / docstring'i ve sniffer teşhisi KAYNAKLA aynı.
 
 Kusur: simülatör açılışta "Paket boyutu: 121 byte (88-byte binary + CRC32)" ve "GUI sabit COM10 modundayken socket simulator
-kullanılmaz" yazıyordu; docstring 88 baytlık 5 bobinlik paketi ve `apps/backend/utils/stm32_simulator.py` yolunu anlatıyordu;
+kullanılmaz" yazıyordu; docstring 88 baytlık 5 bobinlik paketi ve `pemf_backend/device/stm32_simulator.py` yolunu anlatıyordu;
 `tools/README.md` "GUI şu an COM10'a kilitli" diyordu — oysa `stm32_transport` `PEMF_STM_PORT=socket://…`'u `serial_for_url` ile açar.
 `com_sniffer` sessizliği "firmware STM_READY göndermiyordur veya USB CDC init çağrılmamış" diye teşhis ediyordu — kart ST-Link VCP →
 USART3 konuşur (USB CDC yok) ve banner yalnız ilk pakete kadar (`g_pwm_started == 0`) basılır.
@@ -26,7 +26,7 @@ from pemf_testkit import kok
 KOK = kok()
 README = KOK / "tools" / "README.md"
 SNIFFER = KOK / "tools" / "dev" / "com_sniffer.py"
-TRANSPORT = KOK / "apps" / "backend" / "utils" / "stm32_transport.py"
+TRANSPORT = KOK / "backend" / "server" / "src" / "pemf_backend" / "device" / "stm32_transport.py"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 
@@ -72,7 +72,7 @@ def test_KRITIK_simulator_docstring_ve_bilgi_iletisi_KAYNAKLA_ayni_D6_55(capsys)
     assert f"Toplam: {sim.PKT_SIZE} bayt" in doc and f"float[{sim.NUM_COILS}]" in doc, (
         "docstring paket toplamı / bobin sayısı kaynaktan farklı"
     )
-    assert "apps/backend/utils/stm32_simulator.py" not in doc and "tools/dev/stm32_simulator.py" in doc, (
+    assert "pemf_backend/device/stm32_simulator.py" not in doc and "tools/dev/stm32_simulator.py" in doc, (
         "docstring betiğin yolunu yanlış söylüyor"
     )
     sim.set_gui_port("127.0.0.1", 5100)

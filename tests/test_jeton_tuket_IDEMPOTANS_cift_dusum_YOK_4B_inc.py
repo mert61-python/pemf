@@ -3,7 +3,7 @@
 
 D4.23 (`38ff3cbf`, Y24) bağlantı dönünce defteri arka planda gönderir: gönderim başarılı olup defter yeniden yazılamazsa (süreç
 kapanışı, disk hatası) kayıtlar defterde KALIR ve sonraki bağlantıda AYNI `istek_id`'lerle yeniden gider. Bunun gerçek ücreti İKİ KEZ
-düşmemesini sağlayan yalnız `apps/backend/database/supabase_jetonlar.sql`'dir: `token_ledger` üzerinde `unique (user_id, istek_id)` ve
+düşmemesini sağlayan yalnız `backend/server/src/pemf_backend/database/supabase_jetonlar.sql`'dir: `token_ledger` üzerinde `unique (user_id, istek_id)` ve
 `jeton_tuket`'in bakiyeye dokunmadan ÖNCE "bu istek işlendi mi" denetimi. İnceleme ölçtü: ikisini silen mutantlar jeton + SQL test
 kümesinde (48 dosya, 436 test) YEŞİL kalıyordu → istemcinin "çift düşme yok" sözü kilitsiz bir sunucu değişmezine dayanıyordu.
 
@@ -30,7 +30,7 @@ from pemf_testkit import kok
 from pemf_testkit.ortak.supabase_sql_invariants import _strip_comments  # noqa: E402  (D4.26 yorum soyucu — tek kaynak)
 
 KOK = kok()
-SQL = KOK / "apps" / "backend" / "database" / "supabase_jetonlar.sql"
+SQL = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_jetonlar.sql"
 
 
 def _sql() -> str:
@@ -137,7 +137,7 @@ class SahteSupabase:
 @pytest.fixture
 def j(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    mod = importlib.import_module("servers.jeton")
+    mod = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setattr(mod, "JETON_ENFORCED", True)
     monkeypatch.setattr(mod, "_son_uzlastirma", None, raising=False)
     yield mod

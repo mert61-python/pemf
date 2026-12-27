@@ -33,7 +33,7 @@ from starlette.websockets import WebSocketDisconnect
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     # E-stop'un yan işleri bu dosyanın konusu değil: ağ yok, bildirim yok, ack-bekçisi doğmaz.
     monkeypatch.setattr(api_server, "_mqtt_publish", lambda topic, payload: False)
@@ -47,7 +47,7 @@ def api(monkeypatch):
 def auth_zorunlu(monkeypatch):
     """Auth ZORUNLU + bilinen cihaz token'ı. TestClient'ın varsayılan istemci adı ('testclient') IP
     değildir → `is_local_request` fail-closed UZAK sayar (tünel benzetimi)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth, "_warned", True)
@@ -59,7 +59,7 @@ def auth_zorunlu(monkeypatch):
 
 
 def test_KRITIK_M03_auth_katmani_PATLARSA_korumali_uc_503_ACIL_DURDUR_gecer(api, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     def _patla():
         raise RuntimeError("auth katmanı bozuk (benzetim)")
@@ -92,7 +92,7 @@ def test_KARSIT_M04_dogru_token_GECER(api, auth_zorunlu):
 
 
 def test_KRITIK_M14_capraz_kokenli_WS_REDDEDILIR(api, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", False)
     monkeypatch.setattr(auth, "_warned", True)
@@ -104,7 +104,7 @@ def test_KRITIK_M14_capraz_kokenli_WS_REDDEDILIR(api, monkeypatch):
 
 
 def test_KARSIT_M14_ayni_kokenli_WS_KABUL_edilir(api, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_require", False)
     monkeypatch.setattr(auth, "_warned", True)
@@ -157,7 +157,7 @@ def test_KARSIT_M29_bilincli_muaf_ai_yollari_MUAF_kalir(api, auth_zorunlu):
 
 
 def test_KRITIK_M31_operator_jetonu_HICBIR_gunluge_YAZILMAZ(api, caplog, monkeypatch):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     operator_tokens.temizle_hepsi()
     caplog.set_level(logging.DEBUG)
@@ -208,7 +208,7 @@ def test_KRITIK_M32_tedavi_uclari_GERCEK_rotalar(api):
 
 
 def test_KRITIK_M32_tedavi_uclari_DOLU_kuyrukta_BEKLEMEDEN_gecer(monkeypatch):
-    from servers import entitlement as ent
+    from pemf_backend.security import entitlement as ent
 
     async def _senaryo():
         sem = asyncio.Semaphore(1)

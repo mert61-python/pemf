@@ -21,7 +21,7 @@ def test_parametre_normalizasyonu_patlarsa_bobin_YARIM_guncellenmez():
     → operatör komutun uygulanmadığını sanıyor, bobin canlı hayvan üzerinde tanımsız
     parametrelerle çalışıyor.
     """
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     hw = HardwareController.__new__(HardwareController)
     hw._state_lock = threading.RLock()
@@ -49,7 +49,7 @@ def test_parametre_normalizasyonu_patlarsa_bobin_YARIM_guncellenmez():
 def test_gecerli_parametrelerle_bobin_NORMAL_guncellenir():
     """Fazla-koruma olmasın: geçerli girdide güncelleme GERÇEKTEN uygulanmalı
     (aksi halde 'hiç yazma' ile testi geçen bozuk bir düzeltme fark edilmezdi)."""
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     hw = HardwareController.__new__(HardwareController)
     hw._state_lock = threading.RLock()
@@ -79,7 +79,7 @@ def test_gecerli_parametrelerle_bobin_NORMAL_guncellenir():
 def test_coil_ids_TIP_DISI_eleman_422_verir_sessizce_tedavisiz_kalmaz():
     """P2: `coil_ids` tipsizken `["1","2"]` gibi bir gövde sessizce boş kümeye düşüyor ve
     seans HİÇBİR bobin sürmeden 'başladı' görünüyordu — operatör tedavi uygulandığını sanır."""
-    from servers.api_server import SessionStartPayload
+    from pemf_backend.api.api_server import SessionStartPayload
 
     with pytest.raises(Exception):
         SessionStartPayload(coil_ids=["a", "b"], mode="Manuel", frequency=10, duty=25, duration_minutes=10)
@@ -99,7 +99,7 @@ def test_stm_ok_duty_TAMSAYI_yuzde_kirpmasi_telafi_edilir():
     dozdan sapar. Ayrıca 0'a yuvarlanan küçük duty 'bobin kapalı' sanılır."""
     import inspect
 
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     src = inspect.getsource(headless_core)
     assert "TAMSAYI yuzde" in src or "tamsayi yuzde" in src.lower(), (
@@ -117,8 +117,8 @@ def test_acil_durdurma_seansi_DBde_kapatir(temp_app_data, monkeypatch):
     """P2: acil durdurma bobinleri kesiyordu ama seansı DB'de KAPATMIYORDU → satır kalıcı
     'active' kalır (KPI/geçmiş şişer), son dakikanın telemetrisi ve açık coil-run'lar
     kaybolur. Güvenlik olayının telemetri KANITI da yok olur."""
-    import database.treatment_history_db as thdb
-    from servers import api_server as api
+    import pemf_backend.database.treatment_history_db as thdb
+    from pemf_backend.api import api_server as api
 
     db = thdb.TreatmentHistoryDB(temp_app_data)
     monkeypatch.setattr(api, "_get_treatment_db", lambda *a, **k: db)
@@ -157,7 +157,7 @@ def test_acil_durdurma_yolu_finalize_CAGIRIR():
     import inspect
     import textwrap
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     fn = ast.parse(textwrap.dedent(inspect.getsource(api._emergency_stop_all))).body[0]
     cagrilar = {getattr(n.func, "id", getattr(n.func, "attr", "")) for n in ast.walk(fn) if isinstance(n, ast.Call)}
@@ -172,7 +172,7 @@ def test_acil_durdurma_yolu_finalize_CAGIRIR():
 def test_eventbus_abone_hatasi_DIGER_aboneleri_engellemez():
     """P3: bir abonenin istisnası tüm yayın döngüsünü kesiyorsa, aynı olaya bağlı GÜVENLİK
     zincirindeki (acil-durdurma, watchdog) diğer aboneler HİÇ çağrılmaz."""
-    from event_bus import EventBus
+    from pemf_backend.event_bus import EventBus
 
     bus = EventBus()
     cagrildi = []
@@ -198,7 +198,7 @@ def test_eventbus_abone_hatasi_DIGER_aboneleri_engellemez():
     import inspect
     import textwrap
 
-    import event_bus as eb
+    import pemf_backend.event_bus as eb
 
     fn = ast.parse(textwrap.dedent(inspect.getsource(eb.EventBus._notify_subscribers))).body[0]
     donguler = [n for n in ast.walk(fn) if isinstance(n, ast.For)]
@@ -224,7 +224,7 @@ def test_aktif_seans_disariya_KOPYA_olarak_verilir():
     import inspect
     import textwrap
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     # ⚠️ `src.count(...) >= 3` gibi GEVŞEK eşik işe yaramaz: kaynakta 4 kopya-alma var,
     # birini bozan mutasyon eşiği yine sağlıyordu (mutasyon testi yakaladı). Yapısal bak:
@@ -253,7 +253,7 @@ def test_stm_baglanti_kontrol_sonra_kullan_yarisI_yok():
     yeniden-bağlanmayı tetiklemeli, çağırana sessiz başarı DÖNMEMELİ."""
     import inspect
 
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     # ⚠️ `"_set_stm_connected(False)" in src` YETMEZ: kaynakta 5 kez geçiyor, birini bozan
     # mutasyon iddiayı yine sağlıyordu. Yapısal bak: reader'ın hata yolunda bağlantı
@@ -277,7 +277,7 @@ def test_reconnect_geri_cekilmesi_MONOTONIC():
     yeniden-deneme fırtınası ya da dakikalarca sessizlik üretir."""
     import inspect
 
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     src = inspect.getsource(headless_core)
     assert "time.monotonic()" in src, "yeniden-bağlanma zamanlaması monotonic kullanmıyor"

@@ -33,9 +33,9 @@ def _sonuc(organs):
 
 @pytest.fixture()
 def kedi(monkeypatch):
-    from servers import ai_approval
-    from servers import ai_pro_hedef as aph
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.ai import ai_pro_hedef as aph
+    from pemf_backend.api import ai_router as air
 
     durum = {"sonuc": None}
 

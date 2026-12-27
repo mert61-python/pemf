@@ -30,7 +30,7 @@ def _nack(bobin, istenen, tavan, kip):
     "nack", [_nack(1, 800, 500, "bipolar"), _nack(6, 1255, 1000, "unipolar")], ids=["bipolar", "unipolar"]
 )
 def test_duty_reddi_EN_yuzde_ingilizce_bicimde(nack, sifirla):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     en = ls.stm_duty_reddi_metni(nack, "the session was STOPPED", sifirla=sifirla, dil="en")
     assert en, "duty reddi metni üretilmedi"
@@ -41,7 +41,7 @@ def test_duty_reddi_EN_yuzde_ingilizce_bicimde(nack, sifirla):
 
 
 def test_duty_reddi_TR_bayt_bayt_ayni():
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     assert (
         ls.stm_duty_reddi_metni(_nack(1, 800, 500, "bipolar"), "seans DURDURULDU", sifirla=True, dil="tr")
@@ -60,6 +60,6 @@ def test_sunucu_EN_katalogunda_turkce_yuzde_bicimi_yok():
             r.update(duz(v, t)) if isinstance(v, dict) else r.__setitem__(t, v)
         return r
 
-    en = duz(json.loads((KOK / "apps/backend/i18n/en.json").read_text(encoding="utf-8")))
+    en = duz(json.loads((KOK / "backend/server/src/pemf_backend/i18n/en.json").read_text(encoding="utf-8")))
     kotu = {k: v for k, v in en.items() if re.search(r"%(\{\{|\d)", str(v))}
     assert not kotu, f"EN değerde Türkçe yüzde biçimi (%önce): {kotu}"

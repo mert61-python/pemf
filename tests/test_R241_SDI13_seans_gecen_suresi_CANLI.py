@@ -18,8 +18,8 @@ import pytest
 
 @pytest.fixture
 def canli(monkeypatch):
-    from servers import live_state as ls
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as ls
 
     saat = {"mono": 1000.0, "duvar": 1_800_000_000.0}
     monkeypatch.setattr(
@@ -49,7 +49,7 @@ def _ilerlet(c, sn: float) -> None:
 
 
 def test_KRITIK_elle_seans_tek_yazim_sonra_GECEN_sure_anlik_goruntude_ve_ikiz_hedefinde_ilerler(canli):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     c = canli
     c.ls.update_live_session_state(is_active=True, mode="Manuel", freq=100, duration_sec=1200)

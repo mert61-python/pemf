@@ -72,7 +72,7 @@ def test_KRITIK_canlandirma_BAYAT_RUN_yazmaz_HC_durdu_iken_porta_RUN_gitmez_N30(
 @_OLUM
 @pytest.mark.parametrize("kaynak", ["seans_kopus_olayi", "operator_el_sikisma_sirasinda"])
 def test_KRITIK_canlandirma_sirasinda_ESTOP_sonrasi_porta_duty_pozitif_YAZILMAZ_N30(tmp_path, kaynak):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     kayit, ihlal, mandal = [], 0, 0
     for n in range(DENEME):

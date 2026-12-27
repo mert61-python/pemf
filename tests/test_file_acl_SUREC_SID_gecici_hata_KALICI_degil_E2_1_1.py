@@ -51,7 +51,7 @@ class _Advapi32Vekili:
 
 
 def test_KRITIK_gecici_belirtec_hatasi_kilidi_SUREC_OMRU_boyunca_DUSURMEZ_E2_1_1(tmp_path, monkeypatch):
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     temizle = getattr(fa._surec_sid, "cache_clear", None)
     assert temizle is not None, "aparat: _surec_sid önbelleği temizlenemiyor (cache_clear yok)"
@@ -88,7 +88,7 @@ def test_KRITIK_gecici_belirtec_hatasi_kilidi_SUREC_OMRU_boyunca_DUSURMEZ_E2_1_1
 
 def test_KARSIT_basarili_SID_onbellekte_kalir_ikinci_cagri_belirteci_ACMAZ_E2_1_1(monkeypatch):
     """Karşıt: başarıyla okunan SID önbellekte kalır (belirteç süreç boyunca değişmez) — ikinci çağrı API'ye inmez."""
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     fa._surec_sid.cache_clear()
     ilk = fa._surec_sid()

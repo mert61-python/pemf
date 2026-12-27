@@ -19,7 +19,7 @@ import pytest
 
 from pemf_testkit import kok
 
-# Koşum yeri: tests/ (conftest — sahte veri kökü, apps/backend yolu). Kalıcı kapı adayı olarak tests/'e kopyalanır.
+# Koşum yeri: tests/ (conftest — sahte veri kökü, backend/server/src/pemf_backend yolu). Kalıcı kapı adayı olarak tests/'e kopyalanır.
 KOK = kok()
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
@@ -31,8 +31,8 @@ def _nack(bobin, istenen, tavan, kip):
 
 @pytest.fixture
 def seans(monkeypatch):
-    from servers import api_server
-    from utils import estop_mandali
+    from pemf_backend.api import api_server
+    from pemf_backend.device import estop_mandali
 
     estop_mandali.sifirla("test")
     with api_server._session_lock:
@@ -57,7 +57,7 @@ def seans(monkeypatch):
 )
 def test_mandal_eylemi_TR_ayni_EN_karsiligi_tasinir(seans, ham):
     api_server, em = seans
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set("en")  # EN istemci varken bile WS yükü tek
     try:

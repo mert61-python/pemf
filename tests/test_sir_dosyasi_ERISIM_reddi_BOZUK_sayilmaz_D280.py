@@ -51,7 +51,7 @@ def _gecerli_doc() -> dict:
 
 @pytest.fixture()
 def sm(tmp_path, monkeypatch):
-    from utils import secrets_manager as _sm
+    from pemf_backend.security import secrets_manager as _sm
 
     veri = tmp_path / "PEMF_GUI"
     veri.mkdir()
@@ -160,8 +160,8 @@ def test_KRITIK_ikinci_hesap_DIZIN_listelenemez_EYLEM_soyleyen_hata_dosyaya_doku
 @pytest.fixture()
 def sertlestirme(tmp_path, monkeypatch):
     """Dizin sertleştirmesi HEP başarısız (icacls düşer — LocalSystem'de D-3.1 hâli); çağrı sayısı kaydedilir."""
-    import utils.file_acl as fa
-    from utils import secrets_manager as _sm
+    import pemf_backend.security.file_acl as fa
+    from pemf_backend.security import secrets_manager as _sm
 
     veri = tmp_path / "PEMF_GUI"
     veri.mkdir()
@@ -228,7 +228,7 @@ def test_KRITIK_O_A2_1_b_ayni_erisim_reddi_gunlugu_DOLDURMAZ_sayar_ve_ozetler_D2
     r = _icacls(d, "/inheritance:r", "/grant:r", f"{_YABANCI_SID}:(OI)(CI)(F)")
     assert r.returncode == 0, f"aparat: dizin DACL'i kurulamadı: {r.stdout}{r.stderr}"
     try:
-        with caplog.at_level(logging.ERROR, logger="utils.secrets_manager"):
+        with caplog.at_level(logging.ERROR, logger="pemf_backend.security.secrets_manager"):
             for _ in range(10):
                 with pytest.raises(PermissionError):
                     sm._load()

@@ -36,10 +36,11 @@ def _normalle(nesne, eslem: dict):
 
 
 def yanitlari_uret(tmp_path, monkeypatch) -> dict:
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server, operator_tokens, patient_router
+    from pemf_backend.api import api_server, patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     kok = tmp_path / "gecmis"
     kok.mkdir()
@@ -48,7 +49,7 @@ def yanitlari_uret(tmp_path, monkeypatch) -> dict:
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: d)
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: kok)
     monkeypatch.setattr(patient_router, "get_patient_database", lambda: hdb)
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda: hdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda: hdb)
     monkeypatch.setattr(
         api_server, "_ai_kimlik_tasindi", True
     )  # tek seferlik ad→kimlik taşıması bu verinin konusu değil

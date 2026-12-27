@@ -16,7 +16,7 @@ from pemf_testkit.ortak.KD_kalibrasyon_uclari_ve_surus_kapisi import _kalibre, e
 
 
 def _fantom_dosyada(env):
-    from servers import kabin_kalibrasyonu as kk
+    from pemf_backend.cabin import kabin_kalibrasyonu as kk
 
     from ai_hub.cv_ortak import sabit_duzlem as sd
 

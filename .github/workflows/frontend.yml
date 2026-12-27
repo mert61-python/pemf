@@ -23,10 +23,10 @@ on:
     # (DOLAYLI okunur) da suzgecte. Kapi: tests/test_SHP13_ekran_taramasi_KAPI.py
     # INC-A-4: ekran taramasinin tarayici olcu betiklerini (OLC / SON) jest DAVRANIS testi `tools/ci/ekran_taramasi.py`den okur → o da suzgecte.
     # INC-A-51 (Y693, E-G5b-5c BI-2): jest kapilari frontend/ui DISINI da okur (sunucu / site katalogu, tools/i18n/, RUNBOOK,
-    # moduller/README) → hepsi suzgecte. Kapi: tests/test_INC_A51_jest_okudugu_depo_dosyalari_suzgecte.py
-    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "apps/backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "moduller/README.md", "tools/i18n/**" ]
+    # backend/server/moduller/README) → hepsi suzgecte. Kapi: tests/test_INC_A51_jest_okudugu_depo_dosyalari_suzgecte.py
+    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**" ]
   pull_request:
-    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "apps/backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "moduller/README.md", "tools/i18n/**" ]
+    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**" ]
   workflow_dispatch:
 
 # Ayni dal icin eski kosuyu iptal et (tests.yml'de zaten vardi, burada YOKTU).

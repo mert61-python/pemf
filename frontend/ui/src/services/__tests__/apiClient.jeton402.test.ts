@@ -2,7 +2,7 @@
 /**
  * 402 AYRI ELE ALINIR — JETON-SISTEMI Adim 4.4 (2026-08-22).
  *
- * Jeton kapisi (servers/jeton.py::jeton_gate) yetersiz bakiyede 402 + Turkce `detail` doner ve
+ * Jeton kapisi (security/jeton.py::jeton_gate) yetersiz bakiyede 402 + Turkce `detail` doner ve
  * mesaj tedavinin ETKILENMEDIGINI soyler. apiClient bunu genel "Sunucu Hatasi" kutusuna
  * karistirirsa kullanici "cihaz bozuldu" sanir — oysa durum ticari: jeton bitti, seans calisiyor.
  *

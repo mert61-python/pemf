@@ -50,7 +50,7 @@ def kur(tmp_path, monkeypatch):
     acik = []
 
     def _kur(sifreli):
-        from servers import api_server as api
+        from pemf_backend.api import api_server as api
 
         ta, ha = cihaz_kur(monkeypatch, tmp_path / "A", sifreli=sifreli)
         uclari_bagla(monkeypatch, ta, ha)
@@ -81,7 +81,7 @@ def _disk_dolu_baglanti(monkeypatch, tb):
 
 @pytest.mark.parametrize("sifreli", [False, True], ids=["duz", "sifreli"])
 def test_KRITIK_D252_REPLACE_SILMEDEN_SONRA_eklemede_disk_dolarsa_HICBIR_sey_commit_edilmez(kur, monkeypatch, sifreli):
-    from utils.data_export import decrypt_bundle
+    from pemf_backend.maintenance.data_export import decrypt_bundle
 
     api, paket, tb = kur(sifreli)
     satirlar = decrypt_bundle(base64.b64decode(paket["data_b64"]), PAROLA)

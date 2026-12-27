@@ -42,7 +42,7 @@ YERLER = pytest.mark.parametrize("yer", ["yerel", "lan", "tunel"])
 def test_KRITIK_SAHIPSIZ_ve_ORTAK_GIRIS_kayitlari_KIMLIKLI_hekim_HER_YERDEN_toplu_siler_iz_ONUN(o, monkeypatch, t, yer):
     """⚠️ LE1 c3 (Y329 (3)): Y104'ün TOPLU kolu artık YALNIZ cihaz ekranından (telefon / tünel kolu ters döndü →
     tests/test_LE1_c3_TOPLU_sahipsiz_silme_YALNIZ_cihazdan_Y329.py). Tekil kol (aşağıda) her yerden AYNEN."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _iki_hekim(o)
     if yer == "tunel":
@@ -58,7 +58,7 @@ def test_KRITIK_SAHIPSIZ_ve_ORTAK_GIRIS_kayitlari_KIMLIKLI_hekim_HER_YERDEN_topl
 @pytest.mark.parametrize("yer", ["yerel"])
 def test_KRITIK_SAHIPSIZ_ve_ORTAK_GIRIS_kaydi_TEKIL_iki_uctan_silinir_iz_ONUN(o, monkeypatch, t, yer):
     """⚠️ Y349: tekil kol da YALNIZ cihaz ekranından (telefon / tünel kolu ters döndü → test_LE1_Y349_...)."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _iki_hekim(o)
     if yer == "tunel":
@@ -94,7 +94,7 @@ def test_KARSIT_KIMLIKSIZ_sahipsiz_silme_428_beyan_SAYILMAZ(o, t):
 def test_KARSIT_kimlik_DB_OKUNAMAZKEN_jetonla_yalniz_BOS_sahipli_silinir_bilinemeyen_403(o, monkeypatch, t):
     """Fail-closed: kimlik DB'si okunamazken (arıza öncesi jetonla) cihaz DIŞINDAN sahipsiz de bilinemeyen de silinmez (Y349);
     jetonun sahibinin KENDİ kaydı silinir (Kural 2'ye düşülmez)."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     j = _iki_hekim(o)
     bos, ortak, kendi = t.tohum(o, ""), t.tohum(o, ORTAK), t.tohum(o, AYSE)

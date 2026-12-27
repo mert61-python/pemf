@@ -203,14 +203,14 @@ def test_KRITIK_IK1_amac_GECERSIZ_ValueError_ve_MODEL_KAPISI_en_yuksekte_de(A):
     ],
 )
 def test_KRITIK_IK1_odak_amaci_BOS_ve_BILINMEYEN_odakli(girdi, beklenen):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     assert hedef.odak_amaci(girdi) == beklenen
     assert hedef.odak_amaci() == "odakli"
 
 
 def test_KRITIK_IK1_odak_plani_AMACI_ve_KARSILASTIRMAYI_onerye_gecirir(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     from ai_hub.odak import oneri
     from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import _kok_kur
@@ -238,7 +238,7 @@ def test_KRITIK_IK1_odak_plani_AMACI_ve_KARSILASTIRMAYI_onerye_gecirir(monkeypat
 
 
 def test_KRITIK_IK1_MUHUR_amaci_AYARA_ve_DONGU_planina_gecer_eski_muhur_ODAKLI(monkeypatch):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     class _S:
         ad = "petri"
@@ -265,9 +265,9 @@ B3 = {"id": 9, "label": "Kuyu B3", "x": 10.0, "y": -150.0, "z": 20.0, "reliabili
 
 @pytest.fixture()
 def uc(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
@@ -336,11 +336,11 @@ def test_KRITIK_IK1_ONERI_ucu_odak_amac_PLANA_ve_MUHURE_karsilastirma_ile(uc):
 
 
 def test_KRITIK_IK1_BASLAT_amac_AYARA_ve_SEANS_KAYDINA(uc, monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
-    from servers import ai_approval
-    from utils import kabin_kamerasi
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.cabin import kabin_kamerasi
 
     c, _ = uc
     pid = _propose(c, odak_kip="KUYUCUK", odak_amac="en_yuksek").json()["proposalId"]

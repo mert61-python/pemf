@@ -52,7 +52,7 @@ def _aktif_seans_1_8(o, ad: str) -> None:
 )
 def test_KRITIK_G32_STM_STOPu_YAVAS_ESP_yayinini_BEKLEMEZ_ve_ESP_STOPu_yine_gider(aparat, monkeypatch, yol):
     import httpx
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
 
     o = aparat
     ad, uc, hazirla = yol

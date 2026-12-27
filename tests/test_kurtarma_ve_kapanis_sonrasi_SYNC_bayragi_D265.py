@@ -69,7 +69,7 @@ def _bulut_satiri(sid, **kw):
 
 
 def _pull(db, istemci, monkeypatch):
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     monkeypatch.setenv("PEMF_CLOUD_PATIENT_SYNC", "1")
     w = CloudSyncWorker("", "")
@@ -81,7 +81,7 @@ def _pull(db, istemci, monkeypatch):
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     acik = []

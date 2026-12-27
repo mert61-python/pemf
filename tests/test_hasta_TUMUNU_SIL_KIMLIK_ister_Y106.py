@@ -29,8 +29,9 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens, patient_router
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -93,7 +94,7 @@ def test_KRITIK_KILITLE_sonrasi_eski_jetonla_tumunu_sil_428(o):
 
 
 def test_KRITIK_kimlik_DB_OKUNAMAZKEN_tumunu_sil_428_ARIZA_iletisi(o, monkeypatch):
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     _jeton(o)
     with monkeypatch.context() as m:
@@ -114,7 +115,7 @@ def test_KARSIT_SECILI_operatorle_cihazdan_SILER_iz_ONUN_adina(o):
 
 @pytest.mark.parametrize("yer", ["lan", "tunel"])
 def test_KARSIT_A03_AYNEN_secili_operatorle_de_cihaz_DISINDAN_silinemez(o, monkeypatch, yer):
-    from servers import auth
+    from pemf_backend.security import auth
 
     j = _jeton(o)
     monkeypatch.setattr(auth, "check_token", lambda t: t == "DOGRU-TOKEN")

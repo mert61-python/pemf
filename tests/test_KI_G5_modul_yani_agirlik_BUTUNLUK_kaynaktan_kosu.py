@@ -8,7 +8,7 @@ modül yanında), `cat_thermal` (GhostNetV2.onnx), `em_kedi` / `inference_em_fan
 modül yanındaki kurcalanmış / başka sürüm ağırlık uyarısız yükleniyordu. Donmuş pakette ≥ 5 MB ağırlık modül yanına gömülmez (spec) — yol hep
 çözücüden geçer (kurulu 1.9.51 `_internal/ai_hub`: modül yanında yalnız ölçekleyiciler / küçük ONNX, hepsi `yan_dosya_coz` ile denetimli).
 
-Kural (`utils.model_downloader.modul_yani_agirlik`): kaynaktan koşuda beklenen özet (`<dosya>.sha256` / takipli manifest) tutmazsa, dosya
+Kural (`pemf_backend.ai.model_downloader.modul_yani_agirlik`): kaynaktan koşuda beklenen özet (`<dosya>.sha256` / takipli manifest) tutmazsa, dosya
 kesikse ya da okunamazsa `ModelButunlukHatasi` (YÜKLENMEZ → AI ucu 503 + açık uyarı); beklenen özet YOKSA açık UYARI (günlük). Donmuşta yol
 AYNEN döner (özet bile hesaplanmaz).
 
@@ -46,7 +46,7 @@ _KURCALANMIS = (
 
 @pytest.fixture
 def md(monkeypatch):
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     monkeypatch.setattr(md, "_manifest_onbellegi", {})
     monkeypatch.setattr(md, "_ozet_onbellegi", {})
@@ -115,7 +115,7 @@ def _calistir(modul_rel: str, yol: Path, monkeypatch):
 def test_KRITIK_KI_G5_kurcalanmis_MODUL_YANI_agirlik_REDDEDILIR(md, tmp_path, caplog, monkeypatch, modul_rel):
     assert MANIFEST.is_file(), "takipli manifest yok"
     yol = _kopya(tmp_path, modul_rel, _KURCALANMIS)
-    with caplog.at_level(logging.ERROR, logger="utils.model_downloader"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.ai.model_downloader"):
         with pytest.raises(md.ModelButunlukHatasi) as e:
             _calistir(modul_rel, yol, monkeypatch)
     assert e.value.sebep == "ozet" and e.value.dosya.endswith(Path(YERLER[modul_rel]).name), (
@@ -129,7 +129,7 @@ def test_KARSIT_KI_G5_dogru_ozetli_MODUL_YANI_agirlik_KABUL_edilir(md, tmp_path,
     """İzlenen gerçek XGBoost.pkl (manifestle AYNI) modül yanında → yüklenir, uyarı / ret YOK."""
     modul_rel = "ai_hub/cat_disease/inference_cat_disease.py"
     yol = _kopya(tmp_path, modul_rel, (AI / "cat_disease" / "XGBoost.pkl").read_bytes())
-    with caplog.at_level(logging.WARNING, logger="utils.model_downloader"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.ai.model_downloader"):
         mod = _yukle(yol)
     assert Path(mod.MODEL_PATH) == yol.parent / "XGBoost.pkl"
     assert not [r for r in caplog.records if "XGBoost" in r.getMessage()], [r.getMessage() for r in caplog.records]
@@ -157,7 +157,7 @@ def test_KI_G5_yardimci_yan_ozet_tutmazsa_RET_kesikse_RET_ozet_yoksa_ACIK_UYARI(
     assert e.value.sebep == "kucuk"
     (d / "model.onnx.sha256").unlink()
     agirlik.write_bytes(b"c" * 200_000)
-    with caplog.at_level(logging.WARNING, logger="utils.model_downloader"):
+    with caplog.at_level(logging.WARNING, logger="pemf_backend.ai.model_downloader"):
         assert md.modul_yani_agirlik(agirlik, "ai_hub/yeni_modul/model.onnx") == str(agirlik)
     assert any("DENETİMSİZ" in r.getMessage() and "model.onnx" in r.getMessage() for r in caplog.records), (
         "beklenen özeti olmayan modül-yanı ağırlık AÇIK uyarısız yüklendi"

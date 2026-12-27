@@ -18,7 +18,7 @@ import re
 from pemf_testkit import kok
 
 _YML = kok() / ".github" / "workflows" / "frontend.yml"
-_GEREKLI = ("apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py")
+_GEREKLI = ("backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py")
 
 
 def _yol_filtreleri() -> dict:

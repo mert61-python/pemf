@@ -5,7 +5,7 @@ girse bile sayfa kaymaz (offset'te tekrar/atlama olurdu)."""
 
 
 def _db(temp_app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(temp_app_data)
 
@@ -64,7 +64,7 @@ def test_session_ids_filter_is_pushed_into_sql(temp_app_data):
     Hata: CSV export birkaç seans istense bile 10.000 satırı 11 LEFT JOIN ile belleğe çekip
     Python'da filtreliyordu (ölçülen tepe ~24 MB + gereksiz JOIN işi).
     """
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(temp_app_data)
     db.at_rest_encrypted = True

@@ -110,7 +110,7 @@ class _Kart:
 
     @property
     def stm_kimlik(self):
-        from utils.stm32_kimlik import banner_ayristir
+        from pemf_backend.device.stm32_kimlik import banner_ayristir
 
         return banner_ayristir(BANNER.format(self.surum)) if self.surum else None
 
@@ -260,7 +260,7 @@ def _kur(o, bayrak: str, kart: str, uyum: str, yakici: str):
 
 @pytest.mark.parametrize("bayrak,kart,uyum,yakici", TABLO, ids=["-".join(h) for h in TABLO])
 def test_KRITIK_OF1e_karar_tablosu(ortam, bayrak, kart, uyum, yakici):
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     o = ortam
     core, kayit, beklenen_cli = _kur(o, bayrak, kart, uyum, yakici)
@@ -312,7 +312,7 @@ def test_KRITIK_OF1e_Y80_ayni_SHA_BIR_KEZ_ikinci_acilista_yazmaz_ve_geri_alma_is
     """(ii) Y80: kart yazılan ikiliyle hedef sürümü SÖYLEMEZ (yayın hatası: ikilinin banner'ı 2.4 der, paket uyumlu) → ilk açılış BİR KEZ
     yazar, H-1.1 "hedef sürümü bildirmedi" + `son_yakma.json`; İKİNCİ açılış (aynı veri kökü) aynı SHA'yı YAZMAZ, "sürüm tutmadı" der, ileri
     yol kapalı → geri alma sinyali (Y81)."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     o = ortam
     core, kayit, _cli = _kur(o, "1", "2.4", "kural-var_fw-var", "PATH")

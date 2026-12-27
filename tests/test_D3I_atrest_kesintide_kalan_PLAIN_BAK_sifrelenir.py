@@ -32,7 +32,7 @@ class _Kesinti(BaseException):
 
 @pytest.fixture
 def su(monkeypatch):
-    from database import sqlcipher_util as _su
+    from pemf_backend.database import sqlcipher_util as _su
 
     if _su.import_sqlcipher() is None:
         pytest.fail("sqlcipher3 bağlayıcısı yok (A-46: sessizce atlanmaz)")
@@ -169,7 +169,7 @@ def test_D3I_A2_2_sifrelenmis_kok_plain_bak_IKINCI_taramada_DOKUNULMAZ_yanlis_HA
 
 @pytest.fixture
 def kokler(tmp_path, monkeypatch):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     if sys.platform != "win32":
         pytest.skip("eski kök göçü yalnız Windows'ta koşar")

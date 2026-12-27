@@ -275,7 +275,7 @@ interface AiResult {
   xai_disagreement_base64?: string;  // histopat: 3-model kararsızlık haritası
   // top-k sınıflandırma (cat_sound / histopath / reticulocytes)
   top_1_class?: string; top_1_prob?: number; top_k?: AiTopK[];
-  // cat_sound BELİRSİZLİK (sunucu ölçer — utils/ses_kalitesi). Model "kedi sesi yok" DİYEMEZ
+  // cat_sound BELİRSİZLİK (sunucu ölçer — ai/ses_kalitesi). Model "kedi sesi yok" DİYEMEZ
   // (10 sınıfın hepsi kedi duygusu), bu yüzden sunucu dağılımın entropisini gönderir ve
   // `guvenilir === false` iken sonuç kesin bir bulgu gibi GÖSTERİLMEZ. Sessiz kayıt zaten
   // sunucuda reddedilir; bu alan yalnız "analiz edildi ama zayıf" durumu içindir.
@@ -292,7 +292,7 @@ interface AiResult {
   input_image_base64?: string; seg_image_base64?: string; overlay_image_base64?: string;
   analysis_image_base64?: string; closure_image_base64?: string; xai_side_by_side_base64?: string;
   _xai_istendi?: boolean; // B4 ScratchModule: ısı haritası bu analizde İSTENDİ mi (istenip gelmeyeni sessiz bırakmamak için)
-  // SG.G4: termal girdinin makullik doğrulaması (backend `utils/image_domain.termal_girdi_dogrulamasi`; arayüz yalnız gösterir)
+  // SG.G4: termal girdinin makullik doğrulaması (backend `ai/image_domain.termal_girdi_dogrulamasi`; arayüz yalnız gösterir)
   // S-SGI.4: `yon_notu` — kapı palet YÖNÜNÜ ölçmez; eşleşen paletin kamera yönü ("doğrulandı" sonucunda da gösterilir)
   girdi_dogrulama?: { durum: string; dogrulandi: boolean; uyari: string | null; yon_notu?: string | null } | null;
   // SG.G5: kedi organ "bulunamadı" BİLGİSİ (backend `catorgan_predictor.BULUNAMADI_METNI`)
@@ -1905,7 +1905,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
 
   // ── P0 (hasta güvenliği): otonom mod yaşam döngüsü ────────────────────────────────────────────
   // ESKİDEN: bu effect mount'ta (isLive=false, autoAdjust=false) ELSE dalına düşüp KOŞULSUZ
-  // POST /ai/pro/stop atıyordu. Backend'deki stop_ai_pro (servers/ai_router.py) AI Pro çalışıyor mu
+  // POST /ai/pro/stop atıyordu. Backend'deki stop_ai_pro (api/ai_router.py) AI Pro çalışıyor mu
   // diye BAKMADAN `_stop_session_coils(range(1,9))` çağırır → 8 bobine donanım STOP. VisionModule
   // FGS/Segmentasyon/Termal/Retikülosit modüllerinin HEPSİNDE mount olduğundan, süren bir
   // Manuel/Otomatik tedavi sırasında "Akıllı Teşhis"te herhangi bir modülü açmak tedaviyi KESİYORDU.
@@ -1915,7 +1915,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   // ⚠️ OTONOM BİOFEEDBACK BU EKRANDAN BAŞLATILAMAZ (denetim 2026-08-17, bulgu 21).
   //
   // 2026-08-06'da eklenen SERT ONAY KAPISI `/ai/pro/start`'ı onaylanmış bir `proposal_id` ile
-  // ZORUNLU kıldı (`servers/ai_router.py` → `ai_approval.consume` → 428). Bu ekran gövdeyi `{}`
+  // ZORUNLU kıldı (`api/ai_router.py` → `ai_approval.consume` → 428). Bu ekran gövdeyi `{}`
   // ile gönderiyordu, yani istek HER ZAMAN 428 dönüyordu: otonom seans HİÇ başlamıyor, ama
   // ekrandaki toggle AÇIK kalıyor ve ekranın kendi toast'ı YANLIŞ sebebi söylüyordu
   // ("kamera/model erişilemedi" — gerçek sebep: hekim onayı yok). Üstüne, aynı bloktaki
@@ -2655,7 +2655,7 @@ const KABIN_ONIZLEME_MS = 250;
  * (`/settings/kabin-kamerasi/canli/*`); önizleme küçük kare, analiz TAM kare (1920×1080, kalibrasyonla aynı). Telefonda / uzak
  * tarayıcıda cihazın kendi kamerası (`CameraView`). DÖNGÜ VisionModule kuralıyla (`utils/canliKare`): önceki analiz bitince,
  * başlangıçlar arası ≥ 1 sn; son karenin durumu sürekli görünür; her kare `X-PEMF-Canli-Oturum` taşır (dakika başı jeton, sonuçsuz
- * kare ücretsiz — `servers/jeton.py`). Kamera AI Pro'ya geçerse (409) canlı DURUR ve sunucunun eylem metni gösterilir.
+ * kare ücretsiz — `security/jeton.py`). Kamera AI Pro'ya geçerse (409) canlı DURUR ve sunucunun eylem metni gösterilir.
  * Canlı kareler AI geçmişine YAZILMAZ (VisionModule ile aynı); durdurunca son analiz edilen kare ve sonucu ekranda kalır →
  * "Analizi Başlat" o kareyi elle (kayıtlı, kare başı) analiz eder.
  */
@@ -3946,7 +3946,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
         if (!isNaN(v)) payload[k] = v;
       });
       CKD_CATEGORICAL.forEach(({ k }) => { if (cat[k]) payload[k] = cat[k]; });
-      // B5 (2026-09-03): GÖNDERİM ÖNCESİ eyleme dönük ön-kontrol — utils/klinik_asgari.py
+      // B5 (2026-09-03): GÖNDERİM ÖNCESİ eyleme dönük ön-kontrol — ai/klinik_asgari.py
       // (CKD_MIN_ALAN=6 / CKD_CEKIRDEK {sc,bu,sg,al,hemo}) ile hizalı; sunucu 422 kapısı NİHAİ.
       // Eskiden yalnız bulgu düğmeleriyle basınca sunucu 422 dönüyor, UI bunu jenerik
       // "Analiz sırasında hata oluştu."a çeviriyordu → operatör "ne seçersem seçeyim çalışmıyor" görüyordu.
@@ -4832,7 +4832,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
         // OKUYAMIYOR ("Ağ hatası") → base64 okuyup image_base64 gönderilir (shrink YOK —
         // µm ölçümü bozulmaz). ⚠️ 2026-08-30: base64 FORM ALANI Starlette 1MB part-limitine
         // takılıyordu ("Part exceeded maximum size of 1024KB"); backend artık limiti 32MB'a
-        // çıkarıyor (utils/multipart_limit — Request.form patch'i). Eski router dependency
+        // çıkarıyor (api/multipart_limit — Request.form patch'i). Eski router dependency
         // _allow_large_upload BU İŞİ YAPAMIYORDU (ölçüldü: FastAPI form-cache'i erken doluyor).
         const b64 = await FileSystemLegacy.readAsStringAsync(dosya.uri!, { encoding: "base64" });
         fd.append("image_base64", b64);

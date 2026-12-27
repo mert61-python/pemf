@@ -15,7 +15,7 @@ KURAL (Y529-3): doğru kod takasta TÜKETİLİR (karşılaştırma + yenileme AY
 yenisi üretilir (ekran + sır + bulut — bulut kaydı HEMEN yeniden yayınlanır), her yeni eşleşmede cihaz ekranında UYARI bildirimi
 (iki dilde) + günlük satırı ("Eşleştirildi: <kimlik> <ad>" — kod / anahtar YAZILMAZ). Kod yenilenemezse eşleştirme YAPILMAZ (503,
 fail-closed). LE1 / Y329 (yanlış kod 403, IP başına 8 hata kilidi, eşleşmiş telefonların anahtarı) DEĞİŞMEZ. Bulut şeması DEĞİŞMEZ.
-GERÇEK: uçlar (TestClient), `servers.eslesme`, sır deposu + `pairing_code.txt` (conftest veri kökü), `sync_worker` kayıt yolu
+GERÇEK: uçlar (TestClient), `pemf_backend.security.eslesme`, sır deposu + `pairing_code.txt` (conftest veri kökü), `sync_worker` kayıt yolu
 (sahte EN ALT: Supabase istemcisi, tünel adresi).
 """
 
@@ -38,8 +38,9 @@ TAKAS = "/api/auth/exchange"
 
 @pytest.fixture
 def o(monkeypatch):
-    import servers.auth as auth
-    from servers import api_server, auth_router, eslesme
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server, auth_router
+    from pemf_backend.security import eslesme
 
     monkeypatch.setattr(auth, "_require", True)
     monkeypatch.setattr(auth_router, "_exchange_throttle", {})  # IP başına hata kovası testler arası sızmasın
@@ -58,8 +59,8 @@ def _ekran_kodu(o) -> str:
 
 
 def test_KRITIK_TE8_ekrandaki_kod_TEK_KULLANIMLIK_LAN_ikinci_takas_403_yeni_kod_ekranda(o):
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    from pemf_backend.common import path_utils
+    from pemf_backend.security import secrets_manager as sm
 
     kod = _ekran_kodu(o)
     assert kod == path_utils.get_pairing_code() == sm.get_secret("pairing_code"), (
@@ -120,7 +121,7 @@ def test_KRITIK_TE8_ESZAMANLI_iki_takastan_YALNIZ_biri_gecer(o, monkeypatch):
 
 
 def test_KRITIK_TE8_her_yeni_eslesmede_cihaz_ekraninda_UYARI_bildirimi_iki_dilde(o):
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     yakalanan: list = []
 
@@ -195,8 +196,8 @@ def test_TE8_kayit_dolu_409_kod_yine_TUKETILIR(o, monkeypatch):
 def test_KRITIK_TE8_bulut_kaydi_YENI_kodu_tasir_ve_HEMEN_yeniden_yayinlanir(o, monkeypatch):
     """Uzak yol (`resolve_device(p_code)`) bulut kaydındaki kodla çözülür: tüketimden sonra kayıt yeni kodu taşır ve kalp atışı
     beklenmeden yayın tetiklenir. MUTASYON: hemen-yayın çağrısı silinirse → KIRMIZI."""
-    from servers import auto_discovery, sync_worker, tunnel_manager
-    from utils import secrets_manager as sm
+    from pemf_backend.network import auto_discovery, sync_worker, tunnel_manager
+    from pemf_backend.security import secrets_manager as sm
 
     cagri: list = []
 
@@ -238,7 +239,7 @@ def test_KRITIK_TE8_bulut_kaydi_YENI_kodu_tasir_ve_HEMEN_yeniden_yayinlanir(o, m
 
 
 def test_TE8_bulut_isci_yoksa_ya_da_patlarsa_takas_ETKILENMEZ(o, monkeypatch):
-    from servers import sync_worker
+    from pemf_backend.network import sync_worker
 
     monkeypatch.setattr(sync_worker, "_sync_worker", None)
     assert o.c(LAN).post(TAKAS, json={"code": _ekran_kodu(o)}).status_code == 200
@@ -261,7 +262,7 @@ def test_TE8_eslesmis_cihaz_listesi_GUNCEL_kodu_tasir_yalniz_cihaz_ekranina(o):
 
 
 def test_TE8_liste_kod_okunamazsa_liste_YINE_doner_kod_alani_YOK(o, monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     def _patla():
         raise OSError("sahte: veri kökü")
@@ -280,7 +281,7 @@ def test_TE8_bildirim_URETILEMEZSE_eslesme_YINE_tamam(o, monkeypatch):
 
 
 def test_TE8_kod_okuma_HATASI_takasi_reddeder(o, monkeypatch):
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     kod = _ekran_kodu(o)
 

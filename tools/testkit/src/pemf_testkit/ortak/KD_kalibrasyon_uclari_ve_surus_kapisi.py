@@ -60,11 +60,11 @@ def _jpeg(bgr) -> str:
 
 @pytest.fixture()
 def env(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
-    import servers.api_server as apis
-    import servers.settings_router as sr
-    from utils import kabin_kamerasi as kk
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
+    import pemf_backend.api.settings_router as sr
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", _sag("fantom"))
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", _sag("petri"))

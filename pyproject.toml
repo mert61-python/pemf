@@ -6,7 +6,7 @@
 # kodda 2200+ ihlal → BİLİNÇLİ olarak enforce EDİLMEZ; aşağıda kademeli açma yolu var.
 # mypy = lenient (kademeli tipleme; kod büyük ölçüde untyped → CI'da ZORUNLU DEĞİL).
 # Kurulum:  pip install -r requirements-dev.txt  &&  pre-commit install
-# Çalıştır:  ruff check .   |   ruff format .   |   mypy servers utils database
+# Çalıştır:  ruff check .   |   ruff format .   |   mypy backend/server/src/pemf_backend
 # ============================================================================
 
 # ============================================================================
@@ -50,16 +50,26 @@ version = { file = "VERSION" }
 # edilir (`tools/build/PEMF_Backend_onedir.spec`: `a.pure`'dan silinir). Onu kurulabilir
 # bir paket olarak ilan etmek o kararla çelişir ve yanlış sinyal verir.
 # ⚠️ `frontend/ui/`, `frontend/web/`, `launcher/` de yok: bunlar Python paketi değil.
-# ⚠️ YOL HARITASI (2026-09-18, klasor duzeni F4): bes urun paketi `apps/backend/`
-# altina tasindi ama IMPORT ADLARI DEGISMEDI (`from utils.x import y`). setuptools'a
+# ⚠️ YOL HARITASI (2026-09-18, klasor duzeni F4): bes urun paketi `backend/server/src/pemf_backend/`
+# altinda (C8: import adi `pemf_backend.<klasor>.<modul>`). setuptools'a
 # bunu `package-dir` ile soyluyoruz; `tools` kokte (C5: eski `scripts` + `build_tools` + `i18n` onun altinda),
 # o yuzden harita paket-basinadir, toptan degil.
 packages = [
-    "servers",
-    "services",
-    "database",
-    "utils",
-    "controllers",
+    "pemf_backend",
+    "pemf_backend.api",
+    "pemf_backend.ai",
+    "pemf_backend.cabin",
+    "pemf_backend.field",
+    "pemf_backend.device",
+    "pemf_backend.session",
+    "pemf_backend.security",
+    "pemf_backend.database",
+    "pemf_backend.maintenance",
+    "pemf_backend.reports",
+    "pemf_backend.update",
+    "pemf_backend.network",
+    "pemf_backend.modules",
+    "pemf_backend.common",
     "tools",
     "tools.build",
     "tools.ci",
@@ -69,11 +79,7 @@ packages = [
 ]
 
 [tool.setuptools.package-dir]
-servers = "apps/backend/servers"
-services = "apps/backend/services"
-database = "apps/backend/database"
-utils = "apps/backend/utils"
-controllers = "apps/backend/controllers"
+pemf_backend = "backend/server/src/pemf_backend"
 
 [tool.ruff]
 target-version = "py310"
@@ -135,7 +141,7 @@ testpaths = ["tests"]
 addopts = "--import-mode=importlib"
 pythonpath = [
     ".",
-    "apps/backend",
+    "backend/server/src",
     "tools/testkit/src",
     "tests",  # YALNIZ `golden` paketi (altın değer girdileri); test → test import'u yasak
     "tools/build",
@@ -160,15 +166,15 @@ markers = [
 # `secrets_manager`, `stm32_transport`, `image_domain` gibi veri ve donanım yolları yaşıyor —
 # yani ölçülmesi en gerekli yerler tam da ölçüm dışındaydı.
 #
-# ⚠️ D4.02 (B-10.6, 2026-10-10): F4 taşımasıyla `apps/backend/` altına giren `services` paketi ve üst düzey
+# ⚠️ D4.02 (B-10.6, 2026-10-10): F4 taşımasıyla `backend/server/src/pemf_backend/` altına giren `services` paketi ve üst düzey
 # `backend_service` (açılış firmware zinciri), `headless_core` (STM telemetri ayrıştırıcı), `event_bus` ÖLÇÜLMÜYORDU.
-# Küme artık ürün kodunun TAMAMI: package-dir'de apps/backend'e eşlenen paketler + apps/backend üst düzey modülleri
+# Küme artık ürün kodunun TAMAMI: package-dir'de backend/server/src/pemf_backend'e eşlenen paketler + backend/server/src/pemf_backend üst düzey modülleri
 # (kapı: tests/test_kapsam_kaynagi_URUN_KODUNU_kapsar_D402.py — yeni ürün paketi/modülü eklenince burası da eklenmeli).
-# ⚠️ 4-A inc. S-A2.3 (2026-10-11): "TAMAMI" = apps/backend ağacı. `ai_service/` AYRI SÜREÇ (AI mikroservisi, Docker profili)
+# ⚠️ 4-A inc. S-A2.3 (2026-10-11): "TAMAMI" = backend/server/src/pemf_backend ağacı. `ai_service/` AYRI SÜREÇ (AI mikroservisi, Docker profili)
 # — bilinçli olarak dışarıda.
 # ⚠️ S-4B.2 [ÖNERİLEN UYGULANDI] (4-A inc. S-4A.3, 2026-10-11): depo KÖKÜNDEKİ, backend SÜRECİNDE içe aktarılan kod da
-# ölçülür: `ai` (api_server → ai.hybrid_recommender), `pemf_gui` (config.json sahibi, A-29) ve `tools.kurtarma`
-# (`PEMF_Backend.exe --kurtarma`; `tools` paketinin geri kalanı geliştirici aracı → yalnız bu modül) + `tools.destek_paketi`
+# ölçülür: `ai` (api_server → ai.hybrid_recommender), `pemf_gui` (config.json sahibi, A-29) ve `pemf_backend.kurtarma`
+# (`PEMF_Backend.exe --kurtarma`; `tools` paketinin geri kalanı geliştirici aracı → yalnız bu modül) + `pemf_backend.destek_paketi`
 # (D6.47 · Y32: `PEMF_Backend.exe --destek-paketi`). Küme kapıda backend
 # köklerinden import grafiğiyle TÜRETİLİR (ai_hub hariç — yukarıdaki politika). Etki: 4-A inceleme kapanışı ai+pemf_gui
 # dahil %78,72 ölçtü → eşik DEĞİŞMEZ (75; düşürülmez).
@@ -176,7 +182,7 @@ markers = [
 # ÖLÇÜLÜR: `source`'ta, ama SUNUCU toplamına (`fail_under`) GİRMEZ — `[tool.coverage.report] omit`. Kendi tabanı `tests/kapsam_tabani.json`
 # (`ai_hub`), kapı `tools/ci/kapsam_tabani_kapisi.py` + fark kapsamı `tools/ci/fark_kapsami.py` (değişen ai_hub satırı %100).
 # Ölçüm DIŞI (gerekçe `tests/kapsam_tabani.json` → ai_hub.disarida): geliştirici kalibrasyon aracı (ürün çalışma yolu değil).
-source =["servers", "services", "database", "controllers", "utils", "backend_service", "headless_core", "event_bus", "ai", "pemf_gui", "tools.kurtarma", "tools.destek_paketi", "ai_hub"]
+source =["pemf_backend", "ai", "ai_hub"]
 omit = ["*/__pycache__/*", "tests/*", "tools/testkit/*", "*/ai_hub/inference_cat_organ/calibrate_camera.py"]
 
 [tool.coverage.report]

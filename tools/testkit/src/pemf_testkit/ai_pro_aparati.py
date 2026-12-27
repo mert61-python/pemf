@@ -54,7 +54,7 @@ class _SahteAlanKaydi:
 
 def mandal_modulu():
     try:
-        from utils import estop_mandali
+        from pemf_backend.device import estop_mandali
     except ImportError:  # önce-kırmızı: modül henüz yok
         return None
     return estop_mandali
@@ -85,11 +85,12 @@ def dongu_bitir(air, sure: float = 10.0) -> int:
 
 def kur(monkeypatch, tmp_path, *, dongu_noop: bool = True):
     """Ortamı kurar ve bir isim alanı döner. Çağıran `with gercek_hc()` bloğunu kendisi açar ve `ns.hc`yi atar."""
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import ai_approval, live_state
-    from servers import ai_router as air
-    from servers import api_server as api
-    from servers import coil_run_tracker as crt
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker as crt
 
     kok = tmp_path / "gecmis"
     kok.mkdir(exist_ok=True)
@@ -194,7 +195,7 @@ def muhurlu_seans_yaz(apis, *, sure_dk: int = 20, model: str = "kedi", baslangic
     """Oturuma AI Pro MÜHRÜNÜ yaz — `api_server.start_ai_session(tur="ai_pro", ...)`ın yazdığı alanlarla AYNI
     (D1.80/D1.81: `/frame` yalnız tür + onay + nesil + model + mühür süresi taşıyan seansta sürer). Onay akışını
     koşmaya gerek olmayan (yalnız `/frame` kapısının BAŞKA bir özelliğini ölçen) testler için. Ek alanlar `ek` ile."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     # D1.60 (A-16): mühür ONAYLANAN hedefi taşır (`start_ai_session(onay_hedefi=…)` gibi). Verilmezse o anki seçili
     # hedef — testler hedefi mühürden ÖNCE kurar; sonradan değiştiren mühür dışına çıkar (sürülmez).
@@ -220,14 +221,14 @@ def muhurlu_seans_yaz(apis, *, sure_dk: int = 20, model: str = "kedi", baslangic
 
 
 def _secili_hedef():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     return air._ai_organ_id
 
 
 def onayli_baslat(o, *, sure_dk: int = 5, organ: int = 0, model: str = "kedi", istemci: str = ""):
     """GERÇEK onay akışı: öner kaydı → hekim onayı → `/api/ai/pro/start`. → (proposal_id, yanıt)."""
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     rec = ai_approval.create("ai_pro", {"organ_id": organ, "duration_minutes": sure_dk, "model": model})
     ai_approval.approve(rec["id"], "hekim@test.local")

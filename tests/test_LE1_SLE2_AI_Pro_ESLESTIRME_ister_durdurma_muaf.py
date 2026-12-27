@@ -7,7 +7,7 @@ token istemesin") → klinik ağındaki eşleştirilmemiş cihaz ve tünel adres
 Y329 ("yetkili uçlar yalnız eşleştirilmiş cihaza") bununla çelişiyordu. Sahip 28-11 önerilen seçeneği seçti.
 KURAL: önekler muaf listeden ÇIKAR; `/api/ai/pro/stop` + `/api/ai/pro/hazirlik/durdur` TAM yol olarak muaf (durdurma). AI ANALİZ uçları
 (`/api/ai/vision|disease|rna|sound` — bobin sürmez) AYNEN muaf. Cihazın kendisi (loopback) ve eşleştirilmiş cihaz her şeye erişir.
-GERÇEK: uygulama (TestClient — istemci adresi soket düzeyinde), `servers.eslesme` (conftest geçici kaydı).
+GERÇEK: uygulama (TestClient — istemci adresi soket düzeyinde), `pemf_backend.security.eslesme` (conftest geçici kaydı).
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ DURDURMA = ["/api/ai/pro/stop", "/api/ai/pro/hazirlik/durdur"]
 
 @pytest.fixture
 def o(monkeypatch):
-    import servers.auth as auth
-    from servers import api_server
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
 
     monkeypatch.setenv("PEMF_ENABLE_TUNNEL", "1")
     monkeypatch.setattr(auth, "_require", True)
@@ -62,7 +62,7 @@ def test_KRITIK_SLE2_AI_Pro_eslesmemis_LANdan_ve_tunelden_KIMLIKSIZ_401(o, yonte
 
 @pytest.mark.parametrize("yontem,yol", BASLATMA)
 def test_KARSIT_SLE2_AI_Pro_eslesmis_cihaz_ve_cihaz_ekrani_UCA_ulasir(o, yontem, yol):
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     anahtar, _ = eslesme.eslestir("t")
     for c, bas in (

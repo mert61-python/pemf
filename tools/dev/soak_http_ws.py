@@ -61,13 +61,15 @@ from pathlib import Path
 #    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend). Betik depo dışına mı taşındı?")
+    raise RuntimeError(
+        "depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend). Betik depo dışına mı taşındı?"
+    )
 
 
 _KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (_KOK, _KOK / "apps" / "backend"):
+for _yol in (_KOK, _KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -329,10 +331,10 @@ def _veri_koku() -> Path:
     # ⚠️ D0Ö.21 (B-9.27): import hatası YUTULMAZ — eskiden `except Exception: pass` ile
     # `get_app_data_directory` sessizce düşüyor ve soak YANLIŞ kökün DB büyümesini ölçüyordu.
     try:
-        from utils.path_utils import get_app_data_directory
+        from pemf_backend.common.path_utils import get_app_data_directory
     except ImportError as e:
         raise SystemExit(
-            f"HATA: utils.path_utils yuklenemedi ({e}) — veri koku bulunamaz, DB buyumesi YANLIS kokte "
+            f"HATA: pemf_backend.common.path_utils yuklenemedi ({e}) — veri koku bulunamaz, DB buyumesi YANLIS kokte "
             "olculur. Betigi depodan (tools/dev/) calistirin; depo/kurulum bozuk olabilir."
         ) from e
     # D0Ö.22+15 ek-3 (tur 6): ürün çağrısı kökü mkdir'ler (path_utils) — izin/yol hatası (OSError) traceback +

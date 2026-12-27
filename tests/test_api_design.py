@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -27,7 +27,7 @@ def cihaz(api):
 
 # ── B-8.1: versiyon tutarlılığı + versiyonlama ────────────────────────────────
 def test_version_single_source_consistent(client, api):
-    from utils.path_utils import get_app_version
+    from pemf_backend.common.path_utils import get_app_version
 
     v = get_app_version()
     assert api.app.version == v
@@ -36,7 +36,7 @@ def test_version_single_source_consistent(client, api):
 
 
 def test_x_api_version_header(client, api):
-    from utils.path_utils import get_app_version
+    from pemf_backend.common.path_utils import get_app_version
 
     r = client.get("/api/health")
     assert r.headers.get("X-API-Version") == get_app_version()

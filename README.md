@@ -7,7 +7,7 @@ tüm build/dağıtım zinciri — hepsi **tek klasörde**.
 > **Yeni geliştiriciysen buradan başla.** Aşağıdaki **dizin haritası** her üst-klasörün kendi `README.md`'sine
 > link verir; oradan alt-sisteme inersin. Build için → [`BUILD.md`](BUILD.md). Mimari için → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-> **Önemli (AI ağırlıkları):** küçük tabular / ONNX modeller ve scaler'lar kaynakta gömülüdür; büyük ağırlıklar **profil model paketleriyle** gelir (`home.zip` / `vet.zip` / `research.zip` + büyük iki `.pt` için ayrı `research-2.zip` — manifest `model_parts`, [`tools/build/make_model_zip.py`](tools/build/README.md)). Başlatıcı profile göre indirir; kurulumdan sonra çalışma **çevrimdışıdır** (`apps/backend/utils/model_downloader.py` yalnız yerel kökleri arar — **Hugging Face indirmesi yok**). **ODAK** (AI Pro sürüşü) alan tablosu + modelleri **veteriner ve araştırma** model paketlerindedir — paket yoksa ODAK sürmez ve "AI model paketini kurun / güncelleyin" der (açık depoya girmezler). Parçası olmayan kurulumda XAI zarif düşer ("Açıklama üretilemedi").
+> **Önemli (AI ağırlıkları):** küçük tabular / ONNX modeller ve scaler'lar kaynakta gömülüdür; büyük ağırlıklar **profil model paketleriyle** gelir (`home.zip` / `vet.zip` / `research.zip` + büyük iki `.pt` için ayrı `research-2.zip` — manifest `model_parts`, [`tools/build/make_model_zip.py`](tools/build/README.md)). Başlatıcı profile göre indirir; kurulumdan sonra çalışma **çevrimdışıdır** (`backend/server/src/pemf_backend/ai/model_downloader.py` yalnız yerel kökleri arar — **Hugging Face indirmesi yok**). **ODAK** (AI Pro sürüşü) alan tablosu + modelleri **veteriner ve araştırma** model paketlerindedir — paket yoksa ODAK sürmez ve "AI model paketini kurun / güncelleyin" der (açık depoya girmezler). Parçası olmayan kurulumda XAI zarif düşer ("Açıklama üretilemedi").
 
 ---
 
@@ -35,10 +35,10 @@ Arayüz **React Native / Expo** ile tek kod tabanından **Web + Android + iOS**'
 ```
 Mobil/Web (frontend/ui → dist)           ──LAN http/ws :8000 · uzak: Cloudflare tünel──▶  PEMF_Backend.exe
                                                                                        (FastAPI+uvicorn, NSSM servis)
-   Supabase (yalnız cihaz-registry + şifreli PII)                                        ├─ apps/backend/servers/  (REST+WS+router'lar)
-   GitHub Releases (OTA: base-app/APK/launcher)                                          ├─ apps/backend/controllers/ → STM32 (bobin 1-7, seri)
-                                                                                         ├─ apps/backend/services/ + bin/mosquitto → ESP (slot 8, MQTT) ⚠️ 2026-09-11: ESP SÖKÜLÜ, PEMF_ESP_ENABLED=0
-                                                                                         ├─ apps/backend/database/ (SQLCipher yerel)
+   Supabase (yalnız cihaz-registry + şifreli PII)                                        ├─ backend/server/src/pemf_backend/api/  (REST+WS+router'lar)
+   GitHub Releases (OTA: base-app/APK/launcher)                                          ├─ backend/server/src/pemf_backend/device/ → STM32 (bobin 1-7, seri)
+                                                                                         ├─ backend/server/src/pemf_backend/network/ + backend/server/bin/mosquitto → ESP (slot 8, MQTT) ⚠️ 2026-09-11: ESP SÖKÜLÜ, PEMF_ESP_ENABLED=0
+                                                                                         ├─ backend/server/src/pemf_backend/database/ (SQLCipher yerel)
                                                                                          └─ ai_hub/ (gömülü ONNX teşhis)
 ```
 Detaylı bileşen diyagramı, veri akışı ve güven sınırları: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -82,15 +82,14 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 ### Backend (Python, headless)
 | Klasör | Ne işe yarar |
 |---|---|
-| `apps/backend/backend_service.py` · `apps/backend/headless_core.py` · `apps/backend/event_bus.py` | **Giriş noktası** (main), Qt-siz çekirdek (STM seri + kuyruk), pub/sub olay veri yolu |
-| [`apps/backend/servers/`](apps/backend/servers/README.md) | FastAPI uygulaması: REST + WebSocket + tüm router'lar + canlı durum + ağ (tünel/mDNS/sync) |
-| [`apps/backend/controllers/`](apps/backend/controllers/README.md) | STM32 bobin kontrol choke-point'i (keep-alive + süre-watchdog + garantili STOP) |
-| [`apps/backend/services/`](apps/backend/services/README.md) | Mosquitto/ağ-durumu/UDP-keşif süpervizörleri + cihaz kimlik-bilgileri + DB bakımı. ⚠️ Mosquitto yolu `PEMF_ESP_ENABLED=0` iken KULLANILMAZ (ESP söküldü) |
-| [`apps/backend/database/`](apps/backend/database/README.md) | Yerel SQLite/**SQLCipher** kalıcılık (hasta/seans/sensör/auth) + MQTT outbox |
-| [`apps/backend/utils/`](apps/backend/utils/README.md) | STM32 seri/protokol-limit, sırlar, yollar, config, PDF, telemetri, model-çözüm (offline) |
+| `backend/server/src/pemf_backend/backend_service.py` · `backend/server/src/pemf_backend/headless_core.py` · `backend/server/src/pemf_backend/event_bus.py` | **Giriş noktası** (main), Qt-siz çekirdek (STM seri + kuyruk), pub/sub olay veri yolu |
+| [`backend/server/src/pemf_backend/api/`](backend/server/src/pemf_backend/api/README.md) | FastAPI uygulaması: REST + WebSocket + tüm router'lar |
+| [`backend/server/src/pemf_backend/device/`](backend/server/src/pemf_backend/device/README.md) | STM32 bobin kontrol choke-point'i (keep-alive + süre-watchdog + garantili STOP) |
+| [`backend/server/src/pemf_backend/network/`](backend/server/src/pemf_backend/network/README.md) | Mosquitto/ağ-durumu/UDP-keşif süpervizörleri + mDNS + tünel + bulut eşitleme. ⚠️ Mosquitto yolu `PEMF_ESP_ENABLED=0` iken KULLANILMAZ (ESP söküldü) |
+| [`backend/server/src/pemf_backend/database/`](backend/server/src/pemf_backend/database/README.md) | Yerel SQLite/**SQLCipher** kalıcılık (hasta/seans/sensör/auth) + MQTT outbox |
+| [`backend/server/src/pemf_backend/common/`](backend/server/src/pemf_backend/common/README.md) | Herkesin kullandığı yardımcılar: yollar, ayar birleştirme, konsolsuz alt süreç, Türkçe metin, çeviri |
 | [`ai/`](ai/README.md) | Kural-tabanlı **tedavi-parametre önerisi** + global AI config (teşhis DEĞİL) |
-| [`pemf_gui/`](pemf_gui/README.md) | Eski PyQt GUI kalıntısı — GUI ölü, ama `config.py` **canlı** (backend import eder); ikon / görseller [`assets/brand/`](assets/README.md) |
-| [`config/`](config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
+| [`backend/server/config/`](backend/server/config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
 
 ### Yapay Zekâ
 | Klasör | Ne işe yarar |
@@ -118,10 +117,10 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | [`assets/release/`](assets/release/README.md) | Güncelleme-sunucusu hazırlık: `base-app.zip` + `base-deps.zip` + `manifest.json`; `PEMF_Vet_Mobil.apk` ve kurucu EXE de burada (ikililer yalnız yerelde) |
 | [`launcher/`](launcher/README.md) | **Tauri v2 ince istemci** ("PEMF Vet Client") — indirir/doğrular/backend'i başlatır, kendini günceller |
 | [`infra/deploy/`](infra/deploy/README.md) | `device.env` / `server.env` / `staging.env` dağıtım profilleri (pakette `_internal/deploy/`) |
-| [`infra/supabase/`](apps/backend/database/README.md) | Kurulumdan sonra ELLE uygulanan Supabase SQL yamaları (sıra ve gerekçe: bağlantıdaki README) |
+| [`infra/supabase/`](backend/server/src/pemf_backend/database/README.md) | Kurulumdan sonra ELLE uygulanan Supabase SQL yamaları (sıra ve gerekçe: bağlantıdaki README) |
 | `offline dağıtım/` | **YEREL** (git'te izlenmez, gitignore'lu) — İnternetsiz USB kurulum (Inno DiskSpanning `.bin` dilimleri) |
 | `infra/docker/` | Yalnız yerel Vault anahtar emaneti (`docker-compose.vault.yml` + `vault/config/vault.hcl`) — uygulama Docker dağıtımı Y344 ile EMEKLİ (git geçmişinde) |
-| `bin/` | Gömülü ikililer: mosquitto (MQTT — ESP kapalıyken kullanılmaz), cloudflared (tünel), nssm (servis) — git'te yalnız `bin/mosquitto/` izlenir |
+| `backend/server/bin/` | Gömülü ikililer: mosquitto (MQTT — ESP kapalıyken kullanılmaz), cloudflared (tünel), nssm (servis) — git'te yalnız `backend/server/bin/mosquitto/` izlenir |
 | `lattekurulum/` | **YEREL** (git'te izlenmez, gitignore'lu) — LattePanda klinik mini-PC kurulum yardımcıları |
 
 ### Firmware · Test · CI · Diğer
@@ -161,9 +160,9 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 ## Önemli Kurallar (yeni geliştirici — bunları bozma)
 
 - 🔒 **Cihaz güvenliği:** bobinler her kill/kaldırmadan **önce** E-stop'lanır (launcher + teardown). Süre-watchdog + keep-alive + firmware "Ölü Adam Devresi" katmanlı korumadır.
-- 🔒 **Backend Python-tarafı MAKS DUTY clamp'i YOK** (bilinçli, `STM32_DUTY_MAX_RATIO = None`; sıcaklık eşiği / termal kesme de YOK — A-47) — duty üst sınırı firmware'dedir ve TAŞIYICIDIR (kip tavanının üstü NACK: bipolar 0,5 · unipolar 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` — shoot-through). **Frekans ise Python'da kırpılır:** STM 1-25000 Hz (`normalize_frequency_hz`), ESP 1-1000 Hz (`normalize_esp_frequency_hz`, 8266 firmware sınırı), AI Pro duty tavanı %50 (`AI_PRO_DUTY_MAX_RATIO`). Sınır sabitleri `apps/backend/utils/stm32_protocol_limits.py`.
+- 🔒 **Backend Python-tarafı MAKS DUTY clamp'i YOK** (bilinçli, `STM32_DUTY_MAX_RATIO = None`; sıcaklık eşiği / termal kesme de YOK — A-47) — duty üst sınırı firmware'dedir ve TAŞIYICIDIR (kip tavanının üstü NACK: bipolar 0,5 · unipolar 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` — shoot-through). **Frekans ise Python'da kırpılır:** STM 1-25000 Hz (`normalize_frequency_hz`), ESP 1-1000 Hz (`normalize_esp_frequency_hz`, 8266 firmware sınırı), AI Pro duty tavanı %50 (`AI_PRO_DUTY_MAX_RATIO`). Sınır sabitleri `backend/server/src/pemf_backend/device/stm32_protocol_limits.py`.
 - 🔒 **PII maskeleme varsayılan KAPALI** (bilinçli sahip kararı) — `PEMF_MASK_HISTORY_PII=1` ile açılır.
-- 🌐 **AI offline** — `apps/backend/utils/model_downloader.py` yalnız yerel kökleri arar; internetten model çekmez.
+- 🌐 **AI offline** — `backend/server/src/pemf_backend/ai/model_downloader.py` yalnız yerel kökleri arar; internetten model çekmez.
 - ✏️ Web/mobil UI'yi **`frontend/ui/`'te düzenle** — `frontend/` kökünde kaynak durmaz; üretilen `frontend/ui/dist` elle düzenlenmez.
 - 🚀 **Launcher AYRI yayınlanır** (base-app/APK republish onu güncellemez).
 - 🌍 **Çok dillilik (TR + EN):** kullanıcıya görünen her metin katalogdan gelir; yeni metin **iki dilde birlikte** eklenir, var olan Türkçe bayt bayt aynı kalır. İngilizce **AÇIK** (`tools/i18n/bayrak.json` → `I18N_EN_ACIK: true`). Kısa kural: [`CLAUDE.md`](CLAUDE.md) · ayrıntı: [`tools/i18n/KURALLAR.md`](tools/i18n/KURALLAR.md) · göç durumu: `tools/i18n/kapsam.json` · araçlar `tools/i18n/`.

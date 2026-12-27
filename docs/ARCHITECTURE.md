@@ -12,11 +12,11 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
  │ (Expo    │◄──────tünel───────►│   │  PEMF_Backend.exe (frozen, bkz. not ¹)│   │
  │  RN/web) │   https/wss        │   │  FastAPI + uvicorn  :8000              │   │
  └────┬─────┘                    │   │  backend_service.py (tek giriş)        │   │
-      │ LAN (aynı WiFi)          │   │   ├─ apps/backend/servers/api_server.py (REST+WS)   │   │
+      │ LAN (aynı WiFi)          │   │   ├─ backend/server/src/pemf_backend/api/api_server.py (REST+WS)   │   │
       │ http/ws :8000            │   │   │   ├─ ai_router / history / settings │   │
       ├─────────────────────────►│   │   │   ├─ update_router / patient_router │   │
       │                          │   │   │   └─ /metrics /ws /api/*            │   │
-      │ mDNS keşif               │   │   ├─ apps/backend/controllers/hardware_controller   │   │
+      │ mDNS keşif               │   │   ├─ backend/server/src/pemf_backend/device/hardware_controller   │   │
       │                          │   │   ├─ headless_core (STM seri sürücü)   │   │
  ┌────▼─────┐                    │   │   └─ event_bus (pub/sub)               │   │
  │ Supabase │◄──anon RPC────────►│   └──────┬──────────────┬─────────────────┘   │
@@ -43,7 +43,7 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 >   ⚠️ Bu yolda backend `infra/deploy/device.env`i kendi okumaz; ortam değişkenlerini launcher
 >   açıkça verir (`launcher/core/src/install.rs::ENV_*`).
 
-> **Bobin topolojisi — tek kaynak `apps/backend/servers/live_state.py::STM_COIL_IDS` /
+> **Bobin topolojisi — tek kaynak `backend/server/src/pemf_backend/device/live_state.py::STM_COIL_IDS` /
 > `ESP_COIL_IDS`:** STM32 **1-7** (bobin 6-7 faz-4 kararıyla ESP'den STM'ye taşındı),
 > ESP tarafında yalnız **slot 8** kaldı; kartı **ESP8266** (`firmware/esp8266_pemf_coil`),
 > **cihazı YOK, yol uykuda**. Kapı: `tests/test_bobin_topolojisi.py`.
@@ -66,7 +66,7 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 
 ## Güven sınırları
 
-1. **LAN (güvenilir sayılır — A-01)** — aynı WiFi; sıradan uçlar auth-muaf, cleartext http kabul. ⚠️ Risk kaydı: klinik Wi-Fi'ına giren her cihaz `/api/auth/token` ile cihaz token'ı alabilir. İSTİSNA — ayrıcalıklı sınıf (`servers/auth.is_privileged_request`: dışa/içe aktarma, AI log silme, destek paketi, saklama ayarı, denetim izi …) LAN'da da loopback YA DA geçerli token ister; kliniğin tamamını silme (`/api/patients/delete_all`) YALNIZ cihazın kendisinden (loopback; token da yetmez — A-03). Hasta CRUD'un `PEMF_REQUIRE_PATIENT_AUTH` kapısı varsayılan KAPALI.
+1. **LAN (güvenilir sayılır — A-01)** — aynı WiFi; sıradan uçlar auth-muaf, cleartext http kabul. ⚠️ Risk kaydı: klinik Wi-Fi'ına giren her cihaz `/api/auth/token` ile cihaz token'ı alabilir. İSTİSNA — ayrıcalıklı sınıf (`security/auth.is_privileged_request`: dışa/içe aktarma, AI log silme, destek paketi, saklama ayarı, denetim izi …) LAN'da da loopback YA DA geçerli token ister; kliniğin tamamını silme (`/api/patients/delete_all`) YALNIZ cihazın kendisinden (loopback; token da yetmez — A-03). Hasta CRUD'un `PEMF_REQUIRE_PATIENT_AUTH` kapısı varsayılan KAPALI.
 2. **Tünel/uzak (güvensiz)** — internet; **token ZORUNLU** (fail-closed), https/wss, rate-limit.
 3. **Bulut (Supabase)** — yalnız cihaz-registry + (opsiyonel) şifreli PII; **anon tablo erişimi YOK** (RLS + SECURITY DEFINER RPC).
 4. **At-rest** — hasta/tedavi DB SQLCipher; sır dosyaları DPAPI + NTFS ACL.
@@ -77,11 +77,11 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 - **STM disconnect / ESP alarm** → `_emergency_stop_all` (tüm transport'lar).
 - **Açılış mutabakatı** (`backend_service`) — çökme sonrası tüm bobinlere STOP.
 - **Tünel → auth zorla** (`_force_auth_for_tunnel`) — internete kimliksiz erişim engeli.
-- **Backend tedavi safety-clamp'i YOK** (bilinçli, B-1.5 · Y9; geri eklenmez) — backend'de STM duty tavanı (`STM32_DUTY_MAX_RATIO = None`) ve sıcaklık eşiği yok; termal kesme hiçbir katmanda yok (A-47). ⚠️ **Protokol-geçerlilik sınırı AYRI ve TAŞIYICIDIR** (`utils/stm32_protocol_limits`: STM freq 1–25000 Hz, faz 0–360°, ESP freq ≤1000 Hz, AI Pro duty ≤0,50): firmware aralık dışı freq/fazı NACK'ler; kaldırılırsa bobin sessizce sürülmez (kapı `tests/test_hc_protokol_siniri_TASIYICI.py`).
+- **Backend tedavi safety-clamp'i YOK** (bilinçli, B-1.5 · Y9; geri eklenmez) — backend'de STM duty tavanı (`STM32_DUTY_MAX_RATIO = None`) ve sıcaklık eşiği yok; termal kesme hiçbir katmanda yok (A-47). ⚠️ **Protokol-geçerlilik sınırı AYRI ve TAŞIYICIDIR** (`device/stm32_protocol_limits`: STM freq 1–25000 Hz, faz 0–360°, ESP freq ≤1000 Hz, AI Pro duty ≤0,50): firmware aralık dışı freq/fazı NACK'ler; kaldırılırsa bobin sessizce sürülmez (kapı `tests/test_hc_protokol_siniri_TASIYICI.py`).
 - **Firmware duty sınırı VAR ve TAŞIYICIDIR** (shoot-through koruması — "gereksiz" sanılıp kaldırılmaz): kart kip tavanının üstünü NACK'ler (`main.c` `DUTY_MAX_BIPOLAR` 0,5 · `DUTY_MAX_UNIPOLAR` 1,0 — D1.101 · Y20) ve ISR bipolar darbeyi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` tick ile kıstırır (unipolar `tpp − 1`). Kapı `tests/test_klemp_anlatimi_UCLU_AYRIM_D6_04.py`.
 
 ## Tek giriş noktası
 
-`apps/backend/backend_service.py:main()` → logging + crash-handler + telemetri + ACL + DB init + HeadlessCore +
+`backend/server/src/pemf_backend/backend_service.py:main()` → logging + crash-handler + telemetri + ACL + DB init + HeadlessCore +
 router wire + (reconcile/cloud-sync/db-maintenance/tunnel/update-checker) + uvicorn. `api_server.py`
 modül-import'u yan-etkisizdir; arka-plan thread'ler **lifespan startup'ta** başlar.

@@ -374,7 +374,7 @@ def test_KRITIK_tam_betik_ACIK_hotspotta_GOC_YOK_kapaninca_goc_ve_AYNI_kosuda_UY
 
 # ── (1) karekod ucu ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_wifi_karekod_dizgesi_bicimi_ve_OZEL_karakter_KACISI():
-    from servers.system_router import _wifi_karekod_dizgesi
+    from pemf_backend.api.system_router import _wifi_karekod_dizgesi
 
     assert _wifi_karekod_dizgesi("PEMF-Gateway", "kedi-limon-bulut-elma-defne-47") == (
         "WIFI:T:WPA;S:PEMF-Gateway;P:kedi-limon-bulut-elma-defne-47;;"
@@ -387,9 +387,9 @@ def test_wifi_karekod_dizgesi_bicimi_ve_OZEL_karakter_KACISI():
 
 @pytest.fixture
 def uc(monkeypatch, tmp_path):
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
     from fastapi.testclient import TestClient
-    from servers import api_server, system_router
+    from pemf_backend.api import api_server, system_router
 
     for ad in ("PEMF_HOTSPOT", "PEMF_HOTSPOT_PASS", "PEMF_HOTSPOT_SSID"):
         monkeypatch.delenv(ad, raising=False)  # koşucu (ci-esi) PEMF_HOTSPOT=0 verir
@@ -455,7 +455,7 @@ def test_uc_ozel_karakterli_ad_parola_KACIRILARAK_kodlanir(uc):
 
 
 def test_KRITIK_uc_LAN_ve_TUNEL_istemcisine_403_karekod_VERILMEZ(uc):
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     uc.yaz("hotspot.json", {"ssid": "PEMF-Gateway", "pass": "kedi-limon-bulut-elma-defne-47"})
     anahtar = eslesme.eslestir("t")[0]

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import inspect
 
-import servers.api_server as api
+import pemf_backend.api.api_server as api
 
 from pemf_testkit import kok
 from pemf_testkit.c_soyucu import c_soy

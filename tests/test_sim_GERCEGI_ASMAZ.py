@@ -27,12 +27,12 @@ import time
 from pathlib import Path
 
 import pytest
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.ortak.sim_GERCEGI_ASMAZ import _tek_tur, _yayin_kaydedicisini_bagla, izole_sim
 
 KOK = kaynak_kokunu_bul(__file__)
-API = KOK / "apps" / "backend" / "servers" / "api_server.py"
+API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 PANEL = KOK / "frontend" / "ui" / "src" / "components" / "domain" / "CoilParameterPanel.tsx"
 
 
@@ -361,7 +361,7 @@ def test_KRITIK_DAVRANIS_sim_STM_sicaklik_VERMEZ_seans_x_ESP_x_TUR_D5_58(izole_s
     # Paylaşılan seans sözlüğüne DOKUNULMAZ (D1.41 nöbeti): yalnız modül bağlaması bu tur için değişir, finally'de geri gelir.
     gercek_oturum = api._active_session
     api._active_session = oturum
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     anliklar: list[dict] = []
 

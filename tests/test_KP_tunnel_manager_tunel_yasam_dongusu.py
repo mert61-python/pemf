@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/tunnel_manager.py · sözleşmeler: paket adayı arama (frozen `_MEIPASS` / EXE yanı; stat hatası veren
+"""KP-1 · backend/server/src/pemf_backend/network/tunnel_manager.py · sözleşmeler: paket adayı arama (frozen `_MEIPASS` / EXE yanı; stat hatası veren
 aday atlanır; hiçbiri yoksa None) · arşiv önbelleği özet eki yoksa reddedilir · indirme hata kolları (önbellek dizini kurulamaz / kısa
 gövde / arşivde ikili yok / arşiv üyesi tavanı aşar — hepsinde None, önbellekte iz yok) · stderr URL okuyucu (URL değişiminde geri
 çağrı, aynı URL'de tekrar yok, geri çağrı hatası yutulur, çözülemeyen satır atlanır) · `start_tunnel` (zaten çalışıyorsa yeni süreç
@@ -12,7 +12,7 @@ yaşar; ikinci başlatma çağrısı yeni thread açmaz).
 Sahte EN ALT katta: `subprocess.Popen` (süreç YOK — komut ve argümanlar kaydedilir), `urllib.request.urlopen` (ağ YOK; [SAHİBE]
 T-1 ve karşıtında bir kat daha aşağıda: yalnız https taşıyıcısı `HTTPSHandler.https_open`, üstündeki urllib zinciri GERÇEK),
 `socket.create_connection` (ağ YOK), `platform.system` / `platform.machine`, `sys.frozen` / `sys._MEIPASS` / `sys.executable`
-(paket kökü tmp_path'te), `utils.secrets_manager.get_secret` (kasa YOK), watchdog'un bekleme olayı `_watchdog_stop` (saat — gerçek
+(paket kökü tmp_path'te), `pemf_backend.security.secrets_manager.get_secret` (kasa YOK), watchdog'un bekleme olayı `_watchdog_stop` (saat — gerçek
 bekleme YOK; her `wait()` bir senaryo adımı). Modül durumu (`_tunnel_*`, `_url_callbacks`, `_watchdog_*`) her testte monkeypatch ile
 eski hâline döner; açılan her thread join edilir.
 """
@@ -36,7 +36,7 @@ import urllib.response
 from pathlib import Path
 
 import pytest
-from servers import tunnel_manager as tm
+from pemf_backend.network import tunnel_manager as tm
 
 from pemf_testkit.ortak.KP_tunnel_manager_tunel_yasam_dongusu import (
     _durum,
@@ -291,7 +291,7 @@ def test_start_tunnel_NAMED_http_hostname_AYNEN_kullanilir(ortam):
 
 def test_start_tunnel_KASA_dusunce_ortam_degiskeni_kullanilir(ortam, monkeypatch):
     """get_secret fırlatır → PEMF_CLOUDFLARE_TUNNEL_TOKEN / PEMF_TUNNEL_HOSTNAME (kırpılmış) kullanılır → NAMED + hostname."""
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     def _kasa(*a, **k):
         raise RuntimeError("kasa kilitli")

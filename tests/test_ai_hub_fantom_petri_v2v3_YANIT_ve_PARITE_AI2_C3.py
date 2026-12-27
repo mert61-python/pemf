@@ -124,7 +124,7 @@ def test_KRITIK_hocanin_LAB_fotograflari_MODALITE_kapisindan_gecer(klasor, etike
     """Ölçüldü: plaka 4/6 (stain 0,169–0,229) ve fantom 2/9 (0,151 / 0,153) STAINED algılanıp 422 alıyordu."""
     import cv2
     import numpy as np
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     yollar = sorted((KAHIN / klasor).glob("WhatsApp Image *.jpeg"))
     assert len(yollar) in (6, 9)
@@ -136,7 +136,7 @@ def test_KRITIK_HE_preparati_petri_ve_fantom_uclarinda_SONUC_URETMEZ(gomulu):
     """Dürüstlük + bağımlılık kilidi: STAINED bu uçlara açıldığı için H&E'yi modalite DEĞİL ikinci katman tutar —
     petri plaka makulliği (422 `not_a_petri_plate`) ve fantom v3 tümör kümesi (`tumor_cluster_not_found`, sonuç yok).
     Bu katmanlardan biri sökülürse EXPECTED['em_petri'/'em_fantom']'dan STAINED geri çıkarılmalı."""
-    from utils import image_domain as dom
+    from pemf_backend.ai import image_domain as dom
 
     from pemf_testkit import capraz
 

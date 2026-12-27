@@ -30,26 +30,26 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
 KOK = kaynak_kokunu_bul(__file__)
 BETIK_DIZINI = KOK / "tools" / "dev"
-CEKIRDEK = KOK / "apps" / "backend" / "utils" / "stm_yakma.py"
+CEKIRDEK = KOK / "backend" / "server" / "src" / "pemf_backend" / "update" / "stm_yakma.py"
 
 
 @pytest.fixture(scope="module")
 def yak_modulu():
-    """Çekirdek: `utils.stm_yakma`.
+    """Çekirdek: `pemf_backend.update.stm_yakma`.
 
     ⚠️ ÖNCEDEN `tools/dev/stm_yak.py`yi sınıyordu. Ölçüldü (2026-09-22): sevk edilen pakete
     `tools/dev/*.py` HİÇ girmiyor (`make_base_zip.ADD_SCRIPTS` yalnız altı `.ps1`). Sahip
     kararıyla firmware güncellemesi OTOMATİK olacak, yani akış KURULU CİHAZDA koşacak —
     mantık `tools/dev/` altında kalsaydı sahada hiç bulunmazdı ve kapı SEVK EDİLMEYEN kodu
-    sınıyor olurdu. Çekirdek `apps/backend/utils/` altına taşındı; betik ince CLI yüzü.
+    sınıyor olurdu. Çekirdek `backend/server/src/pemf_backend/` altına taşındı; betik ince CLI yüzü.
     """
-    return importlib.import_module("utils.stm_yakma")
+    return importlib.import_module("pemf_backend.update.stm_yakma")
 
 
 class _SahteBackend:
@@ -221,7 +221,7 @@ def test_banner_ayristirma_TEK_KAYNAKTAN(yak_modulu):
 
     Bu depoda `_DB_ERROR` demetleri iki modülde sessizce ayrışmıştı; aynı sınıf.
     """
-    from utils import stm32_kimlik
+    from pemf_backend.device import stm32_kimlik
 
     assert yak_modulu.banner_ayristir is stm32_kimlik.banner_ayristir
     assert yak_modulu.uyum_denetle is stm32_kimlik.uyum_denetle
@@ -257,7 +257,7 @@ def test_KRITIK_yakma_mantigi_SEVK_EDILEN_yerde():
     """
     import ast
 
-    assert CEKIRDEK.is_file(), "çekirdek `utils/stm_yakma.py` YOK"
+    assert CEKIRDEK.is_file(), "çekirdek `update/stm_yakma.py` YOK"
 
     # ADD_SCRIPTS gerçekten yalnız .ps1 mı — varsayım değil, ÖLÇÜM
     mbz = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
@@ -277,4 +277,4 @@ def test_KRITIK_yakma_mantigi_SEVK_EDILEN_yerde():
     cli = (BETIK_DIZINI / "stm_yak.py").read_text(encoding="utf-8")
     for yasak in ("STM32_Programmer_CLI.exe", "port=SWD", "rglob("):
         assert yasak not in cli, f"CLI betiğinde çekirdek mantık var ({yasak!r}) — sevk edilmeyen yere kod kaçmış"
-    assert "from utils.stm_yakma import" in cli, "CLI çekirdeği import etmiyor"
+    assert "from pemf_backend.update.stm_yakma import" in cli, "CLI çekirdeği import etmiyor"

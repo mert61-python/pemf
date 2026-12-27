@@ -34,8 +34,8 @@ S3_KIMLIK_AZAMI = 35
 
 @pytest.fixture()
 def ortam(monkeypatch):
-    import servers.api_server as api
-    from servers import coil_run_tracker as crt
+    import pemf_backend.api.api_server as api
+    from pemf_backend.session import coil_run_tracker as crt
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")  # ESP kod yolu (silinmez — Ö.4-Y7); yayın sahte
     bildirimler: list = []
@@ -153,7 +153,7 @@ def test_KRITIK_i6F4_DONMUS_saatte_1000_ardisik_kimlik_BENZERSIZ(monkeypatch):
     modülünü küçülten her mutant (`% 2`, `% 10` …) YEŞİL kalıyordu. `% 2` ölçülmüş GERÇEK bir gerilemedir: aynı tikte ÜÇ
     hızlı start'ta #1 ile #3 aynı kimliği alır ve geciken NACK#1 kabul edilmiş koşu#3'ü kapatır (D1.E10 kusurunun kendisi).
     Donmuş saatte 1000 ardışık kimlik BENZERSİZ olmalı (1000'den küçük her modül yakalanır) ve S3 tamponuna sığmalı."""
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     sabit = _time.time()
     monkeypatch.setattr(_time, "time", lambda: sabit)

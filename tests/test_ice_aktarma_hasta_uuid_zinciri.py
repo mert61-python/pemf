@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """HASTA UUID ZİNCİRİ — içe aktarma `patients.db` ↔ tedavi-DB bağını KORUMALI.
 
-DENETİM BULGUSU (2026-08-17). `apps/backend/database/patient_database.add_patient` gelen `id`'yi **yok sayıp**
+DENETİM BULGUSU (2026-08-17). `backend/server/src/pemf_backend/database/patient_database.add_patient` gelen `id`'yi **yok sayıp**
 her çağrıda `uuid.uuid4()` üretiyordu. `/api/data/import` hasta satırlarını doğrudan bu fonksiyona
 verdiği için zincir **HER içe aktarımda** kopuyordu — `REPLACE_ALL` şartı YOK, boş bir hedefe
 normal cihaz taşımasında da oluyordu:
@@ -12,7 +12,7 @@ normal cihaz taşımasında da oluyordu:
     HEDEF  treatment patient_uuid: 1295eb8f-...   ← eski uuid (paketle birlikte DOĞRU taşındı)
     ZINCIR SAGLAM MI             : False
 
-Somut sonuç (sessiz): `apps/backend/servers/api_server.py` günlük bakımında
+Somut sonuç (sessiz): `backend/server/src/pemf_backend/api/api_server.py` günlük bakımında
 `_pdb.anonymize_inactive_patients(1825)` → `db.anonymize_patients_by_uuid(...)` zinciri, taşınmış
 hastaların **tedavi geçmişindeki ad kopyalarına ulaşamaz**. 5 yıl inaktif hastada `patients.db`
 anonimleşir ama tedavi geçmişindeki hasta adı `[REDACTED]` OLMAZ → **KVKK boşluğu**, hiçbir yerde
@@ -38,14 +38,14 @@ PAROLA = "klinik-yedek-2026"
 
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
 
 
 @pytest.fixture()
 def pdb():
-    from database.patient_database import get_patient_database
+    from pemf_backend.database.patient_database import get_patient_database
 
     return get_patient_database()
 
@@ -180,7 +180,7 @@ def test_ZATEN_VAR_ile_BASARISIZ_ayri_sayilir(client, monkeypatch):
     (`zaten_vardi: 3, basarisiz: 0` → yama hiç uygulanmamış). Ölçülen sebep, modülün süit içinde
     iki ayrı isimle yüklenip İKİ AYRI sınıf nesnesi doğurması. Uç noktanın adıyla çağırdığı
     fonksiyonu yamalamak bu belirsizliği tümden ortadan kaldırır."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     _hasta_ekle(client, "SayacTesti")
     blob = client.post("/api/data/export", json={"passphrase": PAROLA}).json()["data_b64"]

@@ -35,7 +35,7 @@ export function backendBuMakinede(): boolean {
 }
 
 /**
- * LE1 f2 (istem 68 · 66 CT1 bulgusu): "cihazın kendisi" kümesi backend'deki `servers.auth.loopback_adresi_mi` ile AYNI — 127.0.0.0/8 ·
+ * LE1 f2 (istem 68 · 66 CT1 bulgusu): "cihazın kendisi" kümesi backend'deki `pemf_backend.security.auth.loopback_adresi_mi` ile AYNI — 127.0.0.0/8 ·
  * ::1 · ::ffff:127.x (+ `localhost`). ⚠️ WHATWG `URL.hostname` IPv6'yı KÖŞELİ verir (`[::1]`) ve IPv4-eşlemeliyi onaltılığa çevirir
  * (`[::ffff:127.0.0.1]` → `[::ffff:7f00:1]`); eskiden yalnız "::1" dizesi karşılaştırılıyordu → cihazın kendi ekranı IPv6 ile açılınca
  * "başka makine" sanılıyordu (YS2 `kaydet=1`, YS3e indirme, Eşleşmiş cihazlar kartı bu karara dayanır). Ad çözümlemesi YAPILMAZ.

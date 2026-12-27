@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * YS2 a · B1 (YG0 25-11): kendiliğinden durdurulan AI Pro seansı geçmiş kartında ve seans detayında "Durduruldu (neden)" — backend
- * `session_parameters.durdurma_nedeni` kodundan (PDF / CSV ile AYNI kaynak ve etiket; `utils/seans_durum.DURDURMA_NEDENLERI`).
+ * `session_parameters.durdurma_nedeni` kodundan (PDF / CSV ile AYNI kaynak ve etiket; `session/seans_durum.DURDURMA_NEDENLERI`).
  * Bilinmeyen / boş neden eklenmez (yalın "Durduruldu"); nedeni olmayan seans AYNEN. ⚠️ Beklenen metinler BURADA sabittir.
  */
 jest.mock("react-native", () => {

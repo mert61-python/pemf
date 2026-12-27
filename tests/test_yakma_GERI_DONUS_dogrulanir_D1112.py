@@ -55,12 +55,12 @@ class _Kaynak:
 
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
-    from servers import api_server as api
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
 
-    fm = importlib.import_module("servers.firmware_manager")
+    fm = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(fm)
-    sy = importlib.import_module("utils.stm_yakma")
+    sy = importlib.import_module("pemf_backend.update.stm_yakma")
     ikili = tmp_path / "pemf_fw.bin"
     ikili.write_bytes(b"PEMF-FW-2.4.0" * 95)
     ozet = hashlib.sha256(ikili.read_bytes()).hexdigest()

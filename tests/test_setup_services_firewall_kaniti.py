@@ -51,7 +51,7 @@ pytestmark = pytest.mark.skipif(
 def _esp_bobin_numarasi() -> str:
     """D6.54: betikteki ESP bobin etiketi TEK KAYNAKTAN — `live_state.ESP_COIL_IDS` (yönlendirme kümesi). Tek bobin "8",
     ardışık küme "6-8", dağınık küme "6, 8". Elle yazılmış "6-8" topoloji 2026-09-10'da (bobin 6-7 STM'e) değişince bayatladı."""
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     ids = sorted(int(i) for i in live_state.ESP_COIL_IDS)
     assert ids, "live_state.ESP_COIL_IDS BOŞ — ESP bobin etiketi türetilemez"

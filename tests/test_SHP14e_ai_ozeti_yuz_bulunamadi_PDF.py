@@ -12,8 +12,8 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils import ai_rapor_ogeleri as aro  # noqa: E402
-from utils import ceviri  # noqa: E402
+from pemf_backend.common import ceviri  # noqa: E402
+from pemf_backend.reports import ai_rapor_ogeleri as aro  # noqa: E402
 
 
 @pytest.fixture

@@ -7,9 +7,9 @@
   * istemci `backendBuMakinede()` `[::1]`i hiç tanımıyordu (ayrı jest kapısı).
 YS2 `kaydet=1`, YS3e indirme, A-03 tümünü sil ve LE1 c3 toplu sahipsiz silme bu ayrıma dayanır.
 
-KURAL (`servers.auth.loopback_adresi_mi`): 127.0.0.0/8 · ::1 · ::ffff:127.x — SOKETİN uzak adresi esas; istemcinin gönderdiği başlık
+KURAL (`pemf_backend.security.auth.loopback_adresi_mi`): 127.0.0.0/8 · ::1 · ::ffff:127.x — SOKETİN uzak adresi esas; istemcinin gönderdiği başlık
 (X-Forwarded-For, cf-connecting-ip) loopback YAPMAZ, tünel isteği (cloudflared 127.0.0.1'den bağlanır ama başlık taşır) loopback SAYILMAZ.
-GERÇEK: `servers.auth` işlevleri + gerçek uygulama (TestClient, istemci adresi soket düzeyinde).
+GERÇEK: `pemf_backend.security.auth` işlevleri + gerçek uygulama (TestClient, istemci adresi soket düzeyinde).
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ CIHAZ_DEGIL = ["192.168.137.20", "10.0.0.5", "::ffff:192.168.1.5", "203.0.113.4"
 
 @pytest.mark.parametrize("adres", CIHAZ)
 def test_KRITIK_f2_loopback_kumesi_CIHAZ_sayilir(adres):
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.loopback_adresi_mi(adres) is True, adres
     assert auth.is_loopback_request(adres) is True, adres
@@ -32,14 +32,14 @@ def test_KRITIK_f2_loopback_kumesi_CIHAZ_sayilir(adres):
 
 @pytest.mark.parametrize("adres", CIHAZ_DEGIL)
 def test_KARSIT_f2_loopback_disi_CIHAZ_sayilmaz(adres):
-    from servers import auth
+    from pemf_backend.security import auth
 
     assert auth.loopback_adresi_mi(adres) is False, adres
     assert auth.is_loopback_request(adres) is False, adres
 
 
 def test_KRITIK_f2_tunel_istegi_loopback_SAYILMAZ():
-    from servers import auth
+    from pemf_backend.security import auth
 
     for adres in CIHAZ:
         assert auth.is_loopback_request(adres, via_proxy=True) is False, adres
@@ -47,7 +47,7 @@ def test_KRITIK_f2_tunel_istegi_loopback_SAYILMAZ():
 
 
 def _c(host):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=(host, 51871))
 
@@ -75,7 +75,7 @@ def test_KARSIT_f2_baslik_SAHTELENEMEZ_tunel_cihaz_degil(adres, baslik):
 
 def test_KRITIK_f2_ara_katman_esleme_loopbacki_cihaz_sayar(monkeypatch):
     """Üretim profili (kimlik zorunlu): eşlemeli loopback cihaz ekranıdır — anahtarsız hasta listesi alır (eskiden 401)."""
-    import servers.auth as auth
+    import pemf_backend.security.auth as auth
 
     monkeypatch.setattr(auth, "_require", True)
     assert _c("::ffff:127.0.0.1").get("/api/patients").status_code == 200

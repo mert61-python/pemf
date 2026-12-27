@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 
@@ -31,7 +31,7 @@ def client(api):
 @pytest.fixture
 def dolu_gecmis(api, tmp_path, monkeypatch):
     """İki hekimin analizleri + sahipsiz bir eski kayıt."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     db = TreatmentHistoryDB(tmp_path)
     db.add_ai_analysis(module_id="m", patient_name="Pamuk", result_summary="A-analiz", operator_email="a@klinik.com")

@@ -6,7 +6,7 @@ KÖK: veri kökü (`pemf_secrets.json`) ile makine deposu (`device_identity.json
 her açılışta aynı ayrışma, aynı uyarı (alarm körlüğü).
 DÜZELTME: makine deposu OTORİTE KALIR (bulut sırrı DEĞİŞMEZ — değişseydi uzaktan erişim `secret_mismatch` olurdu); veri kökü kopyası bir
 kez makine deposunun değerine eşitlenir, uyarı yalnız o açılışta yazılır.
-HER TUR AYRI SÜREÇTE (modül önbelleği ölçümü kirletmesin — `test_bulut_kimlik_kaliciligi` dersi). Gerçek: `utils.secrets_manager`.
+HER TUR AYRI SÜREÇTE (modül önbelleği ölçümü kirletmesin — `test_bulut_kimlik_kaliciligi` dersi). Gerçek: `pemf_backend.security.secrets_manager`.
 """
 
 from __future__ import annotations
@@ -26,11 +26,11 @@ _UYARI = "device_registry_secret AYRIŞMASI"
 _TUR = """
 import sys, os, hashlib
 sys.path.insert(0, r"{kok}")
-sys.path.insert(0, os.path.join(r"{kok}", "apps", "backend"))
+sys.path.insert(0, os.path.join(r"{kok}", "backend", "server", "src"))
 os.environ["PEMF_DATA_DIR"] = sys.argv[1]
 os.environ["PEMF_DEVICE_IDENTITY_DIR"] = sys.argv[2]
 os.environ.pop("PEMF_DEVICE_REGISTRY_SECRET", None)
-from utils.secrets_manager import get_secret
+from pemf_backend.security.secrets_manager import get_secret
 print(hashlib.sha256(get_secret("device_registry_secret").encode()).hexdigest()[:16])
 """
 
@@ -77,8 +77,8 @@ def test_KARSIT_kaynaklar_ayniysa_UYARI_yok_sir_ayni(tmp_path):
 # ── Süreç içi (fark kapsamı + yazım hatası kolu): `test_KP_secrets_manager_hata_kollari` düzeneği ─────────────────────────────────────
 @pytest.fixture
 def sm_ortam(monkeypatch, tmp_path):
-    import utils.file_acl as fa
-    import utils.secrets_manager as sm
+    import pemf_backend.security.file_acl as fa
+    import pemf_backend.security.secrets_manager as sm
 
     (tmp_path / "veri" / "PEMF_GUI").mkdir(parents=True)
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "veri"))

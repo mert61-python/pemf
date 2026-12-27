@@ -278,8 +278,8 @@ _XAI_SENTINEL = {
 def istemci(monkeypatch):
     """Model ağırlıkları gitignore'lu (CI'da yok) → predict_one mock'lanır; ölçülen şey
     UÇ KABLOLAMASI: explain pop'u, total_fields=24, xai alanı, zarif düşüş."""
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     import ai_hub.inference_human_kidney_disease as ihd
 

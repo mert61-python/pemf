@@ -23,8 +23,9 @@ LOOPBACK = ("127.0.0.1", 51235)
 
 @pytest.fixture
 def o(monkeypatch):
-    from database.auth_db import get_auth_db
-    from servers import api_server, auth, operator_tokens
+    from pemf_backend.api import api_server
+    from pemf_backend.security import auth, operator_tokens
+    from pemf_backend.security.auth_db import get_auth_db
 
     monkeypatch.setattr(
         auth, "check_token", lambda t: t == "ESLESMIS-TELEFON"
@@ -47,7 +48,7 @@ def _kayitli(o) -> bool:
 
 
 def test_KRITIK_INCE20_eslesmis_telefon_hekim_kaydini_SILEMEZ(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     r = o.lan.post("/api/operators/remove", json={"email": HEKIM})
     assert r.status_code == 403, (r.status_code, r.text[:200])
@@ -77,6 +78,6 @@ def test_KARSIT_INCE20_cihazin_kendi_ekrani_hekimi_CIKARIR_jetonu_dusurur(o):
     r = o.yerel.post("/api/operators/remove", json={"email": HEKIM})
     assert r.status_code == 200, r.text[:200]
     assert not _kayitli(o)
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     assert operator_tokens.cozumle(jeton) == "", "çıkarılan hekimin jetonu geçerli kaldı"

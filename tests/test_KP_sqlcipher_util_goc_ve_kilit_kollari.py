@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/database/sqlcipher_util.py · sözleşmeler: binding seçimi (sqlcipher3 yoksa pysqlcipher3) · anahtar yolu
+"""KP-1 · backend/server/src/pemf_backend/database/sqlcipher_util.py · sözleşmeler: binding seçimi (sqlcipher3 yoksa pysqlcipher3) · anahtar yolu
 fail-closed (tekrar-kısıtlı yardımcı yoksa da ileti + RuntimeError) · `open_encrypted_conn` (row_factory uygulanır; yanlış anahtarda
 kapatma hatası özgün hatayı GİZLEMEZ) · kilit dirençli silme / taşıma (bütçe biter → False + uyarı; yetim tutamak gc ile bırakılınca
 2. denemede taşınır) · düz-metin tespiti (okunamayan dosya / kapatma hatası) · ACL gevşetme (icacls) · kalan düz kopyaların korunması
@@ -9,7 +9,7 @@ eki; taşınamazsa SİLMEZ ve yükseltir) · yarım göç toparlama (ACL gevşet
 temizlenir / temizlenemezse uyarı; `.enc.tmp → db` düşerse düz-metin geri konur, geri koyma da düşerse veri `.plain.bak`'ta kalır ve
 SONRAKİ açılış toparlayıp göçü tamamlar) · Y95 güvenli silme / yarım işlem toparlama · düz yedek şifreleme (dizin / kök hata kolları).
 
-Sahte EN ALT katta: `utils.secrets_manager.get_secret` (kasa YOK; anahtar sabit), icacls = `subprocess.run` (süreç YOK), dosya
+Sahte EN ALT katta: `pemf_backend.security.secrets_manager.get_secret` (kasa YOK; anahtar sabit), icacls = `subprocess.run` (süreç YOK), dosya
 kilidi = GERÇEK Windows tutamağı (Python `open` → silme/yeniden adlandırma WinError 32; `CreateFileW` paylaşımsız → okuma da düşer),
 modülün `time` / `gc` adları (gerçek bekleme YOK — 24 × 0,25 sn bütçe sayılır), binding (`sqlcipher3.dbapi2.connect` sarmalayıcısı /
 parametre olarak verilen binding), modülün `os` / `open` adları yalnız tek işlevde (replace / link / remove / open) GERÇEK arıza
@@ -29,7 +29,7 @@ import time
 import types
 
 import pytest
-from database import sqlcipher_util as su
+from pemf_backend.database import sqlcipher_util as su
 
 sc = pytest.importorskip("sqlcipher3.dbapi2", reason="sqlcipher3 binding yok")
 
@@ -195,7 +195,7 @@ def hizli(monkeypatch):
 
 @pytest.fixture
 def kasa(monkeypatch):
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: ANAHTAR if ad == "sqlcipher_key" else "")
     return sm
@@ -391,8 +391,8 @@ def test_duz_metin_sqlite_mi_KAPATMA_hatasi_sonucu_degistirmez(tmp_path, monkeyp
 
 
 def test_kilidi_gevset_ACL_modulu_YOKSA_False_ve_debug(tmp_path, monkeypatch):
-    """`utils.file_acl.lock_down_file` içe aktarılamıyor → False, debug kaydı (yığın izli)."""
-    import utils.file_acl as fa
+    """`pemf_backend.security.file_acl.lock_down_file` içe aktarılamıyor → False, debug kaydı (yığın izli)."""
+    import pemf_backend.security.file_acl as fa
 
     monkeypatch.delattr(fa, "lock_down_file")
     g = _Gunluk()
@@ -405,7 +405,7 @@ def test_yarim_goc_ACL_gevsetilince_TOPARLANIR(tmp_path, hizli, kilit, monkeypat
     """db YOK + `.plain.bak` kilitli → 24 deneme düşer; icacls (süreç hesabıyla /grant:r) kilidi kaldırır → geri konur: True, db düz
     veriyle yerinde, yedek yok, 'ACL kilidi gevsetildikten sonra' uyarısı. icacls argümanlarında SYSTEM + Administrators'a EK OLARAK
     SÜRECİN HESABINA `/grant:r *S-…:F` verilir (gevşetmenin amacı bu — yalnız SYSTEM/Admins kilidi yükseltilmemiş süreci dışarıda tutar)."""
-    from utils import file_acl
+    from pemf_backend.security import file_acl
 
     db = tmp_path / "patients.db"
     yedek = tmp_path / "patients.db.plain.bak"
@@ -464,7 +464,7 @@ def test_yarim_goc_ACL_gevsetildi_ama_tasima_YINE_duserse_False(tmp_path, hizli,
 def test_kalan_duz_kopyalar_ACL_modulu_YOKSA_korunamadi_der_ama_SILMEZ(tmp_path, monkeypatch):
     """Düz-metin kardeş kopya + `lock_down_file` içe aktarılamıyor → kopya listede döner, silinmez, ileti 'ACL korumasi UYGULANAMADI';
     açılırken ValueError veren kardeş atlanır."""
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     yedek = tmp_path / "patients.db.plain.bak"
     kardes = tmp_path / "patients.db.plain.bak.20260101_000000"
@@ -491,7 +491,7 @@ def test_kalan_duz_kopyalar_ACL_modulu_YOKSA_korunamadi_der_ama_SILMEZ(tmp_path,
 
 def test_yedek_politikasi_emanet_isteniyor_ACL_modulu_YOKSA_guvenli_siler(tmp_path, monkeypatch):
     """PEMF_KEEP_PLAIN_BACKUP=1 ama ACL modülü yok → uyarı + 'escrow'dan VAZGEÇİLDİ', `.plain.bak` güvenli-silinir, False."""
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     yedek = tmp_path / "patients.db.plain.bak"
     _duz_db(yedek)

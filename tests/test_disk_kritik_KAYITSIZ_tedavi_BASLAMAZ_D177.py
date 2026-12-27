@@ -22,7 +22,7 @@ _KRITIK = types.SimpleNamespace(total=500 * 2**30, used=500 * 2**30 - 100 * 2**2
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import api_server as _api0
+    from pemf_backend.api import api_server as _api0
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -75,7 +75,7 @@ def test_KRITIK_disk_kritikken_saglik_dbReady_FALSE_ve_nedeni_DISK(o, monkeypatc
 
 
 def test_KRITIK_disk_kritikken_AI_Pro_BASLAMAZ_ve_ONAY_YANMAZ(o, monkeypatch):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _disk_kritik(o, monkeypatch)
     once = len(o.hc.core._hw_send_queue.paketler)

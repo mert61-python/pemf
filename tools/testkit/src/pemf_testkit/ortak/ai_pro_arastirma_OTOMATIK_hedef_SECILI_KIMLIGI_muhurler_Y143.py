@@ -65,7 +65,7 @@ _URUN: dict = {}
 
 @pytest.fixture(autouse=True)
 def _urun_sakla():
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     _URUN.update(l=air._localize_organ, p=air._predict_and_drive)
     yield
@@ -74,7 +74,7 @@ def _urun_sakla():
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -118,7 +118,7 @@ def _oner(o, organ=0):
 
 
 def _onayla_baslat(o, pid):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     ai_approval.approve(pid, "arastirmaci@test.local")
     return o.c.post("/api/ai/pro/start", json={"proposal_id": pid})

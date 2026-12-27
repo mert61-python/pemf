@@ -54,7 +54,8 @@ def katman(tmp_path, monkeypatch):
     """Sentetik model katmanı: 100 Hz + 76 / 107 / 147 Hz (taban + bilinen fark). `ad → yol`, yoksa FileNotFoundError."""
     # yamadan ÖNCE içe aktar: `model.py` `model_katmani_yolu`'yu içe aktarma anında bağlar — ilk içe aktarma yama altında olursa sahte
     # çözücü süreç boyu kalır (aynı işçideki başka dosyaların ONNX'i "yok" olur)
-    from servers import canli_alan_hesapci, sensor_konumu  # noqa: F401
+    from pemf_backend.cabin import sensor_konumu  # noqa: F401
+    from pemf_backend.field import canli_alan_hesapci  # noqa: F401
 
     from ai_hub.odak import alan, model, oneri  # noqa: F401
 
@@ -181,7 +182,7 @@ def test_FT1_tutarsiz_tablo_YOK_SAYILIR_uyari(katman, caplog):
 
 
 def test_KRITIK_FT1_butunluk_reddi_YUTULMAZ(katman, monkeypatch):
-    from utils.model_downloader import ModelButunlukHatasi
+    from pemf_backend.ai.model_downloader import ModelButunlukHatasi
 
     from ai_hub.odak import alan
 
@@ -253,7 +254,7 @@ def _modeller():
 
 
 def test_KRITIK_FT1_canli_alan_KARMA_frekansta_bobin_KENDI_tablosu_BAYAT_Gram_YOK(katman):
-    from servers import canli_alan_hesapci as h
+    from pemf_backend.field import canli_alan_hesapci as h
 
     from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
 
@@ -282,8 +283,8 @@ def test_KRITIK_FT1_canli_alan_KARMA_frekansta_bobin_KENDI_tablosu_BAYAT_Gram_YO
 
 
 def test_KRITIK_FT1_sensor_noktasi_KARMA_frekansta_bobin_KENDI_tablosu(katman):
-    from servers import canli_alan_hesapci as h
-    from servers.sensor_konumu import nokta_tahmini
+    from pemf_backend.cabin.sensor_konumu import nokta_tahmini
+    from pemf_backend.field import canli_alan_hesapci as h
 
     from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
 

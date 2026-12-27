@@ -36,8 +36,8 @@ def _bos_port() -> int:
 
 
 def test_KRITIK_kapanis_istenince_STOP_PORTA_gider_asili_havuz_server_run_u_bekletse_de(aparat):
-    import backend_service as bs
     import httpx
+    import pemf_backend.backend_service as bs
     from fastapi import FastAPI
 
     o = aparat

@@ -36,18 +36,18 @@ sys.path.insert(0, {testkit!r})
 from pemf_testkit import alt_surec_ag_bekcisi as _ag
 sys.path.remove({testkit!r})
 import builtins, json, logging, os, time
-sys.path[:0] = [{kok!r}, {kok!r} + r"\apps\backend"]
+sys.path[:0] = [{kok!r}, {kok!r} + r"\backend\server\src"]
 KIP, KILITLI, KESINTI, ADLAR = {kip!r}, {kilitli!r}, {kesinti!r}, {adlar!r}
 sonuc = {{"kip": KIP}}
 GUNLUK = []
-import utils.path_utils as _pu
+import pemf_backend.common.path_utils as _pu
 
 class _Topla(logging.Handler):
     def emit(self, r):
         m = r.getMessage()
         if "GÖÇ" in m:
             GUNLUK.append(r.levelname + " " + m[:700])
-logging.getLogger("utils.path_utils").addHandler(_Topla())
+logging.getLogger("pemf_backend.common.path_utils").addHandler(_Topla())
 if KILITLI:
     _kaynak = os.path.normcase(os.path.join(os.environ["APPDATA"], "PEMF_GUI", "patients.db"))
     _o_open = builtins.open
@@ -66,8 +66,8 @@ if KESINTI:
     os.replace = _replace
 
 if KIP == "eski":
-    from database.patient_database import get_patient_database
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.common.path_utils import get_app_data_directory
     app = get_app_data_directory()
     pdb = get_patient_database()
     for ad in ADLAR:
@@ -79,18 +79,18 @@ if KIP == "eski":
         c.close()
     sonuc["kok"] = str(app)
 else:
-    import headless_core as _hc
+    import pemf_backend.headless_core as _hc
     _hc.HeadlessCore.DB_YENIDEN_DENEME_ARALIKLARI_SN = (0.1, 0.2, 0.3)
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
     bs._start_cloud_sync = lambda logger: None
     bs._start_update_checker_safe = lambda logger: None
     bs._donanim_guncellemesi_kur = lambda core, logger, event_bus=None: None
     bs._donanim_guncellemesi_safe = lambda core, logger: None
     bs._start_db_maintenance = lambda core, logger: None
     bs._harden_secret_file_acls = lambda d, logger: None
-    import utils.agir_import as _ai
+    import pemf_backend.ai.agir_import as _ai
     _ai.torch_isit = lambda *a, **k: None
-    import servers.auto_discovery as _ad
+    import pemf_backend.network.auto_discovery as _ad
     _ad._get_local_ip = lambda: "127.0.0.1"
     HEDEF = os.path.join(os.environ["PEMF_DATA_DIR"], "PEMF_GUI")
 
@@ -100,7 +100,7 @@ else:
 
         def run(self):
             from fastapi.testclient import TestClient
-            from servers import api_server as api
+            from pemf_backend.api import api_server as api
             c = TestClient(api.app, client=("127.0.0.1", 50077), raise_server_exceptions=False)
             r = c.get("/api/health")
             g = r.json() if r.status_code == 200 else {{}}
@@ -108,7 +108,7 @@ else:
             sonuc["estop"] = c.post("/api/hardware/emergency_stop").status_code
             sonuc["stop"] = c.post("/api/session/stop", json={{}}).status_code
             try:
-                from database.patient_database import get_patient_database
+                from pemf_backend.database.patient_database import get_patient_database
                 sonuc["hastalar"] = sorted(str(h.get("name")) for h in get_patient_database().get_all_patients())
             except Exception as e:
                 sonuc["hastalar"] = "HATA " + type(e).__name__

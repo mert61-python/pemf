@@ -25,7 +25,7 @@ ESKI = time.time() - 3 * 3600
 
 
 def _isci(app: Path, db):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir, w.db, w.patient_db = app, db, None
@@ -35,7 +35,7 @@ def _isci(app: Path, db):
 
 
 def _tur(monkeypatch, w, an):
-    import services.headless_db_maintenance as hdm
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
 
     class _Saat:
         @staticmethod
@@ -49,8 +49,8 @@ def _tur(monkeypatch, w, an):
 def test_KRITIK_olen_surecin_yarim_YEDEK_ARTIKLARI_yerel_ve_makine_disinda_temizlenir_ve_soylenir(
     temp_app_data, tmp_path, monkeypatch, caplog
 ):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     nas = tmp_path / "NAS"
     nas.mkdir()
@@ -90,7 +90,7 @@ def test_KRITIK_olen_surecin_yarim_YEDEK_ARTIKLARI_yerel_ve_makine_disinda_temiz
             (d / taze[d]).write_bytes(yarim)  # süren yazım / paylaşılan hedefte komşunun kopyası: mtime ŞİMDİ
             (d / yabanci[d]).write_bytes(b"kullanici")
             os.utime(d / yabanci[d], (ESKI, ESKI))
-        with caplog.at_level(logging.INFO, logger="services.headless_db_maintenance"):
+        with caplog.at_level(logging.INFO, logger="pemf_backend.maintenance.headless_db_maintenance"):
             _tur(monkeypatch, _isci(temp_app_data, db), _dt(2026, 10, 9, 3, 0, 0))
         kalan = [a for d, adlar in olu.items() for a in adlar if (d / a).exists()]
         assert not kalan, (

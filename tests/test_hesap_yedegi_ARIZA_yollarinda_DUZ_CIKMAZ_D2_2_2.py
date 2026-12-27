@@ -27,11 +27,11 @@ SQLITE_BASLIK = b"SQLite format 3\x00"
 @pytest.fixture
 def kurulum(temp_app_data, tmp_path, monkeypatch):
     pytest.importorskip("sqlcipher3", reason="SQLCipher yoksa şifreli kol anlamsız")
-    from database.auth_db import AuthDB
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance
-    from utils import file_acl
-    from utils import secrets_manager as sm
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import secrets_manager as sm
+    from pemf_backend.security.auth_db import AuthDB
 
     durum = {"kip": "normal"}
 
@@ -82,7 +82,7 @@ def test_KRITIK_D2_2_2_sifreli_kurulumda_anahtar_COZULEMEZ_ya_da_BOSKEN_hesap_ye
     kurulum, kip, caplog
 ):
     kurulum["durum"]["kip"] = kip  # DB açık (önbellekli anahtar); YENİ anahtar çözümü bozuk / boş
-    with caplog.at_level(logging.ERROR, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.maintenance.headless_db_maintenance"):
         kurulum["w"]._run_backup()
     sizan = _duz_hesap_kopyalari(kurulum["app"] / "backups", kurulum["nas"])
     assert not sizan, f"anahtar {kip} iken hesap yedeği / düz kopyası oluştu: {sizan}"
@@ -110,7 +110,7 @@ def test_KRITIK_D2_2_2_sqlcipher_export_YARIDA_kalirsa_ne_son_ad_ne_gecici_dosya
     kurulum["db"].yedek_sifre_bilgisi = lambda: (_Mod(), TEST_ANAHTARI)
     bdir = kurulum["app"] / "backups"
     bdir.mkdir(exist_ok=True)
-    with caplog.at_level(logging.ERROR, logger="services.headless_db_maintenance"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.maintenance.headless_db_maintenance"):
         uretilen = kurulum["w"]._ek_kapsam_yedekle(bdir, "20261009_120000")
     assert [p for p in uretilen if p.name.startswith("pemf_auth_users_")] == []
     kalan = sorted(p.name for p in bdir.iterdir() if p.name.startswith("pemf_auth_users_"))

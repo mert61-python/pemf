@@ -23,7 +23,7 @@ CRC_NACK = "-> STM_NACK: CRC"
 
 @pytest.fixture
 def cekirdek():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("sgi-3-3")
@@ -40,7 +40,7 @@ def cekirdek():
 
 
 def _stop_yazildi(c, sira: int) -> None:
-    from utils.stm32_transport import build_stm32_zero_duty_packet
+    from pemf_backend.device.stm32_transport import build_stm32_zero_duty_packet
 
     c._hw_yazimi_kaydet(build_stm32_zero_duty_packet(), sira=sira)
 

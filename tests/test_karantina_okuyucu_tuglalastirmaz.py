@@ -17,7 +17,7 @@ yenilenen `pemf_secrets.json`) tam bir okuma anına denk gelirse, TUĞLALAŞMAYI
 yazılmış kurtarma zarfı tuğlalaşmaya sebep oluyordu.
 
 ⚠️ D6.10 · B-3.55: bu gerekçe 2026-09-19'da okuyucu olarak `api_server._daily_maintenance_loop`un
-günlük dosya kopyasını gösteriyordu; o kopyalayıcı KALDIRILDI (yedeği `services/headless_db_maintenance`
+günlük dosya kopyasını gösteriyordu; o kopyalayıcı KALDIRILDI (yedeği `maintenance/headless_db_maintenance`
 → `create_backup` alır: süreç içi online backup API). Karantina DB nesnesi kurulurken (`_init_database`)
 koşar; o anda dosyayı tutabilecek okuyucu süreç DIŞINDANDIR — antivirüs, dosya yedekleyici / indeksleyici,
 ikinci bir backend örneği ya da elle açılmış bir DB görüntüleyicisi. Bütçe onlar için KORUNUR.
@@ -53,7 +53,7 @@ import time
 from pathlib import Path
 
 import pytest
-from database import sqlcipher_util as su  # noqa: E402
+from pemf_backend.database import sqlcipher_util as su  # noqa: E402
 
 # ⚠️ D2.07 (B-3.47 · A-46, 2026-10-06): burada modül düzeyinde
 # `pytestmark = pytest.mark.skipif(import_sqlcipher() is None, reason="sqlcipher3 binding yok")` vardı → sqlcipher3'süz

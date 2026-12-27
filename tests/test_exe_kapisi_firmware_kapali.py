@@ -68,11 +68,11 @@ def _yakma_zinciri(monkeypatch, fw_otomatik) -> tuple[list, dict]:
     gerektiren sahte manifest. `_firmware_uygula` (indir+yak) KAYDEDİCİYLE değişir — gerçek yakma YOK.
     (yakılanlar, zincir sonundaki `firmware_manager.durum()`) döner: "yakmadı"nın "zincir çöktü" değil
     "plan FIRMWARE_GUNCELLE ama uygulanmadı" olduğu ayırt edilebilsin."""
-    import backend_service as bs
-    from servers import firmware_manager as fm
-    from utils import stm_yakma as sy
-    from utils.stm32_kimlik import banner_ayristir
-    from utils.surum_uyumu import surum_demeti
+    import pemf_backend.backend_service as bs
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
+    from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update import stm_yakma as sy
+    from pemf_backend.update.surum_uyumu import surum_demeti
 
     kimlik = banner_ayristir("-> STM_READY: 2.3.0 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands...")
     assert kimlik is not None and surum_demeti(kimlik.surum) is not None, "banner ayrıştırılamadı (senaryo kör)"
@@ -103,7 +103,7 @@ def _yakma_zinciri(monkeypatch, fw_otomatik) -> tuple[list, dict]:
 
 
 def test_KRITIK_bu_ortamlarla_donanim_guncellemesi_YAKMAZ(tmp_path, monkeypatch):
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     # Senaryo gerçekten yakmaya ulaşabiliyor mu (oto-güncelleme AÇIKÇA etkin): ulaşmıyorsa test kör.
     assert _yakma_zinciri(monkeypatch, "1")[0] == ["9.9.9"], "senaryo yakmaya ULAŞMADI — kapı kör olurdu"

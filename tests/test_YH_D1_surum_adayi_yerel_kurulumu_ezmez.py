@@ -31,7 +31,7 @@ def _oku(yol: str) -> dict:
 
 @pytest.fixture(scope="module")
 def is_newer():
-    from servers.update_manager import _is_newer
+    from pemf_backend.update.update_manager import _is_newer
 
     return _is_newer
 

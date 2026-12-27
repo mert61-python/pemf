@@ -46,7 +46,7 @@ def test_KRITIK_surus_sirasi_SIFIR_ONCE_yoklamasi_varsayilani_once_dener():
 
 
 def test_KRITIK_saglayici_SEANSIN_ilk_turunda_ve_her_5_turda_VARSAYILAN_once():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     s = hedef.PetriSaglayici()
     s._son_kademe = 2  # önceki hazırlık / seans parlak ışıkta kademe 2 kabul etti
@@ -60,7 +60,7 @@ def test_KRITIK_saglayici_SEANSIN_ilk_turunda_ve_her_5_turda_VARSAYILAN_once():
 
 
 def test_KARSIT_HAZIRLIKTA_sira_TAM_yoklama_sayaci_ILERLEMEZ():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     s = hedef.PetriSaglayici()
     s._son_kademe = 2
@@ -72,7 +72,7 @@ def test_KARSIT_HAZIRLIKTA_sira_TAM_yoklama_sayaci_ILERLEMEZ():
 
 def test_KRITIK_isik_DUZELINCE_yoklama_turunda_kabul_0_a_doner_sonra_0_1():
     """Sağlayıcı: yoklama turunda varsayılan kabul edilir → son kabul 0 → sonraki turlar (0, 1) (gevşek kademe yapışmaz)."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     s = T._saglayici([(plaka_adaylari(), [], T._plaus(True, 22))] * 3)
     hedef.odak_ayarla(s, {"doz_mT": 0.3, "kip": "KUYUCUK"}, "Kuyu C3")

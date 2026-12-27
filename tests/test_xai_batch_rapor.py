@@ -139,7 +139,7 @@ def test_KRITIK_ayni_stem_farkli_klasor_AYRI_ciktiya(cli, tmp_path, monkeypatch)
 def test_KRITIK_ses_sessizlik_kapisi_XAIden_ONCE(cli, tmp_path, monkeypatch):
     import subprocess
 
-    import utils.ses_kalitesi as sk
+    import pemf_backend.ai.ses_kalitesi as sk
 
     import ai_hub.inference_cat_sound.inference_cat_sound as ses_mod
 
@@ -242,7 +242,7 @@ def test_KRITIK_pdf_xai_raporu_uretir_ve_bozuk_gorsel_DUSURMEZ(tmp_path):
     # 1x1 gerçek PNG (reportlab gerçekten çizebilsin)
     import base64 as _b64
 
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     png = tmp_path / "xai.png"
     png.write_bytes(

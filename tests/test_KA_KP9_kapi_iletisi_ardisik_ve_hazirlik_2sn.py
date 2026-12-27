@@ -15,8 +15,8 @@ import types
 
 import numpy as np
 import pytest
-from servers import ai_pro_hedef
-from servers import ai_router as air
+from pemf_backend.ai import ai_pro_hedef
+from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit.ortak.KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi import _meta

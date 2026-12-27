@@ -76,7 +76,7 @@ def veri(tmp_path):
 
 @pytest.fixture()
 def pcm_uret(veri, monkeypatch):
-    from utils import production_config_manager as pcm
+    from pemf_backend.common import production_config_manager as pcm
 
     monkeypatch.setattr(pcm.ProductionConfigManager, "_get_app_data_dir", lambda self: veri)
     monkeypatch.setattr(pcm, "_global_config", None)
@@ -92,10 +92,10 @@ def pcm_uret(veri, monkeypatch):
 
 @pytest.fixture()
 def sahip_uret(veri, monkeypatch):
-    """Sahip = süreç-geneli `pemf_gui.config.config` (PCM onu `get_config()` ile kullanır — üründe TEK örnek). Her çağrı test veri
+    """Sahip = süreç-geneli `pemf_backend.config.config` (PCM onu `get_config()` ile kullanır — üründe TEK örnek). Her çağrı test veri
     dizinine bağlı YENİ sahibi kurar ve TEKİL olarak yerleştirir. Ayrı örnek kurmak, önceki bir testin tekilde önbelleğe aldığı
     şifreleyiciyle ayrışıyordu (kapanış tam süitinde ölçüldü: PCM, sahibin şifrelediği `mqtt.pass`i çözemedi — tek başına yeşil)."""
-    from pemf_gui import config as sahip_modulu
+    from pemf_backend import config as sahip_modulu
 
     def _uret():
         m = sahip_modulu.ConfigManager(config_file=str(veri / "config.json"))
@@ -108,14 +108,14 @@ def sahip_uret(veri, monkeypatch):
 @pytest.fixture()
 def acl_kaydedici(monkeypatch):
     """ACL bu kolların konusu değil (B-3.41 kolları GERÇEK kilitle ayrıca ölçülür): kilit kaydedilir, uygulanmaz."""
-    import utils.file_acl as fa
+    import pemf_backend.security.file_acl as fa
 
     monkeypatch.setattr(fa, "lock_down_file", lambda *a, **k: True)
 
 
 @pytest.fixture()
 def istemci(veri, monkeypatch, pcm_uret):
-    from servers import api_server, settings_router
+    from pemf_backend.api import api_server, settings_router
 
     monkeypatch.setattr(settings_router, "_settings_file", veri / "system_settings.json")
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
@@ -126,7 +126,7 @@ def yukseltilmemis(tmp_path):
     """Aparat: bu süreç YÜKSELTİLMEMİŞ olmalı — yalnız SYSTEM + Administrators kilidi onu GERÇEKTEN dışarıda bırakmalı."""
     if os.name != "nt":
         pytest.skip("NTFS ACL yalnız Windows")
-    from utils.file_acl import lock_down_file
+    from pemf_backend.security.file_acl import lock_down_file
 
     sonda = tmp_path / "sonda.txt"
     sonda.write_text("x", encoding="utf-8")
@@ -199,7 +199,7 @@ def test_KRITIK_1950in_KILITLEDIGI_kendi_config_dosyasi_guncellemede_ACILIR_User
 ):
     """1.9.50 yükseltilmemiş backend'in kendi dosyasını yalnız SYSTEM + Administrators'a kilitlediği hâl (sahibi bu hesap):
     güncellemeden sonraki ilk okuma kilidi süreç hesabı korunarak onarmalı; Users yine dışarıda."""
-    from utils.file_acl import lock_down_file
+    from pemf_backend.security.file_acl import lock_down_file
 
     hedef = veri / "config.json"
     hedef.write_text(json.dumps({"mqtt": {"broker_url": "192.168.50.5", "broker_port": 1883}}), encoding="utf-8")

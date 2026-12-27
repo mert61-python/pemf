@@ -22,7 +22,7 @@ ARUCO_DISI = ("coil_ring", "phantom_layout", "phantom_length", "pixel", "plate_g
 
 @pytest.mark.parametrize("yontem", ARUCO_DISI)
 def test_KRITIK_ArUco_disi_her_yontemin_tavani_ESIGIN_altinda(yontem):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     assert hedef._yontem_tavani(yontem) < hedef.MIN_GUVEN, (
         f"'{yontem}' yöntem tavanı {hedef._yontem_tavani(yontem)} ≥ MIN_GUVEN {hedef.MIN_GUVEN} — ArUco'suz (CST VARSAYIMI / "
@@ -78,8 +78,8 @@ DURUMLAR = [
 
 @pytest.mark.parametrize("model,alanlar", DURUMLAR, ids=[f"{m}-{a['method']}-{a['coord_frame']}" for m, a in DURUMLAR])
 def test_KRITIK_kapidan_gecen_ArUco_suz_sonuc_LOKALIZE_sayilmaz(monkeypatch, model, alanlar):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
 
     from ai_hub.cv_ortak import pemf_kapisi
 

@@ -53,7 +53,7 @@ const depo = { setItem: async () => undefined };
 const A = "dr.a@klinik.com";
 const IKI_HEKIM: SahteOperator[] = [{ email: A, display_name: "Dr. A" }, { email: "dr.b@klinik.com", display_name: "Dr. B" }];
 
-// Arka ucun (servers.auth.kimlik_db_okunamiyor_metni) 503 gövdesinin BAŞI — iki dilde.
+// Arka ucun (pemf_backend.security.auth.kimlik_db_okunamiyor_metni) 503 gövdesinin BAŞI — iki dilde.
 const SUNUCU_TR = "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi hekime ait olduğu doğrulanamıyor; (arka uç).";
 const SUNUCU_EN = "The device's identity database cannot be read — it cannot be verified which veterinarian the records belong to; (server).";
 const ARIZA_TR = "Cihazın kimlik veritabanı okunamıyor —";

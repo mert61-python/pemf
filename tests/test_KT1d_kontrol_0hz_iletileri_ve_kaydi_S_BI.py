@@ -43,7 +43,7 @@ def _satir(b, f, d=25, faz=0, dk=5):
 
 
 def test_KRITIK_S_BI1_bobin_ayarlariyla_HEPSI_0Hz_park_iletisi_donanim_reddi_DEMEZ(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     o = ortam
     b1, b2 = _BOBINLER[:2]
@@ -58,7 +58,7 @@ def test_KRITIK_S_BI1_bobin_ayarlariyla_HEPSI_0Hz_park_iletisi_donanim_reddi_DEM
 
 
 def test_KARSIT_toplu_0Hz_ESKI_sifirHz_iletisi_aynen(ortam):
-    from servers.api_server import sifir_hz_seans_mesaji
+    from pemf_backend.api.api_server import sifir_hz_seans_mesaji
 
     o = ortam
     b1, b2 = _BOBINLER[:2]
@@ -71,7 +71,7 @@ def test_KARSIT_toplu_0Hz_ESKI_sifirHz_iletisi_aynen(ortam):
 
 
 def test_KARSIT_eski_istemci_govde_0Hz_listesiz_ESKI_sifirHz_iletisi(ortam):
-    from servers.api_server import sifir_hz_seans_mesaji
+    from pemf_backend.api.api_server import sifir_hz_seans_mesaji
 
     o = ortam
     r = o.c.post("/api/session/start", json=_govde([_BOBINLER[0]], frequency=0))
@@ -80,7 +80,7 @@ def test_KARSIT_eski_istemci_govde_0Hz_listesiz_ESKI_sifirHz_iletisi(ortam):
 
 def test_KARSIT_yalniz_ESP_slotu_ESP_KAPALI_govde_kurali_aynen(ortam):
     """Kapsamda STM bobini yok (yalnız slot 8 istendi, ESP kapalı → kapsamdan çıktı): park kararı ESKİ kural, gövde frekansı."""
-    from servers.api_server import sifir_hz_seans_mesaji
+    from pemf_backend.api.api_server import sifir_hz_seans_mesaji
 
     from pemf_testkit.topoloji import TUM_ESP
 
@@ -131,8 +131,8 @@ def test_KARSIT_bobin_ayarlariyla_BIR_kart_0Hz_seans_BASLAR_oteki_surulur(ortam)
 
 
 def test_KRITIK_BI_A5_park_edilen_bobin_KAYITTA_0Hz_yuzde_0_gecmis_ve_PDF_araligi(ortam):
-    from utils import ceviri
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     o = ortam
     b1, b2, b3 = _BOBINLER[:3]

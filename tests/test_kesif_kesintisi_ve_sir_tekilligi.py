@@ -41,9 +41,9 @@ from pathlib import Path
 from pemf_testkit import kok
 
 _KOK = kok()
-_ZC = _KOK / "apps" / "backend" / "utils" / "zeroconf_singleton.py"
-_MDNS = _KOK / "apps" / "backend" / "services" / "mdns_service.py"
-_SEC = _KOK / "apps" / "backend" / "utils" / "secrets_manager.py"
+_ZC = _KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "zeroconf_singleton.py"
+_MDNS = _KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "mdns_service.py"
+_SEC = _KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "secrets_manager.py"
 
 
 def _govde(dosya: Path, fn_adi: str) -> str:
@@ -142,7 +142,7 @@ def test_DAVRANIS_kayipta_ayni_Zeroconf_ornegi_KORUNUR(monkeypatch):
 
     ⚠️ Yapısal kapı 'erken çıkış var mı' der; bu kapı 'kayıt gerçekten ayakta mı' der. Örnek
     değişirse mDNS kaydı ölür — sahadaki kesintinin ta kendisi."""
-    from utils import zeroconf_singleton as zs
+    from pemf_backend.network import zeroconf_singleton as zs
 
     sahte = object()
     monkeypatch.setattr(zs, "_zc", sahte, raising=False)
@@ -159,7 +159,7 @@ def test_DAVRANIS_kayipta_ayni_Zeroconf_ornegi_KORUNUR(monkeypatch):
 
 def test_DAVRANIS_ayni_set_no_op(monkeypatch):
     """Karşıt-kanıt: değişiklik yokken de dokunulmamalı (gereksiz iş/kesinti yok)."""
-    from utils import zeroconf_singleton as zs
+    from pemf_backend.network import zeroconf_singleton as zs
 
     sahte = object()
     monkeypatch.setattr(zs, "_zc", sahte, raising=False)
@@ -175,7 +175,7 @@ def test_DAVRANIS_sir_ayrismasinda_MAKINE_DEPOSU_donuyor(tmp_path, monkeypatch):
 
     ⚠️ İZOLASYON ŞART: bu test gerçek `C:\\ProgramData` kimlik deposuna DOKUNMAMALI (aynı sınıf
     bir sızıntı 2026-08-28'de gerçek cihazın sırrını bozmuştu)."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     (tmp_path / "makine").mkdir(parents=True, exist_ok=True)
@@ -203,7 +203,7 @@ def test_DAVRANIS_depo_BOSKEN_veri_kokundeki_TASINIR(tmp_path, monkeypatch):
     """Karşıt-kanıt (denetim #02 korunuyor): depo boşsa mevcut sır oraya göç etmeli.
 
     Bu yol olmadan sahadaki cihazlar ilk kaldır-kur'da sırrını kaybeder."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine2"))
     (tmp_path / "makine2").mkdir(parents=True, exist_ok=True)

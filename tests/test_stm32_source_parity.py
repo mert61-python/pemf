@@ -1,6 +1,6 @@
 # Author: mertaygn, cglrgrkn
 """Denetim 2026-08-04 (P3): STM32 protokol sabitleri ÜÇ ayrı kaynakta ELLE kopyalanmış durumda —
-firmware/main.c (otorite), apps/backend/utils/stm32_protocol_limits.py (backend) ve tools/dev/stm32_simulator.py
+firmware/main.c (otorite), backend/server/src/pemf_backend/device/stm32_protocol_limits.py (backend) ve tools/dev/stm32_simulator.py
 (E2E test cihazı) — ve hiçbir derleme-zamanı ya da test-zamanı kontrolü bunları karşılaştırmıyordu.
 
 Sürüklenme GERÇEKTEN OLDU: simülatörün FREQ_MAX'ı 10 kHz'de kalmıştı, firmware ve backend ise
@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 import pytest
-from utils import stm32_protocol_limits as lim
+from pemf_backend.device import stm32_protocol_limits as lim
 
 from pemf_testkit import capraz, kok
 
@@ -41,7 +41,7 @@ def _define_int(src: str, name: str) -> int:
     return int(m.group(1))
 
 
-# ── firmware ↔ backend (apps/backend/utils/stm32_protocol_limits.py) ──────────────────────
+# ── firmware ↔ backend (backend/server/src/pemf_backend/device/stm32_protocol_limits.py) ──────────────────────
 
 
 def test_freq_max_firmware_ile_backend_ayni(fw_src):
@@ -157,7 +157,7 @@ def test_paket_boyutu_UC_kaynakta_da_ayni(sim, fw_src):
 
 
 def test_KRITIK_backend_paket_genisligi_FIRMWARE_ile_ayni(fw_src):
-    """`utils.stm32_transport` genisligi firmware `NUM_COILS` ile BIREBIR olmali.
+    """`pemf_backend.device.stm32_transport` genisligi firmware `NUM_COILS` ile BIREBIR olmali.
 
     ⚠️ Bu kapi 2026-09-10'da eklendi: o gune kadar bicim dizesi `'<BB 5f 5f 5f 5I H'` olarak
     UC AYRI dosyaya elle yazilmisti (transport, hardware_controller, simulator) ve firmware
@@ -165,7 +165,7 @@ def test_KRITIK_backend_paket_genisligi_FIRMWARE_ile_ayni(fw_src):
 
     MUTASYON: `STM_PAKET_BOBIN_SAYISI`yi 6 yap → KIRMIZI.
     """
-    from utils.stm32_transport import (
+    from pemf_backend.device.stm32_transport import (
         STM_PAKET_BOBIN_SAYISI,
         STM_PAKET_BOYU,
         build_stm32_zero_duty_packet,
@@ -192,7 +192,7 @@ def test_KRITIK_hardware_controller_AYNI_bicimi_kullanir():
     elle = _re.findall(r"""["']<BB[^"']*["']""", kaynak)
     assert not elle, (
         "hardware_controller icinde ELLE yazilmis struct bicim dizesi var: "
-        f"{elle} -> utils.stm32_transport.STM_PAKET_FMT kullanilmali (surukleme kaynagi)"
+        f"{elle} -> pemf_backend.device.stm32_transport.STM_PAKET_FMT kullanilmali (surukleme kaynagi)"
     )
     assert "STM_PAKET_FMT" in kaynak, "hardware_controller tek-kaynak bicimini kullanmiyor"
 
@@ -205,7 +205,7 @@ def test_KRITIK_simulator_genisligi_de_AYNI(sim, fw_src):
 
 def test_olu_adam_watchdog_esigi_uc_kaynakta_da_1500ms(sim, fw_src):
     """Firmware'in ölü-adam eşiği; backend keep-alive'ı buna göre marj bırakır."""
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     assert sim.WATCHDOG_MS == 1500
     assert HardwareController._FIRMWARE_DEADMAN_MS == 1500
@@ -217,7 +217,7 @@ def test_olu_adam_watchdog_esigi_uc_kaynakta_da_1500ms(sim, fw_src):
 def test_keep_alive_deadman_esiginden_yeterince_hizli():
     """Keep-alive periyodu ölü-adam eşiğinin en az 2 katı hızlı olmalı (tek paket kaybı
     tedaviyi kesmesin). 0.5 s vs 1500 ms → 3x marj."""
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     ka_ms = HardwareController.KEEP_ALIVE_INTERVAL_S * 1000
     assert ka_ms * 2 <= HardwareController._FIRMWARE_DEADMAN_MS, (
@@ -251,7 +251,7 @@ def test_keep_alive_deadman_esiginden_yeterince_hizli():
 # klinik bir cihazda kötü bir başarısızlık biçimi. Karar sahibe bırakıldı.
 # ─────────────────────────────────────────────────────────────────────────────
 
-_HWC = kok() / "apps" / "backend" / "controllers" / "hardware_controller.py"
+_HWC = kok() / "backend" / "server" / "src" / "pemf_backend" / "device" / "hardware_controller.py"
 
 
 def test_host_tarafi_sure_deadlineI_hala_uygulaniyor():
@@ -270,7 +270,7 @@ def test_host_tarafi_sure_deadlineI_hala_uygulaniyor():
     # import'ta kırılınca bobin süresini sınırlayan TEK mekanizmanın kapısı sessizce ATLANIYORDU (sarı,
     # kırmızı değil). Modül süitte her yerde içe aktarılıyor; aktarılamıyorsa bu bir HATADIR.
     # Kapı: test_KRITIK_deadline_kapisi_import_hatasini_SKIPe_CEVIRMEZ (AST).
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     # Keep-alive thread'i başlatmadan örnekle (yan etki istemiyoruz).
     with patch.object(HardwareController, "_keep_alive_loop", lambda self: None):
@@ -459,7 +459,7 @@ def _define_hex(src: str, name: str) -> int:
 
 def test_KRITIK_TD1_protokol_revizyonu_UC_kaynakta_AYNI(sim, fw_src):
     """Y68: banner / kimlik yanıtı `proto=` basar; backend kendi revizyonuyla karşılaştırır (paket düzeni değişirse ARTAR)."""
-    from utils.stm32_transport import STM_PROTOKOL_REV
+    from pemf_backend.device.stm32_transport import STM_PROTOKOL_REV
 
     assert _define_int(fw_src, "PEMF_PROTOKOL_REV") == STM_PROTOKOL_REV == sim.PROTOKOL_REV == 3
 
@@ -467,7 +467,7 @@ def test_KRITIK_TD1_protokol_revizyonu_UC_kaynakta_AYNI(sim, fw_src):
 def test_KRITIK_TD1_kimlik_sorgusu_UC_kaynakta_AYNI_ve_0xAA_icermez(sim, fw_src):
     """Y68: sorgu çerçevesi 0xAA İÇERMEMELİ — eski firmware'in RX makinesi IDLE'da yalnız 0xAA bekler ve sorguyu YOK sayar
     (ölçüldü: ana makine koşum takımı, TD1)."""
-    from utils.stm32_transport import STM_KIMLIK_SORGUSU
+    from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU
 
     fw = bytes(_define_hex(fw_src, f"KIMLIK_SORGU_B{i}") for i in range(4))
     assert fw == STM_KIMLIK_SORGUSU == sim.KIMLIK_SORGUSU

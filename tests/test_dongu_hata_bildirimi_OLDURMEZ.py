@@ -51,11 +51,11 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils.dongu_guvenligi import dongu_hatasini_bildir  # noqa: E402
+from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir  # noqa: E402
 
 #: Taranan ağaç — SEVK EDİLEN backend. `tools/` geliştirme aracıdır (simülatör):
 #: orada bir döngü ölürse geliştirici anında görür, hasta etkilenmez.
-TARANAN = "apps/backend"
+TARANAN = "backend/server/src/pemf_backend"
 
 #: ⚠️ VAKUM KAPISI: tarama sıfır döngü bulursa sonsuza kadar yeşil kalırdı.
 #: 2026-09-19'da (yalnız `while True`) ölçülen 6. 2026-10-01 (D1.19, olay + bayrak döngüleri de
@@ -364,7 +364,7 @@ def test_KRITIK_sevk_edilen_donguler_CIPLAK_logging_KULLANMAZ():
         "Daemon döngüsünde KORUMASIZ günlük çağrısı (except bloğu ya da normal yol) — bildirim "
         "fırlatırsa döngü ölür:\n"
         + "\n".join(f"  {k}\n    " + "\n    ".join(v) for k, v in sorted(bulgu.items()))
-        + "\nÇözüm: `utils.dongu_guvenligi.dongu_hatasini_bildir(...)`"
+        + "\nÇözüm: `pemf_backend.common.dongu_guvenligi.dongu_hatasini_bildir(...)`"
     )
     # ⚠️ VAKUM KAPISI: sıfır döngü bulan bir tarama sonsuza kadar yeşil kalır.
     assert toplam_dongu >= ASGARI_DONGU, (
@@ -658,17 +658,17 @@ def test_KARSIT_KANIT_sayac_YORUM_ve_DIZE_ile_kandirilmaz():
 
 #: Yardımcıya bağlı döngü bildirimi sayısı (2026-10-01 ölçüldü: 26). Taban — ekleme serbest.
 BAGLI_BILDIRIMLER = {
-    "apps/backend/servers/api_server.py": 5,
-    "apps/backend/servers/efield_live.py": 1,
-    "apps/backend/servers/tunnel_manager.py": 1,
-    "apps/backend/servers/sync_worker.py": 2,
-    "apps/backend/servers/update_manager.py": 1,
-    "apps/backend/services/headless_services.py": 4,
-    "apps/backend/services/headless_db_maintenance.py": 1,
-    "apps/backend/services/mdns_service.py": 3,
-    "apps/backend/controllers/hardware_controller.py": 1,
-    "apps/backend/headless_core.py": 3,
-    "apps/backend/servers/ai_router.py": 4,
+    "backend/server/src/pemf_backend/api/api_server.py": 5,
+    "backend/server/src/pemf_backend/field/efield_live.py": 1,
+    "backend/server/src/pemf_backend/network/tunnel_manager.py": 1,
+    "backend/server/src/pemf_backend/network/sync_worker.py": 2,
+    "backend/server/src/pemf_backend/update/update_manager.py": 1,
+    "backend/server/src/pemf_backend/network/headless_services.py": 4,
+    "backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py": 1,
+    "backend/server/src/pemf_backend/network/mdns_service.py": 3,
+    "backend/server/src/pemf_backend/device/hardware_controller.py": 1,
+    "backend/server/src/pemf_backend/headless_core.py": 3,
+    "backend/server/src/pemf_backend/api/ai_router.py": 4,
 }
 
 
@@ -712,7 +712,7 @@ def test_KRITIK_GERCEK_keep_alive_dongusu_tick_ve_LOG_hatasinda_YASAR(patlak, mo
     import time
     import types
 
-    from controllers.hardware_controller import HardwareController
+    from pemf_backend.device.hardware_controller import HardwareController
 
     durum = types.SimpleNamespace(tik=0, hata=threading.Event())
 
@@ -762,7 +762,7 @@ def test_KRITIK_GERCEK_HWSender_kablo_cikinca_LOG_hatasinda_YASAR_ve_kopusu_bild
     import time
     import types
 
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     durum = types.SimpleNamespace(port_var=True, baglanti=[], acilis=0)
 

@@ -2,7 +2,7 @@
 """2-D ORTAK APARATI — cihaz taşıma / geri yükleme / dışa aktarma kapıları için (test değil, yardımcı modül).
 
 * `cihaz_kur` bir veri kökünde GERÇEK `TreatmentHistoryDB` + `PatientDatabase` açar (şifresiz ya da GERÇEK sqlcipher3 ile şifreli).
-* `uclari_bagla` `servers.api_server`ın `/api/data/*` uçlarının o cihaza bakmasını sağlar (yalnız DB getter'ları yönlendirilir; uç
+* `uclari_bagla` `pemf_backend.api.api_server`ın `/api/data/*` uçlarının o cihaza bakmasını sağlar (yalnız DB getter'ları yönlendirilir; uç
   gövdeleri, şifreleme, doğrulama, iz — hepsi gerçek).
 * `doldur` hasta + seans + bobin koşusu + sensör + olay + AI kaydı yazar (ürünün kendi DB yöntemleriyle).
 * `istekler` tek olay döngüsünde (httpx `ASGITransport`) istek(ler) gönderir; `eszamanli=True` ise aynı anda.
@@ -17,9 +17,9 @@ PAROLA = "klinik-yedek-2026-ikiD"
 
 
 def cihaz_kur(monkeypatch, kok: Path, sifreli: bool = False, anahtar: str = "2D-aparat-anahtari"):
-    from database import patient_database as pdb
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import patient_database as pdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     kok.mkdir(parents=True, exist_ok=True)
     if sifreli:
@@ -40,7 +40,7 @@ def cihaz_kur(monkeypatch, kok: Path, sifreli: bool = False, anahtar: str = "2D-
 
 
 def uclari_bagla(monkeypatch, tdb, hdb) -> None:
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)
     monkeypatch.setattr(api, "get_patient_database", lambda *a, **k: hdb)

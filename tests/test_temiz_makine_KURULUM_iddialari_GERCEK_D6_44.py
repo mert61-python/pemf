@@ -16,7 +16,7 @@ import json
 import re
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 KOK = Path(kaynak_kokunu_bul(__file__))
 BELGE = KOK / "docs" / "TEMIZ-MAKINE.md"

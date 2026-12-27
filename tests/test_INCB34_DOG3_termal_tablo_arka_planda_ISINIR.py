@@ -27,7 +27,7 @@ KOK = kok()
 
 @pytest.fixture
 def idm(monkeypatch):
-    from utils import image_domain as m
+    from pemf_backend.ai import image_domain as m
 
     t = m._ISIT_IPLIGI
     if t is not None and t.is_alive():
@@ -48,7 +48,7 @@ def _yalitik_cocuk(betik: str, monkeypatch) -> subprocess.CompletedProcess:
     monkeypatch.setenv("PEMF_AI_DOMAIN_GUARD", "1")
     monkeypatch.setenv("PYTHONUTF8", "1")
     return subprocess.run(
-        [sys.executable, "-c", _YALITIM + betik, str(KOK / "apps" / "backend"), str(KOK)],
+        [sys.executable, "-c", _YALITIM + betik, str(KOK / "backend" / "server" / "src"), str(KOK)],
         cwd=str(KOK),
         capture_output=True,
         text=True,
@@ -61,7 +61,7 @@ def test_modul_yuklenince_tablo_ARKA_PLANDA_kurulur(monkeypatch):
     """Ayrı süreç: yalnız `import` — termal_analiz çağrılmadan tablo `termal-tablo-isit` iş parçacığında hazır olur."""
     betik = (
         "import threading\n"
-        "from utils import image_domain as m\n"
+        "from pemf_backend.ai import image_domain as m\n"
         "t = m._ISIT_IPLIGI\n"
         "assert t is not None and t.name == 'termal-tablo-isit' and t.daemon and t is not threading.main_thread()\n"
         "t.join(60)\n"
@@ -85,7 +85,7 @@ def test_KRITIK_is_parcacigi_BASLATILAMAZSA_modul_yine_YUKLENIR(monkeypatch):
         "        raise RuntimeError(\"can't start new thread\")\n"
         "    return gercek(self)\n"
         "threading.Thread.start = _acilamaz\n"
-        "from utils import image_domain as m\n"
+        "from pemf_backend.ai import image_domain as m\n"
         "assert m._ISIT_IPLIGI is None and m._TERMAL_TABLO is None\n"
         "assert len(m._termal_tablosu()) == len(m._TERMAL_CV_PALETLERI) + 1\n"
         "print('YUKLENDI')\n"

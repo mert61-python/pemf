@@ -8,7 +8,7 @@ kayıtlarım kayboldu" denildiğinde kimin, ne zaman, nereden ve kaç kaydı sil
 hiçbir şey yoktu; log dönünce o satır da yok oluyordu.
 
 ÇÖZÜM: şifreli DB içinde **ekleme-only** `audit_events` tablosu (SQLite tetikleyicileriyle
-mühürlü) + `apps/backend/servers/audit_log.py` üzerinden istek bağlamı (IP + KANITLANMIŞ operatör).
+mühürlü) + `backend/server/src/pemf_backend/security/audit_log.py` üzerinden istek bağlamı (IP + KANITLANMIŞ operatör).
 
 Kilitlenen değişmezler:
   1) İz DEĞİŞTİRİLEMEZ ve SİLİNEMEZ — "hepsini sil" bile silme kaydını silemez.
@@ -23,7 +23,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def db(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path)
     yield d
@@ -94,11 +94,11 @@ def test_detail_asiri_buyukse_KIRPILIR(db):
 
 @pytest.fixture
 def client(tmp_path, monkeypatch, db):
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: tmp_path)
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: db)
-    from database import treatment_history_db as thm
+    from pemf_backend.database import treatment_history_db as thm
 
     monkeypatch.setattr(thm, "get_treatment_db", lambda _d: db)
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
@@ -141,7 +141,7 @@ def test_KRITIK_kanitsiz_beyan_HEKIMI_TAKLIT_EDEMEZ(client, db):
     """İz, kanıtlanmamış bir beyanı o hekimin adına yazarsa delil olmaktan çıkar ve iftira
     aracına döner. Kayıtlı bir hekimi beyan eden jetonsuz istek SAHİPSİZ yazılmalı; beyan
     yalnız `detail` içinde saklanır."""
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     operator_tokens.temizle_hepsi()
     e = "gercek@klinik.com"
@@ -160,7 +160,7 @@ def test_KRITIK_kanitsiz_beyan_HEKIMI_TAKLIT_EDEMEZ(client, db):
 
 
 def test_operator_ekleme_cikarma_IZ_birakir(client, db):
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     operator_tokens.temizle_hepsi()
     e = "yeni@klinik.com"
@@ -191,7 +191,7 @@ def test_okuma_ucu_TURE_gore_suzer(client, db):
 
 def test_KRITIK_okuma_ucu_LANdan_kimliksiz_REDDEDILIR():
     """İz kimin ne sildiğini gösterir — klinik ağındaki rastgele bir cihaz okuyamamalı."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     lan = TestClient(api_server.app, client=("192.168.1.77", 51234))
     assert lan.get("/api/audit/events").status_code == 403

@@ -16,7 +16,7 @@ from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, doldur, istekler
 
 
 def _kur(tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     tdb, hdb = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, tdb, hdb)
@@ -39,7 +39,7 @@ def test_KRITIK_D2E01_kaydet_ile_yedek_MASAUSTUNE_yazilir_GERI_OKUNUP_dogrulanir
         yol = Path(g["yol"])
         assert yol.parent == _masaustunu_koru and yol.exists(), f"yedek masaüstü dizinine yazılmadı: {g}"
         assert yol.stat().st_size == g["bayt"]
-        from utils.data_export import decrypt_bundle
+        from pemf_backend.maintenance.data_export import decrypt_bundle
 
         paket = decrypt_bundle(yol.read_bytes(), PAROLA)
         assert len(paket["treatment_sessions"]) == 2 and len(paket["patient_db"]) == 2
@@ -76,7 +76,7 @@ def test_KRITIK_D2E01_disk_yazimi_DUSERSE_500_ve_dosya_KALMAZ(tmp_path, monkeypa
 def test_KRITIK_D2E01_kaydet_CIHAZ_DISINDAN_reddedilir_dosya_yazilmaz(tmp_path, monkeypatch, _masaustunu_koru):
     """Telefon / LAN istemcisi cihazın masaüstündeki dosyayı göremez — o yol içeriği yanıtta alır."""
     api, tdb, hdb = _kur(tmp_path, monkeypatch)
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "check_token", lambda t: t == "cihaz-jetonu")
     try:

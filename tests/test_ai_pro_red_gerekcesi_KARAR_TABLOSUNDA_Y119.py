@@ -5,7 +5,7 @@ izi METİNSİZ kalır (Y114 deseni). Saklama / anonimleştirme kurallarına (A-0
 ÖLÇÜLEN KUSUR: O-A2.2'den (`3fbdd6e`) beri ret gerekçesi yalnız süreç belleğindeki öneri kaydında duruyordu (yeniden başlatmada
 kayboluyor); onay penceresi ise "Red gerekçesi (kayda geçer)" diyor (C2-1.14 — kapısı aynı oturumda arşivden alındı).
 GERÇEK: `/api/ai/pro/propose` → `/reject` / `/approve` uçları, TreatmentHistoryDB (sentetik, tmp), GERÇEK HardwareController, D2.54
-anonimleştirme turu (`services.kvkk_anonimlestirme.tur`) ve PatientDatabase. Arıza (yazım düşmesi) GERÇEK SQLite hatası (tablo yok).
+anonimleştirme turu (`pemf_backend.maintenance.kvkk_anonimlestirme.tur`) ve PatientDatabase. Arıza (yazım düşmesi) GERÇEK SQLite hatası (tablo yok).
 """
 
 from __future__ import annotations
@@ -53,8 +53,8 @@ def test_KRITIK_Y119_red_gerekcesi_KARAR_TABLOSUNDA_iz_METINSIZ(o):
 def test_KRITIK_Y119_anonimlestirme_karar_metnine_ULASIR_hekim_atfi_KALIR(o, tmp_path):
     """A-06 / Y125: hasta anonimleşince karar metnindeki hasta ve sahip adı `[ANONIM]`; klinik içerik ve hekim atfı (A-27) kalır.
     Başka hastanın kararı dokunulmaz."""
-    from database.patient_database import PatientDatabase
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     hid = pdb.add_patient({"name": "Pamuk Yüzondokuz", "owner": "Ayşe Sahibe"})
@@ -99,8 +99,8 @@ def test_KRITIK_Y119_anonimlestirme_karar_metnine_ULASIR_hekim_atfi_KALIR(o, tmp
 def test_KRITIK_Y119_kimliksiz_karar_ad_TEK_hastaya_cozulurse_anonim(o, tmp_path):
     """Hastasız (kimliksiz) öneri reddinin metninde hastanın adı geçiyorsa ve ad kanonik DB'de başka AKTİF hastaya çözülmüyorsa (Y125
     kuralı) karar metni de anonimleşir."""
-    from database.patient_database import PatientDatabase
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     hid = pdb.add_patient({"name": "Minnoş Eskikayıt", "owner": "S"})

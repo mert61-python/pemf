@@ -22,7 +22,7 @@ def _hasta(d, pid):
 
 
 def test_KRITIK_kimliksiz_upsert_ayni_adli_KIMLIKLI_satira_baglanmaz_alanlarini_NULLlamaz(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "g")
     id1 = d.upsert_patient({"name": "Boncuk", "patient_uuid": U1, "species": "Kedi", "breed": "Tekir"})
@@ -33,7 +33,7 @@ def test_KRITIK_kimliksiz_upsert_ayni_adli_KIMLIKLI_satira_baglanmaz_alanlarini_
 
 def test_KRITIK_sahip_adli_dal_da_KIMLIKLI_satira_baglanmaz(tmp_path):
     """Aynı kural `owner_name` verilen dalda (ad + sahip adı eşleşmesi)."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "g")
     id1 = d.upsert_patient(
@@ -45,7 +45,7 @@ def test_KRITIK_sahip_adli_dal_da_KIMLIKLI_satira_baglanmaz(tmp_path):
 
 
 def test_KARSIT_kimliksiz_upsert_KIMLIKSIZ_ayni_ad_satirini_yeniden_kullanir(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "g")
     a = d.upsert_patient({"name": "Pamuk"})
@@ -53,7 +53,7 @@ def test_KARSIT_kimliksiz_upsert_KIMLIKSIZ_ayni_ad_satirini_yeniden_kullanir(tmp
 
 
 def test_KARSIT_kimlikli_upsert_kimlikle_eslesir(tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(tmp_path / "g")
     a = d.upsert_patient({"name": "Boncuk", "patient_uuid": U1})
@@ -63,7 +63,7 @@ def test_KARSIT_kimlikli_upsert_kimlikle_eslesir(tmp_path):
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from servers import operator_tokens
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc

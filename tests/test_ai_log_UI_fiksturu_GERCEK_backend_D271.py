@@ -61,9 +61,10 @@ KAYITLAR = [
 
 
 def ai_log_yanitini_uret(tmp_path, monkeypatch) -> dict:
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server, operator_tokens
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     kok = tmp_path / "gecmis"
     kok.mkdir()

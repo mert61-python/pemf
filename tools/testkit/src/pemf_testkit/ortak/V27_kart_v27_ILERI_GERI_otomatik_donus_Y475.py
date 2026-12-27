@@ -72,7 +72,7 @@ class _Kart:
 
     @property
     def stm_kimlik(self):
-        from utils.stm32_kimlik import banner_ayristir
+        from pemf_backend.device.stm32_kimlik import banner_ayristir
 
         return banner_ayristir(BANNER[self.ilk])
 

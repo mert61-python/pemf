@@ -28,7 +28,7 @@ class _Saat:
 
 @pytest.fixture
 def cekirdek(monkeypatch):
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     saat = _Saat()
     monkeypatch.setattr(hcm, "time", saat)

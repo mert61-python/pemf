@@ -31,7 +31,7 @@ class _Olum(BaseException):
 
 
 def _goc_kur(monkeypatch, db, isaret, replace_kancasi):
-    import database.thdb_sema as sema
+    import pemf_backend.database.thdb_sema as sema
 
     db._set_system_setting("db_schema_version", "2", "D2-1.11 aparat: göç zorla")
 
@@ -58,8 +58,8 @@ def _goc_kur(monkeypatch, db, isaret, replace_kancasi):
 
 
 def _sonraki_acilis(monkeypatch, kok: Path, caplog):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")

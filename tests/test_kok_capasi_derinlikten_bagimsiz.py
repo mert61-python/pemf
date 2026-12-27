@@ -4,7 +4,7 @@
 NE OLDU (2026-09-18, klasör düzeni F4 hazırlığı): kökü `Path(__file__).resolve().parents[1]`
 ile bulan **13 ayrı yer** ölçüldü (`servers/` `services/` `database/` `utils/` `controllers/`).
 Hepsi modülün depo kökünden TAM İKİ seviye aşağıda olduğunu varsayıyordu. Monorepo taşıması
-(`utils/` → `apps/backend/pemf_backend/utils/`) bu varsayımı iki seviye kaydırır.
+(`utils/` → `backend/server/src/pemf_backend/pemf_backend/`) bu varsayımı iki seviye kaydırır.
 
 ⚠️ KIRILMA SESSİZDİR. Çağıran yerlerin hepsi ADAY LİSTESİ kuruyor:
 
@@ -18,7 +18,7 @@ YENİDEN İNDİRME, metered hat), `data/cloud_mqtt_provision.json` (bulut sırr�
 ⚠️ 48 ÜRÜN SENARYOSU BUNU GÖREMEZ: onlar donmuş EXE'yi koşturur, orada kök `_MEIPASS`tir.
 Kayan şey YALNIZ kaynak-ağacı dalıdır. Yani "senaryolar yeşil" bu sınıf için kanıt DEĞİLDİR.
 
-ÇÖZÜM: tek kaynak `utils.path_utils.kaynak_kokunu_bul()` — kökü işaret dosyalarıyla YUKARI
+ÇÖZÜM: tek kaynak `pemf_backend.common.path_utils.kaynak_kokunu_bul()` — kökü işaret dosyalarıyla YUKARI
 YÜRÜYEREK bulur, derinlikten bağımsızdır. Bu kapı hem davranışı hem de yeniden elle çıpa
 yazılmasını kilitler; böylece F3/F4/F5 taşımaları bu sınıfı bir daha üretemez.
 """
@@ -32,28 +32,22 @@ import sys
 from pathlib import Path
 
 import pytest
-from utils.path_utils import KOK_ISARETLERI, kaynak_kokunu_bul, packaged_resource_path
+from pemf_backend.common.path_utils import KOK_ISARETLERI, kaynak_kokunu_bul, packaged_resource_path
 
 from pemf_testkit import kok
 
 KOK = kok()
 
 #: Kapının taradığı ürün paketleri. ⚠️ F4 TAMAMLANDI 2026-09-18: bunlar artık
-#: `apps/backend/` altında. `git ls-files` DİSK yolu ister; import adları (`utils` vb.)
+#: `backend/server/src/pemf_backend/` altında. `git ls-files` DİSK yolu ister; import adları (`utils` vb.)
 #: değişmedi ama burada işe yaramaz — ikisi bu taşımadan sonra AYRIŞTI.
-PAKETLER = (
-    "apps/backend/servers",
-    "apps/backend/services",
-    "apps/backend/database",
-    "apps/backend/utils",
-    "apps/backend/controllers",
-)
+PAKETLER = ("backend/server/src/pemf_backend",)
 
 #: Modülün KENDİ dizinine bakan meşru kullanımlar — taşımada modülle birlikte giderler,
 #: dolayısıyla derinlik varsayımı İÇERMEZLER.
 MUAF = {
-    "apps/backend/utils/pdf_report_generator.py",  # Path(__file__).parent / "assets" → modülün yanı
-    "apps/backend/utils/path_utils.py",  # `kaynak_kokunu_bul` TANIMI burada
+    "backend/server/src/pemf_backend/reports/pdf_report_generator.py",  # Path(__file__).parent / "assets" → modülün yanı
+    "backend/server/src/pemf_backend/common/path_utils.py",  # `kaynak_kokunu_bul` TANIMI burada
 }
 MUAF_SAYISI = 2
 
@@ -117,8 +111,8 @@ def kok_capasi_satirlari(kaynak: str) -> list[int]:
         """`os.path.dirname(os.path.dirname(x))` ya da `os.path.dirname(<baska_dizin_degiskeni>)`.
 
         ⚠️ BU KAPININ KOR NOKTASIYDI (2026-09-18'de ölçüldü). Kapı yalnız `pathlib` biçimini
-        (`parents[N]`, `.parent.parent`) arıyordu. `servers/ai_router.py` kökü
-        `os.path.dirname(current_dir)` ile buluyordu ve F4 taşımasında SESSİZCE `apps/backend`i
+        (`parents[N]`, `.parent.parent`) arıyordu. `api/ai_router.py` kökü
+        `os.path.dirname(current_dir)` ile buluyordu ve F4 taşımasında SESSİZCE `backend/server/src/pemf_backend`i
         gösterdi: `ai_hub/` depo kökünde olduğu için FGS bantları yüklenemedi, fonksiyon hata
         ATMADAN boş dict döndü ve panel kayboldu. Aynı hata iki dosyada daha vardı.
         """
@@ -164,7 +158,7 @@ def test_KRITIK_urun_modulleri_kok_capasini_ELLE_YAZMIYOR():
         "Elle yazılmış depo-kökü çıpası var (SABİT DERİNLİK): "
         + "; ".join(f"{k}:{v}" for k, v in sorted(bulgu.items()))
         + ". Taşımada sessizce yanlış dizine düşer. Yerine "
-        "`from utils.path_utils import kaynak_kokunu_bul` kullanın."
+        "`from pemf_backend.common.path_utils import kaynak_kokunu_bul` kullanın."
     )
 
 
@@ -226,7 +220,7 @@ def test_KRITIK_DERINLIKTEN_BAGIMSIZ():
     # F4'ün gerçek hedef yolu — `utils/` iki seviye derine iner:
     # F4'ün GERÇEKLEŞEN hedef yolu (2026-09-18'de taşındı). Çıpa GERÇEK yola pinli:
     # hayalî bir yol kullanılsaydı taşıma geri alınsa bile test yeşil kalırdı.
-    f4_yolu = KOK / "apps" / "backend" / "utils" / "path_utils.py"
+    f4_yolu = KOK / "backend" / "server" / "src" / "pemf_backend" / "common" / "path_utils.py"
     assert f4_yolu.is_file(), "F4 taşıması geri alınmış — çıpa artık ürünü ölçmüyor"
     assert kaynak_kokunu_bul(f4_yolu) == KOK, "F4 taşımasından sonra kök KAYIYOR"
 
@@ -236,7 +230,7 @@ def test_KRITIK_DONMUS_EXEDE_YUKARI_YURUMEZ(monkeypatch, tmp_path):
 
     NE OLDU: `kaynak_kokunu_bul` donmuş EXE'de de işaret arıyordu. Paketin içinde `VERSION`
     VAR ama `pyproject.toml`/`versions.json` YOK → yürüyüş paketi geçip **depo köküne** çıktı.
-    Çağıran (`servers/ai_router.py`) o kökü `sys.path`e ekliyor ve depo kökünde `ai_hub/`
+    Çağıran (`api/ai_router.py`) o kökü `sys.path`e ekliyor ve depo kökünde `ai_hub/`
     **düz kaynak** olarak durduğu için paketlenmiş `.pyd`/`.pyenc` GÖLGELENDİ.
 
     Sonuç: kod koruması SESSİZCE etkisiz. Beş build kapısı YEŞİL kaldı (PYZ temiz, sevk
@@ -254,7 +248,7 @@ def test_KRITIK_DONMUS_EXEDE_YUKARI_YURUMEZ(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(sahte_paket), raising=False)
 
-    bulunan = kaynak_kokunu_bul(str(sahte_paket / "servers" / "ai_router.py"))
+    bulunan = kaynak_kokunu_bul(str(sahte_paket / "api" / "ai_router.py"))
     assert bulunan == sahte_paket, (
         f"donmuş EXE'de kök {bulunan} bulundu — paketin DIŞINA çıkıldı. Bu, depo kökündeki "
         "düz `ai_hub/` kaynağının paketlenmiş .pyd'yi gölgelemesine ve kod korumasının "
@@ -344,9 +338,9 @@ def test_KARSIT_KANIT_mesru_kullanim_YANLIS_KIRMIZI_vermez():
 def test_KARSIT_KANIT_muafiyet_kapiyi_BOSALTMIYOR():
     """ "Kırmızıyı sustur" diye muafiyet listesini şişiren yamayı yakalar."""
     assert len(MUAF) == MUAF_SAYISI, f"muafiyet listesi değişmiş: {MUAF}"
-    assert len(PAKETLER) == 5, f"taranan paket kümesi değişmiş: {PAKETLER}"
-    assert all(a.startswith("apps/backend/") for a in PAKETLER), (
-        f"paketler `apps/backend/` altında olmalı (F4 taşındı): {PAKETLER}"
+    assert len(PAKETLER) == 1, f"taranan paket kümesi değişmiş: {PAKETLER}"
+    assert all((a + "/").startswith("backend/server/src/pemf_backend/") for a in PAKETLER), (
+        f"paketler `backend/server/src/pemf_backend/` altında olmalı (F4 taşındı): {PAKETLER}"
     )
 
 
@@ -356,7 +350,9 @@ def test_packaged_resource_path_URUNDE_dogru_cozuyor():
     assert yol.exists(), f"packaged_resource_path VERSION'ı bulamıyor: {yol}"
     assert yol.parent == KOK, f"kök yanlış: {yol.parent}"
     # Kaynak dalı sabit derinlik KULLANMAMALI (F4'te kayar) — kaynağı da ölç.
-    kaynak = (KOK / "apps" / "backend" / "utils" / "path_utils.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "common" / "path_utils.py").read_text(
+        encoding="utf-8"
+    )
     govde = kaynak[kaynak.index("def packaged_resource_path") :]
     govde = govde[: govde.index("\ndef ", 1)]
     assert not re.search(r"__file__[^\n]*parents\[", govde), (

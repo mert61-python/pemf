@@ -7,7 +7,7 @@
  *  - Eşleşmiş telefonda INC-A-69 (2) AYNEN: başlatma uçuştayken basılan Durdur'un yinelemesi gider — canlı görüntü okunamasa da.
  *  - ACİL DURDUR her durumda gerçeğe gider.
  *  - INC-A-74 (1): o istek eşleşme anahtarını taşır ve yanıtsız cihazda 8 sn sonra bırakılır (öteki çağrılar gibi).
- * GERÇEK: apiClient · geçit · tanıtım deposu · performEmergencyStop. SAHTE: sunucu (kimlik kuralı `servers/auth.py` ile aynı; o kural
+ * GERÇEK: apiClient · geçit · tanıtım deposu · performEmergencyStop. SAHTE: sunucu (kimlik kuralı `security/auth.py` ile aynı; o kural
  * `tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py`'de ölçülür).
  */
 jest.mock("@/services/config", () => ({

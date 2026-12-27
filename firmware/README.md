@@ -38,10 +38,10 @@ Bu dosyanın altı **STM32 firmware'ini** anlatır; kanonik kaynak
   (`0xAA 0x55` + duty/phase/freq/duration[7] + `ref_ms` + `unipolar_maskesi` + CRC32), yanıt
   `STM_OK`/`STM_NACK`/`STM_READY`. ⚠️ **ATOMİK SEVK:** 88 → 120 (2026-09-10, 7 bobin) → **121**
   (2026-09-11, kip alanı). Eski firmware yeni paketi CRC'den düşürür → `STM_NACK: CRC` seli ve
-  HİÇBİR bobin çalışmaz. Backend güncellenince kart MUTLAKA yeniden flaşlanır. Backend tarafı: [`../apps/backend/utils/stm32_transport.py`](../apps/backend/utils/README.md) + [`../apps/backend/controllers/hardware_controller.py`](../apps/backend/controllers/README.md).
+  HİÇBİR bobin çalışmaz. Backend güncellenince kart MUTLAKA yeniden flaşlanır. Backend tarafı: [`../backend/server/src/pemf_backend/device/stm32_transport.py`](../backend/server/src/pemf_backend/common/README.md) + [`../backend/server/src/pemf_backend/device/hardware_controller.py`](../backend/server/src/pemf_backend/device/README.md).
 - **ESP bobini (8) — bugün KAPALI** (`PEMF_ESP_ENABLED`; ESP kodu SİLİNMEZ): ESP8266 **slave**
   ([`esp8266_pemf_coil/`](esp8266_pemf_coil/README.md), tek faz — 8266'da GPIO7 flash hattı olduğu için sync
-  KULLANILMAZ). Faz 4 (2026-09-10, 7 bobin): bobin 6-7 STM32'den sürülür (`apps/backend/servers/live_state.py`
+  KULLANILMAZ). Faz 4 (2026-09-10, 7 bobin): bobin 6-7 STM32'den sürülür (`backend/server/src/pemf_backend/device/live_state.py`
   `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}`). ~~**ESP bobinler (6-8):** ESP32-S3 / ESP8266 **slave**, PB1'deki
   master sync-pulse ile senkron. … [`esps3_pemf_coil/`](esps3_pemf_coil/README.md) (6-7, tam-köprü, faz senkron GPIO7'de)~~
   — TARİHÇE; ESP32-S3 kodu korunur.
@@ -122,7 +122,7 @@ bobini kapatır. Sorun ondan *sonra* başlar: auto-stop `g_start_ms`'i 0'lar, ho
 watchdog'u (1500 ms) yüzünden aynı paketi (duty>0) 2 Hz göndermeye **devam etmek zorundadır** →
 bir sonraki paket "kapalıyken açıldı" sayılıp süreyi baştan başlatır. Net sonuç: sınır tedaviyi
 **sonlandırmaz**, süre-dolar/yeniden-başlar döngüsüne sokar. Enerjilemeyi gerçekten sınırlayan tek mekanizma host tarafındaki
-`apps/backend/controllers/hardware_controller.py` → `_coil_deadline`'dır; **silinirse bobin süresiz enerjili
+`backend/server/src/pemf_backend/device/hardware_controller.py` → `_coil_deadline`'dır; **silinirse bobin süresiz enerjili
 kalır.** Regresyon kapısı: `tests/test_stm32_source_parity.py::test_host_tarafi_sure_deadlineI_hala_uygulaniyor`.
 
 Firmware'de düzeltilmedi çünkü keep-alive'ı "yeni tedavi"den ayırmak **sabit boylu** pakete
@@ -203,4 +203,4 @@ düzeltmeden daha risklidir. Bu madde donanım erişimi olan bir oturuma bırak�
 - Protokol-geçerlilik sınırları ve firmware duty klempi **hasta güvenliğidir** — zayıflatma. Backend'de tedavi duty tavanı YOK (Y9, `STM32_DUTY_MAX_RATIO = None`); frekans (STM 1–25000 Hz, ESP ≤1000 Hz) ve faz (0–360°) backend'de TAŞIYICI olarak normalize edilir; duty üst sınırı firmware'dedir (kip tavanı üstü NACK — `DUTY_MAX_BIPOLAR` 0,5 / `DUTY_MAX_UNIPOLAR` 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS`). Testler: [`../tests/`](../tests/README.md) `test_stm32_protocol_limits.py` · `test_hc_protokol_siniri_TASIYICI.py` · `test_klemp_anlatimi_UCLU_AYRIM_D6_04.py`.
 
 ---
-İlgili: [apps/backend/controllers/](../apps/backend/controllers/README.md) · [apps/backend/utils/stm32_*](../apps/backend/utils/README.md) · [tests/](../tests/README.md) · [mimari](../docs/ARCHITECTURE.md)
+İlgili: [backend/server/src/pemf_backend/](../backend/server/src/pemf_backend/device/README.md) · [backend/server/src/pemf_backend/device/stm32_*](../backend/server/src/pemf_backend/device/README.md) · [tests/](../tests/README.md) · [mimari](../docs/ARCHITECTURE.md)

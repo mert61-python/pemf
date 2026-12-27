@@ -32,7 +32,7 @@ import pytest
 from pemf_testkit import kok
 
 _KOK = kok()
-_ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
+_ROUTER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 _PANEL = _KOK / "frontend" / "ui" / "src" / "components" / "domain" / "AiProPanel.tsx"
 
 

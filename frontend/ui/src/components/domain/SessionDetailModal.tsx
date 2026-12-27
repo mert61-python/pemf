@@ -105,7 +105,7 @@ interface SessionInfo {
   odak_amac?: string | null;
   /** KA KP14 (istem 112): durdurmadan sonra seansı operatör kapattıysa "operator" (zincir); yoksa null. */
   kapanis_nedeni?: string | null;
-  /** CH3 · Y152: seansın ölçülen alanı ÷5 düzeltildiyse not (backend `utils/mt_duzeltme.NOT_METNI`); değilse boş. */
+  /** CH3 · Y152: seansın ölçülen alanı ÷5 düzeltildiyse not (backend `database/mt_duzeltme.NOT_METNI`); değilse boş. */
   alan_notu?: string;
   /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin"); eski / Otomatik / AI Pro kaydında null. */
   baslatma_turu?: string | null;

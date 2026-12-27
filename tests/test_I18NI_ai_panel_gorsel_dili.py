@@ -22,7 +22,7 @@ from pemf_testkit import capraz
 np = capraz.paket_yoksa_atla("numpy")
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-from utils.panel_yayin import PANEL_ADLARI, PETRI_PANEL_ADLARI  # noqa: E402
+from pemf_backend.ai.panel_yayin import PANEL_ADLARI, PETRI_PANEL_ADLARI  # noqa: E402
 
 from pemf_testkit.ortak import ai_panel_yayini as tp  # noqa: E402  (aynı dizin: tests/ — yardımcılar tek kaynaktan)
 
@@ -30,7 +30,7 @@ from pemf_testkit.ortak import ai_panel_yayini as tp  # noqa: E402  (aynı dizin
 @pytest.fixture(scope="module")
 def client():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51240))
 
@@ -52,7 +52,7 @@ def _sahte_boru_sinifi(kayit: dict, anahtarlar, sonuc_sinifi):
 
 @pytest.fixture()
 def boru(monkeypatch):
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     kayit: dict = {}
 
@@ -105,7 +105,7 @@ def test_panel_gorseli_istek_dilinde_cizilir(client, boru, uc, adlar, sonuc, ren
 @pytest.mark.parametrize("uc,adlar,sonuc,renkli", UCLAR, ids=[u[0] for u in UCLAR])
 @pytest.mark.parametrize("baslik,beklenen", DILLER, ids=["basliksiz", "tr", "en"])
 def test_GPU_profili_istek_dilini_servise_DEVREDER(client, monkeypatch, uc, adlar, sonuc, renkli, baslik, beklenen):
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     giden: dict = {}
 

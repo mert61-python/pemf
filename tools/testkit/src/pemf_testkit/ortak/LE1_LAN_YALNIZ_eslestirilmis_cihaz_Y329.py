@@ -19,10 +19,11 @@ TUNEL_SOKET = ("127.0.0.1", 52004)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, eslesme
-    from utils import path_utils
-    from utils import secrets_manager as sm
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server
+    from pemf_backend.common import path_utils
+    from pemf_backend.security import eslesme
+    from pemf_backend.security import secrets_manager as sm
 
     monkeypatch.setenv("PEMF_ENABLE_TUNNEL", "1")
     monkeypatch.delenv("PEMF_API_TOKEN", raising=False)

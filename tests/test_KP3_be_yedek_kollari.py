@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · yedek dosyası (`database/yedek_dosyasi.py`) + kurtarma zarfı (`utils/backup_recovery.py`) kapsanmayan kolları — her test
+"""KP-3 C · yedek dosyası (`database/yedek_dosyasi.py`) + kurtarma zarfı (`maintenance/backup_recovery.py`) kapsanmayan kolları — her test
 bir DAVRANIŞ iddiası (ürün kodu DEĞİŞMEDİ):
 
 - Başarısız yedek artığı silinemezse (açık tutamaç) uyarı yazılır, istisna yükselmez.
@@ -24,9 +24,9 @@ import os
 import sqlite3
 
 import pytest
-from database import sqlcipher_util as su
-from database import yedek_dosyasi as yd
-from utils import backup_recovery as br
+from pemf_backend.database import sqlcipher_util as su
+from pemf_backend.database import yedek_dosyasi as yd
+from pemf_backend.maintenance import backup_recovery as br
 
 LOG = logging.getLogger("kp3.yedek")
 
@@ -160,7 +160,7 @@ def test_kurtarma_bos_kod_bos_anahtar_ve_surum(tmp_path):
 
 
 def test_kod_dosyasi_acl_kilitlenemese_de_yazilir(tmp_path, monkeypatch, caplog):
-    from utils import file_acl
+    from pemf_backend.security import file_acl
 
     def _patla(*a, **k):
         raise OSError("icacls yok")

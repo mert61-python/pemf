@@ -74,7 +74,7 @@ def _bilgisayar_adi() -> str:
 
 
 def test_KRITIK_ETKI_ALANI_yerel_grubu_REDDEDILIR_E2_1_4(monkeypatch):
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     sahte = _sahte_advapi(monkeypatch, "CONTOSO", 4)  # SidTypeAlias, başka etki alanı
     sonuc = fa._bu_makinenin_yerel_grubu_mu(_SID)
@@ -85,7 +85,7 @@ def test_KRITIK_ETKI_ALANI_yerel_grubu_REDDEDILIR_E2_1_4(monkeypatch):
 
 
 def test_KARSIT_BU_BILGISAYARIN_yerel_grubu_KABUL_edilir_E2_1_4(monkeypatch):
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     ad = _bilgisayar_adi()
     sahte = _sahte_advapi(monkeypatch, ad.lower(), 4)  # büyük/küçük harf duyarsız karşılaştırma
@@ -97,7 +97,7 @@ def test_KARSIT_BU_BILGISAYARIN_yerel_grubu_KABUL_edilir_E2_1_4(monkeypatch):
 
 @pytest.mark.parametrize("ek", ["\r\n", "\n", " ", "\t"], ids=["CRLF", "LF", "bosluk", "sekme"])
 def test_KRITIK_satir_sonu_ya_da_bosluklu_grup_SID_i_KABUL_edilir_E2_1_4(monkeypatch, ek):
-    from utils import file_acl as fa
+    from pemf_backend.security import file_acl as fa
 
     monkeypatch.setattr(fa, "_bu_makinenin_yerel_grubu_mu", lambda s: s == _SID)
     monkeypatch.setattr(fa, "_grup_uyarisi_verilen", set())

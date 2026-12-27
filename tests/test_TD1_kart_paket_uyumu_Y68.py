@@ -44,8 +44,8 @@ YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=
 
 
 def _karar(satir: str):
-    from utils.stm32_kimlik import banner_ayristir, uyum_denetle
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+    from pemf_backend.device.stm32_kimlik import banner_ayristir, uyum_denetle
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 
     return uyum_denetle(banner_ayristir(satir), STM_PAKET_BOBIN_SAYISI)
 
@@ -62,7 +62,7 @@ def test_KRITIK_saha_banneri_TEK_BASINA_uyumlu_SAYILMAZ():
 
 @pytest.mark.parametrize(("pkt", "beklenen"), [(121, True), (120, False), (88, False)])
 def test_Y68_banner_pkt_BEYANI_kesin_karar(pkt, beklenen):
-    from utils.stm32_kimlik import banner_ayristir
+    from pemf_backend.device.stm32_kimlik import banner_ayristir
 
     satir = YENI_BANNER.replace("pkt=121", f"pkt={pkt}")
     k = banner_ayristir(satir)
@@ -71,7 +71,7 @@ def test_Y68_banner_pkt_BEYANI_kesin_karar(pkt, beklenen):
 
 
 def test_Y68_kimlik_yaniti_ayrisir_ve_surum_ILK_sirada_O13():
-    from utils.stm32_kimlik import firmware_surumu, kimlik_yaniti_ayristir
+    from pemf_backend.device.stm32_kimlik import firmware_surumu, kimlik_yaniti_ayristir
 
     k = kimlik_yaniti_ayristir(YENI_KIMLIK)
     assert k is not None and k.kaynak == "sorgu" and (k.kanal, k.maske, k.protokol, k.paket_boyu) == (7, 0x60, 3, 121)
@@ -85,7 +85,7 @@ def test_Y68_kimlik_yaniti_ayrisir_ve_surum_ILK_sirada_O13():
     ids=["ack", "crc", "range", "tele", "banner"],
 )
 def test_paket_yaniti_siniflandirma_GERCEK_satirlar(satir, beklenen):
-    from utils.stm32_kimlik import paket_yaniti_siniflandir
+    from pemf_backend.device.stm32_kimlik import paket_yaniti_siniflandir
 
     assert paket_yaniti_siniflandir(satir) == beklenen
 
@@ -171,7 +171,7 @@ class _Kart:
     CRC NACK); `yeni` = TD1 firmware'i (STM_ID + STM_OK)."""
 
     def __init__(self, tur: str, banner: str):
-        from utils.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
+        from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
 
         self.tur = tur
         self.port = "COM_TD1"
@@ -203,7 +203,7 @@ class _Kart:
 
 
 def _tasima(kart: _Kart):
-    from utils import stm32_transport as st
+    from pemf_backend.device import stm32_transport as st
 
     class _T(st.Stm32SerialTransport):
         def _select_candidate(self):
@@ -217,7 +217,7 @@ def _tasima(kart: _Kart):
 
 @pytest.fixture
 def hizli(monkeypatch):
-    from utils import stm32_transport as st
+    from pemf_backend.device import stm32_transport as st
 
     monkeypatch.setattr(st, "VCP_SETTLE_TIME_SEC", 0.0)
     monkeypatch.setattr(st, "HANDSHAKE_PASSIVE_LISTEN_SEC", 0.05)
@@ -234,7 +234,7 @@ def test_KRITIK_TD7_el_sikisma_DOGRULAMA_yoklamasi_eski_karti_YAKALAR(hizli):
     assert ozet is not None, "el sıkışmadan sonra doğrulama YOKLAMASI yok (banner'la yetiniliyor)"
     assert ozet["crc_nack"] >= 3 and not ozet["kabul"], ozet
     assert sum(1 for s in satirlar if "STM_NACK: CRC" in s) >= 3, "NACK satırları çekirdeğe (on_line) iletilmedi"
-    from utils.stm32_transport import STM_KIMLIK_SORGUSU
+    from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU
 
     assert kart.yazilan[0] == STM_KIMLIK_SORGUSU, "kimlik sorgusu gönderilmedi"
     assert sure < 3.0, f"doğrulama bağlantıyı {sure:.2f} sn geciktirdi"
@@ -252,7 +252,7 @@ def test_KRITIK_eski_kart_yoklamalari_SIFIR_DUTY_STOP_paketi(hizli):
     """Yoklama paketleri çıkışlara güvenli: tüm duty 0 (STOP). Ö.4-Y8: STOP yalnız artar."""
     import struct
 
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
 
     kart = _Kart("eski", SAHA_BANNER)
     _tasima(kart).open_and_handshake(stop_event=None, on_line=lambda s: None)
@@ -270,7 +270,7 @@ def isci(monkeypatch, hizli):
     import socket as _s
     import types
 
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     monkeypatch.setattr(hcm, "_PORT_CHECK_S", 0.05)
 
@@ -291,7 +291,7 @@ def isci(monkeypatch, hizli):
     calisan = []
 
     def _kos(kart: _Kart):
-        from utils import stm32_transport as st
+        from pemf_backend.device import stm32_transport as st
 
         class _T(st.Stm32SerialTransport):
             def __init__(self, logger, *a, **k):
@@ -359,8 +359,8 @@ def test_KARSIT_yeni_firmwareli_kart_UYUMLU_kimlikle(isci):
 
 
 def test_uyum_olayi_CANLI_DURUMA_ve_WS_e_gider(monkeypatch):
-    from servers import api_server as api
-    from servers import live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state
 
     yayin = []
     monkeypatch.setattr(live_state, "_ws_broadcast_sync", lambda m: yayin.append(m))
@@ -382,7 +382,7 @@ def test_uyum_olayi_CANLI_DURUMA_ve_WS_e_gider(monkeypatch):
 
 
 def test_K1_red_metinleri_SADE_ve_KODLU():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     for metin in (api.STM_RED_MESAJI,):
         assert "FW-PAKET" in metin and "7-ch" not in metin and "CubeIDE" not in metin, metin

@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: AI analiz GEÇMİŞİ — eski düz-metin `ai_diagnoses.jsonl` taşıması
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: AI analiz GEÇMİŞİ — eski düz-metin `ai_diagnoses.jsonl` taşıması
 (geçerli satırlar şifreli tabloya `legacy` işaretiyle girer, bozuk satır atlanır, dosya `.migrated` olur; okunamayan dosya
 taşınmaz ve günlüğe yazılır; kilit beklerken başka iş parçacığı taşıdıysa ikinci kez EKLENMEZ), ad→kimlik taşıması (kilit
 beklerken başka iş parçacığı bitirdiyse hasta defteri okunmaz; adı ya da kimliği boş hasta haritaya girmez), kimlikten hasta adı
@@ -8,7 +8,7 @@ kendi durum kodu + metni; liste yürütücüsü kapalıysa `status: error` + bo�
 `raporOlusmadi`; toplu silme DB'de düşerse 500 `temizlenemedi` + `ai_log.delete_all` / `hata` denetim izi.
 
 Sahte EN ALT katta: tedavi DB'si GERÇEK (`TreatmentHistoryDB`, tmp); arızalar bağlantı (`_get_connection` → OperationalError),
-hasta defteri (`database.patient_database.get_patient_database`), PDF üreticisi (`utils.pdf_report_generator.get_pdf_generator`
+hasta defteri (`pemf_backend.database.patient_database.get_patient_database`), PDF üreticisi (`pemf_backend.reports.pdf_report_generator.get_pdf_generator`
 → OSError ENOSPC), olay döngüsü yürütücüsü (`asyncio.to_thread` → "cannot schedule new futures after shutdown"), kilit (bekleme
 sırasında öteki iş parçacığının işi bitirmesi: `__enter__` kancası).
 """
@@ -29,7 +29,7 @@ CIHAZ = ("127.0.0.1", 50141)
 
 
 def _tr(anahtar, **k):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     return ceviri.t(anahtar, dil="tr", **k)
 
@@ -40,9 +40,9 @@ def _log(caplog):
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "veri"))
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -150,7 +150,7 @@ def test_JSONL_TASIMA_kilit_beklerken_OTEKI_is_parcacigi_tasidiysa_IKINCI_kez_ek
 def test_KIMLIK_TASIMA_kilit_beklerken_OTEKI_bitirdiyse_defter_OKUNMAZ(o, monkeypatch):
     """Süreç bayrağı kapalıyken girildi; kilit beklenirken öteki iş parçacığı taşımayı bitirdi (bayrak açık) → {} döner, hasta
     defteri hiç açılmaz, DB'ye kimlik yazılmaz."""
-    from database import patient_database as pdbm
+    from pemf_backend.database import patient_database as pdbm
 
     acilan: list = []
     monkeypatch.setattr(pdbm, "get_patient_database", lambda *x, **k: acilan.append(1))
@@ -165,7 +165,7 @@ def test_KIMLIK_TASIMA_kilit_beklerken_OTEKI_bitirdiyse_defter_OKUNMAZ(o, monkey
 def test_KIMLIK_TASIMA_adi_ya_da_kimligi_BOS_hasta_haritaya_GIRMEZ(o, monkeypatch):
     """Defter: Mia (u-1), adsız (u-3), kimliksiz Boncuk → yalnız {"mia": "u-1"} DB'ye verilir; Mia'nın eski analizi u-1'e bağlanır,
     Boncuk'unki kimliksiz kalır; taşıma işareti konur."""
-    from database import patient_database as pdbm
+    from pemf_backend.database import patient_database as pdbm
 
     defter = SimpleNamespace(
         get_all_patients=lambda kati=False: [
@@ -189,7 +189,7 @@ def test_KIMLIK_TASIMA_adi_ya_da_kimligi_BOS_hasta_haritaya_GIRMEZ(o, monkeypatc
 
 def test_HASTA_ADI_kimlikten_defter_OKUNAMAZSA_bos_ve_uyari(o, monkeypatch, caplog):
     """Defter `get_patient` DatabaseError → "" (ad uydurulmaz) + uyarı "AI kaydi: hasta adi kimlikten okunamadi"; okunursa kırpılmış ad."""
-    from database import patient_database as pdbm
+    from pemf_backend.database import patient_database as pdbm
 
     def _bozuk(_k):
         raise sqlite3.DatabaseError("file is not a database")
@@ -272,7 +272,7 @@ def test_AI_PDF_uretici_DISK_hatasi_500_rapor_olusmadi(o, monkeypatch, caplog):
     """Kayıt var; PDF üreticisi OSError(ENOSPC) → 500 `ai.hata.raporOlusmadi`, günlükte "ai_analiz_pdf failed"."""
     import errno
 
-    from utils import pdf_report_generator as prg
+    from pemf_backend.reports import pdf_report_generator as prg
 
     rid = o.db.add_ai_analysis(module_id="m", module_label="Deri", patient_name="Mia", result_summary="egzama")
 

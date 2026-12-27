@@ -17,10 +17,10 @@ import pytest
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "gecmis"
     kok.mkdir()
@@ -28,7 +28,7 @@ def o(tmp_path, monkeypatch):
     pdb = PatientDatabase(str(tmp_path / "patients.db"))
     monkeypatch.setattr(api_server, "_get_treatment_db", lambda: d)
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: kok)
-    monkeypatch.setattr("database.patient_database.get_patient_database", lambda: pdb)
+    monkeypatch.setattr("pemf_backend.database.patient_database.get_patient_database", lambda: pdb)
     monkeypatch.setattr(api_server, "_ai_kimlik_tasindi", False)
     c = TestClient(api_server.app, client=("127.0.0.1", 50222))
     return api_server, d, pdb, c

@@ -2,7 +2,7 @@
 """O-B2B2.4 (2-B2 açık madde 10) — Y113 kapısının gerçek-ACL arıza aparatı pytest tmp'sinde OKUNAMAYAN artık BIRAKMAZ.
 
 ÖLÇÜLEN KUSUR (2-B2 temizliği, 2026-10-08): `test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113._Ariza` `acl` kipinde auth DB
-kopyasını ürünün `utils.file_acl.lock_down_file(keep_current_user=False)` yardımcısıyla YALNIZ SYSTEM + Administrators'a
+kopyasını ürünün `pemf_backend.security.file_acl.lock_down_file(keep_current_user=False)` yardımcısıyla YALNIZ SYSTEM + Administrators'a
 kilitliyor, blok çıkışında izni GERİ ALMIYORDU → her tam süit pytest tmp'sinde 3 adet okunamayan `acl\\auth_users.db`
 kalıyordu (PowerShell `Remove-Item` "Access denied"; sahip olarak `icacls /reset` sonrası silinebildi). Süitin mevcut
 temizleyicisi (`conftest._acl_kilitli_duz_metin_yedek_ARTIGI_kalmaz`) yalnız `*.plain.bak*` desenini kapsar.
@@ -75,7 +75,7 @@ def test_KRITIK_Y113_acl_aparati_tmpde_OKUNAMAYAN_dosya_birakmaz(tmp_path):
 @pytest.mark.skipif(os.name != "nt", reason="DACL kilidi Windows'a özgü")
 def test_KARSIT_okunamayan_dosya_olcer_GERCEK_kilidi_gorur(tmp_path):
     """Araç kanıtı: ürünün kilidi uygulanmış bir dosyayı `_okunamayanlar` BULUR; izni geri alınınca bulmaz."""
-    from utils.file_acl import lock_down_file
+    from pemf_backend.security.file_acl import lock_down_file
 
     p = tmp_path / "acl" / "auth_users.db"
     p.parent.mkdir()

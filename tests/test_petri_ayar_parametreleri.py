@@ -127,7 +127,7 @@ def test_KRITIK_RET_MESAJI_ETKIN_esikleri_soyler():
 # == 2) UÇ -> BORU HATTI (asıl kapı) ========================================================
 @pytest.fixture(scope="module")
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51239))
 
@@ -157,7 +157,7 @@ class _SahteSonuc:
 @pytest.fixture()
 def yakala(monkeypatch):
     """Boru hattı sınıfını casusla: uç HANGİ kwargs'la kurdu?"""
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     kayit: dict = {}
 
@@ -272,7 +272,7 @@ def test_KRITIK_MIKROSERVIS_dali_TUM_ayarlari_TASIR(client, monkeypatch):
     Ayarlar `data={...}` içinde taşınmazsa GPU profilinde arayüzdeki her ayar SESSİZCE ölür
     (FastAPI tanımadığı form alanını atar, istemci hata görmez).
     """
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     kayit: dict = {}
 
@@ -296,7 +296,7 @@ def test_KRITIK_MIKROSERVIS_dali_TUM_ayarlari_TASIR(client, monkeypatch):
 
 def test_KRITIK_MIKROSERVIS_dali_ARALIK_DISINI_devretmeden_REDDEDER(client, monkeypatch):
     """Doğrulama devretmeden ÖNCE olmalı; yoksa absürt değer GPU servisine gider."""
-    from servers import ai_router
+    from pemf_backend.api import ai_router
 
     cagrildi = []
 
@@ -322,7 +322,7 @@ def _fonksiyon(yol: Path, ad: str):
 
 
 UCLAR = [
-    (KOK / "apps" / "backend" / "servers" / "ai_router.py", "analyze_em_petri"),
+    (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py", "analyze_em_petri"),
     (KOK / "ai_service" / "app.py", "infer_em_petri"),
 ]
 

@@ -53,7 +53,7 @@ def _csp_yonergeleri(csp: str) -> dict[str, list[str]]:
 
 @pytest.fixture(scope="module")
 def middleware():
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
 
     return api.add_security_headers
 

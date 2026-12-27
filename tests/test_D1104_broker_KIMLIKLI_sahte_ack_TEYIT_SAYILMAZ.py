@@ -6,7 +6,7 @@ istemci `pemf/coil/+/control`'a abone olup E-stop'un `command_id`'sini görüyor
 yayınlıyor → backend'in E-stop ack bekçisi "ESP ONAYLADI" der; gerçek ESP yokken / bobin durmamışken operatörün
 "bobini elle kontrol edin" uyarısı ÇIKMAZ. Ayrıca ack HERHANGİ bir bobin konusundan gelse teyit sayılıyordu.
 
-DÜZELTME: `utils.mqtt_kimlik hazirla` (ESP dönüşünde) broker'a parola + ACL parçası yazar — kurulum yapılandırması onu
+DÜZELTME: `pemf_backend.network.mqtt_kimlik hazirla` (ESP dönüşünde) broker'a parola + ACL parçası yazar — kurulum yapılandırması onu
 SONDA içerir; backend kimliği AYNI adımda (STOP yayınları kimlikli broker'da da geçer); ESP firmware'i aynı adımın
 başlığıyla (`MqttKimlik.h`) kimlikle bağlanır. Backend ack'i komutun BOBİN konusuna bağlar.
 
@@ -39,7 +39,7 @@ _ACK_BEKLEME_SN = 2.8  # ürünün E-stop ack bekçisi 2.0 sn bekler
 
 def _kimlik_modulu():
     try:
-        from utils import mqtt_kimlik
+        from pemf_backend.network import mqtt_kimlik
 
         return mqtt_kimlik
     except ImportError:
@@ -50,7 +50,7 @@ def _kimlik_modulu():
 def _ortam(monkeypatch, tmp_path, *, hazirla: bool = True):
     if ma.ikili() is None:
         capraz.atla(_ESP_YOK)
-    from servers import api_server as api0
+    from pemf_backend.api import api_server as api0
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -105,7 +105,7 @@ def _rol(o, rol: str):
     if not o.kimlik:
         k, p = None, None
     else:
-        from utils import mqtt_kimlik as mk
+        from pemf_backend.network import mqtt_kimlik as mk
 
         k = mk.ESP_KULLANICI if rol == "esp" else mk.BACKEND_KULLANICI
         p = o.kimlik[k]

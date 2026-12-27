@@ -42,9 +42,10 @@ class _Surec:
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from servers import api_server, modul_kayit, modul_yonetici
-    from servers.modul_yonetici import ModulYoneticisi
-    from utils import estop_mandali
+    from pemf_backend.api import api_server
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.modules import modul_kayit, modul_yonetici
+    from pemf_backend.modules.modul_yonetici import ModulYoneticisi
 
     monkeypatch.setattr(modul_kayit, "gorunur_mu", lambda: True)
     monkeypatch.setattr(
@@ -92,7 +93,7 @@ def test_UCUSTAKI_baslatma_arada_STOP_gelince_BAYAT_niyet_reddedilir(ortam, monk
     """HC ile aynı nesil kapısı: istek VARIŞTA damgalanır; işlenirken STOP (nesil artışı) gelirse — mandal kurulmasa da — bobin başlamaz."""
     c, mandal = ortam
     assert c.post("/api/moduller/ornek/sec", json={}).status_code == 200
-    from servers import modul_kayit
+    from pemf_backend.modules import modul_kayit
 
     def _arada_stop():
         mandal.nesil_artir()  # eşzamanlı bir STOP isteğinin etkisi (mandala dokunmaz)

@@ -36,7 +36,7 @@ ESTOP_RED_TR = (
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -54,7 +54,7 @@ def _t(tr, en, d):
 
 @pytest.fixture
 def mandalli():
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     em.sifirla("test-onceki")
     em.mandalla("test_10f")
@@ -89,7 +89,7 @@ def test_mandal_metinleri_TR_sabitle_BAYT_BAYT_AYNI_EN_ingilizce_acil_durdur_ifa
 
 def test_kapi_metni_katalog_COKSE_BILE_bos_donmez_Turkce_sabit(monkeypatch, mandalli):
     """⚠️ Boş dönüş = "engel yok" → mandallı cihazda başlatma AÇILIRDI. Katalog / çeviri çökse bile kapı metni dolu (Türkçe sabit) kalır."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     def coktu(*a, **k):
         raise RuntimeError("katalog yok")
@@ -98,8 +98,8 @@ def test_kapi_metni_katalog_COKSE_BILE_bos_donmez_Turkce_sabit(monkeypatch, mand
     em = mandalli
     assert em.baslatma_engeli() == MANDAL_TR
     assert em.kayip_mesaji() == KAYIP_TR
-    from utils import firmware_yakma_penceresi as fy
-    from utils import stm32_kimlik as sk
+    from pemf_backend.device import firmware_yakma_penceresi as fy
+    from pemf_backend.device import stm32_kimlik as sk
 
     with fy.ac():
         assert fy.baslatma_engeli() == YAKMA_TR
@@ -108,7 +108,7 @@ def test_kapi_metni_katalog_COKSE_BILE_bos_donmez_Turkce_sabit(monkeypatch, mand
 
 
 def test_kapi_karari_dilden_bagimsiz_yalniz_metin_degisir(mandalli):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     em = mandalli
     sonuc = {}
@@ -159,7 +159,8 @@ def test_mandal_yazim_durumu_mesaj_TR_bayt_bayt_mesajlar_iki_dilli(monkeypatch, 
 
 
 def test_mandal_yazim_bildirimi_ekrana_iki_dilli_gider(monkeypatch, mandalli):
-    from servers import api_server, live_state  # noqa: F401 — kanca api_server içe aktarılınca bağlanır
+    from pemf_backend.api import api_server  # noqa: F401 — kanca api_server içe aktarılınca bağlanır
+    from pemf_backend.device import live_state  # noqa: F401 — kanca api_server içe aktarılınca bağlanır
 
     em = mandalli
     giden = []
@@ -178,8 +179,8 @@ def test_mandal_yazim_bildirimi_ekrana_iki_dilli_gider(monkeypatch, mandalli):
 
 
 def test_firmware_yakma_engeli_ve_kart_iletileri(dil):
-    from utils import firmware_yakma_penceresi as fy
-    from utils import stm32_kimlik as sk
+    from pemf_backend.device import firmware_yakma_penceresi as fy
+    from pemf_backend.device import stm32_kimlik as sk
 
     assert fy.baslatma_engeli() == ""  # pencere kapalı
     with fy.ac():
@@ -210,7 +211,8 @@ def test_firmware_yakma_engeli_ve_kart_iletileri(dil):
 
 def test_E_stop_kart_reddi_bildirimi_iki_dilli(monkeypatch):
     """ACİL DURDUR kart reddi: bildirim `message` Türkçe BAYT BAYT + `mesajlar.en`."""
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     giden = []
     monkeypatch.setattr(live_state, "_ws_broadcast_sync", lambda m: giden.append(m))
@@ -227,7 +229,7 @@ def test_E_stop_kart_reddi_bildirimi_iki_dilli(monkeypatch):
 
 
 def test_surus_parametresi_hatasi_istek_dilinde(dil):
-    from controllers.hardware_controller import ParametreGecersiz, surus_parametrelerini_hazirla
+    from pemf_backend.device.hardware_controller import ParametreGecersiz, surus_parametrelerini_hazirla
 
     with pytest.raises(ParametreGecersiz) as e:
         surus_parametrelerini_hazirla(50, 1e45, 0, 1, None)
@@ -241,8 +243,8 @@ def test_surus_parametresi_hatasi_istek_dilinde(dil):
 def test_DB_acilis_nedeni_durum_alani_Turkce_operator_metni_istek_dilinde(dil):
     import types
 
-    from headless_core import db_acilis_metni
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.headless_core import db_acilis_metni
 
     assert db_acilis_metni("goc", "tedavi", "", "tr") == (
         "Tedavi kaydı veritabanı göç bekliyor: at-rest şifreleme göçü tamamlanmadı (dosya kilitli olabilir); dosya korunuyor, karantinaya alınmadı. "
@@ -271,7 +273,7 @@ def test_DB_acilis_nedeni_durum_alani_Turkce_operator_metni_istek_dilinde(dil):
 
 
 def test_panel_adlari_istek_dilinde_sira_ve_bilinmeyen_anahtar_degismez(dil):
-    from utils import panel_yayin
+    from pemf_backend.ai import panel_yayin
 
     panels = {"07_combined": object(), "01_input": object(), "zzz_yeni": object()}
     cikti = panel_yayin.panelleri_yayina_hazirla(panels, lambda img: (b"x", {"image_w": 1, "image_h": 1}))
@@ -284,7 +286,7 @@ def test_panel_adlari_istek_dilinde_sira_ve_bilinmeyen_anahtar_degismez(dil):
 
 
 def test_alan_notu_istek_dilinde(dil):
-    from utils import mt_duzeltme
+    from pemf_backend.database import mt_duzeltme
 
     assert mt_duzeltme.alan_notu_metni() == _t(
         "düzeltildi (÷5, yaklaşık — tezgâhta 4–5× ölçüldü)",

@@ -2,7 +2,7 @@
 /**
  * SEANS DETAYI — KABİN SENSÖRÜ KONUM DİLİMLERİ (Y308, sahip 19-11): konum girişi varsa ölçümler konum DİLİMLERİNE ayrılır — dilim
  * başına konum, süre, ortalama / en yüksek mT ve konumlu dilimde aynı noktada aynı sürüşle ODAK alan modelinin TAHMİNİ + fark %;
- * serbest dilimde tahmin YOK (backend `servers/sensor_konumu.dilimler` — PDF / CSV ile AYNI tablo). Girilmeyi unutulan konum seans
+ * serbest dilimde tahmin YOK (backend `cabin/sensor_konumu.dilimler` — PDF / CSV ile AYNI tablo). Girilmeyi unutulan konum seans
  * bittikten sonra burada girilir / düzeltilir (başlangıç saati seçilerek). Hiç giriş yoksa yalnız "Sensör konumu ekle" düğmesi (kabin
  * sensörü alan ölçtüyse) — ölçüm görünümü bugünküyle BİREBİR. Masaüstü + telefon aynı; ondalık dile göre.
  */

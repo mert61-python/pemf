@@ -25,7 +25,8 @@ def _olay(tur: str, veri: dict):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server, live_state
+    from pemf_backend.api import api_server
+    from pemf_backend.device import live_state
 
     yayinlar: list = []
     bildirimler: list = []

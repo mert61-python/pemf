@@ -10,7 +10,7 @@ gönderiyordu. ESP firmware'i 1000 Hz sınırlı; >1000 komut → 8266 komutu TA
 from __future__ import annotations
 
 import pytest
-from utils.stm32_protocol_limits import (
+from pemf_backend.device.stm32_protocol_limits import (
     ESP_FREQ_MAX_HZ,
     FREQ_MAX_HZ,
     FREQ_MIN_HZ,
@@ -28,7 +28,7 @@ def _esp_kosu_kaydi_SIZMAZ():
     Eskiden seans testi temizlikte `_finish_coil_run(6)` diyordu — faz 4'ten beri bobin 6 STM; başlatılan
     ESP bobininin (8) koşu kaydı süreç geneli `_active_coil_runs`ta kalıp sonraki testlere sızıyordu."""
     yield
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     with api._active_coil_runs_lock:
         sizan = sorted(c for c in api._active_coil_runs if c == ESP_BOBIN)
@@ -83,7 +83,7 @@ def test_KRITIK_esp_ve_stm_normalize_AYRISIR():
 def _seans_baslat_ve_esp_payloadini_yakala(monkeypatch, frequency: float):
     import time as _t
 
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
     from fastapi.testclient import TestClient
 
     yayinlar: list = []
@@ -153,7 +153,7 @@ def test_KARSIT_KANIT_seans_yolu_tipik_frekansa_DOKUNMAZ(monkeypatch):
 
 
 def _esp_ucu_yukunu_yakala(monkeypatch, yol: str, govde: dict) -> dict:
-    import servers.api_server as api
+    import pemf_backend.api.api_server as api
     from fastapi.testclient import TestClient
 
     yayinlar: list = []

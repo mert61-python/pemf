@@ -44,7 +44,7 @@ def _tablo_var(yol) -> bool:
 
 # ── veri / göç ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_ESKI_semali_DB_acilir_tablo_EKLENIR_eski_seanslar_AYNEN(kok):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(kok)
     sid = _seans(d)
@@ -64,7 +64,7 @@ def test_KRITIK_ESKI_semali_DB_acilir_tablo_EKLENIR_eski_seanslar_AYNEN(kok):
 
 
 def test_iki_kez_acilis_IDEMPOTENT_girisler_korunur(kok):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(kok)
     sid = _seans(d)
@@ -77,8 +77,8 @@ def test_iki_kez_acilis_IDEMPOTENT_girisler_korunur(kok):
 
 
 def test_KRITIK_YARIDA_kesilen_gocte_veri_KAYBOLMAZ(kok, monkeypatch):
-    from database import thdb_sema
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import thdb_sema
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(kok)
     sid = _seans(d)
@@ -107,8 +107,8 @@ def test_KRITIK_YARIDA_kesilen_gocte_veri_KAYBOLMAZ(kok, monkeypatch):
 
 
 def test_KRITIK_yeni_DB_yi_ESKI_surum_acarsa_BOZULMAZ_tablo_yok_sayilir(kok, monkeypatch):
-    from database import thdb_sensor_konumu
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import thdb_sensor_konumu
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     d = TreatmentHistoryDB(kok)
     sid = _seans(d)
@@ -183,7 +183,7 @@ def _ornek(ts, mt, kanal="6"):
 
 
 def test_KRITIK_dilimler_SERBEST_ilk_dilim_KONUMLU_tahmin_fark_ve_SERBEST_giris():
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     konumlar = [
         {
@@ -263,7 +263,7 @@ def test_KRITIK_dilimler_SERBEST_ilk_dilim_KONUMLU_tahmin_fark_ve_SERBEST_giris(
 
 
 def test_dilimler_bitis_BILINMIYORSA_son_ornek_ve_uc_durumlar():
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     k = [
         {
@@ -286,7 +286,7 @@ def test_dilimler_bitis_BILINMIYORSA_son_ornek_ve_uc_durumlar():
 
 
 def test_surus_DILIMLE_EN_COK_ortusen_kosu_ve_gecersizler_atlanir():
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     kosular = [
         {"coil_id": 1, "started_epoch": 0.0, "ended_epoch": 50.0, "frequency_hz": 100, "duty_percent": 10, "phase": 0},
@@ -307,7 +307,7 @@ def test_surus_DILIMLE_EN_COK_ortusen_kosu_ve_gecersizler_atlanir():
 
 
 def test_KRITIK_nokta_tahmini_CANLI_ALAN_haritasiyla_AYNI_fizik():
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     from pemf_testkit import canli_alan_aparati as ap
 
@@ -332,8 +332,8 @@ def test_KRITIK_nokta_tahmini_CANLI_ALAN_haritasiyla_AYNI_fizik():
 
 
 def test_kabin_noktasi_DOGRULA_kuraliyla_AYNI_kalibrasyon_yoksa_None(tmp_path, monkeypatch):
-    from servers import kabin_kalibrasyonu
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import kabin_kalibrasyonu
+    from pemf_backend.cabin import sensor_konumu as sk
 
     from ai_hub.cv_ortak import sabit_duzlem as sd
 
@@ -361,7 +361,7 @@ def test_kabin_noktasi_DOGRULA_kuraliyla_AYNI_kalibrasyon_yoksa_None(tmp_path, m
     ],
 )
 def test_dogrula_SINIRLAR(govde, gecerli):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     g = sk.SensorKonumuGovde(**govde)
     if gecerli:
@@ -376,7 +376,7 @@ def test_dogrula_SINIRLAR(govde, gecerli):
 
 # ── uçlar: seans sonrası (geçmiş) ──────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_GIRIS_YOKKEN_detay_ve_CSV_BIREBIR(db, monkeypatch):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     sid = _seans(db)
     govde = h.get_session_full_details(sid, db=db)
@@ -386,8 +386,8 @@ def test_KRITIK_GIRIS_YOKKEN_detay_ve_CSV_BIREBIR(db, monkeypatch):
 
 
 def test_KRITIK_gecmis_EKLE_DUZELT_SIL_detayda_dilimler_CSV_de_ayni_tablo(db, monkeypatch):
-    from servers import history_router as h
-    from servers import sensor_konumu as sk
+    from pemf_backend.api import history_router as h
+    from pemf_backend.cabin import sensor_konumu as sk
 
     monkeypatch.setattr(sk, "kabin_noktasi", lambda s, o, y: [s, o, y])
     monkeypatch.setattr(sk, "nokta_tahmini", lambda P, b: 2.0)
@@ -432,8 +432,8 @@ def test_KRITIK_gecmis_EKLE_DUZELT_SIL_detayda_dilimler_CSV_de_ayni_tablo(db, mo
 )
 def test_gecmis_GECERSIZ_girdi_422_ZAMAN_disi_422(db, govde, kod):
     from fastapi import HTTPException
-    from servers import history_router as h
-    from servers import sensor_konumu as sk
+    from pemf_backend.api import history_router as h
+    from pemf_backend.cabin import sensor_konumu as sk
 
     sid = _seans(db)
     with pytest.raises(HTTPException) as e:
@@ -443,8 +443,8 @@ def test_gecmis_GECERSIZ_girdi_422_ZAMAN_disi_422(db, govde, kod):
 
 def test_gecmis_SEANS_yok_404_KAYIT_yok_404_ve_zaman_VERILMEZSE_baslangic(db):
     from fastapi import HTTPException
-    from servers import history_router as h
-    from servers import sensor_konumu as sk
+    from pemf_backend.api import history_router as h
+    from pemf_backend.cabin import sensor_konumu as sk
 
     for cagri in (
         lambda: h.sensor_konumu_ekle(99999, _istek(), sk.SensorKonumuGovde(serbest=True), db=db),
@@ -461,9 +461,9 @@ def test_gecmis_SEANS_yok_404_KAYIT_yok_404_ve_zaman_VERILMEZSE_baslangic(db):
 
 def test_KRITIK_KIMLIK_kayitli_operatorlu_klinikte_KIMLIKSIZ_428_kayit_YOK(db, monkeypatch):
     from fastapi import HTTPException
-    from servers import auth
-    from servers import history_router as h
-    from servers import sensor_konumu as sk
+    from pemf_backend.api import history_router as h
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "kayitli_operator_var", lambda: True)
     monkeypatch.setattr(auth, "cozumlenmis_operator", lambda request: None)
@@ -474,8 +474,8 @@ def test_KRITIK_KIMLIK_kayitli_operatorlu_klinikte_KIMLIKSIZ_428_kayit_YOK(db, m
 
 
 def test_PDF_konum_tablosu_YALNIZ_giris_varken(db, monkeypatch):
-    from servers import sensor_konumu as sk
-    from utils import pdf_report_generator as prg
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.reports import pdf_report_generator as prg
 
     monkeypatch.setattr(sk, "kabin_noktasi", lambda s, o, y: [s, o, y])
     monkeypatch.setattr(sk, "nokta_tahmini", lambda P, b: 1.5)
@@ -503,8 +503,8 @@ def test_PDF_konum_tablosu_YALNIZ_giris_varken(db, monkeypatch):
 
 
 def test_PDF_GERCEK_uretim_yolunda_konum_tablosu_ve_HATASI_raporu_dusurmez(temp_app_data, tmp_path, monkeypatch):
-    from servers import sensor_konumu as sk
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     monkeypatch.setattr(sk, "kabin_noktasi", lambda s, o, y: None)
     u = PDFReportGenerator(app_data_dir=tmp_path)

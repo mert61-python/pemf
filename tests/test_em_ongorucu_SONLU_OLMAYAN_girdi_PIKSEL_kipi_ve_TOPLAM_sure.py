@@ -104,8 +104,8 @@ def _sinif_yamasi_etkin(ai_pro_hedef):
 
 @pytest.fixture
 def ap_ortam(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -241,7 +241,7 @@ def _sureli_kos(fn, emniyet=8.0):
 @pytest.mark.parametrize("cagri", _CAGRILAR)
 def test_KRITIK_IG529_damla_servis_TOPLAM_sureyi_ASAMAZ(damla_sunucu, monkeypatch, cagri, kip):
     import httpx
-    from servers import ai_client as ac
+    from pemf_backend.ai import ai_client as ac
 
     T = 1.0
     monkeypatch.setattr(ac, "_TIMEOUT", T)
@@ -265,7 +265,7 @@ def test_KRITIK_IG529_damla_servis_TOPLAM_sureyi_ASAMAZ(damla_sunucu, monkeypatc
 @pytest.mark.parametrize("cagri", _CAGRILAR)
 def test_KARSIT_IG529_hizli_servis_SONUC_doner_ve_422_GOVDESI_korunur(damla_sunucu, monkeypatch, cagri):
     import httpx
-    from servers import ai_client as ac
+    from pemf_backend.ai import ai_client as ac
 
     monkeypatch.setattr(ac, "_TIMEOUT", 1.0)
     monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/hizli")
@@ -306,7 +306,7 @@ class _BozulanKedi:
 
 def test_KRITIK_IG515_frame_seans_ORTASINDA_bozulan_model_N_karede_STOP(ap_ortam, monkeypatch):
     """Önceki geçerli doz keep-alive ile SÜRMEZ: model bozulunca hatalı kareler kayıp sayılır, N=3'te STOP."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     o, ap = ap_ortam, ap_ortam.ap
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "predict", _BozulanKedi())
@@ -324,8 +324,8 @@ def test_KRITIK_IG515_frame_seans_ORTASINDA_bozulan_model_N_karede_STOP(ap_ortam
 
 def test_KRITIK_IG515_DONGU_seans_ORTASINDA_bozulan_model_N_turda_STOP(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera): aynı kural döngüde."""
-    from servers import ai_pro_hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router as air
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -443,7 +443,7 @@ def test_KARSIT_IG576_petri_capi_VERILINCE_mm2_hesaplanir_DOZ_YOK_Y369(petri_hat
 
 def test_KRITIK_Y369_AI_Pro_petri_adayi_E_TASIMAZ(petri_hatti):
     """Y369: EM doz modeli silindi → AI Pro aday sözlüğü E alanı taşımaz (eskiden hesaplanmamış E None'du — İG-5.76)."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     _pp, kos, _y = petri_hatti
     _hat, sonuc, _ctx = kos()

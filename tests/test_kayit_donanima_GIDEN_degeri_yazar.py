@@ -127,6 +127,6 @@ def test_KRITIK_sonlu_olmayan_float_422_ve_WS_bozulmaz(ortam, uc, deger):
     assert r.status_code == 422, f"{uc}: {deger} {r.status_code} dondu (422 beklenir): {r.text[:200]}"
     if uc != "parametre_guncelle":
         assert len(hc.core._hw_send_queue.paketler) == paket_once, f"{uc}: sonlu olmayan girdide paket gitti"
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     json.dumps(live_state._build_ws_snapshot(), allow_nan=False)  # NaN/inf WS anlık görüntüsüne SIZMADI

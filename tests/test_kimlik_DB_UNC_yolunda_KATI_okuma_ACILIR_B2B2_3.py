@@ -45,8 +45,9 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens, patient_router
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -76,7 +77,7 @@ def _onekli(p: Path) -> Path:
 
 def _onekli_kopya(o, m, ad="onekli"):
     """Tekilin auth DB'sinin kopyası; tekil `db_path` `\\\\?\\` önekli GERÇEK yola bağlanır. Dönen: öneksiz kopya yolu."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     adb = get_auth_db()
     d = o.tmp / ad
@@ -92,14 +93,16 @@ def _onekli_kopya(o, m, ad="onekli"):
 
 
 def _auth_hatalari(caplog):
-    return [r.getMessage() for r in caplog.records if r.name == "servers.auth" and r.levelno >= logging.ERROR]
+    return [
+        r.getMessage() for r in caplog.records if r.name == "pemf_backend.security.auth" and r.levelno >= logging.ERROR
+    ]
 
 
 def test_KRITIK_KURAL2_operatorsuz_klinik_ONEKLI_yolda_KILITLENMEZ(o, monkeypatch, caplog):
     """Operatörsüz klinik (Kural 2): değerlendirme beyanla 200, hasta silme 200; arıza iletisi ve ERROR günlüğü YOK."""
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")
     pid = o.hdb.add_patient({"name": "Tekir", "species": "Kedi", "operator_email": TEK})
-    caplog.set_level(logging.WARNING, logger="servers.auth")
+    caplog.set_level(logging.WARNING, logger="pemf_backend.security.auth")
     with monkeypatch.context() as m:
         _onekli_kopya(o, m)
         r_op = o.yerel.get("/api/operators")
@@ -120,7 +123,7 @@ def test_KRITIK_kayitli_klinik_ONEKLI_yolda_kimlik_karari_DOGRU(o, monkeypatch, 
     assert r.status_code == 200, r.text[:200]
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")
     aid2 = o.db.add_ai_analysis(module_id="m2", patient_name="P2", result_summary="ozet2")
-    caplog.set_level(logging.WARNING, logger="servers.auth")
+    caplog.set_level(logging.WARNING, logger="pemf_backend.security.auth")
     with monkeypatch.context() as m:
         _onekli_kopya(o, m)
         jeton = (
@@ -152,7 +155,7 @@ def test_KRITIK_kayitli_klinik_ONEKLI_yolda_kimlik_karari_DOGRU(o, monkeypatch, 
 
 def test_KARSIT_ONEKLI_yolda_DOSYA_YOKSA_fail_closed_ve_dosya_YARATILMAZ(o, monkeypatch):
     """`\\\\` dalında da dosya yoksa kimlik kararı FAIL-CLOSED (Y113 iletisi) ve katı okuma boş DB YARATMAZ (Kural 2'ye dönmez)."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")
     hedef = o.tmp / "yok_dizin_degil" / "auth_users.db"
@@ -168,7 +171,7 @@ def test_KARSIT_ONEKLI_yolda_DOSYA_YOKSA_fail_closed_ve_dosya_YARATILMAZ(o, monk
 
 def test_KARSIT_ONEKLI_yolda_KILITLIYKEN_kati_okuma_KISA_surede_duser_ACIL_DURDUR_calisir(o, monkeypatch):
     """B2B2-1 sınırı `\\\\` dalında da: kilitli DB'de katı okuma kısa sürede düşer (döngü donmaz), ACİL DURDUR ve STOP 200."""
-    from database.auth_db import get_auth_db
+    from pemf_backend.security.auth_db import get_auth_db
 
     with monkeypatch.context() as m:
         kopya = _onekli_kopya(o, m, "onekli_kilit")

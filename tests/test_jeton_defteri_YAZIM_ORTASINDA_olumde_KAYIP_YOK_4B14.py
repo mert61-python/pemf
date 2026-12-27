@@ -6,7 +6,7 @@
 arka plandaki DAEMON iş parçacığına taşıdı (süreç kapanışında yarıda öldürülür; NSIS `taskkill /F` da aynı). Yarım kalan defter
 `_defteri_oku`'da `except Exception: return []` ile SESSİZCE boş sayılır → `bekleyen` 0, çevrimdışı tavan sıfırlanır, bir sonraki
 yazım bozuk dosyanın ÜZERİNE yalnız yeni kaydı yazar → uzlaşmamış tüm tüketim KALICI kaybolur (bedava analiz; Y24 geriye dönük düşüm
-olmaz). Ölçüm: GERÇEK `servers.jeton` alt süreçte; defter dizinindeki bir dosya nesnesine ilk `write` çağrısında (bayt yazılmadan
+olmaz). Ölçüm: GERÇEK `pemf_backend.security.jeton` alt süreçte; defter dizinindeki bir dosya nesnesine ilk `write` çağrısında (bayt yazılmadan
 önce) süreç `os._exit(9)` ile ölür (profil kancası — deterministik; yarış penceresine bağlı DEĞİL).
 Ek kol: ürünün bu yollarda bıraktığı HER artık dosya (geçici / karantina) KVKK tam temizlik izinde (`backend/server/scripts/pemf_footprint.ps1`)
 defterle AYNI konumlarda ve AYNI kuralla bulunmalı (aksi hâlde "cihazı kaldırdım" diyen klinikte cihaz kimliği kalır)."""
@@ -33,7 +33,7 @@ _COCUK = textwrap.dedent(
     import os, sys
     sys.path.insert(0, sys.argv[1])
     os.environ["PEMF_DATA_DIR"] = sys.argv[2]
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
     y = j._defter_yoneticisi(sahip="s")
     N = int(sys.argv[3])
     y._defteri_yaz([{"istek_id": f"i{n}", "miktar": 1, "tur": "analiz", "detay": "goruntu", "cihaz_id": None, "sahip": "s"} for n in range(N)])
@@ -60,7 +60,7 @@ def _jeton(tmp_path, monkeypatch):
     veri = tmp_path / "veri"  # conftest tmp_path'e kendi yalıtım dizinlerini koyar — defter kökü AYRI
     veri.mkdir(exist_ok=True)
     monkeypatch.setenv("PEMF_DATA_DIR", str(veri))
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     return j
 
@@ -68,7 +68,7 @@ def _jeton(tmp_path, monkeypatch):
 def _cokme(veri: Path) -> subprocess.CompletedProcess:
     veri.mkdir(parents=True, exist_ok=True)
     return subprocess.run(
-        [sys.executable, "-c", _COCUK, str(KOK / "apps" / "backend"), str(veri), str(N)],
+        [sys.executable, "-c", _COCUK, str(KOK / "backend" / "server" / "src"), str(veri), str(N)],
         capture_output=True, text=True, timeout=300,
     )  # fmt: skip
 

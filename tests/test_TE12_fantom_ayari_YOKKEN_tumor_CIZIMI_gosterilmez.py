@@ -38,7 +38,7 @@ def _tumorler(n=9):
 
 
 def _saglayici(warnings):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     class _Hat:
         def process_image(self, frame, **k):
@@ -77,8 +77,8 @@ def _saglayici(warnings):
 
 
 def test_KRITIK_fantom_AYARI_YOKKEN_cizim_ve_hedef_halkalari_GOSTERILMEZ_surulmez_neden_kapi_metni(monkeypatch):
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     s = _saglayici([AYARSIZ])
     r = s.localize(KARE, 0)

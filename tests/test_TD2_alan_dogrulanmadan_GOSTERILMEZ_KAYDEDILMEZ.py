@@ -28,7 +28,7 @@ SENS_TUTTU = "-> STM_SENS: C=6 I2C2 sicaklik=0x00 alan=0x18 kazanc=0 res=0 ayar=
 
 @pytest.fixture
 def cekirdek():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("test-td2")
@@ -65,8 +65,8 @@ def test_KRITIK_STM_SENS_ayar_DOGRULANAMADI_olay_uretir(cekirdek):
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin, bildirim, kayit, seans = [], [], [], []
     monkeypatch.setattr(a, "_ws_broadcast_sync", lambda m: yayin.append(m))

@@ -133,7 +133,7 @@ Teal marka (`oklch(66% 0.13 184)`), koyu navy zemin, **Inter**, radius `.625rem`
 ## Kullanım sayacı (2026-08-13; eskiden indirme sayacı)
 
 İndir (`/download`) sayfasındaki sayaç (`DownloadStats.tsx`) Supabase `usage_counts()` RPC'sinden
-beslenir (`src/lib/usageStats.ts`; SQL: [`supabase_kullanim_sayaci.sql`](../../apps/backend/database/supabase_kullanim_sayaci.sql)).
+beslenir (`src/lib/usageStats.ts`; SQL: [`supabase_kullanim_sayaci.sql`](../../backend/server/src/pemf_backend/database/supabase_kullanim_sayaci.sql)).
 Gösterilen iki sayı: e-postası doğrulanmış hesap ("Kayıtlı kullanıcı") ve son 30 günde bağlanan cihaz
 ("Aktif cihaz (30 gün)"). İkisi farklı şeyi ölçer, toplanmaz; kurulu cihaz TOPLAMI bilerek gösterilmez
 (yeniden kurulum yeni cihaz kimliği üretir, toplam şişer).

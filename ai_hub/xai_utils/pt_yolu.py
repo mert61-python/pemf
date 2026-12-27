@@ -2,12 +2,12 @@
 # Author: mertaygn, cglrgrkn
 """pt_yolu — gradient-XAI PT ikizlerinin TEK yol çözücüsü (2026-08-26, cu128 smoke dersi).
 
-ÖLÇÜLDÜ: ai_service imajı minimaldir — apps/backend/utils/model_downloader imaja KOPYALANMAZ
+ÖLÇÜLDÜ: ai_service imajı minimaldir — backend/server/src/pemf_backend/ai/model_downloader imaja KOPYALANMAZ
 (Dockerfile.ai yalnız 3 kapı modülünü alır). XAI fonksiyonları PT'yi doğrudan
-download_model_sync ile çözünce imajda 'No module named utils.model_downloader' ile
+download_model_sync ile çözünce imajda 'No module named pemf_backend.ai.model_downloader' ile
 zarif düşüşe takılıyordu. Çözüm sırası:
   1) PEMF_AI_MODELS_DIR (ai_service /models mount'u) altında göreli yol,
-  2) utils.model_downloader.download_model_sync (klinik tek-EXE / geliştirme —
+  2) pemf_backend.ai.model_downloader.download_model_sync (klinik tek-EXE / geliştirme —
      EXE bundle / ProgramData / assets/models YEREL araması),
   3) açık FileNotFoundError (sessiz yanlış-yol yok).
 """
@@ -25,7 +25,7 @@ def pt_coz(rel_yol: str) -> str:
     tutmazsa `ModelButunlukHatasi`, başka köke DÜŞÜLMEZ; kesik kopyada sonraki kök). Eskiden aday VARSA özetlenmeden dönüyordu: launcher
     bu değişkeni her zaman verdiği için XAI ikizleri ve CPN (`weights_only=False`) başka sürüm / kurcalanmış dosyayla yükleniyordu."""
     try:
-        from utils.model_downloader import download_model_sync
+        from pemf_backend.ai.model_downloader import download_model_sync
     except ImportError:
         download_model_sync = None  # imaj profili: utils yok — yalnız mount (eski davranış)
     if download_model_sync is not None:

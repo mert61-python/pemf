@@ -63,7 +63,7 @@ def test_KRITIK_kurtarma_GPIO_kipinden_ONCE_mandali_HIGH_yazar():
 
 def test_KRITIK_protokol_ve_paket_AYNI_surum_ARTTI():
 
-    from utils.stm32_transport import STM_PAKET_BOYU
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOYU
 
     import tools.dev.stm32_simulator as sim
 

@@ -8,7 +8,7 @@
 · Ürün kodu 127.0.0.1:1883'e bağlanır (sabit). `yonlendir` YALNIZ 127.0.0.1:1883'ü test portuna çevirir: paho
   `Client.connect/connect_async` ve `socket.create_connection` (`_mqtt_publish`'in erişim yoklaması) — ürün kodu
   değişmeden; yönlendirilmeyen bir yol olursa koşucunun gözcüsü 1883'ü zaten reddeder (sahibin broker'ına sızmaz).
-· İkili: Windows'ta depodaki `bin/mosquitto/mosquitto.exe` (2.0.18); Linux/mac'te sistem `mosquitto` (yoksa çağıran
+· İkili: Windows'ta depodaki `backend/server/bin/mosquitto/mosquitto.exe` (2.0.18); Linux/mac'te sistem `mosquitto` (yoksa çağıran
   SKIP eder — Windows CI aynı kapıyı paketteki ikiliyle koşar).
 """
 
@@ -30,7 +30,7 @@ _KURULUM = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 
 def ikili() -> Path | None:
     if sys.platform == "win32":
-        p = KOK / "bin" / "mosquitto" / "mosquitto.exe"
+        p = KOK / "backend" / "server" / "bin" / "mosquitto" / "mosquitto.exe"
         return p if p.is_file() else None
     bulunan = shutil.which("mosquitto") or next(
         (

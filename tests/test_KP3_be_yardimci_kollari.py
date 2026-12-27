@@ -12,11 +12,11 @@
 - `seans_durum`: tanınmayan "Ad N" AI Pro hedefi AYNEN gösterilir.
 - `db_hatalari`: sqlcipher bağlayıcısı YOKKEN (düz-metin kurulum) hata sınıfları yalnız sqlite3'tür.
 - `gizli_surec`: Windows dışı → bayrak 0; `baslat(ayrik=True)` konsolsuz + AYRIK bayraklarla Popen'a gider, çağıranın bayrağı ezilmez.
-- `panel_yayin`: `utils.ceviri` olmayan GPU imajında panel adı ham anahtardır; `None` panel kodlayıcıya HİÇ verilmez.
+- `panel_yayin`: `pemf_backend.common.ceviri` olmayan GPU imajında panel adı ham anahtardır; `None` panel kodlayıcıya HİÇ verilmez.
 - `runtime_guards`: dondurulmuş derlemede ultralytics gereksinim denetimi KAPATILIR; kapı yarım kapalıysa "etkin değil" der.
 - `path_utils.resource_path`: kaynak kökte yoksa `pemf_gui/` altındaki yedeğe düşer.
 
-Sahte EN ALT katta: saat (`time` modül özniteliği), `subprocess` (modül özniteliği), istek başlıkları, logger, `utils.ceviri` içe aktarımı.
+Sahte EN ALT katta: saat (`time` modül özniteliği), `subprocess` (modül özniteliği), istek başlıkları, logger, `pemf_backend.common.ceviri` içe aktarımı.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ KOK = kok()
 
 # ── simple_signal ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_sinyal_cagrilamaz_reddedilir_ve_disconnect_kollari(caplog):
-    from utils.simple_signal import SimpleSignal
+    from pemf_backend.common.simple_signal import SimpleSignal
 
     s = SimpleSignal()
     with pytest.raises(TypeError):
@@ -56,7 +56,7 @@ def test_sinyal_cagrilamaz_reddedilir_ve_disconnect_kollari(caplog):
     s.connect(bozuk)
     s.connect(a)
     s.connect(b)
-    with caplog.at_level(logging.ERROR, logger="utils.simple_signal"):
+    with caplog.at_level(logging.ERROR, logger="pemf_backend.common.simple_signal"):
         s.emit(1)
     assert gelen == [("a", 1), ("b", 1)], "bozuk dinleyici sonrakileri durdurdu"
     assert any("Signal callback failed" in r.getMessage() for r in caplog.records)
@@ -71,7 +71,7 @@ def test_sinyal_cagrilamaz_reddedilir_ve_disconnect_kollari(caplog):
 
 # ── session_state ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_seans_durumu_kopya_doner_ve_aktiflik_okunur(monkeypatch):
-    from servers import session_state as ss
+    from pemf_backend.session import session_state as ss
 
     monkeypatch.setitem(ss._active_session, "is_active", True)
     monkeypatch.setitem(ss._active_session, "patient", "Pamuk")
@@ -87,7 +87,7 @@ def test_seans_durumu_kopya_doner_ve_aktiflik_okunur(monkeypatch):
 
 # ── operator_tokens ───────────────────────────────────────────────────────────────────────────────────────────────────
 def test_operator_jetonu_bos_eposta_ve_suresi_dolan_budanir(monkeypatch):
-    from servers import operator_tokens as ot
+    from pemf_backend.security import operator_tokens as ot
 
     saat = [1_000_000.0]
     monkeypatch.setattr(ot, "time", types.SimpleNamespace(time=lambda: saat[0]))
@@ -106,7 +106,7 @@ def test_operator_jetonu_bos_eposta_ve_suresi_dolan_budanir(monkeypatch):
 
 # ── ai_approval ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_ai_onayi_eski_oneriler_budanir_tuketilmemis_geri_verilmez(monkeypatch):
-    from servers import ai_approval as aa
+    from pemf_backend.ai import ai_approval as aa
 
     saat = [5_000_000.0]
     monkeypatch.setattr(aa, "time", types.SimpleNamespace(time=lambda: saat[0]))
@@ -125,7 +125,7 @@ def test_ai_onayi_eski_oneriler_budanir_tuketilmemis_geri_verilmez(monkeypatch):
 
 # ── ai_kapi_metni ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_kapi_metni_bilinmeyen_modalite_ve_sozluk_olmayan_girdi_aynen():
-    from servers import ai_kapi_metni as km
+    from pemf_backend.ai import ai_kapi_metni as km
 
     assert km.modalite_adi("hiperspektral") == "hiperspektral"
     assert km.termal_dogrulama_cevir(None) is None
@@ -134,7 +134,7 @@ def test_kapi_metni_bilinmeyen_modalite_ve_sozluk_olmayan_girdi_aynen():
 
 # ── dongu_guvenligi ───────────────────────────────────────────────────────────────────────────────────────────────────
 def test_dongu_hatasi_logging_coktugunde_bozuk_bicim_ham_basilir(capfd):
-    from utils.dongu_guvenligi import dongu_hatasini_bildir
+    from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
 
     class _CokenLogger:
         def log(self, *a, **k):
@@ -152,7 +152,7 @@ def test_dongu_hatasi_logging_coktugunde_bozuk_bicim_ham_basilir(capfd):
 
 # ── profil ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_basliklari_okunamayan_istek_profilsiz_sayilir():
-    from utils.profil import istek_profili
+    from pemf_backend.database.profil import istek_profili
 
     class _BozukIstek:
         @property
@@ -164,17 +164,19 @@ def test_basliklari_okunamayan_istek_profilsiz_sayilir():
 
 # ── seans_durum ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_taninmayan_numarali_ai_pro_hedefi_aynen_gosterilir():
-    from utils.seans_durum import AI_PRO_ONEK, mod_etiketi
+    from pemf_backend.session.seans_durum import AI_PRO_ONEK, mod_etiketi
 
     assert mod_etiketi(f"{AI_PRO_ONEK}YeniModel · Bilinmeyen 3") == f"{AI_PRO_ONEK}YeniModel · Bilinmeyen 3"
 
 
 # ── db_hatalari ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_sqlcipher_yokken_db_hata_siniflari_yalniz_sqlite3(monkeypatch):
-    from database import sqlcipher_util
+    from pemf_backend.database import sqlcipher_util
 
     monkeypatch.setattr(sqlcipher_util, "import_sqlcipher", lambda: None)
-    spec = importlib.util.spec_from_file_location("kp3_db_hatalari_kopya", KOK / "apps/backend/database/db_hatalari.py")
+    spec = importlib.util.spec_from_file_location(
+        "kp3_db_hatalari_kopya", KOK / "backend/server/src/pemf_backend/database/db_hatalari.py"
+    )
     kopya = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(kopya)  # sys.modules'a KAYDEDİLMEZ — ürünün modülü etkilenmez
     assert kopya._DB_OPERATIONAL is sqlite3.OperationalError
@@ -186,7 +188,7 @@ def test_sqlcipher_yokken_db_hata_siniflari_yalniz_sqlite3(monkeypatch):
 
 # ── gizli_surec ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_gizli_surec_windows_disi_bayraksiz_ve_ayrik_baslatma(monkeypatch):
-    from utils import gizli_surec as gs
+    from pemf_backend.common import gizli_surec as gs
 
     cagri: list = []
     monkeypatch.setattr(
@@ -208,11 +210,11 @@ def test_gizli_surec_windows_disi_bayraksiz_ve_ayrik_baslatma(monkeypatch):
 
 # ── panel_yayin ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_ceviri_olmayan_gpu_imajinda_panel_adi_ham_anahtar_ve_bos_panel_kodlanmaz(monkeypatch):
-    import utils as utils_paketi
-    from utils import panel_yayin as py_
+    import pemf_backend.common as utils_paketi
+    from pemf_backend.ai import panel_yayin as py_
 
     monkeypatch.delattr(utils_paketi, "ceviri", raising=False)
-    monkeypatch.setitem(sys.modules, "utils.ceviri", None)
+    monkeypatch.setitem(sys.modules, "pemf_backend.common.ceviri", None)
     kodlanan: list = []
 
     def kodlayici(img):
@@ -228,7 +230,7 @@ def test_ceviri_olmayan_gpu_imajinda_panel_adi_ham_anahtar_ve_bos_panel_kodlanma
 
 # ── runtime_guards ────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_dondurulmus_derlemede_gereksinim_denetimi_kapanir_yarim_kapi_etkin_degil(monkeypatch):
-    from utils import runtime_guards as rg
+    from pemf_backend.common import runtime_guards as rg
 
     monkeypatch.setenv("YOLO_AUTOINSTALL", "true")
     monkeypatch.setenv("ULTRALYTICS_SKIP_REQUIREMENTS_CHECKS", "0")
@@ -245,7 +247,7 @@ def test_dondurulmus_derlemede_gereksinim_denetimi_kapanir_yarim_kapi_etkin_degi
 
 # ── path_utils.resource_path ──────────────────────────────────────────────────────────────────────────────────────────
 def test_kaynak_kokte_yoksa_pemf_gui_yedegine_duser(monkeypatch, tmp_path):
-    from utils.path_utils import resource_path
+    from pemf_backend.common.path_utils import resource_path
 
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
     yedek = tmp_path / "pemf_gui" / "gorsel" / "icons" / "kalp.ico"

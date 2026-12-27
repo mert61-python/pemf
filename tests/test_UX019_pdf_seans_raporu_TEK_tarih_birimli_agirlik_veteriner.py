@@ -70,13 +70,13 @@ def test_KRITIK_UX019_agirlik_BIRIMLI_ve_dil_ondaligi(o, dil, beklenen):
 
 
 def test_KRITIK_UX019_veteriner_SIRASI_operator_sonra_hasta_kaydi(o):
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     g = PDFReportGenerator.__new__(PDFReportGenerator)
     v = E["tr"]["veteriner"]
 
     def _vet(session, parameters, hasta):
-        from utils import ceviri
+        from pemf_backend.common import ceviri
 
         jeton = ceviri.istek_dili_var.set("tr")
         try:
@@ -102,7 +102,7 @@ def test_KRITIK_UX019_tek_seans_TEK_sayfa(o):
 
 
 def test_KARSIT_UX019_tek_seansta_da_istatistik_KALIR(o):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     _yol, story = _rapor(o, [_seans(o)], "tr")
     basliklar = [x.text for x in story if type(x).__name__ == "Paragraph"]
@@ -111,8 +111,8 @@ def test_KARSIT_UX019_tek_seansta_da_istatistik_KALIR(o):
 
 def test_UX019_UX077_yardimcilar_cozulemeyen_degeri_AYNEN_birakir():
     """Uydurma yok: çözülemeyen tarih / ağırlık olduğu gibi kalır; boş ağırlık boş kalır (satır "Belirtilmemiş"e düşer)."""
-    from utils import ceviri
-    from utils.pdf_report_generator import _agirlik_metni, _tarih_metni
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports.pdf_report_generator import _agirlik_metni, _tarih_metni
 
     jeton = ceviri.istek_dili_var.set("tr")
     try:

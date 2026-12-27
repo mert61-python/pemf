@@ -82,7 +82,7 @@ def _esp_bobinleri() -> set:
     Kaynak dosyadan REGEX ile okunur; import edilmez (backend bagimliliklarini
     e2e surecine tasimamak icin).
     """
-    p = GUII / "apps" / "backend" / "servers" / "live_state.py"
+    p = GUII / "backend" / "server" / "src" / "pemf_backend" / "device" / "live_state.py"
     m = re.search(r"ESP_COIL_IDS\s*=\s*\{([^}]*)\}", p.read_text(encoding="utf-8", errors="replace"))
     if not m:
         raise SystemExit(f"HATA: ESP_COIL_IDS {p} icinde bulunamadi — topoloji cipasi koptu")
@@ -142,10 +142,10 @@ def main():
         "import sys, runpy; "
         f"sys.path.insert(0, r'{GUII}'); "
         # ⚠️ F4 tasimasi: runpy.run_path betigin dizinini sys.path'e EKLEMEZ.
-        #    backend_service.py ilk satirlarinda `from utils.path_utils import` yapiyor
-        #    ve `utils` artik apps/backend altinda -> bu kok OLMADAN ModuleNotFoundError.
-        f"sys.path.insert(0, r'{GUII / 'apps' / 'backend'}'); "
-        f"runpy.run_path(r'{GUII / 'apps' / 'backend' / 'backend_service.py'}', run_name='__main__')"
+        #    backend_service.py ilk satirlarinda `from pemf_backend.common.path_utils import` yapiyor
+        #    ve `utils` artik backend/server/src/pemf_backend altinda -> bu kok OLMADAN ModuleNotFoundError.
+        f"sys.path.insert(0, r'{GUII / 'backend' / 'server' / 'src'}'); "
+        f"runpy.run_path(r'{GUII / 'backend' / 'server' / 'src' / 'pemf_backend' / 'backend_service.py'}', run_name='__main__')"
     )
     proc = subprocess.Popen(
         [str(PY), "-c", boot, "--host", "127.0.0.1", "--port", str(PORT)],

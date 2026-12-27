@@ -21,8 +21,8 @@ OKUNAMADI_TR = "CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. s�
 
 @pytest.fixture()
 def gpu(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     devir = {"yanit": None, "cagri": 0}
 

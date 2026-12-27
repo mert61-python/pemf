@@ -35,7 +35,7 @@ from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 YER_TUTUCU = "[okunamayan kayıt]"
 HASTALAR = [
     {"name": "Pamuk", "owner": "Ayşe Yılmaz", "species": "Kedi"},
@@ -79,9 +79,9 @@ def _cocuk(tmp_path: Path, ad: str, govde: str, at_rest: str, makine: bool) -> d
         f"sys.path.insert(0, {str(TESTKIT_YOLU)!r})\n"
         "from pemf_testkit import alt_surec_ag_bekcisi as _ag\n"
         f"sys.path.remove({str(TESTKIT_YOLU)!r})\n"
-        f"sys.path[:0] = [{str(KOK)!r}, {str(BACKEND)!r}]\n"
-        "from database.patient_database import get_patient_database\n"
-        "from utils.path_utils import get_app_data_directory\n"
+        f"sys.path[:0] = [{str(KOK)!r}, {str(BACKEND.parent)!r}]\n"
+        "from pemf_backend.database.patient_database import get_patient_database\n"
+        "from pemf_backend.common.path_utils import get_app_data_directory\n"
         "out = {}\n"
         "pdb = get_patient_database()\n"
         "out['kok'] = str(get_app_data_directory())\n"
@@ -164,7 +164,7 @@ def test_KRITIK_D3I_O1_eski_kokten_gocen_hasta_ADI_OKUNUR_arama_BULUR_kaynak_DEG
 
 @pytest.fixture
 def kokler(tmp_path, monkeypatch):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     eski_appdata = tmp_path / "kullanici" / "AppData" / "Roaming"
     eski = eski_appdata / "PEMF_GUI"
@@ -215,7 +215,7 @@ def test_KRITIK_D3I_O1_yalniz_IKI_at_rest_anahtari_tasinir_cihaz_kimligi_TASINMA
     """Gerçek DPAPI (LOCAL_MACHINE) ile sarılı TEST anahtarları: ham değerler OLDUĞU GİBİ taşınır, hasta DB'si kopyalanır;
     cihaz kimliği / eşleştirme / bulut sırrı / kurtarma kodu / operatör sırları TAŞINMAZ."""
     from cryptography.fernet import Fernet
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     pu, eski, yeni = kokler
     kaynak = {
@@ -247,7 +247,7 @@ def test_KRITIK_D3I_O1_bu_makinede_COZULEMEYEN_alan_anahtari_TASINMAZ_hasta_DBsi
     """Çözülemeyen blob hedefe yazılırsa `get_secret` fail-closed → hasta DB'si hiç açılmaz; yazılmazsa hedef YENİ anahtar üretir →
     kopya okunamaz. İkisi de olmamalı: anahtar TAŞINMAZ, `patients.db` KOPYALANMAZ (eski kökte okunur kalır), öteki DB'ler taşınır.
     MUTASYON: alan anahtarında çözülebilirlik kapısı atlanır → KIRMIZI."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     pu, eski, yeni = kokler
     cozulemez = sm._DPAPI_PREFIX + base64.b64encode(b"baska-makinenin-alan-blobu" * 4).decode("ascii")
@@ -270,8 +270,8 @@ def test_KRITIK_D3I_O1_bu_makinede_COZULEMEYEN_alan_anahtari_TASINMAZ_hasta_DBsi
 def test_KRITIK_D3I_O1_goc_yolu_SIR_KATMANINA_donmez_ozyineleme_yok(kokler, monkeypatch):
     """1.9.9/1.9.10 BSOD dersi: alan anahtarı göçü de saf JSON + `_dec` — `get_secret` / `get_sqlcipher_key` /
     `get_app_data_directory` ÇAĞRILMAZ. Kaynakta `sqlcipher_key` YOK (A-11 öncesi at-rest kapalı) — alan anahtarı yine taşınır."""
-    import database.sqlcipher_util as su
-    from utils import secrets_manager as sm
+    import pemf_backend.database.sqlcipher_util as su
+    from pemf_backend.security import secrets_manager as sm
 
     pu, eski, yeni = kokler
 

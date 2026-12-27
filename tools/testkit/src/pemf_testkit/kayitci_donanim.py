@@ -49,8 +49,8 @@ def gercek_hc(stm_cevrimici: bool = True):
     """Blok boyunca GERÇEK bir `HardwareController` verir (keep-alive durdurulmuş: paketler yalnız
     test edilen çağrılardan gelir). `hc.stop_all_cagri` `stop_all_coils` çağrılarını sayar.
     `stm_cevrimici`: başlatma kapısının ön koşulu (STOP için gerekmez); çıkışta eski değer döner."""
-    from controllers.hardware_controller import HardwareController
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
+    from pemf_backend.device.hardware_controller import HardwareController
 
     with _ls._live_state_lock:
         eski = _ls._live_state["stm"]

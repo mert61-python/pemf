@@ -16,8 +16,8 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-KAT = KOK / "apps" / "backend" / "i18n"
-URETEC = KOK / "apps" / "backend" / "utils" / "pdf_report_generator.py"
+KAT = KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n"
+URETEC = KOK / "backend" / "server" / "src" / "pemf_backend" / "reports" / "pdf_report_generator.py"
 
 #: Y163 anahtarları → (TR, EN) beklenen değer. Anahtar adları göç öncesinden (`…Tedavi…`) — DEĞİŞTİRİLMEZ.
 Y163 = {

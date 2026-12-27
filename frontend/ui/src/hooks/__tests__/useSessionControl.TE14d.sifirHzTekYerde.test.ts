@@ -16,9 +16,9 @@ import { useSessionControl, type SessionStartParams } from "@/hooks/useSessionCo
 
 // Sunucunun GERÇEK katalog metni (arka uç `seans.hata.sifirHzBobinler`) — sözleşme metinle değil kaynakla bağlı.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const SUNUCU_TR = require("../../../../../apps/backend/i18n/tr.json");
+const SUNUCU_TR = require("../../../../../backend/server/src/pemf_backend/i18n/tr.json");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const SUNUCU_EN = require("../../../../../apps/backend/i18n/en.json");
+const SUNUCU_EN = require("../../../../../backend/server/src/pemf_backend/i18n/en.json");
 const SIFIR_HZ_BOBINLER: string = SUNUCU_TR.seans.hata.sifirHzBobinler;
 
 const START: SessionStartParams = {

@@ -32,8 +32,8 @@ class _Ongorucu:
 
 @pytest.fixture()
 def gomulu(monkeypatch):
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     kutu = {}
     gercek = air._get_or_load_model
@@ -100,8 +100,8 @@ def test_KRITIK_GPU_servisi_PARITE_yalniz_AI_Hub_alaniyla(monkeypatch):
 
 
 def test_KRITIK_gomulu_GPU_kolu_bilgi_alanini_GONDERIR(monkeypatch):
-    from servers import ai_router as air
-    from servers import api_server
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     giden = []
 
@@ -119,7 +119,7 @@ def test_KRITIK_gomulu_GPU_kolu_bilgi_alanini_GONDERIR(monkeypatch):
 def test_KARSIT_KANIT_AI_Pro_CPU_kolu_DEGISMEDI():
     """AI Pro CPU kolu kendi `predict` çağrısını yapar ve yalnız `segmentasyon:` önekini "kedi yok" sayar (E3-b) — bu oturum
     o kola dokunmadı; anlam (pose / PnP hatası yukarı fırlar) yerinde."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     assert air._is_cat_absent_error(RuntimeError("segmentasyon: kedi tespit edilemedi"))
     assert not air._is_cat_absent_error(RuntimeError("PnP: yetersiz keypoint (valid=2)"))

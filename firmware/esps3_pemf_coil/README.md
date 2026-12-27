@@ -5,7 +5,7 @@
 > Sahip ESP kartlarını sistemden **söktü**. Bobin 6-7 zaten 2026-09-10'da STM32'ye taşınmıştı;
 > geriye ESP olarak yalnız **slot 8** kalmıştı ve o da artık takılı değil.
 >
-> **Tek kaldıraç:** `PEMF_ESP_ENABLED` (varsayılan `0`) → `apps/backend/servers/live_state.esp_etkin()`
+> **Tek kaldıraç:** `PEMF_ESP_ENABLED` (varsayılan `0`) → `backend/server/src/pemf_backend/device/live_state.esp_etkin()`
 > **Kimlikli broker (A-04):** makinede broker kimliği hazırlanmışsa (`PEMF_Backend.exe --mqtt-kimlik hazirla`) anonim bağlantı reddedilir; ESP geri dönerken kimlik başlığı `MqttKimlik.h` (aynı komutun `--firmware <dizin>` çıktısı) sketch'e kopyalanır → derle / yak → PEMF uygulamasını kapatıp aç. ESP kodu bunun için DEĞİŞMEZ.
 > * `0` — MQTT dinleyicisi hiç başlamaz, `_mqtt_publish` yayın yapmadan `False` döner,
 >   arayüzde "ESP / MQTT" rozeti çizilmez (durum `devre_disi`, arıza değil).
@@ -47,8 +47,8 @@ esp_random.h, soc/gpio_struct.h). 2.x çekirdekte DERLENMEZ — sürüm düşür
 
 1. `Secrets.h`'taki `<<GERCEK-DEGERI-FLASH-ONCESI-GIR>>` alanlarını doldur — **COMMIT ETME**,
    gitleaks zaten durdurur. Kaynak: `config/credentials/` altındaki üretilmiş dosyalar
-   (`secrets_coil_6.h`; yazan `apps/backend/services/credential_manager.py`); bulut MQTT için
-   `pemf_secrets.json` → `operator.mqtt_cloud_*` (`apps/backend/utils/secrets_manager.py`).
+   (`secrets_coil_6.h`; yazan `backend/server/src/pemf_backend/security/credential_manager.py`); bulut MQTT için
+   `pemf_secrets.json` → `operator.mqtt_cloud_*` (`backend/server/src/pemf_backend/security/secrets_manager.py`).
 2. Bölümleme şeması değiştiği için ilk flash NVS'i taşıyabilir → WiFi/MQTT ayarları
    silinir, BLE ile yeniden provizyon gerekir (tek seferlik).
 3. Seri monitör: bu ayarlarla loglar **UART/COM köprü portundan** akar (USB CDC On Boot:

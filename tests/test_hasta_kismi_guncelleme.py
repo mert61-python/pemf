@@ -21,7 +21,7 @@ import pytest
 
 @pytest.fixture
 def hasta_db(temp_app_data, monkeypatch):
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     monkeypatch.setattr(pdb, "import_sqlcipher", lambda: None)
     monkeypatch.setattr(pdb, "get_sqlcipher_key", lambda *a, **k: "")
@@ -99,10 +99,10 @@ def test_KRITIK_D227_aranabilir_alanlari_BOS_hastada_guncelleme_BASARI_doner(has
 
 def test_KRITIK_D227_guncelleme_UCU_yazilan_kayitta_SUCCESS_der(hasta_db, monkeypatch):
     """Ürünün gerçek ucu (`POST /api/patients` + `id` → `update_patient`): yazılan kayıtta 'success'."""
-    from database import patient_database as pdb
     from fastapi.testclient import TestClient
-    from servers import api_server
-    from servers import patient_router as pr
+    from pemf_backend.api import api_server
+    from pemf_backend.api import patient_router as pr
+    from pemf_backend.database import patient_database as pdb
 
     monkeypatch.setattr(pdb, "get_patient_database", lambda *a, **k: hasta_db)
     monkeypatch.setattr(pr, "get_patient_database", lambda *a, **k: hasta_db)

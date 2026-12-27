@@ -2,7 +2,7 @@
 """YC1c · Y439 (sahip 05-12 21:5x: "Değişende %100, toplamda tolerans") — Python paket TOPLAMINDA ölçüm gürültüsü payı.
 
 🔴 ÖLÇÜLEN (05-12, CI run 47540778725 @ 1ee58ff1): backend 14 511 geçti / 0 kırmızı, ama sunucu toplamı %99,99 (30 476 satırdan 2'si —
-`apps/backend/servers/api_server.py` — o koşuda koşmadı; önceki iki turda %100, testler aynı) → pyproject `fail_under = 100` pytest
+`backend/server/src/pemf_backend/api/api_server.py` — o koşuda koşmadı; önceki iki turda %100, testler aynı) → pyproject `fail_under = 100` pytest
 ADIMINI düşürdü, kapsam kilidi adımı hiç koşmadı (satır numarası da yazılmadı). Sıraya / ortama bağlı 2 satır bütün yayını kilitliyordu.
 Kural (tek kaynak `tests/kapsam_tabani.json` → `python_tolerans`):
   · pytest adımı kapsam yüzünden DÜŞMEZ (iki kipte `--cov-fail-under=0`); paket toplamını `tools/ci/kapsam_tabani_kapisi.py` karşılaştırır.
@@ -50,7 +50,7 @@ def _ai(eksik: int) -> object:
 
 
 def test_KRITIK_Y439_sunucu_CI_nin_2_satiri_TOLERANS_ICINDE_gecer_UYARI_ile():
-    satirlar = ("servers/api_server.py:10", "servers/api_server.py:11")
+    satirlar = ("api/api_server.py:10", "api/api_server.py:11")
     kirmizi, uyari = ktk.karsilastir({"sunucu": _o(2, satirlar=satirlar), "ai_hub": _ai(262)}, _T, _TOLERANS_Y439)
     assert kirmizi == [], kirmizi
     assert len(uyari) == 1 and uyari[0].startswith("sunucu:") and "+2" in uyari[0] and "GEÇER" in uyari[0], uyari
@@ -104,15 +104,15 @@ def _taban(tmp_path: Path) -> Path:
 
 def test_KRITIK_Y439_main_UYARI_rc0_GitHub_uyari_satiri_ve_IS_OZETINDE_satirlar(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(ktk, "_konsol_utf8", lambda: None)
-    satirlar = ("servers/api_server.py:4816", "servers/api_server.py:4817")
+    satirlar = ("api/api_server.py:4816", "api/api_server.py:4817")
     monkeypatch.setattr(ktk, "olc", lambda v, x: {"sunucu": _o(2, satirlar=satirlar), "ai_hub": _ai(262)})
     ozet = tmp_path / "ozet.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(ozet))
     assert ktk.main(["--veri", str(tmp_path / "v"), "--taban", str(_taban(tmp_path))]) == 0
     out = capsys.readouterr().out
-    assert "::warning" in out and "servers/api_server.py:4816" in out, out
+    assert "::warning" in out and "api/api_server.py:4816" in out, out
     metin = ozet.read_text(encoding="utf-8")
-    assert "UYARI" in metin and "servers/api_server.py:4816" in metin and "servers/api_server.py:4817" in metin, metin
+    assert "UYARI" in metin and "api/api_server.py:4816" in metin and "api/api_server.py:4817" in metin, metin
 
 
 def test_KRITIK_Y439_main_KIRMIZI_rc1_ve_ozet(tmp_path, monkeypatch, capsys):

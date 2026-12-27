@@ -16,7 +16,7 @@
  * aramaya güvenen hekim "bu hastanın geçmişi yok" sonucuna varır; PDF/CSV dışa aktarımı da
  * `filteredSessions` üzerinden gittiği için **boş/eksik rapor** üretir.
  *
- * ⚠️ Backend'de telafi YOK: `servers/patient_router.py`'de arama ucu yoktur, istemci `/patients`ın
+ * ⚠️ Backend'de telafi YOK: `api/patient_router.py`'de arama ucu yoktur, istemci `/patients`ın
  * tamamını çekip yerelde süzer (Python `.lower()` de aynı U+0307'yi üretir).
  * ⚠️ Ekip locale'i biliyor ama aramaya taşımamış: `AiHistoryScreen` sıralamada
  * `localeCompare(a, b, "tr")` kullanıyor → bilinçli bir bırakma değil, taşınmamış bir düzeltme.

@@ -22,7 +22,7 @@ class _Kart:
     """Uyumlu kart: kimlik sorgusuna Y68 yanıtı, pakete GERÇEK biçimli `STM_OK`. `readline` kuyruktaki parçayı AYNEN döner."""
 
     def __init__(self):
-        from utils.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
+        from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
 
         self.port = "COM_SGI31"
         self.is_open = True
@@ -57,8 +57,8 @@ def cekirdek(monkeypatch):
     import socket as _s
     import types
 
-    import headless_core as hcm
-    from utils import stm32_transport as st
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.device import stm32_transport as st
 
     monkeypatch.setattr(st, "VCP_SETTLE_TIME_SEC", 0.0)
     monkeypatch.setattr(st, "HANDSHAKE_PASSIVE_LISTEN_SEC", 0.05)

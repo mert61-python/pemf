@@ -10,7 +10,7 @@ SÖZLEŞME (liste öğesi):
 * ``baslatma_turu`` ∈ {``toplu``, ``bobin``, ``otomatik``, ``ai_pro``} ya da ``None``. Kontrol'ün iki Başlat'ı kayıttaki satırdan;
   Otomatik / AI Pro seansın mod adından (o yollar kayda tür YAZMAZ — KT1 [SAHİBE] 3: dokunulmaz). Eski Manuel (KT1b öncesi), eski
   "AI" ve tanınmayan değer → ``None``: rozet YOK, hata değil.
-* ``bobin_ayar_araligi``: YALNIZ bobin ayarlı seansta, detay / PDF ile AYNI kaynak (`utils.bobin_ayarlari`); bozuk kayıtta ``None``
+* ``bobin_ayar_araligi``: YALNIZ bobin ayarlı seansta, detay / PDF ile AYNI kaynak (`pemf_backend.session.bobin_ayarlari`); bozuk kayıtta ``None``
   (aralık uydurulmaz). Ham ``bobin_ayarlari`` JSON'u listede taşınmaz (detay ucu verir).
 
 Kapı: uçtan uca GERÇEK `/api/session/start` (KT1b ortamı: gerçek HardwareController + tmp tedavi DB'si) → GERÇEK `/api/history/`;
@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from utils import bobin_ayarlari as ba
+from pemf_backend.session import bobin_ayarlari as ba
 
 from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401 (fikstür)
     _BOBINLER,
@@ -118,7 +118,7 @@ def test_yeni_JOIN_satir_cogaltmaz_sayfalama_BOZULMAZ(ortam):  # noqa: F811
     }  # fmt: skip
 
 
-# ── Birim: utils.bobin_ayarlari liste yardımcıları ─────────────────────────────────────────────────────────────────────
+# ── Birim: pemf_backend.session.bobin_ayarlari liste yardımcıları ─────────────────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize(

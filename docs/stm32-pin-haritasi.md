@@ -212,8 +212,8 @@ yazılmış bobin GPIO kurulumu ve DDS kodu **silinir**, PA8/PA9 USB'ye döner. 
 | Kapılar | `tests/test_stm_bobin_basina_kip.py` · `test_stm_surus_dalgasi.py` · `test_stm_bobin_sayisi_tek_kaynak.py` · `test_stm32_source_parity.py` |
 | Geçiş planı | `docs/stm32-7-bobin-gecisi-plani-2026-09-10.md` |
 
-⚠️ Firmware artık **CİHAZ TARAFINDAN otomatik güncelleniyor** (`apps/backend/servers/firmware_manager.py`
-+ `apps/backend/utils/stm_yakma.py`, açılışta client kontrolünden sonra — sahip kararı 2026-09-22).
+⚠️ Firmware artık **CİHAZ TARAFINDAN otomatik güncelleniyor** (`backend/server/src/pemf_backend/update/firmware_manager.py`
++ `backend/server/src/pemf_backend/update/stm_yakma.py`, açılışta client kontrolünden sonra — sahip kararı 2026-09-22).
 Elle ST-Link reflash yalnız **geliştirme/kurtarma** yoludur. Bkz. `docs/stm32-uzaktan-guncelleme-plani.md`.
 Bekleyen reflash borcu: maske 0x00 + `NUM_COILS = 7` (paket 88→121 — kip baytı 2026-09-11'de eklendi;
 **atomik sevk** — uygulama yayınıyla aynı turda gitmeli, yoksa hiçbir bobin çalışmaz).

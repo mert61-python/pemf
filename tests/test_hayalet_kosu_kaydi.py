@@ -25,7 +25,7 @@ from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YAS
 
 @pytest.fixture(scope="module")
 def api():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return api_server
 

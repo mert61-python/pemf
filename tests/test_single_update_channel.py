@@ -26,7 +26,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def um(monkeypatch):
-    from servers import update_manager
+    from pemf_backend.update import update_manager
 
     monkeypatch.delenv("PEMF_LEGACY_EXE_UPDATE", raising=False)
     return update_manager
@@ -34,7 +34,7 @@ def um(monkeypatch):
 
 @pytest.fixture
 def client():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 51234))
 
@@ -121,6 +121,6 @@ def test_bayrakla_ACILABILIR(um, monkeypatch):
     yoksa bu değişiklik o kurulumları güncellemesiz bırakır."""
     monkeypatch.setenv("PEMF_LEGACY_EXE_UPDATE", "1")
     assert um.eski_kanal_acik_mi() is True
-    from servers.update_manager import get_status
+    from pemf_backend.update.update_manager import get_status
 
     assert get_status().get("channel") == "legacy-exe"

@@ -71,8 +71,8 @@ class _Cfg:
 
 @pytest.fixture()
 def sag(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
 
     ong = _Ongorucu()
     cache = {"cls": _Hat, "cfg": _Cfg(), "predictor": ong, "yolo": None, "yolo_path": "y.onnx"}

@@ -24,7 +24,7 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
 @pytest.fixture(params=["tr", "en"])
 def dil(request):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(request.param)
     try:
@@ -231,7 +231,7 @@ ESKI = [
 
 @pytest.mark.parametrize("anahtar,parametre,eski_tr", ESKI, ids=[f"{k[0]}-{i}" for i, k in enumerate(ESKI)])
 def test_TR_bayt_bayt_eski_metin_EN_ingilizce(anahtar, parametre, eski_tr):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t(anahtar, dil="tr", **parametre) == eski_tr
     en = ceviri.t(anahtar, dil="en", **parametre)
@@ -247,9 +247,9 @@ def test_TR_bayt_bayt_eski_metin_EN_ingilizce(anahtar, parametre, eski_tr):
 
 def test_modalite_ret_metni_yaprak_Turkcesiyle_AYNI_EN_katalogdan():
     import numpy as np
-    from servers import ai_kapi_metni as km
-    from utils import ceviri
-    from utils import image_domain as dom
+    from pemf_backend.ai import ai_kapi_metni as km
+    from pemf_backend.ai import image_domain as dom
+    from pemf_backend.common import ceviri
 
     kose = {"kaynak": "test"}
     uyumsuz = dom.DomainMismatch("kidney_ct", dom.COLOR, {dom.GRAYSCALE}, kose)
@@ -289,8 +289,8 @@ def test_termal_dogrulama_metinleri_yaprak_Turkcesiyle_AYNI():
     import os
 
     import numpy as np
-    from servers import ai_kapi_metni as km
-    from utils import image_domain as dom
+    from pemf_backend.ai import ai_kapi_metni as km
+    from pemf_backend.ai import image_domain as dom
 
     eski = os.environ.get("PEMF_AI_DOMAIN_GUARD")
     os.environ["PEMF_AI_DOMAIN_GUARD"] = "0"
@@ -334,8 +334,8 @@ def test_termal_dogrulama_metinleri_yaprak_Turkcesiyle_AYNI():
 
 
 def test_asgari_girdi_metinleri_yaprak_Turkcesiyle_AYNI():
-    from servers import ai_kapi_metni as km
-    from utils import klinik_asgari as ka
+    from pemf_backend.ai import ai_kapi_metni as km
+    from pemf_backend.ai import klinik_asgari as ka
 
     with pytest.raises(ka.AsgariGirdiYok) as e:
         ka.vital_kapisi({"weight": 0, "hr": 0, "temp": 0, "age": -1})
@@ -375,8 +375,8 @@ def test_asgari_girdi_metinleri_yaprak_Turkcesiyle_AYNI():
 
 def test_ai_fail_gunluk_Turkce_yanit_istek_dilinde(dil, caplog):
     from fastapi import HTTPException
-    from servers import ai_router
-    from utils import ceviri
+    from pemf_backend.api import ai_router
+    from pemf_backend.common import ceviri
 
     caplog.set_level(logging.ERROR)
     h = ai_router._ai_fail(lambda d: ceviri.t("ai.hata.hastalikAnalizi", dil=d), RuntimeError("x"))
@@ -392,7 +392,8 @@ def test_ai_fail_gunluk_Turkce_yanit_istek_dilinde(dil, caplog):
 
 
 def test_organ_ve_model_adlari_veri_Turkce_gosterim_istek_dilinde(dil):
-    from servers import ai_pro_hedef, ai_router
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router
 
     k = ai_pro_hedef.KediSaglayici()
     assert k.hedef_adi(2) == "Böbrek" and ai_router._organ_adi(0) == "Tüm Vücut"  # VERİ (`mode`): dil ne olursa Türkçe
@@ -407,7 +408,8 @@ def test_organ_ve_model_adlari_veri_Turkce_gosterim_istek_dilinde(dil):
 
 
 def test_hazirlik_hatasi_depolanan_Turkce_durum_yaniti_istek_dilinde(dil):
-    from servers import ai_pro_hedef, ai_router
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.api import ai_router
 
     k = ai_pro_hedef.KediSaglayici()
     kod, metin = ai_router._hazirlik_hata_sinifi(FileNotFoundError("x"), k)
@@ -435,7 +437,8 @@ def test_hazirlik_hatasi_depolanan_Turkce_durum_yaniti_istek_dilinde(dil):
 
 
 def test_AI_Pro_kabin_okunamaz_bildirimi_iki_dilli(monkeypatch):
-    from servers import ai_router, api_server, live_state
+    from pemf_backend.api import ai_router, api_server
+    from pemf_backend.device import live_state
 
     giden = []
     monkeypatch.setattr(live_state, "_ws_broadcast_sync", lambda m: giden.append(m))
@@ -459,7 +462,7 @@ def test_AI_Pro_kabin_okunamaz_bildirimi_iki_dilli(monkeypatch):
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app) as c:
         yield c

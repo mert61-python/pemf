@@ -14,7 +14,7 @@
  * YÜKLENMİŞ sayfalar üzerinde çalıştığı için hekim "bu hastanın geçmişi yok" sonucuna varıyor ve
  * PDF/CSV dışa aktarımı `filteredSessions` üzerinden gittiği için **boş/eksik rapor** üretiyordu.
  *
- * Backend'de telafi YOK: `servers/patient_router.py`'de arama ucu yok, istemci `/patients`ın
+ * Backend'de telafi YOK: `api/patient_router.py`'de arama ucu yok, istemci `/patients`ın
  * tamamını çekip yerelde süzüyor (Python `.lower()` de aynı U+0307'yi üretir).
  *
  * ⚠️ KAPSAM YALNIZ İ/I KURALIDIR — aksan DÜZLEŞTİRİLMEZ. "Şirin" ile "Sirin"i birleştirmek bir

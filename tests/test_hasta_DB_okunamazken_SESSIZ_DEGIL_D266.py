@@ -60,7 +60,7 @@ def test_KRITIK_D266_hasta_DB_okunamazken_her_dal_WARNING_ve_istisna_izi_yazar(
 
 
 def test_KRITIK_D266_hasta_okumasi_DUSERSE_cihaz_tasima_yedegi_BASARI_demez(tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     tdb, hdb = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, tdb, hdb)
@@ -79,7 +79,7 @@ def test_KRITIK_D266_hasta_okumasi_DUSERSE_cihaz_tasima_yedegi_BASARI_demez(tmp_
 def test_KRITIK_D266_hasta_okumasi_DUSERSE_geri_yukleme_DOLU_cihazi_BOS_saymaz(tmp_path, monkeypatch):
     """Tedavi DB'si boş (yeni seans yok) ama hasta kartları var — hasta DB'si okunamazken cihaz BOŞ sanılıp onaysız içe aktarma
     yapılmaz."""
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)

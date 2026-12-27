@@ -10,7 +10,7 @@ SÖZLEŞME:
   (e) başarılı eşleşme INFO "Eşleştirildi: <kısa kimlik> <ad>" — anahtar / özet / kod YAZILMAZ;
   S-242.4 istemcinin `ad`ı YALNIZ geçerliyse saklanır (metin, 1–64, denetim / biçim karakteri yok) — değilse eski davranış (User-Agent);
   eşleşme ad yüzünden REDDEDİLMEZ; TE-13 liste `sonGorulme` taşır (bellek; istek yolunda disk YOK; diske aralıklı); (f) kayıt SİLİNMEZ.
-GERÇEK: uygulama (TestClient), `servers.eslesme` (geçici veri kökü) — LE1 düzeneği. Sahte yalnız EN ALTTA (kod değeri, cihaz kimliği).
+GERÇEK: uygulama (TestClient), `pemf_backend.security.eslesme` (geçici veri kökü) — LE1 düzeneği. Sahte yalnız EN ALTTA (kod değeri, cihaz kimliği).
 """
 
 from __future__ import annotations
@@ -37,9 +37,9 @@ def _takas(o, ad=None, adres=LAN, ua="okhttp/4.12.0"):  # noqa: F811
 
 
 def test_KRITIK_S242_3e_basarili_eslesme_GUNLUKTE_anahtar_ozet_kod_YOK(o, caplog):  # noqa: F811
-    with caplog.at_level(logging.INFO, logger="servers.eslesme"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.security.eslesme"):
         j = _takas(o, "samsung SM-S918B")
-    satirlar = [r.getMessage() for r in caplog.records if r.name == "servers.eslesme"]
+    satirlar = [r.getMessage() for r in caplog.records if r.name == "pemf_backend.security.eslesme"]
     assert f"Eşleştirildi: {j['cihaz']['kimlik'][:8]} samsung SM-S918B" in satirlar, satirlar
     tum = "\n".join(r.getMessage() for r in caplog.records)
     for sir in (j["token"], hashlib.sha256(j["token"].encode()).hexdigest(), KOD, j["eslestirmeSirri"]):
@@ -47,13 +47,13 @@ def test_KRITIK_S242_3e_basarili_eslesme_GUNLUKTE_anahtar_ozet_kod_YOK(o, caplog
 
 
 def test_S242_3e_adsiz_eslesme_satiri_TIRE(o, caplog):  # noqa: F811
-    with caplog.at_level(logging.INFO, logger="servers.eslesme"):
+    with caplog.at_level(logging.INFO, logger="pemf_backend.security.eslesme"):
         _, kayit = o.es.eslestir("")
     assert f"Eşleştirildi: {kayit['kimlik'][:8]} -" in [r.getMessage() for r in caplog.records]
 
 
 def test_KRITIK_TE2_takas_yaniti_anahtarin_SAHIBI_cihaz_kimligini_tasir(o, monkeypatch):  # noqa: F811
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.setattr(path_utils, "get_unique_device_id", lambda: "lp-5a24")
     j = _takas(o, "A")

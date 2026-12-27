@@ -54,20 +54,22 @@ from pathlib import Path
 
 
 # ── DEPO KÖKÜ + BACKEND YOLU (D0Ö.19/20 · B-10.57, B-9.25) ──────────────────
-# ⚠️ F4 (`apps/backend/`, 2026-09-18) taşımasından beri `utils` depo kökünde DEĞİL; yalnız kök
+# ⚠️ F4 (`backend/server/src/pemf_backend/`, 2026-09-18) taşımasından beri `utils` depo kökünde DEĞİL; yalnız kök
 #    eklendiği için `_sirlari_oku` ilk çağrıda `ModuleNotFoundError` veriyordu (önsöz sağlam
 #    görünüyordu) → emanet oluşturulamıyor/doğrulanamıyordu. Kök SABİT DERİNLİKLE (`parents[1]`)
 #    değil İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
 #    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend). Betik depo dışına mı taşındı?")
+    raise RuntimeError(
+        "depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend). Betik depo dışına mı taşındı?"
+    )
 
 
 KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (KOK, KOK / "apps" / "backend"):
+for _yol in (KOK, KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -99,10 +101,10 @@ def _veri_koku_adaylari() -> list[Path]:
     # bozukken (F4'ten beri tam böyle) PEMF_DATA_DIR kökü aday listesinden SESSİZCE düşüyor ve
     # araç YANLIŞ kökün anahtarını okuyup emanete koyabiliyordu.
     try:
-        from utils.path_utils import get_app_data_directory
+        from pemf_backend.common.path_utils import get_app_data_directory
     except ImportError as e:
         raise SystemExit(
-            f"HATA: utils.path_utils yuklenemedi ({e}) — PEMF_DATA_DIR koku bulunamaz ve YANLIS kokun "
+            f"HATA: pemf_backend.common.path_utils yuklenemedi ({e}) — PEMF_DATA_DIR koku bulunamaz ve YANLIS kokun "
             "anahtari okunabilir. Betigi depodan (tools/dev/) calistirin; depo/kurulum bozuk olabilir."
         ) from e
     try:
@@ -153,7 +155,7 @@ def _veri_koku() -> Path:
 
 def _sirlari_oku() -> dict[str, str]:
     """Canlı sır dosyasından ilgili alanları ÇÖZÜLMÜŞ olarak döndür."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     yol = _veri_koku() / "pemf_secrets.json"
     if not yol.is_file():
@@ -234,10 +236,10 @@ def disa_aktar(hedef: Path) -> int:
     # yazımdan SONRA `try/except: pass` içindeydi: modül yüklenemezse (F4'ten beri tam böyle)
     # düz-metin hasta anahtarı UYARISIZ ve ACL kilidi OLMADAN diske düşüyordu.
     try:
-        from utils.file_acl import lock_down_file
+        from pemf_backend.security.file_acl import lock_down_file
     except ImportError as e:
         raise SystemExit(
-            f"HATA: utils.file_acl yuklenemedi ({e}) — duz-metin emanet ACL kilidi olmadan YAZILMADI. "
+            f"HATA: pemf_backend.security.file_acl yuklenemedi ({e}) — duz-metin emanet ACL kilidi olmadan YAZILMADI. "
             "Betigi depodan (tools/dev/) calistirin; depo/kurulum bozuk olabilir."
         ) from e
 

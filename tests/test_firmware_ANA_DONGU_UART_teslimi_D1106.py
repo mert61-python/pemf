@@ -82,7 +82,7 @@ def _alan_disi_paket() -> bytes:
     import struct
     import zlib
 
-    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_FMT
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_FMT
 
     n = STM_PAKET_BOBIN_SAYISI
     veri = struct.pack(

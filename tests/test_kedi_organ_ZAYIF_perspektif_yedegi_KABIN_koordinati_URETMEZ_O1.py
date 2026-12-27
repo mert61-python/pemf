@@ -43,7 +43,7 @@ def test_KRITIK_O1_perspektif_YOKKEN_kabin_koordinati_YOK_kalibrasyonsuz_tavanli
 
 
 def test_KRITIK_O1_AI_Pro_hedefi_perspektif_YOKKEN_SURULEMEZ(ongorucu, monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     p = ongorucu("var")
     _perspektifi_boz(monkeypatch)

@@ -5,7 +5,7 @@
  * AI Pro artık doğrudan başlamaz: önce `/api/ai/pro/propose` ile ne uygulanacağını hesaplar,
  * bu modal hekime GÖSTERİR, hekim onaylarsa `/api/ai/pro/start` onay kimliğiyle çağrılır.
  * Onay tek kullanımlık + süreli; uygulanacak parametreler backend'de MÜHÜRLÜdür (istemci
- * onaydan sonra başka değer gönderemez — bkz. servers/ai_approval.py).
+ * onaydan sonra başka değer gönderemez — bkz. ai/ai_approval.py).
  *
  * TASARIM:
  *  * "Onayla" birincil ama otomatik-odaklı DEĞİL — kazara Enter'la otonom tedavi başlamasın.

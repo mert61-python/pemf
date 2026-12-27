@@ -45,8 +45,8 @@ def test_KRITIK_bozuk_uyari_biciminde_SURULEMEZ(ad, model):
 
 
 def test_KRITIK_saglayici_DIZE_uyarili_kareyi_LOKALIZE_saymaz(monkeypatch):
-    import servers.ai_pro_hedef as hedef
-    import servers.ai_router as air
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.ai_router as air
 
     class _Hat:
         def __init__(self, cfg, **kw):

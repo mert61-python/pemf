@@ -15,7 +15,7 @@ dizini + kurtarma kodu) ile geri oku.
 import shutil
 
 import pytest
-from utils import backup_recovery as br
+from pemf_backend.maintenance import backup_recovery as br
 
 sqlcipher = pytest.importorskip("sqlcipher3.dbapi2", reason="SQLCipher yoksa senaryo anlamsız")
 
@@ -26,7 +26,7 @@ class _SabitAnahtarDB:
     """TreatmentHistoryDB'yi sabit test anahtarıyla kur — makinenin GERÇEK sırlarına dokunma."""
 
     def __new__(cls, app_data_dir):
-        from database.treatment_history_db import TreatmentHistoryDB
+        from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
         class _DB(TreatmentHistoryDB):
             def _get_sqlcipher_key(self):
@@ -41,7 +41,7 @@ class _SabitAnahtarDB:
 @pytest.fixture()
 def izole_sirlar(monkeypatch):
     """Sır deposu = bellek içi sözlük. Gerçek pemf_secrets.json'a DOKUNULMAZ."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     store = {"sqlcipher_key": _KEY, "patient_fernet_key": "test-fernet-anahtari"}
     monkeypatch.setattr(sm, "get_secret", lambda k, default="", generate=True: store.get(k, default))
@@ -55,7 +55,7 @@ def izole_sirlar(monkeypatch):
 
 def _bakim_servisi(app_data_dir, db):
     """HeadlessDBMaintenance'ı singleton'a bulaşmadan kur (_run_backup'ın kullandığı alanlar)."""
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     w = object.__new__(HeadlessDBMaintenance)
     w.app_data_dir = app_data_dir
@@ -142,8 +142,8 @@ def test_zarfsiz_yedek_yeni_makinede_ACILAMAZ(tmp_path, izole_sirlar, monkeypatc
 
 
 def test_kurtarma_araci_anahtarlari_yeni_makineye_yazar(tmp_path, izole_sirlar, monkeypatch):
-    """tools/kurtarma.py --yaz gerçekten çalışmalı; operatörün elindeki tek arayüz bu."""
-    import tools.kurtarma as kurtarma
+    """backend/server/src/pemf_backend/kurtarma.py --yaz gerçekten çalışmalı; operatörün elindeki tek arayüz bu."""
+    import pemf_backend.kurtarma as kurtarma
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -162,7 +162,7 @@ def test_kurtarma_araci_anahtarlari_yeni_makineye_yazar(tmp_path, izole_sirlar, 
 def test_kurtarma_araci_MEVCUT_anahtarin_uzerine_yazmaz(tmp_path, izole_sirlar):
     """Veri kaybı koruması: üzerine yazmak, o anahtarla şifrelenmiş mevcut hasta
     verisini KALICI olarak açılamaz yapardı."""
-    import tools.kurtarma as kurtarma
+    import pemf_backend.kurtarma as kurtarma
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -178,7 +178,7 @@ def test_kurtarma_araci_MEVCUT_anahtarin_uzerine_yazmaz(tmp_path, izole_sirlar):
 
 
 def test_kurtarma_araci_yanlis_kodda_hicbir_sey_yazmaz(tmp_path, izole_sirlar):
-    import tools.kurtarma as kurtarma
+    import pemf_backend.kurtarma as kurtarma
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

@@ -43,9 +43,9 @@ class _Termal:
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
-    from servers import ai_router as air
-    from servers import api_server
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
@@ -162,6 +162,6 @@ def test_KRITIK_sayac_KOVA_degisince_sifirlanir_ve_SAHIP_OTURUM_basina_ayri(orta
 
 def test_KARSIT_tavan_ayari_bozuk_degerde_VARSAYILANA_duser(monkeypatch):
     """Ticari ayarın yazım hatası içe aktarmayı öldürmez (D1.14 / Ö.4-Y8 ruhu) ve tavanı kaldırmaz."""
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     monkeypatch.setenv("PEMF_JETON_CANLI_KARE_TAVANI", "altmis")
     assert j._sayi("PEMF_JETON_CANLI_KARE_TAVANI", 60) == 60

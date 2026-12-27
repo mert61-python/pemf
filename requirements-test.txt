@@ -61,7 +61,7 @@ sqlcipher3==0.6.2                  # A-46: at-rest şifreleme/göç/karantina/ku
                                    # Linux (manylinux_2_28_x86_64) için PyPI'da var — derleme gerekmez.
 paho-mqtt==2.1.0                   # _mqtt_publish/_start_mqtt_for_api (graceful ama davranış eşleği)
 pyserial==3.5                      # SAHIP ISTEGI 2026-09-11. STM32 SERI YOLUNUN TAMAMI bunun uzerinde:
-                                   # port secimi/acma (utils/stm32_transport), kablo-cikti yoklamasi
+                                   # port secimi/acma (device/stm32_transport), kablo-cikti yoklamasi
                                    # (`port_hala_var` -> list_ports.comports) ve reader/reconnect dongusu.
                                    # ⚠️ YOKKEN CI, URETIMDEN FARKLI BIR SISTEMI dogruluyordu: seri yol
                                    # sessizce fail-open dallarina dusuyor, gercek mantik HIC kosmuyordu
@@ -98,5 +98,5 @@ PyMuPDF==1.28.0                  # Y205 · S-D5.18 (sahip): PDF kapıları (rapo
 requests==2.33.1
 urllib3==2.8.0
 charset-normalizer==3.4.7
-anyio==4.13.0                      # YS1g: servers/jeton.py işlev içinde yükler (derin kapanış kapısı buldu); httpx / starlette dolaylı
+anyio==4.13.0                      # YS1g: security/jeton.py işlev içinde yükler (derin kapanış kapısı buldu); httpx / starlette dolaylı
 # YS1g: PyInstaller (spec kapıları, 11 kırmızı) ve onnx (ODAK ONNX kapıları) artık `-r requirements.txt`ten gelir.

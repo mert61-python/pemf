@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import inspect
 
-import servers.api_server as api
+import pemf_backend.api.api_server as api
 
 from pemf_testkit.topoloji import (  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
     TUM_ESP,

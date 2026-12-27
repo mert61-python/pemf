@@ -75,7 +75,7 @@ const GERCEK_YAZMALAR = [
 ];
 const AI_KAYDI = /^\/ai\/log$/;
 
-/** Sunucunun YALNIZ eşleşmiş istemciye yanıt verdiği uçlar: canlı veri + başlatma / bobin komutu (`servers/auth.py`; durdurma uçları muaf). */
+/** Sunucunun YALNIZ eşleşmiş istemciye yanıt verdiği uçlar: canlı veri + başlatma / bobin komutu (`security/auth.py`; durdurma uçları muaf). */
 const KIMLIK_ISTEYEN = /^\/(dashboard-snapshot|session\/start|coil\/(batch|\d+\/control))$/;
 let reddedilen: string | null = null;
 /**

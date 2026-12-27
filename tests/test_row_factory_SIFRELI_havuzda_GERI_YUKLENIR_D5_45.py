@@ -30,8 +30,8 @@ _ANAHTAR = "D545-sifreli-havuz-anahtari"
 
 @pytest.fixture()
 def sifreli_db(temp_app_data, monkeypatch):
-    from database import sqlcipher_util as su
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database import treatment_history_db as thdb
 
     gercek = sahte_sqlcipher.baglayici_kur(
         "gercek", monkeypatch

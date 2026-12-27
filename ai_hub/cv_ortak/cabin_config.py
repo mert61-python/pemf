@@ -23,7 +23,7 @@ _DIR = Path(__file__).parent.resolve()
 #: `Path(__file__).parent` PROFILIN dizinini gosteriyordu ve `load_cabin_config(None)`
 #: o profilin ornek YAML'ina dusuyordu. Iki profilin ornegi FARKLI (192 vs 206
 #: satir) ve `load_cabin_config(None)` URETIMDE DORT yerden cagriliyor:
-#:   apps/backend/servers/ai_router.py:985,1009 · ai_service/predictors.py:104,115
+#:   backend/server/src/pemf_backend/api/ai_router.py:985,1009 · ai_service/predictors.py:104,115
 #: Bu yuzden varsayilan artik CAGIRANDAN gelir (`varsayilan_yaml`); profil kabugu
 #: kendi `_DIR`ini gecirir. Kapi: tests/test_cv_ortak_tek_uygulama.py
 DEFAULT_CONFIG_YAML = _DIR / "cabin_config_example.yaml"
@@ -325,7 +325,7 @@ def _sonlu_yapilandirma(kaynak, alanlar: dict) -> None:
                 raise ValueError(f"Kabin yapılandırması geçersiz ({kaynak}): '{ad}' sonlu bir sayı değil ({x!r})")
 
 
-#: Y73: kabin YAML'ının yanındaki kimlik dosyası (`utils.mqtt_kimlik.KABIN_KIMLIK_ADI` ile AYNI ad — ai_hub backend'i
+#: Y73: kabin YAML'ının yanındaki kimlik dosyası (`pemf_backend.network.mqtt_kimlik.KABIN_KIMLIK_ADI` ile AYNI ad — ai_hub backend'i
 #: içe aktarmaz; ad `tests/test_kabin_CV_mqtt_kimligi_pemf_cv_Y73.py` ile kilitli).
 KABIN_KIMLIK_DOSYASI = "cabin_mqtt_kimlik.yaml"
 

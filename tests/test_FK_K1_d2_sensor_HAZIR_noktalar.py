@@ -24,7 +24,7 @@ def _yaz(kok, veri):
 
 
 def test_KRITIK_FK_K1_d2_hazir_noktalar_SIRALI_suzulmus_ve_iki_dilli(tmp_path):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     _yaz(
         tmp_path,
@@ -59,7 +59,7 @@ def test_KRITIK_FK_K1_d2_hazir_noktalar_SIRALI_suzulmus_ve_iki_dilli(tmp_path):
 
 
 def test_KRITIK_FK_K1_d2_hazir_noktalar_AZAMI_ve_uzun_ad_kirpilir(tmp_path):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     _yaz(
         tmp_path,
@@ -78,7 +78,7 @@ def test_KRITIK_FK_K1_d2_hazir_noktalar_AZAMI_ve_uzun_ad_kirpilir(tmp_path):
     "veri", [None, "{bozuk", json.dumps([1, 2]), json.dumps({"noktalar": "x"}), json.dumps({"baska": []})]
 )
 def test_KARSIT_FK_K1_d2_dosya_YOK_ya_da_BOZUK_bos_liste(tmp_path, veri):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     if veri is not None:
         _yaz(tmp_path, veri)
@@ -88,7 +88,7 @@ def test_KARSIT_FK_K1_d2_dosya_YOK_ya_da_BOZUK_bos_liste(tmp_path, veri):
 def test_KRITIK_FK_K1_d2_canli_uc_HAZIR_alani(tmp_path, monkeypatch):
     """Canlı uç (`GET /api/session/sensor_konumu`): liste DOLUYSA seans yokken de / seansta `hazir` taşır; dosya yokken yanıt BİREBİR eski."""
     from fastapi.testclient import TestClient
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     beklenen = [
         {

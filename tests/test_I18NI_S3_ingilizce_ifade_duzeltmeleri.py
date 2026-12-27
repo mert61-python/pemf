@@ -53,17 +53,22 @@ DUZELTMELER = [
     ),
     ("frontend/ui/src/i18n/{}/ayarlar.json", "hakkinda.mersis", "MERSİS: ", "MERSIS: "),
     (
-        "apps/backend/i18n/{}.json",
+        "backend/server/src/pemf_backend/i18n/{}.json",
         "seans.uyari.stopDogrulanamadi",
         "Bobin {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç"
         " düğmesini kullanın.",
         "The hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or use the"
         " device's physical power button.",
     ),
-    ("apps/backend/i18n/{}.json", "ai.deger.sick", "Hasta (riskli)", "Sick (at risk)"),
-    ("apps/backend/i18n/{}.json", "ai.etiket.reliable", "Tespit güvenilir mi", "Detection reliable?"),
+    ("backend/server/src/pemf_backend/i18n/{}.json", "ai.deger.sick", "Hasta (riskli)", "Sick (at risk)"),
     (
-        "apps/backend/i18n/{}.json",
+        "backend/server/src/pemf_backend/i18n/{}.json",
+        "ai.etiket.reliable",
+        "Tespit güvenilir mi",
+        "Detection reliable?",
+    ),
+    (
+        "backend/server/src/pemf_backend/i18n/{}.json",
         "ai.etiket.surulebilir",
         "Bobin ayarına esas alınabilir mi",
         "Usable for coil settings?",

@@ -36,9 +36,9 @@ def _legal_gunleri() -> dict:
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     for ad in _ENV:
         monkeypatch.delenv(ad, raising=False)
@@ -106,7 +106,7 @@ def test_KRITIK_iki_silici_birlikte_Legal_SURELERINDE_siler(ortam):
 def test_KRITIK_anonimlestirme_GUNLUK_DONGUDE_Legal_esiginde_onayla_UYGULANIR(ortam):
     """Legal 'anonim' N gün + klinik ONAYI (ekranın yazdığı biçimde: ESIK_GUN'e) → GERÇEK günlük döngü bir tur: N+30 gün inaktif hasta
     anonimleşir, N-30 gün inaktif kalır. MUTASYON: döngü `tur(_pdb, db, 730)` → onay eşiği tutmaz, hiçbir şey anonimleşmez → KIRMIZI."""
-    from services import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
 
     o, n = ortam, _legal_gunleri()
     kimlik = {}
@@ -132,8 +132,8 @@ def test_KRITIK_anonimlestirme_GUNLUK_DONGUDE_Legal_esiginde_onayla_UYGULANIR(or
 def test_KRITIK_buluta_GERCEKTEN_giden_cihaz_alanlari_Legalde(monkeypatch):
     """GERÇEK `_publish_device_registry` bir yayın; bulut istemcisi en dış sınırda sahte (RPC parametrelerini kaydeder). Giden HER alan
     `_CIHAZ_KARSILIK`ta ve Legal §5.1 maddesinde. MUTASYON: RPC'ye alt simge atamasıyla / `_surum_alanlari`na `out.update` ile alan → KIRMIZI."""
-    import database.treatment_history_db as tdbm
-    from servers.sync_worker import CloudSyncWorker
+    import pemf_backend.database.treatment_history_db as tdbm
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     monkeypatch.setenv("PEMF_LAUNCHER_VERSION", "9.9.9")
     monkeypatch.setenv("PEMF_BASE_SHA", "abc123")

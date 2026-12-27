@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def uzak(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     monkeypatch.setattr(api, "_RL_REMOTE_MAX", 3)
     api._rl_hits.clear()
@@ -42,7 +42,7 @@ def test_KARSIT_D3_06_v1_korumali_uc_YINE_sinirlanir(uzak):
 
 
 def test_YAPISAL_D3_06_takma_ad_katmani_rate_limitin_DISINDA():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     sinif = [m.cls.__name__ if hasattr(m, "cls") else str(m) for m in api.app.user_middleware]
     assert "_ApiV1TakmaAdi" in sinif, sinif

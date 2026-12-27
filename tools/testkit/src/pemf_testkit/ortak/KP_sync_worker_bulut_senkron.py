@@ -44,8 +44,8 @@ class _Istemci:
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from servers import auto_discovery, tunnel_manager
-    from utils import secrets_manager
+    from pemf_backend.network import auto_discovery, tunnel_manager
+    from pemf_backend.security import secrets_manager
 
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "veri"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
@@ -69,7 +69,7 @@ def ortam(tmp_path, monkeypatch):
 
 
 def _isci(istemci=None, interval=60):
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     w = CloudSyncWorker("", "", interval_sec=interval)
     w.supabase_url, w.supabase_key = "https://ornek.supabase.co", "anon-anahtar"

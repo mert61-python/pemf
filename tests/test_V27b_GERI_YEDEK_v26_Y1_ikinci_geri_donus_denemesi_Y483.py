@@ -67,7 +67,7 @@ class _KartY(_Kart):
 
     @property
     def stm_kimlik(self):
-        from utils.stm32_kimlik import banner_ayristir
+        from pemf_backend.device.stm32_kimlik import banner_ayristir
 
         return banner_ayristir(BANNER_Y[self.ilk])
 
@@ -91,7 +91,7 @@ def _varliklar_y(gercek: bool = False) -> dict[str, dict]:
 
 def _ac_y(o, kart: _KartY, varlik: dict, bayrak: str | None = None) -> tuple[dict, dict]:
     """Bir açılış (V1 dünyası); ağ katmanı varlığın url'ini ADINA göre ikiliye eşler (GERİ ve GERİ-YEDEK ikisi de sürüm 2.6)."""
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     kayit = _dunya(o, kart, varlik, bayrak)
     govde = json.dumps(varlik).encode()
@@ -122,8 +122,8 @@ def _indirilen_ikili(kayit: dict) -> list[str]:
 def test_V27b_yedek_banner_v26_ile_AYNI_kimlik_yalniz_kuyruk_farkli_Y483():
     """Yedek ikilinin beyanı ürünün her okuyucusunda v2.6 ile AYNI: banner kimliği (sürüm / kanal / kip / maske / proto / pkt / uid),
     karşılaştırılabilir sürüm 2.6 ve kimlik yanıtı (STM_ID — firmware'de banner'ın ` Waiting` ÖNCESİNDEN türer) bayt bayt aynı."""
-    from servers import firmware_manager as fm
-    from utils import stm32_kimlik as sk
+    from pemf_backend.device import stm32_kimlik as sk
+    from pemf_backend.update import firmware_manager as fm
 
     v26, y1 = BANNER_Y["2.6"], BANNER_Y[Y1]
     assert len(v26) == len(y1) and sum(a != b for a, b in zip(v26, y1)) == 3, (v26, y1)
@@ -175,8 +175,8 @@ def test_V27b_GERI_YEDEK_girdisi_GERCEK_yedek_ikili_ve_GERI_ile_AYNI_kural():
 )
 def test_V27b_GERI_YEDEK_URUN_okuma_yolu_plan_tablosu(kart, eylem, hedef, istemci):
     """Kâhin Y483: GERİ-YEDEK yalnız [2.5, 2.6] dışındaki kartı yedeğe yazar; yedek kart (banner'ından okunan sürüm) uyumlu → dokunulmaz."""
-    from servers import firmware_manager as fm
-    from utils import surum_uyumu as su
+    from pemf_backend.update import firmware_manager as fm
+    from pemf_backend.update import surum_uyumu as su
 
     varlik = _varliklar_y(gercek=True)["GERI_YEDEK"]
     girdi = fm._stm32_girdisi(varlik)

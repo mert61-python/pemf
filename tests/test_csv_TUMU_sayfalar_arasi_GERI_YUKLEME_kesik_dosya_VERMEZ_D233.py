@@ -25,8 +25,8 @@ N = 10_001
 
 
 def test_KRITIK_D233_TUMU_csv_sayfalar_arasinda_GERI_YUKLEME_olursa_KESIK_dosya_vermez(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
 
     ta, ha = cihaz_kur(monkeypatch, tmp_path / "A")
     uclari_bagla(monkeypatch, ta, ha)
@@ -102,8 +102,8 @@ def test_KRITIK_D233_TUMU_csv_sayfalar_arasinda_GERI_YUKLEME_olursa_KESIK_dosya_
 
 
 def test_KARSIT_D233_geri_yukleme_yokken_TUMU_csv_eksiksiz(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import history_router as hr
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
 
     tb, hb = cihaz_kur(monkeypatch, tmp_path / "B")
     with tb._get_connection() as c:

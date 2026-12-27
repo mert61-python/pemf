@@ -82,7 +82,7 @@ def test_KARSIT_onayi_tuketilmis_AI_Pro_seansinda_frame_SURER(o):
 
 def test_KRITIK_B510_bayrak_KAPALIYKEN_arastirma_modeli_muhurlu_seansta_frame_SURMEZ(o, monkeypatch):
     """Onay bayrak AÇIKKEN alınmış, sonra bayrak kapatılmış: `/frame` sürüş anında bayrağı denetler."""
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     monkeypatch.setenv(o.air.ARASTIRMA_AIPRO_BAYRAGI, "1")
     _pid, r = ap.onayli_baslat(o, model="petri", organ=ai_pro_hedef.saglayici_al("petri").varsayilan_hedef)

@@ -11,7 +11,7 @@ import pytest
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import history_router
+    from pemf_backend.api import history_router
 
     from pemf_testkit import ai_pro_aparati as ap
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -57,7 +57,7 @@ def test_KRITIK_seans_YOKKEN_canli_giris_409_ve_GET_aktif_degil(o):
 
 
 def test_KRITIK_UCTAN_UCA_konumlu_ve_serbest_giris_DURDUR_detay_ve_CSV(o, monkeypatch):
-    from servers import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_konumu as sk
 
     monkeypatch.setattr(sk, "kabin_noktasi", lambda s, on, y: [s, on, y])
     monkeypatch.setattr(sk, "nokta_tahmini", lambda P, b: 1.0 if b else None)

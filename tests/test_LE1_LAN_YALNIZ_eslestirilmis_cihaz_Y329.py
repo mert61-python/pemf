@@ -14,7 +14,7 @@ anahtarı ister; eşleştirilmemiş cihaza açık kalanlar: ACİL DURDUR / STOP 
 genel muafiyet listesi ve arayüzün kendi statik dosyaları. 401 / 403 iletisi EYLEM söyler (TR + EN) ve `kod: eslestirilmemis` taşır.
 Eşleştirme cihaza ÖZEL anahtar verir; cihaz ekranından kaldırılan anahtar ANINDA 401. Genel anahtar sürüm geçişinde BİR KEZ yenilenir.
 
-GERÇEK: uygulama (TestClient — istemci adresi soket düzeyinde), `servers.eslesme` (geçici veri kökü), GERÇEK `HardwareController`
+GERÇEK: uygulama (TestClient — istemci adresi soket düzeyinde), `pemf_backend.security.eslesme` (geçici veri kökü), GERÇEK `HardwareController`
 (kayıtçı kuyruk — `kayitci_donanim.gercek_hc`). Sahte yalnız EN ALTTA: eşleştirme kodu değeri (sır deposu).
 """
 

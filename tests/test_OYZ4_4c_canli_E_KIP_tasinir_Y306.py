@@ -8,7 +8,7 @@ from __future__ import annotations
 
 
 def test_KRITIK_saglayici_TUM_PETRI_kipini_canli_E_ye_yazar(monkeypatch):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     p = hedef.PetriSaglayici()
     hedef.odak_ayarla(p, {"doz_mT": 1.4, "kip": "TUM_PETRI"}, "Tüm petri")
@@ -26,7 +26,7 @@ def test_KRITIK_saglayici_TUM_PETRI_kipini_canli_E_ye_yazar(monkeypatch):
 
 
 def test_KRITIK_efield_live_KIP_tasinir_bobinler_DURURKEN_de_gecersiz_None():
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     ef.set_context([{"centroid_cabin_mm": [0.0, 0.0, 0.0]}], 1, "petri")
     try:

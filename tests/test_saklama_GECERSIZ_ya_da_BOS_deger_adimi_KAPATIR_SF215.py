@@ -23,8 +23,8 @@ GUN = 86400.0
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     for ad in _ENV:
         monkeypatch.delenv(ad, raising=False)
@@ -86,7 +86,7 @@ def test_KRITIK_gecersiz_ya_da_bos_deger_SILMEZ_ve_UYARIR(ortam, monkeypatch, ca
 def test_KRITIK_gecersiz_PII_suresi_ekranda_KAPALI_ve_turda_maskelenmez(ortam, monkeypatch):
     """Ekran ve tur aynı okuyucu: geçersiz `PEMF_RETAIN_PII_DAYS` → ekran 0 gün (Maskeleme KAPALI), bekleyen yok, onay sorulmaz."""
     from fastapi.testclient import TestClient
-    from servers import system_router as sr
+    from pemf_backend.api import system_router as sr
 
     api, db = ortam
     monkeypatch.setattr(sr, "_pii_ayar_db", lambda: db)

@@ -56,10 +56,10 @@ class SahteKart:
 @pytest.fixture()
 def ortam(monkeypatch, tmp_path):
     """Taze `firmware_manager` (giriş VE çıkışta) + sahte ağ (EN ALT: `_pinli_ac`) + sahte kart (EN ALT: `_kos`)."""
-    import servers.update_manager as um
-    import utils.stm_yakma as sy
+    import pemf_backend.update.stm_yakma as sy
+    import pemf_backend.update.update_manager as um
 
-    fm = importlib.reload(importlib.import_module("servers.firmware_manager"))
+    fm = importlib.reload(importlib.import_module("pemf_backend.update.firmware_manager"))
     monkeypatch.setattr(um, "get_current_version", lambda: "1.9.51")
     kart = SahteKart()
     monkeypatch.setattr(sy, "_kos", kart.kos)
@@ -104,11 +104,11 @@ def ortam(monkeypatch, tmp_path):
     def banner_kaynagi():
         return sy.BannerKaynagi(isaret=lambda: 1, bekle=lambda isaret, sure: BANNER.format(durum.kart_bildirir))
 
-    veri_koku = Path(__import__("utils.path_utils", fromlist=["x"]).get_app_data_directory())
+    veri_koku = Path(__import__("pemf_backend.common.path_utils", fromlist=["x"]).get_app_data_directory())
     # OFD1 a (istem 82, 03-12): yakma yolu ekrandaki kart bandını (`live_state` `kartGuncelleme`, FW-STLINK / FW-YAKICI) YAZAR — çıkışta
     # geri konmuyordu → aynı işçide sonra koşan bant ölçen kapı (`test_OF1e_yakici_…::test_KARSIT_…_bant_YOK`) sıraya bağlı kırmızıydı
     # (kirleten: `test_Tb_…::test_KRITIK_backend_yakmasi_iki_STLINKte_KARTA_DOKUNMAZ`; taban `c7ba7ce6`'da da ölçüldü).
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     with ls._live_state_lock:
         eski_kg = ls._live_state.get("kartGuncelleme", "YOK")
@@ -124,7 +124,7 @@ def ortam(monkeypatch, tmp_path):
                 ls._live_state["kartGuncelleme"] = eski_kg
     # D3I: modül-global `_durum` (son testin gerekçesi — veri kökündeki uzun yedek yolu) süreçte KALMASIN: aynı süreçte sonra koşan
     # `/api/health` ölçen testler (`test_gzip_sikistirma` küçük yanıt) sıraya bağlı kırmızıya dönüyordu (değişen küme koşusunda ölçüldü).
-    importlib.reload(importlib.import_module("servers.firmware_manager"))
+    importlib.reload(importlib.import_module("pemf_backend.update.firmware_manager"))
 
 
 def _ac(o, *, surum="2.3", bagli=True, uygula=True):

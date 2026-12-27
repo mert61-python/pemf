@@ -46,7 +46,7 @@ def k(o, monkeypatch, tmp_path):  # noqa: F811 — aparat fikstürü
 
 
 def _oner_onayla_baslat(k, s: dict) -> dict:
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     for adim, model in (("oneri", air.AiProProposePayload), ("baslat", air.AiProStartPayload)):
         bilincli = set(s[adim].get("yok_sayilan_alanlar", {}))

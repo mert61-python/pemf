@@ -29,8 +29,8 @@ from __future__ import annotations
 import queue
 
 import pytest
-from controllers.hardware_controller import HardwareController  # noqa: E402
-from servers import live_state  # noqa: E402
+from pemf_backend.device import live_state  # noqa: E402
+from pemf_backend.device.hardware_controller import HardwareController  # noqa: E402
 
 from pemf_testkit import capraz
 
@@ -53,7 +53,7 @@ def hw():
 def istemci(hw):
     """Gerçek FastAPI uygulaması, `state.hardware` sahte-çekirdekli kontrolcüye bağlı."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     eski = api_server.state.hardware
     api_server.state.hardware = hw
@@ -146,7 +146,7 @@ def test_KRITIK_paketteki_kip_alani_ISTEK_maskesini_tasiyor(hw):
     """
     import struct
 
-    from utils.stm32_transport import STM_PAKET_BOYU, STM_PAKET_FMT
+    from pemf_backend.device.stm32_transport import STM_PAKET_BOYU, STM_PAKET_FMT
 
     hw.surus_kipi_ayarla(0x2A)
     while True:
@@ -178,7 +178,7 @@ def test_YANLIS_uzunlukta_dizi_REDDEDILIR(istemci, uzunluk):
 
 def test_kontrolcu_YOKKEN_503(istemci):
     """Donanım kontrolcüsü yokken "başarılı" dönmek, 2026-09-11 saha arızasının ta kendisi."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     eski = api_server.state.hardware
     api_server.state.hardware = None
@@ -203,7 +203,7 @@ def test_KRITIK_firmware_bildirmediyse_alan_NONE_kalir():
     MUTASYON: api_server'daki `if "unipolar" in data:` kapısını kaldırıp
     `data.get("unipolar", False)` yap → KIRMIZI.
     """
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with live_state._live_state_lock:
         eski = live_state._live_state["coils"][0].get("unipolar")
@@ -225,7 +225,7 @@ def test_KRITIK_firmware_bildirmediyse_alan_NONE_kalir():
 
 def test_KRITIK_ACK_bildirdiginde_alan_YAZILIR():
     """Karşıt kanıt: kapıyı "hiç yazma" diye geçmek mümkün olmasın."""
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with live_state._live_state_lock:
         eski = live_state._live_state["coils"][5].get("unipolar")
@@ -283,8 +283,8 @@ def test_KRITIK_ACK_satirindan_CANLI_DURUMA_uctan_uca(maske, beklenen):
 
     MUTASYON: `_parse_stm_ok`taki `K=` desenini `KIP=` yap → KIRMIZI.
     """
-    import headless_core
-    from servers import api_server
+    import pemf_backend.headless_core as headless_core
+    from pemf_backend.api import api_server
 
     with live_state._live_state_lock:
         eski = [live_state._live_state["coils"][i].get("unipolar") for i in range(7)]
@@ -306,7 +306,7 @@ def test_KRITIK_ACK_satirindan_CANLI_DURUMA_uctan_uca(maske, beklenen):
 
 def test_KRITIK_ESKI_firmware_ACKinde_kip_alani_YOK_sayilir():
     """`K=` basmayan bir kart, canlı durumu KİRLETMEMELİ (kısa çizgi kalmalı)."""
-    import headless_core
+    import pemf_backend.headless_core as headless_core
 
     guncellemeler = headless_core.HeadlessCore._parse_stm_ok(_SahteCekirdek(), _ack_satiri(None))
     assert guncellemeler, "eski ACK satiri hic cozulemedi -> geriye uyumluluk KIRILDI"

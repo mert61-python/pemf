@@ -27,10 +27,10 @@ def _gecerli_duz_db(yol: Path, ad: str) -> bytes:
 
 
 def test_KRITIK_A45_rotasyon_KARISIK_HARFLI_kullanici_dosyasina_dokunmaz(temp_app_data, tmp_path, monkeypatch):
-    import services.headless_db_maintenance as hdm
-    from database import sqlcipher_util as su
-    from database.treatment_history_db import TreatmentHistoryDB
-    from services.headless_db_maintenance import HeadlessDBMaintenance
+    import pemf_backend.maintenance.headless_db_maintenance as hdm
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     nas = tmp_path / "NAS"
     nas.mkdir()

@@ -2,9 +2,9 @@
 # Author: mertaygn, cglrgrkn
 """D2.14 (B-3.42) — emanet betikleri (`hasta_anahtari_emanet.py`, `vault_emanet.py`) depo kökünden ALT SÜREÇTE koşar.
 
-F4 taşımasından (283c419) sonra `apps/backend` kökte değildi; sır okuyan alt komutlar `ModuleNotFoundError` veriyordu — emanet
+F4 taşımasından (283c419) sonra `backend/server/src/pemf_backend` kökte değildi; sır okuyan alt komutlar `ModuleNotFoundError` veriyordu — emanet
 fark edilmeden eskiyor, tatbikat hiç koşamıyordu. Düzeltme `a7a2b48` (D0Ö.19) ile geldi (kök İŞARET dosyasıyla bulunur,
-`apps/backend` sys.path'e eklenir); bu dosya planın kapısını GERÇEK yorumlayıcıda kurar — süreç içi koşu (conftest yolları)
+`backend/server/src` sys.path'e eklenir); bu dosya planın kapısını GERÇEK yorumlayıcıda kurar — süreç içi koşu (conftest yolları)
 kusuru MASKELER.
 
 Ortam: `betik_alt_sureci.yalitik_ortam` (kullanıcı/makine kökleri klon TEMP'inde, null kasa, PEMF_* yok) + sentetik veri kökü

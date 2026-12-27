@@ -35,7 +35,7 @@ function Get-PemfFootprint {
         # ⚠️ DENETİM 2026-08-04 (P1): 'C:\ProgramData\PEMF_System' KÖKÜ Kvkk=$false olarak
         # listeleniyordu ve koşulsuz `Remove-Item -Recurse` ile siliniyordu. Oysa üretim profili
         # (infra/deploy/device.env:58) `PEMF_DATA_DIR=C:\ProgramData\PEMF_System` veriyor ve
-        # apps/backend/utils/path_utils.py bunu `<PEMF_DATA_DIR>\PEMF_GUI` yapıyor → hasta DB'si (patients.db),
+        # backend/server/src/pemf_backend/common/path_utils.py bunu `<PEMF_DATA_DIR>\PEMF_GUI` yapıyor → hasta DB'si (patients.db),
         # tedavi geçmişi, `.sqlcipher_key` ve `pemf_secrets.json` TAM OLARAK o ağacın içindeydi.
         # Sonuç: "HASTA VERİSİ KORUNACAK" diyen varsayılan kaldırma, hasta verisini SİLİYORDU.
         # ÇÖZÜM: kökü ARTIK LİSTELEME; yalnız hasta-verisi OLMAYAN alt dizinleri say. Veri kökü
@@ -74,13 +74,13 @@ function Get-PemfFootprint {
         # Bu satır o ödünleşimin karşılığıdır — kaldırılırsa yetki geride kalır.
         # (Sıradan kaldır-kur bu dosyaya DOKUNMAZ; yalnız -IncludePatientData siler.)
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\device_identity.json'; Owner = 'shared'; Kvkk = $true }
-        # A-04 · D1.104 — YEREL MQTT BROKER KİMLİĞİ (`utils.mqtt_kimlik`; device_identity.json ile AYNI ödünleşim):
+        # A-04 · D1.104 — YEREL MQTT BROKER KİMLİĞİ (`pemf_backend.network.mqtt_kimlik`; device_identity.json ile AYNI ödünleşim):
         # ESP'lere YAKILAN parolanın tek kaynağı. Sıradan kaldır-kur DOKUNMAZ (silinseydi yeniden kurulumda yeni parola
         # üretilir, yakılmış ESP'ler broker'a BAĞLANAMAZ — bobinin STOP yolu kopardı); KVKK silmesi götürür.
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\mqtt_kimlik.json';    Owner = 'shared'; Kvkk = $true }
         # D2.74: staging profili bulut kimliğini AYRI tutar (infra/deploy/staging.env PEMF_DEVICE_IDENTITY_DIR=C:\ProgramData\PEMF_Staging).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\device_identity.json'; Owner = 'shared'; Kvkk = $true }
-        # ⚠️ Y85 (İG-9.88 · D2.E04): faturalanmamış AI tüketim defteri (`servers/jeton.py` → `<PEMF_DATA_DIR>\PEMF_GUI\jeton_bekleyen.json`
+        # ⚠️ Y85 (İG-9.88 · D2.E04): faturalanmamış AI tüketim defteri (`security/jeton.py` → `<PEMF_DATA_DIR>\PEMF_GUI\jeton_bekleyen.json`
         # — Y202: yukarıdaki KVKK `PEMF_GUI` satırlarıyla silinir; aşağıdaki kök yolları taşınmamış ESKİ konumdur; PEMF_DATA_DIR yoksa
         # `~\.pemf`). Hasta verisi DEĞİL ama cihaz kimliği taşır → yalnız -IncludePatientData siler; sıradan
         # kaldır-kur KORUR (silinseydi çevrimdışı birikmiş tüketim hiç faturalanmazdı). Eskiden hiçbir kaldırma dokunmuyordu.
@@ -88,7 +88,7 @@ function Get-PemfFootprint {
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\jeton_bekleyen.json'; Owner = 'shared'; Kvkk = $true }
         @{ Kind = 'PerUser'; Path = '.pemf\jeton_bekleyen.json';                       Owner = 'shared'; Kvkk = $true }
         # 4B-1.4: defterin atomik yazım geçici dosyası (`.tmp`) ve bozuk defter karantinası (`.bozuk`) — AYNI veri, AYNI kural
-        # (`servers/jeton.py` DEFTER_GECICI_EKI / DEFTER_KARANTINA_EKI).
+        # (`security/jeton.py` DEFTER_GECICI_EKI / DEFTER_KARANTINA_EKI).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\jeton_bekleyen.json.tmp';    Owner = 'shared'; Kvkk = $true }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\jeton_bekleyen.json.tmp';   Owner = 'shared'; Kvkk = $true }
         @{ Kind = 'PerUser'; Path = '.pemf\jeton_bekleyen.json.tmp';                         Owner = 'shared'; Kvkk = $true }
@@ -126,9 +126,9 @@ function Get-PemfFootprint {
         )
         # KVKK — Windows Credential Manager hedef adları. python-keyring'in Windows arka ucu hedefi
         # "<ad>@<servis>" biçiminde yazar (servis = 'PEMF_GUI'); ad listesi runtime'dan türetilir:
-        #   apps/backend/utils/secrets_manager.py  _keyring_get("sqlcipher_key"|"patient_fernet_key"|"master_secret")
-        #   keyring.set_password ile YAZANLAR: apps/backend/database/sqlcipher_util.py ("sqlcipher_key") +
-        #   pemf_gui/config.py ("patient_fernet_key") — ikisi de aşağıdaki listede (denetim 2026-09-06)
+        #   backend/server/src/pemf_backend/security/secrets_manager.py  _keyring_get("sqlcipher_key"|"patient_fernet_key"|"master_secret")
+        #   keyring.set_password ile YAZANLAR: backend/server/src/pemf_backend/database/sqlcipher_util.py ("sqlcipher_key") +
+        #   backend/server/src/pemf_backend/config.py ("patient_fernet_key") — ikisi de aşağıdaki listede (denetim 2026-09-06)
         # ⚠️ DENETİM 2026-09-06: burada 'fernet_key@PEMF_GUI' yazıyordu; runtime ise 'patient_fernet_key'
         # kullanır → o kayıt HİÇ silinmiyor, teardown ise sonucu doğrulamadığından her koşuda sahte
         # "kimlik silindi" raporluyordu. Ad düzeltildi + 'master_secret' eklendi. ESKİ adlar ('PEMF_GUI',

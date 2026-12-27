@@ -27,15 +27,15 @@ else:
 if project_path not in sys.path:
     sys.path.insert(0, project_path)
 # ⚠️ D4.18 (B-10.71) · D4.17 (B-9.2): F4'ten (2026-09-18) beri ürün paketleri (servers / utils / database / services /
-# controllers) `apps/backend` altında. `collect_submodules` aşağıda yalnız depo kökü yoldayken çağrılıyordu ve `except: pass`
+# controllers) `backend/server/src/pemf_backend` altında. `collect_submodules` aşağıda yalnız depo kökü yoldayken çağrılıyordu ve `except: pass`
 # boş sonucu yutuyordu → beş paketin beşi 0 modül: yalnız DİNAMİK yüklenen (string / importlib) bir ürün modülü donmuş EXE'den
-# SESSİZCE düşerdi (ör. services.credential_manager). Yol, toplamadan ÖNCE eklenir (Analysis `pathex` ile aynı).
+# SESSİZCE düşerdi (ör. pemf_backend.security.credential_manager). Yol, toplamadan ÖNCE eklenir (Analysis `pathex` ile aynı).
 # Kapı: tests/test_spec_BIRINCI_TARAF_paketleri_TOPLANIR_D417_D418.py
-backend_path = os.path.join(project_path, 'apps', 'backend')
+backend_path = os.path.join(project_path, 'backend', 'server', 'src')
 if backend_path not in sys.path:
     sys.path.insert(0, backend_path)
 
-# ⚠️ C0 (Y364 · PLAN-C §b C0-2): PAKET İÇİ YOLLAR TEK TABLODA — `apps/backend/utils/paket_yollari.py` (çalışma anı okuyucusu da onu
+# ⚠️ C0 (Y364 · PLAN-C §b C0-2): PAKET İÇİ YOLLAR TEK TABLODA — `backend/server/src/pemf_backend/common/paket_yollari.py` (çalışma anı okuyucusu da onu
 # okur), derleme tarafı `tools/build/paket_sozlesmesi.py`. Eskiden 10 girdi `if os.path.exists(...)` ile SESSİZCE atlanıyordu ve üç hedef
 # KAYNAK yolundan türetiliyordu (config, ai_hub, D4.27) → kaynak taşınınca paket içi yol sessizce değişirdi. Artık: git'te İZLENEN girdi
 # yoksa derleme DURUR; ÜRETİLEN girdi (web dışa aktarımı, DEMA dist, cloudflared) yoksa adı basılır — o paket yayınlanamaz, çünkü
@@ -186,7 +186,7 @@ except Exception as _e:
 
 # --- Proje veri dosyaları (headless için gerekli olanlar) ---
 # Config + credential dosyaları (ProductionConfigManager ilk açılışta üretir)
-config_dir = os.path.join(project_path, 'config')
+config_dir = os.path.join(project_path, 'backend', 'server', 'config')
 # C0: zorunlu girdi (yukarıda denetlendi); hedef KAYNAKTAN türetilmez → `_ps.PY.CONFIG` altına (DEPS yolu, PLAN-C §b-11)
 for root, dirs, files in os.walk(config_dir):
     # GÜVENLİK (P0 audit 2026-06-28): config/credentials/ GERÇEK MQTT/HiveMQ/ESP
@@ -194,7 +194,7 @@ for root, dirs, files in os.walk(config_dir):
     # credentials.json). EXE'ye GÖMME → EXE/disk sızıntısı = tüm broker kimlikleri ele
     # geçer = bobin topic'lerine publish = donanım kontrolü. Çalışma anında da paketten OKUNMAZ: bundled
     # hivemq_users.json ile cloud-cred doldurma 2026-06-28'de KALDIRILDI (production_config_manager.py),
-    # services/credential_manager hiçbir yerden içe aktarılmıyor (D6.51 · B-10.186).
+    # security/credential_manager hiçbir yerden içe aktarılmıyor (D6.51 · B-10.186).
     if 'credentials' in dirs:
         dirs.remove('credentials')
     for f in files:
@@ -225,7 +225,7 @@ print('[spec] Y38: cloud_mqtt_provision.json PAKETE GOMULMEZ (bulut E-stop aynas
 
 # Mosquitto broker (EXE içinde de bulunsun; ayrıca bağımsız servis de kurulabilir)
 # C0: zorunlu (başlatıcı güvenlik duvarı kuralı `_internal/bin/mosquitto/mosquitto.exe` — PLAN-C §b tablo #3).
-mosquitto_dir = os.path.join(project_path, 'bin', 'mosquitto')
+mosquitto_dir = os.path.join(project_path, 'backend', 'server', 'bin', 'mosquitto')
 datas.append((mosquitto_dir, _ps.PY.MOSQUITTO))
 
 # Dağıtım profilleri (infra/deploy/device.env, infra/deploy/server.env) → setup_services.ps1 -Mode okur
@@ -234,13 +234,13 @@ datas.append((deploy_dir, _ps.PY.DEPLOY))  # C0: zorunlu (APP kökü `_internal/
 
 # cloudflared (opt-in uzaktan erişim tüneli) — REPODA varsa bundle (offline saha için elle eklenir)
 # C0: ÜRETİLEN / dış girdi (git dışı) — yoksa yukarıda adı basıldı; yayın paketinde paket yol tabanı KIRMIZI.
-cloudflared_dir = os.path.join(project_path, 'bin', 'cloudflared')
+cloudflared_dir = os.path.join(project_path, 'backend', 'server', 'bin', 'cloudflared')
 if os.path.exists(cloudflared_dir):
     datas.append((cloudflared_dir, _ps.PY.CLOUDFLARED))
 
 # NSSM (Windows servis sarmalayıcı) — OFFLINE bundle: internetsiz klinikte servis kurulabilsin
 # (eskiden setup_services/install scriptleri nssm.cc'den indiriyordu → offline saha kuramıyordu).
-nssm_dir = os.path.join(project_path, 'bin', 'nssm')
+nssm_dir = os.path.join(project_path, 'backend', 'server', 'bin', 'nssm')
 datas.append((nssm_dir, _ps.PY.NSSM))  # C0: zorunlu (git'te izlenen `bin/nssm/nssm.exe`)
 
 # React frontend (FastAPI '/' kökünden serve eder)
@@ -259,7 +259,7 @@ if os.path.exists(frontend_dir):
 # DENETİM 2026-08-04 (P2): `VERSION` (backend/installer KANALI) bundle EDİLMİYORDU → frozen EXE
 # kendi sürümünü okuyamıyor, update_manager `frontend_version.json`'a (frontendOta kanalı, 1.4.x)
 # düşüyordu ve bu değer exe kanalının latest.json'ıyla (1.9.x) KARŞILAŞTIRILIYORDU. İki dosya da
-# bundle edilir; okuma sırası apps/backend/servers/update_manager.py::_version_paths()'te VERSION önceliklidir.
+# bundle edilir; okuma sırası backend/server/src/pemf_backend/update/update_manager.py::_version_paths()'te VERSION önceliklidir.
 # C0: ikisi de zorunlu (başlatıcı `install::kurulu_surum` → `_internal/VERSION`).
 ver_txt = os.path.join(project_path, _ps.PY.SURUM_DOSYASI)
 datas.append((ver_txt, '.'))
@@ -267,12 +267,12 @@ datas.append((ver_txt, '.'))
 ver_json = os.path.join(project_path, _ps.PY.FRONTEND_SURUM_DOSYASI)
 datas.append((ver_json, '.'))
 
-# I18N-0 (Y157): sunucu çeviri katalogları — `utils/ceviri.py` donmuş EXE'de `_MEIPASS/i18n`'den okur (donmuş dal önce). Katalog YOKSA
+# I18N-0 (Y157): sunucu çeviri katalogları — `common/ceviri.py` donmuş EXE'de `_MEIPASS/i18n`'den okur (donmuş dal önce). Katalog YOKSA
 # derleme DURUR: sessizce paketlenmeyen katalog sahada her sunucu iletisini anahtar adıyla gösterirdi. App katmanı kökü:
 # make_base_zip.APP_ROOTS. Kapı: tests/test_i18n_sunucu_altyapi.py (+ K-6).
-_i18n_dir = os.path.join(backend_path, 'i18n')
+_i18n_dir = os.path.join(backend_path, 'pemf_backend', 'i18n')
 if not (os.path.isfile(os.path.join(_i18n_dir, 'tr.json')) and os.path.isfile(os.path.join(_i18n_dir, 'en.json'))):
-    raise SystemExit(f"apps/backend/i18n/{{tr,en}}.json yok ({_i18n_dir}) — sunucu çevirileri paketlenemez (I18N K-6)")
+    raise SystemExit(f"backend/server/src/pemf_backend/i18n/{{tr,en}}.json yok ({_i18n_dir}) — sunucu çevirileri paketlenemez (I18N K-6)")
 datas.append((_i18n_dir, _ps.PY.I18N))
 
 # D3.48 (B-5.14 · Y18): model bütünlük manifesti (D3.45 takipli, `assets/models/ai_models_sha256.json`) → `_internal/ai_hub/` (APP katmanı —
@@ -299,15 +299,15 @@ if os.path.exists(sim_dir):
     datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))
 
 # DI2 (istem 98 · Y436) DİJİTAL İKİZ (FastAPI '/ikiz') — öğrencinin ÇEVRİMDIŞI derlemesi, APP katmanı (`_internal/ikiz`; DEMA'nın DEPS yolu
-# DEĞİŞMEZ). Kaynak `apps/ikiz/dist` İSTEĞE BAĞLI: yoksa paket bugünkü gibi (Simülasyon sekmesi DEMA'yı açar). Varsa `ikiz-paketi.json`
+# DEĞİŞMEZ). Kaynak `frontend/ikiz/dist` İSTEĞE BAĞLI: yoksa paket bugünkü gibi (Simülasyon sekmesi DEMA'yı açar). Varsa `ikiz-paketi.json`
 # (sha256 listesi) + içerik kuralları (göreli yol, satır içi betik yok, dış adres yok, ≤ 20 MB) TUTMAZSA derleme DURUR.
-ikiz_dir = os.path.join(project_path, 'apps', 'ikiz', 'dist')
+ikiz_dir = os.path.join(project_path, 'frontend', 'ikiz', 'dist')
 if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):
     from tools.build.ikiz_paketi_denetimi import denetle as _ikiz_denetle
 
     _ikiz_sorun = _ikiz_denetle(ikiz_dir)
     if _ikiz_sorun:
-        raise SystemExit("dijital ikiz paketi (apps/ikiz/dist) reddedildi: " + "; ".join(_ikiz_sorun))
+        raise SystemExit("dijital ikiz paketi (frontend/ikiz/dist) reddedildi: " + "; ".join(_ikiz_sorun))
     datas.append((ikiz_dir, _ps.hedef(_ps.PY.IKIZ_DIST)))
 
 # web_static / templates (servis edilebilir küçük kaynaklar; DEPS katmanı — Y364-3 ile Y3 deps yayınında kalkar). C0: zorunlu (izlenen).
@@ -316,7 +316,7 @@ for dir_name, _hedef_ad in (('web_static', _ps.PY.WEB_STATIC), ('templates', _ps
 
 # AI HUB (inference KODU + küçük .pkl/.json). Büyük ONNX'ler aşağıda ai_models ağacıyla gömülür.
 # KAYNAK ŞİFRELEME PAROLASI (2026-08-06) — `tools/build/_static_password.py` varsa EXE'ye kök seviyede
-# `_internal/_static_password.py` olarak gömülür; `apps/backend/utils/source_crypto.read_password()` onu İLK arar.
+# `_internal/_static_password.py` olarak gömülür; `backend/server/src/pemf_backend/security/source_crypto.read_password()` onu İLK arar.
 # YOKSA sessizce atlanır → şifresiz build normal çalışır (geliştirme akışı bozulmaz).
 # ⚠️ Parola üründe gider: kopyalamayı zorlaştırır, tersine mühendisliği ENGELLEMEZ.
 _pw_src = os.path.join(project_path, 'tools', 'build', '_static_password.py')
@@ -454,9 +454,9 @@ print(f"Toplam: {len(binaries)} binary, {len(datas)} data")
 
 # --- Hidden imports: SADECE headless paketler (GUI paketleri toplanmaz) ---
 hidden = []
-_BIRINCI_TARAF_PAKETLER = ('controllers', 'services', 'database', 'servers', 'utils', 'ai', _ps.KORUMALI_PAKET)
+_BIRINCI_TARAF_PAKETLER = ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", 'ai', _ps.KORUMALI_PAKET)
 _PICKLE_ZORUNLU_UCUNCU_TARAF = ('sklearn',)
-for pkg in ('controllers', 'services', 'database', 'servers', 'utils', 'ai',
+for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", 'ai',
             _ps.KORUMALI_PAKET, 'cryptography', 'numpy',
             # sklearn: pickled preprocessor/scaler nesneleri unpickle'da sklearn.impute /
             # sklearn.compose / sklearn.pipeline gibi alt modülleri ister; statik import'ta
@@ -487,7 +487,7 @@ for pkg in ('controllers', 'services', 'database', 'servers', 'utils', 'ai',
         if not _toplanan:
             raise SystemExit(
                 f"[BUILD FAIL] birinci-taraf paket '{pkg}' 0 modül döndü — sys.path'te değil mi? "
-                f"(apps/backend: {backend_path}). Dinamik yüklenen ürün modülleri EXE'den SESSİZCE düşerdi (D4.17)."
+                f"(backend/server/src: {backend_path}). Dinamik yüklenen ürün modülleri EXE'den SESSİZCE düşerdi (D4.17)."
             )
         hidden += _toplanan
         continue
@@ -541,13 +541,13 @@ for _cext_pkg in ('numba', 'llvmlite', 'soxr'):
         print(f"[SES] {_cext_pkg} .pyd toplama hatası: {_ce}")
 
 hidden += [
-    'event_bus', 'headless_core', 'backend_service',
+    'pemf_backend.event_bus', 'pemf_backend.headless_core', 'pemf_backend.backend_service',
     # ⚠️ FELAKET KURTARMA (2026-08-09 denetimi, ENGEL): `PEMF_Backend.exe --kurtarma ...`
     # bunu çağırır. Pakete girmezse, makinesi ölmüş bir veteriner elinde yedek + kurtarma kodu
-    # olmasına rağmen zarfı AÇAMAZ (sahada Python yok). Yalnız `tools.kurtarma` ve `tools.destek_paketi`
+    # olmasına rağmen zarfı AÇAMAZ (sahada Python yok). Yalnız `pemf_backend.kurtarma` ve `pemf_backend.destek_paketi`
     # (D6.47 · Y32: `PEMF_Backend.exe --destek-paketi` — backend çökmüşken destek paketi) bundle edilir;
     # tools/ altındaki diğer araçlar geliştirme içindir. Kapı: tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py
-    'tools', 'tools.kurtarma', 'tools.destek_paketi',
+    'pemf_backend.kurtarma', 'pemf_backend.destek_paketi',
     # web
     'fastapi', 'uvicorn', 'uvicorn.logging', 'uvicorn.loops', 'uvicorn.loops.auto',
     'uvicorn.protocols', 'uvicorn.protocols.http', 'uvicorn.protocols.http.auto',
@@ -583,18 +583,18 @@ hidden += [
     'matplotlib', 'matplotlib.pyplot', 'matplotlib.backends.backend_agg',
     # misc
     'joblib', '_cffi_backend', 'pkg_resources', 'xml.parsers.expat', '_ctypes',
-    # first-party: pemf_gui.config headless'te kullanılıyor (database.patient_database)
-    'pemf_gui', 'pemf_gui.config',
+    # first-party: pemf_backend.config headless'te kullanılıyor (pemf_backend.database.patient_database)
+    'pemf_backend.config',
 ]
 hidden += _sc_hidden if '_sc_hidden' in dir() else []  # sqlcipher3 submodulleri
 hidden = list(dict.fromkeys(hidden))  # dedup
 
 a = Analysis(
-    [os.path.join(project_path, 'apps', 'backend', 'backend_service.py')],
-    # ⚠️ `apps/backend` (2026-09-18, F4): urun paketleri oraya tasindi. Modul ADLARI
-    # DEGISMEDI (`servers.api_server` vb.) — PyInstaller onlari bu yoldan bulur, yani
+    [os.path.join(project_path, 'backend', 'server', 'src', 'pemf_backend', 'backend_service.py')],
+    # ⚠️ `backend/server/src/pemf_backend` (2026-09-18, F4): urun paketleri oraya tasindi. Modul ADLARI
+    # DEGISMEDI (`pemf_backend.api.api_server` vb.) — PyInstaller onlari bu yoldan bulur, yani
     # PYZ girdileri, hiddenimports ve kod-koruma zinciri AYNEN kalir.
-    pathex=[project_path, os.path.join(project_path, 'apps', 'backend')],
+    pathex=[project_path, backend_path],
     binaries=binaries,
     datas=datas,
     hiddenimports=hidden,
@@ -610,7 +610,7 @@ a = Analysis(
         # exclude satırlarına gerek kalmadı. Defansif kalanlar: tkinter (stdlib) + matplotlib'in
         # Qt backend'leri, ki matplotlib/cv2 transitif bir GUI backend çekmesin (matplotlib
         # yalnız Agg — aşağıdaki hooksconfig ile zorlanıyor). pemf_gui exclude EDİLMEZ:
-        # pemf_gui.config headless'te (database.patient_database) kullanılıyor.
+        # pemf_backend.config headless'te (pemf_backend.database.patient_database) kullanılıyor.
         'tkinter',
         'matplotlib.backends.backend_qt5agg', 'matplotlib.backends.backend_qtagg',
         'matplotlib.backends.backend_qt',

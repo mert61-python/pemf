@@ -250,7 +250,7 @@ def test_KRITIK_T4_importlib_kipi_ve_yollar_ETKIN(request):
     assert request.config.getoption("importmode") == "importlib"
     assert "--import-mode=importlib" in request.config.getini("addopts")
     yollar = {Path(p).resolve() for p in request.config.getini("pythonpath")}
-    assert {KOK, KOK / "apps" / "backend", TESTKIT_YOLU} <= yollar and yollar <= {
+    assert {KOK, KOK / "backend" / "server" / "src", TESTKIT_YOLU} <= yollar and yollar <= {
         Path(p or ".").resolve() for p in sys.path
     }
     assert all(p.is_dir() for p in yollar), "pythonpath'te olmayan dizin (taşımadan sonra sessizce boşalır)"
@@ -343,15 +343,15 @@ _URUN = (
     "backend/",
     "tools/build/",
     "tools/release/",
-    "tools/kurtarma.py",
-    "tools/destek_paketi.py",
+    "backend/server/src/pemf_backend/kurtarma.py",
+    "backend/server/src/pemf_backend/destek_paketi.py",
 )
 
 
 def test_KRITIK_urun_ve_paketleme_testkiti_ANMAZ():
     adlar = subprocess.run(["git", "ls-files", "-z"], cwd=KOK, capture_output=True, timeout=120).stdout.decode("utf-8")
     urun = [a for a in adlar.split("\0") if a.startswith(_URUN) and a.endswith((".py", ".spec", ".ps1", ".iss"))]
-    assert len(urun) > 250 and "apps/backend/servers/api_server.py" in urun, f"vakum: {len(urun)}"
+    assert len(urun) > 250 and "backend/server/src/pemf_backend/api/api_server.py" in urun, f"vakum: {len(urun)}"
     anan = [a for a in urun if re.search(r"(?:import|from)\s+pemf_testkit", (KOK / a).read_text(encoding="utf-8-sig"))]
     assert not anan, anan
     metin = (KOK / "pyproject.toml").read_text(encoding="utf-8")

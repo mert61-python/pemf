@@ -2,7 +2,7 @@
 """D0Ö.01 (B-3.84) KAPISI — hasta alan-şifreleme testi SIRAYA BAĞLI olmamalı.
 
 ARIZA: `tests/test_patient_encryption.py` `PatientDatabase`'i MODÜL DÜZEYİNDE bağlıyordu.
-`test_anahtar_uyusmazligi_karantina.py` `database.patient_database`'i sys.modules'tan silip
+`test_anahtar_uyusmazligi_karantina.py` `pemf_backend.database.patient_database`'i sys.modules'tan silip
 yeniden içe aktarınca test yamayı YENİ modüle yapıyor, bayat sınıf ise ESKİ modülün yamasız
 `get_sqlcipher_key`'ini kullanıyordu. Makinede bir at-rest anahtarı varsa DB tümden şifreli
 açılıyor, ham `sqlite3` okuması (:32) "file is not a database" ile düşüyor ve 'enc:' değişmezi
@@ -18,7 +18,7 @@ kasadan gelen tetik orada söner ve bu kapı sessizce kör olur (B-3.84 → B-3.
 İKİNCİ KOL (sqlcipher'dan bağımsız, Windows CI'da da koşar): modül süreç içinde yeniden yüklenir ve
 `_db()`'nin GÜNCEL sınıfı kurduğu doğrulanır.
 
-MUTASYON: `test_patient_encryption.py`'ye modül düzeyi `from database.patient_database import
+MUTASYON: `test_patient_encryption.py`'ye modül düzeyi `from pemf_backend.database.patient_database import
 PatientDatabase` bağını geri getirip `_db()`'yi ona bağlamak → iki kol da KIRMIZI.
 """
 
@@ -37,7 +37,7 @@ _SIFRELEME = "tests/test_patient_encryption.py"
 
 
 def _sqlcipher_var() -> bool:
-    from database.sqlcipher_util import import_sqlcipher
+    from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
     return import_sqlcipher() is not None
 
@@ -45,19 +45,19 @@ def _sqlcipher_var() -> bool:
 def test_KRITIK_modul_yeniden_yuklense_de_db_GUNCEL_sinifi_kurar(tmp_path, monkeypatch):
     """sqlcipher'dan BAĞIMSIZ kol (her CI bacağında koşar; Windows CI'da sqlcipher3 yok).
 
-    Karantina testinin yaptığını burada kendimiz yaparız: `database.patient_database` sys.modules'tan
+    Karantina testinin yaptığını burada kendimiz yaparız: `pemf_backend.database.patient_database` sys.modules'tan
     silinip yeniden içe aktarılır. `_db()` bundan SONRA GÜNCEL modülün sınıfını kurmalı; modül düzeyi
     bağ geri gelirse bayat sınıfı kurar (yamalar ıskalanır) → KIRMIZI. Modül ve paket özniteliği test
     sonunda monkeypatch ile ESKİ nesnelerine geri konur (bu testin kendisi sıra kusuru üretmesin)."""
     import importlib
 
-    import database
-    import database.patient_database as eski
+    import pemf_backend.database as database
+    import pemf_backend.database.patient_database as eski
 
     sifreleme_testi = suit_modulu("test_patient_encryption")  # takastan ÖNCE yüklenmiş olmalı
     monkeypatch.setattr(database, "patient_database", eski)
-    monkeypatch.delitem(sys.modules, "database.patient_database")
-    yeni = importlib.import_module("database.patient_database")
+    monkeypatch.delitem(sys.modules, "pemf_backend.database.patient_database")
+    yeni = importlib.import_module("pemf_backend.database.patient_database")
     assert yeni is not eski, "modül yeniden yüklenemedi — senaryo kurulamadı (test kör)"
 
     db = sifreleme_testi._db(tmp_path)
@@ -75,11 +75,11 @@ def test_KRITIK_sifreleme_testi_karantina_SONRASINDA_da_gecer(tmp_path, monkeypa
     # Tetik GERÇEKTEN kurulabiliyor mu (pozitif kontrol): aynı anahtar kaynağıyla YAMASIZ bir PatientDatabase
     # ŞİFRELİ açılmalı. Kaynak (env eski-okuyucusu) bir gün kalkarsa alt süreçte tetik kurulmaz ve mutant
     # YEŞİL kalırdı — burada "tetik kurulamadı" diye KIRMIZI olur.
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     monkeypatch.setenv("PEMF_SQLCIPHER_KEY", anahtar)
     monkeypatch.setattr(sm, "_cache", None)
-    import database.patient_database as pdb
+    import pemf_backend.database.patient_database as pdb
 
     assert pdb.PatientDatabase(str(tmp_path / "tetik_kontrol.db")).at_rest_encrypted, (
         "tetik kurulamadı: PEMF_SQLCIPHER_KEY varken yamasız PatientDatabase ŞİFRELİ açılmadı — sıra kapısı kör olurdu"

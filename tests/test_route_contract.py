@@ -88,7 +88,7 @@ GOLDEN_ROUTES = {
     ("/api/ai/vision/thermal", "POST"),
     # 2026-08-06 — masaüstü oturum devri (E-özelliği): Tauri client Supabase oturumunu backend'e
     # devreder, uygulama alıp kendi giriş ekranını atlar (çift giriş yok). Yalnız bellekte + yalnız
-    # 127.0.0.1/::1 (bkz. apps/backend/servers/auth_router.py, tests/test_desktop_session.py).
+    # 127.0.0.1/::1 (bkz. backend/server/src/pemf_backend/api/auth_router.py, tests/test_desktop_session.py).
     ("/api/auth/desktop-session", "DELETE"),
     ("/api/auth/desktop-session", "GET"),
     ("/api/auth/desktop-session", "POST"),
@@ -197,7 +197,7 @@ GOLDEN_ROUTES = {
     # GY-B1 / B2 (Y337 · istem 61 5b): "Kaydettim" doğrulama sorusu + kodu PDF olarak belge klasörüne / USB belleğe yazma (loopback).
     ("/api/system/recovery-challenge", "GET"),
     ("/api/system/recovery-code/kaydet", "POST"),
-    # GA (istem 53, 19-11 · Y298): geliştirici modülleri (dijital ikiz + kontrol) — `servers/modul_router.py`. Seçme / başlatma / uygulama
+    # GA (istem 53, 19-11 · Y298): geliştirici modülleri (dijital ikiz + kontrol) — `api/modul_router.py`. Seçme / başlatma / uygulama
     # yalnız JSON (D5), DURDUR / BIRAK her zaman açık (ACİL DURDUR modüllere de gider). Yığına AŞAMA 3'te girdi; sözleşme o gün
     # güncellenmemişti (zincir 56 AŞAMA 4 kapısında ölçüldü).
     ("/api/moduller", "GET"),
@@ -219,7 +219,7 @@ GOLDEN_ROUTES = {
     ("/api/ikiz/kamera/baslat", "POST"),
     ("/api/ikiz/kamera/kare", "GET"),
     ("/api/ikiz/kamera/durdur", "POST"),
-    # SHP-24 (R243 E:G7a · Y554 / Y557): seans şablonları — `servers/seans_sablonu_router.py`. Yükleme ≠ başlatma (karta yazan uç YOK);
+    # SHP-24 (R243 E:G7a · Y554 / Y557): seans şablonları — `api/seans_sablonu_router.py`. Yükleme ≠ başlatma (karta yazan uç YOK);
     # şablon hasta verisi taşımaz. KİMLİKLİ (muaf değil); gövdesiz `/yukle` yalnız JSON (D5).
     ("/api/seans-sablonlari", "GET"),
     ("/api/seans-sablonlari", "POST"),
@@ -238,7 +238,7 @@ GOLDEN_ROUTES = {
 
 
 def _current_routes():
-    from servers.api_server import app
+    from pemf_backend.api.api_server import app
 
     out = set()
     for r in app.routes:
@@ -251,7 +251,7 @@ def _current_routes():
 
 
 # ⚠️ KOŞULLU MOUNT (2026-08-12). `/simulator` üretimde ŞARTLI bağlanır — `api_server.py`:
-#     sim_path = packaged_resource_path(DEMA_DIST)   # utils/paket_yollari
+#     sim_path = packaged_resource_path(DEMA_DIST)   # common/paket_yollari
 #     if os.path.exists(sim_path): app.mount("/simulator", ...)
 # `dist` bir DERLEME ÇIKTISIDIR ve depoda izlenmez (`git ls-files` → 0), dolayısıyla CI'da
 # YOKTUR. Sözleşme bunu yansıtmadığı için test CI'da "Route KAYBOLDU: [('/simulator','')]"
@@ -259,8 +259,8 @@ def _current_routes():
 # Koşul üretimin KENDİ yardımcısıyla hesaplanır; api_server'daki şart değişirse burası da
 # birlikte değişsin, iki taraf ayrı ayrı eskimesin diye.
 def _simulator_mountlu() -> bool:
-    from utils.paket_yollari import DEMA_DIST
-    from utils.path_utils import packaged_resource_path
+    from pemf_backend.common.paket_yollari import DEMA_DIST
+    from pemf_backend.common.path_utils import packaged_resource_path
 
     return os.path.exists(str(packaged_resource_path(DEMA_DIST)))
 
@@ -268,7 +268,7 @@ def _simulator_mountlu() -> bool:
 def _ikiz_mountlu() -> bool:
     """DI2: `/ikiz` YALNIZ ikiz paketi (`index.html`) varsa bağlanır — üretimin KENDİ kararı (`api_server.ikiz_path`, bağlanan yol ya da
     None); depoda ikiz derlemesi yok → bugün CI'da da yerelde de bağlı DEĞİL."""
-    from servers.api_server import ikiz_path
+    from pemf_backend.api.api_server import ikiz_path
 
     return ikiz_path is not None
 

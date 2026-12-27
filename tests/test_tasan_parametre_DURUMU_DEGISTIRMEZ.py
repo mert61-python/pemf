@@ -36,7 +36,7 @@ def _coz(p):
 
 @pytest.fixture
 def hc_ortam(monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D6.45 (B-11.20) — jeton belgeleri kapının BUGÜNKÜ anahtarını anlatsın (Y194: jeton KOD düzeyinde kapalı).
 
-🔴 ÖLÇÜLEN (HEAD ebf1c3fe): Y194 (`3bb0d3e0`, 2026-10-24) jetonu KOD düzeyinde kapattı — `apps/backend/servers/jeton.py`
+🔴 ÖLÇÜLEN (HEAD ebf1c3fe): Y194 (`3bb0d3e0`, 2026-10-24) jetonu KOD düzeyinde kapattı — `backend/server/src/pemf_backend/security/jeton.py`
 `JETON_SAHIP_ACIK = False`, `JETON_ENFORCED = JETON_SAHIP_ACIK and _flag("PEMF_JETON_ENFORCED")`; ölçüm (`aj.sh betik`): ortam `1` →
 `JETON_ENFORCED=False`. Belgeler hâlâ yalnız ORTAM bayrağını anlatıyordu:
   · `docs/JETON-SISTEMI.md` §5 "`PEMF_JETON_ENFORCED` kapalı" ve Adım 6 "Bayrağı aç: `PEMF_JETON_ENFORCED=1`" — bugün bu adım HİÇBİR şeyi
@@ -38,7 +38,7 @@ def ortam_1_ile_kapi(tmp_path, monkeypatch):
     """Ortam bayrağı AÇIK (`1`) iken kapı gerçekten etkin mi — modül yeniden yüklenir, test sonunda temiz ortamla geri yüklenir."""
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("PEMF_JETON_ENFORCED", "1")
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     importlib.reload(j)
     yield {"etkin": bool(j.JETON_ENFORCED), "sahip_acik": bool(j.JETON_SAHIP_ACIK)}

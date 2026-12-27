@@ -78,7 +78,7 @@ YASAK = (
 @pytest.fixture
 def istemci():
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app, client=("127.0.0.1", 51245)) as c:
         yield c
@@ -86,8 +86,8 @@ def istemci():
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server
+    from pemf_backend.api import api_server
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     kok = tmp_path / "veri"
     kok.mkdir(parents=True, exist_ok=True)
@@ -151,7 +151,7 @@ def test_KRITIK_DUSUK_guvenli_sonucta_uyari_cumlesi_VAR(istemci, db):
 
 
 def _ogeler_metni(detay: dict, **kayit) -> str:
-    from utils.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
     ogeler = analiz_pdf_ogeleri({"patient_name": "Mia", "result_detail": detay, **kayit})
     return "\n".join(
@@ -218,7 +218,7 @@ def test_KARSIT_bilinen_tum_alanlar_TURKCE_etiketli_ve_sonda_kesin_tani_notu():
 
 def test_KRITIK_rapor_ureticisi_DIZGI_veri_yoluyla_da_kurulur(tmp_path):
     """2026-10-18: `__init__` içindeki yerel `from pathlib import Path` dizgi yolda UnboundLocalError attırıyordu (ölçüldü)."""
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     u = PDFReportGenerator(str(tmp_path / "veri"))
     assert str(u.app_data_dir).endswith("veri")

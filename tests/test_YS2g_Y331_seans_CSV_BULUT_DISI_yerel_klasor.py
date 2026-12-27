@@ -40,7 +40,7 @@ def ev(tmp_path, monkeypatch):
 
 
 def _gercek_cozucu():
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     cozucu = getattr(sak, "_orijinal_seans_csv_dizini", None)  # conftest yamasından ÖNCEKİ üretim çözücüsü
     assert cozucu is not None, "üretimde seans CSV çözücüsü (seans_csv_dizini) YOK — CSV hâlâ masaüstü çözücüsünden"
@@ -48,7 +48,7 @@ def _gercek_cozucu():
 
 
 def test_KRITIK_Y331_OneDrive_a_yonlendirilmis_masaustunde_CSV_BULUTA_yazilmaz(ev, monkeypatch):
-    import servers.seans_alan_kaydi as sak
+    import pemf_backend.session.seans_alan_kaydi as sak
 
     eski_masaustu, _ = sak._orijinal_masaustu_dizini()
     assert eski_masaustu == ev / "OneDrive" / "Desktop", "aparat: yönlendirilmiş masaüstü benzetimi tutmadı"
@@ -116,8 +116,8 @@ def test_KRITIK_Y331_seans_baslatma_DOSYA_ADINA_seans_NO_verir(o, monkeypatch): 
 
 @pytest.fixture
 def uc(monkeypatch, tmp_path):
-    import servers.seans_alan_kaydi as sak
-    from servers import api_server as api
+    import pemf_backend.session.seans_alan_kaydi as sak
+    from pemf_backend.api import api_server as api
 
     acilan = []
     hedef = tmp_path / "Seans CSV"

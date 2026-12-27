@@ -147,10 +147,10 @@ def test_KARSIT_KANIT_muafiyet_kapiyi_BOSALTMIYOR():
     # toplamak `apps` görünce yeşil verirdi — alt dizinlerden yalnız biri taransa bile.
     # Katman kaç segmentliyse yol da o derinlikte kesilir.
     yollar = [p.relative_to(KOK).as_posix() for p in _izlenen_metin_dosyalari()]
-    # ⚠️ 2026-09-18 (F4): `servers` artik `apps/backend/servers`. Katman listesi DISK yolunu
+    # ⚠️ 2026-09-18 (F4): `servers` artik `backend/server/src/pemf_backend`. Katman listesi DISK yolunu
     # anlatir, import adini DEGIL — ikisi bu tasimadan sonra AYRISTI.
     katmanlar = (
-        "apps/backend",
+        "backend/server/src/pemf_backend",
         "backend/server/scripts",
         "tools/build",
         "tools/dev",

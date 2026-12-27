@@ -33,7 +33,7 @@ def A():
 
 
 def test_KRITIK_govde_geometrisi_MERKEZ_ve_YON_kip_girdisi_IZGARASIYLA_ayni(A):
-    from servers.ai_pro_hedef import kedi_govde_geometrisi
+    from pemf_backend.ai.ai_pro_hedef import kedi_govde_geometrisi
 
     from ai_hub.odak import oneri
     from ai_hub.odak.alan import backend_to_olcum
@@ -66,7 +66,7 @@ def test_KRITIK_govde_geometrisi_MERKEZ_ve_YON_kip_girdisi_IZGARASIYLA_ayni(A):
     ],
 )
 def test_KARSIT_govde_geometrisi_YOKSA_None(bozma):
-    from servers.ai_pro_hedef import kedi_govde_geometrisi
+    from pemf_backend.ai.ai_pro_hedef import kedi_govde_geometrisi
 
     d = _organlar()
     if bozma == "yalniz_gogus":
@@ -85,8 +85,8 @@ def test_KARSIT_govde_geometrisi_YOKSA_None(bozma):
 
 
 def test_KRITIK_localize_AYNI_karenin_organlarindan_meta_odak_kedi_BAYAT_KALMAZ(monkeypatch):
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     kutu = {"org": _organlar()}
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
@@ -114,7 +114,7 @@ class _Kedi:
 
 
 def _plan_kur(monkeypatch, A, tmp_path, kip, geo):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from ai_hub.odak import oneri
 
@@ -131,8 +131,8 @@ def _plan_kur(monkeypatch, A, tmp_path, kip, geo):
 
 @pytest.mark.parametrize("hedef_id,kip", [(0, "KEDI_TV"), (2, "KEDI_ORGAN")])
 def test_KRITIK_kedi_ODAK_plani_doz_TUTAR_ve_kip_dogru(monkeypatch, A, tmp_path, hedef_id, kip):
-    from servers import ai_pro_hedef as hedef
-    from servers.ai_pro_hedef import kedi_govde_geometrisi
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.ai.ai_pro_hedef import kedi_govde_geometrisi
 
     geo = kedi_govde_geometrisi(_organlar())
     _plan_kur(monkeypatch, A, tmp_path, kip, geo)
@@ -147,8 +147,8 @@ def test_KRITIK_kedi_ODAK_plani_doz_TUTAR_ve_kip_dogru(monkeypatch, A, tmp_path,
 
 
 def test_KRITIK_govde_YOKSA_SURMEZ_engel_kediGovdeYok_EYLEM_iki_dilde(monkeypatch, A, tmp_path):
-    from servers import ai_pro_hedef as hedef
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.common import ceviri
 
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: _kok_kur(str(tmp_path / "veri_koku")))
     plan = hedef.odak_plani(_Kedi(None), {"x_mm": 0.0, "y_mm": 0.0, "z_mm": 0.0}, 0, 0.3)
@@ -159,8 +159,8 @@ def test_KRITIK_govde_YOKSA_SURMEZ_engel_kediGovdeYok_EYLEM_iki_dilde(monkeypatc
 
 def test_KRITIK_kedi_predict_MUHURDE_ODAK_varsa_ODAK_yoksa_SURMEZ_AP17(monkeypatch):
     """AP-17 (sahip 14 Kasım): ODAK'sız mühürde SIFIR — hocanın em_kedi modeline düşmez (eski sözleşme "yoksa eski yol" idi)."""
-    from servers import ai_pro_hedef as hedef
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.api import ai_router as air
 
     sag = hedef.KediSaglayici()
     cagri = []
@@ -178,7 +178,7 @@ def test_KRITIK_kedi_predict_MUHURDE_ODAK_varsa_ODAK_yoksa_SURMEZ_AP17(monkeypat
 
 @pytest.fixture
 def o(monkeypatch, tmp_path, A):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     from ai_hub.odak import oneri
 

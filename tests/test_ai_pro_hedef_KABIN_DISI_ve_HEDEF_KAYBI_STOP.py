@@ -135,7 +135,7 @@ def test_ARAC_kabin_yapilandirmasi_beklenen_yari_boyut():
     ],
 )
 def test_KRITIK_D185_kabin_DISI_ya_da_SONLU_OLMAYAN_hedef_REDDEDILIR_ve_UYARILIR(koord_cm, caplog):
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     caplog.set_level(logging.WARNING)
     organlar = {2: {"coord_cabin_cm": list(koord_cm), "reliability": 0.95}}
@@ -147,7 +147,7 @@ def test_KRITIK_D185_kabin_DISI_ya_da_SONLU_OLMAYAN_hedef_REDDEDILIR_ve_UYARILIR
 
 
 def test_KARSIT_D185_kabin_ICI_hedef_DEGISMEDEN_kabul():
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     sonuc = air._extract_organ_target({2: {"coord_cabin_cm": [10.0, -5.0, 3.0], "reliability": 0.95}}, 2, None)
     assert sonuc[0] is True and sonuc[1:4] == (100.0, -50.0, 30.0), f"kabin içi hedef değişti: {sonuc[:4]}"
@@ -155,7 +155,7 @@ def test_KARSIT_D185_kabin_ICI_hedef_DEGISMEDEN_kabul():
 
 def test_KRITIK_D185_sinir_KABIN_YAPILANDIRMASINI_izler_LITERAL_degil(monkeypatch):
     """Kabin farklı ölçülürse (A-17: kabin #6 yeniden ölçülecek) sınır kendiliğinden izlemeli."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     from ai_hub.inference_cat_organ.lib import cabin_config as cc
 
@@ -175,7 +175,7 @@ def test_KRITIK_D185_sinir_KABIN_YAPILANDIRMASINI_izler_LITERAL_degil(monkeypatc
 def test_KRITIK_D185_arastirma_saglayicisi_kabin_disi_hedefi_REDDEDER():
     from types import SimpleNamespace
 
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     class _Sahte(ai_pro_hedef._EmCvSaglayici):
         ad = "d185_sahte"
@@ -249,7 +249,7 @@ class _SahteKamera:
 
 
 def test_KRITIK_D185_DONGU_kabin_disi_hedefi_SURMEZ(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

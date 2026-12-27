@@ -188,8 +188,8 @@ def test_KRITIK_depoda_eski_ACIK_parola_YOK_yalniz_CHANGELOG_tarihcesi():
 # ── cihaz ekranı (uç) ──────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def uc(monkeypatch, tmp_path):
-    import servers.auth as auth
-    from servers import api_server, system_router
+    import pemf_backend.security.auth as auth
+    from pemf_backend.api import api_server, system_router
 
     monkeypatch.setattr(auth, "_require", True)
     for ad in (
@@ -204,7 +204,7 @@ def uc(monkeypatch, tmp_path):
 
 
 def test_KRITIK_cihaz_EKRANI_ssid_ve_parolayi_gorur_LAN_ve_tunel_GORMEZ(uc):
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     uc.dosya.parent.mkdir(parents=True)
     uc.dosya.write_text(json.dumps({"ssid": "PEMF-Gateway", "pass": "Kx7mQ2vR9tLp4Wn8"}), encoding="utf-8-sig")
@@ -234,7 +234,7 @@ def test_cihaz_ekrani_dosya_YOK_ya_da_BOZUK_ya_da_parolasiz_alanlar_None(uc, cap
 
 
 def test_hotspot_dosyalari_BETIKLE_AYNI_sira(monkeypatch, tmp_path):
-    from servers import system_router
+    from pemf_backend.api import system_router
 
     monkeypatch.setenv("ProgramData", str(tmp_path / "pd"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "lad"))

@@ -20,10 +20,10 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.patient_database import PatientDatabase
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import patient_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import patient_router
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     hdb = PatientDatabase(str(tmp_path / "patients.db"))
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
@@ -39,7 +39,7 @@ def o(tmp_path, monkeypatch):
 
 def test_KRITIK_sunucu_profili_basliksiz_ters_proxy_TUMUNU_SILEMEZ(o, monkeypatch):
     """server profili: backend loopback'e bağlı + kimlik kipi → 127.0.0.1'den gelen her istek proxy'dendir."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_LOOPBACK_BIND", True)
     monkeypatch.setattr(auth, "_require", True)
@@ -52,7 +52,7 @@ def test_KRITIK_sunucu_profili_basliksiz_ters_proxy_TUMUNU_SILEMEZ(o, monkeypatc
 
 
 def test_KRITIK_beyanli_ters_proxydan_TUMUNU_SILEMEZ(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", [ipaddress.ip_network("127.0.0.1/32")])
     r = o.c.post("/api/patients/delete_all", json={"confirm": "DELETE_ALL"})
@@ -62,7 +62,7 @@ def test_KRITIK_beyanli_ters_proxydan_TUMUNU_SILEMEZ(o, monkeypatch):
 
 
 def test_KARSIT_klinik_profili_cihazin_kendisi_SILER(o, monkeypatch):
-    from servers import auth
+    from pemf_backend.security import auth
 
     monkeypatch.setattr(auth, "_LOOPBACK_BIND", False)
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", [])

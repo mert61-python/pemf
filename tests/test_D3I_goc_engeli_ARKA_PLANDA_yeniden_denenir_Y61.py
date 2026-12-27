@@ -30,7 +30,7 @@ from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
 KOK = kok()
-BACKEND = KOK / "apps" / "backend"
+BACKEND = KOK / "backend" / "server" / "src" / "pemf_backend"
 DUZ_DB = b"SQLite format 3\x00" + b"ESKI-KOK" * 8
 
 _SURUCU = r"""
@@ -43,9 +43,9 @@ sys.path[:0] = [{kok!r}, {backend!r}]
 KIP = {kip!r}
 sonuc = {{"kip": KIP}}
 if KIP == "eski":
-    from database.patient_database import get_patient_database
-    from database.treatment_history_db import TreatmentHistoryDB
-    from utils.path_utils import get_app_data_directory
+    from pemf_backend.database.patient_database import get_patient_database
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.common.path_utils import get_app_data_directory
     pdb = get_patient_database()
     for i in range(2):
         pdb.add_patient({{"name": "EngelHasta%d" % i, "species": "kedi"}})
@@ -53,7 +53,7 @@ if KIP == "eski":
         cn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     TreatmentHistoryDB(get_app_data_directory()).close_connections()
 else:
-    import utils.path_utils as _pu
+    import pemf_backend.common.path_utils as _pu
     YAVAS = {{"suruyor": False, "deneme": 0}}
     _o_kopya = _pu._kopyala_dogrula
     def _kopya(kaynak, varis):
@@ -68,17 +68,17 @@ else:
                 YAVAS["suruyor"] = False
         return _o_kopya(kaynak, varis)
     _pu._kopyala_dogrula = _kopya
-    import headless_core as _hc
+    import pemf_backend.headless_core as _hc
     _hc.HeadlessCore.DB_YENIDEN_DENEME_ARALIKLARI_SN = (0.1, 0.2, 0.3)
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
     bs._start_cloud_sync = lambda logger: None
     bs._start_update_checker_safe = lambda logger: None
     bs._donanim_guncellemesi_kur = lambda core, logger, event_bus=None: None
     bs._start_db_maintenance = lambda core, logger: None
     bs._harden_secret_file_acls = lambda d, logger: None
-    import utils.agir_import as _ai
+    import pemf_backend.ai.agir_import as _ai
     _ai.torch_isit = lambda *a, **k: None
-    import servers.auto_discovery as _ad
+    import pemf_backend.network.auto_discovery as _ad
     _ad._get_local_ip = lambda: "127.0.0.1"
     HEDEF = os.path.join(os.environ["PEMF_DATA_DIR"], "PEMF_GUI")
 
@@ -94,7 +94,7 @@ else:
 
         def run(self):
             from fastapi.testclient import TestClient
-            from servers import api_server as api
+            from pemf_backend.api import api_server as api
             c = TestClient(api.app, client=("127.0.0.1", 50077))
 
             def saglik():
@@ -131,7 +131,7 @@ else:
             sonuc["deneme"] = YAVAS["deneme"]
             sonuc["sir_son"] = _sha(os.path.join(HEDEF, "pemf_secrets.json"))
             try:
-                from database.patient_database import get_patient_database
+                from pemf_backend.database.patient_database import get_patient_database
                 sonuc["hastalar"] = sorted(str(h.get("name")) for h in get_patient_database().get_all_patients())
             except Exception as e:
                 sonuc["hastalar"] = "HATA " + type(e).__name__
@@ -172,7 +172,7 @@ def _kos(tmp_path: Path, kip: str, makine: bool, at_rest: str) -> dict:
         env["PEMF_DATA_DIR"] = str(tmp_path / "makine")
     betik = tmp_path / f"surucu_{kip}.py"
     betik.write_text(
-        _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), kip=kip), encoding="utf-8"
+        _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent), kip=kip), encoding="utf-8"
     )
     p = kostur([str(betik)], cwd=tmp_path, env=env, sure=420)
     satir = [s for s in p.stdout.splitlines() if s.startswith("SONUC ")]
@@ -223,7 +223,7 @@ def test_KRITIK_D3I_A2_3_gecici_goc_engeli_ARKA_PLANDA_kalkar_kalici_engel_hicbi
 
 @pytest.fixture
 def kokler(tmp_path, monkeypatch):
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     eski_appdata = tmp_path / "kullanici" / "AppData" / "Roaming"
     eski = eski_appdata / "PEMF_GUI"
@@ -299,7 +299,7 @@ def test_KRITIK_D3I_A2_3_arka_plan_yeniden_acma_KURUCUDAN_ONCE_kendi_dosyasini_y
     denemesi yok → KIRMIZI."""
     import importlib
 
-    from utils import path_utils as pu
+    from pemf_backend.common import path_utils as pu
 
     m = importlib.import_module(f"database.{modul}")
     sira = []

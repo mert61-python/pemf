@@ -75,8 +75,8 @@ def test_KRITIK_gercek_orta_bolge_karesi_ENGELSIZ(tmp_path):
 
 @pytest.mark.parametrize("dil, sapma", [("tr", "9,1"), ("en", "9.1")])
 def test_KRITIK_eylem_metni_SAPMAYI_soyler_istek_dilinde(dil, sapma):
-    from servers import ai_pro_hedef as h
-    from utils import ceviri
+    from pemf_backend.ai import ai_pro_hedef as h
+    from pemf_backend.common import ceviri
 
     k = iy.katalog("sunucu", dil)
     jeton = ceviri.istek_dili_var.set(dil)

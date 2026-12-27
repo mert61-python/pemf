@@ -17,8 +17,8 @@ import threading
 import time
 from pathlib import Path
 
+import pemf_backend.api.api_server as api
 import pytest
-import servers.api_server as api
 
 from pemf_testkit import kok
 
@@ -62,7 +62,7 @@ def test_KRITIK_A1_iki_firmware_de_suresiz_tavani_ICERIR():
 
 def test_A1_tavan_backend_STM_deadline_ile_AYNI():
     """7200 sn = 120 dk — hardware_controller.GOZETIMSIZ_VARSAYILAN_DAKIKA ile parite."""
-    import controllers.hardware_controller as hc
+    import pemf_backend.device.hardware_controller as hc
 
     assert hc.GOZETIMSIZ_VARSAYILAN_DAKIKA * 60 == 7200, (
         "STM gözetimsiz varsayılanı değişmiş — firmware SURESIZ_TAVAN_SEC ile hizalayın"
@@ -487,7 +487,7 @@ def test_KRITIK_A3_handler_yalniz_CANLI_status_ile_tetikler():
 
 
 def test_KRITIK_A2_sirlar_yoksa_ayna_SESSIZ_devre_disi(monkeypatch):
-    monkeypatch.setattr("utils.secrets_manager.get_secret", lambda *a, **k: "")
+    monkeypatch.setattr("pemf_backend.security.secrets_manager.get_secret", lambda *a, **k: "")
     api._estop_cloud_mirror(sorted(TUM_ESP), "test")  # çökmemeli, paho'ya hiç dokunmamalı
 
 
@@ -498,7 +498,7 @@ def test_KRITIK_A2_F6_GERCEK_get_secret_ATLANDI_yolunu_izler(monkeypatch, caplog
     ÖLÜ DOĞMUŞTU ve testler monkeypatch yüzünden görmüyordu."""
     import logging as _logging
 
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     # kayıt kapısı: 4 anahtar registry'de
     for k in ("mqtt_cloud_host", "mqtt_cloud_port", "mqtt_cloud_user", "mqtt_cloud_pass"):
@@ -511,7 +511,7 @@ def test_KRITIK_A2_F6_GERCEK_get_secret_ATLANDI_yolunu_izler(monkeypatch, caplog
     # "sır TANIMSIZ" yolunu sınar → gömülü dosyayı da izole et (yoksa gerçek get_secret
     # gerçek kimliği bulur ve ayna testte GERÇEK buluta bağlanmaya kalkar!).
     monkeypatch.setenv("PEMF_CLOUD_PROVISION_PATH", r"C:\yok\boyle\bir\dosya.json")
-    with caplog.at_level(_logging.INFO, logger="servers.api_server"):
+    with caplog.at_level(_logging.INFO, logger="pemf_backend.api.api_server"):
         api._estop_cloud_mirror([6], "f6-test")  # GERÇEK get_secret — KeyError atmamalı
     assert any("ATLANDI" in r.message for r in caplog.records), (
         "ayna 'sırlar tanımsız → ATLANDI' info yolunu izlemedi (KeyError'a mı düştü?)"
@@ -531,7 +531,7 @@ def test_KRITIK_A2_sirlar_varsa_buluta_stop_yayinlar(monkeypatch):
             "mqtt_cloud_port": "8883",
         }.get(key, default)
 
-    monkeypatch.setattr("utils.secrets_manager.get_secret", fake_secret)
+    monkeypatch.setattr("pemf_backend.security.secrets_manager.get_secret", fake_secret)
 
     yayinlar = []
 
@@ -610,7 +610,7 @@ def test_KARSIT_KANIT_A2_estop_ayna_threadi_KODDA():
 def _sir_dosyasi_yaz(kok: Path, operator: dict) -> None:
     import json as _json
 
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     sm._cache = None
     assert sm.secrets_path().resolve().is_relative_to(kok.resolve()), f"sır yolu izole kökte değil: {sm.secrets_path()}"
@@ -621,7 +621,7 @@ def _sir_dosyasi_yaz(kok: Path, operator: dict) -> None:
 
 
 def test_KRITIK_D116_get_secret_SAYISAL_degeri_str_DONDURUR(temp_app_data):
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     _sir_dosyasi_yaz(temp_app_data, {"mqtt_cloud_port": 8883, "mqtt_cloud_user": 4242})
     assert sm.get_secret("mqtt_cloud_port", default="8883", generate=False) == "8883"
@@ -630,7 +630,7 @@ def test_KRITIK_D116_get_secret_SAYISAL_degeri_str_DONDURUR(temp_app_data):
 
 def test_KARSIT_D116_eksik_ve_bos_sir_VARSAYILANA_duser(temp_app_data):
     """str() dönüşümü "yok"u METNE çevirmesin: eksik anahtar 'None', boş sayı '0' DÖNMEZ (eski davranış)."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     _sir_dosyasi_yaz(temp_app_data, {"mqtt_cloud_port": 0})
     assert sm.get_secret("mqtt_cloud_port", default="8883", generate=False) == "8883"
@@ -697,7 +697,7 @@ def test_KRITIK_D116_sayisal_port_ile_GERCEK_ayna_buluta_STOP_yayinlar(temp_app_
     monkeypatch.setitem(sys.modules, "paho.mqtt", sahte_mqtt)
     monkeypatch.setitem(sys.modules, "paho.mqtt.client", sahte_paho)
 
-    with caplog.at_level(_logging.WARNING, logger="servers.api_server"):
+    with caplog.at_level(_logging.WARNING, logger="pemf_backend.api.api_server"):
         api._estop_cloud_mirror(sorted(TUM_ESP), "d116")
     assert not any("basarisiz" in r.getMessage() for r in caplog.records), [r.getMessage() for r in caplog.records]
     assert baglanti == [("ornek.hivemq.cloud", 8883)], baglanti

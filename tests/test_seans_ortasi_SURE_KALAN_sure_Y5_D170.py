@@ -144,7 +144,7 @@ def test_KRITIK_Y5_sure_degisikligi_ARADA_baslayan_YENI_seansa_YAZILMAZ(o, monke
     """1-F inceleme: uç seansın anlık görüntüsünü alıp süreyi KİLİT ALTINDA ve AYNI seans kimliğiyle yazar. Arada A durup B
     başlarsa A için girilen kalan süre B'nin bitişine YAZILMAMALI (B'nin hastası farklı süre alırdı). Pencere GERÇEK uçlarla
     zorlanır: anlık görüntüden SONRA çağrılan `_ai_seansi_mi` içinde A durdurulur, B başlatılır."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     _seans(o, 20)
     a_kimlik = o.api._active_session.get("session_id")

@@ -22,12 +22,12 @@ import tokenize
 from pathlib import Path
 
 import pytest
-from utils import surum_uyumu as su
+from pemf_backend.update import surum_uyumu as su
 
 from pemf_testkit import kok
 
 KOK = kok()
-UPDATE_MANAGER = KOK / "apps" / "backend" / "servers" / "update_manager.py"
+UPDATE_MANAGER = KOK / "backend" / "server" / "src" / "pemf_backend" / "update" / "update_manager.py"
 
 #: Ölçülen `exe/latest.json` (B-4.25) — aynı anahtarlar, aynı boşluklar; `firmware`/`uyumluluk` YOK.
 GERCEK_LATEST = {"version": "1.4.0", "installerUrl": "", "sha256": "", "mandatory": False, "notes": "taslak"}
@@ -35,7 +35,7 @@ GERCEK_LATEST = {"version": "1.4.0", "installerUrl": "", "sha256": "", "mandator
 
 @pytest.fixture()
 def fm(monkeypatch):
-    m = importlib.import_module("servers.firmware_manager")
+    m = importlib.import_module("pemf_backend.update.firmware_manager")
     importlib.reload(m)  # modül-global durum testler arasında sızmasın
     monkeypatch.setattr(m.um, "get_current_version", lambda: "1.9.51")
     monkeypatch.setattr(m.um, "get_status", lambda: {"previousStable": {"version": "1.9.20"}})

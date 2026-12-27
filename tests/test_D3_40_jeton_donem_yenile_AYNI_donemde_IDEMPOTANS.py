@@ -16,7 +16,9 @@ KOK = kok()
 
 
 def _govde() -> str:
-    sql = (KOK / "apps" / "backend" / "database" / "supabase_jetonlar.sql").read_text(encoding="utf-8")
+    sql = (KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_jetonlar.sql").read_text(
+        encoding="utf-8"
+    )
     m = re.search(r"create or replace function public\.jeton_donem_yenile\(.*?\$\$(.*?)\$\$;", sql, re.S | re.I)
     assert m, "jeton_donem_yenile bulunamadı"
     return re.sub(r"--[^\n]*", "", m.group(1))

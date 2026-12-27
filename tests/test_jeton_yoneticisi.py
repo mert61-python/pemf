@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """JETON YÖNETİCİSİ — cihaz tarafı (7. parti, sahip talimatı 2026-08-20).
 
-Ücretlendirme jeton tüketimine bağlandı (bkz. apps/backend/database/supabase_jetonlar.sql,
+Ücretlendirme jeton tüketimine bağlandı (bkz. backend/server/src/pemf_backend/database/supabase_jetonlar.sql,
 frontend/web/src/config.ts::JETON). Bu modül KLİNİK CİHAZINDA koşar ve üç zor koşulu birden
 karşılamak zorundadır:
 
@@ -35,7 +35,7 @@ _ORTAM_ANAHTARLARI = ("PEMF_JETON_ENFORCED", "PEMF_DATA_DIR")
 
 @pytest.fixture(autouse=True)
 def _ortam_ve_modul_geri_yukle():
-    """D5 (ortam sızıntısı envanteri): `_yeni` `os.environ`a DOĞRUDAN yazar ve `servers.jeton`u yeniden yükleyip `JETON_ENFORCED`i elle
+    """D5 (ortam sızıntısı envanteri): `_yeni` `os.environ`a DOĞRUDAN yazar ve `pemf_backend.security.jeton`u yeniden yükleyip `JETON_ENFORCED`i elle
     kurar — test bitince bunlar KALIYORDU (`PEMF_JETON_ENFORCED` sonraki dosyalara sızıyordu [ÖLÇTÜM]). Ortam eski hâline döner,
     modül o ortamla yeniden yüklenir. Gözcü: tests/ortam_sizinti_gozcusu.py"""
     once = {k: os.environ.get(k) for k in _ORTAM_ANAHTARLARI}
@@ -45,7 +45,7 @@ def _ortam_ve_modul_geri_yukle():
             os.environ.pop(k, None)
         else:
             os.environ[k] = v
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     importlib.reload(j)
 
@@ -56,7 +56,7 @@ def _yeni(tmp_path, **env):
     ortam.update(env)
     for k, v in ortam.items():
         os.environ[k] = v
-    import servers.jeton as j
+    import pemf_backend.security.jeton as j
 
     importlib.reload(j)
     from pemf_testkit.jwt_test_anahtari import TEST_JWKS

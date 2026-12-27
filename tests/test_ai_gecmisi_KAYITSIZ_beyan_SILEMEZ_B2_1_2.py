@@ -28,9 +28,9 @@ TEK = "tek@klinik.com"
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import api_server as api
-    from servers import operator_tokens
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.security import operator_tokens
 
     tdb = TreatmentHistoryDB(tmp_path / "gecmis")
     monkeypatch.setattr(api, "_get_treatment_db", lambda: tdb)
@@ -110,7 +110,7 @@ def test_KRITIK_eski_APK_cihaz_jetonuyla_LAN_operator_jetonu_YOK_beyanla_silemez
     _hekimler(o, AYSE, AYRILAN)
     _tohum(o, ((AYRILAN, 2),))
     assert o.yerel.post("/api/operators/remove", json={"email": AYRILAN}).status_code == 200
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     cihaz = eslesme.eslestir("eski-apk")[0]  # LE1 (Y329): LAN cihazı anahtarı yalnız eşleştirmeyle alır
     r = o.lan.post(

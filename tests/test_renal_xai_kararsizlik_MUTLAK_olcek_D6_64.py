@@ -132,7 +132,7 @@ def test_KRITIK_yanit_MUTLAK_olcu_tasir_ve_gosterilen_harita_ORANTILI(monkeypatc
 def test_KRITIK_router_ve_8100_mutlak_olcuyu_YANITA_tasir():
     """Yanıt zinciri: gömülü router ve :8100 aynı alanı (`xai_disagreement_max`) yanıta koyar (parite)."""
     for yol, isaret in (
-        (KOK / "apps" / "backend" / "servers" / "ai_router.py", "def analyze_histopath"),
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py", "def analyze_histopath"),
         (KOK / "ai_service" / "app.py", 'post("/infer/histopath")'),
     ):
         src = yol.read_text(encoding="utf-8")

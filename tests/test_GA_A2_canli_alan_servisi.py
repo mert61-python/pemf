@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) A2 — canlı alan: hesapçı (`servers/canli_alan_hesapci.py`, AYRI SÜREÇTE koşar) + ana sunucu tarafı (`servers/canli_alan.py`
+"""GA (istem 53) A2 — canlı alan: hesapçı (`field/canli_alan_hesapci.py`, AYRI SÜREÇTE koşar) + ana sunucu tarafı (`field/canli_alan.py`
 abonelik + 1 Hz döngü).
 
 SÖZLEŞME:
@@ -50,7 +50,7 @@ def _coz(veri):
 
 # ── hesapçı (alt süreç tarafı) ───────────────────────────────────────────────────────────────────────
 def test_KRITIK_GA_A2_izgara_CAM_ICI_merkezli_20mm_alt_katman_PLAKA():
-    from servers.canli_alan_hesapci import ADIM_MM, izgara
+    from pemf_backend.field.canli_alan_hesapci import ADIM_MM, izgara
 
     kok, boyut, P = izgara([555.0, 350.0, 405.0])
     assert ADIM_MM == 20.0
@@ -63,7 +63,7 @@ def test_KRITIK_GA_A2_izgara_CAM_ICI_merkezli_20mm_alt_katman_PLAKA():
 
 
 def test_KRITIK_GA_A2_kodla_8bit_OLCEK_ve_TABLO_DISI_255():
-    from servers.canli_alan_hesapci import KADEME, YOK, kodla
+    from pemf_backend.field.canli_alan_hesapci import KADEME, YOK, kodla
 
     tepe = np.array([0.0, 0.5, 1.0, 2.54, 7.0])
     ic = np.array([True, True, True, True, False])
@@ -79,7 +79,7 @@ def test_KRITIK_GA_A2_kodla_8bit_OLCEK_ve_TABLO_DISI_255():
 
 
 def test_KRITIK_GA_A2_hesap_URUN_MODELIYLE_ayni_ve_ileti_ALANLARI(modeller):
-    from servers.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
+    from pemf_backend.field.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
 
     h = Hesapci(modeller)
     v = h.isle(_istek([(1, 100.0, 0.5, 0.0), (3, 100.0, 0.25, 180.0), (7, 100.0, 0.4, 90.0)]))
@@ -115,7 +115,7 @@ def test_KRITIK_GA_A2_hesap_URUN_MODELIYLE_ayni_ve_ileti_ALANLARI(modeller):
 
 
 def test_KRITIK_GA_A2_farkli_frekans_ORTAK_PENCERE_ve_UYARILAR(modeller):
-    from servers.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
+    from pemf_backend.field.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
 
     from ai_hub.odak.alan import ortak_dalga, td_tepe_dalga
 
@@ -137,7 +137,7 @@ def test_KRITIK_GA_A2_farkli_frekans_ORTAK_PENCERE_ve_UYARILAR(modeller):
 
 
 def test_KRITIK_GA_A2_DEGISMEDIYSE_hesap_YOK_degisince_YENIDEN(modeller):
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     cagri = []
 
@@ -154,7 +154,7 @@ def test_KRITIK_GA_A2_DEGISMEDIYSE_hesap_YOK_degisince_YENIDEN(modeller):
 
 
 def test_KRITIK_GA_A2_KALIBRASYON_degisince_izgara_YENIDEN(modeller):
-    from servers.canli_alan_hesapci import Hesapci
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     K2 = ap.kalibrasyon()
     K2["kazanc"] = [v * 1.5 for v in K2["kazanc"]]
@@ -173,8 +173,8 @@ def test_KRITIK_GA_A2_KALIBRASYON_degisince_izgara_YENIDEN(modeller):
     [("kal", "kalibrasyonYok"), ("eski", "kalibrasyonEski"), ("dosya", "modelYok"), ("butunluk", "modelBozuk")],
 )
 def test_KRITIK_GA_A2_kalibrasyon_TABLO_yok_EYLEM_KODU_cokme_yok(hata, kod):
-    from servers.canli_alan_hesapci import Hesapci
-    from utils.model_downloader import ModelButunlukHatasi
+    from pemf_backend.ai.model_downloader import ModelButunlukHatasi
+    from pemf_backend.field.canli_alan_hesapci import Hesapci
 
     from ai_hub.odak.alan import KalibrasyonHatasi
 
@@ -191,8 +191,8 @@ def test_KRITIK_GA_A2_kalibrasyon_TABLO_yok_EYLEM_KODU_cokme_yok(hata, kod):
 
 
 def test_KRITIK_GA_A2_VARSAYILAN_model_VERI_KOKUNDEN_kalibrasyonsuz_EYLEM(tmp_path, monkeypatch):
-    from servers import canli_alan_hesapci
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.field import canli_alan_hesapci
 
     monkeypatch.setattr(path_utils, "get_app_data_directory", lambda: str(tmp_path))
     assert canli_alan_hesapci.Hesapci().isle(_istek([(1, 100.0, 0.5, 0.0)]))["durum"] == "kalibrasyonYok"
@@ -203,8 +203,8 @@ def test_KRITIK_GA_A2_hesapci_ALT_SUREC_girisi_JSON_satirlari(tmp_path, monkeypa
     (`sys.stdout` stderr'e yönlenir — kütüphane `print`i protokolü bozamaz)."""
     import sys
 
-    from servers import canli_alan_hesapci
-    from utils import path_utils
+    from pemf_backend.common import path_utils
+    from pemf_backend.field import canli_alan_hesapci
 
     monkeypatch.setattr(path_utils, "get_app_data_directory", lambda: str(tmp_path))
     monkeypatch.setattr(sys, "stdout", sys.stdout)  # main stdout'u yönlendirir — test sonunda geri gelsin
@@ -220,7 +220,7 @@ def test_KRITIK_GA_A2_hesapci_ALT_SUREC_girisi_JSON_satirlari(tmp_path, monkeypa
 
 # ── ana sunucu tarafı ────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_GA_A2_calisan_bobin_YOKSA_sifir_HESAP_cagrilmaz_bozuk_girdi_COKERTMEZ():
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     cagri = []
     kutu = {"d": {}}
@@ -248,7 +248,7 @@ def test_KRITIK_GA_A2_calisan_bobin_YOKSA_sifir_HESAP_cagrilmaz_bozuk_girdi_COKE
 
 
 def test_KRITIK_GA_A2_bobinler_NORMALLESIR_yanit_YOKSA_hata():
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     giden = []
     yanit = {"v": {"durum": "tamam", "x": 1}}
@@ -265,7 +265,8 @@ def test_KRITIK_GA_A2_bobinler_NORMALLESIR_yanit_YOKSA_hata():
 
 
 def test_KRITIK_GA_A2_VARSAYILAN_hesap_ALT_SUREC_ilk_turda_kurulur(monkeypatch):
-    from servers import alt_surec, canli_alan
+    from pemf_backend.common import alt_surec
+    from pemf_backend.field import canli_alan
 
     kurulan = []
 
@@ -292,7 +293,7 @@ def test_KRITIK_GA_A2_VARSAYILAN_hesap_ALT_SUREC_ilk_turda_kurulur(monkeypatch):
 
 
 def test_KRITIK_GA_A2_DONGU_yalniz_ABONE_varken_bitince_HESABI_KAPATIR():
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     gelen = []
     olay = threading.Event()
@@ -347,7 +348,7 @@ def test_KRITIK_GA_A2_DONGU_yalniz_ABONE_varken_bitince_HESABI_KAPATIR():
 
 
 def test_KRITIK_GA_A2_DONGU_hesap_istisnasi_HATA_durumu_kapatsiz_hesap():
-    from servers.canli_alan import CanliAlan
+    from pemf_backend.field.canli_alan import CanliAlan
 
     gelen = []
     olay = threading.Event()

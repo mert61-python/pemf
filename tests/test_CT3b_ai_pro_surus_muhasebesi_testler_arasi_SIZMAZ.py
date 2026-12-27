@@ -4,7 +4,7 @@
 
 ÖLÇÜLEN (ilk GitHub koşusu, critical-path-tests 46088377503 @ 6d1ebb75, xdist 4 işçi): `test_seans_ortasi_SURE_KALAN_sure_Y5_D170::
 test_KRITIK_Y5_KISALTMA_seans_KALAN_sureyle_biter_kayit_GERCEK_sureyi_yazar` KIRMIZI — "kayıt GERÇEK süreyi yazmalı (15 dk):
-durum='stopped' süre=0"; yerel CT1 / CT2 tam koşularında (farklı işçi dağılımı) yeşil. Kök neden: `servers.ai_pro_surus_muhasebesi.
+durum='stopped' süre=0"; yerel CT1 / CT2 tam koşularında (farklı işçi dağılımı) yeşil. Kök neden: `pemf_backend.ai.ai_pro_surus_muhasebesi.
 _kayitlar` (anahtar = `db_session_id`) modül-geneldir; AI Pro döngüsünü (`basla`) koşturup seansı tek kapanış yolundan
 (`_finalize_session_db` / `/session/stop`) kapatmayan test kaydı BIRAKIR. Aynı süreçte sonraki testin TAZE DB'sindeki seans da
 `id=1` alır → kapanışta bayat kayıt "hiç sürülmedi" sayılır → Manuel seans "Durduruldu · 0 dk · doz 0" yazılır.
@@ -19,7 +19,7 @@ _BASTA: dict = {}
 
 
 def test_1_SIZDIRAN_kol_AI_Pro_dongusu_basla_cagirip_KAPATMADAN_cikar():
-    from servers import ai_pro_surus_muhasebesi as m
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
 
     with m._kilit:
         _BASTA["kayitlar"] = dict(m._kayitlar)
@@ -28,7 +28,7 @@ def test_1_SIZDIRAN_kol_AI_Pro_dongusu_basla_cagirip_KAPATMADAN_cikar():
 
 
 def test_2_SONRAKI_test_TEMIZ_baslar_MANUEL_seans_kapanisi_DUZELTILMEZ():
-    from servers import ai_pro_surus_muhasebesi as m
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
 
     with m._kilit:
         kalan = dict(m._kayitlar)

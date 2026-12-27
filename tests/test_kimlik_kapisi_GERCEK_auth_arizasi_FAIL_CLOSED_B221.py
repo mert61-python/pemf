@@ -38,9 +38,10 @@ def _operatorleri_sil(c):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from database.patient_database import PatientDatabase
-    from servers import operator_tokens, patient_router
-    from servers.history_router import get_db
+    from pemf_backend.api import patient_router
+    from pemf_backend.api.history_router import get_db
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.security import operator_tokens
 
     from pemf_testkit import ai_pro_aparati as apa
     from pemf_testkit.kayitci_donanim import gercek_hc
@@ -87,7 +88,7 @@ class _Ariza:
         self.mp, self.tmp, self.kip = monkeypatch, tmp_path, kip
 
     def __enter__(self):
-        from database.auth_db import get_auth_db
+        from pemf_backend.security.auth_db import get_auth_db
 
         self.ctx = self.mp.context()
         m = self.ctx.__enter__()
@@ -123,7 +124,7 @@ def _seans_say(o, sid):
 @pytest.mark.parametrize("kip", ARIZA_KIPLERI)
 def test_KRITIK_auth_DB_okunamazken_kayitli_operator_VAR_sayilir(o, monkeypatch, kip):
     """MUTASYON: `AuthDB.list_operators`/`operator_exists` hatayı yutsun (bugünkü hâl) → KIRMIZI."""
-    from servers import auth
+    from pemf_backend.security import auth
 
     _iki_hekim_jetonlar(o)
     with _Ariza(monkeypatch, o.tmp, kip):
@@ -185,7 +186,8 @@ def test_KRITIK_auth_DB_okunamazken_kayitli_hekim_BEYANI_kayda_GECMEZ(o, monkeyp
 @pytest.mark.parametrize("kip", ARIZA_KIPLERI)
 def test_KRITIK_auth_DB_okunamazken_TUNEL_anonim_onay_200_KALIR_muhur_SAHIPSIZ(o, monkeypatch, kip):
     """D-2.2: erişim sınıfı değişmez (onay + başlatma 200); mühür ve seans sahibi kayıtlı hekim OLAMAZ."""
-    from servers import ai_approval, auth, eslesme
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.security import auth, eslesme
 
     _iki_hekim_jetonlar(o)
     pid = ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 5, "model": "kedi"})["id"]

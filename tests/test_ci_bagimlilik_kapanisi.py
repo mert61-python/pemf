@@ -3,7 +3,7 @@
 
 NEDEN VAR: Aynı mekanizma 8 günde ÜÇ kez kırmızı e-posta seli üretti (27 başarısız koşunun
 loglarından tek tek doğrulandı, 2026-08-18):
-  • `apps/backend/backend_service.py:21` modül düzeyinde `import uvicorn` → paket `requirements-test.txt`te
+  • `backend/server/src/pemf_backend/backend_service.py:21` modül düzeyinde `import uvicorn` → paket `requirements-test.txt`te
     yokken onu import eden ~20 test CI'da `ModuleNotFoundError` ile düştü (2026-08-10/12 arası
     15 koşu kırmızı; hattın İLK yeşili bu yüzden gecikti).
   • `ai_service/app.py:23` modül düzeyinde `import onnxruntime` → aynı sınıf, 2026-08-18'de
@@ -35,15 +35,24 @@ from pemf_testkit import suit_agaci
 KOK = pemf_testkit.kok()
 
 #: Üretim kodu: testlerin import ettiği, CI'da modül düzeyinde yüklenen ağaçlar.
-# ⚠️ YS1g (26-11): `servers` / `utils` 2026-09-18'de (F4) apps/backend/ altına TAŞINDI ama burada kök adıyla kalmıştı → kapı o günden
-# beri yalnız backend_service.py + ai_service'i tarıyordu (KÖR). Kökler apps/backend altında + her kök VAR mı kanıtlanır.
+# ⚠️ YS1g (26-11): `servers` / `utils` 2026-09-18'de (F4) backend/server/src/pemf_backend/ altına TAŞINDI ama burada kök adıyla kalmıştı → kapı o günden
+# beri yalnız backend_service.py + ai_service'i tarıyordu (KÖR). Kökler backend/server/src/pemf_backend altında + her kök VAR mı kanıtlanır.
 _URETIM = (
-    "apps/backend/backend_service.py",
-    "apps/backend/servers",
-    "apps/backend/services",
-    "apps/backend/database",
-    "apps/backend/controllers",
-    "apps/backend/utils",
+    "backend/server/src/pemf_backend/backend_service.py",
+    "backend/server/src/pemf_backend/api",
+    "backend/server/src/pemf_backend/ai",
+    "backend/server/src/pemf_backend/cabin",
+    "backend/server/src/pemf_backend/field",
+    "backend/server/src/pemf_backend/device",
+    "backend/server/src/pemf_backend/session",
+    "backend/server/src/pemf_backend/security",
+    "backend/server/src/pemf_backend/database",
+    "backend/server/src/pemf_backend/maintenance",
+    "backend/server/src/pemf_backend/reports",
+    "backend/server/src/pemf_backend/update",
+    "backend/server/src/pemf_backend/network",
+    "backend/server/src/pemf_backend/modules",
+    "backend/server/src/pemf_backend/common",
     "ai_service",
 )
 
@@ -105,12 +114,12 @@ def _modul_duzeyi_importlar(dosya: Path, derin: bool = False) -> set[str]:
     }
     stdlib = set(sys.stdlib_module_names)
     # ⚠️ YEREL PAKETLER ARTIK IKI YERDE (2026-09-18, klasor duzeni F4): urun paketleri
-    # (`servers/ services/ database/ utils/ controllers/`) `apps/backend/` altina tasindi.
+    # (`servers/ services/ database/ utils/ controllers/`) `backend/server/src/pemf_backend/` altina tasindi.
     # Import ADLARI degismedi, ama bu kapi "yerel mi" sorusunu KOKTE DIZIN VAR MI diye
     # olcuyordu -> tasima sonrasi `utils`/`controllers` DIS BAGIMLILIK sanildi ve kapi
     # yanlis kirmizi verdi. Iki kok de taranir.
     yerel = {p.stem for p in KOK.glob("*.py")} | {p.name for p in KOK.iterdir() if p.is_dir()}
-    _BACKEND = KOK / "apps" / "backend"
+    _BACKEND = KOK / "backend" / "server" / "src"
     if _BACKEND.is_dir():
         yerel |= {p.name for p in _BACKEND.iterdir() if p.is_dir()}
         yerel |= {p.stem for p in _BACKEND.glob("*.py")}
@@ -222,7 +231,9 @@ def test_KARSIT_KANIT_kapi_bos_gecmiyor():
         "imageio-ffmpeg düşmüş — hasta-görünür sessizlik kapısı (3 test) CI'da yine atlanır"
     )
     # backend_service.py'nin uvicorn'u gerçekten görülüyor (AST yolu çalışıyor).
-    assert "uvicorn" in _modul_duzeyi_importlar(KOK / "apps" / "backend" / "backend_service.py")
+    assert "uvicorn" in _modul_duzeyi_importlar(
+        KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
+    )
     # ai_service ağır paket çekiyor ve yakalanıyor.
     assert "onnxruntime" in _modul_duzeyi_importlar(KOK / "ai_service" / "app.py")
     # Sahte bir bildirilen kümesiyle sorun ÜRETİLİYOR (mutasyon simülasyonu).
@@ -231,18 +242,18 @@ def test_KARSIT_KANIT_kapi_bos_gecmiyor():
 
 
 def test_KARSIT_KANIT_ISLEV_ICI_import_ve_tasinan_kokler_OLCULUYOR_YS1g():
-    """YS1g: (1) `servers/jeton.py` `requests`i yalnız İŞLEV İÇİNDE yükler — modül düzeyi tarama görmez, derin tarama görür; bildirilenden
-    düşünce kapı YAKALAR (0cf83c06'da 46 test bu yüzden ModuleNotFoundError'du). (2) apps/backend altındaki kökler gerçekten taranır."""
-    jeton = KOK / "apps" / "backend" / "servers" / "jeton.py"
+    """YS1g: (1) `security/jeton.py` `requests`i yalnız İŞLEV İÇİNDE yükler — modül düzeyi tarama görmez, derin tarama görür; bildirilenden
+    düşünce kapı YAKALAR (0cf83c06'da 46 test bu yüzden ModuleNotFoundError'du). (2) backend/server/src/pemf_backend altındaki kökler gerçekten taranır."""
+    jeton = KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "jeton.py"
     assert "requests" not in _modul_duzeyi_importlar(jeton)
     assert "requests" in _modul_duzeyi_importlar(jeton, derin=True)
     bildirilen = _bildirilenler()
     assert "requests" in bildirilen and "torch" in bildirilen, "CI'ın kurduğu dosyalar (kilit + test) okunamıyor"
     assert "tools/build/myenv-requirements.txt" in _ci_kurulan_dosyalar(), "CI derleme kilidini kurmuyor"
     sahte = _karsilanmayanlar(bildirilen - {"requests"})
-    assert any(d.startswith("apps/backend/servers/") for d in sahte.get("requests", [])), (
+    assert any(d.startswith("backend/server/src/pemf_backend/security/") for d in sahte.get("requests", [])), (
         f"requests düşünce YAKALANMADI: {sahte}"
     )
-    assert {"servers", "utils", "services"} <= {
-        p.relative_to(KOK).parts[2] for p in _uretim_dosyalari() if len(p.relative_to(KOK).parts) > 3
+    assert {"api", "common", "network"} <= {
+        p.relative_to(KOK).parts[4] for p in _uretim_dosyalari() if len(p.relative_to(KOK).parts) > 5
     }

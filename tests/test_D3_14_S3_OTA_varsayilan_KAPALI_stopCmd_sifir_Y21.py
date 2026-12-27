@@ -71,7 +71,7 @@ def test_KRITIK_D3_14_acilirsa_PINLI_hosttan_baska_URL_reddedilir_ve_stopCmd_SIF
 def test_KARSIT_D3_14_URETICI_YOK_backend_ve_arayuz_yayinlamiyor():
     """Ölü-komut envanteri: dalın üreticisi yok (Y21 sahip listesi) — bayrak kapalıyken hiçbir akış kırılmaz."""
     bulgu = []
-    for kok in (KOK / "apps" / "backend", KOK / "frontend" / "ui" / "src"):
+    for kok in (KOK / "backend" / "server" / "src" / "pemf_backend", KOK / "frontend" / "ui" / "src"):
         for p in kok.rglob("*"):
             if p.suffix in {".py", ".ts", ".tsx"} and "__tests__" not in p.parts and "node_modules" not in p.parts:
                 try:

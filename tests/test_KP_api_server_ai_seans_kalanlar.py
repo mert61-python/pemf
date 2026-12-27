@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""KP-1 · apps/backend/servers/api_server.py · sözleşmeler: `start_ai_session` kenar yolları (hasta ayna satırı yazılamazsa seans
+"""KP-1 · backend/server/src/pemf_backend/api/api_server.py · sözleşmeler: `start_ai_session` kenar yolları (hasta ayna satırı yazılamazsa seans
 SAHİPSİZ başlar; anlık görüntüde "devam" sanılan seans kilitte bitmişse satırsız seans AÇILMAZ — Y65 `KayitAcilamadi`, oturuma
 dokunulmaz; DB çağrısı sürerken eşzamanlı AI (Auto) seansı başladıysa açılan satır "cancelled" mühürlenir ve süren seans
 korunur; canlı E bağlamı temizlenemese de seans başlar; devralınan elle seansın koşu kapatması düşse de seans "interrupted"
@@ -9,10 +9,10 @@ yok), mDNS başlatıcı (gerçek API portu ve "PEMF-Vet" adı; hata yutulur ve g
 (giriş belgesi `no-store`, içerik-hash'li varlık `immutable`, öteki dosya ve 304 yanıtı `no-cache`).
 
 Sahte EN ALT katta: tedavi DB'si (kayıtçı; arıza `sqlite3.OperationalError`), hasta defteri (`get_patient_database` → None),
-koşu kaydı kuyruğu (`utils.dongu_disi_yazim.calistir` → yürütücü kapalı `RuntimeError`), canlı E alanı modülü
+koşu kaydı kuyruğu (`pemf_backend.common.dongu_disi_yazim.calistir` → yürütücü kapalı `RuntimeError`), canlı E alanı modülü
 (`efield_live.seans_basladi`), donanım (`state.hardware.update_coil` kayıtçı), oturum kilidi (iki kritik bölge ARASINDA öteki
 iş parçacığının işi: `__enter__` kancası), uyku (`time.sleep` — yalnız döngü iş parçacığında turu bitirir), mDNS yayıncısı
-(`servers.auto_discovery.start_mdns`), statik dizin (tmp).
+(`pemf_backend.network.auto_discovery.start_mdns`), statik dizin (tmp).
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ def test_AI_SEANS_hasta_ayna_satiri_YAZILAMAZSA_seans_SAHIPSIZ_baslar(ortam, mon
 def test_AI_SEANS_devam_sanilan_seans_KILITTE_bitmisse_SATIRSIZ_acilmaz_Y65(ortam, monkeypatch):
     """Anlık görüntüde AI (Auto) seansı sürüyor (devam → satır açılmaz); kilit alınmadan hemen önce o seans durduruldu → Y65
     `KayitAcilamadi` (ürün metni), DB'ye gidilmez, oturum DEĞİŞMEZ (bitmiş seans olduğu gibi kalır)."""
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     a = ortam.a
     db = _Db()
@@ -134,7 +134,7 @@ def test_AI_SEANS_DB_cagrisi_SURERKEN_esZamanli_AI_Auto_basladiysa_satir_IPTAL(o
 
 def test_AI_SEANS_canli_E_baglami_TEMIZLENEMESE_de_seans_baslar(ortam, monkeypatch, caplog):
     """`efield_live.seans_basladi` RuntimeError → seans aktif (satır 501), günlükte "canlı E bağlamı temizlenemedi"."""
-    from servers import efield_live
+    from pemf_backend.field import efield_live
 
     a = ortam.a
     db = _Db()
@@ -157,7 +157,7 @@ def test_AI_SEANS_DEVRALMA_kosu_kapatma_DUSSE_de_eski_seans_INTERRUPTED_kapanir(
     """Aktif ELLE seans (satır 301, bobin STM) + koşu kaydı kuyruğu kapalı (`_finish_coil_run` RuntimeError) → AI Pro devralır:
     eski satır `interrupted` kapanır (+ bitiş damgası), uyarı "aktif MANUEL seansi devraldi … (db_id=301)"; "eski manuel seans
     kapatma hatasi" YAZILMAZ; yeni seans satırı 501."""
-    from utils import dongu_disi_yazim
+    from pemf_backend.common import dongu_disi_yazim
 
     a = ortam.a
     db = _Db()
@@ -324,7 +324,7 @@ def _gercek_mdns_baslatici(a):
 def test_MDNS_gercek_API_portu_ve_cihaz_adi_ile_baslar_hatasi_yutulur(ortam, monkeypatch, caplog):
     """`PEMF_API_PORT=8131` → `start_mdns(port=8131, device_name="PEMF-Vet")`; yayıncı OSError verirse istisna sızmaz, uyarı
     "mDNS başlatılamadı: …" yazılır."""
-    from servers import auto_discovery
+    from pemf_backend.network import auto_discovery
 
     baslat = _gercek_mdns_baslatici(ortam.a)
     cagri: list = []

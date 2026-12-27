@@ -60,6 +60,6 @@ def test_KARSIT_AIK_VERILMEMIS_kimlik_YINE_reddedilir_tavan_DEGISMEZ(o):
     _kaydir(o)
     assert o.c.post("/api/ai/pro/organ", json={"organ_id": 999, "model": "fantom"}).status_code == 422
     assert _oner(o, 11).status_code == 422, "henüz VERİLMEMİŞ kimlik 11 kabul edildi"
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     assert ai_pro_hedef.FantomSaglayici.azami_hedef == 8 and ai_pro_hedef.PetriSaglayici.azami_hedef == 96

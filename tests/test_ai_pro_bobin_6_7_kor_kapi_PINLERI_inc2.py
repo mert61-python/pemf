@@ -107,8 +107,7 @@ def test_KRITIK_AI_PRO_DURDUR_yedi_bobinin_HEPSINI_6_7_dahil_durdurur(o, kosul):
     """İNCELEME-2 (i1 M6 mutantı — `/ai/pro/stop` STOP kapsamından 6-7 düşer — 20 kapı dosyasında 330/330 YEŞİLDİ): D1.83'ten
     beri 6-7 STM'de sürülüyor; operatörün AI Pro Durdur'u (STM kopukken ve mandal kuruluyken de — Ö.4-Y8: STOP kapılanmaz)
     yedi bobinin HEPSİNİ durdurur, son paket 7×0."""
-    from servers import live_state
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali, live_state
 
     from pemf_testkit.kayitci_donanim import paket_coz
 

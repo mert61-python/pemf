@@ -35,7 +35,7 @@ def A():
 
 
 def test_YAPISAL_E_tablosu_AI_MODEL_KATMANINDA_izgara_B_ile_AYNI_manifestte():
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     from ai_hub.odak.alan import E_TABLOSU, VERI_DIZINI, alan_tablosu, e_tablosu, model_katmani_yolu
 
@@ -134,7 +134,7 @@ _CALISAN = [
 def test_KRITIK_efield_live_ODAK_TEK_kaynak_ve_TEMIZLENIR():
     """Y369 (sahip 04-12): vekil E yolu (hocanın EM doz modeli) SİLİNDİ — canlı E yalnız ODAK'tan; bağlam olsa da ODAK değeri yoksa
     E YOK (uydurma yok)."""
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     assert not hasattr(ef, "_predictor") and not hasattr(ef, "egitim_b_araligi_T"), "silinen vekil yol geri geldi"
     ef.set_context([{"centroid_cabin_mm": [0.0, 0.0, 0.0]}], 1, "fantom")
@@ -161,7 +161,7 @@ def test_KRITIK_efield_live_ODAK_TEK_kaynak_ve_TEMIZLENIR():
 
 
 def test_KRITIK_saglayici_SURULEN_planin_E_sini_tutar_ENGELDE_None(monkeypatch):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     f = hedef.FantomSaglayici()
     hedef.odak_ayarla(f, {"doz_mT": 0.4, "kip": "FANTOM"}, "Tümör 1")

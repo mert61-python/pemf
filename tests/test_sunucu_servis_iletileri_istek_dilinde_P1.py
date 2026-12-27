@@ -20,7 +20,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from utils import ceviri  # noqa: E402
+from pemf_backend.common import ceviri  # noqa: E402
 
 GH = "https://github.com/mert61-python/pemf-update/releases/download/v9.9.9/i.exe"
 ESKI_KANAL_KAPALI = (
@@ -40,7 +40,7 @@ def dilde(dil):
 
 @pytest.fixture
 def um(monkeypatch):
-    import servers.update_manager as m
+    import pemf_backend.update.update_manager as m
 
     m._status.clear()
     monkeypatch.setattr(m, "_applying", False, raising=False)
@@ -254,7 +254,7 @@ def test_KRITIK_durum_onbellegi_hata_metni_veri_degismez_gosterim_istek_dilinde(
 # ── GERÇEK uç: /api/update/status ───────────────────────────────────────────────────────────────────────
 def test_KRITIK_update_status_ucu_kanal_iletisi_istek_dilinde(um, monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as api_mod
+    from pemf_backend.api import api_server as api_mod
 
     monkeypatch.delenv("PEMF_LEGACY_EXE_UPDATE", raising=False)
     istemci = TestClient(api_mod.app, client=("127.0.0.1", 51939))
@@ -266,9 +266,9 @@ def test_KRITIK_update_status_ucu_kanal_iletisi_istek_dilinde(um, monkeypatch):
 # ── ayar kaydı reddi (okunamayan config.json → 503) ─────────────────────────────────────────────────────
 def test_KRITIK_ayar_kaydi_reddi_503_gövdesi_istek_dilinde(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as api_mod
-    from servers import settings_router as sr
-    from utils import production_config_manager as pcm
+    from pemf_backend.api import api_server as api_mod
+    from pemf_backend.api import settings_router as sr
+    from pemf_backend.common import production_config_manager as pcm
 
     sahip = pcm._sahip()
 
@@ -291,7 +291,7 @@ def test_KRITIK_ayar_kaydi_reddi_503_gövdesi_istek_dilinde(monkeypatch):
 
 def test_ayar_kaydi_reddi_GERCEK_uretici_iletisi_TR_bayt_bayt(tmp_path, monkeypatch):
     """Kaynağın GERÇEK ürettiği istisna iletisi (`ProductionConfigManager.save_config`) eski metinle bayt bayt aynı + EN."""
-    from utils import production_config_manager as pcm
+    from pemf_backend.common import production_config_manager as pcm
 
     yonetici = pcm.ProductionConfigManager.__new__(pcm.ProductionConfigManager)
     yonetici._user_config_unreadable = "PermissionError"

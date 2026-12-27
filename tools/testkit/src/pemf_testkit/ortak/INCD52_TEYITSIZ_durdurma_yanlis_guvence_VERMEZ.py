@@ -15,10 +15,10 @@ import pytest
 @pytest.fixture
 def ortam(monkeypatch):
     from fastapi.testclient import TestClient
-    from servers import api_server as a
-    from servers import live_state as ls
-    from servers.seans_alan_kaydi import SeansAlanKaydi
-    from utils import estop_mandali
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.session.seans_alan_kaydi import SeansAlanKaydi
 
     yayin: list = []
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m, **k: yayin.append(copy.deepcopy(m)))

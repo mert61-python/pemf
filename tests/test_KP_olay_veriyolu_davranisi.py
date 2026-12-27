@@ -14,7 +14,7 @@ import logging
 import threading
 from types import SimpleNamespace
 
-import event_bus as eb
+import pemf_backend.event_bus as eb
 import pytest
 
 

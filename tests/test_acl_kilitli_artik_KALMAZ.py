@@ -48,7 +48,7 @@ def test_KRITIK_emanet_testleri_tmpde_DUZ_METIN_YEDEK_birakmaz(tmp_path):
 
 @pytest.mark.skipif(os.name != "nt", reason="DACL kilidi Windows'a özgü (POSIX'te 0o600 — sahibi siler)")
 def test_KRITIK_yardimci_URUNUN_kilitledigi_yedegi_siler(tmp_path):
-    from utils.file_acl import lock_down_file
+    from pemf_backend.security.file_acl import lock_down_file
 
     p = tmp_path / "PEMF_GUI" / "x.db.plain.bak"
     p.parent.mkdir()
@@ -84,7 +84,7 @@ def test_KARSIT_yardimci_YALNIZ_verilen_koke_bakar(tmp_path):
 
 def _urunun_arka_plan_isini_baslat(monkeypatch, kok, yedek, birak, tut_sn):
     """Ürünün GERÇEK başlatıcısı; taraması yerine `yedek`i `birak` kurulana (ya da `tut_sn` dolana) dek AÇIK tutan iş."""
-    from database import sqlcipher_util as su
+    from pemf_backend.database import sqlcipher_util as su
 
     acildi = threading.Event()
 

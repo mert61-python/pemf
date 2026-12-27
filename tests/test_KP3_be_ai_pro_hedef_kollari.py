@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `servers/ai_pro_hedef.py` (AI Pro hedef sağlayıcıları) kapsanmayan kolları — her test bir DAVRANIŞ iddiası. Ürün kodu
+"""KP-3 C · `ai/ai_pro_hedef.py` (AI Pro hedef sağlayıcıları) kapsanmayan kolları — her test bir DAVRANIŞ iddiası. Ürün kodu
 DEĞİŞMEDİ; sürüş kararı (yeni red / kıskaç) YOK — yalnız GPU→CPU geri dönüşü, gösterim ve iskelet sözleşmesi ölçülür.
 
 - Kedi: GPU servisine devir patlarsa lokalizasyon / doz CPU-yerel yoldan YİNE üretilir (uyarıyla); bozuk lokalizasyon sonucunda OOD ve
@@ -18,9 +18,9 @@ from __future__ import annotations
 import logging
 
 import pytest
-from servers import ai_pro_hedef as aph
-from servers import ai_router as air
-from utils import ceviri
+from pemf_backend.ai import ai_pro_hedef as aph
+from pemf_backend.api import ai_router as air
+from pemf_backend.common import ceviri
 
 
 def test_kedi_gpu_devri_patlarsa_cpu_yerel_yol(monkeypatch, caplog):

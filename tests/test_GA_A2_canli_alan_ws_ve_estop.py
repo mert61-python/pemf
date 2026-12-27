@@ -33,7 +33,7 @@ class _Istemci:
 
 @pytest.fixture
 def ws_ortami(monkeypatch):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     dongu = asyncio.new_event_loop()
     a, b = _Istemci(), _Istemci()
@@ -72,7 +72,7 @@ def test_KRITIK_GA_A2_yayin_ALICISIZ_herkese_ALICILI_yalniz_abonelere(ws_ortami)
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as _api
+    from pemf_backend.api import api_server as _api
 
     class _HW:
         def __init__(self):
@@ -134,7 +134,7 @@ def test_KRITIK_GA_A2_api_gonderim_YALNIZ_abonelere(api, monkeypatch):
 def test_KRITIK_GA_A2_hesap_TAKILIYKEN_ACIL_DURDUR_ve_bobin_durdurma_DONER(api, monkeypatch):
     """Hesap (alt süreç yanıtı beklenirken) TAKILI → GERÇEK `HardwareController.stop_all_coils()`
     (durum kilidi) ve ACİL DURDUR ucu beklemeden döner; hesap hâlâ takılıdır (ACİL DURDUR onu beklemedi)."""
-    from servers import canli_alan
+    from pemf_backend.field import canli_alan
 
     from pemf_testkit.ai_pro_aparati import istemci, mandali_sifirla
     from pemf_testkit.kayitci_donanim import gercek_hc

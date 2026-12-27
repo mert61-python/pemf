@@ -47,7 +47,7 @@ KOK = kok()
 
 # ── surum_uyumu ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_ayristirilamayan_kural_siniri_karar_vermez_eslesen_kural_kazanir():
-    from utils import surum_uyumu as su
+    from pemf_backend.update import surum_uyumu as su
 
     bozuk = {"clientMin": "bir.iki", "firmwareMin": "1.0.0"}
     karar, neden = su.uyumlu_mu("1.9.54", "2.3.0", [bozuk])
@@ -59,7 +59,7 @@ def test_ayristirilamayan_kural_siniri_karar_vermez_eslesen_kural_kazanir():
 
 # ── source_crypto ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_kaynak_parolasi_ortam_once_sonra_gomulu_modul(monkeypatch):
-    from utils.source_crypto import read_password
+    from pemf_backend.security.source_crypto import read_password
 
     bos = types.ModuleType("_static_password")
     bos.SOURCE_PASSWORD = "   "
@@ -77,8 +77,8 @@ def test_kaynak_parolasi_ortam_once_sonra_gomulu_modul(monkeypatch):
 # ── data_export ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_yedek_paketi_bozuk_baslik_icerik_ve_bicim_ayri_hatalar():
     from cryptography.fernet import Fernet
-    from utils import ceviri
-    from utils import data_export as de
+    from pemf_backend.common import ceviri
+    from pemf_backend.maintenance import data_export as de
 
     with pytest.raises(de.ExportError) as e:
         de.decrypt_bundle(de.MAGIC + b"kisa", "parola")
@@ -108,7 +108,7 @@ class _ErisilemeyenAday:
 
 
 def test_varlik_denetimi_patlayan_aday_atlanir(monkeypatch, tmp_path):
-    from utils import platform_support as ps
+    from pemf_backend.network import platform_support as ps
 
     (tmp_path / "mosquitto.conf").write_text("x")
     gercek_path = ps.Path
@@ -125,7 +125,7 @@ def test_varlik_denetimi_patlayan_aday_atlanir(monkeypatch, tmp_path):
 
 # ── agir_import ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_torch_isitilamazsa_false_ve_yigin_izli_uyari(monkeypatch, caplog):
-    from utils import agir_import as ai_mod
+    from pemf_backend.ai import agir_import as ai_mod
 
     monkeypatch.setattr(ai_mod, "_isitildi", False)
 
@@ -151,7 +151,7 @@ def _wav(yol: Path, ornekler: list[int]) -> str:
 
 
 def test_rms_dbfs_bos_ve_deger_numpysiz_yol_ayni(monkeypatch, tmp_path):
-    from utils import ses_kalitesi as sk
+    from pemf_backend.ai import ses_kalitesi as sk
 
     assert sk.rms_dbfs([]) == float("-inf")
     assert sk.rms_dbfs([0.5, -0.5]) == pytest.approx(20 * math.log10(0.5))
@@ -164,8 +164,8 @@ def test_rms_dbfs_bos_ve_deger_numpysiz_yol_ayni(monkeypatch, tmp_path):
 
 # ── ai_rapor_ogeleri ──────────────────────────────────────────────────────────────────────────────────────────────────
 def test_rapor_ogeleri_sinir_degerleri():
-    from utils import ai_rapor_ogeleri as ro
-    from utils import ceviri
+    from pemf_backend.common import ceviri
+    from pemf_backend.reports import ai_rapor_ogeleri as ro
 
     assert ro._sayi(float("nan")) == "—" and ro._sayi(float("inf")) == "—"
     assert ro._yuzde("yuzde") is None and ro._yuzde(float("nan")) is None
@@ -182,7 +182,7 @@ def test_rapor_ogeleri_sinir_degerleri():
 
 # ── dongu_disi_yazim ──────────────────────────────────────────────────────────────────────────────────────────────────
 def test_iscinin_icinden_gelen_kayit_kendini_beklemez():
-    from utils import dongu_disi_yazim as ddy
+    from pemf_backend.common import dongu_disi_yazim as ddy
 
     def ic():
         return threading.current_thread().name
@@ -196,7 +196,7 @@ def test_iscinin_icinden_gelen_kayit_kendini_beklemez():
 
 
 def test_yurutucu_kapaliysa_eszamanli_yola_duser_sayac_geri_alinir(monkeypatch):
-    from utils import dongu_disi_yazim as ddy
+    from pemf_backend.common import dongu_disi_yazim as ddy
 
     kapali = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     kapali.shutdown()
@@ -207,7 +207,7 @@ def test_yurutucu_kapaliysa_eszamanli_yola_duser_sayac_geri_alinir(monkeypatch):
 
 
 def test_gec_biten_kayit_hatasi_gunluge_iptal_sessiz(caplog):
-    from utils import dongu_disi_yazim as ddy
+    from pemf_backend.common import dongu_disi_yazim as ddy
 
     bitti = ddy._gec_hata_gunlugu("seans-kapanisi")
     iptal = concurrent.futures.Future()
@@ -222,7 +222,7 @@ def test_gec_biten_kayit_hatasi_gunluge_iptal_sessiz(caplog):
 
 
 def test_bosalt_isci_yoksa_true_sure_dolarsa_false(monkeypatch):
-    from utils import dongu_disi_yazim as ddy
+    from pemf_backend.common import dongu_disi_yazim as ddy
 
     monkeypatch.setattr(ddy, "_yurutucu", None)
     assert ddy.bosalt(0.01) is True
@@ -239,7 +239,7 @@ def test_bosalt_isci_yoksa_true_sure_dolarsa_false(monkeypatch):
 
 # ── encrypted_import ──────────────────────────────────────────────────────────────────────────────────────────────────
 def test_sifreli_bulucu_gecersiz_koku_atlar_kurulum_bir_kez(monkeypatch, tmp_path):
-    from utils import encrypted_import as ei
+    from pemf_backend.security import encrypted_import as ei
 
     bulucu = ei.EncryptedFinder("parola")
     assert bulucu.find_spec("pkg.kp3_yok", path=[None, str(tmp_path)]) is None
@@ -254,7 +254,7 @@ def test_sifreli_bulucu_gecersiz_koku_atlar_kurulum_bir_kez(monkeypatch, tmp_pat
 
 # ── estop_mandali ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_onceki_oturum_ic_nedeni_cift_onek_almaz(tmp_path):
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     yol = tmp_path / "estop_mandal.json"
     yol.write_text(json.dumps({"aktif": True, "neden": f"{em.ONCEKI_OTURUM_NEDENI}:asiri_akim"}), encoding="utf-8")
@@ -264,7 +264,7 @@ def test_onceki_oturum_ic_nedeni_cift_onek_almaz(tmp_path):
 
 
 def test_denetlenemeyen_mandal_dosyasi_soylenir():
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     class _Patlayan:
         def is_dir(self):
@@ -274,7 +274,7 @@ def test_denetlenemeyen_mandal_dosyasi_soylenir():
 
 
 def test_sifirla_yazimi_eszamanli_kanca_patlasa_da_bildirim_firlatmaz(monkeypatch, tmp_path, caplog):
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     yol = tmp_path / "m" / "estop_mandal.json"
     em.kalicilik_kur(yol)
@@ -292,7 +292,7 @@ def test_sifirla_yazimi_eszamanli_kanca_patlasa_da_bildirim_firlatmaz(monkeypatc
 
 
 def test_is_parcacigi_acilamazsa_mandal_satir_ici_diske_yazilir(monkeypatch, tmp_path):
-    from utils import estop_mandali as em
+    from pemf_backend.device import estop_mandali as em
 
     yol = tmp_path / "estop_mandal.json"
     em.kalicilik_kur(yol)
@@ -312,7 +312,9 @@ def test_is_parcacigi_acilamazsa_mandal_satir_ici_diske_yazilir(monkeypatch, tmp
 # ── ai_client ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_bozuk_ai_zaman_asimi_iceri_aktarimi_dusurmez(monkeypatch, caplog):
     monkeypatch.setenv("PEMF_AI_SERVICE_TIMEOUT", "yuzseksen")
-    spec = importlib.util.spec_from_file_location("kp3_ai_client_kopya", KOK / "apps/backend/servers/ai_client.py")
+    spec = importlib.util.spec_from_file_location(
+        "kp3_ai_client_kopya", KOK / "backend/server/src/pemf_backend/ai/ai_client.py"
+    )
     kopya = importlib.util.module_from_spec(spec)
     with caplog.at_level(logging.WARNING):
         spec.loader.exec_module(kopya)
@@ -321,7 +323,7 @@ def test_bozuk_ai_zaman_asimi_iceri_aktarimi_dusurmez(monkeypatch, caplog):
 
 
 def test_yuklenen_dosya_servise_gider_girdi_yoksa_hata(monkeypatch):
-    from servers import ai_client as ac
+    from pemf_backend.ai import ai_client as ac
 
     giden: list = []
 
@@ -353,7 +355,7 @@ def test_yuklenen_dosya_servise_gider_girdi_yoksa_hata(monkeypatch):
 
 # ── image_domain ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_gri_bos_ve_boyasiz_goruntu_kollari():
-    from utils import image_domain as idm
+    from pemf_backend.ai import image_domain as idm
 
     gri = np.full((40, 40), 128, dtype=np.uint8)
     assert idm.analyze(gri) == (idm.GRAYSCALE, {"achromatic_ratio": 1.0, "stain_ratio": 0.0})
@@ -369,7 +371,7 @@ def test_gri_bos_ve_boyasiz_goruntu_kollari():
 
 
 def test_termal_hesap_patlarsa_dogrulama_firlatmaz(monkeypatch, caplog):
-    from utils import image_domain as idm
+    from pemf_backend.ai import image_domain as idm
 
     monkeypatch.setenv("PEMF_AI_DOMAIN_GUARD", "1")
 
@@ -384,7 +386,7 @@ def test_termal_hesap_patlarsa_dogrulama_firlatmaz(monkeypatch, caplog):
 
 
 def test_termal_tablo_yarisinda_kazananin_tablosu_kullanilir(monkeypatch):
-    from utils import image_domain as idm
+    from pemf_backend.ai import image_domain as idm
 
     # INC-B-34 DOG-3: yükleme anındaki arka plan ısıtması global tabloyla yarışmasın
     if idm._ISIT_IPLIGI is not None and idm._ISIT_IPLIGI.is_alive():

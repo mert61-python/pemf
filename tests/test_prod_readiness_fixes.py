@@ -44,8 +44,8 @@ def test_d1_cloud_pull_preserves_local_columns_and_search_index(temp_app_data, m
     """D-1 regresyon kalkanı: bir bulut-PULL, yerel-özel kolonları sıfırlamamalı ve hasta arama
     indeksini (FK ON DELETE CASCADE) yok etmemeli. Eski `INSERT OR REPLACE` (=DELETE+INSERT) ikisini de
     bozardı; `ON CONFLICT(id) DO UPDATE` korumalı. Gerçek `CloudSyncWorker._sync_patients` çalıştırılır."""
-    from database.patient_database import PatientDatabase
-    from servers.sync_worker import CloudSyncWorker
+    from pemf_backend.database.patient_database import PatientDatabase
+    from pemf_backend.network.sync_worker import CloudSyncWorker
 
     db_path = temp_app_data / "patients.db"
     db = PatientDatabase(str(db_path))
@@ -113,7 +113,7 @@ def test_d1_sync_worker_uses_non_destructive_upsert():
     """Kaynak-düzeyi sentinel: sync_worker patients yazımı `ON CONFLICT ... DO UPDATE` kullanmalı ve
     veri-yok-eden `INSERT OR REPLACE INTO patients`'a GERİ DÖNMEMELİ."""
 
-    src = kok() / "apps" / "backend" / "servers" / "sync_worker.py"
+    src = kok() / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py"
     text = src.read_text(encoding="utf-8", errors="ignore")
     assert "ON CONFLICT(id) DO UPDATE" in text
     assert "INSERT OR REPLACE INTO patients" not in text.replace(" ", " ")
@@ -126,7 +126,7 @@ def test_o2_plain_log_formatter_renders_rid_without_error():
     """Düz-metin formatter %(rid)s'i KeyError'suz render eder (istek-dışı bağlamda '-')."""
     import logging
 
-    from backend_service import _PlainLogFormatter
+    from pemf_backend.backend_service import _PlainLogFormatter
 
     fmt = _PlainLogFormatter("%(levelname)s [%(name)s] [%(rid)s] %(message)s")
     rec = logging.LogRecord("pemf.test", logging.INFO, __file__, 1, "merhaba", None, None)
@@ -147,7 +147,7 @@ def test_uvicorn_graceful_shutdown_tavani_ayarli():
     """Kapanış SINIRSIZ beklememeli — yoksa servis durdurmada bobin-STOP yolu hiç çalışmaz."""
     import argparse
 
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     args = argparse.Namespace(host="127.0.0.1", port=8123, log_level="info")
     server = bs._build_server(object(), args)
@@ -165,7 +165,7 @@ def test_graceful_shutdown_nssm_butcesine_sigiyor():
     aşarsa NSSM süreci SERT öldürür ve bobin-STOP yarıda kesilir."""
     import re
 
-    import backend_service as bs
+    import pemf_backend.backend_service as bs
 
     # ⚠️ DENETİM 2026-08-04 (P3): iki sayı da testte ELLE kopyalanmıştı ve `SAFE_STOP` değeri
     # YANLIŞTI (3.0 yazıyordu; gerçek toplam 1.5 STM-flush + 3.0 ESP-stop = 4.5). Yani test
@@ -208,7 +208,7 @@ def _health(monkeypatch, nonce: str, headers: dict | None = None):
     Launcher daima loopback'ten sorar → `client=("127.0.0.1", ...)` ile gercek yolu simule et.
     (Bu fark testi ilk yazdigimda yakalandi: kod dogru, kurulum yanlisti.)"""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     monkeypatch.setenv("PEMF_HEALTH_NONCE", nonce)
     with TestClient(api_server.app, client=("127.0.0.1", 51234)) as c:
@@ -233,7 +233,7 @@ def test_health_nonce_yokken_alan_None(monkeypatch):
     """Env verilmemişse (servis modu / eski akış) alan None — 200 davranışı değişmez."""
     monkeypatch.delenv("PEMF_HEALTH_NONCE", raising=False)
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     with TestClient(api_server.app, client=("127.0.0.1", 51234)) as c:
         body = c.get("/api/health").json()
@@ -258,14 +258,14 @@ def _health_with_session(active: bool, headers: dict | None = None, *, snapshot=
     `snapshot` verilirse `_build_ws_snapshot` onunla değiştirilir → gerçek kod yolu (seans +
     koşan bobin taraması) uçtan uca koşar."""
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     if snapshot is not None:
         onceki = getattr(api_server, "_build_ws_snapshot", None)
         api_server._build_ws_snapshot = lambda: snapshot
     else:
         onceki = None
-        from servers import update_manager as um
+        from pemf_backend.update import update_manager as um
 
         um_prev = um._has_active_treatment
         um._has_active_treatment = lambda: active
@@ -277,7 +277,7 @@ def _health_with_session(active: bool, headers: dict | None = None, *, snapshot=
             if onceki is not None:
                 api_server._build_ws_snapshot = onceki
         else:
-            from servers import update_manager as um2
+            from pemf_backend.update import update_manager as um2
 
             um2._has_active_treatment = um_prev
 
@@ -322,7 +322,7 @@ def test_health_aktif_seans_bayragi_tunel_proxysinden_SIZDIRILMAZ():
     """cloudflared 127.0.0.1'den baglanir; beyan edilmis proxy elenmezse bilgi tunele sizar."""
     import os
 
-    from servers import auth as _auth
+    from pemf_backend.security import auth as _auth
 
     os.environ["PEMF_TRUSTED_PROXIES"] = "127.0.0.1"
     _auth._TRUSTED_PROXIES = None  # onbellegi dusur
@@ -343,7 +343,7 @@ def test_health_nonce_LAN_istemcisine_de_SIZDIRILMAZ():
     aktif-tedavi bilgisi tüm LAN'a açılır ve TESTLER YEŞİL KALIRDI.
     """
     from fastapi.testclient import TestClient
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     for lan_ip in ("192.168.1.50", "10.0.0.7", "172.16.5.9"):
         with TestClient(api_server.app, client=(lan_ip, 51234)) as c:

@@ -9,8 +9,8 @@ from fastapi.testclient import TestClient
 
 
 def test_durum_ucu_ONIZLEMENIN_gecen_suresini_verir():
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     eski = (air._ai_hazirlik_active, air._ai_hazirlik_started_at)
     try:

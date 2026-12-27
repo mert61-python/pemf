@@ -20,11 +20,11 @@ fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok")
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import history_router as hr
-    from utils import pdf_report_generator as prg
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router as hr
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.reports import pdf_report_generator as prg
 
     get_treatment_db = prg.get_treatment_db
     TreatmentHistoryDB = get_treatment_db.__globals__["TreatmentHistoryDB"]

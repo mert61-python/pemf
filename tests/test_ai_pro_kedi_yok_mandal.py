@@ -24,7 +24,7 @@ import pytest
 
 def test_KRITIK_E3b_kedi_yok_istisna_yerine_temiz_False_doner(monkeypatch):
     """🔴 Segmentasyon hatası (kedi yok) İSTİSNA ATMAMALI; localized=False + kedi_var=False DÖNMELİ."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
 
@@ -44,7 +44,7 @@ def test_KRITIK_E3b_kedi_yok_istisna_yerine_temiz_False_doner(monkeypatch):
 def test_KARSIT_KANIT_E3b_organ_okluzyon_kedi_var_KORUNUR(monkeypatch):
     """Karşıt-kanıt: pose/PnP hatası = kedi VAR ama organ görünmüyor → İSTİSNA YUKARI fırlamalı
     (çağıran cache'teki kedi_var=True'yu korur). Aşırı-düzeltme (tüm istisnaları yut) bunu bozar."""
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
 

@@ -38,7 +38,7 @@ GUNLUK_1512 = [(False, 1), (False, 2), (False, 4), (False, 7), (False, 9), (Fals
 
 @contextlib.contextmanager
 def _dil(dil):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     jeton = ceviri.istek_dili_var.set(dil)
     try:
@@ -49,7 +49,7 @@ def _dil(dil):
 
 def _kuyu_yok_tahmini(monkeypatch, s, hedef_etiket="C3"):
     """`odak_plani` ürünün kip girdisi gibi `kuyuYok` engeli döndürür (ODAK alan modeli bu dosyanın konusu değil); `_odak_predict` GERÇEK."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     monkeypatch.setattr(hedef, "surus_kipi_maskesi", lambda: 0x60)
     monkeypatch.setattr(
@@ -69,7 +69,7 @@ def test_KRITIK_makullik_reddi_KOSULSUZ_karede_IZGARA_DOGRULANMADI_olcumuyle_met
 
 
 def test_KARSIT_makul_karede_IZGARA_DOGRULANMADI_YOK_ve_bozuk_olcum_SAYI_UYDURMAZ():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     assert hedef.izgara_dogrulanmadi_olcumu(_sonuc((), _plaus(True, 20))) is None
     assert hedef.izgara_dogrulanmadi_olcumu(types.SimpleNamespace(warnings=None, plausibility=None)) is None
@@ -92,7 +92,7 @@ def test_KRITIK_1512_dizisi_makullik_reddi_ve_kuyuYok_AYNI_turda_neden_IZGARA_OT
     assert not any(D), "sürme kapısı AYNEN: doğrulanmamış kuyu SÜRÜLMEZ"
     plan = s.son_odak_engel
     assert plan["engel"] == "izgaraOturmadi", plan
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     tr = hedef.odak_engel_metni(plan, dil="tr")
     assert "ızgarası bu karede oturmadı" in tr and "C3" in tr and f"{n} kuyu eşleşti" in tr, tr
@@ -106,7 +106,7 @@ def test_KARSIT_dogrulanmis_IZGARADA_kuyuYok_AYNEN_yeniden_secin_der(monkeypatch
     s.localize(KARE, 0)
     _kuyu_yok_tahmini(monkeypatch, s)
     assert s.son_odak_engel == {"engel": "kuyuYok", "engel_ek": {"hedef": "C3"}}
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     assert "yeniden seçin" in hedef.odak_engel_metni(s.son_odak_engel, dil="tr")
 
@@ -115,7 +115,7 @@ def test_KRITIK_sabit_numune_REFERANSI_dogrulanmamis_kareden_kurulduysa_makul_ka
     """Sabit numune referansı makullik reddi olan (ızgarası doğrulanmamış) kareden kurulduysa sonraki örtüşen karede plan referanstan →
     makul karede de neden "ızgara oturmadı" (referansın ölçümüyle); yeni seans referansı sıfırlar. R4-B.5: C3'süz kare referans OLMAZ
     (15-12 #65'in kökü — `test_R4B5_…`); referans C3'ün göründüğü (burada doğrulanmamış) kareden kurulur."""
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     s = _saglayici(
         [
@@ -138,7 +138,7 @@ def test_KRITIK_sabit_numune_REFERANSI_dogrulanmamis_kareden_kurulduysa_makul_ka
 
 
 def test_KRITIK_propose_kuyuYok_yolu_da_IZGARA_neden_ve_olcum_metinleri_UC_KOL():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     assert hedef.kuyu_yok_plani({"izgara_dogrulanmadi": None}, "B2") == {
         "engel": "kuyuYok",
@@ -155,8 +155,8 @@ def test_KRITIK_propose_kuyuYok_yolu_da_IZGARA_neden_ve_olcum_metinleri_UC_KOL()
 
 # ── TE-16: hiç sürülmemiş seansta "sürüş BAŞLAMADI" ─────────────────────────────────────────────────────────────────────────
 def _neden(monkeypatch, surdu, dil="tr"):
-    from servers import ai_pro_surus_muhasebesi as muh
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as muh
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setattr(air, "_muhasebe_sid", lambda: 4242)
     muh.basla(4242)
@@ -177,8 +177,8 @@ def test_KRITIK_hic_SURULMEMIS_seansta_SURUS_BASLAMADI_ve_IZGARA_nedeni_TR_EN(mo
 def test_KARSIT_SURULMUS_seansta_DURDURULDU_metni_AYNEN_ve_muhasebe_bilinmiyorsa_eski_metin(monkeypatch):
     tr = _neden(monkeypatch, surdu=True)
     assert "bobinler durduruldu" in tr and "BAŞLAMADI" not in tr, tr
-    from servers import ai_pro_surus_muhasebesi as muh
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as muh
+    from pemf_backend.api import ai_router as air
 
     assert muh.surdu_mu(None) is None and muh.surdu_mu(987654) is None
     monkeypatch.setattr(air, "_muhasebe_sid", lambda: None)
@@ -187,7 +187,7 @@ def test_KARSIT_SURULMUS_seansta_DURDURULDU_metni_AYNEN_ve_muhasebe_bilinmiyorsa
 
 # ── TE-16: panel "✓ Bulundu" yerine "Doğrulanmadı" — önbellek + status ucu ───────────────────────────────────────────────────
 def test_KRITIK_onbellek_ve_STATUS_izgaraDogrulanmadi_tasir_kalite_ve_kamera_kopunca_TEMIZLER(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     olcum = {"eslesen": 3, "en_az": 2, "ecc": False}
     monkeypatch.setattr(air, "_saglayici_meta", lambda: {"targets": [], "izgara_dogrulanmadi": olcum})
@@ -206,7 +206,7 @@ def test_KRITIK_onbellek_ve_STATUS_izgaraDogrulanmadi_tasir_kalite_ve_kamera_kop
 
 
 def test_KRITIK_kamera_KOPUNCA_izgara_bayragi_kalkar(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     monkeypatch.setitem(air._ai_organ_cache, "izgara_dogrulanmadi", {"eslesen": 1, "en_az": 2, "ecc": False})
     monkeypatch.setitem(air._ai_organ_cache, "kamera_koptu", False)
@@ -216,7 +216,7 @@ def test_KRITIK_kamera_KOPUNCA_izgara_bayragi_kalkar(monkeypatch):
 
 # ── TE-6: "%?" yok · art arda engelli → neden görünür · doğrulanan kuyu sayısı ───────────────────────────────────────────────
 def _kapi_meta(kod, olcum=None):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     kapi = {
         "surulebilir": False,
@@ -228,7 +228,7 @@ def _kapi_meta(kod, olcum=None):
 
 
 def test_KRITIK_durum_ucu_kuyu_araligi_metni_OLCULEN_sapmayi_soyler_yuzde_soru_YOK(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     meta = _kapi_meta("kuyu_araligi_sapti", {"kuyu_araligi": {"sapma": 0.093}})
     monkeypatch.setattr(air, "_saglayici_meta", lambda: meta)
@@ -239,7 +239,7 @@ def test_KRITIK_durum_ucu_kuyu_araligi_metni_OLCULEN_sapmayi_soyler_yuzde_soru_Y
 
 
 def test_KRITIK_olcusuz_kuyu_araligi_metni_SORU_isareti_basmaz_TR_EN():
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     for olcum in (
         None,
@@ -258,7 +258,7 @@ def test_KRITIK_olcusuz_kuyu_araligi_metni_SORU_isareti_basmaz_TR_EN():
 
 def test_KRITIK_ret_nedeni_kare_kare_DEGISSE_de_ucuncu_engelli_lokalizasyonda_NEDEN_gorunur(monkeypatch):
     """15-12 16:30 Koşullu: `kuyu_araligi_sapti` 10× / `few_candidates` 8× art arda karışık → KA KP9 "aynı kodla 2" hiç tutmadı."""
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     sira = [
         _kapi_meta("kuyu_araligi_sapti", {"kuyu_araligi": {"sapma": 0.091}}),
@@ -276,7 +276,7 @@ def test_KRITIK_ret_nedeni_kare_kare_DEGISSE_de_ucuncu_engelli_lokalizasyonda_NE
 
 
 def test_KARSIT_iletisiz_lokalizasyon_engelli_sayacini_da_SIFIRLAR(monkeypatch):
-    from servers import ai_router as air
+    from pemf_backend.api import ai_router as air
 
     sira = [
         _kapi_meta("kuyu_araligi_sapti", {"kuyu_araligi": {"sapma": 0.09}}),
@@ -293,7 +293,7 @@ def test_KARSIT_iletisiz_lokalizasyon_engelli_sayacini_da_SIFIRLAR(monkeypatch):
 
 @pytest.mark.parametrize("dil, parca", [("tr", "Doğrulanan kuyu: 1."), ("en", "Verified wells: 1.")])
 def test_KRITIK_makullik_reddi_ve_few_candidates_iletisi_DOGRULANAN_kuyu_SAYISIYLA(dil, parca):
-    from servers import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_hedef as hedef
 
     with _dil(dil):
         m1 = hedef.kapi_uyari_metni(None, "not_a_petri_plate", {"plaka_eslesen": 1})

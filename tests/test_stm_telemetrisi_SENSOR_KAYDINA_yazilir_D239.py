@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D2.39 (B-1.12) — "sensör kaydı HER ZAMAN açık" vaadi STM telemetrisiyle de gerçekleşir.
 
-ÖLÇÜLEN KUSUR: sürekli CSV kaydedicinin (`servers/sensor_kaydedici`) TEK çağıranı MQTT (ESP) işleyicisiydi ve o yol `PEMF_ESP_ENABLED`
+ÖLÇÜLEN KUSUR: sürekli CSV kaydedicinin (`device/sensor_kaydedici`) TEK çağıranı MQTT (ESP) işleyicisiydi ve o yol `PEMF_ESP_ENABLED`
 arkasında. Varsayılan saha yapılandırmasında (ESP kapalı) bobin 6-7'nin sıcaklık / alan ve bobin 1-5'in akım telemetrisi (`STM_TELE` →
 `hardware.stm.telemetry`) diske HİÇ yazılmıyor, hata da üretmiyordu (sahip kararı: "kayıt her zaman açık" — Y31).
 Düzeltme: STM telemetri işleyicisi aynı kaydediciyi çağırır (yalnız GELEN alanlar — ölçülmeyen alan boş kalır, 0.0 yazılmaz — Y6);
@@ -28,8 +28,8 @@ class _Olay:
 
 @pytest.fixture
 def kur(tmp_path, monkeypatch):
-    from servers import api_server as api
-    from servers import sensor_kaydedici as sk
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import sensor_kaydedici as sk
 
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     monkeypatch.delenv("PEMF_SENSOR_LOG", raising=False)

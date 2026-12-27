@@ -66,10 +66,11 @@ def _kararli(v, anahtar: str = ""):
 
 @pytest.fixture
 def kayit(monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker, history_router
+    from pemf_backend.api import api_server as api
+    from pemf_backend.api import history_router
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.session import coil_run_tracker
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -77,7 +78,7 @@ def kayit(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
     monkeypatch.setattr(coil_run_tracker, "_treatment_db_getter", lambda: db)
     monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: False)
-    import database.treatment_history_db as thdb
+    import pemf_backend.database.treatment_history_db as thdb
 
     monkeypatch.setattr(thdb, "get_treatment_db", lambda *_a, **_k: db)
     api.app.dependency_overrides[history_router.get_db] = lambda: db
@@ -210,8 +211,8 @@ def test_KRITIK_AI_Pro_DONGUSU_de_duty_mT_alanina_YAZMAZ(monkeypatch, tmp_path):
     kapı yalnız `/frame`'i koşuyordu — döngünün yazımını `intensity=rep_duty`'ye geri alan mutant 15 dosyada 133/133 YEŞİL
     kaldı. GERÇEK onay akışı + GERÇEK `_ai_pro_loop` (sahte kamera + sahte doz planı) + GERÇEK `live_state`."""
     import numpy as np
-    from servers import ai_pro_hedef
-    from servers import live_state as ls
+    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.device import live_state as ls
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

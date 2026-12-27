@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `servers/auth_router.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası (uçlar doğrudan çağrılır, ağ YOK):
+"""KP-3 C · `api/auth_router.py` kapsanmayan kolları — her test bir DAVRANIŞ iddiası (uçlar doğrudan çağrılır, ağ YOK):
 
 - `/api/auth/token`: sır deposu okunamazsa 500 + "token alınamadı" (istisna sızmaz, yığın izi yanıtta yok).
 - `/api/auth/desktop-session`: sözlük olmayan JSON gövde boş sayılır → erişim jetonu yok → 422.
@@ -8,7 +8,7 @@
 - SEC-1 (R243 E:G4b): `/api/auth/register` · `/login` · `/reset` · `/admin-code` KALDIRILDI (çağıran yok) — kolları buradan çıktı;
   INC-E-12 (E:G4b2): onların bıraktığı ölü `_safe_compare` silindi → testi de buradan çıktı (ölü kod + testi BİRLİKTE).
 
-Sahte EN ALT katta: sır deposu (`utils.secrets_manager.get_secret`), kimlik DB nesnesi (`get_auth_db` dönüşü), saat (`_time`), istek nesnesi.
+Sahte EN ALT katta: sır deposu (`pemf_backend.security.secrets_manager.get_secret`), kimlik DB nesnesi (`get_auth_db` dönüşü), saat (`_time`), istek nesnesi.
 """
 
 from __future__ import annotations
@@ -21,10 +21,9 @@ import json
 import types
 
 import pytest
-from database import auth_db
-from servers import auth
-from servers import auth_router as ar
-from utils import ceviri, secrets_manager
+from pemf_backend.api import auth_router as ar
+from pemf_backend.common import ceviri
+from pemf_backend.security import auth, auth_db, secrets_manager
 
 
 class _Istek:
@@ -107,7 +106,7 @@ def test_eslestirme_cozulemeyen_govde_403_ve_dogru_kodda_sir_hatasi_500(monkeypa
     def _patla(*a, **k):
         raise OSError("eşleştirme kaydı kilitli")
 
-    from servers import eslesme
+    from pemf_backend.security import eslesme
 
     monkeypatch.setattr(
         eslesme, "eslestir", _patla

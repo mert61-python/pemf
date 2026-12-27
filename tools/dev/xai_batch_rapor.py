@@ -24,7 +24,7 @@ kısıt uygulanmaz — düşman-doğrulama 2026-08-27: eski hâli docstring'in k
 (symlink/junction dahil) atlar.
 
 Sessizlik kapısı (ses): duygu ısı-haritası ancak kapıdan GEÇEN kayıt için üretilir
-(apps/backend/utils/ses_kalitesi — kapı-XAI sırası değişmezi); sessiz kayıt hata satırı olur.
+(backend/server/src/pemf_backend/ai/ses_kalitesi — kapı-XAI sırası değişmezi); sessiz kayıt hata satırı olur.
 
 Zarif düşüş: tek dosyanın hatası akışı DÜŞÜRMEZ; summary.csv'ye hata satırı
 yazılır ve devam edilir (plan ilkesi: XAI hatası analizi düşürmez).
@@ -44,18 +44,20 @@ from urllib.parse import quote
 
 # ── DEPO KÖKÜ + BACKEND YOLU (D0Ö.19/21 · B-10.32, B-9.27) ──────────────────
 # ⚠️ F4 taşımasından beri `utils` depo kökünde DEĞİL; yalnız kök eklendiği için ses kolu
-#    (`utils.ses_kalitesi`) her kayıtta `ModuleNotFoundError` verdi, kayıt kayıt yutuldu ve araç
+#    (`pemf_backend.ai.ses_kalitesi`) her kayıtta `ModuleNotFoundError` verdi, kayıt kayıt yutuldu ve araç
 #    exit 0 ile bitti. Kök İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
 #    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (işaret: pyproject.toml + apps/backend). Betik depo dışına mı taşındı?")
+    raise RuntimeError(
+        "depo kökü bulunamadı (işaret: pyproject.toml + backend/server/src/pemf_backend). Betik depo dışına mı taşındı?"
+    )
 
 
 KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (KOK, KOK / "apps" / "backend"):
+for _yol in (KOK, KOK / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -212,7 +214,7 @@ def _ses_kapili_explain(p: Path, xai_method: str | None) -> dict:
     import tempfile
 
     import imageio_ffmpeg
-    from utils.ses_kalitesi import sessiz_mi, wav_rms_dbfs
+    from pemf_backend.ai.ses_kalitesi import sessiz_mi, wav_rms_dbfs
 
     from ai_hub.inference_cat_sound.inference_cat_sound import xai_ses_isi_haritasi
 
@@ -296,7 +298,7 @@ def _kos_gorsel(modul: str, girdi: Path, cikti: Path, args) -> tuple[list[dict],
         except ImportError as e:
             # ⚠️ D0Ö.21 (B-9.27): import hatası KAYIT hatası değil ARAÇ hatasıdır. Eskiden kayıt kayıt
             # yutulup summary'ye HATA yazılıyor ve exit 0 dönülüyordu (F4'ten beri ses kolu tam böyle:
-            # `utils.ses_kalitesi` her kayıtta ModuleNotFoundError).
+            # `pemf_backend.ai.ses_kalitesi` her kayıtta ModuleNotFoundError).
             # ⚠️ D0Ö.21 ek: "her kayıt aynısını verir" HER ZAMAN doğru değil — ses kolunda torch/cv2/
             # grad_cam importu yalnız sessizlik kapısını GEÇEN kayıtta yapılır; o ana kadarki (sessiz)
             # kayıtların satırları summary/index'e YAZILMADAN durulur. Hata gürültülü (çıkış ≠0): bilerek.
@@ -361,9 +363,9 @@ def _kos_rna(girdi: Path, cikti: Path, args) -> tuple[list[dict], list[dict]]:
 
 # ── pdf ──────────────────────────────────────────────────────────────────────
 def _pdf_yaz(cikti: Path, baslik: str, kartlar: list[dict]) -> None:
-    """Opsiyonel: çıktı görsellerini tek PDF'te topla (utils.pdf_report_generator §KALAN B)."""
+    """Opsiyonel: çıktı görsellerini tek PDF'te topla (pemf_backend.reports.pdf_report_generator §KALAN B)."""
     try:
-        from utils.pdf_report_generator import get_pdf_generator
+        from pemf_backend.reports.pdf_report_generator import get_pdf_generator
 
         ogeler = []
         for k in kartlar:

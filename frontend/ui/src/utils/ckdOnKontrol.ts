@@ -2,7 +2,7 @@
 /**
  * ckdOnKontrol — CKD (kronik böbrek hastalığı) analizi için GÖNDERİM ÖNCESİ eyleme dönük ön-kontrol.
  * ============================================================================
- * B5 (denetim 2026-09-03): sunucunun asgari-girdi kapısı (utils/klinik_asgari.py: CKD_MIN_ALAN=6
+ * B5 (denetim 2026-09-03): sunucunun asgari-girdi kapısı (ai/klinik_asgari.py: CKD_MIN_ALAN=6
  * dolu alan VE {sc,bu,sg,al,hemo} çekirdeğinden en az biri) yalnız "Bulgular" düğmeleriyle
  * (rbc/pc/pcc/ba/htn/dm/cad/appet/pe/ane) ASLA sağlanamaz → sayısal alan girilmeden "ne seçilirse
  * seçilsin" 422 dönüyor, UI bunu jenerik "Analiz sırasında hata oluştu."a çeviriyordu (gerekçe

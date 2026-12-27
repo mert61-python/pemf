@@ -2,9 +2,9 @@
 # Author: mertaygn, cglrgrkn
 """D6.13 (B-3.60) — sitedeki "Aktif cihaz (30 gün)" sayısını veren `usage_counts()` `-dev` etiketli geliştirme / Docker satırlarını SAYMAZ.
 
-ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `servers/sync_worker._cihaz_adi` launcher'sız (elle / test / Docker / derleme dizini) her
+ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `network/sync_worker._cihaz_adi` launcher'sız (elle / test / Docker / derleme dizini) her
 backend'in bulut kaydını `<ad>-dev` adıyla yazar ve envanter için "süzmek için: `where name not like '%-dev'`" der (sahip kararı
-2026-08-30: engelleme değil ETİKETLEME). Ama `apps/backend/database/supabase_kullanim_sayaci.sql` `usage_counts` gövdesi `devices`
+2026-08-30: engelleme değil ETİKETLEME). Ama `backend/server/src/pemf_backend/database/supabase_kullanim_sayaci.sql` `usage_counts` gövdesi `devices`
 tablosunu SÜZMEDEN sayıyordu → site "Aktif cihaz (30 gün)" (`frontend/web` `DownloadStats` → `devices_active`) geliştirici makinelerini /
 Docker koşularını klinik cihazı gibi gösteriyordu.
 
@@ -21,8 +21,8 @@ import sqlite3
 from pemf_testkit import kok
 
 KOK = kok()
-SQL = KOK / "apps" / "backend" / "database" / "supabase_kullanim_sayaci.sql"
-SYNC = KOK / "apps" / "backend" / "servers" / "sync_worker.py"
+SQL = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "supabase_kullanim_sayaci.sql"
+SYNC = KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py"
 
 
 def _govde() -> str:

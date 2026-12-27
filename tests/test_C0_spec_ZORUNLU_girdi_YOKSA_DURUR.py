@@ -34,15 +34,18 @@ def _ayna(tmp: Path) -> Path:
     (kok / "tools" / "build").mkdir(parents=True)
     for ad in ("__init__.py", "make_model_zip.py", "PEMF_Backend_onedir.spec", "dema_iddia_denetimi.py"):
         shutil.copy2(KOK / "tools" / "build" / ad, kok / "tools" / "build" / ad)
-    shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
+    shutil.copytree(
+        KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n",
+        kok / "backend" / "server" / "src" / "pemf_backend" / "i18n",
+    )
     (kok / "assets" / "models").mkdir(parents=True)
     shutil.copy2(
         KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"
     )
     (kok / "ai_hub" / "ornek").mkdir(parents=True)
     (kok / "ai_hub" / "ornek" / "infer.py").write_text("# ornek\n", encoding="utf-8")
-    (kok / "config" / "alt").mkdir(parents=True)
-    (kok / "config" / "alt" / "ayar.json").write_text("{}", encoding="utf-8")
+    (kok / "backend" / "server" / "config" / "alt").mkdir(parents=True)
+    (kok / "backend" / "server" / "config" / "alt" / "ayar.json").write_text("{}", encoding="utf-8")
     return sozlesme_aynasi(kok)
 
 
@@ -75,10 +78,10 @@ def tam(tmp_path_factory):
 @pytest.mark.parametrize(
     "girdi",
     [
-        "config",
+        "backend/server/config",
         "infra/deploy",
-        "bin/mosquitto",
-        "bin/nssm",
+        "backend/server/bin/mosquitto",
+        "backend/server/bin/nssm",
         "web_static",
         "templates",
         "ai_hub",
@@ -107,7 +110,7 @@ def test_KARSIT_tum_girdiler_VARKEN_spec_GECER_uretilenler_ADLANIR(tam):
 
 def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_path):
     kok = _ayna(tmp_path)
-    for rel in ("frontend/ui/dist", "bin/cloudflared"):
+    for rel in ("frontend/ui/dist", "backend/server/bin/cloudflared"):
         (kok / rel).mkdir(parents=True)
         (kok / rel / "index.html").write_text("<html></html>", encoding="utf-8")
     dema = kok / "frontend" / "dema-simulator" / "dist"
@@ -123,7 +126,7 @@ def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_p
     hedefler = {Path(s).relative_to(kok).as_posix(): d for s, d in datas if Path(s).is_relative_to(kok)}
     assert hedefler["frontend/ui/dist"] == os.path.join("frontend", "dist")
     assert hedefler["frontend/dema-simulator/dist"] == str(Path("dema-terapi-simülatörü/dist"))
-    assert hedefler["bin/cloudflared"] == "bin/cloudflared"
+    assert hedefler["backend/server/bin/cloudflared"] == "bin/cloudflared"
 
 
 def test_KRITIK_hedefler_TEK_TABLODAN_ve_BUGUNKU_paketle_ayni(tam):

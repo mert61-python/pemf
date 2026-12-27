@@ -8,7 +8,7 @@ yazılır; geliştirme aracı (soak yayıncısı) `--kullanici/--parola` alır. 
 `tools/dev/soak_publish_5hz_8coil.py`'nin bağlanabileceği bir kimlik YOKTU (yalnız backend + ESP) — tek yol parolayı kabin
 YAML'ına elle yazmaktı (sır depoya girer) ya da backend/ESP kimliğini paylaşmak (CV, bobin control'üne yazabilir hâle gelir).
 
-KAPI: GERÇEK `utils.mqtt_kimlik` (izole makine deposu) + GERÇEK `cabin_config.load_cabin_config` + GERÇEK mosquitto 2.0.18
+KAPI: GERÇEK `pemf_backend.network.mqtt_kimlik` (izole makine deposu) + GERÇEK `cabin_config.load_cabin_config` + GERÇEK mosquitto 2.0.18
 (kurulum betiğinin yapılandırması, rastgele loopback portu): pemf_cv `pemf/coil/state`'e YAZAR, bobin control'üne / ack'e
 YAZAMAZ; soak aracının sondası `--kullanici/--parola` ile kimlikli broker'a bağlanır.
 """
@@ -37,7 +37,7 @@ PROFIL_IDLERI = [d.rsplit("/", 1)[1] for d, _ in PROFILLER]
 
 @pytest.fixture
 def mk(monkeypatch, tmp_path):
-    from utils import mqtt_kimlik
+    from pemf_backend.network import mqtt_kimlik
 
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))
     mqtt_kimlik._onbellek.clear()
@@ -73,7 +73,7 @@ def test_KRITIK_hazirla_pemf_cv_kimligi_ve_YALNIZ_kendi_konulari(mk, tmp_path):
 
 
 def test_KRITIK_eski_depo_YUKSELTILIR_backend_ESP_parolalari_DEGISMEZ(mk, tmp_path):
-    from utils.secrets_manager import _enc
+    from pemf_backend.security.secrets_manager import _enc
 
     depo = Path(mk._depo_yolu())
     depo.parent.mkdir(parents=True, exist_ok=True)

@@ -23,17 +23,17 @@ from pathlib import Path
 
 
 # ⚠️ SABİT DERİNLİK KALDIRILDI (2026-09-21): `parent.parent` taşımada sessizce
-#    kayar. Ayrıca `apps/backend` de eklenmeli — `tools/build/source_crypto.py`
-#    oradaki `utils.source_crypto`yu yeniden dışa aktarıyor ve F4'ten beri ÖLÜYDÜ.
+#    kayar. Ayrıca `backend/server/src/pemf_backend` de eklenmeli — `tools/build/source_crypto.py`
+#    oradaki `pemf_backend.security.source_crypto`yu yeniden dışa aktarıyor ve F4'ten beri ÖLÜYDÜ.
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
-        if (aday / "pyproject.toml").is_file() and (aday / "apps" / "backend").is_dir():
+        if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
             return aday
-    raise RuntimeError("depo kökü bulunamadı (pyproject.toml + apps/backend işareti yok)")
+    raise RuntimeError("depo kökü bulunamadı (pyproject.toml + backend/server/src/pemf_backend işareti yok)")
 
 
 GUII = _depo_koku(Path(__file__).resolve())
-for _yol in (GUII, GUII / "apps" / "backend"):
+for _yol in (GUII, GUII / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -46,7 +46,7 @@ from tools.build.source_crypto import (  # noqa: E402
 )
 
 # Şifrelenecek klasörler (build çıktısı içindeki GÖRELİ yollar).
-# ÖLÇÜLDÜ 2026-08-06: yalnız `ai_hub` düz .py olarak diske kopyalanıyor; apps/backend/servers/database/utils
+# ÖLÇÜLDÜ 2026-08-06: yalnız `ai_hub` düz .py olarak diske kopyalanıyor; backend/server/src/pemf_backend
 # zaten EXE'ye gömülü .pyc. Bu yüzden varsayılan kapsam ai_hub'tır (gerçek açık orası).
 # C0 (PLAN-C §b C0-3): ad TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`).
 DEFAULT_TARGETS = [f"_internal/{KORUMALI_PAKET}"]

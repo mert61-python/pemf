@@ -40,9 +40,9 @@ class _Termal:
 @pytest.fixture()
 def ortam(tmp_path, monkeypatch):
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path))
-    j = importlib.import_module("servers.jeton")
-    from servers import ai_router as air
-    from servers import api_server
+    j = importlib.import_module("pemf_backend.security.jeton")
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server
 
     monkeypatch.setattr(j, "JETON_ENFORCED", True)
     monkeypatch.setattr(j, "_son_uzlastirma", None, raising=False)
@@ -168,7 +168,7 @@ def test_SGI_2_4_KARSIT_GERCEK_uygulama_bagli_istemci_TAM_BIR_jeton(ortam):
 
 
 def test_SGI_2_4_KARSIT_ara_katmansiz_uygulamada_kopma_GORULUR():
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     app, sayac = _kucuk_uygulama(j, ara_katman=False)
     assert asyncio.run(_asgi_bir(app, kopuk=True)) == 200
     assert sayac["n"] == 0, "ara katmansız uygulamada da kopma görülmedi (sonda kör)"
@@ -177,7 +177,7 @@ def test_SGI_2_4_KARSIT_ara_katmansiz_uygulamada_kopma_GORULUR():
 
 
 def test_SGI_2_4_NEDEN_tek_bos_http_ara_katmani_kopmayi_gizler():
-    j = importlib.import_module("servers.jeton")
+    j = importlib.import_module("pemf_backend.security.jeton")
     app, sayac = _kucuk_uygulama(j, ara_katman=True)
     assert asyncio.run(_asgi_bir(app, kopuk=True)) == 200
     assert sayac["n"] == 0, "boş @app.middleware('http') arkasında istemci kopması GÖRÜLMEDİ → jeton düştü"

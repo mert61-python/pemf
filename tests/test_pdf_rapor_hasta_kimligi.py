@@ -19,7 +19,7 @@ import pytest
 
 
 def _uretici():
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     return PDFReportGenerator.__new__(PDFReportGenerator)  # __init__ (reportlab styles) GEREKMEZ
 
@@ -66,7 +66,7 @@ def test_KRITIK_HASTA_RAPORU_basligi_ile_tablosu_CELISMEZ(tmp_path):
     # ⚠️ MANTIĞI KOPYALAMA — GERÇEK fonksiyonu çağır. (İlk yazımda tabloyu teste yeniden
     # hesaplamıştım; o desen, üretim kodu bozulsa bile yeşil kalır — aynı hatayı KPI testinde
     # mutasyon yakalamıştı.)
-    from utils.pdf_report_generator import PDFReportGenerator
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     # ⚠️ `tmp_path` ŞART: buraya depo kökünü vermiştim ve üretici köke `pemf_treatment_history.db`
     # + `migration_backups/` yaratıp bunları commit'e sokmuştu. Test, koştuğu ağaca YAZMAMALI.

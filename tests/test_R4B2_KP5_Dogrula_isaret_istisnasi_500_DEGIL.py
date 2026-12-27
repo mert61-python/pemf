@@ -29,12 +29,12 @@ def _kare():
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    import servers.settings_router as sr
+    import pemf_backend.ai.ai_pro_hedef as hedef
+    import pemf_backend.api.settings_router as sr
     from fastapi.testclient import TestClient
-    from servers import api_server as apis
-    from servers import kabin_isaret_konumu as kik
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.api import api_server as apis
+    from pemf_backend.cabin import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)

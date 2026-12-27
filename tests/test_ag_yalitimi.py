@@ -73,7 +73,7 @@ def _sahte_kok(tmp_path, monkeypatch):
     kok = tmp_path / "sahte_depo"
     (kok / "data").mkdir(parents=True)
     (kok / "data" / "cloud_mqtt_provision.json").write_text(json.dumps(_SAHTE_PROVIZYON), encoding="utf-8")
-    import utils.path_utils as pu
+    import pemf_backend.common.path_utils as pu
 
     monkeypatch.setattr(pu, "kaynak_kokunu_bul", lambda *a, **k: kok)
     return kok
@@ -92,7 +92,7 @@ def _loopback_mu(host) -> bool:
 
 
 def test_KRITIK_bulut_provizyonu_suitte_OKUNMAZ(tmp_path, monkeypatch):
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     _sahte_kok(tmp_path, monkeypatch)
     # Senaryo gerçekten kuruldu mu: yönlendirme OLMASAYDI sahte provizyon okunurdu.
@@ -132,7 +132,7 @@ def test_KRITIK_conftest_ICE_AKTARILINCA_yonlendirir_ve_bulut_envlerini_siler():
 
 
 def test_KRITIK_estop_bulut_aynasi_suitte_AGA_UZANMAZ(tmp_path, monkeypatch):
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     _sahte_kok(tmp_path, monkeypatch)
     denemeler = []  # (tür, hedef, thread adı) — önceki testlerden kalan daemon'lar da yazabilir

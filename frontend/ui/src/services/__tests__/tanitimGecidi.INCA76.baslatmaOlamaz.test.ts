@@ -7,7 +7,7 @@
  *      ağa tek bir başlatma çıktıysa bu kanıt yoktur → durdurma GİDER.
  *  (2) Sunucunun reddi, reddedilen adres + anahtara aittir: eşleşme tamamlanınca ya da adres / anahtar değişince ret düşer.
  * ACİL DURDUR ve tanıtım dışındaki Durdur hiçbirine bakmaz (Ö.4-Y8).
- * GERÇEK: apiClient · geçit · tanıtım deposu · düz-HTTP kapısı · performEmergencyStop · eşleşme durumu. SAHTE: sunucu (`servers/auth.py`
+ * GERÇEK: apiClient · geçit · tanıtım deposu · düz-HTTP kapısı · performEmergencyStop · eşleşme durumu. SAHTE: sunucu (`security/auth.py`
  * kuralı) ve yapılandırma. Modül belleği (ağa çıkan başlatma, ret) her testte SIFIRDAN: `kur` bütün modülleri yeniden yükler.
  */
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "", bridgeBaseUrl: "", websocketUrl: "ws://x", apiToken: "ANAHTAR" } }));

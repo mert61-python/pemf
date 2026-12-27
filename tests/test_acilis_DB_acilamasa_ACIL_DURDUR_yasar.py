@@ -66,7 +66,7 @@ KOK = kok()
 
 
 def _sqlcipher_var() -> bool:
-    from database.sqlcipher_util import import_sqlcipher
+    from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
     return import_sqlcipher() is not None
 
@@ -247,7 +247,7 @@ def test_KRITIK_A21_SIR_BOZUK_ya_da_IKI_ANAHTAR_COZULEMEZKEN_backend_ICE_AKTARMA
     tmp_path, senaryo
 ):
     """2-A inceleme A2-1.1 (D2.45 · Y9 · Ö.4-Y8) UÇTAN UCA, GERÇEK `main()`: planın D2.45 kapısı "bozuk sırla açılışta
-    POST E-stop 200 ve STM STOP". `pemf_gui.config`in modül düzeyi `ConfigManager()`ı alan anahtarını İÇE AKTARMADA
+    POST E-stop 200 ve STM STOP". `pemf_backend.config`in modül düzeyi `ConfigManager()`ı alan anahtarını İÇE AKTARMADA
     alıyordu → sır dosyası bozukken ya da `patient_fernet_key` çözülemezken fail-closed `RuntimeError`
     `backend_service` → `headless_core` → `patient_database` içe aktarmasından kaçıyor, backend HİÇ açılmıyordu:
     ACİL DURDUR, sağlık ucu, açılış STOP mutabakatı ve günlük YOK (ölçüldü — veri sağlam ama cihaz kör). Şimdi backend
@@ -344,7 +344,7 @@ def test_KARSIT_cekirdek_yok_ya_da_SAHTE_cekirdekte_acilis_hatasi_YOK(monkeypatc
     açılış hatası UYDURMAZ — aksi hâlde testlerde/araçlarda dbReady sessizce false olur ve seans 503 alır."""
     from unittest.mock import MagicMock
 
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     for cekirdek in (None, MagicMock(), object()):
         monkeypatch.setattr(api.state, "core", cekirdek, raising=False)
@@ -411,8 +411,8 @@ def test_Y43_yeniden_deneme_ARALIKLARI_artar_son_aralikta_surer_durdurulunca_bit
     import logging
     import types
 
-    import headless_core as hc
-    from database import treatment_history_db as thdb
+    import pemf_backend.headless_core as hc
+    from pemf_backend.database import treatment_history_db as thdb
 
     araliklar = hc.HeadlessCore.DB_YENIDEN_DENEME_ARALIKLARI_SN
     assert araliklar[0] >= 1 and list(araliklar) == sorted(araliklar) and araliklar[-1] > araliklar[0], araliklar

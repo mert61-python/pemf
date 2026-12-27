@@ -18,9 +18,9 @@ from pemf_testkit.topoloji import STM_BOBIN
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from servers import api_server as a
-    from servers import efield_live
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.field import efield_live
 
     yayin: list = []
     ef: list = []

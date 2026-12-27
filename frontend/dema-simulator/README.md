@@ -19,7 +19,7 @@ modeli olmayan alan göstergesi D1.91'de kaldırıldı. Dizin CANLI — silinmez
 - **Paketleme:** [`tools/build/PEMF_Backend_onedir.spec`](../../tools/build/PEMF_Backend_onedir.spec) `dist/`i gömmeden önce
   [`tools/build/dema_iddia_denetimi.py`](../../tools/build/dema_iddia_denetimi.py) ile denetler; A-37 ile çelişen bayat bir
   `dist` derlemeyi DURDURUR (yeniden `npm run build`).
-- **Sunum:** backend `dist/`i `/simulator` yolundan sunar (`apps/backend/servers/api_server.py`, "DEMA Simülatörü host etme");
+- **Sunum:** backend `dist/`i `/simulator` yolundan sunar (`backend/server/src/pemf_backend/api/api_server.py`, "DEMA Simülatörü host etme");
   arayüzün DEMA ekranı (`frontend/ui/src/screens/DemaSimulatorScreen.tsx`) onu `/simulator/index.html?dil=…` ile çerçevede açar.
 
 ## Dil

@@ -44,7 +44,7 @@ class _Kart:
     SAHA = ("red", "saha_sessiz", "saha_gec_nack")
 
     def __init__(self, tur: str):
-        from utils.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
+        from pemf_backend.device.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU
 
         self.tur = tur
         self.port = "COM_TD3"
@@ -132,11 +132,11 @@ def ortam(monkeypatch):
     import socket as _s
     import types
 
-    import headless_core as hcm
-    from controllers.hardware_controller import HardwareController
-    from servers import api_server as api
-    from servers import live_state as ls
-    from utils import stm32_transport as st
+    import pemf_backend.headless_core as hcm
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state as ls
+    from pemf_backend.device import stm32_transport as st
+    from pemf_backend.device.hardware_controller import HardwareController
 
     monkeypatch.setattr(st, "VCP_SETTLE_TIME_SEC", 0.0)
     monkeypatch.setattr(st, "HANDSHAKE_PASSIVE_LISTEN_SEC", 0.05)
@@ -281,7 +281,7 @@ def test_KRITIK_STOP_gonderimi_AZALMAZ_NACKte_STOP_yeniden_yazilir(ortam):
     ):  # KP-4 B3b: sabit uyku yerine koşul (sınır AYNI: 1,2 sn)
         time.sleep(0.01)
     assert o.kart.stoplar(t0) >= 3, f"NACK'ten sonra STOP yeniden yazılmadı: {o.kart.stoplar(t0)}"
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     assert estop_mandali.durum()["aktif"] is True, "mandal kurulmadı"
 
@@ -321,7 +321,7 @@ def test_KRITIK_T2D1_kart_STOPa_YANIT_VERMEZSE_confirmed_FALSE_ve_EYLEM_metni(or
 
 
 def test_KRITIK_T2D1_yanitsiz_metni_ISTEK_DILINDE_EN(ortam):
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     o = ortam("saha_sessiz")
     belirtec = ceviri.istek_dili_var.set("en")
@@ -343,7 +343,7 @@ def test_KRITIK_T2D1_yanitsiz_kartta_STOP_gonderimi_AZALMAZ(ortam):
     ):  # KP-4 B3b: sabit uyku yerine koşul (sınır AYNI: 1,2 sn)
         time.sleep(0.01)
     assert o.kart.stoplar(t0) >= 2, f"yanıtsız kartta STOP telafisi yazılmadı: {o.kart.stoplar(t0)}"
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     assert estop_mandali.durum()["aktif"] is True, "mandal kurulmadı"
 
@@ -381,7 +381,7 @@ def test_ESP_ACIK_kolu_STM_reddi_teyidi_yine_DUSURUR(ortam, monkeypatch):
 def test_red_metni_backend_ve_arayuzde_AYNI():
     """Tek kaynak çifti: `stm32_kimlik.ESTOP_KART_RED_METNI` ↔ arayüz kataloğu `guvenlik.acilDurdur.kartRedGovde` (kritik; `emergencyStop.ts`
     sabiti I18N-P1'de kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi: iki taraf hâlâ BAYT BAYT aynı metin)."""
-    from utils.stm32_kimlik import ESTOP_KART_RED_METNI
+    from pemf_backend.device.stm32_kimlik import ESTOP_KART_RED_METNI
 
     from pemf_testkit import i18n_yardimci as iy
 
@@ -398,7 +398,7 @@ def test_red_metni_backend_ve_arayuzde_AYNI():
 def test_T2D1_yanitsiz_metni_KRITIK_listede_ve_iki_dilde():
     import json
 
-    from utils.stm32_kimlik import ESTOP_KART_YANITSIZ_METNI
+    from pemf_backend.device.stm32_kimlik import ESTOP_KART_YANITSIZ_METNI
 
     assert _yanitsiz_metni("tr") == ESTOP_KART_YANITSIZ_METNI
     assert _yanitsiz_metni("en") and _yanitsiz_metni("en") != ESTOP_KART_YANITSIZ_METNI

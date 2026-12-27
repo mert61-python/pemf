@@ -84,7 +84,7 @@ def test_KRITIK_R4D8_hasta_raporu_kisa_seans_suresi_0_DEGIL_dakika_kesri(o, dil)
 
 
 def test_R4D8_frekans_metni_birim():
-    from utils import pdf_report_generator as prg
+    from pemf_backend.reports import pdf_report_generator as prg
 
     assert prg._frekans_metni(7.83, None, None) == "7.83"
     assert prg._frekans_metni(None, None, None) == "0"

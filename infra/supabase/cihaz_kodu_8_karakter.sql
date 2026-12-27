@@ -6,7 +6,7 @@
 -- `local_ip` + `name` döndürür; `/api/auth/exchange` tünelden erişilir + auth-muaf (kod = kimlik) → geçerli kod bulunursa exchange
 -- TEK denemede api_token verir. Supabase bu RPC'de hız sınırı uygulamıyor (429 yok). Kod uzayı 31⁶ ≈ 887 milyon.
 -- ÇÖZÜM (a): yeni kodlar 8 karakter (31⁸ ≈ 852 milyar, ~961 kat) — sunucuda deneme sayacı / kilit YOK → meşru kullanıcıyı
--- kilitleyen DoS yüzeyi oluşmaz. Kod üretimi: `apps/backend/utils/path_utils.get_pairing_code` + `utils/secrets_manager._gen_pairing`.
+-- kilitleyen DoS yüzeyi oluşmaz. Kod üretimi: `backend/server/src/pemf_backend/common/path_utils.get_pairing_code` + `security/secrets_manager._gen_pairing`.
 -- GEÇİŞ: mevcut 6 karakterli kodlar ÇALIŞMAYA DEVAM EDER (cihazın `pairing_code.txt`'si korunur) → RPC 6 VE 8 uzunluğu kabul eder.
 -- (Eski kodu 8'e çevirmek isteyen klinik: PEMF_RESET_PAIRING_CODE=1 ile bir açılış — telefonlar yeniden eşleşir.)
 --

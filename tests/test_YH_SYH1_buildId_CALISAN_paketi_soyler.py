@@ -28,7 +28,7 @@ _KAYIT = "13d967121f94" + "0" * 52
 
 
 def _donmus(monkeypatch, tmp: Path) -> None:
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     exe_dizini = tmp / "runtime" / "PEMF_Backend"
     exe_dizini.mkdir(parents=True)
@@ -42,7 +42,7 @@ def _donmus(monkeypatch, tmp: Path) -> None:
 
 def test_KRITIK_kimlik_gecmediyse_buildId_CALISAN_paketin_icerigi_paketIcerigi_ile_AYNI(monkeypatch, tmp_path):
     """Launcher kaydı diskteki runtime'la eşleşmedi → `PEMF_BASE_SHA` GEÇMEZ → `buildId` = çalışan paketin içerik kimliği."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     _donmus(monkeypatch, tmp_path)
     monkeypatch.delenv("PEMF_BASE_SHA", raising=False)
@@ -52,7 +52,7 @@ def test_KRITIK_kimlik_gecmediyse_buildId_CALISAN_paketin_icerigi_paketIcerigi_i
 
 @pytest.mark.parametrize("deger", ["", "   ", "kisa", "0123456789a"], ids=["bos", "bosluk", "kisa", "11-hane"])
 def test_KRITIK_gecersiz_kayit_degeri_buildIdi_UYDURMAZ_icerige_duser(monkeypatch, tmp_path, deger):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     _donmus(monkeypatch, tmp_path)
     monkeypatch.setenv("PEMF_BASE_SHA", deger)
@@ -61,7 +61,7 @@ def test_KRITIK_gecersiz_kayit_degeri_buildIdi_UYDURMAZ_icerige_duser(monkeypatc
 
 def test_KARSIT_launcherin_DOGRULADIGI_kayit_AYNEN_sozlesme_55(monkeypatch, tmp_path):
     """Launcher kimliği yalnız kayıt diskteki runtime'la eşleşince geçirir → manifest sha'sı[:12] (CHANGELOG etiketi) AYNEN."""
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     _donmus(monkeypatch, tmp_path)
     monkeypatch.setenv("PEMF_BASE_SHA", "  " + _KAYIT.upper() + "  ")
@@ -69,7 +69,7 @@ def test_KARSIT_launcherin_DOGRULADIGI_kayit_AYNEN_sozlesme_55(monkeypatch, tmp_
 
 
 def test_kaynak_agacindan_kosuda_ne_kayit_ne_icerik_BOS(monkeypatch):
-    from utils import path_utils
+    from pemf_backend.common import path_utils
 
     monkeypatch.delattr(sys, "frozen", raising=False)
     monkeypatch.setattr(path_utils, "_PAKET_ICERIGI", None)
@@ -82,14 +82,14 @@ def test_KRITIK_api_server_kimligi_get_build_idden_alir_health_iki_alan_AYNI(mon
     import importlib
 
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from utils import path_utils
+    from pemf_backend.api import api_server as api
+    from pemf_backend.common import path_utils
 
     kaynak = Path(api.__file__).read_text(encoding="utf-8")
     assert "_BUILD_ID = get_build_id()" in kaynak, "api_server kimliği get_build_id dışından alıyor"
     _donmus(monkeypatch, tmp_path)
     monkeypatch.delenv("PEMF_BASE_SHA", raising=False)
-    monkeypatch.setattr(api, "_BUILD_ID", importlib.import_module("utils.path_utils").get_build_id())
+    monkeypatch.setattr(api, "_BUILD_ID", importlib.import_module("pemf_backend.common.path_utils").get_build_id())
     c = TestClient(api.app, client=("127.0.0.1", 51234))  # test_version_visibility deseni (lifespan YOK)
     j = c.get("/api/health").json()
     assert j["buildId"] == j["paketIcerigi"] == _ICERIK12 == path_utils.get_paket_icerigi()

@@ -17,7 +17,7 @@ from pemf_testkit import capraz
 @pytest.fixture()
 def durum_fn():
     capraz.paket_yoksa_atla("shap")
-    import servers.ai_router as air
+    import pemf_backend.api.ai_router as air
 
     return air._xai_zinciri_durumu
 

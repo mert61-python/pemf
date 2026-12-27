@@ -25,14 +25,14 @@ import time
 from pathlib import Path
 
 import pytest
-from utils.path_utils import kaynak_kokunu_bul  # kök çıpası: SABİT DERİNLİK YOK
+from pemf_backend.common.path_utils import kaynak_kokunu_bul  # kök çıpası: SABİT DERİNLİK YOK
 
 KOK = kaynak_kokunu_bul(__file__)
-API_SERVER = KOK / "apps" / "backend" / "servers" / "api_server.py"
-AI_ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
-AGIR = KOK / "apps" / "backend" / "utils" / "agir_import.py"
+API_SERVER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
+AI_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
+AGIR = KOK / "backend" / "server" / "src" / "pemf_backend" / "ai" / "agir_import.py"
 SCRATCH = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
-SERVIS = KOK / "apps" / "backend" / "backend_service.py"
+SERVIS = KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
 
 
 def _agac(p: Path) -> ast.AST:
@@ -127,8 +127,8 @@ def test_model_kilidi_AYRI_DEGIL_PAYLASILAN():
     assert "_model_lock = threading.Lock()" not in kaynak, (
         "ai_router kendi ayrı _model_lock'unu geri koymuş — tek boğum bozuldu (A9)."
     )
-    assert "from utils.agir_import import _KILIT as _model_lock" in kaynak, (
-        "_model_lock paylaşılan utils.agir_import._KILIT'ten gelmiyor (A9)."
+    assert "from pemf_backend.ai.agir_import import _KILIT as _model_lock" in kaynak, (
+        "_model_lock paylaşılan pemf_backend.ai.agir_import._KILIT'ten gelmiyor (A9)."
     )
 
 
@@ -186,7 +186,7 @@ def test_ai_hub_BACKENDE_ZORUNLU_BAGIMLI_DEGIL():
 
 @pytest.fixture()
 def agir():
-    yield importlib.reload(importlib.import_module("utils.agir_import"))
+    yield importlib.reload(importlib.import_module("pemf_backend.ai.agir_import"))
 
 
 def test_eszamanli_import_SERILESIR(agir, monkeypatch):

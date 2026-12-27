@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D6.60 (B-3.62 · B-3.67 · B-3.82) — `apps/backend/database/README.md`, Supabase SQL başlık yorumları ve `thdb_*`
+"""D6.60 (B-3.62 · B-3.67 · B-3.82) — `backend/server/src/pemf_backend/database/README.md`, Supabase SQL başlık yorumları ve `thdb_*`
 karışım başlıkları KODUN BUGÜNKÜ hâlini söyler.
 
 Kusurlar (ölçüldü):
   B-3.62 F4 taşımasından (2026-09-18) beri README ve iki SQL başlığındaki
          `python tools/dev/supabase_sql.py --dosya database/…` ile `psql -f database/…` komutları hiçbir tek dizinden
-         çalışmıyordu (betik kökte, SQL `apps/backend/database/` altında).
+         çalışmıyordu (betik kökte, SQL `backend/server/src/pemf_backend/database/` altında).
   B-3.67 Her karışım başlığının "`self` üzerinden kullandığı ve ANA SINIFTA kalan üyeler" listesi bayattı: ana sınıfta
          olmayan üye sayıyor (ör. `_get_system_setting` `thdb_bakim`de), ana sınıftan kullandıklarını eksik sayıyordu;
          README `recover_stale_active_sessions`ı ana sınıfta gösteriyordu (`thdb_seans`ta).
@@ -30,7 +30,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-DB = KOK / "apps" / "backend" / "database"
+DB = KOK / "backend" / "server" / "src" / "pemf_backend" / "database"
 README = DB / "README.md"
 
 
@@ -48,7 +48,10 @@ _YOL_DESENLERI = (
 
 def _izlenen_sql() -> list[Path]:
     r = subprocess.run(
-        ["git", "ls-files", "-z", "--", "apps/backend/database/*.sql"], cwd=KOK, capture_output=True, timeout=60
+        ["git", "ls-files", "-z", "--", "backend/server/src/pemf_backend/database/*.sql"],
+        cwd=KOK,
+        capture_output=True,
+        timeout=60,
     )
     assert r.returncode == 0, f"aparat: git ls-files düştü (rc={r.returncode})"
     return [KOK / p for p in r.stdout.decode("utf-8").split("\0") if p]
@@ -85,7 +88,7 @@ def test_KARSIT_yol_denetimi_KIRIK_yolu_yakalar_D6_60(tmp_path):
     ornek.write_text(
         "`python tools/dev/supabase_sql.py --dosya database/<dosya>.sql --yaz`\n"
         "psql -v ON_ERROR_STOP=1 -f database/supabase_devices.sql \"$URL\"\n"
-        "`python tools/dev/supabase_sql.py --dosya apps/backend/database/supabase_jetonlar.sql --yaz`\n"
+        "`python tools/dev/supabase_sql.py --dosya backend/server/src/pemf_backend/database/supabase_jetonlar.sql --yaz`\n"
         "`python tools/supabase_sql.py --denetim`\n",
         encoding="utf-8",
     )
@@ -94,7 +97,7 @@ def test_KARSIT_yol_denetimi_KIRIK_yolu_yakalar_D6_60(tmp_path):
         for desen in _YOL_DESENLERI:
             sonuc += [(no, m.group(1)) for m in desen.finditer(satir)]
     assert (1, "database/<dosya>.sql") in sonuc and (2, "database/supabase_devices.sql") in sonuc
-    assert (3, "apps/backend/database/supabase_jetonlar.sql") in sonuc
+    assert (3, "backend/server/src/pemf_backend/database/supabase_jetonlar.sql") in sonuc
     assert (4, "tools/supabase_sql.py") in sonuc and not (KOK / "tools" / "supabase_sql.py").is_file(), (
         "aparat: kırık betik yolu (`python tools/…py`) yakalanmadı"
     )
@@ -198,7 +201,7 @@ def _enqueue_canli_mi(dosyalar: list[Path], kok: Path) -> tuple[bool, list[str]]
         except (SyntaxError, UnicodeDecodeError):
             continue
         rel = yol.relative_to(kok).as_posix()
-        sm_dosyasi = rel.endswith("database/session_manager.py")
+        sm_dosyasi = rel.endswith("session/session_manager.py")
         siniflar = [d for d in ast.walk(agac) if isinstance(d, ast.ClassDef)]
         sm_govdesi = {id(x) for c in siniflar if c.name == "SessionManager" for x in ast.walk(c)}
         for d in ast.walk(agac):
@@ -243,14 +246,14 @@ def test_KRITIK_README_outbox_satiri_URETIM_OLCUMUNE_uyar_D6_60():
         ("def f(core):\n    core.session_manager.start_session()\n", ".session_manager okunuyor"),
         ("def f(db):\n    db.enqueue_outbox_message(topic='t', payload='{}')\n", "SessionManager dışı"),
         (
-            "from database.session_manager import SessionManager\nsm = SessionManager('x')\n",
+            "from pemf_backend.session.session_manager import SessionManager\nsm = SessionManager('x')\n",
             "SessionManager(...) kuruluyor",
         ),
     ],
     ids=["oznitelik_okuma", "dogrudan_enqueue", "kurulum"],
 )
 def test_KARSIT_outbox_olcumu_CANLI_kullanimi_yakalar_D6_60(tmp_path, kaynak, beklenen):
-    sahte = tmp_path / "apps" / "backend" / "x.py"
+    sahte = tmp_path / "backend" / "server" / "src" / "pemf_backend" / "x.py"
     sahte.parent.mkdir(parents=True)
     sahte.write_text(kaynak, encoding="utf-8")
     canli, kanit = _enqueue_canli_mi([sahte], tmp_path)

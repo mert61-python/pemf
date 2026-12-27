@@ -7,7 +7,7 @@ dokunulmaz (satırlar gelir, backend yok sayar); ACİL DURDUR / güvenlik yollar
 duruma (`currentA`, `measuredFields`), WS'ye, sensör CSV'sine ve dakika ortalamasına (doz kaydı) "ölçülmüş" diye giriyordu; doygun /
 aralık dışı akım "Akım ölçümü bu bobinde güvenilir değil" bildirimi üretiyordu; ESP yükünün `current`'ı canlı duruma ve CSV'ye
 yazılıyordu; sim kipi bobinlere akım uyduruyordu; seans geçmişi (`/details`, `coil_runs.csv`) eski (sahte olabilecek) akımı veriyordu.
-SÖZLEŞME: tek bayrak `utils.akim_olcumu` (`PEMF_AKIM_OLCUMU`, varsayılan KAPALI). Kapalıyken akım backend'in GİRİŞİNDE atılır (STM
+SÖZLEŞME: tek bayrak `pemf_backend.device.akim_olcumu` (`PEMF_AKIM_OLCUMU`, varsayılan KAPALI). Kapalıyken akım backend'in GİRİŞİNDE atılır (STM
 ayrıştırıcısı + STM olay işleyicisi + ESP sensors/status + sim + sensör CSV'si), geçmiş çıktılarında boş, arayüze `akimOlcumu: false`.
 Açıkken TD5 yolu AYNEN (karşıt testler). Güvenlik yolları akım okumaz (statik kapı) — ESP "overcurrent" ALARMI süzülmez (Ö.4-Y8).
 """
@@ -36,7 +36,7 @@ KARMA = "-> STM_TELE: C=4,T=31.50,I=1.500"
 TD5_METNI = "Akım ölçümü bu bobinde güvenilir değil"
 
 KOK = kok()
-API = KOK / "apps" / "backend" / "servers" / "api_server.py"
+API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 
 
 @pytest.fixture
@@ -51,7 +51,7 @@ def acik(monkeypatch):
 
 @pytest.fixture
 def cekirdek():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("test-ch4")
@@ -67,8 +67,8 @@ class _Olay:
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin, bildirim, kayit = [], [], []
     monkeypatch.setattr(a, "_ws_broadcast_sync", lambda m: yayin.append(m))
@@ -208,7 +208,7 @@ def test_KARSIT_acikken_ESP_akimi_YAZILIR(acik, api):
 
 def test_KRITIK_kapaliyken_ESP_overcurrent_ALARMI_susturulmaz_TAM_acil_durdurma(kapali):
     """Ö.4-Y8: bayrak akım ÖLÇÜMÜNÜ kapatır, alarmı DEĞİL — 'overcurrent' türü TAM acil durdurmaya gider (yalnız-sıcaklık değil)."""
-    from servers import api_server as a
+    from pemf_backend.api import api_server as a
 
     assert a._esp_asiri_sicaklik_alarmi_mi("overcurrent") is False
     # Birleşik alarm (aşırı sıcaklık + aşırı akım): akım izi TAM acil durdurmaya götürür — yalnız-kendi-bobini DEĞİL.
@@ -229,7 +229,7 @@ def _csv_satirlari(kok: Path) -> list[dict]:
 
 
 def test_KRITIK_kapaliyken_sensor_CSVsine_akim_YAZILMAZ(kapali, tmp_path, monkeypatch):
-    from servers import sensor_kaydedici as sk
+    from pemf_backend.device import sensor_kaydedici as sk
 
     monkeypatch.setenv("PEMF_SENSOR_LOG", "1")
     k = sk.SensorKaydedici(tmp_path)
@@ -243,7 +243,7 @@ def test_KRITIK_kapaliyken_sensor_CSVsine_akim_YAZILMAZ(kapali, tmp_path, monkey
 
 
 def test_KARSIT_acikken_sensor_CSVsine_akim_YAZILIR(acik, tmp_path, monkeypatch):
-    from servers import sensor_kaydedici as sk
+    from pemf_backend.device import sensor_kaydedici as sk
 
     monkeypatch.setenv("PEMF_SENSOR_LOG", "1")
     k = sk.SensorKaydedici(tmp_path)
@@ -298,7 +298,7 @@ class _SahteDb:
 
 
 def test_KRITIK_kapaliyken_seans_ayrintisi_ve_CSV_AKIM_VERMEZ(kapali):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     d = h.get_session_full_details(7, db=_SahteDb())
     assert d["sensor_samples"][0]["current_a"] is None, d["sensor_samples"]
@@ -314,7 +314,7 @@ def test_KRITIK_kapaliyken_seans_ayrintisi_ve_CSV_AKIM_VERMEZ(kapali):
 
 
 def test_KARSIT_acikken_seans_ayrintisi_akimi_VERIR(acik):
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
 
     d = h.get_session_full_details(7, db=_SahteDb())
     assert d["sensor_samples"][0]["current_a"] == 74.6
@@ -325,7 +325,7 @@ def test_KARSIT_acikken_seans_ayrintisi_akimi_VERIR(acik):
 
 
 def test_KRITIK_anlik_goruntu_akimOlcumu_bayragini_TASIR(monkeypatch):
-    from servers import live_state as ls
+    from pemf_backend.device import live_state as ls
 
     monkeypatch.delenv("PEMF_AKIM_OLCUMU", raising=False)
     assert ls._build_ws_snapshot().get("akimOlcumu") is False
@@ -335,7 +335,7 @@ def test_KRITIK_anlik_goruntu_akimOlcumu_bayragini_TASIR(monkeypatch):
 
 @pytest.mark.parametrize("deger", ["", "0", "hayir", "true", " 2 "])
 def test_bayrak_varsayilan_KAPALI_yalniz_1_acar(monkeypatch, deger):
-    from utils import akim_olcumu as ao
+    from pemf_backend.device import akim_olcumu as ao
 
     monkeypatch.setenv("PEMF_AKIM_OLCUMU", deger)
     assert ao.akim_olcumu_acik() is False
@@ -360,22 +360,22 @@ def _akim_izleri(kod: str) -> list[str]:
 #: (dosya, işlev / yöntem adı) — ACİL DURDUR, STOP, mandal, watchdog, keep-alive ve E-stop teyidi.
 #: ⚠️ Ad bilerek jetonun D4.11'de kaldırılan listesinden FARKLI (4A-1.4 kapısı o adın taşıyıcı diye anılmasını yasaklar).
 AKIMSIZ_GUVENLIK_ISLEVLERI = [
-    ("apps/backend/servers/api_server.py", "_emergency_stop_all"),
-    ("apps/backend/servers/api_server.py", "_emergency_stop_async"),
-    ("apps/backend/servers/api_server.py", "emergency_stop"),
-    ("apps/backend/servers/api_server.py", "_stop_session_coils"),
-    ("apps/backend/servers/api_server.py", "stop_session"),
-    ("apps/backend/servers/api_server.py", "_y45_mandal_kur"),
-    ("apps/backend/servers/api_server.py", "_esp_telemetry_watchdog"),
-    ("apps/backend/servers/api_server.py", "_estop_ack_watch"),
-    ("apps/backend/servers/live_state.py", "estop_teyidi_yaz"),
-    ("apps/backend/servers/live_state.py", "estop_teyidi_stm_ack"),
-    ("apps/backend/controllers/hardware_controller.py", "stop_all_coils"),
-    ("apps/backend/controllers/hardware_controller.py", "on_disconnect"),
-    ("apps/backend/controllers/hardware_controller.py", "_keep_alive_loop"),
-    ("apps/backend/controllers/hardware_controller.py", "stop"),
-    ("apps/backend/headless_core.py", "_hw_sender_worker"),
-    ("apps/backend/headless_core.py", "hw_stop_yaniti_bekle"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "_emergency_stop_all"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "_emergency_stop_async"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "emergency_stop"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "_stop_session_coils"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "stop_session"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "_y45_mandal_kur"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "_esp_telemetry_watchdog"),
+    ("backend/server/src/pemf_backend/api/api_server.py", "_estop_ack_watch"),
+    ("backend/server/src/pemf_backend/device/live_state.py", "estop_teyidi_yaz"),
+    ("backend/server/src/pemf_backend/device/live_state.py", "estop_teyidi_stm_ack"),
+    ("backend/server/src/pemf_backend/device/hardware_controller.py", "stop_all_coils"),
+    ("backend/server/src/pemf_backend/device/hardware_controller.py", "on_disconnect"),
+    ("backend/server/src/pemf_backend/device/hardware_controller.py", "_keep_alive_loop"),
+    ("backend/server/src/pemf_backend/device/hardware_controller.py", "stop"),
+    ("backend/server/src/pemf_backend/headless_core.py", "_hw_sender_worker"),
+    ("backend/server/src/pemf_backend/headless_core.py", "hw_stop_yaniti_bekle"),
 ]
 
 

@@ -4,7 +4,7 @@
 
 Ölçü ürünün kendi çıktısı: GERÇEK `make_base_zip` sahte dist + sahte yakıcı kaynağı + sahte sabit listeyle (`PEMF_STM32PROG_KAYNAK` /
 `PEMF_STM32PROG_LISTE`, çıktı `PEMF_PKG_OUT` tmp) ALT SÜREÇTE koşar; üretilen katmanlar okunur ve deps katmanı sahte kurulum köküne açılıp
-ÜRÜNÜN kendi bulucusu (`utils.stm_yakma.paketteki_yakici`, donmuş taklidi) paketteki exe'yi SABİT listeyle doğrular — paketleme ile ürün
+ÜRÜNÜN kendi bulucusu (`pemf_backend.update.stm_yakma.paketteki_yakici`, donmuş taklidi) paketteki exe'yi SABİT listeyle doğrular — paketleme ile ürün
 aynı sözleşmeyi konuşuyor mu uçtan uca. Yayın kapısı (`zip_hatalari`) aynı katmanı denetler. ST ikilileri depoya KONMAZ (SLA0048 — OF1 a).
 Birim kolları (liste biçimi, kaynak farkları, `hazirla`, `liste-uret`, `denetle`) süreç içinde.
 """
@@ -66,7 +66,7 @@ def test_KRITIK_OF1b_yakici_DEPS_katmaninda_tools_stm32prog_altinda_BIREBIR(pake
 
 def test_KRITIK_OF1b_URUN_paketten_acilan_yakiciyi_SABIT_listeyle_bulur(paket, monkeypatch, tmp_path):
     """Deps katmanı sahte kurulum köküne açılır (launcher `runtime/`a açar) → ürünün bulucusu donmuş taklidiyle paketteki exe'yi seçer."""
-    from utils import stm_yakma as sy
+    from pemf_backend.update import stm_yakma as sy
 
     kok = tmp_path / "runtime"
     with zipfile.ZipFile(paket["deps"]) as zd:
@@ -80,7 +80,7 @@ def test_KRITIK_OF1b_URUN_paketten_acilan_yakiciyi_SABIT_listeyle_bulur(paket, m
 
 
 def test_KRITIK_OF1b_sozlesme_paketleme_ile_URUN_ayni_yolu_konusur():
-    from utils import stm_yakma as sy
+    from pemf_backend.update import stm_yakma as sy
 
     assert sp.ARC_ONEKI == "PEMF_Backend/" + sy.PAKET_YAKICI_DIZINI.as_posix() + "/"
     assert sp.LISTE_ADI == sy.PAKET_YAKICI_LISTESI and sp.EXE_REL == sy.PAKET_YAKICI_EXE

@@ -37,7 +37,7 @@ class _Ariza:
         return d / "auth_users.db"
 
     def __enter__(self):
-        from database.auth_db import get_auth_db
+        from pemf_backend.security.auth_db import get_auth_db
 
         self.ctx = self.mp.context()
         m = self.ctx.__enter__()
@@ -58,7 +58,7 @@ class _Ariza:
         else:  # acl
             if sys.platform != "win32":
                 pytest.skip("Windows ACL kipi")
-            from utils.file_acl import lock_down_file
+            from pemf_backend.security.file_acl import lock_down_file
 
             f = self._kopya(adb, "acl")
             try:

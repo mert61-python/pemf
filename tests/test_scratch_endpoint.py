@@ -61,8 +61,8 @@ _SAHTE_SONUC = {
 
 @pytest.fixture()
 def istemci(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     return TestClient(apis.app), air
@@ -222,14 +222,14 @@ def test_YAPISAL_ai_service_scratch_paritesi():
 
 def test_YAPISAL_jeton_sinifi_AGIR_arastirma():
     """Karar 0.6: scratch 3 jeton (histopath sınıfı) — _islem_turu üzerinden ölçülür."""
-    from servers.jeton import MALIYET, _islem_turu
+    from pemf_backend.security.jeton import MALIYET, _islem_turu
 
     assert _islem_turu("/api/ai/vision/scratch") == "agir_arastirma"
     assert MALIYET["agir_arastirma"] == 3
 
 
 def test_YAPISAL_router_kayipsiz_png_ve_503():
-    src = (KOK / "apps" / "backend" / "servers" / "ai_router.py").read_text(encoding="utf-8")
+    src = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py").read_text(encoding="utf-8")
     i = src.index('"/api/ai/vision/scratch"')
     govde = src[i : i + 4200]
     assert 'suffix=".png"' in govde, "gömülü yol ölçüm görüntüsünü JPEG'e yazıyor"

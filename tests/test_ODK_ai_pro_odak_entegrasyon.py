@@ -82,7 +82,7 @@ def test_KRITIK_ODAK_kalibrasyon_YOKSA_oneri_409(o):
 
 
 def test_KRITIK_ODAK_MUHUR_doz_kip_DONGUYE_gecer_SURER_durdurma_TEMIZLER(o):
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _hazirlik(o)
     pid = _oner(o, doz_mT=0.4).json()["proposalId"]
@@ -120,7 +120,7 @@ def test_KRITIK_ODAK_seansta_kalibrasyon_KAYBOLURSA_predict_SIFIR(o):
 
 # ── birim: kip / etiket / metin / ayar / petri ızgarası ───────────────────────────────────────────────────
 def test_KRITIK_odak_kipi_ve_etiket_eki():
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     P = type("P", (), {"ad": "petri", "hedef_etiketi": "Kuyu"})()
     assert hedef.odak_kipi(P, 3) == "KUYUCUK" and hedef.odak_kipi(P, 0, "tum_petri") == "TUM_PETRI"
@@ -138,7 +138,7 @@ def test_KRITIK_odak_kipi_ve_etiket_eki():
 
 
 def test_KRITIK_odak_engel_metni_SAYI_bicimi():
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     m = hedef.odak_engel_metni({"engel": "dozTavanUstu", "engel_ek": {"tavan": 1.23456}}, dil="tr")
     assert "1,23" in m and "{{" not in m  # Y306: TR ondalık virgül
@@ -146,7 +146,7 @@ def test_KRITIK_odak_engel_metni_SAYI_bicimi():
 
 
 def test_KRITIK_odak_ayarla_KEDIDE_yok_sayilir_ve_dozsuz_TEMIZLER():
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     kedi = type("K", (), {})()
     hedef.odak_ayarla(kedi, {"doz_mT": 1.0})
@@ -169,7 +169,7 @@ def test_KRITIK_odak_ayarla_KEDIDE_yok_sayilir_ve_dozsuz_TEMIZLER():
 
 
 def test_KRITIK_odak_plani_PETRI_izgarasi_META_dan_ve_tavan_ENGELI(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
+    import pemf_backend.ai.ai_pro_hedef as hedef
 
     from ai_hub.odak import oneri
     from ai_hub.odak.alan import olcum_to_backend
@@ -204,8 +204,8 @@ def test_KRITIK_odak_plani_PETRI_izgarasi_META_dan_ve_tavan_ENGELI(monkeypatch, 
 
 def test_KRITIK_ODK6_kare_SURUSUNDEN_SONRA_canli_E_ODAK_CST_ve_durdurmada_TEMIZ(o):
     """ODK6: GERÇEK `/frame` + GERÇEK `_drive_coils_ai_pro` → sürülen ODAK planının CST E'si canlı E çubuğuna yazılır; durdurma siler."""
-    from servers import ai_approval
-    from servers import efield_live as ef
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.field import efield_live as ef
 
     ef.odak_guncelle(None)
     _hazirlik(o)

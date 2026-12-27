@@ -27,7 +27,7 @@ METIN = "Akım ölçümü bu bobinde güvenilir değil — doz kaydına akım ya
 
 @pytest.fixture
 def cekirdek():
-    import headless_core as hcm
+    import pemf_backend.headless_core as hcm
 
     c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
     c.logger = logging.getLogger("test-td5")
@@ -54,8 +54,8 @@ class _Olay:
 
 @pytest.fixture
 def api(monkeypatch):
-    from servers import api_server as a
-    from servers import live_state as ls
+    from pemf_backend.api import api_server as a
+    from pemf_backend.device import live_state as ls
 
     yayin, bildirim, kayit = [], [], []
     monkeypatch.setattr(a, "_ws_broadcast_sync", lambda m: yayin.append(m))
@@ -122,8 +122,8 @@ def test_KRITIK_ayristiriciyi_atlayan_olay_da_YAZILMAZ(api):
 
 
 def test_aralik_sabiti_cekirdek_ile_AYNI():
-    import headless_core
-    from servers import api_server
+    import pemf_backend.headless_core as headless_core
+    from pemf_backend.api import api_server
 
     assert headless_core.ACS712_AZAMI_A == api_server._ACS712_AZAMI_A == 30.0
 

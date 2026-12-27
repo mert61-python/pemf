@@ -346,8 +346,8 @@ def test_KRITIK_FK_K1_run_pose_KEDI_kutusundan_kirpar(monkeypatch, tmp_path):
 # ── 5) AI Pro (backend) ─────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def ai_pro(ongorucu, monkeypatch):
-    from servers import ai_pro_hedef as aph
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as aph
+    from pemf_backend.api import ai_router as air
 
     p, _img, _c, _k = ongorucu
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: p)
@@ -386,8 +386,8 @@ def test_KRITIK_FK_K1_AI_Pro_kedi_DUZLEM_ENGELINDE_lokalize_ETMEZ_ve_EYLEM_soyle
 
 def test_KARSIT_FK_K1_AI_Pro_kalibrasyon_DOSYASI_YOKSA_ongorucu_eski_imzayla_cagrilir(monkeypatch):
     """Dosya yoksa `predict` YENİ argümanları ALMAZ (eski sahteler / GPU servisi imzası) ve sonuç eskisi gibi."""
-    from servers import ai_pro_hedef as aph
-    from servers import ai_router as air
+    from pemf_backend.ai import ai_pro_hedef as aph
+    from pemf_backend.api import ai_router as air
 
     gelen = {}
 

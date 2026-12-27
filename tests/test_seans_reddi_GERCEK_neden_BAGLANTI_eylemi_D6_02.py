@@ -45,7 +45,7 @@ _FIRMWARE_IZLERI = ("FW-PAKET", "yazılımı", "firmware", "Firmware", "CubeIDE"
 
 @contextlib.contextmanager
 def _stm_durumu(deger: str):
-    from servers import live_state as _ls
+    from pemf_backend.device import live_state as _ls
 
     with _ls._live_state_lock:
         eski = _ls._live_state["stm"]
@@ -59,11 +59,11 @@ def _stm_durumu(deger: str):
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from servers import api_server as api
-    from servers import coil_run_tracker as crt
-    from servers import live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import live_state
+    from pemf_backend.session import coil_run_tracker as crt
 
     kok = tmp_path / "gecmis"
     kok.mkdir()
@@ -218,7 +218,7 @@ def test_update_coil_red_sebebini_TASIR_donus_bool_kalir_is_parcacigi_yerel():
 
 
 def test_yeni_metin_TR_bayt_bayt_ve_EN_katalogda():
-    from utils import ceviri
+    from pemf_backend.common import ceviri
 
     assert ceviri.t("donanim.hata.gondericiCalismiyor", dil="tr") == _GONDERICI_TR
     assert ceviri.t("donanim.hata.gondericiCalismiyor", dil="en") == _GONDERICI_EN
@@ -262,7 +262,7 @@ def test_kilit_alti_engel_de_SEBEBINI_tasir():
     """Tur 2 kolu: kilit ALTINDAKİ ikinci START engeli (E-stop mandalı / BAYAT sürüş nesli / gözlem / yakma penceresi) da red
     sebebini taşır — çıplak `False` dönerse seans ucu (STM bağlı) "kartın yazılımı uyumsuz (FW-PAKET)" der. Bayat nesil
     küresel mandalı KURMADAN aynı satırı koşturur (mandal durumu değişmez)."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

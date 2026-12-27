@@ -67,7 +67,7 @@ def _dongu_canli() -> bool:
 
 @pytest.fixture
 def d(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -173,9 +173,9 @@ def test_KARSIT_GBB1_kamera_DONUNCE_hemen_yeniden_konumlar_SURMEZ_Surdur_ile_sur
 def test_GBB1_kamera_kaybi_stopu_ASLA_firlatmaz_ve_bildirimi_N_okumada_bir(monkeypatch):
     """Yardımcı birim kolları: kayıp nesli artırılamasa da STOP gider; STOP fırlatsa da döngüye istisna sızmaz; teyitsiz bildirimi
     yalnız N'nin katlarında."""
-    from servers import ai_router as air
-    from servers import api_server as api
-    from utils import estop_mandali
+    from pemf_backend.api import ai_router as air
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import estop_mandali
 
     olay: list = []
 

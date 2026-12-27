@@ -7,7 +7,7 @@ düzeltme diğerinde kalmazdı. Tek uygulamaya toplandı.
 
 ⚠️ Bu dosya SİLİNMEDİ çünkü import yolu sözleşmedir: `pipeline.py` `from
 .coord_transform import ...` yazıyor ve `ai_service/predictors.py` ile
-`apps/backend/servers/ai_router.py` profil paketinden içe aktarıyor.
+`backend/server/src/pemf_backend/api/ai_router.py` profil paketinden içe aktarıyor.
 
 Kapı: `tests/test_cv_ortak_tek_uygulama.py`
 """

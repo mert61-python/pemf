@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-3 C · `utils/stm_yakma.py` (STM firmware yakma / kurtarma) kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ Ürün kodu
+"""KP-3 C · `update/stm_yakma.py` (STM firmware yakma / kurtarma) kapsanmayan kolları — her test bir DAVRANIŞ iddiası. ⚠️ Ürün kodu
 DEĞİŞMEDİ; GERÇEK ST-Link / CubeIDE / COM YOK: yakıcı koşucusu (`_kos`), ST-Link seçimi, yaz / geri oku / yeniden başlat ve port
 adayları EN ALT katta sahtelenir.
 
@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from utils import stm_yakma as sy
+from pemf_backend.update import stm_yakma as sy
 
 
 def test_yakici_arama_path_kokler_ve_yok(monkeypatch, tmp_path):

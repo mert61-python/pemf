@@ -16,7 +16,7 @@ GOVDE = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_m
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from servers import api_server as _api0
+    from pemf_backend.api import api_server as _api0
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 

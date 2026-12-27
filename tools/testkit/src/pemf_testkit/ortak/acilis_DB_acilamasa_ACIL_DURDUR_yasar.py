@@ -43,7 +43,7 @@ if SENARYO == "binding_yok":
 ACL = []
 KASA = []
 if SENARYO == "ikinci_hesap":
-    import utils.file_acl as _fa
+    import pemf_backend.security.file_acl as _fa
 
     def _acl_dusur(ad):
         def _f(*a, **k):
@@ -63,13 +63,13 @@ if SENARYO == "ikinci_hesap":
 # Y118 "ag_kok": veri koku AG SURUCUSUNDE — surucu turu sorgusu (GetDriveTypeW sarmalayicisi, urunun EN ALT kati) DRIVE_REMOTE
 # doner; geri kalan her sey gercek (main(), gunluk, /api/health).
 if SENARYO == "ag_kok":
-    import utils.path_utils as _pu
+    import pemf_backend.common.path_utils as _pu
     _pu._surucu_turu = lambda kok: 4
 
-# 2-A inceleme A2-1.1: urun zincirinin ILK ice aktarimi (headless_core -> patient_database -> pemf_gui.config) ICE
+# 2-A inceleme A2-1.1: urun zincirinin ILK ice aktarimi (headless_core -> patient_database -> pemf_backend.config) ICE
 # AKTARMADA olurse de SONUC basilir — "cocuk sonuc basmadi" diye gizlenmesin (ACIL DURDUR ucu hic kurulmamistir).
 try:
-    import headless_core as _hc_ilk  # noqa: F401
+    import pemf_backend.headless_core as _hc_ilk  # noqa: F401
 except BaseException as _e:
     sonuc["kacan"] = "ICE AKTARMADA: " + type(_e).__name__ + ": " + str(_e)[:300]
     sonuc["iz"] = traceback.format_exc()[-1500:]
@@ -90,7 +90,7 @@ if SENARYO.startswith("goc"):
 
 # Y43: goc girisimleri sayilir — bir girisim = `.enc.tmp -> db` tasimasi (girisimde 3 tasima var: db->.plain.bak,
 # .enc.tmp->db, geri alma). sqlcipher_util ici GLOBAL arama -> modul ozniteligi yamasi tutar.
-import database.sqlcipher_util as _su
+import pemf_backend.database.sqlcipher_util as _su
 GOC = {{"deneme": 0, "suruyor": False}}
 _o_tasi = _su._tasi_yeniden_dene
 def _sayan_tasi(*a, **k):
@@ -105,13 +105,13 @@ def _sayan_tasi(*a, **k):
 _su._tasi_yeniden_dene = _sayan_tasi
 # Y43: arka plan yeniden deneme araliklari kisaltilir (urunde 5 sn -> 30 sn -> 2 dk) — kalici kilit
 # senaryolarinda saglik/E-stop olcumleri denemeler SURERKEN alinir.
-import headless_core as _hc
+import pemf_backend.headless_core as _hc
 _hc.HeadlessCore.DB_YENIDEN_DENEME_ARALIKLARI_SN = (0.1, 0.2, 0.3)
 
 # 2-A (Y9): ACILIS STOP MUTABAKATI DB'siz kipte de kosmali — `startup-reconcile` is parcaciginin GERCEK
 # HardwareController.stop_all_coils cagrisi SINIF duzeyinde sayilir (cekirdek kurulmadan once yamanir).
 import threading as _th
-from controllers.hardware_controller import HardwareController as _HC
+from pemf_backend.device.hardware_controller import HardwareController as _HC
 MUTABAKAT = {{"stop": 0}}
 _o_hc_stop = _HC.stop_all_coils
 def _hc_stop(self, *a, **k):
@@ -129,16 +129,16 @@ if SENARYO == "alter_kilitli":
     TUTUCU["baglanti"] = _sq.connect(TEDAVI_DB, isolation_level=None)
     TUTUCU["baglanti"].execute("BEGIN IMMEDIATE")
 
-import backend_service as bs
+import pemf_backend.backend_service as bs
 yan = []
 bs._start_cloud_sync = lambda logger: yan.append("cloud_sync")
 bs._start_update_checker_safe = lambda logger: yan.append("update_checker")
 # FW_AUTO_UPDATE=0'da da manifesti GitHub'dan ÖLÇER (ağ) — Y1/Ö.4-Y2: testte koşturulmaz
 bs._donanim_guncellemesi_safe = lambda core, logger: yan.append("donanim_guncellemesi")
 bs._harden_secret_file_acls = lambda d, logger: yan.append("acl")
-import utils.agir_import as _ai
+import pemf_backend.ai.agir_import as _ai
 _ai.torch_isit = lambda *a, **k: yan.append("torch")
-import servers.auto_discovery as _ad
+import pemf_backend.network.auto_discovery as _ad
 _ad._get_local_ip = lambda: "127.0.0.1"
 
 
@@ -149,7 +149,7 @@ class _Casus:
     def run(self):
         sonuc["run"] = True
         from fastapi.testclient import TestClient
-        from servers import api_server as api
+        from pemf_backend.api import api_server as api
         c = TestClient(api.app, client=("127.0.0.1", 50077))
         sonuc["estop_rota"] = any(getattr(r, "path", "") == "/api/hardware/emergency_stop" for r in api.app.routes)
         hw = api.state.hardware
@@ -248,7 +248,7 @@ def _getter_olc(api):
     while not GOC["suruyor"] and time.monotonic() < son:
         time.sleep(0.02)
     sonuc["deneme_surerken"] = GOC["suruyor"]
-    from database.patient_database import get_patient_database
+    from pemf_backend.database.patient_database import get_patient_database
     t0 = time.perf_counter()
     try:
         get_patient_database()
@@ -292,7 +292,7 @@ def _y43(c, api, sayac):
     # Goc edilen veri AYNI anahtarla okunur (yeni anahtar uretilmedi, dosya kaybolmadi)
     try:
         if SENARYO.endswith("hasta"):
-            from database.patient_database import get_patient_database
+            from pemf_backend.database.patient_database import get_patient_database
             db = get_patient_database()
         else:
             db = api._get_treatment_db()
@@ -339,7 +339,7 @@ def _duz_db(yol: Path, tablo: str = "kayit") -> None:
 def _eski_semali_tedavi_db(app: Path) -> None:
     """D2.24: GERÇEK tedavi şeması + 1 seans; ardından yeni bir kolon (`ai_analyses.reviewed_at`) DÜŞÜRÜLÜR → sonraki açılış
     o kolonu ALTER ile eklemeye çalışır. Ebeveynde, anahtarsız (düz-metin) kurulur; çocukta bayrak 0."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     db = thdb.TreatmentHistoryDB(app)
     sid = db.start_session("AlterKilitliSeans")
@@ -360,7 +360,7 @@ _K_DOGRU, _K_BAYAT = "D245-e2e-dogru-anahtar", "D245-e2e-bayat-anahtar"
 
 def _sifreli_iki_db(app: Path, anahtar: str) -> None:
     """Hasta + tedavi DB'si ebeveynde GERÇEK sqlcipher3 ile `anahtar`la şifrelenir (`kayit` tablosunda 1 satır)."""
-    from database.sqlcipher_util import import_sqlcipher
+    from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
     mod = import_sqlcipher()
     for ad in ("patients.db", "pemf_treatment_history.db"):
@@ -432,7 +432,7 @@ def _ikinci_hesap_kur(app: Path, tmp_path: Path) -> None:
     """2-A inceleme A2-1.4 (B-3.51 · A-2A.1 · Y9): İLK hesabın kurulumu — iki DB doğru anahtarla gerçekten şifreli, sır
     dosyasında iki kritik anahtar bu makinenin GERÇEK DPAPI/MKEY'iyle sarılı, ilk hesabın günlüğü. Test bunu sonra BAŞKA bir
     SID'e kilitler (ikinci Windows hesabı OLUŞTURULMAZ)."""
-    from utils import secrets_manager as sm
+    from pemf_backend.security import secrets_manager as sm
 
     _sifreli_iki_db(app, _K_DOGRU)
     alan = base64.urlsafe_b64encode(bytes(range(32, 64))).decode("ascii")
@@ -522,7 +522,7 @@ def _cocuk(tmp_path: Path, env: dict, senaryo: str, argv: list[str] | None = Non
     kod = _SURUCU.format(
         testkit=str(TESTKIT_YOLU),
         kok=str(KOK),
-        backend=str(KOK / "apps" / "backend"),
+        backend=str(KOK / "backend" / "server" / "src"),
         senaryo=senaryo,
         argv=list(ARGV_LAUNCHER if argv is None else argv),
     )
@@ -534,7 +534,7 @@ def _cocuk(tmp_path: Path, env: dict, senaryo: str, argv: list[str] | None = Non
     raise AssertionError(f"çocuk sonuç basmadı (rc={p.returncode}); stderr sonu: {p.stderr[-1500:]}")
 
 
-#: Çocuğun başlatmasına izin verilen alt süreçler (D1.14 ile aynı: `platform` sürüm sorgusu) + D2.79: `utils.file_acl`ın veri kökü
+#: Çocuğun başlatmasına izin verilen alt süreçler (D1.14 ile aynı: `platform` sürüm sorgusu) + D2.79: `pemf_backend.security.file_acl`ın veri kökü
 #: kilidi — YALNIZ onun tam komut biçimi (Users / Authenticated Users kaldırılır; SYSTEM, Administrators ve süreç SID'i verilir).
 #: ⚠️ D2.79 öncesi bu kilit çocukta HİÇ koşmuyordu: yalıtık ortamda `USERNAME` yok → `getpass.getuser()` istisna → her
 #: `keep_current_user=True` kilidi SESSİZCE düşüyordu (D-3.1'in ortam biçimi). SID ile kilit artık gerçekten uygulanıyor.

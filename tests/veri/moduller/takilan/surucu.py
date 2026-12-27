@@ -5,7 +5,7 @@ ve süreci öldürür). Denetleyiciden geçer (yasak çağrı yok)."""
 
 import time
 
-from servers.modul_surucu import BobinSurucusu
+from pemf_backend.modules.modul_surucu import BobinSurucusu
 
 
 class Surucu(BobinSurucusu):

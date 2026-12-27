@@ -78,7 +78,7 @@ class _SahteCv2:
 @pytest.fixture
 def veri(monkeypatch, tmp_path):
     """Seçim yok (conftest'in süit çapı `PEMF_KABIN_KAMERASI=0` değişkeni SİLİNİR), veri kökü testin geçici dizini."""
-    from utils import kabin_kamerasi as kk
+    from pemf_backend.cabin import kabin_kamerasi as kk
 
     monkeypatch.delenv("PEMF_KABIN_KAMERASI", raising=False)
     monkeypatch.setattr(kk, "_veri_koku", lambda: tmp_path)

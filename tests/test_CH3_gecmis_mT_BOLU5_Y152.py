@@ -27,7 +27,7 @@ _YENI_SUTUNLAR = ("alan_duzeltme", "magnetic_field_mt_orijinal", "field_avg_orij
 
 @pytest.fixture(autouse=True)
 def _sir_onbellegini_izole_et():
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     sm._cache = None
     yield
@@ -36,7 +36,7 @@ def _sir_onbellegini_izole_et():
 
 @pytest.fixture(params=["duz", "sifreli"])
 def kip(request, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     if request.param == "duz":
         monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
@@ -49,8 +49,8 @@ def kip(request, monkeypatch):
 
 def _eski_db_kur(app_data, monkeypatch):
     """CH3 ÖNCESİ kod: CH3 sütunları YOK, göç YOK; satırlar eski kodun INSERT'iyle (işaretsiz) yazılır."""
-    from database import thdb_sema
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database import thdb_sema
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     orj = thdb_sema.SemaKarisimi._safe_add_column
 
@@ -92,7 +92,7 @@ def _eski_db_kur(app_data, monkeypatch):
 
 
 def _ac(app_data):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     return TreatmentHistoryDB(app_data)
 
@@ -160,7 +160,7 @@ def test_KRITIK_yeni_yazim_YOK_isaretli_ve_ASLA_bolunmez(temp_app_data, monkeypa
 
 
 def test_KRITIK_yarim_goc_GUVENLI_hicbir_satir_degismez_DB_acilir_sonra_TAMAMLANIR(temp_app_data, monkeypatch, kip):
-    from database import thdb_telemetri
+    from pemf_backend.database import thdb_telemetri
 
     sid, _run = _eski_db_kur(temp_app_data, monkeypatch)
     orj = thdb_telemetri.MT_OZET_BOL_SQL
@@ -211,8 +211,8 @@ def test_geri_alma_ORIJINALDEN_mumkun(temp_app_data, monkeypatch, kip):
 
 
 def test_KRITIK_seans_ayrintisi_ve_CSV_DUZELTILDI_notu(temp_app_data, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
     sid, run_id = _eski_db_kur(temp_app_data, monkeypatch)
@@ -236,8 +236,8 @@ def test_KRITIK_seans_ayrintisi_ve_CSV_DUZELTILDI_notu(temp_app_data, monkeypatc
 
 
 def test_KARSIT_yeni_seans_NOT_tasimaz(temp_app_data, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
     db = _ac(temp_app_data)
@@ -271,7 +271,9 @@ def test_bulut_seans_yuku_OLCULEN_ALAN_tasimaz():
     (o gün düzeltilen seanslar yeniden kuyruğa alınmalı)."""
     import ast
 
-    kaynak = (kok() / "apps" / "backend" / "servers" / "sync_worker.py").read_text(encoding="utf-8")
+    kaynak = (kok() / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py").read_text(
+        encoding="utf-8"
+    )
     fn = next(d for d in ast.walk(ast.parse(kaynak)) if isinstance(d, ast.FunctionDef) and d.name == "_sync_sessions")
     anahtarlar = {
         k.value
@@ -290,7 +292,7 @@ def test_bulut_seans_yuku_OLCULEN_ALAN_tasimaz():
 def test_KRITIK_CH3_oncesi_disa_aktarim_ICE_AKTARILINCA_duzeltilir_sonrasi_DOKUNULMAZ(temp_app_data, monkeypatch):
     """Göç bayrağı ('tamam') kurulu bir cihaza, işaret sütunu TAŞIMAYAN eski bir dışa aktarım (CH3 öncesi sürüm) içe aktarılır →
     eski satırlar ÷5 + orijinal saklı; CH3 sonrası dosyanın 'yok' satırı ve 'bolu5' satırı DEĞİŞMEZ (çift bölme yok)."""
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
     db = _ac(temp_app_data)
@@ -352,8 +354,8 @@ def test_arayuz_fiksturu_GERCEK_yanitla_AYNI(temp_app_data, monkeypatch):
     import json
     import os
 
-    from database.treatment_history_db import TreatmentHistoryDB
-    from servers import history_router as h
+    from pemf_backend.api import history_router as h
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
     sid, _run = _eski_db_kur(temp_app_data, monkeypatch)

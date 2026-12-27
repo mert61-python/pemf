@@ -21,10 +21,10 @@ fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok -> PDF metni cikarilam
 
 @pytest.fixture
 def o(tmp_path, monkeypatch):
-    from database import sqlcipher_util as su
-    from utils import pdf_report_generator as prg
+    from pemf_backend.database import sqlcipher_util as su
+    from pemf_backend.reports import pdf_report_generator as prg
 
-    # ⚠️ Fabrika ve sınıf ÜRETİCİNİN gördüğü modülden alınır. Kümede `database.treatment_history_db`'yi `sys.modules`'tan silen bir
+    # ⚠️ Fabrika ve sınıf ÜRETİCİNİN gördüğü modülden alınır. Kümede `pemf_backend.database.treatment_history_db`'yi `sys.modules`'tan silen bir
     # test (test_anahtar_uyusmazligi_karantina) önce koşarsa burada yeniden içe aktarılan ad YENİ modülün tekilini, üretici ESKİ
     # modülünkini görür → iki ayrı DB örneği (2-D birikimli kümede ölçüldü: 3 ERROR, aşağıdaki aparat iddiası yakaladı).
     get_treatment_db = prg.get_treatment_db

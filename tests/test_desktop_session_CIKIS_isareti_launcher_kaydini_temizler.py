@@ -17,13 +17,13 @@ YENILEME = "SAHTE-REFRESH-TOKEN-cikis-7a1e"
 
 
 def _yerel() -> TestClient:
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     return TestClient(api_server.app, client=("127.0.0.1", 1234))
 
 
 def _temizle():
-    from servers import auth_router
+    from pemf_backend.api import auth_router
 
     auth_router._desktop_session.clear()
 
@@ -59,7 +59,7 @@ def test_KARSIT_hic_cikis_olmadan_GET_bos_sozluk():
 
 
 def test_KARSIT_LAN_dan_DELETE_403_ve_isaret_KURULMAZ():
-    from servers import api_server
+    from pemf_backend.api import api_server
 
     _temizle()
     c = _yerel()

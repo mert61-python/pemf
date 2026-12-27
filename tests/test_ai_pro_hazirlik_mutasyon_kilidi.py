@@ -42,8 +42,8 @@ class _FakeCap:
 @pytest.fixture()
 def hz_env(monkeypatch):
     """Hazırlık ucunu HTTP üzerinden çağıran ortam; seans durumu testin kontrolünde."""
-    import servers.ai_router as air
-    import servers.api_server as apis
+    import pemf_backend.api.ai_router as air
+    import pemf_backend.api.api_server as apis
 
     snap_cache = dict(air._ai_organ_cache)
     snap_oid = air._ai_organ_id

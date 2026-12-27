@@ -14,8 +14,8 @@ def izole_sim(monkeypatch):
     """(api, live_state) — esp KAPALI, paylaşılan durum sonradan GERİ YÜKLENİR."""
     import copy
 
-    from servers import api_server as api
-    from servers import live_state
+    from pemf_backend.api import api_server as api
+    from pemf_backend.device import live_state
 
     monkeypatch.setattr(live_state, "esp_etkin", lambda: False)
     monkeypatch.setattr(api.live_state, "esp_etkin", lambda: False, raising=False)
@@ -34,12 +34,12 @@ def _yayin_kaydedicisini_bagla(monkeypatch, kaydet) -> list[str]:
 
     ⚠️ D5.58 TUR 3b (çürütme 3 b8): kaydedici yalnız `api._ws_broadcast_sync` TAKMA ADINA yamanıyordu — sim STM sıcaklığını asıl işlevle
     (`live_state._ws_broadcast_sync(...)`, üretimde arayüze GİDER) yayınlasa bütün D5.58 kolları YEŞİLDİ (127 passed; ölçüldü). Artık
-    `sys.modules`'taki her modülün `__dict__`'inde asıl işleve bağlı ad (ör. `servers.live_state`, `servers.api_server`, işlev içi
-    `from servers.api_server import _ws_broadcast_sync` çağrı anında buradan çözülür) kaydediciye bağlanır — sahte EN ALT katta.
-    Modül `__getattr__`'ı tetiklenmez (`__dict__` okunur). Öncül: en az `servers.live_state` + `servers.api_server` bağlandı."""
+    `sys.modules`'taki her modülün `__dict__`'inde asıl işleve bağlı ad (ör. `pemf_backend.device.live_state`, `pemf_backend.api.api_server`, işlev içi
+    `from pemf_backend.api.api_server import _ws_broadcast_sync` çağrı anında buradan çözülür) kaydediciye bağlanır — sahte EN ALT katta.
+    Modül `__getattr__`'ı tetiklenmez (`__dict__` okunur). Öncül: en az `pemf_backend.device.live_state` + `pemf_backend.api.api_server` bağlandı."""
     import sys
 
-    from servers import live_state
+    from pemf_backend.device import live_state
 
     asil = live_state._ws_broadcast_sync
     baglanan: list[str] = []
@@ -48,7 +48,7 @@ def _yayin_kaydedicisini_bagla(monkeypatch, kaydet) -> list[str]:
         if isinstance(sozluk, dict) and sozluk.get("_ws_broadcast_sync") is asil:
             monkeypatch.setattr(mod, "_ws_broadcast_sync", kaydet)
             baglanan.append(ad)
-    assert {"servers.live_state", "servers.api_server"} <= set(baglanan), (
+    assert {"pemf_backend.device.live_state", "pemf_backend.api.api_server"} <= set(baglanan), (
         f"aparat: yayın kaydedicisi asıl işlevin takma adlarına bağlanamadı: {baglanan}"
     )
     return baglanan

@@ -39,21 +39,23 @@ ETIKETLI = re.compile(r"# pragma: no cover — (?P<etiket>[A-Z]+): (?P<neden>\S.
 #:     `msmf_kameralar` (Windows dışı / hata → []) test EDİLİR; aygıt listesinin kendisi yalnız tezgâhta gerçek kamerayla
 BEKLENEN = {
     "ai/hybrid_recommender.py": [("ULASILAMAZ", 2)],
-    "apps/backend/database/patient_database.py": [("ULASILAMAZ", 1)],
-    "apps/backend/servers/api_server.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
-    "apps/backend/servers/history_router.py": [("SAVUNMA", 2)],
-    "apps/backend/servers/sync_worker.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
-    "apps/backend/utils/kamera_kimligi.py": [("DONANIM", 66)],
-    "apps/backend/utils/kurtarma_belgesi.py": [("PLATFORM", 2)],  # DK GY-B1 (istem 61 5b): çıkarılabilir sürücü listesi
-    "apps/backend/utils/production_config_manager.py": [("ULASILAMAZ", 3), ("ULASILAMAZ", 5)],
-    "apps/backend/utils/secrets_manager.py": [("PLATFORM", 8)],
+    "backend/server/src/pemf_backend/database/patient_database.py": [("ULASILAMAZ", 1)],
+    "backend/server/src/pemf_backend/api/api_server.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
+    "backend/server/src/pemf_backend/api/history_router.py": [("SAVUNMA", 2)],
+    "backend/server/src/pemf_backend/network/sync_worker.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
+    "backend/server/src/pemf_backend/cabin/kamera_kimligi.py": [("DONANIM", 66)],
+    "backend/server/src/pemf_backend/reports/kurtarma_belgesi.py": [
+        ("PLATFORM", 2)
+    ],  # DK GY-B1 (istem 61 5b): çıkarılabilir sürücü listesi
+    "backend/server/src/pemf_backend/common/production_config_manager.py": [("ULASILAMAZ", 3), ("ULASILAMAZ", 5)],
+    "backend/server/src/pemf_backend/security/secrets_manager.py": [("PLATFORM", 8)],
 }
 
 
 def _urun_dosyalari() -> list[str]:
     cikti = subprocess.run(
         # tools/testkit test kodudur (eski `tests/` yardımcıları); kapsam ölçümü de onu saymaz (pyproject `omit`)
-        ["git", "ls-files", "--", "apps/backend", "ai", "pemf_gui", "tools", ":!tools/testkit"],
+        ["git", "ls-files", "--", "backend/server/src/pemf_backend", "ai", "tools", ":!tools/testkit"],
         cwd=KOK,
         capture_output=True,
         text=True,
@@ -109,9 +111,9 @@ def test_KAPI_her_etiket_coverage_ayristiricisinda_BEKLENEN_satiri_disarida_bira
 
 
 def test_OLU_KOD_auth_get_api_token_PEMF_API_TOKEN_ortamini_TEK_kez_okur():
-    """Y242: `servers/auth.py` `get_api_token` içindeki ikinci `PEMF_API_TOKEN` okuması (SecretsManager düşünce) ÖLÜYDÜ — aynı koşul
+    """Y242: `security/auth.py` `get_api_token` içindeki ikinci `PEMF_API_TOKEN` okuması (SecretsManager düşünce) ÖLÜYDÜ — aynı koşul
     ilk satırlarda erken döner ve arada ortamı yazan kod yok → silindi. Kapı: işlevde `os.getenv("PEMF_API_TOKEN"…)` TEK."""
-    kaynak = (KOK / "apps/backend/servers/auth.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend/server/src/pemf_backend/security/auth.py").read_text(encoding="utf-8")
     islev = next(d for d in ast.parse(kaynak).body if isinstance(d, ast.FunctionDef) and d.name == "get_api_token")
     okumalar = [
         n
@@ -129,8 +131,8 @@ def test_OLU_KOD_auth_get_api_token_PEMF_API_TOKEN_ortamini_TEK_kez_okur():
 def test_auth_ortam_jetonu_YOK_ve_kasa_DUSERSE_jeton_dosyasindan_okunur(monkeypatch, tmp_path):
     """Ölü kod silindikten sonra davranış: PEMF_API_TOKEN boş + SecretsManager istisna → (eski ölü ortam okuması olmadan) doğrudan
     jeton dosyası yolu: dosyadaki değer döner."""
-    import utils.secrets_manager as sm
-    from servers import auth
+    import pemf_backend.security.secrets_manager as sm
+    from pemf_backend.security import auth
 
     dosya = tmp_path / "api_token.txt"
     dosya.write_text("dosyadaki-jeton-degeri\n", encoding="utf-8")
@@ -145,7 +147,7 @@ def test_tedavi_db_keyring_paketi_YOKSA_modul_yuklenir_keyring_None(monkeypatch)
     """KP-2 A4 (eski etiketsiz pragma kaldırıldı — kol test edilebilir): `keyring` içe aktarılamıyor → `treatment_history_db`'nin
     üst düzey `try: import keyring` deyimi `keyring = None` bırakır (eski anahtar yolu keyring adımını atlar). Deyim ürünün KENDİ
     kaynağından GERÇEK satır numaralarıyla derlenip kopya ad alanında koşar (modül yeniden yüklenmez; KP-1 IA.3 tekniği)."""
-    from database import treatment_history_db as thdb
+    from pemf_backend.database import treatment_history_db as thdb
 
     kaynak = Path(thdb.__file__).read_text(encoding="utf-8")
     deyim = next(

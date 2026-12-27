@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · apps/backend/servers/ai_router.py · sözleşmeler: AI Hub analiz uçları (gömülü + GPU mikroservis devri).
+"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: AI Hub analiz uçları (gömülü + GPU mikroservis devri).
 
 Uçlar: disease, vision/landmark, vision/segmentation, vision/thermal, vision/reticulocytes, rna/kidney, disease/kidney,
 sound/cat, vision/kidney_ct, vision/histopath, vision/scratch, vision/cat_organ, vision/em_fantom ve model yükleyicileri
@@ -34,10 +34,10 @@ import numpy as np
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from servers import ai_client
-from servers import ai_router as air
+from pemf_backend.ai import ai_client
+from pemf_backend.api import ai_router as air
+from pemf_backend.common import ceviri
 from starlette.datastructures import UploadFile
-from utils import ceviri
 
 from pemf_testkit import capraz
 
@@ -46,7 +46,7 @@ from pemf_testkit import capraz
 
 @pytest.fixture(scope="module")
 def istemci():
-    from servers import api_server as api
+    from pemf_backend.api import api_server as api
 
     c = TestClient(api.app, client=("127.0.0.1", 50991), raise_server_exceptions=False)
     try:
@@ -108,7 +108,7 @@ def _servis(monkeypatch, yanit_uret):
 
 def _indirici(monkeypatch, hata=None):
     """Model indiricisi: istenen göreli yolları kaydeder; `hata` verilirse onu fırlatır (modül-yanı düşüşü / bütünlük)."""
-    from utils import model_downloader as md
+    from pemf_backend.ai import model_downloader as md
 
     istenen = []
 
@@ -649,7 +649,7 @@ def test_ses_COZUMLENEMEZSE_500_model_yuklenmez_gecici_dosyalar_silinir(istemci,
 
 def test_ses_RMS_OLCULEMEZSE_kapi_zorlanmaz_analiz_surer_rms_null(istemci, monkeypatch):
     """WAV okunamaz (wave.Error) → sessizlik kapısı atlanır, sınıflandırma döner, rms_dbfs None."""
-    from utils import ses_kalitesi
+    from pemf_backend.ai import ses_kalitesi
 
     _sahte_ffmpeg(monkeypatch)
 
@@ -792,7 +792,7 @@ def test_ct_cikarim_HATASI_500(istemci):
 )
 def test_BUTUNLUK_reddi_YUTULMAZ_503_dosya_adiyla(istemci, monkeypatch, uc, goreli):
     """İndirici ModelButunlukHatasi → modül-yanı yola DÜŞÜLMEZ; 503 + `ai.hata.modelButunluk` (dosya adı)."""
-    from utils.model_downloader import ModelButunlukHatasi
+    from pemf_backend.ai.model_downloader import ModelButunlukHatasi
 
     _sahte_ffmpeg(monkeypatch)
     _indirici(monkeypatch, hata=ModelButunlukHatasi("C:\\kp\\" + goreli.split("/")[-1], "özet tutmadı"))
@@ -931,7 +931,7 @@ def test_fantom_boru_hatti_HATASI_500_uc_etiketiyle(istemci, monkeypatch):
 def test_fantom_TESPIT_YOK_yanit_doner_ve_canli_E_baglamina_DOKUNMAZ(istemci, monkeypatch):
     """Boru hattı tespit edemedi (piksel kipi) → status 'no_detection', orijinal kare boyutu; yanıt 200 ve PEMF alanları (geçersiz)
     taşır. Y369: AI Hub fantom analizi canlı E bağlamı KURMAZ / temizlemez (vekil E yolu silindi)."""
-    from servers import efield_live as ef
+    from pemf_backend.field import efield_live as ef
 
     class _Sonuc:
         success, method, error = False, "pixel", "tumor_cluster_not_found"
@@ -1035,7 +1035,7 @@ def test_petri_yukleyici_indirici_HATASINDA_modul_yani_YOLO_isitma_hatasi_yuklem
 
 def test_petri_yukleyici_BUTUNLUK_reddini_YUTMAZ(monkeypatch):
     """İndirici ModelButunlukHatasi → aynı istisna yükselir, boru hattı KURULMAZ (başka köke düşüş yok)."""
-    from utils.model_downloader import ModelButunlukHatasi
+    from pemf_backend.ai.model_downloader import ModelButunlukHatasi
 
     _indirici(monkeypatch, hata=ModelButunlukHatasi("yolo11m-seg.onnx", "özet"))
     kurulan, _ = _petri_hatti(monkeypatch)

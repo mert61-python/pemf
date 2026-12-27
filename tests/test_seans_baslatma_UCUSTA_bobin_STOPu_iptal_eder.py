@@ -224,7 +224,7 @@ def test_KRITIK_1C9_5_ILK_bobinden_ONCE_gelen_STOP_satiri_IPTAL_EDILDI_kapatir(o
 
 def test_KARSIT_1C9_5_gercek_DONANIM_reddi_satiri_DONANIM_REDDETTI_kalir(o, monkeypatch):
     """Durdurma YOKKEN tüm bobinler reddedilirse (kart reddi) satır "Donanım Reddetti" kalır (ayrım korunur)."""
-    from database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
+    from pemf_backend.database.treatment_history_db import SEANS_DURUMU_DONANIM_REDDI
 
     monkeypatch.setattr(o.hc, "update_coil", lambda *a, **k: False)
     _temizle(o)
@@ -240,7 +240,7 @@ def test_KARSIT_1C9_5_gercek_DONANIM_reddi_satiri_DONANIM_REDDETTI_kalir(o, monk
 def test_KRITIK_Y8_iptal_mekanizmasi_HATA_verse_de_bobin_STOPu_GIDER(o):
     """Ö.4-Y8: uçuştaki-başlatma iptali (nesil artırımı) istisna atsa bile bobin STOP'u reddedilmez — tekil, batch ve
     legacy uçların üçü de STOP paketini kuyruğa verir ve 200 döner (iptalin hatası STOP isteğini 500'e çevirmez)."""
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     def _bozuk():
         raise RuntimeError("test: nesil artırımı bozuk")
@@ -288,7 +288,7 @@ def test_KARSIT_seansin_KAPSAMADIGI_bobine_STOP_baslatmayi_IPTAL_ETMEZ(o):
 
 
 def test_KARSIT_baslatma_BITTIKTEN_sonra_bobin_STOPu_nesle_DOKUNMAZ(o):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     _temizle(o)
     o.engel["ev"] = None
@@ -306,7 +306,7 @@ def test_KARSIT_baslatma_BITTIKTEN_sonra_bobin_STOPu_nesle_DOKUNMAZ(o):
 
 
 def test_KARSIT_AI_Pro_seansinda_bobin_STOPu_nesle_DOKUNMAZ(o):
-    from utils import estop_mandali
+    from pemf_backend.device import estop_mandali
 
     _temizle(o)
     ap.muhurlu_seans_yaz(o.api, coil_ids=[1, 2])

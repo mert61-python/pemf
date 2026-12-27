@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIENT ↔ FIRMWARE SÜRÜM UYUMU KAPISI — `utils/surum_uyumu` (plan Faz 3 çekirdeği).
+"""CLIENT ↔ FIRMWARE SÜRÜM UYUMU KAPISI — `update/surum_uyumu` (plan Faz 3 çekirdeği).
 
 Sahip kararı 2026-09-22: firmware güncellemesi OTOMATİK olacak. O zaman "hangi ikili
 birlikte çalışır" kararı, hasta başındaki bir cihazda **kendiliğinden yakma** tetikleyecek.
@@ -15,7 +15,7 @@ EN ÖNEMLİ İKİ DEĞİŞMEZ
 from __future__ import annotations
 
 import pytest
-from utils.surum_uyumu import (
+from pemf_backend.update.surum_uyumu import (
     BEKLE,
     CLIENT_GERI_AL,
     EYLEM_YOK,
@@ -147,7 +147,7 @@ def test_semantik_update_manager_ILE_AYNI():
     İkisi ayrışırsa client güncelleme yolu bir sürümü "yeni" sayarken uyum kararı onu
     başka aralığa koyar. Bu depoda `_DB_ERROR` demetleri tam böyle sessizce ayrışmıştı.
     """
-    from servers.update_manager import _vtuple
+    from pemf_backend.update.update_manager import _vtuple
 
     for s in ("1.9.51", "v2.3", "1.9.51-rc2", "2", "abc", "", "1.a.3"):
         assert surum_demeti(s) == _vtuple(s), f"{s!r}: {surum_demeti(s)} != {_vtuple(s)}"
@@ -159,7 +159,7 @@ def test_ACIL_DURDURMA_bu_modulden_ETKILENMEZ():
     Kayıtlı ilke: *"bir tıbbi cihazın uzaktan ACİL DURDURMASINI sürüm eşleşmesine bağlamak
     kabul edilemez"*. Kapı, modülün yüzeyine pinli: yasak sözcükler dışa açılmamalı.
     """
-    import utils.surum_uyumu as m
+    import pemf_backend.update.surum_uyumu as m
 
     disa_acik = {a for a in dir(m) if not a.startswith("_")}
     yasak = {"estop", "emergency", "seans_engelle", "session_block", "acil_durdur"}

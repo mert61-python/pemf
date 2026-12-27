@@ -41,7 +41,10 @@ _KOK = kok()
 # Üç giriş noktası: her biri yasağı ultralytics'i çeken ilk importtan ÖNCE kendisi kurar (ai_hub'ı doğrudan import eden yollar için üçüncü kilit).
 # Çıpa: AI zincirini çeken GERÇEK import düğümü (modül adı) — ai_hub'ın kendisi çıpa taşımaz (dosyanın geri kalanı alt modül importu değil).
 _GIRISLER = {
-    "backend": (_KOK / "apps" / "backend" / "backend_service.py", "headless_core"),
+    "backend": (
+        _KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py",
+        "pemf_backend.headless_core",
+    ),
     "ai_service": (_KOK / "ai_service" / "app.py", "onnxruntime"),
     "ai_hub": (_KOK / "ai_hub" / "__init__.py", None),
 }
@@ -57,7 +60,7 @@ _METADATA_SART = ("onnxruntime", "celldetection", "albumentations", "grad-cam", 
 
 def test_KRITIK_yasak_ultralytics_AUTOINSTALLi_kapatir():
     """ultralytics'in pip alt-süreci açan bayrağı kapalı olmalı."""
-    from utils.runtime_guards import pip_kurulumunu_yasakla
+    from pemf_backend.common.runtime_guards import pip_kurulumunu_yasakla
 
     pip_kurulumunu_yasakla()
     assert os.environ.get("YOLO_AUTOINSTALL", "").lower() == "false", (
@@ -72,9 +75,9 @@ def test_KRITIK_yasak_ultralytics_AUTOINSTALLi_kapatir():
 _COCUK_AUTOINSTALL = r'''
 import json, os, sys
 KOK, GIRIS, CIKTI = sys.argv[1], sys.argv[2], sys.argv[3]
-sys.path[:0] = [os.path.join(KOK, "apps", "backend"), KOK, os.path.join(KOK, "ai_service")]
+sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), KOK, os.path.join(KOK, "ai_service")]
 if GIRIS == "backend":
-    import backend_service  # noqa: F401  GERÇEK giriş noktası (modül düzeyindeki kilit burada koşar)
+    import pemf_backend.backend_service as backend_service  # noqa: F401  GERÇEK giriş noktası (modül düzeyindeki kilit burada koşar)
 elif GIRIS == "ai_service":
     import app  # noqa: F401
 elif GIRIS == "ai_hub":
@@ -163,7 +166,7 @@ def _yasak_cagrisi_ve_cipa(dosya: Path, cipa_modul):
     takma = {
         a.asname or a.name
         for d in deyimler
-        if isinstance(d, ast.ImportFrom) and d.module == "utils.runtime_guards"
+        if isinstance(d, ast.ImportFrom) and d.module == "pemf_backend.common.runtime_guards"
         for a in d.names
         if a.name == "pip_kurulumunu_yasakla"
     }
@@ -201,10 +204,12 @@ def test_giris_noktalari_yasagi_ULTRALYTICSTEN_ONCE_cagiriyor(giris):
     """
     # ⚠️ D5.23 (B-10.114): eski hâl `metin.find("pip_kurulumunu_yasakla")` ile IMPORT satırını buluyordu — `_pip_yasakla()` çağrısı
     # `pass` yapılınca ya da yorum içine alınınca kapı YEŞİL kalıyordu (ölçüldü). Artık AST: modül açılışında koşan bir Call düğümü,
-    # adı `utils.runtime_guards.pip_kurulumunu_yasakla`'nın takma adı olmalı (başka bir işlevi aynı adla içe aktarmak da yakalanır).
+    # adı `pemf_backend.common.runtime_guards.pip_kurulumunu_yasakla`'nın takma adı olmalı (başka bir işlevi aynı adla içe aktarmak da yakalanır).
     dosya, cipa_modul = _GIRISLER[giris]
     takma, cagri, cipa = _yasak_cagrisi_ve_cipa(dosya, cipa_modul)
-    assert takma, f"{dosya.name}: `from utils.runtime_guards import pip_kurulumunu_yasakla` (modül açılışında) YOK"
+    assert takma, (
+        f"{dosya.name}: `from pemf_backend.common.runtime_guards import pip_kurulumunu_yasakla` (modül açılışında) YOK"
+    )
     assert cagri is not None, (
         f"{dosya.name}: pip yasağı içe aktarılıyor ama modül açılışında ÇAĞRILMIYOR (takma adlar {sorted(takma)}) — "
         "import tek başına hiçbir şey kurmaz"
@@ -222,7 +227,7 @@ def test_frozen_DISINDA_bagimlilik_kontrolu_ACIK_kalir_karsit_kanit():
 
     Frozen'da kontrol boşuna (pip zaten çalışamaz, eksik build zamanında yakalanmalı); ama
     geliştirme makinesinde kapatmak GERÇEK bir eksik bağımlılığı gizler."""
-    from utils import runtime_guards
+    from pemf_backend.common import runtime_guards
 
     if getattr(sys, "frozen", False):
         pytest.skip("bu koşu frozen — karşı-kanıt geliştirme ortamı içindir")
@@ -406,22 +411,33 @@ def test_paketler_bu_ortamda_gercekten_KURULU(paket):
     )
 
 
-# İG-5.51 / D5.23 (B-10.113): F4 taşımasından (283c419, 09-18) beri backend ağacı `apps/backend/` altında; eski kök listesi
-# ("servers", "utils", "database", "controllers", "services") depo kökünde YOKTU ve tarama sessizce `continue` ediyordu → apps/backend
+# İG-5.51 / D5.23 (B-10.113): F4 taşımasından (283c419, 09-18) beri backend ağacı `backend/server/src/pemf_backend/` altında; eski kök listesi
+# ("servers", "utils", "database", "controllers", "services") depo kökünde YOKTU ve tarama sessizce `continue` ediyordu → backend/server/src/pemf_backend
 # HİÇ taranmıyordu (ölçüldü: sync_worker.py'ye `subprocess.check_call([sys.executable, "-m", "pip", ...])` eklenince kapı YEŞİL).
 # Artık kök YOKSA kapı DÜŞER ve her kökte en az bir dosya taranmış olmalı.
 _PIP_TARAMA_KOKLERI = (
-    "apps/backend/servers",
-    "apps/backend/utils",
-    "apps/backend/database",
-    "apps/backend/controllers",
-    "apps/backend/services",
+    "backend/server/src/pemf_backend/api",
+    "backend/server/src/pemf_backend/ai",
+    "backend/server/src/pemf_backend/cabin",
+    "backend/server/src/pemf_backend/field",
+    "backend/server/src/pemf_backend/device",
+    "backend/server/src/pemf_backend/session",
+    "backend/server/src/pemf_backend/security",
+    "backend/server/src/pemf_backend/database",
+    "backend/server/src/pemf_backend/maintenance",
+    "backend/server/src/pemf_backend/reports",
+    "backend/server/src/pemf_backend/update",
+    "backend/server/src/pemf_backend/network",
+    "backend/server/src/pemf_backend/modules",
+    "backend/server/src/pemf_backend/common",
     "ai_hub",
     "ai_service",
     "ai",
 )
-_PIP_TARAMA_UST_DUZEY = "apps/backend"  # backend_service.py, headless_core.py, event_bus.py (özyinelemesiz)
-# Asgari taranan dosya: HEAD 5bc99be1'de apps/backend 102 (.py), toplam 197 — sabit kendi kopyası (ürün listesinden okunmaz).
+_PIP_TARAMA_UST_DUZEY = (
+    "backend/server/src/pemf_backend"  # backend_service.py, headless_core.py, event_bus.py (özyinelemesiz)
+)
+# Asgari taranan dosya: HEAD 5bc99be1'de backend/server/src/pemf_backend 102 (.py), toplam 197 — sabit kendi kopyası (ürün listesinden okunmaz).
 _PIP_TARAMA_ASGARI_BACKEND = 90
 _PIP_TARAMA_ASGARI_TOPLAM = 170
 
@@ -541,9 +557,9 @@ def test_urun_kaynaginda_calisma_ani_pip_cagrisi_YOK():
     )
     bos = [k for k, n in kok_sayisi.items() if n == 0]
     assert not bos, f"pip taraması kökü BOŞ: {bos} ({kok_sayisi})"
-    backend = sum(1 for y in dosyalar if (_KOK / "apps" / "backend") in y.parents)
+    backend = sum(1 for y in dosyalar if (_KOK / "backend" / "server" / "src" / "pemf_backend") in y.parents)
     assert backend >= _PIP_TARAMA_ASGARI_BACKEND, (
-        f"apps/backend'den yalnız {backend} dosya tarandı ({kok_sayisi}) — kapı backend'i ölçmüyor"
+        f"backend/server/src/pemf_backend'den yalnız {backend} dosya tarandı ({kok_sayisi}) — kapı backend'i ölçmüyor"
     )
     assert len(dosyalar) >= _PIP_TARAMA_ASGARI_TOPLAM, f"tarama beklenenden dar ({len(dosyalar)} dosya: {kok_sayisi})"
     suphe, cozulemeyen = [], []
@@ -611,7 +627,7 @@ def test_pip_alt_sureci_gercekten_dogmuyor():
     `subprocess.check_output`'u araya girip yakalarız; gerçek bir pip komutu denenirse test düşer.
     """
     ultra_checks = capraz.paket_yoksa_atla("ultralytics.utils.checks", sebep="ultralytics kurulu değil")
-    from utils.runtime_guards import pip_kurulumunu_yasakla
+    from pemf_backend.common.runtime_guards import pip_kurulumunu_yasakla
 
     pip_kurulumunu_yasakla()
 

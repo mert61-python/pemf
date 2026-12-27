@@ -47,7 +47,7 @@ class _SahteKamera:
 
 @pytest.fixture
 def d(monkeypatch, tmp_path):
-    from servers import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_hedef
 
     from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -98,7 +98,7 @@ def _stop_paket(o, once: int) -> int:
 
 # ── i3-F-1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_estop_sonrasi_MANDALLIYKEN_dongu_teardown_STOP_GONDERIR(d, monkeypatch):
-    from utils import estop_mandali as m
+    from pemf_backend.device import estop_mandali as m
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")  # ESP yayınları da sayılsın (sahte yayın — ağ yok)
     for _ in range(3):
@@ -163,7 +163,7 @@ def _temiz(d):
 
 
 def _tur(d, yaris: bool = True) -> dict:
-    from servers import ai_approval
+    from pemf_backend.ai import ai_approval
 
     _temiz(d)
     _pid_a, r = ap.onayli_baslat(d)

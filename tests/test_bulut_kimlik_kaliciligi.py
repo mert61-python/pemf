@@ -42,17 +42,17 @@ _KOK = kok()
 _TUR_BETIGI = """
 import sys, os, hashlib
 sys.path.insert(0, r"{kok}")
-# ⚠️ ALT-SUREC YOLU (2026-09-18, klasor duzeni F4): urun paketleri `apps/backend/` altinda.
+# ⚠️ ALT-SUREC YOLU (2026-09-18, klasor duzeni F4): urun paketleri `backend/server/src/pemf_backend/` altinda.
 # Konftest'in sys.path eklemesi ALT-SURECE MIRAS KALMAZ; bu satir olmadan `import utils`
 # ModuleNotFoundError verir (5 test boyle kirmizi dondu, olculdu).
-sys.path.insert(0, os.path.join(r"{kok}", "apps", "backend"))
+sys.path.insert(0, os.path.join(r"{kok}", "backend", "server", "src"))
 os.environ["PEMF_DATA_DIR"] = sys.argv[1]
 os.environ["PEMF_DEVICE_IDENTITY_DIR"] = sys.argv[2]
 if len(sys.argv) > 3 and sys.argv[3]:
     os.environ["PEMF_DEVICE_REGISTRY_SECRET"] = sys.argv[3]
 else:
     os.environ.pop("PEMF_DEVICE_REGISTRY_SECRET", None)
-from utils.secrets_manager import get_secret
+from pemf_backend.security.secrets_manager import get_secret
 print(hashlib.sha256(get_secret("device_registry_secret").encode()).hexdigest()[:16])
 """
 
@@ -218,7 +218,7 @@ def test_ayni_kok_ikinci_kez_AYNI_sirri_verir(tmp_path, ortam):
 def test_KRITIK_kayit_makine_deposuna_BAGLI():
     """⚠️ ZAYIF-ÇIPA KORUMASI: yardımcılar var olabilir ama `_REGISTRY` onları kullanmıyorsa
     hiçbir şey değişmez."""
-    from utils.secrets_manager import _REGISTRY, _bulut_sirri_oku, _bulut_sirri_uret
+    from pemf_backend.security.secrets_manager import _REGISTRY, _bulut_sirri_oku, _bulut_sirri_uret
 
     _bolum, _dpapi, uretec, eski = _REGISTRY["device_registry_secret"]
     assert uretec is _bulut_sirri_uret, "üreteç makine deposuna yazmıyor → sır yine kaybolur"
@@ -227,7 +227,7 @@ def test_KRITIK_kayit_makine_deposuna_BAGLI():
 
 def test_KRITIK_depo_VERI_KOKUNUN_DISINDA():
     """Depo veri kökünün altındaysa çözüm hiçbir işe yaramaz (aynı silmede gider)."""
-    from utils.secrets_manager import _cihaz_kimlik_deposu, _data_dir
+    from pemf_backend.security.secrets_manager import _cihaz_kimlik_deposu, _data_dir
 
     depo = str(_cihaz_kimlik_deposu()).lower()
     kok = str(_data_dir()).lower()
@@ -253,7 +253,7 @@ def test_depo_yazimi_GLOBAL_ACL_bayragini_TUKETMEZ():
     `PEMF_System` KÖKÜ olurdu (logs/mosquitto/hotspot.json orada)."""
     import inspect
 
-    from utils.secrets_manager import _kimlik_deposu_yaz
+    from pemf_backend.security.secrets_manager import _kimlik_deposu_yaz
 
     kaynak = inspect.getsource(_kimlik_deposu_yaz)
     etkin = [s for s in kaynak.splitlines() if "_ensure_dir_hardened" in s and not s.strip().startswith("#")]
@@ -262,7 +262,7 @@ def test_depo_yazimi_GLOBAL_ACL_bayragini_TUKETMEZ():
 
 def test_depo_okuma_HICBIR_KOSULDA_patlamaz(tmp_path, monkeypatch):
     """Bozuk/erişilemez depo, sır çözümünü DÜŞÜRMEMELİ (yalnız uyarır)."""
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     bozuk = tmp_path / "bozuk"
     bozuk.mkdir()
@@ -324,7 +324,7 @@ def test_depo_yazimi_HICBIR_KOSULDA_patlamaz(tmp_path, monkeypatch):
     HİÇ koşmuyordu (`except` → `raise` mutantında test yeşil kalıyordu). Artık hedefin üst
     bileşeni bir DOSYA: mkdir her makinede düşer ve hiçbir şey tmp dışına yazılmaz.
     """
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     engel = tmp_path / "dosya"
     engel.write_text("dizin degil", encoding="utf-8")
@@ -350,7 +350,7 @@ def test_depo_YAZIM_noktasinda_dusse_de_akisi_KESMEZ(tmp_path, monkeypatch):
     var, yazma izni yok: mkdir `exist_ok` ile geçer, `write_text` düşer). `device_identity.tmp` önceden
     DİZİN olarak kurulur → yazım her platformda (root dahil) düşer. Birinci senaryo hatayı mkdir'de
     tetiklediği için yazım satırlarının `try` dışına taşınmasını GÖREMEZDİ; bu test görür."""
-    import utils.secrets_manager as sm
+    import pemf_backend.security.secrets_manager as sm
 
     hedef = tmp_path / "depo"
     (hedef / "device_identity.tmp").mkdir(parents=True)

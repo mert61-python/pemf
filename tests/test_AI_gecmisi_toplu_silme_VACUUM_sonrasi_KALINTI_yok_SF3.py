@@ -23,7 +23,7 @@ def _kalan(db, belirtecler) -> int:
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     d = TreatmentHistoryDB(tmp_path / "gecmis")
