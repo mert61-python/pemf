@@ -1113,13 +1113,19 @@ def _masaustunu_koru(tmp_path):
     (İkisi de ölçüldü.)
 
     Kapı: `tests/test_masaustu_sizintisi.py` — bu fixture kaldırılırsa KIRMIZI.
+
+    ⚠️ INC-D-77: test bitince süreç geneli kayıt da KAPANIR. Yol sahte olsa da açık kalan kayıt sonraki teste sızıyor, onun ilk
+    seans kapanışı "Seans alan kaydı … yazıldı" iletisini yayımlıyordu (sıraya bağlı kırmızı); açık CSV tmp dizinini de kilitler.
     """
     hedef = tmp_path / "sahte_masaustu"
     hedef.mkdir(parents=True, exist_ok=True)
     mp = pytest.MonkeyPatch()
+    kayit = None
 
     try:
         import pemf_backend.session.seans_alan_kaydi as _sak
+
+        kayit = _sak.seans_alan_kaydi
 
         # ⚠️ ORİJİNAL SAKLANIR: üretim mantığını (systemprofile reddi, aday sırası)
         # SINAYAN testler buna ihtiyaç duyar. Yamalı sürümle sınamak, kapının
@@ -1161,6 +1167,10 @@ def _masaustunu_koru(tmp_path):
         pass
 
     yield hedef
+    if kayit is not None:
+        # Sınıfın işlevi çağrılır: testin örnek üzerindeki `seans_bitti` yaması araya girmez. Kayıt nesnesi ileti yayımlamaz
+        # (yayımlayan `api_server.update_live_session_state`).
+        type(kayit).seans_bitti(kayit, "test bitti")
     mp.undo()
 
 

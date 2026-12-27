@@ -184,3 +184,37 @@ def test_uretimde_masaustu_cozumu_HALA_calisiyor(monkeypatch, tmp_path):
     monkeypatch.setattr("os.path.expanduser", lambda _p: str(sahte_ev))
     dizin, gerekce = orijinal()
     assert dizin == sahte_ev / "Desktop" and gerekce == "masaüstü"
+
+
+# ============================================================================
+# 4. AÇIK KAYIT SONRAKİ TESTE SIZMAZ (INC-D-77, C9)
+# ============================================================================
+#
+# ÖLÇÜLEN (2.4.3 düzeltme turu): seansı `/session/start` ile açıp kapatmayan test süreç geneli `seans_alan_kaydi`yi AÇIK
+# bırakıyordu; sonra kablosu çıkan ilk test zilde fazladan "Seans alan kaydı … yazıldı" satırı görüp kırmızı oluyordu
+# (`test_treatment_persistence` → `test_INCD77_…`). Kollar dosya içi SIRAYLA koşar (xdist dosyayı bölmez: `xdist_grup.py`).
+
+_SIZAN: dict = {}
+
+
+def test_INCD77_1_SIZDIRAN_kol_seans_kaydini_ACIK_birakir():
+    from pemf_backend.session.seans_alan_kaydi import seans_alan_kaydi
+
+    assert seans_alan_kaydi.durum()["aktif"] is False, "önceki testin seans kaydı bu teste açık geldi"
+    yol = seans_alan_kaydi.seans_basladi("INCD77-SIZAN", {"patient_name": "SızanTest"})
+    assert yol is not None and seans_alan_kaydi.durum()["aktif"] is True, "aparat: kayıt açılmadı"
+    _SIZAN["dosya"] = seans_alan_kaydi._dosya
+
+
+def test_KRITIK_INCD77_2_SONRAKI_test_onceki_kaydin_iletisini_YAYINLAMAZ(monkeypatch):
+    """MUTASYON: `_masaustunu_koru` teardown'undaki `seans_bitti` çağrısını sil → KIRMIZI."""
+    from pemf_backend.api import api_server as api
+    from pemf_backend.session.seans_alan_kaydi import seans_alan_kaydi
+
+    assert seans_alan_kaydi.durum()["aktif"] is False, "önceki testin açık seans kaydı bu teste SIZDI"
+    if _SIZAN:  # tek başına seçildiğinde önceki kol koşmamıştır
+        assert _SIZAN["dosya"].closed, "önceki testin CSV tutamacı açık kaldı (Windows'ta tmp dizini silinemez)"
+    iletiler: list = []
+    monkeypatch.setattr(api, "_bildir", lambda metin, tur="info", **_k: iletiler.append((metin("tr"), tur)))
+    api.update_live_session_state(False)
+    assert iletiler == [], f"kapanan seans yokken bildirim yayımlandı: {iletiler}"
