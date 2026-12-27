@@ -47,7 +47,7 @@ def test_z_paket_ozniteligi_SYS_MODULES_ile_AYNI_nesne():
     import pemf_backend.database as database
 
     sapma = [
-        f"database.{ad} paket özniteliği sys.modules['pemf_backend.database.{ad}'] ile AYNI nesne değil"
+        f"pemf_backend.database.{ad} paket özniteliği sys.modules['pemf_backend.database.{ad}'] ile AYNI nesne değil"
         for ad in ("patient_database", "treatment_history_db")
         if getattr(database, ad, None) is not sys.modules.get(f"pemf_backend.database.{ad}")
     ]
