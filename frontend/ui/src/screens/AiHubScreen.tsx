@@ -1232,6 +1232,19 @@ function ortakEksikler(bolgeler: SonucBolgesi[]): { konumYok: boolean; mm2Yok: b
   };
 }
 
+/** Ölçek yoksa "0 mm/px" YAZILMAZ (kabin işaretiyle ölçümde tek ölçek yoktur, sunucu 0 gönderir) → "—". */
+function olcekMetni(kip: string | undefined, mmPx: number | null | undefined): string {
+  if (kip === "pixel") return i18n.t("ai.ortak.piksel");
+  return mmPx ? `${mmPx} mm/px` : "—";
+}
+
+/** Fantom özeti: kaç tümörün kabin konumu çözüldüyse o söylenir (eskiden sonuca bakılmadan "her tümör için hesaplandı" yazıyordu). */
+function fantomKonumOzeti(bolgeler: SonucBolgesi[]): string {
+  const cozulen = bolgeler.filter((b) => konumCozuldu(b.centroid_cabin_mm)).length;
+  if (cozulen === bolgeler.length) return i18n.t("ai.fantom.hesaplandi");
+  return cozulen === 0 ? i18n.t("ai.fantom.konumYok") : i18n.t("ai.fantom.konumKismi", { toplam: bolgeler.length, cozulen });
+}
+
 const AYRAC = "   ·   ";
 /** UX-043: tek satırlık tablo satırının konum + alan parçaları — ortak eksik satırda yazılmaz (listenin üstünde bir kez yazıldı). */
 function bolgeParcalari(r: SonucBolgesi, birim: string, eksik: { konumYok: boolean; mm2Yok: boolean }): string {
@@ -3093,10 +3106,10 @@ function PhantomModule({ patientName }: { patientName: string }) {
               {(() => {
                 const n = result.n_tumor || 0;
                 return <ResultInterpretation tone={n > 0 ? "alert" : "info"} emoji="🎯" title={t("ai.fantom.odak.baslik", { count: n })}
-                  text={method === "pixel" ? pikselKipiNotu(t("ai.fantom.olcekGirdisi")) : t("ai.fantom.hesaplandi")}
-                  points={[t("ai.fantom.nokta3")]} />;
+                  text={method === "pixel" ? pikselKipiNotu(t("ai.fantom.olcekGirdisi")) : fantomKonumOzeti(result.tumor_regions || [])}
+                  points={ortakEksikler(result.tumor_regions || []).konumYok ? [] : [t("ai.fantom.nokta3")]} />;
               })()}
-              <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: method === "pixel" ? t("ai.ortak.piksel") : `${result.mm_per_px} mm/px` }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
+              <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: olcekMetni(method, result.mm_per_px) }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
               {/* AI-2: hocanın tüketim kontrolleri (pemf_valid / reliable / uyarılar / VARSAYIMLAR) — metin backend'den. */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
               {/* UX-116: köprü listenin SONUNDAYDI (telefonda ~9 ekran aşağıda) → listenin üstünde. K-b22 #14: geçerlilik hükmünün ALTINDA. */}
@@ -3525,7 +3538,7 @@ function PetriModule({ patientName }: { patientName: string }) {
               <Text style={styles.resultText}>
                 <Trans i18nKey="ai.petri.ozet" values={{ n: result.n_wells ?? "", kanser: result.n_cancer ?? "", saglikli: result.n_healthy ?? "" }} components={{ kalin: <Text style={{ fontWeight: "bold" }} />, kanser: <Text style={{ fontWeight: "bold", color: colors.danger }} />, saglikli: <Text style={{ fontWeight: "bold", color: colors.success }} /> }} />
               </Text>
-              <Text style={[styles.resultText, { fontSize: typography.small }]}>{t("ai.petri.olcek", { olcek: method === "pixel" ? t("ai.ortak.piksel") : `${result.mm_per_px} mm/px` })}</Text>
+              <Text style={[styles.resultText, { fontSize: typography.small }]}>{t("ai.petri.olcek", { olcek: olcekMetni(method, result.mm_per_px) })}</Text>
               {/* T3 · Y191b: ızgara hücresi skoru eşiğin altında kalan hücreler — kuyu SAYILMADI (adı + skoru). */}
               {(() => {
                 const pl = (result as any).plate || {};
@@ -5409,7 +5422,7 @@ const styles = StyleSheet.create({
   resultText: { color: colors.text, fontSize: typography.body, marginTop: spacing.xs },
   fantomLenRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.sm },
   fantomLenLabel: { color: colors.textMuted, fontSize: typography.small },
-  fantomLenInput: { flex: 1, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.text, fontSize: typography.body },
+  fantomLenInput: { flex: 1, minWidth: 0, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.text, fontSize: typography.body },
   petriHint: { color: colors.textMuted, fontSize: typography.small, fontStyle: "italic", marginTop: spacing.xs },
   // Petri gelişmiş (araştırma) ayarları. `touch.min` ZORUNLU: 320 px telefonda `rs()` ölçeği
   // 44 px erişilebilirlik tabanını 37 px'e düşürürdü (bkz. tests/test_dokunma_hedefi_kapisi.py).

@@ -401,6 +401,8 @@
     "ipucuUst": "• Fantomu <kalin>tam tepeden</kalin>, net ve iyi aydınlatılmış çekin",
     "kameraGizle": "Kabin kamerası ▾",
     "kameraGoster": "Kabin kamerası ▸",
+    "konumKismi": "{{toplam}} tümörün {{cozulen}} tanesinde 3B konum hesaplandı.",
+    "konumYok": "Tümör odakları bulundu ama kabindeki konumları hesaplanamadı.",
     "nokta3": "3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.",
     "odak": {
       "baslik_one": "{{count}} tümör odağı bulundu",

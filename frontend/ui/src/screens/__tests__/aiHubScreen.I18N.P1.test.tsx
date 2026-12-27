@@ -576,6 +576,32 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
+  it("DA1 (görüntüye bakınca bulundu): hiçbir tümörün konumu çözülmediyse 'her tümör için hesaplandı' DENMEZ, ölçek '0 mm/px' yazılmaz", async () => {
+    mockMode = "researcher";
+    const konumsuz = { ...FANTOM, mm_per_px: 0, tumor_regions: FANTOM.tumor_regions.map((b) => ({ ...b, centroid_cabin_mm: null })) };
+    const tr = render(<AiHubScreen />);
+    await fantomAnaliz(tr, "Fantom Tümör", "Galeriden Seç", "Değerlendir", konumsuz);
+    expect(tr.getByText("Tümör odakları bulundu ama kabindeki konumları hesaplanamadı.")).toBeTruthy();
+    expect(tr.queryByText("Her tümör için 3B konum hesaplandı.")).toBeNull();
+    expect(tr.queryByText(/3B koordinat: tümör merkezinin/)).toBeNull();
+    expect(tr.getByText("Tespit edilen tümör: 2 · Ölçek: —")).toBeTruthy();
+    tr.unmount();
+    await enYap();
+    const en = render(<AiHubScreen />);
+    await fantomAnaliz(en, "Tumor Phantom", "Choose from Gallery", "Evaluate", konumsuz);
+    expect(en.getByText("Tumor foci were found, but their positions in the cabin could not be computed.")).toBeTruthy();
+    expect(en.getByText(/Scale: —$/)).toBeTruthy();
+  });
+
+  it("DA1: konum yalnız bir bölümünde çözüldüyse sayısı söylenir", async () => {
+    mockMode = "researcher";
+    const u = render(<AiHubScreen />);
+    const [ilk, ...diger] = FANTOM.tumor_regions;
+    await fantomAnaliz(u, "Fantom Tümör", "Galeriden Seç", "Değerlendir", { ...FANTOM, tumor_regions: [{ ...ilk, centroid_cabin_mm: null }, ...diger] });
+    expect(u.getByText("2 tümörün 1 tanesinde 3B konum hesaplandı.")).toBeTruthy();
+    expect(u.getByText(/3B koordinat: tümör merkezinin/)).toBeTruthy();
+  });
+
   it("sonuç (mm kipi): özet / tümör başlıkları / köprü etiketi iki dilde; AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     mockMode = "researcher";
     const tr = render(<AiHubScreen />);

@@ -401,6 +401,8 @@
     "ipucuUst": "• Photograph the phantom <kalin>straight from above</kalin>, sharp and well lit ",
     "kameraGizle": "Cabin camera ▾",
     "kameraGoster": "Cabin camera ▸",
+    "konumKismi": "3D position computed for {{cozulen}} of {{toplam}} tumors.",
+    "konumYok": "Tumor foci were found, but their positions in the cabin could not be computed.",
     "nokta3": "3D coordinate: the position of the tumor center within the scale / cabin frame.",
     "odak": {
       "baslik_one": "{{count}} tumor focus found",
