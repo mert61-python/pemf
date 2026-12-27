@@ -41,8 +41,7 @@ export function useSessionEndNotice(): void {
 
   useEffect(() => {
     if (running) {
-      last.current = session;
-      setEnded(null);
+      last.current = session; // sürerken `safe` yanlış: bekleyen ileti çıkmaz; bitince yenisi yazılır
       return;
     }
     const s = last.current;

@@ -53,6 +53,7 @@ const gercekAnlik = (o: Record<string, unknown> = {}) => ({
 
 /** Her çizimin (tanıtım etkin mi, çalışan bobinler) kaydı — "AYNI çizimde" iddiası ara çizimleri de görür. */
 const cizimler: { tanitim: boolean; calisan: string; hasta: string; bagli: boolean }[] = [];
+let gercekBagli: boolean | undefined;
 function Probe() {
   const v = useLiveData();
   cizimler.push({
@@ -61,6 +62,7 @@ function Probe() {
     hasta: v.snapshot.patient?.name ?? "",
     bagli: v.wsConnected,
   });
+  gercekBagli = v.gercekWsConnected;
   return (
     <>
       <Text testID="tanitim">{String(v.tanitimAcik)}</Text>
@@ -180,6 +182,17 @@ describe("SHP-23 (1) LiveDataContext tanıtım kolu", () => {
     expect(metin(u, "baglanti")).toBe("true offline false false");
     await act(async () => tanitimDeposu.kapat("kullanici"));
     expect(metin(u, "baglanti")).toBe("false offline false false");
+  });
+
+  it("KRİTİK SIRA (DA-37): tanıtımda `gercekWsConnected` bağlantının gerçeğini izler (kopuk → sonradan bağlanır → yine kopar)", async () => {
+    await ciz();
+    await act(async () => mockWs.onState?.(false));
+    await tanitimdaSeansBaslat();
+    expect([gercekBagli, cizimler.at(-1)!.bagli]).toEqual([false, true]);
+    await act(async () => mockWs.onState?.(true));
+    expect(gercekBagli).toBe(true);
+    await act(async () => mockWs.onState?.(false));
+    expect(gercekBagli).toBe(false);
   });
 
   it("KRİTİK KARŞIT: tanıtım sürerken gerçek bobin çalışmaya başlar, sonra bağlantı KOPAR → tanıtım kapalı, bağlantı / belirsizlik gerçek, ACİL DURDUR ekranda", async () => {

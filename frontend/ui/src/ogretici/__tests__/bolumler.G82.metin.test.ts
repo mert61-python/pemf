@@ -41,6 +41,15 @@ it("veteriner bölümleri iki cihazda da kayıtlı, sırasıyla ve bir kez", () 
   expect(kayitliBolumler("veterinarian", "telefon").map((b) => b.id)).toEqual(["vt1", "vt2", "vt3", "vt4"]);
 });
 
+it.each([["tr", /alt menü|alttaki (Seans|Deney|Geçmiş)/i], ["en", /bottom menu|(Session|Experiment|History) (below|at the bottom)/i]])(
+  "KRİTİK (DA-37 · PLT-4) %s: telefonda menünün YERİ söylenmez — yan tutulunca solda bir şerittir", async (dil, yerSozu) => {
+    await i18n.changeLanguage(dil);
+    const sozler = PROFILLER.flatMap((p) => kayitliBolumler(p, "telefon")).flatMap((b) => b.adimlar.map((a) => a.metin()));
+    expect(sozler.length).toBeGreaterThan(20);
+    expect(sozler.filter((s) => yerSozu.test(s))).toEqual([]);
+    await i18n.changeLanguage("tr");
+  });
+
 describe("KRİTİK: bölüm yalnız öğeleri o kurulumda VARSA listelenir (geç gelen bilgi: her soruşta yeniden bakılır)", () => {
   const listede = (id: string, c: Cihaz) => bolumler("veterinarian", c).some((b) => b.id === id);
   const adres = serviceConfig.apiBaseUrl;

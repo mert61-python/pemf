@@ -9,6 +9,7 @@
 const mockCihazaBaglan = jest.fn();
 const mockMesaj = jest.fn((..._a: unknown[]) => "mesaj");
 let mockWsBagli = true;
+let mockGercekBagli: boolean | undefined;
 const mockToast = jest.fn();
 const asla = () => new Promise(() => {}); // ekranın açılış istekleri bu testin konusu değil → hiç çözülmez
 
@@ -17,7 +18,7 @@ jest.mock("@/services/pairing", () => ({
   eslesmeMesaji: (...a: unknown[]) => mockMesaj(...a),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWsBagli }),
+  useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWsBagli, gercekWsConnected: mockGercekBagli }),
 }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({
@@ -55,12 +56,19 @@ async function kodReddet() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockWsBagli = true;
+  mockGercekBagli = undefined;
 });
 
 describe("Y42 — Ayarlar'da kod reddi", () => {
   it("KRİTİK: bir cihaza BAĞLIYKEN A-52 bağlamı geçilir (bağlantı önceki cihazda kaldı)", async () => {
     await kodReddet();
     expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: true });
+  });
+
+  it.each([true, false])("KRİTİK (DA-37): tanıtımda gerçek bağlantı (%s) söylenir, örnek kartınki değil", async (gercek) => {
+    mockGercekBagli = gercek;
+    await kodReddet();
+    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: gercek });
   });
 
   it("KRİTİK: ÇEVRİMDIŞIYKEN 'önceki cihaz' bağlamı geçilmez", async () => {

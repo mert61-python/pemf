@@ -258,7 +258,7 @@
    "aciklama": "jeton / abonelik / erişim",
    "durum": "tamam",
    "metin": 18,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 8
   },
   {
    "ad": "arayuz-09-yardimci",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 108
+   "dosyaSayisi": 109
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -4795,6 +4795,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/ModalEmergencyStop.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-08-jeton",
+   "sira": 8,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/config/access.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
@@ -5687,6 +5698,17 @@
    ],
    "birlesikIstisna": [],
    "not": "SHP-23 (1) tanıtım kipi sahte kart (G8.1) — örnek adlar çağırandan (t(ogretici.ornek.*)); kullanıcı metni YOK"
+  },
+  "frontend/ui/src/ogretici/topBandHeight.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/screens/GecmisScreen.tsx": {
    "yuzey": "arayuz",

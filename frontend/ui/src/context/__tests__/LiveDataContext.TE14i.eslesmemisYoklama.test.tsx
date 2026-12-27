@@ -28,6 +28,7 @@ import { LiveDataProvider } from "@/context/LiveDataContext";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { ESLESMEMIS_KODU, ESLESMEMIS_TEKRAR_MS, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { baslatmaIzle } from "@/services/tanitimGecidi";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { PC, Probe, ilerle, iz, iziSifirla } from "./baglantiAparati";
 
@@ -212,6 +213,7 @@ it("KRİTİK güvenlik TE-14 (i): POST (STOP / ACİL DURDUR) ret belleğine BAKM
 
 it("KRİTİK (INC-A-73): canlı veri okumasının reddi tanıtımdaki örnek Durdur'u cihazdan uzak tutar; kod girilip canlı veri okununca yeniden gider", async () => {
   const birak = tanitimDeposu.seridiBagla();
+  const bitti = baslatmaIzle("/session/start"); // DA-40: Durdur yalnız gerçek bir başlatma uçuştayken cihaza da gider
   const ornekDurdur = async () => {
     await apiPost("/session/start", { duration_minutes: 5 }, null);
     expect(await apiPost("/session/stop", {}, null, { durdurma: true })).toMatchObject({ tanitim: true });
@@ -226,6 +228,7 @@ it("KRİTİK (INC-A-73): canlı veri okumasının reddi tanıtımdaki örnek Dur
   await ilerle(1000);
   expect(await ornekDurdur()).toBe(1);
   await act(async () => {
+    bitti(401);
     tanitimDeposu.kapat("kullanici");
     birak();
   });

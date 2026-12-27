@@ -51,6 +51,8 @@ export interface OgreticiDegeri {
   hedefDokundu: (hedef: Hedef | null) => void;
   /** DIL-3: dil SEÇİLDİ (seçimi katmanın dil balonu Ayarlar'daki `useDilSecimi().sec` ile yaptı — tanıtım geçidi KAPALIYKEN) → tanıtım açılır. */
   dilSecildi: () => void;
+  /** "Bu ekrandaki form kapanacak" sorusu ekranda. */
+  formSoruluyor: boolean;
   oneriyiKapat: () => void;
   kapanisiOkundu: () => void;
 }
@@ -142,11 +144,14 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   }, [baslatSimdi]);
   // INC-A-74 (5): ilk açılışta (`ilkAcilis`) tanıtımı DİL SEÇİMİ açar → soru burada değil `dilSecildi`de sorulur (dil sorusu formu kapatmaz).
   const soruluyorRef = useRef(false);
+  const [formSoruluyor, setFormSoruluyor] = useState(false);
   const formuSor = useCallback((onaylandi: () => void) => {
     if (soruluyorRef.current) return;
     soruluyorRef.current = true;
+    setFormSoruluyor(true);
     void platformConfirm(i18n.t("ogretici.form.baslik"), i18n.t("ogretici.form.govde"), i18n.t("ogretici.form.ac")).then((evet) => {
       soruluyorRef.current = false;
+      setFormSoruluyor(false);
       if (evet) onaylandi();
     });
   }, []);
@@ -266,10 +271,11 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       yanlis: () => gonder({ tur: "yanlis" }),
       hedefDokundu: (hedef: Hedef | null) => gonder({ tur: "hedefDokundu", hedef }),
       dilSecildi,
+      formSoruluyor,
       oneriyiKapat: () => kayitGuncelle((k) => ({ ...k, oneriKapandi: true })),
       kapanisiOkundu: () => tanitimDeposu.kapanisiOkundu(),
     }),
-    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, dilSecildi, kayitGuncelle],
+    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, dilSecildi, formSoruluyor, kayitGuncelle],
   );
 
   return <OgreticiContext.Provider value={deger}>{children}</OgreticiContext.Provider>;

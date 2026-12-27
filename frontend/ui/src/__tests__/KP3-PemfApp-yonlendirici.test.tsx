@@ -62,7 +62,11 @@ jest.mock("@/screens/AiHistoryScreen", () => ({ AiHistoryScreen: () => require("
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { PemfApp } from "@/PemfApp";
+import { PemfApp as Uygulama } from "@/PemfApp";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+
+/** Üründe `app/_layout.tsx` en dışta sarar. */
+const PemfApp = () => <ToastProvider><Uygulama /></ToastProvider>;
 
 const OTURUM = { email: "dr@klinik.com" };
 beforeEach(() => {

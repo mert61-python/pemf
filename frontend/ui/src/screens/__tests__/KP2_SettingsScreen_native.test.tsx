@@ -58,6 +58,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
+import { acikFormVarMi } from "@/ogretici/acikForm";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import type { AyarBolumu } from "@/config/access";
 import { serviceConfig, updateServiceConfig } from "@/services/config";
@@ -528,7 +529,9 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.ad")), "Değişti");
+    expect(acikFormVarMi()).toBe(true); // DA-34: tanıtım bu formu sormadan kapatmaz
     fireEvent.press(u.getByText(t("ayarlar.iptal")));
+    expect(acikFormVarMi()).toBe(false);
     expect(mockUpdateUser).not.toHaveBeenCalled();
     expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
     expect(u.queryByText("Değişti")).toBeNull();

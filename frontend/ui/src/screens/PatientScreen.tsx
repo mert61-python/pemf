@@ -49,6 +49,10 @@ import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
 type FormAlanAdi = "name" | "species" | "breed" | "age" | "weight" | "owner" | "vet_contact" | "owner_email";
 type FormAlani = { ad: FormAlanAdi; etiket: string; yer: string; klavye?: "numeric" | "phone-pad" | "email-address"; eposta?: boolean };
 
+const BOS_FORM: Record<"id" | FormAlanAdi, string> = {
+  id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "",
+};
+
 /** UX-025: "Veteriner iletişim telefonu" veteriner profilinde anlamsız (kendisi) → gizli; ev sahibinde KALIR. Gizli alanın kayıtlı değeri
  *  düzenlemede korunur (değişmeyen alan gönderilmez — `duzenlemePayloadu`). */
 export function gorunurAlan(ad: FormAlanAdi, p: { veteriner: boolean }): boolean {
@@ -146,9 +150,7 @@ export function PatientScreen() {
   // UX-012: yaş birimi (kayıt HER ZAMAN yıl, ondalık). Seçili tür çipi metinden türetilir (`turKipiBul`) — ayrı durum yok.
   const [yasBirimi, setYasBirimi] = useState<"yil" | "ay">("yil");
 
-  const [form, setForm] = useState({
-    id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: ""
-  });
+  const [form, setForm] = useState(BOS_FORM);
   // ⚠️ LOST-UPDATE SAVUNMASI (denetim 2026-08-30): düzenlemeye başlarkenki ORİJİNAL değerler.
   // Kaydederken yalnız DEĞİŞEN alanlar gönderilir → backend field-merge dokunulmayan alanı korur.
   // İki cihaz aynı hastayı farklı alanlarda düzenlerse biri diğerini SİLMEZ. Tüm-form göndermek
@@ -213,6 +215,36 @@ export function PatientScreen() {
   // INC-E-25 (3) (PUI-3): "Diğer" basıldığı anda seçili görünür — tür boşken etkin çip metinden türetilemez, seçim ayrı tutulur.
   const [digerSecili, setDigerSecili] = useState(false);
   const digerEtkin = turKipi === "diger" || (turKipi === null && digerSecili);
+
+  /** Formu kapat ve boşalt (kayıt sonrası · İptal · kilit). */
+  const formuKapat = () => {
+    setIsAdding(false);
+    setEditingId(null);
+    setForm(BOS_FORM);
+    setYasBirimi("yil");
+    setDigerSecili(false);
+  };
+  // DA-35 (K-d51): kilitte ya da operatör değişince form KAPANIR — hasta / sahip bilgisi kilitli ekranda, başka hekimin önünde kalmaz.
+  // Yazılanlar kaybolmaz: AYNI kişi dönünce form bıraktığı gibi açılır. Kimlik ekrandan geç gelirse ("" → hekim) form yerinde kalır.
+  const formKimligi = useRef(myEmail);
+  const kilitTaslagi = useRef<{ kimlik: string; geriAc: () => void } | null>(null);
+  useEffect(() => {
+    const once = formKimligi.current;
+    formKimligi.current = myEmail;
+    if (once === myEmail) return;
+    if (once) {
+      kilitTaslagi.current = isAdding && !myEmail
+        ? { kimlik: once, geriAc: () => { setEditingId(editingId); setForm(form); setYasBirimi(yasBirimi); setDigerSecili(digerSecili); setIsAdding(true); } }
+        : null;
+      formuKapat();
+      return;
+    }
+    const taslak = kilitTaslagi.current;
+    kilitTaslagi.current = null;
+    if (taslak?.kimlik === myEmail && !isAdding) taslak.geriAc();
+    // Yalnız kimlik değişiminde: formun o anki hâli saklanır, form değişince yeniden çalışmaz.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myEmail]);
 
   const loadPatients = async () => {
     setLoading(true);
@@ -307,11 +339,7 @@ export function PatientScreen() {
       if (editingId && editingId === selectedPatient?.id) {
         setSelectedPatient({ ...selectedPatient, ...secilenHasta({ ...normalized, id: editingId }) });
       }
-      setIsAdding(false);
-      setEditingId(null);
-      setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
-      setYasBirimi("yil");
-      setDigerSecili(false);
+      formuKapat();
       loadPatients();
       showToast(editingId ? FM.guncellendi : FM.kaydedildi, "success");
     } else {
@@ -606,15 +634,7 @@ export function PatientScreen() {
             label={isAdding ? t("ayarlar.iptal") : SK.yeniKayit}
             icon={!isAdding ? <PlusCircle color={colors.white} size={16} /> : undefined}
             variant={isAdding ? "secondary" : "primary"}
-            onPress={() => {
-              if (isAdding) {
-                setEditingId(null);
-                setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
-                setYasBirimi("yil");
-              }
-              setDigerSecili(false);
-              setIsAdding(!isAdding);
-            }}
+            onPress={isAdding ? formuKapat : () => setIsAdding(true)}
           />
         </View>
       </View>

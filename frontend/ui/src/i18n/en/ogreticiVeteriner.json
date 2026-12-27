@@ -65,7 +65,7 @@
     "a1": "During a session the card stays on top: patient, remaining time, stop.",
     "a2": "If something goes wrong, EMERGENCY STOP stops all coils at once. Do not press it now.",
     "a3": "You can stop the session on the phone too. Try it now.",
-    "a4": "To start a session on the phone, tap Session below. End of this part!",
+    "a4": "To start a session on the phone, tap Session in the menu. End of this part!",
     "baslik": "Watching and stopping a session on the phone"
   },
   "vt2": {
@@ -82,7 +82,7 @@
     "baslik": "Notifications on the phone"
   },
   "vt4": {
-    "a1": "Finished sessions are in History in the bottom menu. Tap it.",
+    "a1": "Finished sessions are in History in the menu. Tap it.",
     "a2": "Tap the row; the session details open.",
     "a3": "The window shows duration, coils and readings. Tap Close to go back to the list.",
     "a4": "Share the PDF report by WhatsApp or e-mail. No file is created in the tour. End of this part!",

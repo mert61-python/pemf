@@ -38,6 +38,7 @@ import { useTranslation } from "react-i18next";
 import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
 import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
 import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
+import { useAcikForm } from "@/ogretici/acikForm";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { BildirimlerKarti } from "@/components/bildirim/BildirimlerKarti";
 import { ayarBolumleri, type AyarBolumu } from "@/config/access";
@@ -82,7 +83,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // Profiller herkese açık (sahip kararı) → gerçek erişim genişlemez; uçlar profil bilmez. Taşıma ve saklama CİHAZ GENELİDİR.
   const uzmanProfil = isExpert || isResearcher;
   const klinikTelefonuAdi = isExpert ? t("ayarlar.hesap.klinikAcilTelefon") : t("ayarlar.hesap.veterinerTelefonu");
-  const { reconnect: liveReconnect, wsConnected, snapshot } = useLiveData();
+  const { reconnect: liveReconnect, wsConnected, gercekWsConnected, snapshot } = useLiveData();
   // SHP-8 (a): ESP alt sistemi bilinçli kapalı mı (Ö.4-Y7) — self-test yalnız etkinken.
   const espEtkin = espEtkinMi(snapshot);
   const guardTeardown = useTeardownGuard();
@@ -327,6 +328,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
   // Profil düzenleme (Supabase user_metadata → updateProfile). E-posta değiştirilemez.
   const [editP, setEditP] = useState(false);
+  useAcikForm(editP); // DA-34: yarım profil formu tanıtımla sorulmadan silinmez
   const [savingP, setSavingP] = useState(false);
   const [pForm, setPForm] = useState({
     first_name: "", last_name: "", title: "", phone: "",
@@ -508,7 +510,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       } else {
         setConnectionStatus("fail");
         // Y42: "bağlantı önceki cihazda kaldı" yalnız uygulama gerçekten bir cihaza bağlıyken
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: wsConnected }), "error");
+        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected }), "error");
       }
     } finally {
       setConnecting(false);

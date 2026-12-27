@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
 import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, CircleHelp, type LucideIcon } from "lucide-react-native";
@@ -35,6 +35,7 @@ import { StmUyumBandi } from "@/components/domain/StmUyumBandi";
 import { VeriKokuAgBandi } from "@/components/domain/VeriKokuAgBandi";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
 import type { Olculebilir } from "@/utils/gorunurAlan";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
@@ -45,6 +46,7 @@ import { engelMetni } from "@/ogretici/engelMetni";
 import { useOgretici } from "@/ogretici/OgreticiContext";
 import { TanitimDugmesi } from "@/ogretici/TanitimDugmesi";
 import { TanitimlarPenceresi } from "@/ogretici/TanitimlarPenceresi";
+import { TopBandHeightContext } from "@/ogretici/topBandHeight";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -163,6 +165,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
+  const tanitimBandi = useContext(TopBandHeightContext);
   const { logout, session, hesaplar } = useAuth();
   // CH1 · Y151: bu cihazda açık e-posta hesapları (etkin dahil). >1 iken "Çıkış Yap" TÜM hesaplardan çıkar → etiket bunu söyler.
   const hesapSayisi = hesaplar?.length ?? (session ? 1 : 0);
@@ -381,6 +384,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     })
   ).current;
 
+  /** "Daha fazla" sayfası alttan açılır: içindeki ACİL DURDUR'un yeri (son satır altında kalmasın). */
+  const [menuDurdurmaYeri, setMenuDurdurmaYeri] = useState(0);
   const hekimCipi = <OperatorSwitcher onBaskaHesap={() => setHesapMenusuAcik(true)} kip={userMode} dar={responsive.isCompact} />;
   // SHP-13 a / h (sahip 21-12): tek kullanıcılı kurulumda çip YALNIZ e-postayı gösterir (29 px rozet, başlığı kesiyordu) → başlıkta değil,
   // profil menüsünde. Aktif operatör / çok kullanıcılı / kimlik DB arızası → başlıkta KALIR (kayıt kimin adına — Y103).
@@ -532,11 +537,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
       ) : null}
 
       {/* [S4] KAV `main`in YERİNE geçer (root'un doğrudan çocuğu) → frame alt kenarı pencere
-          altıdır ve keyboardVerticalOffset gerekmez. [S2] Swipe-gezinme yalnız NATIVE'de bağlanır:
+          altıdır; keyboardVerticalOffset yalnız tanıtımın üst bandı kadardır (DA-37 — bant kabuğu aşağı iter). [S2] Swipe-gezinme yalnız NATIVE'de bağlanır:
           web'de fare sürüklemesi (metin seçimi) sekme değiştiriyordu. */}
       <KeyboardAvoidingView
         style={styles.main}
         behavior={KAV_BEHAVIOR_PENCERE}
+        keyboardVerticalOffset={tanitimBandi}
         enabled={responsive.isNative}
         {...(!desktop && responsive.isNative ? panResponder.panHandlers : {})}
       >
@@ -659,6 +665,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               </Pressable>
             </Pressable>
           </Pressable>
+          <ModalEmergencyStop />
         </Modal>
 
         <TanitimlarPenceresi acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
@@ -831,7 +838,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               onPress={() => {}}
               style={[
                 styles.moreSheet,
-                { maxHeight: Math.round(responsive.height * 0.85), paddingBottom: insets.bottom + spacing.lg },
+                { maxHeight: Math.round(responsive.height * 0.85), paddingBottom: insets.bottom + spacing.lg + menuDurdurmaYeri },
               ]}
             >
               <Text style={styles.moreTitle}>{t("kabuk.menu.digerEkranlar")}</Text>
@@ -872,6 +879,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               </ScrollView>
             </Pressable>
           </Pressable>
+          <ModalEmergencyStop onHeight={setMenuDurdurmaYeri} />
         </Modal>
       ) : null}
 
@@ -882,6 +890,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             <NotificationCenter maxVisible={20} />
           </Pressable>
         </Pressable>
+        <ModalEmergencyStop />
       </Modal>
     </View>
   );

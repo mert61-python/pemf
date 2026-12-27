@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
+import { useAcikForm } from "@/ogretici/acikForm";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { aramaEslesir } from "@/utils/aramaNormalize";
@@ -589,6 +590,7 @@ export function TreatmentHistoryScreen() {
                     <SessionRow
                       key={session.id}
                       session={session}
+                      kimlik={myEmail}
                       onRefresh={fetchHistory}
                       onOpenDetails={() => setSelectedSessionId(session.id)}
                       silmeEngeli={silmeEngeli(session)}
@@ -700,6 +702,7 @@ export function seansDegerOzeti(t: TFunction, session: any): string {
 
 function SessionRow({
   session,
+  kimlik,
   onRefresh,
   onOpenDetails,
   silmeEngeli = null,
@@ -709,6 +712,8 @@ function SessionRow({
   indir,
 }: {
   session: any;
+  /** Etkin kimlik (operatör): değişince açık not düzenlemesi kapanır (DA-35). */
+  kimlik: string;
   onRefresh: () => void;
   onOpenDetails: () => void;
   /** D2.72 · Y92: dolu ise bu kayıt bu kimlikle SİLİNEMEZ — tekil silme istek göndermez, metni gösterir. */
@@ -724,6 +729,7 @@ function SessionRow({
   const { isResearcher: arastirmaci, userMode: profil } = useUserMode();
   const adsiz = profilSozlugu({ researcher: !!arastirmaci }).sahipsizKayit;
   const [isEditingNotes, setIsEditingNotes] = useState(false);
+  useAcikForm(isEditingNotes); // DA-34: yazılan not tanıtımla sorulmadan silinmez
   // SHP-10 / TEL-3: Sil ve Not "⋮" menüsünde — PDF'in hemen yanında tek dokunuşla silme (~1,3 cm) kalmadı.
   const [digerAcik, setDigerAcik] = useState(false);
   const [notes, setNotes] = useState(session.patient_notes || "");
@@ -736,6 +742,14 @@ function SessionRow({
     // isEditingNotes BİLEREK hariç: düzenleme sırasında gelen yenileme kullanıcının yazdığını silmesin.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.patient_notes]);
+  // DA-35 (K-d51): operatör değişince yarım not kapanır, kutu kayıtlı nota döner — başkasının yazdığı yeni hekimin adıyla kaydedilmez.
+  const notKimligi = useRef(kimlik);
+  useEffect(() => {
+    if (notKimligi.current === kimlik) return;
+    notKimligi.current = kimlik;
+    setIsEditingNotes(false);
+    setNotes(session.patient_notes || "");
+  }, [kimlik, session.patient_notes]);
   const durumRengi = DURUM_RENGI[seansDurumTonu(session.session_status)];
   // KT1c (Y411): başlatma türü (sunucu `/history/` öğesi). Eski / tanınmayan kayıtta tür null → rozet YOK.
   const baslatmaTuru = gecmisBaslatmaTuruOku(session.baslatma_turu);

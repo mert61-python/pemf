@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import { Card } from "@/components/ui/Card";
+import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { kurtarmaKodunuYazdir } from "@/utils/kurtarmaBaski";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
@@ -59,6 +60,7 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
   }, [kip, soruAl, t]);
 
   const kapat = useCallback(() => { setKod(null); onKapat(); }, [onKapat]);
+  const cizilir = useSurusteKapananPencere(kip !== null, kapat); // DA-35 (K-d53)
 
   const kaydet = useCallback(async (hedef: string) => {
     setMesgul(true);
@@ -82,7 +84,7 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
 
   const talimat = t("bant.kurtarma.talimat");
   return (
-    <Modal visible={kip !== null} transparent animationType="fade" onRequestClose={kapat}>
+    <Modal visible={cizilir} transparent animationType="fade" onRequestClose={kapat}>
       <View style={styles.perde}>
         <Card style={styles.kart}>
           <ScrollView contentContainerStyle={styles.govde} keyboardShouldPersistTaps="handled">

@@ -35,6 +35,7 @@ import { kesisir, type Dikdortgen, type Olcum } from "@/ogretici/karartma";
 import type { Adim, Hedef } from "@/ogretici/motor";
 import { olcucusuz, type AcikPencere, type HedefOlcucu } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { TopBandHeightContext } from "@/ogretici/topBandHeight";
 
 const HEDEF: Dikdortgen = { x: 400, y: 200, w: 200, h: 60 };
 let hedefOlcumu: Olcum = HEDEF;
@@ -67,9 +68,11 @@ const kaydet = (...adimlar: Adim[]) => bolumKaydet("veterinarian", "masaustu", {
 let o: ReturnType<typeof useOgretici> = null;
 let kurulum = 0;
 let ustPay: number | undefined;
+let klavyePayi = -1;
 function Uygulama() {
   o = useOgretici();
   ustPay = useContext(SafeAreaInsetsContext)?.top;
+  klavyePayi = useContext(TopBandHeightContext);
   useEffect(() => {
     kurulum += 1;
   }, []);
@@ -159,6 +162,19 @@ describe("(5) telefon (APK): şerit ve balon AKIŞTA — uygulamayı iter, hiçb
     expect(stil("ogretici-akis-balonu")).toMatchObject({ marginLeft: 32, marginRight: 48 });
     await act(async () => tanitimDeposu.kapat("gercekKart"));
     expect(stil("ogretici-kapanis-iletisi")).toMatchObject({ marginLeft: 32, marginRight: 48 });
+  });
+
+  it("KRİTİK SIRA (DA-37 · PLT-6): klavye payı bandın ÖLÇÜLEN yüksekliğidir; balon büyüyünce yeniden, tanıtım kapanınca 0", async () => {
+    kaydet(adim("1"), adim("2"));
+    const u = await ciz(olcucusuz);
+    expect(klavyePayi).toBe(0);
+    await baslat();
+    await boyutla(u, "ogretici-ust-bant", 210);
+    expect(klavyePayi).toBe(210);
+    await boyutla(u, "ogretici-ust-bant", 260);
+    expect(klavyePayi).toBe(260);
+    await bas_(u, "ogretici-cik");
+    expect(klavyePayi).toBe(0);
   });
 
   it("dil sorusu da akışta; [Tanıtımdan çık] kapatır", async () => {

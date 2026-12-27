@@ -29,6 +29,7 @@ import { Lock, LogIn, LogOut, UserCheck, UserPlus } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/context/AuthContext";
 import { AUTO_LOCK_MS, useOperatorOptional } from "@/context/OperatorContext";
+import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { kimlikDbOkunamiyorMetni } from "@/utils/patientScope";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -80,6 +81,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
     setAcik(false); setPin(""); setHata(""); setSecili(""); setKayitKipi(false);
     setEskiPin(""); setEskiPinGerek(false);
   }, []);
+
+  // DA-35 (K-d53): telefonda sürüş başlayınca pencere kapanır — kabuğun ACİL DURDUR'u altında kalmasın.
+  const cizilir = useSurusteKapananPencere(acik, kapat);
 
   const gecisYap = useCallback(async () => {
     /* istanbul ignore if -- ULASILAMAZ: Geçiş düğmesi PIN eksik ya da operatör seçilmemişken pasif (gecisPasif) */
@@ -153,7 +157,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
         <Text style={[styles.cipText, !active && { color: colors.warning }]} numberOfLines={1}>{etiket}</Text>
       </TouchableOpacity>
 
-      <Modal visible={acik} transparent animationType="fade" onRequestClose={kapat}>
+      <Modal visible={cizilir} transparent animationType="fade" onRequestClose={kapat}>
         {/* [S4 adım 5] Perde KAV (yalnız iOS 'padding'; Android Modal kendi penceresini daraltır),
             kart yüksekliği %92. PIN alanı klavye açılınca yatay telefonda ekran dışında kalıyordu. */}
         <KeyboardAvoidingView style={styles.perde} behavior={KAV_BEHAVIOR_MODAL}>

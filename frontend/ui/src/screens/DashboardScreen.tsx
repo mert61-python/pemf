@@ -62,7 +62,7 @@ const GOC_UYARISI_TAZELEME_MS = 8000;
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz } = useLiveData();
+  const { snapshot, wsConnected, gercekWsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz } = useLiveData();
   // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
   // değil". Bağlantı / zaman her çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince gösterge kalkar). Kırmızı bant kabukta KALIR.
   const baglantiYok = !wsConnected;
@@ -71,7 +71,9 @@ export function DashboardScreen() {
     : t("ana.degerlerDogrulanamadi");
   // SHP-6: eşleşmesi kaldırılmış / eşleştirilmemiş telefon, soketi de kapalıyken "ÇEVRİMDIŞI" değil EŞLEŞTİRİLMEMİŞ der (kırmızı) —
   // cihaz ağda; eksik olan eşleşme. Açık ve geçerli soket varken (başka cihazın 401'i) CANLI doğrudur.
-  const eslesmemisGoster = eslesmemis === true && !wsConnected;
+  // DA-37: cihaz satırı (rozet + özet) GERÇEK bağlantıyı söyler — tanıtımda örnek kart "CANLI" göstermez.
+  const cihazBagli = gercekWsConnected ?? wsConnected;
+  const eslesmemisGoster = eslesmemis === true && !cihazBagli;
   const { userMode, isExpert, isResearcher } = useUserMode();
   const arastirmaProfili = userMode === "researcher"; // UX-042: araştırmanın Ana Ekranı deney · örnek · analiz
   const {
@@ -156,7 +158,7 @@ export function DashboardScreen() {
   }, [wsConnected, ayrintiAcik]);
   const estopTeyitsiz = snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false;
   const ozetHam = cihazOzeti(t, {
-    wsConnected,
+    wsConnected: cihazBagli,
     eslesmemis: eslesmemis === true,
     donanim: donanimRozetDurumu(snapshot),
     bagli: connectedCount,
@@ -309,10 +311,10 @@ export function DashboardScreen() {
       ) : null}
       {/* UX-008 + UX-007 (B2): TEK cihaz satırı — bağlantı rozeti (SHP-6 / UX-101 renkleri AYNEN) + özet + "Ayrıntı ▸". */}
       <View style={styles.cihazSatiri} testID="ana-cihaz-durumu">
-        <View style={[styles.wsBadge, !wsConnected && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>
-          <Wifi size={12} color={eslesmemisGoster ? colors.danger : wsConnected ? "#22c55e" : "#f59e0b"} />
-          <Text style={[styles.wsText, !wsConnected && styles.wsTextOff, eslesmemisGoster && styles.wsTextEslesmemis]}>
-            {eslesmemisGoster ? t("ana.rozetEslesmemis") : wsConnected ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
+        <View style={[styles.wsBadge, !cihazBagli && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>
+          <Wifi size={12} color={eslesmemisGoster ? colors.danger : cihazBagli ? "#22c55e" : "#f59e0b"} />
+          <Text style={[styles.wsText, !cihazBagli && styles.wsTextOff, eslesmemisGoster && styles.wsTextEslesmemis]}>
+            {eslesmemisGoster ? t("ana.rozetEslesmemis") : cihazBagli ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
           </Text>
         </View>
         <Text

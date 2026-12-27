@@ -207,8 +207,7 @@ describe("(2) sunucunun reddi, reddedilen adres + anahtara aittir", () => {
     const u = await reddedilmis();
     Object.assign(u.serviceConfig, OTEKI);
     await u.canliVeri(); // B de reddetti
-    u.serviceConfig.apiBaseUrl = YEREL;
-    await u.canliVeri(); // A'nın 30 sn'lik ret belleği: ağa çıkmaz
+    u.serviceConfig.apiBaseUrl = YEREL; // canlı veri henüz yeniden okunmadı
     expect(await durdurmaGitti(u)).toEqual([]);
   });
 

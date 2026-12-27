@@ -305,6 +305,16 @@ describe("INC-A-71 (1) — açık form tanıtımla silinmez", () => {
         expect([durum(), h.name, h.species]).toEqual([[true, "v1"], ...beklenen.hasta]);
       });
 
+      it.each(YONLER)("KRİTİK SIRA (DA-36) %s → %s: form sorusu ekrandayken dil düğmeleri basılmaz (soru bir dilde, tanıtım ötekinde kalmaz); vazgeçince yeniden basılır", async (ilk, yeni, beklenen) => {
+        const { u, yanitla } = await dilDegistir(ilk, yeni);
+        await bas(u.getByTestId(`ogretici-dil-${ilk}`));
+        await bas(u.getByTestId(`ogretici-dil-${yeni}`));
+        expect([i18n.language, mockConfirm.mock.calls]).toEqual([yeni, [beklenen.soru]]);
+        await yanitla(false);
+        await bas(u.getByTestId(`ogretici-dil-${ilk}`));
+        expect([i18n.language, mockConfirm.mock.calls.length]).toEqual([ilk, 2]);
+      });
+
       it.each(YONLER)("KRİTİK SIRA %s → %s: soru beklerken gerçek kart çalışmaya başladı → neden seçilen dilde söylenir", async (ilk, yeni, beklenen) => {
         const { u, yanitla } = await dilDegistir(ilk, yeni);
         mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };

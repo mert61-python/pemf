@@ -28,6 +28,7 @@ import { useOgretici, type OgreticiDegeri } from "@/ogretici/OgreticiContext";
 import { olcucusuz, pencereAcikMi, webOlcucu, type AcikPencere, type HedefOlcucu } from "@/ogretici/olcucu";
 import { OrnekUyari } from "@/ogretici/OrnekUyari";
 import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
+import { TopBandHeightContext } from "@/ogretici/topBandHeight";
 
 /** Açık pencerelerin (RN-web Modal: 9999) üstünde, kayan ACİL DURDUR'un altında. */
 export const OGRETICI_WEB_KATMANI = GES_WEB_KATMAN - 1000;
@@ -40,7 +41,9 @@ const BALON_AZAMI = 520;
 const BALON_ILK_YUKSEKLIK = 180;
 
 /** DIL-3 dil sorusu — seçim Ayarlar'daki AYNI yoldan (`useDilSecimi().sec`: `pemf.dil` + masaüstünde sunucuya), tanıtım geçidi henüz KAPALI. */
-function DilSorusu({ onSecildi, onCik }: { onSecildi: () => void; onCik: () => void }) {
+/** `bekle`: "form kapanacak" sorusu ekrandayken dil düğmeleri basılmaz (DA-36) — web'de balon o pencerenin üstünde kalır; ikinci dil dokunuşu
+ *  soruyu bir dilde, tanıtımı öteki dilde bırakıyordu. */
+function DilSorusu({ onSecildi, onCik, bekle }: { onSecildi: () => void; onCik: () => void; bekle: boolean }) {
   const { t } = useTranslation();
   const { sec } = useDilSecimi();
   const sec_ = async (d: Dil) => {
@@ -54,10 +57,10 @@ function DilSorusu({ onSecildi, onCik }: { onSecildi: () => void; onCik: () => v
         <TouchableOpacity style={styles.ikincil} onPress={onCik} accessibilityRole="button" testID="ogretici-dil-cik">
           <Text style={styles.ikincilYazi}>{t("ogretici.cik")}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.birincil} onPress={() => void sec_("tr")} accessibilityRole="button" testID="ogretici-dil-tr">
+        <TouchableOpacity style={[styles.birincil, bekle && styles.pasif]} disabled={bekle} onPress={() => void sec_("tr")} accessibilityRole="button" testID="ogretici-dil-tr">
           <Text style={styles.birincilYazi}>{t("ogretici.dil.tr")}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.birincil} onPress={() => void sec_("en")} accessibilityRole="button" testID="ogretici-dil-en">
+        <TouchableOpacity style={[styles.birincil, bekle && styles.pasif]} disabled={bekle} onPress={() => void sec_("en")} accessibilityRole="button" testID="ogretici-dil-en">
           <Text style={styles.birincilYazi}>{t("ogretici.dil.en")}</Text>
         </TouchableOpacity>
       </View>
@@ -86,7 +89,7 @@ const ornekYaz = (adim: Adim, olcucu: HedefOlcucu) => {
 function Balon({ o, olcucu, ileriAcik, yon = "yukari" }: { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu }) {
   const { t } = useTranslation();
   const tanitim = useTanitimDurumu();
-  if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} />;
+  if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} bekle={o.formSoruluyor} />;
   const adim = o.adim;
   if (!adim) return null;
   const toplam = o.durum.bolum!.adimlar.length;
@@ -280,6 +283,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [seritYuksekligi, setSeritYuksekligi] = useState<number>(touch.min + 2 * spacing.xs);
+  const [bantYuksekligi, setBantYuksekligi] = useState(0);
   // INC-A-61 (1): şerit çizili ⟺ tanıtım geçidi AÇIK (depodan okunur, motordan değil). Katman söküldüğü an geçit kapanır.
   const serit = useTanitimDurumu().acik;
   const acik = !!o?.durum.bolum || serit;
@@ -299,7 +303,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
   return (
     <View style={styles.kok}>
       {ustDolu ? (
-        <View key="ust" testID="ogretici-ust-bant">
+        <View key="ust" testID="ogretici-ust-bant" onLayout={(e: LayoutChangeEvent) => setBantYuksekligi(e.nativeEvent.layout.height)}>
           {serit && olcucu.olcer ? <View style={{ height: seritYuksekligi }} /> : null}
           {serit && !olcucu.olcer ? <Serit pay={insets} onCik={o.cik} /> : null}
           {balonAkista ? (
@@ -323,7 +327,9 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
         </View>
       ) : null}
       <SafeAreaInsetsContext.Provider key="uygulama" value={icInsets}>
-        <View style={styles.kok}>{children}</View>
+        <TopBandHeightContext.Provider value={ustDolu ? bantYuksekligi : 0}>
+          <View style={styles.kok}>{children}</View>
+        </TopBandHeightContext.Provider>
       </SafeAreaInsetsContext.Provider>
       {acik && olcucu.olcer ? (
         <UstKatman key="katman">
@@ -343,6 +349,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
 
 const MOR = "#6d28d9";
 const styles = StyleSheet.create({
+  pasif: { opacity: 0.5 },
   kok: { flex: 1 },
   karartma: { position: "absolute", backgroundColor: "rgba(2, 6, 23, 0.72)" },
   vurgu: { position: "absolute", borderWidth: 3, borderColor: "#facc15", borderRadius: radius.md },

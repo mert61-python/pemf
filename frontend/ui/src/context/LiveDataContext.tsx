@@ -231,6 +231,8 @@ export interface LiveDataContextValue {
   tanitimAcik?: boolean;
   /** SHP-23 (1): GERÇEK kartın anlık görüntüsü (tanıtım açıkken de) — öğreticinin "gerçek kart sürüyor mu" kararı buradan. */
   gercekSnapshot?: DashboardSnapshot;
+  /** DA-37: GERÇEK bağlantı (tanıtımda `wsConnected` örnek kart için hep doğrudur) — bağlantıyı SÖYLEYEN yerler bunu okur. */
+  gercekWsConnected?: boolean;
 }
 
 export type IkizDinleyici = (tur: string, veri: unknown) => void;
@@ -899,6 +901,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       // bağlantı rozeti (`connectionQuality`), `donanimBelirsiz`, teyit / mandal ve ACİL DURDUR gerçek veriden. `telemetryStale` zaten yalnız gerçek
       // seans / bobin sürerken doğrudur — o durumda tanıtım kapanır.
       wsConnected: tanitimEtkin || wsConnected,
+      gercekWsConnected: wsConnected,
       // INC-A-71 (5): tanıtımda bildirim listesi örnektir (boş) → rozet 0; "okundu" görülmemiş gerçek uyarılara dokunmaz.
       unreadCount: tanitimEtkin ? 0 : unreadCount,
       markAllRead: tanitimEtkin ? () => undefined : markAllRead,

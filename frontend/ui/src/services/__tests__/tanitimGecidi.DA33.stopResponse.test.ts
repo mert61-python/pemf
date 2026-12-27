@@ -49,6 +49,7 @@ it.each<[string, () => Promise<Response>, string]>([
   ["409 teyitsiz bobin", async () => yanit(409, { status: "hardware_stop_unconfirmed", hardware_stop_unconfirmed: [3] }), trKontrol.ekran.durdurmaOnaylanamadiGovde],
   ["200 ama teyitsiz bobin listesi", async () => yanit(200, { status: "ok", hardware_stop_unconfirmed: [3] }), trKontrol.ekran.durdurmaOnaylanamadiGovde],
   ["503", async () => yanit(503, { detail: "x" }), trKontrol.ekran.durdurmaOnaylanamadiGovde],
+  ["502 ama gövde 'success' (aradaki vekil sunucu)", async () => yanit(502, { status: "success" }), trKontrol.ekran.durdurmaOnaylanamadiGovde],
   ["okunamayan gövde", async () => yanit(200, "<html>"), trKontrol.ekran.durdurmaOnaylanamadiGovde],
   ["bağlantı yok", async () => { throw new TypeError("Failed to fetch"); }, trSeans.denetim.sunucuyaUlasilamadi],
 ])("KRİTİK: gerçek kart %s → tanıtım kapanır, uyarı BİR kez; çağıran yine örnek yanıtı görür", async (_ad, cevap, govde) => {

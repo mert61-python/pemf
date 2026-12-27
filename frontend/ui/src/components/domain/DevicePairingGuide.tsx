@@ -15,6 +15,7 @@ import {
 import { Link2, MonitorSmartphone, RefreshCcw, ShieldAlert, Wifi, X } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
 import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/agTanisi";
@@ -66,10 +67,12 @@ export function DevicePairingGuide({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { reconnect, wsConnected } = useLiveData();
+  const { reconnect, wsConnected: gorunenBaglanti, gercekWsConnected } = useLiveData();
+  const wsConnected = gercekWsConnected ?? gorunenBaglanti; // DA-37: tanıtımın örnek kartı "bağlı" sayılmaz
   const [kod, setKod] = useState("");
   const [baglaniyor, setBaglaniyor] = useState(false);
   const [tani, setTani] = useState<AgTanisi | null>(null);
+  const [durdurmaYeri, setDurdurmaYeri] = useState(0);
   // S-242.2 (saha 11-12 + tezgâh 15-12 TE-14 h, S23 Ultra / Android 16): klavye kod alanını ve "Cihaza Bağlan"ı ÖRTÜYORDU. Uygulama
   // edge-to-edge (`edgeToEdgeEnabled`, Android 11+): pencere — Modal'ınki dahil — klavyeyle DARALMAZ (`adjustResize` etkisiz) → sayfa
   // klavye kadar yukarı itilir (KAV, normal ekranlarla aynı kural `KAV_BEHAVIOR_PENCERE`) ve kod alanı odaklanınca / klavye açılınca
@@ -199,7 +202,7 @@ export function DevicePairingGuide({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: durdurmaYeri }]}>
           <View style={styles.header}>
             <Link2 size={20} color={colors.primary} />
             <Text style={styles.title}>{t("ayarlar.eslestirmeRehberi.baslik")}</Text>
@@ -340,6 +343,8 @@ export function DevicePairingGuide({
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
+      {/* DA-35: bu pencere sürüşte KAPANMAZ — bağlantı sürüş sırasında koptuğunda cihaza dönüş yolu burasıdır; durdurması kendi içinde. */}
+      <ModalEmergencyStop onHeight={setDurdurmaYeri} />
     </Modal>
   );
 }

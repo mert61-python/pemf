@@ -15,6 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { useAcikForm } from "@/ogretici/acikForm";
 import { updateProfile } from "@/services/supabaseAuth";
 import type { UserMode } from "@/context/UserModeContext";
 
@@ -71,6 +72,7 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
   useEffect(() => {
     if (!kurumElle.current) setKurum(profilKurumu);
   }, [profilKurumu]);
+  useAcikForm(ad !== profilAdi || kurum !== profilKurumu); // DA-34: yazılan ad / klinik tanıtımla sorulmadan silinmez
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   // PUI-7 a: ad kutusunda "İleri" klinik / kurum kutusuna geçer (Android'de odak JS'ten yönetilmezse klavye kapanıyordu).
