@@ -83,6 +83,16 @@ describe("DA-14 — kayıtlı yaş ve kilo formda hazır", () => {
     expect([deger(u, "Yaş"), deger(u, "Kilo (kg)")]).toEqual(["", ""]);
   });
 
+  it("KRİTİK: ekrandan çıkıp dönünce elle yazılanlar durur (kayıttaki yaş üstüne yazılmaz)", () => {
+    const h = { id: "h4", name: "Fındık", age: "3" };
+    const u = ac(h);
+    fireEvent.changeText(u.getByLabelText("Yaş"), "5");
+    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39,2");
+    u.unmount();
+    const v = ac(h);
+    expect([deger(v, "Yaş"), v.getByLabelText(/^Ateş/).props.value]).toEqual(["5", "39,2"]);
+  });
+
   it("EN: ondalık noktalı gelir", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     mockHasta = { id: "h3", name: "Tarçın", weight: "4.5" };
@@ -129,6 +139,17 @@ describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
     expect(u.getByText(/En olası/)).toBeTruthy();
     expect(not(u)).toBeUndefined();
   });
+});
+
+it("KRİTİK (DA-21): sonuç kartında 'Geçmişe kaydet' işareti çıkar — kayıt ekrandaki sonuca bağlanır", async () => {
+  mockPost.mockImplementation(async (...a: unknown[]) => (a[0] === "/ai/log"
+    ? { status: "success", id: 41 } : { status: "success", results: [{ disease: "gastroenteritis", probability: 0.8 }] }));
+  const u = ac({ id: "k1", name: "Zeytin" });
+  await degerlendir(u);
+  await act(async () => { await Promise.resolve(); });
+  expect(u.getByTestId("gecmise-kaydet")).toBeTruthy();
+  expect(u.getByRole("checkbox", { name: "Geçmişe kaydet" }).props.accessibilityState.checked).toBe(true);
+  mockPost.mockImplementation(async () => ({ status: "error" }));
 });
 
 describe("BG9 — ondalık virgül", () => {

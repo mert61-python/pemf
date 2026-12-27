@@ -291,6 +291,16 @@ describe("son seçilen kazanır (DA-18 / DG-4)", () => {
     expect(result.current.gorunuyorMu("B#kucuk")).toBe(true);
   });
 
+  it("KRİTİK SIRA: ekran henüz yeniden çizilmeden de eski görüntü geçersizdir (uçuştaki eski yanıt araya giremez)", async () => {
+    ertelenen();
+    mockSecici.galeri.mockResolvedValue(secim("A"));
+    const { result } = renderHook(() => useGorselSecimi({ modul: "m1", gorunen: "file:///eski.jpg", baslarken, secildi })); // çizim eski adreste
+    await act(async () => { void result.current.galeriden(); });
+    await bekle();
+    expect(baslarken).toHaveBeenCalledTimes(1);
+    expect(result.current.gorunuyorMu("file:///eski.jpg")).toBe(false);
+  });
+
   it("KRİTİK SIRA: `birak` (Yeni Fotoğraf / canlı) ya da ekranın kapanması süren küçültmeyi geçersiz kılar", async () => {
     const cozler = ertelenen();
     const u = kur();
