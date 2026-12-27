@@ -1233,9 +1233,9 @@ function ortakEksikler(bolgeler: SonucBolgesi[]): { konumYok: boolean; mm2Yok: b
 }
 
 /** Ölçek yoksa "0 mm/px" YAZILMAZ (kabin işaretiyle ölçümde tek ölçek yoktur, sunucu 0 gönderir) → "—". */
-function olcekMetni(kip: string | undefined, mmPx: number | null | undefined): string {
-  if (kip === "pixel") return i18n.t("ai.ortak.piksel");
-  return mmPx ? `${mmPx} mm/px` : "—";
+function olcekMetni(sonuc: { method?: string; mm_per_px?: number | null }): string {
+  if (sonuc.method === "pixel") return i18n.t("ai.ortak.piksel");
+  return sonuc.mm_per_px ? `${sonuc.mm_per_px} mm/px` : "—";
 }
 
 /** Fantom özeti: kaç tümörün kabin konumu çözüldüyse o söylenir (eskiden sonuca bakılmadan "her tümör için hesaplandı" yazıyordu). */
@@ -3109,7 +3109,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
                   text={method === "pixel" ? pikselKipiNotu(t("ai.fantom.olcekGirdisi")) : fantomKonumOzeti(result.tumor_regions || [])}
                   points={ortakEksikler(result.tumor_regions || []).konumYok ? [] : [t("ai.fantom.nokta3")]} />;
               })()}
-              <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: olcekMetni(method, result.mm_per_px) }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
+              <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: olcekMetni(result) }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
               {/* AI-2: hocanın tüketim kontrolleri (pemf_valid / reliable / uyarılar / VARSAYIMLAR) — metin backend'den. */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
               {/* UX-116: köprü listenin SONUNDAYDI (telefonda ~9 ekran aşağıda) → listenin üstünde. K-b22 #14: geçerlilik hükmünün ALTINDA. */}
@@ -3538,7 +3538,7 @@ function PetriModule({ patientName }: { patientName: string }) {
               <Text style={styles.resultText}>
                 <Trans i18nKey="ai.petri.ozet" values={{ n: result.n_wells ?? "", kanser: result.n_cancer ?? "", saglikli: result.n_healthy ?? "" }} components={{ kalin: <Text style={{ fontWeight: "bold" }} />, kanser: <Text style={{ fontWeight: "bold", color: colors.danger }} />, saglikli: <Text style={{ fontWeight: "bold", color: colors.success }} /> }} />
               </Text>
-              <Text style={[styles.resultText, { fontSize: typography.small }]}>{t("ai.petri.olcek", { olcek: olcekMetni(method, result.mm_per_px) })}</Text>
+              <Text style={[styles.resultText, { fontSize: typography.small }]}>{t("ai.petri.olcek", { olcek: olcekMetni(result) })}</Text>
               {/* T3 · Y191b: ızgara hücresi skoru eşiğin altında kalan hücreler — kuyu SAYILMADI (adı + skoru). */}
               {(() => {
                 const pl = (result as any).plate || {};
