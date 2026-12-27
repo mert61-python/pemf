@@ -207,6 +207,23 @@ describe("BG47 — belirti sonucu", () => {
   });
 });
 
+describe("DA-17 (PUI-5) — kayıt gecikti iletisi", () => {
+  const gecIleti = async () => {
+    mockPost.mockResolvedValue({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }] });
+    const u = await ekran();
+    if (mockMode === "veterinarian") fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
+    for (const k of ["semptom.kusma", "semptom.ishal", "teshisiBaslat"]) await bas(u, T(`ai.hastalik.${k}`));
+    return mockPost.mock.calls.find((c) => c[0] === "/ai/log")?.[3].zamanAsimiMesaji;
+  };
+  it("KRİTİK: ev sahibine olmayan sekme adı söylenmez; hekimde AYNEN", async () => {
+    const sahip = await gecIleti();
+    expect(sahip).toBe(T("ai.hata.kayitSuruyorSahip"));
+    expect(sahip).not.toMatch(/sekme|araştırma|›/);
+    mockMode = "veterinarian"; mockHastaNo += 1; mockPost.mockClear();
+    expect(await gecIleti()).toBe(T("ai.hata.kayitSuruyor"));
+  });
+});
+
 describe("hastalikAciklamasi — sözleşme", () => {
   const ADLAR = Object.keys((require("@/i18n/tr/ai.json") as any).hastalik.aciklama);
   const SUNUCU = ["Conjunctivitis", "Feline Asthma", "Feline Calicivirus", "Feline Chlamydiosis", "Feline Herpesvirus", "Feline Immunodeficiency Virus",

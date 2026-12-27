@@ -138,3 +138,11 @@ it("eski / GPU profili yanıtı poz ve PnP taşımıyorsa teknik satır '?' / '�
   await metneBas(s, T("ai.organ.ayrintiAc"));
   expect(govdeMetni()).toContain(T("ai.organ.teknik", { poz: "?", pnp: "—" }));
 });
+
+it.each(["tr", "en"])("KRİTİK (DA-17 PUI-2 · %s): sonuç metni konumların / puanların kapalı katta olduğunu düğmenin GERÇEK adıyla söyler", (dil) => {
+  const kat = (k: string) => T(k, { lng: dil }).split(" —")[0]; // "Ayrıntı ▸" / "Details ▸"
+  expect(kat("ai.organ.ayrintiAc")).toMatch(/▸$/);
+  expect(T("ai.organ.guvenilir", { lng: dil })).toContain(`"${kat("ai.organ.ayrintiAc")}"`);
+  expect(T("ai.fgs.hafif.nokta1", { lng: dil })).toContain(`"${kat("ai.fgs.ayrintiAc")}"`);
+  for (const k of ["ai.organ.guvenilir", "ai.fgs.hafif.nokta1"]) expect(T(k, { lng: dil })).not.toMatch(/aşağı|below/i);
+});

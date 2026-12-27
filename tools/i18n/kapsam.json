@@ -3789,6 +3789,20 @@
       "ai.hastalik.varsayilanVital"
      ],
      "gerekce": "BG47: günlük dil"
+    },
+    {
+     "once": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
+     "sonra": [
+      "ai.fgs.hafif.nokta1"
+     ],
+     "gerekce": "DA-17: puanlar kapalı katta"
+    },
+    {
+     "once": "Organlar güvenilir şekilde konumlandı. Aşağıdaki listede her organın 3B konumu (cm) ve güven düzeyi var.",
+     "sonra": [
+      "ai.organ.guvenilir"
+     ],
+     "gerekce": "DA-17: konumlar kapalı katta"
     }
    ],
    "not": ""
@@ -4551,6 +4565,34 @@
       "ai.gecmis.modEvcil"
      ],
      "gerekce": "BG42: profil adıyla aynı terim"
+    },
+    {
+     "once": "{{deger1}} kaydi{{deger2}}",
+     "sonra": [
+      "ai.gecmis.kayitEtiketi"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": ", acik",
+     "sonra": [
+      "ai.gecmis.acikEk"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": "Ayrintilari kapatir",
+     "sonra": [
+      "ai.gecmis.ayrintiKapat"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": "Ayrintilari acar",
+     "sonra": [
+      "ai.gecmis.ayrintiAc"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
     }
    ],
    "not": ""

@@ -108,7 +108,7 @@ const RET = (ery: number, ret: number) => ({ status: "success", counts: { erythr
 it("KRİTİK UX-017: 4 hücre (2 + 2) → oran / yorum YOK, 'yalnız 4 hücre sayıldı — daha geniş alan çekin'", async () => {
   await analizEt("veterinarian", "ai.modul.retikulosit.ad", "ai.ortak.dosyaSec", foto("R"), "ai.fgs.analiziBaslat", "/ai/vision/reticulocytes", [RET(2, 2)]);
   const g = govdeMetni();
-  expect(g).toContain(T("ai.retikulosit.azHucre", { n: 4 }));
+  expect(g).toContain(T("ai.retikulosit.azHucre", { count: 4 }));
   expect(g).not.toContain(T("ai.retikulosit.yuksek"));
   expect(g).not.toContain(T("ai.retikulosit.oran", { oran: "50.0" }));
 });
@@ -118,11 +118,21 @@ it("sınır: 99 hücre → oran yok; 100 hücre → oran + yorum AYNEN", async (
     [RET(89, 10), RET(90, 10)], (i) => {
       const g = govdeMetni();
       if (i === 0) {
-        expect(g).toContain(T("ai.retikulosit.azHucre", { n: 99 }));
+        expect(g).toContain(T("ai.retikulosit.azHucre", { count: 99 }));
       } else {
-        expect(g).not.toContain(T("ai.retikulosit.azHucre", { n: 100 }));
+        expect(g).not.toContain(T("ai.retikulosit.azHucre", { count: 100 }));
         expect(g).toContain(T("ai.retikulosit.oran", { oran: "10.0" }));
         expect(g).toContain(T("ai.retikulosit.yuksek"));
       }
     });
+});
+
+it("KRİTİK (DA-17 PUI-6): 0 hücre → 'hücre bulunamadı' ('Yalnız 0 hücre sayıldı' DENMEZ); EN'de 1 hücre tekil", async () => {
+  await analizEt("veterinarian", "ai.modul.retikulosit.ad", "ai.ortak.dosyaSec", foto("R"), "ai.fgs.analiziBaslat", "/ai/vision/reticulocytes",
+    [RET(0, 0), RET(1, 0)], (i) => {
+      const g = govdeMetni();
+      expect(g).toContain(i === 0 ? T("ai.retikulosit.hucreYok") : T("ai.retikulosit.azHucre", { count: 1 }));
+      expect(g).not.toContain(T("ai.retikulosit.azHucre", { count: 0 }));
+    });
+  expect(T("ai.retikulosit.azHucre", { count: 1, lng: "en" })).toBe("Only 1 cell was counted — capture a wider area");
 });

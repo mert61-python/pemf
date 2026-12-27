@@ -426,7 +426,7 @@
     "hafif": {
       "baslik": "Mild finding — FGS {{s}}/10",
       "metin": "There may be a mild discomfort or tension. Keep observing; if you wish, you can ease it with PEMF.",
-      "nokta1": "Ear / eye / nose / whisker / head position scores are below.",
+      "nokta1": "Ear / eye / nose / whisker / head position scores are under \"Details ▸\".",
       "nokta2": "FGS = Feline Grimace Scale (facial pain scale)."
     },
     "ipucuAydinlatma": "• Good lighting — avoid blur or darkness",
@@ -658,6 +658,7 @@
     "goruntuOkunamadi": "The image could not be read. Please choose a valid file (.png, .jpg or .tif).",
     "hataIleti": "Error: {{ileti}}",
     "kayitSuruyor": "The analysis result may still be being saved to history — the device did not respond in time. Do not run the analysis again (the record would be duplicated); refresh History › AI (Analyses in research) in a few minutes.",
+    "kayitSuruyorSahip": "The result may still be being saved to history — the device did not respond in time. Do not run the assessment again (the record would be duplicated); refresh the History page in a few minutes.",
     "teshisSirasinda": "An error occurred during the assessment."
   },
   "hataKutusu": {
@@ -910,7 +911,7 @@
       "belirsizKapali": "The connection to the board was lost and the coil state is unknown — cabin service and setup open once the board reconnects (EMERGENCY STOP is always available).",
       "isaretBaslik": "Cabin markers",
       "kim": "Tasks for the installer / technical support — not needed for daily experiments.",
-      "pencereKilitli": "While the hardware is being driven or its state is unknown, the actions in this window are locked (EMERGENCY STOP is always available).",
+      "pencereKilitli": "The setup wizard does not open while the hardware is being driven or its state is unknown (EMERGENCY STOP is always available).",
       "surusteKapali": "Cabin service and setup cannot be opened while the coils are being driven — stop the drive first (EMERGENCY STOP is always available).",
       "teyitsizKapali": "The board has not confirmed the stop yet — cabin service and setup open once it is confirmed (EMERGENCY STOP is always available)."
     },
@@ -1036,7 +1037,7 @@
     "canliIpucu": "🎥 Live mode is on — frame the cat and hold it steady. The organ map updates each time a frame analysis finishes (3-model pipeline — depends on the machine's speed); the large image is the last analyzed frame, the live preview is in the corner; the bar colors show the confidence level.",
     "canliKameraIzni": "Camera permission is required for live mode.",
     "dusukGuven": "The organs were located but the confidence is low. A sharper / closer image will improve the result. All organs and their confidence levels are listed below.",
-    "guvenilir": "The organs were located reliably. The list below gives each organ's 3D position (cm) and confidence level.",
+    "guvenilir": "The organs were located reliably. The list shows each organ's confidence level; its 3D position (cm) is under \"Details ▸\".",
     "ipucuAruco": "• If the cabin has an ArUco marker, the 3D position is given in cabin coordinates",
     "ipucuCanli": "• Frame the cat with <kalin>Live Camera</kalin>; the organ map updates every few seconds",
     "ipucuTekKare": "• Analyze a single frame with <kalin>{{galeri}}</kalin> or <kalin>Take Photo</kalin>",
@@ -1589,10 +1590,12 @@
   },
   "retikulosit": {
     "agrege": "Aggregate Reticulocytes: {{sayi}}",
-    "azHucre": "Only {{n}} cells were counted — capture a wider area",
     "azHucreMetin": "The ratio is not reliable with few cells; the ratio and interpretation are given once at least {{asgari}} cells are counted.",
+    "azHucre_one": "Only {{count}} cell was counted — capture a wider area",
+    "azHucre_other": "Only {{count}} cells were counted — capture a wider area",
     "dusuk": "The reticulocyte ratio appears to be in the low-to-normal range. If anemia is present it may be non-regenerative; a definitive interpretation requires clinical context.",
     "eritrosit": "Erythrocytes: {{sayi}}",
+    "hucreYok": "No cells were found in the image — capture another area",
     "nokta": "The numbers belong to a single microscope field and are not a diagnostic reference range.",
     "noktali": "Punctate Reticulocytes: {{sayi}}",
     "oran": "Reticulocyte ratio ~{{oran}}%",

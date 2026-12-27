@@ -194,7 +194,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
   it("KRİTİK (İG-6.26 arayüz katmanı, /operators 503): kimliksiz değerlendirme isteği GİTMEZ", async () => {
     ag.operatorler = 503;
     await kur("veterinarian", A, IKI_HEKIM, { A }, ["ai"]);
-    const kart = document.querySelector('[aria-label^="ModulA kaydi"]');
+    const kart = document.querySelector('[aria-label^="ModulA kaydı"]');
     if (kart) {
       await s.tikla(kart.getAttribute("aria-label")!);
       await s.tikla("AI sonucunu onayla");

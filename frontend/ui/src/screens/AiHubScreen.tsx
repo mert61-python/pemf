@@ -178,7 +178,8 @@ async function logAiResult(
     }, null, {
       operatorJetonu: hasta.operatorJetonu,
       timeoutMs: AI_KAYIT_ZAMAN_ASIMI_MS,
-      zamanAsimiMesaji: i18n.t("ai.hata.kayitSuruyor"),
+      // DA-17 (PUI-5): ev sahibinin Geçmiş'inde sekme çubuğu yok → olmayan sekme adı söylenmez.
+      zamanAsimiMesaji: currentAiMode === "pet_owner" ? i18n.t("ai.hata.kayitSuruyorSahip") : i18n.t("ai.hata.kayitSuruyor"),
     });
   } catch {
     /* audit başarısız — kullanıcı akışını bozma */
@@ -2367,7 +2368,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
               const total = ery + ret;
               // UX-017 (B6, G5b-4a): az hücrede oran ve yorum VERİLMEZ — 4 hücreden "~%50 rejeneratif yanıt" diyordu
               if (total < RETIKULOSIT_ASGARI_HUCRE) {
-                return <ResultInterpretation tone="info" emoji="🔬" title={t("ai.retikulosit.azHucre", { n: total })}
+                return <ResultInterpretation tone="info" emoji="🔬" title={total === 0 ? t("ai.retikulosit.hucreYok") : t("ai.retikulosit.azHucre", { count: total })}
                   text={t("ai.retikulosit.azHucreMetin", { asgari: RETIKULOSIT_ASGARI_HUCRE })} />;
               }
               const pctR = (ret / total) * 100;

@@ -426,7 +426,7 @@
     "hafif": {
       "baslik": "Hafif bulgu — FGS {{s}}/10",
       "metin": "Hafif bir rahatsızlık ya da gerginlik olabilir. Gözlemlemeye devam edin; isterseniz PEMF ile rahatlatabilirsiniz.",
-      "nokta1": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
+      "nokta1": "Kulak/göz/burun/bıyık/baş pozisyon skorları \"Ayrıntı ▸\" içinde.",
       "nokta2": "FGS = Feline Grimace Scale (yüz ağrı ölçeği)."
     },
     "ipucuAydinlatma": "• İyi aydınlatma — bulanık veya karanlık olmasın",
@@ -460,9 +460,9 @@
     }
   },
   "gecmis": {
-    "acikEk": ", acik",
-    "ayrintiAc": "Ayrintilari acar",
-    "ayrintiKapat": "Ayrintilari kapatir",
+    "acikEk": ", açık",
+    "ayrintiAc": "Ayrıntıları açar",
+    "ayrintiKapat": "Ayrıntıları kapatır",
     "benim": "Benim Analizlerim",
     "benimEtiket": "Benim analizlerim",
     "dahaFazlaEtiket": "Daha fazla AI analizi yükle",
@@ -488,7 +488,7 @@
     "kaydiSilBaslik": "Kaydı sil",
     "kaydiSilEtiketi": "{{ad}} kaydını sil",
     "kaydiSilGovde": "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.",
-    "kayitEtiketi": "{{ad}} kaydi{{acik}}",
+    "kayitEtiketi": "{{ad}} kaydı{{acik}}",
     "kayitSayisiFiltreli_one": "{{count}} kayıt (filtreli)",
     "kayitSayisiFiltreli_other": "{{count}} kayıt (filtreli)",
     "kayitSayisi_one": "{{count}} kayıt",
@@ -658,6 +658,7 @@
     "goruntuOkunamadi": "Görüntü okunamadı. Lütfen geçerli bir dosya seçin (.png, .jpg veya .tif).",
     "hataIleti": "Hata: {{ileti}}",
     "kayitSuruyor": "Analiz sonucu geçmişe hâlâ yazılıyor olabilir — cihaz zamanında yanıt vermedi. Analizi yeniden çalıştırmayın (kayıt çift olur); birkaç dakika sonra Geçmiş › Yapay zekâ (araştırmada Analizler) sekmesini yenileyin.",
+    "kayitSuruyorSahip": "Sonuç geçmişe hâlâ yazılıyor olabilir — cihaz zamanında yanıt vermedi. Değerlendirmeyi yeniden çalıştırmayın (kayıt çift olur); birkaç dakika sonra Geçmiş sayfasını yenileyin.",
     "teshisSirasinda": "Değerlendirme sırasında hata oluştu."
   },
   "hataKutusu": {
@@ -910,7 +911,7 @@
       "belirsizKapali": "Kartla bağlantı koptu, bobinlerin durumu bilinmiyor — kabin servisi ve kurulum kart yeniden bağlanınca açılır (ACİL DURDUR her zaman kullanılabilir).",
       "isaretBaslik": "Kabin işaretleri",
       "kim": "Kurulum yapan / teknik destek işleri — günlük deneyde gerekmez.",
-      "pencereKilitli": "Donanım sürülürken ya da durumu belirsizken bu penceredeki işlemler kilitli (ACİL DURDUR her zaman kullanılabilir).",
+      "pencereKilitli": "Donanım sürülürken ya da durumu belirsizken kurulum sihirbazı açılmaz (ACİL DURDUR her zaman kullanılabilir).",
       "surusteKapali": "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman kullanılabilir).",
       "teyitsizKapali": "Durdurma kartça henüz doğrulanmadı — kabin servisi ve kurulum doğrulama gelince açılır (ACİL DURDUR her zaman kullanılabilir)."
     },
@@ -1036,7 +1037,7 @@
     "canliIpucu": "🎥 Canlı mod açık — kediyi kadraja alıp sabit tutun. Organ haritası her kare analizi bitince güncellenir (3 modelli hat — makinenin hızına bağlı); büyük görüntü son analiz karesidir, canlı önizleme köşededir; barların rengi güven düzeyini gösterir.",
     "canliKameraIzni": "Canlı kamera için izin gerekli.",
     "dusukGuven": "Organlar konumlandı ama güven düşük. Daha net/yakın bir görüntüyle sonuç iyileşir. Aşağıda tüm organlar ve güven düzeyleri var.",
-    "guvenilir": "Organlar güvenilir şekilde konumlandı. Aşağıdaki listede her organın 3B konumu (cm) ve güven düzeyi var.",
+    "guvenilir": "Organlar güvenilir şekilde konumlandı. Listede her organın güven düzeyi, \"Ayrıntı ▸\" içinde 3B konumu (cm) var.",
     "ipucuAruco": "• Kabinde ArUco işaretçi varsa 3B konum kabin koordinatında verilir",
     "ipucuCanli": "• <kalin>Canlı Kamera</kalin> ile kediyi kadraja alın; organ haritası her birkaç saniyede güncellenir",
     "ipucuTekKare": "• <kalin>{{galeri}}</kalin> veya <kalin>Fotoğraf Çek</kalin> ile tek kare analiz edin",
@@ -1589,10 +1590,12 @@
   },
   "retikulosit": {
     "agrege": "Agrege Retikülosit: {{sayi}}",
-    "azHucre": "Yalnız {{n}} hücre sayıldı — daha geniş alan çekin",
     "azHucreMetin": "Oran az hücrede güvenilir değil; en az {{asgari}} hücre sayılınca oran ve yorum verilir.",
+    "azHucre_one": "Yalnız {{count}} hücre sayıldı — daha geniş alan çekin",
+    "azHucre_other": "Yalnız {{count}} hücre sayıldı — daha geniş alan çekin",
     "dusuk": "Retikülosit oranı düşük–normal aralıkta görünüyor. Anemi varsa non-rejeneratif olabilir; kesin yorum klinik bağlam gerektirir.",
     "eritrosit": "Eritrosit: {{sayi}}",
+    "hucreYok": "Görüntüde hücre bulunamadı — başka bir alan çekin",
     "nokta": "Sayılar tek bir mikroskop alanına aittir, tanısal referans aralığı değildir.",
     "noktali": "Noktalı Retikülosit: {{sayi}}",
     "oran": "Retikülosit oranı ~%{{oran}}",

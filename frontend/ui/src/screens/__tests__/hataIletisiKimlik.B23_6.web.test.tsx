@@ -81,7 +81,7 @@ async function kur() {
   await s.bosalt(10);
   await pinleSec(s, "Dr. A");
   await s.bosalt(10);
-  await s.tikla(document.querySelector('[aria-label^="Kedi FGS kaydi"]')!.getAttribute("aria-label")!);
+  await s.tikla(document.querySelector('[aria-label^="Kedi FGS kaydı"]')!.getAttribute("aria-label")!);
   await s.tikla("AI sonucunu reddet");
   await s.yaz("Red gerekçesi", GEREKCE);
 }

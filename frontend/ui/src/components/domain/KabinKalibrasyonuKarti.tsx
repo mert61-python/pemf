@@ -680,7 +680,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const isaretGunluk = !!durum?.gecerli && isr?.gecerli !== true;
   const dogrulaGunluk = eskiUyari;
   // INC-B-31 I18N-1 · INC-B-32 MET-2: neden başına eylem (sürüş → durdurun · STM belirsiz → kart bağlanınca · teyitsiz → doğrulama
-  // gelince); açık PENCERENİN içinde "açılmaz" değil "bu penceredeki işlemler kilitli". Dördü de "ACİL DURDUR her zaman kullanılabilir".
+  // gelince); açık PENCERENİN içinde yalnız orada gerçekten
+  // kilitli olan kurulum sihirbazı anılır (DA-17 GUV-1: "penceredeki işlemler kilitli" deniyordu, öteki düğmeler çalışıyordu). Dördü de "ACİL DURDUR her zaman kullanılabilir".
   const surusEngeli = (testID: string, pencerede = false) => (
     <Text style={[styles.not, styles.dikkat]} testID={testID}>
       {pencerede

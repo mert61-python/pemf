@@ -104,7 +104,7 @@ test("KRİTİK: kart açılınca önceki değerlendirme (karar · hekim + metin)
   expect(JSON.stringify(FIKSTUR.liste.govde)).not.toContain(GEREKCE);
   await kur(FIKSTUR.liste.govde, [FIKSTUR.ayrinti.durum, FIKSTUR.ayrinti.govde]);
   expect(s.metin()).not.toContain(GEREKCE);
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   const metin = s.metin();
   expect(metin).toMatch(/Önceki değerlendirmeler \(1\)/);
@@ -117,7 +117,7 @@ const HEKIM_SECIN = /Önceki değerlendirmeler yüklenemedi — kayıtlı hekiml
 
 test("KARŞIT: ayrıntı ucu reddederse (428) 'yüklenemedi' denir, metin YOK", async () => {
   await kur(FIKSTUR.liste.govde, [428, { detail: "Operatör seçin" }]);
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   expect(s.metin()).toMatch(HEKIM_SECIN); // 2-F §10 #11: 428'de bugünkü metin AYNEN
   expect(s.metin()).not.toContain(GEREKCE);
@@ -125,7 +125,7 @@ test("KARŞIT: ayrıntı ucu reddederse (428) 'yüklenemedi' denir, metin YOK", 
 
 test("KRİTİK (2-F §10 #11): 428 + kimlik veritabanı okunamıyor (Y113) → 'hekim seçin' DENMEZ, arıza + çare söylenir", async () => {
   await kur(FIKSTUR.liste.govde, [428, { detail: `${KIMLIK_DB_ARIZA_ONEKI} — kayıtların hangi hekime ait olduğu doğrulanamıyor` }]);
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   const metin = s.metin();
   expect(metin).not.toMatch(/hangi hekim olduğunuzu seçin/);
@@ -134,7 +134,7 @@ test("KRİTİK (2-F §10 #11): 428 + kimlik veritabanı okunamıyor (Y113) → '
 
 test("KRİTİK (2-F §10 #11): 503 (kayıt veritabanı) → 'hekim seçin' DENMEZ; 'şu an okunamıyor — biraz sonra yeniden açın'", async () => {
   await kur(FIKSTUR.liste.govde, [503, { detail: "Kayıt veritabanı açılamadı." }]);
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   const metin = s.metin();
   expect(metin).not.toMatch(/hangi hekim olduğunuzu seçin/);
@@ -144,7 +144,7 @@ test("KRİTİK (2-F §10 #11): 503 (kayıt veritabanı) → 'hekim seçin' DENME
 
 test("KARŞIT (2-F §10 #11): YALNIZ 428 kimlik ister — başka 4xx (404 kayıt yok) 'hekim seçin' DEMEZ", async () => {
   await kur(FIKSTUR.liste.govde, [404, { detail: "Analiz kaydı bulunamadı." }]);
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   expect(s.metin()).not.toMatch(/hangi hekim olduğunuzu seçin/);
   expect(s.metin()).toMatch(/Önceki değerlendirmeler şu an okunamıyor/);
@@ -152,7 +152,7 @@ test("KARŞIT (2-F §10 #11): YALNIZ 428 kimlik ister — başka 4xx (404 kayıt
 
 test("KRİTİK (2-F §10 #11): bağlantı yok (fetch reddi) → 'hekim seçin' DENMEZ; 'cihaza bağlanılamadı'", async () => {
   await kur(FIKSTUR.liste.govde, "ag");
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await act(async () => { await new Promise((r) => setTimeout(r, 450)); }); // apiGet'in ikinci denemesi (400 ms) — gerçek zaman
   await s.bosalt(10);
   const metin = s.metin();
@@ -163,12 +163,12 @@ test("KRİTİK (2-F §10 #11): bağlantı yok (fetch reddi) → 'hekim seçin' D
 
 test("KRİTİK (2-F §10 #11): hata önbellekte KALICI değil — kart kapanıp açılınca YENİDEN denenir, düzelince metin gelir", async () => {
   await kur(FIKSTUR.liste.govde, (n) => (n === 1 ? [503, { detail: "Kayıt veritabanı açılamadı." }] : [FIKSTUR.ayrinti.durum, FIKSTUR.ayrinti.govde]));
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   expect(s.metin()).toMatch(/şu an okunamıyor/);
-  await s.tikla("m kaydi, acik"); // kapat
+  await s.tikla("m kaydı, açık"); // kapat
   await s.bosalt(5);
-  await s.tikla("m kaydi"); // yeniden aç
+  await s.tikla("m kaydı"); // yeniden aç
   await s.bosalt(10);
   expect(ayrintiCagrisi).toBe(2);
   expect(s.metin()).toContain(GEREKCE);
@@ -179,7 +179,7 @@ test("KARŞIT: önceki değerlendirmesi olmayan kayıtta blok YOK ve ayrıntı u
   const liste = JSON.parse(JSON.stringify(FIKSTUR.liste.govde));
   liste.data[0].review_history_count = 0;
   await kur(liste, [FIKSTUR.ayrinti.durum, FIKSTUR.ayrinti.govde]);
-  await s.tikla("m kaydi");
+  await s.tikla("m kaydı");
   await s.bosalt(10);
   expect(s.metin()).not.toMatch(/Önceki değerlendirmeler/);
   expect(ayrintiCagrisi).toBe(0);

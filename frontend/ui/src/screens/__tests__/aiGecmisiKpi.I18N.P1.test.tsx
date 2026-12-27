@@ -108,8 +108,8 @@ describe("AiHistoryScreen", () => {
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik analizleri")).toBeTruthy();
-    const kart = u.getByLabelText("Hastalık Analizi kaydi");
-    expect(kart.props.accessibilityHint).toBe("Ayrintilari acar");
+    const kart = u.getByLabelText("Hastalık Analizi kaydı");
+    expect(kart.props.accessibilityHint).toBe("Ayrıntıları açar");
     await act(async () => {
       fireEvent.press(kart);
     });
@@ -120,7 +120,7 @@ describe("AiHistoryScreen", () => {
     for (const s of ["Girdi tipi: Klinik değerler", "Güven: %62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil", "Veteriner"]) {
       expect(m).toContain(s);
     }
-    expect(u.getByLabelText("Hastalık Analizi kaydi, acik").props.accessibilityHint).toBe("Ayrintilari kapatir");
+    expect(u.getByLabelText("Hastalık Analizi kaydı, açık").props.accessibilityHint).toBe("Ayrıntıları kapatır");
     expect(u.getByLabelText("Hastalık Analizi sonucunu paylaş")).toBeTruthy();
     expect(u.getByLabelText("Hastalık Analizi kaydını sil")).toBeTruthy();
   });
@@ -179,7 +179,7 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return { tekil, toplu };
     };
-    const tr = await kos("Hastalık Analizi kaydi", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
     expect(tr.tekil).toEqual(["Kaydı sil", "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz."]);
     expect(tr.toplu).toEqual([
       "Geçmişi sil",
@@ -226,7 +226,7 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return c;
     };
-    const tr = await kos("Hastalık Analizi kaydi", "Hastalık Analizi sonucunu paylaş");
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi sonucunu paylaş");
     expect(tr).toEqual([["http://127.0.0.1:8000/api/ai/log/1/pdf", "PEMF_AI_Tekir_1.pdf"]]);
     await enYap();
     expect(await kos("Hastalık Analizi record", "Share the result of Hastalık Analizi")).toEqual(tr);
