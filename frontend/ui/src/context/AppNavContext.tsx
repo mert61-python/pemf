@@ -22,6 +22,8 @@ export interface SelectedPatient {
   /** K-b42: kayıttaki yaş (yıl) ve kilo (kg) — belirti formu dolu gelir. */
   age?: string;
   weight?: string;
+  /** BG37: kayıttaki "Veteriner iletişim telefonu" (serbest metin; `aranacakNumara` ayıklar) — ağrı sonucunda aranır. */
+  vetContact?: string;
   /** INC-A-56 (1) (Y701 · R4a16-GUV-1): KENDİLİĞİNDEN seçimin profili (INC-A-30: ev sahibinde kapsamdaki TEK hayvan). Yalnız O profilde
    *  geçerlidir — profil menüsünden başka profile YERİNDE geçilince seçim YOK sayılır (sahip 2026-08-07: hasta seçilmeden tedavi
    *  başlamaz). BG1: ELLE seçim de seçildiği profile bağlıdır (`SecimHali.hastaProfili`) — bu alan yalnız profili çağıranın bildirdiği yoldur. */

@@ -199,7 +199,9 @@
     "soyad": "Soyad",
     "telefon": "Telefon",
     "unvan": "Ünvan",
-    "unvanOrnek": "Örn. Vet. Hekim"
+    "unvanOrnek": "Örn. Vet. Hekim",
+    "veterinerTelefonu": "Veterinerinizin telefonu",
+    "veterinerTelefonuOrnek": "Ağrı sonucunda buradan aranır"
   },
   "ikizKamerasi": {
     "aciklama": "Açıkken ve Simülasyon sekmesi görünürken kabin kamerasının canlı görüntüsü dijital ikize aktarılır; görüntü hiçbir yere kaydedilmez. AI Pro kamerayı kullanırken öncelik AI Pro'dadır.",

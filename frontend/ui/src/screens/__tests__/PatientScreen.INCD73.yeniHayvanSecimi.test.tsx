@@ -67,4 +67,19 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
     await profil(u, VET);
     expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia" });
   });
+
+  it("KRİTİK BG37 (geç gelen veri): SEÇİLİ hayvanın veteriner telefonu düzenlenince seçim de tazelenir; başka hayvan düzenlenince seçim DEĞİŞMEZ", async () => {
+    const u = render(<Agac />);
+    await act(async () => {});
+    await act(async () => { nav!.setSelectedPatient({ id: "h1", name: "Mia", kendiliginden: "pet_owner" }); });
+    const duzenle = async (name: string, tel: string) => {
+      await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name }))); });
+      fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.vetTelEtiketi")), tel);
+      await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+    };
+    await duzenle("Zeytin", "0312 000 00 00");
+    expect(nav!.selectedPatient).toEqual({ id: "h1", name: "Mia", kendiliginden: "pet_owner" });
+    await duzenle("Mia", "0232 555 00 11");
+    expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia", vetContact: "0232 555 00 11", kendiliginden: "pet_owner" });
+  });
 });

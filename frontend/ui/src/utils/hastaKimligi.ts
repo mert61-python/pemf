@@ -15,6 +15,7 @@ export interface HastaKaydi {
   owner?: string | null;
   age?: string | number | null;
   weight?: string | number | null;
+  vet_contact?: string | null;
 }
 
 /** Hayvan kaydı → uygulamanın seçili hastası. Seçim YAPAN HER YER bunu kullanır (alanlar bir yerde eksik kalmasın). */
@@ -25,6 +26,7 @@ export const secilenHasta = (h: HastaKaydi): SelectedPatient => ({
   owner: h.owner || undefined,
   age: h.age ? String(h.age) : undefined,
   weight: h.weight ? String(h.weight) : undefined,
+  vetContact: h.vet_contact || undefined,
 });
 
 /** "Sahip: Ayşe" / araştırmada "Grup: Deney"; ev sahibinde ya da bilinmiyorsa "". */

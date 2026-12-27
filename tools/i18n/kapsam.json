@@ -186,7 +186,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 10
+   "dosyaSayisi": 11
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -1964,6 +1964,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/telefonNumarasi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/profilSozlugu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
@@ -3728,6 +3739,20 @@
       "ai.otonom.yayinDurduNot"
      ],
      "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Klinik telefonu ayarlı değil",
+     "sonra": [
+      "ai.hayvanSahibi.klinikTelefonuYok"
+     ],
+     "gerekce": "BG37 (Y770): uyarı penceresi yerine kartın içinde nereye yazılacağını söyleyen satır + düğme; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Kayıt (hesap) bilgilerinde klinik acil telefonu girilmemiş.",
+     "sonra": [
+      "ai.hayvanSahibi.klinikTelefonuYok"
+     ],
+     "gerekce": "BG37 (Y770): uyarı penceresi yerine kartın içinde nereye yazılacağını söyleyen satır + düğme; bilinçli TR değişikliği"
     }
    ],
    "not": ""

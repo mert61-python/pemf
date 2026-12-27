@@ -30,6 +30,8 @@ jest.mock("react-native-safe-area-context", () => {
   };
 });
 let mockHastaNo = 81000;
+let mockVetContact: string | undefined;
+const mockGit = jest.fn();
 let mockOturum: { email: string; profile?: { clinic_phone?: string } } = { email: "sahip@ev.com" };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "pet_owner", hasAiHub: false }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: mockOturum }) }));
@@ -39,7 +41,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: false, realtime: false }) }));
 jest.mock("@/context/AppNavContext", () => ({
-  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: `kp2e-${mockHastaNo}`, name: `Mia-${mockHastaNo}` } }),
+  useAppNav: () => ({ navigateTo: mockGit, selectedPatient: { id: `kp2e-${mockHastaNo}`, name: `Mia-${mockHastaNo}`, vetContact: mockVetContact } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
@@ -86,6 +88,8 @@ let alertYamasi: jest.SpyInstance;
 
 beforeEach(async () => {
   mockHastaNo += 1;
+  mockVetContact = undefined;
+  mockGit.mockClear();
   mockOturum = { email: "sahip@ev.com" };
   ozel = () => undefined;
   webKur((y, g, m) => ozel(y, g, m));
@@ -179,13 +183,24 @@ describe("şiddetli ağrı → klinik araması", () => {
     expect(linkYamasi).toHaveBeenCalledWith("tel:02125550000");
   });
 
-  it("hiçbir yerde telefon yoksa arama YAPILMAZ, 'Klinik telefonu ayarlı değil' uyarısı gösterilir", async () => {
+  it("KRİTİK BG37: hayvanın kaydındaki veteriner telefonu ÖNCE gelir; BG52: numara ekranda yazar (seçilebilir)", async () => {
+    mockVetContact = "Dr. Ayşe 0232 555 00 11";
+    mockOturum = { email: "sahip@ev.com", profile: { clinic_phone: "0532 111 22 33" } };
     await siddetliSonuc();
+    expect(document.querySelector('[data-testid="veteriner-numarasi"]')!.textContent).toBe(T("ai.hayvanSahibi.klinikNumarasi", { numara: "0232 555 00 11" }));
     await metneBas(s, T("ai.hayvanSahibi.klinigiAra"));
+    expect(linkYamasi).toHaveBeenCalledWith("tel:02325550011");
+  });
+
+  it("KRİTİK BG37: hiçbir yerde telefon yoksa (kayıttaki not numara değil) nereye yazılacağı söylenir, [Telefonu ekle] Ayarlar'a götürür; arama YAPILMAZ", async () => {
+    mockVetContact = "Ayşe Hanım";
+    await siddetliSonuc();
+    expect(s.metin()).toContain(T("ai.hayvanSahibi.klinikTelefonuYok"));
+    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.klinigiAra"));
+    await metneBas(s, T("ai.hayvanSahibi.telefonuEkle"));
+    expect(mockGit).toHaveBeenCalledWith("settings");
     expect(linkYamasi).not.toHaveBeenCalled();
-    expect(alertYamasi).toHaveBeenCalledWith(
-      `${T("ai.hayvanSahibi.klinikTelefonuYokBaslik")}\n${T("ai.hayvanSahibi.klinikTelefonuYokGovde")}`,
-    );
+    expect(alertYamasi).not.toHaveBeenCalled();
   });
 });
 

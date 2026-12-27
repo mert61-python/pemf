@@ -103,7 +103,7 @@ export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmi
 export function PatientScreen() {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { navigateTo, setSelectedPatient, silinenHastayiBirak } = useAppNav();
+  const { navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak } = useAppNav();
   // INC-D-65 (Y701): SİLİNEN hayvan seçili kalmaz — kalsaydı sonraki analiz / seans silinmiş kimliğe yazılırdı. Karar silme BİTTİĞİNDEKİ
   // seçime bakar (istek sürerken başka hasta seçildiyse o kalır); anahtar listeninkiyle aynı (kimlik, kimliksiz eski kayıtta ad).
   // INC-A-71 (4): seçim bağlamda düşer — istek sürerken tanıtım açıldıysa bu ekran çoktan sökülmüştür, gerçek seçim yine düşmeli.
@@ -301,6 +301,10 @@ export function PatientScreen() {
       if (evSahibi && !editingId && res.patient_id) {
         // INC-D-73 (1): seçimi kullanıcı yapmadı → kendiliğinden (INC-A-56): yalnız ev sahibi profilinde geçerli, Veteriner'e / Araştırma'ya geçmez.
         setSelectedPatient({ ...secilenHasta({ ...normalized, id: res.patient_id }), kendiliginden: "pet_owner" });
+      }
+      // BG37: seçili hayvan düzenlenince seçim de tazelenir (veteriner telefonu / kilo eski kalmasın).
+      if (editingId && editingId === selectedPatient?.id) {
+        setSelectedPatient({ ...selectedPatient, ...secilenHasta({ ...normalized, id: editingId }) });
       }
       setIsAdding(false);
       setEditingId(null);

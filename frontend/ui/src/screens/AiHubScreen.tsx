@@ -29,6 +29,7 @@ import {
 } from "@/components/domain/AnalizKosulu";
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { useToast } from "@/components/ui/ToastProvider";
+import { aranacakNumara } from "@/utils/telefonNumarasi";
 import { ucuslariUnut, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
@@ -524,6 +525,37 @@ export function AiHubScreen() {
   }
 }
 
+/**
+ * BG37 · BG52: ağrı sonucundaki «Veteriner Kliniğini Ara». Numara sırası: seçili hayvanın kaydı → hesaptaki klinik telefonu → eski yerel
+ * kayıt. Numara düğmenin altında yazar (bilgisayarda arama programı olmayabilir). Hiçbiri yoksa nereye yazılacağı söylenir ve oraya gidilir.
+ */
+function VeterinerAra() {
+  const { t } = useTranslation();
+  const { session } = useAuth();
+  const { selectedPatient, navigateTo } = useAppNav();
+  const [eski, setEski] = useState<string | null>(null);
+  useEffect(() => { void AsyncStorage.getItem("pemf_clinic_phone").then(setEski, () => {}); }, []);
+  const numara = aranacakNumara(selectedPatient?.vetContact) ?? aranacakNumara(session?.profile?.clinic_phone) ?? aranacakNumara(eski);
+  if (!numara) {
+    return (
+      <View style={{ gap: spacing.sm }} testID="veteriner-telefonu-yok">
+        <Text style={styles.recommendationText}>{t("ai.hayvanSahibi.klinikTelefonuYok")}</Text>
+        <Button variant="danger" label={t("ai.hayvanSahibi.telefonuEkle")} onPress={() => navigateTo("settings")} />
+      </View>
+    );
+  }
+  return (
+    <>
+      <TouchableOpacity style={[styles.startTherapyBtn, { backgroundColor: colors.danger }]} accessibilityRole="button" testID="veteriner-ara"
+        onPress={() => { Linking.openURL(numara.adres).catch(() => {}); }}>
+        <Stethoscope color="#fff" size={20} />
+        <Text style={styles.startTherapyText}>{t("ai.hayvanSahibi.klinigiAra")}</Text>
+      </TouchableOpacity>
+      <Text style={[styles.body, { marginTop: spacing.sm }]} selectable testID="veteriner-numarasi">{t("ai.hayvanSahibi.klinikNumarasi", { numara: numara.yazi })}</Text>
+    </>
+  );
+}
+
 /** Analiz kaydının (gecikmeli) kimliği; kayıt yazılamazsa null'a çözülür. */
 type KayitSozu = Promise<number | string | null> | null;
 /** Ev sahibi değerlendirmesinin sonucu: ya ekrana yazılacak yanıt + kayıt sözü ya da kullanıcıya söylenecek hata. */
@@ -873,22 +905,7 @@ function PetOwnerAiScreen() {
                   {recommendation}
                 </Text>
 
-                {requiresVet && (
-                  <TouchableOpacity
-                    style={[styles.startTherapyBtn, { backgroundColor: colors.danger }]}
-                    onPress={async () => {
-                      // Klinik acil telefon: önce hesap profili (kayıtta girilir), yoksa eski AsyncStorage yedeği.
-                      const fromProfile = session?.profile?.clinic_phone || "";
-                      const legacy = fromProfile ? "" : ((await AsyncStorage.getItem("pemf_clinic_phone")) || "");
-                      const phone = (fromProfile || legacy).replace(/\s/g, "");
-                      if (phone) Linking.openURL(`tel:${phone}`).catch(() => {});
-                      else platformAlert(t("ai.hayvanSahibi.klinikTelefonuYokBaslik"), t("ai.hayvanSahibi.klinikTelefonuYokGovde"));
-                    }}
-                  >
-                    <Stethoscope color="#fff" size={20} />
-                    <Text style={styles.startTherapyText}>{t("ai.hayvanSahibi.klinigiAra")}</Text>
-                  </TouchableOpacity>
-                )}
+                {requiresVet ? <VeterinerAra /> : null}
               </View>
 
               {/* UX-104 (B6, G5b-4a): sonuç kartında tek dokunuşla kaydın PDF'i (telefonda paylaş penceresi, bilgisayarda Raporlar klasörü;

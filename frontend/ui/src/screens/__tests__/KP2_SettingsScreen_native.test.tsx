@@ -468,6 +468,22 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     expect(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi"))).toBeTruthy();
   });
 
+  test("KRİTİK BG37 (Y770): EV SAHİBİ 'Veterinerinizin telefonu'nu yazar → klinik telefonu olarak kaydedilir (ağrı sonucunda aranır); klinik adı sorulmaz", async () => {
+    mockKip.isExpert = false;
+    mockOturum.session = { email: "sahip@ev.com", profile: { first_name: "Ayşe", last_name: "Kaya", clinic_phone: "02320000000" } };
+    const u = await ciz();
+    expect(u.getByText(t("ayarlar.hesap.veterinerTelefonu"))).toBeTruthy();
+    expect(u.getByText("02320000000")).toBeTruthy();
+    expect(u.queryByText(t("ayarlar.hesap.klinikAcilTelefon"))).toBeNull();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    expect(u.queryByPlaceholderText(t("ayarlar.hesap.klinikAdi"))).toBeNull();
+    const kutu = u.getByLabelText(t("ayarlar.hesap.veterinerTelefonu"));
+    expect(kutu.props.placeholder).toBe(t("ayarlar.hesap.veterinerTelefonuOrnek"));
+    fireEvent.changeText(kutu, "0232 555 00 11");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledWith({ data: { clinic_phone: "0232 555 00 11" } }));
+  });
+
   test("ARAŞTIRMA: kurum/bölüm/ünvan düzenlenir, gizli klinik alanları AYNEN korunur", async () => {
     mockKip.isExpert = false;
     mockKip.isResearcher = true;

@@ -3,11 +3,11 @@
 import i18n from "i18next";
 import { adVeSahip, sahipYazisi, secilenHasta } from "@/utils/hastaKimligi";
 
-it("kayıt → seçim: sahip, yaş ve kilo da taşınır; boş / null alan taşınmaz", () => {
-  expect(secilenHasta({ id: "p1", name: "Zeytin", species: "Köpek", owner: "Ayşe Deneme", age: 3, weight: "12.5" })).toEqual({
-    id: "p1", name: "Zeytin", species: "Köpek", owner: "Ayşe Deneme", age: "3", weight: "12.5",
+it("kayıt → seçim: sahip, yaş, kilo ve veteriner telefonu (BG37) da taşınır; boş / null alan taşınmaz", () => {
+  expect(secilenHasta({ id: "p1", name: "Zeytin", species: "Köpek", owner: "Ayşe Deneme", age: 3, weight: "12.5", vet_contact: "0232 555 00 11" })).toEqual({
+    id: "p1", name: "Zeytin", species: "Köpek", owner: "Ayşe Deneme", age: "3", weight: "12.5", vetContact: "0232 555 00 11",
   });
-  expect(secilenHasta({ id: "p2", name: "Boncuk", species: "", owner: null, age: "", weight: null })).toEqual({
+  expect(secilenHasta({ id: "p2", name: "Boncuk", species: "", owner: null, age: "", weight: null, vet_contact: "" })).toEqual({
     id: "p2", name: "Boncuk", species: undefined, owner: undefined, age: undefined, weight: undefined,
   });
 });

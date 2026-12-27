@@ -79,6 +79,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // bakım"): bakım / taşıma / saklama kartları UZMAN profillerde (veteriner VEYA araştırma); Ev Sahibi'nde GİZLİ kalır (KVKK).
   // Profiller herkese açık (sahip kararı) → gerçek erişim genişlemez; uçlar profil bilmez. Taşıma ve saklama CİHAZ GENELİDİR.
   const uzmanProfil = isExpert || isResearcher;
+  const klinikTelefonuAdi = isExpert ? t("ayarlar.hesap.klinikAcilTelefon") : t("ayarlar.hesap.veterinerTelefonu");
   const { reconnect: liveReconnect, wsConnected, snapshot } = useLiveData();
   // SHP-8 (a): ESP alt sistemi bilinçli kapalı mı (Ö.4-Y7) — self-test yalnız etkinken.
   const espEtkin = espEtkinMi(snapshot);
@@ -741,10 +742,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             </View>
             <Text style={styles.label}>{t("ayarlar.hesap.adres")}</Text>
             <TextInput style={styles.input} value={pForm.address} onChangeText={t => setPForm({ ...pForm, address: t })} placeholder={t("ayarlar.hesap.acikAdres")} />
-            {isExpert && (
+            {/* BG37: ev sahibinde de sorulur — ağrı sonucunda «Veteriner Kliniğini Ara» bu numarayı arar. */}
+            {!isResearcher && (
               <>
-                <Text style={styles.label}>{t("ayarlar.hesap.klinikAcilTelefon")}</Text>
-                <TextInput style={styles.input} value={pForm.clinic_phone} onChangeText={t => setPForm({ ...pForm, clinic_phone: t })} placeholder={t("ayarlar.hesap.klinikAcilTelefonOrnek")} keyboardType="phone-pad" />
+                <Text style={styles.label}>{klinikTelefonuAdi}</Text>
+                <TextInput style={styles.input} value={pForm.clinic_phone} onChangeText={t => setPForm({ ...pForm, clinic_phone: t })} placeholder={isExpert ? t("ayarlar.hesap.klinikAcilTelefonOrnek") : t("ayarlar.hesap.veterinerTelefonuOrnek")} accessibilityLabel={klinikTelefonuAdi} keyboardType="phone-pad" />
               </>
             )}
             <View style={styles.actions}>
@@ -771,7 +773,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             {(prof.city || prof.district) ? <Info label={t("ayarlar.hesap.sehirIlce")} value={[prof.city, prof.district].filter(Boolean).join(" / ")} /> : null}
             {prof.address ? <Info label={t("ayarlar.hesap.adres")} value={prof.address} /> : null}
             {prof.phone ? <Info label={t("ayarlar.hesap.telefon")} value={prof.phone} /> : null}
-            {isExpert && prof.clinic_phone ? <Info label={t("ayarlar.hesap.klinikAcilTelefon")} value={prof.clinic_phone} /> : null}
+            {!isResearcher && prof.clinic_phone ? <Info label={klinikTelefonuAdi} value={prof.clinic_phone} /> : null}
             <Text style={styles.mutedNote}>{t("ayarlar.hesap.epostaAciklama")}</Text>
           </>
         )}
