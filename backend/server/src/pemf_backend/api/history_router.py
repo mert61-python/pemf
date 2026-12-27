@@ -834,6 +834,19 @@ def raporlar_klasorunu_ac(request: Request):
     )
 
 
+@router.post("/pemf_vet_klasoru/ac")
+def pemf_vet_klasorunu_ac(request: Request):
+    """DS-08 (K-d43): Raporlar ile Seans CSV'nin üst klasörünü açar — arayüzde tek "Klasörü aç" (`_klasoru_ac`)."""
+    # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
+    from pemf_backend.session import seans_alan_kaydi
+
+    return _klasoru_ac(
+        request, seans_alan_kaydi.pemf_vet_dizini, lambda yol: ceviri.t("gecmis.pemfVetKlasoru.acilamadi", yol=yol)
+    )
+
+
 @router.get("/{session_id}/coil_runs.csv")
 def export_coil_runs_csv(
     session_id: int,

@@ -97,6 +97,8 @@ SEANS_CSV_ALT = ("PEMF Vet", "Seans CSV")
 #: Y342 (sahip 27-11; istem 63 YS3 e): PDF / CSV "İndir" düğmeleri (geçmiş raporu, hasta raporu, seans / bobin CSV'si, AI PDF) de
 #: Masaüstü yerine AYNI kuralla `%USERPROFILE%/PEMF Vet/Raporlar` — Masaüstü OneDrive'a bağlıysa hasta raporu buluta gidiyordu.
 RAPORLAR_ALT = ("PEMF Vet", "Raporlar")
+#: DS-08 (K-d43): ikisinin üst klasörü — arayüzdeki tek "Klasörü aç" bunu açar.
+PEMF_VET_ALT = ("PEMF Vet",)
 _BULUT_DEGISKENLERI = ("OneDrive", "OneDriveConsumer", "OneDriveCommercial")
 
 
@@ -140,6 +142,11 @@ def seans_csv_dizini() -> tuple[Path, str]:
 def raporlar_dizini() -> tuple[Path, str]:
     """(dizin, gerekçe) — İndir düğmelerinin (PDF / CSV) yazdığı YEREL klasör: ``~/PEMF Vet/Raporlar`` (Y342; `_yerel_belge_dizini`)."""
     return _yerel_belge_dizini(RAPORLAR_ALT)
+
+
+def pemf_vet_dizini() -> tuple[Path, str]:
+    """(dizin, gerekçe) — Raporlar ile Seans CSV'nin ÜST klasörü: ``~/PEMF Vet`` (DS-08; `_yerel_belge_dizini`)."""
+    return _yerel_belge_dizini(PEMF_VET_ALT)
 
 
 def _guvenli_parca(metin: str, azami: int = 40) -> str:

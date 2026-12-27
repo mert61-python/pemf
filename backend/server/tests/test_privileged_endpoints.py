@@ -57,6 +57,7 @@ AYRICALIKLI = [
     ("/api/data/import", {"passphrase": "p", "blob_b64": "", "confirm": "REPLACE_ALL"}),
     ("/api/ai/log/delete", {"id": 1}),
     ("/api/ai/log/delete_all", {"confirm": "DELETE_ALL"}),
+    ("/api/ai/log/delete_bulk", {"ids": [1], "confirm": "DELETE_SELECTED"}),
     ("/api/operators/enroll", {"email": "a@x.com", "display_name": "A", "pin": "123456"}),
     # INC-E-20 (R243 E:G5-H · Y634): `/api/operators/remove` artık DAHA SIKI — yalnız cihazın kendi ekranı (eşleşmiş anahtar da 403);
     # kapısı `backend/server/tests/test_INCE20_operator_cikarma_YALNIZ_cihaz_ekranindan.py`.

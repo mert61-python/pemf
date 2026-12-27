@@ -776,6 +776,8 @@
       "json": "Folder not opened: the request must be JSON (Content-Type: application/json). Use the button in the app."
     },
     "hata": {
+      "aiKaydiSecilmedi": "No records were selected to delete.",
+      "aiTopluSilinemedi": "The selected records could not be deleted; none were removed. Try again in a moment.",
       "dbHazirDegil": "The history database is not ready",
       "diskKritik": "Free disk space is critical ({{bos}} MB < {{esik}} MB) — the medical record cannot be written; a new session cannot be started. Free up disk space.",
       "diskKritikOnek": "Free disk space is critical",
@@ -794,6 +796,9 @@
       "disaAktar": "Select an operator — to export the whole session history, first choose which veterinarian you are from the top bar.",
       "notDuzenle": "Select an operator — to edit the session note, first choose which veterinarian you are from the top bar.",
       "sensorKonumu": "Select an operator — to enter the sensor position, first choose which veterinarian you are from the top bar."
+    },
+    "pemfVetKlasoru": {
+      "acilamadi": "Could not open the PEMF Vet folder ({{yol}}) — open it manually in File Explorer."
     },
     "raporKlasoru": {
       "acilamadi": "Could not open the Reports folder ({{yol}}) — open it manually in File Explorer."

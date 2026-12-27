@@ -27,6 +27,7 @@ GOLDEN_ROUTES = {
     # 2026-08-08 KVKK silme hakki: AI gecmisini silmenin HICBIR yolu yoktu (kaldirma da silmiyor).
     ("/api/ai/log/delete", "POST"),
     ("/api/ai/log/delete_all", "POST"),
+    ("/api/ai/log/delete_bulk", "POST"),  # DS-08 (2.4.4): seçili kayıtlar tek istekle
     # 2026-08-08 cihaz tasima: kayitlar makinede kaliyor (bulut senkronu YOK) → sifreli dosya.
     ("/api/data/export", "POST"),
     ("/api/data/import", "POST"),
@@ -137,6 +138,7 @@ GOLDEN_ROUTES = {
         "/api/history/raporlar_klasoru/ac",
         "POST",
     ),  # Y342 (istem 63 YS3 e): İndir düğmelerinin Raporlar klasörünü cihazın kendi ekranından aç
+    ("/api/history/pemf_vet_klasoru/ac", "POST"),  # DS-08 (2.4.4): Raporlar + Seans CSV'nin üst klasörü
     ("/api/history/{session_id}", "DELETE"),
     ("/api/history/{session_id}", "GET"),
     ("/api/history/{session_id}/coil_runs.csv", "GET"),
@@ -327,4 +329,5 @@ def test_route_contract_unchanged():
     # → 162 (+1 SHP-4 cihaz Wi-Fi karekodu: gateway/hotspot-karekod GET — yalnız cihazın kendi ekranı), 2026-12-22 (R243 E:G4a)
     # → 158 (−4 SEC-1: auth/register · auth/login · auth/reset POST + auth/admin-code GET KALDIRILDI — çağıran yok), 2026-12-23 (R243 E:G4b)
     # → 159 (+1 INC-D-20 yara modeli modül açılınca ısıtma: ai/vision/scratch/isit POST), 2026-12-24 (R243 B:G5b-4a)
-    assert len(current) == len(beklenen) == 159 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 161 (+2 DS-08: ai/log/delete_bulk POST + history/pemf_vet_klasoru/ac POST), 2026-12-28 (2.4.4 d24/sunucu)
+    assert len(current) == len(beklenen) == 161 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

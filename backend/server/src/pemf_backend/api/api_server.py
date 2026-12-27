@@ -7232,6 +7232,14 @@ class AiLogDeletePayload(BaseModel):
     operator_email: str = ""
 
 
+class AiLogDeleteBulkPayload(BaseModel):
+    """DS-08 (K-d48): SEÇİLİ kayıtların silinmesi. `confirm` = "DELETE_SELECTED" (seans / hasta toplu silmesiyle aynı)."""
+
+    ids: list[int] = Field(default_factory=list, max_length=1000)
+    confirm: str = ""
+    operator_email: str = ""
+
+
 class AiLogDeleteAllPayload(BaseModel):
     """Toplu silme. `confirm` ZORUNLU (yanlış-tık/otomatik-istek koruması — hasta silmedeki kural).
 
@@ -7335,13 +7343,8 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
         raise HTTPException(status_code=500, detail=ceviri.t("ai.hata.raporOlusmadi"))
 
 
-@app.post("/api/ai/log/delete")
-async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
-    """Tek bir AI analiz kaydını sil (KVKK silme hakkı)."""
-    _enforce_privileged(request)
-    db = _get_treatment_db()
-    if db is None:
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
+def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: str) -> tuple:
+    """Tekil ve SEÇİLİ AI kaydı silmenin ORTAK kimlik kuralı → `(kimlik, beyan)`; kimlik yoksa izli 428 / 400."""
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
     from pemf_backend.security.silme_yetkisi import kimliksiz_detay
@@ -7354,15 +7357,15 @@ async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
     # (paylaşılan giriş e-postası, cihazdan çıkarılmış hekim, uydurma adres) kabul eder; jetonsuz istek o e-postanın
     # kayıtlarını siliyordu (ölçüldü). Kapı: backend/server/tests/test_ai_gecmisi_KAYITSIZ_beyan_SILEMEZ_B2_1_2.py
     _kayitli = kayitli_operator_var()
-    _ham_beyan = (payload.operator_email or "").strip()
+    _ham_beyan = (ham_beyan or "").strip()
     _beyan = "" if _kayitli else _ham_beyan
     kimlik = cozumlenmis_operator(request, _beyan)
     if not kimlik:
         _iz.kimlikli_yaz(
             request,
-            "ai_log.delete",
+            olay,
             beyan=_beyan,
-            scope=f"id={payload.id}",
+            scope=scope,
             item_count=0,
             outcome="reddedildi",
             detail={"kanitsiz_beyan": _ham_beyan[:200]} if (_kayitli and _ham_beyan) else None,
@@ -7370,6 +7373,19 @@ async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
         if _kayitli:
             raise HTTPException(status_code=428, detail=kimliksiz_detayi(kimliksiz_detay()))  # Y113
         raise HTTPException(status_code=400, detail=ceviri.t("gecmis.hata.silmeKapsamiKendi"))
+    return kimlik, _beyan
+
+
+@app.post("/api/ai/log/delete")
+async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
+    """Tek bir AI analiz kaydını sil (KVKK silme hakkı)."""
+    _enforce_privileged(request)
+    db = _get_treatment_db()
+    if db is None:
+        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
+    from pemf_backend.security import audit_log as _iz
+
+    kimlik, _beyan = _ai_silme_kimligi(request, payload.operator_email, "ai_log.delete", f"id={payload.id}")
     ok = await asyncio.to_thread(db.delete_ai_analysis, int(payload.id), kimlik)
 
     if not ok:
@@ -7388,6 +7404,46 @@ async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
     logging.getLogger(__name__).warning("KVKK: AI analiz kaydı silindi (id=%s).", payload.id)
     _iz.kimlikli_yaz(request, "ai_log.delete", beyan=_beyan, scope=f"id={payload.id}", item_count=1)
     return {"status": "success", "deleted": 1}
+
+
+@app.post("/api/ai/log/delete_bulk")
+async def delete_ai_log_bulk(payload: AiLogDeleteBulkPayload, request: Request):
+    """DS-08 (K-d48): SEÇİLİ AI kayıtlarını TEK işlemde sil. Arayüz seçim kadar ayrı istek gönderiyordu; bağlantı yarıda koparsa hangi
+    kaydın silindiği bilinmiyordu. Kimlik kuralı tekil silmeyle AYNI (`_ai_silme_kimligi`): yalnız kimliğin KENDİ kayıtları silinir;
+    silinmeyenler (yok ya da başkasının — ikisi ayrılmaz) `silinemeyen`de döner."""
+    _enforce_privileged(request)
+    if payload.confirm != "DELETE_SELECTED":
+        raise HTTPException(status_code=400, detail=ceviri.t("hasta.hata.topluSilmeOnaySecili"))
+    istenen = sorted(set(payload.ids))
+    if not istenen:
+        raise HTTPException(status_code=400, detail=ceviri.t("gecmis.hata.aiKaydiSecilmedi"))
+    db = _get_treatment_db()
+    if db is None:
+        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
+    from pemf_backend.security import audit_log as _iz
+
+    olay, scope = "ai_log.delete_bulk", f"{len(istenen)} kayit"
+    kimlik, _beyan = _ai_silme_kimligi(request, payload.operator_email, olay, scope)
+    try:
+        silinen = await asyncio.to_thread(db.delete_ai_analyses_bulk, istenen, kimlik)
+    except Exception:
+        logging.getLogger(__name__).exception("Seçili AI kayıtları silinemedi (%s) — hiçbiri silinmedi", scope)
+        _iz.kimlikli_yaz(request, olay, beyan=_beyan, scope=scope, item_count=0, outcome="hata")
+        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.aiTopluSilinemedi")) from None
+    kalan = sorted(set(istenen) - set(silinen))
+    _iz.kimlikli_yaz(
+        request,
+        olay,
+        beyan=_beyan,
+        scope=scope,
+        item_count=len(silinen),
+        outcome="ok" if silinen else "reddedildi",
+        detail={"silinemeyen": len(kalan)} if kalan else None,
+    )
+    if not silinen:
+        raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.kayitYokYetkisiz"))
+    logging.getLogger(__name__).warning("KVKK: %d AI analiz kaydı silindi (seçili).", len(silinen))
+    return {"status": "success", "istenen": len(istenen), "silinen": sorted(silinen), "silinemeyen": kalan}
 
 
 @app.post("/api/ai/log/delete_all")

@@ -1146,6 +1146,9 @@ def _masaustunu_koru(tmp_path):
         raporlar.mkdir(parents=True, exist_ok=True)
         mp.setattr(_sak, "_orijinal_raporlar_dizini", getattr(_sak, "raporlar_dizini", None), raising=False)
         mp.setattr(_sak, "raporlar_dizini", lambda: (raporlar, "test izolasyonu"), raising=False)
+        # DS-08: ikisinin üst klasörü (`~/PEMF Vet`) — çözücü dizini OLUŞTURUR, gerçek evde oluşturulmaz.
+        mp.setattr(_sak, "_orijinal_pemf_vet_dizini", getattr(_sak, "pemf_vet_dizini", None), raising=False)
+        mp.setattr(_sak, "pemf_vet_dizini", lambda: (raporlar, "test izolasyonu"), raising=False)
     except Exception:
         pass
 

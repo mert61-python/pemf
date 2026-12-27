@@ -776,6 +776,8 @@
       "json": "Klasör açılamadı: istek JSON olmalı (Content-Type: application/json). Uygulamadaki düğmeyi kullanın."
     },
     "hata": {
+      "aiKaydiSecilmedi": "Silinecek kayıt seçilmedi.",
+      "aiTopluSilinemedi": "Seçilen kayıtlar silinemedi; hiçbiri silinmedi. Biraz sonra yeniden deneyin.",
       "dbHazirDegil": "Geçmiş veritabanı hazır değil",
       "diskKritik": "Disk boş alanı kritik ({{bos}} MB < {{esik}} MB) — tıbbi kayıt yazılamaz; yeni seans başlatılamaz. Disk alanı açın.",
       "diskKritikOnek": "Disk boş alanı kritik",
@@ -794,6 +796,9 @@
       "disaAktar": "Operatör seçin — tüm seans geçmişini dışa aktarmak için önce üst bardan hangi hekim olduğunuzu seçin.",
       "notDuzenle": "Operatör seçin — seans notunu düzenlemek için önce üst bardan hangi hekim olduğunuzu seçin.",
       "sensorKonumu": "Operatör seçin — sensör konumunu girmek için önce üst bardan hangi hekim olduğunuzu seçin."
+    },
+    "pemfVetKlasoru": {
+      "acilamadi": "PEMF Vet klasörü açılamadı ({{yol}}) — klasörü dosya gezgininde elle açın."
     },
     "raporKlasoru": {
       "acilamadi": "Raporlar klasörü açılamadı ({{yol}}) — klasörü dosya gezgininde elle açın."

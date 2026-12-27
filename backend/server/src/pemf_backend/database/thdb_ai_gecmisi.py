@@ -197,6 +197,30 @@ class AiGecmisiKarisimi:
             return False
         return silindi
 
+    def delete_ai_analyses_bulk(self, analysis_ids, operator_email: str) -> list:
+        """DS-08 (K-d48): seçili AI kayıtlarını TEK işlemde siler → silinen kimlikler. Yalnız `operator_email`in KENDİ kayıtları (tekil
+        silmeyle aynı kural: sahipsiz ve başkasının kaydı kalır; kimlik boşsa hiçbir şey silinmez). Hata olursa HİÇBİRİ silinmez ve
+        istisna çağırana gider — yarım silme "başarılı" görünemez."""
+        sahip = (operator_email or "").strip().lower()
+        if not sahip:
+            return []
+        silinen = []
+        with self._get_connection() as conn:
+            try:
+                for kimlik in analysis_ids:
+                    imlec = conn.execute(
+                        "DELETE FROM ai_analyses WHERE id = ? AND LOWER(operator_email) = ?", (int(kimlik), sahip)
+                    )
+                    if imlec.rowcount > 0:
+                        silinen.append(int(kimlik))
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            if silinen:
+                self._silme_sonrasi_denetim_noktasi(conn, "AI kaydi silme")
+        return silinen
+
     def _silme_sonrasi_denetim_noktasi(self, conn, ne: str) -> bool:
         """D2.29 (B-3.91 · Y13): tekil silmeden sonra WAL denetim noktası (TRUNCATE). `secure_delete` silinen içeriği yeni sayfa
         sürümünde sıfırlar ama WAL kipinde ESKİ sayfa denetim noktasına kadar ana dosyada, eklemenin çerçevesi de WAL dosyasında
