@@ -33,7 +33,6 @@ ETIKETLI = re.compile(r"# pragma: no cover — (?P<etiket>[A-Z]+): (?P<neden>\S.
 #:     (Y240 IA.4 sonrası `_publish_device_registry` her Exception'ı yakalar) · :364 `_decrypt_field` çözülemeyeni '[okunamayan kayıt]'
 #:   secrets_manager :430 Linux / macOS makine deposu (Windows'ta `os.name` sahtesi gerçek `C:\var\lib\pemf` yazar; :428-429 Windows
 #:     kolu test EDİLİR) · hybrid_recommender :735 `__main__` tanıtım girdisi protokol tablosuyla sözcük paylaşmaz (benzer listesi boş)
-#:   production_config_manager :34 göreli içe aktarma yedeği · :47 `pemf_gui` kök sys.path'te değilse — yalnız doğrudan betik koşumu
 #:   patient_database :1198 (KP-3) arama belirteci boş — boş terim yukarıda döner, `arama_katla` aynı kırpmayı yapar
 #:   kamera_kimligi :45 (KP-4 B3; KD-2) `_msmf_kameralar` (66 satır) gerçek Media Foundation aygıt sorgusu (ctypes COM) — sarmalayıcı
 #:     `msmf_kameralar` (Windows dışı / hata → []) test EDİLİR; aygıt listesinin kendisi yalnız tezgâhta gerçek kamerayla
@@ -47,7 +46,6 @@ BEKLENEN = {
     "backend/server/src/pemf_backend/reports/kurtarma_belgesi.py": [
         ("PLATFORM", 2)
     ],  # DK GY-B1 (istem 61 5b): çıkarılabilir sürücü listesi
-    "backend/server/src/pemf_backend/common/production_config_manager.py": [("ULASILAMAZ", 3), ("ULASILAMAZ", 5)],
     "backend/server/src/pemf_backend/security/secrets_manager.py": [("PLATFORM", 8)],
 }
 

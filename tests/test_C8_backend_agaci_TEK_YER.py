@@ -125,7 +125,7 @@ def test_KRITIK_giris_dosyasi_BETIK_olarak_kosunca_paket_klasoru_YOLDA_KALMAZ(tm
 
 
 def test_KRITIK_TR_tabani_cevirisi_HER_eski_sunucu_dosyasini_VAR_OLAN_tek_dosyaya_goturur():
-    ciftler = [(e, y) for e, y in ortak.TASINAN_ONEKLER if e.startswith("apps/backend/")]
+    ciftler = [(e, y) for e, y in ortak.TASINAN_ONEKLER if y.startswith("backend/server/src/pemf_backend/")]
     izlenen = set(_izlenen("backend/server/src"))
     assert len(ciftler) > 60
     assert not [c for c in ciftler if c[1] not in izlenen]
