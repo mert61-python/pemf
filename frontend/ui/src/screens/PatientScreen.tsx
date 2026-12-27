@@ -103,7 +103,7 @@ export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmi
 export function PatientScreen() {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak } = useAppNav();
+  const { navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, yeniKayitIste, yeniKayitIstegiOku } = useAppNav();
   // INC-D-65 (Y701): SİLİNEN hayvan seçili kalmaz — kalsaydı sonraki analiz / seans silinmiş kimliğe yazılırdı. Karar silme BİTTİĞİNDEKİ
   // seçime bakar (istek sürerken başka hasta seçildiyse o kalır); anahtar listeninkiyle aynı (kimlik, kimliksiz eski kayıtta ad).
   // INC-A-71 (4): seçim bağlamda düşer — istek sürerken tanıtım açıldıysa bu ekran çoktan sökülmüştür, gerçek seçim yine düşmeli.
@@ -127,7 +127,8 @@ export function PatientScreen() {
   // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("operatörünüzü seçin" DEMEZ).
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   const [patients, setPatients] = useState<Patient[]>([]);
-  const [isAdding, setIsAdding] = useState(false);
+  const [isAdding, setIsAdding] = useState(() => yeniKayitIstegiOku?.() ?? false); // BG24: "+ Hasta ekle" ile gelindiyse form açık
+  useEffect(() => { yeniKayitIste?.(false); }, [yeniKayitIste]);
   useAcikForm(isAdding); // INC-A-71 (1): form açıkken tanıtım önce sorar
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");

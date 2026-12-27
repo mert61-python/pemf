@@ -110,6 +110,9 @@ interface AppNavValue {
   gecmisSekmesiIste?: (sekme: GecmisSekmesi | null) => void;
   /** INC-A-40 X-2: bekleyen açılış sekmesi isteği (yalnız OKUR; Geçmiş açılınca `gecmisSekmesiIste(null)` ile temizler). */
   gecmisIstegiOku?: () => GecmisSekmesi | null;
+  /** BG24: kayıt sayfası YENİ KAYIT formu açık gelsin — TEK KULLANIMLIK (sayfa açılınca okur ve `false` ile temizler). `useYeniKayitAc`. */
+  yeniKayitIste?: (acik: boolean) => void;
+  yeniKayitIstegiOku?: () => boolean;
 }
 
 /** Bir "dünyanın" (gerçek kullanım ya da TEK bir tanıtım) seçimleri — INC-A-60. */
@@ -198,6 +201,9 @@ export function AppNavProvider({
     gecmisIstegi.current[dunyaNo()] = sekme;
   }, []);
   const gecmisIstegiOku = useCallback(() => gecmisIstegi.current[dunyaNo()] ?? null, []);
+  const yeniKayitIstegi = useRef<Record<number, boolean>>({}); // BG24: aynı "dünya" ayrımı (tanıtımdaki istek gerçeğe taşınmaz)
+  const yeniKayitIste = useCallback((acik: boolean) => { yeniKayitIstegi.current[dunyaNo()] = acik; }, []);
+  const yeniKayitIstegiOku = useCallback(() => yeniKayitIstegi.current[dunyaNo()] ?? false, []);
   // ⚠️ O-A3.6 (2-B incelemesi): seçili hasta KİMLİĞE bağlıdır. Operatör değişince ya da kilitlenince (kimlik düşer) seçim
   // DÜŞER — eskiden kalıyordu: "Kilitle"den sonra önceki hekimin seçtiği hastaya kimliksiz (sahipsiz) analiz/seans
   // başlatılabiliyordu. Kimlik aynı kaldıkça seçim korunur (Kural 2: kimlik oturum e-postası, değişmez). Sağlayıcı yoksa
@@ -214,8 +220,8 @@ export function AppNavProvider({
   // DÜŞÜK fix: value'yu memoize et → her render'da yeni obje üretip tüm useAppNav tüketicilerini
   // gereksiz yere render etme (setSelectedPatient stabil setter, navigateTo stabil prop).
   const value = useMemo(
-    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku }),
-    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku],
+    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, yeniKayitIste, yeniKayitIstegiOku }),
+    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, yeniKayitIste, yeniKayitIstegiOku],
   );
   return (
     <AppNavContext.Provider value={value}>

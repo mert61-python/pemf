@@ -11,6 +11,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { useTranslation } from "react-i18next";
 
 import { useAppNav } from "@/context/AppNavContext";
+import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { apiGet } from "@/services/apiClient";
@@ -28,7 +29,8 @@ export const HIZLI_SECIM_SAYFASI = 30;
 
 export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
-  const { setSelectedPatient, navigateTo } = useAppNav();
+  const { setSelectedPatient } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc();
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   const op = useOperatorOptional();
@@ -85,7 +87,7 @@ export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
           );
         })
       )}
-      <TouchableOpacity style={styles.ekle} onPress={() => { onKapat(); navigateTo("patients"); }} accessibilityRole="button"
+      <TouchableOpacity style={styles.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} accessibilityRole="button"
         testID="kontrol-hasta-hizli-ekle">
         <Text style={styles.ekleYazi}>{S.ekle}</Text>
       </TouchableOpacity>

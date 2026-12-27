@@ -44,7 +44,7 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/context/OperatorContext", () => ({
   useOperatorOptional: () => ({ operatorEmail: "hekim@klinik.test", operators: [], kimlikDbOkunamiyor: false }),
 }));
-let mockNav: { navigateTo: jest.Mock; setSelectedPatient: jest.Mock; kontrolHafizasi: { current: Record<string, unknown> } };
+let mockNav: { navigateTo: jest.Mock; yeniKayitIste: jest.Mock; setSelectedPatient: jest.Mock; kontrolHafizasi: { current: Record<string, unknown> } };
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
 }));
@@ -88,7 +88,7 @@ beforeEach(() => {
   mockSnap = anlik();
   mockWs = true;
   mockMod = "veterinarian";
-  mockNav = { navigateTo: jest.fn(), setSelectedPatient: jest.fn(), kontrolHafizasi: { current: {} } };
+  mockNav = { navigateTo: jest.fn(), yeniKayitIste: jest.fn(), setSelectedPatient: jest.fn(), kontrolHafizasi: { current: {} } };
   yanitlar = { "/patients": { status: "success", data: HASTALAR }, "/history/": SEANSLAR, "/ai/log": { status: "success", data: ANALIZLER } };
   ertele = new Set();
   mockGet.mockReset();
@@ -128,9 +128,11 @@ describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => 
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
     fireEvent.press(u.getByTestId("ana-son-hastalar-tumu"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+    expect(mockNav.yeniKayitIste).not.toHaveBeenCalled(); // "Tümü" yalnız listeye
     mockNav.navigateTo.mockClear();
     fireEvent.press(u.getByTestId("ana-hasta-ekle"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true]]); // BG24: form açık gelir
   });
 
   it("veteriner yalnız hasta listesini ister (geçmiş / analiz istenmez)", async () => {
@@ -196,6 +198,7 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(u.queryByTestId("ana-son-hastalar")).toBeNull();
     fireEvent.press(u.getByTestId("ana-karsilama-ekle"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true]]); // BG24
     fireEvent.press(u.getByTestId("ana-karsilama-baslat"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
     expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull();
@@ -215,6 +218,7 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
     fireEvent.press(u.getByTestId("ana-karsilama-ekle"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true]]); // BG24
   });
 });
 

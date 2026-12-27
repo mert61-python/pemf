@@ -25,6 +25,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { apiGet } from "@/services/apiClient";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { IconButton } from "@/components/ui/IconButton";
@@ -63,7 +64,8 @@ function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): 
 
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
-  const { setSelectedPatient, navigateTo, selectedPatient } = useAppNav();
+  const { setSelectedPatient, selectedPatient } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc();
   const { isExpert, isResearcher } = useUserMode();
   const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
@@ -95,7 +97,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
 
   /** SAHİP KARARI 2026-08-08: "Hasta Ekle" satır-içi form AÇMAZ → Hastalar sekmesine götürür.
    *  Hasta yönetimi tek yerde toplanır ve orada sahip/yaş/kilo gibi alanlar da doldurulabilir. */
-  const hastalaraGit = () => { onKapat(); navigateTo("patients"); };
+  const hastalaraGit = () => { onKapat(); yeniKayitAc(); };
 
   // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek" kaydı
   // "ipek" ile aranınca "Eşleşme yok." veriyordu. (Arama BOŞKEN tam liste gösterilip seçtirildiği
@@ -170,7 +172,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   secimIcerikte?: boolean;
 }) {
   const { t } = useTranslation();
-  const { selectedPatient, navigateTo, setSelectedPatient } = useAppNav();
+  const { selectedPatient, setSelectedPatient } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc();
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI
@@ -182,6 +185,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   const seciliAd = selectedPatient?.name;
   // UX-071 (ev sahibi kolu): liste OKUNDU ve HAM liste BOŞ → ilk kurulum karşılaması ("size ait yok" / "okunamadı" ilk kurulum DEĞİL).
   const [ilkKurulum, setIlkKurulum] = useState(false);
+  // BG48: liste OKUNDU ve kapsamda hiç hayvan yok → seçilecek bir şey yok; parlak düğme "Hayvan Ekle" olur, "seçin" düğmesi çizilmez.
+  const [secilecekYok, setSecilecekYok] = useState(false);
   // INC-A-56 (3) (R4a16-VG-3 · GEÇ GELEN VERİ): okuma başarısızsa (zaman aşımı / kopma / 503) bağlantı gelince YENİDEN okunur.
   const { wsConnected } = useLiveData();
   useEffect(() => {
@@ -192,6 +197,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
       setIlkKurulum(Array.isArray(r?.data) && r.data.length === 0);
       const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
       const benim = (r?.data ?? []).filter((h) => inScope(h, kapsam, benimEposta));
+      setSecilecekYok(Array.isArray(r?.data) && benim.length === 0);
       // INC-A-56 (1): kendiliğinden seçim İŞARETLİ — yalnız ev sahibi profilinde geçerli (AppNav başka profilde yok sayar).
       if (benim.length === 1) setSelectedPatient({ ...secilenHasta(benim[0]), kendiliginden: "pet_owner" });
     });
@@ -199,15 +205,16 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient, wsConnected]);
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
   const [acik, setAcik] = useState(false);
-  const hastalaraGit = () => { setAcik(false); navigateTo("patients"); };
+  const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
   const secici = <OrnekSecici onKapat={() => setAcik(false)} />;
 
   if (!selectedPatient?.name) {
+    const yalnizEkle = evSahibi && !!benimEposta && secilecekYok; // Y103: kimlik düşünce eski düzene döner
     const kart = (
         <Card style={styles.gate}>
           <View style={styles.gateHead}>
             <PawPrint color={colors.primary} size={rs(20)} />
-            <Text style={styles.gateTitle}>{S.secKisa}</Text>
+            <Text style={styles.gateTitle}>{yalnizEkle ? S.ekle : S.secKisa}</Text>
           </View>
           {evSahibi && benimEposta && ilkKurulum ? (
             <View style={styles.karsilama} testID="kapi-karsilama">
@@ -221,15 +228,17 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
           )}
           {acik ? secici : (
             <View style={styles.satir}>
-              <TouchableOpacity style={styles.primaryBtn} onPress={() => setAcik(true)}
-                accessibilityRole="button" accessibilityLabel={S.secKisa}>
-                <Search color="#04121F" size={rs(15)} />
-                <Text style={styles.primaryText}>{S.secKisa}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
+              {yalnizEkle ? null : (
+                <TouchableOpacity style={styles.primaryBtn} onPress={() => setAcik(true)}
+                  accessibilityRole="button" accessibilityLabel={S.secKisa}>
+                  <Search color="#04121F" size={rs(15)} />
+                  <Text style={styles.primaryText}>{S.secKisa}</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity testID="kapi-ekle" style={yalnizEkle ? styles.primaryBtn : styles.ghostBtn} onPress={hastalaraGit}
                 accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
-                <Plus color={colors.primary} size={rs(14)} />
-                <Text style={[styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
+                <Plus color={yalnizEkle ? "#04121F" : colors.primary} size={rs(14)} />
+                <Text style={yalnizEkle ? styles.primaryText : [styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
               </TouchableOpacity>
             </View>
           )}

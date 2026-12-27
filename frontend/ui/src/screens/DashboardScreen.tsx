@@ -31,6 +31,7 @@ import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { useUserMode } from "@/context/UserModeContext";
 import { etkinBicimYereli } from "@/i18n/dil";
 import { useAppNav } from "@/context/AppNavContext";
+import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import type { GecmisSekmesi } from "@/config/access";
 import { useResponsive } from "@/hooks/useResponsive";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
@@ -174,6 +175,7 @@ export function DashboardScreen() {
   // INC-A-56 (3) MET-3: teyitsiz ACİL DURDUR'da da boşta DEĞİL (bobinler çalışıyor OLABİLİR — backend teyitten bağımsız running:false yayınlar).
   const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true && !estopTeyitsiz;
   const { navigateTo, setSelectedPatient, kontrolHafizasi, gecmisSekmesiIste } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc();
   // INC-A-40 X-2: "Tümü" Geçmiş'in DOĞRU sekmesini açar (analizler → yapay zekâ / Analizler; deneyler → Seanslar).
   const gecmiseGit = (sekme: GecmisSekmesi) => {
     gecmisSekmesiIste?.(sekme);
@@ -350,19 +352,19 @@ export function DashboardScreen() {
             />
             {arastirmaProfili ? (
               ilkKurulumMu(hamDeneyler) ? (
-                <KarsilamaKarti arastirma onEkle={() => navigateTo("patients")} onBaslat={deneyAc} />
+                <KarsilamaKarti arastirma onEkle={yeniKayitAc} onBaslat={deneyAc} />
               ) : (
                 <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("seanslar")} />
               )
             ) : ilkKurulumMu(hamHastalar) ? (
-              <KarsilamaKarti arastirma={false} onEkle={() => navigateTo("patients")} onBaslat={() => seansAc()} />
+              <KarsilamaKarti arastirma={false} onEkle={yeniKayitAc} onBaslat={() => seansAc()} />
             ) : (
               <SonHastalarKarti
                 durum={hastalar}
                 kimlikIstemi={kartKimlikIstemi}
                 onSeans={seansAc}
                 onTumu={() => navigateTo("patients")}
-                onEkle={() => navigateTo("patients")}
+                onEkle={yeniKayitAc}
               />
             )}
           </View>
