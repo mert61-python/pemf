@@ -19,6 +19,7 @@ import { colors, spacing, typography, rf, rs, layoutMax, radius, touch, YAPISKAN
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
+import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { espEtkinMi, gorunurBobinler } from "@/services/bobinGorunurlugu";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/yogunlukGosterimi";
@@ -73,7 +74,7 @@ export function DashboardScreen() {
   const arastirmaProfili = userMode === "researcher"; // UX-042: araştırmanın Ana Ekranı deney · örnek · analiz
   const {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
-    durdurmaTeyitsiz, dbSessionId,
+    durdurmaTeyitsiz, dbSessionId, seansNesli,
   } = useSessionControl();
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
@@ -83,12 +84,9 @@ export function DashboardScreen() {
   // Y212 · S-D67.11 (Kontrol ile AYNI kural): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te YOK → VAR geçişi) benimsenir
   // — geç gelen veri: kart, seans sonradan gelince de çizilir. Açılıştaki seans kancanın `/session/active` okumasından gelir.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
-  const wsSeansVardiRef = useRef(wsSeans !== null);
-  useEffect(() => {
-    const gecis = wsSeans !== null && !wsSeansVardiRef.current;
-    wsSeansVardiRef.current = wsSeans !== null;
-    if (gecis && wsSeans && !seansAktif && !loading && !stopping) benimse(wsSeans);
-  }, [wsSeans, seansAktif, loading, stopping, benimse]);
+  useSeansBenimseme({
+    wsSeans, hastaAdi: snapshot.patient?.name || "", isActive: seansAktif, seansNesli, mesgul: loading || stopping, benimse,
+  });
   // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
   const kancaSeansi = seansAktif && treatment ? treatment : null;
   // INC-A-31 (R4a5-VG-1): kanca YEREL durumla sürer (eşleşmesi kaldırılan telefonda /session/active 401 → `if (!sess) return`, sayaç
@@ -192,6 +190,8 @@ export function DashboardScreen() {
     treatment,
     patientName: snapshot.patient?.name || "",
     dbSessionId: dbSessionId ?? null,
+    seansNesli,
+    durduruluyor: sessionStopping,
     durdurmaTeyitsiz,
     mandalAktif: snapshot.estopMandali?.aktif === true,
     acikNot,

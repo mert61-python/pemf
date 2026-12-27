@@ -71,6 +71,8 @@ export interface SessionControlResult {
   /** ⚠️ D1.66 (B-1.2): son seansın DB satır kimliği — seans BİTİNCE de korunur (gözlem notu bitişten SONRA yazılır).
    *  Not `/api/session/notes`'a bununla gider; sunucu YALNIZ o satıra yazar. Bilinmiyorsa null (eski sunucu). */
   dbSessionId: number | null;
+  /** DA-01: ekranın izlediği seans her değiştiğinde (başlatma · benimseme) artar — `isActive` hiç düşmese de "yeni seans" ayırt edilir. */
+  seansNesli: number;
   /** Y212 · S-D67.11: başka istemcide / AI Pro'da başlatılan seansı WS `activeTreatment`ten benimser (yeni ağ trafiği yok; mutabakat
    *  döngüsü `isActive` ile kurulur, backend seansı bitirince kartı kapatır). Durdur / ACİL DURDUR yolları AYNI. */
   benimse: (ws: ActiveTreatment) => void;
@@ -113,6 +115,12 @@ export function useSessionControl(): SessionControlResult {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [remainingSec, setRemainingSec] = useState(0);
   const [dbSessionId, setDbSessionId] = useState<number | null>(null);
+  const [seansNesli, setSeansNesli] = useState(0);
+  const seansNesliRef = useRef(0); // aynı sayının SENKRON ikizi (uçuştaki açılış okuması için)
+  const yeniSeans = useCallback(() => {
+    seansNesliRef.current += 1;
+    setSeansNesli(seansNesliRef.current);
+  }, []);
   // ⚠️ D1.82 · Y47: başlatma ve durdurma yükü AYRI. Eskiden tek `loading` vardı ve Kontrol ekranının ana Durdur'u ile
   // seans kartının Durdur'u `disabled={loading}`du → `/session/start` askıdayken (≤ 8 sn) durdurma basılamıyordu.
   const [starting, setStarting] = useState(false);
@@ -192,7 +200,8 @@ export function useSessionControl(): SessionControlResult {
     // setState + dakikalarca yaşayan yetim sayaç. cancelled bayrağı bunu önler.
     let cancelled = false;
     apiGet<SessionActiveResponse>("/session/active", {}, { silent: true }).then((sess) => {
-      if (cancelled) return;
+      // DA-01: okuma uçuştayken seans benimsendi / başlatıldı → yanıt ÖNCEKİ seansı anlatabilir; no 2 sn'lik mutabakattan öğrenilir.
+      if (cancelled || seansNesliRef.current !== 0) return;
       if (sess?.is_active) {
         setIsActive(true);
         if (typeof sess.db_session_id === "number") setDbSessionId(sess.db_session_id); // D1.66
@@ -225,13 +234,15 @@ export function useSessionControl(): SessionControlResult {
     const elapsed = Math.max(0, Number(ws.elapsedSec) || 0);
     durdurmaTeyitsizRef.current = false; // INC-G1-2: benimsenen yeni seans
     setDbSessionId(null); // INC-B-46 (2): önceki seansın kimliği taşınmaz — bununki mutabakattan öğrenilir (WS taşımaz)
+    yeniSeans();
     setIsActive(true);
     setTreatment({ ...ws, isActive: true });
     startTimer(totalSec, elapsed);
-  }, [startTimer]);
+  }, [startTimer, yeniSeans]);
 
   // Backend ile periyodik mutabakat: timer drift'ini (arka plan/yeniden bağlanma) düzeltir
   // ve seans backend'de bittiyse (süre dolması / başka istemci durdurması) UI'ı kapatır.
+  // DA-01: her yeni seansta yeniden kurulur (`seansNesli`) — `startTimer` aralığı temizler; önceki seans için uçuşta olan yanıt da düşer.
   useEffect(() => {
     if (!isActive) return;
     let cancelled = false;
@@ -273,7 +284,7 @@ export function useSessionControl(): SessionControlResult {
         reconcileRef.current = null;
       }
     };
-  }, [isActive, stopTimer]);
+  }, [isActive, seansNesli, stopTimer]);
 
   const stopSession = useCallback(async (): Promise<boolean> => {
     // D1.82: başlatma uçuştaysa geç gelen yanıttan sonra STOP yeniden gönderilsin (aşağıda startSession).
@@ -400,6 +411,7 @@ export function useSessionControl(): SessionControlResult {
         const _db = (result?.session as { db_session_id?: unknown } | undefined)?.db_session_id;
         setDbSessionId(typeof _db === "number" ? _db : null);
         const totalSec = params.durationMinutes * 60;
+        yeniSeans();
         setIsActive(true);
         setTreatment({
           mode: params.mode,
@@ -423,7 +435,7 @@ export function useSessionControl(): SessionControlResult {
       startUcustaRef.current = false;
       setStarting(false);
     }
-  }, [startTimer, setErrorBoth, stopSession, t]);
+  }, [startTimer, yeniSeans, setErrorBoth, stopSession, t]);
 
   const emergencyStop = useCallback(async (): Promise<void> => {
     // GERİ BİLDİRİM (#17): en kötü durumda bridge 5sn + iki yedek istek 8+8sn = ~21sn sürebilir.
@@ -470,6 +482,7 @@ export function useSessionControl(): SessionControlResult {
     stopSession,
     emergencyStop,
     dbSessionId,
+    seansNesli,
     benimse,
   };
 }

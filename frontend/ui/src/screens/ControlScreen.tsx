@@ -17,11 +17,12 @@ import {
 import { colors, spacing, typography, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { emitToast } from "@/services/toastBridge";
 import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
-import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
+import type { ActiveTreatment, BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
+import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { useResponsive } from "@/hooks/useResponsive";
-import { baskaSeansMi, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
+import { baskaSeansMi, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -126,18 +127,22 @@ export function ControlScreen() {
     // satırının hemen ardından bu render'ın closure'ında HENÜZ güncel değildi → uyarı kutusu
     // bir ÖNCEKİ hatayı (ilk denemede de null) gösteriyordu.
     loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
-    dbSessionId, benimse,
+    dbSessionId, seansNesli, benimse,
   } = useSessionControl();
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
   // boştayken BENİMSENİR. Açılıştaki durum `/session/active`ten gelir (geçiş sayılmaz); yerel başlatma / durdurma / ACİL DURDUR
-  // sürerken benimsenmez (geç gelen tik durdurulan seansı geri getirmesin). Durdur / ACİL DURDUR yolları AYNI.
-  const wsSeansVardiRef = useRef(wsSeans !== null);
-  useEffect(() => {
-    const gecis = wsSeans !== null && !wsSeansVardiRef.current;
-    wsSeansVardiRef.current = wsSeans !== null;
-    if (gecis && wsSeans && !isActive && !loading && !stopping) benimse(wsSeans);
-  }, [wsSeans, isActive, loading, stopping, benimse]);
+  // sürerken benimsenmez (geç gelen tik durdurulan seansı geri getirmesin). Durdur / ACİL DURDUR yolları AYNI. Kural Ana Ekran'la ORTAK.
+  // INC-B-38 (1): `baslatilanAd` = bu ekrandan başlatılan seansın hayvanı (canlı durum gelene dek seansın adı budur, aşağıda).
+  const [baslatilanAd, setBaslatilanAd] = useState("");
+  const canliHastaAdi = snapshot.patient?.name || "";
+  const seansiBenimse = useCallback((ws: ActiveTreatment) => {
+    setBaslatilanAd(""); // DA-01: izlenen başka seanstır — bu ekrandan başlatılanın adı ona taşınmaz
+    benimse(ws);
+  }, [benimse]);
+  useSeansBenimseme({
+    wsSeans, hastaAdi: canliHastaAdi, baslatilanAd, isActive, seansNesli, mesgul: loading || stopping, benimse: seansiBenimse,
+  });
 
   // AP-B1 (S-AP.1): son sekme Kontrol belleğinden — AI Pro seansı sürerken Sensörler'e gidip dönen kullanıcı AI Pro sekmesine döner
   // (eskiden ekran sökülüp "Manuel" ile açılıyordu). Bellek yoksa (sağlayıcısız çizim) eskisi gibi "Manuel".
@@ -232,8 +237,6 @@ export function ControlScreen() {
   // INC-B-38 (1): seans SÜRERKEN ad SEANSIN hastasıdır (canlı durum; Ana Ekran'ın INC-A-40 kuralı) — son SEÇİLEN hasta başka hayvan olabilir
   // (benimsenen seans, seans ortasında seçim). Canlı durum gelene dek yalnız BU ekrandan başlatılan seansın adı bilinir; o da yoksa ad
   // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
-  const [baslatilanAd, setBaslatilanAd] = useState("");
-  const canliHastaAdi = snapshot.patient?.name || "";
   const seansHastaAdi = canliHastaAdi || baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
@@ -853,10 +856,12 @@ export function ControlScreen() {
   // ObservationNotesModal'da). Sayaç ref'te: aynı seansın treatment tick'leri anahtarı DEĞİŞTİRMEZ.
   const seansSayacRef = useRef(0);
   const sayacOncekiAktifRef = useRef(false);
+  const nesilRef = useRef(seansNesli);
   /** INC-B-46 (2) · INC-B-48 (2): arada boşluk GÖRÜLMEDEN geçilen seansların hayvan adları — kural Ana Ekran'la ortak (`seansAdiIlerlet`). */
   const seansAdlariRef = useRef(SEANS_ADI_YOK);
   useEffect(() => {
-    if (isActive && !sayacOncekiAktifRef.current) {
+    // DA-01: `isActive` hiç düşmeden BAŞKA seans benimsendi (nesil değişti) → o da yeni seans kenarıdır.
+    if (isActive && (!sayacOncekiAktifRef.current || nesilRef.current !== seansNesli)) {
       seansSayacRef.current += 1;
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
       seansAdlariRef.current = SEANS_ADI_YOK;
@@ -865,12 +870,14 @@ export function ControlScreen() {
       setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
     }
     sayacOncekiAktifRef.current = isActive;
+    nesilRef.current = seansNesli;
     if (isActive && treatment) {
       const onceki = lastSessionRef.current?.obsKey === seansSayacRef.current ? lastSessionRef.current : null;
       // INC-B-46 (2): `isActive` hiç düşmeden (arka plan / iki mutabakat arası) BAŞKA seansa geçildi → bu ekrandan başlatılanın adı da taşınmaz.
       const baskaSeans = baskaSeansMi(onceki, dbSessionId);
       if (baskaSeans) setBaslatilanAd("");
-      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId });
+      const simdi = durdurulanSeans(onceki, { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId }, sessionStopping);
+      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, simdi);
       seansAdlariRef.current = ad.adlar;
       lastSessionRef.current = {
         obsKey: seansSayacRef.current,
@@ -881,10 +888,10 @@ export function ControlScreen() {
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
         durationMinutes: Math.round((treatment.durationSec ?? 0) / 60),
-        dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
+        dbSessionId: simdi.dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
       };
     }
-  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, acikNot]);
+  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, seansNesli, sessionStopping, acikNot]);
 
   useEffect(() => {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
