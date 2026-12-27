@@ -77,6 +77,7 @@
   "test_C6_frontend_agaci_TEK_YER.py": "ci",
   "test_C7_testkit_kok_ve_yalitim.py": "ci",
   "test_C8_backend_agaci_TEK_YER.py": "ci",
+  "test_C9_ai_ad_alani_TEK_YER.py": "ci",
   "test_CH2_profil_BULUTA_S_SG8.py": "server",
   "test_CH3_NULL_ozet_ve_ice_aktarma_sonrasi_BEKLIYOR_SGI_1_2.py": "server",
   "test_CH3_disa_aktarim_ESKI_surumden_gecince_CIFT_bolunmez_SGI_1_1.py": "server",
