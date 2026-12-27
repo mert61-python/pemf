@@ -214,6 +214,7 @@
       "histopatoloji": "Histopatoloji analiz hatası",
       "kayitDbAcilamadi": "Kayıt veritabanı açılamadı.",
       "kayitDbKullanilamiyor": "Kayıt veritabanı kullanılamıyor.",
+      "kayitOkunamadi": "Analiz kaydı okunamadı; kayıt silinmedi, veritabanı şu an yanıt vermiyor. Birkaç saniye sonra yeniden deneyin. Sürerse uygulamayı yeniden başlatın.",
       "kediOrgan": "Kedi organ analiz hatası",
       "landmark": "Landmark model hatası",
       "logOkunamadi": "Log okunamadı",

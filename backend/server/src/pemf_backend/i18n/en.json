@@ -214,6 +214,7 @@
       "histopatoloji": "Histopathology analysis error",
       "kayitDbAcilamadi": "The record database could not be opened.",
       "kayitDbKullanilamiyor": "The record database is unavailable.",
+      "kayitOkunamadi": "The analysis record could not be read. It has not been deleted; the database is not responding right now. Please try again in a few seconds. If this continues, restart the application.",
       "kediOrgan": "Feline organ analysis error",
       "landmark": "Landmark model error",
       "logOkunamadi": "The log could not be read",

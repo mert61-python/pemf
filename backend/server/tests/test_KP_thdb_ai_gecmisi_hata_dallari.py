@@ -312,12 +312,13 @@ def test_liste_BOZUK_JSON_alanlari_bos_degere_duser(db):
     assert s[saglam]["result_detail"] == {"b": 2} and s[saglam]["review_history"] == []
 
 
-def test_liste_DB_OKUNAMAZSA_bos_liste_ve_uyari(db, monkeypatch, caplog):
-    """Liste SELECT'i 'database is locked' → [] + 'AI analiz geçmişi okunamadı' uyarısı (yükselmez)."""
+def test_liste_DB_OKUNAMAZSA_hata_YUKSELIR_ve_uyari(db, monkeypatch, caplog):
+    """Liste SELECT'i 'database is locked' → istisna ÇAĞIRANA iletilir + 'AI analiz geçmişi okunamadı' uyarısı (INC-D-80: boş liste
+    "kayıt yok" demekti; uçların davranışı test_ai_history_read_error_is_not_empty.py)."""
     _kayit(db)
     _kilitle(monkeypatch, db, lambda s: "FROM ai_analyses" in s and s.lstrip().startswith("SELECT id, created_at"))
-    with caplog.at_level(logging.WARNING, logger=_GUNLUKCU):
-        assert db.get_ai_analyses() == []
+    with caplog.at_level(logging.WARNING, logger=_GUNLUKCU), pytest.raises(Exception, match="database is locked"):
+        db.get_ai_analyses()
     assert any("AI analiz geçmişi okunamadı: database is locked" in r.getMessage() for r in caplog.records)
     _kilidi_ac(monkeypatch, db)
     assert len(db.get_ai_analyses()) == 1

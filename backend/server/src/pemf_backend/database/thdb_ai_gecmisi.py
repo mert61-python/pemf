@@ -438,7 +438,9 @@ class AiGecmisiKarisimi:
         `patient_name` GERİYE UYUMLULUK için kalır (kimliği olmayan ESKİ kayıtlar).
         ⚠️ İkisi birlikte verilirse VEYA ile bağlanır: kimliği yazılmış YENİ kayıtlar ile aynı
         hastaya ait ESKİ (kimliksiz) kayıtlar TEK listede görünsün — aksi hâlde taşıma günü
-        geçmiş ikiye bölünmüş gibi görünürdü."""
+        geçmiş ikiye bölünmüş gibi görünürdü.
+
+        ⚠️ Okuma hatası YÜKSELİR (INC-D-80): boş liste yalnız "kayıt yok" demektir."""
         try:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
@@ -512,5 +514,6 @@ class AiGecmisiKarisimi:
                     out.append(d)
                 return out
         except Exception as e:
+            # INC-D-80: hata ÇAĞIRANA iletilir. Boş liste "kayıt yok" demekti: ekran okunamayan geçmişi boş gösteriyordu.
             self.logger.warning(f"AI analiz geçmişi okunamadı: {e}")
-            return []
+            raise

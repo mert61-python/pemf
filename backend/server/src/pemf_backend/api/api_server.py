@@ -7170,6 +7170,21 @@ async def get_ai_log(
         return {"status": "error", "detail": ceviri.t("ai.hata.logOkunamadi"), "data": []}
 
 
+async def _ai_kaydini_oku(db, analiz_id: int) -> dict:
+    """TEK AI kaydı (ayrıntı + PDF uçları). Kayıt yoksa 404; OKUNAMAZSA 503 — okuma hatası "bulunamadı" diye gösterilmez (INC-D-80).
+
+    Tekil okuma işlevi yok, liste süzülür: `before_id = analiz_id + 1` ile keyset (id DESC) o kaydın KENDİSİNDEN başlar."""
+    try:
+        kayitlar = await asyncio.to_thread(db.get_ai_analyses, 1, None, None, int(analiz_id) + 1)
+    except Exception:
+        logging.exception("AI analiz kaydı okunamadı (id=%s)", analiz_id)
+        raise HTTPException(status_code=503, detail=ceviri.t("ai.hata.kayitOkunamadi"))
+    kayit = next((k for k in kayitlar if int(k.get("id", 0)) == int(analiz_id)), None)
+    if not kayit:
+        raise HTTPException(status_code=404, detail=ceviri.t("ai.hata.analizYok"))
+    return kayit
+
+
 @app.get("/api/ai/log/{analiz_id}")
 async def get_ai_log_kaydi(request: Request, analiz_id: int):
     """TEK AI kaydı + ÖNCEKİ değerlendirmelerin metinleri (Y122 "Önceki değerlendirmeler": karar, metin, hekim, zaman).
@@ -7190,10 +7205,7 @@ async def get_ai_log_kaydi(request: Request, analiz_id: int):
     db = _get_treatment_db()
     if db is None:
         raise HTTPException(status_code=503, detail=ceviri.t("ai.hata.kayitDbAcilamadi"))
-    kayitlar = await asyncio.to_thread(db.get_ai_analyses, 1, None, None, int(analiz_id) + 1)
-    kayit = next((k for k in (kayitlar or []) if int(k.get("id", 0)) == int(analiz_id)), None)
-    if not kayit:
-        raise HTTPException(status_code=404, detail=ceviri.t("ai.hata.analizYok"))
+    kayit = await _ai_kaydini_oku(db, analiz_id)
     kayit["review_history_count"] = len(kayit.get("review_history") or [])
     return {"status": "success", "data": kayit}
 
@@ -7259,12 +7271,7 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0):
         db = _get_treatment_db()
         if db is None:
             raise HTTPException(status_code=503, detail=ceviri.t("ai.hata.kayitDbAcilamadi"))
-        # ⚠️ TEKİL OKUMA UCU YOK: liste ucundan süzüyoruz. `before_id = analiz_id + 1` ile
-        # keyset o kaydın KENDİSİNDEN başlar (id DESC), yani ilk satır aranan kayıttır.
-        kayitlar = await asyncio.to_thread(db.get_ai_analyses, 1, None, None, int(analiz_id) + 1)
-        kayit = next((k for k in (kayitlar or []) if int(k.get("id", 0)) == int(analiz_id)), None)
-        if not kayit:
-            raise HTTPException(status_code=404, detail=ceviri.t("ai.hata.analizYok"))
+        kayit = await _ai_kaydini_oku(db, analiz_id)
 
         # ⚠️ GECİKMELİ IMPORT: `FileResponse`/`Path` bu dosyada modül seviyesinde YOK
         # (backend açılış süresi için import grafiği dar tutuluyor). Uç nadir çağrılır.
