@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import kok
+from pemf_testkit import kok, suit_yollari, suit_yolu_mu
 from pemf_testkit.ortak.tasinmis_dizin_calisan_kodda_YOK import TASINMIS_ASSETS
 
 KOK = kok()
@@ -169,8 +169,8 @@ def _izlenen_calisan_dosyalar() -> list[str]:
     for ad in _izlenen_dosyalar():
         if not ad or ad in MUAF_DOSYALAR:
             continue
-        # Taşınan ağacın KENDİ içindeki dosyalar konu dışı (kendi göreli yollarını kullanırlar).
-        if any(ad.startswith(f"{yeni}/") for yeni in TASINMIS.values()):
+        # Taşınan ağacın KENDİ içindeki dosyalar konu dışı (kendi göreli yollarını kullanırlar); oradaki test kökü depo kökünden yol yazar → taranır.
+        if any(ad.startswith(f"{yeni}/") for yeni in TASINMIS.values()) and not suit_yolu_mu(ad):
             continue
         if Path(ad).suffix.lower() in CALISAN_UZANTILAR:
             yollar.append(ad)
@@ -399,6 +399,8 @@ def test_KRITIK_tasinmis_dizin_adi_calisan_kodda_YOK():
     """🔴 ASIL REGRESYON: taşıma sonrası betikte kalan eski yol → o platformda build ÖLÜR."""
     dosyalar = _izlenen_calisan_dosyalar()
     assert len(dosyalar) > 100, f"tarama çok dar ({len(dosyalar)}) — kapı boş dönüyor olabilir"
+    kor = [k for k in suit_yollari() if not any(d.startswith(f"{k}/") for d in dosyalar)]
+    assert not kor, f"taşınmış ağacın içindeki test kökü taranmıyor: {kor}"
 
     bulgu = _ihlaller()
     assert not bulgu, (

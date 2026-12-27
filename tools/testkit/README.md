@@ -50,7 +50,7 @@ Dal push'larında (main / master / production-hardening / feature/** / fix/** / 
 
 | Parça | Ne |
 |---|---|
-| `src/pemf_testkit/__init__.py` | `kok()` (depo kökü — işaret dosyalarından; bulamazsa DÜŞER) · `suit_yollari()` / `suit_kokleri()` / `suit_testleri()` (test kökleri ve dosyaları) · `suit_yolu_mu()` (yol test kodu mu) · `suit_agaci()` (bütün test kökleri + bu paket) · `suit_dosyasi()` (adıyla test dosyası) · `cocuk_yollari()` (ayrı süreç için `sys.path` başı) · `TESTKIT_YOLU`, `PLUGIN_YOLU` |
+| `src/pemf_testkit/__init__.py` | `kok()` (depo kökü — işaret dosyalarından; bulamazsa DÜŞER) · `suit_yollari()` / `suit_kokleri()` / `suit_testleri()` (test kökleri ve dosyaları) · `suit_yolu_mu()` (yol bir test kökünde mi) · `suit_agaci()` (bütün test kökleri + bu paket) · `suit_dosyasi()` (adıyla test dosyası) · `cocuk_yollari()` (ayrı süreç için `sys.path` başı) · `TESTKIT_YOLU`, `PLUGIN_YOLU` |
 | `src/pemf_testkit/plugin.py` | pytest eklentisi: veri kökü / ağ / kasa / donanım yalıtımı + ortak fikstürler. Kök [`conftest.py`](../../conftest.py) yükler |
 | `src/pemf_testkit/<yardımcı>.py` | aparatlar, soyucular, sahte sunucular (`capraz`, `i18n_yardimci`, `kayitci_donanim`, `firmware_host_aparat` …) |
 | `src/pemf_testkit/gecici_depo.py` | gerçek depodan KOPUK geçici kök kurar (eksik eser / tek dosya / sahte test kökü kapıları) |

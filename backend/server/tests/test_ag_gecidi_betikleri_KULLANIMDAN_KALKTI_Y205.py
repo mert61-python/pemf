@@ -12,7 +12,7 @@ import re
 
 import pytest
 
-from pemf_testkit import kok
+from pemf_testkit import kok, suit_yolu_mu
 from pemf_testkit.ortak.install_mosquitto_KULLANIMDAN_KALKMIS_desteklenen_yola_BAGLANMAZ_D5H2 import (
     _add_scripts,
     _kod_satirlari,
@@ -73,7 +73,9 @@ def test_setup_gateway_desteklenen_yola_BAGLANMAZ():
             for kok, desenler in kumeler
             for d in desenler
             for p in kok.rglob(d)
-            if "node_modules" not in p.parts and p.name != "setup_gateway.ps1"
+            if "node_modules" not in p.parts
+            and p.name != "setup_gateway.ps1"
+            and not suit_yolu_mu(p.relative_to(KOK).as_posix())
         }
     )
     assert any(p.suffix == ".iss" for p in dosyalar) and any(p.suffix == ".rs" for p in dosyalar), (

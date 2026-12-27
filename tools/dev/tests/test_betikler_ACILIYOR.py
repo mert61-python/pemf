@@ -74,7 +74,11 @@ def _takipli(desenler: list[str]) -> list[str]:
 def _betikler() -> list[str]:
     """Taranan betikler. Test kodu (`tools/*/tests`, `tools/testkit`) betik DEĞİLDİR: pytest'in yoluyla içe aktarılır, tek başına
     koşmaz — önsözünü burada koşturmak yalıtım eklentisini ve ağır test aparatlarını yükler."""
-    return [y for y in _takipli([f"{d}*.py" for d in BETIK_DIZINLERI]) if not suit_yolu_mu(y)]
+    return [
+        y
+        for y in _takipli([f"{d}*.py" for d in BETIK_DIZINLERI])
+        if not suit_yolu_mu(y) and not y.startswith("tools/testkit/")
+    ]
 
 
 def _onsozleri_kostur(

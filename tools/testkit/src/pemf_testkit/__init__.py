@@ -72,9 +72,10 @@ def suit_testleri(depo: Path | None = None) -> list[Path]:
 
 
 def suit_yolu_mu(yol: str) -> bool:
-    """Depo köküne göre `yol` test kodu mu (bir test kökünde ya da bu pakette). Test kökleri ürün klasörlerinin İÇİNDE durur → ürünü
-    tarayan kapı test kodunu bununla ayırır; ayırmazsa testteki anış ürün kodu sayılır (sahte kırmızı ya da "kullanılıyor" yeşili)."""
-    return yol.replace("\\", "/").startswith((*(f"{y}/" for y in suit_yollari()), "tools/testkit/"))
+    """Depo köküne göre `yol` bir test kökünün içinde mi. Test kökleri ürün klasörlerinin İÇİNDE durur → ürünü tarayan kapı test
+    kodunu bununla ayırır; ayırmazsa testteki anış ürün kodu sayılır (sahte kırmızı ya da "kullanılıyor" yeşili).
+    `tools/testkit` test KÖKÜ değildir (betik, komut ve belge kapıları onu da tarar) → gerekiyorsa çağıran ayrıca dışarıda bırakır."""
+    return yol.replace("\\", "/").startswith(tuple(f"{y}/" for y in suit_yollari()))
 
 
 def suit_agaci() -> list[Path]:

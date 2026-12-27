@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import capraz, kok, suit_yolu_mu
 from pemf_testkit.ortak.install_mosquitto_KULLANIMDAN_KALKMIS_desteklenen_yola_BAGLANMAZ_D5H2 import (
     _add_scripts,
     _kod_satirlari,
@@ -141,7 +141,13 @@ def test_KRITIK_kurucu_launcher_backend_ve_CI_KULLANIMDAN_KALKMIS_betigi_CAGIRMA
         (KOK / ".github" / "workflows", ("*.yml", "*.yaml")),
     ]
     dosyalar = sorted(
-        {p for kok, desenler in kumeler for d in desenler for p in kok.rglob(d) if "node_modules" not in p.parts}
+        {
+            p
+            for kok, desenler in kumeler
+            for d in desenler
+            for p in kok.rglob(d)
+            if "node_modules" not in p.parts and not suit_yolu_mu(p.relative_to(KOK).as_posix())
+        }
     )
     assert any(p.suffix == ".iss" for p in dosyalar) and any(p.suffix == ".rs" for p in dosyalar), (
         f"aparat: kurucu / launcher kaynakları bulunamadı ({len(dosyalar)} dosya)"

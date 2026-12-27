@@ -69,6 +69,9 @@ def test_ARAC_yersiz_test_GORULUR_kokteki_SUCLANMAZ():
     yersiz = ["tests/test_a.py", "tests/veri.json", "backend/server/src/test_b.py", "tools/ci/x_test.py", "test_c.py"]
     yerli = [f"{y}/test_a.py" for y in KOKLER] + ["tools/ci/ci_parca.py", "backend/server/tests/veri/x.json"]
     assert yersiz_testler(yersiz + yerli) == yersiz
+    assert not suit_yolu_mu("tools/testkit/src/pemf_testkit/plugin.py"), (
+        "testkit test KÖKÜ değil: betik / belge kapıları onu da tarar"
+    )
 
 
 def test_KRITIK_kokler_VAR_bos_degil_ic_ice_degil():
@@ -167,10 +170,11 @@ def test_KRITIK_test_ps1_alanlari_testpaths_ile_AYNI():
 
 
 def eski_yollar(metin: str, adlar: dict[str, str]) -> list[str]:
-    """`tests/test_x.py` biçiminde depo köküne göre yazılmış, bugün başka yerde duran dosya anışları → `eski → yeni`."""
+    """`tests/test_x.py` biçiminde depo köküne göre yazılmış, bugün başka yerde duran dosya anışları → `eski → yeni`. `<commit>:<yol>` anışı
+    (`git show`) o commit'in yoludur, dokunulmaz."""
     return [
         f"tests/{m[1]} → {adlar[m[1]]}"
-        for m in re.finditer(r"(?<![\w/\\.\-}>)*])tests/(test_\w+\.py)", metin)
+        for m in re.finditer(r"(?<![0-9a-f]{7}:)(?<![\w/\\.\-}>)*])tests/(test_\w+\.py)", metin)
         if m[1] in adlar
     ]
 
@@ -207,6 +211,7 @@ def test_KRITIK_eski_test_yolu_hicbir_metinde_KALMAZ():
         ("Kapı: `tools/ci/tests/test_a.py`", 0),
         ("tests/test_olmayan.py", 0),
         ("[a](../tests/test_a.py)", 0),
+        ("git show 83ee5d12:tests/test_a.py", 0),
     ],
 )
 def test_ARAC_eski_yol_tarayicisi(metin, beklenen):

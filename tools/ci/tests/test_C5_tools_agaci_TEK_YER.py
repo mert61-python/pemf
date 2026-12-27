@@ -314,7 +314,7 @@ def test_KRITIK_iletilerde_anilan_arac_yolu_DEPODA_VAR():
     kotu, n = [], 0
     for y in IZLENEN:
         # test kodu (kökler + testkit) bilerek olmayan yol içeren sahte metinler taşır
-        if suit_yolu_mu(y):
+        if suit_yolu_mu(y) or y.startswith("tools/testkit/"):
             continue
         if y.endswith(".py") and y.startswith(("tools/", "backend/server/src/pemf_backend/", "backend/ai/")):
             for yol in _dizelerdeki_yollar((KOK / y).read_text(encoding="utf-8-sig")):

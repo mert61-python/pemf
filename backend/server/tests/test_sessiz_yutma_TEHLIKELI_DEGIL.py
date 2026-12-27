@@ -282,7 +282,7 @@ def _backend_dosyalari() -> list[str]:
     )
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
-    return [a for a in ch.stdout.splitlines() if a]
+    return [a for a in ch.stdout.splitlines() if a and not pemf_testkit.suit_yolu_mu(a)]
 
 
 # ═════════════════════════════════════════════════════════════════════════════════════════
