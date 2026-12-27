@@ -94,16 +94,16 @@ describe("AI1.X1: termal ısı haritası başlığı açıklanan kararı söyler
       prediction: { label: "Healthy", confidence: 0.99, probability_sick: 0.01 },
     });
     await waitFor(() => u.getByText(/Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler/));
-    expect(u.queryByText(/Isı haritası — modeli “Hasta/)).toBeNull();
+    expect(u.queryByText(/Isı haritası — modeli “(Hasta|Riskli)/)).toBeNull();
     expect(u.queryByText(/Isı haritası — modelin baktığı bölgeler/)).toBeNull();
   });
 
-  it("Hasta sonuç + xai_hedef=Sick → başlık 'Hasta (Riskli)' kararını söyler", async () => {
+  it("Hasta sonuç + xai_hedef=Sick → başlık 'Riskli' kararını söyler", async () => {
     const u = await termalAnalizi({
       status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam", xai_hedef: "Sick",
       prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 },
     });
-    await waitFor(() => u.getByText(/Isı haritası — modeli “Hasta \(Riskli\)” kararına götüren bölgeler/));
+    await waitFor(() => u.getByText(/Isı haritası — modeli “Riskli” kararına götüren bölgeler/));
     expect(u.queryByText(/“Sağlıklı” kararına/)).toBeNull();
   });
 

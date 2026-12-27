@@ -116,7 +116,7 @@ describe("UX-022: konturlu termal harita — kısa başlık + ince ↔ kalın ö
   it("KARŞIT: xai_gosterim YOK (eski sunucu, jet harita) → eski başlık, ölçek YAZILMAZ", async () => {
     const u = await termalAnalizi({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_hedef: "Sick",
       prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 } });
-    await waitFor(() => expect(u.queryByText(/Isı haritası — modeli “Hasta \(Riskli\)” kararına/)).not.toBeNull());
+    await waitFor(() => expect(u.queryByText(/Isı haritası — modeli “Riskli” kararına/)).not.toBeNull());
     expect(olcek(u)).toBeNull();
     expect(u.queryByText(/Modelin dikkat ettiği bölge/)).toBeNull();
   });

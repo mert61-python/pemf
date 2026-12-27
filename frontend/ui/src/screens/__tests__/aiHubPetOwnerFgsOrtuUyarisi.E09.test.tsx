@@ -90,27 +90,27 @@ async function sahipAnalizi(ek: object) {
   const cagrilar = (global as any).fetch.mock.calls.filter((c: any[]) => String(c[0]).endsWith("/ai/vision/landmark"));
   expect(cagrilar).toHaveLength(1); // ARA DOĞRULAMA: gerçek akış istek attı
   const metin = duz(u.toJSON());
-  expect(metin).toMatch(/Ağrı Skoru \(FGS\):/); // ARA DOĞRULAMA: sahip kartı çizildi
+  expect(metin).toMatch(/Ağrı puanı:/); // ARA DOĞRULAMA: sahip kartı çizildi
   return metin;
 }
 
 it("KRİTİK E09: güven kanalı olmayan modelde hayvan sahibi kartı (FGS 0 'ağrı yok') örtü uyarısını gösterir", async () => {
   const metin = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: true });
-  expect(metin).toMatch(/Ağrı Skoru \(FGS\):\s*0 \/ 10/);
-  expect(metin).toMatch(/görünürlüğünü bildirmiyor/);
+  expect(metin).toMatch(/Ağrı puanı:\s*0 \/ 10/);
+  expect(metin).toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });
 
 it("KRİTİK E09: ağrı belirtili skorda (FGS 4) da uyarı görünür", async () => {
   const metin = await sahipAnalizi({ fgs_total: 4, pain_level: "Moderate", nokta_gorunurlugu_dogrulanmadi: true });
-  expect(metin).toMatch(/görünürlüğünü bildirmiyor/);
+  expect(metin).toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });
 
 it("KARŞIT E09: güven kanalı olan modelde hayvan sahibi kartında uyarı YOK", async () => {
   const metin = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: false });
-  expect(metin).not.toMatch(/görünürlüğünü bildirmiyor/);
+  expect(metin).not.toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });
 
 it("KARŞIT E09: yüz tespit edilemediyse (skor '—') örtü uyarısı gösterilmez", async () => {
   const metin = await sahipAnalizi({ detected: false, fgs_total: null, nokta_gorunurlugu_dogrulanmadi: false });
-  expect(metin).not.toMatch(/görünürlüğünü bildirmiyor/);
+  expect(metin).not.toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });

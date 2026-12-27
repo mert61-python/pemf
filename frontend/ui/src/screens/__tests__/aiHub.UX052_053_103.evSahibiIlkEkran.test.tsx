@@ -185,11 +185,11 @@ const galeridenSec = async (u: ReturnType<typeof render>) => {
 };
 
 describe("UX-052 — ilk ekran ev sahibinin sorusuyla açılır", () => {
-  it("KRİTİK: seçili hayvanla 'Pamuk nasıl?'; UX-078 adı alt başlıkta AYNEN", async () => {
+  it("KRİTİK: seçili hayvanla 'Pamuk nasıl?'; UX-078 adı burada İKİNCİ kez yazılmaz (üst çubukta — K-b22 #21)", async () => {
     const u = ciz();
     await bosalt();
     expect(u.getByTestId("pet-baslik").props.children).toBe("Pamuk nasıl?");
-    expect(u.queryByText(T("ai.hayvanSahibi.baslik"))).not.toBeNull();
+    expect(u.queryByText(T("kabuk.menu.akilliTeshis"))).toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.aciklama"))).not.toBeNull();
   });
 

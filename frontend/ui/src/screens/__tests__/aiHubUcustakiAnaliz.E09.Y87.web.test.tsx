@@ -169,12 +169,54 @@ function cagriDenetimi(metin: string) {
   };
   gez(sf);
   const ihlal: string[] = [];
+  const islevMi = (d: ts.Node): d is ts.FunctionLikeDeclaration => ts.isArrowFunction(d) || ts.isFunctionDeclaration(d) || ts.isFunctionExpression(d);
+  /** `kaynakCagri` çevresindeki işlevlerde (içten dışa) `ad` hangi satırda hastaAnligi() ile alınmış — ve o işlevin ilk await'inden önce mi? */
+  const goruntuSorunu = (kaynakCagri: ts.Node, ad: string): string | null => {
+    for (let f: ts.Node | undefined = kaynakCagri.parent; f; f = f.parent) {
+      if (!islevMi(f)) continue;
+      const fn: ts.Node = f;
+      let bildirim = -1, ilkAwait = Infinity;
+      const icGez = (d: ts.Node) => {
+        if (ts.isVariableDeclaration(d) && ts.isIdentifier(d.name) && d.name.text === ad && d.initializer
+            && ts.isCallExpression(d.initializer) && ts.isIdentifier(d.initializer.expression)
+            && d.initializer.expression.text === "hastaAnligi") bildirim = d.getStart();
+        if (ts.isAwaitExpression(d)) ilkAwait = Math.min(ilkAwait, d.getStart());
+        if (d !== fn && islevMi(d)) return;
+        ts.forEachChild(d, icGez);
+      };
+      ts.forEachChild(fn, icGez);
+      if (bildirim >= 0) return bildirim > ilkAwait ? "GEC" : null;
+    }
+    return "YOK";
+  };
+  /** Ekrandan bağımsız değerlendirme (BG38): hasta PARAMETRE olarak gelir (`hasta: HastaAnligi`) → HER çağıran onu başta almış olmalı. */
+  const parametreSorunu = (fn: ts.Node, ad: string): string | null | undefined => {
+    if (!ts.isFunctionDeclaration(fn) || !fn.name) return undefined;
+    const yer = fn.parameters.findIndex((p) => ts.isIdentifier(p.name) && p.name.text === ad && p.type?.getText() === "HastaAnligi");
+    if (yer < 0) return undefined;
+    const islevAdi = fn.name.text;
+    const cagiranlar: ts.CallExpression[] = [];
+    const bul = (d: ts.Node) => { if (ts.isCallExpression(d) && ts.isIdentifier(d.expression) && d.expression.text === islevAdi) cagiranlar.push(d); ts.forEachChild(d, bul); };
+    bul(sf);
+    if (!cagiranlar.length) return "YOK";
+    for (const c of cagiranlar) {
+      const a = c.arguments[yer];
+      const s = a && ts.isIdentifier(a) ? goruntuSorunu(c, a.text) : "YOK";
+      if (s) return s;
+    }
+    return null;
+  };
   for (const c of cagrilar) {
     const satir = sf.getLineAndCharacterOfPosition(c.getStart()).line + 1;
     let fn: ts.Node | undefined = c.parent;
     while (fn && !(ts.isArrowFunction(fn) || ts.isFunctionDeclaration(fn) || ts.isFunctionExpression(fn))) fn = fn.parent;
     const ilk = c.arguments[0];
     if (!fn || !ilk || !ts.isIdentifier(ilk)) { ihlal.push(`${satir}: ilk argüman bir hasta görüntüsü adı değil`); continue; }
+    const parametre = parametreSorunu(fn, ilk.text);
+    if (parametre !== undefined) {
+      if (parametre) ihlal.push(`${satir}: '${ilk.text}' parametresini çağıran hastaAnligi() ile ${parametre === "GEC" ? "İLK await'ten SONRA alıyor" : "almıyor"}`);
+      continue;
+    }
     let bildirim: ts.VariableDeclaration | undefined;
     let ilkAwait = Infinity;
     const icGez = (d: ts.Node) => {
@@ -207,11 +249,21 @@ it("KARŞIT (araç kanıtı): yapısal denetim geç alınan görüntüyü ve gö
     "const a = async () => { const hasta = hastaAnligi(); await f(); logAiResult(hasta, 'x'); };",
     "const b = async () => { await f(); const hasta = hastaAnligi(); logAiResult(hasta, 'x'); };",
     "const c = async () => { await f(); logAiResult(adi, 'x'); };",
+    "async function iyi(hasta: HastaAnligi) { await f(); logAiResult(hasta, 'x'); }",
+    "async function gec(hasta: HastaAnligi) { logAiResult(hasta, 'x'); }",
+    "async function goruntusuz(hasta: HastaAnligi) { logAiResult(hasta, 'x'); }",
+    "async function sahipsiz(hasta: HastaAnligi) { logAiResult(hasta, 'x'); }",
+    "const d = () => { const h = hastaAnligi(); ucus.baslat((s) => iyi(h)); };",
+    "const e = async () => { await f(); const h = hastaAnligi(); gec(h); };",
+    "const g = async () => { goruntusuz(secili); };",
   ].join("\n");
   const { sayi, ihlal } = cagriDenetimi(ornek);
-  expect(sayi).toBe(3);
+  expect(sayi).toBe(7);
   expect(ihlal).toEqual([
     "3: hasta görüntüsü İLK await'ten SONRA alınıyor (tamamlanma anındaki hasta)",
     "4: 'adi' bu işlevde hastaAnligi() ile alınmamış",
+    "6: 'hasta' parametresini çağıran hastaAnligi() ile İLK await'ten SONRA alıyor",
+    "7: 'hasta' parametresini çağıran hastaAnligi() ile almıyor",
+    "8: 'hasta' parametresini çağıran hastaAnligi() ile almıyor",
   ]);
 });

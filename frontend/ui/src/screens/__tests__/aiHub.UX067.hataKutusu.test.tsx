@@ -195,7 +195,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     const tekrar = () => u.getByRole("button", { name: "Tekrar dene" });
     expect(tekrar().props.accessibilityState?.disabled).toBe(false);
     const once = (global.fetch as jest.Mock).mock.calls.length;
-    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
     expect(kutu(u)).toBeNull();
     expect(u.queryAllByRole("button", { name: "Tekrar dene" })).toHaveLength(0);
     expect((global.fetch as jest.Mock).mock.calls.length).toBe(once);
@@ -205,7 +205,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     mockKayitHazirla.mockRejectedValueOnce(new Error("mikrofon meşgul"));
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Kedi Sesi")[0]);
-    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
     expect(hataTostlari()).toContain("Kayıt başlatılamadı (mikrofon?).");
     expect(kutu(u)).toBeNull();
   });

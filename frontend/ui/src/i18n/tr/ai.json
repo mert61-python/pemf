@@ -22,7 +22,6 @@
     "kabinOnizleme": "Kabin kamerası canlı görüntüsü",
     "kabinRozet": "KABİN KAMERASI · CANLI",
     "kameraAktif": "KAMERA AKTİF",
-    "kameraIzni": "Kamera için izin gerekli.",
     "kamerayiCevir": "Kamerayı çevir",
     "kayitNotu": "Canlı görüntü ve sonuçları kaydedilmez. Kaydetmek için bir fotoğrafı değerlendirin.",
     "sonAnaliz": "Son analiz {{sn}} sn önce",
@@ -666,9 +665,8 @@
     "tekrarDene": "Tekrar dene"
   },
   "hayvanSahibi": {
-    "aciklama": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
+    "aciklama": "Dostunuzun fotoğrafını çekin, yapay zekâ anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
     "agriSkoru": "Ağrı puanı:",
-    "baslik": "Yapay zekâ ile ön değerlendirme",
     "ipucuIsik": "• İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
     "ipucuTekKedi": "• Tek kedi kadraja girsin, bulanık olmasın",
     "ipucuYuz": "• Dostunuzun yüzünü <kalin>tam karşıdan</kalin>, yakın ve net çekin",
@@ -707,8 +705,8 @@
   },
   "hub": {
     "acmakIcin": "Açmak için dokunun",
-    "baslik": "Yapay zekâ ile ön değerlendirme",
-    "eklenti": "🔒 Kilitli",
+    "baslik": "Bir modül seçin",
+    "eklenti": "Kilitli",
     "eklentiAciklama": "🔒 Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.",
     "eklentiGerekli": "Araştırma eklentisi gerekli",
     "gelismisAcik": "Gelişmiş ▾",
@@ -1035,7 +1033,6 @@
     "bulundu_one": "{{count}} organ bulundu · en güvenilir: {{bestName}} (%{{bestPct}})",
     "bulundu_other": "{{count}} organ bulundu · en güvenilir: {{bestName}} (%{{bestPct}})",
     "canliIpucu": "🎥 Canlı mod açık — kediyi kadraja alıp sabit tutun. Organ haritası her kare analizi bitince güncellenir (3 modelli hat — makinenin hızına bağlı); büyük görüntü son analiz karesidir, canlı önizleme köşededir; barların rengi güven düzeyini gösterir.",
-    "canliKameraIzni": "Canlı kamera için izin gerekli.",
     "dusukGuven": "Organlar konumlandı ama güven düşük. Daha net/yakın bir görüntüyle sonuç iyileşir. Aşağıda tüm organlar ve güven düzeyleri var.",
     "guvenilir": "Organlar güvenilir şekilde konumlandı. Listede her organın güven düzeyi, \"Ayrıntı ▸\" içinde 3B konumu (cm) var.",
     "ipucuAruco": "• Kabinde ArUco işaretçi varsa 3B konum kabin koordinatında verilir",
@@ -1065,6 +1062,7 @@
     "analizSonucu": "Analiz Sonucu",
     "arastirmaSorumlulukReddi": "⚠️ Araştırma amaçlıdır; klinik karar için kullanılmaz.",
     "beklemeIpucu": "Genelde 5–30 sn sürer · {{sn}} sn geçti",
+    "beklemeIpucuUzun": "Birkaç dakika sürebilir · {{sn}} sn geçti",
     "dosyaSec": "Dosya seç",
     "galeridenSec": "Galeriden Seç",
     "goruntuSecilmedi": "Görüntü seçilmedi",
@@ -1689,7 +1687,7 @@
     "kediYok": "Görüntüde kedi tespit edilemedi. Kedinin tümü kadraja girecek şekilde tekrar deneyin."
   },
   "ses": {
-    "aciklama": "Dostunuzun miyavını kaydedin, yapay zeka ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
+    "aciklama": "Dostunuzun miyavını kaydedin, yapay zekâ ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
     "analizEdildi": "Ses analiz edildi.",
     "analiziBaslat": "Değerlendir",
     "baslik": "Sesini Dinleyelim",
@@ -1702,14 +1700,13 @@
     "ipucuKayit": "• Kediye yakın, sessiz ortamda <kalin>~5 saniye</kalin> kaydet",
     "ipucuNet": "• Tek miyav/ses net olsun (arka plan gürültüsü az)",
     "kaydediliyor": "Kaydediliyor…",
-    "kaydet": "🎙 Kaydı başlat",
+    "kaydet": "Kaydı başlat",
     "kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "kayitYok": "Ses kaydedilmedi",
     "melEtiketi": "Ses ısı haritası üret",
     "melGoster": " 🔍 Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)",
     "melIsiHaritasi": "🔍 Mel ısı haritası — modelin dinlediği bölgeler (kırmızı = karara güçlü etki)",
-    "mikrofonIzni": "Mikrofon izni gerekli.",
     "modulAciklama": "Kedi miyavından duygu/durum sınıflandırması (10 sınıf). Mikrofonla kaydet ya da ses dosyası yükle.",
     "modulBaslik": "Kedi Sesi Analizi",
     "nokta1": "Aşağıda modelin en olası 3 durumu güvene göre sıralı.",
@@ -1771,7 +1768,7 @@
       "savunma": "Savunma",
       "uyari": "Uyarı"
     },
-    "yorumBaslik": "Yapay Zeka Yorumu"
+    "yorumBaslik": "Yapay zekâ yorumu"
   },
   "sonucKarti": {
     "digerIslemler": "Diğer işlemler"
@@ -1782,6 +1779,8 @@
   "sonucTablo": {
     "hepsindeKonumYok": "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)",
     "mm2Yok": "Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor",
+    "mm2YokKip": "Alan: bu ölçekleme yönteminde mm² hesaplanmaz — piksel alanı gösteriliyor",
+    "mm2YokKonum": "Alan: konum olmadığı için mm² hesaplanmadı — piksel alanı gösteriliyor",
     "pikselAlan": "{{px}} px²"
   },
   "tanitim": {
@@ -1813,7 +1812,7 @@
   },
   "xai": {
     "isiHaritasiGenel": "🔍 Isı haritası — modelin baktığı bölgeler (kırmızı = karara güçlü etki)",
-    "isiHaritasiHasta": "🔍 Isı haritası — modeli “Hasta (Riskli)” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
+    "isiHaritasiHasta": "🔍 Isı haritası — modeli “Riskli” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiSaglikli": "🔍 Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiUret": " 🔍 Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
     "isiHaritasiUretEtiketi": "Isı haritası üret",

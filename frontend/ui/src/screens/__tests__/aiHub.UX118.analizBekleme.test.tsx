@@ -104,6 +104,22 @@ describe("UX-118 · analiz beklemesi: süre beklentisi + ilerleme çubuğu", () 
     jest.useRealTimers();
   });
 
+  it.each([[true, "Birkaç dakika sürebilir · 150 sn geçti", "50%"], [false, "Genelde 5–30 sn sürer · 150 sn geçti", "95%"]])(
+    "KRİTİK (K-b22 #4): patolojide ısı haritası %s → '%s', çubuk %s", async (harita, ipucu, oran) => {
+      jest.useFakeTimers();
+      mockMode = "researcher";
+      (global.fetch as jest.Mock).mockImplementation(() => new Promise(() => {}));
+      const u = render(<Ekran />);
+      fireEvent.press(u.getAllByLabelText("Böbrek Patoloji")[0]);
+      if (harita) fireEvent.press(u.getByText(/Isı haritası üret/));
+      await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      await act(async () => { jest.advanceTimersByTime(150_000); });
+      expect(u.queryByText(ipucu)).not.toBeNull();
+      expect(dolgu(u)).toBe(oran);
+      jest.useRealTimers();
+    });
+
   it("İngilizce ipucu", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     (global.fetch as jest.Mock).mockImplementation(() => new Promise(() => {}));

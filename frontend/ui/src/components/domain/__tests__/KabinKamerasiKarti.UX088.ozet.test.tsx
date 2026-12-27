@@ -78,3 +78,17 @@ it("KARŞIT UX-088: özetsiz (AiHub) kart AYNEN — bağlıyken de açıklama + 
   expect(u.queryByText(ACIKLAMA)).not.toBeNull();
   expect(u.queryByText(ODAK_METNI)).not.toBeNull();
 });
+
+it("KRİTİK SIRA (K-b22 #13, AI Hub fantom — `katli`): durum okunana dek yok; seçili + bağlıysa yok; seçilmemiş / takılı değilse uyarı çıkar", async () => {
+  let coz!: (v: unknown) => void;
+  mockGet.mockImplementation(() => new Promise((r) => { coz = r; }));
+  const u = await ciz(<KabinKamerasiKarti ozet="katli" />);
+  expect(u.queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
+  await act(async () => { coz({ secili: SECILI, bagli: false, guncelIndeks: null }); });
+  expect(u.queryByTestId("kabin-kamerasi-secili")).not.toBeNull();
+  u.unmount();
+  mockGet.mockResolvedValue({ secili: null, bagli: null });
+  expect((await ciz(<KabinKamerasiKarti ozet="katli" />)).queryByTestId("kabin-kamerasi-secilmedi")).not.toBeNull();
+  mockGet.mockResolvedValue({ secili: SECILI, bagli: true, guncelIndeks: 0 });
+  expect((await ciz(<KabinKamerasiKarti ozet="katli" />)).queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
+});

@@ -304,6 +304,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
       expect(u.queryByText(ipucu())).not.toBeNull();
+      expect(u.queryByText("Birkaç dakika sürebilir · 0 sn geçti")).not.toBeNull(); // K-b22 #4: "5–30 sn" ile çelişmez
       await act(async () => { acikIstekler.shift()?.({ ok: true, json: async () => ({ ...TAM_YANIT }) }); });
       await waitFor(() => expect(u.queryByText(ipucu())).toBeNull());
       await act(async () => { await new Promise((r) => setTimeout(r, 450)); });

@@ -102,7 +102,7 @@ async function enYap() {
 describe("bölüm 1 — modül ızgarası ve karşılama", () => {
   it("Türkçe: göç öncesiyle aynı başlık / karşılama / modül adı ve açıklaması", () => {
     const u = render(<AiHubScreen />);
-    expect(u.getByText("Yapay zekâ ile ön değerlendirme")).toBeTruthy();
+    expect(u.getByText("Bir modül seçin")).toBeTruthy(); // K-b22 #21
     expect(u.getByText("👋 Nasıl çalışır?")).toBeTruthy();
     expect(
       u.getByText(
@@ -119,7 +119,7 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
   it("İngilizce: başlık / karşılama / modül adı ve açıklaması / erişim ipucu; açınca 'Tap to close'", async () => {
     await enYap();
     const u = render(<AiHubScreen />);
-    expect(u.getByText("AI preliminary assessment")).toBeTruthy();
+    expect(u.getByText("Choose a module")).toBeTruthy();
     expect(u.getByText("👋 How it works")).toBeTruthy();
     expect(
       u.getByText(
@@ -141,13 +141,13 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
     mockResearch = false;
     const tr = render(<AiHubScreen />);
     expect(tr.getByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
-    expect(tr.getAllByText("🔒 Kilitli").length).toBeGreaterThan(0); // UX-049
+    expect(tr.getAllByText("Kilitli").length).toBeGreaterThan(0); // UX-049
     expect(tr.getAllByLabelText("Araştırma eklentisi gerekli").length).toBeGreaterThan(0);
     tr.unmount();
     await enYap();
     const en = render(<AiHubScreen />);
     expect(en.getByLabelText("Tumor Phantom — research add-on required")).toBeTruthy();
-    expect(en.getAllByText("🔒 Locked").length).toBeGreaterThan(0);
+    expect(en.getAllByText("Locked").length).toBeGreaterThan(0);
     expect(en.getAllByLabelText("Research add-on required").length).toBeGreaterThan(0);
   });
 });
@@ -156,8 +156,8 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
   it("Türkçe: göç öncesiyle aynı başlık / ipucu / düğme / ses kartı", () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
-    expect(u.getByText("Yapay zekâ ile ön değerlendirme")).toBeTruthy();
-    expect(u.getByText("Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.")).toBeTruthy();
+    expect(u.queryByText("Yapay zekâ ile ön değerlendirme")).toBeNull(); // K-b22 #21: sayfa başlığı zaten söylüyor
+    expect(u.getByText("Dostunuzun fotoğrafını çekin, yapay zekâ anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.")).toBeTruthy();
     expect(u.getByText("📸 Net sonuç için")).toBeTruthy();
     expect(u.getByText("• Dostunuzun yüzünü tam karşıdan, yakın ve net çekin")).toBeTruthy();
     expect(u.getByText("• İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün")).toBeTruthy();
@@ -173,7 +173,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     mockMode = "pet_owner";
     await enYap();
     const u = render(<AiHubScreen />);
-    expect(u.getByText("AI preliminary assessment")).toBeTruthy();
+    expect(u.queryByText("AI preliminary assessment")).toBeNull();
     expect(u.getByText("Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.")).toBeTruthy();
     expect(u.getByText("📸 For a clear result")).toBeTruthy();
     expect(u.getByText("• Photograph your furry friend's face straight on, close up and in focus")).toBeTruthy();
@@ -205,7 +205,6 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     "ai.ses.oneri.mutlu.baslik": "Mutlu ve Keyifli",
     "ai.ses.oneri.agri.metin": "Bu ses bir ağrı ya da rahatsızlık işareti olabilir. Dostunuzu yakından gözlemleyin; belirti sürerse veteriner hekiminize danışın.",
     "ai.ses.oneri.uyari.baslik": "Tedirgin / Uyarıyor",
-    "ai.ses.mikrofonIzni": "Mikrofon izni gerekli.",
     "ai.ses.kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "ai.ses.kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "ai.ses.guvenilirDegil": "⚠️ Bu sonuç güvenilir değil — kayıtta net bir kedi sesi ayırt edilemedi. Sessiz bir ortamda, mikrofonu yaklaştırıp tekrar kaydedin.",
@@ -214,7 +213,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     "ai.hata.hataIleti": "Hata: {{ileti}}",
     "ai.ortak.tibbiSorumlulukReddi": "⚠️ Bu yapay zeka sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
     "ai.xai.isiHaritasiSaglikli": "🔍 Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
-    "ai.xai.isiHaritasiHasta": "🔍 Isı haritası — modeli “Hasta (Riskli)” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
+    "ai.xai.isiHaritasiHasta": "🔍 Isı haritası — modeli “Riskli” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "ai.xai.isiHaritasiGenel": "🔍 Isı haritası — modelin baktığı bölgeler (kırmızı = karara güçlü etki)",
   };
 
@@ -231,7 +230,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     }
     expect(T("ai.hata.hataIleti", { ileti: "boom" })).toBe("Error: boom");
     expect(T("ai.hayvanSahibi.oneri.siddetli")).toBe("SIGNS OF SEVERE PAIN! Your furry friend may be in serious distress. Please CONTACT YOUR VETERINARIAN WITHOUT DELAY.");
-    expect(T("ai.xai.isiHaritasiHasta")).toContain("“Sick (At Risk)”");
+    expect(T("ai.xai.isiHaritasiHasta")).toContain("“At risk”");
   });
 });
 
@@ -259,7 +258,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Disease"));
-    expect(u.getByText("Preliminary assessment from symptoms")).toBeTruthy();
+    expect(u.getByText("Preliminary assessment from signs")).toBeTruthy();
     for (const p of ["Age", "Weight", "Heart rate", "Temperature", "Duration"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
     expect(u.getByLabelText("Weight (kg)")).toBeTruthy();
     expect(u.getByLabelText("Heart rate (beats/min)")).toBeTruthy();

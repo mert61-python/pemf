@@ -37,6 +37,7 @@ jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
+jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })) })); // IzinKutusu → yerel modül (web kipinde yüklenmez)
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: undefined, aiVisionFresh: false }),

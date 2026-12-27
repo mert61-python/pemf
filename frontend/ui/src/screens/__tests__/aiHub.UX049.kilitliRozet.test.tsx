@@ -60,7 +60,7 @@ describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
     mockResearch = false;
     const u = render(<AiHubScreen />);
     expect(u.queryAllByText("Eklenti")).toHaveLength(0);
-    const kilitli = u.queryAllByText("🔒 Kilitli").length;
+    const kilitli = u.queryAllByText("Kilitli").length;
     expect(kilitli).toBeGreaterThan(1);
     expect(kilitli).toBe(u.queryAllByLabelText(/— araştırma eklentisi gerekli$/).length);
     expect(u.queryAllByTestId("eklenti-aciklama")).toHaveLength(1);
@@ -71,7 +71,7 @@ describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
     mockMode = "researcher";
     mockResearch = true;
     const u = render(<AiHubScreen />);
-    expect(u.queryAllByText("🔒 Kilitli")).toHaveLength(0);
+    expect(u.queryAllByText("Kilitli")).toHaveLength(0);
     expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
   });
 
@@ -86,7 +86,7 @@ describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
     mockMode = "researcher";
     mockResearch = false;
     const u = render(<AiHubScreen />);
-    expect(u.queryAllByText("🔒 Locked").length).toBeGreaterThan(1);
+    expect(u.queryAllByText("Locked").length).toBeGreaterThan(1);
     expect(u.queryAllByText("Add-on")).toHaveLength(0);
   });
 });

@@ -9,7 +9,7 @@
  *     ile `/ai/vision/landmark`'a çok parçalı `file` olarak GİDER.
  *  2) Sunucu reddi → sunucunun Türkçe gerekçesi ekranda; fetch reddi → "istek gönderilemedi" iletisi (ham hata metni yok).
  *  3) Şiddetli ağrı (FGS > 5): "VETERİNER HEKİMİNİZE BAŞVURUN" önerisi + "Veteriner Kliniğini Ara": hesap profilindeki klinik telefonu,
- *     yoksa eski yerel kayıt, boşluksuz `tel:` adresiyle aranır; hiçbiri yoksa "Klinik telefonu ayarlı değil" uyarısı.
+ *     yoksa eski yerel kayıt, boşluksuz `tel:` adresiyle aranır; hiçbiri yoksa kartta numaranın nereye yazılacağı (BG37).
  *  4) Ses kartı: sunucu reddi "Analiz sırasında hata oluştu."; Error OLMAYAN ret "Hata: <ileti>" (sınıflandırılamayan hata metni kırpılıp
  *     gösterilir).
  *  5) Web'de dosya nesnesi YOKKEN (eski web görüntü seçicisi base64 / data: URI verir — platform katı çekim anında "ios" yapılarak

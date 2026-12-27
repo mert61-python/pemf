@@ -3,7 +3,7 @@
  * UX-074 + UX-059 (istem 136B G5-AI): analiz başlatan düğmenin 7 adı vardı (AI Analizini Başlat · Teşhis Et · Teşhisi Başlat ·
  * Organ / Fantom / Petri / CT / RNA / Patoloji Analizini Başlat · Analiz Et · Sesi Analiz Et); masaüstünde "Galeriden Seç"; ses
  * kartında mikrofon düğmesi "Kaydet" (sakla sanılıyordu). SONRA: tek fiil "Değerlendir" (LİSTE karar 8; ev sahibi ekranında yan yana
- * kartlarda nesneyle: "Sesi değerlendir", "Belirtileri değerlendir"); web'de "Dosya seç"; mikrofon "🎙 Kaydı başlat".
+ * kartlarda nesneyle: "Sesi değerlendir", "Belirtileri değerlendir"); web'de "Dosya seç"; mikrofon "Kaydı başlat".
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
 let mockResearch = true;
@@ -50,6 +50,8 @@ import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 
+const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
+
 afterEach(async () => {
   mockMode = "veterinarian";
   jest.restoreAllMocks();
@@ -59,12 +61,12 @@ afterEach(async () => {
 const ESKI = /Analizini Başlat|^Analiz Et$|^Sesi Analiz Et$|^Teşhis Et$|^Teşhisi Başlat$/;
 
 describe("UX-074 / UX-059 — tek düğme adı", () => {
-  it("veteriner: FGS · Termal · Kedi Sesi · Kedi Organ açıkken her analiz düğmesi 'Değerlendir'; eski adlar YOK; mikrofon '🎙 Kaydı başlat'", () => {
+  it("veteriner: FGS · Termal · Kedi Sesi · Kedi Organ açıkken her analiz düğmesi 'Değerlendir'; eski adlar YOK; mikrofon 'Kaydı başlat'", () => {
     const u = render(<AiHubScreen />);
     for (const ad of ["Yüz Ağrısı (FGS)", "Termal", "Kedi Sesi", "Kedi Organ"]) fireEvent.press(u.getAllByLabelText(ad)[0]);
     expect(u.queryAllByText("Değerlendir").length).toBe(4);
     expect(u.queryAllByText(ESKI)).toHaveLength(0);
-    expect(u.queryAllByText("🎙 Kaydı başlat").length).toBe(1);
+    expect(u.queryAllByText("Kaydı başlat").length).toBe(1);
     expect(u.queryAllByText(/^Kaydet$/)).toHaveLength(0);
     expect(u.queryAllByText("Galeriden Seç").length).toBeGreaterThan(0); // telefonda galeri
   });
@@ -77,6 +79,18 @@ describe("UX-074 / UX-059 — tek düğme adı", () => {
     }
     expect(u.queryAllByText("Değerlendir").length).toBe(7);
     expect(u.queryAllByText(ESKI)).toHaveLength(0);
+    // K-b22 #19: ekran okuyucu adı modülü söyler (yedi "Değerlendir" ayırt edilemiyordu); görünen ad AYNEN
+    const adlar = u.getAllByLabelText(/ — Değerlendir$/).map((n) => n.props.accessibilityLabel);
+    expect(new Set(adlar).size).toBe(7);
+    expect(adlar).toContain("Böbrek CT — Değerlendir");
+  });
+
+  it("KRİTİK (K-b22 #19): ev sahibinde fotoğraf ve ses düğmeleri de ayırt edilir; belirti düğmesinin kendi adı yeter", async () => {
+    mockMode = "pet_owner";
+    const u = render(<AiHubScreen />);
+    await act(async () => {});
+    expect(u.queryByLabelText(`${T("ai.ses.baslik")} — ${T("ai.ses.sesiAnalizEt")}`)).not.toBeNull();
+    expect(u.queryByLabelText(/ — Belirtileri değerlendir$/)).toBeNull();
   });
 
   it("web (masaüstü): galeri düğmesi 'Dosya seç' — 'Galeriden Seç' YOK", () => {
@@ -104,11 +118,11 @@ describe("UX-074 / UX-059 — tek düğme adı", () => {
     expect(u.queryAllByText("Galeriden Seç").length).toBeGreaterThan(0);
   });
 
-  it("İngilizce: 'Evaluate' + '🎙 Start recording'", async () => {
+  it("İngilizce: 'Evaluate' + 'Start recording'", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
     for (const ad of ["Facial Pain (FGS)", "Cat Sound"]) fireEvent.press(u.getAllByLabelText(ad)[0]);
     expect(u.queryAllByText("Evaluate").length).toBe(2);
-    expect(u.queryAllByText("🎙 Start recording").length).toBe(1);
+    expect(u.queryAllByText("Start recording").length).toBe(1);
   });
 });

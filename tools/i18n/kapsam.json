@@ -3326,6 +3326,27 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Kamera için izin gerekli.",
+     "gerekce": "TR KALDIRILDI — K-b22 #15: izin reddi kalıcı kutuda söylenir (UX-102) — components/domain/IzinKutusu.tsx, ai.izin.*; bilinçli kaldırma, gerileme değil. `turler` bilerek çıkarıcı türü DEĞİL: metin geri eklenirse K-2 yine KIRMIZI.",
+     "turler": [
+      "silindi-olu-kod"
+     ]
+    },
+    {
+     "metin": "Canlı kamera için izin gerekli.",
+     "gerekce": "TR KALDIRILDI — K-b22 #15: izin reddi kalıcı kutuda söylenir (UX-102) — components/domain/IzinKutusu.tsx, ai.izin.*; bilinçli kaldırma, gerileme değil. `turler` bilerek çıkarıcı türü DEĞİL: metin geri eklenirse K-2 yine KIRMIZI.",
+     "turler": [
+      "silindi-olu-kod"
+     ]
+    },
+    {
+     "metin": "Mikrofon izni gerekli.",
+     "gerekce": "TR KALDIRILDI — K-b22 #16: izin reddi kalıcı kutuda söylenir (UX-102) — components/domain/IzinKutusu.tsx, ai.izin.*; bilinçli kaldırma, gerileme değil. `turler` bilerek çıkarıcı türü DEĞİL: metin geri eklenirse K-2 yine KIRMIZI.",
+     "turler": [
+      "silindi-olu-kod"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -3537,7 +3558,7 @@
     {
      "once": "Akıllı Teşhis Asistanı",
      "sonra": [
-      "ai.hayvanSahibi.baslik"
+      "ai.hayvanSahibi.nasilGenel"
      ],
      "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
@@ -3803,6 +3824,41 @@
       "ai.organ.guvenilir"
      ],
      "gerekce": "DA-17: konumlar kapalı katta"
+    },
+    {
+     "once": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
+     "sonra": [
+      "ai.hayvanSahibi.aciklama"
+     ],
+     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Dostunuzun miyavını kaydedin, yapay zeka ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
+     "sonra": [
+      "ai.ses.aciklama"
+     ],
+     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Yapay Zeka Yorumu",
+     "sonra": [
+      "ai.ses.yorumBaslik"
+     ],
+     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
+    },
+    {
+     "once": "🔍 Isı haritası — modeli “Hasta (Riskli)” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
+     "sonra": [
+      "ai.xai.isiHaritasiHasta"
+     ],
+     "gerekce": "K-b22 #11: sonuç kutusuyla aynı sözcük (Riskli); bilinçli TR değişikliği"
+    },
+    {
+     "once": "Hasta (Riskli)",
+     "sonra": [
+      "ai.termal.hastaRiskli"
+     ],
+     "gerekce": "UX-077 / K-b22 #11: rozet yalnız 'Riskli'; bilinçli TR değişikliği"
     }
    ],
    "not": ""

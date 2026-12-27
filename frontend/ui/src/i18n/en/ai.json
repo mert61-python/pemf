@@ -22,7 +22,6 @@
     "kabinOnizleme": "Cabin camera live view",
     "kabinRozet": "CABIN CAMERA · LIVE",
     "kameraAktif": "CAMERA ACTIVE",
-    "kameraIzni": "Camera permission is required.",
     "kamerayiCevir": "Flip camera",
     "kayitNotu": "The live view and its results are not saved. To save a result, evaluate a photo.",
     "sonAnaliz": "Last analysis {{sn}} s ago",
@@ -586,7 +585,7 @@
       "sackiran": "A fungus that causes round bald patches",
       "ustSolunum": "A cold-like illness of the nose and throat"
     },
-    "baslik": "Preliminary assessment from symptoms",
+    "baslik": "Preliminary assessment from signs",
     "enAz2Semptom": "Please select at least 2 signs.",
     "form": {
       "ates": "Temperature",
@@ -668,7 +667,6 @@
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain score:",
-    "baslik": "AI preliminary assessment",
     "ipucuIsik": "• Use good lighting; eyes, ears and whiskers should be visible",
     "ipucuTekKedi": "• Keep only one cat in the frame and avoid blur",
     "ipucuYuz": "• Photograph your furry friend's face <kalin>straight on</kalin>, close up and in focus ",
@@ -707,8 +705,8 @@
   },
   "hub": {
     "acmakIcin": "Tap to open",
-    "baslik": "AI preliminary assessment",
-    "eklenti": "🔒 Locked",
+    "baslik": "Choose a module",
+    "eklenti": "Locked",
     "eklentiAciklama": "🔒 Locked modules open with the Research add-on — it is not installed on this account. Tap a lock for details.",
     "eklentiGerekli": "Research add-on required",
     "gelismisAcik": "Advanced ▾",
@@ -1035,7 +1033,6 @@
     "bulundu_one": "{{count}} organ found · most reliable: {{bestName}} ({{bestPct}}%)",
     "bulundu_other": "{{count}} organs found · most reliable: {{bestName}} ({{bestPct}}%)",
     "canliIpucu": "🎥 Live mode is on — frame the cat and hold it steady. The organ map updates each time a frame analysis finishes (3-model pipeline — depends on the machine's speed); the large image is the last analyzed frame, the live preview is in the corner; the bar colors show the confidence level.",
-    "canliKameraIzni": "Camera permission is required for live mode.",
     "dusukGuven": "The organs were located but the confidence is low. A sharper / closer image will improve the result. All organs and their confidence levels are listed below.",
     "guvenilir": "The organs were located reliably. The list shows each organ's confidence level; its 3D position (cm) is under \"Details ▸\".",
     "ipucuAruco": "• If the cabin has an ArUco marker, the 3D position is given in cabin coordinates",
@@ -1065,6 +1062,7 @@
     "analizSonucu": "Analysis Result",
     "arastirmaSorumlulukReddi": "⚠️ For research use only; not for clinical decisions.",
     "beklemeIpucu": "Usually takes 5–30 s · {{sn}} s elapsed",
+    "beklemeIpucuUzun": "May take a few minutes · {{sn}} s elapsed",
     "dosyaSec": "Choose file",
     "galeridenSec": "Choose from Gallery",
     "goruntuSecilmedi": "No image selected",
@@ -1702,14 +1700,13 @@
     "ipucuKayit": "• Close to the cat, in a quiet place, record for <kalin>~5 seconds</kalin> ",
     "ipucuNet": "• Make the single meow / sound clear (little background noise)",
     "kaydediliyor": "Recording…",
-    "kaydet": "🎙 Start recording",
+    "kaydet": "Start recording",
     "kayitBaslatilamadi": "Could not start recording (microphone?).",
     "kayitDurdurulamadi": "Could not stop recording.",
     "kayitYok": "No audio recorded",
     "melEtiketi": "Generate sound heat map",
     "melGoster": " 🔍 Generate heat map (the frequency / time band the model listened to — the analysis takes a bit longer)",
     "melIsiHaritasi": "🔍 Mel heat map — the regions the model listened to (red = strong influence on the decision)",
-    "mikrofonIzni": "Microphone permission is required.",
     "modulAciklama": "Emotion / state classification from a cat's meow (10 classes). Record with the microphone or upload an audio file.",
     "modulBaslik": "Cat Sound Analysis",
     "nokta1": "The model's 3 most likely states are listed below, sorted by confidence.",
@@ -1782,6 +1779,8 @@
   "sonucTablo": {
     "hepsindeKonumYok": "Position not resolved for any of them (outside the cabin / invalid intersection)",
     "mm2Yok": "Area: mm² not computed (no scale) — pixel area shown",
+    "mm2YokKip": "Area: mm² is not computed with this scaling method — pixel area shown",
+    "mm2YokKonum": "Area: mm² not computed because there is no position — pixel area shown",
     "pikselAlan": "{{px}} px²"
   },
   "tanitim": {
@@ -1813,7 +1812,7 @@
   },
   "xai": {
     "isiHaritasiGenel": "🔍 Heat map — the regions the model looked at (red = strong influence on the decision)",
-    "isiHaritasiHasta": "🔍 Heat map — the regions that led the model to the “Sick (At Risk)” decision (red = strong contribution to this decision)",
+    "isiHaritasiHasta": "🔍 Heat map — the regions that led the model to the “At risk” decision (red = strong contribution to this decision)",
     "isiHaritasiSaglikli": "🔍 Heat map — the regions that led the model to the “Healthy” decision (red = strong contribution to this decision)",
     "isiHaritasiUret": " 🔍 Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
     "isiHaritasiUretEtiketi": "Generate heat map",
