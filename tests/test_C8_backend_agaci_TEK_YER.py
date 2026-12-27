@@ -220,37 +220,54 @@ def _tanimli_adlar(dosya: Path) -> set[str] | None:
     return None if adlar & {"*", "__getattr__"} else adlar
 
 
+#: Birinci taraf ürün paketleri → kaynak klasörü (C9: AI paketleri de aynı kapıda).
+_PAKETLER = {
+    "pemf_backend": PAKET,
+    "pemf_ai": KOK / "backend" / "ai" / "src" / "pemf_ai",
+    "pemf_ai_service": KOK / "backend" / "ai" / "src" / "pemf_ai_service",
+}
+
+
+def _import_istekleri(yol: Path, agac: ast.AST):
+    """(satır, modül, alınan ad | None); göreli import dosyanın kendi paketine göre tam ada çevrilir."""
+    kok_dizini = next((p.parent for p in _PAKETLER.values() if p in yol.parents), None)
+    for n in ast.walk(agac):
+        if isinstance(n, ast.Import):
+            yield from ((n.lineno, a.name, None) for a in n.names)
+        elif isinstance(n, ast.ImportFrom):
+            modul = n.module or ""
+            if n.level:
+                if kok_dizini is None:
+                    continue
+                ust = yol.parents[n.level - 1].relative_to(kok_dizini).parts
+                modul = ".".join((*ust, *([modul] if modul else [])))
+            yield from ((n.lineno, modul, a.name) for a in n.names)
+
+
 def test_KRITIK_sunucu_modulu_alan_HER_import_COZULUR_yutulanlar_dahil():
     """`try: from pemf_backend.x import y / except Exception: yedek` (pemf_ai) ya da işlev içi import yanlış ad taşırsa hata VERMEZ: yedek kola
-    düşer (ör. ağırlık indirilmez) ya da ancak o düğmeye basılınca patlar. Burada hepsi koşturulmadan çözülür."""
-    kotu, say, bellek = [], 0, {}
-    for yol in _izlenen("backend/ai", "backend/server", "tools"):
-        if not yol.endswith(".py"):
+    düşer (ör. ağırlık indirilmez, açıklama haritası çıkmaz) ya da ancak o düğmeye basılınca patlar. Burada hepsi koşturulmadan çözülür."""
+    kotu, bellek, say = [], {}, dict.fromkeys(_PAKETLER, 0)
+    for rel in _izlenen("backend/ai", "backend/server", "tools"):
+        if not rel.endswith(".py"):
             continue
-        metin = (KOK / yol).read_text(encoding="utf-8")
-        if "pemf_backend" not in metin:
-            continue
-        for n in ast.walk(ast.parse(metin)):
-            if isinstance(n, ast.Import):
-                istek = [(a.name, None) for a in n.names]
-            elif isinstance(n, ast.ImportFrom) and not n.level:
-                istek = [(n.module, a.name) for a in n.names]
-            else:
+        yol = KOK / rel
+        for satir, modul, ad in _import_istekleri(yol, ast.parse(yol.read_text(encoding="utf-8-sig"))):
+            paket, *alt = modul.split(".")
+            if paket not in _PAKETLER:
                 continue
-            for modul, ad in istek:
-                if modul.split(".")[0] != "pemf_backend":
-                    continue
-                say += 1
-                yer = PAKET.joinpath(*modul.split(".")[1:])
-                dosya = yer / "__init__.py" if yer.is_dir() else yer.with_suffix(".py")
-                if not dosya.is_file():
-                    kotu.append(f"{yol}:{n.lineno}: {modul} yok")
-                elif ad and not (yer / f"{ad}.py").is_file() and not (yer / ad / "__init__.py").is_file():
-                    if dosya not in bellek:
-                        bellek[dosya] = _tanimli_adlar(dosya)
-                    if bellek[dosya] is not None and ad not in bellek[dosya]:
-                        kotu.append(f"{yol}:{n.lineno}: {modul} içinde {ad} yok")
-    assert say > 1000, f"vakum: yalnız {say} import"
+            say[paket] += 1
+            yer = _PAKETLER[paket].joinpath(*alt)
+            dosya = yer / "__init__.py" if yer.is_dir() else yer.with_suffix(".py")
+            # `__init__.py`siz klasör (cat_disease, cat_thermal): kendisi değil, yalnız alt modülü alınabilir
+            if not dosya.is_file() and not (yer.is_dir() and ad):
+                kotu.append(f"{rel}:{satir}: {modul} yok")
+            elif ad and not (yer / f"{ad}.py").is_file() and not (yer / ad / "__init__.py").is_file():
+                if dosya not in bellek:
+                    bellek[dosya] = _tanimli_adlar(dosya) if dosya.is_file() else set()
+                if bellek[dosya] is not None and ad != "*" and ad not in bellek[dosya]:
+                    kotu.append(f"{rel}:{satir}: {modul} içinde {ad} yok")
+    assert say["pemf_backend"] > 1000 and say["pemf_ai"] > 150 and say["pemf_ai_service"], f"vakum: {say}"
     assert not kotu, "\n".join(kotu)
 
 
