@@ -96,6 +96,20 @@ def test_depo_koku_sys_path_te_YOKSA_basa_eklenir(monkeypatch):
     assert mod._AI_PAKET_KOKU == kok
 
 
+def test_KRITIK_sunucu_paketinin_KOKU_sys_path_te_YOKSA_basa_eklenir_paket_ici_CIKAR(monkeypatch):
+    """Betik olarak başlatmada yolda paketin KENDİ klasörü vardır, onu taşıyan `backend/server/src` yoktur → modül başı ikisini düzeltir.
+    Test ortamı `src`yi hep yola koyar; kol burada ortamdan bağımsız kurulur (CI'da hiç koşmuyordu)."""
+    paket = Path(bs.__file__).resolve().parent
+    src = str(paket.parent)
+    kalan = [p for p in sys.path if p and Path(p).resolve() not in (paket, paket.parent)]
+    monkeypatch.setattr(sys, "path", [str(paket), *kalan])
+    _taze_yukle("kp_bs_taze_src")
+    assert sys.path.count(src) == 1 and str(paket) not in sys.path
+    monkeypatch.setattr(sys, "path", [*kalan, src])
+    _taze_yukle("kp_bs_taze_src_var")
+    assert sys.path.count(src) == 1 and sys.path[-1] == src, "zaten yoldaysa ikinci kez eklenmez, sırası değişmez"
+
+
 def test_kapilar_PATLARSA_modul_yine_yuklenir_dis_ag_degerleri_DOGRUDAN_yazilir(monkeypatch):
     """Şifreli yükleyici, pip yasağı ve dış-ağ kapısı istisna atarsa → modül yine yüklenir (main çağrılabilir) ve
     YOLO_OFFLINE=true + NO_ALBUMENTATIONS_UPDATE=1 doğrudan yazılır (gizlilik kilidi sessizce düşmez)."""

@@ -21,6 +21,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import logging
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -133,6 +134,21 @@ def test_KARSIT_KI_G5_dogru_ozetli_MODUL_YANI_agirlik_KABUL_edilir(md, tmp_path,
         mod = _yukle(yol)
     assert Path(mod.MODEL_PATH) == yol.parent / "XGBoost.pkl"
     assert not [r for r in caplog.records if "XGBoost" in r.getMessage()], [r.getMessage() for r in caplog.records]
+
+
+def test_KRITIK_modul_yaninda_agirlik_YOKSA_COZUCUDEN_gelen_yol_kullanilir_ASIL_dosya(md, monkeypatch):
+    """`XGBoost.pkl` modül yanında yokken yol `download_model_sync`ten gelir. Kopya değil ASIL dosya kendi adıyla yürütülür (geçici klasördeki
+    kopya kapsamda asıl dosyaya SAYILMAZ); ağırlık git'te izlendiğinden yokluğu dosya sistemi sorusunda kurulur."""
+    asil = KOK / "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py"
+    agirlik, var = str(asil.parent / "XGBoost.pkl"), os.path.exists
+    monkeypatch.setattr(os.path, "exists", lambda y: str(y) != agirlik and var(y))
+    istenen = []
+    monkeypatch.setattr(md, "download_model_sync", lambda ad: istenen.append(ad) or "INEN.pkl")
+    spec = importlib.util.spec_from_file_location("pemf_ai.cat_disease.inference_cat_disease", asil)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert istenen == ["ai_hub/cat_disease/XGBoost.pkl"]
+    assert mod.MODEL_PATH == "INEN.pkl"
 
 
 # ── 2) Yardımcının kendisi (sahte EN ALT katta: dosya + yan özet / manifest) ────────────────────────────────────────────────────────
