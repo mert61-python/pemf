@@ -192,6 +192,7 @@
     "durdurEtiketi": "Stop the session",
     "frekans": "FREQUENCY",
     "gecen": "ELAPSED",
+    "hedef": "Target: {{hedef}}",
     "kalan": "REMAINING",
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",

@@ -1070,6 +1070,7 @@ export function ControlScreen() {
         bobinFrekanslari={isActive ? coils.filter((c) => c?.running).map((c) => c.frequencyHz) : null}
         // KT1b (Y402): hangi Başlat düğmesiyle başladı (Toplu Başlat / Bobin Ayarlarıyla Başlat); bilinmiyorsa satır yok.
         baslatmaTuru={treatment?.baslatmaTuru ?? null}
+        hedef={treatment?.hedef ?? null}
         onStop={stopSession}
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}

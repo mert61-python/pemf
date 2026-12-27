@@ -282,6 +282,7 @@ export function DashboardScreen() {
             odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
             bobinFrekanslari={coils.filter((c) => c.running).map((c) => c.frequencyHz)}
             baslatmaTuru={seansKarti.baslatmaTuru ?? null}
+            hedef={seansKarti.hedef ?? null}
             onStop={kartDurdur}
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}

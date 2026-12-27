@@ -151,6 +151,8 @@ export interface ActiveTreatment {
   /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ıyla başladı — "toplu" (üst satır) · "bobin" (bobin kartları). Yoksa
    *  (Otomatik / AI Pro / eski sunucu) seans kartı satırı çizmez; "Parametreleri Uygula" bobin kartlarını uygular. */
   baslatmaTuru?: BaslatmaTuru | null;
+  /** BG20: seansın hedefi (Hazır ayar "Doku İyileşmesi" …; VERİ — gösterim `hedefEtiketi`). Elle / AI Pro seansında yok (AI Pro'nun hedefi mod adında). */
+  hedef?: string | null;
 }
 
 /** KT1b (Y402): Kontrol sekmesinin iki Başlat düğmesi — sunucu `baslatma_turu` değerleri. */

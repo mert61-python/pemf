@@ -116,4 +116,12 @@ describe("INC-A-34 (VG-2) — GEÇ GELEN VERİ: Kontrol kartı canlı ölçümle
     expect(u.queryByText(i18n.t("ai.ortak.yuzde", { deger: 10 }))).not.toBeNull();
     expect(u.queryByText(i18n.t("ai.ortak.yuzde", { deger: 20 }))).toBeNull();
   }, 15000);
+
+  it("KRİTİK SIRA (BG20): hazır ayar seansının hedefi benimsemeden SONRA gelir → kartta yazar", async () => {
+    const u = await benimsenmis();
+    expect(u.queryByTestId("seans-hedef")).toBeNull();
+    oturum = { is_active: true, db_session_id: 77, elapsed_sec: 2, remaining_sec: 298, target_condition: "Eklem Ağrısı" };
+    await mutabakat();
+    expect(u.getByTestId("seans-hedef").props.children).toBe(i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.eklemAgrisi") }));
+  }, 15000);
 });

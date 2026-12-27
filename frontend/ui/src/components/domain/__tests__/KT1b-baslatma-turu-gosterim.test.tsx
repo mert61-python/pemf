@@ -41,6 +41,26 @@ describe("seans kartı başlatma türü", () => {
   });
 });
 
+describe("BG20 — seans kartında hedef", () => {
+  const kart = (hedef?: string | null) => (
+    <SessionProgressCard
+      isActive mode="Otomatik" elapsedSec={10} remainingSec={170} durationSec={180} frequencyHz={15} intensityMt={0}
+      hedef={hedef} onStop={() => {}} onEmergencyStop={() => {}}
+    />
+  );
+  afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
+  it("hazır ayar hedefi adıyla yazar (TR + EN); hedefsiz seansta satır YOK", async () => {
+    const u = render(kart("Doku İyileşmesi"));
+    expect(u.getByTestId("seans-hedef").props.children).toBe(`Hedef: ${T("kontrol.hedef.dokuIyilesmesi")}`);
+    await act(async () => { await i18n.changeLanguage("en"); });
+    expect(u.getByTestId("seans-hedef").props.children).toBe(`Target: ${T("kontrol.hedef.dokuIyilesmesi")}`);
+    for (const h of [null, undefined, ""]) {
+      u.rerender(kart(h));
+      expect(u.queryByTestId("seans-hedef")).toBeNull();
+    }
+  });
+});
+
 describe("aralık biçimi (PDF ile aynı kural)", () => {
   it("eşitse tek sayı, değilse en küçük–en büyük; tam değilse 1 ondalık", () => {
     expect(aralikMetni([50, 50])).toBe("50");

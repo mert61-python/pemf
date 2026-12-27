@@ -14,7 +14,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { bridgeBaseUrl: "http://
 
 import { renderHook, act } from "@testing-library/react-native";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { turuIsle, useSessionControl, type SessionStartParams } from "@/hooks/useSessionControl";
+import { hedefIsle, turuIsle, useSessionControl, type SessionStartParams } from "@/hooks/useSessionControl";
 import { baslatmaTuruOku, type ActiveTreatment } from "@/types/domain";
 
 const mockApiPost = apiPost as jest.Mock;
@@ -113,4 +113,53 @@ it("baslatmaTuruOku yalnız 'toplu' / 'bobin' kabul eder", () => {
   expect(baslatmaTuruOku("")).toBeNull();
   expect(baslatmaTuruOku(undefined)).toBeNull();
   expect(baslatmaTuruOku(3)).toBeNull();
+});
+
+describe("BG20 — seansın hedefi (Hazır ayar) kartta bilinir", () => {
+  it("KRİTİK: hazır ayarla başlatılan seansın hedefi yerelde hemen; hedefsiz (elle) seansta null", async () => {
+    const h = renderHook(() => useSessionControl());
+    await act(async () => { await Promise.resolve(); });
+    await act(async () => { await h.result.current.startSession({ ...TEMEL, mode: "Otomatik", targetCondition: "Doku İyileşmesi" }); });
+    expect(h.result.current.treatment?.hedef).toBe("Doku İyileşmesi");
+    await act(async () => { await h.result.current.startSession(TEMEL); });
+    expect(h.result.current.treatment?.hedef).toBeNull();
+    h.unmount();
+  });
+
+  it("yeniden açılışta /session/active'ten okunur; boş / eksik alan → null", async () => {
+    mockApiGet.mockResolvedValue({ is_active: true, duration_minutes: 3, elapsed_sec: 10, target_condition: "Eklem Ağrısı" });
+    const h = renderHook(() => useSessionControl());
+    await act(async () => { await Promise.resolve(); });
+    expect(h.result.current.treatment?.hedef).toBe("Eklem Ağrısı");
+    h.unmount();
+    for (const target_condition of ["", undefined]) {
+      mockApiGet.mockResolvedValue({ is_active: true, duration_minutes: 3, elapsed_sec: 10, target_condition });
+      const h2 = renderHook(() => useSessionControl());
+      await act(async () => { await Promise.resolve(); });
+      expect(h2.result.current.treatment?.hedef).toBeNull();
+      h2.unmount();
+    }
+  });
+
+  it("KRİTİK SIRA (geç gelen veri): başka ekranda başlayan seans önce hedefsiz benimsenir, hedef mutabakatta gelir; seans bitince yazılmaz", async () => {
+    mockApiGet.mockResolvedValue(null);
+    const h = renderHook(() => useSessionControl());
+    await act(async () => { await Promise.resolve(); });
+    act(() => { h.result.current.benimse({ mode: "Otomatik", frequencyHz: 15, intensityMt: 0, remainingMin: 3, elapsedSec: 0, durationSec: 180, isActive: true }); });
+    expect(h.result.current.treatment?.hedef).toBeUndefined();
+    mockApiGet.mockResolvedValue({ is_active: true, elapsed_sec: 5, remaining_sec: 175, duration_minutes: 3, target_condition: "Kas Spazmı" });
+    await act(async () => { jest.advanceTimersByTime(2000); await Promise.resolve(); await Promise.resolve(); });
+    expect(h.result.current.treatment?.hedef).toBe("Kas Spazmı");
+    mockApiGet.mockResolvedValue({ is_active: false, target_condition: "Eklem Ağrısı" });
+    await act(async () => { jest.advanceTimersByTime(2000); await Promise.resolve(); await Promise.resolve(); });
+    expect(h.result.current.treatment).toMatchObject({ isActive: false, hedef: "Kas Spazmı" });
+    h.unmount();
+  });
+
+  it("hedefIsle: seans yoksa null · aynıysa AYNI nesne · farklıysa yeni nesne", () => {
+    const t: ActiveTreatment = { mode: "Otomatik", frequencyHz: 1, intensityMt: 0, remainingMin: 1, elapsedSec: 0, durationSec: 60, isActive: true, hedef: "A" };
+    expect(hedefIsle(null, "A")).toBeNull();
+    expect(hedefIsle(t, "A")).toBe(t);
+    expect(hedefIsle(t, "B")).toEqual({ ...t, hedef: "B" });
+  });
 });

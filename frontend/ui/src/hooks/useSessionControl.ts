@@ -92,6 +92,8 @@ interface SessionActiveResponse {
   db_session_id?: number | null;
   /** KT1b (Y402): Kontrol'ün hangi Başlat'ıyla başladı ("toplu" / "bobin"; yoksa boş). */
   baslatma_turu?: string;
+  /** BG20: seansın hedefi (Hazır ayar); elle seansta boş, AI Pro'da yok. */
+  target_condition?: string;
 }
 /** POST /api/session/start|stop + /api/hardware/command ortak yanıt zarfı. */
 interface SessionActionResponse {
@@ -106,6 +108,10 @@ interface SessionActionResponse {
 /** KT1b (Y402): mutabakattan öğrenilen başlatma türünü seansa işle — değişmediyse (ya da seans yoksa) AYNI nesne döner. */
 export function turuIsle(prev: ActiveTreatment | null, tur: BaslatmaTuru): ActiveTreatment | null {
   return prev && prev.baslatmaTuru !== tur ? { ...prev, baslatmaTuru: tur } : prev;
+}
+/** BG20: mutabakattan öğrenilen hedefi seansa işle (WS taşımaz — başka ekranda başlayan seans) — değişmediyse AYNI nesne. */
+export function hedefIsle(prev: ActiveTreatment | null, hedef: string): ActiveTreatment | null {
+  return prev && prev.hedef !== hedef ? { ...prev, hedef } : prev;
 }
 
 export function useSessionControl(): SessionControlResult {
@@ -216,6 +222,7 @@ export function useSessionControl(): SessionControlResult {
           durationSec: totalSec,
           isActive: true,
           baslatmaTuru: baslatmaTuruOku(sess.baslatma_turu), // KT1b: yeniden açılışta da seans kartı ve Uygula kaynağı
+          hedef: sess.target_condition || null, // BG20
         });
         startTimer(totalSec, elapsed);
       }
@@ -255,6 +262,8 @@ export function useSessionControl(): SessionControlResult {
       // KT1b (Y402): benimsenen seansın başlatma türü (WS taşımaz) mutabakattan öğrenilir — seans kartı + Uygula kaynağı.
       const tur = baslatmaTuruOku(sess.baslatma_turu);
       if (sess.is_active && tur) setTreatment((prev) => turuIsle(prev, tur));
+      const hedef = sess.target_condition;
+      if (sess.is_active && hedef) setTreatment((prev) => hedefIsle(prev, hedef)); // BG20
       if (!sess.is_active) {
         if (durdurmaUcustaRef.current) return; // INC-A-16: kapanışı durdurma yanıtı yapar (teyitsizlik bayrağı önce)
         stopTimer();
@@ -422,6 +431,7 @@ export function useSessionControl(): SessionControlResult {
           durationSec: totalSec,
           isActive: true,
           baslatmaTuru: params.baslatmaTuru ?? null, // KT1b: seans kartı "Başlatma: …" + Uygula kaynağı
+          hedef: params.targetCondition || null, // BG20: kartta "Hedef: Doku iyileşmesi"
         });
         startTimer(totalSec);
         return true;
