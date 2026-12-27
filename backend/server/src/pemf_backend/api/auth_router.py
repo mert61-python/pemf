@@ -302,13 +302,19 @@ async def _exchange_code_for_token(request: Request):
 
 def _yeni_eslesme_bildir(kayit: dict) -> None:
     """TE-8 (Y529-3): HER yeni eşleşmede cihaz ekranında görünür UYARI bildirimi (iki dilde; kod / anahtar YOK) — sahibin haberi olmadan
-    cihaz eklenemesin. Günlük satırı `eslesme.eslestir`te ("Eşleştirildi: …", S-242.3 (e)). Bildirim takası ASLA düşürmez."""
+    cihaz eklenemesin. DS-05 (BLD-8): eşleşmiş telefonlara da gider (Güvenlik kanalı). Günlük satırı `eslesme.eslestir`te ("Eşleştirildi: …",
+    S-242.3 (e)). Bildirim takası ASLA düşürmez."""
     try:
         from pemf_backend.api import api_server
+        from pemf_backend.device import live_state
 
         ad = str(kayit.get("ad") or "") or "-"
         kimlik = str(kayit.get("kimlik") or "")[:8]
-        api_server._bildir(lambda d: ceviri.t("bildirim.yeniEslesme", dil=d, ad=ad, kimlik=kimlik), "warning")
+        api_server._bildir(
+            lambda d: ceviri.t("bildirim.yeniEslesme", dil=d, ad=ad, kimlik=kimlik),
+            "warning",
+            meta=live_state.cihaz_meta("BLD-8"),
+        )
     except Exception:
         logging.exception("yeni eslesme bildirimi gonderilemedi (eslesme TAMAM)")
 

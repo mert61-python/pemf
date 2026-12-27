@@ -111,8 +111,6 @@ YALNIZ_ZIL = {
     "api_server.py · _start_ack_watch · bildirim.kosuKaydiDuzeltildi": "ESP başlatmayı almadı, bobin çalışmıyor",
     "api_server.py · estop_mandalini_sifirla · yazim.get": "mandal dosyası yazılamadı: kurulum arızası, bobin durumu değil",
     "api_server.py ·  · yazim.get": "mandal dosyası yazılamadı: kurulum arızası, bobin durumu değil",
-    "ai_router.py · _kabin_okunamaz_bildir · bildirim.aiProKabinYapilandirma": "AI Pro kendiliğinden durdu → BLD-6 (G6b, ai_router)",
-    "ai_router.py · _doz_hatasi_bildir · bildirim.aiProDozUretmedi": "AI Pro kendiliğinden durdu → BLD-6 (G6b, ai_router)",
 }
 
 

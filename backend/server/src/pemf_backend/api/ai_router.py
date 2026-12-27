@@ -2,6 +2,7 @@
 import asyncio
 import base64
 import functools
+import inspect
 import logging
 import math as _math
 import os
@@ -37,7 +38,7 @@ from pemf_backend.ai.ses_kalitesi import normalize_entropi as ses_normalize_entr
 from pemf_backend.ai.ses_kalitesi import sessiz_mi as ses_sessiz_mi
 from pemf_backend.ai.ses_kalitesi import wav_rms_dbfs as ses_wav_rms_dbfs
 from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
-from pemf_backend.device import estop_mandali  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
+from pemf_backend.device import estop_mandali, live_state  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
 from pemf_backend.device.stm32_protocol_limits import (
     AI_PRO_DUTY_MAX_RATIO,
     normalize_ai_pro_duty_ratio,
@@ -324,15 +325,27 @@ def _bitince_haber_ver(metin):
     def _sar(uc):
         @functools.wraps(uc)
         async def _uc(*args, **kwargs):
+            istek = kwargs.pop("bld_istek", None)
             yanit = await uc(*args, **kwargs)
             try:
-                from pemf_backend.device import live_state
+                from pemf_backend.security import jeton
 
-                live_state._bildir(metin, "success", meta=live_state.cihaz_meta("BLD-10"))
+                # DS-06 (DG-2): istemci vazgeçtiyse (120 sn, kapanan ekran) sonuç teslim edilmez, Geçmiş'e de yazılmaz → haber YOK
+                if istek is None or not await jeton._istemci_koptu_mu(istek):
+                    live_state._bildir(metin, "success", meta=live_state.cihaz_meta("BLD-10"))
             except Exception:
                 logger.warning("Analiz bildirimi gönderilemedi (analiz etkilenmedi)", exc_info=True)
             return yanit
 
+        imza = inspect.signature(uc)
+        _uc.__signature__ = (
+            imza.replace(  # FastAPI isteği yalnız imzada `Request` türlü parametre varsa verir (OpenAPI'ye girmez)
+                parameters=[
+                    *imza.parameters.values(),
+                    inspect.Parameter("bld_istek", inspect.Parameter.KEYWORD_ONLY, annotation=Request),
+                ]
+            )
+        )
         return _uc
 
     return _sar
@@ -926,6 +939,8 @@ def _extract_organ_target(organs_by_id, organ_id, overlay, hat=None):
 
 #: 1-C inceleme i7-F-8: kabin yapılandırması okunamazken eylem bildirimi — seans (onay) başına BİR KEZ.
 _kabin_okunamaz_bildirilen: dict = {"anahtar": None}
+#: DS-05: kabin yapılandırması yüzünden SON ret (seans anahtarı + monotonik an) — o sırada gelen durmaya "hedef kayboldu" denmez.
+_kabin_okunamaz_son: dict = {"anahtar": None, "an": 0.0}
 
 
 def _kabin_okunamaz_bildir() -> None:
@@ -937,10 +952,13 @@ def _kabin_okunamaz_bildir() -> None:
 
         with _apx._session_lock:
             _anahtar = _apx._active_session.get("onay_kimligi") or _apx._active_session.get("session_id") or ""
+        _kabin_okunamaz_son.update(anahtar=_anahtar, an=time.monotonic())
         if _kabin_okunamaz_bildirilen.get("anahtar") == _anahtar:
             return
         _kabin_okunamaz_bildirilen["anahtar"] = _anahtar
-        _apx._bildir(lambda d: ceviri.t("bildirim.aiProKabinYapilandirma", dil=d), "error")
+        _apx._bildir(
+            lambda d: ceviri.t("bildirim.aiProKabinYapilandirma", dil=d), "error", meta=live_state.cihaz_meta("BLD-6")
+        )
     except Exception:
         logger.debug("kabin okunamaz bildirimi gönderilemedi", exc_info=True)
 
@@ -961,9 +979,55 @@ def _doz_hatasi_bildir() -> None:
         if _doz_hatasi_bildirilen.get("anahtar") == _anahtar:
             return
         _doz_hatasi_bildirilen["anahtar"] = _anahtar
-        _apx._bildir(lambda d: ceviri.t("bildirim.aiProDozUretmedi", dil=d), "error")
+        _apx._bildir(
+            lambda d: ceviri.t("bildirim.aiProDozUretmedi", dil=d), "error", meta=live_state.cihaz_meta("BLD-6")
+        )
     except Exception:
         logger.debug("doz hatası bildirimi gönderilemedi", exc_info=True)
+
+
+#: DS-05 (BLD-6): haberi verilmiş kayıp duraklatması (kaçıncı Sürdür'den sonra, ne zaman) — duraklatma başına TEK haber.
+_kendi_durma_bildirilen: dict = {"durak": None}
+
+
+def _kendiliginden_durdu_bildir(teyitsiz, doz: bool = False) -> None:
+    """DS-05 (K-d36): hedef / kamera kaybıyla ONAYLI durma zile + telefona nedenini TEK cümleyle söyler ("AI Pro kendiliğinden
+    durdu"). Önce STOP, sonra bu haber. `teyitsiz` STOP'ta YOK: o olayın haberi BLD-1'dir, "Bobinler durduruldu" yanlış güvence
+    olurdu (INC-D-52); duraklatmada STOP yinelenir, teyit gelince haber gider. `doz`: kayıp doz modeli hatasından sayıldı.
+    Plaka kaybının haberi `_sabit_numune_stopu`nda. ASLA fırlatmaz."""
+    if teyitsiz:
+        return
+    try:
+        import pemf_backend.api.api_server as _apx
+
+        durak = estop_mandali.kayip_duraklatmasi()
+        kimlik = (durak["surdurme"], durak["zaman"])
+        if not durak["aktif"] or durak["neden"] == "plaka" or _kendi_durma_bildirilen["durak"] == kimlik:
+            return
+        _kendi_durma_bildirilen["durak"] = kimlik
+        # Kabin yapılandırması okunamıyorsa nedenini ve ne yapılacağını kendi haberi söyledi (`_kabin_okunamaz_bildir`, BLD-6);
+        # üstüne "hedef kayboldu" demek operatöre hayvanı boşuna yeniden konumlatırdı (i7-F-8).
+        with _apx._session_lock:
+            _anahtar = _apx._active_session.get("onay_kimligi") or _apx._active_session.get("session_id") or ""
+        if durak["neden"] == "hedef" and _kabin_okunamaz_son["anahtar"] == _anahtar:
+            if time.monotonic() - _kabin_okunamaz_son["an"] <= _ORGAN_LOCALIZE_INTERVAL_S + 5.0:
+                return
+        baslamadi = _surus_muhasebesi.surdu_mu(_muhasebe_sid()) is False
+
+        def _metin(d):
+            if doz:
+                neden = ceviri.t("bildirim.aiProDurmaNedeni.doz", dil=d)
+            elif durak["neden"] == "kamera":
+                neden = ceviri.t("bildirim.aiProDurmaNedeni.kamera", dil=d)
+            else:
+                neden = ceviri.t("bildirim.aiProDurmaNedeni.hedef", dil=d)
+            if baslamadi:  # TE-16: bobin hiç sürülmediyse "durduruldu" denmez
+                return ceviri.t("bildirim.aiProBaslamadi", dil=d, neden=neden)
+            return ceviri.t("bildirim.aiProKendiligindenDurdu", dil=d, neden=neden)
+
+        _apx._bildir(_metin, "warning", meta=live_state.cihaz_meta("BLD-6"))
+    except Exception:
+        logger.warning("AI Pro kendiliğinden durdu haberi gönderilemedi (STOP etkilenmedi)", exc_info=True)
 
 
 def _sabit_numune_neden_metni(odak_engeli, dil: str | None = None) -> str:
@@ -1029,7 +1093,12 @@ def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
         _surus_muhasebesi.durdu(_muhasebe_sid(), _sabit_numune_neden_kodu(odak_engeli))
         if bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProSabitNumuneDurdu", dil=d))
-            _apx._bildir(lambda d: _sabit_numune_neden_metni(odak_engeli, dil=d), "warning")
+            # DS-05 (BLD-6): telefona da — STOP teyitsizse yalnız zil ("durduruldu" yanlış güvence; telefona BLD-1 gitti)
+            _apx._bildir(
+                lambda d: _sabit_numune_neden_metni(odak_engeli, dil=d),
+                "warning",
+                meta=None if _teyitsiz else live_state.cihaz_meta("BLD-6"),
+            )
             logger.warning(
                 "AI Pro (sabit numune): hedef %d sn doğrulanamadı → bobinler DURDURULDU (engel: %s; sürüş operatör Sürdür'e basınca sürer — Y521).",
                 int(_SABIT_NUMUNE_TOLERANS_S),
@@ -2400,6 +2469,7 @@ def _kamera_kaybi_stopu(seri: int) -> None:
                 "AI Pro: kabin kamerası %d ardışık okumadır kare vermiyor → bobinler DURDURULDU (sürüş operatör Sürdür'e basınca sürer — Y521).",
                 seri,
             )
+        _kendiliginden_durdu_bildir(_teyitsiz)
     except Exception:
         logger.exception("AI Pro: kamera kaybı STOP hatası")
 
@@ -2424,6 +2494,7 @@ def _duraklatma_stopu(bildir: bool) -> None:
         _teyitsiz = _apx._stop_session_coils(range(1, 8))
         if bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
+        _kendiliginden_durdu_bildir(_teyitsiz)  # ilk STOP teyitsizdiyse haber teyit gelince gider
     except Exception:
         logger.exception("AI Pro: kayıp duraklatması STOP hatası")
 
@@ -2763,6 +2834,7 @@ def _ai_pro_loop(dongu_muhru=None):
             )
             _surulen: list = []  # D1.84: bu turda telde GERÇEKTEN sürülen bobinler (perCoil `suruldu`)
             _odak_engeli = None  # Y300: bu turda doz planı ENGELLİ ise sağlayıcının engeli (panel nedeni)
+            _doz_hatali = False  # DS-05: bu turun kaybı doz modeli hatası mı (telefon haberinin nedeni)
             _dogrulama_kalan = None  # Y300: tolerans penceresinde kalan sn (yalnız doğrulanamayan turda; panel)
 
             # ── ODAK planı → per-coil → sür (YALNIZCA hedef bulunduysa; el yerine organ-tespiti koşulu) ──
@@ -2787,6 +2859,7 @@ def _ai_pro_loop(dongu_muhru=None):
                         _odak_engeli = getattr(_aktif_saglayici(), "son_odak_engel", None)
                     else:
                         _doz_hatasi_bildir()
+                        _doz_hatali = True
                     _surulebilir_hedef = False
                 else:
                     # ⚠️ D1.81 (İG-5.3/5.29): yukarıdaki "seans hâlâ aktif mi" bakışı TAHMİNDEN ÖNCEDİR; tahmin (CPU 0,3–2,2
@@ -2876,6 +2949,7 @@ def _ai_pro_loop(dongu_muhru=None):
                                 "(surus operator Surdur'e basinca devam eder — Y521).",
                                 _lost_streak,
                             )
+                        _kendiliginden_durdu_bildir(_teyitsiz2, doz=_doz_hatali)
                     except Exception:
                         logger.exception("AI Pro: hedef-kayip STOP hatasi")
 
@@ -4253,7 +4327,7 @@ def _frame_hedef_durumu(muhur, bulundu: bool) -> int:
         return _frame_kayip["seri"]
 
 
-async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK) -> None:
+async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: bool = False) -> None:
     """İG-5.1: AI'nın sürdüğü bobinlere STOP (döngünün hedef-kaybı durdurmasıyla aynı kapsam). STOP yalnız artar (Ö.4-Y8).
 
     ⚠️ 1-C inceleme i7-F-1: STOP'tan ÖNCE hedef-kaybı nesli artar → bu STOP'tan önce başlamış bir "bulundu" gözlemi
@@ -4272,6 +4346,7 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK) -> No
         _teyitsiz = await _apx._durdurma_is_parcaciginda(_apx._stop_session_coils, range(1, 8), ad="frame-kayip-stop")
         if _bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybiMobil", dil=d))
+        _kendiliginden_durdu_bildir(_teyitsiz, doz=doz)
     except Exception:
         logger.exception("AI Pro /frame: hedef-kayıp STOP hatası")
     if _bildir:
@@ -4432,7 +4507,7 @@ async def ai_pro_frame(
             _doz_hatasi_bildir()
             _seri = _frame_hedef_durumu(_muhur, False)
             if _seri >= _AI_LOST_STOP_STREAK:
-                await _frame_kayip_stopu("doz modeli hatası", _seri)
+                await _frame_kayip_stopu("doz modeli hatası", _seri, doz=True)
         elif _surulebilir_hedef and session_active and not is_foreign:
             _frame_hedef_durumu(_muhur, True)  # hedef bulundu VE geçerli doz → kayıp sayacı sıfırlanır
             # Audit P2: _drive_coils_ai_pro senkron seri port yazımı yapar (bobin başına ~onlarca ms; D1.83'e kadar 6-7

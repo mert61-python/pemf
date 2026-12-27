@@ -316,6 +316,6 @@ def test_KRITIK_i7F6_TEYITSIZ_hedef_kaybi_STOPu_OPERATORE_BILDIRILIR(o_kayip, mo
     o.bildirim.clear()
     for _ in range(N_PIN):
         ap.kare(o)
-    hata = [m for m, t in o.bildirim if t == "error" and "DOĞRULANAMADI" in m]
+    hata = [m for m, t in o.bildirim if t == "error" and "durduğunu bildirmedi" in m]
     assert hata, f"teyitsiz hedef-kaybı STOP'u operatöre BİLDİRİLMEDİ (bildirimler: {o.bildirim})"
     assert any("hedef-kayb" in m for m in hata), hata
