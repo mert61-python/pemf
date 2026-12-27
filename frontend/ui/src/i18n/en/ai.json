@@ -617,6 +617,11 @@
       "dusuk": "low likelihood",
       "olasi": "likely"
     },
+    "ortalama": {
+      "ates": "temperature ~38.5 °C",
+      "kilo": "weight ~4 kg",
+      "nabiz": "heart rate ~140"
+    },
     "ozellik": {
       "atesSemptom": "Fever (sign)",
       "burunAkintisi": "Nasal discharge",
@@ -662,7 +667,7 @@
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
     "teshisiBaslat": "Evaluate signs",
-    "varsayilanVital": "ℹ️ Because heart rate, temperature or weight was not entered, the average values of a healthy cat were used (heart rate ~140, temperature ~38.5°C, weight ~4 kg). Entering your own measurements makes the result more accurate."
+    "varsayilanVital": "ℹ️ For the values you did not enter, the average of a healthy cat was used: {{liste}}. Entering your own measurements makes the result more accurate."
   },
   "hata": {
     "analizHatasi": "An error occurred during the analysis.",

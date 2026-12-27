@@ -85,10 +85,6 @@ const yanit = (veri: unknown, durum = 200) => ({
 function parcalar(govde: any): [string, any][] {
   return Array.isArray(govde?._parts) ? (govde._parts as [string, any][]) : [];
 }
-/** RN'nin GERÇEK çok parçalı serileştiricisinin (`getParts`) `file` parçası — cihazda telden giden başlıklar. */
-function dosyaParcasi(govde: any): any {
-  return typeof govde?.getParts === "function" ? govde.getParts().find((p: any) => p.fieldName === "file") : undefined;
-}
 
 // ⚠️ Jest'in node ortamındaki küresel `FormData` (undici) RN dosya nesnesini "[object Object]" dizgesine çevirir (ölçüldü) — cihazdaki
 // davranış DEĞİL. Platform katı en altta: RN'nin kendi FormData sınıfı (cihazda çalışan) küresele konur, sonda geri alınır.

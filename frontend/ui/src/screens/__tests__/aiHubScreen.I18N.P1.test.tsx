@@ -322,7 +322,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(u.getByText("%80.0")).toBeTruthy(); // olasılık listesi: TR önek biçimi
     expect(u.getByText("🔍 Kararı sürükleyenler: Öksürük ↑")).toBeTruthy();
     expect(u.getByText("Tüm olasılıklar (güvene göre)")).toBeTruthy();
-    expect(u.getByText("ℹ️ Nabız, ateş ya da kilo yazılmadığı için sağlıklı bir kedinin ortalama değerleri kullanıldı (nabız ~140, ateş ~38.5°C, kilo ~4 kg). Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.")).toBeTruthy();
+    expect(u.getByText("ℹ️ Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.")).toBeTruthy();
     const kayit = logCagrisi();
     expect(kayit).toHaveLength(1);
     expect(kayit[0].module).toBe("Hastalık Analizi");

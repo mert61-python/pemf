@@ -25,6 +25,9 @@ const isWeb = Platform.OS === "web";
 // Dışa aktarılan sayfa bunu ilk karede zaten bildirir (scripts/postexport-web.js); bu kol geliştirme sunucusu ve öteki yollar için.
 if (isWeb && typeof document !== "undefined" && document.documentElement) {
   document.documentElement.style.colorScheme = "dark";
+  // Yer tutucu rengi verilmeyen kutularda (66 kutunun 40'ı) yer tutucu, yazılmış değerle AYNI beyazdı: boş "Nabız" kutusu dolu sanılıyordu.
+  // react-native-web rengi bu değişkenden okur; kutunun kendi `placeholderTextColor`u varsa o geçerlidir.
+  document.documentElement.style.setProperty("--placeholderTextColor", colors.textMuted);
 }
 
 export default function RootLayout() {

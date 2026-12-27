@@ -7,7 +7,7 @@ let mockMode: "veterinarian" | "researcher" = "veterinarian";
 let mockResearch = true;
 let mockHasta: Record<string, unknown> = {};
 const mockTost = jest.fn();
-const mockPost = jest.fn(async () => ({ status: "error" }));
+const mockPost = jest.fn(async (): Promise<Record<string, unknown>> => ({ status: "error" }));
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
   apiPost: (...a: unknown[]) => mockPost(...(a as [])),
@@ -89,6 +89,45 @@ describe("DA-14 — kayıtlı yaş ve kilo formda hazır", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
     expect(deger(u, "Weight (kg)")).toBe("4.5");
+  });
+});
+
+describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
+  beforeEach(() => { mockPost.mockResolvedValue({ status: "success", results: [{ disease: "gastroenteritis", probability: 0.8 }] }); });
+  afterEach(() => { mockPost.mockResolvedValue({ status: "error" }); });
+  const not = (u: ReturnType<typeof ac>) => u.queryByText(/sağlıklı bir kedinin ortalaması/)?.props.children;
+
+  it("KRİTİK: kilo kayıttan geldiyse 'kilo ~4 kg' denmez", async () => {
+    const u = ac({ id: "o1", name: "Minnoş", age: "7", weight: "4.8" });
+    await degerlendir(u);
+    expect(not(u)).toBe("ℹ️ Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.");
+  });
+
+  it("yalnız kilo eksikse yalnız kilo", async () => {
+    const u = ac({ id: "o2", name: "Boncuk" });
+    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39");
+    fireEvent.changeText(u.getByLabelText(/^Nabız/), "150");
+    await degerlendir(u);
+    expect(not(u)).toContain("kullanıldı: kilo ~4 kg. ");
+  });
+
+  it("üçü de yazıldıysa not çizilmez; ekrandan çıkıp dönünce doğru kalır", async () => {
+    const h = { id: "o3", name: "Zeytin", weight: "4.5" };
+    const u = ac(h);
+    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39");
+    await degerlendir(u);
+    expect(not(u)).toContain("kullanıldı: nabız ~140. ");
+    u.unmount();
+    expect(not(ac(h))).toContain("kullanıldı: nabız ~140. ");
+  });
+
+  it("KARŞIT: üç değer de yazıldıysa not yok", async () => {
+    const u = ac({ id: "o4", name: "Duman", weight: "4.5" });
+    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39");
+    fireEvent.changeText(u.getByLabelText(/^Nabız/), "150");
+    await degerlendir(u);
+    expect(u.getByText(/En olası/)).toBeTruthy();
+    expect(not(u)).toBeUndefined();
   });
 });
 

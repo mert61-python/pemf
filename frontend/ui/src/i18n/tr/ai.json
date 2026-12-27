@@ -617,6 +617,11 @@
       "dusuk": "düşük olasılık",
       "olasi": "olası"
     },
+    "ortalama": {
+      "ates": "ateş ~38,5 °C",
+      "kilo": "kilo ~4 kg",
+      "nabiz": "nabız ~140"
+    },
     "ozellik": {
       "atesSemptom": "Ateş (belirti)",
       "burunAkintisi": "Burun akıntısı",
@@ -662,7 +667,7 @@
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
     "teshisiBaslat": "Belirtileri değerlendir",
-    "varsayilanVital": "ℹ️ Nabız, ateş ya da kilo yazılmadığı için sağlıklı bir kedinin ortalama değerleri kullanıldı (nabız ~140, ateş ~38.5°C, kilo ~4 kg). Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur."
+    "varsayilanVital": "ℹ️ Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: {{liste}}. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur."
   },
   "hata": {
     "analizHatasi": "Analiz sırasında bir hata oluştu.",

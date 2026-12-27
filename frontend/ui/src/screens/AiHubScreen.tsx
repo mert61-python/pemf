@@ -34,7 +34,7 @@ import { ucuslariUnut, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
 import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analizKaydi";
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
-import { apiGet, apiPost, authHeaders, platformAlert, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
+import { apiGet, apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { aiDetayCumlesi } from "@/utils/aiHataDetayi";
@@ -1523,10 +1523,11 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   const [form, setForm] = useState(moduleCache.disease?.form ?? { age: kayittanSayi(secili?.age), weight: kayittanSayi(secili?.weight), hr: "", temp: "", duration: "" });
   const girdiler = useRef<(TextInput | null)[]>([]);  // UX-115: klavyede "İleri" → sonraki kutu
   const [selectedSymptoms, setSelectedSymptoms] = useState<number[]>(moduleCache.disease?.symptoms ?? []);
-  const [resultUsedDefaults, setResultUsedDefaults] = useState<boolean>(moduleCache.disease?.usedDefaults ?? false);
+  // Sonucun dayandığı ortalama değerler (yazılmayanlar) — DA-14: kilo kayıttan dolu geldiği hâlde "kilo ~4 kg kullanıldı" yazıyordu.
+  const [ortalamalar, setOrtalamalar] = useState<("hr" | "temp" | "weight")[]>(moduleCache.disease?.ortalamalar ?? []);
   // UX-015: sonucun dayandığı belirti sayısı ("N belirtiyle sınırlı tahmin")
   const [resultBelirtiSayisi, setResultBelirtiSayisi] = useState<number>(moduleCache.disease?.belirtiSayisi ?? 0);
-  useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, usedDefaults: resultUsedDefaults, belirtiSayisi: resultBelirtiSayisi }; }, [result, xai, form, selectedSymptoms, resultUsedDefaults, resultBelirtiSayisi]);
+  useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, ortalamalar, belirtiSayisi: resultBelirtiSayisi }; }, [result, xai, form, selectedSymptoms, ortalamalar, resultBelirtiSayisi]);
 
   const toggleSymptom = (idx: number) => {
     if (selectedSymptoms.includes(idx)) setSelectedSymptoms(selectedSymptoms.filter(i => i !== idx));
@@ -1564,7 +1565,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
     // Kullanıcı gerçek nabız/ateş/kilo girerse ayırt edicilik artar (ör. ateşli sindirim →
     // gastroenterit yerine panleukopeni). Not: normal-default'lar backend'in vital validasyonunu
     // (0<x aralık) geçtiği için 422 alınmaz.
-    const usedDefaults = !form.weight || !form.hr || !form.temp;
+    const yazilmayan = (["hr", "temp", "weight"] as const).filter((alan) => !vitalGirildi(form[alan]));
     setLoading(true);
     const res = await apiPost<any>("/ai/disease", {
       age: formSayisi(form.age) || 3,        // yetişkin kedi ortalaması
@@ -1596,7 +1597,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
         : null;
       setResult(res.results);
       setXai(suzulmusXai); // sunum-katmanı XAI (alan yoksa satır gizli)
-      setResultUsedDefaults(usedDefaults);
+      setOrtalamalar(yazilmayan);
       setResultBelirtiSayisi(selectedSymptoms.length);
       const top = res.results?.[0];
       // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
@@ -1673,7 +1674,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
               })()}
               <Text style={styles.ctSubLabel}>{t("ai.hastalik.sonuc.tumOlasiliklar")}</Text>
               {result.map((r, i) => (
-                <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs }}>
+                <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs }}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.resultText}>{i + 1}. {degerAdi(r.disease)}</Text>
                     {evSahibi && hastalikAciklamasi(r.disease) ? <Text style={styles.photoGuideItem}>{hastalikAciklamasi(r.disease)}</Text> : null}
@@ -1686,9 +1687,11 @@ function DiseaseModule({ patientName }: { patientName: string }) {
               <XaiSatiri xai={xai} etiketle={(f) => diseaseFeatureAdi(f)} />
             </>
           )}
-          {resultUsedDefaults && result.length > 0 && (
+          {ortalamalar.length > 0 && result.length > 0 && (
             <Text style={styles.diseaseDefaultsNote}>
-              {t("ai.hastalik.varsayilanVital")}
+              {t("ai.hastalik.varsayilanVital", {
+                liste: ortalamalar.map((alan) => alan === "hr" ? t("ai.hastalik.ortalama.nabiz") : alan === "temp" ? t("ai.hastalik.ortalama.ates") : t("ai.hastalik.ortalama.kilo")).join(", "),
+              })}
             </Text>
           )}
           <GecmisKaydi sonuc={result} />
