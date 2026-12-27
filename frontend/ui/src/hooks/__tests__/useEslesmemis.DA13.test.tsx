@@ -5,7 +5,7 @@ import React, { useEffect } from "react";
 import { Text } from "react-native";
 
 import { useEslesmemis } from "@/hooks/useEslesmemis";
-import { eslesmeGerekli, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { eslesmeGerekli, eslesmeRehberiDinle, eslesmeRehberiniAc, eslesmeTamam } from "@/services/eslesmeDurumu";
 
 function Ekran({ cocuk }: { cocuk?: React.ReactNode }) {
   return <><Text>{useEslesmemis() ? "ESLESMEMIS" : "NORMAL"}</Text>{cocuk}</>;
@@ -21,6 +21,16 @@ it("KRİTİK SIRA: sinyal sonradan gelince değişir, eşleşince geri döner; s
   expect(u.queryByText("NORMAL")).not.toBeNull();
   u.unmount();
   act(() => eslesmeGerekli());
+});
+
+it("rehber dinleyicisi bırakılınca bir daha çağrılmaz (sökülmüş kabuk rehber açmaz)", () => {
+  const ac = jest.fn();
+  const birak = eslesmeRehberiDinle(ac);
+  eslesmeRehberiniAc();
+  expect(ac).toHaveBeenCalledTimes(1);
+  birak();
+  eslesmeRehberiniAc();
+  expect(ac).toHaveBeenCalledTimes(1);
 });
 
 it("takılırken var olan sinyal ilk çizimde görünür", () => {

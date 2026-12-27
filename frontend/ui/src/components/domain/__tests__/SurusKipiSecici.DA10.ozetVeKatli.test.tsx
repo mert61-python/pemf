@@ -26,7 +26,8 @@ describe("DA-10 — kipOzeti", () => {
   it("hepsi çift · hepsi tek · karışık (tek yönlü olanların numarası, sıralı); 6 ve 7 sayılmaz", () => {
     expect(kipOzeti(bobinler([...BES(false), true, true]))).toBe("çift yönlü (bipolar)");
     expect(kipOzeti(bobinler([...BES(true), true, true]))).toBe("tek yönlü (unipolar)");
-    expect(kipOzeti([...bobinler([true, false, true, false, false, true, true])].reverse())).toBe("karışık (tek yönlü: 1, 3)");
+    const [b1, b2, b3, b4, b5] = bobinler([true, false, true, false, true]);
+    expect(kipOzeti([b3, b5, b1, b4, b2])).toBe("karışık (tek yönlü: 1, 3, 5)"); // geliş sırası ne olursa olsun numara sırası
   });
 
   it("KRİTİK GEÇ GELEN VERİ: yetenek bildirilmeden 'bilinmiyor'; bildirilince aynı çağrı gerçek kipi söyler", () => {

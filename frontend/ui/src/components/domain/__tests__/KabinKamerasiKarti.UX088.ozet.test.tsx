@@ -56,6 +56,14 @@ it("KRİTİK UX-088: bağlı DEĞİL / seçilmedi → tek ileti + [Kameraları t
   expect(u2.queryByTestId("kabin-kamerasi-tara")).not.toBeNull();
 });
 
+it("KARŞIT (DA-19 #13): durum okunana dek yalnız KATLI kart çizilmez; AI Pro özeti kartı gösterir", async () => {
+  mockGet.mockReturnValue(new Promise(() => undefined));
+  const u = await ciz(<KabinKamerasiKarti ozet />);
+  expect(u.queryByTestId("kabin-kamerasi-bolumu")).not.toBeNull();
+  u.rerender(<KabinKamerasiKarti ozet="katli" />);
+  expect(u.queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
+});
+
 it("UX-088: eski sunucu bağlılığı bildirmezse (alan yok) kart GİZLENMEZ", async () => {
   mockGet.mockResolvedValue({ secili: SECILI });
   const u = await ciz(<KabinKamerasiKarti ozet />);

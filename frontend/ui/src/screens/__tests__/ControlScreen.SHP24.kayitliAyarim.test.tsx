@@ -463,6 +463,17 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     expect(surusUclari()).toEqual([]);
   });
 
+  it("KRİTİK (DA-14): kartı farklı bobinlerin değerleri de onayda satır satır yazar (yazılacağın tamamı görülmeden üzerine yazılmaz)", async () => {
+    const u = await sekmeAc();
+    await bas(u, "kontrol-sekme-manual");
+    await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("100")[2], "200"); }); // [0] üst satır → bobin 2'nin kartı
+    await bas(u, "kontrol-sekme-sablon");
+    mockOnay.mockResolvedValueOnce(false);
+    await bas(u, `sablon-guncelle-${A}`);
+    const govde = (mockOnay.mock.calls[0] as unknown as string[])[1];
+    expect(govde).toContain("bobin 1–7\nBobin 1: 100 Hz · duty %25 · faz 0° · 20 dk\nBobin 2: 200 Hz · duty %25 · faz 0° · 20 dk\n");
+  });
+
   it("KARŞIT (DA-14): Manuel sekmesinde yazılacak ayar yoksa (bobin seçilmemiş) güncelleme düğmesi çizilmez; güncelleme düşerse hata eylem söyler", async () => {
     ozel = (y) => (y === "PUT" ? yanit({ detail: { kod: "yazilamadi", alan: "" } }, 503) : undefined);
     const u = await sekmeAc();

@@ -122,8 +122,11 @@ describe("DA-21 · Geçmişe kaydet", () => {
     // aynı kart yeni sonuca geçti: yazılamayan kaydın satırı yok; üçüncü sonuç yazıldıysa açık gelir (önceki null onu gizlemez)
     r2.rerender(<GecmisKaydi sonuc={b} />); await act(async () => undefined);
     expect(screen.queryByTestId("gecmise-kaydet")).toBeNull();
-    const c = {}; void kaydiBagla(c, async () => 3);
+    const c = {}; let coz!: (k: KayitKimligi) => void;
+    void kaydiBagla(c, () => new Promise<KayitKimligi>((r) => { coz = r; }));
     r2.rerender(<GecmisKaydi sonuc={c} />); await act(async () => undefined);
+    expect(isaretli()).toBe(true); // yazılırken de: öncekinin başarısızlığı yeni kaydın satırını gizlemez
+    await act(async () => { coz(3); });
     expect(isaretli()).toBe(true);
   });
 

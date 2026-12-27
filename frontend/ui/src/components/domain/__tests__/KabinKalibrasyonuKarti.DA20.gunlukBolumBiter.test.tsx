@@ -128,6 +128,12 @@ it("KRİTİK: Doğrula GEÇTİ → sonuç bir dakika kartta, sonra bölüm kalka
   expect(sonuc(e)).not.toBeNull();
 });
 
+it("KARŞIT: Doğrula KALDI ama eskilik başka yoldan kalktı → bölüm kendiliğinden kalkmaz (kullanıcı sonucu okuyup yeniden ölçebilir)", async () => {
+  const e = await dogrula(false, HAZIR);
+  await gecsin(DOGRULAMA_SONUCU_MS + 1000);
+  expect(sonuc(e)).not.toBeNull();
+});
+
 it("KARŞIT: Doğrula KALDI (kalibrasyon hâlâ eski) → bölüm kalır", async () => {
   const e = await dogrula(false, ESKI);
   await gecsin(DOGRULAMA_SONUCU_MS + 1000);

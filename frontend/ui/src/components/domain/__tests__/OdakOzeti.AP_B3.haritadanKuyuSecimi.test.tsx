@@ -4,7 +4,7 @@
  * "Yeniden hesapla" o kuyu için YENİ öneri ister (mühür yeni öneride). Boş kuyu (ODK11) seçilemez. TÜM PETRİ kipindeyken kuyu seçmek
  * KUYUCUK kipine geçer (tek kuyu hedefi). Harita salt gösterimken (yeniden hesap yok) dokunulabilir DEĞİL.
  */
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
@@ -30,7 +30,10 @@ const odak = (kip = "KUYUCUK"): OdakOzet => ({ kip, doz_mT: 0.6, beklenen_mT: 0.
 it("KRİTİK B3: dolu kuyuya dokunmak seçer; 'Yeniden hesapla' seçilen kuyuyla yeni öneri ister", () => {
   const hesapla = jest.fn();
   const u = render(<Pencere odak={odak()} onYenidenHesapla={hesapla} />);
+  const deger = () => within(u.getByTestId("odak-kuyu-C6")).queryByText(/^0[.,]6/);
+  expect(deger()).not.toBeNull();
   fireEvent.press(u.getByTestId("odak-kuyu-C6"));
+  expect(deger()).toBeNull(); // önceki planın alanı yeni seçimin değeri sanılmaz
   expect(u.getByTestId("odak-kuyu-C6").props.accessibilityState?.selected).toBe(true);
   expect(u.queryByTestId("odak-kuyu-sec-ipucu")).toBeNull(); // seçildi: ne yapılacağını altlıktaki tek ileti söyler
   expect(u.getByTestId("ai-onay-kirli")).toBeTruthy();

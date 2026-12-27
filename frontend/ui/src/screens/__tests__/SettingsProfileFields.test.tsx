@@ -45,7 +45,7 @@ describe("Ayarlar → hesap bilgileri profile göre ayrışır", () => {
     expect(gorunenMetinler(SRC)).toContain("Bölüm / Anabilim Dalı");
   });
 
-  // BG37 (Y770): ev sahibinde de sorulur (ağrı sonucunda aranır), kendi adıyla. Davranış: SettingsScreen.BG37.veterinerTelefonu.test.tsx.
+  // BG37 (Y770): ev sahibinde de sorulur (ağrı sonucunda aranır), kendi adıyla. Davranış: KP2_SettingsScreen_native.test.tsx.
   it("klinik acil telefon veterinerde 'Klinik Acil Telefon', ev sahibinde 'Veterinerinizin telefonu'; araştırmada YOK", () => {
     expect(SRC).toContain(`const klinikTelefonuAdi = isExpert ? ${etiket("ayarlar.hesap.klinikAcilTelefon", "Klinik Acil Telefon")} : ${etiket("ayarlar.hesap.veterinerTelefonu", "Veterinerinizin telefonu")};`);
     expect(SRC).toMatch(/!isResearcher && \(\s*<>\s*<Text style=\{styles\.label\}>\{klinikTelefonuAdi\}/);

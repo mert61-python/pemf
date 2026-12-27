@@ -6,11 +6,11 @@
  * araştırma profilinde yok. "Tanıtımı izle" A:G8.1'de.
  */
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { StyleSheet, Text } from "react-native";
 import i18n from "i18next";
 
-const mockNav = { selectedPatient: null as null | { id: string; name: string }, setSelectedPatient: jest.fn(), navigateTo: jest.fn() };
+const mockNav = { selectedPatient: null as null | { id: string; name: string }, setSelectedPatient: jest.fn(), navigateTo: jest.fn(), yeniKayitIste: jest.fn() };
 const mockMode = { isExpert: false, isResearcher: false };
 const mockOp = { operatorEmail: "sahip@ev.com", operators: [{ email: "sahip@ev.com" }], kimlikDbOkunamiyor: false };
 const mockApiGet = jest.fn();
@@ -97,6 +97,22 @@ describe("BG48 — hiç hayvan yokken parlak düğme 'Hayvan Ekle'", () => {
     expect(u.queryByLabelText(SEC())).toBeNull();
     expect(u.queryByText(SEC())).toBeNull(); // başlık da "seçin" demez
     expect(zemin(u)).toBe(colors.cyan);
+  });
+
+  it("KRİTİK BG24: 'Hayvan Ekle' hayvan sayfasını kayıt formu açık açar", async () => {
+    const u = await ciz();
+    fireEvent.press(u.getByTestId("kapi-ekle"));
+    expect(mockNav.yeniKayitIste).toHaveBeenCalledWith(true);
+    expect(mockNav.navigateTo).toHaveBeenCalledWith("patients");
+  });
+
+  it("KRİTİK SIRA: hayvanı olmayan ev sahibi veteriner profiline geçerse 'seçin' düğmesi geri gelir (seçilecek hasta kliniğindir)", async () => {
+    const u = await ciz();
+    expect(zemin(u)).toBe(colors.cyan);
+    mockMode.isExpert = true;
+    u.rerender(<PatientGate><Text>ICERIK</Text></PatientGate>);
+    await act(async () => {});
+    expect(zemin(u)).toBeUndefined();
   });
 
   it("KRİTİK: cihazda yalnız başkalarının hayvanı var → seçilecek yok, yine 'Hayvan Ekle'", async () => {
