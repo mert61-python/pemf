@@ -64,12 +64,13 @@ gösterilir, 48 °C üstü yalnız görsel uyarıdır — seans otomatik durduru
 ## Yol B — Build / yayın makinesi (geliştirici)
 
 Amaç: boş bir Windows laptopunda kaynaktan **backend EXE + paketler + installer + APK** üretip
-GitHub'a yayınlayabilmek. Beş adım, **sırası önemli.**
+GitHub'a yayınlayabilmek. Adımların **sırası önemli.**
 
 ### Ön koşul
 - **Windows 10/11**, **yönetici PowerShell** (MSVC + winget için), internet.
 - Bu **embeddable-python klasörünü** (`python-3.10.2-embed-amd64`) makineye koyun — içinde
-  self-contained Python + pinli build-deps var (sistem Python **gerekmez**). `guii` onun altındadır.
+  self-contained Python + pinli build-deps var (sistem Python **gerekmez**). `guii` onun altındadır. Klasör elinizde
+  yoksa boş bir klasör açın: Python'u ve paketleri Adım 1b kurar.
 - Elinizde **sır yedeği** olmalı: `pemf-sirlar.pemfsec` (bkz. Adım 3). Yoksa build "bulut-aynasız"
   çıkar ve APK imzalanamaz — yedeği eski makinede `secrets_backup.py backup` ile alın, USB'yle taşıyın.
 
@@ -98,6 +99,15 @@ Sonra **bir kez** oturum aç (bunlar makineye özeldir, taşınmaz):
 gh auth login          # GitHub Releases yayını için (hesap: mert61-python)
 ```
 
+### Adım 1b — Python, paketler, npm: `kur.ps1`
+Depo kökünden. Her sürüm kilitli ve SHA-256 doğrulamalı; var olan Python'un üstüne yazmaz.
+```powershell
+.\kur.ps1                                         # internetli
+.\kur.ps1 -Kaynak E:\PEMF-cevrimdisi -Cevrimdisi  # internetsiz (paket: tools\release\cevrimdisi_paket.ps1)
+.\kur.ps1 -SadeceDogrula                          # yalnız denetim, hiçbir şey yazmaz
+```
+Modelleri de getirir (Adım 2 ile aynı betik); atlamak için `-ModelAtla`.
+
 ### Adım 2 — AI model ağırlıkları: `restore_assets.ps1`
 **Yalnız git'ten geldiyseniz gerekir** (klasörü kopyaladıysanız zaten var). Büyük ağırlıklar
 (~3,9 GB; iki büyük `.pt` — renal + scratch CPN — 2 GiB asset sınırı gereği ana `research.zip`'te değil, ayrı parça `research-2.zip`'tedir: manifest `model_parts.research`; `restore_assets.ps1` D4.16'dan beri onu da getirir) git'te tutulamıyor (GitHub 100 MiB sınırı + LFS ücretli) → Releases'ten iner, **SHA256
@@ -124,6 +134,7 @@ Betik bittiğinde ekrana **iki hatırlatma** basar — ikisini de yapın:
 > şifre-yöneticisi eki gibi erişimi sınırlı yerde taşıyın. Ayrıntı: `tools/build/secrets_backup.py`.
 
 ### Adım 4 — Derle + doğrula
+Önce testler (CI ile aynı bayraklar): `.\test.ps1 -Tam`.
 ```powershell
 .\tools\build\build_backend_exe.ps1 -SkipWeb     # frozen backend EXE (~5-10 dk, çıktı guii\PEMF_BUILD)
 ```

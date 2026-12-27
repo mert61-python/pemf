@@ -39,7 +39,18 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 > temiz makinede klinik-kurulum (Yol A) ve build/yayın (Yol B) adımlarını sıralı verir.
 > Bu dosya (BUILD.md) başvurudur: her adımın nedeni + tuzakları.
 
-## 0. Sıfır Makine Kurulumu — `tools/dev/bootstrap.ps1`
+## 0. Sıfır Makine Kurulumu
+
+İki betik, iki ayrı iş:
+
+| Betik | Ne kurar |
+|---|---|
+| `kur.ps1` (depo kökü) | Python + kilitli paketler, npm, modeller, git kancaları. Sürümler ve SHA-256 depodan; internetsiz de çalışır (`-Kaynak <dizin> -Cevrimdisi`). Denetim: `-SadeceDogrula` |
+| `tools/dev/bootstrap.ps1` | Derleyiciler ve araçlar: Node, Git, gh, JDK, Inno, Rust, MSVC, Android |
+
+Kurulumdan sonra `.\test.ps1 -Tam` CI ile aynı bayraklarla bütün testleri koşar.
+
+### 0a. Araç zinciri — `tools/dev/bootstrap.ps1`
 
 **Boş bir Windows laptopta** (hiçbir toolchain yokken) tüm build+publish araç zincirini tek komutla kurar.
 Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
@@ -84,6 +95,7 @@ ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 git clone https://github.com/mert61-python/pemf.git guii
 cd guii
 .\tools\dev\bootstrap.ps1                  # toolchain (Node/Rust/MSVC/JDK/Android/Inno/gh)
+.\kur.ps1 -ModelAtla                     # Python + kilitli paketler + npm + git kancaları
 .\tools\release\restore_assets.ps1     # AI model ağırlıkları (Releases'ten, SHA256 doğrulamalı; model_parts parçaları dahil — D4.16)
 .\tools\build\build_backend_exe.ps1  # artık derlenebilir
 ```
@@ -473,8 +485,13 @@ guii\
 ├─ versions.json               # ⭐ TÜM sürümlerin TEK KAYNAĞI
 ├─ keys/                      # 🔑 Android imzalama anahtarı YEDEĞİ (gitignore'lu — bkz. keys/README.md)
 ├─ BUILD.md                    # bu dosya
+├─ kur.ps1 · test.ps1          # geliştirici ortamını kurar · bütün testleri koşar
+├─ pyproject.toml              # Python yapılandırması (test kökleri, import yolları, lint, tip, kapsam)
+├─ backend\server\src\         # sunucu paketi pemf_backend (EXE'nin kaynağı)
+├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
 ├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
+├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (kur.ps1 okur)
 ├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)
@@ -487,10 +504,13 @@ guii\
 ├─ frontend\ui\                # mobil + web React (Expo) kaynağı; dist\ = (4) web export çıktısı
 ├─ frontend\web\               # tanıtım / indirme sitesi (Vite)
 ├─ frontend\dema-simulator\    # DEMA simülatörü (Vite; paket içi yeri dema-terapi-simülatörü\dist SABİT)
+├─ infra\deploy\               # kurulum profilleri (pakette _internal\deploy)
 ├─ PEMF_BUILD\dist\PEMF_Backend# (1) frozen backend çıktısı (katmanlı paket kaynağı)
 ├─ assets\release\            # base-app.zip + base-deps.zip + manifest.json + PEMF_Vet_Mobil.apk + kurucu EXE
 └─ assets\models\ai_models\   # AI ağırlıkları (~3,9 GB; git'te yalnız küçükler)
 ```
+
+Deponun tamamı ve kaynak yolu ↔ paket yolu tablosu: [`docs/KLASOR-YAPISI-PLANI.md`](docs/KLASOR-YAPISI-PLANI.md).
 
 ---
 
@@ -500,7 +520,7 @@ guii\
 kopyalayıp kaynağı doğrudan okumayı engeller; **tersine mühendisliği ENGELLEMEZ.** Asıl koruma
 `.py → .pyd` native derlemedir (Cython/Nuitka). "Kod şifreli" demek "kaynak çıkarılamaz" demek değildir.
 
-**Neden `pemf_ai` (ölçüldü):** frozen build'de `backend/server/src/pemf_backend/`, `backend/server/src/pemf_backend/database/`, `backend/server/src/pemf_backend/` EXE'ye gömülü
+**Neden `pemf_ai` (ölçüldü):** frozen build'de sunucu paketi (`backend/server/src/pemf_backend/`) EXE'ye gömülü
 `.pyc` olarak gider — diskte kaynak YOKTUR. Ama `pemf_ai/` **~79 dosya / ~630 KB düz `.py`** (ölçüm 2026-08-26; XAI + scratch modülleri dahil) olarak
 `_internal/pemf_ai/` altına kopyalanıyordu; yani tüm AI çıkarım pipeline'ları okunabilir durumdaydı
 (bu açık 1.9.32'de `.pyd` derlemesiyle kapatıldı — aşağıya bak).

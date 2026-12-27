@@ -171,7 +171,7 @@ raise HTTPException(status_code=404, detail=ceviri.t("hasta.hata.bulunamadi"))
 ```
 Dil isteğin `X-PEMF-Dil` başlığından (ara katman); başlıksız = tr (eski APK); `Accept-Language` YOK SAYILIR; istek dışında cihaz dili.
 Arayüz sunucu METNİNE göre DALLANMAZ: makine-okur alan (`kod`, `X-PEMF-Jeton-Sebep` deseni) eklenir; metin eşleşmesi yalnız eski sunucu
-geri uyumu için kalır. ⚠️ Yalnız stdlib kullanan YAPRAK modüller (`ai/klinik_asgari.py`, `image_domain`, `ses_kalitesi` — AI Docker
+geri uyumu için kalır. ⚠️ Yalnız stdlib kullanan YAPRAK modüller (`pemf_backend/ai/klinik_asgari.py`, `image_domain`, `ses_kalitesi` — AI Docker
 imajına tek satırla girer) `pemf_backend.common.ceviri` İÇE AKTARMAZ: metin `kod` döner, çağıran yönlendirici çevirir.
 
 ### 4.9 WS olayı

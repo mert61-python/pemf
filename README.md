@@ -77,7 +77,21 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 ---
 
+## Yeni bilgisayarda başlamak
+
+```powershell
+.\kur.ps1            # Python, paketler, npm, modeller, git kancaları: hepsi kilitli sürüm + SHA-256 (internetsiz: -Kaynak <dizin> -Cevrimdisi)
+.\kur.ps1 -SadeceDogrula   # hiçbir şey yazmaz, eksikleri söyler
+.\test.ps1 -Tam     # bütün testler; tek alan: .\test.ps1 -Alan backend
+```
+
+Derleyiciler (MSVC, JDK, Android, Inno) için `tools/dev/bootstrap.ps1`; sıralı akış: [`docs/TEMIZ-MAKINE.md`](docs/TEMIZ-MAKINE.md).
+
+---
+
 ## Dizin Haritası — Neyin Ne Olduğu
+
+Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığı: [`docs/KLASOR-YAPISI-PLANI.md`](docs/KLASOR-YAPISI-PLANI.md).
 
 ### Backend (Python, headless)
 | Klasör | Ne işe yarar |
@@ -88,7 +102,9 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | [`backend/server/src/pemf_backend/network/`](backend/server/src/pemf_backend/network/README.md) | Mosquitto/ağ-durumu/UDP-keşif süpervizörleri + mDNS + tünel + bulut eşitleme. ⚠️ Mosquitto yolu `PEMF_ESP_ENABLED=0` iken KULLANILMAZ (ESP söküldü) |
 | [`backend/server/src/pemf_backend/database/`](backend/server/src/pemf_backend/database/README.md) | Yerel SQLite/**SQLCipher** kalıcılık (hasta/seans/sensör/auth) + MQTT outbox |
 | [`backend/server/src/pemf_backend/common/`](backend/server/src/pemf_backend/common/README.md) | Herkesin kullandığı yardımcılar: yollar, ayar birleştirme, konsolsuz alt süreç, Türkçe metin, çeviri |
+| [`backend/server/src/pemf_backend/`](backend/server/README.md) (öteki klasörler) | `ai/` · `cabin/` · `field/` · `session/` · `security/` · `maintenance/` · `reports/` · `update/` · `modules/`: görevleri bağlantıdaki tabloda |
 | [`backend/server/config/`](backend/server/config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
+| [`backend/server/moduller/`](backend/server/moduller/README.md) | Geliştirici modüllerinin tanımları (paketle gelen) |
 
 ### Yapay Zekâ
 | Klasör | Ne işe yarar |
@@ -103,6 +119,8 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 |---|---|
 | [`frontend/ui/`](frontend/ui/README.md) | **ANA KAYNAK** — mobil (APK/IPA) + web bundle üreten React Native/Expo kaynağı; `dist/` (ÜRETİLEN) = backend'in `/` kökünden sunduğu web bundle |
 | [`frontend/web/`](frontend/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
+| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | DEMA terapi simülatörü (React+Vite); derlenmişi üründe `/simulator` adresinde |
+| [`frontend/ikiz/`](frontend/ikiz/README.md) | Dijital ikiz paketinin konacağı yer ve örnek tanımı; paket varsa üründe `/ikiz` adresinde |
 | [`web_static/`](web_static/README.md) · [`templates/`](templates/README.md) | **LEGACY** — eski vanilla UI · eski sunucu-render şablonu (hiçbiri kullanılmıyor; Y364-3: bağımlılık katmanını değiştiren İLK yayında kalkar) |
 
 ### Build / Dağıtım / Launcher
@@ -127,12 +145,14 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | Klasör | Ne işe yarar |
 |---|---|
 | [`firmware/`](firmware/README.md) | STM32F429 bobin-sürücü firmware'i (`main.c`, yazılım DDS PWM + güvenlik watchdog) |
-| [testler](tools/testkit/README.md) | her kodun yanındaki `tests/` klasörü (pytest; yeni test nereye: `tools/testkit/README.md`) (sayı belgede TUTULMAZ — `pytest --collect-only -q`; protokol-güvenlik, auth, KVKK, seans, OTA, CI-kapıları, i18n kapıları). Kapsam eşikleri CI'da ve yalnız YÜKSELİR (backend · istemci jest · site vitest · başlatıcı cargo) |
+| [testler](tools/testkit/README.md) | her kodun yanındaki `tests/` klasörü (pytest; yeni test nereye: `tools/testkit/README.md`; sayı belgede TUTULMAZ — `pytest --collect-only -q`; protokol-güvenlik, auth, KVKK, seans, OTA, CI-kapıları, i18n kapıları). Kapsam eşikleri CI'da ve yalnız YÜKSELİR (backend · istemci jest · site vitest · başlatıcı cargo) |
 | [`tools/`](tools/README.md) | Tek araç ağacı: `build/` derleme · `release/` yayın · `ci/` kapılar · `i18n/` · `python/` kilitler · `dev/` geliştirici araçları (STM32 simülatör :5100, COM sniffer, test-verisi) + **uçtan uca testler** `tools/dev/e2e_smoke.py` / `tools/dev/e2e_full.py` (gerçek backend ayrı süreçte, alt port, sanal donanım) |
 | [`.github/`](.github/README.md) | CI (tests/lint/security/**frontend/site**/linux-mac backend/launcher) + dependabot — **yalnız KÖK `.github/` geçerli** (TestFlight iş akışı arşivli, S-4B.4) |
 | [`docs/`](docs/README.md) | Dokümanlar (mimari, launcher-sözleşmesi, runbook, doğrulama, sistem-raporu) + ekran görüntüleri |
 | `apple-mac-cert/` | **YEREL** (git'te izlenmez, gitignore'lu — kapı ölçer) — ⚠️ Apple kod-imzalama/notarization materyali (SIR — rotate gerekir) |
-| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | Bağımsız demo terapi simülatörü (React+Vite; backend'e bağlı değil) |
+| [`assets/icons/`](assets/icons/README.md) · `assets/brand/` | Simge kaynakları · EXE / kurucu simgesi, resimler, kullanım kılavuzu |
+| `licenses/` · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) | Üçüncü taraf lisans metinleri ve envanteri (kurulumla gider) |
+| `pyproject.toml` | Tek Python yapılandırması: test kökleri (`testpaths`), import yolları, lint, tip, kapsam |
 
 ---
 

@@ -1,7 +1,7 @@
 # Gerçek Arıza Listesi — çalışma takipçisi
 
 > Kaynak denetim: [`DEPO-DENETIMI-2026-09-15.md`](DEPO-DENETIMI-2026-09-15.md)
-> Klasör düzeni: [`KLASOR-YAPISI-PLANI.md`](KLASOR-YAPISI-PLANI.md) — **bu listeden SONRA**
+> Klasör düzeni: [`KLASOR-YAPISI-PLANI.md`](KLASOR-YAPISI-PLANI.md) — ✅ uygulandı 2026-12-27 (C planı)
 > Her satır 2026-09-15'te yeniden ölçüldü. "Belgede öyle yazıyor" kanıt sayılmadı.
 
 Ayrım şu: **A = bugün zarar verebilir ya da sessizce kırılır.** B = ticari olgunluk.
@@ -193,15 +193,17 @@ Sahip 2026-09-15'te "boşver" dedi. Adres PUBLIC geçmişte duruyor. Karar kayı
 | **9** | **Klasör düzeni** F1→F6 | 🟡 **F1a+F1b BİTTİ 2026-09-18**; kalan 5 alt faz bloke — aşağı bak |
 | **10** | ~~**B4** dev dosya bölme~~ | ✅ **KAPANDI 2026-09-18** (sıradan önce yapıldı; ön şartı B1'di, o da bitmişti) |
 
-> ### 🟡 Klasör düzeni — F1 BİTTİ, kalanların engelleri (2026-09-18)
+> ### ✅ Klasör düzeni — KAPANDI 2026-12-27 (C planı; güncel düzen [`KLASOR-YAPISI-PLANI.md`](KLASOR-YAPISI-PLANI.md))
+>
+> Aşağıdaki tablo ilk planın fazlarıdır; satırlardaki `apps/…`, `ai_hub/`, `tests/` adları o günkü adlardır.
 >
 > | Faz | Engel |
 > |---|---|
 > | ~~F1a `pemf-vet-web/`→`apps/web`~~ | ✅ **BİTTİ 2026-09-18** — sahip Vercel panosundaki `rootDirectory`yi güncelledi, taşıma yapıldı, `site-ci` + deploy yeşil |
 > | ~~F1b `pf/`→`apps/ui`~~ | ✅ **BİTTİ 2026-09-18** — engel VS Code değil **Java** idi: `redhat.java` dil sunucusu + Gradle daemon'ları öldürülünce `git mv` geçti (editör kapatılmadı). ⚠️ Dizin adı **beş** ayrı biçimde geçiyordu; beşincisini (`build_mac.sh`teki yalın `cd pf`) hiçbir kapı görmedi → `tools/ci/tests/test_tasinmis_dizin_calisan_kodda_YOK.py` yazıldı |
-> | F2 `launcher/` · F6 çıktılar | `launcher.yml` yolları sabit + yalnız `launcher-v*` etiketiyle koşar (**donmuş yayın**) → doğrulanamaz |
-> | F3 `ai/hub` | **import kökü**: `ai_hub.` → `ai.hub.` 84 dosya + kod koruması (.pyd/PYZ) zinciri |
-> | F3 `ai/service` | import kökü + `Dockerfile.ai` → doğrulaması **Docker imaj build'i** ister (metered kota) |
+> | F2 `launcher/` · F6 çıktılar | ⛔ **YAPILMADI**: C planı `launcher/` klasörünü kökte bırakır; `PEMF_BUILD/` depo klasöründe durur, git'te izlenmez. ~~`launcher.yml` yolları sabit + yalnız `launcher-v*` etiketiyle koşar → doğrulanamaz~~ |
+> | ~~F3 `ai/hub`~~ | ✅ **BİTTİ 2026-12-27** (C9): `backend/ai/src/pemf_ai` — import adı da `pemf_ai`; model verisinin `ai_hub/…` adları DEĞİŞMEDİ |
+> | ~~F3 `ai/service`~~ | ✅ **BİTTİ 2026-12-27** (C9): `backend/ai/src/pemf_ai_service` (Docker dağıtımı Y344 ile emekli) |
 > | ~~F4 `apps/backend`~~ | ✅ **BİTTİ 2026-09-18.** Sahip kararı: **klasör taşındı, import kökü DEĞİŞMEDİ** (`from utils.x import y` aynen duruyor). Ölçülen gerekçe: tam paketleme (`pemf_backend.*`) 271 dosyada 1140 import ifadesi yeniden yazmayı ve PYZ/`hiddenimports`/kod-koruma zincirini yeniden ölçmeyi gerektirirdi; kazancı (üst-düzey `utils` adının global olmaması) ise **638 site-package arasında bugün HİÇBİR çarpışma olmadığı ölçüldüğü için** teorikti. Tesisat 4 yerde: `apps/backend/backend_service.py`, `tests/conftest.py`, iki spec `pathex`, + `pyproject` `package-dir`. ÖN ŞART (kök çıpası) da bitti 2026-09-18: 13 yerde depo kökü SABİT DERİNLİKLE (`parents[1]`) bulunuyordu; taşımada iki seviye kayar ve hepsi aday listesi olduğu için **sessizce** yanlış yola düşerdi (`bin/cloudflared`, 640 MB model, bulut sırrı, `VERSION`). Tek kaynak `kaynak_kokunu_bul(__file__)`; kapı `backend/server/tests/test_kok_capasi_derinlikten_bagimsiz.py` (7 mutasyon) |
 > | ~~F5 `tools/`~~ | ⛔ **İPTAL — sahip kararı Y27** (klasör taşıma riski): `tools/` üçe BÖLÜNMEDİ ve bölünmeyecek — `tools/build` · `tools/gates` · `tools/ops` YOK (ölçüldü, D6.41; 2026-12-26'da C planının C5 aşaması `scripts/` + `build_tools/` + kök `i18n/`'i başka bir düzenle `tools/{build,ci,dev,i18n,release}` altında topladı — F5'in üçlü bölünmesi değil). ~~✅ **KAPANDI 2026-09-21.**~~ O gün kapatılan iş F5 değil, aynı turdaki **belge bağlantı onarımıydı**: ⚠️ "77 betik" iddiası BAYATMIŞ: sınıflandırma önceki turlarda zaten yapılmış (`scripts/` 43 · `build_tools/` 21 · `tools/` 10 = 74). Ölçülen GERÇEK kalıntı **belge çürümesiydi**: depodaki **244 yerel bağlantının 54'ü KIRIKTI** (%22) ve örüntü tekti — `../utils/README.md`, `../servers/README.md`, `../docs/ARCHITECTURE.md`, hepsi **F1–F4 taşımalarının artığı**. Kod tarafında aynı sınıf üç kez ısırmıştı (beş-biçimli dizin adı · betiğin kendi konumunu kırması · F4'ün `tools/e2e_*.py`yi iki gün ölü bırakması), belge tarafı **hiç ölçülmemişti**. 54→**0** (⚠️ 2026-10-10 D4.01: bu "0" geliştirme makinesinin ÇALIŞMA AĞACINDA ölçülmüştü — temiz klonda 10 bağlantı + 3 dizin haritası girdisi izlenmeyen yerel dizinlere gidiyordu; kapı artık hedefi `git ls-files` kümesinde çözer, bağlantılar onarıldı). Ayrıca `tools/README.md` STM paketini "88 bayt" diyordu (kaynak: `assert PKT_SIZE == 121`, 2026-09-10 5→7 bobin) ve kök README'nin dizin haritasında `icon_master/` hayalet satırı duruyordu (`862219f`'te silinmişti). Kapı: `tools/ci/tests/test_readme_baglanti_ve_sayi_BAYATLAMAZ.py` (9 test, 4 mutasyon 4'ü kırmızı; M4 ters yönü de kapatıyor: kaynak değişip belge kalırsa da kırmızı). |
 

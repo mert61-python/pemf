@@ -76,7 +76,7 @@ ArduinoJson · Adafruit MLX90614 · Adafruit MLX90393 (+bağımlılıkları).
 ## Flash öncesi
 
 `Secrets.h`'taki `<<GERCEK-DEGERI-FLASH-ONCESI-GIR>>` alanlarını doldur — **COMMIT ETME**.
-Kaynak: `config/credentials/` altındaki üretilmiş dosyalar (`secrets_coil_6.h`; yazan
+Kaynak: `backend/server/config/credentials/` altındaki üretilmiş dosyalar (`secrets_coil_6.h`; yazan
 `backend/server/src/pemf_backend/security/credential_manager.py`); bulut MQTT için `pemf_secrets.json`
 → `operator.mqtt_cloud_*` (`backend/server/src/pemf_backend/security/secrets_manager.py`).
 `WIFI_SSID_CONST` boşsa WiFiManager portalı devreye girer (normal akış).

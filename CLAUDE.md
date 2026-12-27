@@ -1,5 +1,14 @@
 # CLAUDE.md — bu depoda çalışan her oturum ÖNCE bunu okur
 
+## Dosya nereye konur — kalıcı kural (C planı, Y364)
+
+1. **Düzen ve "yeni dosya nereye" tablosu:** `docs/KLASOR-YAPISI-PLANI.md`. Kökte yeni klasör açılmaz.
+2. **Test, ölçtüğü kodun yanındaki `tests/` klasörüne** (`tools/testkit/README.md` «Yeni test nereye»). Kök dışındaki testi pytest
+   TOPLAMAZ; eski bir daldan gelen test de taşınır (kapı `tools/ci/tests/test_C10_test_yerlesimi.py`).
+3. **Depo kökü dosya derinliğinden hesaplanmaz:** testte `pemf_testkit.kok()`, üründe `kaynak_kokunu_bul()`.
+4. **Paket içi yol kaynak yolundan bağımsızdır:** tek tablo `backend/server/src/pemf_backend/common/paket_yollari.py`. Klasör taşımak onu
+   değiştirmez; değiştirmek sahadaki güncellemeyi etkileyen bilinçli bir karardır.
+
 ## Çok dillilik (TR + EN) — kalıcı kural (sahip / hoca: "bir şey eklerken hep oraya iki dilde ekler")
 
 1. **Kullanıcıya görünen her metin katalogdan gelir** — kodda sabit Türkçe / İngilizce ekran metni YAZILMAZ.

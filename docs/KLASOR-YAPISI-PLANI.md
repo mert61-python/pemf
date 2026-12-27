@@ -1,209 +1,140 @@
-# Klasör Yapısı Planı — monorepo düzeni
+# Klasör Yapısı — depodaki düzen ve dosyanın nereye konacağı
 
-> Denetim: [`DEPO-DENETIMI-2026-09-15.md`](DEPO-DENETIMI-2026-09-15.md)
-> Bu belge **kısmen UYGULANDI**: F1 (`apps/web` + `apps/ui`) ve F4 (`apps/backend`)
-> 2026-09-18'de, `bootstrap.ps1` taşıması 2026-09-19'da yapıldı.
-> **KALAN:** F2 (`apps/launcher/`) · F3 (`ai/hub` + `ai/service`) · ~~F5 (`tools/` üçe
-> bölünmesi)~~ ⛔ İPTAL (sahip kararı Y27 — klasör taşıma riski) · `libs/` (paylaşılan göç + cv_ortak) · derleme çıktılarının ağaç dışına
-> alınması. (Ölçüldü 2026-09-22: `launcher/`, `ai_hub/`, `ai_service/`, `build_tools/`
-> hâlâ kökte; `libs/` yok. 2026-12-26 C5: `build_tools/` + `scripts/` + kök `i18n/` → `tools/{build,ci,dev,i18n,release}`, ürün betikleri
-> `backend/server/scripts/`.)
+> **UYGULANDI (C planı, C0–C11, 2026-12-27).** Bu dosya 2026-09'da bir plandı; artık gerçekleşen düzeni anlatır (adı, ona bağlanan
+> belgeler kırılmasın diye aynı kaldı). İlk planın metni git geçmişindedir.
+>
+> **KALAN:** kullanılmayan `web_static/` + `templates/` ve DEMA simülatörünün paket içindeki Türkçe harfli klasör adı. İkisi de büyük
+> bağımlılık katmanındadır: tek bayt değişirse kliniklerde ~1,5 GB yeniden iner, bu yüzden o katmanın zaten değiştiği ilk yayını bekler.
 
----
-
-## Önce cevap: evet, ayrılmalı — ama tek depo içinde
-
-"Frontend / backend / client / web sitesi ayrılsın mı?" sorusunun cevabı evet. Ama **ayrı
-depolara bölmek değil** — bu, kayıtlı sahip kararına aykırı (`PEMF Tek Depo`: CI yalnız kök
-`.github/`, sürüm tek `versions.json`). Ayrıca dört ürün aynı anda sürümleniyor: backend 1.9.50,
-launcher 1.9.51, mobil 2.3.34 tek manifestten dağıtılıyor. Depoyu bölmek bu tek-sürüm
-sözleşmesini kırar.
-
-Doğru çözüm **monorepo düzeni**: tek depo, ama kökte sevk edilen ürünler net ayrılmış.
-
-### ⚠️ Ama bunu ÖNCE yapmak yanlış olur
-
-Dürüst olmak gerekirse: klasör taşımak, denetimde bulunan gerçek arızaların **hiçbirini**
-çözmez. Göç kodu hâlâ beş kopya kalır, `api_server.py` hâlâ 5.139 satır olur, sır kırılganlığı
-aynen durur. Klasör düzeni **gezinmeyi** ve dışarıya verdiğin izlenimi düzeltir.
-
-Dahası: şimdi taşırsan, sonra birleştireceğin kopyaları **taşınmış hâlleriyle** birleştirmek
-zorunda kalırsın — iki kat iş. Bu yüzden sıra şu:
-
-| Sıra | İş | Neden önce |
-|---|---|---|
-| **1** | `pyproject.toml` + `__init__.py` | Paket sınırları tanımlanmadan taşıma yapılamaz |
-| **2** | Kopyaları birleştir (göç kodu, CV modülleri) | Taşınacak dosya sayısını **azaltır** |
-| **3** | Derleme çıktılarını ağaç dışına al | Taşıma sırasında 20 GB'ı sürüklemezsin |
-| **4** | **Klasör düzeni** (bu belge) | Artık taşınacak şey sade |
-| **5** | Dev dosyaları böl | Yeni sınırlar içinde doğal yerlerine düşer |
+Dört ürün (sunucu, arayüz, site, başlatıcı) ve kart yazılımı **tek depodadır**: CI yalnız kök `.github/`'dan koşar, sürümler tek
+`versions.json`'dan dağılır. Depo ürünlere bölünmez; ürünler depo içinde klasörle ayrılır.
 
 ---
 
-## Hedef düzen
+## Düzen
 
 ```
 guii/
-├─ apps/                        ← SEVK EDİLEN ÜRÜNLER (her biri bağımsız derlenir)
-│  ├─ backend/                  Python servis — frozen EXE'nin kaynağı
-│  │  ├─ pemf_backend/          (paket: servers, services, database, utils, controllers)
-│  │  ├─ pyproject.toml
-│  │  └─ README.md
-│  ├─ launcher/                 Rust/Tauri istemci  ← bugünkü launcher/
-│  ├─ ui/                       React Native/Expo   ✅ TAŞINDI 2026-09-18
-│  │                            (masaüstü arayüzü de buradan üretilip EXE'ye gömülüyor)
-│  └─ web/                      Pazarlama sitesi    ✅ TAŞINDI 2026-09-18
-│
-├─ firmware/                    stm32_pemf · esps3_pemf_coil · esp8266_pemf_coil  (değişmiyor)
-│
-├─ libs/                        PAYLAŞILAN KOD — birden fazla yerden kullanılan
-│  ├─ goc/                      tek göç modülü (bugün 5 kopya)
-│  └─ cv_ortak/                 coord_transform · mqtt_publish · cabin_config (bugün 2-3 kopya)
-│
-├─ ai/                          MODELLER VE ÇIKARIM
-│  ├─ hub/                      ← ai_hub/
-│  ├─ service/                  ← ai_service/ (ayrı GPU servisi)
-│  └─ models/                   ← release_assets/ai_models (ağırlıklar, tek kaynak)
-│
-├─ tools/                       GELİŞTİRİCİ ARAÇLARI
-│  ├─ build/                    ← build_tools/
-│  ├─ gates/                    CI kapıları (make_manifest, responsive_kapisi, …)
-│  └─ ops/                      saha/operasyon betikleri (vault_emanet, firmware_derle, …)
-│
-├─ deploy/                      env dosyaları, docker, supabase  (değişmiyor)
-├─ docs/                        (değişmiyor)
-├─ tests/                       (değişmiyor — konumu değil, içeriği apps'e göre bölünebilir)
-├─ .github/                     CI — TEK yer  (değişmiyor)
-└─ versions.json · CHANGELOG.md · README.md · LICENSE
+├─ backend/
+│  ├─ server/        Sunucu: src/pemf_backend/ (işe göre klasörler) · config/ · bin/ · moduller/ · scripts/ (kurulum betikleri) · tests/
+│  └─ ai/            Yapay zekâ: src/pemf_ai/ (modeller, ODAK, oneri/) · src/pemf_ai_service/ (isteğe bağlı GPU servisi) · tests/
+├─ frontend/
+│  ├─ ui/            Telefon + masaüstü arayüzü (Expo / React Native) · tests/
+│  ├─ web/           Tanıtım ve indirme sitesi (Vite, Vercel) · tests/
+│  ├─ dema-simulator/  DEMA simülatörü (Vite)
+│  └─ ikiz/          Dijital ikiz paketinin yeri ve örneği
+├─ launcher/         Başlatıcı (Rust / Tauri): core/ · app/ · tests/
+├─ firmware/         Kart yazılımı: stm32_pemf/ · esps3_pemf_coil/ · esp8266_pemf_coil/ · tests/ (koşum takımı tests/host/)
+├─ tools/            Tek araç ağacı
+│  ├─ build/         derleme ve paketleme · tests/
+│  ├─ release/       yayın, manifest, yayın öncesi tam süit, çevrimdışı paket
+│  ├─ ci/            CI kapıları ve defterleri · tests/
+│  ├─ i18n/          iki dillilik · tests/
+│  ├─ dev/           geliştirici ve tezgâh araçları · tests/
+│  ├─ python/        gömülü Python sürümü ve kilitli paket listeleri
+│  └─ testkit/       testlerin ortak paketi (pemf_testkit)
+├─ assets/           models/ (AI ağırlıkları) · icons/ · brand/ · release/ (yayın hazırlığı)
+├─ infra/            deploy/ (kurulum profilleri) · supabase/ (bulut SQL yamaları) · docker/ (yerel Vault)
+├─ docs/ · licenses/ · .github/
+├─ web_static/ · templates/      kullanılmıyor, yukarıdaki KALAN maddesi
+└─ kur.ps1 · test.ps1 · pyproject.toml · versions.json · README.md · BUILD.md · CLAUDE.md · CHANGELOG.md
 ```
 
-### Kökten kalkacaklar
+Üretilen ve git'te izlenmeyen klasörler: `PEMF_BUILD/` (derleme), `frontend/ui/dist`, `frontend/web/dist`, `launcher/target`.
 
-| Bugün | Nereye | Not |
-|---|---|---|
-| `apps/backend/backend_service.py` · `apps/backend/headless_core.py` · `apps/backend/event_bus.py` | **kökte KALDI** | Giriş noktaları; `apps/backend/backend_service.py` `apps/backend`i import yoluna ekler |
-| ~~`servers/` `services/` `database/` `utils/` `controllers/`~~ | ✅ **`apps/backend/` — TAŞINDI 2026-09-18** | ⚠️ **`pemf_backend/` ARA KATMANI YAPILMADI** (sahip kararı): import adları değişmedi → 1140 import ifadesi ve PYZ/`hiddenimports`/kod-koruma zinciri hiç ellenmedi. Kazanç teorikti: 638 site-package'ta ad çarpışması ÖLÇÜLDÜ, yok |
-| ~~`pf/`~~ | ✅ **`apps/ui/` — TAŞINDI 2026-09-18** | ⚠️ `apps/web`den GENİŞ: donmuş EXE build'i, installer, APK build'i ve **sır yedeği listesi** de bu yolu kullanıyordu |
-| ~~`pemf-vet-web/`~~ | ✅ **`apps/web/` — TAŞINDI 2026-09-18** | ⚠️ Sıra önemliydi: **önce Vercel panosunda `rootDirectory`**, sonra push — çünkü push'un kendisi deploy'u tetikler; ters sırada canlı satış sitesinin deploy'u kırılırdı |
-| ~~`bootstrap.ps1`~~ | ✅ **`scripts/bootstrap.ps1` — TAŞINDI 2026-09-19** | ⚠️ **DİZİN taşımasından FARKLI bir sınıf:** betiğin KENDİ konum mantığı bir kademe yanlışa düştü. `$GuiRoot = $ScriptDir` artık `scripts/`i gösteriyordu → `$EmbRoot` = depo kökü → `python.exe` BULUNAMAZ → adım 5/5b/5c (**pre-commit hook + skip-worktree sır koruması**) `if (Test-Path $embPy)` yüzünden **sessizce atlanır**, betik yine `exit 0` döner. Yani yeni makinede sır koruması kurulmamış olurdu ve tablo "TÜM ARAÇ ZİNCİRİ HAZIR" derdi. Düzeltme: `Split-Path -Parent $ScriptDir` + 5 `$PSScriptRoot` → `$GuiRoot`. Doğrulama: `-VerifyOnly` yeni konumdan koştu, 5b/5c **gerçekten çalıştı** (hook kurulu + 4 sır dosyasına skip-worktree). Kapı: `tests/test_bootstrap_konumu.py` — beklenen `Split-Path` adımı dosyanın **gerçek derinliğinden türetilir**, sabit sayı yok · **7 mutasyon** |
-| `launcher/` | `apps/launcher/` | |
-| `ai_hub/` `ai_service/` | `ai/hub/` `ai/service/` | |
-| `build_tools/` `scripts/` `tools/` | ~~`tools/build` `tools/gates` `tools/ops`~~ ⛔ **İPTAL (F5 · Y27)** — üç dizin yerinde kalır (2026-12-26 C5: C planıyla `tools/{build,ci,dev,i18n,release}`) | Bugün üçü karışık: derleme kapıları `scripts/`te, operasyon aracı `build_tools/`ta (bilinçli kabul — taşıma riski kazançtan büyük) |
-| `PEMF_BUILD/` `firmware_cikti/` `offline dağıtım/` | **ağaç dışı** → `../pemf-build/` | Derleme çıktısı kaynakla aynı yerde durmamalı |
-| `pemf-app-packages/` `release_assets/*.exe` | **ağaç dışı** → `../pemf-dist/` | Dağıtım artefaktı; GitHub Releases zaten arşiv |
-| `training_archive/` | **ayrı depo** ya da Git LFS | 297 MiB (311 MB), 435 takipli dosya (`git ls-files training_archive \| wc -l`, 2026-10-28); her klon indiriyor |
-| `bin/` | ~~`tools/build/bin/`~~ (F5 İPTAL — Y27; `bin/` yerinde) + LFS | 60 MB üçüncü-parti ikili (cloudflared 52 MB) |
+## Yeni dosya nereye
 
-> ## ⚠️ TAŞIMA DERSİ — dizin adı BEŞ biçime girer (2026-09-18 ölçüldü)
->
-> `pf/` → `apps/ui/` taşımasında ad **beş ayrı biçimde** geçti ve her biri AYRI bir ağ istedi:
->
-> | # | Biçim | Örnek | Neyle yakalandı |
-> |---|---|---|---|
-> | 1 | ayraçlı dize | `pf/dist`, ters-bölülü `pf\app.json` | ilk regex |
-> | 2 | yalın çift-tırnak | `Join-Path $GuiRoot "pf"` | elle liste |
-> | 3 | `Path` **parçası** | `parents[1] / "pf" / "src"` | süit **toplama hatası** |
-> | 4 | yalın/tek-tırnak | `working-directory: pf`, `context: ../pf` | kapılar |
-> | 5 | **`.sh` içinde yalın** | `[[ -d pf ]]`, `cd pf`, `cp -R pf/dist` | **HİÇBİRİ** — elle tarama |
->
-> 5. biçim `build_mac.sh` içindeydi ve **3112 test yeşil döndükten sonra bile** duruyordu; Windows'ta
-> hiç koşmadığı için sessizdi (Mac paketi 4/7. adımda ölürdü). Kalıcı ağ artık
-> `tests/test_tasinmis_dizin_calisan_kodda_YOK.py`: **F3/F4/F5'te yeni taşıma yapan, `TASINMIS`
-> tablosuna ekleyip `TASINMIS_SAYISI`yı da güncellemeli.** Kapı KODA pinlidir — `#` yorumları ve
-> Python docstring'leri (`ast` ile) kapsam dışı; ilk hâli 10'dan fazla yanlış-kırmızı vermişti.
->
-> ⚠️ Toplu değiştirme **kendi kayıt satırlarını da yer**: bu turda `.gitignore` yorumu
-> "`apps/ui/` → `apps/ui/` taşınınca" hâline geldi ve KAYNAK ad kayboldu. Taşımadan sonra
-> `X → X` biçimindeki cümleleri ayrıca tara.
-
-> ## ⛔ SILINECEKLER LISTESI YANLISTI — düzeltme 2026-09-17
->
-> Yukarıdaki tablo altı dizini silinmeye aday gösteriyordu. Her biri referans taramasıyla
-> ölçüldü: **altıdan beşi CANLI.** "0 takipli dosya" ya da "son commit eski" olmak ölü
-> demek **değildir** — üretilen çıktı dizinleri git'te görünmez ama **ürün onları sunar.**
->
-> | Dizin | Gerçek durum | Kanıt |
-> |---|---|---|
-> | `frontend/` | ⛔ **CANLI — ürünün ANA React arayüzü** | `api_server.py` → `app.mount("/")`; `dist` 11 MB |
-> | `dema-terapi-simülatörü/` | ⛔ **CANLI** | `api_server.py` → `app.mount("/simulator")` + spec onu **EXE'ye koyuyor** |
-> | `web_static/` | ⛔ CANLI | `PEMF_Backend_onedir.spec` datas döngüsünde |
-> | `lattekurulum/` | ⛔ CANLI | `build_installer.ps1` → VC++ redist hedefi |
-> | `pemf_vet_landing/` | ⚠️ referanslı | `tests/test_kontrol_bayti_kapisi.py` üretilmiş çıktı olarak listeler |
-> | `website/` | ⛔ **SİLİNMEYECEK** | referanssız **ama** kendi `README.md`si *"silme, bırak — tarihsel referans"* diyor (v1.2 installer indirme sayfası). **Karar kaydı da bir referanstır** — ölçüldü 2026-09-17 |
->
-> ⚠️ **`frontend/` silinseydi** backend `/` adresinde *"Frontend derlemesi bulunamadı!"*
-> uyarısı basıp **boş sayfa** sunardı — klinikte arayüz açılmazdı ve sebebi "silinen ölü
-> dizin" olarak akla gelmezdi.
->
-> Kapı: `tests/test_silinecek_sanilan_dizinler_CANLI.py`
-
-### ~~Silinecekler~~ (⚠️ bu liste YANLIŞTI — yukarıdaki düzeltmeye bakın)
-
-| Dizin | Kanıt |
+| Ne ekliyorsun | Nereye |
 |---|---|
-| `website/` `web_static/` `pemf_vet_landing/` | 3 · 3 · 13 takipli dosya, son commit 2026-08-10, canlı yolda değil |
-| `frontend/` | 0 takipli dosya — yalnız üretilen `dist` aynası; `apps/ui` build çıktısı yeter |
-| `ai/config.py` | Üretimde hiç import edilmiyor; tek tüketicisi donmuş arşiv → arşive taşı |
-| `scripts/analyze_project.py` | Qt tarıyor; projede Qt yok |
-| `scripts/ai_service_scratch_smoke_istek.py` | Depo genelinde sıfır referans |
-| `dema-terapi-simülatörü/` | 8.998 dosya / 12 takipli — ayrı bir çalışma, ayrı depoya |
-| `lattekurulum/` | Tek bir `VC_redist.x64.exe` — `tools/build/` altına ya da indirme adımına |
+| Sunucu kodu | `backend/server/src/pemf_backend/<iş>/` (klasörlerin görevi: [`backend/server/README.md`](../backend/server/README.md)); import `from pemf_backend.<iş>.<modül>` |
+| Yapay zekâ kodu | `backend/ai/src/pemf_ai/` ([README](../backend/ai/src/pemf_ai/README.md)); import `from pemf_ai.<modül>` |
+| Model ağırlığı | `assets/models/ai_models/` + bütünlük listesi `ai_models_sha256.json` (büyük dosya git'e girmez) |
+| Müşteri bilgisayarında koşan betik | `backend/server/scripts/` |
+| Derleme · yayın · CI · geliştirici aracı | `tools/build/` · `tools/release/` · `tools/ci/` · `tools/dev/` ([README](../tools/README.md)) |
+| Test | ölçtüğü kodun yanındaki `tests/` ([kural](../tools/testkit/README.md)); arayüz birim testleri kaynağın yanında `__tests__/` |
+| Testlerin ortak parçası | `tools/testkit/src/pemf_testkit/` |
 
-### Yeniden adlandırılacak
+## Kaynak yolu ≠ paket yolu
 
-| Bugün | Yarın | Neden |
-|---|---|---|
-| `pemf_gui/` | `apps/backend/pemf_backend/config/` | **Adı yalan**: projede Qt sıfır, ama içindeki `config.py` canlı backend yolunda |
-| ~~`pf/`~~ | ✅ `apps/ui/` (TAŞINDI 2026-09-18) | "pf" dışarıdan hiçbir şey anlatmıyordu. ⚠️ CLI hedef adı (`responsive_kapisi --hedef pf`) BİLEREK `pf` kaldı — o bir kimlik, dizin adı değil; değiştirmek workflow'ları ve baseline anahtarlarını kırardı |
+Kurulu üründeki yerler kaynak düzeninden bağımsızdır ve tek tabloda durur:
+[`paket_yollari.py`](../backend/server/src/pemf_backend/common/paket_yollari.py). Kaynak klasörü taşınınca paket içi yol **değişmez**; değişirse
+[`paket_yol_tabani.py`](../tools/ci/paket_yol_tabani.py) kırmızı olur, çünkü sahadaki başlatıcı ve güncelleme eski yolu arar.
 
----
+| Kaynak | Paketteki yeri (`_internal/` altında) |
+|---|---|
+| `frontend/ui/dist` | `frontend/dist` |
+| `frontend/dema-simulator/dist` | `dema-terapi-simülatörü/dist` |
+| `backend/server/config` · `bin` · `moduller` | `config` · `bin` · `moduller` |
+| `backend/server/src/pemf_backend/i18n` | `i18n` |
+| `backend/ai/src/pemf_ai` | `pemf_ai` (derlenmiş `.pyd`; 2.4.x'e kadar `ai_hub`) |
+| `assets/models/ai_models` | `ai_models` |
+| `infra/deploy` | `deploy` |
 
-## Taşıma nasıl yapılır — büyük patlama DEĞİL
+`ai_hub` adı **model verisinde** yaşamaya devam eder (`ai_hub/<modül>/<ağırlık>`): değişseydi klinikler ~2,5 GB modeli yeniden indirirdi.
 
-⚠️ 1.944 takipli dosyayı tek seferde taşımak, PyInstaller spec'ini, 10 CI workflow'unun yol
-süzgeçlerini, 170 `.gitignore` desenini ve launcher'ın Rust yollarını **aynı anda** kırar.
-Hangisinin neyi bozduğunu ayırt edemezsin.
+## Eski adlar
 
-Her faz tek başına doğrulanır ve **yeşil bitmeden sonrakine geçilmez.**
+Eski dala, eski belgeye ya da `git log`'a bakarken:
 
-| Faz | İş | Doğrulama kapısı |
-|---|---|---|
-| **F0** | `git mv` ile taşı (geçmiş korunur), hiçbir içerik değiştirme | `git status` yalnız R (rename) göstersin |
-| **F1** | `apps/web` + `apps/ui` (backend'e dokunmaz) | `site.yml` + `frontend.yml` yeşil |
-| **F2** | `apps/launcher` | `cargo test --workspace --locked` yeşil |
-| **F3** | `ai/hub` + `ai/service` | `/api/ai/hazirlik?derin=1` → 16/16 modül |
-| **F4** | `apps/backend` (en riskli — spec + import kökü) | **tam süit 2979** + `urun_dogrula.py` |
-| ~~**F5**~~ | ~~`tools/` üçe bölünmesi~~ ⛔ **İPTAL — sahip kararı Y27** (klasör taşıma riski) | ~~CI'ya bağlı 3 betik yolu güncel, `lint.yml` yeşil~~ — yapılmayacak |
-| **F6** | Derleme çıktıları ağaç dışına | `build_backend_exe.ps1` baştan sona yeşil + EXE ürün doğrulaması |
+| Eski | Yeni |
+|---|---|
+| `apps/backend/` (`servers/` `services/` `utils/` `database/` `controllers/`) · `pemf_gui/config.py` | `backend/server/src/pemf_backend/` |
+| `config/` · `bin/` · `moduller/` | `backend/server/` altında aynı adla |
+| `ai_hub/` · `ai/` · `ai_service/` | `backend/ai/src/pemf_ai/` · `pemf_ai/oneri/` · `backend/ai/src/pemf_ai_service/` |
+| `pf/` → `apps/ui/` · `pemf-vet-web/` → `apps/web/` · `dema-terapi-simülatörü/` | `frontend/ui/` · `frontend/web/` · `frontend/dema-simulator/` |
+| `scripts/` · `build_tools/` · kök `i18n/` | `tools/{build,ci,dev,i18n,release}/` (ürün betikleri `backend/server/scripts/`) |
+| `release_assets/` · `pemf-app-packages/` · `pemf_gui/resources/` | `assets/models/` · `assets/release/` · `assets/brand/` |
+| `deploy/` · `supabase/` · `docker/` | `infra/` altında aynı adla |
+| kökteki tek `tests/` klasörü | on `tests/` klasörü, liste `pyproject.toml` `testpaths` |
 
-**Her fazda güncellenmesi gerekenler** (unutulursa sessizce kırılır):
-`build_tools/PEMF_Backend_onedir.spec` (pathex + hiddenimports) · `.github/workflows/*.yml`
-(`paths:` süzgeçleri) · `.gitignore` · `pyproject.toml` (`[tool.coverage] source`) ·
-`tests/conftest.py` (`sys.path.insert`) · `launcher/core/src/install.rs` (paket yolları) ·
-`apps/ui/android/keystore.properties`
-
----
-
-## Ne kazandırır, ne kazandırmaz
-
-**Kazandırır**
-- Depoyu ilk kez açan biri dört ürünü ve sınırlarını beş saniyede görür.
-- CI `paths:` süzgeçleri gerçek sınırlara oturur → gereksiz koşu azalır.
-- Paylaşılan kod (`libs/`) kopyalanmak yerine **import edilir** — göç kodunun beş kopyası
-  bir daha oluşamaz.
-- Derleme çıktıları ağaç dışında → depo bir daha 48 GB'a şişmez.
-- Tıbbi cihaz denetiminde "yazılım öğeleri" tanımı yapılabilir hâle gelir (IEC 62304).
-
-**Kazandırmaz — bunları ayrıca yapmak gerekir**
-- Sır kırılganlığı (`skip-worktree`) taşımayla düzelmez.
-- `api_server.py` 5.139 satır olarak kalır, yalnız yeri değişir.
-- BLE/firmware güvenliği ayrı bir iş.
-- Lisans envanteri ayrı bir iş.
+Eski bir dal birleştirilirken onun eklediği dosya eski yerinde kalabilir, git bunu çakışma saymaz. Yakalayan kapılar:
+[`test_C10_test_yerlesimi.py`](../tools/ci/tests/test_C10_test_yerlesimi.py) (testler) ·
+[`test_tasinmis_dizin_calisan_kodda_YOK.py`](../tools/ci/tests/test_tasinmis_dizin_calisan_kodda_YOK.py) (kodda eski ad).
 
 ---
 
-## Önerilen ilk adım
+## İlk planın fazları ne oldu
 
-Hepsini birden yapma. **F1 ile başla** (`apps/web` + `apps/ui`): backend'e hiç dokunmaz, iki
-CI workflow'u ile doğrulanır, yanlış giderse `git mv` geri alınır. Bir fazın ne kadar sürdüğünü
-ve neyi kırdığını gördükten sonra kalanına karar verirsin.
+| Faz | Sonuç |
+|---|---|
+| **F1** site + arayüz `apps/` altına | ✅ 2026-09-18; C planında `frontend/` oldu |
+| **F2** `apps/launcher` | ⛔ Yapılmadı, yapılmayacak: `launcher/` kökte kalır (Tauri ayarındaki göreli yollar ve yayın iş akışı ona bağlı) |
+| **F3** AI kodu ve servisi | ✅ 2026-12-27; `ai/hub` + `ai/service` yerine `backend/ai/src/{pemf_ai,pemf_ai_service}` |
+| **F4** sunucu | ✅ 2026-09-18 `apps/backend`; 2026-12-27 tek paket `pemf_backend` |
+| **F5** `tools/` üçe bölünmesi | ⛔ **İPTAL — sahip kararı Y27.** C planı farklı bir düzen kurdu: tek `tools/`, işe göre alt klasörler |
+| **F6** derleme çıktısı ağaç dışına | ⛔ Yapılmadı: `PEMF_BUILD/` depo klasöründe, git'te izlenmez; gerekirse `build_backend_exe.ps1 -BuildRoot <dizin>` |
+| `libs/` (ortak kod klasörü) | ⛔ Açılmadı: ortak parçalar sahibinin paketinde (`pemf_backend/common/`, `pemf_ai/cv_ortak/`) |
+
+---
+
+## Taşıma dersleri (yeni bir klasör taşıyacaksan)
+
+1. **Dosya ve onu anan her satır aynı commit'te.** `git mv` geçmişi korur; anışlar sonraya kalırsa ara commit derlenmez.
+2. **Dizin adı en az beş biçimde geçer** ve her biri ayrı ağ ister (`pf/` → `apps/ui/` taşımasında ölçüldü):
+
+   | Biçim | Örnek |
+   |---|---|
+   | ayraçlı dize | `pf/dist`, `pf\app.json` |
+   | yalın tırnak | `Join-Path $GuiRoot "pf"` |
+   | yol parçası | `parents[1] / "pf" / "src"` |
+   | YAML değeri | `working-directory: pf` |
+   | kabuk betiğinde yalın | `cd pf`, `[[ -d pf ]]` |
+
+   Beşincisi Windows'ta hiç koşmayan bir betikteydi ve tam süit yeşilken bile duruyordu. Yeni taşıma, `TASINMIS` tablosuna satır ekler
+   (yukarıdaki kapı).
+3. **Kör kapı en sinsi sonuçtur.** Depo kökünü dosya derinliğinden bulan ya da eski klasörü tarayan test, taşımadan sonra boş kümeye
+   bakıp yeşil kalır. Kök `pemf_testkit.kok()` ile bulunur; tarayan test kaç dosya gördüğünü de doğrular.
+4. **Toplu değiştirme tarihî yolu da çevirir.** `git show <commit>:<yol>` içindeki yol o günün yoludur; çevrilirse okuyan test sessizce
+   atlanır. Atlanan test listesi taşımadan önce ve sonra kıyaslanır.
+5. **Ürünü tarayan kapı test kodunu ayırır** (`suit_yolu_mu()`): test kökleri artık ürün klasörlerinin içindedir.
+6. **Paket yol tabanı taşımadan önce ve sonra birebir olmalı**; fark bilerek kabul edilir, sessizce değil.
+
+> ## ⛔ SILINECEKLER LISTESI YANLISTI — ders, 2026-09-17
+>
+> İlk plan altı dizini "donmuş ya da ölü" diye silinmeye aday göstermişti. Referans taramasında **altıdan beşi CANLI çıktı**: o günkü
+> `frontend/` ürünün sunduğu arayüz çıktısıydı, `dema-terapi-simülatörü/` EXE'ye giriyordu, `web_static/` ve `lattekurulum/` derleme
+> betiklerinin girdisiydi. "Git'te izlenen dosyası yok" ya da "son commit'i eski" olmak ölü demek değildir: üretilen çıktı git'te görünmez
+> ama ürün onu sunar. Silinseydi klinikte arayüz boş sayfa açılırdı.
+>
+> Kapı: [`test_silinecek_sanilan_dizinler_CANLI.py`](../tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py). `website/` ve
+> `pemf_vet_landing/` sonradan sahip kararıyla kalktı (Y364-2; dosyaları SSD arşivinde).
