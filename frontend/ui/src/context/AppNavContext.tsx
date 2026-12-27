@@ -17,9 +17,14 @@ export interface SelectedPatient {
   id?: string;
   name?: string;
   species?: string;
+  /** BG2: aynı adlı iki hayvan sahibiyle ayrılır (araştırmada örneğin grubu). */
+  owner?: string;
+  /** K-b42: kayıttaki yaş (yıl) ve kilo (kg) — belirti formu dolu gelir. */
+  age?: string;
+  weight?: string;
   /** INC-A-56 (1) (Y701 · R4a16-GUV-1): KENDİLİĞİNDEN seçimin profili (INC-A-30: ev sahibinde kapsamdaki TEK hayvan). Yalnız O profilde
    *  geçerlidir — profil menüsünden başka profile YERİNDE geçilince seçim YOK sayılır (sahip 2026-08-07: hasta seçilmeden tedavi
-   *  başlamaz). Elle seçimde alan YOK (davranış aynen). */
+   *  başlamaz). BG1: ELLE seçim de seçildiği profile bağlıdır (`SecimHali.hastaProfili`) — bu alan yalnız profili çağıranın bildirdiği yoldur. */
   kendiliginden?: Exclude<import("@/context/UserModeContext").UserMode, null>;
 }
 
@@ -89,6 +94,11 @@ interface AppNavValue {
 /** Bir "dünyanın" (gerçek kullanım ya da TEK bir tanıtım) seçimleri — INC-A-60. */
 interface SecimHali {
   hasta: SelectedPatient | null;
+  /**
+   * BG1: seçimin yapıldığı profil. Hasta / örnek kayıtları profile göre AYRI (SG.G1) → veterinerde seçilen hasta araştırmada seçili kalınca seans
+   * araştırma profiline yazılıyor, hekim onu Geçmiş'te göremiyordu. Başka profilde seçim YOK sayılır; o profile dönülünce yine geçerlidir.
+   */
+  hastaProfili?: import("@/context/UserModeContext").UserMode;
   aiProModeli: string;
 }
 const BOS_SECIM: SecimHali = { hasta: null, aiProModeli: "" };
@@ -146,16 +156,19 @@ export function AppNavProvider({
     if (nesil) setTanitimSecimi((o) => ({ ...(o.nesil === nesil ? o : BOS_SECIM), ...yama, nesil }));
     else if (!ornekKimlikMi(yama.hasta?.id)) setGercekSecim((o) => ({ ...o, ...yama }));
   }, []);
-  const setSelectedPatient = useCallback((hasta: SelectedPatient | null) => secimYaz({ hasta }), [secimYaz]);
+  // `profil` çağıranın ÇİZİLDİĞİ andaki profildir (uçuştaki yanıt profil değiştikten sonra eski işlevle yazarsa eski profile yazar).
+  const setSelectedPatient = useCallback(
+    (hasta: SelectedPatient | null) => secimYaz({ hasta, hastaProfili: hasta?.kendiliginden ?? profil }), [secimYaz, profil],
+  );
   const silinenHastayiBirak = useCallback((silinenler: readonly string[] | "hepsi") => {
     const birak = <T extends SecimHali>(o: T): T => (silinenSecili(o.hasta, silinenler) ? { ...o, hasta: null } : o);
     setGercekSecim(birak);
     setTanitimSecimi(birak);
   }, []);
   const setAiProModeli = useCallback((aiProModeli: string) => secimYaz({ aiProModeli }), [secimYaz]);
-  const { hasta: hamSecim, aiProModeli } = secim;
-  // INC-A-56 (1): kendiliğinden seçim başka profilde GEÇERSİZ — AYNI çizimde (profil değişimi Kontrol'ün kapısını bir an bile açmaz).
-  const selectedPatient = hamSecim?.kendiliginden && profil !== undefined && hamSecim.kendiliginden !== profil ? null : hamSecim;
+  const { hasta: hamSecim, hastaProfili, aiProModeli } = secim;
+  // INC-A-56 (1) + BG1: seçim başka profilde GEÇERSİZ — AYNI çizimde (profil değişimi Kontrol'ün kapısını bir an bile açmaz).
+  const selectedPatient = hastaProfili !== undefined && profil !== undefined && hastaProfili !== profil ? null : hamSecim;
   const gercekHafiza = useRef<KontrolHafizasi>({});
   const tanitimHafizasi = useMemo<MutableRefObject<KontrolHafizasi> & { nesil: number }>(() => ({ nesil: tanitimNesli, current: {} }), [tanitimNesli]);
   const kontrolHafizasi = tanitimAcik ? tanitimHafizasi : gercekHafiza;

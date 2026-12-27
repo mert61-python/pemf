@@ -33,6 +33,9 @@ export interface AnaHasta {
   name: string;
   species?: string;
   breed?: string;
+  owner?: string | null;
+  age?: string | number | null;
+  weight?: string | number | null;
   operator_email?: string | null;
 }
 

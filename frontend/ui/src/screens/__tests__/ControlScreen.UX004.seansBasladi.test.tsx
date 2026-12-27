@@ -11,7 +11,7 @@ let mockAktif = false;
 let mockDurduruluyor = false;
 let mockBagli = true;
 let mockBayat = false;
-let mockHasta: { id: string; name: string } | null = { id: "h1", name: "Pamuk" };
+let mockHasta: { id: string; name: string; owner?: string; age?: string; weight?: string } | null = { id: "h1", name: "Pamuk" };
 const mockStart = jest.fn(async () => true);
 const mockStop = jest.fn(async () => true);
 jest.mock("@/hooks/useSessionControl", () => ({
@@ -109,6 +109,32 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("⏹ Seansı durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("BG2: aynı adlı iki hayvan — 'sürüyor' satırı canlı durumdaki sahibini de söyler; sahibi bilinmiyorsa yalnız ad", async () => {
+    mockAktif = true;
+    mockSnap.patient = { name: "Zeytin", owner: "Ayşe Deneme" };
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("Zeytin (Ayşe Deneme) için seans sürüyor")).not.toBeNull();
+    mockSnap.patient = { name: "Zeytin", owner: "" };
+    u.rerender(<ControlScreen />);
+    expect(u.queryByText("Zeytin için seans sürüyor")).not.toBeNull();
+    mockSnap.patient = { name: "Zeytin", owner: "Murat Kaya" };
+    mockBayat = true; // bayat satır da aynı adı taşır
+    u.rerender(<ControlScreen />);
+    expect(u.queryByText(/Zeytin \(Murat Kaya\)/)).not.toBeNull();
+  });
+
+  it("KRİTİK (doz riski): seçili hastanın yaşı / kilosu / sahibi seans isteğine GİRMEZ — yalnız kimlik + ad", async () => {
+    mockHasta = { id: "h1", name: "Pamuk", owner: "Ayşe", age: "0.33", weight: "4" };
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    const p = (mockStart.mock.calls as unknown[][])[0][0] as Record<string, unknown>;
+    expect(p).toMatchObject({ patientId: "h1", patientName: "Pamuk" });
+    expect(Object.keys(p).filter((k) => /age|yas|weight|kilo|owner|sahip/i.test(k))).toEqual([]);
+    expect(Object.values(p)).not.toContain("0.33");
   });
 
   it("KRİTİK: Manuel'de satır VAR ama ikinci Durdur YOK (Manuel'in '⏹ Durdur'u bütün bobinlere STOP turu — tek ve aynı metin)", async () => {

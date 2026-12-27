@@ -260,11 +260,11 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     expect(govde).not.toHaveProperty("age");
   });
 
-  it("KRİTİK (doz riski): yaş seans / doz yoluna GİTMEZ — kart 'Seans başlat' yalnız kimlik + ad + tür paylaşır", async () => {
+  // Doz riski (yaş / kilo seans isteğine GİRMEZ) artık başlatma gövdesinde ölçülür: ControlScreen.UX004.seansBasladi.
+  it("K-b42 / BG2: kart 'Seans başlat' kimlikle birlikte sahibi, yaşı (kayıttaki YIL değeri) ve kiloyu da seçime taşır", async () => {
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.seansBaslatEtiketi", { name: "Yavru" })));
-    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi" });
-    expect(Object.keys(mockSecHasta.mock.calls[0][0]).sort()).toEqual(["id", "name", "species"]);
+    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi", owner: "Ayşe", age: "0.33", weight: "4" });
     expect(mockNavigate).toHaveBeenCalledWith("control");
   });
 

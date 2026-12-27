@@ -39,6 +39,7 @@ import { useCokluSecim } from "@/hooks/useCokluSecim";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { SecimCubugu } from "@/components/ui/SecimCubugu";
 import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
+import { secilenHasta } from "@/utils/hastaKimligi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
@@ -299,7 +300,7 @@ export function PatientScreen() {
       // (+2 dokunuş). Düzenleme ve klinik / araştırma profili seçimi DEĞİŞTİRMEZ (hekim seçimi "Seans başlat"la yapar).
       if (evSahibi && !editingId && res.patient_id) {
         // INC-D-73 (1): seçimi kullanıcı yapmadı → kendiliğinden (INC-A-56): yalnız ev sahibi profilinde geçerli, Veteriner'e / Araştırma'ya geçmez.
-        setSelectedPatient({ id: res.patient_id, name: form.name, species: form.species, kendiliginden: "pet_owner" });
+        setSelectedPatient({ ...secilenHasta({ ...normalized, id: res.patient_id }), kendiliginden: "pet_owner" });
       }
       setIsAdding(false);
       setEditingId(null);
@@ -428,7 +429,7 @@ export function PatientScreen() {
 
   const handleStartSession = (p: Patient) => {
     // Seçili hastayı paylaş + Kontrol ekranına git (orada seans bu hastayla başlar).
-    setSelectedPatient({ id: p.id, name: p.name, species: p.species });
+    setSelectedPatient(secilenHasta(p));
     showToast(arastirmaProfili ? t("hasta.kontrolePaneliArastirma", { name: p.name }) : t("hasta.kontrolePaneli", { name: p.name }), "success");
     navigateTo("control");
   };

@@ -55,7 +55,7 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
     expect(nav!.selectedPatient).toMatchObject({ id: "p9", name: "Pamuk" });
   });
 
-  it("KARŞIT: hekimin 'Seans başlat'la ELLE seçtiği hasta profil değişiminde korunur", async () => {
+  it("BG1: hekimin 'Seans başlat'la ELLE seçtiği hasta başka profile GEÇMEZ; veterinere dönünce yine seçili", async () => {
     mockKip = VET;
     const u = render(<Agac />);
     await act(async () => {});
@@ -63,6 +63,8 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-baslat")); });
     expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia" });
     await profil(u, SAHIP);
+    expect(nav!.selectedPatient).toBeNull();
+    await profil(u, VET);
     expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia" });
   });
 });

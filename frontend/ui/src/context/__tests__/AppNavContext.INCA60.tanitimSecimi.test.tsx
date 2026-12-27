@@ -120,9 +120,11 @@ describe("INC-A-60 — gerçek seçim tanıtımda GÖRÜNMEZ, kapanınca geri ge
       u.rerender(<Agac profil="veterinarian" />);
     });
     expect(nav.selectedPatient).toBeNull();
-    // Tanıtım DIŞINDA elle seçim profil değişiminde AYNEN korunur (INC-A-56 kuralı değişmedi).
+    // Tanıtım DIŞINDA seçim SİLİNMEZ, yalnız kendi profilinde geçerlidir (BG1): araştırmada yok, veterinere dönünce yine seçili.
     sec(GERCEK);
     u.rerender(<Agac profil="researcher" />);
+    expect(nav.selectedPatient).toBeNull();
+    u.rerender(<Agac profil="veterinarian" />);
     expect(nav.selectedPatient).toEqual(GERCEK);
   });
 });

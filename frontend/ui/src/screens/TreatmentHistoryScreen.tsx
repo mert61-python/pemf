@@ -47,6 +47,7 @@ import { canAccess } from "@/config/access";
 
 // Durum etiketi haritası / tarih / süre yardımcıları `utils/seansSatiri` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
 // buradan yeniden dışa verilir.
+import { sahipYazisi } from "@/utils/hastaKimligi";
 import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
 export { seansSureMetni, seansTarihi, statusEtiketi };
 
@@ -720,7 +721,7 @@ function SessionRow({
   const { t } = useTranslation();
   const { showToast } = useToast();
   // ODD B-4: adı olmayan kayıt araştırmada "Sahipsiz örnek" (petri / fantom seansı "Bilinmeyen Hasta" görünüyordu).
-  const { isResearcher: arastirmaci } = useUserMode();
+  const { isResearcher: arastirmaci, userMode: profil } = useUserMode();
   const adsiz = profilSozlugu({ researcher: !!arastirmaci }).sahipsizKayit;
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   // SHP-10 / TEL-3: Sil ve Not "⋮" menüsünde — PDF'in hemen yanında tek dokunuşla silme (~1,3 cm) kalmadı.
@@ -744,6 +745,7 @@ function SessionRow({
   const sure = seansSureMetni(t, session);
   const notVar = typeof session.patient_notes === "string" && session.patient_notes.trim().length > 0;
   const ad = session.patient_name || adsiz;
+  const sahip = sahipYazisi(t, session.patient_owner, profil); // BG2: aynı adlı iki hayvanın satırları sahibiyle ayrılır (sunucu verirse)
   const zaman = zamanGirdisi(session);
   const saat = zaman === "" ? "" : saatMetni(zaman);
 
@@ -810,7 +812,7 @@ function SessionRow({
           accessibilityRole="button"
           // INC-D-70 (PUI-9): etiket çocuk metinlerin YERİNE okunur → satırın içeriğini de söyler (yoksa her satır aynı duyulur).
           accessibilityLabel={[
-            secimModu ? t("seans.gecmis.kaydiSec") : t("seans.gecmis.detayiAc"), ad, saat, baslatmaTuru && baslatmaRozetiMetni(t, baslatmaTuru),
+            secimModu ? t("seans.gecmis.kaydiSec") : t("seans.gecmis.detayiAc"), ad, sahip, saat, baslatmaTuru && baslatmaRozetiMetni(t, baslatmaTuru),
             baslatmaTuru && bobinAraligi, ozet, amac && t("ai.pro.onay.odak.amacSatiri", { amac }), notVar && t("seans.gecmis.notVar"),
           ].filter(Boolean).join(", ")}
           testID={`gecmis-ac-${session.id}`}
@@ -818,6 +820,7 @@ function SessionRow({
           <View style={styles.baslikSatiri}>
             {saat ? <Text style={styles.saat}>{saat}</Text> : null}
             <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">{ad}</Text>
+            {sahip ? <Text style={styles.sahip} numberOfLines={1} testID={`gecmis-sahip-${session.id}`}>{sahip}</Text> : null}
             {notVar ? (
               <View accessible accessibilityLabel={t("seans.gecmis.notVar")} testID={`gecmis-not-isareti-${session.id}`}>
                 <StickyNote color={colors.textMuted} size={14} />
@@ -1054,6 +1057,7 @@ const styles = StyleSheet.create({
   durumYazi: { fontSize: typography.small, fontWeight: "800", flexShrink: 1 },
   bosDurum: { alignItems: "center", gap: spacing.md },
   bosDugme: { minHeight: touch.min, justifyContent: "center" },
+  sahip: { color: colors.textMuted, fontSize: typography.small, flexShrink: 1 },
   title: {
     color: colors.text,
     fontSize: typography.subtitle,

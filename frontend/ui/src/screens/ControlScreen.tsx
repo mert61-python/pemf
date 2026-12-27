@@ -51,6 +51,7 @@ import i18n from "i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
+import { adVeSahip } from "@/utils/hastaKimligi";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
@@ -238,6 +239,8 @@ export function ControlScreen() {
   // (benimsenen seans, seans ortasında seçim). Canlı durum gelene dek yalnız BU ekrandan başlatılan seansın adı bilinir; o da yoksa ad
   // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
   const seansHastaAdi = canliHastaAdi || baslatilanAd;
+  // BG2: "Zeytin (Ayşe) için seans sürüyor" — sahip yalnız CANLI durumdan (ad da oradansa); bilinmiyorsa yalnız ad.
+  const seansHastaGorunen = canliHastaAdi ? adVeSahip(canliHastaAdi, snapshot.patient?.owner, userMode) : baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
     (coil: { id: number; connected?: boolean }) =>
@@ -424,8 +427,8 @@ export function ControlScreen() {
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   const seansBayat = isActive && (telemetryStale || baglantiYok);
   const suruyorMetni = seansBayat
-    ? (seansHastaAdi ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
-    : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorAdsiz"));
+    ? (seansHastaAdi ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
+    : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorAdsiz"));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <View style={[styles.suruyorSatiri, seansBayat && styles.suruyorSatiriBayat]} testID="kontrol-seans-suruyor">
       <Text style={styles.suruyorMetin}>

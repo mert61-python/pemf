@@ -89,3 +89,14 @@ describe("INC-D-29 — uzun durum etiketi ad / tarih sütununu sıkıştırmaz",
     expect(GECMIS_AD_TABANI).toBeGreaterThanOrEqual(150);
   });
 });
+
+describe("BG2 — aynı adlı iki hayvanın satırları", () => {
+  it("KRİTİK: sunucu sahibi verdiyse satırda ve sesli adda yazar; vermediyse (eski sunucu) satır eskisi gibi", async () => {
+    const u = await ekran([SEANS(1, "Zeytin", { patient_owner: "Ayşe Deneme" }), SEANS(2, "Zeytin", { patient_owner: "Murat Kaya" }), SEANS(3, "Zeytin")]);
+    await waitFor(() => expect(u.getAllByText("Zeytin")).toHaveLength(3));
+    expect(u.getByTestId("gecmis-sahip-1").props.children).toBe("Sahip: Ayşe Deneme");
+    expect(u.getByTestId("gecmis-ac-2").props.accessibilityLabel).toContain("Zeytin, Sahip: Murat Kaya");
+    expect(u.queryByTestId("gecmis-sahip-3")).toBeNull();
+    expect(u.getByTestId("gecmis-ac-3").props.accessibilityLabel).not.toContain("Sahip");
+  });
+});

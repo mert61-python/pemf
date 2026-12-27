@@ -37,6 +37,7 @@ import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { cihazOzeti, gorunenListe, ilkKurulumMu } from "@/utils/anaEkran";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
+import { sahipYazisi, secilenHasta } from "@/utils/hastaKimligi";
 import { kapsamda } from "@/utils/sonAnaliz";
 import {
   ANA_LISTE_SAYFASI,
@@ -237,7 +238,7 @@ export function DashboardScreen() {
   const analizler = gorunenListe(hamAnalizler, kimlikVar, (a) => kapsamda(a, kapsam, myEmail), SON_ANALIZ_SAYISI);
   // Kartlar seansı BAŞLATMAZ: Kontrol'ü açar (sürüşten önce değerleri gösteren onay orada); seçilen hasta Kontrol'e taşınır.
   const seansAc = (h?: AnaHasta) => {
-    if (h) setSelectedPatient({ id: h.id, name: h.name, species: h.species });
+    if (h) setSelectedPatient(secilenHasta(h));
     navigateTo("control");
   };
   const deneyAc = () => {
@@ -257,7 +258,7 @@ export function DashboardScreen() {
         <View style={styles.seansKartiKap} testID="ana-seans-karti">
           {snapshot.patient?.name ? (
             <Text style={styles.seansHasta} numberOfLines={2} testID="ana-seans-hasta">
-              {[snapshot.patient.name, snapshot.patient.species].filter(Boolean).join(" · ")}
+              {[snapshot.patient.name, snapshot.patient.species, sahipYazisi(t, snapshot.patient.owner, userMode)].filter(Boolean).join(" · ")}
             </Text>
           ) : null}
           <SessionProgressCard

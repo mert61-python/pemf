@@ -30,11 +30,12 @@ import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { IconButton } from "@/components/ui/IconButton";
 import { aramaEslesir } from "@/utils/aramaNormalize";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
+import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-interface Hasta { id: string; name: string; species?: string; operator_email?: string | null }
+interface Hasta extends HastaKaydi { id: string; species?: string; operator_email?: string | null }
 
 /** Profile göre terimler — ev sahibi "hasta" demez, "evcil hayvanım" der. */
 // ⚠️ SÖZLÜK TAŞINDI (Faz 3): metinler `@/utils/profilSozlugu` içinde. AI Pro paneli de aynı
@@ -64,6 +65,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
   const { setSelectedPatient, navigateTo, selectedPatient } = useAppNav();
   const { isExpert, isResearcher } = useUserMode();
+  const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // UX-105: telefonda (alt menülü kabuk) tam boy seçim — kutu sınırı yok (sayfa akışında, kabuğun kaydırmasıyla; modal yok → ACİL DURDUR örtülmez).
   const telefon = useResponsive().shellKind === "bottom";
@@ -86,7 +88,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   useEffect(() => { if (liste === null) void yukle(); }, [liste, yukle]);
 
   const sec = (h: Hasta) => {
-    setSelectedPatient({ id: h.id, name: h.name });
+    setSelectedPatient(secilenHasta(h));
     setAra("");
     onKapat();
   };
@@ -126,13 +128,19 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
             <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
             <ScrollView style={telefon ? styles.listeKutuTamBoy : styles.listeKutu} nestedScrollEnabled testID="hasta-secici-liste">
-              {suzulmus.map((h) => (
-                <TouchableOpacity key={h.id} style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
-                  accessibilityRole="button" accessibilityLabel={t("hasta.kapi.secEtiketi", { name: h.name })}>
-                  <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
-                  {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
-                </TouchableOpacity>
-              ))}
+              {suzulmus.map((h) => {
+                const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
+                return (
+                  <TouchableOpacity key={h.id} style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
+                    accessibilityRole="button" accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}>
+                    <View style={styles.ogeMetin}>
+                      <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
+                      {sahip ? <Text style={styles.ogeTur} numberOfLines={1}>{sahip}</Text> : null}
+                    </View>
+                    {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
+                  </TouchableOpacity>
+                );
+              })}
             </ScrollView>
           )}
           <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
@@ -182,7 +190,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
       const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
       const benim = (r?.data ?? []).filter((h) => inScope(h, kapsam, benimEposta));
       // INC-A-56 (1): kendiliğinden seçim İŞARETLİ — yalnız ev sahibi profilinde geçerli (AppNav başka profilde yok sayar).
-      if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name, kendiliginden: "pet_owner" });
+      if (benim.length === 1) setSelectedPatient({ ...secilenHasta(benim[0]), kendiliginden: "pet_owner" });
     });
     return () => { iptal = true; };
   }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient, wsConnected]);
@@ -234,6 +242,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
     );
   }
 
+  const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
   // ── Seçili hasta var → üstte ince şerit + içerik ────────────────────────────
   return (
     <>
@@ -243,6 +252,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
           <PawPrint color={colors.primary} size={rs(15)} />
           <Text style={styles.barLabel}>{S.tekil}:</Text>
           <Text style={styles.barValue} numberOfLines={1}>{selectedPatient.name}</Text>
+          {sahip ? <Text style={[styles.barLabel, styles.barSahip]} numberOfLines={1} testID="hasta-seridi-sahip">{sahip}</Text> : null}
           <ChevronDown color={colors.textMuted} size={rs(15)} />
         </TouchableOpacity>
         {acik ? <Card style={styles.gate}>{secici}</Card> : null}
@@ -265,6 +275,7 @@ const styles = StyleSheet.create({
          paddingVertical: rs(8), paddingHorizontal: spacing.md, marginBottom: spacing.sm },
   barLabel: { color: colors.textMuted, fontSize: rf(12) },
   barValue: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "700" },
+  barSahip: { flexShrink: 1 },
   secHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   secTitle: { color: colors.text, fontSize: rf(14), fontWeight: "700" },
   input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
@@ -275,7 +286,8 @@ const styles = StyleSheet.create({
   satirOge: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
               paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
               borderBottomWidth: 1, borderBottomColor: colors.border },
-  ogeAd: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
+  ogeMetin: { flex: 1 },
+  ogeAd: { color: colors.text, fontSize: rf(13), fontWeight: "600" },
   ogeTur: { color: colors.textSubtle, fontSize: rf(11) },
   satir: { flexDirection: "row", gap: spacing.sm, alignItems: "center", flexWrap: "wrap" },
   primaryBtn: { flexDirection: "row", alignItems: "center", gap: rs(6), backgroundColor: colors.cyan,

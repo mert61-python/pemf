@@ -88,7 +88,7 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     const kap = u.toJSON() as { children: { props: { testID?: string } }[] };
     expect(kap.children[0].props.testID).toBe("ana-seans-karti");
     const ic = within(k!);
-    expect(ic.getByTestId("ana-seans-hasta").props.children).toBe("Pamuk · Kedi");
+    expect(ic.getByTestId("ana-seans-hasta").props.children).toBe("Pamuk · Kedi · Sahip: Ayşe");
     expect(ic.getByText("10:00")).toBeTruthy();
     expect(ic.getByText("20:00")).toBeTruthy();
     expect(ic.getByLabelText(i18n.t("seans.kart.durdurEtiketi"))).toBeTruthy();
