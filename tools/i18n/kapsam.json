@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 106
+   "dosyaSayisi": 108
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -5327,6 +5327,17 @@
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
   },
+  "frontend/ui/src/hooks/useSessionEndNotice.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/hooks/useSessionWatch.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5793,6 +5804,17 @@
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
   "frontend/ui/src/services/config.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/durdurmaTeyidi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,

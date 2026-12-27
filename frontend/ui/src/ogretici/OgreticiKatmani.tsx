@@ -309,7 +309,10 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
           ) : null}
           {kapanis ? (
             <View style={[styles.balon, { marginTop: insets.top, ...yanPay }]} accessibilityLiveRegion="assertive" testID="ogretici-kapanis-iletisi">
-              <Text style={styles.metin}>{kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur") : t("ogretici.kapanis.gercekKart")}</Text>
+              <Text style={styles.metin}>
+                {kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur")
+                  : kapanis === "gercekKart" ? t("ogretici.kapanis.gercekKart") : t("ogretici.kapanis.durdurmaTeyitsiz")}
+              </Text>
               <View style={styles.satir}>
                 <TouchableOpacity style={styles.birincil} onPress={o.kapanisiOkundu} accessibilityRole="button" testID="ogretici-kapanis-tamam">
                   <Text style={styles.birincilYazi}>{t("ogretici.kapanis.tamam")}</Text>

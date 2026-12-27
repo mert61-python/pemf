@@ -148,6 +148,15 @@ it("beklerken yeni seans başlarsa önceki seansın iletisi gösterilmez", () =>
   expect(mockTost).not.toHaveBeenCalled();
 });
 
+it("KRİTİK SIRA: ilk seansın iletisi beklerken ikinci seans güvenlik nedeniyle biterse İLKİNİN iletisi de gösterilmez", () => {
+  ciz(BITTI);
+  ciz({ ...SEANS, elapsedSec: 0 });
+  haber("guvenlik");
+  ciz(BITTI);
+  ileri(WINDOW_MS);
+  expect(mockTost).not.toHaveBeenCalled();
+});
+
 it("tanıtımdaki ÖRNEK seansın bitişi sayılmaz; tanıtım sürerken GERÇEK seansın bitişi izlenir", () => {
   ciz(BITTI);
   ileri(SETTLE_MS);

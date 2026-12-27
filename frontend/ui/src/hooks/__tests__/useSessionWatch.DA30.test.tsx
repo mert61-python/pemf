@@ -144,6 +144,14 @@ it.each([["ev sahibi", () => { mockMod = "pet_owner"; }], ["profil seçilmemiş"
     expect(mockHizmet.basladi).toEqual([]);
   });
 
+it("KRİTİK (pil): oturum kapanıp kanca sökülünce hizmet biter", async () => {
+  await kur();
+  await ayar(true);
+  expect(mockHizmet.calisiyor).toBe(true);
+  h.unmount();
+  expect(mockHizmet.calisiyor).toBe(false);
+});
+
 it("bildirim gösteremeyen kurulumda (web) başlamaz", async () => {
   await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan: true });
   await kur(null);

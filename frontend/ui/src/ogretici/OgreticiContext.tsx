@@ -239,7 +239,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   }, [durum.bolum, userMode]);
 
   // Tanıtım DIŞARIDAN kapandı (ACİL DURDUR / gerçek kart → ileti kalır; şerit söküldü) → motor durur: geçit kapalıyken balon çizilmez.
-  const kapanis = tanitim.sonKapanis === "acilDurdur" || tanitim.sonKapanis === "gercekKart" ? tanitim.sonKapanis : null;
+  const kapanis = tanitim.sonKapanis === "kullanici" ? null : tanitim.sonKapanis;
   useEffect(() => {
     if (!tanitim.acik && durum.bolum && !durum.dilSorusu) gonder({ tur: "cik" });
   }, [tanitim.acik, durum.bolum, durum.dilSorusu]);

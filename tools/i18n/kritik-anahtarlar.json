@@ -4019,6 +4019,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/hooks/useSessionEndNotice.ts",
    "aciklama": "BG14: süre dolmadan biten seansın iletisi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.kapanis.durdurmaTeyitsiz",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/ogretici/OgreticiKatmani.tsx",
+   "aciklama": "DA-33: gerçeğe de giden durdurma doğrulanamadı"
   }
  ],
  "bekleyen": [

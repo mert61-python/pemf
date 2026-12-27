@@ -6,6 +6,9 @@
  *      istek ağa çıkmaz → 401 hiç öğrenilmez. Orada gerçekte başlatma da YAPILAMAZ: örnek Durdur örnekte kalır. Uygulama açıldığından beri
  *      ağa tek bir başlatma çıktıysa bu kanıt yoktur → durdurma GİDER.
  *  (2) Sunucunun reddi, reddedilen adres + anahtara aittir: eşleşme tamamlanınca ya da adres / anahtar değişince ret düşer.
+ *  (3) DA-32 (INC-A-78 DG-G86-1 / 2): retler adres başına AYRI tutulur (A → B → A dönüşü, geç gelen kabul); reddedilen ya da başlatamayan
+ *      yazma "başlatmış olabilir" kanıtı değildir.
+ *  (4) DA-40 (INC-A-77): bu uygulamadan ağa başlatma çıkmadıysa eşleşmiş telefonda da örnek Durdur örnekte kalır.
  * ACİL DURDUR ve tanıtım dışındaki Durdur hiçbirine bakmaz (Ö.4-Y8).
  * GERÇEK: apiClient · geçit · tanıtım deposu · düz-HTTP kapısı · performEmergencyStop · eşleşme durumu. SAHTE: sunucu (`security/auth.py`
  * kuralı) ve yapılandırma. Modül belleği (ağa çıkan başlatma, ret) her testte SIFIRDAN: `kur` bütün modülleri yeniden yükler.
@@ -50,11 +53,17 @@ function kur(taban: string) {
     acilDurdur: (require("@/services/emergencyStop") as typeof import("@/services/emergencyStop")).performEmergencyStop,
     canliVeri: () => apiGet("/dashboard-snapshot", null, { silent: true, gercek: true }),
     baslat: () => apiPost("/session/start", { duration_minutes: 5 }, null, { silent: true }),
+    yaz: (yol: string) => apiPost(yol, {}, null, { silent: true }),
     durdur: () => apiPost("/session/stop", {}, null, { silent: true, durdurma: true }),
     bobinleriDurdur: () => apiPost("/coil/batch", { coil_ids: [1], start: false }, null, { silent: true, durdurma: true }),
   };
 }
 type Uygulama = ReturnType<typeof kur>;
+/** Gerçek başlatma ağa çıktı, yanıtı karar vermiyor (504): seans başlamış OLABİLİR. */
+async function belirsizBaslatma(u: Uygulama) {
+  fetchMock.mockImplementationOnce(async () => yanit(504, {}));
+  await u.baslat();
+}
 /** Tanıtım açılır, örnek seans başlar. */
 async function ornekSeans(u: Uygulama) {
   u.depo.ac(null, DIL);
@@ -102,8 +111,9 @@ describe("(1) düz-HTTP kapısının engellediği istemci", () => {
     });
   });
 
-  it.each([["klinik ağı", YEREL], ["https tünel", "https://abc.trycloudflare.com/api"]])("KARŞIT: %s — ret yoksa örnek Durdur gerçeğe de gider", async (_ad, taban) => {
+  it.each([["klinik ağı", YEREL], ["https tünel", "https://abc.trycloudflare.com/api"]])("KARŞIT: %s — gerçek başlatma ağa çıktıysa örnek Durdur gerçeğe de gider", async (_ad, taban) => {
     const u = kur(taban);
+    await belirsizBaslatma(u);
     await ornekSeans(u);
     await u.durdur();
     expect(yazilan).toEqual(["/session/stop"]);
@@ -141,6 +151,7 @@ describe("(2) sunucunun reddi, reddedilen adres + anahtara aittir", () => {
     return u;
   }
   const durdurmaGitti = async (u: Uygulama) => {
+    await belirsizBaslatma(u);
     await ornekSeans(u);
     await u.durdur();
     return yazilan;
@@ -189,5 +200,84 @@ describe("(2) sunucunun reddi, reddedilen adres + anahtara aittir", () => {
     cihaz.eslesmis = false;
     await u.baslat();
     expect(await durdurmaGitti(u)).toEqual([]);
+  });
+
+  const OTEKI = { apiBaseUrl: "http://192.168.1.77:8000/api" };
+  it("KRİTİK SIRA (DA-32): adres A → B → A dönerse A'nın reddi unutulmaz", async () => {
+    const u = await reddedilmis();
+    Object.assign(u.serviceConfig, OTEKI);
+    await u.canliVeri(); // B de reddetti
+    u.serviceConfig.apiBaseUrl = YEREL;
+    await u.canliVeri(); // A'nın 30 sn'lik ret belleği: ağa çıkmaz
+    expect(await durdurmaGitti(u)).toEqual([]);
+  });
+
+  it("KRİTİK SIRA (DA-32): eski adresin GEÇ gelen kabulü yeni adresin reddini silmez", async () => {
+    const u = kur(YEREL);
+    let coz: (r: Response) => void = () => {};
+    fetchMock.mockImplementationOnce(() => new Promise((c) => (coz = c)));
+    const okuma = u.canliVeri();
+    Object.assign(u.serviceConfig, OTEKI);
+    cihaz.eslesmis = false;
+    await u.canliVeri();
+    coz(yanit(200, { coils: [] }));
+    await okuma;
+    expect(await durdurmaGitti(u)).toEqual([]);
+  });
+});
+
+describe("(3) + (4) 'bu uygulama gerçekte bir şey başlatmış olabilir' kanıtı", () => {
+  const ornekDurdur = async (u: Uygulama) => {
+    await ornekSeans(u);
+    cihaz.seansSuruyor = true; // başka cihaz tam bu sırada başlattı; canlı veri henüz yenilenmedi
+    expect(await u.durdur()).toMatchObject({ status: "success", tanitim: true });
+    return [yazilan, cihaz.seansSuruyor];
+  };
+
+  it("KRİTİK (DA-40): eşleşmiş telefon hiçbir şey başlatmadıysa örnek Durdur başkasının seansını bitirmez", async () => {
+    const u = kur(YEREL);
+    await u.canliVeri();
+    expect(await ornekDurdur(u)).toEqual([[], true]);
+  });
+
+  it("KRİTİK (DA-32): reddedilen başlatma ve başlatamayan yazma kanıt sayılmaz", async () => {
+    const u = kur(YEREL);
+    cihaz.eslesmis = false;
+    await u.baslat(); // 401
+    cihaz.eslesmis = true;
+    u.eslesmeTamam();
+    await u.yaz("/settings/");
+    await u.yaz("/client/error");
+    expect(await ornekDurdur(u)).toEqual([[], true]);
+  });
+
+  it.each(["/session/start", "/coil/batch", "/coil/3/control", "/ai/pro/start", "/ai/pro/surdur", "/hardware/selftest", "/moduller/baslat"])(
+    "KRİTİK: bobinleri sürebilen %s ağa çıktıysa durdurma gider (son söz durdurmanındır)", async (yol) => {
+      const u = kur(YEREL);
+      await u.yaz(yol);
+      expect(await ornekDurdur(u)).toEqual([["/session/stop"], false]);
+    });
+
+  it("başlatmanın üstünden bir dakika geçtiyse (yinelenecek durdurma yok) örnekte kalır; bir an öncesinde gider", async () => {
+    const u = kur(YEREL);
+    const an = jest.spyOn(Date, "now").mockReturnValue(1_000_000);
+    await u.baslat();
+    an.mockReturnValue(1_000_000 + 60_000);
+    expect(await ornekDurdur(u)).toEqual([[], true]);
+    an.mockReturnValue(1_000_000 + 59_999);
+    await u.durdur();
+    expect(yazilan).toEqual(["/session/stop"]);
+  });
+
+  it("KRİTİK SIRA: iki başlatmadan biri bitse de öteki UÇUŞTAYKEN durdurma gider", async () => {
+    const u = kur(YEREL);
+    baslatmaAsili = true;
+    const ikisi = [u.baslat(), u.baslat()];
+    asili[0](yanit(401, {}));
+    await ikisi[0];
+    u.eslesmeTamam(); // 401 ret bıraktı; ölçülen uçuştaki başlatmanın kanıtı
+    expect(await ornekDurdur(u)).toEqual([["/session/stop"], false]);
+    asili[1](yanit(200, {}));
+    await ikisi[1];
   });
 });

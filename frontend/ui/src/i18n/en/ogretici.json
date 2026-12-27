@@ -32,6 +32,7 @@
   "ileri": "Next",
   "kapanis": {
     "acilDurdur": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",
+    "durdurmaTeyitsiz": "The real device was not confirmed as stopped — the tour has ended. Check the real screen.",
     "gercekKart": "The real device started running — the tour stopped.",
     "tamam": "OK"
   },

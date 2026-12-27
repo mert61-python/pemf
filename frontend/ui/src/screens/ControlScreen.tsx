@@ -28,6 +28,7 @@ import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerl
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
+import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/durdurmaTeyidi";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { useAppNav, type OneriSatiri, type OtomatikAlan, type OtomatikDoz } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
@@ -827,7 +828,7 @@ export function ControlScreen() {
     // dakika-ortalamalarını yazıyor; bobin koşuları eşzamanlı kapatılırsa o kısmi dakika
     // sensör-özetinden düşer.
     // `Promise.all` reject ETMEZ: `apiPost` throw etmiyor, hata/timeout'ta null dönüyor.
-    const istekler: Promise<{ status?: string; results?: ({ status?: string } | null)[] } | null>[] = [];
+    const istekler: Promise<DurdurmaYaniti>[] = [];
     if (stmCoils.length > 0) {
       istekler.push(
         apiPost<{ status?: string } | null>("/coil/batch", {
@@ -843,23 +844,7 @@ export function ControlScreen() {
       );
     }
     const sonuclar = await Promise.all(istekler);
-    // Denetim 2. tur [1.1] (2026-08-20): "hata değil" ≠ "teyit". Backend, publish broker'a
-    // ulaşamayınca HTTP 200 + {status:"mqtt_unavailable"} döner (tek bobin) ve /coil/batch
-    // ÜST-SEVİYEDE HEP "success" deyip satır-başı sonuçları results[] içinde taşır
-    // (stm_unavailable/mqtt_unavailable/invalid). Eski yüklem (`status !== "error"`) ikisini de
-    // teyit sayıyordu → broker ölüyken STOP hiçbir bobine ulaşmamışken aşağıdaki uyarı HİÇ
-    // çıkmıyordu. Teyit yalnız AÇIK "success"tir; batch'te satırlar da tek tek sayılır.
-    // ⚠️ D1.98 · A-63: ESP BİLEREK kapalıyken (`PEMF_ESP_ENABLED` ayarsız) backend slot 8 için `devre_disi` döner — ESP
-    // alt sistemi yok, komut yayınlanmadı (denendi). Eskiden bu `mqtt_unavailable`dı ve her başarılı Durdur sahte
-    // "HÂLÂ ÇALIŞIYOR" alarmı veriyordu (alarm körlüğü). Teyit A-63 gereği STM'e göre: `devre_disi` alarm SEBEBİ değildir
-    // (ama "success" de sayılmaz — başka hiçbir yüklemde). ESP AÇIKKEN başarısız yayın `mqtt_unavailable` → alarm KALIR.
-    const satirOnaylandi = (r: { status?: string } | null | undefined): boolean =>
-      !!r && (r.status === "success" || r.status === "devre_disi");
-    const allOk = sonuclar.every((r) => {
-      if (!satirOnaylandi(r)) return false;
-      const satirlar = r?.results;
-      return !Array.isArray(satirlar) || satirlar.every(satirOnaylandi);
-    });
+    const allOk = sonuclar.every(durdurmaOnaylandi); // "hata değil" ≠ "teyit" — kural `services/durdurmaTeyidi`
     if (!allOk && istekler.length > 0) {
       // UX-001 · Y562 karar 5: teyitsiz durdurmada gözlem notu penceresi AÇILMAZ (uyarının üstünü örtüyordu). Seans SONRA kapansa
       // da (WS geç gelir) açılmasın diye bayrak; yeni seans başlayınca sıfırlanır.

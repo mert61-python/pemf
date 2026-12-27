@@ -32,6 +32,7 @@
   "ileri": "İleri",
   "kapanis": {
     "acilDurdur": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",
+    "durdurmaTeyitsiz": "Gerçek cihazın durduğu doğrulanamadı — tanıtım durdu. Gerçek ekranı kontrol edin.",
     "gercekKart": "Gerçek cihaz çalışmaya başladı — tanıtım durdu.",
     "tamam": "Tamam"
   },

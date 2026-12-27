@@ -6,7 +6,8 @@ import { uygulamaIciOnay } from "@/services/onayKoprusu";
 import { etkinDilDegeri } from "@/i18n/durum";
 import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/duzHttpKapisi";
-import { kimlikKarariniIsle, okumaKarari, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
+import { baslatmaIzle, kimlikKarariniIsle, okumaKarari, tanitimDurdurmaTeyitsiz, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
+import { durdurmaOnaylandi } from "@/services/durdurmaTeyidi";
 import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
@@ -145,29 +146,31 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
 /** INC-A-76 (2): sunucunun kimlik kararı bu adres + anahtara aittir (`tanitimGecidi.kimlikKarariniIsle`). */
 const istemciKimligi = (): string => `${serviceConfig.apiBaseUrl}|${serviceConfig.apiToken}`;
 
-/** Uygulama açıldığından beri ağa durdurma dışında bir POST çıktı mı (gerçekte bir şey başlatmış olabilir). */
-let yazmaCikti = false;
-/** INC-A-76 (1): düz-HTTP kapısının engellediği istemci (tarayıcı arayüzü makine adıyla açtı) gerçekte bir şey BAŞLATAMAZ; kimlik isteyen
- *  hiçbir isteği ağa çıkmadığından sunucunun reddi de öğrenilemez → örnek Durdur örnekte kalır, başkasının süren seansını bitirmez.
- *  Kanıt yoksa (daha önce ağa yazma çıktı, adres sonradan değişti) `false`: durdurma gider. ACİL DURDUR ve gerçek Durdur buraya GELMEZ. */
-const gercekteBaslatmaOlamaz = (): boolean => !yazmaCikti && !isCleartextAllowed(serviceConfig.apiBaseUrl);
-
-/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz. Sunucunun reddettiği (eşleşmemiş)
- *  telefonda buraya GELİNMEZ (INC-A-73: `/session/stop` anahtarsız çalışır, cihazda süren seansı bitirirdi). Yanıtı EKRANA YANSIMAZ (kart
- *  bağlı değilken örnek Durdur yanlış uyarı açmaz). Ö.4-Y8: STOP düz-HTTP kapısına bağlanmaz. INC-A-74 (1): yanıtsız cihazda istek öteki
- *  çağrılar gibi 8 sn'de bırakılır. */
+/** Kontrol'ün Durdur'u iki istek yollar (seans + bobinler): ikisi de doğrulanmazsa uyarı BİR kez çıkar. */
+let sonTeyitsizUyari = -Infinity;
+/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz (ne zaman: `yazmaKarari`). Ö.4-Y8:
+ *  STOP düz-HTTP kapısına bağlanmaz. INC-A-74 (1): yanıtsız cihazda istek öteki çağrılar gibi 8 sn'de bırakılır.
+ *  DA-33: çağıran örnek yanıtı gördüğü için gerçek yanıtı BURASI okur — durduğu doğrulanmazsa tanıtım kapanır ve gerçek uyarı çıkar. */
 async function durdurmayiGercegeDeYolla(path: string, body: unknown): Promise<void> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  let yanitGeldi = false;
   try {
-    await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
+    const yanit = await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
       method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(body), signal: ctrl.signal,
     });
+    yanitGeldi = true;
+    if (yanit.ok && durdurmaOnaylandi(await yanit.json())) return;
   } catch {
-    /* bağlantı yok / yanıt gelmedi — örnek seans zaten bitti; gerçek kartın durumu canlı veriden izlenir */
+    /* bağlantı yok / yanıt gelmedi / gövde okunamadı → doğrulanmadı */
   } finally {
     clearTimeout(timer);
   }
+  tanitimDurdurmaTeyitsiz();
+  if (Date.now() - sonTeyitsizUyari < REQUEST_TIMEOUT_MS) return;
+  sonTeyitsizUyari = Date.now();
+  platformAlert(i18n.t("kontrol.ekran.durdurmaOnaylanamadi"),
+    yanitGeldi ? i18n.t("kontrol.ekran.durdurmaOnaylanamadiGovde") : i18n.t("seans.denetim.sunucuyaUlasilamadi"));
 }
 
 /** AI çıkarım uçları için zaman aşımı — ilk çağrıdaki model yükleme + JIT derlemesini kapsar. */
@@ -491,7 +494,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
   const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true, istemci);
   if (tanitim) {
     if ("ret" in tanitim) return tanitimdaYapilmaz(fallback, opts);
-    if (tanitim.gercegeDe && !gercekteBaslatmaOlamaz()) void durdurmayiGercegeDeYolla(path, body);
+    if (tanitim.gercegeDe) void durdurmayiGercegeDeYolla(path, body);
     return tanitim.deger as T;
   }
   if (opts?.durdurma !== true && !isCleartextAllowed(serviceConfig.apiBaseUrl)) {
@@ -499,7 +502,8 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
     return fallback;
   }
-  if (opts?.durdurma !== true) yazmaCikti = true;
+  const baslatmaBitti = opts?.durdurma === true ? null : baslatmaIzle(path);
+  let durumKodu: number | undefined;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts?.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const kusak = _hesapKusagi; // CH1
@@ -515,7 +519,8 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
-    kimlikKarariniIsle(path, response.status, istemci);
+    durumKodu = response.status;
+    kimlikKarariniIsle(path, durumKodu, istemci);
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API POST Hatası [${response.status}]: ${url}`);
@@ -590,5 +595,6 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     return fallback;
   } finally {
     clearTimeout(timer);
+    baslatmaBitti?.(durumKodu); // yanıtsız kaldıysa kod yok → başlatmış olabilir
   }
 }

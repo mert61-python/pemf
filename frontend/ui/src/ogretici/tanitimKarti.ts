@@ -21,7 +21,7 @@ import { TANITIM_KIMLIK_ONEKI, tanitimGecidiKur, type TanitimYontemi } from "@/s
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
 /** Tanıtımın kapanma nedeni (öğretici iletisi buna göre). */
-export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "kullanici";
+export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "durdurmaTeyitsiz" | "kullanici";
 
 /** Tanıtımın açılamama nedeni (null = açılabilir). */
 export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | null;
@@ -173,7 +173,11 @@ export const tanitimDeposu = {
     if (!takiliSerit) return "seritYok";
     dil = yeniDil ?? VARSAYILAN_DIL; // örnek adlar o anki dilde (çağıran verir)
     yayinla({ ...ilkDurum(durum.nesil + 1, null), acik: true, hastalar: [ornekHasta()] });
-    tanitimGecidiKur({ yanitla: (y, yol, g) => tanitimDeposu.yanitla(y, yol, g), acilDurdurGecti: () => tanitimDeposu.kapat("acilDurdur") });
+    tanitimGecidiKur({
+      yanitla: (y, yol, g) => tanitimDeposu.yanitla(y, yol, g),
+      acilDurdurGecti: () => tanitimDeposu.kapat("acilDurdur"),
+      durdurmaTeyitsiz: () => tanitimDeposu.kapat("durdurmaTeyitsiz"),
+    });
     return null;
   },
   /** Tanıtımı kapat — bütün örnek kayıtlar SİLİNİR. */

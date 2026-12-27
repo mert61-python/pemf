@@ -3,8 +3,9 @@
  * INC-A-62 (1) + INC-A-58 (1) — TANITIM GEÇİDİ KAPISI: uygulamanın kaynağındaki HER yazma isteği (apiPost / apiDelete / modül istemcisi /
  * `korunanFetch` POST) sınıflıdır ve sınıfı GERÇEK geçit + GERÇEK tanıtım deposuyla ölçülür:
  *  SAHTE   örnek yanıt, ağ YOK · GERCEK gerçek sunucuya gider (kimlik / dil / hata günlüğü) · RET gönderilmez ve çağıran BAŞARI GÖRMEZ ·
- *  DURDUR  (`durdurma: true`) gerçek sunucuya da gider (INC-A-69 (2)); örnek seans varsa çağıran örnek yanıtı görür. Sunucunun reddettiği
- *          (eşleşmemiş) telefon ayrı: `tanitimGecidi.INCA73.eslesme`.
+ *  DURDUR  (`durdurma: true`) örnek seans yokken gerçek sunucuya gider (INC-A-69 (2)); örnek seans varsa çağıran örnek yanıtı görür, istek
+ *          gerçeğe de gider — bu uygulamadan gerçek bir başlatma çıktıysa (`tanitimGecidi.INCA76`); sunucunun reddettiği (eşleşmemiş)
+ *          telefon `tanitimGecidi.INCA73.eslesme`, gerçek yanıtın okunması `tanitimGecidi.DA33.stopResponse`.
  * Yeni bir yazma ucu eklenince liste eksik kalır → KIRMIZI (sınıfı bilerek seçilir). Y709: tanınmayan yazma sessizce başarı dönmez.
  */
 import * as fs from "fs";
@@ -187,6 +188,15 @@ describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
     return sinif === "DURDUR" ? [[k.split(" ")[1].replace(/<[^>]*>/g, "3"), govde] as [string, unknown]] : [];
   });
   const giden = () => fetchMock.mock.calls.map(([u]) => String(u).replace("http://127.0.0.1:8000/api", ""));
+  /** Gerçek başlatma ağa çıktı, ardından tanıtım + örnek seans açıldı. */
+  const gercekBaslatmaVeOrnekSeans = async () => {
+    tanitimDeposu.kapat("kullanici");
+    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    tanitimDeposu.ac(null, DIL);
+    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    fetchMock.mockClear();
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ status: "success" }), { status: 200 }));
+  };
 
   it.each(DURDURMALAR)("KRİTİK: %s — örnek seans YOKKEN çağıran GERÇEK yanıtı görür (başarı uydurulmaz)", async (yol, govde) => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ detail: "kart yanıt vermiyor" }), { status: 409 }));
@@ -197,9 +207,8 @@ describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
   });
 
   it.each(DURDURMALAR.filter(([y]) => !y.startsWith("/ai/")))(
-    "KRİTİK: %s — örnek seans varken de gider; çağıran örnek yanıtı görür (cihaz bağlı değilken yanlış uyarı çıkmaz)", async (yol, govde) => {
-      await apiPost("/session/start", { duration_minutes: 5 }, null);
-      fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    "KRİTİK: %s — örnek seans varken de gider; çağıran örnek yanıtı görür", async (yol, govde) => {
+      await gercekBaslatmaVeOrnekSeans();
       expect(await apiPost(yol, govde, null, { durdurma: true })).toMatchObject({ status: "success", tanitim: true });
       expect(giden()).toEqual([yol]);
       expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST", body: JSON.stringify(govde) });
@@ -207,7 +216,7 @@ describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
     });
 
   it("örnek seansı Durdur bitirir; ardından gelen bobin durdurmaları da örnek yanıt görür ve gider (Kontrol › Durdur sırası)", async () => {
-    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    await gercekBaslatmaVeOrnekSeans();
     await apiPost("/session/stop", {}, null, { durdurma: true });
     expect(tanitimDeposu.durum().seans).toBeNull();
     expect(await apiPost("/coil/batch", { start: false }, null, { durdurma: true })).toMatchObject({ tanitim: true });
@@ -217,12 +226,13 @@ describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
   it("KARŞIT: örnek seansın bobin durdurması 401 alsa da eşleştirme rehberi AÇILMAZ; başlatma ve bayraksız istek gerçeğe gitmez", async () => {
     const rehber = jest.fn();
     const birak = eslesmeDinle(rehber);
-    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    await gercekBaslatmaVeOrnekSeans();
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ kod: ESLESMEMIS_KODU, detail: "x" }), { status: 401 }));
     await apiPost("/coil/batch", { start: false }, null, { durdurma: true });
     await new Promise((r) => setTimeout(r, 0));
     expect(rehber).not.toHaveBeenCalled();
     birak();
+    tanitimDeposu.ac(null, DIL); // doğrulanmayan durdurma tanıtımı kapattı (DA-33)
     fetchMock.mockClear();
     await apiPost("/coil/3/control", { start: true }, null);
     await apiPost("/session/stop", {}, null);
