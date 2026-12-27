@@ -268,7 +268,7 @@ def test_a_cagrilar_dogru_YERDE_ana_akis_ve_WinRT_kolu():
     sahip = t[t.index("if ($durum.Durum -eq 'sahip') {") :]
     sahip = sahip[: sahip.index("\n}\n")]
     assert re.search(
-        r"if \(-not \$Kontrol\) \{\n\s+\$acikSsid = Get-PemfAcikSsid \(Get-PemfHotspotYoneticisi\)\n"
+        r"if \(-not \$Kontrol\) \{\n\s+\$acikYonetici = Get-PemfHotspotYoneticisi\n\s+\$acikSsid = Get-PemfAcikSsid \$acikYonetici\n"
         r"\s+\$agDurumu = Set-PemfAcikAgDurumu -AcikSsid \$acikSsid -Ssid \$Ssid -Dosyalar \$HotspotDurumDosyalari\n",
         sahip,
     ), "açık hotspot kolu adı okuyup kaydetmiyor"

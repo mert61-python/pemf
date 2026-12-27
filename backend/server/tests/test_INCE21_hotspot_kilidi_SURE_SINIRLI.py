@@ -61,7 +61,11 @@ def test_KRITIK_INCE21_kilit_beklemesi_EN_COK_60_sn_ve_sinirlar_BACKEND_butcesin
 def _ps(govde: str) -> subprocess.CompletedProcess:
     islev = re.search(r"^function Wait-PemfGorev\(\$nt\) \{\n.*?\n\}\n", _betik(), re.M | re.S)
     assert islev, "Wait-PemfGorev tanımı bulunamadı"
-    kod = "$ErrorActionPreference = 'Stop'\n$script:WinRtBeklemeMs = 300\n" + islev.group(0) + govde
+    kod = (
+        "$ErrorActionPreference = 'Stop'\n$script:WinRtBeklemeMs = 300\nfunction Get-PemfKalanMs { 60000 }\n"
+        + islev.group(0)
+        + govde
+    )
     return subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", kod],
         capture_output=True,

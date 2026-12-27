@@ -46,12 +46,14 @@ def test_KRITIK_INCE6_acik_PEMF_hotspotunda_yonetici_YALNIZ_okur(m):
     m.conf_yaz("PEMF-Gateway", "kedi-limon-bulut-elma-defne-47")
     once = m.conf.read_bytes()
     kayit, _, ap = m.kos("sahip", ap={"ssid": "PEMF-Gateway", "parola": "eski-ap-parolasi", "durum": "On"})
-    assert m.winrt(kayit) == ["create", "oku"], (
+    # DS-09: ad + parola karşılaştırması iki okuma — ikisi de salt okuma.
+    assert m.winrt(kayit) == ["create", "oku", "oku"], (
         "açık hotspot kolunda yönetici yalnız OKUMALI (yapılandırma / başlatma YOK)"
     )
     assert ap == {"ssid": "PEMF-Gateway", "parola": "eski-ap-parolasi", "durum": "On"}
     assert m.conf.read_bytes() == once
-    assert not m.durum_dosyasi.exists(), "PEMF'in kendi ağı açıkken 'başka ağ' kaydı kalmamalı"
+    # DS-09: ağın parolası dosyadakinden başka → 'başka ağ' kaydı YOK, yalnız parola işareti (ekran çalışmayan parolayı göstermez).
+    assert json.loads(m.durum_dosyasi.read_text(encoding="utf-8-sig")) == {"yabanciSsid": None, "parolaUyusmuyor": True}
 
 
 def test_KRITIK_INCE6_acik_YABANCI_hotspotta_ad_kaydedilir_yonetici_yalniz_okur(m):

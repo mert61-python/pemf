@@ -146,9 +146,8 @@ def _hotspot_durum_dosyalari() -> list:
     return [yol.with_name("hotspot_durum.json") for yol in _hotspot_dosyalari()]
 
 
-def _hotspot_yabanci_ssid() -> Optional[str]:
-    """R4b-F.1 (a): betiğin son ölçümünde açık erişim noktası PEMF'in DEĞİLSE (kullanıcı Windows'ta kendi adıyla açmış) onun adı; değilse
-    None. Betik bu durumda hotspot'a dokunmaz, `-Kapat` da kapatmaz → ekran PEMF parolasını / "kapatıp yeniden açın"ı göstermemeli."""
+def _hotspot_durum_kaydi() -> dict:
+    """Betiğin açık erişim noktası kaydı (`hotspot_durum.json`): `yabanciSsid` (ağ PEMF'in değil) · `parolaUyusmuyor` (DS-09). Kayıt yoksa {}."""
     import json
 
     # INC-E-8 (G4a-3): kayıtların EN YENİSİ geçerli — başka Windows hesabının ProgramData'ya yazdığı kayıt bu hesaptan silinemez; betik o
@@ -161,13 +160,23 @@ def _hotspot_yabanci_ssid() -> Optional[str]:
                 continue
             v = json.loads(yol.read_text(encoding="utf-8-sig"))
             if isinstance(v, dict):
-                adaylar.append((yol.stat().st_mtime, -sira, v.get("yabanciSsid")))
+                adaylar.append((yol.stat().st_mtime, -sira, v))
         except Exception:
             logger.warning("hotspot durum dosyası okunamadı (%s)", yol.name)
-    if not adaylar:
-        return None
-    ad = max(adaylar, key=lambda a: (a[0], a[1]))[2]
+    return max(adaylar, key=lambda a: (a[0], a[1]))[2] if adaylar else {}
+
+
+def _hotspot_yabanci_ssid() -> Optional[str]:
+    """R4b-F.1 (a): betiğin son ölçümünde açık erişim noktası PEMF'in DEĞİLSE (kullanıcı Windows'ta kendi adıyla açmış) onun adı; değilse
+    None. Betik bu durumda hotspot'a dokunmaz, `-Kapat` da kapatmaz → ekran PEMF parolasını / "kapatıp yeniden açın"ı göstermemeli."""
+    ad = _hotspot_durum_kaydi().get("yabanciSsid")
     return str(ad) if ad else None
+
+
+def _hotspot_parolasi_uyusmuyor() -> bool:
+    """DS-09 (K-e35): PEMF'in ağı açık ama parolası hotspot.json'dakinden FARKLI (Windows ayarı süresinde uygulamadı, ağ önceki parolasıyla
+    açıldı) → ekran çalışmayan parolayı ve karekodunu göstermez, "önceki parolasıyla açık, kapatıp yeniden açın" der."""
+    return _hotspot_durum_kaydi().get("parolaUyusmuyor") is True
 
 
 def _hotspot_pemf_acmiyor() -> bool:
@@ -198,9 +207,13 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
     ekran = request is not None and _cihaz_ekrani(request)
     hotspot_ssid, hotspot_parola = await asyncio.to_thread(_hotspot_kimligi) if ekran else (None, None)
     # R4b-F.1 (a) / (b): açık erişim noktası PEMF'in değil → parolası PEMF'te yok; ekran nedenini söyler (yalnız cihazın kendi ekranı).
-    hotspot_yabanci = await asyncio.to_thread(_hotspot_yabanci_ssid) if ekran and hotspot_acik else None
+    # DS-09 (K-e27): telefon da öğrenir, ama yalnız EVET / HAYIR olarak (`hotspotYabanciAcik`) — ağın adı cihaz ekranında kalır.
+    yabanci_ad = await asyncio.to_thread(_hotspot_yabanci_ssid) if hotspot_acik else None
+    hotspot_yabanci = yabanci_ad if ekran else None
     pemf_acmiyor = ekran and _hotspot_pemf_acmiyor()
     if hotspot_yabanci or pemf_acmiyor:
+        hotspot_ssid = hotspot_parola = None
+    elif hotspot_parola and hotspot_acik and await asyncio.to_thread(_hotspot_parolasi_uyusmuyor):
         hotspot_ssid = hotspot_parola = None
     return {
         "mqttConnected": mqtt_state == "online" or bool(mosquitto_status.get("port_open")),
@@ -239,6 +252,8 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
         "hotspotYabanciSsid": hotspot_yabanci,
         # YALNIZ-EK (R4b-F.1 b): bu kurulumda PEMF Wi-Fi açmıyor (PEMF_HOTSPOT=0) — yalnız cihazın kendi ekranında true.
         "hotspotPemfAcmiyor": bool(pemf_acmiyor and hotspot_acik),
+        # YALNIZ-EK (DS-09 · K-e27): açık Wi-Fi PEMF'in değil — telefona da gider, ADSIZ (telefonda "Cihaz Wi-Fi'si: Aktif" yalancı yeşili).
+        "hotspotYabanciAcik": bool(hotspot_acik and (yabanci_ad or _hotspot_pemf_acmiyor())),
         "mosquitto": mosquitto_status,
         "network": network_status,
     }
@@ -273,7 +288,8 @@ def _karekod_png(metin: str) -> bytes:
 @router.get("/api/gateway/hotspot-karekod")
 async def hotspot_karekod(request: Request):
     """SHP-4: cihaz Wi-Fi'sinin karekodu — telefonun kamerasıyla okutulur, parola elle yazılmaz. YALNIZ cihazın kendi ekranına (loopback; LAN /
-    tünel 403 — `hotspotParola` ile aynı kural); PEMF'in açmadığı ağda (R4b-F.1 a / b) ya da parola yokken 404. Parola / karekod GÜNLÜĞE ve
+    tünel 403 — `hotspotParola` ile aynı kural); PEMF'in açmadığı ağda (R4b-F.1 a / b), parola yokken ya da açık ağın parolası başkayken
+    (DS-09) 404. Parola / karekod GÜNLÜĞE ve
     önbelleğe GİRMEZ (`no-store`). Yanıt `{"karekod": "data:image/png;base64,…"}` — arayüz kimlik başlıklı `apiGet` ile alır."""
     import base64
 
@@ -282,7 +298,8 @@ async def hotspot_karekod(request: Request):
     if not _cihaz_ekrani(request):
         raise HTTPException(status_code=403, detail={"kod": "yalnizCihazEkrani"})
     ssid, parola = await asyncio.to_thread(_hotspot_kimligi)
-    if not parola or _hotspot_pemf_acmiyor() or await asyncio.to_thread(_hotspot_yabanci_ssid):
+    kayit = await asyncio.to_thread(_hotspot_durum_kaydi)
+    if not parola or _hotspot_pemf_acmiyor() or kayit.get("yabanciSsid") or kayit.get("parolaUyusmuyor") is True:
         raise HTTPException(status_code=404, detail={"kod": "parolaYok"})
     try:
         png = await asyncio.to_thread(_karekod_png, _wifi_karekod_dizgesi(ssid, parola))

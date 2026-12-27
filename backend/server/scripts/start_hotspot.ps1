@@ -19,6 +19,12 @@ param(
 )
 $ErrorActionPreference = "Continue"
 
+# DS-09 (K-e35): betiğin TOPLAM süresi — kilit beklemesi + bütün Windows (WinRT) beklemeleri + yeniden denemeler. Arka uç açılışta betiği
+# 120 sn'de keser (`backend_service._start_hotspot_safe`); tek tek sınırların toplamı ~172 sn'ye çıkabiliyordu. Kalan ~20 sn: kabuk açılışı + netsh.
+$ToplamButceMs = 100000
+$PemfSaat = [System.Diagnostics.Stopwatch]::StartNew()
+function Get-PemfKalanMs { return [int][Math]::Max(0, $ToplamButceMs - $PemfSaat.ElapsedMilliseconds) }
+
 # ── SSID/PAROLA ÇÖZÜMLEMESİ — HU-242.1 (Y538, sahip 17-12): parola CİHAZ BAŞINA ──────────────────────
 # Eskiden (sahip 2026-08-04) her kurulumda AYNI sabit parola kodda açıktı (ESP bobinleri 6-8 firmware'lerinde aynısını taşıdığı
 # için). ESP alt sistemi KAPALI (7 bobin STM üzerinden; ESP kodu SİLİNMEDİ) → Y538: parola ilk açılışta kriptografik RASTGELE
@@ -64,6 +70,10 @@ function Get-PemfUygulananAp($Yonetici) {
 function Test-PemfBackendCalisiyor {
     return (@(Get-Process -Name 'PEMF_Backend' -ErrorAction SilentlyContinue).Count -gt 0)
 }
+# DS-09 (GY-1): koşu BAŞLARKEN çalışan backend bu arada kapandı mı? Kilit beklerken ya da ağ açılırken PEMF kapanırsa ağ açılmaz / geri kapatılır.
+# Backend'siz başlayan koşu (kurulum betiği, elle çalıştırma) bu denetime girmez.
+$ArkaUcVardi = Test-PemfBackendCalisiyor
+function Test-PemfArkaUcKapandi { return $ArkaUcVardi -and -not (Test-PemfBackendCalisiyor) }
 
 # Yonetici = NetworkOperatorTetheringManager (testte sahte nesne) · Bekle = IAsyncOperation'i sonuca ceviren betik blogu.
 # YALNIZ PEMF'in SSID'siyle acik hotspot kapatilir — kullanicinin baska adla actigi hotspot'a dokunulmaz.
@@ -129,6 +139,26 @@ function Set-PemfAcikAgDurumu([string]$AcikSsid, [string]$Ssid, [string[]]$Dosya
         } catch { Log "hotspot_durum.json yazilamadi ($d): $($_.Exception.GetType().Name)" }
     }
     return 'yabanci-yazilamadi'
+}
+
+# DS-09 (K-e35): açık PEMF ağının GERÇEK parolası dosyadakiyle (= cihaz ekranında görünenle) aynı mı? $true | $false | $null (okunamadı —
+# iddia yok). Parola GÜNLÜĞE yazılmaz.
+function Test-PemfParolaUygulandi($Yonetici, [string]$Ssid, [string]$Pass) {
+    try { $c = $Yonetici.GetCurrentAccessPointConfiguration() } catch { return $null }
+    if (-not $c.Passphrase) { return $null }
+    return ([string]$c.Ssid -ceq $Ssid) -and ([string]$c.Passphrase -ceq $Pass)
+}
+# Aynı DEĞİLSE (ayar süresinde bitmedi / uygulanamadı) kayda işaret konur: ekran çalışmayan parolayı ve karekodunu göstermez, "önceki
+# parolasıyla açık, kapatıp yeniden açın" der (`hotspotParolaBekliyor`). İşareti sonraki doğru açılış kaldırır (`Set-PemfAcikAgDurumu`).
+function Set-PemfParolaIsareti($Yonetici, [string]$Ssid, [string]$Pass, [string[]]$Dosyalar) {
+    if (-not $Pass -or (Test-PemfParolaUygulandi $Yonetici $Ssid $Pass) -ne $false) { return }
+    Log "UYARI: PEMF agi dosyadakinden FARKLI bir parolayla acik - cihaz ekrani parola gostermez; ag kapanip yeniden acilinca dogrusu uygulanir."
+    foreach ($d in $Dosyalar) {
+        try {
+            '{"yabanciSsid":null,"parolaUyusmuyor":true}' | Set-Content -LiteralPath $d -Encoding UTF8 -ErrorAction Stop
+            return
+        } catch { Log "hotspot_durum.json isareti yazilamadi ($d): $($_.Exception.GetType().Name)" }
+    }
 }
 
 if ($BekciKipi -and -not (Test-PemfBackendCalisiyor)) {
@@ -324,8 +354,10 @@ function Test-PemfHotspotDurumu {
 $KilitBeklemeMs = 60000
 $script:WinRtBeklemeMs = 20000
 # INC-E-21: WinRT görevini en çok `WinRtBeklemeMs` bekler; bitmezse istisna (çağıranın hata kolu — WinRT → netsh yedeği / "API hatası" günlüğü).
+# DS-09: hiçbir bekleme betiğin TOPLAM süresini aşmaz. İstisna türü ayrı (TimeoutException): süresi dolan istek Windows'ta SÜRER.
 function Wait-PemfGorev($nt) {
-    if (-not $nt.Wait($script:WinRtBeklemeMs)) { throw "WinRT islemi $([int]($script:WinRtBeklemeMs / 1000)) sn'de bitmedi" }
+    $sinirMs = [Math]::Min($script:WinRtBeklemeMs, (Get-PemfKalanMs))
+    if (-not $nt.Wait($sinirMs)) { throw [System.TimeoutException]::new("WinRT islemi $([int]($sinirMs / 1000)) sn'de bitmedi") }
 }
 if (-not $Kontrol) {
     $kilitOzeti = [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash(
@@ -333,7 +365,11 @@ if (-not $Kontrol) {
     $script:HotspotKilidi = New-Object System.Threading.Mutex($false, "Local\PEMF-Hotspot-$kilitOzeti")
     $alindi = $false
     try { $alindi = $script:HotspotKilidi.WaitOne($KilitBeklemeMs) } catch [System.Threading.AbandonedMutexException] { $alindi = $true }
-    if (-not $alindi) { Log "Baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - bu kosu atlandi."; exit 0 }
+    # DS-09 (GY-1): Kapat ATLANMAZ — PEMF kapandı; ağ kapatılmazsa bağlı telefon varken bir sonraki PEMF kapanışına dek açık kalırdı. Kapat yalnız
+    # PEMF'in ağını kapatır, dosya / parola yazmaz (kilitsiz koşması parola yarışı açmaz).
+    if (-not $alindi -and $Kapat) { Log "Kapat: baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - kilit beklenmeden kapatiliyor." }
+    elseif (-not $alindi) { Log "Baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - bu kosu atlandi."; exit 0 }
+    if (-not $Kapat -and (Test-PemfArkaUcKapandi)) { Log "PEMF bu arada kapandi — hotspot ACILMADI (yalniz PEMF acikken acik tutulur)."; exit 0 }
 }
 # R4-A.1: parola çözümünden ÖNCE ve TEK KEZ ölçülür (üretim ile uygulama aynı ölçüme bakar). -Kapat duruma bakmaz.
 $durum = $(if ($Kapat) { $null } else { Test-PemfHotspotDurumu })
@@ -384,9 +420,11 @@ if ($durum.Durum -eq 'sahip') {
     if (-not $Pass) { Log "Cihaza ozel parola henuz URETILMEDI: acik hotspot onceki parolasiyla surer; kapandiktan sonraki acilista uretilir ve uygulanir." }
     # R4b-F.1 (a): açık AP'nin adı YALNIZ OKUNUR (Kontrol kipi yalnız tespit — dosyaya da yazmaz).
     if (-not $Kontrol) {
-        $acikSsid = Get-PemfAcikSsid (Get-PemfHotspotYoneticisi)
+        $acikYonetici = Get-PemfHotspotYoneticisi
+        $acikSsid = Get-PemfAcikSsid $acikYonetici
         $agDurumu = Set-PemfAcikAgDurumu -AcikSsid $acikSsid -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari
         Log "Acik erisim noktasi: $agDurumu$(if ($agDurumu -like 'yabanci*') { " (SSID=$acikSsid) - PEMF parolasi bu agda GECMEZ; cihaz ekrani nedenini soyler" })"
+        if ($acikSsid -ceq $Ssid) { Set-PemfParolaIsareti $acikYonetici $Ssid $Pass $HotspotDurumDosyalari }
     }
     if ($Kontrol) { Write-Output "DURUM=sahip" }
     exit 0
@@ -400,6 +438,7 @@ if ($durum.Durum -eq 'istemci') {
 if ($Kontrol) { Write-Output "DURUM=$($durum.Durum)"; exit 0 }
 
 $useNetsh = $false
+$bekleyen = $null
 try {
     Add-Type -AssemblyName System.Runtime.WindowsRuntime
     $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
@@ -447,7 +486,11 @@ try {
             # D6.58: eskiden BOS catch — hata kayboluyor, hotspot Windows'taki eski SSID / bantla aciliyordu.
             Log "UYARI: AP yapilandirmasi okunamadi / uygulanamadi ($_) — hotspot Windows'taki MEVCUT SSID / bantla acilacak; ESP bobini baglanamayabilir. Elle: Ayarlar > Ag ve Internet > Mobil erisim noktasi (SSID=$Ssid, bant 2.4 GHz)."
             # INC-E-7: göçün yeni parolası UYGULANAMADI → dosya ESKİ parolada kalır (yazılmadı), bu koşu da eskisiyle sürer (netsh yedeği dahil).
+            # DS-09: süresi dolan ayar arkada tamamlanmış olabilir → ağın GERÇEK parolası okunur; yeniyse dosyaya o yazılır. Daha da geç
+            # uygulanırsa ağ açıldıktan sonra bir kez daha bakılır (`$bekleyen`).
+            if ($kimlik.Goc -and (Test-PemfParolaUygulandi $mgr $Ssid $Pass)) { Save-PemfHotspotGocu $kimlik }
             if ($kimlik.Goc -and -not $kimlik.Goc.Kaydedildi) {
+                $bekleyen = @{ Goc = $kimlik.Goc; Pass = $Pass }
                 $Pass = $kimlik.Goc.EskiPass
                 $kimlik.Pass = $Pass
                 $kimlik.Goc = $null
@@ -460,15 +503,41 @@ try {
             # GetInternetConnectionProfile null) → birkaç kez dene ki AP yine de açılsın.
             $ok = $false
             for ($try = 1; $try -le 4 -and -not $ok; $try++) {
-                $r = AwaitResult ($mgr.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])
-                if ($r.Status -eq 'Success') { Log "Hotspot AKTİF: $(Get-PemfUygulananAp $mgr)"; $ok = $true }
-                else { Log "Deneme $try/4 — durum: $($r.Status) $($r.AdditionalErrorMessage)"; Start-Sleep 3 }
+                if ((Get-PemfKalanMs) -eq 0) { Log "Hotspot: toplam sure siniri ($([int]($ToplamButceMs / 1000)) sn) doldu — yeniden denenmiyor."; break }
+                # DS-09: süresi dolan başlatma BİR başarısız denemedir (eskiden döngüyü kırıp doğrudan netsh'e düşüyordu); istek Windows'ta sürer,
+                # ağ arkada açılmış olabilir → durum da okunur.
+                try {
+                    $r = AwaitResult ($mgr.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])
+                    $sonuc = "$($r.Status) $($r.AdditionalErrorMessage)"
+                    $ok = "$($r.Status)" -eq 'Success'
+                } catch [System.TimeoutException] {
+                    $sonuc = $_.Exception.Message
+                    $ok = "$($mgr.TetheringOperationalState)" -eq 'On'
+                }
+                if ($ok) { Log "Hotspot AKTİF: $(Get-PemfUygulananAp $mgr)"; break }
+                Log "Deneme $try/4 — durum: $sonuc"
+                if (Test-PemfArkaUcKapandi) { Log "PEMF bu arada kapandi — hotspot acma denemesi birakildi."; exit 0 }
+                Start-Sleep 3
             }
-            if (-not $ok) { Log "WinRT 4 denemede başlatamadı → netsh fallback (AX201'de desteklenmez)"; $useNetsh = $true }
+            if (-not $ok) { Log "WinRT başlatamadı → netsh fallback (AX201'de desteklenmez)"; $useNetsh = $true }
+            elseif (Test-PemfArkaUcKapandi) {
+                $durdur = { param($t) AwaitResult $t ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult]) }
+                Log "PEMF ag acilirken kapandi — hotspot geri kapatiliyor: $(Stop-PemfHotspot $mgr $Ssid $durdur)"
+                exit 0
+            }
         }
         else { Log "Hotspot zaten On: $(Get-PemfUygulananAp $mgr)" }
         # R4b-F.1 (a): yapılandırma uygulanamadıysa (D6.58) AP Windows'taki BAŞKA adla açılmış olabilir → ekran PEMF parolasını göstermesin.
         if (-not $useNetsh) { Log "Acik erisim noktasi: $(Set-PemfAcikAgDurumu -AcikSsid (Get-PemfAcikSsid $mgr) -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari)" }
+        # DS-09: ekrandaki parola ağın GERÇEK parolasıyla uzlaştırılır (geç uygulanan göç dosyaya yazılır; uyuşmazsa ekran parola göstermez).
+        if (-not $useNetsh) {
+            if ($bekleyen -and (Test-PemfParolaUygulandi $mgr $Ssid $bekleyen.Pass)) {
+                $Pass = $kimlik.Pass = $bekleyen.Pass
+                $kimlik.Goc = $bekleyen.Goc
+                Save-PemfHotspotGocu $kimlik
+            }
+            if ((Get-PemfAcikSsid $mgr) -ceq $Ssid) { Set-PemfParolaIsareti $mgr $Ssid $Pass $HotspotDurumDosyalari }
+        }
     }
 }
 catch { Log "Mobile Hotspot API hatası: $_ → netsh denenecek."; $useNetsh = $true }
