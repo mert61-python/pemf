@@ -99,6 +99,24 @@ def _arac_ortami(ad: str, tmp_path: Path, monkeypatch) -> tuple[dict, Path]:
     return yakalanan["env"], veri
 
 
+def test_C9_e2e_test_girdileri_ORTAM_sonra_DEPO_yolundan_bulunur(tmp_path, monkeypatch):
+    """Girdiler git dışı: klasör yoksa da işlev DEPODAKİ bugünkü yeri döner ("şuraya koyun" iletisi onu yazar); ortam değişkeni önce gelir."""
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    spec = importlib.util.spec_from_file_location("e2e_full_girdi", KOK / "tools" / "dev" / "e2e_full.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    monkeypatch.setattr(m, "GUII", tmp_path / "depo")
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "ev"))
+    monkeypatch.delenv("PEMF_AI_TEST_GIRDILERI", raising=False)
+    yer = tmp_path / "depo" / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
+    assert m._ai_girdi_dizini() == yer
+    (tmp_path / "ozel").mkdir()
+    yer.mkdir(parents=True)
+    assert m._ai_girdi_dizini() == yer
+    monkeypatch.setenv("PEMF_AI_TEST_GIRDILERI", str(tmp_path / "ozel"))
+    assert m._ai_girdi_dizini() == tmp_path / "ozel"
+
+
 @pytest.mark.parametrize("ad", ["e2e_smoke", "e2e_full"])
 def test_KRITIK_e2e_backend_ortami_GERCEK_sisteme_DOKUNAMAZ(ad, tmp_path, monkeypatch):
     env, veri = _arac_ortami(ad, tmp_path, monkeypatch)

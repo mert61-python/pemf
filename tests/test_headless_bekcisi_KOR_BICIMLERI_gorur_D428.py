@@ -139,6 +139,20 @@ def test_KRITIK_C9_AI_paketindeki_GUI_importu_da_KIRMIZI(tmp_path, alt_modulden)
     assert r.returncode == 1 and beklenen in r.stdout, f"AI paketi taranmadı (rc={r.returncode}):\n{r.stdout[-1500:]}"
 
 
+def test_goreli_import_KENDI_kokune_gore_adlandirilir_kok_disi_dosya_COZULMEZ(tmp_path):
+    """Kökler iç içe (depo kökü ⊃ `backend/ai/src`): en ÖZEL kök kazanır — yoksa aynı modül iki adla (`pemf_ai.x`,
+    `backend.ai.src.pemf_ai.x`) sayılırdı."""
+    from tools.build import check_headless_imports as b
+
+    ai = KOK / "backend" / "ai" / "src" / "pemf_ai"
+    assert b._resolve_relative(ai / "odak" / "alan.py", 2, "cv_ortak") == "pemf_ai.cv_ortak"
+    assert (
+        b._resolve_relative(KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "a.py", 1, "b")
+        == "pemf_backend.api.b"
+    )
+    assert b._resolve_relative(tmp_path / "x.py", 1, "y") is None
+
+
 def test_KRITIK_EXE_EXCLUDE_RISKI_cikis_kodunu_etkiler_ve_spec_ten_okunur(tmp_path):
     """`IPython` GUI değil ama spec onu EXE'den çıkarıyor: açık import → özellik donmuş EXE'de ölür."""
     r = _kos(_kok_kur(tmp_path, "def kabuk():\n    import IPython\n"))

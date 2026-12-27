@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import ast
 import fnmatch
+import importlib
 import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
 
 import pytest
 
@@ -269,3 +271,83 @@ def test_KRITIK_test_girdileri_klasoru_SEVK_EDILMEZ_git_ve_paket_ikisi_de_gormez
     adlar = {Path(s).name: d.replace("\\", "/") for s, d in json.loads(cikti.read_text(encoding="utf-8"))["datas"]}
     assert adlar.get("not.txt") == "pemf_ai/ornek", "aparat: korumalı paketin metin dosyası toplanmadı"
     assert "00_README_OKU.txt" not in adlar, "git dışı test girdisi ürün paketine giriyor"
+
+
+#: GPU mikroservisi (`pemf_ai_service`, ayrı süreç): kayıt adı → sınıfın geldiği modül + sınıf. YOLO'lar yalnız ağırlık adı ister.
+_SERVIS_SINIFLARI = {
+    "histopath": ("pemf_ai.inference_renal_histopath_kmc", "RenalHistopathClassifier"),
+    "sound": ("pemf_ai.inference_cat_sound", "CatSoundClassifier"),
+    "kidney_ct": ("pemf_ai.inference_human_kidney_ct", "KidneyCTDetector"),
+    "thermal": ("pemf_ai.cat_thermal.inference_cat_thermal", "CatThermalPredictor"),
+    "cat_organ": ("pemf_ai.inference_cat_organ.catorgan_predictor", "CatOrganPredictor"),
+    "disease": ("pemf_ai.cat_disease.inference_cat_disease", "CatDiseasePredictor"),
+    "kidney_rna": ("pemf_ai.inference_human_kidney_rna", "KidneyRnaPredictor"),
+    "em_fantom": ("pemf_ai.inference_em_fantom.phantom_cv_v3", "PhantomCvPipeline"),
+    "em_petri": ("pemf_ai.inference_petri_dish.petri_cv_v2", "PetriCvPipeline"),
+}
+_SERVIS_YOLOLARI = {"segmentation", "landmark", "reticulocytes"}
+
+
+def test_KRITIK_mikroservis_yukleyicileri_kodu_YENI_pakette_agirligi_MODEL_adiyla_bulur(monkeypatch):
+    """Yükleyiciler geç içe aktarır ve hatayı uç 500'e çevirir: yanlış paket adı ya da çevrilmiş model adı yalnız GPU sunucusunda görünürdü.
+    Sınıflar sahte (ağırlık yüklenmez), modüller ve yapılandırma dosyaları gerçek."""
+    from pemf_ai_service import predictors as p
+
+    assert set(p.REGISTRY) == set(_SERVIS_SINIFLARI) | _SERVIS_YOLOLARI, "yeni servis modeli bu teste de yazılmalı"
+    istenen = []
+
+    def sahte(*a, **k):
+        istenen.extend(str(v) for v in (*a, *k.values()) if "ai_hub" in str(v))
+        return SimpleNamespace(yolo="yolo")
+
+    monkeypatch.setattr(p, "MODELS_DIR", "KOK")
+    monkeypatch.setattr(p, "_yolo", lambda rel, task: sahte(p._mp(rel)))
+    for modul, sinif in _SERVIS_SINIFLARI.values():
+        assert isinstance(getattr(importlib.import_module(modul), sinif), type)
+        monkeypatch.setattr(importlib.import_module(modul), sinif, sahte)
+    for ad, girdi in p.REGISTRY.items():
+        sonuc = girdi["loader"]()
+        assert sonuc is not None, ad
+        if ad.startswith("em_"):
+            assert sonuc["cls"] is sahte and sonuc["cfg"], ad
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["dosyalar"]
+    adlar = {i.replace("\\", "/").removeprefix("KOK/") for i in istenen}
+    assert len(adlar) == 9 and not [a for a in adlar if a not in manifest and a not in MODEL_KLASORLERI], adlar
+
+
+@pytest.mark.parametrize("cell_var", [True, False], ids=["cell_var", "cell_yok"])
+def test_mikroservis_scratch_isitmasi_YALNIZ_cell_teslim_edildiyse(monkeypatch, cell_var):
+    """Ön koşul modülü adıyla aranır (`find_spec`): eski adla aransaydı ısıtma hiçbir zaman başlamaz, ilk istek 15–30 sn beklerdi."""
+    import importlib.util as iu
+    import threading
+
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as ipd
+    from pemf_ai_service import app as svc
+
+    aranan, baslayan = [], []
+    monkeypatch.delenv("PEMF_SCRATCH_WARMUP", raising=False)
+    monkeypatch.setattr(iu, "find_spec", lambda ad, *a: aranan.append(ad) or (object() if cell_var else None))
+    monkeypatch.setattr(
+        threading, "Thread", lambda target, **k: SimpleNamespace(start=lambda: baslayan.append((target, k["name"])))
+    )
+    svc._scratch_warmup()
+    assert aranan == ["pemf_ai.inference_paper_dilek_hoca.cell.cpn"]
+    assert (KOK / "backend/ai/src" / Path(*aranan[0].split("."))).with_suffix(".py").is_file()
+    assert baslayan == ([(ipd.isit, "scratch-warmup")] if cell_var else [])
+
+
+def test_KRITIK_kedi_organ_yukleyicisi_ve_eksik_cell_iletisi_BUGUNKU_yeri_soyler(monkeypatch):
+    from pemf_ai.inference_cat_organ import catorgan_predictor
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as ipd
+    from pemf_backend.api import ai_router
+
+    monkeypatch.setattr(ai_router, "_models", {})
+    monkeypatch.setattr(catorgan_predictor, "CatOrganPredictor", lambda **k: ("sahte", k))
+    assert ai_router._get_or_load_catorgan() == ("sahte", {"device": "cpu"})
+    assert ai_router._get_or_load_catorgan() is ai_router._models["cat_organ"]
+
+    monkeypatch.setitem(sys.modules, "pemf_ai.inference_paper_dilek_hoca.cell.cpn", None)
+    with pytest.raises(ipd.ModelKurulumEksik) as hata:
+        ipd._cell_import()
+    yer = re.search(r"(backend/\S+/cell/) olarak ekleyin", str(hata.value))
+    assert yer and (KOK / yer.group(1)).is_dir(), f"ileti olmayan bir klasörü gösteriyor: {hata.value}"

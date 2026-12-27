@@ -153,6 +153,19 @@ def test_sevk_kapisi_adlari_TEK_SABITTEN(tmp_path, monkeypatch, capsys):
     assert sk.main() == 1 and f"kaynak {ps.KORUMALI_KAYNAK} bos okundu" in capsys.readouterr().out
 
 
+def test_KRITIK_sevk_kapisi_PAKETE_GIRMEYEN_modulu_YOLUYLA_KIRMIZI(tmp_path, monkeypatch, capsys):
+    """Kapının asıl işi: kaynakta olup sevk ağacında olmayan modül (geç içe aktarılan özellik sahada SESSİZCE ölürdü)."""
+    kaynak = tmp_path / "kok" / ps.KORUMALI_KAYNAK / "alt"
+    kaynak.mkdir(parents=True)
+    for ad in ("modul", *(f"dusen_{i:02d}" for i in range(16))):
+        (kaynak / f"{ad}.py").write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["sevk", str(_dist(tmp_path)), "--kok", str(tmp_path / "kok")])
+    assert sk.main() == 1
+    cikti = capsys.readouterr().out
+    assert f"OLMAYAN 16 {ps.KORUMALI_PAKET} modulu" in cikti and "... (+1)" in cikti
+    assert f"{ps.KORUMALI_KAYNAK}/alt/dusen_00.py" in cikti and "alt/modul.py" not in cikti
+
+
 # ── 5) make_base_zip (paket kapısı) ─────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_make_base_zip_korumali_hedef_BOSSA_PAKETLEMEZ(tmp_path):
     from pemf_testkit.ortak import make_base_zip_single_truth as mbz
