@@ -159,7 +159,7 @@ def test_KRITIK_make_base_zip_korumali_hedef_BOSSA_PAKETLEMEZ(tmp_path):
 
     dist = mbz._sahte_dist(tmp_path)
     (
-        dist / "_internal" / "ai_hub" / "model.pyd"
+        dist / "_internal" / "pemf_ai" / "model.pyd"
     ).unlink()  # yalnız __init__.py kalır → düz .py YOK ama korumalı modül de YOK
     r = mbz._calistir(dist, cikti=tmp_path / "out")
     assert r.returncode == 1, f"boş korumalı hedefle paketleme GEÇTİ:\n{r.stdout[-1500:]}"
@@ -180,7 +180,7 @@ function Info { }
 function Warn { }
 function Die($m) { throw "DIE: $m" }
 function SahtePy { $global:LASTEXITCODE = $global:KOD }
-$PY = 'SahtePy'; $GuiRoot = 'C:\yok_kok'; $dist = 'C:\yok_kok\dist'; $kp = 'ai_hub'
+$PY = 'SahtePy'; $GuiRoot = 'C:\yok_kok'; $dist = 'C:\yok_kok\dist'; $kp = 'pemf_ai'
 $cagri = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and
     $n.InvocationOperator -eq 'Ampersand' -and $n.CommandElements[0].Extent.Text -eq '$PY' -and
     $n.Extent.Text -match 'paket_sozlesmesi\.py.*koruma-denetle' }, $true))

@@ -9,7 +9,7 @@ yok" → 200 "kedi / organ bulunamadı"); kaynak düzende modül-yanı kopya var
 düşüş YOK"). `inference_human_kidney_rna` `scaler.pkl` (joblib = pickle) + ONNX'i modül yanından DENETİMSİZ yüklüyordu.
 
 SÖZLEŞME (Y18): kurulu ağırlık manifestle TUTMAZSA uç 503 + `ai.hata.modelButunluk` (dosya adı; TR / EN istek diline göre); ACİL DURDUR
-etkilenmez. kidney_rna yan dosyaları `yan_dosya_coz`dan geçer — donmuş düzende (`_MEIPASS/ai_hub/…`, manifest paketten) de.
+etkilenmez. kidney_rna yan dosyaları `yan_dosya_coz`dan geçer — donmuş düzende (`_MEIPASS/pemf_ai/…`, manifest paketten) de.
 Sahte EN ALT katta: yalnız model KÖKÜ (geçici, `PEMF_AI_MODELS_DIR` — ilk aday kök) ve kurcalanmış KOPYA; manifest gerçek takipli dosya;
 router / yükleyici / `_ai_fail` / ceviri gerçek. Uçlar alt süreçte (ağ bekçisi, yalıtılmış ortam, süreç içi TestClient — port YOK).
 """
@@ -151,15 +151,15 @@ def test_KARSIT_D3I_A2_4_butunluk_reddinde_ACIL_DURDUR_calisir(uc_sonuclari):
 
 @pytest.fixture
 def donmus(tmp_path, monkeypatch):
-    """`_MEIPASS/ai_hub/ai_models_sha256.json` (paketteki manifest) + `_MEIPASS/ai_hub/inference_human_kidney_rna/` (D4.27: < 5 MB, app
+    """`_MEIPASS/pemf_ai/ai_models_sha256.json` (paketteki manifest) + `_MEIPASS/pemf_ai/inference_human_kidney_rna/` (D4.27: < 5 MB, app
     katmanı). Kaynak kökün manifesti GÖRÜNMEZ yapılır → yalnız paketteki manifest kullanılır."""
     from pemf_backend.ai import model_downloader as md
 
     ic = tmp_path / "_internal"
-    (ic / "ai_hub").mkdir(parents=True)
-    shutil.copy2(KOK / "assets" / "models" / "ai_models_sha256.json", ic / "ai_hub" / "ai_models_sha256.json")
-    d = ic / "ai_hub" / "inference_human_kidney_rna"
-    shutil.copytree(KOK / "ai_hub" / "inference_human_kidney_rna", d)
+    (ic / "pemf_ai").mkdir(parents=True)
+    shutil.copy2(KOK / "assets" / "models" / "ai_models_sha256.json", ic / "pemf_ai" / "ai_models_sha256.json")
+    d = ic / "pemf_ai" / "inference_human_kidney_rna"
+    shutil.copytree(KOK / "backend/ai/src/pemf_ai" / "inference_human_kidney_rna", d)
     monkeypatch.setattr(sys, "_MEIPASS", str(ic), raising=False)
     monkeypatch.setattr(md, "kaynak_kokunu_bul", lambda *a, **k: tmp_path / "kaynak_yok")
     monkeypatch.setattr(md, "_manifest_onbellegi", {})

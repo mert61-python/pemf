@@ -4,7 +4,7 @@
 NEDEN: C planı kaynak klasörlerini taşıyacak. Taşımada sessizce kırılan şey paketin İÇİ: bir kaynak spec'ten düşer, bir hedef yolu kayar,
 bir dosya app katmanından deps katmanına geçer (sahada ~1,49 GB yeniden indirme) — derleme yeşil kalır. Bu kapı yayın paketinin yol
 listesini (base-app / base-deps zip'leri + model zip'lerinin tarifi) `paket_yol_tabani.json` ile BİREBİR karşılaştırır; beklenen fark
-YALNIZ izin listesiyle (ör. Y2'de `_internal/ai_hub/**` → `_internal/pemf_ai/**`) kabul edilir. Taban, başlatıcının (sahadaki derlenmiş
+YALNIZ izin listesiyle (ör. C9'da `_internal/ai_hub/**` → `_internal/pemf_ai/**`) kabul edilir. Taban, başlatıcının (sahadaki derlenmiş
 Rust) baktığı sabit yolları da taşır (`baslatici_sozlesmesi`): biri tabanda yoksa ya da Rust kaynağında artık o yol yoksa KIRMIZI.
 
 KULLANIM

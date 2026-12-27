@@ -49,10 +49,9 @@ def test_KRITIK_cli_xai_method_VARSAYILANI_zorlamaz():
 def test_KRITIK_termal_ve_ses_MODUL_varsayilanina_devreder(cli, monkeypatch, tmp_path):
     import subprocess
 
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.inference_cat_sound.inference_cat_sound as ics
     import pemf_backend.ai.ses_kalitesi as sk
-
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
-    import ai_hub.inference_cat_sound.inference_cat_sound as ics
 
     cagri = []
     monkeypatch.setattr(ict, "xai_termal_isi_haritasi", lambda *a, **k: cagri.append(("termal", a, k)) or {})

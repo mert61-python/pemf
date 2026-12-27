@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """DI2 (istem 98 · Y436) — dijital ikiz v2 SABİT VERİ ÜRETECİ (geliştirici aracı; ürün çalışma yolu değil).
 
-Üretir (`ai_hub/odak/veri/`, depoda izlenir — Y282 alan tablosu / ağırlık DEĞİL):
+Üretir (`backend/ai/src/pemf_ai/odak/veri/`, depoda izlenir — Y282 alan tablosu / ağırlık DEĞİL):
   * `bobin_geometrisi.json` — CST bobin merkezleri + eksenleri (CST çerçevesi; ON-ANALIZ halka uydurması, Y271 "eğim doğru") + sahibin cetvel
     ölçüsü (ölçüm çerçevesi, gerçek bobin sırası). Kabin konumunu ÇALIŞMA ANINDA sunucu kalibrasyonla hesaplar (`field/ikiz_veri.py`).
   * `ikiz_arsivi.json` — `pemf.ikiz.arsiv` gövdesi: konumu bilinen MLX ölçüm noktaları (kabin çerçevesi) + duty → tepe akım eğrisi.
@@ -24,7 +24,7 @@ import os
 import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VARSAYILAN_CIKTI = os.path.join(KOK, "ai_hub", "odak", "veri")
+VARSAYILAN_CIKTI = os.path.join(KOK, "backend/ai/src/pemf_ai", "odak", "veri")
 
 #: ON-ANALIZ (DENETIM\odak\ON-ANALIZ.md) CST halka uydurması — CST çerçevesi (X yükseklik, Y genişlik + sol, Z derinlik + ön), mm.
 #: Aynı tablo: DENETIM\odak\olcum\a1_model_sec.py `CST_MERKEZ`.

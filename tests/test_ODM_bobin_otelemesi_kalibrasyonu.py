@@ -48,7 +48,7 @@ def _dogrusal_tablo(ad: str = "B") -> dict:
 
 
 def _model(K, oteleme=None):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     K2 = copy.deepcopy(K)
     if oteleme is not None:
@@ -68,7 +68,7 @@ P = np.array([[0.0, -167.5, 0.0], [130.0, -150.0, -40.0], [-90.0, 20.0, 60.0], [
 
 
 def test_KRITIK_otelemesiz_ya_da_SIFIR_oteleme_ALAN_ve_KIMLIK_AYNI(K):
-    from ai_hub.odak.alan import kalibrasyon_kimligi
+    from pemf_ai.odak.alan import kalibrasyon_kimligi
 
     A0, Az = _model(K), _model(K, np.zeros((N, 3)))
     assert np.array_equal(A0.alan_olcum(P), Az.alan_olcum(P))
@@ -95,7 +95,7 @@ def test_KRITIK_otelenen_bobinin_ALANI_DELTA_kadar_TASINIR_digerleri_DEGISMEZ(K)
     # öbür bobinler aynı noktada BİREBİR aynı (yanlış bobine uygulanmadı, sıra karışmadı)
     assert np.array_equal(M1[..., 1:], M0[..., 1:])
     # kazanç × işaret ötelenen bobine de uygulanır; backend girişi aynı dönüşümden geçer
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak.alan import backend_to_olcum
 
     assert np.allclose(A1.alan(backend_to_olcum(P)), M1)
     assert M1.shape == (len(P), 3, N) and A1.alan_olcum(P[0]).shape == (3, N)
@@ -111,7 +111,7 @@ def test_KRITIK_birden_COK_bobin_ayri_ayri_otelenir(K):
 
 
 def test_KRITIK_E_alani_AYNI_otelemeyle_tasinir(K):
-    from ai_hub.odak.alan import backend_to_olcum, olcum_to_backend
+    from pemf_ai.odak.alan import backend_to_olcum, olcum_to_backend
 
     d = np.zeros((N, 3))
     d[0] = [4.0, 18.0, -9.0]
@@ -125,7 +125,7 @@ def test_KRITIK_E_alani_AYNI_otelemeyle_tasinir(K):
 
 
 def test_KRITIK_KIMLIK_oteleme_ile_DEGISIR(K):
-    from ai_hub.odak.alan import kalibrasyon_kimligi
+    from pemf_ai.odak.alan import kalibrasyon_kimligi
 
     k0 = kalibrasyon_kimligi(K)
     d = np.zeros((N, 3))
@@ -157,7 +157,7 @@ def test_KRITIK_KIMLIK_oteleme_ile_DEGISIR(K):
     ],
 )
 def test_KRITIK_kalibrasyon_kapisi_BOZUK_otelemede_SURMEZ(K, tmp_path, ote):
-    from ai_hub.odak.alan import KalibrasyonHatasi, kalibrasyon_oku
+    from pemf_ai.odak.alan import KalibrasyonHatasi, kalibrasyon_oku
 
     with pytest.raises(KalibrasyonHatasi) as e:
         kalibrasyon_oku(_kok(tmp_path, {**K, "bobin_oteleme_mm": ote}))
@@ -165,7 +165,7 @@ def test_KRITIK_kalibrasyon_kapisi_BOZUK_otelemede_SURMEZ(K, tmp_path, ote):
 
 
 def test_kalibrasyon_kapisi_GECERLI_otelemeyi_kabul_eder(K, tmp_path):
-    from ai_hub.odak.alan import OTELEME_AZAMI_MM, kalibrasyon_oku
+    from pemf_ai.odak.alan import OTELEME_AZAMI_MM, kalibrasyon_oku
 
     assert OTELEME_AZAMI_MM == 100.0
     d = np.zeros((N, 3))

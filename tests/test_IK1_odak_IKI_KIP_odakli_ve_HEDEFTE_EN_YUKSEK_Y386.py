@@ -38,7 +38,7 @@ def _kuyucuk(A, etiket="B3"):
 
 
 def _oner(A, m, kuyular, doz=None, **k):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     return oneri.oner("KUYUCUK", A, doz, model=m, kuyular=kuyular, hedef_etiket="B3", **k)
 
@@ -50,9 +50,9 @@ def _isaretler(plan) -> np.ndarray:
     return np.where(np.abs(np.mod(f - taban, 360.0) - 180.0) < 1.0, -1.0, 1.0)
 
 
-# ── ai_hub.odak.oneri ───────────────────────────────────────────────────────────────────────────────────────────────────
+# ── pemf_ai.odak.oneri ───────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_IK1_VARSAYILAN_odakli_amacsiz_cagri_AYNI_plan_yon_MODELDEN(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular, m, hedef = _kuyucuk(A)
     assert oneri.VARSAYILAN_AMAC == "odakli" and oneri.AMACLAR == ("odakli", "en_yuksek")
@@ -73,8 +73,8 @@ def test_KRITIK_IK1_VARSAYILAN_odakli_amacsiz_cagri_AYNI_plan_yon_MODELDEN(A):
 
 
 def test_KRITIK_IK1_EN_YUKSEK_hedefte_EN_GUCLU_desen_HEPSI_yarim_TAM_GUC(A):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import ISARETLER, tavan_td
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import ISARETLER, tavan_td
 
     kuyular, m, hedef = _kuyucuk(A)
     MT = A.alan(np.array([hedef["P"]]))
@@ -94,7 +94,7 @@ def test_KRITIK_IK1_EN_YUKSEK_hedefte_EN_GUCLU_desen_HEPSI_yarim_TAM_GUC(A):
 
 
 def test_KRITIK_IK1_EN_YUKSEK_DUSUK_doz_AYNI_yonle_olceklenir_duty_yarimin_ALTINDA(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular, m, _ = _kuyucuk(A)
     tam = _oner(A, m, kuyular, amac="en_yuksek")
@@ -110,7 +110,7 @@ def test_KRITIK_IK1_EN_YUKSEK_DUSUK_doz_AYNI_yonle_olceklenir_duty_yarimin_ALTIN
 
 
 def test_KRITIK_IK1_EN_YUKSEK_tavan_YAKINI_tam_guc_USTU_yuzde10_tam_guc_OTESI_ENGEL(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular, m, _ = _kuyucuk(A)
     tv = _oner(A, m, kuyular, amac="en_yuksek")["tavan_mT"]
@@ -132,8 +132,8 @@ def test_KRITIK_IK1_EN_YUKSEK_tavan_YAKINI_tam_guc_USTU_yuzde10_tam_guc_OTESI_EN
 
 
 def test_KRITIK_IK1_TUM_PETRI_en_yuksek_EN_ZAYIF_kuyunun_EN_BUYUGU(A):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import tavan_td
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import tavan_td
 
     kuyular = _plaka(px=False)
     m = _DogruModel(A, [k["P"] for k in kuyular])
@@ -148,7 +148,7 @@ def test_KRITIK_IK1_TUM_PETRI_en_yuksek_EN_ZAYIF_kuyunun_EN_BUYUGU(A):
 
 @pytest.mark.parametrize("kip", ["FANTOM", "KEDI_TV", "KEDI_ORGAN"])
 def test_IK1_EN_YUKSEK_diger_kiplerde_de_duty_YARIM_ustu_YOK(A, kip):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     T = [20.0, -155.0, 10.0] if kip == "FANTOM" else [0.0, -120.0, 0.0]
     ek = {"fantom": {"merkez_P": [0.0, -150.0, 0.0], "theta": 0.4}} if kip == "FANTOM" else {"kedi": {"theta": 0.2}}
@@ -158,7 +158,7 @@ def test_IK1_EN_YUKSEK_diger_kiplerde_de_duty_YARIM_ustu_YOK(A, kip):
 
 
 def test_KRITIK_IK1_KARSILASTIRMA_iki_amac_YAN_YANA_ve_engelde_YOK(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular, m, _ = _kuyucuk(A)
     alan = oneri.KIP_OZETI_ALANLARI
@@ -211,8 +211,8 @@ def test_KRITIK_IK1_odak_amaci_BOS_ve_BILINMEYEN_odakli(girdi, beklenen):
 
 def test_KRITIK_IK1_odak_plani_AMACI_ve_KARSILASTIRMAYI_onerye_gecirir(monkeypatch, tmp_path):
     import pemf_backend.ai.ai_pro_hedef as hedef
+    from pemf_ai.odak import oneri
 
-    from ai_hub.odak import oneri
     from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import _kok_kur
 
     kok = _kok_kur(str(tmp_path))

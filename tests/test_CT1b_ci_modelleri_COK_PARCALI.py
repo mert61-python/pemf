@@ -65,7 +65,7 @@ def test_KRITIK_cok_parcali_YEREL_paket_dogrulanir_yerlestirilir(tmp_path):
     hedef, depo = tmp_path / "m", tmp_path / "d"
     assert cm.indir(hedef, depo, None, parcalar, liste_yolu=liste) == 0
     assert (hedef / "ai_hub/a/buyuk.onnx").read_bytes() == ICERIK["modeller/ai_hub/a/buyuk.onnx"]
-    assert (depo / "ai_hub/PEMF_AI_Test_Girdileri/x.jpg").read_bytes() == ICERIK[
+    assert (depo / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/x.jpg").read_bytes() == ICERIK[
         "depo/ai_hub/PEMF_AI_Test_Girdileri/x.jpg"
     ]
 

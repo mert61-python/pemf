@@ -87,13 +87,13 @@ class _OsVekili(types.ModuleType):
 
 
 def test_depo_koku_sys_path_te_YOKSA_basa_eklenir(monkeypatch):
-    """Depo kökü sys.path'te yokken modül yüklenir → kök sys.path'in BAŞINA eklenir (pemf_gui / ai_hub içe aktarılabilir)."""
-    kok = bs._DEPO_KOKU
+    """`pemf_ai`nin kökü (`backend/ai/src`) sys.path'te yokken modül yüklenir → sys.path'in BAŞINA eklenir (AI içe aktarılabilir)."""
+    kok = bs._AI_PAKET_KOKU
     monkeypatch.setattr(sys, "path", [p for p in sys.path if p != kok])
     assert kok not in sys.path
     mod = _taze_yukle("kp_bs_taze_yol")
     assert sys.path[0] == kok
-    assert mod._DEPO_KOKU == kok
+    assert mod._AI_PAKET_KOKU == kok
 
 
 def test_kapilar_PATLARSA_modul_yine_yuklenir_dis_ag_degerleri_DOGRUDAN_yazilir(monkeypatch):
@@ -947,7 +947,7 @@ def test_isitma_MODELIN_on_islemesine_0_5_sn_22050_Hz_mono_WAV_verir_sonra_SILER
     WAV ile çağrılır, 'AI ısıtma tamam' INFO yazılır ve geçici WAV silinir."""
     lg, h = _gunlukcu("isitma_ok")
     bs._start_ai_warmup_safe(lg)
-    assert isitma["ad"] == ["ai_hub.inference_cat_sound.inference_cat_sound"]
+    assert isitma["ad"] == ["pemf_ai.inference_cat_sound.inference_cat_sound"]
     assert len(isitma["wav"]) == 1
     yol, kanal, genislik, hiz, kare = isitma["wav"][0]
     assert (kanal, genislik, hiz, kare) == (1, 2, 22050, 11025)

@@ -226,14 +226,14 @@ def test_KRITIK_kok_image_base64_KALDI_ve_paneller_EK_alan():
 
 
 def test_KRITIK_GPU_tarafi_da_panelleri_yayinliyor():
-    """Plan: "AYNI COMMIT'te `ai_service/app.py`". Aksi halde GPU profilinde galeri BOŞ.
+    """Plan: "AYNI COMMIT'te `backend/ai/src/pemf_ai_service/app.py`". Aksi halde GPU profilinde galeri BOŞ.
 
     MUTASYON: `app.py`den `"paneller": _paneller,` satırını sil → KIRMIZI.
     """
     import ast
     import io as _io
 
-    kaynak = _io.open(KOK / "ai_service" / "app.py", encoding="utf-8").read()
+    kaynak = _io.open(KOK / "backend/ai/src/pemf_ai_service" / "app.py", encoding="utf-8").read()
     agac = ast.parse(kaynak)
     for ad in ("infer_em_fantom", "infer_em_petri"):
         fn = next(d for d in ast.walk(agac) if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)) and d.name == ad)
@@ -258,7 +258,7 @@ def test_KRITIK_GPU_kok_gorseli_de_KAPAKLI_kodlanir():
     import ast
     import io as _io
 
-    kaynak = _io.open(KOK / "ai_service" / "app.py", encoding="utf-8").read()
+    kaynak = _io.open(KOK / "backend/ai/src/pemf_ai_service" / "app.py", encoding="utf-8").read()
     agac = ast.parse(kaynak)
     for ad in ("infer_em_fantom", "infer_em_petri"):
         fn = next(d for d in ast.walk(agac) if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)) and d.name == ad)
@@ -282,9 +282,9 @@ def test_KRITIK_iki_dagitim_AYNI_kapagi_kullanir():
 
     from pemf_backend.api.ai_router import MOZAIK_AZAMI_KENAR as GOMULU
 
-    servis = _io.open(KOK / "ai_service" / "app.py", encoding="utf-8").read()
+    servis = _io.open(KOK / "backend/ai/src/pemf_ai_service" / "app.py", encoding="utf-8").read()
     m = re.search(r"^MOZAIK_AZAMI_KENAR\s*=\s*(\d+)", servis, re.M)
-    assert m, "ai_service/app.py MOZAIK_AZAMI_KENAR tanimlamiyor"
+    assert m, "backend/ai/src/pemf_ai_service/app.py MOZAIK_AZAMI_KENAR tanimlamiyor"
     assert int(m.group(1)) == GOMULU, (
         f"kapak AYRISTI: gomulu {GOMULU}, GPU {m.group(1)} -> ayni analiz farkli cozunurlukte doner"
     )

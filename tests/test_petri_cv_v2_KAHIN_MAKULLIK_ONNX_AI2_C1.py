@@ -10,7 +10,7 @@ ONNX'iyle hocanın kodu OLDUĞU GİBİ 6/6'da ÇÖKÜYORDU (`INVALID_ARGUMENT �
 
 MAKULLİK: hocanın v2'si plaka kipinde HER pembe/mor bölgeye 24 kuyucuk dayatıp `success=True` dönüyordu (9/9 fantom
 fotoğrafı 3–18 "kanser", tekil kap fotoğrafı 24/24 "kanser") — 2026-08-06 sahip bildiriminin sınıfı. Kural ve ölçüm:
-`ai_hub/inference_petri_dish/plausibility.py` PLAKA KİPİ bloğu.
+`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py` PLAKA KİPİ bloğu.
 
 ⚠️ Gerçek ağırlıklı testler `golden.eser` düzenini izler: ağırlık yoksa ATLANIR, `PEMF_GOLDEN_REQUIRED=1`'de DÜŞER (4-A).
 """
@@ -62,9 +62,8 @@ def petri_v2():
 
     if not eser_var_mi(_YOLO):  # Y369: EM doz modeli (BaggingRegressor) silindi — yalnız YOLO
         atla(f"petri ağırlığı ürün çözücüsünde yok ({_YOLO})")
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
     from pemf_backend.ai.model_downloader import download_model_sync
-
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     pl = PetriCvPipeline(load_cabin_config(None), yolo_model_path=download_model_sync(_YOLO), yolo_device="cpu")
     return pl
@@ -123,7 +122,7 @@ _FANTOMLAR = sorted(p.name for p in (KAHIN / "fantom").glob("*.jpeg"))
 @pytest.mark.parametrize("ad", _FANTOMLAR)
 def test_KRITIK_fantom_fotografi_PLAKA_kipinde_REDDEDILIR(petri_v2, ad):
     """Ölçüldü: hocanın v2'si bu 9 fotoğrafın 9'una 24 kuyucuk + 3–18 "kanser" üretiyordu."""
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     r, _ = petri_v2.process_image(_oku(KAHIN / "fantom" / ad), image_name=ad)
     assert not r.success and r.n_wells == 0, f"{ad}: fantom fotoğrafına {r.n_wells} kuyucuk üretildi"
@@ -134,8 +133,8 @@ def test_KRITIK_fantom_fotografi_PLAKA_kipinde_REDDEDILIR(petri_v2, ad):
 
 def test_KRITIK_tekil_kap_fotografi_PLAKA_kipinde_REDDEDILIR_TEKIL_kipte_KABUL(petri_v2):
     """`real_petri.jpg` (= 06_PetriKuyu): plaka kipinde 24/24 "kanser" dayatılıyordu; tekil kipte v1 davranışı (8 kap)."""
-    from ai_hub.inference_petri_dish import plausibility as pl
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline
+    from pemf_ai.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline
 
     img = _oku(KAHIN / "petri" / "real_petri.jpg")
     r, _ = petri_v2.process_image(img)
@@ -150,7 +149,7 @@ def test_KRITIK_tekil_kap_fotografi_PLAKA_kipinde_REDDEDILIR_TEKIL_kipte_KABUL(p
 def test_plaka_makullik_kurali_SAF():
     """Ölçülen sınırlar: gerçek plaka en kötü (ECC ✔, aday 4) GEÇER; plaka dışı (ECC ✔ aday 0 · ECC ✘ aday 4) REDDEDİLİR;
     ölçüm alanı yoksa REDDEDİLİR (fail-closed); denetim kapalıysa geçer ve `guard: off` kayda geçer."""
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     assert pl.evaluate_plate({"n_inliers": 4, "ecc_ok": True}, guard=True)[0] is True
     assert pl.evaluate_plate({"n_inliers": 2, "ecc_ok": True}, guard=True)[0] is True
@@ -197,7 +196,7 @@ class _SahteYolo:
 
 
 def test_KRITIK_ONNX_aday_imgsz_SABIT_girise_cekilir():
-    from ai_hub.inference_petri_dish.petri_cv_v2.plate_grid import _yolo_candidates, aday_imgsz
+    from pemf_ai.inference_petri_dish.petri_cv_v2.plate_grid import _yolo_candidates, aday_imgsz
 
     assert aday_imgsz(_SahteYolo("m/yolo11m-seg.onnx")) == 640
     assert aday_imgsz(_SahteYolo("m/YOLO11M-SEG.ONNX", imgsz=640)) == 640
@@ -210,7 +209,7 @@ def test_KRITIK_ONNX_aday_imgsz_SABIT_girise_cekilir():
 
 def test_KRITIK_YOLO_aday_hatasi_izgarayi_OLDURMEZ_ama_GORUNUR():
     """YOLO yalnız ipucu (hoca): aday çağrısı düşerse ızgara Hough + ECC ile kurulur, uyarı + aday 0 yanıtta."""
-    from ai_hub.inference_petri_dish.petri_cv_v2.plate_grid import detect_plate_wells
+    from pemf_ai.inference_petri_dish.petri_cv_v2.plate_grid import detect_plate_wells
 
     img = _oku(KAHIN / "petri" / "WhatsApp Image 2026-10-02 at 19.40.15(2).jpeg")
     g = detect_plate_wells(img, 24, yolo=_SahteYolo("m/yolo11m-seg.onnx", patla=True))
@@ -225,9 +224,9 @@ def test_KRITIK_YOLO_aday_hatasi_izgarayi_OLDURMEZ_ama_GORUNUR():
 
 
 def test_v2_EM_ongorucusu_YOK_ve_sys_path_hilesi_YOK():
-    """Hocanın `../../inference_em_petri` sys.path hilesi alınmadı (sys.path'e ai_hub alt dizini girmez). Y369 (sahip 04-12): EM doz
+    """Hocanın `../../inference_em_petri` sys.path hilesi alınmadı (sys.path'e pemf_ai alt dizini girmez). Y369 (sahip 04-12): EM doz
     öngörücüsü (PetriPredictor) silindi — hat onu ne içe aktarır ne çağırır."""
-    from ai_hub.inference_petri_dish.petri_cv_v2 import pipeline as pp
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import pipeline as pp
 
     assert not hasattr(pp, "PetriPredictor")
     assert not re.search(r"^\s*(from|import)\s.*Predictor", Path(pp.__file__).read_text(encoding="utf-8"), re.M)
@@ -247,7 +246,7 @@ def test_v2_dedektor_RuntimeError_ve_CAGRI_BASINA_esik_korunur():
     eşiği yazılmaz (cağrı başına conf/iou)."""
     import inspect
 
-    from ai_hub.inference_petri_dish.petri_cv_v2 import petri_detector as pd
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import petri_detector as pd
 
     kaynak = inspect.getsource(pd.PetriYoloDetector._ensure_model)
     assert "raise RuntimeError(" in kaynak and "raise SystemExit" not in kaynak

@@ -155,7 +155,7 @@ def test_KARSIT_B5_KOSULLU_kipte_oturtma_CAGRILMAZ(monkeypatch):
 
 
 def test_B5_oturtma_HESAPLANAMAZSA_fail_closed(monkeypatch):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     def _patla(_k):
         raise FileNotFoundError("numune.json (test)")

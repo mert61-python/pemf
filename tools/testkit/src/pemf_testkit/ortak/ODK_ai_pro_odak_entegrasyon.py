@@ -71,7 +71,7 @@ class _DogruModel:
     ozellik_ad = ["doz_mT"]
 
     def __init__(self, A, P_hedef_b):
-        from ai_hub.odak.alan import ISARETLER
+        from pemf_ai.odak.alan import ISARETLER
 
         self.A, self.MT = A, A.alan(np.asarray(P_hedef_b, float).reshape(-1, 3))
         B = np.linalg.norm(np.einsum("tij,vj->vti", self.MT, ISARETLER), axis=2).min(axis=1)
@@ -107,9 +107,9 @@ def _kok_kur(kok):
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     import pemf_backend.ai.ai_pro_hedef as hedef
+    from pemf_ai.odak import oneri
     from pemf_backend.api import ai_router as air0
 
-    from ai_hub.odak import oneri
     from pemf_testkit.kayitci_donanim import gercek_hc
 
     asil_pd = (

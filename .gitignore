@@ -66,7 +66,7 @@ logs/
 *.onnx
 # Küçük PKL modelleri (XGBoost vb.) repoda kalmalı, sadece çok büyükleri exclude ediyoruz
 # Eger belirli modeller indirelecekse, onnx'leri zaten sildik
-# ai_hub/**/*.pkl
+# backend/ai/src/pemf_ai/**/*.pkl
 *.pt
 *.pth
 
@@ -138,6 +138,8 @@ assets/models/ai_models/ai_hub/*
 /release_assets/
 /pemf-app-packages/
 lattekurulum/
+# C9: test girdileri + modül yanı ağırlıklar `backend/ai/src/pemf_ai` altında; ESKİ ad da yok sayılır (birleşme günü elle taşınana dek).
+backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/
 ai_hub/PEMF_AI_Test_Girdileri/
 github_pemf/
 
@@ -345,6 +347,7 @@ cabin_mqtt_kimlik.yaml
 
 # Y282 (sahip 12 Kasım 2026): ODAK alan tablosu + ONNX modelleri AÇIK DEPOYA GİRMEZ — AI model katmanında
 # (assets/models/ai_models/ai_hub/odak/veri/, yukarıdaki assets/models kuralıyla yok sayılır). Eski yerine geri girmesin:
+backend/ai/src/pemf_ai/odak/veri/*.npz
 ai_hub/odak/veri/*.npz
 
 # CT2 (istem 66): CI adımlarının depo kökünde bıraktığı geçici çıktılar (hızlı küme listesi · kart yazılımı test listesi / gcov lcov / junit)

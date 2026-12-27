@@ -280,9 +280,8 @@ class _SahteLandmarkModeli:
 
 @pytest.fixture
 def lm(o, monkeypatch):
+    import pemf_ai.cat_landmark.inference_cat_landmark as inf
     from pemf_backend.security import auth
-
-    import ai_hub.cat_landmark.inference_cat_landmark as inf
 
     monkeypatch.setattr(o.air, "_get_or_load_model", lambda ad, yukleyici: _SahteLandmarkModeli())
     monkeypatch.setattr(inf, "compute_fgs", lambda kp: {"fgs_total": 2, "pain_level": "Mild", "action_units": {}})

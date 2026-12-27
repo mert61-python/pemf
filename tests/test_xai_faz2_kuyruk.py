@@ -10,7 +10,7 @@ GENLERİN kararı sürüklediğini dönmez (Captum IG; CT-XAI Faz-0 karar #4 ile
 DÜZELTME: xai_retikulosit_isi_haritasi + xai_ct_isi_haritasi (PT-YOLO cache + tek-iş
 kilidi + bellek-içi base64) ve RNA xai_top_genler (IG internal_batch_size'lı; hasta
 başına signed top-N gen; ⚠️ N>25 hastada üretilmez — 60MB CSV'de IG maliyet patlaması).
-Router explain=true kablolaması + ai_service paritesi; XAI hatası analizi düşürmez.
+Router explain=true kablolaması + pemf_ai_service paritesi; XAI hatası analizi düşürmez.
 
 CI notu: torch yok + PT'ler gitignore'lu → gerçek-model testleri açık-reason skipif;
 kablolama testleri mock'la her ortamda (yerleşik desen).
@@ -72,8 +72,7 @@ def _b64_gorsel(b64: str) -> np.ndarray:
 @yolo_pt_gerekir
 def test_KRITIK_feline_detcam_URETIR_ve_DETERMINISTIK(tmp_path):
     import cv2
-
-    from ai_hub.feline_reticulocytes.inference_feline_reticulocytes import xai_retikulosit_isi_haritasi
+    from pemf_ai.feline_reticulocytes.inference_feline_reticulocytes import xai_retikulosit_isi_haritasi
 
     rng = np.random.default_rng(4)
     img = (rng.random((320, 320, 3)) * 255).astype(np.uint8)
@@ -89,8 +88,7 @@ def test_KRITIK_feline_detcam_URETIR_ve_DETERMINISTIK(tmp_path):
 @yolo_pt_gerekir
 def test_KRITIK_ct_detcam_URETIR(tmp_path):
     import cv2
-
-    from ai_hub.inference_human_kidney_ct.inference_human_kidney_ct import xai_ct_isi_haritasi
+    from pemf_ai.inference_human_kidney_ct.inference_human_kidney_ct import xai_ct_isi_haritasi
 
     rng = np.random.default_rng(6)
     img = (rng.random((320, 320, 3)) * 255).astype(np.uint8)
@@ -151,8 +149,8 @@ def test_YAPISAL_yolo_cam_tek_is_kilidi():
     eşzamanlı istek önbellekteki hook'lu açıklayıcıyı paylaşır. Artık AST: `.explain(...)` çağrısı `with _XAI_KILIT:` GÖVDESİNDE
     ve işlevde kilit DIŞINDA hiç `.explain(` yok (yorum / docstring görünmez)."""
     for dosya, fn in [
-        ("ai_hub/feline_reticulocytes/inference_feline_reticulocytes.py", "retikulosit_cam_haritasi"),
-        ("ai_hub/inference_human_kidney_ct/inference_human_kidney_ct.py", "ct_cam_haritasi"),
+        ("backend/ai/src/pemf_ai/feline_reticulocytes/inference_feline_reticulocytes.py", "retikulosit_cam_haritasi"),
+        ("backend/ai/src/pemf_ai/inference_human_kidney_ct/inference_human_kidney_ct.py", "ct_cam_haritasi"),
     ]:
         agac = ast.parse((KOK / dosya).read_text(encoding="utf-8", errors="replace"))
         f = next((d for d in agac.body if isinstance(d, ast.FunctionDef) and d.name == fn), None)
@@ -175,12 +173,12 @@ def test_YAPISAL_yolo_cam_tek_is_kilidi():
 
 _XAI_MODULLERI = [
     (
-        "ai_hub/feline_reticulocytes/inference_feline_reticulocytes.py",
-        "ai_hub.feline_reticulocytes.inference_feline_reticulocytes",
+        "backend/ai/src/pemf_ai/feline_reticulocytes/inference_feline_reticulocytes.py",
+        "pemf_ai.feline_reticulocytes.inference_feline_reticulocytes",
     ),
     (
-        "ai_hub/inference_human_kidney_ct/inference_human_kidney_ct.py",
-        "ai_hub.inference_human_kidney_ct.inference_human_kidney_ct",
+        "backend/ai/src/pemf_ai/inference_human_kidney_ct/inference_human_kidney_ct.py",
+        "pemf_ai.inference_human_kidney_ct.inference_human_kidney_ct",
     ),
 ]
 
@@ -250,8 +248,8 @@ def test_KRITIK_D557_XAI_kilidi_GERCEK_kilit_ve_MODULDEKI_tum_explain_cagrilari_
 
 
 _CAM_ISLEVLERI = [
-    ("ai_hub.feline_reticulocytes.inference_feline_reticulocytes", "retikulosit_cam_haritasi", "retic"),
-    ("ai_hub.inference_human_kidney_ct.inference_human_kidney_ct", "ct_cam_haritasi", "ct"),
+    ("pemf_ai.feline_reticulocytes.inference_feline_reticulocytes", "retikulosit_cam_haritasi", "retic"),
+    ("pemf_ai.inference_human_kidney_ct.inference_human_kidney_ct", "ct_cam_haritasi", "ct"),
 ]
 
 
@@ -263,7 +261,7 @@ def test_KRITIK_D557_explain_CALISIRKEN_modul_kilidi_TUTULUR_ve_cagrilar_ORTUSME
     açıklayıcı `.explain` içinde (1) MODÜLÜN `_XAI_KILIT`inin TUTULDUĞUNU (`locked()`) ve (2) aynı anda kaç `.explain` koştuğunu
     kaydeder. Tur 2 kolları kilidin BİÇİMİNE / nesnesine bakıyordu: (y6) `.explain` `with` içinde lambda'ya sarılıp kilit DIŞINDA
     çağrılınca ve (y7) işlev başında `_XAI_KILIT = Lock()` (her çağrı kendi kilidi) yapılınca geniş kümede (325 passed) YEŞİLDİ.
-    Gerçek model / torch / ağırlık YOK: `ai_hub.xai_utils.yolo_cam` sahte modülle gölgelenir (önbellek dolu → kurucu çağrılmaz),
+    Gerçek model / torch / ağırlık YOK: `pemf_ai.xai_utils.yolo_cam` sahte modülle gölgelenir (önbellek dolu → kurucu çağrılmaz),
     `pt_path` verilir (çözücüye gidilmez). MUTASYON: ertelenmiş explain, yerel gölge kilit, kilit nullcontext → KIRMIZI."""
     import importlib
     import sys
@@ -271,9 +269,9 @@ def test_KRITIK_D557_explain_CALISIRKEN_modul_kilidi_TUTULUR_ve_cagrilar_ORTUSME
     import time
     import types
 
-    sahte = types.ModuleType("ai_hub.xai_utils.yolo_cam")
+    sahte = types.ModuleType("pemf_ai.xai_utils.yolo_cam")
     sahte.YoloDetCAM = object  # önbellek dolu → kurulmaz; içe aktarma torch / ultralytics'e muhtaç olmasın
-    monkeypatch.setitem(sys.modules, "ai_hub.xai_utils.yolo_cam", sahte)
+    monkeypatch.setitem(sys.modules, "pemf_ai.xai_utils.yolo_cam", sahte)
     mod = importlib.import_module(modul_adi)
     tutuluyor: list = []
     ayni_anda, en_cok = [0], [0]
@@ -324,7 +322,7 @@ def test_KRITIK_D557_aciklayici_KURULUMU_kilit_ICINDE_ve_TEK_kez(monkeypatch, mo
     (`YOLO(...)` + `YoloDetCAM(...)` + önbelleğe yazma) `with _XAI_KILIT:` DIŞINA alınınca (yalnız `.explain` içeride) geniş kümede
     (331 passed) YEŞİLDİ — eşzamanlı ilk iki istekte model İKİ kez yüklenir (bellek / GPU; önbellek yarışı). Kapı: önbellek BOŞ
     (modülün `_XAI_PT_CACHE`i test süresince TAZE sözlük — gerçek önbelleğe sahte açıklayıcı SIZMAZ), `ultralytics` +
-    `ai_hub.xai_utils.yolo_cam` sahte modül (torch / ağırlık YOK), iki iş parçacığı aynı anda: model yükleme (`YOLO`) ve açıklayıcı
+    `pemf_ai.xai_utils.yolo_cam` sahte modül (torch / ağırlık YOK), iki iş parçacığı aynı anda: model yükleme (`YOLO`) ve açıklayıcı
     kurucusu (`YoloDetCAM`) TAM BİR kez ve ikisi de MODÜLÜN kilidi TUTULURKEN çağrılır; önbellekte o tek açıklayıcı kalır.
     MUTASYON: kurulum kilit dışında / kilitten önce model yükleme → KIRMIZI."""
     import importlib
@@ -354,11 +352,11 @@ def test_KRITIK_D557_aciklayici_KURULUMU_kilit_ICINDE_ve_TEK_kez(monkeypatch, mo
         yukleme.append(_kilit_durumu())
         return types.SimpleNamespace(yol=yol)
 
-    sahte_cam = types.ModuleType("ai_hub.xai_utils.yolo_cam")
+    sahte_cam = types.ModuleType("pemf_ai.xai_utils.yolo_cam")
     sahte_cam.YoloDetCAM = _SahteCam
     sahte_ul = types.ModuleType("ultralytics")
     sahte_ul.YOLO = _sahte_yolo
-    monkeypatch.setitem(sys.modules, "ai_hub.xai_utils.yolo_cam", sahte_cam)
+    monkeypatch.setitem(sys.modules, "pemf_ai.xai_utils.yolo_cam", sahte_cam)
     monkeypatch.setitem(sys.modules, "ultralytics", sahte_ul)
     onbellek: dict = {}
     monkeypatch.setattr(mod, "_XAI_PT_CACHE", onbellek)  # BOŞ önbellek; test bitince gerçek sözlük geri gelir
@@ -394,8 +392,7 @@ def test_KRITIK_D557_aciklayici_KURULUMU_kilit_ICINDE_ve_TEK_kez(monkeypatch, mo
 @rna_pt_gerekir
 def test_KRITIK_rna_ig_top_genler_URETIR_ve_DETERMINISTIK():
     import pandas as pd
-
-    from ai_hub.inference_human_kidney_rna.inference_human_kidney_rna import xai_top_genler
+    from pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna import xai_top_genler
 
     # Sentetik 20531-gen tablosu (2 hasta) — GERÇEK scaler/fs_idx/PT zinciriyle akar.
     rng = np.random.default_rng(12)
@@ -444,7 +441,7 @@ def _jpg_b64() -> str:
 
 def test_KRITIK_feline_endpoint_explain_kablolamasi(istemci, monkeypatch):
     client, air = istemci
-    import ai_hub.feline_reticulocytes.inference_feline_reticulocytes as ifr
+    import pemf_ai.feline_reticulocytes.inference_feline_reticulocytes as ifr
 
     class _R:  # ultralytics result taklidi (endpoint'in okuduğu alanlar)
         boxes = None
@@ -472,7 +469,7 @@ def test_KRITIK_rna_endpoint_explain_kablolamasi_ve_N_SINIRI(istemci, monkeypatc
     import pandas as pd
 
     client, air = istemci
-    import ai_hub.inference_human_kidney_rna.inference_human_kidney_rna as ihr
+    import pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna as ihr
 
     class _P:
         expected_cols = 5
@@ -513,7 +510,7 @@ def test_KRITIK_rna_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
     import pandas as pd
 
     client, air = istemci
-    import ai_hub.inference_human_kidney_rna.inference_human_kidney_rna as ihr
+    import pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna as ihr
 
     class _P:
         expected_cols = 5
@@ -538,14 +535,13 @@ def test_KRITIK_rna_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
     assert body.get("predictions") and body.get("xai_error") and "xai" not in body
 
 
-# ── 3b) ai_service IN-PROCESS smoke (gerçek PT, CPU) ─────────────────────────
+# ── 3b) pemf_ai_service IN-PROCESS smoke (gerçek PT, CPU) ─────────────────────────
 # Docker bu makinede yok → cu128 İMAJ smoke'u GPU makinesinde (scripts/ai_service_xai_smoke.ps1).
 # Burada imaj-DIŞI ama GERÇEK handler+PT yolu doğrulanır: /infer/thermal explain=true uçtan uca.
 @yolo_pt_gerekir
 def test_KRITIK_ai_service_inprocess_thermal_explain_SMOKE(tmp_path):
     import cv2
-
-    import ai_service.app as sapp
+    import pemf_ai_service.app as sapp
 
     sc = TestClient(sapp.app)
     yy, xx = np.mgrid[0:224, 0:224].astype(np.float32)
@@ -580,7 +576,7 @@ def _ai_service_ucu(agac: ast.Module, yol: str) -> ast.FunctionDef:
             for dek in f.decorator_list:
                 if isinstance(dek, ast.Call) and dek.args and getattr(dek.args[0], "value", None) == yol:
                     return f
-    raise AssertionError(f"ai_service {yol} ucu bulunamadı (çıpa kaymış)")
+    raise AssertionError(f"pemf_ai_service {yol} ucu bulunamadı (çıpa kaymış)")
 
 
 def test_YAPISAL_ai_service_kuyruk_XAI_paritesi():
@@ -590,7 +586,7 @@ def test_YAPISAL_ai_service_kuyruk_XAI_paritesi():
     geçtiği için ("TEK-KAYNAK xai_ct_isi_haritasi") çağrı yorumlansa / silinse de YEŞİLDİ (ölçüldü, HEAD d38b0db5: CT çağrısı yerine
     boş sözlük → 219 passed). Artık AST (yorum / docstring görünmez): uç gövdesinde işleve bir `Call` VE `yanit[<alan>]` ile
     `yanit["xai_error"]` atamaları var. Değer akışı: `test_KRITIK_D557_ai_service_kuyruk_explain_YANITA_girer`."""
-    agac = ast.parse((KOK / "ai_service" / "app.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8"))
     for yol, fn, alan in _KUYRUK_UCLARI:
         f = _ai_service_ucu(agac, yol)
         cagrilar = [
@@ -622,14 +618,13 @@ def test_YAPISAL_ai_service_kuyruk_XAI_paritesi():
 def test_KRITIK_D557_ai_service_kuyruk_explain_YANITA_girer(monkeypatch, yol, fn, alan):
     """D5.57 (B-10.170): GERÇEK :8100 ucu (süreç içi TestClient, port YOK) + sahte model; explain=true → yanıtta XAI işlevinin
     çıktısı AYNEN; açıklama patlarsa `xai_error` + analiz yine 200 (açıklama ikincil). onnxruntime ÇALIŞMA-ZAMANI bağımlılığıdır
-    (requirements.txt + requirements-test.txt; `ai_service.app` modül düzeyinde içe aktarır) — atlama YOK.
+    (requirements.txt + requirements-test.txt; `pemf_ai_service.app` modül düzeyinde içe aktarır) — atlama YOK.
     MUTASYON: `yanit["xai"] = …` → `pass`; CT çağrısı yerine boş sözlük; retikülosit yanıt ataması yoruma → KIRMIZI."""
     import io
 
     import cv2
     import pandas as pd
-
-    import ai_service.app as sapp
+    import pemf_ai_service.app as sapp
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
     monkeypatch.setattr(sapp, "_kapi", lambda *a, **k: None)  # modalite kapısı bu kapının konusu değil
@@ -659,7 +654,7 @@ def test_KRITIK_D557_ai_service_kuyruk_explain_YANITA_girer(monkeypatch, yol, fn
 
     monkeypatch.setattr(sapp.predictors, "get", lambda ad: _SahteYolo() if ad == "reticulocytes" else _Sahte())
     if yol == "/infer/rna":
-        import ai_hub.inference_human_kidney_rna.inference_human_kidney_rna as mod
+        import pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna as mod
 
         df = pd.DataFrame(
             np.round(np.random.default_rng(557).random((2, 5)) * 100, 3), index=["p0", "p1"], columns=list("abcde")
@@ -672,9 +667,9 @@ def test_KRITIK_D557_ai_service_kuyruk_explain_YANITA_girer(monkeypatch, yol, fn
         yuklenen = ("tablo", ["p0", "p1"], df.to_numpy().tolist())
     else:
         if yol == "/infer/reticulocytes":
-            import ai_hub.feline_reticulocytes.inference_feline_reticulocytes as mod
+            import pemf_ai.feline_reticulocytes.inference_feline_reticulocytes as mod
         else:
-            import ai_hub.inference_human_kidney_ct.inference_human_kidney_ct as mod
+            import pemf_ai.inference_human_kidney_ct.inference_human_kidney_ct as mod
         ok, jpg = cv2.imencode(".jpg", (np.random.default_rng(5).random((64, 64, 3)) * 255).astype(np.uint8))
         assert ok, "aparat: JPEG kodlanamadı"
         dosya = ("g.jpg", jpg.tobytes(), "image/jpeg")

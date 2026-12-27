@@ -89,7 +89,7 @@ def test_KRITIK_18K_K4_yasak_ad_ve_yol_YAKALANIR(tar, tmp_path, goreli):
     "ad,belirtec", [("hf", HF), ("ghp", GH), ("github_pat", GHPAT)], ids=["hf", "ghp", "github_pat"]
 )
 @pytest.mark.parametrize(
-    "dosya", ["_internal/ai_hub/ayar.json", "_internal/notlar.txt", "_internal/deploy/device.env", "_internal/LISANS"]
+    "dosya", ["_internal/pemf_ai/ayar.json", "_internal/notlar.txt", "_internal/deploy/device.env", "_internal/LISANS"]
 )
 def test_KRITIK_18K_K4_belirtec_deseni_metin_dosyasinda_YAKALANIR(tar, tmp_path, ad, belirtec, dosya):
     _yaz(tmp_path, dosya, f'{{"token": "{belirtec}"}}\nHF_TOKEN={belirtec}\n')

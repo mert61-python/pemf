@@ -34,7 +34,7 @@ from pemf_testkit import kok
 KOK = kok()
 ALTIN = json.loads((KOK / "tests" / "golden" / "ai_golden_values.json").read_text(encoding="utf-8"))
 
-# ⚠️ `ai_hub`i sys.path'e EKLEMEYİN — `inference_em_petri` adını pakete çözer ve
+# ⚠️ `pemf_ai`yi sys.path'e EKLEMEYİN — `inference_em_petri` adını pakete çözer ve
 # `test_petri_plausibility.py`nin 11 testini kırar (bkz. tests/golden/yukleyici.py).
 from golden import eser as E  # noqa: E402
 from golden import girdiler as G  # noqa: E402
@@ -124,11 +124,11 @@ def test_KRITIK_RNA_altin_degerleri():
 
 
 def test_KRITIK_yukleyici_sys_pathi_KIRLETMEZ():
-    """REGRESYON (2026-08-10): bu dosya bir ara `ai_hub`i `sys.path`e ekliyordu; bu,
+    """REGRESYON (2026-08-10): bu dosya bir ara `pemf_ai`yi `sys.path`e ekliyordu; bu,
     `inference_em_petri` adını modül dosyası yerine PAKETE çözüyor ve
     `test_petri_plausibility.py`nin 11 testini kırıyordu — ama YALNIZ iki dosya aynı oturumda
     koştuğunda. Tek dosya çalıştıran biri bunu asla göremez; kapı burada durmalı."""
-    assert str(KOK / "ai_hub") not in sys.path, (
+    assert str(KOK / "backend/ai/src/pemf_ai") not in sys.path, (
         "ai_hub sys.path'e eklenmis — em_petri ad cakismasi baska testleri kirar (bkz. tests/golden/yukleyici.py)"
     )
 

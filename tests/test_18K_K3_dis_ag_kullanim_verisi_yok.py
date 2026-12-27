@@ -4,7 +4,7 @@
 Ölçüldü (ultralytics 8.4.47, albumentations 2.0.8): ultralytics İÇE AKTARILIRKEN `is_online()` → `one.one.one.one` / `dns.google`
 DNS sorgusu; `ONLINE` doğruysa kendi Sentry'sini kurar ve her `predict` başında Google Analytics'e olay yollar (MAC türevli kimlik +
 CPU / işletim sistemi). albumentations içe aktarılırken pypi.org'a sürüm sorar. Kilit: `runtime_guards.dis_ag_cagrilarini_kapat`
-(`YOLO_OFFLINE=true` + `NO_ALBUMENTATIONS_UPDATE=1`) üç giriş noktasında (backend, AI mikroservisi, ai_hub) ultralytics'ten ÖNCE.
+(`YOLO_OFFLINE=true` + `NO_ALBUMENTATIONS_UPDATE=1`) üç giriş noktasında (backend, AI mikroservisi, pemf_ai) ultralytics'ten ÖNCE.
 
 Kapı ayrı süreçte koşar: pytest'in kendi `PYTEST_CURRENT_TEST` / `pytest` modülü ultralytics'e "test" dedirtip telemetriyi zaten kapatır
 (kör kapı) — çocukta ikisi de yok. Çocuk ilk iş `socket` adres çözme / bağlanma işlevlerini EN DIŞTAN sarar (kaydeder, loopback dışını
@@ -29,8 +29,8 @@ from pemf_testkit import kok
 KOK = kok()
 GIRISLER = {
     "backend": KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py",
-    "ai_service": KOK / "ai_service" / "app.py",
-    "ai_hub": KOK / "ai_hub" / "__init__.py",
+    "pemf_ai_service": KOK / "backend/ai/src/pemf_ai_service" / "app.py",
+    "pemf_ai": KOK / "backend/ai/src/pemf_ai" / "__init__.py",
 }
 
 _COCUK = r'''
@@ -77,13 +77,13 @@ def _kanca(olay, arg):
             _kaydet("connect", arg[1][0])
 sys.addaudithook(_kanca)
 
-sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), KOK, os.path.join(KOK, "ai_service")]
+sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), os.path.join(KOK, "backend", "ai", "src")]
 if GIRIS == "backend":
     import pemf_backend.backend_service as backend_service  # noqa: F401  GERÇEK giriş noktası — modül düzeyindeki kilitler burada koşar
-elif GIRIS == "ai_service":
-    import app  # noqa: F401
+elif GIRIS == "pemf_ai_service":
+    import pemf_ai_service.app  # noqa: F401
 else:
-    import ai_hub  # noqa: F401
+    import pemf_ai  # noqa: F401
 
 import albumentations  # noqa: F401  (scratch ısıtma yolu)
 import numpy as np

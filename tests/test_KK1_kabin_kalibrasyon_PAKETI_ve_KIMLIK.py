@@ -54,7 +54,7 @@ def _hata(ham: bytes) -> str:
 
 # ── ad / biçim tek kaynak ─────────────────────────────────────────────────────────────────────────────────────────────
 def test_dosya_adlari_URUNUN_OKUYUCULARINDAN_ve_klasor_tek():
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     pk, sd = _pk(), _sd()
     assert pk.dosya_adlari() == (alan.KALIBRASYON_DOSYASI, sd.DOSYA_ADI, sd.REFERANS_ADI)
@@ -65,7 +65,7 @@ def test_dosya_adlari_URUNUN_OKUYUCULARINDAN_ve_klasor_tek():
 
 # ── dışa aktarma: bayt bayt + künye ──────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_paket_BAYT_BAYT_sikistirmasiz_kunye_ve_GIDIS_DONUS(tmp_path):
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     pk, sd = _pk(), _sd()
     a, b = tmp_path / "a", tmp_path / "b"
@@ -440,8 +440,10 @@ def test_KRITIK_GERI_UYUM_ice_aktarilan_dosyalari_YAYINDAKI_1953_okuyucusu_okur(
     hedef = tmp_path / "hedef"
     _k, dosyalar, _o = pk.incele(hedef, ham, KART_A)
     pk.yaz(hedef, dosyalar, {"surum": 1, "kart": KART_A, "onaylar": []})
-    alan53 = _yayin_modulu("ai_hub/odak/alan.py", "ai_hub.odak._alan_1953", "ai_hub.odak")
-    sd53 = _yayin_modulu("ai_hub/cv_ortak/sabit_duzlem.py", "ai_hub.cv_ortak._sabit_duzlem_1953", "ai_hub.cv_ortak")
+    alan53 = _yayin_modulu("backend/ai/src/pemf_ai/odak/alan.py", "pemf_ai.odak._alan_1953", "pemf_ai.odak")
+    sd53 = _yayin_modulu(
+        "backend/ai/src/pemf_ai/cv_ortak/sabit_duzlem.py", "pemf_ai.cv_ortak._sabit_duzlem_1953", "pemf_ai.cv_ortak"
+    )
     assert alan53.kalibrasyon_oku(hedef)["esleme_dogrulandi"] is True
     kal, hata = sd53.yukle(hedef)
     assert hata is None and kal is not None and "_referans_gri" in kal
@@ -718,7 +720,7 @@ def test_uc_INCELE_diske_yazmaz_ve_hata_EYLEM_soyler_iki_dilde(uc):
 
 
 def test_KRITIK_uc_ICE_AKTAR_onay_KIMLIK_onayi_yedek_denetim_izi(uc):
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     c, kok, izler = uc["c"], uc["kok"], uc["izler"]
     _alan_yaz(kok)
@@ -844,11 +846,10 @@ def test_uc_DURUM_alan_kalibrasyonu_kimlik_ve_LENS_alanlari(uc, monkeypatch):
 
 
 def test_KRITIK_ODAK_plani_kimlik_FARKLI_onaysiz_SURMEZ_kalibrasyon_kilidi_ONCE(tmp_path, monkeypatch):
+    from pemf_ai.odak import alan as odak_alan
+    from pemf_ai.odak import oneri as odak_oneri
     from pemf_backend.ai import ai_pro_hedef as hedef
     from pemf_backend.common import ceviri
-
-    from ai_hub.odak import alan as odak_alan
-    from ai_hub.odak import oneri as odak_oneri
 
     pk = _pk()
 

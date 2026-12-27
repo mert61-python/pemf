@@ -1,6 +1,6 @@
 # Author: mertaygn, cglrgrkn
 """D3.48 (B-5.14) + İG-5.40 · Y18 (sahip) — model ve yan dosyalara YÜKLEME ANINDA bütünlük denetimi: takipli SHA manifesti (D3.45
-`assets/models/ai_models_sha256.json`; donmuşta `_internal/ai_hub/`) ya da `.sha256` yan dosyası. Tutmazsa yüklenmez, logger.error yazılır,
+`assets/models/ai_models_sha256.json`; donmuşta `_internal/pemf_ai/`) ya da `.sha256` yan dosyası. Tutmazsa yüklenmez, logger.error yazılır,
 sonraki köke SESSİZ düşüş yok; AI ucu 503 + açık uyarı. Manuel seans ve ACİL DURDUR etkilenmez.
 
 ÖLÇÜLEN (HEAD): doz yolundaki em_kedi `scaler_X.pkl`ı `scale_[0]` ×1,10 kurcalanınca GERÇEK yükleyici uyarısız yüklüyor (plan: D1 0,162 →
@@ -22,7 +22,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 #: Y369 (sahip 04-12): eski örnek modül em_kedi'ydi (silindi) — AYNI `yan_dosya_coz` ölçekleyici deseni cat_disease'te (StandardScaler).
-EMK = KOK / "ai_hub" / "cat_disease"
+EMK = KOK / "backend/ai/src/pemf_ai" / "cat_disease"
 
 
 @pytest.fixture
@@ -131,11 +131,11 @@ def test_KRITIK_D3_48_Y18_AI_ucu_503_ve_ACIK_uyari_diger_hata_500(md):
 
 def test_D3_48_manifest_PAKETE_girer_APP_katmaninda_yoksa_derleme_DURUR():
     spec = (KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
-    # C0: hedef tek tablodan (`paket_yollari.MODEL_MANIFESTI`) — korumalı paketin dizini, yani APP kökü `_internal/ai_hub`.
+    # C0: hedef tek tablodan (`paket_yollari.MODEL_MANIFESTI`) — korumalı paketin dizini, yani APP kökü `_internal/pemf_ai`.
     assert "datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))" in spec
     from tools.build import paket_sozlesmesi as _ps
 
-    assert _ps.PY.MODEL_MANIFESTI.rsplit("/", 1)[0] == _ps.KORUMALI_PAKET == "ai_hub", _ps.PY.MODEL_MANIFESTI
+    assert _ps.PY.MODEL_MANIFESTI.rsplit("/", 1)[0] == _ps.KORUMALI_PAKET == "pemf_ai", _ps.PY.MODEL_MANIFESTI
     assert "ai_models_sha256.json yok" in spec and "raise SystemExit" in spec[spec.find("_model_manifest =") :][:600]
     zip_ = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
-    assert "'PEMF_Backend/_internal/ai_hub'," in zip_, "ai_hub APP katmanında değil — manifest bayatlar"
+    assert "'PEMF_Backend/_internal/pemf_ai'," in zip_, "pemf_ai APP katmanında değil — manifest bayatlar"

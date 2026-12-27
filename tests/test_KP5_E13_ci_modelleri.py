@@ -60,7 +60,7 @@ def test_KRITIK_yerel_paket_dogrulanir_yerlestirilir_GITHUB_ENV_yazilir(tmp_path
     rc = cm.indir(hedef, depo, str(env), _zip(tmp_path), liste_yolu=_liste(tmp_path))
     assert rc == 0
     assert (hedef / "ai_hub/odak/veri/alan_tablosu.npz").read_bytes() == b"ALAN"
-    assert (depo / "ai_hub/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg").read_bytes() == b"JPG"
+    assert (depo / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg").read_bytes() == b"JPG"
     assert env.read_text(encoding="utf-8") == f"PEMF_AI_MODELS_DIR={hedef}\n"
 
 
@@ -152,15 +152,15 @@ def test_paketle_listedekileri_koyar_ozetleri_yeniler(tmp_path):
     modeller, depo = tmp_path / "rel", tmp_path / "repo"
     (modeller / "ai_hub/odak/veri").mkdir(parents=True)
     (modeller / "ai_hub/odak/veri/alan_tablosu.npz").write_bytes(b"YENI")
-    (depo / "ai_hub/PEMF_AI_Test_Girdileri").mkdir(parents=True)
-    (depo / "ai_hub/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg").write_bytes(b"JPG")
+    (depo / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri").mkdir(parents=True)
+    (depo / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg").write_bytes(b"JPG")
     liste = _liste(tmp_path)
     assert cm.paketle(modeller, depo, tmp_path / "cikti.zip", liste) == 0
     yeni = {d["yol"]: d["sha256"] for d in json.loads(liste.read_text(encoding="utf-8"))["dosyalar"]}
     assert yeni["modeller/ai_hub/odak/veri/alan_tablosu.npz"] == _sha(b"YENI")
     with zipfile.ZipFile(tmp_path / "cikti.zip") as z:
         assert sorted(z.namelist()) == sorted(ICERIK)
-    (depo / "ai_hub/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg").unlink()
+    (depo / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg").unlink()
     assert cm.paketle(modeller, depo, tmp_path / "c2.zip", liste) == 1
 
 
@@ -189,7 +189,11 @@ def _izlenen_dosyalar() -> list[str]:
     import subprocess
 
     c = subprocess.run(
-        ["git", "ls-files", "--", "ai_hub/odak/veri"], cwd=KOK, capture_output=True, text=True, check=True
+        ["git", "ls-files", "--", "backend/ai/src/pemf_ai/odak/veri"],
+        cwd=KOK,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return [y for y in c.stdout.splitlines() if not y.endswith(".json")]
 

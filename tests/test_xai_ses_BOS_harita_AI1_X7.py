@@ -33,7 +33,7 @@ def ses():
 
     if not eser_var_mi(_PT):
         atla(f"ses PT ağırlığı yok ({_PT})")
-    from ai_hub.inference_cat_sound import inference_cat_sound as ics
+    from pemf_ai.inference_cat_sound import inference_cat_sound as ics
 
     return ics
 
@@ -71,10 +71,12 @@ def test_KRITIK_router_ve_modul_varsayilani_GRADCAM():
         == "gradcam"
     )
     assert (
-        _form_varsayilani(KOK / "ai_hub/inference_cat_sound/inference_cat_sound.py", "xai_ses_isi_haritasi", "method")
+        _form_varsayilani(
+            KOK / "backend/ai/src/pemf_ai/inference_cat_sound/inference_cat_sound.py", "xai_ses_isi_haritasi", "method"
+        )
         == "gradcam"
     )
-    src = (KOK / "ai_service/app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service/app.py").read_text(encoding="utf-8")
     govde = src[src.index('post("/infer/sound")') :]
     govde = govde[: govde.index("\n@app.")]
     assert 'xai_ses_isi_haritasi(tmp_wav, None, xai_method or "gradcam")' in govde, (

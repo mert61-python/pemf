@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · ai/config.py · sözleşmeler: aygıt seçimi (CUDA → mps → cpu; torch yoksa 'cpu' dizgesi), torch kurulu değilken
+"""KP-1 · backend/ai/src/pemf_ai/oneri/config.py · sözleşmeler: aygıt seçimi (CUDA → mps → cpu; torch yoksa 'cpu' dizgesi), torch kurulu değilken
 içe aktarma çökmez, çalışma dizinleri APPDATA altında kurulur ve kurulamazsa içe aktarma çökmez, `__main__` özeti.
 
 Sahte EN ALT katta: `torch` (modülün kendi `torch` adı; CUDA / MPS durumu), içe aktarma (`__import__` — yalnız 'torch' için
@@ -15,8 +15,7 @@ import types
 from pathlib import Path
 
 import pytest
-
-from ai import config as cfg
+from pemf_ai.oneri import config as cfg
 
 
 class _SahteTorch:

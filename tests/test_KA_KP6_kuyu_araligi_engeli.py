@@ -35,7 +35,7 @@ def test_KRITIK_yuzde_5_sapma_ENGEL_degil_UYARI(sentetik, tmp_path, monkeypatch)
 
 
 def test_KRITIK_yuzde_9_sapma_KENDI_koduyla_ENGEL_kamera_oynamis_DEGIL(sentetik, tmp_path, monkeypatch):  # noqa: F811
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     _sahte_aralik(monkeypatch, 0.09)
     res = _isle(sentetik, tmp_path)
@@ -58,7 +58,7 @@ def test_eski_kalibrasyonda_tolerans_YUZDE_10_kalir(sentetik, tmp_path, monkeypa
 def test_KRITIK_gercek_orta_bolge_karesi_ENGELSIZ(tmp_path):
     """`05_plaka_orta_N__a_oto_4` (orta bölge, REF poz): gerçek ızgarada kuyu aralığı engeli YOK (plan: REF pozla ölçülen ≤ %8; bu hatta
     H_ransac ile %1,7). Hattın kendi düzlem denetimi (`_duzlem_denetle`) gerçek kalibrasyonla çağrılır."""
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     sd = _sd()
     sd.kaydet(tmp_path, fy.kal_sozlugu("ref"))

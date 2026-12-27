@@ -11,7 +11,7 @@ kapı 18/18 YEŞİL kaldı; yalnız bayt-aynı kopya (karşıt) kırmızı. Hoca
 Kapı (DOSYA SİSTEMİNDEN, git ls-files değil — A2'nin 2026-09-19 dersi):
   1. AD/AST: v2 / v3 profil dizinlerinde `cv_ortak` (cabin_config, coord_transform) üst düzey adlarından biri TANIMLANAMAZ
      (tek istisna: kabuğun `load_cabin_config` sarmalayıcısı — profil varsayılanını geçirir);
-  2. NORMALİZE KOPYA: yorum / boş satır / satır sonu farkı atılınca `cv_ortak` gövdesiyle AYNI olan dosya ai_hub'da yok.
+  2. NORMALİZE KOPYA: yorum / boş satır / satır sonu farkı atılınca `cv_ortak` gövdesiyle AYNI olan dosya pemf_ai'de yok.
 """
 
 from __future__ import annotations
@@ -24,7 +24,10 @@ from pemf_testkit import kok
 
 KOK = kok()
 ORTAK = ("cabin_config", "coord_transform")
-PROFILLER = ("ai_hub/inference_em_fantom/phantom_cv_v3", "ai_hub/inference_petri_dish/petri_cv_v2")
+PROFILLER = (
+    "backend/ai/src/pemf_ai/inference_em_fantom/phantom_cv_v3",
+    "backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2",
+)
 #: Kabuk sarmalayıcısı — profil varsayılan YAML'ını ve MQTT kimliğini ortak yükleyiciye geçirir (gövde değil).
 IZINLI = {("cabin_config.py", "load_cabin_config")}
 
@@ -37,7 +40,7 @@ def _ust_duzey(p: Path) -> set[str]:
 def _ortak_adlar() -> set[str]:
     out: set[str] = set()
     for m in ORTAK:
-        out |= _ust_duzey(KOK / "ai_hub" / "cv_ortak" / f"{m}.py")
+        out |= _ust_duzey(KOK / "backend/ai/src/pemf_ai" / "cv_ortak" / f"{m}.py")
     assert len(out) >= 20, f"cv_ortak tanımları okunamadı ({len(out)}) — kapı boş dönerdi"
     return out
 
@@ -71,9 +74,12 @@ def test_KRITIK_profil_dizinlerinde_cv_ortak_ADI_ikinci_kez_TANIMLANMAZ():
 
 
 def test_KRITIK_ai_hub_altinda_cv_ortak_govdesinin_NORMALIZE_kopyasi_YOK():
-    hedef = {hashlib.sha256(_normalize(KOK / "ai_hub" / "cv_ortak" / f"{m}.py").encode()).hexdigest(): m for m in ORTAK}
+    hedef = {
+        hashlib.sha256(_normalize(KOK / "backend/ai/src/pemf_ai" / "cv_ortak" / f"{m}.py").encode()).hexdigest(): m
+        for m in ORTAK
+    }
     bulunan = []
-    for p in sorted((KOK / "ai_hub").rglob("*.py")):
+    for p in sorted((KOK / "backend/ai/src/pemf_ai").rglob("*.py")):
         if "__pycache__" in p.parts or p.parent.name == "cv_ortak":
             continue
         h = hashlib.sha256(_normalize(p).encode()).hexdigest()

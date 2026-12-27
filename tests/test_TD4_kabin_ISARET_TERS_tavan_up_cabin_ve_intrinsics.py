@@ -28,18 +28,19 @@ from pemf_testkit import capraz, kok
 from pemf_testkit.kabin_fiziksel_poz import fiziksel_poz, genis_aci_ic_parametre, izdusur
 
 KOK = kok()
-FANTOM_YAML = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
+FANTOM_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
 TERS_METNI = "Kabin işareti ters takılmış görünüyor — üst kenar tavana bakacak şekilde çevirin"
 
 
 def _ct():
-    from ai_hub.cv_ortak import coord_transform as ct
+    from pemf_ai.cv_ortak import coord_transform as ct
 
     return ct
 
 
 def _cfg(p=FANTOM_YAML):
-    from ai_hub.cv_ortak.cabin_config import load_cabin_config
+    from pemf_ai.cv_ortak.cabin_config import load_cabin_config
+
     from pemf_testkit.kabin_test_geometrisi import td4_duvar_kabini
 
     return td4_duvar_kabini(load_cabin_config(p))
@@ -80,8 +81,8 @@ def test_KRITIK_ters_takilmis_isaret_rvecten_ALGILANIR(ters):
 
 
 def test_KRITIK_fantom_hatti_ters_isarette_UYARIR_ve_PEMF_kapisi_SURMEZ():
-    from ai_hub.cv_ortak import pemf_kapisi
-    from ai_hub.inference_em_fantom.phantom_cv_v3.pipeline import PhantomCvPipeline
+    from pemf_ai.cv_ortak import pemf_kapisi
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.pipeline import PhantomCvPipeline
 
     cfg = _cfg()
     kare, _intr, _poz = _sentetik(cfg, ters=True)
@@ -96,7 +97,7 @@ def test_KRITIK_fantom_hatti_ters_isarette_UYARIR_ve_PEMF_kapisi_SURMEZ():
 
 
 def test_KARSIT_fantom_hatti_duz_isarette_UYARMAZ():
-    from ai_hub.inference_em_fantom.phantom_cv_v3.pipeline import PhantomCvPipeline
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.pipeline import PhantomCvPipeline
 
     cfg = _cfg()
     kare, _intr, _poz = _sentetik(cfg, ters=False)
@@ -155,7 +156,7 @@ def test_KRITIK_marker_to_cabin_R_TEKIL_donusumu_SESSIZCE_kabul_etmez():
 
 def test_KRITIK_intrinsics_npz_FARKLI_cozunurlukte_fantom_K_OLCEKLER(tmp_path):
     """Kalibrasyon 2560×1440'ta (K 2×), kare 1280×720: hat K'yı kareye ölçeklemeli; ölçeklemezse mesafe 2× çıkar."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3.pipeline import PhantomCvPipeline
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.pipeline import PhantomCvPipeline
 
     ct = _ct()
     intr = genis_aci_ic_parametre(ct)

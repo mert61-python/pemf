@@ -62,7 +62,7 @@ class _Veri:
     """Fikstür satırları × ÜRÜN alan modeli: yerel alan M (n, 3, 7) + zaman domeni dalga W (n, 7, Nt) — tahmin tek einsum."""
 
     def __init__(self, K: dict):
-        from ai_hub.odak.alan import AlanModeli
+        from pemf_ai.odak.alan import AlanModeli
 
         S = _satirlar()
         self.S = S
@@ -117,7 +117,7 @@ def D():
 
 
 def test_KRITIK_Y529_sevk_edilen_kalibrasyon_KIMLIK_ve_V13_KAZANCI():
-    from ai_hub.odak.alan import TEK_YONLU_MASKE, kalibrasyon_kimligi, kalibrasyon_oku, tek_yonlu_egri
+    from pemf_ai.odak.alan import TEK_YONLU_MASKE, kalibrasyon_kimligi, kalibrasyon_oku, tek_yonlu_egri
 
     K = _kal()
     assert K["kazanc"] == YENI_KAZANC, "sevk edilen kazanç TA2 V13 değil"

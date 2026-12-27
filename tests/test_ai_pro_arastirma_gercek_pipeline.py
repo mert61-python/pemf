@@ -26,7 +26,7 @@ from pemf_testkit import capraz
 
 pytestmark = pytest.mark.entegrasyon
 
-_TEST_GIRDI = "ai_hub/PEMF_AI_Test_Girdileri"
+_TEST_GIRDI = "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri"
 
 #: D4.09 (B-10.224): sağlayıcıların GERÇEKTEN yüklediği ağırlıklar (ürün envanteri `_AI_MODUL_ENVANTERI` ile aynı yollar).
 #: Ön-koşul eskiden `assets/models/ai_models` DİZİNİYDİ — dizin temiz klonda da var (izlenen küçük dosyalar), ağırlık

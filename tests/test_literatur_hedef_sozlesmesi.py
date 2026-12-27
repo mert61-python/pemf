@@ -20,12 +20,12 @@ from __future__ import annotations
 import re
 
 import pytest
-
-from ai.hybrid_recommender import (
+from pemf_ai.oneri.hybrid_recommender import (
     CLINICAL_PROTOCOLS,
     clean_treatment_target,
     get_literature_recommendation,
 )
+
 from pemf_testkit import kok
 
 _KAYNAK_TSX = kok() / "frontend" / "ui" / "src" / "screens" / "ControlScreen.tsx"
@@ -107,7 +107,7 @@ def test_bilinmeyen_hedef_wellnesse_duser_ve_kaynagi_belli_eder(caplog):
     kaynak 'default_wellness' ve sunucu günlüğünde uyarı var."""
     import logging
 
-    with caplog.at_level(logging.WARNING, logger="ai.hybrid_recommender"):
+    with caplog.at_level(logging.WARNING, logger="pemf_ai.oneri.hybrid_recommender"):
         sonuc = get_literature_recommendation("Zzz Olmayan Hedef 12345")
     assert sonuc["source"] == "default_wellness"
     assert sonuc["freq"] == 77, "wellness dozu değişmiş"

@@ -18,7 +18,7 @@ Ayrıntı, örnek dönüşümler ve sık hatalar: **`tools/i18n/KURALLAR.md`**.
 
 ## Test kapsamı — kalıcı kural (sahip Y311 / Y325: "yeni kodlar eklenince ya da mevcut kodlar değişince … kalıcı kural olarak koymalıyız")
 
-1. **Fark kapsamı %100:** eklediğin / değiştirdiğin her ölçülen satır ve dal AYNI commit'teki testlerle koşar (Python, `ai_hub`, arayüz,
+1. **Fark kapsamı %100:** eklediğin / değiştirdiğin her ölçülen satır ve dal AYNI commit'teki testlerle koşar (Python, `pemf_ai`, arayüz,
    site, başlatıcı, kart yazılımı). CI'da `tools/ci/fark_kapsami.py` dal ↔ `duzeltme/dalga-2` (yoksa `production-hardening`) farkını ölçer.
 2. **Yeni dosya baştan %100** — "sonra test yazarız" yok.
 3. **İstisna yalnız bilinçli açık kalan türleri:** gerçek sistem kolu (yasak port, gerçek HKCU / kasa / güvenlik duvarı, Win32 hata kolu),

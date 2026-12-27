@@ -23,7 +23,7 @@ def _ca():
 
 
 def test_KRITIK_bilinen_noktalar_cm_kabin_mm_TEK_donusum_YG2_tezgah_olcusu():
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     ext = (55.5, 35.0, 40.5)  # kabin iç ölçüsü (cm) — tezgâh kalibrasyonu
     assert sd.kabin_noktasi_mm(26.0, 11.5, 36.5, ext).tolist() == pytest.approx(

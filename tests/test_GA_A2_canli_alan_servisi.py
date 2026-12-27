@@ -115,9 +115,8 @@ def test_KRITIK_GA_A2_hesap_URUN_MODELIYLE_ayni_ve_ileti_ALANLARI(modeller):
 
 
 def test_KRITIK_GA_A2_farkli_frekans_ORTAK_PENCERE_ve_UYARILAR(modeller):
+    from pemf_ai.odak.alan import ortak_dalga, td_tepe_dalga
     from pemf_backend.field.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
-
-    from ai_hub.odak.alan import ortak_dalga, td_tepe_dalga
 
     h = Hesapci(modeller)
     v = h.isle(_istek([(b, 100.0 if b <= 4 else 107.0, 0.3 + 0.05 * b, 30.0 * b) for b in range(1, 8)]))
@@ -173,10 +172,9 @@ def test_KRITIK_GA_A2_KALIBRASYON_degisince_izgara_YENIDEN(modeller):
     [("kal", "kalibrasyonYok"), ("eski", "kalibrasyonEski"), ("dosya", "modelYok"), ("butunluk", "modelBozuk")],
 )
 def test_KRITIK_GA_A2_kalibrasyon_TABLO_yok_EYLEM_KODU_cokme_yok(hata, kod):
+    from pemf_ai.odak.alan import KalibrasyonHatasi
     from pemf_backend.ai.model_downloader import ModelButunlukHatasi
     from pemf_backend.field.canli_alan_hesapci import Hesapci
-
-    from ai_hub.odak.alan import KalibrasyonHatasi
 
     def saglayici(f):
         raise {

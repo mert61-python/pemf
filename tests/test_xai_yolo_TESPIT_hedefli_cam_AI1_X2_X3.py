@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """AI1.X2 / X3 — retikülosit ve böbrek BT ısı haritası TESPİT KUTULARINDA, dolguda / siyah zeminde DEĞİL
-(hoca XAI v3: `xai_utils/yolo_cam_v2.py` → guii `ai_hub/xai_utils/yolo_cam.py::YoloDetCAM`).
+(hoca XAI v3: `xai_utils/yolo_cam_v2.py` → guii `backend/ai/src/pemf_ai/xai_utils/yolo_cam.py::YoloDetCAM`).
 
 ÖLÇÜLEN DURUM (2026-10-11, guii `97908b9b`, gerçek yolov8s.pt, CPU; `DUZELTME-AI1.md` X2/X3): `YoloEigenCAM`
   1) LetterBox(scaleup=False) — predict scaleup=True kullanır; 300×300 yayma 640'ın ortasında küçük kaldı,
@@ -38,7 +38,7 @@ def yolo_agirliklari():
 
     if not eser_var_mi(_RETIK_PT, _BT_PT):
         atla(f"YOLO PT ağırlıkları yok ({_RETIK_PT}, {_BT_PT})")
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     return {"retic": pt_coz(_RETIK_PT), "ct": pt_coz(_BT_PT)}
 
@@ -68,8 +68,7 @@ def _gri(yol: Path) -> np.ndarray:
 @pytest.mark.parametrize("bicim", ["kare_300x300", "dikdortgen_300x200"])
 def test_KRITIK_retikulosit_haritasi_TESPIT_KUTULARINDA_dolguda_degil(yolo_agirliklari, tmp_path, bicim):
     import cv2
-
-    from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as ifr
+    from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as ifr
 
     yol = RETIK
     if bicim.startswith(
@@ -91,7 +90,7 @@ def test_KRITIK_retikulosit_haritasi_TESPIT_KUTULARINDA_dolguda_degil(yolo_agirl
 
 
 def test_KRITIK_bt_haritasi_BOBREK_TESPITINDE_siyah_zeminde_degil(yolo_agirliklari):
-    from ai_hub.inference_human_kidney_ct import inference_human_kidney_ct as ikt
+    from pemf_ai.inference_human_kidney_ct import inference_human_kidney_ct as ikt
 
     gri = _gri(BT)
     h = ikt.ct_cam_haritasi(str(BT))
@@ -108,9 +107,8 @@ def test_KRITIK_bt_haritasi_BOBREK_TESPITINDE_siyah_zeminde_degil(yolo_agirlikla
 
 def test_KRITIK_urun_isi_haritasi_YONTEMI_ve_gorseli(yolo_agirliklari):
     import cv2
-
-    from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as ifr
-    from ai_hub.inference_human_kidney_ct import inference_human_kidney_ct as ikt
+    from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as ifr
+    from pemf_ai.inference_human_kidney_ct import inference_human_kidney_ct as ikt
 
     for fn, yol in ((ifr.xai_retikulosit_isi_haritasi, RETIK), (ikt.xai_ct_isi_haritasi, BT)):
         r = fn(str(yol))
@@ -128,7 +126,7 @@ def test_KRITIK_letterbox_PREDICT_ile_ayni_ve_GERI_ALINIR():
     dönmeli. Kare olmayan sentetik görüntüde beyaz dikdörtgen, ön işleme → geri alma sonrası AYNI yerde çıkmalı."""
     capraz.paket_yoksa_atla("torch")
     capraz.paket_yoksa_atla("ultralytics")
-    from ai_hub.xai_utils.yolo_cam import YoloDetCAM
+    from pemf_ai.xai_utils.yolo_cam import YoloDetCAM
 
     cam = object.__new__(YoloDetCAM)  # model yüklemeden yalnız geometri
     cam.imgsz = 640
@@ -153,7 +151,7 @@ def test_KRITIK_letterbox_PREDICT_ile_ayni_ve_GERI_ALINIR():
 
 def test_KRITIK_tespit_skoru_hedefi_ESIK_sinif_ve_BOS_harita_yok():
     torch = capraz.paket_yoksa_atla("torch")
-    from ai_hub.xai_utils.yolo_cam import TespitSkoruHedefi
+    from pemf_ai.xai_utils.yolo_cam import TespitSkoruHedefi
 
     out = torch.full((4 + 3, 6), 0.01)
     out[4 + 1, 0] = 0.9  # ankraj 0: sınıf 1 güçlü

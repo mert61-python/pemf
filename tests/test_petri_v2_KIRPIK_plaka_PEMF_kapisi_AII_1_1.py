@@ -58,7 +58,7 @@ def _sag_yarim(ad):
 
 
 def _hough_boru_hatti(tmp_path, **kw):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     sahte_yol = tmp_path / "yolo_ipucu_yok.onnx"
     sahte_yol.write_bytes(b"")  # dedektör yalnız varlık denetler (tembel yükleme); aşağıda kapatılır
@@ -82,7 +82,7 @@ _TAM_TEMIZ = "WhatsApp Image 2026-10-02 at 19.40.15(2).jpeg"  # kâhinde tek uya
     ],
 )
 def test_KRITIK_cekim_protokolu_uyarisi_SURULEMEZ_ve_EYLEM_soyler(uyari):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     sonuc = {"success": True, "pemf_valid": True, "warnings": [uyari], "plate": {"plate_type": 24}}
     k = pemf_kapisi.degerlendir(sonuc, model="petri")
@@ -94,7 +94,7 @@ def test_KRITIK_cekim_protokolu_uyarisi_SURULEMEZ_ve_EYLEM_soyler(uyari):
 
 
 def test_karsit_uyarisiz_gecerli_plaka_SURULEBILIR_kalir():
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     k = pemf_kapisi.degerlendir({"success": True, "pemf_valid": True, "warnings": [], "plate": {}}, model="petri")
     assert k["surulebilir"] is True and k["nedenler"] == [], k
@@ -103,7 +103,7 @@ def test_karsit_uyarisiz_gecerli_plaka_SURULEBILIR_kalir():
 # ── 2. Davranış: gerçek kâhin plakasının kırpık hâli (Hough + ECC, sahte doz modeli) ─────────────────────────────────────────
 @pytest.mark.parametrize("ad", _KIRPIK)
 def test_KRITIK_kirpik_plaka_UYDURULAN_izgara_SURULEMEZ(tmp_path, ad):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     # T3 · Y191b hücre skoru eşiği KAPALI (0): hocanın ızgarasının karakterizasyonu — kapı eşikten BAĞIMSIZ da sürmemeli
     pl = _hough_boru_hatti(
@@ -129,7 +129,7 @@ def test_KRITIK_kirpik_plaka_UYDURULAN_izgara_SURULEMEZ(tmp_path, ad):
 
 
 def test_karsit_tam_kadraj_kahin_plakasi_SURULEBILIR(tmp_path):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     pl = _hough_boru_hatti(tmp_path, a1_cabin_mm=[0.0, 0.0, 0.0])
     r, _ = pl.process_image(_oku(_TAM_TEMIZ))
@@ -146,10 +146,9 @@ def test_KRITIK_kirpik_plaka_GERCEK_ONNX_SURULEMEZ(ad):
 
     if not eser_var_mi(_YOLO):  # Y369: EM doz modeli (BaggingRegressor) silindi — yalnız YOLO
         atla(f"petri ağırlığı ürün çözücüsünde yok ({_YOLO})")
+    from pemf_ai.cv_ortak import pemf_kapisi
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
     from pemf_backend.ai.model_downloader import download_model_sync
-
-    from ai_hub.cv_ortak import pemf_kapisi
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     yolo = download_model_sync(_YOLO)
     pl = PetriCvPipeline(

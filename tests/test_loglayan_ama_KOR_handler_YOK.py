@@ -21,7 +21,7 @@ Aynı gün `_scratch_isit_baslat`ın aynı biçimdeki satırı da YANILTICI teş
      load / init) → düşmesi tek bir işlemi değil BİR YETENEĞİ kaybettirir
   2. handler logluyor ama `exc_info`/`stack_info`/`logging.exception` YOK
   3. (D5.05 · İG-5.63: artık HER seviye — eskiden yalnız info/debug sayılıyordu ve WARNING/ERROR'daki zincirsiz
-     handler'lar ile `ai_service/` görülmüyordu; yüksek seviyeli bugünkü borç `BILINEN_YUKSEK_SEVIYE_KOR` cırcırında)
+     handler'lar ile `pemf_ai_service/` görülmüyordu; yüksek seviyeli bugünkü borç `BILINEN_YUKSEK_SEVIYE_KOR` cırcırında)
   4. handler yeniden FIRLATMIYOR
 
 ⚠️ Sessiz (`pass`) handler'lar BU KAPININ KONUSU DEĞİL — onların kapısı
@@ -102,14 +102,14 @@ MUAFIYETLER = {
 
 def _kapsanan_dosyalar() -> list[Path]:
     ciktilar = subprocess.run(
-        # D5.05 · İG-5.63: GPU mikroservisi (`ai_service/`, :8100) da taranır — 10 XAI handler'ı orada zincirsiz kalmıştı.
+        # D5.05 · İG-5.63: GPU mikroservisi (`pemf_ai_service/`, :8100) da taranır — 10 XAI handler'ı orada zincirsiz kalmıştı.
         [
             "git",
             "ls-files",
             "backend/server/src/pemf_backend/*.py",
             "backend/server/src/pemf_backend/**/*.py",
-            "ai_service/*.py",
-            "ai_service/**/*.py",
+            "backend/ai/src/pemf_ai_service/*.py",
+            "backend/ai/src/pemf_ai_service/**/*.py",
         ],
         cwd=KOK,
         capture_output=True,
@@ -290,9 +290,9 @@ def test_KRITIK_alt_sistem_acan_yolda_KOR_handler_YOK():
     """Alt sistem açan hiçbir `try`, kök nedeni gizleyen düşük-seviye logla kapatılmasın."""
     dosyalar = _kapsanan_dosyalar()
     assert len(dosyalar) > 40, f"VAKUM: yalnız {len(dosyalar)} dosya tarandı — tarama bozuk"
-    # D5.05 · İG-5.63: ai_service kapsamı sessizce düşmesin (glob/kök değişirse kapı yine yalnız backend/server/src/pemf_backend'i tarardı).
-    assert any(str(p).replace("\\", "/").endswith("ai_service/app.py") for p in dosyalar), (
-        "VAKUM: ai_service/app.py taranmıyor"
+    # D5.05 · İG-5.63: pemf_ai_service kapsamı sessizce düşmesin (glob/kök değişirse kapı yine yalnız backend/server/src/pemf_backend'i tarardı).
+    assert any(str(p).replace("\\", "/").endswith("backend/ai/src/pemf_ai_service/app.py") for p in dosyalar), (
+        "VAKUM: backend/ai/src/pemf_ai_service/app.py taranmıyor"
     )
 
     toplam_try = 0

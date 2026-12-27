@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""ai_service SCRATCH smoke istegi — HOST'tan calisir (GPU imaj dogrulamasi).
+"""pemf_ai_service SCRATCH smoke istegi — HOST'tan calisir (GPU imaj dogrulamasi).
 
 GERCEK CONTROL-24H TIF'ini http://127.0.0.1:18100/infer/scratch'e explain=true
 multipart POST eder; kapanma metriklerini SAHIP REFERANSLARIYLA toleransli
@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-TIF = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri" / "12b_YaraKapanma_24H.tif"
+TIF = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri" / "12b_YaraKapanma_24H.tif"
 
 #: 24H CONTROL TIF sahip referansi (4x objektif, pixel_mm=0.0016, scratch_yonu='dikey') — TEK KAYNAK testteki REFERANSLAR.
 REFERANS_24H = {"n_cells": 2083, "closure_pct": 29.36, "mean_gap_um": 240.8}

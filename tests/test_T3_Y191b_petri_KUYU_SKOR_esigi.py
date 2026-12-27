@@ -34,8 +34,8 @@ from pemf_testkit.ortak.em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_su
 
 
 def test_KRITIK_kuyu_skor_esigi_varsayilani_0_6_ve_arayuz_varsayilani_BORU_HATTINI_izler():
-    from ai_hub.inference_petri_dish import petri_ayar as pa
-    from ai_hub.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
+    from pemf_ai.inference_petri_dish import petri_ayar as pa
+    from pemf_ai.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
 
     vars_ = inspect.signature(PetriCvPipeline.__init__).parameters["kuyu_skor_esigi"].default
     assert vars_ == pytest.approx(0.6)
@@ -44,8 +44,8 @@ def test_KRITIK_kuyu_skor_esigi_varsayilani_0_6_ve_arayuz_varsayilani_BORU_HATTI
 
 
 def test_KRITIK_arayuz_varsayilani_KOPYA_degil_boru_hattini_TAKIP_eder(monkeypatch):
-    from ai_hub.inference_petri_dish import petri_ayar as pa
-    from ai_hub.inference_petri_dish.petri_cv_v2 import pipeline as pp
+    from pemf_ai.inference_petri_dish import petri_ayar as pa
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import pipeline as pp
 
     def _sahte(self, cfg=None, *, yolo_conf: float = 0.6, kuyu_skor_esigi: float = 0.33, **k):  # noqa: ARG001
         return None
@@ -57,7 +57,7 @@ def test_KRITIK_arayuz_varsayilani_KOPYA_degil_boru_hattini_TAKIP_eder(monkeypat
 
 
 def test_KRITIK_istek_alani_cozulur_sinir_disi_REDDEDILIR_bos_istek_varsayilanda():
-    from ai_hub.inference_petri_dish import petri_ayar as pa
+    from pemf_ai.inference_petri_dish import petri_ayar as pa
 
     assert pa.coz() == {}, "alan gönderilmeyen istek varsayılanı EZMEMELİ"
     assert pa.coz(kuyu_skor_esigi="0.4") == {"kuyu_skor_esigi": pytest.approx(0.4)}
@@ -74,8 +74,8 @@ _SKORLAR = [("A1", 0.97), ("A2", 0.0), ("A3", 0.59), ("A4", 0.6)]
 
 
 def _sahte_izgara():
-    from ai_hub.inference_petri_dish.petri_cv_v2.petri_detector import PetriDetection
-    from ai_hub.inference_petri_dish.petri_cv_v2.plate_grid import PlateGridResult
+    from pemf_ai.inference_petri_dish.petri_cv_v2.petri_detector import PetriDetection
+    from pemf_ai.inference_petri_dish.petri_cv_v2.plate_grid import PlateGridResult
 
     g = PlateGridResult(True, H_img_from_plate=np.eye(3), mm_per_px=0.2)
     for j, (kid, skor) in enumerate(_SKORLAR):
@@ -149,7 +149,7 @@ def test_KARSIT_TEKIL_kipte_esik_UYGULANMAZ_YOLO_guveni_ayri(petri_hatti):
 def test_KRITIK_Y284_elenen_hucre_KOSULLUDA_da_SURUSU_KESMEZ_uyari_kodu_KALIR():
     """Y284 (sahip 13 Kasım 2026: "yeniden çekim sayılmasın … yarı dolu plakayla da sürüş olabilmeli koşulluda"): boş (eşik altı) hücre
     kuyu SAYILMAZ ama koşullu kipte de sürüşü KESMEZ; uyarı kodu sonuçta görünür. (Eski Y191b: koşulluda yeniden çekimdi.)"""
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     sonuc = {
         "success": True,

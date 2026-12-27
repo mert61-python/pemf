@@ -26,17 +26,16 @@ ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 @pytest.fixture(scope="module")
 def A():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     with open(ORNEK, encoding="utf-8") as fh:
         return AlanModeli(json.load(fh))
 
 
 def test_KRITIK_govde_geometrisi_MERKEZ_ve_YON_kip_girdisi_IZGARASIYLA_ayni(A):
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import backend_to_olcum
     from pemf_backend.ai.ai_pro_hedef import kedi_govde_geometrisi
-
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import backend_to_olcum
 
     g = kedi_govde_geometrisi(_organlar())
     on, arka = np.mean(list(GOGUS.values()), axis=0), np.mean(list(KARIN.values()), axis=0)
@@ -114,9 +113,8 @@ class _Kedi:
 
 
 def _plan_kur(monkeypatch, A, tmp_path, kip, geo):
+    from pemf_ai.odak import oneri
     from pemf_backend.ai import ai_pro_hedef as hedef
-
-    from ai_hub.odak import oneri
 
     kok = _kok_kur(str(tmp_path / "veri_koku"))
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: kok)
@@ -178,9 +176,8 @@ def test_KRITIK_kedi_predict_MUHURDE_ODAK_varsa_ODAK_yoksa_SURMEZ_AP17(monkeypat
 
 @pytest.fixture
 def o(monkeypatch, tmp_path, A):
+    from pemf_ai.odak import oneri
     from pemf_backend.ai import ai_pro_hedef as hedef
-
-    from ai_hub.odak import oneri
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "ai_service_enabled", lambda: False)

@@ -15,13 +15,13 @@ import os
 import sys
 from pathlib import Path
 
-from pemf_backend.common.paket_yollari import AI_MODELLERI, MODEL_MANIFESTI
+from pemf_backend.common.paket_yollari import AI_MODELLERI, KORUMALI_PAKET, MODEL_AD_ALANI, MODEL_MANIFESTI
 from pemf_backend.common.path_utils import get_app_data_directory, kaynak_kokunu_bul, resource_path
 
 logger = logging.getLogger(__name__)
 
 #: D3.48 (B-5.14 · Y18): takipli ağırlık özetleri — D3.45 `assets/models/ai_models_sha256.json` (göreli yol → SHA-256);
-#: donmuş pakette `_internal/ai_hub/` altında (APP katmanı — her uygulama sürümüyle tazelenir; spec ekler, yoksa derleme DURUR).
+#: donmuş pakette `_internal/pemf_ai/` altında (APP katmanı — her uygulama sürümüyle tazelenir; spec ekler, yoksa derleme DURUR).
 _MANIFEST_ADI = "ai_models_sha256.json"
 #: Aday manifest yolları → özetler (kök yeri değişirse — ör. testte `__file__` yönlendirilirse — yeniden okunur).
 _manifest_onbellegi: dict[tuple[str, ...], dict[str, str]] = {}
@@ -100,7 +100,7 @@ def _dosya_ozeti(yol: Path) -> str:
 def butunluk_sebebi(path, goreli=None) -> str | None:
     """D3.48: ağırlığın bütünlük kararı — None (geçer) · `kucuk` (asgari boyutun altında: kesik / yarım) · `ozet` (beklenen SHA-256
     tutmuyor) · `dogrulanamadi` (beklenen özet VAR ama dosya / özet okunamadı). Beklenen özet: takipli manifestte `goreli`
-    (`ai_hub/<modül>/<dosya>`), manifestte kaydı YOKSA `<dosya>.sha256` yan dosyası. Hiçbiri yoksa yalnız asgari boyut.
+    (`backend/ai/src/pemf_ai/<modül>/<dosya>`), manifestte kaydı YOKSA `<dosya>.sha256` yan dosyası. Hiçbiri yoksa yalnız asgari boyut.
     ⚠️ GI3 GB-A2: yan dosya eskiden manifestten ÖNCE okunuyordu — ağırlığı değiştirebilen yanına tutarlı bir `.sha256` bırakıp
     takipli manifesti tamamen atlıyordu. Manifestte kaydı olan dosyada yan dosya artık YOK SAYILIR."""
     path = Path(path)
@@ -250,13 +250,24 @@ def download_model_sync(repo_path: str):
     )
 
 
+def modul_yani_yolu(repo_yolu: str) -> str:
+    """Model adını (`ai_hub/<modül>/<dosya>`) o modülün YANINDAKİ dosyanın yoluna çevirir.
+
+    C9: addaki `ai_hub` VERİ ad alanıdır, kod paketi `pemf_ai`dir. Eskiden ikisi aynı ad olduğu için çağıranlar model adını doğrudan paket
+    yolu sayıyordu; ad ayrılınca bu SESSİZCE olmayan bir yere bakardı (hazırlık ucu "model yok" derdi). Çeviri yalnız burada yapılır."""
+    ad_alani, _, kalan = str(repo_yolu).replace("\\", "/").partition("/")
+    if ad_alani != MODEL_AD_ALANI or not kalan:
+        raise ValueError(f"model adı `{MODEL_AD_ALANI}/<modül>/<dosya>` biçiminde olmalı: {repo_yolu!r}")
+    return resource_path(f"{KORUMALI_PAKET}/{kalan}")
+
+
 def yan_dosya_coz(yerel_yol, repo_yolu: str) -> str:
     """Modelin YANINDAKİ dosyayı (scaler / encoder / preprocessor) çöz.
 
     ⚠️ DENETİM 2026-08-28 #09 — ÖLÇÜLEN ARIZA. AI modülleri ANA modeli
     `download_model_sync` ile `/models` mount'undan çözüyor ama yanındaki scaler/encoder
     dosyaları modül dizinine (`_DIR`) SABİT kalıyordu. Docker imajında
-    `docker/Dockerfile.backend.dockerignore` `ai_hub/**/*.pkl|*.onnx|*.pt` desenini eliyor →
+    `docker/Dockerfile.backend.dockerignore` modül yanındaki `*.pkl|*.onnx|*.pt` dosyalarını eliyordu →
     imajda o dosyalar YOK. Ölçüldü (imaj düzeni birebir kurulup koşuldu):
 
         cat_disease      MODEL_PATH var: True   SCALER_PATH var: False  → FileNotFoundError
@@ -272,13 +283,13 @@ def yan_dosya_coz(yerel_yol, repo_yolu: str) -> str:
 
     Args:
         yerel_yol: modül dizinindeki varsayılan yol (str | Path)
-        repo_yolu: `ai_hub/<modül>/<dosya>` biçiminde paket-göreli yol
+        repo_yolu: `ai_hub/<modül>/<dosya>` biçiminde model adı
     Returns:
         Var olan bir yol (bulunamazsa `yerel_yol` — çağıran kendi hatasını üretsin).
     """
     try:
         if os.path.exists(str(yerel_yol)):
-            # D3.48 (B-5.14): modül YANINDAKİ dosya (donmuşta `_internal/ai_hub/…`, <5 MB) da yüklemeden ÖNCE özetle denetlenir —
+            # D3.48 (B-5.14): modül YANINDAKİ dosya (donmuşta `_internal/pemf_ai/…`, <5 MB) da yüklemeden ÖNCE özetle denetlenir —
             # eskiden doğrudan dönüyordu: ×1,10 kurcalanmış doz ölçekleyicisi uyarısız yükleniyordu (plan B-5.14).
             sebep = butunluk_sebebi(Path(yerel_yol), repo_yolu)
             if sebep in ("ozet", "dogrulanamadi"):

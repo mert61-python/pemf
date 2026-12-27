@@ -3,7 +3,7 @@
 """İG-5.57 · :8100 modalite kapısı, kapının çözücüsünün (cv2) OKUYAMADIĞI girdide REDDEDER (A-24) — D67, 2026-10-28.
 
 🔴 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, sonda `_inceleme/IG-5.57`): A-24 / D4.09 `analyze` iç hatasını üç profilde de kapatmıştı; ama
-`ai_service/app.py::_kapi` girdiyi `_read_bgr` (cv2.imdecode) ile çözemezse `except Exception: return None` ile isteği MODELE
+`backend/ai/src/pemf_ai_service/app.py::_kapi` girdiyi `_read_bgr` (cv2.imdecode) ile çözemezse `except Exception: return None` ile isteği MODELE
 geçiriyordu ("uç kendi except'iyle 500 döner" varsayımı). Modeller görüntüyü PIL ile açar (`RenalHistopathClassifier`
 `Image.open(...).convert("RGB")`); cv2 4.11'in okuyamadığı GIF / ICO / PCX / TGA'yı PIL okur → CT kesiti (07a) GIF'e
 çevrilince `/infer/histopath` → **200 "grade4" 0,99995** (gerçek sınıflandırıcı, cpu), kapı hiç çalışmadan ve TEK SATIR günlük
@@ -31,8 +31,8 @@ KOK = kok()
 
 @pytest.fixture(scope="module")
 def app_modulu():
-    capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
-    from ai_service import app as _app
+    capraz.paket_yoksa_atla("onnxruntime", sebep="pemf_ai_service :8100 calisma zamani paketi yok (CI)")
+    from pemf_ai_service import app as _app
 
     return _app
 
@@ -142,7 +142,7 @@ def test_KRITIK_8100_histopath_COZULEMEYEN_CT_modele_GITMEZ(sv, bicim, caplog):
 def test_KRITIK_8100_HER_kapi_cagri_yeri_COZULEMEYEN_girdiyi_REDDEDER(app_modulu, monkeypatch):
     """app.py'deki her `_kapi(data, "<etiket>")` çağrı yerinin etiketi: cv2'nin okuyamadığı girdi → 422."""
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
-    kaynak = (KOK / "ai_service" / "app.py").read_text(encoding="utf-8")
+    kaynak = (KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     etiketler = sorted(set(re.findall(r'_kapi\(data, "([a-z_]+)"\)', kaynak)))
     assert len(etiketler) >= 10, f"kurulum: _kapi çağrı yerleri bulunamadı ({etiketler})"
     veri = _kodla(_gri_kesit(), "PCX")

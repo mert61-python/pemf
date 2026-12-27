@@ -30,7 +30,7 @@ SAT, SUT, A = 4, 6, 19.3
 
 def _izgara(dx=0.0, dz=0.0, satir_araligi=A, bos=(), etiketler=None):
     """Ölçüm çerçevesinde (x, z) → backend P listesi (ODAK adayı biçimi)."""
-    from ai_hub.odak.oneri import olcum_to_backend
+    from pemf_ai.odak.oneri import olcum_to_backend
 
     out = []
     for r in range(SAT):
@@ -52,7 +52,7 @@ def _izgara(dx=0.0, dz=0.0, satir_araligi=A, bos=(), etiketler=None):
 
 
 def test_KRITIK_T8_ayni_yerde_ETIKETLI_kare_ORTUSUR():
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     ref = _izgara(bos=("A1", "A2", "A3", "A4", "A5", "A6"))
     k = oneri.sabit_numune_ortusmesi(
@@ -68,7 +68,7 @@ def test_KRITIK_T8_ayni_yerde_ETIKETLI_kare_ORTUSUR():
 
 def test_KRITIK_T8_SIKISMIS_dogrulanmayan_kare_EN_YAKIN_referansla_ORTUSUR():
     """Ölçülen sıkışma: satır aralığı 14,3 mm, ızgara sıvılı sıralara oturmuş (etiketler kayık) — kuyular YİNE plakanın yerinde."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     ref = _izgara(bos=("A1", "A2", "A3", "A4", "A5", "A6"))
     sikisik = _izgara(satir_araligi=14.3, dz=A / 2)  # 4 sıra 3 sıranın yerine
@@ -79,7 +79,7 @@ def test_KRITIK_T8_SIKISMIS_dogrulanmayan_kare_EN_YAKIN_referansla_ORTUSUR():
 @pytest.mark.parametrize("dx", [12.0, 19.3, -19.3])
 def test_KRITIK_T8_plaka_KAYARSA_dogrulanan_karede_ORTUSMEZ(dx):
     """Bir kuyu aralığı kayma dahil (etiketsiz eşleşme komşu kuyuya kanardı) — doğrulanan karede etiketle yakalanır."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     ref = _izgara()
     k = oneri.sabit_numune_ortusmesi(ref, _izgara(dx=dx), etiketli=True)
@@ -87,7 +87,7 @@ def test_KRITIK_T8_plaka_KAYARSA_dogrulanan_karede_ORTUSMEZ(dx):
 
 
 def test_KRITIK_T8_plaka_KALDIRILINCA_ya_da_UC_kuyudan_AZ_ORTUSMEZ():
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     ref = _izgara()
     assert oneri.sabit_numune_ortusmesi(ref, [], etiketli=False)["ortusuyor"] is False
@@ -104,7 +104,7 @@ def test_KRITIK_T8_plaka_KALDIRILINCA_ya_da_UC_kuyudan_AZ_ORTUSMEZ():
 
 
 def test_T8_esik_ve_en_az_kuyu_SABIT():
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     assert oneri.SABIT_NUMUNE_ESIGI_MM == 10.0 and oneri.SABIT_NUMUNE_KABA_ESIK_MM == 10.0 and oneri.IZGARA_EN_AZ == 3
 
@@ -204,8 +204,8 @@ def test_KRITIK_T8_YENI_seans_YENI_referans_durdurma_TEMIZLER():
 def _sentetik_H(s, cx=115.0, cz=-32.5, satir_olcek=1.0):
     """Sentetik kabinde plakanın GERÇEK ızgara homografisi (plaka mm → düzeltilmiş px); `satir_olcek` < 1 = satırları sıkıştırılmış varsayım."""
     import cv2
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
-    from ai_hub.cv_ortak import sabit_duzlem as sd
     from pemf_testkit import sabit_duzlem_sahne as sh
 
     P = np.array(list(sh.kuyu_merkezleri(cx, cz).values()))
@@ -224,7 +224,8 @@ def test_KRITIK_T8_pipeline_izgara_OLCEK_denetimi_SIKISIK_varsayimi_REDDEDER(sen
     """Ölçülen sıkışma: satır aralığı 19,3 → 14,3 mm (×0,74). Doğru ızgara GEÇER, sıkışık REDDEDİLİR; kalibrasyon yoksa denetim YOK."""
     import types
 
-    from ai_hub.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
+    from pemf_ai.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
+
     from pemf_testkit import sabit_duzlem_sahne as sh
     from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import _sd, _sentetik_kayit
 
@@ -240,7 +241,7 @@ def test_KRITIK_T8_pipeline_izgara_OLCEK_denetimi_SIKISIK_varsayimi_REDDEDER(sen
     )
     assert denetle(_sentetik_H(s, satir_olcek=1.25)) is False
     assert PetriCvPipeline._izgara_olcek_denetimi(sahte, None, 1.0) is None
-    from ai_hub.inference_petri_dish.petri_cv_v2.coord_transform import KesisimGecersiz
+    from pemf_ai.inference_petri_dish.petri_cv_v2.coord_transform import KesisimGecersiz
 
     def _kesisimsiz(*a, **k):
         raise KesisimGecersiz("ışın düzleme paralel")
@@ -252,7 +253,8 @@ def test_KRITIK_T8_pipeline_izgara_OLCEK_denetimi_SIKISIK_varsayimi_REDDEDER(sen
 def test_KRITIK_T8_plate_grid_DENETIMDEN_gecmeyen_varsayimi_SECMEZ_hepsi_gecmezse_IZGARA_KURULMAZ_KA_KP1(sentetik):
     """KA KP1 (istem 112): hiçbir varsayım ölçek denetiminden geçmezse ızgara KURULMAZ (`plate_geometry`, fail-closed) — eskiden
     bugünkü seçim AYNEN dönüyordu (aşırı ışıkta plakanın bir parçasına sığdırılan 24 kuyu)."""
-    from ai_hub.inference_petri_dish.petri_cv_v2.plate_grid import detect_plate_wells
+    from pemf_ai.inference_petri_dish.petri_cv_v2.plate_grid import detect_plate_wells
+
     from pemf_testkit import sabit_duzlem_sahne as sh
     from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import SOL_KONUM, _undistort
 
@@ -277,7 +279,8 @@ def test_KRITIK_T7_seansta_kuyu_araligi_sapmasi_ENGEL_degil_UYARI_hazirlikta_ENG
     """Gerçek pipeline + sentetik kabin: yükseklik değişimi kuyu aralığını saptırır. Bayrak yokken (hazırlık) ENGEL (KA KP6: kodu
     `kuyu_araligi_sapti`); seansta sabit numune referansı varken (sağlayıcı bayrağı açar) UYARI — konumlar hesaplanır, referans örtüşmesi
     denetler. KA KP6 engel eşiği %8 — sentetik kabinde %8'i aşan sapma plaka geometri kapısını da aştığından bayrak ayrımı %3 eşikle."""
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
+
     from pemf_testkit import sabit_duzlem_sahne as sh
 
     monkeypatch.setattr(sd, "KUYU_ARALIGI_ENGEL_TOLERANSI", 0.03)

@@ -88,7 +88,8 @@ def test_KRITIK_kaynaktan_kosarken_paket_ici_klasorler_BACKEND_SERVERda_bulunur(
     # derlemenin okuduğu kaynak = çalışma anının okuduğu kaynak
     girdiler = {h: k for k, h in (*paket_sozlesmesi.ZORUNLU_GIRDILER, *paket_sozlesmesi.URETILEN_GIRDILER)}
     for ad, yer in paket_yollari.KAYNAK_DIZINI.items():
-        assert (KOK / yer).is_dir() and yer == f"backend/server/{ad}"
+        beklenen = "backend/ai/src/pemf_ai" if ad == paket_yollari.KORUMALI_PAKET else f"backend/server/{ad}"
+        assert (KOK / yer).is_dir() and yer == beklenen
         for hedef, kaynak in girdiler.items():
             if hedef == ad or hedef.startswith(ad + "/"):
                 assert kaynak == yer + hedef[len(ad) :], f"{hedef}: derleme {kaynak}, sunucu {yer} okuyor"
@@ -220,10 +221,10 @@ def _tanimli_adlar(dosya: Path) -> set[str] | None:
 
 
 def test_KRITIK_sunucu_modulu_alan_HER_import_COZULUR_yutulanlar_dahil():
-    """`try: from pemf_backend.x import y / except Exception: yedek` (ai_hub) ya da işlev içi import yanlış ad taşırsa hata VERMEZ: yedek kola
+    """`try: from pemf_backend.x import y / except Exception: yedek` (pemf_ai) ya da işlev içi import yanlış ad taşırsa hata VERMEZ: yedek kola
     düşer (ör. ağırlık indirilmez) ya da ancak o düğmeye basılınca patlar. Burada hepsi koşturulmadan çözülür."""
     kotu, say, bellek = [], 0, {}
-    for yol in _izlenen("ai", "ai_hub", "ai_service", "backend/server", "tools"):
+    for yol in _izlenen("backend/ai", "backend/server", "tools"):
         if not yol.endswith(".py"):
             continue
         metin = (KOK / yol).read_text(encoding="utf-8")
@@ -257,7 +258,7 @@ def test_KRITIK_ai_hub_agirligi_YOKSA_indirici_YENI_adiyla_cagrilir(monkeypatch)
     """İndirici bulunamazsa modül sessizce eski yerel yola döner ve analiz "model yok" der."""
     from pemf_backend.ai import model_downloader
 
-    yol = KOK / "ai_hub" / "cat_disease" / "inference_cat_disease.py"
+    yol = KOK / "backend/ai/src/pemf_ai" / "cat_disease" / "inference_cat_disease.py"
     istenen = []
     gercek = os.path.exists
     monkeypatch.setattr(os.path, "exists", lambda p: False if str(p).endswith("XGBoost.pkl") else gercek(p))

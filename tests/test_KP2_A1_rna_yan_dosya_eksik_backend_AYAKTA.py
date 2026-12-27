@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-2 A1 (Y240, KP1-IB.2) · ai_hub/inference_human_kidney_rna/inference_human_kidney_rna.py `_require` · sözleşmeler:
+"""KP-2 A1 (Y240, KP1-IB.2) · backend/ai/src/pemf_ai/inference_human_kidney_rna/inference_human_kidney_rna.py `_require` · sözleşmeler:
 
 - Yan dosya (best_model_meta.json / scaler.pkl / feature_indices.npy / classes.json) eksik → `FileNotFoundError` (dosya adı + yol iletide);
   `SystemExit` DEĞİL. Var olan dosyada `_require` hiçbir şey yükseltmez.
@@ -23,9 +23,8 @@ from urllib.parse import urlencode
 
 import pandas as pd
 import pytest
+from pemf_ai.inference_human_kidney_rna import inference_human_kidney_rna as ihr
 from pemf_backend.common import ceviri
-
-from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as ihr
 
 _YAN = [
     ("META_PATH", "best_model_meta.json"),

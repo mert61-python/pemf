@@ -126,7 +126,8 @@ def _ikiz_alan_kaydet(veri) -> None:
 
 def _ikiz_geometri() -> tuple[dict, str]:
     """Veri kökündeki alan kalibrasyonu → `ikiz_geometri` gövdesi + değişim kimliği (kalibrasyon kimliği ya da durum kodu)."""
-    from ai_hub.odak.alan import KALIBRASYON_DIZINI, KALIBRASYON_DOSYASI, KalibrasyonHatasi, kalibrasyon_oku
+    from pemf_ai.odak.alan import KALIBRASYON_DIZINI, KALIBRASYON_DOSYASI, KalibrasyonHatasi, kalibrasyon_oku
+
     from pemf_backend.common.path_utils import get_app_data_directory
 
     zaman = time.time()
@@ -3700,7 +3701,7 @@ async def auto_preset(payload: AutoPresetPayload):
     try:
         from pathlib import Path
 
-        from ai.hybrid_recommender import get_literature_recommendation
+        from pemf_ai.oneri.hybrid_recommender import get_literature_recommendation
 
         app_data = Path.home() / ".pemf_gui"
         rec = get_literature_recommendation(payload.target_condition, app_data_dir=app_data)
@@ -8775,7 +8776,7 @@ if os.path.exists(sim_path):
 # 2b. DI2 (istem 98 · Y436) DİJİTAL İKİZ — ölçüm arşivi (kimlikli) + öğrencinin çevrimdışı derlemesi '/ikiz' (APP katmanı `ikiz/dist`)
 @app.get("/api/ikiz/arsiv")
 def ikiz_arsivi(request: Request):
-    """`pemf.ikiz.arsiv` gövdesi — ürünle gelen sabit ölçüm arşivi (`ai_hub/odak/veri/ikiz_arsivi.json`; canlı değil). Kimlik ister (muaf
+    """`pemf.ikiz.arsiv` gövdesi — ürünle gelen sabit ölçüm arşivi (`backend/ai/src/pemf_ai/odak/veri/ikiz_arsivi.json`; canlı değil). Kimlik ister (muaf
     DEĞİL); ETag ile koşullu istek 304."""
     govde, etag = _ikiz_veri.arsiv()
     if request.headers.get("if-none-match") == etag:

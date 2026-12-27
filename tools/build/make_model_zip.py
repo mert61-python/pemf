@@ -47,7 +47,7 @@ CEKIRDEK_HARIC = ("ai_hub/inference_cat_organ/",)
 # Profil → paket içeriği. Yollar `assets/models/ai_models` köküne GÖRELİ ve zip içinde
 # `ai_models/<yol>` olarak yer alır (launcher `install_root/ai_models` altına açar;
 # bkz. launcher/core/src/install.rs::models_dir).
-#: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `ai_hub.odak.model.SET_ONEKI`
+#: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `pemf_ai.odak.model.SET_ONEKI`
 #: + `model_koku`); vet ve research paketlerinde düz setin YANINDA (aynı yola aynı bayt — profiller bağımsız kurulabilir).
 ODAK_R1D_KALIBRASYONU = "e6b7e5775c1ce306"
 _ODAK_R1D_SETI = tuple(
@@ -136,7 +136,7 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
         # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
-        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `ai_hub.odak.model`
+        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.odak.model`
         *_ODAK_R1D_SETI,
     ),
     "research": (
@@ -163,7 +163,7 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/inference_human_kidney_ct/yolov8s.pt",
         "ai_hub/feline_reticulocytes/yolov8s.pt",
         # ⚠️ D4.27 (B-9.9): böbrek-RNA gen-katkısı açıklamasının (Integrated Gradients) PT ikizi (~1,2 MB). HİÇBİR pakette
-        # yoktu: app katmanı spec'in ai_hub süzgecinde .pt ALMAZ, `_internal/ai_models` katmanlı pakette HARİÇ → launcher
+        # yoktu: app katmanı spec'in pemf_ai süzgecinde .pt ALMAZ, `_internal/ai_models` katmanlı pakette HARİÇ → launcher
         # kurulumunda `explain=1` RNA analizi "Açıklama üretilemedi" ile düşüyordu (sahadaki 1.9.50'de canlı). RNA ucu
         # `require_research` → yeri araştırma profili (ONNX çıkarımı app katmanında, açıklama araştırmayla). Yayınlanınca
         # bu ağırlığın da makine dışı ilk yedeği olur (restore_assets research.zip'ten geri getirir).
@@ -222,7 +222,7 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
         # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
-        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `ai_hub.odak.model`
+        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.odak.model`
         *_ODAK_R1D_SETI,
     ),
 }

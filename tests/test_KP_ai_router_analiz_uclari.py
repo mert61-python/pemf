@@ -39,7 +39,10 @@ from pemf_backend.api import ai_router as air
 from pemf_backend.common import ceviri
 from starlette.datastructures import UploadFile
 
-from pemf_testkit import capraz
+from pemf_testkit import capraz, kok
+
+#: Model adı `ai_hub/<modül>/<dosya>` → modülün yanındaki dosya (indirici düşünce ürünün baktığı yer).
+_MODUL_KOKU = kok() / "backend" / "ai" / "src" / "pemf_ai"
 
 # ───────────────────────────── aparat ─────────────────────────────
 
@@ -335,7 +338,7 @@ def test_segmentation_cikarim_HATASI_500(istemci, monkeypatch):
 
 def test_thermal_ilk_istekte_GhostNetV2_ongorucu_kurulur_tahmin_yanita_konur(istemci, monkeypatch, _yalitim):
     """Önbellek boş → CatThermalPredictor(model_name='GhostNetV2'); tahmin `prediction` alanında aynen; tmp silinmiş olsa da 200."""
-    from ai_hub.cat_thermal import inference_cat_thermal as ict
+    from pemf_ai.cat_thermal import inference_cat_thermal as ict
 
     kurulan = []
 
@@ -369,7 +372,7 @@ def test_reticulocytes_MIKROSERVIS_kipinde_explain_bayragi_iletilir(istemci, mon
 def test_reticulocytes_kutular_SINIF_basina_sayilir_motorun_kaydettigi_gorsel_doner(istemci, monkeypatch, _yalitim):
     """yolov8s.onnx (task=detect) yüklenir; kutular [0,2,2] → eritrosit 1 / agregat 2; motorun kaydettiği 40×30 görsel yanıt
     boyutunu belirler; XAI hatası analizi düşürmez (xai_error); geçici girdi silinemese de 200."""
-    from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as ifr
+    from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as ifr
 
     istenen = _indirici(monkeypatch)
 
@@ -423,8 +426,8 @@ def test_rna_MIKROSERVIS_kipinde_CSV_devredilir(istemci, monkeypatch):
 
 #: Gerçek `KidneyRnaPredictor`ın açtığı İZLENMEYEN (.gitignore `*.pkl` / `*.onnx`) eserler — temiz checkout / CI'da YOK.
 _RNA_IZLENMEYEN = (
-    "ai_hub/inference_human_kidney_rna/scaler.pkl",
-    "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.onnx",
+    "backend/ai/src/pemf_ai/inference_human_kidney_rna/scaler.pkl",
+    "backend/ai/src/pemf_ai/inference_human_kidney_rna/mlp_medium_kirc.onnx",
 )
 
 
@@ -476,7 +479,7 @@ def test_rna_YAN_DOSYA_eksikse_500_ve_backend_AYAKTA(monkeypatch, tmp_path):
     `FileNotFoundError`. Gerçek ASGI yığını + ardından ACİL DURDUR kanıtı: `test_KP2_A1_rna_yan_dosya_eksik_backend_AYAKTA.py`."""
     import asyncio
 
-    from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as ihr
+    from pemf_ai.inference_human_kidney_rna import inference_human_kidney_rna as ihr
 
     monkeypatch.setattr(ihr, "META_PATH", tmp_path / "kurulum_eksik" / "best_model_meta.json")
     komsu = []
@@ -560,7 +563,7 @@ def test_ckd_MIKROSERVIS_kipinde_explain_bayragiyla_devredilir(istemci, monkeypa
 
 def test_ckd_cikarim_HATASI_eylem_soyleyen_500(istemci, monkeypatch):
     """`predict_one` hata → 500 + `ai.hata.bobrekHastalik` (ham ileti yok)."""
-    import ai_hub.inference_human_kidney_disease as ihd
+    import pemf_ai.inference_human_kidney_disease as ihd
 
     def _patla(f):
         raise RuntimeError("onnx GIZLI")
@@ -665,10 +668,10 @@ def test_ses_RMS_OLCULEMEZSE_kapi_zorlanmaz_analiz_surer_rms_null(istemci, monke
 
 
 def test_ses_indirici_HATASINDA_modul_yani_yola_duser_XAI_alanlari_yanita_konur(istemci, monkeypatch):
-    """İndirici bütünlük DIŞI hata → model yolu project_root/ai_hub/inference_cat_sound/EfficientNet_Lite0.onnx (onnx, cpu);
+    """İndirici bütünlük DIŞI hata → model yolu modülün yanı: pemf_ai/inference_cat_sound/EfficientNet_Lite0.onnx (onnx, cpu);
     explain=true ve ısı haritası üretildi → xai_image_base64 + xai_method yanıtta."""
-    import ai_hub.inference_cat_sound as ics_paket
-    from ai_hub.inference_cat_sound import inference_cat_sound as ics
+    import pemf_ai.inference_cat_sound as ics_paket
+    from pemf_ai.inference_cat_sound import inference_cat_sound as ics
 
     _sahte_ffmpeg(monkeypatch)
     istenen = _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
@@ -689,9 +692,7 @@ def test_ses_indirici_HATASINDA_modul_yani_yola_duser_XAI_alanlari_yanita_konur(
     assert r.status_code == 200, r.text[:300]
     j = r.json()
     assert istenen == ["ai_hub/inference_cat_sound/EfficientNet_Lite0.onnx"]
-    assert kurulan == [
-        (os.path.join(air.project_root, "ai_hub", "inference_cat_sound", "EfficientNet_Lite0.onnx"), "onnx", "cpu")
-    ]
+    assert kurulan == [(str(_MODUL_KOKU / "inference_cat_sound" / "EfficientNet_Lite0.onnx"), "onnx", "cpu")]
     assert j["xai_image_base64"] == "QUJD" and j["xai_method"] == "eigencam"
 
 
@@ -731,10 +732,10 @@ class _CTDedektor:
 
 
 def test_ct_indirici_HATASINDA_modul_yani_yola_duser_XAI_haritasi_doner(istemci, monkeypatch, _yalitim):
-    """İndirici RuntimeError → KidneyCTDetector(model_path=<kök>/ai_hub/inference_human_kidney_ct/yolov8s.onnx, onnx, cpu);
+    """İndirici RuntimeError → KidneyCTDetector(model_path=<pemf_ai>/inference_human_kidney_ct/yolov8s.onnx, onnx, cpu);
     explain=true → xai alanları; overlay boyutu yanıt boyutu; geçici dosya silinmiş olsa da 200."""
-    import ai_hub.inference_human_kidney_ct as ct_paket
-    from ai_hub.inference_human_kidney_ct import inference_human_kidney_ct as ikt
+    import pemf_ai.inference_human_kidney_ct as ct_paket
+    from pemf_ai.inference_human_kidney_ct import inference_human_kidney_ct as ikt
 
     _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
     kurulan = []
@@ -749,9 +750,7 @@ def test_ct_indirici_HATASINDA_modul_yani_yola_duser_XAI_haritasi_doner(istemci,
     r = istemci.post("/api/ai/vision/kidney_ct", data={"image_base64": _b64(_jpg()), "explain": "true"})
     assert r.status_code == 200, r.text[:300]
     j = r.json()
-    assert kurulan == [
-        (os.path.join(air.project_root, "ai_hub", "inference_human_kidney_ct", "yolov8s.onnx"), "onnx", "cpu")
-    ]
+    assert kurulan == [(str(_MODUL_KOKU / "inference_human_kidney_ct" / "yolov8s.onnx"), "onnx", "cpu")]
     assert j["n_detections"] == 1 and j["class_counts"] == {"Kidney Stone": 1}
     assert (j["image_w"], j["image_h"]) == (30, 20)
     assert j["xai_image_base64"] == "WFla" and j["xai_method"] == "hirescam"
@@ -760,7 +759,7 @@ def test_ct_indirici_HATASINDA_modul_yani_yola_duser_XAI_haritasi_doner(istemci,
 
 def test_ct_XAI_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
     """explain=true, ısı haritası hata → 200 + xai_error (aciklamaUretilemedi), tespit alanları dolu."""
-    from ai_hub.inference_human_kidney_ct import inference_human_kidney_ct as ikt
+    from pemf_ai.inference_human_kidney_ct import inference_human_kidney_ct as ikt
 
     air._models["kidney_ct"] = _CTDedektor(silinsin=False)
 
@@ -809,7 +808,7 @@ def test_histopath_indirici_HATASINDA_modul_yani_yola_duser_gecici_dosya_silinmi
 ):
     """İndirici RuntimeError → RenalHistopathClassifier(model_path=<kök>/…/v22_kmc_classictrio_kmc.onnx, onnx, cpu); top_k=5 ile
     tahmin; sonuç alanları aynen."""
-    import ai_hub.inference_renal_histopath_kmc as rh_paket
+    import pemf_ai.inference_renal_histopath_kmc as rh_paket
 
     _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
     kurulan, cagri = [], []
@@ -831,7 +830,7 @@ def test_histopath_indirici_HATASINDA_modul_yani_yola_duser_gecici_dosya_silinmi
     monkeypatch.setattr(rh_paket, "RenalHistopathClassifier", _Sinif)
     r = istemci.post("/api/ai/vision/histopath", data={"image_base64": _b64(_jpg())})
     assert r.status_code == 200, r.text[:300]
-    hedef = os.path.join(air.project_root, "ai_hub", "inference_renal_histopath_kmc", "v22_kmc_classictrio_kmc.onnx")
+    hedef = str(_MODUL_KOKU / "inference_renal_histopath_kmc" / "v22_kmc_classictrio_kmc.onnx")
     assert kurulan == [(hedef, "onnx", "cpu")] and cagri == [5]
     assert r.json()["top_1_class"] == "grade2" and r.json()["probabilities"] == {"grade2": 0.6}
     assert _gecici_kalan(_yalitim) == []
@@ -859,7 +858,7 @@ def test_scratch_gomulu_analiz_KAYIPSIZ_PNG_ile_yapilir_gecici_dosya_silinmis_ol
     istemci, monkeypatch, _yalitim
 ):
     """Gömülü yol: analiz .png geçici dosyayla, yön / piksel ölçeği aynen geçer; sonuç alanları yanıta eklenir."""
-    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as ipd
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as ipd
 
     cagri = []
 
@@ -883,7 +882,7 @@ def test_scratch_gomulu_analiz_KAYIPSIZ_PNG_ile_yapilir_gecici_dosya_silinmis_ol
 
 def test_kedi_organ_ilk_istekte_CPU_ongorucu_kurulur_organlar_sirali_doner(istemci, monkeypatch, _yalitim):
     """CatOrganPredictor(device='cpu') kurulur; organlar kimliğe göre sıralı; geçici dosya silinmiş olsa da 200."""
-    from ai_hub.inference_cat_organ import catorgan_predictor as cp
+    from pemf_ai.inference_cat_organ import catorgan_predictor as cp
 
     kurulan = []
 
@@ -966,7 +965,7 @@ def test_fantom_TESPIT_YOK_yanit_doner_ve_canli_E_baglamina_DOKUNMAZ(istemci, mo
 
 def test_fantom_yukleyici_MODEL_INDIRMEZ_yalniz_yapilandirma_ve_sinif(monkeypatch):
     """Y369: fantom tespiti klasik CV (ağırlıksız) → yükleyici model İNDİRMEZ, hattı ısıtmaz; {cfg, cls} döner."""
-    from ai_hub.inference_em_fantom import phantom_cv_v3 as pc3
+    from pemf_ai.inference_em_fantom import phantom_cv_v3 as pc3
 
     istenen = _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
     kurulan = []
@@ -993,13 +992,13 @@ def _petri_modullerini_birak():
     for ad in [
         a
         for a in sys.modules
-        if a not in onceki and a.startswith(("ai_hub.inference_em_petri", "ai_hub.inference_petri_dish"))
+        if a not in onceki and a.startswith(("pemf_ai.inference_em_petri", "pemf_ai.inference_petri_dish"))
     ]:
         del sys.modules[ad]
 
 
 def _petri_hatti(monkeypatch, isit_hatasi=None):
-    from ai_hub.inference_petri_dish import petri_cv_v2 as pv2
+    from pemf_ai.inference_petri_dish import petri_cv_v2 as pv2
 
     kurulan = []
 
@@ -1023,12 +1022,12 @@ def _petri_hatti(monkeypatch, isit_hatasi=None):
 
 
 def test_petri_yukleyici_indirici_HATASINDA_modul_yani_YOLO_isitma_hatasi_yuklemeyi_DUSURMEZ(monkeypatch):
-    """İndirici RuntimeError → yolo_path = <kök>/ai_hub/inference_petri_dish/yolo11m-seg.onnx (cpu); ısıtma karesi hata verse de
+    """İndirici RuntimeError → yolo_path = <pemf_ai>/inference_petri_dish/yolo11m-seg.onnx (cpu); ısıtma karesi hata verse de
     sözlük {cfg, cls, yolo, yolo_path} döner (Y369: EM doz öngörücüsü YOK)."""
     _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
     kurulan, hat = _petri_hatti(monkeypatch, isit_hatasi=RuntimeError("ısıtma"))
     d = air._yukle_em_petri_cv()
-    yol = os.path.join(air.project_root, "ai_hub", "inference_petri_dish", "yolo11m-seg.onnx")
+    yol = str(_MODUL_KOKU / "inference_petri_dish" / "yolo11m-seg.onnx")
     assert kurulan == [("CFG", yol, "cpu")]
     assert d == {"cfg": "CFG", "cls": hat, "yolo": "YOLO", "yolo_path": yol}
 

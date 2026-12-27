@@ -36,7 +36,7 @@ class _SahteEM:
 
 @pytest.fixture(scope="module")
 def fantom():
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     pl = PhantomCvPipeline(load_cabin_config(None), manual_fallback=False)
     pl._predictor = _SahteEM()

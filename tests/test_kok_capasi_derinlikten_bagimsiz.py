@@ -113,7 +113,7 @@ def kok_capasi_satirlari(kaynak: str) -> list[int]:
         ⚠️ BU KAPININ KOR NOKTASIYDI (2026-09-18'de ölçüldü). Kapı yalnız `pathlib` biçimini
         (`parents[N]`, `.parent.parent`) arıyordu. `api/ai_router.py` kökü
         `os.path.dirname(current_dir)` ile buluyordu ve F4 taşımasında SESSİZCE `backend/server/src/pemf_backend`i
-        gösterdi: `ai_hub/` depo kökünde olduğu için FGS bantları yüklenemedi, fonksiyon hata
+        gösterdi: `pemf_ai/` depo kökünde olduğu için FGS bantları yüklenemedi, fonksiyon hata
         ATMADAN boş dict döndü ve panel kayboldu. Aynı hata iki dosyada daha vardı.
         """
         if not (isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute) and d.func.attr == "dirname"):
@@ -230,7 +230,7 @@ def test_KRITIK_DONMUS_EXEDE_YUKARI_YURUMEZ(monkeypatch, tmp_path):
 
     NE OLDU: `kaynak_kokunu_bul` donmuş EXE'de de işaret arıyordu. Paketin içinde `VERSION`
     VAR ama `pyproject.toml`/`versions.json` YOK → yürüyüş paketi geçip **depo köküne** çıktı.
-    Çağıran (`api/ai_router.py`) o kökü `sys.path`e ekliyor ve depo kökünde `ai_hub/`
+    Çağıran (`api/ai_router.py`) o kökü `sys.path`e ekliyor ve depo kökünde `pemf_ai/`
     **düz kaynak** olarak durduğu için paketlenmiş `.pyd`/`.pyenc` GÖLGELENDİ.
 
     Sonuç: kod koruması SESSİZCE etkisiz. Beş build kapısı YEŞİL kaldı (PYZ temiz, sevk
@@ -251,7 +251,7 @@ def test_KRITIK_DONMUS_EXEDE_YUKARI_YURUMEZ(monkeypatch, tmp_path):
     bulunan = kaynak_kokunu_bul(str(sahte_paket / "api" / "ai_router.py"))
     assert bulunan == sahte_paket, (
         f"donmuş EXE'de kök {bulunan} bulundu — paketin DIŞINA çıkıldı. Bu, depo kökündeki "
-        "düz `ai_hub/` kaynağının paketlenmiş .pyd'yi gölgelemesine ve kod korumasının "
+        "düz `pemf_ai/` kaynağının paketlenmiş .pyd'yi gölgelemesine ve kod korumasının "
         "SESSİZCE etkisiz kalmasına yol açar."
     )
     assert bulunan != tmp_path, "yürüyüş sahte depo köküne ulaştı — donmuş dal devre dışı"

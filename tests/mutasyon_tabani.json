@@ -126,7 +126,7 @@
    "baslik": "AI PRO DURDURMA",
    "dil": "py",
    "dosyalar": [
-    "ai_hub/cv_ortak/pemf_kapisi.py"
+    "backend/ai/src/pemf_ai/cv_ortak/pemf_kapisi.py"
    ],
    "skor": 100.0,
    "gecmis": [

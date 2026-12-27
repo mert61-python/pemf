@@ -4,7 +4,7 @@
 
 SAHİP BİLDİRİMİ (2026-08-06): Böbrek Patoloji modülüne CT kesiti yüklendi → "Grade 4 · güven %100".
 Sınıflandırıcı softmax'ı, girdi eğitim dağılımının dışında olsa bile 1'e toplar; model YANILDIĞINI
-bilmez. Bu testler gerçek test görüntüleriyle (ai_hub/PEMF_AI_Test_Girdileri) korumayı kilitler.
+bilmez. Bu testler gerçek test görüntüleriyle (backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri) korumayı kilitler.
 """
 
 import cv2
@@ -13,7 +13,7 @@ from pemf_backend.ai import image_domain as dom
 
 from pemf_testkit import capraz, kok
 
-GIRDI = kok() / "ai_hub" / "PEMF_AI_Test_Girdileri"
+GIRDI = kok() / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 
 CT = GIRDI / "07a_BobrekCT_tas.jpg"
 CT_KIST = GIRDI / "07b_BobrekCT_kist.jpg"
@@ -30,7 +30,7 @@ def _test_girdileri():
     """D4.09 (B-10.205 ile aynı sınıf): girdiler İZLENMEZ (kardeş kaynak) — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de
     DÜŞ. Eskiden modül düzeyi düz `skipif` idi: gömülü modalite kapısının bütün testleri yayın makinesinin zorunlu
     kipinde de sessizce atlanıyordu."""
-    capraz.atla_yoksa("ai_hub/PEMF_AI_Test_Girdileri/07a_BobrekCT_tas.jpg")
+    capraz.atla_yoksa("backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/07a_BobrekCT_tas.jpg")
 
 
 def oku(p):
@@ -134,7 +134,7 @@ def test_dogru_goruntu_gecer(yol, etiket):
 def test_modalite_denetimi_FANTOMU_petriden_AYIRAMAZ():
     """DÜRÜSTLÜK TESTİ (sınırı belgeler): fantom fotoğrafı `em_petri` modalite denetiminden
     GEÇER — ikisi de `color`. Bu boşluğu kapatan şey geometri katmanıdır
-    (ai_hub/inference_petri_dish/plausibility.py, bkz. tests/test_petri_plausibility.py).
+    (backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py, bkz. tests/test_petri_plausibility.py).
     Modalite denetimi bir gün "yakalıyor" sanılıp geometri katmanı sökülmesin."""
     dom.check(oku(FANTOM), "em_petri")  # fırlatmıyor — KASITLI, tek katman yetmez
     assert dom.analyze(oku(FANTOM))[0] == dom.COLOR
@@ -150,7 +150,7 @@ def test_em_petri_GRAYSCALE_i_kabul_eder_CT_yi_GEOMETRI_tutar():
     assert dom.analyze(oku(CT))[0] == dom.GRAYSCALE
     assert dom.GRAYSCALE in dom.EXPECTED["em_petri"]
     dom.check(oku(CT), "em_petri")  # fırlatmıyor — geometri katmanı ŞART
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     assert pl.is_plausible({"measurable": True, "votes": 2, "area_ok": False}) is False
 

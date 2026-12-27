@@ -29,15 +29,14 @@ def _K():
 
 @pytest.fixture(scope="module")
 def A():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     return AlanModeli(_K())
 
 
 def test_YAPISAL_E_tablosu_AI_MODEL_KATMANINDA_izgara_B_ile_AYNI_manifestte():
+    from pemf_ai.odak.alan import E_TABLOSU, VERI_DIZINI, alan_tablosu, e_tablosu, model_katmani_yolu
     from pemf_backend.ai import model_downloader as md
-
-    from ai_hub.odak.alan import E_TABLOSU, VERI_DIZINI, alan_tablosu, e_tablosu, model_katmani_yolu
 
     yol = model_katmani_yolu(E_TABLOSU)
     assert not os.path.exists(os.path.join(VERI_DIZINI, E_TABLOSU)), "E tablosu depodaki veri dizininde (Y282)"
@@ -71,7 +70,7 @@ def test_KRITIK_E_FARADAY_akim_TUREVI_ve_omega_CST(A):
 
 def test_KRITIK_E_kalibrasyon_KAZANCIYLA_olceklenir(A):
     """E ölçeği B kalibrasyonundan (aynı bobin akımı): kazanç 2× → E 2×."""
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     K2 = _K()
     K2["kazanc"] = [2.0 * float(v) for v in K2["kazanc"]]
@@ -82,7 +81,7 @@ def test_KRITIK_E_kalibrasyon_KAZANCIYLA_olceklenir(A):
 
 
 def test_KRITIK_PLAN_hedef_ve_cevre_E_ODAK_fizik_denetimiyle_AYNI(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     T = [20.0, -155.0, 10.0]
     fan = {"merkez_P": [0.0, -150.0, 0.0], "theta": 0.4}
@@ -97,7 +96,7 @@ def test_KRITIK_PLAN_hedef_ve_cevre_E_ODAK_fizik_denetimiyle_AYNI(A):
 
 
 def test_KARSIT_E_tablosu_YOKSA_plan_SURULUR_E_None(monkeypatch):
-    from ai_hub.odak import alan, oneri
+    from pemf_ai.odak import alan, oneri
 
     gercek = alan.model_katmani_yolu
 

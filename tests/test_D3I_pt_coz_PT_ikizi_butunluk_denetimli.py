@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D3I-E.1 (D3.48 · Y18) — `pt_coz` PT İKİZLERİNİ (XAI) ve CPN yara-kapanma modelini BÜTÜNLÜK SÜZGECİNDEN geçirir.
 
-ÖLÇÜLEN KUSUR: `ai_hub/xai_utils/pt_yolu.pt_coz`, `PEMF_AI_MODELS_DIR` altında aday VARSA özetlemeden döndürüyordu. Launcher bu değişkeni
+ÖLÇÜLEN KUSUR: `pemf_ai/xai_utils/pt_yolu.pt_coz`, `PEMF_AI_MODELS_DIR` altında aday VARSA özetlemeden döndürüyordu. Launcher bu değişkeni
 HER ZAMAN verir (`install::backend_env_with` → `<kurulum kökü>\\ai_models`, kurulum kökü `%LOCALAPPDATA%\\PEMF Vet Client`) → sahada
 XAI PT ikizleri (kidney_ct / histopath / cat_thermal / cat_sound / feline) ve dilek_hoca CPN (`/api/ai/vision/scratch`; açılış ısıtması
 `PEMF_SCRATCH_WARMUP` varsayılan 1; yükleme `weights_only=False`) manifestle TUTMAYAN (başka sürüm / kurcalanmış) dosyayı SESSİZCE yüklüyordu.
@@ -10,7 +10,7 @@ D3.48'in "başka sürüm yüklenmez, başka köke düşülmez, 503 + açık uyar
 
 SÖZLEŞME: çözücü (`pemf_backend.ai.model_downloader`) VARKEN `pt_coz` onu kullanır — `PEMF_AI_MODELS_DIR` 1. köktür ve aday aynı süzgeçten geçer:
 özet tutmazsa `ModelButunlukHatasi` (ana model yolu → `_ai_fail` 503 + `ai.hata.modelButunluk`; XAI ikincil → açıklama üretilmez, analiz
-sürer), kesik kopyada sonraki kök. Çözücü YOKSA (ai_service imajı — sahada yok) eski davranış: yalnız mount.
+sürer), kesik kopyada sonraki kök. Çözücü YOKSA (pemf_ai_service imajı — sahada yok) eski davranış: yalnız mount.
 Uçtan uca kollar GERÇEK ağırlıkla (PEMF_AI_MODELS_DIR ya da ürün kökleri; yoksa atlanır, PEMF_GOLDEN_REQUIRED=1'de düşer): kidney_ct'nin PT ikizi yerine BAŞKA
 modelin (feline yolov8s.pt) yüklenebilir ağırlığı — HEAD açıklamayı yanlış sürümle SESSİZCE üretiyordu.
 """
@@ -67,7 +67,7 @@ def _yaz(kok: Path, rel: str, veri: bytes) -> Path:
 @pytest.mark.parametrize("rel", [TERMAL, CPN], ids=["xai_ikizi_termal", "cpn_yara_kapanma"])
 def test_KRITIK_D3I_E1_manifestle_TUTMAYAN_aday_YUKLENMEZ_baska_koke_DUSULMEZ(kok, rel):
     """MUTASYON: aday özetlenmeden döner (= HEAD) → KIRMIZI."""
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     k, md = kok
     _yaz(k, rel, b"\x80\x02" + b"K" * 300_000)  # asgari boyut ÜSTÜ, manifest özeti TUTMAZ (başka sürüm / kurcalanmış)
@@ -78,7 +78,7 @@ def test_KRITIK_D3I_E1_manifestle_TUTMAYAN_aday_YUKLENMEZ_baska_koke_DUSULMEZ(ko
 
 def test_KARSIT_D3I_E1_KESIK_aday_dondurulmez_sonraki_koke_bakilir(kok):
     """Kesik (asgari boyut altı) kopya D3.48'deki gibi yarım kurulum sayılır: döndürülmez; başka kökte yoksa açık FileNotFoundError."""
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     k, _ = kok
     _yaz(k, TERMAL, b"\x80\x02kesik")
@@ -88,7 +88,7 @@ def test_KARSIT_D3I_E1_KESIK_aday_dondurulmez_sonraki_koke_bakilir(kok):
 
 def test_KARSIT_D3I_E1_DOGRULANAN_aday_dondurulur(kok):
     """Bütünlüğü doğrulanan aday (`.sha256` yan dosyası) aynen döner — süzgeç her şeyi reddederek geçemez."""
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     k, _ = kok
     rel = "ai_hub/d3i_e1_deneme/ikiz.pt"
@@ -98,9 +98,9 @@ def test_KARSIT_D3I_E1_DOGRULANAN_aday_dondurulur(kok):
 
 
 def test_KARSIT_D3I_E1_cozucusuz_IMAJ_profili_yalniz_mount(kok, monkeypatch):
-    """ai_service imajı (`pemf_backend.ai.model_downloader` YOK — sahada kullanılmaz): eski davranış, mount'taki aday döner.
+    """pemf_ai_service imajı (`pemf_backend.ai.model_downloader` YOK — sahada kullanılmaz): eski davranış, mount'taki aday döner.
     MUTASYON: imaj kolu kaldırılır → KIRMIZI (GPU servisinde XAI ölür)."""
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     k, _ = kok
     p = _yaz(k, TERMAL, b"\x80\x02" + b"K" * 300_000)
@@ -116,7 +116,7 @@ sys.path.insert(0, {testkit!r})
 from pemf_testkit import alt_surec_ag_bekcisi as _ag
 sys.path.remove({testkit!r})
 import io, json, os
-sys.path[:0] = [{kok!r}, {backend!r}]
+sys.path[:0] = [{backend!r}, {ai!r}]
 import numpy as np
 from PIL import Image
 from fastapi.testclient import TestClient
@@ -194,7 +194,8 @@ def uctan_uca(tmp_path_factory):
     )
     yol = tmp / "cocuk.py"
     yol.write_text(
-        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND.parent)), encoding="utf-8"
+        _COCUK.format(testkit=str(TESTKIT_YOLU), ai=str(KOK / "backend" / "ai" / "src"), backend=str(BACKEND.parent)),
+        encoding="utf-8",
     )
     p = kostur([str(yol)], cwd=tmp, env=env, sure=900)
     satir = [x for x in p.stdout.splitlines() if x.startswith("SONUC ")]

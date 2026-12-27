@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""MT1 (istem 67 · Y326) D3 — `ai_hub/cv_ortak/pemf_kapisi` (hoca modeli sonucunun bobine gidip gitmeyeceği, FAIL-CLOSED) mutasyon
+"""MT1 (istem 67 · Y326) D3 — `backend/ai/src/pemf_ai/cv_ortak/pemf_kapisi` (hoca modeli sonucunun bobine gidip gitmeyeceği, FAIL-CLOSED) mutasyon
 testinde HAYATTA KALAN gerçek test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 
 🔴 ÖLÇÜLEN (28-11):
@@ -16,8 +16,7 @@ Eşdeğer `esdeger.json`'da: `*` → `/` (çağıranlar `sonuc`u konumsal, kalan
 from __future__ import annotations
 
 import pytest
-
-from ai_hub.cv_ortak import pemf_kapisi as pk
+from pemf_ai.cv_ortak import pemf_kapisi as pk
 
 
 @pytest.mark.parametrize("kod", ["layout_mismatch", "ring_partial", "control_cancer_missed"])

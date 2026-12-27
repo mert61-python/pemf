@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """TÜRKÇE ONDALIK VİRGÜL → DOZ — saha bulgusu 2026-08-30 (sayısal locale denetimi).
 
-⚠️ HASTA GÜVENLİĞİ. `ai/hybrid_recommender` hasta kilosunu/yaşını `float(x)` ile çözüyordu.
+⚠️ HASTA GÜVENLİĞİ. `backend/ai/src/pemf_ai/oneri/hybrid_recommender` hasta kilosunu/yaşını `float(x)` ile çözüyordu.
 Python `float("3,5")` → ValueError → kod SESSİZCE varsayılana düşüyordu (kilo 15 kg, yaş 5):
 
     3.5 kg (nokta)  → float ok → "small"  kategori → doğru doz süresi
@@ -56,7 +56,7 @@ def test_bool_sayi_SAYILMAZ():
 
 def test_KRITIK_virgullu_kilo_DOGRU_kategori():
     """⚠️ Bug'ın kalbi: 3,5 kg 'small' olmalı, 'medium' DEĞİL (yanlış doz)."""
-    from ai.hybrid_recommender import PatientProfileAdaptor
+    from pemf_ai.oneri.hybrid_recommender import PatientProfileAdaptor
 
     a = PatientProfileAdaptor.__new__(PatientProfileAdaptor)
     assert a.categorize_weight(sayiya_cevir("3,5", 15.0)) == "small", (
@@ -72,7 +72,7 @@ def test_KRITIK_hybrid_recommender_sayiya_cevir_KULLANIYOR():
 
     Ham `float(weight)` / `float(age)` kilo/yaş için KALMAMALI."""
 
-    src = (kok() / "ai" / "hybrid_recommender.py").read_text(encoding="utf-8")
+    src = (kok() / "backend/ai/src/pemf_ai/oneri" / "hybrid_recommender.py").read_text(encoding="utf-8")
     assert "sayiya_cevir(patient_info.get('weight'" in src, "kilo parse'ı sayiya_cevir kullanmıyor"
     assert "sayiya_cevir(patient_info.get('age'" in src, "yaş parse'ı sayiya_cevir kullanmıyor"
     # Eski ham float(weight) / float(age) coerce kalmamalı

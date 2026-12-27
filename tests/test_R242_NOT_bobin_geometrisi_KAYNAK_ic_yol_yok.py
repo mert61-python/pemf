@@ -15,7 +15,7 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-DOSYA = KOK / "ai_hub" / "odak" / "veri" / "bobin_geometrisi.json"
+DOSYA = KOK / "backend/ai/src/pemf_ai" / "odak" / "veri" / "bobin_geometrisi.json"
 _YOL = re.compile(r"DENETIM|[\\/][\w.-]+\.(?:md|json|py|csv)\b", re.I)
 
 

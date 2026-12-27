@@ -38,15 +38,15 @@ import pytest
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
-# Üç giriş noktası: her biri yasağı ultralytics'i çeken ilk importtan ÖNCE kendisi kurar (ai_hub'ı doğrudan import eden yollar için üçüncü kilit).
-# Çıpa: AI zincirini çeken GERÇEK import düğümü (modül adı) — ai_hub'ın kendisi çıpa taşımaz (dosyanın geri kalanı alt modül importu değil).
+# Üç giriş noktası: her biri yasağı ultralytics'i çeken ilk importtan ÖNCE kendisi kurar (pemf_ai'yi doğrudan import eden yollar için üçüncü kilit).
+# Çıpa: AI zincirini çeken GERÇEK import düğümü (modül adı) — pemf_ai'nin kendisi çıpa taşımaz (dosyanın geri kalanı alt modül importu değil).
 _GIRISLER = {
     "backend": (
         _KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py",
         "pemf_backend.headless_core",
     ),
-    "ai_service": (_KOK / "ai_service" / "app.py", "onnxruntime"),
-    "ai_hub": (_KOK / "ai_hub" / "__init__.py", None),
+    "pemf_ai_service": (_KOK / "backend/ai/src/pemf_ai_service" / "app.py", "onnxruntime"),
+    "pemf_ai": (_KOK / "backend/ai/src/pemf_ai" / "__init__.py", None),
 }
 _SPEC = _KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
@@ -75,13 +75,13 @@ def test_KRITIK_yasak_ultralytics_AUTOINSTALLi_kapatir():
 _COCUK_AUTOINSTALL = r'''
 import json, os, sys
 KOK, GIRIS, CIKTI = sys.argv[1], sys.argv[2], sys.argv[3]
-sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), KOK, os.path.join(KOK, "ai_service")]
+sys.path[:0] = [os.path.join(KOK, "backend", "server", "src"), os.path.join(KOK, "backend", "ai", "src")]
 if GIRIS == "backend":
     import pemf_backend.backend_service as backend_service  # noqa: F401  GERÇEK giriş noktası (modül düzeyindeki kilit burada koşar)
-elif GIRIS == "ai_service":
-    import app  # noqa: F401
-elif GIRIS == "ai_hub":
-    import ai_hub  # noqa: F401
+elif GIRIS == "pemf_ai_service":
+    import pemf_ai_service.app  # noqa: F401
+elif GIRIS == "pemf_ai":
+    import pemf_ai  # noqa: F401
 import ultralytics.utils as U
 json.dump({"autoinstall": U.AUTOINSTALL, "env": os.environ.get("YOLO_AUTOINSTALL")}, open(CIKTI, "w"))
 '''
@@ -145,11 +145,11 @@ def test_yasak_olcumu_karsit_kanit_giris_noktasiz_AUTOINSTALL_ACIK(tmp_path):
 
 
 def test_ai_hub_import_edilince_yasak_kendiliginden_kurulur():
-    """ai_hub'ı doğrudan import eden yollar (test/CLI/scratch) da korunmalı."""
+    """pemf_ai'yi doğrudan import eden yollar (test/CLI/scratch) da korunmalı."""
     os.environ.pop("YOLO_AUTOINSTALL", None)
-    modul = importlib.import_module("ai_hub")
+    modul = importlib.import_module("pemf_ai")
     importlib.reload(modul)
-    assert os.environ.get("YOLO_AUTOINSTALL", "").lower() == "false", "ai_hub import edildiğinde pip yasağı kurulmadı"
+    assert os.environ.get("YOLO_AUTOINSTALL", "").lower() == "false", "pemf_ai import edildiğinde pip yasağı kurulmadı"
 
 
 def _ust_duzey_deyimler(govde):
@@ -430,9 +430,8 @@ _PIP_TARAMA_KOKLERI = (
     "backend/server/src/pemf_backend/network",
     "backend/server/src/pemf_backend/modules",
     "backend/server/src/pemf_backend/common",
-    "ai_hub",
-    "ai_service",
-    "ai",
+    "backend/ai/src/pemf_ai",
+    "backend/ai/src/pemf_ai_service",
 )
 _PIP_TARAMA_UST_DUZEY = (
     "backend/server/src/pemf_backend"  # backend_service.py, headless_core.py, event_bus.py (özyinelemesiz)

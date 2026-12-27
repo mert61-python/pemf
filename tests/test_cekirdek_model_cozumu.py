@@ -122,7 +122,9 @@ def test_predictor_download_model_sync_YOLUNU_kullanir():
     """catorgan_predictor gerçekten `download_model_sync` üzerinden çözmeli.
     Doğrudan `models_dir` sabitine dönerse bundle'a düşüş devre dışı kalır ve
     yukarıdaki testler gerçeği ölçmez hâle gelir."""
-    src = (kok() / "ai_hub" / "inference_cat_organ" / "catorgan_predictor.py").read_text(encoding="utf-8")
+    src = (kok() / "backend/ai/src/pemf_ai" / "inference_cat_organ" / "catorgan_predictor.py").read_text(
+        encoding="utf-8"
+    )
     assert "download_model_sync(f\"ai_hub/inference_cat_organ/models/{fname}\")" in src, (
         "cat_organ model çözümü download_model_sync yolundan çıkmış → çekirdek bundle'a düşmez"
     )

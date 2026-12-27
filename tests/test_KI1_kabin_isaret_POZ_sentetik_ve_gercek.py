@@ -18,9 +18,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
+from pemf_ai.cv_ortak import kabin_isaret as ki
+from pemf_ai.cv_ortak import sabit_duzlem as sd
 
-from ai_hub.cv_ortak import kabin_isaret as ki
-from ai_hub.cv_ortak import sabit_duzlem as sd
 from pemf_testkit import sabit_duzlem_sahne as sh
 
 VERI = Path(__file__).resolve().parent / "veri" / "kabin_isaret"
@@ -184,7 +184,7 @@ def test_kalite_neden_kodlari(sahne):
 # ═══ GERÇEK KARELER (KO2 tezgâhı) ════════════════════════════════════════════════════════════════════════════════════════════════
 @pytest.fixture(scope="module")
 def gercek():
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
 
     intr = olcekli_intrinsics(CameraIntrinsics.from_npz(str(sh.NPZ)), 1280, 720)
     K = sd._yeni_K(intr.K, intr.D, (1280, 720))

@@ -22,7 +22,7 @@ yanlışlıkla bloklamak da bir başarısızlıktır.
 SINIRI (dürüstlük): modalite denetimi AYNI modalitedeki iki modülü ayıramaz — petri kuyusu ile
 fantom fotoğrafı ikisi de `color`'dır (ölçüldü: petri achromatic=0.391, fantom 0.179). Onun için
 modül-özel geometri denetimi gerekir → 2026-08-06'da eklendi:
-`ai_hub/inference_petri_dish/plausibility.py` (petri yönü; fantom yönü zaten kapalıydı).
+`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py` (petri yönü; fantom yönü zaten kapalıydı).
 İKİ KATMAN BİRBİRİNİN YERİNE GEÇMEZ: CT kesitini modalite tutar, fantom fotoğrafını geometri.
 
 KAPATMA: `PEMF_AI_DOMAIN_GUARD=0` → denetim tamamen devre dışı (araştırma kaçış kapağı).
@@ -688,6 +688,6 @@ termal_tablosunu_isit()
 def denetlenir_mi(label: str) -> bool:
     """`check` bu etiket için bir kural UYGULAR mı (kapı açık + termal / scratch makullik kapısı ya da `EXPECTED` kuralı).
 
-    İG-5.57 (D67): `ai_service._kapi` kapının çözücüsü (cv2) girdiyi OKUYAMADIĞINDA buna bakar — kuralı olan etikette analiz
+    İG-5.57 (D67): `pemf_ai_service._kapi` kapının çözücüsü (cv2) girdiyi OKUYAMADIĞINDA buna bakar — kuralı olan etikette analiz
     REDDEDİLİR (A-24), kuralsız etikette uç kendi decode davranışını korur. Dallar `check` ile AYNI olmalı."""
     return guard_enabled() and (label in ("thermal", "scratch") or bool(EXPECTED.get(label)))

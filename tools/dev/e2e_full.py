@@ -432,17 +432,17 @@ def l_kapsam_bosluklari_2026_09_20():
 #: Masaustundeki GERCEK test girdileri (sahibin hazirladigi set).
 #: ⚠️ Zorunlu DEGIL: yoksa bolum GORUNUR sekilde atlanir (sessiz gecmez).
 def _ai_girdi_dizini() -> Path:
-    """2026-11-14: girdiler depoda `ai_hub/PEMF_AI_Test_Girdileri/` (git-ignored ağır dosyalar) — eskiden yalnız masaüstü aranıyordu,
+    """2026-11-14: girdiler depoda `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/` (git-ignored ağır dosyalar) — eskiden yalnız masaüstü aranıyordu,
     bölüm her makinede atlanıyordu. Sıra: `PEMF_AI_TEST_GIRDILERI` → depo içi → masaüstü."""
     adaylar = [os.environ.get("PEMF_AI_TEST_GIRDILERI", "").strip()]
     adaylar += [
-        str(GUII / "ai_hub" / "PEMF_AI_Test_Girdileri"),
+        str(GUII / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"),
         str(Path(os.path.expanduser("~")) / "Desktop" / "PEMF_AI_Test_Girdileri"),
     ]
     for a in adaylar:
         if a and Path(a).is_dir():
             return Path(a)
-    return GUII / "ai_hub" / "PEMF_AI_Test_Girdileri"
+    return GUII / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 
 
 AI_GIRDI_DIZINI = _ai_girdi_dizini()

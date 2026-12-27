@@ -604,9 +604,9 @@ def test_model_hazir_mi_COZUCU_hata_verirse_model_yok_ve_kok_neden(monkeypatch):
 
 def test_xai_zinciri_grad_cam_ICE_AKTARILAMAZSA_kod_hatali_ve_hazir_DEGIL(monkeypatch):
     """grad_cam modülü içe aktarılamaz → grad_cam='kod_hatali' + sebep; hazir False (Y369: EM referans denetimi kalktı)."""
-    monkeypatch.setitem(sys.modules, "ai_hub.xai_utils.grad_cam", None)
+    monkeypatch.setitem(sys.modules, "pemf_ai.xai_utils.grad_cam", None)
     d = air._xai_zinciri_durumu()
-    assert d["grad_cam"] == "kod_hatali" and "ai_hub.xai_utils.grad_cam" in d["grad_cam_sebep"]
+    assert d["grad_cam"] == "kod_hatali" and "pemf_ai.xai_utils.grad_cam" in d["grad_cam_sebep"]
     assert "em_ref_stats_eksik" not in d
     assert d["hazir"] is False
 

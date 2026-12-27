@@ -122,10 +122,9 @@ def test_pdf_bos_baslik_hala_YAZILMAZ(pdf):
     "dil,beklenen", [("tr", "PEMF geçerliliği hesaplanamadı"), ("en", "PEMF validity could not be calculated")]
 )
 def test_ai_sonuc_metni_istek_dilinde_KOD_degismez(monkeypatch, dil, beklenen):
+    from pemf_ai.cv_ortak import pemf_kapisi
     from pemf_backend.api import ai_router
     from pemf_backend.common import ceviri
-
-    from ai_hub.cv_ortak import pemf_kapisi
 
     def bozuk(*_a, **_k):
         raise RuntimeError("deneme")

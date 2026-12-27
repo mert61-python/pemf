@@ -31,7 +31,7 @@ class _Kedi:
 
 @pytest.fixture
 def oner_yakala(monkeypatch):
-    from ai_hub.odak import oneri as odak_oneri
+    from pemf_ai.odak import oneri as odak_oneri
 
     yakalanan: dict = {}
     monkeypatch.setattr(odak_oneri, "alan_modeli", lambda *_a, **_k: "A")

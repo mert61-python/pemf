@@ -36,7 +36,7 @@ def _tek_kalibrasyon(kok):
 
 def _tek_kur(o, monkeypatch):
     """Kalibrasyona tek yönlü eğri + Kontrol'den 'Hepsi Unipolar' + tek yönlü sahte model (çift yönlü çağrı aparatın modeline gider)."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     _tek_kalibrasyon(o.kok)
     At = oneri.alan_modeli(o.kok, tek=True)
@@ -121,7 +121,7 @@ def test_KRITIK_TY2_TEK_YONLU_oneri_MUHUR_baslat_SURER_kip_degisince_SIFIR(o, mo
 
 
 def test_KRITIK_TY2_KARISIK_kip_ve_TEK_YONLU_egrisiz_kalibrasyon_ve_CIFT_model_409(o, monkeypatch):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     _hazirlik(o)
     o.hc.surus_kipi_ayarla(0x01)  # yalnız bobin 1 tek yönlü
@@ -179,8 +179,7 @@ def test_KRITIK_TY2_odak_ayarla_MUHURDEKI_kip_maskesi_ESKI_muhur_CIFT_YONLU():
 @pytest.mark.parametrize("istek, tek", [(0x1F, True), (0, False)])
 def test_KRITIK_TY2_petri_TAVANLARI_secili_kiple(monkeypatch, istek, tek):
     import pemf_backend.ai.ai_pro_hedef as hedef
-
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     cagri = []
     monkeypatch.setattr(hedef, "surus_kipi_maskesi", lambda: 0x60 | istek)

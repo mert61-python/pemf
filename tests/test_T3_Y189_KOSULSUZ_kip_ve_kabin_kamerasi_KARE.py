@@ -57,7 +57,7 @@ from pemf_testkit.ortak.T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, ve
 
 @pytest.mark.parametrize("model,boz,neden", DURUMLAR, ids=_IDS)
 def test_KRITIK_kosulsuz_kapi_yalniz_FIZIKSEL_nedenle_keser_digerleri_GORUNUR_uyari(model, boz, neden):
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     k0 = pk.degerlendir(_Sonuc(**boz), model=model)
     assert k0["surulebilir"] is False and k0["kosulsuz"] is False and k0["atlanan"] == [], k0  # KARŞIT: koşullu AYNI
@@ -74,8 +74,7 @@ def test_KRITIK_kosulsuz_YALNIZ_gercek_True_ile_acilir_Form_varsayilani_ACMAZ():
     """Ölçüldü (ilgili küme, GPU servisi Y144 paritesi): uç DOĞRUDAN çağrılınca `kosulsuz: bool = Form(False)` parametresi bool değil
     FastAPI `FieldInfo`'su alır ve o nesne "doğru" sayılır → varsayılan KOŞULSUZA düşüyordu (sürülemez sonuç sürülebilir)."""
     from fastapi import Form
-
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     alan = Form(False)
     assert bool(alan) is True, "aparat: FieldInfo truthy olmalı (aksi hâlde kapı boş ölçer)"
@@ -86,7 +85,7 @@ def test_KRITIK_kosulsuz_YALNIZ_gercek_True_ile_acilir_Form_varsayilani_ACMAZ():
 
 
 def test_kosulsuz_kapi_BASARISIZ_sonucu_surmez_ve_yanit_alanlari_isaretler():
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     k = pk.degerlendir(_Sonuc(success=False, error="plate_not_found"), model="petri", kosulsuz=True)
     assert k["surulebilir"] is False and "basarisiz" in k["nedenler"] and "basarisiz" not in k["atlanan"]
@@ -191,7 +190,7 @@ def test_KRITIK_petri_hatti_MAKULLIK_reddi_KOSULSUZDA_analizi_kesmez(petri_hatti
 
 def test_KRITIK_petri_hatti_PLAKA_bulunamazsa_KOSULSUZDA_ham_YOLO_tespiti(petri_hatti, monkeypatch):
     pp, _kos, _Yolo = petri_hatti
-    from ai_hub.inference_petri_dish.petri_cv_v2.plate_grid import PlateGridResult
+    from pemf_ai.inference_petri_dish.petri_cv_v2.plate_grid import PlateGridResult
 
     monkeypatch.setattr(pp, "detect_plate_wells", lambda *a, **k: PlateGridResult(False, error="plate_not_found"))
     r0 = _petri_kos(pp, _Yolo, 24, False)

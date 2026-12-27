@@ -2,10 +2,10 @@
 """I18NI-A3.3 — fantom / petri analiz PANEL GÖRSELLERİNE yazılan metin İSTEK dilinde olmalı.
 
 GERÇEK: `/api/ai/vision/em_fantom` + `/api/ai/vision/em_petri` uçları (TestClient, LAN — dinleyici YOK), `_IstekDiliBaglami`, `panel_yayin`,
-kodlama; GPU profilinde `:8100` servisinin GERÇEK uygulaması (`ai_service.app`, TestClient — dinleyici YOK). Sahte: yalnız boru hattı
+kodlama; GPU profilinde `:8100` servisinin GERÇEK uygulaması (`pemf_ai_service.app`, TestClient — dinleyici YOK). Sahte: yalnız boru hattı
 (model yok) — `render_panels(ctx, result, lang=…)` çağrısının `lang` değeri KAYDEDİLİR.
 
-Sorun: çağrı yerleri (`ai_router` ×2, `ai_pro_hedef`, `ai_service/app.py` ×2) `render_panels(..., lang="tr")` SABİT verir; çizici
+Sorun: çağrı yerleri (`ai_router` ×2, `ai_pro_hedef`, `backend/ai/src/pemf_ai_service/app.py` ×2) `render_panels(..., lang="tr")` SABİT verir; çizici
 (`phantom_cv_v3/render.py`, `petri_cv_v2/render.py`) `LANG = {"tr": …, "en": …}` İKİ DİLİ de taşır. İngilizce arayüzde panel çipi adı
 İngilizce (`paneller[].ad`, istek dilinde) ama görselin ÜSTÜNE yazılan başlık / not Türkçe ("01 - Giris", "olcek yok: doz hesaplanmadi",
 "konum yok") → karışık dil. Başlıksız (eski APK) / `tr` istek bugünkü gibi `tr` çizmeli (TR birebir). GPU servisi katalog taşımaz (yaprak):
@@ -126,8 +126,8 @@ def test_GPU_profili_istek_dilini_servise_DEVREDER(client, monkeypatch, uc, adla
 
 @pytest.fixture(scope="module")
 def servis():
-    capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
-    from ai_service import app as _app
+    capraz.paket_yoksa_atla("onnxruntime", sebep="pemf_ai_service :8100 calisma zamani paketi yok (CI)")
+    from pemf_ai_service import app as _app
 
     return _app
 

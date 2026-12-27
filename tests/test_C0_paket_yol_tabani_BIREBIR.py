@@ -3,7 +3,7 @@
 
 NEDEN: C taşımasında derleme yeşil kalırken paketin İÇİ sessizce değişebilir (spec'ten düşen kaynak, kayan hedef, app'ten deps'e geçen
 dosya = sahada her yayında ~1,49 GB). Kapı base-app / base-deps zip yollarını + model zip tariflerini tabanla karşılaştırır; fark yalnız
-izin listesiyle (önek eşlemesi, ör. Y2 `_internal/ai_hub/` → `_internal/pemf_ai/`) ya da isteğe bağlı desenle kabul edilir. Yayın
+izin listesiyle (önek eşlemesi, ör. C9 `_internal/ai_hub/` → `_internal/pemf_ai/`) ya da isteğe bağlı desenle kabul edilir. Yayın
 betiği (`katmanli_yayin_hazirla.ps1` adım 0d) manifestten ÖNCE koşar. Taban 2.4.0 adayının (YC0T, `aeb3ad8d`) gerçek paketinden üretildi.
 """
 
@@ -77,9 +77,11 @@ def test_KRITIK_taban_DOLU_ve_katmanlar_APP_SINIRIYLA_tutarli(pyt, taban):
         "PEMF_Backend/_app_roots.json",
     ):
         assert zorunlu in app
-    assert any(y.startswith("PEMF_Backend/_internal/ai_hub/") and y.endswith(".pyd") for y in app), "korumalı modül yok"
-    assert not [y for y in app + deps if y.startswith("PEMF_Backend/_internal/pemf_ai/")], (
-        "Y1'de pemf_ai pakette olmamalı"
+    assert any(y.startswith("PEMF_Backend/_internal/pemf_ai/") and y.endswith(".pyd") for y in app), (
+        "korumalı modül yok"
+    )
+    assert not [y for y in app + deps if y.startswith("PEMF_Backend/_internal/ai_hub/")], (
+        "C9: korumalı paketin eski adı pakette olmamalı (yalnız app sınırında mezar taşı)"
     )
     sirli = [
         y
@@ -228,13 +230,13 @@ def test_KRITIK_icerik_OZETI_degisimi_fark_DEGIL_ama_yeni_ekran_FARK(pyt, taban,
 
 def test_KRITIK_istege_bagli_desenler_SABIT_ve_GEREKCELI(taban):
     """İsteğe bağlı desen fark yutar — listesi sessizce büyümesin: her desen gerekçeli ve küme birebir (eklemek bilinçli kararla)."""
-    assert taban["istege_bagli_desenler"] == [
-        "PEMF_Backend/tools/stm32prog/*",
-        "PEMF_Backend/_internal/ai_hub/PEMF_AI_Test_Girdileri/*",
-    ]
+    # C9: test girdisi klasörünün deseni kalktı — spec onu hiç sevk etmiyor (`paket_sozlesmesi.KORUMALI_SEVK_DISI`); pakete dönerse KIRMIZI
+    assert taban["istege_bagli_desenler"] == ["PEMF_Backend/tools/stm32prog/*"]
     assert set(taban["istege_bagli_gerekce"]) == set(taban["istege_bagli_desenler"])
     assert all(len(g) > 40 for g in taban["istege_bagli_gerekce"].values())
-    assert taban["izin_listesi"] == [], "Y1'de ad değişimi yok — izin listesi Y2 (C aşaması) ile dolar"
+    assert taban["izin_listesi"] == [], (
+        "C9 ad değişimi tabana İŞLENDİ (`guncelle`) — kalıcı izin girdisi sonraki kaymayı yutar"
+    )
 
 
 def test_C1_REQUESTED_kurulum_isareti_SAYILMAZ_ama_dist_info_SAYILIR(pyt):

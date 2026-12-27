@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""GA (istem 53) A1 — `ai_hub/odak/alan.py` MEVCUT işlevleri SABİT (Y257 deseni: canlı alan eklenmeden ÖNCE davranışı sabitleyen test).
+"""GA (istem 53) A1 — `backend/ai/src/pemf_ai/odak/alan.py` MEVCUT işlevleri SABİT (Y257 deseni: canlı alan eklenmeden ÖNCE davranışı sabitleyen test).
 
 Canlı 3B alan görünümü için alan.py'ye YENİ işlevler eklenir (`td_dalga_faz`, `td_tepe_faz`, ortak pencere, Gram); ODAK'ın kullandığı mevcut
 işlevler (`AlanModeli` kurulumu, `alan`, `genlik` / `duty`, `fazlar`, `td_tepe`, `td_turev`, `dogrusal_tepe`, `tavan`, `tavan_td`,
@@ -122,7 +122,7 @@ SD = [np.full(7, 0.5), 0.5 * np.array([-1, 1, -1, -1, 1, 1, 1.0]), np.array([0.1
 
 @pytest.fixture(scope="module")
 def olcum():
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     K = ap.kalibrasyon()
     T = ap.tablo()

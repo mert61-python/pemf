@@ -75,11 +75,14 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         1,
         "kurulumun VERİ KÖKÜNDE (makineye ait) — depoda değil",
     ),
-    ("ai_hub/inference_paper_dilek_hoca/README.md", "util.py"): (
+    ("backend/ai/src/pemf_ai/inference_paper_dilek_hoca/README.md", "util.py"): (
         1,
         "2026-08-26 tarihî teslim notu; KU2 ile silindi (11. satır çizili)",
     ),
-    ("ai_service/README.md", "docker-compose.ai.yml"): (1, "Docker EMEKLİ (Y344) — README kaldırıldığını söylüyor"),
+    ("backend/ai/src/pemf_ai_service/README.md", "docker-compose.ai.yml"): (
+        1,
+        "Docker EMEKLİ (Y344) — README kaldırıldığını söylüyor",
+    ),
     ("backend/server/src/pemf_backend/database/README.md", "dosya.sql"): (1, "örnek ad (`psql -f dosya.sql`)"),
     ("backend/server/README.md", "latest.json"): (1, "GitHub sürüm varlığı — depoda değil"),
     ("backend/server/README.md", "torch/__init__.py"): (1, "dış paket dosyası (kurulu torch, site-packages)"),

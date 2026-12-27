@@ -11,7 +11,7 @@ NE OLDU. `inference_em_fantom/phantom_cv/` ile `inference_petri_dish/petri_cv/` 
 `coord_transform` = **bobin/hedef geometrisi**. Bir taraftaki düzeltme diğerinde kalmazdı.
 Depo bunu biliyor ve kaldırmak yerine bir teste bağlamıştı — o kapı yalnız *unutulunca*
 kırılıyordu, yani arızayı **önlemiyor, haber veriyordu**. Ortak gövde
-`ai_hub/cv_ortak/`a alındı; profil paketlerinde ince kabuk kaldı.
+`backend/ai/src/pemf_ai/cv_ortak/`a alındı; profil paketlerinde ince kabuk kaldı.
 
 ⚠️ BİRLEŞTİRME SIRASINDA İKİ GERÇEK BULGU ÇIKTI — ikisi de ölçülerek:
 
@@ -56,16 +56,16 @@ KABUK_TAVANI = 70
 PROFILLER = {
     # AI-2 (2026-10-12): hocanın v2 / v3'ü profil paketleri — v1'le aynı profil kimliği (aynı kabin, aynı yayın konusu).
     # v1 `phantom_cv` / `petri_cv` emekli (AI-2 C6, S-AI2.4): kabukları da silindi.
-    "ai_hub/inference_em_fantom/phantom_cv_v3": "phantom_cv_pipeline",
-    "ai_hub/inference_petri_dish/petri_cv_v2": "petri_cv_pipeline",
+    "backend/ai/src/pemf_ai/inference_em_fantom/phantom_cv_v3": "phantom_cv_pipeline",
+    "backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2": "petri_cv_pipeline",
 }
 #: KU2 ölü kod (7a, sahip 04-12): `mqtt_publish` (hocanın paho yayıncısı — ürün hiç çağırmıyordu) testleriyle birlikte silindi.
 ORTAK_MODULLER = ("coord_transform", "cabin_config")
 #: Profil başına kabuk modülleri. ⚠️ v2 / v3'te `mqtt_publish` YOK: hocanın paho yayıncısı ALINMADI (plan §3.3; guii
 #: bobini kendi yolundan sürer) — kabuğu da yok. Kopyası geri gelirse kopya taraması yakalar (muafiyet dışı).
 PROFIL_MODULLERI = {
-    "ai_hub/inference_em_fantom/phantom_cv_v3": ("coord_transform", "cabin_config"),
-    "ai_hub/inference_petri_dish/petri_cv_v2": ("coord_transform", "cabin_config"),
+    "backend/ai/src/pemf_ai/inference_em_fantom/phantom_cv_v3": ("coord_transform", "cabin_config"),
+    "backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2": ("coord_transform", "cabin_config"),
 }
 
 
@@ -75,7 +75,7 @@ KABUK_YOLLARI = frozenset(f"{p}/{m}.py" for p, mods in PROFIL_MODULLERI.items() 
 
 
 def _taranan_py() -> list[str]:
-    """`ai_hub` altındaki TÜM `.py` — DOSYA SİSTEMİNDEN.
+    """`pemf_ai` altındaki TÜM `.py` — DOSYA SİSTEMİNDEN.
 
     ⚠️ `git ls-files` KULLANILMAZ, ve bu bir mutasyonla ortaya çıktı (2026-09-19).
     İlk hâl git'e soruyordu; git yalnız İZLENEN dosyaları listeler. Birleştirme
@@ -83,8 +83,8 @@ def _taranan_py() -> list[str]:
     geri koy" mutasyonu kapıyı bu yüzden geçti. Kopya diske yazılır, git'e değil;
     ölçüm de diskte yapılmalı.
     """
-    kok = KOK / "ai_hub"
-    capraz.atla_yoksa("ai_hub", izlenen=True)  # D5-L (L-2): İZLENEN ağaç — ZORUNLU kipte DÜŞER
+    kok = KOK / "backend/ai/src/pemf_ai"
+    capraz.atla_yoksa("backend/ai/src/pemf_ai", izlenen=True)  # D5-L (L-2): İZLENEN ağaç — ZORUNLU kipte DÜŞER
     return sorted(p.relative_to(KOK).as_posix() for p in kok.rglob("*.py") if "__pycache__" not in p.parts)
 
 
@@ -115,7 +115,7 @@ def test_KRITIK_ai_hub_altinda_BIREBIR_KOPYA_yok():
     assert not eksik, f"kabuk dosyaları taramaya GİRMİYOR: {eksik} — kapı kör"
 
     kopya = _kopya_gruplari([d for d in dosyalar if d not in KABUK_YOLLARI])
-    assert not kopya, "`ai_hub` altında BİREBİR AYNI dosyalar var:\n" + "\n".join(
+    assert not kopya, "`pemf_ai` altında BİREBİR AYNI dosyalar var:\n" + "\n".join(
         "  " + " == ".join(v) for v in kopya.values()
     )
 
@@ -160,8 +160,8 @@ def test_KRITIK_profil_dosyasi_KABUK_kaliyor(paket: str, modul: str):
 
 def test_KRITIK_CabinConfig_TEK_SINIF():
     """İki profil aynı sınıfı görmeli; ayrı sınıflar = hâlâ iki uygulama."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3.cabin_config import CabinConfig as C1
-    from ai_hub.inference_petri_dish.petri_cv_v2.cabin_config import CabinConfig as C2
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.cabin_config import CabinConfig as C1
+    from pemf_ai.inference_petri_dish.petri_cv_v2.cabin_config import CabinConfig as C2
 
     assert C1 is C2, "CabinConfig iki AYRI sınıf — birleştirme yalnız görünüşte"
 
@@ -172,8 +172,8 @@ def test_KRITIK_her_profil_KENDI_ornek_YAMLini_okuyor():
     `load_cabin_config(None)` üretimde dört yerden çağrılıyor; bu dal kırılırsa hepsi
     `FileNotFoundError` verir.
     """
-    from ai_hub.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config as fy
-    from ai_hub.inference_petri_dish.petri_cv_v2.cabin_config import load_cabin_config as py_
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config as fy
+    from pemf_ai.inference_petri_dish.petri_cv_v2.cabin_config import load_cabin_config as py_
 
     a, b = fy(None), py_(None)
     assert a.cabin_id != b.cabin_id, (
@@ -196,8 +196,8 @@ def test_KRITIK_profil_client_id_KIMLIGI_korundu(tmp_path):
       · sabit doğrudan okunur (kabuğun kimliği)
       · YAML'dan `client_id` SİLİNİP yüklenir → varsayılan dalı GERÇEKTEN koşar
     """
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import cabin_config as fkab
-    from ai_hub.inference_petri_dish.petri_cv_v2 import cabin_config as pkab
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import cabin_config as fkab
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import cabin_config as pkab
 
     # ── 1) Kabuk sabitleri ayrı olmalı ────────────────────────────────────────
     assert fkab.VARSAYILAN_CLIENT_ID != pkab.VARSAYILAN_CLIENT_ID, (
@@ -257,7 +257,7 @@ def test_KARSIT_KANIT_birlesme_ONCESI_hal_KIRMIZI_olurdu():
     O gün `coord_transform.py` (326 satır) ve `mqtt_publish.py` (144) iki pakette
     MD5 birebir aynıydı. Kapı o hâli kırmızı yapmalıydı; aşağıdaki kurgu onu temsil eder.
     """
-    ortak = (KOK / "ai_hub" / "cv_ortak" / "coord_transform.py").read_bytes()
+    ortak = (KOK / "backend/ai/src/pemf_ai" / "cv_ortak" / "coord_transform.py").read_bytes()
     # D5.34: o günkü iki kopya GERÇEKTEN diske yazılıp kapının yardımcısına verilir (kurgu hash değil).
     import tempfile
 

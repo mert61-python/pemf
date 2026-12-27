@@ -18,7 +18,7 @@ def _kik():
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 

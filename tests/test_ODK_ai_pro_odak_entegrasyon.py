@@ -3,7 +3,7 @@
 """ODK (istem 45) — AI Pro araştırma sürüşü ODAK'a bağlı: `/propose` faz / duty'yi ODAK planından alır (doz kullanıcıdan, fizik denetimi
 engellerse eylem söyleyen 409), mühüre `odak` yazılır, `/start` döngüye mühürdeki doz / kip / hedefi verir, döngünün `predict`i aynı
 dozla yeniden hesaplar (engel → SIFIR), durdurma ayarı temizler. Hoca modeli SÜRÜŞ KAYNAĞI DEĞİL.
-EN ALT sahte: ODAK modeli (`ai_hub.odak.oneri.model_al` → fizikle TAM tutan sahte); alan tablosu + kalibrasyon GERÇEK (örnek dosya,
+EN ALT sahte: ODAK modeli (`pemf_ai.odak.oneri.model_al` → fizikle TAM tutan sahte); alan tablosu + kalibrasyon GERÇEK (örnek dosya,
 geçici veri kökünde). Bu dosya `kd_kalibrasyon_yardimci`'yı KULLANMAZ (ODAK sahtesi yok) — düzlem kapısı burada elle "geçti" yapılır.
 """
 
@@ -170,9 +170,8 @@ def test_KRITIK_odak_ayarla_KEDIDE_yok_sayilir_ve_dozsuz_TEMIZLER():
 
 def test_KRITIK_odak_plani_PETRI_izgarasi_META_dan_ve_tavan_ENGELI(monkeypatch, tmp_path):
     import pemf_backend.ai.ai_pro_hedef as hedef
-
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import olcum_to_backend
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import olcum_to_backend
 
     kok = _kok_kur(str(tmp_path))
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: kok)

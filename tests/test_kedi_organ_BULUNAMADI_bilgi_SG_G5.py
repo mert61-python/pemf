@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from pemf_testkit import kok
 
 KOK = kok()
-KEDI = KOK / "ai_hub" / "cat_landmark" / "results" / "00000005_020.jpg"
+KEDI = KOK / "backend/ai/src/pemf_ai" / "cat_landmark" / "results" / "00000005_020.jpg"
 
 
 class _Ongorucu:
@@ -64,7 +64,7 @@ def test_KRITIK_bulunamadi_BASARILI_bilgi_yaniti(gomulu, ileti, kod):
     j = r.json()
     assert j["status"] == "success" and j["n_organs"] == 0 and j["organs"] == [] and j["detected"] is False, j
     assert j["bulunamadi"] == kod
-    from ai_hub.inference_cat_organ.catorgan_predictor import BULUNAMADI_METNI
+    from pemf_ai.inference_cat_organ.catorgan_predictor import BULUNAMADI_METNI
 
     assert j["bulunamadi_mesaji"] == BULUNAMADI_METNI[kod] and j["bulunamadi_mesaji"].endswith(".")
     assert j["image_base64"] and j["image_w"] > 0 and j["image_h"] > 0, "bilgi yanıtı gösterim karesini taşımıyor"
@@ -85,7 +85,7 @@ def test_KARSIT_KANIT_gercek_ARIZA_hala_500(gomulu, hata):
 
 
 def test_KRITIK_GPU_servisi_PARITE_yalniz_AI_Hub_alaniyla(monkeypatch):
-    from ai_service import app as svc
+    from pemf_ai_service import app as svc
 
     o = _Ongorucu(RuntimeError("segmentasyon: kedi tespit edilemedi"))
     monkeypatch.setattr(svc.predictors, "get", lambda ad: o)

@@ -219,7 +219,7 @@ def test_KARSIT_KANIT_setuptools_paketleri_ACIKCA_listeli():
 
 
 def test_KARSIT_KANIT_ai_hub_paket_listesine_EKLENMEZ():
-    """⚠️ `ai_hub` BILEREK disarida — "eksik" sanip eklemeyin.
+    """⚠️ `pemf_ai` BILEREK disarida — "eksik" sanip eklemeyin.
 
     Uc gerekce, ucu de olculdu:
       1. 84 MB ve icinde 20 model agirligi var (`XGBoost.pkl` tek basina 50 MB).
@@ -233,8 +233,8 @@ def test_KARSIT_KANIT_ai_hub_paket_listesine_EKLENMEZ():
     """
     t = _tomi()
     paketler = t["tool"]["setuptools"]["packages"]
-    assert "ai_hub" not in paketler, (
-        "ai_hub paket listesine eklenmis -> kod korumasi karariyla celisir "
+    assert not [p for p in paketler if p.split(".")[0] in ("pemf_ai", "ai_hub")], (
+        "pemf_ai paket listesine eklenmis -> kod korumasi karariyla celisir "
         "(PYZ disinda .pyd olarak sevk edilir) ve 84 MB'lik bir dagitim birimi ilan eder"
     )
 

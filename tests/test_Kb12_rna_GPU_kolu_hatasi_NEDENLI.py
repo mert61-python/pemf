@@ -90,10 +90,10 @@ def test_KARSIT_GPU_kolunda_girdi_reddi_OLMAYAN_AYNEN_genel_500(gpu, yanit):
     assert "RNA" in r.json()["detail"]
 
 
-# ── GPU servisi (`ai_service/app.py /infer/rna`) — kodlu 400, ham ayrıştırıcı iletisi SIZMAZ ───────────────────────────────────
+# ── GPU servisi (`backend/ai/src/pemf_ai_service/app.py /infer/rna`) — kodlu 400, ham ayrıştırıcı iletisi SIZMAZ ───────────────────────────────────
 @pytest.fixture()
 def svc(monkeypatch):
-    from ai_service import app as m
+    from pemf_ai_service import app as m
 
     class _Rna:
         expected_cols = 3

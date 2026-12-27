@@ -80,8 +80,7 @@ DURUMLAR = [
 def test_KRITIK_kapidan_gecen_ArUco_suz_sonuc_LOKALIZE_sayilmaz(monkeypatch, model, alanlar):
     import pemf_backend.ai.ai_pro_hedef as hedef
     import pemf_backend.api.ai_router as air
-
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     sonuc = _Sonuc(**alanlar)
     assert pemf_kapisi.degerlendir(sonuc, model=model)["surulebilir"] is True, (

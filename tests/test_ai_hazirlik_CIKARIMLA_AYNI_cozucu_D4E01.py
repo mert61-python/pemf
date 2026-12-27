@@ -2,7 +2,7 @@
 """D4.E01 (İG-9.21, 4-A devri) — AI hazırlık envanteri modeli CANLI çıkarımın çözücüsüyle (`yan_dosya_coz`) arar.
 
 ARIZA: katmanlı launcher düzeninde küçük model dosyaları (ör. böbrek-hastalık `ExtraTrees.onnx`) spec gereği modülün YANINDA
-(`_internal/ai_hub/<modül>/…`) sevk edilir (D4.27); profil kökü (`PEMF_AI_MODELS_DIR`) ve `_internal/ai_models` onları taşımaz.
+(`_internal/pemf_ai/<modül>/…`) sevk edilir (D4.27); profil kökü (`PEMF_AI_MODELS_DIR`) ve `_internal/ai_models` onları taşımaz.
 Canlı çıkarım `yan_dosya_coz` ile önce modül-yanına bakar → çalışır; hazırlık (`_model_hazir_mi`) ise yalnız `find_installed_model`'in
 5 köküne bakıyordu → `model_yok`. Sonuç: çalışan modül "hazır değil" görünür (sahte kırmızı gösterge) ve build AI kapısı aynı
 kaynaktan beslendiği için yanlış teşhis üretir (4-A incelemesi A3 ölçtü; kanıt `k4_ig921.txt`).
@@ -45,7 +45,9 @@ def _koy(hedef: Path) -> Path:
 
 def test_KRITIK_hazirlik_canli_cikarimin_MODUL_YANINDA_buldugu_modeli_GORUR(duzen):
     meipass, _ = duzen
-    modul_yani = _koy(meipass / REL)
+    modul_yani = _koy(
+        meipass / REL.replace("ai_hub/", "pemf_ai/", 1)
+    )  # C9: model adı `ai_hub/…`, modül `_internal/pemf_ai/…`
     import pemf_backend.ai.model_downloader as md
     from pemf_backend.api.ai_router import _model_hazir_mi
 

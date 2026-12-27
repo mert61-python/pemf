@@ -46,9 +46,9 @@ def istemci():
 
 @pytest.fixture()
 def sahte_tahmin(monkeypatch):
-    """Router yolu: gerçek model YERİNE sayaçlı sahte (`ai_router` `from ai_hub.inference_human_kidney_disease import
+    """Router yolu: gerçek model YERİNE sayaçlı sahte (`ai_router` `from pemf_ai.inference_human_kidney_disease import
     predict_one` → PAKET özniteliği yamalanır). Reddedilecek istekte tahmin HİÇ çağrılmamalı."""
-    import ai_hub.inference_human_kidney_disease as KD
+    import pemf_ai.inference_human_kidney_disease as KD
 
     durum = {"cagri": []}
 
@@ -133,9 +133,9 @@ def test_NaN_EKSIK_sayilir_ne_gecersiz_ne_DOLU():
 
 
 def test_KRITIK_8100_ayni_kapi_ayni_TR_ileti(monkeypatch):
-    capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
-    import ai_hub.inference_human_kidney_disease as KD
-    from ai_service import app as servis
+    capraz.paket_yoksa_atla("onnxruntime", sebep="pemf_ai_service :8100 calisma zamani paketi yok (CI)")
+    import pemf_ai.inference_human_kidney_disease as KD
+    from pemf_ai_service import app as servis
 
     cagri: list = []
     monkeypatch.setattr(
@@ -154,13 +154,13 @@ def test_KRITIK_8100_ayni_kapi_ayni_TR_ileti(monkeypatch):
 
 def test_sozluk_EGITIM_kategorileriyle_AYNI():
     """Tek kaynak sözlük, eğitilmiş preprocessor'ın OneHotEncoder kategorileriyle aynı (ağırlık yoksa atlanır)."""
-    capraz.atla_yoksa("ai_hub/inference_human_kidney_disease/preprocessor.pkl")
+    capraz.atla_yoksa("backend/ai/src/pemf_ai/inference_human_kidney_disease/preprocessor.pkl")
     import pickle
 
     from pemf_backend.ai.klinik_asgari import CKD_KATEGORIK
 
     kok = pemf_testkit.kok()
-    pre = pickle.loads((kok / "ai_hub/inference_human_kidney_disease/preprocessor.pkl").read_bytes())
+    pre = pickle.loads((kok / "backend/ai/src/pemf_ai/inference_human_kidney_disease/preprocessor.pkl").read_bytes())
     _ad, kat, kolonlar = [t for t in pre.transformers_ if t[0] == "cat"][0]
     ohe = dict(kat.steps)["ohe"]
     egitim = {k: tuple(sorted(str(x) for x in c)) for k, c in zip(kolonlar, ohe.categories_)}
@@ -193,9 +193,8 @@ def test_eksik_kumesi_MODELIN_eksik_kumesiyle_AYNI():
     eksik sayıp geçirir ama model onu eksik saymazsa, değer bilinmeyen kategori olarak SESSİZCE ilk kategoriye döner
     (kapının kapattığı klinik ters dönme yeniden açılır). Sonda kümesi testte sabit."""
     capraz.paket_yoksa_atla("onnxruntime", sebep="CKD çıkarım modülü onnxruntime ister (CI)")
+    from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as ihd
     from pemf_backend.ai import klinik_asgari as ka
-
-    from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as ihd
 
     sondalar = [None, float("nan"), "", " ", "  ", "?", " ? ", "NA", "na", "N/A", "NaN", "nan", "NAN", "—", "-", "--"]
     sondalar += ["yok", "none", "None", "null", "0", "no", "yes", "evet", "unknown", "bilinmiyor"]

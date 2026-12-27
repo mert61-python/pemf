@@ -332,10 +332,9 @@ def test_KRITIK_nokta_tahmini_CANLI_ALAN_haritasiyla_AYNI_fizik():
 
 
 def test_kabin_noktasi_DOGRULA_kuraliyla_AYNI_kalibrasyon_yoksa_None(tmp_path, monkeypatch):
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
     from pemf_backend.cabin import kabin_kalibrasyonu
     from pemf_backend.cabin import sensor_konumu as sk
-
-    from ai_hub.cv_ortak import sabit_duzlem as sd
 
     monkeypatch.setattr(kabin_kalibrasyonu, "_veri_koku", lambda: tmp_path / "bos")
     assert sk.kabin_noktasi(10.0, 20.0, 3.0) is None

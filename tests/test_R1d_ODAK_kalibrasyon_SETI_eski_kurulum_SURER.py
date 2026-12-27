@@ -5,7 +5,7 @@
 NEDEN: alan kalibrasyonu (TA2 V13 kazancı) değişince kimlik `5a248f7d6cc34afb → e6b7e5775c1ce306`; ODAK modelleri eğitildikleri kalibrasyonla
 eşlenir (`modelEski`, fail-closed). Yeni kalibrasyon kuruluma KK1 paketiyle AYRICA uygulanır (makineye ait, veri kökünde) — 2.4.2 kurulup
 paket uygulanmadan önce saha makinesi (LattePanda) SÜRMEYE DEVAM ETMELİ, paket uygulanınca yeni modeller seçilmeli.
-SÖZLEŞME: düz `ai_hub/odak/veri/model_*` = önceki kalibrasyonun seti (BAYT BAYT aynı) · `veri/kal_<kimlik>/` = o kalibrasyonla eğitilmiş TAM
+SÖZLEŞME: düz `backend/ai/src/pemf_ai/odak/veri/model_*` = önceki kalibrasyonun seti (BAYT BAYT aynı) · `veri/kal_<kimlik>/` = o kalibrasyonla eğitilmiş TAM
 set (aynı 40 model: 5 kip × 4 frekans × çift / tek yönlü; üst veri depoda, ONNX AI model katmanında aynı göreli yolda, manifest + vet /
 research model paketi + CI model listesi) · kurulumdaki kalibrasyonun seti VARSA o, yoksa düz set · kimlik denetimi AYNEN (hiçbir sete uymayan
 kalibrasyon `modelEski`). EN ALT sahte: veri kökü (geçici klasör) + sürüş kipi isteği; kalibrasyon dosyaları, alan modeli, ONNX GERÇEK."""
@@ -56,7 +56,7 @@ def _veri_koku(tmp_path, K) -> str:
 
 @pytest.fixture(autouse=True)
 def _onbellek_temiz():
-    from ai_hub.odak import model, oneri
+    from pemf_ai.odak import model, oneri
 
     model.model_al.cache_clear()
     oneri._SON.clear()
@@ -74,7 +74,7 @@ def _sahte_meta(yol, kimlik):
 
 
 def test_KRITIK_R1d_model_al_SET_varsa_SET_yoksa_DUZ_set_dosya_yoksa_DUZ(tmp_path):
-    from ai_hub.odak import model
+    from pemf_ai.odak import model
 
     d = str(tmp_path)
     _sahte_meta(os.path.join(d, "model_KUYUCUK.json"), "eski")
@@ -100,7 +100,7 @@ def test_KRITIK_R1d_set_ARGUMANI_yalniz_SET_VARKEN_cagri_imzasi_ESKI_kurulumda_B
     """Set yoksa `model_al` çağrısı 2.4.1'deki imzayla (TY2 / OTB sahteleri bu imzayı sözleşme sayar); set varsa kimlikle."""
     from types import SimpleNamespace
 
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     assert oneri._set_argumani(SimpleNamespace(kalibrasyon_seti=ESKI_KIMLIK)) == {}
     assert oneri._set_argumani(SimpleNamespace()) == {}
@@ -108,7 +108,7 @@ def test_KRITIK_R1d_set_ARGUMANI_yalniz_SET_VARKEN_cagri_imzasi_ESKI_kurulumda_B
 
 
 def test_KRITIK_R1d_alan_modeli_KALIBRASYON_SETI_kip_ve_frekanstan_BAGIMSIZ():
-    from ai_hub.odak.alan import AlanModeli, kalibrasyon_kimligi
+    from pemf_ai.odak.alan import AlanModeli, kalibrasyon_kimligi
 
     for yol, kim in ((KAL_ESKI, ESKI_KIMLIK), (KAL_YENI, YENI_KIMLIK)):
         K = _kal(yol)
@@ -124,9 +124,9 @@ def test_KRITIK_R1d_alan_modeli_KALIBRASYON_SETI_kip_ve_frekanstan_BAGIMSIZ():
 # ── bütünleşik: gerçek kalibrasyonlar + gerçek modeller ────────────────────────────────────────────────────────────────────────────
 def _tum_modeller(K):
     """(kip, f, tek) → seçilen model (oneri'nin seçimiyle) + sürüşteki alan modeli."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import AlanModeli
-    from ai_hub.odak.model import model_al
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import AlanModeli
+    from pemf_ai.odak.model import model_al
 
     for tek in (False, True):
         for f in FREKANSLAR:
@@ -191,7 +191,7 @@ def test_KRITIK_R1d_ESKI_kimlikli_kurulum_ESKI_setle_SURER_LattePanda(tmp_path, 
 def test_KRITIK_R1d_YENI_kalibrasyon_YENI_setle_SURER_cift_ve_TEK_yonlu(tmp_path, monkeypatch):
     """KK1 paketi uygulandı (veri kökünde e6b7e577 + TY1 tek yönlü eğrisi): 40 modelin HEPSİ yeni setten, kimlik tutar; AI Pro fantomda
     çift ve tek yönlü kipte model kaynaklı engelsiz sürer (`_surer`)."""
-    from ai_hub.odak.alan import TEK_YONLU_MASKE
+    from pemf_ai.odak.alan import TEK_YONLU_MASKE
 
     K = _kal(KAL_YENI)
     n = 0
@@ -209,9 +209,9 @@ def test_KRITIK_R1d_YENI_kalibrasyon_YENI_setle_SURER_cift_ve_TEK_yonlu(tmp_path
 def test_KRITIK_R1d_YENI_set_FK1_kapisi_GERCEK_fantom_tumorlerinde_engelsiz_DOZ_tutar(f):
     """FK1 kapısı (`test_FK1_fantom_ODAK_tumor_yuksekligi_gercek_fantom` — düz set + eski kalibrasyon) YENİ set + yeni kalibrasyonla: FK0 P2
     yerleşiminin üç tümörü, tavanın %60'ı → plan engelsiz, beklenen doz istenene ±%10 (model kalitesi eski kapıyla gerilemez)."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import AlanModeli
-    from ai_hub.odak.model import model_al
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import AlanModeli
+    from pemf_ai.odak.model import model_al
 
     Af = AlanModeli(_kal(KAL_YENI), f_hz=f)
     m = model_al("FANTOM", f_hz=f, **oneri._set_argumani(Af))
@@ -227,8 +227,9 @@ def test_KRITIK_R1d_YENI_set_FK1_kapisi_GERCEK_fantom_tumorlerinde_engelsiz_DOZ_
 
 def test_KRITIK_R1d_petri_onay_TAVANLARI_eski_ve_yeni_kalibrasyonda_KENDI_setiyle():
     """OTB T-1 onay penceresinin "Doz (en çok X)"i (`petri_tavanlari`) da kurulumun setiyle — iki kalibrasyonda da TÜM PETRİ + kuyu tavanları."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import AlanModeli
+
     from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     kuyular = _plaka()
@@ -245,13 +246,13 @@ def test_KRITIK_R1d_UCUNCU_kalibrasyon_hicbir_sete_UYMAZ_modelEski_SURMEZ(tmp_pa
 
 # ── dağıtım: set TAM, manifest / model paketi / CI listesi / git ─────────────────────────────────────────────────────────────────────
 def _set_kokleri():
-    from ai_hub.odak.model import model_koku
+    from pemf_ai.odak.model import model_koku
 
     return sorted(model_koku(k, f, t) for k in KIPLER for f in FREKANSLAR for t in (False, True))
 
 
 def test_KRITIK_R1d_YENI_SET_TAM_ust_veri_KIMLIK_tablo_ve_DUZ_setle_AYNI_modeller():
-    from ai_hub.odak.alan import VERI_DIZINI, AlanModeli, alan_tablosu
+    from pemf_ai.odak.alan import VERI_DIZINI, AlanModeli, alan_tablosu
 
     kokler = _set_kokleri()
     assert sorted(f[:-5] for f in os.listdir(os.path.join(VERI_DIZINI, YENI_SET)) if f.endswith(".json")) == kokler
@@ -281,9 +282,9 @@ def test_KRITIK_R1d_YENI_SET_TAM_ust_veri_KIMLIK_tablo_ve_DUZ_setle_AYNI_modelle
 
 
 def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK():
+    from pemf_ai.odak.alan import model_katmani_yolu
     from pemf_backend.ai import model_downloader as md
 
-    from ai_hub.odak.alan import model_katmani_yolu
     from pemf_testkit.ortak.her_model_agirligi_bir_PAKETE_duser_D427 import _mmz
 
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
@@ -308,7 +309,7 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
         )
         assert r.returncode == 0, f"{rel} .gitignore'da değil"
     izli = subprocess.run(
-        ["git", "-C", KOK, "ls-files", "ai_hub/odak/veri", "assets/models/ai_models/ai_hub/odak"],
+        ["git", "-C", KOK, "ls-files", "backend/ai/src/pemf_ai/odak/veri", "assets/models/ai_models/ai_hub/odak"],
         capture_output=True,
         text=True,
     ).stdout.split()

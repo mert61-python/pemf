@@ -556,7 +556,7 @@ def test_KRITIK_DAVRANIS_lifespan_PEMF_SIMULATE_YAZMAZ_sim_BASLATMAZ_D5_58(monke
 
 
 #: D5.58 TUR 3b (çürütme 3 a5 / a5b): AST kolu yalnız `backend/server/src/pemf_backend/**`'u tarıyordu — backend'in ÇALIŞMA ANINDA içe aktardığı depo
-#: kökü modülleri (`backend/server/src/pemf_backend/config.py`: `database/patient_database.py` onu modül düzeyinde içe aktarır; `ai_hub`, `ai_service`,
+#: kökü modülleri (`backend/server/src/pemf_backend/config.py`: `database/patient_database.py` onu modül düzeyinde içe aktarır; `pemf_ai`, `pemf_ai_service`,
 #: PyInstaller kancaları …) kapsam DIŞIYDI. Geliştirme ağaçları hariç: çalışma anında backend'e GİRMEZLER; sim'i
 #: kendi başlattıkları backend alt sürecine env ile verirler (`tools/dev/e2e_ortam.py`, `tools/dev/urun_senaryolari.py`).
 #: C5: `tools/build/` hariç tutulmaz (eski `build_tools/` de taranıyordu); `backend/server/src/pemf_backend/kurtarma.py` + `backend/server/src/pemf_backend/destek_paketi.py` ÜRÜN (EXE bayrakları).

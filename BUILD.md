@@ -155,7 +155,7 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
 
 | Paket | Boyut | Ne zaman değişir |
 |---|---|---|
-| `base-app.zip` | ~71 MB | **her sürümde** — exe + `ai_hub` .pyd + web arayüzü + scriptler |
+| `base-app.zip` | ~71 MB | **her sürümde** — exe + `pemf_ai` .pyd + web arayüzü + scriptler |
 | `base-deps.zip` | ~1,19 GB | yalnız `requirements` değişince |
 
 > ⚠️ **TEK SÜRÜM, TEK YAZILIM (2026-08-09 denetimi — TARİHSEL).** Tek-parça `base.zip` o tarihte yalnız `--monolith`
@@ -172,8 +172,8 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
   doğrulama `.tmp`'lerde koşar, yalnız PASS'te yerine konur (D4.31) — FAIL'de önceki paketler aynen kalır.
 - **Kayıp dosya kapısı:** her dosya tam bir katmana gitmeli; script toplamı doğrular ve
   uyuşmazsa **durur** (ikisine de girmeyen bir dosya kurulumdan sessizce düşerdi).
-- Katman kapıları otomatik: `katmanlar KESISMIYOR`, `exe/web/ai_hub APP'te`, `torch DEPS'te`,
-  `_app_roots.json var` + eski kontroller (mosquitto, ai_models hariç, **ai_hub KORUMALI**).
+- Katman kapıları otomatik: `katmanlar KESISMIYOR`, `exe/web/pemf_ai APP'te`, `torch DEPS'te`,
+  `_app_roots.json var` + eski kontroller (mosquitto, ai_models hariç, **pemf_ai KORUMALI**).
 - **`_app_roots.json`:** app paketi kendi sınırını taşır. Launcher app katmanını yenilerken
   DİSKTEKİ eski marker'ı okuyup o kökleri siler → yeni sürümde kaldırılan dosyalar (bayat `.pyd`,
   eski web bundle parçaları) diskte yaşamaz. Sınır değişirse launcher'ı elle güncellemek gerekmez.
@@ -500,9 +500,9 @@ guii\
 kopyalayıp kaynağı doğrudan okumayı engeller; **tersine mühendisliği ENGELLEMEZ.** Asıl koruma
 `.py → .pyd` native derlemedir (Cython/Nuitka). "Kod şifreli" demek "kaynak çıkarılamaz" demek değildir.
 
-**Neden `ai_hub` (ölçüldü):** frozen build'de `backend/server/src/pemf_backend/`, `backend/server/src/pemf_backend/database/`, `backend/server/src/pemf_backend/` EXE'ye gömülü
-`.pyc` olarak gider — diskte kaynak YOKTUR. Ama `ai_hub/` **~79 dosya / ~630 KB düz `.py`** (ölçüm 2026-08-26; XAI + scratch modülleri dahil) olarak
-`_internal/ai_hub/` altına kopyalanıyordu; yani tüm AI çıkarım pipeline'ları okunabilir durumdaydı
+**Neden `pemf_ai` (ölçüldü):** frozen build'de `backend/server/src/pemf_backend/`, `backend/server/src/pemf_backend/database/`, `backend/server/src/pemf_backend/` EXE'ye gömülü
+`.pyc` olarak gider — diskte kaynak YOKTUR. Ama `pemf_ai/` **~79 dosya / ~630 KB düz `.py`** (ölçüm 2026-08-26; XAI + scratch modülleri dahil) olarak
+`_internal/pemf_ai/` altına kopyalanıyordu; yani tüm AI çıkarım pipeline'ları okunabilir durumdaydı
 (bu açık 1.9.32'de `.pyd` derlemesiyle kapatıldı — aşağıya bak).
 Şifreleme tam olarak bu açığı hedefler.
 
@@ -525,7 +525,7 @@ python tools\build\make_base_zip.py                  # 4) paketle
 - Şifresiz build normal çalışır: parola yoksa yükleyici sessizce devre dışı kalır.
 
 ### Doğrulandı (2026-08-06, frozen EXE üzerinde)
-`_internal/ai_hub` → 49 `.pyenc`, 0 düz `.py`; dosyada `def predict` / `PhantomPredictor`
+`_internal/pemf_ai` → 49 `.pyenc`, 0 düz `.py`; dosyada `def predict` / `PhantomPredictor`
 görünmüyor. EXE çalıştırıldı ve **em_fantom · disease · kidney_ct · histopath · em_petri**
 uçlarının hepsi `success` döndü → runtime çözücü frozen ortamda çalışıyor.
 

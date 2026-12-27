@@ -33,7 +33,7 @@ def _gauss(h: int = 224, w: int = 224) -> np.ndarray:
 
 
 def test_kontur_GORUNTUYU_KARISTIRMAZ_ve_TEK_RENK():
-    from ai_hub.xai_utils.overlay import kontur_to_array
+    from pemf_ai.xai_utils.overlay import kontur_to_array
 
     img = np.full((224, 224, 3), 100, np.uint8)
     out = kontur_to_array(img, _gauss())
@@ -49,7 +49,7 @@ def test_kontur_GORUNTUYU_KARISTIRMAZ_ve_TEK_RENK():
 
 def test_kontur_IC_SEVIYE_DAHA_KALIN():
     """Ölçek: dış (az etkili) çizgi ince, iç (çok etkili) çizgi kalın — merkezden geçen yatay satırda çizgi genişlikleri artar."""
-    from ai_hub.xai_utils.overlay import kontur_to_array
+    from pemf_ai.xai_utils.overlay import kontur_to_array
 
     img = np.zeros((224, 224, 3), np.uint8)
     out = kontur_to_array(img, _gauss())
@@ -70,7 +70,7 @@ def test_kontur_IC_SEVIYE_DAHA_KALIN():
 
 
 def test_kontur_FARKLI_BOYUTLU_haritayi_olcekler():
-    from ai_hub.xai_utils.overlay import kontur_to_array
+    from pemf_ai.xai_utils.overlay import kontur_to_array
 
     img = np.zeros((300, 400, 3), np.uint8)
     out = kontur_to_array(img, _gauss(56, 56))
@@ -80,7 +80,7 @@ def test_kontur_FARKLI_BOYUTLU_haritayi_olcekler():
 
 
 def test_KRITIK_termal_xai_KONTUR_cizer_ve_gosterim_bildirir(monkeypatch, tmp_path):
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     img = np.full((224, 224, 3), 100, np.uint8)
     monkeypatch.setattr(ict, "termal_cam_haritasi", lambda *a, **k: (img, _gauss(), "Sick"))
@@ -98,7 +98,7 @@ def test_KRITIK_termal_xai_KONTUR_cizer_ve_gosterim_bildirir(monkeypatch, tmp_pa
 
 
 def test_sinif_ayirmayan_yontemde_hedef_iddia_ETMEZ_ama_kontur_KALIR(monkeypatch):
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     img = np.full((224, 224, 3), 100, np.uint8)
     monkeypatch.setattr(ict, "termal_cam_haritasi", lambda *a, **k: (img, _gauss(), "Healthy"))
@@ -117,7 +117,7 @@ def istemci(monkeypatch):
 
 def test_KRITIK_router_xai_gosterim_GECIRIR(istemci, monkeypatch):
     client, air = istemci
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     class _P:
         def predict(self, image_path, threshold=0.5):
@@ -144,8 +144,8 @@ def test_KRITIK_router_xai_gosterim_GECIRIR(istemci, monkeypatch):
 
 
 def test_KRITIK_GPU_servisi_PARITE_xai_gosterim(monkeypatch):
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
-    from ai_service import app as svc
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
+    from pemf_ai_service import app as svc
 
     class _P:
         session = type("S", (), {"get_providers": lambda self: ["CPUExecutionProvider"]})()

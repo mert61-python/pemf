@@ -16,8 +16,8 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-PETRI_YAML = KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
-FANTOM_YAML = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
+PETRI_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
+FANTOM_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
 #: (madde, YAML, işaretin AÇIKLADIĞI anahtar) — beklenenler burada sabit (kaynaktan okunmaz).
 MADDELER = [
     ("#1", PETRI_YAML, "a1_cabin_mm"),

@@ -35,7 +35,7 @@ BOZUK = {
 @pytest.mark.parametrize("model", ["fantom", "petri"])
 @pytest.mark.parametrize("ad", sorted(BOZUK))
 def test_KRITIK_bozuk_uyari_biciminde_SURULEMEZ(ad, model):
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     k = pk.degerlendir(_Sonuc(warnings=BOZUK[ad]), model=model)
     assert k["surulebilir"] is False, (
@@ -74,7 +74,7 @@ def test_KRITIK_saglayici_DIZE_uyarili_kareyi_LOKALIZE_saymaz(monkeypatch):
 
 
 def test_KARSIT_gecerli_bicim_ve_aciklama_parcalari():
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     gecerli = _Sonuc(
         warnings=["pemf_axis_sign_assumed: fantom merkezi: u->+y", "layout_unregistered: kimlikler KONUM SIRALI"]

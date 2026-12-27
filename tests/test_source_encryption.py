@@ -136,7 +136,7 @@ def test_build_betigi_KAYNAK_AGACINI_sifrelemeyi_REDDEDER(tmp_path, monkeypatch,
     """En tehlikeli kaza: geliştirme ağacını şifrelemek. Yol 'dist' içermiyorsa DURMALI."""
     from tools.build import encrypt_sources as es
 
-    kaynak_gibi = tmp_path / "guii" / "ai_hub"
+    kaynak_gibi = tmp_path / "guii" / "pemf_ai"
     kaynak_gibi.mkdir(parents=True)
     monkeypatch.setattr(sys, "argv", ["encrypt_sources.py", "--dist", str(tmp_path / "guii")])
     assert es.main() == 2

@@ -105,7 +105,9 @@ def test_KRITIK_model_yerelde_YOKSA_petri_paketi_YUKLENMEDEN_YOLOsuz_taniya_duse
                 raise AttributeError(ad)
             pytest.fail(f"model dosyası yokken petri dedektörü içe aktarıldı ({ad})")
 
-    monkeypatch.setitem(sys.modules, "ai_hub.inference_petri_dish.petri_cv_v2.petri_detector", _Yasak("petri_detector"))
+    monkeypatch.setitem(
+        sys.modules, "pemf_ai.inference_petri_dish.petri_cv_v2.petri_detector", _Yasak("petri_detector")
+    )
     assert betik.yolo_kur() is None
 
 

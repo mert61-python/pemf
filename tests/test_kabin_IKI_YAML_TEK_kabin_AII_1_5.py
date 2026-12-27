@@ -23,9 +23,9 @@ import pytest
 from pemf_testkit import capraz, kok
 
 KOK = kok()
-PETRI = KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
-FANTOM = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
-KEDI = KOK / "ai_hub" / "inference_cat_organ" / "cabin_config_example.yaml"
+PETRI = KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
+FANTOM = KOK / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
+KEDI = KOK / "backend/ai/src/pemf_ai" / "inference_cat_organ" / "cabin_config_example.yaml"
 KABIN_BOLUMLERI = ("aruco.", "geometry.", "camera.", "phantom_plate.", "pnp.", "phantom.")
 #: Nesneye özgü (petri plakası ↔ fantom) — kabin değil.
 NESNEYE_OZGU = {"phantom_plate.width_cm", "phantom_plate.height_cm"}
@@ -80,8 +80,8 @@ def test_KRITIK_kedi_organ_YAMLi_ile_kesisen_kabin_alanlari_ESIT():
 
 def test_KRITIK_yukleyiciler_AYNI_hedef_duzlemini_cozer():
     """YAML metni değil ÜRÜNÜN okuduğu değer: iki profil yükleyicisi aynı hedef düzlemini (karar #6) ve marker pozunu verir."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import load_cabin_config as fantom_yukle
-    from ai_hub.inference_petri_dish.petri_cv_v2 import load_cabin_config as petri_yukle
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import load_cabin_config as fantom_yukle
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import load_cabin_config as petri_yukle
 
     p, f = petri_yukle(None), fantom_yukle(None)
     assert (p.phantom_plate.hedef_duzlem_indeksi, p.phantom_plate.hedef_duzlem_mm) == (

@@ -52,7 +52,7 @@ PETRI_HEDEF_Y = -172.0  # YAML hedef_duzlem_cm −17,2 (kuyu tabanı)
 
 
 def _fantom(duzlem, *, kamera_indeksi=1):
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     pl = PhantomCvPipeline(load_cabin_config(None), duzlem=duzlem, kamera_indeksi=kamera_indeksi)
     pl._predictor = _SahteEM()
@@ -61,8 +61,8 @@ def _fantom(duzlem, *, kamera_indeksi=1):
 
 def _aruco_yasak(monkeypatch):
     """Sabit düzlem kipinde ArUco ARANMAZ — iki hat da çağırırsa test düşer."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import pipeline as fp
-    from ai_hub.inference_petri_dish.petri_cv_v2 import pipeline as pp
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import pipeline as fp
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import pipeline as pp
 
     def _yasak(*_a, **_k):
         raise AssertionError("sabit düzlem kipinde ArUco ARANDI")
@@ -235,7 +235,7 @@ def test_GORUS_ALANI_on_kor_serit_bagimsiz_izdusumle_ayni(sentetik):
 
 
 def test_KRITIK_petri_SABIT_DUZLEM_24_kuyu_KABIN_mm_ve_SURULEBILIR(sentetik, tmp_path, monkeypatch):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     _aruco_yasak(monkeypatch)
     duz = _sentetik_kayit(tmp_path, sentetik)
@@ -273,7 +273,7 @@ def test_KRITIK_petri_SABIT_DUZLEM_24_kuyu_KABIN_mm_ve_SURULEBILIR(sentetik, tmp
 def test_KRITIK_kamera_2cm_2derece_OYNARSA_hedef_YOK_kosulsuzda_da(sentetik, tmp_path, ad, kamera, egim):
     """KA KP1: 2 cm AŞAĞI inen kamerada plaka kabin düzleminde %10'dan büyük ölçülür → geometri kapısı ızgarayı önce keser (ayrı test
     `test_KRITIK_kamera_2cm_ASAGI_plaka_OLCUSU_tutmaz_GEOMETRI_kapisi`); kuyu aralığının tek başına yakaladığı en büyük iniş 1,5 cm."""
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     duz = _sentetik_kayit(tmp_path, sentetik)
     R2, t2 = sh.poz(kamera, egim)
@@ -292,7 +292,7 @@ def test_KRITIK_kamera_2cm_2derece_OYNARSA_hedef_YOK_kosulsuzda_da(sentetik, tmp
 def test_KRITIK_kamera_2cm_ASAGI_plaka_OLCUSU_tutmaz_GEOMETRI_kapisi(sentetik, tmp_path):
     """KA KP1: kamera 2 cm aşağı → plaka eski düzlemde 138 × 94 mm ölçülür (> %10) → ızgara KURULMAZ (`plate_geometry`), koşulsuzda da
     ham YOLO'ya düşülmez → kuyu / konum / hedef YOK."""
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     duz = _sentetik_kayit(tmp_path, sentetik)
     R2, t2 = sh.poz((27.5, 175.0, -122.5), 15.0)
@@ -451,7 +451,7 @@ def test_KRITIK_T2B_gercek_kare_sahne_AYNI_kamera_gecer_EGIM_degisince_kamera_oy
 
 def test_KRITIK_T2B_BOS_kabin_fantomsuz_kare_SIFIR_fantom_hedefi(tmp_path):
     """T2B B1: fantomsuz kabinde v1 HSV yedeği kadrajın tamamını "fantom" sayıp 7–25 "sürülebilir" tümör veriyordu."""
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     duz = _t2b_kalibrasyon(tmp_path, fantom={"kalinlik_mm": 30.0, "tumor_derinligi_mm": 5.0, "boy_mm": [104.1, 65.0]})
     res, _ = _fantom(duz).process_image(_t2b("son_02"))
@@ -467,9 +467,8 @@ def test_KRITIK_fantom_KOYULUK_orani_gercek_fantomu_ISIK_yansimasindan_ayirir():
     """§1d: boy denetimi tek başına yetmedi (T2B `son_02` yansıması 86 × 71 mm — ayara %17 yakın). Tümör / gövde parlaklık oranı:
     hocanın 9 fantomu ≤ 0,71, T2B yansımaları ≥ 1,01 (ölçüldü) — test kendi eşiğini taşır."""
     import cv2
-
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import load_cabin_config
-    from ai_hub.inference_em_fantom.phantom_cv_v3.tumor_detect import TumorDetectCfg, detect_phantom_tumors
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.tumor_detect import TumorDetectCfg, detect_phantom_tumors
 
     sd = _sd()
     v2 = load_cabin_config(None).phantom_v2
@@ -507,7 +506,7 @@ def _fantom_kalibrasyonu(tmp_path, kalinlik_mm=30.0, derinlik_mm=5.0, *, referan
     ust_y = -175.0 + kalinlik_mm
     C = np.array([0.0, ust_y + 315.0, 0.0])
     R = np.array([[-1.0, 0, 0], [0, 0, -1.0], [0, -1.0, 0]])  # görüntü sağı −X, aşağısı −Z (ön), bakış aşağı
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import load_cabin_config
 
     sha = _sd().npz_sha256(load_cabin_config(None).intrinsics_path())
     kal = _kal(
@@ -525,7 +524,7 @@ def _fantom_kalibrasyonu(tmp_path, kalinlik_mm=30.0, derinlik_mm=5.0, *, referan
 
 
 def test_KRITIK_fantom_SABIT_DUZLEM_hedef_Y_ust_yuzey_eksi_DERINLIK_ve_surulebilir(tmp_path, monkeypatch):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     _aruco_yasak(monkeypatch)
     img, duz = _fantom_kalibrasyonu(tmp_path)
@@ -574,7 +573,7 @@ def test_KRITIK_fantomda_SAHNE_olculemezse_kamera_DOGRULANAMAZ_hedef_yok(tmp_pat
 )
 @pytest.mark.parametrize("model", ["petri", "fantom"])
 def test_KRITIK_FIZIKSEL_kod_KOSULSUZDA_da_keser_ve_EYLEM_soyler(kod, model):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     sonuc = {"success": True, "pemf_valid": False, "reliable": True, "warnings": [f"{kod}: ayrinti"]}
     for kosulsuz in (False, True):
@@ -585,7 +584,7 @@ def test_KRITIK_FIZIKSEL_kod_KOSULSUZDA_da_keser_ve_EYLEM_soyler(kod, model):
 
 
 def test_KARSIT_FIZIKSEL_kod_YOKKEN_genel_pemf_gecersiz_aynen():
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     k = pemf_kapisi.degerlendir({"success": True, "pemf_valid": False, "warnings": []}, model="petri")
     assert k["nedenler"] == ["pemf_gecersiz"], k
@@ -650,7 +649,7 @@ def test_KRITIK_KOR_BOLGE_plaka_kare_kenarina_degerse_ENGEL_ve_YON(sentetik, tmp
     """Sahip (KD-1): numune kısmen kör bölgede → hedef YOK + hangi yöne kaydırılacağı (kod `kor_bolge_<yön>`, PEMF kapısı FİZİKSEL)."""
     from types import SimpleNamespace
 
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     sd = _sd()
     duz = _sentetik_kayit(tmp_path, sentetik)

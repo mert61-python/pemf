@@ -3,7 +3,7 @@
 
 🔴 ÖLÇÜLEN (26-11, Y325): Y311 cırcırı yalnız DENETIM istemlerinde + hafızadaydı; CI eşikleri tabanın ALTINDAYDI (jest 99/98/93/99 ↔
 taban 100/99,29/94,38/100 · cargo 95 ↔ 96,04 · site 99/99/96/99 ↔ 100/100/98,21/100) → yeni kod yüzdeyi sessizce eritebiliyordu.
-Kapı: (a) taban dosyası geçerli (her paket, 0–100, ai_hub / kart yazılımı dışarıdakiler gerekçeli) · (b) pyproject `fail_under` = sunucu
+Kapı: (a) taban dosyası geçerli (her paket, 0–100, pemf_ai / kart yazılımı dışarıdakiler gerekçeli) · (b) pyproject `fail_under` = sunucu
 tabanı · (c) jest / vitest eşikleri JSON'dan okunur (sabit sayı YOK) · (d) cargo `--fail-under-lines` = taban − ölçülmüş pay · (e) her
 iş akışında fark kapsamı adımı + tam geçmiş · (f) `tools/ci/kapsam_tabani_kapisi.py`: taban altı → 1 (önce-KIRMIZI, gerçek coverage verisiyle),
 %100 tabanda yuvarlama payı YOK · (g) CLAUDE.md "Test kapsamı — kalıcı kural" bölümü taban dosyasını işaret eder."""
@@ -38,22 +38,24 @@ _fk_spec.loader.exec_module(fk)
 
 
 def test_KRITIK_taban_dosyasi_GECERLI_her_paket_ve_DISARIDAKILER_gerekceli():
-    assert set(TABAN) == {"sunucu", "istemci_jest", "site_vitest", "baslatici_cargo", "ai_hub", "kart_yazilimi"}
+    assert set(TABAN) == {"sunucu", "istemci_jest", "site_vitest", "baslatici_cargo", "pemf_ai", "kart_yazilimi"}
     for ad, p in TABAN.items():
         for alan in ("satir", "deyim", "dal", "islev"):
             if alan in p:
                 assert 0.0 <= float(p[alan]) <= 100.0, (ad, alan)
-    for ad in ("ai_hub", "kart_yazilimi"):
+    for ad in ("pemf_ai", "kart_yazilimi"):
         assert TABAN[ad]["disarida"] and all(len(g) >= 20 for g in TABAN[ad]["disarida"].values()), ad
 
 
 def test_KRITIK_pyproject_fail_under_SUNUCU_tabanina_esit_ai_hub_toplam_DISINDA():
     cov = _toml.loads((KOK / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["coverage"]
     assert float(cov["report"]["fail_under"]) == TABAN["sunucu"]["satir"]
-    assert "ai_hub" in cov["run"]["source"] and "*/ai_hub/*" in cov["report"]["omit"]
-    disari_py = [k for k in TABAN["ai_hub"]["disarida"] if k.endswith(".py")]
-    assert all(any(o.endswith(k.split("ai_hub/", 1)[1]) for o in cov["run"]["omit"]) for k in disari_py), (
-        "ai_hub dışarıdaki listesi ↔ run.omit tutarsız"
+    assert "pemf_ai" in cov["run"]["source"] and "*/pemf_ai/*" not in cov["report"]["omit"], (
+        "paketin tamamı dışarıda: sunucu toplamındaki `pemf_ai.oneri` de ölçümden düşer"
+    )
+    disari_py = [k for k in TABAN["pemf_ai"]["disarida"] if k.endswith(".py")]
+    assert all(any(o.endswith(k.split("pemf_ai/", 1)[1]) for o in cov["run"]["omit"]) for k in disari_py), (
+        "pemf_ai dışarıdaki listesi ↔ run.omit tutarsız"
     )
 
 
@@ -129,13 +131,13 @@ def test_KRITIK_her_is_akisinda_FARK_KAPSAMI_adimi_ve_TAM_gecmis():
 
 def test_KRITIK_karsilastir_TABAN_ALTI_kirmizi_yuz_tabanda_yuvarlama_PAYI_YOK():
     # Y439: karşılaştırma kapsanmayan SATIR sayısıyla — %100 tabanda izin 0 (yuvarlama payı yok); tolerans 0 = eski katı kural
-    t = {"sunucu": {"satir": 100.0}, "ai_hub": {"satir": 61.37}}
+    t = {"sunucu": {"satir": 100.0}, "pemf_ai": {"satir": 61.37}}
     o = ktk.Olcum
-    assert ktk.karsilastir({"sunucu": o(100.0, 30000, 0), "ai_hub": o(61.37, 10000, 3863)}, t, 0) == ([], [])
-    k, _ = ktk.karsilastir({"sunucu": o(99.997, 30000, 1), "ai_hub": o(70.0, 10000, 3000)}, t, 0)
+    assert ktk.karsilastir({"sunucu": o(100.0, 30000, 0), "pemf_ai": o(61.37, 10000, 3863)}, t, 0) == ([], [])
+    k, _ = ktk.karsilastir({"sunucu": o(99.997, 30000, 1), "pemf_ai": o(70.0, 10000, 3000)}, t, 0)
     assert len(k) == 1 and k[0].startswith("sunucu:")
-    k, _ = ktk.karsilastir({"sunucu": o(100.0, 30000, 0), "ai_hub": o(61.36, 10000, 3864)}, t, 0)
-    assert len(k) == 1 and "ai_hub" in k[0] and "DÜŞÜRÜLMEZ" in k[0]
+    k, _ = ktk.karsilastir({"sunucu": o(100.0, 30000, 0), "pemf_ai": o(61.36, 10000, 3864)}, t, 0)
+    assert len(k) == 1 and "pemf_ai" in k[0] and "DÜŞÜRÜLMEZ" in k[0]
 
 
 _OLCUM_BETIGI = """
@@ -145,9 +147,10 @@ sys.path.insert(0, ".")
 c = coverage.Coverage(data_file=".coverage", config_file="pyproject.toml")
 c.start()
 a = importlib.import_module("paket.a")
-b = importlib.import_module("ai_hub.b")
+b = importlib.import_module("pemf_ai.b")
 a.f()
 b.g(True)
+importlib.import_module("pemf_ai.oneri.c").h()
 if sys.argv[1] == "1":
     b.g(False)
 c.stop()
@@ -156,7 +159,7 @@ c.save()
 
 
 def _kapsam_verisi(tmp_path: Path, kos_b: bool) -> Path:
-    """Gerçek coverage verisi: `paket/a.py` (sunucu benzeri) + `ai_hub/b.py`; `kos_b` False → ai_hub'ın yarısı koşmaz.
+    """Gerçek coverage verisi: `paket/a.py` + `pemf_ai/oneri/c.py` (sunucu toplamı) + `pemf_ai/b.py`; `kos_b` False → pemf_ai'nin yarısı koşmaz.
 
     ⚠️ ALT SÜREÇTE (ölçüldü 27-11, CI eşi tam koşusu): süreç içinde ikinci bir `Coverage().start()` pytest-cov'un izleyici yığınını
     bozuyordu — xdist işçisi "Expected current collector …" iç hatasıyla düştü, `.coverage` birleşmedi (kapsam kapısı kör kaldı).
@@ -166,17 +169,19 @@ def _kapsam_verisi(tmp_path: Path, kos_b: bool) -> Path:
     import sys
 
     (tmp_path / "paket").mkdir()
-    (tmp_path / "ai_hub").mkdir()
+    (tmp_path / "pemf_ai" / "oneri").mkdir(parents=True)
     (tmp_path / "paket" / "__init__.py").write_text("", encoding="utf-8")
-    (tmp_path / "ai_hub" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "pemf_ai" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "pemf_ai" / "oneri" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "pemf_ai" / "oneri" / "c.py").write_text("def h():\n    return 3\n", encoding="utf-8")
     (tmp_path / "paket" / "a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
-    (tmp_path / "ai_hub" / "b.py").write_text(
+    (tmp_path / "pemf_ai" / "b.py").write_text(
         "def g(x):\n    if x:\n        return 1\n    return 2\n", encoding="utf-8"
     )
     ayar = tmp_path / "pyproject.toml"
     ayar.write_text(
-        '[tool.coverage.run]\nsource = ["paket", "ai_hub"]\nrelative_files = true\n'
-        '[tool.coverage.report]\nomit = ["*/ai_hub/*"]\n',
+        '[tool.coverage.run]\nsource = ["paket", "pemf_ai"]\nrelative_files = true\n'
+        '[tool.coverage.report]\nomit = ["*/pemf_ai/__init__.py", "*/pemf_ai/b.py"]\n',
         encoding="utf-8",
     )
     (tmp_path / "olc.py").write_text(_OLCUM_BETIGI, encoding="utf-8")
@@ -197,14 +202,20 @@ def test_KRITIK_olc_GERCEK_veride_sunucu_ve_ai_hub_AYRI_taban_alti_KIRMIZI(tmp_p
     ayar = _kapsam_verisi(tmp_path, kos_b=False)
     monkeypatch.chdir(tmp_path)
     olcum = ktk.olc(tmp_path / ".coverage", tmp_path / "c.json", ayar)
-    assert olcum["sunucu"].yuzde == 100.0 and olcum["sunucu"].eksik == 0, "ai_hub sunucu toplamına karıştı"
-    assert 0 < olcum["ai_hub"].yuzde < 100.0 and olcum["ai_hub"].satirlar == ("ai_hub/b.py:4",)
+    assert olcum["sunucu"].yuzde == 100.0 and olcum["sunucu"].eksik == 0, "pemf_ai sunucu toplamına karıştı"
+    # C9: `pemf_ai.oneri` SUNUCU toplamında (a.py 2 + c.py 2 satır), AI toplamında DEĞİL (b.py 4 satır)
+    assert (olcum["sunucu"].toplam, olcum["pemf_ai"].toplam) == (4, 4), olcum
+    assert 0 < olcum["pemf_ai"].yuzde < 100.0 and olcum["pemf_ai"].satirlar == ("pemf_ai/b.py:4",)
     dosyalar = {Path(k).as_posix() for k in json.loads((tmp_path / "c.json").read_text(encoding="utf-8"))["files"]}
-    assert {"ai_hub/__init__.py", "ai_hub/b.py", "paket/__init__.py", "paket/a.py"} <= dosyalar, (
-        f"birleşik raporda yol TEK anlamlı değil / ai_hub yok: {dosyalar}"
-    )
-    taban = {"sunucu": {"satir": 100.0}, "ai_hub": {"satir": 100.0}}
-    assert ktk.karsilastir(olcum, taban, 0)[0], "taban altı ai_hub YEŞİL geçti"
+    assert {
+        "pemf_ai/__init__.py",
+        "pemf_ai/b.py",
+        "pemf_ai/oneri/c.py",
+        "paket/__init__.py",
+        "paket/a.py",
+    } <= dosyalar, f"birleşik raporda yol TEK anlamlı değil / pemf_ai yok: {dosyalar}"
+    taban = {"sunucu": {"satir": 100.0}, "pemf_ai": {"satir": 100.0}}
+    assert ktk.karsilastir(olcum, taban, 0)[0], "taban altı pemf_ai YEŞİL geçti"
 
 
 def test_main_kor_ve_kirmizi_ve_yesil(tmp_path, monkeypatch, capsys):
@@ -213,14 +224,18 @@ def test_main_kor_ve_kirmizi_ve_yesil(tmp_path, monkeypatch, capsys):
     (tmp_path / "bozuk").write_bytes(b"bozuk")
     assert ktk.main(["--veri", str(tmp_path / "bozuk")]) == 2
     monkeypatch.setattr(
-        ktk, "olc", lambda v, x: {"sunucu": ktk.Olcum(100.0, 1000, 0), "ai_hub": ktk.Olcum(50.0, 1000, 500)}
+        ktk, "olc", lambda v, x: {"sunucu": ktk.Olcum(100.0, 1000, 0), "pemf_ai": ktk.Olcum(50.0, 1000, 500)}
     )
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     t = tmp_path / "t.json"
     tol = {ktk.TOLERANS_ANAHTARI: {"kapsanmayan_satir": 10}}
-    t.write_text(json.dumps({"paketler": {"sunucu": {"satir": 100}, "ai_hub": {"satir": 60}}, **tol}), encoding="utf-8")
+    t.write_text(
+        json.dumps({"paketler": {"sunucu": {"satir": 100}, "pemf_ai": {"satir": 60}}, **tol}), encoding="utf-8"
+    )
     assert ktk.main(["--veri", str(tmp_path / "bozuk"), "--taban", str(t)]) == 1
-    t.write_text(json.dumps({"paketler": {"sunucu": {"satir": 100}, "ai_hub": {"satir": 50}}, **tol}), encoding="utf-8")
+    t.write_text(
+        json.dumps({"paketler": {"sunucu": {"satir": 100}, "pemf_ai": {"satir": 50}}, **tol}), encoding="utf-8"
+    )
     assert ktk.main(["--veri", str(tmp_path / "bozuk"), "--taban", str(t)]) == 0
     assert "tamam" in capsys.readouterr().out
 

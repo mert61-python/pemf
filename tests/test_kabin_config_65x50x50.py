@@ -27,10 +27,10 @@ from pemf_testkit import capraz, kok
 
 KOK = kok()
 YAMLLAR = {
-    "cat_organ": KOK / "ai_hub" / "inference_cat_organ" / "cabin_config_example.yaml",
+    "cat_organ": KOK / "backend/ai/src/pemf_ai" / "inference_cat_organ" / "cabin_config_example.yaml",
     # AI-2 C6: v1 `phantom_cv` / `petri_cv` emekli → hocanın v3 / v2 profil YAML'ları (aynı saha kabin çekirdeği).
-    "em_fantom": KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml",
-    "petri": KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml",
+    "em_fantom": KOK / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml",
+    "petri": KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml",
 }
 # T2B (2026-10-23 olcusu; TEZGAH-2B.md §7). Sessiz bolge kurali kenardan TURETILIR (asagida).
 EXTENT = [55.5, 35.0, 40.5]
@@ -92,9 +92,9 @@ def test_uc_pipeline_AYNI_kabini_tanimlar():
 def test_KRITIK_cat_organ_predictor_paketli_yamli_YUKLER(monkeypatch):
     """2026-09-08 öncesi: DEFAULT config → has_perspective_data False → ArUco yolu hiç çalışmıyordu."""
     capraz.paket_yoksa_atla("cv2")
-    from ai_hub.inference_cat_organ import catorgan_predictor as cp
-    from ai_hub.inference_cat_organ.lib import qr as _qr
-    from ai_hub.inference_cat_organ.lib.cabin_config import has_perspective_data, is_camera_anchored
+    from pemf_ai.inference_cat_organ import catorgan_predictor as cp
+    from pemf_ai.inference_cat_organ.lib import qr as _qr
+    from pemf_ai.inference_cat_organ.lib.cabin_config import has_perspective_data, is_camera_anchored
 
     monkeypatch.setattr(cp.CatOrganPredictor, "_resolve_models", lambda self, models_dir: None)
     p = cp.CatOrganPredictor(device="cpu")
@@ -108,7 +108,7 @@ def test_KRITIK_cat_organ_predictor_paketli_yamli_YUKLER(monkeypatch):
 def test_cat_organ_yaml_yoksa_DEFAULT_a_duser(monkeypatch, tmp_path):
     """Bozuk/eksik yaml analizi düşürmez (kalibrasyonsuz eski davranış)."""
     capraz.paket_yoksa_atla("cv2")
-    from ai_hub.inference_cat_organ import catorgan_predictor as cp
+    from pemf_ai.inference_cat_organ import catorgan_predictor as cp
 
     monkeypatch.setattr(cp.CatOrganPredictor, "_resolve_models", lambda self, models_dir: None)
     monkeypatch.setattr(cp, "varsayilan_kabin_yaml", lambda: str(tmp_path / "yok.yaml"))
@@ -137,7 +137,7 @@ def test_marker_sayfasi_cv2_ile_ID0_ve_KENAR_bulunur():
 
 
 def test_kilavuz_ayni_sayilari_soyler_ve_marker_png_depoda():
-    k = (KOK / "ai_hub" / "KABIN_KURULUM_KILAVUZU.md").read_text(encoding="utf-8")
+    k = (KOK / "backend/ai/src/pemf_ai" / "KABIN_KURULUM_KILAVUZU.md").read_text(encoding="utf-8")
     for s in (
         "[55.5, 35, 40.5]",
         "[2.75, 19.5, -12.25]",
@@ -149,7 +149,7 @@ def test_kilavuz_ayni_sayilari_soyler_ve_marker_png_depoda():
         assert s in k, f"kılavuzda {s} yok"
     sayfa = f"PEMF_ArUco_Marker_5X5_50_ID0_{ISARET_KENAR_CM:g}cm_A4"
     assert f"{sayfa}.pdf" in k and "kabin_marker_a4.py" in k
-    assert (KOK / "ai_hub" / f"{sayfa}.png").exists()
+    assert (KOK / "backend/ai/src/pemf_ai" / f"{sayfa}.png").exists()
 
 
 def test_marker_pdf_A4_sayfa_boyutunda_uretilir(tmp_path):

@@ -25,7 +25,8 @@ import pytest
 from pemf_testkit import capraz, kok
 
 KOK = kok()
-_MODUL = "ai_hub/inference_human_kidney_rna"
+_MODUL = "ai_hub/inference_human_kidney_rna"  # model VERİ adı (envanter satırı)
+_KAYNAK = "backend/ai/src/pemf_ai/inference_human_kidney_rna"  # depodaki modül
 _ONNX = f"{_MODUL}/mlp_medium_kirc.onnx"  # testte pinli (envanterden okunmaz)
 _PT = f"{_MODUL}/mlp_medium_kirc.pt"
 
@@ -53,12 +54,11 @@ def test_KRITIK_envanter_satiri_CIKARIMIN_ACTIGI_dosya(monkeypatch):
     global _KANCA_KURULDU
     capraz.paket_yoksa_atla("onnxruntime")
     capraz.paket_yoksa_atla("joblib")
-    capraz.atla_yoksa(_ONNX)
+    capraz.atla_yoksa(f"{_KAYNAK}/mlp_medium_kirc.onnx")
     import numpy as np
     import onnxruntime as ort
     import pandas as pd
-
-    from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as ihr
+    from pemf_ai.inference_human_kidney_rna import inference_human_kidney_rna as ihr
 
     onnx_acilan: list[str] = []
     gercek = ort.InferenceSession
@@ -98,13 +98,13 @@ def duzen(tmp_path, monkeypatch):
     # KP-1 TEST HİJYENİ (BEK bulgusu, mekanizma ölçüldü 2026-11-01): `ai_hazirlik(derin=0)`'ın `find_spec` taraması ÜST paketleri içe
     # aktarır — `petri_cv_v2/__init__.py` → `pipeline.py` → `em_petri`, ve `em_petri` ağırlık yolunu İÇE AKTARMA anında çözer. İlk yükleme
     # bu sahte donmuş düzende (boş tmp model kökü) olursa bayat yol + `MODEL_DOWNLOAD_ERROR` süreç boyu `sys.modules`'ta kalır → ardından
-    # koşan petri testleri "BaggingRegressor.onnx bulunamadı" (HTTP 500). Önce GERÇEK ortamda bir kez tara; düzen boyunca YENİ `ai_hub`
+    # koşan petri testleri "BaggingRegressor.onnx bulunamadı" (HTTP 500). Önce GERÇEK ortamda bir kez tara; düzen boyunca YENİ `pemf_ai`
     # modülü yüklenmediğini teardown'da doğrula (envantere içe aktarmada yol çözen yeni paket eklenirse burada kırmızı).
     import pemf_backend.api.ai_router as air
 
     for _ad, import_yolu, _model in air._AI_MODUL_ENVANTERI:
         air._modul_hazir_mi(import_yolu, False)
-    once = {m for m in sys.modules if m.startswith("ai_hub")}
+    once = {m for m in sys.modules if m.startswith("pemf_ai")}
     meipass = tmp_path / "runtime" / "PEMF_Backend" / "_internal"
     (meipass / "ai_models").mkdir(parents=True)
     profil = tmp_path / "ai_models"
@@ -113,8 +113,8 @@ def duzen(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "_MEIPASS", str(meipass), raising=False)
     monkeypatch.setenv("PEMF_AI_MODELS_DIR", str(profil))
     yield meipass, profil
-    yeni = sorted({m for m in sys.modules if m.startswith("ai_hub")} - once)
-    assert not yeni, f"sahte donmuş düzende İLK kez yüklenen ai_hub modülü (bayat model yolu süreç boyu kalır): {yeni}"
+    yeni = sorted({m for m in sys.modules if m.startswith("pemf_ai")} - once)
+    assert not yeni, f"sahte donmuş düzende İLK kez yüklenen pemf_ai modülü (bayat model yolu süreç boyu kalır): {yeni}"
 
 
 def _kopyala(kaynak_rel: str, hedef: Path) -> None:
@@ -134,7 +134,9 @@ def _kidney_rna_satiri() -> dict:
 
 def test_KRITIK_ONNX_YOKKEN_pt_varken_hazirlik_kidney_rna_HAZIR_DEGIL(duzen):
     meipass, _ = duzen
-    _kopyala(_PT, meipass / _PT)  # .pt modülün yanında VAR, ONNX HİÇBİR yerde YOK
+    _kopyala(
+        f"{_KAYNAK}/mlp_medium_kirc.pt", meipass / _PT.replace("ai_hub/", "pemf_ai/")
+    )  # .pt modülün yanında VAR, ONNX HİÇBİR yerde YOK
     s = _kidney_rna_satiri()
     assert s["hazir"] is False and s["model"] == "model_yok", (
         f"çıkarımın ONNX'i yokken hazırlık kidney_rna={s} diyor (yalnız .pt var — çıkarım FileNotFoundError ile düşer)"
@@ -143,6 +145,6 @@ def test_KRITIK_ONNX_YOKKEN_pt_varken_hazirlik_kidney_rna_HAZIR_DEGIL(duzen):
 
 def test_KARSIT_ONNX_varken_hazirlik_kidney_rna_MODEL_OK(duzen):
     meipass, _ = duzen
-    _kopyala(_ONNX, meipass / _ONNX)
+    _kopyala(f"{_KAYNAK}/mlp_medium_kirc.onnx", meipass / _ONNX.replace("ai_hub/", "pemf_ai/"))
     s = _kidney_rna_satiri()
     assert s["model"] == "ok", f"çıkarımın ONNX'i modülün yanında varken hazırlık kidney_rna={s}"

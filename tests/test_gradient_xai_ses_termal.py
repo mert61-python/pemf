@@ -62,8 +62,7 @@ def _b64_gorsel_cozulur(b64: str) -> np.ndarray:
 @gercek_pt_gerekir
 def test_KRITIK_termal_isi_haritasi_URETIR_ve_DETERMINISTIK(tmp_path):
     import cv2
-
-    from ai_hub.cat_thermal.inference_cat_thermal import xai_termal_isi_haritasi
+    from pemf_ai.cat_thermal.inference_cat_thermal import xai_termal_isi_haritasi
 
     # Sentetik "termal" görüntü: sıcak merkezli gradyan (gerçekçi değil ama deterministik).
     yy, xx = np.mgrid[0:224, 0:224].astype(np.float32)
@@ -85,7 +84,7 @@ def test_KRITIK_termal_isi_haritasi_URETIR_ve_DETERMINISTIK(tmp_path):
 @gercek_pt_gerekir
 def test_KARSIT_KANIT_termal_PT_weights_only_TRUE():
     """Audit P3: PT yükleme pickle-RCE'ye kapalı olmalı (gelen kod False kullanıyordu)."""
-    src = (KOK / "ai_hub/cat_thermal/inference_cat_thermal.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai/cat_thermal/inference_cat_thermal.py").read_text(encoding="utf-8")
     i = src.index("def _build_thermal_model_pt")
     govde = src[i : i + 1600]
     assert "weights_only=True" in govde, "_build_thermal_model_pt weights_only=True DEĞİL (P3 regresyonu)"
@@ -96,8 +95,7 @@ def test_KARSIT_KANIT_termal_PT_weights_only_TRUE():
 @gercek_pt_gerekir
 def test_KRITIK_ses_isi_haritasi_URETIR(tmp_path):
     import soundfile as sf
-
-    from ai_hub.inference_cat_sound.inference_cat_sound import xai_ses_isi_haritasi
+    from pemf_ai.inference_cat_sound.inference_cat_sound import xai_ses_isi_haritasi
 
     # 1 sn sentetik miyav-benzeri sinyal (600→900 Hz süpürme + zarf)
     sr = 22050
@@ -116,13 +114,13 @@ def test_KRITIK_ses_isi_haritasi_URETIR(tmp_path):
 def test_KRITIK_pt_coz_ONCE_models_mount_sonra_downloader(tmp_path, monkeypatch):
     """ÖLÇÜLDÜ (cu128 smoke): imajda pemf_backend.ai.model_downloader YOK (Dockerfile minimal) →
     'No module named pemf_backend.ai.model_downloader' ile XAI zarif düşüşe takılıyordu. pt_coz
-    imajda (çözücü YOK) PEMF_AI_MODELS_DIR mount'una bakar (ai_service yolu); çözücü VARSA onu kullanır.
+    imajda (çözücü YOK) PEMF_AI_MODELS_DIR mount'una bakar (pemf_ai_service yolu); çözücü VARSA onu kullanır.
     ⚠️ D3I-E.1 (D3.48 · Y18): çözücü varken mount adayı ÖNCE ve DENETİMSİZ dönüyordu (launcher bu değişkeni hep verir) — artık mount
     çözücünün 1. köküdür ve bütünlük süzgecinden geçer (kapı: tests/test_D3I_pt_coz_PT_ikizi_butunluk_denetimli.py). Bu test imaj kolunu
     (çözücü içe aktarılamaz) ölçer."""
     import sys
 
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     hedef = tmp_path / "ai_hub" / "cat_thermal"
     hedef.mkdir(parents=True)
@@ -157,11 +155,11 @@ def test_KRITIK_pt_coz_ONCE_models_mount_sonra_downloader(tmp_path, monkeypatch)
 def test_YAPISAL_xai_fonksiyonlari_pt_coz_kullanir():
     """Beş gradient-XAI modülü de PT'yi TEK çözücüden almalı (imaj/klinik parite)."""
     for dosya in [
-        "ai_hub/cat_thermal/inference_cat_thermal.py",
-        "ai_hub/inference_cat_sound/inference_cat_sound.py",
-        "ai_hub/feline_reticulocytes/inference_feline_reticulocytes.py",
-        "ai_hub/inference_human_kidney_ct/inference_human_kidney_ct.py",
-        "ai_hub/inference_renal_histopath_kmc/inference_renal_histopath_kmc.py",
+        "backend/ai/src/pemf_ai/cat_thermal/inference_cat_thermal.py",
+        "backend/ai/src/pemf_ai/inference_cat_sound/inference_cat_sound.py",
+        "backend/ai/src/pemf_ai/feline_reticulocytes/inference_feline_reticulocytes.py",
+        "backend/ai/src/pemf_ai/inference_human_kidney_ct/inference_human_kidney_ct.py",
+        "backend/ai/src/pemf_ai/inference_renal_histopath_kmc/inference_renal_histopath_kmc.py",
     ]:
         src = (KOK / dosya).read_text(encoding="utf-8", errors="replace")
         assert "pt_coz(" in src, f"{dosya}: PT çözümü pt_coz'dan geçmiyor (GPU imajında kırılır)"
@@ -172,8 +170,8 @@ def test_YAPISAL_xai_cagri_tek_is_kilidi_ICINDE():
     """grad-cam hook'ları thread-safe değil (plan §2): explain çağrısı modül kilidi içinde olmalı."""
     for dosya, fn_adi in [
         # AI1.X1: termal CAM hesabı (kilit + explain) `termal_cam_haritasi`'na taşındı; xai_termal_isi_haritasi onu çağırır
-        ("ai_hub/cat_thermal/inference_cat_thermal.py", "def termal_cam_haritasi"),
-        ("ai_hub/inference_cat_sound/inference_cat_sound.py", "def xai_ses_isi_haritasi"),
+        ("backend/ai/src/pemf_ai/cat_thermal/inference_cat_thermal.py", "def termal_cam_haritasi"),
+        ("backend/ai/src/pemf_ai/inference_cat_sound/inference_cat_sound.py", "def xai_ses_isi_haritasi"),
     ]:
         src = (KOK / dosya).read_text(encoding="utf-8", errors="replace")
         i = src.index(fn_adi)
@@ -201,7 +199,7 @@ def test_KRITIK_termal_endpoint_explain_kablolamasi(istemci, monkeypatch, tmp_pa
     import cv2
 
     client, air = istemci
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     # analiz yolu: predictor mock (ONNX'siz), xai mock (PT'siz) → yalnız KABLOLAMA ölçülür
     class _P:
@@ -231,7 +229,7 @@ def test_KRITIK_termal_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
     import cv2
 
     client, air = istemci
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     class _P:
         def predict(self, image_path, threshold=0.5):
@@ -258,7 +256,7 @@ def test_KRITIK_ses_SESSIZLIK_KAPISI_xai_den_ONCE(istemci, monkeypatch, tmp_path
     import wave
 
     client, air = istemci
-    import ai_hub.inference_cat_sound.inference_cat_sound as ics
+    import pemf_ai.inference_cat_sound.inference_cat_sound as ics
 
     cagri = []
     monkeypatch.setattr(ics, "xai_ses_isi_haritasi", lambda *a, **k: cagri.append(1) or _SENT)
@@ -279,7 +277,7 @@ def test_KRITIK_ses_SESSIZLIK_KAPISI_xai_den_ONCE(istemci, monkeypatch, tmp_path
 
 # ── 5) parite ────────────────────────────────────────────────────────────────
 def test_YAPISAL_ai_service_ses_termal_XAI_paritesi():
-    src = (KOK / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     for uc, fn in [
         ('post("/infer/thermal")', "xai_termal_isi_haritasi"),
         ('post("/infer/sound")', "xai_ses_isi_haritasi"),

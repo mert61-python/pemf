@@ -18,12 +18,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
+from pemf_ai.inference_petri_dish import plausibility as pl
 
-from ai_hub.inference_petri_dish import plausibility as pl
 from pemf_testkit import capraz, kok
 
 KOK = kok()
-GIRDI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
+GIRDI = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 
 PETRI = GIRDI / "06_PetriKuyu.jpg"
 PETRI_ARUCO = GIRDI / "06b_PetriKuyu_aruco.jpg"
@@ -146,7 +146,7 @@ def test_bozuk_girdi_FAIL_OPEN():
 
 
 def test_tel_sozlesmesi_ai_router_ile_ESLESIYOR():
-    """`not_a_petri_plate` iki tarafta ayrı yazılı (ai_router ağır ai_hub import'u yapmasın diye).
+    """`not_a_petri_plate` iki tarafta ayrı yazılı (ai_router ağır pemf_ai import'u yapmasın diye).
     Sessizce ayrışırsa mikroservis yolunda 422 çevirimi ÇALIŞMAZ → burada kilitleniyor."""
     from pemf_backend.api import ai_router
 
@@ -163,8 +163,8 @@ def _yolo_yolu():
         return Path(_md) / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx"
     for aday in (
         KOK / "assets" / "models" / "ai_models" / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx",
-        KOK / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.onnx",
-        KOK / "ai_hub" / "inference_petri_dish" / "yolo11m-seg.pt",
+        KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "yolo11m-seg.onnx",
+        KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "yolo11m-seg.pt",
     ):
         if aday.exists():
             return aday
@@ -181,9 +181,9 @@ def _yolo_ve_petri_girdisi():
     `usefixtures` adları modül kapsamlı `boru_hatti`dan ÖNCE kurulur (model yokken boru hattı hiç kurulmaz)."""
     if _MODEL is None:
         capraz.atla(
-            "YOLO petri modeli (yolo11m-seg) bulunamadı — PEMF_AI_MODELS_DIR / assets/models/ai_models / ai_hub"
+            "YOLO petri modeli (yolo11m-seg) bulunamadı — PEMF_AI_MODELS_DIR / assets/models/ai_models / pemf_ai"
         )
-    capraz.atla_yoksa("ai_hub/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg")
+    capraz.atla_yoksa("backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg")
 
 
 entegrasyon = pytest.mark.usefixtures("_yolo_ve_petri_girdisi")
@@ -193,7 +193,7 @@ entegrasyon = pytest.mark.usefixtures("_yolo_ve_petri_girdisi")
 def boru_hatti():
     """AI-2 C6: v1 `petri_cv` emekli → hocanın v2'si TEKİL kap kipinde (`plate_type=0`): bu bölümün denetimi (dairesellik /
     güven / alan) v2'de tekil kipin kuralıdır. Plaka kipi (ürün varsayılanı) `plaka_hatti` ile ayrıca ölçülür."""
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     return PetriCvPipeline(load_cabin_config(None), yolo_model_path=_MODEL, yolo_device="cpu", plate_type=0)
 
@@ -201,7 +201,7 @@ def boru_hatti():
 @pytest.fixture(scope="module")
 def plaka_hatti(boru_hatti):
     """Ürün varsayılanı: hocanın 24 kuyucuklu plaka kipi (YAML `multiwell.plate_type`). Ağır modeller tekil hattan paylaşılır."""
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline
 
     h = PetriCvPipeline(boru_hatti.cfg, yolo_model_path=_MODEL, yolo_device="cpu")
     h.yolo = boru_hatti.yolo
@@ -261,7 +261,7 @@ def test_bobrek_CT_kesiti_REDDEDILIR(iki_kip, yol):
 
 @entegrasyon
 def test_kacis_kapagi_boru_hattinda_da_calisir(boru_hatti, monkeypatch):
-    capraz.atla_yoksa("ai_hub/PEMF_AI_Test_Girdileri/05_FantomTumor.jpeg")  # D5-F: eski düz pytest.skip
+    capraz.atla_yoksa("backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/05_FantomTumor.jpeg")  # D5-F: eski düz pytest.skip
     monkeypatch.setenv("PEMF_AI_PLAUSIBILITY_GUARD", "0")
     r, _ = boru_hatti.process_image(cv2.imread(str(FANTOM)))
     assert r.error != pl.PETRI_REJECT, "kaçış kapağı açıkken boru hattı yine de reddetti"
@@ -293,7 +293,9 @@ def test_uc_bobrek_CT_sine_422_doner():
     from fastapi.testclient import TestClient
     from pemf_backend.api import api_server
 
-    capraz.atla_yoksa("ai_hub/PEMF_AI_Test_Girdileri/07b_BobrekCT_kist.jpg")  # D5-F: eski düz pytest.skip
+    capraz.atla_yoksa(
+        "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/07b_BobrekCT_kist.jpg"
+    )  # D5-F: eski düz pytest.skip
     c = TestClient(api_server.app)
     with open(CT_KIST, "rb") as f:
         r = c.post("/api/ai/vision/em_petri", files={"file": ("ct.jpg", f, "image/jpeg")}, data={"plate_type": "0"})

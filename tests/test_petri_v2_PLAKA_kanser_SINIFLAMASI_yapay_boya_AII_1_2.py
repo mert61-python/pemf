@@ -53,7 +53,7 @@ def _boyali(ad):
 
 
 def _boru_hatti(tmp_path, **kw):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     yol = tmp_path / "yolo_ipucu_yok.onnx"
     yol.write_bytes(b"")
@@ -73,7 +73,7 @@ def test_KRITIK_boyali_kuyucuklar_KANSER_digerleri_SAGLIKLI(tmp_path, ad):
 
 @pytest.mark.parametrize("ad", _RESIMLER[:2])
 def test_KRITIK_yanlis_kontrol_kuyucugu_QC_ve_kapi_KESER(tmp_path, ad):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     r, _ = _boru_hatti(tmp_path, control_cancer=["A3"]).process_image(_boyali(ad))
     kodlar = {str(u).split(":", 1)[0] for u in r.warnings}

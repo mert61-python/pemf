@@ -55,7 +55,7 @@ def Kt():
 
 @pytest.fixture(scope="module")
 def At(Kt):
-    from ai_hub.odak.alan import TEK_YONLU, AlanModeli
+    from pemf_ai.odak.alan import TEK_YONLU, AlanModeli
 
     return AlanModeli(Kt, bipolar=TEK_YONLU)
 
@@ -84,8 +84,8 @@ class _KayitModel:
 
 @pytest.mark.parametrize("f", FREKANSLAR)
 def test_KRITIK_TY2c_tek_yonlu_FANTOM_modelleri_YUKSEKLIK_oznitelikli_ve_TEK_YONLU_kimlikli(Kt, f):
-    from ai_hub.odak.alan import TEK_YONLU, AlanModeli
-    from ai_hub.odak.model import model_al
+    from pemf_ai.odak.alan import TEK_YONLU, AlanModeli
+    from pemf_ai.odak.model import model_al
 
     m = model_al("FANTOM", f_hz=f, tek=True)
     assert m.ozellik_ad[:3] == ["tumor_x", "tumor_y", "tumor_z"] and m.ozellik_ad[-1] == "doz_mT", m.ozellik_ad
@@ -96,8 +96,8 @@ def test_KRITIK_TY2c_tek_yonlu_FANTOM_modelleri_YUKSEKLIK_oznitelikli_ve_TEK_YON
 
 @pytest.mark.parametrize("f", FREKANSLAR)
 def test_KRITIK_TY2c_tek_yonlu_ONNX_BUTUNLUK_listesinde_ve_MODEL_KATMANINDA_ayni_ozet(f):
-    from ai_hub.odak.alan import model_katmani_yolu
-    from ai_hub.odak.model import model_koku
+    from pemf_ai.odak.alan import model_katmani_yolu
+    from pemf_ai.odak.model import model_koku
 
     kok = model_koku("FANTOM", f, tek=True)
     assert _manifest()[f"ai_hub/odak/veri/{kok}.onnx"]["sha256"] == TEK_SHA[f]
@@ -107,14 +107,14 @@ def test_KRITIK_TY2c_tek_yonlu_ONNX_BUTUNLUK_listesinde_ve_MODEL_KATMANINDA_ayni
 
 @pytest.mark.parametrize("f", FREKANSLAR)
 def test_KARSIT_TY2c_cift_yonlu_FANTOM_modelleri_FK1_ile_AYNI(f):
-    from ai_hub.odak.model import model_koku
+    from pemf_ai.odak.model import model_koku
 
     assert _manifest()[f"ai_hub/odak/veri/{model_koku('FANTOM', f)}.onnx"]["sha256"] == CIFT_SHA[f]
 
 
 def test_KRITIK_TY2c_tek_yonlu_planda_YEREL_ALAN_hedefin_kendi_yuksekliginde(At):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import backend_to_olcum
 
     T = [20.0, At.taban_y + 27.0, 10.0]
     m = _KayitModel(At, ["tumor_x", "tumor_y", "tumor_z", "doz_mT"])
@@ -128,9 +128,9 @@ def test_KRITIK_TY2c_tek_yonlu_planda_YEREL_ALAN_hedefin_kendi_yuksekliginde(At)
 def test_KRITIK_TY2c_GERCEK_tek_yonlu_model_GERCEK_fantom_tumorlerinde_PLAN_engelsiz_ve_DOZ_tutar(Kt, f):
     """Gerçek tek yönlü ONNX (AI model katmanı) + örnek kalibrasyon + tek yönlü eğri: FK0 P2 yerleşiminin üç tümörü üst yüzün 3 mm altında —
     plan engelsiz, tek yönlü, beklenen doz istenene ±%10, duty ≤ 0,5."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import TEK_YONLU, AlanModeli
-    from ai_hub.odak.model import model_al
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import TEK_YONLU, AlanModeli
+    from pemf_ai.odak.model import model_al
 
     Af = AlanModeli(Kt, f_hz=f, bipolar=TEK_YONLU)
     m = model_al("FANTOM", f_hz=f, tek=True)

@@ -32,7 +32,7 @@ class _Harita:
 
     def kabin_noktasi(self, px, y_mm, kabin_siniri=True):
         if self.hata:
-            from ai_hub.cv_ortak.sabit_duzlem import KesisimGecersiz
+            from pemf_ai.cv_ortak.sabit_duzlem import KesisimGecersiz
 
             raise KesisimGecersiz("isin hedef duzlemine paralel")
         if self.sabit:
@@ -57,7 +57,7 @@ def _kare(w=1000, h=700, merkez=(500, 350), tumorler=TUMOR_MM, ek=None):
 
 
 def _ag():
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import ayar_gudumlu
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import ayar_gudumlu
 
     return ayar_gudumlu
 
@@ -73,7 +73,7 @@ def test_KRITIK_FK1_cekirdeksiz_ARALIKLI_uc_tumor_TEK_fantomda_govde_FANTOM_boyu
 
 def test_KARSIT_FK1_hocanin_v2si_ayni_karede_UC_tumoru_TEK_fantomda_TOPLAYAMAZ():
     """Bulgu belgesi: siyah çekirdeksiz ve aralıklı tümörlerde v2 kümesi tek tümör → gövde tümör boyunda."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3.tumor_detect import detect_phantom_tumors
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.tumor_detect import detect_phantom_tumors
 
     det = detect_phantom_tumors(_kare())
     assert not det.success or len(det.tumors) < 3 or det.phantom.bbox_px[2] * MM_PX < 0.5 * BOY[0]
@@ -140,7 +140,7 @@ def test_KRITIK_FK1_govde_KURULAMAZSA_tespit_YOK(monkeypatch):
 
 @pytest.mark.parametrize("ayar", [{}, {"kalinlik_mm": "yok"}, {"kalinlik_mm": 0.0}, {"kalinlik_mm": float("nan")}])
 def test_KARSIT_FK1_hat_fantom_KALINLIGI_yok_ya_da_gecersiz_AYAR_GUDUMLU_calismaz(ayar):
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     pl = PhantomCvPipeline(load_cabin_config(None), manual_fallback=False)
     kd = SimpleNamespace(
@@ -150,7 +150,7 @@ def test_KARSIT_FK1_hat_fantom_KALINLIGI_yok_ya_da_gecersiz_AYAR_GUDUMLU_calisma
 
 
 def test_KRITIK_FK1_hat_BOY_girilmezse_TEZGAH_fantomu_varsayilani_ile_bulur():
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     pl = PhantomCvPipeline(load_cabin_config(None), manual_fallback=False)
     kd = SimpleNamespace(

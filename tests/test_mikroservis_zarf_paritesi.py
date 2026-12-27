@@ -3,7 +3,7 @@
 """MİKROSERVİS ↔ GÖMÜLÜ YOL ZARF PARİTESİ — denetim 2026-08-28 #09.
 
 Aynı arayüz iki taşımayı da tüketiyor: gömülü yol (`backend/server/src/pemf_backend/api/ai_router.py`, klinik EXE) ve GPU
-mikroservisi (`ai_service/app.py`, Docker). Yanıt zarfları AYRIŞINCA arayüz veriyi göremiyor ve
+mikroservisi (`backend/ai/src/pemf_ai_service/app.py`, Docker). Yanıt zarfları AYRIŞINCA arayüz veriyi göremiyor ve
 panel SESSİZCE boş kalıyor — hata yok, uyarı yok, 200 OK.
 
 ÖLÇÜLEN AYRIŞMALAR (gerçek fixture + FastAPI TestClient ile):
@@ -33,7 +33,7 @@ import pytest
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
-_SERVIS = _KOK / "ai_service" / "app.py"
+_SERVIS = _KOK / "backend/ai/src/pemf_ai_service" / "app.py"
 _ROUTER = _KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 
 
@@ -112,7 +112,9 @@ def test_termal_duz_anahtarlar_KORUNDU(alan):
         and getattr(d.value.func, "attr", "") == "predict"
     ]
     assert tahmin_atamasi, "`result` öngörücünün `.predict(...)` dönüşü değil — yayılan alanlar bilinmiyor"
-    ongorucu = ast.parse((_KOK / "ai_hub" / "cat_thermal" / "inference_cat_thermal.py").read_text(encoding="utf-8"))
+    ongorucu = ast.parse(
+        (_KOK / "backend/ai/src/pemf_ai" / "cat_thermal" / "inference_cat_thermal.py").read_text(encoding="utf-8")
+    )
     sinif = next(c for c in ongorucu.body if isinstance(c, ast.ClassDef) and c.name == "CatThermalPredictor")
     predict = next(f for f in sinif.body if isinstance(f, ast.FunctionDef) and f.name == "predict")
     donen = {
@@ -201,7 +203,7 @@ def test_yan_dosya_cozucusu_HICBIR_KOSULDA_patlamaz():
 @pytest.mark.parametrize(
     "modul,degiskenler",
     [
-        ("ai_hub/cat_disease/inference_cat_disease.py", ["SCALER_PATH", "ENCODER_PATH"]),
+        ("backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py", ["SCALER_PATH", "ENCODER_PATH"]),
     ],
 )
 def test_KRITIK_yan_dosyalar_cozucuye_BAGLI(modul, degiskenler):
@@ -219,9 +221,9 @@ def test_KRITIK_yan_dosyalar_cozucuye_BAGLI(modul, degiskenler):
 
 def test_KRITIK_kidney_disease_MODELS_agacina_bakiyor():
     """Bu modülde ONNX dahil HİÇBİR dosya için fallback yoktu (kardeşlerinden de kötü)."""
-    kaynak = (_KOK / "ai_hub" / "inference_human_kidney_disease" / "inference_human_kidney_disease.py").read_text(
-        encoding="utf-8"
-    )
+    kaynak = (
+        _KOK / "backend/ai/src/pemf_ai" / "inference_human_kidney_disease" / "inference_human_kidney_disease.py"
+    ).read_text(encoding="utf-8")
     i = kaynak.find("def load_model")
     assert i != -1
     govde = kaynak[i : i + 2500]

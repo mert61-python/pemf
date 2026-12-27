@@ -260,7 +260,7 @@ $exe = Join-Path $dist "PEMF_Backend\PEMF_Backend.exe"
 
 # ── KOD KORUMASI (2026-08-08, sahip ilkesi: "onefile da olsa onedir de olsa client de olsa
 # pyd olmalı") — build'in AYRILMAZ parçası. Eskiden ayrı elle çalıştırılıyordu; unutulunca
-# ai_hub kaynağı DÜZ .py olarak dağıtılıyordu ve bu ancak sahada fark edilirdi.
+# pemf_ai kaynağı DÜZ .py olarak dağıtılıyordu ve bu ancak sahada fark edilirdi.
 # `-SkipProtect` yalnız hata ayıklama içindir; make_base_zip zaten korumasız paketi REDDEDER.
 if (-not $SkipProtect -and (Test-Path $exe)) {
     # C0 (PLAN-C §b C0-3): korumalı paketin adı TEK sabitten (`tools/build/paket_sozlesmesi.py` KORUMALI_PAKET) — eskiden bu betikte
@@ -294,12 +294,12 @@ if (-not $SkipProtect -and (Test-Path $exe)) {
         }
     }
 
-    # ── 5. KAPI: PYZ ARŞİVİNDE ai_hub VAR MI? (denetim 2026-08-28 #07) ──────────
+    # ── 5. KAPI: PYZ ARŞİVİNDE pemf_ai VAR MI? (denetim 2026-08-28 #07) ──────────
     # ⚠️ Yukarıdaki dört kapının DÖRDÜ DE "DİSKTE düz .py kaldı mı" diye soruyordu ve
-    # dördü de YEŞİL yanıyordu. Ölçüldü: sevk edilen EXE'nin PYZ arşivinde 87 ai_hub girişi
-    # okunabilir bytecode olarak duruyordu; çalışan süreçte yüklü ai_hub .pyd sayısı 1/65 idi
+    # dördü de YEŞİL yanıyordu. Ölçüldü: sevk edilen EXE'nin PYZ arşivinde 87 pemf_ai girişi
+    # okunabilir bytecode olarak duruyordu; çalışan süreçte yüklü pemf_ai .pyd sayısı 1/65 idi
     # (o tek modül de PYZ'de ikizi olmayan tek modül). Cython katmanının katkısı SIFIRDI.
-    # PYZ'de ai_hub kalırsa import diskteki .pyd'yi ATLAR — koruma etkisizdir.
+    # PYZ'de pemf_ai kalırsa import diskteki .pyd'yi ATLAR — koruma etkisizdir.
     # C0: korumalı paket hedefi DOLU mu (.pyd / .pyenc > 0) ve düz .py yok mu — boş hedef KIRMIZI (PLAN-C §b C0-3).
     Info "Koruma kapısı: _internal\$kp dolu ve korumalı mı?"
     & $PY "$GuiRoot\tools\build\paket_sozlesmesi.py" koruma-denetle "$dist\PEMF_Backend"
@@ -311,20 +311,20 @@ if (-not $SkipProtect -and (Test-Path $exe)) {
     Info "Koruma kapısı: EXE'nin PYZ arşivinde $kp var mı?"
     & $PY "$GuiRoot\tools\build\pyz_koruma_kapisi.py" $exe --paket $kp --duz-py-de-kontrol "$dist\PEMF_Backend"
     if ($LASTEXITCODE -ne 0) {
-        Die ("KOD KORUMASI KAPISI KIRMIZI: ai_hub PYZ arşivinde (ya da diskte düz .py olarak) " +
+        Die ("KOD KORUMASI KAPISI KIRMIZI: pemf_ai PYZ arşivinde (ya da diskte düz .py olarak) " +
              "duruyor. Bu EXE'de Cython koruması ETKİSİZDİR — import .pyd'yi atlar. " +
-             "spec'te `a.pure[:] = [... != 'ai_hub']` satırı PYZ(a.pure)'dan ÖNCE olmalı.")
+             "spec'te `a.pure[:] = [... != _ps.KORUMALI_PAKET]` satırı PYZ(a.pure)'dan ÖNCE olmalı.")
     }
 
-    # ── 6. KAPI: kaynak ai_hub'ın TAMAMI sevk ağacında mı? ───────────────────────
+    # ── 6. KAPI: kaynak pemf_ai'nin TAMAMI sevk ağacında mı? ───────────────────────
     # ⚠️ Bu kapı bir SESSİZ ÖLÜM kapısıdır, koruma kapısı değil. Ölçülen arıza: spec'teki
-    # yol-çıpasız torch filtresi `ai_hub/xai_tabular/ig_torch.py`yi yiyordu (adında "torch"
+    # yol-çıpasız torch filtresi `backend/ai/src/pemf_ai/xai_tabular/ig_torch.py`yi yiyordu (adında "torch"
     # geçiyor) → modül sevk ağacına HİÇ girmiyor, yalnız PYZ'de yaşıyordu. PYZ temizlenince
     # (5. kapının gerektirdiği düzeltme) RNA gen-katkısı açıklaması sessizce ölecekti.
-    Info "Sevk ağacı kapısı: kaynak ai_hub modüllerinin hepsi pakette mi?"
+    Info "Sevk ağacı kapısı: kaynak pemf_ai modüllerinin hepsi pakette mi?"
     & $PY "$GuiRoot\tools\build\sevk_agaci_ai_hub_kapisi.py" "$dist\PEMF_Backend"
     if ($LASTEXITCODE -ne 0) {
-        Die ("SEVK AĞACI KAPISI KIRMIZI: kaynaktaki bir ai_hub modülü pakete GİRMEMİŞ. " +
+        Die ("SEVK AĞACI KAPISI KIRMIZI: kaynaktaki bir pemf_ai modülü pakete GİRMEMİŞ. " +
              "Lazy import edilen bir modülse ilgili özellik sahada sessizce ölür ve başka " +
              "hiçbir kapı bunu görmez. Genellikle sebep spec'teki yol-çıpasız bir datas filtresidir.")
     }

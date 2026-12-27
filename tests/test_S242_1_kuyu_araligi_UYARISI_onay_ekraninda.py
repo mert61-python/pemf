@@ -43,7 +43,7 @@ def _sonuc(*, uyari=BANT, engeller=(), olcum=None, kal=True, hata=""):
 
 
 def _kapi():
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     return pemf_kapisi
 

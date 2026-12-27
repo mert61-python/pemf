@@ -9,8 +9,8 @@ DENETİM BULGUSU (2026-08-17). Her görüntü ucunda `delegate_infer` çağrıs�
         return await delegate_infer("histopath", file=file, image_base64=image_base64)
     img = await _decode_image(file, image_base64, label="histopath")   # ← KAPI, ARTIK ULAŞILMAZ
 
-`ai_service/app.py` (730 satır) ne modalite denetimi ne sessizlik kapısı içeriyor ve
-`docker/Dockerfile.ai` imaja yalnız `ai_hub/` + `ai_service/` kopyaladığı için `backend/server/src/pemf_backend/` orada YOK.
+`backend/ai/src/pemf_ai_service/app.py` (730 satır) ne modalite denetimi ne sessizlik kapısı içeriyor ve
+`docker/Dockerfile.ai` imaja yalnız `pemf_ai/` + `pemf_ai_service/` kopyaladığı için `backend/server/src/pemf_backend/` orada YOK.
 Deneysel olarak ölçüldü (gerçek CT fixture'ı → Böbrek Patoloji ucu):
 
     GÖMÜLÜ mod      (PEMF_AI_SERVICE_URL yok)  →  HTTP 422 "boyalı patoloji preparatı bekliyor"
@@ -20,13 +20,13 @@ Yani kapının var olma sebebi olan saha vakası (2026-08-06: "CT → Grade 4 ·
 profilinde **birebir geri gelmişti**. Kapsam ~8 uç: landmark, segmentation, thermal,
 reticulocytes, em_fantom, kidney_ct, histopath, cat_organ.
 
-⚠️ Deponun KENDİ kuralı bunu yazıyor (`ai_hub/inference_petri_dish/plausibility.py`):
+⚠️ Deponun KENDİ kuralı bunu yazıyor (`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`):
 *"denetim ROUTER'da DEĞİL burada durmalı, çünkü `PEMF_AI_SERVICE_URL` tanımlıyken
 `backend/server/src/pemf_backend/api/ai_router.py` HİÇ çalışmaz."* Petri kapısı bu kurala uyuyor; diğerleri `backend/server/src/pemf_backend/`te kaldı.
 
 ⚠️ SEVK EDİLEN KLİNİKTE ETKİN DEĞİL: `PEMF_AI_SERVICE_URL` tüm depoda yalnız
 `docker/docker-compose.micro.yml`de set ediliyor; `infra/deploy/*.env`de yok, launcher geçirmiyor,
-`ai_service/README.md` servisi "opsiyoneldir" diye tanımlıyor. Ciddiyet bu yüzden 3.
+`backend/ai/src/pemf_ai_service/README.md` servisi "opsiyoneldir" diye tanımlıyor. Ciddiyet bu yüzden 3.
 
 ✅ KALAN İŞ 2026-08-17'DE KAPANDI (ilk turda kapsam dışı bırakılmıştı):
 (a) **ses ucundaki sessizlik kapısı** artık devretmeden ÖNCE (aşağıdaki üç ses testi).
@@ -35,8 +35,8 @@ reticulocytes, em_fantom, kidney_ct, histopath, cat_organ.
     (içerik oku → ffmpeg → RMS), tek yapılması gereken devretme satırını kapının ALTINA indirmekti;
     ve ffmpeg bu makinede VAR (`imageio_ffmpeg.get_ffmpeg_exe()`, PATH'te değil). Ölçüldü:
     ffmpeg 27-31 ms + RMS 2-9 ms.
-(b) `:8100`e **doğrudan** çağrılar → `tests/test_ai_servis_8100_kapisi.py`. Kapılar `ai_hub/`e
-    TAŞINMADI (coverage/mypy kör noktası olurdu); `backend/server/src/pemf_backend/` imaja alındı ve `ai_service/app.py`
+(b) `:8100`e **doğrudan** çağrılar → `tests/test_ai_servis_8100_kapisi.py`. Kapılar `pemf_ai/`ye
+    TAŞINMADI (coverage/mypy kör noktası olurdu); `backend/server/src/pemf_backend/` imaja alındı ve `backend/ai/src/pemf_ai_service/app.py`
     AYNI modülü çağırıyor — nesne kimliği testiyle kopyalama YASAKLANDI.
 """
 
@@ -50,7 +50,7 @@ from fastapi.testclient import TestClient
 from pemf_testkit import capraz, kok
 
 KOK = kok()
-FIXTURE = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
+FIXTURE = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 CT = FIXTURE / "07a_BobrekCT_tas.jpg"
 PATOLOJI = FIXTURE / "08c_BobrekPatoloji_grade4.jpg"
 

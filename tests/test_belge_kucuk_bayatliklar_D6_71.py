@@ -2,7 +2,7 @@
 """D6.71 (B-11.23) — belgelerdeki küçük bayatlıkların en keskinleri geri gelmesin (yer tutucu · kayan satır başvurusu · ESP / 48 °C).
 
 ÖLÇÜLEN (HEAD ebf1c3fe): `docs/arsiv/responsive-denetim-2026-09-04.md:9` doldurulmamış `{IKINCI_CUMLE}` yer tutucusu;
-`docs/ARIZA-LISTESI.md:175` `api_server.py:2451` (sembol `from ai.hybrid_recommender import …` bugün başka satırda — kayan satır
+`docs/ARIZA-LISTESI.md:175` `api_server.py:2451` (sembol `from pemf_ai.oneri.hybrid_recommender import …` bugün başka satırda — kayan satır
 başvurusu); `docs/SAHA-ISLERI-REHBERI.md:7` "Önerilen sıra: B-1 → …" (B-1 = ESP32-S3 reflash; ESP KAPALI — `live_state.py`
 `PEMF_ESP_ENABLED` varsayılanı "0"); `docs/arastirma-ai-pro-fantom-petri-plani.md:382-383, :713` "backend freq/duty/48 °C güvenlik
 sınırı" (backend'de tedavi duty / 48 °C sınırı YOK — Y9 · A-47). Üstü çizili (`~~…~~`) tarihçe sayılmaz.

@@ -139,9 +139,8 @@ def test_KRITIK_ayni_stem_farkli_klasor_AYRI_ciktiya(cli, tmp_path, monkeypatch)
 def test_KRITIK_ses_sessizlik_kapisi_XAIden_ONCE(cli, tmp_path, monkeypatch):
     import subprocess
 
+    import pemf_ai.inference_cat_sound.inference_cat_sound as ses_mod
     import pemf_backend.ai.ses_kalitesi as sk
-
-    import ai_hub.inference_cat_sound.inference_cat_sound as ses_mod
 
     monkeypatch.setattr("imageio_ffmpeg.get_ffmpeg_exe", lambda: "ffmpeg")
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0, stderr=b""))
@@ -169,7 +168,7 @@ def test_KRITIK_ses_sessizlik_kapisi_XAIden_ONCE(cli, tmp_path, monkeypatch):
 
 # ── 2) RNA işaretli CSV ──────────────────────────────────────────────────────
 def test_KRITIK_rna_imzali_csv_yon_oklari_DOGRU(cli, tmp_path, monkeypatch):
-    import ai_hub.inference_human_kidney_rna.inference_human_kidney_rna as rna_mod
+    import pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna as rna_mod
 
     monkeypatch.setattr(
         rna_mod,

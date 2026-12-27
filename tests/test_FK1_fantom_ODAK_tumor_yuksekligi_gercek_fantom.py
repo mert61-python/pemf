@@ -35,7 +35,7 @@ FREKANSLAR = (100.0, 76.0, 107.0, 147.0)
 
 @pytest.fixture(scope="module")
 def A():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     with open(ORNEK, encoding="utf-8") as fh:
         return AlanModeli(json.load(fh))
@@ -58,7 +58,7 @@ class _KayitModel:
 
 
 def test_KRITIK_FK1_yerel_nokta_YUKSEKLIK_oznitelikli_modelde_HEDEFIN_kendi_yuksekligi():
-    from ai_hub.odak.model import yerel_nokta
+    from pemf_ai.odak.model import yerel_nokta
 
     ty = -175.0
     oz = {"tumor_x": 5.0, "tumor_y": ty + 27.0, "tumor_z": 6.0}
@@ -68,7 +68,7 @@ def test_KRITIK_FK1_yerel_nokta_YUKSEKLIK_oznitelikli_modelde_HEDEFIN_kendi_yuks
 
 @pytest.mark.parametrize("ad", [None, ["tumor_x", "tumor_z", "fantom_x", "fantom_z", "sin2t", "cos2t", "doz_mT"]])
 def test_KARSIT_FK1_yerel_nokta_ozelliksiz_modelde_SABIT_15mm_BIREBIR(ad):
-    from ai_hub.odak.model import yerel_nokta
+    from pemf_ai.odak.model import yerel_nokta
 
     ty = -175.0
     oz = {"tumor_x": 5.0, "tumor_y": ty + 27.0, "tumor_z": 6.0}
@@ -76,8 +76,8 @@ def test_KARSIT_FK1_yerel_nokta_ozelliksiz_modelde_SABIT_15mm_BIREBIR(ad):
 
 
 def test_KRITIK_FK1_kip_girdisi_FANTOM_tumor_y_HEDEFIN_olcum_yuksekligi(A):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import backend_to_olcum
 
     T = [20.0, A.taban_y + 27.0, 10.0]
     g = oneri.kip_girdisi("FANTOM", A, hedef_P=T, fantom={"merkez_P": [0.0, A.taban_y + 30.0, 0.0], "theta": 0.3})
@@ -92,8 +92,8 @@ def test_KRITIK_FK1_kip_girdisi_FANTOM_tumor_y_HEDEFIN_olcum_yuksekligi(A):
 def test_KRITIK_FK1_oner_YEREL_ALAN_modelin_ozniteligine_gore(A, ad, yukseklik):
     """Ürün `_model_ve_tavan` modelin öznitelik adlarını `yerel_nokta`ya verir: yükseklik öznitelikli modele hedefin yüksekliğindeki
     alan, eski modele sabit 15 mm'deki alan gider (eğitimle aynı)."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import backend_to_olcum
 
     T = [20.0, A.taban_y + 27.0, 10.0]
     m = _KayitModel(A, ad)
@@ -104,7 +104,7 @@ def test_KRITIK_FK1_oner_YEREL_ALAN_modelin_ozniteligine_gore(A, ad, yukseklik):
 
 
 def test_KRITIK_FK1_numune_FANTOM_GERCEK_olculer():
-    from ai_hub.odak.oneri import numune
+    from pemf_ai.odak.oneri import numune
 
     f = numune()["fantom"]
     assert [float(v) for v in f["boyut_mm"]] == FANTOM_BOYUT
@@ -113,8 +113,8 @@ def test_KRITIK_FK1_numune_FANTOM_GERCEK_olculer():
 
 @pytest.mark.parametrize("f", FREKANSLAR)
 def test_KRITIK_FK1_FANTOM_cift_yonlu_modelleri_YUKSEKLIK_oznitelikli(f):
-    from ai_hub.odak.alan import VERI_DIZINI
-    from ai_hub.odak.model import model_koku
+    from pemf_ai.odak.alan import VERI_DIZINI
+    from pemf_ai.odak.model import model_koku
 
     with open(os.path.join(VERI_DIZINI, f"{model_koku('FANTOM', f)}.json"), encoding="utf-8") as fh:
         meta = json.load(fh)
@@ -127,9 +127,9 @@ def test_KRITIK_FK1_FANTOM_cift_yonlu_modelleri_YUKSEKLIK_oznitelikli(f):
 def test_KRITIK_FK1_GERCEK_model_GERCEK_fantom_tumorlerinde_PLAN_engelsiz_ve_DOZ_tutar(A, f):
     """Gerçek ONNX (AI model katmanı) + 12 Kasım kalibrasyonunun özü: FK0 P2 yerleşiminin üç tümörü (kamera ölçümü, mm) üst yüzün 3 mm
     altında — plan engelsiz, beklenen doz istenene ±%10 (ürünün fizik denetimi)."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import AlanModeli
-    from ai_hub.odak.model import model_al
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import AlanModeli
+    from pemf_ai.odak.model import model_al
 
     with open(ORNEK, encoding="utf-8") as fh:
         Af = AlanModeli(json.load(fh), f_hz=f)

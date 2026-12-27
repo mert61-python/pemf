@@ -37,9 +37,8 @@ def _coz(v) -> np.ndarray:
 
 
 def test_KRITIK_OYZ_canli_harita_ODM_OTELEMESIYLE_hesaplanir_kimlik_TASIR():
+    from pemf_ai.odak.alan import backend_to_olcum
     from pemf_backend.field.canli_alan_hesapci import Hesapci, izgara, tablo_icinde
-
-    from ai_hub.odak.alan import backend_to_olcum
 
     T = ap.tablo()
     A = ap.model(100.0, K=_K(DELTA), T=T)
@@ -81,11 +80,10 @@ def test_KRITIK_OYZ_oteleme_DEGISINCE_harita_YENIDEN_bayat_degil():
 
 
 def test_KRITIK_OYZ_VARSAYILAN_saglayici_OTELEMEYI_veri_kokunden_okur(tmp_path, monkeypatch):
+    from pemf_ai.odak import alan as alan_mod
+    from pemf_ai.odak import oneri
     from pemf_backend.common import path_utils
     from pemf_backend.field import canli_alan_hesapci
-
-    from ai_hub.odak import alan as alan_mod
-    from ai_hub.odak import oneri
 
     d = tmp_path / "kabin_kalibrasyonu"
     d.mkdir()

@@ -25,7 +25,7 @@ import pytest
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
-_AI_HUB = _KOK / "ai_hub"
+_AI_HUB = _KOK / "backend/ai/src/pemf_ai"
 
 
 def _basili_sayfalar() -> "list[pathlib.Path]":
@@ -52,11 +52,11 @@ _DOKUMANLAR = ("KABIN_KURULUM_KILAVUZU.md",)
 
 @pytest.fixture(autouse=True)
 def _ai_hub_kaynagi():
-    """D5-L (L-2): `ai_hub/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ (F-P1 / D4.04 deseni).
+    """D5-L (L-2): `pemf_ai/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ (F-P1 / D4.04 deseni).
 
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU. Dosyadaki HER test ilk kabin
     yaml'ını okur; varlık hedefi eski koşulla AYNI."""
-    capraz.atla_yoksa(f"ai_hub/{_YAMLLAR[0]}", izlenen=True)
+    capraz.atla_yoksa(f"backend/ai/src/pemf_ai/{_YAMLLAR[0]}", izlenen=True)
 
 
 #: Sayfa üreteci — kenar TEK sabitten gelir ve yaml ile aynı olmalı.

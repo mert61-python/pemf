@@ -48,7 +48,7 @@ Ayrıca asgari **atıf (NOTICE)** dosyası da yoktu — o eksik bu notla birlikt
 > ⚠️ Denetim raporunda *"modeller zaten `.onnx`"* deniyordu; **bu yalnız 1/4 için doğru**.
 > ~~Üç model hâlâ `.pt` (Ultralytics native) ve ONNX'e taşınmak için önce dışa aktarılmalı.~~
 >
-> ⚠️ **D6.43 ölçümü (2026-10-28, AST — `import ultralytics` / `from ultralytics …` düğümleri):** ultralytics'i içe aktaran `ai_hub` modülü: **7** —
+> ⚠️ **D6.43 ölçümü (2026-10-28, AST — `import ultralytics` / `from ultralytics …` düğümleri):** ultralytics'i içe aktaran `pemf_ai` modülü: **7** —
 > `cat_landmark`, `cat_segmentation`, `feline_reticulocytes`, `inference_cat_organ` (`lib/runners.py`), `inference_human_kidney_ct`,
 > `inference_petri_dish` (+ `petri_cv_v2/petri_detector.py`), `xai_utils` (`yolo_cam.py`, EigenCAM yardımcısı). Kütüphane bağımlılığı
 > ağırlık BİÇİMİNDEN bağımsızdır: `.onnx` ağırlık da `ultralytics.YOLO(...)` ile yükleniyorsa AGPL kodu çalışır — "zaten ONNX"
@@ -59,11 +59,11 @@ Ayrıca asgari **atıf (NOTICE)** dosyası da yoktu — o eksik bu notla birlikt
 **(a) Ticari lisans (Ultralytics Enterprise)** — en az kod riski. Yıllık ücret; ürünü olduğu gibi
 bırakır. Karar: bütçe.
 
-**(b) ONNX Runtime'a taşı** — ~~üretim yolundaki **iki** modül (petri, kidney_ct) taşınmalı~~ ultralytics'i içe aktaran **yedi** `ai_hub` modülünün (§3 sonundaki ölçüm) ultralytics çağrıları kaldırılmalı.
+**(b) ONNX Runtime'a taşı** — ~~üretim yolundaki **iki** modül (petri, kidney_ct) taşınmalı~~ ultralytics'i içe aktaran **yedi** `pemf_ai` modülünün (§3 sonundaki ölçüm) ultralytics çağrıları kaldırılmalı.
 `onnxruntime` zaten pakette ve başka modüllerde kullanılıyor, yani altyapı hazır. İş yükü:
 `.pt → .onnx` dışa aktarım + ön/son işlemenin (letterbox, NMS, segmentasyon mask prototipleri,
 pose çözümleme) elle yazılması. Bunlar bugün Ultralytics'in yaptığı işlerdir ve **teşhis
-çıktısını** etkiler → `ai_hub/PEMF_AI_Test_Girdileri/` ile çıktı karşılaştırması ZORUNLU.
+çıktısını** etkiler → `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/` ile çıktı karşılaştırması ZORUNLU.
 
 > ⚠️ **BU SEÇENEK SORUNU ÇÖZMEYEBİLİR.** Ultralytics **önceden eğitilmiş ağırlıkları da** AGPL ile
 > lisanslar. Modelleriniz o ağırlıklardan ince-ayarla türetildiyse, kütüphaneyi kaldırmak ağırlık

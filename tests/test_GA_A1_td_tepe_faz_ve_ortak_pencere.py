@@ -88,7 +88,7 @@ def test_KRITIK_GA_A1_duty_KIRPMA_sifir_KAPALI_negatif_KAPALI_ust_0_5(A):
 
 
 def test_KRITIK_GA_A1_ortak_pencere_EBOB_ve_SINIR():
-    from ai_hub.odak.alan import FREKANS_COZUNURLUK_HZ, ortak_pencere_s
+    from pemf_ai.odak.alan import FREKANS_COZUNURLUK_HZ, ortak_pencere_s
 
     assert FREKANS_COZUNURLUK_HZ == 0.1
     assert np.isclose(ortak_pencere_s([100.0]), 0.01)
@@ -102,7 +102,7 @@ def test_KRITIK_GA_A1_ortak_pencere_EBOB_ve_SINIR():
 
 
 def test_KRITIK_GA_A1_ortak_dalga_TEK_frekans_AYNEN_farkli_frekans_ASAL_ornek(A, A107):
-    from ai_hub.odak.alan import ORTAK_PENCERE_ORNEK, ortak_dalga
+    from pemf_ai.odak.alan import ORTAK_PENCERE_ORNEK, ortak_dalga
 
     assert ORTAK_PENCERE_ORNEK == 2039 and all(ORTAK_PENCERE_ORNEK % p for p in range(2, 46))  # asal
     d = np.array([0.5, 0.3, 0.4, 0.2, 0.5, 0.35, 0.45])
@@ -123,7 +123,7 @@ def test_KRITIK_GA_A1_ortak_dalga_TEK_frekans_AYNEN_farkli_frekans_ASAL_ornek(A,
 
 def test_KRITIK_GA_A1_farkli_frekans_tepesi_INCE_ornekleme_ile_UYUMLU(A, A107, M):
     """Ortak pencere (2039 örnek) ↔ aynı pencerede 40 000 ince örnek: en büyük fark ≤ %3 (gerçek tabloda ölçülen ≤ %2,3)."""
-    from ai_hub.odak.alan import ortak_dalga, ortak_pencere_s, td_tepe_dalga
+    from pemf_ai.odak.alan import ortak_dalga, ortak_pencere_s, td_tepe_dalga
 
     d = np.array([0.5, 0.3, 0.5, 0.2, 0.5, 0.4, 0.5])
     faz = np.array([0, 90, 45, 180, 0, 270, 30.0])
@@ -142,14 +142,14 @@ def test_KRITIK_GA_A1_farkli_frekans_tepesi_INCE_ornekleme_ile_UYUMLU(A, A107, M
 
 
 def test_KRITIK_GA_A1_td_tepe_dalga_td_tepe_ile_AYNI_hesap(A, M):
-    from ai_hub.odak.alan import td_tepe_dalga
+    from pemf_ai.odak.alan import td_tepe_dalga
 
     sd = np.array([0.1, -0.33, 0.27, 0.0, 0.45, -0.2, 0.05])
     assert np.array_equal(td_tepe_dalga(M, A._td_dalga(sd)), A.td_tepe(M, sd))
 
 
 def test_KRITIK_GA_A1_GRAM_tepe_dogrudan_hesapla_AYNI(A, M):
-    from ai_hub.odak.alan import gram, gram_tepe, td_tepe_dalga
+    from pemf_ai.odak.alan import gram, gram_tepe, td_tepe_dalga
 
     G = gram(M)
     assert G.shape == (len(P), 28) and G.dtype == np.float32

@@ -2,7 +2,7 @@
 """AII-3.1 — termal XAI yanıtı yalnız haritanın GERÇEKTEN ayırabildiği kararı iddia eder.
 
 ÖLÇÜLEN (A3, 2026-10-12, `bca9e544`, gerçek `GhostNetV2.pt`, CPU; `_inceleme/kayit/k1_termal_sonda.json`):
-termal uçların izin listesi `gradcam++`, `gradcam`, `eigencam`, `hirescam` (router `/api/ai/vision/thermal`, ai_service
+termal uçların izin listesi `gradcam++`, `gradcam`, `eigencam`, `hirescam` (router `/api/ai/vision/thermal`, pemf_ai_service
 `/infer/thermal`, `tools/dev/xai_batch_rapor.py --xai-method`). `xai_termal_isi_haritasi` her yöntemde yanıta `hedef`
 (Healthy / Sick) koyuyor; arayüz başlığı bunu "modeli “Sağlıklı” kararına götüren bölgeler", toplu CLI kartı
 "açıklanan karar: Sağlıklı" diye yazıyor. Ama `eigencam` hedeften BAĞIMSIZ (Sick ve Healthy haritası bayt-aynı, 6/6
@@ -22,7 +22,7 @@ SAGLIKLI = KOK / "tests" / "xai_veri" / "termal_saglikli_03a_224.png"
 HASTA = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
 _PT = "ai_hub/cat_thermal/GhostNetV2.pt"
 _ONNX = "ai_hub/cat_thermal/GhostNetV2.onnx"
-#: Termal uçların kabul ettiği yöntemler (router / ai_service / toplu CLI izin listesi — sözleşme, kaynaktan OKUNMAZ).
+#: Termal uçların kabul ettiği yöntemler (router / pemf_ai_service / toplu CLI izin listesi — sözleşme, kaynaktan OKUNMAZ).
 _UCUN_KABUL_ETTIGI = ("gradcam++", "gradcam", "eigencam", "hirescam")
 
 
@@ -42,7 +42,7 @@ def ict():
 
     if not eser_var_mi(_PT, _ONNX):
         atla(f"termal ağırlıkları yok ({_PT}, {_ONNX})")
-    from ai_hub.cat_thermal import inference_cat_thermal as m
+    from pemf_ai.cat_thermal import inference_cat_thermal as m
 
     return m
 

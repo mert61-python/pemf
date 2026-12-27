@@ -10,7 +10,7 @@ tek-örnekte (N=1) DEJENERE — std ve background verilen X'ten türetildiği i�
 açıklaması sessizce "her şey 0" olur; (d) kernel-SHAP koalisyon örneklemesi seed'siz →
 aynı girdiye farklı açıklama (klinik tekrarlanabilirlik yok).
 
-DÜZELTME (ai_hub/xai_utils + ai_hub/xai_tabular vendored kopyasında):
+DÜZELTME (backend/ai/src/pemf_ai/xai_utils + backend/ai/src/pemf_ai/xai_tabular vendored kopyasında):
   - colormaps[] API'si; report_html html.escape + max_embed_bytes tavanı;
   - sensitivity_analysis(ref_std=), shap_kernel_em(background=), run_em_xai(ref_stats=)
     + N=1 ve referans YOKSA açık ValueError (sessiz-sıfır yerine);
@@ -45,8 +45,7 @@ def _kucuk_png(tmp_path: Path, ad: str) -> Path:
 def test_KRITIK_heatmap_to_rgb_deprecation_URETMEZ():
     """3.11'de kaldırılacak cm.get_cmap kullanılmamalı — deprecation'ı hataya çevirip çağır."""
     import matplotlib
-
-    from ai_hub.xai_utils.overlay import heatmap_to_rgb
+    from pemf_ai.xai_utils.overlay import heatmap_to_rgb
 
     hm = np.linspace(0, 1, 64, dtype=np.float32).reshape(8, 8)
     with warnings.catch_warnings():
@@ -58,7 +57,7 @@ def test_KRITIK_heatmap_to_rgb_deprecation_URETMEZ():
 
 # ── (b) report_html: PII/XSS escape + boyut tavanı ────────────────────────────
 def test_KRITIK_report_html_kullanici_metnini_ESCAPE_eder(tmp_path):
-    from ai_hub.xai_utils.report_html import build_report
+    from pemf_ai.xai_utils.report_html import build_report
 
     kotu = "<script>alert('pii')</script>"
     img = _kucuk_png(tmp_path, "in.png")
@@ -78,7 +77,7 @@ def test_KRITIK_report_html_kullanici_metnini_ESCAPE_eder(tmp_path):
 
 def test_KARSIT_KANIT_report_html_boyut_tavani(tmp_path):
     """Dev gömme şişmesine açık uç bırakma: tavan aşılırsa AÇIK hata (sessiz dev blob değil)."""
-    from ai_hub.xai_utils.report_html import build_report
+    from pemf_ai.xai_utils.report_html import build_report
 
     img = _kucuk_png(tmp_path, "in.png")
     with pytest.raises(ValueError):
@@ -109,8 +108,8 @@ def test_KRITIK_xai_utils_TORCHSUZ_ortamda_import_edilir():
         "    def load_module(self, name):\n"
         "        raise ImportError('torch BLOKLANDI (test)')\n"
         "sys.meta_path.insert(0, _Blok())\n"
-        f"sys.path.insert(0, {str(KOK)!r})\n"
-        "import ai_hub.xai_utils as xu\n"
+        f"sys.path.insert(0, {str(KOK / 'backend' / 'ai' / 'src')!r})\n"
+        "import pemf_ai.xai_utils as xu\n"
         "assert xu.TORCH_XAI_AVAILABLE is False, 'bayrak torch-yok durumunu soylemiyor'\n"
         "assert xu.GradCAMExplainer is None\n"
         "import numpy as np\n"
@@ -160,12 +159,12 @@ def _sys_path_mutasyonlari(kaynak: str) -> list[str]:
 
 
 def test_YAPISAL_vendored_paketlerde_sys_path_insert_YOK():
-    """ai_hub kopyaları paket-göreli çalışır; sys.path.insert kalıntısı (docstring dahil) kalmamalı — ve D5.34: HİÇBİR sys.path
+    """pemf_ai kopyaları paket-göreli çalışır; sys.path.insert kalıntısı (docstring dahil) kalmamalı — ve D5.34: HİÇBİR sys.path
     mutasyonu (AST) kalmamalı; tarama boş dönerse (paket taşındı) KIRMIZI."""
     taranan = 0
     for pkg in ("xai_tabular", "xai_utils"):
-        dosyalar = sorted((KOK / "ai_hub" / pkg).glob("*.py"))
-        assert dosyalar, f"ai_hub/{pkg} altında .py YOK — hijyen taraması BOŞ (paket taşınmış olabilir)"
+        dosyalar = sorted((KOK / "backend/ai/src/pemf_ai" / pkg).glob("*.py"))
+        assert dosyalar, f"pemf_ai/{pkg} altında .py YOK — hijyen taraması BOŞ (paket taşınmış olabilir)"
         for py in dosyalar:
             taranan += 1
             src = py.read_text(encoding="utf-8", errors="replace")
@@ -195,7 +194,7 @@ def test_KARSIT_KANIT_D5_34_sys_path_tarayicisi(kaynak, beklenen):
 
 def test_YAPISAL_kernel_predict_proba_dususu_LOGLANIR():
     """shap_wrapper kernel yolundaki sessiz predict_proba→predict düşüşü artık loglu olmalı."""
-    src = (KOK / "ai_hub" / "xai_tabular" / "shap_wrapper.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai" / "xai_tabular" / "shap_wrapper.py").read_text(encoding="utf-8")
     i = src.index("def _predict(")
     govde = src[i : i + 700]
     assert "logging" in src and ("warning" in govde or "debug" in govde), (
@@ -208,6 +207,6 @@ def test_ig_internal_batch_size_parametresi():
     capraz.paket_yoksa_atla("captum")
     import inspect
 
-    from ai_hub.xai_tabular.ig_torch import integrated_gradients
+    from pemf_ai.xai_tabular.ig_torch import integrated_gradients
 
     assert "internal_batch_size" in inspect.signature(integrated_gradients).parameters

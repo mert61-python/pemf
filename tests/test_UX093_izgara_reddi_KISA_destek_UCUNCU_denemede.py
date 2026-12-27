@@ -63,7 +63,7 @@ def test_KRITIK_metin_KISA_neden_eylem_sayi_DESTEK_ilk_denemede_YOK(dil):
 
 
 def test_kapi_uyari_KOD_ve_metin():
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     assert h.kapi_uyari(RED["pemf_kapisi"])[0] == h.IZGARA_REDDI
     assert h.kapi_uyari(None, pl.PETRI_REJECT)[0] == h.IZGARA_REDDI

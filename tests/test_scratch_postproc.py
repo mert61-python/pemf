@@ -27,11 +27,11 @@ from pemf_testkit import capraz, kok
 cv2 = capraz.paket_yoksa_atla("cv2")
 
 KOK = kok()
-MODUL_YOLU = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
+MODUL_YOLU = KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
 
 
 def _modul():
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
 
     return m
 
@@ -129,7 +129,7 @@ def test_KRITIK_torch_load_patch_kapsamli_GLOBAL_degil(monkeypatch):
     assert sahte.load is orijinal_load
 
 
-# ── 4) Top-level importlar (bağımlılık-bekçisi ai_hub'ı TARAMAZ — kör nokta) ─
+# ── 4) Top-level importlar (bağımlılık-bekçisi pemf_ai'yi TARAMAZ — kör nokta) ─
 def test_YAPISAL_top_level_import_yalniz_stdlib_numpy_cv2():
     izinli = {"__future__", "base64", "contextlib", "logging", "os", "threading", "pathlib", "numpy", "cv2"}
     agac = ast.parse(MODUL_YOLU.read_text(encoding="utf-8"))
@@ -175,7 +175,7 @@ class _SahtePred:
             "_binary": binary,
         }
         if compute_closure:
-            import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+            import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
 
             cm = m.compute_closure_metrics(binary, pixel_mm=pixel_mm, scratch_yonu=scratch_yonu)
             cm["pixel_mm"] = pixel_mm

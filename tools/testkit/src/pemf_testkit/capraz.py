@@ -90,7 +90,7 @@ def atla(sebep: str, *, yalniz_yayin: bool = False) -> None:
 
 #: Depo içi üst düzey paketler (`tests/golden/eser.py` `_DEPO_PAKETLERI` ile AYNI ilke): bunlardan birinin eksikliği "isteğe
 #: bağlı paket yok" DEĞİL, ürün / taşıma hatasıdır — atlamaya gizlenmez.
-_DEPO_PAKETLERI = frozenset({"ai_hub", "pemf_backend", "golden", "ai", "pemf_testkit"})
+_DEPO_PAKETLERI = frozenset({"pemf_ai", "pemf_ai_service", "pemf_backend", "golden", "pemf_testkit"})
 
 
 def paket_yoksa_atla(ad: str, *, sebep: str = ""):
@@ -98,7 +98,7 @@ def paket_yoksa_atla(ad: str, *, sebep: str = ""):
 
     Varsayılan kipte `importorskip` ile AYNI sonuç (CI davranışı değişmez): paketin kendisi ya da içe aktarırken istediği 3. taraf
     bağımlılık yoksa ATLAR. Tek fark (ve ZORUNLU dışındaki tek sıkılaştırma): eksik modül DEPO paketindense (`servers.…`,
-    `ai_hub.…`) bu bir ürün / taşıma hatasıdır — atlamaya GİZLENMEZ, `ImportError` olduğu gibi yükselir. Atlama nedeni paket adını
+    `pemf_ai.…`) bu bir ürün / taşıma hatasıdır — atlamaya GİZLENMEZ, `ImportError` olduğu gibi yükselir. Atlama nedeni paket adını
     taşır (`sqlcipher3` → A-46 yerel kapısı da görür).
     """
     try:

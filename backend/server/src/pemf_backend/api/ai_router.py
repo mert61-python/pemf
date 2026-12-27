@@ -31,7 +31,7 @@ logger = logging.getLogger("ai_router")
 # (A9) modul-duzeyi `import threading` KALDIRILDI: _model_lock artik pemf_backend.ai.agir_import._KILIT.
 import time
 
-from pemf_backend.ai.model_downloader import ModelButunlukHatasi, download_model_sync
+from pemf_backend.ai.model_downloader import ModelButunlukHatasi, download_model_sync, modul_yani_yolu
 from pemf_backend.ai.ses_kalitesi import guvenilir_mi as ses_guvenilir_mi
 from pemf_backend.ai.ses_kalitesi import normalize_entropi as ses_normalize_entropi
 from pemf_backend.ai.ses_kalitesi import sessiz_mi as ses_sessiz_mi
@@ -169,10 +169,10 @@ def _kok_neden_zinciri(e: BaseException, sinir: int = 5) -> str:
 
 
 # ── PETRİ MAKULLİK REDDİ (2026-08-06, sahip bildirimi) ────────────────────────────────────
-# Denetimin KENDİSİ ai_hub boru hattındadır (mikroservis yolunda da çalışsın diye — bkz.
-# ai_hub/inference_petri_dish/plausibility.py). Burada YALNIZ HTTP çevrimi yapılır.
-# Sabit dize bilerek KOPYALANDI: `ai_hub...petri_cv_v2` paketini modül seviyesinde import etmek
-# onnxruntime/ultralytics zincirini her açılışta yükletirdi ve mikroservis modunda ai_hub hiç
+# Denetimin KENDİSİ pemf_ai boru hattındadır (mikroservis yolunda da çalışsın diye — bkz.
+# backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py). Burada YALNIZ HTTP çevrimi yapılır.
+# Sabit dize bilerek KOPYALANDI: `pemf_ai...petri_cv_v2` paketini modül seviyesinde import etmek
+# onnxruntime/ultralytics zincirini her açılışta yükletirdi ve mikroservis modunda pemf_ai hiç
 # gerekmez. Değer bir TEL SÖZLEŞMESİDİR (JSON `error` alanı); tests/test_petri_plausibility.py
 # iki tarafın eşitliğini kilitler → sessizce ayrışamaz.
 _PETRI_NOT_PLATE = "not_a_petri_plate"
@@ -185,19 +185,18 @@ def _petri_reject_message(plausibility) -> str:
     return ai_kapi_metni.petri_ret_metni(plausibility)
 
 
-from pemf_backend.common.path_utils import kaynak_kokunu_bul
+from pemf_backend.common.path_utils import ai_paket_koku
 
-# Proje ana dizinini bul
+# AI paketini (`pemf_ai`) taşıyan dizin içe aktarma yoluna girer.
 # ⚠️ SABIT DERINLIK KULLANMA (2026-09-18, klasor duzeni F4): burada eskiden
-# `os.path.dirname(current_dir)` vardi ve depo kokunu "bir ust dizin" sayiyordu.
-# `servers/` -> `backend/server/src/pemf_backend/` tasinmasinda bu SESSIZCE `backend/server/src/pemf_backend`i
-# gosterdi; `ai_hub/` depo KOKUNDE oldugu icin FGS bantlari (ve diger model yollari)
+# `os.path.dirname(current_dir)` vardi ve depo kokunu "bir ust dizin" sayiyordu; tasimada
+# SESSIZCE yanlis dizini gosterdi ve FGS bantlari (ve diger model yollari)
 # bulunamaz oldu. Fonksiyon hata ATMIYOR, bos dict donuyordu -> panel sessizce
 # kayboluyordu. Kapi: tests/test_xai_kalan_a_grubu.py yakaladi.
-current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = str(kaynak_kokunu_bul(__file__))
-if project_root not in sys.path:
-    sys.path.insert(0, project_root)
+# C9: modülün yanındaki dosya için model adı → `model_downloader.modul_yani_yolu` (yol elle kurulmaz).
+_AI_PAKET_KOKU = ai_paket_koku()
+if _AI_PAKET_KOKU not in sys.path:
+    sys.path.insert(0, _AI_PAKET_KOKU)
 
 # Thread-safe lazy loading için model önbelleği
 _models: dict = {}
@@ -344,7 +343,7 @@ async def _kapili_devret(name: str, label: str = None, *, file=None, image_base6
 
     ⚠️ DENETİM 2026-08-17 — KAPI, DEVRETMENİN ARKASINDA KALIYORDU. Her görüntü ucunda
     `if ai_service_enabled(): return await delegate_infer(...)` satırı, kapıyı çalıştıran
-    `_decode_image(...)` satırından ÖNCE dönüyordu. `ai_service/app.py` ne modalite denetimi ne
+    `_decode_image(...)` satırından ÖNCE dönüyordu. `backend/ai/src/pemf_ai_service/app.py` ne modalite denetimi ne
     sessizlik kapısı içeriyor ve `docker/Dockerfile.ai` imaja `utils/`i HİÇ kopyalamıyor →
     mikroservis profilinde kapı TAMAMEN yoktu. Deneysel olarak ölçüldü (gerçek CT fixture'ı →
     Böbrek Patoloji ucu):
@@ -360,8 +359,8 @@ async def _kapili_devret(name: str, label: str = None, *, file=None, image_base6
 
     ⚠️ KAPSAM DIŞI (bilerek): (a) ses ucundaki sessizlik kapısı — ffmpeg transcode + RMS ölçümüne
     bağlı, devretmenin önüne almak ses hattını yeniden kurgulamak demek; (b) `:8100`e DOĞRUDAN
-    yapılan çağrılar — deponun kendi kuralına göre (bkz. `ai_hub/inference_petri_dish/
-    plausibility.py`) kalıcı çözüm kapıları `ai_hub/`e taşımaktır.
+    yapılan çağrılar — deponun kendi kuralına göre (bkz. `backend/ai/src/pemf_ai/inference_petri_dish/
+    plausibility.py`) kalıcı çözüm kapıları `pemf_ai/`ye taşımaktır.
 
     Kilit: `tests/test_ai_mikroservis_modalite_kapisi.py` (karşıt-kanıt testleri dahil).
     """
@@ -477,7 +476,7 @@ async def analyze_disease(data: DiseaseInput):
             from pemf_backend.ai.model_downloader import download_model_sync
 
             download_model_sync("ai_hub/cat_disease/XGBoost.pkl")
-            from ai_hub.cat_disease.inference_cat_disease import CatDiseasePredictor
+            from pemf_ai.cat_disease.inference_cat_disease import CatDiseasePredictor
 
             return CatDiseasePredictor()
 
@@ -499,7 +498,7 @@ async def analyze_disease(data: DiseaseInput):
         # ⚠️ Açıklama İKİNCİLDİR — hatası ana analizi ASLA düşürmez (zarif düşüş; plan §8).
         if data.explain:
             try:
-                from ai_hub.cat_disease import inference_cat_disease as _icd
+                from pemf_ai.cat_disease import inference_cat_disease as _icd
 
                 yanit["xai"] = await asyncio.to_thread(
                     _icd.xai_top_features,
@@ -598,7 +597,7 @@ async def analyze_landmark(
                 kp_norm[:, 0] = (kp_norm[:, 0] - x1) / bw
                 kp_norm[:, 1] = (kp_norm[:, 1] - y1) / bh
 
-                from ai_hub.cat_landmark.inference_cat_landmark import compute_fgs
+                from pemf_ai.cat_landmark.inference_cat_landmark import compute_fgs
 
                 fgs_result = compute_fgs(kp_norm)
 
@@ -831,7 +830,7 @@ def _get_or_load_catorgan():
     """CatOrganPredictor'ı (kedi organ 3B lokalizasyon, 3 ONNX CPU) thread-safe önbellekle."""
 
     def _load():
-        from ai_hub.inference_cat_organ.catorgan_predictor import CatOrganPredictor
+        from pemf_ai.inference_cat_organ.catorgan_predictor import CatOrganPredictor
 
         return CatOrganPredictor(device="cpu")
 
@@ -1066,7 +1065,7 @@ def _is_cat_absent_error(exc) -> bool:
 
 def _cat_kabin_uyarisi(result) -> str | None:
     """D1.E08: kabin yapılandırması yüklenemediyse operatör metni (tek kaynak `catorgan_predictor.kabin_uyarisi`)."""
-    from ai_hub.inference_cat_organ.catorgan_predictor import kabin_uyarisi
+    from pemf_ai.inference_cat_organ.catorgan_predictor import kabin_uyarisi
 
     return kabin_uyarisi(result)
 
@@ -1175,7 +1174,7 @@ def _localize_organ_gpu(frame, organ_id):
         logger.warning("AI Pro (GPU): kabin yapılandırması yüklenemedi — hedef doğrulanamaz, SÜRÜLMEZ")
         _kabin_okunamaz_bildir()
         return False, 0.0, 0.0, 0.0, 0.0, overlay, bool(organs_by_id), None
-    # AI1.K3 parite: servis yanıtı aynı ara çıktıları üst düzeyde taşır (ai_service `infer_cat_organ`).
+    # AI1.K3 parite: servis yanıtı aynı ara çıktıları üst düzeyde taşır (pemf_ai_service `infer_cat_organ`).
     return _extract_organ_target(
         organs_by_id,
         organ_id,
@@ -1303,7 +1302,7 @@ def _yukle_em_fantom_cv() -> dict:
     (PhantomPredictor / BiLSTM ONNX) SİLİNDİ — sözlük {cfg, cls}; tümör tespiti klasik CV (ağırlıksız).
     """
     # AI-2 (2026-10-12): hocanın fantom v3'ü (T1–T5 sabit kimlik, halka ölçeği, `reliable`, `pemf_valid`) — v1 emekli.
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import (
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import (
         PhantomCvPipeline,
         load_cabin_config,
     )
@@ -1319,7 +1318,7 @@ def _yukle_em_petri_cv() -> dict:
     BaggingRegressor) SİLİNDİ — sözlük {cfg, cls, yolo, yolo_path}.
     """
     # AI-2 (2026-10-12): hocanın petri v2'si (24'lük plaka ızgarası A1–D6, `pemf_valid`, kontrol kuyucuklu sınıflama) — v1 emekli.
-    from ai_hub.inference_petri_dish.petri_cv_v2 import (
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import (
         PetriCvPipeline,
         load_cabin_config,
     )
@@ -1331,7 +1330,7 @@ def _yukle_em_petri_cv() -> dict:
         raise
     except Exception as _de:
         logger.warning("em_petri YOLO ONNX indirme/çözümleme uyarısı: %s", _de)
-        yolo_path = os.path.join(project_root, "ai_hub", "inference_petri_dish", "yolo11m-seg.onnx")
+        yolo_path = modul_yani_yolu("ai_hub/inference_petri_dish/yolo11m-seg.onnx")
     cfg = load_cabin_config(None)  # gömülü cabin_config_v2.yaml (saha kabin ölçüsü + hocanın multiwell bölümü)
     # yolo_device="cpu" ŞART (headless — CUDA yok).
     warm = PetriCvPipeline(cfg, yolo_model_path=yolo_path, yolo_device="cpu")
@@ -1348,11 +1347,11 @@ def _yukle_em_petri_cv() -> dict:
 
 
 def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
-    """AI-2: hocanın v2/v3 yanıt alanları + tüketim kapısı (TEK KAYNAK `ai_hub.cv_ortak.pemf_kapisi`; ai_service aynısını
+    """AI-2: hocanın v2/v3 yanıt alanları + tüketim kapısı (TEK KAYNAK `pemf_ai.cv_ortak.pemf_kapisi`; pemf_ai_service aynısını
     kullanır). `payload` = `result.to_dict()` (NaN-güvenli). Kapı hesaplanamazsa alanlar BOŞ dönmez, FAIL-CLOSED işaret
     döner: `pemf_valid` False ve `pemf_kapisi.surulebilir` False — arayüz D/P/E'yi "geçersiz" etiketiyle gösterir."""
     try:
-        from ai_hub.cv_ortak import pemf_kapisi as _pk
+        from pemf_ai.cv_ortak import pemf_kapisi as _pk
 
         _d = _pk.yanit_alanlari(payload, model=model, kosulsuz=kosulsuz)  # T3 · Y189: koşulsuz kip (tek kaynak)
         _d["pemf_kapisi"] = ai_pro_hedef.kapi_cevir(
@@ -1513,7 +1512,7 @@ def _kalite_karari(frame) -> str | None:
     """KA KP2 (istem 112): AI Pro karesinin görüntü kalitesi (`goruntu_kalitesi`) — None (geçti / ölçülemedi) ya da karanlik / parlak /
     bulanik. Ölçüm hatası lokalizasyonu ENGELLEMEZ (kapı bugünkü gibi yalnız hattın kendi kapılarıyla — günlüğe düşer)."""
     try:
-        from ai_hub.cv_ortak import goruntu_kalitesi
+        from pemf_ai.cv_ortak import goruntu_kalitesi
 
         return goruntu_kalitesi.kare_karari(frame)
     except Exception:
@@ -1552,7 +1551,7 @@ def _kapi_fiziksel_eylemi(kapi) -> str:
     dile çevrilmiş) metni; kapı geçtiyse / hesaplanmadıysa / neden fiziksel değilse "" (hocanın kalite nedenleri kendi şeridinde)."""
     if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
         return ""
-    from ai_hub.cv_ortak import pemf_kapisi as _pk
+    from pemf_ai.cv_ortak import pemf_kapisi as _pk
 
     for m in kapi.get("mesajlar") or []:
         if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
@@ -1566,7 +1565,7 @@ def _kapi_fiziksel_kodu(kapi) -> str:
     dallanmasın (metin dile göre değişir); kapı geçtiyse / kod fiziksel değilse ""."""
     if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
         return ""
-    from ai_hub.cv_ortak import pemf_kapisi as _pk
+    from pemf_ai.cv_ortak import pemf_kapisi as _pk
 
     for m in kapi.get("mesajlar") or []:
         if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
@@ -4591,7 +4590,7 @@ def _fgs_bantlari() -> dict:
         try:
             import json as _json
 
-            _yol = os.path.join(project_root, "ai_hub", "cat_landmark", "thresholds_calibrated.json")
+            _yol = modul_yani_yolu("ai_hub/cat_landmark/thresholds_calibrated.json")
             with open(_yol, encoding="utf-8") as _f:
                 _ham = _json.load(_f)
             _FGS_BANTLARI_CACHE = {
@@ -4633,7 +4632,7 @@ async def analyze_thermal(
         girdi_dogrulama = ai_kapi_metni.termal_dogrulama_cevir(_imgdom.termal_girdi_dogrulamasi(img))
 
         def _load_thermal():
-            from ai_hub.cat_thermal.inference_cat_thermal import CatThermalPredictor
+            from pemf_ai.cat_thermal.inference_cat_thermal import CatThermalPredictor
 
             return CatThermalPredictor(model_name="GhostNetV2")
 
@@ -4655,7 +4654,7 @@ async def analyze_thermal(
             # düşüş). CPU'da PT CAM sn'ler sürebilir (karar #2 notu) → to_thread; tek-iş kilidi modülde.
             if explain:
                 try:
-                    from ai_hub.cat_thermal import inference_cat_thermal as _ict
+                    from pemf_ai.cat_thermal import inference_cat_thermal as _ict
 
                     _etiket = result.get("label")
                     _x = await asyncio.to_thread(
@@ -4764,7 +4763,7 @@ async def analyze_reticulocytes(
         _xai_alanlari = {}
         if explain:
             try:
-                from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as _ifr
+                from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as _ifr
 
                 _x = await asyncio.to_thread(_ifr.xai_retikulosit_isi_haritasi, tmp.name)
                 _xai_alanlari["xai_image_base64"] = _x["xai_image_base64"]
@@ -4889,7 +4888,7 @@ async def analyze_em_fantom(
             "healthy_regions": payload["healthy_regions"],
             "timing_ms": result.timing_ms,
             # AI-2 (hoca fantom v3): `reliable`, `pemf_valid`, `pemf_source`, `coord_frame`, `warnings`, kayıt / halka özeti
-            # + tüketim kapısının eylem metinleri (`pemf_kapisi`). YALNIZ EK — eski istemci etkilenmez. Tek kaynak: ai_hub.
+            # + tüketim kapısının eylem metinleri (`pemf_kapisi`). YALNIZ EK — eski istemci etkilenmez. Tek kaynak: pemf_ai.
             **_pemf,
         }
     except Exception as e:
@@ -4906,7 +4905,7 @@ async def analyze_em_petri(
     petri_diameter_cm: float = Form(None),
     # ── ARAYÜZDEN AYARLANABİLİR (sahip talebi 2026-09-09) ───────────────────────────────
     # Hepsi opsiyonel; verilmeyen alan boru hattı varsayılanında kalır. Sınırlar ve çözüm
-    # TEK KAYNAK: ai_hub/inference_petri_dish/petri_ayar.py (mikroservis ucu da onu kullanır).
+    # TEK KAYNAK: backend/ai/src/pemf_ai/inference_petri_dish/petri_ayar.py (mikroservis ucu da onu kullanır).
     yolo_conf: float = Form(None),
     yolo_iou: float = Form(None),
     resize_max: float = Form(None),
@@ -4955,11 +4954,11 @@ async def analyze_em_petri(
     try:
         # Sınır doğrulaması İKİ DALIN DA ÖNÜNDE: uç auth-muaf ve curl ile doğrudan çağrılabilir,
         # yani arayüz doğrulaması atlanabilir (resize_max=1 görüntüyü tek piksele indirir,
-        # yolo_conf=0 on binlerce sahte tespit üretir). petri_ayar ai_hub'da çünkü aynı kuralı
-        # ai_service/app.py::infer_em_petri de uygular — kopyalanırsa sürüklenir.
+        # yolo_conf=0 on binlerce sahte tespit üretir). petri_ayar pemf_ai'de çünkü aynı kuralı
+        # backend/ai/src/pemf_ai_service/app.py::infer_em_petri de uygular — kopyalanırsa sürüklenir.
         # ⚠️ Fonksiyon içi import: petri_cv_v2 paketini modül seviyesinde çekmek her açılışta
         # onnxruntime/ultralytics zincirini yükletirdi (bkz. _PETRI_NOT_PLATE notu).
-        from ai_hub.inference_petri_dish import petri_ayar as _pa
+        from pemf_ai.inference_petri_dish import petri_ayar as _pa
 
         try:
             _ayar = _pa.coz(
@@ -5006,7 +5005,7 @@ async def analyze_em_petri(
                     "kosulsuz": True if kosulsuz else None,
                 },
             )
-            # MİKROSERVİS YOLU: makullik reddi ai_hub boru hattında verilir (ai_service o kodu
+            # MİKROSERVİS YOLU: makullik reddi pemf_ai boru hattında verilir (pemf_ai_service o kodu
             # aynen çalıştırır) ve JSON `error` alanıyla telden geçer. Burada da 422'ye çevrilmeli;
             # aksi halde GPU dağıtımında kullanıcı yine sessiz bir "no_detection" görürdü.
             if isinstance(_remote, dict) and _remote.get("error") == _PETRI_NOT_PLATE:
@@ -5098,7 +5097,7 @@ async def analyze_em_petri(
             "resize": result.resize,
             "plausibility": _payload.get("plausibility") or {},
             # AI-2 (hoca petri v2): `pemf_valid`, `coord_frame`, `warnings`, plaka ızgarası özeti (ONNX aday sayısı dahil),
-            # sınıflama / kontrol QC + tüketim kapısının eylem metinleri (`pemf_kapisi`). YALNIZ EK. Tek kaynak: ai_hub.
+            # sınıflama / kontrol QC + tüketim kapısının eylem metinleri (`pemf_kapisi`). YALNIZ EK. Tek kaynak: pemf_ai.
             **_pemf,
         }
     except Exception as e:
@@ -5190,7 +5189,7 @@ async def analyze_kidney_rna(
             raise HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvBos"))
 
         def _load_kidney_rna():
-            from ai_hub.inference_human_kidney_rna import KidneyRnaPredictor
+            from pemf_ai.inference_human_kidney_rna import KidneyRnaPredictor
 
             return KidneyRnaPredictor()
 
@@ -5217,7 +5216,7 @@ async def analyze_kidney_rna(
                 yanit["xai_error"] = ceviri.t("ai.hata.xaiEnFazla25")
             else:
                 try:
-                    from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as _ihr
+                    from pemf_ai.inference_human_kidney_rna import inference_human_kidney_rna as _ihr
 
                     yanit["xai"] = await asyncio.to_thread(_ihr.xai_top_genler, df)
                 except Exception as xe:
@@ -5291,7 +5290,7 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
     try:
         if ai_service_enabled():
             return await delegate_json("kidney_disease", {**features, "explain": explain})
-        from ai_hub.inference_human_kidney_disease import predict_one
+        from pemf_ai.inference_human_kidney_disease import predict_one
 
         result = await asyncio.to_thread(lambda: predict_one(features))
         yanit = {
@@ -5312,7 +5311,7 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
         # analizi ASLA düşürmez (zarif düşüş).
         if explain:
             try:
-                from ai_hub import inference_human_kidney_disease as _ihd
+                from pemf_ai import inference_human_kidney_disease as _ihd
 
                 yanit["xai"] = await asyncio.to_thread(_ihd.xai_top_features, features)
             except Exception as xe:
@@ -5366,8 +5365,8 @@ async def analyze_cat_sound(
                 raise
             except Exception as _de:
                 logger.warning("cat_sound ONNX indirme/çözümleme uyarısı: %s", _de)
-                onnx = os.path.join(project_root, "ai_hub", "inference_cat_sound", "EfficientNet_Lite0.onnx")
-            from ai_hub.inference_cat_sound import CatSoundClassifier
+                onnx = modul_yani_yolu("ai_hub/inference_cat_sound/EfficientNet_Lite0.onnx")
+            from pemf_ai.inference_cat_sound import CatSoundClassifier
 
             # device="cpu" ŞART (headless); runtime onnx (torch YOK).
             return CatSoundClassifier(model_path=onnx, runtime="onnx", device="cpu")
@@ -5465,7 +5464,7 @@ async def analyze_cat_sound(
         _xai_alanlari = {}
         if explain:
             try:
-                from ai_hub.inference_cat_sound import inference_cat_sound as _ics
+                from pemf_ai.inference_cat_sound import inference_cat_sound as _ics
 
                 _x = await asyncio.to_thread(_ics.xai_ses_isi_haritasi, tmp_wav, None, xai_method)
                 _xai_alanlari["xai_image_base64"] = _x["xai_image_base64"]
@@ -5534,8 +5533,8 @@ async def analyze_kidney_ct(
                 raise
             except Exception as _de:
                 logger.warning("kidney_ct ONNX indirme/çözümleme uyarısı: %s", _de)
-                onnx = os.path.join(project_root, "ai_hub", "inference_human_kidney_ct", "yolov8s.onnx")
-            from ai_hub.inference_human_kidney_ct import KidneyCTDetector
+                onnx = modul_yani_yolu("ai_hub/inference_human_kidney_ct/yolov8s.onnx")
+            from pemf_ai.inference_human_kidney_ct import KidneyCTDetector
 
             return KidneyCTDetector(model_path=onnx, backend="onnx", device="cpu")
 
@@ -5554,7 +5553,7 @@ async def analyze_kidney_ct(
             # tmp bu blokta silinir → XAI silinmeden. Açıklama İKİNCİL (zarif düşüş).
             if explain:
                 try:
-                    from ai_hub.inference_human_kidney_ct import inference_human_kidney_ct as _ikt
+                    from pemf_ai.inference_human_kidney_ct import inference_human_kidney_ct as _ikt
 
                     _x = await asyncio.to_thread(_ikt.xai_ct_isi_haritasi, tmp.name)
                     _xai_alanlari["xai_image_base64"] = _x["xai_image_base64"]
@@ -5613,10 +5612,8 @@ async def analyze_histopath(
                 raise
             except Exception as _de:
                 logger.warning("histopath ONNX indirme/çözümleme uyarısı: %s", _de)
-                onnx = os.path.join(
-                    project_root, "ai_hub", "inference_renal_histopath_kmc", "v22_kmc_classictrio_kmc.onnx"
-                )
-            from ai_hub.inference_renal_histopath_kmc import RenalHistopathClassifier
+                onnx = modul_yani_yolu("ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx")
+            from pemf_ai.inference_renal_histopath_kmc import RenalHistopathClassifier
 
             return RenalHistopathClassifier(model_path=onnx, backend="onnx", device="cpu")
 
@@ -5635,7 +5632,7 @@ async def analyze_histopath(
             # ⚠️ CPU'da 3-backbone backward dakikaya uzayabilir → to_thread + modül kilidi.
             if explain:
                 try:
-                    from ai_hub.inference_renal_histopath_kmc import inference_renal_histopath_kmc as _irh
+                    from pemf_ai.inference_renal_histopath_kmc import inference_renal_histopath_kmc as _irh
 
                     _x = await asyncio.to_thread(_irh.xai_histopat_isi_haritasi, tmp.name)
                     _xai_alanlari["xai_image_base64"] = _x["xai_image_base64"]
@@ -5686,7 +5683,7 @@ async def analyze_scratch(
     EK jeton değil.
     `/vision/` auth-muaf.
     """
-    from ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca import (
+    from pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca import (
         GECERLI_SCRATCH_YONLERI,
         GECERLI_XAI_YONTEMLERI,
     )
@@ -5699,7 +5696,7 @@ async def analyze_scratch(
         raise HTTPException(status_code=422, detail=ceviri.t("ai.hata.pixelMm"))
     try:
         if ai_service_enabled():
-            # Delegate STRING'lerle gider (ai_client str() yapar; ai_service Form parse eder)
+            # Delegate STRING'lerle gider (ai_client str() yapar; pemf_ai_service Form parse eder)
             data = {"scratch_yonu": scratch_yonu, "pixel_mm": str(pixel_mm), "xai_method": xai_method}
             if explain:
                 data["explain"] = "true"
@@ -5739,7 +5736,7 @@ async def analyze_scratch(
         tmp.close()
         _gecici_gorsel_yaz(tmp.name, img)
         try:
-            from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+            from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
 
             # K-b49 (DOG-1): beklemeden ÖNCEKİ durum da saklanır — ısıtma 5 sn'lik kilit beklemesi dolarken bitmiş olabilir.
             hazirlaniyordu = _ipd.durum() == "hazirlaniyor"
@@ -5830,7 +5827,7 @@ def _scratch_bosta_denetle() -> None:
 
     INC-B-36 (GUV-1): bırakma ağırdır (gc + GB'larca boşaltma, GIL altında) → bobin sürülürken yapılmaz ve `_scratch_bosta_kilit`
     TUTULMADAN çağrılır (olay döngüsü aynı kilidi `_scratch_kullanildi`de alır; ACİL DURDUR ucu o döngüde koşar)."""
-    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
 
     with _scratch_bosta_kilit:
         _scratch_bosta["zamanlayici"] = None
@@ -5864,9 +5861,9 @@ async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)
         return {"status": "success", "durum": "mikroservis"}
     import importlib.util
 
-    if importlib.util.find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn") is None:
+    if importlib.util.find_spec("pemf_ai.inference_paper_dilek_hoca.cell.cpn") is None:
         return {"status": "success", "durum": "kurulu_degil"}
-    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
 
     _scratch_kullanildi()
     durum = _ipd.durum()
@@ -5887,7 +5884,7 @@ _KEDI_ORGAN_AI_HUB_FORMU = {"bulunamadi_bilgi": "1"}
 def _kedi_organ_bulunamadi_yaniti(img, neden: str) -> dict:
     """SG.G5: kedi organ "bulunamadı" BİLGİ yanıtı — başarılı, boş organ listesi, nedeni ve eylemi söyleyen metin (tek kaynak
     `catorgan_predictor.BULUNAMADI_METNI`); gösterim karesi girdinin kendisi (organ işareti YOK). GPU servisi aynı alanları döner."""
-    from ai_hub.inference_cat_organ.catorgan_predictor import BULUNAMADI_METNI
+    from pemf_ai.inference_cat_organ.catorgan_predictor import BULUNAMADI_METNI
 
     oh, ow = img.shape[:2]
     scale = min(1.0, 1280.0 / max(oh, ow))
@@ -5927,7 +5924,7 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
         img = await _decode_image(file, image_base64, label="cat_organ")
 
         def _load_cat_organ():
-            from ai_hub.inference_cat_organ.catorgan_predictor import CatOrganPredictor
+            from pemf_ai.inference_cat_organ.catorgan_predictor import CatOrganPredictor
 
             return CatOrganPredictor(device="cpu")
 
@@ -5942,7 +5939,7 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
             result = await asyncio.to_thread(lambda: clf.predict(tmp.name, render=True))
         except Exception as e:
             # SG.G5: "kedi / organ bulunamadı" BİLGİDİR (FGS / segmentasyon sözleşmesi) — 500 değil, boş organ listeli yanıt.
-            from ai_hub.inference_cat_organ.catorgan_predictor import bulunamadi_nedeni
+            from pemf_ai.inference_cat_organ.catorgan_predictor import bulunamadi_nedeni
 
             if bulunamadi_nedeni(e) is None:
                 raise
@@ -6045,33 +6042,33 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
 # bu yüzden liste burada AÇIK yazılır — tek-kaynak sapması testle yakalanır).
 _AI_MODUL_ENVANTERI = [
     # (ad, import yolu, model göreli yolu) — model yolu None OLAMAZ (kapı testi bunu yasaklar).
-    ("landmark", "ai_hub.cat_landmark.inference_cat_landmark", "ai_hub/cat_landmark/yolo26m-pose.onnx"),
-    ("thermal", "ai_hub.cat_thermal.inference_cat_thermal", "ai_hub/cat_thermal/GhostNetV2.onnx"),
+    ("landmark", "pemf_ai.cat_landmark.inference_cat_landmark", "ai_hub/cat_landmark/yolo26m-pose.onnx"),
+    ("thermal", "pemf_ai.cat_thermal.inference_cat_thermal", "ai_hub/cat_thermal/GhostNetV2.onnx"),
     (
         "segmentation",
-        "ai_hub.cat_segmentation.inference_cat_segmentation",
+        "pemf_ai.cat_segmentation.inference_cat_segmentation",
         "ai_hub/cat_segmentation/yolov8m-seg.onnx",
     ),
     (
         "cat_sound",
-        "ai_hub.inference_cat_sound.inference_cat_sound",
+        "pemf_ai.inference_cat_sound.inference_cat_sound",
         "ai_hub/inference_cat_sound/EfficientNet_Lite0.onnx",
     ),
     # cat_organ ÇEKİRDEK pakette (CORE_MODELS) — üç ONNX'ten biri yoksa modül ölür; en büyüğü kilit.
     # ⚠️ Ağırlıklar `models/` ALT DİZİNİNDE (diğer modüllerin aksine); yol buna göre yazıldı.
     (
         "cat_organ",
-        "ai_hub.inference_cat_organ.catorgan_predictor",
+        "pemf_ai.inference_cat_organ.catorgan_predictor",
         "ai_hub/inference_cat_organ/models/yolov8m-seg.onnx",
     ),
     (
         "reticulocytes",
-        "ai_hub.feline_reticulocytes.inference_feline_reticulocytes",
+        "pemf_ai.feline_reticulocytes.inference_feline_reticulocytes",
         "ai_hub/feline_reticulocytes/yolov8s.onnx",
     ),
     (
         "kidney_ct",
-        "ai_hub.inference_human_kidney_ct.inference_human_kidney_ct",
+        "pemf_ai.inference_human_kidney_ct.inference_human_kidney_ct",
         "ai_hub/inference_human_kidney_ct/yolov8s.onnx",
     ),
     # D6.18 (B-5.13): çıkarımın AÇTIĞI ağırlık ONNX'tir (`KidneyRnaPredictor` → `best_model_meta.json` `onnx_file`); `.pt` yalnız
@@ -6079,12 +6076,12 @@ _AI_MODUL_ENVANTERI = [
     # FileNotFoundError. Kapı: tests/test_ai_hazirlik_kidney_rna_CIKARIMIN_ONNXini_olcer_D6_18.py
     (
         "kidney_rna",
-        "ai_hub.inference_human_kidney_rna.inference_human_kidney_rna",
+        "pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna",
         "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.onnx",
     ),
     (
         "histopath",
-        "ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc",
+        "pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc",
         "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",
     ),
     # Y369 (sahip 04-12): hocanın EM doz modelleri (em_kedi / em_fantom / em_petri) SİLİNDİ → envanterden çıktı. Fantom tespiti
@@ -6094,19 +6091,19 @@ _AI_MODUL_ENVANTERI = [
     # tests/test_ai_hazirlik_envanteri.py::test_KRITIK_URETIMDE_cozulen_her_agirlik_envanterde_OLCULUYOR
     (
         "petri_yolo",
-        "ai_hub.inference_petri_dish.petri_cv_v2.petri_detector",  # AI-2: v1 petri_cv emekli
+        "pemf_ai.inference_petri_dish.petri_cv_v2.petri_detector",  # AI-2: v1 petri_cv emekli
         "ai_hub/inference_petri_dish/yolo11m-seg.onnx",
     ),
     (
         "scratch",
-        "ai_hub.inference_paper_dilek_hoca.cell.cpn",
+        "pemf_ai.inference_paper_dilek_hoca.cell.cpn",
         "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt",
     ),
     # Denetim #03(c): bu iki uç envanterde HİÇ YOKTU — 15 canlı AI rotasından 13'ü kapsanıyordu.
-    ("cat_disease", "ai_hub.cat_disease.inference_cat_disease", "ai_hub/cat_disease/XGBoost.pkl"),
+    ("cat_disease", "pemf_ai.cat_disease.inference_cat_disease", "ai_hub/cat_disease/XGBoost.pkl"),
     (
         "kidney_disease",
-        "ai_hub.inference_human_kidney_disease.inference_human_kidney_disease",
+        "pemf_ai.inference_human_kidney_disease.inference_human_kidney_disease",
         "ai_hub/inference_human_kidney_disease/ExtraTrees.onnx",
     ),
 ]
@@ -6139,7 +6136,7 @@ def _model_hazir_mi(rel_yol: str | None) -> tuple[str, str]:
          5 kökü + bütünlük sağlaması. `pt_coz` yalnız PT ikizleri içindir ve farklı bir yol kümesine bakar; kapının
          canlı yoldan BAŞKA bir yere bakması, tam olarak "yeşil kapı / ölü uç" durumunu üretir.
          ⚠️ D4.E01 (İG-9.21): eskiden yalnız `find_installed_model` vardı. Katmanlı launcher düzeninde küçük model dosyaları
-         (spec: <5 MB .onnx/.pkl… — D4.27) modülün YANINDA (`_internal/ai_hub/…`) sevk edilir; çıkarım onları buluyor (ölçüldü:
+         (spec: <5 MB .onnx/.pkl… — D4.27) modülün YANINDA (`_internal/pemf_ai/…`) sevk edilir; çıkarım onları buluyor (ölçüldü:
          böbrek-hastalık 200) ama hazırlık "model_yok" diyordu (sahte kırmızı). Kapı:
          tests/test_ai_hazirlik_CIKARIMLA_AYNI_cozucu_D4E01.py
     """
@@ -6149,9 +6146,10 @@ def _model_hazir_mi(rel_yol: str | None) -> tuple[str, str]:
         from pathlib import Path as _P
 
         from pemf_backend.ai.model_downloader import _model_integrity_ok, yan_dosya_coz
-        from pemf_backend.common.path_utils import resource_path
 
-        yol = yan_dosya_coz(resource_path(rel_yol), rel_yol)  # modül yanı (donmuşta `_MEIPASS/<rel>`) → model kökleri
+        yol = yan_dosya_coz(
+            modul_yani_yolu(rel_yol), rel_yol
+        )  # modül yanı (donmuşta `_internal/pemf_ai/…`) → model kökleri
         if not os.path.isfile(yol):
             return (
                 "model_yok",
@@ -6244,7 +6242,7 @@ def _xai_zinciri_durumu() -> dict:
 
     durum: dict = {}
     try:
-        gc = importlib.import_module("ai_hub.xai_utils.grad_cam")
+        gc = importlib.import_module("pemf_ai.xai_utils.grad_cam")
         durum["grad_cam"] = "ok" if getattr(gc, "_AVAILABLE", False) else "kutuphane_yok"
     except Exception as e:
         durum["grad_cam"] = "kod_hatali"
@@ -6262,7 +6260,7 @@ def _xai_zinciri_durumu() -> dict:
     # AI1.X4: CKD Kernel SHAP eğitim arka planı (`xai_train_ref_v2.npz`) — yoksa CKD açıklaması üretilmez (zarif düşüş);
     # aynı "spec'te yok → üretimde sessiz ölü" sınıfı burada görünür olsun. Ürünün KENDİ yükleyicisi ölçülür (varlık + biçim).
     try:
-        from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as _ihd
+        from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as _ihd
 
         # AII-3.5: npz + açıklamanın kurulduğu shap ÖZEL API'si (DenseData) birlikte — ürünün TEK kurucusu (ağırlıksız)
         _ihd.xai_arka_plan_verisi([f"f{i}" for i in range(24)])

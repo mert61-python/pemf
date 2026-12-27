@@ -226,12 +226,11 @@ def test_KARSIT_E09_guven_kanali_OLAN_modelde_uyari_YOK(o):
 
 
 def test_KRITIK_E09_GPU_servisi_ayni_alani_dondurur_parite(monkeypatch):
-    """`ai_service/app.py::infer_landmark` aynı alanı taşır (GPU profilinde router yanıtı servisinkidir)."""
+    """`backend/ai/src/pemf_ai_service/app.py::infer_landmark` aynı alanı taşır (GPU profilinde router yanıtı servisinkidir)."""
     import io
 
     import cv2
-
-    import ai_service.app as a
+    import pemf_ai_service.app as a
 
     monkeypatch.setattr(a.predictors, "get", lambda ad: _Model())
     monkeypatch.setattr(a, "_kapi", lambda data, label: None)
@@ -251,8 +250,7 @@ def test_KARSIT_E09_GPU_servisi_guven_kanali_OLAN_modelde_alan_False(monkeypatch
     import io
 
     import cv2
-
-    import ai_service.app as a
+    import pemf_ai_service.app as a
 
     m = _Model()
     m.conf = 0.9

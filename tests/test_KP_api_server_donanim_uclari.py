@@ -8,7 +8,7 @@ engellemez), `/api/coil/{id}/control` ve `/api/coil/batch` (STM bobini donanıms
 `invalid`, ESP başlatmada bobin 1'in yüksek frekansı → faz senkron uyarısı; bobin 1 frekansı bozuksa uyarısız).
 
 Sahte EN ALT katta: donanım (`state.hardware` / `state.core`; seri G/Ç arıza biçimi `OSError`), önerici iç bağımlılığı
-(`ai.hybrid_recommender.create_recommender`), MQTT yayını (`_mqtt_publish` — ağa çıkmaz), WS yayını ve bildirim kaydı.
+(`pemf_ai.oneri.hybrid_recommender.create_recommender`), MQTT yayını (`_mqtt_publish` — ağa çıkmaz), WS yayını ve bildirim kaydı.
 Metinler ürün kataloğundan (`ceviri.t`, TR varsayılan).
 """
 
@@ -98,7 +98,7 @@ def test_auto_preset_CEKIRDEK_yoksa_503(ortam, monkeypatch):
 def test_auto_preset_ONERICI_hatasi_kod_ve_katalog_metni_ham_hata_SIZMAZ(ortam, monkeypatch, hata, kod, anahtar):
     """Önericinin iç bağımlılığı ImportError → 501 `ai.hata.onericiYok`; başka istisna → 500 `ai.hata.oneriHatasi`; gövdede
     ham istisna metni YOK."""
-    import ai.hybrid_recommender as hr
+    import pemf_ai.oneri.hybrid_recommender as hr
 
     def _patlayan(*_a, **_k):
         raise hata

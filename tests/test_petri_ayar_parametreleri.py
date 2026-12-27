@@ -24,19 +24,19 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pemf_ai.inference_petri_dish import petri_ayar as pa
+from pemf_ai.inference_petri_dish import plausibility as plaus
 
-from ai_hub.inference_petri_dish import petri_ayar as pa
-from ai_hub.inference_petri_dish import plausibility as plaus
 from pemf_testkit import kok
 
 KOK = kok()
-PETRI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri" / "06_PetriKuyu.jpg"
+PETRI = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri" / "06_PetriKuyu.jpg"
 
 # ⚠️ D5.48 (B-10.85): burada modül düzeyi `pytestmark = skipif(not PETRI.exists())` vardı — görsel İZLENMEZ (kardeş kaynak), yani
 # CI'da GÖRSELE HİÇ İHTİYACI OLMAYAN saf çözüm / sınır / tek-kaynak testleri de (dosyanın çoğu) ATLANIYORDU: `petri_ayar.coz` None
 # değerleri kwarg'a koysa da CI YEŞİLDİ. Atlama artık yalnız görseli GERÇEKTEN okuyan yolda (`_gonder`) ve `capraz` üzerinden
 # (`PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` → DÜŞER).
-_PETRI_GORECE = "ai_hub/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg"
+_PETRI_GORECE = "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/06_PetriKuyu.jpg"
 
 
 # == 1) SAF ÇÖZÜM KATMANI ===================================================================
@@ -323,7 +323,7 @@ def _fonksiyon(yol: Path, ad: str):
 
 UCLAR = [
     (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py", "analyze_em_petri"),
-    (KOK / "ai_service" / "app.py", "infer_em_petri"),
+    (KOK / "backend/ai/src/pemf_ai_service" / "app.py", "infer_em_petri"),
 ]
 
 

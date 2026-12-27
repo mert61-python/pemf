@@ -115,7 +115,7 @@ def test_KRITIK_kedi_organ_ucu_ASCII_disi_TEMPte_gorseli_yazar(unicode_temp, ist
 
     kedi = cv2.imdecode(
         np.fromfile(
-            str(kok() / "ai_hub" / "inference_cat_organ" / "test_img" / "synthetic_aruco_test.jpg"),
+            str(kok() / "backend/ai/src/pemf_ai" / "inference_cat_organ" / "test_img" / "synthetic_aruco_test.jpg"),
             np.uint8,
         ),
         cv2.IMREAD_COLOR,

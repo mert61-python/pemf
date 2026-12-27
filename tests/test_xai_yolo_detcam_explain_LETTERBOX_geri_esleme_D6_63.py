@@ -48,8 +48,7 @@ def _aciklayici():
     capraz.paket_yoksa_atla("torch")
     capraz.paket_yoksa_atla("ultralytics")
     import torch
-
-    from ai_hub.xai_utils.yolo_cam import YoloDetCAM
+    from pemf_ai.xai_utils.yolo_cam import YoloDetCAM
 
     cam = object.__new__(YoloDetCAM)  # model yüklemeden: ürünün explain / ön işleme / geri eşleme kodu
     cam.imgsz, cam.conf, cam.method = 640, 0.25, "hirescam"

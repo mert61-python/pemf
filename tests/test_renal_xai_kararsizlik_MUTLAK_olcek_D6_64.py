@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D6.64 · B-5.18 — histopatoloji KARARSIZLIK haritası mutlak ayrışma büyüklüğünü korur ve yanıt mutlak bir ölçü taşır.
 
-🔴 ÖLÇÜLEN DURUM (HEAD ebf1c3fe): `ai_hub/xai_utils/disagreement.py::ensemble_disagreement_map` piksel std'sini görüntü
+🔴 ÖLÇÜLEN DURUM (HEAD ebf1c3fe): `backend/ai/src/pemf_ai/xai_utils/disagreement.py::ensemble_disagreement_map` piksel std'sini görüntü
 başına min-max ile [0, 1]'e geriyordu → üç backbone neredeyse AYNI haritayı verse de (ham std maks ≈ 0,003) en parlak bölge 1,0;
 arayüz (`ai.patoloji.kararsizlikNot`) "Parlak bölgelerde üç model AYRIŞIYOR — derece o bölgede daha az güvenilirdir" diyordu.
 Uyumlu ve ayrışan durumda gösterilen harita AYNI parlaklıkta; yanıtta mutlak bir ölçü yok. ⚠️ pytorch-grad-cam her CAM'i zaten
@@ -50,7 +50,7 @@ def _cams(uyumlu: bool) -> list[np.ndarray]:
 
 
 def test_KRITIK_kararsizlik_haritasi_MUTLAK_buyuklugu_korur():
-    from ai_hub.xai_utils.disagreement import ensemble_disagreement_map
+    from pemf_ai.xai_utils.disagreement import ensemble_disagreement_map
 
     u, a = _cams(True), _cams(False)
     ham_u = float(np.stack(u).std(axis=0).max())
@@ -75,9 +75,8 @@ def _zincir(monkeypatch, tmp_path, uyumlu: bool) -> dict:
     capraz.paket_yoksa_atla("torch")
     capraz.paket_yoksa_atla("pytorch_grad_cam")
     import cv2
-
-    import ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc as irh
-    import ai_hub.xai_utils.grad_cam as gc
+    import pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc as irh
+    import pemf_ai.xai_utils.grad_cam as gc
 
     cams = _cams(uyumlu)
     sayac = {"i": 0}
@@ -133,7 +132,7 @@ def test_KRITIK_router_ve_8100_mutlak_olcuyu_YANITA_tasir():
     """Yanıt zinciri: gömülü router ve :8100 aynı alanı (`xai_disagreement_max`) yanıta koyar (parite)."""
     for yol, isaret in (
         (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py", "def analyze_histopath"),
-        (KOK / "ai_service" / "app.py", 'post("/infer/histopath")'),
+        (KOK / "backend/ai/src/pemf_ai_service" / "app.py", 'post("/infer/histopath")'),
     ):
         src = yol.read_text(encoding="utf-8")
         i = src.index(isaret)
@@ -147,7 +146,7 @@ def test_KRITIK_router_ve_8100_mutlak_olcuyu_YANITA_tasir():
 def test_kuramsal_EN_BUYUK_ayrisma_HER_kipte_ve_HER_n_de_1(kip, n):
     """Tur 2 kolu (ikiz kip / tanım değeri): [0, 1]'de en büyük ayrışma (yarısı 0, kalanı 1) mutlak ölçekte HER kipte (std / var /
     ptp) ve her model sayısında TAM 1'e eşlenir — tavanı yanlış bir kipte (ör. var için karesiz) harita en büyük ayrışmayı <1 gösterir."""
-    from ai_hub.xai_utils.disagreement import ensemble_disagreement_map
+    from pemf_ai.xai_utils.disagreement import ensemble_disagreement_map
 
     k = n // 2
     cams = [np.zeros((8, 8), np.float32)] * k + [np.ones((8, 8), np.float32)] * (n - k)
@@ -162,7 +161,7 @@ def test_kuramsal_EN_BUYUK_ayrisma_HER_kipte_ve_HER_n_de_1(kip, n):
 
 def test_TEK_CAM_haritasi_SONLU_ve_SIFIR():
     """Tur 2 kolu (tek öğe): tek CAM'de ayrışma tanımsız değil SIFIRDIR — harita NaN / sonsuz taşımaz (0'a bölme yok)."""
-    from ai_hub.xai_utils.disagreement import ensemble_disagreement_map
+    from pemf_ai.xai_utils.disagreement import ensemble_disagreement_map
 
     d = ensemble_disagreement_map([np.linspace(0, 1, 64, dtype=np.float32).reshape(8, 8)], mode="std")
     assert np.isfinite(d).all(), f"tek CAM'de harita sonlu değil: {d.ravel()[:4]}"

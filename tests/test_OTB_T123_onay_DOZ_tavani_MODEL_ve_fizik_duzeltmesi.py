@@ -51,7 +51,7 @@ def _hedef(kuyular, e="B3"):
 
 
 def test_KRITIK_T2_EN_COK_modelin_ULASABILDIGI_fizik_tavani_AYRICA(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     m = _ZayifYonModel(A, [_hedef(kuyular)["P"]])
@@ -71,7 +71,7 @@ def test_KRITIK_T2_EN_COK_modelin_ULASABILDIGI_fizik_tavani_AYRICA(A):
 
 def test_KRITIK_T2_ulasilabilir_tavan_EN_COK_SINIRLAYAN_bobin_azamisine_olcekler(A):
     """Farklı genlikli yön: ölçek, genliği EN ÇOK sınırlayan bobinin azamisine (duty 0,5) değdirir — öbürleri altında kalır."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     MT = A.alan(np.array([_hedef(_plaka())["P"]]))
     a = np.array([0.5, 0.25, 0.0, -0.1, 0.0, 0.2, 0.0])
@@ -83,7 +83,7 @@ def test_KRITIK_T2_ulasilabilir_tavan_EN_COK_SINIRLAYAN_bobin_azamisine_olcekler
 
 
 def test_KRITIK_T2_doz_VERILMEZSE_ulasilabilir_tavanin_yuzde_80i(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     m = _ZayifYonModel(A, [_hedef(kuyular)["P"]])
@@ -93,7 +93,7 @@ def test_KRITIK_T2_doz_VERILMEZSE_ulasilabilir_tavanin_yuzde_80i(A):
 
 
 def test_KRITIK_T3_sapma_FIZIK_DUZELTMESIYLE_giderilir_duty_yarim_ve_planda_gorunur(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     m = _AzModel(A, [_hedef(kuyular)["P"]], olcek=0.8)  # beklenen istenenin ~%80'i (B5 tezgâhı: %15 sapma)
@@ -107,7 +107,7 @@ def test_KRITIK_T3_sapma_FIZIK_DUZELTMESIYLE_giderilir_duty_yarim_ve_planda_goru
 
 
 def test_KARSIT_T3_sapma_YOKSA_duzeltme_YOK(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     m = _DogruModel(A, [_hedef(kuyular)["P"]])
@@ -117,7 +117,7 @@ def test_KARSIT_T3_sapma_YOKSA_duzeltme_YOK(A):
 
 
 def test_KRITIK_T3_DUZELMEZSE_dozSapmasi_AYNEN_duty_SIFIR(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     hedef = _hedef(kuyular)
@@ -129,7 +129,7 @@ def test_KRITIK_T3_DUZELMEZSE_dozSapmasi_AYNEN_duty_SIFIR(A):
 
 
 def test_KRITIK_T1_petri_TAVANLARI_kip_ve_kuyu_basina_PLANLA_AYNI_bos_kuyu_YOK(A, monkeypatch):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = [k for k in _plaka() if k["etiket"] not in ("A1", "D6")]  # iki boş (görülmeyen) kuyu
     modeller = {}
@@ -154,7 +154,7 @@ def test_KRITIK_T1_petri_TAVANLARI_kip_ve_kuyu_basina_PLANLA_AYNI_bos_kuyu_YOK(A
 
 
 def test_T1_tavanlar_PLAKA_yoksa_ya_da_MODEL_yoksa_BOS(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     def yok(kip, f_hz=None):
         raise FileNotFoundError(kip)
@@ -227,7 +227,7 @@ def test_T1_tavanlar_PETRI_DISINDA_yok():
 
 
 def test_T2_model_DOSYASI_yoksa_modelYok_duty_SIFIR(A, monkeypatch):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     def yok(kip, f_hz=None):
         raise FileNotFoundError(kip)
@@ -242,8 +242,7 @@ def test_KRITIK_T1_saglayici_tavanlari_SON_LOKALIZASYONUN_kuyulariyla_hata_olurs
     from pathlib import Path
 
     import pemf_backend.ai.ai_pro_hedef as hedef
-
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kok = tmp_path / "veri"
     (kok / "kabin_kalibrasyonu").mkdir(parents=True)

@@ -28,9 +28,13 @@ from pemf_testkit import kok
 KOK = kok()
 SAGLIKLI = KOK / "tests" / "xai_veri" / "termal_saglikli_03a_224.png"
 HASTA = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
-KEDI_FOTO = KOK / "ai_hub" / "cat_landmark" / "results" / "00000005_020.jpg"
+KEDI_FOTO = KOK / "backend/ai/src/pemf_ai" / "cat_landmark" / "results" / "00000005_020.jpg"
 KEDI_SEG = (
-    KOK / "ai_hub" / "cat_segmentation" / "results" / "group0032_jpeg_jpg.rf.66f4458aa732ee0e274b7afd6a766b24.jpg"
+    KOK
+    / "backend/ai/src/pemf_ai"
+    / "cat_segmentation"
+    / "results"
+    / "group0032_jpeg_jpg.rf.66f4458aa732ee0e274b7afd6a766b24.jpg"
 )
 UYUMSUZ_METNI = (
     "Bu görüntü termal kamera görüntüsüne benzemiyor (renk paleti / sıcaklık eşlemesi yok). Termal kameradan çekin ya da "
@@ -237,8 +241,8 @@ def test_KRITIK_mikroservis_kolunda_da_kapi_DEVRETMEDEN_once(monkeypatch):
 
 
 def test_KRITIK_GPU_servisi_PARITE_ret_ve_girdi_dogrulama(monkeypatch):
-    """`ai_service/app.py /infer/thermal` aynı kapıyı (aynı nesne) uygular ve aynı `girdi_dogrulama` alanını döndürür."""
-    from ai_service import app as svc
+    """`backend/ai/src/pemf_ai_service/app.py /infer/thermal` aynı kapıyı (aynı nesne) uygular ve aynı `girdi_dogrulama` alanını döndürür."""
+    from pemf_ai_service import app as svc
 
     sahte = _SahteTahminci()
     sahte.session = type("S", (), {"get_providers": lambda self: ["CPUExecutionProvider"]})()

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""ODK (istem 45 · Y268–Y274 · Y280) — `ai_hub.odak` alan modeli + öneri + fizik denetimi + ONNX model sarmalayıcısı.
+"""ODK (istem 45 · Y268–Y274 · Y280) — `pemf_ai.odak` alan modeli + öneri + fizik denetimi + ONNX model sarmalayıcısı.
 
 SÖZLEŞME:
   - Çerçeve dönüşümü TEK yerde: backend (X sol, Y yukarı, Z arka) → ölçüm (x sağ, y yukarı, z ön) = (−X, Y, −Z) → CST.
@@ -39,7 +39,7 @@ def _kok(tmp_path, K=None, ham=None):
 
 # ── çerçeve ────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_DONUSUM_backend_olcum_TEK_yer_ve_ayna(A):
-    from ai_hub.odak.alan import backend_to_olcum, olcum_to_backend
+    from pemf_ai.odak.alan import backend_to_olcum, olcum_to_backend
 
     P = np.array([[10.0, -20.0, 30.0], [-5.0, 7.0, -9.0]])
     assert np.allclose(backend_to_olcum(P), [[-10.0, -20.0, -30.0], [5.0, 7.0, 9.0]])
@@ -76,7 +76,7 @@ def test_KRITIK_cam_ici_kutusu(A):
     ],
 )
 def test_KRITIK_kalibrasyon_kapisi_FAIL_CLOSED(tmp_path, K, bozma, kod):
-    from ai_hub.odak.alan import KalibrasyonHatasi, kalibrasyon_oku
+    from pemf_ai.odak.alan import KalibrasyonHatasi, kalibrasyon_oku
 
     ham = bozma(K)
     kok = _kok(tmp_path, ham=ham) if ham is not None else str(tmp_path)
@@ -86,7 +86,7 @@ def test_KRITIK_kalibrasyon_kapisi_FAIL_CLOSED(tmp_path, K, bozma, kod):
 
 
 def test_KRITIK_kalibrasyon_kokSUZ_ve_GECERLI(tmp_path, K):
-    from ai_hub.odak.alan import KalibrasyonHatasi, kalibrasyon_oku
+    from pemf_ai.odak.alan import KalibrasyonHatasi, kalibrasyon_oku
 
     with pytest.raises(KalibrasyonHatasi) as e:
         kalibrasyon_oku("")
@@ -95,7 +95,7 @@ def test_KRITIK_kalibrasyon_kokSUZ_ve_GECERLI(tmp_path, K):
 
 
 def test_KRITIK_kalibrasyon_KIMLIGI_alanla_degisir_ilgisizle_degismez(K):
-    from ai_hub.odak.alan import kalibrasyon_kimligi
+    from pemf_ai.odak.alan import kalibrasyon_kimligi
 
     k0 = kalibrasyon_kimligi(K)
     assert kalibrasyon_kimligi({**K, "olcum": {"x": 1}, "kaynak": "baska"}) == k0
@@ -109,7 +109,7 @@ def test_KRITIK_kalibrasyon_KIMLIGI_alanla_degisir_ilgisizle_degismez(K):
 
 # ── alan / duty / faz / zaman domeni ───────────────────────────────────────────────────────────────────
 def test_KRITIK_ALAN_kazanc_ve_isaretle_OLCEKLENIR(K, A):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     P = np.array([[0.0, -150.0, 0.0], [100.0, -100.0, 50.0]])
     K2 = copy.deepcopy(K)
@@ -120,7 +120,7 @@ def test_KRITIK_ALAN_kazanc_ve_isaretle_OLCEKLENIR(K, A):
 
 
 def test_KRITIK_DUTY_genlik_TERSI_ve_KIRPMA(A):
-    from ai_hub.odak.alan import DUTY_AZAMI
+    from pemf_ai.odak.alan import DUTY_AZAMI
 
     d = np.array([0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5])
     assert np.allclose(A.duty(A.genlik(d)), d, atol=2e-3)
@@ -131,7 +131,7 @@ def test_KRITIK_DUTY_genlik_TERSI_ve_KIRPMA(A):
 
 
 def test_KRITIK_Y280_FAZ_isaret_ARTI_tepe_hizalama():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     f = AlanModeli.fazlar(np.array([0.1, -0.4, 0.0, 0.4, -0.25, 0.2, 0.0]))
     assert np.allclose(f, [108.0, 180.0, 0.0, 0.0, 234.0, 72.0, 0.0])
@@ -165,7 +165,7 @@ def test_KRITIK_TD_doz_duty_IZGARASINA_yuvarlanmaz_SUREKLI(A):
 
 
 def test_KRITIK_TAVAN_kose_TARAMASI_her_isaret_deseninden_BUYUK_ESIT(A):
-    from ai_hub.odak.alan import ISARETLER, tavan
+    from pemf_ai.odak.alan import ISARETLER, tavan
 
     M = A.alan(np.array([[30.0, -150.0, -20.0]]))
     t = tavan(M)
@@ -177,8 +177,8 @@ def test_KRITIK_TAVAN_ZAMAN_DOMENI_fizik_denetimiyle_AYNI_tanim(A):
     """Seçicinin üst sınırı (`tavan_td`) = 128 köşe deseninde zaman domeni hizalı dozun en büyüğü = fizik denetiminin geçireceği en büyük doz.
     12-11 ölçüldü: tek noktada doğrusalla aynı; ÇOK noktalı kümede (kedi tüm vücut, 47 nokta) tek yönlü 6–7'nin öbür yarım periyodu yüzünden
     %16 DÜŞÜK — doğrusal tavanla seçici, fizik denetiminin geçirmeyeceği bir dozu da sunardı. MUTANT: `tavan_td` → doğrusal `tavan` → KIRMIZI."""
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import DUTY_AZAMI, ISARETLER, tavan, tavan_td
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import DUTY_AZAMI, ISARETLER, tavan, tavan_td
 
     kw = {"hedef_P": [0.0, -120.0, 0.0], "kedi": {"theta": 0.2}}
     M = A.alan(oneri.kip_girdisi("KEDI_TV", A, **kw)["T"])
@@ -191,7 +191,7 @@ def test_KRITIK_TAVAN_ZAMAN_DOMENI_fizik_denetimiyle_AYNI_tanim(A):
 
 
 def test_YAPISAL_rl_dalga_bicimi_KENDI_tepesine_normalize():
-    from ai_hub.odak.alan import rl_dalga_bicimi
+    from pemf_ai.odak.alan import rl_dalga_bicimi
 
     w = rl_dalga_bicimi([0.0, 0.25, 0.5], True, 24.0, 8.7, 27.0, 100.0, 1.5)
     assert w.shape == (3, 200) and np.abs(w[1:]).max(axis=1) == pytest.approx([1.0, 1.0])
@@ -200,7 +200,7 @@ def test_YAPISAL_rl_dalga_bicimi_KENDI_tepesine_normalize():
 
 
 def test_KRITIK_PETRI_izgarasi_MERKEZ_YON_ve_eksik_KUYU(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     g = oneri.petri_izgarasi(_plaka(th=0.3))
     assert np.allclose(g["merkez"], [0.0, -165.0, 0.0], atol=1e-6) and g["theta"] == pytest.approx(0.3)
@@ -216,7 +216,7 @@ def test_KRITIK_PETRI_izgarasi_MERKEZ_YON_ve_eksik_KUYU(A):
 
 
 def test_KRITIK_ONERI_KUYUCUK_basari_PLAN_alanlari_ve_24_KUYU_haritasi(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     hedef = next(k for k in kuyular if k["etiket"] == "B3")
@@ -238,7 +238,7 @@ def test_KRITIK_ONERI_KUYUCUK_basari_PLAN_alanlari_ve_24_KUYU_haritasi(A):
 
 
 def test_KRITIK_ONERI_TUM_PETRI_duzgunluk_ORANI_en_zayif_bolu_en_guclu(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka(px=False)
     m = _DogruModel(A, [k["P"] for k in kuyular])
@@ -251,7 +251,7 @@ def test_KRITIK_ONERI_TUM_PETRI_duzgunluk_ORANI_en_zayif_bolu_en_guclu(A):
 
 
 def test_KRITIK_ONERI_FANTOM_cevre_ORANI(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     T = [20.0, -155.0, 10.0]
     m = _DogruModel(A, [T])
@@ -262,7 +262,7 @@ def test_KRITIK_ONERI_FANTOM_cevre_ORANI(A):
 
 @pytest.mark.parametrize("kip", ["KEDI_TV", "KEDI_ORGAN"])
 def test_KARSIT_ONERI_KEDI_hesaplanir(A, kip):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     T = [0.0, -120.0, 0.0]
     g = oneri.kip_girdisi(kip, A, hedef_P=T, kedi={"theta": 0.2})
@@ -276,7 +276,7 @@ def test_KARSIT_ONERI_KEDI_hesaplanir(A, kip):
 
 
 def test_KRITIK_ONERI_ENGELLERI_duty_SIFIR(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka()
     hedef = next(k for k in kuyular if k["etiket"] == "A1")
@@ -308,8 +308,8 @@ def test_KRITIK_ONERI_ENGELLERI_duty_SIFIR(A):
 
 
 def test_KRITIK_alan_modeli_VERI_KOKUNDEN_onbellekli_ve_kapili(tmp_path, K):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import KalibrasyonHatasi
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import KalibrasyonHatasi
 
     kok = _kok(tmp_path, K)
     a1, a2 = oneri.alan_modeli(kok), oneri.alan_modeli(kok)
@@ -322,7 +322,7 @@ def test_KRITIK_alan_modeli_VERI_KOKUNDEN_onbellekli_ve_kapili(tmp_path, K):
 
 
 def test_KRITIK_ONNX_MODEL_oznitelik_SIRASI_doz_ve_KIRPMA(tmp_path):
-    from ai_hub.odak.model import KIPLER, OdakModeli, model_al
+    from pemf_ai.odak.model import KIPLER, OdakModeli, model_al
 
     _kucuk_onnx(str(tmp_path), "FANTOM")
     m = OdakModeli("FANTOM", str(tmp_path))
@@ -338,7 +338,7 @@ def test_KRITIK_ONNX_MODEL_oznitelik_SIRASI_doz_ve_KIRPMA(tmp_path):
 
 
 def test_KRITIK_YEREL_alan_noktasi_EGITIMLE_ayni():
-    from ai_hub.odak.model import yerel_nokta
+    from pemf_ai.odak.model import yerel_nokta
 
     ty = -175.0
     assert list(yerel_nokta("TUM_PETRI", {"plaka_x": 1, "plaka_z": 2, "altlik": 10}, ty)) == [1, ty + 15, 2]
@@ -351,8 +351,8 @@ def test_KRITIK_YEREL_alan_noktasi_EGITIMLE_ayni():
 def test_YAPISAL_URUN_MODELLERI_kalibrasyon_kimligi_ve_AI_MODEL_KATMANINDA(K):
     """ONNX modelleri (A4 dışa aktarımı) örnek kalibrasyonla AYNI kimlikte; Y282: dosyalar AI MODEL KATMANINDAN çözülür
     (`assets/models/ai_models/ai_hub/odak/veri/`), depodaki `VERI_DIZINI`de YOK (yalnız üst veri)."""
-    from ai_hub.odak.alan import ALAN_TABLOSU, VERI_DIZINI, kalibrasyon_kimligi, model_katmani_yolu
-    from ai_hub.odak.model import KIPLER, model_al
+    from pemf_ai.odak.alan import ALAN_TABLOSU, VERI_DIZINI, kalibrasyon_kimligi, model_katmani_yolu
+    from pemf_ai.odak.model import KIPLER, model_al
 
     kim = kalibrasyon_kimligi(K)
     for kip in KIPLER:
@@ -373,7 +373,7 @@ def test_YAPISAL_URUN_MODELLERI_kalibrasyon_kimligi_ve_AI_MODEL_KATMANINDA(K):
 
 def test_KRITIK_GERCEK_MODEL_tum_petri_ortada_FIZIK_denetiminden_gecer(A):
     """Uçtan uca (gerçek ONNX KNN + gerçek alan + örnek kalibrasyon): plaka taban ortasında, doz tavanın yarısı → engel yok, doz ±%10."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka(merkez_b=(0.0, -165.0, 0.0), th=0.0)
     tv = oneri.hedef_tavani("TUM_PETRI", A, kuyular=kuyular)["tavan_mT"]

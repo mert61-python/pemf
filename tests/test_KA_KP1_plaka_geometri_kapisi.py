@@ -25,7 +25,7 @@ def _m(dil: str, anahtar: str) -> str:
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 
@@ -92,7 +92,7 @@ def test_geometri_KAPALIYKEN_davranis_AYNEN_konum_doner():
 
 # ── (c) AI Pro ölçek denetimi FAIL-CLOSED ───────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_olcek_denetimi_HICBIR_varsayim_gecmezse_IZGARA_KURULMAZ():
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     und = fy.duzelt(fy.kare(fy.DOGRU[0]))
     assert plate_grid.detect_plate_wells(und, 24, yolo=None).success is True

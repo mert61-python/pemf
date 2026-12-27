@@ -6,8 +6,8 @@
 dosyadan yükleme + üst düzey `inference_em_petri` içe aktarımı) davranış denetimi `pp.PetriPredictor is paket.PetriPredictor` ile
 YİNE KIRMIZI — ama yalnız yol EKLEYEN biçim (`extend`, içe aktarım paket yolundan kalır) her iki denetimde YEŞİL: süreç geneli
 `sys.path`'e `ai_hub/inference_em_petri` girer → `inference_em_petri` adı başka tüketiciler için üst düzey modül olur (aynı sınıf
-iki modül — `tests/golden/yukleyici.py` notunun sınıfı). v1 emekli olduğundan (C6) ai_hub'da sys.path'e dokunan HİÇBİR modül yok →
-kural tüm ai_hub için AST'den, biçimden bağımsız ölçülebilir.
+iki modül — `tests/golden/yukleyici.py` notunun sınıfı). v1 emekli olduğundan (C6) pemf_ai'de sys.path'e dokunan HİÇBİR modül yok →
+kural tüm pemf_ai için AST'den, biçimden bağımsız ölçülebilir.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def _ihlaller(p: Path) -> list[str]:
 
 
 def test_KRITIK_ai_hub_modulleri_sys_path_e_DOKUNMAZ_ve_dosyadan_modul_YUKLEMEZ():
-    dosyalar = [p for p in sorted((KOK / "ai_hub").rglob("*.py")) if "__pycache__" not in p.parts]
+    dosyalar = [p for p in sorted((KOK / "backend/ai/src/pemf_ai").rglob("*.py")) if "__pycache__" not in p.parts]
     assert len(dosyalar) >= 80, f"tarama dar ({len(dosyalar)})"
     ihlal = [i for p in dosyalar for i in _ihlaller(p)]
     assert not ihlal, (

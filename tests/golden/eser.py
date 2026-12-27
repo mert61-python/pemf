@@ -23,7 +23,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 #: Depo içi üst düzey paketler — bunlardan birinin ModuleNotFoundError'u "bağımlılık yok" değil ÜRÜN HATASIDIR.
-_DEPO_PAKETLERI = frozenset({"ai_hub", "pemf_backend", "golden", "ai"})
+_DEPO_PAKETLERI = frozenset({"pemf_ai", "pemf_backend", "golden"})
 
 
 def zorunlu_mu() -> bool:
@@ -37,6 +37,13 @@ def atla(sebep: str):
     pytest.skip(sebep)
 
 
+def modul_yani(model_adi: str) -> Path:
+    """Model VERİ adının (`ai_hub/<modül>/<dosya>`) depodaki modülün YANINDAKİ yeri (`backend/ai/src/pemf_ai/<modül>/<dosya>`).
+
+    C9: ad depo köküne göre bir yol DEĞİLDİR; kökte aranırsa eser hep "yok" görünür ve testler sessizce ATLANIR."""
+    return KOK / "backend/ai/src/pemf_ai" / model_adi.removeprefix("ai_hub/")
+
+
 def eser_var_mi(*rel_yollar: str) -> bool:
     """Her `ai_hub/...` yolu modül yanında ya da ürünün model köklerinde DİSKTE duruyor mu.
 
@@ -47,7 +54,7 @@ def eser_var_mi(*rel_yollar: str) -> bool:
 
     def _diskte(r: str) -> bool:
         try:
-            if (KOK / r).exists() or find_installed_model(r):
+            if modul_yani(r).exists() or find_installed_model(r):
                 return True
         except ModelButunlukHatasi:
             return True  # D3.48: bütünlük reddi = eser VAR ama bozuk → yükleme FAIL (atlanmaz — 4A-3.8 ile aynı ilke)
@@ -60,7 +67,7 @@ def ckd_eserleri() -> tuple[str, ...]:
     """CKD'nin yüklediği iki dosya: best_model.txt'nin adlandırdığı ONNX + preprocessor (load_model ile aynı)."""
     d = "ai_hub/inference_human_kidney_disease"
     try:
-        en_iyi = (KOK / d / "best_model.txt").read_text(encoding="utf-8").strip()
+        en_iyi = modul_yani(f"{d}/best_model.txt").read_text(encoding="utf-8").strip()
     except OSError:
         return (f"{d}/best_model.txt",)
     return (f"{d}/{en_iyi}.onnx", f"{d}/preprocessor.pkl")

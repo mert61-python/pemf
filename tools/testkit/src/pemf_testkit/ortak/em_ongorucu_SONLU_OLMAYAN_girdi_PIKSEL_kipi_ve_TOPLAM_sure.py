@@ -15,8 +15,8 @@ def fantom_hatti(monkeypatch):
     """GERÇEK `PhantomCvPipeline.process_image` (6. adım: piksel→mm, alan, öngörücü çağrısı); algılama/segmentasyon
     sentetik bölgelerle. AI-2 C6: hocanın v3'ü (`phantom_cv_v3`) — v3 önce kendi lacivert-hale tespitini dener, yapısal
     tümör bulamazsa v1 HSV yoluna (`find_phantoms` / `segment_phantom`) düşer: sentetik bölgeler o yoldan girer."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import pipeline as pl
-    from ai_hub.inference_em_fantom.phantom_cv_v3.color_segment import PhantomDetection, Region
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import pipeline as pl
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.color_segment import PhantomDetection, Region
 
     maske = np.zeros((480, 640), np.uint8)
     fantom = PhantomDetection(
@@ -98,9 +98,8 @@ def petri_hatti(monkeypatch):
     AI-2 C6: hocanın v2'si (`petri_cv_v2`) TEKİL kap kipinde (`plate_type=0`) — v1'in ölçtüğü YOLO yolu; plaka kipinin
     D1.E07 / D1.100 kapıları `test_petri_cv_v2_KAHIN_MAKULLIK_ONNX_AI2_C1.py`de."""
     import cv2 as _cv2
-
-    from ai_hub.inference_petri_dish.petri_cv_v2 import pipeline as pp
-    from ai_hub.inference_petri_dish.petri_cv_v2.petri_detector import PetriDetection
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import pipeline as pp
+    from pemf_ai.inference_petri_dish.petri_cv_v2.petri_detector import PetriDetection
 
     maske = np.zeros((480, 640), np.uint8)
     _cv2.circle(maske, (320, 240), 100, 255, -1)

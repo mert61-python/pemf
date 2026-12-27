@@ -21,7 +21,7 @@ from pemf_testkit.ortak.KA_KP3_isaret_sicrama_filtresi import KARE, _dosya, _kik
 
 
 def _ki():
-    from ai_hub.cv_ortak import kabin_isaret
+    from pemf_ai.cv_ortak import kabin_isaret
 
     return kabin_isaret
 

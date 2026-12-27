@@ -22,7 +22,9 @@ from pemf_testkit import kok
 
 KOK = kok()
 TERMAL = KOK / "tests" / "xai_veri" / "termal_saglikli_03a_224.png"  # gerçek termal (inferno paleti)
-KEDI_FOTO = KOK / "ai_hub" / "cat_landmark" / "results" / "00000005_020.jpg"  # gerçek kedi yüzü fotoğrafı
+KEDI_FOTO = (
+    KOK / "backend/ai/src/pemf_ai" / "cat_landmark" / "results" / "00000005_020.jpg"
+)  # gerçek kedi yüzü fotoğrafı
 RET_TR = (
     "Bu bir termal (ısı) kamera görüntüsü — yüz ağrısı değerlendirmesi renkli fotoğrafla yapılır. Kedinin yüzünü karşıdan, "
     "renkli bir fotoğrafla çekin."

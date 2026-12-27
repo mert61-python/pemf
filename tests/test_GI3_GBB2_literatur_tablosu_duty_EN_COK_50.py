@@ -30,7 +30,7 @@ ARAYUZ_CIPLERI = {
 
 
 def test_KAPI_GBB2_literatur_tablosunun_HER_satiri_duty_EN_COK_yuzde_50():
-    from ai import hybrid_recommender as hr
+    from pemf_ai.oneri import hybrid_recommender as hr
 
     assert len(hr.CLINICAL_PROTOCOLS) >= 20, "tablo boş / eksik okundu — kapı kör geçmesin"
     asan = {ad: p["duty"] for ad, p in hr.CLINICAL_PROTOCOLS.items() if not float(p["duty"]) <= 50.0}
@@ -39,7 +39,7 @@ def test_KAPI_GBB2_literatur_tablosunun_HER_satiri_duty_EN_COK_yuzde_50():
 
 @pytest.mark.parametrize("hedef", ["Akut Ağrı", "akut ağrı", "AKUT AĞRI", "Köpekte akut ağrı tedavisi"])
 def test_KRITIK_GBB2_akut_agri_onerisi_yuzde_50(hedef, tmp_path):
-    from ai.hybrid_recommender import get_literature_recommendation
+    from pemf_ai.oneri.hybrid_recommender import get_literature_recommendation
 
     r = get_literature_recommendation(hedef, app_data_dir=tmp_path)
     assert r["source"].startswith("literature"), r
@@ -49,7 +49,7 @@ def test_KRITIK_GBB2_akut_agri_onerisi_yuzde_50(hedef, tmp_path):
 
 
 def test_KAPI_GBB2_tablonun_her_anahtari_ONERI_ucundan_da_EN_COK_50(tmp_path):
-    from ai import hybrid_recommender as hr
+    from pemf_ai.oneri import hybrid_recommender as hr
 
     sonuc = {ad: hr.get_literature_recommendation(ad, app_data_dir=tmp_path)["duty"] for ad in hr.CLINICAL_PROTOCOLS}
     assert all(d <= 50.0 for d in sonuc.values()), sonuc
@@ -57,7 +57,7 @@ def test_KAPI_GBB2_tablonun_her_anahtari_ONERI_ucundan_da_EN_COK_50(tmp_path):
 
 @pytest.mark.parametrize("hedef,duty", sorted(ARAYUZ_CIPLERI.items()))
 def test_KARSIT_GBB2_arayuz_cipleri_AYNEN(hedef, duty, tmp_path):
-    from ai.hybrid_recommender import get_literature_recommendation
+    from pemf_ai.oneri.hybrid_recommender import get_literature_recommendation
 
     assert get_literature_recommendation(hedef, app_data_dir=tmp_path)["duty"] == duty
 

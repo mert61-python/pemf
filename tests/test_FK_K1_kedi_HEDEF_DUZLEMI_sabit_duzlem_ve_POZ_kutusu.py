@@ -35,7 +35,7 @@ K_GERCEK, XC, ZC = 0.8, 60.0, 30.0
 
 
 def _harita():
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     K = [[1400.0, 0.0, 960.0], [0.0, 1400.0, 540.0], [0.0, 0.0, 1.0]]
     R = np.array([[-1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, -1.0, 0.0]])  # üstten: görüntü sağı = −X, aşağı = ön (−Z)
@@ -59,14 +59,14 @@ def _kal(kimlik=None):
 
 def _dunya(p_cm, k=K_GERCEK):
     """Kanonik kedi noktası (cm; +X baş, +Y sırt, +Z sağ) → kabin mm: kedi YÜZÜSTÜ (karın tabanda), başı +Z'ye."""
-    from ai_hub.inference_cat_organ.lib.duzlem_organ import KARIN_Y_CM
+    from pemf_ai.inference_cat_organ.lib.duzlem_organ import KARIN_Y_CM
 
     x, y, z = (float(v) for v in p_cm)
     return np.array([XC - 10.0 * k * z, TABAN + 10.0 * k * (y - KARIN_Y_CM), ZC + 10.0 * k * x])
 
 
 def _kp_ve_kutu(harita):
-    from ai_hub.inference_cat_organ.lib.canonical import CANONICAL_CAT_3D, KEYPOINT_NAMES
+    from pemf_ai.inference_cat_organ.lib.canonical import CANONICAL_CAT_3D, KEYPOINT_NAMES
 
     uv = np.array([harita.piksel(_dunya(CANONICAL_CAT_3D[n]), duzeltilmis=False) for n in KEYPOINT_NAMES])
     kp = np.column_stack([uv, np.full(len(uv), 0.9)])
@@ -81,8 +81,8 @@ def _kp_ve_kutu(harita):
 
 # ── 1) saf geometri ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_FK_K1_duzlem_organ_olcegi_ve_konumu_GERI_bulur():
-    from ai_hub.inference_cat_organ.lib import duzlem_organ as do
-    from ai_hub.inference_cat_organ.lib.canonical import CANONICAL_ORGANS_3D
+    from pemf_ai.inference_cat_organ.lib import duzlem_organ as do
+    from pemf_ai.inference_cat_organ.lib.canonical import CANONICAL_ORGANS_3D
 
     h = _harita()
     merkez = h.piksel(_dunya((0.0, 0.0, 0.0)), duzeltilmis=False)
@@ -98,7 +98,7 @@ def test_KRITIK_FK_K1_duzlem_organ_olcegi_ve_konumu_GERI_bulur():
 
 
 def test_KRITIK_FK_K1_olcek_kedi_araligi_DISINDA_konum_URETMEZ():
-    from ai_hub.inference_cat_organ.lib import duzlem_organ as do
+    from pemf_ai.inference_cat_organ.lib import duzlem_organ as do
 
     h = _harita()
     merkez = h.piksel(_dunya((0.0, 0.0, 0.0)), duzeltilmis=False)
@@ -107,7 +107,7 @@ def test_KRITIK_FK_K1_olcek_kedi_araligi_DISINDA_konum_URETMEZ():
 
 
 def test_KRITIK_FK_K1_kabin_DISI_organ_None_hepsi_disiysa_kesisim_yok():
-    from ai_hub.inference_cat_organ.lib import duzlem_organ as do
+    from pemf_ai.inference_cat_organ.lib import duzlem_organ as do
 
     h = _harita()
     merkez = h.piksel(_dunya((0.0, 0.0, 0.0)), duzeltilmis=False)
@@ -127,7 +127,7 @@ def test_KRITIK_FK_K1_kabin_DISI_organ_None_hepsi_disiysa_kesisim_yok():
 
 
 def test_KRITIK_FK_K1_isin_kesmiyorsa_kesisim_yok():
-    from ai_hub.inference_cat_organ.lib import duzlem_organ as do
+    from pemf_ai.inference_cat_organ.lib import duzlem_organ as do
 
     class _Kesmez:
         taban_y_mm = TABAN
@@ -147,8 +147,8 @@ def test_KRITIK_FK_K1_isin_kesmiyorsa_kesisim_yok():
 
 # ── 2) organ atlası hattı ───────────────────────────────────────────────────────────────────────────────────────────────────
 def _pnp(harita):
-    from ai_hub.inference_cat_organ.lib.canonical import KEYPOINT_NAMES
-    from ai_hub.inference_cat_organ.lib.pipeline import estimate_organs_pnp
+    from pemf_ai.inference_cat_organ.lib.canonical import KEYPOINT_NAMES
+    from pemf_ai.inference_cat_organ.lib.pipeline import estimate_organs_pnp
 
     kp, kutu = _kp_ve_kutu(_harita())  # noktalar her zaman sentetik kameradan; düzlem için verilen harita
     kpd = {n: kp[i, :2] for i, n in enumerate(KEYPOINT_NAMES)}
@@ -158,7 +158,7 @@ def _pnp(harita):
 
 
 def test_KRITIK_FK_K1_atlas_hatti_HARITAYLA_kalibre_ve_kabin_konumu_dogru():
-    from ai_hub.inference_cat_organ.lib.canonical import CANONICAL_ORGANS_3D
+    from pemf_ai.inference_cat_organ.lib.canonical import CANONICAL_ORGANS_3D
 
     r = _pnp(_harita())
     org = r["organs"]
@@ -177,8 +177,8 @@ def test_KRITIK_FK_K1_atlas_hatti_HARITAYLA_kalibre_ve_kabin_konumu_dogru():
 
 
 def test_KARSIT_FK_K1_atlas_hatti_HARITASIZ_aynen_kalibrasyonsuz():
-    from ai_hub.inference_cat_organ.lib.canonical import KEYPOINT_NAMES
-    from ai_hub.inference_cat_organ.lib.pipeline import estimate_organs_pnp
+    from pemf_ai.inference_cat_organ.lib.canonical import KEYPOINT_NAMES
+    from pemf_ai.inference_cat_organ.lib.pipeline import estimate_organs_pnp
 
     kp, kutu = _kp_ve_kutu(_harita())
     kpd = {n: kp[i, :2] for i, n in enumerate(KEYPOINT_NAMES)}
@@ -204,8 +204,8 @@ def test_KRITIK_FK_K1_atlas_hatti_kesisim_yoksa_KALIBRASYONSUZ_ve_neden():
 # ── 3) öngörücü (kalibrasyon durumu + kare denetimleri) ─────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def ongorucu(monkeypatch, tmp_path):
-    from ai_hub.inference_cat_organ import catorgan_predictor as cp
-    from ai_hub.inference_cat_organ.lib import runners
+    from pemf_ai.inference_cat_organ import catorgan_predictor as cp
+    from pemf_ai.inference_cat_organ.lib import runners
 
     kp, kutu = _kp_ve_kutu(_harita())
     cagri: dict = {}
@@ -249,7 +249,7 @@ def test_KRITIK_FK_K1_ongorucu_KAMERA_FARKLI_konum_URETMEZ_ve_soyler(ongorucu):
 
 
 def test_KRITIK_FK_K1_ongorucu_SAHNE_denetimi_kedi_MASKESINI_disler_ve_engel_konumu_keser(ongorucu, monkeypatch):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     p, img, cagri, kutu = ongorucu
     gorulen = []
@@ -300,14 +300,14 @@ KEDI = [298.0, 184.0, 719.0, 771.0]
     ],
 )
 def test_KRITIK_FK_K1_poz_kutusu_secimi(kutular, skorlar, kedi, beklenen_kaynak, beklenen):
-    from ai_hub.inference_cat_organ.lib import runners
+    from pemf_ai.inference_cat_organ.lib import runners
 
     kutu, kaynak = runners._poz_kutusu(np.array(kutular, np.float32), np.array(skorlar, np.float32), kedi)
     assert kaynak == beklenen_kaynak and np.allclose(kutu, beklenen)
 
 
 def test_FK_K1_iou_sinirlari():
-    from ai_hub.inference_cat_organ.lib import runners
+    from pemf_ai.inference_cat_organ.lib import runners
 
     assert runners._iou([0, 0, 10, 10], [0, 0, 10, 10]) == pytest.approx(1.0)
     assert runners._iou([0, 0, 10, 10], [20, 20, 30, 30]) == 0.0
@@ -316,7 +316,7 @@ def test_FK_K1_iou_sinirlari():
 
 def test_KRITIK_FK_K1_run_pose_KEDI_kutusundan_kirpar(monkeypatch, tmp_path):
     """GERÇEK `run_pose` (kırpma + SimCC çözme + geri dönüşüm); yalnız iki ONNX oturumu sahte: dedektör bütün kabini 0,95 ile verir."""
-    from ai_hub.inference_cat_organ.lib import runners
+    from pemf_ai.inference_cat_organ.lib import runners
 
     for ad in ("det.onnx", "poz.onnx"):
         (tmp_path / ad).write_bytes(b"sahte")
@@ -372,7 +372,7 @@ def test_KRITIK_FK_K1_AI_Pro_kedi_SABIT_DUZLEMLE_lokalize_ve_ODAK_govde_girdisi(
 
 
 def test_KRITIK_FK_K1_AI_Pro_kedi_DUZLEM_ENGELINDE_lokalize_ETMEZ_ve_EYLEM_soyler(ai_pro, monkeypatch):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     aph, air, kare = ai_pro
     monkeypatch.setattr(aph, "duzlem_durumu", lambda: (_kal(), None))

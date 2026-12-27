@@ -336,26 +336,23 @@ def test_suit_dosyasi_ve_modulu_ADIYLA_bulunur_yoksa_DUSER():
 
 # ── testkit test kodudur: ürün ve paketleme onu içe AKTARMAZ (yoksa sahada olmayan pakete bağlanır) ────────────────────
 _URUN = (
-    "apps/",
-    "ai_hub/",
-    "pemf_gui/",
-    "moduller/",
     "backend/",
     "tools/build/",
     "tools/release/",
-    "backend/server/src/pemf_backend/kurtarma.py",
-    "backend/server/src/pemf_backend/destek_paketi.py",
 )
 
 
 def test_KRITIK_urun_ve_paketleme_testkiti_ANMAZ():
     adlar = subprocess.run(["git", "ls-files", "-z"], cwd=KOK, capture_output=True, timeout=120).stdout.decode("utf-8")
     urun = [a for a in adlar.split("\0") if a.startswith(_URUN) and a.endswith((".py", ".spec", ".ps1", ".iss"))]
-    assert len(urun) > 250 and "backend/server/src/pemf_backend/api/api_server.py" in urun, f"vakum: {len(urun)}"
+    assert len(urun) > 250 and {
+        "backend/server/src/pemf_backend/api/api_server.py",
+        "backend/ai/src/pemf_ai/__init__.py",
+    } <= set(urun), f"vakum: {len(urun)}"
     anan = [a for a in urun if re.search(r"(?:import|from)\s+pemf_testkit", (KOK / a).read_text(encoding="utf-8-sig"))]
     assert not anan, anan
     metin = (KOK / "pyproject.toml").read_text(encoding="utf-8")
-    omitler = re.findall(r"^omit = \[(.*)\]$", metin, re.M)
+    omitler = re.findall(r"^omit = \[([^\]]*)\]", metin, re.M)
     assert len(omitler) == 2 and all('"tools/testkit/*"' in o for o in omitler), "kapsam ölçümü test kodunu ürün sayar"
 
 

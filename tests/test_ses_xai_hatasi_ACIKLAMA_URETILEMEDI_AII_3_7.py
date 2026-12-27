@@ -41,7 +41,7 @@ def _ses_b64(tmp_path) -> str:
 
 def test_KRITIK_ses_XAI_hatasi_analizi_DUSURMEZ_ve_ACIKLAMA_URETILEMEDI_der(istemci, monkeypatch, tmp_path):
     client, air = istemci
-    import ai_hub.inference_cat_sound.inference_cat_sound as ics
+    import pemf_ai.inference_cat_sound.inference_cat_sound as ics
 
     class _S:
         def predict(self, audio_path, top_k=3):

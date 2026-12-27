@@ -375,7 +375,7 @@ def test_KRITIK_K12_seansta_duty_reddi_mandal_bandina_K3_metnini_tasir(monkeypat
 
 # ── 4) K9 petri plaka reddi ────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_K9_plaka_reddi_SADE_sayilar_OLCUMDE():
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     ok, m = pl.evaluate_plate({"n_inliers": 3, "ecc_ok": False}, guard=True)
     assert ok is False and m["n_inliers"] == 3 and m["ecc_ok"] is False, f"destek ayrıntısı (sayılar) kayboldu: {m}"

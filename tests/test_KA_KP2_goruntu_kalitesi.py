@@ -32,7 +32,7 @@ from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import (
 
 
 def _gk():
-    from ai_hub.cv_ortak import goruntu_kalitesi
+    from pemf_ai.cv_ortak import goruntu_kalitesi
 
     return goruntu_kalitesi
 
@@ -87,10 +87,9 @@ def test_olculemeyen_kare_KARAR_vermez_gri_kare_olculur():
 def env(monkeypatch, tmp_path):
     import pemf_backend.ai.ai_pro_hedef as hedef
     import pemf_backend.api.settings_router as sr
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
     from pemf_backend.api import api_server as apis
     from pemf_backend.cabin import kabin_kamerasi as kk
-
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
@@ -201,7 +200,7 @@ def test_KRITIK_hazirlikta_kalite_kalan_kare_LOKALIZE_EDILMEZ_kapiUyari_KALITE_e
 
 
 def test_kalite_OLCUM_hatasi_lokalizasyonu_ENGELLEMEZ(monkeypatch, caplog):
-    from ai_hub.cv_ortak import goruntu_kalitesi
+    from pemf_ai.cv_ortak import goruntu_kalitesi
 
     def _patla(kare):
         raise cv2.error("bozuk kare")

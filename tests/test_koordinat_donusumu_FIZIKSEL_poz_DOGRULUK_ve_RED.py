@@ -40,7 +40,7 @@ def kurulum(request):
 
     # TD4: sabit test kabini — ürün saha kabininde (2026-10-14) lens tabandan 2 cm ve hedef düzlemi (-20) tabanın ALTINDA;
     # bu kapı dönüşümün DOĞRULUĞUNU tutarlı bir geometride ölçer (ürün geometrisi sahibe / Tezgâh-2).
-    cfg = sabit_kabin(importlib.import_module(f"ai_hub.{request.param}.cabin_config").load_cabin_config(None))
+    cfg = sabit_kabin(importlib.import_module(f"pemf_ai.{request.param}.cabin_config").load_cabin_config(None))
     return ct, cfg, genis_aci_ic_parametre(ct)  # geniş açı: aşağı bakan ışın da olsun (sentetik)
 
 

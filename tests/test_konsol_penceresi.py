@@ -25,7 +25,7 @@ import pemf_testkit
 KOK = pemf_testkit.kok()
 
 #: Operatörün makinesinde çalışan (yani pencere gösterebilecek) kaynak ağaçları.
-CALISMA_ZAMANI = ("backend/server/src/pemf_backend", "ai_hub")
+CALISMA_ZAMANI = ("backend/server/src/pemf_backend", "backend/ai/src/pemf_ai")
 #: Kök dizindeki tek dosya giriş noktaları.
 KOK_DOSYALAR = (
     "backend/server/src/pemf_backend/backend_service.py",
@@ -46,8 +46,7 @@ MUAF = {
 def _kaynaklar():
     for alt in CALISMA_ZAMANI:
         d = KOK / alt
-        if not d.is_dir():
-            continue
+        assert d.is_dir(), f"{alt} yok — kaynak taşındı, tarama kör"
         for kok, dizinler, adlar in os.walk(d):
             dizinler[:] = [x for x in dizinler if x not in {"__pycache__", "node_modules"}]
             for ad in adlar:

@@ -1,27 +1,27 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""5. KORUMA KAPISI — sevk edilen EXE'nin PYZ arsivinde ai_hub VAR MI? (denetim 2026-08-28 #07)
+"""5. KORUMA KAPISI — sevk edilen EXE'nin PYZ arsivinde pemf_ai VAR MI? (denetim 2026-08-28 #07)
 
 MEVCUT DORT KAPININ DORDU DE ayni soruyu soruyordu: "DISKTE duz .py kaldi mi?"
   * tools/build/make_base_zip.py::_korumasiz_ai_hub()
   * tools/build/build_installer.ps1  (KORUMA-KAPISI blogu)
   * tools/build/build_backend_exe.ps1    ($kalan sayimi)
   * tests/test_installer_korumali_ai_hub_sevk_eder.py
-Dordu de YESIL yaniyordu. Olculdu: EXE'nin ICINDEKI PYZ arsivinde 87 ai_hub girisi (65 modul +
+Dordu de YESIL yaniyordu. Olculdu: EXE'nin ICINDEKI PYZ arsivinde 87 pemf_ai girisi (65 modul +
 18 paket + 4 namespace paketi) tam okunabilir bytecode olarak duruyordu; calisan surecte yuklu
-ai_hub .pyd sayisi 1/65 idi ve o tek modul, PYZ'de ikizi OLMAYAN tek modul (cat_segmentation).
+pemf_ai .pyd sayisi 1/65 idi ve o tek modul, PYZ'de ikizi OLMAYAN tek modul (cat_segmentation).
 Yani Cython katmaninin koruma katkisi SIFIRDI ve hicbir kapi bunu goremiyordu.
 
 Bu kapi, o dort kapinin goremedigi tek seyi olcer. Ikisi BIRLIKTE anlamlidir:
-  (1) PYZ'de ai_hub YOK   (bu kapi)
+  (1) PYZ'de pemf_ai YOK   (bu kapi)
   (2) Diskte duz .py YOK  (mevcut kapilar)
 Yalniz (1) koruma kaniti DEGILDIR: Linux/macOS hedefleri ayni spec'i kosar ama compile_pyd'yi
-HIC kosmaz -> orada ai_hub PYZ'den cikar ve diskte duz .py olarak kalir (islevsel olarak
+HIC kosmaz -> orada pemf_ai PYZ'den cikar ve diskte duz .py olarak kalir (islevsel olarak
 sorunsuz, koruma sifir). Bu yuzden --duz-py-de-kontrol bayragi ile ikisi birlikte istenebilir.
 
 Kullanim:
     python tools/build/pyz_koruma_kapisi.py PEMF_BUILD/dist/PEMF_Backend/PEMF_Backend.exe
-    python tools/build/pyz_koruma_kapisi.py <exe> --paket ai_hub --duz-py-de-kontrol <dist_dizini>
+    python tools/build/pyz_koruma_kapisi.py <exe> --paket pemf_ai --duz-py-de-kontrol <dist_dizini>
     python tools/build/pyz_koruma_kapisi.py --yalniz-duz-py <dist_dizini>   # D3.46: Linux / macOS (PYZ okuyucu gerekmez)
 Cikis: 0 temiz, 1 koruma delik.
 """
@@ -97,7 +97,7 @@ def main() -> int:
         metavar="DIST",
         help="ayrica sevk agacinda duz .py kalmadigini dogrula (koruma kaniti icin ikisi birlikte gerekir)",
     )
-    # D3.46 (B-10.200 · Y34, sahip): Linux / macOS hedefleri compile_pyd'yi KOSMAZ -> ai_hub diskte DUZ .py kalir (koruma SIFIR).
+    # D3.46 (B-10.200 · Y34, sahip): Linux / macOS hedefleri compile_pyd'yi KOSMAZ -> pemf_ai diskte DUZ .py kalir (koruma SIFIR).
     # Korumasiz cikti URETILMEZ: CI / build_mac.sh bu kipi paketlemeden ONCE kosar, kirmizida durur ("Yakinda" — Cython zinciri gelene dek).
     ap.add_argument(
         "--yalniz-duz-py",

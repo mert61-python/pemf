@@ -58,7 +58,7 @@ CST_CAPA = (
 
 @pytest.fixture(scope="module")
 def A():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     with open(ORNEK, encoding="utf-8") as fh:
         return AlanModeli(json.load(fh))
@@ -72,7 +72,7 @@ def _hucre(P, Q, h):
 
 @pytest.mark.parametrize("capa", CST_CAPA, ids=["yanal_3", "eksenel_91", "karisik_41", "yanal_15"])
 def test_KRITIK_CST_CAPASI_kuyu_ici_E_model_ile_UYUSUR(capa):
-    from ai_hub.odak import kuyu_e
+    from pemf_ai.odak import kuyu_e
 
     b_re, b_im, e_cst, (kv, kw), n = capa
     B = np.array(b_re) + 1j * np.array(b_im)
@@ -89,7 +89,7 @@ def test_KRITIK_CST_CAPASI_kuyu_ici_E_model_ile_UYUSUR(capa):
 
 def test_KRITIK_SEKIL_eksenel_B_analitik_yarim_omega_B_r():
     """Eksenel düzgün B'de tam çözüm ψ = 0: E = ω/2 · B · r (azimutal) — iç noktalarda."""
-    from ai_hub.odak import kuyu_e
+    from pemf_ai.odak import kuyu_e
 
     P, G = kuyu_e.sekil(7.8, 10.0, 0.5, 1)
     r = np.hypot(P[:, 1], P[:, 2])
@@ -101,7 +101,7 @@ def test_KRITIK_SEKIL_eksenel_B_analitik_yarim_omega_B_r():
 def test_KRITIK_SEKIL_YALITKAN_DUVAR_ince_kuyuda_yanal_B_dilim_cozumu():
     """Duvar koşulu (akım sızmaz) gerçekten çözülüyor mu: ince geniş kuyuda (H ≪ R) yanal B için tam dilim çözümü G = −u · (û × ê)
     (|G| = |u|); ψ'siz ½ ê × r ise merkezden uzakta |G| ~ r/2 olurdu."""
-    from ai_hub.odak import kuyu_e
+    from pemf_ai.odak import kuyu_e
 
     P, G = kuyu_e.sekil(10.0, 1.0, 0.25, 1)
     r = np.hypot(P[:, 1], P[:, 2])
@@ -113,7 +113,7 @@ def test_KRITIK_SEKIL_YALITKAN_DUVAR_ince_kuyuda_yanal_B_dilim_cozumu():
 
 def test_KRITIK_KUYU_E_TEPE_faraday_birimleri_ve_zaman_turevi(A):
     """Tek bobin: tepe |E| = ortalama_p max_t |G·M_c| · |W_c′(t)| (bağımsız türev: np.gradient), V/m (mm · mT → 1e-6)."""
-    from ai_hub.odak import kuyu_e
+    from pemf_ai.odak import kuyu_e
 
     T = np.array([[20.0, -160.0, 10.0]])
     _P, G = kuyu_e.sekil(kuyu_e.KUYU_YARICAP_MM, 10.0)
@@ -138,7 +138,7 @@ def _sd(plan):
 
 
 def test_KRITIK_PLAN_KUYUCUK_E_kuyu_SIVISINDA_havadakinden_COK_KUCUK(A):
-    from ai_hub.odak import kuyu_e, oneri
+    from pemf_ai.odak import kuyu_e, oneri
 
     kuyular = _plaka()
     hedef = next(k for k in kuyular if k["etiket"] == "B3")
@@ -157,7 +157,7 @@ def test_KRITIK_PLAN_KUYUCUK_E_kuyu_SIVISINDA_havadakinden_COK_KUCUK(A):
 
 
 def test_KRITIK_PLAN_TUM_PETRI_E_kuyu_cevre_YOK(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _plaka(px=False)
     tv = oneri.hedef_tavani("TUM_PETRI", A, kuyular=kuyular)
@@ -171,7 +171,7 @@ def test_KRITIK_PLAN_TUM_PETRI_E_kuyu_cevre_YOK(A):
 
 @pytest.mark.parametrize("kip", ["KEDI_TV", "KEDI_ORGAN"])
 def test_KARSIT_KEDI_E_HAVADA_ortam_hava(A, kip):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     T = [0.0, -150.0, 0.0]
     kedi = {"merkez_P": [0.0, -175.0, 0.0], "theta": 0.2}
@@ -183,7 +183,7 @@ def test_KARSIT_KEDI_E_HAVADA_ortam_hava(A, kip):
 
 
 def test_KRITIK_kuyu_E_HESAPLANAMAZSA_havaya_DUSMEZ_plan_SURULUR(A, monkeypatch):
-    from ai_hub.odak import kuyu_e, oneri
+    from pemf_ai.odak import kuyu_e, oneri
 
     def patla(*a, **k):
         raise RuntimeError("deneme")

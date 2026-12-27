@@ -27,7 +27,7 @@ BOS = ("A6", "B5", "C1", "D3", "D6")
 
 @pytest.fixture(scope="module")
 def A():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     with open(ORNEK, encoding="utf-8") as fh:
         return AlanModeli(json.load(fh))
@@ -45,7 +45,7 @@ def _ayna(kuyular):
 
 @pytest.mark.parametrize("ayna", [False, True], ids=["el_yonu_duz", "el_yonu_ayna"])
 def test_KRITIK_YARI_DOLU_plaka_yer_yon_ve_BOS_kuyular_TAM_plakayla_AYNI(ayna):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     tam = _plaka(merkez_b=(30.0, -170.0, -20.0), th=0.7)
     tam = _ayna(tam) if ayna else tam
@@ -66,7 +66,7 @@ def test_KRITIK_YARI_DOLU_plaka_yer_yon_ve_BOS_kuyular_TAM_plakayla_AYNI(ayna):
 
 
 def test_KRITIK_ALT_SINIR_uc_kuyu_IKI_satir_IKI_sutun():
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     tam = _plaka(th=0.2)
     sec = lambda *e: [k for k in tam if k["etiket"] in e]  # noqa: E731
@@ -84,7 +84,7 @@ def test_KRITIK_ALT_SINIR_uc_kuyu_IKI_satir_IKI_sutun():
 
 
 def test_KRITIK_SAPMA_SINIRI_kayik_kuyu_plakaUyumsuz_SURMEZ():
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _yari(_plaka(th=0.4))
     kuyular[3] = {**kuyular[3], "P": (np.asarray(kuyular[3]["P"]) + [25.0, 0.0, 0.0]).tolist()}
@@ -103,7 +103,7 @@ def test_KRITIK_SAPMA_SINIRI_kayik_kuyu_plakaUyumsuz_SURMEZ():
 
 
 def test_KRITIK_ONERI_YARI_DOLU_KUYUCUK_surulur_harita_24_bos_ISARETLI_bos_kuyu_HEDEF_OLAMAZ(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _yari(_plaka())
     hedef = next(k for k in kuyular if k["etiket"] == "B3")
@@ -123,7 +123,7 @@ def test_KRITIK_ONERI_YARI_DOLU_KUYUCUK_surulur_harita_24_bos_ISARETLI_bos_kuyu_
 
 
 def test_KRITIK_ONERI_YARI_DOLU_TUM_PETRI_plaka_TAMAMI_hedef(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     kuyular = _yari(_plaka(px=False))
     g = oneri.kip_girdisi("TUM_PETRI", A, kuyular=kuyular)
@@ -149,7 +149,7 @@ def test_KRITIK_ENGEL_metinleri_EYLEM_soyler_iki_dilde(dil, parca):
 
 
 def test_KRITIK_Y284_bos_hucre_KOSULLU_kipte_SURUSU_KESMEZ():
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     sonuc = {
         "success": True,

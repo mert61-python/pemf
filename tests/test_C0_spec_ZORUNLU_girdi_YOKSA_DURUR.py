@@ -2,7 +2,7 @@
 """C0 (istem 91 · Y364 · PLAN-C §b C0-2) — spec'teki SESSİZ `if os.path.exists(...)` atlamaları + kaynaktan TÜRETİLEN hedefler.
 
 ARIZA (PLAN-C §b, ölçüldü @ 8cabb143): 10 girdi (config, deploy, mosquitto, cloudflared, nssm, `frontend/ui/dist`, DEMA, web_static, templates,
-ai_hub) yoksa spec onları SESSİZCE atlıyordu → eksik paket derlenir, sahadaki başlatıcı / çalışma anı yolu arar. Üç hedef (config, ai_hub,
+pemf_ai) yoksa spec onları SESSİZCE atlıyordu → eksik paket derlenir, sahadaki başlatıcı / çalışma anı yolu arar. Üç hedef (config, pemf_ai,
 D4.27) KAYNAK yolundan türetiliyordu → C taşımasında `_internal` yolu sessizce kayar.
 DÜZELTME: git'te İZLENEN girdi yoksa derleme DURUR ve girdiyi adlandırır; ÜRETİLEN girdi (web dışa aktarımı, DEMA dist, cloudflared — git
 dışı, kaynak-yalnız worktree'de ve CI'da yok) yoksa adı basılır, yayın paketinde paket yol tabanı KIRMIZI verir. Hedefler tek tablodan.
@@ -42,8 +42,8 @@ def _ayna(tmp: Path) -> Path:
     shutil.copy2(
         KOK / "assets" / "models" / "ai_models_sha256.json", kok / "assets" / "models" / "ai_models_sha256.json"
     )
-    (kok / "ai_hub" / "ornek").mkdir(parents=True)
-    (kok / "ai_hub" / "ornek" / "infer.py").write_text("# ornek\n", encoding="utf-8")
+    (kok / "backend/ai/src/pemf_ai/ornek").mkdir(parents=True)
+    (kok / "backend/ai/src/pemf_ai/ornek/infer.py").write_text("# ornek\n", encoding="utf-8")
     (kok / "backend" / "server" / "config" / "alt").mkdir(parents=True)
     (kok / "backend" / "server" / "config" / "alt" / "ayar.json").write_text("{}", encoding="utf-8")
     return sozlesme_aynasi(kok)
@@ -84,7 +84,7 @@ def tam(tmp_path_factory):
         "backend/server/bin/nssm",
         "web_static",
         "templates",
-        "ai_hub",
+        "backend/ai/src/pemf_ai",
         "VERSION",
         "frontend_version.json",
         "assets/brand/icons/pemf_heart_emf_icon.ico",
@@ -138,27 +138,27 @@ def test_KRITIK_hedefler_TEK_TABLODAN_ve_BUGUNKU_paketle_ayni(tam):
     assert hedef["mosquitto"] == {"bin/mosquitto"} and hedef["nssm"] == {"bin/nssm"} and hedef["deploy"] == {"deploy"}
     assert hedef["web_static"] == {"web_static"} and hedef["templates"] == {"templates"} and hedef["i18n"] == {"i18n"}
     assert hedef["VERSION"] == {"."} and hedef["frontend_version.json"] == {"."}
-    assert hedef["ai_models_sha256.json"] == {"ai_hub"}
+    assert hedef["ai_models_sha256.json"] == {"pemf_ai"}
     assert hedef["ayar.json"] == {os.path.join("config", "alt")}, "config alt dizini hedefi kaynaktan farklı türedi"
-    assert hedef["infer.py"] == {os.path.join("ai_hub", "ornek")}
+    assert hedef["infer.py"] == {os.path.join("pemf_ai", "ornek")}
     assert ayna  # kullanılmayan değişken uyarısı olmasın
 
 
 def test_KRITIK_kaynak_TASININCA_paket_hedefi_DEGISMEZ(tmp_path):
-    """C taşıması provası: korumalı paketin KAYNAĞI başka klasöre gider (`KORUMALI_KAYNAK`), paket hedefi `_internal/ai_hub` KALIR.
+    """Korumalı paketin KAYNAĞI başka klasöre giderse (`KORUMALI_KAYNAK`) paket hedefi `_internal/pemf_ai` KALIR.
     Eskiden hedef `os.path.relpath(root, project_path)` idi → `backend/ai/src/...` olurdu (sessiz)."""
     kok = _ayna(tmp_path)
-    yeni = kok / "backend" / "ai" / "src" / "ai_hub_kaynak"
+    yeni = kok / "baska" / "yer" / "pemf_ai"
     yeni.parent.mkdir(parents=True)
-    shutil.move(str(kok / "ai_hub"), str(yeni))
+    shutil.move(str(kok / "backend/ai/src/pemf_ai"), str(yeni))
     sozlesme = kok / "tools" / "build" / "paket_sozlesmesi.py"
     metin = sozlesme.read_text(encoding="utf-8")
-    assert metin.count('KORUMALI_KAYNAK = "ai_hub"') == 1
+    assert metin.count('KORUMALI_KAYNAK = "backend/ai/src/pemf_ai"') == 1
     sozlesme.write_text(
-        metin.replace('KORUMALI_KAYNAK = "ai_hub"', 'KORUMALI_KAYNAK = "backend/ai/src/ai_hub_kaynak"'),
+        metin.replace('KORUMALI_KAYNAK = "backend/ai/src/pemf_ai"', 'KORUMALI_KAYNAK = "baska/yer/pemf_ai"'),
         encoding="utf-8",
     )
     p, datas = _kos(kok, tmp_path)
     assert p.returncode == 0, (p.stdout + p.stderr)[-1500:]
     infer = [d for s, d in datas if s.endswith("infer.py")]
-    assert infer == [os.path.join("ai_hub", "ornek")], f"kaynak taşınınca paket hedefi kaydı: {infer}"
+    assert infer == [os.path.join("pemf_ai", "ornek")], f"kaynak taşınınca paket hedefi kaydı: {infer}"

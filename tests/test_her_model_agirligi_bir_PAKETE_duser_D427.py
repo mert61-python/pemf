@@ -7,7 +7,7 @@ Launcher kurulumu = katmanlı paket (base-app + base-deps) + profil paketleri (h
 sahaya varabileceği yollar yalnız şunlar:
   · profil / parça zip'i (`make_model_zip.PROFILLER` / `PARCALAR`),
   · çekirdek (`make_base_zip.CORE_MODELS` → deps katmanı, spec `_internal/ai_models` gömmesinden),
-  · app katmanı (spec'in `ai_hub/<modül>` datas'ı) — ve bu yol DEPODA İZLENEN bir kaynaktan beslenmeli (yoksa yalnız bu
+  · app katmanı (spec'in `backend/ai/src/pemf_ai/<modül>` datas'ı) — ve bu yol DEPODA İZLENEN bir kaynaktan beslenmeli (yoksa yalnız bu
     derleme makinesinde çalışır; temiz makinede pakete girmez).
 
 ARIZA (ölçüldü): `mlp_medium_kirc.pt` (RNA gen-katkısı açıklamasının PT ikizi) hiçbirinde değildi → sahadaki launcher kurulumunda
@@ -68,13 +68,13 @@ def _depo_goreli(yol: str) -> str | None:
 
 
 def _app_katmani(spec_datas) -> dict[str, str]:
-    """App katmanı (`_internal/ai_hub/...`) ağırlıkları: 'ai_hub/<modül>/<dosya>' -> spec kaynağı (depo-göreli)."""
+    """App katmanı (`_internal/pemf_ai/...`) dosyaları: model VERİ adıyla 'ai_hub/<modül>/<dosya>' -> spec kaynağı (depo-göreli)."""
     sonuc = {}
     for s, d in spec_datas:
-        if d == "ai_hub" or d.startswith("ai_hub/"):
+        if d == "pemf_ai" or d.startswith("pemf_ai/"):
             g = _depo_goreli(s)
             if g is not None and os.path.isfile(s):
-                sonuc[f"{d}/{os.path.basename(s)}"] = g
+                sonuc[f"ai_hub{d[len('pemf_ai') :]}/{os.path.basename(s)}"] = g
     return sonuc
 
 
@@ -110,7 +110,7 @@ def test_KRITIK_assets_models_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
 def test_KRITIK_spec_ayni_hedefe_IKI_kaynak_GOMMEZ(spec_datas):
     hedefler: dict[str, list[str]] = {}
     for s, d in spec_datas:
-        if d == "ai_hub" or d.startswith("ai_hub/"):
+        if d == "pemf_ai" or d.startswith("pemf_ai/"):
             hedefler.setdefault(f"{d}/{os.path.basename(s)}", []).append(s)
     cift = {h: k for h, k in hedefler.items() if len(k) > 1}
     assert not cift, f"ayni paket yoluna iki kaynak (hangisinin kazanacagi PyInstaller'a kalir): {cift}"
@@ -124,7 +124,7 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
     TEK mimari kaynağıyla (`_load_mlp_medium_pt`'nin katmanları) sabit tohumlu SENTETİK bir state_dict konur. Ölçülen şey ağırlığın
     değeri değil, paket düzeninde BULUNUP yüklenmesidir (gerçek ağırlık hiçbir yere kopyalanmaz/yazılmaz)."""
     torch = capraz.paket_yoksa_atla("torch")
-    app_dir = tmp_path / "runtime" / "PEMF_Backend" / "_internal" / "ai_hub" / "inference_human_kidney_rna"
+    app_dir = tmp_path / "runtime" / "PEMF_Backend" / "_internal" / "pemf_ai" / "inference_human_kidney_rna"
     app_dir.mkdir(parents=True)
     for hedef, kaynak in _app_katmani(spec_datas).items():
         if hedef.startswith("ai_hub/inference_human_kidney_rna/"):
@@ -133,7 +133,9 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
     profil.mkdir()
     mmz = _mmz()
     meta = json.loads(
-        (KOK / "ai_hub" / "inference_human_kidney_rna" / "best_model_meta.json").read_text(encoding="utf-8")
+        (KOK / "backend/ai/src/pemf_ai" / "inference_human_kidney_rna" / "best_model_meta.json").read_text(
+            encoding="utf-8"
+        )
     )
     for rel in [*mmz.PROFILLER["research"], *(r for t in mmz.PARCALAR.values() for r in t)]:
         if not rel.startswith("ai_hub/inference_human_kidney_rna/"):
@@ -173,11 +175,10 @@ def test_KRITIK_RNA_aciklamasi_LAUNCHER_duzeninde_URETILIR(spec_datas, tmp_path,
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "ProgramData"))
     monkeypatch.delenv("PEMF_AI_SERVICE_URL", raising=False)
 
+    from pemf_ai.inference_human_kidney_rna import inference_human_kidney_rna as ihr
     from pemf_backend.api import ai_router
 
-    from ai_hub.inference_human_kidney_rna import inference_human_kidney_rna as ihr
-
-    # donmuş EXE'de modül _internal/ai_hub/<modül> altından yüklenir → HERE ve ondan içe aktarmada türetilen yollar oraya
+    # donmuş EXE'de modül _internal/pemf_ai/<modül> altından yüklenir → HERE ve ondan içe aktarmada türetilen yollar oraya
     for ad, dosya in (
         ("META_PATH", "best_model_meta.json"),
         ("SCALER_PATH", "scaler.pkl"),

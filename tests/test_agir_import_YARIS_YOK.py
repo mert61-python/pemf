@@ -31,7 +31,7 @@ KOK = kaynak_kokunu_bul(__file__)
 API_SERVER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 AI_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
 AGIR = KOK / "backend" / "server" / "src" / "pemf_backend" / "ai" / "agir_import.py"
-SCRATCH = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
+SCRATCH = KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
 SERVIS = KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
 
 
@@ -84,8 +84,8 @@ def test_torch_isitmasi_YIELD_ONCESINDE():
 
 def test_torch_isitmasi_AI_WARMUP_THREADINDEN_ONCE():
     """🔴 A9'un GERÇEK kökü: `_start_ai_warmup_safe()` `ai-warmup` daemon'ını başlatır ve
-    o thread `ai_hub.inference_cat_sound` → `import torch` yapar. İzci ölçümü:
-        1.500 sn  ai-warmup   ai_hub.inference_cat_sound
+    o thread `pemf_ai.inference_cat_sound` → `import torch` yapar. İzci ölçümü:
+        1.500 sn  ai-warmup   pemf_ai.inference_cat_sound
         1.547 sn  MainThread  torch
     Isıtma bu çağrının ALTINA düşerse arıza aynen geri gelir.
 
@@ -107,7 +107,7 @@ def test_ai_warmup_threadi_KILITTEN_GECIYOR():
     """`ai-warmup` kendi ağır import'unu süreç-geneli kilitten geçirmeli."""
     kaynak = SERVIS.read_text(encoding="utf-8")
     assert "name=\"ai-warmup\"" in kaynak, "ai-warmup thread'i kaldırılmış (ısıtma saha kararı)"
-    assert "agir_import(\"ai_hub.inference_cat_sound.inference_cat_sound\")" in kaynak, (
+    assert "agir_import(\"pemf_ai.inference_cat_sound.inference_cat_sound\")" in kaynak, (
         "ai-warmup ağır import'u _KILIT'ten GEÇMİYOR — A9 yarışının bir tarafı açık."
     )
 
@@ -170,13 +170,13 @@ def test_scratch_cell_importu_KILIT_ALTINDA():
 
 
 def test_ai_hub_BACKENDE_ZORUNLU_BAGIMLI_DEGIL():
-    """`ai_hub` backend olmadan da import edilebilmeli (GPU mikroservisi).
+    """`pemf_ai` backend olmadan da import edilebilmeli (GPU mikroservisi).
 
     Kilit ZORUNLU değil, VARSA kullanılır — bu yüzden import try/except içinde olmalı.
     """
     fn = _fonksiyon(_agac(SCRATCH), "_agir_kilit")
     denemeler = [d for d in ast.walk(fn) if isinstance(d, ast.Try)]
-    assert denemeler, "_agir_kilit try/except kullanmıyor — backend'siz kurulumda ai_hub import'u ÇÖKER."
+    assert denemeler, "_agir_kilit try/except kullanmıyor — backend'siz kurulumda pemf_ai import'u ÇÖKER."
 
 
 # ──────────────────────────────────────────────────────────────────────────

@@ -43,7 +43,7 @@ def _jpg_b64() -> str:
     [("Sick", "açıklanan karar: Hasta", "Sağlıklı"), ("Healthy", "açıklanan karar: Sağlıklı", "Hasta")],
 )
 def test_KRITIK_termal_karti_ACIKLANAN_karari_dogru_yazar(cli, monkeypatch, tmp_path, hedef, beklenen, karsit):
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     monkeypatch.setattr(
         ict,

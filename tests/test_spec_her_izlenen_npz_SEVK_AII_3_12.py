@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""AII-3.12 — git'te izlenen HER `ai_hub/**/*.npz` (XAI referansları) gerçek spec'in datas'ına doğru hedefle girer.
+"""AII-3.12 — git'te izlenen HER `backend/ai/src/pemf_ai/**/*.npz` (XAI referansları) gerçek spec'in datas'ına doğru hedefle girer.
 
 Bu boşluk BİR KEZ ISIRDI (`test_ai_hazirlik_envanteri.py` başlığı: `.npz` spec'te yoktu → EM XAI 1.9.25'ten beri üretimde sessiz ölü).
-ÖLÇÜLDÜ (A3, 2026-10-12): spec'in ai_hub kuralından `.npz` çıkarılınca (mutant K5_spec_npz_yok) mevcut paketleme / hazırlık / X4 / X6 /
+ÖLÇÜLDÜ (A3, 2026-10-12): spec'in pemf_ai kuralından `.npz` çıkarılınca (mutant K5_spec_npz_yok) mevcut paketleme / hazırlık / X4 / X6 /
 4B24 / D427 / kurulum / base-zip kapılarının HİÇBİRİ kırmızı olmuyor (41 geçti / 18 atlandı + 39 geçti) — 4B24'ün deseni yalnız kodda
-`"ai_hub/…npz"` DİZESİ arıyor; AI-1'in yeni npz'leri (`xai_train_ref.npz` ×3, `xai_train_ref_v2.npz`) `THIS_DIR / "…npz"` ile çözülüyor.
+`"pemf_ai/…npz"` DİZESİ arıyor; AI-1'in yeni npz'leri (`xai_train_ref.npz` ×3, `xai_train_ref_v2.npz`) `THIS_DIR / "…npz"` ile çözülüyor.
 Hazırlık probu ancak SAHADA (frozen EXE açılınca) "eksik" der. Kapı derleme ÖNCESİ ölçer: D4.27'nin PyInstaller'sız spec sürücüsü.
 """
 
@@ -26,16 +26,20 @@ from pemf_testkit.ortak.her_model_agirligi_bir_PAKETE_duser_D427 import (
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 
 
+_KAYNAK = "backend/ai/src"
+
+
 def _izlenen_npz() -> list[str]:
+    """İzlenen AI verileri, paket HEDEFİ biçiminde (`pemf_ai/<modül>/<ad>.npz`)."""
     ham = subprocess.run(
-        ["git", "-c", "core.quotepath=off", "ls-files", "-z", "--", "ai_hub/*.npz", "ai_hub/**/*.npz"],
+        ["git", "-c", "core.quotepath=off", "ls-files", "-z", "--", f"{_KAYNAK}/*.npz", f"{_KAYNAK}/**/*.npz"],
         cwd=KOK,
         capture_output=True,
         timeout=120,
     ).stdout
     return sorted(
         {
-            x.decode("utf-8")
+            x.decode("utf-8").removeprefix(_KAYNAK + "/")
             for x in ham.split(b"\x00")
             if x and (KOK / x.decode("utf-8")).stat().st_size < 5 * 1024 * 1024
         }
@@ -45,7 +49,7 @@ def _izlenen_npz() -> list[str]:
 def test_KRITIK_izlenen_her_ai_hub_npz_spec_datasinda(spec_datas):
     npzler = _izlenen_npz()
     # Y369 (sahip 04-12): EM XAI referansları (em_kedi / inference_em_fantom / inference_em_petri ×2 npz) modellerle silindi → 7 − 6 = 1+
-    assert len(npzler) >= 2, f"senaryo: izlenen ai_hub npz sayısı beklenenden az ({npzler})"
+    assert len(npzler) >= 2, f"senaryo: izlenen pemf_ai npz sayısı beklenenden az ({npzler})"
     eksik, yanlis = [], []
     for rel in npzler:
         eslesen = [(s, d) for s, d in spec_datas if s.replace("\\", "/").endswith(rel)]
@@ -60,8 +64,8 @@ def test_KRITIK_izlenen_her_ai_hub_npz_spec_datasinda(spec_datas):
 def test_KARSIT_AI1_yeni_npzleri_listede():
     npzler = set(_izlenen_npz())
     for rel in (
-        "ai_hub/inference_human_kidney_disease/xai_train_ref_v2.npz",
-        "ai_hub/cv_ortak/kalibrasyon/pusat_fhd_1920x1080_M2.npz",
+        "pemf_ai/inference_human_kidney_disease/xai_train_ref_v2.npz",
+        "pemf_ai/cv_ortak/kalibrasyon/pusat_fhd_1920x1080_M2.npz",
     ):
         assert rel in npzler, rel
     assert not any("em_" in r for r in npzler), f"Y369: silinen EM XAI referansı hâlâ izleniyor: {sorted(npzler)}"

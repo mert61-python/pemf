@@ -93,18 +93,18 @@ def test_KRITIK_3_taraf_ALT_BAGIMLILIK_eksik_importorskip_ile_AYNI(tmp_path, mon
 @pytest.mark.parametrize("zorunlu", [False, True], ids=["varsayilan", "ZORUNLU"])
 @pytest.mark.parametrize("hedef", ["pemf_backend.pemf_k5f_olmayan_modul", "paket_ici"])
 def test_KRITIK_DEPO_modulu_eksikse_ATLAMAYA_gizlenmez(tmp_path, monkeypatch, zorunlu, hedef):
-    """Eksik modül DEPO paketindense (`pemf_backend.…`, `ai_hub.…`) bu "isteğe bağlı paket yok" değil ürün / taşıma hatasıdır →
+    """Eksik modül DEPO paketindense (`pemf_backend.…`, `pemf_ai.…`) bu "isteğe bağlı paket yok" değil ürün / taşıma hatasıdır →
     atlama da düşüş-mesajı da DEĞİL, `ImportError` olduğu gibi yükselir (her iki kipte)."""
     monkeypatch.setattr(capraz, "ZORUNLU", zorunlu)
     ad = hedef
     if hedef == "paket_ici":
         ad = "pemf_k5f_depoya_bagli_paket"
-        _sahte_paket(tmp_path, monkeypatch, ad, "import ai_hub.pemf_k5f_olmayan_alt_modul\n")
+        _sahte_paket(tmp_path, monkeypatch, ad, "import pemf_ai.pemf_k5f_olmayan_alt_modul\n")
     e = _yakala(lambda: capraz.paket_yoksa_atla(ad))
     assert isinstance(e, ImportError) and not isinstance(e, (pytest.skip.Exception, pytest.fail.Exception)), (
         f"depo modülü eksikliği {type(e).__name__} oldu (atlamaya / düşüşe GİZLENDİ): {e}"
     )
-    assert (e.name or "").split(".")[0] in {"pemf_backend", "ai_hub"}
+    assert (e.name or "").split(".")[0] in {"pemf_backend", "pemf_ai"}
 
 
 def _alt_kosu(tmp_path: Path, ad: str, govde: str, zorunlu: bool) -> tuple[int, str]:

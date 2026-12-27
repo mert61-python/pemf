@@ -14,7 +14,7 @@ Kaynak: `Desktop\Yeni klasör\degisenler.zip` — SHA-256 `0285b1d969f85164b976e
 
 `run_info.json` dosyaları ALINMADI (hocanın yerel yollarını içerir). Kabul ölçütü hocanın `smoke_test.py`'si: petri 6/6'da 24 kuyucuk;
 fantom 9/9'da T1–T5 + `reliable` + kabin koordinatı ≤ 0,5 mm. guii petri YOLO'su ONNX (640 sabit) — fark ve uyarlama
-`ai_hub/inference_petri_dish/petri_cv_v2/plate_grid.py::aday_imgsz` ve `DENETIM\DUZELTME-AI2.md` §0.2.
+`backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2/plate_grid.py::aday_imgsz` ve `DENETIM\DUZELTME-AI2.md` §0.2.
 
 SHA-256:
 

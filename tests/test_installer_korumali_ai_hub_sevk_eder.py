@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""INNO INSTALLER KORUMASIZ `ai_hub` SEVK EDİYORDU (bulgu 30, cid. 5).
+"""INNO INSTALLER KORUMASIZ `pemf_ai` SEVK EDİYORDU (bulgu 30, cid. 5).
 
 `tools/build/build_installer.ps1` `guii\\dist`i temizleyip KENDİ PyInstaller'ını koşuyor ve
 `tools/build/build_backend_exe.ps1:193-216`'daki KOD KORUMA adımını (compile_pyd.py / encrypt_sources.py)
 HİÇ çalıştırmıyordu. ISCC'yi de `/DBuildOutput` vermeden çağırdığı için `.iss` varsayılanı
 (`..\\dist\\PEMF_Backend`) düz kaynağı installer'a koyuyordu. Diskte ölçüldü — ikisi de VERSION=1.9.15:
 
-    dist/PEMF_Backend/_internal/ai_hub        -> 62 .py / 0 .pyd    <- Inno bunu paketliyordu
-    PEMF_BUILD/dist/PEMF_Backend/.../ai_hub   -> 49 .pyd / 13 .py   <- base.zip kaynağı
+    dist/PEMF_Backend/_internal/pemf_ai        -> 62 .py / 0 .pyd    <- Inno bunu paketliyordu
+    PEMF_BUILD/dist/PEMF_Backend/.../pemf_ai  -> 49 .pyd / 13 .py   <- base.zip kaynağı
 
 Yani aynı sürüm numarası altında **iki farklı yazılım** dağıtılıyordu ve installer kanalı korumasız
 kaynak sevk ediyordu. Deponun kendi ilkesi bunu yasaklıyor: *"onefile da olsa onedir de olsa client
@@ -96,7 +96,7 @@ def _iscc_stub(tmp: Path) -> Path:
 
 
 def _ai_hub_kur(kok: Path, dosyalar: dict) -> Path:
-    d = kok / "dist" / "PEMF_Backend" / "_internal" / "ai_hub"
+    d = kok / "dist" / "PEMF_Backend" / "_internal" / "pemf_ai"
     d.mkdir(parents=True, exist_ok=True)
     for rel, icerik in dosyalar.items():
         f = d / rel
@@ -251,7 +251,7 @@ def test_KRITIK_koruma_kapisi_duz_py_gorurse_ISCC_HIC_CAGRILMAZ(tmp_path, dosyal
 
 @pwsh_gerekli
 def test_KRITIK_ai_hub_HIC_YOKSA_da_DURUR(tmp_path):
-    """ "Düz .py yok, çünkü ai_hub hiç yok" yanlış-yeşilini kapatır."""
+    """ "Düz .py yok, çünkü pemf_ai hiç yok" yanlış-yeşilini kapatır."""
     cikti = tmp_path / "dist" / "PEMF_Backend"
     (cikti / "_internal").mkdir(parents=True)
     iscc = _iscc_stub(tmp_path)
@@ -262,7 +262,7 @@ def test_KRITIK_ai_hub_HIC_YOKSA_da_DURUR(tmp_path):
     )
     r = _kos(_blok("=== PEMF-KORUMA-KAPISI-BASI ===", "=== PEMF-KORUMA-KAPISI-SONU ==="), tmp_path, hazirlik)
 
-    assert r.returncode != 0, f"ai_hub'i HIC OLMAYAN agac sessizce paketlendi: {r.stdout[-400:]}"
+    assert r.returncode != 0, f"pemf_ai'yi HIC OLMAYAN agac sessizce paketlendi: {r.stdout[-400:]}"
     assert not (tmp_path / "iscc_argv.txt").exists()
 
 
@@ -301,7 +301,7 @@ def test_KRITIK_installer_kendi_PyInstallerini_KOSMAZ(tmp_path):
         f"'{(tmp_path / 'delege_argv.txt').as_posix()}' -Encoding UTF8\n"
         "$i = [array]::IndexOf($args, '-BuildRoot')\n"
         "$kok = if ($i -ge 0) { $args[$i+1] } else { Join-Path $PWD 'PEMF_BUILD' }\n"
-        "$d = Join-Path $kok 'dist\\PEMF_Backend\\_internal\\ai_hub'\n"
+        "$d = Join-Path $kok 'dist\\PEMF_Backend\\_internal\\pemf_ai'\n"
         "New-Item -ItemType Directory -Path $d -Force | Out-Null\n"
         "Set-Content -Path (Join-Path $d 'x.pyd') -Value 'PYD'\n"
         "Set-Content -Path (Join-Path (Split-Path (Split-Path $d)) 'PEMF_Backend.exe') -Value 'EXE'\n"

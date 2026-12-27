@@ -9,7 +9,7 @@ Plan: `docs/ai-hub-gorsel-sahne-plani-2026-09-10.md` §4 ADIM 2.
 ===============================================================================
 Aynı AI ucu İKİ yerde uygulanıyor:
   · gömülü  → `backend/server/src/pemf_backend/api/ai_router.py`      (CPU, backend'in içinde)
-  · GPU     → `ai_service/app.py`         (ayrı servis, :8100)
+  · GPU     → `backend/ai/src/pemf_ai_service/app.py`         (ayrı servis, :8100)
 
 `backend/server/src/pemf_backend/ai/ai_client.py` mikroservis JSON'unu **AYNEN** geçirir. Yani `app.py`'ye
 eklenmeyen her alan **GPU dağıtımında sessizce kaybolur** — hata çıkmaz, alan yoktur.
@@ -108,7 +108,7 @@ def test_KRITIK_GPU_gorsel_uclari_ORAN_alanlarini_tasiyor():
         if gpu is None:
             continue
         fn = fonlar.get(gpu)
-        assert fn is not None, f"{gpu} ai_service/app.py'de YOK -> capa BAYAT"
+        assert fn is not None, f"{gpu} backend/ai/src/pemf_ai_service/app.py'de YOK -> capa BAYAT"
         yok = ORAN_ALANLARI - _yanit_alanlari(fn) - BILINEN_KAYIP.get(gpu, set())
         if yok:
             eksik[gpu] = sorted(yok)
@@ -281,7 +281,7 @@ def _donen_anahtarlar(fn: ast.AST) -> set[str]:
 
 
 def _gpu_infer_uclari() -> dict:
-    """ai_service/app.py: `@app.post("/infer/<ad>")` → fonksiyon düğümü (GET /infer/models çıkarım ucu değil)."""
+    """backend/ai/src/pemf_ai_service/app.py: `@app.post("/infer/<ad>")` → fonksiyon düğümü (GET /infer/models çıkarım ucu değil)."""
     agac = ast.parse(io.open(SERVIS, encoding="utf-8", errors="replace").read())
     uclar = {}
     for fn in agac.body:

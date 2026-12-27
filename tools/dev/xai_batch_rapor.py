@@ -57,7 +57,7 @@ def _depo_koku(bas: Path) -> Path:
 
 
 KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (KOK, KOK / "backend" / "server" / "src"):
+for _yol in (KOK, KOK / "backend" / "server" / "src", KOK / "backend" / "ai" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -136,7 +136,7 @@ def _b64_yaz(b64: str, hedef: Path) -> Path:
 def _index_html_yaz(cikti: Path, baslik: str, kartlar: list[dict], embed: bool) -> Path:
     """Basit galeri: her kart {"etiket", "gorseller": [(altyazi, dosya-adı)], "not"}.
     Kaçırma report_html._esc'ten (tek kaynak — PII/XSS)."""
-    from ai_hub.xai_utils.report_html import _esc, _img_data_uri
+    from pemf_ai.xai_utils.report_html import _esc, _img_data_uri
 
     if embed:
         toplam = 0
@@ -214,9 +214,8 @@ def _ses_kapili_explain(p: Path, xai_method: str | None) -> dict:
     import tempfile
 
     import imageio_ffmpeg
+    from pemf_ai.inference_cat_sound.inference_cat_sound import xai_ses_isi_haritasi
     from pemf_backend.ai.ses_kalitesi import sessiz_mi, wav_rms_dbfs
-
-    from ai_hub.inference_cat_sound.inference_cat_sound import xai_ses_isi_haritasi
 
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     with tempfile.TemporaryDirectory() as td:
@@ -238,24 +237,24 @@ def _ses_kapili_explain(p: Path, xai_method: str | None) -> dict:
 def _gorsel_explain_fn(modul: str, xai_method: str | None):
     """Modülün TEK-KAYNAK explain fonksiyonunu (dosya-yolu → dict) closure olarak döndür."""
     if modul == "termal":
-        from ai_hub.cat_thermal.inference_cat_thermal import xai_termal_isi_haritasi
+        from pemf_ai.cat_thermal.inference_cat_thermal import xai_termal_isi_haritasi
 
         # AI1.X10: yöntem verilmezse modülün KENDİ varsayılanı (termal HiRes-CAM, tahmin edilen sınıf — AI1.X1)
         return lambda p: xai_termal_isi_haritasi(str(p), None, *([xai_method] if xai_method else []))
     if modul == "ses":
         return lambda p: _ses_kapili_explain(p, xai_method)
     if modul == "ct":
-        from ai_hub.inference_human_kidney_ct.inference_human_kidney_ct import xai_ct_isi_haritasi
+        from pemf_ai.inference_human_kidney_ct.inference_human_kidney_ct import xai_ct_isi_haritasi
 
         return lambda p: xai_ct_isi_haritasi(str(p))
     if modul == "histopat":
-        from ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc import (
+        from pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc import (
             xai_histopat_isi_haritasi,
         )
 
         return lambda p: xai_histopat_isi_haritasi(str(p))
     if modul == "retikulosit":
-        from ai_hub.feline_reticulocytes.inference_feline_reticulocytes import (
+        from pemf_ai.feline_reticulocytes.inference_feline_reticulocytes import (
             xai_retikulosit_isi_haritasi,
         )
 
@@ -319,7 +318,7 @@ def _kos_gorsel(modul: str, girdi: Path, cikti: Path, args) -> tuple[list[dict],
 # ── rna ──────────────────────────────────────────────────────────────────────
 def _kos_rna(girdi: Path, cikti: Path, args) -> tuple[list[dict], list[dict]]:
     """Hasta-CSV → IG top-genler → İŞARETLİ CSV (gene, attribution, yön) + index tablosu."""
-    from ai_hub.inference_human_kidney_rna.inference_human_kidney_rna import xai_top_genler
+    from pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna import xai_top_genler
 
     if girdi.is_dir():
         raise SystemExit("HATA: rna modülü TEK CSV dosyası ister (klasör değil).")

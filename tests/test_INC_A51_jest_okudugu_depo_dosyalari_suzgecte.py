@@ -26,7 +26,7 @@ SOZLESME = KOK / "tools" / "ci" / "ci_sozlesmesi.json"
 _YORUM = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 _OKUR = re.compile(r"readFileSync|readdirSync|existsSync")
 _DEPO_YOLU = re.compile(
-    r"""["'`]((?:\.\./)*(?:backend/server/src/pemf_backend|frontend/web|backend/server/moduller|docs|tools|tests|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
+    r"""["'`]((?:\.\./)*(?:backend/server/src/pemf_backend|frontend/web|backend/server/moduller|docs|tools|tests|launcher|backend/ai|firmware)(?:/[^"'`\s]*)?)["'`]"""
 )
 #: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../../backend/server/src/pemf_backend/i18n/tr.json")` — `readFileSync` de yok).
 _GORELI_YOL = re.compile(r"""["'`]((?:\.\./)+[^"'`\s]+)["'`]""")

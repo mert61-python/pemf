@@ -54,10 +54,9 @@ def katman(tmp_path, monkeypatch):
     """Sentetik model katmanı: 100 Hz + 76 / 107 / 147 Hz (taban + bilinen fark). `ad → yol`, yoksa FileNotFoundError."""
     # yamadan ÖNCE içe aktar: `model.py` `model_katmani_yolu`'yu içe aktarma anında bağlar — ilk içe aktarma yama altında olursa sahte
     # çözücü süreç boyu kalır (aynı işçideki başka dosyaların ONNX'i "yok" olur)
+    from pemf_ai.odak import alan, model, oneri  # noqa: F401
     from pemf_backend.cabin import sensor_konumu  # noqa: F401
     from pemf_backend.field import canli_alan_hesapci  # noqa: F401
-
-    from ai_hub.odak import alan, model, oneri  # noqa: F401
 
     rng = np.random.default_rng(92)
     sh = IZGARA["boyut"] + (3, 7)
@@ -85,13 +84,13 @@ def katman(tmp_path, monkeypatch):
 
 
 def _tablo(katman, ad):
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     return alan.alan_tablosu(str(katman / ad))
 
 
 def test_KRITIK_FT1_tablo_VARKEN_76_107_147_urun_B_CST_tablosuyla_AYNI(katman):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     K = _K()
     for f in (76.0, 107.0, 147.0):
@@ -107,7 +106,7 @@ def test_KRITIK_FT1_tablo_VARKEN_76_107_147_urun_B_CST_tablosuyla_AYNI(katman):
 
 
 def test_KRITIK_FT1_tablo_YOKKEN_bugunku_RL_tasimasi_BIREBIR(katman):
-    from ai_hub.odak.alan import AlanModeli, kalibrasyon_kimligi
+    from pemf_ai.odak.alan import AlanModeli, kalibrasyon_kimligi
 
     for f in (76.0, 107.0, 147.0):
         os.remove(katman / f"alan_tablosu_f{f:g}.npz")
@@ -121,8 +120,8 @@ def test_KRITIK_FT1_tablo_YOKKEN_bugunku_RL_tasimasi_BIREBIR(katman):
 
 
 def test_KRITIK_FT1_kimlik_TABLO_SETI_degisince_DEGISIR_100_Hz_AYNI(katman):
-    from ai_hub.odak import alan
-    from ai_hub.odak.alan import AlanModeli, kalibrasyon_kimligi
+    from pemf_ai.odak import alan
+    from pemf_ai.odak.alan import AlanModeli, kalibrasyon_kimligi
 
     K = _K()
     kal = kalibrasyon_kimligi(K)
@@ -144,8 +143,8 @@ def test_KRITIK_FT1_kimlik_TABLO_SETI_degisince_DEGISIR_100_Hz_AYNI(katman):
 
 
 def test_KRITIK_FT1_ara_frekans_DOGRUSAL_aralik_disi_KENAR(katman):
-    from ai_hub.odak import alan
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak import alan
+    from pemf_ai.odak.alan import AlanModeli
 
     K = _K()
     T = {
@@ -166,7 +165,7 @@ def test_KRITIK_FT1_ara_frekans_DOGRUSAL_aralik_disi_KENAR(katman):
 
 
 def test_FT1_tutarsiz_tablo_YOK_SAYILIR_uyari(katman, caplog):
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     T = _tablo(katman, "alan_tablosu.npz")["B"]
     _yaz(katman / "alan_tablosu_f76.npz", T, "x" * 16, 77.0, TABAN_KIM)  # yanlış frekans
@@ -174,7 +173,7 @@ def test_FT1_tutarsiz_tablo_YOK_SAYILIR_uyari(katman, caplog):
     _yaz(katman / "alan_tablosu_f147.npz", T, "z" * 16, 147.0, TABAN_KIM, kok=(0.0, 0.0, 0.0))  # başka ızgara
     alan.alan_tablosu.cache_clear()
     alan.frekans_tablosu.cache_clear()
-    with caplog.at_level(logging.WARNING, logger="ai_hub.odak.alan"):
+    with caplog.at_level(logging.WARNING, logger="pemf_ai.odak.alan"):
         tab = alan.frekans_tablolari()
     assert list(tab) == [100.0]
     assert sum("tutarsız" in r.getMessage() for r in caplog.records) == 3
@@ -182,9 +181,8 @@ def test_FT1_tutarsiz_tablo_YOK_SAYILIR_uyari(katman, caplog):
 
 
 def test_KRITIK_FT1_butunluk_reddi_YUTULMAZ(katman, monkeypatch):
+    from pemf_ai.odak import alan
     from pemf_backend.ai.model_downloader import ModelButunlukHatasi
-
-    from ai_hub.odak import alan
 
     asil = alan.model_katmani_yolu
 
@@ -200,7 +198,8 @@ def test_KRITIK_FT1_butunluk_reddi_YUTULMAZ(katman, monkeypatch):
 
 def test_KRITIK_FT1_uretici_ADI_yukleyici_ADIYLA_AYNI():
 
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
+
     from tools.dev import odak_frekans_tablosu as ft
 
     assert [ft.tablo_adi(f) for f in ft.VARSAYILAN_FREKANSLAR] == [
@@ -217,8 +216,8 @@ class _Sahte:
 
 
 def test_KRITIK_FT1_model_KALIBRASYONLA_eslenir_meta_TABLO_KIMLIGI_varsa_o_tabloyla(katman, monkeypatch):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import AlanModeli
 
     A = AlanModeli(_K(), f_hz=76.0)
 
@@ -247,16 +246,15 @@ def test_KRITIK_FT1_model_KALIBRASYONLA_eslenir_meta_TABLO_KIMLIGI_varsa_o_tablo
 
 
 def _modeller():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     K = _K()
     return {f: AlanModeli(K, f_hz=f) for f in (76.0, 100.0, 147.0)}
 
 
 def test_KRITIK_FT1_canli_alan_KARMA_frekansta_bobin_KENDI_tablosu_BAYAT_Gram_YOK(katman):
+    from pemf_ai.odak.alan import gram, gram_tepe, ortak_dalga
     from pemf_backend.field import canli_alan_hesapci as h
-
-    from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
 
     AA = _modeller()
     hs = h.Hesapci(model_saglayici=lambda f: AA[f])
@@ -283,10 +281,9 @@ def test_KRITIK_FT1_canli_alan_KARMA_frekansta_bobin_KENDI_tablosu_BAYAT_Gram_YO
 
 
 def test_KRITIK_FT1_sensor_noktasi_KARMA_frekansta_bobin_KENDI_tablosu(katman):
+    from pemf_ai.odak.alan import gram, gram_tepe, ortak_dalga
     from pemf_backend.cabin.sensor_konumu import nokta_tahmini
     from pemf_backend.field import canli_alan_hesapci as h
-
-    from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
 
     AA = _modeller()
     bob = [(1, 76.0, 0.3, 0.0), (3, 147.0, 0.25, 45.0)]
@@ -308,7 +305,7 @@ def test_KRITIK_FT1_tablolar_MODEL_PAKETLERINDE_ve_MANIFESTTE_depoda_YOK():
     import importlib.util
     import subprocess
 
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     tanim = importlib.util.spec_from_file_location("_ft1_mmz", os.path.join(KOK, "tools", "build", "make_model_zip.py"))
     mmz = importlib.util.module_from_spec(tanim)

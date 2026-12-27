@@ -36,10 +36,10 @@ from pemf_backend.security import encrypted_import as ei
 kurulu = ei.install()
 sonuc = {"kurulu": kurulu}
 try:
-    import ai_hub.yol_paketi.yol_modulu as m
+    import pemf_ai.yol_paketi.yol_modulu as m
     sonuc.update(file=m.__file__, kok=str(m.KOK), veri=m.VERI, yardimci=m.YARDIMCI,
                  has_location=m.__spec__.has_location, origin=m.__spec__.origin,
-                 yardimci_file=getattr(sys.modules["ai_hub.yol_paketi.yardimci"], "__file__", None))
+                 yardimci_file=getattr(sys.modules["pemf_ai.yol_paketi.yardimci"], "__file__", None))
 except Exception as e:
     sonuc["hata"] = f"{type(e).__name__}: {e}"
 json.dump(sonuc, open(cikti, "w", encoding="utf-8"), ensure_ascii=False)
@@ -47,7 +47,7 @@ json.dump(sonuc, open(cikti, "w", encoding="utf-8"), ensure_ascii=False)
 
 
 def _sifreli_dist(tmp_path: Path) -> Path:
-    paket = tmp_path / "dist" / "PEMF_Backend" / "_internal" / "ai_hub" / "yol_paketi"
+    paket = tmp_path / "dist" / "PEMF_Backend" / "_internal" / "pemf_ai" / "yol_paketi"
     paket.mkdir(parents=True)
     (paket.parent / "__init__.py").write_text("", encoding="utf-8")
     (paket / "__init__.py").write_text("", encoding="utf-8")

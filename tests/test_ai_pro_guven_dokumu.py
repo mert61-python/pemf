@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient
 
 # ── 1) Formül tek-kaynağı: helper ────────────────────────────────────────────
 def test_KRITIK_guven_dokumu_formulu_reliability_ile_TUTARLI():
-    from ai_hub.inference_cat_organ.lib.pipeline import guven_dokumu_hesapla
+    from pemf_ai.inference_cat_organ.lib.pipeline import guven_dokumu_hesapla
 
     # maske İÇİ + kalibreli: rel = poz × derinlik × 1.0 × belirsizlik (tavan yok)
     rel, dok = guven_dokumu_hesapla(0.9, 0.8, True, 2.0, True)
@@ -44,7 +44,7 @@ def test_KRITIK_guven_dokumu_formulu_reliability_ile_TUTARLI():
 
 def test_KRITIK_kalibresiz_tavan_UYGULANIR_ve_dokumde_GORUNUR():
     """Audit P2 tavanı: kalibresizken rel ≤ 0.25 VE operatör tavanı dökümde görür."""
-    from ai_hub.inference_cat_organ.lib.pipeline import guven_dokumu_hesapla
+    from pemf_ai.inference_cat_organ.lib.pipeline import guven_dokumu_hesapla
 
     rel, dok = guven_dokumu_hesapla(0.95, 1.0, True, 0.5, False)
     assert rel <= 0.25 + 1e-9, "kalibrasyonsuz tavan (Audit P2) helper'da uygulanmıyor"
@@ -52,7 +52,7 @@ def test_KRITIK_kalibresiz_tavan_UYGULANIR_ve_dokumde_GORUNUR():
 
 
 def test_KARSIT_KANIT_kalibreli_tavan_YOK():
-    from ai_hub.inference_cat_organ.lib.pipeline import guven_dokumu_hesapla
+    from pemf_ai.inference_cat_organ.lib.pipeline import guven_dokumu_hesapla
 
     rel, dok = guven_dokumu_hesapla(0.95, 1.0, True, 0.5, True)
     assert rel > 0.25, "kalibreliyken tavan uygulanmamalı"
@@ -181,7 +181,7 @@ def test_KARSIT_KANIT_eski_7li_tuple_mock_KIRILMAZ(air_env, monkeypatch):
 def test_YAPISAL_pipeline_entry_dokumu_yazar():
     from pathlib import Path
 
-    import ai_hub.inference_cat_organ.lib.pipeline as plp
+    import pemf_ai.inference_cat_organ.lib.pipeline as plp
 
     src = Path(plp.__file__).read_text(encoding="utf-8", errors="replace")
     i = src.index("def estimate_organs_pnp")

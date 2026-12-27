@@ -49,7 +49,7 @@ def _uyari_var(caplog, *anahtar):
 
 
 def _yukleyici_yama(monkeypatch, *, hata=None, ext=None):
-    from ai_hub.inference_cat_organ.lib import cabin_config as cc
+    from pemf_ai.inference_cat_organ.lib import cabin_config as cc
 
     gercek = cc.load_cabin_config
 

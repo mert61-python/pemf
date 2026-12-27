@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · ai/hybrid_recommender.py · sözleşmeler: tür normalizasyonu (sözcük / alt-dize / bilinmeyen), yaş-kilo kategori
+"""KP-1 · backend/ai/src/pemf_ai/oneri/hybrid_recommender.py · sözleşmeler: tür normalizasyonu (sözcük / alt-dize / bilinmeyen), yaş-kilo kategori
 sınırları, hasta bilgisi varsayılanları, sayıya çevrilemeyen frekans, Jaccard benzerliği, ağırlıklı interpolasyon (sıfır
 benzerlikte None), öneri / protokol bilgisi kaynak dalları, boş anahtarın sözcük eşleşmesinde atlanması, modülün `__main__`
 tanıtım çıktısının ürünün kendi önerisini yansıtması.
@@ -14,8 +14,7 @@ import logging
 from datetime import datetime as _gercek_datetime
 
 import pytest
-
-from ai import hybrid_recommender as hr
+from pemf_ai.oneri import hybrid_recommender as hr
 
 # ───────────────────────────── tür normalizasyonu ─────────────────────────────
 

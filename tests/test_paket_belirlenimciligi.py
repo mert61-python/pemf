@@ -65,11 +65,11 @@ def _ic_zip_yaz(yol: Path, sira, tarih=(1980, 1, 1, 0, 0, 0)):
 def _sahte_dist(kok: Path, ic_sira, ic_tarih=(1980, 1, 1, 0, 0, 0)) -> Path:
     """Betiğin yapı-doğrulama kapılarını geçen en küçük frozen-build taklidi."""
     d = kok / "dist" / "PEMF_Backend"
-    for alt in ("ai_hub", "frontend/dist", "bin/mosquitto", "torch", "ai_models"):
+    for alt in ("pemf_ai", "frontend/dist", "bin/mosquitto", "torch", "ai_models"):
         (d / "_internal" / alt).mkdir(parents=True, exist_ok=True)
     (d / "PEMF_Backend.exe").write_bytes(b"EXE-v1")
-    (d / "_internal" / "ai_hub" / "model.pyd").write_bytes(b"PYD")
-    (d / "_internal" / "ai_hub" / "__init__.py").write_text("")
+    (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
+    (d / "_internal" / "pemf_ai" / "__init__.py").write_text("")
     (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH" * 100)

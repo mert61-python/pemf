@@ -15,7 +15,7 @@ import pytest
 
 
 def _metinler():
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     tekil = pl.user_message({"circularity_med": 0.31, "conf_med": 0.42, "max_area_frac": 0.61})
     plaka = pl.plate_user_message({"n_inliers": 0, "ecc_ok": False})
@@ -41,9 +41,8 @@ def test_KARSIT_AIK_K4_iletide_EYLEM_kalir(ad):
 
 def test_KRITIK_AIK_K4_422_ayrintisi_URUN_yolundan_ortam_degiskeni_tasimaz():
     """Router'ın 422 çevirisi boru hattının mesajını AYNEN geçirir — kullanıcıya giden ayrıntı da temiz olmalı."""
+    from pemf_ai.inference_petri_dish import plausibility as pl
     from pemf_backend.api import ai_router as air
-
-    from ai_hub.inference_petri_dish import plausibility as pl
 
     _ok, olc = pl.evaluate_plate(None, guard=True)
     ayrinti = air._petri_reject_message(olc)
@@ -52,7 +51,7 @@ def test_KRITIK_AIK_K4_422_ayrintisi_URUN_yolundan_ortam_degiskeni_tasimaz():
 
 def test_KARSIT_AIK_K4_kacis_kapagi_DEGISMEDI(monkeypatch):
     """Ortam değişkeni sunucu tarafında AYNEN çalışır (yalnız kullanıcı metninden çıktı)."""
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     monkeypatch.setenv("PEMF_AI_PLAUSIBILITY_GUARD", "0")
     assert pl.guard_enabled() is False

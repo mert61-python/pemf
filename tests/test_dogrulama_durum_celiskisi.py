@@ -357,14 +357,14 @@ def test_KRITIK_D6_72_kaynak_VAR_ve_kip_dallari_IKI_kipi_anlatir():
 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # L1-7.4 (D1D §4 D1.100 Açık-2) — "yatay hedef düzlemi kötü koşullanmış / sığ açı / tabandan 5 cm YETMİYOR" HATALI POZUN ürünüydü.
-# ÖLÇÜLEN (HEAD ebf1c3fe): `ai_hub/KABIN_KURULUM_KILAVUZU.md` §0.5 (:49-50 "Sonuç değişmedi … sayısal olarak dayanıksız", :81-84 "kötü
+# ÖLÇÜLEN (HEAD ebf1c3fe): `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0.5 (:49-50 "Sonuç değişmedi … sayısal olarak dayanıksız", :81-84 "kötü
 # koşullandırdığını", :92-95 "Neden … sığ açı") ve VERIFICATION §15 (:415-418, :435-438) — D1.100 (`6ab1d1d`) dönüşümü düzeltti:
 # fiziksel pozda yatay düzlem < 5 mm (`tests/test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED.py`). §15 bugünkü kabin (T2B) değerlerini
 # ÜRÜN YAML'ından taşır (D6.50'nin plan sayıları BAYAT — kullanılmaz).
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-_KABIN_KILAVUZ = KOK / "ai_hub" / "KABIN_KURULUM_KILAVUZU.md"
-_PETRI_YAML = KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
+_KABIN_KILAVUZ = KOK / "backend/ai/src/pemf_ai" / "KABIN_KURULUM_KILAVUZU.md"
+_PETRI_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
 _KOTU_KOSUL = re.compile(
     r"kötü\s+koşull|sığ\s+açıyla\s+kes|5\s*cm\s+de\s+(mevcut\s+kamera\s+konumuyla\s+)?YETMİYOR|sayısal\s+olarak\s+dayanıksız",
     re.I,

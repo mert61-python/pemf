@@ -27,7 +27,7 @@ KARE = np.zeros((8, 8, 3), dtype=np.uint8)
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     return sd
 

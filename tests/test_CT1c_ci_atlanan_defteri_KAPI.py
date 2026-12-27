@@ -98,7 +98,7 @@ def test_KRITIK_GEREKCESIZ_kayit_KIRMIZI(tmp_path, capsys):
     "neden",
     [
         "em_kedi ağırlığı yok",
-        "kardeş kaynak yok: ai_hub/PEMF_AI_Test_Girdileri/07a_BobrekCT_tas.jpg",
+        "kardeş kaynak yok: backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/07a_BobrekCT_tas.jpg",
         "gerçek ağırlık kökü yok (PEMF_AI_MODELS_DIR / ürün kökleri: assets/models/ai_models)",
         "fantom EM ağırlığı ürün çözücüsünde yok (ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx)",
     ],

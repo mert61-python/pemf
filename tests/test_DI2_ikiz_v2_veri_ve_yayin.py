@@ -59,7 +59,7 @@ def _alan_cercevesi(K):
 
 # ── geometri ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_DI2_geometri_ALAN_MODELIYLE_ayni_donusum_ve_oteleme(iv, K):
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     g = iv.geometri_verisi(K, None, 12.5, kaynak_tarihi="2026-11-18")
     assert g["durum"] == "tamam" and g["zaman"] == 12.5 and g["kaynakTarihi"] == "2026-11-18"
@@ -108,7 +108,7 @@ def test_KRITIK_DI2_geometri_DOGRULANDI_cetvel_esigi_ve_esleme(iv, K):
     T = json.loads(json.dumps(iv.geometri_tablosu()))
     # cetvel bobin 1'in TAM üstünde → doğrulandı; eşleme doğrulanmamışsa HİÇBİRİ
     ilk = iv.geometri_verisi(K, None, 0.0, tablo=T)["bobinler"][0]
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak.alan import backend_to_olcum
 
     T["cetvel"]["bobinler"]["1"] = [float(v) for v in backend_to_olcum(ilk["merkez"])]
     del T["cetvel"]["bobinler"]["2"]

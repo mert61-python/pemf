@@ -10,7 +10,7 @@
     `kopyleft_metadata_mu`'da da vardı: uzun lisans metninin ardındaki GPL sınıflandırıcısı kopyleft kapısına GÖRÜNMEZDİ.
   · pi-heif: `License: BSD-3-Clause` + `Classifier: … GNU Lesser General Public License v3 (LGPLv3)` — hücre yalnız BSD diyordu.
   · `docs/AGPL-KARARI.md` "üretim yolundaki iki modül", "Üç model hâlâ .pt", "diğer 24 — hepsi izin verici" — ölçüm: ultralytics'i
-    içe aktaran ai_hub modülü 7 (AST), METADATA 100, LGPL taşıyanlar var (pi-heif, soxr, zeroconf).
+    içe aktaran pemf_ai modülü 7 (AST), METADATA 100, LGPL taşıyanlar var (pi-heif, soxr, zeroconf).
 
 ⚠️ Ö.4-Y4: AI model AĞIRLIK lisans envanteri YAPILMAZ — bu kapı yalnız Python bağımlılık NOTICE'ını ve karar notunun iç tutarlılığını
 ölçer. Lisans adı imzası BU TESTTE pinlidir (üreticiden okunmaz).
@@ -132,9 +132,12 @@ def test_KRITIK_THIRD_PARTY_python_tablosu_hucreleri_LISANS_ADI():
     assert pi and "LGPL" in pi[0], f"pi-heif satırı LGPLv3 sınıflandırıcısını göstermiyor: {pi}"
 
 
+AI_KOKU = "backend/ai/src/pemf_ai/"
+
+
 def _ultralytics_modulleri() -> set[str]:
     dosyalar = subprocess.run(
-        ["git", "-C", str(KOK), "ls-files", "-z", "ai_hub"], capture_output=True, check=True
+        ["git", "-C", str(KOK), "ls-files", "-z", AI_KOKU], capture_output=True, check=True
     ).stdout
     out: set[str] = set()
     for rel in dosyalar.decode("utf-8").split("\0"):
@@ -151,16 +154,16 @@ def _ultralytics_modulleri() -> set[str]:
             elif isinstance(d, ast.ImportFrom) and d.module:
                 adlar = [d.module]
             if any(a == "ultralytics" or a.startswith("ultralytics.") for a in adlar):
-                out.add(rel.split("/")[1])
+                out.add(rel.removeprefix(AI_KOKU).split("/")[0])
     return out
 
 
 def test_KRITIK_AGPL_karari_modul_sayisi_KODLA_ayni():
     metin = re.sub(r"~~.*?~~", " ", (KOK / "docs" / "AGPL-KARARI.md").read_text(encoding="utf-8"), flags=re.S)
     moduller = _ultralytics_modulleri()
-    assert moduller, "aparat: ultralytics içe aktaran ai_hub modülü bulunamadı"
-    beyan = re.findall(r"ultralytics'i içe aktaran `ai_hub` modülü:\s*\*\*(\d+)\*\*", metin)
-    assert beyan, "AGPL-KARARI ölçülen modül sayısını ('ultralytics'i içe aktaran `ai_hub` modülü: **N**') yazmalı"
+    assert moduller, "aparat: ultralytics içe aktaran pemf_ai modülü bulunamadı"
+    beyan = re.findall(r"ultralytics'i içe aktaran `pemf_ai` modülü:\s*\*\*(\d+)\*\*", metin)
+    assert beyan, "AGPL-KARARI ölçülen modül sayısını ('ultralytics'i içe aktaran `pemf_ai` modülü: **N**') yazmalı"
     assert {int(b) for b in beyan} == {len(moduller)}, (
         f"AGPL-KARARI modül sayısı {beyan} ≠ AST {len(moduller)} ({sorted(moduller)})"
     )

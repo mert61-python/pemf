@@ -111,7 +111,7 @@ def saat(kk, monkeypatch):
 
 
 def test_on_dogrulama_aparat_kareleri_GERCEK_kalite_kapisinda():
-    from ai_hub.cv_ortak import goruntu_kalitesi as gk
+    from pemf_ai.cv_ortak import goruntu_kalitesi as gk
 
     assert gk.kare_karari(NET) is None and gk.kare_karari(BULANIK) == "bulanik", (gk.olc(NET), gk.olc(BULANIK))
 

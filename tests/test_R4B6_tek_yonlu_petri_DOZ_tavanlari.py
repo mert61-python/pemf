@@ -24,7 +24,7 @@ KAL = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_r1d_v13.json")
 
 
 def _A(bipolar):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     with open(KAL, encoding="utf-8") as f:
         return AlanModeli(json.load(f), bipolar=bipolar)
@@ -32,7 +32,8 @@ def _A(bipolar):
 
 @pytest.mark.parametrize("ad, bipolar", [("tek", [False] * 7), ("cift", None)])
 def test_KRITIK_petri_tavanlari_PLANIN_tavaniyla_AYNI_tek_ve_cift_yonlu(ad, bipolar):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
+
     from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     A = _A(bipolar)
@@ -51,7 +52,8 @@ def test_KRITIK_petri_tavanlari_PLANIN_tavaniyla_AYNI_tek_ve_cift_yonlu(ad, bipo
 
 
 def test_KARSIT_enjekte_model_AYNEN_kullanilir():
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
+
     from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     istenen = []

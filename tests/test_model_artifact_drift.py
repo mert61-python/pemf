@@ -56,7 +56,7 @@ def serilestirme_surumu(p: Path) -> str:
 
 
 def _eserler() -> dict:
-    kok = KOK / "ai_hub"
+    kok = KOK / "backend/ai/src/pemf_ai"
     if not kok.is_dir():
         return {}
     return {p.relative_to(kok).as_posix(): p for p in sorted(kok.rglob("*.pkl"))}
@@ -66,7 +66,9 @@ def _eserler() -> dict:
 def olculen():
     e = _eserler()
     if not e:
-        capraz.atla("ai_hub/ altında *.pkl model eseri yok (model eserleri kurulu değil)")  # D5-F: eski düz pytest.skip
+        capraz.atla(
+            "backend/ai/src/pemf_ai/ altında *.pkl model eseri yok (model eserleri kurulu değil)"
+        )  # D5-F: eski düz pytest.skip
     return {ad: serilestirme_surumu(p) for ad, p in e.items()}
 
 
@@ -96,11 +98,11 @@ def test_bilinen_eserin_surumu_DEGISMEZ(olculen):
 
 
 def _izlenen_eserler():
-    """`ai_hub` altında git'te İZLENEN .pkl eserleri. Temiz bir checkout'ta bunlar MUTLAKA
+    """`pemf_ai` altında git'te İZLENEN .pkl eserleri. Temiz bir checkout'ta bunlar MUTLAKA
     bulunur; yoksa gerçekten kaybolmuşlardır. git yoksa/çalışmazsa None."""
     try:
         r = subprocess.run(
-            ["git", "ls-files", "ai_hub/**/*.pkl"],
+            ["git", "ls-files", "backend/ai/src/pemf_ai/**/*.pkl"],
             cwd=str(KOK),
             capture_output=True,
             text=True,
@@ -110,7 +112,7 @@ def _izlenen_eserler():
         return None
     if r.returncode != 0:
         return None
-    on = "ai_hub/"
+    on = "backend/ai/src/pemf_ai/"
     return {s[len(on) :] for s in r.stdout.split() if s.startswith(on) and s.endswith(".pkl")}
 
 
@@ -120,7 +122,7 @@ def test_baselinedaki_eser_KAYBOLMAZ(olculen):
     ⚠️ 2026-08-12: bu test CI'da düşüyordu. Sebep eser kaybı DEĞİL — BASELINE'ın 14 eserinden
     yalnız 9'u depoda izlenir; kalanlar tek-kaynak `assets/models/ai_models`tedir (2,1 GB,
     `.gitignore`). Temiz checkout'ta o 5'i hiç var olmaz, dolayısıyla "kayıp" sanılıyordu.
-    Fixture yalnız `ai_hub/` ağacının TAMAMEN yokluğunu atlıyor, bu ara durumu görmüyordu.
+    Fixture yalnız `pemf_ai/` ağacının TAMAMEN yokluğunu atlıyor, bu ara durumu görmüyordu.
 
     Doğru çizgi: İZLENEN eser her ortamda bulunmak ZORUNDA (kaybı her zaman hata). İzlenmeyen
     eser ise ancak model seti kuruluyken beklenir — kurulu olup olmadığı, izlenmeyenlerden
@@ -135,7 +137,7 @@ def test_baselinedaki_eser_KAYBOLMAZ(olculen):
 
 
 def _ci_paketi_eserleri() -> set:
-    """CI model paketinin (E13, `tools/ci/ci_modelleri_listesi.json`) depo ağacına koyduğu `ai_hub/**/*.pkl` eserleri (ai_hub göreli)."""
+    """CI model paketinin (E13, `tools/ci/ci_modelleri_listesi.json`) depo ağacına koyduğu `ai_hub/**/*.pkl` eserleri (pemf_ai göreli)."""
     veri = json.loads((KOK / "tools" / "ci" / "ci_modelleri_listesi.json").read_text(encoding="utf-8"))
     on = "depo/ai_hub/"
     return {d["yol"][len(on) :] for d in veri["dosyalar"] if d["yol"].startswith(on) and d["yol"].endswith(".pkl")}

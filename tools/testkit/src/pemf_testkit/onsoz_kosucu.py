@@ -145,7 +145,7 @@ def yol_kurulumu_dugumleri(agac: ast.Module) -> list[ast.stmt]:
 
     ⚠️ Betik yolu son import'tan SONRA kurabilir (`KOK = …; sys.path.insert(0, str(KOK))`, ardından
     import yalnız fonksiyonlarda): önsöz o satırı koşturmaz ve fonksiyon içi import'lar SAHTE kırmızı
-    olur (ölçüldü: `xai_batch_rapor` → `ai_hub`). Kalan gövdenin TAMAMI KOŞTURULMAZ (make_base_zip
+    olur (ölçüldü: `xai_batch_rapor` → `pemf_ai`). Kalan gövdenin TAMAMI KOŞTURULMAZ (make_base_zip
     dersi): yalnız `sys.path`e dokunan deyimler (bileşikse budanmış) ve onların (geçişli) kullandığı,
     SON `sys.path` deyiminden ÖNCE gelen atama/fonksiyon tanımları (sonradan yeniden atama koşmaz).
     """
@@ -200,14 +200,19 @@ def dar_yol(betik: Path, depo_koku: Path) -> list[str]:
 _TEMIZ_MODULLER: dict = {}
 
 
+def _import_tabanlari(kok: Path) -> tuple[Path, ...]:
+    """Birinci taraf paketlerin durduğu dizinler (pyproject `pythonpath` ile aynı küme; testkit test kodudur, sayılmaz)."""
+    return (kok, kok / "backend" / "server" / "src", kok / "backend" / "ai" / "src")
+
+
 def ilk_taraf_adlari(kok: Path) -> set[str]:
-    """Deponun KENDİ üst-düzey Python adları: kökteki ve `backend/server/src/pemf_backend` altındaki modül/paketler.
+    """Deponun KENDİ üst-düzey Python adları: kökteki, `backend/server/src` ve `backend/ai/src` altındaki modül/paketler.
 
     ⚠️ Yalnız bunlar denetlenir: üçüncü-taraf isteğe bağlı bağımlılıklar `try` içinde BİLEREK
     eksik olabilir (`sqlcipher3` yoksa `pysqlcipher3`); birinci-taraf bir ad ise asla eksik olamaz.
     """
     adlar: set[str] = set()
-    for taban in (kok, kok / "backend" / "server" / "src"):
+    for taban in _import_tabanlari(kok):
         if not taban.is_dir():
             continue
         for p in taban.iterdir():
@@ -228,7 +233,7 @@ def _kanonik_konumlar(ad: str, kok: Path) -> list[Path] | None:
 
     ⚠️ D0Ö.19 ek: "depo içinde HERHANGİ bir yer" yetmiyordu — betik dizini yolda olduğu için depo
     içindeki bayat bir kopya (ör. `tools/dev/utils/`) çözüm sayılıyordu. Kanonik: `kok/<ad>` ya da
-    `kok/backend/server/src/<ad>` (paket dizini ya da `<ad>.py`). Depoda DÜZENLİ paket olan bir ad için
+    `kok/backend/{server,ai}/src/<ad>` (paket dizini ya da `<ad>.py`). Depoda DÜZENLİ paket olan bir ad için
     ad-alanı spec'i de reddedilir: düzenli paket yoldaysa Python ad-alanı döndürmez; dönmesi
     gerçek paketin yolda OLMADIĞI demektir.
     """
@@ -239,7 +244,7 @@ def _kanonik_konumlar(ad: str, kok: Path) -> list[Path] | None:
         return None
     if spec is None:
         return None
-    tabanlar = (kok.resolve(), kok.resolve() / "backend" / "server" / "src")
+    tabanlar = _import_tabanlari(kok.resolve())
     try:
         if spec.submodule_search_locations is not None:
             konumlar = {Path(x).resolve() for x in spec.submodule_search_locations}

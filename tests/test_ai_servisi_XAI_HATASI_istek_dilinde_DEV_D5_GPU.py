@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""DEV-D5.GPU (21'in devri → 22-SON) — GPU mikroservisinin (`ai_service/app.py`, :8100) açıklama hatası İSTEK DİLİNDE gelir.
+"""DEV-D5.GPU (21'in devri → 22-SON) — GPU mikroservisinin (`backend/ai/src/pemf_ai_service/app.py`, :8100) açıklama hatası İSTEK DİLİNDE gelir.
 
 ÖLÇÜLEN (D67 §5): servis katalog taşımaz → `xai_error`ı 12 yerde SABİT Türkçe ("Açıklama üretilemedi", "Açıklama en fazla 25 hastalık CSV
 için üretilir (IG maliyeti).") döndürüyordu; gömülü yol (`ai_router`) aynı alanı `ceviri.t` ile İSTEK dilinde kurar. Mikroservis
@@ -20,7 +20,7 @@ KOK = kok()
 
 
 def _servis_xai_hata_metinleri() -> set[str]:
-    agac = ast.parse((KOK / "ai_service" / "app.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8"))
     bulunan = set()
     for d in ast.walk(agac):
         if isinstance(d, ast.Assign) and isinstance(d.value, ast.Constant) and isinstance(d.value.value, str):

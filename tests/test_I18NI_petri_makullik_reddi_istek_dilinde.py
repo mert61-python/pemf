@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """I18NI-O.2 (orkestratör, A3.3 gerçek ağırlık ölçümünde bulundu): petri MAKULLİK REDDİ iletisi İngilizce istekte TÜRKÇE.
 
-Kaynak: denetim `ai_hub/inference_petri_dish/plausibility.py`'dedir (mikroservis yolunda da çalışsın diye; hocanın paketi, i18n yüzeyi
+Kaynak: denetim `backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`'dedir (mikroservis yolunda da çalışsın diye; hocanın paketi, i18n yüzeyi
 DEĞİL) ve kullanıcı metnini Türkçe kurar — `plate_user_message` (24'lük plaka ızgarası oturmadı) / `user_message` (ölçümlü: dairesellik,
 tespit güveni, alan payı). `ai_router._petri_reject_message` bu `plausibility["message"]`ı 422 gövdesine AYNEN koyar (gömülü ve GPU
 yolu). Ölçüldü: gerçek ağırlık + gerçek uç + `06_PetriKuyu.jpg`, `X-PEMF-Dil: en` → 422 "24 kuyucuklu plaka ızgarası oturmadı. …".
 Kullanıcı yanlış / eğik fotoğrafta bunu SIK görür; ileti EYLEM söyler (yakından, tepeden, dik çek; doğru modül) → EN'de okunmalı.
 
-Kapı: (1) `ai_kapi_metni.petri_ret_metni` TR çıktısı ai_hub işlevlerinin ÇIKTISIYLA bayt bayt aynı (ölçümlü / ölçümsüz / ayarlı eşik /
+Kapı: (1) `ai_kapi_metni.petri_ret_metni` TR çıktısı pemf_ai işlevlerinin ÇIKTISIYLA bayt bayt aynı (ölçümlü / ölçümsüz / ayarlı eşik /
 plaka kipi) — hoca metni değiştirirse bu kapı KIRMIZI olur ve EN çeviri birlikte güncellenir; (2) EN çıktı Türkçe değil ve ölçülen
 sayıları taşır; (3) GERÇEK uç (gömülü + GPU devri) EN istekte İngilizce, başlıksız istekte bugünkü Türkçe.
 """
@@ -23,7 +23,8 @@ from pemf_testkit import capraz
 np = capraz.paket_yoksa_atla("numpy")
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-from ai_hub.inference_petri_dish import plausibility as pl  # noqa: E402
+from pemf_ai.inference_petri_dish import plausibility as pl  # noqa: E402
+
 from pemf_testkit.ortak import ai_panel_yayini as tp  # noqa: E402
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")

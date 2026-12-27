@@ -25,9 +25,8 @@ def test_KRITIK_izgara_dogrulanamadi_NEDEN_ve_EYLEM_iki_dilde(dil):
 
 
 def test_KRITIK_makullik_reddi_de_NEDEN_soyler(dil):
+    from pemf_ai.inference_petri_dish import plausibility as pl
     from pemf_backend.ai import ai_pro_hedef as h
-
-    from ai_hub.inference_petri_dish import plausibility as pl
 
     dil("tr")
     assert h.kapi_uyari_metni(None, pl.PETRI_REJECT).startswith("Kuyu ızgarası doğrulanamadı")

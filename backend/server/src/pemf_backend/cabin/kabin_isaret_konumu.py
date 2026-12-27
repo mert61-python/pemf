@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KABİN KONUMU KABİNİN SABİT İŞARETLERİNDEN (KI1 · istem 83 · sahip kararı Y381, 2026-12-03) — arka uç hizmeti.
 
-Kamera duruşu kabin kamerasının karesindeki iki yeşil halka + taban profillerindeki siyah klipslerden (`ai_hub.cv_ortak.kabin_isaret`)
+Kamera duruşu kabin kamerasının karesindeki iki yeşil halka + taban profillerindeki siyah klipslerden (`pemf_ai.cv_ortak.kabin_isaret`)
 kendiliğinden bulunur; kullanıcıdan ölçü / köşe / lens İSTENMEZ, ayrı "kalibre et" adımı YOKTUR.
 
   * İYİ poz bulununca kalibrasyon dosyası (`sabit_duzlem.kaydet`) SÜRÜM 3, `kaynak: isaret` olarak kendiliğinden yazılır: dosya yoksa,
@@ -53,13 +53,13 @@ _aday: dict = {}
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 
 
 def _ki():
-    from ai_hub.cv_ortak import kabin_isaret
+    from pemf_ai.cv_ortak import kabin_isaret
 
     return kabin_isaret
 
@@ -71,7 +71,7 @@ def _veri_koku():
 
 
 def _cfg():
-    from ai_hub.inference_petri_dish.petri_cv_v2 import load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import load_cabin_config
 
     return load_cabin_config(None)
 
@@ -88,7 +88,7 @@ def model():
 
 def _ic_parametre(w: int, h: int):
     """Paketteki npz → kare boyutuna ölçekli iç parametre + yol; okunamazsa (None, None)."""
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
 
     try:
         yol = _cfg().intrinsics_path()
@@ -317,9 +317,8 @@ def _poz_farki(a: dict, b: dict) -> float:
 
 def _guncelle(bgrler, kare, kaynak, gosterim):
     import numpy as np
-
-    from ai_hub.cv_ortak import goruntu_kalitesi
-    from ai_hub.cv_ortak.coord_transform import undistort_image
+    from pemf_ai.cv_ortak import goruntu_kalitesi
+    from pemf_ai.cv_ortak.coord_transform import undistort_image
 
     sd, ki = _sd(), _ki()
     _son_deneme["zaman"] = time.monotonic()

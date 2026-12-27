@@ -533,8 +533,8 @@ jobs:
           python -m coverage report --fail-under=0
 
       # CT1 f / g (istem 66 · Y311 / Y325 / Y326): KAPSAM KİLİDİ — (1) Python paketleri tabanın ALTINA inemez (sunucu %100 +
-      # ai_hub tabanı, tests/kapsam_tabani.json; Y439: kapsanmayan satır artışı ≤ python_tolerans → GEÇER + UYARI) · (2) dalın değiştirdiği ölçülen her
-      # satır (sunucu + ai_hub) testle koşmuş olmalı — fark kapsamı %100 (taban: dalga-2, yoksa production-hardening).
+      # pemf_ai tabanı, tests/kapsam_tabani.json; Y439: kapsanmayan satır artışı ≤ python_tolerans → GEÇER + UYARI) · (2) dalın değiştirdiği ölçülen her
+      # satır (sunucu + pemf_ai) testle koşmuş olmalı — fark kapsamı %100 (taban: dalga-2, yoksa production-hardening).
       # Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Kapsam kilidi (taban + fark kapsamı)
         if: ${{ !cancelled() }}

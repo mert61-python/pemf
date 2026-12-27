@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: içe aktarmada depo kökü sys.path'e eklenir; seans döngüsünde
+"""KP-1 · backend/server/src/pemf_backend/api/ai_router.py · sözleşmeler: içe aktarmada AI paketinin kökü sys.path'e eklenir; seans döngüsünde
 hedef-kaybı STOP'u hata verirse döngü ölmez; `/frame` aktif-seans denetimi hata verirse bobin SÜRÜLMEZ (fail-closed).
 
-- İçe aktarma: depo kökü (`kaynak_kokunu_bul`) `sys.path`te YOKSA listenin BAŞINA eklenir; varsa ikinci kez eklenmez. Modül
+- İçe aktarma: `pemf_ai`nin kökü (`path_utils.ai_paket_koku`) `sys.path`te YOKSA listenin BAŞINA eklenir; varsa ikinci kez eklenmez. Modül
   gövdesi aynı dosya yolundan AYRI bir ad altında (ikiz) yürütülür — gerçek `pemf_backend.api.ai_router` girdisine dokunulmaz.
 - Seans döngüsü: hedef her turda kayıp (lokalizasyon hatası); 3. ve 4. turdaki STOP'ta donanım çekirdeği okunamaz (STOP
   yardımcısı yükselir) → hata KENDİ dalında yutulur ("hedef-kayip STOP hatasi"), tur hatası sayılmaz, döngü sürer; hiçbir
@@ -21,18 +21,22 @@ import logging
 import sys
 import time
 import types
+from pathlib import Path
 
 import numpy as np
 import pytest
 from pemf_backend.api import ai_router as air
 
 from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok as _kok
+
+KOK = _kok()
 
 _GERCEK_LOKALIZE = air._localize_organ
 _GERCEK_TAHMIN = air._predict_and_drive
 
 
-# ───────────────────────────── içe aktarma: depo kökü sys.path ─────────────────────────────
+# ───────────────────────────── içe aktarma: AI paketinin kökü sys.path ─────────────────────────────
 
 
 def _ikiz_yukle(ad):
@@ -44,14 +48,14 @@ def _ikiz_yukle(ad):
 
 
 def test_ice_aktarma_depo_KOKU_sys_pathte_YOKSA_BASA_eklenir_VARSA_ikinci_kez_eklenmez(monkeypatch):
-    """sys.path'ten depo kökü çıkarılmış → modül gövdesi kökü listenin BAŞINA ekler (kök = ai_router'ın gördüğü depo kökü);
-    kök zaten varken yeniden yürütme onu İKİNCİ kez eklemez (tek girdi kalır)."""
-    kok = air.project_root
-    assert kok and kok != air.current_dir
+    """sys.path'ten `pemf_ai`nin kökü çıkarılmış → modül gövdesi kökü listenin BAŞINA ekler; kök zaten varken yeniden yürütme onu
+    İKİNCİ kez eklemez (tek girdi kalır). C9: eklenen dizin depo kökü DEĞİL, AI paketinin durduğu `backend/ai/src`."""
+    kok = air._AI_PAKET_KOKU
+    assert Path(kok) == KOK / "backend" / "ai" / "src" and (Path(kok) / "pemf_ai").is_dir()
     monkeypatch.setattr(sys, "path", [p for p in sys.path if p != kok])
     assert kok not in sys.path
     ikiz = _ikiz_yukle("kp_ai_router_ikiz_a")
-    assert ikiz.project_root == kok
+    assert ikiz._AI_PAKET_KOKU == kok
     assert sys.path[0] == kok
     assert sys.path.count(kok) == 1
     # kök artık var → ikinci yürütme eklemez

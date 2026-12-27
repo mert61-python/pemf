@@ -21,7 +21,7 @@ from pemf_testkit import kok
 
 
 def _boru_hatti_varsayilani() -> float:
-    from ai_hub.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
+    from pemf_ai.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
 
     return inspect.signature(PetriCvPipeline.__init__).parameters["yolo_conf"].default
 
@@ -31,8 +31,8 @@ def test_KRITIK_petri_YOLO_guven_varsayilani_0_6():
 
 
 def test_KRITIK_arayuz_varsayilani_BORU_HATTINI_izler_kopya_degil(monkeypatch):
-    from ai_hub.inference_petri_dish import petri_ayar as pa
-    from ai_hub.inference_petri_dish.petri_cv_v2 import pipeline as pp
+    from pemf_ai.inference_petri_dish import petri_ayar as pa
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import pipeline as pp
 
     assert pa.varsayilanlar()["yolo_conf"] == pytest.approx(_boru_hatti_varsayilani())
     # TAKİP sınaması: boru hattının varsayılanı değişirse arayüzün gösterdiği de değişmeli (sabit kopya bunu yakalar)
@@ -47,7 +47,7 @@ def test_KRITIK_arayuz_varsayilani_BORU_HATTINI_izler_kopya_degil(monkeypatch):
 
 
 def test_KARSIT_acik_gonderilen_guven_YINE_gecer_sinirlar_ayni():
-    from ai_hub.inference_petri_dish import petri_ayar as pa
+    from pemf_ai.inference_petri_dish import petri_ayar as pa
 
     assert pa.coz() == {}, "alan gönderilmeyen istek varsayılanı EZMEMELİ (boru hattı 0,6'da kalır)"
     assert pa.coz(yolo_conf="0.25") == {"yolo_conf": pytest.approx(0.25)}

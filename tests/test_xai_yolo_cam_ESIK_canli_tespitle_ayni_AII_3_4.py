@@ -32,15 +32,14 @@ def yolo_agirliklari():
     pt, onnx = "ai_hub/feline_reticulocytes/yolov8s.pt", "ai_hub/feline_reticulocytes/yolov8s.onnx"
     if not eser_var_mi(pt, onnx):
         atla(f"retikülosit ağırlıkları yok ({pt}, {onnx})")
-    from ai_hub.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_yolu import pt_coz
 
     return pt_coz(onnx)
 
 
 def test_KRITIK_retikulosit_EKRANDAKI_her_kutu_haritada_aciklanir(yolo_agirliklari):
+    from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as ifr
     from ultralytics import YOLO
-
-    from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as ifr
 
     # canlı yolun parametreleriyle (router /api/ai/vision/reticulocytes: conf 0,25 · iou 0,7 · 640) ekrandaki kutular
     r = YOLO(yolo_agirliklari, task="detect").predict(
@@ -74,9 +73,8 @@ class _Kaydedici:
 
 @pytest.fixture()
 def sahte_cam(monkeypatch):
+    import pemf_ai.xai_utils.yolo_cam as yc
     import ultralytics
-
-    import ai_hub.xai_utils.yolo_cam as yc
 
     monkeypatch.setattr(yc, "YoloDetCAM", _Kaydedici)
     monkeypatch.setattr(ultralytics, "YOLO", lambda *a, **k: object())
@@ -87,8 +85,7 @@ def sahte_cam(monkeypatch):
 def test_KRITIK_retikulosit_XAI_esigi_ROUTER_canli_esigiyle_ayni(sahte_cam, monkeypatch):
     import pemf_backend.api.ai_router as air
     import pemf_backend.api.api_server as apis
-
-    from ai_hub.feline_reticulocytes import inference_feline_reticulocytes as ifr
+    from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as ifr
 
     monkeypatch.setattr(ifr, "_XAI_PT_CACHE", {})
     ifr.retikulosit_cam_haritasi("yok.jpg", pt_path="yok.pt")
@@ -118,8 +115,8 @@ def test_KRITIK_retikulosit_XAI_esigi_ROUTER_canli_esigiyle_ayni(sahte_cam, monk
 
 
 def test_KRITIK_bt_XAI_esigi_DEDEKTOR_canli_esigiyle_ayni(sahte_cam, monkeypatch):
-    from ai_hub.inference_human_kidney_ct import KidneyCTDetector
-    from ai_hub.inference_human_kidney_ct import inference_human_kidney_ct as ikt
+    from pemf_ai.inference_human_kidney_ct import KidneyCTDetector
+    from pemf_ai.inference_human_kidney_ct import inference_human_kidney_ct as ikt
 
     monkeypatch.setattr(ikt, "_XAI_PT_CACHE", {})
     ikt.ct_cam_haritasi("yok.jpg", pt_path="yok.pt")

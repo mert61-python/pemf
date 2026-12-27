@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18NI-A3.2 — GPU AI profili (`ai_service` mikroservisi) panel adlarını çeviremez → backend panel adlarını İSTEK dilinde kurar.
+"""I18NI-A3.2 — GPU AI profili (`pemf_ai_service` mikroservisi) panel adlarını çeviremez → backend panel adlarını İSTEK dilinde kurar.
 
 Y344 (sahip 27-11, istem 66 CT2 f3): Docker dağıtımı emekli — imaj (`docker/Dockerfile.ai`) COPY listesine dayanan iki kol
 (imajdaki `utils` modüllerinin geçişli bağımlılıkları + yalıtılmış alt süreçte içe aktarma) dosyayla birlikte kaldırıldı (git geçmişinde).

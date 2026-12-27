@@ -99,7 +99,7 @@ class BosGovde(BaseModel):
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 
@@ -160,8 +160,8 @@ def neden_metni(kod: str, **ek) -> str:
 def _ic_parametre(genislik: int, yukseklik: int):
     """Ürünün kalibrasyon iç parametresi (petri v2 YAML'ının `intrinsics_npz`'si — üç hat aynı dosya) kare boyutuna ölçekli. Kenar oranı
     farklı / dosya yok → 422 (eylem söyler)."""
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
-    from ai_hub.inference_petri_dish.petri_cv_v2 import load_cabin_config
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import load_cabin_config
 
     cfg = load_cabin_config(None)
     try:
@@ -179,7 +179,7 @@ def _ic_parametre(genislik: int, yukseklik: int):
 
 
 def _kabin_ext():
-    from ai_hub.inference_petri_dish.petri_cv_v2 import load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import load_cabin_config
 
     return load_cabin_config(None).geometry.cabin_extent_cm
 
@@ -222,7 +222,7 @@ def _plaka_bul(und, sd, harita=None, geometri: bool = False, kademe: bool = Fals
     TE-6b (istem 120 R3): `kademe` (Doğrula karesi) + geometri + kalibrasyon haritası varken varsayılan besiyeri maskesiyle kurulan ızgara
     kapıdan geçmezse `plate_grid.detect_plate_wells_kademeli` gevşek maskeyle yeniden kurar — kabul YALNIZ aynı kapıdan (boyut / açı /
     skor) geçen ızgara; hiçbiri geçmezse bugünkü neden / ölçü AYNEN. Haritasız (yalnız skor) akışta kademe YOK."""
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     y_mm = harita.duzlem_y_mm if harita is not None else 0.0
 
@@ -327,8 +327,7 @@ def _kare_isle(bgrler, intr, sd, harita=None, geometri: bool = False):
     karesi) ızgara besiyeri maskesi kademesiyle aranır (`_plaka_bul` `kademe`).
     @return (ilk düzeltilmiş kare, ortalanmış konum | None, ham neden | None, kullanılan kare sayısı, ilk geometri reddi | None)."""
     import numpy as np
-
-    from ai_hub.cv_ortak.coord_transform import undistort_image
+    from pemf_ai.cv_ortak.coord_transform import undistort_image
 
     unds = [undistort_image(b, intr) for b in bgrler]
     bulunan, neden, red = [], None, None
@@ -468,7 +467,8 @@ def _yanit(r: dict) -> dict:
 
 def _kabin_ozeti(kok) -> dict:
     """KK1 (istem 65): alan kalibrasyonunun durumu (ürünün okuyucusuyla — `kalibrasyon_oku`) + kabin kimliği karşılaştırması."""
-    from ai_hub.odak import alan as odak_alan
+    from pemf_ai.odak import alan as odak_alan
+
     from pemf_backend.cabin import kabin_kalibrasyon_paketi as paket
 
     try:
@@ -671,8 +671,8 @@ def kalibrasyon_karesi(_g: BosGovde):
             "yazildi": False,
         }
     # KA KP2: çok karanlık / parlak / bulanık kare ızgaraya GİRMEZ; hiçbiri geçmezse ızgara ARANMAZ (neden + eylem söylenir)
-    from ai_hub.cv_ortak import goruntu_kalitesi
-    from ai_hub.cv_ortak.coord_transform import undistort_image
+    from pemf_ai.cv_ortak import goruntu_kalitesi
+    from pemf_ai.cv_ortak.coord_transform import undistort_image
 
     kaliteler = [goruntu_kalitesi.kare_karari(b) for b in bgrler]
     gecen = [b for b, k in zip(bgrler, kaliteler) if k is None]

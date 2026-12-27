@@ -7,12 +7,12 @@ hangi klinik özelliğin kararı sürüklediğini dönmez. Model ONNX-only → S
 tek yol (PT'siz XAI kanıtı). ⚠️ Gelen kodda TEK-HASTA DEJENERASYONU: background=kaydın
 kendisi → f(x)−E[f(bg)]=0 → tüm katkılar ~0 (EM'dekiyle aynı sınıf hata).
 
-DÜZELTME: ai_hub.inference_human_kidney_disease.xai_top_features — 'ortalama-hasta'
+DÜZELTME: pemf_ai.inference_human_kidney_disease.xai_top_features — 'ortalama-hasta'
 referans background'u (post-uzayda numeric=0 [standardize ortalama], one-hot=0.5
 [bilgisiz]) ile tek-hasta katkıları "ortalamaya göre" okunur; seed save/restore ile
 deterministik; 24 ham klinik özelliğe agrege. explain=true → yanıtta 'xai'; hatası
 analizi ASLA düşürmez; mevcut sözleşme (total_fields=24 dahil) AYNEN korunur;
-ai_service /infer/kidney_disease paritesi.
+pemf_ai_service /infer/kidney_disease paritesi.
 """
 
 import numpy as np
@@ -69,7 +69,7 @@ _HASTA = {
 # ── 1) Modül fonksiyonu ──────────────────────────────────────────────────────
 @gercek_model_gerekir
 def test_KRITIK_ckd_xai_tek_hasta_DEJENERE_DEGIL_ve_klinik_cekirdek():
-    from ai_hub.inference_human_kidney_disease import ALL_FEATURES, xai_top_features
+    from pemf_ai.inference_human_kidney_disease import ALL_FEATURES, xai_top_features
 
     res = xai_top_features(_HASTA, top_n=7)
     tf = res["top_features"]
@@ -101,8 +101,7 @@ def test_KRITIK_ckd_aciklamasi_YAKINSAMIS():
     Fonksiyon kendi içinde `seed(0)` kuruyor; bu test global durumu değiştirerek
     tekrarlanabilirliği DEĞİL yakınsamayı ölçer."""
     import numpy as np
-
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     kumeler = []
     for tohum in (100, 200, 300):
@@ -130,8 +129,7 @@ def test_KARSIT_KANIT_eski_yapilandirma_gercekten_KARARSIZDI():
     import numpy as np
     import pandas as pd
     import shap
-
-    from ai_hub.inference_human_kidney_disease.inference_human_kidney_disease import (
+    from pemf_ai.inference_human_kidney_disease.inference_human_kidney_disease import (
         ALL_FEATURES,
         _aggregate_to_raw,
         _normalise_record,
@@ -177,7 +175,7 @@ def test_KRITIK_kreatinin_SIFIRA_zorlanmiyor():
 
     Ölçüldü: varsayılan `num_features(10)` ile bu hastada `sc` (kreatinin) katkısı TAM 0.0
     dönüyordu — böbrek hastalığı açıklamasında kabul edilemez. `l1_reg=False` ile 0.02+."""
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     r = xai_top_features(_HASTA, top_n=24)
     katki = {t["feature"]: t["attribution"] for t in r["top_features"]}
@@ -195,7 +193,7 @@ def test_KRITIK_baseline_DEJENERE_DEGIL():
 
     Eski sentetik baseline'da bu kütle 0,0100'dü (model baseline'ı da %99 CKD sanıyordu);
     klinik-normal referansla ~0,99. Kütle küçükse tüm katkılar gürültüye gömülür."""
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     r = xai_top_features(_HASTA, top_n=24)
     kutle = sum(abs(t["attribution"]) for t in r["top_features"])
@@ -215,8 +213,7 @@ def test_KARSIT_KANIT_eski_baseline_gercekten_dejenereydi():
     diye geri almak isterse ölçüm burada duruyor."""
     import numpy as np
     import pandas as pd
-
-    from ai_hub.inference_human_kidney_disease.inference_human_kidney_disease import (
+    from pemf_ai.inference_human_kidney_disease.inference_human_kidney_disease import (
         _predict_onnx,
         _preprocessor_feature_names,
         _referans_background,
@@ -232,7 +229,7 @@ def test_KARSIT_KANIT_eski_baseline_gercekten_dejenereydi():
         f"kendisinin hasta sayılması) artık geçerli değil, düzeltmeyi gözden geçirin"
     )
 
-    from ai_hub.inference_human_kidney_disease.inference_human_kidney_disease import (
+    from pemf_ai.inference_human_kidney_disease.inference_human_kidney_disease import (
         ALL_FEATURES,
         NORMAL_REFERANS,
         _normalise_record,
@@ -245,7 +242,7 @@ def test_KARSIT_KANIT_eski_baseline_gercekten_dejenereydi():
 
 @gercek_model_gerekir
 def test_KRITIK_ckd_xai_DETERMINISTIK():
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     a = xai_top_features(_HASTA, top_n=5)
     b = xai_top_features(_HASTA, top_n=5)
@@ -255,7 +252,7 @@ def test_KRITIK_ckd_xai_DETERMINISTIK():
 @gercek_model_gerekir
 def test_KARSIT_KANIT_referans_background_ortalama_hasta():
     """Baseline 'ortalama-hasta': post-uzayda numeric=0, one-hot=0.5 — tek satır, deterministik."""
-    from ai_hub.inference_human_kidney_disease import _preprocessor_feature_names, _referans_background, load_model
+    from pemf_ai.inference_human_kidney_disease import _preprocessor_feature_names, _referans_background, load_model
 
     pre, _s, _i = load_model(None)
     adlar = _preprocessor_feature_names(pre)
@@ -278,10 +275,9 @@ _XAI_SENTINEL = {
 def istemci(monkeypatch):
     """Model ağırlıkları gitignore'lu (CI'da yok) → predict_one mock'lanır; ölçülen şey
     UÇ KABLOLAMASI: explain pop'u, total_fields=24, xai alanı, zarif düşüş."""
+    import pemf_ai.inference_human_kidney_disease as ihd
     import pemf_backend.api.ai_router as air
     import pemf_backend.api.api_server as apis
-
-    import ai_hub.inference_human_kidney_disease as ihd
 
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(
@@ -327,7 +323,7 @@ def test_KRITIK_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
 
 # ── 3) parite ────────────────────────────────────────────────────────────────
 def test_YAPISAL_ai_service_kidney_disease_XAI_paritesi():
-    src = (KOK / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     i = src.index('post("/infer/kidney_disease")')
     govde = src[i : src.index('post("/infer/', i + 10)]
     assert "xai_top_features" in govde and "explain" in govde, (

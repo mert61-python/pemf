@@ -73,7 +73,13 @@ def test_KRITIK_mypy_dislamasi_tools_build_i_kapsamaz_kok_build_i_kapsar():
     m = re.search(r'(?ms)^\[tool\.mypy\].*?^exclude = "([^"]+)"', (KOK / "pyproject.toml").read_text(encoding="utf-8"))
     desen = re.compile(m.group(1))
     assert not desen.search("tools/build/make_base_zip.py")
-    assert desen.search("build/lib/x.py") and desen.search("ai_hub/x.py") and desen.search("frontend/ui/dist/x.py")
+    assert (
+        desen.search("build/lib/x.py")
+        and desen.search("backend/ai/src/pemf_ai/odak/x.py")
+        and desen.search("frontend/ui/dist/x.py")
+    )
+    # C9: öneri paketi (eski kök `ai`) tip denetiminde KALIR
+    assert not desen.search("backend/ai/src/pemf_ai/oneri/x.py")
 
 
 # ---------------------------------------------------------------- kök hesabı
@@ -310,7 +316,7 @@ def test_KRITIK_iletilerde_anilan_arac_yolu_DEPODA_VAR():
         # testkit test kodudur (`tests/` gibi): bilerek olmayan yol içeren sahte metinler taşır
         if y.startswith("tools/testkit/"):
             continue
-        if y.endswith(".py") and y.startswith(("tools/", "backend/server/src/pemf_backend/", "ai_hub/")):
+        if y.endswith(".py") and y.startswith(("tools/", "backend/server/src/pemf_backend/", "backend/ai/")):
             for yol in _dizelerdeki_yollar((KOK / y).read_text(encoding="utf-8-sig")):
                 n += 1
                 if yol not in izlenen and not yol.startswith(_DEPO_DISI):

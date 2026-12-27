@@ -9,7 +9,7 @@ ensemble ORTALAMA + **std DISAGREEMENT haritası** (üç modelin AYRIŞTIĞI bö
 
 DÜZELTME: xai_histopat_isi_haritasi — PT ikizi (858MB, research.zip'e girer; download_model_sync
 YEREL çözer) ayrı instance + tek-iş kilidi + bellek-içi base64 (mean overlay + disagreement);
-Audit P3 (sys.exit→RuntimeError) korunur. Router /vision/histopath explain=true + ai_service
+Audit P3 (sys.exit→RuntimeError) korunur. Router /vision/histopath explain=true + pemf_ai_service
 paritesi; XAI hatası analizi düşürmez.
 
 CI: torch yok + PT gitignore'lu → gerçek-model testi açık-reason skipif; kablolama mock'la.
@@ -108,7 +108,7 @@ def _hne_benzeri_goruntu(tmp_path: Path) -> str:
 # ── 1) Gerçek PT ile ─────────────────────────────────────────────────────────
 @gercek_pt_gerekir
 def test_KRITIK_renal_hirescam_ENSEMBLE_ve_DISAGREEMENT_uretir(tmp_path):
-    from ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc import xai_histopat_isi_haritasi
+    from pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc import xai_histopat_isi_haritasi
 
     p = _hne_benzeri_goruntu(tmp_path)
     r1 = xai_histopat_isi_haritasi(p)
@@ -122,7 +122,9 @@ def test_KRITIK_renal_hirescam_ENSEMBLE_ve_DISAGREEMENT_uretir(tmp_path):
 
 
 def test_YAPISAL_renal_kilit_ve_P3():
-    src = (KOK / "ai_hub/inference_renal_histopath_kmc/inference_renal_histopath_kmc.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai/inference_renal_histopath_kmc/inference_renal_histopath_kmc.py").read_text(
+        encoding="utf-8"
+    )
     i = src.index("def xai_histopat_isi_haritasi")
     govde = src[i : i + 3600]
     kilit = govde.find("_XAI_KILIT")
@@ -164,7 +166,7 @@ def istemci(monkeypatch):
 
 def test_KRITIK_histopat_endpoint_explain_kablolamasi(istemci, monkeypatch, tmp_path):
     client, air = istemci
-    import ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc as irh
+    import pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc as irh
 
     cagri = []
     monkeypatch.setattr(irh, "xai_histopat_isi_haritasi", lambda *a, **k: cagri.append(1) or _SENT)
@@ -185,7 +187,7 @@ def test_KRITIK_histopat_endpoint_explain_kablolamasi(istemci, monkeypatch, tmp_
 
 def test_KRITIK_histopat_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch, tmp_path):
     client, air = istemci
-    import ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc as irh
+    import pemf_ai.inference_renal_histopath_kmc.inference_renal_histopath_kmc as irh
 
     def _patla(*a, **k):
         raise RuntimeError("hirescam patladı (test)")
@@ -201,7 +203,7 @@ def test_KRITIK_histopat_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch, tmp_p
 
 # ── 3) parite + paket ────────────────────────────────────────────────────────
 def test_YAPISAL_ai_service_histopat_XAI_paritesi():
-    src = (KOK / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     i = src.index('post("/infer/histopath")')
     govde = src[i : i + 4500]
     assert "xai_histopat_isi_haritasi" in govde and "explain" in govde, ":8100 histopath XAI paritesi yok"

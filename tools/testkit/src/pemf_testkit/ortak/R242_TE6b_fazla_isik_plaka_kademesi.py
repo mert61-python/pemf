@@ -13,7 +13,7 @@ P_KARELER = ("06_plaka_orta_P__b_odak_150", "12_plaka_halkakenari_P__b_odak_150"
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 

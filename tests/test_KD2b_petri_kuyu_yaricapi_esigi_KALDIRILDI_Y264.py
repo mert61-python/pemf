@@ -67,7 +67,7 @@ def _kare(hedef_yaricap_px):
 
 
 def _hough_boru_hatti(tmp_path):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     sahte_yol = tmp_path / "yolo_ipucu_yok.onnx"
     sahte_yol.write_bytes(b"")  # dedektör yalnız varlık denetler (tembel yükleme); aşağıda kapatılır
@@ -86,7 +86,7 @@ def _kodlar(uyarilar):
 # ── 1. Önce-kırmızı: eski eşiğin altındaki kuyulu karede `low_resolution` YOK, kapı bu nedenle DÜŞMEZ ───────────────────────────
 @pytest.mark.parametrize("hedef", [24.0, 18.0], ids=["24px_kabin_kamerasi", "18px"])
 def test_KRITIK_kuyu_yaricapi_25px_ALTINDA_low_resolution_YOK_ve_kapi_SURULEBILIR(tmp_path, hedef):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     r, _ = _hough_boru_hatti(tmp_path).process_image(_kare(hedef))
     assert r.success and r.n_wells == 24 and r.pemf_valid is True, (r.error, r.n_wells, r.pemf_valid, r.warnings)
@@ -101,7 +101,7 @@ def test_KRITIK_kuyu_yaricapi_25px_ALTINDA_low_resolution_YOK_ve_kapi_SURULEBILI
 
 # ── 2. Karşıt: aynı 24 px karede ÖTEKİ nedenler hâlâ keser ────────────────────────────────────────────────────────────────────
 def test_karsit_24px_kirpik_karede_IZGARA_nedenleri_HALA_KESER(tmp_path):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     img = _kare(24.0)
     yarim = img[:, img.shape[1] // 2 :].copy()  # plakanın sağ yarısı kadrajda (AII-1.1 sınıfı)
@@ -125,7 +125,7 @@ def test_karsit_24px_kirpik_karede_IZGARA_nedenleri_HALA_KESER(tmp_path):
 )
 def test_karsit_petride_OTEKI_kapi_nedenleri_AYNEN_KESER(uyari):
     # Y284 (sahip 13-11): `kuyu_skor_esigi` (boş kuyu) artık KESMEZ — listeden çıktı, sözleşmesi test_ODK11_* / test_T3_Y191b
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     k = pemf_kapisi.degerlendir({"success": True, "pemf_valid": True, "warnings": [uyari]}, model="petri")
     kod = uyari.split(":", 1)[0]
@@ -134,7 +134,7 @@ def test_karsit_petride_OTEKI_kapi_nedenleri_AYNEN_KESER(uyari):
 
 # ── 3. Karşıt: FANTOM tümör eşiği KALIR (Y264 yalnız petri) ─────────────────────────────────────────────────────────────────
 def test_karsit_FANTOM_kapisi_low_resolution_ile_HALA_KESER():
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     sonuc = {
         "success": True,
@@ -150,8 +150,7 @@ def test_karsit_FANTOM_kapisi_low_resolution_ile_HALA_KESER():
 def test_karsit_FANTOM_tumor_yaricapi_6px_ALTINDA_hat_low_resolution_VERIR():
     """Gerçek fantom tespiti (saf CV, model yok): kâhin karesi küçültülünce tümör yarıçapı 6 px'in altına iner → uyarı gelir."""
     import cv2
-
-    from ai_hub.inference_em_fantom.phantom_cv_v3.tumor_detect import TumorDetectCfg, detect_phantom_tumors
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.tumor_detect import TumorDetectCfg, detect_phantom_tumors
 
     img = _oku("fantom", _FANTOM)
     tam = detect_phantom_tumors(img, TumorDetectCfg())

@@ -32,7 +32,7 @@ def gercek():
 
     if not eser_var_mi(_PT, _ONNX):
         atla(f"termal ağırlıkları yok ({_PT}, {_ONNX})")
-    from ai_hub.cat_thermal import inference_cat_thermal as ict
+    from pemf_ai.cat_thermal import inference_cat_thermal as ict
 
     return ict, ict.CatThermalPredictor(model_name="GhostNetV2")
 

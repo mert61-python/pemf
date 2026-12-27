@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """C0 (istem 91 · Y364 · PLAN-C §b C0-2 / C0-3) — PAKET İÇİ YOLLAR TEK TABLODA + `KORUMALI_PAKET` TEK SABİT.
 
-ARIZA SINIFI (PLAN-C §b, ölçüldü @ 8cabb143): spec üç hedefi KAYNAK yolundan türetiyordu (config, ai_hub, D4.27 — `os.path.relpath(root,
+ARIZA SINIFI (PLAN-C §b, ölçüldü @ 8cabb143): spec üç hedefi KAYNAK yolundan türetiyordu (config, pemf_ai, D4.27 — `os.path.relpath(root,
 project_path)`) ve korumalı paketin adı 7 yerde literal yazılıydı. C taşımasında kaynak kayınca paket içi yol SESSİZCE değişir (sahadaki
 başlatıcı `_internal/frontend/dist/index.html`, `_internal/bin/mosquitto` arar); ad bir yerde değişip spec `a.pure` süzgecinde unutulursa
 korunan modüller PYZ'de okunur bytecode kalır ve eski adı arayan kapılar YEŞİL yanar.
@@ -27,14 +27,15 @@ from pemf_backend.common import paket_yollari as py  # noqa: E402
 
 from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
-#: Bugünkü (2.4.0 = Y1 uyum yayını) paket içi yollar — değişirse sahadaki güncelleme uyumu (PLAN-C §b tablo) YENİDEN kanıtlanır.
+#: Paket içi yollar (C9 = Y2 ad alanı yayını) — değişirse sahadaki güncelleme uyumu (PLAN-C §b tablo) YENİDEN kanıtlanır.
 BUGUNKU = {
-    "KORUMALI_PAKET": "ai_hub",
-    "ILERI_KORUMALI_PAKET": "pemf_ai",
+    "KORUMALI_PAKET": "pemf_ai",
+    "ESKI_KORUMALI_PAKET": "ai_hub",  # C9 mezar taşı: yalnız app sınırında (pakette yok)
+    "MODEL_AD_ALANI": "ai_hub",  # model VERİ adları C9'da değişmedi (~2,5 GB yeniden inmesin)
     "FRONTEND_DIST": "frontend/dist",
     "DEMA_DIST": "dema-terapi-simülatörü/dist",
     "IKIZ_DIST": "ikiz/dist",  # DI2 (istem 98): dijital ikiz APP katmanı — bilinçli yeni yol
-    "MODEL_MANIFESTI": "ai_hub/ai_models_sha256.json",
+    "MODEL_MANIFESTI": "pemf_ai/ai_models_sha256.json",
     "AI_MODELLERI": "ai_models",
     "I18N": "i18n",
     "SURUM_DOSYASI": "VERSION",
@@ -57,6 +58,7 @@ BUGUNKU = {
         "config": "backend/server/config",
         "bin": "backend/server/bin",
         "moduller": "backend/server/moduller",
+        "pemf_ai": "backend/ai/src/pemf_ai",
     },
 }
 
@@ -85,7 +87,7 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
         "backend/server/bin/nssm": "bin/nssm",
         "web_static": "web_static",
         "templates": "templates",
-        "ai_hub": "ai_hub",
+        "backend/ai/src/pemf_ai": "pemf_ai",
         "VERSION": ".",
         "frontend_version.json": ".",
     }
@@ -96,7 +98,7 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
     }
     # Bugünkü depoda izlenen zorunlu girdilerin hepsi VAR (yoksa spec derlemeyi durdurur)
     assert ps.zorunlu_eksikler(KOK) == []
-    assert ps.MODEL_DUZENI_ONEKI == "ai_hub" and ps.KORUMALI_KAYNAK == "ai_hub"
+    assert ps.MODEL_DUZENI_ONEKI == "ai_hub" and ps.KORUMALI_KAYNAK == "backend/ai/src/pemf_ai"
 
 
 def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
@@ -110,7 +112,7 @@ def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
         "backend/server/bin/nssm",
         "web_static",
         "templates",
-        "ai_hub",
+        "backend/ai/src/pemf_ai",
         "frontend_version.json",
         "assets/brand/icons/pemf_heart_emf_icon.ico",
     } <= set(eksik)
@@ -118,7 +120,7 @@ def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
     assert ps.uretilen_eksikler(tmp_path) == ["frontend/ui/dist", "frontend/dema-simulator/dist"]
     assert ps.kaynak(tmp_path, "bin/nssm") == os.path.join(str(tmp_path), "bin", "nssm")
     assert ps.hedef("frontend/dist") == os.path.join("frontend", "dist") and ps.hedef(".") == "."
-    assert ps.korumali_hedef(tmp_path) == tmp_path / "_internal" / "ai_hub"
+    assert ps.korumali_hedef(tmp_path) == tmp_path / "_internal" / "pemf_ai"
 
 
 def test_sozlesme_depo_koku_ISARETSIZ_dizinde_HATA(tmp_path):
@@ -127,12 +129,12 @@ def test_sozlesme_depo_koku_ISARETSIZ_dizinde_HATA(tmp_path):
 
 
 def test_sozlesme_komut_satiri(tmp_path, capsys):
-    assert ps.main(["korumali-paket"]) == 0 and capsys.readouterr().out.strip() == "ai_hub"
+    assert ps.main(["korumali-paket"]) == 0 and capsys.readouterr().out.strip() == "pemf_ai"
     assert ps.main([]) == 2 and "kullanım" in capsys.readouterr().out
     assert ps.main(["koruma-denetle", str(tmp_path)]) == 1 and "hedefi YOK" in capsys.readouterr().out
-    (tmp_path / "_internal" / "ai_hub" / "alt").mkdir(parents=True)
-    (tmp_path / "_internal" / "ai_hub" / "alt" / "m.cp310-win_amd64.pyd").write_bytes(b"PYD")
-    (tmp_path / "_internal" / "ai_hub" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "_internal" / "pemf_ai" / "alt").mkdir(parents=True)
+    (tmp_path / "_internal" / "pemf_ai" / "alt" / "m.cp310-win_amd64.pyd").write_bytes(b"PYD")
+    (tmp_path / "_internal" / "pemf_ai" / "__init__.py").write_text("", encoding="utf-8")
     assert ps.main(["koruma-denetle", str(tmp_path)]) == 0 and "koruma tamam" in capsys.readouterr().out
 
 
@@ -145,20 +147,20 @@ def _spec_agaci() -> ast.Module:
 
 
 def test_KRITIK_spec_hedefi_KAYNAK_YOLUNDAN_turetmez():
-    """`os.path.relpath(root, project_path)` hedefi C taşımasında sessizce kaydırırdı (config, ai_hub)."""
+    """`os.path.relpath(root, project_path)` hedefi C taşımasında sessizce kaydırırdı (config, pemf_ai)."""
     for d in ast.walk(_spec_agaci()):
         if isinstance(d, ast.Call) and ast.unparse(d.func) == "os.path.relpath":
             assert ast.unparse(d.args[1]) != "project_path", f"hedef kaynak yolundan türetiliyor: {ast.unparse(d)}"
 
 
 def test_KRITIK_spec_KORUMALI_PAKET_literali_YOK():
-    """Ad 7 yerde literaldi — spec'te kod olarak `'ai_hub'` dizesi kalmamalı (yorumlar serbest; model DÜZENİ öneki sabitten)."""
+    """Ad 7 yerde literaldi — spec'te kod olarak `'pemf_ai'` dizesi kalmamalı (yorumlar serbest; model DÜZENİ öneki sabitten)."""
     literaller = [
         d.lineno
         for d in ast.walk(_spec_agaci())
-        if isinstance(d, ast.Constant) and isinstance(d.value, str) and d.value == "ai_hub"
+        if isinstance(d, ast.Constant) and isinstance(d.value, str) and d.value in ("pemf_ai", "ai_hub")
     ]
-    assert not literaller, f"spec'te literal 'ai_hub' satır {literaller}"
+    assert not literaller, f"spec'te korumalı paket adı literal: satır {literaller}"
 
 
 @pytest.mark.parametrize(
@@ -173,7 +175,9 @@ def test_KRITIK_spec_KORUMALI_PAKET_literali_YOK():
 def test_KRITIK_koruma_zinciri_KORUMALI_PAKET_literali_YOK(dosya):
     agac = ast.parse((KOK / dosya).read_text(encoding="utf-8"))
     literaller = [
-        d.lineno for d in ast.walk(agac) if isinstance(d, ast.Constant) and d.value in ("ai_hub", "_internal/ai_hub")
+        d.lineno
+        for d in ast.walk(agac)
+        if isinstance(d, ast.Constant) and d.value in ("pemf_ai", "ai_hub", "_internal/pemf_ai")
     ]
     assert not literaller, (
         f"{dosya}: korumalı paket adı literal (satır {literaller}) — paket_sozlesmesi.KORUMALI_PAKET okunmalı"
@@ -184,13 +188,13 @@ def test_KRITIK_koruma_zinciri_KORUMALI_PAKET_literali_YOK(dosya):
 def test_KRITIK_make_base_zip_korumasiz_kapisi_SABITTEN():
     src = (KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
     assert "from paket_sozlesmesi import KORUMALI_PAKET, KORUMALI_UZANTILAR" in src
-    assert "'/_internal/ai_hub/' in" not in src and "f'/_internal/{KORUMALI_PAKET}/' in" in src
+    assert "'/_internal/pemf_ai/' in" not in src and "f'/_internal/{KORUMALI_PAKET}/' in" in src
     assert "'korumali paket BOS DEGIL (.pyd / .pyenc > 0)'" in src
 
 
 def test_KRITIK_build_betigi_KORUMALI_PAKET_literali_YOK():
     ps1 = (KOK / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
-    assert "_internal\\ai_hub" not in ps1, "build_backend_exe.ps1 korumalı paket yolunu literal yazıyor"
+    assert "_internal\\pemf_ai" not in ps1, "build_backend_exe.ps1 korumalı paket yolunu literal yazıyor"
     assert "paket_sozlesmesi.py\" korumali-paket" in ps1 and "--paket $kp" in ps1
 
 
@@ -199,8 +203,8 @@ def test_KRITIK_calisma_ani_model_manifesti_TABLODAKI_yerde(monkeypatch, tmp_pat
     from pemf_backend.ai import model_downloader as md
 
     assert py.MODEL_MANIFESTI.rsplit("/", 1)[1] == md._MANIFEST_ADI
-    (tmp_path / "ai_hub").mkdir()
-    (tmp_path / "ai_hub" / md._MANIFEST_ADI).write_text(
+    (tmp_path / "pemf_ai").mkdir()
+    (tmp_path / "pemf_ai" / md._MANIFEST_ADI).write_text(
         '{"dosyalar": {"ai_hub/x/m.onnx": {"sha256": "' + "a" * 64 + '"}}}', encoding="utf-8"
     )
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
@@ -266,13 +270,13 @@ def test_sozlesme_DOGRUDAN_kosu(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["paket_sozlesmesi.py", "korumali-paket"])
     with pytest.raises(SystemExit) as cikis:
         runpy.run_path(str(KOK / "tools" / "build" / "paket_sozlesmesi.py"), run_name="__main__")
-    assert cikis.value.code == 0 and capsys.readouterr().out.strip() == "ai_hub"
+    assert cikis.value.code == 0 and capsys.readouterr().out.strip() == "pemf_ai"
 
 
 def test_KRITIK_koruma_denetle_BOS_hedefi_KIRMIZI_sayar(tmp_path, capsys):
     """Dizin VAR ama içinde korumalı modül yok (yalnız `__init__.py`): eskiden "düz .py yok" = yeşildi."""
-    (tmp_path / "_internal" / "ai_hub").mkdir(parents=True)
-    (tmp_path / "_internal" / "ai_hub" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "_internal" / "pemf_ai").mkdir(parents=True)
+    (tmp_path / "_internal" / "pemf_ai" / "__init__.py").write_text("", encoding="utf-8")
     sorun = ps.koruma_denetle(tmp_path)
     assert len(sorun) == 1 and "hedefi BOŞ" in sorun[0], sorun
     assert ps.main(["koruma-denetle", str(tmp_path)]) == 1 and "BOŞ" in capsys.readouterr().out

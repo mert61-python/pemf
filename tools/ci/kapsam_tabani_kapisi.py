@@ -4,9 +4,9 @@
 
 Taban `tests/kapsam_tabani.json`'da (makinece okunur; insan okur tablo `DENETIM\\KAPSAM-TABANI.md`). Bu betik pytest-cov'un bıraktığı
 birleşik `.coverage` verisinden iki Python paketini ölçer:
-  sunucu — `pyproject.toml [tool.coverage]` raporu AYNEN (ai_hub `report.omit` ile toplam DIŞINDA)
-  ai_hub — Y326: ürün yolu ÖLÇÜLÜR (`run.source`'ta), kendi tabanı var; dışarıdakiler `run.omit`te gerekçeli (JSON `ai_hub.disarida`)
-ve fark kapsamı kapısının (`tools/ci/fark_kapsami.py --covjson`) okuyacağı birleşik JSON raporunu (sunucu + ai_hub; yollar depo
+  sunucu — `pyproject.toml [tool.coverage]` raporu AYNEN (pemf_ai `report.omit` ile toplam DIŞINDA)
+  pemf_ai — Y326: ürün yolu ÖLÇÜLÜR (`run.source`'ta), kendi tabanı var; dışarıdakiler `run.omit`te gerekçeli (JSON `pemf_ai.disarida`)
+ve fark kapsamı kapısının (`tools/ci/fark_kapsami.py --covjson`) okuyacağı birleşik JSON raporunu (sunucu + pemf_ai; yollar depo
 köküne göre TEK anlamlı — Cobertura XML paket köküne göre yazar, `__init__.py` adları çakışır) yazar.
 
 Y439 (sahip 05-12: "Değişende %100, toplamda tolerans"): pytest adımı kapsam yüzünden DÜŞMEZ (CI'da `--cov-fail-under=0`); paket
@@ -33,9 +33,11 @@ from typing import NamedTuple
 
 KOK = Path(__file__).resolve().parents[2]
 TABAN = KOK / "tests" / "kapsam_tabani.json"
-AI_HUB_DESENI = "*/ai_hub/*"
+AI_DESENI = "*/pemf_ai/*"
+#: C9: `pemf_ai.oneri` (eski `ai` paketi) SUNUCU toplamında ölçülür (%100 taban) — AI tabanına karışırsa sunucu tabanı sessizce daralırdı.
+AI_DISI = "*/pemf_ai/oneri/*"
 TOLERANS_ANAHTARI = "python_tolerans"
-#: İş özetinde paket başına en çok bu kadar kapsanmayan satır listelenir (ai_hub binlerce açık satır taşır — tamamı kapsam eserinde).
+#: İş özetinde paket başına en çok bu kadar kapsanmayan satır listelenir (pemf_ai binlerce açık satır taşır — tamamı kapsam eserinde).
 OZET_LISTE_EN_COK = 60
 
 
@@ -68,18 +70,18 @@ def _rapor(cov, cikti: Path, **secenek) -> Olcum:
 
 
 def olc(veri: Path, birlesik: Path | None, ayar: Path = KOK / "pyproject.toml") -> dict[str, Olcum]:
-    """`.coverage` → {"sunucu": Olcum, "ai_hub": Olcum}; `birlesik` verilirse sunucu + ai_hub birleşik JSON raporunu yazar."""
+    """`.coverage` → {"sunucu": Olcum, "pemf_ai": Olcum}; `birlesik` verilirse sunucu + pemf_ai birleşik JSON raporunu yazar."""
     import coverage
 
     cov = coverage.Coverage(data_file=str(veri), config_file=str(ayar))
     cov.load()
     with tempfile.TemporaryDirectory() as g:
         sunucu = _rapor(cov, Path(g) / "s.json")
-        # omit verilince yapılandırmanın report.omit'i (ai_hub) YERİNE geçer → yalnız ai_hub raporlanır
-        ai_hub = _rapor(cov, Path(g) / "a.json", include=[AI_HUB_DESENI], omit=["*/__pycache__/*"])
+        # omit verilince yapılandırmanın report.omit'i (pemf_ai) YERİNE geçer → yalnız pemf_ai raporlanır
+        pemf_ai = _rapor(cov, Path(g) / "a.json", include=[AI_DESENI], omit=["*/__pycache__/*", AI_DISI])
     if birlesik is not None:
         cov.json_report(outfile=str(birlesik), omit=["*/__pycache__/*", "tests/*"])
-    return {"sunucu": sunucu, "ai_hub": ai_hub}
+    return {"sunucu": sunucu, "pemf_ai": pemf_ai}
 
 
 def izin_verilen(toplam: int, taban_yuzde: float) -> int:

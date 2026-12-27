@@ -2,22 +2,22 @@
 # Author: mertaygn, cglrgrkn
 """KOD KORUMASI GERÇEKTEN ETKİN Mİ — denetim 2026-08-28 #07.
 
-ÖLÇÜLEN ARIZA. `collect_submodules('ai_hub')` ai_hub'ın tüm modüllerini `a.pure`'a, oradan da
+ÖLÇÜLEN ARIZA. `collect_submodules('pemf_ai')` pemf_ai'nin tüm modüllerini `a.pure`'a, oradan da
 PYZ arşivine BYTECODE olarak gömüyordu. `compile_pyd.py` ise yalnız DİSKTEKİ `.py`'leri `.pyd`'ye
 çevirip siliyordu. PyInstaller 6'da `PyiFrozenFinder` aynı dizin için ÖNCE PYZ'ye bakar → PYZ
 diski her zaman yener. Sevk edilen 1.9.31 EXE'sinde ölçülen:
 
-    * PYZ arşivinde 87 ai_hub girişi (65 modül + 18 paket + 4 namespace paketi),
-    * `ai_hub.cat_disease.inference_cat_disease` PYZ'den çözülüp docstring'i ve fonksiyon
+    * PYZ arşivinde 87 pemf_ai girişi (65 modül + 18 paket + 4 namespace paketi),
+    * `pemf_ai.cat_disease.inference_cat_disease` PYZ'den çözülüp docstring'i ve fonksiyon
       adları (`CatDiseasePredictor`, `xai_top_features`, ...) okundu,
-    * çalışan süreçte yüklü ai_hub `.pyd` sayısı **1/65** — ve o tek modül tam olarak
+    * çalışan süreçte yüklü pemf_ai `.pyd` sayısı **1/65** — ve o tek modül tam olarak
       `cat_segmentation`, yani PYZ'de ikizi OLMAYAN tek modül (doğal deney).
 
 Dört koruma kapısı da YEŞİL yanıyordu, çünkü dördü de yalnız "DİSKTE düz .py kaldı mı" diye
 soruyordu — PYZ'ye bakan yoktu.
 
 İKİNCİ, DAHA SİNSİ KUSUR (aynı turda bulundu): spec'teki torch kaynak-eleme filtresi yol-çıpasız
-olduğu için `ai_hub/xai_tabular/ig_torch.py`yi de yiyordu (adında "torch" geçiyor). O modül sevk
+olduğu için `backend/ai/src/pemf_ai/xai_tabular/ig_torch.py`yi de yiyordu (adında "torch" geçiyor). O modül sevk
 ağacına HİÇ girmiyor, yalnız PYZ'de yaşıyordu ve `inference_human_kidney_rna.py:219` onu canlı
 XAI yolunda lazy import ediyor. Yani PYZ temizliği tek başına yapılsaydı, RNA gen-katkısı
 açıklaması SAHADA SESSİZCE ÖLECEKTİ — düzeltmenin kendisi yeni bir sessiz ölüm üretecekti.
@@ -47,7 +47,7 @@ def _agac(spec: Path) -> ast.Module:
     return ast.parse(spec.read_text(encoding="utf-8"))
 
 
-# ── 1) ai_hub PYZ'den ÇIKARILIYOR ────────────────────────────────────────────
+# ── 1) pemf_ai PYZ'den ÇIKARILIYOR ────────────────────────────────────────────
 
 
 def _pure_temizligi(agac: ast.Module) -> ast.Assign | None:
@@ -68,19 +68,21 @@ def _pure_temizligi(agac: ast.Module) -> ast.Assign | None:
 
 @pytest.mark.parametrize("ad", sorted(_SPECLER))
 def test_KRITIK_ai_hub_PYZden_cikariliyor(ad):
-    """Korumanın çekirdeği: ai_hub `a.pure`'dan çıkarılmalı, yoksa .pyd'ler hiç yüklenmez."""
+    """Korumanın çekirdeği: pemf_ai `a.pure`'dan çıkarılmalı, yoksa .pyd'ler hiç yüklenmez."""
     spec = _SPECLER[ad]
     d = _pure_temizligi(_agac(spec))
     assert d is not None, (
-        f"{spec.name}: `a.pure[:] = [...]` temizliği YOK → ai_hub PYZ'ye gömülür ve import "
+        f"{spec.name}: `a.pure[:] = [...]` temizliği YOK → pemf_ai PYZ'ye gömülür ve import "
         f"diskteki .pyd'yi ATLAR (ölçüldü: 64/65 .pyd hiç yüklenmiyordu)"
     )
-    # C0: süzgeç adı TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`) okur — literal ya da sabit; ikisinden biri ŞART ve sabit = ai_hub.
+    # C0: süzgeç adı TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`) okur — literal ya da sabit; ikisinden biri ŞART ve sabit = pemf_ai.
     from tools.build import paket_sozlesmesi as _ps
 
     govde = ast.unparse(d.value)
-    assert "_ps.KORUMALI_PAKET" in govde or "'ai_hub'" in govde, f"{spec.name}: temizlik ai_hub'ı hedeflemiyor: {govde}"
-    assert _ps.KORUMALI_PAKET == "ai_hub", _ps.KORUMALI_PAKET
+    assert "_ps.KORUMALI_PAKET" in govde or "'pemf_ai'" in govde, (
+        f"{spec.name}: temizlik pemf_ai'yi hedeflemiyor: {govde}"
+    )
+    assert _ps.KORUMALI_PAKET == "pemf_ai", _ps.KORUMALI_PAKET
 
 
 @pytest.mark.parametrize("ad", sorted(_SPECLER))
@@ -98,7 +100,7 @@ def test_KRITIK_pure_temizligi_PYZden_ONCE(ad):
     assert pyz is not None, f"{spec.name}: PYZ(...) çağrısı bulunamadı"
     assert temizlik.lineno < pyz.lineno, (
         f"{spec.name}: a.pure temizliği ({temizlik.lineno}) PYZ çağrısından ({pyz.lineno}) SONRA — "
-        f"etkisiz, ai_hub yine arşive girer"
+        f"etkisiz, pemf_ai yine arşive girer"
     )
 
 
@@ -120,7 +122,7 @@ def test_pure_temizligi_YERINDE_atama_kullaniyor(ad):
 
 @pytest.mark.parametrize("ad", sorted(_SPECLER))
 def test_KRITIK_torch_filtresi_YOL_CIPALI(ad):
-    """`'torch' in yol` deseni `ai_hub/xai_tabular/ig_torch.py`yi de yiyordu."""
+    """`'torch' in yol` deseni `backend/ai/src/pemf_ai/xai_tabular/ig_torch.py`yi de yiyordu."""
     spec = _SPECLER[ad]
     agac = _agac(spec)
     fn = next(
@@ -135,10 +137,10 @@ def test_KRITIK_torch_filtresi_YOL_CIPALI(ad):
     f = ns["_torch_kaynagi_mi"]
     assert f("torch/nn/modules/linear.py") is True, "torch paket kökü elenmiyor"
     assert f("torchvision/models/resnet.py") is True, "torchvision paket kökü elenmiyor"
-    assert f("ai_hub/xai_tabular/ig_torch.py") is False, (
+    assert f("backend/ai/src/pemf_ai/xai_tabular/ig_torch.py") is False, (
         "ig_torch.py HÂLÂ eleniyor → modül sevk ağacına girmez, RNA XAI'si sessizce ölür"
     )
-    assert f("ai_hub\\xai_tabular\\ig_torch.py") is False, "ters-bölülü yol için de geçerli olmalı"
+    assert f("backend/ai/src/pemf_ai\\xai_tabular\\ig_torch.py") is False, "ters-bölülü yol için de geçerli olmalı"
     assert f("torch/version.txt") is False, ".py olmayan dosya elenmemeli"
 
 

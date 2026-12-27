@@ -67,7 +67,7 @@ def test_KRITIK_secili_kamera_KALIBRASYON_kamerasi_degilse_409(env):
 
 
 def test_KRITIK_BOZUK_kalibrasyon_409(env):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     _kalibre(env)
     (sd.klasor(env["kok"]) / sd.DOSYA_ADI).write_text("{bozuk", encoding="utf-8")
@@ -103,7 +103,7 @@ def test_KRITIK_baslatma_KALIBRASYON_YOKSA_409_ve_onay_TUKETILMEZ(env, monkeypat
 
 
 def test_KRITIK_SURUS_ANINDA_kalibrasyon_denetlenir_kedi_TABI_DEGIL(env):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     air = env["air"]
     hedef = env["hedef"]
@@ -138,7 +138,7 @@ def test_KRITIK_ACIL_DURDUR_kalibrasyon_kapisina_BAGLI_DEGIL():
 
 
 def test_KRITIK_kare_KUYULAR_otomatik_hesapla_kaydet_IKI_konum_ve_DENETIM_izi(env):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     c = env["client"]
     assert c.get("/api/ai/pro/kalibrasyon").json()["gecerli"] is False
@@ -343,9 +343,8 @@ def test_KRITIK_analiz_yanitinda_FIZIKSEL_neden_ISTEK_dilinde(dil):
 
 
 def test_kapi_metni_HER_fiziksel_kod_icin_katalogda():
+    from pemf_ai.cv_ortak import pemf_kapisi
     from pemf_backend.ai import ai_pro_hedef
-
-    from ai_hub.cv_ortak import pemf_kapisi
 
     for kod in pemf_kapisi.FIZIKSEL:
         m = ai_pro_hedef.kapi_metni(kod)
@@ -369,9 +368,8 @@ class _SahteEM:
 def test_KRITIK_PetriSaglayici_GERCEK_hat_kamera_OYNAYINCA_lokalize_YOK_ipucu_NEDEN(
     env, monkeypatch, tmp_path, kamera, gecer
 ):
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
     from pemf_backend.ai import ai_pro_hedef
-
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     _kalibre(env)
     yol = tmp_path / "yolo_yok.onnx"

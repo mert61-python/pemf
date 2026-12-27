@@ -220,17 +220,17 @@ def test_KRITIK_website_KALDIRILMASI_KAYITLI_karar_ve_SSD_manifesti():
 def test_KRITIK_ai_paketi_URETIM_yolunda():
     """⚠️ ONBIRINCI DENETIM HATASI — ve sinifi tanidik: OLCMEDEN yazilmis iddia.
 
-    `docs/ARIZA-LISTESI.md` C3 satiri `ai/config.py` icin soyle diyordu:
+    `docs/ARIZA-LISTESI.md` C3 satiri `backend/ai/src/pemf_ai/oneri/config.py` icin soyle diyordu:
 
-        "ai/config.py (349 satir) uretimde SIFIR import — tek tuketicisi donmus arsiv"
+        "backend/ai/src/pemf_ai/oneri/config.py (349 satir) uretimde SIFIR import — tek tuketicisi donmus arsiv"
 
     2026-09-19'da olculdu, UC yeri de yanlis:
 
       1. Dosya 349 degil **376** satir (iddia yazildiginda bile bayatti).
-      2. `ai/hybrid_recommender.py` URETIM kodundan cagriliyor:
+      2. `backend/ai/src/pemf_ai/oneri/hybrid_recommender.py` URETIM kodundan cagriliyor:
              backend/server/src/pemf_backend/api/api_server.py (2026-09-19'da :2451 — satır kayar, sembolle arayın)
-             `from ai.hybrid_recommender import get_literature_recommendation`
-      3. `config.py` de YUKLENIYOR: `ai/__init__.py:23` -> `from . import config`.
+             `from pemf_ai.oneri.hybrid_recommender import get_literature_recommendation`
+      3. `config.py` de YUKLENIYOR: `backend/ai/src/pemf_ai/oneri/__init__.py:23` -> `from . import config`.
          Yani "sifir import" degil; dogru ifade "sembolleri uretimde KULLANILMIYOR".
 
     ⚠️ NEDEN GOZDEN KACTI — ve bu kapinin asil degeri burada:
@@ -243,14 +243,16 @@ def test_KRITIK_ai_paketi_URETIM_yolunda():
     bir gun kosullu hale gelirse koruma SESSIZCE kaybolur. Bu kapi korumayi BILINCLI yapar.
     """
     kod = _kod(_API)
-    assert "from ai.hybrid_recommender import get_literature_recommendation" in kod, (
-        "api_server artik `ai.hybrid_recommender`i cagirmiyor -> `ai/` paketi uretim "
+    assert "from pemf_ai.oneri.hybrid_recommender import get_literature_recommendation" in kod, (
+        "api_server artik `pemf_ai.oneri.hybrid_recommender`i cagirmiyor -> `ai/` paketi uretim "
         "yolundan cikmis olabilir; bu kapi bilincli olarak guncellenmeli"
     )
-    assert (KOK / "ai" / "hybrid_recommender.py").exists(), "ai/hybrid_recommender.py YOK"
-    init = (KOK / "ai" / "__init__.py").read_text(encoding="utf-8")
+    assert (KOK / "backend/ai/src/pemf_ai/oneri" / "hybrid_recommender.py").exists(), (
+        "backend/ai/src/pemf_ai/oneri/hybrid_recommender.py YOK"
+    )
+    init = (KOK / "backend/ai/src/pemf_ai/oneri" / "__init__.py").read_text(encoding="utf-8")
     assert "from . import config" in init, (
-        "ai/__init__.py artik config'i yuklemiyor -> `ai/config.py` gercekten kopmus olabilir; "
+        "backend/ai/src/pemf_ai/oneri/__init__.py artik config'i yuklemiyor -> `backend/ai/src/pemf_ai/oneri/config.py` gercekten kopmus olabilir; "
         "silinecekse ONCE bu satir kaldirilir, sonra kapi guncellenir"
     )
 
@@ -258,8 +260,10 @@ def test_KRITIK_ai_paketi_URETIM_yolunda():
 def test_KRITIK_ai_paketi_SPECTE_paketleniyor():
     """Donmus EXE'de de bulunmali — yoksa `/auto_preset` yalniz sevk edilen surumde coker."""
     spec = _kod(_SPEC)
-    assert "'ai'" in spec or '"ai"' in spec, (
-        "spec artik `ai` paketini toplamiyor -> sevk edilen EXE'de auto_preset ucu "
+    # C9: `ai` korumalı pakete taşındı (`pemf_ai.oneri`) → toplama korumalı paketin tamamı (`_ps.KORUMALI_PAKET`)
+    demet = re.search(r"_BIRINCI_TARAF_PAKETLER = \(([^)]*)\)", spec)
+    assert demet and "_ps.KORUMALI_PAKET" in demet.group(1), (
+        "spec artik `pemf_ai` paketini toplamiyor -> sevk edilen EXE'de auto_preset ucu "
         "ImportError verir; gelistirme makinesinde SORUNSUZ gorunur"
     )
 
@@ -271,7 +275,7 @@ def test_KARSIT_KANIT_modul_basi_taramasi_bu_importu_KACIRIR():
     dusup gecer — o zaman siradan bir tarama da gorur ve kapinin aciliyeti duser.
     """
     ham = _API.read_text(encoding="utf-8")
-    satirlar = [s for s in ham.splitlines() if "from ai.hybrid_recommender import" in s]
+    satirlar = [s for s in ham.splitlines() if "from pemf_ai.oneri.hybrid_recommender import" in s]
     assert satirlar, "import hic bulunamadi -> yukaridaki kapi zaten kirmizi olmali"
     girintili = [s for s in satirlar if s[:1] in (" ", "\t")]
     if not girintili:
@@ -285,15 +289,16 @@ def test_KARSIT_KANIT_modul_basi_taramasi_bu_importu_KACIRIR():
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # D6.38 (B-11.9 · B-11.16) — DEPO-DENETIMI'nin "ölü dizinleri kaldır" tavsiyesi ve "research-2.zip yetim" hükmü CANLI metinde kalmaz;
 # iki büyük `.pt`'nin `model_parts.research` (research-2.zip) ile indiği README / TEMIZ-MAKINE / scratch planında yazar.
-# ÖLÇÜLEN (HEAD ebf1c3fe): DEPO-DENETIMI §5 madde 11 "Ölü dizinleri kaldır: `ai/config.py` (arşive taşı), `website/`, `web_static/` …
+# ÖLÇÜLEN (HEAD ebf1c3fe): DEPO-DENETIMI §5 madde 11 "Ölü dizinleri kaldır: `backend/ai/src/pemf_ai/oneri/config.py` (arşive taşı), `website/`, `web_static/` …
 # `pemf_gui/` → `config/` olarak yeniden adlandır" ve §0 "research-2.zip … **Yetim** — manifestte hiç geçmiyor" — bu dosyanın kendi
-# kapıları dördünü de CANLI ölçer (web_static spec'te, website kararlı, ai/config yüklenir, `pemf_backend.config` backend_service'te);
+# kapıları dördünü de CANLI ölçer (web_static spec'te, website kararlı, backend/ai/src/pemf_ai/oneri/config yüklenir, `pemf_backend.config` backend_service'te);
 # `assets/release/manifest.json` `model_parts.research[0].url` → `…/research-2.zip`.
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 _DEPO = KOK / "docs" / "DEPO-DENETIMI-2026-09-15.md"
 _MANIFEST = KOK / "assets" / "release" / "manifest.json"
 #: Canlılığı bu dosyada / backend_service'te ölçülen adlar.
+#: `ai/config.py` denetim belgesindeki (tarihli, değişmez) addır; bugünkü yeri `backend/ai/src/pemf_ai/oneri/config.py`.
 _CANLI_ADLAR = ("ai/config.py", "website/", "web_static/", "pemf_gui/")
 _KALDIR_FIILI = re.compile(r"(kaldır|silin(ir|meli|ecek)|arşive taşı|yeniden adlandır)", re.I)
 _YETIM = re.compile(r"(yetim|manifestte\s+(hiç\s+)?geçmiyor)", re.I)

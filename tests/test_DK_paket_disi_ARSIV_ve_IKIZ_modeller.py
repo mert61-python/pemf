@@ -31,7 +31,7 @@ IZINLI = (
     "tools/build/make_model_zip.py",
     "launcher/core/src/install.rs",
     "launcher/app/ui/index.html",
-    "ai_hub/__init__.py",
+    "backend/ai/src/pemf_ai/__init__.py",
     "assets/models/ai_models_sha256.json",
     "tools/ci/ci_modelleri_listesi.json",
     "CHANGELOG.md",

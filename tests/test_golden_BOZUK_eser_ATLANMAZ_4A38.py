@@ -17,14 +17,15 @@ import pytest
 from golden import eser as E
 from golden import yukleyici as Y
 
-D = "ai_hub/inference_human_kidney_disease"
+D = "ai_hub/inference_human_kidney_disease"  # model kökündeki ad
+MODUL = "backend/ai/src/pemf_ai/inference_human_kidney_disease"  # depodaki modül
 
 
 def _kok(tmp_path, onnx_bayt: bytes):
     kok = tmp_path / "ai_models"
     hedef = kok / D
     hedef.mkdir(parents=True)
-    en_iyi = (E.KOK / D / "best_model.txt").read_text(encoding="utf-8").strip()
+    en_iyi = (E.KOK / MODUL / "best_model.txt").read_text(encoding="utf-8").strip()
     (hedef / f"{en_iyi}.onnx").write_bytes(onnx_bayt)
     shutil.copy2(E.KOK / "assets" / "models" / "ai_models" / D / "preprocessor.pkl", hedef / "preprocessor.pkl")
     return kok
@@ -35,10 +36,10 @@ def _temiz_klon(monkeypatch, tmp_path):
     preprocessor durur; ürün önce oraya baktığı (`yan_dosya_coz`) ve `eser_var_mi` depo kökünü sorduğu için sahte kökteki bozuk eser
     hiç yüklenmiyordu — üç kol 'gecti' ile kırmızıydı (ölçüldü 2026-11-03)."""
     temiz = tmp_path / "temiz_klon"
-    (temiz / D).mkdir(parents=True)
-    shutil.copy2(E.KOK / D / "best_model.txt", temiz / D / "best_model.txt")
+    (temiz / MODUL).mkdir(parents=True)
+    shutil.copy2(E.KOK / MODUL / "best_model.txt", temiz / MODUL / "best_model.txt")
     monkeypatch.setattr(E, "KOK", temiz)
-    monkeypatch.setattr(Y.ckd_modulu(), "THIS_DIR", temiz / D)
+    monkeypatch.setattr(Y.ckd_modulu(), "THIS_DIR", temiz / MODUL)
 
 
 def _sonuc(monkeypatch, kok):

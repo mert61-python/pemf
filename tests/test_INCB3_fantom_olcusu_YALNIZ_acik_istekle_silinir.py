@@ -17,9 +17,8 @@ UC = "/api/ai/pro/kalibrasyon/fantom"
 
 
 def _fantom_dosyada():
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
     from pemf_backend.cabin import kabin_kalibrasyonu as kk
-
-    from ai_hub.cv_ortak import sabit_duzlem as sd
 
     kal, hata = sd.yukle(kk._veri_koku())
     assert hata is None, hata

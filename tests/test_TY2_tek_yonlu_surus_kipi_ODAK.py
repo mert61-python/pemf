@@ -48,14 +48,14 @@ def Kt(K):
 
 @pytest.fixture(scope="module")
 def A(K):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     return AlanModeli(K)
 
 
 @pytest.fixture(scope="module")
 def At(Kt):
-    from ai_hub.odak.alan import TEK_YONLU, AlanModeli
+    from pemf_ai.odak.alan import TEK_YONLU, AlanModeli
 
     return AlanModeli(Kt, bipolar=TEK_YONLU)
 
@@ -73,7 +73,7 @@ class _Model:
     ozellik_ad = ["doz_mT"]
 
     def __init__(self, A, P, kip_maskesi=None, kimlik=None):
-        from ai_hub.odak.alan import ISARETLER
+        from pemf_ai.odak.alan import ISARETLER
 
         self.A, self.MT = A, A.alan(np.asarray(P, float).reshape(-1, 3))
         B = [A.td_tepe(self.MT, 0.5 * s).min() for s in ISARETLER]
@@ -101,7 +101,7 @@ class _Model:
 def test_KRITIK_TY2_CIFT_YONLU_BIREBIR_kimlik_ve_dalga(K, Kt, A):
     """Çift yönlü (varsayılan) kip: `bipolar=None` ve `bipolar=BIPOLAR` aynı; tek yönlü alan EKLENMİŞ kalibrasyonun çift yönlü kimliği ve
     dalgası tek yönlü alansız olanla BİREBİR aynı (çift yönlü modeller `modelEski`ye düşmez)."""
-    from ai_hub.odak.alan import BIPOLAR, CIFT_YONLU_MASKE, AlanModeli, kalibrasyon_kimligi, kip_maskesi
+    from pemf_ai.odak.alan import BIPOLAR, CIFT_YONLU_MASKE, AlanModeli, kalibrasyon_kimligi, kip_maskesi
 
     B2 = AlanModeli(Kt, bipolar=BIPOLAR)
     assert (
@@ -140,7 +140,7 @@ def test_KRITIK_TY2_CIFT_YONLU_BIREBIR_kimlik_ve_dalga(K, Kt, A):
     ],
 )
 def test_KRITIK_TY2_tek_yonlu_egri_FAIL_CLOSED_cift_yonlu_ETKILENMEZ(Kt, bozma, kod):
-    from ai_hub.odak.alan import TEK_YONLU, AlanModeli, KalibrasyonHatasi
+    from pemf_ai.odak.alan import TEK_YONLU, AlanModeli, KalibrasyonHatasi
 
     Kb = copy.deepcopy(Kt)
     yeni = bozma(copy.deepcopy(Kt["duty_egrisi_olcum_tek"]))
@@ -155,7 +155,7 @@ def test_KRITIK_TY2_tek_yonlu_egri_FAIL_CLOSED_cift_yonlu_ETKILENMEZ(Kt, bozma, 
 
 
 def test_KRITIK_TY2_bobin_6_7_CIFT_YONLU_yapilamaz(K):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     with pytest.raises(ValueError):
         AlanModeli(K, tablo={}, bipolar=(True,) * 7)
@@ -166,7 +166,7 @@ def test_KRITIK_TY2_bobin_6_7_CIFT_YONLU_yapilamaz(K):
 def test_KRITIK_TY2_tek_yonlu_GENLIK_olculen_oran_BICIM_ve_TERS_yarim_periyot(A, At, Kt):
     """Bobin 1–5: a(0,5) = ölçülen tek / çift (TY0 ×1,09–1,18); 6–7 çift yönlü kiple aynı; biçim tek yönlü (sıfırın altına inmez, dip ölçülen
     ~%16–18); "−" = yarım periyot kayma (işaret çevirmesi DEĞİL); kimlik maske + tek eğriyle değişir."""
-    from ai_hub.odak.alan import CIFT_YONLU_MASKE, TEK_YONLU_MASKE, kalibrasyon_kimligi
+    from pemf_ai.odak.alan import CIFT_YONLU_MASKE, TEK_YONLU_MASKE, kalibrasyon_kimligi
 
     tek = Kt["duty_egrisi_olcum_tek"]
     beklenen = [tek["tepe_akim_A"][c][-1] / Kt["duty_egrisi_olcum"]["tepe_akim_A"][c][-1] for c in range(5)]
@@ -188,7 +188,7 @@ def test_KRITIK_TY2_tek_yonlu_GENLIK_olculen_oran_BICIM_ve_TERS_yarim_periyot(A,
 
 
 def test_KRITIK_TY2_FREKANS_tasimasi_RL_tek_ve_OLCULEN_duzeltme(Kt):
-    from ai_hub.odak.alan import TEK_YONLU, AlanModeli
+    from pemf_ai.odak.alan import TEK_YONLU, AlanModeli
 
     t76 = AlanModeli(Kt, tablo={}, f_hz=76.0, bipolar=TEK_YONLU)
     K0 = copy.deepcopy(Kt)
@@ -212,7 +212,7 @@ def test_KRITIK_TY2_FREKANS_tasimasi_RL_tek_ve_OLCULEN_duzeltme(Kt):
 
 def test_KRITIK_TY2_DOZ_TANIMI_tepe_VARSAYILAN_ac_TEK_SATIRLA(monkeypatch, A, At):
     """S-TY.1 [SAHİBE] cevapsız → tepe |B|; "ac" seçilirse tek yönlüde doz ölçüsü ve tavan DC'siz yarı-salınım olur, çift yönlü HİÇ değişmez."""
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     M = A.alan(np.array([HEDEF, [0.0, -150.0, 20.0]]))
     assert alan.DOZ_TANIMI_TEK == "tepe"
@@ -229,7 +229,7 @@ def test_KRITIK_TY2_DOZ_TANIMI_tepe_VARSAYILAN_ac_TEK_SATIRLA(monkeypatch, A, At
 
 # ── c: modeller ───────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_TY2_model_KOKU_ve_KIP_MASKESI_ust_veriden(tmp_path):
-    from ai_hub.odak import model
+    from pemf_ai.odak import model
 
     assert model.model_koku("FANTOM") == "model_FANTOM" and model.model_koku("FANTOM", 76.0) == "model_FANTOM_76Hz"
     assert model.model_koku("FANTOM", 100.0, tek=True) == "model_FANTOM_tek"
@@ -247,8 +247,8 @@ def test_KRITIK_TY2_model_KOKU_ve_KIP_MASKESI_ust_veriden(tmp_path):
 @pytest.mark.parametrize("f", [100.0, 76.0, 107.0, 147.0])
 def test_YAPISAL_TY2_URUN_TEK_YONLU_MODELLERI_kimlik_maske_ve_MODEL_KATMANINDA(Kt, f):
     """20 tek yönlü KNN (TY1): üst veri depoda, ONNX AI MODEL KATMANINDA (Y282); eğitim kalibrasyonu = örnek + tek yönlü eğri (ürün kimliği)."""
-    from ai_hub.odak.alan import TEK_YONLU, VERI_DIZINI, AlanModeli, model_katmani_yolu
-    from ai_hub.odak.model import model_al, model_koku
+    from pemf_ai.odak.alan import TEK_YONLU, VERI_DIZINI, AlanModeli, model_katmani_yolu
+    from pemf_ai.odak.model import model_al, model_koku
 
     kim = AlanModeli(Kt, tablo={}, f_hz=f, bipolar=TEK_YONLU).kimlik
     for kip in KIPLER:
@@ -265,7 +265,7 @@ def test_KRITIK_TY2_tek_yonlu_ONNX_MANIFESTTE_ve_MODEL_PAKETLERINDE():
     """Bütünlük (D3.48): her tek yönlü ONNX takipli manifestte (SHA-256) ve vet + research model paketlerinde (Y282)."""
     import importlib.util
 
-    from ai_hub.odak.model import model_koku
+    from pemf_ai.odak.model import model_koku
 
     with open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8") as fh:
         man = json.load(fh)["dosyalar"]
@@ -281,7 +281,7 @@ def test_KRITIK_TY2_tek_yonlu_ONNX_MANIFESTTE_ve_MODEL_PAKETLERINDE():
 
 # ── c / d: öneri ──────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_TY2_ONERI_tek_yonlu_PLAN_alanlari_ve_DUTY_tavani(At):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     m = _Model(At, [HEDEF], kip_maskesi=0x7F)
     tv = oneri.hedef_tavani("FANTOM", At, hedef_P=HEDEF)["tavan_mT"]
@@ -298,7 +298,7 @@ def test_KRITIK_TY2_ONERI_tek_yonlu_PLAN_alanlari_ve_DUTY_tavani(At):
 
 
 def test_KRITIK_TY2_ONERI_cift_yonlu_plan_DEGISMEZ_yalniz_kip_alanlari(A):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     p = oneri.oner("FANTOM", A, 0.4, model=_Model(A, [HEDEF]), hedef_P=HEDEF)
     assert p["engel"] is None and p["kip_maskesi"] == 0x60 and p["surus"] == "cift" and p["doz_tanimi"] == "tepe"
@@ -308,7 +308,7 @@ def test_KRITIK_TY2_ONERI_cift_yonlu_plan_DEGISMEZ_yalniz_kip_alanlari(A):
 def test_KRITIK_TY2_tek_yonlu_kipte_CIFT_YONLU_model_ile_PLAN_YAPILMAZ(A, At):
     """Fail-closed (TY2 d): modelin kipi (üst veri `kip_maskesi`; yoksa çift yönlü) sürüştekinden farklı → `modelKipUyumsuz`, duty 0 — doz
     kimliği tutsa bile; çift yönlü kipte tek yönlü model de aynı."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     for AA, m in (
         (At, _Model(At, [HEDEF])),
@@ -322,7 +322,7 @@ def test_KRITIK_TY2_tek_yonlu_kipte_CIFT_YONLU_model_ile_PLAN_YAPILMAZ(A, At):
 
 
 def test_KRITIK_TY2_model_al_TEK_YONLU_dosyasini_ister_CIFT_yonlu_cagri_ESKI_imza(monkeypatch, A, At):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     cagri = []
 
@@ -337,7 +337,7 @@ def test_KRITIK_TY2_model_al_TEK_YONLU_dosyasini_ister_CIFT_yonlu_cagri_ESKI_imz
 
 
 def test_KRITIK_TY2_ONERI_ac_doz_tanimiyla_beklenen_AC_ve_tavan_AC(monkeypatch, At):
-    from ai_hub.odak import alan, oneri
+    from pemf_ai.odak import alan, oneri
 
     monkeypatch.setattr(alan, "DOZ_TANIMI_TEK", "ac")
     m = _Model(At, [HEDEF], kip_maskesi=0x7F)
@@ -350,7 +350,8 @@ def test_KRITIK_TY2_ONERI_ac_doz_tanimiyla_beklenen_AC_ve_tavan_AC(monkeypatch, 
 
 def test_KRITIK_TY2_GERCEK_tek_yonlu_MODEL_tum_petri_FIZIK_denetiminden_gecer(Kt, tmp_path):
     """Uçtan uca (gerçek tek yönlü ONNX KNN + gerçek alan + örnek kalibrasyon + tek yönlü eğri): plaka ortada, doz tavanın yarısı → engel yok."""
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
+
     from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     At = oneri.alan_modeli(_kok(tmp_path, Kt), tek=True)
@@ -362,8 +363,8 @@ def test_KRITIK_TY2_GERCEK_tek_yonlu_MODEL_tum_petri_FIZIK_denetiminden_gecer(Kt
 
 
 def test_KRITIK_TY2_alan_modeli_KIP_basina_onbellek_ve_TEK_EGRISIZ_kalibrasyon(tmp_path, K, Kt):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.alan import KalibrasyonHatasi
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.alan import KalibrasyonHatasi
 
     kok = _kok(tmp_path / "t", Kt)
     c, t1, t2 = oneri.alan_modeli(kok), oneri.alan_modeli(kok, tek=True), oneri.alan_modeli(kok, tek=True)

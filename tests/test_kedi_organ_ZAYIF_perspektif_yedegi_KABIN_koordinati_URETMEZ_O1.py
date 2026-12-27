@@ -23,7 +23,7 @@ from pemf_testkit.ortak.kedi_organ_KABIN_yapilandirmasi_YUKLENEMEZSE_kalibrasyon
 
 
 def _perspektifi_boz(monkeypatch):
-    from ai_hub.inference_cat_organ.lib import pipeline as lp
+    from pemf_ai.inference_cat_organ.lib import pipeline as lp
 
     monkeypatch.setattr(lp, "_run_perspective_pipeline", lambda **k: {"error": "marker_detect: test (perspektif yok)"})
 

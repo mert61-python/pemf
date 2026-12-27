@@ -4,7 +4,7 @@
 22-12'de yayımlanan tavsiye (GHSA-rr9w-vmjp-9cg9) CI pip-audit'ini kırmızı yaptı (yayın ucu 5cc4f2de): `PIL.ImageMath` tam sayı bölme / mod
 işleminde INT32_MIN / -1 süreci çökertir. Yamalı sürüm YOK (son etkilenen 13.0.0 = PyPI'daki son sürüm). Satır YALNIZ erişilemezlik koşulları
 sürdükçe geçerli (YC1c filelock deseni); biri bozulursa KIRMIZI → satır artık "uygulanamaz" değildir:
-  (1) ürün kodu (backend/server/src/pemf_backend, ai_hub, ai, ai_service, moduller, pemf_gui) ImageMath / _imagingmath anmaz (içe aktarma, ad, metin);
+  (1) ürün kodu (backend/server/src/pemf_backend, pemf_ai, ai, pemf_ai_service, moduller, pemf_gui) ImageMath / _imagingmath anmaz (içe aktarma, ad, metin);
   (2) Pillow'un KENDİ içinde ImageMath kullanan tek dosya GifImagePlugin; çağrıları yalnız max / convert / çarpma — bölme ve mod yok;
   (3) pillow sevk kilidinde, test bağımlılıklarında ve kurulu ortamda satırdaki sürümde (değişirse satır gözden geçirilir / silinir).
 Pillow 12.3.0'ın öteki 42 kimliği AYRI satırdır (`bilinen_borc`, Python 3.11 kararı) ve bu kapıyla birleştirilmez.
@@ -26,7 +26,12 @@ from pemf_testkit import kok
 KOK = kok()
 BORC = KOK / "tools" / "ci" / "audit_borcu.json"
 KILITLER = ("tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements.txt")
-URUN_KOKLERI = ("backend/server/src/pemf_backend", "ai_hub", "ai", "ai_service", "backend/server/moduller")
+URUN_KOKLERI = (
+    "backend/server/src/pemf_backend",
+    "backend/ai/src/pemf_ai",
+    "backend/ai/src/pemf_ai_service",
+    "backend/server/moduller",
+)
 KIMLIK, TAKMA_AD, SURUM = "CVE-2026-137940", "GHSA-rr9w-vmjp-9cg9", "12.3.0"
 _ANMA = re.compile(r"ImageMath|_imagingmath")
 IZINLI_PIL_KULLANICI = {"GifImagePlugin.py"}

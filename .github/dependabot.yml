@@ -58,7 +58,7 @@ updates:
 
   # GPU inference mikroservisi (:8100) — kendi web yığını var.
   - package-ecosystem: "pip"
-    directory: "/ai_service"
+    directory: "/backend/ai/src/pemf_ai_service"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 1

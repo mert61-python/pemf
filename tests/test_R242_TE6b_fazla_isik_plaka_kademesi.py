@@ -90,7 +90,7 @@ def test_KRITIK_plakasiz_P_karesinde_SAHTE_plaka_YOK_iki_yolda(tmp_path, ad):
 
 def test_KRITIK_kademe_KAPIDAN_gecmeyeni_KABUL_ETMEZ_varsayilan_sonuc_AYNEN(monkeypatch):
     """Hiçbir kademe kapıdan geçmezse VARSAYILAN eşikli sonuç (bugünkü neden / ölçü) döner; her kademe AYNI kapıya sorulur."""
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     und = fy.duzelt(fy.kare(P_KARELER[0]))
     cagri, sorulan, on_denetimler = [], [], []
@@ -123,7 +123,7 @@ def test_KRITIK_kademe_KAPIDAN_gecmeyeni_KABUL_ETMEZ_varsayilan_sonuc_AYNEN(monk
 
 
 def test_kademe_ILK_kademe_gecerse_EK_KADEME_KOSMAZ_normal_isik_AYNEN(monkeypatch):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     und = fy.duzelt(fy.kare(fy.DOGRU[0]))
     cagri = []
@@ -137,7 +137,7 @@ def test_esik_ve_kademe_PINLERI_varsayilan_maske_DEGISMEDI():
     """Sabit değerler (modülden okunmaz): varsayılan pembe eşiği 2.4.1 ile aynı; kademe yalnız GEVŞER (doygunluk / parlaklık azalır)."""
     import inspect
 
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     assert plate_grid.PEMBE_ESIGI == (35, 90)
     assert plate_grid.PEMBE_KADEMESI == ((35, 90), (25, 70), (18, 60), (12, 50))
@@ -168,7 +168,7 @@ def test_KRITIK_kalibrasyonsuz_elle_akista_KADEME_YOK_yalniz_skor():
 # Ölçüldü (`ZINCIR/R242/r3/te6b/sonuc/sure_*.json`): ön denetimsiz kademe plakasız karede ızgarayı 4 kez kuruyordu (bu PC ortanca
 # 0,7 → 3,0 sn, en kötü 5,8 → 21,9 sn); tolerans STOP'u tur sonunda denetlendiği için plaka çekilince STOP gecikirdi (KP8 / FK2p geri gelirdi).
 def _pahali_adim_sayaci(monkeypatch):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     sayac = []
     asil = plate_grid._ransac_refine
@@ -192,7 +192,7 @@ def test_KRITIK_plakasiz_karede_GEVSEK_KADEME_IZGARA_KURMAZ_iki_yolda(monkeypatc
 
 
 def test_KRITIK_on_denetim_REDDEDINCE_pahali_adim_KOSMAZ_ve_ILK_homografiyi_alir(monkeypatch):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     und = fy.duzelt(fy.kare(fy.DOGRU[0]))
     sayac = _pahali_adim_sayaci(monkeypatch)

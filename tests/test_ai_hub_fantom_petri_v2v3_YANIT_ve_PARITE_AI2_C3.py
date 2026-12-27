@@ -5,10 +5,10 @@
 Mevcut sözleşme (eski istemci): `n_tumor`, `tumor_regions`, `n_wells`, `wells`, `centroid_cabin_mm`, `D`, `E_cancer`, `mm_per_px`.
 Yeni (yalnız ek): kuyucuk / tümörde `well_id` / `tumor_id`; üst düzeyde `pemf_valid`, `reliable` (fantom), `warnings`,
 `pemf_source`, `coord_frame` ve `pemf_kapisi` (hocanın ENTEGRASYON §3 tüketim kontrolü + eylem söyleyen metin + laboratuvar
-VARSAYIMLARI — tek kaynak `ai_hub/cv_ortak/pemf_kapisi.py`). Petri ucuna kip / protokol parametreleri: `plate_type`
+VARSAYIMLARI — tek kaynak `backend/ai/src/pemf_ai/cv_ortak/pemf_kapisi.py`). Petri ucuna kip / protokol parametreleri: `plate_type`
 (0 = tekil petri kapları), `control_healthy`, `control_cancer`, `a1_corner` (doğrulama `petri_ayar`).
 
-PARİTE: gömülü uç (`ai_router`) ile GPU servisi (`ai_service/app.py`) aynı görüntüde AYNI alan kümesini ve AYNI kapı kararını
+PARİTE: gömülü uç (`ai_router`) ile GPU servisi (`backend/ai/src/pemf_ai_service/app.py`) aynı görüntüde AYNI alan kümesini ve AYNI kapı kararını
 döndürür (bu deponun beş kez ölçülen arıza sınıfı: `app.py`'ye eklenmeyen alan GPU dağıtımında sessizce kaybolur).
 Gerçek ağırlıklı (`golden.eser`: yoksa ATLA, `PEMF_GOLDEN_REQUIRED=1`'de DÜŞ).
 """
@@ -143,7 +143,7 @@ def test_KRITIK_HE_preparati_petri_ve_fantom_uclarinda_SONUC_URETMEZ(gomulu):
     assert dom.STAINED in dom.EXPECTED["em_petri"] and dom.STAINED in dom.EXPECTED["em_fantom"]
     assert dom.EXPECTED["histopath"] == {dom.STAINED}, "patoloji ucunun kabul kümesi değişmemeli"
     for ad in ("08a_BobrekPatoloji_grade0.jpg", "08b_BobrekPatoloji_grade2.jpg", "08c_BobrekPatoloji_grade4.jpg"):
-        rel = f"ai_hub/PEMF_AI_Test_Girdileri/{ad}"
+        rel = f"backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/{ad}"
         capraz.atla_yoksa(rel)
         yol = capraz.kaynak_yolu(rel)
         rp = gomulu.post("/api/ai/vision/em_petri", data={"image_base64": _b64(yol)})

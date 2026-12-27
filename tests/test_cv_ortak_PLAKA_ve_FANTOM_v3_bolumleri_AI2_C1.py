@@ -5,7 +5,7 @@
 NE GELDİ (Çağlar Hoca, `degisenler.zip` SHA-256 0285b1d969f8…, 2026-10-02): `petri_cv_v2/cabin_config.py` ve
 `phantom_cv_v3/cabin_config.py` kendi KOPYALARINI getiriyordu. Ata (2026-08-26 teslimi) → v2/v3 farkı ÖLÇÜLDÜ:
 yalnız EK — `MultiwellCfg` + `_multiwell` (46 satır) ve `PhantomV2Cfg` + `_phantom_v2` (66 satır); `coord_transform.py`
-v2 = v3 = ata (değişmemiş). guii'de iki profil zaten `ai_hub/cv_ortak` kabuğu (A2) → kopya ALINMADI, iki bölüm
+v2 = v3 = ata (değişmemiş). guii'de iki profil zaten `backend/ai/src/pemf_ai/cv_ortak` kabuğu (A2) → kopya ALINMADI, iki bölüm
 `cv_ortak/cabin_config.py`ye taşındı.
 
 KAPI:
@@ -24,8 +24,8 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-PETRI_V2_YAML = KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
-FANTOM_V3_YAML = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
+PETRI_V2_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
+FANTOM_V3_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
 
 
 def _bolumsuz(yol: Path, bolum: str) -> str:
@@ -93,7 +93,7 @@ phantom_v2:
 
 
 def _yukle(tmp_path: Path, taban: str, ek: str, ad: str = "kabin.yaml"):
-    from ai_hub.cv_ortak.cabin_config import load_cabin_config
+    from pemf_ai.cv_ortak.cabin_config import load_cabin_config
 
     yol = tmp_path / ad
     yol.write_text(taban + "\n" + ek, encoding="utf-8")

@@ -75,7 +75,7 @@ imageio-ffmpeg==0.6.0              # ses cozme zinciri (ai_router cat_sound): HA
                                    # requirements.txt:71 ile birebir.
 # ── XAI Faz 1 (2026-08-26, kosu 32947175192 dersi): test_xai_vendor_sertlestirme
 # matplotlib/shap importunda ModuleNotFoundError ile CI'da KIRMIZI verdi (yerelde yesildi).
-# Bunlar "agir AI" DEGIL (torch/model kosturmaz; toplam ~50 MB): ai_hub/xai_tabular
+# Bunlar "agir AI" DEGIL (torch/model kosturmaz; toplam ~50 MB): backend/ai/src/pemf_ai/xai_tabular
 # sensitivity/SHAP + xai_utils overlay/rapor testleri gercek kutuphaneyle kosar.
 # Surumler shipped requirements.txt ile birebir. imageio-ffmpeg dersinin ayni politikasi:
 # test-kapsami sessizce atlanmasin diye kur, importorskip'e DUSME.

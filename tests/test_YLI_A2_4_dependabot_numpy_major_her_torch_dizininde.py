@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """YLI-A2.4 — Dependabot `numpy` / `ultralytics` MAJOR dışlaması yalnız `pip:/`te; aynı pinleri taşıyan `/docker` (torch 2.1.2+cpu · numpy
-1.26.4 · onnx 1.15.0 · ultralytics 8.4.47) ve `/ai_service` (numpy 1.26.4 · onnx 1.15.0 · ultralytics 8.4.47) numpy 2.x / ultralytics major
+1.26.4 · onnx 1.15.0 · ultralytics 8.4.47) ve `/pemf_ai_service` (numpy 1.26.4 · onnx 1.15.0 · ultralytics 8.4.47) numpy 2.x / ultralytics major
 PR'ı alır.
 
 ÖLÇÜLEN (A2, HEAD 957ba225): `.github/dependabot.yml` `pip:/` → `numpy` + `ultralytics` `version-update:semver-major` dışlı, gerekçe
-"KRİTİK: torch 2.1.2 numpy<2 ister" (requirements.txt aynı notu taşır: ">=2.0 KIRAR"). `pip:/docker` ve `pip:/ai_service` blokları yalnız
+"KRİTİK: torch 2.1.2 numpy<2 ister" (requirements.txt aynı notu taşır: ">=2.0 KIRAR"). `pip:/docker` ve `pip:/pemf_ai_service` blokları yalnız
 torch / torchvision / onnx'i dışlıyor (YH D6). YH D6 kapısı numpy / ultralytics'i YALNIZ `/` için denetliyor.
 
 Kapı (yalnız dosya): her pip ekosisteminin dizinindeki requirements dosyası numpy ya da ultralytics SABİTLİYORSA o ekosistemde ilgili paket en az
@@ -50,5 +50,5 @@ def test_KRITIK_numpy_ultralytics_sabitleyen_HER_pip_dizininde_major_disli():
 
 
 def test_KARSIT_olcu_KOR_degil_dizinlerde_sabitler_gercekten_var():
-    assert {"numpy", "ultralytics"} <= _sabitli_paketler("/ai_service")
+    assert {"numpy", "ultralytics"} <= _sabitli_paketler("/backend/ai/src/pemf_ai_service")
     assert {"numpy", "ultralytics"} <= _sabitli_paketler("/")

@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "tests"))
+for _yol in (KOK, KOK / "backend" / "server" / "src", KOK / "backend" / "ai" / "src", KOK / "tests"):
+    sys.path.insert(0, str(_yol))
 os.chdir(KOK)
 
 import numpy as np  # noqa: E402

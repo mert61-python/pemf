@@ -39,24 +39,25 @@ def _git(*a):
 
 def test_KRITIK_Y282_ODAK_dosyalari_DEPODA_IZLENMEZ_ve_ESKI_YERINE_GIREMEZ():
     # izlenen VE çalışma ağacında duran (commit kapısı silmeyi sahnelemeden önce koşar: silinmiş dosya index'te durur)
-    izli = _git("ls-files", "ai_hub/odak", "assets/models/ai_models/ai_hub/odak").stdout.split()
+    izli = _git("ls-files", "backend/ai/src/pemf_ai/odak", "assets/models/ai_models/ai_hub/odak").stdout.split()
     izli = [f for f in izli if f.endswith((".onnx", ".npz")) and os.path.exists(os.path.join(KOK, f))]
     assert not izli, f"ODAK ağırlığı depoda izleniyor: {izli}"
     for f in DOSYALAR:
-        for yol in (f"ai_hub/odak/veri/{f}", f"assets/models/ai_models/ai_hub/odak/veri/{f}"):
+        for yol in (f"backend/ai/src/pemf_ai/odak/veri/{f}", f"assets/models/ai_models/ai_hub/odak/veri/{f}"):
             assert _git("check-ignore", "-q", "--no-index", yol).returncode == 0, (
                 f"{yol} .gitignore'da değil (açık depoya girebilir)"
             )
     gi = open(os.path.join(KOK, ".gitignore"), encoding="utf-8").read()
-    assert "!ai_hub/odak/veri" not in gi, ".gitignore ODAK istisnası kalkmadı"
+    assert "!ai_hub/odak/veri" not in gi and "!backend/ai/src/pemf_ai/odak" not in gi, (
+        ".gitignore ODAK istisnası kalkmadı"
+    )
     pc = open(os.path.join(KOK, ".pre-commit-config.yaml"), encoding="utf-8").read()
-    assert "ai_hub/odak" not in pc, "2 MB büyük dosya kuralının ODAK istisnası kalkmadı"
+    assert "backend/ai/src/pemf_ai/odak" not in pc, "2 MB büyük dosya kuralının ODAK istisnası kalkmadı"
 
 
 def test_KRITIK_Y282_manifestte_ve_BAYT_BIREBIR_yukleyici_AI_MODEL_KATMANINDAN():
+    from pemf_ai.odak.alan import model_katmani_yolu
     from pemf_backend.ai import model_downloader as md
-
-    from ai_hub.odak.alan import model_katmani_yolu
 
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     for f in DOSYALAR:
@@ -65,16 +66,15 @@ def test_KRITIK_Y282_manifestte_ve_BAYT_BIREBIR_yukleyici_AI_MODEL_KATMANINDAN()
         yol = model_katmani_yolu(f)
         assert os.path.getsize(yol) == man[rel]["bayt"] and md._dosya_ozeti(md.Path(yol)) == man[rel]["sha256"], yol
         assert os.sep + os.path.join("ai_hub", "odak", "veri", f) in os.path.abspath(yol)
-        assert os.path.join("ai_hub", "odak", "veri") + os.sep + f != os.path.relpath(yol, KOK), (
+        assert os.path.join("backend", "ai", "src", "pemf_ai", "odak", "veri", f) != os.path.relpath(yol, KOK), (
             "depodaki eski yerden çözüldü"
         )
 
 
 def test_KRITIK_Y282_dosya_YOKSA_SURMEZ_engel_modelYok_EYLEM_iki_dilde(monkeypatch):
+    from pemf_ai.odak import alan, oneri
     from pemf_backend.ai import ai_pro_hedef
     from pemf_backend.common import ceviri
-
-    from ai_hub.odak import alan, oneri
 
     def yok(ad):
         raise FileNotFoundError(f"Model bulunamadı: ai_hub/odak/veri/{ad}")
@@ -99,8 +99,7 @@ def test_KRITIK_Y282_dosya_YOKSA_SURMEZ_engel_modelYok_EYLEM_iki_dilde(monkeypat
 def test_KRITIK_Y282_oneri_ONNX_yoksa_engel_modelYok(monkeypatch):
     """Öneri yolu: alan tablosu VAR, kipin ONNX'i YOK → `oner` engeli `modelYok` (istisna yukarı sızmaz)."""
     import numpy as np
-
-    from ai_hub.odak import alan, model, oneri
+    from pemf_ai.odak import alan, model, oneri
 
     A = alan.AlanModeli(_ornek_kalibrasyon())
 
@@ -123,12 +122,12 @@ def _ornek_kalibrasyon() -> dict:
 
 def test_KRITIK_Y282_SAHADA_model_PAKETLERINDE_ve_APP_katmanina_GOMULMEZ(spec_datas):
     """Başlatıcı düzeninde `_internal/ai_models` HARİÇ (D4.27) → ODAK dosyaları vet + research MODEL PAKETLERİNDE olmalı (launcher
-    `install_root/ai_models`'a açar). Paketsiz kalırsa spec onları APP katmanına (`_internal/ai_hub/odak/veri`) gömer — 14e39763'te ölçüldü."""
+    `install_root/ai_models`'a açar). Paketsiz kalırsa spec onları APP katmanına (`_internal/pemf_ai/odak/veri`) gömer — 14e39763'te ölçüldü."""
     mmz = _mmz()
     for f in DOSYALAR:
         rel = f"ai_hub/odak/veri/{f}"
         assert rel in mmz.PROFILLER["vet"] and rel in mmz.PROFILLER["research"], f"{rel} model paketinde değil"
-    app = [d for s, d in spec_datas if os.path.basename(s) in DOSYALAR and d.replace(os.sep, "/").startswith("ai_hub")]
+    app = [d for s, d in spec_datas if os.path.basename(s) in DOSYALAR and d.replace(os.sep, "/").startswith("pemf_ai")]
     assert not app, f"ODAK ağırlığı APP katmanına gömülüyor: {app}"
 
 
@@ -136,7 +135,7 @@ def test_KRITIK_Y282_yukleyici_MODUL_YANI_sonra_MODEL_KOKLERI(monkeypatch, tmp_p
     """Donmuş pakete modül yanına gömülü kopya varsa o (bütünlük denetimiyle), yoksa model kökleri — ikisi de yoksa FileNotFoundError."""
     import shutil
 
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     asil = alan.model_katmani_yolu("model_KEDI_TV.onnx")
     assert os.path.normcase(os.path.dirname(asil)) != os.path.normcase(alan.VERI_DIZINI)

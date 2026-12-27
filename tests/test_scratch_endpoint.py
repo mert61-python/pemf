@@ -4,7 +4,7 @@
 
 Plan §6: param geçişi (yön/pixel_mm/explain STRING/xai_method allowlist),
 zarif 503 (model kurulu değil), jeton sınıfı (3=ağır araştırma), delegate
-STRING paritesi, ai_service imza paritesi (yapısal).
+STRING paritesi, pemf_ai_service imza paritesi (yapısal).
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def test_KRITIK_scratch_endpoint_param_gecisi(istemci, monkeypatch, tmp_path):
     """yön + pixel_mm + explain + xai_method scratch_analiz'e AYNEN ulaşır;
     yanıt status=success + tüm alanlar."""
     client, _ = istemci
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 
     cagri = {}
 
@@ -102,7 +102,7 @@ def test_KRITIK_scratch_endpoint_param_gecisi(istemci, monkeypatch, tmp_path):
 def test_KRITIK_model_kurulu_degilse_zarif_503(istemci, monkeypatch, tmp_path):
     """cell/ paketi/PT yokken jenerik 500 DEĞİL, dürüst 503 + yönlendirme mesajı."""
     client, _ = istemci
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 
     def kurulu_degil(*a, **k):
         raise ipd.ModelKurulumEksik("cell/ paketi eksik (test)")
@@ -191,7 +191,7 @@ def test_KRITIK_mesgul_429_ve_OOM_500_ayrimi(istemci, monkeypatch, tmp_path):
     """Dar eşleme: ScratchMesgul→429; genel RuntimeError (örn. CUDA OOM) 503'e
     DEĞİL jenerik 500'e gider (yanlış 'model paketi gerekli' teşhisi ölçülmüştü)."""
     client, _ = istemci
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 
     b64 = _ornek_goruntu_b64(tmp_path)
     monkeypatch.setattr(ipd, "scratch_analiz", lambda *a, **k: (_ for _ in ()).throw(ipd.ScratchMesgul("meşgul")))
@@ -210,7 +210,7 @@ def test_KRITIK_mesgul_429_ve_OOM_500_ayrimi(istemci, monkeypatch, tmp_path):
 def test_YAPISAL_ai_service_scratch_paritesi():
     """:8100 /infer/scratch AYNI scratch_analiz'i çağırır; delegate None-atlama
     kuralı gereği her alan Form(None); kayıpsız .png tmp kullanır."""
-    src = (KOK / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     i = src.index('post("/infer/scratch")')
     govde = src[i : i + 3000]
     assert "scratch_analiz" in govde, ":8100 scratch TEK-KAYNAK fonksiyonu çağırmıyor"
@@ -272,11 +272,15 @@ def test_YAPISAL_celldetection_DORT_yuzeyde_pinli():
     pin = "celldetection==0.4.9"
     assert pin in (KOK / "requirements.txt").read_text(encoding="utf-8")
     assert pin in (KOK / "tools" / "build" / "myenv-requirements.txt").read_text(encoding="utf-8")
-    assert pin in (KOK / "ai_service" / "requirements-ai.txt").read_text(encoding="utf-8")
+    assert pin in (KOK / "backend/ai/src/pemf_ai_service" / "requirements-ai.txt").read_text(encoding="utf-8")
     spec = (KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
     assert "'celldetection'" in spec, "spec hiddenimports'ta celldetection yok"
     # çift-cv2 tuzağı üç requirements yüzeyinde de NOTLU olmalı (albumentations→headless)
-    for dosya in ("requirements.txt", "tools/build/myenv-requirements.txt", "ai_service/requirements-ai.txt"):
+    for dosya in (
+        "requirements.txt",
+        "tools/build/myenv-requirements.txt",
+        "backend/ai/src/pemf_ai_service/requirements-ai.txt",
+    ):
         icerik = (KOK / dosya).read_text(encoding="utf-8")
         i = icerik.index("celldetection==")
         assert "headless" in icerik[max(0, i - 900) : i], f"{dosya}: çift-cv2 notu pinin yanında yok"
@@ -285,17 +289,19 @@ def test_YAPISAL_celldetection_DORT_yuzeyde_pinli():
 def test_YAPISAL_warmup_baglantisi():
     """Plan v2 bulgu 12: konteyner açılışında CPN warmup (küresel predictor
     kilidinin ilk-istekte tutulmasına karşı)."""
-    src = (KOK / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     assert "PEMF_SCRATCH_WARMUP" in src and "_ipd.isit" in src
     # CI exit-134 dersi: cell yokken daemon thread HIC baslamamali (find_spec on-kontrolu)
     i = src.index("_scratch_warmup")
     govde = src[i : i + 1600]
-    assert 'find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn")' in govde, (
+    assert 'find_spec("pemf_ai.inference_paper_dilek_hoca.cell.cpn")' in govde, (
         "warmup ALT-MODULE bakmali: iskelet cell/ paketi repoda — paket-varligi "
         "yanlis-pozitif olur ve exit-134 yarisi geri gelir"
     )
     assert govde.index("find_spec") < govde.index("threading.Thread"), "on-kontrol thread'den SONRA"
-    msrc = (KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py").read_text(encoding="utf-8")
+    msrc = (KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py").read_text(
+        encoding="utf-8"
+    )
     assert "def isit(" in msrc and "with _KILIT:" in msrc[msrc.index("def isit(") :]
 
 

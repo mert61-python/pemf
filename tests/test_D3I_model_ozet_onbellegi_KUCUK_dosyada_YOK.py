@@ -58,7 +58,7 @@ def test_KRITIK_D3I_A2_5_kucuk_DOZ_olcekleyici_yerinde_degisince_YAKALANIR(md, t
     goreli = "ai_hub/cat_disease/scaler_X.pkl"  # Y369: eski örnek em_kedi ölçekleyicisiydi (model silindi)
     kopya = tmp_path / goreli
     kopya.parent.mkdir(parents=True)
-    shutil.copy2(KOK / goreli, kopya)
+    shutil.copy2(md.modul_yani_yolu(goreli), kopya)
     assert md.butunluk_sebebi(kopya, goreli) is None, "ön koşul: sağlam kopya manifestle aynı"
     _yerinde_degistir(kopya)
     assert md.butunluk_sebebi(kopya, goreli) == "ozet", (
@@ -71,7 +71,7 @@ def test_KRITIK_D3I_A2_5_esik_ALTI_1MB_ONNX_her_denetimde_ozetlenir(md, tmp_path
     goreli = "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.onnx"
     kopya = tmp_path / goreli
     kopya.parent.mkdir(parents=True)
-    shutil.copy2(KOK / goreli, kopya)
+    shutil.copy2(md.modul_yani_yolu(goreli), kopya)
     assert md.butunluk_sebebi(kopya, goreli) is None
     _yerinde_degistir(kopya)
     assert md.butunluk_sebebi(kopya, goreli) == "ozet"

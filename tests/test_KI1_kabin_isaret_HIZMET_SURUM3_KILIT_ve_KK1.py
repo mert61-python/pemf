@@ -85,7 +85,7 @@ def _ham(R, t, **kw) -> np.ndarray:
     )
     if anahtar not in _KARELER:
         K, D = sh.ic_parametre()
-        from ai_hub.cv_ortak import sabit_duzlem as sd
+        from pemf_ai.cv_ortak import sabit_duzlem as sd
 
         Kn = sd._yeni_K(K, D, (sh.W, sh.H))
         _KARELER[anahtar] = sh.ham_kare(sh.ciz_isaretli(R, t, Kn, sh.isaret_modeli(), **kw), K, D, Kn)
@@ -121,7 +121,7 @@ def ortam(monkeypatch, tmp_path):
     monkeypatch.setattr(sr, "_ai_kamerasi_mesgul", lambda: False)
     # KA KP2: sentetik işaret karesi DÜZ gri zemindir (dokusuz → normalize netlik ~0 → "bulanık"); gerçek kabin zemini dokulu (KA1: boş
     # kabin kareleri kaliteden geçer). Bu dosya poz / yazım / kilit sözleşmesini ölçer — kalite kapısı gerçek karelerle test_KA_KP2 / KP3.
-    from ai_hub.cv_ortak import goruntu_kalitesi
+    from pemf_ai.cv_ortak import goruntu_kalitesi
 
     monkeypatch.setattr(goruntu_kalitesi, "kare_karari", lambda bgr: None)
     izler: list = []
@@ -196,7 +196,7 @@ def ortam(monkeypatch, tmp_path):
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 
@@ -257,7 +257,7 @@ def _v2_yaz(kok: Path, *, R=None, t=None, plaka_mm=25.0) -> dict:
 
 # ═══ kendiliğinden yazım ════════════════════════════════════════════════════════════════════════════════════════════════════════
 def test_KRITIK_dosya_yokken_isaretler_SURUM3_yazar_konum_hazir_ve_DOGRU(ortam):
-    sd, ki = _sd(), __import__("ai_hub.cv_ortak.kabin_isaret", fromlist=["x"])
+    sd, ki = _sd(), __import__("pemf_ai.cv_ortak.kabin_isaret", fromlist=["x"])
     r = _isaret(ortam)
     assert r.status_code == 200, r.text
     j = r.json()
@@ -345,7 +345,7 @@ def test_KRITIK_yeni_pozla_HAT_kare_denetimi_numune_tabani_ve_fantom_AYNEN(ortam
     kd = sd.kare_hazirla(durum, kare_boyutu=(sh.W, sh.H), kamera_indeksi=1, npz_sha=sd.dosya_sha256(sh.NPZ))
     assert kd.gecerli and kd.harita is not None and kd.harita.yukseltme_mm == 40.0
     assert kd.harita.numune_y_mm == pytest.approx(-150.0 + 40.0) and durum[0]["fantom"]["kalinlik_mm"] == 30.0
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics, undistort_image
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics, undistort_image
 
     K, D = sh.ic_parametre()
     und = undistort_image(
@@ -457,7 +457,7 @@ def test_isaret_ucu_seans_surerken_409_mesgulken_409_kamera_yokken_eylem(ortam, 
 
 # ═══ hata kolları + yardımcılar ════════════════════════════════════════════════════════════════════════════════════════════════
 def test_tanim_ic_parametre_ve_yazim_hatalari_eylem_soyler(ortam, monkeypatch):
-    kik, ki = ortam["kik"], __import__("ai_hub.cv_ortak.kabin_isaret", fromlist=["x"])
+    kik, ki = ortam["kik"], __import__("pemf_ai.cv_ortak.kabin_isaret", fromlist=["x"])
     kare = {"indeks": 1, "kimlik": None}
     bgr = [_ham(ortam["sahne"]["R"], ortam["sahne"]["t"])]
     with monkeypatch.context() as m:
@@ -482,7 +482,7 @@ def test_tanim_ic_parametre_ve_yazim_hatalari_eylem_soyler(ortam, monkeypatch):
 
 
 def test_isaret_ucu_tanim_yokken_KARESIZ_eylemli_yanit(ortam, monkeypatch):
-    ki = __import__("ai_hub.cv_ortak.kabin_isaret", fromlist=["x"])
+    ki = __import__("pemf_ai.cv_ortak.kabin_isaret", fromlist=["x"])
     monkeypatch.setattr(ortam["kik"], "model", lambda: (_ for _ in ()).throw(ki.TanimHatasi("okunamadi")))
     j = _isaret(ortam).json()
     assert j["image_base64"] is None and j["isaret"]["eylem"] == _tr("ai.kalibrasyon.isaret.neden.tanimYok")
@@ -546,7 +546,7 @@ def test_model_onbellegi_ve_kabin_olcusu_degisince_yeniden_kurulur(monkeypatch):
 def test_eski_dosya_karsilastirilamazsa_yine_yazilir_ve_yedek_ad_cakismasi(ortam, monkeypatch):
     kik = ortam["kik"]
     _v2_yaz(ortam["kok"])
-    ki = __import__("ai_hub.cv_ortak.kabin_isaret", fromlist=["x"])
+    ki = __import__("pemf_ai.cv_ortak.kabin_isaret", fromlist=["x"])
     gercek = ki.harita_farki_mm
 
     def _fark(a, b):
@@ -583,7 +583,7 @@ def test_onceki_poz_sec_ayni_kamera_ve_kal_kur(ortam):
     assert kik._ayni_kamera(dict(k1, kamera=dict(k1["kamera"], kimlik=kim)), k2)  # kimlik biliniyorsa indeks bakılmaz
     # plaka yüksekliği okunamaz / sınır dışı → varsayılan
     sd = _sd()
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics
 
     K, D = sh.ic_parametre()
     intr = CameraIntrinsics(K=K, D=D, image_size=(sh.W, sh.H), rms=0.0)

@@ -20,7 +20,7 @@ KOK = kok()
 
 
 def test_KRITIK_plaka_reddi_TEKIL_kipe_yonlendirmez_yapilabilir_eylem_soyler():
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     m = pl.plate_user_message({"kip": "plaka"})
     assert "Tekil petri kapları" not in m and "tekil" not in m.lower(), m
@@ -28,9 +28,8 @@ def test_KRITIK_plaka_reddi_TEKIL_kipe_yonlendirmez_yapilabilir_eylem_soyler():
 
 
 def test_KRITIK_katalog_TR_kaynakla_BAYT_BAYT_ayni_EN_tekil_demez():
+    from pemf_ai.inference_petri_dish import plausibility as pl
     from pemf_backend.ai import ai_kapi_metni as akm
-
-    from ai_hub.inference_petri_dish import plausibility as pl
 
     tr = akm.petri_ret_katalog_metni({"kip": "plaka"}, "tr")
     assert tr == pl.plate_user_message({"kip": "plaka"}), (

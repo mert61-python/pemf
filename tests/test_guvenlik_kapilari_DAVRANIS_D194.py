@@ -31,10 +31,10 @@ KOK = pemf_testkit.kok()
 
 # ── (a) torch.load weights_only — AST, torch'suz ortamda da KOŞAR ───────────────────────────────────────────────
 def _torch_load_cagrilari() -> list[tuple[str, int, object]]:
-    """Ürün kaynağındaki (`ai_hub`, `backend/server/src/pemf_backend`) DOĞRUDAN `torch.load(...)` çağrıları → (dosya, satır, weights_only
+    """Ürün kaynağındaki (`pemf_ai`, `backend/server/src/pemf_backend`) DOĞRUDAN `torch.load(...)` çağrıları → (dosya, satır, weights_only
     anahtar sözcüğünün sabit değeri | 'YOK' | 'SABIT_DEGIL')."""
     sonuc = []
-    for kok in (KOK / "ai_hub", KOK / "backend" / "server" / "src" / "pemf_backend"):
+    for kok in (KOK / "backend/ai/src/pemf_ai", KOK / "backend" / "server" / "src" / "pemf_backend"):
         for py in kok.rglob("*.py"):
             if "tests" in py.parts or py.name.startswith("test_"):
                 continue
@@ -63,7 +63,7 @@ def _torch_load_cagrilari() -> list[tuple[str, int, object]]:
 def test_KRITIK_a_her_dogrudan_torch_load_weights_only_TRUE_AST():
     cagrilar = _torch_load_cagrilari()
     dosyalar = {c[0].replace("\\", "/") for c in cagrilar}
-    assert "ai_hub/cat_thermal/inference_cat_thermal.py" in dosyalar and len(cagrilar) >= 4, (
+    assert "backend/ai/src/pemf_ai/cat_thermal/inference_cat_thermal.py" in dosyalar and len(cagrilar) >= 4, (
         f"ön koşul: bilinen torch.load çağrıları bulunamadı (AST okuma yolu kırıldı?): {cagrilar}"
     )
     acik = [c for c in cagrilar if c[2] is not True]

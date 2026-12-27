@@ -19,7 +19,7 @@ from pemf_backend.common import ceviri
 
 logger = logging.getLogger("ai_client")
 
-#: DEV-D5.GPU (22-SON · D67 devri): GPU servisi (`ai_service/app.py`) katalog TAŞIMAZ → açıklama hatasını SABİT Türkçe metinle döndürür.
+#: DEV-D5.GPU (22-SON · D67 devri): GPU servisi (`backend/ai/src/pemf_ai_service/app.py`) katalog TAŞIMAZ → açıklama hatasını SABİT Türkçe metinle döndürür.
 #: İstemciye İSTEK dilinde gitsin diye yanıt burada katalog metnine çevrilir (gömülü yol `ai_router` ile AYNI anahtarlar). Servisin metni
 #: eşleme ANAHTARIDIR — değişirse kapı kırmızı (`tests/test_ai_servisi_XAI_HATASI_istek_dilinde_DEV_D5_GPU.py`).
 _XAI_HATA_METINLERI = {

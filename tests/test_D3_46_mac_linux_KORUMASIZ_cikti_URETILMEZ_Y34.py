@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """D3.46 (B-10.200 · Y34, sahip) — Mac / Linux backend çıktısı korumasızsa ÜRETİLMEZ: kod koruması kapısı paketlemeden ÖNCE.
 
-ÖLÇÜLEN (HEAD): Linux / macOS hedefleri aynı spec'i koşar ama compile_pyd'yi HİÇ koşmaz → `_internal/ai_hub` diskte DÜZ .py (koruma sıfır;
+ÖLÇÜLEN (HEAD): Linux / macOS hedefleri aynı spec'i koşar ama compile_pyd'yi HİÇ koşmaz → `_internal/pemf_ai` diskte DÜZ .py (koruma sıfır;
 `pyz_koruma_kapisi.py` başlığında "bilinen" olarak kayıtlı). `linux-backend.yml` ve `build_mac.sh`ta bunu ölçen adım YOK — artefakt
 sessizce üretiliyordu. Y34: korumasız çıktı ÜRETİLMEZ (kapı kırmızı); Cython zinciri gelene kadar Mac / Linux "Yakında".
 Kapı: ortak sayaç `duz_py_var_mi(dist)` + `--yalniz-duz-py` kipi (PYZ okuyucu gerekmez) sahte dist ile; iş akışı YAML ayrıştırılarak ve
@@ -32,7 +32,7 @@ BETIK = KOK / "tools" / "build" / "pyz_koruma_kapisi.py"
 def _dist(tmp_path: Path, dosyalar: list[str]) -> Path:
     d = tmp_path / "dist" / "PEMF_Backend"
     for rel in dosyalar:
-        p = d / "_internal" / "ai_hub" / rel
+        p = d / "_internal" / "pemf_ai" / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("# sahte\n", encoding="utf-8")
     return d
@@ -44,7 +44,10 @@ def _kos(*arg) -> subprocess.CompletedProcess:
 
 def test_KRITIK_D3_46_duz_py_SAYILIR_ve_kip_KIRMIZI_doner(tmp_path):
     d = _dist(tmp_path, ["__init__.py", "inference_em_kedi/__init__.py", "inference_em_kedi/model.py", "x.py"])
-    assert sorted(p.replace("\\", "/") for p in pk.duz_py_var_mi(d, "ai_hub")) == ["inference_em_kedi/model.py", "x.py"]
+    assert sorted(p.replace("\\", "/") for p in pk.duz_py_var_mi(d, "pemf_ai")) == [
+        "inference_em_kedi/model.py",
+        "x.py",
+    ]
     r = _kos("--yalniz-duz-py", d)
     assert r.returncode == 1 and "KIRMIZI" in r.stdout, r.stdout + r.stderr
 
@@ -53,7 +56,7 @@ def test_KARSIT_D3_46_yalniz_init_ve_pyd_TEMIZ(tmp_path):
     d = _dist(
         tmp_path, ["__init__.py", "inference_em_kedi/__init__.py", "inference_em_kedi/model.cpython-310-darwin.so"]
     )
-    assert pk.duz_py_var_mi(d, "ai_hub") == []
+    assert pk.duz_py_var_mi(d, "pemf_ai") == []
     assert _kos("--yalniz-duz-py", d).returncode == 0
     assert _kos("--yalniz-duz-py", tmp_path / "yok").returncode == 1  # sevk ağacı yoksa da geçmez
 

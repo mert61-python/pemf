@@ -4,7 +4,7 @@
 kimliği de üretir; kimlik kabin YAML'ının İÇİNE değil, ESP başlığı gibi AYRI dosyaya (`cabin_mqtt_kimlik.yaml`, gitignore)
 yazılır; geliştirme aracı (soak yayıncısı) `--kullanici/--parola` alır. Kabin MQTT'si varsayılan KAPALI kalır.
 
-ÖLÇÜLEN KUSUR (1-G §8 #8): kimlikli broker'da (A-04) kabin CV yayıncısının (`ai_hub/cv_ortak/mqtt_publish`) ve
+ÖLÇÜLEN KUSUR (1-G §8 #8): kimlikli broker'da (A-04) kabin CV yayıncısının (`backend/ai/src/pemf_ai/cv_ortak/mqtt_publish`) ve
 `tools/dev/soak_publish_5hz_8coil.py`'nin bağlanabileceği bir kimlik YOKTU (yalnız backend + ESP) — tek yol parolayı kabin
 YAML'ına elle yazmaktı (sır depoya girer) ya da backend/ESP kimliğini paylaşmak (CV, bobin control'üne yazabilir hâle gelir).
 
@@ -29,8 +29,8 @@ KOK = kok()
 #: (profil dizini, profilin kabin YAML'ı). AI-2 C6: v1 `phantom_cv` / `petri_cv` (`cabin_config_example.yaml`) emekli →
 #: hocanın v3 / v2'si; YAML'ları v1'in saha kabin çekirdeği + hocanın bölümü (output.mqtt AYNEN).
 PROFILLER = (
-    ("ai_hub/inference_em_fantom/phantom_cv_v3", "cabin_config_v3.yaml"),
-    ("ai_hub/inference_petri_dish/petri_cv_v2", "cabin_config_v2.yaml"),
+    ("backend/ai/src/pemf_ai/inference_em_fantom/phantom_cv_v3", "cabin_config_v3.yaml"),
+    ("backend/ai/src/pemf_ai/inference_petri_dish/petri_cv_v2", "cabin_config_v2.yaml"),
 )
 PROFIL_IDLERI = [d.rsplit("/", 1)[1] for d, _ in PROFILLER]
 
@@ -105,7 +105,7 @@ def test_KRITIK_kabin_kimligi_YAN_DOSYAYA_yazilir_CLI_SIR_basmaz(mk, tmp_path, c
 
 @pytest.mark.parametrize("profil", PROFILLER, ids=PROFIL_IDLERI)
 def test_KRITIK_cabin_config_kimligi_YAN_DOSYADAN_okur_YAML_acigi_ustun(tmp_path, profil):
-    from ai_hub.cv_ortak.cabin_config import load_cabin_config
+    from pemf_ai.cv_ortak.cabin_config import load_cabin_config
 
     dizin, yaml_adi = profil
     ornek = (KOK / dizin / yaml_adi).read_text(encoding="utf-8")

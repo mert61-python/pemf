@@ -31,7 +31,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 TERMAL = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
-KEDI_FOTO = KOK / "ai_hub" / "cat_landmark" / "results" / "00000005_020.jpg"
+KEDI_FOTO = KOK / "backend/ai/src/pemf_ai" / "cat_landmark" / "results" / "00000005_020.jpg"
 
 
 def _jwt(sub: str) -> str:

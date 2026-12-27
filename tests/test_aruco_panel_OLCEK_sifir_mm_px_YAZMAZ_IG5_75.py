@@ -20,8 +20,8 @@ from pemf_testkit import capraz
 np = capraz.paket_yoksa_atla("numpy")
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-_FANTOM = "ai_hub.inference_em_fantom.phantom_cv_v3.render"
-_PETRI = "ai_hub.inference_petri_dish.petri_cv_v2.render"
+_FANTOM = "pemf_ai.inference_em_fantom.phantom_cv_v3.render"
+_PETRI = "pemf_ai.inference_petri_dish.petri_cv_v2.render"
 
 #: Pinli beklenen metinler (üründen OKUNMAZ) — cv2 Hershey yazı tipi ASCII dışını çizemez.
 BEKLENEN_YOK = {"tr": "Olcek: perspektif (ArUco), tek mm/px yok", "en": "Scale: perspective (ArUco), no single mm/px"}

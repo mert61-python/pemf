@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
-"""C0 (istem 91 · Y366-8 · PLAN-C §b 5b) — APP_ROOTS İLERİ KÖKÜ `PEMF_Backend/_internal/pemf_ai` (Y1 "uyum yayını" = 2.4.0).
+"""C0 → C9 (istem 91 · Y366-1 / Y366-8 · PLAN-C §b 5b) — ad alanı yayını: APP_ROOTS'ta YENİ kök `_internal/pemf_ai` + MEZAR TAŞI `_internal/ai_hub`.
 
-NEDEN: Y2 "ad alanı yayını" korumalı paketi `_internal/ai_hub` → `_internal/pemf_ai` taşır. Başlatıcının geri alması (`flow.rs`) yalnız
-YEDEKTEKİ kökleri geri koyar → Y2'den geri alınan bir kurulumda yeni-yalnız `pemf_ai` diskte KALIR. Geri dönülen sürümün sınırı o kökü
-taşımıyorsa dizin sınır DIŞINDA kalır, sonraki güncellemede silinmez, içinde bayat `.pyd` birikir. Bu yüzden Y2'den ÖNCE en az bir
-yayın ileri kökü taşır (bu sürümde pakette YOK → başlatıcı atlar, zararsız). Rust tatbikatı:
+NEDEN İKİSİ DE: (1) Başlatıcının geri alması (`flow.rs`) yalnız YEDEKTEKİ kökleri geri koyar → bu yayından geri alınan bir kurulumda
+yeni-yalnız `pemf_ai` diskte KALIR; geri dönülen sürümün sınırı o kökü taşımıyorsa içinde bayat `.pyd` birikir. Bu yüzden 2.4.0'dan
+(Y1 "uyum yayını") beri her sürüm `pemf_ai` kökünü taşıdı. (2) Sahadaki kurulumda `_internal/ai_hub` DURUR; pakette olmadığı için kimse
+üzerine yazmaz → sınırda KALMAZSA güncelleme onu yedeğe taşımaz, korumalı modüllerin eski kopyası diskte yaşar. Mezar taşı en az iki yayın
+boyunca kalır (2.4.x'ten doğrudan geçen kurulumlar için). Rust tatbikatı:
 `launcher/core/tests/upgrade_drill.rs::KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR` (+ KARŞIT).
-BUGÜNKÜ YÜKLEME BİREBİR: eski kök ÖNCE, katman ataması değişmez (pakette `pemf_ai` yolu yok).
+Eski ad pakette HİÇ bulunmaz (yalnız sınırda).
 """
 
 from __future__ import annotations
@@ -21,23 +22,21 @@ KOK = kok()
 
 from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
-ILERI = "PEMF_Backend/_internal/" + ps.ILERI_KORUMALI_PAKET
-ESKI = "PEMF_Backend/_internal/" + ps.KORUMALI_PAKET
+YENI = "PEMF_Backend/_internal/" + ps.KORUMALI_PAKET
+ESKI = "PEMF_Backend/_internal/" + ps.ESKI_KORUMALI_PAKET
 
 
-def test_KRITIK_ileri_kok_APP_ROOTS_ta_ve_ESKI_kokten_SONRA():
+def test_KRITIK_yeni_kok_ve_MEZAR_TASI_APP_ROOTS_ta():
     kokler = _app_roots()
-    assert ILERI in kokler, "APP_ROOTS'ta Y1 ileri kökü yok — Y2'den geri alınan kurulumda pemf_ai sınır dışında kalır"
-    assert ESKI in kokler and kokler.index(ESKI) < kokler.index(ILERI), (
-        "eski kök ÖNCE kalmalı (bugünkü yükleme birebir)"
-    )
-    assert kokler.count(ILERI) == 1 and ps.ILERI_KORUMALI_PAKET != ps.KORUMALI_PAKET
+    assert (ps.KORUMALI_PAKET, ps.ESKI_KORUMALI_PAKET) == ("pemf_ai", "ai_hub")
+    assert kokler.count(YENI) == 1, "korumalı paket app sınırında değil — güncelleme AI modüllerini yenilemez"
+    assert kokler.count(ESKI) == 1, "mezar taşı yok — sahadaki `_internal/ai_hub` güncellemeden sonra diskte KALIR"
 
 
-def test_KRITIK_ileri_kok_RUST_tatbikat_sinirinda_ve_tatbikat_testi_VAR():
+def test_KRITIK_iki_kok_da_RUST_tatbikat_sinirinda_ve_tatbikat_testi_VAR():
     rs = (KOK / "launcher" / "core" / "tests" / "upgrade_drill.rs").read_text(encoding="utf-8")
     sinir = rs[rs.index("const APP_ROOTS: &[&str] = &[") : rs.index("];", rs.index("const APP_ROOTS: &[&str] = &["))]
-    assert f'"{ILERI}"' in sinir
+    assert f'"{YENI}"' in sinir and f'"{ESKI}"' in sinir
     for ad in (
         "fn KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR",
         "fn KARSIT_C0_ileri_kok_YOKKEN_bayat_pemf_ai_KALIR",
@@ -45,7 +44,7 @@ def test_KRITIK_ileri_kok_RUST_tatbikat_sinirinda_ve_tatbikat_testi_VAR():
         assert ad in rs, f"tatbikat testi yok: {ad}"
 
 
-def test_KRITIK_paket_sinir_dosyasi_ileri_koku_TASIR_katmanlar_DEGISMEZ(tmp_path):
+def test_KRITIK_paket_sinir_dosyasi_iki_koku_da_TASIR_eski_ad_PAKETTE_YOK(tmp_path):
     from pemf_testkit.ortak import make_base_zip_single_truth as mbz
 
     dist = mbz._sahte_dist(tmp_path)
@@ -54,7 +53,8 @@ def test_KRITIK_paket_sinir_dosyasi_ileri_koku_TASIR_katmanlar_DEGISMEZ(tmp_path
     with zipfile.ZipFile(tmp_path / "out" / "base-app.zip") as z:
         sinir = json.loads(z.read("PEMF_Backend/_app_roots.json"))
         adlar = z.namelist()
-    assert ILERI in sinir["roots"] and sinir["roots"].index(ESKI) < sinir["roots"].index(ILERI)
-    assert not [a for a in adlar if a.startswith(ILERI + "/")], "bu sürümde pakette pemf_ai olmamalı (yalnız sınırda)"
+    assert YENI in sinir["roots"] and ESKI in sinir["roots"]
+    assert [a for a in adlar if a.startswith(YENI + "/")], "aparat: korumalı paket app katmanında değil"
+    assert not [a for a in adlar if a.startswith(ESKI + "/")], "eski ad pakette — yalnız sınırda (mezar taşı) olmalı"
     with zipfile.ZipFile(tmp_path / "out" / "base-deps.zip") as z:
-        assert not [a for a in z.namelist() if a.startswith(ILERI)]
+        assert not [a for a in z.namelist() if a.startswith((YENI, ESKI))]

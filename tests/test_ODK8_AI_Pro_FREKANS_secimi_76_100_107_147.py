@@ -38,13 +38,13 @@ def _K():
 
 @pytest.fixture(scope="module")
 def AA():
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     return {f: AlanModeli(_K(), f_hz=f) for f in (76.0, 100.0, 147.0)}
 
 
 def test_KRITIK_duty_GENLIK_frekansta_RL_tepe_ORANIYLA_tasinir(AA):
-    from ai_hub.odak.alan import BIPOLAR, AlanModeli, rl_dalga_bicimi
+    from pemf_ai.odak.alan import BIPOLAR, AlanModeli, rl_dalga_bicimi
 
     K = _K()
     rl = K["rl"]
@@ -70,7 +70,7 @@ def test_KRITIK_duty_GENLIK_frekansta_RL_tepe_ORANIYLA_tasinir(AA):
 
 
 def test_KRITIK_kimlik_FREKANSI_tasir_ve_dalga_O_frekansta(AA):
-    from ai_hub.odak.alan import kalibrasyon_kimligi
+    from pemf_ai.odak.alan import kalibrasyon_kimligi
 
     base = kalibrasyon_kimligi(_K())
     # FT1 (istem 92): model eşlemesi kalibrasyon + frekans kimliğiyle; frekans tablosu varsa tam kimlik `#<tablo>` da taşır
@@ -88,8 +88,9 @@ def test_KRITIK_kimlik_FREKANSI_tasir_ve_dalga_O_frekansta(AA):
 
 
 def test_KRITIK_model_DOSYASI_frekansla_ve_YANLIS_frekans_modeli_SURMEZ(AA, tmp_path):
-    from ai_hub.odak import oneri
-    from ai_hub.odak.model import OdakModeli, model_koku
+    from pemf_ai.odak import oneri
+    from pemf_ai.odak.model import OdakModeli, model_koku
+
     from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _kucuk_onnx
 
     assert model_koku("FANTOM") == "model_FANTOM" == model_koku("FANTOM", 100.0)
@@ -114,7 +115,7 @@ def test_KRITIK_model_DOSYASI_frekansla_ve_YANLIS_frekans_modeli_SURMEZ(AA, tmp_
 
 
 def _frekansli_model(o, monkeypatch):
-    from ai_hub.odak import oneri
+    from pemf_ai.odak import oneri
 
     def al(kip, dizin=None, f_hz=None):
         return _DogruModel(oneri.alan_modeli(o.kok, f_hz), [M2])
@@ -183,8 +184,8 @@ def test_KRITIK_DESTEKLENMEYEN_frekans_422_EYLEM_iki_dilde(o, dil, parca):
 @pytest.mark.parametrize("f", [76.0, 107.0, 147.0])
 def test_YAPISAL_FREKANS_MODELLERI_o_frekansin_kimligiyle_ve_AI_MODEL_KATMANINDA(f):
     """Her kip için `model_<KIP>_<f>Hz` var, o frekansın kalibrasyon kimliğiyle eğitilmiş, ONNX AI model katmanında (Y282), üst veri depoda."""
-    from ai_hub.odak.alan import VERI_DIZINI, AlanModeli, model_katmani_yolu
-    from ai_hub.odak.model import KIPLER, model_al, model_koku
+    from pemf_ai.odak.alan import VERI_DIZINI, AlanModeli, model_katmani_yolu
+    from pemf_ai.odak.model import KIPLER, model_al, model_koku
 
     kim = AlanModeli(_K(), f_hz=f).kalibrasyon_kimlik  # FT1: tablo kimliğinden bağımsız
     for kip in KIPLER:

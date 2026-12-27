@@ -47,7 +47,7 @@ def _kod(u: str) -> str:
 
 @pytest.fixture(scope="module")
 def fantom_v3():
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     return PhantomCvPipeline(load_cabin_config(None))
 
@@ -94,8 +94,8 @@ def test_KRITIK_eski_fantom_PIKSEL_kipinde_DOZ_YOK_alan_YOK_D1E07(fantom_v3, ad)
 
 def test_KRITIK_ArUco_GECERSIZ_kesisim_KONUM_ve_DOZ_YOK_D1100(fantom_v3, monkeypatch):
     """ArUco kipinde ışın kabin dışında kesişirse (D1.100) konum / alan / doz ÜRETİLMEZ, neden `konum_hatasi`nda."""
-    from ai_hub.cv_ortak.coord_transform import KesisimGecersiz
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import pipeline as pp
+    from pemf_ai.cv_ortak.coord_transform import KesisimGecersiz
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import pipeline as pp
 
     class _Poz:
         marker_id, reproj_error_px = 0, 0.1
@@ -121,7 +121,7 @@ def test_KRITIK_ArUco_kipinde_KIMLIK_KAYDI_yoksa_GORUNUR_uyari(fantom_v3):
 
     kok = pemf_testkit.kok()
     # TD4: tek basılı sayfa 10 cm (saha); işaret kırpılıp 260 px'e ölçeklenir — fiziksel boyut bu kapıda önemsiz.
-    isaret = _oku(kok / "ai_hub" / "PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.png")
+    isaret = _oku(kok / "backend/ai/src/pemf_ai" / "PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.png")
     g = cv2.cvtColor(isaret, cv2.COLOR_BGR2GRAY)
     ys, xs = np.where(g < 128)
     kirp = isaret[ys.min() - 20 : ys.max() + 21, xs.min() - 20 : xs.max() + 21]
@@ -149,8 +149,8 @@ def test_KRITIK_HEADLESS_manuel_secim_ve_pencere_YOK():
     import inspect
     import pkgutil
 
-    import ai_hub.inference_em_fantom.phantom_cv_v3 as paket
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline
+    import pemf_ai.inference_em_fantom.phantom_cv_v3 as paket
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline
 
     adlar = {m.name for m in pkgutil.iter_modules(paket.__path__)}
     assert not adlar & {"manual_select", "api", "cli", "mqtt_publish", "coil_detect"}, adlar
@@ -163,7 +163,7 @@ def test_KRITIK_HEADLESS_manuel_secim_ve_pencere_YOK():
 
 def test_v3_EM_ongorucusu_YOK_ve_sys_path_hilesi_YOK():
     """Y369 (sahip 04-12): EM doz öngörücüsü (PhantomPredictor) silindi — hat onu ne içe aktarır ne çağırır."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import pipeline as pp
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import pipeline as pp
 
     assert not hasattr(pp, "PhantomPredictor")
     assert not re.search(r"^\s*(from|import)\s.*Predictor", Path(pp.__file__).read_text(encoding="utf-8"), re.M)
@@ -182,7 +182,7 @@ def test_v3_yerlesim_referansi_YAMLin_YANINDA_ve_hocaninkiyle_AYNI():
     """Paket `phantom_layout_2026-10-02.json`u YAML'ın yanında taşımalı (göreli `layout_file`); içerik hocanınkiyle aynı."""
     import json
 
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import load_cabin_config
 
     cfg = load_cabin_config(None)
     yol = Path(cfg.source_path).parent / cfg.phantom_v2.layout_file

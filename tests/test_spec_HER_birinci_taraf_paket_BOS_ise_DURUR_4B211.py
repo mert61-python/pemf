@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """4B-2.11 (4-B incelemesi A2) — D4.17'nin boş-toplama kapısı yalnız `services` ile ölçülüyor.
 
-Ölçüldü (`_inceleme/kayit/k3_mutasyon.txt`): spec'te `_BIRINCI_TARAF_PAKETLER`'den `ai` ve `ai_hub` çıkarılınca (bu iki paket hoşgörülü
+Ölçüldü (`_inceleme/kayit/k3_mutasyon.txt`): spec'te `_BIRINCI_TARAF_PAKETLER`'den `ai` ve `pemf_ai` çıkarılınca (bu iki paket hoşgörülü
 üçüncü-taraf dalına düşer: boş toplama SESSİZ) spec / hookspath / collect_submodules anan 18 dosya **154 passed** — yedi paketin
 ikisinde fail-closed kaybı görünmüyor. Kapı her birinci-taraf paket için ayrı ölçer (D4.17/18 testinin KENDİ sürücüsü, GERÇEK toplama).
 """

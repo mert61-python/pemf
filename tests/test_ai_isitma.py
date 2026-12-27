@@ -29,7 +29,7 @@ Kilitlenen değişmezler:
   4) Bayrakla kapatılabilir (`PEMF_AI_WARMUP=0`) — düşük çekirdekli sahada kapatmak
      istenebilir; kapatma yolu kaybolmamalı.
 
-⚠️ KOD KORUMASI DOĞRULANDI: üretim paketinde `ai_hub` düz `.py` DEĞİL, Cython `.pyd`'dir
+⚠️ KOD KORUMASI DOĞRULANDI: üretim paketinde `pemf_ai` düz `.py` DEĞİL, Cython `.pyd`'dir
 (`inference_cat_sound.cp310-win_amd64.pyd`). Isıtmanın kullandığı `audio_to_mel_image`
 paketin `__init__.py`sinde re-export EDİLMEZ — alt-modülden alınır. Bu yüzden yayınlanan
 paketin KENDİ `.pyd`'si doğrudan yüklenip sembolün var ve çağrılabilir olduğu ölçüldü
@@ -184,7 +184,9 @@ def test_KRITIK_MODELIN_KENDI_on_islemesini_cagirir(bs):
             f"_a9_kilidinde return'suz bitebiliyor — o yolda {islev_param} HIC CAGRILMAZ (isitma sessizce bos)"
         )
     # Uç de aynı fonksiyonu kullanmalı; biri değişip diğeri kalırsa kapı burada kırılır.
-    router = (KOK / "ai_hub" / "inference_cat_sound" / "inference_cat_sound.py").read_text(encoding="utf-8")
+    router = (KOK / "backend/ai/src/pemf_ai" / "inference_cat_sound" / "inference_cat_sound.py").read_text(
+        encoding="utf-8"
+    )
     assert "def audio_to_mel_image" in router, (
         "audio_to_mel_image kayboldu/yeniden adlandirildi — isitma da guncellenmeli"
     )

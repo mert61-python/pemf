@@ -135,7 +135,7 @@ def test_KARSIT_spec_GERCEKTEN_kostu_zorunlu_girdiler_GOMULDU_D236(kosum):
         "infra/deploy",
         "backend/server/config/pemf_config.json",
         "frontend_version.json",
-        "ai_hub/__init__.py",
+        "backend/ai/src/pemf_ai/__init__.py",
         "backend/server/bin/mosquitto",
     ):
         assert zorunlu in gomulen, (

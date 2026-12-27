@@ -6,7 +6,7 @@ veriyordu — nesne fotoğrafına "488 hücre, kapanma %29,5" döndü ve 3 jeton
 `ai/image_domain.scratch_analizi` (termal kapı SG G4 ilkesi: model-bağımsız, deterministik, ölçülmüş eşik, iki yönlü marj; iki ölçek
 512 / 256) + `check(img, "scratch")` (yönlendiricinin gömülü ve GPU kolları `_decode_image` üzerinden) + `:8100 /infer/scratch` `_kapi`.
 Sahte YALNIZ en alt katta: `scratch_analiz` (CPN), GPU devri ve jeton taşıması; kapı ve uçlar GERÇEK. Eşikler testte LİTERAL (kapı
-sabiti mutasyon hedefinden okunmaz). Gerçek 12a / 12b ve H&E 08* izlenmez (`ai_hub/PEMF_AI_Test_Girdileri`) — yoksa atlanır; izlenen
+sabiti mutasyon hedefinden okunmaz). Gerçek 12a / 12b ve H&E 08* izlenmez (`backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri`) — yoksa atlanır; izlenen
 kesit (`tests/xai_veri/yara_0H_kesit_640x600.png`, 12a'dan bayt-kaynaklı) her makinede kapıyı tutar.
 """
 
@@ -26,17 +26,17 @@ from pemf_testkit import capraz, kok
 
 KOK = kok()
 KESIT = KOK / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png"
-GIRDI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
+GIRDI = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 KAHIN = KOK / "tests" / "kahin" / "hoca_cv_2026_10"
 IZLENEN_OLUMSUZ = [
     "tests/xai_veri/bt_tas_07a.jpg",
     "tests/xai_veri/retikulosit_04a.jpg",
     "tests/xai_veri/termal_saglikli_03a_224.png",
     "tests/xai_veri/termal_hasta_03b_224.png",
-    "ai_hub/cat_landmark/results/00000005_020.jpg",
-    "ai_hub/cat_segmentation/results/group0032_jpeg_jpg.rf.66f4458aa732ee0e274b7afd6a766b24.jpg",
-    "ai_hub/inference_cat_organ/test_img/synthetic_aruco_test.jpg",
-    "ai_hub/PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.png",
+    "backend/ai/src/pemf_ai/cat_landmark/results/00000005_020.jpg",
+    "backend/ai/src/pemf_ai/cat_segmentation/results/group0032_jpeg_jpg.rf.66f4458aa732ee0e274b7afd6a766b24.jpg",
+    "backend/ai/src/pemf_ai/inference_cat_organ/test_img/synthetic_aruco_test.jpg",
+    "backend/ai/src/pemf_ai/PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.png",
 ]
 EYLEM = "mikroskop"
 
@@ -265,10 +265,9 @@ def test_KRITIK_A24_scratch_kapisi_COKERSE_REDDEDER(monkeypatch):
 # ── 4) Uçlar: gömülü + GPU kolu + :8100 — ret 422, model ÇAĞRILMAZ, geçen girdi DEĞİŞMEDEN analize gider ───────────────────
 @pytest.fixture()
 def uc(monkeypatch):
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
     from pemf_backend.api import ai_router as air
     from pemf_backend.api import api_server
-
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
 
     cagri = []
 
@@ -358,9 +357,9 @@ def test_KRITIK_GPU_kolunda_kapi_DEVRETMEDEN_once(uc, monkeypatch):
 
 
 def test_KRITIK_GPU_servisi_8100_PARITE(monkeypatch):
-    """`ai_service/app.py /infer/scratch` aynı kapıyı (aynı nesne) uygular: ret 422 + `domain_mismatch`, CPN çağrılmaz."""
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
-    from ai_service import app as svc
+    """`backend/ai/src/pemf_ai_service/app.py /infer/scratch` aynı kapıyı (aynı nesne) uygular: ret 422 + `domain_mismatch`, CPN çağrılmaz."""
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    from pemf_ai_service import app as svc
 
     cagri = []
     monkeypatch.setattr(ipd, "scratch_analiz", lambda yol, **k: cagri.append(yol) or {"n_cells": 1, "closure": None})

@@ -22,7 +22,7 @@ from pemf_testkit import capraz, kok
 
 KOK = kok()
 KESIT = KOK / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png"
-MODUL = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
+MODUL = KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
 _PT = "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt"
 
 
@@ -44,7 +44,7 @@ def cpn():
 
     if not eser_var_mi(_PT):
         atla(f"CPN ağırlığı yok ({_PT})")
-    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
 
     pred = m.CellSegmentationPredictor(device="cpu")
     res = pred.predict(str(KESIT), compute_closure=False)
@@ -95,7 +95,7 @@ def test_KRITIK_en_etkili_hucreler_KENARA_DEGMEZ_ve_varsayilan_HIRESCAM(cpn):
 
 # ── 2) ağırlıksız ────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_hucre_katkilari_KENAR_hucresini_siralamaya_ALMAZ():
-    from ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca import hucre_katkilari
+    from pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca import hucre_katkilari
 
     labels = np.zeros((100, 100), np.int32)
     labels[0:6, 40:50] = 1  # kenara değen, EN parlak
@@ -117,8 +117,8 @@ def test_KRITIK_BOS_harita_basarili_DONMEZ_ve_bayraklar_geri_alinir(monkeypatch)
     torch = capraz.paket_yoksa_atla("torch")
     capraz.paket_yoksa_atla("pytorch_grad_cam")
     capraz.paket_yoksa_atla("celldetection")
-    import ai_hub.xai_utils.grad_cam as gcm
-    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
+    import pemf_ai.xai_utils.grad_cam as gcm
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
 
     class _Cekirdek(torch.nn.Module):
         def __init__(self):

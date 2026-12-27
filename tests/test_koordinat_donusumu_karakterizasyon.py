@@ -11,7 +11,7 @@ dönüşüm aynı düzlemi fiziksel pozda < 5 mm çözüyor (doğruluk testinin 
 VERIFICATION §15) ve A-17 yeniden ölçümü TEZGÂHTADIR (Oturum 13) — burada ölçüm uydurulmaz.
 
 Dönüşüm değişince bunun SESSİZ olmaması hâlâ önemli: aynı fonksiyon AI Hub tek-foto analizlerini
-(`/api/ai/vision/em_fantom`, `/api/ai/vision/em_petri`) ve Docker `ai_service`i de besler.
+(`/api/ai/vision/em_fantom`, `/api/ai/vision/em_petri`) ve Docker `pemf_ai_service`i de besler.
 
 Girdiler SENTETİKTİR (ağırlık/fotoğraf gerekmez) → bu kapı CI'da da koşar.
 """
@@ -28,8 +28,9 @@ _TOL_MM = 1e-6
 @pytest.fixture()
 def donusum():
     # AI-2 C6: v1 `phantom_cv` emekli → hocanın v3'ü (aynı `cv_ortak` gövdesi, aynı saha kabin çekirdeği).
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import coord_transform as ct
-    from ai_hub.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import coord_transform as ct
+    from pemf_ai.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config
+
     from pemf_testkit.kabin_test_geometrisi import sabit_kabin
 
     cfg = sabit_kabin(load_cabin_config(None))  # TD4: sabit test kabini (65x50x50); ürün YAML'ı saha ölçüsünde
@@ -45,8 +46,8 @@ def test_KRITIK_marker_KABIN_rotasyonu_UYGULANIR(donusum, monkeypatch):
     ⚠️ KULLANIMI ölç, varlığı değil: matris doğruysa yetmez — dönüşüm ışına VE kamera orijinine (D1.100) uygulanmalı.
     Birim matrise çevrilince fiziksel pozdaki bilinen nokta artık doğru geri dönmemeli."""
     ct, cfg, intr, poz, R_kk, C = donusum
-    from ai_hub.cv_ortak import coord_transform as ortak
-    from ai_hub.cv_ortak.coord_transform import _marker_to_cabin_R
+    from pemf_ai.cv_ortak import coord_transform as ortak
+    from pemf_ai.cv_ortak.coord_transform import _marker_to_cabin_R
 
     beklenen_R = np.diag([-1.0, 1.0, -1.0])
     assert np.allclose(_marker_to_cabin_R(cfg), beklenen_R, atol=1e-9), (
@@ -81,15 +82,15 @@ def test_KRITIK_iki_profil_AYNI_uygulamayi_kullanir(donusum):
 
     ⚠️ ÖLÇÜT DEĞİŞTİ (A2, 2026-09-19). Bu test eskiden iki DOSYAYI `filecmp` ile
     karşılaştırıyordu ve kendi docstring'i *"tek kaynak yapılana kadar"* diyordu. Tek kaynak
-    yapıldı: gövde `ai_hub/cv_ortak/coord_transform.py`de, profillerde ince kabuk var.
+    yapıldı: gövde `backend/ai/src/pemf_ai/cv_ortak/coord_transform.py`de, profillerde ince kabuk var.
     Dosya karşılaştırması artık YANLIŞ ÖLÇÜT olurdu — iki kabuk de aynı ama bu, gövdenin
     aynı olduğunu KANITLAMAZ.
 
     Yeni ölçüt daha güçlü: iki profilin gördüğü fonksiyon NESNESİ aynı mı. Aynı nesne
     ayrışamaz — dosya kopyası ayrışabilirdi.
     """
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import coord_transform as f_ct
-    from ai_hub.inference_petri_dish.petri_cv_v2 import coord_transform as p_ct
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import coord_transform as f_ct
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import coord_transform as p_ct
 
     ortak = [ad for ad in dir(f_ct) if not ad.startswith("_") and callable(getattr(f_ct, ad, None))]
     assert len(ortak) >= 3, f"kabuk çok az sembol sunuyor ({ortak}) — yeniden-dışa-aktarım kırılmış"
@@ -132,13 +133,13 @@ def test_KRITIK_yaml_ve_parser_hedef_duzlemini_TASIYOR():
 
     ⚠️ ÇIPA TEK KAYNAĞA TAŞINDI (A2, 2026-09-19). Eskiden "İki kopya da taşımalı" diyordu ve
     iki `cabin_config.py`yi ayrı ayrı okuyordu. Ayrıştırıcı artık TEK yerde
-    (`ai_hub/cv_ortak/cabin_config.py`); profil dosyaları ince kabuk. YAML'lar ise
+    (`backend/ai/src/pemf_ai/cv_ortak/cabin_config.py`); profil dosyaları ince kabuk. YAML'lar ise
     profil-başına AYRI kalmaya devam ediyor, o yüzden onlar hâlâ ayrı ayrı ölçülür.
     """
 
     kok = pemf_testkit.kok()
 
-    cfg_src = (kok / "ai_hub" / "cv_ortak" / "cabin_config.py").read_text(encoding="utf-8")
+    cfg_src = (kok / "backend/ai/src/pemf_ai" / "cv_ortak" / "cabin_config.py").read_text(encoding="utf-8")
     assert 'plate_r.get("hedef_duzlem_eksen"' in cfg_src, (
         "ortak ayrıştırıcı yaml'daki hedef düzlemini OKUMUYOR — alan sessizce yok sayılır"
     )
@@ -150,8 +151,8 @@ def test_KRITIK_yaml_ve_parser_hedef_duzlemini_TASIYOR():
         ("inference_em_fantom/phantom_cv_v3", "cabin_config_v3.yaml"),
         ("inference_petri_dish/petri_cv_v2", "cabin_config_v2.yaml"),
     ):
-        yaml_src = (kok / "ai_hub" / kok_dizin / yaml_adi).read_text(encoding="utf-8")
+        yaml_src = (kok / "backend/ai/src/pemf_ai" / kok_dizin / yaml_adi).read_text(encoding="utf-8")
         assert "hedef_duzlem_eksen" in yaml_src, f"{kok_dizin}: yaml hedef düzlemi taşımıyor"
         # ⚠️ Kabuk gerçekten ORTAK ayrıştırıcıya bağlı mı — yoksa yukarıdaki iddia boşa düşer.
-        kabuk = (kok / "ai_hub" / kok_dizin / "cabin_config.py").read_text(encoding="utf-8")
+        kabuk = (kok / "backend/ai/src/pemf_ai" / kok_dizin / "cabin_config.py").read_text(encoding="utf-8")
         assert "cv_ortak" in kabuk, f"{kok_dizin}: kabuk ortak ayrıştırıcıya bağlı değil"

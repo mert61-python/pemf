@@ -51,7 +51,7 @@ def alan_ret_metni(dm, dil: str | None = None) -> str:
 def _petri_olcum(m: dict, dil: str | None) -> str:
     """`plausibility.user_message`ın ölçüm parçası — aynı biçim (`.2f` / `.0f`), aynı ETKİN eşikler; ölçülemezse "" (kaynaktaki gibi)."""
     try:
-        from ai_hub.inference_petri_dish import (
+        from pemf_ai.inference_petri_dish import (
             plausibility as _pl,  # tembel: yalnız ret anında (ağır zincir yok — numpy / cv2)
         )
 
@@ -80,7 +80,7 @@ def petri_ret_katalog_metni(m: dict, dil: str | None = None) -> str:
 
 
 def petri_ret_metni(m, dil: str | None = None) -> str:
-    """I18NI-O.2: petri MAKULLİK REDDİ iletisi istek dilinde. Denetim ve Türkçe metin `ai_hub/inference_petri_dish/plausibility.py`'dedir
+    """I18NI-O.2: petri MAKULLİK REDDİ iletisi istek dilinde. Denetim ve Türkçe metin `backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`'dedir
     (mikroservisle ortak; i18n yüzeyi değil): `plate_user_message` (plaka kipi) / `user_message` (ölçümlü). Burada AYNI ileti katalogdan kurulur.
     Katalog Türkçesi kaynağın metniyle BAYT BAYT aynıdır (eşlik testi `tests/test_I18NI_petri_makullik_reddi_istek_dilinde.py`). GÜVENCE:
     kaynak metin değişir de katalog geride kalırsa Türkçede kaynağın metni AYNEN döner (görünüm hiç değişmez) ve eşlik kapısı KIRMIZI olur."""

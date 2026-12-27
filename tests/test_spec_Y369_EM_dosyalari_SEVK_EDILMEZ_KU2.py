@@ -34,6 +34,8 @@ _MODUL_EM = "ai_hub/inference_em_petri/scaler_X.pkl"  # modül yanındaki git d�
 _KONTROL = (
     "ai_hub/inference_ornek_y369/olcek.pkl"  # hiçbir pakette olmayan EM DIŞI küçük dosya → app katmanına GÖMÜLMELİ
 )
+#: Model adı → ayna kökteki modül yanı (`ai_hub/<modül>/…` → `backend/ai/src/pemf_ai/<modül>/…`).
+_YAN = {ad: ad.replace("ai_hub/", "backend/ai/src/pemf_ai/", 1) for ad in (_MODUL_EM, _KONTROL)}
 _SUZGEC = "_Y369_SEVK_DISI = {_r for _r, (_p, _gerekce) in _PAKET_DISI.items() if _gerekce.startswith('Y369')}"
 
 
@@ -51,11 +53,11 @@ def _ayna(tmp: Path, suzgec_bos: bool = False) -> Path:
     for rel, icerik in ((_RA_EM, b"EM-assets_models"), (_KONTROL, b"KONTROL-assets_models")):
         (ra / rel).parent.mkdir(parents=True, exist_ok=True)
         (ra / rel).write_bytes(icerik)
-    (kok / _MODUL_EM).parent.mkdir(parents=True)
-    (kok / _MODUL_EM).write_bytes(b"EM-modul-yani")
-    (kok / "ai_hub" / "inference_em_petri" / "__init__.py").write_text("# fantom CV paketi kalir\n", encoding="utf-8")
-    (kok / _KONTROL).parent.mkdir(parents=True)
-    (kok / _KONTROL).parent.joinpath("infer.py").write_text("# ornek\n", encoding="utf-8")
+    (kok / _YAN[_MODUL_EM]).parent.mkdir(parents=True)
+    (kok / _YAN[_MODUL_EM]).write_bytes(b"EM-modul-yani")
+    (kok / _YAN[_MODUL_EM]).with_name("__init__.py").write_text("# fantom CV paketi kalir\n", encoding="utf-8")
+    (kok / _YAN[_KONTROL]).parent.mkdir(parents=True)
+    (kok / _YAN[_KONTROL]).parent.joinpath("infer.py").write_text("# ornek\n", encoding="utf-8")
     shutil.copytree(
         KOK / "backend" / "server" / "src" / "pemf_backend" / "i18n",
         kok / "backend" / "server" / "src" / "pemf_backend" / "i18n",
@@ -104,17 +106,17 @@ def test_KRITIK_Y369_EM_dosyalari_app_katmanina_modul_dizinine_ve_gomulu_ai_mode
     assert "assets/models/ai_models/" + _RA_EM not in kaynaklar, (
         "assets/models EM dosyası sevk ağacına girdi (app / ai_models)"
     )
-    assert _MODUL_EM not in kaynaklar, (
+    assert _YAN[_MODUL_EM] not in kaynaklar, (
         "modül yanındaki EM ölçekleyicisi app katmanına girdi (KU2 derleme dumanında ölçülen)"
     )
     # KARŞIT (aynı koşu): EM dışı küçük dosya hem app katmanına hem gömülü ai_models'a gider; EM paketinin .py'si kalır
     hedefler = {d for s, d in datas if s == "assets/models/ai_models/" + _KONTROL}
-    assert hedefler == {"ai_hub/inference_ornek_y369", "ai_models/ai_hub/inference_ornek_y369"}, hedefler
-    assert "ai_hub/inference_em_petri/__init__.py" in kaynaklar
+    assert hedefler == {"pemf_ai/inference_ornek_y369", "ai_models/ai_hub/inference_ornek_y369"}, hedefler
+    assert "backend/ai/src/pemf_ai/inference_em_petri/__init__.py" in kaynaklar
 
 
 def test_KARSIT_suzgec_bosken_ayni_EM_dosyalari_GOMULUR(tmp_path):
     """Süzgeç (tek satır) boş kümeye çevrilince ölçülen sızıntı geri gelir → kapı süzgecin kendisini ölçüyor."""
     kaynaklar = {s for s, _d in _datas(tmp_path, _ayna(tmp_path, suzgec_bos=True))}
-    assert _MODUL_EM in kaynaklar
+    assert _YAN[_MODUL_EM] in kaynaklar
     assert "assets/models/ai_models/" + _RA_EM in kaynaklar

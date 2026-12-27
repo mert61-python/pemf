@@ -384,7 +384,7 @@ _PROFILLER = ["inference_em_fantom.phantom_cv_v3", "inference_petri_dish.petri_c
     ],
 )
 def test_KRITIK_E07_kabin_YAML_sonlu_olmayan_deger_YUKLEMEDE_reddedilir(tmp_path, profil, anahtar, deger, ad):
-    mod = importlib.import_module(f"ai_hub.{profil}.cabin_config")
+    mod = importlib.import_module(f"pemf_ai.{profil}.cabin_config")
     satirlar = Path(mod.DEFAULT_CONFIG_YAML).read_text(encoding="utf-8").splitlines(keepends=True)
     hedef = [i for i, s in enumerate(satirlar) if s.lstrip().startswith(anahtar + ":")]
     assert len(hedef) == 1, f"aparat: '{anahtar}:' örnek YAML'da {len(hedef)} kez"
@@ -403,7 +403,7 @@ def test_KRITIK_E07_kabin_YAML_sonlu_olmayan_deger_YUKLEMEDE_reddedilir(tmp_path
 
 @pytest.mark.parametrize("profil", _PROFILLER)
 def test_KARSIT_E07_ornek_kabin_YAML_yuklenir(profil):
-    mod = importlib.import_module(f"ai_hub.{profil}.cabin_config")
+    mod = importlib.import_module(f"pemf_ai.{profil}.cabin_config")
     cfg = mod.load_cabin_config(None)
     assert math.isfinite(cfg.phantom.achieved_B) and math.isfinite(cfg.phantom.duty_sum)
 

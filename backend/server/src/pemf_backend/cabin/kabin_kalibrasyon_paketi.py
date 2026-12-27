@@ -11,8 +11,8 @@ PAKET (`PEMF-kabin-kalibrasyonu-<tarih>.zip`, sıkıştırmasız): kalibrasyon d
 "var": false). DOSYA BİÇİMİ DEĞİŞMEZ: içe aktarılan dosyalar dışa aktarılanlarla bayt bayt aynıdır → yayındaki 1.9.53 de okur.
 
 İÇE AKTARMA sırası (hepsi geçmeden diske tek bayt YAZILMAZ): zip yol güvenliği (üst dizin / mutlak yol / klasör / sembolik bağ / aşırı
-boyut / dosya sayısı) → künye → her dosyanın boyutu + sha256'sı → ürünün BUGÜNKÜ okuyucuları (`ai_hub.odak.alan.kalibrasyon_oku`,
-`ai_hub.cv_ortak.sabit_duzlem.yukle` — AYNI fonksiyonlar, kopya mantık YOK; geçici kafeste) → mevcut dosyalar zaman damgalı YEDEK
+boyut / dosya sayısı) → künye → her dosyanın boyutu + sha256'sı → ürünün BUGÜNKÜ okuyucuları (`pemf_ai.odak.alan.kalibrasyon_oku`,
+`pemf_ai.cv_ortak.sabit_duzlem.yukle` — AYNI fonksiyonlar, kopya mantık YOK; geçici kafeste) → mevcut dosyalar zaman damgalı YEDEK
 klasörüne → geçici adlara yazım + `os.replace`; yarıda kalırsa yazılanlar yedekten geri konur (eski hâl).
 
 KABİN KİMLİĞİ (`pemf_backend.cabin.kabin_kimligi`; OF1b: ST-Link SN + kartın 96 bit UID'i, ikisi de varsa UID belirleyici): kalibrasyonun kabini künyede ve veri kökünde AYRI bir yan dosyada (`kabin_kimligi.json` —
@@ -96,13 +96,13 @@ def _neden_metni(e: PaketHatasi) -> str:
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 
 
 def _alan():
-    from ai_hub.odak import alan
+    from pemf_ai.odak import alan
 
     return alan
 

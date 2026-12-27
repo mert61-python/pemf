@@ -36,7 +36,7 @@ _EYLEM_PETRI = (
 
 @pytest.mark.parametrize("model,boz,neden", DURUMLAR, ids=_IDS)
 def test_KRITIK_kapi_her_kosulda_SURULEMEZ_ve_EYLEM_soyler(model, boz, neden):
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     k = pk.degerlendir(_Sonuc(**boz), model=model)
     assert k["surulebilir"] is False and neden in k["nedenler"], k
@@ -44,7 +44,7 @@ def test_KRITIK_kapi_her_kosulda_SURULEMEZ_ve_EYLEM_soyler(model, boz, neden):
 
 
 def test_KRITIK_kapi_EKSIK_alanda_FAIL_CLOSED_ve_gecerli_sonucta_ACIK():
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     # v1 sonucu (pemf_valid / reliable alanı YOK) sürülebilir SAYILMAZ.
     eski = type("V1", (), {"success": True, "warnings": [], "method": "aruco_pnp"})()
@@ -58,7 +58,7 @@ def test_KRITIK_kapi_EKSIK_alanda_FAIL_CLOSED_ve_gecerli_sonucta_ACIK():
 
 
 def test_ic_ice_uyari_kodu_COZULUR():
-    from ai_hub.cv_ortak import pemf_kapisi as pk
+    from pemf_ai.cv_ortak import pemf_kapisi as pk
 
     assert pk.uyari_kodlari(["ring_unavailable: ring_partial: halkanin %31'i", "pemf_axis_sign_assumed: x"]) == [
         "ring_unavailable",

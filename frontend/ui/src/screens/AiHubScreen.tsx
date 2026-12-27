@@ -3244,7 +3244,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
  * bu iki kolu sahada çevirebilmesi gerekiyor.
  *
  * ⚠️ SINIR TABLOSU BİR TEL SÖZLEŞMESİDİR: tek kaynak
- * `ai_hub/inference_petri_dish/petri_ayar.py::SINIRLAR` + `varsayilanlar()`. TypeScript Python'u
+ * `backend/ai/src/pemf_ai/inference_petri_dish/petri_ayar.py::SINIRLAR` + `varsayilanlar()`. TypeScript Python'u
  * import edemediği için değerler burada KOPYA duruyor; `tests/test_petri_ayar_parametreleri.py`
  * eşitliği kilitler → sessizce ayrışamaz (`_PETRI_NOT_PLATE` ile aynı desen).
  */
@@ -5388,7 +5388,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
               points={[t("ai.organ.nokta1"), t("ai.organ.nokta2")]} />;
           })()}
           {/* ⚠️ "PnP undefinedpx" (saha, 2026-09-11): alan koşulsuz basılıyordu ve GPU
-              profilinde `pnp_residual_px` HİÇ gelmiyordu (`ai_service/app.py`de yoktu).
+              profilinde `pnp_residual_px` HİÇ gelmiyordu (`backend/ai/src/pemf_ai_service/app.py`de yoktu).
               Backend tarafı ADIM 2'de düzeltildi; burası İKİNCİ savunma: alan yoksa
               teknik satırda "—" çıkar. Bir sayı uydurmak (0px) daha kötü olurdu —
               operatör onu "mükemmel uyum" diye okur. */}

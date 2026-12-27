@@ -15,7 +15,7 @@ from pemf_testkit import capraz, kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 KOK = str(kok())
-IMG = os.path.join(KOK, "ai_hub", "inference_cat_organ", "test_img", "synthetic_aruco_test.jpg")
+IMG = os.path.join(KOK, "backend/ai/src/pemf_ai", "inference_cat_organ", "test_img", "synthetic_aruco_test.jpg")
 
 
 @pytest.fixture
@@ -24,11 +24,11 @@ def ongorucu(monkeypatch, tmp_path):
 
     ⚠️ İNCELEME-2 i5-F-1: "yok" kolu `varsayilan_kabin_yaml`ı var OLMAYAN BİR YOLA yamalar (istisna dalı); üründe paketli
     dosya gerçekten yoksa işlev None döner ve istisna HİÇ oluşmaz → "gercek_yok" modülün KENDİ varsayılan yolunu yok eder."""
-    from ai_hub.inference_cat_organ import catorgan_predictor as cp
-    from ai_hub.inference_cat_organ.lib import cabin_config as lcc
-    from ai_hub.inference_cat_organ.lib import runners
-    from ai_hub.inference_cat_organ.lib.canonical import KEYPOINT_NAMES
-    from ai_hub.inference_cat_organ.lib.geometry import CANONICAL_CAT_3D
+    from pemf_ai.inference_cat_organ import catorgan_predictor as cp
+    from pemf_ai.inference_cat_organ.lib import cabin_config as lcc
+    from pemf_ai.inference_cat_organ.lib import runners
+    from pemf_ai.inference_cat_organ.lib.canonical import KEYPOINT_NAMES
+    from pemf_ai.inference_cat_organ.lib.geometry import CANONICAL_CAT_3D
 
     h, w = cv2.imread(IMG).shape[:2]
     xs = np.array([CANONICAL_CAT_3D[n][0] for n in KEYPOINT_NAMES])

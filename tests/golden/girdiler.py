@@ -66,4 +66,4 @@ CKD_EKSIK = dict(CKD_HASTA, sod=None, rc=None, rbc=None)
 
 # ── RNA ─────────────────────────────────────────────────────────────────────
 # Uç nokta `pd.read_csv(..., index_col=0)` kullanır; ölçüm de aynısını kullanmalı.
-RNA_CSV = "ai_hub/PEMF_AI_Test_Girdileri/11_BobrekRNA.csv"
+RNA_CSV = "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/11_BobrekRNA.csv"

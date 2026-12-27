@@ -25,10 +25,10 @@ EXE, SLA = sp.EXE_REL, sp.SLA_REL
 def _sahte_dist(tmp: Path) -> Path:
     """`test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA._sahte_dist` düzeni (paketleme doğrulamasının aradığı asgari ağaç)."""
     d = tmp / "dist" / "PEMF_Backend"
-    for alt in ("ai_hub", "frontend/dist", "bin/mosquitto", "torch", "ai_models/ai_hub/inference_cat_organ/models"):
+    for alt in ("pemf_ai", "frontend/dist", "bin/mosquitto", "torch", "ai_models/ai_hub/inference_cat_organ/models"):
         (d / "_internal" / alt).mkdir(parents=True, exist_ok=True)
     (d / "PEMF_Backend.exe").write_bytes(b"EXE")
-    (d / "_internal" / "ai_hub" / "model.pyd").write_bytes(b"PYD")
+    (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
     (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>", encoding="utf-8")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH")

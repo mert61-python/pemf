@@ -7,10 +7,10 @@ guii'de ANA model olduğu için SHAP TreeExplainer ek ağırlık/GPU gerektirmed
 mertebesinde özellik-katkısı üretebilir (inference(1) _run_xai bunu diske PNG/CSV yazar —
 backend'e JSON alan olarak taşınmalı).
 
-DÜZELTME: ai_hub.cat_disease.xai_top_features TEK-KAYNAK fonksiyonu (predictor'ın kendi
+DÜZELTME: pemf_ai.cat_disease.xai_top_features TEK-KAYNAK fonksiyonu (predictor'ın kendi
 pkl modeli üzerinde TreeExplainer; tahmin edilen sınıfın katmanı; top-N |katkı|);
 DiseaseInput.explain=true → yanıtta "xai" alanı; XAI hatası analizi ASLA düşürmez
-(xai_error alanına düşer); ai_service /infer/disease AYNI fonksiyonla parite (kapı-paritesi
+(xai_error alanına düşer); pemf_ai_service /infer/disease AYNI fonksiyonla parite (kapı-paritesi
 dersi). Jeton: aynı uç → yeni yol yok (Faz 0 karar #6: analizin parçası).
 """
 
@@ -27,10 +27,9 @@ def _sahte_predictor():
     """CI-koşulabilir sahte: sklearn RF (TreeExplainer native destekler) + gerçek _encode.
     Sınıf-0 'Coughing_bin' (idx 8) ile GÜÇLÜ ilişkilendirilir → öksürüklü girdide
     Coughing_bin top-3 katkıda olmalı (anlamlılık ölçülür, varlık değil)."""
+    from pemf_ai.cat_disease.inference_cat_disease import CatDiseasePredictor
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.preprocessing import StandardScaler
-
-    from ai_hub.cat_disease.inference_cat_disease import CatDiseasePredictor
 
     rng = np.random.default_rng(5)
     n = 240
@@ -57,7 +56,7 @@ _GIRDI = {"age": 3, "weight": 4.2, "hr": 165, "temp": 39.4, "duration": 5, "symp
 
 # ── 1) Modül fonksiyonu: anlamlılık + determinizm ────────────────────────────
 def test_KRITIK_xai_top_features_ANLAMLI_katki_doner():
-    from ai_hub.cat_disease.inference_cat_disease import FEATURE_NAMES, xai_top_features
+    from pemf_ai.cat_disease.inference_cat_disease import FEATURE_NAMES, xai_top_features
 
     p = _sahte_predictor()
     res = xai_top_features(p, **_GIRDI, top_n=7)
@@ -72,7 +71,7 @@ def test_KRITIK_xai_top_features_ANLAMLI_katki_doner():
 
 
 def test_KRITIK_xai_top_features_DETERMINISTIK():
-    from ai_hub.cat_disease.inference_cat_disease import xai_top_features
+    from pemf_ai.cat_disease.inference_cat_disease import xai_top_features
 
     p = _sahte_predictor()
     a = xai_top_features(p, **_GIRDI)
@@ -114,7 +113,7 @@ def test_KARSIT_KANIT_explain_yoksa_sozlesme_AYNEN(istemci):
 def test_KRITIK_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
     """Plan kuralı: açıklama İKİNCİL — hatası ana analizi asla düşürmez (zarif düşüş)."""
     client, air = istemci
-    import ai_hub.cat_disease.inference_cat_disease as icd
+    import pemf_ai.cat_disease.inference_cat_disease as icd
 
     def _patla(*a, **k):
         raise RuntimeError("shap patladı (test)")
@@ -127,10 +126,10 @@ def test_KRITIK_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
     assert "xai" not in body and body.get("xai_error"), "hata durumu xai_error ile işaretlenmedi"
 
 
-# ── 3) parite: ai_service aynı fonksiyonu çağırır ────────────────────────────
+# ── 3) parite: pemf_ai_service aynı fonksiyonu çağırır ────────────────────────────
 def test_YAPISAL_ai_service_disease_XAI_paritesi():
 
-    src = (kok() / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (kok() / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8")
     i = src.index('post("/infer/disease")')
     govde = src[i : src.index('post("/infer/', i + 10)]
     assert "xai_top_features" in govde and "explain" in govde, (
@@ -159,8 +158,7 @@ def test_KRITIK_GERCEK_XGBoost_modeliyle_XAI_URETILIR():
     capraz.paket_yoksa_atla("xgboost")
     # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/eser.py).
     from golden import eser as _eser
-
-    from ai_hub.cat_disease.inference_cat_disease import CatDiseasePredictor, xai_top_features
+    from pemf_ai.cat_disease.inference_cat_disease import CatDiseasePredictor, xai_top_features
 
     p = _eser.yukle(CatDiseasePredictor, _KEDI_ESERLERI, "cat_disease")
 
@@ -184,8 +182,7 @@ def test_KRITIK_XGBoost_yolu_shap_TreeExplainer_KULLANMAZ(monkeypatch):
 
     # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/eser.py).
     from golden import eser as _eser
-
-    from ai_hub.cat_disease.inference_cat_disease import CatDiseasePredictor, xai_top_features
+    from pemf_ai.cat_disease.inference_cat_disease import CatDiseasePredictor, xai_top_features
 
     p = _eser.yukle(CatDiseasePredictor, _KEDI_ESERLERI, "cat_disease")
 

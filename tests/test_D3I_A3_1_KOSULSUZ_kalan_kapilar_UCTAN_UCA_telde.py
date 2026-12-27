@@ -298,9 +298,8 @@ def test_oneri_KIP_UYUSMAZLIGI_409_iki_yonde(o, monkeypatch):
 
 def test_kosulsuz_NORMALIZASYON_dogrudan_cagri_FieldInfo_ve_dogruluk_nesneleri_ACMAZ(o):
     from fastapi import Form
+    from pemf_ai.cv_ortak import pemf_kapisi
     from pemf_backend.ai import ai_pro_hedef as hedef
-
-    from ai_hub.cv_ortak import pemf_kapisi
 
     for deger in (Form(False), Form(None), 1, "true", [1], object()):
         assert hedef.kosulsuz_ayarla(o.petri, deger) is False, repr(deger)

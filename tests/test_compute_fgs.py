@@ -2,8 +2,7 @@
 """Kritik yol: FGS skorlama — yetersiz keypoint -> -1 (tespit-yok sinyali, 0 'Ağrı Yok' DEĞİL)."""
 
 import numpy as np
-
-from ai_hub.cat_landmark.inference_cat_landmark import compute_fgs
+from pemf_ai.cat_landmark.inference_cat_landmark import compute_fgs
 
 
 def test_insufficient_keypoints_returns_negative_not_zero():

@@ -14,7 +14,7 @@ SÖZLEŞME:
     2026-11-10): sabit 1920×1080 DEĞİL; kalibrasyon yoksa `set(W, 9999)` + `set(H, 9999)` = kameranın EN YÜKSEK kendi modu (sürücü
     desteklediğine indirir; ölçülen Pusat / HP: 1920×1080), sabit düzlem kalibrasyonu varsa onun boyutu (`test_KD_*`);
   * kenar oranı farklı karede K ölçeklemesi REDDİ → yaklaşık K;
-  * 1080p kalibrasyonu `ai_hub/cv_ortak/kalibrasyon/` altında; üç YAML aynı dizgeyle ona çözülür;
+  * 1080p kalibrasyonu `backend/ai/src/pemf_ai/cv_ortak/kalibrasyon/` altında; üç YAML aynı dizgeyle ona çözülür;
   * taban işareti (normal "+Y", `up_cabin [0,0,1]`, `qr_to_origin_cm`, `hedef_duzlem_eksen "Y"`) uçtan uca doğru konum verir.
 Sahte kamera EN ALT katta (`cv2.VideoCapture` yerine) — gerçek kamera AÇILMAZ.
 """
@@ -33,11 +33,11 @@ from pemf_testkit import capraz, kok
 from pemf_testkit.ortak.T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri
 
 KOK = kok()
-KALIBRASYON = KOK / "ai_hub" / "cv_ortak" / "kalibrasyon" / "pusat_fhd_1920x1080_M2.npz"
+KALIBRASYON = KOK / "backend/ai/src/pemf_ai" / "cv_ortak" / "kalibrasyon" / "pusat_fhd_1920x1080_M2.npz"
 YAML_DIZGESI = "cv_ortak/kalibrasyon/pusat_fhd_1920x1080_M2.npz"
-PETRI_YAML = KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
-FANTOM_YAML = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
-KEDI_YAML = KOK / "ai_hub" / "inference_cat_organ" / "cabin_config_example.yaml"
+PETRI_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
+FANTOM_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
+KEDI_YAML = KOK / "backend/ai/src/pemf_ai" / "inference_cat_organ" / "cabin_config_example.yaml"
 
 
 # ── seçim + açılış ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -228,14 +228,14 @@ def test_KRITIK_uclar_secim_YOKSA_409_eylem_metni_ve_onay_TUKETILMEZ(veri, monke
 
 
 def _intr_1080():
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics
 
     K = np.array([[1279.83, 0, 960.0], [0, 1279.83, 540.0], [0, 0, 1.0]])
     return CameraIntrinsics(K=K, D=np.zeros(5), image_size=(1920, 1080), rms=0.885)
 
 
 def test_KRITIK_olcekli_intrinsics_KENAR_ORANI_farkliysa_REDDEDER():
-    from ai_hub.cv_ortak.coord_transform import olcekli_intrinsics
+    from pemf_ai.cv_ortak.coord_transform import olcekli_intrinsics
 
     assert olcekli_intrinsics(_intr_1080(), 640, 480) is None, (
         "16:9 kalibrasyonu 4:3 kareye ölçeklendi (anizotrop yanlış K)"
@@ -249,7 +249,7 @@ def test_KRITIK_olcekli_intrinsics_KENAR_ORANI_farkliysa_REDDEDER():
 
 
 def test_KRITIK_fantom_hatti_red_sonrasi_YAKLASIK_K_ya_duser(monkeypatch):
-    import ai_hub.inference_em_fantom.phantom_cv_v3.pipeline as fp
+    import pemf_ai.inference_em_fantom.phantom_cv_v3.pipeline as fp
 
     yaklasik = object()
     monkeypatch.setattr(fp, "approx_intrinsics_from_marker", lambda *_a, **_k: yaklasik)
@@ -259,7 +259,7 @@ def test_KRITIK_fantom_hatti_red_sonrasi_YAKLASIK_K_ya_duser(monkeypatch):
 
 
 def test_KRITIK_petri_hatti_red_sonrasi_YAKLASIK_K_ya_duser(monkeypatch):
-    import ai_hub.inference_petri_dish.petri_cv_v2.pipeline as pp
+    import pemf_ai.inference_petri_dish.petri_cv_v2.pipeline as pp
 
     yaklasik = object()
     monkeypatch.setattr(pp, "approx_intrinsics_from_marker", lambda *_a, **_k: yaklasik)
@@ -279,10 +279,10 @@ def test_KRITIK_kalibrasyon_dosyasi_COMMITLI_ve_tezgah_olcumuyle_AYNI():
 
 def test_KRITIK_uc_YAML_ayni_dizgeyle_kalibrasyona_COZULUR():
     yaml = capraz.paket_yoksa_atla("yaml")
-    from ai_hub.cv_ortak.cabin_config import load_cabin_config
-    from ai_hub.inference_cat_organ.lib.cabin_config import has_perspective_data
-    from ai_hub.inference_cat_organ.lib.cabin_config import load_cabin_config as kedi_yukle
-    from ai_hub.inference_cat_organ.lib.camera import load_intrinsics
+    from pemf_ai.cv_ortak.cabin_config import load_cabin_config
+    from pemf_ai.inference_cat_organ.lib.cabin_config import has_perspective_data
+    from pemf_ai.inference_cat_organ.lib.cabin_config import load_cabin_config as kedi_yukle
+    from pemf_ai.inference_cat_organ.lib.camera import load_intrinsics
 
     for p in (PETRI_YAML, FANTOM_YAML, KEDI_YAML):
         assert yaml.safe_load(p.read_text(encoding="utf-8"))["camera"]["intrinsics_npz"] == YAML_DIZGESI, p
@@ -295,7 +295,7 @@ def test_KRITIK_uc_YAML_ayni_dizgeyle_kalibrasyona_COZULUR():
 
 
 def test_KRITIK_kedi_hatti_K_yi_kare_boyutuna_OLCEKLER_kenar_orani_farkliysa_REDDEDER():
-    from ai_hub.inference_cat_organ.lib.camera import olcekli_ic_parametre
+    from pemf_ai.inference_cat_organ.lib.camera import olcekli_ic_parametre
 
     intr = {"K": _intr_1080().K, "D": np.zeros(5), "image_size": (1920, 1080)}
     assert olcekli_ic_parametre(intr, (1080, 1920, 3)) is intr
@@ -309,7 +309,7 @@ def test_KRITIK_kedi_hatti_K_yi_kare_boyutuna_OLCEKLER_kenar_orani_farkliysa_RED
 
 def _taban_cfg(tmp_path):
     yaml = capraz.paket_yoksa_atla("yaml")
-    from ai_hub.cv_ortak.cabin_config import load_cabin_config
+    from pemf_ai.cv_ortak.cabin_config import load_cabin_config
 
     d = yaml.safe_load(PETRI_YAML.read_text(encoding="utf-8"))
     d["aruco"]["normal_axis_in_cabin"] = "+Y"  # işaret TABANDA, yüzü yukarı
@@ -327,8 +327,7 @@ def test_OLCUM_taban_isareti_uctan_uca_konum_DOGRU(tmp_path):
     """Tavandaki kamera (3,5; 15; −4) cm tabana bakar; işaretin 4 köşesi izdüşürülüp GERÇEK `solvePnP` ile poz çözülür; plaka
     düzlemindeki hedefin pikseli GERÇEK `pixel_to_cabin_mm` ile kabine döner → ≤ 1 mm. İşaret doğru yönde: `isaret_ters_mi` False."""
     import cv2
-
-    from ai_hub.cv_ortak import coord_transform as ct
+    from pemf_ai.cv_ortak import coord_transform as ct
 
     cfg = _taban_cfg(tmp_path)
     intr = _intr_1080()

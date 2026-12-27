@@ -6,7 +6,7 @@ loglarından tek tek doğrulandı, 2026-08-18):
   • `backend/server/src/pemf_backend/backend_service.py:21` modül düzeyinde `import uvicorn` → paket `requirements-test.txt`te
     yokken onu import eden ~20 test CI'da `ModuleNotFoundError` ile düştü (2026-08-10/12 arası
     15 koşu kırmızı; hattın İLK yeşili bu yüzden gecikti).
-  • `ai_service/app.py:23` modül düzeyinde `import onnxruntime` → aynı sınıf, 2026-08-18'de
+  • `backend/ai/src/pemf_ai_service/app.py:23` modül düzeyinde `import onnxruntime` → aynı sınıf, 2026-08-18'de
     yeniden ateşledi (62eaec7, cce00d3); `importorskip` ile kapatıldı.
   • Her seferinde teşhis aynıydı, ama kapı olmadığı için tekrar tekrar REAKTİF yamalandı.
 
@@ -36,7 +36,7 @@ KOK = pemf_testkit.kok()
 
 #: Üretim kodu: testlerin import ettiği, CI'da modül düzeyinde yüklenen ağaçlar.
 # ⚠️ YS1g (26-11): `servers` / `utils` 2026-09-18'de (F4) backend/server/src/pemf_backend/ altına TAŞINDI ama burada kök adıyla kalmıştı → kapı o günden
-# beri yalnız backend_service.py + ai_service'i tarıyordu (KÖR). Kökler backend/server/src/pemf_backend altında + her kök VAR mı kanıtlanır.
+# beri yalnız backend_service.py + pemf_ai_service'i tarıyordu (KÖR). Kökler backend/server/src/pemf_backend altında + her kök VAR mı kanıtlanır.
 _URETIM = (
     "backend/server/src/pemf_backend/backend_service.py",
     "backend/server/src/pemf_backend/api",
@@ -53,7 +53,7 @@ _URETIM = (
     "backend/server/src/pemf_backend/network",
     "backend/server/src/pemf_backend/modules",
     "backend/server/src/pemf_backend/common",
-    "ai_service",
+    "backend/ai/src/pemf_ai_service",
 )
 
 #: requirements-test.txt baş yorumundaki BİLİNÇLİ "ağır AI" muafiyeti (lazy yüklenirler).
@@ -101,6 +101,17 @@ def _bildirilenler(dosya: str | None = None, _gorulen: set | None = None) -> set
     return adlar
 
 
+#: Birinci taraf paketlerin içe aktarma kökleri (pyproject `pythonpath` ile aynı küme).
+_SRC_KOKLERI = tuple(KOK / "backend" / taraf / "src" for taraf in ("server", "ai"))
+
+
+def _modul_adi(dosya: Path) -> str:
+    """Üretim dosyasının içe aktarma adı. Eskiden yolun İLK parçası alınıyordu: `src` düzeninde o hep `backend`tir, hiçbir testin
+    importuyla eşleşmez → ağır paket koruması sessizce boşa düşmüştü."""
+    kok = next(k for k in _SRC_KOKLERI if dosya.is_relative_to(k))
+    return ".".join(dosya.relative_to(kok).with_suffix("").parts).removesuffix(".__init__")
+
+
 def _modul_duzeyi_importlar(dosya: Path, derin: bool = False) -> set[str]:
     """Dosyanın modül düzeyindeki (derin=True: İŞLEV İÇİ / lazy dahil — YS1g requests vakası), try/except ile KORUNMAYAN
     üçüncü-parti import kökleri."""
@@ -119,10 +130,8 @@ def _modul_duzeyi_importlar(dosya: Path, derin: bool = False) -> set[str]:
     # olcuyordu -> tasima sonrasi `utils`/`controllers` DIS BAGIMLILIK sanildi ve kapi
     # yanlis kirmizi verdi. Iki kok de taranir.
     yerel = {p.stem for p in KOK.glob("*.py")} | {p.name for p in KOK.iterdir() if p.is_dir()}
-    _BACKEND = KOK / "backend" / "server" / "src"
-    if _BACKEND.is_dir():
-        yerel |= {p.name for p in _BACKEND.iterdir() if p.is_dir()}
-        yerel |= {p.stem for p in _BACKEND.glob("*.py")}
+    for src in _SRC_KOKLERI:  # C9: AI paketi `backend/ai/src`
+        yerel |= {p.name for p in src.iterdir() if p.is_dir()} | {p.stem for p in src.glob("*.py")}
     kokler = set()
     for dugum in ast.walk(agac) if derin else agac.body:
         if id(dugum) in korumali:
@@ -183,12 +192,11 @@ def test_KRITIK_agir_muaf_modulleri_import_eden_testler_KORUMALI():
     `pytest.importorskip("<paket>")` ya da `capraz.paket_yoksa_atla("<paket>")` (D5-F) içermeli — yoksa CI'da ModuleNotFoundError
     seli."""
     # Hangi üretim modülü hangi ağır paketi çekiyor?
-    agir_ceken: dict[str, set[str]] = {}  # "ai_service" -> {"onnxruntime"}
+    agir_ceken: dict[str, set[str]] = {}  # "pemf_ai_service.app" -> {"onnxruntime"}
     for f in _uretim_dosyalari():
         agirlar = _modul_duzeyi_importlar(f) & AGIR_MUAF
         if agirlar:
-            ust = f.relative_to(KOK).parts[0].removesuffix(".py")
-            agir_ceken.setdefault(ust, set()).update(agirlar)
+            agir_ceken.setdefault(_modul_adi(f), set()).update(agirlar)
     # 2026-08-26: onnxruntime/sklearn muafiyetten çıkınca (artık requirements-test'te kurulu)
     # bu kapsam modül-düzeyi-ağır-temiz kaldı — bu İYİ durumdur, bayatlama değil. Boşken
     # ihlal döngüsü zaten no-op; asıl koruma (testlerin doğrudan ağır çekmesi) birinci testte.
@@ -206,9 +214,9 @@ def test_KRITIK_agir_muaf_modulleri_import_eden_testler_KORUMALI():
         importlar = set()
         for dugum in ast.walk(agac):
             if isinstance(dugum, ast.Import):
-                importlar.update(a.name.split(".")[0] for a in dugum.names)
+                importlar.update(a.name for a in dugum.names)
             elif isinstance(dugum, ast.ImportFrom) and dugum.level == 0 and dugum.module:
-                importlar.add(dugum.module.split(".")[0])
+                importlar.update({dugum.module, *(f"{dugum.module}.{a.name}" for a in dugum.names)})
         for modul, paketler in agir_ceken.items():
             if modul in importlar:
                 for paket in paketler:
@@ -234,8 +242,8 @@ def test_KARSIT_KANIT_kapi_bos_gecmiyor():
     assert "uvicorn" in _modul_duzeyi_importlar(
         KOK / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
     )
-    # ai_service ağır paket çekiyor ve yakalanıyor.
-    assert "onnxruntime" in _modul_duzeyi_importlar(KOK / "ai_service" / "app.py")
+    # pemf_ai_service ağır paket çekiyor ve yakalanıyor.
+    assert "onnxruntime" in _modul_duzeyi_importlar(KOK / "backend/ai/src/pemf_ai_service" / "app.py")
     # Sahte bir bildirilen kümesiyle sorun ÜRETİLİYOR (mutasyon simülasyonu).
     sahte = _karsilanmayanlar(bildirilen - {"uvicorn"})
     assert "uvicorn" in sahte, "uvicorn requirements'tan düşünce kapı YAKALAMIYOR — kapı bozuk"
@@ -254,6 +262,8 @@ def test_KARSIT_KANIT_ISLEV_ICI_import_ve_tasinan_kokler_OLCULUYOR_YS1g():
     assert any(d.startswith("backend/server/src/pemf_backend/security/") for d in sahte.get("requests", [])), (
         f"requests düşünce YAKALANMADI: {sahte}"
     )
+    adlar = {_modul_adi(p) for p in _uretim_dosyalari()}
+    assert {"pemf_ai_service.app", "pemf_ai_service", "pemf_backend.api.api_server"} <= adlar, sorted(adlar)[:10]
     assert {"api", "common", "network"} <= {
         p.relative_to(KOK).parts[4] for p in _uretim_dosyalari() if len(p.relative_to(KOK).parts) > 5
     }

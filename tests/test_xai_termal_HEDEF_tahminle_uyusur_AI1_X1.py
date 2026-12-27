@@ -7,7 +7,7 @@ hocanın 1.10'u) veteriner ekranındaki harita ("kırmızı = karara güçlü et
 Ayrıca varsayılan Grad-CAM++ tek lojitli modelde sınıf-duyarsız: Sick↔Healthy hedef haritaları Spearman rho 0,83–0,95;
 HiRes-CAM −0,45…−0,76 (hocanın ölçümü 0,91 / −0,66).
 Düzeltme (hocanın ata → v2 farkı guii'nin sertleştirilmiş fonksiyonuna YAMA): hedef = tahmin edilen sınıf (Sick +lojit,
-Healthy −lojit), varsayılan yöntem HiRes-CAM; yanıt açıklanan sınıfı (`hedef`) taşır; router ve ai_service tahmini XAI'ye
+Healthy −lojit), varsayılan yöntem HiRes-CAM; yanıt açıklanan sınıfı (`hedef`) taşır; router ve pemf_ai_service tahmini XAI'ye
 geçirir; arayüz başlığı açıklanan kararı söyler (jest: `termalIsiHaritasiHedefi.test.tsx`).
 Test girdileri: `tests/xai_veri/KAYNAK.md` (03a / 03b'nin 224×224 kayıpsız PNG'si — model girdisi bayt-aynı).
 """
@@ -46,7 +46,7 @@ def gercek_model():
 
     if not eser_var_mi(_PT, _ONNX):
         atla(f"termal ağırlıkları yok ({_PT}, {_ONNX})")
-    from ai_hub.cat_thermal import inference_cat_thermal as ict
+    from pemf_ai.cat_thermal import inference_cat_thermal as ict
 
     return ict, ict.CatThermalPredictor(model_name="GhostNetV2")
 
@@ -116,7 +116,7 @@ def test_KRITIK_varsayilan_yontem_SINIF_DUYARLI_haritalar_tamamlayici(gercek_mod
 
 def test_KRITIK_gecersiz_hedef_REDDEDILIR():
     """Yanlış yazılmış hedef sessizce 'Sick'e düşmemeli (ağırlıksız: doğrulama model yüklenmeden önce)."""
-    from ai_hub.cat_thermal import inference_cat_thermal as ict
+    from pemf_ai.cat_thermal import inference_cat_thermal as ict
 
     with pytest.raises(ValueError):
         ict.xai_termal_isi_haritasi(str(SAGLIKLI), pt_path="yok.pt", hedef_sinif="sick ")
@@ -142,7 +142,7 @@ def _jpg_b64() -> str:
 @pytest.mark.parametrize("etiket", ["Healthy", "Sick"])
 def test_KRITIK_router_tahmini_XAI_ye_gecirir_ve_hedefi_dondurur(istemci, monkeypatch, etiket):
     client, air = istemci
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
 
     class _P:
         def predict(self, image_path, threshold=0.5):
@@ -169,8 +169,8 @@ def test_KRITIK_router_tahmini_XAI_ye_gecirir_ve_hedefi_dondurur(istemci, monkey
 @pytest.mark.parametrize("etiket", ["Healthy", "Sick"])
 def test_KRITIK_ai_service_tahmini_XAI_ye_gecirir_PARITE(monkeypatch, etiket):
     capraz.paket_yoksa_atla("onnxruntime")
-    import ai_hub.cat_thermal.inference_cat_thermal as ict
-    import ai_service.app as sapp
+    import pemf_ai.cat_thermal.inference_cat_thermal as ict
+    import pemf_ai_service.app as sapp
 
     class _Oturum:
         def get_providers(self):

@@ -18,8 +18,7 @@ from __future__ import annotations
 import types
 
 import pytest
-
-from ai.hybrid_recommender import CLINICAL_PROTOCOLS, create_recommender, get_literature_recommendation
+from pemf_ai.oneri.hybrid_recommender import CLINICAL_PROTOCOLS, create_recommender, get_literature_recommendation
 
 #: Arayüzün 8 hedefi (ControlScreen.tsx AUTO_TARGETS) — doz test_literatur_hedef_sozlesmesi.BEKLENEN_DOZ ile aynı (pinli).
 _ARAYUZ = {

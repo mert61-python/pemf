@@ -49,15 +49,14 @@ def kal_sozlugu(poz: str = "ref") -> dict:
 
 
 def harita(poz: str = "ref"):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     return sd.DuzlemHaritasi(kal_sozlugu(poz))
 
 
 def intr():
     import numpy as np
-
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics
 
     ip = kal_ref()["ic_parametre"]
     k = kal_ref()["kamera"]
@@ -70,6 +69,6 @@ def intr():
 
 
 def duzelt(bgr):
-    from ai_hub.cv_ortak.coord_transform import undistort_image
+    from pemf_ai.cv_ortak.coord_transform import undistort_image
 
     return undistort_image(bgr, intr())

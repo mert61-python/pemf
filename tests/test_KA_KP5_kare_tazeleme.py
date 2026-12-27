@@ -132,10 +132,9 @@ def test_KRITIK_dogrula_karesi_IZGARADAN_ONCE_isaret_pozunu_tazeler_ozeti_doner(
     import pemf_backend.ai.ai_pro_hedef as hedef
     import pemf_backend.api.settings_router as sr
     from fastapi.testclient import TestClient
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
     from pemf_backend.api import api_server as apis
     from pemf_backend.cabin import kabin_isaret_konumu as kik
-
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)

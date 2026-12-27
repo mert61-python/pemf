@@ -27,17 +27,17 @@ capraz.paket_yoksa_atla("celldetection", sebep="celldetection kurulu değil — 
 cv2 = capraz.paket_yoksa_atla("cv2")
 
 KOK = kok()
-GIRDI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
+GIRDI = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 
-if importlib.util.find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn") is None:
+if importlib.util.find_spec("pemf_ai.inference_paper_dilek_hoca.cell.cpn") is None:
     capraz.atla("cell/cpn.py teslim edilmemiş (İZLENİR — yokluğu taşıma/silmedir) — gerçek-model testi atlanır")
 
-import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m  # noqa: E402
+import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m  # noqa: E402
 
 # PT: modül dizini → pt_coz (assets/models) — yoksa atla (sessiz değil, sebepli)
 try:
     if not m.DEFAULT_MODEL.exists():
-        from ai_hub.xai_utils.pt_yolu import pt_coz
+        from pemf_ai.xai_utils.pt_yolu import pt_coz
 
         pt_coz(m._PT_REL)
 except Exception as _e:  # pragma: no cover - ortam koşulu

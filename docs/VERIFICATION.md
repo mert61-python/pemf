@@ -446,9 +446,9 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
 > üstünde (`normal_axis_in_cabin: "+Y"`) · lens tavan camının üstünde, `fixed_position_cm: [2.75, 19.5, -12.25]`,
 > `to_marker_cm: 40.3` · petri `hedef_duzlem_cm: -17.2`. Petri deney yerinde **24/24 kuyu** (±1,3 cm) ölçüldü; fantom ölçülmedi.
 > Yukarıdaki 15 cm / 11×11 cm / `-20.0` değerleri ve aşağıdaki adım 1'in arka-duvar formülü (65×50×50) TARİHÇEDİR — güncel
-> yerleşim `ai_hub/KABIN_KURULUM_KILAVUZU.md` §0. Bayrak yine **0** (Y145 — açma kararı sahibin).
+> yerleşim `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0. Bayrak yine **0** (Y145 — açma kararı sahibin).
 
-**Yapılacak ölçüm (seçenekler ve tablo: `ai_hub/KABIN_KURULUM_KILAVUZU.md` §0.5):**
+**Yapılacak ölçüm (seçenekler ve tablo: `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0.5):**
 1. Kabin işaretini (15 cm, A4 ArUco) arka duvara DÜZ ve duvara PARALEL yapıştır (merkez sol
    duvardan 11 cm, tavandan 11 cm). YAPIŞTIRDIKTAN SONRA CETVELLE ÖLÇ ve gerçek değeri yaz:
    `qr_to_origin_cm = [32.5 - a, -(25 - b), -25]` (a = sol duvardan, b = tavandan cm);

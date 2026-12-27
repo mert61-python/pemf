@@ -4,7 +4,7 @@
 
 🔴 ÖLÇÜLEN DURUM (HEAD ebf1c3fe): `xai_top_features` determinizmi küresel `np.random` üzerine kurulu (get_state → seed(0) →
 KernelExplainer → set_state). shap 0.49.1 KernelExplainer'ın seed parametresi YOK; koalisyon örneklemesi küresel
-`np.random.choice` / `np.random.permutation` kullanır. Router (`asyncio.to_thread`) ve ai_service istekleri iş parçacıklarında
+`np.random.choice` / `np.random.permutation` kullanır. Router (`asyncio.to_thread`) ve pemf_ai_service istekleri iş parçacıklarında
 koşar → bir isteğin seed(0)'ı ötekinin örneklemesini ortadan keser, get_state/set_state sırası karışır.
 Ölçüm (sonda, 50 iş parçacığı Barrier ile aynı anda): 50 FARKLI sonuç, 0'ı tek iş parçacığı sonucuna eşit (ilk-7 kümesi bile
 değişti: `pe` düştü, `pcv` girdi; 1. sıra sg↔htn yer değiştirdi); küresel RNG durumu çağrı öncesine DÖNMEDİ.
@@ -73,7 +73,7 @@ def _durum_esit(a, b) -> bool:
 @gercek_model_gerekir
 def test_KRITIK_ckd_xai_KURESEL_on_durumdan_BAGIMSIZ():
     """Seed(0) kritik bölgede kurulmalı: farklı küresel ön-durumlarda sonuç BİREBİR aynı (4 ondalık, sıra dahil)."""
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     sonuclar = []
     for tohum in (1, 2, 3):
@@ -87,7 +87,7 @@ def test_KRITIK_ckd_xai_KURESEL_on_durumdan_BAGIMSIZ():
 
 @gercek_model_gerekir
 def test_KRITIK_ckd_xai_KURESEL_RNG_durumunu_GERI_YUKLER():
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     np.random.seed(4242)
     once = np.random.get_state()
@@ -100,7 +100,7 @@ def test_KRITIK_ckd_xai_KURESEL_RNG_durumunu_GERI_YUKLER():
 @gercek_model_gerekir
 def test_KRITIK_ckd_xai_ESZAMANLI_isteklerde_DETERMINISTIK():
     """N iş parçacığı Barrier ile AYNI ANDA aynı hastayı açıklar → hepsi tek iş parçacığı sonucuna eşit."""
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     ref = xai_top_features(_HASTA, top_n=7)
     np.random.seed(777)
@@ -131,9 +131,8 @@ def test_HATA_yolunda_da_KURESEL_durum_geri_yuklenir_ve_kilit_BIRAKILIR(monkeypa
     yükseltmesi, bellek) küresel np.random durumu YİNE çağrı öncesine döner (`finally`) ve kilit bırakılır — aksi hâlde tek
     bir hatalı istek sürecin geri kalanındaki RNG akışını seed(0)'da bırakır ya da sonraki tüm CKD açıklamalarını kilitler."""
     import shap
-
-    from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as ihd
-    from ai_hub.inference_human_kidney_disease import xai_top_features
+    from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as ihd
+    from pemf_ai.inference_human_kidney_disease import xai_top_features
 
     class _SahteHata(RuntimeError):
         pass

@@ -2,10 +2,10 @@
 # Author: mertaygn, cglrgrkn
 """Tahminci yükleyici — `sys.path`i KİRLETMEDEN.
 
-⚠️ NEDEN importlib: `ai_hub/` dizinini `sys.path`e eklemek `inference_em_petri` adını
-**pakete** çözer (`ai_hub/inference_em_petri/__init__.py`, `PetriPredictor` YOK). Oysa üretim
-yolu — `ai_hub/inference_petri_dish/petri_cv/pipeline.py` — aynı adın **modül dosyasına**
-çözülmesine dayanır ve kendi `sys.path` girdisini ekler. Testte `ai_hub`i öne almak bu ad
+⚠️ NEDEN importlib: `pemf_ai/` dizinini `sys.path`e eklemek `inference_em_petri` adını
+**pakete** çözer (`pemf_ai/inference_em_petri/__init__.py`, `PetriPredictor` YOK). Oysa üretim
+yolu — `backend/ai/src/pemf_ai/inference_petri_dish/petri_cv/pipeline.py` — aynı adın **modül dosyasına**
+çözülmesine dayanır ve kendi `sys.path` girdisini ekler. Testte `pemf_ai`yi öne almak bu ad
 çakışmasını tersine çevirir ve `test_petri_plausibility.py`nin 11 testini kırar (ölçüldü,
 2026-08-10). Bu yüzden burada dosyadan BENZERSİZ adla yüklenir; `sys.modules`taki gerçek adlar
 hiç dokunulmaz.
@@ -22,13 +22,13 @@ import sys
 
 def ckd_modulu():
     """CKD paketi `__init__.py`den `predict_one` ihraç eder → normal import yeterli."""
-    from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as m
+    from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as m
 
     return m
 
 
 def rna_tahminci():
     """RNA paketi `__init__.py`den `KidneyRnaPredictor` ihraç eder → normal import yeterli."""
-    from ai_hub.inference_human_kidney_rna import KidneyRnaPredictor
+    from pemf_ai.inference_human_kidney_rna import KidneyRnaPredictor
 
     return KidneyRnaPredictor()

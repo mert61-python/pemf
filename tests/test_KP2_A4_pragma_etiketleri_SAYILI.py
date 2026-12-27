@@ -37,7 +37,7 @@ ETIKETLI = re.compile(r"# pragma: no cover — (?P<etiket>[A-Z]+): (?P<neden>\S.
 #:   kamera_kimligi :45 (KP-4 B3; KD-2) `_msmf_kameralar` (66 satır) gerçek Media Foundation aygıt sorgusu (ctypes COM) — sarmalayıcı
 #:     `msmf_kameralar` (Windows dışı / hata → []) test EDİLİR; aygıt listesinin kendisi yalnız tezgâhta gerçek kamerayla
 BEKLENEN = {
-    "ai/hybrid_recommender.py": [("ULASILAMAZ", 2)],
+    "backend/ai/src/pemf_ai/oneri/hybrid_recommender.py": [("ULASILAMAZ", 2)],
     "backend/server/src/pemf_backend/database/patient_database.py": [("ULASILAMAZ", 1)],
     "backend/server/src/pemf_backend/api/api_server.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
     "backend/server/src/pemf_backend/api/history_router.py": [("SAVUNMA", 2)],
@@ -53,7 +53,15 @@ BEKLENEN = {
 def _urun_dosyalari() -> list[str]:
     cikti = subprocess.run(
         # tools/testkit test kodudur (eski `tests/` yardımcıları); kapsam ölçümü de onu saymaz (pyproject `omit`)
-        ["git", "ls-files", "--", "backend/server/src/pemf_backend", "ai", "tools", ":!tools/testkit"],
+        [
+            "git",
+            "ls-files",
+            "--",
+            "backend/server/src/pemf_backend",
+            "backend/ai/src/pemf_ai/oneri",
+            "tools",
+            ":!tools/testkit",
+        ],
         cwd=KOK,
         capture_output=True,
         text=True,

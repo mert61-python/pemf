@@ -53,7 +53,7 @@ def test_KARSIT_KANIT_dosya_yokken_bos_dict_ZARIF(monkeypatch):
     import pemf_backend.api.ai_router as air
 
     monkeypatch.setattr(air, "_FGS_BANTLARI_CACHE", None)
-    monkeypatch.setattr(air, "project_root", str(KOK / "OLMAYAN_DIZIN"))
+    monkeypatch.setattr(air, "modul_yani_yolu", lambda ad: str(KOK / "OLMAYAN_DIZIN" / ad))
     assert air._fgs_bantlari() == {}
     air._FGS_BANTLARI_CACHE = None  # sonraki testler gerçek dosyayı görsün
 
@@ -130,11 +130,10 @@ def _uc_dugumu(src: str, yol: str):
 
 # ── Kapı-paritesi (düşman-doğrulama 2026-08-27): landmark + cat_organ GPU yolu ──
 def test_KRITIK_fgs_bantlari_TEK_KAYNAK_paritesi():
-    """Kanonik modül fonksiyonu (ai_service bunu kullanır) router'ın döndürdüğüyle BİREBİR
+    """Kanonik modül fonksiyonu (pemf_ai_service bunu kullanır) router'ın döndürdüğüyle BİREBİR
     aynı olmalı — ayrışırsa GPU ve gömülü profil farklı bant gösterir."""
     import pemf_backend.api.ai_router as air
-
-    from ai_hub.cat_landmark.inference_cat_landmark import fgs_bantlari
+    from pemf_ai.cat_landmark.inference_cat_landmark import fgs_bantlari
 
     air._FGS_BANTLARI_CACHE = None
     assert fgs_bantlari() == air._fgs_bantlari(), "modül bantları ile router bantları ayrıştı"
@@ -144,7 +143,7 @@ def test_KRITIK_fgs_bantlari_TEK_KAYNAK_paritesi():
 def test_YAPISAL_ai_service_landmark_ve_cat_organ_PARITESI():
     """GPU mikroservis yanıtları A2/A4 alanlarını taşımalı (düşman-doğrulama: taşımıyordu —
     rozetler + ölçüm-band paneli GPU dağıtımında sessizce ölüydü)."""
-    src = (KOK / "ai_service/app.py").read_text(encoding="utf-8")
+    src = (KOK / "backend/ai/src/pemf_ai_service/app.py").read_text(encoding="utf-8")
 
     # ⚠️ Çıpa AST'ye pinli: `src[i : i + 4000]` karakter penceresi, ucun gövdesine yorum ya da
     # yeni alan girdiğinde aranan alanı dışarıda bırakır (ADIM 2 ve ADIM 3'te iki kez ölçüldü).
@@ -154,18 +153,22 @@ def test_YAPISAL_ai_service_landmark_ve_cat_organ_PARITESI():
     # gövdesine taşınınca YEŞİLDİ. Artık ucun DÖNDÜRDÜĞÜ her YANIT sözlüğü (`"status"` taşıyan `return {…}`) alanları TEK TEK taşır.
     def _yanit_sozlukleri(yol: str) -> list:
         donus = [_anahtarlar(s) for s in _donus_sozlukleri(_uc_dugumu(src, yol))]
-        assert donus, f"aparat: ai_service {yol} yanıt sözlüğü bulunamadı (çıpa kaymış)"
+        assert donus, f"aparat: pemf_ai_service {yol} yanıt sözlüğü bulunamadı (çıpa kaymış)"
         return donus
 
     for anahtar in _yanit_sozlukleri("/infer/landmark"):
         for alan in ("fgs_bantlari", "raw_fgs", "action_units"):
-            assert alan in anahtar, f"ai_service landmark yanıtı {alan!r} taşımıyor (A4 GPU'da ölü): {sorted(anahtar)}"
+            assert alan in anahtar, (
+                f"pemf_ai_service landmark yanıtı {alan!r} taşımıyor (A4 GPU'da ölü): {sorted(anahtar)}"
+            )
         assert _cagri_adi(anahtar["fgs_bantlari"]) == "_fgs_bantlari_tek", (
-            "ai_service landmark bantları TEK-KAYNAK modülden değil"
+            "pemf_ai_service landmark bantları TEK-KAYNAK modülden değil"
         )
     for anahtar in _yanit_sozlukleri("/infer/cat_organ"):
         for alan in ("mirror_warning", "anatomic_consistency"):
-            assert alan in anahtar, f"ai_service cat_organ yanıtı {alan!r} taşımıyor (A2 GPU'da ölü): {sorted(anahtar)}"
+            assert alan in anahtar, (
+                f"pemf_ai_service cat_organ yanıtı {alan!r} taşımıyor (A2 GPU'da ölü): {sorted(anahtar)}"
+            )
 
 
 class _Dizi:
@@ -214,7 +217,7 @@ def test_KRITIK_D557_landmark_yaniti_FGS_alanlarini_UST_DUZEYDE_tasir(profil, mo
     TUR 3 (çürütücü 2 y9): sahte kutu KAREYDİ (100 × 100) — y eksenini GENİŞLİKLE ölçekleyen uç (`/ bw`) görünmezdi. Kutu artık
     100 × 200 (gerçek kedi yüzü kutusu kare değil) ve `raw_fgs.measurements` beklenenle BİREBİR; ayrıca baş konumu ölçümü
     (`head_center_y` = normalize y ortalaması) testte SABİT tohumlu girdiden bağımsız hesaplanır."""
-    from ai_hub.cat_landmark.inference_cat_landmark import compute_fgs, fgs_bantlari
+    from pemf_ai.cat_landmark.inference_cat_landmark import compute_fgs, fgs_bantlari
 
     x1, y1, gen, yuk = 10.0, 20.0, 100.0, 200.0  # KARE DEĞİL: eksen karışması (x/y ölçek takası) görünür olsun
     kutu = [x1, y1, x1 + gen, y1 + yuk]
@@ -239,7 +242,7 @@ def test_KRITIK_D557_landmark_yaniti_FGS_alanlarini_UST_DUZEYDE_tasir(profil, mo
         r = TestClient(apis.app).post("/api/ai/vision/landmark", data={"image_base64": base64.b64encode(jpg).decode()})
         bant_beklenen = air._fgs_bantlari()
     else:
-        import ai_service.app as sapp
+        import pemf_ai_service.app as sapp
 
         monkeypatch.setattr(sapp, "_kapi", lambda *a, **k: None)
         monkeypatch.setattr(sapp.predictors, "get", lambda ad: model)
@@ -284,7 +287,7 @@ def test_KRITIK_D557_landmark_IKI_tespitte_olcumler_ILK_tespitin_KUTUSUYLA(profi
     BİREBİR (iki profil). MUTASYON: kutu / nokta başka tespitten (son / ilk karışması) → KIRMIZI."""
     import base64
 
-    from ai_hub.cat_landmark.inference_cat_landmark import compute_fgs
+    from pemf_ai.cat_landmark.inference_cat_landmark import compute_fgs
 
     kutu1, kutu2 = [10.0, 20.0, 110.0, 220.0], [300.0, 40.0, 380.0, 100.0]  # 100 × 200 ve 80 × 60 — ikisi de kare DEĞİL
     kp_norm = np.random.default_rng(557).random((48, 2)).astype(np.float32)
@@ -312,7 +315,7 @@ def test_KRITIK_D557_landmark_IKI_tespitte_olcumler_ILK_tespitin_KUTUSUYLA(profi
         monkeypatch.setattr(image_domain, "check", lambda *a, **k: None)  # modalite kapısı bu kapının konusu değil
         r = TestClient(apis.app).post("/api/ai/vision/landmark", data={"image_base64": base64.b64encode(jpg).decode()})
     else:
-        import ai_service.app as sapp
+        import pemf_ai_service.app as sapp
 
         monkeypatch.setattr(sapp, "_kapi", lambda *a, **k: None)
         monkeypatch.setattr(sapp.predictors, "get", lambda ad: model)
@@ -333,7 +336,7 @@ def test_KRITIK_D557_landmark_IKI_tespitte_olcumler_ILK_tespitin_KUTUSUYLA(profi
 def test_KRITIK_ai_service_termal_ses_allowlist_422():
     """A6 GERÇEK paritesi: :8100'e doğrudan geçersiz CAM yöntemi 422 almalı (eskiden zarif
     düşüşe yutuluyordu — çağıran yazım hatasını asla öğrenemiyordu)."""
-    from ai_service.app import app as svc_app
+    from pemf_ai_service.app import app as svc_app
 
     svc = TestClient(svc_app)
     for uc in ("/infer/thermal", "/infer/sound"):

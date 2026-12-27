@@ -110,7 +110,7 @@ def test_KARSIT_IG51_hedef_yeniden_bulununca_SURUS_SURER_seans_bitmez(o, monkeyp
 # ── D1.85: kabin sınırı + sonlu olmayan hedef (`_extract_organ_target`, GERÇEK) ──────────────────────
 def _kabin_yari_mm() -> tuple:
     """Beklenen sınırlar ürünün kullandığı AYNI kabin yapılandırmasından (literal değil)."""
-    from ai_hub.inference_cat_organ.lib.cabin_config import load_cabin_config, varsayilan_kabin_yaml
+    from pemf_ai.inference_cat_organ.lib.cabin_config import load_cabin_config, varsayilan_kabin_yaml
 
     ext = (load_cabin_config(varsayilan_kabin_yaml()).get("geometry") or {}).get("cabin_extent_cm")
     return tuple(float(v) * 10.0 / 2.0 for v in ext)
@@ -156,8 +156,7 @@ def test_KARSIT_D185_kabin_ICI_hedef_DEGISMEDEN_kabul():
 def test_KRITIK_D185_sinir_KABIN_YAPILANDIRMASINI_izler_LITERAL_degil(monkeypatch):
     """Kabin farklı ölçülürse (A-17: kabin #6 yeniden ölçülecek) sınır kendiliğinden izlemeli."""
     import pemf_backend.api.ai_router as air
-
-    from ai_hub.inference_cat_organ.lib import cabin_config as cc
+    from pemf_ai.inference_cat_organ.lib import cabin_config as cc
 
     gercek = cc.load_cabin_config
 

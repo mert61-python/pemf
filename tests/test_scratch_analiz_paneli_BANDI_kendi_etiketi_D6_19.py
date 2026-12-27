@@ -23,11 +23,11 @@ from pemf_testkit import capraz, kok
 cv2 = capraz.paket_yoksa_atla("cv2")
 
 KOK = kok()
-MODUL_YOLU = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
+MODUL_YOLU = KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
 
 
 def _modul():
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
 
     return m
 

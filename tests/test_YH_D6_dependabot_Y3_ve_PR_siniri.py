@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN (YH, 2026-10-22; `.github/dependabot.yml` HEAD): Y3 (sahip kararı: onnx 1.15.0 / torch 2.1.2+cpu pinleri AYNEN, yükseltme YASAK)
 dosyada karşılıksızdı — torch / torchvision yalnız major / minor SÜRÜM güncellemesinde dışlanıyor (yama ve güvenlik PR'ı açılabilir), onnx
-HİÇ dışlanmıyordu; `/docker` ve `/ai_service` pip ekosistemleri (ikisi de onnx, docker torch da sabitliyor) hiç dışlamasızdı. PR sınırları
+HİÇ dışlanmıyordu; `/docker` ve `/pemf_ai_service` pip ekosistemleri (ikisi de onnx, docker torch da sabitliyor) hiç dışlamasızdı. PR sınırları
 toplamı ~50 (github-actions sınırsız varsayılan) — Dependabot bu depoda hiç koşmadığı için açıldığında bir kerede PR dalgası (her biri CI +
 Vercel önizlemesi) açardı. Sahip kararı 2026-10-13: dışlama + PR sınırları yayın push'undan önce dosyada (push bu oturumda YOK).
 
@@ -31,7 +31,9 @@ def _dislamalar(u: dict) -> dict[str, list | None]:
 def test_KRITIK_Y3_her_pip_ekosisteminde_torch_torchvision_onnx_TAMAMEN_disli():
     pipler = [u for u in GUNCELLEMELER if u["package-ecosystem"] == "pip"]
     # Y344-2 (CT2 f3): `/docker` Docker dağıtımıyla birlikte kalktı.
-    assert {u["directory"] for u in pipler} >= {"/", "/ai_service"}, [u["directory"] for u in pipler]
+    assert {u["directory"] for u in pipler} >= {"/", "/backend/ai/src/pemf_ai_service"}, [
+        u["directory"] for u in pipler
+    ]
     eksik = []
     for u in pipler:
         d = _dislamalar(u)

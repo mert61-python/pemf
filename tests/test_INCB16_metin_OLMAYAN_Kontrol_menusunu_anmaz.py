@@ -10,7 +10,7 @@ yolu söylüyordu. Y644 kararı: araştırmacıya özel metin "Deney (AI Pro)"; 
 KAPI: (1) arayüz `ai.json` (`gecmis.*` D'nin) + sunucu `ai.*` + `seans.json` `aiProMod.*` içinde eski yol kalıbı geçen her anahtar
 YALNIZ aşağıdaki KRİTİK listede olabilir — liste YALNIZ KÜÇÜLÜR ve INC-D-79 (Y723) ile BOŞALDI (11 kritik metin D:G6b'de düzeldi). (2) düzeltilen anahtarlar menünün GERÇEK adını arayüz
 kataloğundan (`kabuk.menu.deney` / `kabuk.menu.seans`) okuyarak içerir — menü yeniden adlandırılırsa kapı kırmızı olur, metin bayatlamaz.
-(3) `ai_hub/KABIN_KURULUM_KILAVUZU.md` eski yolu anmaz, gerçek adı anar.
+(3) `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` eski yolu anmaz, gerçek adı anar.
 """
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def test_INCB16_ODAK_surulmedi_iletisi_GERCEK_ekran_adini_soyler(kod, dil):
 
 
 def test_INCB16_kabin_kurulum_kilavuzu_GERCEK_menu_adini_soyler():
-    metin = (KOK / "ai_hub" / "KABIN_KURULUM_KILAVUZU.md").read_text(encoding="utf-8")
+    metin = (KOK / "backend/ai/src/pemf_ai" / "KABIN_KURULUM_KILAVUZU.md").read_text(encoding="utf-8")
     assert "Kontrol → AI Pro" not in metin
     assert metin.count("Deney (AI Pro) → AI Pro") >= 3, (
         "ölçüm yordamı 2. adım + madde 5 + 6 menüdeki gerçek yolu söylemeli"

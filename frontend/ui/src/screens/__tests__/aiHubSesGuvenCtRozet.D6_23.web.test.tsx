@@ -10,7 +10,7 @@
  *    "düşük güven REDDEDİLMEZ, yalnız işaretlenir" — sahip kararı 2026-08-15). Ev sahibi kartı işareti gösterir; hekimin `CatSoundModule`'ü
  *    alanı HİÇ okumuyordu → zayıf sonuç kesin bulgu gibi ("Ağrılı %41") sunuluyordu.
  *  · B-6.32: `/api/ai/vision/kidney_ct` tespitsiz görüntüde `class_counts = {sınıf: 0 for sınıf in classes}`
- *    (`ai_hub/inference_human_kidney_ct` `cnt = {c: 0 for c in self.classes}`) döner; ekran "Görüntüde böbrek yapısı tespit edilemedi."
+ *    (`backend/ai/src/pemf_ai/inference_human_kidney_ct` `cnt = {c: 0 for c in self.classes}`) döner; ekran "Görüntüde böbrek yapısı tespit edilemedi."
  *    derken YANINA yeşil "✓ Taş veya kist bulgusu yok" çiziyordu — böbreği görmeyen model taş / kist yokluğunu söyleyemez.
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider, AppNavProvider, PatientGate, AiHubScreen (+ CatSoundModule, KidneyCTModule),
  * apiClient, katalog. Sahte (en alt kat): fetch, Supabase, toast, dosya seçici, cihaz modülleri, abonelik gösterimi (araştırma açık).
@@ -57,7 +57,7 @@ const HASTALAR = [{ id: "u-mia", name: "Mia", operator_email: HEKIM, species: "K
 /** `/api/ai/sound/cat` başarı dönüşünün alan kümesi (`api/ai_router.py`). */
 const ses = (guvenilir: boolean) => ({
   status: "success",
-  top_1_class: "Paining", // sınıf adları GERÇEK model yapılandırmasından (ai_hub/inference_cat_sound/experiment_config.json)
+  top_1_class: "Paining", // sınıf adları GERÇEK model yapılandırmasından (backend/ai/src/pemf_ai/inference_cat_sound/experiment_config.json)
   top_1_prob: 0.41,
   top_k: [{ class: "Paining", prob: 0.41 }, { class: "Angry", prob: 0.22 }, { class: "Happy", prob: 0.12 }],
   probabilities: { Paining: 0.41, Angry: 0.22, Happy: 0.12 },
@@ -187,7 +187,7 @@ test("KATALOG: yeni CT metni TR birebir, EN dolu; ses uyarısı VAR OLAN anahtar
   expect(TR["ai.ses.guvenilirDegil"].startsWith(UYARI)).toBe(true);
 });
 
-// TUR 2 (çürütücü kolu): `guvenilir` alanı HİÇ yoksa (GPU `ai_service/app.py` olasılık dönmeyen yanıtta alanı koymaz) sunucu belirsizlik
+// TUR 2 (çürütücü kolu): `guvenilir` alanı HİÇ yoksa (GPU `backend/ai/src/pemf_ai_service/app.py` olasılık dönmeyen yanıtta alanı koymaz) sunucu belirsizlik
 // İDDİA ETMEMİŞTİR → uyarı çizilmez (ev sahibi kartı ve tip yorumuyla aynı `=== false` sözleşmesi). Mutant `cur623_n1` (`!result.guvenilir`)
 // bu dosyada YAŞIYORDU: alansız her sonuç "güvenilir değil" diye işaretlenirdi.
 test("SINIR B-6.31: `guvenilir` alanı YOK — 'güvenilir değil' uyarısı ÇİZİLMEZ (yalnız sunucu açıkça false derse)", async () => {

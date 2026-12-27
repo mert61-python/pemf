@@ -81,7 +81,7 @@ def ckd():
 
     if not eser_var_mi(*ckd_eserleri()):
         atla(f"CKD model eserleri yok ({ckd_eserleri()})")
-    from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as m
+    from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as m
 
     return m
 
@@ -131,7 +131,7 @@ def test_KRITIK_taban_AGIRLIKLI_egitim_ortalamasi_ve_VERIMLILIK(ckd):
 def test_KRITIK_referans_YOKSA_ya_da_BOZUKSA_aciklama_URETILMEZ(monkeypatch, tmp_path):
     """Başka bir referansa SESSİZ düşüş yok (açıklamanın anlamı değişirdi) — açık hata; router onu 'Açıklama üretilemedi'ye
     çevirir (`test_ckd_xai.py::test_KRITIK_xai_hatasi_analizi_DUSURMEZ`). Ağırlıksız: model yüklenmeden."""
-    from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as m
+    from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as m
 
     merkez, agirlik = m.xai_egitim_arka_plani(24)
     assert merkez.shape == (30, 24) and agirlik.shape == (30,) and abs(float(agirlik.sum()) - 1.0) < 1e-9
@@ -151,8 +151,7 @@ def test_KRITIK_referans_YOKSA_ya_da_BOZUKSA_aciklama_URETILMEZ(monkeypatch, tmp
 def test_KRITIK_hazirlik_probu_CKD_referansini_OLCER(monkeypatch, tmp_path):
     """`/api/ai/hazirlik` XAI zinciri: referans yoksa 'eksik' + hazır DEĞİL (spec'te yok → üretimde sessiz ölü sınıfı)."""
     import pemf_backend.api.ai_router as air
-
-    from ai_hub.inference_human_kidney_disease import inference_human_kidney_disease as m
+    from pemf_ai.inference_human_kidney_disease import inference_human_kidney_disease as m
 
     d1 = air._xai_zinciri_durumu()
     assert d1.get("ckd_xai_referansi") == "ok", d1

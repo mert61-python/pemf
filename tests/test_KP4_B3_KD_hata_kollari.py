@@ -55,7 +55,7 @@ def _kk():
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     return sd
 
@@ -112,7 +112,7 @@ def test_sunucudaki_kare_OMRU_dolunca_silinir_404():
 
 
 def test_plaka_izgarasi_ISTISNA_atarsa_konum_YOK_neden_turu(monkeypatch, caplog):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     def _patlar(*a, **k):
         raise ValueError("ızgara çöktü")
@@ -127,7 +127,7 @@ def test_plaka_izgarasi_ISTISNA_atarsa_konum_YOK_neden_turu(monkeypatch, caplog)
 def test_plaka_bulundu_ama_HOMOGRAFI_yoksa_konum_YOK(monkeypatch):
     from types import SimpleNamespace
 
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     g = SimpleNamespace(success=True, wells_plate_mm=[(0.0, 0.0)], error=None, H_ransac=None, H_img_from_plate=None)
     monkeypatch.setattr(plate_grid, "detect_plate_wells", lambda *a, **k: g)
@@ -144,7 +144,7 @@ def test_isaretli_kare_KODLANAMAZSA_503(monkeypatch):
 
 
 def test_ic_parametre_OKUNAMAZSA_422_kare_boyutunu_soyler(monkeypatch, caplog):
-    from ai_hub.cv_ortak import coord_transform
+    from pemf_ai.cv_ortak import coord_transform
 
     def _patlar(*a, **k):
         raise OSError("npz yok")

@@ -50,7 +50,6 @@ def test_KRITIK_urun_kodu_OpenMP_bekleme_degiskenlerini_AYARLAMAZ():
             "--",
             "backend",
             "frontend",
-            "ai_hub",
             "launcher",
             "tools/build",
             "tools/dev",

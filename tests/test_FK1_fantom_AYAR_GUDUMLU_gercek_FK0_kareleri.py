@@ -42,7 +42,7 @@ def _kare(ad):
 
 
 def _kok(tmp_path, fantom):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     shutil.copytree(FK0 / "kabin_kalibrasyonu", tmp_path / "kabin_kalibrasyonu")
     if fantom is not None:
@@ -53,7 +53,7 @@ def _kok(tmp_path, fantom):
 
 
 def _hat(duz):
-    from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     kam = json.loads((FK0 / "kabin_kamerasi.json").read_text(encoding="utf-8"))
     pl = PhantomCvPipeline(load_cabin_config(None), manual_fallback=False, duzlem=duz, kamera_indeksi=kam["indeks"])
@@ -68,7 +68,7 @@ def _hedefler(res):
 @pytest.mark.parametrize("ad", ["p1", "p2", "p2b", "sensor"])
 @pytest.mark.parametrize("boy", [GERCEK_BOY, None], ids=["boy_girildi", "boy_GIRILMEDI"])
 def test_KRITIK_FK1_tezgah_fantomu_UC_tumor_SURULEBILIR_konum_FK0_olcumune_5mm(tmp_path, ad, boy):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     ayar = {"kalinlik_mm": 30.0, "tumor_derinligi_mm": 7.5}
     if boy is not None:
@@ -84,7 +84,7 @@ def test_KRITIK_FK1_tezgah_fantomu_UC_tumor_SURULEBILIR_konum_FK0_olcumune_5mm(t
         d = min(float(np.hypot(p[0] - x, p[2] - z)) for p in P)
         assert d <= KONUM_TOLERANSI_MM, (ad, x, z, d, P)
     # hedef yüksekliği = üst yüz (taban + 30) − derinlik 7,5 → tabandan 22,5 mm
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     taban = sd.DuzlemHaritasi(sd.yukle(tmp_path)[0]).taban_y_mm
     assert all(abs(float(p[1]) - (taban + 22.5)) < 0.5 for p in P), (taban, P)
@@ -92,7 +92,7 @@ def test_KRITIK_FK1_tezgah_fantomu_UC_tumor_SURULEBILIR_konum_FK0_olcumune_5mm(t
 
 @pytest.mark.parametrize("ad", ["bos", "karanlik"])
 def test_KARSIT_FK1_bos_kabin_ve_KARANLIK_SIFIR_hedef(tmp_path, ad):
-    from ai_hub.cv_ortak import pemf_kapisi
+    from pemf_ai.cv_ortak import pemf_kapisi
 
     res, _ = _hat(_kok(tmp_path, {"kalinlik_mm": 30.0, "tumor_derinligi_mm": 7.5})).process_image(_kare(ad))
     assert res.success is False and _hedefler(res) == [], (res.error, _hedefler(res))

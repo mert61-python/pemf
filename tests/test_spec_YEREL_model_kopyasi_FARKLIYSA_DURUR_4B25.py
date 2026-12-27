@@ -38,7 +38,7 @@ def _ayna(tmp: Path, yerel: bytes | None) -> Path:
     ra = kok / "assets" / "models" / "ai_models" / _MODUL
     ra.mkdir(parents=True)
     (ra / "scaler.pkl").write_bytes(b"IZLENEN-assets_models-kopyasi")
-    md = kok / _MODUL
+    md = kok / _MODUL.replace("ai_hub/", "backend/ai/src/pemf_ai/", 1)
     md.mkdir(parents=True)
     (md / "infer.py").write_text("# ornek\n", encoding="utf-8")
     if yerel is not None:

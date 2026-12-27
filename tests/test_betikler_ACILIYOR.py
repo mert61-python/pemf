@@ -48,14 +48,14 @@ KOSUCU = TESTKIT_YOLU / "pemf_testkit" / "onsoz_kosucu.py"
 MUAF: dict[tuple[str, str], str] = {}
 
 #: F4'te fonksiyon İÇİNDE ölen dört betiğin ölen import'u — her koşumda GERÇEKTEN denetlenmeli.
-#: D0Ö.19 ek-2 (tur 5): her BETIK_DIZINLERI dizininden en az bir çift + `ai_hub` — yalnız tools/dev ve
-#: utils/database pinliyken ai_hub ya da tools/ taşınınca küme sessizce düşer, nöbetçi yeşil kalırdı.
+#: D0Ö.19 ek-2 (tur 5): her BETIK_DIZINLERI dizininden en az bir çift + `pemf_ai` — yalnız tools/dev ve
+#: utils/database pinliyken pemf_ai ya da tools/ taşınınca küme sessizce düşer, nöbetçi yeşil kalırdı.
 NOBETCI_CIFTLER = {
     ("tools/dev/hasta_anahtari_emanet.py", "pemf_backend"),
     ("tools/dev/vault_emanet.py", "pemf_backend"),
     ("tools/dev/xai_batch_rapor.py", "pemf_backend"),
     ("tools/dev/soak_http_ws.py", "pemf_backend"),
-    ("tools/dev/xai_batch_rapor.py", "ai_hub"),
+    ("tools/dev/xai_batch_rapor.py", "pemf_ai"),
     ("backend/server/src/pemf_backend/kurtarma.py", "pemf_backend"),
     ("tools/build/source_crypto.py", "pemf_backend"),
     # D0Ö.19 ek-3 (tur 6): `from pemf_backend.security import secrets_manager` — `ad` artık alt modül olarak aranıyor.
@@ -63,7 +63,7 @@ NOBETCI_CIFTLER = {
     ("backend/server/src/pemf_backend/kurtarma.py", "pemf_backend.security.secrets_manager"),
 }
 #: Betiklerin fonksiyon içinde import ettiği birinci-taraf kök adlar — kümede OLMALI (klasör taşıma nöbetçisi).
-NOBETCI_KUME = {"pemf_backend", "ai_hub", "tools"}
+NOBETCI_KUME = {"pemf_backend", "pemf_ai", "tools"}
 
 
 def _takipli(desenler: list[str]) -> list[str]:
@@ -446,7 +446,7 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
     # import denetlenmez (dosya sayısı yine >30). Hem kümeyi hem gerçekten denetlenen çiftleri ölç.
     kume = ilk_taraf_adlari(KOK)
     assert NOBETCI_KUME <= kume, (
-        f"birinci-taraf kümede YOK: {sorted(NOBETCI_KUME - kume)} — klasör (backend/server/src/pemf_backend, ai_hub, tools…) taşındı mı?"
+        f"birinci-taraf kümede YOK: {sorted(NOBETCI_KUME - kume)} — klasör (backend/server/src/pemf_backend, pemf_ai, tools…) taşındı mı?"
     )
     dosyalar = _betikler()
     assert len(dosyalar) > 30, f"VAKUM: yalnız {len(dosyalar)} betik tarandı — tarama bozuk"

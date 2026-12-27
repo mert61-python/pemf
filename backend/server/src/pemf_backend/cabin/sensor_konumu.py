@@ -78,7 +78,8 @@ def _ort(d: list) -> float | None:
 
 def kabin_noktasi(sol_cm: float, on_cm: float, yukseklik_cm: float) -> list | None:
     """Sol / ön çıkıntıdan + tabandan cm → kabin mm (Doğrula kuralı). Kabin kalibrasyonu yoksa None."""
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
+
     from pemf_backend.cabin.kabin_kalibrasyonu import _veri_koku
 
     kal, _hata = sd.yukle(_veri_koku())
@@ -119,7 +120,7 @@ def nokta_tahmini(P_mm: list, bobinler: list, model_saglayici: Callable | None =
     if bipolar is not None:
         model = functools.partial(model, bipolar=bipolar)
     try:
-        from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
+        from pemf_ai.odak.alan import gram, gram_tepe, ortak_dalga
 
         frek = sorted({f for _, f, _, _ in bobinler})
         modeller = {f: model(f) for f in frek}

@@ -42,7 +42,7 @@ def kalibrasyon() -> dict:
 
 
 def tablo(adim: float = 40.0, kimlik: str = "sentetik-ga-1") -> dict:
-    """`ai_hub.odak.alan.alan_tablosu()` biçiminde sentetik birim alan tablosu."""
+    """`pemf_ai.odak.alan.alan_tablosu()` biçiminde sentetik birim alan tablosu."""
     kok = np.array([-170.0, -290.0, -230.0])
     boyut = np.array([12, 15, 13]) if adim == 40.0 else np.ceil(np.array([440.0, 560.0, 480.0]) / adim).astype(int) + 1
     eks = [kok[i] + np.arange(boyut[i]) * adim for i in range(3)]
@@ -59,6 +59,6 @@ def tablo(adim: float = 40.0, kimlik: str = "sentetik-ga-1") -> dict:
 
 
 def model(f_hz: float | None = None, K: dict | None = None, T: dict | None = None):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     return AlanModeli(K if K is not None else kalibrasyon(), tablo=T if T is not None else tablo(), f_hz=f_hz)

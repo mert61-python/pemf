@@ -413,8 +413,7 @@ def test_ARAC_A23_bagimlilik_denetleyicisi_mutantta_KIRMIZI(mutant):
 @pytest.mark.parametrize(("h", "w", "bek_w", "bek_h"), [(200, 120, 120, 200), (1000, 2000, 1600, 800)])
 def test_KRITIK_d_8100_kodlama_GERCEK_kare_olcusunu_dondurur(h, w, bek_w, bek_h):
     import cv2
-
-    import ai_service.app as svc
+    import pemf_ai_service.app as svc
 
     jpeg, olcu = svc._kapakli_kodla_servis(np.zeros((h, w, 3), dtype=np.uint8))
     kod_h, kod_w = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR).shape[:2]

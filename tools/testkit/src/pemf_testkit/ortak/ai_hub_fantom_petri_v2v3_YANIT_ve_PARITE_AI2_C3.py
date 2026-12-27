@@ -54,8 +54,7 @@ def gomulu(onbellek, monkeypatch):
 @pytest.fixture()
 def servis(onbellek, monkeypatch):
     from fastapi.testclient import TestClient
-
-    from ai_service import app as svc
+    from pemf_ai_service import app as svc
 
     harita = {"em_fantom": onbellek["em_fantom_cv"], "em_petri": onbellek["em_petri_cv"]}
     monkeypatch.setattr(svc.predictors, "get", lambda ad: harita[ad])

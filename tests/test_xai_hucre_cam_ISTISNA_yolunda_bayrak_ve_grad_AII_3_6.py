@@ -44,8 +44,8 @@ def ortam():
     torch = capraz.paket_yoksa_atla("torch")
     capraz.paket_yoksa_atla("pytorch_grad_cam")
     capraz.paket_yoksa_atla("celldetection")
-    import ai_hub.xai_utils.grad_cam as gcm
-    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
+    import pemf_ai.xai_utils.grad_cam as gcm
+    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
 
     return torch, gcm, m
 

@@ -30,7 +30,7 @@ BOSTA_SN = 15 * 60
 
 @pytest.fixture()
 def ipd(monkeypatch):
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
 
     monkeypatch.setattr(m, "_PREDICTOR_CACHE", {})
     monkeypatch.setattr(m, "_AYIRICI_BEKLEME_SN", 0.0)
@@ -126,12 +126,12 @@ def test_KRITIK_ilk_ice_aktarmada_SAKLANAN_hata_izi_modeli_YASATMAZ(ipd, monkeyp
             modul._ERR = e
 
     monkeypatch.setitem(sys.modules, "celldetection", paket)
-    cpn = types.ModuleType("ai_hub.inference_paper_dilek_hoca.cell.cpn")
+    cpn = types.ModuleType("pemf_ai.inference_paper_dilek_hoca.cell.cpn")
     cpn.CpnInterface = object
-    prep = types.ModuleType("ai_hub.inference_paper_dilek_hoca.cell.prep")
+    prep = types.ModuleType("pemf_ai.inference_paper_dilek_hoca.cell.prep")
     prep.multi_norm = len
-    monkeypatch.setitem(sys.modules, "ai_hub.inference_paper_dilek_hoca.cell.cpn", cpn)
-    monkeypatch.setitem(sys.modules, "ai_hub.inference_paper_dilek_hoca.cell.prep", prep)
+    monkeypatch.setitem(sys.modules, "pemf_ai.inference_paper_dilek_hoca.cell.cpn", cpn)
+    monkeypatch.setitem(sys.modules, "pemf_ai.inference_paper_dilek_hoca.cell.prep", prep)
 
     class _Kurucu:
         def __init__(self):

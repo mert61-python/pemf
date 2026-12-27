@@ -3,7 +3,7 @@
 """GA (istem 53) A2 — CANLI 3B ALAN HESAPÇISI: AYRI SÜREÇTE (`PEMF_Backend.exe --alt-surec canli-alan`, `pemf_backend.common.alt_surec`) koşar;
 ana sunucu (`pemf_backend.field.canli_alan`) her saniye çalışan bobinleri yollar, bu süreç haritayı döndürür.
 
-FİZİK TEK KAYNAK (PLAN §6.1): ürünün kalibre alan modeli `ai_hub.odak.alan.AlanModeli` — veri kökündeki kalibrasyon (`kabin_kalibrasyonu/
+FİZİK TEK KAYNAK (PLAN §6.1): ürünün kalibre alan modeli `pemf_ai.odak.alan.AlanModeli` — veri kökündeki kalibrasyon (`kabin_kalibrasyonu/
 alan_kalibrasyonu.json`, HER istekte okunur: ODK-B'de değişirse görünüm yenisini kullanır, kod değişmez) + AI model katmanındaki birim
 alan tablosu (Y282). YALNIZ GÖSTERİM — hiçbir sürüş kararı bundan alınmaz.
 
@@ -15,7 +15,7 @@ her güncellemede yalnız dalga (duty → genlik, faz, frekansa göre RL biçimi
 İSTEK: `{"bobinler": [[bobin, frekans_hz, duty_oran, faz_derece], …]}` (boş değil — `sifir` ana sunucuda). YANIT (`alan_haritasi` verisi,
 sürüm 1): durum · zaman · kalibrasyon kimliği · modelTahmini (her zaman True) · ızgara (kök / adım / boyut / çerçeve) · değer (8 bit,
 base64, C sırası x-y-z, 255 = tablo dışı) × ölçek; ızgarada cam iç ölçüsü `camIc` (mm) (mT / kademe) · en yüksek değer + yeri · bobinler · uyarılar · hesapMs. Kalibrasyon /
-tablo yoksa durum kodu (`ai_hub.odak.alan.KalibrasyonHatasi` kodları, `modelYok`, `modelBozuk`) — ÇÖKME YOK.
+tablo yoksa durum kodu (`pemf_ai.odak.alan.KalibrasyonHatasi` kodları, `modelYok`, `modelBozuk`) — ÇÖKME YOK.
 KK1 g (B11): istekte `nokta` (kabin mm) varsa yanıt `nokta` = {"konum", "mT"} taşır — Y308 seans detayının fiziğiyle AYNI
 (`sensor_konumu.nokta_tahmini`); tablo dışı / model yok → mT None.
 TY2b (istem 85 · Y404): istekte `kip` (bit c = bobin c+1 tek yönlü — Kontrol ⚡ Sürüş Kipi, yalnız çalışan bobinler) varsa o bobinler TEK
@@ -58,7 +58,7 @@ def izgara(cam_mm) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def tablo_icinde(A, P) -> np.ndarray:
     """Noktalar (backend) CST birim alan tablosunun İÇİNDE mi — dışındakiler ara değerlemede kenara kırpılır → gösterilmez."""
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak.alan import backend_to_olcum
 
     Pc = A.olcum_to_cst(backend_to_olcum(P))
     alt = np.asarray(A.tablo["kok"], dtype=float)
@@ -98,7 +98,8 @@ def karma_alan(sec: list, P) -> np.ndarray:
 def varsayilan_model(f_hz: float, bipolar=None):
     """Veri kökündeki kalibrasyonla frekans başına alan modeli (ODAK ile AYNI önbellek: `oneri.alan_modeli`). TY2b: `bipolar` (7,) bobin
     başına sürüş kipi — None → çift yönlü (çağrı ESKİSİYLE BİREBİR)."""
-    from ai_hub.odak import oneri as odak_oneri
+    from pemf_ai.odak import oneri as odak_oneri
+
     from pemf_backend.common.path_utils import get_app_data_directory
 
     if bipolar is None:
@@ -110,7 +111,7 @@ def surus_kipi(kip) -> tuple | None:
     """TY2b: istekteki kip maskesi (bit c = bobin c+1 tek yönlü; ana sunucu yalnız ÇALIŞAN bobinlerin bitini yollar) → `AlanModeli` bobin
     başına kip; yok / 0 / yalnız donanımda zaten tek yönlü bobinler (6–7) → None (çift yönlü, eski hesap BİREBİR). Geçersiz → ValueError
     (yanıt `hata`; yanlış kipte harita çizilmez)."""
-    from ai_hub.odak.alan import BIPOLAR
+    from pemf_ai.odak.alan import BIPOLAR
 
     m = int(kip or 0)
     if not 0 <= m <= (1 << N_BOBIN) - 1:
@@ -131,7 +132,8 @@ class Hesapci:
         self._nokta_mt: float | None = None
 
     def isle(self, istek: dict) -> dict:
-        from ai_hub.odak.alan import KalibrasyonHatasi
+        from pemf_ai.odak.alan import KalibrasyonHatasi
+
         from pemf_backend.ai.model_downloader import ModelButunlukHatasi
 
         bobinler = [(int(b), float(f), float(d), float(p)) for b, f, d, p in istek["bobinler"]]
@@ -172,7 +174,7 @@ class Hesapci:
 
     def _izgara_al(self, anahtar, sec: list) -> dict:
         if self._izgara is None or self._izgara["kimlik"] != anahtar:
-            from ai_hub.odak.alan import gram
+            from pemf_ai.odak.alan import gram
 
             A = sec[0]
             kok, boyut, P = izgara(A.cam)
@@ -189,7 +191,7 @@ class Hesapci:
         return self._izgara
 
     def _hesapla(self, kimlik: str, izgara_anahtari, bobinler, modeller, sec: list) -> dict:
-        from ai_hub.odak.alan import FREKANSLAR, gram_tepe, ortak_dalga
+        from pemf_ai.odak.alan import FREKANSLAR, gram_tepe, ortak_dalga
 
         t0 = time.perf_counter()
         Z = self._izgara_al(izgara_anahtari, sec)

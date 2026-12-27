@@ -6,7 +6,7 @@
 modül yanında), `cat_thermal` (GhostNetV2.onnx), `em_kedi` / `inference_em_fantom` (BiLSTM_XXL_Raw.onnx), `inference_em_petri`
 (BaggingRegressor.onnx), `inference_human_kidney_rna` XAI (mlp_medium_kirc.pt). Y369 (sahip 04-12): üç EM modülü silindi → üç yer kaldı. Yönlendirici yalnız `assets/models` kopyasını denetliyordu →
 modül yanındaki kurcalanmış / başka sürüm ağırlık uyarısız yükleniyordu. Donmuş pakette ≥ 5 MB ağırlık modül yanına gömülmez (spec) — yol hep
-çözücüden geçer (kurulu 1.9.51 `_internal/ai_hub`: modül yanında yalnız ölçekleyiciler / küçük ONNX, hepsi `yan_dosya_coz` ile denetimli).
+çözücüden geçer (kurulu 1.9.51 `_internal/pemf_ai`: modül yanında yalnız ölçekleyiciler / küçük ONNX, hepsi `yan_dosya_coz` ile denetimli).
 
 Kural (`pemf_backend.ai.model_downloader.modul_yani_agirlik`): kaynaktan koşuda beklenen özet (`<dosya>.sha256` / takipli manifest) tutmazsa, dosya
 kesikse ya da okunamazsa `ModelButunlukHatasi` (YÜKLENMEZ → AI ucu 503 + açık uyarı); beklenen özet YOKSA açık UYARI (günlük). Donmuşta yol
@@ -30,14 +30,14 @@ import pytest
 import pemf_testkit
 
 KOK = pemf_testkit.kok()
-AI = KOK / "ai_hub"
+AI = KOK / "backend/ai/src/pemf_ai"
 MANIFEST = KOK / "assets" / "models" / "ai_models_sha256.json"
 
 # Modül yanı ana ağırlık yükleme yerleri (dosya → manifest anahtarı).
 YERLER = {
-    "ai_hub/cat_disease/inference_cat_disease.py": "ai_hub/cat_disease/XGBoost.pkl",
-    "ai_hub/cat_thermal/inference_cat_thermal.py": "ai_hub/cat_thermal/GhostNetV2.onnx",
-    "ai_hub/inference_human_kidney_rna/inference_human_kidney_rna.py": "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt",
+    "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py": "ai_hub/cat_disease/XGBoost.pkl",
+    "backend/ai/src/pemf_ai/cat_thermal/inference_cat_thermal.py": "ai_hub/cat_thermal/GhostNetV2.onnx",
+    "backend/ai/src/pemf_ai/inference_human_kidney_rna/inference_human_kidney_rna.py": "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt",
 }
 _KURCALANMIS = (
     b"\x00KI-G5-kurcalanmis" * 12_000
@@ -127,7 +127,7 @@ def test_KRITIK_KI_G5_kurcalanmis_MODUL_YANI_agirlik_REDDEDILIR(md, tmp_path, ca
 
 def test_KARSIT_KI_G5_dogru_ozetli_MODUL_YANI_agirlik_KABUL_edilir(md, tmp_path, caplog):
     """İzlenen gerçek XGBoost.pkl (manifestle AYNI) modül yanında → yüklenir, uyarı / ret YOK."""
-    modul_rel = "ai_hub/cat_disease/inference_cat_disease.py"
+    modul_rel = "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py"
     yol = _kopya(tmp_path, modul_rel, (AI / "cat_disease" / "XGBoost.pkl").read_bytes())
     with caplog.at_level(logging.WARNING, logger="pemf_backend.ai.model_downloader"):
         mod = _yukle(yol)
@@ -139,7 +139,7 @@ def test_KARSIT_KI_G5_dogru_ozetli_MODUL_YANI_agirlik_KABUL_edilir(md, tmp_path,
 def test_KI_G5_yardimci_yan_ozet_tutmazsa_RET_kesikse_RET_ozet_yoksa_ACIK_UYARI(md, tmp_path, monkeypatch, caplog):
     import hashlib
 
-    d = tmp_path / "ai_hub" / "yeni_modul"
+    d = tmp_path / "pemf_ai" / "yeni_modul"
     d.mkdir(parents=True)
     agirlik = d / "model.onnx"
     agirlik.write_bytes(b"a" * 200_000)
@@ -167,10 +167,10 @@ def test_KI_G5_yardimci_yan_ozet_tutmazsa_RET_kesikse_RET_ozet_yoksa_ACIK_UYARI(
 # ── 3) Donmuş paket DEĞİŞMEZ ───────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def donmus(md, tmp_path, monkeypatch):
-    """Donmuş benzetimi: `sys.frozen` + `_MEIPASS` (manifest paketteki yerinde: `_internal/ai_hub/ai_models_sha256.json`)."""
+    """Donmuş benzetimi: `sys.frozen` + `_MEIPASS` (manifest paketteki yerinde: `_internal/pemf_ai/ai_models_sha256.json`)."""
     mei = tmp_path / "_internal"
-    (mei / "ai_hub").mkdir(parents=True)
-    shutil.copy2(MANIFEST, mei / "ai_hub" / MANIFEST.name)
+    (mei / "pemf_ai").mkdir(parents=True)
+    shutil.copy2(MANIFEST, mei / "pemf_ai" / MANIFEST.name)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(mei), raising=False)
     return md
@@ -178,7 +178,7 @@ def donmus(md, tmp_path, monkeypatch):
 
 def test_KRITIK_KI_G5_DONMUS_modul_yani_agirlik_AYNEN_doner_ozet_HESAPLANMAZ(donmus, tmp_path, monkeypatch):
     md = donmus
-    agirlik = tmp_path / "ai_hub" / "cat_thermal" / "GhostNetV2.onnx"
+    agirlik = tmp_path / "pemf_ai" / "cat_thermal" / "GhostNetV2.onnx"
     agirlik.parent.mkdir(parents=True)
     agirlik.write_bytes(_KURCALANMIS)
 
@@ -194,18 +194,20 @@ def test_KRITIK_KI_G5_DONMUS_modul_yaninda_agirlik_YOKSA_cozucu_AYNEN_cagrilir(d
     md = donmus
     cagri = []
     monkeypatch.setattr(md, "download_model_sync", lambda rel: cagri.append(rel) or f"COZULDU:{rel}")
-    mod = _yukle(_kopya(tmp_path, "ai_hub/cat_disease/inference_cat_disease.py", None))  # Y369: eski örnek em_kedi'ydi
+    mod = _yukle(
+        _kopya(tmp_path, "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py", None)
+    )  # Y369: eski örnek em_kedi'ydi
     assert cagri == ["ai_hub/cat_disease/XGBoost.pkl"] and mod.MODEL_PATH == "COZULDU:ai_hub/cat_disease/XGBoost.pkl"
 
 
 def test_KRITIK_KI_G5_DONMUS_modul_yaninda_kurcalanmis_agirlik_eski_davranis_YUKLENIR(donmus, tmp_path):
     """Donmuşta modül yanında ağırlık olsa bile (spec gömmez; elle bırakılmış) davranış HEAD'dekiyle AYNI: yol aynen kullanılır."""
-    yol = _kopya(tmp_path, "ai_hub/cat_disease/inference_cat_disease.py", _KURCALANMIS)
+    yol = _kopya(tmp_path, "backend/ai/src/pemf_ai/cat_disease/inference_cat_disease.py", _KURCALANMIS)
     mod = _yukle(yol)
     assert Path(mod.MODEL_PATH) == yol.parent / "XGBoost.pkl"
 
 
-# ── 4) Yokluk kapısı: "modül yanında varsa DENETİMSİZ yükle" kalıbı ai_hub'da kalmadı (yeni modül de yakalanır) ──────────────────────
+# ── 4) Yokluk kapısı: "modül yanında varsa DENETİMSİZ yükle" kalıbı pemf_ai'de kalmadı (yeni modül de yakalanır) ──────────────────────
 def _cagri_adlari(dugumler) -> set[str]:
     adlar = set()
     for kok in dugumler:

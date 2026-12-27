@@ -27,8 +27,8 @@ def kaynak_kokunu_bul(baslangic=None):
     """
     # ⚠️⚠️ DONMUS EXE'DE ASLA YUKARI YURUME (2026-09-18'de OLCULDU, kod korumasini KIRDI).
     # Paket icinde `VERSION` VAR ama `pyproject.toml`/`versions.json` YOK; yuruyus paketi
-    # gecip DEPO KOKUNE cikiyor ve cagiran orayi `sys.path`e ekliyor. Depo kokunde `ai_hub/`
-    # DUZ KAYNAK olarak duruyor -> paketlenmis `.pyd`/`.pyenc` GOLGELENIYOR ve kod korumasi
+    # gecip DEPO KOKUNE cikiyor ve cagiran orayi `sys.path`e ekliyordu. AI paketi o gun depo kokunde
+    # DUZ KAYNAK olarak duruyordu -> paketlenmis `.pyd`/`.pyenc` GOLGELENIYOR ve kod korumasi
     # SESSIZCE ETKISIZ kaliyor. Build kapisi olctu: "16/16 modul .pyd/.pyenc DISINDAN
     # yukleniyor" (sevk edilen surumde oran 64/65 idi).
     # Donmus calisirken tek dogru kok `_MEIPASS`tir; arama YAPILMAZ.
@@ -45,7 +45,7 @@ def kaynak_kokunu_bul(baslangic=None):
 
 
 def _kaynak_yolu(goreli):
-    """C8: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` adını kaynaktaki yerine çevirir."""
+    """C8 / C9: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` · `pemf_ai/` adını kaynaktaki yerine çevirir."""
     from pemf_backend.common.paket_yollari import KAYNAK_DIZINI
 
     ilk, ayrac, kalan = str(goreli).replace("\\", "/").partition("/")
@@ -61,6 +61,15 @@ def resource_path(relative_path):
         relative_path = _kaynak_yolu(relative_path)
 
     return str(base_path / relative_path)
+
+
+def ai_paket_koku() -> str:
+    """AI paketini (`pemf_ai`) TAŞIYAN dizin — `sys.path`e bu eklenir (kaynakta `backend/ai/src`, donmuş EXE'de `_MEIPASS`).
+
+    C9: eskiden AI kodu depo kökündeydi ve kök yola giriyordu. Donmuş EXE'de paket dışına ÇIKILMAZ (`kaynak_kokunu_bul` notu)."""
+    from pemf_backend.common.paket_yollari import KORUMALI_PAKET
+
+    return str(Path(resource_path(KORUMALI_PAKET)).parent)
 
 
 #: Kullanıcı-başına eski konumdan makine-geneline taşınacak dosyalar.

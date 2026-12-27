@@ -4,7 +4,7 @@
 
 DENETİM BULGUSU (2026-08-17, fix-12'den sarkan kalem). Görüntü uçlarındaki kapı `backend/server/src/pemf_backend/api/ai_router.py`
 içinde `_kapili_devret` ile devretmenin önüne alındı — ama bu yalnız **backend üzerinden** geçen
-istekleri korur. `ai_service/app.py` (`:8100`) kendi başına kapısızdı ve uçları **auth-muaf**:
+istekleri korur. `backend/ai/src/pemf_ai_service/app.py` (`:8100`) kendi başına kapısızdı ve uçları **auth-muaf**:
 
     POST :8100/infer/histopath  +  07a_BobrekCT_tas.jpg (CT kesiti)
       → HTTP 200 {"top_1_class": "Grade 4", "top_1_prob": 1.0}      ← ÖLÇÜLDÜ
@@ -12,15 +12,15 @@ istekleri korur. `ai_service/app.py` (`:8100`) kendi başına kapısızdı ve u�
 Yani kapının var olma sebebi olan 2026-08-06 saha vakası (CT kesitine "Grade 4 · %100") bu
 transportta birebir duruyordu. Aynısı ses ucunda: sessiz kayıt için model yine "duygu" döndürüyordu.
 
-⚠️ Deponun KENDİ kuralı bunu yazıyor (`ai_hub/inference_petri_dish/plausibility.py`):
+⚠️ Deponun KENDİ kuralı bunu yazıyor (`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`):
 *"denetim ROUTER'da DEĞİL burada durmalı, çünkü `PEMF_AI_SERVICE_URL` tanımlıyken
 `backend/server/src/pemf_backend/api/ai_router.py` HİÇ çalışmaz."* Petri kapısı boru hattının İÇİNDE olduğu için iki yolda da
 çalışıyordu; kurala uyan tek kapı oydu.
 
 DÜZELTME = kapıyı KOPYALAMAK DEĞİL, aynı modülü iki transporttan çağırmak. `backend/server/src/pemf_backend/ai/image_domain` ve
 `backend/server/src/pemf_backend/ai/ses_kalitesi` yaprak modüller (depo-içi bağımlılığı SIFIR, yalnız cv2/numpy/stdlib) ve
-(Docker imajı Y344'te emekli edildi — eski `COPY` kapısı geçmişte). Kapıları `ai_hub/`e TAŞIMAK bilerek
-REDDEDİLDİ: `pyproject.toml` coverage `omit */ai_hub/*` + mypy `exclude (ai_hub|...)` yüzünden iki
+(Docker imajı Y344'te emekli edildi — eski `COPY` kapısı geçmişte). Kapıları `pemf_ai/`ye TAŞIMAK bilerek
+REDDEDİLDİ: `pyproject.toml` coverage `omit */backend/ai/src/pemf_ai/*` + mypy `exclude (pemf_ai|...)` yüzünden iki
 güvenlik kapısı kalıcı kör noktaya girerdi (2026-08-09 ratchet kararının tersi).
 """
 
@@ -36,7 +36,7 @@ import pytest
 from pemf_testkit import capraz, kok
 
 KOK = kok()
-FIXTURE = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
+FIXTURE = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 CT = FIXTURE / "07a_BobrekCT_tas.jpg"
 PATOLOJI = FIXTURE / "08c_BobrekPatoloji_grade4.jpg"
 SES = FIXTURE / "10a_KediSesi_mutlu.mp3"
@@ -50,13 +50,13 @@ def _fikstur_gerekli(p: Path) -> None:
 
 @pytest.fixture(scope="module")
 def app_modulu():
-    # ⚠️ CI'DA HATA VERDİ (2026-08-18): `ai_service/app.py` modül düzeyinde `onnxruntime` import
+    # ⚠️ CI'DA HATA VERDİ (2026-08-18): `backend/ai/src/pemf_ai_service/app.py` modül düzeyinde `onnxruntime` import
     # ediyor; GitHub runner'ında o paket YOK → fixture `ModuleNotFoundError` ile ERROR veriyordu.
     # Bu dosyadaki eski testler yalnız fixture dosyaları yoksa atladıkları için hatayı görmüyordu.
-    # `importorskip` DAR tutulur: yalnız eksik ÇALIŞMA ZAMANI paketinde atlanır; `ai_service`in
+    # `importorskip` DAR tutulur: yalnız eksik ÇALIŞMA ZAMANI paketinde atlanır; `pemf_ai_service`in
     # kendi kodundaki bir bozulma yine HATA verir (aksi halde kapı sessizce atlanırdı).
-    capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
-    from ai_service import app as _app
+    capraz.paket_yoksa_atla("onnxruntime", sebep="pemf_ai_service :8100 calisma zamani paketi yok (CI)")
+    from pemf_ai_service import app as _app
 
     return _app
 
@@ -163,7 +163,7 @@ def test_KRITIK_A24_8100_modalite_denetimi_IC_HATADA_REDDEDER(client, app_modulu
 def _ffmpeg_yolu() -> str:
     """ffmpeg ikilisinin yolu: önce PATH, sonra `imageio_ffmpeg`in gömülü ikilisi.
 
-    ⚠️ `ai_service/app.py` `shutil.which("ffmpeg")` kullanıyor (konteynerde apt ile kurulu) ama bu
+    ⚠️ `backend/ai/src/pemf_ai_service/app.py` `shutil.which("ffmpeg")` kullanıyor (konteynerde apt ile kurulu) ama bu
     geliştirme makinesinde PATH'te ffmpeg YOK. Testleri atlamak, sessizlik kapısının HİÇ
     ölçülmemesi demekti — kapı için kabul edilemez. Bunun yerine `app.shutil.which` yamalanır ve
     deponun `backend/server/src/pemf_backend/api/ai_router.py`de zaten kullandığı `imageio_ffmpeg` ikilisine yönlendirilir;
@@ -187,7 +187,7 @@ FFMPEG = _ffmpeg_yolu()
 
 @pytest.fixture()
 def ffmpeg(app_modulu, monkeypatch):
-    """`ai_service.app`in `shutil.which("ffmpeg")` çağrısını gerçek bir ikiliye bağla."""
+    """`pemf_ai_service.app`in `shutil.which("ffmpeg")` çağrısını gerçek bir ikiliye bağla."""
     if not FFMPEG:
         capraz.atla("hicbir ffmpeg ikilisi bulunamadi (PATH + imageio_ffmpeg)")
     monkeypatch.setattr(app_modulu.shutil, "which", lambda ad: FFMPEG if ad == "ffmpeg" else None)
@@ -254,14 +254,13 @@ def test_KAPI_TEK_KAYNAK_nesne_kimligi():
     """İki transport AYNI sınıf/fonksiyon NESNESİNİ kullanmalı — kapının kopyası YASAK.
 
     ⚠️ Bu test METİN değil NESNE KİMLİĞİ karşılaştırıyor: yorumla/docstring'le kandırılamaz.
-    Biri kapıyı `ai_service/app.py`ye ikinci bir kopya olarak gömerek "düzeltirse" ya da import'u
+    Biri kapıyı `backend/ai/src/pemf_ai_service/app.py`ye ikinci bir kopya olarak gömerek "düzeltirse" ya da import'u
     try/except'e alıp except'te no-op bir kapı tanımlarsa bu test KIRILIR. Bu bulgunun kök nedeni
     tam olarak iki transportun ayrışmasıydı; ikinci bir kopya aynı hatayı yeniden üretir."""
     # ⚠️ Fixture'siz DOGRUDAN import: CI agir AI paketlerini kurmuyor (bkz. app_modulu).
-    capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
+    capraz.paket_yoksa_atla("onnxruntime", sebep="pemf_ai_service :8100 calisma zamani paketi yok (CI)")
+    import pemf_ai_service.app as A
     import pemf_backend.api.ai_router as R
-
-    import ai_service.app as A
 
     assert A._DomainMismatch is R._ImgDomainMismatch, (
         "iki transport AYNI DomainMismatch sinifini kullanmiyor → kapi KOPYALANMIS"
@@ -283,7 +282,7 @@ def test_HICBIR_gorsel_uc_kapisiz_KALMAMALI():
     simetri korunur ki ileride bir termal beklentisi eklendiğinde uç kendiliğinden kapsansın.
     `rna` (CSV) ve JSON uçları kapsam dışı: modalite kavramı yok (onların kapısı ASGARİ GİRDİ).
     """
-    agac = ast.parse((KOK / "ai_service" / "app.py").read_text(encoding="utf-8"))
+    agac = ast.parse((KOK / "backend/ai/src/pemf_ai_service" / "app.py").read_text(encoding="utf-8"))
 
     kapili = set()
     for d in ast.walk(agac):
@@ -378,13 +377,12 @@ def hastalik_client(app_modulu, monkeypatch):
 def ckd_client(app_modulu, monkeypatch):
     """`/infer/kidney_disease` için sahte `predict_one`.
 
-    ⚠️ PAKET yamalanır, ALT-MODÜL değil: uç `from ai_hub.inference_human_kidney_disease import
+    ⚠️ PAKET yamalanır, ALT-MODÜL değil: uç `from pemf_ai.inference_human_kidney_disease import
     predict_one` yapıyor, yani PAKET attribute'unu okuyor. Alt-modülü yamalamak İŞE YARAMIYOR
     (ölçüldü: gerçek ONNX modeli koştu, 737 ms). Yanlış hedefte test sessizce gerçek modeli
     çalıştırır ve ağırlık bulunmayan bir ortamda YANLIŞ-KIRMIZI olur."""
+    import pemf_ai.inference_human_kidney_disease as KD
     from fastapi.testclient import TestClient
-
-    import ai_hub.inference_human_kidney_disease as KD
 
     monkeypatch.delenv("PEMF_AI_DOMAIN_GUARD", raising=False)
     durum = {"cagrildi": False}
@@ -491,14 +489,13 @@ def test_8100_bos_metin_DOLU_SAYILMAZ(ckd_client):
 def test_ASGARI_GIRDI_TEK_KAYNAK_nesne_kimligi():
     """İki transport AYNI fonksiyon/sınıf NESNESİNİ kullanmalı — kapının kopyası YASAK.
 
-    ⚠️ METİN değil NESNE KİMLİĞİ: yorumla kandırılamaz. Biri kapıyı `ai_service/app.py`ye ikinci
+    ⚠️ METİN değil NESNE KİMLİĞİ: yorumla kandırılamaz. Biri kapıyı `backend/ai/src/pemf_ai_service/app.py`ye ikinci
     kopya olarak gömerse ya da import'u try/except'e alıp fail-open bir taklit tanımlarsa KIRILIR.
     Bu bulgunun kök nedeni tam olarak iki transportun ayrışmasıydı."""
     # ⚠️ Fixture'siz DOGRUDAN import: CI agir AI paketlerini kurmuyor (bkz. app_modulu).
-    capraz.paket_yoksa_atla("onnxruntime", sebep="ai_service :8100 calisma zamani paketi yok (CI)")
+    capraz.paket_yoksa_atla("onnxruntime", sebep="pemf_ai_service :8100 calisma zamani paketi yok (CI)")
+    import pemf_ai_service.app as A
     import pemf_backend.api.ai_router as R
-
-    import ai_service.app as A
 
     assert A._AsgariGirdiYok is R._AsgariGirdiYok, "iki transport AYRI istisna sinifi kullaniyor"
     assert A._ckd_kapisi is R._ckd_kapisi, "CKD kapisi KOPYALANMIS"

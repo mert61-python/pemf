@@ -9,7 +9,7 @@ hazırlık **ok**, GERÇEK çıkarım (`load_model`) `InvalidProtobuf` ile DÜŞ
 
 Ölçüm: D4.E01 kapısının deseni (`sys.frozen` + `sys._MEIPASS` = tmp `_internal`, `PEMF_AI_MODELS_DIR` = tmp); izlenen `assets/models`
 ağırlığı yalnız OKUNUR, kesik kopya tmp'de üretilir. Çıkarım kolu GERÇEK `inference_human_kidney_disease.load_model` (modül dizini donmuş
-düzendeki gibi `_MEIPASS/ai_hub/<modül>`).
+düzendeki gibi `_MEIPASS/pemf_ai/<modül>`).
 """
 
 from __future__ import annotations
@@ -23,7 +23,8 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-KD = "ai_hub/inference_human_kidney_disease"
+KD = "ai_hub/inference_human_kidney_disease"  # model kökündeki ad
+MODUL = "pemf_ai/inference_human_kidney_disease"  # donmuşta modülün yanı (`_MEIPASS` altında)
 REL = f"{KD}/ExtraTrees.onnx"
 KAYNAK = KOK / "assets" / "models" / "ai_models" / KD
 
@@ -40,8 +41,8 @@ def duzen(tmp_path, monkeypatch):
     return meipass, profil
 
 
-def _koy(kok: Path, kesik: bool) -> None:
-    d = kok / KD
+def _koy(kok: Path, kesik: bool, alt: str = KD) -> None:
+    d = kok / alt
     d.mkdir(parents=True, exist_ok=True)
     veri = (KAYNAK / "ExtraTrees.onnx").read_bytes()
     (d / "ExtraTrees.onnx").write_bytes(veri[:50_000] if kesik else veri)
@@ -49,9 +50,9 @@ def _koy(kok: Path, kesik: bool) -> None:
 
 
 def _cikarim_yuklenir(monkeypatch, meipass: Path) -> bool:
-    import ai_hub.inference_human_kidney_disease.inference_human_kidney_disease as kd
+    import pemf_ai.inference_human_kidney_disease.inference_human_kidney_disease as kd
 
-    monkeypatch.setattr(kd, "THIS_DIR", meipass / KD)  # donmuşta modül dizini
+    monkeypatch.setattr(kd, "THIS_DIR", meipass / MODUL)  # donmuşta modül dizini
     try:
         kd.load_model("ExtraTrees")
         return True
@@ -62,7 +63,7 @@ def _cikarim_yuklenir(monkeypatch, meipass: Path) -> bool:
 @pytest.mark.parametrize("profilde_saglam", [False, True], ids=["kokte_yok", "kokte_SAGLAM_kopya"])
 def test_KRITIK_kesik_modul_yani_agirligi_HAZIR_sayilmaz(duzen, monkeypatch, profilde_saglam):
     meipass, profil = duzen
-    _koy(meipass, kesik=True)
+    _koy(meipass, kesik=True, alt=MODUL)
     if profilde_saglam:
         _koy(profil, kesik=False)
     from pemf_backend.api.ai_router import _model_hazir_mi
@@ -77,7 +78,7 @@ def test_KRITIK_kesik_modul_yani_agirligi_HAZIR_sayilmaz(duzen, monkeypatch, pro
 
 def test_KARSIT_saglam_modul_yani_HAZIR_ve_cikarim_yuklenir(duzen, monkeypatch):
     meipass, _ = duzen
-    _koy(meipass, kesik=False)
+    _koy(meipass, kesik=False, alt=MODUL)
     from pemf_backend.api.ai_router import _model_hazir_mi
 
     assert _cikarim_yuklenir(monkeypatch, meipass)

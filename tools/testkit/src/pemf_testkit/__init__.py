@@ -44,7 +44,8 @@ def kok() -> Path:
 
 def cocuk_yollari() -> list[str]:
     """Ayrı süreçte eklentiyi / aparatları içe aktaran kodun `sys.path` başı (pytest dışında pyproject `pythonpath` uygulanmaz)."""
-    return [str(kok()), str(kok() / "backend" / "server" / "src"), str(TESTKIT_YOLU)]
+    kaynaklar = [kok() / "backend" / taraf / "src" for taraf in ("server", "ai")]
+    return [str(kok()), *map(str, kaynaklar), str(TESTKIT_YOLU)]
 
 
 @lru_cache(maxsize=1)

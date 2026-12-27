@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """AI-2 C6 — hocanın petri v2 / fantom v3 VARLIKLARI pakete girer, v1 `petri_cv` / `phantom_cv` EMEKLİ (2026-10-12).
 
-NE DEĞİŞTİ: v1 paketleri silindi (S-AI2.4); ürün yükleyicileri (`ai_router._yukle_em_*_cv`, `ai_service.predictors`) v2 / v3'ü
+NE DEĞİŞTİ: v1 paketleri silindi (S-AI2.4); ürün yükleyicileri (`ai_router._yukle_em_*_cv`, `pemf_ai_service.predictors`) v2 / v3'ü
 kullanıyor. v2 / v3 üç yeni KOD DIŞI dosya getiriyor ve üçü de `load_cabin_config(None)` / `PhantomCvPipeline` tarafından
 modül dizininden okunuyor:
     petri_cv_v2/cabin_config_v2.yaml · phantom_cv_v3/cabin_config_v3.yaml · phantom_cv_v3/phantom_layout_2026-10-02.json
@@ -12,9 +12,9 @@ kaybolur (JSON yoksa `layout` None → kimlikler konum sıralı; uyarı da yok).
 KAPI (gerçek derleme YOK — PyInstaller / ISCC / Cython koşmaz):
   · spec GERÇEK metniyle sahte PyInstaller altında koşar (D427 sürücüsü) → `datas` ölçülür: üç varlık doğru hedef dizinde,
     v1 dizinlerinden HİÇBİR şey yok;
-  · KURU KURULUM: `datas`taki `ai_hub/**` girdilerinden geçici bir `_internal/ai_hub` ağacı kurulur (yalnız spec'in sevk ettiği
+  · KURU KURULUM: `datas`taki `backend/ai/src/pemf_ai/**` girdilerinden geçici bir `_internal/pemf_ai` ağacı kurulur (yalnız spec'in sevk ettiği
     dosyalar) ve AYRI bir süreçte oradan yüklenir — v2 YAML'ı (plaka kipi 24), v3 YAML'ı ve yerleşim referansı (T1–T5) okunur;
-    `ai_hub` paketinin GERÇEKTEN o ağaçtan geldiği doğrulanır (depoya düşüş = sahte yeşil);
+    `pemf_ai` paketinin GERÇEKTEN o ağaçtan geldiği doğrulanır (depoya düşüş = sahte yeşil);
   · `compile_pyd.hedefler` aynı ağaçta v2 / v3 modüllerini görür, v1 görmez; YAML / JSON derlenmez (veri kalır).
 """
 
@@ -33,11 +33,12 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
+#: Paket hedefleri (`_internal/…`); depodaki yeri `backend/ai/src/` altında aynı adla.
 VARLIKLAR = {
-    "ai_hub/inference_petri_dish/petri_cv_v2": "cabin_config_v2.yaml",
-    "ai_hub/inference_em_fantom/phantom_cv_v3": ("cabin_config_v3.yaml", "phantom_layout_2026-10-02.json"),
+    "pemf_ai/inference_petri_dish/petri_cv_v2": "cabin_config_v2.yaml",
+    "pemf_ai/inference_em_fantom/phantom_cv_v3": ("cabin_config_v3.yaml", "phantom_layout_2026-10-02.json"),
 }
-V1_DIZINLER = ("ai_hub/inference_petri_dish/petri_cv", "ai_hub/inference_em_fantom/phantom_cv")
+V1_DIZINLER = ("pemf_ai/inference_petri_dish/petri_cv", "pemf_ai/inference_em_fantom/phantom_cv")
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar (DLL/yol mantığı)"
@@ -73,7 +74,9 @@ def spec_datas(tmp_path_factory) -> list[tuple[str, str]]:
 
 
 def _ai_hub_girdileri(spec_datas) -> list[tuple[Path, str]]:
-    return [(Path(s), dd) for s, dd in spec_datas if (dd == "ai_hub" or dd.startswith("ai_hub/")) and os.path.isfile(s)]
+    return [
+        (Path(s), dd) for s, dd in spec_datas if (dd == "pemf_ai" or dd.startswith("pemf_ai/")) and os.path.isfile(s)
+    ]
 
 
 def test_KRITIK_v2_v3_varliklari_DOGRU_hedefe_SEVK_edilir(spec_datas):
@@ -90,18 +93,18 @@ def test_KRITIK_v1_dizinlerinden_HICBIR_sey_sevk_edilmez(spec_datas):
     v1 = sorted({f"{dd}/{s.name}" for s, dd in _ai_hub_girdileri(spec_datas) if dd in V1_DIZINLER})
     assert not v1, f"emekli v1 paketi hâlâ sevk ediliyor: {v1[:8]}"
     for d in V1_DIZINLER:
-        assert not (KOK / d).exists(), f"{d} depoda duruyor — v1 emekliliği yarım"
+        assert not (KOK / "backend/ai/src" / d).exists(), f"{d} depoda duruyor — v1 emekliliği yarım"
 
 
 _KURU = r'''
 import sys
 kok = sys.argv[1]
 sys.path.insert(0, kok)
-import ai_hub
-assert ai_hub.__file__.replace("\\", "/").startswith(kok.replace("\\", "/")), "ai_hub paketten DEĞİL: " + ai_hub.__file__
-from ai_hub.inference_petri_dish.petri_cv_v2.cabin_config import load_cabin_config as petri_yukle
-from ai_hub.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config as fantom_yukle
-from ai_hub.inference_em_fantom.phantom_cv_v3.layout import Layout
+import pemf_ai
+assert pemf_ai.__file__.replace("\\", "/").startswith(kok.replace("\\", "/")), "pemf_ai paketten DEĞİL: " + pemf_ai.__file__
+from pemf_ai.inference_petri_dish.petri_cv_v2.cabin_config import load_cabin_config as petri_yukle
+from pemf_ai.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config as fantom_yukle
+from pemf_ai.inference_em_fantom.phantom_cv_v3.layout import Layout
 from pathlib import Path
 p = petri_yukle(None)
 f = fantom_yukle(None)
@@ -120,7 +123,7 @@ def test_KRITIK_KURU_KURULUM_spec_agacindan_v2_v3_varsayilanlari_YUKLENIR(spec_d
         h = ic / hedef / kaynak.name
         h.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(kaynak, h)
-    assert (ic / "ai_hub" / "__init__.py").exists(), "aparat: spec ai_hub/__init__.py sevk etmiyor"
+    assert (ic / "pemf_ai" / "__init__.py").exists(), "aparat: spec pemf_ai/__init__.py sevk etmiyor"
     betik = tmp_path / "kuru.py"
     betik.write_text(_KURU, encoding="utf-8")
     p = subprocess.run(

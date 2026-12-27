@@ -82,7 +82,7 @@ def _tani() -> str:
             satirlar.append(f"torch iş parçacığı: okunamadı ({type(e).__name__})")
     agir = sys.modules.get("pemf_backend.ai.agir_import")
     satirlar.append(f"agir_import._KILIT: {agir._KILIT!r}" if agir is not None else "agir_import: yüklenmemiş")
-    ipd = sys.modules.get("ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca")
+    ipd = sys.modules.get("pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca")
     if ipd is not None:
         satirlar.append(f"scratch _KILIT kilitli: {ipd._KILIT.locked()} · önbellek: {sorted(ipd._PREDICTOR_CACHE)}")
     return "\n".join(satirlar)

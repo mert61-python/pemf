@@ -230,7 +230,7 @@ def test_KRITIK_uzak_komsuya_KILITLENMEZ(sag):
 def test_KRITIK_petri_makullik_reddi_ISTISNA_degil_ozne_yok(sag):
     """ "Petri değil" durumu canlı döngüde hazırlığı bitirmez; hedef yok sayılır ve ipucu verilir."""
     hedef, fantom, petri, pred, izler = sag
-    from ai_hub.inference_petri_dish import plausibility as pl
+    from pemf_ai.inference_petri_dish import plausibility as pl
 
     _sonuc_kuyruguna(izler, _SahteSonuc(success=False, error=pl.PETRI_REJECT))
 
@@ -350,7 +350,9 @@ def test_YAPISAL_petri_dedektoru_SystemExit_FIRLATMAZ():
     kok = pemf_testkit.kok()
     # AI-2 (C6): v1 `petri_cv` emekli → hocanın v2'si (`petri_cv_v2`); kural iki araştırma paketinin TÜM modüllerine genişletildi
     # (hocanın v2 / v3'ü yeni modüller getirdi: plate_grid, tumor_detect, ring_calib, layout).
-    src = (kok / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "petri_detector.py").read_text(encoding="utf-8")
+    src = (kok / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2" / "petri_detector.py").read_text(
+        encoding="utf-8"
+    )
     assert "raise SystemExit(" not in src, (
         "petri dedektörü SystemExit fırlatıyor — hazırlık/seans thread'inde kamera sızdırır"
     )
@@ -359,8 +361,8 @@ def test_YAPISAL_petri_dedektoru_SystemExit_FIRLATMAZ():
 
     # Komut satırı aracı (`_cli` / `main`, argparse) SystemExit ile çıkabilir — boru hattından çağrılmaz.
     for paket in (
-        kok / "ai_hub" / "inference_petri_dish" / "petri_cv_v2",
-        kok / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3",
+        kok / "backend/ai/src/pemf_ai" / "inference_petri_dish" / "petri_cv_v2",
+        kok / "backend/ai/src/pemf_ai" / "inference_em_fantom" / "phantom_cv_v3",
     ):
         for py in sorted(paket.glob("*.py")):
             agac = ast.parse(py.read_text(encoding="utf-8"))

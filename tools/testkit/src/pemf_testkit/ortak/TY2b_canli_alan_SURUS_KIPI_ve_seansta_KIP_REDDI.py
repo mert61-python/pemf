@@ -36,7 +36,7 @@ def Kt():
 
 def _saglayici(K, T, cagri=None):
     """Hesapçının model sağlayıcısı (`varsayilan_model` sözleşmesi): (f) → çift yönlü, (f, bipolar=…) → bobin başına kip."""
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     onb = {}
 

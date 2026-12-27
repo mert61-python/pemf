@@ -12,8 +12,8 @@ Kapalı döngünün kediye bağlı beş noktası `backend/server/src/pemf_backen
      yazılıydı → yeni bir sağlayıcı kırpmasız kalabilirdi.
   3. Kedi yolu DAVRANIŞ olarak aynı (golden), kod taşınmadı.
 
-Ayrıca yapısal kapı: `ai_pro_hedef` modül seviyesinde `ai_hub` import ETMEZ — ederse frozen EXE
-build'i `tools/build/build_backend_exe.ps1`in PYZ koruma kapısında durur (ai_hub yalnız .pyd sevk
+Ayrıca yapısal kapı: `ai_pro_hedef` modül seviyesinde `pemf_ai` import ETMEZ — ederse frozen EXE
+build'i `tools/build/build_backend_exe.ps1`in PYZ koruma kapısında durur (pemf_ai yalnız .pyd sevk
 edilir).
 """
 
@@ -188,9 +188,9 @@ def test_KRITIK_kedi_hedef_kumesi_TEK_KAYNAK_ve_0_6(air):
 
 
 def test_YAPISAL_ai_pro_hedef_modul_seviyesinde_ai_hub_IMPORT_ETMEZ():
-    """PYZ koruma kapısı (tools/build/build_backend_exe.ps1): ai_hub bytecode'u EXE arşivine girerse
-    build DURUR — ai_hub yalnız Cython .pyd olarak sevk edilir. ai_router'ın deseni de budur.
-    MUTASYON: dosyanın başına `from ai_hub...` ekleyin → KIRMIZI."""
+    """PYZ koruma kapısı (tools/build/build_backend_exe.ps1): pemf_ai bytecode'u EXE arşivine girerse
+    build DURUR — pemf_ai yalnız Cython .pyd olarak sevk edilir. ai_router'ın deseni de budur.
+    MUTASYON: dosyanın başına `from pemf_ai...` ekleyin → KIRMIZI."""
     from pathlib import Path
 
     import pemf_backend.ai.ai_pro_hedef as hedef
@@ -199,9 +199,9 @@ def test_YAPISAL_ai_pro_hedef_modul_seviyesinde_ai_hub_IMPORT_ETMEZ():
     kacak = [
         s.strip()
         for s in src.splitlines()
-        if (s.startswith("import ai_hub") or s.startswith("from ai_hub")) and "#" not in s.split("ai_hub")[0]
+        if (s.startswith("import pemf_ai") or s.startswith("from pemf_ai")) and "#" not in s.split("pemf_ai")[0]
     ]
     assert not kacak, (
-        f"ai_pro_hedef modül seviyesinde ai_hub import ediyor: {kacak} — frozen build PYZ koruma "
+        f"ai_pro_hedef modül seviyesinde pemf_ai import ediyor: {kacak} — frozen build PYZ koruma "
         "kapısında durur. İmportu fonksiyon gövdesine alın (gerekiyorsa TYPE_CHECKING bloğu)."
     )

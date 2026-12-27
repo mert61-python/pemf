@@ -13,7 +13,7 @@ arkasında kesişen ışın" aparatı pikseli bulamadı, marker→kabin rotasyon
 
 from __future__ import annotations
 
-#: 2026-09-08 sahip ölçüsü (kabin #6, `git show 2d28ad05:ai_hub/inference_cat_organ/cabin_config_example.yaml`).
+#: 2026-09-08 sahip ölçüsü (kabin #6, `git show 2d28ad05:backend/ai/src/pemf_ai/inference_cat_organ/cabin_config_example.yaml`).
 SABIT = {
     "cabin_extent_cm": [65.0, 50.0, 50.0],
     "qr_to_origin_cm": [21.5, -14.0, -25.0],
@@ -59,7 +59,7 @@ def _uygula(cfg, g):
 
 
 def sabit_kabin(cfg):
-    """`ai_hub.cv_ortak.cabin_config.CabinConfig` → sabit test kabinine çevir (yerinde) ve döndür."""
+    """`pemf_ai.cv_ortak.cabin_config.CabinConfig` → sabit test kabinine çevir (yerinde) ve döndür."""
     return _uygula(cfg, SABIT)
 
 
@@ -69,7 +69,7 @@ def td4_duvar_kabini(cfg):
 
 
 def sabit_kabin_dict(cfg: dict) -> dict:
-    """Kedi (`ai_hub.inference_cat_organ.lib.cabin_config`) sözlüğü → sabit test kabini (KOPYA)."""
+    """Kedi (`pemf_ai.inference_cat_organ.lib.cabin_config`) sözlüğü → sabit test kabini (KOPYA)."""
     d = dict(cfg)
     d["geometry"] = dict(
         d.get("geometry") or {},
@@ -91,7 +91,7 @@ def sabit_kabin_dict(cfg: dict) -> dict:
 
 def kedi_yukleyicisini_sabitle(monkeypatch) -> None:
     """Ürünün kedi kabin yükleyicisi (`cc.load_cabin_config`, çağrı anında modülden okunur) sabit test kabinini döndürsün."""
-    from ai_hub.inference_cat_organ.lib import cabin_config as cc
+    from pemf_ai.inference_cat_organ.lib import cabin_config as cc
 
     gercek = cc.load_cabin_config
     monkeypatch.setattr(cc, "load_cabin_config", lambda *a, **k: sabit_kabin_dict(gercek(*a, **k)))

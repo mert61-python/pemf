@@ -52,7 +52,7 @@ def _bekle(kosul, sn=3.0):
 
 @pytest.fixture
 def kal():
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     k, hata = sd.yukle(KAHIN)
     assert k is not None and hata is None, hata
@@ -149,7 +149,7 @@ def test_KRITIK_DI3_kare_640x480_icine_KUCULUR_kaynak_DEGISMEZ_kalibrasyonsuz_PO
 
 
 def test_KRITIK_DI3_kalibrasyonla_DUZELTILIR_tam_cozunurluk_undistort_ile_AYNI_ve_POZ_kabin_cercevesinde(ik, kal):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     hm = sd.DuzlemHaritasi(kal)
     kaynak = _desen(1920, 1080)

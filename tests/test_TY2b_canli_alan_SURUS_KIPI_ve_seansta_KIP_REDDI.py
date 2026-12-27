@@ -145,9 +145,8 @@ def test_KRITIK_TY2b_hesapci_SENSOR_noktasi_da_AYNI_kiple(Kt, T):
 
 
 def test_TY2b_varsayilan_model_KIP_yalniz_verilince_iletir(monkeypatch):
+    from pemf_ai.odak import oneri
     from pemf_backend.field import canli_alan_hesapci as h
-
-    from ai_hub.odak import oneri
 
     cagri = []
     monkeypatch.setattr(oneri, "alan_modeli", lambda kok, f=None, **k: cagri.append((f, k)) or "A")
@@ -156,7 +155,7 @@ def test_TY2b_varsayilan_model_KIP_yalniz_verilince_iletir(monkeypatch):
 
 
 def test_KRITIK_TY2b_oneri_alan_modeli_BOBIN_BASINA_kip_onbellekli_ve_kimlik_ayri(tmp_path, monkeypatch, Kt, T):
-    from ai_hub.odak import alan, oneri
+    from pemf_ai.odak import alan, oneri
 
     monkeypatch.setattr(oneri, "_SON", {})  # gerçek tablolu önbellek kirlenmesin / kirletmesin
     monkeypatch.setattr(alan, "alan_tablosu", lambda: T)

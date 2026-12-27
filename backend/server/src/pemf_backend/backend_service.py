@@ -19,11 +19,11 @@ from pathlib import Path
 os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 
 # ── IMPORT KOKU (2026-09-19 F-E · C8 2026-12-27) ──────────────────────────────
-# Iki yol gerekir: `backend/server/src` (`pemf_backend` paketi) ve DEPO KOKU (`ai_hub.*`, `ai.*` orada duruyor).
+# Iki yol gerekir: `backend/server/src` (`pemf_backend` paketi) ve `backend/ai/src` (`pemf_ai` paketi; C9'a dek depo koku).
 # ⚠️ SABIT DERINLIK KULLANILMADI (parents[2] gibi): bu depoda tam o varsayim
 #    2026-09-18'de kod korumasini SESSIZCE kirdi. Kok, isaret dosyalariyla aranir;
 #    donmus EXE'de `_MEIPASS` doner (bkz. pemf_backend.common.path_utils.kaynak_kokunu_bul).
-# ⚠️ HER SEYDEN ONCE: asagidaki `pemf_backend.security.encrypted_import` ve `ai_hub` buna bagli.
+# ⚠️ HER SEYDEN ONCE: asagidaki `pemf_backend.security.encrypted_import` ve `pemf_ai` buna bagli.
 # C8: giriş dosyası paketin İÇİNDE. Betik olarak koşulunca paketi taşıyan `src` yola girer; paketin KENDİ klasörü (Python onu sys.path[0] yapar)
 # yoldan çıkar — yoksa `config` / `ai` / `common` üst düzey ad gibi görünür ve üçüncü taraf modülü gölgeler. Donmuş EXE bu kola girmez.
 if not getattr(sys, "frozen", False):
@@ -32,14 +32,14 @@ if not getattr(sys, "frozen", False):
     if str(_PAKET_DIZINI.parent) not in sys.path:
         sys.path.insert(0, str(_PAKET_DIZINI.parent))
 
-from pemf_backend.common.path_utils import kaynak_kokunu_bul  # noqa: E402
+from pemf_backend.common.path_utils import ai_paket_koku  # noqa: E402
 
-_DEPO_KOKU = str(kaynak_kokunu_bul(__file__))
-if _DEPO_KOKU not in sys.path:
-    sys.path.insert(0, _DEPO_KOKU)
+_AI_PAKET_KOKU = ai_paket_koku()
+if _AI_PAKET_KOKU not in sys.path:
+    sys.path.insert(0, _AI_PAKET_KOKU)
 
 
-# ŞİFRELİ KAYNAK YÜKLEYİCİ (2026-08-06) — ai_hub gibi `.pyenc`'e çevrilmiş modüller
+# ŞİFRELİ KAYNAK YÜKLEYİCİ (2026-08-06) — pemf_ai gibi `.pyenc`'e çevrilmiş modüller
 # import edilebilsin diye HER ŞEYDEN ÖNCE kurulur (ilk AI importundan önce olmalı).
 # Şifresiz build'de sessizce devre dışı kalır → geliştirme/test akışı ETKİLENMEZ.
 try:
@@ -888,7 +888,7 @@ def _start_ai_warmup_safe(logger: logging.Logger) -> None:
             # ⚠️ A9: bu thread ağır modül import eder; süreç-geneli kilitten GEÇMELİ.
             from pemf_backend.ai.agir_import import agir_import
 
-            _ses = agir_import("ai_hub.inference_cat_sound.inference_cat_sound")
+            _ses = agir_import("pemf_ai.inference_cat_sound.inference_cat_sound")
 
             _a9_kilidinde(_ses.audio_to_mel_image, yol, logger=logger)
             logger.info("AI ısıtma tamam (ses ön-işleme): %.1f sn", time.perf_counter() - t0)
@@ -1479,8 +1479,8 @@ def main(argv: list[str] | None = None) -> int:
     _start_hotspot_safe(logger)
     # ⚠️ A9 — SIRA ÖNEMLİ, ÖLÇÜLEREK KONDU. torch, ISITMA THREAD'LERİNDEN ÖNCE ve SENKRON
     # kurulur (ölçüm 1,92 sn). `_start_ai_warmup_safe` `ai-warmup` daemon'ını başlatır; o
-    # thread `ai_hub.inference_cat_sound` → `import torch` yapar. İzci ölçümü (2026-09-20):
-    #     1.500 sn  ai-warmup    ai_hub.inference_cat_sound
+    # thread `pemf_ai.inference_cat_sound` → `import torch` yapar. İzci ölçümü (2026-09-20):
+    #     1.500 sn  ai-warmup    pemf_ai.inference_cat_sound
     #     1.547 sn  MainThread   torch
     # İki taraf aynı anda torch kurarken biri `sys.modules`'tan yarım modülü siliyor →
     # `KeyError: 'sympy.assumptions.cnf'` (modül adı koşumdan koşuma DEĞİŞİYOR) → torch

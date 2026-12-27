@@ -161,7 +161,7 @@ class CanliAlan:
         except Exception:
             dongu_hatasini_bildir("Canlı alan: sürüş kipi okunamadı", logger=logger, seviye=logging.WARNING)
             return None
-        from ai_hub.odak.alan import CIFT_YONLU_MASKE  # donanımda zaten tek yönlü bobinlerin maskesi (0x60)
+        from pemf_ai.odak.alan import CIFT_YONLU_MASKE  # donanımda zaten tek yönlü bobinlerin maskesi (0x60)
 
         calisan = sum(1 << (b - 1) for b, _, _, _ in bobinler)
         return istek & calisan & ~CIFT_YONLU_MASKE

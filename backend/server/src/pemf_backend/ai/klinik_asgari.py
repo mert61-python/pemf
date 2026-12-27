@@ -5,10 +5,10 @@
 Bu modül `api/ai_router.py` içinde GÖMÜLÜ olan iki kapıyı çağrılabilir hâle getirir; kapıların
 davranışı, eşikleri ve mesaj dizeleri BİT-AYNI taşınmıştır (sertleştirme ya da gevşetme YOK).
 
-⚠️ NEDEN AYRI MODÜL (denetim 2026-08-17): `:8100` (`ai_service/app.py`) uçları **auth-muaftır** ve
+⚠️ NEDEN AYRI MODÜL (denetim 2026-08-17): `:8100` (`backend/ai/src/pemf_ai_service/app.py`) uçları **auth-muaftır** ve
 backend'i atlayan bir istemci onları doğrudan çağırabilir. Kapı yalnız router'da kalırsa o
 transportta HİÇ çalışmaz — deponun kendi kuralı bunu yazıyor
-(`ai_hub/inference_petri_dish/plausibility.py`). Ölçüldü, AYNI boş gövde:
+(`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`). Ölçüldü, AYNI boş gövde:
 
     POST  backend /api/ai/disease         {}  →  HTTP 422 "geçerli vital veriler gerekli"
     POST  :8100   /infer/disease          {}  →  HTTP 200 "Conjunctivitis %53", low_confidence:false
@@ -22,7 +22,7 @@ bildiriminin ("hiçbir veri girmeden analiz yaptığımda %78 çıkıyor") bireb
 ve `ai/ses_kalitesi` ile aynı sınıf, böylece `docker/Dockerfile.ai` imajına tek satırla girer.
 ⚠️ HTTP BİLMEZ: `AsgariGirdiYok` fırlatır, her transport onu kendi hata tipine çevirir
 (`ai/image_domain.DomainMismatch` deseninin aynısı).
-⚠️ `ai_hub/` ALTINA KONMADI: `pyproject.toml` coverage `omit */ai_hub/*` + mypy/ruff `exclude`
+⚠️ `pemf_ai/` ALTINA KONMADI: `pyproject.toml` coverage `omit */backend/ai/src/pemf_ai/*` + mypy/ruff `exclude`
 yüzünden kapı kalıcı kör noktaya girerdi.
 """
 
