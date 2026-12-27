@@ -1,8 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { useState, useEffect, useRef, useCallback, type MutableRefObject } from "react";
 import { StyleSheet, Text, View, Image, ActivityIndicator, TouchableOpacity, TextInput, Platform, Linking } from "react-native";
-import * as ImagePicker from "expo-image-picker";
-import * as ImageManipulator from "expo-image-manipulator";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystemLegacy from "expo-file-system/legacy";
 import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecordingPermissionsAsync } from "expo-audio";
@@ -31,7 +29,7 @@ import {
 } from "@/components/domain/AnalizKosulu";
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { useToast } from "@/components/ui/ToastProvider";
-import { webIcinKucult } from "@/services/gorselKucult";
+import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
 import { apiGet, apiPost, authHeaders, platformAlert, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
@@ -93,28 +91,6 @@ const semptomlar = (): string[] => [
   i18n.t("ai.hastalik.semptom.dehidrasyon"),
   i18n.t("ai.hastalik.semptom.ates"),
 ];
-
-/**
- * Herhangi bir telefondan gelen fotoğrafı YÜKLEME-ÖNCESİ küçültür: uzun kenar max 1500px + JPEG %70.
- * Sonuç hep <1MB → backend'in (Starlette) 1MB multipart part limitine TAKILMAZ ("Part exceeded
- * maximum size of 1024KB" hatası biter). Ayrıca yükleme+inference daha hızlı, tünelde OOM riski yok.
- * AI modelleri zaten iç boyuta küçültüyor (YOLO 640px), 1500px fazlasıyla yeterli. Manipülasyon
- * başarısızsa orijinali döndürür (akış kırılmasın).
- */
-async function shrinkForUpload(uri: string): Promise<{ uri: string; base64: string | null }> {
-  try {
-    const out = await ImageManipulator.manipulateAsync(
-      uri,
-      // ORTA fix: SABİT 1500px hedef. rs() yoğunluk-ölçeklidir → yüksek-DPI cihazda 3000-4500px'e şişip
-      // "<1MB upload" hedefini bozuyor + gereksiz RAM/ağ tüketiyordu. Upload boyutu cihaz-DPI'dan bağımsız olmalı.
-      [{ resize: { width: 1500 } }],
-      { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
-    );
-    return { uri: out.uri, base64: out.base64 ?? null };
-  } catch {
-    return { uri, base64: null };
-  }
-}
 
 /** Otonom Biofeedback yönlendirmesi — canlı ve elle analizde AYNI metin (D1.88 · A-19: onay akışı AI Pro'da).
  *  Terminoloji (karar #12): araştırmacı bir HEKİM değildir; "hekim onayı" metni araştırma modunda yanlış rol atfeder. */
@@ -616,89 +592,24 @@ function PetOwnerAiScreen() {
     // önceki sonucu göstermeye devam ederdi (kullanıcı "güncellenmedi" sanır).
   }, [secili?.name, secili?.id, result, benimEpostam]);
 
-  const takePhoto = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      (input as any).capture = 'environment';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          // KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi "Yeni Fotoğraf"ta bırakılır — seçim düğmeleri yalnız görüntü
-          // YOKKEN çizildiği için buradaki bırakma hiç çalışmıyordu (ölü kod silindi, Y242).
-          setResult(null); setTreatmentStatus("");
-          // ⚠️ WEB KÜÇÜLTME (AI Hub planı, ADIM 1): web'de HİÇ küçültme yoktu → ham dosya
-          // yükleniyor, aynı analiz platforma göre 8× farklı boyutta gidiyor ve backend'in
-          // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
-          // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
-          // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok).
-          const secim = ++istekRef.current; // INC-B-29: küçültme sürerken yapılan ikinci seçim kazanır
-          void webIcinKucult(file).then((k) => {
-            if (secim !== istekRef.current) return;
-            const u = URL.createObjectURL(k);
-            setImageFile(k); setImageUri(u);
-            void analyzeImage({ uri: u, base64: null, file: k });
-          });
-        }
-      };
-      input.click();
-    } else {
-      let res = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.7, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        const dosya = (res.assets[0] as any).file || null;
-        setImageUri(shrunk.uri);
-        setImageBase64(shrunk.base64);
-        setImageFile(dosya);
-        setResult(null); setTreatmentStatus("");
-        void analyzeImage({ uri: shrunk.uri, base64: shrunk.base64, file: dosya }); // UX-053: seçim = değerlendirme
-      }
-    }
+  const goruntuyuKaldir = () => {
+    // KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi BIRAKILIR — tam boyutlu görüntüler bellekte birikiyordu.
+    if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
+    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
-
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          // KP-7 G1: önceki blob: adresi "Yeni Fotoğraf"ta bırakılır (buradaki bırakma ölüydü — seçim yalnız görüntü yokken; Y242).
-          setResult(null); setTreatmentStatus("");
-          // ⚠️ WEB KÜÇÜLTME (AI Hub planı, ADIM 1): web'de HİÇ küçültme yoktu → ham dosya
-          // yükleniyor, aynı analiz platforma göre 8× farklı boyutta gidiyor ve backend'in
-          // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
-          // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
-          // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok).
-          const secim = ++istekRef.current; // INC-B-29: küçültme sürerken yapılan ikinci seçim kazanır
-          void webIcinKucult(file).then((k) => {
-            if (secim !== istekRef.current) return;
-            const u = URL.createObjectURL(k);
-            setImageFile(k); setImageUri(u);
-            void analyzeImage({ uri: u, base64: null, file: k });
-          });
-        }
-      };
-      input.click();
-    } else {
-      let res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, quality: 0.7, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        const dosya = (res.assets[0] as any).file || null;
-        setImageUri(shrunk.uri);
-        setImageBase64(shrunk.base64);
-        setImageFile(dosya);
-        setResult(null); setTreatmentStatus("");
-        void analyzeImage({ uri: shrunk.uri, base64: shrunk.base64, file: dosya }); // UX-053: seçim = değerlendirme
-      }
-    }
-  };
+  const goruntuyuKoy = (g: SecilenGorsel) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); };
+  const izin = useIzinRed(); // DA-15: kamera reddi kalıcı kutu + [Telefon ayarlarını aç]
+  const gorsel = useGorselSecimi({
+    modul: "pet_owner", duzenle: true, kalite: 0.7, gorunen: imageUri, izin,
+    baslarken: goruntuyuKaldir,
+    // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok). Yarım kalan çekim geri alınınca BAŞLAMAZ.
+    secildi: (g) => { goruntuyuKoy(g); void analyzeImage(g); },
+    geriAlindi: goruntuyuKoy,
+  });
 
   // UX-053: seçimden HEMEN sonra çağrılınca görüntü durum kapanışında henüz YOK (bu çizimin değeri) → yeni görüntü AÇIKÇA verilir;
   // düğmeden (yeniden deneme) çağrılınca durumdaki görüntü.
-  const analyzeImage = async (girdi?: { uri: string; base64: string | null; file: any }) => {
+  const analyzeImage = async (girdi?: SecilenGorsel) => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
     const gUri = girdi ? girdi.uri : imageUri;
     const gBase64 = girdi ? girdi.base64 : imageBase64;
@@ -785,6 +696,8 @@ function PetOwnerAiScreen() {
   // NOT: Evcil Hayvan Sahibi profili YALNIZ ANALİZ yapar — otonom rahatlama terapisi (auto_preset)
   // buradan KALDIRILDI. Ev kullanıcısı cihaz sürmez; ağrı bulgusunda veteriner hekime yönlendirilir.
 
+  const kameraVar = cihazKamerasiVar();
+
   return (
     <View style={styles.container}>
   {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
@@ -820,16 +733,20 @@ function PetOwnerAiScreen() {
             {/* UX-103: telefonda "Kamerayı Aç" ilk ekranda YOKTU (ipuçlarının altında, 813 px) → yüz kartının başlığı + iki büyük düğme
                 ÜSTTE, ipuçları altta. Seçim = değerlendirme (UX-053) — ayrıca "Değerlendir"e basılmaz. */}
             <Text style={styles.photoGuideTitle} testID="pet-yuz-baslik">{t("ai.hayvanSahibi.yuzBaslik")}</Text>
-            <View style={styles.actions}>
-              <TouchableOpacity style={styles.bigActionBtn} onPress={takePhoto} testID="pet-kamera">
-                <Camera color="#fff" size={32} />
-                <Text style={styles.bigActionText}>{t("ai.hayvanSahibi.kamerayiAc")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.secondaryActionBtn} onPress={pickImage} testID="pet-galeri">
-                <ImageIcon color={colors.primary} size={24} />
-                <Text style={styles.secondaryActionText}>{galeriEtiketi()}</Text>
+            {/* BG17: bilgisayarda "Kamerayı Aç" dosya penceresi açıyordu → orada tek büyük düğme "Dosya seç". */}
+            <View style={styles.actions} testID="pet-secim">
+              {kameraVar ? (
+                <TouchableOpacity style={styles.bigActionBtn} onPress={gorsel.kameradan} accessibilityRole="button" testID="pet-kamera">
+                  <Camera color="#fff" size={32} />
+                  <Text style={styles.bigActionText}>{t("ai.hayvanSahibi.kamerayiAc")}</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity style={kameraVar ? styles.secondaryActionBtn : styles.bigActionBtn} onPress={gorsel.galeriden} accessibilityRole="button" testID="pet-galeri">
+                <ImageIcon color={kameraVar ? colors.primary : "#fff"} size={kameraVar ? 24 : 32} />
+                <Text style={kameraVar ? styles.secondaryActionText : styles.bigActionText}>{galeriEtiketi()}</Text>
               </TouchableOpacity>
             </View>
+            <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
             <Text style={styles.modelHint}>{t("ai.hayvanSahibi.secimDegerlendirir")}</Text>
             <View style={styles.photoGuide}>
               <Text style={styles.photoGuideTitle}>{t("ai.hayvanSahibi.netSonucIcin")}</Text>
@@ -863,8 +780,8 @@ function PetOwnerAiScreen() {
                   ucustakiRef.current?.abort();
                   ucustakiRef.current = null;
                   setLoading(false);
-                  if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
-                  setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+                  gorsel.birak();
+                  goruntuyuKaldir();
                 }} />
               </View>
               {/* UX-053 / UX-103: değerlendirme seçimle başlar; sonuç gelince düğme KALKAR (yeniden basıp geçmişe ikinci kayıt yazılmaz).
@@ -1910,8 +1827,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     visionCache[endpoint] = { imageUri, imageBase64, result };
   }, [endpoint, imageUri, imageBase64, result]);
   // INC-B-37 (4) DOG-C: uçuştaki analizin yanıtı yalnız BAŞLADIĞI görüntü hâlâ ekrandaysa gösterilir (yeni görüntünün altında eski ret / sonuç).
-  const ekrandakiRef = useRef(imageUri);
-  useEffect(() => { ekrandakiRef.current = imageUri; }, [imageUri]);
+  // (`gorsel.gorunuyorMu`; DA-18: seçim anında da geçersiz — küçültme sürerken gelen eski yanıt yeni görüntüye yapışmaz).
 
   // ── P0 (hasta güvenliği): otonom mod yaşam döngüsü ────────────────────────────────────────────
   // ESKİDEN: bu effect mount'ta (isLive=false, autoAdjust=false) ELSE dalına düşüp KOŞULSUZ
@@ -2063,77 +1979,18 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     setSonKareZamani(null);
     // SG.G6: sıfırlama HER İKİ yönde (Kedi Organ B1 deseni) — canlı kip son analiz karesini OPAK gösterdiği için galeri
     // fotoğrafının sonucu canlıya geçişte "son kare" gibi görünmemeli.
+    gorsel.birak();
+    goruntuyuKaldir();
+  };
+
+  const goruntuyuKaldir = () => {
     if (imageUri && imageUri.startsWith("blob:")) { try { URL.revokeObjectURL(imageUri); } catch { /* ignore */ } }
-    setImageUri(null);
-    setImageBase64(null);
-    setImageFile(null);
-    setResult(null);
+    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
-
-  const takePhoto = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      (input as any).capture = 'environment';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          // BUG #3 FIX: eski objectURL'yi temizle
-          if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-          setImageBase64(null);
-          setResult(null);
-          // ⚠️ WEB KÜÇÜLTME (AI Hub planı, ADIM 1): web'de HİÇ küçültme yoktu → ham dosya
-          // yükleniyor, aynı analiz platforma göre 8× farklı boyutta gidiyor ve backend'in
-          // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
-          // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
-          void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
-        }
-      };
-      input.click();
-    } else {
-      let res = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.8, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        setImageUri(shrunk.uri);
-        setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null);
-        setResult(null);
-      }
-    }
-  };
-
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          // BUG #3 FIX: eski objectURL'yi temizle
-          if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-          setImageBase64(null);
-          setResult(null);
-          // ⚠️ WEB KÜÇÜLTME (AI Hub planı, ADIM 1): web'de HİÇ küçültme yoktu → ham dosya
-          // yükleniyor, aynı analiz platforma göre 8× farklı boyutta gidiyor ve backend'in
-          // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
-          // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
-          void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
-        }
-      };
-      input.click();
-    } else {
-      let res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, quality: 0.8, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        setImageUri(shrunk.uri);
-        setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null);
-        setResult(null);
-      }
-    }
-  };
+  const gorsel = useGorselSecimi({
+    modul: endpoint, duzenle: true, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
+    secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
+  });
 
   const analyzeImage = async (uriToAnalyze?: string | null) => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -2222,14 +2079,14 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
       // hepsi `MODUL_KAYIT_ADI`'nda — renderModuleBody; ulaşılamayan `?? endpoint` yedeği kalktı).
       if (basarili && !isLive && !basarisizGorselSonuc(data)) logAiResult(hasta, MODUL_KAYIT_ADI[endpoint], summarizeVision(data), { moduleId: endpoint.replace("/vision/", ""), inputType: "image", detail: data });
       if (!mountedRef.current) return; // unmount olduysa stale setState yapma
-      if (ekrandakiRef.current !== uriToAnalyze) return; // kayıt yukarıda yazıldı; ekranda başka görüntü var
+      if (!gorsel.gorunuyorMu(uriToAnalyze)) return; // kayıt yukarıda yazıldı; ekranda başka görüntü var
       if (basarili) {
         setResult(data);
         if (isLive) setImageUri(`data:image/jpeg;base64,${data.image_base64}`); // overlay updated
       }
       else if (!isLive) showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
     } catch (error) {
-      if (mountedRef.current && !isLive && ekrandakiRef.current === uriToAnalyze) showToast(aiHataMesaji(error), "error");
+      if (mountedRef.current && !isLive && gorsel.gorunuyorMu(uriToAnalyze)) showToast(aiHataMesaji(error), "error");
     } finally {
       if (mountedRef.current) setLoading(false);
       loadingRef.current = false;
@@ -2371,15 +2228,16 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
       {isLive && !autoAdjust && canliDurum ? (
         <CanliDurumSatiri durum={canliDurum} jeton={canliJetonEtkin ? canliJeton : null} />
       ) : null}
+      {isLive && !autoAdjust ? <Text style={styles.liveHint} testID="canli-kayit-notu">{t("ai.canli.kayitNotu")}</Text> : null}
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={isLive} />
+          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={gorsel.galeriden} disabled={isLive} />
         </View>
         {/* Foto çek + canlı kamera: mikroskop/CT gibi dosya-tabanlı modüllerde (galleryOnly) gizli */}
-        {!galleryOnly && (
+        {!galleryOnly && cihazKamerasiVar() && (
           <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-            <Button label={t("ai.gorsel.fotografCek")} icon={<Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={isLive} />
+            <Button label={t("ai.gorsel.fotografCek")} icon={<Camera color={colors.white} size={16} />} onPress={gorsel.kameradan} disabled={isLive} />
           </View>
         )}
         {!galleryOnly && (
@@ -2669,13 +2527,14 @@ const KABIN_ONIZLEME_MS = 250;
  * Canlı kareler AI geçmişine YAZILMAZ (VisionModule ile aynı); durdurunca son analiz edilen kare ve sonucu ekranda kalır →
  * "Analizi Başlat" o kareyi elle (kayıtlı, kare başı) analiz eder.
  */
-function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare }: {
+function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
   endpoint: "/vision/em_petri" | "/vision/em_fantom";
   dosyaAdi: string;
   /** Görüntü DIŞI alanlar (kip / koşul / ayarlar) — elle analizle AYNI kaynak; geçersizse false (uyarıyı kendisi gösterir) → canlı durur. */
   formuDoldur: (fd: FormData) => boolean;
   /** Analiz edilen kare + sonucu (ret / hata → null: o kare için geçerli sonuç YOK). */
   onKare: (image_base64: string, sonuc: AiResult | null) => void;
+  izin: ReturnType<typeof useIzinRed>;
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -2838,7 +2697,6 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare }: {
     return () => clearInterval(id);
   }, [isLive]);
 
-  const izin = useIzinRed();
   const toggle = async () => {
     if (isLive) { durdur(); return; }
     setDurum(null);
@@ -2869,7 +2727,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare }: {
   };
 
   return {
-    izin, kameraIzinli: !!permission?.granted,
+    kameraIzinli: !!permission?.granted,
     kabin, isLive, aciliyor, toggle, cameraRef, facing,
     cevir: () => setFacing((f) => (f === "back" ? "front" : "back")),
     onizleme, durum, jeton: jetonEtkin ? jeton : null,
@@ -2976,9 +2834,19 @@ function PhantomModule({ patientName }: { patientName: string }) {
   // T3 · Y189: Koşullu | Koşulsuz (varsayılan koşullu, hatırlanmaz) — kural backend'de (`pemf_kapisi`).
   const [kosulsuz, setKosulsuz] = useState(false);
   // T3 · Y190: kabin karesi (Fotoğraf Çek, bu makinede) ve canlı kare girdi olur; canlıda sonucu da birlikte gelir.
+  const goruntuyuKaldir = () => {
+    if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
+    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+  };
+  const izin = useIzinRed();  // UX-102 / TEL-2: "Fotoğraf Çek" ve canlı kamera AYNI ret kutusu
+  const gorsel = useGorselSecimi({
+    modul: CK, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
+    secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
+  });
   const kareGeldi = (image_base64: string, sonuc: AiResult | null = null) => {
-    if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-    setImageFile(null); setImageBase64(image_base64); setImageUri(`data:image/jpeg;base64,${image_base64}`); setResult(sonuc);
+    gorsel.birak();
+    goruntuyuKaldir();
+    setImageBase64(image_base64); setImageUri(`data:image/jpeg;base64,${image_base64}`); setResult(sonuc);
   };
   const kabinKaresi = useKabinKaresi(kareGeldi);
   /** Görüntü DIŞI alanlar — elle ve canlı analizde AYNI kaynak. */
@@ -2988,7 +2856,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
     if (kosulsuz) formData.append("kosulsuz", "true");  // T3 · Y189 (koşulluda HİÇ gönderilmez = eski istek)
     return true;
   };
-  const canli = useEmCanli({ endpoint: "/vision/em_fantom", dosyaAdi: "phantom.jpg", formuDoldur: formAlanlari, onKare: kareGeldi });
+  const canli = useEmCanli({ endpoint: "/vision/em_fantom", dosyaAdi: "phantom.jpg", formuDoldur: formAlanlari, onKare: kareGeldi, izin });
 
   useEffect(() => {
     visionCache[CK] = { imageUri, imageBase64, result };
@@ -3000,52 +2868,9 @@ function PhantomModule({ patientName }: { patientName: string }) {
     return () => clearTimeout(t);
   }, [loading]);
 
-  const takePhoto = async () => {
-    // T3 · Y190 (sahip): bu makinede "Fotoğraf Çek" DOĞRUDAN seçili kabin kamerasından (1920×1080 — kalibrasyonla aynı);
-    // dizüstünün kendi kamerası / tarayıcının varsayılanı AÇILMAZ. Telefonda / uzak tarayıcıda cihazın kamerası (aşağıda, aynı).
-    if (canli.kabin) { await kabinKaresi.cek(); return; }
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*'; (input as any).capture = 'environment';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-          setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
-        }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchCameraAsync({ allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        setImageUri(shrunk.uri); setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null); setResult(null);
-      }
-    }
-  };
-
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-          setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
-        }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        setImageUri(shrunk.uri); setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null); setResult(null);
-      }
-    }
-  };
+  // T3 · Y190 (sahip): bu makinede "Fotoğraf Çek" DOĞRUDAN seçili kabin kamerasından (1920×1080 — kalibrasyonla aynı);
+  // dizüstünün kendi kamerası / tarayıcının varsayılanı AÇILMAZ. Telefonda / uzak tarayıcıda cihazın kamerası.
+  const takePhoto = () => (canli.kabin ? kabinKaresi.cek() : gorsel.kameradan());
 
   const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -3081,15 +2906,15 @@ function PhantomModule({ patientName }: { patientName: string }) {
       clearTimeout(to);
       const data = await response.json();
       if (response.ok && (data.status === "success" || data.status === "no_detection")) {
-        setResult(data);
+        if (gorsel.gorunuyorMu(imageUri)) setResult(data);
         if (data.status === "success") {
           logAiResult(hasta, "Fantom Tümör Analizi", `${data.n_tumor} tümör`, { moduleId: "em_fantom", inputType: "image", detail: data });
         }
-      } else {
+      } else if (gorsel.gorunuyorMu(imageUri)) {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
     } catch (e) {
-      showToast(aiHataMesaji(e), "error");
+      if (gorsel.gorunuyorMu(imageUri)) showToast(aiHataMesaji(e), "error");
     } finally {
       setLoading(false);
     }
@@ -3162,11 +2987,13 @@ function PhantomModule({ patientName }: { patientName: string }) {
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={canli.isLive || kabinKaresi.cekiyor} />
+          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={gorsel.galeriden} disabled={canli.isLive || kabinKaresi.cekiyor} />
         </View>
-        <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={kabinKaresi.cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek")} icon={kabinKaresi.cekiyor ? <ActivityIndicator color={colors.white} /> : <Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={canli.isLive || kabinKaresi.cekiyor} />
-        </View>
+        {canli.kabin || cihazKamerasiVar() ? (
+          <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
+            <Button label={kabinKaresi.cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek")} icon={kabinKaresi.cekiyor ? <ActivityIndicator color={colors.white} /> : <Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={canli.isLive || kabinKaresi.cekiyor} />
+          </View>
+        ) : null}
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button
             label={canli.isLive ? t("ai.gorsel.canliyiDurdur") : canli.aciliyor ? t("ai.canli.kabinAciliyor") : t("ai.gorsel.canliKamera")}
@@ -3178,7 +3005,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
           {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
-      <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} girdi={`${imageUri ?? ""}|${canli.isLive}`} />
@@ -3326,9 +3153,19 @@ function PetriModule({ patientName }: { patientName: string }) {
   // ve kalite / yeniden-çekim nedenleri analizi KESMEZ (uyarı) — kural backend'de.
   const [kosulsuz, setKosulsuz] = useState(false);
   // T3 · Y190: kabin karesi (Fotoğraf Çek, bu makinede) ve canlı kare girdi olur; canlıda sonucu da birlikte gelir.
+  const goruntuyuKaldir = () => {
+    if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
+    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+  };
+  const izin = useIzinRed();  // UX-102 / TEL-2: "Fotoğraf Çek" ve canlı kamera AYNI ret kutusu
+  const gorsel = useGorselSecimi({
+    modul: CK, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
+    secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
+  });
   const kareGeldi = (image_base64: string, sonuc: AiResult | null = null) => {
-    if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-    setImageFile(null); setImageBase64(image_base64); setImageUri(`data:image/jpeg;base64,${image_base64}`); setResult(sonuc);
+    gorsel.birak();
+    goruntuyuKaldir();
+    setImageBase64(image_base64); setImageUri(`data:image/jpeg;base64,${image_base64}`); setResult(sonuc);
   };
   const kabinKaresi = useKabinKaresi(kareGeldi);
   const advDegisti = !denetimAcik || PETRI_AYAR_ALANLARI.some((a) => (adv[a.ad] || "").trim() !== "")
@@ -3343,53 +3180,6 @@ function PetriModule({ patientName }: { patientName: string }) {
     const t = setTimeout(() => setLongLoading(true), 8000);
     return () => clearTimeout(t);
   }, [loading]);
-
-  const takePhoto = async () => {
-    // T3 · Y190 (sahip): bu makinede "Fotoğraf Çek" DOĞRUDAN seçili kabin kamerasından (1920×1080 — kalibrasyonla aynı);
-    // dizüstünün kendi kamerası / tarayıcının varsayılanı AÇILMAZ. Telefonda / uzak tarayıcıda cihazın kamerası (aşağıda, aynı).
-    if (canli.kabin) { await kabinKaresi.cek(); return; }
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*'; (input as any).capture = 'environment';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-          setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
-        }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchCameraAsync({ allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        setImageUri(shrunk.uri); setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null); setResult(null);
-      }
-    }
-  };
-
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri);
-          setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
-        }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) {
-        const shrunk = await shrinkForUpload(res.assets[0].uri);
-        setImageUri(shrunk.uri); setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null); setResult(null);
-      }
-    }
-  };
 
   /** Görüntü DIŞI alanlar — elle ve canlı analizde AYNI kaynak. Geçersiz ayarda uyarır ve false döner (istek gitmez). */
   const formAlanlari = (formData: FormData): boolean => {
@@ -3422,7 +3212,10 @@ function PetriModule({ patientName }: { patientName: string }) {
   };
   // INC-B-37 (4) R2: "canlı mı" hata kutusunun GİRDİSİ değildir — geçersiz ayar canlıyı durdurunca neden aynı çizimde siliniyordu.
   // Canlıya BASINCA eski kutu kapanır (aşağıdaki düğme); ayar / görüntü değişince de kapanır (girdi).
-  const canli = useEmCanli({ endpoint: "/vision/em_petri", dosyaAdi: "petri.jpg", formuDoldur: formAlanlari, onKare: kareGeldi });
+  const canli = useEmCanli({ endpoint: "/vision/em_petri", dosyaAdi: "petri.jpg", formuDoldur: formAlanlari, onKare: kareGeldi, izin });
+  // T3 · Y190 (sahip): bu makinede "Fotoğraf Çek" DOĞRUDAN seçili kabin kamerasından (1920×1080 — kalibrasyonla aynı);
+  // dizüstünün kendi kamerası / tarayıcının varsayılanı AÇILMAZ. Telefonda / uzak tarayıcıda cihazın kamerası.
+  const takePhoto = () => (canli.kabin ? kabinKaresi.cek() : gorsel.kameradan());
 
   const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -3458,15 +3251,15 @@ function PetriModule({ patientName }: { patientName: string }) {
       clearTimeout(to);
       const data = await response.json();
       if (response.ok && (data.status === "success" || data.status === "no_detection")) {
-        setResult(data);
+        if (gorsel.gorunuyorMu(imageUri)) setResult(data);
         if (data.status === "success") {
           logAiResult(hasta, "Petri Kuyu Analizi", `${data.n_wells} kuyu (${data.n_cancer} kanser)`, { moduleId: "em_petri", inputType: "image", detail: data });
         }
-      } else {
+      } else if (gorsel.gorunuyorMu(imageUri)) {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
     } catch (e) {
-      showToast(aiHataMesaji(e), "error");
+      if (gorsel.gorunuyorMu(imageUri)) showToast(aiHataMesaji(e), "error");
     } finally {
       setLoading(false);
     }
@@ -3607,11 +3400,13 @@ function PetriModule({ patientName }: { patientName: string }) {
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={canli.isLive || kabinKaresi.cekiyor} />
+          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={gorsel.galeriden} disabled={canli.isLive || kabinKaresi.cekiyor} />
         </View>
-        <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={kabinKaresi.cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek")} icon={kabinKaresi.cekiyor ? <ActivityIndicator color={colors.white} /> : <Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={canli.isLive || kabinKaresi.cekiyor} />
-        </View>
+        {canli.kabin || cihazKamerasiVar() ? (
+          <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
+            <Button label={kabinKaresi.cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek")} icon={kabinKaresi.cekiyor ? <ActivityIndicator color={colors.white} /> : <Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={canli.isLive || kabinKaresi.cekiyor} />
+          </View>
+        ) : null}
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button
             label={canli.isLive ? t("ai.gorsel.canliyiDurdur") : canli.aciliyor ? t("ai.canli.kabinAciliyor") : t("ai.gorsel.canliKamera")}
@@ -3623,7 +3418,7 @@ function PetriModule({ patientName }: { patientName: string }) {
           {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
-      <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} girdi={`${imageUri ?? ""}|${JSON.stringify([adv, kontrolSaglikli, kontrolKanser, a1Kose])}`} />
@@ -4348,20 +4143,14 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
     return () => clearTimeout(t);
   }, [loading]);
 
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) { if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri); setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); }); }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) { const shrunk = await shrinkForUpload(res.assets[0].uri); setImageUri(shrunk.uri); setImageBase64(shrunk.base64); setImageFile((res.assets[0] as any).file || null); setResult(null); }
-    }
-  };
+  const gorsel = useGorselSecimi({
+    modul: CK, gorunen: imageUri,
+    baslarken: () => {
+      if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
+      setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+    },
+    secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
+  });
 
   const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -4389,14 +4178,14 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
       clearTimeout(to);
       const data = await response.json();
       if (response.ok && data.status === "success") {
-        setResult(data);
+        if (gorsel.gorunuyorMu(imageUri)) setResult(data);
         const c = data.class_counts || {};
         logAiResult(hasta, "Böbrek CT", `${data.n_detections} tespit (taş:${c["Kidney Stone"] ?? 0} kist:${c["Kidney Cyst"] ?? 0})`, { moduleId: "kidney_ct", inputType: "image", detail: data });
-      } else {
+      } else if (gorsel.gorunuyorMu(imageUri)) {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
     } catch (e) {
-      showToast(aiHataMesaji(e), "error");
+      if (gorsel.gorunuyorMu(imageUri)) showToast(aiHataMesaji(e), "error");
     } finally {
       setLoading(false);
     }
@@ -4460,7 +4249,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
       />
 
       <View style={styles.btnRow}>
-        <View style={{ flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} /></View>
+        <View style={{ flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={gorsel.galeriden} /></View>
       </View>
 
       <TouchableOpacity style={styles.xaiToggle} accessibilityRole="switch" accessibilityState={{ checked: isiHaritasi }} onPress={() => setIsiHaritasi(!isiHaritasi)}>
@@ -4572,20 +4361,14 @@ function HistopathModule({ patientName }: { patientName: string }) {
     return () => clearTimeout(t);
   }, [loading]);
 
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) { if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri); setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); }); }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) { const shrunk = await shrinkForUpload(res.assets[0].uri); setImageUri(shrunk.uri); setImageBase64(shrunk.base64); setImageFile((res.assets[0] as any).file || null); setResult(null); }
-    }
-  };
+  const gorsel = useGorselSecimi({
+    modul: CK, gorunen: imageUri,
+    baslarken: () => {
+      if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
+      setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+    },
+    secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
+  });
 
   const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -4613,13 +4396,13 @@ function HistopathModule({ patientName }: { patientName: string }) {
       clearTimeout(to);
       const data = await response.json();
       if (response.ok && data.status === "success") {
-        setResult(data);
+        if (gorsel.gorunuyorMu(imageUri)) setResult(data);
         logAiResult(hasta, "Böbrek Patoloji", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "histopath", inputType: "image", detail: data, confidence: data.top_1_prob });
-      } else {
+      } else if (gorsel.gorunuyorMu(imageUri)) {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
     } catch (e) {
-      showToast(aiHataMesaji(e), "error");
+      if (gorsel.gorunuyorMu(imageUri)) showToast(aiHataMesaji(e), "error");
     } finally {
       setLoading(false);
     }
@@ -4648,7 +4431,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
       </View>
 
       <View style={styles.btnRow}>
-        <View style={{ flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} /></View>
+        <View style={{ flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={gorsel.galeriden} /></View>
       </View>
 
       <TouchableOpacity style={styles.xaiToggle} accessibilityRole="switch" accessibilityState={{ checked: isiHaritasi }} onPress={() => setIsiHaritasi(!isiHaritasi)}>
@@ -5107,8 +4890,6 @@ function CatOrganModule({ patientName }: { patientName: string }) {
 
   useEffect(() => { visionCache[CK] = { imageUri, imageBase64, result }; }, [imageUri, imageBase64, result]);
   // INC-B-37 (4) DOG-C: VisionModule ile AYNI kural — geç yanıt yalnız başladığı görüntü ekrandayken gösterilir.
-  const ekrandakiRef = useRef(imageUri);
-  useEffect(() => { ekrandakiRef.current = imageUri; }, [imageUri]);
   useEffect(() => {
     if (!loading) { setLongLoading(false); return; }
     const t = setTimeout(() => setLongLoading(true), 8000);
@@ -5206,41 +4987,20 @@ function CatOrganModule({ patientName }: { patientName: string }) {
     // (`!next`) temizleniyordu → galeri fotoğrafının analiz sonucu (result.image_base64 overlay'i,
     // "10 ORGAN" rozeti, organ listesi) canlı kadrajın ÜSTÜNDE kalıyordu; ilk canlı kare
     // (~3,5 sn) gelene dek kullanıcı eski fotoğrafın keypoint'lerini canlı kedi üzerinde görüyordu.
-    if (imageUri && imageUri.startsWith('blob:')) { try { URL.revokeObjectURL(imageUri); } catch { /* ignore */ } }
-    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+    gorsel.birak();
+    goruntuyuKaldir();
     setCanliDurum(null); setSonKareZamani(null);
     analizHatasi.kapat(); // DOG-B: kutu canlıda sökülür, girdi değişimini göremez → dönüşte eski ret geri gelirdi
   };
 
-  const takePhoto = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*'; (input as any).capture = 'environment';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) { if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri); setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); }); }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchCameraAsync({ allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) { const shrunk = await shrinkForUpload(res.assets[0].uri); setImageUri(shrunk.uri); setImageBase64(shrunk.base64); setImageFile((res.assets[0] as any).file || null); setResult(null); }
-    }
+  const goruntuyuKaldir = () => {
+    if (imageUri && imageUri.startsWith("blob:")) { try { URL.revokeObjectURL(imageUri); } catch { /* ignore */ } }
+    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
-
-  const pickImage = async () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*';
-      input.onchange = (e: Event) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) { if (imageUri && imageUri.startsWith('blob:')) URL.revokeObjectURL(imageUri); setImageBase64(null); setResult(null); void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); }); }
-      };
-      input.click();
-    } else {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: false, quality: 0.8, base64: true });
-      if (!res.canceled) { const shrunk = await shrinkForUpload(res.assets[0].uri); setImageUri(shrunk.uri); setImageBase64(shrunk.base64); setImageFile((res.assets[0] as any).file || null); setResult(null); }
-    }
-  };
+  const gorsel = useGorselSecimi({
+    modul: CK, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
+    secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
+  });
 
   const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -5268,7 +5028,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
       const data = await response.json();
       // B1: analiz sürerken "Canlı Kamera"ya geçildiyse statik sonuç canlı kadrajın üstüne düşmesin.
       if (isLiveRef.current) return;
-      const ayniGoruntu = ekrandakiRef.current === imageUri;
+      const ayniGoruntu = gorsel.gorunuyorMu(imageUri);
       if (response.ok && data.status === "success") {
         if (ayniGoruntu) setResult(data);
         // UX-069: kedi / organ bulunamadıysa kayıt YAZILMAZ
@@ -5277,7 +5037,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
     } catch (e) {
-      if (ekrandakiRef.current === imageUri) showToast(aiHataMesaji(e), "error");
+      if (gorsel.gorunuyorMu(imageUri)) showToast(aiHataMesaji(e), "error");
     } finally {
       setLoading(false);
     }
@@ -5291,7 +5051,11 @@ function CatOrganModule({ patientName }: { patientName: string }) {
       {!imageUri && !isLive && (
         <View style={styles.photoGuide}>
           <Text style={styles.photoGuideTitle}>{t("ai.organ.nasil")}</Text>
-          <Text style={styles.photoGuideItem}><Trans i18nKey="ai.organ.ipucuTekKare" values={{ galeri: galeriEtiketi() }} components={{ kalin: <Text style={styles.photoGuideBold} /> }} /></Text>
+          <Text style={styles.photoGuideItem}>
+            {cihazKamerasiVar()
+              ? <Trans i18nKey="ai.organ.ipucuTekKare" values={{ galeri: galeriEtiketi() }} components={{ kalin: <Text style={styles.photoGuideBold} /> }} />
+              : <Trans i18nKey="ai.organ.ipucuTekKareDosya" values={{ galeri: galeriEtiketi() }} components={{ kalin: <Text style={styles.photoGuideBold} /> }} />}
+          </Text>
           <Text style={styles.photoGuideItem}><Trans i18nKey="ai.organ.ipucuCanli" components={{ kalin: <Text style={styles.photoGuideBold} /> }} /></Text>
           <Text style={styles.photoGuideItem}>{t("ai.organ.ipucuTum")}</Text>
           <Text style={styles.photoGuideItem}>{t("ai.organ.ipucuAruco")}</Text>
@@ -5342,12 +5106,15 @@ function CatOrganModule({ patientName }: { patientName: string }) {
 
       {isLive && canliDurum ? <CanliDurumSatiri durum={canliDurum} jeton={canliJetonEtkin ? canliJeton : null} /> : null}
       {isLive && (
-        <Text style={styles.liveHint}>{t("ai.organ.canliIpucu")}</Text>
+        <>
+          <Text style={styles.liveHint}>{t("ai.organ.canliIpucu")}</Text>
+          <Text style={styles.liveHint} testID="canli-kayit-notu">{t("ai.canli.kayitNotu")}</Text>
+        </>
       )}
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
-        <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={isLive} /></View>
-        <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={t("ai.gorsel.fotografCek")} icon={<Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={isLive} /></View>
+        <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={gorsel.galeriden} disabled={isLive} /></View>
+        {cihazKamerasiVar() ? <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={t("ai.gorsel.fotografCek")} icon={<Camera color={colors.white} size={16} />} onPress={gorsel.kameradan} disabled={isLive} /></View> : null}
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button label={isLive ? t("ai.gorsel.canliyiDurdur") : t("ai.gorsel.canliKamera")} variant={isLive ? "danger" : "secondary"} icon={<Video color={isLive ? colors.white : colors.primary} size={16} />} onPress={toggleLive} />
           {!isLive && !permission?.granted ? <IzinNedeni tur="kamera" /> : null}

@@ -108,7 +108,7 @@ it.each(KARTLAR)("KRİTİK: %s kartına dokununca seçim O KARTIN içinde açıl
   expect(within(kart()).getByLabelText(T(baslik)).props.accessibilityState).toEqual({ expanded: true });
   for (const [diger] of KARTLAR.filter((k) => k[0] !== id)) expect(within(u.getByTestId(`tanitim-${diger}`)).queryByText("Mia")).toBeNull();
   await bas(within(kart()).getByLabelText(T("hasta.kapi.secEtiketi", { name: "Mia" })));
-  expect(mockSecili).toEqual({ id: "h2", name: "Mia" });
+  expect(mockSecili).toEqual({ id: "h2", name: "Mia", species: "Kedi" }); // BG2: kart sahibiyle / türüyle taşınır
   expect(u.queryByTestId("ev-sahibi-tanitim")).toBeNull();
   expect(u.queryByText(T("ai.hayvanSahibi.nasil", { ad: "Mia" }))).not.toBeNull();
   expect(u.queryByTestId("pet-kamera")).not.toBeNull();

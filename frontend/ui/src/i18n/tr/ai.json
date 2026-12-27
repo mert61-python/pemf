@@ -24,6 +24,7 @@
     "kameraAktif": "KAMERA AKTİF",
     "kameraIzni": "Kamera için izin gerekli.",
     "kamerayiCevir": "Kamerayı çevir",
+    "kayitNotu": "Canlı görüntü ve sonuçları kaydedilmez. Kaydetmek için bir fotoğrafı değerlendirin.",
     "sonAnaliz": "Son analiz {{sn}} sn önce",
     "sonKare": "Son analiz edilen kare",
     "sonKareHata": "Son kare analiz edilemedi: {{hata}}",
@@ -533,11 +534,13 @@
     "canliKamera": "Canlı Kamera",
     "canliyiDurdur": "Canlıyı Durdur",
     "fotografCek": "Fotoğraf Çek",
+    "galeriAcilamadi": "Fotoğraflar açılamadı. Yeniden deneyin; olmazsa uygulamayı kapatıp açın.",
     "gercekZamanliEtiket": "Gerçek-zamanlı işlem",
     "gercekZamanliIpucu": "Gerçek-zamanlı işlem Pro+ planında sunulur; Pro'da istekler paylaşımlı kuyruğa girer.",
     "gercekZamanliRozet": "⚡ Gerçek-zamanlı",
     "ipucuBaslik": "📸 Fotoğraf ipuçları",
     "ipucuNet": "• Net, iyi aydınlatılmış, yakın görüntü kullanın (bulanık olmasın)",
+    "kameraAcilamadi": "Kamera açılamadı. Kamerayı kullanan başka bir uygulama varsa kapatıp yeniden deneyin ya da fotoğrafı galeriden seçin.",
     "kuyrukluEtiket": "Kuyruklu işlem — Pro+ ile anlık",
     "kuyrukluRozet": "Kuyruklu · Pro+ anlık",
     "retikulosit": {
@@ -556,6 +559,7 @@
     },
     "tespitEdilenKedi": "Tespit Edilen Kedi: ",
     "yanlisFoto": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.",
+    "yarimCekimGeriAlindi": "Yarıda kalan fotoğrafınız geri alındı. Değerlendirmek için \"Değerlendir\" düğmesine basın.",
     "yuzAgrisi": {
       "altBaslik": "Yüzdeki ağrı ifadesi noktalarını (kulak, göz, bıyık …) ölçer.",
       "baslik": "Yüz Ağrısı Skoru (FGS)"
@@ -689,7 +693,7 @@
   "izin": {
     "ayarlariAc": "Telefon ayarlarını aç",
     "kameraNeden": "📷 Canlı görüntü için kamera izni istenir — yalnız görüntüyü değerlendirmek için.",
-    "kameraRed": "Kamera izni verilmedi — canlı görüntü alınamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.",
+    "kameraRed": "Kamera izni verilmedi — kamera kullanılamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.",
     "kameraRedWeb": "Kamera izni verilmedi — canlı görüntü alınamaz.",
     "kapat": "Kapat",
     "masaustuKamera": "Bu bilgisayarda: Windows Ayarlar › Gizlilik ve güvenlik › Kamera'da kamera erişimini ve masaüstü uygulamalarının erişimini açın, sonra uygulamayı kapatıp yeniden açın.",
@@ -1007,6 +1011,7 @@
     "ipucuAruco": "• Kabinde ArUco işaretçi varsa 3B konum kabin koordinatında verilir",
     "ipucuCanli": "• <kalin>Canlı Kamera</kalin> ile kediyi kadraja alın; organ haritası her birkaç saniyede güncellenir",
     "ipucuTekKare": "• <kalin>{{galeri}}</kalin> veya <kalin>Fotoğraf Çek</kalin> ile tek kare analiz edin",
+    "ipucuTekKareDosya": "• <kalin>{{galeri}}</kalin> ile tek kare analiz edin",
     "ipucuTum": "• Kedinin tümü görünür, yandan/üstten net bir görüntü kullanın",
     "kediYok": "Kedi bulunamadı",
     "konumGovde": "({{x}}, {{y}}, {{z}}) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)",

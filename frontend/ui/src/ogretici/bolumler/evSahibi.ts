@@ -52,7 +52,7 @@ const ST2: Bolum = {
   ekranlar: ["ai"],
   hazirla: (a) => a.hastaSec(),
   adimlar: [
-    { id: "st2.a1", ekran: "ai", hedef: "pet-kamera", metin: () => i18n.t("ogreticiEvSahibi.st2.a1"), beklenen: "ileri" },
+    { id: "st2.a1", ekran: "ai", hedef: "pet-secim", metin: () => i18n.t("ogreticiEvSahibi.st2.a1"), beklenen: "ileri" },
     { id: "st2.a2", ekran: "ai", hedef: "pet-galeri", metin: () => i18n.t("ogreticiEvSahibi.st2.a2"), beklenen: "ileri" },
     { id: "st2.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a3", { ornek: ornekSonuc() }), beklenen: "ileri" },
     { id: "st2.a4", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a4"), beklenen: "ileri" },

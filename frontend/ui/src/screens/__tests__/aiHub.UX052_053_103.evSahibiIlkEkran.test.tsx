@@ -55,6 +55,7 @@ jest.mock("expo-audio", () => ({
 }));
 jest.mock("expo-image-picker", () => ({
   MediaTypeOptions: { Images: "Images" },
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
   launchImageLibraryAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
 }));

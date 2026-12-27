@@ -10,6 +10,8 @@
  *  3) "Fotoğraf Çek" (web, backend UZAK makinede): arka kamerayı isteyen seçici (`capture=environment`) açılır; çekilen kare gider.
  *  4) Fantom / Petri (backend BU makinede): "Fotoğraf Çek" seçili KABİN kamerasından kare alır (dizüstü kamerası / seçici AÇILMAZ);
  *     kabin karesi analize JPEG olarak gider, önceki galeri görüntüsünün nesne URL'si bırakılır; kabin hatası sunucunun eylem metniyle.
+ *  6) DA-18 (INC-B-43 DG-4): A değerlendirilirken B seçilir → A'nın sonucu / hatası B'nin altında GÖRÜNMEZ (kayıt yine yazılır).
+ *  7) BG17: bilgisayar tarayıcısında "Fotoğraf Çek" yok (dosya penceresi açıyordu).
  *  5) Analiz 8 sn'yi aşarsa "model hazırlanıyor" ipucu görünür; AI_TIMEOUT_MS dolunca istek İPTAL edilir ve zaman aşımı iletisi çıkar.
  * GERÇEK: AiHubScreen (+ modülleri), ToastProvider, apiClient, korunanFetch, AnalizKosulu (kabin kamerası istemcisi), config.
  * SAHTE (en alt kat): fetch, dosya seçici, URL nesne-URL'leri, platform sınırı (güvenli alan), expo modülleri; bağlamlar sabit girdi.
@@ -68,7 +70,7 @@ jest.mock("expo-linear-gradient", () => {
 import i18n from "i18next";
 import { AI_TIMEOUT_MS } from "@/services/apiClient";
 import {
-  alanlar, blobMetni, ekraniCiz, etiketeBas, ileti, metneBas, postlar, Sahne, web, webKur, webSok,
+  alanlar, blobMetni, ekraniCiz, etiketeBas, ileti, kameraDestegi, metneBas, postlar, Sahne, web, webKur, webSok,
   saatiIlerlet,
 } from "./KP3_aiHubWebAparati";
 import * as ImagePicker from "expo-image-picker";
@@ -182,7 +184,55 @@ describe.each(MODULLER)("$uc", (m) => {
   });
 });
 
+/** Modülün ucuna giden isteği `cevapla` çağrılana dek bekletir (öteki istekler olağan). */
+function beklet(uc: string) {
+  const olagan = global.fetch as unknown as (u: unknown, i: unknown) => Promise<unknown>;
+  let cevapla!: (durum: number, veri: unknown) => void;
+  global.fetch = jest.fn((u: unknown, i: unknown) => String(u).includes(uc)
+    ? new Promise((coz) => { cevapla = (durum, veri) => coz({ ok: durum < 400, status: durum, json: async () => veri, text: async () => JSON.stringify(veri), headers: { get: () => "application/json" } }); })
+    : olagan(u, i)) as unknown as typeof fetch;
+  return async (durum: number, veri: unknown) => { cevapla(durum, veri); await s.bosalt(8); };
+}
+const SONUC = { status: "success", detected: true, fgs_total: 3, n_tumor: 2, n_wells: 3, n_cancer: 1, n_detections: 1, n_organs: 2, top_1_class: "Tumor", top_1_prob: 0.9 };
+
+describe.each(MODULLER)("DA-18 SIRA · $uc", (m) => {
+  it("KRİTİK: A değerlendirilirken B seçilir → A'nın sonucu da hatası da B'nin altında görünmez, kayıt yine yazılır; KARŞIT: tek görüntüde görünür", async () => {
+    await moduluAc(m);
+    await galeridenSec("B-ONCE");
+    const bosta = s.metin();
+    const cevapla = beklet(m.uc);
+    await metneBas(s, T(m.baslat));
+    await galeridenSec("B");
+    await cevapla(200, SONUC);
+    expect(s.metin()).toBe(bosta);
+    expect(postlar("/ai/log")).toHaveLength(1);
+
+    await metneBas(s, T(m.baslat));
+    await galeridenSec("C");
+    await cevapla(422, { detail: RET });
+    expect(ileti()).toBeNull();
+    expect(s.metin()).toBe(bosta);
+
+    await metneBas(s, T(m.baslat));
+    await galeridenSec("D");
+    await cevapla(200, { status: "error", message: RET });
+    expect(ileti()).toBeNull();
+
+    await metneBas(s, T(m.baslat));
+    await cevapla(200, SONUC);
+    expect(s.metin()).not.toBe(bosta);
+    expect(postlar("/ai/log")).toHaveLength(2);
+  });
+});
+
 describe.each(MODULLER.filter((m) => m.kamera))("$uc · kamera", (m) => {
+  it("KRİTİK BG17: bilgisayar tarayıcısında 'Fotoğraf Çek' düğmesi YOK, 'Dosya seç' var", async () => {
+    kameraDestegi(false);
+    await moduluAc(m);
+    expect(s.metin()).not.toContain(T("ai.gorsel.fotografCek"));
+    expect(s.metin()).toContain(T("ai.ortak.dosyaSec"));
+  });
+
   it("backend UZAK makinede: 'Fotoğraf Çek' arka kamera seçicisini açar; çekilen kare analize gider", async () => {
     await moduluAc(m);
     web.dosyaSiradaki = foto("KAMERA");

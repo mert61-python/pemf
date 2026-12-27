@@ -60,8 +60,15 @@ const yanitNesnesi = (durum: number, veri: unknown) => ({
   headers: { get: () => "application/json" },
 });
 
-/** Tarayıcı sahtelerini kur (her testte `beforeEach`). */
+/** BG17: tarayıcı `<input capture>` destekliyor mu (telefon evet, bilgisayar hayır). */
+export function kameraDestegi(var_: boolean) {
+  if (var_) Object.defineProperty(HTMLInputElement.prototype, "capture", { value: undefined, writable: true, configurable: true });
+  else delete (HTMLInputElement.prototype as unknown as { capture?: unknown }).capture;
+}
+
+/** Tarayıcı sahtelerini kur (her testte `beforeEach`) — telefon tarayıcısı (`kameraDestegi(false)` ile bilgisayar). */
 export function webKur(ozel?: Ozel) {
+  kameraDestegi(true);
   web.istekler = [];
   web.dosyaSiradaki = null;
   web.acilanSeciciler = [];

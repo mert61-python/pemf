@@ -72,7 +72,7 @@ import { aiZamanAsimiMesaji } from "@/services/apiClient";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import {
-  alanlar, blobMetni, ekraniCiz, ileti, metneBas, postlar, Sahne, saatiIlerlet, web, webKur, webSok,
+  alanlar, blobMetni, ekraniCiz, ileti, kameraDestegi, metneBas, postlar, Sahne, saatiIlerlet, web, webKur, webSok,
 } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -123,6 +123,18 @@ describe("web kamerası ve teşhis isteği", () => {
     expect(await blobMetni(f)).toBe("FOTO");
     expect(f.name).toBe("camera_capture.jpg");
     expect(s.metin()).toContain(T("ai.hayvanSahibi.oneri.hafif"));
+  });
+
+  it("KRİTİK BG17: bilgisayar tarayıcısında tek büyük düğme 'Dosya seç' — 'Kamerayı Aç' YOK; seçilen fotoğraf değerlendirilir", async () => {
+    kameraDestegi(false);
+    await ekraniCiz(s);
+    expect(document.querySelector('[data-testid="pet-kamera"]')).toBeNull();
+    const dugmeler = document.querySelector('[data-testid="pet-secim"]')!.querySelectorAll('[role="button"]');
+    expect(Array.from(dugmeler).map((d) => d.textContent)).toEqual([T("ai.ortak.dosyaSec")]);
+    web.dosyaSiradaki = new File(["PC"], "kedi.jpg", { type: "image/jpeg" });
+    await metneBas(s, T("ai.ortak.dosyaSec"));
+    expect(web.acilanSeciciler).toEqual([{ accept: "image/*", capture: null }]);
+    expect(postlar("/ai/vision/landmark")).toHaveLength(1);
   });
 
   it("sunucu reddi (422 + Türkçe gerekçe) → gerekçe ekranda, öneri kutusu çizilmez", async () => {
