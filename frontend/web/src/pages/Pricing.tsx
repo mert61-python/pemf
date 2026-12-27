@@ -344,13 +344,13 @@ export default function Pricing() {
             <h2>{t('fiyat.ekOzellikler')}</h2>
             <p className="mt-4 text-muted">{t('fiyat.eklentiAciklama')}</p>
           </div>
-          {/* 2026-08-09: "Genişletilmiş Yedekleme" kaldırıldı (arkasında ürün yoktu, bkz. config.ts) → iki eklenti, iki sütun. */}
-          <div className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:max-w-3xl">
+          {/* Sütun sayısı = ADDONS sayısı (üç eklenti, üç sütun); eklenti sayısı değişirse sayfaYapisi.WS1 testi kırmızı olur. */}
+          <div data-testid="eklentiler" className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-3">
             {ADDONS.map((a) => (
               <div key={a.name} className="border-t-2 border-border-strong pt-4">
-                <div className="flex items-baseline justify-between gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h3>{a.name}</h3>
-                  <span className="text-right font-bold text-primary">{a.price}</span>
+                  <span className="whitespace-nowrap font-bold text-primary">{a.price}</span>
                 </div>
                 <p className="mt-2 text-muted">{a.desc}</p>
               </div>

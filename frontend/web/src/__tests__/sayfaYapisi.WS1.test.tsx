@@ -13,7 +13,7 @@ const { renderToString } = await import('react-dom/server')
 const { MemoryRouter } = await import('react-router-dom')
 const i18n = (await import('../i18n')).default
 const App = (await import('../App')).default
-const { COMPANY, FAQ, FAQ_KUMELERI, LEGAL_DOCS } = await import('../config')
+const { ADDONS, COMPANY, FAQ, FAQ_KUMELERI, LEGAL_DOCS } = await import('../config')
 
 const ciz = (yol: string) => renderToString(createElement(MemoryRouter, { initialEntries: [yol] }, createElement(App))).replace(/<!-- -->/g, '')
 const duz = (h: string) => h.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
@@ -46,6 +46,14 @@ describe('her sayfada', () => {
       }
     })
   }
+})
+
+describe('fiyat sayfası', () => {
+  it('ek özellikler ızgarasında sütun sayısı = eklenti sayısı (satırda boş yer / tek kalan kutu olmaz)', () => {
+    const [, izgara, sonrasi] = /<div data-testid="eklentiler" class="([^"]*)">([\s\S]*?)<\/section>/.exec(ciz('/pricing'))!
+    expect(sonrasi.match(/<h3>/g)).toHaveLength(ADDONS.length)
+    expect(izgara.match(/grid-cols-(\d+)/g)).toEqual([`grid-cols-${ADDONS.length}`])
+  })
 })
 
 describe('kabin gerektiği baştan söylenir (LISTE 1)', () => {
