@@ -3893,7 +3893,27 @@ async def reset_all_pwms():
         _esp_control_broadcast("stop", "reset")
 
     threading.Thread(target=_reset_all, name="hw-reset-pwm", daemon=True).start()
-    return {"status": "success", "message": "All PWM signals reset."}
+    with _session_lock:
+        _seans_var = bool(_active_session.get("is_active"))
+    if not _seans_var:
+        return {"status": "success", "message": "All PWM signals reset."}
+    # ⚠️ BG34: seans SÜRERKEN sıfırlama seansı da bitirir (düğmenin onayı "KESİLİR" diyor). Eskiden yalnız bobinler duruyordu: ekranda
+    # süre akıyor, dolunca kayda uygulanmamış tedavi "Tamamlandı" yazılıyordu. STOP yukarıda GİTTİ; kapanış Durdur'la AYNI yol
+    # (`stopped`, gerçek süre, teyitsizse 409). Kapanış hatası STOP'u etkilemez, "sıfırlandı" da denmez.
+    try:
+        _kapanis = await stop_session()
+    except Exception:
+        logging.getLogger(__name__).exception("reset_pwm: seans kapatilamadi (STOP gonderildi)")
+        return {"status": "error", "message": ceviri.t("donanim.hata.komutBasarisiz"), "session_closed": False}
+    if not isinstance(_kapanis, dict):
+        return _kapanis  # 409: STOP doğrulanamadı (gövdede bobinler + `session_closed`)
+    # "ok" = seans arada kendiliğinden bitmiş (bu istek kapatmadı); teyitsiz bobin varsa başarı sayılmaz.
+    _teyitsiz = _kapanis.get("hardware_stop_unconfirmed")
+    return {
+        **_kapanis,
+        "status": "error" if _teyitsiz else "success",
+        "session_closed": _kapanis.get("status") == "success",
+    }
 
 
 @app.post("/api/hardware/cleanup_esp")
