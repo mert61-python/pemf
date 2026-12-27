@@ -199,7 +199,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     "ai.hayvanSahibi.ozet.hafif": "Hafif rahatsızlık olabilir",
     "ai.hayvanSahibi.ozet.agri": "Ağrı belirtisi — veterinerinizi arayın",
     "ai.hayvanSahibi.ozet.tespitYok": "Yüz net görünmüyor — karşıdan çekin",
-    "ai.hayvanSahibi.agriSkoru": "Ağrı Skoru (FGS):",
+    "ai.hayvanSahibi.agriSkoru": "Ağrı puanı:",
     "ai.hayvanSahibi.klinikTelefonuYok": "Veterinerinizin telefonu kayıtlı değil. Ayarlar › Hesabım › Düzenle bölümüne yazın; sonra buradan tek dokunuşla ararsınız.",
     "ai.hayvanSahibi.klinigiAra": "Veteriner Kliniğini Ara",
     "ai.ses.oneri.mutlu.baslik": "Mutlu ve Keyifli",
@@ -323,7 +323,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(u.getByText("%80.0")).toBeTruthy(); // olasılık listesi: TR önek biçimi
     expect(u.getByText("🔍 Kararı sürükleyenler: Öksürük ↑")).toBeTruthy();
     expect(u.getByText("Tüm olasılıklar (güvene göre)")).toBeTruthy();
-    expect(u.getByText("ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur.")).toBeTruthy();
+    expect(u.getByText("ℹ️ Nabız, ateş ya da kilo yazılmadığı için sağlıklı bir kedinin ortalama değerleri kullanıldı (nabız ~140, ateş ~38.5°C, kilo ~4 kg). Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.")).toBeTruthy();
     const kayit = logCagrisi();
     expect(kayit).toHaveLength(1);
     expect(kayit[0].module).toBe("Hastalık Analizi");

@@ -497,7 +497,7 @@
     "kendiSilEtiketi": "Kendi AI analiz geçmişimi sil",
     "kimlikSecin": "{{eylem}} için önce üst bardan hangi hekim olduğunuzu seçin.",
     "klinikSilEtiketi": "Kliniğin tüm AI analiz geçmişini sil",
-    "modEvcil": "Evcil Sahibi",
+    "modEvcil": "Evcil Hayvan Sahibi",
     "oncekiDegerlendirmeler": "Önceki değerlendirmeler ({{adet}})",
     "oncekiYuklenemedi": "Önceki değerlendirmeler yüklenemedi — kayıtlı hekimli cihazda üst bardan hangi hekim olduğunuzu seçin.",
     "oncekiYuklenemediAg": "Önceki değerlendirmeler yüklenemedi — cihaza bağlanılamadı; bağlantı gelince kaydı kapatıp yeniden açın.",
@@ -566,6 +566,26 @@
     }
   },
   "hastalik": {
+    "aciklama": {
+      "astim": "Öksürük nöbetleri ve nefes darlığı",
+      "bobrek": "Böbreklerin iyi çalışmaması",
+      "felv": "Kanı ve bağışıklığı etkileyen virüs",
+      "fip": "Karında ya da göğüste sıvı toplanmasına yol açabilen ağır virüs hastalığı",
+      "fiv": "Bağışıklığı zayıflatan virüs",
+      "gastroenterit": "Mide ve bağırsak iltihabı",
+      "herpesvirus": "Kedi nezlesi yapan virüs",
+      "hipertiroidi": "Boyundaki tiroit bezinin fazla çalışması",
+      "ibd": "Uzun süren bağırsak iltihabı",
+      "kalisivirus": "Ağızda yara ve burun akıntısı yapan virüs",
+      "klamidyoz": "Göz iltihabı yapan bulaşıcı bakteri",
+      "konjonktivit": "Gözde kızarıklık ve akıntı",
+      "mantar": "Deride ya da iç organlarda mantar",
+      "pankreatit": "Pankreas (sindirim bezi) iltihabı",
+      "panlokopeni": "Kedi gençlik hastalığı: ağır kusma ve ishal",
+      "parazit": "Bağırsak kurtları",
+      "sackiran": "Deride halka biçiminde tüy dökülmesi yapan mantar",
+      "ustSolunum": "Nezleye benzeyen burun ve boğaz hastalığı"
+    },
     "baslik": "Belirtilerden ön değerlendirme",
     "enAz2Semptom": "Lütfen en az 2 belirti seçin.",
     "form": {
@@ -609,6 +629,10 @@
       "kiloKaybi": "Kilo Kaybı",
       "kusma": "Kusma",
       "oksuruk": "Öksürük",
+      "sahip": {
+        "dehidrasyon": "Su kaybı (dehidrasyon)",
+        "deriLezyonlari": "Deride yara ya da döküntü"
+      },
       "solunumGuclugu": "Solunum Güçlüğü",
       "topallik": "Topallık"
     },
@@ -624,7 +648,7 @@
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
     "teshisiBaslat": "Belirtileri değerlendir",
-    "varsayilanVital": "ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur."
+    "varsayilanVital": "ℹ️ Nabız, ateş ya da kilo yazılmadığı için sağlıklı bir kedinin ortalama değerleri kullanıldı (nabız ~140, ateş ~38.5°C, kilo ~4 kg). Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur."
   },
   "hata": {
     "analizHatasi": "Analiz sırasında bir hata oluştu.",
@@ -642,7 +666,7 @@
   },
   "hayvanSahibi": {
     "aciklama": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
-    "agriSkoru": "Ağrı Skoru (FGS):",
+    "agriSkoru": "Ağrı puanı:",
     "baslik": "Yapay zekâ ile ön değerlendirme",
     "ipucuIsik": "• İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
     "ipucuTekKedi": "• Tek kedi kadraja girsin, bulanık olmasın",
@@ -655,6 +679,7 @@
     "nasil": "{{ad}} nasıl?",
     "nasilGenel": "Kediniz nasıl?",
     "netSonucIcin": "📸 Net sonuç için",
+    "noktaUyarisi": "ℹ️ Kulak ya da göz gibi bir bölge örtülüyse puan yanıltıcı olabilir. Yüzün tamamen göründüğü bir fotoğraf kullanın.",
     "oneri": {
       "agriYok": "Dostunuzun yüz hatlarında herhangi bir ağrı veya stres belirtisi görülmüyor. Oldukça rahat görünüyor!",
       "hafif": "Dostunuzda hafif bir rahatsızlık veya yorgunluk belirtisi olabilir. Bu durum geçici olabilir ancak gözlemlemeye devam edin. Belirtiler sürerse veteriner hekiminize danışın.",
@@ -669,6 +694,7 @@
       "tespitYok": "Yüz net görünmüyor — karşıdan çekin"
     },
     "raporNasilGider": "Rapor PDF dosyası olarak kaydedilir. Dosyayı veterinerinize e-posta ya da WhatsApp ile gönderin.",
+    "renkliFotograf": "Bu görüntü değerlendirilemedi. Kedinizin yüzünün renkli bir fotoğrafını seçin.",
     "secimDegerlendirir": "Fotoğrafı seçince değerlendirme kendiliğinden başlar.",
     "sonAnaliz": "🔬 {{ad}} · son analiz",
     "telefonuEkle": "Telefonu ekle",
@@ -1684,6 +1710,7 @@
     "modulAciklama": "Kedi miyavından duygu/durum sınıflandırması (10 sınıf). Mikrofonla kaydet ya da ses dosyası yükle.",
     "modulBaslik": "Kedi Sesi Analizi",
     "nokta1": "Aşağıda modelin en olası 3 durumu güvene göre sıralı.",
+    "onDegerlendirmeNotu": "Bu bir ön değerlendirmedir, kesin tanı değildir. Kediniz iyi görünmüyorsa veterinerinize danışın.",
     "oneri": {
       "agri": {
         "baslik": "Ağrı Belirtisi Olabilir",
@@ -1711,7 +1738,7 @@
       },
       "mutlu": {
         "baslik": "Mutlu ve Keyifli",
-        "metin": "Dostunuz kendini iyi ve mutlu hissediyor. Her şey yolunda görünüyor!"
+        "metin": "Bu ses keyifli bir kedinin sesine benziyor."
       },
       "sakin": {
         "baslik": "Sakin ve Dinlenmede",

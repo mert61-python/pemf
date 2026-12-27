@@ -566,6 +566,26 @@
     }
   },
   "hastalik": {
+    "aciklama": {
+      "astim": "Coughing attacks and shortness of breath",
+      "bobrek": "Kidneys that do not work well",
+      "felv": "A virus that affects the blood and the immune system",
+      "fip": "A serious viral illness that can cause fluid in the belly or chest",
+      "fiv": "A virus that weakens the immune system",
+      "gastroenterit": "Inflammation of the stomach and the gut",
+      "herpesvirus": "A virus that causes cat flu",
+      "hipertiroidi": "An overactive thyroid gland in the neck",
+      "ibd": "Long-lasting inflammation of the gut",
+      "kalisivirus": "A virus that causes mouth sores and a runny nose",
+      "klamidyoz": "A contagious bacterium that causes eye infection",
+      "konjonktivit": "Red, runny eyes",
+      "mantar": "Fungus on the skin or inside the body",
+      "pankreatit": "Inflammation of the pancreas, a digestive gland",
+      "panlokopeni": "Cat distemper: severe vomiting and diarrhea",
+      "parazit": "Worms in the gut",
+      "sackiran": "A fungus that causes round bald patches",
+      "ustSolunum": "A cold-like illness of the nose and throat"
+    },
     "baslik": "Preliminary assessment from symptoms",
     "enAz2Semptom": "Please select at least 2 signs.",
     "form": {
@@ -609,6 +629,10 @@
       "kiloKaybi": "Weight loss",
       "kusma": "Vomiting",
       "oksuruk": "Coughing",
+      "sahip": {
+        "dehidrasyon": "Loss of water (dehydration)",
+        "deriLezyonlari": "Sores or rash on the skin"
+      },
       "solunumGuclugu": "Breathing difficulty",
       "topallik": "Lameness"
     },
@@ -624,7 +648,7 @@
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
     "teshisiBaslat": "Evaluate signs",
-    "varsayilanVital": "ℹ️ This prediction assumed healthy cat averages (heart rate ~140, temperature ~38.5°C, weight ~4 kg) for the vitals that were not entered. If you enter the actual measurements, the result will be more accurate."
+    "varsayilanVital": "ℹ️ Because heart rate, temperature or weight was not entered, the average values of a healthy cat were used (heart rate ~140, temperature ~38.5°C, weight ~4 kg). Entering your own measurements makes the result more accurate."
   },
   "hata": {
     "analizHatasi": "An error occurred during the analysis.",
@@ -642,7 +666,7 @@
   },
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
-    "agriSkoru": "Pain Score (FGS):",
+    "agriSkoru": "Pain score:",
     "baslik": "AI preliminary assessment",
     "ipucuIsik": "• Use good lighting; eyes, ears and whiskers should be visible",
     "ipucuTekKedi": "• Keep only one cat in the frame and avoid blur",
@@ -655,6 +679,7 @@
     "nasil": "How is {{ad}}?",
     "nasilGenel": "How is your cat?",
     "netSonucIcin": "📸 For a clear result",
+    "noktaUyarisi": "ℹ️ If an area such as an ear or an eye is covered, the score may be misleading. Use a photo that shows the whole face.",
     "oneri": {
       "agriYok": "No signs of pain or stress are visible in your furry friend's facial features. They look quite relaxed!",
       "hafif": "Your furry friend may have a mild discomfort or tiredness. This may be temporary, but keep observing. If the signs continue, consult your veterinarian.",
@@ -669,6 +694,7 @@
       "tespitYok": "The face is not clearly visible — take the photo straight on"
     },
     "raporNasilGider": "The report is saved as a PDF file. Send the file to your vet by email or WhatsApp.",
+    "renkliFotograf": "This image could not be assessed. Choose a color photo of your cat's face.",
     "secimDegerlendirir": "The assessment starts as soon as you pick a photo.",
     "sonAnaliz": "🔬 {{ad}} · last analysis",
     "telefonuEkle": "Add the phone number",
@@ -1684,6 +1710,7 @@
     "modulAciklama": "Emotion / state classification from a cat's meow (10 classes). Record with the microphone or upload an audio file.",
     "modulBaslik": "Cat Sound Analysis",
     "nokta1": "The model's 3 most likely states are listed below, sorted by confidence.",
+    "onDegerlendirmeNotu": "This is a preliminary assessment, not a definite diagnosis. If your cat seems unwell, consult your vet.",
     "oneri": {
       "agri": {
         "baslik": "May Be a Sign of Pain",
@@ -1711,7 +1738,7 @@
       },
       "mutlu": {
         "baslik": "Happy and Content",
-        "metin": "Your furry friend feels good and happy. Everything looks fine!"
+        "metin": "This sounds like a contented cat."
       },
       "sakin": {
         "baslik": "Calm and Resting",

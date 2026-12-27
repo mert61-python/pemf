@@ -105,8 +105,8 @@
     "epostaHesaplari": "Email accounts"
   },
   "sayfa": {
-    "aiGecmisi": "AI Analysis History",
-    "aiGecmisiAlt": "Analysis results from all models — encrypted, detailed records.",
+    "aiGecmisi": "Result history",
+    "aiGecmisiAlt": "Your earlier assessments. Records are stored encrypted.",
     "anaEkranAlt": "Which Furry Friend Gets a Session Today?",
     "anaEkranAltArastirma": "Which sample are we working with today?",
     "ayarlarAlt": "Device preferences and advanced mode.",
@@ -130,7 +130,8 @@
     "simulasyonAlt": "Visualize the effect of the magnetic field on your furry friend.",
     "simulasyonAltArastirma": "Visualize the effect of the magnetic field on the sample.",
     "teshisAlt": "Autonomous pain analysis and session via camera.",
-    "teshisAltArastirma": "Research image analyses (phantom, petri dish, tissue, cell)."
+    "teshisAltArastirma": "Research image analyses (phantom, petri dish, tissue, cell).",
+    "teshisAltEvSahibi": "Preliminary assessment from photos, sounds and signs."
   },
   "secim": {
     "gizliSayisi_one": "{{count}} record is not on screen — it can't be selected",

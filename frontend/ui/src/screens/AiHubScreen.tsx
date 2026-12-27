@@ -67,6 +67,7 @@ import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, typ
 import { effectiveScope } from "@/utils/patientScope";
 import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
 import { guvenBandi, guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
+import { hastalikAciklamasi } from "@/utils/hastalikAciklamasi";
 import { FGS_TON, fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBandi";
 import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
@@ -78,20 +79,21 @@ type AiModule = "disease" | "landmark" | "segmentation" | "thermal" | "reticuloc
 const noktaGorunurluguUyarisi = (): string => i18n.t("ai.ortak.noktaGorunurluguUyarisi");
 
 // Görüntü yalnız ekranda: seçim İNDEKS ile gider (`symptom_indices`), metin sunucuya gitmez → dil değişince çevrilir.
-const semptomlar = (): string[] => [
+/** BG47: ev sahibinde uzman terimi iki belirti günlük dilde ("Su kaybı", "Deride yara ya da döküntü"); sıra modelin sırası. */
+const semptomlar = (evSahibi: boolean): string[] => [
   i18n.t("ai.hastalik.semptom.istahKaybi"),
   i18n.t("ai.hastalik.semptom.kusma"),
   i18n.t("ai.hastalik.semptom.ishal"),
   i18n.t("ai.hastalik.semptom.oksuruk"),
   i18n.t("ai.hastalik.semptom.solunumGuclugu"),
   i18n.t("ai.hastalik.semptom.topallik"),
-  i18n.t("ai.hastalik.semptom.deriLezyonlari"),
+  evSahibi ? i18n.t("ai.hastalik.semptom.sahip.deriLezyonlari") : i18n.t("ai.hastalik.semptom.deriLezyonlari"),
   i18n.t("ai.hastalik.semptom.burunAkintisi"),
   i18n.t("ai.hastalik.semptom.gozAkintisi"),
   i18n.t("ai.hastalik.semptom.halsizlik"),
   i18n.t("ai.hastalik.semptom.kiloKaybi"),
   i18n.t("ai.hastalik.semptom.hapsirma"),
-  i18n.t("ai.hastalik.semptom.dehidrasyon"),
+  evSahibi ? i18n.t("ai.hastalik.semptom.sahip.dehidrasyon") : i18n.t("ai.hastalik.semptom.dehidrasyon"),
   i18n.t("ai.hastalik.semptom.ates"),
 ];
 
@@ -561,6 +563,12 @@ type KayitSozu = Promise<number | string | null> | null;
 /** Ev sahibi değerlendirmesinin sonucu: ya ekrana yazılacak yanıt + kayıt sözü ya da kullanıcıya söylenecek hata. */
 interface EvYaniti { veri?: AiResult; kayit?: KayitSozu; hata?: string }
 
+/** BG41: sunucunun görüntü türü reddi ("Bu modül … bekliyor; … gri tonlamalı tıbbi görüntü (CT / röntgen …)") ev sahibine uzman dili —
+ *  ne yapacağını söyleyen tek cümle. Sözleşme: sunucu kataloğunda `ai.alan.uyusmuyor` bu sözcüklerle başlar (kapı: aiHub.BG39_BG47). */
+const GORUNTU_TURU_REDDI = /^(Bu modül|This module)\b/;
+const evFotografHatasi = (detay: unknown): string =>
+  typeof detay === "string" && GORUNTU_TURU_REDDI.test(detay.trim()) ? i18n.t("ai.hayvanSahibi.renkliFotograf") : aiDetayCumlesi(detay, i18n.t("ai.hata.teshisSirasinda"));
+
 /** Fotoğrafı değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalizUcusu`): bileşen kapansa da biter. `sinyal` = kullanıcı bıraktı. */
 async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, sinyal: AbortSignal): Promise<EvYaniti> {
   try {
@@ -614,7 +622,7 @@ async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, siny
     }
     const data = await response.json();
     if (sinyal.aborted) return {}; // INC-B-29: bırakılan değerlendirme kayda da gitmez
-    if (!response.ok || data.status !== "success") return { hata: aiDetayCumlesi(data?.detail, i18n.t("ai.hata.teshisSirasinda")) };
+    if (!response.ok || data.status !== "success") return { hata: evFotografHatasi(data?.detail) };
     // AI Geçmişi'ne kaydet (ev sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu). ⚠️ D2.69 (B-6.29): seçili hastanın
     // ADIYLA. UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin").
     return {
@@ -657,7 +665,7 @@ function PetOwnerAiScreen() {
   const { t } = useTranslation();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067 · UX-104: indirme iletisi anlık tost (analiz hata kutusuna düşmez)
+  const { hataYaz, anlikToast, analizHatasi } = useAnalizHatasi(true);  // UX-067 · UX-104: indirme iletisi anlık tost (analiz hata kutusuna düşmez)
   const { session } = useAuth();
   // Sonuç + görüntü modül-cache'ten init → tab değişip geri gelince KAYBOLMAZ (yeni analize/hastaya kadar kalıcı).
   const [imageUri, setImageUri] = useState<string | null>(moduleCache.pet_owner?.imageUri ?? null);
@@ -675,7 +683,7 @@ function PetOwnerAiScreen() {
   // BG38: değerlendirme ekrandan bağımsız sürer; dönen ekran "sürüyor"u ya da sonucu bulur (ikinci kez basıp ikinci kayıt açılmaz).
   // INC-B-29 (Y666): "Yeni Fotoğraf" ve yeni seçim uçuştakini iptal eder — eski yanıt ne ekrana ne kayda.
   const ucus = useAnalizUcusu<EvYaniti>("ev_fotograf", (y) => {
-    if (y.hata !== undefined) { showToast(y.hata, "error"); return; }
+    if (y.hata !== undefined) { hataYaz(y.hata); return; }
     setResult(y.veri ?? null);
     setKayit(y.kayit ?? null);
   });
@@ -891,7 +899,7 @@ function PetOwnerAiScreen() {
               </Text>
               {noktaDogrulanmadi ? (
                 <Text testID="pet-fgs-nokta-uyarisi" style={[styles.body, { color: colors.text, marginBottom: spacing.sm }]}>
-                  {noktaGorunurluguUyarisi()}
+                  {t("ai.hayvanSahibi.noktaUyarisi")}
                 </Text>
               ) : null}
 
@@ -977,7 +985,7 @@ const catSoundAdvice = (): Record<string, { emoji: string; title: string; text: 
  */
 function PetOwnerSoundCard() {
   const { t } = useTranslation();
-  const { showToast, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067
+  const { hataYaz, anlikToast, analizHatasi } = useAnalizHatasi(true);  // UX-067
   // D2.69: ses analizi de seçili hastanın adıyla kaydedilir.
   const { selectedPatient: secili } = useAppNav();
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.pet_owner_sound?.audioUri ?? null);
@@ -991,7 +999,7 @@ function PetOwnerSoundCard() {
 
   // BG38: ses değerlendirmesi de ekrandan bağımsız sürer; yeni ses seçilince uçuştaki bırakılır (sonucu yeni sesin altına düşmez).
   const ucus = useAnalizUcusu<EvYaniti>("ev_ses", (y) => {
-    if (y.hata !== undefined) { showToast(y.hata, "error"); return; }
+    if (y.hata !== undefined) { hataYaz(y.hata); return; }
     setResult(y.veri ?? null);
   });
   const loading = ucus.bas !== null;
@@ -1115,6 +1123,8 @@ function PetOwnerSoundCard() {
               </View>
             </>
           )}
+          {/* BG39: ses tek başına sağlık güvencesi değil — her ses sonucunun altında (fotoğraf / belirti sonucundaki gibi). */}
+          <Text testID="pet-ses-on-degerlendirme" style={[styles.body, { marginTop: spacing.sm }]}>{t("ai.ses.onDegerlendirmeNotu")}</Text>
         </View>
       )}
     </Card>
@@ -1299,8 +1309,10 @@ const FANTOM_KATLAMA_ESIGI = 5;
  *  başlayınca (yükleme) kendiliğinden kalkar. Modülün `useToast` çağrısının yerine geçer — hata dışı tostlar değişmez.
  *  `showToast` ve `kapat` STABİL (useCallback): modüllerde `showToast` effect / useCallback bağımlılığında durur (VisionModule otonom
  *  yönlendirmesi) — ToastProvider'ın stabil referans sözleşmesi korunur. Analiz DIŞI hatalar (ses kaydı başlatılamadı / durdurulamadı —
- *  [Tekrar dene] onları düzeltmez, analizi yollardı) `anlikToast` ile yalnız tostta kalır. */
-function useAnalizHatasi() {
+ *  [Tekrar dene] onları düzeltmez, analizi yollardı) `anlikToast` ile yalnız tostta kalır.
+ *  BG41: ev sahibinin fotoğraf / ses ekranında aynı cümle hem kutuda hem bildirimde duruyordu → orada `hataYaz` (yalnız kutu) + `duyur`
+ *  (ekran okuyucuya bildirim yerine kutu okunur). */
+function useAnalizHatasi(duyur = false) {
   const { showToast: anlikToast } = useToast();
   const [hata, setHata] = useState<string | null>(null);
   const showToast = useCallback((m: string, tur?: Parameters<typeof anlikToast>[1]) => {
@@ -1308,11 +1320,12 @@ function useAnalizHatasi() {
     anlikToast(m, tur);
   }, [anlikToast]);
   const kapat = useCallback(() => setHata(null), []);
-  return { showToast, anlikToast, analizHatasi: { hata, kapat } };
+  return { showToast, hataYaz: setHata, anlikToast, analizHatasi: { hata, kapat, duyur } };
 }
 
 function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false, girdi }: {
-  durum: { hata: string | null; kapat: () => void };
+  /** `duyur`: iletinin bildirimi (tost) yok → kutu ekran okuyucuya kendisi okunur (`alert`). */
+  durum: { hata: string | null; kapat: () => void; duyur?: boolean };
   yukleniyor: boolean;
   onTekrar: () => void;
   /** K-b22 #1 (B-G5AI-2): modülün GİRDİSİ (görüntü / dosya / ses / belirti + form; ilkel ya da durum nesnesi). Girdi değişince eski hata
@@ -1335,11 +1348,11 @@ function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false, gi
     kapat();
   }, [girdi, kapat]);
   if (!durum.hata || yukleniyor) return null;
-  // Rol `alert` YOK: anlık duyuruyu hata tostu (ToastProvider `role="alert"`) zaten yapar — kutu KALICI içeriktir; ikinci `alert`
+  // Bildirim de çıkıyorsa rol `alert` YOK: anlık duyuruyu hata tostu (ToastProvider `role="alert"`) zaten yapar — kutu KALICI içeriktir; ikinci `alert`
   // ekran okuyucuya aynı iletiyi iki kez okutur ve ekrandaki iletiyi `[role="alert"]` ile okuyan kapıları kutuya yöneltirdi.
   return (
     <View testID="analiz-hata-kutusu" style={styles.hataKutusu}>
-      <Text style={styles.hataKutusuMetin}>{durum.hata}</Text>
+      <Text style={styles.hataKutusuMetin} accessibilityRole={durum.duyur ? "alert" : undefined}>{durum.hata}</Text>
       <Text style={styles.modelHint}>{t("ai.hataKutusu.neYapmali")}</Text>
       <View style={styles.disaAktarSatiri}>
         <Button size="sm" variant="primary" label={t("ai.hataKutusu.tekrarDene")} onPress={onTekrar} disabled={tekrarOlmaz} />
@@ -1478,6 +1491,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
   // DA-14 (K-b42): seçili hayvanın kayıtlı yaşı ve kilosu formda hazır gelir (hasta değişince modül yeniden kurulur; elle değiştirilebilir).
   const { selectedPatient: secili } = useAppNav();
+  const evSahibi = useUserMode().userMode === "pet_owner"; // BG47: günlük dil + yüzde yerine nitel olasılık
   const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
@@ -1497,6 +1511,8 @@ function DiseaseModule({ patientName }: { patientName: string }) {
 
   const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
+    // BG47: önceki sonuç düğmeye basılınca kalkar — geçersiz girişte ya da hatada eski sonuç yeni girdinin sonucu gibi duruyordu.
+    setResult(null); setXai(null);
     if (selectedSymptoms.length < 2) {
       showToast(t("ai.hastalik.enAz2Semptom"), "error");
       return;
@@ -1596,7 +1612,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
         {t("ai.hastalik.ipucu")}
       </Text>
       <View style={styles.symptomsGrid}>
-        {semptomlar().map((s, idx) => (
+        {semptomlar(evSahibi).map((s, idx) => (
           <TouchableOpacity key={idx} style={[styles.symptomBtn, selectedSymptoms.includes(idx) && styles.symptomBtnActive]} onPress={() => toggleSymptom(idx)}>
             <Text style={[styles.symptomLabel, selectedSymptoms.includes(idx) && styles.symptomLabelActive]}>{s}</Text>
           </TouchableOpacity>
@@ -1627,16 +1643,19 @@ function DiseaseModule({ patientName }: { patientName: string }) {
                     text={strong
                       ? t("ai.hastalik.sonuc.uyumlu", { disease: ad, olasilik })
                       : t("ai.hastalik.sonuc.birdenCok", { disease: ad, olasilik })}
-                    points={[t("ai.hastalik.sonuc.sinirliBelirti", { n: resultBelirtiSayisi }), t("ai.hastalik.sonuc.yuzdeNotu"), t("ai.hastalik.sonuc.siralamaNotu")]}
+                    points={[t("ai.hastalik.sonuc.sinirliBelirti", { n: resultBelirtiSayisi }), ...(evSahibi ? [] : [t("ai.hastalik.sonuc.yuzdeNotu")]), t("ai.hastalik.sonuc.siralamaNotu")]}
                   />
                 );
               })()}
               <Text style={styles.ctSubLabel}>{t("ai.hastalik.sonuc.tumOlasiliklar")}</Text>
               {result.map((r, i) => (
                 <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs }}>
-                  <Text style={[styles.resultText, { flex: 1 }]}>{i + 1}. {degerAdi(r.disease)}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.resultText}>{i + 1}. {degerAdi(r.disease)}</Text>
+                    {evSahibi && hastalikAciklamasi(r.disease) ? <Text style={styles.photoGuideItem}>{hastalikAciklamasi(r.disease)}</Text> : null}
+                  </View>
                   <Text style={[styles.resultText, { fontWeight: 'bold', color: guvenBandi(r.probability) !== "dusuk" ? colors.danger : r.probability > 0.3 ? colors.warning : colors.textMuted }]}>
-                    {t("ai.ortak.yuzde", { deger: (r.probability * 100).toFixed(1) })}
+                    {evSahibi ? olasilikMetni(r.probability) : t("ai.ortak.yuzde", { deger: (r.probability * 100).toFixed(1) })}
                   </Text>
                 </View>
               ))}

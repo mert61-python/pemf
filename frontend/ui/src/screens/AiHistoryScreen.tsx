@@ -622,7 +622,7 @@ export function AiHistoryScreen() {
                       {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez — teknik satırlar ev
                           sahibinde kalktı (TEL-4), uyarı sonuç kartındaki (AiHubScreen) metinle burada da durur. */}
                       {evSahibi && noktaDogrulanmadiMi(it.result_detail) ? (
-                        <Text style={styles.detailLine} testID={`ai-nokta-uyarisi-${it.id}`}>{t("ai.ortak.noktaGorunurluguUyarisi")}</Text>
+                        <Text style={styles.detailLine} testID={`ai-nokta-uyarisi-${it.id}`}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text>
                       ) : null}
                       {/* ⚠️ ANALİZİ PAYLAŞ (sahip isteği 2026-09-12, ev sahibi önerisi #3):
                           ev sahibi sonucu veterinerine gönderemiyordu — PDF üretimi yalnız

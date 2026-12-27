@@ -231,7 +231,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 14
+   "dosyaSayisi": 15
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 100
+   "dosyaSayisi": 101
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -875,6 +875,20 @@
       "kabuk.sayfa.gecmisAlt"
      ],
      "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu: sayfa alt başlığı tek 'Geçmiş' ekranının (seans + yapay zekâ) alt başlığı oldu; eski ölü anahtar silindi (INC-A-29)"
+    },
+    {
+     "once": "AI Analiz Geçmişi",
+     "sonra": [
+      "kabuk.sayfa.aiGecmisi"
+     ],
+     "gerekce": "BG42: günlük dil"
+    },
+    {
+     "once": "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt.",
+     "sonra": [
+      "kabuk.sayfa.aiGecmisiAlt"
+     ],
+     "gerekce": "BG42: günlük dil"
     }
    ],
    "not": ""
@@ -3753,6 +3767,28 @@
       "ai.hayvanSahibi.klinikTelefonuYok"
      ],
      "gerekce": "BG37 (Y770): uyarı penceresi yerine kartın içinde nereye yazılacağını söyleyen satır + düğme; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Dostunuz kendini iyi ve mutlu hissediyor. Her şey yolunda görünüyor!",
+     "sonra": [
+      "ai.ses.oneri.mutlu.metin",
+      "ai.ses.onDegerlendirmeNotu"
+     ],
+     "gerekce": "BG39: ses sağlık güvencesi değil"
+    },
+    {
+     "once": "Ağrı Skoru (FGS):",
+     "sonra": [
+      "ai.hayvanSahibi.agriSkoru"
+     ],
+     "gerekce": "BG42: ev sahibine kısaltma yok"
+    },
+    {
+     "once": "ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur.",
+     "sonra": [
+      "ai.hastalik.varsayilanVital"
+     ],
+     "gerekce": "BG47: günlük dil"
     }
    ],
    "not": ""
@@ -4112,6 +4148,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
+  },
+  "frontend/ui/src/utils/hastalikAciklamasi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/kameraKutusu.ts": {
    "yuzey": "arayuz",
@@ -4497,6 +4544,13 @@
       "ai.gecmis.kayitYok"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 kolu (A:G5-K K5 → R243 D:G5b-4b): 'Akıllı Teşhis' menüde yok (UX-072 / UX-078); ileti profilin menüsündeki gerçek adı söyler («Yapay zekâ» / «Analizler» / «Kedim»), anahtar aynı"
+    },
+    {
+     "once": "Evcil Sahibi",
+     "sonra": [
+      "ai.gecmis.modEvcil"
+     ],
+     "gerekce": "BG42: profil adıyla aynı terim"
     }
    ],
    "not": ""
@@ -4985,6 +5039,17 @@
    "not": ""
   },
   "frontend/ui/src/hooks/useGorselSecimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useYeniKayitAc.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,

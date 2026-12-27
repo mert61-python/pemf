@@ -105,8 +105,8 @@
     "epostaHesaplari": "E-posta hesapları"
   },
   "sayfa": {
-    "aiGecmisi": "AI Analiz Geçmişi",
-    "aiGecmisiAlt": "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt.",
+    "aiGecmisi": "Sonuç geçmişi",
+    "aiGecmisiAlt": "Önceki değerlendirmeleriniz. Kayıtlar şifreli saklanır.",
     "anaEkranAlt": "Bugün Hangi Dostumuza Seans Yapıyoruz?",
     "anaEkranAltArastirma": "Bugün hangi örnekle çalışıyoruz?",
     "ayarlarAlt": "Cihaz tercihleri ve gelişmiş mod.",
@@ -130,7 +130,8 @@
     "simulasyonAlt": "Manyetik alanın dostumuza etkisini görselleştirin.",
     "simulasyonAltArastirma": "Manyetik alanın örnek üzerindeki etkisini görselleştirin.",
     "teshisAlt": "Kamera üzerinden otonom ağrı analizi ve seans.",
-    "teshisAltArastirma": "Araştırma görüntü analizleri (fantom, petri, doku, hücre)."
+    "teshisAltArastirma": "Araştırma görüntü analizleri (fantom, petri, doku, hücre).",
+    "teshisAltEvSahibi": "Fotoğraf, ses ve belirtilerden ön değerlendirme."
   },
   "secim": {
     "gizliSayisi_one": "{{count}} kayıt ekranda değil — seçilmez",

@@ -24,9 +24,9 @@ Arayüz **React Native / Expo** ile tek kod tabanından **Web + Android + iOS**'
   <img src="docs/screenshots/research_welcome.png" width="215" alt="Profil seçimi" />
   <img src="docs/screenshots/research_home.png" width="215" alt="Araştırma Modu — ana ekran" />
   <img src="docs/screenshots/research_aihub.png" width="215" alt="Araştırma Modu — AI Hub" />
-  <img src="docs/screenshots/ai_history.png" width="215" alt="AI Analiz Geçmişi" />
+  <img src="docs/screenshots/ai_history.png" width="215" alt="Yapay zekâ sonuç geçmişi" />
 </p>
-<p align="center"><em>Profil Seçimi · Araştırma Modu ana ekran · Yapay zekâ ile ön değerlendirme (AI Hub; eski adı "Akıllı Teşhis") · Şifreli AI Analiz Geçmişi.</em></p>
+<p align="center"><em>Profil Seçimi · Araştırma Modu ana ekran · Yapay zekâ ile ön değerlendirme (AI Hub; eski adı "Akıllı Teşhis") · Şifreli yapay zekâ sonuç geçmişi (Geçmiş sayfası).</em></p>
 
 ---
 

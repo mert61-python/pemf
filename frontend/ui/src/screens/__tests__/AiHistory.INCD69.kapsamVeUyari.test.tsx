@@ -88,7 +88,7 @@ describe("INC-D-69 (7) — ev sahibi ayrıntısında yüz doğrulanamadı uyarı
   it("KRİTİK: nokta görünürlüğü doğrulanmadıysa ev sahibi uyarıyı sonuç kartındaki metinle görür", async () => {
     mockKip = "pet_owner";
     const u = await ac({ nokta_gorunurlugu_dogrulanmadi: true });
-    expect(u.getByTestId("ai-nokta-uyarisi-9").props.children).toBe(T("ai.ortak.noktaGorunurluguUyarisi"));
+    expect(u.getByTestId("ai-nokta-uyarisi-9").props.children).toBe(T("ai.hayvanSahibi.noktaUyarisi")); // BG42: günlük dil
   });
   it.each([["false", { nokta_gorunurlugu_dogrulanmadi: false }], ["alan yok", {}], ["ayrıntı yok", null], ["metin", "ham"]])(
     "KARŞIT: %s → uyarı YOK", async (_ad, ayrinti) => {
