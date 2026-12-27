@@ -18,7 +18,7 @@
 ; Bu koridordan derlenen kurulum, kodu yeni olsa bile ESKI surum etiketini tasir: "Program
 ; Ekle/Kaldir"da yanlis surum, yanlis OutputBaseFilename, yanlis destek kaydi.
 ; ⚠️ CIPLAK ISCC KULLANACAKSANIZ: once guii\VERSION degerini asagiya yazin, sonra derleyin.
-; Kapi: tests/test_iss_surum_senkron.py — iki deger ayrisirsa KIRMIZI olur (olculdu: 1.9.33
+; Kapi: tools/build/tests/test_iss_surum_senkron.py — iki deger ayrisirsa KIRMIZI olur (olculdu: 1.9.33
 ; vs 1.9.50, yani 17 surum sessizce ayrismisti).
 ; ============================================================================
 
@@ -387,7 +387,7 @@ begin
     // ASIMETRI KASITSIZDI: KALDIRMA yolu sirayi ZATEN dogru kuruyor (backend/server/scripts/setup_services.ps1:
     // "Force-kill'i ONCE yaparsak bu graceful bobin-STOP ATLANIR"). NSIS yolu da dogru ve testle
     // kilitli. Bu blok o degismezi kurulum yoluna tasir.
-    // Kilit: tests/test_inno_kurulum_bobin_guvenligi.py
+    // Kilit: tools/build/tests/test_inno_kurulum_bobin_guvenligi.py
     // ==========================================================================================
     //
     // 1) Servis KURULU mu? (sc query -> 1060 = "belirtilen servis yok" => taze kurulum, bekleme yok)
@@ -451,7 +451,7 @@ begin
     // enerjili kalir. Kurulum yolundaki (CurStepChanged/ssInstall) korumanin AYNISI: backend
     // oldurulmeden ONCE, KOSULSUZ, en basta bobinleri guvene al (port dosyasindan E-stop POST +
     // ~1800 ms bekle). Sessiz basarisizlik kabul (backend kapaliysa POST zaten duser); kaldirma
-    // hicbir kosulda bloklanmaz. Kilit: tests/test_inno_kurulum_bobin_guvenligi.py
+    // hicbir kosulda bloklanmaz. Kilit: tools/build/tests/test_inno_kurulum_bobin_guvenligi.py
     // (::test_KALDIRMA_yolunda_da_ESTOP_var_karsit_kanit).
     PemfBobinleriGuveneAl();
 

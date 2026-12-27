@@ -43,7 +43,7 @@ _BUILD_ID = get_build_id()  # launcher'ın kurduğu paketin sha'sı (yoksa "")
 
 # ── B-2.2: canlı-durum çekirdeği device/live_state.py'ye taşındı ──────────────────────────────
 # Aşağıdaki alias'lar AYNI nesnelere işaret eder (dict/list/lock in-place mutasyon → api_server'ın
-# WS/MQTT/session gövdesi DEĞİŞMEDEN çalışır; davranış birebir — tests/test_live_state.py kanıtlar).
+# WS/MQTT/session gövdesi DEĞİŞMEDEN çalışır; davranış birebir — backend/server/tests/test_live_state.py kanıtlar).
 # Reassign edilen globaller (_event_loop lifespan'de) live_state.set_event_loop() ile atanır.
 _live_state = live_state._live_state
 _live_state_lock = live_state._live_state_lock
@@ -435,7 +435,7 @@ app.add_middleware(GZipMiddleware, minimum_size=GZIP_ASGARI_BAYT)
 # Değer sözlüğü:  "*" (VARSAYILAN) = koruma kapalı (dev/test — sessiz davranış değişikliği yok;
 # korumayı infra/deploy/*.env + launcher backend_env "auto" ile açar) · "auto[,ek...]" = yukarıdaki
 # sınıflandırma · açık liste = eski TrustedHost davranışı aynen.
-# Kilit: tests/test_allowed_hosts_rebinding.py
+# Kilit: backend/server/tests/test_allowed_hosts_rebinding.py
 import ipaddress as _ipaddress
 import socket as _socket
 
@@ -640,7 +640,7 @@ async def add_security_headers(request: Request, call_next):
         # connect-src->data, media-src->blob). `blob:`/`data:` DIŞA veri sızdıramaz (aynı belgenin kendi
         # nesneleri) → connect-src'nin sızıntı-önleme amacı korunur. `media-src` de eklendi: yoksa
         # default-src 'self' devreye girip kayıt/yükleme (blob:) sesinin ÇALINMASINI engelliyordu.
-        # Kapı: tests/test_csp_blob_baglanti.py (mutasyonla kırmızı kanıtlı).
+        # Kapı: backend/server/tests/test_csp_blob_baglanti.py (mutasyonla kırmızı kanıtlı).
         _connect = "'self' blob: data: https://*.supabase.co"
         if _host:
             _connect += f" ws://{_host} wss://{_host}"
@@ -700,7 +700,7 @@ async def _auth_middleware(request: Request, call_next):
         # ⚠️ LE1 (istem 68 · sahip Y329 — A-01 "LAN güvenilir" DEĞİŞTİ): yalnız CİHAZIN KENDİSİ (loopback — masaüstü kısayolu /
         # launcher) anahtarsız. Klinik ağı (LAN) artık toptan muaf DEĞİL: eşleştirme anahtarı ister — eşleştirilmemiş LAN cihazına
         # yalnız muaf liste (ACİL DURDUR, STOP, sağlık, keşif, eşleştirme…), arayüzün statik dosyaları (sayfa + rehber açılabilsin) ve
-        # DURDURMA komutu açık. Tünel / uzak kuralı DEĞİŞMEDİ (anahtar ister). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # DURDURMA komutu açık. Tünel / uzak kuralı DEĞİŞMEDİ (anahtar ister). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         if not exempt:
             _h = request.headers
             _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
@@ -1014,7 +1014,7 @@ _coil_olculen_alanlar: dict = {}
 
 #: D1.67 — firmware'in `STM_TELE` basma periyodu (sn): `pemf_sensor.c` `SENSOR_ZIRVE_PENCERE_MS`
 #: (1000 ms; sicaklik da ayni pencerede okunur, ayri periyodu yok). Kapi ikisini ESLER:
-#: tests/test_telemetri_TAZELIGI_bayat_alan_OLCULMUS_SAYILMAZ.py.
+#: backend/server/tests/test_telemetri_TAZELIGI_bayat_alan_OLCULMUS_SAYILMAZ.py.
 STM_TELE_PERIYOT_S = 1.0
 #: Bir alan bu sure icinde yeniden gelmezse "olculuyor" SAYILMAZ: `measuredFields`ten duser (arayuz
 #: '—' gosterir, Y6) ve akumulatore/dakika satirina/run ozetine girmez. 5 periyot: firmware UART
@@ -1067,7 +1067,7 @@ def _olculen_alanlari_tazele() -> None:
 #: her 0→1 geçişinde basılan doygunluk bildirimi yüzen girişte 46 kez geldi). Yeniden bağlanınca (yeni kart / yakma) sıfırlanır.
 _akim_guvenilmez_bildirildi: set = set()
 
-#: TD5: ACS712-30A ölçüm aralığı (A) — `headless_core.ACS712_AZAMI_A` ile AYNI (eşlik: tests/test_TD5_akim_GUVENILMEZ_…).
+#: TD5: ACS712-30A ölçüm aralığı (A) — `headless_core.ACS712_AZAMI_A` ile AYNI (eşlik: backend/server/tests/test_TD5_akim_GUVENILMEZ_…).
 _ACS712_AZAMI_A = 30.0
 
 
@@ -1588,7 +1588,7 @@ def _on_mqtt_message_api(client, userdata, msg):
                     # DENETIM 2. TUR [1.2] (2026-08-20): `connected` ESKIDEN yalniz
                     # `payload["status"]` DIZESINDEN turetiliyordu — ama depodaki iki firmware'in
                     # publishStatus'u da `status` alani YAYINLAMAZ (S3 NetworkManager.cpp:604-672,
-                    # 8266 :210-226; parite kapisi tests/test_esp_status_sozlesmesi.py bunu
+                    # 8266 :210-226; parite kapisi firmware/tests/test_esp_status_sozlesmesi.py bunu
                     # kaynakta kilitler). Sonuc: her CANLI status mesaji connected=False yaziyordu;
                     # S3 hic `sensors` yayinlamadigi icin (UYUMSUZ-6) bobin 6-7 KALICI "baglanti
                     # yok" gorunuyor, panel kontrolleri kilitleniyor ve asagidaki
@@ -1717,7 +1717,7 @@ def _on_mqtt_message_api(client, userdata, msg):
                 # gorunmuyordu: bobin "sebepsiz durdu" sanilir, termal kilit surerken start redleri
                 # aciklamasiz kalirdi (D-1 selftest duzeltmesinin zincirin obur ucundaki ikizi).
                 # RETAINED filtresi yukarida (bayat termal olay reconnect'te alarm uretmez).
-                # Ad paritesi firmware kaynagiyla kilitli: tests/test_termal_olay_gorunurlugu.py
+                # Ad paritesi firmware kaynagiyla kilitli: firmware/tests/test_termal_olay_gorunurlugu.py
                 if event_type in ("thermal_stop", "thermal_lock", "thermal_unlock"):
                     _termal_msg = str(payload.get("message") or payload.get("detail") or "")[:160]
                     _ayr = f" ({_termal_msg})" if _termal_msg else ""
@@ -1873,7 +1873,7 @@ def _mqtt_client_id(role: str) -> str:
         #      baglanti REDDEDILIR ve ayna SESSIZCE hic calismaz.
         # Kisa rol adi ("esc") + pid%100000 + cagri sayaci: en kotu durumda
         # 9 + 5 + 1 + 5 = 20 <= 23. Sayac 'pub' ile paylasilir — amac benzersizlik,
-        # kaynak farki degil. Kilit: tests/test_mqtt_client_id.py [3.3] bolumu.
+        # kaynak farki degil. Kilit: backend/server/tests/test_mqtt_client_id.py [3.3] bolumu.
         return f"pemf_esc_{os.getpid() % 100000}_{next(_MQTT_PUB_SEQ) % 100000}"
     return f"pemf_{role}_{os.getpid()}"
 
@@ -2258,7 +2258,7 @@ def _handle_backend_event(event) -> None:
         # ⚠️ D2.39 (B-1.12 · Y31): "sensör kaydı HER ZAMAN açık" STM telemetrisini de kapsar. Kaydedicinin tek çağıranı MQTT (ESP)
         # işleyicisiydi ve o yol `PEMF_ESP_ENABLED` arkasında → varsayılan sahada bobin 1-7 telemetrisi diske HİÇ yazılmıyordu. Yük
         # olduğu gibi verilir (yalnız GELEN alanlar → ölçülmeyen sütun boş, Y6). Kaydedici ASLA canlı akışı bozmaz (kendisi yutar;
-        # burada da sarılı). Kapı: tests/test_stm_telemetrisi_SENSOR_KAYDINA_yazilir_D239.py
+        # burada da sarılı). Kapı: backend/server/tests/test_stm_telemetrisi_SENSOR_KAYDINA_yazilir_D239.py
         # F2-3.1: KUYRUĞA — bu satır STM okuyucu iş parçacığında koşar; dosya G/Ç'si okuyucuyu (ACİL DURDUR teyidi, NACK) bekletmez.
         try:
             _sensor_kaydedici.kaydet_arka_planda(_t_coil_id, "sensors", data)
@@ -2878,7 +2878,7 @@ def _esp_duration_seconds(duration_seconds: int) -> int:
     ⚠️ freq/duty/48°C safety-limit'leriyle ILGISI YOKTUR; onlar sahip karariyla kaldirildi ve GERI
     EKLENMEZ. Buradaki sinir yalniz SUREdir.
 
-    Kilit: `tests/test_esp_gozetimsiz_sure_kapagi.py` (karsit-kanit testleri dahil).
+    Kilit: `firmware/tests/test_esp_gozetimsiz_sure_kapagi.py` (karsit-kanit testleri dahil).
     """
     from pemf_backend.device.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA
 
@@ -3173,7 +3173,7 @@ def _wait_ack(command_id: str, timeout: float):
 #     onaysizlikta kaydi kapatmak, GERCEKTEN calisan bobinin dozunu kayittan silmek olurdu
 #     (yanlis yonde hata). Fiziksel-calismiyor-olabilir uyarisi [1.1]'in isidir.
 # ⚠️ Bu is GUVENLIK LIMITI isi DEGILDIR: backend'e freq/duty clamp'i EKLENMEZ (sahip karari,
-# pemf-production-readiness). Kilit: tests/test_nack_gorunurlugu.py
+# pemf-production-readiness). Kilit: backend/server/tests/test_nack_gorunurlugu.py
 _START_ACK_TIMEOUT = 2.0  # sn — E-stop bekcisiyle ayni sozlesme (testle kilitli)
 
 
@@ -3191,7 +3191,7 @@ def _start_ack_watch(coil_id: int, command_id: str, run_id=None) -> None:
     # ms icinde geliyor ve BASARI halinde yalniz debug-log'a dusuyordu; arayuz 'Aktif' rozetini 3 sn'lik
     # status telemetrisinden ogreniyordu. Uc sonuc da (onay / NACK / zaman asimi) tek `coil_ack` WS
     # olayi olarak yayinlanir -> panel "cihaz onayladi (NN ms)" / "REDDETTI" / "onay gelmedi" der.
-    # HTTP yaniti degismez (PUBACK'ta doner; bekci arka planda). Kapi: tests/test_esp_ack_basari_gorunurlugu.py
+    # HTTP yaniti degismez (PUBACK'ta doner; bekci arka planda). Kapi: firmware/tests/test_esp_ack_basari_gorunurlugu.py
     def _ack_yayinla(ok, neden: str) -> None:
         try:
             _ws_broadcast_sync(
@@ -5626,7 +5626,7 @@ def _kayit_suresi_dk(start_mono, started_epoch, bitis_mono=None):
 #: `busy_timeout` (5 sn) sonunda `database is locked` ile düşüyordu; kimse yeniden denemiyordu → operatörün durdurduğu seans `active`
 #: kalıyor, sonraki açılışta "Elektrik Kesintisi" mühürleniyordu [ÖLÇTÜM]. Kilit hatasında bu süre boyunca yeniden denenir.
 #: `_finalize_session_db` YALNIZ iş parçacıklarından çağrılır (olay döngüsü / ACİL DURDUR beklemez; STOP kapanıştan ÖNCE gider).
-#: Kapı: tests/test_seans_KAPANISI_uzun_kilitte_DUSMEZ_D5.py
+#: Kapı: backend/server/tests/test_seans_KAPANISI_uzun_kilitte_DUSMEZ_D5.py
 KAPANIS_KILIT_SURESI_SN = 20.0
 _KAPANIS_DENEME_ARASI_SN = 0.5
 
@@ -6384,7 +6384,7 @@ def _daily_maintenance_loop():
       KVKK VACUUM'lari (tedavi DB'si D1.58, hasta DB'si Y121).
     - ⚠️ Gunluk .db yedegini BU DONGU ALMAZ (D6.07 · B-4.22): tek yedekleyici `maintenance/headless_db_maintenance`
       (`_run_backup` → `create_backup`: online backup API; sifreli DB'de yedek de sifreli). Eskiden burada duz-metin
-      dosya kopyasi aliniyordu — govdedeki "3) GUNLUK YEDEK" notu. Kapi: tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py
+      dosya kopyasi aliniyordu — govdedeki "3) GUNLUK YEDEK" notu. Kapi: backend/server/tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py
     Hata olursa loglanir, cokmez. Ilk calisma acilistan ~60sn sonra (acilisi yavaslatmamak icin)."""
     import time as _t
 
@@ -6401,10 +6401,10 @@ def _daily_maintenance_loop():
                     # Burası hiçbir yerde belgelenmemiş `PEMF_SENSOR_RETAIN_DAYS`i (vars. 90) okuyor ve `max(1, …)` ile siliyordu →
                     # dağıtım dosyasında `PEMF_RETAIN_SENSOR_DAYS=0` ("silme") yazan klinikte telemetri yine 90 günde gidiyor, eski
                     # ada 0 yazılırsa 1 GÜNDEN eski tüm telemetri siliniyordu (ölçüldü). Tek silici headless bakım; eski ad orada
-                    # yalnız yeni ad yokken takma ad + uyarı. Kapı: tests/test_bakim_TEK_silici_sensor_sozlesmesi_D244.py
+                    # yalnız yeni ad yokken takma ad + uyarı. Kapı: backend/server/tests/test_bakim_TEK_silici_sensor_sozlesmesi_D244.py
                     # ⚠️ B2-1.6: seans olayları (ACİL DURDUR kanıtı dahil) headless bakımla AYNI ayara uyar —
                     # `PEMF_RETAIN_EVENT_DAYS` (vars. 365, 0 = SİLME). Sabit 365 operatörün "silme"sini her gün eziyordu
-                    # (dozdaki 2026-08-17 çelişkisinin aynısı). Kapı: tests/test_seans_olaylari_SAKLAMA_ayarina_uyar_B2_1_6.py
+                    # (dozdaki 2026-08-17 çelişkisinin aynısı). Kapı: backend/server/tests/test_seans_olaylari_SAKLAMA_ayarina_uyar_B2_1_6.py
                     # S-F2-1.5: headless bakımla AYNI okuyucu (geçersiz / boş değer → adım KAPALI + WARNING; eskiden 365'e düşüyordu).
                     from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance as _HDM
 
@@ -6426,7 +6426,7 @@ def _daily_maintenance_loop():
                     # ⚠️ D2.54 · A-06: anonimleştirme OPERATÖR ONAYINA bağlı (sessiz ve geri dönüşsüz işlem yok; A-09 onay eşiğe bağlı),
                     # tedavi-DB adımı düşerse sonraki turda yeniden denenir (B-3.34), AI kayıtları da anonimleşir (Y125), hekim atfı
                     # kalır (A-27). Eskiden burada onaysız `anonymize_inactive_patients(1825)` koşuyordu.
-                    # Kapı: tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py
+                    # Kapı: backend/server/tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py
                     try:
                         _pdb = get_patient_database()
                         if _pdb is not None:
@@ -6475,7 +6475,7 @@ def _daily_maintenance_loop():
                                 # iş parçacığında süreç ömrü boyunca KALIR → eski işlem kipi `finally`de GERİ YÜKLENİR. Eskiden autocommit
                                 # kalıyordu: sonraki turların KVKK anonimleştirmesi (`anonymize_patients_by_uuid`) tek işlem sanılan üç
                                 # UPDATE'i ayrı ayrı commit ediyor, ikincisi düşünce hasta kopyası [ANONIM] / seans geçmişinde ad kalıyordu
-                                # (yarım anonimleştirme — ölçüldü). Kapı: tests/test_haftalik_VACUUM_havuz_baglantisini_KIRLETMEZ_D223.py
+                                # (yarım anonimleştirme — ölçüldü). Kapı: backend/server/tests/test_haftalik_VACUUM_havuz_baglantisini_KIRLETMEZ_D223.py
                                 _onceki_kip = conn.isolation_level
                                 try:
                                     conn.isolation_level = None
@@ -6499,7 +6499,7 @@ def _daily_maintenance_loop():
 
             # 4) Y121 (S-C.3 · D2.57): HASTA DB'sinin ertelenmiş KVKK VACUUM'u (toplu silmede düşmüştü) — ilk tur (açılıştan ~60 sn
             # sonra) ve her gün, YALNIZ seans yokken (VACUUM tüm DB'yi kilitler). Tedavi DB'sinden bağımsız.
-            # Kapı: tests/test_hasta_DB_VACUUM_bekliyor_KALICI_Y121.py
+            # Kapı: backend/server/tests/test_hasta_DB_VACUUM_bekliyor_KALICI_Y121.py
             try:
                 with _session_lock:
                     _seans_var = bool(_active_session.get("is_active"))
@@ -6864,7 +6864,7 @@ def _ai_hasta_kimliklerini_tasi_bir_kez(db) -> dict:
         # ⚠️ D2.22 (B-3.85): "bir kez" KALICI — yalnız süreç bayrağı her açılışta sıfırlanıyordu: ilk koşuda aynı adlı iki hayvan
         # yüzünden BİLEREK kimliksiz bırakılan eski analiz, sonradan biri silinip ad tekilleşince bir sonraki açılışta kalan
         # hayvanın kimliğine BAĞLANIYORDU (ölçüldü). İşaret aynı DB'de: yedekten dönen DB kendi işaretini taşır. Taşıma DÜŞERSE
-        # işaret konmaz (sonraki açılışta yeniden denenir). Kapı: tests/test_ai_kimlik_tasimasi_KALICI_tek_seferlik_D222.py.
+        # işaret konmaz (sonraki açılışta yeniden denenir). Kapı: backend/server/tests/test_ai_kimlik_tasimasi_KALICI_tek_seferlik_D222.py.
         if getattr(db, "_get_system_setting", None) and db._get_system_setting(_AI_KIMLIK_TASIMA_ISARETI) == "1":
             _ai_kimlik_tasindi = True
             return {}
@@ -6970,7 +6970,7 @@ async def log_ai_result(payload: AiLogPayload, request: Request):
     (disk korkuluğu dahil) yutup `None` döndürüyor, uç `200 {"status": "success", "id": None}` veriyordu → arayüz sessiz,
     hekim analizin geçmişe yazıldığını sanıyordu (değerlendirme ve PDF üretilemez). İstemci (`apiPost`) `!ok` yanıtta
     gerekçeyi bildirim olarak gösterir; eski LAN istemcileri de (A-01) aynı genel yoldan görür.
-    Kapı: tests/test_ai_log_YAZILAMAZSA_basari_DONMEZ_D256.py (+ arayüz aiKaydiYazilamadi.D256)."""
+    Kapı: backend/server/tests/test_ai_log_YAZILAMAZSA_basari_DONMEZ_D256.py (+ arayüz aiKaydiYazilamadi.D256)."""
     _yazilamadi = ceviri.t("ai.hata.gecmiseYazilamadi")
     try:
         db = _get_treatment_db()
@@ -7043,7 +7043,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
         raise HTTPException(status_code=503, detail=ceviri.t("ai.hata.kayitDbKullanilamiyor"))
     # ⚠️ D2.41 (B-2.3): "bu teşhisi kim onayladı" kaydı İSTEMCİ BEYANINDAN değil sunucu kuralından (jeton; kanıtsız
     # kayıtlı-hekim beyanı → sahipsiz; operatörsüz klinikte beyan — Kural 2). Eskiden LAN'dan jetonsuz başka bir hekimin adı
-    # yazılabiliyordu. Kapı: tests/test_kayit_atfi_COZUMLENMIS_operator_D241.py.
+    # yazılabiliyordu. Kapı: backend/server/tests/test_kayit_atfi_COZUMLENMIS_operator_D241.py.
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security import operator_tokens
     from pemf_backend.security.auth import (
@@ -7059,7 +7059,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
     # tutulur — eskiden önceki red/düzeltme iz bırakmadan siliniyordu. Kimlik KAYNAĞI işaretlenir: "jeton" (doğrulanmış),
     # "beyan" (jetonsuz kabul — Kural 2, DOĞRULANMAMIŞ), "yok" (kimlik çözülemedi; kanıtsız kayıtlı-hekim beyanını
     # `kimlikli_yaz` `kanitsiz_beyan` olarak saklar). İÇERİK YAZILMAZ: gerekçe METNİ ize girmez, yalnız varlığı.
-    # Kapı: tests/test_ai_degerlendirme_IZI_D219.py.
+    # Kapı: backend/server/tests/test_ai_degerlendirme_IZI_D219.py.
     _iz_detay = {
         "analysis_id": int(payload.analysis_id),
         "status": payload.status,
@@ -7069,7 +7069,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
     # ⚠️ Y88 (İG-6.26 · D2.42): cihazda kayıtlı operatör varken kimliği ÇÖZÜLEMEYEN değerlendirme YAZILMAZ — 428. Eskiden
     # jetonsuz `reviewed_by: ""` 200 alıyor, kayıt imzasız "Hekim onayladı" oluyordu (D2.41'in sahipsiz yazması bu kolu
     # kapatmıyordu — ölçüldü). Deneme izde `reddedildi` olarak kalır (sinyal kaybolmasın). Kayıtlı operatörü OLMAYAN
-    # klinik (Kural 2) ve A-01 (LAN erişim sınıfı) etkilenmez. Kapı: tests/test_degerlendirme_KIMLIKSIZ_428_Y88.py.
+    # klinik (Kural 2) ve A-01 (LAN erişim sınıfı) etkilenmez. Kapı: backend/server/tests/test_degerlendirme_KIMLIKSIZ_428_Y88.py.
     if not _inceleyen and kayitli_operator_var():
         _iz.kimlikli_yaz(
             request,
@@ -7088,7 +7088,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
     if not ok:
         raise HTTPException(status_code=404, detail=ceviri.t("ai.hata.analizYok"))
     # ⚠️ B2-2.4: iz, KAYDA yazılan kimliği taşır — kimlik İSTEKTEN yeniden çözülmez (değerlendirme yazılırken başka sekmenin
-    # "Kilitle"si jetonu düşürürse kayıt Ayşe'yi, iz sahipsizi gösteriyordu). Kapı: tests/test_degerlendirme_IZI_KAYITLA_AYNI_kimlik_kilit_yarisi_B224.py
+    # "Kilitle"si jetonu düşürürse kayıt Ayşe'yi, iz sahipsizi gösteriyordu). Kapı: backend/server/tests/test_degerlendirme_IZI_KAYITLA_AYNI_kimlik_kilit_yarisi_B224.py
     _iz.yaz(
         request,
         "ai.review",
@@ -7118,7 +7118,7 @@ async def get_ai_log(
 
     ⚠️ OPERATÖR SÜZGECİ YOKTUR (bilinçli): kapsam kararı istemcide, `patientScope` tek
     kaynağıyla verilir. Çağıran ekranların hepsi `kapsamda()` ile süzmek ZORUNDADIR —
-    kapı: tests/test_kapsam_sahipligi.py.
+    kapı: frontend/ui/tests/test_kapsam_sahipligi.py.
     ⚠️ PROFİL SÜZGECİ BURADA (SG.G2, 2026-10-14): istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin kayıtları (sayfalama
     süzülmüş kümeyle tutarlı); bildirmeyen eski istemci (yayınlanmış APK) bugünkü gibi süzgeçsiz.
     """
@@ -7141,7 +7141,7 @@ async def get_ai_log(
         )
         # ⚠️ Y126 (S-A2.3): bu liste LAN'dan JETONSUZ (A-02) — önceki değerlendirmelerin METİNLERİ (red gerekçesi, düzeltilmiş
         # teşhis; hasta adı / klinik bulgu taşıyabilir) listede TAŞINMAZ, yalnız SAYISI; metinler kayıt ayrıntısında
-        # (`GET /api/ai/log/{id}` — Y122). Listelenen kayıtlar DEĞİŞMEZ. Kapı: tests/test_ai_gecmisi_DEGERLENDIRME_GECMISI_ayrintida_Y122_Y126.py
+        # (`GET /api/ai/log/{id}` — Y122). Listelenen kayıtlar DEĞİŞMEZ. Kapı: backend/server/tests/test_ai_gecmisi_DEGERLENDIRME_GECMISI_ayrintida_Y122_Y126.py
         for k in data:
             k["review_history_count"] = len(k.pop("review_history", None) or [])
         return {"status": "success", "data": data}
@@ -7229,7 +7229,7 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0):
     500, keyset ile tamamı) — tek kaydın PDF'ini ondan sıkı tutmak koruma sağlamıyordu. Tünel / uzak istek kuralı DEĞİŞMEZ: uzaktan
     gelen istek kimlik ara katmanında jeton ister (uç auth-muaf DEĞİL). Eskiden (2026-09-12) `_enforce_privileged` LAN'ı da
     reddediyordu. Risk kaydı (A-01): klinik Wi-Fi'ına giren cihaz AI geçmişini okuyabilir. Toplu silme (`/api/ai/log/delete_all`)
-    AYRICALIKLI kalır. Kapı: tests/test_D3_04_ai_gecmisi_liste_ve_PDF_AYNI_erisim_sinifi_A02.py
+    AYRICALIKLI kalır. Kapı: backend/server/tests/test_D3_04_ai_gecmisi_liste_ve_PDF_AYNI_erisim_sinifi_A02.py
 
     ⚠️ `kaydet=1`: masaüstü uygulaması WebView2'de dosya indiremiyor → backend AYNI
     makinede olduğunda dosyayı O yazar ve yolunu döndürür (seans raporlarıyla AYNI desen,
@@ -7317,10 +7317,10 @@ async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
     # ⚠️ D2.20 (B-3.38 · A-10 · Y83): kapsam OTURUM KİMLİĞİNDEN (jeton; kayıtlı operatör yoksa — Kural 2 — beyan), gövdedeki
     # beyandan DEĞİL. Eskiden beyan edilen e-posta kapsamdı ve sahipsiz kayıtlar da "kendi" sayılıyordu → başka hekimin
     # beyanıyla onun kaydı, her kimlikle sahipsiz kayıtlar silinebiliyordu. Tekil "Kaydı sil" sahipsizi SİLMEZ (404);
-    # sahipsizler yalnız "Tüm Klinik" toplu silmesinden gider. Kapı: tests/test_ai_gecmisi_SILME_KAPSAMI_jetondan_D220.py.
+    # sahipsizler yalnız "Tüm Klinik" toplu silmesinden gider. Kapı: backend/server/tests/test_ai_gecmisi_SILME_KAPSAMI_jetondan_D220.py.
     # ⚠️ B2-1.2 (A-10): kayıtlı operatörlü cihazda beyan HİÇ kullanılmaz — `cozumlenmis_operator` KAYITSIZ bir beyanı
     # (paylaşılan giriş e-postası, cihazdan çıkarılmış hekim, uydurma adres) kabul eder; jetonsuz istek o e-postanın
-    # kayıtlarını siliyordu (ölçüldü). Kapı: tests/test_ai_gecmisi_KAYITSIZ_beyan_SILEMEZ_B2_1_2.py
+    # kayıtlarını siliyordu (ölçüldü). Kapı: backend/server/tests/test_ai_gecmisi_KAYITSIZ_beyan_SILEMEZ_B2_1_2.py
     _kayitli = kayitli_operator_var()
     _ham_beyan = (payload.operator_email or "").strip()
     _beyan = "" if _kayitli else _ham_beyan
@@ -7382,7 +7382,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     beyan = (payload.operator_email or "").strip()
     tum_klinik = bool(payload.all_operators) and not beyan
     # ⚠️ B2-1.2 (A-10): kayıtlı operatörlü cihazda beyan HİÇ kullanılmaz (kayıtsız beyan kapsam olurdu — ölçüldü).
-    # Kapı: tests/test_ai_gecmisi_KAYITSIZ_beyan_SILEMEZ_B2_1_2.py
+    # Kapı: backend/server/tests/test_ai_gecmisi_KAYITSIZ_beyan_SILEMEZ_B2_1_2.py
     _kayitli = kayitli_operator_var()
     _beyan = "" if _kayitli else beyan
     kimlik = cozumlenmis_operator(request, _beyan)
@@ -7402,7 +7402,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     # aynı) ve kimlikli hekimle. Cihaz DIŞINDAN (LAN cihaz token'ı, tünel) "Tüm Klinik" = kimliğin kayıtları + SAHİPSİZ
     # (Y104 tanımı); başka kayıtlı hekimin AI kayıtları KALIR (eskiden jetonlu herhangi bir hekim herkesinkini siliyordu —
     # ölçüldü). Operatörsüz klinikte (Kural 2) kayıtlı kimse yok → kapsam fiilen tamamı. Kapı:
-    # tests/test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112.py
+    # backend/server/tests/test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112.py
     from pemf_backend.security.auth import cihazin_kendisinden_mi
 
     _kapsam = "kendi"
@@ -7413,13 +7413,13 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
             # ⚠️ LE1 S-LE.1 (istem 68 · sahip 28-11, Y329 (3) ile hizalama): cihaz DIŞINDAN "Tüm Klinik" YALNIZ hekimin KENDİ
             # kayıtlarını siler — SAHİPSİZ kayıtlar da (başkalarınınki gibi) yalnız cihazın kendi ekranından gider (hasta / seans toplu
             # silmesiyle — c3 — aynı kural). Eskiden (Y112) kendi + sahipsiz siliniyordu.
-            # Kapı: tests/test_LE1_SLE1_AI_tum_klinik_cihaz_disi_YALNIZ_kendi.py
+            # Kapı: backend/server/tests/test_LE1_SLE1_AI_tum_klinik_cihaz_disi_YALNIZ_kendi.py
             op, _sahipsiz_dahil, _kapsam = kimlik, False, "kendi"
     elif op and not _kayitli:
         # ⚠️ Y105 (S-B.2): kayıtlı operatörü OLMAYAN (tek kullanıcılı) cihazda "kendi geçmişimi sil" SAHİPSİZ (boş/NULL) eski
         # kayıtları da siler — orada sahipsiz kayıt o kullanıcınındır (ev sahibi "Tüm Klinik"e çıkamadığı için başka yolu yoktu).
         # Başka bir e-postayla yazılmış kayıt "kendi" DEĞİLDİR (`kayitli_epostalar=None` → yalnız boş/NULL). Kayıtlı operatörlü
-        # klinikte A-10 aynen. Kapı: tests/test_ai_gecmisi_KENDI_silme_OPERATORSUZ_cihazda_sahipsizi_de_siler_Y105.py
+        # klinikte A-10 aynen. Kapı: backend/server/tests/test_ai_gecmisi_KENDI_silme_OPERATORSUZ_cihazda_sahipsizi_de_siler_Y105.py
         _sahipsiz_dahil, _kapsam = True, "kendi_ve_sahipsiz"
     # ⚠️ FAIL-CLOSED (2026-08-09): kimlik yok VE klinik-geneli silme AÇIKÇA istenmediyse reddet.
     # Aksi hâlde istemcideki bir kimlik kaybı (operatör seçilmemiş, oturum düşmüş, alan boş
@@ -7489,7 +7489,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
 #: hedefi BOŞ görüp aynı paketi ekleme kipinde yazıyordu → tüm tıbbi kayıtlar İKİYE katlanıyordu (sahada 4000 seans ölçüldü).
 #: İkinci istek BEKLEMEZ (SQLCipher'da dakikalık işi ikilerdi), hemen 409 alır; geri yükleme sürerken dışa aktarma da 409 (yarım
 #: içe aktarılmış durum yedek diye verilmesin). Kilit, istek iptal edilse de iş BİTİNCE bırakılır (görev bitiş geri çağrısı).
-#: Kapı: tests/test_ice_aktarma_TEK_kritik_bolge_ikinci_istek_409_D2E02.py
+#: Kapı: backend/server/tests/test_ice_aktarma_TEK_kritik_bolge_ikinci_istek_409_D2E02.py
 _VERI_TASIMA_KILIDI = threading.Lock()
 
 
@@ -7497,7 +7497,7 @@ def geri_yukleme_suruyor() -> str:
     return ceviri.t("yedek.hata.geriYuklemeSuruyor")
 
 
-#: ⚠️ D2-4.2: aynı anda TEK dışa aktarma (bkz. `export_clinic_data`). Kapı: tests/test_disa_aktarma_TEK_SEFERDE_bir_D2_4_2.py
+#: ⚠️ D2-4.2: aynı anda TEK dışa aktarma (bkz. `export_clinic_data`). Kapı: backend/server/tests/test_disa_aktarma_TEK_SEFERDE_bir_D2_4_2.py
 _DISA_AKTARMA_KILIDI = threading.Lock()
 
 
@@ -7505,7 +7505,7 @@ def yedek_alma_suruyor() -> str:
     return ceviri.t("yedek.hata.yedekAlmaSuruyor")
 
 
-#: ⚠️ D2-4.1: geri yükleme ↔ süren seans (iki yön). Kapı: tests/test_geri_yukleme_SUREN_SEANSI_SILMEZ_D2_4_1.py
+#: ⚠️ D2-4.1: geri yükleme ↔ süren seans (iki yön). Kapı: backend/server/tests/test_geri_yukleme_SUREN_SEANSI_SILMEZ_D2_4_1.py
 def geri_yukleme_surerken_seans() -> str:
     return ceviri.t("yedek.hata.geriYuklemeSurerkenSeans")
 
@@ -7536,7 +7536,7 @@ def _yedegi_masaustune_yaz(blob: bytes, ad: str) -> dict:
     # ⚠️ D2-2.7 (2-D incelemesi) [KARAR — önerilen]: masaüstü bulunamayınca (`masaustu_dizini` → çalışma dizini: servis hesabı / yönlendirilmiş
     # masaüstü) tüm-klinik yedeği backend'in ÇALIŞMA DİZİNİNE (launcher: `runtime\PEMF_Backend` — güncellemede silinir; NSSM: kurulum dizini)
     # yazılıyor ve "doğrulandı" deniyordu. Ortak Masaüstü (`%PUBLIC%\Desktop`) kullanılır; o da yoksa YAZILMAZ (çağıran 500 "OLUŞTURULMADI").
-    # Kapı: tests/test_yedek_kaydet_CALISMA_DIZININE_dusmez_D2_2_7.py
+    # Kapı: backend/server/tests/test_yedek_kaydet_CALISMA_DIZININE_dusmez_D2_2_7.py
     if Path(dizin).resolve() == Path.cwd().resolve():
         ortak = Path(os.environ.get("PUBLIC") or r"C:\Users\Public") / "Desktop"
         if not ortak.is_dir():
@@ -7587,7 +7587,7 @@ async def export_clinic_data(payload: DataExportPayload, request: Request):
     CPU yoğun (tüm tablolar + JSON + gzip + şifreleme + doğrulama için çözme); eşzamanlılık sınırsızken 25 istek (A-01: LAN'dan da)
     GIL'i doyuruyor, ACİL DURDUR'un KENDİ iş parçacığı aç kalıyordu: 2000 seanslık şifreli klinikte ACİL DURDUR yanıtı 12,0 sn, ilk
     donanım STOP paketi 2,9 sn (tek dışa aktarmada 0,47 / 0,45 sn — ölçüldü). Kilit iş BİTİNCE bırakılır (istemci koparsa da).
-    Kapı: tests/test_disa_aktarma_TEK_SEFERDE_bir_D2_4_2.py"""
+    Kapı: backend/server/tests/test_disa_aktarma_TEK_SEFERDE_bir_D2_4_2.py"""
     _enforce_privileged(request)
     if _VERI_TASIMA_KILIDI.locked():  # D2.E02: yarım içe aktarılmış durum yedek diye verilmez
         raise HTTPException(status_code=409, detail=geri_yukleme_suruyor())
@@ -7616,7 +7616,7 @@ async def _disa_aktar(payload: DataExportPayload, request: Request):
     # ⚠️ D2-2.5 (2-D incelemesi · S-D.1/Y103 ile tutarlılık) [KARAR — önerilen]: kayıtlı operatörlü klinikte kliniğin TAMAMINI çağıranın
     # seçtiği parolayla veren paket KİMLİK ister (jetonsuz 428). A-01 cihaz token'ı tek başına yetmez — LAN'daki herkese
     # `/api/auth/token`dan verilir. Operatörsüz klinik (Kural 2) ve kimlikli hekim (rol modeli yok, A-28) DEĞİŞMEZ.
-    # Kapı: tests/test_data_export_KAYITLI_klinikte_KIMLIK_ister_D2_2_5.py
+    # Kapı: backend/server/tests/test_data_export_KAYITLI_klinikte_KIMLIK_ister_D2_2_5.py
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):
@@ -7649,7 +7649,7 @@ async def _disa_aktar(payload: DataExportPayload, request: Request):
         #   pdb.get_all_patients → ayrı hasta veritabanı (arayüzün hasta listesi).
         # Eskiden yalnız ikincisi taşınıyor ve `rows`daki `patients` anahtarını EZİYORDU.
         # ⚠️ D2.66 (B-3.110): hasta okuması KATI — okunamayan hasta DB'si "hasta yok" sayılırsa yedek hasta listesiz "başarılı"
-        # çıkıyordu (yeni cihaza yüklenince 0 hasta — veri kaybı zinciri). Kapı: tests/test_hasta_DB_okunamazken_SESSIZ_DEGIL_D266.py
+        # çıkıyordu (yeni cihaza yüklenince 0 hasta — veri kaybı zinciri). Kapı: backend/server/tests/test_hasta_DB_okunamazken_SESSIZ_DEGIL_D266.py
         try:
             _hastalar_disa = await asyncio.to_thread(pdb.disa_aktarim_hastalari)  # D2.53: katı + çözülemeyen alan özgün
         except Exception:
@@ -7838,7 +7838,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
 
     # ⚠️ O-A2.3 (2-B incelemesi): kimlik İŞLEMDEN ÖNCE bir kez çözülür (istek kapsamında saklanır — C2-3.3). Boş cihaza ilk içe
     # aktarma eskiden kimliği hiç çözmeden işleme giriyor, başarı izi sonda İLK KEZ çözüyordu → işlem sürerken "Kilitle" izi SAHİPSİZ
-    # bırakıyordu (ölçüldü). Döngü dışında (kimlik DB okuması). Kapı: tests/test_ice_aktarma_IZI_islem_SURERKEN_kilitte_YETKILENDIREN_OA23.py
+    # bırakıyordu (ölçüldü). Döngü dışında (kimlik DB okuması). Kapı: backend/server/tests/test_ice_aktarma_IZI_islem_SURERKEN_kilitte_YETKILENDIREN_OA23.py
     await asyncio.to_thread(_kimlik_coz, request)
     thdb = _get_treatment_db()
     pdb = get_patient_database()
@@ -7855,7 +7855,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
     # ⚠️ D2-1.9 (2-D incelemesi · Y111): cihaz DIŞI istekte hedef doluluğu ÖNCE ucuz sorguyla; doluysa hedefin tüm satırları okunmadan
     # 403. Eskiden reddedilecek LAN isteği kilidi tam okuma (`export_rows`) boyunca tutuyor, cihazın KENDİ yedeği o sırada "Geri yükleme
     # bu cihazda sürüyor" 409'u alıyordu (ölçüldü). Okuma düşerse aşağıdaki tam yol karar verir (hata metinleri orada).
-    # Kapı: tests/test_cihaz_disi_REDDEDILECEK_istek_kilidi_TUTMAZ_D2_1_9.py
+    # Kapı: backend/server/tests/test_cihaz_disi_REDDEDILECEK_istek_kilidi_TUTMAZ_D2_1_9.py
     from pemf_backend.security.auth import cihazin_kendisinden_mi as _cihazdan_mi
 
     if not _cihazdan_mi(request):
@@ -7893,7 +7893,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
         # ⚠️ Y111 (sahip · S-B2.3): DOLU cihazda geri yükleme (REPLACE_ALL) tüm tedavi kayıtlarını siler → yalnız CİHAZIN KENDİSİNDEN
         # (loopback; tünel / ters-proxy sayılmaz — A-03 deseni) ve kayıtlı operatörlü klinikte KİMLİKLİ hekimle. Eskiden LAN'daki
         # herhangi bir eşleşmiş istemci (cihaz token'ı) kliniğin tüm tedavi geçmişini değiştirebiliyordu (2-B incelemesi B2-1.7).
-        # Boş cihaza ilk içe aktarma bugünkü gibi. Kapı: tests/test_geri_yukleme_BUTUNLUKLU_D252_Y12_Y111.py
+        # Boş cihaza ilk içe aktarma bugünkü gibi. Kapı: backend/server/tests/test_geri_yukleme_BUTUNLUKLU_D252_Y12_Y111.py
         from pemf_backend.security.auth import (
             cihazin_kendisinden_mi,
             cozumlenmis_operator,
@@ -7936,7 +7936,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
     # tedavi tablolarını siliyor: süren seansın satırı ve bobin koşusu gidiyor, tedavi donanımda sürüyor; durdurma / ACİL DURDUR sonrası
     # uygulanan dozun ve ACİL DURDUR olayının KAYDI KALMIYORDU (ölçüldü). Silme uçlarıyla aynı ilke: 409, hiçbir şey değişmez.
     # ⚠️ Ö.4-Y8: `_session_lock` ALINMAZ (`dict.get` atomik). Kilit tutulurken yeni seans başlatılamaz (`GERI_YUKLEME_SURERKEN_SEANS`),
-    # denetim silmeden hemen önce. Kapı: tests/test_geri_yukleme_SUREN_SEANSI_SILMEZ_D2_4_1.py
+    # denetim silmeden hemen önce. Kapı: backend/server/tests/test_geri_yukleme_SUREN_SEANSI_SILMEZ_D2_4_1.py
     if _active_session.get("is_active"):
         _iz.kimlikli_yaz(
             request,
@@ -7950,7 +7950,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
 
     # ⚠️ D2-3.3 (2-D incelemesi): sayfalı okuyucular (D2.16 "Tümünü" CSV'si) geri yüklemenin ARAYA girdiğini görsün — nesil sayacı
     # (tek = sürüyor, çift = bitti; düşse de çifte döner). Eskiden sayfalar arasında commit edilen REPLACE_ALL CSV'yi eski geçmişin
-    # ilk sayfasıyla (5000 / 10 001) 200 döndürüyordu. Kapı: tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
+    # ilk sayfasıyla (5000 / 10 001) 200 döndürüyordu. Kapı: backend/server/tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
     thdb._geri_yukleme_nesli = getattr(thdb, "_geri_yukleme_nesli", 0) + 1
     try:
         try:
@@ -8001,7 +8001,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
             # `add_patient` gelen id'yi yok sayıp yeni uuid4 üretiyordu ve `patients.db` ↔ tedavi-DB
             # (`patients.patient_uuid`) bağı HER içe aktarımda kopuyordu → 5 yıl inaktif hastada
             # tedavi geçmişindeki ad kopyası `[REDACTED]` olmuyordu (sessiz KVKK boşluğu).
-            # Bkz. `patient_database.add_patient` docstring'i + tests/test_ice_aktarma_hasta_uuid_zinciri.py
+            # Bkz. `patient_database.add_patient` docstring'i + backend/server/tests/test_ice_aktarma_hasta_uuid_zinciri.py
             if _hid and await asyncio.to_thread(pdb.get_patient, _hid):
                 # Aynı paketin ikinci kez alınması: `id` korunduğu için satır ZATEN burada.
                 # Sessiz çoğaltma YOK — bu İSTENEN sonuç, hata değil.
@@ -8028,7 +8028,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
     # kalır — aksi hâlde yanlış yedeği geri yükleyen bir işlem geriye dönük görünmez olurdu.
     # ⚠️ D2.43 (B-2.10): operatörlü (`kimlikli_yaz`; eskiden `yaz` — operatör hep '').
     # ⚠️ D2-1.6 (2-D incelemesi): hasta ayağı tedavi commit'inden SONRA düşerse iz "ok" diyordu ve başarısız sayıyı taşımıyordu —
-    # yarım geri yükleme kalıcı izde başarılı görünüyordu (ölçüldü). Kapı: tests/test_geri_yukleme_hasta_ayagi_DUSERSE_denetim_izi_GERCEGI_soyler_D2_1_6.py
+    # yarım geri yükleme kalıcı izde başarılı görünüyordu (ölçüldü). Kapı: backend/server/tests/test_geri_yukleme_hasta_ayagi_DUSERSE_denetim_izi_GERCEGI_soyler_D2_1_6.py
     _iz.kimlikli_yaz(
         request,
         "data.import",

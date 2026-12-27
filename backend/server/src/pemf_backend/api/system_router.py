@@ -91,7 +91,7 @@ async def system_info(request: Request):
         "deviceId": (device_id if _local else None),  # Audit P2: tenant-anahtarı uzak sızıntısı kapatıldı
         # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
-        # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         "tunnelUrl": ((tunnel_url or None) if _local else None),
         "stmConnected": _api.state.core.stm_is_connected if _api.state.core else False,
@@ -387,7 +387,7 @@ async def health_check(request: Request):
     # Sağlığın kendisini DÜŞÜRMEZ: backend ayakta ve acil durdurma yolu çalışıyor.
     # ⚠️ A-8 / A-9 (2-E incelemesi · S-E2I.10 · Ö.4-Y8): ikisi de OLAY DÖNGÜSÜNDE DEĞİL — tek-uçuşlu daemon, süre sınırlı
     # (`_saglik_db_durumu_dongu_disi`). Eskiden asılı veri kökünde (ilk çağrıda mkdir + sqlite3.connect + şema) 13 yoklama sırayla
-    # döngüyü tutuyor, ACİL DURDUR 39 sn bekliyordu (ölçüldü). Kapı: tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
+    # döngüyü tutuyor, ACİL DURDUR 39 sn bekliyordu (ölçüldü). Kapı: backend/server/tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
     at_rest_encrypted, db_ready, _hazir_sebep = await _saglik_db_durumu_dongu_disi(_api)
     # D1.37 (B-3.8): DB'siz (kısıtlı) açılışta NEDEN — ör. "Hasta veritabanı göç bekliyor …".
     # Yalnız açılış kaydından (yol/istisna ayrıntısı yok: bu uç auth-muaf ve tünelden erişilebilir).
@@ -490,7 +490,7 @@ async def health_check(request: Request):
         "deviceId": (device_id if _local else None),
         # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
-        # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         # SHP-18 (b): `localIp` KALIR — telefon tünelden bağlıyken aynı Wi-Fi'de LAN'a geçmek için okur (`discovery.preferLanIfReachable`).
         # `deviceId` KALIR (K2: keşif / yanlış-cihaz koruması / anahtar halkası). `tunnelUrl` artık YALNIZ cihazın kendi ekranına:
@@ -704,7 +704,7 @@ def _firmware_guncelleme_durumu() -> dict | None:
 def _sensor_kaydi_durumu() -> dict | None:
     """2-F incelemesi §10 #7 (D5): sensör telemetri kaydının sağlığı (`sensor_kaydedici.durum()`; YOL YOK). Kaydedici henüz kurulmadıysa
     YARATILMAZ (kurucu veri kökünü `mkdir` eder — sağlık ucunda disk G/Ç'si yok, A-8/A-9). Okunamazsa None (sağlık ucu düşmez).
-    Kapı: tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
+    Kapı: backend/server/tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
     try:
         from pemf_backend.device import sensor_kaydedici as _sk
 
@@ -1067,7 +1067,7 @@ async def recovery_status(request: Request):
 
     enforce_privileged(request)
     # ⚠️ A-8 (2-E incelemesi · Ö.4-Y8): tedavi DB'si okuması ve kod dosyası izi (G/Ç) olay döngüsü DIŞINDA — eskiden asılı veri kökünde
-    # döngüyü tutuyordu. Ayrıcalıklı, seyrek yoklanan uç → `to_thread` yeterli. Kapı: tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
+    # döngüyü tutuyordu. Ayrıcalıklı, seyrek yoklanan uç → `to_thread` yeterli. Kapı: backend/server/tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
     at_rest, kod_var, onay, yol = await asyncio.to_thread(_kurtarma_durumu)
     return {
         "atRestEncrypted": at_rest,
@@ -1357,7 +1357,7 @@ async def destek_paketi(request: Request):
     enforce_privileged(request)
     # F2-2.4 (O-A2.3 kalıbı): kimlik İŞLEMDEN ÖNCE bir kez çözülür (istek kapsamında saklanır — C2-3.3); eskiden başarı izi sonda ilk kez
     # çözüyordu → paket üretilirken "Kilitle" izi SAHİPSİZ bırakıyordu (ölçüldü).
-    # Kapı: tests/test_destek_paketi_IZI_kilit_yarisinda_YETKILENDIREN_F2_2_4.py
+    # Kapı: backend/server/tests/test_destek_paketi_IZI_kilit_yarisinda_YETKILENDIREN_F2_2_4.py
     from pemf_backend.security.auth import cozumlenmis_operator
 
     await _a.to_thread(cozumlenmis_operator, request)

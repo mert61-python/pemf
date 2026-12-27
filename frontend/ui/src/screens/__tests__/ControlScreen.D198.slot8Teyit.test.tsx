@@ -11,7 +11,7 @@
  * ESP kapalıyken STM'e göre · ESP AÇIKKEN başarısız STOP alarmı KALIR (karşıt kol).
  *
  * `/coil/*` yanıtları ELLE YAZILMADI: `__fixtures__/espSlot8Durdurma.json` GERÇEK uçlardan (TestClient) üretilir;
- * bayatlarsa `tests/test_D198_esp_kapali_slot8_STOP_yaniti_DEVRE_DISI.py` KIRMIZI olur.
+ * bayatlarsa `backend/server/tests/test_D198_esp_kapali_slot8_STOP_yaniti_DEVRE_DISI.py` KIRMIZI olur.
  */
 const mockApiPost = jest.fn();
 const mockAlert = jest.fn();

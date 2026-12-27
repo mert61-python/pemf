@@ -15,7 +15,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = str(kok())
-ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
+ORNEK = os.path.join(KOK, "backend", "server", "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 
 @pytest.fixture(scope="module")

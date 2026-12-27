@@ -9,7 +9,7 @@ bölüm `cv_ortak`a taşındı (plan §3.4, A2). Burada yalnız profilin kendine
 YOKTUR; `load_cabin_config(None)` üretimde yükleyicilerden çağrılır (ai_router `_yukle_em_petri_cv`,
 pemf_ai_service `predictors._load_em_petri`).
 
-Kapı: `tests/test_cv_ortak_tek_uygulama.py`
+Kapı: `backend/ai/tests/test_cv_ortak_tek_uygulama.py`
 """
 
 from __future__ import annotations

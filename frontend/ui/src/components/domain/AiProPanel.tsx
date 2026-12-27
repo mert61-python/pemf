@@ -161,7 +161,7 @@ type FrameResult = {
  * ARAŞTIRMA hazırlık şeridi (fantom / petri) — kedi bloğundan AYRI tutulur.
  *
  * ⚠️ NEDEN AYRI FONKSİYON: kedi `asamaMetni` bloğu, dört aşamanın birbirinden ayırt edilebilir
- * kaldığını kanıtlayan bir kaynak-regex kapısına bağlıdır (tests/test_ai_pro_asamali_akis.py:362 —
+ * kaldığını kanıtlayan bir kaynak-regex kapısına bağlıdır (backend/server/tests/test_ai_pro_asamali_akis.py:362 —
  * blokta TAM 4 aşama anahtarı çağrısı sayar). Araştırma dallarını o bloğa eklemek kapıyı kırar ve
  * kedinin doğrulama/konumlandı ayrımının korunduğunu kimse ölçmez olurdu.
  *
@@ -387,7 +387,7 @@ export function AiProPanel({
   );
   // ⚠️ REF ŞART: modeli istek gövdelerine `hedefModeli` STATE'i ile koymak, öneri efektinin
   // bağımlılık dizisini ([hazirlik, mobileResult, organId, duration]) değiştirmeyi gerektirirdi —
-  // o dizi kaynak-regex kapısıdır (tests/test_ai_pro_asamali_akis.py). `clientIdRef` deseni.
+  // o dizi kaynak-regex kapısıdır (backend/server/tests/test_ai_pro_asamali_akis.py). `clientIdRef` deseni.
   const hedefModeliRef = useRef<HedefModeli | "">(hedefModeli);
   useEffect(() => {
     hedefModeliRef.current = hedefModeli;
@@ -937,7 +937,7 @@ export function AiProPanel({
           organ_id: organId,
           duration_minutes: parseInt(duration) || 20,
           // ⚠️ REF (state DEĞİL): bu efektin bağımlılık dizisi kaynak-regex kapısıdır
-          // (tests/test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
+          // (backend/server/tests/test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
           model: hedefModeliRef.current,
           // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
           client_mode: kullaniciKipiRef.current,
@@ -998,7 +998,7 @@ export function AiProPanel({
           organ_id: organId,
           duration_minutes: parseInt(duration) || 20,
           // ⚠️ REF (state DEĞİL): bu efektin bağımlılık dizisi kaynak-regex kapısıdır
-          // (tests/test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
+          // (backend/server/tests/test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
           model: hedefModeliRef.current,
           // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
           client_mode: kullaniciKipiRef.current,

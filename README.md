@@ -58,7 +58,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 > Sürümü **elle `versions.json`'da** değiştir → `tools/build/sync_versions.ps1` hedef dosyalara yazar
 > (build başında otomatik). CHANGELOG'suz sürüm yükseltmeyi hem pre-commit kancası
-> (`tools/ci/check_changelog_surum.py`) hem CI (`tests/test_version_visibility.py`) durdurur.
+> (`tools/ci/check_changelog_surum.py`) hem CI (`backend/server/tests/test_version_visibility.py`) durdurur.
 
 ## Depo düzeni (2026-08-18'den beri: TEK depo)
 
@@ -127,7 +127,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | Klasör | Ne işe yarar |
 |---|---|
 | [`firmware/`](firmware/README.md) | STM32F429 bobin-sürücü firmware'i (`main.c`, yazılım DDS PWM + güvenlik watchdog) |
-| [`tests/`](tests/README.md) | pytest paketi (sayı belgede TUTULMAZ — `pytest --collect-only -q`; protokol-güvenlik, auth, KVKK, seans, OTA, CI-kapıları, i18n kapıları). Kapsam eşikleri CI'da ve yalnız YÜKSELİR (backend · istemci jest · site vitest · başlatıcı cargo) |
+| [testler](tools/testkit/README.md) | her kodun yanındaki `tests/` klasörü (pytest; yeni test nereye: `tools/testkit/README.md`) (sayı belgede TUTULMAZ — `pytest --collect-only -q`; protokol-güvenlik, auth, KVKK, seans, OTA, CI-kapıları, i18n kapıları). Kapsam eşikleri CI'da ve yalnız YÜKSELİR (backend · istemci jest · site vitest · başlatıcı cargo) |
 | [`tools/`](tools/README.md) | Tek araç ağacı: `build/` derleme · `release/` yayın · `ci/` kapılar · `i18n/` · `python/` kilitler · `dev/` geliştirici araçları (STM32 simülatör :5100, COM sniffer, test-verisi) + **uçtan uca testler** `tools/dev/e2e_smoke.py` / `tools/dev/e2e_full.py` (gerçek backend ayrı süreçte, alt port, sanal donanım) |
 | [`.github/`](.github/README.md) | CI (tests/lint/security/**frontend/site**/linux-mac backend/launcher) + dependabot — **yalnız KÖK `.github/` geçerli** (TestFlight iş akışı arşivli, S-4B.4) |
 | [`docs/`](docs/README.md) | Dokümanlar (mimari, launcher-sözleşmesi, runbook, doğrulama, sistem-raporu) + ekran görüntüleri |
@@ -190,4 +190,4 @@ Yayındaki sürümler için **[`versions.json`](versions.json)**'a bakın — bu
 > ⚠️ Burada elle yazılmış bir sürüm tablosu vardı ve **üçüncü kez** bayatlamıştı: `1.9.5 /
 > 1.9.9 / 2.3.3` yazarken gerçek sürümler `1.9.50 / 1.9.51 / 2.3.34`tü. Aynı belgenin 47.
 > satırı zaten "bu belgeye sürüm yazılmaz" diyordu — kural vardı, **onu zorlayan kapı yoktu**.
-> Artık var: `tests/test_readme_surum_bayatlamaz.py`.
+> Artık var: `tools/ci/tests/test_readme_surum_bayatlamaz.py`.

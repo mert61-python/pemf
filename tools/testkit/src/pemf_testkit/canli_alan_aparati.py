@@ -17,7 +17,7 @@ import numpy as np
 from pemf_testkit import kok
 
 KOK = str(kok())
-ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
+ORNEK = os.path.join(KOK, "backend", "server", "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 #: CST çerçevesinde bobin merkezleri (X yükseklik, Y genişlik, Z derinlik; mm) ve dipol yönleri — gerçek kabine benzer dağılım.
 _MERKEZ = np.array(
@@ -36,7 +36,7 @@ _YON = np.array([[1, 0, 0], [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 
 
 
 def kalibrasyon() -> dict:
-    """12 Kasım tezgâh kalibrasyonunun özü (izlenen `tests/veri/odak_kalibrasyon_ornek.json`) — her çağrıda bağımsız kopya."""
+    """12 Kasım tezgâh kalibrasyonunun özü (izlenen `backend/server/tests/veri/odak_kalibrasyon_ornek.json`) — her çağrıda bağımsız kopya."""
     with open(ORNEK, encoding="utf-8") as fh:
         return copy.deepcopy(json.load(fh))
 

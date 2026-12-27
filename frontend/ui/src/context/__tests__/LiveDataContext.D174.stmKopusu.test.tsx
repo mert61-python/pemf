@@ -9,7 +9,7 @@
  * `snapshot` yüzünden kusuru MASKELER; bu yüzden kapı SEANSSIZ manuel bobin dizisini oynatır.
  *
  * Dizi ELLE YAZILMADI: `__fixtures__/stmKopusuManuelBobin.ws.json` GERÇEK backend'den (`HeadlessCore` satır işleyicisi →
- * olay veriyolu → `live_state`) üretilir; bayatlarsa `tests/test_D174_stm_cevrimici_YALNIZ_gercek_baglantidan.py`
+ * olay veriyolu → `live_state`) üretilir; bayatlarsa `backend/server/tests/test_D174_stm_cevrimici_YALNIZ_gercek_baglantidan.py`
  * KIRMIZI olur. Sahte olan yalnız WS taşıması (mesajlar sırasıyla enjekte edilir).
  *
  * ⚠️ MUTASYON: işleyiciye `isStmCoil(coilId) ? { stm: "online" } : {}` geri konursa iki iddia da KIRILIR.

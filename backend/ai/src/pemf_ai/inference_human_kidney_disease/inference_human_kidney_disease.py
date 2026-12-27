@@ -122,7 +122,7 @@ def _normalise_record(rec: dict[str, Any]) -> dict[str, Any]:
     kategorikler icin YANLISTI. Artik np.nan → preprocessor GERCEKTEN impute eder (en sik sinif:
     normal / notpresent / no / good). Ayni islev `float('nan')` icin de gecerli (predict_batch,
     CSV/_smoke yolu — `str(nan).lower()`='nan' METNI de unknown'a dusuyordu).
-    Kilit: tests/test_ckd_min_input.py::test_KATEGORIK_EKSIKKEN_impute_edilir_abnormal_SAYILMAZ"""
+    Kilit: backend/server/tests/test_ckd_min_input.py::test_KATEGORIK_EKSIKKEN_impute_edilir_abnormal_SAYILMAZ"""
     out: dict[str, Any] = {}
     for k in ALL_FEATURES:
         v = rec.get(k, None)

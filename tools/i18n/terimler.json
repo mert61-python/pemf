@@ -1,5 +1,5 @@
 {
- "aciklama": "I18N TERİM SÖZLÜĞÜ (T12) — K-4 kapısı (tests/test_i18n_terim_K4.py) her katalogda uygular: TR değerinde `tr` deseni geçiyorsa EN değerinde `en` deseni geçmeli; `yasakEn` deseni EN'de yalnız TR'de `yasakIstisnaTr` deseni varsa olabilir. Desenler küçük harfe katlanmış metinde (Türkçe kuralı: İ→i, I→ı) düzenli ifadedir. Okunur tablo: DENETIM\\I18N\\TERIMLER.md. Yeni terim: buraya + TERIMLER.md + KURALLAR.md §Terim sözlüğü.",
+ "aciklama": "I18N TERİM SÖZLÜĞÜ (T12) — K-4 kapısı (tools/i18n/tests/test_i18n_terim_K4.py) her katalogda uygular: TR değerinde `tr` deseni geçiyorsa EN değerinde `en` deseni geçmeli; `yasakEn` deseni EN'de yalnız TR'de `yasakIstisnaTr` deseni varsa olabilir. Desenler küçük harfe katlanmış metinde (Türkçe kuralı: İ→i, I→ı) düzenli ifadedir. Okunur tablo: DENETIM\\I18N\\TERIMLER.md. Yeni terim: buraya + TERIMLER.md + KURALLAR.md §Terim sözlüğü.",
  "uslup": [
   "ABD İngilizcesi yazımı (color, center, canceled).",
   "Sade ve kısa; okuyucu veteriner hekim ve hayvan sahibi — mühendis değil.",

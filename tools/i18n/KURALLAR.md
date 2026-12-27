@@ -183,7 +183,7 @@ _push_notification(ceviri.t("bildirim.bobinDurdu", dil="tr", cid=cid), "warning"
 ### 4.10 PDF
 Rapor dili = isteğin dili; başlık / bilgi / altbilgi `ceviri.t` (pilot: `pdf.*`). Var olan SAYISAL tarih biçimi (`%d/%m/%Y %H:%M`) dil
 bağımsızdır ve KALIR (TR birebir); ay adlı YENİ metin `ceviri.tarih_metni` (TR "13 Ekim 2026, 19:45" · EN "13 Oct 2026, 19:45"). TR
-raporda İngilizce, EN raporda Türkçe sözcük KALMAZ (kullanıcı girdisi hariç) — `tests/test_i18n_pilot_sunucu.py` deseni.
+raporda İngilizce, EN raporda Türkçe sözcük KALMAZ (kullanıcı girdisi hariç) — `tools/i18n/tests/test_i18n_pilot_sunucu.py` deseni.
 
 ### 4.11 Launcher
 ```rust
@@ -210,7 +210,7 @@ Uygulamanın dışında (GitHub Pages) barınan statik sayfalar i18next'e erişe
 `<h1 data-i18n="authSayfa.reset.baslik"></h1>`, `data-i18n-html` (yalnız `<b>` gibi yazı biçimi), `data-i18n-placeholder`; betikte `tf("…")`.
 Bayrak KAPALIYKEN sayfa tarayıcı dili ne olursa olsun Türkçedir. Dağıtım (sahibin elle yaptığı GitHub Pages kopyası): üç dosya BİRLİKTE
 kopyalanır — `reset.html`, `verified.html`, `i18n_katalog.js` (yönerge `BUILD.md` §6 adım 4b); katalog eksikse sayfa metinsiz açılır (satır içi
-betik düşmez, konsola yazar — YH B5). Kapılar: `tests/test_i18n_auth_sayfa.py`, `tests/test_YH_B5_auth_sayfa_dagitim.py`.
+betik düşmez, konsola yazar — YH B5). Kapılar: `tools/i18n/tests/test_i18n_auth_sayfa.py`, `frontend/ui/tests/test_YH_B5_auth_sayfa_dagitim.py`.
 
 ### 4.14 DEMA
 `src/i18n/index.ts` (i18next YOK): sayfa dili `?dil=` > tarayıcı dili; uygulama çerçeveyi `dilParametresiEkle` ile açar. `<html lang>`
@@ -220,7 +220,7 @@ kataloğu da tarar (yasaklı iddia kataloğa kaçamaz); İngilizce katalog da "c
 ## 5. Metin tarayan kapıları dönüştürme (pytest + jest + vitest)
 
 Değişen her dosya ve taşınan her metin için: `grep "<dosya yolu>" tools/i18n/metin-tarayan-testler.txt` + `grep -l "<metnin ayırt edici
-parçası>" tests/*.py` + jest / vitest'te kaynağı okuyanlar (`readFileSync(...tsx)`, `?raw`). Kırmızıları ÇEVİR, SİLME / GEVŞETME:
+parçası>" -- '*/tests/*.py'` + jest / vitest'te kaynağı okuyanlar (`readFileSync(...tsx)`, `?raw`). Kırmızıları ÇEVİR, SİLME / GEVŞETME:
 ```python
 assert "bağlantı yok" in _oku(_GES)                                        # önce
 iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok",               # sonra — anahtar kullanılıyor + TR BİREBİR + EN dolu

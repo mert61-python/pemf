@@ -28,7 +28,7 @@ VENDOR NOTU (2026-08-26 — guii sertlestirmeleri, plan: docs/scratch-entegrasyo
   * `torch` importu fonksiyon-ici (modul importu hafif; postproc fonksiyonlari
     yalniz numpy/cv2 ile cell'siz calisir ve CI'da test edilir). Modul top-level'i
     BILEREK yalniz stdlib+numpy+cv2 import eder (bagimlilik-bekcisi pemf_ai'yi
-    taramaz; AST testi tests/test_scratch_postproc.py bunu kilitler).
+    taramaz; AST testi backend/ai/tests/test_scratch_postproc.py bunu kilitler).
 
 ⚠️ `cell/` alt paketi teslimde KIRIK symlink'ti — bkz. __init__.py. Predictor,
 paket gelene kadar acik RuntimeError verir; endpoint bunu 503'e cevirir.

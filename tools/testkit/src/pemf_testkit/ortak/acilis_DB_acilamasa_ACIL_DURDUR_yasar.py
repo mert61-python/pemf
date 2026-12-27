@@ -539,7 +539,7 @@ def _cocuk(tmp_path: Path, env: dict, senaryo: str, argv: list[str] | None = Non
 #: ⚠️ D2.79 öncesi bu kilit çocukta HİÇ koşmuyordu: yalıtık ortamda `USERNAME` yok → `getpass.getuser()` istisna → her
 #: `keep_current_user=True` kilidi SESSİZCE düşüyordu (D-3.1'in ortam biçimi). SID ile kilit artık gerçekten uygulanıyor.
 #: Yol BOŞLUKSUZ (`\S+`): eskiden `.+` idi — yol ile `/inheritance:r` arasına ek seçenek (`/T`, `/grant …`) sızabiliyordu.
-#: Bozuk-bayrak aparatıyla AYNI desen (tests/test_bozuk_sayisal_bayrak_ESTOP_OLDURMEZ.py) — biri değişirse öteki de.
+#: Bozuk-bayrak aparatıyla AYNI desen (backend/server/tests/test_bozuk_sayisal_bayrak_ESTOP_OLDURMEZ.py) — biri değişirse öteki de.
 _IZINLI_ALT_SUREC = re.compile(
     r"subprocess\.Popen:(?:"
     r'(?:[A-Za-z]:\\(?:[^"\\]+\\)*)?cmd\.exe /c "?ver"?'

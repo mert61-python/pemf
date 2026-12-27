@@ -240,7 +240,7 @@ Efor tahminleri kod-okuma temellidir; her kalem proje test disipliniyle (RED→G
 ## §KALAN-2026-08-26 — Eksik-denetimi sonuç tablosu (6 denetçi, tam teslim `Desktop\entegre`)
 
 > **KAPANIŞ 2026-08-27 (gece emri "cat_llm dışında hepsi bitsin"):** A1-A7 ✅ + B ✅ + C ✅
-> tamamlandı. Kilitler: `tests/test_xai_kalan_a_grubu.py` (19) + `tests/test_xai_batch_rapor.py`
+> tamamlandı. Kilitler: `backend/server/tests/test_xai_kalan_a_grubu.py` (19) + `tools/dev/tests/test_xai_batch_rapor.py`
 > (5) + `frontend/ui/src/screens/__tests__/xaiKalanA.test.tsx` (7). B kararı: kullanıcı "hepsi bitsin"
 > dediği için Faz-5 beklemeden `tools/dev/xai_batch_rapor.py` TEK-CLI olarak yapıldı (görüntü/ses
 > CAM · RNA IG işaretli-CSV · EM sensitivity+SHAP; summary.csv + index.html + `--pdf`

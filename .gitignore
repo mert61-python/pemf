@@ -10,7 +10,7 @@ __pycache__/
 # ⚠️ C0 (Y364 · PLAN-C §b C0-5): dizin kuralları KÖKE ÇAPALI — çapasız `build/` C ağacındaki KAYNAK klasörü `tools/build/`i (ve
 # sonradan eklenen her dosyasını) SESSİZCE yutardı (`git check-ignore` ile ölçüldü). Uygulamaların kendi derleme çıktıları kendi
 # `.gitignore`larında (frontend/ui, frontend/ui/android, frontend/web, DEMA — uygulamayla birlikte taşınır). `dist/` bilinçli olarak ÇAPASIZ kalır:
-# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
+# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tools/ci/tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
 /build/
 dist/
 # DI2 (istem 98): `frontend/ikiz/dist/` derleme ÇIKTISI DEĞİL — öğrenciden TESLİM ALINAN, kabul edilmiş ikiz derlemesi (sürümlü, incelenir;

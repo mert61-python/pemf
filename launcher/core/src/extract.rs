@@ -51,7 +51,7 @@ const MAX_SYMLINK_LEN: u64 = 4096;
 /// düzeltmesi taşıyan bir yayın o cihaza hiç ulaşmaz ve kullanıcıya hiçbir belirti yansımaz.
 /// `runtime.old` ise geri dönüş yoludur: ezilirse sağlık kapısı düştüğünde dönülecek sürüm kalmaz.
 ///
-/// Listenin bir daha eskimemesi `tests/test_profil_paketi_kok_dosyalari.py` ile sağlanır: kapı
+/// Listenin bir daha eskimemesi `launcher/tests/test_profil_paketi_kok_dosyalari.py` ile sağlanır: kapı
 /// adları değil KAYNAĞI ölçer — `install_root.join("...")` ile üretilen her kök girdisi ya bu
 /// listede olmalı ya da açıkça meşru sayılmalı (tek istisna `ai_models`, profillerin hedefi).
 const PROFILE_FORBIDDEN_TOP: [&str; 22] = [

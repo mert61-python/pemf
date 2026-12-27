@@ -165,7 +165,7 @@ class SeansKarisimi:
                         # D1.79 (B-3.73): geçici okuma hatası → bu seans MÜHÜRLENMEZ (0 dk / 0 sn koşu yazılmaz); 'active'
                         # kalır, sonraki açılışın kurtarması kanıtla yeniden dener.
                         # ⚠️ Y207 (S-D5.3): AZAMİ açılış (3) boyunca okunamazsa "süre bilinmiyor" mühürlenir — süre / doz NULL.
-                        # Kapı: tests/test_acilis_kurtarmasi_KANIT_3_acilista_SURE_BILINMIYOR_Y207.py
+                        # Kapı: backend/server/tests/test_acilis_kurtarmasi_KANIT_3_acilista_SURE_BILINMIYOR_Y207.py
                         if self._kanit_okunamadi_isle(cursor, session_id):
                             self.logger.error(
                                 "Kurtarma: seans %s kaniti %d acilis boyunca OKUNAMADI — 'sure bilinmiyor' olarak kapatildi "
@@ -203,7 +203,7 @@ class SeansKarisimi:
 
                     # ⚠️ D2.65 (B-3.66): kurtarılan kapanış PUSH için işaretlenir (sync_status=0) — seans aktifken buluta gitmişse
                     # (1) kapanış eskiden HİÇ gönderilmiyor, bulut kopyası kalıcı 'active' kalıyordu (bayrak A-15 ile uykuda).
-                    # Kapı: tests/test_kurtarma_ve_kapanis_sonrasi_SYNC_bayragi_D265.py
+                    # Kapı: backend/server/tests/test_kurtarma_ve_kapanis_sonrasi_SYNC_bayragi_D265.py
                     cursor.execute(
                         '''
                         UPDATE treatment_sessions
@@ -233,7 +233,7 @@ class SeansKarisimi:
         """Retention süresini aşan session event kayıtlarını temizle."""
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
         if int(retain_days) <= 0:
             return 0
         # ⚠️ F2-1.2 · A-73: günlük döngü bu işlevi DOĞRUDAN çağırır (headless turu dışında) — saat akla yatkın değilse silinmez.
@@ -245,7 +245,7 @@ class SeansKarisimi:
         # durdurmanın NEDENİ (aşırı akım, NACK, STM kopması, bekçi — `emergency_stop` yükü), kilidi kimin sıfırladığı ve AI önerisinin
         # hekim onay/ret izi 365. günde İZ BIRAKMADAN siliniyordu. Kritik = önemi `KRITIK_OLAY_ONEMLERI`nde olan HER olay (listede
         # olmayan yeni bir alarm türü de korunur) + `KRITIK_OLAY_TURLERI` (önemi `info` yazılan onay/ret/kapanış dahil).
-        # Kapı: tests/test_kritik_olaylar_SURESIZ_silme_IZ_birakir_D250.py
+        # Kapı: backend/server/tests/test_kritik_olaylar_SURESIZ_silme_IZ_birakir_D250.py
         on_yer = ",".join("?" for _ in self.KRITIK_OLAY_ONEMLERI)
         tur_yer = ",".join("?" for _ in self.KRITIK_OLAY_TURLERI)
         kritik_disi = (
@@ -275,7 +275,7 @@ class SeansKarisimi:
         # kritikler, yalnız bu turda yaşlananlar DEĞİL); her turun izi büyüyen aynı toplamı yazar. Ad "bu turda korunan" gibi okunuyordu;
         # anlamı adında taşıyan `suresi_dolmus_kritik_toplam` eklendi, eski anahtar eski okuyucular için KALIR. (Seans silme izlerindeki
         # aynı adlı anahtar ise O silmenin koruduğu kritik olaylardır — `seans_silme_ozeti`.)
-        # Kapı: tests/test_saklama_izi_SAYAC_birimleri_ACIK_D5E18.py
+        # Kapı: backend/server/tests/test_saklama_izi_SAYAC_birimleri_ACIK_D5E18.py
         if removed:
             self.denetim_yaz(
                 "retention.olay_silindi",
@@ -412,7 +412,7 @@ class SeansKarisimi:
                 # AKTİFKEN buluta push edilmiş olabilir (worker 60 sn interval → 1 dk'dan uzun her
                 # seansta sync_status=1 olur); kapanış bayrağı 0'a çekmezse bir sonraki PUSH
                 # ('WHERE sync_status=0') kapanışı HİÇ görmez → bulut kopyası sonsuza dek 'active'
-                # kalır (end_time/duration bulutta hiç oluşmaz). Kilit: tests/test_sync_pull_bayat_active.py
+                # kalır (end_time/duration bulutta hiç oluşmaz). Kilit: backend/server/tests/test_sync_pull_bayat_active.py
                 update_query = '''
                     UPDATE treatment_sessions
                     SET end_time = ?, duration_minutes = ?, session_status = ?,
@@ -1027,7 +1027,7 @@ class SeansKarisimi:
         if yalniz is not None:
             # ⚠️ B2-1.3: yalnız sahipliği DENETLENMİŞ (denetim anında var olan) kimlikler — denetimle bu DELETE arasında
             # açılan başka hekimin seansı (AUTOINCREMENT, tahmin edilebilir kimlik) sorulmadan silinmesin. Üst sınır yukarıda
-            # İSTENEN listeyle aynen uygulanır. Kapı: tests/test_seans_toplu_silme_YARIS_denetlenmeyen_silinmez_B2_1_3.py
+            # İSTENEN listeyle aynen uygulanır. Kapı: backend/server/tests/test_seans_toplu_silme_YARIS_denetlenmeyen_silinmez_B2_1_3.py
             kimlikler = [k for k in kimlikler if k in yalniz]
             if not kimlikler:
                 return 0
@@ -1065,7 +1065,7 @@ class SeansKarisimi:
         (FK seans satırının silinmesine izin versin), yüke `silinen_seans_id` yazılır (kayıt hangi seansa ait olduğunu söylemeye devam
         eder). Kritik olay yükünde PII yok (neden, kip, bobin listesi). ÇAĞIRANIN işleminde koşar (commit yok). Eskiden seans silmesi bu
         kayıtları da götürüyordu — D2.17/O-B.7 izi kaç acil durdurmanın "gittiğini" yazıyordu.
-        Kapı: tests/test_seans_silme_KRITIK_olaylari_KORUR_SF1.py"""
+        Kapı: backend/server/tests/test_seans_silme_KRITIK_olaylari_KORUR_SF1.py"""
         kimlikler = sorted({int(x) for x in (session_ids or ())})
         if not kimlikler:
             return 0
@@ -1152,7 +1152,7 @@ class SeansKarisimi:
                     # name (+ owner_name) ile eslestir.
                     # ⚠️ D2.21 (B-3.65): YALNIZ KİMLİKSİZ ayna satırları — kimliksiz bir seans başlangıcı AYNI ADLI başka bir
                     # (kimlikli) hastanın satırına bağlanıp onun alanlarını NULL'luyordu; o hasta anonimleşince seans geri
-                    # dönüşsüz [ANONIM] oluyordu (ölçüldü). Kapı: tests/test_upsert_patient_AD_dali_kimlikli_satira_BAGLANMAZ_D221.py.
+                    # dönüşsüz [ANONIM] oluyordu (ölçüldü). Kapı: backend/server/tests/test_upsert_patient_AD_dali_kimlikli_satira_BAGLANMAZ_D221.py.
                     if owner_name is not None:
                         cursor.execute(
                             'SELECT id FROM patients WHERE name = ? AND IFNULL(owner_name, "") = ? '
@@ -1173,7 +1173,7 @@ class SeansKarisimi:
                     # ⚠️ 2-C incelemesi §9 #9: GÖNDERİLMEYEN (None) alan mevcut değeri KORUR. Üç çağıranın üçü de (seans başlangıcı,
                     # AI Pro seansı, SessionManager) yalnız ad / kimlik / sahip e-postası gönderir; eskiden her seans başlangıcı ayna
                     # satırının tür, ırk, yaş, kilo, sahip adı, veteriner ve notunu NULL'luyordu (ölçüldü).
-                    # Kapı: tests/test_upsert_patient_GONDERILMEYEN_alani_NULLLAMAZ_C2_9.py
+                    # Kapı: backend/server/tests/test_upsert_patient_GONDERILMEYEN_alani_NULLLAMAZ_C2_9.py
                     cursor.execute(
                         '''
                         UPDATE patients SET

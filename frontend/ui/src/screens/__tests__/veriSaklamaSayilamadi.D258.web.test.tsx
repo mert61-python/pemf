@@ -7,7 +7,7 @@
  * ÖLÇÜLEN KUSUR: `redaksiyon_bekleyen_sayisi` DB hatasında 0 dönüyordu → ekran geri dönüşsüz maskeleme sorusunu SORMUYORDU. Backend
  * artık `pending: null` (sayılamadı) döndürüyor; ekran bunu SÖYLEMELİ ve onay düğmesi ÇIKMAMALI (sayı görülmeden onay yok, A-09).
  * GERÇEK: SettingsScreen, apiClient, config. GET yanıtı GERÇEK backend fikstürü (`__fixtures__/retentionSayilamadi.D258.json` —
- * tests/test_pii_redaksiyon_SAYIMLARI_durust_D258.py üretir ve tazeliğini denetler). Sahte (ekran dışı): fetch, bağlamlar.
+ * backend/server/tests/test_pii_redaksiyon_SAYIMLARI_durust_D258.py üretir ve tazeliğini denetler). Sahte (ekran dışı): fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));

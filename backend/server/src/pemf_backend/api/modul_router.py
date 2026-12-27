@@ -93,7 +93,7 @@ def baslat(request: Request):
     if not modul_kayit.gorunur_mu():
         raise _hata(ModulHatasi("gizli"))
     # GI3 · GI2-A.3 (Y4 / Ö.4-Y8): ACİL DURDUR mandalı (ya da kapanış mandalı) kuruluyken modül bobini de Sıfırla'sız BAŞLAMAZ — HC'nin
-    # START kapısıyla (`hardware_command`) aynı karar. STOP / durdur / bırak kapılanmaz. Kapı: tests/test_GI3_A3_modul_baslat_ACIL_DURDUR_mandali.py
+    # START kapısıyla (`hardware_command`) aynı karar. STOP / durdur / bırak kapılanmaz. Kapı: backend/server/tests/test_GI3_A3_modul_baslat_ACIL_DURDUR_mandali.py
     from pemf_backend.device import estop_mandali
 
     if estop_mandali.baslatma_engeli(estop_mandali.niyet_nesli()):

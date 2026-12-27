@@ -10,11 +10,11 @@
  *    vermez → `confidence: extra?.confidence ?? null`) grafikte 0 çubuğu oluyordu.
  *  · B-6.17: `TakipGrafigi` her artışı `colors.success` ile boyuyordu (güven artışı, tümör sayısı artışı = yeşil ▲).
  *  · İG-6.134: ölçüt tablosu `n_tumors` ve düz `closure_pct` arıyordu; GERÇEK yanıt `n_tumor` (`api/ai_router.py` em_fantom
- *    dönüşü; tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py `j["n_tumor"] == 5`) ve İÇ İÇE `closure.closure_pct`
- *    (`backend/ai/src/pemf_ai/inference_paper_dilek_hoca` `scratch_analiz` → `"closure": res.get("closure")`; tests/test_scratch_endpoint.py
+ *    dönüşü; backend/ai/tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py `j["n_tumor"] == 5`) ve İÇ İÇE `closure.closure_pct`
+ *    (`backend/ai/src/pemf_ai/inference_paper_dilek_hoca` `scratch_analiz` → `"closure": res.get("closure")`; backend/ai/tests/test_scratch_endpoint.py
  *    `b["closure"]["closure_pct"] == 29.3`) — iki modülde takip grafiği HİÇ oluşmuyordu; eski test sahte (düz) şekille yeşildi.
  * KAYIT ŞEKLİ: `logAiResult` (AiHubScreen) gövdesi `result_detail: cleanDetail(detail)`, `confidence: extra?.confidence ?? null`;
- * backend satırı GERÇEK `/api/ai/log` yanıtından (`__fixtures__/aiLog.D271.json`, tests/test_ai_log_UI_fiksturu_GERCEK_backend_D271.py
+ * backend satırı GERÇEK `/api/ai/log` yanıtından (`__fixtures__/aiLog.D271.json`, backend/server/tests/test_ai_log_UI_fiksturu_GERCEK_backend_D271.py
  * üretir) — güvensiz kayıt orada da `confidence: null`. Yanıt değerleri backend testlerindeki GERÇEK alan şekilleri.
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider, AppNavProvider, AiHistoryScreen, takipSerisiKur, TakipGrafigi, cleanDetail,
  * apiClient. Sahte (en alt kat): fetch, Supabase, toast, cihaz modülleri. AI sonuç DEĞERİ değişmez — yalnız gösterim.
@@ -72,7 +72,7 @@ function kayit(id: number, gun: string, moduleId: string, etiket: string, detay:
   };
 }
 
-/** Yara Kapanma — GERÇEK `scratch_analiz` yanıt şekli (tests/test_scratch_endpoint.py `_SAHTE_SONUC` alanları + `status`). */
+/** Yara Kapanma — GERÇEK `scratch_analiz` yanıt şekli (backend/ai/tests/test_scratch_endpoint.py `_SAHTE_SONUC` alanları + `status`). */
 const scratch = (kapanma: number) => ({
   status: "success",
   n_cells: 2085,

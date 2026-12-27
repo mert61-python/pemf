@@ -13,7 +13,7 @@ yolundan yükler (ürün paketlerinin `__init__`'ini koşturmadan) ve derleme ta
 Komut satırı (build_backend_exe.ps1 kullanır):
     python tools/build/paket_sozlesmesi.py korumali-paket            # sabitin değerini yazar
     python tools/build/paket_sozlesmesi.py koruma-denetle <dist>     # <dist> = …/PEMF_Backend ; 0 = korumalı + dolu
-Kapı: tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
+Kapı: tools/ci/tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
 """
 
 from __future__ import annotations

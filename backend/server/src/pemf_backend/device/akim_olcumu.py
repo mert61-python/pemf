@@ -16,7 +16,7 @@ AÇIKKEN (`PEMF_AKIM_OLCUMU=1` — ileride sensör takılır ve tezgâhta doğru
 güvenilmez → yazılmaz, bobin başına tek uyarı). ⚠️ Launcher backend ortamını AÇIKÇA kurar ("LAUNCHER ENV" sınıfı): sahada açmak için
 launcher'ın bu değişkeni geçirmesi gerekir.
 
-⚠️ GÜVENLİK YOLLARI AKIMA BAĞLI DEĞİL (ölçüldü — `tests/test_CH4_akim_sensoru_TUMDEN_KAPALI_Y154.py`): ACİL DURDUR, STOP, mandal,
+⚠️ GÜVENLİK YOLLARI AKIMA BAĞLI DEĞİL (ölçüldü — `backend/server/tests/test_CH4_akim_sensoru_TUMDEN_KAPALI_Y154.py`): ACİL DURDUR, STOP, mandal,
 watchdog, keep-alive ve E-stop teyidi akım okumaz. ESP'nin "overcurrent" ALARM türü (`_Y53_DIGER_ALARM`) TAM acil durdurmaya gider —
 bu bayrak alarmları SÜZMEZ (Ö.4-Y8: durdurma daralmaz).
 """

@@ -14,7 +14,7 @@
 //!
 //! Bu dosya davranışı çekirdek katmanda kilitler: `prefetch_updates`, verilen `control`
 //! closure'ına GERÇEKTEN uyar. UI tarafı (düğmeler, "duraklat ≠ hata" ayrımı) ayrıca
-//! `tests/test_launcher_indirme_denetimi.py` ile kilitlenir.
+//! `launcher/tests/test_launcher_indirme_denetimi.py` ile kilitlenir.
 
 use std::fs;
 use std::sync::atomic::{AtomicUsize, Ordering};

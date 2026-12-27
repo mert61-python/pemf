@@ -7,7 +7,7 @@ akümülatörünü yönetir (dakika-ortalama → run özeti). Eskiden api_server
 Treatment-DB'ye bağlı ama **MQTT/hardware'e GERİ-BAĞIMLI DEĞİL**: aktif seansın DB satır-id'si +
 treatment-DB erişimi api_server'dan INJECTION ile gelir (`set_db_session_id_getter` /
 `set_treatment_db_getter`) → döngüsel import yok, `_active_session`'ın rebind'i doğal olarak
-karşılanır (getter çağrı-anında okur). Davranış BİREBİR (bkz. tests/test_coil_run_tracker.py —
+karşılanır (getter çağrı-anında okur). Davranış BİREBİR (bkz. backend/server/tests/test_coil_run_tracker.py —
 refactor-öncesi kilit). api_server state'e aynı-nesne alias'larıyla bağlanır (`_active_coil_runs` /
 `_coil_run_stats` yalnız in-place mutasyon: start_session `.clear()`, sensör-loop akümülasyonu)."""
 
@@ -58,7 +58,7 @@ def _begin_coil_run(coil_id, freq, duty, phase, intensity, hw_type):
     yazıcı tarafından kilitliyken INSERT döngüyü `busy_timeout` kadar donduruyor, sonraki ACİL DURDUR'un STOP'u donanım
     kuyruğuna 9,8 sn gecikmeyle gidiyordu (ölçüldü). DB işi `pemf_backend.common.dongu_disi_yazim.calistir` ile (döngüde FIFO işçi, en çok
     0,25 sn beklenir; döngü dışında eşzamanlı — eski davranış). Başlangıç damgası ÇAĞRI ANINDA alınır (kuyrukta bekleme
-    süresi doz kaydına kaymasın — D2.40). Kapı: tests/test_kayit_DB_KILITLIYKEN_dongu_yazimi_ACIL_DURDUR_BEKLEMEZ_C2_4_1.py"""
+    süresi doz kaydına kaymasın — D2.40). Kapı: backend/server/tests/test_kayit_DB_KILITLIYKEN_dongu_yazimi_ACIL_DURDUR_BEKLEMEZ_C2_4_1.py"""
     from pemf_backend.common import dongu_disi_yazim
 
     return dongu_disi_yazim.calistir(

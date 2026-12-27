@@ -125,7 +125,7 @@ def _ad_eslesmesi_uyarisi(db, sid: int, aday: int) -> dict:
     """Y209 (S-D5.4, sahip): kimliksiz (eski istemci) not ADLA en son bitmiş seansa yazıldı ve aynı adla birden çok aday var → davranış
     AYNI (not kaydedildi), ama eşleşme belirsiz: KAYIT (`session_events`, önem `warning` — süresiz saklanır, ad YOK) + EKRAN (masaüstü
     bildirimi iki dilde + yanıtta istek dilinde `uyari`). Uyarı üretilemezse not akışı bozulmaz (yalnız günlük).
-    Kapı: tests/test_eski_istemci_notu_AD_ESLESMESI_belirsizse_UYARI_Y209.py"""
+    Kapı: backend/server/tests/test_eski_istemci_notu_AD_ESLESMESI_belirsizse_UYARI_Y209.py"""
     if aday <= 1:
         return {}
     try:
@@ -157,13 +157,13 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
     ekler (Y107). Her güncelleme İZ yazar (kim, hangi seans, hangi alanlar — not METNİ ize girmez, D2.43). Kapanmış / süren
     seansın DOZ parametreleri (frekans, şiddet) istekle DEĞİŞMEZ — doz kaydı seansın kendi kaydıdır; yalnız not eklenir (eskiden
     jetonsuz LAN isteği başka hekimin bitmiş seansını 50 → 999 Hz yapabiliyordu, iz yoktu — ölçüldü). Operatörsüz klinik (Kural 2)
-    değişmez. Kapı: tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py
+    değişmez. Kapı: backend/server/tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py
 
     ⚠️ Y120 (S-C.2, sahip kararı): `session_id` GÖNDERMEYEN eski istemci dalı (APK 2.3.34 — hasta adıyla son bitmiş seans) da kayıtlı
     operatörlü klinikte KİMLİK ister (428; Y107/Y116 ile aynı ilke). Eskiden kapı yalnız `session_id`li istekteydi → eski istemci başka
     hekimin bitmiş seans notunun ÜZERİNE kimliksiz yazabiliyordu (2-C inceleme A3, ölçüldü). Bedel (kabul): kayıtlı klinikte eski APK'lı
     telefon güncellenene dek not ekleyemez — ileti bunu söyler. Operatörsüz klinik (Kural 2) değişmez.
-    Kapı: tests/test_eski_istemci_notu_KAYITLI_klinikte_KIMLIK_ister_Y120.py"""
+    Kapı: backend/server/tests/test_eski_istemci_notu_KAYITLI_klinikte_KIMLIK_ister_Y120.py"""
     from pemf_backend.api import api_server as _api
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi

@@ -18,7 +18,7 @@ görüntü başına ~17.9 sn — CPU yolunda bile pratik.
 | CONTROL-24H | **2083 hücre · %29.36 · 428.0 µm** | 2085 · %29.3 · 428.0 µm |
 
 Neredeyse birebir (hücre farkı 1-2/2000, gap 24H'te BİREBİR) — platform farkına
-rağmen model davranışı korunuyor. Kilit: `tests/test_scratch_gercek_model.py`
+rağmen model davranışı korunuyor. Kilit: `backend/ai/tests/test_scratch_gercek_model.py`
 (toleranslı; cell/PT/celldetection yoksa sebepli atlar). Test girdileri kanonik
 kardeş-kaynakta: `PEMF_AI_Test_Girdileri/12a-12b_YaraKapanma_*.tif` (dizin
 git-DIŞI — assets/models gibi yayın-makinesi kaynağı; CI'da test sebepli atlar).
@@ -85,6 +85,6 @@ karar 0.3). Yatay yara → `closure_uyari` (closure dikey-yara varsayımlıdır)
 - Top-level import yalnız stdlib+numpy+cv2 (AST-testli — bekçi pemf_ai'yi taramaz).
 
 ## Testler
-`tests/test_scratch_postproc.py` — closure KESİN-değer + ROI yön + torch.load
+`backend/ai/tests/test_scratch_postproc.py` — closure KESİN-değer + ROI yön + torch.load
 kapsamı (sahte-stub) + AST + kilit + n_cells==0 + küçültme bekçisi; mutasyonlu.
 Gerçek-model testleri cell/+PT gelince eklenir (toleranslı: hücre ±%2).

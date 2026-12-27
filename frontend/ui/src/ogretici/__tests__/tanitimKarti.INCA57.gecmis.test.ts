@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-57 — tanıtımın ÖRNEK SEANS KAYDI gerçek ucun alan adlarını taşır: Geçmiş satırı, seans ayrıntısı, hasta sayfası ve istatistik tanıtımda
- * boş / bozuk satır göstermez. Alan adlarının sunucu kaynağıyla karşılaştırması: `tests/test_INC_A57_tanitim_gecmis_alanlari.py`.
+ * boş / bozuk satır göstermez. Alan adlarının sunucu kaynağıyla karşılaştırması: `backend/server/tests/test_INC_A57_tanitim_gecmis_alanlari.py`.
  * Not, silme ve hasta düzenleme yalnız ÖRNEK kayda işler; gerçek kimlik verilirse geçit `ret` der (gerçek kayıt değişmez).
  */
 jest.mock("@/services/config", () => ({

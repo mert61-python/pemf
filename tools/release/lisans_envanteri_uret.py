@@ -125,7 +125,7 @@ def metadata_lisansi(meta: str) -> str:
     (`{ultralytics}`). Yani bu, yasanmis bir ihlal degil, GELECEK icin acik bir delikti —
     `License-Expression: AGPL-3.0` diyen yeni bir paket kopyleft kapisina GORUNMEZ olurdu.
 
-    ⚠️ TEK KAYNAK: `tests/test_license_surface.py` bu fonksiyonu IMPORT eder, kendi
+    ⚠️ TEK KAYNAK: `tools/build/tests/test_license_surface.py` bu fonksiyonu IMPORT eder, kendi
     kopyasini yazmaz. (Bu depo 2026-09-15'te "ayni kural iki yerde -> sessizce ayristi"
     arizasini UC ayri noktada yasadi.)
 
@@ -135,7 +135,7 @@ def metadata_lisansi(meta: str) -> str:
     scikit-image: siniflandirici 82.–981. satirda) NOTICE hucresi "Copyright (c) …" / "=====" / "Files: *" /
     "Dual License" oluyordu (7 satir, olculdu). `License:` bir lisans adiysa ve siniflandirici FARKLI bir aile
     soyluyorsa ikisi de yazilir (pi-heif: `BSD-3-Clause` + LGPLv3 siniflandiricisi — paket kendi icinde celisir; hangisinin
-    baglayici oldugu hukuki sorudur, belge ikisini de gosterir). Kapi: tests/test_notice_lisans_hucresi_LISANS_ADI_D6_43.py
+    baglayici oldugu hukuki sorudur, belge ikisini de gosterir). Kapi: backend/server/tests/test_notice_lisans_hucresi_LISANS_ADI_D6_43.py
     """
     ifade = klasik = ""
     siniflar: list[str] = []
@@ -219,7 +219,7 @@ _KOPYLEFT = re.compile(
 
 
 def kopyleft_mu(lisans: str) -> bool:
-    """Lisans metni kaynak açma yükümlülüğü doğuran (AGPL/GPL) bir bileşen mi — TEK KAYNAK (`tests/test_license_surface`).
+    """Lisans metni kaynak açma yükümlülüğü doğuran (AGPL/GPL) bir bileşen mi — TEK KAYNAK (`tools/build/tests/test_license_surface`).
 
     ⚠️ D4.08 (B-10.94, 2026-10-10): eski sınıflandırıcı alt-dize listesine bakıyordu ve metinde "LGPL" geçerse TAMAMINI
     muaf sayıyordu → yalın `License: GPL`, bileşik `LGPL-2.1 AND GPL-3.0` ve `GNU Affero General Public License v3`
@@ -409,14 +409,14 @@ def spdx_kopyleft_mu(ifade: str) -> bool:
 
 
 def npm_kopyleft() -> list[tuple[str, str, str]]:
-    """npm envanterinde kopyleft (SPDX ifadesiyle karar verilmiş) girdiler — kapı: `tests/test_YH_D3_npm_lisans_envanteri.py`."""
+    """npm envanterinde kopyleft (SPDX ifadesiyle karar verilmiş) girdiler — kapı: `frontend/ui/tests/test_YH_D3_npm_lisans_envanteri.py`."""
     return [(a, s, li) for a, s, li in npm_envanteri() if spdx_kopyleft_mu(li)]
 
 
 #: TA T6 (S-I18N.7 + S-D67.9): BAŞLATICININ (Tauri / Rust) crate'leri. Sürüm `launcher/Cargo.lock`tan (kayıt defterinden gelen her
 #: paket; çalışma alanı üyeleri — `source` satırı olmayanlar — hariç); lisans her crate'in kendi `Cargo.toml` `license` alanından
 #: (`~/.cargo/registry/src/*/<ad>-<sürüm>/Cargo.toml`, ÇEVRİMDIŞI: `--rust-yenile`) → depodaki `tools/release/rust_crate_lisanslari.json`
-#: (CI'da kayıt defteri yok; tablo bu dosyadan üretilir). Kapı: tests/test_TA_T6_rust_crate_ve_LGPL_lisanslari.py — Cargo.lock'ta olup
+#: (CI'da kayıt defteri yok; tablo bu dosyadan üretilir). Kapı: tools/build/tests/test_TA_T6_rust_crate_ve_LGPL_lisanslari.py — Cargo.lock'ta olup
 #: envanterde / NOTICE'ta olmayan crate KIRMIZI.
 _CARGO_KILIDI = KOK / "launcher" / "Cargo.lock"
 _RUST_ENVANTERI = KOK / "tools" / "release" / "rust_crate_lisanslari.json"

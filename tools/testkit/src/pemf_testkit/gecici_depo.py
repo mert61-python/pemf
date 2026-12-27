@@ -15,6 +15,15 @@ from pemf_testkit import ISARETLER, TESTKIT_YOLU
 PYTEST_INI = "[pytest]\npythonpath = tools/testkit/src\naddopts = --import-mode=importlib\n"
 
 
+def suit_kur(depo: Path, *yollar: str) -> Path:
+    """`depo`nun pyproject'ine `testpaths` yazar (test köklerini oradan okuyan araçların sahte ağacı) ve dizinleri kurar. → `depo`"""
+    for y in yollar:
+        (depo / y).mkdir(parents=True, exist_ok=True)
+    liste = ", ".join(f'"{y}"' for y in yollar)
+    (depo / "pyproject.toml").write_text(f"[tool.pytest.ini_options]\ntestpaths = [{liste}]\n", encoding="utf-8")
+    return depo
+
+
 def kur(hedef: Path, *yardimcilar: str) -> Path:
     """`hedef`i depo kökü gibi kurar: işaretler, `pytest.ini`, `tests/`, `pemf_testkit/{__init__,<yardımcılar>}.py`. → `hedef`"""
     (hedef / "tests").mkdir(parents=True, exist_ok=True)

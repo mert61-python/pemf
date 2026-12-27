@@ -86,7 +86,7 @@ celldetection==0.4.9
 # NEDEN KAPATILMADI: modelleri yeniden eğitme imkânı yok (eğitim ortamı/veri elde değil), ve
 # çalışma zamanını 1.8.0'a çekmek numpy<2 kaskadını tetikliyor (bkz. yukarıdaki torch notu).
 #
-# RİSK NEYLE KONTROL ALTINDA: `tests/test_ai_golden_values.py` modelin çıktısını SAKLI ALTIN
+# RİSK NEYLE KONTROL ALTINDA: `backend/ai/tests/test_ai_golden_values.py` modelin çıktısını SAKLI ALTIN
 # DEĞERLERLE karşılaştırır (CKD hasta/sağlıklı/eksik + EM/RNA). Sürüm farkı çıktıları
 # kaydırsaydı o testler KIRILIRDI; 14/14 geçiyor. Yani risk şansa değil ÖLÇÜME dayanıyor.
 # ⚠️ scikit-learn sürümünü değiştiren, altın değer testlerini MUTLAKA koşturmalı.

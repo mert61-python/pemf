@@ -5,7 +5,7 @@
 Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek dokunuşla YÜKLER. Sözleşme:
   - YÜKLEME ≠ BAŞLATMA: `/yukle` yalnız değerleri döndürür (+ kullanım sayacı); karta / seansa / donanıma DOKUNMAZ. Başlatma her
     zaman Kontrol'ün kendi "Başlat"ıdır (değerler kartta görünür; seans / E-stop / STM kapıları orada). Bu modül sürüş / seans /
-    donanım katmanını İÇE ALMAZ — karta yazan şablon ucu YOK (kapı: tests/test_seans_sablonlari_SHP24.py).
+    donanım katmanını İÇE ALMAZ — karta yazan şablon ucu YOK (kapı: backend/server/tests/test_seans_sablonlari_SHP24.py).
   - ŞABLONDA HASTA ALANI YOK: modeller `extra="forbid"` — hasta / sahip / hedef hastalık / not / kip / operatör alanı 422; diske
     yalnız ayar alanları yazılır, dosyadan okunan kayıt da modelden geçer (dışarıdan eklenmiş alan yanıta / sonraki yazıma GEÇMEZ).
     ⚠️ Güvence ALAN düzeyindedir (INC-E-4): `ad` kullanıcının serbest metnidir — bir hayvan adı yazılırsa o ad şifresiz

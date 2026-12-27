@@ -18,7 +18,7 @@ Backend'in her yerinden kullanılan bağımsız yardımcılar: yollar, ayar birl
 | `paket_yollari.py` | Kurulu paketin içindeki yolların tek tablosu |
 
 ## ⚠️ Dikkat
-- `stm32_protocol_limits.py` = **güvenlik-limitlerinin kaynağı**. Değerleri zayıflatma; testleri `tests/test_stm32_protocol_limits.py`.
+- `stm32_protocol_limits.py` = **güvenlik-limitlerinin kaynağı**. Değerleri zayıflatma; testleri `backend/server/tests/test_stm32_protocol_limits.py`.
 - `model_downloader.py` **offline-only** — internetten model çekmez (gömülü/kopyalı olmalı).
 - `secrets_manager.py` tek sır-noktasıdır; yeni sırları buradan ekle (dağınık keyring/env değil).
 - `surum_uyumu.py` = **firmware-uyum kapısı**; "bağlı" ≠ "uyumlu", uyumsuzda seans 409 döner. Kapıyı zayıflatma/atlama.

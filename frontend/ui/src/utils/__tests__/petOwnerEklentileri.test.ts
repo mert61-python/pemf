@@ -9,7 +9,7 @@
  *   #1 Hasta başına SON ANALİZ  (`utils/sonAnaliz`)
  *   #4 Takip serisi             (`utils/takipSerisi`)
  * (#2 "kaldığın yerden" aynı `sonAnaliz` hesabını kullanır; #3 paylaşım backend tarafında —
- *  `tests/test_ai_analiz_pdf.py`.)
+ *  `backend/server/tests/test_ai_analiz_pdf.py`.)
  */
 import { aramaNormalize } from "@/utils/aramaNormalize";
 import {

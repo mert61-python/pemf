@@ -206,7 +206,7 @@ class AiGecmisiKarisimi:
         açık bir okuyucu (dışa aktarma, yedek, uzun liste) varken eşzamanlı ACİL DURDUR olay yazımı 5,3 sn bekledi (ölçüldü; birkaç ms sonra
         DÜŞERDİ). Denetim noktası kısa beklemeyle (`DENETIM_NOKTASI_BEKLEME_MS`) koşar; tamamlanamazsa (F2-2.5) kalıcı "VACUUM bekliyor" işareti
         burada yazılır — günlük bakım seans yokken yeniden dener (F2-2.3'ün yolları dahil her çağıran kapsanır).
-        Kapı: tests/test_denetim_noktasi_YAZARI_BLOKLAMAZ_ACIL_DURDUR_kaydi_F2_4_3.py"""
+        Kapı: backend/server/tests/test_denetim_noktasi_YAZARI_BLOKLAMAZ_ACIL_DURDUR_kaydi_F2_4_3.py"""
         tamam = False
         try:
             onceki = conn.execute("PRAGMA busy_timeout").fetchone()[0]
@@ -274,7 +274,7 @@ class AiGecmisiKarisimi:
                     # ⚠️ C2-3.4 (2-C incelemesi A3): "sahipsiz" Y104 tanımı hasta/seans kapısıyla (`silme_yetkisi._yabanci`: Python
                     # `.strip().lower()`) AYNI normalleştirmeyle — SQLite LOWER yalnız ASCII küçültür, TRIM yalnız ' ' kırpar; kayıtlı
                     # hekimin `\t`/NBSP/`Ö` varyantlı (eski / içe aktarılmış) kaydı "sahipsiz" sayılıp cihaz dışından siliniyordu.
-                    # Kapı: tests/test_ai_TUM_KLINIK_cihaz_disi_SAHIPSIZ_tanimi_hasta_ile_AYNI_C2_3_4.py
+                    # Kapı: backend/server/tests/test_ai_TUM_KLINIK_cihaz_disi_SAHIPSIZ_tanimi_hasta_ile_AYNI_C2_3_4.py
                     conn.create_function("pemf_sahip", 1, lambda s: (s or "").strip().lower())
                     kosul = "pemf_sahip(operator_email) = ? OR pemf_sahip(operator_email) = ''"
                     params: list = [op]
@@ -456,7 +456,7 @@ class AiGecmisiKarisimi:
                     # birlikte verildiğinde YALNIZ KİMLİKSİZ eski kayıtlar: başka hayvanın (aynı adlı) kimlikli kaydı bu
                     # hastanın listesine girmesin (ölçüldü — "kaldığın yerden" şeridi yanlış hastanın analizini gösteriyordu).
                     # Yalnız ad verilen (eski istemci) sorgu tam adla tüm kayıtları bulur. Kapı:
-                    # tests/test_ai_gecmisi_AD_SUZGECI_kimliksiz_ve_TAM_D218.py.
+                    # backend/server/tests/test_ai_gecmisi_AD_SUZGECI_kimliksiz_ve_TAM_D218.py.
                     # C2-1.10: "tam ad" eşitliği D2.22 taşımasının ve arayüz anahtarının KURALIYLA (Türkçe-doğru küçültme + NFC
                     # + boşluk; aksan ve ı/i korunur) — "mia"/"ışık" yazımlı eski kayıt düşmez, "Miami" yine gelmez.
                     from pemf_backend.common.turkce_metin import arama_katla as _katla

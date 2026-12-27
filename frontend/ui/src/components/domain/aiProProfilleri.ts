@@ -7,7 +7,7 @@
  *
  * ⚠️ Bu tablo tek kaynaktır: hangi profilin hangi modelleri görebildiği başka hiçbir yerde
  * tekrarlanmaz (AI Hub'daki `modes` bölüşümünün AI Pro karşılığı). Kapı:
- * tests/test_ai_pro_arayuz_profil_tablosu.py — araştırmacı listesinde "kedi" geçerse KIRMIZI.
+ * frontend/ui/tests/test_ai_pro_arayuz_profil_tablosu.py — araştırmacı listesinde "kedi" geçerse KIRMIZI.
  *
  * ⚠️ Backend profil BİLMEZ (AI Pro uçları sahip kararıyla auth-muaf) ve bu tabloya göre yetki
  * VERMEZ; kısıt yalnız arayüzdedir. Güvenlik onay mührüyle sağlanır: `/propose` modeli mühürler,

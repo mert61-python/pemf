@@ -7,7 +7,7 @@
 #   (0) `yayin_oncesi_suit.ps1` (ZORUNLU kip) → geçmezse manifest YAZILMAZ, DURUR. Atlama anahtarı YOK.
 #   (1) `tools/release/make_manifest.py <ManifestArgs>` → manifest. Düşerse DURUR.
 # Yükleme (gh release …) bu betikte YOK — BUILD.md §6 sırasıyla ELLE (Ö.4-Y1: yayın durdurulmuştur; bugün koşturulmaz).
-# Kapı: tests/test_katmanli_yayin_Y30_SUITI_once_kosar_4A_devir4.py
+# Kapı: tools/build/tests/test_katmanli_yayin_Y30_SUITI_once_kosar_4A_devir4.py
 #
 # KULLANIM (depo kökünden ya da herhangi bir yerden):
 #   pwsh -File tools\release\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets\release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
@@ -20,7 +20,7 @@ param(
   [Parameter(Mandatory = $true)][string[]]$ManifestArgs,
   [string]$Python = "",
   [string[]]$PytestOnek = @(),
-  [string]$Hedef = "tests"
+  [string]$Hedef = ""   # boş = süitin TAMAMI (pyproject testpaths)
 )
 $ErrorActionPreference = 'Stop'
 $kok = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -32,7 +32,7 @@ if (-not $Python) {
 }
 
 # --- 0) Y30: YAYIN ÖNCESİ ZORUNLU TAM SÜİT ---
-$kancaVar = ($PytestOnek.Count -gt 0) -or ($Hedef -ne 'tests')
+$kancaVar = ($PytestOnek.Count -gt 0) -or [bool]$Hedef
 if ($kancaVar -and $env:PEMF_Y30_DENETIM_KANCASI -ne '1') {
   throw "Y30 denetim kancasi (-PytestOnek / -Hedef) yayinda KULLANILMAZ - tam suit daraltilamaz, manifest YAZILMADI (yalniz denetim: PEMF_Y30_DENETIM_KANCASI=1)."
 }
@@ -55,7 +55,7 @@ if ($kancaVar) {
 }
 
 # --- 0b2) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR.
-# Taban tests/mutasyon_tabani.json · kosu DENETIM\araclar\mutasyon\kos.sh · kapi tests/test_MT2c_yayin_mutasyon_kapisi.py.
+# Taban tools/ci/mutasyon_tabani.json · kosu DENETIM\araclar\mutasyon\kos.sh · kapi tools/ci/tests/test_MT2c_yayin_mutasyon_kapisi.py.
 # Denetim kancasi kipinde (DAR SUIT - bu manifest zaten YAYINLANAMAZ) atlanir ve damgalanir.
 if ($kancaVar) {
   Write-Host "[KATMANLI-YAYIN] !!! MUTASYON KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
@@ -83,7 +83,7 @@ if ($kancaVar) {
 # --- 0d) C0 (istem 91 · Y364 · PLAN-C §b C0-1): PAKET YOL TABANI — base-app / base-deps yol listeleri + model zip tarifleri + başlatıcı
 # sözleşmesi `tools/ci/paket_yol_tabani.json` ile BİREBİR (fark yalnız izin listesiyle). Kaynak taşıması paketin İÇİNİ sessizce
 # değiştirmesin: düşen kaynak, kayan hedef, deps'e geçen app dosyası (sahada her yayında ~1,49 GB). Denetim kancası kipinde damgalanır.
-# Kapı: tests/test_C0_paket_yol_tabani_BIREBIR.py
+# Kapı: tools/ci/tests/test_C0_paket_yol_tabani_BIREBIR.py
 if ($kancaVar) {
   Write-Host "[KATMANLI-YAYIN] !!! PAKET YOL TABANI KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
 } else {
@@ -93,7 +93,7 @@ if ($kancaVar) {
 
 # --- 0e) C1 (istem 91 · Y365 · PLAN-C §e): ÇEVRİMDIŞI PAKET BAYAT DEĞİL — güncel kilitsha8'in (Python + npm + cargo kilitleri) geliştirici
 # çevrimdışı kurulum paketi SSD'de ya da özel depo sürüm ekinde (cevrimdisi-<kilitsha8>) olmalı; kilit değişip paket yeniden
-# üretilmediyse internetsiz kurulum kur.ps1'de "BAYAT" der. Ürünü etkilemez ama yayın onu bekler. Kapı: tests/test_C1_tasinabilirlik_PAKET_KAPISI.py
+# üretilmediyse internetsiz kurulum kur.ps1'de "BAYAT" der. Ürünü etkilemez ama yayın onu bekler. Kapı: tools/ci/tests/test_C1_tasinabilirlik_PAKET_KAPISI.py
 if ($kancaVar) {
   Write-Host "[KATMANLI-YAYIN] !!! CEVRIMDISI PAKET KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
 } else {

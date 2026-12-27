@@ -39,7 +39,7 @@
  * hesaplıyor AMA `_readCurrent()` onu KULLANMIYOR — hassasiyeti `0.066` sabitiyle bölüyor
  * (SensorManager.cpp:508 vs 520-523). ESP'de VCC≈5 V ve bölücü yok olduğu için k≈1 ve
  * hata görünmüyordu; bir bölücü eklendiği an ESP'nin akımı ORAN KADAR yanlış olurdu.
- * Burada türetilen hassasiyet GERÇEKTEN kullanılır. Kapı: tests/test_stm_akim_firmware.py
+ * Burada türetilen hassasiyet GERÇEKTEN kullanılır. Kapı: firmware/tests/test_stm_akim_firmware.py
  *
  * ============================================================================
  * NEDEN RMS
@@ -67,7 +67,7 @@
  *  ⚠️ D5.06 (B-8.14): tanım eskiden YALNIZ main.c'deydi → pemf_akim.c'deki çakışma korkuluğu (#error) makroyu HİÇ görmüyordu;
  *  bayrak 1 yapılsa da derleme TEMİZ bitiyordu. Artık iki çeviri biriminin de içerdiği bu ortak başlıkta (global -D ile de
  *  verilebilir). ⚠️ NTC'ler fiziksel bağlanmadan 1 YAPMAYIN. A-47: bu yalnız DERLEME korkuluğudur — termal kesme EKLENMEZ.
- *  Kapı: tests/test_ntc_acs712_korkulugu_ONISLEMDE_D5_06.py */
+ *  Kapı: firmware/tests/test_ntc_acs712_korkulugu_ONISLEMDE_D5_06.py */
 #ifndef PEMF_NTC_TERMAL_ENABLED
 #define PEMF_NTC_TERMAL_ENABLED 0
 #endif

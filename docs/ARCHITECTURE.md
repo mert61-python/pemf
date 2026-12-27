@@ -46,7 +46,7 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 > **Bobin topolojisi — tek kaynak `backend/server/src/pemf_backend/device/live_state.py::STM_COIL_IDS` /
 > `ESP_COIL_IDS`:** STM32 **1-7** (bobin 6-7 faz-4 kararıyla ESP'den STM'ye taşındı),
 > ESP tarafında yalnız **slot 8** kaldı; kartı **ESP8266** (`firmware/esp8266_pemf_coil`),
-> **cihazı YOK, yol uykuda**. Kapı: `tests/test_bobin_topolojisi.py`.
+> **cihazı YOK, yol uykuda**. Kapı: `backend/server/tests/test_bobin_topolojisi.py`.
 
 > ⚠️ **MQTT/ESP yolu VARSAYILAN OLARAK UYKUDA** — `PEMF_ESP_ENABLED=0`
 > (`live_state.py:144`). Bu hâlde MQTT dinleyicisi **hiç başlamaz** ("MQTT dinleyicisi
@@ -77,8 +77,8 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 - **STM disconnect / ESP alarm** → `_emergency_stop_all` (tüm transport'lar).
 - **Açılış mutabakatı** (`backend_service`) — çökme sonrası tüm bobinlere STOP.
 - **Tünel → auth zorla** (`_force_auth_for_tunnel`) — internete kimliksiz erişim engeli.
-- **Backend tedavi safety-clamp'i YOK** (bilinçli, B-1.5 · Y9; geri eklenmez) — backend'de STM duty tavanı (`STM32_DUTY_MAX_RATIO = None`) ve sıcaklık eşiği yok; termal kesme hiçbir katmanda yok (A-47). ⚠️ **Protokol-geçerlilik sınırı AYRI ve TAŞIYICIDIR** (`device/stm32_protocol_limits`: STM freq 1–25000 Hz, faz 0–360°, ESP freq ≤1000 Hz, AI Pro duty ≤0,50): firmware aralık dışı freq/fazı NACK'ler; kaldırılırsa bobin sessizce sürülmez (kapı `tests/test_hc_protokol_siniri_TASIYICI.py`).
-- **Firmware duty sınırı VAR ve TAŞIYICIDIR** (shoot-through koruması — "gereksiz" sanılıp kaldırılmaz): kart kip tavanının üstünü NACK'ler (`main.c` `DUTY_MAX_BIPOLAR` 0,5 · `DUTY_MAX_UNIPOLAR` 1,0 — D1.101 · Y20) ve ISR bipolar darbeyi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` tick ile kıstırır (unipolar `tpp − 1`). Kapı `tests/test_klemp_anlatimi_UCLU_AYRIM_D6_04.py`.
+- **Backend tedavi safety-clamp'i YOK** (bilinçli, B-1.5 · Y9; geri eklenmez) — backend'de STM duty tavanı (`STM32_DUTY_MAX_RATIO = None`) ve sıcaklık eşiği yok; termal kesme hiçbir katmanda yok (A-47). ⚠️ **Protokol-geçerlilik sınırı AYRI ve TAŞIYICIDIR** (`device/stm32_protocol_limits`: STM freq 1–25000 Hz, faz 0–360°, ESP freq ≤1000 Hz, AI Pro duty ≤0,50): firmware aralık dışı freq/fazı NACK'ler; kaldırılırsa bobin sessizce sürülmez (kapı `backend/server/tests/test_hc_protokol_siniri_TASIYICI.py`).
+- **Firmware duty sınırı VAR ve TAŞIYICIDIR** (shoot-through koruması — "gereksiz" sanılıp kaldırılmaz): kart kip tavanının üstünü NACK'ler (`main.c` `DUTY_MAX_BIPOLAR` 0,5 · `DUTY_MAX_UNIPOLAR` 1,0 — D1.101 · Y20) ve ISR bipolar darbeyi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` tick ile kıstırır (unipolar `tpp − 1`). Kapı `backend/server/tests/test_klemp_anlatimi_UCLU_AYRIM_D6_04.py`.
 
 ## Tek giriş noktası
 

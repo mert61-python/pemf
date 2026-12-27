@@ -76,7 +76,7 @@ def get_all_patients(request: Request, limit: int = 0, offset: int = 0):
     _enforce_patient_auth(request)
     # ⚠️ DALGA-1 §7 (1-B §9 #3 — D5): DB'siz kipte (açılışta açılamadı, D1.37 / Y43) `get_patient_database` HEMEN `RuntimeError` verir;
     # try DIŞINDA çağrıldığı için yanıt 500 "beklenmeyen sunucu hatası" oluyordu. 503 + "hasta yok demek değil, yeni kart açmayın" iletisi
-    # (okuma hatasıyla AYNI eylem). Kapı: tests/test_hasta_listesi_DB_siz_kipte_503_D1S7.py
+    # (okuma hatasıyla AYNI eylem). Kapı: backend/server/tests/test_hasta_listesi_DB_siz_kipte_503_D1S7.py
     try:
         db = get_patient_database()
     except Exception:
@@ -93,7 +93,7 @@ def get_all_patients(request: Request, limit: int = 0, offset: int = 0):
     # Sayfalama artik SQL'de; 'total' ise desifre gerektirmeyen COUNT ile alinir.
     off = max(0, offset)
     # SG.G1 (sahip gözlemi 2026-10-13): istemci etkin profili bildirdiyse (`X-PEMF-Profil`) yalnız o profilin hasta / denekleri — liste
-    # ve 'total' AYNI koşulla (sayfalama tutarlı). Başlıksız eski istemci bugünkü gibi hepsini görür. Kapı: tests/test_profil_ayrimi_SG_G1_G2.py
+    # ve 'total' AYNI koşulla (sayfalama tutarlı). Başlıksız eski istemci bugünkü gibi hepsini görür. Kapı: backend/server/tests/test_profil_ayrimi_SG_G1_G2.py
     profil = istek_profili(request)
     # ⚠️ D2-3.1 (2-D incelemesi · D2.66'nın ilk yarısı): okuma KATI — okunamayan hasta DB'si "hasta yok" (200 success, 0) DEĞİL, 503.
     # Eskiden arayüz "Henüz hasta kaydı yok." gösteriyordu; operatör masadaki hayvana yeni kart açıyordu (geçici arızada çift kart).
@@ -125,7 +125,7 @@ def add_new_patient(patient: PatientInput, request: Request):
         # yüzünden gönderilmeyen her alanı "" taşıyordu → arayüzün yalnız değişeni gönderen düzenlemesi (`duzenlemePayloadu`, lost-update
         # savunması) ırkı değişen hastanın adını, türünü, yaşını, sahibini, telefonunu, e-postasını SİLİYORDU (2.4.2'de de). Açıkça ""
         # gönderilen alan BOŞALTILIR (kullanıcı kutuyu sildi). Emsal: `settings_router.update_settings` "CANLI KAYIP" (`exclude_unset`).
-        # Ekleme kolu (aşağıda) AYNEN — tam satır. Kapı: tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py.
+        # Ekleme kolu (aşağıda) AYNEN — tam satır. Kapı: backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py.
         gonderilen = patient.dict(exclude_unset=True)
         gonderilen.pop("id", None)
         if not gonderilen:
@@ -136,14 +136,14 @@ def add_new_patient(patient: PatientInput, request: Request):
         return {"status": "success" if success else "error", "patient_id": patient_id}
     # ⚠️ D2.41 (B-2.11): hastanın SAHİBİ sunucu kuralından (jeton; kanıtsız kayıtlı-hekim beyanı → sahipsiz; operatörsüz
     # klinikte beyan — Kural 2). Eskiden LAN'dan jetonsuz başka bir hekimin adına hasta açılabiliyordu ("Benim" listesine).
-    # Kapı: tests/test_kayit_atfi_COZUMLENMIS_operator_D241.py.
+    # Kapı: backend/server/tests/test_kayit_atfi_COZUMLENMIS_operator_D241.py.
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
     payload["operator_email"] = cozumlenmis_operator(request, payload.get("operator_email", ""))
     # ⚠️ Y110 (S-B2.2 · A-61 · B2-2.7): kayıtlı operatörlü cihazda kimliği çözülemeyen YENİ hasta AÇILMAZ — 428. Eskiden eski
     # APK / LAN / kilit sonrası eski jetonla SAHİPSİZ hasta açılıyordu ve arayüzün kapsam kuralı (`patientScope.inScope`) onu
     # kliniğin HER hekiminin "Benim" listesinde sayıyordu. Operatörsüz klinik (Kural 2) ve GÜNCELLEME (yukarıda) değişmez.
-    # Kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler (Y113). Kapı: tests/test_hasta_ekleme_KAYITLI_cihazda_KIMLIKSIZ_428_Y110.py
+    # Kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler (Y113). Kapı: backend/server/tests/test_hasta_ekleme_KAYITLI_cihazda_KIMLIKSIZ_428_Y110.py
     if not payload["operator_email"] and kayitli_operator_var():
         raise HTTPException(
             status_code=428,
@@ -161,7 +161,7 @@ def remove_patient(patient_id: str, request: Request):
     _enforce_patient_auth(request)
     db = get_patient_database()
     # ⚠️ D2.72 (Y92): kayıtlı operatörlü cihazda yalnız KENDİ kaydı, kimlik jetondan (bkz. security/silme_yetkisi.py).
-    # Kapı: tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
+    # Kapı: backend/server/tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
     from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
 
     sahipler = db.operator_sahipleri([patient_id])
@@ -174,7 +174,7 @@ def remove_patient(patient_id: str, request: Request):
     # ⚠️ Y108 (S-B.5 · O-B.8): olmayan hasta 404 (seans uçlarıyla aynı — D2.43); eskiden `200 {"status":"error"}` → arayüz
     # "Hasta silinemedi" diyordu (başka cihazda zaten silinmiş hasta için "silme çalışmıyor"). Sıra: önce kimlik/sahiplik
     # (yukarıda — kimliksize varlık bilgisi verilmez), sonra varlık. Var olan kaydın silinememesi 404 DEĞİL, 500.
-    # Kapı: tests/test_hasta_TEKIL_silme_OLMAYAN_404_Y108.py
+    # Kapı: backend/server/tests/test_hasta_TEKIL_silme_OLMAYAN_404_Y108.py
     if str(patient_id) not in sahipler:
         _iz.kimlikli_yaz(request, "patient.delete", scope=f"id={patient_id}", item_count=0, outcome="bulunamadi")
         raise HTTPException(status_code=404, detail=ceviri.t("hasta.hata.bulunamadi"))
@@ -262,7 +262,7 @@ def remove_all_patients(request: Request, payload: DeleteAllPayload = DeleteAllP
     # ⚠️ D2.11 (B-2.9 · sahip kararı A-03): kliniğin TAMAMINI silme YALNIZ cihazın kendi ekranından (loopback; tünel /
     # ters-proxy sayılmaz). Telefon ya da ağdaki başka cihaz — geçerli cihaz token'ıyla da — silemez. Eskiden bu uç LAN'dan
     # (ve tünelden) token'sız tek istekle tüm hasta defterini VACUUM'lu siliyordu (ölçüldü).
-    # Kapı: tests/test_hasta_TUMUNU_SIL_yalniz_cihazdan_D211_A03.py.
+    # Kapı: backend/server/tests/test_hasta_TUMUNU_SIL_yalniz_cihazdan_D211_A03.py.
     from pemf_backend.security.auth import cihazin_kendisinden_mi
 
     if not cihazin_kendisinden_mi(request):
@@ -276,7 +276,7 @@ def remove_all_patients(request: Request, payload: DeleteAllPayload = DeleteAllP
     # ⚠️ Y106 (S-B.3): kayıtlı operatörlü klinikte kliniğin TAMAMINI silme SEÇİLİ operatör (jeton) ister — kimliksiz (kimse
     # seçili değil, kilit sonrası eski jeton) 428; silme izi o hekimin adına (`kimlikli_yaz` jetondan). Eskiden cihaz ekranından
     # kimliksiz silinip iz sahipsiz kalıyordu. A-03 (yukarıda) AYNEN; operatörsüz klinik (Kural 2) etkilenmez. Kimlik DB'si
-    # okunamıyorsa ileti arızayı söyler (Y113). Kapı: tests/test_hasta_TUMUNU_SIL_KIMLIK_ister_Y106.py
+    # okunamıyorsa ileti arızayı söyler (Y113). Kapı: backend/server/tests/test_hasta_TUMUNU_SIL_KIMLIK_ister_Y106.py
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
     if kayitli_operator_var() and not cozumlenmis_operator(request):  # beyan YOK → yalnız jeton

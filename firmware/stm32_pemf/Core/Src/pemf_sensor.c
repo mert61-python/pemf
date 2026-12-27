@@ -218,7 +218,7 @@
  * oku → yaz → GERİ OKU; tutmazsa (yeniden RT'siz) bekleyip yeniden dene; yine tutmazsa ayar DOĞRULANAMADI → `B=` HİÇ basılmaz
  * (fail-closed: yanlış ölçekli alan seans CSV'sine / AI Pro `achieved_B`'ye gitmesin). Çarpanı geri okunan kazançtan türetmek
  * SEÇİLMEDİ: GAIN 7'de tam ölçek ±4,92 mT ve taşma SARAR (sessiz) — sahibin 1–10 mT bandını ölçemez (bkz. yukarıdaki gerekçe).
- * ⚠️ HAL_Delay YOK (sensör kodu ana döngüyü tutamaz — tests/test_stm_sensor_firmware.py): AÇILIŞTA (ana döngü ve DDS ISR'ı
+ * ⚠️ HAL_Delay YOK (sensör kodu ana döngüyü tutamaz — firmware/tests/test_stm_sensor_firmware.py): AÇILIŞTA (ana döngü ve DDS ISR'ı
  * başlamadan) bütçeli tick beklemesi; ÇALIŞMA ANINDA doğrulanamamış hat `MAG_YENIDEN_YOKLAMA_MS` aralıkla (Y285; eskiden 10 pencere)
  * RT alır ve damga dolunca deneme yapılır, tutmazsa RT'siz `MLX90393_AYAR_DENEME` kez (bloklamayan durum makinesi — diğer Poll
  * adımları gibi birkaç kısa I2C işlemi).

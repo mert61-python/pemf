@@ -147,7 +147,7 @@ def get_db():
 def _json_sonlu(x):
     """DALGA-1 §7 (1-C §9 #11 — D5): sonlu OLMAYAN sayı (1.9.50'nin tekil bobin ucundan koşu kaydına yazabildiği inf / nan) yanıtta
     None olur — JSON serileştirmesi (`allow_nan=False`) patlayıp seansın kaydını 500'de TUTMASIN. Yapı ve sonlu değerler AYNEN kalır.
-    Kapı: tests/test_gecmis_detay_INF_kosu_satiri_500_vermez_D1S7.py"""
+    Kapı: backend/server/tests/test_gecmis_detay_INF_kosu_satiri_500_vermez_D1S7.py"""
     if isinstance(x, float):
         return x if math.isfinite(x) else None
     if isinstance(x, dict):
@@ -269,7 +269,7 @@ def export_csv(
     # ⚠️ O-A3.7 (2-B incelemesi) · S-D.1 [ÖNERİLEN UYGULANDI, Y123]: kimlik LİSTESİZ ("Tümünü") istek kliniğin TÜM seans geçmişini
     # (hasta adı, notlar) verir → kayıtlı operatörlü klinikte KİMLİK ister (jetonsuz 428; Y103 "kimse seçili değilse kayıt
     # gösterilmez" ilkesinin dışa aktarma yüzü). Kimlikli hekim tümünü alır (rol modeli yok — A-28); operatörsüz klinik (Kural 2)
-    # ve kimlik listeli istek DEĞİŞMEZ. Kapı: tests/test_csv_KIMLIK_LISTESIZ_istek_kayitli_klinikte_KIMLIK_ister_OA37.py
+    # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_KIMLIK_LISTESIZ_istek_kayitli_klinikte_KIMLIK_ister_OA37.py
     if not session_ids.strip() and request is not None:
         from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
@@ -292,10 +292,10 @@ def export_csv(
                 )
         # ⚠️ D2.16 (B-3.24): geçmiş anahtar kümesi (keyset, `before_id`) SAYFALARIYLA sonuna kadar okunur — sınır YOK. Eskiden
         # tek sorgu `limit=10000` ile kırpıyordu: yoğun klinikte "Tümünü dışa aktar" CSV'sinde EN ESKİ tıbbi kayıtlar işaretsiz
-        # düşüyordu (ölçüldü: 10.001 seansta 10.000 satır). Kapı: tests/test_csv_TUMU_disa_aktarim_KESILMEZ_D216.py
+        # düşüyordu (ölçüldü: 10.001 seansta 10.000 satır). Kapı: backend/server/tests/test_csv_TUMU_disa_aktarim_KESILMEZ_D216.py
         # ⚠️ D2-3.3 (2-D incelemesi): sayfalar TEK anlık görüntü değil — okuma sürerken geri yükleme (REPLACE_ALL) başlar/biterse
         # dosya iki durumun karışımı ya da eski geçmişin ilk sayfası olur (AUTOINCREMENT: yeni kimlikler büyük → sonraki sayfa boş).
-        # Nesil sayacı (`_ice_aktar`; tek = sürüyor) değiştiyse dosya VERİLMEZ, 409. Kapı: tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
+        # Nesil sayacı (`_ice_aktar`; tek = sürüyor) değiştiyse dosya VERİLMEZ, 409. Kapı: backend/server/tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
         _nesil = _geri_yukleme_nesli(db)
         if _nesil % 2:
             return JSONResponse(status_code=409, content={"detail": _csv_geri_yukleme_suruyor()})
@@ -426,7 +426,7 @@ def export_patient_pdf(patient_name: str, pdf_gen=Depends(get_pdf_gen)):
 
 def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:
     """⚠️ D2.72 (B-6.26 · Y92): seans (tıbbi kayıt) silme yalnız KENDİ kaydına; kimlik jetondan; operatörsüz klinik
-    kısıtsız (Kural 2). Kural tek yerde: security/silme_yetkisi.py. Kapı: tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
+    kısıtsız (Kural 2). Kural tek yerde: security/silme_yetkisi.py. Kapı: backend/server/tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
     Denetlenen `{kimlik: sahip}` sözlüğünü döner (B2-1.3: DELETE yalnız bunlara)."""
     from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
 
@@ -442,7 +442,7 @@ def _suruyor_detay() -> str:
 def _suren_seans_reddi(request: Request, kimlikler, olay: str, scope: str) -> None:
     """⚠️ B2-1.5: SÜREN seansın satırı silinirse tedavi donanımda sürer ama doz satırları ebeveynsiz yazılır, ACİL DURDUR
     olayı FK'dan YAZILAMAZ (ölçüldü) → 409, hiçbir şey silinmez. ⚠️ Ö.4-Y8: `_session_lock` ALINMAZ (ACİL DURDUR beklemez;
-    `dict.get` atomik). Kapı: tests/test_seans_SURERKEN_kaydi_silinemez_B2_1_5.py"""
+    `dict.get` atomik). Kapı: backend/server/tests/test_seans_SURERKEN_kaydi_silinemez_B2_1_5.py"""
     try:
         from pemf_backend.api import api_server as _api
 
@@ -464,7 +464,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     ⚠️ D2.43 (B-2.7 · B-2.10): tedavi kaydının (uygulanan doz dahil) geri dönüşsüz silinmesi izsizdi ve olmayan seansı
     silmek 'success' dönüyordu → her silme `kimlikli_yaz` ile izlenir (kimlik sunucuda çözülür), olmayan seans 404
     (iz `bulunamadi`). Sıra: önce kimlik/sahiplik (D2.72 — kimliksize varlık bilgisi verilmez), sonra varlık.
-    Kapı: tests/test_seans_tekil_silme_IZ_ve_404_D243.py.
+    Kapı: backend/server/tests/test_seans_tekil_silme_IZ_ve_404_D243.py.
     """
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
@@ -478,7 +478,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     _suren_seans_reddi(request, [session_id], "history.delete", scope)
     # ⚠️ D2.17 (B-3.27): "bu hastanın acil durdurma kaydını ve dozunu kim sildi" — bağlı kayıtların SAYILARI silmeden
     # ÖNCE alınır ve ize girer (içerik değil). Özet okunamazsa silme KISITLANMAZ; iz bunu söyler.
-    # Kapı: tests/test_seans_tekil_silme_OZETI_IZDE_D217.py.
+    # Kapı: backend/server/tests/test_seans_tekil_silme_OZETI_IZDE_D217.py.
     try:
         ozet = db.seans_silme_ozeti(session_id)
     except Exception:
@@ -530,7 +530,7 @@ def delete_sessions_bulk(request: Request, payload: HistoryBulkDeletePayload, db
     _suren_seans_reddi(request, istenen, "history.delete_bulk", f"{len(istenen)} seans")
     # ⚠️ O-B.7 (D2.17'nin toplu ikizi): silinecek seansların bağlı kayıt SAYILARI (olay, ACİL DURDUR, doz = bobin koşusu, sensör)
     # silmeden ÖNCE ve YALNIZ silinecek (sahipliği denetlenmiş) kimliklerle alınıp ize girer — içerik değil. Özet okunamazsa silme
-    # KISITLANMAZ; iz bunu söyler. Kapı: tests/test_seans_toplu_silme_OZETI_IZDE_OB7.py
+    # KISITLANMAZ; iz bunu söyler. Kapı: backend/server/tests/test_seans_toplu_silme_OZETI_IZDE_OB7.py
     _silinecek = sorted(set(istenen) & set(denetlenen))
     try:
         ozet = db.seans_silme_ozeti_toplu(_silinecek)
@@ -568,7 +568,7 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
     # ⚠️ Y107 (S-B.4 · O-B.9): kayıtlı operatörlü klinikte seans notu (tıbbi kayıt) KİMLİK ister — kimliksiz (jetonsuz LAN, kilit
     # sonrası eski jeton) 428, not değişmez, deneme izde `reddedildi`. Kimlikli HER hekim düzenler (klinik içi paylaşım; sahiplik
     # sorulmaz), iz düzenleyenin adına. Operatörsüz klinik (Kural 2) değişmez; kimlik DB'si okunamıyorsa Y113 iletisi.
-    # Kapı: tests/test_seans_notu_KIMLIK_ister_Y107.py
+    # Kapı: backend/server/tests/test_seans_notu_KIMLIK_ister_Y107.py
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 

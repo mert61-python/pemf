@@ -25,7 +25,7 @@ _DIR = Path(__file__).parent.resolve()
 #: satir) ve `load_cabin_config(None)` URETIMDE DORT yerden cagriliyor:
 #:   backend/server/src/pemf_backend/api/ai_router.py:985,1009 · backend/ai/src/pemf_ai_service/predictors.py:104,115
 #: Bu yuzden varsayilan artik CAGIRANDAN gelir (`varsayilan_yaml`); profil kabugu
-#: kendi `_DIR`ini gecirir. Kapi: tests/test_cv_ortak_tek_uygulama.py
+#: kendi `_DIR`ini gecirir. Kapi: backend/ai/tests/test_cv_ortak_tek_uygulama.py
 DEFAULT_CONFIG_YAML = _DIR / "cabin_config_example.yaml"
 
 #: Profil kimligi kabuktan gelir; ortak varsayilan notr kalir.
@@ -245,7 +245,7 @@ class CabinConfig:
     output: OutputCfg
     source_path: str = ""
     # AI-2 (hoca petri v2 / fantom v3, 2026-10-12): iki bolum de OPSIYONEL — A2 tek uygulamasina tasindi (§3.4),
-    # profil kopyasi alinmadi. Kapi: tests/test_cv_ortak_PLAKA_ve_FANTOM_v3_bolumleri_AI2_C1.py
+    # profil kopyasi alinmadi. Kapi: backend/ai/tests/test_cv_ortak_PLAKA_ve_FANTOM_v3_bolumleri_AI2_C1.py
     multiwell: MultiwellCfg = field(default_factory=MultiwellCfg)
     phantom_v2: PhantomV2Cfg = field(default_factory=PhantomV2Cfg)
 
@@ -326,7 +326,7 @@ def _sonlu_yapilandirma(kaynak, alanlar: dict) -> None:
 
 
 #: Y73: kabin YAML'ının yanındaki kimlik dosyası (`pemf_backend.network.mqtt_kimlik.KABIN_KIMLIK_ADI` ile AYNI ad — pemf_ai backend'i
-#: içe aktarmaz; ad `tests/test_kabin_CV_mqtt_kimligi_pemf_cv_Y73.py` ile kilitli).
+#: içe aktarmaz; ad `backend/server/tests/test_kabin_CV_mqtt_kimligi_pemf_cv_Y73.py` ile kilitli).
 KABIN_KIMLIK_DOSYASI = "cabin_mqtt_kimlik.yaml"
 
 

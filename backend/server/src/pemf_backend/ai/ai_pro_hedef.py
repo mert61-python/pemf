@@ -17,7 +17,7 @@ veteriner davranışı bit-bit aynıdır. Fantom/petri sağlayıcıları Faz 2'd
 ⚠️ pemf_ai İMPORT'U MODÜL SEVİYESİNDE YASAK: `tools/build/build_backend_exe.ps1` PYZ arşivinde
 pemf_ai bytecode'u görürse build'i durdurur (kod koruması: pemf_ai yalnız .pyd olarak sevk edilir).
 Tüm pemf_ai erişimi fonksiyon gövdesinde olmalı — ai_router'ın kendi deseni de budur.
-Kapı: tests/test_ai_pro_saglayici_delegasyon.py
+Kapı: backend/server/tests/test_ai_pro_saglayici_delegasyon.py
 
 SÖZLEŞMELER (kedi yolundan türetildi, DEĞİŞTİRİLMEDİ):
   localize(frame_bgr, hedef_id) -> (localized, x_mm, y_mm, z_mm, guven, overlay_bgr,
@@ -1657,7 +1657,7 @@ class PetriSaglayici(_EmCvSaglayici):
     #: DIŞINDA, kameradan önce) ve kare başına ~0,34 s (YOLO11m-seg CPU dahil). README'deki 2,8 s
     #: bu ölçümle uyuşmuyor (orada cihaz belirtilmemiş). Kamera devrinde beklenen tek bir TUR
     #: olduğundan 8 s, yavaş bir klinik PC'sinde bile geniş pay bırakır (ölçümün ~20 katı).
-    #: Kapı: tests/test_ai_pro_arastirma_gercek_pipeline.py bir kareyi kapsadığını doğrular.
+    #: Kapı: backend/ai/tests/test_ai_pro_arastirma_gercek_pipeline.py bir kareyi kapsadığını doğrular.
     join_timeout_s = 8.0
 
     def _yukleyici(self):

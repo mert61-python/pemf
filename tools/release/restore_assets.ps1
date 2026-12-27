@@ -17,7 +17,7 @@
 #
 # ⚠️ OLCULDU (2026-08-18): `assets/models/ai_models` altindaki dosyalarin cogu yayinlanmis
 # paketlerde yedekli; hicbir yayinda kopyasi olmayan 11 kucuk dosyayi git tasiyor. Bu betik
-# yayinlardaki yariyi indirir. `tests/test_yedek_kapsami.py` bu ayrimi kilitler.
+# yayinlardaki yariyi indirir. `backend/ai/tests/test_yedek_kapsami.py` bu ayrimi kilitler.
 #
 # ⚠️ 2. TUR DENETIMI [3.5] (2026-08-20): CEKIRDEK MODEL (inference_cat_organ, ~200 MB — AI Pro
 # organ lokalizasyonu) 2026-08-10'da home.zip'ten CIKARILIP yalniz base-deps.zip'e tasindi
@@ -25,7 +25,7 @@
 # saatlik akis SON kapida ("cekirdek model (cat_organ) VAR" → exit 1) oluyordu. Artik profil
 # zip'lerine EK olarak deps katmanindan `_internal/ai_models/` alti da (yalniz o!) acilir.
 # Test kancalari (-DepsZipYolu/-YalnizCekirdek/-KokOverride): PEMF_PKG_OUT emsali — test gercek
-# agi/dizini kullanmasin. Kilit: tests/test_restore_assets_cekirdek.py
+# agi/dizini kullanmasin. Kilit: tools/build/tests/test_restore_assets_cekirdek.py
 # =============================================================================
 [CmdletBinding()]
 param(
@@ -129,7 +129,7 @@ foreach ($p in $Profiller) {
 # HIC getirmiyordu: belgelenen sirayla kurulan derleme makinesi PT'siz EXE/installer uretir (renal XAI ve in-process
 # Yara-Kapanma sahada olur) ve betik yine "Geri yuklendi" derdi. Ayni kurallar: sha256 ZORUNLU, uyusmazsa kurulum
 # IPTAL. Parcalar ana zip'ten SONRA, liste sirasiyla acilir (launcher ile ayni sira). Ad sozlesmesi: <profil>-<n>.zip, n>=2.
-# Kilit: tests/test_restore_assets_MODEL_PARCALARI_D416.py
+# Kilit: tools/build/tests/test_restore_assets_MODEL_PARCALARI_D416.py
 foreach ($p in $Profiller) {
   if (-not $manifest.profiles.$p) { continue }  # ana profil yoksa parcasi da yok (yukarida uyarildi)
   # 4B-2.7: TEK ogeli dizi boolean'da ogesinin degerini alir (@($null) -> $false) ve `if` deyiminin ciktisi diziyi ACAR

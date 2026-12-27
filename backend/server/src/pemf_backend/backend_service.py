@@ -15,7 +15,7 @@ from pathlib import Path
 # donanım dönüşümleri AÇIKKEN `VideoCapture` açılışı 7,8–9,1 sn + çözünürlük isteği 15–24 sn
 # (tarama 25 sn, Fotoğraf Çek 23,6 sn); değişken "0" iken açılış 0,27 sn + istek ~0 sn. cv2 İÇE AKTARILDIKTAN SONRA kurmak ETKİSİZ
 # (ölçüldü: 7,8 + 23,9 sn) → yalnız burada, giriş noktasında. `setdefault`: kullanıcının / kurulumun açık değeri EZİLMEZ.
-# Kapı: tests/test_KD_kamera_acilisi_MSMF_giris_noktasi.py
+# Kapı: backend/server/tests/test_KD_kamera_acilisi_MSMF_giris_noktasi.py
 os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 
 # ── IMPORT KOKU (2026-09-19 F-E · C8 2026-12-27) ──────────────────────────────
@@ -210,7 +210,7 @@ def _configure_logging(app_data_dir: Path, level: str) -> None:
     # salt-okur) süreç BURADA — crash handler kurulmadan, hiçbir günlüğe yazmadan — ölüyordu (ikinci hesabın backend'i
     # hiç açılmıyor, sebep yok; ölçüldü). Artık kullanıcının geçici dizinine düşülür, neden ilk ERROR satırıdır ve
     # açılış sürer (DB açılamazsa DB'siz kısıtlı kip — Y9). Yedek de açılamazsa özgün hata yükselir.
-    # Kapı: tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py.
+    # Kapı: backend/server/tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py.
     yedege_dusus = None
     try:
         file_handler = _dosya_handler(log_dir)
@@ -814,7 +814,7 @@ def _a9_kilidinde(fn, *arg, logger: logging.Logger):
     çağırıyordu — librosa ilk çağrıda sklearn / scipy … TEMBEL içe aktarır; aynı anda `scratch-warmup` kilit altında celldetection →
     albumentations / huggingface_hub kuruyordu → yara ısıtması 9 açılışın 6'sında `KeyError: '<modül>'` ile düştü (A9 yarış imzası;
     yarım modül öteki AI uçlarını da zehirleyebilir). Kilit `_KILIT_BEKLEME_SN` içinde alınamazsa `agir_import` ile AYNI kural:
-    kilitsiz + UYARI (donmak 500'den kötü). Kapı: tests/test_SHP15_ses_isitmasi_A9_KILIDINDE_*.py"""
+    kilitsiz + UYARI (donmak 500'den kötü). Kapı: backend/server/tests/test_SHP15_ses_isitmasi_A9_KILIDINDE_*.py"""
     from pemf_backend.ai import agir_import as _ai
 
     if not _ai._KILIT.acquire(timeout=_ai._KILIT_BEKLEME_SN):
@@ -935,7 +935,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
       * STM `DONANIM_KARAR_YEDEK_S` içinde bağlanmazsa YALNIZ ÖLÇÜM (`stm_bagli=False`, `uygula=False` → yakma YOK; durum
         `/api/health`'te görünür) — gerçek karar ilk bağlantıya kalır.
     ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
-    `tests/test_donanim_guncellemesi_EL_SIKISMADAN_SONRA_karar_tablosu_D1120_D1121.py`."""
+    `backend/server/tests/test_donanim_guncellemesi_EL_SIKISMADAN_SONRA_karar_tablosu_D1120_D1121.py`."""
     bus = event_bus or get_event_bus()
     verildi = threading.Event()
     kilit = threading.Lock()
@@ -1024,8 +1024,8 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
        `PEMF_FW_AUTO_UPDATE` tanımsızsa kart uyumsuzsa yazılır; kaynaktan koşu / klon / test / tezgâh (Y2) yalnız ÖLÇER. Açık
        değer her yerde kazanır: yalnız '1' açar, '0' (kill-switch) ve başka HER değer ('false', 'true', boş…) kapatır. Karar
        TEK yerde: `firmware_manager.otomatik_yakma`. Kapılar (değer davranışla ölçülür, D1.107):
-       `tests/test_firmware_manager.py::test_KRITIK_kill_switch_DEGERI_olculur_Y1_D1107` (kaynak) +
-       `tests/test_OF1d_oto_firmware_KURULU_URUNDE_varsayilan_ACIK_Y321.py` (kurulu ürün tablosu).
+       `backend/server/tests/test_firmware_manager.py::test_KRITIK_kill_switch_DEGERI_olculur_Y1_D1107` (kaynak) +
+       `backend/server/tests/test_OF1d_oto_firmware_KURULU_URUNDE_varsayilan_ACIK_Y321.py` (kurulu ürün tablosu).
     ⚠️ STM bağlı değilse / internet yoksa hiçbir şey yakılmaz; durum `/api/health`te görünür
        (fail-quiet ≠ fail-silent).
     """
@@ -1366,7 +1366,7 @@ def _destek_paketi_mi(argv: list[str] | None) -> list[str] | None:
     Sahada Python YOK: backend ÇÖKMÜŞKEN destek paketi (PII maskeli zip — `pemf_backend.maintenance.support_bundle`) kurtarma gibi
     PEMF_Backend.exe'nin alt komutuyla alınır: `PEMF_Backend.exe --destek-paketi [--cikti X.zip] [--veri-dizini DİZİN]`.
     Eskiden RUNBOOK "backend çökmüşse: python backend\\server\\src\\pemf_backend\\destek_paketi.py" diyordu — sahada çalışmayan bir yol. Kendi bayrakları
-    ana ayrıştırıcıya sızmasın diye argparse'tan ÖNCE ayrılır. Kapı: tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py"""
+    ana ayrıştırıcıya sızmasın diye argparse'tan ÖNCE ayrılır. Kapı: backend/server/tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py"""
     av = list(sys.argv[1:] if argv is None else argv)
     if "--destek-paketi" not in av:
         return None

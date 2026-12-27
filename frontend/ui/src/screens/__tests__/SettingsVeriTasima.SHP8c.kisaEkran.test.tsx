@@ -1,5 +1,5 @@
 /**
- * SHP-8 (c) + modal kaydırılabilirlik kapısı (`tests/test_modal_kaydirilabilir_kapisi.py`, birleşik ağaçta ÖN-BİRLEŞTİRME'de KIRMIZI) — "Yedek al /
+ * SHP-8 (c) + modal kaydırılabilirlik kapısı (`frontend/ui/tests/test_modal_kaydirilabilir_kapisi.py`, birleşik ağaçta ÖN-BİRLEŞTİRME'de KIRMIZI) — "Yedek al /
  * geri yükle" penceresi KISA / YATAY telefonda (yükseklik 360): açıklama + iki düğme + SİLER uyarısı ekrana sığmaz → gövde KAYAR (ScrollView +
  * pencereden türeyen tavan), "Kapat" gövdenin DIŞINDA sabit satırda (kaydırmadan ulaşılır). Eskiden düz View: alt kısım kırpılıyor, "Kapat"a ve
  * geri yükleme düğmesine kısa ekranda ulaşılamıyordu.

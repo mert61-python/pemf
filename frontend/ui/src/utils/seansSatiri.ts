@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Seans satırının SAF yardımcıları (R243 D:G5b-4b) — Seans Geçmişi listesi (`TreatmentHistoryScreen`) ve hasta sayfası (`HastaSayfasi`,
- * UX-024) AYNI kaynaktan yazar: durum etiketi (`STATUS_ANAHTARLARI` — sunucu sözlüğüyle eşliği `tests/test_seans_durum_etiketi.py`),
+ * UX-024) AYNI kaynaktan yazar: durum etiketi (`STATUS_ANAHTARLARI` — sunucu sözlüğüyle eşliği `backend/server/tests/test_seans_durum_etiketi.py`),
  * tarih (UX-077 tek biçim), "gerçekleşen / planlanan" süre (SHP-10). Ekran dosyasında kalsalardı hasta sayfası Geçmiş ekranını (ve onun
  * indirme / paylaşım yerel modüllerini) Hastalar ekranına taşırdı.
  */

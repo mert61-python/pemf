@@ -69,7 +69,7 @@ TIER_ENFORCED: bool = _flag("PEMF_TIER_ENFORCED", False)
 # `_supabase_entitlement` tanımadığı tier'ı SESSİZCE "baslangic"e düşürür → ödeme yapan
 # kullanıcı en düşük katman muamelesi görür ve hiçbir yerde hata görünmez.
 # `kullandikca` (8. parti, ön ödemesiz üyelik) bu yüzden buraya eklendi.
-# Kilit: tests/test_tier_kullandikca_tanimi.py
+# Kilit: backend/server/tests/test_tier_kullandikca_tanimi.py
 VALID_TIERS = {"baslangic", "kullandikca", "pro", "pro_plus"}
 # Kuyruk bypass'ı YALNIZ Pro+'ta. Kullandıkça-öde bilerek DIŞARIDA: yeni bir ayrıcalık icat
 # etmiyoruz, yalnız sessiz düşürmeyi kapatıyoruz. Kuyruk gerçekten açılacaksa (bugün

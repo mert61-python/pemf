@@ -27,7 +27,7 @@ repos:
         # ⚠️ ISTISNA (denetim 2026-08-18): `assets/models/ai_models/` altindaki 11 dosya BILEREK
         # depoda — yayinlanmis hicbir pakette kopyalari yok, makine kaybinda geri getirilemezlerdi
         # (en buyugu 3,2 MB). Genel 2 MB esigi DEGISMEDI; yalniz bu yol muaf.
-        # Gercek tavan (GitHub'in 100 MiB sert siniri) `tests/test_yedek_kapsami.py` ile kilitli:
+        # Gercek tavan (GitHub'in 100 MiB sert siniri) `backend/ai/tests/test_yedek_kapsami.py` ile kilitli:
         # o dizine 100 MiB ustu bir dosya girerse test KIRILIR.
         # (KU2 · Y364-4: eski ikinci istisna `training_archive/` depodan kaldırıldı — YALNIZ SSD.)
         exclude: '^(assets/models/ai_models|firmware/stm32_pemf)/'
@@ -51,7 +51,7 @@ repos:
   # denetimi commit ANINA tasir; yalniz versions.json degisince kosar.
   # C1 (B §d-5): TEK Python cozucu — PEMF_PYTHON > ../python.exe (KOK, Y355) > ../../python.exe (worktree KOK/is/<ad>) >
   # yalniz CI'da (CI=1) PATH'teki python (setup-python). Hicbiri yoksa DUSER (eskiden PATH'teki python'a SESSIZCE duserdi —
-  # Windows'ta o cogu zaman Store yonlendiricisi: "Python bulunamadi", cikis 49). Kapi: tests/test_C1_tasinabilirlik_B_satirlari.py
+  # Windows'ta o cogu zaman Store yonlendiricisi: "Python bulunamadi", cikis 49). Kapi: tools/ci/tests/test_C1_tasinabilirlik_B_satirlari.py
   - repo: local
     hooks:
       - id: changelog-surum-kapisi
@@ -63,7 +63,7 @@ repos:
       # YS1d · Y320 (4): frontend-ci ESLint'i (audit B-10.1) zincir kapilarinda KOSMUYORDU -> 48 HATA birikti, 25-11 CI kirmizisi.
       # Commit'te DEGISEN frontend/ui dosyalarinda YALNIZ HATA duzeyi: ESLint 9 `--quiet` uyari kurallarini hic kosmaz (1 479 uyari
       # CI'da bilgi amacli kalir). Duz yapilandirma frontend/ui altinda -> oradan kosar, yol oneki atilir. node_modules yoksa (npm
-      # kurulmamis klon) DUSER - sessiz atlama yok. Kapi: tests/test_eslint_commit_kapisi_YS1d.py.
+      # kurulmamis klon) DUSER - sessiz atlama yok. Kapi: tools/ci/tests/test_eslint_commit_kapisi_YS1d.py.
       - id: eslint-arayuz-hata
         name: ESLint frontend/ui (yalniz hata duzeyi, degisen dosyalar)
         entry: bash -c 'cd frontend/ui && node node_modules/eslint/bin/eslint.js --quiet --no-warn-ignored "${@#frontend/ui/}"' --

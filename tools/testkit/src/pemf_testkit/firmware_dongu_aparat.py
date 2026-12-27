@@ -2,7 +2,7 @@
 """STM ANA DÖNGÜ KOŞUM TAKIMI — Python tarafı (Dalga 1 · 1-G · D1.106). ⚠️ pytest TOPLAMAZ (`test_` ön eki yok).
 
 GERÇEK firmware (`main.c`, `pemf_sensor.c`, `pemf_akim.c`, `stm32f4xx_it.c`, `stm32f4xx_hal_msp.c`,
-`system_stm32f4xx.c`) + GERÇEK vendored HAL 1.8.5 + `tests/firmware_host/dongu/dongu_kosum.c` MSVC x64'te ya da
+`system_stm32f4xx.c`) + GERÇEK vendored HAL 1.8.5 + `firmware/tests/host/dongu/dongu_kosum.c` MSVC x64'te ya da
 (Y344-1, CT2 f2) GCC mingw-w64 x64'te derlenir (`PEMF_CC=<gcc>`; gcov ölçümü `PEMF_FW_KAPSAM=1` → `tools/ci/firmware_kapsam.py`)
 (VEH + tek adım yazmaç modeli; ayrıntı C dosyasının başında). Derlemeden önceki biçim dönüşümleri (anlam aynı, sayıları
 DOĞRULANIR — sıfır dönüşüm = aparat kör → hata; `__weak` dönüşümü YALNIZ MSVC — GCC'de gerçek zayıf sembol):
@@ -34,7 +34,7 @@ HAL_SRC = FW / "Drivers" / "STM32F4xx_HAL_Driver" / "Src"
 HAL_INC = FW / "Drivers" / "STM32F4xx_HAL_Driver" / "Inc"
 CMSIS_INC = FW / "Drivers" / "CMSIS" / "Include"
 CMSIS_DEV = FW / "Drivers" / "CMSIS" / "Device" / "ST" / "STM32F4xx" / "Include"
-TAKIM = kok() / "tests" / "firmware_host" / "dongu"
+TAKIM = kok() / "firmware" / "tests" / "host" / "dongu"
 
 HAL_MODULLERI = [
     "stm32f4xx_hal.c",

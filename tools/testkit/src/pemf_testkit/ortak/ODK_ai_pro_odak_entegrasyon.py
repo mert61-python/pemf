@@ -16,7 +16,7 @@ from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit import kok
 
 KOK = str(kok())
-ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
+ORNEK = os.path.join(KOK, "backend", "server", "tests", "veri", "odak_kalibrasyon_ornek.json")
 P2, M2 = (200.0, 100.0), (-40.0, -140.0, 0.0)
 
 

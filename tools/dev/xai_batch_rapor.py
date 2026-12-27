@@ -46,7 +46,7 @@ from urllib.parse import quote
 # ⚠️ F4 taşımasından beri `utils` depo kökünde DEĞİL; yalnız kök eklendiği için ses kolu
 #    (`pemf_backend.ai.ses_kalitesi`) her kayıtta `ModuleNotFoundError` verdi, kayıt kayıt yutuldu ve araç
 #    exit 0 ile bitti. Kök İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
-#    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
+#    Kapı: tools/dev/tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
         if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():

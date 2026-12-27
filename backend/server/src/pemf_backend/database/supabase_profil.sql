@@ -21,7 +21,7 @@
 -- CİHAZ TARAFI (`backend/server/src/pemf_backend/network/sync_worker.py`) bu dosya uygulanmadan da çalışır: eski fonksiyon yükteki `profil`i yok sayar,
 -- resolve satırında `profil` anahtarı olmadığından yerel profil ezilmez ve yeniden gönderme yapılmaz. Dosya uygulanınca resolve
 -- satırları `profil` taşır; daha önce profilsiz gönderilmiş kayıtlar kayıt başına BİR KEZ yeniden gönderilir (geri doldurma).
--- Kapı: `tests/test_CH2_profil_BULUTA_S_SG8.py`.
+-- Kapı: `backend/server/tests/test_CH2_profil_BULUTA_S_SG8.py`.
 --
 -- SIRA: `supabase_secure_v2.sql` + `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql` uygulanmış olmalı (aşağıdaki kapı denetler).
 -- UYGULAMA (yayın hazırlığında, SAHİPLE): python tools/dev/supabase_sql.py --dosya backend/server/src/pemf_backend/database/supabase_profil.sql --yaz

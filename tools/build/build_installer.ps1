@@ -246,8 +246,8 @@ Write-Step "React Frontend Web Export"
 # Olculdu: `frontend/` 15 commit GERIDE idi -> arayuz degisiklikleri masaustu paketine HIC
 # ULASMIYORDU (dogrulanan ornek: web'de canli ses kaydi coken hata `pf/`de duzeltildi ama
 # paket eski agactan uretiliyordu). Ikinci klon kaldirildi; tekrar olusmasi
-# tests/test_frontend_tek_kaynak.py ile kilitlendi.
-# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tests/test_installer_frontend_aynalama.py)
+# tools/build/tests/test_frontend_tek_kaynak.py ile kilitlendi.
+# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tools/build/tests/test_installer_frontend_aynalama.py)
 $FrontendDir = Join-Path $ProjectRoot "frontend/ui"
 
 if ($env:PEMF_SKIP_FRONTEND -eq '1') {

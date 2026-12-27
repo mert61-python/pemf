@@ -12,7 +12,7 @@ NEDEN: C planı kaynak klasörlerini taşıyacak. Eskiden spec bazı hedefleri K
 
 ⚠️ Bu modül içe aktarma YAPMAZ (yalnız sabit): derleme araçları onu dosya yolundan yükler (`paket_sozlesmesi.py`), ürün
 `pemf_backend.common.paket_yollari` olarak toplar. Değer değiştirmek = paket içi yol değiştirmek = sahadaki güncelleme uyumu (PLAN-C §b tablo) yeniden kanıtlanır.
-Kapı: tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
+Kapı: tools/ci/tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
 """
 
 # Kod koruması uygulanan birinci taraf paket (PYZ DIŞI; diskte yalnız `.pyd` / `.pyenc`). C9 (Y366-1): eski adı `ai_hub`.

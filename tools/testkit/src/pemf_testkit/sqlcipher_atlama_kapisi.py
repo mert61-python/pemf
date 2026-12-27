@@ -10,7 +10,7 @@ aynı ölçüt (atlama nedeninde harf duyarsız "sqlcipher") HER pytest koşusun
 Bilinçli benzetim (CI-eşdeğeri atlama sayımı): `PEMF_SQLCIPHER_ATLAMA_SERBEST=1` — liste yine basılır, çıkış kodu değişmez.
 
 Kurulum: `tools/testkit/src/pemf_testkit/plugin.py` `pytest_configure` içinde `kur(config)`; tek başına `-p sqlcipher_atlama_kapisi` ile de yüklenir.
-Kapı: tests/test_sqlcipher_atlama_YEREL_kapi_A46.py."""
+Kapı: tools/ci/tests/test_sqlcipher_atlama_YEREL_kapi_A46.py."""
 
 from __future__ import annotations
 

@@ -9,8 +9,8 @@
  * işaretliyor ve `/api/settings/retention` `clockSuspect` (neden metni ya da null) döndürüyor; ekran şüpheyi ve sonucunu SÖYLEMELİ,
  * onay düğmesi `clock_confirm: true` göndermeli. Düğme olmadan sahada saklama SÜRESİZ dururdu (yalnız teknik destek açabilirdi).
  * GERÇEK: SettingsScreen, apiClient, config. GET yanıtı GERÇEK backend fikstürü (`__fixtures__/retentionAnonim.D254.json` —
- * `clockSuspect: null` alanı dahil; tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py tazeliğini denetler); şüpheli durumun
- * metni ve onayın uca etkisi tests/test_saat_SICRAMASI_geri_donussuz_islem_yapmaz_A73_F2_1_2.py'de GERÇEK uçla ölçülür.
+ * `clockSuspect: null` alanı dahil; backend/server/tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py tazeliğini denetler); şüpheli durumun
+ * metni ve onayın uca etkisi backend/server/tests/test_saat_SICRAMASI_geri_donussuz_islem_yapmaz_A73_F2_1_2.py'de GERÇEK uçla ölçülür.
  * Sahte (ekran dışı): fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));

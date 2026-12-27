@@ -7,7 +7,7 @@ fikstüründe: o dosyanın testleri) KIRMIZI; süit sürer, backend işi 120 dk 
 TÜM iş parçacıklarının yığını · süreç / sistem belleği · torch iş parçacığı sayısı · süreç-geneli ağır-import kilidinin
 (`pemf_backend.ai.agir_import._KILIT`, RLock — sahibi repr'de) ve Scratch tek-iş kilidinin durumu.
 ⚠️ Asılan iş parçacığı öldürülemez (Python'da yok): daemon olarak kalır, işçi süreç kapanınca biter. Kapı:
-`tests/test_CY1a_gercek_model_ZAMAN_SINIRI.py`.
+`tools/ci/tests/test_CY1a_gercek_model_ZAMAN_SINIRI.py`.
 """
 
 from __future__ import annotations

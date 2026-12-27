@@ -2,7 +2,7 @@
 /**
  * UX-022 (istem 136B G5-AI): termal ısı haritası termal görüntünün kendi kırmızı-sarısıyla karışıyordu, ölçeği yoktu, başlığı
  * büyük harfle ~26 sözcüktü. Sunucu artık termal haritayı TEK RENK KONTUR çizer ve `xai_gosterim: "kontur"` döner
- * (tests/test_UX022_*.py). Arayüz: konturlu haritada başlık KISA ("Modelin dikkat ettiği bölge" + açıklanan karar) ve altında
+ * (backend/ai/tests/test_UX022_*.py). Arayüz: konturlu haritada başlık KISA ("Modelin dikkat ettiği bölge" + açıklanan karar) ve altında
  * "ince ↔ kalın" ölçeği. KARŞIT: `xai_gosterim` yoksa (eski sunucu, jet harita) eski başlık kalır, ölçek YAZILMAZ.
  */
 let mockMode = "veterinarian";

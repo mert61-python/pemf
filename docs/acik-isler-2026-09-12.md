@@ -140,7 +140,7 @@ Depo içine yazmayı **reddeder** (depo public, dosya düz metin).
 | ~~**B3**~~ | ⛔ doz kalibrasyonu KALDIRILDI (sahip 2026-09-21) | Firmware temiz derleniyor (28 kaynak, `_printf_float` BAĞLI); `--cikti` → `pemf.bin/.hex/.elf` + SHA256. Reflash artık OTOMATİK firmware güncellemesi → `stm32-uzaktan-guncelleme-plani.md` |
 | **D1** | Mobil saha testi | Liste hazır (Kademe 6, 42 senaryo). Koşmak sahipte |
 | **C1** | `resolve_device` SQL | ✅ zaten uygulanmış (yukarıdaki düzeltme) |
-| **A2** | `.iss` sürüm etiketi | `1.9.33` → `1.9.50` (17 sürüm bayattı) + çıplak-ISCC uyarısı + kapı `tests/test_iss_surum_senkron.py` (4 test, mutasyon KIRMIZI) |
+| **A2** | `.iss` sürüm etiketi | `1.9.33` → `1.9.50` (17 sürüm bayattı) + çıplak-ISCC uyarısı + kapı `tools/build/tests/test_iss_surum_senkron.py` (4 test, mutasyon KIRMIZI) |
 | **B4 §2** | SQLCipher | ✅ sahada AÇIK ve çalışıyor — ama yukarıdaki anahtar-emaneti bulgusu |
 | **B4 §3** | Supabase RLS | ✅ **canlıda yeniden doğrulandı**: 6 tablonun altısı da anon'a `401/42501`; `resolve_device` RPC çalışıyor ve geçersiz kodda `[]` dönüyor (sızıntı yok) |
 | **B4 §4** | Cloudflare NAMED tünel | ⏳ **ÖLÇÜLEMEDİ.** Elle başlattığım backend'de `tunnelUrl` boştu ama o **launcher koşulu DEĞİL** — §2 ile birebir aynı tuzak, bu kez fark ettim ve iddia etmiyorum. Doğru ölçüm: uygulamayı launcher'dan aç → `GET /api/health` → `tunnelUrl` |
@@ -201,7 +201,7 @@ veri `db.plain.bak`ta kalır. Sonraki açılışta:
 
 ### Doğrulama
 
-- Kaynak kapıları: `tests/test_goc_yarim_kalirsa_db_kaybolmaz.py` → **10 test**, 3 yeni kapının
+- Kaynak kapıları: `backend/server/tests/test_goc_yarim_kalirsa_db_kaybolmaz.py` → **10 test**, 3 yeni kapının
   üçü de **mutasyonla KIRMIZI** ispatlandı.
 - **Ürün kapısı GEÇTİ** (`scratchpad/urun_yarim_goc.py`, EXE 18:04):
   `db` = 184320 bayt (gerçek veri), 176128'lik şablon **değil**; kayıt görünüyor; logda

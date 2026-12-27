@@ -5,7 +5,7 @@
 # betik ilerlemez. `publish_release.ps1` bu betiği ağa / kimlik bilgisine dokunmadan ÖNCE çağırır ve çıkış kodu
 # 0 değilse DURUR. (Ö.4-Y1: yayın durdurulmuştur — bu betik ve publish bugün koşturulmaz.)
 #
-# Neden ayrı ve ZORUNLU kipte: CI `pytest tests`i varsayılan kipte koşar; orada kardeş kaynak (assets\models
+# Neden ayrı ve ZORUNLU kipte: CI süiti varsayılan kipte koşardı; orada kardeş kaynak (assets\models
 # ağırlıkları, izlenmeyen test girdileri, frontend/ui) yoksa ≥193 test SESSİZCE atlanıyordu (88'i KRİTİK/KARŞIT).
 # "Yayın makinesi bayrağı ayarlar" güvencesinin hiçbir betikte karşılığı yoktu. Burada:
 #   PEMF_CAPRAZ_KAYNAK_ZORUNLU=1  → tools/testkit/src/pemf_testkit/capraz.py atlamayı BAŞARISIZLIĞA çevirir
@@ -17,15 +17,15 @@
 #   pwsh -File tools\release\yayin_oncesi_suit.ps1
 # Denetim / sandbox kancaları (yayın makinesinde KULLANILMAZ):
 #   -PytestOnek  pytest'i çağıran önek (varsayılan: <Python> -m pytest), ör. bekçili koşucu
-#   -Hedef       test hedefi (varsayılan: tests)
+#   -Hedef       test hedefi (varsayılan: boş = süitin TAMAMI, pyproject `testpaths` — C10)
 # Çıkış: pytest'in çıkış kodu (0 = geçti; ≠0 = YAYIN DURUR).
 #
-# Y176 (S-YH.7 = S-4BI.9) YEŞİL-SÜİT DAMGASI — yalnız TAM kipte (kancasız: -PytestOnek YOK, -Hedef 'tests'):
+# Y176 (S-YH.7 = S-4BI.9) YEŞİL-SÜİT DAMGASI — yalnız TAM kipte (kancasız: -PytestOnek YOK, -Hedef BOŞ):
 #   koşu BAŞINDA eski damga silinir (kırmızı / yarıda kesilen koşu eski damgayı bırakmaz), süit GEÇİNCE
 #   `<git-dizini>\pemf-y30-damga.json` yazılır (koşu başındaki HEAD · izlenen ağaç özeti `agac` (GI3 · GI2-C.1) · UTC zaman · kip TAM). `make_manifest.py` yayın
 #   dizinine (`assets\release`) yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister; tek istisna paket / sha değiştirmeyen
 #   ve rollout'u DÜŞÜREN "acil fren" çağrısıdır. Kancalı (denetim / sandbox) koşu damgaya DOKUNMAZ.
-#   Kapı: tests/test_Y176_yesil_suit_damgasi.py
+#   Kapı: tools/build/tests/test_Y176_yesil_suit_damgasi.py
 #
 # Y312 (sahip 20-11: "tam testlerde süreler kısalsın" · "xdist kur") PARALEL SÜİT — pytest-xdist KURULUYSA TAM kip süiti
 #   `-n <işçi> --dist loadgroup` ile koşar (seri ~1 sa 47 dk). İşçi = min(8, fiziksel çekirdek, ⌊RAM GB / 5⌋) — PX ölçümü (guii, 20-11):
@@ -35,18 +35,18 @@
 #   Y176 damgası ve "kanca yok" kuralı AYNEN. xdist YOKSA süit SERİ koşar + UYARI satırı (yayın DURMAZ).
 #   -Isci 0  → elle SERİ (paralelde ortam sorunu çıkarsa geri dönüş; yine TAM kip) · -Isci <n> → n işçi.
 #   Kancalı (denetim) kip SERİ kalır: denetim koşucusunun bekçisi kendi sürecinde kurulur, xdist işçisine GEÇMEZ.
-#   Kapı: tests/test_yayin_oncesi_suit_PARALEL_Y312.py
+#   Kapı: tools/build/tests/test_yayin_oncesi_suit_PARALEL_Y312.py
 # =============================================================================
 param(
   [string]$Python = "",
   [string[]]$PytestOnek = @(),
-  [string]$Hedef = "tests",
+  [string]$Hedef = "",
   [int]$Isci = -1
 )
 $ErrorActionPreference = 'Stop'
 $kok = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 # Y176: TAM kip = kanca yok. `katmanli_yayin_hazirla.ps1` -Hedef'i HER ZAMAN geçirir → Hedef değerine bakılır, bağlı olup olmadığına değil.
-$tamKip = (-not $PSBoundParameters.ContainsKey('PytestOnek')) -and ($Hedef -eq 'tests')
+$tamKip = (-not $PSBoundParameters.ContainsKey('PytestOnek')) -and (-not $Hedef)
 function Get-Y30DamgaYolu([string]$Kok) {
   try { $gd = (& git -C $Kok rev-parse --absolute-git-dir 2>$null) } catch { return $null }
   if ($LASTEXITCODE -ne 0 -or -not $gd) { return $null }
@@ -112,9 +112,9 @@ if ($PSBoundParameters.ContainsKey('PytestOnek')) {
 $env:PEMF_CAPRAZ_KAYNAK_ZORUNLU = '1'
 $env:PEMF_GOLDEN_REQUIRED = '1'
 # CT1 c (istem 66 · Y324): YAYIN MAKINESI KIPI - `yalniz_yayin_makinesi` isaretli (Y sinifi: kurucu EXE, APK, base-deps.zip, sevk agaci,
-# Tauri NSIS sablonu, gomulu derleme Python'u, TR tabani) test burada ATLARSA KIRMIZI; CI'da gerekceli atlar (tests/ci_atlanan_defteri.json).
+# Tauri NSIS sablonu, gomulu derleme Python'u, TR tabani) test burada ATLARSA KIRMIZI; CI'da gerekceli atlar (tools/ci/ci_atlanan_defteri.json).
 # Yalniz derleme ciktisinda bulunan iki eser verilmemisse varsayilan yerinden verilir; yoksa ilgili Y testi KIRMIZI = once derleyin.
-# Kapi: tests/test_CT1c_ci_atlanan_defteri_KAPI.py
+# Kapi: tools/ci/tests/test_CT1c_ci_atlanan_defteri_KAPI.py
 $env:PEMF_YAYIN_MAKINESI = '1'
 if (-not $env:PEMF_SEVK_AGACI) {
   $sevkAgaci = Join-Path $kok 'PEMF_BUILD\dist\PEMF_Backend'
@@ -150,7 +150,8 @@ if ($tamKip) {
 $komut = $PytestOnek[0]
 $argumanlar = @()
 if ($PytestOnek.Count -gt 1) { $argumanlar += $PytestOnek[1..($PytestOnek.Count - 1)] }
-$argumanlar += @($Hedef, '-q', '-rfEs', '-p', 'no:cacheprovider') + $paralel
+if ($Hedef) { $argumanlar += $Hedef }   # boş: pytest depo kökünde pyproject `testpaths`i koşar (aşağıda Push-Location $kok)
+$argumanlar += @('-q', '-rfEs', '-p', 'no:cacheprovider') + $paralel
 
 Write-Host "[YAYIN-ONCESI] tam suit (ZORUNLU=1, GOLDEN_REQUIRED=1): $komut $($argumanlar -join ' ')"
 # ⚠️ PSModulePath (ölçüldü, 4-A ZORUNLU koşusu 2026-10-10): pwsh 7 kendi modül dizinlerini süreç PSModulePath'ine ekler;
@@ -162,7 +163,7 @@ Write-Host "[YAYIN-ONCESI] tam suit (ZORUNLU=1, GOLDEN_REQUIRED=1): $komut $($ar
 # ⚠️ S-4B.3 (4-A inc. A1 S4, ölçüldü 4-B): değişken SİLİNMEZ, BOŞ DİZEYE çekilir. Silinen değişkeni pwsh bir sonraki modül
 # (oto)yüklemesinde KENDİ yollarıyla yeniden kurar → python → powershell.exe 5.1 yine düşer (sonda: silme = dokunmama = KIRMIZI,
 # boş dize = YEŞİL). Bugün silme ile çağrı arasında otoyükleme yok; araya giren her cmdlet Y30'u sessizce bozardı. Boş dizede
-# her kabuk kendi varsayılanını kurar. Kapı: tests/test_yayin_oncesi_suit_PSMODULEPATH_otoyuklemeye_dayanikli_S4B3.py
+# her kabuk kendi varsayılanını kurar. Kapı: tools/build/tests/test_yayin_oncesi_suit_PSMODULEPATH_otoyuklemeye_dayanikli_S4B3.py
 $psModulYolu = $env:PSModulePath
 $env:PSModulePath = ''
 Push-Location -LiteralPath $kok

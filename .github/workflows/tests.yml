@@ -16,7 +16,7 @@ name: critical-path-tests
 #     (`urun_rust`, CY2) · Katman 7: junit özeti iş sayfasında,
 #     kapsam raporu eser, `ozet` işi dal / commit başına TEK tablo · Katman 8: her `uses:` tam SHA (yorumda sürüm) ·
 #   · Katman 9: `firmware` işi STM32'yi resmî Arm GNU 12.3.rel1 (CubeIDE ile aynı GCC 12.3.1) ile derler + bilgisayar koşum
-#     takımı testleri gcc + gcov (kart yazılımı kapsam tabanı + fark kapsamı). Kapılar: tests/test_CT2*.py
+#     takımı testleri gcc + gcov (kart yazılımı kapsam tabanı + fark kapsamı). Kapılar: tools/ci/tests/test_CT2*.py
 #
 # ⚠️ DENETİM 2026-08-09 (Tier 1) — CI GERÇEKTEN AÇILDI. Önceki hâlinde:
 #   • tetikleyici yalnız `main, master` idi; geliştirme AKTİF DALDA (production-hardening)
@@ -54,7 +54,7 @@ on:
         options: ["otomatik", "tam", "hedefli"]
         default: "otomatik"
       testler:
-        description: "hedefli kip: boşlukla ayrılmış test dosyası / düğüm kimliği (tests/…py[::düğüm])"
+        description: "hedefli kip: boşlukla ayrılmış test dosyası / düğüm kimliği (tools/ci/tests/…py[::düğüm])"
         type: string
         default: ""
       taban:
@@ -93,26 +93,26 @@ jobs:
   # CH2 (istem 99 · Y438 — sahip: "cı nın 1 turu neden bu kadar uzun sürüyor … her kırmızı çıktığında çok vakit kaybediyoruz"): backend
   # süiti TEK işte ~75 dk sürüyordu (4 vCPU koşucuda xdist `auto` = 2 işçi; CY2: işçi artırmak RAM sayfalaması → makine ÇOĞALTILIR).
   # Şimdi PARÇALI: `backend-parca` matrisi — parça 1..K süiti dosya düzeyinde, junit sürelerine göre DENGELİ ve BELİRLENİMCİ böler
-  # (tools/ci/ci_parca.py; tests/ci_parca_sureleri.json; GERÇEK-MODEL dosyaları tek parçada), her parça kendi makinesinde `-n auto --dist
-  # loadgroup` (Y312) + kendi kapsam verisi; parça 0 = TOPLAMA (`pytest tests --collect-only` düğüm listesi — KAYBOLAN test denetimi).
+  # (tools/ci/ci_parca.py; tools/ci/ci_parca_sureleri.json; GERÇEK-MODEL dosyaları tek parçada), her parça kendi makinesinde `-n auto --dist
+  # loadgroup` (Y312) + kendi kapsam verisi; parça 0 = TOPLAMA (`pytest --collect-only` düğüm listesi — KAYBOLAN test denetimi).
   # Birleştirme işi AYNI gerekli adı taşır (`backend (windows-latest)` — tools/ci/ci_sozlesmesi.json DEĞİŞMEZ): junit birleştirme + test
   # sayısı = toplama listesi, `coverage combine` + rapor, kapsam kilidi (paket toplamı — Y439 toleransı), atlanan / sqlcipher kapıları.
-  # Kapılar: tests/test_ci_parca_BELIRLENIMCI_CH2.py · tests/test_ci_junit_birlestir_SAYIM_CH2.py · tests/test_ci_parcali_backend_CH2.py
+  # Kapılar: tools/ci/tests/test_ci_parca_BELIRLENIMCI_CH2.py · tools/ci/tests/test_ci_junit_birlestir_SAYIM_CH2.py · tools/ci/tests/test_ci_parcali_backend_CH2.py
   backend-parca:
     name: ${{ matrix.parca == 0 && 'backend toplama' || format('backend parça {0}/{1}', matrix.parca, inputs.parca_sayisi || '6') }}
     runs-on: windows-latest
     # YGH: 25 dk 10-08'de (~790 test) kondu; süit bugün ~14 500 test. Parça ~12–15 dk; tek iş karşılaştırma kipi (parca_sayisi=1) ~75–90 dk
-    # → tavan tek iş kipine göre. Kapı: tests/test_ci_paralel_xdist_Y312.py (≥ 60).
+    # → tavan tek iş kipine göre. Kapı: tools/ci/tests/test_ci_paralel_xdist_Y312.py (≥ 60).
     timeout-minutes: 120
     # YS1a (Y320, 26-11): windows-latest konsolu cp1252 — `tools/ci/ci_modelleri.py` Türkçe "ğ / ı" yazarken UnicodeEncodeError ile
     # çıkış 1 verdi, testler HİÇ koşmadı (YG1 4e). Betik de kendini UTF-8'e çevirir; bu ikinci katman diğer Türkçe yazan adımlar için.
-    # Kapı: tests/test_ci_modelleri_konsol_kodlamasi_YS1.py.
+    # Kapı: tools/ci/tests/test_ci_modelleri_konsol_kodlamasi_YS1.py.
     env:
       PYTHONIOENCODING: utf-8
       CI_PARCA_TOPLAM: ${{ inputs.parca_sayisi || '6' }}
       # R241 R3 (S-CH2.2 / S-R0.1 'dönen' kolu): gerçek-model süreci İKİ OpenMP çalışma zamanı yükler (Intel libiomp5md + MSVC vcomp140);
       # meşgul beklemeleri 4 vCPU'da birbirini aç bırakıp testi 600 sn sınırına asıyordu (koşu 48619742338: tanı "dönen 3"). Yalnız CI —
-      # ürün bu değişkenleri ayarlamaz; iş parçacığı sayısı / sayısal sonuç aynı. Kapı: tests/test_R241_ci_openmp_PASIF_bekleme.py
+      # ürün bu değişkenleri ayarlamaz; iş parçacığı sayısı / sayısal sonuç aynı. Kapı: tools/ci/tests/test_R241_ci_openmp_PASIF_bekleme.py
       OMP_WAIT_POLICY: PASSIVE
       KMP_BLOCKTIME: "0"
     outputs:
@@ -132,7 +132,7 @@ jobs:
         with:
           # CT2 b (Y326 katman 2): ürünün GÖNDERDİĞİ yama — sevk ağacı `python310.dll` 3.10.2 = gömülü derleme Python'u (ölçüldü 28-11).
           # "3.10" setup-python'da 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı). Kaynak: tools/ci/ci_sozlesmesi.json `urun_python`.
-          # Kapı: tests/test_CT2b_ci_python_URUN_yamasi.py
+          # Kapı: tools/ci/tests/test_CT2b_ci_python_URUN_yamasi.py
           python-version: "3.10.2"
           cache: pip
 
@@ -192,7 +192,7 @@ jobs:
       # firmware kırmızı (önceden yalnız DAL KAPSAMLI pip önbelleği kurtarıyordu — ona güvenilmez). ORİJİNAL tekerlek (C1 çevrimdışı
       # paketi; sha = C1 tools/python/requirements-lock.txt) özel depoda (`pemf-ci-modelleri` sürüm `ci-tekerlekler-2026-12-05`) →
       # gizli anahtarla indirilir, SHA-256 doğrulanır (tutmazsa iş KIRMIZI), pip `--find-links` ile ORADAN kurar. Ürün bağımlılık
-      # paketi DEĞİŞMEZ (aynı tekerlek). Kapı: tests/test_YC1b_ci_mediapipe_tekerlegi_OZEL_DEPODAN.py
+      # paketi DEĞİŞMEZ (aynı tekerlek). Kapı: tools/ci/tests/test_YC1b_ci_mediapipe_tekerlegi_OZEL_DEPODAN.py
       - name: PyPI'den kalkan ürün tekerleği (özel depo + SHA-256)
         if: env.CI_PARCA_BOS != '1' && steps.pyortam.outputs.cache-hit != 'true'
         shell: bash
@@ -275,12 +275,12 @@ jobs:
         run: |
           # CT1 (istem 66, ölçüldü 27-11 CI eşinde): kısıtsız kurulum derleme kilidindeki packaging 26.2 → 26.4 ve typing-extensions
           # 4.15.0 → 4.16.0 YÜKSELTİYORDU — testler ürün kilidinden farklı sürümlerle koşuyordu. Kilit KISIT (-c) olarak verilir.
-          # Kapı: tests/test_CT1e_ci_ortami_KILITLE_ayni.py
+          # Kapı: tools/ci/tests/test_CT1e_ci_ortami_KILITLE_ayni.py
           pip install "pre-commit>=4.0,<5.0" -c tools/build/myenv-requirements.txt
           pre-commit install-hooks
 
       # CH2: Python ortamı İZİ — önbellek ıskasında kurulan ortamın `pip freeze`i önbelleğe girer; isabette AYNI olmalı ve sqlcipher
-      # bağlayıcısı içe aktarılmalı (A-46 aynen). Kapı: tests/test_ci_parcali_backend_CH2.py
+      # bağlayıcısı içe aktarılmalı (A-46 aynen). Kapı: tools/ci/tests/test_ci_parcali_backend_CH2.py
       - name: Python ortamı izi (önbellek doğrulaması)
         if: env.CI_PARCA_BOS != '1'
         shell: bash
@@ -331,7 +331,7 @@ jobs:
       # korur, dosya OKUNUR / dizin LİSTELENİR (19 kırmızı + 3 hata — UAC-süzgeçli belirteçle bile). D:\a\_temp'te aynı komut doğru.
       # Adım kilidi İŞLEVSEL ölçer; ölçülmüyorsa TEMP'i korumalı olağan profil biçimine getirir, yine olmazsa `$RUNNER_TEMP/pemf-tmp`'yi
       # hazırlayıp TEMP / TMP'yi oraya yönlendirir (GITHUB_ENV); hiçbiri ölçülmezse adım DÜŞER (süit boşuna koşmaz).
-      # Kapı: tests/test_ci_temp_acl_YS1j.py.
+      # Kapı: tools/ci/tests/test_ci_temp_acl_YS1j.py.
       - name: Koşucu TEMP ACL'i (olağan profil biçimi)
         if: runner.os == 'Windows' && env.CI_PARCA_BOS != '1'
         shell: bash
@@ -342,7 +342,7 @@ jobs:
       # (nsis-3.11.zip SHA1 ef7ff767… · nsis_tauri_utils v0.5.3 SHA1 75197fee… — ikili, yerel Tauri önbelleğiyle bayt bayt aynı) SHA-256
       # ile doğrulanır, Tauri düzeninde açılır; yol testlere `PEMF_MAKENSIS` ile verilir. Kapı: test_ci_workflow_gate.py (…NSIS_YS1k).
       # R241 R3: arşivler `python -m zipfile -e` ile açılır — `windows-latest` yeni imajında (win25-vs2026) Git Bash'te `unzip` YOK (çıkış 127,
-      # koşu 48613047517). Kapı: tests/test_R241_ci_windows_unzip_YOK.py.
+      # koşu 48613047517). Kapı: tools/ci/tests/test_R241_ci_windows_unzip_YOK.py.
       - name: NSIS (Tauri kurucu derleyicisi, sabit özet)
         if: runner.os == 'Windows' && env.CI_PARCA_BOS != '1'
         shell: bash
@@ -379,11 +379,11 @@ jobs:
       # ⚠️ Y312 · YGH (sahip 20-11 "CI paraleli de zincire"): adım PARALEL — `-n auto --dist loadgroup`. `loadgroup` ŞART:
       # tools/testkit/src/pemf_testkit/plugin.py zamanlayıcısı (tools/testkit/src/pemf_testkit/xdist_grup.py: dosya birimi + "seri" grubu tek işçide) yalnız loadgroup'ta devreye
       # girer; yalnız `-n` dosyaları işçilere BÖLER. pytest-cov işçi kapsamlarını birleştirir; junit'i denetleyici yazar. Kapı:
-      # tests/test_ci_paralel_xdist_Y312.py. (Y320: Linux pytest adımı Linux işiyle birlikte kalktı — YG1'in Linux
+      # tools/ci/tests/test_ci_paralel_xdist_Y312.py. (Y320: Linux pytest adımı Linux işiyle birlikte kalktı — YG1'in Linux
       # kırmızıları Linux uyumsuzluğuydu, paralel değil; YGH geri alması GEREKSİZ.)
       # ⚠️ KAPSAM RATCHET'İ YALNIZ WINDOWS'TA (2026-08-09 denetimi, Tier 3) — CH2'den beri BİRLEŞTİRME işinde (`coverage combine` →
       # "Kapsam kilidi": paket toplamı tabana göre, Y439 toleransıyla): parça kendi kapsam verisini yazar (`COVERAGE_FILE`), parça toplamı
-      # anlamsız olduğu için `--cov-fail-under=0`. Kapı: test_ci_workflow_gate.py (…ratchet…) · tests/test_ci_parcali_backend_CH2.py
+      # anlamsız olduğu için `--cov-fail-under=0`. Kapı: test_ci_workflow_gate.py (…ratchet…) · tools/ci/tests/test_ci_parcali_backend_CH2.py
       # YS1i (3bec8be9 koşusu): koşucu (runneradmin) YÜKSELTİLMİŞ → ürünün kilidi Administrators'a tam yetki verdiği için ACL /
       # ikinci-hesap benzetimleri ölçülemedi (24 kırmızı + 3 hata, kapsam %99,98). Süit, ürünün ve geliştiricinin koştuğu gibi
       # UAC-SÜZGEÇLİ belirteçle koşar (tools/ci/ci_kisitli_belirtec.py: Administrators yalnız-ret, bütünlük orta). `shell: bash`:
@@ -391,9 +391,9 @@ jobs:
       # ⚠️ Y439 (sahip 05-12 "Değişende %100, toplamda tolerans"; istem 77 YC1c) — R241 birleşiminde CH2 parçalı düzene TAŞINDI: parça
       # adımı ve birleştirme işindeki `coverage report` kapsam yüzünden DÜŞMEZ (iki kipte `--cov-fail-under=0` / `--fail-under=0`;
       # pyproject fail_under tabanın AYNASI). Paket toplamını birleştirme işindeki "Kapsam kilidi" karşılaştırır: tabana göre kapsanmayan
-      # satır artışı ≤ 10 (tests/kapsam_tabani.json → python_tolerans) GEÇER + UYARI (iş özetinde satırlar), fazlası KIRMIZI; değişen
+      # satır artışı ≤ 10 (tools/ci/kapsam_tabani.json → python_tolerans) GEÇER + UYARI (iş özetinde satırlar), fazlası KIRMIZI; değişen
       # satırlar (fark kapsamı) %100 AYNEN. Önceki hâl: 1ee58ff1'de sıraya bağlı 2 satır (%99,99) pytest adımını düşürdü, kilit adımı hiç
-      # koşmadı, satırlar yazılmadı. Kapı: tests/test_YC1c_Y439_kapsam_TOLERANSI.py
+      # koşmadı, satırlar yazılmadı. Kapı: tools/ci/tests/test_YC1c_Y439_kapsam_TOLERANSI.py
       - name: Kritik-yol testleri (parça)
         if: runner.os == 'Windows' && matrix.parca != 0 && env.CI_PARCA_BOS != '1'
         shell: bash
@@ -402,12 +402,12 @@ jobs:
           PEMF_GITLEAKS_ZORUNLU: "1"
           PEMF_DEMA_DIST_ZORUNLU: "1"   # YS1g: DEMA dist yukarıda derlenir → o kapı ATLANAMAZ
           # CT1 b (istem 66): model paketi TAM → eser / ağırlık yokluğu ATLAMA değil KIRMIZI (Y sınıfı yayın makinesi eserleri
-          # `capraz.atla(…, yalniz_yayin=True)` ile gerekçeli atlar — tests/ci_atlanan_defteri.json). Kapı: test_CT1b_ci_modelleri_COK_PARCALI.py
+          # `capraz.atla(…, yalniz_yayin=True)` ile gerekçeli atlar — tools/ci/ci_atlanan_defteri.json). Kapı: test_CT1b_ci_modelleri_COK_PARCALI.py
           PEMF_CAPRAZ_KAYNAK_ZORUNLU: "1"
           COVERAGE_FILE: kapsam-parca${{ matrix.parca }}.dat
         run: python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov --cov-report= --cov-fail-under=0 --junitxml=pytest-junit-parca${{ matrix.parca }}.xml
 
-      # CH2: TOPLAMA parçası — aynı ortam ve bayraklarla YALNIZ toplar (tam kipte `tests`, diğer kiplerde küme); düğüm listesi birleştirme
+      # CH2: TOPLAMA parçası — aynı ortam ve bayraklarla YALNIZ toplar (tam kipte hedefsiz = pyproject `testpaths`, diğer kiplerde küme); düğüm listesi birleştirme
       # işinin test sayısı denetiminin girdisi (parçaların birleşimi = bu liste; KAYBOLAN test = KIRMIZI). Toplama hatası iş KIRMIZI.
       - name: Toplama (düğüm listesi — KAYBOLAN test denetimi girdisi)
         if: runner.os == 'Windows' && matrix.parca == 0
@@ -418,7 +418,7 @@ jobs:
           PEMF_DEMA_DIST_ZORUNLU: "1"
           PEMF_CAPRAZ_KAYNAK_ZORUNLU: "1"
         run: |
-          hedef=(tests); [ "$CI_KIP" = tam ] || hedef=(@ci_kume.txt)
+          hedef=(); [ "$CI_KIP" = tam ] || hedef=(@ci_kume.txt)
           python tools/ci/ci_kisitli_belirtec.py python tools/ci/ci_junit_birlestir.py toplama --cikti toplama.json -- "${hedef[@]}" -p no:cacheprovider
 
       # YS1g: test başına sonuç (atlama NEDENİ dahil) junit eseri — kırmızı / atlama listesi günlükten değil buradan; CH2: parçanın junit'i
@@ -477,7 +477,7 @@ jobs:
           merge-multiple: true
 
       # CH2: junit'ler TEK dosyada (aşağıdaki kapılar aynen okur) + TEST SAYISI = TOPLAMA listesi (KAYBOLAN / FAZLA düğüm = KIRMIZI) +
-      # her parçadan bir junit. Kapı: tests/test_ci_junit_birlestir_SAYIM_CH2.py
+      # her parçadan bir junit. Kapı: tools/ci/tests/test_ci_junit_birlestir_SAYIM_CH2.py
       - name: Junit birleştirme + test sayısı denetimi (KAYBOLAN test yok)
         if: ${{ !cancelled() }}
         shell: bash
@@ -507,9 +507,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: python tools/ci/ci_sqlcipher_atlama_kapisi.py pytest-junit.xml
 
-      # CT1 c (istem 66 · Y324): SESSİZ ATLAMA BİTER — atlanan her test `tests/ci_atlanan_defteri.json`'da gerekçeli olmalı (yalnız Y =
+      # CT1 c (istem 66 · Y324): SESSİZ ATLAMA BİTER — atlanan her test `tools/ci/ci_atlanan_defteri.json`'da gerekçeli olmalı (yalnız Y =
       # yalnız yayın makinesi eseri, P = platform / ortam). Defterde olmayan atlama, M / D kaydı, model / eser nedenli kayıt ve koşuda
-      # atlamayan (bayat) kayıt → KIRMIZI. Kapı: tests/test_CT1c_ci_atlanan_defteri_KAPI.py
+      # atlamayan (bayat) kayıt → KIRMIZI. Kapı: tools/ci/tests/test_CT1c_ci_atlanan_defteri_KAPI.py
       - name: Atlanan defteri kapısı (CT1 c)
         if: ${{ !cancelled() && env.CI_KIP == 'tam' }}
         run: python tools/ci/ci_atlanan_kapisi.py pytest-junit.xml
@@ -523,7 +523,7 @@ jobs:
       # Kapsam RATCHET'i (2026-08-09 Tier 3 · CH2): parçaların kapsam verileri birleştirilir ve raporlanır. Y439 (sahip 05-12; R241
       # birleşimi — tek iş düzenindeki pytest adımı gibi): `coverage report` iki kipte `--fail-under=0` — kapsam yüzünden DÜŞMEZ; paket
       # toplamını aşağıdaki "Kapsam kilidi" tam kipte tabana göre (≤ python_tolerans satır) KARŞILAŞTIRIR, değişen satırlar %100 AYNEN.
-      # Kapı: test_ci_workflow_gate.py (…ratchet…) · tests/test_ci_parcali_backend_CH2.py · tests/test_YC1c_Y439_kapsam_TOLERANSI.py
+      # Kapı: test_ci_workflow_gate.py (…ratchet…) · tools/ci/tests/test_ci_parcali_backend_CH2.py · tools/ci/tests/test_YC1c_Y439_kapsam_TOLERANSI.py
       - name: Kapsam birleştirme + rapor (toplam kapsam kilidinde — Y439)
         if: ${{ !cancelled() }}
         shell: bash
@@ -533,9 +533,9 @@ jobs:
           python -m coverage report --fail-under=0
 
       # CT1 f / g (istem 66 · Y311 / Y325 / Y326): KAPSAM KİLİDİ — (1) Python paketleri tabanın ALTINA inemez (sunucu %100 +
-      # pemf_ai tabanı, tests/kapsam_tabani.json; Y439: kapsanmayan satır artışı ≤ python_tolerans → GEÇER + UYARI) · (2) dalın değiştirdiği ölçülen her
+      # pemf_ai tabanı, tools/ci/kapsam_tabani.json; Y439: kapsanmayan satır artışı ≤ python_tolerans → GEÇER + UYARI) · (2) dalın değiştirdiği ölçülen her
       # satır (sunucu + pemf_ai) testle koşmuş olmalı — fark kapsamı %100 (taban: dalga-2, yoksa production-hardening).
-      # Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
+      # Kapı: tools/ci/tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Kapsam kilidi (taban + fark kapsamı)
         if: ${{ !cancelled() }}
         shell: bash
@@ -558,7 +558,7 @@ jobs:
 
       # CH2 · S-CH1.1 (istem 99): koşunun KİPİ eser adında (`ci-kip-tam` / `ci-kip-hizli` / `ci-kip-hedefli`) — yayın kapısı
       # (tools/ci/ci_durum.py) uç commit'teki `backend (windows-latest)` yeşilini YALNIZ tam kip koşusundan kabul eder; hızlı / hedefli
-      # yeşil tam süiti yerine GEÇMEZ. Kırmızıda da yüklenir (son tam koşu kırmızıysa kapı onu görür). Kapı: tests/test_CT2a_yayin_CI_kapisi.py
+      # yeşil tam süiti yerine GEÇMEZ. Kırmızıda da yüklenir (son tam koşu kırmızıysa kapı onu görür). Kapı: tools/ci/tests/test_CT2a_yayin_CI_kapisi.py
       - name: CI kip işareti (yayın kapısı)
         if: always()
         shell: bash
@@ -624,7 +624,7 @@ jobs:
         run: echo "launcher/ değişmedi (hızlı kip) — cargo test / kapsam / audit tam kipte ve gece koşar" >> "$GITHUB_STEP_SUMMARY"
       # CY2 (istem 70; CT2 b ilkesi Rust'a): derleyici = ÜRÜNÜN derlendiği rustc (tools/ci/ci_sozlesmesi.json `urun_rust`), kayan
       # `stable` DEĞİL — 1.100'ün kapsam satır eşlemesi else'siz `if`in örtük kolunu / `?` hata kolunu / çağrılmayan kapanım satırını
-      # ayrı sayıyordu (aynı kod GitHub %95,87 ↔ yerel %96,23). Kapı: tests/test_CY2_ci_rust_URUN_derleyicisi.py
+      # ayrı sayıyordu (aynı kod GitHub %95,87 ↔ yerel %96,23). Kapı: tools/ci/tests/test_CY2_ci_rust_URUN_derleyicisi.py
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4  # stable dalının SHA'sı; sürüm aşağıda AÇIK
         if: env.CI_ALAN == '1'
         with:
@@ -649,7 +649,7 @@ jobs:
       # KP-4 A1 (Y257 c, sahip 08.11): `launcher/app/src/kabuk.rs` (S sınıfı Tauri kabuğu — pencere / WebView / gerçek platform; 44 işlev
       # → KP-5 B2 52: A2c'nin 8 ince kök kabuğu, gövdeleri `_ile` ölçülür),
       # `launcher/app/kapsam_siniflari.json`) ölçümden GEREKÇELİ dışlanır → bu adım "ürün ölçüsü"dür (S hariç). Dışlamanın dürüstlüğü:
-      # `tests/test_KP3_main_rs_kapsam_siniflari.py` (S yalnız kabuk.rs'te, orada S dışı işlev / test yok, desen başka dosya yakalamaz).
+      # `launcher/tests/test_KP3_main_rs_kapsam_siniflari.py` (S yalnız kabuk.rs'te, orada S dışı işlev / test yok, desen başka dosya yakalamaz).
       # KP-4 C (2026-11-11, uç da182963 — launcher o günden beri değişmedi): İKİ ölçü — llvm toplam (KP-3 ile karşılaştırılabilir)
       # %86,99 (13 693 satır, 1 782 eksik) · ÜRÜN ölçüsü (bu adım; + kabuk.rs hariç) %90,26 (13 150 satır, 1 281 eksik) → 82 → 89.
       # KP-5 F (2026-11-14, uç a5ba8313 — B1–B4 sonrası; launcher o günden beri değişmedi): llvm toplam %88,14 (14 414 satır,
@@ -665,8 +665,8 @@ jobs:
       - name: cargo llvm-cov (satır kapsamı eşiği)
         if: env.CI_ALAN == '1'
         working-directory: launcher
-        # CT1 f-2 (istem 66 · Y325): eşik = TABAN − ÖLÇÜLMÜŞ oynama payı (tests/kapsam_tabani.json → baslatici_cargo.ci_esigi;
-        # tutarlılık: tests/test_CT1f_kapsam_tabani_KILIDI.py) · lcov → fark kapsamı kapısı (aşağıda).
+        # CT1 f-2 (istem 66 · Y325): eşik = TABAN − ÖLÇÜLMÜŞ oynama payı (tools/ci/kapsam_tabani.json → baslatici_cargo.ci_esigi;
+        # tutarlılık: tools/ci/tests/test_CT1f_kapsam_tabani_KILIDI.py) · lcov → fark kapsamı kapısı (aşağıda).
         # CY1 b (istem 70 · Y345-1): eşik artık KOŞUCU tabanından — ci_esigi = ci_satir (GitHub ölçümü, CT3 %95,70) − pay; YEREL taban
         # (satir, koşum takımıyla) AYRI ve düşmez. Koşucuda kapsanmayan satırların testi CY2'de → ci_satir yukarı.
         # CY2 (istem 70): fark DERLEYİCİYDİ (yukarıdaki derleyici adımı) → CI ürün derleyicisiyle koşar, taban TEK değer (ci_satir =
@@ -675,7 +675,7 @@ jobs:
         run: cargo llvm-cov --workspace --all-targets --locked --ignore-filename-regex "[\\/]tests[\\/]|[\\/]app[\\/]src[\\/]kabuk\.rs" --fail-under-lines 96.28 --lcov --output-path lcov.info
       # CT3 (istem 66 · katman 7): ilk GitHub koşusu (@ 6d1ebb75) bu eşikte düştü ama `--lcov` kipi ölçülen değeri BASMIYORDU ve lcov
       # eser değildi → hangi dosya / satır eksik görülemiyordu. lcov (eşik adımının KENDİ çıktısı — dışlama deseni tek yerde kalır,
-      # tests/test_KP3_main_rs_kapsam_siniflari.py) kırmızıda da eser. Kapı: tests/test_CT3a_kapsam_eseri_BASLATICI_ISTEMCI.py
+      # launcher/tests/test_KP3_main_rs_kapsam_siniflari.py) kırmızıda da eser. Kapı: tools/ci/tests/test_CT3a_kapsam_eseri_BASLATICI_ISTEMCI.py
       - name: Başlatıcı kapsam raporu eseri (kırmızıda da)
         if: (success() || failure()) && env.CI_ALAN == '1'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -701,8 +701,8 @@ jobs:
   # CT2 f / f2 (Y326 katman 9 · Y344-1): KART YAZILIMI CI — (1) STM32 derlemesi HER push'ta resmî Arm GNU Toolchain 12.3.rel1 ile (STM32CubeIDE
   # 1.17'nin "GNU Tools for STM32 12.3.rel1"i ile AYNI GCC 12.3.1 20230626; sürüm + SHA-256 sabit), boyut iş özetine · (2) bilgisayar koşum
   # takımı testleri (ISR + ana döngü: ACİL DURDUR, komut ayrıştırma, bekçi, pemf_sensor.c / pemf_akim.c) winlibs GCC + gcov ile → kart
-  # yazılımı kapsam TABANI (tests/kapsam_tabani.json) + fark kapsamı %100. İkili SHA ↔ manifest tutarlılığı istem 64 OF1'in işi (Y322) —
-  # burada KURULMAZ (tools/ci/ci_sozlesmesi.json `on_denetim`). Kapı: tests/test_CT2f_firmware_CI_isi.py
+  # yazılımı kapsam TABANI (tools/ci/kapsam_tabani.json) + fark kapsamı %100. İkili SHA ↔ manifest tutarlılığı istem 64 OF1'in işi (Y322) —
+  # burada KURULMAZ (tools/ci/ci_sozlesmesi.json `on_denetim`). Kapı: tools/ci/tests/test_CT2f_firmware_CI_isi.py
   firmware:
     name: firmware (STM32 + bilgisayar)
     runs-on: windows-latest
@@ -783,7 +783,7 @@ jobs:
         if: env.CI_ALAN == '1'
         shell: bash
         run: |
-          python tools/ci/firmware_kapsam.py --kok "$RUNNER_TEMP/fwtmp" --gcov "$PEMF_GCOV" --lcov firmware.info --taban tests/kapsam_tabani.json
+          python tools/ci/firmware_kapsam.py --kok "$RUNNER_TEMP/fwtmp" --gcov "$PEMF_GCOV" --lcov firmware.info --taban tools/ci/kapsam_tabani.json
           python tools/ci/fark_kapsami.py --lcov firmware.info:.
       - name: Kart yazılımı raporu eseri
         if: always()

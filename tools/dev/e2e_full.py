@@ -156,7 +156,7 @@ def esp_slotlari(snapshot):
 
     ⚠️ D1.09 (B-10.266): ESP etiketli kontroller bobin numarasini ELLE YAZMAZ. Faz 4'te (2026-09-10)
     bobin 6-7 STM'e gecince "ESP" diye bobin 7'yi sinayan kontroller sessizce STM yolunu olcmeye
-    baslamisti. Kapi: tests/test_e2e_full_esp_hedefi_TOPOLOJIDEN.py."""
+    baslamisti. Kapi: backend/server/tests/test_e2e_full_esp_hedefi_TOPOLOJIDEN.py."""
     return sorted(
         int(c.get("id") or c.get("coilId") or 0) for c in snapshot.get("coils", []) if not c.get("stm32Driven")
     )
@@ -781,7 +781,7 @@ def main():
             # ama e2e'nin isi, geri donus yolunun (hibrit/ESP-only kuruluma donus) GERCEKTEN
             # calistigini kanitlamaktir. Kapali kosulsaydi ESP yollari e2e'de hic denenmez,
             # sessizce bayatlar ve geri donus gunu kirik cikardi.
-            # Varsayilanin KAPALI oldugu `tests/test_internetsiz_ve_esp_kapali.py` ile ayrica kilitli.
+            # Varsayilanin KAPALI oldugu `backend/server/tests/test_internetsiz_ve_esp_kapali.py` ile ayrica kilitli.
             "PEMF_ESP_ENABLED": "1",
         },
     )
@@ -1077,7 +1077,7 @@ def c_session_stm():
     # D5.58 (B-10.175): sicaklik YALNIZ olcebilen bobinden (ESP/MQTT) gelir — STM bobini 1'in protokolunde sicaklik alani YOK; eskiden
     # bu kontrol bobin 1'de objectTemp > 0 bekliyordu (sim STM'e sicaklik uydururken GECIYOR, duzeltilince KALIYORDU). Olcen bobin
     # CALISAN backend'in topolojisinden (`esp_slotlari`); ESP alt sistemi kapaliysa olcen bobin de yoktur.
-    # Kapi: tests/test_e2e_SICAKLIK_yalniz_OLCEN_bobinde_D5_58.py
+    # Kapi: tools/dev/tests/test_e2e_SICAKLIK_yalniz_OLCEN_bobinde_D5_58.py
     check("STM bobin 1 sicaklik UYDURMAZ (objectTemp None)", c1.get("objectTemp") is None, f"{c1.get('objectTemp')}")
     _olcen = coil_of(sn, esp_slotlari(sn)[0]) if esp_slotlari(sn) and esp_alt_sistemi_acik(sn) else None
     check(
@@ -1615,7 +1615,7 @@ def j_yeni_ozellikler_2026_09_11():
     # UZERINE YAZAR. Gercek donanimda yol farkli: paket STM'e gider, ACK doner ve canli durum
     # ACK'ten guncellenir.
     # Bu yuzden burada KOMUTUN KABUL EDILDIGI ve SEANS KARTININ tazelendigi olculur; paketleme
-    # katmani `tests/test_stm_surus_kipi_ucu.py` ve `test_hardware_controller_safety.py` ile
+    # katmani `backend/server/tests/test_stm_surus_kipi_ucu.py` ve `test_hardware_controller_safety.py` ile
     # ayrica kilitli. Yanlis bir "gecti" uretmemek icin iddia BILEREK daraltildi.
     check(
         "seans HALA ayni (parametre degisimi seansi YENIDEN BASLATMADI)",

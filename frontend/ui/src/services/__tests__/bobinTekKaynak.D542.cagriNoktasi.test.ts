@@ -2,7 +2,7 @@
 /**
  * D5.42 · İG-6.66 · A-65 — bobin sayısı / görünürlüğü TEK KAYNAK kapısı: tüketiciler TÜRETİLİR, her ÇAĞRI NOKTASI ölçülür.
  * ===================================================================================================================
- * ÖLÇÜLEN KÖRLÜK (D5): `tests/test_bobin_sayisi_tek_kaynak.py` sabit iki dosyada dosya başına TEK `gorunurBobinler(` metnini
+ * ÖLÇÜLEN KÖRLÜK (D5): `firmware/tests/test_bobin_sayisi_tek_kaynak.py` sabit iki dosyada dosya başına TEK `gorunurBobinler(` metnini
  * yeterli sayıyordu → ControlScreen'in iki `<CoilSelector gorunur={gorunurBobinler}>` çağrı noktası kimlik işleviyle
  * (`gorunur={(l) => l}`) değiştirilince ve SensorMonitorScreen'in süzgeci kimlik yapılınca kapılar YEŞİL kalıyordu; tek kaynak
  * dışındaki bobin sabitleri (LiveDataContext `STM_COIL_MAX_ID = 5`, SurusKipiSecici `STM_BOBIN = 7` + `id <= 5`, CoilCard

@@ -12,7 +12,7 @@ Kaynakta `"Tüm bobinler durduruldu" in src` arayan eski kapı yanlış kırmız
         = kaynak anahtarı kullanıyor VE tr değeri beklenen metinle AYNI VE en değeri boş değil (taşınmış kapının kesin biçimi).
 
 Her çevrilen kapıya iki mutant (KURALLAR.md §Metin tarayan kapı): (1) TR değeri değişti → kırmızı; (2) `t()` çağrısı kaynaktan kalktı →
-kırmızı. Bu yardımcının kendisi `tests/test_i18n_yardimci.py` ile sınanır.
+kırmızı. Bu yardımcının kendisi `tools/i18n/tests/test_i18n_yardimci.py` ile sınanır.
 """
 
 from __future__ import annotations

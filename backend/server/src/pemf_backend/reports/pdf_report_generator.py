@@ -495,7 +495,7 @@ class PDFReportGenerator:
             # ⚠️ D2-3.4 (2-D incelemesi): "Toplam Seans" BULUNAN seans sayısıdır; yinelenen kimlik tek seans; bulunamayan (silinmiş)
             # seans PDF'in KENDİSİNDE söylenir. Eskiden başlık istenen kimlik sayısını yazıyor (silinmiş seçimde "2" başlık / 1 seans;
             # hiçbiri yokken "1" başlık / seanssız PDF), eksik seans yalnız günlükte kalıyordu.
-            # Kapı: tests/test_pdf_TOPLAM_SEANS_bulunan_seanslarla_TUTARLI_D234.py
+            # Kapı: backend/server/tests/test_pdf_TOPLAM_SEANS_bulunan_seanslarla_TUTARLI_D234.py
             session_ids = list(dict.fromkeys(int(x) for x in session_ids))
             bulunan = self._fetch_sessions(session_ids)
             output_path = output_path or self._default_output_path("PEMF_Tedavi_Raporu")
@@ -657,7 +657,7 @@ class PDFReportGenerator:
 
         ⚠️ D2.28 (B-3.68): istenen kimlikler SQL'e GEÇER (`session_ids`). Eskiden geçmişin en yeni `_HISTORY_FETCH_LIMIT` seansı
         çekilip Python'da eşleniyordu: o pencerenin dışındaki AÇIKÇA seçilmiş seans rapora girmiyor, "Toplam Seans" ile istatistik
-        çelişiyordu (her raporda tüm geçmiş belleğe de çekiliyordu). Kapı: tests/test_pdf_secili_seans_SQL_suzgeci_D228.py"""
+        çelişiyordu (her raporda tüm geçmiş belleğe de çekiliyordu). Kapı: backend/server/tests/test_pdf_secili_seans_SQL_suzgeci_D228.py"""
         istenen = sorted({int(x) for x in session_ids})
         if not istenen:
             return []

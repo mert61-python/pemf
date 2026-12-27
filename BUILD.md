@@ -14,7 +14,7 @@ scratch — aşağıda "MAX_PATH" bölümü.)
 **Depo yerleşimi (2026-08-18, tek depo):** mobil/web istemci `frontend/ui/`, ödeme sitesi `frontend/web/`
 artık **bu deponun içinde**; ayrı `pemf-frontend` / `frontend/web` depoları arşivlendi.
 CI yapılandırması **yalnız kök `.github/`** altında durur — GitHub alt dizindeki workflow'ları
-okumaz, orada bırakılan bir dosya sessizce hiç koşmaz (`tests/test_ci_workflow_gate.py` bunu kilitler).
+okumaz, orada bırakılan bir dosya sessizce hiç koşmaz (`tools/ci/tests/test_ci_workflow_gate.py` bunu kilitler).
 Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derlenmiş sabitler orayı gösterir).
 
 ---
@@ -52,7 +52,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 ```
 
 - **Kurar:** Node.js (LTS), Git, GitHub CLI, JDK 17, Inno Setup 6, Rust (+`cargo-tauri`), MSVC C++ Build Tools, Android `cmdline-tools` + **NDK `27.1.12297006`** + **CMake `3.22.1`**.
-- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
+- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
 - **Taşınmaz:** `gh`/Vercel **oturumu** makineye özeldir → her makinede bir kez `gh auth login` (bootstrap sonunda hatırlatır).
 - **Gerekir:** yönetici PowerShell (MSVC + winget için) + internet (crates.io / npm / Android CDN indirmeleri).
 
@@ -75,7 +75,7 @@ geçmiyor). Bu yüzden bölünme şöyle:
 | **git** | kaynak kod + yayınlanmış hiçbir pakette kopyası **olmayan** 11 küçük model (6 MB) |
 | **Releases** | büyük ağırlıklar — `home.zip` / `vet.zip` / `research.zip` **+ `research-2.zip`** (FAZ 4.5, launcher 1.9.39): iki büyük `.pt` (renal ~858 MB + scratch CPN ~872 MB) 2 GiB tek-asset sınırı gereği ana zip'e sığmaz, **ayrı parça zip'iyle** iner (manifest `model_parts`; eski launcher'lar alanı yok sayar, davranışları değişmez) |
 
-`tests/test_yedek_kapsami.py` bu ayrımı kilitler: yedeği olmayan bir dosya `.gitignore`'a düşerse
+`backend/ai/tests/test_yedek_kapsami.py` bu ayrımı kilitler: yedeği olmayan bir dosya `.gitignore`'a düşerse
 ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 
 **Boş makinede sıra:**
@@ -369,7 +369,7 @@ pwsh -File tools\release\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets/
 #    1.9.16'dan beri paket URL'leri SURUM-BASINA etikete yazilir; v1.8.0'a yuklenen paket
 #    manifest'in isaret ettigi adreste OLMAZ → sahadaki her guncelleme + taze kurulum 404 alir
 #    (net.rs 404'u deterministik sayar, TEKRAR DENEMEZ). Sabit olan YALNIZ manifest'in adresi
-#    (asagida adim 2). Kilit: tests/test_yayin_runbook_etiketi.py
+#    (asagida adim 2). Kilit: tools/build/tests/test_yayin_runbook_etiketi.py
 gh release create client-app-v<sürüm> -R mert61-python/pemf-update --title "PEMF app <sürüm>" --notes "..."
 gh release upload client-app-v<sürüm> -R mert61-python/pemf-update assets\release\base-app.zip
 #    (bagimliliklar degistiyse ayrica:)  ... assets\release\base-deps.zip
@@ -384,12 +384,12 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber asset
 #      · SURUMSUZ ad  -> makine okur:   manifest.launcher.installer_url (self-update) + mobile.android.url (OTA)
 #      · SURUMLU  ad  -> SITE okur:     config.ts adi ETIKETTEN/SURUMDEN turetir (windowsAsset/androidAsset)
 #    Yalniz surumsuzu yuklemek indirme butonunu SESSIZCE 404 yapar. 2026-08-22'de once APK'da,
-#    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: tests/test_site_indirme_varligi_URETILDI.py (uretim)
+#    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: frontend/web/tests/test_site_indirme_varligi_URETILDI.py (uretim)
 #    + adim 5 (yukleme). Silme YOK, yalniz ek ad -> --clobber GEREKMEZ.
 # ⚠️ SURUMSUZ Setup.exe de assets\release\'ten (TAZE) alinir — APK ile SIMETRIK (denetim 2026-08-24, C7):
 #    depo KOKUNDEKI PEMFVetClient-Setup.exe gitignore'lu ve BAYAT (hicbir build tazelemiyor); kokten
 #    yuklenirse ayni etikete eski launcher gider ve manifest sha taze kopyadan alininca saha
-#    self-update'i fail-closed 404 duser. Kilit: tests/test_yayin_runbook_etiketi.py (C7 kapisi).
+#    self-update'i fail-closed 404 duser. Kilit: tools/build/tests/test_yayin_runbook_etiketi.py (C7 kapisi).
 gh release create launcher-v1.9.13 -R mert61-python/pemf-update --title "PEMF Vet Client 1.9.13" --notes "..." assets\release\PEMFVetClient-Setup.exe assets\release\PEMF_Vet_Mobil.apk
 gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\PEMFVetClient-Setup-1.9.13.exe assets\release\PEMF_Vet_Mobil-2.3.22.apk
 # 3b) APK YUKLENDIKTEN SONRA manifest'in mobil blogunu tazele ve manifest'i YENIDEN yukle.
@@ -401,7 +401,7 @@ gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\P
 gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 4b) HESAP SAYFALARI (sifre sifirlama / e-posta onayi) — GitHub Pages, SAHIBIN ELLE kopyasi (betik / is akisi YOK):
 #    frontend/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_katalog.js
-#    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: tests/test_YH_B5_auth_sayfa_dagitim.py
+#    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: frontend/ui/tests/test_YH_B5_auth_sayfa_dagitim.py
 # 4) web sitesi (indirme sayfasi)
 #    ⚠️ SIRA: site EN SON. config.ts surumleri (windowsTag/androidVersion) yayindaki dosya
 #    adlarini belirler; varliklar yuklenmeden deploy edilirse butonlar 404 verir.

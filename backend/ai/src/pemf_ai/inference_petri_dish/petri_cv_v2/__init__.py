@@ -7,7 +7,7 @@ ECC), göreli renkle kanser/sağlıklı (+ kontrol kuyucuklarıyla plaka başın
 (`plate_type` 0/None) v1 davranışını korur.
 
 guii'de ALINMAYANLAR (plan §3.3): `api.py` (uvicorn 8765), `cli.py`, `mqtt_publish.py` (paho → ESP), `eval_plate.py`,
-`annotate_plate.html`, README (DICT_5X5_100 / 5 cm — saha DICT_5X5_50 / 15 cm, bkz. tests/test_marker_dokuman_tutarliligi.py).
+`annotate_plate.html`, README (DICT_5X5_100 / 5 cm — saha DICT_5X5_50 / 15 cm, bkz. backend/ai/tests/test_marker_dokuman_tutarliligi.py).
 Kabin yapılandırması ve koordinat dönüşümü TEK uygulamadadır (`backend/ai/src/pemf_ai/cv_ortak`, A2); YOLO yalnız ONNX (640 sabit giriş).
 
 Akış: görüntü → (küçültme) → undistort → ArUco PnP (varsa) → plaka ızgarası | YOLO → MAKULLİK → kalibrasyon →

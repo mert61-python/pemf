@@ -122,6 +122,6 @@ revoke all on public.token_ledger   from anon, authenticated;
 -- yetkisine ihtiyacı yok → varsayılanı kapatmak güvenlidir ve bir sonraki tabloda aynı deliğin
 -- açılmasını önler.
 -- ⚠️ BUNDAN SONRA: bir tabloya doğrudan erişim GEREKİRSE açıkça `grant` yazılmalıdır — ve o an
--- `tests/test_supabase_sql_invariants.py` kırmızı yanar. Bu KASITLIDIR: doğrudan tablo erişimi
+-- `backend/server/tests/test_supabase_sql_invariants.py` kırmızı yanar. Bu KASITLIDIR: doğrudan tablo erişimi
 -- artık sessizce değil, bilinçli bir kararla eklenebilir.
 alter default privileges in schema public revoke all on tables from anon, authenticated;

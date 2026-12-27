@@ -8,7 +8,7 @@ sabitlenir — işaret tabana inince ürün YAML'ından gelen normal / up bu dü
 arkasında kesişen ışın" aparatı pikseli bulamadı, marker→kabin rotasyon kapısı taban dönüşümünü gördü). Kabin sınırı / koordinat dönüşümü / kıskaç kapıları bant ve mutantlarını belirli bir geometride
 ölçer: ör. Y49'un hedeflediği `yari = min(300, extent/2)` mutantı yarı genişlik 285 mm'de EŞDEĞER olur (kapı körleşir), i7 F-9
 "kabin içi ama eğitim dışı x ∈ (300, 325]" bandı yeni kabinde hiç yoktur. Bu testler geometriyi buradan alır; ÜRÜN geometrisi
-`tests/test_kabin_config_65x50x50.py` + `tests/test_TD4_kabin_ISARET_TERS_tavan_up_cabin_ve_intrinsics.py` ile denetlenir.
+`backend/ai/tests/test_kabin_config_65x50x50.py` + `backend/ai/tests/test_TD4_kabin_ISARET_TERS_tavan_up_cabin_ve_intrinsics.py` ile denetlenir.
 """
 
 from __future__ import annotations

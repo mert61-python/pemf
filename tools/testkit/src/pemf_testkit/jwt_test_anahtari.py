@@ -3,7 +3,7 @@
 
 Anahtar süreç başına BİR KEZ yerelde üretilir (depoda anahtar / belirteç biçimli dizge DURMAZ — gitleaks `jwt` kuralı).
 `conftest.py` (`_jeton_jwks_test_anahtari`) jeton modülünün JWKS taşımasını (`pemf_backend.security.jeton._jwks_getir` — EN ALT kat, ağ GET'i)
-`TEST_JWKS`e bağlar; imza / kid / exp / alg / iss kolları gerçek doğrulama kodunda koşar (tests/test_TA_T4_jwt_imza_JWKS.py).
+`TEST_JWKS`e bağlar; imza / kid / exp / alg / iss kolları gerçek doğrulama kodunda koşar (backend/server/tests/test_TA_T4_jwt_imza_JWKS.py).
 """
 
 from __future__ import annotations

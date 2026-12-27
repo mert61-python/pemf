@@ -10,7 +10,7 @@ Basari: 'SCRATCH-SMOKE-OK device=...'.
 D5.38 (B-10.214): referans eskiden SABIT 428 um idi — 2026-09-09'da gap ekseni duzeltilince test referansi 240,8 um oldu,
 bu betik eski degerde kaldi (dogru calisan imaji "gap sapti" diye REDDEDERDI). Artik `REFERANS_24H`,
 `tests/test_scratch_gercek_model.REFERANSLAR["12b_YaraKapanma_24H.tif"]` ile BIREBIR ayni olmak zorunda
-(kapi: `tests/test_scratch_smoke_referansi_TEK_KAYNAK_D5_38.py`). Is `main()`de: ice aktarmak istek ATMAZ.
+(kapi: `tools/dev/tests/test_scratch_smoke_referansi_TEK_KAYNAK_D5_38.py`). Is `main()`de: ice aktarmak istek ATMAZ.
 """
 
 import base64

@@ -9,7 +9,7 @@ düzeltme diğerinde kalmazdı. Tek uygulamaya toplandı.
 .coord_transform import ...` yazıyor ve `backend/ai/src/pemf_ai_service/predictors.py` ile
 `backend/server/src/pemf_backend/api/ai_router.py` profil paketinden içe aktarıyor.
 
-Kapı: `tests/test_cv_ortak_tek_uygulama.py`
+Kapı: `backend/ai/tests/test_cv_ortak_tek_uygulama.py`
 """
 
 from __future__ import annotations

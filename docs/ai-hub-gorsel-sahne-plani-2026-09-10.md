@@ -343,7 +343,7 @@ dizileriyle** döndürür; her panelin `image_w/image_h`'i **o panelin gerçek s
 doğrulanır. Mutasyon: bir paneli yayından çıkar → KIRMIZI.
 
 **DURUM: TAMAMLANDI (2026-09-12).** `ai/panel_yayin.py` (tek kaynak) + dört çağrı yeri
-(`ai_router` fantom/petri, `backend/ai/src/pemf_ai_service/app.py` fantom/petri). Kapı `tests/test_ai_panel_yayini.py`
+(`ai_router` fantom/petri, `backend/ai/src/pemf_ai_service/app.py` fantom/petri). Kapı `backend/server/tests/test_ai_panel_yayini.py`
 — **14 test, 11 mutasyon KIRMIZI** (birim + TestClient/sahte-boru-hattı + AST parite).
 
 Planın ötesinde ölçülüp kapatılan **üç** şey:
@@ -386,7 +386,7 @@ Bu yoksa yeni istemci eski backend'de **boş galeri** gösterir (yeni↔eski sen
 `frontend/ui/src/utils/zoomMerdiveni.ts` (kaynak-piksele kilitli zoom).
 **5 ternary'nin tamamı kaldırıldı** (kaynak sayacı 0) ve altıncı bir yer olarak PetOwner da bağlandı.
 Kapılar: `GorselSahne.test.tsx` (18) · `gorselSahneSayfalari.test.ts` (12) · `zoomMerdiveni.test.ts` (10) ·
-`gorselSahneAkisi.test.tsx` (7, gerçek ekran akışı) · `tests/test_ai_gorsel_sahne_capalari.py` (8, kaynak çıpaları).
+`gorselSahneAkisi.test.tsx` (7, gerçek ekran akışı) · `frontend/ui/tests/test_ai_gorsel_sahne_capalari.py` (8, kaynak çıpaları).
 **Mutasyon: 19 denemenin 18'i KIRMIZI** (biri bilerek yeşil — aşağıda).
 
 ⚠️ §5'teki **8 kapının hiçbiri kırılmadı** — tasarım onları kırmamak üzere kuruldu:
@@ -435,7 +435,7 @@ fotoğrafında kazanç bundan daha iyi olur.
 ⚠️ Eşik neden 0 değil: küçük yanıtta gzip SAF KAYIP (~20 bayt başlık + CPU) ve sağlık ucu /
 canlı durum anlık görüntüsü saniyede birkaç kez çekiliyor.
 
-Kapı `tests/test_gzip_sikistirma.py` (6 test) — "middleware kayıtlı mı" DEĞİL, **üretimdeki AI
+Kapı `backend/server/tests/test_gzip_sikistirma.py` (6 test) — "middleware kayıtlı mı" DEĞİL, **üretimdeki AI
 yanıtının gerçekten sıkıştığı** ölçülüyor: gövde açılıp JSON olarak doğrulanıyor, küçük yanıtın
 sıkışmadığı, `accept-encoding` göndermeyen istemcinin bozulmadığı ve **WebSocket'in
 etkilenmediği** (Starlette gzip'i `http` olmayan scope'a dokunmaz) kanıtlanıyor.
@@ -454,9 +454,9 @@ Sahne refaktörü **en az 8** mevcut kapıya dokunuyor. Bunlar **aynı commit'te
 
 | Kapı | Bugün | Neden kırılır / çözüm |
 |---|---|---|
-| `tests/test_responsive_grafik_kapisi.py:90` | `kameraKutusu(onizlemeW` **== 2** | **Planın en net kırılma noktası.** 5-6'ya çıkar; ortak bileşene taşınırsa **0'a düşer**. İki durumda da KIRMIZI. Çıpa ortak bileşene **ve onu KULLANAN modüllere** yeniden pinlenecek (kapının gerekçesi: "saf hesap testleri bileşenin o hesabı KULLANMAYI bırakmasını yakalayamaz"). |
-| `tests/test_dokunma_hedefi_kapisi.py:39` | `KALAN_IHLAL = 118` | Yeni ok/çip ham `TouchableOpacity` ile yazılırsa **artar**; Scratch çipleri `Chip`e göçerse **düşer**. → oklar `IconButton` (touch.min), çipler `Chip` (touch.sm). `hitSlop` muafiyet **DEĞİL**. |
-| `tests/test_arayuz_yazi_olcegi_kapisi.py:136` | `rf(9\|10)` **== 7** | Sayfa sayacı/panel açıklaması `rf(9)` ile yazılırsa aşar → `typography.small` (11). Zaten hedef "okunmaz yazı" olmasın; küçük punto **çözüm olamaz**. |
+| `frontend/ui/tests/test_responsive_grafik_kapisi.py:90` | `kameraKutusu(onizlemeW` **== 2** | **Planın en net kırılma noktası.** 5-6'ya çıkar; ortak bileşene taşınırsa **0'a düşer**. İki durumda da KIRMIZI. Çıpa ortak bileşene **ve onu KULLANAN modüllere** yeniden pinlenecek (kapının gerekçesi: "saf hesap testleri bileşenin o hesabı KULLANMAYI bırakmasını yakalayamaz"). |
+| `frontend/ui/tests/test_dokunma_hedefi_kapisi.py:39` | `KALAN_IHLAL = 118` | Yeni ok/çip ham `TouchableOpacity` ile yazılırsa **artar**; Scratch çipleri `Chip`e göçerse **düşer**. → oklar `IconButton` (touch.min), çipler `Chip` (touch.sm). `hitSlop` muafiyet **DEĞİL**. |
+| `frontend/ui/tests/test_arayuz_yazi_olcegi_kapisi.py:136` | `rf(9\|10)` **== 7** | Sayfa sayacı/panel açıklaması `rf(9)` ile yazılırsa aşar → `typography.small` (11). Zaten hedef "okunmaz yazı" olmasın; küçük punto **çözüm olamaz**. |
 | `frontend/ui/src/screens/__tests__/xaiIsiHaritasiBoyut.test.tsx` | XAI64'lü `<Image>` **== 1**; `height !== '100%'` | XAI hem bağımsız blokta hem galeride çizilirse 2 olur. Görselin **kendisi** açık yükseklik/aspectRatio taşımaya devam etmeli (`{%100/%100}` deseni YASAK). |
 | `frontend/ui/src/screens/__tests__/xaiKalanA.test.tsx` A1 | Isı haritası etiketi **varsayılanda** ekranda | Isı haritası galeri sayfasına taşınırsa KIRMIZI. → **XAI bağımsız blokta KALIR**, galeri yalnız fantom/petri panellerini taşır (bu, `toBe(1)` kilidiyle de uyumlu). |
 | `frontend/ui/src/screens/__tests__/catOrganCanliKalinti.test.tsx` | Canlıya geçişte eski sonucun **hiçbir izi** yok | Galeri sayfaları gizli-ama-**mount** kalırsa eski overlay `<Image>` sayısı > 0. → canlıya geçişte **sayfa indeksi + panel listesi de sıfırlanır**. |
@@ -534,7 +534,7 @@ Sıra zorunlu: kapıyı yaz → YEŞİL gör → **üretim satırını** mutasyo
 - Çıpa **yoruma/dokümana değil üretim koduna**, tercihen **AST**'ye pinlenir — bu depoda düz-metin
   araması kendi açıklama yorumunu bulup mutasyonu yeşil bıraktı (bu hata bu depoda **3 kez** tekrarlandı).
 - **Gevşek eşik yasak**: `>= N` bir modülün sessizce kopmasına izin verir. Yeni sayaçlar **TAM**.
-- **TAM SÜİT**: `frontend/ui/` içinde `npm test` VE depo kökünde (`guii/`) `../python.exe -m pytest tests -q`.
+- **TAM SÜİT**: `frontend/ui/` içinde `npm test` VE depo kökünde (`guii/`) `../python.exe -m pytest -q`.
 
 ---
 

@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KAPSAM TABANI KAPISI (CT1 f-2 / g · istem 66 · Y311 / Y325 / Y326 · Y439) — Python paketlerinin toplamı tabanın ALTINA inemez.
 
-Taban `tests/kapsam_tabani.json`'da (makinece okunur; insan okur tablo `DENETIM\\KAPSAM-TABANI.md`). Bu betik pytest-cov'un bıraktığı
+Taban `tools/ci/kapsam_tabani.json`'da (makinece okunur; insan okur tablo `DENETIM\\KAPSAM-TABANI.md`). Bu betik pytest-cov'un bıraktığı
 birleşik `.coverage` verisinden iki Python paketini ölçer:
   sunucu — `pyproject.toml [tool.coverage]` raporu AYNEN (pemf_ai `report.omit` ile toplam DIŞINDA)
   pemf_ai — Y326: ürün yolu ÖLÇÜLÜR (`run.source`'ta), kendi tabanı var; dışarıdakiler `run.omit`te gerekçeli (JSON `pemf_ai.disarida`)
@@ -15,7 +15,7 @@ kapsanmayan satır bunu en çok `python_tolerans.kapsanmayan_satir` (10) kadar A
 kapsanmayan satırlar — sıraya / ortama bağlı ölçüm gürültüsü görünür kalır, düzeltilir); daha fazlası → KIRMIZI. Taban DÜŞÜRÜLMEZ
 (Y311): tolerans gürültü payıdır, tabanı indirmez. Değişen satırlar (fark kapsamı) %100 AYNEN — toleranssız.
 Jest / vitest eşikleri kendi yapılandırmalarında JSON'dan okunur; cargo eşiği iş akışında (`--fail-under-lines`) — tutarlılık:
-tests/test_CT1f_kapsam_tabani_KILIDI.py · tests/test_YC1c_Y439_kapsam_TOLERANSI.py.
+tools/ci/tests/test_CT1f_kapsam_tabani_KILIDI.py · tools/ci/tests/test_YC1c_Y439_kapsam_TOLERANSI.py.
 Kullanım: python tools/ci/kapsam_tabani_kapisi.py [--veri .coverage] [--json coverage.json] [--taban <json>] [--yalniz-json]
 ÇIKIŞ: 0 = her paket tabanda ya da tolerans içinde (uyarıyla) · 1 = tolerans üstü · 2 = veri / taban / tolerans okunamadı (kör kapı).
 """
@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 KOK = Path(__file__).resolve().parents[2]
-TABAN = KOK / "tests" / "kapsam_tabani.json"
+TABAN = KOK / "tools" / "ci" / "kapsam_tabani.json"
 AI_DESENI = "*/pemf_ai/*"
 #: C9: `pemf_ai.oneri` (eski `ai` paketi) SUNUCU toplamında ölçülür (%100 taban) — AI tabanına karışırsa sunucu tabanı sessizce daralırdı.
 AI_DISI = "*/pemf_ai/oneri/*"
@@ -80,7 +80,7 @@ def olc(veri: Path, birlesik: Path | None, ayar: Path = KOK / "pyproject.toml") 
         # omit verilince yapılandırmanın report.omit'i (pemf_ai) YERİNE geçer → yalnız pemf_ai raporlanır
         pemf_ai = _rapor(cov, Path(g) / "a.json", include=[AI_DESENI], omit=["*/__pycache__/*", AI_DISI])
     if birlesik is not None:
-        cov.json_report(outfile=str(birlesik), omit=["*/__pycache__/*", "tests/*"])
+        cov.json_report(outfile=str(birlesik), omit=["*/__pycache__/*", "*/tests/*"])
     return {"sunucu": sunucu, "pemf_ai": pemf_ai}
 
 

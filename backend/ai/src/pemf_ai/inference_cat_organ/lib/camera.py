@@ -13,7 +13,7 @@ import numpy as np
 
 
 #: T2D-2: `pemf_ai` kökü — göreli `intrinsics_npz` YAML dizininde yoksa buraya göre çözülür (petri / fantom / kedi YAML'ı AYNI dizgeyi
-#: taşır: `cv_ortak/kalibrasyon/…`; eşitlik kapısı tests/test_kabin_IKI_YAML_TEK_kabin_AII_1_5.py).
+#: taşır: `cv_ortak/kalibrasyon/…`; eşitlik kapısı backend/ai/tests/test_kabin_IKI_YAML_TEK_kabin_AII_1_5.py).
 _AI_HUB_KOKU = Path(__file__).resolve().parents[2]
 
 

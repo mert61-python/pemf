@@ -28,7 +28,7 @@ from pemf_backend.common.production_config_manager import get_production_config,
 # `headless_core` `mqtt_port=1883`), ESP yolu kapalı (Y7). Eskiden uç değeri yazıp yalnız "success" diyordu; operatör
 # bağlantının değiştiğini sanıyordu. Değerler aynen okunur / yazılır (fail-closed kayıt DEĞİŞMEZ, kod SİLİNMEZ); GET ve
 # MQTT alanı gönderilen POST yanıtı `mqtt_etkisiz: true` + istek dilinde `mqtt_notu` taşır.
-# Kapı: tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py (ayarı bağlantıya bağlayan kod eklenirse ölçüm kolu KIRMIZI olur).
+# Kapı: backend/server/tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py (ayarı bağlantıya bağlayan kod eklenirse ölçüm kolu KIRMIZI olur).
 _MQTT_ALANLARI = frozenset({"mqtt_broker", "mqtt_port"})
 
 

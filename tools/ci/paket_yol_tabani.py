@@ -13,7 +13,7 @@ KULLANIM
     python tools/ci/paket_yol_tabani.py modeller                                       # yalnız model zip tarifleri (zip gerekmez)
 
 Bağımlılık yok (stdlib). Taban yalnız `guncelle` ile ve BİLİNÇLİ yazılır (fark commit'te görünür). Kapılar:
-tests/test_C0_paket_yol_tabani_BIREBIR.py · tests/test_C0_baslatici_SOZLESME_listesi.py · tools/release/katmanli_yayin_hazirla.ps1 (adım 0d).
+tools/ci/tests/test_C0_paket_yol_tabani_BIREBIR.py · tools/ci/tests/test_C0_baslatici_SOZLESME_listesi.py · tools/release/katmanli_yayin_hazirla.ps1 (adım 0d).
 """
 
 from __future__ import annotations

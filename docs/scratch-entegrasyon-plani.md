@@ -7,7 +7,7 @@
 > 1495/%4.29/**539,6 µm**, 24H: 2083/%29.36/**240,8 µm** — sahip referanslarıyla neredeyse
 > birebir. ⚠️ µm gap 2026-09-09'da YENİDEN TEMELLENDİ: eski 1053,5 / 428,0 değerleri HATALI
 > eksenle üretilmişti; kapanma yüzdesi ve hücre sayısı DEĞİŞMEDİ. Kaynak:
-> `tests/test_scratch_gercek_model.py:60-62`, `CHANGELOG.md:380`. Bu tarihten önce kaydedilmiş
+> `backend/ai/tests/test_scratch_gercek_model.py:60-62`, `CHANGELOG.md:380`. Bu tarihten önce kaydedilmiş
 > analizlerin µm gap'leri yenileriyle KIYASLANAMAZ.)
 > → **GPU smoke** `SCRATCH-SMOKE-OK cuda:0 9.8sn 2086 %29.32 eigencam` → **Faz 4.5
 > launcher 1.9.39 çoklu-model-zip** (`model_parts`; cargo 223 `--locked`; research-2.zip
@@ -30,7 +30,7 @@
 | **Lisans** | celldetection **Apache-2.0** (doğrulandı — AGPL sorunu YOK) |
 | **Referans** | CONTROL-0H → 1494 hücre, closure %4.3 · CONTROL-24H → 2085 hücre, %29.3 (24 saatte +25 puan) |
 
-**Tek girdiden üretilen çıktılar:** segmentasyon · overlay · analiz (yatay/dikey ROI) · kapanma · XAI overlay · XAI 3-panel · metrik seti (n_cells, coverage, closure_pct, mean/max gap µm, gap_area mm²). **Vertical/Horizontal:** analiz ROI'si yaraya **dik** seçilir; ⚠️ **2026-09-09 DÜZELTMESİ:** gap artık yara yönüne GÖRE ölçülür — "dikey" yarada satır başına yatay run, "yatay" yarada kolon başına dikey run. Eski "her zaman dikey varsayımı" notu ÖLÇÜLDÜ ve YANLIŞ çıktı; `closure_uyari` alanı kaldırıldı (kaynak: `inference_paper_dilek_hoca.py:371-380`, `:847`; kapı: `tests/test_scratch_postproc.py:219`).
+**Tek girdiden üretilen çıktılar:** segmentasyon · overlay · analiz (yatay/dikey ROI) · kapanma · XAI overlay · XAI 3-panel · metrik seti (n_cells, coverage, closure_pct, mean/max gap µm, gap_area mm²). **Vertical/Horizontal:** analiz ROI'si yaraya **dik** seçilir; ⚠️ **2026-09-09 DÜZELTMESİ:** gap artık yara yönüne GÖRE ölçülür — "dikey" yarada satır başına yatay run, "yatay" yarada kolon başına dikey run. Eski "her zaman dikey varsayımı" notu ÖLÇÜLDÜ ve YANLIŞ çıktı; `closure_uyari` alanı kaldırıldı (kaynak: `inference_paper_dilek_hoca.py:371-380`, `:847`; kapı: `backend/ai/tests/test_scratch_postproc.py:219`).
 
 ---
 

@@ -4,7 +4,7 @@
 api_server.py'nin WS/MQTT/session yollarının paylaştığı TEK gerçeklik kaynağı. Bu state + fonksiyonlar
 eskiden api_server.py içindeydi (2400+ satır tek dosya); buraya taşındı → api_server yalnız HTTP/WS
 yönlendirmesine odaklanır, canlı-durum mantığı bağımsız olarak sahiplenilir + test edilir
-(bkz. tests/test_live_state.py — refactor-ÖNCESİ davranış kilidi, sonrası AYNI yeşil).
+(bkz. backend/server/tests/test_live_state.py — refactor-ÖNCESİ davranış kilidi, sonrası AYNI yeşil).
 
 DAVRANIŞ BİREBİR KORUNUR. api_server.py bu isimlere aynı-nesne alias'larıyla bağlanır (dict/list/lock
 in-place mutasyon → çağrı yerleri değişmez). WS broadcast event-loop'a bağımlı: api_server lifespan
@@ -656,7 +656,7 @@ def stm_surus_hazir() -> bool:
     dağıtımında HİÇBİR bobinin başlatılamamasına yol açardı. Bu alan ayrıca arayüzün
     okuduğu alandır → backend artık ekranda görünenle AYNI şeyi söyler.
 
-    Kapı: tests/test_stm_kopukken_baslatma_reddi.py
+    Kapı: backend/server/tests/test_stm_kopukken_baslatma_reddi.py
     """
     with _live_state_lock:
         return _live_state["stm"] == "online"

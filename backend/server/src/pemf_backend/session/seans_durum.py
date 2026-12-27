@@ -17,7 +17,7 @@ değil, YALNIZ dışa aktarım/gösterim sınırına uygulanır.
 
 ⚠️ İKİ DİLDE İKİ HARİTA VAR (burada Python, arayüzde TypeScript) ve ikisi SESSİZCE
 ayrışabilir: backend yeni bir durum üretir, arayüz onu çevirir, CSV çevirmez (ya da
-tersi). `tests/test_seans_durum_etiketi.py` iki haritayı ANAHTAR ANAHTAR karşılaştırır.
+tersi). `backend/server/tests/test_seans_durum_etiketi.py` iki haritayı ANAHTAR ANAHTAR karşılaştırır.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ import re
 from pemf_backend.common import ceviri
 
 #: Ham backend durumu (küçük harf) -> katalog ANAHTARI (`seans.durum.*`; metin istek dilinde — I18N-P1). Anahtar kümesi arayüz `STATUS_ANAHTARLARI` ile AYNI
-#: (`tests/test_seans_durum_etiketi.py` iki tabloyu ANAHTAR ANAHTAR ve çözülen Türkçe etiketle karşılaştırır).
+#: (`backend/server/tests/test_seans_durum_etiketi.py` iki tabloyu ANAHTAR ANAHTAR ve çözülen Türkçe etiketle karşılaştırır).
 DURUM_ETIKETLERI: dict[str, str] = {
     "completed": "seans.durum.completed",
     "active": "seans.durum.active",
@@ -56,7 +56,7 @@ DURUM_ETIKETLERI: dict[str, str] = {
 
 
 #: Seansa / DB'ye giden `mode` değeri -> katalog ANAHTARI (`seans.mod.*`). "AI" iki dilde aynıdır → tabloda YOK (aynen döner).
-#: Anahtar kümesi arayüz `utils/seansDegerEtiketi.ts::modEtiketi` ile AYNI (`tests/test_seans_mod_hedef_etiketi_P1.py` karşılaştırır).
+#: Anahtar kümesi arayüz `utils/seansDegerEtiketi.ts::modEtiketi` ile AYNI (`backend/server/tests/test_seans_mod_hedef_etiketi_P1.py` karşılaştırır).
 MOD_ETIKETLERI: dict[str, str] = {
     "Manuel": "seans.mod.manuel",
     "Otomatik": "seans.mod.otomatik",

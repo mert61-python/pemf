@@ -10,7 +10,7 @@ bağımlı" hatasının kaynağı buydu. İçerik artık KODDA tek-kaynak.
 (`make_base_zip.py::CORE_MODELS` → deps katmanı → frozen bundle). Bu yüzden profil
 paketlerinde YER ALMAZ — aksi hâlde ev sahibi kullanıcı aynı ~209 MB'ı İKİ KEZ indirir.
 Çözüm sırası dosya-başınadır (`backend/server/src/pemf_backend/ai/model_downloader.find_installed_model`), yani paketten
-çıkarmak hiçbir profilde özelliği bozmaz; bkz. `tests/test_cekirdek_model_cozumu.py`.
+çıkarmak hiçbir profilde özelliği bozmaz; bkz. `backend/ai/tests/test_cekirdek_model_cozumu.py`.
 
 Kullanım:  python tools/build/make_model_zip.py [home|vet|research] ...
            (argümansız → hepsi)
@@ -34,7 +34,7 @@ KAYNAK = KOK / "assets" / "models" / "ai_models"
 # `PEMF_PKG_OUT` ile testler tmp'ye yazar, yayın dosyalarına HİÇ dokunmaz.
 # ⚠️ VARSAYILAN DAVRANIŞ DEĞİŞMEDİ: env yoksa bugünkü dizin (boş string de varsayılana düşer).
 # ⚠️ `mkdir` BİLEREK `zip_yaz` İÇİNDE kalıyor; `make_base_zip.py`nin modül-seviyesi `makedirs`i
-# KOPYALANMAZ — `tests/test_cekirdek_model_cozumu.py` bu modülü düz import ediyor ve import'un
+# KOPYALANMAZ — `backend/ai/tests/test_cekirdek_model_cozumu.py` bu modülü düz import ediyor ve import'un
 # dosya sistemi yan etkisi OLMAMALI.
 CIKTI = Path(os.environ.get("PEMF_PKG_OUT") or (KOK / "assets" / "release"))
 
@@ -245,10 +245,10 @@ PARCALAR: dict[str, tuple[str, ...]] = {
 # ── BİLİNÇLİ PAKET DIŞI (sahip 28-11 · istem 61 DK [SAHİBE] a / b — "önerdiğinle devam") ──────────────────────────
 # `assets/models/ai_models`'ta DURAN (arşiv / kaynak) ama HİÇBİR profil paketine girmeyen ağırlıklar:
 # yol → (bu yolu taşıyan SON paketin profili, gerekçe). Eski kurulumun diskinde kalmış modül dizininden profil çıkarımı
-# için launcher `install.rs::PROFIL_MODULLERI` bu modülleri KORUR (`tests/test_profil_modul_haritasi.py`). Yeni pakette
+# için launcher `install.rs::PROFIL_MODULLERI` bu modülleri KORUR (`launcher/tests/test_profil_modul_haritasi.py`). Yeni pakette
 # olmadıkları için kurulu istemcide DK yetim temizliği (`model_listesi::yetimleri_sil`) bir sonraki model
 # güncellemesinde siler. Kapılar: D427 (her ağırlık bir pakete düşer — bunlar gerekçeli hariç) ·
-# `tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
+# `backend/ai/tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
 # bayt aynı).
 # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri projeden SİLİNİR (ARŞİVSİZ). Kod + paket tarifi KU2'de çıktı; diskteki
 # kopyalar (`assets/models`, CI model paketi) KU2b'de / CI paketi EM'siz yeniden üretilince kalkar — o güne dek D427 kapısı onları

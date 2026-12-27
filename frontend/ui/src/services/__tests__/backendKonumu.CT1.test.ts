@@ -1,6 +1,6 @@
 // CT1 f (istem 66 · Y311 kapsam cırcırı): `backendBuMakinede` üç kolu — yerel / uzak / ÇÖZÜLEMEYEN adres (URL atar → catch).
 // ⚠️ Ölçüldü (27-11, CI eşi Node 22, tam jest): satır kapsamı %99,98 (9198 / 9199) — tek açık satır bu dosyanın catch kolu
-// (`return false`); taban %100 (tests/kapsam_tabani.json). Kollar test ortamının URL uygulamasından bağımsız olsun diye Node'un
+// (`return false`); taban %100 (tools/ci/kapsam_tabani.json). Kollar test ortamının URL uygulamasından bağımsız olsun diye Node'un
 // WHATWG URL'si kullanılır.
 const mockConfig = { apiBaseUrl: "http://localhost:8000/api" };
 // getter: içe aktarma (hoist) anında mockConfig henüz TDZ'de — değer çağrı anında okunur

@@ -46,7 +46,7 @@ _ICERIK = {
 
 def _kaynak_ve_liste(tmp: Path, icerik: dict[str, bytes] | None = None, izin: bool = True) -> tuple[Path, Path]:
     """S-OF.7: sahte sabit liste varsayılan olarak yeniden dağıtım İZİNLİ (bu dosyanın kolları paketlemenin kendisini ölçer); izinsiz kol
-    `tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py`."""
+    `tools/build/tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py`."""
     icerik = dict(_ICERIK if icerik is None else icerik)
     kaynak = tmp / "stm32prog"
     for rel, b in icerik.items():

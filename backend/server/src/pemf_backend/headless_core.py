@@ -77,7 +77,7 @@ class SeriBaglantiDurumu:
     **yalnızca hâlâ kendisininse** bırakır. Eski kodun "None-ataması yeni atamadan
     önce olur" gerekçesi bir GARANTİ değil, thread zamanlaması VARSAYIMIYDI.
 
-    Kapı: tests/test_stm_seri_yeniden_baglanma.py (mutasyonla kanıtlı)
+    Kapı: backend/server/tests/test_stm_seri_yeniden_baglanma.py (mutasyonla kanıtlı)
     """
 
     def __init__(self) -> None:

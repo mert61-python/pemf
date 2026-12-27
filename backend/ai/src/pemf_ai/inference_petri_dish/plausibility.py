@@ -74,7 +74,7 @@ logger = logging.getLogger(__name__)
 
 # `PipelineResult.error` değeri. backend/server/src/pemf_backend/api/ai_router.py bunu 422'ye çevirir; mikroservis yolunda
 # JSON `error` alanıyla telden geçer → SÖZLEŞME DİZESİDİR, değiştirilirse ai_router da değişmeli
-# (tests/test_petri_plausibility.py bu eşleşmeyi kilitler).
+# (backend/ai/tests/test_petri_plausibility.py bu eşleşmeyi kilitler).
 PETRI_REJECT = "not_a_petri_plate"
 
 # Eşikler — ölçülen dağılımların ORTASINDAN değil, GERÇEK PETRİ tarafının en kötü ucundan biraz

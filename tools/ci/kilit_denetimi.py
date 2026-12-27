@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """D3.41 + D3.44 (B-9.11 · B-9.15 · B-10.64 · B-10.65) — kurtarma kilidi (`tools/build/myenv-requirements.txt`) sevk edilen paketle ve
-derleme yorumlayıcısıyla AYNI mı? Tek kaynak: test (`tests/test_D3_41_kurtarma_kilidi_SEVK_AGACIYLA_ayni.py`) ve derleme betiği
+derleme yorumlayıcısıyla AYNI mı? Tek kaynak: test (`tools/build/tests/test_D3_41_kurtarma_kilidi_SEVK_AGACIYLA_ayni.py`) ve derleme betiği
 (`tools/build/build_backend_exe.ps1` — fark → Die) bunu çağırır.
 
 ÖLÇÜLEN (10-25, 1.9.51 derlemesi `_internal`): sevk edilen 100 dağıtımın 12'si kilitte YOKTU (albumentations / scikit-image /

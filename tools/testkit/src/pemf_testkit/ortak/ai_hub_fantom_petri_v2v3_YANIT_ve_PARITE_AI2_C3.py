@@ -13,7 +13,7 @@ import pytest
 
 from pemf_testkit import capraz, kok
 
-KAHIN = kok() / "tests" / "kahin" / "hoca_cv_2026_10"
+KAHIN = kok() / "backend" / "ai" / "tests" / "kahin" / "hoca_cv_2026_10"
 FANTOM = KAHIN / "fantom" / "WhatsApp Image 2026-10-02 at 19.40.11.jpeg"
 
 

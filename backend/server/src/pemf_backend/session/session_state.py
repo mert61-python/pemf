@@ -5,7 +5,7 @@ Aktif tedavi seansının in-memory TEK gerçeklik kaynağı (`_active_session` +
 api_server.py'deydi ve `start_session`/`start_ai_session` dict'i **REBIND** ediyordu → önce in-place
 mutasyona (`.clear()+.update()`) normalize edildi (kimlik sabit), sonra buraya taşındı. api_server
 aynı-nesne alias'larıyla bağlanır (dict/lock in-place → endpoint/watchdog/emergency gövdesi DEĞİŞMEDİ);
-davranış birebir (bkz. tests/test_session_lifecycle.py refactor-öncesi kilit).
+davranış birebir (bkz. backend/server/tests/test_session_lifecycle.py refactor-öncesi kilit).
 
 Session LOGIC (start/stop/emergency endpoint'leri + süre-watchdog) BİLİNÇLİ olarak api_server'da kalır
 (web/orkestrasyon katmanı; donanım/MQTT/live-state'e örülü). Burada yalnız STATE + saf erişim."""

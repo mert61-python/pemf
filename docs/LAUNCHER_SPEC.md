@@ -4,7 +4,7 @@
 
 > ⚠️ Başlık uzun süre "taslak / 2026-07-21" kaldı ama gövde güncellendi: "Açık sorular"
 > bölümünde **2026-09-13 ölçümleri** var. Elle yazılan durum etiketleri gövdeyle birlikte
-> güncellenmez — tarih için git geçmişine bakın. Kapı: `tests/test_belge_etiketleri_bayatlamaz.py`
+> güncellenmez — tarih için git geçmişine bakın. Kapı: `tools/ci/tests/test_belge_etiketleri_bayatlamaz.py`
 **Kapsam:** Windows + macOS + Linux, **tek kaynak** · **Geriye dönük uyumlu**
 
 ## Neden yeniden yazıldı (tarihçe — v1.8.0)

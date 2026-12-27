@@ -6,7 +6,7 @@
 # CT2 g (istem 66 · Y320 / Y326 katman 11): ürün platformu YALNIZ Windows (Y320, sahip 25-11 — Docker / Linux / macOS tarafında
 # çalışma yok). Matris eskiden macOS (arm64, imza + notarization) + Ubuntu 22.04 + Windows derliyordu → yalnız Windows kaldı; macOS
 # imzalama / notarization / DMG ve Linux WebKitGTK adımları kaldırıldı (git geçmişinde). Yayın eserleri yine yayın makinesinde üretilir
-# (Y327: kod imzalama sertifikası ALINMAYACAK — katman 4 / 5 YAPILMAYACAK). Kapı: tests/test_CT2g_launcher_YALNIZ_windows.py
+# (Y327: kod imzalama sertifikası ALINMAYACAK — katman 4 / 5 YAPILMAYACAK). Kapı: tools/ci/tests/test_CT2g_launcher_YALNIZ_windows.py
 name: Launcher Release
 
 on:

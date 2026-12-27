@@ -4,7 +4,7 @@
 ortam ve argümanlarla AYRI SÜREÇTE koşturur; gerçek sisteme her DOKUNMA denemesini ENGELLER ve SAYAR.
 
 ⚠️ BU DOSYA BİR TEST DEĞİL, YARDIMCIDIR (adı `test_*` değil, pytest TOPLAMAZ). Çağıran:
-`tests/test_exe_kapisi_kara_kutu_yalitimi_IG948.py`.
+`tools/build/tests/test_exe_kapisi_kara_kutu_yalitimi_IG948.py`.
 
 NEDEN: build AI kapısı ve `urun_senaryolari.py` derlenmiş EXE'yi açar. Ortam kapıları (`test_exe_kapisi_firmware_kapali`,
 `test_build_kapisi_yalitimi`) yalnız DEĞİŞKENLERİN değerine bakar; ürünün o değişkenleri GERÇEKTEN onurlandırıp onurlandırmadığını

@@ -104,7 +104,7 @@ const char PROGMEM_INFO_STR[] PROGMEM = "[INFO]";
  *
  * ⚠️ SADECE 8266 DEĞİŞTİ. S3 (`esps3_pemf_coil/SharedDefs.h`) kendi yerel eşiğinde (48 °C)
  * kaldı. STM32'de termal kesme YOK (A-47): `main.c` NTC bloğunun 48 °C sabiti derleme-kapılıdır,
- * bayrak 0 kalır (`tests/test_stm_dalga_sozlesmesi.py` yalnız o ölü sabiti pinler).
+ * bayrak 0 kalır (`firmware/tests/test_stm_dalga_sozlesmesi.py` yalnız o ölü sabiti pinler).
  */
 #define TERMAL_KESME_C   100.0f /**< MLX90614 nesne sıcaklığı bu değeri aşarsa PWM DURUR */
 /* Histerezis bandı 3 °C olarak KORUNDU (eski 48/45 ile aynı genişlik) → kesmeden sonra
@@ -192,7 +192,7 @@ struct PWMStateEEPROM {
 // Secrets.h'de `CONFIG_VERSION` olarak duruyordu: [D4] artışı (1→2) hiç commit'lenmedi, HEAD'den derlenen firmware 1
 // taşıyor ve v2 kartla dönüşümlü yakmada her seferinde WiFi bölgesini siliyordu. Secrets.h'deki `CONFIG_VERSION` artık
 // KULLANILMIYOR (o dosya skip-worktree; yerelde kaldırılabilir). EEPROM düzeni değişirse BURADA artırın.
-// Kapı: tests/test_esp8266_CONFIG_SURUMU_izlenen_baslikta_D414.py
+// Kapı: firmware/tests/test_esp8266_CONFIG_SURUMU_izlenen_baslikta_D414.py
 #define EEPROM_CONFIG_VERSION     2
 
 // Sistem durum yapÄ±sÄ±

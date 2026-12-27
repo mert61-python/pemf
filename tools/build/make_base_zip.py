@@ -33,7 +33,7 @@
 # uretiyor, BUILD.md'yi harfiyen izleyen operator onu da yuklemeye yoneliyordu. Artik VARSAYILAN YALNIZ katmanlardir ve
 # PASS'ten sonra DISKTEKI bayat base.zip SILINIR (`gh release upload *.zip` jokeri onu gormesin). `--monolith` yalniz
 # bilincli inceleme icindir: o zaman base.zip katmanlarla AYNI kumeden uretilir ve `base.zip == app+deps` dogrulanir.
-# `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tests/test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py
+# `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tools/build/tests/test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py
 import hashlib
 import io
 import json
@@ -109,7 +109,7 @@ ADD_SCRIPTS = [
 # (`tools/release/lisans_envanteri_uret.py` uretir). Dosya YOKSA paketleme DURUR (sessizce metinsiz paket yayinlanmaz). APP katmani:
 # envanter her bagimlilik / crate degisikliginde degisir — DEPS'te olsaydi her degisiklik kliniklere ~1,5 GB indirtirdi.
 # Baslatici kurucusu ayni dosyalari `launcher/app/tauri.conf.json::bundle.resources` ile kurulum dizinine koyar.
-# Kapi: tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py.
+# Kapi: tools/build/tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py.
 LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses/LGPL-2.1.txt', 'licenses/LGPL-3.0.txt']
 
 # ── APP KATMANI SINIRI ────────────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ APP_ROOTS = [
     # yerlestirmede ATLAR (`if !src.exists() continue`), ama yedekleme adimi sahadaki kurulumda duran `_internal/ai_hub`i yedege TASIR.
     # Listeden dusurulurse eski .pyd'ler kurulumda KALIR (sinir disi) ve ice aktarilabilir durur. Geri almada yedekten geri konur.
     # En az iki yayin daha KALIR. Literal kalmali: upgrade_drill.rs + D4.29 kapisi listeyi metinden okur; deger
-    # `paket_sozlesmesi.ESKI_KORUMALI_PAKET`e kapida baglanir. Kapi: tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
+    # `paket_sozlesmesi.ESKI_KORUMALI_PAKET`e kapida baglanir. Kapi: tools/ci/tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
     'PEMF_Backend/_internal/ai_hub',
     'PEMF_Backend/_internal/frontend',
     # DI2 (istem 98 · Y436): dijital ikiz (ogrencinin cevrimdisi derlemesi, '/ikiz') APP katmaninda — DEPS'e duserse her ikiz surumu
@@ -205,7 +205,7 @@ for s in LISANS_DOSYALARI:
 # OF1 b (istem 64) · Y321: kart yazilimi yakicisi (STM32CubeProgrammer CLI, SLA0048) DEPS katmaninda `PEMF_Backend/tools/stm32prog/`.
 # Kaynak depo DISI (`assets/release/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `tools/build/stm32prog_dosyalari.json` ile
 # BIREBIR olmali (degilse paket URETILMEZ). Kaynak yoksa UYARI (gelistirici derlemesi) — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py`
-# deps'te yakici yoksa yayini DURDURUR. Kapi: tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
+# deps'te yakici yoksa yayini DURDURUR. Kapi: tools/build/tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
 if any(a.lower().startswith(stm32prog_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
     sys.exit(
         f'HATA: {stm32prog_paket.ARC_ONEKI} DIST icinde zaten var — yakiciyi YALNIZ stm32prog_paket ekler (cift girdi olurdu)'
@@ -233,7 +233,7 @@ if YAKICI_ITEMS and not _yakici_izni:
 # OF1c (istem 64) · Y347: ACIK LISANSLI kart yazilimi yakicisi (stlink `st-flash`, BSD-3) DEPS katmaninda `PEMF_Backend/tools/stlink/`.
 # Kaynak depo DISI (`assets/release/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_paket.py hazirla <resmi zip>`), sabit liste
 # `tools/build/stlink_dosyalari.json` ile BIREBIR olmali. Tezgahta (OF2) dogrulanmadan YALNIZ ic test derlemesine (PEMF_STLINK_IC_TEST=1)
-# girer — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
+# girer — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tools/build/tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
 if any(a.lower().startswith(stlink_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
     sys.exit(
         f'HATA: {stlink_paket.ARC_ONEKI} DIST icinde zaten var — st-flash YALNIZ stlink_paket ekler (cift girdi olurdu)'
@@ -336,7 +336,7 @@ def _yaz(out, items, extra=None):
     # gecerli zip'e DOKUNMAZ. Eskiden burada `os.replace` vardi ve YAPI DOGRULAMASI yazimdan SONRA kosuyordu:
     # EXE'siz / korumasiz bir dist ile kosu once gecerli base-app.zip'i EZIYOR, sonra "VALIDATION: FAIL"
     # diyordu (olculdu: nobetci base-app.zip'in sha'si degisti). Yerine koyma dogrulama PASS'ten sonra
-    # `_yerlestir`de yapilir. Kapi: tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+    # `_yerlestir`de yapilir. Kapi: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
     gecici = str(out) + '.tmp'
     try:
         with open(gecici, 'wb') as fh:
@@ -531,7 +531,7 @@ def _yerlestir(ciftler):
     yedek alinamazsa hicbir sey degismez; (2) yeniler yerlestirilir ve sha'lari dogrulananla karsilastirilir; biri tutmazsa
     ESKILERIN HEPSI geri konur. `.onceki` uzantisi `gh release upload *.zip` jokerine GIRMEZ. Donus: True = yeni set yerinde;
     False = eski set yerinde (geri alma da duserse ileti bunu AYRICA soyler).
-    Kapi: tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+    Kapi: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
     """
     yedekler = []  # (out, onceki) — onceki None: hedef yoktu
     try:

@@ -8,7 +8,7 @@
  * göstermiyordu; liste ucu ise metinleri LAN'dan jetonsuz taşıyordu. Artık liste yalnız SAYIYI taşır (Y126); ekran kart açılınca
  * ayrıntı ucundan (`GET /api/ai/log/{id}`, kimlikli) metinleri çeker ve gösterir. Çekilemezse "yüklenemedi" der (sessiz boş YOK).
  * GİRDİ: `__fixtures__/aiGecmisiOnceki.Y122.json` — GERÇEK backend'in liste + ayrıntı yanıtları
- * (`tests/test_ai_gecmisi_DEGERLENDIRME_GECMISI_ayrintida_Y122_Y126.py` üretir ve bayatlamayı yakalar).
+ * (`backend/server/tests/test_ai_gecmisi_DEGERLENDIRME_GECMISI_ayrintida_Y122_Y126.py` üretir ve bayatlamayı yakalar).
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider (operatörsüz — Kural 2), AppNavProvider, AiHistoryScreen, apiClient.
  * Sahte: fetch, Supabase, toast, cihaz modülleri.
  *

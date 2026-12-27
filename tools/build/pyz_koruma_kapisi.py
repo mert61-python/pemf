@@ -6,7 +6,7 @@ MEVCUT DORT KAPININ DORDU DE ayni soruyu soruyordu: "DISKTE duz .py kaldi mi?"
   * tools/build/make_base_zip.py::_korumasiz_ai_hub()
   * tools/build/build_installer.ps1  (KORUMA-KAPISI blogu)
   * tools/build/build_backend_exe.ps1    ($kalan sayimi)
-  * tests/test_installer_korumali_ai_hub_sevk_eder.py
+  * tools/build/tests/test_installer_korumali_ai_hub_sevk_eder.py
 Dordu de YESIL yaniyordu. Olculdu: EXE'nin ICINDEKI PYZ arsivinde 87 pemf_ai girisi (65 modul +
 18 paket + 4 namespace paketi) tam okunabilir bytecode olarak duruyordu; calisan surecte yuklu
 pemf_ai .pyd sayisi 1/65 idi ve o tek modul, PYZ'de ikizi OLMAYAN tek modul (cat_segmentation).

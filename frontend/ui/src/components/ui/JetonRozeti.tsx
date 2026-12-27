@@ -127,6 +127,6 @@ const styles = StyleSheet.create({
   kutuBitti: { borderColor: colors.danger },
   metin: { fontSize: typography.small, fontWeight: "700", fontVariant: ["tabular-nums"] },
   // ⚠️ rf(10) DEĞİL: 9-10 punto okunmuyor ve yazı-ölçeği çırcırı onu reddediyor
-  // (tests/test_arayuz_yazi_olcegi_kapisi.py). Taban punto  (11).
+  // (frontend/ui/tests/test_arayuz_yazi_olcegi_kapisi.py). Taban punto  (11).
   etiket: { fontSize: typography.small, color: colors.textMuted },
 });

@@ -74,7 +74,7 @@ from pemf_backend.device.stm32_kimlik import firmware_paket_boyu, satirlardan_ka
 
 # ⚠️ Paket boyu ELLE YAZILMAZ: 2026-09-11 protokol degisiminde (120 -> 121) betik
 #    120'de kaldi ve operatore YANLIS sayi gosterdi. Tek kaynak stm32_transport.
-#    Kapi: tests/test_stm_kimlik_betigi_PAKET_BOYU_BAYATLAMAZ.py
+#    Kapi: backend/server/tests/test_stm_kimlik_betigi_PAKET_BOYU_BAYATLAMAZ.py
 from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU  # noqa: E402
 
 

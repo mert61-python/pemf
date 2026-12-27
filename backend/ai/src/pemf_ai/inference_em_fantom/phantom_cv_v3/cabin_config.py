@@ -10,7 +10,7 @@ YOKTUR; `load_cabin_config(None)` üretimde yükleyicilerden çağrılır (ai_ro
 pemf_ai_service `predictors._load_em_fantom`). Yerleşim referansı (`phantom_layout_2026-10-02.json`) YAML'ın yanında
 aranır (`layout_file` göreli yol) — paket bu iki dosyayı birlikte taşımalı.
 
-Kapı: `tests/test_cv_ortak_tek_uygulama.py`
+Kapı: `backend/ai/tests/test_cv_ortak_tek_uygulama.py`
 """
 
 from __future__ import annotations

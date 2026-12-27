@@ -21,7 +21,7 @@ sahibi ona göre tamamen türkçe ve anlaşılır olmalı". Eski sürüm modül�
     (sona kısa not: "ayrıntılar uygulamadaki analiz geçmişinde");
   * düşük güven yalnız GERÇEKTEN düşükse uyarı cümlesi olur; sonda "kesin tanı veteriner hekime aittir".
 
-⚠️ SAF FONKSİYON — DB/HTTP/dosya YOK (heterojen gerçek kayıtlarla test edilebilir; bkz. tests/test_ai_analiz_pdf.py).
+⚠️ SAF FONKSİYON — DB/HTTP/dosya YOK (heterojen gerçek kayıtlarla test edilebilir; bkz. backend/server/tests/test_ai_analiz_pdf.py).
 ⚠️ GÖRSEL ALANLARI DIŞARIDA: `result_detail` içinde base64 görseller olabilir.
 """
 

@@ -31,7 +31,7 @@ from pemf_backend.database.db_hatalari import _DB_ERROR, _DB_INTEGRITY  # noqa: 
 
 #: CH3 · Y152 — ESKİ (işaretsiz) ölçülen alanı 5'e böler, ORİJİNALİ saklar, satırı işaretler. İki deyim TEK İŞLEMDE koşar
 #: (`_mt_bolu5_gocu`): biri düşerse hiçbir satır değişmez. `COALESCE`: içe aktarılan satır işareti NULL taşıyabilir.
-#: ⚠️ Modül düzeyi ad: yarım-göç kapısı ikinci deyimi bozarak işlem bütünlüğünü sınar (tests/test_CH3_gecmis_mT_BOLU5_Y152.py).
+#: ⚠️ Modül düzeyi ad: yarım-göç kapısı ikinci deyimi bozarak işlem bütünlüğünü sınar (backend/server/tests/test_CH3_gecmis_mT_BOLU5_Y152.py).
 MT_ORNEK_BOL_SQL = (
     "UPDATE sensor_samples SET magnetic_field_mt_orijinal = magnetic_field_mt, magnetic_field_mt = magnetic_field_mt / ?, "
     "alan_duzeltme = ? WHERE COALESCE(alan_duzeltme, '') = '' AND magnetic_field_mt IS NOT NULL"
@@ -99,7 +99,7 @@ class TelemetriKarisimi:
         """Retention süresini aşan sensör örneklerini temizle."""
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
         if int(retain_days) <= 0:
             return 0
         cutoff_ts = datetime.now().timestamp() - (int(retain_days) * 86400)
@@ -114,7 +114,7 @@ class TelemetriKarisimi:
             return 0
         # Y204 (S-D5.5): geri dönüşsüz sensör silmesi denetim izine TEK satır — yalnız sayı + süre, İÇERİK YOK; yalnız silinen turda.
         # İz `with` DIŞINDA (purge_old_coil_runs gerekçesi: `denetim_yaz` kilidi alır, istisna atmaz).
-        # Kapı: tests/test_saklama_SENSOR_ve_OLU_OUTBOX_silmesi_IZ_birakir_Y204.py
+        # Kapı: backend/server/tests/test_saklama_SENSOR_ve_OLU_OUTBOX_silmesi_IZ_birakir_Y204.py
         if removed:
             self.denetim_yaz(
                 "retention.sensor_silindi", scope="otomatik", item_count=removed, detail={"gun": int(retain_days)}
@@ -142,7 +142,7 @@ class TelemetriKarisimi:
         """
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
         if int(retain_days) <= 0:
             return 0
         cutoff_ts = datetime.now().timestamp() - (int(retain_days) * 86400)

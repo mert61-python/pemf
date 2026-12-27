@@ -134,7 +134,7 @@ Kurulu makineye **yayınla** (app katmanı) gider; yayın sonrası backend yenid
 > ⚠️ **DÜZELTME (L1-7.4 · D1.100):** aşağıdaki yatay-düzlem ölçümleri (kesişimin kabin dışına düştüğü tablolar ve "Neden" açıklaması)
 > HATALI POZUN ürünüydü — dönüşüm kamera orijinini marker→kabin DÖNDÜRMÜYORDU (`backend/ai/src/pemf_ai/cv_ortak/coord_transform`, D1.100
 > `6ab1d1d`). Düzeltilmiş dönüşüm aynı yatay düzlemi fiziksel pozda **< 5 mm** çözer (kapı
-> `tests/test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED.py`); kabin dışı / arkadaki kesişim artık REDDEDİLİR.
+> `backend/ai/tests/test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED.py`); kabin dışı / arkadaki kesişim artık REDDEDİLİR.
 > Bugünkü kabinde (T2B 2026-10-23: lens tavan camının üstünde, işaret taban camında — §0) petri deney yerinde **24/24
 > kuyu** ölçüldü (±1,3 cm). Aşağıdaki tablolar ve "Neden" paragrafı yalnız tarih kaydıdır.
 

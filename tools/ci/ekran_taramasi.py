@@ -4,7 +4,7 @@
 
 Kaynak: istem 136 ekran turu (21-12) `araclar/kum243/tara.py` — DEPOYA kapı olarak alındı. Fark: gezinme MENÜ ADIYLA DEĞİL kalıcı testID ile
 (`menu-<rota>`, AppShell; UX-072 / UX-078 adları değişince ölçü sahte boş dönmesin), profil kartı katalog anahtarının değeriyle
-(`giris.hosGeldin.veterinerProfilEtiketi`), bulgular piksel sayısından arındırılmış KARARLI anahtarla tabanla (`tests/ekran_taramasi_taban.json`)
+(`giris.hosGeldin.veterinerProfilEtiketi`), bulgular piksel sayısından arındırılmış KARARLI anahtarla tabanla (`tools/ci/ekran_taramasi_taban.json`)
 karşılaştırılır. Ölçü (tarayıcıda, her ekran × boyut): yatay taşma · ekran dışına çıkan yazı · kesik yazı · üst üste binen yazı · dokunma
 hedefi < 40 px (kısa kenar < 800: telefon / tablet / dizüstü) · sayfa sonu yazısı ACİL DURDUR çubuğunun ALTINDA mı · Y578: GENİŞ boyutta (tablet
 ve üstü) hekim / e-posta çipi BAŞLIKTA mı (hekim penceresi 1 dokunuş; ihlal tabana YAZILMAZ — her görüldüğünde YENİ).
@@ -33,7 +33,7 @@ import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-TABAN = KOK / "tests" / "ekran_taramasi_taban.json"
+TABAN = KOK / "tools" / "ci" / "ekran_taramasi_taban.json"
 KATALOG = KOK / "frontend" / "ui" / "src" / "i18n" / "tr"
 
 #: (ad, genişlik, yükseklik) — 21-12 ekran turunun 7 boyutu (SURUM-243 SHP-13).

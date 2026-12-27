@@ -165,7 +165,7 @@ export function sonAnalizOzeti(k: AnalizKaydi | undefined | null): string | null
  * ⚠️ KAPI NEDEN `inScope(`E PİNLENEMEDİ: `PatientScreen` HASTA süzmesi için zaten `inScope`
  * kullanıyor; dosyada o ad geçtiği için analiz süzgeci silinse bile kapı YEŞİL kalıyordu
  * (mutasyonla ölçüldü). Bu yüzden analiz kayıtlarına ÖZGÜ, ayrı bir ad gerekiyor —
- * `tests/test_kapsam_sahipligi.py` `/ai/log` çağıran her ekranda `kapsamda(` arar.
+ * `frontend/ui/tests/test_kapsam_sahipligi.py` `/ai/log` çağıran her ekranda `kapsamda(` arar.
  *
  * ⚠️ KURAL KOPYALANMAZ: karar yine `patientScope.inScope`tan gelir; bu yalnız ADLANDIRILMIŞ
  * bir geçittir ("sahipsiz = benim" kuralı tek yerde kalır).

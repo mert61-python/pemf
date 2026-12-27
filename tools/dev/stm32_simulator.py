@@ -35,7 +35,7 @@ NOT (2026-08-19): Firmware v2.3'e gecti — dalga sozlesmesi SIMETRIK BIPOLAR
 (A=[0,duty), B=[yarim,yarim+duty), arada LOW; net DC=0; duty tavani ~%50) ve
 derleme-kapili NTC termal kesme eklendi. BU SIM PROTOKOL-SEVIYESIDIR: paket
 cozme/CRC/ACK/watchdog'u taklit eder, DALGA BICIMINI MODELLEMEZ — dalga fizigi
-kilitleri tests/test_stm_dalga_sozlesmesi.py'dedir. READY dizesi firmware ile
+kilitleri firmware/tests/test_stm_dalga_sozlesmesi.py'dedir. READY dizesi firmware ile
 hizali tutulur (backend 'STM_READY' alt-dizesini esler; surum eki serbesttir).
 
 YANIT FORMATI (ASCII, \r\n ile biten) — firmware ile HİZALI (D0Ö.13):
@@ -79,21 +79,21 @@ READY_DELAY_S = 2.0  # kart açılış gecikmesi simülasyonu (2 s; gerçek kart
 #   I            → crc32
 # ⚠️ SAYIYI ELLE YAZMA: bicim NUM_COILS'ten turer. 2026-09-10'da 5 -> 7 (bobin 6-7 ESP'den
 # STM'e tasindi) ve paket 88 -> 120 bayt oldu. Simulator, firmware ve backend UCU birden
-# ayni genislikte olmak ZORUNDA; kapi: tests/test_stm32_source_parity.py.
+# ayni genislikte olmak ZORUNDA; kapi: backend/server/tests/test_stm32_source_parity.py.
 NUM_COILS = 7
 #: ⚠️ `B` = unipolar_maskesi (2026-09-11, arayuz kip dugmesi). Paket 120 → 121 bayt.
 PKT_FMT = "<BB {n}f {n}f {n}f {n}I H B I".format(n=NUM_COILS)
 PKT_SIZE = struct.calcsize(PKT_FMT)
 assert PKT_SIZE == 121, f"Paket boyutu {PKT_SIZE} != 121!"
 #: Y68 (TD1): protokol revizyonu ve kimlik sorgusu — firmware `main.c` PEMF_PROTOKOL_REV / KIMLIK_SORGU_B0..B3 ile AYNI
-#: (backend `device/stm32_transport.STM_PROTOKOL_REV` / `STM_KIMLIK_SORGUSU`; kapı: tests/test_stm32_source_parity.py).
+#: (backend `device/stm32_transport.STM_PROTOKOL_REV` / `STM_KIMLIK_SORGUSU`; kapı: backend/server/tests/test_stm32_source_parity.py).
 PROTOKOL_REV = 3
 KIMLIK_SORGUSU = bytes((0xA5, 0x5A, 0x49, 0x44))
 
 DUTY_MIN = 0.0
 #: D1.101 · Y20: duty ÜST sınırı firmware'de NACK'lenir (`main.c` DUTY_MAX_BIPOLAR / DUTY_MAX_UNIPOLAR) — tavan kipe
 #: bağlı: bipolar A ve B periyodu paylaşır (yarım periyot), tek-bacak tam periyot. Değerler `main.c` metnine pinli
-#: (`tests/test_stm32_simulator_firmware_hizasi.py`).
+#: (`backend/server/tests/test_stm32_simulator_firmware_hizasi.py`).
 DUTY_MAX_BIPOLAR = 0.5
 DUTY_MAX_UNIPOLAR = 1.0
 PHASE_MIN = 0.0
@@ -108,7 +108,7 @@ DDS_ISR_HZ = 50000.0
 DDS_MIN_TICKS_PER_PERIOD = 2.0
 FREQ_MAX = DDS_ISR_HZ / DDS_MIN_TICKS_PER_PERIOD  # = 25000.0
 #: Y69: bipolar A ve B darbeleri arası yapısal boşluk (tick) — `main.c` DDS_BIPOLAR_GAP_TICKS. Etkin duty raporu
-#: (`firmware_etkin_binde`) firmware işleviyle IZGARADA birebir: tests/test_firmware_ETKIN_duty_ACK_Y69.py.
+#: (`firmware_etkin_binde`) firmware işleviyle IZGARADA birebir: firmware/tests/test_firmware_ETKIN_duty_ACK_Y69.py.
 DDS_BIPOLAR_GAP_TICKS = 2
 DUR_MAX = 9999
 REF_MS_MAX = 999
@@ -256,9 +256,9 @@ def decode_packet(raw: bytes):
     `ref_ms = fields[22]` aslında `freq[6]`yı okuyordu → simülatör her geçerli paketi
     yanlış çözüp reddediyordu. Yani simülatör SEVK EDİLENDEN FARKLI bir cihazı
     doğruluyordu ve `headless_core`daki "sanal-STM ile smoke-test edildi" notu geçersizdi.
-    ⚠️ Parite kapısı (`tests/test_stm32_source_parity.py`) bunu GÖREMEDİ: yalnız SABİTLERİ
+    ⚠️ Parite kapısı (`backend/server/tests/test_stm32_source_parity.py`) bunu GÖREMEDİ: yalnız SABİTLERİ
     (`NUM_COILS`, `PKT_SIZE`) eşliyordu, ÇÖZÜMLEME DAVRANIŞINI değil. Davranış kapısı:
-    `tests/test_stm32_simulator_cozumleme.py`.
+    `backend/server/tests/test_stm32_simulator_cozumleme.py`.
     """
     if len(raw) != PKT_SIZE:
         return None, f"boyut={len(raw)} != {PKT_SIZE}"
@@ -467,7 +467,7 @@ class Stm32SimClient:
                     # ⚠️ D0Ö.12 (B-10.176): `decode_packet` 2026-09-11'den beri 6'lı döner (kip maskesi).
                     # Burada 5'e açılıyordu → ürünün İLK geçerli paketinde ValueError, genel `except`
                     # bağlantıyı KAPATIYORDU (sanal-STM ilk gerçek pakette ölüyordu). Kapı:
-                    # tests/test_stm32_simulator_run_yolu.py
+                    # backend/server/tests/test_stm32_simulator_run_yolu.py
                     duty, phase, freq, duration, ref_ms, kip_istegi = result
                     self._last_pkt_time = time.monotonic()
                     self._any_active = any(d > 0 for d in duty)

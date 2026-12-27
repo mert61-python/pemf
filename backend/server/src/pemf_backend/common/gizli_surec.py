@@ -12,7 +12,7 @@ söndüğünü görür. Bayrağı bir yerde vermeyi unutmak yeterlidir.
 ⚠️ `creationflags` değeri EZER, OR'lamaz: iki kez vermek ilkini sessizce iptal eder. Bu yüzden
 ek bayrak gerekiyorsa (DETACHED_PROCESS gibi) `bayraklar()`a EKLENİR, ayrıca verilmez.
 
-`tests/test_konsol_penceresi.py` proje kodunda bayraksız spawn kalmadığını denetler.
+`backend/server/tests/test_konsol_penceresi.py` proje kodunda bayraksız spawn kalmadığını denetler.
 """
 
 from __future__ import annotations

@@ -10,7 +10,7 @@
 5. **Güvenlik metinleri** `tools/i18n/kritik-anahtarlar.json`; ACİL DURDUR çeviri sisteminden bağımsız (`frontend/ui/src/i18n/kritik.ts`) — K-5.
 6. **İngilizce bayrağı kapalı** (`tools/i18n/bayrak.json`); yalnız inceleme oturumu açar (`tools/i18n/bayrak.py --ac`).
 7. **Günlük (log) iletileri Türkçe kalır**; DB değerleri, API alan adları, testID'ler çevrilmez.
-8. **Kapılar** `tests/test_i18n_*.py` (K-1 … K-7) + jest `frontend/ui/src/i18n/__tests__` + site vitest `frontend/web/src/i18n/__tests__`.
+8. **Kapılar** `tools/i18n/tests/test_i18n_*.py` (K-1 … K-7) + jest `frontend/ui/src/i18n/__tests__` + site vitest `frontend/web/src/i18n/__tests__`.
    Kaynak metnini tarayan bir testi kırarsan GEVŞETME — `tools/testkit/src/pemf_testkit/i18n_yardimci.py` / `kaynakMetni.ts` ile çevir (iki mutant).
 9. **Göç durumu** `tools/i18n/kapsam.json` (`tools/i18n/kapsam.py durum`); kapsam defterinde `tamam` dosyada sabit metin bırakma (K-2).
 
@@ -24,13 +24,13 @@ Ayrıntı, örnek dönüşümler ve sık hatalar: **`tools/i18n/KURALLAR.md`**.
 3. **İstisna yalnız bilinçli açık kalan türleri:** gerçek sistem kolu (yasak port, gerçek HKCU / kasa / güvenlik duvarı, Win32 hata kolu),
    yalnız yarış / platform kolu, kanıtlanmış ulaşılamaz kol — kodda gerekçeli etiketle (`# pragma: no cover — <neden>`,
    `/* istanbul ignore next — <neden> */`, `// LCOV_EXCL_LINE — <neden>`). "Test yazmak zor" istisna DEĞİL.
-4. **Paket toplamı tabanın altına inemez:** taban `tests/kapsam_tabani.json` (insan okur tablo: `DENETIM\KAPSAM-TABANI.md`); CI
+4. **Paket toplamı tabanın altına inemez:** taban `tools/ci/kapsam_tabani.json` (insan okur tablo: `DENETIM\KAPSAM-TABANI.md`); CI
    eşikleri oradan okunur (`tools/ci/kapsam_tabani_kapisi.py` — pyproject `fail_under` onun aynası, jest / vitest yapılandırması, cargo
    `--fail-under-lines`). Taban YALNIZ yukarı gider; düşüş test eklenerek kapatılır, eşik DÜŞÜRÜLMEZ. Y439: Python paket TOPLAMINDA
    tabana göre ≤ 10 kapsanmayan satır artışı (`python_tolerans` — sıraya / ortama bağlı ölçüm gürültüsü) GEÇER + UYARI (iş özetinde
    satırlar; düzeltilir), fazlası KIRMIZI; CI pytest adımı kapsam yüzünden düşmez. DEĞİŞEN satırlarda tolerans YOK (madde 1).
 5. **Ölçü için test silinmez, etiket yayılmaz;** ölü kod silinirse testleri de temizlenir.
-6. **Atlama da sessiz değil:** CI'da atlanan her test `tests/ci_atlanan_defteri.json`'da gerekçeli (yalnız Y = yalnız yayın makinesi
+6. **Atlama da sessiz değil:** CI'da atlanan her test `tools/ci/ci_atlanan_defteri.json`'da gerekçeli (yalnız Y = yalnız yayın makinesi
    eseri, P = platform / ortam). Eksik model / test girdisi CI model paketine girer (`tools/ci/ci_modelleri.py`), deftere GİRMEZ.
 
-Kapılar: `tests/test_CT1f_*.py` · `tests/test_CT1c_ci_atlanan_defteri_KAPI.py`. `ci push`tan önce yerel CI eşi: `DENETIM\araclar\ci-esi\`.
+Kapılar: `tools/ci/tests/test_CT1f_*.py` · `tools/ci/tests/test_CT1c_ci_atlanan_defteri_KAPI.py`. `ci push`tan önce yerel CI eşi: `DENETIM\araclar\ci-esi\`.

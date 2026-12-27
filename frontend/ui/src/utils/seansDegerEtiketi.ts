@@ -6,7 +6,7 @@
  * VERİdir — Türkçe kalır, dil değişince DEĞİŞMEZ. Ekrana basılırken (geçmiş kartı, seans detayı, aktif seans kartı, ana ekran, KPI mod
  * dağılımı) değer → katalog anahtarı ile çevrilir; bilinmeyen değer (serbest metin, eski kayıt, "AI") AYNEN gösterilir.
  * Python karşılığı: `backend/server/src/pemf_backend/session/seans_durum.py::mod_etiketi / hedef_etiketi` (PDF + CSV) — tablolar
- * `tests/test_seans_mod_hedef_etiketi_P1.py` ile ANAHTAR ANAHTAR karşılaştırılır.
+ * `backend/server/tests/test_seans_mod_hedef_etiketi_P1.py` ile ANAHTAR ANAHTAR karşılaştırılır.
  */
 import type { TFunction } from "i18next";
 

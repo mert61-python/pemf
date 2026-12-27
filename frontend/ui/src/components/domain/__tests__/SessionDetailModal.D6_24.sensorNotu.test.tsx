@@ -10,7 +10,7 @@
  * akımda yanlıştı ve ölçülmüş bobin 6 sıcaklığını / alanını gösteren seansta da çıkıyordu.
  * Veri ELLE YAZILMADI: GERÇEK `/api/history/{id}/details` yanıtları — `__fixtures__/alanDuzeltme.CH3.json` (bobin 6 sıcaklık + alan;
  * sıcaklıksız yeni seans) ve `__fixtures__/kayitGorunumu.D189.json` (bobin 1-2 STM koşusu); bayatlık kapıları
- * tests/test_CH3_gecmis_mT_BOLU5_Y152.py, tests/test_D189_kayit_gorunumu_RECETE_kayit_OLCULEN_ayri.py.
+ * backend/server/tests/test_CH3_gecmis_mT_BOLU5_Y152.py, backend/server/tests/test_D189_kayit_gorunumu_RECETE_kayit_OLCULEN_ayri.py.
  * GERÇEK: SessionDetailModal + katalog; sahte yalnız `apiClient.apiGet` (ağ sınırı).
  */
 import React from "react";

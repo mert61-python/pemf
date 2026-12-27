@@ -33,7 +33,7 @@ function Info($m) { Write-Host "[build] $m" -ForegroundColor Cyan }
 function Warn($m) { Write-Host "[build] UYARI: $m" -ForegroundColor Yellow }
 function Die($m)  { Write-Host "[build] HATA: $m" -ForegroundColor Red; exit 1 }
 # YH D5 · S-YH.9: AI kapısının portu — işletim sisteminin verdiği BOŞ loopback portu. Sahip / kurulu uygulama portları
-# (8000 / 8100 / 1883 / 5173 / 8177 / 8200) asla seçilmez. Kapı: tests/test_YH_D5_build_AI_kapisi_LOOPBACK_bos_port.py
+# (8000 / 8100 / 1883 / 5173 / 8177 / 8200) asla seçilmez. Kapı: backend/server/tests/test_YH_D5_build_AI_kapisi_LOOPBACK_bos_port.py
 function Get-BosLoopbackPortu {
     $yasak = @(8000, 8100, 1883, 5173, 8177, 8200)
     foreach ($deneme in 1..20) {
@@ -86,7 +86,7 @@ $env:PYTHONPATH       = ""
 # `base-deps.zip` sha'sı değişiyor → yayında hiçbir bağımlılık değişmediği hâlde
 # HER KLİNİK 1,4 GB'ı yeniden indiriyordu (katmanlı paketin varlık sebebini yok eder).
 # Ölçüm: aynı kaynağı rastgele tohumla 5 kez derlemek 5 farklı marshal çıktısı verdi;
-# PYTHONHASHSEED=0 ile 3/3 birebir aynı. Kilit: tests/test_paket_belirlenimciligi_tohum.py
+# PYTHONHASHSEED=0 ile 3/3 birebir aynı. Kilit: tools/build/tests/test_paket_belirlenimciligi_tohum.py
 $env:PYTHONHASHSEED   = "0"
 
 Set-Location $GuiRoot
@@ -118,7 +118,7 @@ if ($LASTEXITCODE -ne 0) {
 # web export TAZE üretilmezse EXE eski/eksik web içerir → STM takip web'de açılmaz (sessiz bug).
 # Bu adım, build_installer.ps1'deki 'React Frontend Web Export' bölümünü REPLİKE eder. C6: çıktı YALNIZ frontend\ui\dist (kök
 # frontend\dist aynası kalktı — spec, kaynaktan koşan sunucu ve -SkipWeb aynı yeri okur).
-# === PEMF-WEB-CIKTISI-BASI === (test çıpası: tests/test_installer_frontend_aynalama.py)
+# === PEMF-WEB-CIKTISI-BASI === (test çıpası: tools/build/tests/test_installer_frontend_aynalama.py)
 $PfDir = Join-Path $GuiRoot "frontend/ui"
 $PfDist = Join-Path $PfDir "dist"
 if ($SkipWeb) {
@@ -238,7 +238,7 @@ if (-not (Test-Path $BuildRoot)) { New-Item -ItemType Directory -Path $BuildRoot
 # zehirliyordu. Yalnız YAPI AĞACINDAN çalışanlar öldürülür; kurulu runtime'a DOKUNULMAZ.
 # ⚠️ D5.46: önek DİZİN SINIRIYLA karşılaştırılır (`<BuildRoot>\`). Çıplak `StartsWith($BuildRoot)` kardeş dizini de
 # (`PEMF_BUILD_eski\…`, `PEMF_BUILD2\…`) "yapı ağacı" sayıp oradan çalışan ilgisiz süreci öldürüyordu (ölçüldü, gölge koşum).
-# Kapı: tests/test_build_koruma_bloklari_DAVRANIS_D5_46.py
+# Kapı: tools/build/tests/test_build_koruma_bloklari_DAVRANIS_D5_46.py
 $yapiOneki = $BuildRoot.TrimEnd('\', '/') + '\'
 $yetim = @(Get-Process -EA 0 | Where-Object { $_.Path -and $_.Path.StartsWith($yapiOneki, [StringComparison]::OrdinalIgnoreCase) })
 foreach ($y in $yetim) {
@@ -350,20 +350,20 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
     # PEMF_SIMULATE=1 veriliyordu; o bayrak `stm_bagli`yı ETKİLEMEZ: build makinesinde STM takılıysa
     # gate EXE COM10'a bağlanıp oto-firmware (varsayılan AÇIK) ile yakmaya ulaşabilirdi — yakma, bobin
     # sürülürken MCU'yu resetler. 'SIM' gerçek bir port değil; otomatik taramaya DÜŞMEZ.
-    # Değerler blok bitince ESKİ hâline döner. Kapı: tests/test_exe_kapisi_firmware_kapali.py
+    # Değerler blok bitince ESKİ hâline döner. Kapı: backend/server/tests/test_exe_kapisi_firmware_kapali.py
     # ⚠️ D0Ö.06 (B-10.66) — GATE EXE BUILD'İN KENDİ SCRATCH KÖKÜNDE AÇILIR. Eskiden geri kalan ortam build
     # makinesininkiydi: her build GERÇEK veri kökünde göç/ACL yapıyor, gerçek ProgramData cihaz sırrını
     # okuyup yazıyor, gömülü Supabase adresiyle buluta cihaz kaydı gönderiyor, depo içindeki provizyonla
     # bulut MQTT'ye bağlanabiliyordu. Kök her build'de SIFIRDAN açılır ve blok sonunda silinir (açılış,
     # eski `~/.pemf_gui` anahtar dosyalarını buraya KOPYALAR — build ağacında kalmasın).
-    # Kapı: tests/test_build_kapisi_yalitimi.py
+    # Kapı: tools/build/tests/test_build_kapisi_yalitimi.py
     $gateKok = Join-Path $BuildRoot "ai_kapisi_kok"
     Remove-Item -LiteralPath $gateKok -Recurse -Force -EA 0
     # ⚠️ D4.28 (B-10.92) — YANIT KENDİ SÜRECİMİZDEN Mİ? Kapı eskiden yalnız "portta HTTP 200 + rapor" bakıyordu: üretilen
     # EXE açılır açılmaz ölse bile aynı portu tutan BAŞKA bir backend (yetim, elle açılmış, başka BuildRoot) tam-yeşil rapor
     # veriyor, ölü EXE "hazır" diye paketleniyordu. Launcher'ın çözümü (system_router.py `launcherNonce`, yalnız loopback):
     # EXE'ye tek-seferlik nonce verilir, sağlık yanıtı onu YANSITMADIKÇA kapı kendi sürecine ulaşmış sayılmaz; süreç
-    # ölürse (`HasExited`) beklenmez. Kapı: tests/test_build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428.py
+    # ölürse (`HasExited`) beklenmez. Kapı: tools/build/tests/test_build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428.py
     $gateNonce = [guid]::NewGuid().ToString('N')
     $gateOrtam = [ordered]@{
         PEMF_HEALTH_NONCE         = $gateNonce
@@ -409,7 +409,7 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
         # (her yeni EXE yolu için güvenlik duvarı uyarısı = GÖRÜNÜR pencere; LAN'a sahte "PEMF cihazı" ilanı), genel DNS
         # sunucularına TCP yoklaması (8.8.8.8:53 …), sahibin 1883 portuna yoklama ve sc / tasklist / powershell / mosquitto
         # alt süreçleri başlatıyordu (ölçüldü). urun_senaryolari.py aynı bayrağı zaten veriyor.
-        # Kapı: tests/test_exe_kapisi_kara_kutu_yalitimi_IG948.py
+        # Kapı: tools/build/tests/test_exe_kapisi_kara_kutu_yalitimi_IG948.py
         $proc = Start-Process -FilePath $exe -ArgumentList "--port", "$gatePort", "--no-mosquitto-ensure", "--no-headless-services" `
             -RedirectStandardOutput $gateLog -RedirectStandardError "$gateLog.err" -PassThru -WindowStyle Hidden
         # Tutamaç önbelleğe alınmazsa Start-Process nesnesinin ExitCode'u süreç bitince boş kalır.
@@ -434,7 +434,7 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
         # betik "✓ Headless backend EXE hazır" ve ÇIKIŞ 0 ile bitiyordu → hiç açılmayan (ölü doğmuş) EXE paketlemeye geçebilirdi;
         # AI hazırlık, XAI zinciri, pip yasağı ve çalışma-anı kod koruması denetimleri BİRLİKTE düşüyordu. Bilinçli geçiş yalnız
         # açık `-SkipAiGate` ile. (`Die` = exit 1; `finally` ortamı geri yükler ve kapı kökünü siler.)
-        # Kapı: tests/test_build_AI_kapisi_EXE_acilmazsa_DURUR_D419.py
+        # Kapı: tools/build/tests/test_build_AI_kapisi_EXE_acilmazsa_DURUR_D419.py
         if (-not $hazir) {
             $neden = ""
             if ($proc.HasExited) { $neden += " Süreç KAPANDI (çıkış kodu $($proc.ExitCode))." }

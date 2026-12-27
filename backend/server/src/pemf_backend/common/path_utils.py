@@ -646,7 +646,7 @@ def get_app_data_directory():
 # ⚠️ Y118 (sahip kararı · S-B2B2.3): veri klasörünün (`PEMF_DATA_DIR` / `%APPDATA%`) AĞ PAYLAŞIMINDA olması DESTEKLENMEZ — SQLite'ın
 # dosya kilitleri SMB / ağ sürücüsünde güvenilir değil (eşzamanlı yazımda veritabanı bozulabilir). Açılışta günlük + arayüz uyarısı
 # (`backend_service._veri_koku_ag_uyarisi`, `/api/health` `veriKokuAgda`); veri kökü DEĞİŞTİRİLMEZ, açılış DURMAZ (B2B2-3'ün UNC
-# düzeltmesi kalır). Kapı: tests/test_veri_koku_AG_PAYLASIMI_uyarisi_Y118.py
+# düzeltmesi kalır). Kapı: backend/server/tests/test_veri_koku_AG_PAYLASIMI_uyarisi_Y118.py
 _DRIVE_REMOTE = 4  # GetDriveTypeW: ağ (eşlenmiş) sürücü
 
 
@@ -823,7 +823,7 @@ def initialize_database():
     DÜZ-METİN şablon (`database/*_template.db`) veri köküne kopyalanıyordu — 09-13 veri kaybının 3. yolu: yarım göç toparlaması
     düşerse canlı DB'nin yerine BOŞ şablon konuyor, klinik geçmişi kaybolmuş görünüyordu (1.9.50 EXE'si şablonları taşıyor). Şema
     DB sınıflarınca (PatientDatabase / TreatmentHistoryDB) TAM kurulur; şablonlar depodan da silindi (spec'i yeniden yönlendirmek
-    yolu uyandıramaz). Kapı: tests/test_sablon_KOPYALAYICI_YOK_sema_DB_siniflarindan_D234.py
+    yolu uyandıramaz). Kapı: backend/server/tests/test_sablon_KOPYALAYICI_YOK_sema_DB_siniflarindan_D234.py
     """
     app_data_dir = get_app_data_directory()
     generated_paths = {}

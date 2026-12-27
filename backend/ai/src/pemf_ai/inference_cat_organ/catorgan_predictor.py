@@ -96,7 +96,7 @@ class CatOrganPredictor:
         # 2026-09-08'e kadar burada `load_cabin_config(None)` → DEFAULT geliyordu: fixed_position/
         # to_marker YOK → `has_perspective_data` False → ArUco/perspektif yolu uygulamada HİÇ
         # çalışmıyordu (yaml güncellemeleri etkisizdi). Dosya yok/bozuksa eski davranış (DEFAULT,
-        # kalibrasyonsuz kanonik) korunur — analiz düşmez. Kapı: tests/test_kabin_config_65x50x50.py
+        # kalibrasyonsuz kanonik) korunur — analiz düşmez. Kapı: backend/ai/tests/test_kabin_config_65x50x50.py
         # ⚠️ D1.E08 (İG-5.27): DEFAULT'a düşüş artık SESSİZ ve "kalibre" DEĞİL. Eskiden `cabin_active` yalnız ArUco'ya
         # bağlıydı → YAML yok/bozukken sonuç `calibrated=True`, güven tavansız ve kabin koordinatı DEFAULT geometriden
         # ~84 cm kayık çıkıyordu (ölçüldü). Artık `kabin_yuklendi=False` → pipeline kabini KALİBRE SAYMAZ (calibrated

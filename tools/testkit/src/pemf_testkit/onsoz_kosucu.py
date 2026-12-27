@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""BETİK ÖNSÖZÜ KOŞTURUCU — `tests/test_betikler_ACILIYOR.py` alt-süreçte bunu çağırır.
+"""BETİK ÖNSÖZÜ KOŞTURUCU — `tools/dev/tests/test_betikler_ACILIYOR.py` alt-süreçte bunu çağırır.
 
 ⚠️ NEDEN AYRI DOSYA: kapı, betiğin `sys.path` kurulumunun GERÇEKTEN çalıştığını ölçmeli.
    Kaynakta `sys.path.insert` DİZESİNİ aramak kördü — mutasyon döngüyü boşalttığında

@@ -223,7 +223,7 @@ def cmd_sir_korumasi(args) -> int:
     2026-09-15'te "ayni kural iki yerde -> sessizce ayristi" arizasini UC ayri noktada
     yasadi. Yeni bir sir dosyasi eklendiginde guncellenecek TEK yer `_SW_DOSYALAR`dir.
 
-    Kapi: tests/test_sir_koruma_bootstrapte_kurulur.py
+    Kapi: tools/build/tests/test_sir_koruma_bootstrapte_kurulur.py
     """
     _git_sir_korumasi()
     return 0

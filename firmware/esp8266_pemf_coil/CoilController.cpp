@@ -461,7 +461,7 @@ bool CoilController::restorePWMState() {
          * (duration=KALAN, elapsed≈0) HEMEN kalicilastirdigindan taban cevrim basina birikir;
          * boot-ani EEPROM.commit tekrari da artik sure/aralik cevrimiyle SINIRLI (asinma yolu).
          * Yon FAIL-SAFE: resume basina en fazla bir aralik ERKEN bitis; taban dahil sure dolmussa
-         * resume HIC yapilmaz. Kilit: tests/test_sureli_crashloop_ikizi.py */
+         * resume HIC yapilmaz. Kilit: firmware/tests/test_sureli_crashloop_ikizi.py */
         unsigned long devralinan = state.elapsed + NVS_KAYIT_ARALIGI_MS;
         if (devralinan < state.duration) {
             remaining = state.duration - devralinan;

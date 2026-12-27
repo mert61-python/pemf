@@ -5,7 +5,7 @@
 imajına YALNIZ bu üç dosya girer; `ceviri` ve katalog YOK) → kendi Türkçe iletileri kaynakta kalır (muaf, gerekçeli). Bu modül, GÖMÜLÜ (backend) yolda
 aynı iletileri KATALOGDAN istek dilinde üretir: yaprak modüller yapılandırılmış bilgiyi (`DomainMismatch.detected / expected / metrics`,
 `AsgariGirdiYok.kod / ayrinti`, termal `durum / olcum`) zaten taşır; metin burada kurulur. Türkçe çıktı yaprak modülün sabitiyle BAYT BAYT aynıdır
-(eşlik testi: `tests/test_sunucu_ai_iletileri_istek_dilinde_P1.py`). Mikroservis yolunda (delegate) yanıt metni mikroservisin Türkçesidir (dil bilinmez).
+(eşlik testi: `backend/server/tests/test_sunucu_ai_iletileri_istek_dilinde_P1.py`). Mikroservis yolunda (delegate) yanıt metni mikroservisin Türkçesidir (dil bilinmez).
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def petri_ret_katalog_metni(m: dict, dil: str | None = None) -> str:
 def petri_ret_metni(m, dil: str | None = None) -> str:
     """I18NI-O.2: petri MAKULLİK REDDİ iletisi istek dilinde. Denetim ve Türkçe metin `backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`'dedir
     (mikroservisle ortak; i18n yüzeyi değil): `plate_user_message` (plaka kipi) / `user_message` (ölçümlü). Burada AYNI ileti katalogdan kurulur.
-    Katalog Türkçesi kaynağın metniyle BAYT BAYT aynıdır (eşlik testi `tests/test_I18NI_petri_makullik_reddi_istek_dilinde.py`). GÜVENCE:
+    Katalog Türkçesi kaynağın metniyle BAYT BAYT aynıdır (eşlik testi `tools/i18n/tests/test_I18NI_petri_makullik_reddi_istek_dilinde.py`). GÜVENCE:
     kaynak metin değişir de katalog geride kalırsa Türkçede kaynağın metni AYNEN döner (görünüm hiç değişmez) ve eşlik kapısı KIRMIZI olur."""
     msg = m.get("message") if isinstance(m, dict) else None
     if not (isinstance(msg, str) and msg.strip()):

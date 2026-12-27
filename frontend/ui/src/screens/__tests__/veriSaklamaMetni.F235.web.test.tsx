@@ -4,7 +4,7 @@
 /**
  * F2-3.5 (2-F incelemesi A3, K2 · A-06 / A-38) — Ayarlar → Veri Saklama Süresi kartı maskelemenin ONAYSIZ başlamadığını söyler.
  * ===========================================================================================================================
- * Davranış (ölçüldü, tests/test_veri_saklama_karti_ONAYSIZ_maskeleme_BASLAMAZ_F235.py — fikstürleri de o üretir ve tazeliğini
+ * Davranış (ölçüldü, backend/server/tests/test_veri_saklama_karti_ONAYSIZ_maskeleme_BASLAMAZ_F235.py — fikstürleri de o üretir ve tazeliğini
  * denetler): yeni klinikte `/api/settings/retention` = {days: 365,
  * acknowledged: false, pending: 0}; GERÇEK bakım turu onaysız HİÇBİR adı maskelemez. Legal §6: "maskelenmesi varsayılan olarak
  * KAPALIdır ve klinik açıkça onaylamadan başlamaz". Kart ise onaysız durumda "adlar 365 gün sonra kalıcı olarak maskelenir" diyordu.

@@ -15,7 +15,7 @@ from pemf_testkit import canli_alan_aparati as ap
 from pemf_testkit import kok
 
 KOK = str(kok())
-TEK_EK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_tek_ek.json")
+TEK_EK = os.path.join(KOK, "backend", "server", "tests", "veri", "odak_kalibrasyon_tek_ek.json")
 #: Çalışan bobinler: 1 ve 3 çift yönlü sürülebilir, 6 donanımda zaten tek yönlü.
 BOBIN = [(1, 100.0, 0.4, 0.0), (3, 100.0, 0.3, 90.0), (6, 100.0, 0.25, 180.0)]
 DURUM = {b: {"freq": f, "duty": d, "phase": p} for b, f, d, p in BOBIN}

@@ -34,8 +34,8 @@ otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→
   `image_w`/`image_h` (oran kilidi), `pnp_residual_px` ("PnP undefinedpx"), `paneller`
   (çok-panelli galeri) ve fantom/petri kök görselinin **kapağı** (burada `_jpg_b64` ile HAM
   mozaik gidiyordu; gömülü yol 1600 px'e indiriyordu).
-  Kapılar: `tests/test_ai_gomulu_gpu_paritesi.py` · `tests/test_ai_panel_yayini.py` ·
-  `tests/test_xai_kalan_a_grubu.py`. **Yeni alan eklerken İKİ dosyayı da aynı commit'te değiştir.**
+  Kapılar: `backend/server/tests/test_ai_gomulu_gpu_paritesi.py` · `backend/server/tests/test_ai_panel_yayini.py` ·
+  `backend/server/tests/test_xai_kalan_a_grubu.py`. **Yeni alan eklerken İKİ dosyayı da aynı commit'te değiştir.**
 - Bu servis opsiyoneldir: tek-EXE backend AI'yı gömülü çalıştırabilir; mikroservis GPU ölçekleme içindir (Docker dağıtımı Y344 ile emekli).
 
 ---
