@@ -27,6 +27,11 @@ _HAM = {
     + "_yok = functools.partial(pytest.mark.skipif, not P.exists())\n@_yok(reason='eser yok')\ndef test_a():\n    pass\n",
     "skipif_kwargs_sozluk": _BAS
     + "@pytest.mark.skipif(**{'condition': not P.exists(), 'reason': 'eser yok'})\ndef test_a():\n    pass\n",
+    # C7: eser koşulu testkit yardımcısının İÇİNDE (`PWSH = shutil.which(...)`); kapı o dosyayı açamazsa atlama görünmez
+    "testkit_yardimcisindan_ad": _BAS
+    + "from pemf_testkit.exe_kapisi_surucusu import PWSH as K\n@pytest.mark.skipif(K is None, reason='yok')\ndef test_a():\n    pass\n",
+    "testkit_yardimcisi_modul": _BAS
+    + "from pemf_testkit import exe_kapisi_surucusu as s\n@pytest.mark.skipif(s.PWSH is None, reason='yok')\ndef test_a():\n    pass\n",
 }
 _BAGLI = {
     "KARSIT_zorunluya_bagli_sarmalayici": _BAS

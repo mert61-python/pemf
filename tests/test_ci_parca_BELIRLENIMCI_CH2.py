@@ -3,7 +3,7 @@
 bölünür; KAYBOLAN / çift hedef yok; GERÇEK-MODEL dosyaları (CY2) ve aynı `xdist_group` dosyaları TEK parçada (parça içinde Y312
 zamanlayıcısı birimi aynen uygular).
 
-Ölçüm (ağ / alt süreç YOK — modül içe aktarılır): gerçek süit listesi + gerçek süre tablosu üzerinde K = 1…8 denetimi, girdi sırasından
+Ölçüm (ağ YOK; modül içe aktarılır, bir test CI'daki gibi yalın süreçte koşturur): gerçek süit listesi + gerçek süre tablosu üzerinde K = 1…8 denetimi, girdi sırasından
 bağımsızlık, LPT denge sınırı; sahte ağaçta (tmp_path) grup / keşif / boş parça / süre tablosu üretimi.
 """
 
@@ -12,6 +12,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import random
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -149,6 +151,18 @@ def test_KRITIK_denetle_KAYIP_CIFT_FAZLA_yakalar():
 def test_KRITIK_parca_sayisi_GECERSIZ_reddedilir():
     with pytest.raises(ValueError):
         cp.bol(["tests/a.py"], 0, {})
+
+
+def test_KRITIK_bol_YALIN_SURECTE_kosar_testkit_yolunu_KENDISI_bulur(tmp_path):
+    """CI adımı betiği pytest DIŞINDA koşturur: pyproject `pythonpath` uygulanmaz, `pemf_testkit`i betik kendisi bulmalı."""
+    cikti = tmp_path / "parca.txt"
+    komut = [KOK / "tools" / "ci" / "ci_parca.py", "bol", "--parca", "1", "--toplam", "6", "--cikti", cikti]
+    r = subprocess.run(
+        [sys.executable, *map(str, komut)], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", timeout=120
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    hedefler = (tmp_path / "parca_dosyalar.txt").read_text(encoding="utf-8").splitlines()
+    assert hedefler == cp.bol(TUM, 6, SURELER)[0]
 
 
 def test_KRITIK_bol_CLI_bos_parca_0_testli_junit_ve_BOS_bayragi(tmp_path, capsys):
