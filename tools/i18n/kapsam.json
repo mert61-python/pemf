@@ -231,7 +231,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 15
+   "dosyaSayisi": 16
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -4182,6 +4182,25 @@
    "metin": 1,
    "kritik": false,
    "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/dokunmatik.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "(pointer: coarse)",
+     "gerekce": "CSS ortam sorgusu — ekranda görünmez",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },

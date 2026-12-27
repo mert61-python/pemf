@@ -29,6 +29,7 @@ import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, X } from "lucide-rea
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { dokunmatikMi } from "@/utils/dokunmatik";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import type { SahneSayfasi } from "@/utils/gorselSahneSayfalari";
 import { varsayilanSayfa } from "@/utils/gorselSahneSayfalari";
@@ -477,7 +478,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
               />
             )}
           </View>
-          <Text style={styles.tamIpucu}>{t("kabuk.gorsel.tekerlekIpucu")}</Text>
+          <Text style={styles.tamIpucu}>{dokunmatikMi() ? t("kabuk.gorsel.dokunmaIpucu") : t("kabuk.gorsel.tekerlekIpucu")}</Text>
         </View>
       </Modal>
     </View>

@@ -40,6 +40,7 @@
     "cikmakIcinTekrar": "Press back again to exit"
   },
   "gorsel": {
+    "dokunmaIpucu": "Zoom with + and − · drag with your finger to pan",
     "oncekiPanel": "Previous panel",
     "panel": "{{ad}} panel",
     "sonrakiPanel": "Next panel",
