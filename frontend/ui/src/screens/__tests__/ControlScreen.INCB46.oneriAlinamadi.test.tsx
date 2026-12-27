@@ -286,6 +286,19 @@ describe("DA-03 — yarısı elle yazılmış hedefin uyarısı", () => {
     expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 75, duty: 40, durationMinutes: 12 });
   });
 
+  it("KRİTİK SIRA: önceki hedefte yazılan alanlar yeni hedef için yazılmış sayılmaz → uyarı durur", async () => {
+    const u = await aYuklu();
+    await yaz(u, "75", "76"); // A için
+    await yaz(u, "40", "41"); // A için
+    await hedef(u, B);
+    await yaz(u, "30", "12"); // B için yazılan TEK alan
+    await yanitla(1, null);
+    await hedef(u, B);
+    await yanitla(2, null);
+    expect(satir(u)).toMatch(/yazmadığınız alanlar önceki değerinde/);
+    expect(satir(u)).not.toMatch(/değişmedi/);
+  });
+
   it("cihaza giden üç alan da yazılınca uyarı kalkar; sonraki başarısız denemede 'değişmedi' satırı", async () => {
     const u = await aYuklu();
     await hedef(u, B);
