@@ -63,6 +63,27 @@ def load_settings() -> dict:
     return data
 
 
+#: DS-07: rapor başlığındaki klinik / kurum adının üst sınırı (tek satır).
+KURUM_ADI_AZAMI = 120
+
+
+def rapor_kurum_alani(kurum: str = "") -> dict:
+    """DS-07 (INC-A-55): rapor üreticisine verilecek `{"kurum": ad}` — istekteki ad (açık hesabın kliniği / kurumu), yoksa kayıtlı
+    `clinic_name`; ikisi de yoksa `{}` (başlık bugünkü gibi). Boşluk ve denetim karakterleri temizlenir. ASLA fırlatmaz: ayar
+    okunamaması raporu engellemez."""
+
+    def _temiz(ad) -> str:
+        return " ".join("".join(c if c.isprintable() else " " for c in str(ad or "")).split())[:KURUM_ADI_AZAMI].strip()
+
+    ad = _temiz(kurum)
+    if not ad:
+        try:
+            ad = _temiz(load_settings().get("clinic_name"))
+        except Exception:
+            logger.warning("rapor: kayıtlı klinik adı okunamadı — rapor adsız başlıkla üretiliyor", exc_info=True)
+    return {"kurum": ad} if ad else {}
+
+
 def save_settings(data: dict):
     # Save MQTT to config.json
     cfg = get_production_config()

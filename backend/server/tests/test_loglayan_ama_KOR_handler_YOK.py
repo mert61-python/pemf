@@ -52,7 +52,6 @@ BILINEN_YUKSEK_SEVIYE_KOR = {
     ("backend/server/src/pemf_backend/session/session_manager.py", "_apply_performance_config"): 1,
     ("backend/server/src/pemf_backend/database/sqlcipher_util.py", "get_sqlcipher_key"): 1,
     ("backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py", "ai_analiz_kimliklerini_doldur"): 1,
-    ("backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py", "get_ai_analyses"): 1,
     ("backend/server/src/pemf_backend/database/thdb_denetim.py", "denetim_oku"): 1,
     ("backend/server/src/pemf_backend/headless_core.py", "start_headless_services"): 3,
     ("backend/server/src/pemf_backend/api/api_server.py", "_bekleyen_vacuumu_arka_planda"): 1,

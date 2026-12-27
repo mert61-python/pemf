@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
 
+from pemf_backend.api.settings_router import rapor_kurum_alani
 from pemf_backend.cabin.kabin_sensoru import kabin_sensoru_kanali_mi
 from pemf_backend.cabin.sensor_konumu import SensorKonumuGovde
 from pemf_backend.common import ceviri
@@ -204,6 +205,9 @@ def export_pdf(
         "(masaüstü uygulaması için; tarayıcı indirmesi WebView2'de çalışmıyor). "
         "0 = normal akış indirmesi (web/mobil). D3.05: yalnız cihazın kendi ekranından; LAN / uzak isteğe akış döner.",
     ),
+    kurum: str = Query(
+        "", description="Rapor başlığındaki klinik / kurum adı (hesaptaki ad). Boş = kayıtlı klinik adı."
+    ),
     pdf_gen=Depends(get_pdf_gen),
     request: Request = None,
 ):
@@ -219,7 +223,9 @@ def export_pdf(
         _purge_old_reports()
         out_path = str(tmp_dir / f"report_{id_list[0]}_{int(time.time() * 1000)}.pdf")
 
-        pdf_path = pdf_gen.generate_session_report(session_ids=id_list, output_path=out_path)
+        pdf_path = pdf_gen.generate_session_report(
+            session_ids=id_list, output_path=out_path, **rapor_kurum_alani(kurum)
+        )
 
         if _masaustune_yazilir_mi(kaydet, request):
             try:
@@ -404,14 +410,16 @@ def export_csv(
 
 
 @router.get("/export_patient_pdf")
-def export_patient_pdf(patient_name: str, pdf_gen=Depends(get_pdf_gen)):
+def export_patient_pdf(patient_name: str, kurum: str = "", pdf_gen=Depends(get_pdf_gen)):
     """Belirli bir hasta için genel PDF raporu oluşturup indir"""
     try:
         tmp_dir = _app_data_dir / "temp_reports"
         tmp_dir.mkdir(exist_ok=True)
         out_path = str(tmp_dir / f"patient_report_{int(time.time() * 1000)}.pdf")
 
-        pdf_path = pdf_gen.generate_patient_report(patient_name=patient_name, output_path=out_path)
+        pdf_path = pdf_gen.generate_patient_report(
+            patient_name=patient_name, output_path=out_path, **rapor_kurum_alani(kurum)
+        )
 
         return FileResponse(
             path=pdf_path,

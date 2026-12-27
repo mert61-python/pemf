@@ -5368,6 +5368,7 @@ def start_ai_session(
     onay_hedefi: int | None = None,
     hasta: dict | None = None,
     kayit: dict | None = None,
+    operator_name: str = "",
 ):
     """AI biofeedback donanım sürerken seansı _active_session'a YAZAR → süre-watchdog onu da
     izler ve süresi dolunca DURDURUR; emergency_stop/STM-disconnect de AI'yı kapsar. Parametre
@@ -5443,6 +5444,8 @@ def start_ai_session(
                     target_condition=(str((kayit or {}).get("hedef") or "").strip() or None),
                     patient_name=(_hasta_adi or None),
                     operator_email=(str(operator_email or "").strip().lower() or None),
+                    # DS-07: elle seansla aynı alan — boşken raporda "Veteriner: Belirtilmemiş" çıkıyordu
+                    operator_name=(str(operator_name or "").strip() or None),
                 )
         except Exception:
             logging.getLogger(__name__).exception("AI seansi DB satiri acilamadi (Y65: seans BASLATILMAYACAK).")
@@ -7249,7 +7252,7 @@ class AiLogDeleteAllPayload(BaseModel):
 
 
 @app.get("/api/ai/log/{analiz_id}/pdf")
-async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0):
+async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum: str = ""):
     """Tek bir AI analizini PDF olarak ver — EV SAHİBİ PAYLAŞIMI (sahip isteği 2026-09-12).
 
     ⚠️ NEDEN EKLENDİ: ev sahibi profili analiz yapabiliyordu ama sonucu veterinerine
@@ -7279,6 +7282,7 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0):
 
         from fastapi.responses import FileResponse
 
+        from pemf_backend.api.settings_router import rapor_kurum_alani
         from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
         ogeler = analiz_pdf_ogeleri(kayit)
@@ -7299,6 +7303,7 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0):
             ceviri.t("pdf.ai.rapor"),
             ceviri.t("pdf.ai.ozet"),
             ceviri.t("pdf.ai.dipnot"),
+            **rapor_kurum_alani(kurum),
         )
 
         _ad = f"PEMF_AI_{_dosya_adi_guvenli(kayit.get('patient_name') or 'analiz')}_{analiz_id}.pdf"

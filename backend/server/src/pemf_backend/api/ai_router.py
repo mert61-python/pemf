@@ -3503,6 +3503,7 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
 class AiApprovalPayload(BaseModel):
     proposal_id: str = ""
     operator_email: str = ""
+    operator_name: str = ""  # DS-07: hesaptaki ad; elle seanstaki kuralla çözülür (`cozumlenmis_operator_adi`)
     reason: str = ""
 
 
@@ -3516,7 +3517,7 @@ def approve_ai_pro(payload: AiApprovalPayload, request: Request):
     (ölçüldü). SAHİP KARARI D-2.2: `/api/ai/pro/*` tünelden kimliksiz erişilebilir — ERİŞİM SINIFI DEĞİŞMEZ (onay 200
     kalır, mühür '' olur, başlatma sürer). Kapı: backend/server/tests/test_kayit_atfi_COZUMLENMIS_operator_D241.py."""
     from pemf_backend.ai import ai_approval
-    from pemf_backend.security.auth import cozumlenmis_operator
+    from pemf_backend.security.auth import cozumlenmis_operator, cozumlenmis_operator_adi
 
     # Y142: onay = "bu hasta için otonom tedaviyi başlatıyorum" beyanı (bkz. `propose_ai_pro`). Kedi sürüşü kapalıyken
     # başlatılamayacak tedavi için MÜHÜR basılmaz ve karar kaydına "onaylandı" yazılmaz; red ucu etkilenmez.
@@ -3524,7 +3525,8 @@ def approve_ai_pro(payload: AiApprovalPayload, request: Request):
     if _kayit is not None:
         _kedi_aipro_surus_kapisi(str((_kayit.get("specs") or {}).get("model") or ""))
     try:
-        rec = ai_approval.approve(payload.proposal_id, cozumlenmis_operator(request, payload.operator_email))
+        _hekim = cozumlenmis_operator(request, payload.operator_email)
+        rec = ai_approval.approve(payload.proposal_id, _hekim, cozumlenmis_operator_adi(_hekim, payload.operator_name))
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e)) from None
     except ValueError as e:
@@ -3769,6 +3771,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
             range(1, 8),
             f"AI Pro · {_saglayici.title}",
             operator_email=str(_onay.get("operator") or ""),
+            operator_name=str(_onay.get("operator_adi") or ""),  # DS-07: raporda "Veteriner"
             tur="ai_pro",
             onay_kimligi=str(payload.proposal_id),
             surus_nesli=_niyet_nesli,
