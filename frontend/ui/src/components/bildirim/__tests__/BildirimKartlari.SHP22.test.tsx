@@ -30,8 +30,9 @@ function mod(durum: Record<string, unknown>, istek: Record<string, unknown> = { 
   } as unknown as ExpoBildirimModulu & { requestPermissionsAsync: jest.Mock };
 }
 
+// DA-24 (INC-D-83 DG-2 / GUV-1): kart bobinlerin durduğunu BİLMEDEN düğme çizmez → buradaki sınamalar bağlı, duran kartla koşar (kopuk hâl: INCD81).
 beforeEach(async () => {
-  mockCanli = null;
+  mockCanli = { wsConnected: true, haveRealData: true, snapshot: { stm: "online", coils: [] } };
   await AsyncStorage.clear();
 });
 afterEach(async () => {
@@ -213,8 +214,8 @@ describe("BildirimlerKarti — profil (X-G6a-3, D:G6a2)", () => {
 
 describe("INC-D-81 (3) (Y731) — haberin SINIRI söylenir: uygulama arkadayken bağlantı kapanır, bildirim gelmez", () => {
   const SINIR = {
-    tr: "Telefon kilitliyken, uygulama kapalıyken ya da bir süredir arkadayken bu haberler gelmeyebilir; süren seansı cihazın başında izleyin.",
-    en: "These notifications may not arrive while the phone is locked, or when the app is closed or has been in the background for a while; watch a running session at the device.",
+    tr: "Uygulama açıkken seans ve bilgi haberleri yalnız uygulamadaki zilde görünür. Telefon kilitliyken, uygulama kapalıyken ya da arkadayken haber gelmeyebilir; süren seansı cihazın başında izleyin.",
+    en: "While the app is open, session and information notifications appear only in the in-app bell. Notifications may not arrive while the phone is locked, or when the app is closed or in the background; watch a running session at the device.",
   };
 
   it.each(["tr", "en"] as const)("KRİTİK (%s): Seans ekranındaki izin kartı ve Ayarlar kartı sınırı AYNI cümleyle söyler; Ayarlar'da bir kez", async (d) => {

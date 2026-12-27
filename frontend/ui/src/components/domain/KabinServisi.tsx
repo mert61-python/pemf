@@ -17,6 +17,7 @@ import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
 import { useResponsive } from "@/hooks/useResponsive";
+import { estopTeyitsizMi, useYerelTeyitsiz } from "@/services/acilDurdurNedenleri";
 import { useModulSuruyor } from "@/services/moduller";
 import { colors, rf, rs, spacing } from "@/theme/tokens";
 
@@ -42,8 +43,8 @@ export function useKabinSurusuNedeni(): KabinKilitNedeni {
   // `useStmBelirsiz` kilidi bileşenle doğar (`useState(false)`): Manuel sürüşte STM koptuktan SONRA takılan kart belirsizliği görmüyordu.
   const belirsiz = donanimBelirsiz === true;
   const modul = useModulSuruyor();
-  const teyitsiz = snapshot?.estopTeyit?.teyitli === false && snapshot.estopTeyit.calisiyordu !== false;
-  if (teyitsiz) return "teyitsiz";
+  const yerelTeyitsiz = useYerelTeyitsiz(); // DA-25: bu istemcideki doğrulanamamış basış — çubuk ekrandayken kilit de durur
+  if (estopTeyitsizMi(snapshot ?? {}) || yerelTeyitsiz) return "teyitsiz";
   if (belirsiz) return "belirsiz";
   return calisiyor || modul ? "surus" : null;
 }

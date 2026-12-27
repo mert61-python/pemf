@@ -51,7 +51,7 @@ export const BAGLANTI_HABERI_ACIK: boolean = false;
 /** Ev sahibine giden TEK tür (BLD-10; kaynak `ai_router`). */
 export const EV_SAHIBINE_GIDEN_TURLER: ReadonlySet<string> = new Set(["BLD-10"]);
 
-/** Dokununca açılacak ekranın adı (`bildirimKoprusu.dokunmaDinle` okur). */
+/** Dokununca açılacak ekranın adı (`useBildirimDokunma` açar; Seans · Ayarlar'da eşleşmiş cihazlar · Geçmiş'te yapay zekâ kayıtları). */
 export type BildirimHedefi = "kontrol" | "eslesme" | "gecmis";
 const HEDEFLER: Record<string, BildirimHedefi> = { "BLD-8": "eslesme", "BLD-10": "gecmis" };
 

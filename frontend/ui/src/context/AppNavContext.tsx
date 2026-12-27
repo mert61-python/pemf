@@ -10,7 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import type { RouteKey } from "@/types/domain";
-import type { GecmisSekmesi } from "@/config/access";
+import type { AyarBolumu, GecmisSekmesi } from "@/config/access";
 import { ornekKimlikMi, tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 
 export interface SelectedPatient {
@@ -110,6 +110,9 @@ interface AppNavValue {
   gecmisSekmesiIste?: (sekme: GecmisSekmesi | null) => void;
   /** INC-A-40 X-2: bekleyen açılış sekmesi isteği (yalnız OKUR; Geçmiş açılınca `gecmisSekmesiIste(null)` ile temizler). */
   gecmisIstegiOku?: () => GecmisSekmesi | null;
+  /** DA-26: Ayarlar'ın AÇILIŞ bölümü isteği — TEK KULLANIMLIK (`gecmisSekmesiIste` ile aynı desen). */
+  ayarBolumuIste?: (bolum: AyarBolumu | null) => void;
+  ayarBolumuIstegiOku?: () => AyarBolumu | null;
   /** BG24: kayıt sayfası YENİ KAYIT formu açık gelsin — TEK KULLANIMLIK (sayfa açılınca okur ve `false` ile temizler). `useYeniKayitAc`. */
   yeniKayitIste?: (acik: boolean) => void;
   yeniKayitIstegiOku?: () => boolean;
@@ -201,6 +204,9 @@ export function AppNavProvider({
     gecmisIstegi.current[dunyaNo()] = sekme;
   }, []);
   const gecmisIstegiOku = useCallback(() => gecmisIstegi.current[dunyaNo()] ?? null, []);
+  const ayarIstegi = useRef<Record<number, AyarBolumu | null>>({});
+  const ayarBolumuIste = useCallback((bolum: AyarBolumu | null) => { ayarIstegi.current[dunyaNo()] = bolum; }, []);
+  const ayarBolumuIstegiOku = useCallback(() => ayarIstegi.current[dunyaNo()] ?? null, []);
   const yeniKayitIstegi = useRef<Record<number, boolean>>({}); // BG24: aynı "dünya" ayrımı (tanıtımdaki istek gerçeğe taşınmaz)
   const yeniKayitIste = useCallback((acik: boolean) => { yeniKayitIstegi.current[dunyaNo()] = acik; }, []);
   const yeniKayitIstegiOku = useCallback(() => yeniKayitIstegi.current[dunyaNo()] ?? false, []);
@@ -220,8 +226,8 @@ export function AppNavProvider({
   // DÜŞÜK fix: value'yu memoize et → her render'da yeni obje üretip tüm useAppNav tüketicilerini
   // gereksiz yere render etme (setSelectedPatient stabil setter, navigateTo stabil prop).
   const value = useMemo(
-    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, yeniKayitIste, yeniKayitIstegiOku }),
-    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, yeniKayitIste, yeniKayitIstegiOku],
+    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, ayarBolumuIste, ayarBolumuIstegiOku, yeniKayitIste, yeniKayitIstegiOku }),
+    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, ayarBolumuIste, ayarBolumuIstegiOku, yeniKayitIste, yeniKayitIstegiOku],
   );
   return (
     <AppNavContext.Provider value={value}>

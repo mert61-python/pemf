@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useState, lazy, Suspense } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -26,6 +26,7 @@ import { OgreticiProvider } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
+import { useBildirimDokunma } from "@/hooks/useBildirimDokunma";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
@@ -76,6 +77,12 @@ export function IlkAcilisSirasi() {
   return atlandi === null ? null : <TanitimOnerisi />;
 }
 
+/** DA-26: telefon bildirimine dokunuş → ekran (`AppNavProvider`'ın içinde olmalı; hiçbir şey çizmez). */
+function BildirimDokunmasi({ profil, onAcildi }: { profil: UserMode; onAcildi: (rota: RouteKey) => void }) {
+  useBildirimDokunma(profil, onAcildi);
+  return null;
+}
+
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
   const { userMode } = useUserMode();
@@ -86,6 +93,12 @@ function MainRouter() {
   // Sabit "dashboard" ile başlamak, o rotanın kapalı olduğu pet_owner profilinde
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
   const [activeRoute, setActiveRoute] = useState<RouteKey | null>(null);
+  // DA-26: bildirim, o an AÇIK olan ekranı isterse ekran yeniden kurulur (sekme / bölüm isteği yalnız kurulurken okunur). Seans ekranı
+  // yeniden kurulmaz — istenen sekmesi yok, süren seansın kartı yerinde kalır.
+  const [istekNesli, setIstekNesli] = useState(0);
+  const bildirimdenAcildi = useCallback((rota: RouteKey) => {
+    if (rota !== "control") setIstekNesli((n) => n + 1);
+  }, []);
 
   if (!userMode) {
     return <WelcomeScreen />;
@@ -102,6 +115,7 @@ function MainRouter() {
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
+    <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
     <OgreticiProvider>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <OgreticiKatmani>
@@ -112,7 +126,7 @@ function MainRouter() {
           ⚠️ Y339 (GY-B6, sahip 26-11): anahtar PROFİL + rota. Kabuktaki profil menüsü profili YERİNDE değiştirir; anahtar yalnız rota
           iken aynı rotadaki ekran yeniden KURULMUYOR, listeler yalnız kurulumda yüklendiği için önceki profilin listesi kalıyordu
           (sahip üç profilde de veteriner dilimini gördü). `X-PEMF-Profil` zaten eşzamanlı güncelleniyor (`setUserMode`). */}
-      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}`}>
+      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}:${istekNesli}`}>
         <Suspense fallback={<View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}><ActivityIndicator size="large" color={colors.primary} /></View>}>
           {effectiveRoute === "dashboard"  ? <DashboardScreen /> : null}
           {/* Gate TEK KAYNAK: effectiveRoute yukarıda canAccess ile kapılandı → erişilemez rota buraya

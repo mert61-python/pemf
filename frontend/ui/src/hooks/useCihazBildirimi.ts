@@ -18,6 +18,7 @@ import { useYeniSurumBildirimi } from "@/hooks/useYeniSurumBildirimi";
 import { authHeaders, PROFIL_BASLIGI } from "@/services/apiClient";
 import { bildirimKarari, cihazBildirimiAlirMi, VARSAYILAN_TERCIHLER, type BildirimTercihleri, type Ceviri, type CihazBildirimi } from "@/services/cihazBildirimi";
 import { bildirimGoster, bildirimKaldir, expoBildirimModulu, kanallariKur, type ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+import { gecenSn } from "@/services/ikizKoprusu";
 import { tercihDinle, tercihleriOku } from "@/services/bildirimTercihleri";
 
 export type CanliBildirimKaynagi = Pick<LiveDataContextValue, "cihazBildirimiDinle" | "snapshot" | "gercekSnapshot" | "wsConnected" | "donanimBelirsiz">;
@@ -79,7 +80,8 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
   const seansSuruyor = seans?.isActive === true;
   useBaglantiBildirimi({
     bagli: wsConnected, seansSuruyor, onPlanda, t, gonder,
-    kalanSn: seansSuruyor && seans.durationSec > 0 ? seans.durationSec - seans.elapsedSec : null,
+    // DA-27 (INC-D-82 GUV-2): sunucu `elapsedSec`i yalnız alan ölçümü değişince yeniler → sensörsüz seansta donar; gelişten bu yana geçen eklenir.
+    kalanSn: seansSuruyor && seans.durationSec > 0 ? seans.durationSec - (gecenSn(seans, Date.now() / 1000) ?? 0) : null,
     kaldir: (kimlik) => bildirimKaldir(kimlik, mod),
   });
   useYeniSurumBildirimi({

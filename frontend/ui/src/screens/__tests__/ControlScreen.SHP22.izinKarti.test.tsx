@@ -37,7 +37,10 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+const mockPanel: Record<number, { onBaslatmaUcusta?: (id: number, ucusta: boolean) => void }> = {};
+jest.mock("@/components/domain/CoilParameterPanel", () => ({
+  CoilParameterPanel: (p: { coilId: number; onBaslatmaUcusta?: (id: number, ucusta: boolean) => void }) => { mockPanel[p.coilId] = p; return null; },
+}));
 jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -104,9 +107,41 @@ it("KRİTİK: seans YOKKEN kart nedeniyle, ACİL DURDUR'un ALTINDA; pencere yaln
   expect(u.queryByText(neden())).toBeNull(); // verildi → kalktı
 });
 
+it("DA-24 (PUI-1): kart sayfanın SONUNDA — gelip gidince sekmeler ve Başlat / Durdur düğmeleri kaymaz", async () => {
+  const u = await bosta();
+  const agac = JSON.stringify(u.toJSON());
+  const kart = agac.indexOf(neden());
+  for (const once of [i18n.t("kontrol.sekme.manuel"), i18n.t("kontrol.sekme.hazirAyar")]) {
+    expect(agac.lastIndexOf(once)).toBeGreaterThan(-1);
+    expect(agac.lastIndexOf(once)).toBeLessThan(kart);
+  }
+});
+
+it("DA-26 (K-d74): izin KALICI reddedildiyse Seans ekranında kart durmaz", async () => {
+  mockMod.getPermissionsAsync.mockResolvedValue({ status: "denied", canAskAgain: false });
+  const u = await bosta();
+  expect(mockMod.getPermissionsAsync).toHaveBeenCalled();
+  expect(u.queryByText(i18n.t("bildirim.izin.baslik"))).toBeNull();
+});
+
+it("KRİTİK (DA-25, GUV-3): tek bobinin Başlat'ı uçuştayken kart YOK; iki istekten biri dönse de öteki sürerken geri gelmez", async () => {
+  const u = await bosta();
+  fireEvent.press(u.getByText(i18n.t("kontrol.sekme.manuel")));
+  expect(u.getByText(neden())).toBeTruthy();
+  const bildir = (id: number, ucusta: boolean) => act(() => mockPanel[id].onBaslatmaUcusta!(id, ucusta));
+  bildir(2, true);
+  expect(u.queryByText(neden())).toBeNull();
+  bildir(3, true);
+  bildir(2, false);
+  expect(u.queryByText(neden())).toBeNull();
+  bildir(3, false);
+  await bekle(); // kart yeniden kurulur: telefonun izin durumu baştan okunur
+  expect(u.getByText(neden())).toBeTruthy();
+});
+
 it.each([
   ["sorulmadı", { granted: false, status: "undetermined", canAskAgain: true }, "bildirim.izin.dugme"],
-  ["kalıcı reddedildi", { status: "denied", canAskAgain: false }, "ai.izin.ayarlariAc"],
+  ["ilk retten sonra yeniden sorulabilir", { status: "denied", canAskAgain: true }, "bildirim.izin.dugme"],
 ] as const)("KRİTİK SIRA (izin %s): seans sonradan başlayınca kart ve düğmesi KALKAR; seans bitince geri gelir", async (_ad, izin, dugme) => {
   jest.useFakeTimers(); // seansın bittiğini ekran 2 sn'lik mutabakatla öğrenir
   mockMod.getPermissionsAsync.mockResolvedValue(izin);

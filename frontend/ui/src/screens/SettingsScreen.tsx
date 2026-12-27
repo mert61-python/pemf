@@ -63,13 +63,15 @@ const YAN_YANA_ESIGI = 640;
 
 export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolumu }) {
   const { t } = useTranslation();
-  const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(baslangicBolumu ?? "hesap");
+  const { navigateTo, kontrolHafizasi, ayarBolumuIste, ayarBolumuIstegiOku } = useAppNav();
+  // DA-26: tek kullanımlık bölüm isteği (bildirime dokunuş → "Yeni cihaz eşleşti") — kurulurken okunur, sonra temizlenir (GecmisScreen deseni).
+  const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(() => baslangicBolumu ?? ayarBolumuIstegiOku?.() ?? "hesap");
+  useEffect(() => { ayarBolumuIste?.(null); }, [ayarBolumuIste]);
   const { contentWidth, height: pencereYuksekligi } = useResponsive();
   // SHP-8 c pencere gövdesinin tavanı (modal kaydırılabilirlik kapısı): pencere − kenar boşlukları − SABİT "Kapat" satırı; kısa / yatay telefonda
   // gövde kayar, "Kapat" her zaman görünür (ScrollableModalCard'ın sözleşmesi — o "fade" açar, jsdom'da bitmez; burada "none").
   const tasimaGovdeTavani = Math.max(rs(160), pencereYuksekligi - 6 * spacing.md - touch.min);
   const { setUserMode, isExpert, isResearcher, userMode } = useUserMode();
-  const { navigateTo, kontrolHafizasi } = useAppNav();
   // INC-E-29: Ayarlar › Servis → AI Pro (Kabin kalibrasyonu › Servis penceresi B'nin kartında).
   const kabinServisineGit = () => {
     kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "aipro");

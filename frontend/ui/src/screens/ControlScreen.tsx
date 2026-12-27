@@ -241,6 +241,11 @@ export function ControlScreen() {
   // Y469: kart değerleri de bellekten başlar ve her bildirimde belleğe yazılır (kart yeniden kurulunca `baslangic` ile geri gelir).
   const [ilkKartDegerleri] = useState(() => ({ ...kontrolHafizasi?.current.bobinKartlari }));
   const panelDegerleriRef = useRef<Record<number, BobinPanelDegerleri>>(ilkKartDegerleri);
+  // DA-25: tek bobinin Başlat isteği uçuşta olan kartlar (kart sökülse de istek dönünce düşer) — bildirim izni kartı bu sırada çizilmez.
+  const [ucustakiBobinler, setUcustakiBobinler] = useState<ReadonlySet<number>>(new Set());
+  const bobinUcusu = useCallback((id: number, ucusta: boolean) => {
+    setUcustakiBobinler((o) => new Set(ucusta ? [...o, id] : [...o].filter((x) => x !== id)));
+  }, []);
   const panelDegeriniKaydet = useCallback((id: number, d: BobinPanelDegerleri) => {
     panelDegerleriRef.current[id] = d;
     kontrolHafizasinaYaz(kontrolHafizasi, "bobinKartlari", { ...panelDegerleriRef.current });
@@ -1123,8 +1128,6 @@ export function ControlScreen() {
       <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
       {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA (yeri değişmez). */}
       <KabinSensoruKarti />
-      {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221). */}
-      {isActive || loading || stopping ? null : <BildirimIzinKarti seansEkrani />}
 
       {/* GA (istem 53) B3: geliştirici modülü seçicisi — ACİL DURDUR düğmesinin ARKASINDA (düğmenin yeri DEĞİŞMEZ); modüller gizliyken
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}
@@ -1392,6 +1395,7 @@ export function ControlScreen() {
                 dutyEtkin={coil.dutyEtkin}
                 fazDerece={coil.phase}
                 onDegerler={panelDegeriniKaydet}
+                onBaslatmaUcusta={bobinUcusu}
                 baslangicAl={kartBaslangici}
                 magneticMt={coil.magneticMt}
                 currentA={coil.currentA}
@@ -1442,6 +1446,11 @@ export function ControlScreen() {
       {/* GA (istem 53): CANLI ALAN HARİTASI — varsayılan KAPALI, sekme içeriğinin ALTINDA (ACİL DURDUR'un yeri DEĞİŞMEZ); yalnız
           gösterim, açıkken sunucuya abone olur. */}
       <AlanHaritasiKarti />
+
+      {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221).
+          DA-24 (INC-D-83 PUI-1): sayfanın SONUNDA — kart bağlantıyla / seansla gelip gidince üstündeki Başlat / Durdur düğmeleri kaymaz.
+          DA-25 (GUV-3 / TD-3): tek bobinin Başlat'ı uçuştayken de çizilmez. */}
+      {isActive || loading || stopping || ucustakiBobinler.size > 0 ? null : <BildirimIzinKarti seansEkrani />}
 
       {/* Gözlem notu modalı seans BİTİNCE otomatik açılır ve tam ekranı kaplar → o sırada donanım
           hâlâ enerjiliyse (yerel sayaç bitti ama backend/bobin durmadıysa) ACİL DURDUR'a erişimi

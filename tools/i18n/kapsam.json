@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 103
+   "dosyaSayisi": 104
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -5128,6 +5128,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "SHP-22 / BLD-9 (R243 D:G6a2) yeni dosya — metinler `bildirim.baglanti.*` katalogundan"
+  },
+  "frontend/ui/src/hooks/useBildirimDokunma.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/hooks/useCihazBildirimi.ts": {
    "yuzey": "arayuz",

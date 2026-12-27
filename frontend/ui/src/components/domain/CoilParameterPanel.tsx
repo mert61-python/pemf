@@ -60,6 +60,8 @@ interface Props {
   /** KT1 (Y395): girişlerdeki frekans / duty / faz METNİ her değişimde üst ekrana bildirilir — toplu "Başlat" her bobini
    *  bu değerlerle sürer (eskiden panelleri hiç okumuyordu: sahip "0 faz ve 50 duty ile çalışıyor"). */
   onDegerler?: (coilId: number, degerler: BobinPanelDegerleri) => void;
+  /** DA-25 (INC-D-83 GUV-3): bu kartın Başlat isteği yola çıktı / döndü — canlı durum henüz "çalışıyor" demezken üst ekran izin kartını gizler. */
+  onBaslatmaUcusta?: (coilId: number, ucusta: boolean) => void;
   /** KT1b (Y402): `disabled` olsa da (seans sürerken) GİRİŞLER düzenlenebilir — "Bobin Ayarlarıyla Başlat" seansında
    *  "Parametreleri Uygula" kartları okur. Kartın KENDİ Başlat / Güncelle düğmesi `disabled` ile kilitli KALIR. */
   girisAcik?: boolean;
@@ -104,6 +106,7 @@ export function CoilParameterPanel({
   akimOlcumu = false,
   fazDerece,
   onDegerler,
+  onBaslatmaUcusta,
   girisAcik = false,
   kilitNedeni,
   baslangicAl,
@@ -168,6 +171,7 @@ export function CoilParameterPanel({
     if (start) {
       startUcustaRef.current = true;
       startSonrasiDurdurRef.current = false;
+      onBaslatmaUcusta?.(coilId, true);
     } else if (startUcustaRef.current) {
       startSonrasiDurdurRef.current = true;
     }
@@ -251,10 +255,13 @@ export function CoilParameterPanel({
       setError(t("kontrol.panel.komutGonderilemedi"));
       return false;
     } finally {
-      if (start) startUcustaRef.current = false;
+      if (start) {
+        startUcustaRef.current = false;
+        onBaslatmaUcusta?.(coilId, false);
+      }
       setLoading(false);
     }
-  }, [coilId, freq, duty, phase, duration, defaultFreq, defaultDuty, defaultPhase, defaultDuration, t]);
+  }, [coilId, freq, duty, phase, duration, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, t]);
 
   /** Bu alan GERÇEKTEN ölçülüyor mu? (bkz. readings bloğundaki gerekçe) */
   const olcum = useCallback(

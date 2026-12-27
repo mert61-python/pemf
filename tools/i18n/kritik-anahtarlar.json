@@ -3977,6 +3977,13 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
    "aciklama": "öneri alınamadı, seçili hedefin boş alanları elle yazılır (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.izin.baglantiYok",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx",
+   "aciklama": "DA-24 (Y221): bağlantı yokken bobinlerin durduğu bilinmez — izin istenmez, nedeni yazar"
   }
  ],
  "bekleyen": [

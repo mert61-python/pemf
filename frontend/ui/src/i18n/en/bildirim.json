@@ -14,18 +14,19 @@
     "koptu": "The phone lost its connection to the device. At last contact the session was still running; open the app to see its current status. If you need to stop it, press EMERGENCY STOP at the device."
   },
   "izin": {
+    "baglantiYok": "Without a connection to the device, there is no way to know that the coils have stopped, so permission is not requested. You can allow notifications once the connection is back.",
     "baslik": "Notification permission",
     "dugme": "Allow",
     "neden": "We need notification permission to let this phone know when a session ends, is interrupted or an EMERGENCY STOP is applied. Notifications never include the patient's name; nothing is sent to the cloud.",
     "reddedildi": "Notification permission is off. You can turn it on in the phone's Settings › Apps › PEMF Vet Mobil › Notifications.",
-    "suruste": "Permission is not requested while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen. You can allow notifications when the session ends."
+    "suruste": "Permission is not requested while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen. You can allow notifications once the coils are confirmed stopped."
   },
   "kanal": {
     "bilgi": "Information",
     "guvenlik": "Safety",
     "seans": "Session"
   },
-  "sinir": "These notifications may not arrive while the phone is locked, or when the app is closed or has been in the background for a while; watch a running session at the device.",
+  "sinir": "While the app is open, session and information notifications appear only in the in-app bell. Notifications may not arrive while the phone is locked, or when the app is closed or in the background; watch a running session at the device.",
   "tekrar": "({{sayi}} times)",
   "yeniSurum": "A new version is ready: {{surum}}. Open the app to install it; nothing is installed without your approval."
 }

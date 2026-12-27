@@ -32,6 +32,7 @@ jest.mock("@/services/bildirimKoprusu", () => ({
 
 import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
 
@@ -86,4 +87,28 @@ it("profil seçilmemişse bölüm yok (hiçbir bildirim gitmez)", async () => {
   mockKip = { userMode: null, isExpert: false, isResearcher: false };
   await ekran({ baslangicBolumu: "bildirimler" });
   expect(ogeler()).not.toContain("ayar-bolum-bildirimler");
+});
+
+it("KRİTİK (DA-26): bildirimden gelen bölüm isteği Ayarlar'ı O bölümde açar ve bir kez kullanılır; sonraki açılış ilk bölüm", async () => {
+  serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
+  let nav: ReturnType<typeof useAppNav>;
+  let goster: (acik: boolean) => void = () => undefined;
+  function Ust() {
+    nav = useAppNav();
+    const [acik, setAcik] = React.useState(false);
+    goster = setAcik;
+    return acik ? <SettingsScreen /> : null;
+  }
+  const degistir = async (acik: boolean) => {
+    await React.act(async () => goster(acik));
+    await s.bosalt(10);
+  };
+  await s.ciz(<AppNavProvider navigateTo={jest.fn()}><Ust /></AppNavProvider>);
+  nav!.ayarBolumuIste!("baglanti");
+  await degistir(true);
+  expect(document.querySelector('[data-testid="ayar-bolumu-baglanti"]')).not.toBeNull();
+  expect(nav!.ayarBolumuIstegiOku!()).toBeNull();
+  await degistir(false);
+  await degistir(true);
+  expect(document.querySelector('[data-testid="ayar-bolumu-hesap"]')).not.toBeNull();
 });
