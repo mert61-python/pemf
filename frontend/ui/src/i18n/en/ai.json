@@ -689,7 +689,6 @@
     "klinigiAra": "Call Veterinary Clinic",
     "klinikNumarasi": "Number to call: {{numara}}",
     "klinikTelefonuYok": "Your vet's phone number is not saved. Add it under Settings › My account › Edit; then you can call from here with one tap.",
-    "modelHazirlaniyor": "Preparing the model, analysis in progress…",
     "nasil": "How is {{ad}}?",
     "nasilGenel": "How is your cat?",
     "netSonucIcin": "📸 For a clear result",
@@ -784,6 +783,7 @@
       "kaydet": "Save phantom setting"
     },
     "fantomEksik": "⚠ Enter the phantom thickness — AI Pro preparation does not start without it (below, Sample settings). An empty tumor depth counts as 0 (surface).",
+    "fantomEksikKilitli": "⚠ The phantom thickness has not been entered. Stop the preparation, then enter it under Sample settings on this card.",
     "gorusAlani": "On the floor the camera does not see the first ~{{on}} cm from the front profile lip (blind zone) — place the sample inside the rings.",
     "hata": "The calibration request failed — try again.",
     "hesapla": "Calculate",
@@ -1081,6 +1081,7 @@
     "analizSonucu": "Analysis Result",
     "arastirmaSorumlulukReddi": "⚠️ For research use only; not for clinical decisions.",
     "beklemeIpucu": "Usually takes 5–30 s · {{sn}} s elapsed",
+    "beklemeIpucuGec": "Taking longer than expected — the AI is being prepared for first use · {{sn}} s elapsed",
     "beklemeIpucuUzun": "May take a few minutes · {{sn}} s elapsed",
     "dosyaSec": "Choose file",
     "galeridenSec": "Choose from Gallery",
@@ -1357,7 +1358,7 @@
     "hedefOrgan": "🧠 Target Organ",
     "hedefOrganEtiket": "Target organ: {{name}}",
     "isaretDenetle": {
-      "etiket": "Stop the preparation and find the position again from the cabin markers",
+      "etiket": "Check markers and continue: the preparation stops, the position is found again from the cabin markers, and the preparation continues",
       "surdur": "Check markers and continue"
     },
     "kalan": "Remaining",
@@ -1379,6 +1380,7 @@
       "goruntuYok": "The camera is not sending images — stop the preparation and press «Scan for cameras» on the Cabin camera card.",
       "izinBekleniyor": "Waiting for camera permission…",
       "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
+      "sonGoruntu": "Last image — not live",
       "sunucuAciliyor": "Opening the server camera… waiting for image",
       "yenidenBaglandi": "Camera reconnected — measuring the position again."
     },
@@ -1474,7 +1476,6 @@
         "duzgunluk": "Uniformity (weakest / strongest): {{oran}}",
         "enYuksekDene": "Try the highest field at the target ({{hedef}} mT) ›",
         "enYuksekUyari": "Highest field at target: the direction is chosen only to maximize the field at the target, ignoring the surroundings — the surroundings also receive a strong field and the coils heat up more (at full power all coils run at 50%).",
-        "eskiPlan": "Previous plan — not recalculated",
         "fizikTavan": "At this position the model can reach at most {{tavan}} mT (physics ceiling {{fizik}} mT).",
         "frekans": "Frequency: {{f}} Hz (proposal from this frequency's model and calibration)",
         "haritaBaslik": "24 wells — expected peak field (mT), plate as seen by the camera",
@@ -1492,7 +1493,6 @@
           "TUM_PETRI": "Whole well plate"
         },
         "kipEtiket": "Well plate mode",
-        "kirliUyari": "Changes not applied yet: the map and coil table still show the previous plan. Press Recalculate to apply them.",
         "komsuUyari": "Neighboring wells also receive field — these coils cannot isolate a single well.",
         "konumEskiUyari": "The position measurement is more than 2 minutes old — it must be refreshed before recalculating.",
         "konumTazele": "Refresh position and recalculate",
@@ -1504,8 +1504,6 @@
         "odakYok": "No focus at this dose: the target is not stronger than its neighbors (ratio {{oran}}×) — neighboring wells receive a similar field.",
         "odakYokCevre": "No focus at this dose: the target is not stronger than its surroundings (ratio {{oran}}×) — the surrounding tissue receives a similar field.",
         "olcek": "Color: {{min}} – {{maks}} mT (blue low, red high)",
-        "oncekiPlan": "Previous plan ({{hedef}}) — the numbers appear after «Recalculate».",
-        "secilenKuyu": "Selected well: {{etiket}} — press Recalculate to get the recommendation for this well.",
         "secili": "selected well",
         "surusCift": "Drive mode: two-way · dose = peak field (|B|)",
         "surusTekAc": "Drive mode: ONE-WAY (all coils) · dose = changing field (excluding the constant part) — peak field at the target ≈ {{tepe}} mT",

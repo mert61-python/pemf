@@ -26,7 +26,7 @@ import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
 import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/AnalizKosulu";
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
-import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
+import { colors, radius, spacing, typography, rf, rs, touch } from "@/theme/tokens";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfilleri";
@@ -364,7 +364,7 @@ export function AiProPanel({
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
   const { width: pencereX, height: pencereY, shellKind } = useResponsive();
-  const { aiVisionData: v, wsConnected } = useLiveData();
+  const { aiVisionData: sonKare, wsConnected } = useLiveData();
   /** AP-B1 (S-AP.1): Kontrol belleği — panel sökülüp yeniden açılınca (rota / sekme değişimi) seçimler geri gelir. Sağlayıcı yoksa YOK. */
   const { kontrolHafizasi } = useAppNav();
   const hafiza = kontrolHafizasi?.current.aiPro;
@@ -1469,6 +1469,11 @@ export function AiProPanel({
   }, []);
 
   // ── Görüntülenecek değerler: web = WS (aiVisionData), mobil = HTTP yanıtı ──
+  // DA-20 (G5b3a-5, GEÇ GELEN VERİ): son kare bağlamda kalıcıdır, hazırlıklar arasında silinmez → hazırlık başladığı anda eldeki kare
+  // ÖNCEKİ hazırlığındır; yeni kare gelene dek yok sayılır (yoksa "✓ kamera" / "Bulundu" eski kareyle yazıyor, "kamera görüntü vermiyor" hiç çıkmıyordu).
+  const [kareninHazirligi, setKareninHazirligi] = useState({ hazirlik, eskiKare: undefined as typeof sonKare });
+  if (kareninHazirligi.hazirlik !== hazirlik) setKareninHazirligi({ hazirlik, eskiKare: hazirlik ? sonKare : kareninHazirligi.eskiKare });
+  const v = sonKare === kareninHazirligi.eskiKare ? undefined : sonKare;
   // KA KP4: kabin kamerası koptuysa son kare / "Konumlandı" / güven / rozet BAYAT — gösterilmez, yerine ileti (bobinler durduruldu).
   const kameraKoptu = IS_WEB && (webKameraKoptu || (v as any)?.kameraKoptu === true);
   // B3: web hazırlıkta lokalizasyon /status'tan gelir (WS yoksa da) → şerit "konumlandı"ya geçebilsin.
@@ -1878,7 +1883,11 @@ export function AiProPanel({
         ) : null}
         {IS_WEB ? (
           overlayB64 ? (
-            <Image source={{ uri: `data:image/jpeg;base64,${overlayB64}` }} style={styles.cam} resizeMode="contain" />
+            <>
+              <Image source={{ uri: `data:image/jpeg;base64,${overlayB64}` }} style={styles.cam} resizeMode="contain" />
+              {/* DA-20: hazırlık da seans da yokken kutuda duran kare geçmişten — canlı sanılmasın. */}
+              {running || hazirlik ? null : <Text testID="aipro-son-goruntu" style={styles.sonGoruntu}>{t("ai.pro.kamera.sonGoruntu")}</Text>}
+            </>
           ) : (
             // B3 (siyah ekran): `hazirlik` burada YOK SAYILIYORDU → önizleme açıkken kutu "AI Pro durdu."
             // yazarken hemen altındaki şerit "Hayvan aranıyor…" diyordu (çelişki). Hata varsa NEDENİ göster.
@@ -2294,6 +2303,7 @@ const styles = StyleSheet.create({
   },
   cam: { width: "100%", height: "100%" },
   camOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
+  sonGoruntu: { position: "absolute", left: spacing.sm, bottom: spacing.sm, color: colors.white, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, fontSize: typography.small, fontWeight: "700" },
   camPlaceholder: { color: colors.textMuted, fontSize: typography.small },
   // KA KP4: kamera koptu / yeniden bağlandı — kare alanının ÜSTÜNDE koyu zeminli ileti
   kameraIleti: {

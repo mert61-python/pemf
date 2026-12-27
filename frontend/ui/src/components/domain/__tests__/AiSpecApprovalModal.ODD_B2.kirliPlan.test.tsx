@@ -53,15 +53,12 @@ it("KRİTİK B-2: temiz pencerede Onayla AÇIK; kip değişince PASİF + uyarı 
   const { u } = ac(onApprove);
   expect(onay(u).props.accessibilityState.disabled).toBe(false);
   expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
-  expect(u.queryByTestId("odak-harita-eski")).toBeNull();
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
   expect(onay(u).props.accessibilityState.disabled).toBe(true);
   expect(u.getByTestId("ai-onay-kirli")).toBeTruthy();
   // UX-085: tek ileti altlıkta (Onayla'nın yanında "Yeniden hesapla"); gövdedeki "Değişiklikler henüz uygulanmadı" ve harita / tablo
   // "önceki plan" etiketleri YOK — harita ve tablo SOLUK, değerler "—"
-  expect(u.queryByTestId("odak-kirli")).toBeNull();
-  expect(u.queryByTestId("odak-harita-eski")).toBeNull();
-  expect(u.queryByTestId("ai-onay-tablo-eski")).toBeNull();
+  expect(JSON.stringify(u.toJSON())).not.toMatch(/henüz uygulanmadı|[Öö]nceki plan/);
   expect(u.queryByTestId("odak-yeniden-hesapla")).not.toBeNull();
   fireEvent.press(onay(u));
   expect(onApprove).not.toHaveBeenCalled();

@@ -3859,6 +3859,13 @@
       "ai.termal.hastaRiskli"
      ],
      "gerekce": "UX-077 / K-b22 #11: rozet yalnız 'Riskli'; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Model hazırlanıyor, analiz sürüyor…",
+     "sonra": [
+      "ai.ortak.beklemeIpucuGec"
+     ],
+     "gerekce": "DA-20 (UX-053 / 103 kalanı): beklerken iki ayrı ipucu yerine tek satır; 30 sn geçince cümle değişir"
     }
    ],
    "not": ""

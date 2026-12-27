@@ -37,6 +37,10 @@ jest.mock("expo-secure-store", () => {
   };
 });
 
+// DA-15 / DA-20 (2.4.4): izin kutusu (`IzinKutusu`) AI Pro panelinde de çiziliyor ve mikrofon iznini expo-audio'dan okuyor; yerel modül
+// testte yüklenemez ("Cannot find native module 'ExpoAudio'"). VARSAYILAN: izin henüz verilmemiş; ses testleri kendi sahtesini kurar.
+jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: async () => ({ granted: false }) }));
+
 // [S5, 2026-09-04] SafeAreaProvider VARSAYILAN mock'u. Üretimde sağlayıcı `app/_layout.tsx`te
 // köktedir; testler ise bileşenleri sağlayıcısız render ediyor ve `useSafeAreaInsets()`
 // "No safe area value available" diye ATIYOR. Güvenli alanı okuyan bileşen sayısı arttıkça

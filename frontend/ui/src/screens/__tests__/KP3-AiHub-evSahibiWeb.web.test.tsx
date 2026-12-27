@@ -208,19 +208,22 @@ describe("şiddetli ağrı → klinik araması", () => {
 describe("KP-7 B · ev sahibi — askıdaki analiz ve açılamayan arama", () => {
   afterEach(() => jest.useRealTimers());
 
-  it("teşhis askıda kalırsa 8 sn sonra 'model hazırlanıyor' ipucu; 120 sn sonra istek kesilir → zaman aşımı iletisi, ipucu kalkar", async () => {
+  it("teşhis askıda kalırsa TEK bekleme satırı 30 sn'den sonra cümle değiştirir (DA-20); 120 sn sonra istek kesilir → zaman aşımı iletisi, satır kalkar", async () => {
     jest.useFakeTimers();
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? { askida: true } : undefined);
     await ekraniCiz(s);
     await fotografCekVeTeshis();
-    await act(async () => { jest.advanceTimersByTime(7999); });
-    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.modelHazirlaniyor"));
-    await act(async () => { jest.advanceTimersByTime(1); });
-    expect(s.metin()).toContain(T("ai.hayvanSahibi.modelHazirlaniyor"));
-    await act(async () => { jest.advanceTimersByTime(112_000); });
+    const satirlar = () => (s.metin().match(/sn geçti|hazırlanıyor \(/g) ?? []).length;
+    await act(async () => { jest.advanceTimersByTime(30_000); });
+    expect(s.metin()).toContain(T("ai.ortak.beklemeIpucu", { sn: 30 }));
+    expect(satirlar()).toBe(1);
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(s.metin()).toContain(T("ai.ortak.beklemeIpucuGec", { sn: 31 }));
+    expect(satirlar()).toBe(1);
+    await act(async () => { jest.advanceTimersByTime(89_000); });
     await s.bosalt(8);
     expect(ileti()).toBe(aiZamanAsimiMesaji());
-    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.modelHazirlaniyor"));
+    expect(satirlar()).toBe(0);
     expect(postlar("/ai/log")).toHaveLength(0);
   });
 

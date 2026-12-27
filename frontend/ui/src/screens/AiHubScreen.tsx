@@ -698,12 +698,6 @@ function PetOwnerAiScreen() {
     setKayit(y.kayit ?? null);
   });
   const loading = ucus.bas !== null;
-  const [longLoading, setLongLoading] = useState(false);
-  useEffect(() => {
-    if (ucus.bas === null) { setLongLoading(false); return; }
-    const t = setTimeout(() => setLongLoading(true), Math.max(0, 8000 - (Date.now() - ucus.bas)));
-    return () => clearTimeout(t);
-  }, [ucus.bas]);
   // Cache'i güncel tut → unmount'ta (tab değişimi) sonuç/görüntü korunur. resetAiCachesForOwner (profil/hasta değişimi) temizler.
   useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile }; }, [result, imageUri, imageBase64, imageFile]);
 
@@ -877,12 +871,10 @@ function PetOwnerAiScreen() {
             </View>
             {/* INC-B-10: bekleme çubuğu + hata kutusu yan yana düğme satırının DIŞINDA, tam genişlikte — "Değerlendir"in yarım sütununda
                 telefonda (~140 dp) "Ne yapmalı" 15–20 satıra bölünüyordu (Kedi Sesi modülündeki yerleşimle aynı). */}
-            <AnalizBekleme yukleniyor={loading} bas={ucus.bas} />
+            <AnalizBekleme yukleniyor={loading} bas={ucus.bas} tekIpucu />
             <AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={yenidenDegerlendir} />
           </View>
         )}
-
-        {longLoading && <Text style={styles.modelHint}>{t("ai.hayvanSahibi.modelHazirlaniyor")}</Text>}
 
         {result && (() => {
           // B6 sonuç kartı tek kalıp — TEL-5 · UX-054 · UX-068 (istem 136B G5b-4a): aynı FGS puanı üç bant tablosuyla üç cümle söylüyordu
@@ -1112,7 +1104,7 @@ function PetOwnerSoundCard() {
       </View>
 
       <View style={{ marginTop: spacing.md }}>
-        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri} />
+        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} tekIpucu /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri} />
       </View>
 
       {advice && (
@@ -1311,7 +1303,7 @@ function ModulDugmesi(p: ComponentProps<typeof Button>) {
 
 /** UX-118: analiz beklerken tek ipucu düğmedeki kesik "Analiz Ediliyor…" idi → süre beklentisi + geçen süreyle dolan çubuk
  *  (30 sn'de %95'te DURUR — bitmiş gibi görünmez). Yanıt gelince (yukleniyor false) kaybolur ve sayaç sıfırlanır. */
-function AnalizBekleme({ yukleniyor, bas, uzun = false }: { yukleniyor: boolean; /** K-b22 #4: dakikalar sürebilen iş (Scratch · patoloji ısı haritası) — çubuk 300 sn'ye göre dolar. */ uzun?: boolean; /** BG38: değerlendirmenin başlangıç anı (dönen ekran gerçek süreyi gösterir). */ bas?: number | null }) {
+function AnalizBekleme({ yukleniyor, bas, uzun = false, tekIpucu = false }: { yukleniyor: boolean; /** DA-20: ev sahibi — ayrı "model hazırlanıyor" satırı yok; 30 sn geçince bu satırın cümlesi değişir. */ tekIpucu?: boolean; /** K-b22 #4: dakikalar sürebilen iş (Scratch · patoloji ısı haritası) — çubuk 300 sn'ye göre dolar. */ uzun?: boolean; /** BG38: değerlendirmenin başlangıç anı (dönen ekran gerçek süreyi gösterir). */ bas?: number | null }) {
   const { t } = useTranslation();
   const [sn, setSn] = useState(() => (bas ? Math.floor((Date.now() - bas) / 1000) : 0));
   useEffect(() => {
@@ -1324,10 +1316,11 @@ function AnalizBekleme({ yukleniyor, bas, uzun = false }: { yukleniyor: boolean;
   }, [yukleniyor]);
   if (!yukleniyor) return null;
   const oran = Math.min(95, Math.round((sn / (uzun ? 300 : 30)) * 100));
+  const ipucu = uzun ? t("ai.ortak.beklemeIpucuUzun", { sn }) : tekIpucu && sn > 30 ? t("ai.ortak.beklemeIpucuGec", { sn }) : t("ai.ortak.beklemeIpucu", { sn });
   return (
     <View testID="analiz-bekleme" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: oran }} style={styles.beklemeKutu}>
       <View style={styles.beklemeCubuk}><View testID="analiz-bekleme-dolgu" style={[styles.beklemeDolgu, { width: `${oran}%` }]} /></View>
-      <Text style={styles.modelHint}>{uzun ? t("ai.ortak.beklemeIpucuUzun", { sn }) : t("ai.ortak.beklemeIpucu", { sn })}</Text>
+      <Text style={styles.modelHint}>{ipucu}</Text>
     </View>
   );
 }

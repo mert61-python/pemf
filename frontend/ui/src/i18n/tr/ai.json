@@ -689,7 +689,6 @@
     "klinigiAra": "Veteriner Kliniğini Ara",
     "klinikNumarasi": "Aranacak numara: {{numara}}",
     "klinikTelefonuYok": "Veterinerinizin telefonu kayıtlı değil. Ayarlar › Hesabım › Düzenle bölümüne yazın; sonra buradan tek dokunuşla ararsınız.",
-    "modelHazirlaniyor": "Model hazırlanıyor, analiz sürüyor…",
     "nasil": "{{ad}} nasıl?",
     "nasilGenel": "Kediniz nasıl?",
     "netSonucIcin": "📸 Net sonuç için",
@@ -784,6 +783,7 @@
       "kaydet": "Fantom ayarını kaydet"
     },
     "fantomEksik": "⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.",
+    "fantomEksikKilitli": "⚠ Fantom kalınlığı girilmemiş. Hazırlığı durdurun, sonra bu kartta Örnek ayarları'ndan girin.",
     "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
@@ -1081,6 +1081,7 @@
     "analizSonucu": "Analiz Sonucu",
     "arastirmaSorumlulukReddi": "⚠️ Araştırma amaçlıdır; klinik karar için kullanılmaz.",
     "beklemeIpucu": "Genelde 5–30 sn sürer · {{sn}} sn geçti",
+    "beklemeIpucuGec": "Beklenenden uzun sürüyor — yapay zekâ ilk kullanımda hazırlanıyor · {{sn}} sn geçti",
     "beklemeIpucuUzun": "Birkaç dakika sürebilir · {{sn}} sn geçti",
     "dosyaSec": "Dosya seç",
     "galeridenSec": "Galeriden Seç",
@@ -1357,7 +1358,7 @@
     "hedefOrgan": "🧠 Hedef Organ",
     "hedefOrganEtiket": "Hedef organ: {{name}}",
     "isaretDenetle": {
-      "etiket": "Hazırlığı durdurup kabin işaretlerinden konumu yeniden bul",
+      "etiket": "İşaretleri denetle ve sürdür: hazırlık durur, konum kabin işaretlerinden yeniden bulunur, hazırlık sürer",
       "surdur": "İşaretleri denetle ve sürdür"
     },
     "kalan": "Kalan",
@@ -1379,6 +1380,7 @@
       "goruntuYok": "Kamera görüntü vermiyor — hazırlığı durdurup Kabin kamerası kartında «Kameraları tara»ya basın.",
       "izinBekleniyor": "Kamera izni bekleniyor…",
       "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
+      "sonGoruntu": "Son görüntü — canlı değil",
       "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor",
       "yenidenBaglandi": "Kamera yeniden bağlandı — konum yeniden ölçülüyor."
     },
@@ -1474,7 +1476,6 @@
         "duzgunluk": "Düzgünlük (en zayıf / en güçlü): {{oran}}",
         "enYuksekDene": "Hedefte en yüksek alanı dene ({{hedef}} mT) ›",
         "enYuksekUyari": "Hedefte en yüksek alan: yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve bobinler daha çok ısınır (tam güçte bütün bobinler %50).",
-        "eskiPlan": "Önceki plan — yeniden hesaplanmadı",
         "fizikTavan": "Bu konumda modelin ulaşabildiği en çok {{tavan}} mT (fizik tavanı {{fizik}} mT).",
         "frekans": "Frekans: {{f}} Hz (öneri bu frekansın modeli ve kalibrasyonuyla)",
         "haritaBaslik": "24 kuyu — beklenen tepe alan (mT), plaka kameradaki yönüyle",
@@ -1492,7 +1493,6 @@
           "TUM_PETRI": "Tüm petri"
         },
         "kipEtiket": "Petri kipi",
-        "kirliUyari": "Değişiklikler henüz uygulanmadı: harita ve bobin tablosu önceki planı gösteriyor. Uygulamak için Yeniden hesapla'ya basın.",
         "komsuUyari": "Komşu kuyular da alan alır — bu bobinlerle tek kuyu ayrılamaz.",
         "konumEskiUyari": "Konum ölçümü 2 dakikadan eski — yeniden hesaplamadan önce konumun tazelenmesi gerekir.",
         "konumTazele": "Konumu tazele ve yeniden hesapla",
@@ -1504,8 +1504,6 @@
         "odakYok": "Bu dozda odak yok: hedef komşularından güçlü değil (oran {{oran}}×) — komşu kuyular da benzer alan alır.",
         "odakYokCevre": "Bu dozda odak yok: hedef çevresinden güçlü değil (oran {{oran}}×) — çevre doku da benzer alan alır.",
         "olcek": "Renk: {{min}} – {{maks}} mT (mavi düşük, kırmızı yüksek)",
-        "oncekiPlan": "Önceki plan ({{hedef}}) — sayılar «Yeniden hesapla»dan sonra görünür.",
-        "secilenKuyu": "Seçilen kuyu: {{etiket}} — öneriyi bu kuyu için almak üzere Yeniden hesapla'ya basın.",
         "secili": "seçili kuyu",
         "surusCift": "Sürüş kipi: çift yönlü · doz = tepe alan (|B|)",
         "surusTekAc": "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = değişen alan (sabit kısım hariç) — hedefte tepe alan ≈ {{tepe}} mT",

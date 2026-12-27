@@ -12,8 +12,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react-native";
 
-import { usePencereSurusKorumasi } from "@/components/domain/KabinServisi";
-import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { PencereAcilDurdur, usePencereSurusKorumasi } from "@/components/domain/KabinServisi";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
@@ -37,7 +36,8 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
   const { t } = useTranslation();
   const [i, setI] = useState(0);
   // INC-B-23 (Y660): sürüş başlarsa web'de KENDİ ACİL DURDUR'u (pencerenin üstünde), native'de pencere kapanır — bkz. KabinServisi
-  const { acik, acilDurdur } = usePencereSurusKorumasi(visible, onKapat);
+  const acik = usePencereSurusKorumasi(visible, onKapat);
+  const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
   // her açılışta baştan (yarım kalan kurulum yeniden açılınca adımlar sırayla gezilir; yapılanın durumu adımda görünür)
   useEffect(() => {
     if (visible) setI(0);
@@ -54,6 +54,7 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
         onBackdropPress={onKapat}
         maxWidth={rs(640)}
         testID="kabin-kurulum"
+        altBosluk={acilDurdurYeri}
         accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
         contentStyle={s.icerik}
         header={
@@ -115,7 +116,7 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
         ) : null}
       </ScrollableModalCard>
       {/* INC-B-23 (Ö.4-Y8 deseni): pencere açıkken bobin sürülüyorsa ACİL DURDUR pencerenin ÜSTÜNDE ve basılabilir */}
-      {acilDurdur ? <GlobalEmergencyStop /> : null}
+      <PencereAcilDurdur acik={acik} onYer={setAcilDurdurYeri} />
     </>
   );
 }

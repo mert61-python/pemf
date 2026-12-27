@@ -135,6 +135,8 @@ export const ISARET_DURUM_YOKLAMA_MS = 5000;
  * işaretsiz duruyor, canlı görüntü sanılıyordu. Kare denetim saatiyle yazılır; bu süre dolunca ya da sunucuda daha yeni denetim olunca ESKİ.
  */
 export const ISARET_KARE_TAZE_MS = 15000;
+/** DA-20 (G5b3c-DG-2): günlük kartta geçen "Doğrula" sonucu bu kadar durur, sonra kart tek durum satırına döner (sonuç Servis'te kalır). */
+export const DOGRULAMA_SONUCU_MS = 60000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
@@ -290,6 +292,14 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       setMesaj(detail ?? t("ai.kalibrasyon.hata"));
     }
   };
+
+  // DA-20 (G5b3c-DG-2 / PUI-5): günlük kart "yalnız engel varsa tek düğme"dir — engeli kaldıran Doğrula'nın bölümü süresiz kalmaz.
+  const dogrulamaBitti = dogrulaGunlukte && !durum?.eski && dogrulama?.gecti === true;
+  useEffect(() => {
+    if (!dogrulamaBitti) return undefined;
+    const id = setTimeout(() => setDogrulaGunlukte(false), DOGRULAMA_SONUCU_MS);
+    return () => clearTimeout(id);
+  }, [dogrulamaBitti]);
 
   const kareAl = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Kare Al düğmeleri aynı koşulla pasif; baslat kareAl'ı yalnız bu koşul yanlışken çağırır */
@@ -664,7 +674,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         {durumSatiri}
         {fantomEksik ? (
           <Text style={[styles.not, { color: colors.warning, fontWeight: "600" }]} testID="kabin-kalibrasyonu-fantom-eksik">
-            {t("ai.kalibrasyon.fantomEksik")}
+            {t("ai.kalibrasyon.fantomEksikKilitli")}
           </Text>
         ) : null}
       </View>
@@ -678,6 +688,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   // örnek ayarları (günlük ölçü girdisi: altlık, fantom). Doğruluk kapıları ve uçlar AYNEN.
   const kurulumGerekli = !!durum && !durum.gecerli;
   const isaretGunluk = !!durum?.gecerli && isr?.gecerli !== true;
+  // DA-20 (G5b3c-DG-2 / PUI-5): engel kalktıysa işaret bölümü yalnız denetim sürerken ve karesi TAZEYKEN kalır — "⚠ ESKİ görüntü … basın"
+  // uyarısı, durum satırı "hazır" derken süresiz duruyordu.
+  const isaretSonucuTaze = isaretGunlukte && (denetleniyor || (!!isaretKare && !isaretKareEski));
   const dogrulaGunluk = eskiUyari;
   // INC-B-31 I18N-1 · INC-B-32 MET-2: neden başına eylem (sürüş → durdurun · STM belirsiz → kart bağlanınca · teyitsiz → doğrulama
   // gelince); açık PENCERENİN içinde yalnız orada gerçekten
@@ -1206,7 +1219,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
           </View>
         </View>
       ) : null}
-      {(isaretGunluk || isaretGunlukte) && !kurulumAcik && !servisAcik ? isaretBolumu(true) : null}
+      {(isaretGunluk || isaretSonucuTaze) && !kurulumAcik && !servisAcik ? isaretBolumu(true) : null}
       {(dogrulaGunluk || dogrulaGunlukte) && !kurulumAcik && !servisAcik ? dogrulaBolumu(true) : null}
 
       {/* UX-034: fantom kalınlığı yokken hazırlık 120 sn bekleyip "Kabin kalibrasyonu bölümünden girin" diyordu (alan kapalı

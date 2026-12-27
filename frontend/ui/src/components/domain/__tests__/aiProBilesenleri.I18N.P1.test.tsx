@@ -434,6 +434,9 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     await act(async () => {});
     // UX-083: yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa — önce yalnız "aranıyor" + ilerleme satırı
     expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
+    expect(metin(u)).toContain("◌ kamera · ◌ kabin konumu · ◌ fantom"); // DA-20: hazırlıktan ÖNCEKİ kare kamerayı açık göstermez
+    mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
+    await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("✓ kamera · ◌ kabin konumu · ◌ fantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 fantom aranıyor… Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın.");
@@ -447,6 +450,8 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText("Start the AI Pro autonomous session"));
     });
     await act(async () => {});
+    mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
+    await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("✓ camera · ◌ cabin position · ◌ phantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 Looking for the phantom… Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too.");
