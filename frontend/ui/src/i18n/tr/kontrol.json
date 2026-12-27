@@ -367,9 +367,9 @@
     "kutuYetenekBildirilmedi": ", sürücü yeteneği bildirilmedi — bipolar kilitli",
     "ozet": {
       "bilinmiyor": "bilinmiyor",
-      "cift": "çift yönlü",
+      "cift": "çift yönlü (bipolar)",
       "karisik": "karışık (tek yönlü: {{liste}})",
-      "tek": "tek yönlü"
+      "tek": "tek yönlü (unipolar)"
     },
     "seansDisiAninda": "Seans dışı sürüş: kip değişikliği karta anında uygulanır.",
     "seansKilitli": "Seans sürerken sürüş kipi değiştirilemez — yeni kip için seansı durdurup yeniden başlatın.",

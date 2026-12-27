@@ -24,8 +24,8 @@ afterEach(async () => { jest.useRealTimers(); await act(async () => { await i18n
 
 describe("DA-10 — kipOzeti", () => {
   it("hepsi çift · hepsi tek · karışık (tek yönlü olanların numarası, sıralı); 6 ve 7 sayılmaz", () => {
-    expect(kipOzeti(bobinler([...BES(false), true, true]))).toBe("çift yönlü");
-    expect(kipOzeti(bobinler([...BES(true), true, true]))).toBe("tek yönlü");
+    expect(kipOzeti(bobinler([...BES(false), true, true]))).toBe("çift yönlü (bipolar)");
+    expect(kipOzeti(bobinler([...BES(true), true, true]))).toBe("tek yönlü (unipolar)");
     expect(kipOzeti([...bobinler([true, false, true, false, false, true, true])].reverse())).toBe("karışık (tek yönlü: 1, 3)");
   });
 
@@ -33,24 +33,24 @@ describe("DA-10 — kipOzeti", () => {
     expect(kipOzeti([])).toBe("bilinmiyor");
     expect(kipOzeti(bobinler(BES(false), { bipolarYetenek: undefined }))).toBe("bilinmiyor");
     expect(kipOzeti(bobinler(BES(false), { bipolarYetenek: false }))).toBe("bilinmiyor");
-    expect(kipOzeti(bobinler(BES(false)))).toBe("çift yönlü");
+    expect(kipOzeti(bobinler(BES(false)))).toBe("çift yönlü (bipolar)");
   });
 
   it("istek yoksa kartın bildirdiği kip, o da yoksa kart varsayılanı (çift yönlü)", () => {
-    expect(kipOzeti(bobinler([], { unipolar: true }))).toBe("tek yönlü");
-    expect(kipOzeti(bobinler(BES(false), { unipolar: true }))).toBe("çift yönlü"); // istek öncelikli
-    expect(kipOzeti(bobinler([]))).toBe("çift yönlü");
+    expect(kipOzeti(bobinler([], { unipolar: true }))).toBe("tek yönlü (unipolar)");
+    expect(kipOzeti(bobinler(BES(false), { unipolar: true }))).toBe("çift yönlü (bipolar)"); // istek öncelikli
+    expect(kipOzeti(bobinler([]))).toBe("çift yönlü (bipolar)");
   });
 
   it("STM dışı yuva (8. bobin) özete girmez", () => {
     const sekiz = { ...bobinler([true])[0], id: 8 } as CoilStatus;
-    expect(kipOzeti([...bobinler(BES(false)), sekiz])).toBe("çift yönlü");
+    expect(kipOzeti([...bobinler(BES(false)), sekiz])).toBe("çift yönlü (bipolar)");
   });
 
   it("EN: iki dil eş", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
-    expect(kipOzeti(bobinler(BES(false)))).toBe("two-way");
-    expect(kipOzeti(bobinler(BES(true)))).toBe("one-way");
+    expect(kipOzeti(bobinler(BES(false)))).toBe("two-way (bipolar)");
+    expect(kipOzeti(bobinler(BES(true)))).toBe("one-way (unipolar)");
     expect(kipOzeti(bobinler([false, true, false, false, false]))).toBe("mixed (one-way: 2)");
     expect(kipOzeti([])).toBe("unknown");
   });

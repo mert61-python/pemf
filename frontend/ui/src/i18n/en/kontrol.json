@@ -367,9 +367,9 @@
     "kutuYetenekBildirilmedi": ", drive capability not reported — bipolar locked",
     "ozet": {
       "bilinmiyor": "unknown",
-      "cift": "two-way",
+      "cift": "two-way (bipolar)",
       "karisik": "mixed (one-way: {{liste}})",
-      "tek": "one-way"
+      "tek": "one-way (unipolar)"
     },
     "seansDisiAninda": "Driving outside a session: a mode change is applied to the board immediately.",
     "seansKilitli": "The drive mode cannot be changed during a session — stop and restart the session to apply a new mode.",
