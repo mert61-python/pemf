@@ -244,19 +244,26 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
     """UploadFile veya base64'ten BGR görüntü çöz. İki yaygın hatayı TEK yerde, tutarlı ele alır:
       (1) girdi yok, (2) 'görüntü yerine HTML geldi' (React fallback index.html gönderdi).
     Böylece görüntü-decode sorunu çıkınca bakılacak tek fonksiyon burasıdır (tekrar kaldırıldı).
-    GÜVENLİK: girdi _MAX_IMAGE_BYTES ile sınırlanır → devasa upload ile RAM tüketimi (DoS) engellenir."""
+    GÜVENLİK: girdi _MAX_IMAGE_BYTES ile sınırlanır → devasa upload ile RAM tüketimi (DoS) engellenir.
+    ⚠️ DS-02 (K-d70): çözme ve modalite denetimi (`_gorsel_coz`) iş parçacığında koşar — olay döngüsünde koşarken aynı anda gelen
+    ACİL DURDUR isteği onların bitmesini bekliyordu. Kapı: backend/server/tests/test_image_decode_does_not_hold_the_event_loop.py"""
     if image_base64:
         # base64 çözülünce ~%75'ine iner; çözmeden ÖNCE kaba string sınırı (dev RAM allocation'ı önle).
         if len(image_base64) > (_MAX_IMAGE_BYTES * 4) // 3 + 1024:
             raise ValueError(f"Görüntü çok büyük (base64 girdi > {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
-        content = base64.b64decode(image_base64)
-    elif file:
+        return await asyncio.to_thread(lambda: _gorsel_coz(base64.b64decode(image_base64), label))
+    if file:
         # UploadFile.read(N): en fazla N bayt oku → tüm dosyayı RAM'e almadan sınırı aşanı reddet.
         content = await file.read(_MAX_IMAGE_BYTES + 1)
         if len(content) > _MAX_IMAGE_BYTES:
             raise ValueError(f"Görüntü çok büyük (> {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
-    else:
-        raise ValueError("Görüntü verisi bulunamadı.")
+        return await asyncio.to_thread(_gorsel_coz, content, label)
+    raise ValueError("Görüntü verisi bulunamadı.")
+
+
+def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
+    """`_decode_image`in işlemciyi tutan yarısı: boyut / biçim denetimi, çözme, modalite kapısı. İş parçacığında çağrılır (DS-02);
+    `asyncio.to_thread` bağlamı kopyaladığı için ret metni istek dilinde kalır."""
     if len(content) > _MAX_IMAGE_BYTES:
         raise ValueError(f"Görüntü çok büyük (> {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
     # Audit P2: dekompresyon-bombası guard — byte-limit yetmez (küçük PNG → dev BGR ayırma → OOM).
@@ -575,7 +582,7 @@ async def analyze_landmark(
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
         try:
-            _gecici_gorsel_yaz(tmp.name, img)
+            await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
             results = await asyncio.to_thread(lambda: model.predict(tmp.name, conf=0.25, device="cpu", verbose=False))
         finally:
             # Hata olsa da geçici dosyayı temizle (disk şişmesini önle).
@@ -4625,7 +4632,7 @@ async def analyze_segmentation(file: UploadFile = File(None), image_base64: str 
 
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
         # P2 audit 2026-06-28: tmp .jpg'yi HER durumda sil (predict/mask hata yolunda sizmasin → disk
         # dolar → _ensure_write_guardrail sensor/seans yazimini engelleyebilir). landmark deseni.
         try:
@@ -4721,7 +4728,7 @@ async def analyze_thermal(
 
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
 
         # P2 audit 2026-06-28: tmp .jpg'yi HER durumda sil (predict hata yolunda sizmasin → disk dolar).
         # Faz 2: XAI da AYNI tmp'yi kullanir → silme XAI'den SONRA (finally kapsami genisletildi).
@@ -4799,7 +4806,7 @@ async def analyze_reticulocytes(
 
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
 
         temp_project = os.path.join(tempfile.gettempdir(), "PEMF_API_AI")
         output_dir = os.path.join(temp_project, 'feline_reticulocytes', 'results')
@@ -5623,7 +5630,7 @@ async def analyze_kidney_ct(
 
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
         _xai_alanlari = {}
         try:
             result = await asyncio.to_thread(lambda: det.predict(tmp.name))
@@ -5702,7 +5709,7 @@ async def analyze_histopath(
 
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
         _xai_alanlari = {}
         try:
             result = await asyncio.to_thread(lambda: clf.predict(tmp.name, top_k=5))
@@ -5813,7 +5820,7 @@ async def analyze_scratch(
 
         tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
         try:
             from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
 
@@ -6013,7 +6020,7 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
 
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
-        _gecici_gorsel_yaz(tmp.name, img)
+        await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
         try:
             result = await asyncio.to_thread(lambda: clf.predict(tmp.name, render=True))
         except Exception as e:
