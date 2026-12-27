@@ -17,6 +17,7 @@ KAPI (davranış):
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -128,6 +129,27 @@ def test_KRITIK_yayin_oncesi_suit_KIRMIZIYI_cikis_koduyla_TASIR(tmp_path):
     assert re.search(r"^FAILED \S*test_y30_ornek\.py::test_kirmizi\b", cikti, re.M), (
         f"kırmızı test kısa özette ADIYLA listelenmedi (`-rs` varsayılan `-rfE`yi siler):\n{cikti[-1500:]}"
     )
+
+
+def test_KRITIK_yayin_oncesi_suit_HEDEFSIZ_cagrida_testpaths_KOSAR(tmp_path):
+    """C10: hedef verilmezse pytest konumsal argüman ALMAZ ve depo kökünde koşar → pyproject `testpaths`teki köklerin HEPSİ. Tek bir
+    köke daralan varsayılan süiti yeşil bitirir, geri kalan testler hiç koşmadan yayın geçerdi."""
+    pwsh = _pwsh_gerekli()
+    kayit = tmp_path / "kayit.json"
+    kaydedici = tmp_path / "kaydedici.py"
+    kaydedici.write_text(
+        f"import json, os, sys\nopen({str(kayit)!r}, 'w', encoding='utf-8').write(json.dumps([os.getcwd(), sys.argv[1:]]))\n",
+        encoding="utf-8",
+    )
+    komut = [pwsh, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]
+    komut += [str(BETIKLER / "yayin_oncesi_suit.ps1"), "-PytestOnek", f"{sys.executable},{kaydedici}"]
+    r = subprocess.run(
+        komut, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300
+    )
+    assert r.returncode == 0 and kayit.is_file(), f"rc={r.returncode}\n{(r.stdout + r.stderr)[-1500:]}"
+    dizin, argumanlar = json.loads(kayit.read_text(encoding="utf-8"))
+    assert Path(dizin).resolve() == KOK.resolve(), f"pytest depo kökünde koşmuyor: {dizin}"
+    assert argumanlar[:1] == ["-q"], f"varsayılan hedef süiti daraltıyor: {argumanlar}"
 
 
 # ── 4) pwsh 7'nin modül yolu pytest'in açtığı Windows PowerShell 5.1'e SIZMAZ ──
