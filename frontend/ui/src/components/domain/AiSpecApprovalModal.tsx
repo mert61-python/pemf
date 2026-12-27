@@ -239,7 +239,7 @@ export function AiSpecApprovalModal({
                 uygulayacak tek düğme bu; onay düğmesi aşağıda "Sürüş kapalı" PASİF kalır. */}
             {kirli && onYenidenHesapla && secim ? (
               <TouchableOpacity
-                style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled, { minHeight: touch.min }]}
+                style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled]}
                 onPress={() => onYenidenHesapla(secim.doz as number, secim.kip, secim.kuyuDegisti ? secim.kuyu : undefined, secim.amac)}
                 disabled={!secim.dozGecerli || !!busy}
                 accessibilityRole="button"
@@ -252,8 +252,7 @@ export function AiSpecApprovalModal({
             {surusKapali ? (
               // Y142: sürüş kapalıyken onay seans BAŞLATMAZ — düğme pasif ve etiketi bunu söyler (backend de 409 verir).
               <TouchableOpacity
-                // Dokunma hedefi tabanı satır içinde de (cırcır kapısı `s.X` stillerini çözmüyor; `s.btn` zaten touch.min taşır).
-                style={[s.btn, s.btnPrimary, s.btnDisabled, { minHeight: touch.min }]}
+                style={[s.btn, s.btnPrimary, s.btnDisabled]}
                 disabled
                 accessibilityRole="button"
                 accessibilityState={{ disabled: true }}
@@ -382,7 +381,7 @@ export function AiSpecApprovalModal({
           {arastirma ? (
             <TouchableOpacity
               onPress={() => setAyrintiAcik((a) => !a)}
-              style={[s.ayrintiDugme, { minHeight: touch.min }]}
+              style={s.ayrintiDugme}
               accessibilityRole="button"
               accessibilityState={{ expanded: ayrintiAcik }}
               testID="ai-onay-ayrintilar-ac"
@@ -459,7 +458,7 @@ const s = StyleSheet.create({
   off: { color: colors.textSubtle },
   // UX-037: bobin değerleri tek satır + "Ayrıntılar ▸" katı (araştırma)
   tabloOzet: { color: colors.text, fontSize: rf(12) },
-  ayrintiDugme: { justifyContent: "center", alignSelf: "flex-start" },
+  ayrintiDugme: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start" },
   ayrintiYazi: { color: colors.primary, fontSize: rf(12), fontWeight: "800" },
   rejectBox: { gap: spacing.xs },
   rejectLabel: { color: colors.textMuted, fontSize: rf(11) },

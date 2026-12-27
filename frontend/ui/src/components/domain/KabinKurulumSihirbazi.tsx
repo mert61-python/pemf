@@ -73,7 +73,7 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
         footer={
           <View style={s.alt}>
             <TouchableOpacity
-              style={[s.dugme, s.ikincil, sinir === 0 && s.pasif, { minHeight: touch.min }]}
+              style={[s.dugme, s.ikincil, sinir === 0 && s.pasif]}
               onPress={() => setI(sinir - 1)}
               disabled={sinir === 0}
               accessibilityRole="button"
@@ -83,7 +83,7 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
               <Text style={[s.dugmeYazi, s.ikincilYazi]}>{t("ai.kalibrasyon.kurulum.geri")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[s.dugme, { minHeight: touch.min }]}
+              style={s.dugme}
               onPress={son ? onKapat : () => setI(sinir + 1)}
               accessibilityRole="button"
               testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
@@ -136,6 +136,7 @@ const s = StyleSheet.create({
   uyari: { color: colors.warning },
   alt: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
   dugme: {
+    minHeight: touch.min,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.md,

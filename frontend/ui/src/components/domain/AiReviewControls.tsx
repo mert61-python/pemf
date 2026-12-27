@@ -16,7 +16,7 @@ import i18n from "i18next";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { CheckCircle2, PencilLine, XCircle } from "lucide-react-native";
 
-import { colors, radius, rf, rs, spacing, typography } from "@/theme/tokens";
+import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 export type ReviewStatus = "" | "approved" | "rejected" | "corrected";
@@ -132,7 +132,7 @@ export function AiReviewControls({
           />
           {hata ? <Text style={s.hata} accessibilityRole="alert">{hata}</Text> : null}
           <View style={s.row}>
-            <TouchableOpacity style={[s.btn, s.ghost]} onPress={() => { setHata(""); setMode(null); }}>
+            <TouchableOpacity style={[s.btn, s.ghost]} onPress={() => { setHata(""); setMode(null); }} accessibilityRole="button">
               <Text style={s.ghostText}>{t("ortak.vazgec")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -193,7 +193,7 @@ const s = StyleSheet.create({
   existingNote: { color: colors.text, fontSize: rf(12) },
   existingMeta: { color: colors.textSubtle, fontSize: typography.small },
   row: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  btn: { flexDirection: "row", alignItems: "center", gap: rs(5), paddingVertical: rs(7), paddingHorizontal: spacing.sm, borderRadius: radius.md },
+  btn: { flexDirection: "row", alignItems: "center", gap: rs(5), minHeight: touch.min, paddingVertical: rs(7), paddingHorizontal: spacing.sm, borderRadius: radius.md },
   ghost: { borderWidth: 1, borderColor: colors.border },
   ghostText: { color: colors.textMuted, fontSize: rf(12), fontWeight: "700" },
   danger: { backgroundColor: colors.danger },
