@@ -414,19 +414,26 @@ def test_yedeklenemezse_HICBIR_SEY_degismez(tmp_path, monkeypatch):
 
 
 # ── 1.9.53 geri uyumu ────────────────────────────────────────────────────────────────────────────────────────────────
-def _yayin_modulu(yol: str, ad: str, paket: str):
+def _yayin_modulu(eski_yol: str, yol: str, ad: str, paket: str):
+    """`eski_yol` = dosyanın 1.9.53 commit'indeki yeri. Atlama YALNIZ commit yoksa: yol yanlışsa test düşer (C9'da toplu değişim eski yolu da
+    çevirmiş, test "sığ klon" deyip sessizce atlanmıştı)."""
+
+    def git(*a, **k):
+        return subprocess.run(["git", "-C", str(KOK), *a], capture_output=True, timeout=60, **k)
+
     try:
-        kaynak = subprocess.run(
-            ["git", "-C", str(KOK), "show", f"{YAYIN_1953}:{yol}"], capture_output=True, check=True, timeout=60
-        ).stdout.decode("utf-8")
-    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        var = git("cat-file", "-e", f"{YAYIN_1953}^{{commit}}").returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        var = False
+    if not var:
         pytest.skip(f"{YAYIN_1953} (1.9.53) geçmişi bu klonda yok (sığ klon)")
+    kaynak = git("show", f"{YAYIN_1953}:{eski_yol}", check=True).stdout.decode("utf-8")
     m = types.ModuleType(ad)
     m.__package__ = paket
     m.__file__ = str(KOK / yol)
     sys.modules[ad] = m
     try:
-        exec(compile(kaynak, f"{YAYIN_1953}:{yol}", "exec"), m.__dict__)
+        exec(compile(kaynak, f"{YAYIN_1953}:{eski_yol}", "exec"), m.__dict__)
     finally:
         sys.modules.pop(ad, None)
     return m
@@ -440,9 +447,13 @@ def test_KRITIK_GERI_UYUM_ice_aktarilan_dosyalari_YAYINDAKI_1953_okuyucusu_okur(
     hedef = tmp_path / "hedef"
     _k, dosyalar, _o = pk.incele(hedef, ham, KART_A)
     pk.yaz(hedef, dosyalar, {"surum": 1, "kart": KART_A, "onaylar": []})
-    alan53 = _yayin_modulu("backend/ai/src/pemf_ai/odak/alan.py", "pemf_ai.odak._alan_1953", "pemf_ai.odak")
+    ai = "backend/ai/src/pemf_ai"
+    alan53 = _yayin_modulu("ai_hub/odak/alan.py", f"{ai}/odak/alan.py", "pemf_ai.odak._alan_1953", "pemf_ai.odak")
     sd53 = _yayin_modulu(
-        "backend/ai/src/pemf_ai/cv_ortak/sabit_duzlem.py", "pemf_ai.cv_ortak._sabit_duzlem_1953", "pemf_ai.cv_ortak"
+        "ai_hub/cv_ortak/sabit_duzlem.py",
+        f"{ai}/cv_ortak/sabit_duzlem.py",
+        "pemf_ai.cv_ortak._sabit_duzlem_1953",
+        "pemf_ai.cv_ortak",
     )
     assert alan53.kalibrasyon_oku(hedef)["esleme_dogrulandi"] is True
     kal, hata = sd53.yukle(hedef)

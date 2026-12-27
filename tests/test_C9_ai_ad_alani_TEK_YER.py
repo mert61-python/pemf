@@ -93,9 +93,8 @@ def test_KRITIK_agac_TEK_yerde_ve_eski_paket_adiyla_import_YOK():
 # ── model VERİ adı değişmedi ─────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_model_VERI_adlari_ai_hub_KALIR():
     """Ad değişseydi başlatıcı var olan ağırlıkları tanımaz, ~2,5 GB yeniden iner; CI model paketi de geçersiz kalırdı."""
+    import make_model_zip as mmz  # TEK ad kuralı (test_make_model_zip_atomik): `tools.build.` önekiyle alınsa süreçte ikinci kopyası doğar
     from pemf_backend.common import paket_yollari as py
-
-    from tools.build import make_model_zip as mmz
 
     assert py.MODEL_AD_ALANI == "ai_hub" == ps.MODEL_DUZENI_ONEKI and py.KORUMALI_PAKET == "pemf_ai"
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["dosyalar"]

@@ -13,7 +13,7 @@ arkasında kesişen ışın" aparatı pikseli bulamadı, marker→kabin rotasyon
 
 from __future__ import annotations
 
-#: 2026-09-08 sahip ölçüsü (kabin #6, `git show 2d28ad05:backend/ai/src/pemf_ai/inference_cat_organ/cabin_config_example.yaml`).
+#: 2026-09-08 sahip ölçüsü (kabin #6, `git show 2d28ad05:ai_hub/inference_cat_organ/cabin_config_example.yaml`).
 SABIT = {
     "cabin_extent_cm": [65.0, 50.0, 50.0],
     "qr_to_origin_cm": [21.5, -14.0, -25.0],
