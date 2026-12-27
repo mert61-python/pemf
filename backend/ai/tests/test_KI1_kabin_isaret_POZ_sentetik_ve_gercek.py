@@ -4,7 +4,7 @@
 
 SENTETİK (`sabit_duzlem_sahne.ciz_isaretli`, bilinen K + bilinen duruş): gürültüsüz ≤ 1 mm / 0,1° · 0,5 px gözlem gürültüsünde düzlemde
 ≤ 3 mm · işaretlerin yarısından fazlası kapalıyken ≤ 5 mm · tek halka yarım kapalı · hiç işaret yok → poz YOK (neden kodu).
-GERÇEK (KO2 tezgâhı 03-12, `backend/server/tests/veri/kabin_isaret/` — 1280 × 720 düzeltilmiş kare, kişisel içerik yok): işaret pozuyla plakanın
+GERÇEK (KO2 tezgâhı 03-12, `backend/ai/tests/veri/kabin_isaret/` — 1280 × 720 düzeltilmiş kare, kişisel içerik yok): işaret pozuyla plakanın
 OTOMATİK bulunan köşeleri → plaka düzlemi → sahibin CETVEL ölçüsü: köşe başına ≤ 10 mm, ortanca ≤ 6 mm · lens ↔ KI0 ölçüsü ≤ 2 cm ·
 sabit kamerada düzlem eşlemesi kareler arası ≤ 2 mm. Elle sürüklenen köşeler AYRI (yalnız ≤ 12 mm sınırı — sürükleme 4–16 px idi).
 Tanım şeması, kalite eşikleri ve kimlik eşlemesi ayrıca."""

@@ -114,14 +114,18 @@ _R243_BASLATICI = {
     "launcher/.cargo/audit.toml",  # R3 (Y740): cargo-audit yapılandırması — tao RUSTSEC-2026-0717 (yalnız Linux / BSD); derlemeye ve ikiliye girmez
 }
 
-#: C5 / C8 (istem 91 · Y758 / Y770): araç ve sunucu klasörleri taşındı; bu dört dosyada YALNIZ yorumdaki yol değişti (auth + net: C8). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
+#: C5 / C8 / C10 (istem 91 · Y758 / Y770): araç, sunucu ve test klasörleri taşındı; bu beş dosyada YALNIZ yorumdaki yol değişti (auth + net: C8, extract: C10). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
 #: tabanıyla birebir olmalı (`test_KRITIK_C5_yalniz_YORUM…`).
 _C5_YALNIZ_YORUM = {
     "launcher/core/src/dil.rs",
     "launcher/core/src/firewall.rs",
     "launcher/core/src/auth.rs",
     "launcher/core/src/net.rs",
+    "launcher/core/src/extract.rs",
 }
+
+#: Ürün kodu DEĞİL: Rust testleri + başlatıcının pytest kökü (C10: `launcher/tests`).
+_TEST_KOKLERI = ("launcher/core/tests/", "launcher/tests/")
 
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
@@ -144,7 +148,7 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
     izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI | _C5_YALNIZ_YORUM
-    disarida = [s for s in degisen if not s.startswith("launcher/core/tests/") and s not in izinli]
+    disarida = [s for s in degisen if not s.startswith(_TEST_KOKLERI) and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
 
@@ -187,7 +191,7 @@ def test_KRITIK_INC_C25_2_4_3_baslatici_degisiklikleri_KENDI_tabanindan_DAR_list
     assert r.returncode == 0, (
         f"2.4.2 yayın commit'i ({_R243_TABAN[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     )
-    degisen = [s for s in r.stdout.splitlines() if s and not s.startswith("launcher/core/tests/")]
+    degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]
     disarida = [s for s in degisen if s not in _R243_KENDI_TABANINDAN and s not in _C5_YALNIZ_YORUM]
     assert not disarida, (
         f"INC-C-25: 2.4.3'te başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"

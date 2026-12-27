@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import capraz, kok, suit_yolu_mu
 
 KOK = kok()
 
@@ -607,7 +607,10 @@ def test_kapsam_metin_tarayan_listesi_bilinen_kapilari_bulur():
     ortak_on = "tools/testkit/src/pemf_testkit/ortak/"
     andigi, _ = liste[ortak_on + "nsis_estop_IMZASI_YLI_A3_3.py"]
     assert "launcher/app/windows/hooks.nsi" in andigi, andigi
-    assert not [t for t in liste if t.startswith("tools/") and not t.startswith(ortak_on)], "aparatlar kapı değildir"
+    kapi = [t for t in liste if suit_yolu_mu(t) and t.rsplit("/", 1)[-1].startswith("test_")]
+    assert sorted(set(liste) - set(kapi)) == sorted(t for t in liste if t.startswith(ortak_on)), (
+        "aparatlar kapı değildir"
+    )
 
 
 def test_kapsam_metin_tarayan_listesi_YAZILIR_ve_baslik_yolu_DEPODA_VAR(tmp_path, monkeypatch):

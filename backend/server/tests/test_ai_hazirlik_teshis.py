@@ -19,7 +19,6 @@ der. Kilitlenen davranışlar bu sınıfı görünür kılar:
 """
 
 import logging
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -96,7 +95,7 @@ def test_KRITIK_scratch_kurulum_eksigi_503_ama_LOGLANIR(client, monkeypatch, cap
     assert "sahte_bagimlilik" in kayit, f"kök neden loglanmadı: {kayit[:300]}"
 
 
-_KESIT = Path(__file__).resolve().parent / "xai_veri" / "yara_0H_kesit_640x600.png"
+_KESIT = kok() / "backend" / "ai" / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png"
 
 
 def _kucuk_png() -> bytes:

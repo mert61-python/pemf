@@ -937,7 +937,7 @@ export function AiProPanel({
           organ_id: organId,
           duration_minutes: parseInt(duration) || 20,
           // ⚠️ REF (state DEĞİL): bu efektin bağımlılık dizisi kaynak-regex kapısıdır
-          // (backend/server/tests/test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
+          // (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
           model: hedefModeliRef.current,
           // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
           client_mode: kullaniciKipiRef.current,
@@ -998,7 +998,7 @@ export function AiProPanel({
           organ_id: organId,
           duration_minutes: parseInt(duration) || 20,
           // ⚠️ REF (state DEĞİL): bu efektin bağımlılık dizisi kaynak-regex kapısıdır
-          // (backend/server/tests/test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
+          // (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
           model: hedefModeliRef.current,
           // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
           client_mode: kullaniciKipiRef.current,
