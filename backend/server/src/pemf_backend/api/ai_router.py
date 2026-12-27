@@ -1263,6 +1263,9 @@ def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
 #: satırı `=0` (servis kurulumu) + launcher geçişi (`install.rs::ENV_KEDI_AIPRO_SURUS`, varsayılan "0", ortam korunur) — bayrak
 #: yine KAPALI; yokluğu da KAPALI (fail-closed yön). Kapı: backend/server/tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py
 KEDI_AIPRO_SURUS_BAYRAGI = "PEMF_KEDI_AIPRO_SURUS"
+#: Bayrak hiç verilmemişken (yok / boş) geçerli varsayılan. Y764 (sahip 26-12): 2.4.4'te AÇIK olacak; arayüzün "kapalı" metinleri ve
+#: taşıyıcılar (`device.env`, başlatıcı) hazır olunca AYNI commit kümesinde True yapılır. Kapı: test_cat_ai_pro_drive_default.py
+KEDI_AIPRO_SURUS_VARSAYILAN_ACIK = False
 
 
 def kedi_aipro_surus_kapali_mesaji() -> str:
@@ -1270,8 +1273,9 @@ def kedi_aipro_surus_kapali_mesaji() -> str:
 
 
 def _kedi_aipro_surus_acik() -> bool:
-    """Kedi AI Pro kapalı döngü sürüşüne izin var mı (Y142; env bayrağı, varsayılan HAYIR)."""
-    return str(os.environ.get(KEDI_AIPRO_SURUS_BAYRAGI, "")).strip().lower() in ("1", "true", "yes", "on")
+    """Kedi AI Pro kapalı döngü sürüşüne izin var mı: bayrak verilmemişse varsayılan; yazım hatası KAPATIR (Y142 · Y764)."""
+    deger = str(os.environ.get(KEDI_AIPRO_SURUS_BAYRAGI, "")).strip().lower()
+    return deger in ("1", "true", "yes", "on") if deger else KEDI_AIPRO_SURUS_VARSAYILAN_ACIK
 
 
 def _kedi_modeli_mi(saglayici_ya_da_ad) -> bool:
