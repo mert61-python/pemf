@@ -14301,7 +14301,14 @@
     },
     {
      "metin": "PEMF Vet: veteriner klinikleri için elektromanyetik alan terapisini ve yapay zekâ destekli teşhisi tek ekrandan yöneten masaüstü yazılımı. İndirin; kurulum ve güncellemeler otomatik.",
-     "gerekce": "statik `<meta name=description>` (SEO / JS'ten önce) — çalışma anında `ortak.sayfa.aciklama` ile dile göre ÜZERİNE YAZILIR (index.ts); TR bayt bayt aynı",
+     "gerekce": "ESKİ statik `<meta name=description>` (TR tabanındaki metin) — TR DEĞİŞTİ, WS1 (Y767 · istem 141): 'teşhis' iddiası yok, kabin söyleniyor; yenisi aşağıda",
+     "turler": [
+      "html-oznitelik"
+     ]
+    },
+    {
+     "metin": "PEMF Vet: hayvanlar için yedi bobinli manyetik alan (PEMF) kabinini çalıştıran bilgisayar programı. Seans, hasta kayıtları, kediler için yapay zekâ ile ön değerlendirme ve telefondan kumanda.",
+     "gerekce": "statik `<meta name=description>` (SEO / JS'ten önce) — çalışma anında `ortak.sayfa.aciklamalar.*` ile sayfaya ve dile göre ÜZERİNE YAZILIR (SayfaMetasi); katalog TR değeriyle bayt bayt aynı",
      "turler": [
       "html-oznitelik"
      ]
@@ -14329,7 +14336,78 @@
    "metin": 23,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Akıllı Teşhis",
+     "sonra": [
+      "ekranlar.ekran.teshis.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'teşhis' iddiası yok; ekranın bugünkü adı ve içeriği"
+    },
+    {
+     "once": "Kameradan anlık ağrı analizi",
+     "sonra": [
+      "ekranlar.ekran.teshis.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'teşhis' iddiası yok; ekranın bugünkü adı ve içeriği"
+    },
+    {
+     "once": "Yapay Zekâ Merkezi",
+     "sonra": [
+      "ekranlar.ekran.modeller.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'teşhis' iddiası yok; ekranın bugünkü adı ve içeriği"
+    },
+    {
+     "once": "AI Pro · Otomatik Seans",
+     "sonra": [
+      "ekranlar.ekran.seans.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): AI Pro karesi yerine süren seans ekranı (LISTE 11 / 13)"
+    },
+    {
+     "once": "Ölçümlere göre kendini ayarlayan seans",
+     "sonra": [
+      "ekranlar.ekran.seans.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): AI Pro karesi yerine süren seans ekranı (LISTE 11 / 13)"
+    },
+    {
+     "once": "Yapay zekâ analiz geçmişi",
+     "sonra": [
+      "ekranlar.ekran.gecmis.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): ekranın bugünkü adı ve içeriği (seans + analiz)"
+    },
+    {
+     "once": "Şifreli, aranabilir analiz arşivi",
+     "sonra": [
+      "ekranlar.ekran.gecmis.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): ekranın bugünkü adı ve içeriği (seans + analiz)"
+    },
+    {
+     "once": "Uygulama",
+     "sonra": [
+      "ekranlar.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): bölüm telefonun ne işe yaradığını anlatır; küçük etiket kaldırıldı"
+    },
+    {
+     "once": "Ekranlarla tanıyın",
+     "sonra": [
+      "ekranlar.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): bölüm telefonun ne işe yaradığını anlatır; küçük etiket kaldırıldı"
+    },
+    {
+     "once": "Profil seçiminden yapay zekâ teşhisine, otomatik seanstan hasta arşivine — telefon uygulamasından ekran görüntüleri.",
+     "sonra": [
+      "ekranlar.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): bölüm telefonun ne işe yaradığını anlatır; küçük etiket kaldırıldı"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/components/DilDugmesi.tsx": {
@@ -14410,6 +14488,13 @@
     },
     {
      "metin": "text-muted",
+     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "nav-secili",
      "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
      "turler": [
       "sablon-parcasi"
@@ -14560,7 +14645,43 @@
    "metin": 10,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Uçtan uca terapi kontrolü",
+     "sonra": [
+      "ozellikler.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): reklam sözü yerine sayfanın içeriği"
+    },
+    {
+     "once": "Cihaz bağlantısından yapay zekâya, hasta yönetiminden güvenliğe — hepsi tek uygulamada.",
+     "sonra": [
+      "ozellikler.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): görüntülerin kaynağı söylenir"
+    },
+    {
+     "once": "Masaüstü uygulaması",
+     "sonra": [
+      "ozellikler.masaustu.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): küçük etiket kaldırıldı"
+    },
+    {
+     "once": "Başlamaya hazır mısınız?",
+     "sonra": [
+      "ozellikler.hazir.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kabini olmayan ziyaretçiye ne yapabileceği"
+    },
+    {
+     "once": "PEMF Vet’i indirin; kurulum ve güncellemeler otomatik.",
+     "sonra": [
+      "ozellikler.hazir.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): gösterim kipi söylenir"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/pages/Home.tsx": {
@@ -14595,11 +14716,123 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "Veteriner klinikleri için · Yayında",
+     "sonra": [
+      "ana.giris"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): ilk ekranın düzeni değişti"
+    },
+    {
+     "once": "Veteriner kliniğiniz için elektromanyetik alan terapisini tek ekrandan yönetin.",
+     "sonra": [
+      "ana.giris"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): program ve kabin sade dille"
+    },
+    {
+     "once": "— uygulama, cihaz yazılımı ve yapay zekâ modelleri sizin için kurulur, güncellemeler kendiliğinden gelir.",
+     "sonra": [
+      "ana.kurulum.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kurulum ayrı bölümde"
+    },
+    {
+     "once": "macOS · Linux yakında",
+     "sonra": [
+      "indirme.yakinda"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): platformlar 'bilin' levhasında"
+    },
+    {
+     "once": "Sürüm",
+     "sonra": [
+      "ana.platformlar"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): sürüm / boyut indirme sayfasında"
+    },
+    {
+     "once": "MB kurulum",
+     "sonra": [
+      "ana.platformlar"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): sürüm / boyut indirme sayfasında"
+    },
+    {
+     "once": "Nasıl çalışır",
+     "sonra": [
+      "ana.kurulum.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kurulum bölümü"
+    },
+    {
+     "once": "Tek indirme, gerisi otomatik",
+     "sonra": [
+      "ana.kurulum.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kurulum bölümü"
+    },
+    {
      "once": "Küçük bir kurulum dosyası indirirsiniz; uygulamayı, modelleri ve güncellemeleri o getirir.",
      "sonra": [
-      "ana.nasil.aciklama"
+      "ana.kurulum.baslik"
      ],
-     "gerekce": "TR DEĞİŞTİ — R4a23-MET-4 (Y745): kurulum dosyası 287 MB; 'küçük' / 'yaklaşık 3 MB' yanlıştı, kaldırıldı (R243 R3)"
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kurulum bölümü (önceki değişiklik: R4a23-MET-4 · Y745, 'küçük' yanlıştı)"
+    },
+    {
+     "once": "Klinik için tasarlandı",
+     "sonra": [
+      "ana.seans.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): bölüm seans ekranını gösterir"
+    },
+    {
+     "once": "Cihaz bağlantısından yapay zekâ teşhisine kadar her şey tek uygulamada.",
+     "sonra": [
+      "ana.seans.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'teşhis' iddiası yok"
+    },
+    {
+     "once": "Tümünü gör",
+     "sonra": [
+      "ana.seans.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): bağlantı üst menüde"
+    },
+    {
+     "once": "Herkes kendi ihtiyacını kurar",
+     "sonra": [
+      "ana.soru.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kabini olan / olmayan ayrımı"
+    },
+    {
+     "once": "Evcil Hayvan Sahibi, Veteriner ve Araştırma — kurulumda seçtiğiniz profile göre yalnız işinize yarayan yapay zekâ modelleri iner. Evcil hayvan sahibi, ağır araştırma modellerini indirmez.",
+     "sonra": [
+      "ana.kisi.sahip.metin"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): profil boyutları indirme sayfasında"
+    },
+    {
+     "once": "İhtiyacınıza göre plan",
+     "sonra": [
+      "ana.bilin.ucret"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): fiyat tek satır; ayrıntı Fiyatlandırma'da"
+    },
+    {
+     "once": "Planınız, ayda kaç yapay zekâ analizi yapabileceğinizi belirler. Her analiz 1 jeton harcar.",
+     "sonra": [
+      "ana.bilin.ucretTest"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): ayrıntı Fiyatlandırma'da"
+    },
+    {
+     "once": "Planları karşılaştır",
+     "sonra": [
+      "ana.bilin.ucret"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): ayrıntı Fiyatlandırma'da"
     }
    ],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
@@ -14623,7 +14856,15 @@
    "metin": 7,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Kurulum, kullanım ve abonelik hakkında en çok merak edilenler.",
+     "sonra": [
+      "destek.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): SSS kümelerinin adları"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/components/AccountButton.tsx": {
@@ -14696,7 +14937,22 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "· Yakında",
+     "sonra": [
+      "indirme.yakindaListe"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): hazır olmayan platformlar tek satırda"
+    },
+    {
+     "once": "Giriş yap ve indir",
+     "sonra": [
+      "indirme.girisYapipIndir"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): düğmede görünen yazı = okunan ad (WCAG 2.5.3)"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/components/DownloadGate.tsx": {
@@ -14707,7 +14963,15 @@
    "metin": 1,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "İndirmek için ücretsiz hesap oluşturun veya giriş yapın — aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız. Kart bilgisi istenmez.",
+     "sonra": [
+      "indirme.kapiNotu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): hekim hesabının istediği bilgiler baştan söylenir (LISTE 5)"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/components/DownloadStats.tsx": {
@@ -14970,7 +15234,57 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Giriş yap ve indir",
+     "sonra": [
+      "indirme.girisYapipIndir"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): düğmede görünen yazı = okunan ad (WCAG 2.5.3)"
+    },
+    {
+     "once": "İndir · v",
+     "sonra": [
+      "indirme.surumTarih"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): sürüm + tarih levhada"
+    },
+    {
+     "once": "İndirdiğiniz başlatıcıyı kurun; asıl uygulamayı o indirip kurar ve “Başlat” ile açılır.",
+     "sonra": [
+      "indirme.baslaticiAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): üç adım sade dille"
+    },
+    {
+     "once": "Kurulumdan sonra",
+     "sonra": [
+      "ana.kurulum.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): küçük etiket kaldırıldı"
+    },
+    {
+     "once": "• 8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)",
+     "sonra": [
+      "indirme.gereksinim.ram"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): madde imi görünümden geliyor"
+    },
+    {
+     "once": "• 4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir",
+     "sonra": [
+      "indirme.gereksinim.disk"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): madde imi görünümden geliyor"
+    },
+    {
+     "once": "• İlk kurulum için internet bağlantısı",
+     "sonra": [
+      "indirme.gereksinim.internet"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): madde imi görünümden geliyor"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/pages/ResetPassword.tsx": {
@@ -15112,6 +15426,55 @@
       "icerik.surum.n2"
      ],
      "gerekce": "YAYIN 2026-11-03 (Y248): sitenin 'Son güncelleme' notları launcher 1.9.52 CHANGELOG bölümüne çekildi (D6.65); göç öncesi 1.9.51 notunun yerini aynı konumdaki anahtar aldı — bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Veteriner PEMF Terapisinde Yeni Kontrol Standardı",
+     "sonra": [
+      "ana.slogan"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): başlık sahip seçimi"
+    },
+    {
+     "once": "Hekiminizin belirlediği protokolü evde uygulayın; kamera destekli ön-değerlendirme.",
+     "sonra": [
+      "icerik.profil.ev.tagline"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kabini olmayan evcil hayvan sahibinin yapabildiği iş"
+    },
+    {
+     "once": "Yapay zekâ teşhis — jeton hakkınız kadar",
+     "sonra": [
+      "icerik.plan.baslangic.o2"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'teşhis' iddiası yok"
+    },
+    {
+     "once": "Cihazı aynı Wi-Fi ağında otomatik bulur; frekans ve şiddet değişiklikleri anında uygulanır, sensör verisi canlı akar.",
+     "sonra": [
+      "icerik.ozellik.f1.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): kabin USB ile bağlanır; doğru bilgi"
+    },
+    {
+     "once": "Her hasta için özelleştirilmiş protokoller oluşturun; seans geçmişini şifreli olarak detaylı grafiklerle takip edin.",
+     "sonra": [
+      "icerik.ozellik.f2.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): programın gerçekte yaptığı"
+    },
+    {
+     "once": "Kamerayla desteklenen teşhis: yüz ifadesinden ağrı skoru, organların üç boyutlu konumu ve AI Pro — sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan otomatik mod.",
+     "sonra": [
+      "icerik.ozellik.f4.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'teşhis' iddiası yok"
+    },
+    {
+     "once": "Jetonunuz bittiğinde yeni yapay zekâ analizi başlatamazsınız; tedavi tarafı etkilenmez (seans, acil durdurma ve sensör izleme çalışmaya devam eder). Ek paket alarak hemen devam edebilirsiniz. Planınızın aylık hakkı her dönem yenilenir ve bir sonraki aya devretmez; buna karşılık satın aldığınız jetonların süresi yoktur — kullanana kadar hesabınızda durur. Yapay zekâ analizi internet ister: jeton analiz anında hesabınızdan çevrimiçi düşülür; internet yokken yeni analiz başlatılmaz (süren seans etkilenmez).",
+     "sonra": [
+      "icerik.sss.jetonBitince.a"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'tedavi' yerine 'seans'; test dönemi notu ayrı anahtarda (kendiliğinden kalkar)"
     }
    ],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
@@ -15727,7 +16090,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Eklentiler",
+     "sonra": [
+      "fiyat.ekOzellikler"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): küçük etiket kaldırıldı; başlık aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/pages/Legal.tsx": {
@@ -15752,6 +16123,20 @@
       "yasal.kvkk.41"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-64 (sahip onayı Y700): site KVKK metninde yalnız menü yolu ('Ayarlar → Yedek ve veri saklama → Veri Saklama Süresi')"
+    },
+    {
+     "once": "Analitik çerezler:",
+     "sonra": [
+      "yasal.cerez.06"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): analitik çerez KULLANILMIYOR → yalnız bu cümle çıktı (Y767 madde 5, sahip)"
+    },
+    {
+     "once": "Ziyaretçi etkileşimini anonim/istatistiksel olarak ölçerek sitenin performansını ve içeriğini iyileştirmemize yardımcı olur. (Kullanıldığında.)",
+     "sonra": [
+      "yasal.cerez.06"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): analitik çerez KULLANILMIYOR → yalnız bu cümle çıktı (Y767 madde 5, sahip)"
     }
    ],
    "not": ""
@@ -16972,6 +17357,83 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/web/src/components/KabinCizimi.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "rotate({{aci}} {{x}} {{y}})",
+     "gerekce": "SVG çizim verisi — metin değil",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "translate(290 338) scale(1.12)",
+     "gerekce": "SVG çizim verisi — metin değil",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "M152 200C154 186 150 166 150 150C152 132 160 122 160 108C168 106 178 100 183 92C187 86 185 80 180 74C178 62 172 54 166 50L166 26L150 42C146 41 142 41 138 42L124 28L122 56C120 68 116 78 106 86C84 102 66 126 60 156C58 166 57 176 58 184C46 186 34 184 24 176C18 171 10 174 10 181C14 194 34 201 58 200Z",
+     "gerekce": "SVG çizim verisi — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "WS1'de katalogla doğdu (sabit metin yok)"
+  },
+  "frontend/web/src/components/SayfaParcalari.tsx": {
+   "yuzey": "site",
+   "grup": "site-12a-sayfa",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "WS1'de katalogla doğdu (sabit metin yok)"
+  },
+  "frontend/web/src/lib/sayfaHtml.ts": {
+   "yuzey": "site",
+   "grup": "site-12d-ticari",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "[sayfaHtml] katalogda olmayan anahtar: \"{{anahtar}}\"",
+     "gerekce": "derleme betiği hatası (vite closeBundle) — yalnız geliştirici görür, sitede çalışmaz",
+     "turler": [
+      "hata"
+     ]
+    },
+    {
+     "metin": "[sayfaHtml] index.html'de beklenen etiket yok: {{desen}}",
+     "gerekce": "derleme betiği hatası (vite closeBundle) — yalnız geliştirici görür, sitede çalışmaz",
+     "turler": [
+      "hata"
+     ]
+    },
+    {
+     "metin": "(<meta\\s+(?:name|property)=\"{{ad}}\"\\s+content=\")[^\"]*(\")",
+     "gerekce": "düzenli ifade — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "derleme anı: sayfa başına başlık / açıklama (WS1)"
   }
  }
 }

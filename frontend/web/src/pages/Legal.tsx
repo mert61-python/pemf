@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { useLocation, Link } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { COMPANY, LEGAL_DOCS } from '../config'
 import type { LegalSlug } from '../config'
@@ -39,18 +39,21 @@ type YP = { values: ReturnType<typeof degerler>; components: typeof BILESENLER }
 const ypKur = (): YP => ({ values: degerler(), components: BILESENLER })
 
 /* ---- Küçük, yeniden kullanılabilir metin bileşenleri ---- */
-function H2({ children }: { children: ReactNode }) {
-  return <h2 className="mt-8 mb-3 text-xl font-bold text-fg">{children}</h2>
+type Baslik = ReactElement<{ i18nKey: string }>
+/** Bölüm başlığının sayfa içi adresi: katalog anahtarının sonu (`yasal.kvkk.02` → `kvkk-02`) — iki dilde AYNI, bağlantı dil değişince kopmaz. */
+const bolumKimligi = (b: Baslik) => b.props.i18nKey.replace(/^yasal\./, '').replace('.', '-')
+function H2({ children }: { children: Baslik }) {
+  return <h2 id={bolumKimligi(children)} className="mt-11 mb-4 text-3xl">{children}</h2>
 }
 function H3({ children }: { children: ReactNode }) {
-  return <h3 className="mt-5 mb-2 text-base font-semibold text-fg">{children}</h3>
+  return <h3 className="mt-7 mb-2 text-xl">{children}</h3>
 }
 function P({ children }: { children: ReactNode }) {
-  return <p className="mb-3 text-sm leading-relaxed text-muted">{children}</p>
+  return <p className="mb-4">{children}</p>
 }
 function UL({ children }: { children: ReactNode }) {
   return (
-    <ul className="mb-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">{children}</ul>
+    <ul className="mb-4 list-disc space-y-2 pl-5">{children}</ul>
   )
 }
 
@@ -467,9 +470,6 @@ const DOCS: Record<LegalSlug, (yp: YP) => ReactNode> = {
         <li>
           <Trans i18nKey="yasal.cerez.06" {...yp} />
         </li>
-        <li>
-          <Trans i18nKey="yasal.cerez.07" {...yp} />
-        </li>
       </UL>
 
       <H2><Trans i18nKey="yasal.cerez.08" {...yp} /></H2>
@@ -563,14 +563,13 @@ export function LegalPage() {
   // Bilinmeyen slug → "belge bulunamadı" + geçerli belgelere bağlantılar.
   if (!doc) {
     return (
-      <section className="mx-auto max-w-3xl px-5 py-20 sm:px-6">
-        <span className="chip">{t('ortak.altBilgi.yasal')}</span>
-        <h1 className="mt-5 text-3xl font-extrabold sm:text-4xl">{t('yasal.kabuk.bulunamadi')}</h1>
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+        <h1>{t('yasal.kabuk.bulunamadi')}</h1>
         <p className="mt-4 text-muted">{t('yasal.kabuk.bulunamadiAciklama')}</p>
         <ul className="mt-6 space-y-2">
           {LEGAL_DOCS.map((d) => (
             <li key={d.slug}>
-              <Link to={`/${d.slug}`} className="text-primary hover:underline">
+              <Link to={`/${d.slug}`} className="tap underline underline-offset-4">
                 {d.title}
               </Link>
             </li>
@@ -583,13 +582,18 @@ export function LegalPage() {
     )
   }
 
+  const icerik = DOCS[doc.slug](ypKur()) as ReactElement<{ children: ReactNode }>
+  const basliklar = Children.toArray(icerik.props.children)
+    .filter((c): c is ReactElement<{ children: Baslik }> => isValidElement(c) && c.type === H2)
+    .map((c) => c.props.children)
+
   return (
-    <article className="mx-auto max-w-3xl px-5 py-14 sm:px-6 sm:py-16">
-      <Link to="/" className="text-sm text-muted hover:text-fg">
+    <article className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
+      <Link to="/" className="tap text-muted hover:text-fg">
         {t('yasal.kabuk.anaSayfa')}
       </Link>
 
-      <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{doc.title}</h1>
+      <h1 className="mt-3">{doc.title}</h1>
 
       {/* İÇ NOT KALDIRILDI (metin denetimi, 2026-08-20): burada "bu metin bir şablondur; yayına
           almadan önce hukuk danışmanınca gözden geçirilmelidir" uyarısı MÜŞTERİYE gösteriliyordu.
@@ -597,20 +601,33 @@ export function LegalPage() {
           hazırlık notu yayına değil, geliştirme akışına aittir. Kilit: src/__tests__/metin-guveni.test.ts */}
 
       {i18n.language === 'en' && (
-        <p className="mt-4 rounded-md border border-border/60 px-3 py-2 text-xs text-muted">{t('yasal.kabuk.baglayici')}</p>
+        <p className="mt-5 max-w-2xl rounded-md border border-border px-4 py-3 text-base text-muted">{t('yasal.kabuk.baglayici')}</p>
       )}
 
-      <p className="mt-5 text-xs text-muted">{t('yasal.kabuk.sonGuncelleme', { tarih: COMPANY.updated })}</p>
+      <p className="mt-5 text-base text-muted">{t('yasal.kabuk.sonGuncelleme', { tarih: COMPANY.updated })}</p>
 
-      <div className="mt-6">{DOCS[doc.slug](ypKur())}</div>
+      <div className="mt-8 grid gap-x-16 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        {/* İçindekiler belgenin KENDİ H2 başlıklarından üretilir (ayrı liste yok → metinle ayrışamaz). */}
+        <nav aria-label={t('yasal.kabuk.icindekiler')} className="self-start border-y border-border py-3 lg:sticky lg:top-24 lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto">
+          <h2 className="text-xl">{t('yasal.kabuk.icindekiler')}</h2>
+          <ul className="mt-1">
+            {basliklar.map((b) => (
+              <li key={b.props.i18nKey}>
+                <a href={`#${bolumKimligi(b)}`} className="tap py-1 text-base leading-snug text-muted hover:text-fg">{b}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="yasal-metin min-w-0">{icerik}</div>
+      </div>
 
       {/* İlgili belgeler */}
-      <nav className="mt-12 border-t border-border/60 pt-6">
-        <h2 className="mb-3 text-sm font-semibold text-fg">{t('yasal.kabuk.ilgili')}</h2>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+      <nav aria-label={t('yasal.kabuk.ilgili')} className="mt-14 border-t border-border pt-6">
+        <h2 className="mb-3 text-xl">{t('yasal.kabuk.ilgili')}</h2>
+        <ul className="flex flex-wrap gap-x-8 text-muted">
           {LEGAL_DOCS.filter((d) => d.slug !== doc.slug).map((d) => (
             <li key={d.slug}>
-              <Link to={`/${d.slug}`} className="hover:text-fg">
+              <Link to={`/${d.slug}`} className="tap hover:text-fg">
                 {d.title}
               </Link>
             </li>

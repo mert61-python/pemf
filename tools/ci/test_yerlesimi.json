@@ -1547,6 +1547,7 @@
   "test_sir_dosyasi_ERISIM_reddi_BOZUK_sayilmaz_D280.py": "server",
   "test_sir_koruma_bootstrapte_kurulur.py": "build",
   "test_site_baslatici_maketi_profil_adlari_SON.py": "web",
+  "test_site_gorunum_WS1.py": "web",
   "test_site_guvenlik_iddiasi_URUNLE_ayni_D6_32.py": "server",
   "test_site_indirme_varligi_URETILDI.py": "web",
   "test_site_paket_boyutlari.py": "web",

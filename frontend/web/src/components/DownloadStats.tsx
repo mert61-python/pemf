@@ -16,7 +16,7 @@ import { sayi } from '../lib/para'
  * ⚠️ İKİ SAYI FARKLI ŞEYİ ÖLÇER, TOPLANMAZ: bir klinikte iki makine varsa "kurulu cihaz" 2,
  * aynı kişi iki makinede çalışıyorsa "kullanıcı" 1'dir. Bu yüzden tek bir "toplam" verilmez.
  *
- * Veri çekilemezse (RPC deploy edilmemiş / ağ) bölüm HİÇ gösterilmez — eski ya da uydurma bir
+ * Veri çekilemezse (RPC deploy edilmemiş / ağ) SAYI HİÇ gösterilmez (yeri boş kalır) — eski ya da uydurma bir
  * sayı göstermek, hiç göstermemekten daha kötüdür.
  */
 export function DownloadStats() {
@@ -31,36 +31,35 @@ export function DownloadStats() {
     return () => ac.abort()
   }, [])
 
-  if (!s || s.accounts <= 0) return null
-
+  /* SAYI GEÇ GELİR (WS1 / Y767 madde 4): kap HER ZAMAN çizilir ve yüksekliği sabittir → sayı gelince altındaki bölüm yer
+     DEĞİŞTİRMEZ (ölçülen kayma 0,163 idi). Sayı hiç gelmezse kap BOŞ kalır: metin yok, kenarlık yok — uydurma ya da eski sayı da yok. */
   return (
-    <section className="mx-auto mt-10 max-w-3xl rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-      <h2 className="text-lg font-semibold text-white">{t('indirme.istatistik.kayitliKullanici')}</h2>
-      <p className="mt-1 text-4xl font-bold text-teal-300">{sayi(s.accounts)}</p>
-      {/* ⚠️ "Kurulu cihaz TOPLAMI" BİLEREK GÖSTERİLMİYOR (2026-08-13, ölçümle):
-          `get_unique_device_id()` kimliği veri kökündeki `device_id.txt`te saklar; kök silinince
-          (kaldırma / yeniden kurulum) `uuid.getnode()` bu makinelerde kararsız olduğu için YENİ
-          kimlik üretilir ve ESKİ satır tabloda kalır. Ölçüldü: toplam 20 / aktif 14 — aradaki 6
-          satır tek bir makinenin yeniden kurulumlarıydı. Yani toplam, "kaç klinik" sorusuna
-          ŞİŞMİŞ cevap verir. Son 30 günde heartbeat gönderen cihaz sayısı ise bayat satırları
-          kendiliğinden eler ve gerçekten kullanımda olanı gösterir. */}
-      {s.devicesActive > 0 && (
-        <div className="mt-4 flex flex-wrap justify-center gap-6 text-sm text-white/70">
-          <Stat label={t('indirme.istatistik.aktifCihaz')} value={s.devicesActive} />
-        </div>
+    <div data-testid="kullanim-sayaci" className="mt-10 min-h-40 sm:min-h-28">
+      {s && s.accounts > 0 && (
+        <>
+          <dl className="flex flex-wrap items-baseline gap-x-10 gap-y-2">
+            <Stat label={t('indirme.istatistik.kayitliKullanici')} value={s.accounts} />
+            {/* ⚠️ "Kurulu cihaz TOPLAMI" BİLEREK GÖSTERİLMİYOR (2026-08-13, ölçümle):
+                `get_unique_device_id()` kimliği veri kökündeki `device_id.txt`te saklar; kök silinince
+                (kaldırma / yeniden kurulum) `uuid.getnode()` bu makinelerde kararsız olduğu için YENİ
+                kimlik üretilir ve ESKİ satır tabloda kalır. Ölçüldü: toplam 20 / aktif 14 — aradaki 6
+                satır tek bir makinenin yeniden kurulumlarıydı. Yani toplam, "kaç klinik" sorusuna
+                ŞİŞMİŞ cevap verir. Son 30 günde heartbeat gönderen cihaz sayısı ise bayat satırları
+                kendiliğinden eler ve gerçekten kullanımda olanı gösterir. */}
+            {s.devicesActive > 0 && <Stat label={t('indirme.istatistik.aktifCihaz')} value={s.devicesActive} />}
+          </dl>
+          <p className="mt-2 max-w-xl text-sm text-muted">{t('indirme.istatistik.aciklama')}</p>
+        </>
       )}
-      <p className="mt-4 text-xs text-white/40">
-        {t('indirme.istatistik.aciklama')}
-      </p>
-    </section>
+    </div>
   )
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div>
-      <div className="text-xl font-semibold text-white">{sayi(value)}</div>
-      <div className="text-xs uppercase tracking-wide text-white/50">{label}</div>
+    <div className="flex items-baseline gap-2.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="font-baslik text-3xl font-bold tabular-nums">{sayi(value)}</dd>
     </div>
   )
 }

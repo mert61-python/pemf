@@ -57,6 +57,7 @@ describe('B4 · dil seçici', () => {
 
   it('klavye: <button> + görünür odak halkası (focus-visible)', () => {
     expect(DUGME_SRC).toMatch(/<button\s+type="button"/)
-    expect(DUGME_SRC).toContain('focus-visible:outline-2')
+    // WS1: halka tek yerden (index.css `:focus-visible`; tests/test_site_gorunum_WS1.py tutar); düğme onu KAPATMAZ.
+    expect(DUGME_SRC).not.toContain('outline-none')
   })
 })

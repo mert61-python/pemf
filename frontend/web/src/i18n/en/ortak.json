@@ -1,11 +1,13 @@
 {
   "altBilgi": {
     "haklar": ". All rights reserved.",
+    "menuAdi": "Footer menu",
     "mersis": "MERSIS: ",
     "tel": "Phone: {{telefon}} · ",
     "vergiDairesi": "Tax office: ",
     "vkn": " · Tax ID (VKN/TCKN): ",
-    "yasal": "Legal"
+    "yasal": "Legal",
+    "yasalAdi": "Legal documents"
   },
   "anaSayfa": "Home page",
   "anaSayfayaDon": "Back to the home page",
@@ -14,7 +16,10 @@
     "dugme": "Türkçe",
     "dugmeEtiketi": "Change language: Türkçe"
   },
+  "icerigeGec": "Skip to content",
   "indirDugmesi": "Download PEMF Vet",
+  "kabinGerekir": "Sessions need the seven-coil PEMF cabin; the cabin connects to the computer with a USB cable. To ask about the cabin, {{baglanti}}.",
+  "kabinKonu": "About the PEMF cabin",
   "menu": "Menu",
   "nav": {
     "destek": "Support",
@@ -23,7 +28,18 @@
     "ozellikler": "Features"
   },
   "sayfa": {
-    "aciklama": "PEMF Vet: desktop software that manages electromagnetic field therapy and AI-assisted diagnosis for veterinary clinics from a single screen. Download it; installation and updates are automatic.",
+    "aciklama": "PEMF Vet: the computer program that runs a seven-coil magnetic field (PEMF) cabin for animals. Sessions, patient records, AI preliminary assessment for cats and control from the phone.",
+    "aciklamalar": {
+      "destek": "Frequently asked questions about the cabin, installation, sessions, credits and membership; support by email and phone.",
+      "fiyat": "PEMF Vet plans: monthly credit allowance, number of devices, support response time and the size of the profiles you install. Prices include VAT.",
+      "giris": "Sign in to your PEMF Vet account. The same account works on the computer, on the phone and for support.",
+      "indir": "Download PEMF Vet for Windows 10 / 11 computers and Android phones. Installation steps, system requirements and download sizes.",
+      "kayit": "Create a free PEMF Vet account. No card details are asked for.",
+      "odeme": "Order summary, billing details and secure payment for PEMF Vet membership.",
+      "ozellikler": "The screens of PEMF Vet: sessions and EMERGENCY STOP, saved settings, patient cards, AI preliminary assessment for cats, phantom and well plate experiments, and the phone app.",
+      "sifre": "Reset the password of your PEMF Vet account.",
+      "yasal": "{{belge}}: the text of PEMF Vet currently in force and the seller’s details."
+    },
     "alt": "{{sayfa}} — PEMF Vet",
     "baslik": "PEMF Vet — Veterinary PEMF Therapy Software",
     "giris": "Sign in",

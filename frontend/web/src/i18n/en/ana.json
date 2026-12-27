@@ -1,34 +1,78 @@
 {
+  "bilin": {
+    "baslik": "Know before you install",
+    "bilgisayar": "Computer",
+    "internet": "Internet",
+    "internetMetni": "Needed for installation and updates. Sessions also run without internet.",
+    "kabin": "Cabin",
+    "kayitlar": "Records",
+    "kayitlarMetni": "Patient records stay encrypted on your own computer.",
+    "telefon": "Phone",
+    "ucret": "Price",
+    "ucretTest": "During the test phase all profiles are free."
+  },
   "dahil": "Included",
   "ekAylik": "+₺{{addonMonthly}}/mo",
+  "giris": "PEMF Vet is the computer program that runs a seven-coil magnetic field (PEMF) cabin for animals. You start the session; the program counts the time, shows the field and writes the result to the patient’s card.",
   "hero": {
-    "devam": "— the app, device software and AI models are installed for you, and updates arrive on their own.",
-    "giris": "Manage electromagnetic field therapy for your veterinary clinic from a single screen.",
     "vurgu": "Download PEMF Vet"
   },
-  "nasil": {
-    "aciklama": "You download one installer; it fetches the app, the models and the updates.",
-    "baslik": "One download, the rest is automatic",
-    "rozet": "How it works"
+  "kabin": {
+    "cizimAciklamasi": "Drawing of the seven-coil cabin: two coils under the floor, two above the ceiling, and one each at the back, right and left. A cat is sitting inside."
   },
-  "ozellikler": {
-    "aciklama": "From device connection to AI diagnosis, everything in one app.",
-    "baslik": "Built for the clinic",
-    "tumunuGor": "See all "
+  "kabinimYok": "I have no cabin. What can I do?",
+  "kisi": {
+    "arastirmaci": {
+      "baslik": "Researcher",
+      "gorsel": "Research home screen: the new experiment card and the first steps",
+      "metin": "You put the phantom or the well plate in the cabin, confirm the values and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin."
+    },
+    "gosterim": {
+      "baslik": "Just looking",
+      "gorsel": "Demo mode: a bubble that explains the screen step by step",
+      "metin": "Demo mode plays a session from start to finish with example data. No real device runs and no record is written."
+    },
+    "sahip": {
+      "baslik": "Pet owner",
+      "gorsel": "Cat preliminary assessment screen: buttons for taking a photo and choosing a file",
+      "metin": "You let the program look for signs of pain in a photo of your cat’s face and record its meowing. The result is a preliminary assessment, not a diagnosis; your veterinarian makes the decision. For cats only for now."
+    },
+    "veteriner": {
+      "baslik": "Veterinarian",
+      "gorsel": "Patient cards screen with the example patients Boncuk, Karabaş and Pamuk",
+      "metin": "You choose the patient, see the frequency and the duration, and start the session. A finished session is written to the patient’s history."
+    }
   },
-  "platformYakinda": "macOS · Linux coming soon",
+  "kurulum": {
+    "baslik": "Three steps to install"
+  },
+  "platformlar": "Windows 10 / 11 and Android.",
   "profiller": {
-    "aciklama": "Pet Owner, Veterinarian and Research — depending on the profile you choose during installation, only the AI models you need are downloaded. A pet owner does not download the heavy research models.",
-    "baslik": "Everyone installs what they need",
     "rozet": "Installation profiles"
   },
-  "rozet": "For veterinary clinics · Live",
-  "slogan": "A New Control Standard in Veterinary PEMF Therapy",
-  "surumBilgisi": "Version {{surum}} · {{boyut}} MB installer",
-  "uyelik": {
-    "aciklama": "Your plan sets how many AI analyses you can run each month. Each analysis uses 1 credit.",
-    "baslik": "A plan that fits your needs",
-    "karsilastir": "Compare plans ",
-    "rozet": "Membership"
-  }
+  "seans": {
+    "aciklama": "The session on the computer is also visible on the phone. The phone connects to the computer in the clinic while that computer is on.",
+    "baslik": "What do you see while a session runs?",
+    "bobin": {
+      "baslik": "State of the coils",
+      "metin": "You see one by one which coil is connected and which one is running."
+    },
+    "dur": {
+      "baslik": "EMERGENCY STOP",
+      "metin": "It stays on every screen while a session runs. One tap stops all seven coils."
+    },
+    "gorselBilgisayar": "Computer screen: a running session for Pamuk with elapsed and remaining time, and the Stop and EMERGENCY STOP buttons",
+    "gorselTelefon": "Phone screen: the remaining time of the same session and the EMERGENCY STOP button",
+    "kalan": {
+      "baslik": "Remaining time",
+      "metin": "The session ends on its own when the duration you set is up."
+    }
+  },
+  "slogan": "See inside the cabin while the session runs",
+  "soru": {
+    "baslik": "Do you have a cabin?",
+    "var": "Yes: you run sessions and experiments",
+    "yok": "No: you can still try the program"
+  },
+  "testNotu": "Free during the test phase, no card required."
 }

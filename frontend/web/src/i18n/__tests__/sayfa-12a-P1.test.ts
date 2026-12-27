@@ -2,7 +2,7 @@
  * I18N-P1 · site-12a-sayfa — ana sayfa, özellikler, destek, 404, ekran görüntüleri galerisi, başlatıcı maketi, kök hata ekranı ve
  * `index.html` başlığı/açıklaması. GERÇEK bileşenler (sunucu tarafı çizim), gerçek katalog.
  * Türkçe (bayrak kapalı) göç öncesiyle BAYT BAYT aynı metin (altın tablo = eski kaynak dizgileri); bayrak açık + İngilizce seçilince
- * her satırın İngilizcesi görünür ve Türkçesi KALMAZ. Her çift, ilgili çeviri kaldırılırsa / Türkçe değer bozulursa KIRMIZI olur.
+ * her satırın İngilizcesi görünür ve Türkçesi KALMAZ. WS1 (Y767 "kabin önde") metinleri TR DEĞİŞTİ: altın tablo yeni onaylı metinlerdir. Her çift, ilgili çeviri kaldırılırsa / Türkçe değer bozulursa KIRMIZI olur.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import INDEX_HTML from '../../../index.html?raw'
@@ -41,7 +41,7 @@ const LauncherMock = (await import('../../components/LauncherMock')).default
 const { ErrorBoundary } = await import('../../components/ErrorBoundary')
 const { AuthProvider } = await import('../../context/AuthContext')
 const { AuthModalProvider } = await import('../../context/AuthModal')
-const { CLIENT, COMPANY, PATCH } = await import('../../config')
+const { COMPANY, PATCH } = await import('../../config')
 
 const temizle = (h: string) => h.replace(/<!-- -->/g, '')
 const ciz = (bilesen: unknown) =>
@@ -67,28 +67,29 @@ type Cift = [tr: string, en: string]
 const SHOTS: Cift[] = [
   ['Profil Seçimi', 'Profile Selection'],
   ['Evcil Hayvan Sahibi · Veteriner · Araştırma', 'Pet Owner · Veterinarian · Research'],
-  ['Akıllı Teşhis', 'Smart Diagnosis'],
-  ['Kameradan anlık ağrı analizi', 'Instant pain analysis from the camera'],
-  ['Yapay Zekâ Merkezi', 'AI Hub'],
+  ['Kedi ön değerlendirmesi', 'Cat preliminary assessment'],
+  ['Fotoğraf, miyavlama ve belirtiler', 'Photo, meowing and symptoms'],
+  ['Yapay zekâ ile ön değerlendirme', 'AI preliminary assessment'],
   ['Görüntü, ses ve sinyal modelleri', 'Image, audio and signal models'],
-  ['AI Pro · Otomatik Seans', 'AI Pro · Automatic Session'],
-  ['Ölçümlere göre kendini ayarlayan seans', 'A session that adjusts itself to the measurements'],
+  ['Süren seans', 'Running session'],
+  ['Kalan süre ve ACİL DURDUR', 'Remaining time and EMERGENCY STOP'],
   ['Cihaz Kontrolü', 'Device Control'],
-  ['7 bobin, frekans ve süre ayarı', '7 coils, frequency and duration settings'], // D6.65: STM 7 bobin (ESP kapalı, Y37) — TR DEĞİŞTİ
+  ['7 bobin, frekans ve süre ayarı', '7 coils, frequency and duration settings'],
   ['Canlı İzleme Paneli', 'Live Monitoring Panel'],
   ['Seans ve sensör ölçümleri', 'Session and sensor measurements'],
   ['Hasta Veritabanı', 'Patient Database'],
   ['Klinik içi hasta ve seans kaydı', 'In-clinic patient and session records'],
-  ['Yapay zekâ analiz geçmişi', 'AI analysis history'],
-  ['Şifreli, aranabilir analiz arşivi', 'Encrypted, searchable analysis archive'],
+  ['Geçmiş', 'History'],
+  ['Biten seanslar ve analizler', 'Finished sessions and analyses'],
 ]
 const GALERI: Cift[] = [
-  ['Ekranlarla tanıyın', 'See it in screens'],
-  ['Profil seçiminden yapay zekâ teşhisine, otomatik seanstan hasta arşivine — telefon uygulamasından ekran görüntüleri.', 'From profile selection to AI diagnosis, from automatic sessions to the patient archive — screenshots from the mobile app.'],
+  ['Telefon, kabinin kumandası', 'The phone is the cabin’s remote control'],
+  ['Cihazın Wi-Fi’sine telefonun kamerasıyla karekod okutarak bağlanırsınız. Seansı telefondan izler, ayarlar ve durdurursunuz; klinikteki bilgisayar açık olmalıdır.', 'You connect to the device Wi-Fi by scanning a QR code with the phone’s camera. You watch, set and stop the session from the phone; the computer in the clinic must be on.'],
+  ['Telefon uygulamasından ekran görüntüleri', 'Screenshots from the phone app'],
   ['Önceki', 'Previous'],
   ['Sonraki', 'Next'],
-  ['PEMF Vet — Profil Seçimi', 'PEMF Vet — Profile Selection'],
   ['← kaydırın →', '← swipe →'],
+  ['PEMF Vet — Profil Seçimi', 'PEMF Vet — Profile Selection'],
   ...SHOTS,
 ]
 const MAKET: Cift[] = [
@@ -104,35 +105,92 @@ const MAKET: Cift[] = [
   ['Uygulamayı kaldır', 'Uninstall'],
 ]
 const HOME: Cift[] = [
-  ['Veteriner kliniğiniz için elektromanyetik alan terapisini tek ekrandan yönetin.', 'Manage electromagnetic field therapy for your veterinary clinic from a single screen.'],
-  ['PEMF Vet’i indirin', 'Download PEMF Vet'],
-  ['— uygulama, cihaz yazılımı ve yapay zekâ modelleri sizin için kurulur, güncellemeler kendiliğinden gelir.', '— the app, device software and AI models are installed for you, and updates arrive on their own.'],
-  ['macOS · Linux yakında', 'macOS · Linux coming soon'],
-  [`Sürüm ${CLIENT.version} · ${CLIENT.downloads.windows.sizeMB} MB kurulum`, `Version ${CLIENT.version} · ${CLIENT.downloads.windows.sizeMB} MB installer`],
-  ['Nasıl çalışır', 'How it works'],
-  ['Tek indirme, gerisi otomatik', 'One download, the rest is automatic'],
-  ['Bir kurulum dosyası indirirsiniz; uygulamayı, modelleri ve güncellemeleri o getirir.', 'You download one installer; it fetches the app, the models and the updates.'],
-  ['Klinik için tasarlandı', 'Built for the clinic'],
-  ['Cihaz bağlantısından yapay zekâ teşhisine kadar her şey tek uygulamada.', 'From device connection to AI diagnosis, everything in one app.'],
-  ['Kurulum profilleri', 'Installation profiles'],
-  ['Herkes kendi ihtiyacını kurar', 'Everyone installs what they need'],
-  ['Evcil Hayvan Sahibi, Veteriner ve Araştırma — kurulumda seçtiğiniz profile göre yalnız işinize yarayan yapay zekâ modelleri iner. Evcil hayvan sahibi, ağır araştırma modellerini indirmez.', 'Pet Owner, Veterinarian and Research — depending on the profile you choose during installation, only the AI models you need are downloaded. A pet owner does not download the heavy research models.'],
-  ['İhtiyacınıza göre plan', 'A plan that fits your needs'],
-  ['Planınız, ayda kaç yapay zekâ analizi yapabileceğinizi belirler. Her analiz 1 jeton harcar.', 'Your plan sets how many AI analyses you can run each month. Each analysis uses 1 credit.'],
+  ['Kabinin içini görerek seans yapın', 'See inside the cabin while the session runs'],
+  ['PEMF Vet, hayvanlar için yedi bobinli manyetik alan (PEMF) kabinini çalıştıran bilgisayar programıdır. Seansı siz başlatırsınız; program süreyi sayar, alanı gösterir, sonucu hastanın kartına yazar.', 'PEMF Vet is the computer program that runs a seven-coil magnetic field (PEMF) cabin for animals. You start the session; the program counts the time, shows the field and writes the result to the patient’s card.'],
+  ['PEMF Vet’i İndir', 'Download PEMF Vet'],
+  ['Kabinim yok, ne yapabilirim?', 'I have no cabin. What can I do?'],
+  ['Yedi bobinli kabinin çizimi: iki bobin tabanın altında, iki bobin tavanın üstünde, birer bobin arkada, sağda ve solda. İçinde bir kedi oturuyor.', 'Drawing of the seven-coil cabin: two coils under the floor, two above the ceiling, and one each at the back, right and left. A cat is sitting inside.'],
+  ['Kabininiz var mı?', 'Do you have a cabin?'],
+  ['Var: seans ve deney yaparsınız', 'Yes: you run sessions and experiments'],
+  ['Yok: yine de deneyebilirsiniz', 'No: you can still try the program'],
+  ['Veteriner hekim', 'Veterinarian'],
+  ['Hastayı seçer, frekansı ve süreyi görür, seansı başlatırsınız. Biten seans hastanın geçmişine yazılır.', 'You choose the patient, see the frequency and the duration, and start the session. A finished session is written to the patient’s history.'],
+  ['Hasta kartları ekranı: Boncuk, Karabaş ve Pamuk adlı örnek hastalar', 'Patient cards screen with the example patients Boncuk, Karabaş and Pamuk'],
+  ['Araştırmacı', 'Researcher'],
+  ['Fantom ya da petri örneğini kabine koyar, değerleri onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez.', 'You put the phantom or the well plate in the cabin, confirm the values and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin.'],
+  ['Araştırma ana ekranı: yeni deney kartı ve başlangıç adımları', 'Research home screen: the new experiment card and the first steps'],
+  ['Evcil hayvan sahibi', 'Pet owner'],
+  ['Kedinizin yüz fotoğrafındaki ağrı işaretlerine baktırır, miyavlamasını kaydedersiniz. Sonuç ön değerlendirmedir, teşhis değildir; kararı veteriner hekiminiz verir. Şimdilik yalnız kediler için.', 'You let the program look for signs of pain in a photo of your cat’s face and record its meowing. The result is a preliminary assessment, not a diagnosis; your veterinarian makes the decision. For cats only for now.'],
+  ['Kedi ön değerlendirme ekranı: fotoğraf çekme ve dosya seçme düğmeleri', 'Cat preliminary assessment screen: buttons for taking a photo and choosing a file'],
+  ['Yalnız bakmak isteyen', 'Just looking'],
+  ['Gösterim kipi bir seansı örnek verilerle baştan sona oynatır. Gerçek cihaz çalışmaz, kayıt yazılmaz.', 'Demo mode plays a session from start to finish with example data. No real device runs and no record is written.'],
+  ['Gösterim kipi: ekranı adım adım anlatan açıklama balonu', 'Demo mode: a bubble that explains the screen step by step'],
+  ['Seans sürerken ekranda ne görürsünüz?', 'What do you see while a session runs?'],
+  ['Bilgisayardaki seans telefonda da görünür. Telefon, klinikteki bilgisayar açıkken ona bağlanır.', 'The session on the computer is also visible on the phone. The phone connects to the computer in the clinic while that computer is on.'],
+  ['Bilgisayar ekranı: Pamuk için süren seans, geçen ve kalan süre, Durdur ve ACİL DURDUR düğmeleri', 'Computer screen: a running session for Pamuk with elapsed and remaining time, and the Stop and EMERGENCY STOP buttons'],
+  ['Telefon ekranı: aynı seansın kalan süresi ve ACİL DURDUR düğmesi', 'Phone screen: the remaining time of the same session and the EMERGENCY STOP button'],
+  ['Kalan süre', 'Remaining time'],
+  ['Seans, ayarladığınız süre dolunca kendiliğinden biter.', 'The session ends on its own when the duration you set is up.'],
+  ['ACİL DURDUR', 'EMERGENCY STOP'],
+  ['Seans sürerken her ekranda durur. Bir dokunuş yedi bobinin hepsini durdurur.', 'It stays on every screen while a session runs. One tap stops all seven coils.'],
+  ['Bobinlerin durumu', 'State of the coils'],
+  ['Hangi bobinin bağlı, hangisinin çalıştığını tek tek görürsünüz.', 'You see one by one which coil is connected and which one is running.'],
+  ['Kurulum üç adım', 'Three steps to install'],
+  ['Kurmadan önce bilin', 'Know before you install'],
+  ['Kabin', 'Cabin'],
+  ['Ücret', 'Price'],
+  ['Test aşamasında bütün profiller ücretsizdir.', 'During the test phase all profiles are free.'],
+  ['Bilgisayar', 'Computer'],
+  ['8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)', '8 GB RAM (16 GB recommended for AI models)'],
+  ['4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir', '4–12 GB free disk space — the exact size depends on the number of profiles you select'],
+  ['Telefon', 'Phone'],
+  ['Yakında', 'Coming soon'],
+  ['İnternet', 'Internet'],
+  ['Kurulum ve güncelleme için gerekir. Seans internetsiz de çalışır.', 'Needed for installation and updates. Sessions also run without internet.'],
+  ['Kayıtlar', 'Records'],
+  ['Hasta kayıtları kendi bilgisayarınızda şifreli durur.', 'Patient records stay encrypted on your own computer.'],
+  ['Seans için yedi bobinli PEMF kabini gerekir; kabin bilgisayara USB kablosuyla bağlanır. Kabini sormak için ', 'Sessions need the seven-coil PEMF cabin; the cabin connects to the computer with a USB cable. To ask about the cabin, '],
+  ['bize yazın', 'write to us'],
+  ['~subject=PEMF%20kabini%20hakk%C4%B1nda', '~subject=About%20the%20PEMF%20cabin'],
+  ['Test aşamasında ücretsiz, kart istenmez. ', 'Free during the test phase, no card required. '],
+  ['Windows 10 / 11 ve Android.', 'Windows 10 / 11 and Android.'],
 ]
 const OZELLIKLER: Cift[] = [
-  ['Uçtan uca terapi kontrolü', 'End-to-end therapy control'],
-  ['Cihaz bağlantısından yapay zekâya, hasta yönetiminden güvenliğe — hepsi tek uygulamada.', 'From device connection to AI, from patient management to security — all in one app.'],
-  ['Masaüstü uygulaması', 'Desktop app'],
+  ['Programın içinde neler var?', 'What is inside the program?'],
+  ['Seanstan hasta kaydına, kedi ön değerlendirmesinden petri deneyine kadar her şey tek uygulamada. Görüntüler programın kendisinden alındı; hayvan adları örnektir.', 'From sessions to patient records, from cat preliminary assessment to well plate experiments, everything is in one app. The images were taken from the program itself; the animal names are examples.'],
+  ['Kısaca', 'At a glance'],
+  ['Ekran ekran', 'Screen by screen'],
+  ['Seansı siz ayarlar, siz başlatırsınız', 'You set up the session and you start it'],
+  ['Frekansı, süreyi ve bobinleri elle girin ya da literatürden hazır bir ayar seçin. Süre dolunca seans kendiliğinden biter; ACİL DURDUR yedi bobini birden durdurur.', 'Enter the frequency, duration and coils by hand or choose a preset from the literature. The session ends on its own when the time is up; EMERGENCY STOP stops all seven coils at once.'],
+  ['Seans ekranı, Manuel sekmesi: frekans, süre ve yedi bobin için ayarlar', 'Session screen, Manual tab: settings for frequency, duration and seven coils'],
+  ['Sık kullandığınız ayarı kaydedin', 'Save the setting you use often'],
+  ['Ayara bir ad verin, sonraki seansta yeniden yükleyin. Yüklemek seansı başlatmaz: değerleri görür, Başlat’a siz basarsınız.', 'Give the setting a name and load it again for the next session. Loading does not start the session: you see the values and press Start yourself.'],
+  ['Kayıtlı ayarlar listesi: her ayarın altında Yükle, Adını değiştir ve Sil düğmeleri', 'List of saved settings, each with Load, Rename and Delete buttons'],
+  ['Program kendini anlatır', 'The program explains itself'],
+  ['Her ekranın kısa bir tanıtımı vardır; soru işaretine basınca yeniden açılır. Gösterim kipi bir seansı örnek verilerle baştan sona oynatır: gerçek cihaz çalışmaz, kayıt yazılmaz.', 'Every screen has a short tour; press the question mark to open it again. Demo mode plays a session from start to finish with example data: no real device runs and no record is written.'],
+  ['Her hayvanın kartı ve geçmişi', 'A card and a history for every animal'],
+  ['Biten seans ve analiz hayvanın geçmişine yazılır. Kayıtlar bilgisayarınızda şifreli durur.', 'A finished session or analysis is written to the animal’s history. Records stay encrypted on your computer.'],
+  ['Geçmiş ekranı: biten seansların tarihi, süresi ve sonucu', 'History screen: date, duration and result of finished sessions'],
+  ['Kediler için yapay zekâ ile ön değerlendirme', 'AI preliminary assessment for cats'],
+  ['Yüz fotoğrafındaki ağrı işaretlerine bakar, miyavlamayı dinler, gördüğünüz belirtilerden olası durumları sıralar. Sonuç ön değerlendirmedir, teşhis değildir; kararı veteriner hekim verir.', 'It looks for signs of pain in a photo of the face, listens to the meowing and lists possible conditions from the symptoms you see. The result is a preliminary assessment, not a diagnosis; the veterinarian makes the decision.'],
+  ['Fantom ve petri deneyleri', 'Phantom and well plate experiments'],
+  ['Örneği kabine koyar, önerilen değerleri onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez.', 'You put the sample in the cabin, confirm the suggested values and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin.'],
   ['Tek pencereden yönetim', 'Manage everything from a single window'],
-  [`Son güncelleme · v${PATCH.version}`, `Latest update · v${PATCH.version}`],
-  ['Başlamaya hazır mısınız?', 'Ready to get started?'],
-  ['PEMF Vet’i indirin; kurulum ve güncellemeler otomatik.', 'Download PEMF Vet; installation and updates are automatic.'],
+  ['Cihaz durumu, anlık ölçümler, seans başlatma ve güncellemeler tek ekranda. Uygulama ve yapay zekâ modelleri kendiliğinden güncel kalır.', 'Device status, live measurements, starting sessions and updates on a single screen. The app and the AI models stay up to date on their own.'],
+  ['Kabininiz olmasa da kurup bakabilirsiniz', 'You can install it and look around even without a cabin'],
+  ['Gösterim kipi örnek bir seansı oynatır; kurulum ve güncellemeler otomatiktir.', 'Demo mode plays an example session; installation and updates are automatic.'],
   ['PEMF Vet’i İndir', 'Download PEMF Vet'],
+  [`Son güncelleme · v${PATCH.version}`, `Latest update · v${PATCH.version}`],
+  ['Seans için yedi bobinli PEMF kabini gerekir; kabin bilgisayara USB kablosuyla bağlanır. Kabini sormak için ', 'Sessions need the seven-coil PEMF cabin; the cabin connects to the computer with a USB cable. To ask about the cabin, '],
+  ['bize yazın', 'write to us'],
+  ['~subject=PEMF%20kabini%20hakk%C4%B1nda', '~subject=About%20the%20PEMF%20cabin'],
 ]
 const DESTEK: Cift[] = [
   ['Sık sorulan sorular', 'Frequently asked questions'],
-  ['Kurulum, kullanım ve abonelik hakkında en çok merak edilenler.', 'The most common questions about installation, usage and subscription.'],
+  ['Kabin, kurulum, seans ve üyelik hakkında en çok merak edilenler.', 'The most common questions about the cabin, installation, sessions and membership.'],
+  ['Başlamadan önce', 'Before you start'],
+  ['Seans', 'Session'],
+  ['Üyelik', 'Membership'],
   ['Hâlâ yardıma mı ihtiyacınız var?', 'Still need help?'],
   // D6.31 (B-7.15): yanıt süresi plan karşılaştırmasının en uzun süresine (Başlangıç "2 iş günü") indirildi — TR DEĞİŞTİ
   ['Kurulum, abonelik ya da kliniğinize özel çözümler için bize yazın; en geç iki iş günü içinde dönüş yapıyoruz.', 'Write to us for installation, subscription or clinic-specific solutions; we reply within two business days at the latest.'],
@@ -213,7 +271,7 @@ describe('site-12a-sayfa', () => {
     await i18nMod.dilSec('en')
     expect(belge.title).toBe('PEMF Vet — Veterinary PEMF Therapy Software')
     expect(belge.title).not.toMatch(/[çğıöşüÇĞİÖŞÜ]/)
-    expect(meta.content).toMatch(/^PEMF Vet: desktop software/)
+    expect(meta.content).toMatch(/^PEMF Vet: the computer program that runs a seven-coil/)
     expect(meta.content).not.toMatch(/[çğıöşüÇĞİÖŞÜ]/)
     await i18nMod.dilSec('tr')
     expect(belge.title).toBe(indexBaslik)

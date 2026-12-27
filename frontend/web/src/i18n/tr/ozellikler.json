@@ -1,14 +1,44 @@
 {
-  "aciklama": "Cihaz bağlantısından yapay zekâya, hasta yönetiminden güvenliğe — hepsi tek uygulamada.",
-  "baslik": "Uçtan uca terapi kontrolü",
-  "hazir": {
-    "aciklama": "PEMF Vet’i indirin; kurulum ve güncellemeler otomatik.",
-    "baslik": "Başlamaya hazır mısınız?"
+  "aciklama": "Seanstan hasta kaydına, kedi ön değerlendirmesinden petri deneyine kadar her şey tek uygulamada. Görüntüler programın kendisinden alındı; hayvan adları örnektir.",
+  "baslik": "Programın içinde neler var?",
+  "bolum": {
+    "deney": {
+      "baslik": "Fantom ve petri deneyleri",
+      "metin": "Örneği kabine koyar, önerilen değerleri onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
+    },
+    "hasta": {
+      "baslik": "Her hayvanın kartı ve geçmişi",
+      "gorsel": "Geçmiş ekranı: biten seansların tarihi, süresi ve sonucu",
+      "metin": "Biten seans ve analiz hayvanın geçmişine yazılır. Kayıtlar bilgisayarınızda şifreli durur."
+    },
+    "kayitli": {
+      "baslik": "Sık kullandığınız ayarı kaydedin",
+      "gorsel": "Kayıtlı ayarlar listesi: her ayarın altında Yükle, Adını değiştir ve Sil düğmeleri",
+      "metin": "Ayara bir ad verin, sonraki seansta yeniden yükleyin. Yüklemek seansı başlatmaz: değerleri görür, Başlat’a siz basarsınız."
+    },
+    "kedi": {
+      "baslik": "Kediler için yapay zekâ ile ön değerlendirme",
+      "metin": "Yüz fotoğrafındaki ağrı işaretlerine bakar, miyavlamayı dinler, gördüğünüz belirtilerden olası durumları sıralar. Sonuç ön değerlendirmedir, teşhis değildir; kararı veteriner hekim verir."
+    },
+    "ogretici": {
+      "baslik": "Program kendini anlatır",
+      "metin": "Her ekranın kısa bir tanıtımı vardır; soru işaretine basınca yeniden açılır. Gösterim kipi bir seansı örnek verilerle baştan sona oynatır: gerçek cihaz çalışmaz, kayıt yazılmaz."
+    },
+    "seans": {
+      "baslik": "Seansı siz ayarlar, siz başlatırsınız",
+      "gorsel": "Seans ekranı, Manuel sekmesi: frekans, süre ve yedi bobin için ayarlar",
+      "metin": "Frekansı, süreyi ve bobinleri elle girin ya da literatürden hazır bir ayar seçin. Süre dolunca seans kendiliğinden biter; ACİL DURDUR yedi bobini birden durdurur."
+    }
   },
+  "ekranEkran": "Ekran ekran",
+  "hazir": {
+    "aciklama": "Gösterim kipi örnek bir seansı oynatır; kurulum ve güncellemeler otomatiktir.",
+    "baslik": "Kabininiz olmasa da kurup bakabilirsiniz"
+  },
+  "kisaca": "Kısaca",
   "masaustu": {
     "aciklama": "Cihaz durumu, anlık ölçümler, seans başlatma ve güncellemeler tek ekranda. Uygulama ve yapay zekâ modelleri kendiliğinden güncel kalır.",
     "baslik": "Tek pencereden yönetim",
-    "rozet": "Masaüstü uygulaması",
     "sonGuncelleme": "Son güncelleme · v{{surum}}"
   }
 }

@@ -1,191 +1,148 @@
 // Author: mertaygn, cglrgrkn
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { BRAND, CLIENT, FEATURES, FREE_MODE, LAUNCHER_STEPS, MODULES, PLANS } from '../config'
+import { BRAND, CLIENT, FREE_MODE, LAUNCHER_STEPS, PLANS } from '../config'
 import { planKisaFiyat } from '../lib/planFiyat'
-import { ICONS } from '../components/Icons'
-import { Sparkle, ArrowRight, Check, Bolt } from '../components/Icons'
 import DownloadButtons from '../components/DownloadButtons'
-import LauncherMock from '../components/LauncherMock'
-import AppScreenshots from '../components/AppScreenshots'
+import KabinCizimi from '../components/KabinCizimi'
+import { EkranGorseli, KabinNotu, Levha, type LevhaSatiri } from '../components/SayfaParcalari'
 import { useTranslation } from 'react-i18next'
+
+/** "Kabininiz var mı?" sorusunun altındaki bir ziyaretçi türü: ne yapabileceği + programın o ekranı. */
+function Kisi({ baslik, metin, children }: { baslik: string; metin: string; children: ReactNode }) {
+  return (
+    <div>
+      <h4 className="font-baslik text-2xl leading-tight font-bold">{baslik}</h4>
+      <p className="mt-2 mb-5 max-w-xl text-muted">{metin}</p>
+      {children}
+    </div>
+  )
+}
+
+/** Seans ekranının altındaki üç madde (katalog anahtarları). */
+const SEANS_MADDELERI = [
+  { baslik: 'ana.seans.kalan.baslik', metin: 'ana.seans.kalan.metin' },
+  { baslik: 'ana.seans.dur.baslik', metin: 'ana.seans.dur.metin' },
+  { baslik: 'ana.seans.bobin.baslik', metin: 'ana.seans.bobin.metin' },
+] as const
 
 export default function Home() {
   const { t } = useTranslation()
+  const yakinda = [CLIENT.downloads.macos, CLIENT.downloads.linux].filter((d) => !d.ready).map((d) => d.label)
+
+  /* FİYAT TEK KAYNAK + FREE_MODE (metin denetimi 2026-08-20): tutar burada YAZILMAZ; ücretsiz dönemde durum, satış açılınca
+     `config.PLANS`ten gelen kısa fiyat gösterilir — iki sayfa birbirini yalanlamasın. */
+  const satirlar: LevhaSatiri[] = [
+    { ad: t('ana.bilin.kabin'), deger: <KabinNotu /> },
+    {
+      ad: t('ana.bilin.ucret'),
+      deger: FREE_MODE
+        ? t('ana.bilin.ucretTest')
+        : PLANS.filter((p) => p.paid).map((p) => <span key={p.tier} className="block">{p.name}: {planKisaFiyat(p)}</span>),
+    },
+    {
+      ad: t('ana.bilin.bilgisayar'),
+      deger: [CLIENT.downloads.windows.os, t('indirme.gereksinim.ram'), t('indirme.gereksinim.disk')].map((s) => <span key={s} className="block">{s}</span>),
+    },
+    { ad: t('ana.bilin.telefon'), deger: CLIENT.downloads.android.os },
+    // Hazır olmayan platformlar yalnız "Yakında" der (tarih / sürüm sözü yok); hepsi hazırsa satır çizilmez.
+    ...[yakinda.join(', ')].filter(Boolean).map((ad) => ({ ad, deger: t('indirme.yakinda') })),
+    { ad: t('ana.bilin.internet'), deger: t('ana.bilin.internetMetni') },
+    { ad: t('ana.bilin.kayitlar'), deger: t('ana.bilin.kayitlarMetni') },
+  ]
+
   return (
     <>
-      {/* ── HERO ─────────────────────────────────────────── */}
-      <section className="bg-hero border-b border-border/60">
-        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
+      {/* ── İLK EKRAN: ne olduğu + kabinin çizimi ─────────── */}
+      <section>
+        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-center gap-8 px-5 pt-8 pb-14 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-10 lg:pb-20">
           <div>
-            {/* Metin denetimi 2026-08-20: burada `CLIENT.channel` ("Sürüm 2026.1") yazıyordu ve
-                aynı ekranın altında "v1.9.32" görünüyordu — iki ayrı sürüm şeması yan yana,
-                hangisinin ne olduğu belirsiz. Rozet artık sürüm SÖYLEMİYOR; tek sürüm bilgisi
-                aşağıdaki satırda (ve İndir sayfasında) durur. */}
-            <span className="chip">
-              <Sparkle className="h-3.5 w-3.5" />
-              {t('ana.rozet')}
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.4rem]">
-              <span className="text-gradient">{t(BRAND.sloganAnahtari)}</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              {t('ana.hero.giris')}
-              {' '}
-              <span className="text-fg/90 font-medium">{t('ana.hero.vurgu')}</span>{' '}
-              {t('ana.hero.devam')}
-            </p>
-
-            <div className="mt-8">
-              <DownloadButtons size="lg" />
+            <h1 className="sm:text-6xl lg:text-7xl">{t(BRAND.sloganAnahtari)}</h1>
+            <p className="mt-6 max-w-xl text-lg text-muted">{t('ana.giris')}</p>
+            <div className="mt-8 flex flex-col gap-x-7 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link to="/download" className="btn-primary text-lg">{t('ortak.indirDugmesi')}</Link>
+              <a href="#kabin-sorusu" className="bag self-start sm:self-auto">{t('ana.kabinimYok')}</a>
             </div>
-            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              {/* Adversaryal inceleme 2026-08-20: burada macOS ve Linux ONAY İŞARETİYLE
-                  listeleniyordu ama ikisi de `ready:false` — İndir sayfasında "Yakında". Yani
-                  ana sayfa, indirilemeyen iki platformu destekleniyor gibi gösteriyordu.
-                  Rozetler artık gerçekten indirilebilen platformları söyler. */}
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> {CLIENT.downloads.windows.os}</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> {CLIENT.downloads.android.os}</span>
-              <span className="inline-flex items-center gap-1.5 text-muted/70">{t('ana.platformYakinda')}</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> {t('ana.surumBilgisi', { surum: CLIENT.version, boyut: CLIENT.downloads.windows.sizeMB })}</span>
+            <p className="mt-5 text-base text-muted">
+              {FREE_MODE && `${t('ana.testNotu')} `}
+              {t('ana.platformlar')}
             </p>
           </div>
 
           {/* [W adım 1 / ampirik-1] `min-w-0`: ızgara öğesinin OTOMATİK minimum genişliği (min-content)
-              320 px telefonda parçayı 391 px'e şişirip SAYFAYI yatay kaydırılabilir yapıyordu. */}
+              320 px telefonda parçayı şişirip SAYFAYI yatay kaydırılabilir yapıyordu. */}
           <div className="min-w-0 lg:pl-6">
-            <LauncherMock />
+            <KabinCizimi />
           </div>
         </div>
       </section>
 
-      {/* ── LAUNCHER AKIŞI (Riot-benzeri) ───────────────────── */}
-      <section className="border-b border-border/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-20 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="chip">{t('ana.nasil.rozet')}</span>
-            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('ana.nasil.baslik')}</h2>
-            <p className="mt-3 text-muted">
-              {t('ana.nasil.aciklama')}
-            </p>
+      {/* ── KABİNİNİZ VAR MI? ─────────────────────────────── */}
+      <section id="kabin-sorusu" className="bolum bolum-derin">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
+          <h2>{t('ana.soru.baslik')}</h2>
+          <div className="mt-10 grid gap-14 lg:grid-cols-2 lg:gap-0">
+            <div className="min-w-0 space-y-12 lg:pr-12">
+              <h3 className="text-primary">{t('ana.soru.var')}</h3>
+              <Kisi baslik={t('ana.kisi.veteriner.baslik')} metin={t('ana.kisi.veteriner.metin')}>
+                <EkranGorseli ad="kartlar" en={1100} boy={616} alt={t('ana.kisi.veteriner.gorsel')} />
+              </Kisi>
+              <Kisi baslik={t('ana.kisi.arastirmaci.baslik')} metin={t('ana.kisi.arastirmaci.metin')}>
+                <EkranGorseli ad="deney" en={1100} boy={616} alt={t('ana.kisi.arastirmaci.gorsel')} />
+              </Kisi>
+            </div>
+            <div className="min-w-0 space-y-12 border-t border-border pt-12 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+              <h3 className="text-primary">{t('ana.soru.yok')}</h3>
+              <Kisi baslik={t('ana.kisi.sahip.baslik')} metin={t('ana.kisi.sahip.metin')}>
+                <EkranGorseli ad="kedi" en={1100} boy={616} alt={t('ana.kisi.sahip.gorsel')} />
+              </Kisi>
+              <Kisi baslik={t('ana.kisi.gosterim.baslik')} metin={t('ana.kisi.gosterim.metin')}>
+                <EkranGorseli ad="gosterim" en={1100} boy={616} alt={t('ana.kisi.gosterim.gorsel')} />
+              </Kisi>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div className="relative mt-14 grid gap-6 md:grid-cols-3">
-            {/* bağlayıcı çizgi */}
-            <div className="pointer-events-none absolute inset-x-[16%] top-9 hidden h-px bg-gradient-to-r from-transparent via-border-strong to-transparent md:block" />
-            {LAUNCHER_STEPS.map((s) => (
-              <div key={s.step} className="card relative p-6">
-                <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-primary/12 text-lg font-bold text-primary ring-1 ring-primary/25">
-                  {s.step}
-                </div>
-                <h3 className="text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{s.desc}</p>
+      {/* ── SEANS EKRANI: bilgisayar + telefon ─────────────── */}
+      <section className="bolum">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
+          <div className="grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+            <h2>{t('ana.seans.baslik')}</h2>
+            <p className="text-muted">{t('ana.seans.aciklama')}</p>
+          </div>
+          {/* Telefonda yalnız telefon ekranı: 350 px'e inen bilgisayar görüntüsü okunmuyor (gizliyken indirilmez de). */}
+          <div className="mt-10 grid items-end gap-6 sm:grid-cols-[minmax(0,1fr)_21.5%]">
+            <EkranGorseli ad="seans" en={1600} boy={1032} alt={t('ana.seans.gorselBilgisayar')} className="max-sm:hidden" />
+            <EkranGorseli ad="seans-tel" en={585} boy={1266} alt={t('ana.seans.gorselTelefon')} className="mx-auto max-w-72" />
+          </div>
+          <dl className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
+            {SEANS_MADDELERI.map((m) => (
+              <div key={m.baslik}>
+                <dt className="font-baslik text-2xl leading-tight font-bold">{t(m.baslik)}</dt>
+                <dd className="mt-2 text-muted">{t(m.metin)}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* ── ÖZELLİKLER ──────────────────────────────────────── */}
-      <section className="border-b border-border/60 bg-bg-soft/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-20 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-xl">
-              <span className="chip">{t('ortak.nav.ozellikler')}</span>
-              <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('ana.ozellikler.baslik')}</h2>
-              <p className="mt-3 text-muted">{t('ana.ozellikler.aciklama')}</p>
-            </div>
-            <Link to="/features" className="btn-ghost self-start text-sm md:self-auto">
-              {t('ana.ozellikler.tumunuGor')}<ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => {
-              const Icon = ICONS[f.icon as keyof typeof ICONS]
-              return (
-                <div key={f.n} className="card p-6 transition-transform hover:-translate-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/20">
-                      {Icon && <Icon className="h-5.5 w-5.5" />}
-                    </span>
-                    <span className="text-xs font-semibold text-muted/60">{f.n}</span>
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{f.desc}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── UYGULAMA EKRANLARI ──────────────────────────────── */}
-      <AppScreenshots />
-
-      {/* ── PROFİLLER + PLAN TEASER ─────────────────────────── */}
-      <section className="border-b border-border/60 bg-bg-soft/60">
-        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
+      {/* ── KURULUM + KURMADAN ÖNCE BİLİN ──────────────────── */}
+      <section className="bolum bolum-derin">
+        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-start gap-12 px-5 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
-            <span className="chip">{t('ana.profiller.rozet')}</span>
-            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('ana.profiller.baslik')}</h2>
-            <p className="mt-3 text-muted">
-              {t('ana.profiller.aciklama')}
-            </p>
-            <div className="mt-6 space-y-3">
-              {MODULES.map((m) => (
-                <div key={m.id} className="flex items-center justify-between rounded-lg border border-border bg-bg/40 px-4 py-3">
-                  <div>
-                    <div className="font-semibold">{m.name}</div>
-                    <div className="text-xs text-muted">{m.tagline}</div>
-                  </div>
-                  <div className="shrink-0 pl-3 text-right">
-                    <div className="text-xs text-muted">≈ {m.sizeGB.toFixed(1)} GB</div>
-                    <div className={`text-xs font-semibold ${m.included ? 'text-success' : 'text-primary'}`}>
-                      {m.included ? t('ana.dahil') : t('ana.ekAylik', { addonMonthly: m.addonMonthly })}
-                    </div>
-                  </div>
-                </div>
+            <h2>{t('ana.kurulum.baslik')}</h2>
+            <ol className="mt-7 mb-8 border-b border-border">
+              {LAUNCHER_STEPS.map((s) => (
+                <li key={s.step} className="border-t border-border py-4">
+                  <h3>{s.title}</h3>
+                  <p className="mt-1 text-muted">{s.desc}</p>
+                </li>
               ))}
-            </div>
+            </ol>
+            <DownloadButtons />
           </div>
-
-          <div className="card p-8">
-            <span className="chip">{t('ana.uyelik.rozet')}</span>
-            <h3 className="mt-4 text-2xl font-bold">{t('ana.uyelik.baslik')}</h3>
-            <p className="mt-2 text-sm text-muted">{t('ana.uyelik.aciklama')}</p>
-            {/* FİYAT TEK KAYNAK + FREE_MODE (metin denetimi 2026-08-20): burada ₺990 / ₺1.990
-                KODA GÖMÜLÜYDÜ. Fiyat sayfası "test aşaması: tüm planlar şu an ücretsiz" derken bu
-                kutu fiyat gösteriyordu — iki sayfa birbirini yalanlıyordu. Sayılar artık
-                `config.PLANS`ten gelir ve ücretsiz dönemde fiyat yerine durum yazılır. */}
-            <div className="mt-5 space-y-3">
-              {PLANS.filter((p) => p.paid).map((p) => (
-                <div
-                  key={p.tier}
-                  className={
-                    p.highlight
-                      ? 'flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3'
-                      : 'flex items-center gap-3 rounded-lg border border-border px-4 py-3'
-                  }
-                >
-                  {p.highlight ? <Bolt className="h-4 w-4 text-primary" /> : <span className="h-2 w-2 rounded-full bg-muted" />}
-                  <div className="flex-1">
-                    <div className="font-semibold">{p.name}</div>
-                    <div className="text-xs text-muted">{p.jetonHakki}</div>
-                  </div>
-                  <div className="text-sm font-bold">
-                    {/* Fiyat metni TEK KAYNAKTAN (src/lib/planFiyat.ts) — burada ayrıca
-                        hesaplanınca kullandıkça-öde planı "₺0/ay" görünüyordu. */}
-                    <span className={p.priceLabel || FREE_MODE ? 'text-primary' : undefined}>
-                      {planKisaFiyat(p)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Link to="/pricing" className="btn-primary mt-6 w-full">
-              {t('ana.uyelik.karsilastir')}<ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <Levha baslik={t('ana.bilin.baslik')} satirlar={satirlar} />
         </div>
       </section>
     </>

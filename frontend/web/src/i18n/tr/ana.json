@@ -1,34 +1,78 @@
 {
+  "bilin": {
+    "baslik": "Kurmadan önce bilin",
+    "bilgisayar": "Bilgisayar",
+    "internet": "İnternet",
+    "internetMetni": "Kurulum ve güncelleme için gerekir. Seans internetsiz de çalışır.",
+    "kabin": "Kabin",
+    "kayitlar": "Kayıtlar",
+    "kayitlarMetni": "Hasta kayıtları kendi bilgisayarınızda şifreli durur.",
+    "telefon": "Telefon",
+    "ucret": "Ücret",
+    "ucretTest": "Test aşamasında bütün profiller ücretsizdir."
+  },
   "dahil": "Dahil",
   "ekAylik": "+₺{{addonMonthly}}/ay",
+  "giris": "PEMF Vet, hayvanlar için yedi bobinli manyetik alan (PEMF) kabinini çalıştıran bilgisayar programıdır. Seansı siz başlatırsınız; program süreyi sayar, alanı gösterir, sonucu hastanın kartına yazar.",
   "hero": {
-    "devam": "— uygulama, cihaz yazılımı ve yapay zekâ modelleri sizin için kurulur, güncellemeler kendiliğinden gelir.",
-    "giris": "Veteriner kliniğiniz için elektromanyetik alan terapisini tek ekrandan yönetin.",
     "vurgu": "PEMF Vet’i indirin"
   },
-  "nasil": {
-    "aciklama": "Bir kurulum dosyası indirirsiniz; uygulamayı, modelleri ve güncellemeleri o getirir.",
-    "baslik": "Tek indirme, gerisi otomatik",
-    "rozet": "Nasıl çalışır"
+  "kabin": {
+    "cizimAciklamasi": "Yedi bobinli kabinin çizimi: iki bobin tabanın altında, iki bobin tavanın üstünde, birer bobin arkada, sağda ve solda. İçinde bir kedi oturuyor."
   },
-  "ozellikler": {
-    "aciklama": "Cihaz bağlantısından yapay zekâ teşhisine kadar her şey tek uygulamada.",
-    "baslik": "Klinik için tasarlandı",
-    "tumunuGor": "Tümünü gör "
+  "kabinimYok": "Kabinim yok, ne yapabilirim?",
+  "kisi": {
+    "arastirmaci": {
+      "baslik": "Araştırmacı",
+      "gorsel": "Araştırma ana ekranı: yeni deney kartı ve başlangıç adımları",
+      "metin": "Fantom ya da petri örneğini kabine koyar, değerleri onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
+    },
+    "gosterim": {
+      "baslik": "Yalnız bakmak isteyen",
+      "gorsel": "Gösterim kipi: ekranı adım adım anlatan açıklama balonu",
+      "metin": "Gösterim kipi bir seansı örnek verilerle baştan sona oynatır. Gerçek cihaz çalışmaz, kayıt yazılmaz."
+    },
+    "sahip": {
+      "baslik": "Evcil hayvan sahibi",
+      "gorsel": "Kedi ön değerlendirme ekranı: fotoğraf çekme ve dosya seçme düğmeleri",
+      "metin": "Kedinizin yüz fotoğrafındaki ağrı işaretlerine baktırır, miyavlamasını kaydedersiniz. Sonuç ön değerlendirmedir, teşhis değildir; kararı veteriner hekiminiz verir. Şimdilik yalnız kediler için."
+    },
+    "veteriner": {
+      "baslik": "Veteriner hekim",
+      "gorsel": "Hasta kartları ekranı: Boncuk, Karabaş ve Pamuk adlı örnek hastalar",
+      "metin": "Hastayı seçer, frekansı ve süreyi görür, seansı başlatırsınız. Biten seans hastanın geçmişine yazılır."
+    }
   },
-  "platformYakinda": "macOS · Linux yakında",
+  "kurulum": {
+    "baslik": "Kurulum üç adım"
+  },
+  "platformlar": "Windows 10 / 11 ve Android.",
   "profiller": {
-    "aciklama": "Evcil Hayvan Sahibi, Veteriner ve Araştırma — kurulumda seçtiğiniz profile göre yalnız işinize yarayan yapay zekâ modelleri iner. Evcil hayvan sahibi, ağır araştırma modellerini indirmez.",
-    "baslik": "Herkes kendi ihtiyacını kurar",
     "rozet": "Kurulum profilleri"
   },
-  "rozet": "Veteriner klinikleri için · Yayında",
-  "slogan": "Veteriner PEMF Terapisinde Yeni Kontrol Standardı",
-  "surumBilgisi": "Sürüm {{surum}} · {{boyut}} MB kurulum",
-  "uyelik": {
-    "aciklama": "Planınız, ayda kaç yapay zekâ analizi yapabileceğinizi belirler. Her analiz 1 jeton harcar.",
-    "baslik": "İhtiyacınıza göre plan",
-    "karsilastir": "Planları karşılaştır ",
-    "rozet": "Üyelik"
-  }
+  "seans": {
+    "aciklama": "Bilgisayardaki seans telefonda da görünür. Telefon, klinikteki bilgisayar açıkken ona bağlanır.",
+    "baslik": "Seans sürerken ekranda ne görürsünüz?",
+    "bobin": {
+      "baslik": "Bobinlerin durumu",
+      "metin": "Hangi bobinin bağlı, hangisinin çalıştığını tek tek görürsünüz."
+    },
+    "dur": {
+      "baslik": "ACİL DURDUR",
+      "metin": "Seans sürerken her ekranda durur. Bir dokunuş yedi bobinin hepsini durdurur."
+    },
+    "gorselBilgisayar": "Bilgisayar ekranı: Pamuk için süren seans, geçen ve kalan süre, Durdur ve ACİL DURDUR düğmeleri",
+    "gorselTelefon": "Telefon ekranı: aynı seansın kalan süresi ve ACİL DURDUR düğmesi",
+    "kalan": {
+      "baslik": "Kalan süre",
+      "metin": "Seans, ayarladığınız süre dolunca kendiliğinden biter."
+    }
+  },
+  "slogan": "Kabinin içini görerek seans yapın",
+  "soru": {
+    "baslik": "Kabininiz var mı?",
+    "var": "Var: seans ve deney yaparsınız",
+    "yok": "Yok: yine de deneyebilirsiniz"
+  },
+  "testNotu": "Test aşamasında ücretsiz, kart istenmez."
 }

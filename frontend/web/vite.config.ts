@@ -2,16 +2,36 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { sayfaDosyalari } from './src/lib/sayfaHtml.ts'
 
 // CT1 f-2 (istem 66 · Y325): kapsam eşikleri depodaki TABANDAN (tek kaynak; CLAUDE.md "Test kapsamı").
 const KAPSAM_TABANI = JSON.parse(
   readFileSync(new URL('../../tests/kapsam_tabani.json', import.meta.url), 'utf-8'),
 ).paketler.site_vitest
 
+// WS1 · LISTE 23: derleme bitince her sayfa için kendi başlığını taşıyan HTML (hesap + kapı: src/lib/sayfaHtml.ts).
+const katalog = (ad: string) => JSON.parse(readFileSync(new URL(`./src/i18n/tr/${ad}.json`, import.meta.url), 'utf-8'))
+let cikti = ''
+const sayfaHtmlEklentisi = {
+  name: 'pemf-sayfa-html',
+  apply: 'build' as const,
+  configResolved: (c: { root: string; build: { outDir: string } }) => {
+    cikti = join(c.root, c.build.outDir)
+  },
+  closeBundle: () => {
+    const kataloglar = Object.fromEntries(['ortak', 'icerik', 'hesap', 'bulunamadi'].map((ad) => [ad, katalog(ad)]))
+    for (const [yol, html] of sayfaDosyalari(readFileSync(join(cikti, 'index.html'), 'utf-8'), kataloglar)) {
+      mkdirSync(dirname(join(cikti, yol)), { recursive: true })
+      writeFileSync(join(cikti, yol), html)
+    }
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), sayfaHtmlEklentisi],
   // Y243 (KP-2 A5): kapsam eşiği — CI `npm test -- --coverage` ile uygulanır (sağlayıcı @vitest/coverage-v8, devDependency).
   // Payda KP-1'de sabitlendi (52 dosya). Eşikler ölçülenin ~1 puan altı; yalnız YÜKSELTİLİR. KP-2 kapanış (2026-11-03) ölçülen:
   // satır %90,22 · deyim %88,40 · dal %81,01 · fonksiyon %84,63.

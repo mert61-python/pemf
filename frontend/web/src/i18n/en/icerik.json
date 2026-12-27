@@ -62,18 +62,18 @@
   },
   "ozellik": {
     "f1": {
-      "aciklama": "Finds the device automatically on the same Wi-Fi network; frequency and intensity changes are applied instantly and sensor data streams live.",
+      "aciklama": "The cabin connects to the computer with a USB cable; the program finds it on its own. The phone connects to the computer over Wi-Fi.",
       "baslik": "Automatic Device Connection"
     },
     "f2": {
-      "aciklama": "Create customized protocols for each patient; follow the session history, encrypted, with detailed charts."
+      "aciklama": "Each animal’s card, sessions and analyses are kept in one place; the records are encrypted on your computer."
     },
     "f3": {
       "aciklama": "Your device software and AI models are updated with one click; you always work with the latest version.",
       "baslik": "Automatic Updates"
     },
     "f4": {
-      "aciklama": "Camera-assisted diagnosis: pain score from facial expression, three-dimensional organ position and AI Pro — an automatic mode that adjusts the session on its own according to measurements from the sensor."
+      "aciklama": "Pain score from a photo of the cat’s face, three-dimensional organ position and AI Pro — an automatic mode that adjusts the session on its own according to measurements from the sensor."
     },
     "f5": {
       "aciklama": "Emergency stop button and automatic time limit: a session can be stopped at any moment and ends when the set duration is up.",
@@ -92,7 +92,7 @@
       "donem": "14-day trial",
       "jeton": "50 credits per month (≈50 AI analyses)",
       "o1": "Pet Owner profile · 1 device",
-      "o2": "AI diagnosis — as many as your credit allowance",
+      "o2": "AI preliminary assessment — up to your credit allowance",
       "o3": "Encrypted patient record",
       "o4": "14 days of full access"
     },
@@ -147,8 +147,8 @@
       "ic2": "Region segmentation in images",
       "ic3": "Organ position in cats (three-dimensional)",
       "ic4": "Cat vocalization analysis",
-      "ic5": "Disease pre-assessment (for information only — not a diagnosis)",
-      "tagline": "Apply the protocol set by your veterinarian at home; camera-assisted pre-assessment."
+      "ic5": "Disease preliminary assessment (for information only — not a diagnosis)",
+      "tagline": "Preliminary assessment with your cat’s photo and voice; records and history."
     },
     "vet": {
       "ic1": "Manual adjustment of frequency and coils",
@@ -160,7 +160,7 @@
     }
   },
   "sirket": {
-    "guncelleme": "December 24, 2026"
+    "guncelleme": "December 27, 2026"
   },
   "sss": {
     "aiPro": {
@@ -196,8 +196,12 @@
       "q": "What is a credit, and what is it spent on?"
     },
     "jetonBitince": {
-      "a": "When your credits run out you cannot start a new AI analysis; the treatment side is not affected (sessions, emergency stop and sensor monitoring keep working). You can continue right away by buying an extra pack. Your plan’s monthly allowance renews each period and does not carry over to the next month; by contrast, the credits you buy have no expiry — they stay in your account until you use them. An AI analysis needs the internet: the credit is deducted online from your account when the analysis runs; a new analysis cannot be started while offline (a running session is not affected).",
+      "a": "When your credits run out you cannot start a new AI analysis; sessions are not affected (starting a session, emergency stop and sensor monitoring keep working). You can continue right away by buying an extra pack. Your plan’s monthly allowance renews each period and does not carry over to the next month; by contrast, the credits you buy have no expiry — they stay in your account until you use them. An AI analysis needs the internet: the credit is deducted online from your account when the analysis runs; a new analysis cannot be started while offline (a running session is not affected).",
       "q": "What happens if I run out of credits? What happens to credits I do not use?"
+    },
+    "kabin": {
+      "a": "For sessions, yes: PEMF Vet runs the seven-coil PEMF cabin, and the cabin connects to the computer with a USB cable. Without a cabin you can still run a preliminary assessment with your cat’s photo and voice, keep records and watch an example session in demo mode. To ask about the cabin, write to {{email}}.",
+      "q": "Do I need the cabin?"
     },
     "kullandikca": {
       "a": "You do not pay a monthly fee and you do not buy credits upfront. You register your card once; you are charged only for the analyses you run, at ₺2.90 per credit. If you run no analysis in a month, no charge is made. Your spending is billed together at the end of the month. If unbilled usage reaches 300 credits, no new analysis can be started until payment is received — so you never get an unexpectedly large bill. ⚠️ This limit applies only to AI analyses: starting a session, continuing a running session, emergency stop and sensor monitoring work under all conditions. If you regularly run more than 340 analyses a month, the Pro plan costs less.",
@@ -218,7 +222,8 @@
     "telefon": {
       "a": "The phone app is a full remote control that connects to the device in your clinic: you can start and stop sessions, change coil settings, watch sensor measurements live, trigger an emergency stop and look at patient records. Because the device is connected to the computer in the clinic, that computer must be on; you reach it directly when on the same network and over a secure connection when away. You sign in with the same account as on the desktop.",
       "q": "What is the phone app for?"
-    }
+    },
+    "testNotu": "No credits are deducted during the test phase, so analyses currently work offline too."
   },
   "surum": {
     "n1": "Important: in versions 1.9.37 – 2.4.2 (both included; since 30 August 2026), editing a patient erased the details that were not changed, including the name; fixed. Check the patient cards you edited before 2.4.3.",

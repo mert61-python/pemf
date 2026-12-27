@@ -49,7 +49,7 @@ export function useDownloadGate() {
   return {
     /** Oturum henüz okunuyor → butonlar devre dışı (giriş yapmış kullanıcıya modal yanıp sönmesin). */
     loading: okunuyor,
-    /** Giriş yok → düğme metni "Giriş yap ve indir" olur.
+    /** Giriş yok → düğme metni "Windows için giriş yapıp indir" olur.
      *  `loading` DEĞİL `okunuyor`: bekleme aşıldığında etiket ile tıklama davranışı ayrışmasın
      *  (düğme "Windows için indir" derken modal açması kullanıcıyı şaşırtırdı). */
     gated: !okunuyor && !session,
@@ -70,7 +70,7 @@ export function DownloadGateNote() {
   const { gated } = useDownloadGate()
   if (!gated) return null
   return (
-    <p className="mt-4 text-sm text-muted">
+    <p className="mt-4 max-w-xl text-base text-muted">
       {t('indirme.kapiNotu')}
     </p>
   )

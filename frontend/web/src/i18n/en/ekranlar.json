@@ -1,15 +1,11 @@
 {
-  "aciklama": "From profile selection to AI diagnosis, from automatic sessions to the patient archive — screenshots from the mobile app.",
+  "aciklama": "You connect to the device Wi-Fi by scanning a QR code with the phone’s camera. You watch, set and stop the session from the phone; the computer in the clinic must be on.",
   "altMetin": "PEMF Vet — {{title}}",
-  "baslik": "See it in screens",
+  "baslik": "The phone is the cabin’s remote control",
   "ekran": {
-    "aipro": {
-      "aciklama": "A session that adjusts itself to the measurements",
-      "baslik": "AI Pro · Automatic Session"
-    },
     "gecmis": {
-      "aciklama": "Encrypted, searchable analysis archive",
-      "baslik": "AI analysis history"
+      "aciklama": "Finished sessions and analyses",
+      "baslik": "History"
     },
     "hastalar": {
       "aciklama": "In-clinic patient and session records",
@@ -21,7 +17,7 @@
     },
     "modeller": {
       "aciklama": "Image, audio and signal models",
-      "baslik": "AI Hub"
+      "baslik": "AI preliminary assessment"
     },
     "panel": {
       "aciklama": "Session and sensor measurements",
@@ -31,13 +27,17 @@
       "aciklama": "Pet Owner · Veterinarian · Research",
       "baslik": "Profile Selection"
     },
+    "seans": {
+      "aciklama": "Remaining time and EMERGENCY STOP",
+      "baslik": "Running session"
+    },
     "teshis": {
-      "aciklama": "Instant pain analysis from the camera",
-      "baslik": "Smart Diagnosis"
+      "aciklama": "Photo, meowing and symptoms",
+      "baslik": "Cat preliminary assessment"
     }
   },
   "kaydirin": "← swipe →",
   "onceki": "Previous",
-  "rozet": "App",
+  "seritAdi": "Screenshots from the phone app",
   "sonraki": "Next"
 }

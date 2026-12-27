@@ -36,7 +36,6 @@ const ALTIN: Record<string, string> = {
   "yasal.cerez.04": "2. Kullanılan Çerez Türleri",
   "yasal.cerez.05": "<kalin>Zorunlu çerezler:</kalin> Sitenin temel işlevleri, güvenlik ve oturum yönetimi için gereklidir. Bu çerezler olmadan site düzgün çalışmaz. Oturum ve kimlik doğrulama, Supabase altyapısı üzerinden yönetilir.",
   "yasal.cerez.06": "<kalin>İşlevsel çerezler:</kalin> Dil, tema gibi tercihlerinizi hatırlayarak deneyiminizi kişiselleştirir.",
-  "yasal.cerez.07": "<kalin>Analitik çerezler:</kalin> Ziyaretçi etkileşimini anonim/istatistiksel olarak ölçerek sitenin performansını ve içeriğini iyileştirmemize yardımcı olur. (Kullanıldığında.)",
   "yasal.cerez.08": "3. Oturum Yönetimi",
   "yasal.cerez.09": "Hesabınıza giriş yaptığınızda, oturumunuzun güvenli biçimde sürdürülebilmesi için kimlik doğrulama çerezleri/depolama kullanılır. Bu, her sayfada yeniden giriş yapmanızı önleyen zorunlu bir işlevdir.",
   "yasal.cerez.10": "4. Çerezleri Yönetme",
@@ -272,8 +271,8 @@ afterEach(async () => {
 describe('site-12e-yasal · altın tablo', () => {
   const anahtarlar = Object.keys(ALTIN).sort()
 
-  it('185 anahtar (kapı küçülmesin)', () => {
-    expect(anahtarlar.length).toBe(185)
+  it('184 anahtar (kapı küçülmesin; WS1 / Y767: analitik çerez cümlesi çıktı)', () => {
+    expect(anahtarlar.length).toBe(184)
   })
 
   for (const k of anahtarlar) {

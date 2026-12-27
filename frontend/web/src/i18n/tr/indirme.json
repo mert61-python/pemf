@@ -1,15 +1,14 @@
 {
   "abonelikBasladi": "✓ Aboneliğiniz başladı. Aşağıdan PEMF Vet’i indirip aynı hesapla giriş yapın; planınız otomatik tanınır, ayrıca kod girmeniz gerekmez.",
   "appImage": ".AppImage (tüm dağıtımlar)",
-  "baslaticiAciklama": "İndirdiğiniz başlatıcıyı kurun; asıl uygulamayı o indirip kurar ve “Başlat” ile açılır.",
+  "baslaticiAciklama": "Kurulum dosyasını indirip kurun; masaüstüne gelen başlatıcı asıl uygulamayı indirir, siz “Başlat”a basarsınız.",
   "butunluk": " İnen dosyaların bütünlüğü kurulumda otomatik doğrulanır",
   "gereksinim": {
     "baslik": "Sistem gereksinimleri",
-    "disk": "• 4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir",
-    "internet": "• İlk kurulum için internet bağlantısı",
-    "ram": "• 8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)"
+    "disk": "4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir",
+    "internet": "İlk kurulum için internet bağlantısı",
+    "ram": "8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)"
   },
-  "girisYapVeIndir": "Giriş yap ve indir",
   "girisYapipIndir": "{{label}} için giriş yapıp indir",
   "haberBaglanti": "bize yazın",
   "haberOnce": "Çıkınca haber vermemiz için",
@@ -20,13 +19,13 @@
     "aktifCihaz": "Aktif cihaz (30 gün)",
     "kayitliKullanici": "Kayıtlı kullanıcı"
   },
-  "kapiNotu": "İndirmek için ücretsiz hesap oluşturun veya giriş yapın — aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız. Kart bilgisi istenmez.",
+  "kapiNotu": "Önce ücretsiz hesap açılır; kart bilgisi istenmez. Veteriner hekim hesabı klinik adını, şehri ve telefonu da sorar. Aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız.",
   "kurulumDosyasi": "İndirilen kurulum dosyası ≈ {{sizeMB}} MB · uygulama kurulum sırasında iner",
-  "kurulumSonrasi": "Kurulumdan sonra",
   "paket": {
     "ayArti": "+{{tutar}}/ay",
     "aylikEklenti": "Aylık eklenti",
     "aylikEklentiEk": "+{{tutar}}/ay eklenti",
+    "boyutAciklama": "Uygulamanın kendisi ≈ {{gb}} GB; üstüne seçtiğiniz profillerin modelleri eklenir.",
     "onerilen": "Önerilen",
     "planaDahil": "Planınıza dahil",
     "planaDahilNotu": "Evcil Hayvan Sahibi ve Veteriner profilleri planınıza dahildir; Araştırma ücretli eklentidir.",
@@ -38,7 +37,6 @@
     "testUcretsiz": "Test aşamasında tüm profiller (Araştırma dahil) ücretsizdir.",
     "yokDahil": "Yok — dahil"
   },
-  "platformYakinda": "{{label}} · Yakında",
   "profil": {
     "aciklama": "Kurulum sırasında kullanım profilinizi seçersiniz; yalnız seçtiğiniz yapay zekâ modelleri iner. Birden fazla profil seçebilir, dilediğiniz zaman değiştirebilirsiniz.",
     "baslik": "Kurulumda profilinizi seçin",
@@ -50,9 +48,9 @@
     "testVurgu": "tüm profiller (Araştırma dahil) ücretsizdir",
     "ucretsiz": "Ücretsiz"
   },
-  "rozetSurum": "İndir · v{{surum}}",
   "surumTarih": "Sürüm {{surum}} · {{tarih}}",
   "telefonaTekDosya": "Telefona tek dosya olarak iner",
   "yakinda": "Yakında",
+  "yakindaListe": "Yakında: {{adlar}}",
   "yakindaSurum": "Yakında · v{{surum}}"
 }

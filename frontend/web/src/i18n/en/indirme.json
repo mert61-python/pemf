@@ -1,15 +1,14 @@
 {
   "abonelikBasladi": "✓ Your subscription has started. Download PEMF Vet below and sign in with the same account; your plan is recognised automatically, you do not need to enter a code.",
   "appImage": ".AppImage (all distributions)",
-  "baslaticiAciklama": "Install the launcher you downloaded; it downloads and installs the main app, and the app opens with “Start”.",
+  "baslaticiAciklama": "Download and run the installer; the launcher that appears on your desktop downloads the main app, and you press “Start”.",
   "butunluk": " The integrity of the downloaded files is verified automatically during installation",
   "gereksinim": {
     "baslik": "System requirements",
-    "disk": "• 4–12 GB free disk space — the exact size depends on the number of profiles you select",
-    "internet": "• Internet connection for the first installation",
-    "ram": "• 8 GB RAM (16 GB recommended for AI models)"
+    "disk": "4–12 GB free disk space — the exact size depends on the number of profiles you select",
+    "internet": "Internet connection for the first installation",
+    "ram": "8 GB RAM (16 GB recommended for AI models)"
   },
-  "girisYapVeIndir": "Sign in and download",
   "girisYapipIndir": "Sign in and download for {{label}}",
   "haberBaglanti": "write to us",
   "haberOnce": "To be notified when it is released,",
@@ -20,13 +19,13 @@
     "aktifCihaz": "Active devices (30 days)",
     "kayitliKullanici": "Registered users"
   },
-  "kapiNotu": "Create a free account or sign in to download — the same account signs you in to the app and to your support requests. No card details are required.",
+  "kapiNotu": "First you create a free account; no card details are required. A veterinarian account also asks for the clinic name, city and phone. The same account signs you in to the app and to your support requests.",
   "kurulumDosyasi": "The installer you download is ≈ {{sizeMB}} MB · the app is downloaded during installation",
-  "kurulumSonrasi": "After installation",
   "paket": {
     "ayArti": "+{{tutar}}/mo",
     "aylikEklenti": "Monthly add-on",
     "aylikEklentiEk": "+{{tutar}}/mo add-on",
+    "boyutAciklama": "The app itself is ≈ {{gb}} GB; the models of the profiles you select are added to that.",
     "onerilen": "Recommended",
     "planaDahil": "Included in your plan",
     "planaDahilNotu": "The Pet Owner and Veterinarian profiles are included in your plan; Research is a paid add-on.",
@@ -38,7 +37,6 @@
     "testUcretsiz": "During the test phase all profiles (including Research) are free.",
     "yokDahil": "None — included"
   },
-  "platformYakinda": "{{label}} · Coming soon",
   "profil": {
     "aciklama": "You choose your usage profile during installation; only the AI models you select are downloaded. You can select more than one profile and change it at any time.",
     "baslik": "Choose your profile during installation",
@@ -50,9 +48,9 @@
     "testVurgu": "all profiles (including Research) are free",
     "ucretsiz": "Free"
   },
-  "rozetSurum": "Download · v{{surum}}",
   "surumTarih": "Version {{surum}} · {{tarih}}",
   "telefonaTekDosya": "Downloads to your phone as a single file",
   "yakinda": "Coming soon",
+  "yakindaListe": "Coming soon: {{adlar}}",
   "yakindaSurum": "Coming soon · v{{surum}}"
 }

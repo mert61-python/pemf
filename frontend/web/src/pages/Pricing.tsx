@@ -3,11 +3,12 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { PLANS, ADDONS, COMPARE, RESEARCH_ADDON, FREE_MODE, COMPANY, karsilastirmaYokMu, type Plan } from '../config'
 import { planFiyatGorunumu } from '../lib/planFiyat'
-import { Check, Sparkle, Bolt } from '../components/Icons'
+import { Check, Bolt } from '../components/Icons'
 import PackageBuilder from '../components/PackageBuilder'
 import { tl } from '../lib/para'
 import { baglantiliMetin } from '../lib/metin'
 import { useTranslation } from 'react-i18next'
+import { SayfaBasi } from '../components/SayfaParcalari'
 import TicariNot from '../components/TicariNot'
 
 // ⚠️ Fiyat gösterimi ARTIK BURADA DEĞİL. Aynı hesap ana sayfada da satır içi yazılıydı; aylık
@@ -63,7 +64,7 @@ function Deger({ v }: { v: string }) {
   return (
     <span className="inline-flex items-center justify-end gap-1.5">
       <Check className="h-4 w-4 shrink-0 text-primary" />
-      <span className="text-xs text-muted">{ek || t('fiyat.var')}</span>
+      <span className="text-sm text-muted">{ek || t('fiyat.var')}</span>
     </span>
   )
 }
@@ -89,10 +90,10 @@ export default function Pricing() {
     <>
       {checkout && (
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 pt-6 sm:px-6">
-          <div className={`rounded-lg border px-4 py-3 text-sm ${
+          <div className={`rounded-lg border px-4 py-3 ${
             checkout === 'success'
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-success'
-              : 'border-amber-500/40 bg-amber-500/10 text-warning'
+              ? 'border-success/40 bg-success/10 text-success'
+              : 'border-warning/40 bg-warning/10 text-warning'
           }`}>
             {/* Metin denetimi 2026-08-20: "tekrar deneyin veya destek ile iletişime geçin" diyordu
                 ama hiçbiri tıklanabilir değildi — kullanıcı hata bandında sıkışıp kalıyordu. */}
@@ -120,71 +121,71 @@ export default function Pricing() {
 
       {FREE_MODE && (
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 pt-6 sm:px-6">
-          <div className="rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-sm text-primary">
+          <div className="rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-primary">
             {t('fiyat.testBandi1')}<strong>{t('fiyat.testBandi2')}</strong>{t('fiyat.testBandi3')}
           </div>
         </div>
       )}
 
       {/* Hero + billing toggle */}
-      <section className="bg-hero border-b border-border/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 text-center sm:px-6 sm:py-20">
-          <span className="chip"><Sparkle className="h-3.5 w-3.5" /> {t('ortak.nav.fiyatlandirma')}</span>
-          <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl">{t('fiyat.baslik')}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-muted">
+      <SayfaBasi
+        baslik={t('fiyat.baslik')}
+        giris={
+          <>
             {t('fiyat.giris1')}{' '}
-            <span className="text-fg/90 font-medium">{t('fiyat.giris2')}</span>{t('fiyat.giris3')}<span className="text-fg/90 font-medium">{t('fiyat.giris4')}</span>{t('fiyat.giris5')}
-          </p>
+            <span className="font-bold text-fg">{t('fiyat.giris2')}</span>{t('fiyat.giris3')}<span className="font-bold text-fg">{t('fiyat.giris4')}</span>{t('fiyat.giris5')}
+          </>
+        }
+      >
           {/* YH B6: İngilizce sayfada "bağlayıcı metin Türkçedir" notu (Türkçede çizilmez) */}
-          <TicariNot className="mx-auto mt-4 max-w-2xl" />
+          <TicariNot className="mt-5 max-w-2xl" />
 
           {/* [W adım 7 / site-11] Dönem düğmeleri 63×32 ve 135×32 px ölçüldü; taban 44.
               Kapı bunları aralık muafiyetiyle geçiriyordu ama parmakla ıskalanıyorlardı. */}
-          <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-border-strong bg-bg-soft p-1 text-sm">
+          <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-border-strong bg-bg p-1 text-base">
             <button onClick={() => setYearly(false)} className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 font-medium transition-colors ${!yearly ? 'bg-primary text-primary-fg' : 'text-muted'}`}>{t('fiyat.aylik')}</button>
             <button onClick={() => setYearly(true)} className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 font-medium transition-colors ${yearly ? 'bg-primary text-primary-fg' : 'text-muted'}`}>
-              {t('fiyat.yillik')}<span className={`ml-1.5 text-xs ${yearly ? 'text-primary-fg/80' : 'text-primary'}`}>{t('fiyat.ikiAyUcretsiz')}</span>
+              {t('fiyat.yillik')}<span className={`ml-1.5 text-sm ${yearly ? 'text-primary-fg' : 'text-primary'}`}>{t('fiyat.ikiAyUcretsiz')}</span>
             </button>
           </div>
 
           {/* KDV BEYANI (7. parti kararı): ödeme sayfası "gösterilen tutar KDV dâhil toplam
               bedeldir" diyordu; fiyat sayfası suskundu — aynı rakam iki sayfada farklı anlaşılıyordu.
               Tahsilat tarafı vergi EKLEMEDİĞİ için doğru beyan "dâhil"dir. */}
-          <p className="mt-4 text-xs text-muted">{t('fiyat.kdv')}</p>
+          <p className="mt-4 text-base text-muted">{t('fiyat.kdv')}</p>
 
           {/* Araştırma eklentisi — Pro/Pro+ satın alımına eklenir */}
           <div className="mt-5">
-            <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border bg-bg-soft px-4 py-2 text-sm">
-              <input type="checkbox" checked={research} onChange={(e) => setResearch(e.target.checked)} className="h-4 w-4 accent-primary" />
+            <label className="tap cursor-pointer gap-2.5 text-base">
+              <input type="checkbox" checked={research} onChange={(e) => setResearch(e.target.checked)} className="h-5 w-5 accent-primary" />
               <span className="text-muted">
                 {t('fiyat.arastirmaEkle')}<span className="font-medium text-fg">{t('indirme.paket.ayArti', { tutar: tl(RESEARCH_ADDON.monthly) })}</span>
               </span>
             </label>
           </div>
-        </div>
-      </section>
+      </SayfaBasi>
 
       {/* Seviyeler */}
-      <section className="border-b border-border/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 sm:px-6">
+      <section className="bolum">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
           <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-4">
             {PLANS.map((p) => {
               const pv = planFiyatGorunumu(p, yearly)
               return (
-                <div key={p.name} className={`card relative flex flex-col p-7 ${p.highlight ? 'ring-2 ring-primary/50 glow-ring' : ''}`}>
+                <div key={p.name} className={`card relative flex flex-col p-7 ${p.highlight ? 'border-primary' : ''}`}>
                   {p.badge && (
-                    <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-fg">
+                    <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-fg">
                       <Bolt className="h-3 w-3" /> {p.badge}
                     </span>
                   )}
-                  <div className="text-lg font-bold">{p.name}</div>
-                  <p className="mt-1 text-sm text-muted">{p.desc}</p>
+                  <h2 className="text-3xl">{p.name}</h2>
+                  <p className="mt-2 text-base text-muted">{p.desc}</p>
 
-                  <div className="mt-5 text-4xl font-extrabold tracking-tight">{pv.buyuk}</div>
-                  <div className="mt-1 text-xs text-muted">{pv.kucuk}</div>
+                  <div className="mt-5 font-baslik text-4xl leading-tight font-bold">{pv.buyuk}</div>
+                  <div className="mt-1 text-base text-muted">{pv.kucuk}</div>
 
                   {/* Jeton hakkı rozeti (eski "işlem önceliği" vurgusunun yerine — 8. parti) */}
-                  <div className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+                  <div className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold ${
                     p.highlight ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border text-muted'
                   }`}>
                     {p.highlight ? <Bolt className="h-4 w-4" /> : <span className="h-1.5 w-1.5 rounded-full bg-muted" />}
@@ -201,7 +202,7 @@ export default function Pricing() {
 
                   <ul className="mt-6 space-y-2.5 border-t border-border pt-6">
                     {p.features.map((f, i) => (
-                      <li key={i} className="flex gap-2.5 text-sm text-muted">
+                      <li key={i} className="flex gap-2.5 text-base leading-snug text-muted">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                         <span>{f}</span>
                       </li>
@@ -215,16 +216,13 @@ export default function Pricing() {
       </section>
 
       {/* Karşılaştırma — 1024 altı SATIR kartları, üstü mevcut tablo (bkz. degerGruplari yorumu) */}
-      <section className="border-b border-border/60 bg-bg-soft/50">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 sm:px-6">
-          <h2 id="plan-karsilastirmasi" className="text-2xl font-bold sm:text-3xl">{t('fiyat.karsilastirmaBaslik')}</h2>
-          <p className="mt-3 max-w-2xl text-sm text-muted lg:hidden">
-            {t('fiyat.karsilastirmaAciklama')}
-          </p>
+      <section className="bolum bolum-derin">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
+          <h2 id="plan-karsilastirmasi">{t('fiyat.karsilastirmaBaslik')}</h2>
           {/* COMPARE tarifeyi FREE_MODE'dan bağımsız yazar; test aşamasında tutar tahsil edilmez.
               Sayfa başındaki band mobilde ekran dışında kaldığı için burada bir kez daha söylenir. */}
           {FREE_MODE && (
-            <p className="mt-3 max-w-2xl text-sm text-primary">
+            <p className="mt-4 max-w-2xl text-primary">
               {t('fiyat.tarifeNotu')}
             </p>
           )}
@@ -232,10 +230,15 @@ export default function Pricing() {
           {/* ——— DAR + ORTA EKRAN (1024 altı): satır kartları ———
               ⚠️ `lg:grid-cols-*` YAZILMAZ: kullandikca-ode testi dosyadaki İLK `lg:grid-cols-(\d)`
               eşleşmesini okur ve o çıpa yukarıdaki plan ızgarasına pinlidir. */}
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:hidden">
+          <details className="mt-6 hidden max-lg:block">
+          <summary className="btn-ghost w-full [&::-webkit-details-marker]:hidden">{t('fiyat.karsilastirmaAc')}</summary>
+          <p className="mt-5 max-w-2xl text-muted lg:hidden">
+            {t('fiyat.karsilastirmaAciklama')}
+          </p>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:hidden">
             {COMPARE.filter(ayirtEdici).map((row) => (
               <div key={row.label} className="card min-w-0 p-5">
-                <h3 className="text-sm font-semibold">{row.label}</h3>
+                <h3 className="text-xl">{row.label}</h3>
                 <dl className="mt-3 space-y-2">
                   {degerGruplari(row).map((g) => (
                     <div
@@ -246,7 +249,7 @@ export default function Pricing() {
                           : 'border-border bg-bg/40'
                       }`}
                     >
-                      <dt className="min-w-0 flex-1 text-xs leading-snug">
+                      <dt className="min-w-0 flex-1 text-base leading-snug">
                         {g.planlar.map((p, i) => (
                           <span key={p.tier} className={p.highlight ? 'font-semibold text-primary' : 'text-muted'}>
                             {i > 0 && <span className="text-muted"> · </span>}
@@ -254,7 +257,7 @@ export default function Pricing() {
                           </span>
                         ))}
                       </dt>
-                      <dd className="min-w-0 max-w-[58%] break-words pl-3 text-right text-sm">
+                      <dd className="min-w-0 max-w-[58%] break-words pl-3 text-right text-base">
                         <Deger v={g.deger} />
                       </dd>
                     </div>
@@ -266,10 +269,10 @@ export default function Pricing() {
             {COMPARE.filter((r) => !ayirtEdici(r)).length > 0 && (
               <div className="card min-w-0 p-5 sm:col-span-2">
                 {/* Sayı YAZILMAZ ("dört") — PLANS büyüyünce metin yalan olurdu. */}
-                <h3 className="text-sm font-semibold">{t('fiyat.tumPlanlardaVar')}</h3>
+                <h3 className="text-xl">{t('fiyat.tumPlanlardaVar')}</h3>
                 <ul className="mt-3 space-y-2.5">
                   {COMPARE.filter((r) => !ayirtEdici(r)).map((row) => (
-                    <li key={row.label} className="flex min-w-0 gap-2.5 text-sm text-muted">
+                    <li key={row.label} className="flex min-w-0 gap-2.5 text-base text-muted">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <span className="min-w-0 break-words">
                         {row.label}
@@ -282,11 +285,13 @@ export default function Pricing() {
             )}
           </div>
 
+          </details>
+
           {/* ——— MASAÜSTÜ (1024 üstü): mevcut tablo. `overflow-x-auto` + `min-w-[560px]` KALIR:
               sayfa gövdesinin yatay kaymasını o kap engelliyor. ——— */}
           <div className="mt-8 hidden overflow-x-auto lg:block">
             <table
-              className="w-full min-w-[560px] border-collapse text-sm"
+              className="w-full min-w-[560px] border-collapse text-base"
               aria-labelledby="plan-karsilastirmasi"
             >
               <thead>
@@ -318,12 +323,11 @@ export default function Pricing() {
       </section>
 
       {/* Kullanım profilleri (kurulum) */}
-      <section className="border-b border-border/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 sm:px-6">
+      <section className="bolum">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
           <div className="max-w-2xl">
-            <span className="chip">{t('ana.profiller.rozet')}</span>
-            <h2 className="mt-4 text-2xl font-bold sm:text-3xl">{t('fiyat.neKurulacak')}</h2>
-            <p className="mt-3 text-muted">
+            <h2>{t('fiyat.neKurulacak')}</h2>
+            <p className="mt-4 text-muted">
               {t('fiyat.profilAciklama')}
             </p>
           </div>
@@ -334,24 +338,21 @@ export default function Pricing() {
       </section>
 
       {/* Eklentiler */}
-      <section className="border-b border-border/60 bg-bg-soft/50">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 sm:px-6">
+      <section className="bolum bolum-derin">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
           <div className="max-w-xl">
-            <span className="chip">{t('fiyat.eklentiler')}</span>
-            <h2 className="mt-4 text-2xl font-bold sm:text-3xl">{t('fiyat.ekOzellikler')}</h2>
-            <p className="mt-3 text-muted">{t('fiyat.eklentiAciklama')}</p>
+            <h2>{t('fiyat.ekOzellikler')}</h2>
+            <p className="mt-4 text-muted">{t('fiyat.eklentiAciklama')}</p>
           </div>
-          {/* 2026-08-09: eklenti sayısı 3'ten 2'ye indi ("Genişletilmiş Yedekleme" kaldırıldı —
-              arkasında ürün yoktu, bkz. config.ts). Sabit 3 sütun boş bir hücre bırakıyordu;
-              ızgara kalem sayısına göre daralıyor. */}
-          <div className={`mt-10 grid gap-5 ${ADDONS.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:max-w-3xl'}`}>
+          {/* 2026-08-09: "Genişletilmiş Yedekleme" kaldırıldı (arkasında ürün yoktu, bkz. config.ts) → iki eklenti, iki sütun. */}
+          <div className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:max-w-3xl">
             {ADDONS.map((a) => (
-              <div key={a.name} className="card p-6">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="font-semibold">{a.name}</h3>
-                  <span className="text-sm font-bold text-primary">{a.price}</span>
+              <div key={a.name} className="border-t-2 border-border-strong pt-4">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3>{a.name}</h3>
+                  <span className="text-right font-bold text-primary">{a.price}</span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{a.desc}</p>
+                <p className="mt-2 text-muted">{a.desc}</p>
               </div>
             ))}
           </div>
@@ -359,8 +360,8 @@ export default function Pricing() {
       </section>
 
       {/* Kurumsal + trial */}
-      <section>
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 sm:px-6">
+      <section className="bolum">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
           {/* ⚠️ YAN YANA DÜZEN `md`DE BAŞLAR, `sm`DE DEĞİL (CI ölçümü 2026-09-05). 640 px'te
               `sm:flex-row` açılıyordu ama sağdaki iki düğme `shrink-0` ile 424 px tutuyor;
               kartın iç genişliği 512 px olduğundan başlık bloğuna yer kalmıyor ve sayfa YATAY
@@ -368,10 +369,10 @@ export default function Pricing() {
               glifler daha dar olduğu için taşma GÖRÜNMÜYORDU — kırılım noktası yazı tipi
               metriklerine bu kadar yakın olmamalı. `min-w-0` da uzun kelimenin bloğu şişirmesini
               engeller. */}
-          <div className="card flex flex-col items-center gap-6 p-8 text-center md:flex-row md:justify-between md:p-10 md:text-left">
+          <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
             <div className="min-w-0">
-              <h2 className="text-2xl font-bold">{t('fiyat.zincir')}</h2>
-              <p className="mt-2 max-w-lg text-muted">{t('fiyat.zincirAciklama')}</p>
+              <h2>{t('fiyat.zincir')}</h2>
+              <p className="mt-4 max-w-lg text-muted">{t('fiyat.zincirAciklama')}</p>
             </div>
             {/* Metin denetimi 2026-08-20: "İletişime Geçin" /support'a (SSS başlığına) gidiyordu;
                 kurumsal teklif bekleyen ziyaretçi sık sorulan sorular sayfasına düşüyordu.

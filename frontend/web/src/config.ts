@@ -621,66 +621,93 @@ export const COMPARE: { label: string; values: Record<Plan['tier'], string> }[] 
  *  etiketten valans TAHMİN EDİLMEZ (yukarıdaki kural aynen). */
 export const karsilastirmaYokMu = (v: string): boolean => v.startsWith(i18n.t('icerik.karsilastir.yok'))
 
-export const FAQ = [
+/** SSS kümeleri, sayfadaki sırayla (WS1 · LISTE 17): önce kabin / kurulum, sonra seans, en sonda üyelik. */
+export const FAQ_KUMELERI = ['once', 'seans', 'uyelik'] as const
+export type SssMaddesi = { kume: (typeof FAQ_KUMELERI)[number]; readonly q: string; readonly a: string }
+
+/** Test aşamasında jeton düşülmez → analiz şu an internetsiz de çalışır; satış açılınca (FREE_MODE = false) not kendiliğinden kalkar. */
+export const sssTestNotu = (ucretsizDonem: boolean): string => (ucretsizDonem ? ` ${i18n.t('icerik.sss.testNotu')}` : '')
+
+export const FAQ: readonly SssMaddesi[] = [
   {
+    // İlk soru: cihazı olmayan ziyaretçi indirmeden ÖNCE öğrenir (LISTE 1).
+    kume: 'once',
+    get q() { return i18n.t('icerik.sss.kabin.q') },
+    get a() { return i18n.t('icerik.sss.kabin.a', { email: COMPANY.email }) },
+  },
+  {
+    kume: 'once',
     get q() { return i18n.t('icerik.sss.program.q') },
     get a() { return i18n.t('icerik.sss.program.a') },
   },
   {
+    kume: 'once',
     get q() { return i18n.t('icerik.sss.neden.q') },
     get a() { return i18n.t('icerik.sss.neden.a') },
   },
   {
+    kume: 'once',
     get q() { return i18n.t('icerik.sss.isletim.q') },
     get a() { return i18n.t('icerik.sss.isletim.a') },
   },
   {
+    kume: 'seans',
     get q() { return i18n.t('icerik.sss.internet.q') },
-    get a() { return i18n.t('icerik.sss.internet.a') },
+    get a() { return i18n.t('icerik.sss.internet.a') + sssTestNotu(FREE_MODE) },
   },
   {
+    kume: 'uyelik',
     get q() { return i18n.t('icerik.sss.jeton.q') },
     get a() { return i18n.t('icerik.sss.jeton.a') },
   },
   {
+    kume: 'uyelik',
     get q() { return i18n.t('icerik.sss.jetonBitince.q') },
-    get a() { return i18n.t('icerik.sss.jetonBitince.a') },
+    get a() { return i18n.t('icerik.sss.jetonBitince.a') + sssTestNotu(FREE_MODE) },
   },
   {
     // 8. parti (sahip isteği): "hiç önden satın almadan kullandıkça öde gibi bir üyelik olmalı."
     // Bu maddede ÜÇ soru birden cevaplanmalı — testle kilitli: (1) hiç kullanmazsam ne olur,
     // (2) ne zaman faturalanır, (3) sürpriz fatura sınırı ne (borç tavanı).
+    kume: 'uyelik',
     get q() { return i18n.t('icerik.sss.kullandikca.q') },
     get a() { return i18n.t('icerik.sss.kullandikca.a') },
   },
   {
+    kume: 'uyelik',
     get q() { return i18n.t('icerik.sss.proProPlus.q') },
     get a() { return i18n.t('icerik.sss.proProPlus.a') },
   },
   {
+    kume: 'seans',
     get q() { return i18n.t('icerik.sss.aiPro.q') },
     get a() { return i18n.t('icerik.sss.aiPro.a') },
   },
   {
+    kume: 'uyelik',
     get q() { return i18n.t('icerik.sss.deneme.q') },
     get a() { return i18n.t('icerik.sss.deneme.a') },
   },
   {
+    kume: 'uyelik',
     get q() { return i18n.t('icerik.sss.iptal.q') },
     get a() {
       return i18n.t('icerik.sss.iptal.a', { email: COMPANY.email })
     },
   },
   {
+    kume: 'once',
     get q() { return i18n.t('icerik.sss.arastirma.q') },
     get a() { return i18n.t('icerik.sss.arastirma.a') },
   },
   {
+    kume: 'seans',
     get q() { return i18n.t('icerik.sss.telefon.q') },
     get a() { return i18n.t('icerik.sss.telefon.a') },
   },
   {
+    kume: 'once',
     get q() { return i18n.t('icerik.sss.guncelleme.q') },
     get a() { return i18n.t('icerik.sss.guncelleme.a') },
   },
-] as const
+]

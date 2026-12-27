@@ -35,7 +35,7 @@ describe('site pilotu', () => {
     for (const m of ['Menü', 'Yasal', 'Özellikler', 'Fiyatlandırma', 'İndir', 'Destek', 'Vergi Dairesi: ', 'MERSIS: ', '. Tüm hakları saklıdır.']) {
       expect(h).toContain(m)
     }
-    expect(i18nMod.default.t(BRAND.sloganAnahtari)).toBe('Veteriner PEMF Terapisinde Yeni Kontrol Standardı')
+    expect(i18nMod.default.t(BRAND.sloganAnahtari)).toBe('Kabinin içini görerek seans yapın') // Y767 — TR DEĞİŞTİ
   })
 
   it('bayrak AÇIK + İngilizce: alt bilgi, menü ve başlık İngilizce; Türkçe kalmaz', async () => {
@@ -47,6 +47,6 @@ describe('site pilotu', () => {
     }
     for (const tr of ['Menü', 'Yasal', 'Özellikler', 'Tüm hakları saklıdır']) expect(h).not.toContain(tr)
     expect(NAV.map((n) => i18nMod.default.t(n.anahtar))).toEqual(['Features', 'Pricing', 'Download', 'Support'])
-    expect(i18nMod.default.t(BRAND.sloganAnahtari)).toMatch(/Veterinary PEMF/)
+    expect(i18nMod.default.t(BRAND.sloganAnahtari)).toBe('See inside the cabin while the session runs')
   })
 })
