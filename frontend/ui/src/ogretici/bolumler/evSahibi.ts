@@ -11,6 +11,7 @@
  */
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
+import { raporDugmesiEtiketi } from "@/services/raporKlasoru";
 import type { Adim, Bolum } from "@/ogretici/motor";
 
 /** `acan`: adımın öğesini açan form / sekme adımı — yarıda bırakılan bölüm oradan sürer (motor alanı INC-A-69 (4), A:G8.4). */
@@ -18,7 +19,6 @@ type SurenBolum = Bolum & { adimlar: (Adim & { acan?: string })[] };
 
 /** Balonda simgesiz (alıntının içinde "ℹ️" okunmaz). */
 const ornekSonuc = () => i18n.t("ai.fgs.agriYokDogrulanmadi").replace("ℹ️ ", "");
-const gonderDugmesi = () => i18n.t("ai.hayvanSahibi.veterinereGonder");
 
 const ST1: SurenBolum = {
   id: "st1",
@@ -66,7 +66,7 @@ const ST3: Bolum = {
   ekranlar: ["gecmis"],
   hazirla: (a) => a.hastaSec(),
   adimlar: [
-    { id: "st3.a1", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st3.a1", { dugme: gonderDugmesi() }), beklenen: "ileri" },
+    { id: "st3.a1", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st3.a1", { dugme: raporDugmesiEtiketi() }), beklenen: "ileri" },
     { id: "st3.a2", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st3.a2"), beklenen: "ileri" },
     { id: "st3.a3", ekran: "ai", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiEvSahibi.st3.a3"), beklenen: "hedef" },
     { id: "st3.a4", ekran: "gecmis", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st3.a4"), beklenen: "ileri" },
@@ -103,7 +103,7 @@ const SP1: Bolum = {
   adimlar: [
     { id: "sp1.a1", ekran: "ai", hedef: "pet-galeri", metin: () => i18n.t("ogreticiEvSahibi.sp1.a1"), beklenen: "ileri" },
     { id: "sp1.a2", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.sp1.a2", { ornek: ornekSonuc() }), beklenen: "ileri" },
-    { id: "sp1.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.sp1.a3", { dugme: gonderDugmesi() }), beklenen: "ileri" },
+    { id: "sp1.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.sp1.a3", { dugme: raporDugmesiEtiketi() }), beklenen: "ileri" },
     { id: "sp1.a4", ekran: "ai", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiEvSahibi.sp1.a4"), beklenen: "ileri" },
   ],
 };

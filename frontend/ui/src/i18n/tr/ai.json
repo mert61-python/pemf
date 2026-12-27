@@ -668,9 +668,11 @@
       "hafif": "Hafif rahatsızlık olabilir",
       "tespitYok": "Yüz net görünmüyor — karşıdan çekin"
     },
+    "raporNasilGider": "Rapor PDF dosyası olarak kaydedilir. Dosyayı veterinerinize e-posta ya da WhatsApp ile gönderin.",
     "secimDegerlendirir": "Fotoğrafı seçince değerlendirme kendiliğinden başlar.",
     "sonAnaliz": "🔬 {{ad}} · son analiz",
     "teshisEt": "Değerlendir",
+    "veterinerRaporu": "📄 Veteriner için rapor kaydet",
     "veterinereGonder": "📤 Veterinere gönder",
     "yeniFotograf": "Yeni Fotoğraf",
     "yuzBaslik": "📷 Yüzünden ağrı var mı?"

@@ -29,6 +29,8 @@ import {
 } from "@/components/domain/AnalizKosulu";
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { useToast } from "@/components/ui/ToastProvider";
+import { ucuslariUnut, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
+import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
 import { apiGet, apiPost, authHeaders, platformAlert, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
@@ -522,6 +524,103 @@ export function AiHubScreen() {
   }
 }
 
+/** Analiz kaydının (gecikmeli) kimliği; kayıt yazılamazsa null'a çözülür. */
+type KayitSozu = Promise<number | string | null> | null;
+/** Ev sahibi değerlendirmesinin sonucu: ya ekrana yazılacak yanıt + kayıt sözü ya da kullanıcıya söylenecek hata. */
+interface EvYaniti { veri?: AiResult; kayit?: KayitSozu; hata?: string }
+
+/** Fotoğrafı değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalizUcusu`): bileşen kapansa da biter. `sinyal` = kullanıcı bıraktı. */
+async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, sinyal: AbortSignal): Promise<EvYaniti> {
+  try {
+    const formData = new FormData();
+    if (Platform.OS === 'web') {
+      let blob = g.file;
+      if (!blob && g.base64) {
+        const bstr = atob(g.base64);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        blob = new Blob([u8arr], { type: 'image/jpeg' });
+      } else if (!blob && g.uri.startsWith('data:')) {
+        const arr = g.uri.split(',');
+        const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        blob = new Blob([u8arr], { type: mime });
+      } else if (!blob) {
+        throw new Error("Web ortamında geçerli bir dosya bulunamadı.");
+      }
+      formData.append("file", blob, "camera_capture.jpg");
+    } else {
+      if (g.base64) {
+        formData.append("image_base64", g.base64);
+      } else {
+        formData.append("file", { uri: g.uri, name: "camera_capture.jpg", type: "image/jpeg" } as any);
+      }
+    }
+    // Zaman aşımı YOKTU: yarı-açık bağlantıda (tünel takılı / captive portal) fetch ne çözülür
+    // ne reddedilir → değerlendirme sonsuza dek "Analiz Ediliyor…"da kilitlenirdi.
+    const ctrl = new AbortController();
+    sinyal.addEventListener("abort", () => ctrl.abort()); // INC-B-29: "Yeni Fotoğraf" isteği keser
+    const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS); // ilk kullanımda model yüklemesi uzun sürebilir
+    let response: Response;
+    try {
+      response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/vision/landmark", {
+        method: "POST",
+        body: formData,
+        headers: { "Accept": "application/json", ...authHeaders() },
+        signal: ctrl.signal,
+      });
+    } finally {
+      clearTimeout(to);
+    }
+    const data = await response.json();
+    if (sinyal.aborted) return {}; // INC-B-29: bırakılan değerlendirme kayda da gitmez
+    if (!response.ok || data.status !== "success") return { hata: aiDetayCumlesi(data?.detail, i18n.t("ai.hata.teshisSirasinda")) };
+    // AI Geçmişi'ne kaydet (ev sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu). ⚠️ D2.69 (B-6.29): seçili hastanın
+    // ADIYLA. UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin").
+    return {
+      veri: data,
+      kayit: basarisizGorselSonuc(data) ? null
+        : logAiResult(hasta, "Ağrı Analizi (FGS)", summarizeVision(data), { moduleId: "landmark", inputType: "image", detail: data }),
+    };
+  } catch (error) {
+    return { hata: aiHataMesaji(error, i18n.t("ai.hata.baglanti")) };
+  }
+}
+
+/** Kedi sesini değerlendir + Geçmiş'e yaz — `evFotografiDegerlendir` ile aynı sözleşme. */
+async function evSesiDegerlendir(ses: { webFile: any; uri: string; fileName: string }, hasta: HastaAnligi, sinyal: AbortSignal): Promise<EvYaniti> {
+  try {
+    // ⚠️ Web'de CANLI KAYIT `webFile` üretmez (yalnız `blob:` URI) — eskiden burada
+    // native dalına düşülüp `expo-file-system` çağrılıyor ve web'de çöküyordu. Yükleme
+    // artık platform+veri'ye göre tek yerde kuruluyor (utils/sesYukleme).
+    const formData = await sesFormDataHazirla(ses, Platform.OS === "web",
+      (uri) => FileSystemLegacy.readAsStringAsync(uri, { encoding: "base64" as any }));
+    const ctrl = new AbortController();
+    sinyal.addEventListener("abort", () => ctrl.abort());
+    const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
+    const response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/sound/cat", {
+      method: "POST", body: formData, headers: { Accept: "application/json", ...authHeaders() }, signal: ctrl.signal,
+    });
+    clearTimeout(to);
+    const data = await response.json();
+    if (sinyal.aborted) return {};
+    if (!response.ok || data.status !== "success") return { hata: aiDetayCumlesi(data?.detail, i18n.t("ai.hata.analizSirasinda")) };
+    // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ (Geçmiş'te / hayvan kartında uyarısız "Kavga %56" kalıyordu)
+    if (data.guvenilir !== false) void logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
+    return { veri: data };
+  } catch (e) {
+    return { hata: aiHataMesaji(e, i18n.t("ai.hata.hataIleti", { ileti: errorMessage(e).slice(0, 120) })) };
+  }
+}
+
 function PetOwnerAiScreen() {
   const { t } = useTranslation();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
@@ -532,26 +631,31 @@ function PetOwnerAiScreen() {
   const [imageUri, setImageUri] = useState<string | null>(moduleCache.pet_owner?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(moduleCache.pet_owner?.imageBase64 ?? null);
   const [imageFile, setImageFile] = useState<any>(moduleCache.pet_owner?.imageFile ?? null);
-  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiResult | null>(moduleCache.pet_owner?.result ?? null);
-  const [treatmentStatus, setTreatmentStatus] = useState<string>("");
+  // UX-104 (B6, G5b-4a): sonucun Geçmiş kaydı — rapor düğmesi o kaydın PDF'ini verir (eskiden Geçmiş → kayıt → kaydır → 962 px).
+  // DA-16: kayıt SÖZÜ sonuçla birlikte önbellekte durur → ekrandan çıkıp dönünce düğme geri gelir; kimlik yalnız KENDİ sonucuna bağlanır.
+  const [kayit, setKayit] = useState<KayitSozu>(moduleCache.pet_owner?.kayit ?? null);
+  const [gelenKimlik, setGelenKimlik] = useState<{ kayit: KayitSozu; kimlik: number | string | null } | null>(null);
+  useEffect(() => { void kayit?.then((kimlik) => setGelenKimlik({ kayit, kimlik })); }, [kayit]);
+  const kayitKimligi = kayit && gelenKimlik?.kayit === kayit ? gelenKimlik.kimlik : null;
+  // BG40: bilgisayarda kaydedilen raporun adı → dosya nerede, nasıl gönderilir ([Klasörü aç]).
+  const [kaydedilenRapor, setKaydedilenRapor] = useState<string | null>(null);
+  // BG38: değerlendirme ekrandan bağımsız sürer; dönen ekran "sürüyor"u ya da sonucu bulur (ikinci kez basıp ikinci kayıt açılmaz).
+  // INC-B-29 (Y666): "Yeni Fotoğraf" ve yeni seçim uçuştakini iptal eder — eski yanıt ne ekrana ne kayda.
+  const ucus = useAnalizUcusu<EvYaniti>("ev_fotograf", (y) => {
+    if (y.hata !== undefined) { showToast(y.hata, "error"); return; }
+    setResult(y.veri ?? null);
+    setKayit(y.kayit ?? null);
+  });
+  const loading = ucus.bas !== null;
   const [longLoading, setLongLoading] = useState(false);
   useEffect(() => {
-    if (!loading) { setLongLoading(false); return; }
-    const t = setTimeout(() => setLongLoading(true), 8000);
+    if (ucus.bas === null) { setLongLoading(false); return; }
+    const t = setTimeout(() => setLongLoading(true), Math.max(0, 8000 - (Date.now() - ucus.bas)));
     return () => clearTimeout(t);
-  }, [loading]);
-  // INC-B-29 (Y666; erken inceleme A:G5b-1b P2 / DOG-2): seçim = değerlendirme (UX-053) olunca uçuştaki istek "Yeni Fotoğraf" + yeni
-  // seçimle YARIŞIYORDU — eski yanıt yeni görüntünün altına düşüyor, Geçmiş'e yanlış görüntünün sonucu yazılıyor, ilk `finally` yeni
-  // değerlendirme sürerken bekleme göstergesini kapatıyordu. İstek NESLİ (ScratchModule `istekRef` deseni): "Yeni Fotoğraf" uçuştaki
-  // isteği İPTAL eder ve neslini geçersiz kılar — eski yanıt ne ekrana ne kayda. ⚠️ D2.E09 (Y87): unmount (hasta değişimi) nesli
-  // ARTIRMAZ — uçuştaki analiz başlatıldığı hastaya yazılır.
-  const istekRef = useRef(0);
-  const ucustakiRef = useRef<AbortController | null>(null);
-  // UX-104 (B6, G5b-4a): sonucun Geçmiş kaydı — "Veterinere gönder" o kaydın PDF'ini paylaşır (eskiden Geçmiş → kayıt → kaydır → 962 px).
-  const [kayitKimligi, setKayitKimligi] = useState<number | string | null>(null);
+  }, [ucus.bas]);
   // Cache'i güncel tut → unmount'ta (tab değişimi) sonuç/görüntü korunur. resetAiCachesForOwner (profil/hasta değişimi) temizler.
-  useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile }; }, [result, imageUri, imageBase64, imageFile]);
+  useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile, kayit }; }, [result, imageUri, imageBase64, imageFile, kayit]);
 
   // ── "KALDIĞIN YERDEN" (sahip isteği 2026-09-12, ev sahibi önerisi #2) ────────────
   // Ev sahibi uygulamayı "Mia'ya tekrar bakayım" diye açıyor. Seçili hastanın SON analizini
@@ -595,7 +699,8 @@ function PetOwnerAiScreen() {
   const goruntuyuKaldir = () => {
     // KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi BIRAKILIR — tam boyutlu görüntüler bellekte birikiyordu.
     if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
-    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
+    ucus.birak(); // INC-B-29: uçuştaki değerlendirme İPTAL (eski yanıt ne ekrana ne kayda)
+    setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null); setKayit(null); setKaydedilenRapor(null);
   };
   const goruntuyuKoy = (g: SecilenGorsel) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); };
   const izin = useIzinRed(); // DA-15: kamera reddi kalıcı kutu + [Telefon ayarlarını aç]
@@ -603,95 +708,17 @@ function PetOwnerAiScreen() {
     modul: "pet_owner", duzenle: true, kalite: 0.7, gorunen: imageUri, izin,
     baslarken: goruntuyuKaldir,
     // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok). Yarım kalan çekim geri alınınca BAŞLAMAZ.
-    secildi: (g) => { goruntuyuKoy(g); void analyzeImage(g); },
+    secildi: (g) => { goruntuyuKoy(g); degerlendir(g); },
     geriAlindi: goruntuyuKoy,
   });
 
   // UX-053: seçimden HEMEN sonra çağrılınca görüntü durum kapanışında henüz YOK (bu çizimin değeri) → yeni görüntü AÇIKÇA verilir;
   // düğmeden (yeniden deneme) çağrılınca durumdaki görüntü.
-  const analyzeImage = async (girdi?: SecilenGorsel) => {
+  const degerlendir = (g: SecilenGorsel) => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
-    const gUri = girdi ? girdi.uri : imageUri;
-    const gBase64 = girdi ? girdi.base64 : imageBase64;
-    const gFile = girdi ? girdi.file : imageFile;
-    /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
-    if (!gUri) return;
-    const benimIstek = ++istekRef.current; // INC-B-29
-    setLoading(true);
-    setKayitKimligi(null); // UX-104: önceki analizin kaydı yeni sonuca bağlanmaz (yeni kayıt kimliği gelene dek düğme yok)
-    try {
-      const formData = new FormData();
-      if (Platform.OS === 'web') {
-        let blob = gFile;
-        if (!blob && gBase64) {
-          const bstr = atob(gBase64);
-          let n = bstr.length;
-          const u8arr = new Uint8Array(n);
-          while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-          }
-          blob = new Blob([u8arr], { type: 'image/jpeg' });
-        } else if (!blob && gUri && gUri.startsWith('data:')) {
-          const arr = gUri.split(',');
-          const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-          const bstr = atob(arr[1]);
-          let n = bstr.length;
-          const u8arr = new Uint8Array(n);
-          while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-          }
-          blob = new Blob([u8arr], { type: mime });
-        } else if (!blob) {
-          throw new Error("Web ortamında geçerli bir dosya bulunamadı.");
-        }
-        formData.append("file", blob, "camera_capture.jpg");
-      } else {
-        if (gBase64) {
-          formData.append("image_base64", gBase64);
-        } else {
-          formData.append("file", { uri: gUri, name: "camera_capture.jpg", type: "image/jpeg" } as any);
-        }
-      }
-      // Zaman aşımı YOKTU: yarı-açık bağlantıda (tünel takılı / captive portal) fetch ne çözülür
-      // ne reddedilir → `finally` hiç çalışmaz, buton sonsuza dek "Analiz Ediliyor…"da kilitlenirdi.
-      const ctrl = new AbortController();
-      ucustakiRef.current = ctrl; // INC-B-29: "Yeni Fotoğraf" bunu iptal eder
-      const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS); // ilk kullanımda model yüklemesi uzun sürebilir
-      let response: Response;
-      try {
-        response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/vision/landmark", {
-          method: "POST",
-          body: formData,
-          headers: { "Accept": "application/json", ...authHeaders() },
-          signal: ctrl.signal,
-        });
-      } finally {
-        clearTimeout(to);
-      }
-      const data = await response.json();
-      if (benimIstek !== istekRef.current) return; // INC-B-29: eskimiş istek — ne ekrana ne kayda
-      if (response.ok && data.status === "success") {
-        setResult(data);
-        // AI Geçmişi'ne kaydet (Evcil Hayvan Sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu).
-        // ⚠️ D2.69 (B-6.29): seçili hastanın ADIYLA — eskiden "" yazılıyordu, ev sahibi geçmişinde hayvan ayrımı oluşmuyordu.
-        // UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin")
-        if (!basarisizGorselSonuc(data)) {
-          void logAiResult(hasta, "Ağrı Analizi (FGS)", summarizeVision(data), { moduleId: "landmark", inputType: "image", detail: data })
-            .then((kimlik) => { if (benimIstek === istekRef.current) setKayitKimligi(kimlik); }); // UX-104: eskimiş analizin kaydı karta bağlanmaz
-        }
-      } else {
-        showToast(aiDetayCumlesi(data?.detail, t("ai.hata.teshisSirasinda")), "error");
-      }
-    } catch (error) {
-      if (benimIstek !== istekRef.current) return; // INC-B-29: "Yeni Fotoğraf"ın iptal ettiği istek hata söylemez
-      // Satır-içi AbortError ayrımı `aiHataMesaji`ye devredildi (2026-08-12): mesaj tek
-      // kaynaktan gelsin. Eski metin "bağlantıyı kontrol edin" diyordu — zaman aşımında
-      // bağlantı SAĞLAMDIR, yanıltıcıydı.
-      showToast(aiHataMesaji(error, t("ai.hata.baglanti")), "error");
-    } finally {
-      if (benimIstek === istekRef.current) { setLoading(false); ucustakiRef.current = null; } // INC-B-29: yalnız SON istek kapatır
-    }
+    ucus.baslat((sinyal) => evFotografiDegerlendir(g, hasta, sinyal));
   };
+  const yenidenDegerlendir = () => degerlendir({ uri: imageUri!, base64: imageBase64, file: imageFile }); // düğme yalnız görüntü varken çizilir
 
   // NOT: Evcil Hayvan Sahibi profili YALNIZ ANALİZ yapar — otonom rahatlama terapisi (auto_preset)
   // buradan KALDIRILDI. Ev kullanıcısı cihaz sürmez; ağrı bulgusunda veteriner hekime yönlendirilir.
@@ -774,28 +801,21 @@ function PetOwnerAiScreen() {
                     yüklemediği bir fotoğrafın sonucuna bakıyor sanıyordu. */}
                 {/* KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi BIRAKILIR — eskiden bırakılmadan siliniyordu, gün boyu
                     açık klinik istemcisinde tam boyutlu görüntüler bellekte birikiyordu. Yerelde (file://) bırakılacak adres yok. */}
-                {/* INC-B-29: uçuştaki değerlendirme İPTAL edilir ve nesli geçersiz kılınır (eski yanıt ne ekrana ne kayda). */}
-                <Button variant="secondary" label={t("ai.hayvanSahibi.yeniFotograf")} onPress={() => {
-                  istekRef.current++;
-                  ucustakiRef.current?.abort();
-                  ucustakiRef.current = null;
-                  setLoading(false);
-                  gorsel.birak();
-                  goruntuyuKaldir();
-                }} />
+                {/* INC-B-29: `goruntuyuKaldir` uçuştaki değerlendirmeyi de iptal eder (eski yanıt ne ekrana ne kayda). */}
+                <Button variant="secondary" label={t("ai.hayvanSahibi.yeniFotograf")} onPress={() => { gorsel.birak(); goruntuyuKaldir(); }} />
               </View>
               {/* UX-053 / UX-103: değerlendirme seçimle başlar; sonuç gelince düğme KALKAR (yeniden basıp geçmişe ikinci kayıt yazılmaz).
                   Sonuç yokken (sürerken pasif / başarısız olunca yeniden dene) görünür. */}
               {!result ? (
                 <View style={{ flex: 1 }}>
-                  <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} />
+                  <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={yenidenDegerlendir} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} />
                 </View>
               ) : null}
             </View>
             {/* INC-B-10: bekleme çubuğu + hata kutusu yan yana düğme satırının DIŞINDA, tam genişlikte — "Değerlendir"in yarım sütununda
                 telefonda (~140 dp) "Ne yapmalı" 15–20 satıra bölünüyordu (Kedi Sesi modülündeki yerleşimle aynı). */}
-            <AnalizBekleme yukleniyor={loading} />
-            <AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} />
+            <AnalizBekleme yukleniyor={loading} bas={ucus.bas} />
+            <AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={yenidenDegerlendir} />
           </View>
         )}
 
@@ -871,23 +891,30 @@ function PetOwnerAiScreen() {
                 )}
               </View>
 
-              {/* UX-104 (B6, G5b-4a): sonuç kartında tek dokunuşla [📤 Veterinere gönder] — kaydın PDF'i (telefonda paylaş penceresi,
-                  bilgisayarda Raporlar klasörü; `downloadFileWithAuth`). Kayıt yokken (yazılamadı / yüz bulunamadı) düğme yok. */}
+              {/* UX-104 (B6, G5b-4a): sonuç kartında tek dokunuşla kaydın PDF'i (telefonda paylaş penceresi, bilgisayarda Raporlar klasörü;
+                  `downloadFileWithAuth`). Kayıt yokken (yazılamadı / yüz bulunamadı) düğme yok. BG40: bilgisayarda düğme "gönder" demez;
+                  dosyanın adı, klasörü ve nasıl gönderileceği yazar. */}
               {kayitKimligi != null && !notDetected ? (
-                <View style={{ marginTop: spacing.md }}>
+                <View style={{ marginTop: spacing.md, gap: spacing.sm }}>
                   <Button
                     variant="secondary"
-                    label={t("ai.hayvanSahibi.veterinereGonder")}
+                    label={raporDugmesiEtiketi()}
                     onPress={() => paylasimModulu().downloadFileWithAuth(
                       `${serviceConfig.apiBaseUrl}/ai/log/${kayitKimligi}/pdf`,
                       `PEMF_AI_${secili?.name || "analiz"}_${kayitKimligi}.pdf`,
                       (m, tur) => anlikToast(m, tur),
-                      { kaydedildi: (ad) => anlikToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success") },
+                      { kaydedildi: setKaydedilenRapor },
                     )}
                   />
+                  {kaydedilenRapor ? (
+                    <View testID="pet-rapor-kaydedildi" style={{ gap: spacing.sm }}>
+                      <Text style={styles.body} selectable>{t("seans.indir.raporlaraKaydedildiYalin", { ad: kaydedilenRapor })}</Text>
+                      <Button variant="secondary" label={t("seans.indir.klasoruAc")} accessibilityLabel={t("seans.indir.klasoruAcEtiketi")} onPress={() => void raporKlasorunuAc()} />
+                    </View>
+                  ) : null}
+                  {Platform.OS === "web" ? <Text style={styles.photoGuideItem}>{t("ai.hayvanSahibi.raporNasilGider")}</Text> : null}
                 </View>
               ) : null}
-              {treatmentStatus ? <Text style={[styles.statusText, { textAlign: 'center', marginTop: spacing.md }]}>{treatmentStatus}</Text> : null}
             </View>
           );
         })()}
@@ -941,11 +968,16 @@ function PetOwnerSoundCard() {
   const [webFile, setWebFile] = useState<any>(moduleCache.pet_owner_sound?.webFile ?? null);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [isRecording, setIsRecording] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiResult | null>(moduleCache.pet_owner_sound?.result ?? null);
-  const [treatmentStatus, setTreatmentStatus] = useState<string>("");
   // Sonuç tab değişince kaybolmasın (yeni kayda/hastaya kadar kalıcı) — modül-cache.
   useEffect(() => { moduleCache.pet_owner_sound = { result, audioUri, fileName, webFile }; }, [result, audioUri, fileName, webFile]);
+
+  // BG38: ses değerlendirmesi de ekrandan bağımsız sürer; yeni ses seçilince uçuştaki bırakılır (sonucu yeni sesin altına düşmez).
+  const ucus = useAnalizUcusu<EvYaniti>("ev_ses", (y) => {
+    if (y.hata !== undefined) { showToast(y.hata, "error"); return; }
+    setResult(y.veri ?? null);
+  });
+  const loading = ucus.bas !== null;
 
   const izin = useIzinRed();  // UX-102: ret → kalıcı kutu + [Telefon ayarlarını aç]
   const startRecording = async () => {
@@ -956,7 +988,8 @@ function PetOwnerSoundCard() {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
-      setIsRecording(true); setResult(null); setAudioUri(null); setWebFile(null); setTreatmentStatus("");
+      ucus.birak();
+      setIsRecording(true); setResult(null); setAudioUri(null); setWebFile(null);
     } catch (e) {
       anlikToast(t("ai.ses.kayitBaslatilamadi"), "error");
     }
@@ -978,50 +1011,22 @@ function PetOwnerSoundCard() {
       input.type = 'file'; input.accept = 'audio/*';
       input.onchange = (e: Event) => {
         const f = (e.target as HTMLInputElement).files?.[0];
-        if (f) { setWebFile(f); setFileName(f.name); setAudioUri("web"); setResult(null); setTreatmentStatus(""); }
+        if (f) { ucus.birak(); setWebFile(f); setFileName(f.name); setAudioUri("web"); setResult(null); }
       };
       input.click();
     } else {
       const res = await DocumentPicker.getDocumentAsync({ type: ["audio/*"], copyToCacheDirectory: true });
       if (!res.canceled && res.assets?.[0]) {
-        setAudioUri(res.assets[0].uri); setFileName(res.assets[0].name); setWebFile(null); setResult(null); setTreatmentStatus("");
+        ucus.birak();
+        setAudioUri(res.assets[0].uri); setFileName(res.assets[0].name); setWebFile(null); setResult(null);
       }
     }
   };
 
-  const analyze = async () => {
+  const analyze = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
-    /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
-    if (!audioUri) return;
-    setLoading(true);
-    try {
-      // ⚠️ Web'de CANLI KAYIT `webFile` üretmez (yalnız `blob:` URI) — eskiden burada
-      // native dalına düşülüp `expo-file-system` çağrılıyor ve web'de çöküyordu. Yükleme
-      // artık platform+veri'ye göre tek yerde kuruluyor (utils/sesYukleme).
-      const formData = await sesFormDataHazirla(
-        { webFile, uri: audioUri, fileName: fileName || "sound.mp3" },
-        Platform.OS === "web",
-        (uri) => FileSystemLegacy.readAsStringAsync(uri, { encoding: "base64" as any }),
-      );
-      const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
-      const response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/sound/cat", {
-        method: "POST", body: formData, headers: { Accept: "application/json", ...authHeaders() }, signal: ctrl.signal,
-      });
-      clearTimeout(to);
-      const data = await response.json();
-      if (response.ok && data.status === "success") {
-        setResult(data);
-        // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ (Geçmiş'te / hayvan kartında uyarısız "Kavga %56" kalıyordu)
-        if (data.guvenilir !== false) logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
-      } else {
-        showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
-      }
-    } catch (e) {
-      showToast(aiHataMesaji(e, t("ai.hata.hataIleti", { ileti: errorMessage(e).slice(0, 120) })), "error");
-    } finally {
-      setLoading(false);
-    }
+    const ses = { webFile, uri: audioUri!, fileName: fileName || "sound.mp3" }; // düğme ses yokken pasif
+    ucus.baslat((sinyal) => evSesiDegerlendir(ses, hasta, sinyal));
   };
 
   // Evcil Hayvan Sahibi = YALNIZ ANALİZ: ses ağrı bulgusunda otonom terapi (auto_preset) KALDIRILDI;
@@ -1062,7 +1067,7 @@ function PetOwnerSoundCard() {
       </View>
 
       <View style={{ marginTop: spacing.md }}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri} />
       </View>
 
       {advice && (
@@ -1093,7 +1098,6 @@ function PetOwnerSoundCard() {
               </View>
             </>
           )}
-          {treatmentStatus ? <Text style={[styles.statusText, { textAlign: "center", marginTop: spacing.md }]}>{treatmentStatus}</Text> : null}
         </View>
       )}
     </Card>
@@ -1249,9 +1253,9 @@ const galeriEtiketi = (): string => (Platform.OS === "web" ? i18n.t("ai.ortak.do
 
 /** UX-118: analiz beklerken tek ipucu düğmedeki kesik "Analiz Ediliyor…" idi → süre beklentisi + geçen süreyle dolan çubuk
  *  (30 sn'de %95'te DURUR — bitmiş gibi görünmez). Yanıt gelince (yukleniyor false) kaybolur ve sayaç sıfırlanır. */
-function AnalizBekleme({ yukleniyor }: { yukleniyor: boolean }) {
+function AnalizBekleme({ yukleniyor, bas }: { yukleniyor: boolean; /** BG38: değerlendirmenin başlangıç anı (dönen ekran gerçek süreyi gösterir). */ bas?: number | null }) {
   const { t } = useTranslation();
-  const [sn, setSn] = useState(0);
+  const [sn, setSn] = useState(() => (bas ? Math.floor((Date.now() - bas) / 1000) : 0));
   useEffect(() => {
     if (!yukleniyor) {
       setSn(0);
@@ -1656,6 +1660,7 @@ function resetAiCachesForOwner(owner: string | null): boolean {
     }
   };
   for (const k of Object.keys(visionCache)) { revoke(visionCache[k]?.imageUri); delete visionCache[k]; }
+  ucuslariUnut();
   for (const k of Object.keys(moduleCache)) { revoke(moduleCache[k]?.imageUri); delete moduleCache[k]; }
   aiCacheOwner = owner;
   return true;
@@ -5395,7 +5400,6 @@ const styles = StyleSheet.create({
   recommendationText: { color: colors.text, fontSize: typography.small, marginBottom: spacing.md },
   startTherapyBtn: { backgroundColor: colors.success, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: spacing.md, borderRadius: radius.md, gap: spacing.sm },
   startTherapyText: { color: '#fff', fontWeight: '800', fontSize: typography.body },
-  statusText: { color: colors.primary, fontWeight: 'bold' },
   autoAdjustBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderWidth: 1, borderColor: colors.primary, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm },
   autoAdjustActive: { backgroundColor: colors.primary },
   autoAdjustText: { color: colors.primary, fontSize: typography.small, fontWeight: 'bold' },

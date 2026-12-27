@@ -11,6 +11,8 @@ type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps {
   label: string;
+  /** Sesli okumada etiketten farklı ad (aynı adlı düğmeler ayrılsın); verilmezse etiket. */
+  accessibilityLabel?: string;
   icon?: ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -35,7 +37,7 @@ const GLOW: Partial<Record<ButtonVariant, "glowPrimary" | "glowDanger" | "glowSu
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function Button({
-  label, icon, variant = "primary", size = "md", onPress, disabled, loading, block,
+  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, loading, block,
 }: ButtonProps) {
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
   const lastPressRef = useRef(0);
@@ -85,6 +87,7 @@ export function Button({
   return (
     <AnimatedPressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
       onPress={handlePress}

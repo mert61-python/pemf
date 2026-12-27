@@ -35,6 +35,7 @@ import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
 import i18n from "i18next";
 import { emitToast } from "@/services/toastBridge";
+import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 import { TakipGrafigi } from "@/components/domain/TakipGrafigi";
 import { takipSerisiKur } from "@/utils/takipSerisi";
 import { kapsamda, kayitHastaAnahtari } from "@/utils/sonAnaliz";
@@ -112,12 +113,6 @@ export function AiHistoryScreen() {
   const [expanded, setExpanded] = useState<number | null>(null);
   // UX-051: bu oturumda bilgisayarda Raporlar klasörüne KAYDEDİLEN analiz kayıtları → yanlarında [📂 Klasörü aç] (dosyayı bulabilsin).
   const [kaydedilenler, setKaydedilenler] = useState<Set<number>>(() => new Set());
-  const raporKlasorunuAc = async () => {
-    const r = await apiPost<{ status: string; yol?: string } | null>("/history/raporlar_klasoru/ac", {}, null);
-    if (r?.status === "success") emitToast(t("seans.gecmis.raporKlasoruAcildi", { yol: r.yol ?? "" }), "success");
-    else if (r?.status === "uzak") emitToast(t("seans.gecmis.raporKlasoruUzak", { yol: r.yol ?? "" }), "info");
-    else emitToast(t("seans.gecmis.raporKlasoruAcilamadi"), "error");
-  };
   // ⚠️ D2.E12 (İG-6.115): yarım değerlendirme taslakları (kayıt kimliği → form + gerekçe) ÜST bileşende — kart kapanıp
   // açılınca (AiReviewControls sökülür) gerekçe kaybolmaz. YALNIZ BELLEKTE: diske/depoya yazılmaz (KVKK).
   const [taslaklar, setTaslaklar] = useState<Record<number, DegerlendirmeTaslagi>>({});
@@ -661,7 +656,7 @@ export function AiHistoryScreen() {
                         accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: it.module_label || it.module_id })}
                         testID={`ai-paylas-${it.id}`}>
                         <Share2 color={colors.primary} size={rs(14)} />
-                        <Text style={styles.paylasText}>{evSahibi ? t("ai.hayvanSahibi.veterinereGonder") : t("ai.gecmis.paylas")}</Text>
+                        <Text style={styles.paylasText}>{evSahibi ? raporDugmesiEtiketi() : t("ai.gecmis.paylas")}</Text>
                       </TouchableOpacity>
                       {kaydedilenler.has(it.id) ? (
                         <TouchableOpacity
