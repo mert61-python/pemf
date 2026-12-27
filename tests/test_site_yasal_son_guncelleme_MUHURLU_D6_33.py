@@ -38,7 +38,7 @@ MUHUR = {
     "tarih_en": "December 27, 2026",
     "tarih_iso": "2026-12-27",
     #: Bağlayıcı TR metni son değiştiren commit (analitik çerez cümlesi, WS1 · Y767) — geçmiş kolu bunu doğrular. Dal yeniden tabanlanırsa kimlik değişir → yenileyin.
-    "kaynak_commit": "99ee4240",
+    "kaynak_commit": "bebd07bf",
 }
 
 _WEB = KOK / "frontend" / "web"
