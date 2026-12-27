@@ -245,6 +245,12 @@ def test_DA22_iki_stil_nesnesi_birbirine_karismaz():
     assert _kaynagi_tara(kucuk + buyuk)[0] == [(2, "")]
 
 
+def test_DA22_ic_nesne_stil_sayilmaz():
+    """Stilin içindeki nesne (`shadowOffset: {…}`) ayrı bir stil değildir; tek satırda da doğrudan çocuklar okunur."""
+    src = "const s = StyleSheet.create({ a: { shadowOffset: { width: 0 }, height: 4 }, b: { flex: 1 } });"
+    assert _stil_nesneleri(src) == {"s.a": "{ shadowOffset: { width: 0 }, height: 4 }", "s.b": "{ flex: 1 }"}
+
+
 def test_DA22_uretimdeki_her_stil_nesnesi_cozuluyor():
     """Kaynakta `StyleSheet.create` yazan her dosya için en az bir stil çözülür (yeni bir yazım biçimi kapıyı sessizce kör etmesin)."""
     _arayuz_kaynagi()
