@@ -595,8 +595,15 @@
     "acilDurdurKartYaziliyor": "⛔ EMERGENCY STOP could not be verified — the device board's firmware is being updated and the board does not respond to the STOP command meanwhile; the coils may not have stopped. If a coil is running, cut the device's power; do not unplug the USB cable until the update finishes.",
     "acilDurdurTeyitsiz": "⛔ EMERGENCY STOP could not be verified — the STOP command may not have reached the device board, the coils may not have stopped. Cut the device's power or unplug the USB cable.",
     "acilDurdurUygulandi": "Emergency stop applied",
+    "aiProBaslamadi": "⚠️ AI Pro driving did not start: {{neden}}. The coils never ran, the session is still open. Check the cabin; on the screen, press Resume to start driving or End to finish the session.",
     "aiProDozUretmedi": "⚠️ AI Pro: the dose model did not produce a valid dose — the coils were NOT driven in this frame (if they were, they are stopped). Stop AI Pro and start it again; if it repeats, contact technical support.",
+    "aiProDurmaNedeni": {
+      "doz": "the dose model did not produce a valid dose",
+      "hedef": "the target was lost",
+      "kamera": "no picture from the cabin camera"
+    },
     "aiProKabinYapilandirma": "⚠️ AI Pro: the cabin configuration cannot be read — the coils will NOT be driven because the target cannot be verified. Repositioning the animal will not fix this: check the cabin configuration file (installation) or contact technical support.",
+    "aiProKendiligindenDurdu": "⚠️ AI Pro stopped on its own: {{neden}}. The coils were stopped, the session is still open. Check the cabin; on the screen, press Resume to continue or End to finish the session.",
     "aiProPlandanCikti": "Coil {{coil}} was removed from the AI Pro plan — the operator stopped it; AI Pro will not drive this coil until the end of the session, the other coils are still running.",
     "akimGuvenilmez": "⚠️ Coil {{coil}}: the current measurement is not reliable on this coil — no current was written to the dose record.",
     "alanDogrulanamadi": "⚠️ The cabin sensor (MLX, board channel {{coil}}) could not be verified — the measured field (mT) is not shown and is not written to the record. Report it to technical support (code: FW-ALAN).",
@@ -625,8 +632,8 @@
     },
     "estopEspOnayYok": "⚠️ Coil {{coil}}: the ESP did NOT confirm the emergency stop — check the coil by hand",
     "estopEspReddetti": "⚠️ Coil {{coil}}: the emergency stop command was REJECTED by the ESP — check the coil by hand",
-    "kapanisMandal": "🔒 The app was closed while a session / coil was running — the coils were stopped and the EMERGENCY STOP latch was set. Before restarting, check the coils and press \"Unlock\".",
-    "kapanisMandalTeyitsiz": "🔒 The app was closed while a session / coil was running — it could not be verified that the coils stopped, and the EMERGENCY STOP latch was set. Before restarting, check the coils and press \"Unlock\".",
+    "kapanisMandal": "🔒 The app was closed while a session / coil was running — the coils were stopped and the EMERGENCY STOP lock is now on. Before restarting, check the coils and press \"Unlock\".",
+    "kapanisMandalTeyitsiz": "🔒 The app was closed while a session / coil was running — the device did not report that the coils stopped, they MAY STILL BE RUNNING; the EMERGENCY STOP lock is now on. Before restarting, check the coils and press \"Unlock\".",
     "kaynak": {
       "aiProBaslatilamadi": "AI Pro could not start — stop",
       "aiProDurdurma": "AI Pro stop",
@@ -634,15 +641,15 @@
       "aiProHedefKaybiMobil": "AI Pro target-loss stop (mobile frame)",
       "aiProSabitNumuneDurdu": "AI Pro plate-verification stop",
       "sahipsiz": "Orphan coil stop",
-      "sifirHz": "0 Hz session request (A-05) — while latched",
+      "sifirHz": "0 Hz session request (while the EMERGENCY STOP is locked)",
       "sureDoldu": "Time is up — automatic stop",
       "telafiStop": "Compensating STOP (a stop arrived while the START was being published)"
     },
     "komutReddetti": "⚠️ Coil {{coil}} REJECTED the command — {{sebep}}",
     "kosuKaydiDuzeltildi": "; the run record was corrected",
     "mandalSifirlandi": "The EMERGENCY STOP was UNLOCKED — the coils were not started; to continue the session, press Start separately.",
-    "mandalStmKopma": "🔒 The STM32 connection was lost while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Unlock\".",
-    "mandalStmWatchdog": "🔒 The STM32 watchdog timed out while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Unlock\".",
+    "mandalStmKopma": "🔒 The STM32 connection was lost while a coil was running — the EMERGENCY STOP lock is now on. Check the coils; to start again, first press \"Unlock\".",
+    "mandalStmWatchdog": "🔒 While a coil was running, the device board stopped getting a signal from the computer (the computer may have gone to sleep or frozen, or the USB cable may be unplugged) — the EMERGENCY STOP lock is now on. Check the coils, the computer's sleep setting and the USB cable; to start again, first press \"Unlock\".",
     "mlxDustu": "⚠️ The field sensor (MLX, board channel {{coil}}) is not sending data — the board is searching for it again. If it does not recover, unplug and reconnect the sensor cable, or power the board off and connect it again.",
     "mlxGeriGeldi": "The field sensor (MLX, board channel {{coil}}) is connected again — field measurement continues.",
     "notAdEslesmesiBelirsiz": "An observation note from an older app version (which does not send the patient ID) was saved to the most recent session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
@@ -664,15 +671,15 @@
     "startReddedildiSonraki": "⚠️ Coil {{coil}}: the previous start command was rejected — the next command is valid; verify the state on the panel",
     "stmKoptuSeansDurdu": "⚠️ The STM32 connection was lost — the session was stopped for safety",
     "stmRedSeansDurdu": "⛔ The session was STOPPED: {{neden}}",
-    "stmWatchdogSeansDurdu": "⚠️ STM32 watchdog timeout — the session was stopped for safety",
-    "stmWatchdogSeanssiz": "⚠️ STM32 watchdog timeout — the coil outputs were stopped (there was no active session)",
-    "stopDogrulanamadiEk": " ⚠️ The STOP of this coil could NOT be VERIFIED.",
+    "stmWatchdogSeansDurdu": "⚠️ The device board stopped getting a signal from the computer — the session was stopped for safety",
+    "stmWatchdogSeanssiz": "⚠️ The device board stopped getting a signal from the computer — the coil outputs were stopped (there was no active session)",
+    "stopDogrulanamadiEk": " ⚠️ The device did not report that this coil stopped — it MAY STILL BE RUNNING.",
     "telemetriYanitYokStop": "⚠️ Coil {{coil}} telemetry is not responding — considered disconnected, STOP sent",
     "telemetriYanitYokStopYok": "⚠️ Coil {{coil}} telemetry is not responding — considered disconnected; STOP COULD NOT BE SENT (broker unreachable) — the coil may STILL BE ENERGIZED, check it by hand",
     "termalKesme": "🔥 Coil {{coil}} LOCAL THERMAL CUT-OFF — PWM was stopped by the device{{ayrinti}}; start is allowed again once it cools below 45°C",
     "termalKilit": "⚠️ Coil {{coil}} is hot: start rejected — waiting for it to cool down{{ayrinti}}",
     "termalSogudu": "✅ Coil {{coil}} has cooled down — start is allowed again",
-    "teyitsizStop": "⚠️ {{kaynak}}: the hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
+    "teyitsizStop": "⚠️ {{kaynak}}: the device did not report that these coils stopped: {{bobinler}} — they MAY STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
     "uykuSeansKesildi": "⚠️ Session interrupted at minute {{dakika}} — the computer went to sleep or stopped responding; the board stopped the coils safely",
     "yeniEslesme": "New device paired: {{ad}} ({{kimlik}}). If this was not you, remove it on the device screen under Settings → Phones → Paired devices. The pairing code was renewed."
   },
@@ -706,7 +713,7 @@
     "duraklatmaMesaji": "AI Pro driving is paused after a loss — the coils are not driven until the operator presses Resume.",
     "kapanisMesaji": "The backend is SHUTTING DOWN — the new start was rejected (the coils are being stopped).",
     "kayipMesaji": "The target observation belongs to BEFORE a target-loss stop (stale observation) — the coils were not driven.",
-    "mandalMesaji": "EMERGENCY STOP LATCHED — the new start was rejected. Check the coils, remove the lock with 'Unlock' on the screen and give the start command again.",
+    "mandalMesaji": "EMERGENCY STOP LOCKED — the new start was rejected. Check the coils, remove the lock with 'Unlock' on the screen and give the start command again.",
     "nesilMesaji": "The command belongs to BEFORE a stop or emergency stop (stale drive intent) — it was not applied. Start again if needed.",
     "sonuc": {
       "gelecek": "will come back",
@@ -715,7 +722,7 @@
       "kuruluGelecek": "will come back set (the file could not be updated)"
     },
     "yazimBitmedi": " — the write did not finish in 2 s, the disk is not responding",
-    "yazimYazilamadi": "The latch file could not be written{{yer}} — after a restart the latch {{sonuc}}; fix the file permission."
+    "yazimYazilamadi": "The lock file could not be written{{yer}} — after a restart the lock {{sonuc}}; fix the file permission."
   },
   "firmware": {
     "estopKartRed": "The device board rejected the STOP command — the coils may not have stopped. Cut the device's power or unplug the USB cable.",
@@ -1099,7 +1106,7 @@
       "seansDegisti": "The session changed in the meantime — the duration change was NOT APPLIED.",
       "sifirHz": "Frequency 0 Hz = STOP: the coils were stopped and the session was NOT STARTED. Enter a frequency.",
       "sifirHzBobinler": "Every coil card has frequency 0 Hz: 0 Hz = STOP — the coils were parked (stopped) and the session was NOT STARTED. Enter a frequency on the card of each coil you want to drive.",
-      "stopDogrulanamadi": "{{neden}}. The STOP of the driven coils could NOT be VERIFIED — they may STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
+      "stopDogrulanamadi": "{{neden}}. The device did not report that the driven coils stopped — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
       "sureEnAz": "The remaining time must be at least 1 minute — the duration change was NOT APPLIED.",
       "surusEk": "the coils that were driven were stopped. Check the connection and try again.",
       "surusNeden": "An error occurred while driving the coils; the session was NOT STARTED",
@@ -1142,7 +1149,7 @@
     "uyari": {
       "espErisilemez": "No system connection — the ESP coils {{esp_coils}} may NOT be active (the STM coils are running).",
       "notAdEslesmesiBelirsiz": "The note was saved to the MOST RECENT session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
-      "stopDogrulanamadi": "The hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button."
+      "stopDogrulanamadi": "The device did not report that these coils stopped: {{bobinler}} — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button."
     }
   },
   "silme": {
@@ -1236,7 +1243,7 @@
       "geriYuklemeHastaOkunamadi": "This device's patient records could not be read (the patient database cannot be opened) — the restore was NOT PERFORMED and the records on the device were NOT CHANGED. Restart the app; if the problem persists, contact technical support.",
       "geriYuklemeOnay": "This device already has records. A restore DELETES ALL treatment records on this device (sessions, coil runs, sensor data, session events, AI analyses) and replaces them with those in the backup. Patient cards are NOT deleted: the cards of patients not in the backup stay, but their session and analysis history on this device is deleted. To confirm, send {\"confirm\":\"REPLACE_ALL\"}.",
       "geriYuklemeSurerkenSeans": "A restore is in progress on this device — the session was NOT STARTED; start it again when the restore finishes.",
-      "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; refresh History › Sessions in a few minutes.",
+      "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; open History › Sessions again in a few minutes.",
       "geriYuklemeYazilamadi": "The restore COULD NOT BE PERFORMED — the treatment database could not be written (busy or disk error). The records on the device were NOT CHANGED. When the process using the database (maintenance, a second app) finishes, you can restart the restore.",
       "hastaOkunamadi": "Patient records could not be read (the patient database cannot be opened) — the backup was NOT CREATED. Restart the app; if the problem persists, contact technical support.",
       "kodlama": "The file could not be read (invalid encoding).",

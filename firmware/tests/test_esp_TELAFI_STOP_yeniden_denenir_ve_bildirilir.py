@@ -7,7 +7,7 @@ denenir; hepsi düşerse operatöre bildirilir.
 dönüşünü YOK SAYIYORDU. Telafi düşerse (geçici broker hatası) E-stop yanıtı "onaylı" iken ESP bobininde telde son başarılı
 komut START kalıyor, operatöre hiçbir şey söylenmiyordu (`tel=[stop, start, stop-telafi(DÜŞTÜ)]`, yeni bildirim yok).
 DÜZELTME: telafi STOP'u en çok 3 kez denenir (her deneme yeni kimlikle — 8266 tekrar önbelleği yutmasın); hepsi düşerse
-`_bildir_teyitsiz_stop` → "STOP DOĞRULANAMADI — ACİL DURDUR'a basın" `error` bildirimi. Ö.4-Y8: yalnız STOP gönderimi artar.
+`_bildir_teyitsiz_stop` → "cihaz şu bobinlerin durduğunu bildirmedi — ACİL DURDUR'a basın" `error` bildirimi. Ö.4-Y8: yalnız STOP gönderimi artar.
 KAPI (GERÇEK uçlar + `_emergency_stop_all`; yayın kaydedici: START yayını bir Event'te bekletilir, telafi düşürülür).
   KRİTİK (geçici) — ilk telafi düşer, ikincisi gider: telde son BAŞARILI komut STOP.
   KRİTİK (kalıcı) — telafi hep düşer: ≥3 deneme ve bobin 8 için `error` bildirimi.
@@ -81,7 +81,7 @@ def _senaryo(o, monkeypatch, *, dusen_telafi: int, durdur: bool = True):
         birak.set()
         t.join(15)
     assert not t.is_alive(), "aparat: tekil istek bitmedi"
-    hata = [m for m, tur in o.bildirim[b0:] if tur == "error" and "8" in m and "DOĞRULANAMADI" in m]
+    hata = [m for m, tur in o.bildirim[b0:] if tur == "error" and "bildirmedi: 8" in m]
     return tel, sayac, hata
 
 
@@ -103,7 +103,7 @@ def test_KRITIK_KALICI_dusen_telafi_STOP_en_az_3_deneme_ve_OPERATORE_bildirilir(
     assert len(set(sayac["kimlikler"])) == n, (
         f"telafi denemeleri AYNI kimliği taşıyor (8266 tekrar önbelleği ikinciyi UYGULAMADAN yutar): {sayac['kimlikler']}"
     )
-    assert hata, f"telafi STOP'u hiç gitmedi ama operatöre 'STOP DOĞRULANAMADI' bildirimi gitmedi: {tel}"
+    assert hata, f"telafi STOP'u hiç gitmedi ama operatöre 'durduğunu bildirmedi' uyarısı gitmedi: {tel}"
 
 
 def test_KARSIT_durdurma_YOKKEN_telafi_GONDERILMEZ(o, monkeypatch):

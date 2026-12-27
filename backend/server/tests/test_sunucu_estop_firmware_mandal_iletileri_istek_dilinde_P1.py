@@ -19,7 +19,7 @@ KOK = kok()
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
-MANDAL_TR = "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin."  # UX-011 TR DEĞİŞTİ
+MANDAL_TR = "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin."  # UX-011 + DS-04 TR DEĞİŞTİ
 NESIL_TR = "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sürüş niyeti) — uygulanmadı. Gerekirse yeniden başlatın."
 KAYIP_TR = "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi."
 KAPANIS_TR = "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor)."
@@ -73,7 +73,7 @@ def test_mandal_metinleri_TR_sabitle_BAYT_BAYT_AYNI_EN_ingilizce_acil_durdur_ifa
     assert em.kayip_mesaji("tr") == KAYIP_TR == em.KAYIP_MESAJI
     assert em.kapanis_mesaji("tr") == KAPANIS_TR == em.KAPANIS_MESAJI
     en = em.mandal_mesaji("en")
-    assert "EMERGENCY STOP LATCHED" in en and "'Unlock'" in en and not TR_HARF.search(en)
+    assert "EMERGENCY STOP LOCKED" in en and "'Unlock'" in en and not TR_HARF.search(en)
     for f in (em.nesil_mesaji, em.kayip_mesaji, em.kapanis_mesaji):
         assert not TR_HARF.search(f("en")), f("en")
     em.sifirla("t")
@@ -133,17 +133,17 @@ def test_mandal_yazim_durumu_mesaj_TR_bayt_bayt_mesajlar_iki_dilli(monkeypatch, 
     assert d["yazilamadi"] is True and d["yenidenBaslatmada"] == "KORUNMAYACAK"
     assert (
         d["mesaj"]
-        == "Mandal dosyası yazılamadı (C:\\veri\\estop_mandali.json) — yeniden başlatmada mandal KORUNMAYACAK; dosya iznini düzeltin."
+        == "Kilit dosyası yazılamadı (C:\\veri\\estop_mandali.json) — yeniden başlatmada kilit KORUNMAYACAK; dosya iznini düzeltin."
     )
     assert d["mesajlar"]["tr"] == d["mesaj"]
     assert d["mesajlar"]["en"] == (
-        "The latch file could not be written (C:\\veri\\estop_mandali.json) — after a restart the latch will NOT be preserved; fix the file permission."
+        "The lock file could not be written (C:\\veri\\estop_mandali.json) — after a restart the lock will NOT be preserved; fix the file permission."
     )
     # bitmedi
     b = em.yazim_durumu(yol_dahil=False, bitmedi=True)
     assert (
         b["mesaj"]
-        == "Mandal dosyası yazılamadı — yazım 2 sn'de bitmedi, disk yanıt vermiyor — yeniden başlatmada mandal KORUNMAYACAK; dosya iznini düzeltin."
+        == "Kilit dosyası yazılamadı — yazım 2 sn'de bitmedi, disk yanıt vermiyor — yeniden başlatmada kilit KORUNMAYACAK; dosya iznini düzeltin."
     )
     assert "the write did not finish in 2 s" in b["mesajlar"]["en"]
     # diğer sonuçlar (Türkçe veri değerleri DEĞİŞMEDİ)
@@ -171,8 +171,8 @@ def test_mandal_yazim_bildirimi_ekrana_iki_dilli_gider(monkeypatch, mandalli):
     em._yazim_hatasini_bildir(em.yazim_durumu(yol_dahil=True))
     n = giden[0]["data"]
     assert n["level"] == "error"
-    assert n["message"].startswith("⚠️ Mandal dosyası yazılamadı (C:\\veri\\estop_mandali.json)")
-    assert n["mesajlar"]["en"].startswith("⚠️ The latch file could not be written (C:\\veri\\estop_mandali.json)")
+    assert n["message"].startswith("⚠️ Kilit dosyası yazılamadı (C:\\veri\\estop_mandali.json)")
+    assert n["mesajlar"]["en"].startswith("⚠️ The lock file could not be written (C:\\veri\\estop_mandali.json)")
 
 
 # ── firmware yakma penceresi + STM kart iletileri ─────────────────────────────────────────────────────────────────────────────────────

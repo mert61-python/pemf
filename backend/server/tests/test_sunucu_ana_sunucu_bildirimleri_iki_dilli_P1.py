@@ -53,7 +53,8 @@ BILDIRIMLER = [
         {"coil": 6, "atype": "overtemp"},
         "🌡️ Bobin 6 kartı AŞIRI SICAKLIK bildirdi (overtemp) — yalnız bobin 6 durduruldu; diğer bobinler sürüyor. Bobini kontrol edin.",
     ),
-    ("bildirim.stopDogrulanamadiEk", {}, " ⚠️ Bu bobinin STOP'u DOĞRULANAMADI."),
+    # DS-04 TR DEĞİŞTİ (bu dosyada: durdurma / kilit / kart gözetimi iletileri arayüzün sade diliyle)
+    ("bildirim.stopDogrulanamadiEk", {}, " ⚠️ Cihaz bu bobinin durduğunu bildirmedi — HÂLÂ ÇALIŞIYOR olabilir."),
     ("bildirim.selfTestBasarisiz", {"coil": "2", "ayrinti": "ADC"}, "🚨 Bobin 2 self-test BAŞARISIZ — ADC"),
     ("bildirim.selfTestGecti", {"coil": "2"}, "Bobin 2 self-test: geçti"),
     ("bildirim.selfTestAtlandi", {"coil": "2"}, "Bobin 2 self-test: atlandı (PWM pasif)"),
@@ -81,12 +82,12 @@ BILDIRIMLER = [
     (
         "bildirim.mandalStmKopma",
         {},
-        '🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
+        '🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR kilidi devreye girdi. Bobinleri kontrol edin; yeniden başlatmak için önce "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
     ),
     (
         "bildirim.mandalStmWatchdog",
         {},
-        '🔒 Bobin çalışırken STM32 watchdog zaman aşımı — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
+        '🔒 Bobin çalışırken cihaz kartı bilgisayardan sinyal alamadı (bilgisayar uykuya geçmiş, donmuş ya da USB kablosu çıkmış olabilir) — ACİL DURDUR kilidi devreye girdi. Bobinleri, bilgisayarın uyku ayarını ve USB kablosunu kontrol edin; yeniden başlatmak için önce "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
     ),
     ("bildirim.stmKoptuSeansDurdu", {}, "⚠️ STM32 bağlantısı koptu — seans güvenlik için durduruldu"),
     (
@@ -117,16 +118,20 @@ BILDIRIMLER = [
         {"coil": 2},
         "⚠️ Kabin sensörünün (MLX, kartta kanal 2) ölçtüğü alan sensör aralığını AŞTI (±24,6 mT) — gösterilen mT GÜVENİLMEZ (taşma sarar, değer DÜŞÜK görünebilir)",
     ),
-    ("bildirim.stmWatchdogSeansDurdu", {}, "⚠️ STM32 watchdog zaman aşımı — seans güvenlik için durduruldu"),
+    (
+        "bildirim.stmWatchdogSeansDurdu",
+        {},
+        "⚠️ Cihaz kartı bilgisayardan sinyal alamadı — seans güvenlik için durduruldu",
+    ),
     (
         "bildirim.stmWatchdogSeanssiz",
         {},
-        "⚠️ STM32 watchdog zaman aşımı — bobin çıkışları durduruldu (aktif seans yoktu)",
+        "⚠️ Cihaz kartı bilgisayardan sinyal alamadı — bobin çıkışları durduruldu (aktif seans yoktu)",
     ),
     (
         "bildirim.teyitsizStop",
-        {"kaynak": "Sahipsiz bobin durdurması", "bobinler": [2, 5]},
-        "⚠️ Sahipsiz bobin durdurması: bobin(ler) [2, 5] için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
+        {"kaynak": "Sahipsiz bobin durdurması", "bobinler": "2, 5"},
+        "⚠️ Sahipsiz bobin durdurması: cihaz şu bobinlerin durduğunu bildirmedi: 2, 5 — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
     ),
     (
         "bildirim.startReddedildiSonraki",
@@ -155,7 +160,7 @@ BILDIRIMLER = [
     (
         "bildirim.kapanisMandal",
         {},
-        '🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
+        '🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR kilidi devreye girdi. Yeniden başlatmadan önce bobinleri kontrol edin ve "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
     ),
     (
         "bildirim.mandalSifirlandi",
@@ -180,12 +185,12 @@ BILDIRIMLER = [
     (
         "seans.uyari.stopDogrulanamadi",
         {"bobinler": "1, 2"},
-        "Bobin 1, 2 için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+        "Cihaz şu bobinlerin durduğunu bildirmedi: 1, 2 — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
     ),
     (
         "seans.hata.stopDogrulanamadi",
         {"neden": "Seans hazırlığı sırasında hata oluştu; seans BAŞLATILMADI"},
-        "Seans hazırlığı sırasında hata oluştu; seans BAŞLATILMADI. Sürülen bobinlerin STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+        "Seans hazırlığı sırasında hata oluştu; seans BAŞLATILMADI. Cihaz sürülen bobinlerin durduğunu bildirmedi — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
     ),
     ("seans.hata.nedenVe", {"neden": "A", "ek": "b"}, "A ve b"),
     ("seans.hata.hazirlikNeden", {}, "Seans hazırlığı sırasında hata oluştu; seans BAŞLATILMADI"),
@@ -244,7 +249,7 @@ BILDIRIMLER = [
     (
         "yedek.hata.geriYuklemeSuruyor",
         {},
-        "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yenileyin.",
+        "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yeniden açın.",
     ),
     (
         "yedek.hata.seansSurerkenGeriYukleme",
@@ -295,7 +300,7 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
     ):
         assert "ACİL DURDUR'a basın" in ceviri.t(anahtar, dil="tr", **parametre)
         en = ceviri.t(anahtar, dil="en", **parametre)
-        assert "Press EMERGENCY STOP" in en and "could NOT be VERIFIED" in en and "STILL BE RUNNING" in en
+        assert "Press EMERGENCY STOP" in en and "did not report that" in en and "MAY STILL BE RUNNING" in en
     # mandal bildirimleri ARAYÜZDEKİ düğmenin ADINI tırnakla söyler (UX-011: "Kilidi aç" / "Unlock"; düğme adı değişip bildirim
     # eski adı söylerse operatör ekranda olmayan düğmeyi arar) — ad arayüz kataloğundan okunur, iki dilde.
     import json
@@ -309,7 +314,7 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
     for anahtar in ("bildirim.mandalStmKopma", "bildirim.mandalStmWatchdog", "bildirim.kapanisMandal"):
         assert f'"{dugme["tr"]}"' in ceviri.t(anahtar, dil="tr")
         en = ceviri.t(anahtar, dil="en")
-        assert f'"{dugme["en"]}"' in en and "EMERGENCY STOP latch" in en
+        assert f'"{dugme["en"]}"' in en and "EMERGENCY STOP lock is now on" in en
     for anahtar in ("bildirim.dutyReddi.eylemSifirla", "estop.mandalMesaji"):
         assert f"'{dugme['tr']}'" in ceviri.t(anahtar, dil="tr", tavan=50, secenek=""), anahtar
         assert f"'{dugme['en']}'" in ceviri.t(anahtar, dil="en", tavan=50, secenek=""), anahtar
@@ -369,18 +374,18 @@ def test_teyitsiz_stop_bildirimi_kaynak_iki_dilde_gunluk_TR(yayin):
     n = yayin[0]["data"]
     assert n["level"] == "error"
     assert n["message"] == (
-        "⚠️ Süre doldu — otomatik durdurma: bobin(ler) [2, 5] için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. "
+        "⚠️ Süre doldu — otomatik durdurma: cihaz şu bobinlerin durduğunu bildirmedi: 2, 5 — HÂLÂ ÇALIŞIYOR olabilirler. "
         "ACİL DURDUR'a basın ya da bobinleri elle kontrol edin."
     )
     assert n["mesajlar"]["tr"] == n["message"]
     assert n["mesajlar"]["en"] == (
-        "⚠️ Time is up — automatic stop: the hardware STOP could NOT be VERIFIED for coil(s) [2, 5] — they may STILL BE RUNNING. "
+        "⚠️ Time is up — automatic stop: the device did not report that these coils stopped: 2, 5 — they MAY STILL BE RUNNING. "
         "Press EMERGENCY STOP or check the coils by hand."
     )
     # düz metin kaynak (eski çağıran) de çalışır
     yayin.clear()
     api_server._bildir_teyitsiz_stop([1], "Elle kaynak")
-    assert yayin[0]["data"]["message"].startswith("⚠️ Elle kaynak: bobin(ler) [1]")
+    assert yayin[0]["data"]["message"].startswith("⚠️ Elle kaynak: cihaz şu bobinlerin durduğunu bildirmedi: 1 —")
     # boş liste SESSİZ
     yayin.clear()
     api_server._bildir_teyitsiz_stop([], "x")

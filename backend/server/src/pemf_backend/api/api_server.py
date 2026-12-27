@@ -5341,7 +5341,7 @@ def _bildir_teyitsiz_stop(teyitsiz, kaynak) -> None:
     def _kaynak_metni(d):
         return kaynak(d) if callable(kaynak) else kaynak
 
-    _bobinler = sorted(teyitsiz)
+    _bobinler = ", ".join(str(b) for b in sorted(teyitsiz))
     try:
         _bildir(
             lambda d: ceviri.t("bildirim.teyitsizStop", dil=d, kaynak=_kaynak_metni(d), bobinler=_bobinler),

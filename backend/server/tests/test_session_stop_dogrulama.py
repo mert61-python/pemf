@@ -242,7 +242,7 @@ def test_KARSIT_KANIT_stm_stop_kuyruga_girince_True_ve_start_semantigi_DEGISMEDI
 
 
 def _teyitsiz_uyarilari(uyarilar):
-    return [m for m, _sev in uyarilar if "DOĞRULANAMADI" in m]
+    return [m for m, _sev in uyarilar if "durduğunu bildirmedi" in m]  # DS-04 sade dil
 
 
 class _TurBitti(BaseException):

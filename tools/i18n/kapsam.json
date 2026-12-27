@@ -6988,6 +6988,55 @@
      "sonra": [
       "yedek.uyari.kartAktarilamadi"
      ]
+    },
+    {
+     "once": " ⚠️ Bu bobinin STOP'u DOĞRULANAMADI.",
+     "sonra": [
+      "bildirim.stopDogrulanamadiEk"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (arayüzün sade dili, 2.4.4)"
+    },
+    {
+     "once": "⚠️ Bu bobinin STOP'u DOĞRULANAMADI.",
+     "sonra": [
+      "bildirim.stopDogrulanamadiEk"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (arayüzün sade dili, 2.4.4)"
+    },
+    {
+     "once": "STM32 watchdog zaman aşımı",
+     "sonra": [
+      "bildirim.mandalStmWatchdog"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (kart bilgisayardan sinyal alamadı, 2.4.4)"
+    },
+    {
+     "once": "⚠️ STM32 watchdog zaman aşımı — seans güvenlik için durduruldu",
+     "sonra": [
+      "bildirim.stmWatchdogSeansDurdu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (kart bilgisayardan sinyal alamadı, 2.4.4)"
+    },
+    {
+     "once": "⚠️ STM32 watchdog zaman aşımı — bobin çıkışları durduruldu (aktif seans yoktu)",
+     "sonra": [
+      "bildirim.stmWatchdogSeanssiz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (kart bilgisayardan sinyal alamadı, 2.4.4)"
+    },
+    {
+     "once": "{{neden}}. Sürülen bobinlerin STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+     "sonra": [
+      "seans.hata.stopDogrulanamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (arayüzün sade dili, 2.4.4)"
+    },
+    {
+     "once": "0 Hz seans isteği (A-05) — mandallıyken",
+     "sonra": [
+      "bildirim.kaynak.sifirHz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (mandal → kilit, iç kod yok; 2.4.4)"
     }
    ],
    "not": ""
@@ -7993,7 +8042,7 @@
    "kritik": true,
    "muaf": [
     {
-     "metin": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
+     "metin": "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
      "gerekce": "ACİL DURDUR / başlatma kapısı metin SABİTİ: Türkçe kaynakta KALIR (fail-safe yedek + mandal EYLEM metni donmuş); gösterim katalogdan istek dilinde üretilir (eşlik testi)",
      "turler": [
       "sabit"
@@ -8056,6 +8105,13 @@
       "estop.mandalMesaji"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı; fail-safe sabit katalogla AYNI; R243 D:G5-S)"
+    },
+    {
+     "once": "Mandal dosyası yazılamadı{{yer}} — yeniden başlatmada mandal {{sonuc}}; dosya iznini düzeltin.",
+     "sonra": [
+      "estop.yazimYazilamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (mandal → kilit, 2.4.4)"
     }
    ],
    "not": ""

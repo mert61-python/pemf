@@ -76,7 +76,7 @@ def test_KRITIK_mandalliyken_0Hz_istegi_STOP_uretir_A05_Y4(o, yol):
     )
     assert not ap.surus_paketleri(o, once) and ap.calisan(o) == [], f"'{yol}': 0 Hz isteği bir bobini SÜRDÜ"
     if yol == "seans_start":
-        assert r.status_code != 200 and "0 Hz" in r.text and "MANDALLI" not in r.text, (
+        assert r.status_code != 200 and "0 Hz" in r.text and "KİLİTLİ" not in r.text, (
             f"0 Hz seans: neden A-05 (0 Hz = durdurma) olmalı, mandal mesajı değil: {r.status_code} {r.text[:200]}"
         )
         with o.api._session_lock:

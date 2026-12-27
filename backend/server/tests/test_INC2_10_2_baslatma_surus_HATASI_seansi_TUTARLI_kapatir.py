@@ -126,7 +126,7 @@ def test_KRITIK_ic_durdurma_TEYITSIZse_yanit_durduruldu_DEMEZ(ortam):
     mp.setattr(hc, "update_coil", gercek)
     assert r.status_code == 503, r.text[:200]
     detay = r.json().get("detail", "")
-    assert "DOĞRULANAMADI" in detay and "durduruldu" not in detay, (
+    assert "durduğunu bildirmedi" in detay and "durduruldu" not in detay, (
         f"teyitsiz STOP 'durduruldu' diye bildirildi: {detay}"
     )
     assert hc.coils_state[_B1]["is_running"] is False, "aparat: gercek STOP gitmedi"

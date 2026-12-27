@@ -7,7 +7,7 @@ YAZMADAN dosyanın salt-okunur olduğunu ya da yerinde dizin bulunduğunu görü
 yazıyordu. Operatör bunu ilk ACİL DURDUR ya da Sıfırla'ya dek bilmiyordu (Y59 bildirimi o anlara bağlı); bant "önceki
 oturumda ACİL DURDUR — sıfırlanmadı" derken nedeni görünmüyordu.
 
-SÖZLEŞME (sahip Y64): açılışta Y59'un metniyle ekran bildirimi — "Mandal dosyası yazılamadı (<yol>) — yeniden başlatmada
+SÖZLEŞME (sahip Y64): açılışta Y59'un metniyle ekran bildirimi — "Kilit dosyası yazılamadı (<yol>) — yeniden başlatmada
 mandal [geri gelecek / KORUNMAYACAK]; dosya iznini düzeltin." Diskte KURULU mandal (Sıfırla yazamayacak → her açılışta geri
 gelir) → "geri gelecek" — dosyanın yerinde DİZİN de böyledir: okunamayan dosya mandalı KURAR (Y56) ve Sıfırla onu silemez;
 kurulu değil (salt-okunur `aktif:false`: ACİL DURDUR'un mandalı yazılamayacak) → "KORUNMAYACAK". Dosyaya YAZILMAZ (içerik +
@@ -65,7 +65,7 @@ def _acilis(veri: Path, tmp_path: Path) -> dict:
 
 
 def _mandal_bildirimi(sonuc: dict) -> list:
-    return [m for m in sonuc["bildirimler"] if "Mandal dosyası yazılamadı" in m]
+    return [m for m in sonuc["bildirimler"] if "Kilit dosyası yazılamadı" in m]
 
 
 def _iz(yol: Path):

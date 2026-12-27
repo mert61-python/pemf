@@ -2177,28 +2177,28 @@
    "anahtar": "bildirim.mandalStmKopma",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "bobin çalışırken STM bağlantısı koptu: ACİL DURDUR mandalı kuruldu"
+   "aciklama": "bobin çalışırken STM bağlantısı koptu: ACİL DURDUR kilidi devreye girdi"
   },
   {
    "yuzey": "sunucu",
    "anahtar": "bildirim.mandalStmWatchdog",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "bobin çalışırken STM watchdog: ACİL DURDUR mandalı kuruldu"
+   "aciklama": "bobin çalışırken STM watchdog: ACİL DURDUR kilidi devreye girdi"
   },
   {
    "yuzey": "sunucu",
    "anahtar": "bildirim.kapanisMandal",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "uygulama bobin çalışırken kapandı: mandal kuruldu, bobinleri kontrol edin"
+   "aciklama": "uygulama bobin çalışırken kapandı: kilit devrede, bobinleri kontrol edin"
   },
   {
    "yuzey": "sunucu",
    "anahtar": "bildirim.kapanisMandalTeyitsiz",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "kapanışta bobinlerin durduğu doğrulanamadı: mandal kuruldu, bobinleri kontrol edin"
+   "aciklama": "kapanışta cihaz bobinlerin durduğunu bildirmedi: kilit devrede, bobinleri kontrol edin"
   },
   {
    "yuzey": "sunucu",
@@ -3129,7 +3129,7 @@
    "anahtar": "estop.mandalMesaji",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/device/estop_mandali.py",
-   "aciklama": "ACİL DURDURMA MANDALLI: yeni başlatma reddedildi (409)"
+   "aciklama": "ACİL DURDUR KİLİTLİ: yeni başlatma reddedildi (409)"
   },
   {
    "yuzey": "sunucu",

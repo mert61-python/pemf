@@ -89,7 +89,7 @@ def test_KRITIK_SHP21_uyku_bosluğu_SEANS_N_DAKIKADA_KESILDI_kayit_uyku_tek_olay
     _watchdog({"message": "Watchdog Timeout", "bosluk_ms": 90_000, "surus_bitti_mono": mono + 311.5})
     metinler = [m for m, _t in bildirimler]
     assert any("Seans 6. dakikada kesildi" in m and "uykuya geçti" in m for m in metinler), metinler
-    assert not any("STM32 watchdog zaman aşımı — seans" in m for m in metinler), "teknik ileti hâlâ gidiyor"
+    assert not any("bilgisayardan sinyal alamadı — seans" in m for m in metinler), "genel ileti hâlâ gidiyor"
     satir = _satir(db, sid)
     assert satir["session_status"] == SEANS_DURUMU_ACIL_DURDURMA
     assert satir["durdurma_nedeni"] == "uyku"
@@ -126,7 +126,7 @@ def test_SHP21_baslangic_ani_YOKSA_eski_ileti_neden_kart_zaman_asimi(ortam):  # 
         api._active_session.pop("start_mono")
     gelen = _olaylari_dinle()
     _watchdog({"message": "Watchdog Timeout", "bosluk_ms": 90_000})
-    assert any("STM32 watchdog zaman aşımı — seans güvenlik için durduruldu" in m for m, _t in bildirimler)
+    assert any("bilgisayardan sinyal alamadı — seans güvenlik için durduruldu" in m for m, _t in bildirimler)
     assert _satir(db, sid)["durdurma_nedeni"] == "kart_zaman_asimi"
     time.sleep(0.2)
     assert gelen == []
@@ -142,7 +142,7 @@ def test_KARSIT_SHP21_YUK_boslugu_ya_da_alan_yok_ESKI_ileti_neden_kart_zaman_asi
         veri["bosluk_ms"] = bosluk
     _watchdog(veri)
     metinler = [m for m, _t in bildirimler]
-    assert any("STM32 watchdog zaman aşımı — seans güvenlik için durduruldu" in m for m in metinler), metinler
+    assert any("bilgisayardan sinyal alamadı — seans güvenlik için durduruldu" in m for m in metinler), metinler
     assert not any("dakikada kesildi" in m for m in metinler)
     assert _satir(db, sid)["durdurma_nedeni"] == "kart_zaman_asimi"
     time.sleep(0.2)

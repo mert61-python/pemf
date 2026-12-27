@@ -131,7 +131,9 @@ def test_KRITIK_seans_surerken_kapanis_teyitsizse_bobinler_durduruldu_DEMEZ(orta
     c = _cihaz(ortam)
     assert [x["tur"] for x in c] == turler, c
     son = c[-1]["mesajlar"]
-    assert "ACİL DURDUR mandalı kuruldu" in son["tr"] and "EMERGENCY STOP latch was set" in son["en"]
+    # DS-04: "mandal" / "latch" yerine arayüzün sözü (kilit / lock); teyitsizse ek olarak "HÂLÂ ÇALIŞIYOR olabilirler"
+    assert "ACİL DURDUR kilidi devreye girdi" in son["tr"] and "EMERGENCY STOP lock is now on" in son["en"]
+    assert ("HÂLÂ ÇALIŞIYOR" in son["tr"]) is not bool(ileti) and ("STILL BE RUNNING" in son["en"]) is not bool(ileti)
     assert ("bobinler durduruldu" in son["tr"]) is bool(ileti)
     assert ("the coils were stopped" in son["en"]) is bool(ileti)
 
@@ -170,7 +172,7 @@ def test_KRITIK_sure_bekcisi_STOP_teyitsizse_seans_tamamlandi_DEMEZ(ortam):
     _bekci_bir_tur(ortam)
     c = _cihaz(ortam)
     assert [x["tur"] for x in c] == ["BLD-1"], c
-    assert "[1, 2]" in c[0]["mesajlar"]["tr"] and "DOĞRULANAMADI" in c[0]["mesajlar"]["tr"]
+    assert "durduğunu bildirmedi: 1, 2 — HÂLÂ ÇALIŞIYOR" in c[0]["mesajlar"]["tr"]  # DS-04 sade dil
     assert not any("tamamlandı" in z for z in _zil(ortam)), _zil(ortam)
     assert ortam.a._active_session["is_active"] is False, "seans yine kapanır (yalnız ileti değişir)"
 

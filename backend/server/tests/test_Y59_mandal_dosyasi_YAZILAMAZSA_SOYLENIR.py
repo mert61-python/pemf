@@ -7,7 +7,7 @@ Sıfırla o oturumda mandalı kaldırıyor ama diske yazamıyor → her açılı
 diyordu; E-stop'un yazımı başarısızsa yeniden başlatmada mandal YOKTU (Y46: "yalnız kaydedilir"). İkisi de yalnız
 günlükteydi — Sıfırla `success`, E-stop `success` dönüyordu.
 
-SÖZLEŞME (sahip Y59): Sıfırla ve ACİL DURDUR yanıtı + ekran bildirimi "Mandal dosyası yazılamadı (<yol>) — yeniden
+SÖZLEŞME (sahip Y59): Sıfırla ve ACİL DURDUR yanıtı + ekran bildirimi "Kilit dosyası yazılamadı (<yol>) — yeniden
 başlatmada mandal [geri gelecek / KORUNMAYACAK]; dosya iznini düzeltin." Davranış AYNEN: ACİL DURDUR yazımı hiç
 beklemez (Y46), Sıfırla o oturumda mandalı her durumda kaldırır (Y56). ACİL DURDUR ucu auth-muaf → yanıtında dosya
 YOLU yok (yol yalnız kimlikli bildirim ve Sıfırla yanıtında).
@@ -125,7 +125,7 @@ def _estop_beklemedi(o, sure: float) -> None:
 
 
 def _uyari_bildirimi(o, parca: str) -> list:
-    return [m for t, m in o.bildirimler if "Mandal dosyası yazılamadı" in m and parca in m]
+    return [m for t, m in o.bildirimler if "Kilit dosyası yazılamadı" in m and parca in m]
 
 
 def test_KRITIK_S1_salt_okunur_KURULU_dosya_Sifirla_yaniti_ve_bildirim_GERI_GELECEK_der(ortam):
