@@ -301,7 +301,7 @@ def test_KRITIK_D3I_A2_3_arka_plan_yeniden_acma_KURUCUDAN_ONCE_kendi_dosyasini_y
 
     from pemf_backend.common import path_utils as pu
 
-    m = importlib.import_module(f"database.{modul}")
+    m = importlib.import_module(f"pemf_backend.database.{modul}")
     sira = []
     monkeypatch.setattr(pu, "goc_engelini_yeniden_dene", lambda db: sira.append(("dene", Path(db).name)) or True)
 

@@ -4,7 +4,7 @@
 tests/test_18K_K1_nsis_estop_VARSAYILAN_port.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
 tests/test_18K_K3_dis_ag_kullanim_verisi_yok.py :: backend/server/src/pemf_backend/backend_service.py
 tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py :: launcher/core/src/flow.rs
-tests/test_C0_baslatici_SOZLESME_listesi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/backend.rs launcher/core/src/dil.rs launcher/core/src/disk.rs launcher/core/src/extract.rs launcher/core/src/firewall.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/manifest.rs launcher/core/src/onbellek.rs
+tests/test_C0_baslatici_SOZLESME_listesi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/auth.rs launcher/core/src/backend.rs launcher/core/src/dil.rs launcher/core/src/disk.rs launcher/core/src/extract.rs launcher/core/src/firewall.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/manifest.rs launcher/core/src/net.rs launcher/core/src/onbellek.rs
 tests/test_C0_paket_sozlesmesi_TEK_TABLO.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/common/paket_yollari.py
 tests/test_C6_frontend_agaci_TEK_YER.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/web/src/App.tsx frontend/web/src/config.ts
 tests/test_C7_testkit_kok_ve_yalitim.py :: backend/server/src/pemf_backend/api/api_server.py

@@ -42,7 +42,7 @@ class ModulHatasi(Exception):
 
 
 def kok() -> Path:
-    """Modüller kökü: `PEMF_MODULLER_KOKU` (test / geliştirme) → donmuş pakette `_MEIPASS/moduller` → kaynakta depo kökü `moduller/`."""
+    """Modüller kökü: `PEMF_MODULLER_KOKU` (test / geliştirme) → donmuş pakette `_MEIPASS/moduller` → kaynakta `backend/server/moduller/`."""
     acik = os.environ.get("PEMF_MODULLER_KOKU", "").strip()
     if acik:
         return Path(acik)

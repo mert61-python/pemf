@@ -114,9 +114,14 @@ _R243_BASLATICI = {
     "launcher/.cargo/audit.toml",  # R3 (Y740): cargo-audit yapılandırması — tao RUSTSEC-2026-0717 (yalnız Linux / BSD); derlemeye ve ikiliye girmez
 }
 
-#: C5 (istem 91 · Y758): araç klasörleri taşındı; bu iki dosyada YALNIZ yorumdaki yol değişti. İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
+#: C5 / C8 (istem 91 · Y758 / Y770): araç ve sunucu klasörleri taşındı; bu dört dosyada YALNIZ yorumdaki yol değişti (auth + net: C8). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
 #: tabanıyla birebir olmalı (`test_KRITIK_C5_yalniz_YORUM…`).
-_C5_YALNIZ_YORUM = {"launcher/core/src/dil.rs", "launcher/core/src/firewall.rs"}
+_C5_YALNIZ_YORUM = {
+    "launcher/core/src/dil.rs",
+    "launcher/core/src/firewall.rs",
+    "launcher/core/src/auth.rs",
+    "launcher/core/src/net.rs",
+}
 
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():

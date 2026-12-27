@@ -122,6 +122,22 @@ def _yalniz_tasima(commit: str, yollar: tuple[str, ...]) -> bool:
     return bool(durum) and set(durum) == {"R100"}
 
 
+def _yorumsuz(kaynak: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", kaynak, flags=re.S)
+
+
+def _yalniz_yorum(commit: str, yollar: tuple[str, ...]) -> bool:
+    """Commit bu dosyalarda yalnız `/* … */` yorumunu mu değiştirdi? (C8: yorumdaki backend dosya yolu; ekrandaki metin aynı)"""
+    durum = _git("show", "--name-status", "--format=", commit, "--", *yollar).stdout.split("\n")
+    satirlar = [s.split("\t") for s in durum if s.strip()]
+    if not satirlar or any(s[0] != "M" for s in satirlar):
+        return False
+    return all(
+        _yorumsuz(_git("show", f"{commit}^:{yol}").stdout) == _yorumsuz(_git("show", f"{commit}:{yol}").stdout)
+        for _durum, yol in satirlar
+    )
+
+
 def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
     """Geçmiş varken: mührün kaynak commit'i tarihle AYNI gün ve yasal metin dosyasına dokunuyor; ondan SONRA bağlayıcı TR metni değiştiren
     commit'ler yalnız bilinen BAYT-EŞİT göç (`f69b529e`, i18n — TR görünüm aynı) olabilir."""
@@ -137,7 +153,12 @@ def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
     assert any(d in yollar for d in dokunan), f"kaynak commit yasal metne dokunmuyor: {dokunan}"
     sonra = _git("log", "--format=%h", f"{MUHUR['kaynak_commit']}..HEAD", "--", *yollar).stdout.split()
     assert not _yalniz_tasima(MUHUR["kaynak_commit"], yollar), "ölçücü kör: metni DEĞİŞTİREN commit taşıma sayılıyor"
-    bilinmeyen = [h for h in sonra if not "f69b529e".startswith(h[:7]) and not _yalniz_tasima(h, yollar)]
+    assert not _yalniz_yorum(MUHUR["kaynak_commit"], yollar), "ölçücü kör: metni DEĞİŞTİREN commit yorum sayılıyor"
+    bilinmeyen = [
+        h
+        for h in sonra
+        if not "f69b529e".startswith(h[:7]) and not _yalniz_tasima(h, yollar) and not _yalniz_yorum(h, yollar)
+    ]
     assert not bilinmeyen, (
         f"mühürden SONRA TR yasal metin dosyasına dokunan commit(ler): {bilinmeyen} — metin değiştiyse tarih + mühür yenilenmeli "
         "(yalnız biçim değiştiyse mührün kaynak commit'ini değil bu listeyi gerekçeyle genişletin)"

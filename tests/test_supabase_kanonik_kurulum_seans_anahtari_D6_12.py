@@ -160,7 +160,7 @@ def test_bilesik_anahtar_yamasi_YENI_kurulumda_da_GUVENLI_PK_kisit_adi_AYNI_D6_1
     m = TABLO.search(_yorumsuz((DB / "supabase_patients.sql").read_text(encoding="utf-8")))
     assert m, "aparat: supabase_patients.sql'de treatment_sessions tablosu yok"
     ad = re.search(r"constraint\s+(\w+)\s+primary\s+key", m.group(1))
-    yama_yolu = (DB / "../../../infra/supabase" / YAMA_ADI).resolve()
+    yama_yolu = KOK / "infra/supabase" / YAMA_ADI
     assert yama_yolu.is_file(), f"aparat: README'deki yama dosyası yok: {yama_yolu}"
     yama = _yorumsuz(yama_yolu.read_text(encoding="utf-8"))
     dusen = re.findall(r"drop\s+constraint\s+(?:if\s+exists\s+)?(\w+)", yama)

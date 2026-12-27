@@ -50,7 +50,7 @@ def test_KRITIK_paket_boyu_KAYNAKTAN_turetiliyor():
     elle yazılmış sayı.
     """
     k = _kaynak()
-    assert re.search(r"from\s+utils\.stm32_transport\s+import\s+.*STM_PAKET_BOYU", k), (
+    assert re.search(r"from\s+pemf_backend\.device\.stm32_transport\s+import\s+.*STM_PAKET_BOYU", k), (
         "betik paket boyunu `pemf_backend.device.stm32_transport`tan IMPORT etmiyor. Elle yazılan sayı "
         "2026-09-11'de 120'de kalmıştı (gerçek 121) ve operatöre yanlış gösterildi."
     )

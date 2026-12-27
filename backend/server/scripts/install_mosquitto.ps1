@@ -26,7 +26,7 @@ $MOSQUITTO_CERTS_DIR   = "$MOSQUITTO_DATA_DIR\certs"
 
 # Proje config dizini (C8: `backend/server/config/mosquitto`, betiğin kardeşi; pakette EXE yanı `config`)
 $SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
-$PROJECT_ROOT = if ($SCRIPT_DIR -match '[\\/]backend[\\/]server[\\/]scripts$') { Split-Path -Parent $SCRIPT_DIR } else { Split-Path -Parent $SCRIPT_DIR }
+$PROJECT_ROOT = Split-Path -Parent $SCRIPT_DIR  # depoda backend\server, pakette _internal: config\ ikisinde de betik klasörünün yanında
 $PROJECT_CONFIG_DIR = Join-Path $PROJECT_ROOT "config\mosquitto"
 
 Write-Host "============================================" -ForegroundColor Cyan

@@ -15,7 +15,7 @@ def kaynak_kokunu_bul(baslangic=None):
 
     ⚠️ NEDEN VAR (2026-09-18): kökü `Path(__file__).resolve().parents[1]` ile bulan 13 ayrı yer
     vardı. Hepsi SABİT DERİNLİK varsayıyordu; monorepo taşımasında (`utils/` →
-    `backend/server/src/pemf_backend/pemf_backend/`) bu varsayım iki seviye kayar ve kök SESSİZCE yanlış
+    `apps/backend/utils/`) bu varsayım iki seviye kayar ve kök SESSİZCE yanlış
     dizine düşerdi. Sessiz, çünkü çağıran yerlerin hepsi aday listesi kuruyor
     (`roots.append(...)`) — yanlış aday bulunamaz, sıradakine geçilir ve hata VERİLMEZ.
     Etkisi ölçülebilir olurdu: `bin/cloudflared` (uzaktan erişim), `assets/models/ai_models`
