@@ -474,7 +474,7 @@
    "dosya": "frontend/ui/src/components/bildirim/BildirimlerKarti.tsx",
    "ifade": "t(`bildirim.ayar.${k}`)",
    "onek": "bildirim.ayar.",
-   "degerler": ["guvenlik", "seans", "ikiDakika", "bilgi"],
+   "degerler": ["guvenlik", "seans", "ikiDakika", "arkaPlan", "bilgi"],
    "gerekce": "SHP-22 (D:G6a): tercih satırı etiketi — değer kümesi `bildirimSatirlari` (BildirimTercihleri anahtarları)"
   },
   {

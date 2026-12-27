@@ -1520,6 +1520,7 @@
   "test_session_lifecycle.py": "server",
   "test_session_manager_yasam_dongusu_PII_D259.py": "server",
   "test_session_stop_dogrulama.py": "server",
+  "test_session_watch_service.py": "ui",
   "test_session_watchdog.py": "server",
   "test_sessiz_yutma_TEHLIKELI_DEGIL.py": "server",
   "test_setup_services_API_FW_kurali_ICERIKLE_ozete_girer_D5M1.py": "server",

@@ -36,17 +36,11 @@ export interface BildirimTercihleri {
   bilgi: boolean;
   /** BLD-5 "seansa 2 dk kaldı" (seçimli, varsayılan AÇIK). */
   ikiDakika: boolean;
+  /** DA-30 (BLD-12, Y771): seans sürerken telefon kilitliyken de haber — ön plan hizmeti; seçimli, varsayılan KAPALI (pil). */
+  arkaPlan: boolean;
 }
 
-export const VARSAYILAN_TERCIHLER: BildirimTercihleri = { guvenlik: true, seans: true, bilgi: true, ikiDakika: true };
-
-/**
- * BLD-9 "telefonun cihazla bağlantısı koptu" haberi — INC-D-81 (2) (Y731): 2.4.3'te KAPALI, BLD-12 (arka planda çalışan hizmet) ile 2.4.4'te
- * açılır. Neden: uygulama arkadayken JavaScript zamanlayıcıları durur → kısa kopmanın döndüğü öğrenilemez (haber iptal edilemez, yanlış
- * haber), JavaScript donuksa kopma hiç görülmez (haber gelmez). Açılırken Ayarlar › Bildirimler "Seans" satırı (`bildirim.ayar.seans`, TR + EN)
- * AYNI commit'te genişler — kapı `useBaglantiBildirimi.BLD9`.
- */
-export const BAGLANTI_HABERI_ACIK: boolean = false;
+export const VARSAYILAN_TERCIHLER: BildirimTercihleri = { guvenlik: true, seans: true, bilgi: true, ikiDakika: true, arkaPlan: false };
 
 /** Ev sahibine giden TEK tür (BLD-10; kaynak `ai_router`). */
 export const EV_SAHIBINE_GIDEN_TURLER: ReadonlySet<string> = new Set(["BLD-10"]);
@@ -94,7 +88,7 @@ export function cihazBildirimiAlirMi(mod: string | null | undefined, tur: string
 }
 
 /** Ayarlar › Bildirimler satırı → o satırın yönettiği türlerden biri (satır, profil bu türü alıyorsa çizilir). */
-const SATIR_TURU: Record<keyof BildirimTercihleri, string> = { guvenlik: "BLD-1", seans: "SEANS-BITTI", ikiDakika: "BLD-5", bilgi: "BLD-10" };
+const SATIR_TURU: Record<keyof BildirimTercihleri, string> = { guvenlik: "BLD-1", seans: "SEANS-BITTI", ikiDakika: "BLD-5", arkaPlan: "BLD-9", bilgi: "BLD-10" };
 
 /** X-G6a-3: bu profilin alabileceği bildirimlerin tercih satırları (ev sahibi yalnız Bilgi; profil yoksa boş → bölüm hiç çizilmez). */
 export function bildirimSatirlari(mod: string | null | undefined): (keyof BildirimTercihleri)[] {

@@ -1,0 +1,64 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * BG14 (INC-E-47 DG-1'in ekrandaki kolu) — seans bitince / durdurulunca hangi ekranda olunursa olsun kısa ileti: "Seans tamamlandı" ya da
+ * "Seans durduruldu". Önce tek belirti seans kartının kaybolmasıydı; sayfanın altındaki kullanıcı fark etmiyordu.
+ *  - Kaynak GERÇEK canlı durum (elle, hazır ayar, AI Pro, başka cihazdan durdurma — hepsi). Tanıtımın örnek seansı sayılmaz.
+ *  - "Bitti" yalnız bobinlerin durduğu BİLİNİRKEN denir: ACİL DURDUR'un gerektiği hiçbir durumda (teyitsiz, belirsiz, süren bobin, mandal)
+ *    gösterilmez — kural gözlem notuyla ortak (`useGozlemNotuGosterilebilir`). `/session/stop` 409'u canlı durumda görünmez, sunucunun
+ *    Güvenlik haberiyle gelir (BLD-1): `SETTLE_MS` onu bekler, haber gelirse ileti susar (nedenini zil ve uyarı penceresi söyler).
+ *  - GEÇ GELEN VERİ: koşul sonradan sağlanırsa `WINDOW_MS` içinde gösterilir; eski bitiş dakikalar sonra haber olmaz.
+ */
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useToast } from "@/components/ui/ToastProvider";
+import { useLiveData } from "@/context/LiveDataContext";
+import { useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
+import { gecenSn } from "@/services/ikizKoprusu";
+import type { ActiveTreatment } from "@/types/domain";
+
+export const SETTLE_MS = 1000;
+export const WINDOW_MS = 15_000;
+/** Sunucu ile telefon arasındaki küçük kayma: planlanan bitişe bu kadar kala biten seans "tamamlandı" sayılır. */
+export const TOLERANCE_SEC = 5;
+
+export function useSessionEndNotice(): void {
+  const { snapshot, gercekSnapshot, wsConnected, haveRealData, tanitimAcik, cihazBildirimiDinle } = useLiveData();
+  const live = gercekSnapshot ?? snapshot;
+  const safe = useGozlemNotuGosterilebilir(live);
+  const { showToast } = useToast();
+  const { t } = useTranslation();
+  const session = live.activeTreatment;
+  const running = session?.isActive === true;
+  const last = useRef<ActiveTreatment | null>(null);
+  const safetyAt = useRef(-Infinity);
+  const [ended, setEnded] = useState<{ completed: boolean; at: number } | null>(null);
+
+  useEffect(() => cihazBildirimiDinle?.((b) => {
+    if (b.kanal !== "guvenlik") return;
+    safetyAt.current = Date.now();
+    setEnded(null);
+  }), [cihazBildirimiDinle]);
+
+  useEffect(() => {
+    if (running) {
+      last.current = session;
+      setEnded(null);
+      return;
+    }
+    const s = last.current;
+    last.current = null;
+    const now = Date.now();
+    if (!s || now - safetyAt.current < WINDOW_MS) return;
+    setEnded({ completed: s.durationSec > 0 && (gecenSn(s, now / 1000) ?? 0) >= s.durationSec - TOLERANCE_SEC, at: now });
+  }, [running, session]);
+
+  const visible = safe && wsConnected && haveRealData && !tanitimAcik;
+  useEffect(() => {
+    if (!ended || !visible) return undefined;
+    const id = setTimeout(() => {
+      setEnded(null);
+      if (Date.now() - ended.at <= WINDOW_MS) showToast(ended.completed ? t("seans.bitis.tamamlandi") : t("seans.bitis.durduruldu"), "success");
+    }, Math.max(0, ended.at + SETTLE_MS - Date.now()));
+    return () => clearTimeout(id);
+  }, [ended, visible, showToast, t]);
+}

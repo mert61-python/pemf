@@ -28,6 +28,8 @@ function routeMeta(): Record<RouteKey, SayfaMeta> {
 function arastirmaRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
   return {
     dashboard: { title: i18n.t("kabuk.sayfa.hosGeldiniz"), subtitle: i18n.t("kabuk.sayfa.anaEkranAltArastirma") },
+    // DA-31 (E-G8.7 PUI-3): menü "Deney" derken başlık "Seans Kontrol Merkezi · Akıllı Reçeteler" (klinik dili) idi.
+    control: { title: i18n.t("kabuk.menu.kisaDeney"), subtitle: i18n.t("kabuk.sayfa.kontrolAltArastirma") },
     patients: { title: i18n.t("kabuk.sayfa.ornekler"), subtitle: i18n.t("kabuk.sayfa.orneklerAlt") },
     kpi: { title: i18n.t("kabuk.sayfa.raporlar"), subtitle: i18n.t("kabuk.sayfa.raporlarAltArastirma") },
     simulator: { title: i18n.t("kabuk.sayfa.simulasyon"), subtitle: i18n.t("kabuk.sayfa.simulasyonAltArastirma") },

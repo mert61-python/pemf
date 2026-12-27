@@ -9,17 +9,19 @@
  * bildirdiği etkin profildir (`X-PEMF-Profil`) ve her haberde YENİDEN okunur — profil sonradan seçilir, menüden yerinde değişir.
  * Web'de / iOS'ta köprü `null` → hiçbir şey göstermez (zil aynen).
  */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LiveDataContextValue } from "@/context/LiveDataContext";
 import { useSayfaGorunur } from "@/hooks/useSayfaGorunur";
 import { useBaglantiBildirimi } from "@/hooks/useBaglantiBildirimi";
+import { useSessionWatch } from "@/hooks/useSessionWatch";
 import { useYeniSurumBildirimi } from "@/hooks/useYeniSurumBildirimi";
 import { authHeaders, PROFIL_BASLIGI } from "@/services/apiClient";
 import { bildirimKarari, cihazBildirimiAlirMi, VARSAYILAN_TERCIHLER, type BildirimTercihleri, type Ceviri, type CihazBildirimi } from "@/services/cihazBildirimi";
-import { bildirimGoster, bildirimKaldir, expoBildirimModulu, kanallariKur, type ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+import { bildirimGoster, bildirimKaldir, expoBildirimModulu, izinDurumu, kanallariKur, type ExpoBildirimModulu } from "@/services/bildirimKoprusu";
 import { gecenSn } from "@/services/ikizKoprusu";
 import { tercihDinle, tercihleriOku } from "@/services/bildirimTercihleri";
+import { sessionWatchSupported } from "../../modules/session-watch";
 
 export type CanliBildirimKaynagi = Pick<LiveDataContextValue, "cihazBildirimiDinle" | "snapshot" | "gercekSnapshot" | "wsConnected" | "donanimBelirsiz">;
 
@@ -35,17 +37,20 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
   const t: Ceviri = (anahtar, secenek) => String(ceviriT(anahtar as never, secenek as never));
   const onPlanda = useSayfaGorunur();
   const tercihRef = useRef<BildirimTercihleri>({ ...VARSAYILAN_TERCIHLER });
+  const [arkaPlan, setArkaPlan] = useState(VARSAYILAN_TERCIHLER.arkaPlan);
   const baglamRef = useRef({ onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner });
   baglamRef.current = { onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner };
 
   useEffect(() => {
     let canli = true;
-    void tercihleriOku().then((tr) => {
-      if (canli) tercihRef.current = tr;
-    });
-    const birak = tercihDinle((tr) => {
+    const uygula = (tr: BildirimTercihleri) => {
       tercihRef.current = tr;
+      setArkaPlan(tr.arkaPlan);
+    };
+    void tercihleriOku().then((tr) => {
+      if (canli) uygula(tr);
     });
+    const birak = tercihDinle(uygula);
     return () => {
       canli = false;
       birak();
@@ -78,12 +83,14 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
 
   const seans = gercek.activeTreatment;
   const seansSuruyor = seans?.isActive === true;
-  useBaglantiBildirimi({
-    bagli: wsConnected, seansSuruyor, onPlanda, t, gonder,
-    // DA-27 (INC-D-82 GUV-2): sunucu `elapsedSec`i yalnız alan ölçümü değişince yeniler → sensörsüz seansta donar; gelişten bu yana geçen eklenir.
-    kalanSn: seansSuruyor && seans.durationSec > 0 ? seans.durationSec - (gecenSn(seans, Date.now() / 1000) ?? 0) : null,
-    kaldir: (kimlik) => bildirimKaldir(kimlik, mod),
+  // DA-27 (INC-D-82 GUV-2): sunucu `elapsedSec`i yalnız alan ölçümü değişince yeniler → sensörsüz seansta donar; gelişten bu yana geçen eklenir.
+  const kalanSn = seansSuruyor && seans.durationSec > 0 ? seans.durationSec - (gecenSn(seans, Date.now() / 1000) ?? 0) : null;
+  const izleniyor = useSessionWatch({
+    enabled: arkaPlan && mod !== null && sessionWatchSupported() && cihazBildirimiAlirMi(etkinProfil(), "BLD-9"),
+    sessionRunning: seansSuruyor, remainingSec: kalanSn, inForeground: onPlanda, t,
+    canNotify: async () => (await izinDurumu(mod)) === "verildi",
   });
+  useBaglantiBildirimi({ acik: izleniyor, bagli: wsConnected, seansSuruyor, onPlanda, t, gonder, kalanSn, kaldir: (kimlik) => bildirimKaldir(kimlik, mod) });
   useYeniSurumBildirimi({
     onPlanda, t, gonder,
     mesgul: seansSuruyor || donanimBelirsiz === true || (gercek.coils ?? []).some((c) => c.running),

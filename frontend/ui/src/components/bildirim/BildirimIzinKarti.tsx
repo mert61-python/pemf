@@ -28,10 +28,13 @@ export function BildirimIzinKarti({
   mod = expoBildirimModulu(),
   onSonuc,
   seansEkrani = false,
+  evSahibi = false,
 }: {
   mod?: ExpoBildirimModulu | null;
   /** Seans ekranındaki kopya: sürüşte (ya da bobinlerin durduğu bilinmezken) kart hiç çizilmez; Ayarlar'daki kopya nedenini yazar. */
   seansEkrani?: boolean;
+  /** DA-31 (R4a-22 MET-3): ev sahibine yalnız "analiz hazır" haberi gider → seans / bobin anlatan veteriner metni çizilmez. */
+  evSahibi?: boolean;
   onSonuc?: (durum: IzinDurumu) => void;
 }) {
   const { t } = useTranslation();
@@ -67,16 +70,16 @@ export function BildirimIzinKarti({
       <Text style={styles.baslik} accessibilityRole="header">
         {t("bildirim.izin.baslik")}
       </Text>
-      <Text style={styles.metin}>{t("bildirim.izin.neden")}</Text>
+      <Text style={styles.metin}>{evSahibi ? t("bildirim.izin.nedenEvSahibi") : t("bildirim.izin.neden")}</Text>
       {/* INC-D-81 (3): haberin sınırı. Ayarlar'da aynı cümle hemen alttaki `BildirimlerKarti`nda — iki kez yazılmaz. */}
       {seansEkrani ? <Text style={styles.metin}>{t("bildirim.sinir")}</Text> : null}
       {suruste ? (
         <Text style={styles.uyari} testID="bildirim-izin-suruste">
-          {t("bildirim.izin.suruste")}
+          {evSahibi ? t("bildirim.izin.surusteEvSahibi") : t("bildirim.izin.suruste")}
         </Text>
       ) : !canli ? (
         <Text style={styles.uyari} testID="bildirim-izin-baglanti-yok">
-          {t("bildirim.izin.baglantiYok")}
+          {evSahibi ? t("bildirim.izin.baglantiYokEvSahibi") : t("bildirim.izin.baglantiYok")}
         </Text>
       ) : durum === "reddedildi" ? (
         <>

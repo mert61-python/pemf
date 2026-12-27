@@ -133,6 +133,7 @@ it("KRİTİK (DA-25, GUV-3): tek bobinin Başlat'ı uçuştayken kart YOK; iki i
   expect(u.queryByText(neden())).toBeNull();
   bildir(3, true);
   bildir(2, false);
+  await bekle(); // kart geri gelseydi izni eşzamansız okuyup ANCAK şimdi çizerdi
   expect(u.queryByText(neden())).toBeNull();
   bildir(3, false);
   await bekle(); // kart yeniden kurulur: telefonun izin durumu baştan okunur

@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 104
+   "dosyaSayisi": 106
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -4931,6 +4931,17 @@
    "birlesikIstisna": [],
    "not": "I18NI-A2.13: `frontend/ui/modules/` (APK kurucu yerli modülü) arayüz yüzeyine alındı; Kotlin metni Intent ile JS katalogundan gelir"
   },
+  "frontend/ui/modules/session-watch/index.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5315,6 +5326,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "frontend/ui/src/hooks/useSessionWatch.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/hooks/useStageHeight.ts": {
    "yuzey": "arayuz",

@@ -107,7 +107,7 @@ describe("SHP-22 bildirimKarari", () => {
 
 describe("bildirimSatirlari — Ayarlar › Bildirimler satırları (X-G6a-3, D:G6a2)", () => {
   it("KRİTİK: uzman profilleri dördünü, ev sahibi yalnız Bilgi'yi görür; profil yoksa boş", () => {
-    const hepsi = ["guvenlik", "seans", "ikiDakika", "bilgi"];
+    const hepsi = ["guvenlik", "seans", "ikiDakika", "arkaPlan", "bilgi"];
     expect(bildirimSatirlari("veterinarian")).toEqual(hepsi);
     expect(bildirimSatirlari("researcher")).toEqual(hepsi);
     expect(bildirimSatirlari("pet_owner")).toEqual(["bilgi"]);

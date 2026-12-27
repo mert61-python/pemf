@@ -3,6 +3,10 @@
     "otomatikHedef": "{{hedef}} (otomatik)",
     "tumPetri": "Tüm petri"
   },
+  "bitis": {
+    "durduruldu": "Seans durduruldu.",
+    "tamamlandi": "Seans tamamlandı."
+  },
   "denetim": {
     "baslatmaGeriAlindi": "Başlatma, uçuştayken verilen DURDUR ile geri alındı.",
     "hataOlustu": "Hata oluştu.",

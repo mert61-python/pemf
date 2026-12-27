@@ -1,0 +1,7 @@
+{
+  "name": "session-watch",
+  "version": "1.0.0",
+  "description": "PEMF Vet — seans sürerken telefon kilitliyken de haber alınmasını sağlayan Android ön plan hizmeti.",
+  "main": "index.ts",
+  "private": true
+}

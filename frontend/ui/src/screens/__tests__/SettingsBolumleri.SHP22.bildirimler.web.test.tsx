@@ -81,6 +81,9 @@ it("ev sahibi yalnız kendi bildirimini görür", async () => {
   mockKip = { userMode: "pet_owner", isExpert: false, isResearcher: false };
   await ekran({ baslangicBolumu: "bildirimler" });
   expect(satirlar()).toEqual(["bildirim-tercih-bilgi"]);
+  await s.bosalt(10);
+  expect(s.metin()).toContain("kedinizin adı"); // DA-31: izin kartı ev sahibinin metniyle — veterinerin seans / hasta anlatan metni değil
+  expect(s.metin()).not.toContain("Bildirimlerde hasta adı");
 });
 
 it("profil seçilmemişse bölüm yok (hiçbir bildirim gitmez)", async () => {

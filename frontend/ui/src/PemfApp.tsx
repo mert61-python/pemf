@@ -27,6 +27,7 @@ import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { useBildirimDokunma } from "@/hooks/useBildirimDokunma";
+import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
@@ -83,6 +84,12 @@ function BildirimDokunmasi({ profil, onAcildi }: { profil: UserMode; onAcildi: (
   return null;
 }
 
+/** BG14: "seans tamamlandı / durduruldu" iletisi — cihazı süren profillerde, hangi ekran açık olursa olsun (hiçbir şey çizmez). */
+function SeansSonuIletisi() {
+  useSessionEndNotice();
+  return null;
+}
+
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
   const { userMode } = useUserMode();
@@ -116,6 +123,7 @@ function MainRouter() {
   return (
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
     <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
+    {canAccess(userMode, "control") ? <SeansSonuIletisi /> : null}
     <OgreticiProvider>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <OgreticiKatmani>

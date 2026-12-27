@@ -3984,6 +3984,41 @@
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx",
    "aciklama": "DA-24 (Y221): bağlantı yokken bobinlerin durduğu bilinmez — izin istenmez, nedeni yazar"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.sinirIzlenirken",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/bildirim/BildirimlerKarti.tsx",
+   "aciklama": "DA-30: seans izlenirken haberin sınırı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.izleme.metin",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/hooks/useSessionWatch.ts",
+   "aciklama": "DA-30: kilit ekranında durdurma yolu"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.izin.surusteEvSahibi",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx",
+   "aciklama": "DA-31 (Y221): ev sahibinde de cihaz çalışırken bildirim izni istenmez — ACİL DURDUR görünür kalır"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "seans.bitis.tamamlandi",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/hooks/useSessionEndNotice.ts",
+   "aciklama": "BG14: süre doldu iletisi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "seans.bitis.durduruldu",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/hooks/useSessionEndNotice.ts",
+   "aciklama": "BG14: süre dolmadan biten seansın iletisi"
   }
  ],
  "bekleyen": [

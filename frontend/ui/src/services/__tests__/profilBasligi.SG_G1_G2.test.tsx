@@ -73,6 +73,9 @@ describe("profile göre metin", () => {
       const { title, subtitle } = sayfaBasligi("researcher", r);
       expect(`${r}: ${title} ${subtitle}`).not.toMatch(/klinik|dostum|ağrı|Hasta Kayıt/i);
     }
+    // DA-31 (E-G8.7 PUI-3): menü "Deney" derken başlık "Seans Kontrol Merkezi · Akıllı Reçeteler ve Cihaz Yönetimi" idi.
+    expect(sayfaBasligi("researcher", "control")).toEqual({ title: "Deney", subtitle: "Bobinler, frekans ve süre" });
+    expect(sayfaBasligi("veterinarian", "control")).toEqual({ title: "Seans Kontrol Merkezi", subtitle: "Akıllı Reçeteler ve Cihaz Yönetimi" });
     expect(sayfaBasligi("veterinarian", "kpi").subtitle).toBe("Cihaz ve klinik göstergeleri.");
     expect(sayfaBasligi("veterinarian", "patients").title).toBe("Hasta Kayıtları");
     expect(sayfaBasligi(null, "dashboard").subtitle).toBe("Bugün Hangi Dostumuza Seans Yapıyoruz?");

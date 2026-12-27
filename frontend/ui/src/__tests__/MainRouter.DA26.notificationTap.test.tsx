@@ -29,8 +29,9 @@ jest.mock("@/services/bildirimKoprusu", () => ({
 }));
 const mockAuth = { session: { email: "a@klinik.com", token: "t" }, loading: false, hesapEkleniyor: false, hesapEklemeVazgec: jest.fn() };
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => mockAuth, AuthProvider: ({ children }: any) => children }));
+let mockSeans: object = { isActive: false };
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: { activeTreatment: { isActive: false }, coils: [] } }),
+  useLiveData: () => ({ snapshot: { stm: "online", activeTreatment: mockSeans, coils: [] }, wsConnected: true, haveRealData: true }),
   LiveDataProvider: ({ children }: any) => children,
 }));
 jest.mock("@/context/EntitlementContext", () => ({ EntitlementProvider: ({ children }: any) => children }));
@@ -49,7 +50,9 @@ jest.mock("@/screens/WelcomeScreen", () => {
   return {
     WelcomeScreen: () => {
       const { setUserMode } = useUserMode();
-      return R.createElement(T, { onPress: () => setUserMode("veterinarian") }, "Veteriner seç");
+      return R.createElement(R.Fragment, null,
+        R.createElement(T, { onPress: () => setUserMode("veterinarian") }, "Veteriner seç"),
+        R.createElement(T, { onPress: () => setUserMode("pet_owner") }, "Ev sahibi seç"));
     },
   };
 });
@@ -57,6 +60,7 @@ jest.mock("@/screens/AuthScreen", () => ({ AuthScreen: () => null }));
 
 import { AuthGate } from "@/PemfApp";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { SETTLE_MS } from "@/hooks/useSessionEndNotice";
 
 let sira = 0;
 const dokun = async (hedef: string) => {
@@ -79,4 +83,17 @@ it("KRİTİK: dokunuş ilgili ekranı açar; açık Geçmiş yeniden kurulur, a�
   expect(mockKurulum.control).toBe(1);
   await dokun("kontrol");
   expect(mockKurulum.control).toBe(1);
+});
+
+it.each([["Veteriner seç", true], ["Ev sahibi seç", false]] as const)("BG14: seans biterken hangi ekran açık olursa olsun ileti görünür — %s: %s", async (dugme, gorunur) => {
+  const agac = () => <ToastProvider><AuthGate /></ToastProvider>;
+  const u = render(agac());
+  fireEvent.press(u.getByText(dugme));
+  mockSeans = { isActive: true, durationSec: 600, elapsedSec: 598 };
+  await act(async () => u.rerender(agac()));
+  if (gorunur) await dokun("gecmis");
+  mockSeans = { isActive: false };
+  await act(async () => u.rerender(agac()));
+  await act(async () => { await new Promise((r) => setTimeout(r, SETTLE_MS + 50)); });
+  expect(u.queryByText("Seans tamamlandı.") !== null).toBe(gorunur);
 });

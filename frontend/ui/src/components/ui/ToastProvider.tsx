@@ -8,6 +8,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
 import { AltTostBandi } from "@/components/ui/altTostBandi";
+import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 
 type ToastType = "success" | "error" | "info";
 
@@ -15,6 +16,8 @@ interface ToastMessage {
   id: string;
   type: ToastType;
   message: string;
+  /** Gösterildiği andaki "dünya" (tanıtım nesli). */
+  nesil: number;
 }
 
 interface ToastContextValue {
@@ -50,7 +53,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const kayma = altta ? spacing.md : -20;
   const kaymaRef = useRef(kayma);
   kaymaRef.current = kayma;
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [gelen, setToast] = useState<ToastMessage | null>(null);
+  // BG51: tanıtımda çıkan "Hayvan başarıyla kaydedildi" tanıtım kapanınca gerçek ekranda kalmaz (gerçekte kayıt yok; tersi de aynı). Hata
+  // iletisi kalır: tanıtım sürerken gerçek karttan gelmiş olabilir (DA-33).
+  const { nesil } = useTanitimDurumu();
+  const toast = gelen !== null && gelen.type !== "error" && gelen.nesil !== nesil ? null : gelen;
   // INC-A-1: altta tostun ölçülen yüksekliği (bant = alt boşluk + yükseklik; ölçülmeden önce en az dokunma hedefi kadar sayılır).
   const [tostYukseklik, setTostYukseklik] = useState(0);
   // useRef: Animated.Value'lar her render'da YENİDEN oluşturulmasın (eskiden her render'da
@@ -72,7 +79,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // EZMESİN → kritik medikal uyarı yutulmaz. (Yeni bir HATA her zaman gösterilir + ezer.)
     if (currentTypeRef.current === "error" && type !== "error") return false;
     currentTypeRef.current = type;
-    const newToast = { id: Math.random().toString(), message, type };
+    const newToast = { id: Math.random().toString(), message, type, nesil: tanitimDeposu.durum().nesil };
     setToast(newToast);
 
     // A11y (#66): toast görsel + kendiliğinden kaybolur → ekran-okuyucu kullanan operatör HATA/uyarıyı

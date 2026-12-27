@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- DA-30 (BLD-12, Y771): isteğe bağlı "telefon kilitliyken de haber ver" ayarı. Tür `connectedDevice`: hizmet ağdaki PEMF cihazını izler;
+         Android 14+ tür iznini ve ağ izinlerinden birini (CHANGE_NETWORK_STATE) birlikte ister. WAKE_LOCK: ekran kapalıyken JavaScript
+         zamanlayıcıları ilerlesin (HeadlessJsTaskService alır, hizmet bitince bırakır). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <application>
+        <!-- stopWithTask: uygulama son kullanılanlardan kaydırılıp kapatılınca hizmet de biter (ayarın metni bunu söyler). -->
+        <service
+            android:name="expo.modules.sessionwatch.SessionWatchService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"
+            android:stopWithTask="true" />
+    </application>
+</manifest>

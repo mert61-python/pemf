@@ -3,6 +3,10 @@
     "otomatikHedef": "{{hedef}} (automatic)",
     "tumPetri": "Whole well plate"
   },
+  "bitis": {
+    "durduruldu": "Session stopped.",
+    "tamamlandi": "Session completed."
+  },
   "denetim": {
     "baslatmaGeriAlindi": "The start was canceled by a STOP issued while it was in flight.",
     "hataOlustu": "An error occurred.",

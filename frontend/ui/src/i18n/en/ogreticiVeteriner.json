@@ -77,8 +77,8 @@
     "baslik": "Starting a session on the phone"
   },
   "vt3": {
-    "a1": "The bell shows session end, interruption and EMERGENCY STOP; phone alerts may not reach you outside the app. Tap Notifications.",
-    "a2": "Choose your alerts here; no patient name is shown. Watch a running session at the device. End of this part!",
+    "a1": "The bell shows completed, interrupted and EMERGENCY STOP sessions; phone alerts may not reach you outside the app. Tap Notifications.",
+    "a2": "Choose alerts here; the phone needs notification permission. Watch a running session at the device. End of this part!",
     "baslik": "Notifications on the phone"
   },
   "vt4": {
