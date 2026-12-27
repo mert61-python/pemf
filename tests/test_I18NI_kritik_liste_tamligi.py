@@ -47,6 +47,16 @@ EKSIK = [
     ("arayuz", "kontrol.ekran.literaturYok"),
     ("arayuz", "kontrol.emDoz.pikselNotu"),
     ("arayuz", "kontrol.panel.sicaklikYuksekEtiketi"),
+    # DA-08 (2.4.4 · K-b57, K-b70, INC-E-47): dozun hangi hedefin olduğu, seansın başladığı / durdurulacağı, bağlantısız panel, telefon dersi
+    ("arayuz", "kontrol.ekran.oneriAlinamadi"),
+    ("arayuz", "kontrol.ekran.oneriAlinamadiElle"),
+    ("arayuz", "kontrol.ekran.oneriAlinamadiSeciliElle"),
+    ("arayuz", "kontrol.ekran.oneriElleBekliyor"),
+    ("arayuz", "kontrol.ekran.seansiDurdur"),
+    ("arayuz", "kontrol.ekran.seansBasladi"),
+    ("arayuz", "kontrol.panel.cihazaBaglantiYok"),
+    ("arayuz", "ogreticiVeteriner.vt3.a1"),
+    ("arayuz", "ogreticiVeteriner.vt3.a2"),
     # Sunucu (PDF / CSV / API) seans durumu — arayüzdeki eşleri LİSTEDE (seans.durum.emergency_stopped …)
     ("sunucu", "seans.durum.emergency_stopped"),
     ("sunucu", "seans.durum.hardware_rejected"),

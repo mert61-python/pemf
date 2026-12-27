@@ -3886,6 +3886,69 @@
    "tur": "donanim",
    "kaynak": "frontend/ui/src/screens/DashboardScreen.tsx",
    "aciklama": "INC-D-71: Ana Ekran cihaz satırı — kilitli, yeni seans için önce ACİL DURDUR kilidi açılır"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadi",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "öneri alınamadı — hedef ve doz değişmedi, hangi hedef seçili (INC-B-46)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiElle",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "öneri alınamadı — yazılmayan alanlar önceki dozda, kontrol edin (INC-B-48)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiSeciliElle",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "başka hedefin önerisi alınamadı — seçili hedefte yazılmayan alanlar önceki dozda (DA-03)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriElleBekliyor",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "hedef önerisiz seçildi — alanlar önceki hedefin dozu, yazılana dek başlatılamaz (DA-04)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.seansiDurdur",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "seansı durdur düğmesi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.seansBasladi",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "seans başladı iletisi (hayvan · dakika)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.panel.cihazaBaglantiYok",
+   "tur": "donanim",
+   "kaynak": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
+   "aciklama": "cihaza bağlantı yok — komut gitmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogreticiVeteriner.vt3.a1",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/ogretici/bolumler/veteriner.ts",
+   "aciklama": "telefon dersi: seans bitti / kesildi / ACİL DURDUR haberi zilde, telefona gelmeyebilir"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogreticiVeteriner.vt3.a2",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/ogretici/bolumler/veteriner.ts",
+   "aciklama": "telefon dersi: haber açık olsa da seans cihazın başında izlenir"
   }
  ],
  "bekleyen": [
