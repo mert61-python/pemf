@@ -126,10 +126,11 @@ export function Button({
         ) : icon ? (
           <View style={styles.icon}>{icon}</View>
         ) : null}
-        {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. */}
+        {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
+            ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
         <Text
           style={[styles.label, LABEL[size], variant === "ghost" && styles.ghostLabel, variant === "secondary" && styles.secondaryLabel]}
-          numberOfLines={1}
+          numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.8}
         >
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   ghost: { backgroundColor: "transparent", borderColor: colors.border, borderWidth: 1 },
   disabled: { opacity: 0.45 },
   icon: { alignItems: "center", justifyContent: "center" },
-  label: { color: colors.white, fontWeight: "700", flexShrink: 1 },
+  label: { color: colors.white, fontWeight: "700", flexShrink: 1, textAlign: "center" },
   label_sm: { fontSize: typography.caption },
   label_md: { fontSize: rf(14.5) },
   label_lg: { fontSize: typography.subtitle },
