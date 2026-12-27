@@ -17,7 +17,7 @@ const mockStart = jest.fn(async (..._a: unknown[]) => true);
 let mockAktif = false;
 let mockHasta: { name: string } | null = null;
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null), platformAlert: (...a: unknown[]) => mockUyari(...a),
+  apiGet: jest.fn(async () => null), apiPost: jest.fn(async (y: string) => (y === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null)), platformAlert: (...a: unknown[]) => mockUyari(...a),
   platformConfirm: jest.fn(async () => true), authHeaders: jest.fn(() => ({})),
 }));
 jest.mock("@/hooks/useSessionControl", () => ({
@@ -109,6 +109,7 @@ describe("INC-D-75 (3) — Hazır ayar'ın geçersiz değer uyarısı", () => {
     mockHasta = { name: "Boncuk" };
     const u = await ac();
     const etiket = /yoğunluk/i;
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     fireEvent.changeText(u.getByLabelText(etiket), ".");
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockUyari).toHaveBeenCalledTimes(1);

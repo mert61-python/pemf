@@ -3,6 +3,7 @@
     "a1": "Seansa buradan başlayın. Kediyi kabine koyduktan sonra bu düğmeye dokunun.",
     "a2": "Önce hastayı seçin; seans onun geçmişine yazılır.",
     "a3": "Örnek hastaya dokunun. Yeni hastayı alttaki \"Hasta Ekle\" ile eklersiniz.",
+    "a3h": "Seans hedefi olarak Doku İyileşmesi'ni seçin. Frekans, duty ve süre bu hedefe göre gelir.",
     "a4": "Frekans, süre ve bobinler yukarıda. Değerler doğruysa başlatın. Tanıtımda bobin çalışmaz.",
     "a5": "Seans başladı. Geçen ve kalan süre bu kartta.",
     "a6": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmanız gerekmiyor.",
@@ -70,6 +71,7 @@
   "vt2": {
     "a1": "Önce hastayı seçin. Dokunun; liste açılır.",
     "a2": "Örnek hastaya dokunun. Yeni hasta için en alttaki \"Hasta Ekle\".",
+    "a2h": "Seans hedefi olarak Doku İyileşmesi'ni seçin. Frekans, duty ve süre bu hedefe göre gelir.",
     "a3": "Değerleri görün, başlatın. Tanıtımda bobin çalışmaz.",
     "a4": "Seans kartı en üstte açıldı; Durdur da burada. Bölüm bitti!",
     "baslik": "Telefondan seans başlatma"

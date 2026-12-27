@@ -202,6 +202,7 @@ const METNIN_OGELERI: Record<string, () => Element[]> = {
 const KENDISI = [
   "v1.a1", "v1.a2", "v1.a5", "v1.a6", "v1.a7", "v1.a8", "v1.a9", "v2.a1", "v2.a2", "v2.a3", "v2.a5", "v3.a1", "v3.a5", "v4.a2", "v4.a4", "v4.a5",
   "v5.a1", "v5.a2", "v5.a3", "v6.a1", "v7.a1", "v7.a3", "v7.a4", "vt1.a1", "vt1.a2", "vt1.a3", "vt1.a4", "vt2.a1", "vt2.a4", "vt3.a1", "vt4.a1", "vt4.a2", "vt4.a4",
+  "v1.a3h", "vt2.a2h",
   "v1.a3", "vt2.a2", // "Hasta Ekle" yalnız anılır: basılırsa bölümden çıkılır → bilerek karartmanın altında
   "vt3.a2", // bölüm yalnız telefon uygulamasında; orada karartma çizilmez
 ];

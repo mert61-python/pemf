@@ -86,6 +86,7 @@ beforeEach(() => {
       if (stopYaniti) return stopYaniti;
       suren = null;
     }
+    if (u.endsWith("/hardware/auto_preset")) return yanit({ status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } });
     return yanit({ status: "success" });
   });
 });
@@ -102,6 +103,8 @@ it("KRİTİK SIRA: 41 (Pamuk) izlenirken 42 (Boncuk) başladı, no öğrenilmede
 
 it("KRİTİK SIRA: 41 BU ekrandan başlatıldı, bitti; 42 adsız (AI Pro) başladı → not adsız, 42'ye; 'Pamuk için seans sürüyor' demez", async () => {
   const u = await ac("Pamuk");
+  await act(async () => void fireEvent.press(u.getByTestId("kontrol-hedef-0"))); // DA-07: doz dokunulan hedeften
+  await ilerle(0);
   await act(async () => void fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")));
   await ilerle(0);
   await adim(u, 41, "Pamuk");
@@ -116,6 +119,8 @@ it("KRİTİK SIRA: 41 BU ekrandan başlatıldı, bitti; 42 adsız (AI Pro) başl
 
 it("KARŞIT: bu ekrandan başlatılan seansın KENDİ canlı görüntüsü gelir → no (41) korunur, yeniden benimsenmez", async () => {
   const u = await ac("Pamuk");
+  await act(async () => void fireEvent.press(u.getByTestId("kontrol-hedef-0"))); // DA-07: doz dokunulan hedeften
+  await ilerle(0);
   await act(async () => void fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")));
   await ilerle(0);
   await adim(u, 41, "");
@@ -162,5 +167,18 @@ describe("DA-05 (INC-B-49 DG-4) — canlı bağlantı YOKKEN durdurulan seansın
     await ilerle(2100);
     await durdur(u);
     expect(mockNot).toMatchObject({ patientName: "Pamuk", dbSessionId: 41 });
+  });
+
+  it("KARŞIT: aynı hayvanın ARDIŞIK ikinci seansı (41 → 42, ikisi de Pamuk) sürerken bağlantı koptu → adı durur, not 42'ye", async () => {
+    const u = await ac();
+    await adim(u, 41, "Pamuk");
+    await ilerle(2100);
+    await adim(u, 42, "Pamuk");
+    await ilerle(2100);
+    mockBagli = false;
+    await adim(u, 42, "Pamuk");
+    await ilerle(2100);
+    await durdur(u);
+    expect(mockNot).toMatchObject({ patientName: "Pamuk", dbSessionId: 42 });
   });
 });

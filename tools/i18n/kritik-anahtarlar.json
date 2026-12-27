@@ -3949,6 +3949,34 @@
    "tur": "seans",
    "kaynak": "frontend/ui/src/ogretici/bolumler/veteriner.ts",
    "aciklama": "telefon dersi: haber açık olsa da seans cihazın başında izlenir"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.onceHedefSecin",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "hedef seçilmeden doz yok, Başlat kapalı (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.bosAlanlariDoldurun",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "boş doz alanı varken seans başlatılamaz (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiIlk",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "ilk hedefin önerisi alınamadı, seçili hedef yok (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiBos",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "öneri alınamadı, seçili hedefin boş alanları elle yazılır (DA-07)"
   }
  ],
  "bekleyen": [

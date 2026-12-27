@@ -472,3 +472,106 @@ describe("DA-06 — 'literatür protokolü yok' uyarısı", () => {
     expect(u.queryByText(GENEL)).toBeNull();
   });
 });
+
+describe("DA-07 (Y771 · K-b59) — hedef seçilmeden doz yok", () => {
+  const ac = async () => {
+    const u = render(<Kabuk />);
+    await act(async () => {});
+    return u;
+  };
+  const alan = (u: Ekran, etiket: string) => u.queryByLabelText(etiket)?.props.value as string | undefined;
+  const dozlar = (u: Ekran) => ["Frekans (Hz)", "Duty (%)", "Süre (dk)"].map((e) => alan(u, e));
+  const yazAlan = async (u: Ekran, etiket: string, v: string) => { await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), v); }); };
+  const secililer = (u: Ekran) => [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => u.getByTestId(`kontrol-hedef-${i}`).props.accessibilityState.selected === true);
+  const kapali = (u: Ekran) => u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState?.disabled === true;
+  const neden = (u: Ekran) => u.queryByTestId("kontrol-once-hedef")?.props.children as string | undefined;
+
+  it("KRİTİK: ilk açılışta hiçbir hedef seçili değil, doz alanı yok, Başlat kapalı ve nedenini söyler; çıkıp dönünce de öyle", async () => {
+    const u = await ac();
+    for (let tur = 0; tur < 2; tur++) {
+      expect(secililer(u)).toEqual([]);
+      expect(dozlar(u)).toEqual([undefined, undefined, undefined]);
+      expect(kapali(u)).toBe(true);
+      expect(neden(u)).toMatch(/^Önce seans hedefini seçin/);
+      expect(await baslat(u)).toBeUndefined();
+      await cikDon(u);
+    }
+    expect(cozucu).toHaveLength(0); // öneri kendiliğinden istenmez
+  });
+
+  it("KRİTİK SIRA: ilk hedef seçildi → yanıt gelene dek alanlar BOŞ, Başlat kapalı (neden: 'alınıyor'); yanıt gelince o hedefin dozuyla başlar", async () => {
+    const u = await ac();
+    await hedef(u, B);
+    expect(secililer(u)).toEqual([4]);
+    expect(dozlar(u)).toEqual(["", "", ""]);
+    expect(kapali(u)).toBe(true);
+    expect(neden(u)).toBeUndefined();
+    expect(u.queryByText("Literatür önerisi alınıyor…")).not.toBeNull();
+    await yanitla(0, doz(87, 47, 27));
+    expect(neden(u)).toBeUndefined();
+    expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 87, duty: 47, durationMinutes: 27 });
+  });
+
+  it("KRİTİK SIRA: ilk hedefin önerisi alınamadı → yine hedefsiz; elle yazmak seçilince üç alan da yazılana dek Başlat kapalı (varsayılan doz sessizce girmez)", async () => {
+    const u = await ac();
+    await hedef(u, B);
+    await yanitla(0, null);
+    expect(secililer(u)).toEqual([]);
+    expect(satir(u)).toContain(`"${B}" için literatür önerisi alınamadı`);
+    expect(satir(u)).not.toMatch(/değişmedi|önceki|""/);
+    expect(neden(u)).toMatch(/^Önce seans hedefini seçin/);
+    await elleSec(u);
+    expect(secililer(u)).toEqual([4]);
+    expect(satir(u)).toContain(`"${B}" seçili; dozu elle yazın`);
+    expect(satir(u)).not.toMatch(/önceki/);
+    await yazAlan(u, "Frekans (Hz)", "33");
+    await yazAlan(u, "Duty (%)", "22");
+    expect(kapali(u)).toBe(true);
+    expect(neden(u)).toMatch(/^Frekans, duty ve süreyi yazın/);
+    await yazAlan(u, "Süre (dk)", "11");
+    expect(satir(u)).toBeNull();
+    expect(neden(u)).toBeUndefined();
+    expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 33, duty: 22, durationMinutes: 11 });
+  });
+
+  it("KRİTİK SIRA: ilk hedef uçuştayken frekans yazıldı, istek düştü → hedef kalır, boş alanlar yazılana dek kapalı; başka hedef de düşünce satır boş alanı söyler", async () => {
+    const u = await ac();
+    await hedef(u, B);
+    await yazAlan(u, "Frekans (Hz)", "33");
+    await yanitla(0, null);
+    expect(secililer(u)).toEqual([4]);
+    expect(dozlar(u)).toEqual(["33", "", ""]);
+    expect(kapali(u)).toBe(true);
+    await hedef(u, C);
+    await yanitla(1, null);
+    expect(secililer(u)).toEqual([4]);
+    expect(satir(u)).toContain(`"${C}" için literatür önerisi alınamadı. "${B}" seçili; dozu elle yazın`);
+  });
+
+  it.each([["Frekans (Hz)", ""], ["Duty (%)", "  "], ["Süre (dk)", ""]])("KRİTİK: önerili dozda %s silinince Başlat kapanır (eskiden 50 Hz / %%25 / 20 dk varsayılanıyla başlardı)", async (etiket, bos) => {
+    const u = await aYuklu();
+    expect(kapali(u)).toBe(false);
+    await yazAlan(u, etiket, bos);
+    expect(kapali(u)).toBe(true);
+    expect(neden(u)).toMatch(/^Frekans, duty ve süreyi yazın/);
+    expect(await baslat(u)).toBeUndefined();
+    await yazAlan(u, etiket, "9");
+    expect(kapali(u)).toBe(false);
+  });
+});
+
+it("DA-06: genel dozun üç alanı da elle yazıldı → sonraki hedef düşünce 'literatür protokolü yok' uyarısı GERİ GELMEZ (doz artık operatörün)", async () => {
+  const u = render(<Kabuk />);
+  await act(async () => {});
+  await hedef(u, A);
+  await yanitla(0, genelDoz(10, 12, 14));
+  await yaz(u, "10", "31");
+  await yaz(u, "12", "32");
+  expect(u.queryByText(GENEL)).not.toBeNull();
+  await yaz(u, "14", "33");
+  expect(u.queryByText(GENEL)).toBeNull();
+  await hedef(u, B);
+  await yanitla(1, null);
+  expect(satir(u)).toContain(`"${A}" seçili`);
+  expect(u.queryByText(GENEL)).toBeNull();
+});

@@ -82,6 +82,7 @@ beforeEach(() => {
       return yanit(seansAktif ? { is_active: true, mode: "Manuel", frequency: 50, intensity: 1, duration_minutes: 30, elapsed_sec: 10 } : { is_active: false });
     if (yol === "/session/stop" && stopAsili) return new Promise(() => {});
     if (yol === "/hardware/emergency_stop") return yanit({ confirmed: true, status: "success" });
+    if (yol === "/hardware/auto_preset") return yanit({ status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } });
     return yanit({ status: "success" });
   });
   mockSnap = {
@@ -121,7 +122,13 @@ describe("UX-101 — bağlantı yokken Başlat pasif", () => {
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = await ekran();
     await act(async () => { fireEvent.press(u.getByText("Hazır ayar (literatür)")); });
+    expect(u.queryByTestId("kontrol-once-hedef")).toBeNull(); // DA-07: tek neden yazılır — önce bağlantı
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
+    expect(u.queryByDisplayValue("25")).not.toBeNull(); // hedef ve doz hazır: kilit yalnız bağlantıdan
     expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(true);
+    mockBagli = true;
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(false);
     u.unmount();
   });
 

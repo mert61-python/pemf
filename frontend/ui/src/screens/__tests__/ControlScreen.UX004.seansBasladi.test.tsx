@@ -77,9 +77,10 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
   it("KRİTİK: hazır ayarla başlat TEYİT → '<hasta> için seans başladı · N dk' iletisi (success)", async () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockStart).toHaveBeenCalledTimes(1);
-    expect(mockEmit).toHaveBeenCalledWith("Pamuk için seans başladı · 20 dk", "success");
+    expect(mockEmit).toHaveBeenCalledWith("Pamuk için seans başladı · 30 dk", "success");
   });
 
   it("KRİTİK: Manuel 'Toplu Başlat' TEYİT → aynı ileti (süre bobin değerlerinden)", async () => {
@@ -96,6 +97,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockStart.mockResolvedValue(false);
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockEmit.mock.calls.filter((c) => c[1] === "success")).toHaveLength(0);
   });
@@ -106,6 +108,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByTestId("kontrol-seans-suruyor")).not.toBeNull();
+    expect(u.queryByTestId("kontrol-once-hedef")).toBeNull(); // DA-07: seans sürerken "önce hedef seçin" denmez
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("⏹ Seansı durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
@@ -130,6 +133,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockHasta = { id: "h1", name: "Pamuk", owner: "Ayşe", age: "0.33", weight: "4" };
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     const p = (mockStart.mock.calls as unknown[][])[0][0] as Record<string, unknown>;
     expect(p).toMatchObject({ patientId: "h1", patientName: "Pamuk" });
@@ -186,6 +190,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockStart.mockImplementation(async () => { mockAktif = true; return true; });
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();

@@ -3,6 +3,7 @@
     "a1": "Start a session here. Put the cat in the cabin, then tap this button.",
     "a2": "Choose the patient first; the session is saved to their history.",
     "a3": "Tap the sample patient. Use \"Add Patient\" below to add a new one.",
+    "a3h": "Choose Tissue Healing as the session goal. Frequency, duty and duration come from that goal.",
     "a4": "Frequency, duration and coils are above. If they are right, start. No coil runs in the tour.",
     "a5": "The session has started. Elapsed and remaining time are on this card.",
     "a6": "If something goes wrong, EMERGENCY STOP stops all coils at once. You do not need to press it now.",
@@ -70,6 +71,7 @@
   "vt2": {
     "a1": "Choose the patient first. Tap; the list opens.",
     "a2": "Tap the sample patient. For a new one use \"Add Patient\" at the bottom.",
+    "a2h": "Choose Tissue Healing as the session goal. Frequency, duty and duration come from that goal.",
     "a3": "Check the values and start. No coil runs in the tour.",
     "a4": "The session card opened at the top; Stop is here too. End of this part!",
     "baslik": "Starting a session on the phone"

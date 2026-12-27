@@ -70,6 +70,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
       const u = render(<ControlScreen />);
       await act(async () => {});
       if (sekme) fireEvent.press(u.getByText(sekme));
+      else fireEvent.press(u.getByTestId("kontrol-hedef-0"));
       await act(async () => {});
       expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull();
       await act(async () => { fireEvent.press(u.getByTestId(dugme)); });
@@ -89,6 +90,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
   it("KARŞIT: panel açıkken hasta ÜSTTEKİ kapıdan seçilirse panel kendiliğinden kalkar", async () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     await act(async () => {});
     expect(u.queryByTestId("kontrol-hasta-hizli")).not.toBeNull();
@@ -102,6 +104,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockAlert).not.toHaveBeenCalled();
     expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull();

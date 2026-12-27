@@ -78,11 +78,11 @@ const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe
 
 describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yazılan alanı ezmez, ötekileri doldurur", () => {
   it.each([
-    ["frekans", "50", "33", "87"],
-    ["duty", "25", "34", "47"],
-    ["süre", "20", "35", "27"],
-    ["yoğunluk", "1.0", "1.5", "1.25"],
-  ])("KRİTİK: %s elle yazılınca geç yanıt o alanı ve kaynak satırını yazmaz; öteki üç alan yeni hedefin değerini alır", async (_ad, eski, yeni, onerilen) => {
+    ["frekans", "Frekans (Hz)", "33", "87"],
+    ["duty", "Duty (%)", "34", "47"],
+    ["süre", "Süre (dk)", "35", "27"],
+    ["yoğunluk", "Yoğunluk", "1.5", "1.25"],
+  ])("KRİTİK: %s elle yazılınca geç yanıt o alanı ve kaynak satırını yazmaz; öteki üç alan yeni hedefin değerini alır", async (_ad, etiket, yeni, onerilen) => {
     let coz!: (v: unknown) => void;
     mockApiPost.mockImplementationOnce(() => new Promise((r) => (coz = r)) as never);
     render(<ControlScreen />);
@@ -92,7 +92,7 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     fireEvent.press(screen.getByText("Enflamasyon Azaltma")); // yanıt uçuşta
     await act(async () => {});
     expect(screen.queryByText("Literatür önerisi alınıyor…")).not.toBeNull();
-    fireEvent.changeText(screen.getByDisplayValue(eski), yeni);
+    fireEvent.changeText(screen.getByLabelText(new RegExp(`^${etiket.replace(/[()]/g, "\\$&")}`)), yeni);
     await act(async () => {});
     expect(screen.queryByText("Literatür önerisi alınıyor…")).not.toBeNull(); // öteki alanlar hâlâ bekliyor
     await act(async () => {
@@ -110,7 +110,9 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     await act(async () => {});
     fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
     await act(async () => {});
-    fireEvent.changeText(screen.getByDisplayValue("50"), "33");
+    fireEvent.press(screen.getByText("Eklem Ağrısı"));
+    await act(async () => {});
+    fireEvent.changeText(screen.getByLabelText("Frekans (Hz)"), "33");
     fireEvent.press(screen.getByText("Enflamasyon Azaltma"));
     await act(async () => {});
     for (const v of ["87", "47", "27", "1.25"]) expect(screen.queryByDisplayValue(v)).not.toBeNull();

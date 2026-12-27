@@ -173,10 +173,12 @@ export function ControlScreen() {
   // ── Otomatik Mod state ─────────────────────────────────────────────────
   // INC-B-40 (1) (Y701 · Y469 "hasta seçimi değerleri silmemeli"): hedef + doz + kaynak satırı Kontrol belleğinden (Manuel'in eşi).
   const [otoBellek] = useState(() => kontrolHafizasi?.current.otomatik);
-  const [autoTarget, setAutoTarget] = useState(otoBellek?.hedef ?? AUTO_TARGETS[0]);
-  const [autoFreq, setAutoFreq] = useState(otoBellek?.freq ?? "50");
-  const [autoDuty, setAutoDuty] = useState(otoBellek?.duty ?? "25");
-  const [autoDuration, setAutoDuration] = useState(otoBellek?.duration ?? "20");
+  // DA-07 (Y771 · K-b59): ilk açılışta hedef SEÇİLİ DEĞİL ("") ve doz boş — seçilmemiş bir doz (eskiden "Doku İyileşmesi · 50 Hz / %25 / 20 dk")
+  // ne ekranda durur ne başlatılır; doz yalnız dokunulan hedeften (ya da o hedef için elle) gelir.
+  const [autoTarget, setAutoTarget] = useState(otoBellek?.hedef ?? "");
+  const [autoFreq, setAutoFreq] = useState(otoBellek?.freq ?? "");
+  const [autoDuty, setAutoDuty] = useState(otoBellek?.duty ?? "");
+  const [autoDuration, setAutoDuration] = useState(otoBellek?.duration ?? "");
   const [autoIntensity, setAutoIntensity] = useState(otoBellek?.intensity ?? "1.0");
   const [autoLoading, setAutoLoading] = useState(otoBellek?.bekliyor ?? false); // yarım kalan istek dönüşte yinelenir (aşağıda)
   // auto_preset yanıtındaki "source": "literature_exact" | "default_wellness" (denetim #01 rozeti).
@@ -198,6 +200,8 @@ export function ControlScreen() {
   const [oneriSatiri, setOneriSatiri] = useState<OneriSatiri | null>(otoBellek?.satir ?? null);
   /** DA-04: hedef elle dozla seçildi ama cihaza giden hiçbir alan yazılmadı → alanlar başka hedefin dozu; Başlat yazılana dek bekler. */
   const elleDozBekliyor = doz.eksik && !doz.elle.some((a) => CIHAZ_ALANLARI.includes(a));
+  /** DA-07: cihaza giden boş alan sessizce varsayılana (50 Hz / %25 / 20 dk) dönmez — ekranda görünmeyen dozla başlatılmaz. */
+  const dozBos = [autoFreq, autoDuty, autoDuration].some((v) => v.trim() === "");
   useEffect(() => {
     kontrolHafizasinaYaz(kontrolHafizasi, "otomatik", {
       hedef: autoTarget, freq: autoFreq, duty: autoDuty, duration: autoDuration, intensity: autoIntensity,
@@ -297,7 +301,7 @@ export function ControlScreen() {
     // GUV-2: "Yoğunluk (kayıt)" cihaza gitmez → tek başına dozun hedefini değiştirmez (öneri düşerse yazılan da geri alınır).
     if (baskaHedef && !CIHAZ_ALANLARI.includes(alan)) return;
     // INC-B-48 (3): yazılan değer SEÇİLİ hedef içindir — öneri düşerse önceki hedefin adıyla kayda geçmez.
-    const taban: OtomatikDoz = baskaHedef ? { ...onceki, hedef: autoTarget, elle: [...elleAlanlarRef.current], eksik: true, genel: false } : onceki;
+    const taban: OtomatikDoz = baskaHedef ? { ...onceki, hedef: autoTarget, elle: [], eksik: true, genel: false } : onceki;
     const elle = [...new Set([...taban.elle, alan])];
     const hepsiElle = CIHAZ_ALANLARI.every((a) => elle.includes(a));
     dozYaz({
@@ -354,7 +358,9 @@ export function ControlScreen() {
   }, [kaynakSil, elleAyarla, dozYaz]);
   const oneriMetni = ({ hedef: ham, elle }: OneriSatiri): string => {
     const hedef = hedefEtiketi(t, ham);
+    if (autoTarget === "") return t("kontrol.ekran.oneriAlinamadiIlk", { hedef });
     const secili = hedefEtiketi(t, autoTarget);
+    if (dozBos) return t("kontrol.ekran.oneriAlinamadiBos", { hedef, secili });
     if (!elle) return t("kontrol.ekran.oneriAlinamadi", { hedef, secili });
     if (ham !== autoTarget) return t("kontrol.ekran.oneriAlinamadiSeciliElle", { hedef, secili });
     return elleDozBekliyor ? t("kontrol.ekran.oneriElleBekliyor", { hedef }) : t("kontrol.ekran.oneriAlinamadiElle", { hedef });
@@ -1146,11 +1152,14 @@ export function ControlScreen() {
 
           <FormLabel text={t("kontrol.ekran.seansHedefi")} />
           <View style={styles.targetGrid}>
-            {AUTO_TARGETS.map((hedef) => (
+            {AUTO_TARGETS.map((hedef, i) => (
               <TouchableOpacity
                 key={hedef}
                 style={[styles.targetChip, autoTarget === hedef && styles.targetChipActive]}
                 onPress={() => applyAutoPreset(hedef)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: autoTarget === hedef }}
+                testID={`kontrol-hedef-${i}`}
               >
                 <Text style={[styles.targetChipText, autoTarget === hedef && styles.targetChipTextActive]}>
                   {hedefEtiketi(t, hedef)}
@@ -1159,18 +1168,21 @@ export function ControlScreen() {
             ))}
           </View>
 
-          <View style={styles.paramRow}>
-            <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis("freq", setAutoFreq)} />
-            <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis("duty", setAutoDuty)} />
-            {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
-                (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
-                TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
-                yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
-                Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
-            <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
-              onChangeText={elleDegis("intensity", setAutoIntensity)} />
-            <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
-          </View>
+          {/* DA-07: doz alanları hedef seçilince gelir (öneri uçuştayken de yazılabilir). */}
+          {autoTarget !== "" && (
+            <View style={styles.paramRow}>
+              <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis("freq", setAutoFreq)} />
+              <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis("duty", setAutoDuty)} />
+              {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
+                  (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
+                  TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
+                  yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
+                  Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
+              <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
+                onChangeText={elleDegis("intensity", setAutoIntensity)} />
+              <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
+            </View>
+          )}
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
           {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
               INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
@@ -1210,6 +1222,12 @@ export function ControlScreen() {
           <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
 
           {onceBaglanin}
+          {/* DA-07: kapalı Başlat'ın nedeni hemen üstünde. */}
+          {autoLoading || isActive || baglantiYok || !dozBos ? null : (
+            <Text style={styles.onceBaglanin} testID="kontrol-once-hedef">
+              {autoTarget === "" ? t("kontrol.ekran.onceHedefSecin") : t("kontrol.ekran.bosAlanlariDoldurun")}
+            </Text>
+          )}
           {hizliHastaSecimi}
           {seansSuruyorSatiri(true)}
           {/* INC-D-75 (1): öneri uçuştayken alanlar ÖNCEKİ hedefin dozunu gösterir → YALNIZ bu Başlat yanıtı bekler (durdurma ASLA; Manuel kendi
@@ -1217,7 +1235,7 @@ export function ControlScreen() {
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
             onPress={handleStartAuto}
-            disabled={isActive || loading || baglantiYok || autoLoading || elleDozBekliyor}
+            disabled={isActive || loading || baglantiYok || autoLoading || elleDozBekliyor || dozBos}
             testID="kontrol-otomatik-baslat"
           />
         </View>

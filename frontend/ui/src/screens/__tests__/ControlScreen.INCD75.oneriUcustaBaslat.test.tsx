@@ -84,7 +84,7 @@ async function ac(): Promise<Ekran> {
 describe("INC-D-75 (1) — öneri uçuştayken yalnız Hazır ayar'ın Başlat'ı kilitli", () => {
   it("KRİTİK SIRA: A'nın dozu ekrandayken B'ye dokunuldu → yanıt gelene dek Başlat seansı BAŞLATMAZ; gelince B kendi dozuyla başlar", async () => {
     const u = await ac();
-    expect(kilitli(u)).toBe(false); // öneri istenmeden kilit yok
+    expect(kilitli(u)).toBe(true); // DA-07: hedef seçilmeden doz yok
     await hedef(u, "Eklem Ağrısı");
     await act(async () => { cozucu[0](doz(75, 40, 30)); });
     expect(kilitli(u)).toBe(false);
@@ -114,8 +114,10 @@ describe("INC-D-75 (1) — öneri uçuştayken yalnız Hazır ayar'ın Başlat'�
   it("KRİTİK: öneri ALINAMAZSA (yanıt yok) kilit kalkar — Başlat kalıcı kilitlenmez", async () => {
     const u = await ac();
     await hedef(u, "Eklem Ağrısı");
+    await act(async () => { cozucu[0](doz(75, 40, 30)); });
+    await hedef(u, "Enflamasyon Azaltma");
     expect(kilitli(u)).toBe(true);
-    await act(async () => { cozucu[0](null); });
+    await act(async () => { cozucu[1](null); });
     expect(kilitli(u)).toBe(false);
   });
 
@@ -161,7 +163,7 @@ describe("INC-D-75 (7) — 'literatürde karşılığı yok' uyarısı elle yaz�
   it("KRİTİK SIRA: öneri uçuştayken süre elle yazıldı, yanıt genel doz (default_wellness) → öteki alanlar dolar VE uyarı görünür", async () => {
     const u = await ac();
     await hedef(u, "Enflamasyon Azaltma");
-    await act(async () => { fireEvent.changeText(u.getByDisplayValue("20"), "15"); });
+    await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "15"); });
     await act(async () => { cozucu[0](doz(10, 12, 27, "default_wellness")); });
     expect(u.queryByDisplayValue("12")).not.toBeNull();
     expect(u.queryByDisplayValue("15")).not.toBeNull();
@@ -171,7 +173,7 @@ describe("INC-D-75 (7) — 'literatürde karşılığı yok' uyarısı elle yaz�
   it("KARŞIT: karışık değerde literatür KAYNAĞI satırı yazılmaz (INC-A-6 aynen)", async () => {
     const u = await ac();
     await hedef(u, "Enflamasyon Azaltma");
-    await act(async () => { fireEvent.changeText(u.getByDisplayValue("20"), "15"); });
+    await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "15"); });
     await act(async () => { cozucu[0](doz(87, 47, 27)); });
     expect(u.queryByText(/^📖/)).toBeNull();
   });
