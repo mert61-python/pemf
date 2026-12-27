@@ -48,6 +48,7 @@ GERİ YÜKLEME SIRASI
 """
 
 import argparse
+import getpass
 import os
 import sys
 from pathlib import Path
@@ -430,8 +431,6 @@ def _main(ap, a) -> int:
     kod = a.kod
     if not kod:
         try:
-            import getpass
-
             kod = getpass.getpass("Kurtarma kodu: ")
         except Exception:
             ap.error("--kod gerekli")

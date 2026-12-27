@@ -108,7 +108,12 @@ def test_tasima_kilidi_ya_da_kopyasi_DUSERSE_acilis_SURER(ortam, monkeypatch, tm
     (eski / ".pemf_key").write_bytes(b"x")
     monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "pd"))
     monkeypatch.setattr(fa, "lock_down_file", lambda *a, **k: (_ for _ in ()).throw(OSError("icacls yok")))
-    cfg.ConfigManager()
+    with caplog.at_level(logging.WARNING, logger=cfg.logger.name):
+        cfg.ConfigManager()
+    izin = [r for r in caplog.records if ".pemf_key için dosya izni daraltılamadı" in r.getMessage()]
+    assert len(izin) == 1 and izin[0].exc_info[0] is OSError, (
+        "herkese açık kalan anahtar kopyası günlükte iz bırakmıyor"
+    )
     assert (tmp_path / "pd" / "PEMF_GUI" / ".pemf_key").exists(), "kilit düşünce kopya geri alındı / yapılmadı"
     import shutil
 
@@ -132,7 +137,9 @@ def test_KRITIK_birincil_anahtar_ALINAMAZSA_ya_da_BOSSA_fail_closed_yeni_anahtar
     with caplog.at_level(logging.ERROR, logger=cfg.logger.name):
         with pytest.raises(RuntimeError, match="yeni anahtar URETILMEDI"):
             m._anahtar_hazirla()
-    assert any("patient_fernet_key SecretsManager'dan OKUNAMADI" in r.getMessage() for r in caplog.records)
+    dusen = [r for r in caplog.records if "patient_fernet_key SecretsManager'dan OKUNAMADI" in r.getMessage()]
+    assert dusen and dusen[-1].exc_info, "kök neden (içe aktarma hatası + kasa hatası) günlükte yok"
+    assert isinstance(dusen[-1].exc_info[1].__context__, OSError)
     with pytest.raises(RuntimeError):
         m._encrypt_value("gizli-parola")  # şifrelenemeyen sır düz-metne DÜŞMEZ
 

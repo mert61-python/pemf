@@ -202,7 +202,9 @@ class ConfigManager:
                         # (yalnız SYSTEM + Administrators) yükseltilmemiş backend'i kopyaladığı kendi config'inden dışarı atardı.
                         lock_down_file(dst, keep_current_user=True)
                     except Exception:
-                        pass
+                        logger.warning(
+                            "Eski ayar klasöründen kopyalanan %s için dosya izni daraltılamadı.", fn, exc_info=True
+                        )
         except Exception:
             logger.warning("Legacy config_dir ileri-tasima atlandi (kritik degil).", exc_info=True)
 
@@ -245,7 +247,7 @@ class ConfigManager:
                     logger, "patient_fernet_key", f"{type(_e).__name__}: {_e}", _ileti, type(_e).__name__, _e
                 )
             except ImportError:
-                logger.error(_ileti, type(_e).__name__, _e)
+                logger.error(_ileti, type(_e).__name__, _e, exc_info=True)
             raise RuntimeError(
                 f"patient_fernet_key okunamadi/yazilamadi ({type(_e).__name__}) — yeni anahtar URETILMEDI, eski yola "
                 "dusulmedi (Karar 6)."
