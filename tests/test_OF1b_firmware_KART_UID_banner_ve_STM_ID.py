@@ -2,7 +2,7 @@
 """OF1b a (istem 64, sahip Y341-3) — kartın 96 bit BENZERSİZ KİMLİĞİ (UID) banner'da ve kimlik yanıtında, GERÇEK firmware ile.
 
 GERÇEK `main.c` + GERÇEK HAL (`HAL_GetUIDw0..2` → F429 UID_BASE 0x1FFF7A10) ana makine döngü koşum takımında koşar
-(`tests/firmware_dongu_aparat.py`; koşum takımı UID'i senaryodan sistem belleğine yazar — `UID w0 w1 w2`). Ölçülen:
+(`tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py`; koşum takımı UID'i senaryodan sistem belleğine yazar — `UID w0 w1 w2`). Ölçülen:
   * banner `pkt=`'den SONRA ` uid=<w0><w1><w2>` (24 BÜYÜK onaltılık hane, HAL sözcük sırası) basar; iki farklı UID'li kart iki
     farklı banner basar (sabit / uydurma UID yok);
   * kimlik yanıtı (`STM_ID`) AYNI uid'i taşır (gövde banner'dan türer — kart resetlenmeden bağlanan backend de UID'i okur);
@@ -38,7 +38,7 @@ def _senaryo(uid: tuple[str, str, str]) -> str:
 
 @pytest.fixture(scope="module")
 def kosum(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("of1b_uid")
     exe = da.derle(dizin)
@@ -87,9 +87,10 @@ def test_KRITIK_uygulama_GERCEK_satirlardan_kart_uid_AYRISTIRIR(kosum, ad, uid):
 
 
 def test_KRITIK_GERIYE_UYUM_surum_ILK_sirada_banner_KESILMEZ_ayristirici_UIDsizmis_gibi_okur(kosum):
-    from test_firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
     from utils.stm32_kimlik import banner_ayristir, firmware_surumu, kimlik_yaniti_ayristir, uyum_denetle
     from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKET_BOYU, STM_PROTOKOL_REV
+
+    from pemf_testkit.ortak.firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
 
     ready = _satirlar(kosum["A"], "STM_READY")[0]
     assert ready.endswith("Waiting for commands..."), f"banner KESİLDİ (tampon): {ready!r}"
@@ -113,7 +114,7 @@ def test_KRITIK_GERIYE_UYUM_surum_ILK_sirada_banner_KESILMEZ_ayristirici_UIDsizm
 
 
 def test_YAPISAL_UID_basan_ilk_kart_surumu_2_7():
-    from test_firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
+    from pemf_testkit.ortak.firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
 
     assert tuple(int(x) for x in KAYNAK_SURUM.split(".")) >= (2, 7), (
         f"main.c sürümü {KAYNAK_SURUM}: UID'li banner yeni bir kart sürümüdür (Y80 — sürüm dizesi ARTIRILIR; v2.6 UID basmaz)"

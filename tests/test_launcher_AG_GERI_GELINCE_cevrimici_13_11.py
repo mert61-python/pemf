@@ -16,10 +16,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _NODE = shutil.which("node")
 _node_gerekir = pytest.mark.skipif((_NODE is None) and not capraz.ZORUNLU, reason="node yok")

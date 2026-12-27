@@ -10,7 +10,6 @@ gönderiyordu. ESP firmware'i 1000 Hz sınırlı; >1000 komut → 8266 komutu TA
 from __future__ import annotations
 
 import pytest
-from topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 from utils.stm32_protocol_limits import (
     ESP_FREQ_MAX_HZ,
     FREQ_MAX_HZ,
@@ -18,6 +17,8 @@ from utils.stm32_protocol_limits import (
     normalize_esp_frequency_hz,
     normalize_frequency_hz,
 )
+
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)

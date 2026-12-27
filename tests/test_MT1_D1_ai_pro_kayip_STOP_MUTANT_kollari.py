@@ -21,10 +21,11 @@ from __future__ import annotations
 import time
 import types
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
 from servers import ai_router as air
+
+from pemf_testkit import ai_pro_aparati as ap
 
 _GERCEK_LOKALIZE = air._localize_organ
 _GERCEK_TAHMIN = air._predict_and_drive
@@ -35,7 +36,7 @@ _GERCEK_TAHMIN = air._predict_and_drive
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)

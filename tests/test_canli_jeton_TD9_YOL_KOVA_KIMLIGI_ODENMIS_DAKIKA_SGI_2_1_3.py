@@ -16,19 +16,20 @@ from __future__ import annotations
 import base64
 import importlib
 import json
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 TERMAL = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
 OTURUM = "canli-sgi2-0001abcd"
 
 
 def _jwt(sub: str) -> str:
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 

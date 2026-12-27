@@ -26,9 +26,10 @@ onlarin tek kaynakla ayrismasini yakalar.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 
 # Artik kullanilmayan, DNS'te var OLMAYAN alan adi.
 _OLU_ALAN = "v-pemf.com"

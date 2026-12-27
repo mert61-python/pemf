@@ -24,7 +24,8 @@ import os
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
+
+from pemf_testkit import sahte_sqlcipher
 
 P = "D262-birincil-anahtar"
 L = "D262-legacy-anahtar"

@@ -20,7 +20,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_KP_api_server_seans_baslat import GOVDE, o  # noqa: F401 — gerçek /session/start aparatı
+
+from pemf_testkit.ortak.KP_api_server_seans_baslat import GOVDE, o  # noqa: F401 — gerçek /session/start aparatı
 
 
 @pytest.fixture

@@ -7,8 +7,16 @@ geçici tedavi DB'si + gerçek ODAK alanı; EN ALT sahte: ODAK modeli)."""
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
-from test_ODK_ai_pro_odak_entegrasyon import M2, P2, _Hat, _hazirlik, _oner, _Sonuc, o  # noqa: F401  aynı düzenek
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import (  # noqa: F401  aynı düzenek
+    M2,
+    P2,
+    _Hat,
+    _hazirlik,
+    _oner,
+    _Sonuc,
+    o,
+)
 
 
 def _kosular(o, sid):

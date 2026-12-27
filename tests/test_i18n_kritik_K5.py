@@ -18,26 +18,18 @@ from __future__ import annotations
 
 import json
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+from pemf_testkit.ortak.i18n_kritik_K5 import yorumsuz_ts
+
+KOK = kok()
 
 from tools.i18n import bayrak, kapsam, ortak  # noqa: E402
 
 LISTE = json.loads((KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
 KRITIK_TS = KOK / "frontend" / "ui" / "src" / "i18n" / "kritik.ts"
-
-
-def yorumsuz_ts(src: str) -> str:
-    """Blok yorumlar (çok satırlı) ve satır yorumları soyulur. ⚠️ `//.*` re.S ile koşarsa DOSYA SONUNA kadar yutar (ölçüldü: kapı boş
-    metinle karşılaştırıyordu) — iki ayrı geçiş. Dizgi içindeki `//` (URL) için satır yorumu yalnız tırnak / iki nokta sonrası değilse."""
-    # I18NI-A2.5: dizgi farkında (dizgideki `/*` — ör. `'image/*'` — yorum başlangıcı SAYILMAZ; eskisi sonraki kodu yutuyordu)
-    return ortak.ts_yorumsuz(src)
 
 
 def bekleyen_ihlalleri(liste: dict, defter: dict) -> list[str]:

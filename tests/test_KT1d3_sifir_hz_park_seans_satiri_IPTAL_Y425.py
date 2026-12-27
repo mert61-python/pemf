@@ -14,11 +14,7 @@ Düzenek KT1b / KT1d kapısıyla AYNI (gerçek uçlar + gerçek `HardwareControl
 
 from __future__ import annotations
 
-from test_KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401  aynı düzenek
-    _BOBINLER,
-    _govde,
-    ortam,
-)
+from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import _BOBINLER, _govde, ortam
 
 _IPTAL = "cancelled"
 

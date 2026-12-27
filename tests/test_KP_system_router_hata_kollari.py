@@ -35,9 +35,10 @@ import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
-from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 from servers import system_router as sr
 from utils import ceviri
+
+from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 # ── Aparat ───────────────────────────────────────────────────────────────────
 

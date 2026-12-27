@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import ast
 import os
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
 

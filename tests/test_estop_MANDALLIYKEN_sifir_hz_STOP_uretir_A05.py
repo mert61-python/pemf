@@ -17,13 +17,14 @@ KARŞIT: mandallıyken 0 Hz OLMAYAN START hâlâ 409 ve sürüş yok (mandal gev
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -36,7 +37,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _stop_paket(o, once: int) -> int:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return sum(1 for p in o.hc.core._hw_send_queue.paketler[once:] if all(d == 0 for d in paket_coz(p)[0]))
 

@@ -24,9 +24,10 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-import capraz
 import pytest
-from exe_kapisi_surucusu import PWSH, build_makinesi_ortami, kapi_blogunu_kostur, kostur_ortami
+
+from pemf_testkit import capraz
+from pemf_testkit.exe_kapisi_surucusu import PWSH, build_makinesi_ortami, kapi_blogunu_kostur, kostur_ortami
 
 
 def _gercek_com_mu(port: str) -> bool:
@@ -124,7 +125,7 @@ def test_KRITIK_bu_ortamlarla_donanim_guncellemesi_YAKMAZ(tmp_path, monkeypatch)
 
 def test_KRITIK_urun_senaryolari_ek_sozlugu_FW_ve_STM_PORTU_EZEMEZ(tmp_path, monkeypatch):
     """`kostur(ek=...)` senaryoya özgü değişkenleri verir; güvenlik anahtarlarını SESSİZCE ezmemeli (tur 3)."""
-    import exe_kapisi_surucusu as ks
+    from pemf_testkit import exe_kapisi_surucusu as ks
 
     yakalanan = {}
 

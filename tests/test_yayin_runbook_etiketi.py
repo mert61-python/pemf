@@ -21,9 +21,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 PAKETLER = ("base-app.zip", "base-deps.zip", "base.zip")
 

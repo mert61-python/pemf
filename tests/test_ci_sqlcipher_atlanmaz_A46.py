@@ -26,7 +26,9 @@ from pathlib import Path
 
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 IS_AKISI = KOK / ".github" / "workflows" / "tests.yml"
 BETIK = KOK / "tools" / "ci" / "ci_sqlcipher_atlama_kapisi.py"
 

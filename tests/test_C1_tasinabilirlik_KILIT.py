@@ -20,7 +20,9 @@ from types import SimpleNamespace
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ARAC = KOK / "tools" / "python" / "kilit_hashle.py"
 H1 = "a" * 64
 H2 = "b" * 64

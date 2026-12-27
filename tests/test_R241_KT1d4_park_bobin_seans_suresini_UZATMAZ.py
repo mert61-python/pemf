@@ -10,11 +10,8 @@ Kapı: GERÇEK `/api/session/start` + GERÇEK `HardwareController` (kayıtçı k
 from __future__ import annotations
 
 import pytest
-from test_KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401 — düzenek (fikstür) paylaşılır
-    _BOBINLER,
-    _govde,
-    ortam,
-)
+
+from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import _BOBINLER, _govde, ortam
 
 
 def _satir(b: int, frekans: float, dk: int) -> dict:

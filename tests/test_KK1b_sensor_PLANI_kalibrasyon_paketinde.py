@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_KK1_kabin_kalibrasyon_PAKETI_ve_KIMLIK import KART_A, _kunye, _tam, _zip
+
+from pemf_testkit.ortak.KK1_kabin_kalibrasyon_PAKETI_ve_KIMLIK import KART_A, _kunye, _tam, _zip
 
 PLAN = {
     "kaynak": "kedi_b3.py plan",

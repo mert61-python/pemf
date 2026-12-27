@@ -21,19 +21,20 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
+
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
-TESTLER = Path(__file__).resolve().parent
-KOK = Path(os.environ.get("SON_KOD") or TESTLER.parent)
+KOK = Path(os.environ.get("SON_KOD") or kok())
 ISARET = ".eski_kok_gocu_tamam"
 
 _SURUCU = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import builtins, json, logging, os, time
 sys.path[:0] = [{kok!r}, {kok!r} + r"\apps\backend"]
 KIP, KILITLI, KESINTI, ADLAR = {kip!r}, {kilitli!r}, {kesinti!r}, {adlar!r}
@@ -166,7 +167,7 @@ def _kos(
     betik = tmp / f"surucu_{ad}.py"
     betik.write_text(
         _SURUCU.format(
-            testler=str(TESTLER), kok=str(kod), kip=kip, kilitli=kilitli, kesinti=kesinti, adlar=list(adlar)
+            testkit=str(TESTKIT_YOLU), kok=str(kod), kip=kip, kilitli=kilitli, kesinti=kesinti, adlar=list(adlar)
         ),
         encoding="utf-8",
     )

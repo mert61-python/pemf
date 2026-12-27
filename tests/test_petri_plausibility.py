@@ -15,14 +15,14 @@ PetriPredictor'ı çalıştırıp E_cancer/D/P üretiyordu. `apps/backend/utils/
 import os
 from pathlib import Path
 
-import capraz
 import cv2
 import numpy as np
 import pytest
 
 from ai_hub.inference_petri_dish import plausibility as pl
+from pemf_testkit import capraz, kok
 
-KOK = Path(__file__).resolve().parent.parent
+KOK = kok()
 GIRDI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
 
 PETRI = GIRDI / "06_PetriKuyu.jpg"

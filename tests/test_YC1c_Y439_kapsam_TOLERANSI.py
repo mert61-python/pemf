@@ -22,7 +22,9 @@ from pathlib import Path
 
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location(
     "kapsam_tabani_kapisi_y439", KOK / "tools" / "ci" / "kapsam_tabani_kapisi.py"
 )

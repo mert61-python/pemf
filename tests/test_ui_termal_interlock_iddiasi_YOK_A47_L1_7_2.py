@@ -16,9 +16,10 @@ geçmez. (2) doğru iddia VAR — iki dosya A-47'yi ve "OTOMATİK TERMAL KORUMA 
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 UI = KOK / "frontend" / "ui" / "src"
 KPI = UI / "screens" / "KpiDashboardScreen.tsx"
 KPI_TEST = UI / "screens" / "__tests__" / "kpiSicaklikDurustlugu.test.tsx"

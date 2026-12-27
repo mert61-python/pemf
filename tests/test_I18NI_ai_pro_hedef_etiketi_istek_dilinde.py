@@ -12,24 +12,13 @@ Koşum: bash $SP/aj.sh b pytest _inceleme/I18NI-A2.8/test_ai_pro_hedef_etiketi_i
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from pemf_testkit import kok
 
-def _kok() -> Path:
-    p = Path(__file__).resolve().parent
-    while not (p / "tools" / "i18n" / "kapsam.json").exists():
-        p = p.parent
-    return p
-
-
-KOK = _kok()
-for _p in (KOK, KOK / "apps" / "backend"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+KOK = kok()
 
 from servers import ai_pro_hedef as aph  # noqa: E402
 from utils import ceviri  # noqa: E402

@@ -28,12 +28,13 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
+
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
 YER_TUTUCU = "[okunamayan kayıt]"
 HASTALAR = [
@@ -75,9 +76,9 @@ def _cocuk(tmp_path: Path, ad: str, govde: str, at_rest: str, makine: bool) -> d
         env["PEMF_DATA_DIR"] = str(tmp_path / "makine")
     kod = (
         "import json, sys\n"
-        f"sys.path.insert(0, {str(TESTLER)!r})\n"
-        "import alt_surec_ag_bekcisi as _ag\n"
-        f"sys.path.remove({str(TESTLER)!r})\n"
+        f"sys.path.insert(0, {str(TESTKIT_YOLU)!r})\n"
+        "from pemf_testkit import alt_surec_ag_bekcisi as _ag\n"
+        f"sys.path.remove({str(TESTKIT_YOLU)!r})\n"
         f"sys.path[:0] = [{str(KOK)!r}, {str(BACKEND)!r}]\n"
         "from database.patient_database import get_patient_database\n"
         "from utils.path_utils import get_app_data_directory\n"

@@ -11,45 +11,20 @@ yüksekliği" çıktı.
 
 from __future__ import annotations
 
-import i18n_yardimci as iy
-import ka_fikstur_yardimci as fy
 import pytest
-import sabit_duzlem_sahne as sh
-from test_KD_sabit_duzlem_kalibrasyonu import _petri, _sentetik_kayit, sentetik  # noqa: F401  sentetik kabin
 
-
-def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
-
-    return sabit_duzlem
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.KA_KP6_kuyu_araligi_engeli import _isle, _sahte_aralik, _sd
+from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import (  # noqa: F401  sentetik kabin
+    _petri,
+    _sentetik_kayit,
+    sentetik,
+)
 
 
 def test_KRITIK_esik_PINLERI():
     assert (_sd().KUYU_ARALIGI_TOLERANSI, _sd().KUYU_ARALIGI_ENGEL_TOLERANSI) == (0.03, 0.08)
-
-
-def _sahte_aralik(monkeypatch, sapma):
-    sd = _sd()
-
-    def _ka(harita, H, satir, sutun, aralik, y, *, tolerans):
-        return {
-            "sutun_mm": 19.3 * (1 + sapma),
-            "satir_mm": 19.3 * (1 + sapma),
-            "beklenen_mm": 19.3,
-            "sapma": sapma,
-            "tolerans": tolerans,
-            "gecti": sapma <= tolerans,
-        }
-
-    monkeypatch.setattr(sd, "kuyu_araligi", _ka)
-
-
-def _isle(sentetik, tmp_path, *, ek=None):  # noqa: F811
-    duz = _sentetik_kayit(tmp_path, sentetik, referans=False, ek=ek)
-    res, _ = _petri(duz, tmp_path).process_image(
-        sh.ciz(sentetik["R"], sentetik["t"], sentetik["K"], sentetik["D"], plaka=(60.0, 20.0))
-    )
-    return res
 
 
 def test_KRITIK_yuzde_5_sapma_ENGEL_degil_UYARI(sentetik, tmp_path, monkeypatch):  # noqa: F811

@@ -2,7 +2,7 @@
 """C2-3.5 (2-C incelemesi A3 · 2-B2 O-A2.4 gözcüsü `2cccae2`) — conftest operatör sızıntı gözcüsü, test SONUNDA tekil auth DB'si
 okunamıyorsa SESSİZ kalmaz (sahte yeşil yok).
 
-ÖLÇÜLEN KUSUR: `tests/conftest.py` `_operator_sizintisini_geri_al` test sonundaki okuma `None` (kilit / bozuk / izin) dönünce
+ÖLÇÜLEN KUSUR: `tools/testkit/src/pemf_testkit/plugin.py` `_operator_sizintisini_geri_al` test sonundaki okuma `None` (kilit / bozuk / izin) dönünce
 "karar verilmez" deyip ÇIKAR. Ölçüldü (sahte test `_inceleme/sonda/test_zz_a3_d8i_kilitte_gozcu.py`): bir test operatör kaydedip tekil
 DB'yi kilitli bırakınca test YEŞİL geçti, gözcü kaydı BOŞ, operatör sonraki testte hâlâ kayıtlıydı (Kural 2 sessizce çevrildi) — gözcünün
 önlemek için var olduğu sınıf. Test başında okunamayan durum (taban yok) değişmez.
@@ -23,7 +23,7 @@ SIZAN = "sizan.kilitte@c235.test"
 
 
 def _gozcu_kaydi():
-    c = sys.modules.get("conftest")
+    c = sys.modules.get("pemf_testkit.plugin")
     assert c is not None and hasattr(c, "_OPERATOR_SIZINTI_KAYDI"), "aparat: conftest gözcü kaydı yok"
     return c._OPERATOR_SIZINTI_KAYDI
 

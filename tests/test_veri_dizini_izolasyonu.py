@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """Denetim 2026-08-15: test süiti GERÇEK kullanıcı veri dizinine yazamamalı.
 
-`tests/conftest.py::_gercek_kurulumu_koru` her testi izole bir veri dizinine bağlar. Bu
+`tools/testkit/src/pemf_testkit/plugin.py::_gercek_kurulumu_koru` her testi izole bir veri dizinine bağlar. Bu
 koruma 2026-08-08'de eklendi çünkü testler GERÇEK `%APPDATA%\\PEMF_GUI` içinde SQLCipher
 anahtarı üretiyordu; anahtar orada belirince canlı (düz-metin) klinik veritabanı bir sonraki
 açılışta göçe giriyor, `.plain.bak`/`.enc.tmp` artıkları kalıyor ve DB açılamaz hale
@@ -24,10 +24,12 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import PLUGIN_YOLU, cocuk_yollari
+
 #: pytest'in YÜKLEDİĞİ conftest (`import conftest` DEĞİL: başka bir içe aktarma kipinde ikinci bir kopya
 #: yaratır, bütün modül-düzeyi yan etkileri yeniden koşturur ve kopya-2'nin "orijinal" APPDATA'sı
 #: kopya-1'in temp kökü olurdu → sentinel sessizce kör). Yoksa meta-test KIRMIZI olur.
-_conftest = sys.modules.get("conftest")
+_conftest = sys.modules.get("pemf_testkit.plugin")
 
 
 def _gercek_kokler() -> list[Path]:
@@ -54,8 +56,8 @@ def test_KRITIK_gercek_kok_sentineli_conftest_EZMEDEN_ONCEKI_appdata():
     dosyanın bütün "gerçek dizine yazılmadı" iddiaları temp dizini ölçer; gerçek hasta DB'sine
     yazan yeni bir yol (2026-08-08 hasarı sınıfı) GÖRÜNMEZ."""
     _c = _conftest
-    assert _c is not None and Path(_c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve(), (
-        "pytest'in yüklediği tests/conftest.py bulunamadı (içe aktarma kipi değişmiş olabilir) — sentinel ölçülemez"
+    assert _c is not None and Path(_c.__file__).resolve() == PLUGIN_YOLU, (
+        "pytest'in yüklediği tools/testkit/src/pemf_testkit/plugin.py bulunamadı (içe aktarma kipi değişmiş olabilir) — sentinel ölçülemez"
     )
     oturum = Path(_c._OTURUM_IZOLE).resolve()
     if _GERCEK[0] is not None:
@@ -203,11 +205,10 @@ def test_KRITIK_koruma_TOPLAMA_zamaninda_kurulur():
     import subprocess
     import sys
 
-    tests_dizini = str(Path(__file__).parent)
     kod = (
         "import os, sys\n"
-        f"sys.path.insert(0, r'{tests_dizini}')\n"
-        "import conftest\n"
+        f"sys.path[:0] = {cocuk_yollari()!r}\n"
+        "import pemf_testkit.plugin\n"
         "print('DATA_DIR=' + os.environ.get('PEMF_DATA_DIR', ''))\n"
         "print('APPDATA=' + os.environ.get('APPDATA', ''))\n"
     )
@@ -246,7 +247,7 @@ def test_konteyner_fixture_de_kendi_monkeypatchini_kullanir():
     Davranışsal testi zor (fixture'ı undo eden bir testi burada kuramayız), ama regresyonun
     tek belirtisi net: paylaşılan `monkeypatch` parametresini geri almak.
     """
-    kaynak = (Path(__file__).parent / "conftest.py").read_text(encoding="utf-8")
+    kaynak = PLUGIN_YOLU.read_text(encoding="utf-8")
     for fixture in ("_gercek_kurulumu_koru", "temp_app_data"):
         govde = kaynak.split(f"def {fixture}(", 1)
         assert len(govde) == 2, f"{fixture} conftest'te bulunamadı"

@@ -33,16 +33,16 @@ import socket
 import struct
 import threading
 import time
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from c_soyucu import c_soy
 
 # ⚠️ importorskip DEĞİL: simülatör depoda izli; yüklenemezse bu kapı SESSİZCE atlanmamalı (Ö.7).
 import tools.dev.stm32_simulator as sim
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 BASLIK = KOK / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_surus.h"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 

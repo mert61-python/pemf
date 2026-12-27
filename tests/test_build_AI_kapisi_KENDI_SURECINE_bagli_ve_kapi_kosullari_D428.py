@@ -22,21 +22,19 @@ ARIZA 2 (B-10.135): kapıları tutan testler metne çapalıydı; `-ne 0`→`-lt 
 from __future__ import annotations
 
 import json
-import os
-import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428 import PWSH, _pwsh
+
+KOK = kok()
 BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
-PWSH = shutil.which("pwsh")
 
 pytestmark = pytest.mark.skipif((PWSH is None) and not capraz.ZORUNLU, reason="pwsh yok — build betiği pwsh ile koşar")
 
-_ORTAM = {**os.environ, "POWERSHELL_TELEMETRY_OPTOUT": "1", "POWERSHELL_UPDATECHECK": "Off"}
 
 _AI_SURUCU = r"""
 param([string]$Betik, [string]$Kok, [string]$Senaryo, [string]$Iz)
@@ -104,18 +102,6 @@ $dt = [timespan]::Zero
 Write-Host 'SURUCU-SONU'
 exit 0
 """
-
-
-def _pwsh(surucu: Path, *argumanlar: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [PWSH, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(surucu), *argumanlar],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        env=_ORTAM,
-        timeout=300,
-    )
 
 
 def _ai_kos(tmp_path: Path, senaryo: str) -> tuple[subprocess.CompletedProcess, dict]:

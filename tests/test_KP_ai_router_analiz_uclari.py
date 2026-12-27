@@ -28,7 +28,6 @@ import tempfile
 import types
 import wave
 
-import capraz
 import cv2
 import httpx
 import numpy as np
@@ -39,6 +38,8 @@ from servers import ai_client
 from servers import ai_router as air
 from starlette.datastructures import UploadFile
 from utils import ceviri
+
+from pemf_testkit import capraz
 
 # ───────────────────────────── aparat ─────────────────────────────
 

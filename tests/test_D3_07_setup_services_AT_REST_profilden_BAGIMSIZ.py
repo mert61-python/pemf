@@ -12,13 +12,20 @@ OLMADIĞI betiğin AST'sinden ölçülür.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-import capraz
 import pytest
-from test_setup_services_firewall_kaniti import PS1, PWSH, _extract_function, _ps_lit, _pwsh_file  # noqa: F401 — aparat
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.D3_07_setup_services_AT_REST_profilden_BAGIMSIZ import durum_ucu_siniflanir
+from pemf_testkit.ortak.setup_services_firewall_kaniti import (  # noqa: F401 — aparat
+    PS1,
+    PWSH,
+    _extract_function,
+    _ps_lit,
+    _pwsh_file,
+)
+
+KOK = kok()
 
 pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS işlevi koşturulamaz"
@@ -36,16 +43,7 @@ pytestmark = pytest.mark.skipif(
     ids=["acik", "kapali", "alan_yok", "yanit_yok"],
 )
 def test_KRITIK_D3_07_durum_ucu_DOGRU_siniflanir(tmp_path, yanit, beklenen):
-    func = _extract_function(tmp_path, "Test-PemfAtRestDurumu")
-    body = f"""
-function Invoke-RestMethod {{ [CmdletBinding()] param($Uri, $TimeoutSec) {yanit} }}
-function Start-Sleep {{ param($Seconds) }}
-{func}
-Write-Output ("DURUM=" + (Test-PemfAtRestDurumu 48123 -Deneme 2 -BeklemeSn 0))
-"""
-    r = _pwsh_file(tmp_path, "d307.ps1", body)
-    assert r.returncode == 0, r.stdout + r.stderr
-    assert f"DURUM={beklenen}" in r.stdout, r.stdout + r.stderr
+    durum_ucu_siniflanir(tmp_path, yanit, beklenen)
 
 
 def _cagri_yeri(tmp_path) -> dict:

@@ -27,16 +27,13 @@ sonsuz sürmez. Reddetmek Kontrol Paneli'ni bozardı.
 """
 
 import os
-import sys
-from pathlib import Path
 
 import pytest
+from controllers.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA  # noqa: E402
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from controllers.hardware_controller import GOZETIMSIZ_VARSAYILAN_DAKIKA  # noqa: E402
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit import kok
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 BEKLENEN_KAPAK_SN = GOZETIMSIZ_VARSAYILAN_DAKIKA * 60
 
@@ -144,9 +141,7 @@ def test_kapak_STM_ile_AYNI_KAYNAKTAN_gelir():
     İki transport ayrı sabit kullanırsa klinik sınır bir gün yalnız birinde güncellenir — bu
     bulgunun kök nedeni tam olarak buydu. `apps/backend/servers/api_server.py` kapağı
     `controllers.hardware_controller.GOZETIMSIZ_VARSAYILAN_DAKIKA`'dan türetmelidir."""
-    kaynak = (Path(__file__).resolve().parent.parent / "apps" / "backend" / "servers" / "api_server.py").read_text(
-        encoding="utf-8"
-    )
+    kaynak = (kok() / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
     assert "GOZETIMSIZ_VARSAYILAN_DAKIKA" in kaynak, (
         "ESP kapagi klinik sabiti TEK KAYNAKTAN okumuyor — ayri bir sayi yazilmis olabilir."
     )

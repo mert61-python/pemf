@@ -18,7 +18,9 @@ import subprocess
 
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 
 
 def _yukle(ad: str, yol: str):
@@ -114,10 +116,8 @@ def test_KRITIK_DI2_spec_ikizi_YALNIZ_denetimden_gecerse_APP_hedefine_gomer():
 def test_KRITIK_DI2_tablo_IKIZ_DIST_ve_APP_sinirinda_DEMA_degismez():
     py = _yukle("_di2_paket_yollari", "apps/backend/utils/paket_yollari.py")
     assert py.IKIZ_DIST == "ikiz/dist" and py.DEMA_DIST == "dema-terapi-simülatörü/dist"
-    import sys
 
-    sys.path.insert(0, os.path.join(KOK, "tests"))
-    from test_C0_APP_ROOTS_ILERI_KOK_Y1 import _app_roots
+    from pemf_testkit.ortak.C0_APP_ROOTS_ILERI_KOK_Y1 import _app_roots
 
     kokler = _app_roots()
     assert "PEMF_Backend/_internal/ikiz" in kokler

@@ -15,15 +15,16 @@ from __future__ import annotations
 
 import threading
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 N_PIN = 3
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)

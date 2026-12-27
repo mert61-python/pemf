@@ -17,9 +17,10 @@ import numpy as np
 
 
 def _dongu_kos(monkeypatch, tmp_path, esp_stop_icinde):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef, efield_live
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)

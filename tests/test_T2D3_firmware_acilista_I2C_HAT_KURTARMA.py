@@ -14,11 +14,11 @@ Kart davranışı (gerçek reset ×3 → sensör bulunur) TEZGÂHTA ölçülür;
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-from c_soyucu import c_soy
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 SENSOR_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
@@ -62,9 +62,7 @@ def test_KRITIK_kurtarma_GPIO_kipinden_ONCE_mandali_HIGH_yazar():
 
 
 def test_KRITIK_protokol_ve_paket_AYNI_surum_ARTTI():
-    import sys
 
-    sys.path.insert(0, str(KOK))
     from utils.stm32_transport import STM_PAKET_BOYU
 
     import tools.dev.stm32_simulator as sim

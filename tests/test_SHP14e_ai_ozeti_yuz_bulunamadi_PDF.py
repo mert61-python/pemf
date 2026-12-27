@@ -6,15 +6,11 @@ AYNEN (veri). Arayüz eşi `frontend/ui/src/utils/aiOzetGosterimi.ts` (AI Geçmi
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-for _p in (KOK, KOK / "apps" / "backend"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils import ai_rapor_ogeleri as aro  # noqa: E402
 from utils import ceviri  # noqa: E402

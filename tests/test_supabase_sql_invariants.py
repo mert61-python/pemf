@@ -24,7 +24,10 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+from pemf_testkit.ortak.supabase_sql_invariants import _strip_comments
+
+_KOK = kok()
 # ⚠️ İKİ DİZİN. Kapı başlangıçta yalnız `apps/backend/database/`e bakıyordu; 2026-08-09 denetiminde eklenen
 # `infra/supabase/upsert_device_envanter.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
 # imza çakışması vardı (dağıtımdan önce elle yakalandı). Yeni SQL'in nereye konacağı sabit
@@ -38,11 +41,6 @@ def _sql_files() -> list[Path]:
     r = subprocess.run(["git", "ls-files", "-z", "*.sql"], cwd=_KOK, capture_output=True, timeout=120)
     assert r.returncode == 0, f"git ls-files düştü (rc={r.returncode}) — SQL kümesi ölçülemiyor"
     return sorted(_KOK / x.decode("utf-8") for x in r.stdout.split(b"\x00") if x)
-
-
-def _strip_comments(text: str) -> str:
-    """`--` satır yorumlarını at (yorumdaki 'SECURITY DEFINER' gibi ifadeler yanlış-pozitif yapar)."""
-    return "\n".join(l for l in text.split("\n") if not l.strip().startswith("--"))
 
 
 @pytest.fixture(scope="module")

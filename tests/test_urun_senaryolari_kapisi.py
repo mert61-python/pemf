@@ -28,7 +28,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "dev" / "urun_senaryolari.py"
 
 #: ⚠️ BU SAYAC BIR KEZ ISIRMADI. Ilk yazimda 48'di ama TUM `kayit(...)` cagrilarini sayiyordu;
@@ -220,7 +222,7 @@ def test_KRITIK_EXE_ortami_cihaz_kimligi_ve_ProgramData_SCRATCH_fw_ve_hotspot_KA
     ProgramData'yı scratch altında, oto-firmware ve hotspot'u KAPALI vermeli. EK (tur 3): bulut kara-delik
     (Supabase + provizyonsuz E-stop aynası), hasta senkronu kapalı, null kasa; dış ortamdan PEMF_*/SUPABASE_*
     MİRAS YOK."""
-    from exe_kapisi_surucusu import kostur_ortami
+    from pemf_testkit.exe_kapisi_surucusu import kostur_ortami
 
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "GERCEK_PROGRAMDATA"))
     for ad, deger in _MIRAS_NOBETCILERI.items():
@@ -237,7 +239,7 @@ def test_KRITIK_EXE_ortami_cihaz_kimligi_ve_ProgramData_SCRATCH_fw_ve_hotspot_KA
 
 def test_KRITIK_kostur_ek_sozlugu_KIMLIK_ve_BULUT_yalitimini_EZEMEZ(tmp_path, monkeypatch):
     """`kostur(ek=...)` güvenlik anahtarlarını SESSİZCE ezmemeli (D0Ö.03 ekinin FW/STM kolunun eşi)."""
-    import exe_kapisi_surucusu as ks
+    from pemf_testkit import exe_kapisi_surucusu as ks
 
     yakalanan = {}
 
@@ -269,7 +271,7 @@ def _main_sahteli(tmp_path, monkeypatch):
     """`main()`i ölçümlerini koşturmadan çağırmak için: nöbet, tohum ve gruplar boş; SONUCLAR boş."""
     import sys
 
-    from exe_kapisi_surucusu import urun_senaryolari_modulu
+    from pemf_testkit.exe_kapisi_surucusu import urun_senaryolari_modulu
 
     us = urun_senaryolari_modulu()
     monkeypatch.setattr(us, "bayat_ikili_nobeti", lambda: None)
@@ -285,7 +287,7 @@ def _main_sahteli(tmp_path, monkeypatch):
 def test_KRITIK_anahtar_deposu_DEGISTIYSE_cikis_SIFIR_DEGIL(tmp_path, monkeypatch):
     """B-10.77: izolasyon denetimi kaydın EZİLMESİNİ göremiyordu (yalnız SAYI karşılaştırıyordu) ve
     'DEGISTI' dese bile exit 0 dönüyordu. Aynı SAYIDA ama DEĞERİ değişmiş kasa sahtelenir → main() 1."""
-    from exe_kapisi_surucusu import AltSurecVekili
+    from pemf_testkit.exe_kapisi_surucusu import AltSurecVekili
 
     us = _main_sahteli(tmp_path, monkeypatch)
     ozetler = iter([(2, "once-ozeti"), (2, "sonra-ozeti")])  # aynı SAYI, farklı DEĞER (bir kayıt ezildi)
@@ -300,7 +302,7 @@ def test_KRITIK_anahtar_deposu_DEGISTIYSE_cikis_SIFIR_DEGIL(tmp_path, monkeypatc
 
 def test_KARSIT_KANIT_anahtar_deposu_DEGISMEDIYSE_cikis_SIFIR(tmp_path, monkeypatch):
     """Karşıt-kanıt: kasa değişmediyse (ve senaryo yoksa) main() 0 — kapı her durumda 1 döndürmüyor."""
-    from exe_kapisi_surucusu import AltSurecVekili
+    from pemf_testkit.exe_kapisi_surucusu import AltSurecVekili
 
     us = _main_sahteli(tmp_path, monkeypatch)
     monkeypatch.setattr(us, "_anahtar_deposu_ozeti", lambda: (2, "ayni-ozet"))
@@ -334,7 +336,7 @@ def test_KRITIK_anahtar_deposu_ozeti_EZILMIS_kaydi_GORUR(monkeypatch):
     """`_anahtar_deposu_ozeti` (sayı, özet) döndürür; aynı sayıda ama DEĞERİ değişmiş kayıt özeti DEĞİŞTİRİR.
     Yalnız ürünün kayıtları okunur: düz `PEMF_GUI` ve `<kullanıcı>@PEMF_GUI` (süitin geçici `PEMF_GATE_*`
     kayıtları ve başka uygulamalar HARİÇ). cmdkey listesi ve CredRead SAHTEDİR — gerçek kasa okunmaz."""
-    from exe_kapisi_surucusu import AltSurecVekili, urun_senaryolari_modulu
+    from pemf_testkit.exe_kapisi_surucusu import AltSurecVekili, urun_senaryolari_modulu
 
     us = urun_senaryolari_modulu()
     monkeypatch.setattr(us, "subprocess", AltSurecVekili(run=lambda *a, **k: _Liste()))
@@ -361,7 +363,7 @@ def test_KRITIK_anahtar_deposu_ozeti_EZILMIS_kaydi_GORUR(monkeypatch):
 def test_KRITIK_anahtar_deposu_OLCULEMEZSE_cikis_SIFIR_DEGIL(tmp_path, monkeypatch):
     """B-10.77'nin 3. bileşeni: ölçüm düştüğünde (cmdkey hata döner ya da kasa API'si yoksa) iki taraf da
     'boş' görünüp DEGISMEDI deniyordu. Ölçülemeyen kasa TEMİZ SAYILMAZ → main() 1."""
-    from exe_kapisi_surucusu import AltSurecVekili
+    from pemf_testkit.exe_kapisi_surucusu import AltSurecVekili
 
     us = _main_sahteli(tmp_path, monkeypatch)
     monkeypatch.setattr(us, "subprocess", AltSurecVekili(run=lambda *a, **k: _Dustu()))

@@ -21,7 +21,9 @@ from pathlib import Path
 
 import PIL
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BORC = KOK / "tools" / "ci" / "audit_borcu.json"
 KILITLER = ("tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements.txt")
 URUN_KOKLERI = ("apps/backend", "ai_hub", "ai", "ai_service", "moduller", "pemf_gui")

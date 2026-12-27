@@ -13,7 +13,8 @@ import ntpath
 import os
 
 import pytest
-from test_makine_disi_yedek_hedefi_PEMF_KOKU_ALTINDA_olamaz_SE2I4 import ZARF, o  # noqa: F401
+
+from pemf_testkit.ortak.makine_disi_yedek_hedefi_PEMF_KOKU_ALTINDA_olamaz_SE2I4 import ZARF, o  # noqa: F401
 
 # Windows yolları (uzun yol öneki, UNC yönetici paylaşımı, junction, 8.3) — üretim platformu; Linux CI'da anlamsız.
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows yol biçimleri")

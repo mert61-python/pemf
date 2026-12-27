@@ -14,7 +14,8 @@ GERÇEK: uçlar (TestClient — yerel / LAN / tünel), `operator_tokens`, `auth_
 from __future__ import annotations
 
 import pytest
-from test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104 import (  # noqa: F401 — aparat + yardımcılar (aynı düzenek)
+
+from pemf_testkit.ortak.silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104 import (
     AYSE,
     ORTAK,
     TURLER,
@@ -77,7 +78,7 @@ def test_KARSIT_c3_KURAL2_operatorsuz_klinik_AYNEN(o, t):
 
 
 def test_KRITIK_c3_ileti_INGILIZCE_eylem_soyler(o):
-    from test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104 import _Hasta
+    from pemf_testkit.ortak.silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104 import _Hasta
 
     j = _iki_hekim(o)
     hedef = _Hasta.tohum(o, "", 2)

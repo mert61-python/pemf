@@ -21,9 +21,10 @@ from __future__ import annotations
 
 import re
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 D7 = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
 P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
@@ -31,7 +32,7 @@ P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     ns = ap.kur(monkeypatch, tmp_path)
@@ -120,7 +121,7 @@ def test_KRITIK_D184_REDDEDILEN_bobin_SURULMEDI_gosterilir(o, monkeypatch):
 def test_KRITIK_D184_DONGU_ws_perCoil_SURULDU_ve_teardown_ai_stop_KIMLIGI_sirali(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera): WS `ai_vision.perCoil` 1-7'yi "sürüldü" der; durdurmada teardown'ın ESP
     STOP kimliği D1.E10 gibi sıra eki taşır (1-C §9 #4: yalnız ms → aynı ms'de 8266 tekrar önbelleği ikinciyi yutar)."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)  # ⚠️ ayrı kurulum: `o` aparatı döngüyü no-op'a yamalar

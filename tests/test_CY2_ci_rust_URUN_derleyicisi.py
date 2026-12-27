@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SOZ = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
 TESTS = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
 TABAN = json.loads((KOK / "tests" / "kapsam_tabani.json").read_text(encoding="utf-8"))["paketler"]["baslatici_cargo"]

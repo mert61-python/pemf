@@ -37,7 +37,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _BOOTSTRAP = KOK / "tools" / "dev" / "bootstrap.ps1"
 _YEDEK = KOK / "tools" / "build" / "secrets_backup.py"
 

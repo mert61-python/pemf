@@ -17,9 +17,20 @@ import time
 from pathlib import Path
 
 import pytest
-from test_Y176_yesil_suit_damgasi import _GECEN, PWSH, _damga_yolu, _git, _head, _suit, _testler, depo  # noqa: F401
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.Y176_yesil_suit_damgasi import (  # noqa: F401
+    _GECEN,
+    PWSH,
+    _damga_yolu,
+    _git,
+    _head,
+    _suit,
+    _testler,
+    depo,
+)
+
+KOK = kok()
 BOS = hashlib.sha256(b"").hexdigest()
 
 

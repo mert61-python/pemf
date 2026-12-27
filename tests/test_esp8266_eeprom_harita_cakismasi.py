@@ -21,12 +21,13 @@ sonra stabil / savePWMState artık WiFi bozmuyor / yeni adreste PWM-resume çal�
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
+
+KOK = kok()
 ESP = KOK / "firmware" / "esp8266_pemf_coil"
 SHARED = ESP / "SharedDefs.h"
 NMH = ESP / "NetworkManager.h"

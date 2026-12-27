@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KART YAZILIMI KAPSAMI (CT1 g · istem 66 · Y326) — STM32 güvenlik mantığının bilgisayarda (ana makine koşum takımı) ölçümü.
 
-Koşum takımı (`tests/firmware_host_aparat.py`) GERÇEK `firmware/stm32_pemf/Core/Src/main.c`'yi satır numarası KORUNARAK dönüştürüp
+Koşum takımı (`tools/testkit/src/pemf_testkit/firmware_host_aparat.py`) GERÇEK `firmware/stm32_pemf/Core/Src/main.c`'yi satır numarası KORUNARAK dönüştürüp
 (`main_host.c`) gcc ile derler; `PEMF_FW_KAPSAM=1` iken `--coverage` ekler → test koşusunun ardından her derleme dizininde `.gcda` kalır.
 Bu betik onları `gcov --json-format` ile okur, kopya adını gerçek kaynağa eşler ve lcov yazar (fark kapsamı kapısı okur).
 DIŞARIDA (gerekçeli, ölçülmez): CubeMX üretimi başlatma işlevleri (`SystemClock_Config`, `MX_*_Init`, `HAL_*MspInit` …) + HAL /

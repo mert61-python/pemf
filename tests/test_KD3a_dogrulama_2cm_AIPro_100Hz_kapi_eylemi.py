@@ -14,9 +14,11 @@
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
-import test_KD_kalibrasyon_uclari_ve_surus_kapisi as kdt
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak import KD_kalibrasyon_uclari_ve_surus_kapisi as kdt
+from pemf_testkit.ortak.KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi import _meta
 
 env = kdt.env  # fikstür (aynı düzenek: sentetik sahne, gerçek uçlar)
 
@@ -49,7 +51,7 @@ def test_KARSIT_dogrula_MERKEZ_2_6_cm_KALIR(env):
 # ── 2. AI Pro 100 Hz ───────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -65,7 +67,7 @@ def o(monkeypatch, tmp_path):
 
 
 def test_KRITIK_AI_Pro_bobinleri_100_Hz_surer_ve_KART_kabul_eder(o):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     once = len(o.hc.core._hw_send_queue.paketler)
     _pid, r = ap.onayli_baslat(o, sure_dk=5)
@@ -81,20 +83,6 @@ def test_KRITIK_AI_Pro_bobinleri_100_Hz_surer_ve_KART_kabul_eder(o):
         1, 8
     ):  # update_coil durumuna da 100 yazıldı (varsayılan da 100 — asıl kanıt yukarıdaki TELDEKİ paket)
         assert o.hc.coils_state[i]["freq"] == pytest.approx(100.0), o.hc.coils_state[i]
-
-
-# ── 3. B-KD3a.1 durum ucunda kapının FİZİKSEL eylemi ───────────────────────────────────────────────────────────
-def _meta(kod: str, surulebilir: bool = False) -> dict:
-    return {
-        "method": "sabit_duzlem",
-        "targets": [],
-        "pemf_kapisi": {
-            "surulebilir": surulebilir,
-            "nedenler": [kod],
-            "mesajlar": [{"kod": kod, "metin": "hocanın metni"}],
-            "eylem": "hocanın metni",
-        },
-    }
 
 
 def test_KRITIK_kapi_FIZIKSEL_nedenle_kestiyse_durum_ucu_EYLEMI_tasir(monkeypatch):

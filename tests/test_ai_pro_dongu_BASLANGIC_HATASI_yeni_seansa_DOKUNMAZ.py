@@ -18,8 +18,9 @@ from __future__ import annotations
 import threading
 import time
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 DENEME = 30
 
@@ -44,8 +45,9 @@ class _KapaliKamera(_AcikKamera):
 
 @pytest.fixture
 def d(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     kanca = {"tur": None, "ev": None, "girdi": threading.Event(), "a_iplik": None}

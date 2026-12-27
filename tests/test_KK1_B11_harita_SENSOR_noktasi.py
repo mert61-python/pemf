@@ -108,9 +108,10 @@ def test_alt_surec_istegi_NOKTA_yalniz_verildiginde():
 
 
 def test_KRITIK_hesapci_NOKTA_degeri_seans_detayinin_fizigiyle_AYNI_ve_onbellekli(monkeypatch):
-    import canli_alan_aparati as ap
     from servers import canli_alan_hesapci as h
     from servers import sensor_konumu as sk
+
+    from pemf_testkit import canli_alan_aparati as ap
 
     T, K = ap.tablo(), ap.kalibrasyon()
     onb = {}

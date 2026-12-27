@@ -18,7 +18,8 @@ GERÇEK `stm_komut_reddi_bildir`'e SABİT 3 NACK. KARŞIT: aynı engelde STOP / 
 from __future__ import annotations
 
 import pytest
-from topoloji import TUM_STM
+
+from pemf_testkit.topoloji import TUM_STM
 
 _UCLAR = sorted({min(TUM_STM), max(TUM_STM)})
 _SURUS = {"freq": 100, "duty": 30, "phase": 0}
@@ -26,9 +27,10 @@ _SURUS = {"freq": 100, "duty": 30, "phase": 0}
 
 @pytest.fixture(params=["uyumsuz_firmware", "sistematik_NACK"])
 def engel(request, monkeypatch):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: False)  # ESP konu dışı; ack bekçisi doğmaz
     monkeypatch.setitem(api._active_session, "is_active", False)
@@ -50,7 +52,7 @@ def engel(request, monkeypatch):
 
 
 def _surus_paketleri(hc) -> list:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return [p for p in hc.core._hw_send_queue.paketler if any(d > 0 for d in paket_coz(p)[0])]
 
@@ -88,7 +90,8 @@ def test_KRITIK_engelde_TUM_baslatma_yollari_REDDEDILIR_ve_donanima_SURUS_GITMEZ
 def test_KARSIT_ayni_engelde_STOP_ve_ACIL_DURDUR_CALISIR(engel):
     """Ö.4-Y8: kapı YALNIZ başlatmadadır. Uyumsuz/reddeden kartta durduramamak asıl tehlike olurdu."""
     from fastapi.testclient import TestClient
-    from kayitci_donanim import paket_coz
+
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     api, hc = engel
     c = TestClient(api.app)
@@ -113,9 +116,10 @@ def test_KARSIT_uyum_BILINMIYORKEN_ve_red_YOKKEN_baslatma_ENGELLENMEZ(monkeypatc
     """Banner tanınmadıysa (`stm_uyumlu is None`) başlatma ENGELLENMEZ — tanınmayan ama uyumlu bir firmware çalışan
     kliniği durdurmasın (kayıtlı karar, `headless_core._stm_kimligini_isle`). Kapı "her şeyi reddet"e dönmesin."""
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: False)
     ls.stm_komut_kabulu_bildir()

@@ -14,7 +14,8 @@ from __future__ import annotations
 import re
 
 import pytest
-from test_mt_dose_honesty import _APARATLAR, _rapor_ogeleri
+
+from pemf_testkit.ortak.mt_dose_honesty import _APARATLAR, _rapor_ogeleri
 
 #: Ayarlanan değerin başka birimle yazımı: µT (×1000, tam sayı) ve T (÷1000). Biçim rastlantısı: tarih / saat / süre / sayaç hücrelerinde
 #: 7300 / 5100 / 0.0073 / 0.0051 oluşmaz (aparat değerleri belirgin).

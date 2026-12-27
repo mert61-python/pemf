@@ -17,8 +17,9 @@ from types import SimpleNamespace
 import pytest
 import serial
 import serial.tools.list_ports as lp
-from test_Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart
 from utils import stm32_uart as su
+
+from pemf_testkit.ortak.Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart
 
 BANNER = "-> STM_READY: DDS v2.5 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 

@@ -19,7 +19,9 @@ import sqlite3
 import sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _SABLONLAR = ("patients_template.db", "pemf_treatment_history_template.db")
 # Silinen şablonların tablo kümesi [ÖLÇTÜM 2026-10-09: iki şablon da 0 satır]: DB sınıfları bunların HEPSİNİ kurar → şablonsuz kayıp YOK.
 _SABLON_TABLOLARI = {

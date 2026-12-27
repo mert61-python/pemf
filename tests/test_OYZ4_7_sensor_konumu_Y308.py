@@ -25,43 +25,13 @@ import numpy as np
 import pytest
 from starlette.requests import Request
 
+from pemf_testkit.ortak.OYZ4_7_sensor_konumu_Y308 import _seans, db, kok
+
 
 def _istek() -> Request:
     return Request(
         {"type": "http", "method": "POST", "path": "/", "headers": [], "client": ("127.0.0.1", 1), "query_string": b""}
     )
-
-
-@pytest.fixture
-def kok(tmp_path, monkeypatch):
-    import utils.secrets_manager as sm
-    from database.treatment_history_db import TreatmentHistoryDB
-
-    sm._cache = None
-    monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
-    monkeypatch.setattr(TreatmentHistoryDB, "_import_sqlcipher", lambda self: None)
-    yield tmp_path / "veri"
-    sm._cache = None
-
-
-@pytest.fixture
-def db(kok):
-    from database.treatment_history_db import TreatmentHistoryDB
-
-    d = TreatmentHistoryDB(kok)
-    yield d
-    d.close_connections()
-
-
-def _seans(db, bas=1000.0, bit=1600.0) -> int:
-    with db._get_connection() as c:
-        cur = c.execute(
-            "INSERT INTO treatment_sessions (session_date, start_time, session_status, treatment_mode, started_epoch, ended_epoch) "
-            "VALUES ('2026-11-19', '18:07:00', 'stopped', 'AI Pro · Petri Kuyu', ?, ?)",
-            (bas, bit),
-        )
-        c.commit()
-        return int(cur.lastrowid)
 
 
 def _tablo_var(yol) -> bool:
@@ -337,8 +307,9 @@ def test_surus_DILIMLE_EN_COK_ortusen_kosu_ve_gecersizler_atlanir():
 
 
 def test_KRITIK_nokta_tahmini_CANLI_ALAN_haritasiyla_AYNI_fizik():
-    import canli_alan_aparati as ap
     from servers import sensor_konumu as sk
+
+    from pemf_testkit import canli_alan_aparati as ap
 
     T, K = ap.tablo(), ap.kalibrasyon()
     onb = {}

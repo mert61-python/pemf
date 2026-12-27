@@ -16,7 +16,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 BETIKLER = {
     "install": KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1",
     "setup": KOK / "backend" / "server" / "scripts" / "setup_services.ps1",

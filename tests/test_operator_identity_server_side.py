@@ -22,7 +22,8 @@ masadayken eski bir istemci yüzünden tedaviyi engellerdi.
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(scope="module")

@@ -12,18 +12,15 @@ KALICI KAPI: `apps/backend`'de `"…json…" in / not in <…>` ALT DİZE karş�
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 
-import ai_pro_aparati as ap
 import pytest
 from fastapi.testclient import TestClient
-from test_DI3_ikiz_kamera_sunucu import (  # noqa: F401 — fikstürler (gerçek kabin kamerası modülü + sahte VideoCapture)
-    api,
-    ik,
-    kk,
-)
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok
+from pemf_testkit.ortak.DI3_ikiz_kamera_sunucu import api, ik, kk
+
+KOK = kok()
 #: Ön-uçuşsuz gönderilebilen (öz türü CORS-güvenli) ya da JSON OLMAYAN, içinde "application/json" geçen türler.
 SIZAN_TURLER = (
     "text/plain; x=application/json",

@@ -18,13 +18,13 @@ SÖZLEŞME:
    frontend/ui/src/components/domain/__tests__/SessionProgressCard.yaziOlcegi.test.tsx.
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"
 
 

@@ -17,10 +17,11 @@ import sys
 import zipfile
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
 
-import test_app_koku_RUST_PYTHON_ve_model_parts_kaybi_D429 as d429  # noqa: E402
+KOK = kok()
+
+from pemf_testkit.ortak import app_koku_RUST_PYTHON_ve_model_parts_kaybi_D429 as d429  # noqa: E402
 
 
 def _isaret_kokleri(tmp: Path) -> set[str]:

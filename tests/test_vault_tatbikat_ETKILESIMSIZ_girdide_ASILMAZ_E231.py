@@ -15,13 +15,14 @@ from __future__ import annotations
 
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
-from betik_alt_sureci import yalitik_ortam
-from sahte_vault_sunucusu import SahteVault
 
-DEPO = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import yalitik_ortam
+from pemf_testkit.sahte_vault_sunucusu import SahteVault
+
+DEPO = kok()
 CREATE_NO_WINDOW = 0x08000000
 DETACHED_PROCESS = 0x00000008
 

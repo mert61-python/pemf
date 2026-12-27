@@ -23,10 +23,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 PWSH = shutil.which("pwsh")
 EXE = r"C:\PEMF\runtime\PEMF_Backend\PEMF_Backend.exe"
@@ -39,7 +40,10 @@ if sys.platform != "win32":
 if PWSH is None:
     capraz.atla("pwsh (PowerShell 7) bulunamadı")
 
-from test_install_backend_service_FW_kurali_ICERIKLE_D5H1 import aparat_sonucu_denetle, aparat_surucusu  # noqa: E402
+from pemf_testkit.ortak.install_backend_service_FW_kurali_ICERIKLE_D5H1 import (  # noqa: E402
+    aparat_sonucu_denetle,
+    aparat_surucusu,
+)
 
 _GOLGELER = (
     "Log",

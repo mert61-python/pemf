@@ -18,9 +18,11 @@ from pathlib import Path
 
 import pytest
 import yaml
-from test_yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
+
+KOK = kok()
 W = KOK / ".github" / "workflows"
 _spec = importlib.util.spec_from_file_location("ci_durum_ct2a", KOK / "tools" / "ci" / "ci_durum.py")
 cd = importlib.util.module_from_spec(_spec)

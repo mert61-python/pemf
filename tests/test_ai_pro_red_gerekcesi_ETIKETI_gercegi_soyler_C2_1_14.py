@@ -13,22 +13,23 @@ from __future__ import annotations
 import json
 import re
 import time
-from pathlib import Path
 
 import pytest
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+
+from pemf_testkit import kok
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 PENCERE = KOK / "frontend" / "ui" / "src" / "components" / "domain" / "AiSpecApprovalModal.tsx"
 GEREKCE = "BENZERSIZ-GEREKCE-9431 kilo yüksek"
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -55,7 +56,7 @@ def _tum_tablolarda(db, metin: str) -> list:
 def test_KRITIK_C2_1_14_red_gerekcesi_etiketi_KAYDA_GECER_diyorsa_metin_kayitta(o):
     kaynak = PENCERE.read_text(encoding="utf-8")
     # I18N: etiket katalogda — kaynak anahtari KULLANIYOR, TR degeri birebir ve EN dolu (metin_kapisi); kapi metni bu degerden okur.
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     anahtar = re.search(r'<Text style=\{s\.rejectLabel\}>\{t\("([^"]+)"\)\}</Text>', kaynak).group(1)
     iy.metin_kapisi("frontend/ui/src/components/domain/AiSpecApprovalModal.tsx", anahtar, "Red gerekçesi (kayda geçer)")

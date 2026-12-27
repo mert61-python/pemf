@@ -26,14 +26,11 @@ ve ikisi de bu depoda daha önce yaşandı ("sahte değer göster" sınıfı):
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 class _SahteIstek:

@@ -32,7 +32,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _GOC = _KOK / "infra" / "supabase" / "seans_kimligi_bilesik_anahtar.sql"
 _KANONIK = _KOK / "apps" / "backend" / "database" / "supabase_secure_v2.sql"
 #: ⚠️ TEK DOSYAYA PINLENMEZ (2026-09-18): `treatment_sessions` tablosunun CREATE'i B4

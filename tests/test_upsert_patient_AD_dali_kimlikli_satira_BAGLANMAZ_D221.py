@@ -62,10 +62,11 @@ def test_KARSIT_kimlikli_upsert_kimlikle_eslesir(tmp_path):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as apa
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
     from servers import operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as apa
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = apa.kur(monkeypatch, tmp_path)
     o.lan = TestClient(o.api.app, client=("192.168.1.71", 51221), backend_options=dict(apa.ISTEMCI_SECENEKLERI))

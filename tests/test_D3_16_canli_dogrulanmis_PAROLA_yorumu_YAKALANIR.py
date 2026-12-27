@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import re
 import secrets
-from pathlib import Path
 
-from test_gitleaks_config_derlenir import _bulgu_sayisi  # noqa: F401 — gerçek gitleaks + depo config'i (D3.02 bulucusu)
+from pemf_testkit import kok
+from pemf_testkit.ortak.gitleaks_config_derlenir import (
+    _bulgu_sayisi,  # noqa: F401 — gerçek gitleaks + depo config'i (D3.02 bulucusu)
+)
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 
 
 def _kural_regex() -> re.Pattern:

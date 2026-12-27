@@ -22,11 +22,12 @@ import sys
 import threading
 import time
 import uuid
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 KART = KOK / "moduller" / "ornek" / "sahte_kart.py"
 
 
@@ -221,8 +222,9 @@ def _hata_kodu(y, ayar):
 
 
 def test_KRITIK_GA_B4_E2E_HTTP_ACIL_DURDUR_modul_kartini_KESER(kart, monkeypatch):
-    from ai_pro_aparati import istemci, mandali_sifirla
     from servers import api_server, modul_yonetici
+
+    from pemf_testkit.ai_pro_aparati import istemci, mandali_sifirla
 
     class _HW:
         def stop_all_coils(self):

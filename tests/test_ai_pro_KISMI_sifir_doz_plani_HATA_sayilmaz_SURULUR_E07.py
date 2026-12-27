@@ -14,9 +14,10 @@ dördü sıfır (D = [0,30; 0; 0,32; 0; 0; 0; 0,36]).
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 D_KISMI = [0.30, 0.0, 0.32, 0.0, 0.0, 0.0, 0.36]
 P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
@@ -24,7 +25,7 @@ P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D_KISMI), list(P7), 0.5))
@@ -47,7 +48,7 @@ def _doz_hatasi_bildirimi(o) -> list:
 
 def _teldeki_duty(o) -> tuple:
     """Donanıma giden SON paketin bobin 1-7 duty'leri (firmware aynasıyla çözülür)."""
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return tuple(round(float(x), 4) for x in paket_coz(o.hc.core._hw_send_queue.paketler[-1])[0][:7])
 
@@ -78,8 +79,9 @@ def test_KRITIK_frame_TUM_sifir_zarf_HATA_sayilir_ve_SURULMEZ_karsit_kol_bos_gec
 
 
 def test_KARSIT_DONGU_KISMI_sifir_plan_SURULUR_hata_bildirimi_YOK(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D_KISMI), list(P7), 0.5))

@@ -285,8 +285,10 @@ def muaf_mi(defter: dict, dosya: str, metin: str, tur: str | None = None) -> boo
 
 
 #: Kaynak METNİ tarayan pytest kapıları: test bir yüzey dosyasını adıyla anıyor VE dosya içeriği okuyor. Parti bir dosyayı taşırken
-#: buradan o dosyayı anan testleri bulur ve `tests/i18n_yardimci.py` ile çevirir (zayıflatmadan; her çevrilen kapıya iki mutant).
+#: buradan o dosyayı anan testleri bulur ve `tools/testkit/src/pemf_testkit/i18n_yardimci.py` ile çevirir (zayıflatmadan; her çevrilen kapıya iki mutant).
 METIN_TARAYAN = "tools/i18n/metin-tarayan-testler.txt"
+#: C7: birden çok testin paylaştığı parça (gövdesinin bir kısmı buraya taşınan test, taşınan satırlarla burada listelenir)
+_ORTAK = "tools/testkit/src/pemf_testkit/ortak"
 _OKUMA = re.compile(r"\.read_text\(|\.read_bytes\(|\bopen\(|\.open\(")
 
 
@@ -303,10 +305,14 @@ def metin_tarayan_testler(kok: Path) -> list[tuple[str, list[str], bool]]:
         ad = parca[-1]
         hazir.append((f, "/".join(parca[-2:]), ad, re.compile(rf"\b{re.escape(ad)}\b") if ad_sayisi[ad] == 1 else None))
     testler = subprocess.run(
-        ["git", "-C", str(kok), "-c", "core.quotepath=off", "ls-files", "-z", "tests"], capture_output=True, check=True
+        ["git", "-C", str(kok), "-c", "core.quotepath=off", "ls-files", "-z", "tests", _ORTAK],
+        capture_output=True,
+        check=True,
     ).stdout.decode("utf-8")
     sonuc = []
-    for t in sorted(x for x in testler.split("\0") if x.endswith(".py") and "/test_" in "/" + x):
+    for t in sorted(
+        x for x in testler.split("\0") if x.endswith(".py") and ("/test_" in "/" + x or x.startswith(_ORTAK))
+    ):
         metin = (kok / t).read_text(encoding="utf-8", errors="replace").replace("\\", "/")
         if not _OKUMA.search(metin):
             continue
@@ -326,7 +332,7 @@ def metin_tarayan_yaz(kok: Path) -> int:
     satirlar = [
         "# I18N — kaynak METNİ tarayan pytest kapıları (T13). ÜRETİLİR: `python tools/i18n/kapsam.py metin-tarayan` — elle düzenlemeyin.",
         "# Biçim: <test> [ÇEVRİLDİ]? :: <andığı yüzey dosyaları>. Parti bir dosyayı taşırken: grep \"<dosya yolu>\" tools/i18n/metin-tarayan-testler.txt",
-        "# → listelenen her testi `tests/i18n_yardimci.py` ile çevir (KURALLAR §Metin tarayan kapı) — ZAYIFLATMA, SİLME; iki mutant.",
+        "# → listelenen her testi `tools/testkit/src/pemf_testkit/i18n_yardimci.py` ile çevir (KURALLAR §Metin tarayan kapı) — ZAYIFLATMA, SİLME; iki mutant.",
     ]
     liste = metin_tarayan_testler(kok)
     for t, andigi, cevrildi in liste:

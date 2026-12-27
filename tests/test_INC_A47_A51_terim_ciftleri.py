@@ -13,10 +13,11 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("_k4_kapisi", KOK / "tests" / "test_i18n_terim_K4.py")
+from pemf_testkit import kok, suit_dosyasi
+
+KOK = kok()
+_spec = importlib.util.spec_from_file_location("_k4_kapisi", suit_dosyasi("test_i18n_terim_K4.py"))
 _k4 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_k4)
 ihlaller = _k4.ihlaller  # K-4 kapısının KENDİ işlevi (kural kopyalanmaz)

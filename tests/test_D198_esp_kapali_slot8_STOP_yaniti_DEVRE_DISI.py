@@ -18,13 +18,14 @@ bayatlarsa `test_arayuz_fiksturu_GERCEK_yanitlarla_AYNI` KIRMIZI olur.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_STM
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
+
+_KOK = kok()
 _FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "espSlot8Durdurma.json"
 _STOP = {"freq": 0, "duty": 0, "phase": 0, "duration": 0, "start": False}
 

@@ -12,8 +12,9 @@ from __future__ import annotations
 import math
 
 import pytest
-from test_KP_headless_core_satir_ve_yasam_dongusu import _cekirdek, _Veriyolu
 from utils import mlx_ofset as mo
+
+from pemf_testkit.ortak.KP_headless_core_satir_ve_yasam_dongusu import _cekirdek, _Veriyolu
 
 OFS = (-0.04, 0.18, -0.28)
 SIFIR = "-> STM_OK: D=0,0,0,0,0,0,0 P=0,0,0,0,0,0,0 F=100,100,100,100,100,100,100 T=0,0,0,0,0,0,0 K=96 E=0,0,0,0,0,0,0"

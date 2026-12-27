@@ -27,8 +27,9 @@ import re
 import sys
 
 import pytest
-from betik_alt_sureci import KOK, betik_modulu
-from sahte_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
+
+from pemf_testkit.betik_alt_sureci import KOK, betik_modulu
+from pemf_testkit.sahte_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
 
 
 def _kos(monkeypatch, capsys, ws_davranis: str, rss_olculur: bool = True) -> tuple[int, str, SahteBackend]:

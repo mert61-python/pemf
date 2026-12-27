@@ -12,11 +12,12 @@ from __future__ import annotations
 
 import base64
 
-import i18n_yardimci as iy
-import ka_fikstur_yardimci as fy
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import ka_fikstur_yardimci as fy
 
 
 def _m(dil: str, anahtar: str) -> str:
@@ -224,7 +225,7 @@ def test_harita_YALNIZ_ayni_kamera_ve_boyutta(env, monkeypatch):
 
 # ── AI Pro: gerçek petri hattı (sabit düzlem, REF kalibrasyon) ──────────────────────────────────────────────────────────────
 def _hat(tmp_path):
-    from test_KD_sabit_duzlem_kalibrasyonu import _petri
+    from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import _petri
 
     _sd().kaydet(tmp_path, fy.kal_sozlugu("ref"))
     duz = _sd().yukle(tmp_path)
@@ -308,7 +309,7 @@ def test_KRITIK_saglayici_meta_GEOMETRI_olcusunu_tasir_ve_KARE_LOKALIZE_SAYILMAZ
 
 
 def test_KRITIK_KOSULSUZ_kipte_de_geometri_reddi_KESIN_ham_YOLOya_dusulmez(tmp_path):
-    from test_KD_sabit_duzlem_kalibrasyonu import _petri
+    from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import _petri
 
     _sd().kaydet(tmp_path, fy.kal_sozlugu("ref"))
     cagri = []

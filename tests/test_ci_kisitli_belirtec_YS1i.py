@@ -14,12 +14,13 @@ import importlib.util
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "ci" / "ci_kisitli_belirtec.py"
 
 _SONDA = r"""

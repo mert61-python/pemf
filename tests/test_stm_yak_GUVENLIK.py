@@ -30,8 +30,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
-from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 from utils.path_utils import kaynak_kokunu_bul
+
+from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
 KOK = kaynak_kokunu_bul(__file__)
 BETIK_DIZINI = KOK / "tools" / "dev"

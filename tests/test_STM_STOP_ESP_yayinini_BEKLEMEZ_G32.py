@@ -19,11 +19,8 @@ import threading
 import time
 
 import pytest
-from test_O11_STOP_yollari_ORTAK_HAVUZA_bagli_DEGIL import (  # noqa: F401 — fikstür
-    _bobin1_sur,
-    _ilk_stop_stm,
-    aparat,
-)
+
+from pemf_testkit.ortak.O11_STOP_yollari_ORTAK_HAVUZA_bagli_DEGIL import _bobin1_sur, _ilk_stop_stm, aparat
 
 ESP_YAYIN_S = 1.5  # sağlıklı broker ~1 sn, kimlik uyuşmazlığı ~2 sn (ölçüldü)
 SINIR_S = 0.5

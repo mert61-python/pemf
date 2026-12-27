@@ -13,41 +13,23 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-for p in (KOK, KOK / "tests"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from pemf_testkit import kok
+from pemf_testkit.ortak.i18n_anahtar_K3 import _yorumsuz
 
-import i18n_yardimci as iy  # noqa: E402
+KOK = kok()
 
-from tools.i18n import cikar, ortak  # noqa: E402
+from pemf_testkit import i18n_yardimci as iy  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
 DINAMIK = json.loads((KOK / "tools" / "i18n" / "dinamik-anahtarlar.json").read_text(encoding="utf-8"))
 #: Çeviri çağrısı, ilk argüman değişmez dizgi DEĞİL (şablon / değişken / ifade). Yorum satırları önceden soyulur.
 DINAMIK_CAGRI = re.compile(r"""(?:\bi18n\.t|\bceviri\.t|\bkritikMetin|\bdil::t|\bt_ile|(?<![\w.])t)\(\s*(?!["'\s)])""")
 #: Çevirmenin KENDİ tanımı (`def t(`, `pub fn t(`, `export function t(`) çağrı değildir — satırdan çıkarılıp öyle bakılır.
 TANIM = re.compile(r"\b(?:def|fn|function)\s+(?:t|t_ile|kritikMetin)\s*\(")
-
-
-def _yorumsuz(metin: str, dosya: str) -> str:
-    if dosya.endswith(".py"):
-        return re.sub(r"(?m)^[ \t]*#.*$", "", metin)  # `\s*` boş satırı yutup satır numarasını kaydırırdı (ölçüldü)
-    if dosya.endswith(".rs"):
-        # çıkarıcının KENDİ soyucusu: yorumlar + `#[cfg(test)]` / `#[test]` bölgeleri boşluk (satır numarası korunur)
-        soy, _ = cikar._rust_soy(metin)
-        out = list(soy)
-        for a, b in cikar._rust_test_bolgeleri(soy):
-            for i in range(a, b):
-                if out[i] != "\n":
-                    out[i] = " "
-        return "".join(out)
-    # I18NI-A2.5: dizgi farkında soyucu (eski düzenli ifade `'image/*'` dizgisinden sonraki KODU bir sonraki `*/`'a dek yutuyordu)
-    return ortak.ts_yorumsuz(metin)
 
 
 def _var(anahtar: str, duz: dict) -> bool:

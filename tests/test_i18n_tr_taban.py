@@ -13,23 +13,12 @@ from __future__ import annotations
 
 import json
 import os
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
+from pemf_testkit import capraz, kok
 
-def _kok() -> Path:
-    p = Path(__file__).resolve().parent
-    while not (p / "tools" / "i18n" / "kapsam.json").exists():
-        p = p.parent
-    return p
-
-
-KOK = _kok()
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+KOK = kok()
 
 from tools.i18n import katalog, ortak  # noqa: E402
 

@@ -12,8 +12,9 @@ Yeni durdurma/engelleme/kıskaç YOK (A-47, Ö.4-Y8, Ö.4-Y9).
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 D7 = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
 P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
@@ -22,7 +23,7 @@ _KAYIP = (False, 0.0, 0.0, 0.0, 0.0, None, True)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), list(P7), 0.5))
@@ -106,9 +107,10 @@ def test_KRITIK_AI_PRO_DURDUR_yedi_bobinin_HEPSINI_6_7_dahil_durdurur(o, kosul):
     """İNCELEME-2 (i1 M6 mutantı — `/ai/pro/stop` STOP kapsamından 6-7 düşer — 20 kapı dosyasında 330/330 YEŞİLDİ): D1.83'ten
     beri 6-7 STM'de sürülüyor; operatörün AI Pro Durdur'u (STM kopukken ve mandal kuruluyken de — Ö.4-Y8: STOP kapılanmaz)
     yedi bobinin HEPSİNİ durdurur, son paket 7×0."""
-    from kayitci_donanim import paket_coz
     from servers import live_state
     from utils import estop_mandali
+
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     _pid, r = ap.onayli_baslat(o, organ=2)
     assert r.status_code == 200

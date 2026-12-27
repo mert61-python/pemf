@@ -12,14 +12,14 @@ from __future__ import annotations
 
 import base64
 import inspect
-from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 RETIK = KOK / "tests" / "xai_veri" / "retikulosit_04a.jpg"
 
 

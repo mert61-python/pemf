@@ -27,9 +27,10 @@ from __future__ import annotations
 
 import threading
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 N_PIN = 3  # ⚠️ ürünün sabitinden OKUNMAZ (mutant kaynaktan okumak kapıyı kör eder — i7-F-5) — İG-5.1'in değeri
 DENEME = 30
@@ -38,7 +39,7 @@ DONGU_IP = "ai-pro-dongu"
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)  # her kare lokalize eder (gözlem = kare)
@@ -210,7 +211,7 @@ def _dongu_ortami(monkeypatch, tmp_path, durum, tahmin):
 def test_KRITIK_DONGU_kayip_STOPu_tahmindeki_frame_karesini_SURDURMEZ(monkeypatch, tmp_path, deneme):
     """Kol C (yalnız DÖNGÜNÜN kayıp STOP'u): `/frame` karesi A tahminde beklerken kedi kabinden çıkar; bu kolda `/frame`
     kayıp karesi YOK — STOP'u döngü kendi kayıp turlarıyla verir. A bırakılınca sürmemeli."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     durum = {"kedi": True, "dongu_kayip_turu": 0, "a_bekle": False}
     engel, a_tahminde = threading.Event(), threading.Event()
@@ -258,7 +259,7 @@ def test_KRITIK_DONGU_kayip_STOPu_tahmindeki_frame_karesini_SURDURMEZ(monkeypatc
 def test_KRITIK_DONGU_tahmindeki_KENDI_gozlemi_frame_kayip_STOPundan_sonra_SURULEMEZ(monkeypatch, tmp_path, deneme):
     """Kol D (döngünün KENDİ uçuştaki gözlemi): döngü hedefi bulup tahminde beklerken kedi kabinden çıkar; `/frame` N kayıp
     karesiyle STOP verir. Döngü bırakılınca — gözlemi STOP'tan eski — sürmemeli."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     durum = {"kedi": True, "dongu_kayip_turu": 0, "dongu_bekle": False}
     engel, dongu_tahminde = threading.Event(), threading.Event()
@@ -302,7 +303,7 @@ def test_KRITIK_DONGU_tahmindeki_KENDI_gozlemi_frame_kayip_STOPundan_sonra_SURUL
 def test_KRITIK_ARKA_KALKAN_dongu_kayip_SURERKEN_yeniden_enerjilenen_bobin_DURDURULUR(monkeypatch, tmp_path):
     """(2) katmanı döngüde TEK BAŞINA: döngü kaybı sayıp STOP ettikten sonra bobin 1 yol dışından enerjilenir; hedef hâlâ
     kayıpken döngünün sonraki kayıp turu (~1 sn) onu durdurmalı (eskiden STOP yalnız N. turda)."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     durum = {"kedi": True, "dongu_kayip_turu": 0}
     ns = _dongu_ortami(monkeypatch, tmp_path, durum, lambda x, y, z, oid: ([ap.D_AI] * 7, [0.0] * 7, 1.0))

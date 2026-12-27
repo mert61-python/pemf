@@ -15,11 +15,12 @@ RETAINED events filtresi aynen korunur (bayat termal olay yeniden-bağlanmada al
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @pytest.fixture()

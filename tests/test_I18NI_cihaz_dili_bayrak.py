@@ -14,12 +14,13 @@ KIRMIZI (bugün): bayrak kapalı + dosya `en` → `cihaz_dili()` / istek dışı
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 from utils import ceviri
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 
 
 def _bayrak() -> bool:

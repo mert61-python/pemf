@@ -15,13 +15,13 @@ Meta kapı: `tests/test_atlama_ZORUNLU_kipte_DUSER_D5.py`.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz, gecici_depo
 
 _OLMAYAN = "pemf_k5f_olmayan_paket_6b1d"
 
@@ -109,11 +109,8 @@ def test_KRITIK_DEPO_modulu_eksikse_ATLAMAYA_gizlenmez(tmp_path, monkeypatch, zo
 
 def _alt_kosu(tmp_path: Path, ad: str, govde: str, zorunlu: bool) -> tuple[int, str]:
     """`capraz.py` + tek test dosyası olan geçici bir kökte AYRI süreçte pytest (modül düzeyi davranış süreç içinde ölçülemez)."""
-    kok = tmp_path / ad
-    (kok / "tests").mkdir(parents=True)
-    shutil.copy2(Path(capraz.__file__), kok / "tests" / "capraz.py")
+    kok = gecici_depo.kur(tmp_path / ad, "capraz")
     (kok / "tests" / "test_modul_duzeyi.py").write_text(govde, encoding="utf-8")
-    (kok / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k != "PEMF_CAPRAZ_KAYNAK_ZORUNLU"}
     if zorunlu:
         env["PEMF_CAPRAZ_KAYNAK_ZORUNLU"] = "1"
@@ -132,7 +129,7 @@ def _alt_kosu(tmp_path: Path, ad: str, govde: str, zorunlu: bool) -> tuple[int, 
 def test_KRITIK_MODUL_DUZEYINDE_varsayilanda_modulu_ATLAR_zorunluda_TOPLAMA_HATASI(tmp_path):
     """`importorskip` gibi modül düzeyinde çağrılır: varsayılan kipte modül atlanır (öğe toplanmaz → çıkış 5 "test yok", kırmızı DEĞİL),
     ZORUNLU'da toplama hatası (çıkış 1/2 — kırmızı)."""
-    govde = f"import capraz\n\ncapraz.paket_yoksa_atla({_OLMAYAN!r})\n\n\ndef test_a():\n    assert True\n"
+    govde = f"from pemf_testkit import capraz\n\ncapraz.paket_yoksa_atla({_OLMAYAN!r})\n\n\ndef test_a():\n    assert True\n"
     rc_v, cikti_v = _alt_kosu(tmp_path, "v", govde, zorunlu=False)
     rc_z, cikti_z = _alt_kosu(tmp_path, "z", govde, zorunlu=True)
     assert rc_v in (0, 5) and "1 skipped" in cikti_v, f"varsayılan kip: rc={rc_v}\n{cikti_v[-1500:]}"

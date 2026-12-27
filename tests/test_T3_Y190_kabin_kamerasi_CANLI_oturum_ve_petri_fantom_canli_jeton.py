@@ -25,7 +25,8 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from test_T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri  # noqa: F401
+
+from pemf_testkit.ortak.T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri  # noqa: F401
 
 
 def _bekle(kosul, sn=3.0):
@@ -231,7 +232,7 @@ def test_KRITIK_canli_durdur_ucu_oturumu_KAPATIR_tarama_CANLI_acikken_409_secim_
 
 def _jwt(sub: str) -> str:
     """Belirteç ÇALIŞMA ANINDA üretilir (depoda belirteç biçimli dizge durmaz — gitleaks `jwt` kuralı)."""
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 
@@ -264,7 +265,7 @@ def test_KRITIK_petri_fantom_CANLI_baslikla_DAKIKA_yoluna_girer_basliksiz_KARE_b
 
 
 def test_canli_metinleri_IKI_dilde_ve_kullaniciyi_OLMAYAN_Ayarlar_bolumune_yollamaz():
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     for dil in ("tr", "en"):
         kat = iy.katalog("sunucu", dil)

@@ -20,9 +20,10 @@ import json
 import threading
 import time
 
-import canli_alan_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import canli_alan_aparati as ap
 
 
 @pytest.fixture(scope="module")

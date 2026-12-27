@@ -20,7 +20,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("ci_audit_by1b", KOK / "tools" / "ci" / "ci_audit.py")
 au = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(au)

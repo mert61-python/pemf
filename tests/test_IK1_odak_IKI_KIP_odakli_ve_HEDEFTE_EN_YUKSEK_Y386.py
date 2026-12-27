@@ -23,8 +23,9 @@ import time
 
 import numpy as np
 import pytest
-from test_KP_api_server_ai_seans_kalanlar import _ai_baslat, _Db, ortam  # noqa: F401  aynı düzenek
-from test_ODK_odak_alan_ve_oneri import A, K, _DogruModel, _plaka  # noqa: F401  aynı düzenek
+
+from pemf_testkit.ortak.KP_api_server_ai_seans_kalanlar import _ai_baslat, _Db, ortam  # noqa: F401  aynı düzenek
+from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import A, K, _DogruModel, _plaka  # noqa: F401  aynı düzenek
 
 SIFIR = [0.0] * 7
 TAM = [0.5] * 7
@@ -210,9 +211,9 @@ def test_KRITIK_IK1_odak_amaci_BOS_ve_BILINMEYEN_odakli(girdi, beklenen):
 
 def test_KRITIK_IK1_odak_plani_AMACI_ve_KARSILASTIRMAYI_onerye_gecirir(monkeypatch, tmp_path):
     import servers.ai_pro_hedef as hedef
-    from test_ODK_ai_pro_odak_entegrasyon import _kok_kur
 
     from ai_hub.odak import oneri
+    from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import _kok_kur
 
     kok = _kok_kur(str(tmp_path))
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: kok)

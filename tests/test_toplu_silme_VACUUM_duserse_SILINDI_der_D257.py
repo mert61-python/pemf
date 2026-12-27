@@ -21,6 +21,8 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 
 class _VacuumDuserBaglanti:
     """Gerçek bağlantıyı sarar; yalnız VACUUM'da disk-dolu hatası (diğer her şey gerçek)."""
@@ -186,7 +188,6 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_hasta_ucu_yanitiyla_AYNI(uc, hdb, monkeyp
     """Arayüz yarısı (`screens/__tests__/tumunuSil.D257.vacuum.web.test.tsx`) bu GERÇEK yanıtı okur (jest Python koşturamaz).
     Bayatlarsa KIRMIZI; yenilemek: `D257_FIKSTUR_YAZ=1`."""
     import os
-    from pathlib import Path
 
     from database.treatment_history_db import TreatmentHistoryDB
     from servers import api_server as api
@@ -196,16 +197,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_hasta_ucu_yanitiyla_AYNI(uc, hdb, monkeyp
     _vacuum_dusur(monkeypatch, hdb)
     r = uc.post("/api/patients/delete_all", json={"confirm": "DELETE_ALL"})
     beklenen = {"durum": r.status_code, "govde": r.json()}
-    f = (
-        Path(__file__).resolve().parents[1]
-        / "frontend"
-        / "ui"
-        / "src"
-        / "screens"
-        / "__tests__"
-        / "__fixtures__"
-        / "hastaTumunuSil.D257.json"
-    )
+    f = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "hastaTumunuSil.D257.json"
     if os.environ.get("D257_FIKSTUR_YAZ") == "1":
         f.write_text(json.dumps(beklenen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     assert f.exists(), "arayüz fikstürü yok (D257_FIKSTUR_YAZ=1 ile üret)"

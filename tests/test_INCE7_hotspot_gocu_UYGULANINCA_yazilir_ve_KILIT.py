@@ -6,29 +6,22 @@ kol) AP Windows'taki ESKİ parolayla aynı adla açılıyor, R4b-F.1 denetimi ya
 yeni parolayı veriyordu ve hotspot açık kaldıkça düzelmiyordu. Ayrıca bekçi (3 dk) ile açılış koşusu aynı anda dosyayı okuyup iki ayrı parola
 üretebiliyordu (kilit yoktu).
 YENİ: dosya yalnız AP'ye uygulandıktan sonra yazılır (WinRT başarılı yapılandırma / netsh); düşerse bu koşu ESKİ parolayla sürer, dosya
-değişmez; aynı hotspot.json için tek koşu (adlandırılmış mutex). Sahte WinRT: `tests/hotspot_winrt_sahte.py` (gerçek kökler KORUNUR).
+değişmez; aynı hotspot.json için tek koşu (adlandırılmış mutex). Sahte WinRT: `tools/testkit/src/pemf_testkit/hotspot_winrt_sahte.py` (gerçek kökler KORUNUR).
 """
 
 from __future__ import annotations
 
-import hashlib
 import os
-import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 import pytest
-from hotspot_winrt_sahte import PS51, SahteMakine
+
+from pemf_testkit.ortak.INCE7_hotspot_gocu_UYGULANINCA_yazilir_ve_KILIT import _bekle, _kos_arkada, _tutucu, m
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows yok")
 
 ESKI_242 = "Ab3dEf7hJk9mNp2Q"
-
-
-@pytest.fixture
-def m(tmp_path):
-    return SahteMakine(tmp_path)
 
 
 def test_KRITIK_INCE7_AP_yapilandirmasi_DUSERSE_dosya_ESKI_parolada_kalir_hotspot_eskisiyle_acilir(m):
@@ -71,11 +64,6 @@ def test_KARSIT_INCE7_yapilandirma_BASARILIYSA_dosya_ve_AP_ayni_yeni_parolada(m)
     assert gunluk.count("OKUNUR bicime cevrildi") == 1
 
 
-def _kilit_adi(m: SahteMakine) -> str:
-    yol = str(m.pd / "PEMF_System" / "hotspot.json").lower()
-    return "Local\\PEMF-Hotspot-" + hashlib.sha256(yol.encode("utf-8")).hexdigest().upper()[:16]
-
-
 # ── INC-E-15 (E:G4b erken incelemesi E-G4b-3 · Y619 · R243 E:G4b2): kilit testleri EL SIKIŞMALI ─────────────────────────────────────────
 # ESKİ: tutucu kilidi SABİT 2 / 3 sn tutuyordu; ölçülen koşu soğuk PS 5.1 + sahte WinRT derlemesi (Add-Type) ile 1,5–3 sn'de kilide varıyordu →
 # yükte koşu kilide BIRAKILDIKTAN sonra varınca kilit kodu silinse de KRİTİK test yeşil, terk kolu hiç koşmadan TERK testi yeşil, Kontrol testi
@@ -85,39 +73,8 @@ _PAROLA = "kedi-limon-bulut-elma-defne-47"
 _AP = {"ssid": "PEMF-Gateway", "parola": _PAROLA, "durum": "Off"}
 
 
-def _tutucu(m: SahteMakine, birak: bool = True) -> tuple[subprocess.Popen, Path, Path]:
-    """Kilidi alır, `birak_iste` gelene dek TUTAR (süre yok; güvenlik tavanı 120 sn), sonra bırakır ya da BIRAKMADAN çıkar (terk)."""
-    tutuyor, birak_iste, birakti = m.tmp / "tutuyor.txt", m.tmp / "birak_iste.txt", m.tmp / "birakti.txt"
-    son = (
-        f"[System.IO.File]::WriteAllText('{birakti}', [string][DateTime]::UtcNow.Ticks); $k.ReleaseMutex()"
-        if birak
-        else "exit 0"
-    )
-    komut = (
-        f"$k = New-Object System.Threading.Mutex($false, '{_kilit_adi(m)}'); [void]$k.WaitOne(); "
-        f"[System.IO.File]::WriteAllText('{tutuyor}', 'x'); $n = 0; "
-        f"while (-not (Test-Path -LiteralPath '{birak_iste}') -and $n -lt 6000) {{ [System.Threading.Thread]::Sleep(20); $n++ }}; {son}"
-    )
-    p = subprocess.Popen([str(PS51), "-NoProfile", "-NonInteractive", "-Command", komut])
-    assert _bekle(tutuyor.exists, 60), "kilit tutucu süreç başlamadı (aparat)"
-    return p, birak_iste, birakti
-
-
-def _bekle(kosul, sn: float = 240.0) -> bool:
-    son = time.monotonic() + sn
-    while time.monotonic() < son:
-        if kosul():
-            return True
-        time.sleep(0.02)
-    return bool(kosul())
-
-
 def _an(kayit: list[str]) -> int:
     return int(next(s for s in kayit if s.startswith("an ")).split()[1])
-
-
-def _kos_arkada(ex: ThreadPoolExecutor, m: SahteMakine, isaret: Path, *a, **k):
-    return ex.submit(m.kos, *a, ortam_ek={"SAHTE_KILIT_ISARETI": str(isaret)}, **k)
 
 
 def test_KRITIK_INCE7_kilit_tutulurken_koşu_BEKLER_durum_olcumu_birakmadan_SONRA(m):

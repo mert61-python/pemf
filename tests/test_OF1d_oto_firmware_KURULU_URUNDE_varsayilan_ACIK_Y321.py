@@ -19,13 +19,15 @@ EN ALT kat sahte: `sys.frozen` + ortam (kurulu ürün işaretleri) ve `_firmware
 from __future__ import annotations
 
 import importlib
+import json
 import os
 import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from utils import surum_uyumu as su
+
+from pemf_testkit import cocuk_yollari
 
 BAYRAK = "PEMF_FW_AUTO_UPDATE"
 LAUNCHER = "PEMF_LAUNCHER_VERSION"
@@ -179,12 +181,9 @@ def test_KRITIK_OF1d_conftest_suit_ORTAMI_kapali_ceker(tmp_path, dis_deger):
     """Süit (kaynak) her testte `PEMF_FW_AUTO_UPDATE=0` görür (conftest autouse, `monkeypatch` İSTEMEZ — hafıza): kurulu ürün işaretini
     taklit eden bir test bayrağı açıkça vermeden karta YAZMA yoluna giremez. Dış ortamdan bağımsız ölçülür: koşucular (klonda.sh) zaten
     0 verdiği için kapı ÇOCUK pytest'te değişken YOKKEN ve dışarıdan '1' gelirken koşar (gömülü Python PYTHONPATH'i yok saydığı için
-    conftest `-p conftest` ile, yol `sys.path`'e elle)."""
+    eklenti `-p pemf_testkit.plugin` ile, yollar `sys.path`'e elle)."""
     import subprocess
-    from pathlib import Path
 
-    testler = Path(__file__).resolve().parent
-    backend = testler.parent / "apps" / "backend"
     (tmp_path / "test_cocuk_bayrak.py").write_text(
         "import os\n\ndef test_bayrak():\n    assert os.environ.get('PEMF_FW_AUTO_UPDATE') == '0', os.environ.get('PEMF_FW_AUTO_UPDATE')\n",
         encoding="utf-8",
@@ -193,16 +192,15 @@ def test_KRITIK_OF1d_conftest_suit_ORTAMI_kapali_ceker(tmp_path, dis_deger):
     if dis_deger is not None:
         ortam[BAYRAK] = dis_deger
     betik = (
-        "import sys; sys.path[:0] = [sys.argv[1], sys.argv[2]]; import pytest; "
-        "sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '-p', 'conftest', '--rootdir', sys.argv[3], '-o', 'addopts=', sys.argv[4]]))"
+        "import json, sys; sys.path[:0] = json.loads(sys.argv[1]); import pytest; "
+        "sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '-p', 'pemf_testkit.plugin', '--rootdir', sys.argv[2], '-o', 'addopts=', sys.argv[3]]))"
     )
     r = subprocess.run(
         [
             sys.executable,
             "-c",
             betik,
-            str(testler),
-            str(backend),
+            json.dumps(cocuk_yollari()),
             str(tmp_path),
             str(tmp_path / "test_cocuk_bayrak.py"),
         ],

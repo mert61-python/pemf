@@ -11,7 +11,7 @@ ClientHello ölçüldü). conftest'in ağ ayağı yoktu.
 ÇÖZÜM yalnız test aparatında (E-stop aynasının ÜRÜN kodu DEĞİŞMEZ — Ö.4-Y8, sahip kararı HG-5):
   1. `PEMF_CLOUD_PROVISION_PATH` süreç başında var olmayan bir tmp yola yönlenir; `PEMF_MQTT_CLOUD_*`
      env'leri silinir.
-  2. Ağ bekçisi (`tests/conftest.py`): loopback dışı connect/connect_ex/sendto/DNS ENGELLENİR; loopback'te
+  2. Ağ bekçisi (`tools/testkit/src/pemf_testkit/plugin.py`): loopback dışı connect/connect_ex/sendto/DNS ENGELLENİR; loopback'te
      yalnız bu süreçte bind edilmiş portlara izin; sahibin servis portları ne bağlanılır ne bind
      edilir. Katlar: Python sarmalayıcıları + audit hook + (Windows) IocpProactor.connect/sendto.
 
@@ -42,7 +42,9 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import PLUGIN_YOLU, cocuk_yollari, kok
+
+_KOK = kok()
 _BU_DOSYA = "tests/test_ag_yalitimi.py"
 _SONDA_ORTAMI = "D0O07_PROVIZYON_SONDASI"
 #: Sahibin makinesinde canlı olabilecek servisler (backend, AI servisi, broker, web dev, build kapısı, Vault).
@@ -58,9 +60,9 @@ _SAHTE_PROVIZYON = {
 
 def _kayitli_conftest():
     """pytest'in YÜKLEDİĞİ conftest (`import conftest` ikinci kopya yaratabilir → kör kayıt)."""
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (_KOK / "tests" / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı (içe aktarma kipi değişmiş olabilir) — ağ kapısı ölçemez"
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı (içe aktarma kipi değişmiş olabilir) — ağ kapısı ölçemez"
     )
     return c
 
@@ -108,8 +110,8 @@ def test_KRITIK_conftest_ICE_AKTARILINCA_yonlendirir_ve_bulut_envlerini_siler():
     sonra koşan ayna thread'i gerçek ortamı görür) ve provizyondan ÖNCE okunan `PEMF_MQTT_CLOUD_*` silinmeli."""
     kod = (
         "import json, os, sys\n"
-        f"sys.path.insert(0, r'{_KOK / 'tests'}')\n"
-        "import conftest\n"
+        f"sys.path[:0] = {cocuk_yollari()!r}\n"
+        "import pemf_testkit.plugin\n"
         "print(json.dumps({k: os.environ.get(k) for k in ('PEMF_CLOUD_PROVISION_PATH', 'PEMF_MQTT_CLOUD_HOST',"
         " 'PEMF_MQTT_CLOUD_PASS')}))\n"
     )

@@ -22,7 +22,8 @@ silmek de klinik olarak gerçek zararlar).
 """
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture()

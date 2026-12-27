@@ -19,9 +19,10 @@ Yeni durdurma/engelleme/kıskaç YOK (A-47, Ö.4-Y8, Ö.4-Y9) — yalnız göste
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 D7 = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
 P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
@@ -30,7 +31,7 @@ _KAYIP = (False, 0.0, 0.0, 0.0, 0.0, None, True)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), list(P7), 0.5))
@@ -111,8 +112,9 @@ def test_KARSIT_kayip_STOPU_sonrasi_SURULMEDI_ve_seans_YOKKEN_elle_surulen_bobin
 
 
 def test_KRITIK_DONGU_KAYIP_turu_WS_perCoil_enerjili_bobini_SURULDU_gosterir(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), list(P7), 0.5))

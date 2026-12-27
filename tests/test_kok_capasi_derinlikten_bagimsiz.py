@@ -34,7 +34,9 @@ from pathlib import Path
 import pytest
 from utils.path_utils import KOK_ISARETLERI, kaynak_kokunu_bul, packaged_resource_path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 #: Kapının taradığı ürün paketleri. ⚠️ F4 TAMAMLANDI 2026-09-18: bunlar artık
 #: `apps/backend/` altında. `git ls-files` DİSK yolu ister; import adları (`utils` vb.)

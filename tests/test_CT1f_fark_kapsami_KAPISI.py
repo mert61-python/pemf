@@ -11,7 +11,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("fark_kapsami_ct1f", KOK / "tools" / "ci" / "fark_kapsami.py")
 fk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fk)

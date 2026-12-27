@@ -22,12 +22,12 @@ from __future__ import annotations
 import io
 import logging
 import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "apps" / "backend"))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils.dongu_guvenligi import dongu_hatasini_bildir  # noqa: E402
 

@@ -30,10 +30,11 @@ import re
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 BETIK_ADI = "bootstrap.ps1"
 

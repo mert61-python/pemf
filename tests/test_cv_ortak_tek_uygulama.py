@@ -40,10 +40,11 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 #: ⚠️ VAKUM KAPISI: tarama sıfır dosya bulursa sonsuza kadar yeşil kalırdı.
 #: 2026-09-19'da ölçülen: 82 izlenen `.py`. Taban, tavan değil.

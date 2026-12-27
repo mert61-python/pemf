@@ -31,10 +31,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _AUTHCTX = _KOK / "frontend" / "ui" / "src" / "context" / "AuthContext.tsx"
 _DESKTOP = _KOK / "frontend" / "ui" / "src" / "services" / "desktopSession.ts"
 _MAIN = _KOK / "launcher" / "app" / "src" / "main.rs"
@@ -199,7 +200,7 @@ def test_KARSIT_KANIT_senkron_backend_olunce_BITER():
     çıkan `if cik { break; }` `continue` yapılınca (sonsuz thread) ya da guard bayrağını bırakan `aktif.store(false, …)` silinince
     (rotasyon kalıcı durur) YEŞİL kalıyordu. Artık YORUM-SOYULMUŞ kaynakta YAPI: `loop` bloğunun İÇİNDE `if cik { break; }`,
     döngü bloğu BİTTİKTEN SONRA `aktif.store(false, Ordering::Release)`."""
-    from kaynak_soyucu import rust_soy
+    from pemf_testkit.kaynak_soyucu import rust_soy
 
     s = rust_soy(_oku(_MAIN))
     m = re.search(r"fn oturum_rotasyon_senkronu_baslat_ile\(.*?\n\}\n", s, re.S)

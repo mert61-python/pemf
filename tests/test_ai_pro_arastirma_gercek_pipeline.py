@@ -18,10 +18,11 @@ raporlanır — CI'da sessizce boş çalışan bir kapı olmasın. Yerel tam sü
 
 import time
 
+import pytest
+
 # ⚠️ `tests` bir PAKET DEĞİL (site-packages'ta aynı adlı bir paket var → `from tests import`
 # yanlış modülü çeker). Diğer testlerin deseni: doğrudan modül adıyla import.
-import capraz
-import pytest
+from pemf_testkit import capraz
 
 pytestmark = pytest.mark.entegrasyon
 

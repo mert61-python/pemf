@@ -15,8 +15,9 @@ from __future__ import annotations
 import base64
 import json
 
-import canli_alan_aparati as ap
 import numpy as np
+
+from pemf_testkit import canli_alan_aparati as ap
 
 #: ODM kalibrasyonu 5a248f7d — bobin 1 ötelemesi (ölçüm çerçevesi: x sağ, y yukarı, z ön), mm
 DELTA = np.array([-2.1, 21.8, -13.8])

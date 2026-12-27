@@ -16,16 +16,14 @@ Karşıt: bugünkü 19 dizenin kararı DEĞİŞMEZ (npm kopyleft kümesi boş ka
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = next(p for p in Path(__file__).resolve().parents if (p / "versions.json").exists())
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _l():
-    sys.path.insert(0, str(KOK / "tools" / "release"))
     import lisans_envanteri_uret as l
 
     return l

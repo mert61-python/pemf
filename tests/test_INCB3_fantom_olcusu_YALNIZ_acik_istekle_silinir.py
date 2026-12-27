@@ -11,7 +11,7 @@ kalibrasyon dosyası (KD düzeneği).
 
 from __future__ import annotations
 
-from test_KD_kalibrasyon_uclari_ve_surus_kapisi import _kalibre, env  # noqa: F401
+from pemf_testkit.ortak.KD_kalibrasyon_uclari_ve_surus_kapisi import _kalibre, env  # noqa: F401
 
 UC = "/api/ai/pro/kalibrasyon/fantom"
 

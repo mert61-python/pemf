@@ -23,16 +23,17 @@ yorum-soyulmuş yapısal kapılarla kilitlenir; tezgâh adımı VERIFICATION §1
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 E8 = KOK / "firmware" / "esp8266_pemf_coil"
 
 ARALIK_MS = 30_000  # NVS_KAYIT_ARALIGI_MS (SharedDefs.h — iki kardeşte aynı değer, testte sabitlenir)
 
 
-from c_soyucu import c_soy as _c_soy  # 17. parti: string-bilinçli soyucu
+from pemf_testkit.c_soyucu import c_soy as _c_soy  # 17. parti: string-bilinçli soyucu
 
 
 def _govde(soyulmus: str, baslangic: str, bitis: str) -> str:

@@ -8,7 +8,7 @@ girdisi ve (D) diğer deftere GİREMEZ — defter kırmızıyı saklamak için k
 
 Kapı (`tools/ci/ci_atlanan_kapisi.py <junit>`): defterde olmayan atlama → KIRMIZI · defterde M / D / bilinmeyen sınıf ya da gerekçesiz
 kayıt → KIRMIZI · atlama nedeni model / eser yokluğu olan defter kaydı (M kılıklı Y / P) → KIRMIZI · koşuda ATLAMAYAN (geçen / yok) kayıt
-→ KIRMIZI (bayat; `--kismi` yalnız koşuda olmayanı affeder). Y30 kipi: `tests/yayin_makinesi_kapisi.py` eklentisi `yalniz_yayin_makinesi`
+→ KIRMIZI (bayat; `--kismi` yalnız koşuda olmayanı affeder). Y30 kipi: `tools/testkit/src/pemf_testkit/yayin_makinesi_kapisi.py` eklentisi `yalniz_yayin_makinesi`
 işaretli testin (ya da modülün) atlamasını BAŞARISIZLIĞA çevirir; `capraz.atla(…, yalniz_yayin=True)` CI ZORUNLU kipinde düşmez, atlar."""
 
 from __future__ import annotations
@@ -24,7 +24,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import TESTKIT_YOLU, kok
+
+KOK = kok()
 DEFTER = KOK / "tests" / "ci_atlanan_defteri.json"
 _spec = importlib.util.spec_from_file_location("ci_atlanan_kapisi_ct1c", KOK / "tools" / "ci" / "ci_atlanan_kapisi.py")
 kapi = importlib.util.module_from_spec(_spec)
@@ -199,13 +201,13 @@ def test_KRITIK_defterdeki_HER_Y_testi_yalniz_yayin_makinesi_ISARETLI():
 # ---- Y30 kipi: eklenti + capraz ----
 
 _AYAR = '''import sys
-sys.path.insert(0, {tests!r})
-import yayin_makinesi_kapisi
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import yayin_makinesi_kapisi
 def pytest_configure(config):
     yayin_makinesi_kapisi.kur(config)
 '''
 _TESTLER = '''import pytest
-import capraz
+from pemf_testkit import capraz
 @pytest.mark.yalniz_yayin_makinesi
 def test_y_duz_atlar():
     pytest.skip("setup EXE yok")
@@ -220,7 +222,7 @@ def test_isaretsiz_atlar():
     pytest.skip("platform")
 '''
 _MODUL = '''import pytest
-import capraz
+from pemf_testkit import capraz
 pytestmark = pytest.mark.yalniz_yayin_makinesi
 capraz.atla("TR tabanı yok", yalniz_yayin=True)
 def test_hic():
@@ -229,7 +231,7 @@ def test_hic():
 
 
 def _kos(tmp_path: Path, ortam: dict) -> subprocess.CompletedProcess:
-    (tmp_path / "conftest.py").write_text(_AYAR.format(tests=str(KOK / "tests")), encoding="utf-8")
+    (tmp_path / "conftest.py").write_text(_AYAR.format(testkit=str(TESTKIT_YOLU)), encoding="utf-8")
     (tmp_path / "test_y.py").write_text(_TESTLER, encoding="utf-8")
     (tmp_path / "test_ymodul.py").write_text(_MODUL, encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in ("PEMF_YAYIN_MAKINESI", "PEMF_CAPRAZ_KAYNAK_ZORUNLU")}

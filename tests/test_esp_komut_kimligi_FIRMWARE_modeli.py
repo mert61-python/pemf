@@ -28,9 +28,11 @@ import types
 from pathlib import Path
 
 import pytest
-from topoloji import ESP_BOBIN
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import ESP_BOBIN
+
+KOK = kok()
 FW8266 = KOK / "firmware" / "esp8266_pemf_coil"
 FWS3 = KOK / "firmware" / "esps3_pemf_coil"
 BACKEND = KOK / "apps" / "backend"

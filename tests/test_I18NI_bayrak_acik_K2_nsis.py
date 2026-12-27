@@ -12,14 +12,13 @@ from __future__ import annotations
 
 import json
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 from tools.i18n import cikar, kapsam, launcher_uret  # noqa: E402
 
 DEFTER = json.loads((KOK / "tools" / "i18n" / "kapsam.json").read_text(encoding="utf-8"))

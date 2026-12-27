@@ -19,13 +19,14 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+
+_KOK = kok()
 _FIKSTUR = (
     _KOK
     / "frontend"

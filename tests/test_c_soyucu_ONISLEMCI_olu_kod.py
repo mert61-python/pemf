@@ -7,11 +7,10 @@ CANLI sayıyordu: Error_Handler'daki bobin kesme çağrısı `#if 0` içine alı
 
 from __future__ import annotations
 
-from pathlib import Path
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
 
-from c_soyucu import c_soy
-
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 
 
 def test_KRITIK_if0_icindeki_kod_SOYULUR_else_dali_KALIR():

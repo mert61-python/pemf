@@ -30,7 +30,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 RUNBOOK = KOK / "docs" / "RUNBOOK.md"
 
 #: Sahte EN ALT katta: binding paketleri içe aktarılamaz (paket eksik / bozuk) — ürün zinciri gerçek.

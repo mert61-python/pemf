@@ -19,7 +19,8 @@ from __future__ import annotations
 import threading
 
 import pytest
-from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import (
+
+from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import (
     _aparat,
     _bekle,
     _durdurma_zamanini_kaydet,

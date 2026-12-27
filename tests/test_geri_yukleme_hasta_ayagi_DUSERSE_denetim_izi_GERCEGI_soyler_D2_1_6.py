@@ -16,7 +16,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
 
 
 @pytest.fixture

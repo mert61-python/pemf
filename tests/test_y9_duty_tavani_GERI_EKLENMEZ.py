@@ -6,7 +6,7 @@ Y9 kararı bugüne kadar yalnız `start_all_coils` yolunda ölçülüyordu; `upd
 kalıyordu (kör kapı). Tavan aynı zamanda "kaydedilen doz = uygulanan doz" değişmezini bozar:
 koşu kaydı 90 derken pakete 50 gider.
 
-Kapı GERÇEK `HardwareController`'ı (kayıtçı donanım kuyruğu, `tests/kayitci_donanim.py`) ve
+Kapı GERÇEK `HardwareController`'ı (kayıtçı donanım kuyruğu, `tools/testkit/src/pemf_testkit/kayitci_donanim.py`) ve
 GERÇEK `/api/session/start`'ı koşar; pakete giden duty firmware aynasıyla çözülür, koşu kaydı
 tmp tedavi DB'sinin `session_coil_runs` tablosundan okunur.
 
@@ -24,19 +24,15 @@ iddia eder (firmware aynası); NACK sonrası seans durdurma ve operatör metni:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
 
-from kayitci_donanim import gercek_hc, paket_alanlari, paket_coz, paket_reddi  # noqa: E402
-from topoloji import TUM_STM  # noqa: E402
+KOK = kok()
 
 import tools.dev.stm32_simulator as sim  # noqa: E402
+from pemf_testkit.kayitci_donanim import gercek_hc, paket_alanlari, paket_coz, paket_reddi  # noqa: E402
+from pemf_testkit.topoloji import TUM_STM  # noqa: E402
 
 _UNIPOLAR = [c for c in sorted(TUM_STM) if (sim.UNIPOLAR_YETENEK_MASKESI >> (c - 1)) & 1]
 _BIPOLAR = [c for c in sorted(TUM_STM) if c not in _UNIPOLAR]
@@ -168,7 +164,8 @@ def test_KRITIK_Y20_bipolar_tavan_USTU_duty_seans_yolunda_backendden_AYNEN_gecer
 @pytest.fixture
 def esp_ortami(seans_ortami, monkeypatch):
     from servers import api_server as api
-    from topoloji import esp_yolu_gerekir
+
+    from pemf_testkit.topoloji import esp_yolu_gerekir
 
     esp_yolu_gerekir()
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")
@@ -198,7 +195,7 @@ def _baslat_yuku(yayinlar, bobin, sure: float = 3.0):
 
 
 def test_KRITIK_ESP_tekil_kontrol_duty_AYNEN_frekans_TASIYICI_sinirda(esp_ortami):
-    from topoloji import ESP_BOBIN
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     istemci, _db, yayinlar = esp_ortami
     r = istemci.post(
@@ -215,7 +212,7 @@ def test_KRITIK_ESP_tekil_kontrol_duty_AYNEN_frekans_TASIYICI_sinirda(esp_ortami
 
 
 def test_KRITIK_ESP_seans_yolu_duty_AYNEN_frekans_TASIYICI_ve_KAYIT_ayni(esp_ortami):
-    from topoloji import ESP_BOBIN
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     istemci, db, yayinlar = esp_ortami
     r = istemci.post(
@@ -250,7 +247,7 @@ def test_KRITIK_ESP_toplu_kontrol_duty_AYNEN_frekans_TASIYICI_sinirda(esp_ortami
     `min(payload.duty, 50)` ya da ham `payload.freq` konunca TAM SÜİT yeşil kalıyordu. Tekil yolla aynı
     iddia: duty AYNEN (Ö.4-Y9), freq taşıyıcı ESP sınırında (1000 Hz). Kayıtçı yayın `False` döndüğü
     için koşu kaydı açılmaz (doğrulanmamış yayın) — bu kol kaydı İDDİA ETMEZ."""
-    from topoloji import ESP_BOBIN
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     istemci, _db, yayinlar = esp_ortami
     r = istemci.post(

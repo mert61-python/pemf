@@ -20,7 +20,8 @@ import os
 import pathlib
 
 import pytest
-from test_makine_disi_yedek_hedefi_PEMF_KOKU_ALTINDA_olamaz_SE2I4 import o  # noqa: F401
+
+from pemf_testkit.ortak.makine_disi_yedek_hedefi_PEMF_KOKU_ALTINDA_olamaz_SE2I4 import o  # noqa: F401
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows UNC yolları")
 

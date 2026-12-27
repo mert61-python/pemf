@@ -22,11 +22,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 from tools.i18n import auth_uret, bayrak, kapsam, katalog, launcher_uret, ortak, uygula  # noqa: E402
 
@@ -574,6 +574,11 @@ def test_kapsam_metin_tarayan_listesi_bilinen_kapilari_bulur():
     # dema-13 göçünden SONRA kapı GÖRÜNEN metin yardımcısını kullanır → "çevrildi" (göç öncesi: not cevrildi)
     assert "frontend/dema-simulator/src/App.tsx" in andigi and cevrildi
     assert len(liste) >= 150, len(liste)
+    # C7: gövdesi ortak parçaya taşınan kapı kaynağı orada anar — liste onu da taşır, yoksa parti o kapıyı çevirmeyi unutur
+    ortak_on = "tools/testkit/src/pemf_testkit/ortak/"
+    andigi, _ = liste[ortak_on + "nsis_estop_IMZASI_YLI_A3_3.py"]
+    assert "launcher/app/windows/hooks.nsi" in andigi, andigi
+    assert not [t for t in liste if t.startswith("tools/") and not t.startswith(ortak_on)], "aparatlar kapı değildir"
 
 
 @ts_gerekli

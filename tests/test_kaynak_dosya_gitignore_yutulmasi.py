@@ -21,10 +21,11 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 
 # Kaynak agaclari + o agacta kaynak sayilan uzantilar.
 _AGACLAR = {

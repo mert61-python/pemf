@@ -24,7 +24,9 @@ import os
 import numpy as np
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import pemf_testkit
+
+KOK = str(pemf_testkit.kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 TEK_EK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_tek_ek.json")
 KIPLER = ("TUM_PETRI", "KUYUCUK", "FANTOM", "KEDI_TV", "KEDI_ORGAN")
@@ -348,9 +350,8 @@ def test_KRITIK_TY2_ONERI_ac_doz_tanimiyla_beklenen_AC_ve_tavan_AC(monkeypatch, 
 
 def test_KRITIK_TY2_GERCEK_tek_yonlu_MODEL_tum_petri_FIZIK_denetiminden_gecer(Kt, tmp_path):
     """Uçtan uca (gerçek tek yönlü ONNX KNN + gerçek alan + örnek kalibrasyon + tek yönlü eğri): plaka ortada, doz tavanın yarısı → engel yok."""
-    from test_ODK_odak_alan_ve_oneri import _plaka
-
     from ai_hub.odak import oneri
+    from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     At = oneri.alan_modeli(_kok(tmp_path, Kt), tek=True)
     kuyular = _plaka(merkez_b=(0.0, -165.0, 0.0), th=0.0)

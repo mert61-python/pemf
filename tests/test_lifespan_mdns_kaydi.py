@@ -7,7 +7,7 @@ ARIZA (ölçüldü, DENETIM-10 B-10.104): `with TestClient(api_server.app)` life
 yapabiliyordu: aynı Wi-Fi'deki telefonlar TEST SÜRECİNİ cihaz sanıp keşfeder. `_get_local_ip()`
 UDP rota hilesi engellense de `ifaddr` ile gerçek LAN IP'sini bulur → kayıt yine olur.
 
-ÇÖZÜM (yalnız test aparatı; ürün kodu değişmez): `tests/conftest.py` her testte
+ÇÖZÜM (yalnız test aparatı; ürün kodu değişmez): `tools/testkit/src/pemf_testkit/plugin.py` her testte
 `api_server._start_mdns_service`'i kaydeden bir boş-işlemle değiştirir (`_MDNS_ENGELLENEN`).
 mDNS'i SINAYAN testler `start_mdns`/`get_shared_zeroconf`'u doğrudan çağırır — onlara dokunulmaz.
 
@@ -32,6 +32,8 @@ import threading
 from pathlib import Path
 
 import pytest
+
+from pemf_testkit import PLUGIN_YOLU
 
 #: `api_server._start_background_threads`in başlattığı, SÜREÇ SONUNA DEK yaşayan daemon'lar.
 ARKA_PLAN_DAEMONLARI = (
@@ -84,9 +86,9 @@ def _mdns_threadlerini_bekle():
 
 def _kayitli_conftest():
     """pytest'in YÜKLEDİĞİ conftest (`import conftest` başka kipte ikinci kopya yaratabilir)."""
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı (içe aktarma kipi değişmiş olabilir)"
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı (içe aktarma kipi değişmiş olabilir)"
     )
     return c
 

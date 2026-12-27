@@ -19,9 +19,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils import paket_yollari as py  # noqa: E402
 

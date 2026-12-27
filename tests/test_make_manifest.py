@@ -23,29 +23,10 @@ from pathlib import Path
 
 import pytest
 
-BETIK = Path(__file__).resolve().parent.parent / "tools" / "release" / "make_manifest.py"
+import pemf_testkit
+from pemf_testkit.ortak.make_manifest import ONCEKI
 
-ONCEKI = {
-    "schema": 2,
-    "version": "1.8.0",
-    "tag": "client-app-v1.8.0",
-    "launcher": {"version": "1.9.15", "url": "https://x/setup.exe", "sha256": "a" * 64, "size": 1},
-    "_mobile_note": "APK oto-guncelleme aciklamasi",
-    "mobile": {
-        "android": {"version": "2.3.7", "versionCode": 14, "url": "https://x/app.apk", "sha256": "b" * 64, "size": 2}
-    },
-    "layers": {
-        "win-x64": {
-            "rollout": 100,
-            "app": {"url": "https://x/base-app.zip", "sha256": "c" * 64, "size": 3, "kind": "zip"},
-            "deps": {"url": "https://x/base-deps.zip", "sha256": "d" * 64, "size": 4, "kind": "zip"},
-        }
-    },
-    "runtimes": {"win-x64": {"url": "https://x/base.zip", "sha256": "e" * 64, "size": 5, "kind": "zip"}},
-    "models": {},
-    "profiles": {},
-    "base": {"url": "https://x/base.zip", "sha256": "e" * 64, "size": 5, "kind": "zip"},
-}
+BETIK = pemf_testkit.kok() / "tools" / "release" / "make_manifest.py"
 
 
 def _deps_zip(yol: Path, isaret: bytes) -> None:
@@ -70,9 +51,7 @@ def _bozuk_kopya(tmp_path: Path, metin: str) -> Path:
     kok = tmp_path / "kopya_kok"
     (kok / "tools" / "release").mkdir(parents=True)
     (kok / "tools" / "build").mkdir(parents=True)
-    shutil.copy2(
-        Path(__file__).resolve().parents[1] / "tools" / "build" / "paket_sir_taramasi.py", kok / "tools" / "build"
-    )
+    shutil.copy2(pemf_testkit.kok() / "tools" / "build" / "paket_sir_taramasi.py", kok / "tools" / "build")
     bozuk = kok / "tools" / "release" / "make_manifest_bozuk.py"
     bozuk.write_text(metin, encoding="utf-8")
     return bozuk
@@ -298,7 +277,7 @@ def test_KRITIK_mobile_TASINAMAZSA_kapi_HATA_verir(tmp_path, monkeypatch):
     Taşıma kodunu devre dışı bırakarak kapının GERÇEKTEN kapandığını ölçüyoruz.
     """
     (tmp_path / "manifest.json").write_text(json.dumps(ONCEKI), encoding="utf-8")
-    betik = (Path(__file__).resolve().parents[1] / "tools" / "release" / "make_manifest.py").read_text(encoding="utf-8")
+    betik = (pemf_testkit.kok() / "tools" / "release" / "make_manifest.py").read_text(encoding="utf-8")
     assert 'CARRY_ONLY = ("launcher", "mobile")' in betik, "CARRY_ONLY biçimi değişti — test güncellensin"
     bozuk = _bozuk_kopya(tmp_path, betik.replace('CARRY_ONLY = ("launcher", "mobile")', 'CARRY_ONLY = ("launcher",)'))
 
@@ -313,7 +292,7 @@ def test_KRITIK_mobile_TASINAMAZSA_kapi_HATA_verir(tmp_path, monkeypatch):
 def test_KARSIT_KANIT_allow_missing_mobile_kapiyi_ACAR(tmp_path):
     """Bayrak artık gerçek bir işe yarıyor: bilerek düşürmeye izin verir (çıkış 0)."""
     (tmp_path / "manifest.json").write_text(json.dumps(ONCEKI), encoding="utf-8")
-    betik = (Path(__file__).resolve().parents[1] / "tools" / "release" / "make_manifest.py").read_text(encoding="utf-8")
+    betik = (pemf_testkit.kok() / "tools" / "release" / "make_manifest.py").read_text(encoding="utf-8")
     bozuk = _bozuk_kopya(tmp_path, betik.replace('CARRY_ONLY = ("launcher", "mobile")', 'CARRY_ONLY = ("launcher",)'))
 
     r = _calistir(tmp_path, "--allow-missing-mobile", betik=bozuk)

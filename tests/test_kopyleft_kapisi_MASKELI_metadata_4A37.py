@@ -12,7 +12,8 @@ from __future__ import annotations
 import zipfile
 
 import pytest
-import test_license_surface as TL
+
+from pemf_testkit.ortak import license_surface as TL
 
 _SINIF_GPL3 = "Classifier: License :: OSI Approved :: GNU General Public License v3 (GPLv3)\n"
 MASKELI = {
@@ -32,4 +33,4 @@ def test_KRITIK_kopyleft_kapisi_maskeli_GPL_paketini_YAKALAR(tmp_path, monkeypat
         )
     monkeypatch.setattr(TL, "PAKET", sahte)
     with pytest.raises(AssertionError, match="YENİ kopyleft"):
-        TL.test_KRITIK_YENI_kopyleft_bagimlilik_EKLENMEZ(None)
+        TL.yeni_kopyleft_YOK()

@@ -17,16 +17,12 @@ değişmemişti. Bu depoda "yorum kapıyı kandırdı" hatasının beşinci tekr
 
 from __future__ import annotations
 
-import pathlib
-import sys
-
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"
-if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 
 @pytest.fixture(autouse=True)
@@ -47,7 +43,7 @@ BEKLENEN_SAHNE_SAYISI = 6
 
 def _kod(bagil: str) -> str:
     """Kaynağı YORUMLARI SÖKÜLMÜŞ döndürür (string literalleri aynen korunur)."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy((_PF / bagil).read_text(encoding="utf-8"))
 

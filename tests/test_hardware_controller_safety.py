@@ -19,8 +19,9 @@ from controllers.hardware_controller import (
     STM_BOBIN_SAYISI,  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
     HardwareController,
 )
-from topoloji import TUM_STM
 from utils.stm32_protocol_limits import DURATION_MAX_MINUTES
+
+from pemf_testkit.topoloji import TUM_STM
 
 #: D1.05 (B-10.42): bobin kümesi TOPOLOJİDEN (`live_state.STM_COIL_IDS`) — literal 1..5 aralığı
 #: DEĞİL (faz 4'te bobin 6-7 STM'e geçti; eski literal 6-7'yi hiç ölçmüyordu: on_disconnect'i

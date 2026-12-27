@@ -14,7 +14,8 @@ import threading
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
+
+from pemf_testkit import sahte_sqlcipher
 
 P = "D2-2-8-birincil-anahtar"
 L = "D2-2-8-legacy-anahtar"

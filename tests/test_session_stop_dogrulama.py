@@ -13,13 +13,8 @@ kapatıldı; mevcut çağıranlar kırılmasın). Donanım STOP'u DOĞRULANAMAYA
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 @pytest.fixture(scope="module")
@@ -83,7 +78,7 @@ def test_KRITIK_broker_ulasilmazken_yanit_teyitsiz_bobinleri_soyler(api, client,
     bobinleriyle kurulur ve ESP alt sistemi AÇIKTIR; seansta STM bobini yok → teyitsizliğin
     tek kaynağı broker. ESP bilerek KAPALIYKEN slot 8'in nasıl sayılacağı ayrı karar
     (A-63 → D1.98); bu test onu ölçmez."""
-    from topoloji import TUM_ESP, TUM_STM
+    from pemf_testkit.topoloji import TUM_ESP, TUM_STM
 
     esp = sorted(TUM_ESP)
     assert esp and not set(esp) & TUM_STM, f"senaryo: seans bobinleri ESP yolunda olmalı, gelen {esp}"
@@ -179,7 +174,7 @@ def test_birim_stop_session_coils_teyitsiz_listesi(api, monkeypatch):
 
 import queue as _q
 
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 class _DoluKuyruk:
@@ -234,7 +229,7 @@ def test_KARSIT_KANIT_stm_stop_kuyruga_girince_True_ve_start_semantigi_DEGISMEDI
 
     # ⚠️ STM "bağlı" ÖN KOŞULU (2026-09-11): başlatma artık STM kopukken reddediliyor;
     # bu iddia START'ın DÖNÜŞ SEMANTİĞİNİ ölçüyor, bağlantıyı değil.
-    from stm_baglanti import stm_bagli
+    from pemf_testkit.stm_baglanti import stm_bagli
 
     hc2 = _controller(_DoluKuyruk())
     with stm_bagli():

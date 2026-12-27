@@ -15,16 +15,16 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
 
-import test_restore_assets_MODEL_PARCALARI_D416 as d416  # noqa: E402
+KOK = kok()
+
+from pemf_testkit.ortak import restore_assets_MODEL_PARCALARI_D416 as d416  # noqa: E402
 
 _KABUKLAR = [k for k in ("pwsh", shutil.which("powershell.exe") if os.name == "nt" else None) if k and shutil.which(k)]
 

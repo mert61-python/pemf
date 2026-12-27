@@ -21,7 +21,17 @@ from __future__ import annotations
 import sqlite3
 
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, sayimlar, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import (
+    PAROLA,
+    cihaz_kur,
+    disa_aktar,
+    doldur,
+    istekler,
+    kapat,
+    sayimlar,
+    uclari_bagla,
+)
 
 AYSE = "dr.ayse@klinik.com"
 

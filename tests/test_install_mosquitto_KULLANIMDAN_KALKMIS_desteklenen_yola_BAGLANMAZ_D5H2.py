@@ -21,14 +21,18 @@ geri bağlanamaz; bağlanacaksa önce güvenlik duvarı adımı içerikle doğru
 
 from __future__ import annotations
 
-import ast
 import json
 import re
 from pathlib import Path
 
-import capraz
 import pytest
-from test_setup_services_firewall_kaniti import PWSH, _ps_lit, _pwsh_file
+
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.install_mosquitto_KULLANIMDAN_KALKMIS_desteklenen_yola_BAGLANMAZ_D5H2 import (
+    _add_scripts,
+    _kod_satirlari,
+)
+from pemf_testkit.ortak.setup_services_firewall_kaniti import PWSH, _ps_lit, _pwsh_file
 
 # D5-L (L-1): yalnız PowerShell ayrıştırıcısını koşturan testler pwsh ister (D5.48 deseni — paket listesi / Python-Rust-NSIS-CI kolları
 # pwsh'siz de koşar); pwsh yokluğu ZORUNLU kipte DÜŞER.
@@ -36,7 +40,7 @@ _pwsh_gerekir = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PowerShell ayrıştırıcısı koşturulamaz"
 )
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "install_mosquitto.ps1"
 HEDEF = re.compile(r"install_mosquitto\.ps1", re.IGNORECASE)
 
@@ -119,37 +123,12 @@ def test_KRITIK_desteklenen_PowerShell_betikleri_KULLANIMDAN_KALKMIS_install_mos
     )
 
 
-def _add_scripts() -> list[str]:
-    agac = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
-    for dugum in ast.walk(agac):
-        if isinstance(dugum, ast.Assign) and any(
-            isinstance(h, ast.Name) and h.id == "ADD_SCRIPTS" for h in dugum.targets
-        ):
-            return [e.value for e in dugum.value.elts if isinstance(e, ast.Constant)]
-    raise AssertionError("aparat: tools/build/make_base_zip.py içinde ADD_SCRIPTS ataması bulunamadı")
-
-
 def test_KRITIK_sahaya_giden_paket_KULLANIMDAN_KALKMIS_betigi_TASIMAZ():
     ekli = _add_scripts()
     assert "setup_services.ps1" in ekli, f"aparat: ADD_SCRIPTS okunamadı: {ekli}"
     assert not [s for s in ekli if HEDEF.search(s)], (
         f"launcher paketi (ADD_SCRIPTS) install_mosquitto.ps1 taşıyor: {ekli}"
     )
-
-
-_YORUM = {".rs": "//", ".py": "#", ".yml": "#", ".yaml": "#", ".iss": ";", ".nsi": ";", ".nsh": ";"}
-
-
-def _kod_satirlari(p: Path) -> list[tuple[int, str]]:
-    """Satır yorumu (ve Inno / Rust `//`) soyulmuş satırlar — yorumdaki söz çağrı sayılmaz."""
-    on = _YORUM.get(p.suffix.lower(), "#")
-    cikti = []
-    for i, s in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-        g = s.strip()
-        if g.startswith(on) or g.startswith("//"):
-            continue
-        cikti.append((i, s))
-    return cikti
 
 
 def test_KRITIK_kurucu_launcher_backend_ve_CI_KULLANIMDAN_KALKMIS_betigi_CAGIRMAZ():

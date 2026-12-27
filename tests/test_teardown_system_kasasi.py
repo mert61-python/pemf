@@ -42,11 +42,11 @@ import time
 import uuid
 from pathlib import Path
 
-import capraz
-import kayitci_cmdkey
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kayitci_cmdkey, kok
+
+_KOK = kok()
 _TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 
 _PWSH = shutil.which("pwsh")
@@ -64,7 +64,7 @@ _PROGRAMDATA = Path(os.environ.get("ProgramData", r"C:\ProgramData"))
 
 
 # ── KAYITÇI cmdkey: bu dosya GERÇEK kimlik kasasına YAZMAZ, ondan OKUMAZ ───────────────────────────────────
-# Kayıtçı (tel sözleşmesi taklidi + Python'dan yalın `cmdkey` bekçisi) ORTAK aparatta: `tests/kayitci_cmdkey.py`
+# Kayıtçı (tel sözleşmesi taklidi + Python'dan yalın `cmdkey` bekçisi) ORTAK aparatta: `tools/testkit/src/pemf_testkit/kayitci_cmdkey.py`
 # (1-D: `test_teardown_kimlik_dogrulama` da aynı kayıtçıya geçti).
 
 

@@ -26,13 +26,9 @@ DAVRANIŞSAL olarak kapatır: rollback gerçekten tetiklenir ve diskte `-wal` ka
 """
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from database.treatment_history_db import TreatmentHistoryDB  # noqa: E402
 
 

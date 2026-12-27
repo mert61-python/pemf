@@ -8,7 +8,7 @@ sürücüde dosya YENİ, ağ ESKİ parolada; cihaz ekranı çalışmayan parolay
 açık ağ kaydı yalnız `start` BAŞARILIYSA yazılır.
 (E-G4b-7) `-Kapat` hotspot kilidini almıyordu → bekçi / açılış koşusu sürerken başlatıcının kapanış çağrısı AP'yi kapatıp hemen ardından
 süren koşu yeniden açabiliyordu. Artık `-Kapat` de AYNI kilidi bekler (yalnız `-Kontrol` — salt tespit — almaz).
-Sahte katman: `tests/hotspot_winrt_sahte.py` (`SAHTE_PROFIL_YOK`, `SAHTE_NETSH_DUSER`, kilit el sıkışması INC-E-15 ile AYNI).
+Sahte katman: `tools/testkit/src/pemf_testkit/hotspot_winrt_sahte.py` (`SAHTE_PROFIL_YOK`, `SAHTE_NETSH_DUSER`, kilit el sıkışması INC-E-15 ile AYNI).
 """
 
 from __future__ import annotations
@@ -19,8 +19,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from hotspot_winrt_sahte import SahteMakine
-from test_INCE7_hotspot_gocu_UYGULANINCA_yazilir_ve_KILIT import _bekle, _kos_arkada, _tutucu
+
+from pemf_testkit.hotspot_winrt_sahte import SahteMakine
+from pemf_testkit.ortak.INCE7_hotspot_gocu_UYGULANINCA_yazilir_ve_KILIT import _bekle, _kos_arkada, _tutucu
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows yok")
 

@@ -62,12 +62,14 @@ def _atla(dizin: str, adlar: list[str]) -> set[str]:
 
 
 def _yorumsuz(metin: str) -> str:
-    """C yorumlarını soy (dize sabitleri korunur) — TEK KAYNAK `tests/c_soyucu.py` (bu betik geliştirici aracıdır,
+    """C yorumlarını soy (dize sabitleri korunur) — TEK KAYNAK `tools/testkit/src/pemf_testkit/c_soyucu.py` (bu betik geliştirici aracıdır,
     depo içinden koşar). ⚠️ D1.29 (B-10.220): işaretler eskiden HAM metinde aranıyordu; `Coil_KipUygula` tanımı
     ve çağrısı silinip yorumu kalan bir kaynak "tam protokol" sayılıp masaüstüne çıkarılıyordu."""
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("_c_soyucu", KOK / "tests" / "c_soyucu.py")
+    spec = importlib.util.spec_from_file_location(
+        "_c_soyucu", KOK / "tools" / "testkit" / "src" / "pemf_testkit" / "c_soyucu.py"
+    )
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
     return modul.c_soy(metin)

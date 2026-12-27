@@ -16,9 +16,11 @@ from types import SimpleNamespace
 
 import pytest
 
+from pemf_testkit import kok
+
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="msilib / expand.exe yalnız Windows")
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 ARAC = KOK / "tools" / "python" / "msi_ac.py"
 
 

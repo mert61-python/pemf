@@ -20,14 +20,15 @@ from __future__ import annotations
 import ast
 import logging
 import re
-from pathlib import Path
 
 import pytest
 from event_bus import EventPriority
 from headless_core import HeadlessCore
-from topoloji import TUM_STM
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import TUM_STM
+
+KOK = kok()
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 HEADLESS_CORE = KOK / "apps" / "backend" / "headless_core.py"
 SIFIRLAMA_SEMASI = frozenset(

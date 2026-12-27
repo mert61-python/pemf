@@ -16,7 +16,8 @@ Kapı GERÇEK `HardwareController` (`kayitci_donanim.gercek_hc`, paketler firmwa
 from __future__ import annotations
 
 import pytest
-from topoloji import TUM_STM
+
+from pemf_testkit.topoloji import TUM_STM
 
 _B1, _B2 = sorted(TUM_STM)[:2]
 _COK_UZUN_SN = 10**309  # float'a çevrilemez (OverflowError)
@@ -28,15 +29,16 @@ def _paketler(hc):
 
 
 def _coz(p):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return paket_coz(p)
 
 
 @pytest.fixture
 def hc_ortam(monkeypatch):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: False)
     monkeypatch.setattr(api, "_begin_coil_run", lambda *a, **k: None)
@@ -119,7 +121,7 @@ def test_KRITIK_uclar_tasan_girdiyi_422_ile_reddeder_ve_hicbir_sey_SURULMEZ(hc_o
 def test_KARSIT_duty_UST_SINIRI_EKLENMEDI_float32ye_sigan_deger_SURULUR_Y9(hc_ortam):
     """Ö.4-Y9 / Y20: backend'e duty tavanı EKLENMEZ — %300 ve float32'ye sığan 3e40 % kabul edilir ve pakete gider.
     D1.101: tavanı KART uygular — paket firmware aynasınca `field=duty` ile REDDEDİLİR (alan doğrulamasız okunur)."""
-    from kayitci_donanim import paket_alanlari, paket_reddi
+    from pemf_testkit.kayitci_donanim import paket_alanlari, paket_reddi
 
     _api, hc = hc_ortam
     assert hc.update_coil(_B2, 100.0, 300.0, 0.0, 1, start=True) is True

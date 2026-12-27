@@ -33,8 +33,9 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from test_readme_baglanti_ve_sayi_BAYATLAMAZ import _cit_disi, _izlenen, _sahte_depo
 from utils.path_utils import kaynak_kokunu_bul
+
+from pemf_testkit.ortak.readme_baglanti_ve_sayi_BAYATLAMAZ import _cit_disi, _izlenen, _sahte_depo
 
 KOK = kaynak_kokunu_bul(__file__)
 BU_DOSYA = "tests/test_readme_tum_yollar_COZULUR_S242_6.py"

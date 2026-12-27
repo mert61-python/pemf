@@ -12,13 +12,11 @@ M7 firmware -> tezgah/reflash; M3 frontend etiket -> jest).
 """
 
 import logging
-import pathlib
 import re
-import sys
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
-if str(_KOK) not in sys.path:
-    sys.path.insert(0, str(_KOK))
+from pemf_testkit import kok
+
+_KOK = kok()
 
 from event_bus import EventPriority  # noqa: E402
 from headless_core import HeadlessCore  # noqa: E402

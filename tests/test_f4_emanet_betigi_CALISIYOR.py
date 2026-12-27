@@ -26,7 +26,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import betik_modulu, betik_yolu, kostur, yalitik_ortam
+
+from pemf_testkit.betik_alt_sureci import betik_modulu, betik_yolu, kostur, yalitik_ortam
 
 #: Süreç-içi kollarda `_sirlari_oku` yerine dönen SAHTE çözülmüş değer (gerçek sır değil).
 _ALAN, _SAHTE = "auto.sqlcipher_key", "sahte-d0o20"

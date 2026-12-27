@@ -18,43 +18,12 @@ from __future__ import annotations
 import json
 
 import pytest
-from topoloji import TUM_STM
 
-_B1, _B2 = sorted(TUM_STM)[:2]
-
-
-@pytest.fixture
-def ortam(monkeypatch, tmp_path):
-    from database.treatment_history_db import TreatmentHistoryDB
-    from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
-    from servers import api_server as api
-    from servers import coil_run_tracker
-
-    db = TreatmentHistoryDB(tmp_path)
-    monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
-    monkeypatch.setattr(coil_run_tracker, "_treatment_db_getter", lambda: db)
-    monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: False)
-    import database.treatment_history_db as thdb
-
-    monkeypatch.setattr(thdb, "get_treatment_db", lambda *_a, **_k: db)  # parametre_guncelle aynı DB'ye yazsın
-    with api._session_lock:
-        eski = dict(api._active_session)
-    with gercek_hc() as hc:
-        monkeypatch.setattr(api.state, "hardware", hc)
-        monkeypatch.setattr(api.state, "core", hc.core)
-        c = TestClient(api.app)
-        try:
-            yield api, hc, db, c
-        finally:
-            c.post("/api/session/stop")
-            with api._session_lock:
-                api._active_session.clear()
-                api._active_session.update(eski)
+from pemf_testkit.ortak.kayit_donanima_GIDEN_degeri_yazar import _B1, _B2, _seans, ortam
 
 
 def _paket(hc):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     duty, _faz, freq, *_ = paket_coz(hc.core._hw_send_queue.paketler[-1])
     return duty, freq
@@ -65,22 +34,6 @@ def _kosular(db, sid):
         return conn.execute(
             "SELECT coil_id, frequency_hz, duty_percent FROM session_coil_runs WHERE session_id=? ORDER BY id", (sid,)
         ).fetchall()
-
-
-def _seans(c, frekans, duty):
-    r = c.post(
-        "/api/session/start",
-        json={
-            "mode": "Manuel",
-            "frequency": frekans,
-            "duty": duty,
-            "phase": 0,
-            "duration_minutes": 5,
-            "coil_ids": [_B1],
-            "patient_name": "Pamuk",
-        },
-    )
-    assert r.status_code == 200, f"seans baslamadi: {r.status_code} {r.text[:200]}"
 
 
 def test_KRITIK_seans_kosu_kaydi_ve_KART_teldeki_degeri_yazar(ortam):

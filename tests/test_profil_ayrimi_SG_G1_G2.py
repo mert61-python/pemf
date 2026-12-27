@@ -18,12 +18,13 @@ GERÇEK: SQLite DB'leri (geçici), uçlar (TestClient), arayüzün modül tablos
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BASLIK = "X-PEMF-Profil"
 VET, ARS, EV = "veterinarian", "researcher", "pet_owner"
 
@@ -200,8 +201,8 @@ def test_tumunu_CSV_disa_aktarim_PROFILIN_seanslari(tdb):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:

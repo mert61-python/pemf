@@ -17,15 +17,8 @@ GERÇEK: uygulama (TestClient, istemci adresi soket düzeyinde) + `servers.esles
 from __future__ import annotations
 
 import pytest
-from test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329 import (  # noqa: F401 (fikstürler)
-    KOD,
-    LAN,
-    TUNEL,
-    TUNEL_SOKET,
-    YEREL,
-    donanim,
-    o,
-)
+
+from pemf_testkit.ortak.LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329 import KOD, LAN, TUNEL, TUNEL_SOKET, YEREL, donanim, o
 
 # React Native fetch'in Android kullanıcı aracısı (2.3.36 `ad` göndermez → eşleşmiş cihazlar listesindeki ad bu olur)
 ESKI_APK_UA = "okhttp/4.12.0"

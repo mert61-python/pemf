@@ -10,15 +10,13 @@ Yol: tests/test_ai_pro_PnP_hatasi_COZUNURLUKTEN_bagimsiz_AII27.py"""
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))
-from test_ai_gomulu_gpu_paritesi import ROUTER, SERVIS, _fonksiyonlar, _yanit_alanlari  # noqa: E402
+from pemf_testkit import kok
+
+KOK = kok()
+from pemf_testkit.ortak.ai_gomulu_gpu_paritesi import ROUTER, SERVIS, _fonksiyonlar, _yanit_alanlari  # noqa: E402
 
 DOK = {
     "pose_confidence": 0.7,

@@ -21,15 +21,12 @@ from __future__ import annotations
 import ast
 import re
 import subprocess
-import sys
 import zipfile
 from pathlib import Path
 
-from utils.path_utils import kaynak_kokunu_bul
+from pemf_testkit import kok
 
-KOK = Path(kaynak_kokunu_bul(__file__))
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+KOK = kok()
 
 #: Bilinen lisans adı / SPDX imzası — testte PİNLİ.
 LISANS_ADI = re.compile(

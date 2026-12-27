@@ -13,9 +13,10 @@ import json
 import re
 from pathlib import Path
 
+from pemf_testkit import kok
 from tools.release import lisans_envanteri_uret as u
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
 
 

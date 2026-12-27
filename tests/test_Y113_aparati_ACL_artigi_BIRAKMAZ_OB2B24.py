@@ -19,7 +19,8 @@ import os
 import subprocess
 
 import pytest
-from betik_alt_sureci import KOK, kostur, yalitik_ortam
+
+from pemf_testkit.betik_alt_sureci import KOK, kostur, yalitik_ortam
 
 Y113_DOSYASI = "tests/test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113.py"
 # Y113 dosyasında `kip` parametreli üç test × "acl" = 3 düğüm. Düşerse kapı KÖR.

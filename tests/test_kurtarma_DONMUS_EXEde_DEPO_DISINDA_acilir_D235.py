@@ -7,13 +7,13 @@ Kusur: `tools/kurtarma.py` modül düzeyinde depo kökünü İŞARET dosyasıyla
 içe aktarma anında ölüyordu: anakartı ölen klinik zarfı AÇAMAZDI. (1.9.50'de bu kök araması yoktu — 218f48f ile geldi; sahada YOK,
 ilk yeni derlemeyle sevk edilirdi.)
 
-Kapı: `tests/donmus_kurtarma_aparati.py` (depo dışı paket dizini + `sys.frozen` / `_MEIPASS` benzetimi, alt süreç, derleme YOK).
+Kapı: `tools/testkit/src/pemf_testkit/donmus_kurtarma_aparati.py` (depo dışı paket dizini + `sys.frozen` / `_MEIPASS` benzetimi, alt süreç, derleme YOK).
 """
 
 from __future__ import annotations
 
-from betik_alt_sureci import kostur, yalitik_ortam
-from donmus_kurtarma_aparati import DEPO, donmus_kurtarma_kos
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.donmus_kurtarma_aparati import DEPO, donmus_kurtarma_kos
 
 
 def test_KRITIK_donmus_EXEde_depo_DISINDA_kurtarma_ICE_AKTARILIR_ve_CALISIR_D235(tmp_path):

@@ -23,13 +23,14 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
-REPO = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
+
+REPO = kok()
 
 
 @pytest.fixture()
@@ -317,7 +318,7 @@ def test_KARSIT_KANIT_retained_status_hicbir_sey_yazmaz(api):
 def _fw_oku(*parcalar: str) -> str:
     """YORUMU SOYULMUŞ firmware kaynağı (dize sabitleri korunur). ⚠️ D1.49 (B-10.237): eskiden ham metin
     okunuyordu — S3 `doc["pwm_duty"] = …;` satırı yoruma alınsa (alan artık YAYINLANMAZ) parite kapısı YEŞİLDİ."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy((REPO.joinpath(*parcalar)).read_text(encoding="utf-8", errors="replace"))
 

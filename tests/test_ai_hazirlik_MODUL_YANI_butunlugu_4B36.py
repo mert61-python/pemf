@@ -20,7 +20,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 KD = "ai_hub/inference_human_kidney_disease"
 REL = f"{KD}/ExtraTrees.onnx"
 KAYNAK = KOK / "assets" / "models" / "ai_models" / KD

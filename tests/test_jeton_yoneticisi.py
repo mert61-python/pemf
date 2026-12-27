@@ -26,7 +26,9 @@ import importlib
 import os
 
 import pytest
-from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imzalı test belirteci (JWKS doğrulaması)
+
+from pemf_testkit import kok
+from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imzalı test belirteci (JWKS doğrulaması)
 
 _ORTAM_ANAHTARLARI = ("PEMF_JETON_ENFORCED", "PEMF_DATA_DIR")
 
@@ -57,7 +59,7 @@ def _yeni(tmp_path, **env):
     import servers.jeton as j
 
     importlib.reload(j)
-    from jwt_test_anahtari import TEST_JWKS
+    from pemf_testkit.jwt_test_anahtari import TEST_JWKS
 
     j._jwks_getir = lambda: (
         TEST_JWKS
@@ -288,12 +290,9 @@ def test_KARSIT_KANIT_maliyet_tablosu_WEB_ile_AYNI(tmp_path):
     """İki taraf ayrışırsa kullanıcı sitede '1 jeton' okuyup cihazda 3 harcar."""
     import json
     import re
-    from pathlib import Path
 
     j = _yeni(tmp_path)
-    web = (Path(__file__).resolve().parent.parent / "frontend/web" / "src" / "config.ts").read_text(
-        encoding="utf-8", errors="replace"
-    )
+    web = (kok() / "frontend/web" / "src" / "config.ts").read_text(encoding="utf-8", errors="replace")
     m = re.search(r"maliyet:\s*\{([^}]*)\}", web)
     assert m, "web tarafında JETON.maliyet bulunamadı"
     web_maliyet = dict(re.findall(r"(\w+):\s*(\d+)", m.group(1)))

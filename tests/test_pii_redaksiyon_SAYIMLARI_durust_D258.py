@@ -21,6 +21,8 @@ from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 
 def _seans(db, ad, gun_once, operator="Dr. Test", parametreler=None):
     tarih = (datetime.now() - timedelta(days=gun_once)).strftime("%Y-%m-%d")
@@ -176,7 +178,6 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_sayilamadi_yanitiyla_AYNI(o):
     """Arayüz yarısı (`screens/__tests__/veriSaklamaSayilamadi.D258.web.test.tsx`) bu GERÇEK yanıtı okur (pending null). Bayatlarsa
     KIRMIZI; yenilemek: `D258_FIKSTUR_YAZ=1` (S-A2.5)."""
     import os
-    from pathlib import Path
 
     _seans(o.db, "Pamuk Eski", 400)
     _seans_tablosunu_kaldir(o.db)
@@ -184,7 +185,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_sayilamadi_yanitiyla_AYNI(o):
     govde = r.json()
     govde.pop("anonymization", None)
     beklenen = {"durum": r.status_code, "govde": govde}
-    f = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+    f = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
     f = f / "retentionSayilamadi.D258.json"
     if os.environ.get("D258_FIKSTUR_YAZ") == "1":
         f.write_text(json.dumps(beklenen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

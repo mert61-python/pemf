@@ -18,13 +18,13 @@ from __future__ import annotations
 
 import base64
 import math
-from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 #: N=3 değer [0, 1]'deyken kuramsal en büyük nüfus std'si (pinli — üründen OKUNMAZ)
 TAVAN3 = math.sqrt(2) / 3
 

@@ -25,7 +25,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _PT = KOK / "assets/models/ai_models/ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt"
 
 

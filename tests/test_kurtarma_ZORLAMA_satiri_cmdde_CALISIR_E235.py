@@ -20,9 +20,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import yalitik_ortam
 
-DEPO = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import yalitik_ortam
+
+DEPO = kok()
 
 _SURUCU = r"""
 import os, sys

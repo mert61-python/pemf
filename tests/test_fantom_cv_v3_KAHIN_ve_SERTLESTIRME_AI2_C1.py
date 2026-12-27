@@ -26,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import pemf_testkit
+
 KAHIN = Path(__file__).resolve().parent / "kahin" / "hoca_cv_2026_10"
 _FANTOMLAR = sorted(p.name for p in (KAHIN / "fantom").glob("*.jpeg"))
 _ESKI = sorted(p.name for p in (KAHIN / "fantom_eski").glob("*.jpeg"))
@@ -117,7 +119,7 @@ def test_KRITIK_ArUco_kipinde_KIMLIK_KAYDI_yoksa_GORUNUR_uyari(fantom_v3):
     """Sentetik ArUco (guii saha işareti hocanın 19.40.11 fotoğrafına): kayıt yapılamıyor → `layout_unregistered`."""
     import cv2
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     # TD4: tek basılı sayfa 10 cm (saha); işaret kırpılıp 260 px'e ölçeklenir — fiziksel boyut bu kapıda önemsiz.
     isaret = _oku(kok / "ai_hub" / "PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.png")
     g = cv2.cvtColor(isaret, cv2.COLOR_BGR2GRAY)

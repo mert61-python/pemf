@@ -15,17 +15,13 @@ olarak verilir. Sorunu "bilinen ve izlenen" hâle getirir.
 
 import re
 import zipfile
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-PAKET = KOK / "assets" / "release" / "base-deps.zip"
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.license_surface import _BILINEN_ISTISNALAR, PAKET, _paket_kopyleft, yeni_kopyleft_YOK
 
-#: BİLİNEN ve KARARI BEKLEYEN istisna. Buraya bir şey eklemek, hukuki bir karar vermektir —
-#: `docs/AGPL-KARARI.md` güncellenmeden eklenmemelidir.
-_BILINEN_ISTISNALAR = {"ultralytics"}
+KOK = kok()
 
 
 def _paket_lisanslari():
@@ -71,25 +67,11 @@ def paket_gerekli():
 # ── kapı ─────────────────────────────────────────────────────────────────────
 
 
-def _paket_kopyleft():
-    """4A-3.7 (A3 incelemesi): kopyleft KARARI tüm lisans alanlarından (`paket_kopyleft`) — NOTICE'in tek alanı
-    (`metadata_lisansi`) `License: UNKNOWN`/serbest metin/ilk sınıflandırıcı arkasında GPL sınıflandırıcısını gizliyordu."""
-    from tools.release.lisans_envanteri_uret import paket_kopyleft
-
-    return paket_kopyleft(PAKET)
-
-
 @pytest.mark.yalniz_yayin_makinesi  # CT1 c (Y324): yalnız yayın makinesi eseri — CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI
 def test_KRITIK_YENI_kopyleft_bagimlilik_EKLENMEZ(paket_gerekli):
     """Yeni bir AGPL/GPL bağımlılık pakete sızarsa uyumsuzluk yüzeyi sessizce büyür.
     Bu test, o kararın BİLİNÇLİ verilmesini zorunlu kılar."""
-    kopyleft = _paket_kopyleft()
-    yeni = kopyleft - _BILINEN_ISTISNALAR
-    assert not yeni, (
-        f"Pakete YENİ kopyleft bağımlılık girdi: {sorted(yeni)}. "
-        "Kapalı kaynak + ücretli üründe bu, kaynak açma yükümlülüğü doğurur. "
-        "Bilinçli bir karar ise docs/AGPL-KARARI.md'yi güncelleyip istisna listesine ekleyin."
-    )
+    yeni_kopyleft_YOK()
 
 
 @pytest.mark.yalniz_yayin_makinesi  # CT1 c (Y324): yalnız yayın makinesi eseri — CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI

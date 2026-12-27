@@ -27,7 +27,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 AI = KOK / "ai_hub"
 MANIFEST = KOK / "assets" / "models" / "ai_models_sha256.json"
 

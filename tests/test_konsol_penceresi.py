@@ -20,7 +20,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 
 #: Operatörün makinesinde çalışan (yani pencere gösterebilecek) kaynak ağaçları.
 CALISMA_ZAMANI = ("servers", "services", "utils", "database", "ai_hub", "hardware")

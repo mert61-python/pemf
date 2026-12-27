@@ -2,7 +2,7 @@
 """CY2 (istem 70) — `ai_router._saglayici_meta` sağlayıcı meta'sı OKUNAMAZSA boş sözlük döner (yalnız-ek alanlar boş kalır, analiz düşmez).
 
 Bu kol (except) hiçbir testte DOĞRUDAN hedeflenmiyordu; başka testlerin artakalan sağlayıcı durumuyla dolaylı kapsanıyordu. Gerçek-model
-test dosyaları tek işçiye toplanınca (CY2, `tests/xdist_grup.py`) dağılım değişti ve kol açık kaldı → sunucu kapsam tabanı %100'ün altına
+test dosyaları tek işçiye toplanınca (CY2, `tools/testkit/src/pemf_testkit/xdist_grup.py`) dağılım değişti ve kol açık kaldı → sunucu kapsam tabanı %100'ün altına
 indi (Y311: test ekleyerek kapatılır). Sahte EN ALT katta: aktif sağlayıcının meta okuması fırlatır / None döner.
 """
 

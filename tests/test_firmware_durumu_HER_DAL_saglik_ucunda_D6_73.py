@@ -17,7 +17,13 @@ bayrak kapalı karar (yakılmadı), yakma sonrası sürüm teyidi tutmadı, yakm
 from __future__ import annotations
 
 import pytest
-from test_firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import BANNER_FMT, _Kaynak, _kos, zincir  # noqa: F401 — fikstür
+
+from pemf_testkit.ortak.firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import (  # noqa: F401 — fikstür
+    BANNER_FMT,
+    _Kaynak,
+    _kos,
+    zincir,
+)
 
 ALANLAR = ("kontrol_edildi", "eylem", "gerekce", "uygulandi", "hata", "firmwareSurum", "hedefSurum")
 
@@ -66,7 +72,7 @@ def test_KRITIK_yakma_sonucu_saglikta(zincir, banner_surum, uygulandi):
 def test_KRITIK_yakici_HATASI_saglikta(zincir):
     from pathlib import Path
 
-    from stlink_sahte import listeli
+    from pemf_testkit.stlink_sahte import listeli
 
     z = zincir
 

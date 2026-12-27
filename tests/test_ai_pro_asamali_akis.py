@@ -26,11 +26,12 @@ SOZLESME:
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
 _PANEL = _KOK / "frontend" / "ui" / "src" / "components" / "domain" / "AiProPanel.tsx"
 
@@ -213,8 +214,8 @@ def test_KRITIK_asama_kullaniciya_GOSTERILIR(panel):
     ⚠️ D5.27 (B-10.225): I18N göçünden sonra "Hayvan aranıyor" / "aranıyor…" / "konumlandı" panelde YALNIZ YORUMLARDA kalmıştı
     (metin katalogda) — ham kaynak araması yorumla yeşildi, aşama çağrısı silinse de kör. Artık: yorumsuz (`c_soy`) kodda aşama
     ANAHTARI çağrılıyor + TR değeri ipucunu taşıyor + EN değeri dolu."""
-    import i18n_yardimci as iy
-    from c_soyucu import c_soy
+    from pemf_testkit import i18n_yardimci as iy
+    from pemf_testkit.c_soyucu import c_soy
 
     kod = c_soy(panel)
     assert "asamaMetni" in kod, "hazirlik asama metni yok"
@@ -316,7 +317,7 @@ def test_KRITIK_guven_operatore_GOSTERILIR(panel):
     artirirdi); yapilan sey karari BILGILENDIRMEK."""
     # Guven METNE girmeli (sadece hesaplanip kullanilmamasi yetmez). I18N: metin katalogda — anahtarin TR degeri guveni
     # `güven %{{guvenYuzde}}` ile soyler, EN degeri de yer tutucuyu tasir ve panel sayiyi anahtara GECIRIR.
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     anahtar = "ai.pro.asama.konumlandi"
     assert "güven %{{guvenYuzde}}" in iy.katalog("arayuz", "tr").get(anahtar, ""), (
@@ -364,7 +365,7 @@ def test_KRITIK_hazirlik_SONSUZA_kadar_surmez(panel):
     # Yonlendirme EYLEM soylemeli ("tekrar deneyin" degil).
     # I18N: yonlendirme metni katalogda — panel `ai.pro.gecikmeIpucu` anahtarini KULLANIR ve TR degeri somut eylem soyler (baska bir
     # anahtarin ayni sozcugu tasimasi sayilmaz); EN degeri bos degil.
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     anahtar = "ai.pro.gecikmeIpucu"
     assert anahtar in iy.kullanilan_anahtarlar(panel), "panel gecikme yonlendirmesini katalogdan okumuyor"
@@ -405,7 +406,7 @@ def test_KRITIK_dogrulama_asamasi_KONUMLANDI_IDDIA_ETMEZ(panel):
     blok = m.group(1)
 
     # I18N: asama metinleri katalogda — blokta TAM 4 asama anahtari cagrisi (`sinirda` yalniz bir ek, asama degil); degerler katalogdan.
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     anahtarlar = [k for k in re.findall(r't\("(ai\.pro\.asama\.[A-Za-z]+)"', blok) if k != "ai.pro.asama.sinirda"]
     assert len(anahtarlar) == 4, f"4 asama metni bekleniyordu, {len(anahtarlar)} bulundu: {anahtarlar}"

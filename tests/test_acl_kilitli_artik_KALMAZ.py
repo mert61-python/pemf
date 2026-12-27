@@ -19,8 +19,9 @@ import threading
 from pathlib import Path
 
 import pytest
-from acl_artik_temizligi import acl_kilitli_artiklari_temizle
-from betik_alt_sureci import KOK, kostur, yalitik_ortam
+
+from pemf_testkit.acl_artik_temizligi import acl_kilitli_artiklari_temizle
+from pemf_testkit.betik_alt_sureci import KOK, kostur, yalitik_ortam
 
 EMANET_TESTLERI = [
     "tests/test_at_rest_encryption_rollout.py::test_escrow_ISTENIRSE_hala_saklanir",

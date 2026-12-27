@@ -20,7 +20,9 @@ import os
 import numpy as np
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 IZGARA = {"kok": (-163.7, -275.15, -216.0), "boyut": (42, 56, 42)}
 P_B = np.array([[0.0, -150.0, 0.0], [100.0, -50.0, 80.0], [-200.0, 100.0, -150.0], [250.0, 150.0, 190.0]])
@@ -196,9 +198,7 @@ def test_KRITIK_FT1_butunluk_reddi_YUTULMAZ(katman, monkeypatch):
 
 
 def test_KRITIK_FT1_uretici_ADI_yukleyici_ADIYLA_AYNI():
-    import sys
 
-    sys.path.insert(0, KOK)
     from ai_hub.odak import alan
     from tools.dev import odak_frekans_tablosu as ft
 

@@ -15,12 +15,12 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "aiLog.D271.json"
 SAHIP = "sahip@ev.com"
 DR_B = "dr.b@klinik.com"

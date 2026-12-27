@@ -15,9 +15,11 @@ import os
 
 import numpy as np
 import pytest
-from test_ODK_odak_alan_ve_oneri import _DogruModel, _plaka
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import pemf_testkit
+from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _DogruModel, _plaka
+
+KOK = str(pemf_testkit.kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 #: Tezgâhtaki gibi beş boş kuyu (dağınık)
 BOS = ("A6", "B5", "C1", "D3", "D6")

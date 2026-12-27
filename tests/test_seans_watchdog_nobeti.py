@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""D1.41 · B-10.243 · B-10.257 — `conftest._seans_ve_watchdog_nobeti`nin denetim işlevi KÖR DEĞİL (Ö.6).
+"""D1.41 · B-10.243 · B-10.257 — `plugin._seans_ve_watchdog_nobeti`nin denetim işlevi KÖR DEĞİL (Ö.6).
 
 Nöbet teardown'da çalıştığı için kendi kırmızısı bir testin içinden iddia edilemez; bu dosya nöbetin SAF
 denetim işlevini (`seans_watchdog_nobet_sorunlari`) sahte bir api nesnesiyle sınar: sızan seans raporlanır
@@ -13,17 +13,18 @@ import threading
 import time
 import types
 
-import conftest
 import pytest
-from conftest import seans_watchdog_nobet_sorunlari
+
+from pemf_testkit import plugin, suit_agaci
+from pemf_testkit.plugin import seans_watchdog_nobet_sorunlari
 
 
 @pytest.fixture
 def bayrak_sifir():
-    eski = conftest._WATCHDOG_OLUMU_BILDIRILDI["evet"]
-    conftest._WATCHDOG_OLUMU_BILDIRILDI["evet"] = False
+    eski = plugin._WATCHDOG_OLUMU_BILDIRILDI["evet"]
+    plugin._WATCHDOG_OLUMU_BILDIRILDI["evet"] = False
     yield
-    conftest._WATCHDOG_OLUMU_BILDIRILDI["evet"] = eski
+    plugin._WATCHDOG_OLUMU_BILDIRILDI["evet"] = eski
 
 
 def _api(aktif: bool, bg: bool):
@@ -65,7 +66,7 @@ def test_ARAC_uyku_nobetcisi_FIRLATAN_sleep_yamasinda_OLUR():
     def _firlat(_s):
         raise _Dur()
 
-    t = threading.Thread(target=conftest.uyku_nobetcisi_dongusu, kwargs={"uyku": _firlat}, daemon=True)
+    t = threading.Thread(target=plugin.uyku_nobetcisi_dongusu, kwargs={"uyku": _firlat}, daemon=True)
     t.start()
     t.join(2)
     assert not t.is_alive(), "fırlatan sleep yaması nöbetçiyi öldürmedi — nöbet bu sınıfı göremez"
@@ -79,14 +80,14 @@ _TUR_ASGARI_SN = 0.002
 def test_ARAC_uyku_nobetcisi_FIRLATMAYAN_sahte_sleepte_YASAR_ve_doner():
     """2-A inceleme O-A2-K.2: eski ölçüt sabit "0,5 sn'de ≤ 50 tur"du — tur sayısı Windows zamanlayıcı çözünürlüğüne
     bağlı (süreç 1 ms isteyince 92–93 tur, yük altında 51–53; ölçüldü) → sahte kırmızı. Ölçüt artık ölçülen süreye göre
-    tur başına ortalama süre (çözünürlükten bağımsız). MUTASYON: `conftest.uyku_nobetcisi_dongusu`daki kısa-dönüş
+    tur başına ortalama süre (çözünürlükten bağımsız). MUTASYON: `plugin.uyku_nobetcisi_dongusu`daki kısa-dönüş
     beklemesini kaldırmak ya da eşiğini tutmaz yapmak → KIRMIZI (döngü döner)."""
     sayac = {"n": 0}
 
     def _aninda(_s):
         sayac["n"] += 1
 
-    t = threading.Thread(target=conftest.uyku_nobetcisi_dongusu, kwargs={"uyku": _aninda}, daemon=True)
+    t = threading.Thread(target=plugin.uyku_nobetcisi_dongusu, kwargs={"uyku": _aninda}, daemon=True)
     t0 = time.monotonic()
     t.start()
     t.join(0.5)
@@ -100,7 +101,7 @@ def test_ARAC_uyku_nobetcisi_FIRLATMAYAN_sahte_sleepte_YASAR_ve_doner():
 
 def test_KRITIK_suit_nobetcisi_CANLI():
     """Süitin kendi nöbetçisi bu noktaya kadar hiçbir süreç geneli yama tarafından öldürülmedi."""
-    assert conftest._UYKU_NOBETCISI.is_alive(), "nobetci-uyku ÖLÜ — önceki bir test süreç geneli sleep yaması yaptı"
+    assert plugin._UYKU_NOBETCISI.is_alive(), "nobetci-uyku ÖLÜ — önceki bir test süreç geneli sleep yaması yaptı"
 
 
 def surec_geneli_firlatan_sleep_yamalari(kaynak: str) -> list[str]:
@@ -148,12 +149,9 @@ def surec_geneli_firlatan_sleep_yamalari(kaynak: str) -> list[str]:
 
 
 def test_KRITIK_testlerde_SUREC_GENELI_firlatan_sleep_yamasi_YOK():
-    from pathlib import Path
-
-    testler = Path(__file__).resolve().parent
     bulunan = {
         p.name: ihlal
-        for p in sorted(testler.glob("*.py"))
+        for p in suit_agaci()
         if (ihlal := surec_geneli_firlatan_sleep_yamalari(p.read_text(encoding="utf-8", errors="replace")))
     }
     assert bulunan == {}, (

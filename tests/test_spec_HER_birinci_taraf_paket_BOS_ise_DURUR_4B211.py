@@ -9,14 +9,14 @@ ikisinde fail-closed kaybı görünmüyor. Kapı her birinci-taraf paket için a
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
 
-import test_spec_BIRINCI_TARAF_paketleri_TOPLANIR_D417_D418 as d417  # noqa: E402
+KOK = kok()
+
+from pemf_testkit.ortak import spec_BIRINCI_TARAF_paketleri_TOPLANIR_D417_D418 as d417  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 

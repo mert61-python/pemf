@@ -21,6 +21,8 @@ Kapatılan sessiz hata sınıfları:
 
 import pytest
 
+import pemf_testkit
+
 
 # ── Sahte boru hattı iskeleti ──────────────────────────────────────────────────────────────
 class _SahteBolge:
@@ -344,9 +346,8 @@ def test_YAPISAL_petri_dedektoru_SystemExit_FIRLATMAZ():
     """SystemExit BaseException'dır ve `except Exception`dan KAÇAR: AI Pro thread'inde kamerayı
     bırakan try/finally atlanır, `_ai_hazirlik_active` True kalır ve sonraki seans kamerayı
     açamaz. MUTASYON: RuntimeError'ı SystemExit'e döndürün → KIRMIZI."""
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     # AI-2 (C6): v1 `petri_cv` emekli → hocanın v2'si (`petri_cv_v2`); kural iki araştırma paketinin TÜM modüllerine genişletildi
     # (hocanın v2 / v3'ü yeni modüller getirdi: plate_grid, tumor_detect, ring_calib, layout).
     src = (kok / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "petri_detector.py").read_text(encoding="utf-8")

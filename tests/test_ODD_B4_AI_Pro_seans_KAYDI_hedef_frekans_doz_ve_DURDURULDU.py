@@ -12,8 +12,12 @@ SÖZLEŞME: satır MÜHÜRDEN hedefi (etiket / hedef adı), sürüş frekansın�
 from __future__ import annotations
 
 import pytest
-from kd_kalibrasyon_yardimci import odak_tahminci  # noqa: F401  ODK5: kedi önerisi de ODAK'tan
-from test_ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07 import _taze_lokalizasyon, o  # noqa: F401  aynı düzenek
+
+from pemf_testkit.kd_kalibrasyon_yardimci import odak_tahminci  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan
+from pemf_testkit.ortak.ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07 import (  # noqa: F401  aynı düzenek
+    _taze_lokalizasyon,
+    o,
+)
 
 
 def _baslat(o, **oneri_ek):

@@ -25,17 +25,30 @@ import time
 
 import numpy as np
 import pytest
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
-from test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3 import FANTOM, _b64, gomulu, onbellek, servis  # noqa: F401
-from test_ai_pro_arastirma_PEMF_KAPISI_fail_closed_AI2_C4 import _IDS, DURUMLAR, _Hat, _Sonuc, sag  # noqa: F401
-from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (  # noqa: F401
+from pemf_testkit.ortak.ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3 import (  # noqa: F401
+    FANTOM,
+    _b64,
+    gomulu,
+    onbellek,
+    servis,
+)
+from pemf_testkit.ortak.ai_pro_arastirma_PEMF_KAPISI_fail_closed_AI2_C4 import (  # noqa: F401
+    _IDS,
+    DURUMLAR,
+    _Hat,
+    _Sonuc,
+    sag,
+)
+from pemf_testkit.ortak.em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (
     _KayitciDoz,
     _renkli_kare,
     petri_hatti,
 )
-from test_T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri  # noqa: F401
+from pemf_testkit.ortak.T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri  # noqa: F401
 
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # 1. PEMF KAPISI (tek kaynak)

@@ -16,7 +16,8 @@ import urllib.error
 
 import pytest
 from servers import tunnel_manager as tm
-from test_KP_tunnel_manager_tunel_yasam_dongusu import (  # noqa: F401 — `_durum` autouse, `ortam` fikstürü
+
+from pemf_testkit.ortak.KP_tunnel_manager_tunel_yasam_dongusu import (
     _durum,
     _okuyucuyu_bekle,
     _SahteOlay,

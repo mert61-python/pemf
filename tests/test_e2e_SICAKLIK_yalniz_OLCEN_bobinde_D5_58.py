@@ -35,11 +35,12 @@ süzgeci eklemek → KIRMIZI.
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ARACLAR = ["tools/dev/e2e_full.py", "tools/dev/e2e_smoke.py"]
 _ESP_KUME_CAGRILARI = frozenset({"esp_slotlari", "_esp_bobinleri"})
 _GORUNTU_CAGRILARI = frozenset({"print", "_konsola_guvenli"})

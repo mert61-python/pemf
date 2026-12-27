@@ -19,15 +19,13 @@ from __future__ import annotations
 
 import queue
 import struct
-import sys
 import zlib
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from controllers.hardware_controller import STM_BOBIN_SAYISI, HardwareController  # noqa: E402
 from utils.stm32_protocol_limits import FREQ_MAX_HZ, FREQ_MIN_HZ, PHASE_MAX_DEG, PHASE_MIN_DEG  # noqa: E402

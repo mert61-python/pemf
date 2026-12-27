@@ -29,11 +29,12 @@ import importlib
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 from servers.ai_router import _AI_MODUL_ENVANTERI, _model_hazir_mi, _xai_zinciri_durumu
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 
 
 def _model_agaci_kurulu() -> bool:
@@ -255,7 +256,6 @@ def test_envanter_yollari_model_paketi_listeleriyle_TUTARLI():
     # D5-L TUR 2 (lc6): İZLENEN derleme aracı — dosya yoksa atla (ZORUNLU kipte DÜŞ); VARKEN içe aktarılamıyorsa ürün hatasıdır,
     # ATLANMAZ. Eskiden `except Exception: pytest.skip` kırık aracı ZORUNLU kipte de sessizce atlıyordu (kapı kör).
     capraz.atla_yoksa("tools/build/make_model_zip.py", izlenen=True)
-    sys.path.insert(0, str(_KOK / "tools" / "build"))
     try:
         mmz = importlib.import_module("make_model_zip")
     except BaseException as e:  # D5-L TUR 3 (c7): içe aktarmada `sys.exit` (SystemExit) da teşhisli düşer, çöküş değil

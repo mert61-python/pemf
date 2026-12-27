@@ -16,12 +16,12 @@ aktarılan modülün GERÇEK nesnesidir (kaynak metni değil). Beklenen depo yol
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 NET_RS = KOK / "launcher" / "core" / "src" / "net.rs"
 
 

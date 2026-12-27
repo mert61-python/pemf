@@ -23,12 +23,8 @@ kararıdır ve bu düzeltme o soruyu cevaplamadan uygulanabilir.
 """
 
 import re
-import sys
-from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 def test_KRITIK_ayni_saniyede_iki_seans_AYNI_muhru_ALMAZ():

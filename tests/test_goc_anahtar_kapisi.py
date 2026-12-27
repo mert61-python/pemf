@@ -27,13 +27,9 @@ tutmaz ve şifreli hasta DB'si ANAHTAR KONTROLÜ YAPILMADAN körlemesine kopyala
 
 import base64
 import json
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from utils import path_utils  # noqa: E402
 from utils import secrets_manager as sm  # noqa: E402
 

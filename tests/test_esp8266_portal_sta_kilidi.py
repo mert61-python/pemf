@@ -38,10 +38,11 @@ import io
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 NM_CPP = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.cpp"
 NM_H = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.h"
 

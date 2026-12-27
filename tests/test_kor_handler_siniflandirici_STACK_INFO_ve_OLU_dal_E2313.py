@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import ast
 import copy
-from pathlib import Path
 
 import pytest
-from test_loglayan_ama_KOR_handler_YOK import kor_mu
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.loglayan_ama_KOR_handler_YOK import kor_mu
+
+KOK = kok()
 
 
 def _try(govde: str) -> ast.Try:

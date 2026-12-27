@@ -13,15 +13,22 @@ from __future__ import annotations
 import base64
 import time
 
-import ai_pro_aparati as ap
 import cv2
-import i18n_yardimci as iy
-import ka_fikstur_yardimci as fy
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from servers import ai_router as air
-from test_KP_ai_router_ai_pro_donguleri import _GERCEK_LOKALIZE, _GERCEK_TAHMIN, _Kamera, _kamera_kur, _sahte_zaman
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import (
+    _GERCEK_LOKALIZE,
+    _GERCEK_TAHMIN,
+    _Kamera,
+    _kamera_kur,
+    _sahte_zaman,
+)
 
 
 def _gk():

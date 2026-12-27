@@ -22,10 +22,11 @@ import sys
 import time
 import types
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
 from servers import ai_router as air
+
+from pemf_testkit import ai_pro_aparati as ap
 
 _GERCEK_LOKALIZE = air._localize_organ
 _GERCEK_TAHMIN = air._predict_and_drive

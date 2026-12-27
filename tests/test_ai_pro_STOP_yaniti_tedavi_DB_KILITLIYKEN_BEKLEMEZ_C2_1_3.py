@@ -38,9 +38,10 @@ def _acik_kosu_kayitlari(o, sid) -> tuple[int, int]:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     operator_tokens.temizle_hepsi()
@@ -56,7 +57,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _baslat_ve_sur(o):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     _pid, r = ap.onayli_baslat(o, organ=0)
     assert r.status_code == 200, r.text[:200]
@@ -72,8 +73,9 @@ def _baslat_ve_sur(o):
 
 
 def _durdur_paylasilan_dongu(o):
-    import ai_pro_aparati as ap
     from anyio.from_thread import start_blocking_portal
+
+    from pemf_testkit import ai_pro_aparati as ap
 
     durdu: dict = {}
     with start_blocking_portal(backend="asyncio", backend_options=dict(ap.ISTEMCI_SECENEKLERI)) as portal:

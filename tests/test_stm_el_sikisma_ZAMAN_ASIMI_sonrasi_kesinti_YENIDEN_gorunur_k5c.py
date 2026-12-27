@@ -15,7 +15,12 @@ from __future__ import annotations
 import socket
 import threading
 
-from test_stm_YOKKEN_gunluk_DURUM_degisiminde_ve_OZETLE_D210 import _YOK_PORT, _dene, _metinler, ortam  # noqa: F401
+from pemf_testkit.ortak.stm_YOKKEN_gunluk_DURUM_degisiminde_ve_OZETLE_D210 import (  # noqa: F401
+    _YOK_PORT,
+    _dene,
+    _metinler,
+    ortam,
+)
 
 
 def test_KRITIK_k5c_el_sikisma_ZAMAN_ASIMI_sonrasi_ayni_acilis_hatasi_YENIDEN_bir_kez_gorunur(ortam, monkeypatch):

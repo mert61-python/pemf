@@ -24,15 +24,16 @@ from __future__ import annotations
 import threading
 import time
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 DENEME = 30
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -283,8 +284,9 @@ class _SahteKamera:
 @pytest.fixture
 def dongu(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop`: sahte kamera + hızlı lokalizasyon; model yüklemesi no-op."""
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air.cv2, "VideoCapture", _SahteKamera)
@@ -375,7 +377,7 @@ def test_KRITIK_IG536_estop_SONRASI_isActive_true_YAYINI_YOK_etiket_ACIL_DURDURM
 
 # ── süre kaynağı = seans mührü (İG-5.9) ───────────────────────────────────────────────────────────
 def test_KRITIK_IG59_surus_suresi_SEANS_MUHRUNDEN_bayat_global_KULLANILMAZ(o):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     _pid, r = ap.onayli_baslat(o, sure_dk=3)
     assert r.status_code == 200, r.text[:200]

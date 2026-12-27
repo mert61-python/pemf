@@ -23,20 +23,17 @@ import io
 import json
 
 import pytest
-from test_KT1_seans_bobin_basina_parametre_TEK_paket_Y395 import (  # noqa: F401  aynı düzenek (Kontrol seansı)
-    _BOBINLER,
-    _govde,
-    ortam,
+
+from pemf_testkit.ortak.KT1_seans_bobin_basina_parametre_TEK_paket_Y395 import _BOBINLER, _govde, ortam
+from pemf_testkit.ortak.OYZ4_7_sensor_konumu_Y308 import _seans, db, kok
+from pemf_testkit.ortak.TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import (
+    BOBIN,
+    TEK_EK,
+    Kt,  # noqa: F401  modül fikstürü
+    T,  # noqa: F401  modül fikstürü
+    _saglayici,
 )
-from test_OYZ4_7_sensor_konumu_Y308 import (  # noqa: F401  aynı düzenek (şifresiz tmp tedavi DB'si)
-    _seans,
-    db,
-    kok,
-)
-from test_TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import BOBIN, TEK_EK, _saglayici
-from test_TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import Kt as Kt  # noqa: F401  modül fikstürü
-from test_TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import T as T  # noqa: F401  modül fikstürü
-from test_TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import _istek as _hesap_istegi
+from pemf_testkit.ortak.TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import _istek as _hesap_istegi
 
 P = [10.0, -150.0, 20.0]
 

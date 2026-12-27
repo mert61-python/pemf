@@ -28,12 +28,11 @@ Kilitlenen değişmezler:
 """
 
 import re
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))  # `tests` paket değil (conftest tabanlı toplama)
-import capraz  # noqa: E402  — `frontend/ui/` bu depoda izlenmez; yoksa atla (zorunlu kipte düşür)
+from pemf_testkit import kok
+
+KOK = kok()
+from pemf_testkit import capraz  # noqa: E402  — `frontend/ui/` bu depoda izlenmez; yoksa atla (zorunlu kipte düşür)
 
 EKRAN = "frontend/ui/src/screens/AiHubScreen.tsx"
 YARDIMCI = "frontend/ui/src/services/apiClient.ts"  # aiHataMesaji + AI_ZAMAN_ASIMI_MESAJI tek kaynağı (2026-09-08)
@@ -181,7 +180,7 @@ def test_zaman_asimi_mesaji_TEKRAR_DENEMEYI_soyler():
     # ⚠️ `(.+?);` KULLANMAYIN: mesaj çok satırlı `"..." + "..."` birleştirmesidir ve non-greedy
     # eşleşme ilk satırda kesiliyordu (test yanlış-kırmızı verdi). Sabitten sonraki pencereye bak.
     # I18N: mesaj katalogda — `aiZamanAsimiMesaji()` anahtari KULLANIR; TR degeri ne oldugunu + ne yapacagini soyler, EN de ayni (ölçüt YER DEĞİŞTİRDİ).
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     kod = _kod(src)
     i = kod.find("const aiZamanAsimiMesaji")

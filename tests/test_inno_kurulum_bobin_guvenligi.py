@@ -29,11 +29,12 @@ gerekli (karşı-kanıt testi aşağıda).
 """
 
 import re
-from pathlib import Path
 
 import pytest
 
-ISS = Path(__file__).resolve().parent.parent / "tools" / "build" / "PEMF_Backend_Setup.iss"
+from pemf_testkit import kok
+
+ISS = kok() / "tools" / "build" / "PEMF_Backend_Setup.iss"
 
 
 @pytest.fixture(scope="module")
@@ -114,7 +115,7 @@ def test_kaldirma_yolu_ZATEN_dogru_referans_karsit_kanit():
     Bu test, düzeltmenin "yeni bir politika" değil **var olan değişmezin kurulum yoluna taşınması**
     olduğunu belgeler. `setup_services.ps1` gerekçesi kaybolursa burada görünür.
     """
-    ps1 = (Path(__file__).resolve().parent.parent / "backend" / "server" / "scripts" / "setup_services.ps1").read_text(
+    ps1 = (kok() / "backend" / "server" / "scripts" / "setup_services.ps1").read_text(
         encoding="utf-8", errors="replace"
     )
     assert "graceful bobin-STOP ATLANIR" in ps1, (
@@ -329,9 +330,7 @@ if __name__ == "__main__":
 
 
 def test_KRITIK_dagitim_mesaji_BU_KOSUDA_uretileni_gosterir():
-    ps1 = (Path(__file__).resolve().parent.parent / "tools" / "build" / "build_installer.ps1").read_text(
-        encoding="utf-8", errors="replace"
-    )
+    ps1 = (kok() / "tools" / "build" / "build_installer.ps1").read_text(encoding="utf-8", errors="replace")
     # Secim SURUME bagli olmali; klasordeki ilk dosyaya DEGIL.
     assert not re.search(r'Get-ChildItem\s+\$InnoOutputDir\s+-Filter\s+"\*\.exe"', ps1), (
         "kurulum dosyasi Output/ icindeki ILK .exe ile seciliyor (alfabetik) — operatore ESKI "

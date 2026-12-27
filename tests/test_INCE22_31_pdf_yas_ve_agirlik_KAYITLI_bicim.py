@@ -15,13 +15,8 @@ APARAT: TE-7'nin gerçek yolu (generate_patient_report / generate_session_report
 from __future__ import annotations
 
 import pytest
-from test_TE7_pdf_seans_raporu_hasta_bobin_surum_sure import (  # noqa: F401
-    HASTA,
-    _iki_sutunlu,
-    _rapor,
-    _seans,
-    o,
-)
+
+from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import HASTA, _iki_sutunlu, _rapor, _seans, o
 
 
 def _dilde(dil, f, *a):

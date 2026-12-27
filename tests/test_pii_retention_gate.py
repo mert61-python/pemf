@@ -17,6 +17,8 @@ from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 
 def _db(dizin):
     from database.treatment_history_db import TreatmentHistoryDB
@@ -201,9 +203,8 @@ def test_KRITIK_LANdan_kimliksiz_REDDEDILIR(api):
 
 
 def test_KRITIK_firmware_README_yanlis_termal_iddiasi_ICERMEZ():
-    from pathlib import Path
 
-    p = Path(__file__).resolve().parent.parent / "firmware" / "README.md"
+    p = kok() / "firmware" / "README.md"
     metin = p.read_text(encoding="utf-8")
     assert "termal koruma sensör/ESP tarafındadır. Sahip bunu bilerek" not in metin, (
         "yanlis termal koruma iddiasi geri geldi — 1-5 bobinlerinde sensor/ESP YOK"
@@ -216,11 +217,8 @@ def test_KRITIK_firmware_README_yanlis_termal_iddiasi_ICERMEZ():
 
 def test_STM_protokolunde_sicaklik_alani_YOK():
     """İddianın dayanağı: STM paketi duty/phase/freq/duration taşır, sıcaklık TAŞIMAZ."""
-    from pathlib import Path
 
-    hc = (
-        Path(__file__).resolve().parent.parent / "apps" / "backend" / "controllers" / "hardware_controller.py"
-    ).read_text(encoding="utf-8")
+    hc = (kok() / "apps" / "backend" / "controllers" / "hardware_controller.py").read_text(encoding="utf-8")
     assert "temperature" not in hc.lower(), "STM kontrolcusune sicaklik eklendi — README/UI sinir notlari GUNCELLENMELI"
 
 
@@ -232,11 +230,8 @@ def test_STM_protokolunde_sicaklik_alani_YOK():
 
 def _canli_bobin_kumeleri() -> tuple[set[int], set[int]]:
     import ast
-    from pathlib import Path
 
-    kaynak = (Path(__file__).resolve().parent.parent / "apps" / "backend" / "servers" / "live_state.py").read_text(
-        encoding="utf-8"
-    )
+    kaynak = (kok() / "apps" / "backend" / "servers" / "live_state.py").read_text(encoding="utf-8")
     kume = {}
     for d in ast.walk(ast.parse(kaynak)):
         if (
@@ -264,10 +259,9 @@ def _aralik(h: str) -> set[int]:
 
 def test_KRITIK_D6_53_firmware_README_termal_tablosu_GUNCEL_topolojiyle_ayni():
     import re
-    from pathlib import Path
 
     stm, esp = _canli_bobin_kumeleri()
-    metin = (Path(__file__).resolve().parent.parent / "firmware" / "README.md").read_text(encoding="utf-8")
+    metin = (kok() / "firmware" / "README.md").read_text(encoding="utf-8")
     assert "GÜNCEL TOPOLOJİ (Faz 4" in metin, (
         "firmware/README Faz 4 GÜNCEL termal / topoloji tablosu YOK (yalnız eski 1-5 STM · 6-8 ESP tablosu)"
     )

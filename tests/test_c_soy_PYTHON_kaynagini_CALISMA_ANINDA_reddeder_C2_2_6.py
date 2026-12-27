@@ -14,19 +14,14 @@ DÜZELTME (en alt kat): `c_soy` girdisi Python modülü olarak ayrışıyor VE �
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
-if not (_KOK / "apps").is_dir():
-    _KOK = Path(__file__).resolve().parents[2]
-if str(_KOK / "tests") not in sys.path:
-    sys.path.insert(0, str(_KOK / "tests"))
+from pemf_testkit import kok
 
-from c_soyucu import c_soy  # noqa: E402
-from c_soyucu import c_soy as sok  # noqa: E402
+_KOK = kok()
+
+from pemf_testkit.c_soyucu import c_soy  # noqa: E402
+from pemf_testkit.c_soyucu import c_soy as sok  # noqa: E402
 
 AI_ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
 

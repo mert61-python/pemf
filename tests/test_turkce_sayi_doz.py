@@ -20,6 +20,8 @@ from __future__ import annotations
 import pytest
 from utils.turkce_metin import sayiya_cevir
 
+from pemf_testkit import kok
+
 # ── Util birim ──────────────────────────────────────────────────────────────
 
 
@@ -69,9 +71,8 @@ def test_KRITIK_hybrid_recommender_sayiya_cevir_KULLANIYOR():
     """⚠️ ZAYIF-ÇIPA: util doğru olsa da recommender onu ÇAĞIRMIYORSA hiçbir şey değişmez.
 
     Ham `float(weight)` / `float(age)` kilo/yaş için KALMAMALI."""
-    from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[1] / "ai" / "hybrid_recommender.py").read_text(encoding="utf-8")
+    src = (kok() / "ai" / "hybrid_recommender.py").read_text(encoding="utf-8")
     assert "sayiya_cevir(patient_info.get('weight'" in src, "kilo parse'ı sayiya_cevir kullanmıyor"
     assert "sayiya_cevir(patient_info.get('age'" in src, "yaş parse'ı sayiya_cevir kullanmıyor"
     # Eski ham float(weight) / float(age) coerce kalmamalı

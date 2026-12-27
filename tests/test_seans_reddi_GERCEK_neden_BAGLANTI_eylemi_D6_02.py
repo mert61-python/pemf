@@ -117,7 +117,7 @@ def _detay(y) -> str:
     [(None, _SABLON_TR + _BAGLI_DEGIL_TR), ("en", _SABLON_EN + _BAGLI_DEGIL_EN)],
 )
 def test_KRITIK_kopuk_STM_seans_reddi_USB_baglanti_eylemini_soyler(ortam, monkeypatch, dil, beklenen):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc(stm_cevrimici=False) as hc, _stm_durumu("warning"):
         monkeypatch.setattr(ortam.api.state, "hardware", hc)
@@ -136,7 +136,7 @@ def test_KRITIK_kopuk_STM_seans_reddi_USB_baglanti_eylemini_soyler(ortam, monkey
     [(None, _SABLON_TR + _GONDERICI_TR), ("en", _SABLON_EN + _GONDERICI_EN)],
 )
 def test_gonderici_olu_seans_reddi_KENDI_sebebini_tasir(ortam, monkeypatch, dil, beklenen):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc(stm_cevrimici=True) as hc, _stm_durumu("online"):
         hc.core.hw_gonderici_canli = lambda: False
@@ -176,7 +176,7 @@ def test_sebepsiz_red_kopuk_STMde_baglanti_eylemi(ortam, monkeypatch):
 
 # ── 4. İKİ KOL AYRI: firmware KESİN uyumsuzken 409 metni (FW-PAKET) KORUNUR ─────────────────────────────────────────────
 def test_firmware_UYUMSUZ_kolu_409_FW_PAKET_metnini_KORUR(ortam, monkeypatch):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc(stm_cevrimici=True) as hc, _stm_durumu("online"):
         monkeypatch.setattr(ortam.api.state, "hardware", hc)
@@ -193,7 +193,7 @@ def test_firmware_UYUMSUZ_kolu_409_FW_PAKET_metnini_KORUR(ortam, monkeypatch):
 
 # ── 5. HardwareController sözleşmesi: dönüş bool KALIR, sebep iş parçacığı-yerel ──────────────────────────────────────
 def test_update_coil_red_sebebini_TASIR_donus_bool_kalir_is_parcacigi_yerel():
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc(stm_cevrimici=False) as hc:
         with _stm_durumu("warning"):
@@ -262,8 +262,9 @@ def test_kilit_alti_engel_de_SEBEBINI_tasir():
     """Tur 2 kolu: kilit ALTINDAKİ ikinci START engeli (E-stop mandalı / BAYAT sürüş nesli / gözlem / yakma penceresi) da red
     sebebini taşır — çıplak `False` dönerse seans ucu (STM bağlı) "kartın yazılımı uyumsuz (FW-PAKET)" der. Bayat nesil
     küresel mandalı KURMADAN aynı satırı koşturur (mandal durumu değişmez)."""
-    from kayitci_donanim import gercek_hc
     from utils import estop_mandali
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc(stm_cevrimici=True) as hc, _stm_durumu("online"):
         mandal_once = estop_mandali.mandalli_mi()

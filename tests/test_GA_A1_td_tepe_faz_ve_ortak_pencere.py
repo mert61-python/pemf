@@ -13,9 +13,10 @@ Sentetik tablo (CI'da da koşar)."""
 
 from __future__ import annotations
 
-import canli_alan_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import canli_alan_aparati as ap
 
 P = np.array(
     [

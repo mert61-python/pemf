@@ -22,15 +22,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import capraz
 import pytest
-from test_setup_services_firewall_kaniti import PWSH, _extract_function, _ps_lit, _pwsh_file
+
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.setup_services_firewall_kaniti import PWSH, _extract_function, _ps_lit, _pwsh_file
 
 pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS fonksiyonu koşturulamaz"
 )
 
-BETIK = Path(__file__).resolve().parents[1] / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
+BETIK = kok() / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
 FONK = "Ensure-PemfMosquittoServisFirewallRule"
 AD = "PEMF Mosquitto MQTT"
 HOTSPOT = "192.168.137.0/24"

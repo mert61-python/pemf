@@ -15,18 +15,19 @@ import base64
 import importlib
 import json
 import threading
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from fastapi import APIRouter, Depends, FastAPI, File, Request, UploadFile
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 TERMAL = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
 
 
 def _jwt(sub: str) -> str:
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-import baslatici_sira_duzenegi as d
+from pemf_testkit import baslatici_sira_duzenegi as d
 
 
 def _css() -> str:

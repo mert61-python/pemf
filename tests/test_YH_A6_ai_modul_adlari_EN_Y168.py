@@ -13,7 +13,9 @@ import json
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 
 #: Bütün İngilizce kataloglar (arayüz, site, sunucu, launcher, DEMA).
 EN_KATALOGLAR = [

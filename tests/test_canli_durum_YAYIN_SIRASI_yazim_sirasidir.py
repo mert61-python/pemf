@@ -21,8 +21,9 @@ from __future__ import annotations
 
 import threading
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 DENEME = 10
 _ESTOP_BEKLEME_S = 2.0  # eski üründe E-stop (yapay donanımla) bu sürede BİTER; düzeltilmiş üründe kilitte bekler
@@ -30,7 +31,7 @@ _ESTOP_BEKLEME_S = 2.0  # eski üründe E-stop (yapay donanımla) bu sürede Bİ
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     durum = {"kur": False, "estop": None}

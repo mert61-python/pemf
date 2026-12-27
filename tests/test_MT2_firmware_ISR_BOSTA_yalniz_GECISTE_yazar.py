@@ -5,14 +5,15 @@ karşılaştırması / kaydı bozulunca (`!= 2U` → `!= 3U`, `= 2U` → `= 1U /
 yeniden yazıyordu — ve `g_prev_state = 1U` ile yeniden başlatmada ilk A darbesi "zaten açık" sanılıp hiç sürülmüyordu; hiçbir
 test yakalamıyordu.
 
-Ölçüm aracı: ISR koşum takımı (`tests/firmware_host_aparat.py`, GERÇEK main.c; her BSRR yazımı tick'iyle kaydedilir) — `isr` kipi,
+Ölçüm aracı: ISR koşum takımı (`tools/testkit/src/pemf_testkit/firmware_host_aparat.py`, GERÇEK main.c; her BSRR yazımı tick'iyle kaydedilir) — `isr` kipi,
 iki evre: bobinler 100 Hz %40 sürülür → t2'de duty 0 (STOP) → boşta bekler. Platformdan bağımsız (MSVC ya da gcc).
 """
 
 from __future__ import annotations
 
-import firmware_host_aparat as fw
 import pytest
+
+from pemf_testkit import firmware_host_aparat as fw
 
 N_TICK = 3000
 T2 = 1200  # STOP (duty 0) tick'i — 100 Hz'de 500 tick'lik periyot: iki tam periyot sürüldükten sonra

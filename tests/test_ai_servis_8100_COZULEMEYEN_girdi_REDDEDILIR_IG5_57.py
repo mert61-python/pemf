@@ -20,13 +20,13 @@ from __future__ import annotations
 import io
 import logging
 import re
-from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 @pytest.fixture(scope="module")

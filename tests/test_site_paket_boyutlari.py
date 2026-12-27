@@ -33,12 +33,12 @@ site sabitlerini ona karşı kilitler; paketler yeniden üretilip boyut kayarsa 
 import json
 import math
 import re
-from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _MANIFEST = _KOK / "assets" / "release" / "manifest.json"
 _SITE_CONFIG = _KOK / "frontend/web" / "src" / "config.ts"
 _SITE_README = _KOK / "frontend/web" / "README.md"

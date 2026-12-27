@@ -15,13 +15,13 @@ from __future__ import annotations
 import importlib
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tools" / "release"))
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 sn = importlib.import_module("surum_notlari")
 
 #: Yayınlanmış 2.4.2'nin commit'i (`release(2.4.2): R4b paketleri — manifest + … güncelleme kartı notu YEREL`) — `yayin/2.4.3`'ün atası; CI
@@ -171,8 +171,8 @@ def test_K7_kart_notu_olmayan_surum_ve_bilinmeyen_surum(tmp_path):
 # Onay kartı açılınca BİR KEZ görünür alana kaydırılıyordu; depolama satırı (boyut hesabı saniyeler sürer) ya da yedek kartı sonra kartın
 # ÜSTÜNE eklenince kart ~23 px aşağı itiliyor, "Güncelle"nin altı alt çubuğun arkasında kalıyordu — NOT UZUNLUĞUNDAN BAĞIMSIZ (notsuz kartta
 # da düğme alt kenarı 567 px > 557). Düzeltmeyle 544–545 px. Sıra testi: GERÇEK depolamaCiz / yedekSorusuCiz / eylemKartiGorunsun.
-import baslatici_sira_duzenegi as d  # noqa: E402
-import capraz  # noqa: E402
+from pemf_testkit import baslatici_sira_duzenegi as d  # noqa: E402
+from pemf_testkit import capraz  # noqa: E402
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 

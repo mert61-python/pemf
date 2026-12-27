@@ -13,14 +13,13 @@ Kapı (yalnız dosya): her pip ekosisteminde üç paket `update-types`SIZ (= her
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import capraz
 import pytest
+
+from pemf_testkit import capraz, kok
 
 yaml = capraz.paket_yoksa_atla("yaml", sebep="pyyaml yok")
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 GUNCELLEMELER = yaml.safe_load((KOK / ".github" / "dependabot.yml").read_text(encoding="utf-8"))["updates"]
 Y3 = ("torch", "torchvision", "onnx")
 

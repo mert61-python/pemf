@@ -21,7 +21,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from acl_sddl import sid_metni
+
+from pemf_testkit.acl_sddl import sid_metni
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="NTFS ACL (icacls) yalnız Windows")
 

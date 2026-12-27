@@ -19,11 +19,11 @@ Karşıt-kanıt: restore YALNIZ başarısızlık dalında — normal yolda tek t
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-from c_soyucu import c_soy as _c_soy  # 17. parti: string-bilinçli soyucu
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy as _c_soy  # 17. parti: string-bilinçli soyucu
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 
 

@@ -9,11 +9,6 @@ GERÇEK: TreatmentHistoryDB (geçici kök) + üretimdeki `system_router.get_kpi_
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from database import treatment_history_db as thdb  # noqa: E402
 
 

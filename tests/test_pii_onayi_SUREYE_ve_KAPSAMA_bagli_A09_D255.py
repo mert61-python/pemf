@@ -18,6 +18,8 @@ from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 ESKI_AD = "Pamuk Dörtyüz"  # 400 günlük seans: 365 günlük süreye GİRER, 1825'e girmez
 TAZE_AD = "Boncuk Taze"  # 10 günlük seans: hiçbir sürede maskelenmez
 
@@ -189,7 +191,6 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_bayat_onay_yanitiyla_AYNI(o):
     """Arayüz yarısı (`screens/__tests__/veriSaklamaPiiOnay.D255.web.test.tsx`) bu GERÇEK yanıtı okur: 1825 onaylıydı, süre 365'e
     düştü → onaysız, 1 bekleyen, eski onay 1825 günlüktü. Bayatlarsa KIRMIZI; yenilemek: `D255_FIKSTUR_YAZ=1` (S-A2.5)."""
     import os
-    from pathlib import Path
 
     assert o.c.post("/api/settings/retention", json={"days": 1825}).status_code == 200
     assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
@@ -198,7 +199,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_bayat_onay_yanitiyla_AYNI(o):
     govde = r.json()
     govde.pop("anonymization", None)  # D2.54 bloğu kendi fikstüründe; bu fikstür PII onayını taşır
     beklenen = {"durum": r.status_code, "govde": govde}
-    f = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+    f = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
     f = f / "retentionPiiOnay.D255.json"
     if os.environ.get("D255_FIKSTUR_YAZ") == "1":
         f.write_text(json.dumps(beklenen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

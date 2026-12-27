@@ -24,14 +24,11 @@ SÖZLEŞME:
 from __future__ import annotations
 
 import importlib
-import sys
-from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
-from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imzalı test belirteci (JWKS doğrulaması)
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imzalı test belirteci (JWKS doğrulaması)
 
 
 @pytest.fixture()
@@ -40,7 +37,7 @@ def jeton(tmp_path, monkeypatch):
     import servers.jeton as j
 
     importlib.reload(j)
-    from jwt_test_anahtari import TEST_JWKS
+    from pemf_testkit.jwt_test_anahtari import TEST_JWKS
 
     j._jwks_getir = lambda: (
         TEST_JWKS

@@ -22,6 +22,8 @@ import os
 
 import pytest
 
+from pemf_testkit import kok
+
 _ORTAM_ANAHTARLARI = ("PEMF_JETON_ENFORCED", "PEMF_DATA_DIR", "PEMF_JETON_BORC_TAVANI")
 
 
@@ -196,12 +198,9 @@ def test_KARSIT_PAYG_tavanin_ALTINDA_agir_analiz_ESKISI_GIBI_izinli(tmp_path):
 def test_KARSIT_KANIT_web_ile_ayni_PAYG_parametreleri(tmp_path):
     """Site 'jeton başına ₺X' derken cihaz başka bir modelle çalışamaz."""
     import re
-    from pathlib import Path
 
     j = _yeni(tmp_path)
-    web = (Path(__file__).resolve().parent.parent / "frontend/web" / "src" / "config.ts").read_text(
-        encoding="utf-8", errors="replace"
-    )
+    web = (kok() / "frontend/web" / "src" / "config.ts").read_text(encoding="utf-8", errors="replace")
     m = re.search(r"kullandikcaOde:\s*\{([^}]*)\}", web)
     assert m, "web tarafında JETON.kullandikcaOde tanımlı değil"
     alanlar = dict(re.findall(r"(\w+):\s*([\d.]+)", m.group(1)))

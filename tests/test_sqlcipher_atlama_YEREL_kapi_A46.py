@@ -5,7 +5,7 @@
 makinede kuruluyken sorun görünmüyordu, ama sqlcipher3'süz bir ortamda (CI-Windows eşdeğeri, 2-A incelemesi) 66 şifreleme /
 göç / karantina / kurtarma kapısı ATLANDI, 13'ü hiç TOPLANMADI ve koşu yalnız ilgisiz README kırmızılarıyla bitti.
 
-KAPI: `tests/sqlcipher_atlama_kapisi.py` (conftest `pytest_configure` → `kur`). Nedeninde harf duyarsız "sqlcipher" geçen
+KAPI: `tools/testkit/src/pemf_testkit/sqlcipher_atlama_kapisi.py` (conftest `pytest_configure` → `kur`). Nedeninde harf duyarsız "sqlcipher" geçen
 test (kurulum ya da gövde) ve modül toplama atlaması koşuyu çıkış 1 ile bitirir ve adlarıyla listelenir; ilgisiz atlama
 dokunulmaz; bilinçli benzetimde `PEMF_SQLCIPHER_ATLAMA_SERBEST=1` (liste yine basılır). Sentetik test dosyaları ALT SÜREÇTE
 gerçek pytest ile (`-p sqlcipher_atlama_kapisi`) koşturulur; süitin conftest'inin kapıyı kaydettiği ayrıca ölçülür.
@@ -15,17 +15,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit import TESTKIT_YOLU
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
-TESTLER = Path(__file__).resolve().parent
 SERBEST = "PEMF_SQLCIPHER_ATLAMA_SERBEST"
 
 _SURUCU = (
     "import sys\n"
-    "sys.path.insert(0, {testler!r})\n"
+    "sys.path.insert(0, {testkit!r})\n"
     "import pytest\n"
     "sys.exit(int(pytest.main([{dizin!r}, '-q', '-rs', '-p', 'no:cacheprovider', '-p', 'no:randomly',"
-    " '-p', 'sqlcipher_atlama_kapisi'])))\n"
+    " '-p', 'pemf_testkit.sqlcipher_atlama_kapisi'])))\n"
 )
 
 _GECEN = "def test_gecer():\n    assert True\n"
@@ -37,7 +37,7 @@ def _kos(tmp_path: Path, dosyalar: dict, serbest: bool = False):
     for ad, govde in dosyalar.items():
         (dizin / ad).write_text(govde, encoding="utf-8")
     surucu = tmp_path / "surucu.py"
-    surucu.write_text(_SURUCU.format(testler=str(TESTLER), dizin=str(dizin)), encoding="utf-8")
+    surucu.write_text(_SURUCU.format(testkit=str(TESTKIT_YOLU), dizin=str(dizin)), encoding="utf-8")
     env = yalitik_ortam(tmp_path / "ev")
     env.pop(SERBEST, None)
     if serbest:

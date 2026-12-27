@@ -26,13 +26,14 @@ import logging
 import re
 import threading
 import time
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from topoloji import TUM_STM
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import TUM_STM
+
+_KOK = kok()
 _MAIN_C = _KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 _FIKSTUR = _KOK / "frontend" / "ui" / "src" / "context" / "__tests__" / "__fixtures__" / "stmKopusuManuelBobin.ws.json"
 _B = min(TUM_STM)
@@ -83,9 +84,10 @@ def _cekirdek(bus):
 @pytest.fixture
 def ortam(monkeypatch):
     import event_bus as eb
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     yayinlar: list = []
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m: yayinlar.append(copy.deepcopy(m)))
@@ -129,7 +131,7 @@ def ortam(monkeypatch):
 
 
 def _surus_paketi_var(paketler) -> bool:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return any(any(d > 0 for d in paket_coz(p)[0]) for p in paketler)
 

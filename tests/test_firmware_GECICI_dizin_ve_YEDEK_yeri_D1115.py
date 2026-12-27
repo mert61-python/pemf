@@ -29,7 +29,8 @@ import urllib.error
 from pathlib import Path
 
 import pytest
-from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
+
+from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
 GECERLI = "https://github.com/mert61-python/pemf-update/releases/download/fw-2.4.0/pemf_fw.bin"
 GOVDE = b"PEMF-FW-2.4.0" * 80

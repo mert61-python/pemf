@@ -34,9 +34,10 @@ SINIR_SN = 3.0  # önce: 24–85 sn; düzeltmeyle ~1,3 sn (kilitte tek katı oku
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as apa
-    from kayitci_donanim import gercek_hc
     from servers import operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as apa
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = apa.kur(monkeypatch, tmp_path)
     o.tmp = tmp_path

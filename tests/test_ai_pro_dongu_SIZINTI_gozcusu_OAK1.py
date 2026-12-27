@@ -19,15 +19,17 @@ import threading
 import types
 from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import PLUGIN_YOLU, kok
+
+_KOK = kok()
 AD = "ai-pro-dongu"
 
 
 def _kayitli_conftest():
     """pytest'in YÜKLEDİĞİ conftest (`import conftest` başka kipte ikinci kopya yaratabilir → kör kayıt)."""
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (_KOK / "tests" / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı"
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı"
     )
     return c
 
@@ -58,7 +60,7 @@ def test_KRITIK_gozcu_YASAYAN_donguyu_bulur_DURDURUR_ve_BEKLER():
 
 def test_KRITIK_aparat_geri_DONGUNUN_kapanisini_BEKLER(monkeypatch, tmp_path):
     """`ns.geri()` döndüğünde döngü BİTMİŞ ve kapanış yan etkisi YAZILMIŞ olmalı (bayrak beklemek yetmez)."""
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     bitti = threading.Event()

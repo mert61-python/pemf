@@ -11,17 +11,15 @@ gerçek fikstürlere dokunurdu). Bağlantı: `conftest.pytest_configure` `kur(co
 from __future__ import annotations
 
 import ast
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 _TESTS = Path(__file__).resolve().parent
-if str(_TESTS) not in sys.path:
-    sys.path.insert(0, str(_TESTS))
 
-import fikstur_yenileme_kapisi as fk  # noqa: E402
+from pemf_testkit import PLUGIN_YOLU
+from pemf_testkit import fikstur_yenileme_kapisi as fk
 
 ESKI = b'{"durum": 503}\n'
 YENI = b'{"durum": 200, "govde": {"status": "success"}}\n'
@@ -103,7 +101,7 @@ def test_KARSIT_yenileme_ISTENMEZSE_kapi_KURULMAZ_istenirse_BIR_KEZ(monkeypatch)
 
 
 def test_YAPI_conftest_pytest_configure_kapiyi_KURAR():
-    agac = ast.parse((_TESTS / "conftest.py").read_text(encoding="utf-8"))
+    agac = ast.parse(PLUGIN_YOLU.read_text(encoding="utf-8"))
     fn = next(n for n in agac.body if isinstance(n, ast.FunctionDef) and n.name == "pytest_configure")
     cagrilar = [
         n

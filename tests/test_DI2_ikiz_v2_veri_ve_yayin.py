@@ -23,7 +23,9 @@ import types
 
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 KAL = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 

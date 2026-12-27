@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 UI = KOK / "frontend" / "ui" / "src"
 SILINEN = ("sistemHazir",)
 COGUL = re.compile(r"_(zero|one|two|few|many|other)$")

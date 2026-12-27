@@ -12,15 +12,12 @@ from __future__ import annotations
 
 import json
 import shutil
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 from tools.i18n import cikar, kapsam, ortak  # noqa: E402
 

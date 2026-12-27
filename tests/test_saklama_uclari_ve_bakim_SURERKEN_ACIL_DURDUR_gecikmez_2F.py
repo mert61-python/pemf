@@ -18,15 +18,17 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     from database import patient_database as pmod
-    from kayitci_donanim import gercek_hc
     from servers import system_router as sr
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:

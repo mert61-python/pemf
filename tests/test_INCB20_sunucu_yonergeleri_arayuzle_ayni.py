@@ -12,9 +12,10 @@ KAPI: sunucu iletisindeki düğme adı arayüz kataloğundaki düğme metniyle a
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 
 
 def _yukle(*yol: str) -> dict:

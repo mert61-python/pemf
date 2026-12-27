@@ -28,10 +28,11 @@ import ast
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _SERVIS = _KOK / "ai_service" / "app.py"
 _ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
 

@@ -12,7 +12,7 @@ Eski kapılar ham metinde alt-dize arıyordu; şu mutantlar 48 testte YEŞİL ka
        görür (`test_stm_bobin_sayisi_tek_kaynak.py`), burada coil_gpio'nun ölçüldüğü ayrıca pinlenir.
 (d) printf-float nm kapısı (`tools/build/firmware_derle.py`) ZATEN KAPALI (5d299048 / D1.29: `not in` → `in`, nm dalı `if False and`, nm yoksa
     geçer — üçü de mevcut kapılarda KIRMIZI); kaynakta `g_printf_float_zorla` KALIR, derleme betiğine `-u _printf_float` EKLENMEZ.
-Yorum soyucu: `tests/c_soyucu.py::c_soy` (dizge-farkında).
+Yorum soyucu: `tools/testkit/src/pemf_testkit/c_soyucu.py::c_soy` (dizge-farkında).
 """
 
 from __future__ import annotations
@@ -20,11 +20,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import capraz
 import pytest
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.c_soyucu import c_soy
+
+KOK = kok()
 SENSOR_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c"
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 S3_CPP = KOK / "firmware" / "esps3_pemf_coil" / "SensorManager.cpp"
@@ -119,7 +120,7 @@ def test_KRITIK_b_PB1_sync_darbesi_DDS_SYNC_PULSE_TICKS_ile_kurulur():
 
 
 def test_KRITIK_c_coil_gpio_pin_haritasi_NUM_COILS_eleman_ve_DIZI_kapisinda():
-    import test_stm_bobin_sayisi_tek_kaynak as bobin
+    from pemf_testkit.ortak import stm_bobin_sayisi_tek_kaynak as bobin
 
     kod = bobin.yorumsuz(MAIN_C.read_text(encoding="utf-8", errors="replace"))
     adlar = [m.group(2) for m in bobin.DIZI_TANIMI.finditer(kod)]

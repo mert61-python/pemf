@@ -22,8 +22,9 @@ from __future__ import annotations
 import threading
 import time
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 DENEME = 30
 
@@ -46,8 +47,9 @@ class _SahteKamera:
 
 @pytest.fixture
 def d(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air.cv2, "VideoCapture", _SahteKamera)
@@ -89,7 +91,7 @@ def d(monkeypatch, tmp_path):
 
 
 def _stop_paket(o, once: int) -> int:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return sum(1 for p in o.hc.core._hw_send_queue.paketler[once:] if all(x == 0 for x in paket_coz(p)[0]))
 

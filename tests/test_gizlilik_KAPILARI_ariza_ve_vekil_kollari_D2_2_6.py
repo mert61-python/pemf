@@ -15,7 +15,17 @@ import base64
 
 import pytest
 from fastapi.testclient import TestClient
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, sayimlar, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import (
+    PAROLA,
+    cihaz_kur,
+    disa_aktar,
+    doldur,
+    istekler,
+    kapat,
+    sayimlar,
+    uclari_bagla,
+)
 
 AYSE = "dr.ayse.d226@klinik.invalid"
 ARIZA_BASI = "Cihazın kimlik veritabanı okunamıyor"
@@ -55,7 +65,7 @@ def gecmis(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("kip", ["kilit", "bozuk_dosya"])
 def test_KAPI_D2_2_6_kimlik_DB_arizasinda_TUMU_csv_FAIL_CLOSED_ve_ARIZAYI_soyler(gecmis, monkeypatch, kip):
-    from test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113 import _Ariza
+    from pemf_testkit.ortak.kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113 import _Ariza
 
     assert (
         gecmis.c.post(
@@ -96,7 +106,7 @@ def dolu(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("kip", ["kilit", "bozuk_dosya"])
 def test_KAPI_D2_2_6_kimlik_DB_arizasinda_dolu_cihaza_REPLACE_ALL_FAIL_CLOSED_kayitlar_DEGISMEZ(dolu, monkeypatch, kip):
-    from test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113 import _Ariza
+    from pemf_testkit.ortak.kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113 import _Ariza
 
     r = istekler(
         dolu.app, [("POST", "/api/operators/enroll", {"email": AYSE, "display_name": "D226", "pin": "123456"}, None)]

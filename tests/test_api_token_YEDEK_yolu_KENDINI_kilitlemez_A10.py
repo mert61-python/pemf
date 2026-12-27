@@ -16,7 +16,8 @@ import subprocess
 import sys
 
 import pytest
-from acl_sddl import GENIS_GRUPLAR, dacl_sidleri
+
+from pemf_testkit.acl_sddl import GENIS_GRUPLAR, dacl_sidleri
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="NTFS ACL davranışı")
 

@@ -9,9 +9,10 @@ EN ALT sahte: ODAK modeli (fizikle tutan); alan tablosu + kalibrasyon + ODAK pla
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
-from test_ODK_ai_pro_odak_entegrasyon import M2, P2, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import M2, P2, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
 
 BAYRAKLAR = ("PEMF_ARASTIRMA_AIPRO", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
 

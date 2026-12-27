@@ -26,9 +26,10 @@ import sys
 import zipfile
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
-DEPO = Path(__file__).resolve().parents[1]
+DEPO = kok()
 RUNBOOK = DEPO / "docs" / "RUNBOOK.md"
 SPEC = DEPO / "tools" / "build" / "PEMF_Backend_onedir.spec"
 

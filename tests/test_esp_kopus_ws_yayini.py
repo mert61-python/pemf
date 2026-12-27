@@ -32,7 +32,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 
 class _SahteMesaj:

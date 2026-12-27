@@ -428,8 +428,9 @@ def test_KRITIK_OYZ_D5_modul_SECME_BASLATMA_basit_POSTla_YAPILAMAZ_durdurma_YAPI
 
 # ── B2: ACİL DURDUR yayılımı ────────────────────────────────────────────────────────────────────────
 def test_KRITIK_GA_B2_ACIL_DURDUR_STM_SONRASI_arka_planda_TAKILSA_da_DONER(monkeypatch):
-    from ai_pro_aparati import istemci, mandali_sifirla
     from servers import api_server, modul_yonetici
+
+    from pemf_testkit.ai_pro_aparati import istemci, mandali_sifirla
 
     sira: list[str] = []
     birak = threading.Event()

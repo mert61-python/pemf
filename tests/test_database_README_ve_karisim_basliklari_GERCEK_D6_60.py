@@ -27,7 +27,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 DB = KOK / "apps" / "backend" / "database"
 README = DB / "README.md"
 

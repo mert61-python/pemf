@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 CIHAZ = {"tr": r"otonom|terapi|tedavi|PEMF|seans", "en": r"autonomous|therap|treatment|PEMF|session"}
 HEKIM = {"tr": r"vakit kaybetmeden veteriner hekim", "en": r"veterinarian without delay"}
 BEKLET = {"tr": r"\d+\s*-\s*\d+\s*gün|uzun sürerse", "en": r"\d+\s*-\s*\d+\s*day|lasts longer|persist"}

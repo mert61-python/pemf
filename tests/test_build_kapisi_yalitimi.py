@@ -6,7 +6,7 @@ ARIZA (DENETIM-10 B-10.66): `tools/build/build_backend_exe.ps1` AI hazırlık ka
 kökünde göç ve ACL işlemi yapıyor, gerçek `ProgramData\\PEMF_System\\device_identity.json` bulut
 sırrını okuyup yazıyor, buluta cihaz kaydı gönderiyor, STM takılıysa seri porta bağlanıyordu.
 
-KAPI (bloğun GERÇEK metni, `Start-Process` gölgelenerek — `tests/exe_kapisi_surucusu.py`): EXE'ye
+KAPI (bloğun GERÇEK metni, `Start-Process` gölgelenerek — `tools/testkit/src/pemf_testkit/exe_kapisi_surucusu.py`): EXE'ye
 geçecek ortamda veri kökü (PEMF_DATA_DIR/APPDATA/LOCALAPPDATA/PROGRAMDATA) ve PEMF_DEVICE_IDENTITY_DIR
 build'in KENDİ scratch kökü altında; build makinesinin "gerçek" değerleri (tmp nöbetçi) DEĞİL;
 PEMF_HOTSPOT='0'; Supabase adresi loopback kara-delik; bulut MQTT provizyonu var olmayan scratch yol.
@@ -22,9 +22,10 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import urlparse
 
-import capraz
 import pytest
-from exe_kapisi_surucusu import PWSH, build_makinesi_ortami, kapi_blogunu_kostur
+
+from pemf_testkit import capraz
+from pemf_testkit.exe_kapisi_surucusu import PWSH, build_makinesi_ortami, kapi_blogunu_kostur
 
 pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — build betiği pwsh ile koşar"

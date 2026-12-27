@@ -19,10 +19,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BT = KOK / "tools" / "build"
 README = BT / "README.md"
 PS1 = BT / "build_installer.ps1"

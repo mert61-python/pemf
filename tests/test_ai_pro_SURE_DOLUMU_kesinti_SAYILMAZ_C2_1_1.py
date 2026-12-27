@@ -34,8 +34,9 @@ class _Kamera:
 
 
 def _kur(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
     from servers import ai_pro_hedef
+
+    from pemf_testkit import ai_pro_aparati as ap
 
     gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
@@ -65,8 +66,8 @@ def _dongu_bitmesini_bekle(sure: float) -> bool:
 
 
 def test_KRITIK_C2_1_1_dongunun_KENDI_SURE_DOLUMU_satiri_TAMAMLANDI_yazar(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = _kur(monkeypatch, tmp_path)
     try:
@@ -95,8 +96,8 @@ def test_KRITIK_C2_1_1_dongunun_KENDI_SURE_DOLUMU_satiri_TAMAMLANDI_yazar(monkey
 
 
 def test_KARSIT_C2_1_1_sure_DOLMADAN_kesilen_dongu_KESINTIYE_UGRADI_kalir(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = _kur(monkeypatch, tmp_path)
     try:

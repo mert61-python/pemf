@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 W = KOK / ".github" / "workflows"
 _spec = importlib.util.spec_from_file_location("ci_gece_atla_ct2c", KOK / "tools" / "ci" / "ci_gece_atla.py")
 ga = importlib.util.module_from_spec(_spec)

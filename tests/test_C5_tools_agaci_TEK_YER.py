@@ -21,8 +21,10 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-ALT = {"build", "ci", "dev", "i18n", "python", "release"}
+from pemf_testkit import kok
+
+KOK = kok()
+ALT = {"build", "ci", "dev", "i18n", "python", "release", "testkit"}
 URUN_BETIKLERI = "backend/server/scripts/"
 
 
@@ -241,7 +243,7 @@ def test_KRITIK_urun_betikleri_paket_ve_kurucu_ICIN_yerinde():
 def test_KRITIK_SAHADA_kurulum_dizini_DISINDAKI_profil_OKUNMAZ(tmp_path, betik):
     """Betik depodaki yerinde değilken (`<kurulum>\\scripts`) üç üst dizindeki `infra\\deploy` aday olamaz: `C:\\` köküne yönetici olmayan
     kullanıcı klasör açabilir, yükseltilmiş kurulum onun profilini okurdu."""
-    from test_C3_infra_kurulum_betikleri_DEPO_profilini_BULUR import _bulunan
+    from pemf_testkit.ortak.C3_infra_kurulum_betikleri_DEPO_profilini_BULUR import _bulunan
 
     app = tmp_path / "p" / "PEMF"
     dizin = app / "scripts"
@@ -305,6 +307,9 @@ def test_KRITIK_iletilerde_anilan_arac_yolu_DEPODA_VAR():
     izlenen = set(IZLENEN)
     kotu, n = [], 0
     for y in IZLENEN:
+        # testkit test kodudur (`tests/` gibi): bilerek olmayan yol içeren sahte metinler taşır
+        if y.startswith("tools/testkit/"):
+            continue
         if y.endswith(".py") and y.startswith(("tools/", "apps/backend/", "ai_hub/")):
             for yol in _dizelerdeki_yollar((KOK / y).read_text(encoding="utf-8-sig")):
                 n += 1

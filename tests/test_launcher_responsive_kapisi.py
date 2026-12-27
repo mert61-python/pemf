@@ -16,13 +16,13 @@ arama yapan kapılar bu yüzden yanlış-yeşil/yanlış-kırmızı verir — S6
 """
 
 import json
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _CONF = _KOK / "launcher" / "app" / "tauri.conf.json"
 _RS = _KOK / "launcher" / "app" / "src" / "main.rs"

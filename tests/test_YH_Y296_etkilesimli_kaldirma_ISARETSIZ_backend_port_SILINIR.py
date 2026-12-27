@@ -20,9 +20,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
-from test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR import (
+
+from pemf_testkit import capraz
+from pemf_testkit.ortak.YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR import (
     _VERI_KOKU,
     _kanca_kopyasi,
     _korunanlar_yerinde,

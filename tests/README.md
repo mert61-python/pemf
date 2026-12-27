@@ -16,13 +16,17 @@ Backend'in otomatik testleri. Dal push'larında (main / master / production-hard
 ..\python.exe -m pytest tests -q -rfEs   # guii kökünden, gömülü build Python'ıyla (çıplak `pytest` PATH'te YOK)
 # CI: parçalara bölünmüş (tools/ci/ci_parca.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...   (.github/workflows/tests.yml)
 ```
-- `conftest.py`: `guii` kökünü VE `apps/backend`'i `sys.path`'e ekler. **Asıl izolasyon MODÜL düzeyindedir** (toplama ÖNCESİ,
-  hiçbir fixture çalışmadan): oturum için `PEMF_DATA_DIR` + `APPDATA` geçici dizine ezilir (`conftest.py` "TOPLAMA-ZAMANI
-  KORUMASI"); üstüne autouse bekçiler (simülatör / E-stop mandalı / operatör / ortam sızıntısı) ve ağ kafesi. **`temp_app_data`**
+- **Ortak aygıt bu klasörde DEĞİL:** [`tools/testkit/src/pemf_testkit/`](../tools/testkit/README.md) — eklenti (`plugin.py`: yalıtım +
+  fikstürler), yardımcılar / aparatlar, testlerin paylaştığı parçalar (`ortak/`). Kökteki [`conftest.py`](../conftest.py) eklentiyi yükler.
+- **Yazma kuralları** (kapı: [`test_C7_testkit_kok_ve_yalitim.py`](test_C7_testkit_kok_ve_yalitim.py)): depo kökü `from pemf_testkit import kok`
+  → `kok()` (dosya derinliğinden DEĞİL) · test dosyası başka test dosyasını içe AKTARMAZ (ortak parça → `pemf_testkit/ortak/`) ·
+  `sys.path.insert` yok (yollar pyproject `pythonpath`; kip `--import-mode=importlib`) · iki test dosyası aynı adı taşımaz.
+- **Asıl izolasyon MODÜL düzeyindedir** (toplama ÖNCESİ, hiçbir fixture çalışmadan): oturum için `PEMF_DATA_DIR` + `APPDATA` geçici
+  dizine ezilir (`plugin.py` "TOPLAMA-ZAMANI KORUMASI"); üstüne autouse bekçiler (simülatör / E-stop mandalı / operatör / ortam sızıntısı) ve ağ kafesi. **`temp_app_data`**
   test başına ayrı geçici kök verir — autouse DEĞİL, isteyen test alır. ~~`temp_app_data` fixture'ı `%APPDATA%`'yı izole eder~~
   (tek izolasyon o değil).
 - Kayıtlı marker'lar `pyproject.toml` `[tool.pytest.ini_options]`'ta: `entegrasyon` (gerçek model ağırlıkları; yoksa
-  `tests/capraz.py` ile ATLANIR — `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` atlamayı hataya çevirir) ve `operator_sizintisi_beklenir`.
+  `tools/testkit/src/pemf_testkit/capraz.py` ile ATLANIR — `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` atlamayı hataya çevirir) ve `operator_sizintisi_beklenir`.
   ~~Özel marker yok~~; `pytest.ini` yok.
 
 ## Kapsam (sayı bu belgede TUTULMAZ — elle yazılan sayı bayatlıyordu)
@@ -39,7 +43,7 @@ Backend'in otomatik testleri. Dal push'larında (main / master / production-hard
 | API sözleşme/tasarım/güvenlik, gözlemlenebilirlik, OTA rollback | ilgili `test_*` dosyaları |
 
 ## Simülasyon modu
-- `PEMF_SIMULATE=1` (sanal STM+ESP+8-bobin sensör) [`../apps/backend/servers/api_server.py`](../apps/backend/servers/README.md) + `infra/deploy/*.env`'te kablolu — **ama pytest varsayılanı değil**: [`conftest.py`](conftest.py) süreç başında TEK normalizasyonla siler (dış kabuk/CI `PEMF_SIMULATE:""` ya da `1` verse de), test modülleri yazmaz, bir test env'de bırakırsa KIRMIZI olur (D0Ö.11 — kapı: [`test_pemf_simulate_tek_kaynak.py`](test_pemf_simulate_tek_kaynak.py)). Sim davranışı gereken test döngüyü doğrudan ve sınırlı turla koşturur.
+- `PEMF_SIMULATE=1` (sanal STM+ESP+8-bobin sensör) [`../apps/backend/servers/api_server.py`](../apps/backend/servers/README.md) + `infra/deploy/*.env`'te kablolu — **ama pytest varsayılanı değil**: [`plugin.py`](../tools/testkit/src/pemf_testkit/plugin.py) süreç başında TEK normalizasyonla siler (dış kabuk/CI `PEMF_SIMULATE:""` ya da `1` verse de), test modülleri yazmaz, bir test env'de bırakırsa KIRMIZI olur (D0Ö.11 — kapı: [`test_pemf_simulate_tek_kaynak.py`](test_pemf_simulate_tek_kaynak.py)). Sim davranışı gereken test döngüyü doğrudan ve sınırlı turla koşturur.
 - STM sanal test: `../tools/dev/stm32_simulator.py` (socket 5100).
 
 ---

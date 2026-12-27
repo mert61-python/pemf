@@ -11,34 +11,18 @@ BUGÜNKÜ YÜKLEME BİREBİR: eski kök ÖNCE, katman ataması değişmez (paket
 
 from __future__ import annotations
 
-import ast
 import json
-import sys
 import zipfile
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-for _y in (KOK, KOK / "tests"):
-    if str(_y) not in sys.path:
-        sys.path.insert(0, str(_y))
+from pemf_testkit import kok
+from pemf_testkit.ortak.C0_APP_ROOTS_ILERI_KOK_Y1 import _app_roots
+
+KOK = kok()
 
 from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
 ILERI = "PEMF_Backend/_internal/" + ps.ILERI_KORUMALI_PAKET
 ESKI = "PEMF_Backend/_internal/" + ps.KORUMALI_PAKET
-
-
-def _app_roots() -> list[str]:
-    agac = ast.parse((KOK / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8"))
-    ad_alani: dict = {}
-    for d in agac.body:
-        if (
-            isinstance(d, ast.Assign)
-            and isinstance(d.targets[0], ast.Name)
-            and d.targets[0].id in ("APP_ROOTS_FILE", "ADD_SCRIPTS", "APP_ROOTS")
-        ):
-            ad_alani[d.targets[0].id] = eval(compile(ast.Expression(d.value), "make_base_zip", "eval"), {}, ad_alani)  # noqa: S307
-    return ad_alani["APP_ROOTS"]
 
 
 def test_KRITIK_ileri_kok_APP_ROOTS_ta_ve_ESKI_kokten_SONRA():
@@ -62,7 +46,7 @@ def test_KRITIK_ileri_kok_RUST_tatbikat_sinirinda_ve_tatbikat_testi_VAR():
 
 
 def test_KRITIK_paket_sinir_dosyasi_ileri_koku_TASIR_katmanlar_DEGISMEZ(tmp_path):
-    import test_make_base_zip_single_truth as mbz
+    from pemf_testkit.ortak import make_base_zip_single_truth as mbz
 
     dist = mbz._sahte_dist(tmp_path)
     r = mbz._calistir(dist, cikti=tmp_path / "out")

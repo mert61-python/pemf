@@ -14,7 +14,8 @@ uç hastaları GÖRÜR (okuyucu kaydı görebiliyor) — sonra yokluk iddiası �
 from __future__ import annotations
 
 import pytest
-from veri_tasima_aparati import cihaz_kur, istekler, kapat
+
+from pemf_testkit.veri_tasima_aparati import cihaz_kur, istekler, kapat
 
 
 def _bozuk(hdb) -> None:

@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """TD1 · Y68 — firmware KİMLİK SORGUSU ve banner'da PROTOKOL REVİZYONU, GERÇEK firmware ile (ana makine döngü koşum takımı).
 
-GERÇEK `main.c` + GERÇEK HAL 1.8.5 MSVC'de koşar (`tests/firmware_dongu_aparat.py`; USART3 bayt süresi BRR'den). Ölçülen:
+GERÇEK `main.c` + GERÇEK HAL 1.8.5 MSVC'de koşar (`tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py`; USART3 bayt süresi BRR'den). Ölçülen:
   * banner sürümden SONRA `proto=<PEMF_PROTOKOL_REV> pkt=<BINARY_PKT_SIZE>` basar; backend ayrıştırıcısı paket boyunu
     `STM_PAKET_BOYU` ile AYNI okur (120 / 121 baytlık kartlar artık ayırt edilir — tezgâh 2026-10-14: iki imaj AYNI banner);
   * 0xA5 0x5A 'I' 'D' çerçevesine `-> STM_ID: <banner gövdesi>` döner (sürüm · kanal · kip · maske · proto · pkt);
@@ -38,7 +38,7 @@ def _senaryo(sure_us: int, paketler: list[tuple[int, str]]) -> str:
 
 @pytest.fixture(scope="module")
 def kosum(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("y68")
     exe = da.derle(dizin)
@@ -62,7 +62,7 @@ def test_KRITIK_banner_PROTOKOL_ve_PAKET_BOYU_basar_backend_ayni_okur(kosum):
     assert ready, "banner basılmadı"
     k = banner_ayristir(ready[0][1])
     assert k is not None and (k.protokol, k.paket_boyu) == (STM_PROTOKOL_REV, STM_PAKET_BOYU), ready[0][1]
-    from test_firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
+    from pemf_testkit.ortak.firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
 
     assert firmware_surumu(k.surum) == KAYNAK_SURUM, f"sürüm ilk sırada değil (O-1.3): {ready[0][1]!r}"
     assert uyum_denetle(k, STM_PAKET_BOBIN_SAYISI)[0] is True

@@ -25,7 +25,9 @@ from pathlib import Path
 
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "ci" / "ci_modelleri.py"
 _spec = importlib.util.spec_from_file_location("ci_modelleri_ys1", BETIK)
 cm = importlib.util.module_from_spec(_spec)

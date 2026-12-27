@@ -13,9 +13,10 @@ Kod değişmedi (`ast.dump` önce = sonra); bu kapı yalnız METNİ pinler: yasa
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _BACKEND = KOK / "apps" / "backend"
 
 #: Bayat (yanlış) iddialar — HİÇBİR backend .py dosyasında geçmemeli.

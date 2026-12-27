@@ -36,13 +36,14 @@ sürede CONNECTED olduğunu KANITLAR. C'nin bu algoritmayı gerçekten taşıdı
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Callable
 
 import pytest
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
+
+KOK = kok()
 _NM_CPP = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.cpp"
 _NM_H = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.h"
 

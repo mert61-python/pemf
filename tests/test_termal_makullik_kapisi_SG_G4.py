@@ -23,7 +23,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SAGLIKLI = KOK / "tests" / "xai_veri" / "termal_saglikli_03a_224.png"
 HASTA = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
 KEDI_FOTO = KOK / "ai_hub" / "cat_landmark" / "results" / "00000005_020.jpg"

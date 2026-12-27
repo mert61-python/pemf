@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
+
+from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
 SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."

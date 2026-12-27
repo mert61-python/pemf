@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import ast
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok, suit_dosyasi
+
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
 MODUL = BACKEND / "servers" / "auth_router.py"
 
@@ -116,5 +117,5 @@ def test_INCE12_kaldirilan_kisitlama_yardimcilari_ve_testsiz_baslik_GERI_GELMEDI
     # Takas ucunun KENDİ kovası (8 hata / 60 sn) yerinde: ölü yardımcı silinirken canlı kısıtlama gitmedi.
     assert "_exchange_bucket" in metin and '_bkt["fails"] >= 8' in metin
     # Altı boş kalan test başlığı da temizlendi (kod + testi BİRLİKTE).
-    hazirlik = (KOK / "tests" / "test_prod_readiness_fixes.py").read_text(encoding="utf-8")
+    hazirlik = suit_dosyasi("test_prod_readiness_fixes.py").read_text(encoding="utf-8")
     assert "SEC-2 : login/reset throttle" not in hazirlik and "login/reset kaba-kuvvet throttle" not in hazirlik

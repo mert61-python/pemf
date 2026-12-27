@@ -16,12 +16,12 @@ import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 DIZIN = KOK / "frontend" / "ui" / "auth-pages"
 KUME = {"reset.html", "verified.html", "i18n_katalog.js"}
 SAYFALAR = ("reset.html", "verified.html")

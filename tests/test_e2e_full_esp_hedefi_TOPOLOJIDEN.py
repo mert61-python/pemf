@@ -30,11 +30,12 @@ import ast
 import importlib.util
 import re
 import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 KAYNAK = KOK / "tools" / "dev" / "e2e_full.py"
 _YOL = re.compile(r"^/api/coil/(\d+)/control$")
 

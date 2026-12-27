@@ -13,13 +13,14 @@ from __future__ import annotations
 
 import types
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
 from servers import ai_pro_hedef
 from servers import ai_router as air
-from test_KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi import _meta
-from test_KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi import _meta
+from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur
 
 
 def _kapi() -> tuple:

@@ -36,7 +36,8 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
+
+from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
 ILK_BANNER = "-> STM_READY: 2.3.0 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
 YENI_UYUMSUZ = "-> STM_READY: 2.4.0 (5-ch + HW_SYNC@PB1) Waiting for commands..."
@@ -107,9 +108,10 @@ def zincir(monkeypatch, tmp_path):
     import backend_service as bs
     import event_bus as eb
     import serial
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     fm = importlib.import_module("servers.firmware_manager")
     importlib.reload(fm)
@@ -277,8 +279,9 @@ def test_KRITIK_pencere_ERKEN_denetimden_SONRA_acilirsa_KILIT_ICI_kapi_reddeder(
     açılır (yakma ön kontrolü). Kilit-İÇİ kapı yine reddetmeli — yoksa bobin, ön kontrol "bobin yok" dedikten SONRA
     sürülür ve MCU resetinde ANİDEN durur. (Erken denetim tek başına bu aralığı KAPATMAZ.) İki başlatma yolu da
     (`update_coil`: tekil/seans/AI Pro · `start_all_coils`: AI (Auto)) kendi kilit-içi kapısını taşır."""
-    from kayitci_donanim import gercek_hc
     from utils import firmware_yakma_penceresi as pencere
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc(stm_cevrimici=True) as hc:
         orj = hc._gonderici_baslatmaya_hazir

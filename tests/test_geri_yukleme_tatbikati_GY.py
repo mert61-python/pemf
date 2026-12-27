@@ -33,9 +33,11 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import kok
+
 pytest.importorskip("sqlcipher3.dbapi2", reason="SQLCipher yoksa şifreli yedek tatbikatı anlamsız")
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 ARAC = KOK / "tools" / "kurtarma.py"
 ZARF = "kurtarma-zarfi.enc"
 HASTALAR = (("Boncuk", "Ayşe Yılmaz", "kedi"), ("Karamel", "Mehmet Çelik", "köpek"), ("Zeytin", "Şule Öztürk", "kedi"))

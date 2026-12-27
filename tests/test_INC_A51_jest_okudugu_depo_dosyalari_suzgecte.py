@@ -15,9 +15,10 @@ from __future__ import annotations
 import json
 import posixpath
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 UI_SRC = KOK / "frontend" / "ui" / "src"
 IS_AKISI = KOK / ".github" / "workflows" / "frontend.yml"
 SOZLESME = KOK / "tools" / "ci" / "ci_sozlesmesi.json"

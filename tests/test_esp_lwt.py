@@ -17,12 +17,13 @@ testleri bunun kanıtı: hepsi bayraktan bağımsız yeşil).
 from __future__ import annotations
 
 import inspect
-from pathlib import Path
 
 import servers.api_server as api
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
+
+KOK = kok()
 
 
 def _8266_nm() -> str:

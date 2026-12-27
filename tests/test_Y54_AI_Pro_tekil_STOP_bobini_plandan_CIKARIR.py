@@ -13,13 +13,14 @@ Kapı: GERÇEK onay akışı (öner → hekim onayı → `/api/ai/pro/start`) + 
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:

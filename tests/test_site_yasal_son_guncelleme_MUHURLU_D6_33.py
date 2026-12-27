@@ -23,14 +23,13 @@ import hashlib
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
 
-import capraz  # noqa: E402
+KOK = kok()
+
+from pemf_testkit import capraz  # noqa: E402
 
 MUHUR = {
     "ozet": "bcd1f5dbb49cbb6b3aa7b45ab2744b262b37e6029a7c1de19efa6ece52192f2c",

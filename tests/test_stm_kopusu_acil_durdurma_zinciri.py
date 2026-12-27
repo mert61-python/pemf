@@ -16,16 +16,12 @@ gerçek `_emergency_stop_all` → `_finalize_session_db`. Tedavi DB'si tmp; dona
 from __future__ import annotations
 
 import copy
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from topoloji import TUM_ESP, TUM_STM  # noqa: E402  (literal bobin numarası YAZILMAZ)
+from pemf_testkit.topoloji import TUM_ESP, TUM_STM  # noqa: E402  (literal bobin numarası YAZILMAZ)
 
 _STM = sorted(TUM_STM)
 #: Bağımsız inceleme (r1): kapı yalnız `[1, 2]` ile kuruluyordu — kopuş koşulu eski 5-bobin

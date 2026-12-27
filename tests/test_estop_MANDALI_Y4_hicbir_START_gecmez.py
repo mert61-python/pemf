@@ -51,12 +51,15 @@ class _SahteAlanKaydi:
 
 @pytest.fixture
 def ortam(monkeypatch, tmp_path):
-    from ai_pro_aparati import istemci  # eşzamanlı istek: Selector döngülü istemci (bkz. ISTEMCI_SECENEKLERI)
     from database.treatment_history_db import TreatmentHistoryDB
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker as crt
     from servers import live_state
+
+    from pemf_testkit.ai_pro_aparati import (
+        istemci,  # eşzamanlı istek: Selector döngülü istemci (bkz. ISTEMCI_SECENEKLERI)
+    )
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     kok = tmp_path / "gecmis"
     kok.mkdir()
@@ -115,7 +118,7 @@ def ortam(monkeypatch, tmp_path):
 
 
 def _duty(paket) -> tuple:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return tuple(paket_coz(paket)[0])
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 
-from test_CT1b_ci_modelleri_COK_PARCALI import _acici, _ortam_temiz, _paketle, cm  # noqa: F401
+from pemf_testkit.ortak.CT1b_ci_modelleri_COK_PARCALI import _acici, _ortam_temiz, _paketle, cm  # noqa: F401
 
 
 def _adresleri_yaz(liste, adresler):

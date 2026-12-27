@@ -14,14 +14,15 @@ haritası DEĞİŞMEZ (blend_to_array AYNEN).
 from __future__ import annotations
 
 import base64
-from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 HASTA = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
 KONTUR_RENGI = (0, 255, 255)
 

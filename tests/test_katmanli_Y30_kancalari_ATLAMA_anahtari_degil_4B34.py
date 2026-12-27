@@ -17,8 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from test_make_manifest import ONCEKI
-from test_yayin_oncesi_suit_Y30_D410 import BETIKLER, _pwsh_gerekli
+from pemf_testkit.ortak.make_manifest import ONCEKI
+from pemf_testkit.ortak.yayin_oncesi_suit_Y30_D410 import BETIKLER, _pwsh_gerekli
 
 SURUM = "9.9.9-4b34"
 BAYRAK = "PEMF_Y30_DENETIM_KANCASI"

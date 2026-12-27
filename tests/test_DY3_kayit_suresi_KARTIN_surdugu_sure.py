@@ -14,7 +14,8 @@ from __future__ import annotations
 import time
 
 import pytest
-from test_stm_red_ve_watchdog_seansi_DURDURUR import _estop_bekle, ortam  # noqa: F401
+
+from pemf_testkit.ortak.stm_red_ve_watchdog_seansi_DURDURUR import _estop_bekle, ortam  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -179,8 +180,8 @@ _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptio
 
 @_OLUM
 def test_KRITIK_DY3_gonderici_kesiginde_olay_yuku_kartin_durdugu_ani_tasir(tmp_path):
-    from test_DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import _olay_sayaci, _wd
-    from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _bekle, _surulen_bobin
+    from pemf_testkit.ortak.DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import _olay_sayaci, _wd
+    from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _bekle, _surulen_bobin
 
     with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
         yayinlanan = _olay_sayaci(core)
@@ -196,8 +197,8 @@ def test_KRITIK_DY3_gonderici_kesiginde_olay_yuku_kartin_durdugu_ani_tasir(tmp_p
 
 @_OLUM
 def test_KRITIK_DY3_kartin_watchdog_satiri_olay_yuku_kartin_durdugu_ani_tasir(tmp_path):
-    from test_DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import WATCHDOG, _olay_sayaci, _wd
-    from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _surulen_bobin
+    from pemf_testkit.ortak.DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import WATCHDOG, _olay_sayaci, _wd
+    from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _surulen_bobin
 
     with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
         yayinlanan = _olay_sayaci(core)

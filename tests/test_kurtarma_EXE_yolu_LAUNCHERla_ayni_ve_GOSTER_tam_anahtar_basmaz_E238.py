@@ -14,9 +14,10 @@ ham çıktıda aranır (pozitif kontrol: kısmi gösterim VAR).
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-DEPO = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+DEPO = kok()
 
 
 def _fonksiyon(kaynak: str, ad: str) -> str:

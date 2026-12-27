@@ -6,7 +6,7 @@ ARIZA (DENETİM-10 B-10.45): `tests/test_row_factory_havuz_kirlenmesi.py` yalnı
 bağlantısının fabrikası `sqlite3.Row` olduğu için `sqlcipher_util` geri yüklemesinde `onceki` yerine SABİT `sqlite3.Row`
 yazan mutant YEŞİL kalıyordu (21/21) — oysa at-rest şifreli kurulumda (sahadaki varsayılan) havuz `sqlcipher3.dbapi2.Row`
 kullanır; sabit `sqlite3.Row` o bağlantıda `row["kolon"]` erişimlerini `TypeError`a çevirir (KVKK sayımı / dışa aktarma /
-geçmiş). `tests/sahte_sqlcipher.py`nin `Row`u da `sqlite3.Row` olduğu için sahte bağlayıcı bu farkı GÖSTEREMEZ → GERÇEK
+geçmiş). `tools/testkit/src/pemf_testkit/sahte_sqlcipher.py`nin `Row`u da `sqlite3.Row` olduğu için sahte bağlayıcı bu farkı GÖSTEREMEZ → GERÇEK
 sqlcipher3 şart.
 
 A-46 (sahip): sqlcipher3 YOKKEN bu kapı SESSİZCE ATLANMAZ — atlama nedeni "sqlcipher3" içerir ve `sqlcipher_atlama_kapisi`
@@ -22,7 +22,8 @@ MUTASYON: `sqlcipher_util` geri yüklemesinde `conn.row_factory = onceki` → `c
 from __future__ import annotations
 
 import pytest
-import sahte_sqlcipher
+
+from pemf_testkit import sahte_sqlcipher
 
 _ANAHTAR = "D545-sifreli-havuz-anahtari"
 

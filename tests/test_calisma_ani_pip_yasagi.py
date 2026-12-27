@@ -33,10 +33,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 # Üç giriş noktası: her biri yasağı ultralytics'i çeken ilk importtan ÖNCE kendisi kurar (ai_hub'ı doğrudan import eden yollar için üçüncü kilit).
 # Çıpa: AI zincirini çeken GERÇEK import düğümü (modül adı) — ai_hub'ın kendisi çıpa taşımaz (dosyanın geri kalanı alt modül importu değil).
 _GIRISLER = {
@@ -86,7 +87,7 @@ json.dump({"autoinstall": U.AUTOINSTALL, "env": os.environ.get("YOLO_AUTOINSTALL
 def _autoinstall_olc(giris: str, tmp_path: Path) -> dict:
     # Varlık İÇE AKTARMADAN sorulur: ebeveynde `import ultralytics` AUTOINSTALL'ı erken dondurur (sıraya bağlı kapı = bu bulgu).
     if importlib.util.find_spec("ultralytics") is None:
-        from capraz import ZORUNLU
+        from pemf_testkit.capraz import ZORUNLU
 
         if ZORUNLU:
             pytest.fail(

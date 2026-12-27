@@ -13,13 +13,13 @@ import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
-from i18n_yardimci import launcher_ui as ui
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.i18n_yardimci import launcher_ui as ui
+
+KOK = kok()
 HTML = KOK / "launcher" / "app" / "ui" / "index.html"
 KAT_JS = KOK / "launcher" / "app" / "ui" / "i18n_katalog.js"
 

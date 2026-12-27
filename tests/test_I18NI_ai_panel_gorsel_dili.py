@@ -15,14 +15,16 @@ Orkestratör (14): ajan sondası yalnız gömülü uçları ölçüyordu; GPU de
 
 from __future__ import annotations
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 np = capraz.paket_yoksa_atla("numpy")
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-import test_ai_panel_yayini as tp  # noqa: E402  (aynı dizin: tests/ — yardımcılar tek kaynaktan)
 from utils.panel_yayin import PANEL_ADLARI, PETRI_PANEL_ADLARI  # noqa: E402
+
+from pemf_testkit.ortak import ai_panel_yayini as tp  # noqa: E402  (aynı dizin: tests/ — yardımcılar tek kaynaktan)
 
 
 @pytest.fixture(scope="module")
@@ -83,7 +85,7 @@ DILLER = [({}, "tr"), ({"X-PEMF-Dil": "tr"}, "tr"), ({"X-PEMF-Dil": "en"}, "en")
 @pytest.mark.parametrize("uc,adlar,sonuc,renkli", UCLAR, ids=[u[0] for u in UCLAR])
 @pytest.mark.parametrize("baslik,beklenen", DILLER, ids=["basliksiz", "tr", "en"])
 def test_panel_gorseli_istek_dilinde_cizilir(client, boru, uc, adlar, sonuc, renkli, baslik, beklenen):
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     kayit = boru(adlar, getattr(tp, sonuc))
     r = client.post(

@@ -67,7 +67,7 @@ def test_gecerli_parametrelerle_bobin_NORMAL_guncellenir():
     # ⚠️ STM "bağlı" ÖN KOŞULU (2026-09-11): `update_coil` artık STM kopukken BAŞLATMAYI
     # reddediyor (saha: donanım yokken `{"status":"success"}` dönüyordu). Bu test bağlantıyı
     # değil parametre uygulanmasını ölçüyor → ön koşulu açıkça kurar.
-    from stm_baglanti import stm_bagli
+    from pemf_testkit.stm_baglanti import stm_bagli
 
     with stm_bagli():
         hw.update_coil(1, start=True, freq=50.0, duty=25.0, phase=0.0, duration=10)

@@ -13,8 +13,9 @@ from __future__ import annotations
 import csv
 import io
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 AMAC = {"tr": "Hedefte en yüksek alan", "en": "Highest field at target"}
 ETIKET = {"tr": "Sürüş amacı", "en": "Drive goal"}
@@ -106,7 +107,7 @@ def test_surus_amaci_etiketi_BILINMEYEN_ya_da_BOS_kod_BOS(dil):
 
 
 def test_sunucu_amac_adlari_ONAY_PENCERESIYLE_bayt_bayt_ayni():
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     for d in ("tr", "en"):
         ui, sv = iy.katalog("arayuz", d), iy.katalog("sunucu", d)

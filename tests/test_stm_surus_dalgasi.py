@@ -26,12 +26,12 @@ from __future__ import annotations
 
 import re
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 PROJE = KOK / "firmware" / "stm32_pemf"
 MAIN = PROJE / "Core" / "Src" / "main.c"
 SURUS = PROJE / "Core" / "Inc" / "pemf_surus.h"

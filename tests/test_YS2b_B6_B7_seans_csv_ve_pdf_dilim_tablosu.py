@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import time
 
-import capraz
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit import capraz
 
 
 @pytest.fixture(params=["tr", "en"])

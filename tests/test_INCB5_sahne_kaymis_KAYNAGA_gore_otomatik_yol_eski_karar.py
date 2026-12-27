@@ -19,9 +19,10 @@ Kapı GEVŞEMEZ: yazım yine ≥ 2 uyumlu işaret çözümü + ≤ POZ_FARK_MM; 
 from __future__ import annotations
 
 import cv2
-import ka_fikstur_yardimci as fy
 import numpy as np
-from test_R4B3_kucuk_kamera_kaymasi_ISARETLERI_DENETLE_kilidi_ACAR import (  # noqa: F401
+
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.R4B3_kucuk_kamera_kaymasi_ISARETLERI_DENETLE_kilidi_ACAR import (
     KARE,
     KUCUK_KAYMALAR,
     _dondur,
@@ -32,7 +33,7 @@ from test_R4B3_kucuk_kamera_kaymasi_ISARETLERI_DENETLE_kilidi_ACAR import (  # n
     ham,
     kok,
 )
-from test_R4F1_sahne_ESLESMEZSE_isaretleri_denetle_kilidi_ACAR import _eski_referans_ESLESMEZ
+from pemf_testkit.ortak.R4F1_sahne_ESLESMEZSE_isaretleri_denetle_kilidi_ACAR import _eski_referans_ESLESMEZ
 
 
 def _referans_UYGUNSUZ(kok):

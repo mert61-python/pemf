@@ -25,7 +25,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 GIRIS = KOK / "apps" / "backend" / "backend_service.py"
 DEGISKEN = "OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS"
 #: Değişkenden önce izin verilen içe aktarmalar (stdlib — hiçbiri cv2 / numpy yüklemez). Kapı sabiti test İÇİNDE (mutant kaynaktan okunmaz).

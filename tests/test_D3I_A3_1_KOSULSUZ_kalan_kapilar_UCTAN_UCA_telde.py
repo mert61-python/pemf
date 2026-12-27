@@ -13,12 +13,13 @@ from __future__ import annotations
 import math
 import types
 
-import ai_pro_aparati as ap
 import pytest
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
-from petri_plaka_aparati import plaka_adaylari
+from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
 
 def _sonuc(*, pemf_valid=True, warnings=(), method="scale", success=True, reliable=False):
@@ -89,9 +90,10 @@ def _sahte_sinif(taban):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef as hedef
     from servers import ai_router as air
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_lokalize = air._localize_organ
     ns = ap.kur(monkeypatch, tmp_path)

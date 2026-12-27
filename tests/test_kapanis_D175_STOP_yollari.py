@@ -28,8 +28,9 @@ import threading
 import time
 import types
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 DENEME = 30
 
@@ -61,7 +62,7 @@ def _kapanisi_kaldir():
 
 
 def _tum_sifir(paket) -> bool:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return all(x == 0 for x in paket_coz(paket)[0])
 
@@ -86,9 +87,10 @@ def k(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera, hızlı sahte lokalizasyon/doz), GERÇEK onay akışı, GERÇEK HC (kayıtçı kuyruk),
     GERÇEK `backend_service._shutdown`. Sahte olan: bulut/tünel/bakım/zeroconf kapatıcıları (konu dışı; ağ yok)."""
     import backend_service as bs
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
     from servers import api_server as _api0
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     orj_publish = _api0._mqtt_publish  # ap.kur kayıtçıyla değiştirir; son savunma kolu GERÇEĞİNİ çağırır
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)

@@ -18,7 +18,8 @@ import hashlib
 import sqlite3
 
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
 
 ANAHTAR = "2D-aparat-anahtari"
 

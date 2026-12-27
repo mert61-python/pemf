@@ -28,7 +28,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 WF = KOK / ".github" / "workflows" / "site.yml"
 BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 ADIM = "Gorunum alani + dokunma hedefi kapisi"
@@ -63,7 +65,7 @@ def _adim_betigi() -> str:
 def test_KRITIK_site_yml_adimi_cikis_kodunu_YUTMAZ_D6_56(tmp_path, betik_kodu, beklenen):
     bash = _git_bash()
     if not bash:
-        import capraz
+        from pemf_testkit import capraz
 
         if capraz.ZORUNLU:  # atlayan kapı zorunlu kipte DÜŞER
             pytest.fail("zorunlu kip ama bash bulunamadı — site.yml adım sözleşmesi ÖLÇÜLEMEDİ")

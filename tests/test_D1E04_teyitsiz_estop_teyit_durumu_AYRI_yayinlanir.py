@@ -21,13 +21,14 @@ import copy
 import json
 import logging
 import threading
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from topoloji import TUM_STM
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import TUM_STM
+
+_KOK = kok()
 _FIKSTUR = (
     _KOK / "frontend" / "ui" / "src" / "components" / "ui" / "__tests__" / "__fixtures__" / "teyitsizAcilDurdur.ws.json"
 )

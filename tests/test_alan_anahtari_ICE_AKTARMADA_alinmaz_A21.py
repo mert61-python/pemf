@@ -24,10 +24,11 @@ import os
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
 
 
@@ -127,7 +128,7 @@ def _kurtarma_kos(tmp_path: Path, argv: list, sir: dict | None = None, on_kod: s
         }
     )
     kod = (
-        f"import sys; sys.path.insert(0, r'{TESTLER}'); import alt_surec_ag_bekcisi as _ag; sys.path.remove(r'{TESTLER}'); "
+        f"import sys; sys.path.insert(0, r'{TESTKIT_YOLU}'); from pemf_testkit import alt_surec_ag_bekcisi as _ag; sys.path.remove(r'{TESTKIT_YOLU}'); "
         f"import runpy; sys.path.insert(0, r'{KOK}'); sys.path.insert(0, r'{BACKEND}')\n"
         f"{on_kod}"
         f"sys.argv = ['PEMF_Backend.exe'] + {argv!r}\n"

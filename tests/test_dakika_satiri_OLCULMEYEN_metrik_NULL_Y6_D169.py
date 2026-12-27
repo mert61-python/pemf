@@ -8,15 +8,16 @@ Y6 (SAHIP-CEVAPLARI): "Ölçülmemiş metrik (sıcaklık, akım, alan) NULL / '�
 `temperature_c=0.0, magnetic_field_mt=0.0` yazıyor, seans detayının sıcaklık grafiği 0 °C çizgisi çizip "bu seansta
 sensör verisi yok" mesajını bastırıyordu.
 
-KAPI: GERÇEK `hardware.stm.telemetry` işleyicisi + GERÇEK sensör döngüsü turu (`tests/dongu_tek_tur.py`, dakika sınırı
+KAPI: GERÇEK `hardware.stm.telemetry` işleyicisi + GERÇEK sensör döngüsü turu (`tools/testkit/src/pemf_testkit/dongu_tek_tur.py`, dakika sınırı
 o iş parçacığında atlanır) → GERÇEK `_emit_minute_averages` → tampondaki satır.
 """
 
 from __future__ import annotations
 
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
-from dongu_tek_tur import bir_tur_kos
+
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
 
 class _Olay:

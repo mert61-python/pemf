@@ -15,9 +15,10 @@ kilit `api._VERI_TASIMA_KILIDI`'nin kendisi.
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
-import veri_tasima_aparati as vta
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import veri_tasima_aparati as vta
 
 _SEANS = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]}
 PAROLA = "D2-4-1-parola"
@@ -27,7 +28,8 @@ YEREL = ("127.0.0.1", 50771)
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -67,7 +69,7 @@ def _seans_kaydi(o, sid):
 
 
 def _surus(o, once):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return [p for p in o.hc.core._hw_send_queue.paketler[once:] if any(x > 0 for x in paket_coz(p)[0])]
 

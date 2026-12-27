@@ -23,7 +23,8 @@ import time
 
 import pytest
 import servers.api_server as api
-from topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+
+from pemf_testkit.topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
 
 
 @pytest.fixture(autouse=True)
@@ -114,7 +115,7 @@ def test_KARSIT_KANIT_timeout_metni_DEGISMEDI(monkeypatch):
     # Bu satır bir kez kırmızı döndü ve mesajı YANILTICIYDI: "timeout uyarısı bozuldu" derken
     # metin gayet yerindeydi; listeye BAŞKA bir testin `start-ack-8` daemon bekçisi yazmıştı
     # (2 sn sonra ateşleyip o an takılı olan monkeypatch'e düşüyor). Kök neden
-    # `tests/conftest.py::_ack_bekcilerini_bosalt` ile kapatıldı; bu satır kanarya olarak
+    # `tools/testkit/src/pemf_testkit/plugin.py::_ack_bekcilerini_bosalt` ile kapatıldı; bu satır kanarya olarak
     # kalıyor — yine kırmızı olursa boşaltmada bir delik var demektir, metin bozulmuş değil.
     assert uyarilar, "timeout uyarısı HİÇ üretilmedi"
     assert "GELMEDİ" in uyarilar[0][0], (

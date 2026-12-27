@@ -17,14 +17,10 @@ davranış değişmedi (kayıtlı bilinçli karar).
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(scope="module")

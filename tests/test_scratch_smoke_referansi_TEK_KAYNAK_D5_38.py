@@ -16,9 +16,11 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok, suit_dosyasi
+
+KOK = kok()
 BETIK = KOK / "tools" / "dev" / "ai_service_scratch_smoke_istek.py"
-TEST = KOK / "tests" / "test_scratch_gercek_model.py"
+TEST = suit_dosyasi("test_scratch_gercek_model.py")
 
 
 def _modul_sabiti(dosya: Path, ad: str):

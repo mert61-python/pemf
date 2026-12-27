@@ -3,7 +3,7 @@
 """CH3 (istem 99 · Y438) — CI parçası `tests` + `--ci-parca-dosyalari` süzgeciyle toplanır; dosya ARGÜMANLARIYLA AYNI düğümler.
 
 ÖLÇÜLEN: parça işi `pytest @ci_parca.txt` (~245 dosya argümanı) ilk teste dek 216 sn bekliyordu (pytest 9.1.1 dosya argümanı başına
-`tests/` dizinini önbelleksiz yeniden topluyor — tests/ci_parca_suzgeci.py). Süzgeçle yerel CI eşinde 250 sn → 21 sn.
+`tests/` dizinini önbelleksiz yeniden topluyor — tools/testkit/src/pemf_testkit/ci_parca_suzgeci.py). Süzgeçle yerel CI eşinde 250 sn → 21 sn.
 SÖZLEŞME: (1) süzgeçli toplama, aynı dosyaları argüman vermekle AYNI düğüm listesini AYNI sırayla verir; listede olmayan test modülü
 İÇE AKTARILMAZ; xdist işçilerine de geçer · (2) depo conftest'i seçeneği kaydeder, `pytest_configure`'da listeyi okur ve
 `pytest_ignore_collect`'e bağlar · (3) geçersiz liste (düğüm kimliği, bulunamayan / test olmayan dosya, boş) KULLANIM HATASI — sessiz
@@ -18,16 +18,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ci_parca_suzgeci as cps
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = KOK / "tests"
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit import ci_parca_suzgeci as cps
+
+KOK = kok()
 
 _CONFTEST = """
 import sys
-sys.path.insert(0, {testler!r})
-import ci_parca_suzgeci
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import ci_parca_suzgeci
 
 
 def pytest_addoption(parser):
@@ -61,7 +62,7 @@ def _agac(tmp_path: Path) -> Path:
     d = tmp_path / "proje"
     (d / "tests").mkdir(parents=True)
     (d / "pytest.ini").write_text("[pytest]\npython_files = test_*.py *_test.py\n", encoding="utf-8")
-    (d / "tests" / "conftest.py").write_text(_CONFTEST.format(testler=str(TESTLER)), encoding="utf-8")
+    (d / "tests" / "conftest.py").write_text(_CONFTEST.format(testkit=str(TESTKIT_YOLU)), encoding="utf-8")
     for ad, icerik in _DOSYALAR.items():
         (d / ad).write_text(icerik, encoding="utf-8")
     return d

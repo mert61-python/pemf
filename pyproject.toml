@@ -78,6 +78,8 @@ controllers = "apps/backend/controllers"
 [tool.ruff]
 target-version = "py310"
 line-length = 120
+# C7: `pemf_testkit` bu deponun kendi paketi (import sıralamasında üçüncü taraf sayılmasın). Varsayılan [".", "src"] + testkit.
+src = [".", "src", "tools/testkit/src"]
 # Vendored / üretilmiş / build çıktısı DENETLENMEZ (bizim kaynağımız değil).
 # ⚠️ TEK KAYNAK: CI `ruff check .` ile burayı okur; pre-commit'in ruff hook'u da
 # `--force-exclude` ile aynı listeye uyar. Muafiyeti YALNIZ .pre-commit-config.yaml'a
@@ -117,6 +119,7 @@ select = ["F", "E9", "I"]
 [tool.ruff.lint.per-file-ignores]
 # Testler: assert-kullanımı vb. serbest.
 "tests/*" = ["F811", "F401"]
+"tools/testkit/*" = ["F811", "F401"]  # C7: test aygıtı (eski tests/conftest.py + tests/<yardımcı>.py)
 
 [tool.ruff.format]
 # `ruff format` (black-uyumlu) HAZIR ama otomatik uygulanmadı — 28k satır tek-seferde
@@ -125,9 +128,24 @@ quote-style = "preserve"
 indent-style = "space"
 
 [tool.pytest.ini_options]
+# C7 (istem 91): testler birden çok kökte yaşar. `importlib` kipi test dizinini sys.path'e EKLEMEZ → aynı adlı iki test dosyası
+# birbirini gölgeleyemez; import yolu yalnız aşağıdaki listeden gelir (test dosyası `sys.path.insert` YAPMAZ). Ortak yalıtım ve
+# fikstürler: kök `conftest.py` → `pemf_testkit.plugin`. Kapı: tests/test_C7_testkit_kok_ve_yalitim.py
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+pythonpath = [
+    ".",
+    "apps/backend",
+    "tools/testkit/src",
+    "tests",  # YALNIZ `golden` paketi (altın değer girdileri); test → test import'u yasak
+    "tools/build",
+    "tools/ci",
+    "tools/dev",
+    "tools/release",
+]
 # Isaretler (marker): kayitli olmayan marker PytestUnknownMarkWarning verir ve `-m` ile
 # secilemez. `entegrasyon` = agir/gercek-model testleri (assets/models agirliklari sart;
-# yoksa tests/capraz.py ile ATLANIR). CI'da agirlik agaci olmadigi icin bu testler atlanir;
+# yoksa pemf_testkit/capraz.py ile ATLANIR). CI'da agirlik agaci olmadigi icin bu testler atlanir;
 # yerel tam suitte PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 atlamayi HATAYA cevirir.
 markers = [
     "entegrasyon: gercek model agirliklariyla ucdan uca (agirlik yoksa atlanir)",
@@ -159,7 +177,7 @@ markers = [
 # (`ai_hub`), kapı `tools/ci/kapsam_tabani_kapisi.py` + fark kapsamı `tools/ci/fark_kapsami.py` (değişen ai_hub satırı %100).
 # Ölçüm DIŞI (gerekçe `tests/kapsam_tabani.json` → ai_hub.disarida): geliştirici kalibrasyon aracı (ürün çalışma yolu değil).
 source =["servers", "services", "database", "controllers", "utils", "backend_service", "headless_core", "event_bus", "ai", "pemf_gui", "tools.kurtarma", "tools.destek_paketi", "ai_hub"]
-omit = ["*/__pycache__/*", "tests/*", "*/ai_hub/inference_cat_organ/calibrate_camera.py"]
+omit = ["*/__pycache__/*", "tests/*", "tools/testkit/*", "*/ai_hub/inference_cat_organ/calibrate_camera.py"]
 
 [tool.coverage.report]
 # Kapsam RATCHET'i (regresyon önler): ÖLÇÜLEN %54,24 (2026-08-10, `utils` dâhil, 790 test).
@@ -187,7 +205,7 @@ omit = ["*/__pycache__/*", "tests/*", "*/ai_hub/inference_cat_organ/calibrate_ca
 fail_under = 100
 show_missing = false
 # Y326 (CT1 g): ai_hub ÖLÇÜLÜR ama bu toplamın (sunucu, fail_under 100) DIŞINDA — ayrı taban (tests/kapsam_tabani.json).
-omit = ["*/__pycache__/*", "tests/*", "*/ai_hub/*"]
+omit = ["*/__pycache__/*", "tests/*", "tools/testkit/*", "*/ai_hub/*"]
 
 [tool.mypy]
 python_version = "3.10"

@@ -24,11 +24,12 @@ Bu dosya iki şeyi birlikte kilitler:
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _SYNC = _KOK / "apps" / "backend" / "servers" / "sync_worker.py"
 
 

@@ -24,10 +24,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "install_hotspot_task.ps1"
 PWSH = shutil.which("pwsh")
 

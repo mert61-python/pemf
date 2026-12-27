@@ -14,14 +14,14 @@ Altın ikilinin belirlenimciliği (iki derleme bayt aynı) gerçek araç zinciri
 from __future__ import annotations
 
 import re
-import sys
 import types
 from pathlib import Path
 
-from betik_alt_sureci import betik_modulu
-from c_soyucu import c_soy
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import betik_modulu
+from pemf_testkit.c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 README = KOK / "firmware" / "stm32_pemf" / "README.md"
 _SURUM = re.compile(r"DDS v(\d+(?:\.\d+)+)")
@@ -34,7 +34,6 @@ def _main_surumu() -> str:
 
 
 def test_KRITIK_Y80_main_c_simulator_ve_README_AYNI_surum_ve_v2_3_DEGIL():
-    sys.path.insert(0, str(KOK))
     import tools.dev.stm32_simulator as sim
 
     ana = _main_surumu()

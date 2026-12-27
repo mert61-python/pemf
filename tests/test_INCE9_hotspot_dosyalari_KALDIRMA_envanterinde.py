@@ -10,9 +10,10 @@ kurulan her yol iki listede de olmalı; LOCALAPPDATA kopyaları kullanıcı baş
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 AYAK_IZI = KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
 INNO = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"

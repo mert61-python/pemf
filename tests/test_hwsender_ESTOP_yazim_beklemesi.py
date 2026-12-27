@@ -17,7 +17,7 @@ from __future__ import annotations
 import threading
 import time
 
-from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _bekle, _surulen_bobin
+from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _bekle, _surulen_bobin
 
 
 def test_KRITIK_kablo_cikikken_ESTOP_yaniti_BEKLEMEZ(tmp_path):

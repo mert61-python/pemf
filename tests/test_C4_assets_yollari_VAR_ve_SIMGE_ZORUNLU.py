@@ -14,13 +14,14 @@ import ast
 import importlib.util
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
-from test_tasinmis_dizin_calisan_kodda_YOK import TASINMIS_ASSETS
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.tasinmis_dizin_calisan_kodda_YOK import TASINMIS_ASSETS
+
+KOK = kok()
 ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
 SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 
@@ -116,9 +117,6 @@ def test_KRITIK_agirlik_kaynagi_UC_arac_ve_URUNDE_ayni():
     """Paketleyen (`make_model_zip`), özetleyen (`model_butunluk`) ve çözen (`model_downloader`) aynı ağaca bakar."""
     # ⚠️ Öbür testlerle AYNI adla yüklenir: `tools.build.make_model_zip` ikinci bir modül nesnesi doğurur ve
     # `test_make_model_zip_atomik` kimlik kapısını sıraya bağlı KIRMIZI yapar (C4 fark kapsamı koşusunda ölçüldü).
-    for dizin in ("build", "release"):
-        if str(KOK / "tools" / dizin) not in sys.path:
-            sys.path.insert(0, str(KOK / "tools" / dizin))
     import make_model_zip
     import model_butunluk
     from utils import model_downloader

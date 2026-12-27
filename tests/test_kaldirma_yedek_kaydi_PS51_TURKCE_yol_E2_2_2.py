@@ -19,10 +19,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 TEARDOWN = KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _PS51 = shutil.which("powershell.exe") or shutil.which("powershell")
 _PWSH = shutil.which("pwsh")

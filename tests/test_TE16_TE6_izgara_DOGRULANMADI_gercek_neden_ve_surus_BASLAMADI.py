@@ -20,12 +20,17 @@ from __future__ import annotations
 import contextlib
 import types
 
-import numpy as np
 import pytest
-from petri_plaka_aparati import plaka_adaylari
 
-KARE = np.zeros((8, 8, 3), dtype=np.uint8)
-UYARI_MAKULLIK = "kosulsuz_makullik: not_a_petri_plate - makullik denetimi reddetti, analiz surduruldu"
+from pemf_testkit.ortak.TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI import (
+    KARE,
+    UYARI_MAKULLIK,
+    _c3siz,
+    _plaus,
+    _saglayici,
+    _sonuc,
+)
+from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
 #: 15-12 seans #65 günlük dizisi (19:17:00–:37, NOTLAR / SURUM-242 TE-16): makullik reddi ölçümleri — ecc_ok False, n_inliers 1–12.
 GUNLUK_1512 = [(False, 1), (False, 2), (False, 4), (False, 7), (False, 9), (False, 12)]
@@ -40,70 +45,6 @@ def _dil(dil):
         yield
     finally:
         ceviri.istek_dili_var.reset(jeton)
-
-
-def _plaus(ecc_ok, n_inliers, en_az=2):
-    return {
-        "kip": "plaka",
-        "measurable": True,
-        "n_inliers": n_inliers,
-        "ecc_ok": ecc_ok,
-        "fit_score": 0.2,
-        "thresholds": {"min_dogrulanmis": en_az, "ecc_gerekli": True},
-    }
-
-
-def _sonuc(warnings=(), plaus=None):
-    return types.SimpleNamespace(
-        success=True,
-        error="",
-        method="sabit_duzlem",
-        mm_per_px=0.5,
-        warnings=list(warnings),
-        plausibility=plaus,
-        pemf_valid=True,
-        reliable=False,
-        coord_frame="cabin_plane",
-        layout={},
-    )
-
-
-def _saglayici(kareler):
-    """kareler: [(adaylar, warnings, plausibility), …] — her `localize` bir kare tüketir (OTB T-6 düzeneği)."""
-    from servers import ai_pro_hedef as hedef
-
-    sira = list(kareler)
-    simdiki = {}
-
-    class _Hat:
-        def process_image(self, frame, **k):
-            adaylar, uyari, plaus = sira.pop(0)
-            simdiki["adaylar"] = adaylar
-            return _sonuc(uyari, plaus), {}
-
-    class _S(hedef.PetriSaglayici):
-        def _onbellek(self):
-            return {"cfg": None}
-
-        def _pipeline_kur(self, cache):
-            return _Hat()
-
-        def _overlay(self, pl, ctx, result):
-            return None
-
-        def _egitim_araligi(self):
-            raise RuntimeError("aralık yok")
-
-        def _adaylar(self, result):
-            return [dict(a) for a in simdiki["adaylar"]]
-
-    s = _S()
-    s.kosulsuz = True
-    return s
-
-
-def _c3siz():
-    return plaka_adaylari(eksik=("C3", "D4", "D5", "D6"))  # 20 kuyu (15-12 karesi: "Kuyucuk 20"), C3 eşik altında
 
 
 def _kuyu_yok_tahmini(monkeypatch, s, hedef_etiket="C3"):
@@ -367,8 +308,8 @@ def test_KRITIK_makullik_reddi_ve_few_candidates_iletisi_DOGRULANAN_kuyu_SAYISIY
 def test_KRITIK_GERCEK_dongu_HIC_SURULMEYEN_seans_WS_SURUS_BASLAMADI_ve_izgaraDogrulanmadi_bobin_SURULMEZ(
     monkeypatch, tmp_path
 ):
-    import ai_pro_aparati as ap
-    from test_ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 import _calistir, _son_ws, _teldeki_duty
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.ortak.ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 import _calistir, _son_ws, _teldeki_duty
 
     with _calistir(monkeypatch, tmp_path, pencere_s=0.5) as (ns, durum):
         durum["mod"] = "engel"  # seans başından plan ENGELLİ (15-12 #65: STM D hep 0)

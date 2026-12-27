@@ -27,7 +27,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
 CANLI_MANIFEST = KOK / "assets" / "release" / "manifest.json"

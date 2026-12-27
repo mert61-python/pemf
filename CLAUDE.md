@@ -11,7 +11,7 @@
 6. **İngilizce bayrağı kapalı** (`tools/i18n/bayrak.json`); yalnız inceleme oturumu açar (`tools/i18n/bayrak.py --ac`).
 7. **Günlük (log) iletileri Türkçe kalır**; DB değerleri, API alan adları, testID'ler çevrilmez.
 8. **Kapılar** `tests/test_i18n_*.py` (K-1 … K-7) + jest `frontend/ui/src/i18n/__tests__` + site vitest `frontend/web/src/i18n/__tests__`.
-   Kaynak metnini tarayan bir testi kırarsan GEVŞETME — `tests/i18n_yardimci.py` / `kaynakMetni.ts` ile çevir (iki mutant).
+   Kaynak metnini tarayan bir testi kırarsan GEVŞETME — `tools/testkit/src/pemf_testkit/i18n_yardimci.py` / `kaynakMetni.ts` ile çevir (iki mutant).
 9. **Göç durumu** `tools/i18n/kapsam.json` (`tools/i18n/kapsam.py durum`); kapsam defterinde `tamam` dosyada sabit metin bırakma (K-2).
 
 Ayrıntı, örnek dönüşümler ve sık hatalar: **`tools/i18n/KURALLAR.md`**.

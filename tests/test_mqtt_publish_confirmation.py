@@ -14,7 +14,8 @@ Bu dosya zinciri iki uçtan da kilitler: taşıma katmanı yalan söylemesin, ve
 """
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)

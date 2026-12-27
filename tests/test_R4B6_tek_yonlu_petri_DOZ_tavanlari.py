@@ -17,7 +17,9 @@ import os
 
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 KAL = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_r1d_v13.json")
 
 
@@ -30,9 +32,8 @@ def _A(bipolar):
 
 @pytest.mark.parametrize("ad, bipolar", [("tek", [False] * 7), ("cift", None)])
 def test_KRITIK_petri_tavanlari_PLANIN_tavaniyla_AYNI_tek_ve_cift_yonlu(ad, bipolar):
-    from test_ODK_odak_alan_ve_oneri import _plaka
-
     from ai_hub.odak import oneri
+    from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     A = _A(bipolar)
     assert A.tek_yonlu is (ad == "tek")
@@ -50,9 +51,8 @@ def test_KRITIK_petri_tavanlari_PLANIN_tavaniyla_AYNI_tek_ve_cift_yonlu(ad, bipo
 
 
 def test_KARSIT_enjekte_model_AYNEN_kullanilir():
-    from test_ODK_odak_alan_ve_oneri import _plaka
-
     from ai_hub.odak import oneri
+    from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     istenen = []
 

@@ -18,11 +18,12 @@ import base64
 import time
 import types
 
-import ai_pro_aparati as ap
 import cv2
 import numpy as np
 import pytest
 from servers import ai_router as air
+
+from pemf_testkit import ai_pro_aparati as ap
 
 _GERCEK_LOKALIZE = air._localize_organ
 

@@ -47,16 +47,14 @@ BU DOSYA NE ÖLÇER
 from __future__ import annotations
 
 import io
-import sys
 from pathlib import Path
 
-import capraz
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+
+KOK = kok()
 
 MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 DERLE = KOK / "tools" / "build" / "firmware_derle.py"

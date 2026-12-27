@@ -10,14 +10,13 @@ Kapı: model kökü verildiğinde bu dosyaların atlama koşulu "var" der; golde
 
 from __future__ import annotations
 
-import importlib
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok, suit_dosyasi, suit_modulu
+
+KOK = kok()
 
 
 @pytest.fixture()
@@ -35,7 +34,7 @@ def agirlik_var():
 
 
 def _kosul(modul: str, isaret: str) -> bool:
-    m = importlib.import_module(modul)
+    m = suit_modulu(modul)
     return bool(getattr(m, isaret).args[0])
 
 
@@ -56,7 +55,7 @@ def test_KRITIK_ckd_gercek_model_testleri_MODEL_KOKUNU_gorur(agirlik_var):
 
     if not eser_var_mi(*ckd_eserleri()):
         atla("CKD eserleri yok")  # D5-F: eski düz pytest.skip — golden zorunlu kipte DÜŞER
-    m = importlib.import_module("test_ckd_xai")
+    m = suit_modulu("test_ckd_xai")
     assert m._MODEL_VAR is True, (
         "test_ckd_xai: CKD eserleri PEMF_AI_MODELS_DIR'da VAR ama 8 gerçek-model testi ATLANIYOR"
     )
@@ -82,7 +81,7 @@ def test_KRITIK_golden_kipte_eser_YOKKEN_ATLAMAZ(monkeypatch, modul, isaret):
 
     monkeypatch.setenv("PEMF_GOLDEN_REQUIRED", "1")
     monkeypatch.setattr(ge, "eser_var_mi", lambda *a, **k: False)
-    spec = importlib.util.spec_from_file_location(f"{modul}_aii313_golden", KOK / "tests" / f"{modul}.py")
+    spec = importlib.util.spec_from_file_location(f"{modul}_aii313_golden", suit_dosyasi(f"{modul}.py"))
     m = importlib.util.module_from_spec(spec)
     # D5-F (K5-F P5): ham `Path.exists()` / `is_file()` koşulu da "eser yok" görmeli — yalnız `eser_var_mi` sahtelenirse eser
     # klonda VARKEN eski ham biçime dönen işaret (ör. `_RNA_PT.exists()`) bu kolu YEŞİL geçiyordu (ölçüldü, K5-F m2).

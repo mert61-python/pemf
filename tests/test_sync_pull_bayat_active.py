@@ -19,11 +19,6 @@ o kazanir — baska cihazda kapatilan seans yerelde de kapanmali (karsi-kanit te
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 
 class _FakeRpc:
     def __init__(self, rows):

@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 YENI = "2.4.0"
 #: sahadaki (ve sahada görülebilecek) eski sürümler — app 1.9.53 · başlatıcı 1.9.55 · hiç yayınlanmamış 1.9.54 / 1.9.56 adayları ·
 #: leksik tuzak 1.10.0 / 1.9.9 · telefon 2.3.36 / 2.3.37 adayı

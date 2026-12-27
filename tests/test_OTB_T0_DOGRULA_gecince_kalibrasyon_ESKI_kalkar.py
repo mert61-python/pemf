@@ -10,8 +10,14 @@ kaldırmaz (uyarı yutulmaz). VERİ ODAKLI: kurulu dosyadaki 12:45 geçen doğru
 """
 
 import pytest
-import sabit_duzlem_sahne as sh
-from test_KD_sabit_duzlem_kalibrasyonu import _sd, _sentetik_kayit, _undistort, sentetik  # noqa: F401  aynı düzenek
+
+from pemf_testkit import sabit_duzlem_sahne as sh
+from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import (  # noqa: F401  aynı düzenek
+    _sd,
+    _sentetik_kayit,
+    _undistort,
+    sentetik,
+)
 
 YENILEME = "2026-11-19T12:38:10+0300"
 

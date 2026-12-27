@@ -19,136 +19,24 @@ KAPI: sahte EN ALT katta (`process_image` + doz modelinin `predict`'i — çağr
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import numpy as np
-import pytest
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
+)
+from pemf_testkit.ortak.ai_pro_arastirma_OTOMATIK_hedef_SECILI_KIMLIGI_muhurler_Y143 import (
+    _hazirlik_karesi,
+    _kare,
+    _onayla_baslat,
+    _oner,
+    _urun_sakla,
+    o,
 )
 
 P1, P2, P3 = (100.0, 100.0), (200.0, 100.0), (300.0, 100.0)
 M1, M2, M3 = (-40.0, -60.0, 0.0), (-40.0, 0.0, 0.0), (-40.0, 60.0, 0.0)
 SECILEMEDI = "Otomatik seçimde mühürlenecek hedef bulunamadı"
-
-
-class _Bolge:
-    def __init__(self, px, mm, alan, r=10):
-        self.centroid_px, self.centroid_cabin_mm = px, mm
-        self.organ_id, self.area_px, self.bbox_px = 1, alan, (px[0] - r, px[1] - r, 2 * r, 2 * r)
-        self.E_cancer, self.E_healthy, self.tumor_id = 0.9, 0.1, ""
-
-
-class _Sonuc:
-    def __init__(self, bolgeler):
-        self.success, self.error, self.method, self.mm_per_px = True, None, "aruco_pnp", 0.0
-        self.pemf_valid, self.reliable, self.warnings = True, True, []
-        self.pemf_source, self.coord_frame, self.layout = "aruco", "cabin_aruco", {}
-        self.tumor_regions = [_Bolge(p, m, a) for p, m, a in bolgeler]
-        self.phantom_detection = {"primary": {"solidity": 0.9, "n_blue_inside": 5}}
-
-
-class _Hat:
-    sonuc = None
-
-    def __init__(self, cfg, **kw):
-        self.cfg, self._predictor, self.yolo = cfg, None, None
-
-    def process_image(self, frame, achieved_B=None, duty_sum=None):
-        return _Hat.sonuc, {}
-
-    def render_panels(self, ctx, result, lang="tr"):
-        return {"07_combined": None}
-
-
-class _Cfg:
-    class phantom:  # noqa: N801
-        achieved_B, duty_sum = 0.001, 2.4
-
-
-class _Doz:
-    """EN ALT doz katı: em_fantom `predictor.predict` — çağrıldığı koordinat kaydedilir (sürülen hedefin kanıtı)."""
-
-    def __init__(self):
-        self.cagri: list = []
-
-    def predict(self, x, y, z, organ_id, achieved_B, duty_sum):
-        self.cagri.append((x, y, z))
-        return {**{f"D{i}": 0.3 for i in range(1, 8)}, **{f"P{i}": 0.0 for i in range(1, 8)}, "result_E_cancer": 0.5}
-
-
-def _kare(bolgeler):
-    _Hat.sonuc = _Sonuc(bolgeler)
-
-
-_URUN: dict = {}
-
-
-@pytest.fixture(autouse=True)
-def _urun_sakla():
-    from servers import ai_router as air
-
-    _URUN.update(l=air._localize_organ, p=air._predict_and_drive)
-    yield
-    _URUN.clear()
-
-
-@pytest.fixture
-def o(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-    from kayitci_donanim import gercek_hc
-
-    ns = ap.kur(monkeypatch, tmp_path)
-    # Aparatın üst kat sahteleri kaldırılır: lokalizasyon ve doz GERÇEK sağlayıcıdan; sahte yalnız boru hattı + doz modeli.
-    monkeypatch.setattr(ns.air, "_localize_organ", _URUN["l"])
-    monkeypatch.setattr(ns.air, "_predict_and_drive", _URUN["p"])
-    ns.doz = _Doz()
-    cache = {"cls": _Hat, "cfg": _Cfg(), "predictor": ns.doz, "yolo": None, "yolo_path": "y.onnx"}
-    monkeypatch.setattr(ns.air, "_get_or_load_model", lambda ad, y: cache)
-    monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)  # her kare yeniden lokalize (kare yolu)
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")  # Y145: ürün varsayılanı KAPALI — kapı açık kolla sınar
-    # T-f (Y195): FANTOM sürüşü AYRI bayrakta (varsayılan KAPALI) — bu kapı fantomla sınar, açık kol.
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
-    tekil = hedef.SAGLAYICILAR["fantom"]
-    snap = {
-        a: (list(v) if isinstance(v, list) else dict(v) if isinstance(v, dict) else v) for a, v in vars(tekil).items()
-    }
-    for a, v in vars(hedef.FantomSaglayici()).items():  # TAZE takip durumu (sıraya bağlı kalmasın — AII-2.1 R28 dersi)
-        setattr(tekil, a, v)
-    monkeypatch.setattr(ns.air, "_ai_hedef_modeli", "fantom")
-    monkeypatch.setattr(ns.air, "_ai_organ_id", 0)
-    try:
-        with gercek_hc() as hc:
-            monkeypatch.setattr(ns.api.state, "hardware", hc)
-            ns.hc = hc
-            yield ns
-    finally:
-        ns.c.post("/api/ai/pro/stop")
-        if ns.hc is not None:
-            ns.hc.stop_all_coils()
-        ns.geri()
-        for a in [a for a in vars(tekil) if a not in snap]:
-            delattr(tekil, a)
-        for a, v in snap.items():
-            setattr(tekil, a, v)
-
-
-def _oner(o, organ=0):
-    return o.c.post("/api/ai/pro/propose", json={"organ_id": organ, "duration_minutes": 5, "model": "fantom"})
-
-
-def _onayla_baslat(o, pid):
-    from servers import ai_approval
-
-    ai_approval.approve(pid, "arastirmaci@test.local")
-    return o.c.post("/api/ai/pro/start", json={"proposal_id": pid})
-
-
-def _hazirlik_karesi(o, bolgeler):
-    _kare(bolgeler)
-    o.air._ai_relocalize = True
-    j = ap.kare(o).json()
-    assert j.get("detected") is True, f"aparat: hazırlık karesi konumlanmadı: {j}"
-    return j
 
 
 def test_KRITIK_Y143_otomatik_oneri_SECILI_hedefin_KIMLIGINI_muhurler(o):

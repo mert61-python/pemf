@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import ast
 import re
-from pathlib import Path
 
-_KAYNAK = Path(__file__).resolve().parents[1] / "apps" / "backend" / "servers" / "api_server.py"
+from pemf_testkit import kok
+
+_KAYNAK = kok() / "apps" / "backend" / "servers" / "api_server.py"
 
 #: katalog anahtarı → beklenen tür (None = YALNIZ zil). Tabloda olmayan `_bildir` çağrısı serbest (meta'sız, yalnız zil).
 BEKLENEN = {

@@ -17,7 +17,8 @@ from __future__ import annotations
 import time
 
 import pytest
-from test_stm_red_ve_watchdog_seansi_DURDURUR import _estop_bekle, ortam  # noqa: F401
+
+from pemf_testkit.ortak.stm_red_ve_watchdog_seansi_DURDURUR import _estop_bekle, ortam  # noqa: F401
 
 
 @pytest.fixture(autouse=True)

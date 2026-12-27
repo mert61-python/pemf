@@ -3,7 +3,7 @@
 """CI PARÇALAMA (istem 99 CH2 · Y438) — backend süitini K paralel CI işine (`backend parça N/K`) dosya düzeyinde, junit sürelerine göre
 DENGELİ ve BELİRLENİMCİ böler. Bir tur ~75 dk'lık tek iş yerine K makinede ~12 dk (CH1 ölçümü: `DENETIM\\CI-HIZLANDIRMA.md`).
 
-BİRİM = xdist zamanlama birimi (tests/xdist_grup.py `kapsam`): işaretsiz test → DOSYA · GERÇEK-MODEL dosyaları (CY2) TEK birim
+BİRİM = xdist zamanlama birimi (tools/testkit/src/pemf_testkit/xdist_grup.py `kapsam`): işaretsiz test → DOSYA · GERÇEK-MODEL dosyaları (CY2) TEK birim
 `gercek_model` (ağırlıkları yalnız bir makinede bir işçi yükler) · `xdist_group(<ad>)` işaretli dosyalar grup adıyla tek birim. Aynı birim
 aynı parçaya düşer → parça içinde `-n auto --dist loadgroup` (Y312) birim garantisini AYNEN uygular.
 SÜRE: `tests/ci_parca_sureleri.json` (dosya başına sn — junit eserlerinin medyanı, `sureler` alt komutu üretir); tabloda olmayan dosya
@@ -13,7 +13,7 @@ HEDEFLER: tam kip → `tests/` altındaki bütün test dosyaları (pytest varsay
 hariç) · hızlı / hedefli kip → `--kume` dosyasındaki satırlar (dosya ya da `dosya::düğüm`). KAYBOLAN test olmasın diye birleştirme işi
 parçaların junit'ini ayrı bir toplama koşusunun (`pytest tests --collect-only`) düğüm listesiyle karşılaştırır (tools/ci/ci_junit_birlestir.py).
 ÇIKTI (CH3): `--cikti` pytest @-argüman dosyasıdır — yalnız dosya hedefleri varsa `tests` + `--ci-parca-dosyalari=<çıktı>_dosyalar.txt`
-(tests/ci_parca_suzgeci.py; dosya argümanları pytest'te parça açılışını ~3,5 dk yapıyordu), düğüm kimliği varsa hedefler argüman olarak.
+(tools/testkit/src/pemf_testkit/ci_parca_suzgeci.py; dosya argümanları pytest'te parça açılışını ~3,5 dk yapıyordu), düğüm kimliği varsa hedefler argüman olarak.
 Kullanım:
   python tools/ci/ci_parca.py bol --parca N --toplam K [--kume ci_kume.txt] --cikti ci_parca.txt [--bos-junit X.xml] [--github-env F]
   python tools/ci/ci_parca.py denetle --toplam K [--kume ci_kume.txt]
@@ -42,11 +42,11 @@ _ATLANAN_DIZINLER = {"__pycache__", "node_modules", "build", "dist", "venv", "CV
 
 
 def _xdist_grup():
-    """tests/xdist_grup.py — GERÇEK-MODEL listesinin TEK kaynağı (zamanlayıcıyla aynı modül)."""
-    yol = str(KOK / "tests")
+    """tools/testkit/src/pemf_testkit/xdist_grup.py — GERÇEK-MODEL listesinin TEK kaynağı (zamanlayıcıyla aynı modül)."""
+    yol = str(KOK / "tools" / "testkit" / "src")
     if yol not in sys.path:
         sys.path.insert(0, yol)
-    import xdist_grup
+    from pemf_testkit import xdist_grup
 
     return xdist_grup
 
@@ -193,13 +193,13 @@ def junit_sureleri(yollar: list[Path], kok: Path = KOK) -> dict[str, float]:
     return {a: round(statistics.median([k.get(a, 0.0) for k in kosular]), 1) for a in adlar}
 
 
-#: CH3: dosya listesi süzgecinin seçeneği (tests/ci_parca_suzgeci.py — conftest)
+#: CH3: dosya listesi süzgecinin seçeneği (tools/testkit/src/pemf_testkit/ci_parca_suzgeci.py — conftest)
 SUZGEC_SECENEGI = "--ci-parca-dosyalari"
 
 
 def arguman_satirlari(hedefler: list[str], liste: Path) -> list[str]:
     """`pytest @<çıktı>` satırları. CH3: hedeflerin HEPSİ dosyaysa `tests` + süzgeç seçeneği (liste dosyasına yazılır) — pytest 9.1.1
-    dosya ARGÜMANI başına `tests/` dizinini önbelleksiz yeniden toplar (245 argümanda açılış ~3,5 dk; tests/ci_parca_suzgeci.py).
+    dosya ARGÜMANI başına `tests/` dizinini önbelleksiz yeniden toplar (245 argümanda açılış ~3,5 dk; tools/testkit/src/pemf_testkit/ci_parca_suzgeci.py).
     Düğüm kimliği (`dosya::test`, hedefli kip) varsa hedefler argüman olarak kalır (pytest'in kendi düğüm eşleştirmesi)."""
     if not hedefler or any("::" in h for h in hedefler):
         return list(hedefler)

@@ -29,15 +29,16 @@ import sys
 import time
 import types
 
-import ai_pro_aparati as ap
 import cv2
 import numpy as np
 import pytest
-from kd_kalibrasyon_yardimci import (
-    kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
-)
 from servers import ai_router as air
 from utils import ceviri
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
+)
 
 #: Aparat `_predict_and_drive`ı sahteler; doz kapısı testleri GERÇEK zarfı (kırpma + sıfır doz) kullanır.
 _GERCEK_TAHMIN = air._predict_and_drive

@@ -24,14 +24,13 @@ from __future__ import annotations
 import csv
 import io
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 # R243 D:G5b-4b (UX-024): Seans Geçmişi listesinin STATUS_ANAHTARLARI haritası utils/seansSatiri.ts'e taşındı (hasta sayfası da kullanır).
 _TS = KOK / "frontend" / "ui" / "src" / "utils" / "seansSatiri.ts"
@@ -120,8 +119,8 @@ def test_KRITIK_HAM_deger_API_yanitinda_DEGISMEDI(istemci, dolu_db):
 def _ts_haritasi(ts_yolu: Path = _TS) -> dict[str, str]:
     """`STATUS_ANAHTARLARI` gövdesini TS kaynağından ayıklar (yorumlar sökülür). I18N: değerler katalog ANAHTARIDIR → TR değeri katalogdan çözülür
     (ölçüt YER DEĞİŞTİRDİ, gevşemedi: ekrandaki Türkçe etiket ↔ Python `DURUM_ETIKETLERI`); EN değeri de dolu olmalı."""
-    import i18n_yardimci as iy
-    from c_soyucu import c_soy
+    from pemf_testkit import i18n_yardimci as iy
+    from pemf_testkit.c_soyucu import c_soy
 
     src = c_soy(ts_yolu.read_text(encoding="utf-8"))
     m = re.search(r"STATUS_ANAHTARLARI:\s*Record<string,\s*string>\s*=\s*\{(.*?)\};", src, re.S)
@@ -150,7 +149,7 @@ def test_KRITIK_python_ve_TS_sozlukleri_AYNI():
     )
     # I18N-P1: sunucu tablosu da katalog ANAHTARI saklar (arayüz `STATUS_ANAHTARLARI` deseni) → ölçüt GEVŞEMEDİ, yer değiştirdi:
     # iki taraftaki ÇÖZÜLEN Türkçe etiket aynı olmalı; İngilizce de iki tarafta dolu ve aynı.
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     sv_tr, sv_en = iy.katalog("sunucu", "tr"), iy.katalog("sunucu", "en")
     ui_en = iy.katalog("arayuz", "en")

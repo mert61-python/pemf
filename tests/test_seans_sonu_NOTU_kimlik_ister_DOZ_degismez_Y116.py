@@ -19,6 +19,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 AYSE = "dr.ayse@klinik.com"
 MEHMET = "dr.mehmet@klinik.com"
 NOT = "Uyudu — Y116 gizli gozlem"
@@ -160,13 +162,12 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_428_yanitiyla_AYNI(o):
     """Arayüz yarısı (`ObservationNotesModal.Y116.operatorSectirir.web.test.tsx`) bu GERÇEK 428 yanıtını okur (jest Python
     koşturamaz). Bayatlarsa KIRMIZI; yenilemek: `Y116_FIKSTUR_YAZ=1`."""
     import os
-    from pathlib import Path
 
     _hekimler(o)
     r = _not_yaz(o.lan, _bitmis_seans(o))
     beklenen = {"durum": r.status_code, "govde": r.json()}
     f = (
-        Path(__file__).resolve().parents[1]
+        kok()
         / "frontend"
         / "ui"
         / "src"

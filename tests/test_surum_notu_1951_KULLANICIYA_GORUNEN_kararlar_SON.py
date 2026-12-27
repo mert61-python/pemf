@@ -19,11 +19,12 @@ ve "orijinal saklanır"), yalnız anahtar sözcüğü değil.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 CHANGELOG = KOK / "CHANGELOG.md"
 SURUM = "1.9.51"
 _BASLIK = re.compile(r"^##[^\n—]*\bapp\s+" + re.escape(SURUM) + r"\b")

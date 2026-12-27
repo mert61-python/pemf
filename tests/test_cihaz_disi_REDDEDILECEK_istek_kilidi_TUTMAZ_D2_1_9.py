@@ -21,7 +21,8 @@ import threading
 
 import httpx
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, sayimlar, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, sayimlar, uclari_bagla
 
 LAN = ("192.168.1.80", 52001)
 CIHAZ = ("127.0.0.1", 50123)

@@ -14,69 +14,19 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tools" / "release"))
-sys.path.insert(0, str(KOK / "tools" / "build"))
+from pemf_testkit import kok
+from pemf_testkit.ortak.OF1f_kart_TUTARLILIK_kapisi_Y322 import _kos, _stlink_listesi_DOGRULANMAMIS, paket
+
+KOK = kok()
 import kart_tutarlilik_kapisi as kk  # noqa: E402
-import stm32prog_paket as sp  # noqa: E402
 
 DEPO_UYUM = KOK / "assets" / "release" / "firmware_uyum.json"
-_YAKICI = {sp.EXE_REL: b"MZ-cli", sp.SLA_REL: b"<html>SLA0048"}
-
-
-@pytest.fixture(autouse=True)
-def _stlink_listesi_DOGRULANMAMIS(tmp_path_factory):
-    """OF2 (istem 64, 02-12) depodaki st-flash listesini tezgâhta DOĞRULANDI yaptı → kapı yayın kipinde st-flash'ı pakette ŞART koşar.
-    Bu dosyanın konusu kart kuralı ↔ ikili tutarlılığı (st-flash değil); st-flash'ın iki durumu `test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_
-    Y347.py`'de (KAPI_TABLOSU). Liste DOĞRULANMAMIŞ kopyaya sabitlenir → bu testler depodaki bayrağa bağlı kalmaz. `monkeypatch` YOK:
-    ortam elle kaydedilip geri yüklenir (autouse + monkeypatch yıkım sırası dersi)."""
-    veri = json.loads((KOK / "tools" / "build" / "stlink_dosyalari.json").read_text(encoding="utf-8"))
-    veri["tezgah_dogrulamasi"] = {
-        "dogrulandi": False,
-        "neden": "test: doğrulanmamış liste (bu dosyanın konusu st-flash değil)",
-    }
-    yol = tmp_path_factory.mktemp("stlink_liste") / "stlink_dosyalari.json"
-    yol.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
-    once = os.environ.get("PEMF_STLINK_LISTE")
-    os.environ["PEMF_STLINK_LISTE"] = str(yol)
-    try:
-        yield
-    finally:
-        if once is None:
-            os.environ.pop("PEMF_STLINK_LISTE", None)
-        else:
-            os.environ["PEMF_STLINK_LISTE"] = once
-
-
-@pytest.fixture()
-def paket(tmp_path, monkeypatch):
-    """Sahte paket dizini: sabit listeyle BİREBİR yakıcı taşıyan base-deps (yeniden dağıtım İZİNLİ liste) + (istenirse) uyum / ikili."""
-    liste = tmp_path / "liste.json"
-    liste.write_text(
-        json.dumps(
-            {
-                "surum": "2.18.0",
-                "yeniden_dagitim": {"izin": True, "neden": "sahte"},  # S-OF.7 izinsiz kol: test_OF1_SOF7_SEGGER_izni_…
-                "dosyalar": {r: {"sha256": hashlib.sha256(b).hexdigest(), "boyut": len(b)} for r, b in _YAKICI.items()},
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.setenv("PEMF_STM32PROG_LISTE", str(liste))
-    d = tmp_path / "assets" / "release"
-    d.mkdir(parents=True)
-    with zipfile.ZipFile(d / "base-deps.zip", "w") as z:
-        for r, b in _YAKICI.items():
-            z.writestr(sp.ARC_ONEKI + r, b)
-        z.writestr(sp.ARC_ONEKI + sp.LISTE_ADI, liste.read_bytes())
-    return d
 
 
 def _uyum(d: Path, kural_min="2.5", fw_surum: str | None = "2.6", **fw_ek) -> Path:
@@ -94,11 +44,6 @@ def _uyum(d: Path, kural_min="2.5", fw_surum: str | None = "2.6", **fw_ek) -> Pa
     p = d / "firmware_uyum.json"
     p.write_text(json.dumps(veri), encoding="utf-8")
     return p
-
-
-def _kos(d: Path, istemci="1.9.56", **kw) -> tuple[int, list[str], list[str]]:
-    bulgu, bilgi = kk.denetle(kw.pop("uyum", d / "firmware_uyum.json"), istemci, d, kw.pop("deps", None))
-    return (1 if bulgu else 0), bulgu, bilgi
 
 
 def test_KRITIK_OF1f_DEPODAKI_canli_uyum_kaynagi_bugunku_yayinla_GECER(paket):
@@ -273,7 +218,7 @@ def test_OF1f_yayin_betigi_DENETIM_KANCASI_kipinde_kart_kapisini_DAMGALAR():
     """Gerçek betik koşusu (denetim kancası — dar süit, manifest YAYINLANAMAZ): kart kapısı CI kapısı gibi damgalanıp atlanır."""
     import tempfile
 
-    from test_katmanli_yayin_Y30_SUITI_once_kosar_4A_devir4 import _kos as katmanli_kos
+    from pemf_testkit.ortak.katmanli_yayin_Y30_SUITI_once_kosar_4A_devir4 import _kos as katmanli_kos
 
     with tempfile.TemporaryDirectory(dir=str(Path(tempfile.gettempdir()))) as t:
         r, _manifest = katmanli_kos(Path(t), kirmizi=False)
@@ -304,7 +249,7 @@ def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GEC
     `--paket-dizini <kök>\<--dir>` (göreli dizin köke bağlanır)."""
     import subprocess
 
-    from test_yayin_oncesi_suit_Y30_D410 import _pwsh_gerekli
+    from pemf_testkit.ortak.yayin_oncesi_suit_Y30_D410 import _pwsh_gerekli
 
     pwsh = _pwsh_gerekli()
     betik = (KOK / "tools" / "release" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")

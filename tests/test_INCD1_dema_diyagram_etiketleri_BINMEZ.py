@@ -14,9 +14,10 @@ negatif kenar boşluğu) yasak — yorum silinince sahte kırmızı, yorum kalı
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 APP = KOK / "frontend" / "dema-simulator" / "src" / "App.tsx"
 
 

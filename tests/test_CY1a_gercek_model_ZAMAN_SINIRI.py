@@ -14,13 +14,13 @@ from __future__ import annotations
 import ast
 import threading
 import time
-from pathlib import Path
 
 import pytest
-import sure_siniri
 
-KOK = Path(__file__).resolve().parents[1]
-GERCEK_MODEL_TESTI = KOK / "tests" / "test_scratch_gercek_model.py"
+from pemf_testkit import kok, suit_dosyasi, sure_siniri
+
+KOK = kok()
+GERCEK_MODEL_TESTI = suit_dosyasi("test_scratch_gercek_model.py")
 
 
 def _bekleyen_is(ev: threading.Event):

@@ -31,10 +31,11 @@ import os
 import wave
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 FIXTURE = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
 CT = FIXTURE / "07a_BobrekCT_tas.jpg"
 PATOLOJI = FIXTURE / "08c_BobrekPatoloji_grade4.jpg"

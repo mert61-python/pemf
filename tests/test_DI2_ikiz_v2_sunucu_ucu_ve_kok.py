@@ -24,7 +24,9 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 DOGRU = "DI2-dogru-anahtar-0123456789abcdef"
 TUNEL = {"cf-connecting-ip": "203.0.113.47"}
 

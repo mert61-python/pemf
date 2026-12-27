@@ -24,7 +24,8 @@ import types
 from pathlib import Path
 
 import pytest
-from topoloji import TUM_STM
+
+from pemf_testkit.topoloji import TUM_STM
 
 
 def _ack(dutyler) -> str:

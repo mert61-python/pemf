@@ -16,13 +16,13 @@ SÖZLEŞME: `<Modal` çizen her kaynak dosya ya
    (AiSpecApprovalModal.test.tsx, gozlemNotuKorunmasi.test.tsx, BackupPassphraseDialog.test.tsx).
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"
 
 # Ortak ilkelin KENDİSİ: sözleşmeyi o tanımlar, kendi kendini doğrulamaz.
@@ -131,7 +131,7 @@ def test_KRITIK_tam_ekran_goruntuleyicide_KAPAT_SABIT():
         src = (_PF / bagil).read_text(encoding="utf-8")
         # I18N: kapat etiketi kataloğa taşındı — kaynak anahtarı kullanıyor + TR birebir "Kapat" + EN dolu (ölçüt gevşemedi).
         # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar.
-        import i18n_yardimci as iy
+        from pemf_testkit import i18n_yardimci as iy
 
         iy.metin_kapisi("frontend/ui/src/" + bagil, "ortak.kapat", "Kapat")
         assert 'label={t("ortak.kapat")}' in src, f"{bagil}: kapat denetimi YOK -> modal kapatilamaz"

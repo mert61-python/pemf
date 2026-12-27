@@ -13,7 +13,11 @@ from __future__ import annotations
 import inspect
 
 import servers.api_server as api
-from topoloji import TUM_ESP, TUM_STM  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+
+from pemf_testkit.topoloji import (  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+    TUM_ESP,
+    TUM_STM,
+)
 
 
 def _yakala(monkeypatch):

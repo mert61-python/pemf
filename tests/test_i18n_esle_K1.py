@@ -10,15 +10,13 @@ farkı İngilizcede değerin hiç görünmemesi demektir ({{sayi}} → boş). Bu
 from __future__ import annotations
 
 import re
-import sys
 import unicodedata
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from tools.i18n import katalog, launcher_uret, ortak  # noqa: E402
 

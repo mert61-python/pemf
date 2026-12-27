@@ -11,11 +11,12 @@ YALNIZ gövdenin söylemediğini söyler: altlık yoksa değeri değiştirmeden 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 GOVDE_BASI = {"tr": "Petri / fantom bir altlığın üstündeyse", "en": "If the dish / phantom stands on a riser"}
 ADIM_BASI = {"tr": "Petri / fantom bir altlığın üstündeyse", "en": "If the petri dish / phantom sits on a riser"}
 

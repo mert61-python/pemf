@@ -31,11 +31,12 @@ from __future__ import annotations
 
 import ast
 import subprocess
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 
 #: Durum değiştiren işler — başarısızlığı ürünün davranışını değiştirir.
 YIKICI = frozenset(

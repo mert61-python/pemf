@@ -21,8 +21,9 @@ import time
 
 import backend_service as bs
 import pytest
-from test_firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import BANNER_FMT, zincir  # noqa: F401 — fikstür
 from utils import stm32_kimlik
+
+from pemf_testkit.ortak.firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import BANNER_FMT, zincir  # noqa: F401 — fikstür
 
 _LOG = logging.getLogger("yh_b2_syli4")
 

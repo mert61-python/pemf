@@ -17,12 +17,14 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import kok
+
 try:
     import tomllib as _toml
 except ModuleNotFoundError:  # pragma: no cover — 3.10 (depo kilidi)
     import tomli as _toml
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 _spec = importlib.util.spec_from_file_location(
     "kapsam_tabani_kapisi_ct1f", KOK / "tools" / "ci" / "kapsam_tabani_kapisi.py"
 )

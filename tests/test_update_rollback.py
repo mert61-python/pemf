@@ -4,6 +4,8 @@ yoksa/aktif-tedavi varsa REDDEDİLİR (fail-closed); /api/update/rollback endpoi
 
 import pytest
 
+from pemf_testkit import kok
+
 
 @pytest.fixture
 def um(monkeypatch):
@@ -115,9 +117,8 @@ def test_installer_temp_path_is_private_and_unpredictable():
 
 def test_kurulu_surum_backend_kanalindan_okunur(um):
     """VERSION (exe/installer kanalı) frontend_version.json'dan ÖNCE gelmeli."""
-    from pathlib import Path
 
-    root = Path(__file__).resolve().parent.parent
+    root = kok()
     beklenen = (root / "VERSION").read_text(encoding="utf-8").strip()
     assert um.get_current_version() == beklenen, "kurulu sürüm VERSION (backend kanalı) yerine başka kanaldan okunuyor"
 
@@ -198,10 +199,9 @@ def test_mesru_guncelleme_urlleri_hala_kabul_ediliyor(url):
 
 def test_rust_ve_python_pin_ikizleri_ayni_yazimlari_reddediyor():
     """İki taraf ayrışırsa biri zayıf kalır — Rust tarafında da AYNI yardımcı olmalı."""
-    from pathlib import Path
 
-    rs = Path(__file__).resolve().parent.parent / "launcher" / "core" / "src" / "net.rs"
-    import capraz
+    rs = kok() / "launcher" / "core" / "src" / "net.rs"
+    from pemf_testkit import capraz
 
     capraz.atla_yoksa("launcher/core/src/net.rs", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
     src = rs.read_text(encoding="utf-8", errors="replace")

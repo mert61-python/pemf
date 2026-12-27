@@ -16,14 +16,12 @@ aşağıdaki testler bu davranışı kilitler — regresyonu sessiz olmaz.
 """
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from utils import model_downloader  # noqa: E402
+
+from pemf_testkit import kok
 
 # catorgan_predictor._resolve_models'in download_model_sync'e verdiği repo_path'ler.
 CEKIRDEK_REPO_PATHS = [
@@ -124,9 +122,7 @@ def test_predictor_download_model_sync_YOLUNU_kullanir():
     """catorgan_predictor gerçekten `download_model_sync` üzerinden çözmeli.
     Doğrudan `models_dir` sabitine dönerse bundle'a düşüş devre dışı kalır ve
     yukarıdaki testler gerçeği ölçmez hâle gelir."""
-    src = (
-        Path(__file__).resolve().parent.parent / "ai_hub" / "inference_cat_organ" / "catorgan_predictor.py"
-    ).read_text(encoding="utf-8")
+    src = (kok() / "ai_hub" / "inference_cat_organ" / "catorgan_predictor.py").read_text(encoding="utf-8")
     assert "download_model_sync(f\"ai_hub/inference_cat_organ/models/{fname}\")" in src, (
         "cat_organ model çözümü download_model_sync yolundan çıkmış → çekirdek bundle'a düşmez"
     )
@@ -135,7 +131,7 @@ def test_predictor_download_model_sync_YOLUNU_kullanir():
 def test_paket_betigi_cekirdek_modeli_KORUR():
     """`make_base_zip.py` çekirdek istisnası silinirse model pakete girmez ve saha
     kurulumları sessizce bozulur. Tek-kaynak burada kilitlenir."""
-    src = (Path(__file__).resolve().parent.parent / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
+    src = (kok() / "tools" / "build" / "make_base_zip.py").read_text(encoding="utf-8")
     assert "CORE_MODELS" in src, "CORE_MODELS istisnası kaldırılmış"
     assert "inference_cat_organ" in src, "çekirdek model yolu kaldırılmış"
 
@@ -144,7 +140,6 @@ def test_KRITIK_profil_paketi_cekirdek_modeli_KABUL_ETMEZ(monkeypatch):
     """Çekirdek model bir profil paketine geri konursa kullanıcı ~209 MB'ı İKİ KEZ indirir
     ve iki kopya sürüm-atlayabilir. `make_model_zip.py` bunu üretim anında reddetmeli —
     yorum satırıyla değil, KODLA."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "build"))
     import make_model_zip
 
     monkeypatch.setitem(
@@ -161,7 +156,6 @@ def test_profil_paketi_icerigi_KODDA_tek_kaynak():
     """Paketler eskiden ELLE üretiliyordu; ne içerdikleri hiçbir yerde yazılı değildi —
     profil bağımlılığı hatası tam olarak buradan doğdu ve ancak yayındaki zip'in merkezî
     dizini uzaktan okunarak bulunabildi. İçerik KODDA kalmalı."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "build"))
     import make_model_zip
 
     assert make_model_zip.PROFILLER.get("home"), "home paketi içeriği tanımsız"

@@ -43,7 +43,9 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _DB_DIZIN = _KOK / "apps" / "backend" / "database"
 _SQLCIPHER = _DB_DIZIN / "sqlcipher_util.py"
 

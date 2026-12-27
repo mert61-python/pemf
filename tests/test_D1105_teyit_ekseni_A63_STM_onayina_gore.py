@@ -24,8 +24,14 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
-from test_hwsender_olurse_STOP_teyidi_YALAN_SOYLEMEZ import _bekle, _stop_mu, _surulen_bobin, aparat  # noqa: F401
-from topoloji import ESP_BOBIN, TUM_STM
+
+from pemf_testkit.ortak.hwsender_olurse_STOP_teyidi_YALAN_SOYLEMEZ import (  # noqa: F401
+    _bekle,
+    _stop_mu,
+    _surulen_bobin,
+    aparat,
+)
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
 
 
 @pytest.fixture

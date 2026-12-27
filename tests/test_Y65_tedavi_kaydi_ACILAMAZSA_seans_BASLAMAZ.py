@@ -20,8 +20,9 @@ from __future__ import annotations
 
 import sqlite3
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 Y65_METNI = "Tedavi kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin"
 _SEANS = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]}
@@ -29,7 +30,7 @@ _SEANS = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -53,7 +54,7 @@ def _db_mesgul(o, monkeypatch):
 
 
 def _surus(o, once):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return [p for p in o.hc.core._hw_send_queue.paketler[once:] if any(x > 0 for x in paket_coz(p)[0])]
 
@@ -153,7 +154,7 @@ def test_KRITIK_Y65_AI_Pro_DEVRALMADA_satir_ACILAMAZSA_SUREN_manuel_seans_AYNEN_
 
 
 def test_KARSIT_Y8_DB_meşgulken_ACIL_DURDUR_ve_seans_DURDURMA_calisir(o, monkeypatch):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     r0 = o.c.post("/api/session/start", json=_SEANS)  # DB sağlam: seans başlar, bobin 1-2 sürülür
     assert r0.status_code == 200, r0.text[:200]

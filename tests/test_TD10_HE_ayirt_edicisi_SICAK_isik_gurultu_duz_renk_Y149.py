@@ -13,14 +13,13 @@ AI-2'nin em_fantom / em_petri istisnaları (STAINED kabul) ve ikinci katmanları
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import capraz
 import cv2
 import numpy as np
 import pytest
 
-GIRDI = Path(__file__).resolve().parents[1] / "ai_hub" / "PEMF_AI_Test_Girdileri"
+from pemf_testkit import capraz, kok
+
+GIRDI = kok() / "ai_hub" / "PEMF_AI_Test_Girdileri"
 PATOLOJI = ["08a_BobrekPatoloji_grade0.jpg", "08b_BobrekPatoloji_grade2.jpg", "08c_BobrekPatoloji_grade4.jpg"]
 
 

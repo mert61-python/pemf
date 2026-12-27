@@ -17,7 +17,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from test_tam_temizlik_MAKINE_DISI_yedek_raporu_ve_jeton_defteri_D2E04 import (  # noqa: F401  (pytestmark: win32 + pwsh)
+
+from pemf_testkit.ortak.tam_temizlik_MAKINE_DISI_yedek_raporu_ve_jeton_defteri_D2E04 import (
     _APARAT,
     _PWSH,
     TEARDOWN,

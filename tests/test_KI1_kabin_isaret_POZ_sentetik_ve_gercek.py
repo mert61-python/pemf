@@ -18,10 +18,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
-import sabit_duzlem_sahne as sh
 
 from ai_hub.cv_ortak import kabin_isaret as ki
 from ai_hub.cv_ortak import sabit_duzlem as sd
+from pemf_testkit import sabit_duzlem_sahne as sh
 
 VERI = Path(__file__).resolve().parent / "veri" / "kabin_isaret"
 

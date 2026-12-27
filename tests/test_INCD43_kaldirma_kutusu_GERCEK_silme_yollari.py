@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok, suit_dosyasi
+
+_KOK = kok()
 _UI = _KOK / "frontend" / "ui" / "src" / "i18n"
 
 
@@ -66,7 +67,7 @@ def test_KRITIK_Y725_kutu_NSIS_dizge_sinirina_SIGAR(dil):
 def test_INCD43_TD3_kendi_tabanindan_listesinde_hooks_nsi_GEREKCELI():
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("_c0", _KOK / "tests" / "test_C0_baslatici_SOZLESME_listesi.py")
+    spec = importlib.util.spec_from_file_location("_c0", suit_dosyasi("test_C0_baslatici_SOZLESME_listesi.py"))
     c0 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(c0)
     gerekce = c0._R243_KENDI_TABANINDAN.get("launcher/app/windows/hooks.nsi", "")

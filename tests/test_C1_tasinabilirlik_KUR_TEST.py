@@ -19,10 +19,11 @@ import sys
 import zipfile
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 WF = KOK / ".github" / "workflows"
 CI = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
 PS51 = shutil.which("powershell.exe")

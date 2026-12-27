@@ -19,10 +19,11 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 @pytest.fixture(scope="module")

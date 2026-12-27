@@ -21,17 +21,15 @@ import asyncio
 import copy
 import logging
 import queue
-import sys
 import threading
 import time
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 import tools.dev.stm32_simulator as sim  # noqa: E402
 

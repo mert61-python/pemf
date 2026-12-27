@@ -29,7 +29,10 @@ import sys
 import warnings
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+from pemf_testkit import suit_agaci
+
+KOK = pemf_testkit.kok()
 
 #: Üretim kodu: testlerin import ettiği, CI'da modül düzeyinde yüklenen ağaçlar.
 # ⚠️ YS1g (26-11): `servers` / `utils` 2026-09-18'de (F4) apps/backend/ altına TAŞINDI ama burada kök adıyla kalmıştı → kapı o günden
@@ -184,7 +187,7 @@ def test_KRITIK_agir_muaf_modulleri_import_eden_testler_KORUMALI():
         return
 
     ihlaller = []
-    for test_dosyasi in sorted((KOK / "tests").glob("*.py")):
+    for test_dosyasi in suit_agaci():
         metin = test_dosyasi.read_text(encoding="utf-8")
         with warnings.catch_warnings():
             # Başka dosyanın kaynağını derliyoruz; ondaki kaçış-dizisi uyarıları BU kapının

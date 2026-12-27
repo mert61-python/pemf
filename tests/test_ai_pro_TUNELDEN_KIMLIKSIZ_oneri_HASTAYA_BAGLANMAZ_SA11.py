@@ -16,8 +16,9 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
 
 TUNEL = {"cf-ray": "8a1b2c3d4e5f-IST", "cf-connecting-ip": "203.0.113.9"}
@@ -27,10 +28,11 @@ YEREL = ("127.0.0.1", 52134)
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
     from database.patient_database import PatientDatabase
-    from kayitci_donanim import gercek_hc
     from servers import operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     operator_tokens.temizle_hepsi()

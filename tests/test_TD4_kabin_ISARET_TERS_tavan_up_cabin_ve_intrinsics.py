@@ -10,7 +10,7 @@
   * `intrinsics_npz` kalibrasyonu farklı çözünürlükteyse fantom v3 hattı K'yı ÖLÇEKLEMİYOR (petri v2 ölçekliyor —
     2026-09-09 kuralı) → solvePnP mesafeyi çözünürlük oranı kadar yanlış verir.
 DÜZENEK: TD4 DUVAR DÜZENİ (Oturum 13 ölçüsü, `kabin_test_geometrisi.td4_duvar_kabini`) ile ürün YAML'ından fiziksel tutarlı poz
-(tests/kabin_fiziksel_poz.py) + GERÇEK ArUco görüntüsü sentezlenir (cv2.aruco işareti + sessiz bölge, homografiyle kameranın gördüğü
+(tools/testkit/src/pemf_testkit/kabin_fiziksel_poz.py) + GERÇEK ArUco görüntüsü sentezlenir (cv2.aruco işareti + sessiz bölge, homografiyle kameranın gördüğü
 yere) → GERÇEK `detect_aruco_marker` + `solve_cabin_pose` + hat. T3 (2026-10-23): ürün kabini T2B'den beri TABAN işareti; ters
 işaret kararı yalnız duvar işaretinde verilir (`isaret_ters_mi` taban / tavanda False — T2B B3, yayından sonra) → mekanizma kapısı
 duvar düzeninde ölçülür.
@@ -19,15 +19,15 @@ duvar düzeninde ölçülür.
 from __future__ import annotations
 
 import shutil
-from pathlib import Path
 
-import capraz
 import cv2
 import numpy as np
 import pytest
-from kabin_fiziksel_poz import fiziksel_poz, genis_aci_ic_parametre, izdusur
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.kabin_fiziksel_poz import fiziksel_poz, genis_aci_ic_parametre, izdusur
+
+KOK = kok()
 FANTOM_YAML = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
 TERS_METNI = "Kabin işareti ters takılmış görünüyor — üst kenar tavana bakacak şekilde çevirin"
 
@@ -39,9 +39,8 @@ def _ct():
 
 
 def _cfg(p=FANTOM_YAML):
-    from kabin_test_geometrisi import td4_duvar_kabini
-
     from ai_hub.cv_ortak.cabin_config import load_cabin_config
+    from pemf_testkit.kabin_test_geometrisi import td4_duvar_kabini
 
     return td4_duvar_kabini(load_cabin_config(p))
 
@@ -185,14 +184,16 @@ def test_KRITIK_intrinsics_npz_FARKLI_cozunurlukte_fantom_K_OLCEKLER(tmp_path):
     assert hata < 10.0, f"işaret mesafesi {hata:.0f} mm yanlış (gerçek {np.linalg.norm(gercek.tvec):.0f} mm)"
 
 
-from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import petri_hatti  # noqa: E402,F401 — aparat
-from test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED import _aruco_yamala  # noqa: E402
+from pemf_testkit.ortak.em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (
+    petri_hatti,  # noqa: E402,F401 — aparat
+)
+from pemf_testkit.ortak.koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED import _aruco_yamala  # noqa: E402
 
 
 @pytest.mark.parametrize("ters", [False, True])
 def test_KRITIK_petri_hatti_ters_isarette_UYARIR(petri_hatti, monkeypatch, ters):
     """Petri v2 hattı da (GERÇEK `process_image`, sahte YOLO + ArUco aparatı) ters işareti söyler; düz işarette söylemez."""
-    from kabin_test_geometrisi import td4_duvar_kabini
+    from pemf_testkit.kabin_test_geometrisi import td4_duvar_kabini
 
     pp, kos, _Yolo = petri_hatti
     _gercek_yukle = pp.load_cabin_config

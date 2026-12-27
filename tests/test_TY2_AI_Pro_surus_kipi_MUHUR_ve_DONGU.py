@@ -15,20 +15,13 @@ import os
 import types
 from unittest import mock
 
-import ai_pro_aparati as ap
 import pytest
-from test_ODK_ai_pro_odak_entegrasyon import (  # noqa: F401 — aparat
-    M2,
-    P2,
-    _DogruModel,
-    _Hat,
-    _hazirlik,
-    _oner,
-    _Sonuc,
-    o,
-)
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import M2, P2, _DogruModel, _Hat, _hazirlik, _oner, _Sonuc, o
+
+KOK = str(kok())
 
 
 def _tek_kalibrasyon(kok):
@@ -73,7 +66,7 @@ def test_KRITIK_TY2_surus_kipi_maskesi_DONANIM_istegi_ve_YETENEK(monkeypatch):
 
 
 def test_KRITIK_TY2_donanim_SURUS_KIPI_ISTEGI_ayarlanani_doner():
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         assert hc.surus_kipi_istegi() == 0

@@ -8,7 +8,7 @@ süitte ve tek başına FARKLI ortamda koşuyordu. Ürün bu değişkeni lifespa
 parçacığını başlatıyor (`api_server.py:4132`) ve o iş parçacığı her 0,5 sn `stm='online'`
 yazıyor → STM durumuna dayanan kapılar (İG-6.1 / B-1.19) tek dosya koşumunda güvenilmez.
 
-ÇÖZÜM: 72 modül-düzeyi deyim silindi; `tests/conftest.py` süreç başında TEK normalizasyon yapar
+ÇÖZÜM: 72 modül-düzeyi deyim silindi; `tools/testkit/src/pemf_testkit/plugin.py` süreç başında TEK normalizasyon yapar
 (`os.environ.pop("PEMF_SIMULATE", None)`), toplama bitince değeri kaydeder ve her testten sonra
 env'de `PEMF_SIMULATE` ya da canlı `hw-sim` kaldıysa o testi KIRMIZI yapar (çalışma-anı sızıntısı).
 ⚠️ Sanal donanım ENV İLE İSTENMEZ: lifespan hw-sim'i süreç başına BİR KEZ başlatırdı ve o daemon
@@ -17,7 +17,7 @@ gereken test döngüyü doğrudan ve sınırlı turla koşturur ya da canlı dur
 
 KAPILAR:
   (1) Davranış: toplama SONUNDA `PEMF_SIMULATE` tanımsız — tek dosya koşumunda da.
-  (2) Yapı (AST): `tests/**/*.py` (yalnız `tests/conftest.py` hariç — tek meşru yer) içe aktarma
+  (2) Yapı (AST): `tests/**/*.py` (yalnız `tools/testkit/src/pemf_testkit/plugin.py` hariç — tek meşru yer) içe aktarma
       anında koşan kodunda (modül gövdesi, üst düzey if/try, sınıf gövdesi, dekoratör, varsayılan
       argüman) `PEMF_SIMULATE` yazımı YOK: setdefault/pop/[]=/del/update (sözlük, `dict(...)`,
       çift listesi, anahtar sözcük)/`|=`/`__setitem__`/`__delitem__`/putenv/unsetenv/setenv/delenv.
@@ -36,7 +36,8 @@ from pathlib import Path
 
 import pytest
 
-_TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import PLUGIN_YOLU, kok, suit_agaci
+
 _BU_DOSYA = "tests/test_pemf_simulate_tek_kaynak.py"
 _SONDA_ORTAMI = "D0O11_SIZINTI_SONDASI"
 #: Env yazıcıları: HERHANGİ bir konumsal argümanı ya da anahtar sözcük değeri `PEMF_SIMULATE` ise sayılır
@@ -45,9 +46,9 @@ _YAZICILAR = ("setdefault", "pop", "__setitem__", "__delitem__", "putenv", "unse
 
 
 def test_KRITIK_PEMF_SIMULATE_toplama_sonu_TANIMSIZ():
-    _c = sys.modules.get("conftest")  # pytest'in YÜKLEDİĞİ conftest (`import` ikinci kopya yaratabilir)
-    assert _c is not None and Path(_c.__file__).resolve() == (_TESTLER / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı (içe aktarma kipi değişmiş olabilir)"
+    _c = sys.modules.get("pemf_testkit.plugin")  # pytest'in YÜKLEDİĞİ conftest (`import` ikinci kopya yaratabilir)
+    assert _c is not None and Path(_c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı (içe aktarma kipi değişmiş olabilir)"
     )
     kayit = getattr(_c, "_PEMF_SIMULATE_TOPLAMA_SONU", None)
     assert kayit, "conftest toplama-sonu değerini KAYDETMİYOR (pytest_collection_finish kancası yok)"
@@ -127,15 +128,14 @@ def _ayristir(kaynak: str) -> ast.Module:
 
 
 def test_KRITIK_PEMF_SIMULATE_modul_duzeyinde_YAZILMAZ():
-    # test_*.py VE testlerin içe aktardığı yardımcılar (tests/**/*.py); TEK meşru yer tests/conftest.py
-    tek_mesru = (_TESTLER / "conftest.py").resolve()
-    dosyalar = sorted(p for p in _TESTLER.rglob("*.py") if p.resolve() != tek_mesru)
+    # test_*.py VE testlerin içe aktardığı yardımcılar (`suit_agaci`); TEK meşru yer `pemf_testkit/plugin.py`
+    dosyalar = [p for p in suit_agaci() if p.resolve() != PLUGIN_YOLU]
     test_sayisi = sum(p.name.startswith("test_") for p in dosyalar)
     assert test_sayisi >= 300, f"VAKUM: yalnız {test_sayisi} test dosyası tarandı — tarama bozuk"
     ihlal = []
     for p in dosyalar:
         for satir in _modul_duzeyi_yazimlar(_ayristir(p.read_text(encoding="utf-8"))):
-            ihlal.append(f"{p.relative_to(_TESTLER).as_posix()}:{satir}")
+            ihlal.append(f"{p.relative_to(kok()).as_posix()}:{satir}")
     assert not ihlal, (
         f"{len(ihlal)} yerde MODÜL DÜZEYİNDE PEMF_SIMULATE yazılıyor: {ihlal[:12]} — değer toplama sırasına "
         "bağlı kalır (tek dosya ≠ tam süit). Sim davranışı gerekiyorsa döngüyü doğrudan ve sınırlı turla "
@@ -196,7 +196,7 @@ def _pytest_alt_sureci(dugumler: list, ek_env: dict) -> subprocess.CompletedProc
     env["PYTHONIOENCODING"] = "utf-8"
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-p", "no:xdist", "-q", "-rE", *dugumler],
-        cwd=str(_TESTLER.parent),
+        cwd=str(kok()),
         env=env,
         capture_output=True,
         text=True,

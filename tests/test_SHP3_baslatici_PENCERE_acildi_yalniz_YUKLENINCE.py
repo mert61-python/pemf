@@ -7,15 +7,16 @@ KÖK: `applyProgress` "ready" adımı = backend SAĞLIKLI; ardından güncelleme
 TAMAMI; çekirdek kolu `launcher/core/src/backend.rs` testleri), oturum devri ve pencerenin sayfa yüklemesi gelir. İstenen: pencere GERÇEKTEN
 yüklenene dek dürüst yazı + belirsiz çubuk; "açıldı", %100 ve 4/4 "Yeniden başlatılıyor" YALNIZ sayfa yükleme bitişinde (`pemf://uygulama-penceresi-yuklendi`);
 bu aşamada işe yaramayan Duraklat / İptal gizli. Aynı yazı normal "Başlat"ta da kullanılıyordu → o yol da dürüst. GEÇ GELEN VERİ: olay geç /
-hiç gelmezse / erken gelirse sıra testleri. Düzenek: `tests/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM, Rust yanıt sırası senaryoda).
+hiç gelmezse / erken gelirse sıra testleri. Düzenek: `tools/testkit/src/pemf_testkit/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM, Rust yanıt sırası senaryoda).
 """
 
 import json
 import re
 
-import baslatici_sira_duzenegi as d
-import capraz
 import pytest
+
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import capraz
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 

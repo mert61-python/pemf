@@ -13,7 +13,8 @@ GERÇEK: iki cihaz (gerçek DB'ler), gerçek `/api/data/export` paketi, gerçek 
 from __future__ import annotations
 
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
 
 AYSE = "dr.ayse@klinik.com"
 

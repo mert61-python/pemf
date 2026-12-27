@@ -16,13 +16,13 @@ tipleri yok → `npx tsc -b` kırmızı olurdu (ölçüldü; site CI'ının tip 
     çıkmıyordu; `.input` punto'su 0,875rem'di.
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _CSS = _KOK / "frontend/web" / "src" / "index.css"
 
 # D5-F (K5-F P3): burada modül düzeyi düz `skipif(not ….exists())` vardı — İZLENEN kaynak; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de de

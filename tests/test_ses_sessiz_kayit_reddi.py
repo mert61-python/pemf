@@ -20,9 +20,10 @@ import math
 import struct
 import wave
 
-import capraz
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit import capraz
 
 SR = 22050
 

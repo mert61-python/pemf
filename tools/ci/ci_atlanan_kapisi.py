@@ -5,7 +5,7 @@
 NEDEN: CI yeşil bitse de yüzlerce test "eser yok" diye ATLIYORDU (63 YS1: 226) ve hiçbiri görünmüyordu. Artık CI'da atlanan HER test
 `tests/ci_atlanan_defteri.json`'da gerekçesiyle yazılı olmalı; defter yalnız iki sınıfı kabul eder:
   Y — yalnız yayın makinesinde bulunan eser (kurucu EXE, APK, base-deps.zip, sevk ağacı …): CI'da gerekçeli atlar; Y30'da
-      (`PEMF_YAYIN_MAKINESI=1`, `tests/yayin_makinesi_kapisi.py`) atlarsa KIRMIZI — yayından önce mutlaka koşar.
+      (`PEMF_YAYIN_MAKINESI=1`, `tools/testkit/src/pemf_testkit/yayin_makinesi_kapisi.py`) atlarsa KIRMIZI — yayından önce mutlaka koşar.
   P — platform / ortam (CI koşucusunda var olamayan: donanım, oturum belirteci, SYSTEM kasası, alt-süreç tasarımı): atlama kalır.
 Model ağırlığı / test girdisi eksikliği (M) ya da başka neden (D) deftere GİREMEZ: M CI model paketine girer, D düzeltilir.
 

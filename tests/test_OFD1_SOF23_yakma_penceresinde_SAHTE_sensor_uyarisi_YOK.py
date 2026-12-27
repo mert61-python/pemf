@@ -21,10 +21,9 @@ from __future__ import annotations
 import logging
 
 import pytest
-from test_TD1_STM_okuyucu_YARIM_satiri_birlestirir_SGI_3_1 import (
-    cekirdek,  # noqa: F401 — `yalin` fikstürünün bağımlılığı
-)
-from test_Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, _kayip, yalin  # noqa: F401 — fikstür
+
+from pemf_testkit.ortak.TD1_STM_okuyucu_YARIM_satiri_birlestirir_SGI_3_1 import cekirdek
+from pemf_testkit.ortak.Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, _kayip, yalin  # noqa: F401 — fikstür
 
 #: Tezgâhta ölçülen yakma süresi (yedek adı 17:31:57 → TAMAM 17:32:21).
 OLCULEN_YAKMA_S = 24.0

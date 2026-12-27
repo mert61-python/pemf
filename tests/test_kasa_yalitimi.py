@@ -34,7 +34,9 @@ from pathlib import Path
 import keyring
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import PLUGIN_YOLU, kok
+
+_KOK = kok()
 _BU_DOSYA = "tests/test_kasa_yalitimi.py"
 _SONDA_ORTAMI = "D0O02_KAYDEDICI_SONDASI"
 
@@ -43,9 +45,9 @@ def _kayitli_conftest():
     """pytest'in YÜKLEDİĞİ conftest modülü. `import conftest` KULLANILMAZ: başka bir içe aktarma kipinde
     (importlib/xdist) ikinci bir kopya yaratıp bütün modül-düzeyi yan etkileri yeniden koşturur ve
     kaydediciyi sessizce körleştirirdi. Kayıtlı modül yoksa sessizce geçmek yerine KIRMIZI."""
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (_KOK / "tests" / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı (içe aktarma kipi değişmiş olabilir) — kasa kapısı ölçemez"
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı (içe aktarma kipi değişmiş olabilir) — kasa kapısı ölçemez"
     )
     return c
 
@@ -91,7 +93,7 @@ def test_KRITIK_oturum_kasa_arka_ucu_NULL():
     kr = keyring.get_keyring()
     assert isinstance(kr, null.Keyring), (
         f"süit gerçek/başka bir kasa arka ucuyla koşuyor: {type(kr).__module__}.{type(kr).__name__} "
-        "— tests/conftest.py kasayı null'a yalıtmalı (D0Ö.02)"
+        "— tools/testkit/src/pemf_testkit/plugin.py kasayı null'a yalıtmalı (D0Ö.02)"
     )
     # conftest YÜKLEMEYEN torun süreç: arka ucu yalnız miras aldığı env'den seçer.
     r = subprocess.run(

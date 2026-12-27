@@ -21,14 +21,15 @@ from __future__ import annotations
 import json
 import os
 import time
-from pathlib import Path
 
-import ai_pro_aparati as ap
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
-from topoloji import TUM_STM
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+from pemf_testkit.topoloji import TUM_STM
+
+_KOK = kok()
 _FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "kayitGorunumu.D189.json"
 _A, _B = sorted(TUM_STM)[:2]
 _RECETE = 1.5
@@ -67,9 +68,10 @@ def _kararli(v, anahtar: str = ""):
 def kayit(monkeypatch, tmp_path):
     from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker, history_router
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -157,7 +159,7 @@ def test_KRITIK_kosu_ozeti_OLCULMEYEN_alani_None_yazar_olculeni_yazar(kayit):
 
 def _ai_pro_canli(monkeypatch, tmp_path) -> tuple[dict, dict]:
     """GERÇEK onay akışı + GERÇEK `/frame` + GERÇEK `HardwareController` (sürüş kabul edilmezse canlı durum yazılmaz)."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -208,9 +210,10 @@ def test_KRITIK_AI_Pro_DONGUSU_de_duty_mT_alanina_YAZMAZ(monkeypatch, tmp_path):
     kapı yalnız `/frame`'i koşuyordu — döngünün yazımını `intensity=rep_duty`'ye geri alan mutant 15 dosyada 133/133 YEŞİL
     kaldı. GERÇEK onay akışı + GERÇEK `_ai_pro_loop` (sahte kamera + sahte doz planı) + GERÇEK `live_state`."""
     import numpy as np
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: ([0.37] * 7, [0.0] * 7, 0.5))

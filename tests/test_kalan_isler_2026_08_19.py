@@ -12,11 +12,12 @@
 from __future__ import annotations
 
 import inspect
-from pathlib import Path
 
 import servers.api_server as api
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 STM = KOK / "firmware" / "stm32_pemf" / "Core" / "Src"
 
 

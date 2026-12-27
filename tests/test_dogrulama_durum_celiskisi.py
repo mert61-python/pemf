@@ -36,9 +36,10 @@ celismesini kirmizi yapar; hangi tarafin duzeltilecegine insan karar verir.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BELGE = KOK / "docs" / "VERIFICATION.md"
 
 #: Belgede kullanilan durum isaretleri. D5.35 (B-10.230): ❌ da durumdur — eskiden tablo "❌ ACIK" derken baslik "✅" diyebiliyordu
@@ -283,10 +284,8 @@ def _bosluksuz(s: str) -> str:
 
 
 def _fix1c_bipolar_klempi() -> str:
-    import sys as _sys
 
-    _sys.path.insert(0, str(KOK / "tests"))
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     kod = c_soy(_MAIN_C.read_text(encoding="utf-8"))
     m = re.search(r"max_d_now\s*=\s*g_unipolar\[i\]\s*\?\s*(\(.*?\))\s*:\s*(\(.*?\));", kod, re.S)

@@ -25,12 +25,13 @@ from __future__ import annotations
 
 import re
 import sys
-from pathlib import Path
 
-import firmware_host_aparat as fw
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import firmware_host_aparat as fw
+from pemf_testkit import kok
+
+KOK = kok()
 _DIZE = r'"((?:[^"\\]|\\.)*)"'
 
 #: 1-G §(b)4 ölçümü (bobin 1 bipolar) + Y69 sahip metni — BEKLENEN binde. (Hz, duty, binde)
@@ -68,7 +69,7 @@ def exe(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def exe_rapor(tmp_path_factory):
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     src = fw.MAIN_C.read_text(encoding="utf-8")
     assert "Coil_EtkinDutyBinde(" in c_soy(src), (
@@ -177,8 +178,9 @@ ACK_BEKLENEN_D = [50, 50, 50, 10, 50, 80, 100]
 
 
 def _hc_paketi(komutlar) -> bytes:
-    from kayitci_donanim import gercek_hc
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ls.stm_komut_kabulu_bildir()
     with gercek_hc() as hc:
@@ -190,7 +192,7 @@ def _hc_paketi(komutlar) -> bytes:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="ana döngü koşum takımı Windows VEH'e dayanır; Linux portu YOK")
 def test_KRITIK_ACK_satiri_E_alaninda_bobin_bobin_ETKIN_orani_tasir(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("y69_dongu")
     exe = da.derle(dizin)
@@ -215,7 +217,7 @@ def test_KRITIK_ACK_satiri_E_alaninda_bobin_bobin_ETKIN_orani_tasir(tmp_path_fac
 
 def etkin_etiketi(src: str) -> str:
     """Yorumu soyulmuş main.c'de rapor işlevini basan döngüden HEMEN önceki ACK etiketi."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     soy = c_soy(src)
     i = soy.find("Coil_EtkinDutyBinde(parsed")
@@ -230,7 +232,7 @@ def etkin_etiketi(src: str) -> str:
 
 @pytest.fixture(scope="module")
 def ack_kur():
-    from test_stm_ack_firmwareden_TURETILIR import ack_bicimi, ack_satiri
+    from pemf_testkit.ortak.stm_ack_firmwareden_TURETILIR import ack_bicimi, ack_satiri
 
     src = fw.MAIN_C.read_text(encoding="utf-8")
     bicim, e_et = ack_bicimi(src), etkin_etiketi(src)

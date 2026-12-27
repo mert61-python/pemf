@@ -20,10 +20,11 @@ import shutil
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 _MODUL = "ai_hub/inference_human_kidney_rna"
 _ONNX = f"{_MODUL}/mlp_medium_kirc.onnx"  # testte pinli (envanterden okunmaz)
 _PT = f"{_MODUL}/mlp_medium_kirc.pt"

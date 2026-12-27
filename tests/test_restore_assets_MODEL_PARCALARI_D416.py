@@ -22,33 +22,14 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-BETIK = KOK / "tools" / "release" / "restore_assets.ps1"
-MANIFEST_URL = "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.8.0/manifest.json"
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.restore_assets_MODEL_PARCALARI_D416 import _SARMAL, BETIK, MANIFEST_URL
+
+KOK = kok()
 
 pytestmark = pytest.mark.skipif((shutil.which("pwsh") is None) and not capraz.ZORUNLU, reason="pwsh yok")
-
-_SARMAL = r"""
-param([string]$Betik, [string]$Harita, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Kalan)
-$ErrorActionPreference = 'Stop'
-$global:SAHTE_HARITA = @{}
-(Get-Content -Raw -LiteralPath $Harita | ConvertFrom-Json).psobject.Properties | ForEach-Object { $global:SAHTE_HARITA[$_.Name] = $_.Value }
-function global:Invoke-WebRequest {
-  param([string]$Uri, [string]$OutFile, [switch]$UseBasicParsing, [int]$TimeoutSec)
-  Add-Content -LiteralPath $env:SAHTE_IWR_GUNLUK -Value ("IWR " + $Uri + " -> " + $OutFile)
-  if (-not $global:SAHTE_HARITA.ContainsKey($Uri)) { throw "SAHTE IWR: haritada olmayan adres (ag YOK): $Uri" }
-  $yerel = $global:SAHTE_HARITA[$Uri]
-  if ($OutFile) { Copy-Item -LiteralPath $yerel -Destination $OutFile -Force; return }
-  return [pscustomobject]@{ Content = (Get-Content -Raw -LiteralPath $yerel) }
-}
-if ((Get-Command Invoke-WebRequest).CommandType -ne 'Function') { Write-Output 'GOLGE DEVREDE DEGIL'; exit 99 }
-$ad = @{}
-for ($i = 0; $i -lt $Kalan.Count; $i += 2) { $ad[$Kalan[$i].TrimStart('-')] = $Kalan[$i + 1] }  # dizi yayması adları konumsal geçirir
-try { & $Betik @ad; exit 0 } catch { Write-Output ("BETIK HATASI: " + $_.Exception.Message); exit 1 }
-"""
 
 
 def _zip(yol: Path, girdiler: dict[str, bytes]) -> Path:

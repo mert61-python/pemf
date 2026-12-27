@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import importlib.metadata as md
 import re
-from pathlib import Path
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 
 #: Kilitteki bir paketin istediği ama kilide BİLEREK girmeyen dağıtımlar (her biri gerekçeli; kullanılmayan satır KIRMIZI).

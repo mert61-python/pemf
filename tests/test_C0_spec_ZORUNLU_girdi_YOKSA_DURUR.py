@@ -20,10 +20,11 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))
-import test_her_model_agirligi_bir_PAKETE_duser_D427 as d427  # noqa: E402
-from paket_sozlesmesi_aynasi import sozlesme_aynasi  # noqa: E402
+from pemf_testkit import kok
+
+KOK = kok()
+from pemf_testkit.ortak import her_model_agirligi_bir_PAKETE_duser_D427 as d427  # noqa: E402
+from pemf_testkit.paket_sozlesmesi_aynasi import sozlesme_aynasi  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 

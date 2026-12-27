@@ -24,10 +24,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
 SABLON = KOK / "tests" / "golden" / "tauri_nsis_kaldirma_akisi.nsi"
 INDEX = KOK / "launcher" / "app" / "ui" / "index.html"

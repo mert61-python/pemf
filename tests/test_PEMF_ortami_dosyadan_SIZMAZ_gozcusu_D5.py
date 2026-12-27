@@ -5,7 +5,7 @@
 `test_jeton_kullandikca_ode` (`PEMF_JETON_ENFORCED=1`, `PEMF_JETON_BORC_TAVANI`), `test_jeton_yoneticisi` (`PEMF_JETON_ENFORCED`),
 `test_kesif_gercek_port` (`PEMF_API_PORT`). Sonraki dosyalar ücretlendirme açık / farklı port kipinde koşuyordu; hiçbir kapı görmüyordu.
 
-Gözcü dosya sonunda çalışır (modül söküm) → aynı dosyadan sınanamaz. Kanıt ALT SÜREÇTE: GERÇEK `tests/conftest.py` köprü conftest'le
+Gözcü dosya sonunda çalışır (modül söküm) → aynı dosyadan sınanamaz. Kanıt ALT SÜREÇTE: GERÇEK `tools/testkit/src/pemf_testkit/plugin.py` köprü conftest'le
 yüklenir, geçici dizindeki iki sentetik dosya koşar — biri `os.environ`a doğrudan yazar (KIRMIZI + adı söylenir +
 değer yazılmaz + sonraki dosyaya SIZMAZ), diğeri `monkeypatch.setenv` kullanır (yeşil). Ortam: `betik_alt_sureci.yalitik_ortam`."""
 
@@ -13,7 +13,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit import PLUGIN_YOLU, cocuk_yollari
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.ortak.PEMF_ortami_dosyadan_SIZMAZ_gozcusu_D5 import _KOPRU
 
 _TESTLER = Path(__file__).resolve().parent
 _DEGER = "d5-gizli-deger-9137"
@@ -26,19 +28,6 @@ def test_a_dogrudan_yazar():
     os.environ["PEMF_D5_GOZCU_DENEME"] = "{_DEGER}"
 '''
 
-# Gömülü Python (`._pth`) PYTHONPATH'i yok sayar → `-p conftest` modülü bulamaz. Köprü: GERÇEK conftest dosya yolundan yüklenir ve
-# fikstür / kancaları bu dizinin conftest'ine aktarılır (pytest onları buradan toplar).
-_KOPRU = '''
-import importlib.util
-import sys
-
-sys.path.insert(0, {dizin!r})
-_spec = importlib.util.spec_from_file_location("pemf_tests_conftest", {yol!r})
-_m = importlib.util.module_from_spec(_spec)
-sys.modules["pemf_tests_conftest"] = _m
-_spec.loader.exec_module(_m)
-globals().update({{k: v for k, v in vars(_m).items() if not k.startswith("__")}})
-'''
 
 _SONRAKI = '''
 import os
@@ -58,9 +47,7 @@ def _kos(tmp_path: Path, dosyalar: dict):
     d.mkdir()
     for ad, metin in dosyalar.items():
         (d / ad).write_text(metin, encoding="utf-8")
-    (d / "conftest.py").write_text(
-        _KOPRU.format(dizin=str(_TESTLER), yol=str(_TESTLER / "conftest.py")), encoding="utf-8"
-    )
+    (d / "conftest.py").write_text(_KOPRU.format(yollar=cocuk_yollari(), yol=str(PLUGIN_YOLU)), encoding="utf-8")
     env = yalitik_ortam(tmp_path / "ev")
     p = kostur(
         ["-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider", "--rootdir", str(d), str(d)],

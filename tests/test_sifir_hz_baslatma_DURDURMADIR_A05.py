@@ -18,13 +18,14 @@ değeri (0,5 Hz) 1 Hz'e normalize edilip SÜRÜLÜR — sınır kaldırılırsa 
 from __future__ import annotations
 
 import pytest
-from topoloji import TUM_ESP, TUM_STM
+
+from pemf_testkit.topoloji import TUM_ESP, TUM_STM
 
 _STM_B = min(TUM_STM)
 
 
 def _cozum(hc, i=-1):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return paket_coz(hc.core._hw_send_queue.paketler[i])
 
@@ -38,8 +39,9 @@ def _surulen(hc, coil_id=_STM_B):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     yayinlar: list = []
     kosu = {"basla": [], "bitir": []}
@@ -140,7 +142,9 @@ def test_KRITIK_seans_0Hz_BASLAMAZ_bobin_SURULMEZ_neden_DURUSTCE_soylenir(ortam,
     with api._session_lock:
         assert api._active_session.get("is_active") is not True, "0 Hz seans 'aktif' kaldi"
     assert not any(
-        d > 0 for p in hc.core._hw_send_queue.paketler for d in __import__("kayitci_donanim").paket_coz(p)[0]
+        d > 0
+        for p in hc.core._hw_send_queue.paketler
+        for d in __import__("pemf_testkit.kayitci_donanim", fromlist=["paket_coz"]).paket_coz(p)[0]
     )
 
 

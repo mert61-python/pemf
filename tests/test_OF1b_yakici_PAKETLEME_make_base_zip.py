@@ -11,7 +11,6 @@ Birim kolları (liste biçimi, kaynak farkları, `hazirla`, `liste-uret`, `denet
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -21,72 +20,19 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "tools" / "build"))
+from pemf_testkit import kok
+from pemf_testkit.ortak.OF1b_yakici_PAKETLEME_make_base_zip import (
+    _ICERIK,
+    EXE,
+    MAKE_BASE_ZIP,
+    SLA,
+    _kaynak_ve_liste,
+    _paketle,
+    _sahte_dist,
+)
+
+KOK = kok()
 import stm32prog_paket as sp  # noqa: E402
-
-MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
-EXE, SLA = sp.EXE_REL, sp.SLA_REL
-
-
-def _sahte_dist(tmp: Path) -> Path:
-    """`test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA._sahte_dist` düzeni (paketleme doğrulamasının aradığı asgari ağaç)."""
-    d = tmp / "dist" / "PEMF_Backend"
-    for alt in ("ai_hub", "frontend/dist", "bin/mosquitto", "torch", "ai_models/ai_hub/inference_cat_organ/models"):
-        (d / "_internal" / alt).mkdir(parents=True, exist_ok=True)
-    (d / "PEMF_Backend.exe").write_bytes(b"EXE")
-    (d / "_internal" / "ai_hub" / "model.pyd").write_bytes(b"PYD")
-    (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>", encoding="utf-8")
-    (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
-    (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH")
-    (d / "_internal" / "ai_models" / "ai_hub" / "inference_cat_organ" / "models" / "r.onnx").write_bytes(b"ORGAN")
-    return d
-
-
-_ICERIK = {
-    EXE: b"MZ-sahte-CLI-2.18.0",
-    "bin/Qt6Core.dll": b"MZ-qt",
-    "Data_Base/STM32_Prog_DB_0x419.xml": b"<db/>",
-    SLA: b"<html>SLA0048",
-}
-
-
-def _kaynak_ve_liste(tmp: Path, icerik: dict[str, bytes] | None = None, izin: bool = True) -> tuple[Path, Path]:
-    """S-OF.7: sahte sabit liste varsayılan olarak yeniden dağıtım İZİNLİ (bu dosyanın kolları paketlemenin kendisini ölçer); izinsiz kol
-    `tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py`."""
-    icerik = dict(_ICERIK if icerik is None else icerik)
-    kaynak = tmp / "stm32prog"
-    for rel, b in icerik.items():
-        (kaynak / rel).parent.mkdir(parents=True, exist_ok=True)
-        (kaynak / rel).write_bytes(b)
-    liste = tmp / "liste.json"
-    liste.write_text(
-        json.dumps(
-            {
-                "surum": "2.18.0",
-                "yeniden_dagitim": {"izin": izin, "neden": "sahte"},
-                "dosyalar": {r: {"sha256": hashlib.sha256(b).hexdigest(), "boyut": len(b)} for r, b in _ICERIK.items()},
-            }
-        ),
-        encoding="utf-8",
-    )
-    return kaynak, liste
-
-
-def _paketle(tmp: Path, kaynak: Path, liste: Path) -> subprocess.CompletedProcess:
-    cikti = tmp / "cikti"
-    cikti.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PEMF_PKG_OUT": str(cikti)}
-    env.update(PEMF_STM32PROG_KAYNAK=str(kaynak), PEMF_STM32PROG_LISTE=str(liste))
-    return subprocess.run(
-        [sys.executable, str(MAKE_BASE_ZIP), str(_sahte_dist(tmp))],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        env=env,
-        timeout=300,
-    )
 
 
 @pytest.fixture(scope="module")
@@ -294,7 +240,6 @@ def test_OF1b_ST_ikilileri_DEPOYA_girmez():
 def test_KRITIK_OF1b_NOTICE_yakici_bolumu_URETECLE_ayni_ve_HER_ikiliyi_atfeder():
     """SLA0048 koşul 1 + üçüncü taraf bildirimi: NOTICE'taki yakıcı bölümü üreteçle AYNI; sabit listedeki `bin/` altındaki HER exe / dll
     adıyla bölümde geçer (listeye yeni DLL girince atfı unutulmasın). Qt (LGPL-3.0) LGPL tablosunda TAM sürüm kaynağıyla."""
-    sys.path.insert(0, str(KOK / "tools" / "release"))
     import lisans_envanteri_uret as u
 
     metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")

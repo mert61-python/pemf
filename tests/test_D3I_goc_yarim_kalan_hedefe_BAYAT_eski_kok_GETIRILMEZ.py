@@ -26,20 +26,21 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
+
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
 DUZ_DB = b"SQLite format 3\x00" + b"ESKI-KOK" * 8
 
 _SURUCU = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import json, os
 sys.path[:0] = [{kok!r}, {backend!r}]
 KIP, OLDUR = {kip!r}, {oldur!r}
@@ -156,7 +157,7 @@ def _kos(tmp_path: Path, kip: str, at_rest: str, makine: bool, oldur: str = "") 
     )
     if makine:
         env["PEMF_DATA_DIR"] = str(tmp_path / "makine")
-    kod = _SURUCU.format(testler=str(TESTLER), kok=str(KOK), backend=str(BACKEND), kip=kip, oldur=oldur)
+    kod = _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), kip=kip, oldur=oldur)
     betik = tmp_path / f"surucu_{kip}.py"
     betik.write_text(kod, encoding="utf-8")
     p = kostur([str(betik)], cwd=tmp_path, env=env, sure=420)

@@ -20,7 +20,9 @@ import json
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 UI = KOK / "frontend" / "ui"
 _MOCK = re.compile(r"\bjest\.mock\(\s*([\"'])([^\"']+)\1")
 _SANAL = re.compile(r"\bvirtual\s*:\s*true\b")

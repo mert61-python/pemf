@@ -16,8 +16,9 @@ from __future__ import annotations
 
 import struct
 
-import firmware_host_aparat as fw
 import pytest
+
+from pemf_testkit import firmware_host_aparat as fw
 
 SONDA = (
     "\n/* MT2 sondası (test_MT2_firmware_PAKET_DOGRULAYICI_birim.py ekler) */\n"

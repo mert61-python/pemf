@@ -25,7 +25,8 @@ import re
 import pytest
 from fastapi import HTTPException
 from fastapi.routing import APIRoute
-from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imzalı test belirteci (JWKS doğrulaması)
+
+from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imzalı test belirteci (JWKS doğrulaması)
 
 #: Jetondan BAĞIMSIZ olması pazarlık edilemez uçlar (Ö.4-Y8, D4.11 planı). Sabit — üretim kümesinden türetilmez.
 _GUVENLIK_UCLARI = frozenset(

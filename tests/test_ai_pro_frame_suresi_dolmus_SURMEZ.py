@@ -26,11 +26,12 @@ from __future__ import annotations
 import base64
 import time
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import TUM_ESP, TUM_STM
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.topoloji import TUM_ESP, TUM_STM
 
 
 class _KayitciDonanim:

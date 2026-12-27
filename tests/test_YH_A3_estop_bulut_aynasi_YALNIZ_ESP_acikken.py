@@ -94,7 +94,7 @@ def test_KRITIK_ESP_KAPALI_bulut_aynasi_HIC_calismaz_yerel_STOP_aynen(api, monke
 
 
 def test_KRITIK_ESP_ACIK_bulut_aynasi_ESKISI_GIBI_tum_ESP_bobinleri(api, monkeypatch):
-    from topoloji import TUM_ESP, esp_yolu_gerekir
+    from pemf_testkit.topoloji import TUM_ESP, esp_yolu_gerekir
 
     esp_yolu_gerekir()
     _api, k = api

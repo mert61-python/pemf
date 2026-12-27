@@ -22,6 +22,8 @@ from __future__ import annotations
 import pytest
 from servers.sync_worker import CloudSyncWorker
 
+import pemf_testkit
+
 
 class _PatlayanIstemci:
     """RPC çağrısında verilen hatayı fırlatan sahte Supabase istemcisi."""
@@ -133,9 +135,8 @@ def test_arayuz_bu_alani_GERCEKTEN_okuyor():
     """⚠️ BULGUNUN ÖZÜ: alan yayınlanıyordu ama hiçbir üretim dosyası OKUMUYORDU.
 
     Sözleşmenin iki ucu da tutulmalı; yalnız backend'i kilitlemek bu arızayı tekrar üretir."""
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src"
+    kok = pemf_testkit.kok() / "frontend" / "ui" / "src"
     okuyanlar = [
         p
         for p in kok.rglob("*.ts*")
@@ -151,15 +152,12 @@ def test_arayuz_bu_alani_GERCEKTEN_okuyor():
 def test_arayuz_her_bozuk_durumu_TANIYOR(durum):
     """Backend'in üretebildiği her bozuk durumun arayüzde bir karşılığı olmalı; aksi hâlde
     yeni bir durum eklendiğinde rozet sessizce susar (aynı sınıf, yeni örnek)."""
-    from pathlib import Path
 
     # ⚠️ ÇIPA: `case "<durum>":` aranır, düz metin DEĞİL. İlk hâli düz metin araması yapıyordu
     # ve `secret_mismatch`i DOSYA BAŞINDAKİ YORUMDA buluyordu → `case` dalını silen mutasyon
     # kapıyı YEŞİL bırakıyordu (ölçüldü). Bu projede aynı zayıf-çıpa hatası daha önce iki kez
     # ısırdı; kural: çıpayı gerçek koda pinle, açıklama metnine değil.
-    kaynak = (Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "services" / "bulutKayit.ts").read_text(
-        encoding="utf-8"
-    )
+    kaynak = (pemf_testkit.kok() / "frontend" / "ui" / "src" / "services" / "bulutKayit.ts").read_text(encoding="utf-8")
     assert f'case "{durum}":' in kaynak, (
         f"arayüz '{durum}' durumu için bir `case` dalı taşımıyor → o durumda rozet SUSAR"
     )

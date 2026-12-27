@@ -12,13 +12,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 
 
 def _kabuk_bantlari() -> dict[str, Path]:
     """AppShell'in ÇİZDİĞİ her `<XBanner />` / `<XBandi />` → bileşen dosyası (AppShell'in kendi import'undan çözülür; liste
     elle yazılmaz — yeni bant eklenince kapıya kendiliğinden girer)."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     shell = c_soy((_KOK / "frontend" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(encoding="utf-8"))
     importlar = dict(re.findall(r'import\s*\{\s*(\w+)\s*\}\s*from\s*"@/([^"]+)"', shell))
@@ -33,7 +35,7 @@ def test_KRITIK_D5_08_kabuk_bantlari_donanim_olcusunu_TEK_KAYNAKTAN_alir():
     """D5.08 (B-6.14): donanım/seans durumuna göre susan her yönetimsel bant ölçüyü `useDonanimCalisiyor`dan alır; hiçbir bant kendi
     dar ölçüsünü (`activeTreatment` / `isActive` / `.running`) kurmaz. Susmayan bantlar (ACİL DURDUR mandalı, kayıt DB, STM uyumu)
     bu ölçüyü KULLANMAZ — güvenlik bandı donanım çalışırken gizlenmemeli (Ö.4-Y8)."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     bantlar = _kabuk_bantlari()
     assert len(bantlar) >= 6, f"VAKUM: AppShell'de yalnız {sorted(bantlar)} bant bulundu"

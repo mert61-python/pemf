@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok -> PDF metni cikarilamaz")
 

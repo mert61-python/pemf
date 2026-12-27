@@ -14,9 +14,11 @@ import os
 
 import numpy as np
 import pytest
-from test_ODK_ai_pro_odak_entegrasyon import _DogruModel
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import _DogruModel
+
+KOK = str(kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 

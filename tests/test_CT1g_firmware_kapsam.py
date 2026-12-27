@@ -13,7 +13,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import TESTKIT_YOLU, kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("firmware_kapsam_ct1g", KOK / "tools" / "ci" / "firmware_kapsam.py")
 fk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fk)
@@ -103,7 +105,7 @@ def test_main_gcov_ciktisini_okur_lcov_yazar(tmp_path, monkeypatch, capsys):
 
 
 def test_KRITIK_kosum_takimi_gcc_kolu_PEMF_FW_KAPSAM_ile_coverage_bayragi():
-    t = (KOK / "tests" / "firmware_host_aparat.py").read_text(encoding="utf-8")
+    t = (TESTKIT_YOLU / "pemf_testkit" / "firmware_host_aparat.py").read_text(encoding="utf-8")
     assert 'kapsam = ["--coverage"] if os.environ.get("PEMF_FW_KAPSAM") == "1" else []' in t
     # biçimden bağımsız (ruff satırı bölebilir): gcc komut listesinde `*kapsam` açılımı var
     assert re.search(r'"-w",\s*\*kapsam,', t), "gcc komutuna kapsam bayrağı eklenmiyor"

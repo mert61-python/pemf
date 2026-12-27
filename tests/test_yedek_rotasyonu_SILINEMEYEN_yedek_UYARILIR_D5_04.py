@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from test_yerel_yedek_penceresi_KORUNUR_D263 import _dbler, _gecerli_yedekler, _servis
+from pemf_testkit.ortak.yerel_yedek_penceresi_KORUNUR_D263 import _dbler, _gecerli_yedekler, _servis
 
 
 def test_KRITIK_D504_SILINEMEYEN_eski_yedek_dosya_adiyla_ve_TAM_ZINCIRLE_uyarilir(temp_app_data, monkeypatch, caplog):

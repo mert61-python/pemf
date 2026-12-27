@@ -18,12 +18,13 @@ anda — yapılır. Geri çağırma varsa mesaj YÜKSELTİLİR (kullanıcı sebe
 """
 
 import re
-from pathlib import Path
 
 import pytest
-from i18n_yardimci import launcher_ui as katalog_ui
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import launcher_ui as katalog_ui
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 _FLOW_RS = _KOK / "launcher" / "core" / "src" / "flow.rs"
@@ -222,7 +223,7 @@ def _cevrimdisi_dal(ui: str) -> str:
     ⚠️ D5.29 (B-10.252): sınır eskiden `g[: g.find("setOffline(false)")]` idi — çağrı bulunamazsa `find` -1 döner, dilim gövdenin
     neredeyse TAMAMI olur ve BAŞARILI daldaki `startUpdateWatch()` çevrimdışı dalda sayılırdı (`setOffline(!1)` + dal içi çağrının
     silinmesi mutantı YEŞİLDİ)."""
-    import test_client_arayuz_sade_dil as _js  # dizge-farkında JS yorum soyucu (backtick dahil)
+    from pemf_testkit.ortak import client_arayuz_sade_dil as _js  # dizge-farkında JS yorum soyucu (backtick dahil)
 
     g = _js._soy(_bootnetwork(ui))
     t = re.search(r'info\s*=\s*await\s+invoke\(\s*"fetch_profiles"\s*\)\s*;\s*\}\s*catch\s*\(\s*\w+\s*\)\s*\{', g)

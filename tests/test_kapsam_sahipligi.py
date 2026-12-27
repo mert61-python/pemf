@@ -34,15 +34,12 @@ from __future__ import annotations
 
 import ast
 import re
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 _PF = KOK / "frontend" / "ui" / "src"
 
@@ -201,7 +198,7 @@ def test_KRITIK_kapsam_filtresi_kucuk_harf_KIYASI_yapiyor():
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     # ⚠️ ÇIPA GERÇEK KIYASA PİNLİ. İlk yazımda yalnız "toLowerCase()" aranıyordu ve mutasyonla
     # ölçüldü (2026-09-12): sahip kıyası ham bırakılınca kapı YEŞİL kaldı, çünkü o çağrı
@@ -271,7 +268,7 @@ _AG_OKUYUCU = re.compile(r"\b(?:apiGet|fetch|korunanFetch|useAnaEkranListesi)\b"
 
 def _liste_okuyuculari(uc: str) -> list[str]:
     """`frontend/ui/src` altında (testler hariç) `uc` liste ucunu okuyan dosyalar — ELLE TUTULMAZ, kaynaktan türetilir."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return sorted(
         p.relative_to(_PF).as_posix()
@@ -284,7 +281,7 @@ def _liste_okuyuculari(uc: str) -> list[str]:
 
 def test_tanitim_yanitlayicisi_OKUMAZ():
     """İstisnanın kendi kapısı: tanıtım yanıtlayıcısı ağa ÇIKMAZ (apiGet / fetch / korunanFetch yok) — yalnız yanıtlar."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     for d in _TANITIM_YANITLAYICI:
         okur = _AG_OKUYUCU.findall(c_soy((_PF / d).read_text(encoding="utf-8")))
@@ -340,7 +337,7 @@ def test_KRITIK_ai_log_cagiran_HER_ekran_KAPSAM_suzuyor():
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     eksik = []
     cagiranlar = _liste_okuyuculari("/ai/log")
@@ -367,7 +364,7 @@ def test_KRITIK_patients_OKUYAN_HER_dosya_KAPSAM_suzuyor_D268():
     MUTASYON: PatientGate'ten `inScope(` süzgecini kaldır → KIRMIZI."""
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     # INC-A-38: türetim yol dizgesine bakar (genel liste kancasının argümanı da) — eski `apiGet("/patients"` deseni Ana Ekran'ı görmüyordu.
     cagiranlar = _liste_okuyuculari("/patients")
@@ -392,7 +389,7 @@ def test_KRITIK_history_OKUYAN_HER_dosya_KAPSAM_suzuyor_INCA38():
     `inScope(` uygulamalı (D2.70 · Y103: kimliksizken kayıt yok). Ana Ekran'ın 'Son deneyler' kartı süzmüyordu (örnek adları sızıyordu).
     MUTASYON: DashboardScreen'den deney süzgecini kaldır → KIRMIZI."""
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     cagiranlar = _liste_okuyuculari("/history/")
     for capa in ("screens/TreatmentHistoryScreen.tsx", "screens/DashboardScreen.tsx"):
@@ -412,7 +409,7 @@ def test_KRITIK_EV_SAHIBI_tum_klinige_CIKAMAZ():
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/utils", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     src = c_soy((_PF / "utils" / "patientScope.ts").read_text(encoding="utf-8"))
     assert "if (isExpert || isResearcher) return istenen;" in src and (
@@ -438,7 +435,7 @@ def test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4():
     MUTASYON: `submitReview`e kendi `!myEmail` kapısını geri koymak → KIRMIZI."""
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     src = c_soy((_PF / "screens" / "AiHistoryScreen.tsx").read_text(encoding="utf-8"))
     assert "const kimlikYok = !silmeKapsami.izinli;" in src and "deleteScope(" in src, "onkosul: tek kaynak kapı yok"

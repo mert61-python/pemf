@@ -26,13 +26,13 @@ sayan ilk sürümde bobin seçicinin `rs(40)`'a geri dönmesi kapıyı KIRMIZI Y
 ⚠️ Kapının KIRMIZI olabildiği `test_kapi_gercekten_olcuyor` ile kanıtlanır (sentetik mutasyon).
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"
 
 # 2026-09-05 ölçümü (S3: 139 → 119; S7 adım 10 flipBtn ile 118).

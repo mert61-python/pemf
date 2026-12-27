@@ -31,7 +31,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 KOD = "K7M2Q9XA"
 LAN = ("192.168.137.20", 52001)
 

@@ -22,9 +22,12 @@ import re
 from pathlib import Path
 
 import pytest
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
+from pemf_testkit.ortak.esp_firmware_kapilari_YORUMSUZ import _eslesen_kapanis, ag_kosullu_durdurmalar
+
+KOK = kok()
 E8 = KOK / "firmware" / "esp8266_pemf_coil"
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 
@@ -72,44 +75,6 @@ def test_KRITIK_a_8266_termal_esik_Y40_SEMBOLLE_ve_mesajlar_TURETILMIS():
 # ── (b) süreli durma ve ağdan bağımsızlık ───────────────────────────────────
 
 
-#: Bağlantı DURUMU belirteçleri (mesaj içeriği değil): bunlara koşullu bir dal bobini durdurmamalı.
-_AG_DURUMU = re.compile(r"\bWiFi\b|\bwifi\w*|\bmqtt\w*|\bMqtt\w*|\bisConnected\b|\bconnected\s*\(")
-_DURDURMA = re.compile(r"\bstop\s*\(|\bCMD_STOP\b")
-
-
-def _eslesen_kapanis(s: str, i: int, ac: str, kapa: str) -> int:
-    """s[i] == ac → eşleşen kapa'nın indeksi (yorumu soyulmuş metin; dize içi parantez ayrıştırmayı bozmaz sayılır)."""
-    d = 0
-    for j in range(i, len(s)):
-        if s[j] == ac:
-            d += 1
-        elif s[j] == kapa:
-            d -= 1
-            if d == 0:
-                return j
-    return len(s) - 1
-
-
-def ag_kosullu_durdurmalar(soy: str) -> list[str]:
-    """`if (<ağ durumu>) <gövde>` — gövde (küme ya da tek deyim) bobini durduruyorsa koşulu döndürür."""
-    bulunan = []
-    for m in re.finditer(r"\bif\s*\(", soy):
-        ac = m.end() - 1
-        kapa = _eslesen_kapanis(soy, ac, "(", ")")
-        kosul = soy[ac + 1 : kapa]
-        if not _AG_DURUMU.search(kosul):
-            continue
-        k = kapa + 1
-        while k < len(soy) and soy[k].isspace():
-            k += 1
-        govde = (
-            soy[k : _eslesen_kapanis(soy, k, "{", "}") + 1] if soy[k : k + 1] == "{" else soy[k : soy.find(";", k) + 1]
-        )
-        if _DURDURMA.search(govde):
-            bulunan.append(" ".join(kosul.split()))
-    return bulunan
-
-
 def sureli_denetle(s3: str, e8: str, e8_ino: str) -> None:
     s3s, e8s = c_soy(s3), c_soy(e8)
     assert re.search(
@@ -141,7 +106,7 @@ def test_KARSIT_b_ag_kosulu_TESPIT_eder_ama_komut_kaynakli_stopa_KARISMAZ():
 def s3_parite_denetle(s3: str) -> None:
     """C sabitleri ↔ `test_s3_sync_dc_yapisma` modeli. Model ayrışırsa DC-yapışma davranış testleri C'yi değil
     kendi kopyasını sınar (ölçülen körlük: STREAK 8→200 ve tol tpp/50→tpp/2 bugün yeşil)."""
-    import test_s3_sync_dc_yapisma as model
+    from pemf_testkit.ortak import s3_sync_dc_yapisma as model
 
     streak = sabit_degeri(s3, "SYNC_MISMATCH_STREAK")
     assert streak == model.STREAK, f"C SYNC_MISMATCH_STREAK={streak} ≠ model {model.STREAK}"

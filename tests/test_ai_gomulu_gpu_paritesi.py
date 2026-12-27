@@ -33,15 +33,12 @@ from __future__ import annotations
 
 import ast
 import io
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+from pemf_testkit.ortak.ai_gomulu_gpu_paritesi import ORAN_ALANLARI, ROUTER, SERVIS, _fonksiyonlar, _yanit_alanlari
 
-ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
-SERVIS = KOK / "ai_service" / "app.py"
+KOK = kok()
+
 
 #: gömülü uç adı → GPU uç adı. ⚠️ Yeni bir görsel uç eklenirse BURAYA da eklenir;
 #: `test_eslesme_TAM` eşlemenin eksik kalmasını kırmızı yapar.
@@ -60,8 +57,6 @@ UC_ESLEMESI = {
     "analyze_cat_organ": "infer_cat_organ",
 }
 
-#: Oran kilidi sözleşmesi — görsel döndüren HER uç bunları taşımalı.
-ORAN_ALANLARI = {"image_w", "image_h"}
 
 #: D5 · İG-5.50 — ÖLÇÜLMÜŞ, AÇIK parite kayıpları (gömülüde VAR, GPU yanıtında YOK). Bu bir İZİN listesi DEĞİL, CIRCIR:
 #: `test_KRITIK_alan_paritesi_HER_gecis_delegasyonunda` kaybın bu listeye BİREBİR eşit olmasını ister — yeni kayıp KIRMIZI,
@@ -79,40 +74,6 @@ BILINEN_KAYIP = {
 IC_TUKETICILER = {"_localize_organ_gpu": "infer_cat_organ"}
 
 _DELEGE_CAGRILARI = {"_kapili_devret", "delegate_infer", "delegate_json", "delegate_infer_sync", "delegate_json_sync"}
-
-
-def _fonksiyonlar(dosya: Path) -> dict:
-    agac = ast.parse(io.open(dosya, encoding="utf-8", errors="replace").read())
-    return {d.name: d for d in ast.walk(agac) if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef))}
-
-
-def _yanit_alanlari(fn: ast.AST) -> set[str]:
-    """Fonksiyonun DÖNDÜĞÜ sözlüklerdeki anahtarlar + `**` ile yayılan yardımcı adları.
-
-    ⚠️ `**_kare_boyutu(img)` gibi yayılımlar ANAHTAR ÜRETİR ama AST'de sabit değildir;
-    bu yüzden yayılan çağrının ADI da küme ye eklenir (ör. `*_kare_boyutu`). Kapı
-    gömülü/GPU tarafında farklı yardımcı adları kullanıldığı için ADI değil, o adın
-    ÜRETTİĞİ sözleşme alanlarını (aşağıda) çözer.
-    """
-    alanlar: set[str] = set()
-    for d in ast.walk(fn):
-        if not isinstance(d, ast.Dict):
-            continue
-        for k, v in zip(d.keys, d.values):
-            if k is None:  # `**yayilim`
-                ad = ""
-                if isinstance(v, ast.Call):
-                    ad = v.func.id if isinstance(v.func, ast.Name) else getattr(v.func, "attr", "")
-                elif isinstance(v, ast.Name):
-                    ad = v.id
-                # Boyut sözleşmesini ÜRETEN yardımcılar/değişkenler → alanlarını ekle.
-                if ad in ("_kare_boyutu", "_kare_olcusu", "_boyut", "_cat_boyut"):
-                    alanlar |= ORAN_ALANLARI
-                elif ad:
-                    alanlar.add(f"*{ad}")
-            elif isinstance(k, ast.Constant) and isinstance(k.value, str):
-                alanlar.add(k.value)
-    return alanlar
 
 
 # ============================================================================

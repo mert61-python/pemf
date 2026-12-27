@@ -17,12 +17,13 @@ import json
 import re
 from pathlib import Path
 
-import baslatici_sira_duzenegi as d
-import capraz
 import pytest
 from servers import seans_alan_kaydi as sak
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 TABLO = json.loads(
     (KOK / "launcher" / "core" / "tests" / "veri" / "dis_kayit_yerleri.json").read_text(encoding="utf-8")
 )["ornekler"]

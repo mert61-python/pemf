@@ -20,14 +20,17 @@ import types
 
 import numpy as np
 import pytest
-from test_ai_pro_model_muhru import muhur_env  # noqa: F401  (aparat)
-from test_AP_B5_B2_organ_BOSTA_istenen_modelle_dogrulanir import ortam  # noqa: F401  (aparat)
-from test_AP_B6_kapi_uyarisi_NEDEN_ve_EYLEM_soyler import dil  # noqa: F401  (aparat)
-from test_IH_22_veri_erisimi_yok_saglik_ve_mandal import TR as ERISIM_YOK_TR
-from test_IH_22_veri_erisimi_yok_saglik_ve_mandal import _ac_hata_ile, _cekirdek
-from test_ODK_kedi_oneri_onay_ODAK import _organlar
-from test_TD1_STM_okuyucu_YARIM_satiri_birlestirir_SGI_3_1 import cekirdek  # noqa: F401  (gerçek okuyucu aparatı)
-from test_Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, yalin  # noqa: F401  (aparat)
+
+from pemf_testkit.ortak.ai_pro_model_muhru import muhur_env  # noqa: F401  (aparat)
+from pemf_testkit.ortak.AP_B5_B2_organ_BOSTA_istenen_modelle_dogrulanir import ortam  # noqa: F401  (aparat)
+from pemf_testkit.ortak.AP_B6_kapi_uyarisi_NEDEN_ve_EYLEM_soyler import dil  # noqa: F401  (aparat)
+from pemf_testkit.ortak.IH_22_veri_erisimi_yok_saglik_ve_mandal import TR as ERISIM_YOK_TR
+from pemf_testkit.ortak.IH_22_veri_erisimi_yok_saglik_ve_mandal import _ac_hata_ile, _cekirdek
+from pemf_testkit.ortak.ODK_kedi_oneri_onay_ODAK import _organlar
+from pemf_testkit.ortak.TD1_STM_okuyucu_YARIM_satiri_birlestirir_SGI_3_1 import (
+    cekirdek,  # noqa: F401  (gerçek okuyucu aparatı)
+)
+from pemf_testkit.ortak.Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, yalin  # noqa: F401  (aparat)
 
 _KOK_HATA = "KP6 SIMULE ARIZA"
 

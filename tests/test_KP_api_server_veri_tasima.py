@@ -23,7 +23,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-import veri_tasima_aparati as vta
+
+from pemf_testkit import veri_tasima_aparati as vta
 
 LAN = ("192.168.1.80", 52011)
 CIHAZ = ("127.0.0.1", 50131)

@@ -23,14 +23,12 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
-for _p in (str(BACKEND), str(KOK)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
 
 #: uç → (kurcalanan takipli ağırlık, istek biçimi)
 UCLAR = {
@@ -50,9 +48,9 @@ _YOL = {
 
 _COCUK = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import io, json, math, os, random, struct, wave
 sys.path[:0] = [{kok!r}, {backend!r}]
 import numpy as np
@@ -122,7 +120,7 @@ def uc_sonuclari(tmp_path_factory):
     yol = tmp / "cocuk.py"
     uclar = {u: (_YOL[u], b) for u, (_, b) in UCLAR.items()}
     yol.write_text(
-        _COCUK.format(testler=str(TESTLER), kok=str(KOK), backend=str(BACKEND), uclar=uclar), encoding="utf-8"
+        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), uclar=uclar), encoding="utf-8"
     )
     p = kostur([str(yol)], cwd=tmp, env=env, sure=900)
     satir = [s for s in p.stdout.splitlines() if s.startswith("SONUC ")]

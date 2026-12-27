@@ -18,7 +18,9 @@ import csv
 import io
 
 import pytest
-from test_stm_red_ve_watchdog_seansi_DURDURUR import _aktif_seans_kur, _estop_bekle, ortam  # noqa: F401
+
+from pemf_testkit import kok
+from pemf_testkit.ortak.stm_red_ve_watchdog_seansi_DURDURUR import _aktif_seans_kur, _estop_bekle, ortam  # noqa: F401
 
 ETIKET = {
     ("kart_zaman_asimi", "tr"): "Acil Durduruldu (kart güvenlik zaman aşımı)",
@@ -142,14 +144,11 @@ def test_DY2_neden_eslemesi(sebep, kod):
 
 def test_DY2_kod_kumesi_arayuz_ve_sunucu_eslemesinde_AYNI():
     """Sunucunun yazdığı her kod hem PDF / CSV eşlemesinde hem arayüz eşlemesinde (yoksa "Acil Durduruldu" yalın kalır)."""
-    from pathlib import Path
 
     from servers import api_server as api
     from utils.seans_durum import DURDURMA_NEDENLERI
 
-    ts = (Path(__file__).resolve().parents[1] / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(
-        encoding="utf-8"
-    )
+    ts = (kok() / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     for kod in api.ACIL_DURDURMA_NEDENLERI.values():
         assert DURDURMA_NEDENLERI[kod] == f"seans.durdurmaNedeni.{kod}"
         assert f'{kod}: "seans.durdurmaNedeni.{kod}"' in ts, f"arayüz eşlemesinde yok: {kod}"

@@ -13,10 +13,19 @@ GERÇEK: `/api/session/start`, `/api/ai/pro/start`, `/api/history/`, tmp tedavi 
 
 from __future__ import annotations
 
-from kd_kalibrasyon_yardimci import odak_tahminci  # noqa: F401 (AI Pro önerisi ODAK tahmininden)
-from test_ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07 import U1, _oner_onayla_baslat, o  # noqa: F401 (fikstür)
-from test_KT1b_iki_baslat_bobin_basina_sure_Y402 import _BOBINLER, _govde, _satirlar, ortam  # noqa: F401 (fikstür)
-from test_KT1c_gecmis_listesi_baslatma_turu_Y411 import _kayit, _liste, _yeni_seans
+from pemf_testkit.kd_kalibrasyon_yardimci import odak_tahminci  # noqa: F401 (AI Pro önerisi ODAK tahmininden)
+from pemf_testkit.ortak.ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07 import (  # noqa: F401 (fikstür)
+    U1,
+    _oner_onayla_baslat,
+    o,
+)
+from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401 (fikstür)
+    _BOBINLER,
+    _govde,
+    _satirlar,
+    ortam,
+)
+from pemf_testkit.ortak.KT1c_gecmis_listesi_baslatma_turu_Y411 import _kayit, _liste, _yeni_seans
 
 
 def _baslat_durdur(o, onceki=None, **ek):  # noqa: F811

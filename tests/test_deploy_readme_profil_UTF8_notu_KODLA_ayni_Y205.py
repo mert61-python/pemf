@@ -7,11 +7,12 @@ kodla aynı kalır: iki kurulum betiğinin okuyucusu UTF-8 okumayı bırakırsa 
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @pytest.mark.parametrize("betik", ["setup_services.ps1", "install_backend_service.ps1"])

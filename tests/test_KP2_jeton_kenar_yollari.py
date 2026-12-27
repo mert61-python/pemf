@@ -27,7 +27,7 @@ ANALIZ = "/api/ai/vision/ornek_analiz"
 
 
 def _jwt(sub: str) -> str:
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 

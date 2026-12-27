@@ -28,12 +28,13 @@ SOZLESME:
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from launcher_onay_karari import db_kapisi_denetle, onay_sirasi_denetle
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.launcher_onay_karari import db_kapisi_denetle, onay_sirasi_denetle
+
+_KOK = kok()
 _MAIN = _KOK / "launcher" / "app" / "src" / "main.rs"
 _BACKEND = _KOK / "launcher" / "core" / "src" / "backend.rs"
 
@@ -54,7 +55,7 @@ def test_KRITIK_onaylamadan_ONCE_dbReady_okunur(main_rs):
     ⚠️ D1.35 (B-10.47): eskiden onayin 1200 karakter oncesinde `db_hazir_mi` ADINI ariyordu —
     `if backend::db_hazir_mi(port) == Some(false) && false {` mutantinda YESIL kaliyordu. Artik
     yorumu soyulmus main.rs'te start_backend Ok kolunun UST DUZEYINDE tam kosul ifadesi, onayin o
-    dalin DISINDA ve SONRASINDA oldugu aranir (`tests/launcher_onay_karari.py`)."""
+    dalin DISINDA ve SONRASINDA oldugu aranir (`tools/testkit/src/pemf_testkit/launcher_onay_karari.py`)."""
     onay_sirasi_denetle(main_rs)
 
 
@@ -104,7 +105,7 @@ def test_KARSIT_KANIT_bilinmiyorsa_guncelleme_DURMAZ(backend_rs):
 
 def launcher_db_alani(backend_rs_kaynak: str) -> list[str]:
     """`db_hazir_govdeden` gövdesinde (yorumsuz) okunan JSON alan adları."""
-    from rs_soyucu import blok_sonu, rs_soy
+    from pemf_testkit.rs_soyucu import blok_sonu, rs_soy
 
     soy, maske = rs_soy(backend_rs_kaynak), rs_soy(backend_rs_kaynak, dizeleri_bosalt=True)
     m = re.search(r"\bfn\s+db_hazir_govdeden\s*\([^)]*\)[^{]*\{", soy)

@@ -9,11 +9,12 @@ sekmesindeki kullanıcı düğmeyi göremez). Adlar arayüz kataloğundan okunur
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _ui(dil: str, ad: str) -> dict:

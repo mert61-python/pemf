@@ -20,9 +20,10 @@ Kamera açılmaz, ağa çıkılmaz.
 
 from __future__ import annotations
 
-import capraz
 import numpy as np
 import pytest
+
+from pemf_testkit import capraz
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 

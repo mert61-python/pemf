@@ -9,26 +9,15 @@ Koşum: bash $SP/aj.sh b pytest _inceleme/I18NI-A2.5/test_ts_yorum_soyucusu_dizg
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
+from pemf_testkit import kok
 
-def _kok() -> Path:
-    p = Path(__file__).resolve().parent
-    while not (p / "tools" / "i18n" / "kapsam.json").exists():
-        p = p.parent
-    return p
+KOK = kok()
 
-
-KOK = _kok()
-for _p in (KOK, KOK / "tests"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
-import test_i18n_anahtar_K3 as k3  # noqa: E402
-import test_i18n_kritik_K5 as k5  # noqa: E402
+from pemf_testkit.ortak import i18n_anahtar_K3 as k3  # noqa: E402
+from pemf_testkit.ortak import i18n_kritik_K5 as k5  # noqa: E402
 
 ORNEK = (
     "input.accept = 'image/*';\n"

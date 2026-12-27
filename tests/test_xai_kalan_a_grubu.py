@@ -12,14 +12,15 @@ A6: termal/ses uçlarında CAM yöntemi dışa açıldı — allowlist DIŞI de�
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 _BEKLENEN_OLCUMLER = {
     "ear_angle",

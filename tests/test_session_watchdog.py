@@ -16,6 +16,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from pemf_testkit import PLUGIN_YOLU
+
 
 class _TurBitti(BaseException):
     """Döngüyü tek tur sonra durdurur (BaseException: döngünün `except Exception`ı yakalamaz)."""
@@ -160,8 +162,8 @@ def test_KRITIK_arka_plan_baslaticisi_SURE_WATCHDOG_unu_baslatir(monkeypatch):
     `test_lifespan_mdns_kaydi.py` conftest kaydıyla doğrular.)"""
     from servers import api_server, efield_live
 
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve()
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
     gercek = c._GERCEK_ARKA_PLAN_BASLATICI
     baslatilan = []
 

@@ -30,7 +30,7 @@ def acilis(monkeypatch):
         cagri.append(threading.current_thread().name)
         isindi.set()
 
-    # Eski anahtar AÇIK bile olsa açılış ısıtmaz (`tests/conftest.py` süitte 0 verir).
+    # Eski anahtar AÇIK bile olsa açılış ısıtmaz (`tools/testkit/src/pemf_testkit/plugin.py` süitte 0 verir).
     monkeypatch.setenv("PEMF_SCRATCH_WARMUP", "1")
     monkeypatch.setattr(ipd, "isit", _isit)
     monkeypatch.setattr(ipd, "durum", lambda: "yok")

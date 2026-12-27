@@ -18,7 +18,8 @@ import io
 import threading
 
 import httpx
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, uclari_bagla
 
 N = 10_001
 

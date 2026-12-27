@@ -13,7 +13,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 CORE = KOK / "firmware" / "stm32_pemf" / "Core"
 
 #: Bayat (yanlış) iddialar — STM firmware kaynaklarının HİÇBİRİNDE geçmemeli.

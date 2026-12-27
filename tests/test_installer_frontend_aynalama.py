@@ -19,10 +19,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BACKEND = KOK / "tools" / "build" / "build_backend_exe.ps1"
 KURUCU = KOK / "tools" / "build" / "build_installer.ps1"
 

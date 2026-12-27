@@ -32,14 +32,11 @@ hastanın doz aldığını sanıyor; geçmiş, PDF ve KPI bunu doğruluyor. Hata
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 _PF = KOK / "frontend" / "ui" / "src"
 
@@ -448,8 +445,8 @@ def test_KRITIK_arayuz_sokulu_ESP_satirini_ETIKETLER():
     MUTASYON: `hwLabel`daki "ESP (sökülü)" değerini "ESP"ye geri çevir → KIRMIZI.
     """
     # I18N: etiket katalogda — kaynak anahtari KULLANIR, TR degeri birebir "ESP (sökülü)" ve EN dolu (metin_kapisi).
-    import i18n_yardimci as iy
-    from c_soyucu import c_soy
+    from pemf_testkit import i18n_yardimci as iy
+    from pemf_testkit.c_soyucu import c_soy
 
     dosya = "frontend/ui/src/components/domain/SessionDetailModal.tsx"
     src = c_soy((_PF / "components" / "domain" / "SessionDetailModal.tsx").read_text(encoding="utf-8"))

@@ -30,11 +30,12 @@ dokunulmadi; bunun yerine listenin ESKIMESI engellendi.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _EXTRACT = _KOK / "launcher" / "core" / "src" / "extract.rs"
 _FLOW = _KOK / "launcher" / "core" / "src" / "flow.rs"
 _NSI = _KOK / "launcher" / "app" / "windows" / "hooks.nsi"
@@ -85,7 +86,7 @@ def _kok_girdileri() -> set[str]:
     `join(format!("…"))` ya da `p.push("…")` biçimindeki yeni bir kök durum dosyası kapıyı YEŞİL bırakıyordu (ölçüldü). Artık: tüm launcher
     üretim kaynağı, YORUM-SOYULMUŞ (dizge-farkında), test modülleri hariç; sabitlerin DEĞERİ çözülür; yer tutuculu `format!` (ör.
     `auth_session.bin.{pid}.tmp` geçici adı) öngörülemez ad olduğundan sayılmaz."""
-    from kaynak_soyucu import rust_soy
+    from pemf_testkit.kaynak_soyucu import rust_soy
 
     kaynaklar = [
         _test_bloklari_disinda(rust_soy(p.read_text(encoding="utf-8", errors="replace"))) for p in _LAUNCHER_KAYNAK

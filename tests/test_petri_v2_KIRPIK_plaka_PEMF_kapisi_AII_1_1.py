@@ -19,9 +19,10 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
+
+from pemf_testkit import capraz
 
 KAHIN = Path(__file__).resolve().parent / "kahin" / "hoca_cv_2026_10"
 _YOLO = "ai_hub/inference_petri_dish/yolo11m-seg.onnx"

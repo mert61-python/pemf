@@ -12,9 +12,10 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-import capraz
 import numpy as np
 import pytest
+
+from pemf_testkit import capraz
 
 
 def _sahte(torch):

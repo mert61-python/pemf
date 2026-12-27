@@ -22,7 +22,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from betik_alt_sureci import betik_modulu
+
+from pemf_testkit.betik_alt_sureci import betik_modulu
 
 KOK = "kok-sahte-e234"
 YONETICI = "yonetici-sahte-e234"

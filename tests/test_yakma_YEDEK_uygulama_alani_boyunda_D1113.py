@@ -19,9 +19,10 @@ import importlib
 import re
 from pathlib import Path
 
-from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
+from pemf_testkit import kok
+from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 LINKER = KOK / "firmware" / "stm32_pemf" / "STM32F429ZITX_FLASH.ld"
 
 

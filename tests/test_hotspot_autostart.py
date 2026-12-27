@@ -23,14 +23,13 @@ Kilitlenen değişmezler:
 """
 
 import os
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))  # `tests` paket değil (conftest tabanlı toplama)
-import capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
+from pemf_testkit import kok
+
+KOK = kok()
+from pemf_testkit import capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
 
 # ⚠️ HOTSPOT WINDOWS'A ÖZGÜDÜR (2026-08-12). `_start_hotspot_safe` daha ikinci koşulda
 # `if os.name != "nt": return` ile ERKEN DÖNER (apps/backend/backend_service.py:545) — Mobile Hotspot API
@@ -199,7 +198,7 @@ def test_KRITIK_arayuzde_KABLOSUZ_BAGLANTI_satiri_VAR():
     s = capraz.oku("frontend/ui/src/components/domain/GatewayStatusPanel.tsx")
     # I18N: etiket kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (kaynak anahtarı kullanıyor + TR birebir "Kablosuz Bağlantı" + EN dolu).
     # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar (dosya yoksa yukarıda atlanır).
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     anahtar = "ayarlar.sistemDurumu.kablosuzBaglanti"
     # Y231 (BE 3b · sahip 31.10): satır adı ne olduğunu söyler — "Kablosuz Bağlantı" → "Cihaz Wi-Fi'si (PEMF-Gateway)".

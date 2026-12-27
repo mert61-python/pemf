@@ -17,11 +17,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ESKI = {
     "tr": re.compile(r"Kontrol (ekran|sekme)|Kontrol →|→ Kontrol\b|Kontrol'ü"),
     "en": re.compile(r"Control (screen|tab)|Control →|→ Control\b"),

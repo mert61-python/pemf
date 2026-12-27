@@ -22,14 +22,15 @@ import math
 import threading
 import time
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)  # her kare lokalize edilsin (kayıp hemen görülsün)
@@ -57,7 +58,7 @@ def _yerellestirme(o, monkeypatch):
 
 
 def _son_paket_sifir_mi(o) -> bool:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return not any(d > 0 for d in paket_coz(o.hc.core._hw_send_queue.paketler[-1])[0])
 
@@ -248,8 +249,9 @@ class _SahteKamera:
 
 
 def test_KRITIK_D185_DONGU_kabin_disi_hedefi_SURMEZ(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:

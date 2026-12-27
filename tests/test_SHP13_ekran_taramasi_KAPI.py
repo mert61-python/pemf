@@ -13,9 +13,10 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("ekran_taramasi_shp13", KOK / "tools" / "ci" / "ekran_taramasi.py")
 et = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(et)

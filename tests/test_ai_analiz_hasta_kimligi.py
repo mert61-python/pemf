@@ -27,15 +27,11 @@ GERİ ALINAMAZDI (ad hâlâ orada ama kimlik artık "kesin" görünür).
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 _PF = KOK / "frontend" / "ui" / "src"
 
@@ -243,7 +239,7 @@ def test_KRITIK_arayuz_patient_id_GONDERIYOR():
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     src = c_soy((_PF / "screens" / "AiHubScreen.tsx").read_text(encoding="utf-8"))
     assert "patient_id: hasta.id" in src, "analiz kaydi hasta KIMLIGINI gondermiyor"
@@ -260,7 +256,7 @@ def test_KRITIK_A62_kimlikli_hastada_AD_YEDEGI_YOK():
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("frontend/ui/src/utils", izlenen=True)
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     src = c_soy((_PF / "utils" / "sonAnaliz.ts").read_text(encoding="utf-8"))
     assert "kimlikAnahtari(hasta?.id), adAnahtari(hasta?.name)" not in src, (

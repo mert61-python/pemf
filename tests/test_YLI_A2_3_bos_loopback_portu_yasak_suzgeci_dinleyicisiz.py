@@ -19,10 +19,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = next(p for p in Path(__file__).resolve().parents if (p / "versions.json").exists())
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 YASAK = [8000, 8100, 1883, 5173, 8177, 8200]  # kapı sabiti — betikten OKUNMAZ
 _PWSH = shutil.which("pwsh")

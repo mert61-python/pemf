@@ -5,6 +5,8 @@ import os
 
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 
 def _reset_auth_cache():
     import servers.auth as auth
@@ -215,9 +217,8 @@ def test_main_baglanilan_hostu_YAYINLAR():
 def test_server_env_profili_TRUSTED_PROXIES_beyan_eder():
     """İkinci savunma katmanı: kod kuralından bağımsız olarak infra/deploy/server.env loopback'i
     açıkça ters-proxy ilan etmeli. Biri kaldırılsa diğeri açığı kapatmaya devam eder."""
-    from pathlib import Path
 
-    env = (Path(__file__).resolve().parent.parent / "infra" / "deploy" / "server.env").read_text(encoding="utf-8")
+    env = (kok() / "infra" / "deploy" / "server.env").read_text(encoding="utf-8")
     satir = [s.strip() for s in env.splitlines() if s.strip().startswith("PEMF_TRUSTED_PROXIES=")]
     assert satir, "server.env PEMF_TRUSTED_PROXIES beyan etmiyor (ters-proxy fail-closed değil)"
     assert "127.0.0.1" in satir[0]

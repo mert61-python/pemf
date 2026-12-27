@@ -30,10 +30,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
 MOSQ = KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"  # Y205 · S-D5.16: üçüncü okuyucu
@@ -47,9 +48,9 @@ if PWSH is None:
 if PS51 is None:
     capraz.atla("Windows PowerShell 5.1 (powershell.exe) bulunamadı")
 
-import test_install_backend_service_BOZUK_API_PORT_DURDURUR_Y44_D5M3 as D5M3  # noqa: E402
-from test_install_backend_service_FW_kurali_ICERIKLE_D5H1 import betik_fonksiyonu  # noqa: E402
-from test_setup_services_firewall_kaniti import _ps_lit  # noqa: E402
+from pemf_testkit.ortak import install_backend_service_BOZUK_API_PORT_DURDURUR_Y44_D5M3 as D5M3  # noqa: E402
+from pemf_testkit.ortak.install_backend_service_FW_kurali_ICERIKLE_D5H1 import betik_fonksiyonu  # noqa: E402
+from pemf_testkit.ortak.setup_services_firewall_kaniti import _ps_lit  # noqa: E402
 
 YORUMLAYICI = {"PS7": PWSH, "PS51": PS51}
 BETIKLER = {"setup": SETUP, "install": BETIK}

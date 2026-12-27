@@ -16,8 +16,9 @@ hiç sürülmemiş bobin 8 için sahte "STOP DOĞRULANAMADI" (409) alarmı üret
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 _SEANS = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]}
 _TEKIL = {"freq": 100, "duty": 40, "phase": 0, "duration": 600, "start": True}
@@ -25,7 +26,7 @@ _TEKIL = {"freq": 100, "duty": 40, "phase": 0, "duration": 600, "start": True}
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.ls, "esp_etkin", lambda: True)  # ESP dönüşü: bobin 8 de sürülebilir
@@ -39,7 +40,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _son_duty(o):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return paket_coz(o.hc.core._hw_send_queue.paketler[-1])[0]
 

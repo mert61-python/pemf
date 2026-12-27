@@ -32,14 +32,11 @@ acik kalir (depo kurali: bobinler her seyden once durur). Bunun kendi testi asag
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 ESKI_BANNER = "-> STM_READY: DDS v2.3 (5-ch SYM-BIPOLAR uni=0x00 + HW_SYNC@PB1) Waiting for commands..."
 #: TD1 · Y68: TD1 sonrası firmware paket boyunu BEYAN eder (`proto=` / `pkt=`); `uni=` basıp pkt= basmayan eski banner
@@ -346,9 +343,10 @@ def test_KRITIK_UYUMSUZ_firmware_ACIL_DURDURMAYI_engellemez(istemci, uyumsuz_cek
     hic sayilmiyordu — "uyumsuzlukta STM STOP'u atla" mutantinda YESIL kaliyordu (kor). Artik
     GERCEK `HardwareController` STOP'u verir, paket donanim kuyruguna gider (firmware aynasiyla
     cozulur, duty 0) ve yanit `stmStopped` der. Teyit (`confirmed`) BILEREK olculmez (A-63 → D1.105)."""
-    from kayitci_donanim import gercek_hc, paket_coz
     from servers import api_server
-    from topoloji import TUM_STM
+
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.topoloji import TUM_STM
 
     # ESP yayini olculmez; False → ack-bekcisi is parcacigi DOGMAZ (test sonrasina tasmasin).
     monkeypatch.setattr(api_server, "_mqtt_publish", lambda topic, payload: False)

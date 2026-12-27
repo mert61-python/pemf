@@ -30,14 +30,14 @@ kaçmamalı.
 from __future__ import annotations
 
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
-from stlink_sahte import liste as stlink_liste  # T-b: sahte yakıcı `-l st-link` prob listesi
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "apps" / "backend"))
+from pemf_testkit import kok
+from pemf_testkit.stlink_sahte import liste as stlink_liste  # T-b: sahte yakıcı `-l st-link` prob listesi
+
+KOK = kok()
 
 from utils import stm_yakma as sy  # noqa: E402
 

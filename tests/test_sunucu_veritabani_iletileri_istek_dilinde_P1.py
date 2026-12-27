@@ -14,16 +14,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import sys
 from datetime import datetime, timedelta
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-for p in (KOK, KOK / "apps" / "backend"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils import ceviri  # noqa: E402
 
@@ -55,7 +52,7 @@ def test_KRITIK_hesap_kayit_ve_sifirlama_iletileri_istek_dilinde(tmp_path):
 
 # ── toplu silme üst sınırı (400 gövdesi) ────────────────────────────────────────────────────────────
 def test_KRITIK_toplu_silme_ust_siniri_iletisi_istek_dilinde(tmp_path, monkeypatch):
-    from veri_tasima_aparati import cihaz_kur
+    from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
     tdb, hdb = cihaz_kur(monkeypatch, tmp_path / "A")
     hasta = [str(i) for i in range(1, 502)]
@@ -83,7 +80,8 @@ ESKI_DISK_METNI = (
 
 def test_KRITIK_disk_kritik_nedeni_TR_bayt_bayt_EN_istek_dilinde(tmp_path, monkeypatch):
     from database.treatment_history_db import disk_kritik_sebebi_mi
-    from veri_tasima_aparati import cihaz_kur
+
+    from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
     tdb, _ = cihaz_kur(monkeypatch, tmp_path / "A")
     tdb.get_disk_space_status = lambda: {"critical": True, "free_mb": 5, "threshold_mb": 100}
@@ -106,7 +104,7 @@ def test_KRITIK_disk_kritik_nedeni_TR_bayt_bayt_EN_istek_dilinde(tmp_path, monke
 
 def test_disk_kritik_ayrintisiz_degerde_f_dizgisiyle_ayni_None_basar(tmp_path, monkeypatch):
     """Ölçü okunamamışsa eski f-dizgisi `None` basardı; katalog çağrısı da aynı metni verir (kati kipte yer tutucu eksik DEĞİL)."""
-    from veri_tasima_aparati import cihaz_kur
+    from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
     tdb, _ = cihaz_kur(monkeypatch, tmp_path / "A")
     tdb.get_disk_space_status = lambda: {"critical": True}
@@ -161,7 +159,8 @@ def test_KRITIK_saat_suphesi_metni_TR_bayt_bayt_EN_gosterimde():
 def test_KRITIK_saat_suphesi_GERCEK_uretici_degeri_gosterim_desenine_uyar(tmp_path, monkeypatch):
     """Desen, kaynağın gerçekten yazdığı değere uymalı (aksi hâlde EN görünümde Türkçe parça kalırdı)."""
     from database.thdb_bakim import saat_suphesi_metni
-    from veri_tasima_aparati import cihaz_kur
+
+    from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
     tdb, _ = cihaz_kur(monkeypatch, tmp_path / "A")
     ileri_tavan = (datetime.now() + timedelta(days=5)).isoformat(timespec="seconds")
@@ -186,7 +185,8 @@ def test_KRITIK_ayarlar_ucu_saat_suphesini_istek_dilinde_gosterir_veri_degismez(
     from fastapi.testclient import TestClient
     from servers import api_server as api_mod
     from servers import system_router as sr
-    from veri_tasima_aparati import cihaz_kur
+
+    from pemf_testkit.veri_tasima_aparati import cihaz_kur
 
     tdb, hdb = cihaz_kur(monkeypatch, tmp_path / "A")
     monkeypatch.setattr(sr, "_pii_ayar_db", lambda: tdb)
@@ -213,9 +213,10 @@ def test_saat_suphesi_yardimcisi_dile_gore_cevirir_veri_degismez():
 # ── disk kritik: GERÇEK uçlar (seans başlatma 503 + /api/health dbSebep) istek dilinde ───────────────────
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import api_server as _api0
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_hazir = _api0._kayit_db_hazir
     ns = ap.kur(monkeypatch, tmp_path)

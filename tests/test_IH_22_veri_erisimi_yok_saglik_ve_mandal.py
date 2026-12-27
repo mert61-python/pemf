@@ -15,15 +15,14 @@ VARLIĞINI denetlerken İZİN hatası fırlatıp "okunamayan dosya → KURULU" k
 from __future__ import annotations
 
 import json
-import logging
 import os
 import subprocess
-import types
 
 import pytest
 
+from pemf_testkit.ortak.IH_22_veri_erisimi_yok_saglik_ve_mandal import TR, _ac_hata_ile, _cekirdek
+
 _WIN = pytest.mark.skipif(os.name != "nt", reason="Windows ACL")
-TR = "Bu Windows hesabının PEMF verisine erişimi yok — başlatıcıdaki paylaşım kartıyla erişim verin."
 EN = "This Windows account has no access to the PEMF data — grant access with the sharing card in the launcher."
 
 
@@ -64,24 +63,6 @@ def _gercek_ret_zinciri(kok):
         except RuntimeError as r:
             return r
     raise AssertionError("ret uygulanmadı")
-
-
-def _cekirdek(kok):
-    return types.SimpleNamespace(
-        db_acilis_hatalari={},
-        db_acilis_ayrintilari={},
-        app_data_dir=kok,
-        logger=logging.getLogger("ih22"),
-        stm_is_connected=False,
-        stm_uyumlu=None,
-    )
-
-
-def _ac_hata_ile(exc):
-    def _ac():
-        raise exc
-
-    return _ac
 
 
 @_WIN

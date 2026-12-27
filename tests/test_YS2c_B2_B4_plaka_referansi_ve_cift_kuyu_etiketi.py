@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import time
 
-import ai_pro_aparati as ap
 import pytest
-from test_YS2a_B1_ai_pro_seans_KAYDI_gercek_surus import _dongu_bitmesini_bekle, _ortam
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.YS2a_B1_ai_pro_seans_KAYDI_gercek_surus import _dongu_bitmesini_bekle, _ortam
 
 REFERANS = [{"etiket": "D3", "x": 1.0, "y": 2.0}]
 ODAK = {"doz_mT": 1.43, "kip": "KUYUCUK", "frek_hz": 100.0}
@@ -40,8 +41,9 @@ def petri(monkeypatch):
 
 
 def test_KRITIK_B2_SURESI_DOLAN_seans_odak_ayarini_ve_PLAKA_REFERANSINI_birakir(monkeypatch, tmp_path, petri):
-    from kayitci_donanim import gercek_hc
     from servers import ai_approval
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns, _durum = _ortam(monkeypatch, tmp_path, pencere_s=30.0, mod="bulundu")
     try:

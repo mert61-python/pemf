@@ -24,7 +24,8 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import TUM_STM
+
+from pemf_testkit.topoloji import TUM_STM
 
 _DOSYA = "estop_mandali.json"
 

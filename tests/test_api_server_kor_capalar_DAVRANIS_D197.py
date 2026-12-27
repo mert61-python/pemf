@@ -20,14 +20,16 @@ import ast
 import inspect
 import threading
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     ns.c = TestClient(ns.api.app, client=("127.0.0.1", 51237))

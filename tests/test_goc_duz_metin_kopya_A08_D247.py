@@ -19,15 +19,13 @@ from __future__ import annotations
 import logging
 import os
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok, sahte_sqlcipher
+
+KOK = kok()
 
 K = "D247-at-rest-anahtar"
 PII = "HastaAdi-D247-Boncuk"

@@ -17,17 +17,19 @@ import asyncio
 import threading
 import time
 
-import ai_pro_aparati as ap
 import pytest
-import veri_tasima_aparati as vta
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import veri_tasima_aparati as vta
 
 PAROLA = "D2-4-2-parola"
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from utils import data_export as de
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:

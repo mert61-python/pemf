@@ -26,14 +26,11 @@ SOZLESME:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pemf_testkit import kok
 
-_KOK = Path(__file__).resolve().parents[1]
+_KOK = kok()
 
 
 @pytest.fixture()

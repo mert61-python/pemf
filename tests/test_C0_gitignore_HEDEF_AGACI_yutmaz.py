@@ -15,7 +15,9 @@ import fnmatch
 import subprocess
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 #: PLAN-C §a hedef ağacının her klasörü için örnek YENİ dosya (bugün yoklar; C aşamaları ekleyecek).
 ORNEKLER = [

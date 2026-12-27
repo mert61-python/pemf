@@ -17,9 +17,10 @@ import ast
 import importlib.util
 import re
 import subprocess
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _mmz():

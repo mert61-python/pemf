@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 import sys
 
-from sahte_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
+from pemf_testkit.sahte_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
 
 
 def _kos(monkeypatch, capsys, http_davranis: str) -> tuple[int, str, SahteBackend]:

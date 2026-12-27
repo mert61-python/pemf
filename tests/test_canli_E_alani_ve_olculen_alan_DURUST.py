@@ -22,8 +22,9 @@ from __future__ import annotations
 
 import time as _gercek_zaman
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 class _ModulSaati:
@@ -50,8 +51,9 @@ def _baglam(ef, model=None):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import efield_live as ef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     ef.set_context([])
@@ -226,7 +228,7 @@ def test_KARSIT_D176c_CSV_li_seansta_olculen_yogunluk_GORUNUR(kayit):
 
 def test_KRITIK_alan_sensoru_SUSUNCA_anlik_olculen_yogunluk_DUSER_zirve_KALIR(kayit, monkeypatch):
     """D1.67 açık-2: susan alan sensörünün son değeri seans kartında 'anlık' gibi kalmaz; seans tepesi kayıttır, kalır."""
-    from dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
     api, live_state, k, _ = kayit
     saat = _ModulSaati()

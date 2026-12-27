@@ -14,11 +14,12 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-from pathlib import Path
 
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import TESTKIT_YOLU, kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("firmware_kapsam_ct2f", KOK / "tools" / "ci" / "firmware_kapsam.py")
 fk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fk)
@@ -81,7 +82,7 @@ def test_KRITIK_gcc_portu_MSVC_kolu_AYNEN_GCC_kolu_VAR():
 
 
 def test_KRITIK_aparat_gcc_kolu_HAL_DONUSTURMEZ_kapsami_olculenlere_verir():
-    t = (KOK / "tests" / "firmware_dongu_aparat.py").read_text(encoding="utf-8")
+    t = (TESTKIT_YOLU / "pemf_testkit" / "firmware_dongu_aparat.py").read_text(encoding="utf-8")
     assert 'if tur == "gcc":\n        return _derle_gcc(' in t
     gcc = t[t.index("def _derle_gcc(") : t.index("def kos(")]
     kod = gcc.split('"""', 2)[2]  # belge dizesi dışı

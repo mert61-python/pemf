@@ -21,17 +21,13 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from kabin_fiziksel_poz import fiziksel_poz as _fiziksel_poz
-from kabin_fiziksel_poz import genis_aci_ic_parametre
-from kabin_fiziksel_poz import izdusur as _izdusur
+
+from pemf_testkit.kabin_fiziksel_poz import fiziksel_poz as _fiziksel_poz
+from pemf_testkit.kabin_fiziksel_poz import genis_aci_ic_parametre
+from pemf_testkit.kabin_fiziksel_poz import izdusur as _izdusur
+from pemf_testkit.ortak.koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED import _aruco_yamala, _ct
 
 HATA_MM = 5.0
-
-
-def _ct():
-    from ai_hub.cv_ortak import coord_transform as ct
-
-    return ct
 
 
 # AI-2 C6: v1 `phantom_cv` / `petri_cv` emekli → hocanın v3 / v2'si (ürün yükleyicilerinin profili).
@@ -40,7 +36,7 @@ def kurulum(request):
     import importlib
 
     ct = _ct()
-    from kabin_test_geometrisi import sabit_kabin
+    from pemf_testkit.kabin_test_geometrisi import sabit_kabin
 
     # TD4: sabit test kabini — ürün saha kabininde (2026-10-14) lens tabandan 2 cm ve hedef düzlemi (-20) tabanın ALTINDA;
     # bu kapı dönüşümün DOĞRULUĞUNU tutarlı bir geometride ölçer (ürün geometrisi sahibe / Tezgâh-2).
@@ -151,44 +147,11 @@ def test_KRITIK_D1100_ret_turu_ValueError_ALT_SINIFI_ve_ADLANDIRILMIS():
 
 
 # ── Tüketiciler: geçersiz kesişim → bölge "konum çözülemedi" (sayı UYDURULMAZ, doz yok, çizim/aday/XAI/bağlam dürüst) ──
-from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (  # noqa: E402,F401 — aparat
+from pemf_testkit.ortak.em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (
     _KayitciDoz,
     fantom_hatti,
     petri_hatti,
 )
-
-
-def _red_sinifi():
-    ct = _ct()
-    return getattr(ct, "KesisimGecersiz", ValueError)  # düzeltme öncesi ağaçta sınıf yok
-
-
-def _aruco_yamala(mod, monkeypatch, cozulemeyen, yalniz_kabul=None):
-    """ArUco kipini aç: poz var; `cozulemeyen` piksellerde dönüşüm REDDEDER, diğerlerinde kabin içi nokta döner."""
-
-    class _Poz:
-        marker_id = 0
-        tvec = np.zeros((3, 1))
-        # TD4: fiziksel DÜZ işaret (üst kenarı görüntüde yukarı, yüzü kameraya). `R = I` kâğıdı TERS gösterir
-        # (işaretin +Y'si kamerada aşağı) → hat artık `marker_upside_down` der ve sonuç sürülmez.
-        R = np.diag([1.0, -1.0, -1.0])
-        rvec = np.zeros((3, 1))
-        reproj_error_px = 0.5
-        marker_pos_cabin_mm = np.zeros(3)
-
-    Red = _red_sinifi()
-
-    def _p2c(px, *a, **k):
-        # yalniz_kabul verilirse YALNIZ o piksel cozulur (kuyu merkezi), diger HER piksel (kontur) reddedilir.
-        if yalniz_kabul is not None and not (abs(px[0] - yalniz_kabul[0]) < 0.5 and abs(px[1] - yalniz_kabul[1]) < 0.5):
-            raise Red('kesisim kabin DISINDA (test)')
-        if any(abs(px[0] - c[0]) < 0.5 and abs(px[1] - c[1]) < 0.5 for c in cozulemeyen):
-            raise Red("isin hedef duzlemini kameranin ARKASINDA kesiyor (test)")
-        return np.array([-40.0 + 0.01 * px[0], 1.0, -10.0])
-
-    monkeypatch.setattr(mod, "detect_aruco_marker", lambda *a, **k: type("M", (), {"corners_px": np.zeros((4, 2))})())
-    monkeypatch.setattr(mod, "solve_cabin_pose", lambda *a, **k: _Poz())
-    monkeypatch.setattr(mod, "pixel_to_cabin_mm", _p2c)
 
 
 def test_KRITIK_D1100_fantom_ArUco_COZULEMEYEN_bolge_konumsuz_dozsuz_ve_CIZILIR(fantom_hatti, monkeypatch):

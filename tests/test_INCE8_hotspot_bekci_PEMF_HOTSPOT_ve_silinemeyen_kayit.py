@@ -18,7 +18,8 @@ import os
 import time
 
 import pytest
-from hotspot_winrt_sahte import SahteMakine
+
+from pemf_testkit.hotspot_winrt_sahte import SahteMakine
 
 ps51_gerek = pytest.mark.skipif(os.name != "nt", reason="Windows yok")
 AP_PEMF = {"ssid": "PEMF-Gateway", "parola": "kedi-limon-bulut-elma-defne-47", "durum": "Off"}

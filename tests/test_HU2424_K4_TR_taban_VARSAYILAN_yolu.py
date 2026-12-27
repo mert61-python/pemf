@@ -10,12 +10,11 @@ eski Masaüstü yolu (bulunamazsa K4 gerekçesini söyleyerek atlar — CI'da DE
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from tools.i18n import ortak  # noqa: E402
 

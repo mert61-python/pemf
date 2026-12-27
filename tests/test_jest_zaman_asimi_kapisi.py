@@ -33,11 +33,12 @@ olcer. Ust sinir da vardir: zaman asimini surekli yukseltmek, GERCEK bir sonsuz 
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _JEST_CONFIG = _KOK / "frontend" / "ui" / "jest.config.js"
 
 #: Alt sinir — soguk transform penceresini kapatacak kadar. 5000 (jest varsayilani) CI'da

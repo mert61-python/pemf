@@ -32,9 +32,10 @@ BOLMENIN YERINDE KALDIGINI kilitler.
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ANA = KOK / "apps" / "backend" / "database" / "treatment_history_db.py"
 
 #: Ayrilan kumeler — modul dosyasi -> karisim sinifi.

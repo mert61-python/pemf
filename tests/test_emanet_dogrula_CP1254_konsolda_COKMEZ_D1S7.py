@@ -9,10 +9,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
 from cryptography.fernet import Fernet
 
-DEPO = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
+DEPO = kok()
 BETIK = str(DEPO / "tools" / "dev" / "hasta_anahtari_emanet.py")
 
 

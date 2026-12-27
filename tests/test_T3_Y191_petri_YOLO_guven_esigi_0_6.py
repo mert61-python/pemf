@@ -17,6 +17,8 @@ import inspect
 
 import pytest
 
+from pemf_testkit import kok
+
 
 def _boru_hatti_varsayilani() -> float:
     from ai_hub.inference_petri_dish.petri_cv_v2.pipeline import PetriCvPipeline
@@ -55,11 +57,8 @@ def test_KARSIT_acik_gonderilen_guven_YINE_gecer_sinirlar_ayni():
 def test_KRITIK_AI_Pro_petri_saglayicisi_guveni_GONDERMEZ_varsayilanda_kalir():
     """AI Pro petri sağlayıcısı boru hattını `yolo_conf` vermeden kurar → sahip kararı (0,6) AI Pro'da da geçerli (ayrı kopya yok)."""
     import ast
-    from pathlib import Path
 
-    kaynak = (Path(__file__).resolve().parents[1] / "apps" / "backend" / "servers" / "ai_pro_hedef.py").read_text(
-        encoding="utf-8"
-    )
+    kaynak = (kok() / "apps" / "backend" / "servers" / "ai_pro_hedef.py").read_text(encoding="utf-8")
     cagrilar = [
         n
         for n in ast.walk(ast.parse(kaynak))

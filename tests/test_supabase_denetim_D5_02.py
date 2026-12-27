@@ -16,11 +16,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 
 
 def _arac():

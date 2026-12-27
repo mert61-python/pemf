@@ -28,6 +28,8 @@ from types import SimpleNamespace
 
 import pytest
 
+import pemf_testkit
+
 SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"
@@ -292,7 +294,7 @@ def test_KARSIT_kart_STOPu_KABUL_ederse_teyitli(ortam):
 
 
 def _yanitsiz_metni(dil: str) -> str:
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     return iy.katalog("sunucu", dil)["firmware.estopKartYanitsiz"]
 
@@ -379,8 +381,9 @@ def test_ESP_ACIK_kolu_STM_reddi_teyidi_yine_DUSURUR(ortam, monkeypatch):
 def test_red_metni_backend_ve_arayuzde_AYNI():
     """Tek kaynak çifti: `stm32_kimlik.ESTOP_KART_RED_METNI` ↔ arayüz kataloğu `guvenlik.acilDurdur.kartRedGovde` (kritik; `emergencyStop.ts`
     sabiti I18N-P1'de kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi: iki taraf hâlâ BAYT BAYT aynı metin)."""
-    import i18n_yardimci as iy
     from utils.stm32_kimlik import ESTOP_KART_RED_METNI
+
+    from pemf_testkit import i18n_yardimci as iy
 
     anahtar = "guvenlik.acilDurdur.kartRedGovde"
     assert iy.katalog("arayuz", "tr")[anahtar] == ESTOP_KART_RED_METNI, (
@@ -394,13 +397,12 @@ def test_red_metni_backend_ve_arayuzde_AYNI():
 
 def test_T2D1_yanitsiz_metni_KRITIK_listede_ve_iki_dilde():
     import json
-    from pathlib import Path
 
     from utils.stm32_kimlik import ESTOP_KART_YANITSIZ_METNI
 
     assert _yanitsiz_metni("tr") == ESTOP_KART_YANITSIZ_METNI
     assert _yanitsiz_metni("en") and _yanitsiz_metni("en") != ESTOP_KART_YANITSIZ_METNI
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     kritik = json.loads((kok / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
     assert any(
         g.get("yuzey") == "sunucu" and g.get("anahtar") == "firmware.estopKartYanitsiz" for g in kritik["anahtarlar"]

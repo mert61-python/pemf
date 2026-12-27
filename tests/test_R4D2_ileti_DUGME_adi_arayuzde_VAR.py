@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import re
 
-import i18n_yardimci as iy
 import pytest
+
+from pemf_testkit import i18n_yardimci as iy
 
 _ACAN = "'\"«“‘"
 _KAPAYAN = "'\"»”’"

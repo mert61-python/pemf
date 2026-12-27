@@ -14,12 +14,10 @@ from __future__ import annotations
 
 import ast
 import re
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from tools.i18n import launcher_uret, ortak  # noqa: E402
 

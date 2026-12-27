@@ -14,13 +14,14 @@ from __future__ import annotations
 
 import time
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -39,7 +40,7 @@ def _komut(o, cmd, **params):
 
 
 def _run_paketleri(o, once):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return [p for p in o.hc.core._hw_send_queue.paketler[once:] if any(x > 0 for x in paket_coz(p)[0])]
 
@@ -104,7 +105,7 @@ def test_KRITIK_D196_aktif_seansta_eski_START_KOSU_KAYDI_acar(o):
 def test_KARSIT_Y8_stop_all_coils_stop_coil_ve_0_Hz_DOGRULAMAYA_TAKILMAZ(o):
     """STOP yolları parametre doğrulamasından ve mandaldan bağımsız: E-stop mandallıyken de stop_all_coils 200 + STOP;
     0 Hz `start_coil` (A-05 = STOP) kesirli süreyle bile STOP üretir (422 DEĞİL)."""
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     _komut(o, "start_coil", coil_id=3, freq=100, duty=40, phase=0, duration=5)
     o.api._emergency_stop_all("manual")

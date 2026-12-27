@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from test_ODK_odak_alan_ve_oneri import A, K, _DogruModel, _plaka  # noqa: F401  aynı düzenek
+
+from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import A, K, _DogruModel, _plaka  # noqa: F401  aynı düzenek
 
 
 class _ZayifYonModel(_DogruModel):

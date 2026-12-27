@@ -32,7 +32,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _YERLI = _KOK / "frontend" / "ui" / "modules" / "apk-installer" / "android" / "src" / "main"
 _SERVIS = _YERLI / "java" / "expo" / "modules" / "apkinstaller" / "IndirmeServisi.kt"
 _MODUL = _YERLI / "java" / "expo" / "modules" / "apkinstaller" / "ApkInstallerModule.kt"
@@ -55,9 +57,9 @@ def _yorumsuz(kaynak: str) -> str:
 
     ⚠️ D5.52 (B-10.150): eski soyucu DİZGE-FARKINDA değildi — `"http://…"` içindeki `//`yi yorum başı sanıp satırın KALANINI
     siliyordu; aynı satıra konan erken `return` (ör. `if (url == "http://x") return START_NOT_STICKY`) kapıdan GİZLENİYORDU
-    (ölçüldü). Artık ortak dizge-farkında soyucu (`tests/kaynak_soyucu.py`: ham dizge, şablon, iç içe blok yorum).
+    (ölçüldü). Artık ortak dizge-farkında soyucu (`tools/testkit/src/pemf_testkit/kaynak_soyucu.py`: ham dizge, şablon, iç içe blok yorum).
     """
-    from kaynak_soyucu import kotlin_soy
+    from pemf_testkit.kaynak_soyucu import kotlin_soy
 
     return kotlin_soy(kaynak)
 

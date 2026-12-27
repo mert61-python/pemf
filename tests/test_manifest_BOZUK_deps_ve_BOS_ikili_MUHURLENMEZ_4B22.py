@@ -19,7 +19,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
 
 ONCEKI = {

@@ -15,12 +15,13 @@ import importlib.util
 import json
 import re
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 W = KOK / ".github" / "workflows"
 _spec = importlib.util.spec_from_file_location("ci_durum_gi3_gbc3", KOK / "tools" / "ci" / "ci_durum.py")
 cd = importlib.util.module_from_spec(_spec)

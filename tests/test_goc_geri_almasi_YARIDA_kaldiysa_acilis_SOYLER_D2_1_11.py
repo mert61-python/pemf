@@ -22,7 +22,8 @@ import types
 from pathlib import Path
 
 import pytest
-import test_goc_rollback_WAL_SHM_KENARA_alinir_Y100 as y100
+
+from pemf_testkit.ortak import goc_rollback_WAL_SHM_KENARA_alinir_Y100 as y100
 
 
 class _Olum(BaseException):

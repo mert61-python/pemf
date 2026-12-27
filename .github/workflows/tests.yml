@@ -258,7 +258,7 @@ jobs:
 
       # ⚠️ D3.02 (B-10.48 · A-69): özel gitleaks kurallarını GERÇEK ikiliyle ölçen testler CI'da da koşsun. İkili
       # `.pre-commit-config.yaml`'daki SABİT rev'den (gitleaks v8.24.0) pre-commit ile kaynaktan kurulur (hazır ikili
-      # indirilmez); testler onu `tests/gitleaks_ikili.py` ile pre-commit önbelleğinde bulur. pytest adımları
+      # indirilmez); testler onu `tools/testkit/src/pemf_testkit/gitleaks_ikili.py` ile pre-commit önbelleğinde bulur. pytest adımları
       # `PEMF_GITLEAKS_ZORUNLU=1` taşır: ikili bulunamazsa bu testler ATLANMAZ, DÜŞER (eskiden CI'da hep atlanıyordu).
       # CH2 ÖNBELLEK (istem 99 c): pre-commit ortamları (kaynaktan derlenen gitleaks dahil, ~97 sn) — anahtar = yapılandırmanın özeti
       # (sabit rev'ler orada); isabette `install-hooks` yalnız doğrular.
@@ -377,7 +377,7 @@ jobs:
       # ⚠️ 4A-4.1 (4-A incelemesi): `-r<harfler>` pytest'in varsayılanı `fE`'nin YERİNE geçer — `-rs` tek başına kısa özetteki
       # FAILED/ERROR satırlarını siliyordu. `-rfEs`: kırmızılar ve atlama nedenleri birlikte.
       # ⚠️ Y312 · YGH (sahip 20-11 "CI paraleli de zincire"): adım PARALEL — `-n auto --dist loadgroup`. `loadgroup` ŞART:
-      # tests/conftest.py zamanlayıcısı (tests/xdist_grup.py: dosya birimi + "seri" grubu tek işçide) yalnız loadgroup'ta devreye
+      # tools/testkit/src/pemf_testkit/plugin.py zamanlayıcısı (tools/testkit/src/pemf_testkit/xdist_grup.py: dosya birimi + "seri" grubu tek işçide) yalnız loadgroup'ta devreye
       # girer; yalnız `-n` dosyaları işçilere BÖLER. pytest-cov işçi kapsamlarını birleştirir; junit'i denetleyici yazar. Kapı:
       # tests/test_ci_paralel_xdist_Y312.py. (Y320: Linux pytest adımı Linux işiyle birlikte kalktı — YG1'in Linux
       # kırmızıları Linux uyumsuzluğuydu, paralel değil; YGH geri alması GEREKSİZ.)

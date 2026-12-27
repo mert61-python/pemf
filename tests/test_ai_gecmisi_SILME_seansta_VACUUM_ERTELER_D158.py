@@ -17,14 +17,16 @@ import contextlib
 import sqlite3
 import time
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     ns.c = TestClient(ns.api.app, client=("127.0.0.1", 51235))  # yıkıcı uç: loopback (enforce_privileged)
@@ -144,7 +146,7 @@ def test_KRITIK_B387_VACUUM_dusse_de_silme_BASARILI_sayilir_ve_ERTELENIR(o, monk
 
 def _bakim_turu(api):
     """GERÇEK `_daily_maintenance_loop`un İLK turu: açılış uykusu (60 sn) atlanır, tur sonundaki uykuda durulur.
-    Uyku yaması YALNIZ döngünün iş parçacığında etkilidir (`tests/dongu_tek_tur.py` ile aynı ilke)."""
+    Uyku yaması YALNIZ döngünün iş parçacığında etkilidir (`tools/testkit/src/pemf_testkit/dongu_tek_tur.py` ile aynı ilke)."""
     import threading
 
     class _Bitti(BaseException):

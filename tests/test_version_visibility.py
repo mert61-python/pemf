@@ -19,11 +19,12 @@ import json
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 @pytest.fixture(scope="module")
@@ -184,9 +185,7 @@ def test_KRITIK_F7_pre_commit_kancasi_CI_ile_BIREBIR_kanal_basligi():
     launcher sürümüyle AYNI numaraya çekilince) pre-commit YANLIŞ-YEŞİL verir, eksik CHANGELOG
     push'tan SONRA CI'da kırmızı döner ('Run failed e-postasından önce yakala' — kancanın var oluş
     sebebi — kaybolur). Betik, CI ile AYNI kanal-başlıklı kontrolü yapmalı."""
-    import sys as _sys
 
-    _sys.path.insert(0, str(KOK / "tools" / "ci"))
     import importlib
 
     mod = importlib.import_module("check_changelog_surum")

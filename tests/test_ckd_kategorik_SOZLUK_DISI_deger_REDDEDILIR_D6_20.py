@@ -15,9 +15,11 @@ sabit — mikroservis katalogsuz). Sözlük değerleri ve eksik / yer tutucu de�
 
 from __future__ import annotations
 
-import capraz
 import pytest
 from fastapi.testclient import TestClient
+
+import pemf_testkit
+from pemf_testkit import capraz
 
 #: Asgari kapıyı geçen geçerli taban (6 alan, çekirdek belirteç VAR).
 _TABAN = {"sc": 1.2, "bu": 40, "sg": 1.02, "al": 0, "hemo": 15, "age": 50, "bp": 80}
@@ -154,11 +156,10 @@ def test_sozluk_EGITIM_kategorileriyle_AYNI():
     """Tek kaynak sözlük, eğitilmiş preprocessor'ın OneHotEncoder kategorileriyle aynı (ağırlık yoksa atlanır)."""
     capraz.atla_yoksa("ai_hub/inference_human_kidney_disease/preprocessor.pkl")
     import pickle
-    from pathlib import Path
 
     from utils.klinik_asgari import CKD_KATEGORIK
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     pre = pickle.loads((kok / "ai_hub/inference_human_kidney_disease/preprocessor.pkl").read_bytes())
     _ad, kat, kolonlar = [t for t in pre.transformers_ if t[0] == "cat"][0]
     ohe = dict(kat.steps)["ohe"]

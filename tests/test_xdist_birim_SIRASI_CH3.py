@@ -13,9 +13,9 @@ from __future__ import annotations
 import json
 from collections import OrderedDict
 
-import capraz
 import pytest
-import xdist_grup
+
+from pemf_testkit import capraz, xdist_grup
 
 
 class _Config:

@@ -28,7 +28,8 @@ import wave
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import betik_modulu, betik_yolu, kostur, yalitik_ortam
+
+from pemf_testkit.betik_alt_sureci import betik_modulu, betik_yolu, kostur, yalitik_ortam
 
 
 def _sessiz_wav(yol: Path, sn: float = 1.0, sr: int = 22050) -> Path:

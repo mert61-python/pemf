@@ -14,9 +14,9 @@ VAR OLMASI bir ticari ayarın ayrıştırılmasına bağlı olamaz.
 Her bayrak AYRI ALT SÜREÇTE (conftest yolları ve önbellekli modüller YOK): gerçek
 `import servers.api_server` → `POST /api/hardware/emergency_stop` (sahte donanım) → 200, STOP
 çağrıldı, bayrak VARSAYILANA düştü, uyarı bayrağın ADIYLA yazıldı. Ortam izin listesidir
-(`tests/betik_alt_sureci.py`).
+(`tools/testkit/src/pemf_testkit/betik_alt_sureci.py`).
 
-⚠️ AĞ: süitin bekçisi alt sürece GEÇMEZ. Çocuk, ürün importundan ÖNCE `tests/alt_surec_ag_bekcisi.py`'yi
+⚠️ AĞ: süitin bekçisi alt sürece GEÇMEZ. Çocuk, ürün importundan ÖNCE `tools/testkit/src/pemf_testkit/alt_surec_ag_bekcisi.py`'yi
 yükler; her koşuda "engellenen ağ denemesi = 0" ölçülür. Bekçinin kör olmadığı `test_ARAC_…` kolunda,
 gerçek E-stop yolunun bekçiye görünür olduğu `test_KARSIT_…bulut_aynasi…` kolunda kanıtlanır.
 Kanıt hedefleri bekçi BOZUK olsa bile makine dışına paket çıkarmaz (0.0.0.0, açılmamış loopback portu,
@@ -27,13 +27,13 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
+KOK = kok()
 
 #: (bayrak, bozuk değer, modül, öznitelik, beklenen varsayılan)
 BAYRAKLAR = [
@@ -51,9 +51,9 @@ BAYRAKLAR = [
 #: Çocuk sürecin ilk satırları: ağ bekçisi ürün importundan ÖNCE; `tests/` yolu hemen geri alınır.
 _BEKCI_GIRIS = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 """
 
 _ALT_SUREC = (
@@ -211,7 +211,7 @@ def _kos(tmp_path, bayrak: str, deger: str | None, modul: str, oznitelik: str, e
     if deger is not None:
         env[bayrak] = deger
     kod = _ALT_SUREC.format(
-        testler=str(TESTLER), kok=str(KOK), backend=str(KOK / "apps" / "backend"), modul=modul, oznitelik=oznitelik
+        testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "apps" / "backend"), modul=modul, oznitelik=oznitelik
     )
     (tmp_path / "alt.py").write_text(kod, encoding="utf-8")
     return kostur([str(tmp_path / "alt.py")], cwd=tmp_path, env=env, sure=240)
@@ -280,7 +280,7 @@ def test_KARSIT_gecerli_bayrak_DEGERI_kullanilir(tmp_path, bayrak, modul, oznite
 def test_ARAC_alt_surec_ag_bekcisi_her_KATI_engeller_ve_KAYDEDER(tmp_path):
     """Bekçi kör olsaydı `ag == []` iddiası anlamsız kalırdı: her kat ayrı denenir (sarmalayıcı, C düzeyi
     `_socket` → audit hook, sahibin portu, bind, Windows Proactor), öz-boru (asyncio) SERBEST kalır."""
-    (tmp_path / "arac.py").write_text(_ARAC.format(testler=str(TESTLER)), encoding="utf-8")
+    (tmp_path / "arac.py").write_text(_ARAC.format(testkit=str(TESTKIT_YOLU)), encoding="utf-8")
     p = kostur([str(tmp_path / "arac.py")], cwd=tmp_path, env=yalitik_ortam(tmp_path), sure=60)
     s = _sonuc(p.stdout)
     assert p.returncode == 0 and s is not None, p.stderr[-600:]
@@ -393,7 +393,7 @@ def test_KRITIK_bozuk_PEMF_API_PORT_parseri_OLDURMEZ_CLI_portu_ve_ortam_portu(tm
     env = yalitik_ortam(tmp_path / "ev")
     if deger is not None:
         env["PEMF_API_PORT"] = deger
-    kod = _PORT_COCUK.format(testler=str(TESTLER), kok=str(KOK), backend=str(KOK / "apps" / "backend"))
+    kod = _PORT_COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "apps" / "backend"))
     (tmp_path / "port.py").write_text(kod, encoding="utf-8")
     p = kostur([str(tmp_path / "port.py")], cwd=tmp_path, env=env, sure=120)
     s = _sonuc(p.stdout)
@@ -414,8 +414,8 @@ def test_KRITIK_bozuk_PEMF_API_PORT_parseri_OLDURMEZ_CLI_portu_ve_ortam_portu(tm
 def test_KRITIK_bozuk_PEMF_API_PORT_ile_GERCEK_acilis_ACIL_DURDUR_calisir(tmp_path):
     """Launcher biçimi: `main(["--port", …])` + ortamda bozuk `PEMF_API_PORT` → GERÇEK açılış `server.run()`'a
     ulaşır, ACİL DURDUR donanıma STOP verir (D1.37 açılış aparatı, `bozuk_port` senaryosu)."""
-    from test_acilis_DB_acilamasa_ACIL_DURDUR_yasar import _kos as _acilis_kos
-    from test_acilis_DB_acilamasa_ACIL_DURDUR_yasar import _ortak_iddialar
+    from pemf_testkit.ortak.acilis_DB_acilamasa_ACIL_DURDUR_yasar import _kos as _acilis_kos
+    from pemf_testkit.ortak.acilis_DB_acilamasa_ACIL_DURDUR_yasar import _ortak_iddialar
 
     s, _app = _acilis_kos(tmp_path, "bozuk_port")
     _ortak_iddialar(s)
@@ -427,8 +427,8 @@ def test_KRITIK_bozuk_PEMF_API_PORT_ile_GERCEK_acilis_ACIL_DURDUR_calisir(tmp_pa
 def test_KRITIK_bozuk_PEMF_API_PORT_portsuz_acilista_8000_ve_UYARI_GUNLUKTE(tmp_path):
     """`--port` VERİLMEDEN (elle/servis açılışı) bozuk ortam portu → açılış sürer, ACİL DURDUR çalışır ve uyarı
     günlüğe bayrağın ADIYLA yazılır (sessiz yutma yok). Aparat sunucuyu BAĞLAMAZ (`run()` TestClient'tır)."""
-    from test_acilis_DB_acilamasa_ACIL_DURDUR_yasar import _kos as _acilis_kos
-    from test_acilis_DB_acilamasa_ACIL_DURDUR_yasar import _ortak_iddialar
+    from pemf_testkit.ortak.acilis_DB_acilamasa_ACIL_DURDUR_yasar import _kos as _acilis_kos
+    from pemf_testkit.ortak.acilis_DB_acilamasa_ACIL_DURDUR_yasar import _ortak_iddialar
 
     s, _app = _acilis_kos(tmp_path, "bozuk_port", argv=["--host", "127.0.0.1", "--no-headless-services"])
     _ortak_iddialar(s)

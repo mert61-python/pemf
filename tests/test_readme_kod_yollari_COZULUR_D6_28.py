@@ -22,8 +22,14 @@ import posixpath
 import re
 from pathlib import Path
 
-from test_readme_baglanti_ve_sayi_BAYATLAMAZ import _cit_disi, _izlenen, _sahte_depo, gitignore_disliyor_mu
 from utils.path_utils import kaynak_kokunu_bul
+
+from pemf_testkit.ortak.readme_baglanti_ve_sayi_BAYATLAMAZ import (
+    _cit_disi,
+    _izlenen,
+    _sahte_depo,
+    gitignore_disliyor_mu,
+)
 
 KOK = kaynak_kokunu_bul(__file__)
 

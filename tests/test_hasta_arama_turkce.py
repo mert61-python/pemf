@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import pytest
 
+import pemf_testkit
+
 
 @pytest.fixture
 def hasta_db(temp_app_data, monkeypatch):
@@ -127,9 +129,8 @@ def test_KRITIK_arama_ve_PDF_AYNI_katlamayi_kullaniyor():
     """⚠️ 'AYNI BUG BAŞKA YERDE' KORUMASI. Türkçe collation tuzağı iki yüzeyde vardı: hasta
     arama indeksi VE PDF rapor filtresi. İkisi ayrı `str.lower()` kullanırsa biri düzeltilip
     diğeri unutulur. Her ikisi de `utils.turkce_metin.arama_katla`ya bağlanmalı."""
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     for dosya in ("apps/backend/database/patient_database.py", "apps/backend/utils/pdf_report_generator.py"):
         src = (kok / dosya).read_text(encoding="utf-8")
         assert "arama_katla" in src, f"{dosya}: ortak Türkçe katlamayı kullanmıyor"
@@ -185,11 +186,8 @@ def test_norm_surumu_parmak_izinde():
 
     Sürüm parmak-izine katılmazsa, düzeltme yayınlansa bile MEVCUT hastalar eski (bozuk)
     indeksle kalır ve Türkçe arama onlarda çalışmaz."""
-    from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[1] / "apps" / "backend" / "database" / "patient_database.py").read_text(
-        encoding="utf-8"
-    )
+    src = (pemf_testkit.kok() / "apps" / "backend" / "database" / "patient_database.py").read_text(encoding="utf-8")
     assert "_SEARCH_NORM_VERSION" in src, "normalize sürümü tanımlı değil"
     i = src.find("_fp = hashlib.sha256(")
     assert i != -1
@@ -363,17 +361,16 @@ def test_KRITIK_norm_surumu_TEK_KAYNAK_turkce_metin_SURUM_izlenir(tmp_path):
     AYRI süreçte (sınıf ilk kez yüklenir; süreç içi reload diğer testlerin sınıf kimliğini bozardı)
     SURUM artırılır → sınıf niteliği onu İZLEMELİ. Çocuk ağ bekçili."""
     import json
-    from pathlib import Path
 
-    from betik_alt_sureci import kostur, yalitik_ortam
+    from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
-    kok = Path(__file__).resolve().parents[1]
-    testler = Path(__file__).resolve().parent
+    kok = pemf_testkit.kok()
+    testkit = str(pemf_testkit.TESTKIT_YOLU)
     kod = (
         "import json, sys\n"
-        f"sys.path.insert(0, {str(testler)!r})\n"
-        "import alt_surec_ag_bekcisi as _ag\n"
-        f"sys.path.remove({str(testler)!r})\n"
+        f"sys.path.insert(0, {testkit!r})\n"
+        "from pemf_testkit import alt_surec_ag_bekcisi as _ag\n"
+        f"sys.path.remove({testkit!r})\n"
         f"sys.path[:0] = [{str(kok)!r}, {str(kok / 'apps' / 'backend')!r}]\n"
         "import utils.turkce_metin as tm\n"
         "tm.SURUM = tm.SURUM + 1\n"

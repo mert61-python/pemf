@@ -18,7 +18,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 WF = KOK / ".github" / "workflows" / "tests.yml"
 KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 ISLER = ("backend-parca", "firmware")  # CH2 (istem 99): backend kurulumu parça işinde

@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN (PX, istem 60): Y30 (`yayin_oncesi_suit.ps1`) süiti TEK süreçte koşuyordu — 12 736 test ~1 sa 47 dk (B7, 20-11 06:10); makinede
 8 fiziksel çekirdek boştaydı. DÜZELTME: kancasız (TAM) kipte xdist varsa `-n <min(8, fiziksel çekirdek, ⌊RAM GB / 5⌋)> --dist loadgroup`
-(dosya grupları: tests/xdist_grup.py; RAM tavanı: guii'de 8 işçi gerçek ağırlıklarla RAM'i %99,5'e çıkardı — istem kuralı "RAM %80'i
+(dosya grupları: tools/testkit/src/pemf_testkit/xdist_grup.py; RAM tavanı: guii'de 8 işçi gerçek ağırlıklarla RAM'i %99,5'e çıkardı — istem kuralı "RAM %80'i
 aşarsa 6 işçi"); xdist YOKSA SERİ + UYARI (yayın DURMAZ); `-Isci 0` elle SERİ; kancalı (denetim) kip SERİ (bekçi işçiye geçmez). İşçi
 sayısı süiti DARALTMAZ: TAM kip, Y176 damgası AYNEN.
 
@@ -24,9 +24,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
-from test_Y176_yesil_suit_damgasi import PWSH, _damga_yaz, _damga_yolu, _head, _testler, depo  # noqa: F401 (fikstür)
+
+from pemf_testkit import capraz
+from pemf_testkit.ortak.Y176_yesil_suit_damgasi import (  # noqa: F401 (fikstür)
+    PWSH,
+    _damga_yaz,
+    _damga_yolu,
+    _head,
+    _testler,
+    depo,
+)
 
 _GOVDE = "import os\n\n\ndef _isci():\n    return os.environ.get('PYTEST_XDIST_WORKER', '')\n" + "".join(
     f"\n\ndef test_{i}():\n    assert {{kosul}}, 'Y312-KIP ' + repr(_isci())\n" for i in (1, 2, 3)

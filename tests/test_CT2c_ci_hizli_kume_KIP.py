@@ -14,12 +14,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 W = KOK / ".github" / "workflows"
 _spec = importlib.util.spec_from_file_location("ci_hizli_kume_ct2c", KOK / "tools" / "ci" / "ci_hizli_kume.py")
 hk = importlib.util.module_from_spec(_spec)
@@ -55,6 +56,9 @@ def test_KRITIK_yayin_dali_gece_ve_istek_TAM(sahte_git, olay, dal, istek):
     [
         "tests/conftest.py",
         "tests/capraz.py",
+        "conftest.py",
+        "tools/testkit/src/pemf_testkit/plugin.py",
+        "tools/testkit/src/pemf_testkit/ortak/__init__.py",
         "tests/ci_atlanan_defteri.json",
         "tests/kapsam_tabani.json",
         "pyproject.toml",
@@ -113,11 +117,43 @@ def test_kume_ANAHTARI_init_ve_kisa_ad(tmp_path):
     assert "tests/test_b.py" not in hk.kume(["pkg/zzmodul.py"], kok=tmp_path)
 
 
+def _testkitli_kok(tmp_path):
+    ortak = tmp_path / "tools" / "testkit" / "src" / "pemf_testkit" / "ortak"
+    ortak.mkdir(parents=True)
+    (tmp_path / "tests").mkdir()
+    (ortak / "a.py").write_text("from pemf_testkit.ortak import b\n", encoding="utf-8")
+    (ortak / "b.py").write_text(
+        "from pemf_testkit import firmware_host_aparat as fha\nZZMODUL = 'zzmodul'\n", encoding="utf-8"
+    )
+    (ortak / "c.py").write_text(
+        "from pemf_testkit.ortak.c import x\n", encoding="utf-8"
+    )  # kendine dönen zincir sonsuza girmez
+    for ad, kaynak in (
+        ("dolayli", "from pemf_testkit.ortak.a import x\n"),
+        ("dogrudan", "from pemf_testkit.firmware_dongu_aparat import (\n    x,\n)\n"),
+        ("donen", "from pemf_testkit.ortak import c, olmayan\n"),
+        ("anan", "METIN = 'from pemf_testkit import firmware_host_aparat'\n"),
+    ):
+        (tmp_path / "tests" / f"test_{ad}.py").write_text(kaynak, encoding="utf-8")
+    return tmp_path
+
+
+def test_KRITIK_kume_ORTAK_parcaya_tasinan_govdeyi_GORUR(tmp_path):
+    """C7: gövdesi `pemf_testkit/ortak/`a taşınan test, taşınan metnin andığı modül değişince (geçişli) yine kümeye girer."""
+    kume = hk.kume(["pkg/zzmodul.py"], kok=_testkitli_kok(tmp_path))
+    assert "tests/test_dolayli.py" in kume and not {"tests/test_donen.py", "tests/test_dogrudan.py"} & set(kume), kume
+
+
+def test_KRITIK_firmware_testleri_APARATI_ortak_parcadan_alani_da_BULUR(tmp_path):
+    assert hk.firmware_testleri(_testkitli_kok(tmp_path)) == ["tests/test_dogrudan.py", "tests/test_dolayli.py"]
+
+
 def test_alan_karari(sahte_git):
     assert hk.alan_degisti("launcher", ["launcher/core/src/lib.rs"])
     assert not hk.alan_degisti("launcher", ["apps/backend/servers/auth.py"])
     assert hk.alan_degisti("firmware", ["firmware/stm32_pemf/Core/Src/main.c"])
     assert hk.alan_degisti("firmware", ["tests/firmware_dongu_aparat.py"])
+    assert hk.alan_degisti("firmware", ["tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py"])
 
 
 def test_main_github_env_yazar(sahte_git, tmp_path):

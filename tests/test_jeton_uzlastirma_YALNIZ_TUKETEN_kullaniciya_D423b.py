@@ -22,7 +22,7 @@ import pytest
 
 
 def _jwt(sub: str | None) -> str:
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     govde = {"sub": sub, "role": "authenticated"} if sub else {"role": "authenticated"}
     return imzali_jwt(govde)

@@ -22,7 +22,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "ci" / "ci_temp_acl.py"
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="NTFS ACL (icacls) yalnız Windows")
@@ -41,7 +43,7 @@ def _sifirla(d: Path) -> None:
 
 
 def test_KRITIK_olaganlastirma_KORUMALI_uc_kalitimli_ACE_sonra_kilit_OLCULUR_YS1l(mod, tmp_path):
-    from acl_sddl import sid_metni
+    from pemf_testkit.acl_sddl import sid_metni
 
     d = tmp_path / "olagan"
     d.mkdir()

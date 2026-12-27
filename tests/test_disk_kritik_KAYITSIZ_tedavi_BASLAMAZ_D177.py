@@ -13,16 +13,18 @@ from __future__ import annotations
 
 import types
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 _KRITIK = types.SimpleNamespace(total=500 * 2**30, used=500 * 2**30 - 100 * 2**20, free=100 * 2**20)  # 100 MB boş
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as _api0
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_hazir = _api0._kayit_db_hazir
     ns = ap.kur(monkeypatch, tmp_path)
@@ -41,7 +43,7 @@ def _disk_kritik(o, monkeypatch):
 
 
 def _surus(o, once):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return [p for p in o.hc.core._hw_send_queue.paketler[once:] if any(x > 0 for x in paket_coz(p)[0])]
 
@@ -84,7 +86,7 @@ def test_KRITIK_disk_kritikken_AI_Pro_BASLAMAZ_ve_ONAY_YANMAZ(o, monkeypatch):
 
 
 def test_KARSIT_Y8_disk_kritikken_ACIL_DURDUR_calisir(o, monkeypatch):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     o.hc.update_coil(1, 100, 40, 0, 5, start=True)
     _disk_kritik(o, monkeypatch)

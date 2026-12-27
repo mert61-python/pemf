@@ -20,8 +20,9 @@ from __future__ import annotations
 import logging
 import math
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 N_PIN = 3  # ⚠️ ürünün sabitinden OKUNMAZ (i7-F-5) — İG-5.1'in değeri
 
@@ -30,7 +31,7 @@ N_PIN = 3  # ⚠️ ürünün sabitinden OKUNMAZ (i7-F-5) — İG-5.1'in değeri
 def _sabit_test_kabini(monkeypatch):
     """TD4: sınır / bant kapıları sabit test kabininde (65×50×50) ölçülür — F-9 bandı x ∈ (300, 325] saha kabininde (yarı
     genişlik 285) YOKTUR. Ürünün kabin izlemesi: test_ai_pro_hedef_KABIN_DISI_ve_HEDEF_KAYBI_STOP (D1.85)."""
-    from kabin_test_geometrisi import kedi_yukleyicisini_sabitle
+    from pemf_testkit.kabin_test_geometrisi import kedi_yukleyicisini_sabitle
 
     kedi_yukleyicisini_sabitle(monkeypatch)
 
@@ -141,7 +142,7 @@ class _SahteCatOrgan:
 
 @pytest.fixture
 def o_kabin(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
@@ -201,7 +202,7 @@ def test_KRITIK_i7F8_kabin_OKUNAMAZ_OPERATORE_EYLEM_soyleyen_BILDIRIM(o_kabin, m
 # ── ÜRETİM lokalizasyon aralığı (10 sn, YAMALANMAZ): eko kareler (i7-F-4) ─────────────────────────────────────────
 @pytest.fixture
 def o_uretim(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     assert ns.air._ORGAN_LOCALIZE_INTERVAL_S >= 5.0, "aparat: üretim aralığı bekleniyordu"
@@ -270,7 +271,7 @@ def test_KRITIK_i7F4_URETIM_ARALIGI_kayip_lokalizasyonundan_sonra_eko_kareler_N_
 # ── N = 3 LİTERAL (i7-F-5) ve teyitsiz kayıp STOP'unun bildirimi (i7-F-6) ────────────────────────────────────────────
 @pytest.fixture
 def o_kayip(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)

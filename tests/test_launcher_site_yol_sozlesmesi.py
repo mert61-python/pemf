@@ -12,13 +12,13 @@ gerçek çağrıya pinli: launcher'da `WEB + "…"` ifadeleri, sitede `<Route pa
 slug'ları. SPA rewrite'ı (vercel.json) her yolu 200 döndürür — HTTP koduyla ölçülemez, kaynakla ölçülür.
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _APP = _KOK / "frontend/web" / "src" / "App.tsx"
 _CONFIG = _KOK / "frontend/web" / "src" / "config.ts"

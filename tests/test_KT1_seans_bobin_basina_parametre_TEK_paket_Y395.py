@@ -20,58 +20,14 @@ from __future__ import annotations
 import time
 
 import pytest
-from topoloji import TUM_STM
 
-_BOBINLER = sorted(TUM_STM)
+from pemf_testkit.ortak.KT1_seans_bobin_basina_parametre_TEK_paket_Y395 import _BOBINLER, _govde, ortam
+
 # bobin → (frekans Hz, duty %, faz °): üç alan da bobinden bobine FARKLI; duty ≤ %50 (çift yönlü tavan, Y221 · Y20)
 _FREKANS = [76.0, 100.0, 107.0, 147.0, 63.0, 88.0, 121.0]
 _DUTY = [20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0]
 _FAZ = [0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 300.0]
 _DEGER = {b: (_FREKANS[i], _DUTY[i], _FAZ[i]) for i, b in enumerate(_BOBINLER)}
-
-
-@pytest.fixture
-def ortam(monkeypatch, tmp_path):
-    import database.treatment_history_db as thdb
-    from database.treatment_history_db import TreatmentHistoryDB
-    from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
-    from servers import api_server as api
-    from servers import coil_run_tracker
-
-    db = TreatmentHistoryDB(tmp_path)
-    monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
-    monkeypatch.setattr(coil_run_tracker, "_treatment_db_getter", lambda: db)
-    monkeypatch.setattr(thdb, "get_treatment_db", lambda *_a, **_k: db)
-    yayinlar: list = []
-    monkeypatch.setattr(api, "_mqtt_publish", lambda topic, payload: yayinlar.append((topic, dict(payload))) or True)
-    monkeypatch.setattr(api, "_broker_reachable", lambda timeout=0.3: False)
-    with api._session_lock:
-        eski = dict(api._active_session)
-        api._active_session.clear()
-    with gercek_hc() as hc:
-        monkeypatch.setattr(api.state, "hardware", hc)
-        monkeypatch.setattr(api.state, "core", hc.core)
-        c = TestClient(api.app, raise_server_exceptions=False)
-        try:
-            yield api, hc, db, c, yayinlar
-        finally:
-            c.post("/api/session/stop")
-            hc.stop_all_coils()
-            with api._session_lock:
-                api._active_session.clear()
-                api._active_session.update(eski)
-
-
-def _govde(bobinler, bobin_parametreleri=None, **ek):
-    g = {
-        "mode": "Manuel", "frequency": 100, "duty": 25, "phase": 0, "duration_minutes": 5,
-        "coil_ids": bobinler, "patient_name": "Pamuk",
-    }  # fmt: skip
-    if bobin_parametreleri is not None:
-        g["bobin_parametreleri"] = bobin_parametreleri
-    g.update(ek)
-    return g
 
 
 def _liste(degerler: dict) -> list:
@@ -104,7 +60,7 @@ def _kosular(db, bekle_s: float = 3.0) -> dict:
 
 
 def test_KRITIK_seans_7_bobine_7_FARKLI_frekans_duty_faz_TEK_paketle_baslatir(ortam):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     api, hc, db, c, _y = ortam
     once = len(_paketler(hc))
@@ -141,7 +97,7 @@ def test_KRITIK_kosu_kayitlari_bobin_basina_KARTA_GIDEN_degeri_yazar(ortam):
 
 
 def test_KARSIT_bobin_parametresi_VERILMEYEN_bobin_seans_degerini_alir(ortam):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     api, hc, db, c, _y = ortam
     b1, b2 = _BOBINLER[:2]
@@ -160,7 +116,7 @@ def test_KARSIT_bobin_parametresi_VERILMEYEN_bobin_seans_degerini_alir(ortam):
 
 
 def test_KARSIT_listesiz_eski_istemci_DAVRANISI_ayni_ve_yine_TEK_paket(ortam):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     api, hc, db, c, _y = ortam
     once = len(_paketler(hc))
@@ -207,7 +163,8 @@ def test_KRITIK_gecersiz_bobin_parametresi_422_ve_HICBIR_paket_yok(ortam, satir)
 
 def test_KARSIT_ESP_acikken_ESP_bobini_KENDI_parametresiyle_yayinlanir(ortam, monkeypatch):
     from servers import live_state
-    from topoloji import ESP_BOBIN
+
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     if ESP_BOBIN is None:
         pytest.skip("topolojide ESP bobini yok")
@@ -231,7 +188,7 @@ def test_KARSIT_ESP_acikken_ESP_bobini_KENDI_parametresiyle_yayinlanir(ortam, mo
 
 
 def test_KRITIK_surus_kipi_ILK_baslatma_paketinde_karta_gider(ortam):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     api, hc, db, c, _y = ortam
     # Boşta kip değişimi: hiç bobin çalışmıyor → paket GİTMEZ (kasıtlı; kip sürüşle birlikte gider)
@@ -256,7 +213,7 @@ def test_KRITIK_surus_kipi_ILK_baslatma_paketinde_karta_gider(ortam):
 
 
 def test_KRITIK_tek_paket_bloktaki_STARTlar_blok_SONUNDA_tek_paket():
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     with gercek_hc() as hc:
         with hc.tek_paket():
@@ -271,7 +228,7 @@ def test_KRITIK_tek_paket_bloktaki_STARTlar_blok_SONUNDA_tek_paket():
 
 
 def test_KRITIK_tek_paket_icinde_STOP_ERTELENMEZ_O4_Y8():
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     b1, b2 = _BOBINLER[:2]
     with gercek_hc() as hc:
@@ -285,7 +242,7 @@ def test_KRITIK_tek_paket_icinde_STOP_ERTELENMEZ_O4_Y8():
 
 
 def test_KARSIT_ic_ice_tek_paket_yalniz_DIS_blok_gonderir_bos_blok_gondermez():
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         with hc.tek_paket():
@@ -299,7 +256,7 @@ def test_KARSIT_ic_ice_tek_paket_yalniz_DIS_blok_gonderir_bos_blok_gondermez():
 
 
 def test_KARSIT_tek_paket_ISTISNADA_da_kabul_edilenleri_TEK_pakette_gonderir():
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     b1 = _BOBINLER[0]
     with gercek_hc() as hc:
@@ -317,7 +274,7 @@ def test_KARSIT_tek_paket_ISTISNADA_da_kabul_edilenleri_TEK_pakette_gonderir():
 
 
 def test_KRITIK_coil_batch_bobin_basina_degerle_gunceller_ve_kosu_kaydi_KENDI_degeri(ortam):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     api, hc, db, c, _y = ortam
     assert c.post("/api/session/start", json=_govde(_BOBINLER)).status_code == 200
@@ -369,7 +326,7 @@ def test_KARSIT_coil_batch_STOP_bobin_parametresini_YOK_sayar_ve_gecersiz_satir_
 
 
 def test_KARSIT_coil_batch_ESP_bobini_KENDI_parametresiyle_yayinlanir(ortam, monkeypatch):
-    from topoloji import ESP_BOBIN
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     if ESP_BOBIN is None:
         pytest.skip("topolojide ESP bobini yok")
@@ -403,7 +360,7 @@ def _blokta_bekleyen(hc, b1):
 
 
 def test_KRITIK_blok_SURERKEN_baska_is_parcaciginin_DURDURMASI_beklemez_ve_ANINDA_gider_O4_Y8():
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     b1 = _BOBINLER[0]
     with gercek_hc() as hc:
@@ -424,7 +381,7 @@ def test_KRITIK_blok_SURERKEN_baska_is_parcaciginin_DURDURMASI_beklemez_ve_ANIND
 
 
 def test_KRITIK_blok_SURERKEN_keep_alive_DUZ_tazelemeyi_atlar_DURDURMA_tazelemesini_ATLAMAZ():
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     b1 = _BOBINLER[0]
     with gercek_hc() as hc:

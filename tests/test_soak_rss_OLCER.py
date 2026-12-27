@@ -29,8 +29,9 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from betik_alt_sureci import betik_modulu
-from sahte_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
+
+from pemf_testkit.betik_alt_sureci import betik_modulu
+from pemf_testkit.sahte_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
 
 
 def _ozet(cikti: str) -> str:

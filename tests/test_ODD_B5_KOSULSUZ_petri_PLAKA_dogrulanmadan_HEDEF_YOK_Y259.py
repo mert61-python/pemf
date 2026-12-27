@@ -17,7 +17,8 @@ import types
 
 import numpy as np
 import pytest
-from petri_plaka_aparati import plaka_adaylari
+
+from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
 KARE = np.zeros((8, 8, 3), dtype=np.uint8)
 PLAKA_TR = (

@@ -25,12 +25,12 @@ from __future__ import annotations
 import ast
 import re
 import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _INSTALL_RS = _KOK / "launcher" / "core" / "src" / "install.rs"
 
 
@@ -52,7 +52,6 @@ def _paket_tablosu() -> tuple[dict[str, str], dict[str, set]]:
     # D5-L TUR 2 (lc6): İZLENEN derleme aracı — dosya yoksa atla (ZORUNLU kipte DÜŞ); VARKEN içe aktarılamıyorsa ürün hatasıdır,
     # ATLANMAZ. Eskiden `except Exception: pytest.skip` kırık aracı ZORUNLU kipte de sessizce atlıyordu (kapı kör).
     capraz.atla_yoksa("tools/build/make_model_zip.py", izlenen=True)
-    sys.path.insert(0, str(_KOK / "tools" / "build"))
     try:
         mmz = __import__("make_model_zip")
     except BaseException as e:  # D5-L TUR 3 (c7): içe aktarmada `sys.exit` (SystemExit) da teşhisli düşer, çöküş değil

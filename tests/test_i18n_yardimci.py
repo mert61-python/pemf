@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N · METİN TARAYAN KAPI YARDIMCISI (`tests/i18n_yardimci.py`) — ölçütü GEVŞETMEDİĞİNİN kanıtı (T13).
+"""I18N · METİN TARAYAN KAPI YARDIMCISI (`tools/testkit/src/pemf_testkit/i18n_yardimci.py`) — ölçütü GEVŞETMEDİĞİNİN kanıtı (T13).
 
 Çevrilmiş bir kapı `gorunen_metin_var` / `metin_kapisi` / `gorunur_satir` ile metni KATALOGDAN okur. Bu dosya üç yönü sınar:
   * anahtar kullanımı her yüzeyin çağrı biçiminde tanınır (t / i18n.t / ceviri.t / kritikMetin / dil::t / data-i18n / NSIS $(PEMF_…));
@@ -9,8 +9,9 @@
 
 from __future__ import annotations
 
-import i18n_yardimci as iy
 import pytest
+
+from pemf_testkit import i18n_yardimci as iy
 
 GES = "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx"
 

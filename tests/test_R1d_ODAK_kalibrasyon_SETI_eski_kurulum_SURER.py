@@ -20,7 +20,9 @@ import subprocess
 
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 KAL_ESKI = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")  # 12-11 / 18-11 tezgâh — sahadaki kimlik
 KAL_YENI = os.path.join(
     KOK, "tests", "veri", "odak_kalibrasyon_r1d_v13.json"
@@ -225,10 +227,9 @@ def test_KRITIK_R1d_YENI_set_FK1_kapisi_GERCEK_fantom_tumorlerinde_engelsiz_DOZ_
 
 def test_KRITIK_R1d_petri_onay_TAVANLARI_eski_ve_yeni_kalibrasyonda_KENDI_setiyle():
     """OTB T-1 onay penceresinin "Doz (en çok X)"i (`petri_tavanlari`) da kurulumun setiyle — iki kalibrasyonda da TÜM PETRİ + kuyu tavanları."""
-    from test_ODK_odak_alan_ve_oneri import _plaka
-
     from ai_hub.odak import oneri
     from ai_hub.odak.alan import AlanModeli
+    from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _plaka
 
     kuyular = _plaka()
     for yol in (KAL_ESKI, KAL_YENI):
@@ -280,10 +281,10 @@ def test_KRITIK_R1d_YENI_SET_TAM_ust_veri_KIMLIK_tablo_ve_DUZ_setle_AYNI_modelle
 
 
 def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK():
-    from test_her_model_agirligi_bir_PAKETE_duser_D427 import _mmz
     from utils import model_downloader as md
 
     from ai_hub.odak.alan import model_katmani_yolu
+    from pemf_testkit.ortak.her_model_agirligi_bir_PAKETE_duser_D427 import _mmz
 
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     ci = {

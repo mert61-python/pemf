@@ -34,9 +34,10 @@ from __future__ import annotations
 import ast
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _DENETIM = KOK / "docs" / "DEPO-DENETIMI-2026-09-15.md"
 _TAKIPCI = KOK / "docs" / "ARIZA-LISTESI.md"
 _AI_PRO = KOK / "apps" / "backend" / "servers" / "ai_pro_hedef.py"

@@ -8,12 +8,13 @@ KÖK (`index.html:prefetchSonucIsle` "paused" kolu): `notice(rtBgPaused)` kutunu
 (uygulama çalışırken "Uygulamaya dön" ekranında, pencere yeniden odaklanınca / açılınca ve ağ geri gelince de); çubuk SON yüzdede kalır.
 
 ORTAK SIRA TESTİ (R4-C.2 ile): ağ geri gelince bildirim kutusunu temizleyen yollar (`bootNetwork`, oturumsuz `agiYenidenDene`) duraklatılmış
-indirmenin kartını SİLMEZ. Düzenek: `tests/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM ağacı, olay sırası senaryoda).
+indirmenin kartını SİLMEZ. Düzenek: `tools/testkit/src/pemf_testkit/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM ağacı, olay sırası senaryoda).
 """
 
-import baslatici_sira_duzenegi as d
-import capraz
 import pytest
+
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import capraz
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 

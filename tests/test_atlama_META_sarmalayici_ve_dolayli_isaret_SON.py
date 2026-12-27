@@ -13,9 +13,10 @@ pytest.fail(...)` sonra skip — depodaki `_pwsh_gerekli` / `_derleyici` / `gitl
 from __future__ import annotations
 
 import pytest
-from test_atlama_ZORUNLU_kipte_DUSER_D5 import tara
 
-_BAS = "import shutil, os, functools\nimport pytest\nimport capraz\nfrom pathlib import Path\nP = Path('x')\n"
+from pemf_testkit.ortak.atlama_ZORUNLU_kipte_DUSER_D5 import tara
+
+_BAS = "import shutil, os, functools\nimport pytest\nfrom pemf_testkit import capraz\nfrom pathlib import Path\nP = Path('x')\n"
 
 _HAM = {
     "sarmalayici_def": _BAS

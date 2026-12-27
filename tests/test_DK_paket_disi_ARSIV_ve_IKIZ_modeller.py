@@ -18,13 +18,12 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 KAYIT = KOK / "assets" / "models" / "ai_models_sha256.json"
 # Yol geçebilecek (ürün OLMAYAN) yerler: paketleyici + launcher eski-kurulum tablosu + tarihli ölçüm yorumu + belge + arşiv / CI
 # model listeleri + eğitim arşivi + testler.
@@ -43,7 +42,6 @@ IZINLI_ONEK = ("tests/", "docs/", "training_archive/")
 @pytest.fixture(scope="module")
 def mmz():
     capraz.atla_yoksa("tools/build/make_model_zip.py", izlenen=True)
-    sys.path.insert(0, str(KOK / "tools" / "build"))
     import make_model_zip
 
     return make_model_zip

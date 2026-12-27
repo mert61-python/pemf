@@ -23,12 +23,13 @@ import json
 import re
 import threading
 import time
-from pathlib import Path
 
 import pytest
-from test_supabase_sql_invariants import _strip_comments  # noqa: E402  (D4.26 yorum soyucu — tek kaynak)
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.supabase_sql_invariants import _strip_comments  # noqa: E402  (D4.26 yorum soyucu — tek kaynak)
+
+KOK = kok()
 SQL = KOK / "apps" / "backend" / "database" / "supabase_jetonlar.sql"
 
 
@@ -85,7 +86,7 @@ def test_KARSIT_KANIT_sql_olcucusu_SILINEN_degismezleri_YAKALAR():
 
 
 def _jwt(sub: str) -> str:
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 

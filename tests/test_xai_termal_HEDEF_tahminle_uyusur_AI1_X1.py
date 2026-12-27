@@ -15,14 +15,14 @@ Test girdileri: `tests/xai_veri/KAYNAK.md` (03a / 03b'nin 224×224 kayıpsız PN
 from __future__ import annotations
 
 import base64
-from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 VERI = KOK / "tests" / "xai_veri"
 SAGLIKLI = VERI / "termal_saglikli_03a_224.png"
 HASTA = VERI / "termal_hasta_03b_224.png"

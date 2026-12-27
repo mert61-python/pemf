@@ -21,9 +21,10 @@ der. Kilitlenen davranışlar bu sınıfı görünür kılar:
 import logging
 from pathlib import Path
 
-import capraz
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit import capraz, kok
 
 
 @pytest.fixture(scope="module")
@@ -195,9 +196,8 @@ def test_KRITIK_spec_paket_METADATASINI_topluyor():
     pinlendi. Derin kontroller `tests/test_calisma_ani_pip_yasagi.py`'de.
     """
     import ast
-    from pathlib import Path
 
-    yol = Path(__file__).resolve().parents[1] / "tools" / "build" / "PEMF_Backend_onedir.spec"
+    yol = kok() / "tools" / "build" / "PEMF_Backend_onedir.spec"
     agac = ast.parse(yol.read_text(encoding="utf-8", errors="replace"))
     cagri = next(
         (
@@ -217,11 +217,8 @@ def test_KRITIK_spec_paket_METADATASINI_topluyor():
 def test_KRITIK_build_betigi_AI_KAPISINI_kosuyor():
     """Kapı olmadan bozuk EXE yayına çıkar (bu arıza tam böyle çıktı). Build betiği
     üretilen EXE'de derin=1 taraması yapıp eksik modülde build'i KIRMIZI yapmalı."""
-    from pathlib import Path
 
-    ps = (Path(__file__).resolve().parents[1] / "tools" / "build" / "build_backend_exe.ps1").read_text(
-        encoding="utf-8", errors="replace"
-    )
+    ps = (kok() / "tools" / "build" / "build_backend_exe.ps1").read_text(encoding="utf-8", errors="replace")
     assert "/api/ai/hazirlik?derin=1" in ps, "build kapısı derin taramayı çağırmıyor"
     assert "AI HAZIRLIK KAPISI KIRMIZI" in ps, "eksik modülde build KIRMIZI olmuyor"
     # Kapı varsayılan AÇIK olmalı (yalnız açık bayrakla atlanabilsin)

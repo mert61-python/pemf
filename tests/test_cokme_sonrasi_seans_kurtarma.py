@@ -20,14 +20,9 @@ tedavi kaydı üretir — tıbben YANLIŞ bir kayıt, boş kayıttan daha kötü
 türetilir: son bobin çalışması ve son sensör örneği.
 """
 
-import sys
 import time
-from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from database.treatment_history_db import TreatmentHistoryDB  # noqa: E402
 
 

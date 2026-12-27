@@ -24,10 +24,11 @@ launcher orayı arar; kilitlenen şey KAYNAK dizindir.)
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 
 # Arayüz kaynağının TEK adresi.
 # ⚠️ 2026-09-18: `pf/` → `apps/ui/`, C6 (2026-12-26): → `frontend/ui/` taşındı. Kıyas artık `.name` ile YAPILAMAZ — o "ui"

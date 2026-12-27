@@ -20,11 +20,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import capraz
-import mosquitto_aparat as ma
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit import mosquitto_aparat as ma
+
+KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
 
 

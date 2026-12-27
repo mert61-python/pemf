@@ -20,7 +20,7 @@ Ve `docker/Dockerfile.ai` altı satırda `COPY utils/...` diyordu; `utils/` art�
 
 ⚠️ BU KAPI ÖNCE KÖRDÜ, MUTASYON YAKALADI: kaynakta `sys.path.insert` DİZESİNİ arıyordu.
    Döngüyü boşaltan mutasyon (`for _yol in ():`) dizeyi yerinde bıraktığı için kapı yeşil
-   kaldı. Artık betiğin İMPORT ÖNSÖZÜ gerçekten koşturuluyor (`tests/onsoz_kosucu.py`).
+   kaldı. Artık betiğin İMPORT ÖNSÖZÜ gerçekten koşturuluyor (`tools/testkit/src/pemf_testkit/onsoz_kosucu.py`).
 """
 
 from __future__ import annotations
@@ -34,9 +34,11 @@ from pathlib import Path
 import pytest
 from utils.path_utils import kaynak_kokunu_bul
 
+from pemf_testkit import TESTKIT_YOLU
+
 KOK = kaynak_kokunu_bul(__file__)
 BETIK_DIZINLERI = ("tools/",)  # C5: eski scripts/ + build_tools/ + i18n/ onun altında
-KOSUCU = Path(__file__).with_name("onsoz_kosucu.py")
+KOSUCU = TESTKIT_YOLU / "pemf_testkit" / "onsoz_kosucu.py"
 
 #: MUAFİYET — (dosya, modül): GEREKÇE. ⚠️ Kaba dizin muafiyeti YASAK; dosya+modül çifti.
 MUAF: dict[tuple[str, str], str] = {}
@@ -63,6 +65,12 @@ NOBETCI_KUME = {"utils", "database", "ai_hub", "tools"}
 def _takipli(desenler: list[str]) -> list[str]:
     ham = subprocess.run(["git", "ls-files", "-z"] + desenler, cwd=KOK, capture_output=True, timeout=180).stdout
     return [x.decode("utf-8") for x in ham.split(b"\x00") if x]
+
+
+def _betikler() -> list[str]:
+    """Taranan betikler. `tools/testkit` betik değil PAKETTİR (test kodu, eskiden `tests/`): pytest'in yoluyla içe aktarılır, tek başına
+    koşmaz — önsözünü burada koşturmak yalıtım eklentisini ve ağır test aparatlarını yükler."""
+    return [y for y in _takipli([f"{d}*.py" for d in BETIK_DIZINLERI]) if not y.startswith("tools/testkit/")]
 
 
 def _onsozleri_kostur(
@@ -144,14 +152,14 @@ def test_KARSIT_KANIT_kosucu_YOLU_DARALTIYOR(tmp_path):
 
 
 def _ic_importlari_kostur(dosyalar: list[str], kok: Path | None = None) -> list[tuple[str, str]]:
-    from onsoz_kosucu import IC_IMPORT_ONEKI
+    from pemf_testkit.onsoz_kosucu import IC_IMPORT_ONEKI
 
     return [(r, h) for r, h in _onsozleri_kostur(dosyalar, kok, ic_importlar=True) if h.startswith(IC_IMPORT_ONEKI)]
 
 
 def _ic_importlar_ve_denetlenenler(dosyalar: list[str]) -> tuple[list[tuple[str, str]], set[tuple[str, str]]]:
     """Bulgular + koşucunun GERÇEKTEN çözmeyi denediği (betik, ad) çiftleri (vakum ölçüsü)."""
-    from onsoz_kosucu import DENETLENEN_ONEKI, IC_IMPORT_ONEKI
+    from pemf_testkit.onsoz_kosucu import DENETLENEN_ONEKI, IC_IMPORT_ONEKI
 
     satirlar = _kosucu_satirlari(dosyalar, None, ic_importlar=True)
     denetlenen = {
@@ -427,7 +435,7 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
     olmadan (alt süreç, daraltılmış yol) çözülmeli ve çözüm deponun KANONİK konumuna (kök ya da
     `apps/backend`) düşmeli.
     """
-    from onsoz_kosucu import ilk_taraf_adlari
+    from pemf_testkit.onsoz_kosucu import ilk_taraf_adlari
 
     # ⚠️ D0Ö.19 ek — VAKUM NÖBETÇİLERİ: birinci-taraf küme `apps/backend` yoluna bağlı; klasör taşınır
     # da koşucu güncellenmezse `utils`/`database` kümeden SESSİZCE düşer ve hiçbir fonksiyon içi
@@ -436,7 +444,7 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
     assert NOBETCI_KUME <= kume, (
         f"birinci-taraf kümede YOK: {sorted(NOBETCI_KUME - kume)} — klasör (apps/backend, ai_hub, tools…) taşındı mı?"
     )
-    dosyalar = _takipli([f"{d}*.py" for d in BETIK_DIZINLERI])
+    dosyalar = _betikler()
     assert len(dosyalar) > 30, f"VAKUM: yalnız {len(dosyalar)} betik tarandı — tarama bozuk"
     bulgular, denetlenen = _ic_importlar_ve_denetlenenler(dosyalar)
     eksik = NOBETCI_CIFTLER - denetlenen
@@ -456,7 +464,7 @@ def test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR():
 
 
 def test_KRITIK_giris_betikleri_ACILISTA_patlamiyor():
-    dosyalar = _takipli([f"{d}*.py" for d in BETIK_DIZINLERI])
+    dosyalar = _betikler()
     assert len(dosyalar) > 30, f"VAKUM: yalnız {len(dosyalar)} betik tarandı — tarama bozuk"
     olu = [(rel, hata) for rel, hata in _onsozleri_kostur(dosyalar) if not _muaf_mi(rel, hata)]
     assert not olu, (
@@ -472,9 +480,9 @@ def test_KRITIK_D5_33_onsozde_YUTULAN_istisna_YOK():
     KALANINI koşturmaz, o betiğin sonraki import'ları ölçülmemiş olur. Tam listede yutulan istisna (tür, betik, satır) SIFIR olmalı.
     Ölçülen: üçüncü-taraf C uzantısının (cv2) betikler arası `sys.modules`tan atılıp yeniden yüklenmesi `kabin_marker_a4.py:24`'te
     AttributeError üretiyordu → `:26` (PIL) hiç denenmiyordu."""
-    from onsoz_kosucu import YUTULAN_ONEKI
+    from pemf_testkit.onsoz_kosucu import YUTULAN_ONEKI
 
-    dosyalar = _takipli([f"{d}*.py" for d in BETIK_DIZINLERI])
+    dosyalar = _betikler()
     assert len(dosyalar) > 30, f"VAKUM: yalnız {len(dosyalar)} betik"
     satirlar = _kosucu_satirlari(dosyalar, None, False)
     yutulan = [x for s in satirlar if s.startswith(YUTULAN_ONEKI) for x in json.loads(s[len(YUTULAN_ONEKI) :])]
@@ -486,7 +494,7 @@ def test_KRITIK_D5_33_onsozde_YUTULAN_istisna_YOK():
 
 def test_KARSIT_KANIT_D5_33_kosucu_yutulani_SAYAR(tmp_path):
     """Sayaç ölü değil: önsözde import DIŞI hata (dosya yok) sayılır, satırıyla."""
-    from onsoz_kosucu import YUTULAN_ONEKI
+    from pemf_testkit.onsoz_kosucu import YUTULAN_ONEKI
 
     (tmp_path / "yutan.py").write_text(
         "import json\nopen('kesinlikle_yok_d533.cfg').read()\nimport os\n", encoding="utf-8"

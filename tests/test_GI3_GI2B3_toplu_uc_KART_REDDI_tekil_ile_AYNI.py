@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
-from kayitci_donanim import _KayitciCore, gercek_hc
+
+from pemf_testkit.kayitci_donanim import _KayitciCore, gercek_hc
 
 NACK = "-> STM_NACK: RANGE coil={c} field=duty value_milli=800 max_milli=500 kip=bipolar"
 

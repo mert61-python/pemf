@@ -30,11 +30,12 @@ Bu dosya ucunu de kilitler.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _API = (_KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8", errors="replace")
 
 
@@ -71,7 +72,7 @@ def test_KRITIK_uyari_detail_alaninda_TASINIR():
     )
     # I18N-P1: uyarı cümlesi kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi: kaynak anahtarı KULLANIR + TR "ACİL DURDUR'a basın"
     # (eylem söyler) + EN "Press EMERGENCY STOP".
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     # I18NI-A2.11: anahtar STOP gövdesinde (`g`) aranır — dosyada ikinci kullanım (bildirim) var; `detail`'e giden `_uyari` ondan kurulmalı
     assert re.search(r'_uyari\s*=\s*ceviri\.t\("seans\.uyari\.stopDogrulanamadi"', g), (
@@ -106,7 +107,7 @@ def test_KRITIK_yeni_istemci_409_u_AYIRT_EDER():
     # ⚠️ YORUMLAR SOYULUR. Ilk yazimda duz `"409" in hook` deniyordu ve mutasyon KACTI: kararin
     # gerekcesi yorumlarda da "409" diye geciyor, yani CALISAN kod kaldirilsa bile test yesil
     # kaliyordu. Kapinin gormesi gereken sey KODDUR (17. partide C tarafinda ogrenilen ders).
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     hook = c_soy(
         (_KOK / "frontend" / "ui" / "src" / "hooks" / "useSessionControl.ts").read_text(
@@ -201,7 +202,7 @@ def _dengeli(metin: str, bas: int, ac: str, kapa: str) -> int:
 def surum_red_dallari(kaynak: str, bilesen: bool = False) -> list[str]:
     """Yorumsuz TS kaynağında: koşulu sürüm anan `if (…)` dalı ret / kapat / at'a gidiyorsa, ya da sürüm koşullu üçlü ifade
     `null|false|undefined` veriyorsa ihlal. Sözcük listesi (eski kapı) `d?.version !== APP_VERSION) return null` biçimini görmüyordu."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     kod = c_soy(kaynak)
     ihlal = []

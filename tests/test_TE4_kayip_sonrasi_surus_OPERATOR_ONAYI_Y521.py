@@ -23,9 +23,10 @@ from __future__ import annotations
 import threading
 import time
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 N_PIN = 3  # ⚠️ ürün sabitinden OKUNMAZ (İG-5.1 değeri)
 
@@ -47,8 +48,9 @@ class _Kamera:
 @pytest.fixture
 def d(monkeypatch, tmp_path):
     """GERÇEK döngü + GERÇEK HC; lokalizasyon `durum["bulundu"]`a göre (her tur yeniden ölçülür)."""
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
@@ -141,7 +143,7 @@ def test_KRITIK_TE4_SABIT_NUMUNE_Surdur_sonrasi_pencere_TAZE_baslar(monkeypatch,
     """Sabit numune: Sürdür'den sonra plaka doğrulama penceresi (8 sn kuralı; testte kısaltılmış) SIFIRDAN başlar — Sürdür'ün hemen
     ardından gelen doğrulanamayan tur yeniden STOP / duraklatma üretmez, plaka doğrulanınca sürer.
     MUTASYON: Sürdür'de `_son_dogrulama` tazelenmezse → ilk doğrulanamayan turda pencere 'dolmuş' sayılır → yeniden duraklar → KIRMIZI."""
-    import test_ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 as odd
+    from pemf_testkit.ortak import ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 as odd
 
     with odd._calistir(monkeypatch, tmp_path, pencere_s=2.5) as (ns, durum):
         odd._baslat_ve_sur(ns)
@@ -174,7 +176,7 @@ def test_KRITIK_TE4_ARKA_KALKAN_duraklatmada_yol_disi_enerjilenen_bobin_DURDURUL
 def test_KRITIK_TE4_FRAME_mobil_kayip_sonra_hedef_DONER_surmez_Surdur_ile_surer(monkeypatch, tmp_path):
     """Mobil `/frame` yolu: duraklatmayı yalnız `gozlem_engeli` uygular (HC kilidi). MUTASYON: `gozlem_engeli` duraklatmayı yok
     sayarsa → dönen kare sürer → KIRMIZI. Sürdür kare kayıp sayacını sıfırlar (onaydan önceki kareler yeni duraklatma kurmaz)."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
@@ -209,8 +211,9 @@ def test_KRITIK_TE4_HC_kapisi_duraklatmada_TAZE_gozlem_de_REDDEDILIR_STOP_ve_ell
     """Asıl kapı DURUM KİLİDİ ALTINDA: duraklatmada taze gözlem damgalı START reddedilir (paket YOK); duraklatma SIRASINDA alınmış
     gözlem Sürdür'den sonra da sürmez (onaydan önceki kare); STOP ve gözlem bağlamı olmayan (elle) sürüş etkilenmez.
     MUTASYON: `kayip_surdur` kayıp neslini artırmazsa → duraklatmadaki gözlem Sürdür'le sürer → KIRMIZI."""
-    from kayitci_donanim import gercek_hc
     from utils import estop_mandali as m
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         n0 = len(hc.core._hw_send_queue.paketler)
@@ -359,7 +362,7 @@ def test_KRITIK_TE4_FRAME_kayip_STOP_gunlugu_NEDENI_duraklatmayi_ayirir(monkeypa
     ters çevrilince iki neden yer değiştiriyordu ve hiçbir test görmüyordu."""
     import logging
 
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
@@ -388,8 +391,9 @@ def test_KRITIK_TE4_kayip_STOPu_NESLI_artirir_YENI_seansta_kayip_ONCESI_gozlem_S
     """Kayıp STOP'u nesli de ARTIRIR (yalnız duraklatma kurmaz): yeni onaylı seans duraklatmayı kaldırır ama nesle dokunmaz — kayıptan
     ÖNCE alınıp uçuşta kalmış gözlemi reddeden TEK savunma bu artıştır. MUTASYON (R242 R3 kapısı A1): `_kayip_nesli += 0` hayatta
     kalıyordu — öteki testlerde duraklatma da kurulu olduğu için eksik artış görünmüyordu."""
-    from kayitci_donanim import gercek_hc
     from utils import estop_mandali as m
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         n0 = len(hc.core._hw_send_queue.paketler)

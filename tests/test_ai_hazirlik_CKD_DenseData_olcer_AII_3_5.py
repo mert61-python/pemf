@@ -9,8 +9,9 @@ diyor → hazırlık ekranı yeşil, özellik ölü (AI-1'in "spec'te yok → ü
 
 from __future__ import annotations
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 
 @pytest.fixture()

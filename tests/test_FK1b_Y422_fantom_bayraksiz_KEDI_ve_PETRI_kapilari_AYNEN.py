@@ -13,15 +13,16 @@ from __future__ import annotations
 import ast
 import json
 import time
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit import kok
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 BAYRAKLAR = ("PEMF_ARASTIRMA_AIPRO", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
 
 

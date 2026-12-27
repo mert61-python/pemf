@@ -16,69 +16,14 @@ mührü ezilmez. Tünelden AI Pro erişimi (sahip kararı D-2.2) DEĞİŞMEZ. Sa
 from __future__ import annotations
 
 import numpy as np
-import pytest
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
-)
 
-U1 = "boncuk-kimlik-e15-01"
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+)
+from pemf_testkit.ortak.ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07 import U1, _oner_onayla_baslat, o
+
 U2 = "baska-kimlik-e15-02"
 TUNEL = {"cf-ray": "8a1b2c3d4e5f-IST", "cf-connecting-ip": "203.0.113.9"}
-
-
-@pytest.fixture
-def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
-    from servers import operator_tokens
-
-    o = ap.kur(monkeypatch, tmp_path)
-    o.kok = tmp_path / "gecmis"
-    operator_tokens.temizle_hepsi()
-    try:
-        with gercek_hc() as hc:
-            monkeypatch.setattr(o.api.state, "hardware", hc)
-            o.hc = hc
-            yield o
-            o.c.post("/api/ai/pro/stop")
-    finally:
-        o.air._ai_loop_active = False
-        o.geri()
-
-
-def _taze_lokalizasyon(air, organ: int = 2):
-    import time
-
-    air._ai_organ_id = organ
-    with air._ai_cache_lock:
-        air._ai_organ_cache.update(
-            {
-                "x_mm": 1.0,
-                "y_mm": 2.0,
-                "z_mm": 3.0,
-                "reliability": 0.9,
-                "localized": True,
-                "overlay_bgr": None,
-                "at": time.time(),
-                "organ_id": organ,
-                "kedi_var": True,
-                "guven_dokumu": None,
-                "model": "kedi",
-            }
-        )
-
-
-def _oner_onayla_baslat(o, oneri_ek: dict, baslat_ek: dict | None = None, baslik=None):
-    _taze_lokalizasyon(o.air)
-    r = o.c.post("/api/ai/pro/propose", json={"organ_id": 2, "duration_minutes": 5, **oneri_ek})
-    assert r.status_code == 200, r.text[:300]
-    pid = r.json()["proposalId"]
-    r = o.c.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": "hekim@test.local"}, headers=baslik)
-    assert r.status_code == 200, r.text[:300]
-    r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid, **(baslat_ek or {})}, headers=baslik)
-    assert r.status_code == 200, r.text[:300]
-    with o.api._session_lock:
-        return o.api._active_session.get("db_session_id")
 
 
 def _seans(o, sid):
@@ -146,7 +91,7 @@ def test_KRITIK_E07_durdurulan_AI_Pro_satiri_KAPANIR_yeniden_acilista_ELEKTRIK_K
 
 def test_KRITIK_E07_kapanis_STOPtan_SONRA_O4_Y8(o, monkeypatch):
     """Satır kapatılırken bobinler ZATEN durmuş olmalı (STOP sırası değişmez; finalize gecikmesi STOP'u bekletemez)."""
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     sid = _oner_onayla_baslat(o, {"patient_id": U1, "patient_name": "Boncuk"})
     o.c.post("/api/ai/ai_pro/frame", data={"image_base64": "/9j/2Q==", "client_id": ""})
@@ -184,9 +129,10 @@ class _BozulanKedi:
 
 def test_KRITIK_E07_dongunun_KENDI_kesintisi_satiri_KESINTIYE_UGRADI_diye_kapatir(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera): doz modeli bozulunca N turda STOP → satır `interrupted`, `end_time` dolu."""
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
@@ -231,8 +177,8 @@ def test_KRITIK_E07_dongunun_KENDI_kesintisi_satiri_KESINTIYE_UGRADI_diye_kapati
 def test_KRITIK_E07_operator_durdurmasi_DONGU_teardownu_once_kossa_da_KESINTI_sayilmaz(monkeypatch, tmp_path):
     """Yarış BELİRLENİMCİ kurulur: `/ai/pro/stop` döngü bayrağını indirdikten SONRA, oturumu pasife almadan ÖNCE (önizleme
     durdurma adımında) GERÇEK döngünün teardown'ının bitmesi beklenir. Operatör durdurması yine "stopped" olmalı (ODD B-4)."""
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:

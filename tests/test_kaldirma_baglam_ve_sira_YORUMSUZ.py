@@ -29,11 +29,12 @@ Betikler DERLENMEZ, KOŞTURULMAZ (görev kuralı); kapılar metin/sıra ayrışt
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 

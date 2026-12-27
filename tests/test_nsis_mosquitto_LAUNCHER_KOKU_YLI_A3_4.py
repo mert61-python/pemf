@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[2]
-if not (KOK / "launcher").is_dir():
-    KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows süreç / WMI sondası")

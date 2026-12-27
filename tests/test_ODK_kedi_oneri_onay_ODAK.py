@@ -12,28 +12,16 @@ from __future__ import annotations
 import json
 import os
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
-from test_ODK_ai_pro_odak_entegrasyon import _DogruModel, _kok_kur
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import _DogruModel, _kok_kur
+from pemf_testkit.ortak.ODK_kedi_oneri_onay_ODAK import BOBREK, GOGUS, KARIN, _org, _organlar
+
+KOK = str(kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
-# Çapraz duran kedi (backend mm): göğüs önde-solda, karın arkada-sağda → θ ≠ 0, ±90 (işaret hatası yakalanır).
-GOGUS = {7: (60.0, -150.0, 40.0), 9: (50.0, -150.0, 55.0), 10: (70.0, -150.0, 25.0), 3: (35.0, -150.0, 20.0)}
-KARIN = {4: (-60.0, -150.0, -45.0), 6: (-40.0, -150.0, -25.0)}
-BOBREK = (0.0, -150.0, 0.0)
-
-
-def _org(P, rel=0.9):
-    return {"coord_cabin_cm": [v / 10.0 for v in P], "reliability": rel}
-
-
-def _organlar(**ek):
-    d = {k: _org(P) for k, P in {**GOGUS, **KARIN}.items()}
-    d[2] = _org(BOBREK)
-    d.update(ek)
-    return d
 
 
 @pytest.fixture(scope="module")
@@ -212,7 +200,7 @@ def o(monkeypatch, tmp_path, A):
     monkeypatch.setattr(ns.air, "_ai_hedef_modeli", "kedi")
     monkeypatch.setattr(ns.air, "_ai_organ_id", 0)
     monkeypatch.delenv("PEMF_KEDI_AIPRO_SURUS", raising=False)
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     try:
         with gercek_hc() as hc:

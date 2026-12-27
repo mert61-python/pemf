@@ -26,9 +26,10 @@ from __future__ import annotations
 
 import ast
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 WF = KOK / ".github" / "workflows" / "site.yml"
 

@@ -25,12 +25,14 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from pemf_testkit import kok
+
 try:  # tomllib yalnız 3.11+; depo 3.10'a kilitli (bkz. test_paket_sinirlari)
     import tomllib as _toml
 except ModuleNotFoundError:  # pragma: no cover
     import tomli as _toml
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 BACKEND = "apps/backend"
 #: Backend'den erişilen ama PAKET düzeyinde kaynağa GİRMEYEN kök paketleri (gerekçe zorunlu).
 KOK_PAKET_ISTISNA = {

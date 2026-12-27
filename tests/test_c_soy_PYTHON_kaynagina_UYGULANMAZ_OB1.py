@@ -20,8 +20,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = KOK / "tests"
+from pemf_testkit import kok, suit_agaci
+
+KOK = kok()
 HARIC = {"c_soyucu.py", Path(__file__).name}
 
 
@@ -84,7 +85,7 @@ def ihlaller(kaynak: str, ad: str) -> list[str]:
 def test_KRITIK_hicbir_test_c_soy_u_PYTHON_kaynagina_uygulamaz():
     taranan = 0
     bulgu = []
-    for f in sorted(TESTLER.glob("*.py")):
+    for f in suit_agaci():
         if f.name in HARIC:
             continue
         metin = f.read_text(encoding="utf-8", errors="replace")
@@ -102,7 +103,7 @@ def test_KARSIT_arac_iki_bicimi_de_BULUR_C_kaynagina_dokunmaz():
     """Araç kanıtı: bilinen iki ihlal biçimi bulunur; C/TS yolu ve ham okuma ihlal sayılmaz."""
     ornek = (
         "from pathlib import Path\n"
-        "from c_soyucu import c_soy\n"
+        "from pemf_testkit.c_soyucu import c_soy\n"
         "KOK = Path('.')\n"
         "_ROUTER = KOK / 'apps' / 'backend' / 'servers' / 'ai_router.py'\n"
         "_EKRAN = KOK / 'frontend' / 'ui' / 'x.tsx'\n"

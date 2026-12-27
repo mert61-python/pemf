@@ -16,11 +16,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 from cryptography.fernet import Fernet
-from sahte_vault_sunucusu import SahteVault, sentetik_veri_koku, sqlcipher_mod
 
-DEPO = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.sahte_vault_sunucusu import SahteVault, sentetik_veri_koku, sqlcipher_mod
+
+DEPO = kok()
 KOK = "kok-sahte-d214"
 KURTARMA = "kurtarma-sahte-d214"
 SQL_ANAHTARI = "d214-sql-anahtari"

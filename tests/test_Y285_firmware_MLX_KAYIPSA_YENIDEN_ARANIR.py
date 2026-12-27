@@ -21,6 +21,8 @@ import sys
 
 import pytest
 
+import pemf_testkit
+
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="ana döngü koşum takımı Windows VEH'e dayanır")
 
 GERCEK_MT = (30.0**2 + 40.0**2) ** 0.5 / 1000.0  # 0,050 mT
@@ -33,7 +35,7 @@ def _senaryo(*ek: str, sure_us: int = 7_000_000) -> str:
 
 @pytest.fixture(scope="module")
 def kosum(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("y285")
     exe = da.derle(dizin)
@@ -167,11 +169,10 @@ def test_YAPISAL_yeniden_yoklamada_TAKILI_HAT_KURTARMASI_yoklamadan_ONCE():
     """Takılı SDA (yazılım reset'i / kablo oynarken işlem ortasında kalan köle — T2D-3) adres yoklamasını hep NACK'letir; kurtarma (9 SCL +
     STOP + SWRST) olmadan yeniden yoklama sensörü hiç bulamaz. Koşum takımı takılı hattı modellemez (T2D-3 ile aynı: kart davranışı
     tezgâhta ölçülür) → yapı: Y285 dalında `MAG_YENIDEN_KURTARMA_HER` kapılı `i2c_hat_kurtar`, `mag_adres_bul`dan ÖNCE."""
-    from pathlib import Path
 
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     s = c_soy((kok / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c").read_text(encoding="utf-8"))
     g = s[s.index("static bool hat_ilerlet(") :]
     dal = g[g.index("case S_BOSTA:") : g.index("mag_ayar_zamanla(h);")]
@@ -183,9 +184,8 @@ def test_YAPISAL_yeniden_yoklamada_TAKILI_HAT_KURTARMASI_yoklamadan_ONCE():
 
 
 def test_YAPISAL_firmware_surumu_v2_6_ve_yeniden_yoklama_ARALIGI():
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     s = (kok / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c").read_text(encoding="utf-8")
     m = (kok / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c").read_text(encoding="utf-8")
     assert re.search(r"#define MAG_YENIDEN_YOKLAMA_MS 2000U", s) and "DDS v2.6" in m

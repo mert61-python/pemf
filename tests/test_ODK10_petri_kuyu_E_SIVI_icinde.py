@@ -15,9 +15,11 @@ import os
 
 import numpy as np
 import pytest
-from test_ODK_odak_alan_ve_oneri import _DogruModel, _plaka
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _DogruModel, _plaka
+
+KOK = str(kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 W100 = 2 * np.pi * 100.0
 

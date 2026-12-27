@@ -38,7 +38,7 @@ def _bekle(kosul, sure=5.0):
 
 
 def _stop_mu(paket: bytes) -> bool:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return all(x == 0.0 for x in paket_coz(paket)[0])
 

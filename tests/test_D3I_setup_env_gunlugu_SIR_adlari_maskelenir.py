@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import secrets
 
-import capraz
 import pytest
-from test_setup_services_firewall_kaniti import PWSH, _extract_function, _ps_lit, _pwsh_file
+
+from pemf_testkit import capraz
+from pemf_testkit.ortak.setup_services_firewall_kaniti import PWSH, _extract_function, _ps_lit, _pwsh_file
 
 pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS fonksiyonu koşturulamaz"

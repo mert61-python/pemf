@@ -14,12 +14,13 @@ açmazsa KIRMIZI.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 IS_AKISLARI = sorted((KOK / ".github" / "workflows").glob("*.yml"))
 _UNZIP = re.compile(r"(?<![\w.-])unzip(?![\w.-])")
 _YORUM = re.compile(r"^\s*#")

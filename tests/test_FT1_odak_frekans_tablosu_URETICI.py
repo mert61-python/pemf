@@ -11,13 +11,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import sys
 
 import numpy as np
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, KOK)
+from pemf_testkit import kok
+
+KOK = str(kok())
 
 from tools.dev import odak_frekans_tablosu as ft  # noqa: E402
 

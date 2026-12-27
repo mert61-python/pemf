@@ -32,7 +32,9 @@ from pathlib import Path
 
 import pytest
 
-GUII = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+GUII = kok()
 BETIK = GUII / "tools" / "build" / "make_base_zip.py"
 
 # `base_library.zip` içeriği — iki koşuda AYNI, yalnız SIRA farklı olacak.

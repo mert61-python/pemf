@@ -13,11 +13,11 @@ turlar (son, 0) AYNEN; hazırlıkta TAM sıra AYNEN; kapı GEVŞEMEZ (her kademe
 
 from __future__ import annotations
 
-import ka_fikstur_yardimci as fy
-import test_TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI as T
-from petri_plaka_aparati import plaka_adaylari
-from test_R4B4_SURUSTE_kademe_siniri_son_kabulden import _izgara_sayaci
-from test_R242_TE6b_fazla_isik_plaka_kademesi import _hat
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak import TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI as T
+from pemf_testkit.ortak.R4B4_SURUSTE_kademe_siniri_son_kabulden import _izgara_sayaci
+from pemf_testkit.ortak.R242_TE6b_fazla_isik_plaka_kademesi import _hat
+from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
 
 def _pg():

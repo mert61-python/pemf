@@ -19,7 +19,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ETIKETLER = ("DONANIM", "DONMUS", "YONETICI", "BULUT", "SAVUNMA", "PLATFORM", "ULASILAMAZ")
 #: coverage.py varsayılan dışarıda bırakma deseni (`coverage.config.DEFAULT_EXCLUDE[0]`; pyproject `exclude_lines` TANIMLAMAZ).
 PRAGMA = re.compile(r"#\s*(pragma|PRAGMA)[:\s]?\s*(no|NO)\s*(cover|COVER)")
@@ -50,7 +52,8 @@ BEKLENEN = {
 
 def _urun_dosyalari() -> list[str]:
     cikti = subprocess.run(
-        ["git", "ls-files", "--", "apps/backend", "ai", "pemf_gui", "tools"],
+        # tools/testkit test kodudur (eski `tests/` yardımcıları); kapsam ölçümü de onu saymaz (pyproject `omit`)
+        ["git", "ls-files", "--", "apps/backend", "ai", "pemf_gui", "tools", ":!tools/testkit"],
         cwd=KOK,
         capture_output=True,
         text=True,

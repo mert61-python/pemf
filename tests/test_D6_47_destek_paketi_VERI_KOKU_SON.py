@@ -23,19 +23,20 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
+
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="saha yolu Windows")
 
-TESTLER = Path(__file__).resolve().parent
-KOK = TESTLER.parent
+KOK = kok()
 HASTA = "Zeytinyagli SonA2Hasta"
 
 _SURUCU = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import json, os
 sys.path[:0] = [{kok!r}, {kok!r} + r"\apps\backend"]
 KIP, ARGV = {kip!r}, {argv!r}
@@ -118,7 +119,7 @@ def _kos(tmp: Path, ad: str, kip: str, argv: list, launcher_cocugu: bool) -> dic
         env.update({"PEMF_DATA_DIR": str(_makine_koku(tmp)), "PEMF_ENCRYPT_AT_REST": "1"})
     betik = tmp / f"surucu_{ad}.py"
     betik.write_text(
-        _SURUCU.format(testler=str(TESTLER), kok=str(KOK), kip=kip, argv=argv, hasta=HASTA), encoding="utf-8"
+        _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), kip=kip, argv=argv, hasta=HASTA), encoding="utf-8"
     )
     p = kostur([str(betik)], cwd=tmp, env=env, sure=420)
     satir = [s for s in p.stdout.splitlines() if s.startswith("SONUC ")]

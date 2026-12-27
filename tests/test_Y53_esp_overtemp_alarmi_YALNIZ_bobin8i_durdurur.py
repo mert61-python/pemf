@@ -18,16 +18,18 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_STM
+
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
 
 _B = min(TUM_STM)
 
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from utils import estop_mandali
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     yayin: list = []
     estoplar: list = []

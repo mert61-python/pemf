@@ -22,7 +22,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BORC = KOK / "tools" / "ci" / "audit_borcu.json"
 SEVK_KILIDI = KOK / "tools" / "build" / "myenv-requirements.txt"
 PAKET_YOL = KOK / "tools" / "ci" / "paket_yol_tabani.json"

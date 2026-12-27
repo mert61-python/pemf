@@ -12,13 +12,12 @@ YANLIŞ AÇIKLAMA. Kapı: yanıt bir karar iddia ediyorsa, o kararın haritası 
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 SAGLIKLI = KOK / "tests" / "xai_veri" / "termal_saglikli_03a_224.png"
 HASTA = KOK / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
 _PT = "ai_hub/cat_thermal/GhostNetV2.pt"

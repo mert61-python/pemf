@@ -13,10 +13,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _KATALOG = _KOK / "launcher" / "app" / "ui" / "i18n_katalog.js"
 _NODE = shutil.which("node")

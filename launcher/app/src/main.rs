@@ -1618,7 +1618,7 @@ const KOD_FIRMWARE_UYUMSUZ: &str = "firmware_uyumsuz";
 /// LN L2 · Y16 + Y81: yeni sürüm açıldı ama backend "client geri alınmalı" dedi (kart yazılımı uyumsuz, ileri gidilemiyor).
 /// Sıra dbReady dalıyla AYNI: ⚠️ E-stop → kill (`stop_backend_for_teardown`) → deneme sayacı (döngü kırıcı: aynı hedef 2 kez geri
 /// alınınca otomatik kurulum durur) → eski sürüme dön. Kendi fonksiyonunda: o dalın satırları Python kapılarının TEK geçmesi gereken
-/// çapalarıdır (`tests/launcher_onay_karari.py`).
+/// çapalarıdır (`tools/testkit/src/pemf_testkit/launcher_onay_karari.py`).
 fn firmware_uyumsuz_geri_al(
     child: std::process::Child,
     port: u16,

@@ -17,7 +17,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ARAC = KOK / "tools" / "ci" / "paket_yol_tabani.py"
 
 
@@ -59,8 +61,7 @@ def test_KRITIK_model_zip_TARIFLERI_tabanla_BIREBIR(pyt, taban):
 def test_KRITIK_taban_DOLU_ve_katmanlar_APP_SINIRIYLA_tutarli(pyt, taban):
     app, deps = pyt.ac(taban["katmanlar"]["app"]), pyt.ac(taban["katmanlar"]["deps"])
     assert len(app) > 150 and len(deps) > 5000, f"vakum: app {len(app)} · deps {len(deps)}"
-    sys.path.insert(0, str(KOK / "tests"))
-    from test_C0_APP_ROOTS_ILERI_KOK_Y1 import _app_roots
+    from pemf_testkit.ortak.C0_APP_ROOTS_ILERI_KOK_Y1 import _app_roots
 
     kokler = _app_roots()
 

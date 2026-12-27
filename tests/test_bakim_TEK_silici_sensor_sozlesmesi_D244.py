@@ -14,24 +14,14 @@ yazılır ("0 = sakla" yazmış operatörün niyeti sessizce ezilmesin). Ölçü
 from __future__ import annotations
 
 import logging
-import threading
 import time
 
 import pytest
 
+import pemf_testkit
+from pemf_testkit.ortak.bakim_TEK_silici_sensor_sozlesmesi_D244 import _ENV, _gunluk_bakim_tek_tur, _headless_tur
+
 GUN = 86400.0
-_ENV = (
-    "PEMF_RETAIN_SENSOR_DAYS",
-    "PEMF_SENSOR_RETAIN_DAYS",
-    "PEMF_RETAIN_EVENT_DAYS",
-    "PEMF_RETAIN_DOSE_DAYS",
-    "PEMF_RETAIN_OUTBOX_DAYS",
-    "PEMF_RETAIN_PII_DAYS",
-)
-
-
-class _TurBitti(BaseException):
-    """Döngünün ikinci `sleep`i → bir tur tamam. BaseException: döngünün `except Exception`'ı yutmasın."""
 
 
 @pytest.fixture
@@ -73,48 +63,6 @@ def _say(db, sid: int) -> tuple:
             "SELECT COUNT(*) FROM session_events WHERE session_id=? AND event_type='seans_notu'", (sid,)
         ).fetchone()[0]
     return s, e
-
-
-def _gunluk_bakim_tek_tur(api):
-    orj_sleep = time.sleep
-    durum = {"ident": None, "uyku": 0}
-    hatalar: list = []
-
-    def _sleep(s):
-        if threading.get_ident() == durum["ident"]:
-            durum["uyku"] += 1
-            if durum["uyku"] >= 2:
-                raise _TurBitti()
-            return None
-        return orj_sleep(s)
-
-    def _kos():
-        durum["ident"] = threading.get_ident()
-        try:
-            api._daily_maintenance_loop()
-        except _TurBitti:
-            pass
-        except BaseException as e:  # noqa: BLE001
-            hatalar.append(e)
-
-    time.sleep = _sleep
-    try:
-        th = threading.Thread(target=_kos, daemon=True, name="bakim-d244")
-        th.start()
-        th.join(30)
-    finally:
-        time.sleep = orj_sleep
-    assert not th.is_alive() and not hatalar and durum["uyku"] == 2, (
-        f"ölçüm aracı: döngü tek tur koşmadı (canlı={th.is_alive()}, uyku={durum['uyku']}, hata={hatalar})"
-    )
-
-
-def _headless_tur(db):
-    from services.headless_db_maintenance import HeadlessDBMaintenance
-
-    bakim = HeadlessDBMaintenance.__new__(HeadlessDBMaintenance)
-    bakim.db = db
-    bakim._run_maintenance()
 
 
 def test_KRITIK_gunluk_dongu_PEMF_RETAIN_SIFIR_iken_hicbir_sensor_ve_olay_SILMEZ(ortam, monkeypatch):
@@ -173,9 +121,8 @@ def test_KRITIK_A33_device_env_saklama_sureleri_BACKEND_varsayilanlariyla_AYNI()
     MUTASYON: headless varsayılanı değişir ya da belge satırı silinir → KIRMIZI."""
     import ast
     import re
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     agac = ast.parse((kok / "apps" / "backend" / "services" / "headless_db_maintenance.py").read_text(encoding="utf-8"))
     tur = [n for n in ast.walk(agac) if isinstance(n, ast.FunctionDef) and n.name == "_run_maintenance"]
     assert len(tur) == 1

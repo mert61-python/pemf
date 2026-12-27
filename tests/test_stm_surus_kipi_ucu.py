@@ -28,10 +28,11 @@ from __future__ import annotations
 
 import queue
 
-import capraz
 import pytest
 from controllers.hardware_controller import HardwareController  # noqa: E402
 from servers import live_state  # noqa: E402
+
+from pemf_testkit import capraz
 
 
 class _FakeCore:

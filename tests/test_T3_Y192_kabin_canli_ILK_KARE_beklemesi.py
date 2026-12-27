@@ -18,7 +18,8 @@ import time
 
 import numpy as np
 import pytest
-from test_T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri  # noqa: F401
+
+from pemf_testkit.ortak.T2D2_kabin_kamerasi_SECIMI_ve_1080p import _SahteCv2, veri  # noqa: F401
 
 
 class _YavasCv2(_SahteCv2):

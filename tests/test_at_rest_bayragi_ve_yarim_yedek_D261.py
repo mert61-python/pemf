@@ -24,7 +24,8 @@ import threading
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
+
+from pemf_testkit import sahte_sqlcipher
 
 K = "D261-birincil-anahtar"
 ISCI = "D261-isci"

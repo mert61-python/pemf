@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """DEV-C3 (D1B §8 #10 · D1C §7 #16): kimlik kasası testlerinin aparatı GERÇEK `cmdkey.exe`'yi HİÇ başlatmaz — kafessiz koşuda da.
 
-`tests/test_teardown_kimlik_dogrulama.py` ve `tests/test_teardown_system_kasasi.py` kayıtçı `cmdkey`i (`tests/kayitci_cmdkey.py`)
+`tests/test_teardown_kimlik_dogrulama.py` ve `tests/test_teardown_system_kasasi.py` kayıtçı `cmdkey`i (`tools/testkit/src/pemf_testkit/kayitci_cmdkey.py`)
 kullanır. Ölçüm (HEAD 5bc99be1):
   • Python tarafı kayıtçıyı `cmd.exe /c <tmp>\\kayitci_cmdkey\\cmdkey.cmd` diye başlatıyordu → adı cmdkey olan program; test kafesi
     (gerçek kasayı korur) bunu gerçek araçtan AYIRAMAZ → kafeste 5 test kırmızı (kafes günlüğü: 8 ENGEL, hepsi kayıtçı yolu).
@@ -27,13 +27,13 @@ import sys
 import uuid
 from pathlib import Path
 
-import capraz
-import kayitci_cmdkey
 import pytest
+
+from pemf_testkit import capraz, kayitci_cmdkey, kok
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="cmdkey / Credential Manager yalnız Windows")
 
-_KOK = Path(__file__).resolve().parents[1]
+_KOK = kok()
 _TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _PWSH = shutil.which("pwsh")
 _PS51 = shutil.which("powershell")

@@ -44,15 +44,13 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok, sahte_sqlcipher
+
+KOK = kok()
 
 
 def _duz_db_kur(yol: Path, ad: str) -> None:
@@ -86,7 +84,7 @@ def ortam(tmp_path, monkeypatch):
 def baglayici(request, monkeypatch):
     """D2.08 (B-10.41): göç DAVRANIŞ kapıları İKİ bağlayıcıyla koşar.
 
-    · `sahte` — `tests/sahte_sqlcipher.py`: yalnız bağlayıcı sahte, ürün göçü BİREBİR koşar →
+    · `sahte` — `tools/testkit/src/pemf_testkit/sahte_sqlcipher.py`: yalnız bağlayıcı sahte, ürün göçü BİREBİR koşar →
       sqlcipher3 YOKKEN de (Windows CI) koşar. Eskiden bu dört test orada `pytest.skip` ile
       atlanıyordu; ölçüldü (2026-10-06): sqlcipher3 yokken geri-alma satırı `pass` yapılınca küme YEŞİLDİ.
     · `gercek` — kurulu sqlcipher3; yoksa ATLANIR (atlama nedeni "sqlcipher3" içerir → A-46 / D2.07 CI

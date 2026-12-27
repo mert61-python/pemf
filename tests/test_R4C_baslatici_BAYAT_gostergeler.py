@@ -13,15 +13,16 @@ R4-C.2: "Beni hatırla" kaydı yok + internetsiz → "Çevrimdışı başlat" �
 bildirimi ve depolama satırındaki "Güncel paket listesi alınamadı" KALIYORDU (`agiYenidenDene` oturumsuzken yalnız giriş ekranında temizliyor,
 alınan manifesti ATIYORDU). Ortak sıra (SHP-1): temizlik duraklatılmış indirme kartını SİLMEZ (`test_SHP1_…` "ag_oturumsuz").
 
-Düzenek: `tests/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM ağacı, Rust yanıtlarının sırası senaryoda).
+Düzenek: `tools/testkit/src/pemf_testkit/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM ağacı, Rust yanıtlarının sırası senaryoda).
 """
 
 import json
 import re
 
-import baslatici_sira_duzenegi as d
-import capraz
 import pytest
+
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import capraz
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 

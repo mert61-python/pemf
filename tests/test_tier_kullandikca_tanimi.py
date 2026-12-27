@@ -23,9 +23,10 @@ dokunmaz (sahip karari: satis kapali kalacak). Yalnizca iki sozlugun ayrismasini
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 
 
 def _web_tierlari() -> set[str]:

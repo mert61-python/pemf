@@ -143,8 +143,9 @@ def test_KARSIT_kanit_2_acilistan_sonra_OKUNURSA_kanitla_DOGRU_muhurlenir(db, mo
 
 def test_ekran_ve_PDF_etiketi_iki_dilde_ve_aciklama_KATALOGDA():
     """Durum etiketi sunucu (PDF / CSV) ve arayüz haritasında; açıklama notu iki dilde dolu ve 'uydurulmadı / no estimated' der."""
-    import i18n_yardimci as iy
     from utils.seans_durum import DURUM_ETIKETLERI
+
+    from pemf_testkit import i18n_yardimci as iy
 
     assert DURUM_ETIKETLERI.get("aborted_duration_unknown") == "seans.durum.aborted_duration_unknown"
     sv_tr, sv_en = iy.katalog("sunucu", "tr"), iy.katalog("sunucu", "en")

@@ -21,10 +21,11 @@ import math
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 YAMLLAR = {
     "cat_organ": KOK / "ai_hub" / "inference_cat_organ" / "cabin_config_example.yaml",
     # AI-2 C6: v1 `phantom_cv` / `petri_cv` emekli → hocanın v3 / v2 profil YAML'ları (aynı saha kabin çekirdeği).
@@ -128,9 +129,7 @@ def test_marker_sayfasi_cv2_ile_ID0_ve_KENAR_bulunur():
     capraz.paket_yoksa_atla("PIL")
     if not hasattr(cv2, "aruco"):
         pytest.skip("cv2.aruco yok")
-    import sys
 
-    sys.path.insert(0, str(KOK / "tools" / "dev"))
     import kabin_marker_a4 as km
 
     ok, mesaj = km.dogrula(km.sayfa_uret())
@@ -160,9 +159,7 @@ def test_marker_pdf_A4_sayfa_boyutunda_uretilir(tmp_path):
     capraz.paket_yoksa_atla("PIL")
     if not hasattr(cv2, "aruco"):
         pytest.skip("cv2.aruco yok")
-    import sys
 
-    sys.path.insert(0, str(KOK / "tools" / "dev"))
     import kabin_marker_a4 as km
 
     assert km.main(["--cikti", str(tmp_path)]) == 0

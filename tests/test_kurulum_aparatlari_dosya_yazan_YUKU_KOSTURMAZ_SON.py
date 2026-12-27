@@ -16,10 +16,11 @@ import shutil
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 
 pytestmark = [
@@ -75,8 +76,8 @@ def isaret(tmp_path: Path) -> Path:
 def test_KRITIK_firewall_kaniti_ve_DEV_C4_aparati_mosquitto_islevindeki_YUKU_KOSTURMAZ(
     tmp_path, isaret, monkeypatch, tur
 ):
-    import test_setup_services_firewall_kaniti as fk
-    import test_setup_services_MOSQ_FW_kurali_ICERIKLE_DEV_C4 as dc4
+    from pemf_testkit.ortak import setup_services_firewall_kaniti as fk
+    from pemf_testkit.ortak import setup_services_MOSQ_FW_kurali_ICERIKLE_DEV_C4 as dc4
 
     kopya = _kopya(tmp_path, "function Ensure-PemfMosquittoFirewallRule([bool]$EspEtkin = $false) {", _yuk(isaret, tur))
     monkeypatch.setattr(fk, "PS1", kopya)
@@ -92,8 +93,8 @@ def test_KRITIK_firewall_kaniti_ve_DEV_C4_aparati_mosquitto_islevindeki_YUKU_KOS
 
 @pytest.mark.parametrize("tur", TUM)
 def test_KRITIK_D3_07_aparati_at_rest_islevindeki_YUKU_KOSTURMAZ(tmp_path, isaret, monkeypatch, tur):
-    import test_D3_07_setup_services_AT_REST_profilden_BAGIMSIZ as d307
-    import test_setup_services_firewall_kaniti as fk
+    from pemf_testkit.ortak import D3_07_setup_services_AT_REST_profilden_BAGIMSIZ as d307
+    from pemf_testkit.ortak import setup_services_firewall_kaniti as fk
 
     kopya = _kopya(
         tmp_path,
@@ -102,11 +103,7 @@ def test_KRITIK_D3_07_aparati_at_rest_islevindeki_YUKU_KOSTURMAZ(tmp_path, isare
     )
     monkeypatch.setattr(fk, "PS1", kopya)
     (tmp_path / "a").mkdir()
-    _kos_yutarak(
-        lambda: d307.test_KRITIK_D3_07_durum_ucu_DOGRU_siniflanir(
-            tmp_path / "a", "throw 'baglanti reddedildi'", "dogrulanamadi"
-        )
-    )
+    _kos_yutarak(lambda: d307.durum_ucu_siniflanir(tmp_path / "a", "throw 'baglanti reddedildi'", "dogrulanamadi"))
     assert not _yazilan(tmp_path), (
         f"D3_07 aparatı (`_extract_function` + yalnız Invoke-RestMethod / Start-Sleep gölgesi, modül otomatik yükleme AÇIK, izin listesi YOK) "
         f"ürün metnindeki yükü GERÇEKTEN koşturdu: {_yazilan(tmp_path)}"
@@ -115,7 +112,7 @@ def test_KRITIK_D3_07_aparati_at_rest_islevindeki_YUKU_KOSTURMAZ(tmp_path, isare
 
 @pytest.mark.parametrize("tur", KOMUTSUZ)
 def test_KRITIK_Y44_aparati_on_dogrulama_dilimindeki_KOMUTSUZ_yuku_KOSTURMAZ(tmp_path, isaret, monkeypatch, tur):
-    import test_setup_services_API_PORT_Y44 as y44
+    from pemf_testkit.ortak import setup_services_API_PORT_Y44 as y44
 
     kopya = _kopya(tmp_path, "$OnProfil = Read-PemfProfilEnv $OnEnvFile", _yuk(isaret, tur))
     monkeypatch.setattr(y44, "SETUP", kopya)
@@ -128,7 +125,7 @@ def test_KRITIK_Y44_aparati_on_dogrulama_dilimindeki_KOMUTSUZ_yuku_KOSTURMAZ(tmp
 
 @pytest.mark.parametrize("tur", KOMUTSUZ)
 def test_KRITIK_D274_aparati_ust_duzey_KOMUTSUZ_yuku_KOSTURMAZ(tmp_path, isaret, monkeypatch, tur):
-    import test_setup_services_STAGING_klinige_DOKUNMAZ_D274 as d274
+    from pemf_testkit.ortak import setup_services_STAGING_klinige_DOKUNMAZ_D274 as d274
 
     kopya = _kopya(
         tmp_path,

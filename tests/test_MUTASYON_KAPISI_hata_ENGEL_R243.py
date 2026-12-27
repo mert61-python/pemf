@@ -13,7 +13,8 @@ import json
 from pathlib import Path
 
 import pytest
-from test_MT2c_yayin_mutasyon_kapisi import _degerlendir, _taban, depo, mk  # noqa: F401
+
+from pemf_testkit.ortak.MT2c_yayin_mutasyon_kapisi import _degerlendir, _taban, depo, mk  # noqa: F401
 
 
 def _kosu_hatali(kok: Path, ad: str, zaman: str, satirlar: list[dict], dosya: str = "sonuc-rs.json") -> None:

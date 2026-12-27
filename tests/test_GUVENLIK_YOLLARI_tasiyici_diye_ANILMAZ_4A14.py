@@ -15,7 +15,9 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _GECMIS_ANLATAN = {
     "apps/backend/servers/jeton.py",
     "docs/JETON-SISTEMI.md",
@@ -25,6 +27,7 @@ _GECMIS_ANLATAN = {
     "tests/test_jeton_yoneticisi.py",
     "tests/test_GUVENLIK_YOLLARI_tasiyici_diye_ANILMAZ_4A14.py",  # bu kapının kendisi
     "tests/ci_parca_sureleri.json",  # CI parça süre tablosu (CH2): yalnız bu kapının DOSYA ADINI taşır, anlatım değil
+    "tools/ci/test_yerlesimi.json",  # test dosyası → hedef klasör tablosu (C7): aynı biçimde yalnız dosya adı
 }
 
 

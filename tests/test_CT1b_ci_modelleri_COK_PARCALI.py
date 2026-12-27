@@ -13,58 +13,20 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
-import io
 import json
 import re
 import zipfile
-from pathlib import Path
 
-import pytest
+from pemf_testkit import kok
+from pemf_testkit.ortak.CT1b_ci_modelleri_COK_PARCALI import ICERIK, _acici, _kaynak, _ortam_temiz, _paketle, cm
 
-KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("ci_modelleri_ct1b", KOK / "tools" / "ci" / "ci_modelleri.py")
-cm = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(cm)
+KOK = kok()
 
 GIB2 = 2 * 1024**3
-ICERIK = {
-    "modeller/ai_hub/a/buyuk.onnx": b"A" * 700,
-    "modeller/ai_hub/b/orta.pt": b"B" * 500,
-    "modeller/ai_hub/c/kucuk.pkl": b"C" * 300,
-    "depo/ai_hub/PEMF_AI_Test_Girdileri/x.jpg": b"J" * 200,
-}
 
 
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
-
-
-def _kaynak(tmp_path: Path) -> tuple[Path, Path, Path]:
-    modeller, depo = tmp_path / "rel", tmp_path / "repo"
-    for y, b in ICERIK.items():
-        kok, goreli = y.split("/", 1)
-        p = (modeller if kok == "modeller" else depo) / goreli
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(b)
-    liste = tmp_path / "liste.json"
-    liste.write_text(
-        json.dumps({"kaynak": {"url": ""}, "dosyalar": [{"yol": y, "sha256": "0" * 64} for y in ICERIK]}),
-        encoding="utf-8",
-    )
-    return modeller, depo, liste
-
-
-def _paketle(tmp_path: Path, ust: int = 1000) -> tuple[Path, list[Path]]:
-    modeller, depo, liste = _kaynak(tmp_path)
-    assert cm.paketle(modeller, depo, tmp_path / "out" / "paket.zip", liste, parca_ust=ust) == 0
-    meta = json.loads(liste.read_text(encoding="utf-8"))["paket"]
-    return liste, [tmp_path / "out" / p["ad"] for p in meta["parcalar"]]
-
-
-@pytest.fixture(autouse=True)
-def _ortam_temiz(monkeypatch):
-    monkeypatch.delenv("PEMF_CI_MODEL_KAYNAGI", raising=False)
-    monkeypatch.delenv("PEMF_CI_MODEL_ANAHTARI", raising=False)
 
 
 def test_KRITIK_paketle_PARCA_sinirina_boler_her_dosya_TEK_parcada_meta_listeye(tmp_path):
@@ -106,24 +68,6 @@ def test_KRITIK_cok_parcali_YEREL_paket_dogrulanir_yerlestirilir(tmp_path):
     assert (depo / "ai_hub/PEMF_AI_Test_Girdileri/x.jpg").read_bytes() == ICERIK[
         "depo/ai_hub/PEMF_AI_Test_Girdileri/x.jpg"
     ]
-
-
-class _Yanit(io.BytesIO):
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
-
-
-def _acici(parcalar: list[Path], kayit: list):
-    adres = {f"https://ornek.invalid/{i}": p.read_bytes() for i, p in enumerate(parcalar)}
-
-    def ac(istek, timeout):
-        kayit.append(istek)
-        return _Yanit(adres[istek.full_url])
-
-    return " ".join(adres), ac
 
 
 def test_KRITIK_cok_parcali_ADRESLERDEN_indirilir_anahtar_her_parcada(tmp_path, monkeypatch):

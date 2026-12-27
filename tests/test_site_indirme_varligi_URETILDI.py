@@ -24,12 +24,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 
 
 def _surumler() -> dict:

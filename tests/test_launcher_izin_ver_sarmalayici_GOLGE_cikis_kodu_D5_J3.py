@@ -40,10 +40,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 MAIN_RS = KOK / "launcher" / "app" / "src" / "main.rs"
 # KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu (pencere / komut kabukları / `main`) kabuk.rs'te — main.rs onu `include!` ile katar.
 KABUK_RS = KOK / "launcher" / "app" / "src" / "kabuk.rs"

@@ -16,11 +16,12 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 VERI = KOK / "tests" / "xai_veri"
 RETIK = VERI / "retikulosit_04a.jpg"
 BT = VERI / "bt_tas_07a.jpg"

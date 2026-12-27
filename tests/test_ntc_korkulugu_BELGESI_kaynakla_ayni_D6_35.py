@@ -23,8 +23,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from c_soyucu import c_soy
 from utils.path_utils import kaynak_kokunu_bul
+
+from pemf_testkit.c_soyucu import c_soy
 
 KOK = Path(kaynak_kokunu_bul(__file__))
 STM = KOK / "firmware" / "stm32_pemf" / "Core"

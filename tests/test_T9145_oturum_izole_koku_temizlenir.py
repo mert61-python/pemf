@@ -1,6 +1,6 @@
 """T9-145 (istem 133 T9b, R243 D:G2a) — süit `%TEMP%`'e `pemf_test_veri_*` bırakmaz.
 
-`tests/conftest.py` her süreçte (denetleyici + her xdist işçisi) `tempfile.mkdtemp(prefix="pemf_test_veri_")` ile bir oturum
+`tools/testkit/src/pemf_testkit/plugin.py` her süreçte (denetleyici + her xdist işçisi) `tempfile.mkdtemp(prefix="pemf_test_veri_")` ile bir oturum
 kökü açıyor (`_OTURUM_IZOLE`; APPDATA / PEMF_DATA_DIR / cihaz kimliği oraya). Oturum sonunda silinmiyordu: T9b ölçüsü 131
 klasör (119'u boş), her tam süitte birikiyordu. Kapı (SURUM-243 T9-145): koşu SONRASI `%TEMP%`'teki `pemf_test_veri_*` sayısı
 = ÖNCESİ. Uçtan uca kol alt süreçte gerçek bir pytest oturumu (bu conftest'le) koşturur; TEMP / TMP alt sürece özel boş bir
@@ -12,16 +12,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import PLUGIN_YOLU, kok
+
+_KOK = kok()
 _IC_BAYRAK = "PEMF_T9145_IC_OTURUM"
 
 
 def _kayitli_conftest():
     """pytest'in YÜKLEDİĞİ conftest (`import conftest` başka kipte ikinci kopya yaratıp modül düzeyi yan etkileri yeniden
     koşturur — test_kasa_yalitimi deseni)."""
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (_KOK / "tests" / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı (içe aktarma kipi değişmiş olabilir)"
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı (içe aktarma kipi değişmiş olabilir)"
     )
     return c
 

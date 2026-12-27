@@ -12,8 +12,8 @@ import sys
 
 import pytest
 from cryptography.fernet import Fernet
-from sahte_vault_sunucusu import sentetik_veri_koku
-from test_vault_emanet_KUR_rc_ve_TATBIKAT_kurtarma_tokeni_D2E05 import (  # noqa: F401  (fikstür)
+
+from pemf_testkit.ortak.vault_emanet_KUR_rc_ve_TATBIKAT_kurtarma_tokeni_D2E05 import (
     KURTARMA,
     ON_YIL_SN,
     SQL_ANAHTARI,
@@ -21,6 +21,7 @@ from test_vault_emanet_KUR_rc_ve_TATBIKAT_kurtarma_tokeni_D2E05 import (  # noqa
     _vault,
     ortam,
 )
+from pemf_testkit.sahte_vault_sunucusu import sentetik_veri_koku
 
 pytestmark = pytest.mark.skipif(_sqlcipher() is None, reason="sqlcipher3 yok — tatbikat zinciri ölçülemez")
 

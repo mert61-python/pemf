@@ -13,8 +13,9 @@ YOK + "perspektif" notu VAR (TR ve EN, fantom ve petri); karşıt-kanıt: poziti
 
 from __future__ import annotations
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 np = capraz.paket_yoksa_atla("numpy")
 cv2 = capraz.paket_yoksa_atla("cv2")

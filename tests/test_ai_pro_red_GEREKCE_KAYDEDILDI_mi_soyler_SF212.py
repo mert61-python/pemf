@@ -10,10 +10,10 @@ GERÇEK: `/api/ai/pro/propose` → `/reject`, TreatmentHistoryDB (sentetik, tmp)
 
 from __future__ import annotations
 
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
-from test_ai_pro_red_gerekcesi_KARAR_TABLOSUNDA_Y119 import _oner, o  # noqa: F401
+from pemf_testkit.ortak.ai_pro_red_gerekcesi_KARAR_TABLOSUNDA_Y119 import _oner, o  # noqa: F401
 
 
 def test_KRITIK_karar_tablosu_yazilamazsa_yanit_gerekceKaydedildi_FALSE(o):  # noqa: F811

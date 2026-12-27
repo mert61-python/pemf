@@ -26,6 +26,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import gecici_depo, suit_dosyasi
+
 TESTS = Path(__file__).resolve().parent
 
 #: D4.04'ün kapsadığı (B-10.83) izlenen-ağaç kapıları.
@@ -37,7 +39,7 @@ KAPILAR = (
     "test_esp_mag_yon_raporu.py",
     "test_estop_erisimi_2026_09_04.py",
 )
-YARDIMCILAR = ("capraz.py", "c_soyucu.py")
+YARDIMCILAR = ("capraz", "c_soyucu")
 _OZET = re.compile(r"^(?:=+ )?((?:\d+ [a-z]+(?:, )?)+) in [\d.]+s", re.M)
 
 
@@ -63,21 +65,19 @@ def _kos(kok: Path, dosya_adi: str, zorunlu: bool) -> tuple[int, dict[str, int],
 
 
 def _gecici_kok(tmp_path: Path, ad: str, dosyalar: dict[str, str | Path]) -> Path:
-    kok = tmp_path / ad
-    (kok / "tests").mkdir(parents=True)
+    kok = gecici_depo.kur(tmp_path / ad, *YARDIMCILAR)
     for hedef, kaynak in dosyalar.items():
         if isinstance(kaynak, Path):
             shutil.copy2(kaynak, kok / "tests" / hedef)
         else:
             (kok / "tests" / hedef).write_text(kaynak, encoding="utf-8")
-    (kok / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     assert not (kok / "firmware").exists() and not (kok / "apps").exists()
     return kok
 
 
 @pytest.mark.parametrize("dosya_adi", KAPILAR)
 def test_KRITIK_izlenen_agac_YOKKEN_zorunlu_kipte_DUSER_varsayilanda_ATLAR(tmp_path, dosya_adi):
-    kaynaklar = {dosya_adi: TESTS / dosya_adi, **{y: TESTS / y for y in YARDIMCILAR}}
+    kaynaklar = {dosya_adi: suit_dosyasi(dosya_adi)}
     rc_z, z, cikti_z = _kos(_gecici_kok(tmp_path, "z", kaynaklar), dosya_adi, zorunlu=True)
     rc_v, v, cikti_v = _kos(_gecici_kok(tmp_path, "v", kaynaklar), dosya_adi, zorunlu=False)
     # autouse fikstüründeki `pytest.fail` pytest'te ERROR (kurulum hatası) sayılır — çıkış kodu yine 1 (kırmızı).
@@ -101,7 +101,7 @@ def test_KARSIT_KANIT_olcucu_duz_skipif_i_AYIRT_EDER(tmp_path):
         "def test_a():\n    assert True\n"
         "def test_b():\n    assert True\n"
     )
-    kok = _gecici_kok(tmp_path, "eski", {"test_eski_desen.py": eski, **{y: TESTS / y for y in YARDIMCILAR}})
+    kok = _gecici_kok(tmp_path, "eski", {"test_eski_desen.py": eski})
     rc, z, cikti = _kos(kok, "test_eski_desen.py", zorunlu=True)
     assert (z["skipped"], z["failed"], rc) == (2, 0, 0), (
         f"ölçücü eski deseni ayırt etmiyor: {z} rc={rc}\n{cikti[-800:]}"

@@ -16,15 +16,15 @@ from __future__ import annotations
 
 import re
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 np = capraz.paket_yoksa_atla("numpy")
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-import test_ai_panel_yayini as tp  # noqa: E402
-
 from ai_hub.inference_petri_dish import plausibility as pl  # noqa: E402
+from pemf_testkit.ortak import ai_panel_yayini as tp  # noqa: E402
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 

@@ -13,7 +13,7 @@ DÜZELTME: çıkış katında sayaç — karşı bacak en az DEAD_TIME_TICKS tic
 kaynağından bağımsız). Kararlı dalgada boşluk zaten ≥ DEAD_TIME_TICKS → normal dalga DEĞİŞMEZ (KARŞIT kapısı: darbe
 genişliği, periyot ve boşluklar tick'i tick'ine model değerinde).
 
-ARAÇ: gerçek `CoilController.cpp` AYRI çeviri biriminde (`tests/esps3_coil_aparat.py`); ISR'lar taklit tabloya kaydedilen
+ARAÇ: gerçek `CoilController.cpp` AYRI çeviri biriminde (`tools/testkit/src/pemf_testkit/esps3_coil_aparat.py`); ISR'lar taklit tabloya kaydedilen
 işaretçilerden, senkron GPIO7 SEVİYESİ sürülerek (RISING), komutlar public `handleCommand` yolundan. Her tetikleyici
 kolunda N=2000 rastgele deneme. Ölçüt: her ZIT bacak açılışından önce karşı bacak ≥ 40 µs LOW — eşik bu dosyanın
 sabiti, kaynaktan OKUNMAZ (mutasyon hedefi `SharedDefs.h` değişse de kapı aynı fiziği ister).
@@ -35,7 +35,7 @@ BOSTA_US = 2000  # denemeler arası STOP → START aralığı
 
 
 def _ap():
-    import esps3_coil_aparat as ap
+    from pemf_testkit import esps3_coil_aparat as ap
 
     return ap
 

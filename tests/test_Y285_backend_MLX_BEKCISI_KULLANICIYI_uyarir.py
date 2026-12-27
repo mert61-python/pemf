@@ -13,30 +13,17 @@ GERÇEK: `MlxBekci`, `HeadlessCore._handle_stm_line` / `_set_stm_connected` / `_
 
 from __future__ import annotations
 
-import logging
-import threading
 import time
 
 import pytest
-from test_TD1_STM_okuyucu_YARIM_satiri_birlestirir_SGI_3_1 import cekirdek  # noqa: F401  (gerçek okuyucu aparatı)
 
-TELE_B = "-> STM_TELE: C=6,B=0.050,N=344,XN=0.030,XP=0.030,YN=0.000,YP=0.000,ZN=-0.040,ZP=-0.040,GS=0,RS=0"
+from pemf_testkit.ortak.TD1_STM_okuyucu_YARIM_satiri_birlestirir_SGI_3_1 import (
+    cekirdek,  # noqa: F401  (gerçek okuyucu aparatı)
+)
+from pemf_testkit.ortak.Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, _bekci, _kayip, _Saat, yalin
+
 TELE_ISARETSIZ_B = "-> STM_TELE: C=6,B=1.866,N=284,XN=-0.445,XP=-0.306,YN=1.130,YP=1.262,ZN=-1.359,ZP=-1.139"
 TELE_YALNIZ_T = "-> STM_TELE: C=7,T=25.10,A=24.00"
-
-
-class _Saat:
-    def __init__(self):
-        self.t = 1000.0
-
-    def __call__(self):
-        return self.t
-
-
-def _bekci(saat, esik=10.0):
-    from utils.mlx_bekci import MlxBekci
-
-    return MlxBekci(saat=saat, esik_s=esik)
 
 
 # ── birim: MlxBekci ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -82,31 +69,6 @@ def test_KRITIK_yeniden_baglaninca_sure_BAGLANTI_anindan_onceki_karar_SILINIR():
     assert b.tikla() == [], "yeniden bağlanınca süre bağlantı anından başlamadı (kart açılırken uyarı)"
     s.t += 1
     assert b.tikla() == [6], "yeniden bağlandıktan sonra hâlâ gelmeyen sensör yeniden bildirilmedi"
-
-
-# ── headless_core: satır → bekçi → olay ─────────────────────────────────────────────────────────────────────────────────────
-@pytest.fixture
-def yalin():
-    import headless_core as hcm
-    from utils.simple_signal import SimpleSignal
-
-    c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
-    c.logger = logging.getLogger("test-y285")
-    c._stm_state_lock = threading.RLock()
-    c.stm_kimlik = None
-    c.stm_uyumlu = None
-    c.stm_uyumsuzluk_sebebi = ""
-    c.stm_is_connected = False
-    c.stm_connected_signal = SimpleSignal()
-    c.olaylar = []
-    c._publish_event = lambda tur, veri=None, **k: c.olaylar.append((tur, veri))
-    c.saat = _Saat()
-    c._mlx_bekci_durumu = _bekci(c.saat)
-    return c
-
-
-def _kayip(c):
-    return [v for t, v in c.olaylar if t == "hardware.stm.telemetry" and v.get("alan_kayip")]
 
 
 def test_KRITIK_B_satiri_bekciyi_BESLER_esikte_alan_kayip_olayi(yalin):

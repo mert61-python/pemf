@@ -20,9 +20,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from database import sqlcipher_util as su  # noqa: E402
 
 sqlcipher = su.import_sqlcipher()

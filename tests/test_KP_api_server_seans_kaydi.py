@@ -22,7 +22,8 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import STM_BOBIN, TUM_STM
+
+from pemf_testkit.topoloji import STM_BOBIN, TUM_STM
 
 
 @pytest.fixture

@@ -11,63 +11,20 @@ Aparat: GERÇEK `HeadlessCore` → olay veriyolu → `_handle_backend_event` →
 
 from __future__ import annotations
 
-import copy
-import threading
-import time
 from types import SimpleNamespace
 
 import pytest
-from test_Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import _B, _sur, _watchdog_satiri
-from test_Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import ortam as y45  # noqa: F401 — fikstür
 
-
-@pytest.fixture
-def o(y45, monkeypatch):  # noqa: F811
-    """Y45 düzeneği + bildirim zinciri gerçek; ACİL DURDUR iş parçacığı yalnız kaydedilir (STOP yolu Y45 testlerinin konusu)."""
-    api, ls = y45.api, y45.ls
-    yayin: list = []
-    saat = {"t": 5000.0}
-    durdurma: list = []
-    monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m, **k: yayin.append(copy.deepcopy(m)))
-    monkeypatch.setattr(api, "_push_notification", ls._push_notification)
-    monkeypatch.setattr(ls, "_bildirim_saati", lambda: saat["t"])
-    monkeypatch.setattr(api, "_emergency_stop_async", lambda **k: durdurma.append(k.get("reason")))
-    with ls._live_state_lock:
-        once_n = copy.deepcopy(ls._live_state["notifications"])
-        ls._live_state["notifications"].clear()
-    ls._son_bildirim.clear()
-    ls._cihaz_son.clear()
-    with api._session_lock:
-        once_s = dict(api._active_session)
-    try:
-        yield SimpleNamespace(**vars(y45), yayin=yayin, saat=saat, durdurma=durdurma)
-    finally:
-        with ls._live_state_lock:
-            ls._live_state["notifications"][:] = once_n
-        ls._son_bildirim.clear()
-        ls._cihaz_son.clear()
-        with api._session_lock:
-            api._active_session.clear()
-            api._active_session.update(once_s)
-
-
-def _seans_ac(o, **ek) -> None:
-    with o.api._session_lock:
-        o.api._active_session.update({"is_active": True, "session_id": "s53", "coil_ids": [_B], **ek})
-
-
-def _telefon(o):
-    return [m["data"] for m in o.yayin if m.get("type") == "cihaz_bildirimi"]
-
-
-def _zil(o):
-    return [m["data"]["message"] for m in o.yayin if m.get("type") == "notification"]
-
-
-def _t(anahtar, dil="tr", **k):
-    from utils import ceviri
-
-    return ceviri.t(anahtar, dil=dil, **k)
+from pemf_testkit.ortak.INCD53_56_ayni_olay_telefonda_TEK_bildirim_ve_iki_dakika_yeni_bitis import (
+    _seans_ac,
+    _t,
+    _telefon,
+    _zil,
+    o,
+    saat,
+)
+from pemf_testkit.ortak.Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import _B, _sur, _watchdog_satiri
+from pemf_testkit.ortak.Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import ortam as y45  # noqa: F401 — fikstür
 
 
 def _tek_bildirim(o, *anahtarlar, **k) -> None:
@@ -146,14 +103,6 @@ def test_KRITIK_INCD53_BLD7_kabin_sensoru_telemetri_olayindan_telefona_YALNIZ_se
         o.api._handle_backend_event(SimpleNamespace(event_type="hardware.stm.telemetry", data={"coil_id": _B, **veri}))
     assert _zil(o) == [_t("bildirim.mlxDustu", coil=_B), _t("bildirim.mlxGeriGeldi", coil=_B)], "zil her durumda yazar"
     assert [x["tur"] for x in _telefon(o)] == (["BLD-7", "BLD-7"] if seansli else [])
-
-
-@pytest.fixture
-def saat(monkeypatch):
-    s = {"t": 1000.0}
-    ana, asil = threading.get_ident(), time.monotonic
-    monkeypatch.setattr(time, "monotonic", lambda: s["t"] if threading.get_ident() == ana else asil())
-    return s
 
 
 def _iki_dk(o) -> int:

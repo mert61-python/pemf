@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 
-from test_Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, _bekci, _Saat, yalin  # noqa: F401
+from pemf_testkit.ortak.Y285_backend_MLX_BEKCISI_KULLANICIYI_uyarir import TELE_B, _bekci, _Saat, yalin  # noqa: F401
 
 
 def test_tani_SON_B_ve_OKUYUCU_DURAKSAMASI_olculur():

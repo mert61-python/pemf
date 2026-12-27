@@ -31,9 +31,10 @@ import shutil
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
-from test_install_backend_service_FW_kurali_ICERIKLE_D5H1 import (
+
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.install_backend_service_FW_kurali_ICERIKLE_D5H1 import (
     API,
     BETIK,
     DOGRU_API,
@@ -53,9 +54,9 @@ from test_install_backend_service_FW_kurali_ICERIKLE_D5H1 import (
     tanim_cagri_sirasi,
     tanim_ust_duzey_iletisi,
 )
-from test_setup_services_firewall_kaniti import _ps_lit, _pwsh_file
+from pemf_testkit.ortak.setup_services_firewall_kaniti import _ps_lit, _pwsh_file
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 KESIF = "PEMF UDP Discovery"
 STAGING = "PEMF Backend API (staging)"

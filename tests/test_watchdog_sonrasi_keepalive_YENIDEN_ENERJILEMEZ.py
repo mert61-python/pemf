@@ -18,12 +18,13 @@ from __future__ import annotations
 
 import logging
 import re
-from pathlib import Path
 
 import pytest
-from topoloji import TUM_STM
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import TUM_STM
+
+_KOK = kok()
 _MAIN_C = _KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 _B = min(TUM_STM)
 
@@ -38,8 +39,9 @@ def _firmware_watchdog_satiri() -> str:
 def ortam(monkeypatch):
     import event_bus as eb
     import headless_core as hcm
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     bildirimler: list = []
     monkeypatch.setattr(api, "_push_notification", lambda m, t="info": bildirimler.append((m, t)))
@@ -62,7 +64,7 @@ def ortam(monkeypatch):
 
 
 def _duty(p):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return paket_coz(p)[0]
 

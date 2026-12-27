@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-UI = Path(__file__).resolve().parents[1] / "frontend" / "ui"
+from pemf_testkit import kok
+
+UI = kok() / "frontend" / "ui"
 SILINEN = {
     "baglanti.bagli",
     "baglanti.bagliBuSayfa",

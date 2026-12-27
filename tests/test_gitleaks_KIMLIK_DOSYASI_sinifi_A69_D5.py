@@ -3,7 +3,7 @@
 
 A-69 ölçümü (4-A): `credentials.json` / `hivemq_users.json` / `mosquitto_passwords.txt` içindeki düşük entropili düz parola ve mosquitto
 `$7$` özet satırı varsayılan kurallarla 0 bulgu veriyordu. `.gitleaks.toml`'a iki DAR (path'li) kural eklendi. Bu kapı GERÇEK gitleaks
-ikilisiyle (`tests/gitleaks_ikili.py` — yoksa varsayılan kipte atlar, `PEMF_GITLEAKS_ZORUNLU=1` / `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`'de düşer)
+ikilisiyle (`tools/testkit/src/pemf_testkit/gitleaks_ikili.py` — yoksa varsayılan kipte atlar, `PEMF_GITLEAKS_ZORUNLU=1` / `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`'de düşer)
 ölçer. Sahte değerler bu dosyada düz yazılmaz (kendi sır taramamızı tetiklemesin) — çalışma anında kurulur.
 """
 
@@ -13,9 +13,9 @@ import json
 import subprocess
 from pathlib import Path
 
-import gitleaks_ikili
+from pemf_testkit import gitleaks_ikili, kok
 
-KOK = Path(__file__).resolve().parent.parent
+KOK = kok()
 _CONFIG = KOK / ".gitleaks.toml"
 _JSON_KURAL = "pemf-kimlik-dosyasi-json-deger"
 _MOSQ_KURAL = "pemf-mosquitto-parola-dosyasi"

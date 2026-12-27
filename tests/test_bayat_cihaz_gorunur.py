@@ -28,7 +28,9 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 _KURULUM_SQL = _KOK / "apps" / "backend" / "database" / "supabase_devices.sql"
 _CANLI_SQL = _KOK / "infra" / "supabase" / "resolve_device_bayat_gorunur.sql"
 _ISTEMCI_TS = _KOK / "frontend" / "ui" / "src" / "services" / "deviceRegistry.ts"
@@ -97,7 +99,7 @@ def _istemci_pencere_sn() -> int:
     hasta-görünür bir değişmezi kilitler: sunucu tazelik penceresi istemcinin `STALE_MS`inden
     GENİŞ olmalı, aksi halde uzun süredir kapalı cihaz `bayat` yerine `yok` döner ve
     kullanıcıya "kodu kontrol edin" denir."""
-    import capraz
+    from pemf_testkit import capraz
 
     # D5-F (K5-F P1): eskiden düz `pytest.skip` — İZLENEN ağaç; zorunlu kipte DÜŞER.
     capraz.atla_yoksa("frontend/ui/src/services/deviceRegistry.ts", izlenen=True)

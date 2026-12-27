@@ -29,9 +29,10 @@ SINIR_SN = 3.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as apa
-    from kayitci_donanim import gercek_hc
     from servers import auth, operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as apa
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = apa.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(auth, "check_token", lambda t: t == "DOGRU-TOKEN")

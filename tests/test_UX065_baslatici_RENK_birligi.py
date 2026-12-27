@@ -11,12 +11,13 @@ değerler `:root`ta YAZILIDIR ve bu dosya ikisini kilitler: uygulamanın rengi d
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-import baslatici_sira_duzenegi as d
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import kok
+
+KOK = kok()
 TOKENS = KOK / "frontend" / "ui" / "src" / "theme" / "tokens.ts"
 
 #: `:root` değişkeni → tokens.ts yolu. Belirteçsiz değişken eklenemez (aşağıdaki küme eşitliği).

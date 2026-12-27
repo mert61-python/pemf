@@ -21,14 +21,15 @@ doğrulama disiplini: [1.3]/[4.3] ile aynı); REFLASH tezgâh adımları VERIFIC
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 E8 = KOK / "firmware" / "esp8266_pemf_coil"
 
 
-from c_soyucu import c_soy as _c_soy  # 17. parti: string-bilinçli soyucu (yorum-yutma fix'i)
+from pemf_testkit.c_soyucu import c_soy as _c_soy  # 17. parti: string-bilinçli soyucu (yorum-yutma fix'i)
 
 
 def _govde(soyulmus: str, baslangic: str, bitis: str) -> str:

@@ -12,12 +12,12 @@ Sahte YALNIZ en alt katta: öngörücünün `predict`i (fırlattığı ileti ür
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 KEDI = KOK / "ai_hub" / "cat_landmark" / "results" / "00000005_020.jpg"
 
 

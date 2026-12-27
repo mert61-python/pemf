@@ -9,12 +9,16 @@ ANSI okur — Türkçe yorum bozulurdu).
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from test_install_mosquitto_KULLANIMDAN_KALKMIS_desteklenen_yola_BAGLANMAZ_D5H2 import _add_scripts, _kod_satirlari
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.install_mosquitto_KULLANIMDAN_KALKMIS_desteklenen_yola_BAGLANMAZ_D5H2 import (
+    _add_scripts,
+    _kod_satirlari,
+)
+
+KOK = kok()
 EMEKLI = ("install_mosquitto.ps1", "setup_gateway.ps1")
 
 

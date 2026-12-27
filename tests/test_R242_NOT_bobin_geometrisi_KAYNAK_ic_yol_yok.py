@@ -11,9 +11,10 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 DOSYA = KOK / "ai_hub" / "odak" / "veri" / "bobin_geometrisi.json"
 _YOL = re.compile(r"DENETIM|[\\/][\w.-]+\.(?:md|json|py|csv)\b", re.I)
 

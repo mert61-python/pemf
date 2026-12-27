@@ -18,13 +18,13 @@ SÖZLEŞME:
 Yatay çip şeritleri (`horizontal`) ve `nestedScrollEnabled` taşıyan iç listeler de kapsam dışıdır.
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"
 
 # Kabuk İÇİNDE çizilen ekranlar (AppShell children). Yeni ekran eklenirse BURAYA da eklenir.

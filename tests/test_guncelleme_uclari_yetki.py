@@ -24,11 +24,12 @@ karari, kapinin varligi ise bir kod degismezidir. "Bugun kapali" bir yetki boslu
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _ROUTER = _KOK / "apps" / "backend" / "servers" / "update_router.py"
 
 # Kurulum/geri-alma tetikleyen YIKICI uclar. (`/api/update/status` salt-okunur → kapisiz mesru.)

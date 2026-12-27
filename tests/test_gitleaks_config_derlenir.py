@@ -25,14 +25,13 @@ from __future__ import annotations
 
 import re
 import subprocess
-from pathlib import Path
 
-import capraz
-import gitleaks_ikili
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
-_CONFIG = _KOK / ".gitleaks.toml"
+from pemf_testkit import capraz, gitleaks_ikili, kok
+from pemf_testkit.ortak.gitleaks_config_derlenir import _CONFIG, _bulgu_sayisi
+
+_KOK = kok()
 
 # TOML literal dizeleri: regex = '''...'''  /  path = '''...'''  /  liste ogeleri
 _DESEN = re.compile(r"^\s*(?:regex|path)\s*=\s*'''(.*?)'''\s*$", re.M | re.S)
@@ -69,7 +68,7 @@ def test_KRITIK_her_desen_DERLENIR():
 def test_KRITIK_gitleaks_config_i_GERCEKTEN_yukluyor(tmp_path):
     """Vekil degil, GERCEK olcum: gitleaks ikilisi bu config'le calisip cokmuyor mu?
 
-    ⚠️ D3.02 (2026-10-10): ikili `tests/gitleaks_ikili.py` ile bulunur (PEMF_GITLEAKS / PATH / pre-commit
+    ⚠️ D3.02 (2026-10-10): ikili `tools/testkit/src/pemf_testkit/gitleaks_ikili.py` ile bulunur (PEMF_GITLEAKS / PATH / pre-commit
     onbellegi); yoksa varsayilan kipte ATLANIR, zorunlu kipte (CI: PEMF_GITLEAKS_ZORUNLU=1) DUSER. Eskiden yalniz
     PATH + HOME onbellegi arandigi icin CI'da, temiz klonda ve yalitilmis koşucuda hep atlaniyordu. Bos dizin
     artik depo icinde (`tests/__gitleaks_bos__`) DEGIL, tmp_path'te.
@@ -151,42 +150,6 @@ def test_KARSIT_KANIT_gitleaksignore_COMMIT_PINLI():
 # Bu yuzden muafiyet DEGERIN BICIMINE verildi, kelimeye ya da dosyaya DEGIL. Asagidaki iki
 # test o daralmayi kilitler: birincisi bayragin gectigini, ikincisi ayni Turkce baglamda
 # GERCEK gorunumlu bir sirrin HALA yakalandigini olcer.
-
-
-def _bulgu_sayisi(tmp_path: Path, icerik: str) -> int:
-    """Verilen metni gecici bir .py dosyasina yazip depo config'iyle tarar (ikili: tests/gitleaks_ikili.py, D3.02)."""
-    ikili = gitleaks_ikili.gerekli()
-    kaynak = tmp_path / "ornek.py"
-    kaynak.write_text(icerik, encoding="utf-8")
-    rapor = tmp_path / "rapor.json"
-    r = subprocess.run(
-        [
-            ikili,
-            "detect",
-            "--config",
-            str(_CONFIG),
-            "--no-git",
-            "--no-banner",
-            "--redact",
-            "-s",
-            str(kaynak),
-            "--report-format",
-            "json",
-            "--report-path",
-            str(rapor),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=180,
-    )
-    # 4A-1.8 (A1 incelemesi): eskiden rapor yoksa 0 dönülüyordu — "gitleaks koşmadı" = "0 bulgu" (where.exe ile YANLIS_ALARM testi
-    # geçiyordu). Tarama tamamlanmadıysa ölçüm yok: DÜŞ.
-    assert r.returncode in (0, 1) and rapor.exists(), (
-        f"gitleaks taramayı TAMAMLAMADI (rc={r.returncode}, rapor={rapor.exists()}): {((r.stdout or '') + (r.stderr or ''))[:600]}"
-    )
-    import json as _json
-
-    return len(_json.loads(rapor.read_text(encoding="utf-8") or "[]"))
 
 
 # Turkce "API" tasiyan gercek bir yorum baglami — arizanin ta kendisi.

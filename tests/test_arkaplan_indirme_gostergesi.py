@@ -16,12 +16,13 @@ oysa ön-indirmenin TEK amacı kullanıcıyı bekletmemek. Bu dosya o ayrımı k
 """
 
 import re
-from pathlib import Path
 
 import pytest
-from i18n_yardimci import launcher_ui as katalog_ui
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import launcher_ui as katalog_ui
+
+_KOK = kok()
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 # KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu (pencere / komut kabukları / `main`) kabuk.rs'te — main.rs onu `include!` ile katar.
 _KABUK_RS = _KOK / "launcher" / "app" / "src" / "kabuk.rs"

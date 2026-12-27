@@ -14,14 +14,13 @@ gördüğü ilk (ve imzasız kurulumda TEK) kimlik bilgisidir.
 import json
 import os
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "tests"))  # `tests` paket değil (conftest tabanlı toplama)
-import capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
+from pemf_testkit import kok
+
+KOK = kok()
+from pemf_testkit import capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
 
 #: Tescilli ünvanın telif satırında kullanılan kısa hâli. TEK KAYNAK:
 #: `frontend/web/src/config.ts` → `LEGAL.company`.

@@ -20,12 +20,13 @@ eklerse yedek SESSİZCE kaybolur; bu test onu yakalar.
 """
 
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+import pemf_testkit
+from pemf_testkit import capraz
+
+_KOK = pemf_testkit.kok()
 _MODELLER = _KOK / "assets" / "models" / "ai_models"
 
 #: Yayınlanmış paketlerde YEDEĞİ OLMAYAN, bu yüzden depoda DURMASI ŞART olan dosyalar.

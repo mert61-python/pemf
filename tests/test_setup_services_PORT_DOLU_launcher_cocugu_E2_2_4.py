@@ -21,7 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from test_setup_services_STAGING_klinige_DOKUNMAZ_D274 import (  # noqa: F401  (pytestmark: win32 + pwsh)
+from pemf_testkit.ortak.setup_services_STAGING_klinige_DOKUNMAZ_D274 import (
     _APARAT,
     _PWSH,
     FOOTPRINT,

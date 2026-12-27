@@ -13,9 +13,10 @@ Türkçesi kaynakla BAYT BAYT aynı (`ai_kapi_metni` güvence dalı gizlemesin);
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def test_KRITIK_plaka_reddi_TEKIL_kipe_yonlendirmez_yapilabilir_eylem_soyler():

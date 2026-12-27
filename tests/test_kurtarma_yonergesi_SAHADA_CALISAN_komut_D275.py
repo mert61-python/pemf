@@ -20,7 +20,8 @@ import threading
 from pathlib import Path
 
 import pytest
-from donmus_kurtarma_aparati import DEPO, donmus_kurtarma_kos
+
+from pemf_testkit.donmus_kurtarma_aparati import DEPO, donmus_kurtarma_kos
 
 _KOMUT = re.compile(r"PEMF_Backend\.exe\"?\s+--kurtarma|kurtarma\.py")
 

@@ -17,9 +17,10 @@ Ağırlık / pytorch-grad-cam GEREKMEZ (torch + ultralytics LetterBox yeter).
 
 from __future__ import annotations
 
-import capraz
 import numpy as np
 import pytest
+
+from pemf_testkit import capraz
 
 #: (tuval genişliği, yüksekliği, disk merkezi x, y, yarıçap) — merkezler bilerek MERKEZ DIŞI (ters çevirme / kayma görünsün).
 TUVALLER = {

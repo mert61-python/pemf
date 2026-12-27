@@ -22,7 +22,7 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="ana döngü ko�
 
 @pytest.fixture(scope="module")
 def kosum(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("td5")
     exe = da.derle(dizin)

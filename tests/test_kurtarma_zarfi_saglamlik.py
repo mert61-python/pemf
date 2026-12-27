@@ -30,12 +30,7 @@ Değişen tek şey: "var mı?" yerine "GERÇEKTEN AÇILIYOR MU?" sorulması.
 kullanıp yorumda NTFS yarım-dosya tehlikesini açıkça anlatıyor. Bu da düzeltiliyor.
 """
 
-import sys
-from pathlib import Path
-
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 @pytest.fixture()

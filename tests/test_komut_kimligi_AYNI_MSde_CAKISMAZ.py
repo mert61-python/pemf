@@ -25,7 +25,8 @@ import time as _time
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN
+
+from pemf_testkit.topoloji import ESP_BOBIN
 
 DENEME = 40
 S3_KIMLIK_AZAMI = 35

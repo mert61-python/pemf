@@ -17,9 +17,10 @@ tabanı değiştirirse (1) KIRMIZI olur ve belge yeniden yazılmak zorundadır.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _yorumsuz(metin: str) -> list[str]:

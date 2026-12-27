@@ -18,7 +18,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from betik_alt_sureci import betik_modulu
+
+from pemf_testkit.betik_alt_sureci import betik_modulu
 
 KOK = "kok-sahte-e232"
 YASAK = {8000, 8100, 1883, 5173, 8177, 8200}

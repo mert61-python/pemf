@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """1-G YENİ BULGU — STM süre denetimi bobin BAŞLARKEN yanlışlıkla "süre doldu" deyip bobini DURDURMAZ.
 
-Ölçüm aracı: ana döngü koşum takımı (`tests/firmware_dongu_aparat.py`; GERÇEK main.c + HAL 1.8.5, sanal zaman) ve salt-okur
+Ölçüm aracı: ana döngü koşum takımı (`tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py`; GERÇEK main.c + HAL 1.8.5, sanal zaman) ve salt-okur
 sonda (etkin bobin maskesi `g_active`, her ms). Paketler backend'in GERÇEK kurucusundan (`HardwareController`: bobin 1-5
 100 Hz %40 5 dk başlat / `stop_all_coils`).
 
@@ -36,7 +36,7 @@ FAZ_US = 200_000
 
 
 def _paketler() -> tuple[bytes, bytes]:
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     with gercek_hc() as hc:
         for cid in range(1, 6):
@@ -51,7 +51,7 @@ def _paketler() -> tuple[bytes, bytes]:
 
 @pytest.fixture(scope="module")
 def kosu(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("sure")
     exe = da.derle(dizin)

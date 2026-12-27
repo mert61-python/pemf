@@ -10,8 +10,9 @@ SÖZLEŞME: "<Kuyu|Tümör> <[A-Z]?rakam>" parçası istek dilinde; TR çıktı 
 
 from __future__ import annotations
 
-import i18n_yardimci as iy
 import pytest
+
+from pemf_testkit import i18n_yardimci as iy
 
 
 def _mod(dil: str, mod: str):

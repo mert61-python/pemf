@@ -18,7 +18,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 #: Y369 (sahip 04-12): eski örnek modül em_kedi'ydi (silindi) — AYNI `yan_dosya_coz` ölçekleyici deseni cat_disease'te (StandardScaler).
 EMK = KOK / "ai_hub" / "cat_disease"
 

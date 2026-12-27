@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 #: LE2'de sahibin telefonuna kurulan 2.4.0 test derlemesinin numarası (yayınlanmadı).
 LE2_TEST_DERLEMESI_VC = 44
 

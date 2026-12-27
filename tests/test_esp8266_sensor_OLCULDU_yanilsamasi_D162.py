@@ -14,7 +14,7 @@ JSON → backend iletinin TAMAMINI atar (sıcaklık dahil); backend'in `sensors`
 geri kalanını düşürüyordu. Artık sonlu olmayan alan `null` (`JsonSayi.h`, ana makinede ölçülür; NetworkManager.cpp Secrets.h
 içerdiği için DERLENMEZ — kullanım yorumsuz kaynakta pinli) ve backend `null` alanı yalnız kendisi için atlar.
 
-ARAÇ: GERÇEK `SensorManager.cpp` ana makinede (`tests/esp8266_sensor_aparat.py`; bayt bayt kopya + sha256), `.ino` çağrı
+ARAÇ: GERÇEK `SensorManager.cpp` ana makinede (`tools/testkit/src/pemf_testkit/esp8266_sensor_aparat.py`; bayt bayt kopya + sha256), `.ino` çağrı
 düzeni (`beginWithoutCalibration` → `calibrate` → `update` döngüsü), A0 modelleri ve MLX taklitleri. ESP kodu SİLİNMEZ
 (Ö.4-Y7); termal kesme (Y40, 100 °C — `temp_sensor_ok`'a bakar) bu maddede DEĞİŞMEZ. TEZGÂH: gerçek ACS712 kablolaması
 BİLİNMİYOR (isteğe bağlı Oturum 13 teyidi).
@@ -25,18 +25,19 @@ from __future__ import annotations
 import math
 
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
 
 @pytest.fixture(scope="module")
 def exe(tmp_path_factory):
-    import esp8266_sensor_aparat as ea
+    from pemf_testkit import esp8266_sensor_aparat as ea
 
     return ea.derle(tmp_path_factory.mktemp("esp8266_sensor"))
 
 
 def _oku(exe, senaryo: str, tmp_path) -> list[dict]:
-    import esp8266_sensor_aparat as ea
+    from pemf_testkit import esp8266_sensor_aparat as ea
 
     return ea.kos(exe, senaryo, tmp_path)["okumalar"]
 
@@ -96,7 +97,7 @@ def test_KARSIT_D162_saglikli_sensorler_OLCULEN_degeri_ve_ok_1_verir(exe, tmp_pa
 def test_KRITIK_D162_JsonSayi_sonlu_olmayani_null_sonluyu_ESKI_basamakla_yazar(tmp_path):
     import json
 
-    import esp8266_sensor_aparat as ea
+    from pemf_testkit import esp8266_sensor_aparat as ea
 
     if not (ea.FW / "JsonSayi.h").is_file():
         pytest.fail(
@@ -115,8 +116,8 @@ def test_KRITIK_D162_publishSensorData_dort_olcum_alanini_JsonSayi_ile_yazar():
     dört ölçüm alanının biçimi `%s` ve argümanı `jsonSayi(...)`; ham `%.2f`/`%.3f` ölçüm alanı KALMAZ."""
     import re
 
-    import esp8266_sensor_aparat as ea
-    from c_soyucu import c_soy
+    from pemf_testkit import esp8266_sensor_aparat as ea
+    from pemf_testkit.c_soyucu import c_soy
 
     kod = c_soy((ea.FW / "NetworkManager.cpp").read_text(encoding="utf-8", errors="replace"))
     bas = kod.index("void NetworkManager::publishSensorData(")
@@ -135,7 +136,8 @@ def test_KRITIK_D162_publishSensorData_dort_olcum_alanini_JsonSayi_ile_yazar():
 @pytest.fixture()
 def api(monkeypatch):
     import servers.api_server as api
-    from topoloji import ESP_BOBIN
+
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     yayin: list = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda m, *a, **k: yayin.append(m))
@@ -171,7 +173,7 @@ def _sensor_iletisi(bobin: int, govde: str):
 def test_KRITIK_D162_backend_sensors_null_alani_ATLAR_digerlerini_YAZAR_ve_YAYINLAR(api):
     """8266'nın GERÇEK biçimi (`publishSensorData`): akım sensörü yok → `"current":null`, `current_sensor_ok:false`."""
     api_mod, i, yayin = api
-    from topoloji import ESP_BOBIN
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     govde = (
         f'{{"coil_id":{ESP_BOBIN},"timestamp":1,"object_temp":36.50,"ambient_temp":25.00,"magnetic_field":0.374,'
@@ -188,7 +190,7 @@ def test_KRITIK_D162_backend_sensors_null_alani_ATLAR_digerlerini_YAZAR_ve_YAYIN
 
 def test_KARSIT_D162_backend_sensors_tum_alanlar_sayiyken_HEPSINI_yazar(api):
     api_mod, i, _y = api
-    from topoloji import ESP_BOBIN
+    from pemf_testkit.topoloji import ESP_BOBIN
 
     govde = f'{{"coil_id":{ESP_BOBIN},"object_temp":30.25,"ambient_temp":24.5,"magnetic_field":1.234,"current":0.5}}'
     api_mod._on_mqtt_message_api(None, None, _sensor_iletisi(ESP_BOBIN, govde))

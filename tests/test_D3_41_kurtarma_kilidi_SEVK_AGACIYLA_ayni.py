@@ -17,8 +17,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tools" / "ci"))
+from pemf_testkit import kok
+
+KOK = kok()
 import kilit_denetimi as kd  # noqa: E402
 
 URETIM, KILIT = kd.sabitler(kd.URETIM), kd.sabitler(kd.KILIT)

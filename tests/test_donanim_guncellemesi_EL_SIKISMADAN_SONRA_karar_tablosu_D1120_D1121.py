@@ -24,17 +24,18 @@ import socket
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
-from test_firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM, KURALLI, saha_banneri
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.ortak.firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM, KURALLI, saha_banneri
+
+KOK = kok()
 
 _SURUCU = r'''
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import json, logging, os, socket, tempfile, threading, time, traceback
 sys.path[:0] = [{kok!r}, {backend!r}]
 T0 = time.monotonic()
@@ -197,7 +198,7 @@ def _kos(tmp_path: Path, bayrak, stm_var: bool, kural_var: bool) -> dict:
     if bayrak is not None:
         env["PEMF_FW_AUTO_UPDATE"] = bayrak
     kod = _SURUCU.format(
-        testler=str(TESTLER),
+        testkit=str(TESTKIT_YOLU),
         kok=str(KOK),
         backend=str(KOK / "apps" / "backend"),
         banner=saha_banneri(),

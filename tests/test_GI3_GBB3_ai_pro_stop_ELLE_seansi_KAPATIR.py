@@ -13,13 +13,14 @@ GERÇEK uçlar (`/api/session/start` → `/api/ai/pro/stop`) + GERÇEK `Hardware
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:

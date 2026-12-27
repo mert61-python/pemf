@@ -14,7 +14,8 @@ Kapı GERÇEK algılayıcı işlevini sentetik iş akışı belgeleriyle çağı
 from __future__ import annotations
 
 import pytest
-from test_ci_DIS_DAGITIM_isi_TEST_onkosullu_S4B4 import korumasiz_dagitim_isleri
+
+from pemf_testkit.ortak.ci_DIS_DAGITIM_isi_TEST_onkosullu_S4B4 import korumasiz_dagitim_isleri
 
 TEST_IS = {"runs-on": "ubuntu-latest", "steps": [{"run": "python -m pytest tests -q"}]}
 ALTOOL = {"run": "xcrun altool --upload-app -f a.ipa"}

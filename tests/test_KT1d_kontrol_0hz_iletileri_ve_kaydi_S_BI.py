@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 
-from test_KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401  aynı düzenek
+from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import (
     _BOBINLER,
     _govde,
     _paketler,
@@ -30,7 +30,7 @@ from test_KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401  aynı d
 
 
 def _surulen_var(hc) -> bool:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return any(d > 0 for p in _paketler(hc) for d in paket_coz(p)[0])
 
@@ -81,7 +81,8 @@ def test_KARSIT_eski_istemci_govde_0Hz_listesiz_ESKI_sifirHz_iletisi(ortam):
 def test_KARSIT_yalniz_ESP_slotu_ESP_KAPALI_govde_kurali_aynen(ortam):
     """Kapsamda STM bobini yok (yalnız slot 8 istendi, ESP kapalı → kapsamdan çıktı): park kararı ESKİ kural, gövde frekansı."""
     from servers.api_server import sifir_hz_seans_mesaji
-    from topoloji import TUM_ESP
+
+    from pemf_testkit.topoloji import TUM_ESP
 
     o = ortam
     esp = sorted(TUM_ESP)
@@ -157,7 +158,7 @@ def test_KRITIK_BI_A5_park_edilen_bobin_KAYITTA_0Hz_yuzde_0_gecmis_ve_PDF_aralig
 
 
 def test_KRITIK_S_BI2_batch_0Hz_bobin_satiri_STOPPED_oteki_GUNCELLENIR(ortam):
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     o = ortam
     b1, b2 = _BOBINLER[:2]

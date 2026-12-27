@@ -16,13 +16,8 @@ Eski istemci alanları yok sayar; eski backend'e karşı istemci fail-open kalı
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 @pytest.fixture(scope="module")

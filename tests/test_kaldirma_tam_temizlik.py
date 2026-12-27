@@ -21,11 +21,12 @@ kaldırmanın SİLDİKLERİNİ kilitliyor, SİLMEDİKLERİNİ kimse ölçmüyord
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _FIREWALL_RS = _KOK / "launcher" / "core" / "src" / "firewall.rs"
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 _HOOKS = _KOK / "launcher" / "app" / "windows" / "hooks.nsi"

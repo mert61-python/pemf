@@ -20,11 +20,13 @@ import json
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 from cryptography.fernet import Fernet
-from sahte_vault_sunucusu import sqlcipher_mod
 
-DEPO = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.sahte_vault_sunucusu import sqlcipher_mod
+
+DEPO = kok()
 SQL = "e236-sql-kurtarilan"
 ON = f"import sys, json, io, contextlib\nsys.path[:0] = [{str(DEPO / 'apps' / 'backend')!r}, {str(DEPO)!r}]\n"
 

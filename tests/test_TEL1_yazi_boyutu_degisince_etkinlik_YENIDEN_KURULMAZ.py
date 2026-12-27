@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _ANA = _KOK / "frontend" / "ui" / "android" / "app" / "src" / "main"
 _MANIFEST = _ANA / "AndroidManifest.xml"
 _ETKINLIK = _ANA / "java" / "com" / "pemf" / "vet" / "MainActivity.kt"

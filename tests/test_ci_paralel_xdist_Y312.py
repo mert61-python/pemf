@@ -2,8 +2,8 @@
 """Y312 · YGH (istem 59, sahip 20-11 "CI paraleli de zincire") — GitHub CI backend testleri Y30 gibi PARALEL koşar:
 `pytest tests -n auto --dist loadgroup` (YS1b · Y320: yalnız Windows ürün hattı — `ubuntu-latest` kopyası kalktı).
 
-NEDEN `--dist loadgroup` ŞART: `tests/conftest.py` `pytest_xdist_make_scheduler` depo zamanlayıcısını YALNIZ loadgroup'ta döndürür
-(`tests/xdist_grup.py`: dosya birimi + `xdist_group("seri")` tek işçide). Yalnız `-n` (= `--dist load`) bir dosyanın testlerini
+NEDEN `--dist loadgroup` ŞART: `tools/testkit/src/pemf_testkit/plugin.py` `pytest_xdist_make_scheduler` depo zamanlayıcısını YALNIZ loadgroup'ta döndürür
+(`tools/testkit/src/pemf_testkit/xdist_grup.py`: dosya birimi + `xdist_group("seri")` tek işçide). Yalnız `-n` (= `--dist load`) bir dosyanın testlerini
 işçilere BÖLER → dosya içi sıraya dayanan iki kollu kapılar ve modül fikstürleri bozulur.
 
 KAPI:
@@ -24,13 +24,12 @@ import shlex
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
-import capraz
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = KOK / "tests"
+from pemf_testkit import TESTKIT_YOLU, capraz, kok
+
+KOK = kok()
 IS_AKISI = KOK / ".github" / "workflows" / "tests.yml"
 ATLAMA_KAPISI = KOK / "tools" / "ci" / "ci_sqlcipher_atlama_kapisi.py"
 #: matrix `os` → `runner.os`
@@ -109,7 +108,7 @@ def test_KRITIK_CI_pytest_adimi_PARALEL_loadgroup_YALNIZ_windowsta_Y320():
         assert _deger(a, "-n") == "auto", f"{isletim}: `-n auto` yok — CI SERİ koşar (YGH)"
         assert _deger(a, "--dist") == "loadgroup", (
             f"{isletim}: `--dist loadgroup` değil ({_deger(a, '--dist')!r}) — depo zamanlayıcısı (dosya birimi + seri grubu, "
-            "tests/xdist_grup.py) DEVREYE GİRMEZ, dosyalar işçilere bölünür"
+            "tools/testkit/src/pemf_testkit/xdist_grup.py) DEVREYE GİRMEZ, dosyalar işçilere bölünür"
         )
         assert not any(x == "no:xdist" or x.endswith("no:xdist") for x in a), f"{isletim}: xdist kapatılmış"
         assert "-rfEs" in a and any(x.startswith("--junitxml") for x in a), f"{isletim}: -rfEs / junit kayboldu"
@@ -167,8 +166,8 @@ def test_sqlcipher_kolu():
 _CONFTEST = """\
 import sys
 import pytest
-sys.path.insert(0, {testler!r})
-import xdist_grup
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import xdist_grup
 
 
 @pytest.hookimpl(optionalhook=True, tryfirst=True)
@@ -190,7 +189,7 @@ def test_KRITIK_UCTAN_UCA_paralel_kapsam_BIRLESIR_ve_junit_atlama_kapisinca_OKUN
     d = tmp_path / "proje"
     d.mkdir()
     (d / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
-    (d / "conftest.py").write_text(_CONFTEST.format(testler=str(TESTLER)), encoding="utf-8")
+    (d / "conftest.py").write_text(_CONFTEST.format(testkit=str(TESTKIT_YOLU)), encoding="utf-8")
     (d / "pemf_y312_cov.py").write_text(_MODUL, encoding="utf-8")
     (d / "test_1.py").write_text(_TEST_1, encoding="utf-8")
     (d / "test_2.py").write_text(_TEST_2, encoding="utf-8")

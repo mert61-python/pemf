@@ -22,16 +22,18 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import PLUGIN_YOLU, kok
+
+_KOK = kok()
 _SIZAN = "sizan.hekim@oa24.test"
 _JETON: list = []
 
 
 def _kayitli_conftest():
     """pytest'in YÜKLEDİĞİ conftest (`import conftest` başka kipte ikinci kopya yaratabilir → kör kayıt)."""
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (_KOK / "tests" / "conftest.py").resolve(), (
-        "kayıtlı tests/conftest.py bulunamadı — gözcü kaydı okunamaz"
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU, (
+        "kayıtlı tools/testkit/src/pemf_testkit/plugin.py bulunamadı — gözcü kaydı okunamaz"
     )
     return c
 

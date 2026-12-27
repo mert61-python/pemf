@@ -22,7 +22,8 @@ import types
 
 import backend_service as bs
 import pytest
-from test_KP_backend_service_acilis_yardimcilari import _gunlukcu, _SatirIciThread
+
+from pemf_testkit.ortak.KP_backend_service_acilis_yardimcilari import _gunlukcu, _SatirIciThread
 
 _GercekThread = (
     threading.Thread

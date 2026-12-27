@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-import i18n_yardimci as iy
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import kok
+
+KOK = kok()
 ESKI = {
     "tr": ("Güncelleniyor — uygulama birazdan yeniden açılacak", "kaydedildi, başlatınca uygulanır"),
     "en": ("Updating — the app will reopen shortly", "saved, applied at start"),

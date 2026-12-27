@@ -13,16 +13,13 @@ Hukuki / sağlık uyarı metninin İngilizcesi için yayın onayı SAHİBE aitti
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "tests"))
-import i18n_yardimci as iy  # noqa: E402
+from pemf_testkit import kok
+
+KOK = kok()
+from pemf_testkit import i18n_yardimci as iy  # noqa: E402
 
 DEMA = "frontend/dema-simulator"
 APP = KOK / DEMA / "src" / "App.tsx"

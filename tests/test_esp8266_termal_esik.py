@@ -34,11 +34,12 @@ import io
 import re
 from pathlib import Path
 
-import capraz
 import pytest
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.c_soyucu import c_soy
+
+KOK = kok()
 ESP8266 = KOK / "firmware" / "esp8266_pemf_coil"
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 

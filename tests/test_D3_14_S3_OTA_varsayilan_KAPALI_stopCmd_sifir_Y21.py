@@ -15,9 +15,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from c_soyucu import c_soy
+import pemf_testkit
+from pemf_testkit.c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = pemf_testkit.kok()
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 
 

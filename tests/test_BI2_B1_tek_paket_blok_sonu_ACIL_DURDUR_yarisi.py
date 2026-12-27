@@ -18,13 +18,13 @@ from __future__ import annotations
 import queue
 import threading
 
-from topoloji import TUM_STM
+from pemf_testkit.topoloji import TUM_STM
 
 _B = sorted(TUM_STM)
 
 
 def _stop_mu(paket: bytes) -> bool:
-    from kayitci_donanim import paket_alanlari
+    from pemf_testkit.kayitci_donanim import paket_alanlari
 
     return max(paket_alanlari(paket)[0]) == 0.0
 
@@ -64,7 +64,7 @@ def _herhangi_run(paket: bytes) -> bool:
 
 
 def test_BI2_B1_tek_paket_blok_sonu_RUN_paketi_ACIL_DURDUR_STOPunun_ARKASINA_girmez():
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         q = _YarisKuyrugu(lambda: hc.stop_all_coils(), _herhangi_run)
@@ -84,7 +84,7 @@ def test_BI2_B1_tek_paket_blok_sonu_RUN_paketi_ACIL_DURDUR_STOPunun_ARKASINA_gir
 
 def test_BI2_B1_KARSIT_tek_paket_DISI_update_coil_ayni_yarista_STOP_SONDA_kalir():
     """Karşıt (taban): aynı aparat bloksuz `update_coil`de — kur + kuyruğa ver dış kilit altında, E-stop bekler, STOP SONDA."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         q = _YarisKuyrugu(lambda: hc.stop_all_coils(), _herhangi_run)
@@ -96,7 +96,7 @@ def test_BI2_B1_KARSIT_tek_paket_DISI_update_coil_ayni_yarista_STOP_SONDA_kalir(
 
 
 def test_BI2_B1_tek_bobinli_blokta_da_RUN_once_STOP_sonra_ve_sayac_iner():
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         q = _YarisKuyrugu(lambda: hc.stop_all_coils(), _herhangi_run)
@@ -115,10 +115,11 @@ def test_BI2_B1_UC_DUZEYI_session_start_blok_sonunda_ACIL_DURDUR_ucu_STOP_SONDA(
     import database.treatment_history_db as thdb
     from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc, paket_alanlari
     from servers import api_server as api
     from servers import coil_run_tracker
     from utils import estop_mandali
+
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_alanlari
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

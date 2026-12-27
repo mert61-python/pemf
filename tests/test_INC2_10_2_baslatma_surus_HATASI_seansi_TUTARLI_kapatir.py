@@ -15,7 +15,8 @@ tmp `TreatmentHistoryDB`. Sahte: yalnız ikinci bobinin `update_coil` çağrıs�
 from __future__ import annotations
 
 import pytest
-from topoloji import TUM_STM
+
+from pemf_testkit.topoloji import TUM_STM
 
 _B1, _B2 = sorted(TUM_STM)[:2]
 
@@ -25,9 +26,10 @@ def ortam(monkeypatch, tmp_path):
     import database.treatment_history_db as thdb
     from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

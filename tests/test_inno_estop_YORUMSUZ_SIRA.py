@@ -17,11 +17,12 @@ ilk `Exec(`'inden ÖNCE olmalı. Inno betiği DERLENMEZ, KOŞTURULMAZ (görev ku
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-ISS = Path(__file__).resolve().parents[1] / "tools" / "build" / "PEMF_Backend_Setup.iss"
+from pemf_testkit import kok
+
+ISS = kok() / "tools" / "build" / "PEMF_Backend_Setup.iss"
 CAGRI = re.compile(r"\bPemfBobinleriGuveneAl\s*\(\s*\)\s*;")
 
 

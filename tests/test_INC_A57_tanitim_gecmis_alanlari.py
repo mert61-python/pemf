@@ -10,9 +10,10 @@ kalsaydı yalnız `thdb_seans.py`'yi değiştiren commit frontend-ci'yi tetiklem
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 UC = KOK / "apps" / "backend" / "database" / "thdb_seans.py"
 DEPO = KOK / "frontend" / "ui" / "src" / "ogretici" / "tanitimKarti.ts"
 

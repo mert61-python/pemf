@@ -16,12 +16,11 @@ referansla R4'ün ölçtüğü sonucu verir (`az_eslesme`, 12); yeni referans ya
 
 from __future__ import annotations
 
-import hashlib
-
 import cv2
-import ka_fikstur_yardimci as fy
 import numpy as np
-from test_R4B3_kucuk_kamera_kaymasi_ISARETLERI_DENETLE_kilidi_ACAR import (  # noqa: F401
+
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.R4B3_kucuk_kamera_kaymasi_ISARETLERI_DENETLE_kilidi_ACAR import (
     KARE,
     _dosya,
     _kapi,
@@ -30,24 +29,7 @@ from test_R4B3_kucuk_kamera_kaymasi_ISARETLERI_DENETLE_kilidi_ACAR import (  # n
     ham,
     kok,
 )
-
-
-def _iz(a) -> str:
-    return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
-
-
-def _eski_referans_ESLESMEZ(monkeypatch, kok):
-    sd = _sd()
-    kal, _h = sd.yukle(kok["yol"])
-    eski = _iz(kal["_referans_gri"])
-    asil = sd.sahne_kaymasi
-
-    def _olc(ref, kare, **k):
-        if _iz(ref) == eski:
-            return {"olculdu": False, "neden": "az_eslesme", "eslesme": 12}
-        return asil(ref, kare, **k)
-
-    monkeypatch.setattr(sd, "sahne_kaymasi", _olc)
+from pemf_testkit.ortak.R4F1_sahne_ESLESMEZSE_isaretleri_denetle_kilidi_ACAR import _eski_referans_ESLESMEZ
 
 
 def test_KRITIK_sahne_ESLESMEZSE_ISARETLERI_DENETLE_yazar_ve_kilit_ACILIR(kok, ham, monkeypatch):

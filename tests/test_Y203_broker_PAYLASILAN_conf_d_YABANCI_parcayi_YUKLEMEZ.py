@@ -26,7 +26,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 YABANCI = "plugin C:/kotu/eklenti.dll\nlistener 1884 0.0.0.0\nallow_anonymous true\n"
 

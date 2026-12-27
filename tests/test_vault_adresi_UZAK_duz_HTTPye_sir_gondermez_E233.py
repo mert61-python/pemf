@@ -20,8 +20,9 @@ import json
 import sys
 
 import pytest
-from betik_alt_sureci import betik_modulu
-from sahte_vault_sunucusu import SahteVault
+
+from pemf_testkit.betik_alt_sureci import betik_modulu
+from pemf_testkit.sahte_vault_sunucusu import SahteVault
 
 KOK = "kok-sahte-e233"
 SQL = "sql-sahte-e233"

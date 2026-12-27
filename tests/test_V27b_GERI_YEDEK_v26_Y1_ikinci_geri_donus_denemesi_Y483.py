@@ -23,8 +23,13 @@ import json
 import logging
 
 import pytest
-from test_OF1e_KARAR_TABLOSU_bayrak_kart_manifest_yakici_kural import _Yanit, hc, ortam  # noqa: F401 — fikstür
-from test_V27_kart_v27_ILERI_GERI_otomatik_donus_Y475 import (
+
+from pemf_testkit.ortak.OF1e_KARAR_TABLOSU_bayrak_kart_manifest_yakici_kural import (  # noqa: F401 — fikstür
+    _Yanit,
+    hc,
+    ortam,
+)
+from pemf_testkit.ortak.V27_kart_v27_ILERI_GERI_otomatik_donus_Y475 import (
     BANNER,
     GERCEK,
     IKILI,

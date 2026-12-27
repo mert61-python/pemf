@@ -43,14 +43,13 @@ demektir (beklenen: ilk açılışta ~38 sn, sonrakilerde ~4 sn).
 
 import ast
 import inspect
-import sys
 import textwrap
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @pytest.fixture(scope="module")

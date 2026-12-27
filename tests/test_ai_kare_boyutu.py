@@ -16,12 +16,12 @@ TAŞIDIĞINI kaynak düzeyinde kilitler (modeller CI'da yüklü değil).
 """
 
 import ast
-import pathlib
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _ROUTER = _KOK / "apps" / "backend" / "servers" / "ai_router.py"
 
 # D5-F (K5-F P3): burada modül düzeyi düz `skipif(not ….exists())` vardı — İZLENEN kaynak; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de de

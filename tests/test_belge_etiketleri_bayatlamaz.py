@@ -31,9 +31,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _FRONTEND_SURUM = KOK / "frontend_version.json"
 _SYNC = KOK / "tools" / "build" / "sync_versions.ps1"
 _INDEKS = KOK / "docs" / "README.md"

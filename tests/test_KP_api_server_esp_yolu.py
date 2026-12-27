@@ -19,7 +19,8 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_ESP, esp_yolu_gerekir
+
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP, esp_yolu_gerekir
 
 
 @pytest.fixture

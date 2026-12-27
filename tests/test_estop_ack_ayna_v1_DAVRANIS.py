@@ -78,7 +78,7 @@ def _ack_bekcilerini_bekle(sure: float = 6.0):
 
 
 def test_KRITIK_a_ESP_onayi_gelince_ack_bekcisi_ALARM_URETMEZ(estop):
-    from topoloji import TUM_ESP, esp_yolu_gerekir
+    from pemf_testkit.topoloji import TUM_ESP, esp_yolu_gerekir
 
     esp_yolu_gerekir()
     api, _hw, bildirimler, yayinlar = estop
@@ -98,7 +98,7 @@ def test_KRITIK_a_ESP_onayi_gelince_ack_bekcisi_ALARM_URETMEZ(estop):
 
 def test_KARSIT_a_onay_GELMEZSE_alarm_URETILIR(estop, monkeypatch):
     """Kapı kör değil: onay gelmezse bekçi gerçekten alarm üretir (zaman aşımı kısaltılır)."""
-    from topoloji import esp_yolu_gerekir
+    from pemf_testkit.topoloji import esp_yolu_gerekir
 
     esp_yolu_gerekir()
     api, _hw, bildirimler, _yayinlar = estop
@@ -165,7 +165,7 @@ def test_KRITIK_a_HIZLI_ESP_onayi_YAYIN_SIRASINDA_gelirse_ALARM_YOK(estop, monke
     bir ESP'nin onayı yayın çağrısı DÖNMEDEN gelebilir. Kayıt yayından SONRA açılsaydı (mutant) onay
     kaybolur, her E-stop'ta sahte "onay gelmedi" alarmı çıkar — eski kol onayı E-stop DÖNDÜKTEN sonra
     verdiği için bunu göremiyordu."""
-    from topoloji import esp_yolu_gerekir
+    from pemf_testkit.topoloji import esp_yolu_gerekir
 
     esp_yolu_gerekir()
     api, _hw, bildirimler, yayinlar = estop
@@ -192,7 +192,7 @@ def test_KRITIK_a_HIZLI_ESP_onayi_YAYIN_SIRASINDA_gelirse_ALARM_YOK(estop, monke
 def test_KRITIK_b_ayna_YALNIZ_STM_seansinda_da_TUM_ESP_bobinlerini_hedefler(estop, monkeypatch):
     """(b)'nin HEDEF yarısı: ayna seans kapsamıyla sınırlanmaz — buluta failover etmiş ESP, seans onu
     içermese de STOP almalı (DENETİM P0 sınıfı). Eski kol yalnız iş parçacığının ADINI ölçüyordu."""
-    from topoloji import TUM_ESP, TUM_STM, esp_yolu_gerekir
+    from pemf_testkit.topoloji import TUM_ESP, TUM_STM, esp_yolu_gerekir
 
     esp_yolu_gerekir()
     api, _hw, _b, _y = estop

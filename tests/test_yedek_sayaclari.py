@@ -21,13 +21,14 @@ from __future__ import annotations
 
 import base64
 import re
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 PAROLA = "sayac-kapisi-2026"
-_AYAR_TSX = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "SettingsScreen.tsx"
+_AYAR_TSX = kok() / "frontend" / "ui" / "src" / "screens" / "SettingsScreen.tsx"
 
 
 @pytest.fixture(scope="module")

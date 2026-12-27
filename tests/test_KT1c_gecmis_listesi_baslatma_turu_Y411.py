@@ -20,36 +20,19 @@ mod / eski kayıt kolları gerçek DB yazıcılarıyla (`start_session` + `set_s
 from __future__ import annotations
 
 import json
-import time
 
 import pytest
-from test_KT1b_iki_baslat_bobin_basina_sure_Y402 import _BOBINLER, _govde, _satirlar, ortam  # noqa: F401 (fikstür)
 from utils import bobin_ayarlari as ba
 
+from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import (  # noqa: F401 (fikstür)
+    _BOBINLER,
+    _govde,
+    _satirlar,
+    ortam,
+)
+from pemf_testkit.ortak.KT1c_gecmis_listesi_baslatma_turu_Y411 import _kayit, _liste, _yeni_seans
+
 _ARALIK = {"frequency": [76.0, 107.0], "duty": [20.0, 30.0], "phase": [0.0, 90.0], "duration_minutes": [1.0, 3.0]}
-
-
-def _yeni_seans(o, onceki, bekle_s: float = 3.0) -> int:
-    t_son = time.monotonic() + bekle_s
-    while time.monotonic() < t_son:
-        sid = o.api._active_session.get("db_session_id")
-        if sid and sid != onceki:
-            return sid
-        time.sleep(0.02)
-    raise AssertionError("seans DB satırı açılmadı")
-
-
-def _liste(o, **sorgu) -> dict:
-    r = o.c.get("/api/history/", params={"limit": 50, **sorgu})
-    assert r.status_code == 200, r.text[:300]
-    return {s["id"]: s for s in r.json()}
-
-
-def _kayit(db, mod: str, **parametreler) -> int:
-    sid = db.start_session(treatment_mode=mod, patient_name="Pamuk")
-    for ad, deger in parametreler.items():
-        assert db.set_session_parameter(sid, ad, deger, "")
-    return sid
 
 
 # ── KRİTİK: Kontrol'ün iki Başlat'ı listede ayrı görünür (KT1b'nin yazdığı alan) ─────────────────────────────────────────

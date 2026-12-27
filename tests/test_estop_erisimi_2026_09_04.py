@@ -19,10 +19,11 @@ Davranışsal kanıt: frontend/ui/src/components/ui/__tests__/GlobalEmergencySto
 import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _CONTROL = _KOK / "frontend" / "ui" / "src" / "screens" / "ControlScreen.tsx"
 _GES = _KOK / "frontend" / "ui" / "src" / "components" / "ui" / "GlobalEmergencyStop.tsx"
 
@@ -74,13 +75,13 @@ def test_KRITIK_kayan_estop_stm_belirsizken_gizlenmez():
 def test_belirsizlik_etiketi_nedenini_soyler():
     """Operatör düğmenin neden sayaçsız çıktığını görmeli.
 
-    I18N-0: metin kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (`tests/i18n_yardimci.py`): düğme belirsizlik anahtarını KULLANIYOR,
+    I18N-0: metin kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (`tools/testkit/src/pemf_testkit/i18n_yardimci.py`): düğme belirsizlik anahtarını KULLANIYOR,
     TR değeri nedeni BİREBİR söylüyor, EN değeri boş değil.
 
     Yardımcı İŞLEV İÇİNDE içe aktarılır: D404 meta kapısı bu dosyayı yalnız `capraz.py` + `c_soyucu.py` ile asgari bir ağaca kopyalar
     (izlenen ağaç YOK → autouse fikstürü düşmeli); modül düzeyi içe aktarma orada TOPLAMA hatası verip kapıyı bozuyordu (ölçüldü,
     I18N-0 kapanış tam süiti)."""
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     iy.metin_kapisi(
         "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",

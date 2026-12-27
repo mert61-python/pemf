@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import collections
 import logging
-import queue
 import re
 import threading
 import time
@@ -29,73 +28,13 @@ from pathlib import Path
 import headless_core as hcm
 import pytest
 from event_bus import EventPriority
-from utils.simple_signal import SimpleSignal
 from utils.stm32_transport import build_stm32_zero_duty_packet
 
-GUNLUK = "HeadlessCore"
+from pemf_testkit.ortak.KP_headless_core_satir_ve_yasam_dongusu import GUNLUK, _cekirdek, _Veriyolu, bus, c
+
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"
 SIFIR_ACK = "-> STM_OK: D=0,0,0,0,0,0,0 P=0,0,0,0,0,0,0 F=0,0,0,0,0,0,0 T=0,0,0,0,0,0,0"
-
-
-class _Veriyolu:
-    """Olay veriyolu (EN ALT kat): `publish(event_type, data, priority, source)` kaydı; `patlat` → yayın istisnası."""
-
-    def __init__(self, patlat: bool = False):
-        self.kayit: list[tuple] = []
-        self.patlat = patlat
-        self._kilit = threading.Lock()
-
-    def publish(self, event_type, data, priority=EventPriority.NORMAL, source=None, correlation_id=None):
-        if self.patlat:
-            raise RuntimeError("test: olay veriyolu kapandi")
-        with self._kilit:
-            self.kayit.append((event_type, data, priority, source))
-        return True
-
-    def turler(self) -> list[str]:
-        with self._kilit:
-            return [k[0] for k in self.kayit]
-
-    def hepsi(self, tur: str) -> list[tuple]:
-        with self._kilit:
-            return [k for k in self.kayit if k[0] == tur]
-
-
-def _cekirdek(bus, tmp_path) -> hcm.HeadlessCore:
-    """`__init__`'in iş parçacığı ve DB açılışı DIŞINDAKİ alanları (aynı değerlerle) — sinyal / slot / yayın GERÇEK."""
-    c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
-    c.logger = logging.getLogger(GUNLUK)
-    c.app_data_dir = Path(tmp_path)
-    c.api_port = 8123
-    c.event_bus = bus
-    c.stm_connected_signal = SimpleSignal()
-    c.stm_is_connected = False
-    c.stm_kimlik = None
-    c.stm_uyumlu = None
-    c.stm_uyumsuzluk_sebebi = ""
-    c.stm_uyum_kodu = None
-    c._stm_state_lock = threading.RLock()
-    c.stm_connected_signal.connect(c._on_stm_connected_slot)
-    c.db_acilis_hatalari = {}
-    c.db_acilis_ayrintilari = {}
-    c.mosquitto_supervisor = None
-    c.network_status_service = None
-    c.udp_discovery_service = None
-    c._hw_send_queue = queue.Queue(maxsize=4)
-    c._hw_sender_stop = threading.Event()
-    c._hw_izlemeyi_kur()
-    return c
-
-
-@pytest.fixture
-def bus():
-    return _Veriyolu()
-
-
-@pytest.fixture
-def c(bus, tmp_path):
-    return _cekirdek(bus, tmp_path)
 
 
 def _mesajlar(caplog, seviye=None) -> list[str]:

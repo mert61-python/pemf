@@ -20,7 +20,9 @@ import ast
 import hashlib
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ORTAK = ("cabin_config", "coord_transform")
 PROFILLER = ("ai_hub/inference_em_fantom/phantom_cv_v3", "ai_hub/inference_petri_dish/petri_cv_v2")
 #: Kabuk sarmalayıcısı — profil varsayılan YAML'ını ve MQTT kimliğini ortak yükleyiciye geçirir (gövde değil).

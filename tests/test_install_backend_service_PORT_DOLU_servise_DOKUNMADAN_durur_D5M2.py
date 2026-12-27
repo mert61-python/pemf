@@ -38,11 +38,12 @@ import shutil
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
-from test_setup_services_firewall_kaniti import _ps_lit, _pwsh_file
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.setup_services_firewall_kaniti import _ps_lit, _pwsh_file
+
+KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"
 FONK = "Get-PemfPortDisSahibi"

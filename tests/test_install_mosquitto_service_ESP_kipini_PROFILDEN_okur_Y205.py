@@ -14,19 +14,20 @@ import re
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz, kok
 
 if sys.platform != "win32":
     capraz.atla("PowerShell betik anlamı Windows'ta ölçülür")
 
-from test_install_backend_service_FW_kurali_ICERIKLE_D5H1 import betik_fonksiyonu  # noqa: E402
-from test_setup_services_firewall_kaniti import PWSH, _ps_lit, _pwsh_file  # noqa: E402
+from pemf_testkit.ortak.install_backend_service_FW_kurali_ICERIKLE_D5H1 import betik_fonksiyonu  # noqa: E402
+from pemf_testkit.ortak.setup_services_firewall_kaniti import PWSH, _ps_lit, _pwsh_file  # noqa: E402
 
 if PWSH is None:
     capraz.atla("pwsh (PowerShell 7) bulunamadı")
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 MOSQ = KOK / "backend" / "server" / "scripts" / "install_mosquitto_service.ps1"
 SERVIS = KOK / "backend" / "server" / "scripts" / "install_backend_service.ps1"
 

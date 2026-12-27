@@ -14,7 +14,14 @@ from __future__ import annotations
 
 import time
 
-from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _OLUM, _aparat, _bekle, _calisan_gondericiler, _duty, _stop_mu
+from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import (
+    _OLUM,
+    _aparat,
+    _bekle,
+    _calisan_gondericiler,
+    _duty,
+    _stop_mu,
+)
 
 
 def test_KRITIK_i5F6_yazim_izi_bobin_6_ve_7_RUN_STOP_SAYILMAZ(tmp_path):

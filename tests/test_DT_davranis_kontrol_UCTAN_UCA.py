@@ -9,7 +9,7 @@ ORTAK SÖZLEŞME: `frontend/ui/src/screens/__tests__/__fixtures__/davranis/<akı
 sozlesmesi.test.tsx`) ekrana GİRDİ'yi yazar ve gönderilen gövdenin `istek.govde`ye eşit olduğunu; bu dosya AYNI gövdenin GERÇEK
 uçtan geçip karta `kart` alanlarıyla yazıldığını sınar. Beklenen değerler kullanıcı gözüyle (sahip kararları), koddan DEĞİL.
 
-SAHTE EN ALT KATTA (`tests/sanal_kart.py`): yalnız pyserial `Serial` (COM10) + port listesi + ESP UDP soketi + 1883 broker
+SAHTE EN ALT KATTA (`tools/testkit/src/pemf_testkit/sanal_kart.py`): yalnız pyserial `Serial` (COM10) + port listesi + ESP UDP soketi + 1883 broker
 sondası (ESP kapalı — ürün varsayılanı; gerçek `_mqtt_publish` ağa çıkmaz) + HardwareController saati (bobin son tarihi için ileri sarılır). Uç, HC (keep-alive açık), HeadlessCore HWSender / okuyucu, seri
 taşıma (el sıkışma + doğrulama yoklaması) ve firmware aynası (simülatörün kendi kodu) GERÇEK.
 """
@@ -20,7 +20,8 @@ import time
 import types
 
 import pytest
-from sanal_kart import (
+
+from pemf_testkit.sanal_kart import (
     acik_kosular,
     bekle,
     bilinmeyen_alanlar,

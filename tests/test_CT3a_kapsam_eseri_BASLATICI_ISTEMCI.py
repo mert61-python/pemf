@@ -11,11 +11,11 @@ coverage-final.json) eser yükler.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 AKIS = KOK / ".github" / "workflows"
 
 

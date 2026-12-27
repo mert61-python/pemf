@@ -8,7 +8,7 @@
 # Neden ayrı ve ZORUNLU kipte: CI `pytest tests`i varsayılan kipte koşar; orada kardeş kaynak (assets\models
 # ağırlıkları, izlenmeyen test girdileri, frontend/ui) yoksa ≥193 test SESSİZCE atlanıyordu (88'i KRİTİK/KARŞIT).
 # "Yayın makinesi bayrağı ayarlar" güvencesinin hiçbir betikte karşılığı yoktu. Burada:
-#   PEMF_CAPRAZ_KAYNAK_ZORUNLU=1  → tests/capraz.py atlamayı BAŞARISIZLIĞA çevirir
+#   PEMF_CAPRAZ_KAYNAK_ZORUNLU=1  → tools/testkit/src/pemf_testkit/capraz.py atlamayı BAŞARISIZLIĞA çevirir
 #   PEMF_GOLDEN_REQUIRED=1        → AI altın değer / CKD asgari girdi testleri atlanamaz
 #   -rfEs                         → kırmızılar (FAILED/ERROR) ve kalan her atlama NEDENİYLE kısa özette listelenir
 #                                   (⚠️ 4A-4.1: `-r` varsayılan `fE`'nin YERİNE geçer — yalnız `-rs` kırmızıları özetten SİLERDİ)
@@ -31,7 +31,7 @@
 #   `-n <işçi> --dist loadgroup` ile koşar (seri ~1 sa 47 dk). İşçi = min(8, fiziksel çekirdek, ⌊RAM GB / 5⌋) — PX ölçümü (guii, 20-11):
 #   8 işçi gerçek model ağırlıklarıyla RAM'i %99,5'e çıkardı (tek işçi 4,6 GB); istem kuralı "RAM %80'i aşarsa 6 işçi" → işçi başına
 #   ~5 GB bütçe (31 GB → 6 işçi). Bir dosyanın testleri AYNI işçide
-#   kendi sırasıyla (tests/xdist_grup.py), `xdist_group("seri")` işaretliler tek işçide. İşçi sayısı süiti DARALTMAZ: TAM kip,
+#   kendi sırasıyla (tools/testkit/src/pemf_testkit/xdist_grup.py), `xdist_group("seri")` işaretliler tek işçide. İşçi sayısı süiti DARALTMAZ: TAM kip,
 #   Y176 damgası ve "kanca yok" kuralı AYNEN. xdist YOKSA süit SERİ koşar + UYARI satırı (yayın DURMAZ).
 #   -Isci 0  → elle SERİ (paralelde ortam sorunu çıkarsa geri dönüş; yine TAM kip) · -Isci <n> → n işçi.
 #   Kancalı (denetim) kip SERİ kalır: denetim koşucusunun bekçisi kendi sürecinde kurulur, xdist işçisine GEÇMEZ.

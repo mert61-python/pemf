@@ -18,15 +18,15 @@ import base64
 import importlib
 import sys
 import types
-from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 
+from pemf_testkit import capraz, kok
+
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 MODUL_YOLU = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
 
 

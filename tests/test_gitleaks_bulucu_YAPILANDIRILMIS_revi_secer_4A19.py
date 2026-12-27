@@ -19,14 +19,15 @@ import sqlite3
 import time
 from pathlib import Path
 
-import gitleaks_ikili
 import pytest
+
+from pemf_testkit import gitleaks_ikili, kok
 
 _REPO = "https://github.com/gitleaks/gitleaks"
 
 
 def _rev() -> str:
-    cfg = (Path(__file__).resolve().parents[1] / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    cfg = (kok() / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     return re.search(r"repo:\s*https://github\.com/gitleaks/gitleaks\s+rev:\s*(\S+)", cfg).group(1)
 
 

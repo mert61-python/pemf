@@ -17,12 +17,12 @@ from __future__ import annotations
 
 import json
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
 KILITLER = {
     "arayüz": KOK / "frontend" / "ui" / "package-lock.json",
@@ -33,7 +33,6 @@ KILITLER = {
 
 
 def _uretec():
-    sys.path.insert(0, str(KOK / "tools" / "release"))
     import lisans_envanteri_uret as l
 
     return l

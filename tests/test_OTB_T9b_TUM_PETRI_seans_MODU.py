@@ -6,11 +6,11 @@ istek dilinde (PDF / CSV / KPI `mod_etiketi`, arayüz `modEtiketi`). Diğer kipl
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def test_KRITIK_T9b_TUM_PETRI_seansinda_mod_hedefi_Tum_petri_digerlerinde_AYNEN():

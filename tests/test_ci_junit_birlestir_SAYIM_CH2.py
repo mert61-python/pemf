@@ -19,7 +19,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "ci" / "ci_junit_birlestir.py"
 _spec = importlib.util.spec_from_file_location("ci_junit_birlestir_ch2", BETIK)
 jb = importlib.util.module_from_spec(_spec)

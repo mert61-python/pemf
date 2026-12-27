@@ -25,7 +25,8 @@ import re
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
-from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
+
+from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture()

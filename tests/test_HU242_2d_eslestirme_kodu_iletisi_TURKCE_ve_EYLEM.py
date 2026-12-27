@@ -7,7 +7,8 @@ kaba kuvvet sayacı AYNEN (LE1 / Y329 güvenlik davranışı değişmez). GERÇE
 from __future__ import annotations
 
 import pytest
-from test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329 import LAN, o  # noqa: F401  LE1 düzeneği
+
+from pemf_testkit.ortak.LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329 import LAN, o  # noqa: F401  LE1 düzeneği
 
 
 @pytest.mark.parametrize(

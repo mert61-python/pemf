@@ -16,7 +16,12 @@ karşıt kollar bayrak '1' ve STM bağlı hâlde bu eklerin ÇIKMADIĞINI ölçe
 
 from __future__ import annotations
 
-from test_firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import BANNER_FMT, _Kaynak, _kos, zincir  # noqa: F401 — fikstür
+from pemf_testkit.ortak.firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import (  # noqa: F401 — fikstür
+    BANNER_FMT,
+    _Kaynak,
+    _kos,
+    zincir,
+)
 
 
 def test_KRITIK_H12_bayrak_KAPALIYKEN_firmware_guncelle_karari_YAKILMADIGINI_soyler(zincir):

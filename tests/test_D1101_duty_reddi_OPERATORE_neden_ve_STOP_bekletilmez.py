@@ -22,20 +22,17 @@ from __future__ import annotations
 
 import copy
 import logging
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
 
-from kayitci_donanim import gercek_hc  # noqa: E402
+KOK = kok()
 
 import tools.dev.stm32_simulator as sim  # noqa: E402
+from pemf_testkit.kayitci_donanim import gercek_hc  # noqa: E402
 
 _YANLIS_EYLEM = ("firmware sürümü", "yeniden programlayın", "Project → Clean")
 

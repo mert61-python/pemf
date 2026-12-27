@@ -26,7 +26,9 @@ from pathlib import Path
 import pytest
 from packaging.version import InvalidVersion, Version
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 URETIM = KOK / "requirements.txt"
 TEST = KOK / "requirements-test.txt"
 KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"

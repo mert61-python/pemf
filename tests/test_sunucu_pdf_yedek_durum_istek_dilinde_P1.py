@@ -8,15 +8,12 @@ MUTASYON: katalog TR değeri değişirse / etiket ham metne dönerse / durum tab
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 

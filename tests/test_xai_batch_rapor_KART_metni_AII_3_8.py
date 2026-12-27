@@ -12,13 +12,14 @@ from __future__ import annotations
 import base64
 import importlib.util
 import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @pytest.fixture(scope="module")

@@ -30,15 +30,12 @@ BU DOSYA NE ÖLÇER
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 #: Onay parolası — arayüz ile backend AYNI dizgiyi kullanmalı, yoksa düğme sessizce 400 alır.
 ONAY = "DELETE_SELECTED"
@@ -319,7 +316,7 @@ def _tsx(bagil: str) -> str:
     ⚠️ Bu depoda "yorum kapıyı kandırdı" hatası BEŞ kez tekrar etti; sayaç/varlık kapıları
     yorum metnini saymamalı.
     """
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy((_PF / bagil).read_text(encoding="utf-8"))
 

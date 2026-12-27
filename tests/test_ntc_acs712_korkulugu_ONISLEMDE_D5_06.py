@@ -21,10 +21,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 STM = KOK / "firmware" / "stm32_pemf"
 _TANIM = re.compile(r"^[ \t]*#define[ \t]+PEMF_NTC_TERMAL_ENABLED[ \t]+0\b", re.M)
 

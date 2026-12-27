@@ -19,9 +19,10 @@ from __future__ import annotations
 import threading
 import time
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 def _duty(oid: int) -> float:
@@ -47,7 +48,7 @@ def _duty_kumesi(o, once: int) -> set:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -147,8 +148,9 @@ class _SahteKamera:
 
 def test_KRITIK_A16_ikinci_katman_DONGU_mühur_disi_organi_SURMEZ(monkeypatch, tmp_path):
     """GERÇEK `_ai_pro_loop` (sahte kamera): küresel hedef değişince döngü yeni organı lokalize eder ama SÜRMEZ."""
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:

@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-import test_goc_rollback_WAL_SHM_KENARA_alinir_Y100 as y100
+from pemf_testkit.ortak import goc_rollback_WAL_SHM_KENARA_alinir_Y100 as y100
 
 
 def test_KRITIK_Y100_yerine_koyma_DUSERSE_gunluk_tamamlandi_DEMEZ_gecici_kopya_KALMAZ(

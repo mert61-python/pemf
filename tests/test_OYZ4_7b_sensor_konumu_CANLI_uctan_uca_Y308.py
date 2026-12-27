@@ -11,9 +11,10 @@ import pytest
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import history_router
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     o.api.app.dependency_overrides[history_router.get_db] = lambda: (

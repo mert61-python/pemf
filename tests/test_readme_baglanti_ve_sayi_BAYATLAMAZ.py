@@ -34,15 +34,20 @@ yanlışlıkla izlenmeye başlarsa da kırmızı).
 
 from __future__ import annotations
 
-import functools
 import posixpath
 import re
-import subprocess
 import urllib.parse
 from pathlib import Path
 
 import pytest
 from utils.path_utils import kaynak_kokunu_bul
+
+from pemf_testkit.ortak.readme_baglanti_ve_sayi_BAYATLAMAZ import (
+    _cit_disi,
+    _izlenen,
+    _sahte_depo,
+    gitignore_disliyor_mu,
+)
 
 KOK = kaynak_kokunu_bul(__file__)
 
@@ -57,43 +62,8 @@ Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static
 YEREL_ISARETI = "**YEREL**"
 
 
-@functools.lru_cache(maxsize=8)
-def _izlenen(kok: str) -> tuple[frozenset[str], frozenset[str]]:
-    """(izlenen dosyalar, izlenen dosyaların bütün üst dizinleri) — TEMİZ AĞAÇ, `git ls-files -z`.
-
-    ⚠️ Kök çözülemezse (git yok / depo değil) SESSİZCE boş küme DÖNMEZ: boş küme her bağlantıyı
-    kırık sayardı ama `_md_dosyalari` de boşalıp vakum kapısına düşerdi — hata burada verilir.
-    """
-    sonuc = subprocess.run(["git", "ls-files", "-z"], cwd=kok, capture_output=True, timeout=180)
-    if sonuc.returncode != 0:
-        raise AssertionError(f"git ls-files {kok} içinde çalışmadı (rc={sonuc.returncode}): {sonuc.stderr[:300]!r}")
-    dosyalar = frozenset(x.decode("utf-8") for x in sonuc.stdout.split(b"\x00") if x)
-    dizinler = {""}
-    for yol in dosyalar:
-        parca = yol.split("/")[:-1]
-        for i in range(1, len(parca) + 1):
-            dizinler.add("/".join(parca[:i]))
-    return dosyalar, frozenset(dizinler)
-
-
 def _md_dosyalari(kok: Path = KOK) -> list[str]:
     return sorted(y for y in _izlenen(str(kok))[0] if y.endswith(".md"))
-
-
-def _cit_disi(metin: str) -> str:
-    """Kod çiti (```) içindeki satırları BOŞLUĞA çevir — kod, belge bağlantısı değildir.
-
-    ⚠️ Satır-içi kod (`...`) SİLİNMEZ: bağlantı etiketleri kod içerir
-    (`[`icon_master/`](...)`) ve silinince etiket kaybolur.
-    """
-    out, cit, nl = [], False, chr(10)
-    for satir in metin.splitlines(keepends=True):
-        if satir.lstrip().startswith("```"):
-            cit = not cit
-            out.append(" " * (len(satir) - 1) + nl)
-            continue
-        out.append((" " * (len(satir) - 1) + nl) if cit else satir)
-    return "".join(out)
 
 
 def _cozulur_mu(kaynak_rel: str, hedef: str, kok: Path = KOK) -> bool:
@@ -190,50 +160,6 @@ def harita_sorunlari(kok: Path = KOK) -> tuple[int, list[str]]:
         elif not gitignore_disliyor_mu(kok, sonda):
             sorunlar.append(f"{girdi} {YEREL_ISARETI} işaretli ama .gitignore'da DEĞİL (yanlışlıkla izlenebilir)")
     return len(girdiler), sorunlar
-
-
-def gitignore_disliyor_mu(kok: Path, yol: str) -> bool:
-    """Yolu DEPONUN `.gitignore`'u mu dışlıyor (index'e bakmadan)?
-
-    ⚠️ 4-A inc. 4A-2.10: `check-ignore --no-index -q` `.git/info/exclude` ve `core.excludesFile` (makineye özgü — CI'ın temiz
-    klonunda YOK) kurallarını da sayar → kural yalnız oradaysa kapı yerelde YEŞİL, CI'da KIRMIZI. `-v` karar veren deseni ve
-    kaynağını verir; yalnız depo içi bir `.gitignore` kaynağı sayılır. `-v` NEGASYON (`!`) eşleşmesinde de çıkış 0 verir (ölçüldü)."""
-    r = subprocess.run(
-        ["git", "check-ignore", "--no-index", "-v", yol],
-        cwd=kok,
-        capture_output=True,
-        timeout=60,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    m = re.match(r"^(.*):(\d+):(.*)\t", r.stdout)
-    if r.returncode != 0 or not m:
-        return False
-    kaynak, desen = m.group(1).strip('"').replace("\\", "/"), m.group(3)
-    return (
-        (kaynak == ".gitignore" or kaynak.endswith("/.gitignore"))
-        and not kaynak.startswith((".git/", "/"))
-        and (":" not in kaynak)
-        and not desen.startswith("!")
-    )
-
-
-def _sahte_depo(kok: Path, izlenen: dict[str, str], izlenmeyen: dict[str, str], gitignore: bytes = b"") -> Path:
-    """tmp_path'te gerçek bir git deposu: `izlenen` index'e eklenir, `izlenmeyen` yalnız diskte durur.
-
-    `.gitignore` BAYT olarak yazılır (Windows checkout'u gibi CRLF + boş satır her işletim sisteminde aynı kalsın).
-    """
-    subprocess.run(["git", "init", "-q", str(kok)], check=True, timeout=60)
-    for ad, icerik in {**izlenen, **izlenmeyen}.items():
-        (kok / ad).parent.mkdir(parents=True, exist_ok=True)
-        (kok / ad).write_text(icerik, encoding="utf-8")
-    if gitignore:
-        (kok / ".gitignore").write_bytes(gitignore)
-        izlenen = {**izlenen, ".gitignore": ""}
-    subprocess.run(["git", "-C", str(kok), "add", "--", *izlenen], check=True, timeout=60)
-    _izlenen.cache_clear()
-    return kok
 
 
 # ──────────────────────────────────────────────────────────────────────────

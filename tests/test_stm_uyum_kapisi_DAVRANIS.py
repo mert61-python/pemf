@@ -22,7 +22,8 @@ korunur; bu dosya yalnız BAŞLATMA yolunu ölçer.
 from __future__ import annotations
 
 import pytest
-from topoloji import TUM_STM
+
+from pemf_testkit.topoloji import TUM_STM
 
 ESKI_BANNER = "-> STM_READY: DDS v2.3 (5-ch SYM-BIPOLAR uni=0x00 + HW_SYNC@PB1) Waiting for commands..."
 #: TD1 · Y68: TD1 sonrası firmware paket boyunu BEYAN eder (`proto=` / `pkt=`); `uni=` basıp pkt= basmayan eski banner
@@ -57,9 +58,10 @@ def seans_ortami(tmp_path, monkeypatch):
     """GERÇEK HC (kayıtçı kuyruk) + tmp tedavi DB'si: STM seansı uyum kapısına ULAŞIR ve geçerse sürer."""
     from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker, live_state
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

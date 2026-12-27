@@ -40,8 +40,9 @@ class _Kamera:
 
 
 def _kur(monkeypatch, tmp_path, *, yukle):
-    import ai_pro_aparati as ap
     from servers import ai_pro_hedef
+
+    from pemf_testkit import ai_pro_aparati as ap
 
     gercek_tahmin = __import__("servers.ai_router", fromlist=["x"])._predict_and_drive
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
@@ -64,8 +65,8 @@ def _dongu_yok(sure: float) -> bool:
 
 def test_KRITIK_IG5105_model_YUKLENEMEZSE_kendi_seansi_PASIFE_alinir_kamera_ACILMAZ(monkeypatch, tmp_path):
     """MUTASYON: `_ai_pro_loop`taki `_ai_seansi_pasife_al("model yüklenemedi", dongu_muhru)` satırını silmek → KIRMIZI."""
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     def _yuklenemez(self):
         raise RuntimeError("IG5105 model paketi yüklenemedi (zorlanmış)")
@@ -99,9 +100,10 @@ def test_KRITIK_IG5105_dongu_KENDI_bitince_canli_E_baglamini_TEMIZLER(monkeypatc
     """Seans sırasında kurulmuş canlı E bağlamı, döngü kendi süre dolumuyla bitince temizlenir (sonraki seansa sızmaz).
     ⚠️ Bu yolda temizliği İKİ yer yapar (teardown bloğu + `update_live_session_state(is_active=False, e_baglam_nesli=…)`) —
     teardown bloğu etkisizken bu test YEŞİL kalır (ölçüldü); teardown'ın TEK başına taşıdığı yol bir sonraki testte."""
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import efield_live as ef
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = _kur(monkeypatch, tmp_path, yukle=lambda self: None)
     try:
@@ -133,9 +135,10 @@ def test_KRITIK_IG5105_BASKA_seans_aktifken_biten_dongu_de_E_baglamini_TEMIZLER(
     `update_live_session_state` ÇAĞRILMAZ ve biten AI Pro seansının E bağlamını yalnız teardown bloğu temizler. Temizlenmezse
     yeni seansın E barı ESKİ hedefin değerini "canlı" gösterir.
     MUTASYON: teardown'daki `_ef2.set_context([])` / `temizle_degismediyse` dalını etkisiz kılmak → KIRMIZI."""
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import efield_live as ef
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = _kur(monkeypatch, tmp_path, yukle=lambda self: None)
     try:

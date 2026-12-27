@@ -31,8 +31,8 @@ _DONMA_TAVANI_SN = 1.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as apa
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as apa
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = apa.kur(monkeypatch, tmp_path)
     o.mp = monkeypatch

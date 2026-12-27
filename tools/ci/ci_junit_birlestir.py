@@ -12,7 +12,7 @@
                · her parçadan TAM BİR junit (boş parça 0 testli junit yazar — tools/ci/ci_parca.py --bos-junit),
                · parça `tests` öznitelikleri toplamı = birleşik testcase sayısı,
                · birleşik (classname, name) çoklu kümesi = toplama listesi (KAYBOLAN ya da FAZLA düğüm = KIRMIZI). xdist `loadgroup`un
-                 `xdist_group` işaretli düğüme eklediği `@grup` soneki karşılaştırmada atılır (tests/xdist_grup.py ile aynı ölçüt).
+                 `xdist_group` işaretli düğüme eklediği `@grup` soneki karşılaştırmada atılır (tools/testkit/src/pemf_testkit/xdist_grup.py ile aynı ölçüt).
 Kullanım:
   python tools/ci/ci_junit_birlestir.py toplama --cikti toplama.json -- <pytest argümanları…>
   python tools/ci/ci_junit_birlestir.py birlestir --parca-sayisi K --toplama toplama.json --cikti pytest-junit.xml <parça junit…>
@@ -49,7 +49,7 @@ def adres(nodeid: str) -> tuple[str, str]:
 
 
 def grupsuz(ad: str) -> str:
-    """xdist loadgroup `@grup` soneki (parametre kimliğindeki '@' sayılmaz — tests/xdist_grup.py `kapsam` ile aynı ölçüt)."""
+    """xdist loadgroup `@grup` soneki (parametre kimliğindeki '@' sayılmaz — tools/testkit/src/pemf_testkit/xdist_grup.py `kapsam` ile aynı ölçüt)."""
     i = ad.rfind("@")
     return ad[:i] if i > ad.rfind("]") else ad
 

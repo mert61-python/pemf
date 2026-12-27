@@ -14,7 +14,8 @@ from __future__ import annotations
 import logging
 
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, istekler, kapat, uclari_bagla
 
 
 def _bozuk(hdb) -> None:

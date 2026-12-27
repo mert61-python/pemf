@@ -24,13 +24,14 @@ import logging
 import socket
 import sys
 import types
-from pathlib import Path
 
 import pytest
 from utils import model_downloader as md
 from utils import mqtt_kimlik as mk
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def test_bos_parolali_depo_okunamaz_sayilir(monkeypatch, tmp_path, caplog):

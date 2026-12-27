@@ -15,9 +15,10 @@ from __future__ import annotations
 import json
 import re
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
-_UI = Path(__file__).resolve().parents[1] / "frontend" / "ui"
+from pemf_testkit import kok
+
+_UI = kok() / "frontend" / "ui"
 _ANA = _UI / "android" / "app" / "src" / "main"
 _A = "{http://schemas.android.com/apk/res/android}"
 _T = "{http://schemas.android.com/tools}"

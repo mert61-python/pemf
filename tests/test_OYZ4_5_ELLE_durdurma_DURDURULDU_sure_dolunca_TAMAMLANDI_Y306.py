@@ -17,8 +17,8 @@ import pytest
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -63,7 +63,7 @@ def test_KRITIK_manuel_seans_SURE_DOLMADAN_elle_durdurulunca_DURDURULDU(o):
 
 
 def test_KRITIK_AI_Pro_seansi_CANLI_KARTIN_Durdur_u_ile_DURDURULDU(o):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     _pid, r = ap.onayli_baslat(o, organ=2)
     assert r.status_code == 200, r.text[:300]

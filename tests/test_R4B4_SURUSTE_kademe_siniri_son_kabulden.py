@@ -15,29 +15,11 @@ LattePanda STOP süresi tezgâhta; bu PC'de STOP süresi ölçüsü SESSİZ-ÖL�
 
 from __future__ import annotations
 
-import ka_fikstur_yardimci as fy
-import test_TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI as T
-from petri_plaka_aparati import plaka_adaylari
-from test_R242_TE6b_fazla_isik_plaka_kademesi import P_KARELER, _hat
-
-
-def _pg():
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
-
-    return plate_grid
-
-
-def _izgara_sayaci(monkeypatch):
-    pg = _pg()
-    cagri = []
-    asil = pg.detect_plate_wells
-
-    def _say(*a, **k):
-        cagri.append(k.get("pembe_esigi"))
-        return asil(*a, **k)
-
-    monkeypatch.setattr(pg, "detect_plate_wells", _say)
-    return cagri
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak import TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI as T
+from pemf_testkit.ortak.R4B4_SURUSTE_kademe_siniri_son_kabulden import _izgara_sayaci, _pg
+from pemf_testkit.ortak.R242_TE6b_fazla_isik_plaka_kademesi import P_KARELER, _hat
+from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
 
 def _geometri_REDDI(monkeypatch, hat):

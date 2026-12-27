@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SQL = KOK / "apps" / "backend" / "database" / "supabase_kullanim_sayaci.sql"
 SYNC = KOK / "apps" / "backend" / "servers" / "sync_worker.py"
 

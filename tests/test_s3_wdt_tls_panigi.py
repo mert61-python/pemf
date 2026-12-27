@@ -43,20 +43,18 @@ alınsa bile YEŞİL kalırdı ("yorum kapıyı kandırdı" — bu depoda ALTI k
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-for _p in (str(KOK), str(KOK / "tests")):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+from pemf_testkit import kok
+
+KOK = kok()
 
 _NM = KOK / "firmware" / "esps3_pemf_coil" / "NetworkManager.cpp"
 _SD = KOK / "firmware" / "esps3_pemf_coil" / "SharedDefs.h"
 
 
 def _kaynak(p: Path) -> str:
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy(p.read_text(encoding="utf-8", errors="replace"))
 

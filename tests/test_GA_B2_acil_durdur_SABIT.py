@@ -32,7 +32,7 @@ def api(monkeypatch):
     monkeypatch.setattr(_api, "_stm_stop_kart_yaniti", lambda *a: "onay")
     monkeypatch.delenv("PEMF_ESP_ENABLED", raising=False)
     yield _api, olaylar, yayinlar
-    from ai_pro_aparati import istemci, mandali_sifirla
+    from pemf_testkit.ai_pro_aparati import istemci, mandali_sifirla
 
     mandali_sifirla(istemci(_api.app))
 

@@ -12,7 +12,9 @@ import subprocess
 import warnings
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 _ASGARI_DOSYA = (
     1000  # vakum bekçisi: taranan izlenen .py sayısı bunun altına düşerse tarama kırılmıştır (HEAD'de ~2 000)
 )

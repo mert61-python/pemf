@@ -23,7 +23,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 UI_KILIT = KOK / "frontend" / "ui" / "package-lock.json"
 WEB_KILIT = KOK / "frontend" / "web" / "package-lock.json"
 DEMA_KILIT = KOK / "frontend" / "dema-simulator" / "package-lock.json"

@@ -20,6 +20,8 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 
 @pytest.fixture()
 def unicode_temp(tmp_path, monkeypatch):
@@ -108,19 +110,12 @@ def test_KRITIK_kedi_organ_ucu_ASCII_disi_TEMPte_gorseli_yazar(unicode_temp, ist
 
     monkeypatch.setattr(air, "_get_or_load_model", lambda ad, yukleyici: _Organ())
     # görüntü alanı kapısı rastgele gürültüyü "H&E" diye 422'ler (ölçüldü) → depodaki gerçek kedi fotoğrafı (küçültülmüş)
-    from pathlib import Path
 
     import cv2
 
     kedi = cv2.imdecode(
         np.fromfile(
-            str(
-                Path(__file__).resolve().parents[1]
-                / "ai_hub"
-                / "inference_cat_organ"
-                / "test_img"
-                / "synthetic_aruco_test.jpg"
-            ),
+            str(kok() / "ai_hub" / "inference_cat_organ" / "test_img" / "synthetic_aruco_test.jpg"),
             np.uint8,
         ),
         cv2.IMREAD_COLOR,

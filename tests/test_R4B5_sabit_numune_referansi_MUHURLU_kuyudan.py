@@ -17,10 +17,11 @@ from __future__ import annotations
 import os
 import shutil
 
-import test_TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI as T
-from petri_plaka_aparati import plaka_adaylari
+from pemf_testkit import kok
+from pemf_testkit.ortak import TE16_TE6_izgara_DOGRULANMADI_gercek_neden_ve_surus_BASLAMADI as T
+from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = str(kok())
 
 
 def _gercek_plan(tmp_path, monkeypatch):

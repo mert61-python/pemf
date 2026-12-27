@@ -14,11 +14,12 @@ import ast
 import base64
 from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 AGRI = KOK / "tests" / "xai_veri" / "ses_agri_10c.mp3"
 _PT = "ai_hub/inference_cat_sound/EfficientNet_Lite0.pt"
 

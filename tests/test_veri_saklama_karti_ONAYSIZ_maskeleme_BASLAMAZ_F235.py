@@ -13,14 +13,13 @@ from __future__ import annotations
 import json
 import os
 import time
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-FIKSTUR_DIZINI = (
-    Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
-)
+from pemf_testkit import kok
+
+FIKSTUR_DIZINI = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
 
 
 @pytest.fixture

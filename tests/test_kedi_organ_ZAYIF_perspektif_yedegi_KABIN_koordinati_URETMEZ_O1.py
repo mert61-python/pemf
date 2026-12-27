@@ -15,7 +15,11 @@ uydurulmaz. YÖNTEM: D1.E08'in GERÇEK öngörücü aparatı (yalnız ONNX koşu
 from __future__ import annotations
 
 import pytest
-from test_kedi_organ_KABIN_yapilandirmasi_YUKLENEMEZSE_kalibrasyonsuz import IMG, ongorucu  # noqa: F401 — aparat
+
+from pemf_testkit.ortak.kedi_organ_KABIN_yapilandirmasi_YUKLENEMEZSE_kalibrasyonsuz import (  # noqa: F401 — aparat
+    IMG,
+    ongorucu,
+)
 
 
 def _perspektifi_boz(monkeypatch):

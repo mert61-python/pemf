@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-from i18n_yardimci import launcher_ui as ui
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import launcher_ui as ui
 
-KOK = Path(__file__).resolve().parent.parent
+KOK = kok()
 UI = KOK / "launcher" / "app" / "ui" / "index.html"
 MANIFEST = KOK / "assets" / "release" / "manifest.json"
 LIVE_STATE = KOK / "apps" / "backend" / "servers" / "live_state.py"

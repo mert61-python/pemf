@@ -29,13 +29,10 @@ yüzünden kırmızı / yeşil yanılırdı ("yorum kapıyı kandırdı"). Pytho
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-for _p in (str(KOK), str(KOK / "tests")):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+from pemf_testkit import kok
+
+KOK = kok()
 
 _EKRAN = KOK / "frontend" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
 _ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
@@ -54,7 +51,7 @@ _OLU_ANAHTARLAR = (
 
 
 def _kaynak() -> str:
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy(_EKRAN.read_text(encoding="utf-8"))
 
@@ -81,7 +78,7 @@ def test_KRITIK_olu_DONANIM_SONUCU_blogu_ve_iddiasi_GERI_GELMEZ():
 
     MUTASYON: bloğu geri ekle (ya da yalnız `t("ai.otonom.suruluyor")`) ya da kataloğa anahtarı geri koy → KIRMIZI.
     """
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     src = _kaynak()
     assert "hw_status" not in src, (
@@ -103,7 +100,7 @@ def test_KRITIK_olu_DONANIM_SONUCU_blogu_ve_iddiasi_GERI_GELMEZ():
 
 def test_dogru_iddia_VAR_ekran_cihazi_SURMEZ_der():
     """Doğru iddia VAR: otonom anahtarının ipucu sürüşün YALNIZ AI Pro onay akışıyla başladığını söyler (TR birebir + EN dolu)."""
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     iy.metin_kapisi(
         _DOSYA,

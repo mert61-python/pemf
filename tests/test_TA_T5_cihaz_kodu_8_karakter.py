@@ -19,7 +19,9 @@ import pytest
 from utils import path_utils as pu
 from utils import secrets_manager as sm
 
-KOK = Path(__file__).resolve().parents[1]
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 ALFABE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 

@@ -26,17 +26,16 @@ atlama YASAKLANIR; yayın makinesi bunu ayarlayarak sessiz atlamayı imkânsız 
 import json
 import os
 import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ALTIN = json.loads((KOK / "tests" / "golden" / "ai_golden_values.json").read_text(encoding="utf-8"))
 
 # ⚠️ `ai_hub`i sys.path'e EKLEMEYİN — `inference_em_petri` adını pakete çözer ve
 # `test_petri_plausibility.py`nin 11 testini kırar (bkz. tests/golden/yukleyici.py).
-sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "tests"))  # `tests` paket değil (conftest tabanlı toplama)
 from golden import eser as E  # noqa: E402
 from golden import girdiler as G  # noqa: E402
 from golden import yukleyici as Y  # noqa: E402
@@ -144,7 +143,7 @@ def test_altin_dosyasi_olcum_ortamini_KAYDEDIYOR():
 def test_altin_dosyasi_TUM_tahmincileri_kapsiyor():
     """Sapmalı eser kullanan bir tahminci altın dosyasına eklenmeden eklenirse, korumasız kalır.
     `test_model_artifact_drift.BASELINE` ile çapraz kontrol."""
-    from test_model_artifact_drift import BASELINE, BEKLENEN_RUNTIME_SKLEARN
+    from pemf_testkit.ortak.model_artifact_drift import BASELINE, BEKLENEN_RUNTIME_SKLEARN
 
     # sapmalı eseri olan dizinler → tahminci adı. Y369: `inference_em_petri` tahmincisi SİLİNDİ (None) — dizin BASELINE'da yalnız
     # CI model paketinin (KORUNAN, EM'siz yeniden üretilene dek) `depo/` ölçekleyicileri için durur; altın değer BEKLENMEZ.

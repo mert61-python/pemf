@@ -15,11 +15,12 @@ frontend `coil_ack` tipi silinince sözleşme testi düşer.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @pytest.fixture()
@@ -101,7 +102,7 @@ def test_KRITIK_frontend_coil_ack_sozlesmesi():
     )
     # I18N: metin kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi: "onayladı" kaynakta düz metin YA DA kullandığı anahtarın TR değerinde.
     # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar.
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     assert "deviceAck" in panel and iy.gorunen_metin_var(
         "frontend/ui/src/components/domain/CoilParameterPanel.tsx", "onayladı"

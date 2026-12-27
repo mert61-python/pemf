@@ -27,7 +27,9 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, STM_BOBIN, esp_yolu_gerekir
+
+from pemf_testkit import PLUGIN_YOLU
+from pemf_testkit.topoloji import ESP_BOBIN, STM_BOBIN, esp_yolu_gerekir
 
 
 class _TurBitti(BaseException):
@@ -522,8 +524,8 @@ def test_ARKA_PLAN_baslatici_TEK_sefer_canli_E_hatasi_uyari(ortam, monkeypatch, 
     "Canlı E-alanı döngüsü başlatılamadı" yazılır; ikinci çağrı HİÇBİR şey başlatmaz."""
     from servers import efield_live
 
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve()
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
     gercek = c._GERCEK_ARKA_PLAN_BASLATICI
     a = ortam.a
     baslatilan: list = []

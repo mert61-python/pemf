@@ -17,7 +17,9 @@ import json
 import re
 from pathlib import Path
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 _MAIN = _KOK / "launcher" / "app" / "src" / "main.rs"
 _KABUK = _KOK / "launcher" / "app" / "src" / "kabuk.rs"
 _SINIF = _KOK / "launcher" / "app" / "kapsam_siniflari.json"

@@ -17,7 +17,8 @@ import time
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
+
+from pemf_testkit import sahte_sqlcipher
 
 K = "Y93-at-rest-anahtar"
 _SQLITE_BASLIK = b"SQLite format 3\x00"

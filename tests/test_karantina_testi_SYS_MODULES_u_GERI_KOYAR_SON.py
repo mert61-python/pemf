@@ -16,8 +16,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
-from test_PEMF_ortami_dosyadan_SIZMAZ_gozcusu_D5 import _KOPRU
+from pemf_testkit import PLUGIN_YOLU, cocuk_yollari, suit_dosyasi
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.ortak.PEMF_ortami_dosyadan_SIZMAZ_gozcusu_D5 import _KOPRU
 
 _TESTLER = Path(__file__).resolve().parent
 
@@ -58,12 +59,10 @@ def test_KRITIK_karantina_testi_SONRAKI_dosyaya_ESKI_modul_birakmaz(tmp_path):
     d = tmp_path / "sentetik"
     d.mkdir()
     (d / "test_a_karantina.py").write_text(
-        (_TESTLER / "test_anahtar_uyusmazligi_karantina.py").read_text(encoding="utf-8"), encoding="utf-8"
+        suit_dosyasi("test_anahtar_uyusmazligi_karantina.py").read_text(encoding="utf-8"), encoding="utf-8"
     )
     (d / "test_z_sonraki.py").write_text(_SONRAKI, encoding="utf-8")
-    (d / "conftest.py").write_text(
-        _KOPRU.format(dizin=str(_TESTLER), yol=str(_TESTLER / "conftest.py")), encoding="utf-8"
-    )
+    (d / "conftest.py").write_text(_KOPRU.format(yollar=cocuk_yollari(), yol=str(PLUGIN_YOLU)), encoding="utf-8")
     p = kostur(
         ["-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider", "-p", "no:randomly", "--rootdir", str(d), str(d)],
         cwd=d,

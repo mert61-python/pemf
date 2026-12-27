@@ -10,12 +10,7 @@ Kapı: GERÇEK `HeadlessCore` uyum kararı (TD1 düzeneği) + GERÇEK `api_serve
 
 from __future__ import annotations
 
-from test_TD1_kart_paket_uyumu_Y68 import (  # noqa: F401 — düzenek (fikstür)
-    YENI_KIMLIK,
-    _besle,
-    _uyum_olaylari,
-    cekirdek,
-)
+from pemf_testkit.ortak.TD1_kart_paket_uyumu_Y68 import YENI_KIMLIK, _besle, _uyum_olaylari, cekirdek
 
 
 def test_KRITIK_uyum_olayi_kartin_SURUMUNU_tasir(cekirdek):  # noqa: F811

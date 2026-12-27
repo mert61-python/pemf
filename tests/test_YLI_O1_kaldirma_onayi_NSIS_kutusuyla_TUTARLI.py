@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 HOOKS = (KOK / "launcher/app/windows/hooks.nsi").read_text(encoding="utf-8")
 #: NSIS dil kodu → launcher katalog dili
 DILLER = {"tr": "1055", "en": "1033"}

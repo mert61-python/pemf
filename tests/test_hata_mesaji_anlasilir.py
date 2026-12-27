@@ -25,13 +25,14 @@ yeniden denenir mi) ama kullanıcının GÖRDÜĞÜ CÜMLE hiçbir kapıda yoktu
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from i18n_yardimci import katalog
-from i18n_yardimci import launcher_ui as ui
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import katalog
+from pemf_testkit.i18n_yardimci import launcher_ui as ui
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _NET_RS = _KOK / "launcher" / "core" / "src" / "net.rs"
 _FLOW_RS = _KOK / "launcher" / "core" / "src" / "flow.rs"

@@ -20,11 +20,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 from fastapi.testclient import TestClient
 
-REPO = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+REPO = kok()
 PS1 = REPO / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PWSH = shutil.which("pwsh")
 ESKI = "pemf" + "1234"  # 2.4.1'e dek kodda açık duran değer — kaynakta parçalı tutulur (bu testin kendisi de taşımaz)

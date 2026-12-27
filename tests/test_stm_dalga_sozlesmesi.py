@@ -15,11 +15,11 @@ sahip kararıyla 2026-09-21'de KALDIRILDI; bu test dalga SÖZLEŞMESİNİ ölçe
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 GAP = 2  # DDS_BIPOLAR_GAP_TICKS — C ile aynı
 

@@ -9,7 +9,7 @@ try/except'li `from servers import api_server` (O-3.1 sondası durdurma + ack be
 geç" gibi okunup modülü YÜKLER: oturum fikstürü değişir ya da içe aktarma başarısız olursa her testin yıkımı modülü (FastAPI
 uygulaması + durum) yeniden içe aktarmayı dener.
 
-KAPI (ALT SÜREÇTE): GERÇEK `tests/conftest.py` eklenti olarak yüklenir; `servers.api_server` içe aktarması evreye göre
+KAPI (ALT SÜREÇTE): GERÇEK `tools/testkit/src/pemf_testkit/plugin.py` eklenti olarak yüklenir; `servers.api_server` içe aktarması evreye göre
 KAYDEDİLİP ENGELLENİR (sys.meta_path); YALNIZ boş bir test koşulur. Yıkım evresinde içe aktarma denemesi OLMAMALI.
 Karşıt: oturum fikstürünün kurulumdaki denemesi görülür (ölçüm kör değil). Çocukta ağ bekçisi; ortam izin listeli.
 """
@@ -19,17 +19,17 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit import PLUGIN_YOLU, cocuk_yollari, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+KOK = kok()
 
 _SURUCU = r"""
 import importlib.abc
 import importlib.util
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
+sys.path[:0] = {yollar!r}
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
 
 EVRE = {{"ad": "oturum"}}
 DENEME = []
@@ -72,7 +72,7 @@ print("\nDENEME=" + (",".join(DENEME) or "-") + " RC=" + str(int(rc)) + " AG=" +
 def _kos(tmp_path: Path) -> dict:
     bos = tmp_path / "test_h81_bos.py"
     bos.write_text("def test_bos():\n    pass\n", encoding="utf-8")
-    kod = _SURUCU.format(testler=str(TESTLER), conftest=str(TESTLER / "conftest.py"), bos=str(bos))
+    kod = _SURUCU.format(yollar=cocuk_yollari(), conftest=str(PLUGIN_YOLU), bos=str(bos))
     (tmp_path / "surucu.py").write_text(kod, encoding="utf-8")
     p = kostur([str(tmp_path / "surucu.py")], cwd=tmp_path, env=yalitik_ortam(tmp_path / "ev"), sure=240)
     sonuc = dict(re.findall(r"(DENEME|RC|AG)=(\S+)", p.stdout))

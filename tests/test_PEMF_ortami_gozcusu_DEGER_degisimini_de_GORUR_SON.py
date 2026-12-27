@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
-from test_PEMF_ortami_dosyadan_SIZMAZ_gozcusu_D5 import _KOPRU
+from pemf_testkit import PLUGIN_YOLU, cocuk_yollari
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit.ortak.PEMF_ortami_dosyadan_SIZMAZ_gozcusu_D5 import _KOPRU
 
 _TESTLER = Path(__file__).resolve().parent
 _AD = "PEMF_D5_GOZCU_VAROLAN"
@@ -42,9 +43,7 @@ def test_KRITIK_var_olan_PEMF_degiskeninin_DEGERINI_degistiren_dosya_KIRMIZI_ve_
     d.mkdir()
     (d / "test_a_degistiren.py").write_text(_DEGISTIREN, encoding="utf-8")
     (d / "test_b_sonraki.py").write_text(_SONRAKI, encoding="utf-8")
-    (d / "conftest.py").write_text(
-        _KOPRU.format(dizin=str(_TESTLER), yol=str(_TESTLER / "conftest.py")), encoding="utf-8"
-    )
+    (d / "conftest.py").write_text(_KOPRU.format(yollar=cocuk_yollari(), yol=str(PLUGIN_YOLU)), encoding="utf-8")
     env = yalitik_ortam(tmp_path / "ev")
     env[_AD] = "onceki"
     p = kostur(

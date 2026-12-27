@@ -31,7 +31,9 @@ from types import SimpleNamespace
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PS51 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 ps51_gerek = pytest.mark.skipif(os.name != "nt", reason="Windows yok")

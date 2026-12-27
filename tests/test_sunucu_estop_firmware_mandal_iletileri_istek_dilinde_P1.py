@@ -9,15 +9,13 @@ GERÇEK: modül işlevleri + `ceviri` bağlam değişkeni; sahte yalnız WS yay�
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-for p in (KOK, KOK / "apps" / "backend"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from pemf_testkit import kok
+
+KOK = kok()
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 

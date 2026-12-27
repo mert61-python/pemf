@@ -19,12 +19,12 @@ import re
 import shutil
 import socket
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "build" / "build_backend_exe.ps1"
 YASAK = {8000, 8100, 1883, 5173, 8177, 8200}
 _PWSH = shutil.which("pwsh")

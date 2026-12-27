@@ -12,7 +12,8 @@ GERÇEK: uç (TestClient — cihaz / LAN + geçerli cihaz anahtarı / tünel), `
 from __future__ import annotations
 
 import pytest
-from test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112 import (  # noqa: F401 — aparat + yardımcılar (aynı düzenek)
+
+from pemf_testkit.ortak.ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112 import (
     AYSE,
     TOKEN,
     TUM,

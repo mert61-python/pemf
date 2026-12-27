@@ -5,7 +5,7 @@
 ÖLÇÜLEN (xdist 3.8.0 `scheduler/loadgroup.py::_split_scope`): `loadgroup` işaretsiz testi kendi düğüm kimliğiyle TEK BAŞINA birim yapar →
 `load` gibi dağıtır (PX: gerçek conftest + `-n 3 --dist loadgroup`, `test_gzip_sikistirma` 3 işçiye bölündü). İşaretsiz teste grup
 işareti vermek düğüm kimliğine `@grup` ekler → düğüm kimliğine bakan iki kollu meta kapılar (OA24, C2_3_5) kırmızı (PX'te ölçüldü).
-DÜZELTME: `tests/xdist_grup.py` zamanlayıcısı + `tests/conftest.py` `pytest_xdist_make_scheduler` (optionalhook, tryfirst).
+DÜZELTME: `tools/testkit/src/pemf_testkit/xdist_grup.py` zamanlayıcısı + `tools/testkit/src/pemf_testkit/plugin.py` `pytest_xdist_make_scheduler` (optionalhook, tryfirst).
 
 KAPI:
   · birim: `kapsam()` — işaretsiz → dosya, `@grup` → grup, parametredeki '@' grup sayılmaz; `zamanlayici()` yalnız loadgroup'ta;
@@ -23,11 +23,9 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import capraz
 import pytest
-import xdist_grup
 
-TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import PLUGIN_YOLU, TESTKIT_YOLU, capraz, xdist_grup
 
 
 @pytest.mark.parametrize(
@@ -70,7 +68,7 @@ def test_KRITIK_gercek_conftest_kancasi_OPTIONAL_TRYFIRST_ve_depo_zamanlayicisi(
     conftest = next(
         p
         for p in request.config.pluginmanager.get_plugins()
-        if Path(getattr(p, "__file__", "") or ".").resolve() == TESTLER / "conftest.py"
+        if Path(getattr(p, "__file__", "") or ".").resolve() == PLUGIN_YOLU
     )
     kanca = conftest.pytest_xdist_make_scheduler
     secenek = getattr(kanca, "pytest_impl", {})
@@ -96,8 +94,8 @@ def test_sira(i):
 _CONFTEST = """\
 import sys
 import pytest
-sys.path.insert(0, {testler!r})
-import xdist_grup
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import xdist_grup
 
 
 @pytest.hookimpl(optionalhook=True, tryfirst=True)
@@ -112,7 +110,7 @@ def _uctan_uca(tmp_path: Path, kanca: bool) -> tuple[dict[str, list[tuple[str, i
     d.mkdir()
     (d / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     if kanca:
-        (d / "conftest.py").write_text(_CONFTEST.format(testler=str(TESTLER)), encoding="utf-8")
+        (d / "conftest.py").write_text(_CONFTEST.format(testkit=str(TESTKIT_YOLU)), encoding="utf-8")
     for ad, adet, isaret in (("a", 6, ""), ("b", 6, ""), ("s1", 3, "seri"), ("s2", 3, "seri")):
         satir = f'pytestmark = pytest.mark.xdist_group("{isaret}")' if isaret else ""
         (d / f"test_{ad}.py").write_text(_DOSYA.format(isaret=satir, adet=adet, ad=ad), encoding="utf-8")

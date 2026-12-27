@@ -17,12 +17,13 @@ düşerse (ör. biri `matrix`i kaldırır ya da jest adımını siler) burası k
 
 import re
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
 
-W = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+import pemf_testkit
+from pemf_testkit import capraz
+
+W = pemf_testkit.kok() / ".github" / "workflows"
 KOK = W.parent.parent
 
 
@@ -420,7 +421,7 @@ def test_gitleaks_GECMISI_de_tarar():
 
 
 def test_pre_commit_YAPILANDIRMASI_gitleaks_iceriyor():
-    kok = Path(__file__).resolve().parent.parent
+    kok = pemf_testkit.kok()
     cfg = (kok / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     assert "gitleaks" in cfg, "pre-commit yapilandirmasinda gitleaks yok"
     assert "detect-private-key" in cfg, "ozel anahtar kapisi yok"
@@ -428,7 +429,7 @@ def test_pre_commit_YAPILANDIRMASI_gitleaks_iceriyor():
 
 def test_bootstrap_pre_commit_KURAR():
     """Yapılandırma kurulmadıkça hiçbir şey yapmaz; bootstrap kurulumu üstlenmeli."""
-    kok = Path(__file__).resolve().parent.parent
+    kok = pemf_testkit.kok()
     b = (kok / "tools" / "dev" / "bootstrap.ps1").read_text(encoding="utf-8", errors="replace")
     assert "pre_commit install" in b or "pre-commit install" in b, (
         "bootstrap.ps1 pre-commit hook'unu KURMUYOR — yeni makinede kapi kapali kalir"

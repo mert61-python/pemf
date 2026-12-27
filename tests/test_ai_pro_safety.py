@@ -6,7 +6,8 @@ _ai_pro_loop no-op'lanır → kamera/donanım gerekmez."""
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+
+from pemf_testkit.topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
 
 
 @pytest.fixture(scope="module")

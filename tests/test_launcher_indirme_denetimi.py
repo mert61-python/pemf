@@ -22,12 +22,13 @@ Rust testi "motor çalışıyor", bu test "pedal bağlı" der.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from i18n_yardimci import launcher_ui as ui
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import launcher_ui as ui
+
+_KOK = kok()
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 # KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu (pencere / komut kabukları / `main`) kabuk.rs'te — main.rs onu `include!` ile katar.
 _KABUK_RS = _KOK / "launcher" / "app" / "src" / "kabuk.rs"

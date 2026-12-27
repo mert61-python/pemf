@@ -29,10 +29,11 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"
 INSTALL_RS = KOK / "launcher" / "core" / "src" / "install.rs"
 

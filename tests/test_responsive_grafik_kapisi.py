@@ -18,13 +18,13 @@ bırakmasını yakalayamıyor. `RealtimeChart`teki `hesaplaPad(...)` çağrısı
 çevrildiğinde jest süiti YEŞİL kalıyordu; bağlantıyı bu dosya kilitler.
 """
 
-import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"
 
 
@@ -47,7 +47,7 @@ def _oku(bagil: str) -> str:
     bkz. [[pemf-eksik-taramasi-2026-08-22]].) Soyucu string literalleri AYNEN korur, yalnız
     gerçek yorumları söker; dolayısıyla `"data:image/jpeg"` gibi çıpalar etkilenmez.
     """
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy((_PF / bagil).read_text(encoding="utf-8"))
 

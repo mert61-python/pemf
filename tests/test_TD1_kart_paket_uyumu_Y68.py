@@ -29,6 +29,8 @@ import time
 
 import pytest
 
+from pemf_testkit.ortak.TD1_kart_paket_uyumu_Y68 import YENI_KIMLIK, _besle, _uyum_olaylari, cekirdek
+
 #: Tezgâh kanıtındaki GERÇEK satırlar (`tz13\kanit\kok_f_backend_service.log`, `A8_*.txt`, `C6_*`).
 SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
 CRC_NACK = "-> STM_NACK: CRC"
@@ -39,7 +41,6 @@ RANGE_NACK = "-> STM_NACK: RANGE coil=1 field=duty value_milli=800 max_milli=500
 TELE = "-> STM_TELE: C=6,B=1.866,N=284,XN=-0.445,XP=-0.306,YN=1.130,YP=1.262,ZN=-1.359,ZP=-1.139"
 #: TD1 sonrası firmware'in banner'ı (main.c biçim dizesi; proto/pkt) ve kimlik yanıtı (banner gövdesinden türer).
 YENI_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
-YENI_KIMLIK = "-> STM_ID: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"
 
 
 def _karar(satir: str):
@@ -90,32 +91,6 @@ def test_paket_yaniti_siniflandirma_GERCEK_satirlar(satir, beklenen):
 
 
 # ── (2) çekirdek: GERÇEK `_handle_stm_line` ──────────────────────────────────────────────────────────────────────
-
-
-@pytest.fixture
-def cekirdek():
-    import headless_core as hcm
-
-    c = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
-    c.logger = logging.getLogger("test-td1")
-    c._stm_state_lock = threading.RLock()
-    c.stm_kimlik = None
-    c.stm_uyumlu = None
-    c.stm_uyumsuzluk_sebebi = ""
-    c.stm_is_connected = False
-    c.olaylar = []
-    c._set_stm_connected = lambda v: setattr(c, "stm_is_connected", v)
-    c._publish_event = lambda tur, veri=None, **k: c.olaylar.append((tur, veri))
-    return c
-
-
-def _besle(c, *satirlar):
-    for s in satirlar:
-        c._handle_stm_line(s, retry_last_payload=lambda: None)
-
-
-def _uyum_olaylari(c):
-    return [v for t, v in c.olaylar if t == "hardware.stm.uyum"]
 
 
 def test_KRITIK_eski_kart_SISTEMATIK_CRC_NACK_uyumsuz_ve_GORUNUR(cekirdek):

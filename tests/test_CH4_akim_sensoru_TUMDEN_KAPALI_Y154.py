@@ -26,6 +26,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import kok
+
 #: Tezgâh / TD5 satırları (gerçek biçim).
 GERCEK = "-> STM_TELE: C=3,I=2.000"
 DOYGUN = "-> STM_TELE: C=3,I=19.820,X=1"
@@ -33,7 +35,7 @@ YUZEN_74A = "-> STM_TELE: C=1,I=74.630"
 KARMA = "-> STM_TELE: C=4,T=31.50,I=1.500"
 TD5_METNI = "Akım ölçümü bu bobinde güvenilir değil"
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 API = KOK / "apps" / "backend" / "servers" / "api_server.py"
 
 
@@ -252,7 +254,10 @@ def test_KARSIT_acikken_sensor_CSVsine_akim_YAZILIR(acik, tmp_path, monkeypatch)
 
 # ── 5) Sim kipi ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-from test_sim_GERCEGI_ASMAZ import _tek_tur, izole_sim  # noqa: E402,F401  (aynı aparat: tek tur, yerel uyku yaması)
+from pemf_testkit.ortak.sim_GERCEGI_ASMAZ import (  # noqa: E402,F401  (aynı aparat: tek tur, yerel uyku yaması)
+    _tek_tur,
+    izole_sim,
+)
 
 
 def test_KRITIK_kapaliyken_sim_akim_UYDURMAZ(kapali, izole_sim, monkeypatch):  # noqa: F811

@@ -22,15 +22,16 @@ from __future__ import annotations
 import ast
 import base64
 import time
-from pathlib import Path
 from types import SimpleNamespace
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _hedef_tuple(air, guven: float, organ_id: int = 2):

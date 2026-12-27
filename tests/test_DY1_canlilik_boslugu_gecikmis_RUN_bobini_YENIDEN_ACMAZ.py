@@ -17,30 +17,15 @@ from __future__ import annotations
 import time
 
 import pytest
-from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _bekle, _stop_mu, _surulen_bobin
+
+from pemf_testkit.ortak.DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import WATCHDOG, _olay_sayaci, _wd
+from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _bekle, _stop_mu, _surulen_bobin
 
 _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-WATCHDOG = "-> STM_ERR: Watchdog Timeout! Tum bobinler sifirlandi."
 
 
 def _run_yazildi_mi(d, n0) -> bool:
     return any(not _stop_mu(b) for _, _, b in d.yazilan[n0:])
-
-
-def _olay_sayaci(core) -> list:
-    yayinlanan = []
-    orj = core._publish_event
-
-    def _sayan(tur, veri=None, *a, **k):
-        yayinlanan.append((tur, dict(veri or {})))
-        return orj(tur, veri, *a, **k)
-
-    core._publish_event = _sayan
-    return yayinlanan
-
-
-def _wd(yayinlanan) -> list:
-    return [v for t, v in yayinlanan if t == "hardware.stm.watchdog_timeout"]
 
 
 @_OLUM
@@ -153,7 +138,7 @@ def test_KARSIT_DY1_STOPtan_sonra_uzun_bosluk_yeni_baslatmayi_KESMEZ(tmp_path):
 @_OLUM
 def test_KRITIK_DY1_canlandirilan_gonderici_KESIGI_devralir_bayat_RUN_yazmaz(tmp_path):
     """D1.55 canlandırması YENİ bağlantı açar; bekçi sıfırlansaydı kesik sürerken bayat RUN yeni bağlantıdan yazılırdı."""
-    from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _gondericiyi_oldur
+    from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _gondericiyi_oldur
 
     with _aparat(tmp_path / "k", olay=False, gecikme=0.15) as (core, hc, d, api):
         _olay_sayaci(core)

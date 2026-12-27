@@ -17,15 +17,15 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 import time
 from pathlib import Path
 
-import capraz
-import mosquitto_aparat as ma
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit import mosquitto_aparat as ma
+
+KOK = kok()
 #: (profil dizini, profilin kabin YAML'ı). AI-2 C6: v1 `phantom_cv` / `petri_cv` (`cabin_config_example.yaml`) emekli →
 #: hocanın v3 / v2'si; YAML'ları v1'in saha kabin çekirdeği + hocanın bölümü (output.mqtt AYNEN).
 PROFILLER = (
@@ -181,11 +181,8 @@ def test_KRITIK_GERCEK_broker_pemf_cv_STATEe_yazar_CONTROL_ve_ACKe_YAZAMAZ(broke
 
 
 def test_KRITIK_GERCEK_broker_soak_sondasi_kullanici_parola_ile_BAGLANIR(broker):
-    sys.path.insert(0, str(KOK / "tools" / "dev"))
-    try:
-        import soak_publish_5hz_8coil as soak
-    finally:
-        sys.path.remove(str(KOK / "tools" / "dev"))
+    import soak_publish_5hz_8coil as soak
+
     tuketici = _istemci(broker, "pemf_backend")
     tuketici.subscribe("pemf/coil/+/sensors", qos=1)
     time.sleep(0.4)

@@ -24,11 +24,12 @@ import os
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import capraz
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+
+KOK = kok()
 
 #: 2026-09-09, `mosquitto_sub -h 127.0.0.1 -t 'pemf/coil/6/status' -v` ile YAKALANDI.
 S3_STATUS = json.loads(

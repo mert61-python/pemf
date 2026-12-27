@@ -11,17 +11,10 @@ Koşum: bash $SP/aj.sh b pytest _inceleme/I18NI-A2.13/test_i18n_android_bildirim
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
+from pemf_testkit import kok
 
-def _kok() -> Path:
-    p = Path(__file__).resolve().parent
-    while not (p / "tools" / "i18n" / "kapsam.json").exists():
-        p = p.parent
-    return p
-
-
-KOK = _kok()
+KOK = kok()
 KT = KOK / "frontend/ui/modules/apk-installer/android/src/main/java/expo/modules/apkinstaller/IndirmeServisi.kt"
 
 
@@ -49,10 +42,7 @@ def test_JS_kopru_metni_katalogdan_gecirir():
 def test_yerli_modul_dizini_ARAYUZ_yuzeyinde_ve_defterde():
     """Orkestratör (14): `frontend/ui/modules/` hiçbir yüzeyde değildi → köprüye (`index.ts`) eklenen sabit Türkçe K-2'den KAÇIYORDU (ajan
     mutantı SAĞ kaldı). Önek arayüz yüzeyine alındı; dosyalar kapsam defterinde (K-2 `hepsi` kapsamı onları da tarar)."""
-    import sys
 
-    if str(KOK) not in sys.path:
-        sys.path.insert(0, str(KOK))
     from tools.i18n import kapsam, ortak
 
     dosyalar = ortak.yuzey_dosyalari("arayuz", KOK)

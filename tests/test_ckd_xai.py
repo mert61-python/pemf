@@ -15,13 +15,13 @@ analizi ASLA düşürmez; mevcut sözleşme (total_fields=24 dahil) AYNEN korunu
 ai_service /infer/kidney_disease paritesi.
 """
 
-from pathlib import Path
-
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 # CKD model agirliklari BILEREK repo disi (.gitignore *.onnx/*.pkl — assets/models tek-kaynak).
 # CI checkout'unda YOKLAR (kosu b4d223b dersi): gercek-model testleri ACIK reason'la atlanir

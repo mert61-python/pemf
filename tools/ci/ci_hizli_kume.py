@@ -27,6 +27,8 @@ Kapı: tests/test_CT2c_ci_hizli_kume_KIP.py
 from __future__ import annotations
 
 import argparse
+import ast
+import functools
 import re
 import subprocess
 import sys
@@ -40,8 +42,9 @@ SINIR = 80
 GENIS = [
     re.compile(p)
     for p in (
-        r"^tests/conftest\.py$",
-        r"^tests/(?!test_)[^/]+\.py$",  # test yardımcıları / aparatlar (capraz, xdist_grup, *_aparat …)
+        r"^conftest\.py$",
+        r"^tools/testkit/",  # C7: ortak eklenti (yalıtım, fikstürler), test yardımcıları / aparatlar, testlerin paylaştığı parçalar
+        r"^tests/(?!test_)[^/]+\.py$",
         r"^tests/[^/]+\.json$",  # atlanan defteri, kapsam tabanı, temel çizgiler
         r"^pyproject\.toml$",
         r"^requirements[^/]*\.txt$",
@@ -85,6 +88,7 @@ ALANLAR = {
     "firmware": [
         r"^firmware/",
         r"^tests/firmware_",
+        r"^tools/testkit/src/pemf_testkit/firmware_",
         r"^tests/test_(firmware|Y285_firmware|CT1g|CT2f)",
         r"^tools/(build/firmware_[^/]+|ci/(firmware_[^/]+|fark_kapsami))\.py$",
         r"^tests/kapsam_tabani\.json$",
@@ -135,6 +139,37 @@ def anahtar(yol: str) -> str:
     return p.name
 
 
+_TESTKIT = "tools/testkit/src/pemf_testkit"
+
+
+@functools.lru_cache(maxsize=None)
+def testkit_modulleri(yol: Path) -> tuple[str, ...]:
+    """Dosyanın içe aktardığı `pemf_testkit` modülleri (`capraz`, `ortak.<konu>` …)."""
+    adlar: set[str] = set()
+    for d in ast.walk(ast.parse(yol.read_text(encoding="utf-8", errors="replace"))):
+        if isinstance(d, ast.ImportFrom) and d.module and d.module.split(".")[0] == "pemf_testkit":
+            on = d.module.partition(".")[2]
+            adlar |= {on} if on and on != "ortak" else {f"{on}.{a.name}".lstrip(".") for a in d.names}
+    return tuple(sorted(adlar))
+
+
+def ortak_parcalar(yol: Path, kok: Path = KOK) -> list[Path]:
+    """Testin (geçişli) kullandığı paylaşılan parçalar `pemf_testkit/ortak/*.py`: gövdesi oraya taşınan test, taşınan metinle seçilir."""
+    bulunan: list[Path] = []
+    yigin = [yol]
+    while yigin:
+        for ad in testkit_modulleri(yigin.pop()):
+            p = kok / _TESTKIT / (ad.replace(".", "/") + ".py")
+            if ad.startswith("ortak.") and p not in bulunan and p.is_file():
+                bulunan.append(p)
+                yigin.append(p)
+    return bulunan
+
+
+def test_metni(yol: Path, kok: Path = KOK) -> str:
+    return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (yol, *ortak_parcalar(yol, kok)))
+
+
 def kume(degisen: list[str], kok: Path = KOK) -> list[str]:
     testler = sorted(str(p.relative_to(kok)).replace("\\", "/") for p in (kok / "tests").glob("test_*.py"))
     secilen: set[str] = {d for d in degisen if d in testler}
@@ -145,7 +180,7 @@ def kume(degisen: list[str], kok: Path = KOK) -> list[str]:
         for t in testler:
             if t in secilen:
                 continue
-            if desen.search((kok / t).read_text(encoding="utf-8", errors="replace")):
+            if desen.search(test_metni(kok / t, kok)):
                 secilen.add(t)
     silinen = any(not (kok / d).exists() for d in degisen)
     for _, yol_deseni, silinmede, test in ESLEME:
@@ -199,15 +234,16 @@ def kip_belirle(
 #: koşum takımı aparatlarını kullanan test dosyaları (firmware işi; CT1g sahte .gcda yazdığı için backend işinde kalır)
 APARATLAR = ("firmware_host_aparat", "firmware_dongu_aparat")
 APARAT_DISI = {"tests/test_CT1g_firmware_kapsam.py"}
-#: yalnız aparatı İÇE AKTARAN testler (adını metin olarak anan kapı testleri — ör. CT2f sahte .gcda yazar — kümeye girmez)
-_APARAT_IMPORT = re.compile(r"^\s*(?:import|from)\s+(?:" + "|".join(APARATLAR) + r")\b", re.M)
 
 
 def firmware_testleri(kok: Path = KOK) -> list[str]:
+    """Yalnız aparatı İÇE AKTARAN testler, paylaşılan parça üzerinden de (adını metin olarak anan kapı testleri — ör. CT2f sahte .gcda
+    yazar — kümeye girmez)."""
     sonuc = []
     for t in sorted((kok / "tests").glob("test_*.py")):
         rel = str(t.relative_to(kok)).replace("\\", "/")
-        if rel not in APARAT_DISI and _APARAT_IMPORT.search(t.read_text(encoding="utf-8", errors="replace")):
+        moduller = {m for p in (t, *ortak_parcalar(t, kok)) for m in testkit_modulleri(p)}
+        if rel not in APARAT_DISI and moduller & set(APARATLAR):
             sonuc.append(rel)
     return sonuc
 

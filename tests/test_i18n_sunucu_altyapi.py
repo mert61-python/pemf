@@ -14,12 +14,12 @@ from __future__ import annotations
 import json
 import sys
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "apps" / "backend"))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils import ceviri  # noqa: E402
 

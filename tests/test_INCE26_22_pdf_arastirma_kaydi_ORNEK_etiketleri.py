@@ -14,12 +14,8 @@ etiketler ürün kataloğundan OKUNMAZ — TR / EN burada sabit.
 from __future__ import annotations
 
 import pytest
-from test_TE7_pdf_seans_raporu_hasta_bobin_surum_sure import (  # noqa: F401
-    HASTA,
-    T0,
-    _rapor,
-    o,
-)
+
+from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import HASTA, T0, _rapor, o
 
 NOT = "24 saat inkübasyon"
 ORNEK = {

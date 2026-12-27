@@ -28,7 +28,9 @@ from pathlib import Path
 import pytest
 from utils import support_bundle as sb
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ARAC = KOK / "tools" / "destek_paketi.py"
 
 

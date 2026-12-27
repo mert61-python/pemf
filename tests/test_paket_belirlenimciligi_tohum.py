@@ -30,9 +30,10 @@ import hashlib
 import os
 import subprocess
 import sys
-from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 
 # `_collections_abc.py`deki desenin aynisi: kod govdesine gomulen sabit bir frozenset.
 _KAYNAK = "def f(x):\n    return x in {'a','bb','ccc','dddd','ee','fff','g','hh','iii','jjjj','k','ll'}\n"

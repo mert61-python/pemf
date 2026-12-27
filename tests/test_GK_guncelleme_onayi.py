@@ -20,10 +20,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 # KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu (pencere / komut kabukları / `main`) kabuk.rs'te — main.rs onu `include!` ile katar.
@@ -475,9 +476,7 @@ def test_KRITIK_rust_komutlari_kayitli_async_ve_kapi_TEK_yerde():
 
 def test_baslatici_notu_manifeste_KENDI_surumuyle_iki_dilde_yazilir(tmp_path):
     """Y254 a: onay penceresinin kısa notu manifest `launcher.notes` / `notes_en`'den gelir; kaynak `docs/surum_notlari.json`."""
-    import sys
 
-    sys.path.insert(0, str(_KOK / "tools" / "release"))
     import surum_notlari as sn
 
     notlar = tmp_path / "notlar.json"

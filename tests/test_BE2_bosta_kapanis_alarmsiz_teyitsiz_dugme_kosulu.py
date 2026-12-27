@@ -25,7 +25,8 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_STM
+
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
 
 _UC = "/api/hardware/kapanis_durdur"
 

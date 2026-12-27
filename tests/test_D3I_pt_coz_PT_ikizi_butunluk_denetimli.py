@@ -25,10 +25,12 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+import pemf_testkit
+from pemf_testkit import TESTKIT_YOLU
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
+KOK = pemf_testkit.kok()
 BACKEND = KOK / "apps" / "backend"
 TERMAL = "ai_hub/cat_thermal/GhostNetV2.pt"
 CPN = "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt"
@@ -110,9 +112,9 @@ def test_KARSIT_D3I_E1_cozucusuz_IMAJ_profili_yalniz_mount(kok, monkeypatch):
 
 _COCUK = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import io, json, os
 sys.path[:0] = [{kok!r}, {backend!r}]
 import numpy as np
@@ -191,7 +193,7 @@ def uctan_uca(tmp_path_factory):
         }
     )
     yol = tmp / "cocuk.py"
-    yol.write_text(_COCUK.format(testler=str(TESTLER), kok=str(KOK), backend=str(BACKEND)), encoding="utf-8")
+    yol.write_text(_COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND)), encoding="utf-8")
     p = kostur([str(yol)], cwd=tmp, env=env, sure=900)
     satir = [x for x in p.stdout.splitlines() if x.startswith("SONUC ")]
     assert satir, p.stdout[-2000:] + p.stderr[-3000:]

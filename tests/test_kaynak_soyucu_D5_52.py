@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D5.52 — `tests/kaynak_soyucu.py` (Rust / Kotlin dizge-farkında yorum soyucu) kendi kapısı.
+"""D5.52 — `tools/testkit/src/pemf_testkit/kaynak_soyucu.py` (Rust / Kotlin dizge-farkında yorum soyucu) kendi kapısı.
 
 Soyucu kapıların EN ALT katıdır (hafıza "sahteyi en alt katta"): yanlış soyarsa üstündeki her kapı ya kör (gerçek kodu siler)
 ya da yanlış-kırmızı (yorumu kod sayar) olur. Bu dosya iki yönü de ölçer: yorum gider, dizge / karakter sabiti / ham dizge KALIR,
@@ -9,7 +9,7 @@ uzunluk ve satırlar korunur.
 
 from __future__ import annotations
 
-from kaynak_soyucu import kotlin_soy, rust_soy
+from pemf_testkit.kaynak_soyucu import kotlin_soy, rust_soy
 
 
 def _korur(soyulmus: str, kaynak: str) -> None:

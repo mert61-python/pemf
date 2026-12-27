@@ -14,9 +14,10 @@ A-43, itme yok; doğrulama yayın öncesi.)
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-_YML = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "frontend.yml"
+from pemf_testkit import kok
+
+_YML = kok() / ".github" / "workflows" / "frontend.yml"
 _GEREKLI = ("apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py")
 
 

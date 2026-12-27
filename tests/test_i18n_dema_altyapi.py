@@ -16,18 +16,17 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 DEMA = KOK / "frontend" / "dema-simulator"
 I18N = DEMA / "src" / "i18n"
-sys.path.insert(0, str(KOK / "tools"))
 
-from i18n import ortak  # noqa: E402
+from tools.i18n import ortak  # noqa: E402
 
 _NODE = shutil.which("node")
 _TS_VAR = any(

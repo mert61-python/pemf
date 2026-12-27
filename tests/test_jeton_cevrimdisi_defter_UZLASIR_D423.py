@@ -26,7 +26,7 @@ import pytest
 
 def _jwt(sub: str) -> str:
     """D4.23 eki: uzlaştırma kaydı TÜKETENE bağlı → test jetonları `sub` taşıyan JWT biçiminde (imza önemsiz)."""
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 

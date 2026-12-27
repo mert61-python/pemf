@@ -21,15 +21,16 @@ from __future__ import annotations
 
 import threading
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 DENEME = 30
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     engel = {"ev": None, "girdi": threading.Event(), "sidler": []}
@@ -116,7 +117,7 @@ def _tur(o, durdurma: str, bloklu: bool = True) -> dict:
         s = dict(o.api._active_session)
     with o.ls._live_state_lock:
         canli = dict(o.ls._live_state["activeTreatment"])
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     sonuc = {
         "r1": getattr(kutu.get("yanit"), "status_code", kutu.get("hata")),

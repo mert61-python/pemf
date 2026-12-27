@@ -11,42 +11,7 @@ ve küresel hedef DEĞİŞMEZ (hazırlık kendi gövdesindeki model + hedefle ku
 (başka model 422). Durum ucu son lokalizasyonun modelini (`targetsModel`) verir — panel başka modelin bayat adaylarını göstermez.
 """
 
-import pytest
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture()
-def ortam(monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as apis
-
-    adlar = (
-        "_ai_hedef_modeli",
-        "_ai_organ_id",
-        "_ai_loop_active",
-        "_ai_hazirlik_active",
-        "_ai_owner_client",
-        "_ai_relocalize",
-    )
-    snap = {a: getattr(air, a) for a in adlar}
-    snap_cache = dict(air._ai_organ_cache)
-    with apis._session_lock:
-        sess = dict(apis._active_session)
-        apis._active_session.clear()
-        apis._active_session.update({"is_active": False, "mode": "Sistem Hazır"})
-    air._ai_hedef_modeli = "kedi"  # /ai/pro/stop sonrası
-    air._ai_organ_id = 0
-    air._ai_loop_active = False
-    air._ai_hazirlik_active = False
-    air._ai_owner_client = ""
-    yield air, TestClient(apis.app)
-    for a, v in snap.items():
-        setattr(air, a, v)
-    air._ai_organ_cache.clear()
-    air._ai_organ_cache.update(snap_cache)
-    with apis._session_lock:
-        apis._active_session.clear()
-        apis._active_session.update(sess)
+from pemf_testkit.ortak.AP_B5_B2_organ_BOSTA_istenen_modelle_dogrulanir import ortam
 
 
 def test_KRITIK_B5_bosta_kuyu_secimi_ISTENEN_modelle_dogrulanir(ortam):

@@ -17,13 +17,14 @@ import importlib
 import json
 from pathlib import Path
 
-import capraz
 import cv2
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 KESIT = KOK / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png"
 GIRDI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
 KAHIN = KOK / "tests" / "kahin" / "hoca_cv_2026_10"
@@ -383,7 +384,7 @@ def test_KARSIT_KANIT_kacis_kapagi_PEMF_AI_DOMAIN_GUARD_0(uc, monkeypatch):
 
 # ── 5) Jeton: ret DÜŞMEZ, geçen analiz 3 (ağır araştırma) ─────────────────────────────────────────────────────────────────
 def _jwt(sub: str) -> str:
-    from jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
+    from pemf_testkit.jwt_test_anahtari import imzali_jwt  # TA T4: GERÇEK ES256 imza (JWKS doğrulaması)
 
     return imzali_jwt({"sub": sub})
 

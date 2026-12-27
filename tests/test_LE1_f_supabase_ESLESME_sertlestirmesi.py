@@ -21,7 +21,9 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 SQL = _KOK / "infra" / "supabase" / "eslesme_sirri_ve_tekil_kod.sql"
 ESKI = _KOK / "infra" / "supabase" / "cihaz_kodu_8_karakter.sql"  # canlıdaki (Y305) tanımın depo eşi
 
@@ -250,14 +252,17 @@ def test_KRITIK_yeni_kurulumda_cihaz_kimligi_RASTGELE_128_bit_mevcut_DEGISMEZ(mo
     assert path_utils.get_unique_device_id() == yeni
 
 
-from test_KP_sync_worker_bulut_senkron import ortam  # noqa: E402,F401 — aparat (sahte veri kökü + tünel / port)
+from pemf_testkit.ortak.KP_sync_worker_bulut_senkron import (
+    ortam,  # noqa: E402,F401 — aparat (sahte veri kökü + tünel / port)
+)
 
 
 def test_KRITIK_S2_YAYIN_akisinda_kod_cakismasi_cihaz_YENI_kodla_yeniden_yazar(ortam):
     """Gerçek `_publish_device_registry` akışı: bulut tekil dizini 23505 verir → durum `kod_cakismasi`, yeni kod üretilir; sonraki
     kalp atışı YENİ kodla yazar ve sır özetini kaydeder (sahte EN ALT: Supabase istemcisi)."""
-    import test_KP_sync_worker_bulut_senkron as kp
     from utils import path_utils
+
+    from pemf_testkit.ortak import KP_sync_worker_bulut_senkron as kp
 
     eski = path_utils.get_pairing_code()
 

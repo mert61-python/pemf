@@ -21,8 +21,9 @@ import unittest.mock as um
 
 import numpy as np
 import pytest
-from test_KA_KP6_kuyu_araligi_engeli import _isle, _sahte_aralik
-from test_KD_sabit_duzlem_kalibrasyonu import sentetik  # noqa: F401  sentetik kabin fikstürü
+
+from pemf_testkit.ortak.KA_KP6_kuyu_araligi_engeli import _isle, _sahte_aralik
+from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import sentetik  # noqa: F401  sentetik kabin fikstürü
 
 BANT = "kuyu_araligi_sapti: eslenen kuyu araligi 20.30 / 20.30 mm, beklenen 19.3 mm (sapma %5.2 > %3)"
 KA = {"sutun_mm": 20.3, "satir_mm": 20.3, "beklenen_mm": 19.3, "sapma": 0.052, "tolerans": 0.03, "gecti": False}

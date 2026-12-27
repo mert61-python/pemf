@@ -16,11 +16,12 @@ API yolları kayıtlı mı, gösterdiği araçlar diskte mi, ve ölü komutu ç�
 """
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 RUNBOOK = KOK / "docs" / "RUNBOOK.md"
 
 

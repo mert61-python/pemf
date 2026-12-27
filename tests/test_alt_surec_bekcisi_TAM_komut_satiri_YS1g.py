@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YS1g (GitHub windows-latest ilk tam koşu, 0cf83c06): ALT SÜREÇ AĞ BEKÇİSİ (`tests/alt_surec_ag_bekcisi.py`) `subprocess.Popen`
+"""YS1g (GitHub windows-latest ilk tam koşu, 0cf83c06): ALT SÜREÇ AĞ BEKÇİSİ (`tools/testkit/src/pemf_testkit/alt_surec_ag_bekcisi.py`) `subprocess.Popen`
 denetim olayından yalnız `executable`ı kaydediyordu. Python 3.10.10+ (gh-101283) `shell=True`da `executable`a cmd.exe'nin TAM yolunu
 koyar, komut satırı (`…\\cmd.exe /c "ver"`) `args`ta kalır → kayıt argümansız `C:\\WINDOWS\\system32\\cmd.exe` oldu; izin listeleri
 (`cmd.exe /c "ver"` — platform sürüm sorgusu) eşleşmedi, 22 test "izin listesi dışı alt süreç" ile KIRMIZI. Yerelde (gömülü 3.10.2:
@@ -16,14 +16,13 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
 
-TESTLER = Path(__file__).resolve().parent
+from pemf_testkit import TESTKIT_YOLU
 
 _COCUK = r"""
 import json, subprocess, sys
 sys.path.insert(0, sys.argv[1])
-import alt_surec_ag_bekcisi as b
+from pemf_testkit import alt_surec_ag_bekcisi as b
 subprocess.run("ver", shell=True, capture_output=True, check=False)
 gercek = list(b.ALT_SURECLER)
 b.ALT_SURECLER.clear()
@@ -37,7 +36,7 @@ _CMD_VER = re.compile(r'subprocess\.Popen:(?:[A-Za-z]:\\(?:[^"\\]+\\)*)?cmd\.exe
 
 
 def _kos() -> dict:
-    c = subprocess.run([sys.executable, "-c", _COCUK, str(TESTLER)], capture_output=True, text=True, timeout=120)
+    c = subprocess.run([sys.executable, "-c", _COCUK, str(TESTKIT_YOLU)], capture_output=True, text=True, timeout=120)
     satir = [s for s in c.stdout.splitlines() if s.startswith("SONUC ")]
     assert c.returncode == 0 and satir, f"çocuk düştü rc={c.returncode}: {c.stderr[-800:]}"
     return json.loads(satir[-1][len("SONUC ") :])

@@ -10,7 +10,7 @@
     finalize'ı `start_mono`'yu geçmese YEŞİL — NTP/DST sıçramasında kayıtlı tedavi süresi YANLIŞ.
 
 Bu dosya GERÇEK `/api/session/start` + `/api/session/stop` (gerçek HC, kayıtçı kuyruk, tmp tedavi DB'si) ve
-GERÇEK `_session_duration_watchdog` turunu (yalnız kendi iş parçacığında uyku/saat; `tests/dongu_tek_tur.py`)
+GERÇEK `_session_duration_watchdog` turunu (yalnız kendi iş parçacığında uyku/saat; `tools/testkit/src/pemf_testkit/dongu_tek_tur.py`)
 koşturur. Duvar saati sıçraması YALNIZ ölçülen yolun iş parçacığında uygulanır.
 """
 
@@ -19,17 +19,19 @@ from __future__ import annotations
 import time
 
 import pytest
-from dongu_tek_tur import bir_tur_kos
-from topoloji import TUM_STM
+
+from pemf_testkit.dongu_tek_tur import bir_tur_kos
+from pemf_testkit.topoloji import TUM_STM
 
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
     from database.treatment_history_db import TreatmentHistoryDB
     from fastapi.testclient import TestClient
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker, live_state
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

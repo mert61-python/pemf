@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """D1.106 · B-8.2 · B-8.3 · B-8.4 — STM ana döngüsünde TEK UART TX'ini paylaşan satırların TESLİMİ.
 
-GERÇEK firmware + GERÇEK HAL 1.8.5 ana makinede koşar (`tests/firmware_dongu_aparat.py`, `tests/firmware_host/dongu/`:
+GERÇEK firmware + GERÇEK HAL 1.8.5 ana makinede koşar (`tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py`, `tests/firmware_host/dongu/`:
 VEH + tek adım yazmaç modeli, sanal zaman; USART3 bayt süresi BRR'den). Model: 5 ACS712 kalibre (ADC kanal 0/3/4/10/13,
 2,5 V), I2C1'de MLX90614 (0x5A), I2C2'de MLX90393 (0x18). Paketler backend'in GERÇEK paket kurucusundan
 (`HardwareController`, `kayitci_donanim.gercek_hc`; 121 bayt, CRC32), 115200 baud'la hatta verilir.
@@ -60,7 +60,7 @@ YUK_ARA_US = 25_000
 
 def _paketler() -> list[bytes]:
     """Backend'in GERÇEK paketleri: bobin 1-5 100 Hz %40 5 dk başlatılır, sonra keep-alive tekrarları."""
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     with gercek_hc() as hc:
         for cid in range(1, 6):
@@ -109,7 +109,7 @@ def _senaryo(sure_us: int, paketler: list[tuple[int, bytes]]) -> str:
 
 @pytest.fixture(scope="module")
 def kosular(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("dongu")
     exe = da.derle(dizin)

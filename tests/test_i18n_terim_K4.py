@@ -10,40 +10,17 @@ Neden kapı: "Seans" İngilizcede "treatment / therapy" olursa ürün tıbbi ted
 from __future__ import annotations
 
 import json
-import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+from pemf_testkit.ortak.i18n_terim_K4 import ihlaller
+
+KOK = kok()
 
 from tools.i18n import ortak  # noqa: E402
 
 SOZLUK = json.loads((KOK / "tools" / "i18n" / "terimler.json").read_text(encoding="utf-8"))
-
-
-def tr_katla(s: str) -> str:
-    return str(s).replace("İ", "i").replace("I", "ı").lower()
-
-
-def ihlaller(tr: dict, en: dict, yuzey: str, sozluk: dict) -> list[str]:
-    istisna = {(x["yuzey"], x["anahtar"], x["terim"]) for x in sozluk.get("istisnalar", [])}
-    sorun = []
-    for k, trv in tr.items():
-        env = en.get(k)
-        if not isinstance(trv, str) or not isinstance(env, str):
-            continue
-        tk, ek = tr_katla(trv), env.lower()
-        for t in sozluk["terimler"]:
-            if re.search(t["tr"], tk) and not re.search(t["en"], ek) and (yuzey, k, t["tr"]) not in istisna:
-                sorun.append(f"{yuzey}:{k}: TR '{t['tr']}' içeriyor, EN '{t['en']}' içermiyor → {env!r}")
-        for y in sozluk["yasakEn"]:
-            if re.search(y["en"], ek) and not re.search(y["yasakIstisnaTr"], tk) and (yuzey, k, y["en"]) not in istisna:
-                sorun.append(f"{yuzey}:{k}: EN yasak terim '{y['en']}' (TR'de karşılığı yok) → {env!r}")
-    return sorun
 
 
 @pytest.mark.parametrize("yuzey", list(ortak.KATALOGLAR))

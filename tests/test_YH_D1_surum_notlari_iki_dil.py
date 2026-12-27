@@ -25,15 +25,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "release" / "publish_release.ps1"
 NOTLAR = KOK / "docs" / "surum_notlari.json"
 _PWSH = shutil.which("pwsh")
 
-sys.path.insert(0, str(KOK / "tools" / "release"))
 import surum_notlari as sn  # noqa: E402
 
 _TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")

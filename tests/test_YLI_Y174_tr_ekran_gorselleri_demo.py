@@ -12,9 +12,10 @@ birleştirme ya da toplu geri alma). Biçim denetimi `test_YH_B7_site_ekran_gors
 from __future__ import annotations
 
 import hashlib
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 TR = KOK / "frontend" / "web" / "public" / "screenshots"
 
 #: Y174 öncesi (YH B7'den önceki) Türkçe set — gerçek e-posta + "Tedavi Kontrol". Değerler `957ba225` git nesnelerinden ölçüldü.

@@ -10,11 +10,12 @@ dolu olduğunu sınar (K-5'in kendisi listedekileri sınar; liste eksikse K-5 k�
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BEKLENEN = {
     ("sunucu", "ai.pro.hata.sahipDegilSurdur"),
     ("sunucu", "ai.pro.hata.surdurDuraklatmaYok"),

@@ -9,9 +9,10 @@ Kontrol › Sensör konumu zaten "çıkıntıdan" (değişmez). Beklenen metinle
 
 from __future__ import annotations
 
-import i18n_yardimci as iy
 import pytest
-from test_AP_B6_kapi_uyarisi_NEDEN_ve_EYLEM_soyler import dil  # noqa: F401  (aparat)
+
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit.ortak.AP_B6_kapi_uyarisi_NEDEN_ve_EYLEM_soyler import dil  # noqa: F401  (aparat)
 
 SOL_TR, ON_TR = "Sol — profilin iç çıkıntısına (cm)", "Ön — profilin iç çıkıntısına (cm)"
 SOL_EN, ON_EN = "Left — to the profile's inner lip (cm)", "Front — to the profile's inner lip (cm)"

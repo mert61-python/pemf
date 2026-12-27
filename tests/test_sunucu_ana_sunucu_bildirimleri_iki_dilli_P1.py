@@ -13,14 +13,12 @@ dönerse / `_bildir` `mesajlar`ı düşürürse KIRMIZI.
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+import pemf_testkit
+
+KOK = pemf_testkit.kok()
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
@@ -302,7 +300,7 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
     # eski adı söylerse operatör ekranda olmayan düğmeyi arar) — ad arayüz kataloğundan okunur, iki dilde.
     import json
 
-    kok = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "i18n"
+    kok = pemf_testkit.kok() / "frontend" / "ui" / "src" / "i18n"
     dugme = {
         d: json.loads((kok / d / "guvenlik.json").read_text(encoding="utf-8"))["mandal"]["sifirla"]
         for d in ("tr", "en")

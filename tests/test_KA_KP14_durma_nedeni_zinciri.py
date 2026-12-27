@@ -14,8 +14,9 @@ from __future__ import annotations
 import csv
 import io
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 ZINCIR = {"tr": "Durduruldu (plaka kaydı → operatör durdurdu)", "en": "Stopped (plate moved → stopped by the operator)"}
 YALIN = {"tr": "Durduruldu (plaka kaydı)", "en": "Stopped (plate moved)"}

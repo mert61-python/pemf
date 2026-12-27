@@ -16,18 +16,18 @@ from __future__ import annotations
 import json
 import os
 import re
-import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tools" / "build"))
-sys.path.insert(0, str(KOK / "tools" / "release"))
+from pemf_testkit import kok
+
+KOK = kok()
 import kart_tutarlilik_kapisi as kk  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402
-from test_OF1b_yakici_PAKETLEME_make_base_zip import _ICERIK, _kaynak_ve_liste, _paketle  # noqa: E402
+
+from pemf_testkit.ortak.OF1b_yakici_PAKETLEME_make_base_zip import _ICERIK, _kaynak_ve_liste, _paketle  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

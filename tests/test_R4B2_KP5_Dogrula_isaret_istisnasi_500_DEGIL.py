@@ -16,9 +16,10 @@ import base64
 import logging
 
 import cv2
-import i18n_yardimci as iy
-import ka_fikstur_yardimci as fy
 import pytest
+
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import ka_fikstur_yardimci as fy
 
 
 def _kare():

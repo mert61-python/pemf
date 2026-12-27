@@ -5,7 +5,7 @@
 DT1 boşluğu: AI Pro kapılarında doz modeli (`_predict_and_drive`) üst katta taklitti (`ai_pro_aparati.D_AI = 0.30`) ve paket
 yalnız donanım KUYRUĞUNDA görülüyordu → "onaylanan plan (ekranda gösterilen bobin başına duty / faz / frekans) → karta giden" hiç
 sınanmıyordu. Burada sahte EN ALT katta: ODAK modeli (fizikle tutan, `test_ODK_ai_pro_odak_entegrasyon` aparatı; alan tablosu +
-kalibrasyon + ODAK planlayıcı + `_predict_and_drive` zarfı GERÇEK) ve kart (`tests/sanal_kart.py`: pyserial katı; uç → HC →
+kalibrasyon + ODAK planlayıcı + `_predict_and_drive` zarfı GERÇEK) ve kart (`tools/testkit/src/pemf_testkit/sanal_kart.py`: pyserial katı; uç → HC →
 HWSender → seri taşıma → firmware aynası GERÇEK). Kamera görüntüsü / lokalizasyon sabit hedef (donanım sınırı).
 
 ORTAK SÖZLEŞME `frontend/ui/src/screens/__tests__/__fixtures__/davranis/aiPro.json`: arayüzün gönderdiği öneri / onay / başlat gövdeleri
@@ -20,10 +20,11 @@ from __future__ import annotations
 import math
 import time
 
-import ai_pro_aparati as ap
 import pytest
-from sanal_kart import bekle, bilinmeyen_alanlar, calisan_bobinler, paket_alanlari, sanal_kartli_sistem, sozlesme
-from test_ODK_ai_pro_odak_entegrasyon import M2, P2, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import M2, P2, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
+from pemf_testkit.sanal_kart import bekle, bilinmeyen_alanlar, paket_alanlari, sanal_kartli_sistem, sozlesme
 
 BAYRAKLAR = ("PEMF_ARASTIRMA_AIPRO", "PEMF_ARASTIRMA_AIPRO_FANTOM", "PEMF_KEDI_AIPRO_SURUS")
 

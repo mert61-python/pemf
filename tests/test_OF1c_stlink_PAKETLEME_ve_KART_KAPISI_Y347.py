@@ -25,9 +25,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "tools" / "build"))
-sys.path.insert(0, str(KOK / "tools" / "release"))
+from pemf_testkit import kok
+
+KOK = kok()
 import kart_tutarlilik_kapisi as ktk  # noqa: E402
 import stlink_paket as sl  # noqa: E402
 import stm32prog_paket as sp  # noqa: E402

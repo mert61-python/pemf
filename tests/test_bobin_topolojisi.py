@@ -11,19 +11,16 @@ kadar bobin 6-7 tam bu durumdaydı: kablo STM'e çekilmişti, komut MQTT'ye gidi
 Dahası kümeler DÖRT AYRI yerde tekrarlanıyor (`live_state`, `hardware_controller`,
 `headless_core`, `stm32_transport`); biri ayrışırsa arıza sessizdir.
 
-Sabitler `tests/topoloji.py` içinde (yardımcı modül; literal bobin numarası yazma kuralı).
+Sabitler `tools/testkit/src/pemf_testkit/topoloji.py` içinde (yardımcı modül; literal bobin numarası yazma kuralı).
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from servers.live_state import ESP_COIL_IDS, STM_COIL_IDS  # noqa: E402
 

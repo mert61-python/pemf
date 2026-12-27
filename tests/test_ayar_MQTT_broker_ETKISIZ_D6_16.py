@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import ast
 import subprocess
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 #: Katalog değerleri BAYT BAYT (i18n kuralı: kataloğa giren metnin TR'si pinlenir).
 TR_NOT = (

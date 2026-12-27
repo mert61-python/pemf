@@ -12,6 +12,8 @@ import sqlite3
 
 import pytest
 
+from pemf_testkit import kok
+
 # ─────────────────────────── T-1 / D-1 : cloud-sync PULL upsert ───────────────────────────
 
 
@@ -110,9 +112,8 @@ def test_d1_cloud_pull_preserves_local_columns_and_search_index(temp_app_data, m
 def test_d1_sync_worker_uses_non_destructive_upsert():
     """Kaynak-düzeyi sentinel: sync_worker patients yazımı `ON CONFLICT ... DO UPDATE` kullanmalı ve
     veri-yok-eden `INSERT OR REPLACE INTO patients`'a GERİ DÖNMEMELİ."""
-    import pathlib
 
-    src = pathlib.Path(__file__).resolve().parent.parent / "apps" / "backend" / "servers" / "sync_worker.py"
+    src = kok() / "apps" / "backend" / "servers" / "sync_worker.py"
     text = src.read_text(encoding="utf-8", errors="ignore")
     assert "ON CONFLICT(id) DO UPDATE" in text
     assert "INSERT OR REPLACE INTO patients" not in text.replace(" ", " ")
@@ -163,7 +164,6 @@ def test_graceful_shutdown_nssm_butcesine_sigiyor():
     """graceful + güvenli-durdurma toplamı NSSM AppStopMethodConsole (15 sn) altında kalmalı;
     aşarsa NSSM süreci SERT öldürür ve bobin-STOP yarıda kesilir."""
     import re
-    from pathlib import Path
 
     import backend_service as bs
 
@@ -172,7 +172,7 @@ def test_graceful_shutdown_nssm_butcesine_sigiyor():
     # olmayan bir marjı doğruluyordu. Artık İKİSİ DE kaynaktan okunuyor — kopya sürüklenemez.
     toplam = bs._GRACEFUL_SHUTDOWN_TIMEOUT_S + bs._SAFE_STOP_BUDGET_S
 
-    ps1 = Path(__file__).resolve().parent.parent / "backend" / "server" / "scripts" / "setup_services.ps1"
+    ps1 = kok() / "backend" / "server" / "scripts" / "setup_services.ps1"
     assert ps1.exists(), f"setup_services.ps1 yok: {ps1}"
     # YORUM satirlarini ele: dosyada aciklama olarak "AppStopMethodConsole 15s" gecıyor ve
     # naif bir regex onu yakalayip 15 ms sanıyordu (ilk yazimda tam olarak bu oldu).

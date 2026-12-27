@@ -25,9 +25,10 @@ from __future__ import annotations
 import threading
 import time
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 def _koord(oid: int):
@@ -68,7 +69,7 @@ class _Tahmin:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:
@@ -178,8 +179,9 @@ def test_KRITIK_DONGU_yeniden_konumla_istegi_lokalizasyon_UCARKEN_YUTULMAZ(monke
 
     Bayrak lokalizasyondan SONRA tüketilseydi istek yutulur, yeniden konum ancak periyodik aralıkta
     (`_ORGAN_LOCALIZE_INTERVAL_S`) gelirdi."""
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:
@@ -210,8 +212,9 @@ def test_KRITIK_DONGU_yeniden_konumla_istegi_lokalizasyon_UCARKEN_YUTULMAZ(monke
 @pytest.mark.parametrize("yazici", ["organ_ucu", "kuresel"])
 def test_KRITIK_DONGU_tahmine_KOORDINATIN_organi_gider(monkeypatch, tmp_path, yazici):
     """GERÇEK `_ai_pro_loop` (sahte kamera; gerçek kamera AÇILMAZ)."""
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:

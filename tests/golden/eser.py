@@ -19,7 +19,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[2]
+from pemf_testkit import kok
+
+KOK = kok()
 #: Depo içi üst düzey paketler — bunlardan birinin ModuleNotFoundError'u "bağımlılık yok" değil ÜRÜN HATASIDIR.
 _DEPO_PAKETLERI = frozenset({"ai_hub", "utils", "servers", "database", "services", "controllers", "golden", "ai"})
 

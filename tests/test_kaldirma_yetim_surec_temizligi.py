@@ -35,13 +35,14 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-import capraz
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
-if str(_KOK / "tests") not in sys.path:
-    sys.path.insert(0, str(_KOK / "tests"))
-import i18n_yardimci as _iy  # noqa: E402  — I18N: hooks iletileri LangString; görünen TR metin katalogdan (ölçüt aynı)
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
+from pemf_testkit import (
+    i18n_yardimci as _iy,  # noqa: E402  — I18N: hooks iletileri LangString; görünen TR metin katalogdan (ölçüt aynı)
+)
 
 _HOOKS = _KOK / "launcher" / "app" / "windows" / "hooks.nsi"
 _BACKEND_RS = _KOK / "launcher" / "core" / "src" / "backend.rs"

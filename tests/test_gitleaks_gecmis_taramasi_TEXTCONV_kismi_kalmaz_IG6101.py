@@ -32,11 +32,11 @@ import string
 import subprocess
 from pathlib import Path
 
-import capraz
-import gitleaks_ikili
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, gitleaks_ikili, kok
+
+KOK = kok()
 _GIT = shutil.which("git")
 #: Git for Windows'un sistem gitattributes'unda textconv'a bağlı türler (ölçüldü) — burada PİNLİ.
 SISTEM_TEXTCONV_TURLERI = ("doc", "docx", "docm", "dot", "dotx", "dotm", "pdf", "rtf", "ods", "odf", "odt")

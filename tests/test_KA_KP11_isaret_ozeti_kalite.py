@@ -9,9 +9,9 @@ Kareler GERÇEK tezgâh kareleri (`tests/fikstur/ka/`), gerçek `guncelle`, geç
 
 from __future__ import annotations
 
-import i18n_yardimci as iy
-import ka_fikstur_yardimci as fy
-from test_KA_KP3_isaret_sicrama_filtresi import KARE, _kik, _ref_yaz, _sd, kok  # noqa: F401  (aparat)
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.KA_KP3_isaret_sicrama_filtresi import KARE, _kik, _ref_yaz, _sd, kok  # noqa: F401  (aparat)
 
 
 def _kk():

@@ -24,7 +24,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 FW = KOK / "firmware"
 
 
@@ -252,7 +254,8 @@ def test_KRITIK_ESP_acik_HAZIRLANMAMIS_broker_acilista_UYARILIR(mk, tmp_path, mo
     import time
 
     from servers import api_server as api
-    from test_broker_KIMLIKSIZ_uyarisi_CALISAN_brokerdan_O31 import _SahteBroker
+
+    from pemf_testkit.ortak.broker_KIMLIKSIZ_uyarisi_CALISAN_brokerdan_O31 import _SahteBroker
 
     class _Sahte:
         def __init__(self, *a, **k):
@@ -332,7 +335,7 @@ def test_KRITIK_backend_exe_mqtt_kimlik_ALT_KOMUTU_sunucu_baslatmaz(monkeypatch)
 
 # ── kurulum, iz, firmware ────────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_kurulum_include_dir_SONDA_conf_d_ve_YER_TUTUCU_olusur():
-    import mosquitto_aparat as ma
+    from pemf_testkit import mosquitto_aparat as ma
 
     ps = (KOK / "backend" / "server" / "scripts" / "setup_services.ps1").read_text(encoding="utf-8")
     conf = ma.kurulum_yapilandirmasi(1883, Path("C:/V"), ps)
@@ -385,7 +388,7 @@ def test_KRITIK_iki_firmware_yerel_baglantisi_KIMLIGI_kullanir():
 
 
 def test_KRITIK_ESP_basligi_ana_makinede_DERLENIR_yoksa_bos_varsa_depodaki_ESP_kimligi(mk, tmp_path):
-    from firmware_host_aparat import derleyici_gerekli
+    from pemf_testkit.firmware_host_aparat import derleyici_gerekli
 
     tur, arac = derleyici_gerekli()
     dizin = tmp_path / "derle"

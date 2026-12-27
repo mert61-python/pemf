@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """I18N ortak tanımlar — yüzeyler, katalog yolları, katalog okuma / düzleştirme, yer tutucu ve doğal dil sezgisi.
 
-TEK KAYNAK: araçlar (`cikar`, `uygula`, `katalog`, `bayrak`) ve kapılar (`tests/test_i18n_*.py`, `tests/i18n_yardimci.py`) bu modülü
+TEK KAYNAK: araçlar (`cikar`, `uygula`, `katalog`, `bayrak`) ve kapılar (`tests/test_i18n_*.py`, `tools/testkit/src/pemf_testkit/i18n_yardimci.py`) bu modülü
 kullanır. Yüzey / katalog yolu burada değişirse hepsi birlikte değişir.
 
 ⚠️ `dogal_mi` JS karşılığı `tools/i18n/cikar_ts.cjs::dogalMi` ile AYNI kuralı uygular; `tests/test_i18n_araclar.py` iki
@@ -206,7 +206,7 @@ def yer_tutucu_normal(metin: str) -> str:
 
 #: Kaynakta katalog anahtarı kullanımı: t("…") / t('…') / i18n.t("…") / ceviri.t("…") / kritikMetin("…") / dil::t("…") / t_ile("…" /
 #: tf("…") / data-i18n="…" / <Trans i18nKey="…"> (zengin metin, I18N-P1) / NSIS $(PEMF_…) — ilk argüman DEĞİŞMEZ dizgi (dinamik anahtar K-3 izin listesinde). TEK KAYNAK: araçlar
-#: (`katalog.py taban`) ve kapılar (`tests/i18n_yardimci.py`).
+#: (`katalog.py taban`) ve kapılar (`tools/testkit/src/pemf_testkit/i18n_yardimci.py`).
 ANAHTAR_KULLANIMI = re.compile(
     r"""(?:\b(?:t|tf|kritikMetin|t_ile)|\bi18n\.t|\bceviri\.t|\bdil::t|\bdil::t_ile)\(\s*["']([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)["']"""
     r"""|(?:data-i18n(?:-[a-z]+)?|\bi18nKey)=\{?["']([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)["']"""

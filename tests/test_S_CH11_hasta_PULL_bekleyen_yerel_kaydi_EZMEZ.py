@@ -15,11 +15,9 @@ SÖZLEŞME: yerelde PUSH bekleyen (sync_status=0) hasta satırı PULL'da DEĞİ�
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+from pemf_testkit import kok
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "apps" / "backend"))
+KOK = kok()
 
 
 class _Sonuc:

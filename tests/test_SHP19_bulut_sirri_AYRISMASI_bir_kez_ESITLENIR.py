@@ -18,7 +18,9 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _UYARI = "device_registry_secret AYRIŞMASI"
 
 _TUR = """

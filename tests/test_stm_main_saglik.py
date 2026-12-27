@@ -16,11 +16,12 @@ o parite anlamsız — ama iki gerçek risk DURUYOR ve bu kapı onları koruyor:
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 

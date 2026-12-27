@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-import baslatici_sira_duzenegi as d
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 
 

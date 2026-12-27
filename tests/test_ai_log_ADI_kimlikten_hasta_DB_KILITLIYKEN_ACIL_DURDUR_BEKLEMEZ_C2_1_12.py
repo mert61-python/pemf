@@ -24,9 +24,10 @@ SINIR_SN = 3.0
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
     from database.patient_database import PatientDatabase
-    from kayitci_donanim import gercek_hc
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     o.pdb_yol = tmp_path / "patients.db"

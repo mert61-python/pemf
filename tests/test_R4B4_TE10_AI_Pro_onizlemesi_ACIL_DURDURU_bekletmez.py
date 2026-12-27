@@ -18,9 +18,10 @@ import sys
 import threading
 import time
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 pytestmark = pytest.mark.xdist_group("r4b4_gecikme")
 

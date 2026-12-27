@@ -13,7 +13,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 AI_ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
 
 
@@ -26,7 +28,7 @@ def _belge() -> str:
 
 
 def test_KRITIK_belge_EncryptedLoader_davranisiyla_celismez(tmp_path):
-    import test_sifreli_modul_DOSYA_YOLUNU_bilir_D413 as d413
+    from pemf_testkit.ortak import sifreli_modul_DOSYA_YOLUNU_bilir_D413 as d413
 
     paket = d413._sifreli_dist(tmp_path)
     s = d413._ice_aktar(tmp_path, paket)

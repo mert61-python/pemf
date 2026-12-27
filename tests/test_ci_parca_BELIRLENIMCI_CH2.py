@@ -12,17 +12,17 @@ from __future__ import annotations
 import importlib.util
 import json
 import random
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("ci_parca_ch2", KOK / "tools" / "ci" / "ci_parca.py")
 cp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cp)
-sys.path.insert(0, str(KOK / "tests"))
-import xdist_grup  # noqa: E402
+from pemf_testkit import xdist_grup  # noqa: E402
 
 SURELER = cp.sureler_oku()
 TUM = cp.tum_testler()

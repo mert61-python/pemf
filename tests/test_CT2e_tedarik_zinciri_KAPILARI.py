@@ -12,12 +12,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 W = KOK / ".github" / "workflows"
 _spec = importlib.util.spec_from_file_location("ci_audit_ct2e", KOK / "tools" / "ci" / "ci_audit.py")
 au = importlib.util.module_from_spec(_spec)

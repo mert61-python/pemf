@@ -32,7 +32,9 @@ from types import SimpleNamespace
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 NOT_METNI = "sahibin elle yazdigi not"
 DUZENLEME = "/* sahibin CubeIDE duzenlemesi */"
 

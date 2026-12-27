@@ -15,8 +15,9 @@ import time
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
 
 

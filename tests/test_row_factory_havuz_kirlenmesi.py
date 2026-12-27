@@ -28,13 +28,7 @@ kurulumda `sqlcipher.Row` ile kurar. Bu yüzden ÖNCEKİ değer saklanıp geri k
 sıfırlanmaz (aksi hâlde `row["kolon"]` erişimleri şifreli kurulumda kırılırdı).
 """
 
-import sys
-from pathlib import Path
-
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from database.treatment_history_db import TreatmentHistoryDB  # noqa: E402
 
 

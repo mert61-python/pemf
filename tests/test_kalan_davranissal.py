@@ -16,7 +16,8 @@ yani takım bir süredir boş güvence veriyordu. Buradaki testler kodu GERÇEKT
 import time
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 # ───────────────────── BOBİN GÜVENLİĞİ ─────────────────────
 
@@ -45,7 +46,7 @@ def test_bayat_ESP_bobinine_GERCEK_stop_yayinlanir(monkeypatch):
 
     # Sonsuz döngüyü TEK tur çalıştır — İŞ PARÇACIĞINA YEREL (1-B inceleme i4/D1.41: süreç geneli sleep yaması
     # uyuyan iş parçacıklarını öldürüyordu).
-    from dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
     uyku, hatalar = bir_tur_kos(api._esp_telemetry_watchdog)
     assert (uyku, hatalar) == (1, []), f"ESP watchdog turu: uyku={uyku} hata={hatalar}"

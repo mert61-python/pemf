@@ -18,11 +18,12 @@ ayrıştırılabilirlik ve URL-pinleme açısından denetler — bu ikisi birbir
 """
 
 import json
-from pathlib import Path
 
 import pytest
 
-_MANIFEST = Path(__file__).resolve().parent.parent / "assets" / "release" / "manifest.json"
+from pemf_testkit import kok
+
+_MANIFEST = kok() / "assets" / "release" / "manifest.json"
 
 # (v2 bölümü, v2 anahtarı, v1 alan adı)
 _RUNTIME_PAIRS = [

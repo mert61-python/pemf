@@ -19,9 +19,10 @@ from __future__ import annotations
 import re
 import subprocess
 from collections import Counter
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ETIKETLER = ("ULASILAMAZ", "SAVUNMA", "PLATFORM")
 #: Herhangi bir kapsam ipucu (biçimi ne olursa olsun) — sayılır.
 IPUCU = re.compile(r"\b(istanbul|v8|c8)\s+ignore\b")

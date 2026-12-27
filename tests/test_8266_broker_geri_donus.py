@@ -24,12 +24,12 @@ yapısal kapıyla doğrular. C bu makinede DERLENEMEZ → dogrulanabilir=YAPISAL
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Callable
 
-from c_soyucu import c_soy
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 NM = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.cpp"
 
 

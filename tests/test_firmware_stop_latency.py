@@ -23,21 +23,22 @@ test onlarla birlikte hareket eder, ama DAVRANIŞ bozulursa düşer.
 """
 
 import re
-from pathlib import Path
 
 import pytest
 
-FW = Path(__file__).resolve().parent.parent / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
+from pemf_testkit import kok
+
+FW = kok() / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 
 @pytest.fixture(scope="module")
 def src():
-    """⚠️ D1.23 (B-10.40): YORUMU SOYULMUŞ kaynak (`tests/c_soyucu.c_soy`; dize sabitleri korunur).
+    """⚠️ D1.23 (B-10.40): YORUMU SOYULMUŞ kaynak (`pemf_testkit.c_soyucu.c_soy`; dize sabitleri korunur).
 
     Eskiden ham metin aranıyordu: `/* PEMF_ForceAllCoilOutputsLow(); */` (Error_Handler bobini kesmez), parça-1
     STOP kısayolunun yoruma alınması ya da parça-2'nin yalnız yorumda kopya kalması — üçü de 17 dosya / 182
     testte YEŞİL kalıyordu (fault anında bobin son duty'de kilitli; STOP periyot sonunu bekler)."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     assert FW.exists(), f"firmware kaynağı yok: {FW}"
     return c_soy(FW.read_text(encoding="utf-8", errors="replace"))
@@ -210,7 +211,7 @@ def test_bobin_kesme_fonksiyonu_DISA_ACIK(src):
 def test_fault_yamasi_BELGELENMIS(src):
     """Yama elle uygulanmak zorunda (depo stm32f4xx_it.c tutmuyor) → talimatın varlığı
     testle korunmalı; yoksa kurulum sırasında sessizce atlanır."""
-    readme = Path(__file__).resolve().parent.parent / "firmware" / "README.md"
+    readme = kok() / "firmware" / "README.md"
     assert readme.exists(), "firmware/README.md yok"
     metin = readme.read_text(encoding="utf-8", errors="replace")
     assert "stm32f4xx_it.c" in metin and "PEMF_ForceAllCoilOutputsLow" in metin, (

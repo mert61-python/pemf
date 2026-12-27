@@ -13,14 +13,14 @@ from __future__ import annotations
 
 import ast
 import base64
-from pathlib import Path
 from types import SimpleNamespace
 
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 KESIT = KOK / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png"
 MODUL = KOK / "ai_hub" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
 _PT = "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt"

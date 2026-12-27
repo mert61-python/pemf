@@ -21,8 +21,9 @@ from pathlib import Path
 
 import tools.dev.organize_resources as org
 import tools.dev.stm32_simulator as sim
+from pemf_testkit import kok
 
-KOK = Path(__file__).resolve().parent.parent
+KOK = kok()
 README = KOK / "tools" / "README.md"
 SNIFFER = KOK / "tools" / "dev" / "com_sniffer.py"
 TRANSPORT = KOK / "apps" / "backend" / "utils" / "stm32_transport.py"

@@ -15,11 +15,12 @@ Bu kapı, pre-commit'te olup pyproject'te olmayan bir muafiyet kalmasını engel
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 PYPROJECT = KOK / "pyproject.toml"
 PRECOMMIT = KOK / ".pre-commit-config.yaml"
 

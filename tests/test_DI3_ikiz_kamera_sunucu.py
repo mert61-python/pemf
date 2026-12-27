@@ -24,17 +24,18 @@ import logging
 import os
 import sys
 import tempfile
-import threading
 import time
 import types
-from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.DI3_ikiz_kamera_sunucu import _desen, api, ik, kk
+
+KOK = kok()
 KAHIN = KOK / "tests" / "kahin" / "fk0_2026_12_03"
 DOGRU = "DI3-dogru-anahtar-0123456789abcdef"
 TUNEL = {"cf-connecting-ip": "203.0.113.47"}
@@ -47,80 +48,6 @@ def _bekle(kosul, sn=3.0):
             return True
         time.sleep(0.01)
     return kosul()
-
-
-def _desen(w, h):
-    """Düzgün (sıkıştırılabilir) renkli desen — her piksel farklı, kare kimliği renk kanalında."""
-    x = np.linspace(0, 255, w, dtype=np.float32)[None, :]
-    y = np.linspace(0, 255, h, dtype=np.float32)[:, None]
-    k = np.zeros((h, w, 3), np.uint8)
-    k[..., 0] = x.astype(np.uint8)
-    k[..., 1] = y.astype(np.uint8)
-    k[..., 2] = ((x + y) / 2).astype(np.uint8)
-    return k
-
-
-class _SahteKamera:
-    """En alt kat: `cv2.VideoCapture` yerine. Açılış sayısı / indeks kaydı; `read` istenen boyutta desen verir (izin gelene dek kare YOK)."""
-
-    def __init__(self, boyut=(1920, 1080)):
-        self.boyut = boyut
-        self.acilan: list = []
-        self.birakilan = 0
-        self.izin = threading.Event()
-        self.izin.set()
-
-    def __call__(self, indeks, *a):
-        self.acilan.append(indeks)
-        dis = self
-
-        class _Cap:
-            def isOpened(self):  # noqa: N802
-                return True
-
-            def set(self, *a):
-                return True
-
-            def get(self, *a):
-                return 0.0
-
-            def read(self):
-                if not dis.izin.is_set():
-                    time.sleep(0.005)
-                    return False, None
-                return True, _desen(*dis.boyut)
-
-            def release(self):
-                dis.birakilan += 1
-
-        return _Cap()
-
-
-@pytest.fixture
-def kk(monkeypatch, tmp_path):
-    """Gerçek `kabin_kamerasi`, veri kökü testin dizini, seçim conftest'in `PEMF_KABIN_KAMERASI=0`ı; sahte kamera GERÇEK cv2'nin
-    `VideoCapture`ı yerine (ürün kodu cv2'yi kendisi içe aktarsa da gerçek kamera AÇILMAZ). Her testten sonra canlı oturum kapanır."""
-    from utils import kabin_kamerasi as m
-
-    monkeypatch.setenv("PEMF_KABIN_KAMERASI", "0")
-    monkeypatch.setattr(m, "_veri_koku", lambda: tmp_path)
-    kam = _SahteKamera()
-    monkeypatch.setattr(cv2, "VideoCapture", kam)
-    monkeypatch.setattr(m, "_paylasilan", None)
-    monkeypatch.setattr(m, "_paylasim_istegi", float("-inf"))
-    m.kam = kam
-    yield m
-    m.canli_durdur()
-    assert not m.canli_acik()
-
-
-@pytest.fixture
-def ik(monkeypatch):
-    from servers import ikiz_kamera
-
-    monkeypatch.setattr(ikiz_kamera, "_harita_onbellek", {})
-    monkeypatch.setattr(ikiz_kamera, "_kamera_kalibrasyonu", lambda: None)
-    return ikiz_kamera
 
 
 @pytest.fixture
@@ -294,14 +221,6 @@ def test_DI3_kamera_kalibrasyonu_VERI_KOKUNDEN_yoksa_None(monkeypatch, tmp_path)
     shutil.copytree(KAHIN / "kabin_kalibrasyonu", tmp_path / "kabin_kalibrasyonu")
     k = ikiz_kamera._kamera_kalibrasyonu()
     assert k is not None and k["kamera"]["genislik"] == 1920
-
-
-# ═════════════════════════════════ 3. uçlar ═════════════════════════════════════════════════════════════════════════════════════
-@pytest.fixture
-def api():
-    from servers import api_server
-
-    return api_server
 
 
 @pytest.fixture

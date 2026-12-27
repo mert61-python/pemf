@@ -22,11 +22,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
-from i18n_yardimci import launcher_ui as katalog_ui
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+from pemf_testkit.i18n_yardimci import launcher_ui as katalog_ui
+
+_KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
 
 

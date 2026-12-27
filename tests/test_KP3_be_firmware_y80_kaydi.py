@@ -18,7 +18,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from stlink_sahte import liste as stlink_liste
+
+from pemf_testkit.stlink_sahte import liste as stlink_liste
 
 KURAL = [{"clientMin": "1.9.50", "clientMax": "", "firmwareMin": "2.4", "firmwareMax": ""}]
 BANNER = "-> STM_READY: DDS v{} (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."

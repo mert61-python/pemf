@@ -16,9 +16,10 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-import capraz
 import pytest
-from test_TE7_pdf_seans_raporu_hasta_bobin_surum_sure import (  # noqa: F401
+
+from pemf_testkit import capraz
+from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import (
     E,
     _iki_sutunlu,
     _pdf_metni,

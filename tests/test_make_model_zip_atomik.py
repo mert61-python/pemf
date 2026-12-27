@@ -35,7 +35,9 @@ from pathlib import Path
 
 import pytest
 
-GUII = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+GUII = kok()
 BETIK = GUII / "tools" / "build" / "make_model_zip.py"
 GERCEK_CIKTI = GUII / "assets" / "release"
 GERCEK_HOME = GERCEK_CIKTI / "home.zip"
@@ -43,9 +45,6 @@ GERCEK_HOME = GERCEK_CIKTI / "home.zip"
 
 def _mmz():
     """`tools/build/make_model_zip`i `test_cekirdek_model_cozumu.py` ile AYNI yoldan import et."""
-    yol = str(GUII / "tools" / "build")
-    if yol not in sys.path:
-        sys.path.insert(0, yol)
     import make_model_zip as m
 
     # ⚠️ MODÜL KİMLİK KAPISI: modül iki isimle yüklenirse İKİ `PROFILLER`/`CIKTI` doğar ve yamalar

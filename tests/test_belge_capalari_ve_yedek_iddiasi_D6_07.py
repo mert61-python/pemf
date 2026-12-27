@@ -23,11 +23,13 @@ import ast
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok, suit_dosyasi
+
+KOK = kok()
 BE = KOK / "apps" / "backend"
 MDNS = BE / "services" / "mdns_service.py"
 AUTO = BE / "servers" / "auto_discovery.py"
-MDNS_TESTI = KOK / "tests" / "test_pemfvet_mdns_yeniden_kayit.py"
+MDNS_TESTI = suit_dosyasi("test_pemfvet_mdns_yeniden_kayit.py")
 SERVIS_README = BE / "services" / "README.md"
 CONFIG_README = KOK / "config" / "README.md"
 

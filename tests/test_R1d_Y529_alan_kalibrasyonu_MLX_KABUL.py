@@ -23,7 +23,9 @@ import os
 import numpy as np
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 KAL_YENI = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_r1d_v13.json")
 FIKSTUR = os.path.join(KOK, "tests", "fikstur", "ta2", "ta2_olcum.csv")
 N = 7

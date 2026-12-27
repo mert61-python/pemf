@@ -24,6 +24,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from pemf_testkit import kok
+
 AD = "İpek Işıl Kızılcık"
 SAHIP = "Ayşe Sahibi-5410"
 EPOSTA = "sahip5410@ornek.com"
@@ -286,12 +288,11 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_retention_yanitiyla_AYNI(o, api_istemcisi
     """Arayüz yarısı (`screens/__tests__/veriSaklamaAnonim.D254.web.test.tsx`) bu GERÇEK yanıtı okur (jest Python koşturamaz):
     onaysız, 1 hasta bekliyor. Bayatlarsa KIRMIZI; yenilemek: `D254_FIKSTUR_YAZ=1` (yalnız dosyanın tamamı yeşilken kalıcı — S-A2.5)."""
     import os
-    from pathlib import Path
 
     _hasta(o)
     r = api_istemcisi.get("/api/settings/retention")
     beklenen = {"durum": r.status_code, "govde": r.json()}
-    f = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+    f = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
     f = f / "retentionAnonim.D254.json"
     if os.environ.get("D254_FIKSTUR_YAZ") == "1":
         f.write_text(json.dumps(beklenen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

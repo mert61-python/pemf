@@ -25,10 +25,11 @@ import sys
 from argparse import Namespace
 from pathlib import Path
 
-import gitleaks_ikili
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import gitleaks_ikili, kok
+
+KOK = kok()
 
 SIR_DOSYALARI = [
     "firmware/esp8266_pemf_coil/Secrets.h",

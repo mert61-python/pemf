@@ -34,9 +34,9 @@ SOZLESME
 
 from __future__ import annotations
 
-from pathlib import Path
+from pemf_testkit import kok
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 _VERI = KOK / "training_archive" / "ai_data" / "real_clinical_data"
 _NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
 _URETEC_BASLIGI = "## Dağıtılan pakette tespit edilen bileşenler"
@@ -108,10 +108,7 @@ def test_KARSIT_KANIT_uretec_atif_bolumunu_KORUR():
     degisirse bolum yine silinir. Burada uretec GERCEKTEN calistirilir (dosyaya
     yazmadan) ve ciktisinda atfin durdugu olculur.
     """
-    import sys
 
-    if str(KOK) not in sys.path:
-        sys.path.insert(0, str(KOK))
     from tools.release.lisans_envanteri_uret import _BASLIK_SONU, _tablo, envanter
 
     mevcut = _NOTICE.read_text(encoding="utf-8")

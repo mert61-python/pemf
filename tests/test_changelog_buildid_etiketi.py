@@ -18,9 +18,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def test_KRITIK_en_ustteki_buildId_sahadaki_kimlikle_AYNI():

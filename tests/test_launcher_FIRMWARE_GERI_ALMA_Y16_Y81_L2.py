@@ -21,13 +21,14 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
-from launcher_onay_karari import _Kaynak, db_kapisi_denetle
-from rs_soyucu import ifade_deseni
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.launcher_onay_karari import _Kaynak, db_kapisi_denetle
+from pemf_testkit.rs_soyucu import ifade_deseni
+
+KOK = kok()
 MAIN_RS = KOK / "launcher" / "app" / "src" / "main.rs"
 INDEX = KOK / "launcher" / "app" / "ui" / "index.html"
 KATALOG = KOK / "launcher" / "i18n"
@@ -55,7 +56,7 @@ def yardimci_sirasi_denetle(src: str) -> None:
     es = list(ifade_deseni(bas_ifade).finditer(k.soy))
     assert len(es) == 1, f"`{bas_ifade}` {len(es)} kez"
     acilis = k.soy.index("{", es[0].end())
-    from rs_soyucu import blok_sonu
+    from pemf_testkit.rs_soyucu import blok_sonu
 
     bas, son = acilis + 1, blok_sonu(k.maske, acilis)
     sokum = k.tek(bas, son, "stop_backend_for_teardown(Some((child, port)), root, bellek);", "yardımcı")

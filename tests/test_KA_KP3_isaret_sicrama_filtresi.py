@@ -12,28 +12,18 @@ Kareler GERÇEK tezgâh kareleri (`tests/fikstur/ka/`), gerçek `poz_coz`, geçi
 from __future__ import annotations
 
 import cv2
-import i18n_yardimci as iy
-import ka_fikstur_yardimci as fy
 import numpy as np
 import pytest
 
-
-def _kik():
-    from servers import kabin_isaret_konumu
-
-    return kabin_isaret_konumu
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.KA_KP3_isaret_sicrama_filtresi import KARE, _dosya, _kik, _ref_yaz, _sd, kok
 
 
 def _ki():
     from ai_hub.cv_ortak import kabin_isaret
 
     return kabin_isaret
-
-
-def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
-
-    return sabit_duzlem
 
 
 #: TE-3 (Y522, 2.4.2): "kamera oynamış" eşiği 3 → 10 mm (15-12 dokunulmamış kamera gürültüsü 3,19–7,77 mm). Gerçek kayma vekili 30 px
@@ -46,29 +36,6 @@ def _kaydir(bgr, px=GERCEK_KAYMA_PX):
     return cv2.warpAffine(
         bgr, np.float32([[1, 0, px], [0, 1, 0]]), (bgr.shape[1], bgr.shape[0]), borderMode=cv2.BORDER_REPLICATE
     )
-
-
-KARE = {"indeks": 0, "kimlik": None}
-
-
-@pytest.fixture()
-def kok(monkeypatch, tmp_path):
-    import servers.ai_pro_hedef as hedef
-
-    monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
-    izler = []
-    monkeypatch.setattr(_kik(), "_denetim_izi", lambda olay, yuk: izler.append(olay) or True)
-    _kik()._aday.clear()
-    return {"yol": tmp_path, "izler": izler}
-
-
-def _ref_yaz(kok) -> bytes:
-    _sd().kaydet(kok["yol"], fy.kal_sozlugu("ref"))
-    return _dosya(kok)
-
-
-def _dosya(kok) -> bytes:
-    return (kok["yol"] / "kabin_kalibrasyonu" / "duzlem_kalibrasyonu.json").read_bytes()
 
 
 def _g(*kareler, kaynak="surus"):

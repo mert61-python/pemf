@@ -25,18 +25,18 @@ import os
 import stat
 from pathlib import Path
 
-from betik_alt_sureci import kostur, yalitik_ortam
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
 _DOSYA = "estop_mandali.json"
 
 _COCUK = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import json
 sys.path[:0] = [{kok!r}, {backend!r}]
 from types import SimpleNamespace
@@ -53,7 +53,7 @@ print("SONUC=" + json.dumps({{"bildirimler": [n.get("message", "") for n in _anl
 def _acilis(veri: Path, tmp_path: Path) -> dict:
     betik = tmp_path / "acilis.py"
     betik.write_text(
-        _COCUK.format(testler=str(TESTLER), kok=str(KOK), backend=str(BACKEND), veri=str(veri)), encoding="utf-8"
+        _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), veri=str(veri)), encoding="utf-8"
     )
     r = kostur([str(betik)], cwd=tmp_path, env=yalitik_ortam(tmp_path / "ev"), sure=180)
     satir = [s for s in r.stdout.splitlines() if s.startswith("SONUC=")]

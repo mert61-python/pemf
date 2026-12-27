@@ -10,7 +10,7 @@ gönderiyor (`/coil/batch` duration = dk × 60). Sonuç:
   * UZATMA (10. dk'da 15 dk): bekçi seansı 20. dk'da kesti — bobinler 25. dk'ya kadar sürülecekti;
   * kalan süre (`/api/session/active`) eski toplamdan hesaplanıyordu.
 
-KAPI: GERÇEK uçlar + GERÇEK `HardwareController` (kayıtçı kuyruk) + GERÇEK süre bekçisi turu (`tests/dongu_tek_tur.py`).
+KAPI: GERÇEK uçlar + GERÇEK `HardwareController` (kayıtçı kuyruk) + GERÇEK süre bekçisi turu (`tools/testkit/src/pemf_testkit/dongu_tek_tur.py`).
 Monotonik saat yalnız İLERİ kaydırılır (istekler arasında).
 """
 
@@ -18,14 +18,15 @@ from __future__ import annotations
 
 import time
 
-import ai_pro_aparati as ap
 import pytest
-from dongu_tek_tur import bir_tur_kos
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     gercek = time.monotonic

@@ -15,14 +15,10 @@ Gerçek ağırlıklı (`golden.eser`: yoksa ATLA, `PEMF_GOLDEN_REQUIRED=1`'de D�
 
 from __future__ import annotations
 
-import base64
-from pathlib import Path
-
-import capraz
 import pytest
 
-KAHIN = Path(__file__).resolve().parent / "kahin" / "hoca_cv_2026_10"
-FANTOM = KAHIN / "fantom" / "WhatsApp Image 2026-10-02 at 19.40.11.jpeg"
+from pemf_testkit.ortak.ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3 import FANTOM, KAHIN, _b64, gomulu, servis
+
 PLAKA = KAHIN / "petri" / "WhatsApp Image 2026-10-02 at 19.40.15(2).jpeg"
 TEKIL = KAHIN / "petri" / "real_petri.jpg"
 _ESKI_ALANLAR_FANTOM = {"n_tumor", "tumor_regions", "mm_per_px", "method", "success", "error", "healthy_regions"}
@@ -31,51 +27,6 @@ _YENI_ORTAK = {"pemf_valid", "warnings", "coord_frame", "pemf_source", "pemf_kap
 _PETRI_EYLEM = (
     "PEMF değerleri geçersiz: plakanın kabindeki konumu bilinmiyor — kabine ArUco koyun ya da konumu ayarlayın."
 )
-
-
-def _b64(yol: Path) -> str:
-    return base64.b64encode(yol.read_bytes()).decode()
-
-
-@pytest.fixture(scope="module")
-def onbellek():
-    """Router'ın KENDİ yükleyicileriyle (v3 / v2) gerçek önbellek — gömülü uç ve servis aynı nesneleri kullanır."""
-    from golden.eser import atla, eser_var_mi
-
-    # Y369: EM doz modelleri silindi — fantom klasik CV (ağırlıksız), petri yalnız YOLO ister.
-    yollar = ("ai_hub/inference_petri_dish/yolo11m-seg.onnx",)
-    if not eser_var_mi(*yollar):
-        atla(f"fantom / petri ağırlıkları ürün çözücüsünde yok {list(yollar)}")
-    capraz.paket_yoksa_atla("ultralytics")
-    import servers.ai_router as air
-
-    return {"em_fantom_cv": air._yukle_em_fantom_cv(), "em_petri_cv": air._yukle_em_petri_cv()}
-
-
-@pytest.fixture()
-def gomulu(onbellek, monkeypatch):
-    import servers.ai_router as air
-    import servers.api_server as api
-    from fastapi.testclient import TestClient
-
-    monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    monkeypatch.setattr(air, "_get_or_load_model", lambda ad, y: onbellek[ad])
-    api.app.dependency_overrides[air.require_research] = lambda: None
-    try:
-        yield TestClient(api.app)
-    finally:
-        api.app.dependency_overrides.pop(air.require_research, None)
-
-
-@pytest.fixture()
-def servis(onbellek, monkeypatch):
-    from fastapi.testclient import TestClient
-
-    from ai_service import app as svc
-
-    harita = {"em_fantom": onbellek["em_fantom_cv"], "em_petri": onbellek["em_petri_cv"]}
-    monkeypatch.setattr(svc.predictors, "get", lambda ad: harita[ad])
-    return TestClient(svc.app)
 
 
 def test_KRITIK_fantom_ESKI_alanlar_KORUNUR_YENI_alanlar_EKLENIR(gomulu):
@@ -178,8 +129,9 @@ def test_KRITIK_HE_preparati_petri_ve_fantom_uclarinda_SONUC_URETMEZ(gomulu):
     """Dürüstlük + bağımlılık kilidi: STAINED bu uçlara açıldığı için H&E'yi modalite DEĞİL ikinci katman tutar —
     petri plaka makulliği (422 `not_a_petri_plate`) ve fantom v3 tümör kümesi (`tumor_cluster_not_found`, sonuç yok).
     Bu katmanlardan biri sökülürse EXPECTED['em_petri'/'em_fantom']'dan STAINED geri çıkarılmalı."""
-    import capraz
     from utils import image_domain as dom
+
+    from pemf_testkit import capraz
 
     assert dom.STAINED in dom.EXPECTED["em_petri"] and dom.STAINED in dom.EXPECTED["em_fantom"]
     assert dom.EXPECTED["histopath"] == {dom.STAINED}, "patoloji ucunun kabul kümesi değişmemeli"

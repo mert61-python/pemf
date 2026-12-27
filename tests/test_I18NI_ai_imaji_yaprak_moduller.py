@@ -30,10 +30,11 @@ import pytest  # noqa: E402
 @pytest.mark.parametrize("uc,tablo", [("em_fantom", "PANEL_ADLARI"), ("em_petri", "PETRI_PANEL_ADLARI")])
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_gpu_profili_panel_adlari_istek_dilinde(monkeypatch, uc, tablo, dil):
-    import i18n_yardimci as iy
     from fastapi.testclient import TestClient
     from servers import ai_router, api_server
     from utils import panel_yayin
+
+    from pemf_testkit import i18n_yardimci as iy
 
     async def _sahte_devret(name, label=None, **kw):
         return _gpu_yaniti()

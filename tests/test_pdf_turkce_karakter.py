@@ -29,14 +29,13 @@ BU DOSYA NE ÖLÇER
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _fitz():
@@ -47,7 +46,7 @@ def _fitz():
     try:
         import fitz
     except ImportError:
-        from capraz import ZORUNLU
+        from pemf_testkit.capraz import ZORUNLU
 
         if ZORUNLU:
             pytest.fail("PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 ama PyMuPDF (fitz) yok -> PDF metni olculemedi")

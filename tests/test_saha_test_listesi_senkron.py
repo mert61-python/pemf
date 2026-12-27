@@ -20,14 +20,12 @@ ile üretilir. Bu kapı, üretilenle diskteki HTML'i kıyaslar.
 from __future__ import annotations
 
 import importlib.util
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 BETIK = KOK / "tools" / "dev" / "saha_test_html_uret.py"
 MD = KOK / "docs" / "SAHA-TEST-LISTESI.md"

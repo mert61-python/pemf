@@ -17,7 +17,8 @@ Watchdog tek-tur sürme deseni test_kalan_davranissal.py'den (sleep try-dışın
 import time
 
 import pytest
-from topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
 
 
 # FAZ 4 (2026-09-10): varsayilan indeks 5 (bobin 6) idi; bobin 6 STM'e tasindi ve
@@ -35,7 +36,7 @@ def _tek_tur_watchdog(api, monkeypatch, publish, coil_idx=ESP_BOBIN - 1):
     api._coil_last_telemetry[coil_idx] = time.monotonic() - (api.ESP_STALE_SEC + 10)
 
     # 1-B inceleme (i4/D1.41): tek tur İŞ PARÇACIĞINA YEREL — süreç geneli sleep yaması yok.
-    from dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
     uyku, hatalar = bir_tur_kos(api._esp_telemetry_watchdog)
     assert (uyku, hatalar) == (1, []), f"ESP watchdog turu: uyku={uyku} hata={hatalar}"

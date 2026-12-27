@@ -17,7 +17,11 @@ from __future__ import annotations
 
 import time
 
-from test_KT1_seans_bobin_basina_parametre_TEK_paket_Y395 import _BOBINLER, _govde, ortam  # noqa: F401  aynı düzenek
+from pemf_testkit.ortak.KT1_seans_bobin_basina_parametre_TEK_paket_Y395 import (  # noqa: F401  aynı düzenek
+    _BOBINLER,
+    _govde,
+    ortam,
+)
 
 
 def _acik_kosular(db) -> set:

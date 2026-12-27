@@ -22,7 +22,8 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, STM_BOBIN, esp_yolu_gerekir
+
+from pemf_testkit.topoloji import ESP_BOBIN, STM_BOBIN, esp_yolu_gerekir
 
 DUTY_NACK_1 = "-> STM_NACK: RANGE coil=1 field=duty value_milli=800000 max_milli=500000 kip=bipolar"
 
@@ -169,7 +170,7 @@ def test_selftest_ve_reset_DONANIM_yoksa_503(ortam, monkeypatch, yol):
 def test_reset_STM_sifirlamasi_PATLASA_da_ESP_STOP_yayini_denenir(ortam, monkeypatch):
     """reset_pwm + `stop_all_coils` OSError → yanıt hemen success; arka plan işi STM'i dener, ardından TÜM ESP bobinlerine "stop"
     yayınlar."""
-    from topoloji import TUM_ESP
+    from pemf_testkit.topoloji import TUM_ESP
 
     hc = _Hc(stop_hata=OSError("seri port yok"))
     monkeypatch.setattr(ortam.a.state, "hardware", hc)

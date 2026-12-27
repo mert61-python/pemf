@@ -18,15 +18,11 @@ import re
 from pathlib import Path
 
 import pytest
-from test_OF1f_kart_TUTARLILIK_kapisi_Y322 import (  # noqa: F401 — paket: gerçek yakıcı listesiyle sahte paket dizini
-    _kos,
-    # OFD1 e (istem 82): OF2 depodaki st-flash listesini DOĞRULANDI yaptı (Y347, `c021697e`) → kapı yayın kipinde st-flash'ı pakette
-    # ŞART koşar; bu dosyanın konusu 2.7 uyum taslağı (st-flash değil) → OF1f'nin autouse fikstürü burada da (DOĞRULANMAMIŞ liste kopyası).
-    _stlink_listesi_DOGRULANMAMIS,
-    paket,
-)
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.OF1f_kart_TUTARLILIK_kapisi_Y322 import _kos, _stlink_listesi_DOGRULANMAMIS, paket
+
+KOK = kok()
 TASLAK = KOK / "assets" / "release" / "firmware_uyum_v2.7_taslak.json"
 CANLI = KOK / "assets" / "release" / "firmware_uyum.json"
 PIN = "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/"
@@ -38,7 +34,7 @@ def _oku(p: Path) -> dict:
 
 
 def test_KRITIK_taslak_BICIMI_canliyla_AYNI_kural_YUKSELTILMEDI_surum_KAYNAKLA_esit():
-    from test_firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
+    from pemf_testkit.ortak.firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
 
     t, c = _oku(TASLAK), _oku(CANLI)
     assert set(t) == set(c) and set(t["firmware"]["stm32"]) == set(c["firmware"]["stm32"]), (

@@ -8,19 +8,7 @@ veriyordu. Fiziksel neden kendi metniyle (`kapiEylem`) gider → burada boş. Ko
 import pytest
 from fastapi.testclient import TestClient
 
-
-@pytest.fixture()
-def dil():
-    from utils import ceviri
-
-    jetonlar = []
-
-    def _ayarla(d):
-        jetonlar.append(ceviri.istek_dili_var.set(d))
-
-    yield _ayarla
-    for j in reversed(jetonlar):
-        ceviri.istek_dili_var.reset(j)
+from pemf_testkit.ortak.AP_B6_kapi_uyarisi_NEDEN_ve_EYLEM_soyler import dil
 
 
 def test_KRITIK_izgara_dogrulanamadi_NEDEN_ve_EYLEM_iki_dilde(dil):

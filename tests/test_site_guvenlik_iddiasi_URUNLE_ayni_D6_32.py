@@ -21,14 +21,12 @@
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from tools.i18n import ortak  # noqa: E402
 
@@ -93,8 +91,9 @@ def izole_db(tmp_path, monkeypatch):
 @pytest.fixture
 def hedefsiz_manuel_seans(istemci, izole_db, monkeypatch):
     """GERÇEK HardwareController + kayıtçı kuyrukla hedef / bölge verisi OLMAYAN Manuel seans; (durum kodu, gönderilen paket sayısı)."""
-    from kayitci_donanim import gercek_hc
     from servers import api_server, live_state
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setattr(api_server, "_mqtt_publish", lambda topic, payload: False)
     live_state.stm_komut_kabulu_bildir()

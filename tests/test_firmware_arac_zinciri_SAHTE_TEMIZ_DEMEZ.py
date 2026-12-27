@@ -18,9 +18,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import betik_modulu
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import betik_modulu
+
+KOK = kok()
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 

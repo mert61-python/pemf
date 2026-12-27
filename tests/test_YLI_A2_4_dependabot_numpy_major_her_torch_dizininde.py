@@ -14,14 +14,14 @@ major'da dışlı; Y3 üçlüsü ve PR sınırları YH D6 kapısında kalır.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz, kok
 
 yaml = capraz.paket_yoksa_atla("yaml", sebep="pyyaml yok")
 
-KOK = next(p for p in Path(__file__).resolve().parents if (p / "versions.json").exists())
+KOK = kok()
 GUNCELLEMELER = yaml.safe_load((KOK / ".github" / "dependabot.yml").read_text(encoding="utf-8"))["updates"]
 KOORDINELI = ("numpy", "ultralytics")  # torch 2.1.2 numpy<2 ister; ultralytics major torch / numpy tabanını taşır
 _SATIR = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*==", re.M)

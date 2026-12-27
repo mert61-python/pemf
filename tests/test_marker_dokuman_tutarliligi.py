@@ -20,10 +20,11 @@ dokümanların da değişmesi ZORUNLU olur.
 import pathlib
 import re
 
-import capraz
 import pytest
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+_KOK = kok()
 _AI_HUB = _KOK / "ai_hub"
 
 

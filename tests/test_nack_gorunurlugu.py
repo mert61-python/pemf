@@ -31,13 +31,14 @@ from __future__ import annotations
 
 import json
 import time as _time
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: literal bobin numarasi YASAK
+
+KOK = kok()
 
 
 @pytest.fixture()

@@ -23,14 +23,16 @@ import threading
 import time
 import types
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as _api
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_yayin = _api._mqtt_publish  # ap.kur yamalamadan ÖNCE: P9 kolu GERÇEK tek boğaz noktasını sınar
     ns = ap.kur(monkeypatch, tmp_path)
@@ -430,8 +432,9 @@ class _SahteKamera:
 @pytest.fixture
 def dongu(monkeypatch, tmp_path):
     """NESLI kapısının `dongu` fikstürüyle AYNI kurulum: GERÇEK `_ai_pro_loop`, sahte kamera, GERÇEK HC."""
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     monkeypatch.setattr(ns.air.cv2, "VideoCapture", _SahteKamera)

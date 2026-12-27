@@ -157,7 +157,7 @@ def test_KARSIT_OF1e_yakma_TAMAM_bandi_TEMIZLER(z):
     """Önce yakıcı yok (bant çıkar) → aynı süreçte yakıcı bulunup yakma başarılı → bant kalkar (kod None)."""
     z["fm"].acilis_denetimi(firmware_surum="2.4", stm_bagli=True, uygula=True)
     assert _kg(z)["kod"] == "FW-YAKICI"
-    from stlink_sahte import listeli
+    from pemf_testkit.stlink_sahte import listeli
 
     class _Kaynak:
         n = 0

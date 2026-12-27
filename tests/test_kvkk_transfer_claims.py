@@ -25,41 +25,11 @@ Kilitlenen iddialar:
 
 import ast
 import re
-from pathlib import Path
 
-import capraz
-import pytest
+from pemf_testkit import kok
+from pemf_testkit.ortak.kvkk_transfer_claims import _CIHAZ_KARSILIK, _cihaz_maddesi, _saklama_maddeleri, metin
 
-KOK = Path(__file__).resolve().parents[1]
-LEGAL = KOK / "frontend/web" / "src" / "pages" / "Legal.tsx"
-
-
-def gorunen_legal() -> str:
-    """Legal.tsx'in GÖRÜNEN kaynağı (I18N-P1, 12e): belge metni kataloğa taşındı → kaynak + her <Trans i18nKey> yerine katalog TR değeri.
-    Bu dosyanın fikstürü VE Legal'i metin olarak okuyan başka kapılar (F234) AYNI işlevi kullanır."""
-    kaynak = LEGAL.read_text(encoding="utf-8")
-    import i18n_yardimci as iy
-
-    tr = iy.katalog("site", "tr")
-
-    def yerlestir(m):
-        return (
-            tr[m.group(1)]
-            .replace("<kalin>", "<strong>")
-            .replace("</kalin>", "</strong>")
-            .replace("<kod>", "<code>")
-            .replace("</kod>", "</code>")
-        )
-
-    return re.sub(r'<Trans\s+i18nKey="([^"]+)"[^>]*?/>', yerlestir, kaynak)
-
-
-@pytest.fixture(scope="module")
-def metin():
-    capraz.atla_yoksa(
-        "frontend/web/src/pages/Legal.tsx", izlenen=True
-    )  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
-    return gorunen_legal()
+KOK = kok()
 
 
 # ── metin gerçekten aktarımı anlatıyor mu ───────────────────────────────────
@@ -162,22 +132,6 @@ _PII = KOK / "apps" / "backend" / "database" / "thdb_pii.py"
 _API = KOK / "apps" / "backend" / "servers" / "api_server.py"
 _KVKK = KOK / "apps" / "backend" / "services" / "kvkk_anonimlestirme.py"
 
-#: Gönderilen alan → metinde geçmesi gereken Türkçe karşılık. YENİ alan eklenince buraya VE metne yazılmadan kapı geçmez.
-_CIHAZ_KARSILIK = {
-    "device_id": "cihaz kimliği",
-    "name": "cihaz kimliği ve adı",
-    "tunnel_url": "uzaktan erişim adresi",
-    "local_ip": "yerel IP",
-    "api_port": "port",
-    "pairing_code": "eşleştirme kodu",
-    "last_seen": "son görülme",
-    "app_version": "yazılım sürüm",
-    "launcher_version": "yazılım sürüm",
-    "base_sha": "yazılım sürüm",
-    "at_rest_encrypted": "şifreleme",
-    "secret": "doğrulama anahtarı",
-}
-
 
 def _fonksiyon(agac, ad):
     bulunan = [n for n in ast.walk(agac) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == ad]
@@ -226,13 +180,6 @@ def _gonderilen_cihaz_alanlari() -> set:
     assert surum_acilir, "araç: yükte `**_surum_alanlari()` bulunamadı (kod değişmiş)"
     alanlar |= _surum_anahtarlari(agac)
     return alanlar
-
-
-def _cihaz_maddesi(metin: str) -> str:
-    bolum = metin.split("Yurt Dışına Aktarım", 1)[1].split("<H2>6.", 1)[0]
-    maddeler = [m for m in re.findall(r"<li>(.*?)</li>", bolum, re.S) if "Cihaz kayıt defteri verileri" in m]
-    assert len(maddeler) == 1, "metinde tek bir 'Cihaz kayıt defteri verileri' maddesi olmalı"
-    return re.sub(r"\s+", " ", maddeler[0])
 
 
 def test_KRITIK_gonderilen_HER_cihaz_alani_metinde_KARSILIGINI_bulur(metin):
@@ -293,11 +240,6 @@ def test_KRITIK_A06_anonimlestirme_ONAYLI_anlatilir(metin):
     """D2.54 · A-06: anonimleştirme operatör onayına bağlı — §6 'anonim' maddesi bunu söylemeli. MUTASYON: metinden onay düşer → KIRMIZI."""
     madde = _saklama_maddeleri(metin)["anonim"]
     assert "onay" in madde, f"§6 'anonim' maddesi klinik onayını söylemiyor: {madde!r}"
-
-
-def _saklama_maddeleri(metin: str) -> dict:
-    bolum = metin.split("<H2>6. Saklama Süresi</H2>", 1)[1].split("<H2>7.", 1)[0]
-    return {k: re.sub(r"\s+", " ", v) for k, v in re.findall(r'<li data-saklama="(\w+)">(.*?)</li>', bolum, re.S)}
 
 
 def test_KRITIK_saklama_sureleri_metinde_DEVREDEKI_kod_varsayilanlariyla_AYNI(metin):

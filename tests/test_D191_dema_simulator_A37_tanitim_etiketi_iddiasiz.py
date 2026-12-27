@@ -19,15 +19,14 @@ from __future__ import annotations
 
 import ast
 import os
-import sys
 from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _DEMA = _KOK / "frontend" / "dema-simulator"
-if str(_KOK) not in sys.path:
-    sys.path.insert(0, str(_KOK))
 
 from tools.build.dema_iddia_denetimi import ZORUNLU_ETIKET, denetle  # noqa: E402
 
@@ -52,7 +51,7 @@ def test_KRITIK_simulator_kaynagi_A37_ile_UYUMLU(tmp_path):
     sorunlar = denetle(_kaynak_kopyasi(tmp_path))
     assert sorunlar == [], f"simulator kaynagi A-37 ile celisiyor: {sorunlar}"
     # I18N-P1 (dema-13): etiket kataloğa taşındı → GÖRÜNEN metin = App.tsx + kullandığı anahtarların TR değeri
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     assert ZORUNLU_ETIKET in iy.gorunen_metinler("frontend/dema-simulator/src/App.tsx", yuzey="dema")
 

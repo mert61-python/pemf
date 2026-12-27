@@ -5,7 +5,7 @@
 testlerini AYNI ANDA koşunca (gw0 CPN XAI, gw1 termal / Scratch) `test_xai_hucre_SKOR_hedefli_cam_AI1_X5.py` 41 sn → 971 sn,
 `test_scratch_gercek_model.py` 56 sn → 600 sn zaman sınırı (CY1 Y345-2), `test_ckd_xai_ESZAMANLI…` 32 → 71 sn; asılan iş parçacığının
 tanısı: çalışma kümesi 0,38 GiB'a kırpılmış, özel bellek 9,54 GiB (sayfalama). Aynı turda E2_4_1 olay döngüsünde 1,06 sn duraklama.
-Önlem (testin içeriği / eşiği / süresi AYNI): zamanlayıcı bu dosyaları TEK birim sayar (`tests/xdist_grup.py` `GERCEK_MODEL_DOSYALARI`)
+Önlem (testin içeriği / eşiği / süresi AYNI): zamanlayıcı bu dosyaları TEK birim sayar (`tools/testkit/src/pemf_testkit/xdist_grup.py` `GERCEK_MODEL_DOSYALARI`)
 → ağırlıkları yalnız bir işçi yükler. Düğüm kimliği DEĞİŞMEZ (işaret / `@grup` soneki YOK — OA24 / C2_3_5 kapıları).
 Tamlık: `golden.eser` geçitli (gerçek ağırlık ister) her test dosyası + Scratch gerçek-model dosyası listede olmalı.
 """
@@ -15,9 +15,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import xdist_grup
+from pemf_testkit import kok, xdist_grup
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 _GOLDEN = re.compile(r"golden\.eser|from golden import")
 
 

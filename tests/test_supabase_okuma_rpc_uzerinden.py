@@ -29,7 +29,9 @@ from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 
 # Taranan kaynak agaclari (uretim kodu; testler ve dokumanlar haric).
 # ⚠️ D5.40 (B-3.17): "servers", "services" F4 tasimasindan (09-18) beri depo kokunde YOK ve tarama sessizce `continue`
@@ -56,13 +58,13 @@ _PY_TABLE = re.compile(r"\.table\(\s*[\"']([A-Za-z_]\w*)[\"']\s*\)\s*\.\s*select
 # ⚠️ YORUMLAR SOYULUR — yoksa test KENDI BELGESINI hata sanar. Bu tasinma sirasinda tam olarak
 # oyle oldu: "eskiden /rest/v1/token_balances okunuyordu" diye yazilan ACIKLAMA satirlari sapma
 # olarak raporlandi. Eski yolu yorumda anlatmak dogru ve gereklidir; kapinin gormesi gereken sey
-# CALISAN KODDUR. (17. partide C tarafinda ogrenilen dersin aynisi — bkz. tests/c_soyucu.py.)
+# CALISAN KODDUR. (17. partide C tarafinda ogrenilen dersin aynisi — bkz. tools/testkit/src/pemf_testkit/c_soyucu.py.)
 # Python icin `#` satir yorumu ayrica soyulur; `c_soy` yalnizca // ve /* */ bilir.
 _PY_YORUM = re.compile(r"(?m)^([^#\n\"']*?)#[^\n]*$")
 
 
 def _soy(p: Path, govde: str) -> str:
-    from c_soyucu import c_soy  # TS/TSX: string-bilincli // ve /* */ soyucusu (depo deseni)
+    from pemf_testkit.c_soyucu import c_soy  # TS/TSX: string-bilincli // ve /* */ soyucusu (depo deseni)
 
     if p.suffix == ".py":
         # Docstring'ler de metin tasir; uc-tirnakli bloklari bosalt, sonra # yorumlarini sok.

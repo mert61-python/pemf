@@ -30,7 +30,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 VARLIKLAR = {
     "ai_hub/inference_petri_dish/petri_cv_v2": "cabin_config_v2.yaml",
     "ai_hub/inference_em_fantom/phantom_cv_v3": ("cabin_config_v3.yaml", "phantom_layout_2026-10-02.json"),
@@ -52,7 +54,7 @@ def _beklenen() -> list[tuple[str, str]]:
 
 @pytest.fixture(scope="module")
 def spec_datas(tmp_path_factory) -> list[tuple[str, str]]:
-    from test_her_model_agirligi_bir_PAKETE_duser_D427 import _SURUCU, SPEC
+    from pemf_testkit.ortak.her_model_agirligi_bir_PAKETE_duser_D427 import _SURUCU, SPEC
 
     d = tmp_path_factory.mktemp("spec_ai2c6")
     surucu, cikti = d / "surucu.py", d / "cikti.json"

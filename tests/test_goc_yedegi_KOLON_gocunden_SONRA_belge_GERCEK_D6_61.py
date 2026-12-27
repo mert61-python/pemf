@@ -20,11 +20,12 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SEMA = KOK / "apps" / "backend" / "database" / "thdb_sema.py"
 README = KOK / "apps" / "backend" / "database" / "README.md"
 #: Tur 2 (çürütücü): eski iki kalıp yalnız birebir sözü yakalıyordu ("tum goc adimlari GERI ALINABILIR", "göçler rollback'li"

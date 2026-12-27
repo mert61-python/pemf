@@ -21,10 +21,14 @@ import importlib.util
 from pathlib import Path
 
 import pytest
-from test_firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import ortam  # noqa: F401 — fikstür (backend yakma yolu)
-from test_Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart  # bayt düzeyinde kart öykünmesi
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import (
+    ortam,  # noqa: F401 — fikstür (backend yakma yolu)
+)
+from pemf_testkit.ortak.Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart  # bayt düzeyinde kart öykünmesi
+
+KOK = kok()
 SN1 = "066DFF565251887067064422"  # tezgâh kartının ST-Link'i (`DENETIM/t2/kanit/C1_rst_once.txt`)
 SN2 = "0671FF484851897167154333"
 
@@ -204,7 +208,7 @@ def test_KRITIK_cli_stlink_sn_ARGUMANI_akisa_gider(ortamlar, tmp_path, monkeypat
 
 
 def test_KRITIK_backend_yakmasi_iki_STLINKte_KARTA_DOKUNMAZ(ortam, monkeypatch):
-    import test_firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN as ln
+    from pemf_testkit.ortak import firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN as ln
 
     o = ortam
     asil = o.kart.kos

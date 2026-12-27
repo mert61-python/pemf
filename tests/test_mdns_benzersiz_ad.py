@@ -24,9 +24,10 @@ from __future__ import annotations
 
 import logging
 
-import capraz
 import pytest
 from servers import auto_discovery as ad
+
+from pemf_testkit import capraz
 
 # ── 1) Ad benzersiz ve kararlı ───────────────────────────────────────────────
 

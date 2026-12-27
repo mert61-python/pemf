@@ -10,9 +10,10 @@ uyarısını kaybederse KIRMIZI. Davranış kapısı (yan dosyalar silinmez, ken
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SEMA = KOK / "apps" / "backend" / "database" / "thdb_sema.py"
 THDB = KOK / "apps" / "backend" / "database" / "treatment_history_db.py"
 RUNBOOK = KOK / "docs" / "RUNBOOK.md"

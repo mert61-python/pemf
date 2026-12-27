@@ -18,10 +18,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "release" / "publish_release.ps1"
 NOTLAR = KOK / "docs" / "surum_notlari.json"
 _PWSH = shutil.which("pwsh")

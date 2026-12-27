@@ -26,7 +26,10 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.ortak.tasinmis_dizin_calisan_kodda_YOK import TASINMIS_ASSETS
+
+KOK = kok()
 
 # Taşınmış dizinler: eski ad -> yeni ad. Yeni bir taşıma yapıldığında buraya eklenir.
 TASINMIS = {
@@ -58,13 +61,6 @@ TASINMIS_INFRA = {
     "docker": "infra/docker",
 }
 TASINMIS_INFRA_SAYISI = 3
-# C4 (istem 91 · PLAN-C §a, 2026-12-26): model ağırlıkları, yayın hazırlığı ve görseller → `assets/`. İlk iki ad depoda benzersizdir →
-# her yol biçimi aranır; `pemf_gui/resources` yalnız depo köküne göreli biçimde (`tools/pemf_gui/resources` bir aracın KENDİ hedefidir).
-TASINMIS_ASSETS = {
-    "release_assets": "assets/models (ağırlıklar) · assets/release (APK, kurucu EXE, stlink, stm32prog)",
-    "pemf-app-packages": "assets/release",
-    "pemf_gui/resources": "assets/brand",
-}
 TASINMIS_ASSETS_SAYISI = 3
 # C5 (istem 91 · PLAN-C §a, 2026-12-26): `scripts/` · `build_tools/` · kök `i18n/` → `tools/{build,ci,dev,i18n,release}` (ürün betikleri →
 # `backend/server/scripts`). `build_tools` benzersizdir → her biçimde aranır; `scripts` (package.json, `apps/*/scripts`) ve `i18n`
@@ -114,6 +110,11 @@ MUAF_DOSYALAR = {
 #: Eski adı BİLEREK taşıyan tablo satırları (eski → yeni çeviri / Y3'e kadar kırık bağlantı): dosya → kod satırının TAMAMI. Kullanılmayan
 #: satır da KIRMIZI (tablo kalkınca muafiyet bayatlamasın).
 MUAF_SATIRLAR = {
+    "tools/testkit/src/pemf_testkit/ortak/tasinmis_dizin_calisan_kodda_YOK.py": (  # bu kapının paylaşılan tablosu (C7)
+        '"release_assets": "assets/models (ağırlıklar) · assets/release (APK, kurucu EXE, stlink, stm32prog)",',
+        '"pemf-app-packages": "assets/release",',
+        '"pemf_gui/resources": "assets/brand",',
+    ),
     "tools/i18n/ortak.py": ('("apps/ui/", "frontend/ui/"),', '("apps/web/", "frontend/web/"),'),
     "tools/build/secrets_backup.py": (
         '"apps/ui/android/keystore.properties": "frontend/ui/android/keystore.properties",',
@@ -623,7 +624,7 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     for rel, muaf in MUAF_SATIRLAR.items():
         satirlar = [s.strip() for s in (KOK / rel).read_text(encoding="utf-8").splitlines()]
         assert all(satirlar.count(m) == 1 for m in muaf), f"{rel}: muaf satır artık yok / değişti — muafiyeti sil"
-    assert sum(map(len, MUAF_SATIRLAR.values())) == 5, "satır muafiyeti şişmiş"
+    assert sum(map(len, MUAF_SATIRLAR.values())) == 8, "satır muafiyeti şişmiş"
     assert len(MUAF_DOSYALAR) <= 3, f"muafiyet listesi şişmiş: {MUAF_DOSYALAR}"
     assert CALISAN_UZANTILAR >= {".sh", ".ps1", ".py", ".yml"}, "uzantı kapsamı daraltılmış"
 

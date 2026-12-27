@@ -5,7 +5,7 @@ Mutasyon testinin bulduğu açık: bekçinin "en az bir bobin etkin mi" döngüs
 yeşildi — mevcut bekçi testleri hep birden çok bobini birlikte sürüyordu (bobin 2-5 etkinliği bobin 1'in atlanmasını örtüyordu).
 Yalnız bobin 1 sürülürken bağlantı koparsa bobin 1500 ms'de durmalı; yoksa backend susunca bobin süresiz açık kalır.
 
-Ölçüm aracı: ana döngü koşum takımı (`tests/firmware_dongu_aparat.py`; GERÇEK main.c + HAL 1.8.5, sanal zaman). Paket elle kurulur
+Ölçüm aracı: ana döngü koşum takımı (`tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py`; GERÇEK main.c + HAL 1.8.5, sanal zaman). Paket elle kurulur
 (yerleşim + CRC32 = main.c). Senaryo: yalnız bobin 1 başlatılır → sessizlik → bekçi; sonra yalnız bobin 7 → sessizlik → bekçi;
 bobin yokken sessizlik → bekçi TETİKLENMEZ. ⚠️ Yalnız Windows (VEH): başka platformda gerekçeli SKIP.
 """
@@ -15,7 +15,8 @@ from __future__ import annotations
 import sys
 
 import pytest
-from test_MT2_firmware_SURE_dolunca_DURDURUR import _bit, _paket
+
+from pemf_testkit.ortak.MT2_firmware_SURE_dolunca_DURDURUR import _bit, _paket
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32",
@@ -30,7 +31,7 @@ BEKCI_MS = 1500
 
 @pytest.fixture(scope="module")
 def kosu(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("mt2_olu_adam")
     exe = da.derle(dizin)

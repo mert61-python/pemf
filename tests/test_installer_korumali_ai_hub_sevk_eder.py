@@ -34,10 +34,11 @@ import os
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "build" / "build_installer.ps1"
 
 _PWSH = None

@@ -21,12 +21,12 @@ import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 def _powershell():

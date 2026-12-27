@@ -17,8 +17,9 @@ import types
 from datetime import datetime, timedelta
 
 import pytest
-import test_kvkk_transfer_claims as kt
-from test_bakim_TEK_silici_sensor_sozlesmesi_D244 import _ENV, _gunluk_bakim_tek_tur, _headless_tur
+
+from pemf_testkit.ortak import kvkk_transfer_claims as kt
+from pemf_testkit.ortak.bakim_TEK_silici_sensor_sozlesmesi_D244 import _ENV, _gunluk_bakim_tek_tur, _headless_tur
 
 GUN = 86400.0
 

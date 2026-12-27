@@ -13,15 +13,12 @@ değeri değişirse / çağrı ham metne dönerse / durum önbelleği çevirisi 
 from __future__ import annotations
 
 import contextlib
-import sys
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-for p in (KOK, KOK / "apps" / "backend"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils import ceviri  # noqa: E402
 

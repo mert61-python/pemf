@@ -16,7 +16,7 @@ D1.28 · B-10.159 klemp üst sınırında A ve B darbeleri SİMETRİK ve tavana 
 G-5.1 / G-5.2 (1-G inceleme) uç frekansta (tpp < 6) periyot ortası değişim ve ÇALIŞIRKEN KİP DEĞİŞİMİ (bipolar ↔
                 unipolar) de kılıftan geçer — iki kol da 2000 rastgele deneme (DUZELTME-D1G-INCELEME §7).
 
-Aparat: `tests/firmware_host_aparat.py` + `tests/firmware_host/` (BSRR yazım sırası ve NOP sayısı kaydedilir;
+Aparat: `tools/testkit/src/pemf_testkit/firmware_host_aparat.py` + `tests/firmware_host/` (BSRR yazım sırası ve NOP sayısı kaydedilir;
 pin haritası main.c'nin kendi `coil_gpio` tablosundan). ⚠️ Derleyici yoksa FAIL (SKIP değil).
 
 ⚠️ AÇIK (uydurma ölçüm YOK): gerçek bacak aralığı ve NOP SÜRESİ (ns) yalnız tezgâhta osiloskopla ölçülür
@@ -27,8 +27,9 @@ from __future__ import annotations
 
 import struct
 
-import firmware_host_aparat as fw
 import pytest
+
+from pemf_testkit import firmware_host_aparat as fw
 
 _GENIS = 0x7F  # 7 bobinin hepsi (bobin 6-7 donanımca tek-bacak)
 
@@ -98,7 +99,7 @@ def test_KRITIK_D121_UART_tamponu_DERLEME_ZAMANINDA_kilitli():
     """Bugünkü değer yetiyor; ama yalnız bu teste değil derleyiciye bağlı olmalı (CubeIDE de kırmızı olsun)."""
     import re
 
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     soy = c_soy(fw.MAIN_C.read_text(encoding="utf-8"))
     assert re.search(r"_Static_assert\s*\(\s*UART_RX_BUF_SZ\s*>=\s*BINARY_PKT_SIZE\s*,", soy), (

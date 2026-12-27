@@ -10,7 +10,8 @@ import logging
 from types import SimpleNamespace
 
 import pytest
-from test_KP_api_server_ai_seans_kalanlar import _ai_baslat, _Db, ortam  # noqa: F401  aynı düzenek
+
+from pemf_testkit.ortak.KP_api_server_ai_seans_kalanlar import _ai_baslat, _Db, ortam  # noqa: F401  aynı düzenek
 
 
 def _donanim(maske):

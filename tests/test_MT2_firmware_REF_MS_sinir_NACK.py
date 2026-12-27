@@ -6,7 +6,7 @@ sınır dışı paket NACK'lenir ve PWM durumuna DOKUNMAZ. Mutasyon koşusunda b
 dışı `ref_ms` göndermiyordu): denetim silinince (`if (0)`) sınır dışı paket uygulanıyor; `>` → `>=` olunca sınıra EŞİT (999)
 geçerli paket reddediliyor; NACK'ten sonra `return 1U` olunca paket hem NACK'leniyor hem SÜRÜLÜYOR.
 
-Ölçüm aracı: ana döngü koşum takımı (`tests/firmware_dongu_aparat.py`; GERÇEK main.c + HAL 1.8.5, sanal zaman) — paket backend'in
+Ölçüm aracı: ana döngü koşum takımı (`tools/testkit/src/pemf_testkit/firmware_dongu_aparat.py`; GERÇEK main.c + HAL 1.8.5, sanal zaman) — paket backend'in
 GERÇEK kurucusundan (`HardwareController`), yalnız `ref_ms` alanı değiştirilip CRC32 yeniden hesaplanır (zlib = main.c
 `calculate_crc32`). Beklenen NACK metni BURADA yazılı (kaynaktan okunmaz). Simülatör aynı paketi reddeder / kabul eder.
 ⚠️ Yalnız Windows (VEH): başka platformda gerekçeli SKIP (ana döngü koşum takımının Linux portu YOK).
@@ -19,7 +19,14 @@ import sys
 import zlib
 
 import pytest
-from test_firmware_DUTY_TAVANI_NACK_D1101 import _ack_yuzdeleri, _durdurma_paketi, _hc_paketi, _maske_araligi, _yanit
+
+from pemf_testkit.ortak.firmware_DUTY_TAVANI_NACK_D1101 import (
+    _ack_yuzdeleri,
+    _durdurma_paketi,
+    _hc_paketi,
+    _maske_araligi,
+    _yanit,
+)
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32",
@@ -49,7 +56,7 @@ def _ref_ms_ile(paket: bytes, ref_ms: int) -> bytes:
 
 @pytest.fixture(scope="module")
 def kosu(tmp_path_factory):
-    import firmware_dongu_aparat as da
+    from pemf_testkit import firmware_dongu_aparat as da
 
     dizin = tmp_path_factory.mktemp("mt2_ref_ms")
     exe = da.derle(dizin)

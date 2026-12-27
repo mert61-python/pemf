@@ -13,11 +13,12 @@ Donanımsız, saf metin/aritmetik testler — firmware kaynağı `#define`'larda
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 from utils import stm32_protocol_limits as lim
 
-_FW = Path(__file__).resolve().parent.parent / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
+from pemf_testkit import capraz, kok
+
+_FW = kok() / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +72,7 @@ def test_duration_max_firmware_ile_backend_ayni(fw_src):
 def sim():
     import importlib.util
 
-    p = Path(__file__).resolve().parent.parent / "tools" / "dev" / "stm32_simulator.py"
+    p = kok() / "tools" / "dev" / "stm32_simulator.py"
     capraz.atla_yoksa("tools/dev/stm32_simulator.py", izlenen=True)  # D5-F: eski düz pytest.skip
     spec = importlib.util.spec_from_file_location("_stm32_sim", p)
     mod = importlib.util.module_from_spec(spec)
@@ -250,7 +251,7 @@ def test_keep_alive_deadman_esiginden_yeterince_hizli():
 # klinik bir cihazda kötü bir başarısızlık biçimi. Karar sahibe bırakıldı.
 # ─────────────────────────────────────────────────────────────────────────────
 
-_HWC = Path(__file__).resolve().parent.parent / "apps" / "backend" / "controllers" / "hardware_controller.py"
+_HWC = kok() / "apps" / "backend" / "controllers" / "hardware_controller.py"
 
 
 def test_host_tarafi_sure_deadlineI_hala_uygulaniyor():

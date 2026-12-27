@@ -19,7 +19,14 @@ import hashlib
 import logging
 
 import pytest
-from test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329 import KOD, LAN, LAN2, YEREL, o  # noqa: F401  LE1 düzeneği
+
+from pemf_testkit.ortak.LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329 import (  # noqa: F401  LE1 düzeneği
+    KOD,
+    LAN,
+    LAN2,
+    YEREL,
+    o,
+)
 
 
 def _takas(o, ad=None, adres=LAN, ua="okhttp/4.12.0"):  # noqa: F811

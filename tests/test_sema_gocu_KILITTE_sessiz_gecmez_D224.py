@@ -24,12 +24,9 @@ from __future__ import annotations
 import contextlib
 import logging
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 @contextlib.contextmanager

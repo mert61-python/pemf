@@ -23,16 +23,18 @@ import zipfile
 from pathlib import Path
 
 import cv2
-import i18n_yardimci as iy
 import numpy as np
 import pytest
-import sabit_duzlem_sahne as sh
 from fastapi.testclient import TestClient
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import kok
+from pemf_testkit import sabit_duzlem_sahne as sh
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     odak_tahminci,  # noqa: F401  ODAK sahtesi (öneri yolu)
 )
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 ORNEK_ALAN = KOK / "tests" / "veri" / "odak_kalibrasyon_ornek.json"
 
 

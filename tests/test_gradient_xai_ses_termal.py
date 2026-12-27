@@ -16,13 +16,14 @@ reason'lı skipif (CKD deseni); endpoint KABLOLAMA testleri mock'la her ortamda 
 from __future__ import annotations
 
 import base64
-from pathlib import Path
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 def _torch_var() -> bool:

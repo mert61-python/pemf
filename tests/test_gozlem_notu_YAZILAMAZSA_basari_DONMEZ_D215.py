@@ -16,12 +16,13 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 _FIKSTUR = (
     _KOK
     / "frontend"

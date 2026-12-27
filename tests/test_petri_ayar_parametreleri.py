@@ -27,8 +27,9 @@ from fastapi.testclient import TestClient
 
 from ai_hub.inference_petri_dish import petri_ayar as pa
 from ai_hub.inference_petri_dish import plausibility as plaus
+from pemf_testkit import kok
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 PETRI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri" / "06_PetriKuyu.jpg"
 
 # ⚠️ D5.48 (B-10.85): burada modül düzeyi `pytestmark = skipif(not PETRI.exists())` vardı — görsel İZLENMEZ (kardeş kaynak), yani
@@ -182,7 +183,7 @@ def yakala(monkeypatch):
 
 
 def _gonder(client, **form):
-    import capraz
+    from pemf_testkit import capraz
 
     capraz.atla_yoksa(_PETRI_GORECE)  # D5.48: yalnız görsele muhtaç testler atlar (zorunlu kipte düşer)
     with open(PETRI, "rb") as f:
@@ -378,7 +379,7 @@ _TSX_ALAN = re.compile(
 def _tsx_kaynagi():
     """D5-F (K5-F P1): `AiHubScreen.tsx` İZLENEN ağaçtadır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ (eskiden düz
     `skipif(not _TSX.exists())`: zorunlu kipte de sessizce atlıyordu)."""
-    import capraz
+    from pemf_testkit import capraz
 
     capraz.atla_yoksa("frontend/ui/src/screens/AiHubScreen.tsx", izlenen=True)
 

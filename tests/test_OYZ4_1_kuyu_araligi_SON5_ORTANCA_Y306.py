@@ -15,8 +15,13 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-import sabit_duzlem_sahne as sh
-from test_KD_sabit_duzlem_kalibrasyonu import _petri, _sentetik_kayit, sentetik  # noqa: F401  sentetik kabin
+
+from pemf_testkit import sabit_duzlem_sahne as sh
+from pemf_testkit.ortak.KD_sabit_duzlem_kalibrasyonu import (  # noqa: F401  sentetik kabin
+    _petri,
+    _sentetik_kayit,
+    sentetik,
+)
 
 KARE = np.zeros((8, 8, 3), dtype=np.uint8)
 
@@ -140,9 +145,10 @@ def test_KRITIK_saglayici_penceresi_HATTA_verilir_ve_AYNI_liste():
 
 
 def test_KRITIK_pencere_SEANS_basinda_durdurmada_ve_REFERANS_kurulurken_BOSALIR():
-    from petri_plaka_aparati import plaka_adaylari
     from servers import ai_pro_hedef as hedef
-    from test_OTB_T8_SABIT_NUMUNE_izgara_referansi import _saglayici
+
+    from pemf_testkit.ortak.OTB_T8_SABIT_NUMUNE_izgara_referansi import _saglayici
+    from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
     ref = plaka_adaylari()
     s = _saglayici([ref])
@@ -160,9 +166,10 @@ def test_KRITIK_pencere_SEANS_basinda_durdurmada_ve_REFERANS_kurulurken_BOSALIR(
 @pytest.mark.parametrize("dx", [19.3, 12.0])
 def test_KRITIK_T8_kayma_REDDI_penceredeki_olcumlerden_BAGIMSIZ(dx):
     """Pencere "her şey yolunda" ölçümleriyle doluyken plaka kayarsa kare yine `plakaKaydi` ile reddedilir (Y300 30 sn + STOP AYNEN)."""
-    from petri_plaka_aparati import plaka_adaylari
     from servers import ai_pro_hedef as hedef
-    from test_OTB_T8_SABIT_NUMUNE_izgara_referansi import _kayik, _saglayici
+
+    from pemf_testkit.ortak.OTB_T8_SABIT_NUMUNE_izgara_referansi import _kayik, _saglayici
+    from pemf_testkit.petri_plaka_aparati import plaka_adaylari
 
     ref = plaka_adaylari()
     s = _saglayici([ref, _kayik(ref, dx=dx)])

@@ -53,9 +53,6 @@ import time
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from database import sqlcipher_util as su  # noqa: E402
 
 # ⚠️ D2.07 (B-3.47 · A-46, 2026-10-06): burada modül düzeyinde

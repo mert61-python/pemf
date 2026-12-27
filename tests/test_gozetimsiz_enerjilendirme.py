@@ -18,13 +18,7 @@ sınır SÜREdir ve emsali vardır: `ai_router._AI_PRO_MAX_DURATION_MIN = 120` (
 {duration_minutes: 999999} ile günlerce/gözetimsiz PEMF sürüşünü engeller").
 """
 
-import sys
-from pathlib import Path
-
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from utils import stm32_protocol_limits as lim  # noqa: E402
 
 

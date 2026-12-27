@@ -22,20 +22,17 @@ from __future__ import annotations
 
 import copy
 import logging
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
 
-from kayitci_donanim import gercek_hc  # noqa: E402
+KOK = kok()
 
 import tools.dev.stm32_simulator as sim  # noqa: E402
+from pemf_testkit.kayitci_donanim import gercek_hc  # noqa: E402
 
 _YANLIS_EYLEM = ("firmware sürümü", "yeniden programlayın", "firmware/protokol")
 _SIFIRLA = "sonra 'Kilidi aç'a basın"  # UX-011 TR DEĞİŞTİ (düğme adı "Sıfırla" → "Kilidi aç")
@@ -214,8 +211,9 @@ def test_KRITIK_ret_penceresinde_baslatma_engeli_ve_409_DUTY_eylemini_soyler(ort
 
 def test_KRITIK_ret_penceresinde_AI_Pro_409_DUTY_eylemini_soyler(monkeypatch, tmp_path):
     """AI Pro başlatma (GERÇEK onay akışı) kart sistematik reddederken 409 — metin duty eylemi, firmware DEĞİL."""
-    import ai_pro_aparati as ap
     from servers import live_state as ls
+
+    from pemf_testkit import ai_pro_aparati as ap
 
     nack = _nack_satiri(bobin=1, duty=80.0)
     o = ap.kur(monkeypatch, tmp_path)

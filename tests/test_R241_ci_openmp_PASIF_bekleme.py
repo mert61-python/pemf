@@ -15,12 +15,13 @@ Kapı: backend parça işinin ortamında ikisi var · ürün / derleme kodu bu d
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 TESTS_YML = KOK / ".github" / "workflows" / "tests.yml"
 BEKLENEN = {"OMP_WAIT_POLICY": "PASSIVE", "KMP_BLOCKTIME": "0"}
 

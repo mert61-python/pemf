@@ -15,11 +15,12 @@ import base64
 import types
 
 import cv2
-import ka_fikstur_yardimci as fy
 import numpy as np
 import pytest
 from servers import ai_router as air
-from test_KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur, _sahte_zaman
+
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.KP_ai_router_ai_pro_donguleri import _Kamera, _kamera_kur, _sahte_zaman
 
 
 def _kk():

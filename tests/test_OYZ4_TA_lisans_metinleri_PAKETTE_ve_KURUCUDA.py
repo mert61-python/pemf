@@ -21,7 +21,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 TAURI_CONF = KOK / "launcher" / "app" / "tauri.conf.json"
 LISANSLAR = ("THIRD_PARTY_LICENSES.md", "licenses/GPL-3.0.txt", "licenses/LGPL-2.1.txt", "licenses/LGPL-3.0.txt")

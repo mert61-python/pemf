@@ -17,15 +17,13 @@ gürültüyü ayıklayıp ayıklamadığını gizlerdi — CSV o satırlarla dol
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 INO = KOK / "firmware" / "esps3_pemf_coil" / "esps3_pemf_coil.ino"
-sys.path.insert(0, str(KOK / "tools" / "dev"))
 
 from b_kaydi_topla import Toplayici, dosya_adi, saat_metni, satiri_coz  # noqa: E402
 

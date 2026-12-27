@@ -18,9 +18,10 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
 KATALOG = KOK / "frontend" / "ui" / "src" / "i18n"
 DIL_TS = KATALOG / "dil.ts"

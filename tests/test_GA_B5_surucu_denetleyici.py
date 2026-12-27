@@ -8,11 +8,12 @@ yok · modül klasörü dışına yazma yok · dinamik kod yok · MQTT yalnız `
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BAS = "from servers.modul_surucu import BobinSurucusu\n"
 SON = "\nclass Surucu(BobinSurucusu):\n    pass\n"
 

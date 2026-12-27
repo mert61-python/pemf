@@ -12,7 +12,7 @@ tek başına kayıtlı ölçüyü KORUR (2.4.2 istemcisi — `test_INCB3_…`).
 
 from __future__ import annotations
 
-from test_KD_kalibrasyon_uclari_ve_surus_kapisi import _kalibre, env  # noqa: F401
+from pemf_testkit.ortak.KD_kalibrasyon_uclari_ve_surus_kapisi import _kalibre, env  # noqa: F401
 
 
 def _fantom_dosyada(env):

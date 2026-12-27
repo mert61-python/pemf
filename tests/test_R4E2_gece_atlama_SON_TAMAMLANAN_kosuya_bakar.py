@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _spec = importlib.util.spec_from_file_location("ci_gece_atla_r4e2", KOK / "tools" / "ci" / "ci_gece_atla.py")
 ga = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ga)

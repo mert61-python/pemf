@@ -30,14 +30,13 @@ YAPISAL kapı denetler (aşağıda). **Hiçbiri tezgâh doğrulaması değildir*
 """
 
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pemf_testkit import kok
 
-FW = Path(__file__).resolve().parent.parent / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
+FW = kok() / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 
 @pytest.fixture(scope="module")
@@ -244,7 +243,7 @@ _OLCEKLEME = re.compile(
 
 def olcekleme_kodu_var(fw_metni: str) -> bool:
     """[FIX-1c] ölçekleme KODU (yorum etiketi değil) `pending` bloğunda var mı — YORUMU SOYULMUŞ metinde (D1.24/D1.27)."""
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     soy = c_soy(fw_metni)
     try:
@@ -282,7 +281,7 @@ def test_TEZGAH_DOGRULAMASI_UYARISI_sessizce_KAYBOLAMAZ():
     if not olcekleme_kodu_var(fw):
         pytest.skip("firmware duzeltmesi (olcekleme KODU) kaldirilmis → tezgah uyarisinin konusu kalmadi")
 
-    belge = Path(__file__).resolve().parent.parent / "docs" / "VERIFICATION.md"
+    belge = kok() / "docs" / "VERIFICATION.md"
     assert belge.exists(), "docs/VERIFICATION.md YOK"
     metin = belge.read_text(encoding="utf-8", errors="replace")
 

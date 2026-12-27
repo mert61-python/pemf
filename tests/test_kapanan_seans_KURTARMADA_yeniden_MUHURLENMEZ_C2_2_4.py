@@ -14,13 +14,12 @@ from __future__ import annotations
 
 import ast
 import time
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
-if not (_KOK / "apps").is_dir():  # _inceleme/C2-2.x altında koşulursa
-    _KOK = Path(__file__).resolve().parents[2]
+from pemf_testkit import kok
+
+_KOK = kok()
 
 # sebep (çağrı yerindeki biçim) → beklenen kalıcı durum
 BEKLENEN = {

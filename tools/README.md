@@ -10,6 +10,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `dev/` | geliştirici / tezgâh araçları, simülatör, e2e |
 | [`i18n/`](i18n/KURALLAR.md) | çok dillilik kayıtları ve üreticileri |
 | [`python/`](../BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `kur.ps1`) |
+| [`testkit/`](testkit/README.md) | testlerin ortak aygıtı `pemf_testkit` — pytest eklentisi (yalıtım), aparatlar, paylaşılan parçalar; ürüne girmez |
 
 ## Ürüne giren iki araç
 | Dosya | Görev |

@@ -19,11 +19,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 def _ps1(goreli: str) -> str:
@@ -89,14 +90,41 @@ def _kanca() -> str:
     return m.group(1)
 
 
-def _gercek_python_kopyasi(hedef: Path) -> Path:
-    kaynak = Path(sys.executable).parent
+def _gercek_python_kopyasi(hedef: Path, kaynak: Path | None = None) -> dict[str, str]:
+    """Koşan yorumlayıcının kopyası `hedef/python.exe`; dönen değer kopyanın koşması için gereken ORTAM. Gömülü Python'da (`._pth` var)
+    kitaplık zip'i kopyalanır, ortam boş. Kurulu Python'da (CI koşucusu) `Lib` kopyalanmaz → `PYTHONHOME` asıl kuruluma bakar."""
+    kaynak = kaynak or Path(sys.base_prefix)
+    pth = sorted(kaynak.glob("python3*._pth"))
     hedef.mkdir(parents=True, exist_ok=True)
-    for ad in ("python.exe", "python310.dll", "python3.dll", "python310.zip", "vcruntime140.dll", "vcruntime140_1.dll"):
-        if (kaynak / ad).exists():
-            shutil.copyfile(kaynak / ad, hedef / ad)
-    (hedef / "python310._pth").write_text("python310.zip\n.\n", encoding="ascii")
-    return hedef / "python.exe"
+    for p in [kaynak / "python.exe", *kaynak.glob("python3*.dll"), *kaynak.glob("vcruntime140*.dll")]:
+        shutil.copyfile(p, hedef / p.name)
+    for p in pth:
+        shutil.copyfile(p.with_suffix(".zip"), hedef / f"{p.stem}.zip")
+        (hedef / p.name).write_text(f"{p.stem}.zip\n.\n", encoding="ascii")
+    return {} if pth else {"PYTHONHOME": str(kaynak)}
+
+
+def test_5_python_kopyasi_GOMULU_ve_KURULU_duzende_kosacak_ortami_verir(tmp_path):
+    """CI koşucusunun Python'u gömülü değil (`._pth` yok, `Lib` yanında): ortam verilmezse kopya "Python path configuration" ile ölür."""
+    for ad, dosyalar in {
+        "gomulu": ("python.exe", "python310.dll", "python3.dll", "python310.zip", "python310._pth"),
+        "kurulu": ("python.exe", "python311.dll", "python3.dll", "vcruntime140.dll", "Lib/os.py"),
+    }.items():
+        for d in dosyalar:
+            (tmp_path / ad / d).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / ad / d).write_text(d, encoding="ascii")
+    g, k = tmp_path / "g", tmp_path / "k"
+    assert _gercek_python_kopyasi(g, tmp_path / "gomulu") == {}
+    assert (g / "python310._pth").read_text(encoding="ascii") == "python310.zip\n.\n"
+    assert {p.name for p in g.iterdir()} == {
+        "python.exe",
+        "python310.dll",
+        "python3.dll",
+        "python310.zip",
+        "python310._pth",
+    }
+    assert _gercek_python_kopyasi(k, tmp_path / "kurulu") == {"PYTHONHOME": str(tmp_path / "kurulu")}
+    assert {p.name for p in k.iterdir()} == {"python.exe", "python311.dll", "python3.dll", "vcruntime140.dll"}
 
 
 BASH = shutil.which("bash")
@@ -129,12 +157,18 @@ def test_5_kanca_tek_cozucu_sessiz_dusus_yok(tmp_path):
     assert r.returncode == 0 and "CI-PYTHON" in r.stdout
     r = kos(PEMF_PYTHON=sys.executable)
     assert r.returncode == 0 and "KANCA" in r.stdout
-    buyuk = _gercek_python_kopyasi(tmp_path / "is")  # worktree: ../../python.exe
-    r = kos()
-    assert r.returncode == 0 and "KANCA" in r.stdout and str(buyuk.parent).lower() in r.stdout.lower()
-    yakin = _gercek_python_kopyasi(tmp_path / "is" / "x")  # ../python.exe ÖNCE
-    r = kos()
-    assert r.returncode == 0 and str(yakin.parent).lower() + "\\python.exe" in r.stdout.lower()
+    ortam = _gercek_python_kopyasi(tmp_path / "is")  # worktree: ../../python.exe
+    r = kos(**ortam)
+    assert r.returncode == 0 and f"kanca {tmp_path / 'is' / 'python.exe'}".lower() in r.stdout.lower(), (
+        r.stdout,
+        r.stderr,
+    )
+    ortam = _gercek_python_kopyasi(tmp_path / "is" / "x")  # ../python.exe ÖNCE
+    r = kos(**ortam)
+    assert r.returncode == 0 and f"kanca {tmp_path / 'is' / 'x' / 'python.exe'}".lower() in r.stdout.lower(), (
+        r.stdout,
+        r.stderr,
+    )
 
 
 # ---------------------------------------------------------------- #7–9 · #11 · #13 · #12 (statik; mutant = eski satır geri gelir)

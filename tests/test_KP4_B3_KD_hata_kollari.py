@@ -17,11 +17,12 @@ import logging
 import sys
 import time
 
-import i18n_yardimci as iy
 import numpy as np
 import pytest
 from fastapi import HTTPException
-from test_KD_kalibrasyon_uclari_ve_surus_kapisi import (  # noqa: F401
+
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit.ortak.KD_kalibrasyon_uclari_ve_surus_kapisi import (
     BASKA,
     SAG,
     SOL,

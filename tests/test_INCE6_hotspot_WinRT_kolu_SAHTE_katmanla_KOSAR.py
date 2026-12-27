@@ -3,7 +3,7 @@
 
 Eski tam betik testlerinde sahte `Add-Type` ilk satırda düştüğü için WinRT kolu HİÇ koşmuyordu (yalnız netsh yedeği): açık hotspot kolunda
 yönetici yalnız OKUR mu, göçen parola AYNI koşuda AP'ye uygulanır mı, AP zaten doğruysa dokunulmaz mı — ölçülmüyordu (ölçüldü: o kollara
-konan 4 mutant eski kapılarda HAYATTA). Sahte katman: `tests/hotspot_winrt_sahte.py` (gerçek WinRT ASLA yüklenmez; sahte kökler).
+konan 4 mutant eski kapılarda HAYATTA). Sahte katman: `tools/testkit/src/pemf_testkit/hotspot_winrt_sahte.py` (gerçek WinRT ASLA yüklenmez; sahte kökler).
 """
 
 from __future__ import annotations
@@ -13,7 +13,8 @@ import os
 import re
 
 import pytest
-from hotspot_winrt_sahte import PS51, SahteMakine
+
+from pemf_testkit.hotspot_winrt_sahte import PS51, SahteMakine
 
 pytestmark = pytest.mark.skipif(
     os.name != "nt", reason="Windows yok"
@@ -82,7 +83,7 @@ def test_KRITIK_INCE6_GUVENLIK_sarmalayici_GERCEK_kokte_betigi_KOSTURMAZ(tmp_pat
 
     import subprocess
 
-    from hotspot_winrt_sahte import SAHTE_CS, SARMAL
+    from pemf_testkit.hotspot_winrt_sahte import SAHTE_CS, SARMAL
 
     isaret = tmp_path / "KOSTU.txt"
     bos = tmp_path / "bos.ps1"

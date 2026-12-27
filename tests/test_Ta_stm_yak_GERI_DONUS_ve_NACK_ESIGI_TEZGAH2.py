@@ -19,21 +19,17 @@ Kart ve yakıcı SAHTE, EN ALT katta: seri port (`serial.Serial`) ve yakıcı CL
 from __future__ import annotations
 
 import importlib.util
-import queue
 from pathlib import Path
 
 import pytest
-from test_firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import ortam  # noqa: F401 — fikstür (backend yakma yolu)
 
-KOK = Path(__file__).resolve().parents[1]
-SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
-YENI_BANNER = "-> STM_READY: DDS v2.5 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
-YENI_KIMLIK = "-> STM_ID: DDS v2.5 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121"
-CRC_NACK = "-> STM_NACK: CRC"
-TELE = "-> STM_TELE: C=1,I= "
-GERCEK_ACK = (
-    "-> STM_OK: D=0,0,0,0,0,0,0 P=0,0,0,0,0,0,0 F=100,100,100,100,100,100,100 T=0,0,0,0,0,0,0 K=96 E=0,0,0,0,0,0,0"
+from pemf_testkit import kok
+from pemf_testkit.ortak.firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import (
+    ortam,  # noqa: F401 — fikstür (backend yakma yolu)
 )
+from pemf_testkit.ortak.Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart
+
+KOK = kok()
 #: Tezgâh çıktısı biçimi (`DENETIM\\t2\\kanit\\C1_rst_once.txt`): yakıcının bağlandığı probun satırı.
 STLINK_LISTESI = (
     "-------- Connected ST-LINK Probes List --------\n\nST-Link Probe 0 :\n   ST-LINK SN  : 066DFF565251887067064422\n"
@@ -45,64 +41,6 @@ YOKLAMA_ASGARI = 3 * RED_ESIGI_ASGARI
 #: Ö.4-Y8: el sıkışma doğrulama penceresi bundan UZUN olamaz (yeniden bağlanmada ACİL DURDUR'un porta ilk yazımı en çok bu kadar gecikir;
 #: TD3 / T2D-1 aparatı `≤ 1,5 sn` varsayar).
 PENCERE_AZAMI_SN = 1.5
-
-
-class _Kart:
-    """Bayt düzeyinde kart öykünmesi (`serial.Serial` yerine). Türler:
-    `eski`   — 120 B saha imajı: kimlik sorgusunu yok sayar, her 121 B pakete CRC NACK — ama TELEMETRİ basarken her 3. NACK'i DÜŞÜRÜR
-               (tezgâh: 3 yoklamaya 2 NACK); `sessiz` — banner basar, paketlere hiç yanıt vermez; `yeni` — STM_ID + STM_OK."""
-
-    def __init__(self, tur: str):
-        from utils.stm32_transport import STM_KIMLIK_SORGUSU, STM_PAKET_BOYU
-
-        self.tur = tur
-        self.is_open = True
-        self._q: queue.Queue = queue.Queue()
-        self._sorgu = STM_KIMLIK_SORGUSU
-        self._boy = STM_PAKET_BOYU
-        self.paket = 0
-        self.yazilan: list[bytes] = []
-        self._koy(YENI_BANNER if tur == "yeni" else SAHA_BANNER)
-        if tur == "eski":
-            self._koy(TELE)
-
-    def _koy(self, satir: str) -> None:
-        self._q.put((satir + "\r\n").encode())
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_a):
-        self.is_open = False
-        return False
-
-    def readline(self):
-        try:
-            return self._q.get(timeout=0.02)
-        except queue.Empty:
-            return b""
-
-    def read(self, _n=1):
-        return self.readline()
-
-    def write(self, b):
-        b = bytes(b)
-        self.yazilan.append(b)
-        if b == self._sorgu:
-            if self.tur == "yeni":
-                self._koy(YENI_KIMLIK)
-        elif len(b) == self._boy and b[:2] == b"\xaa\x55":
-            self.paket += 1
-            if self.tur == "yeni":
-                self._koy(GERCEK_ACK)
-            elif self.tur == "eski":
-                self._koy(TELE)
-                if self.paket % 3:  # her 3. NACK telemetri yüzünden DÜŞER (eski firmware: TX meşgul)
-                    self._koy(CRC_NACK)
-        return len(b)
-
-    def close(self):
-        self.is_open = False
 
 
 @pytest.fixture
@@ -313,7 +251,7 @@ def test_KRITIK_backend_yolu_KANITSIZ_bannerda_GERI_DONER_ve_yarim_kayit_SILINIR
     """Çekirdeğin okuyucusundan gelen banner paket boyunu söylemiyor (`uyum=None`) → önceki firmware'e dönülür (kod 15) ve kart geri
     dönülen firmware'le konuştuğu için "yarım yakma" kaydı silinir (doğrulanmış hâl); Y80: aynı SHA yeniden denenmez (`son_yakma`).
     Fikstür LN L1 kapısınınki (ağ `_pinli_ac`, yakıcı `stm_yakma._kos` sahte FLASH — EN ALT kat)."""
-    import test_firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN as ln
+    from pemf_testkit.ortak import firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN as ln
 
     o = ortam
     beyansiz = "-> STM_READY: DDS v2.4 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."

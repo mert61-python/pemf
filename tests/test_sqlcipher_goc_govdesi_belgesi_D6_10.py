@@ -22,7 +22,9 @@ import ast
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok, suit_dosyasi
+
+KOK = kok()
 DB = KOK / "apps" / "backend" / "database"
 UTIL = DB / "sqlcipher_util.py"
 
@@ -122,7 +124,7 @@ def test_sqlcipher_util_modul_basligi_INLINE_KOPYA_iddiasi_tasimaz_delegasyonu_s
 
 
 def test_karantina_kapisinin_gerekcesi_bakim_dongusunu_KOPYALAYICI_diye_suclamaz():
-    yol = KOK / "tests" / "test_karantina_okuyucu_tuglalastirmaz.py"
+    yol = suit_dosyasi("test_karantina_okuyucu_tuglalastirmaz.py")
     doc = ast.get_docstring(_agac(yol)) or ""
     paragraflar = [p for p in re.split(r"\n\s*\n", doc) if "_daily_maintenance_loop" in p]
     assert paragraflar, "karantina kapısının gerekçesi eski suçluyu artık anmıyor — kapıyı yeniden ölçün"

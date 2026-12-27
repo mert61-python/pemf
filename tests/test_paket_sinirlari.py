@@ -31,6 +31,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import kok
+
 # ⚠️ `tomllib` YALNIZ Python 3.11+. Bu depo 3.10'a KILITLI (CI matrisi de 3.10) — ilk
 # yazimda `import tomllib` kullandim ve test TOPLAMA asamasinda coktu. `tomli` zaten
 # kurulu (pytest onu kullaniyor); 3.11+ makinelerde de calissin diye ikisi de denenir.
@@ -39,7 +41,7 @@ try:  # pragma: no cover - surume bagli dal
 except ModuleNotFoundError:  # pragma: no cover
     import tomli as _toml
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 _PYPROJECT = KOK / "pyproject.toml"
 _VERSION = KOK / "VERSION"
 _SURUMLER = KOK / "versions.json"

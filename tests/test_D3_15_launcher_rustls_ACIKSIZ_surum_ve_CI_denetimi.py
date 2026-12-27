@@ -9,12 +9,12 @@ geçişli rustls-webpki 0.103.16; denetim rc 0; cargo çekirdek 379 / 0, uygulam
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 def _surum(paket: str) -> tuple[int, ...]:

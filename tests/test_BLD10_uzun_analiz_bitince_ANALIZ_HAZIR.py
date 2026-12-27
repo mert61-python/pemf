@@ -11,14 +11,15 @@ from __future__ import annotations
 
 import base64
 import json
-from pathlib import Path
 
 import pytest
 from servers import ai_router as air
-from test_SHP22_BLDK_cihaz_bildirimi_SECILMIS_alt_kume import _cihaz, _zil
-from test_SHP22_BLDK_cihaz_bildirimi_SECILMIS_alt_kume import ortam as ortam22  # noqa: F401 — fikstür
 
-_ARAYUZ = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "i18n"
+from pemf_testkit import kok
+from pemf_testkit.ortak.SHP22_BLDK_cihaz_bildirimi_SECILMIS_alt_kume import _cihaz, _zil
+from pemf_testkit.ortak.SHP22_BLDK_cihaz_bildirimi_SECILMIS_alt_kume import ortam as ortam22  # noqa: F401 — fikstür
+
+_ARAYUZ = kok() / "frontend" / "ui" / "src" / "i18n"
 _VERI = base64.b64encode(b"Pamuk;1;2").decode()
 UCLAR = [
     ("/api/ai/vision/kidney_ct", {"image_base64": _VERI}, "bobrekCt"),

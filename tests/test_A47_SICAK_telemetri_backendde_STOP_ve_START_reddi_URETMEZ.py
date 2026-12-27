@@ -19,18 +19,16 @@ KAPI: GERÇEK satır yolu (`HeadlessCore._handle_stm_line` → yayın → `api._
 
 from __future__ import annotations
 
-import sys
 import time as _gercek_zaman
 import types
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
 
-from dongu_tek_tur import bir_tur_kos  # noqa: E402
+KOK = kok()
+
+from pemf_testkit.dongu_tek_tur import bir_tur_kos  # noqa: E402
 
 
 class _ModulSaati:
@@ -91,14 +89,15 @@ def _temizle(api):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from ai_pro_aparati import istemci
     from database.treatment_history_db import TreatmentHistoryDB
     from headless_core import HeadlessCore
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker as crt
     from servers import live_state
     from utils import estop_mandali
+
+    from pemf_testkit.ai_pro_aparati import istemci
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     kok = tmp_path / "gecmis"
     kok.mkdir()
@@ -171,7 +170,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _paketler(o, once=0) -> list:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     return [[round(float(x), 4) for x in paket_coz(p)[0]] for p in o.hc.core._hw_send_queue.paketler[once:]]
 

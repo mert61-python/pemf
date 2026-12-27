@@ -16,8 +16,9 @@ import re
 import time
 
 import pytest
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
 
 AD = "Şükrü Çağlar Ğİz"
@@ -26,9 +27,10 @@ GEREKCE = "Şükrü Çağlar Ğİz kilosu yüksek tırnakları uzun"
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     operator_tokens.temizle_hepsi()

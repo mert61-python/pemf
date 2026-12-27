@@ -22,18 +22,16 @@ PENCERE: firmware'in `STM_TELE` basma periyodundan TÜRETİLİR (pemf_sensor.c
 from __future__ import annotations
 
 import re
-import sys
 import time as _gercek_zaman
-from pathlib import Path
 
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
-from dongu_tek_tur import bir_tur_kos  # noqa: E402
+KOK = kok()
+
+from pemf_testkit.dongu_tek_tur import bir_tur_kos  # noqa: E402
 
 
 class _ModulSaati:

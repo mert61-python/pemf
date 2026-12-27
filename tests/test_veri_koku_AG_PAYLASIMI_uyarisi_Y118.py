@@ -88,7 +88,7 @@ def test_KARSIT_saglik_ucu_YEREL_diskte_false_TUNELDE_None_Y118(saglik):
 def test_KRITIK_gercek_main_AG_SURUCUSUNDEKI_veri_koku_icin_ACILISTA_uyarir_ACIL_DURDUR_calisir_Y118(tmp_path):
     """GERÇEK `main()` (A14 aparatının alt süreci): açılış günlüğü uyarıyı yazar, sağlık ucu bayrağı verir; açılış DURMAZ,
     ACİL DURDUR / mandal / açılış STOP mutabakatı çalışır (ortak iddialar)."""
-    import test_acilis_DB_acilamasa_ACIL_DURDUR_yasar as a14
+    from pemf_testkit.ortak import acilis_DB_acilamasa_ACIL_DURDUR_yasar as a14
 
     s, _app = a14._kos(tmp_path, "ag_kok")
     a14._ortak_iddialar(s)

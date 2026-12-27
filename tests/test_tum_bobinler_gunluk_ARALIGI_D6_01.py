@@ -31,7 +31,8 @@ def _calisan(hc) -> list[int]:
 @pytest.mark.parametrize("bobin_sayisi", [None, 6])
 def test_start_all_gunlugu_SURULEN_bobin_araligini_yazar(caplog, monkeypatch, bobin_sayisi):
     import controllers.hardware_controller as hcm
-    from kayitci_donanim import gercek_hc
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     with gercek_hc() as hc:
         if bobin_sayisi is not None:
@@ -53,7 +54,8 @@ def test_start_all_gunlugu_SURULEN_bobin_araligini_yazar(caplog, monkeypatch, bo
 @pytest.mark.parametrize("bobin_sayisi", [None, 6])
 def test_stop_all_gunlugu_DURDURULAN_bobin_araligini_yazar_STOP_davranisi_ayni(caplog, monkeypatch, bobin_sayisi):
     import controllers.hardware_controller as hcm
-    from kayitci_donanim import gercek_hc, paket_coz
+
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     with gercek_hc() as hc:
         assert hc.start_all_coils(50.0, 25.0, 0.0, 10) is True
@@ -85,7 +87,7 @@ def test_STOP_portta_DOGRULANAMAZSA_gunluk_durduruldu_DEMEZ_ACIL_der(caplog):
     """Tur 2 kolu (çürütücü — STOP yolu): gönderici ölüyken STOP paketi kuyruğa girer ama porta yazılmaz → `stop_all_coils`
     False döner; günlük "Tüm bobinler (1-N) durduruldu" DEMEZ (ACİL hata satırı yazılır). Aralık metni yalnız başarı dalında
     olmalı — her iki dalda "durduruldu" yazan bir günlük, STOP'un düştüğü durumu sahada başarılı gösterir."""
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     with gercek_hc() as hc:
         assert hc.start_all_coils(50.0, 25.0, 0.0, 10) is True

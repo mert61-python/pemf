@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import logging
 
-import ai_pro_aparati as ap
-from test_ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 import D_PLAN, _baslat_ve_sur, _calistir
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 import D_PLAN, _baslat_ve_sur, _calistir
 
 
 def test_KRITIK_K9_K11_petri_seansi_gunluk_MODELE_gore_canli_durum_ODAK_dozu_ve_bobin_sayisi(

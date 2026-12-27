@@ -64,10 +64,11 @@ class _Port:
 @pytest.fixture
 def kart(monkeypatch, tmp_path):
     """Bağlı kart: GERÇEK çekirdek (satır işleyici + bağlantı durumu) + sahte USB numaralandırması (EN ALT kat)."""
-    import test_KP_headless_core_satir_ve_yasam_dongusu as kp
     from headless_core import SeriBaglantiDurumu
     from serial.tools import list_ports
     from servers import api_server
+
+    from pemf_testkit.ortak import KP_headless_core_satir_ve_yasam_dongusu as kp
 
     pk = _pk()
     c = kp._cekirdek(kp._Veriyolu(), tmp_path / "cekirdek")
@@ -170,7 +171,7 @@ def test_KRITIK_KIMLIK_TABLOSU_kunye_x_SN_x_UID_uctan_uca(kart, kunye, sn, uid, 
     if kimlik is None:
         return
     # paket künyesi aynı kuralla (içe aktarma incelemesi; diske yazmaz)
-    import test_KK1_kabin_kalibrasyon_PAKETI_ve_KIMLIK as kk1
+    from pemf_testkit.ortak import KK1_kabin_kalibrasyon_PAKETI_ve_KIMLIK as kk1
 
     kaynak = kart.kok.parent / "kaynak"
     kk1._tam(kaynak)
@@ -223,7 +224,7 @@ def test_KRITIK_onay_ORTAK_ANAHTARSIZ_eslesmez_engel_SURER(kart):
     ],
 )
 def test_disa_aktarma_kunyesi_dogrulanmis_ayni_kartta_IKI_ANAHTAR(kart, monkeypatch, yan, sn, uid, beklenen):
-    import test_KK1_kabin_kalibrasyon_PAKETI_ve_KIMLIK as kk1
+    from pemf_testkit.ortak import KK1_kabin_kalibrasyon_PAKETI_ve_KIMLIK as kk1
 
     pk = _pk()
     kk1._tam(kart.kok)

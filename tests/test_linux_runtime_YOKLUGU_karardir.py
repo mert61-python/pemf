@@ -39,7 +39,9 @@ import json
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 _SPEC = KOK / "docs" / "LAUNCHER_SPEC.md"
 _DENETIM = KOK / "docs" / "DEPO-DENETIMI-2026-09-15.md"
 _MANIFEST_RS = KOK / "launcher" / "core" / "src" / "manifest.rs"

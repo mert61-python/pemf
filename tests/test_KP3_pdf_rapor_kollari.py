@@ -25,7 +25,9 @@ import pytest
 from utils import path_utils
 from utils import pdf_report_generator as prg
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 MODUL = KOK / "apps/backend/utils/pdf_report_generator.py"
 
 

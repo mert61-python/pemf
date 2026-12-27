@@ -22,7 +22,9 @@ import os
 import numpy as np
 import pytest
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+
+KOK = str(kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 FANTOM_BOYUT = [128.3, 73.4, 30.0]
 YUKSEKLIK_ARALIGI = [10.0, 32.0]

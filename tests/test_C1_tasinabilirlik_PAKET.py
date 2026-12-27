@@ -19,7 +19,9 @@ from types import SimpleNamespace
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ARAC = KOK / "tools" / "release" / "cevrimdisi_paket.py"
 
 

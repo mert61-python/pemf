@@ -31,14 +31,13 @@ bedel) — bu yüzden testler İKİ YÖNÜ de kilitler.
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import capraz
 import pytest
 from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 DIST = KOK / "frontend" / "ui" / "dist"  # C6: kaynaktan koşan sunucunun sunduğu yer (`paket_yollari.KAYNAK_KARSILIGI`)
 
 

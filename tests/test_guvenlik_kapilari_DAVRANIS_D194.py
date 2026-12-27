@@ -19,13 +19,14 @@ from __future__ import annotations
 
 import ast
 import json
-from pathlib import Path
 
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+import pemf_testkit
+from pemf_testkit import TESTKIT_YOLU
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
+KOK = pemf_testkit.kok()
 
 
 # ── (a) torch.load weights_only — AST, torch'suz ortamda da KOŞAR ───────────────────────────────────────────────
@@ -72,9 +73,9 @@ def test_KRITIK_a_her_dogrudan_torch_load_weights_only_TRUE_AST():
 # ── (b) multipart alan limiti — api_server İÇE AKTARILINCA uygulanır (ayrı süreç) ───────────────────────────────
 _COCUK = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import json, os
 sys.path[:0] = [{kok!r}, {backend!r}]
 from starlette.requests import Request
@@ -113,7 +114,7 @@ def test_KRITIK_b_api_server_ICE_AKTARILINCA_3MB_form_alani_GECER_ayri_surec(tmp
             "PEMF_ENABLE_TUNNEL": "0",
         }
     )
-    kod = _COCUK.format(testler=str(TESTLER), kok=str(KOK), backend=str(KOK / "apps" / "backend"))
+    kod = _COCUK.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(KOK / "apps" / "backend"))
     (tmp_path / "cocuk.py").write_text(kod, encoding="utf-8")
     p = kostur([str(tmp_path / "cocuk.py")], cwd=tmp_path, env=env, sure=300)
     satir = next((s for s in p.stdout.splitlines() if s.startswith("SONUC ")), None)

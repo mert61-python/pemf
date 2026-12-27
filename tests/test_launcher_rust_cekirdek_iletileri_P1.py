@@ -11,11 +11,12 @@ MUTASYON: katalog TR değeri değişirse / çekirdekte t()'yi ham metne döndür
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 CEKIRDEK = KOK / "launcher" / "core" / "src"
 HTML = KOK / "launcher" / "app" / "ui" / "index.html"
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")

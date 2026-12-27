@@ -18,15 +18,13 @@ from __future__ import annotations
 import hashlib
 import logging
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
-import sahte_sqlcipher
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import kok, sahte_sqlcipher
+
+KOK = kok()
 
 K = "D246-dogru-anahtar"
 _SQLITE_BASLIK = b"SQLite format 3\x00"

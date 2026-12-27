@@ -19,13 +19,14 @@ SOZLESME: sinir dolunca YALNIZ otomatik kurulum durur. Bildirim ve elle "Onar" E
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from i18n_yardimci import launcher_ui as katalog_ui
-from launcher_onay_karari import err_kolu_denetle, onay_sirasi_denetle
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import launcher_ui as katalog_ui
+from pemf_testkit.launcher_onay_karari import err_kolu_denetle, onay_sirasi_denetle
+
+_KOK = kok()
 _MAIN = _KOK / "launcher" / "app" / "src" / "main.rs"
 _FLOW = _KOK / "launcher" / "core" / "src" / "flow.rs"
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"
@@ -52,7 +53,7 @@ def test_KRITIK_1_geri_almada_sayac_ARTAR(main_rs):
     ⚠️ D1.35 (B-10.46): eskiden `guncellemeyi_geri_al`in ILK gectigi yerin 900 karakter oncesine
     bakiyordu — ilk gecis dbReady dali; saglik kapisi DUSTUGUNDEKI (start_backend Err kolu) sayac
     silinse KAPI YESIL kaliyordu. Artik yorumu soyulmus main.rs'te Err KOLUNUN UST DUZEYINDE tam
-    ifade ve sira aranir (`tests/launcher_onay_karari.py`)."""
+    ifade ve sira aranir (`tools/testkit/src/pemf_testkit/launcher_onay_karari.py`)."""
     err_kolu_denetle(main_rs)
 
 
@@ -65,7 +66,7 @@ def test_KRITIK_1b_IC_YOL_deterministik_hata_SAYILIR(main_rs, flow_rs):
     Pause/geçici-ağ DEĞİL) deneme sayacını yazmalı; sınıflandırma `flow::hata_deterministik_mi`de."""
     # KP-6 D6: güncelleme akışı `KomutOrtami` bağında (`ortam2.guncelle(`); üretim impl'i (kabuk.rs) `flow::update_installed`i çağırır.
     assert "ortam2.guncelle(" in main_rs, "apply_runtime_update update_installed çağrısı yok — main.rs değişmiş"
-    kabuk = (Path(__file__).resolve().parents[1] / "launcher" / "app" / "src" / "kabuk.rs").read_text(encoding="utf-8")
+    kabuk = (kok() / "launcher" / "app" / "src" / "kabuk.rs").read_text(encoding="utf-8")
     assert "flow::update_installed(manifest_raw, root, on, control)" in kabuk, (
         "üretim bağı update_installed'ı çağırmıyor"
     )

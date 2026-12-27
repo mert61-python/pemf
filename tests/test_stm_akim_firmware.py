@@ -32,10 +32,11 @@ import io
 import re
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 SRC = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_akim.c"
 HDR = KOK / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_akim.h"
 MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"

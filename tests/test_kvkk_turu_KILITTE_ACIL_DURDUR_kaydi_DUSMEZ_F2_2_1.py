@@ -19,8 +19,9 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-import ai_pro_aparati as ap
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 N_HASTA = 300
 M_KIMLIKSIZ = 5000
@@ -33,7 +34,8 @@ class _TurBitti(BaseException):
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     from database import patient_database as pmod
-    from kayitci_donanim import gercek_hc
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.delenv("PEMF_MASK_HISTORY_PII", raising=False)
     ns = ap.kur(monkeypatch, tmp_path)

@@ -18,7 +18,6 @@ olan ControlScreen.tsx'ten okunur.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
 
@@ -27,8 +26,9 @@ from ai.hybrid_recommender import (
     clean_treatment_target,
     get_literature_recommendation,
 )
+from pemf_testkit import kok
 
-_KAYNAK_TSX = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "ControlScreen.tsx"
+_KAYNAK_TSX = kok() / "frontend" / "ui" / "src" / "screens" / "ControlScreen.tsx"
 
 # Arayüzdeki her hedefin ALMASI GEREKEN doz (freq Hz / duty % / süre dk). Bu üçlüler klinik
 # protokol tablosundan gelir; sözlükteki bir değer değişirse burada da bilinçli güncellenmeli.

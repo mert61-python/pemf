@@ -24,7 +24,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 GIRISLER = {
     "backend": KOK / "apps" / "backend" / "backend_service.py",
     "ai_service": KOK / "ai_service" / "app.py",

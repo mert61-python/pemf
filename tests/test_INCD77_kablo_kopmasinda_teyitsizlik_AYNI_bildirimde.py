@@ -16,12 +16,20 @@ import threading
 import time
 
 import pytest
-from test_INCD52_TEYITSIZ_durdurma_yanlis_guvence_VERMEZ import KOLLAR, _cihaz
-from test_INCD52_TEYITSIZ_durdurma_yanlis_guvence_VERMEZ import ortam as ortam52  # noqa: F401 — fikstür
-from test_INCD53_56_ayni_olay_telefonda_TEK_bildirim_ve_iki_dakika_yeni_bitis import _seans_ac, _t, _telefon, _zil
-from test_INCD53_56_ayni_olay_telefonda_TEK_bildirim_ve_iki_dakika_yeni_bitis import o as o53  # noqa: F401 — fikstür
-from test_Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import _sur
-from test_Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import ortam as y45  # noqa: F401 — fikstür
+
+from pemf_testkit.ortak.INCD52_TEYITSIZ_durdurma_yanlis_guvence_VERMEZ import KOLLAR, _cihaz
+from pemf_testkit.ortak.INCD52_TEYITSIZ_durdurma_yanlis_guvence_VERMEZ import ortam as ortam52  # noqa: F401 — fikstür
+from pemf_testkit.ortak.INCD53_56_ayni_olay_telefonda_TEK_bildirim_ve_iki_dakika_yeni_bitis import (
+    _seans_ac,
+    _t,
+    _telefon,
+    _zil,
+)
+from pemf_testkit.ortak.INCD53_56_ayni_olay_telefonda_TEK_bildirim_ve_iki_dakika_yeni_bitis import (
+    o as o53,  # noqa: F401 — fikstür
+)
+from pemf_testkit.ortak.Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import _sur
+from pemf_testkit.ortak.Y45_seanssiz_kopma_watchdog_CALISIRKEN_mandal_kurar import ortam as y45  # noqa: F401 — fikstür
 
 
 @pytest.fixture

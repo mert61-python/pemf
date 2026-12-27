@@ -23,11 +23,12 @@ import re
 import warnings
 from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 
 
 def _kucuk_png(tmp_path: Path, ad: str) -> Path:

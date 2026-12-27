@@ -22,10 +22,11 @@ import sys
 import zipfile
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok, suit_dosyasi
+
+KOK = kok()
 TARAYICI = KOK / "tools" / "build" / "paket_sir_taramasi.py"
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
@@ -159,7 +160,7 @@ def test_18K_K4_KARSIT_gercek_benzeri_agac_TEMIZ_izin_listesi_GEREKCELI(tar, tmp
 
 
 def _sahte_dist(kok: Path) -> Path:
-    yardimci = _modul("mbz_tek_dogruluk_18k", KOK / "tests" / "test_make_base_zip_single_truth.py")
+    yardimci = _modul("mbz_tek_dogruluk_18k", suit_dosyasi("test_make_base_zip_single_truth.py"))
     return yardimci._sahte_dist(kok)
 
 

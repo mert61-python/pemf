@@ -24,24 +24,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import capraz
-import pytest
+from pemf_testkit import capraz, kok
+from pemf_testkit.ortak.yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli, _yaz_bom
 
-KOK = Path(__file__).resolve().parents[1]
-BETIKLER = KOK / "tools" / "release"
-_PWSH = shutil.which("pwsh")
-
-
-def _pwsh_gerekli() -> str:
-    if _PWSH:
-        return _PWSH
-    if capraz.ZORUNLU:
-        pytest.fail("PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 ama pwsh (PowerShell 7) yok — Y30 kapısı koşulamıyor")
-    pytest.skip("pwsh (PowerShell 7) bulunamadı")
-
-
-def _yaz_bom(yol: Path, metin: str) -> None:
-    yol.write_bytes(b"\xef\xbb\xbf" + metin.encode("utf-8"))
+KOK = kok()
 
 
 # ── 1) CI: atlama nedenleri görünür ─────────────────────────────────────────
@@ -73,48 +59,6 @@ def _rapor_harfleri_kirmiziyi_da_listeler(komut: str) -> bool:
 
 
 # ── 2) publish_release.ps1: süit geçmeden İLERLEMEZ ─────────────────────────
-
-_TASLAK_SUIT = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'SUIT'\nexit [int]$env:Y30_SUIT_RC\n"
-#: CT2 a: yayın CI kapısı taslağı (gerçeğini tests/test_CT2a_yayin_CI_kapisi.py ölçer) — `Y30_CI_RC` (yoksa 0 = CI yeşil)
-_TASLAK_CI = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'CI'\nexit [int]$env:Y30_CI_RC\n"
-#: MT2 c (istem 67): yayın mutasyon kapısı taslağı (gerçeğini tests/test_MT2c_yayin_mutasyon_kapisi.py ölçer) — `Y30_MT_RC` (yoksa 0)
-_TASLAK_MT = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'MT'\nexit [int]$env:Y30_MT_RC\n"
-_SARMAL = r"""param([string]$Publish, [string]$Asset)
-$ErrorActionPreference = 'Stop'
-function global:git { Add-Content -LiteralPath $env:Y30_KAYIT -Value ('GIT ' + ($args -join ' ')) }
-function global:gh { Add-Content -LiteralPath $env:Y30_KAYIT -Value 'GH'; throw 'golge gh' }
-function global:Invoke-RestMethod { Add-Content -LiteralPath $env:Y30_KAYIT -Value 'IRM'; throw 'golge irm' }
-function global:Invoke-WebRequest { Add-Content -LiteralPath $env:Y30_KAYIT -Value 'IWR'; throw 'golge iwr' }
-try { & $Publish -Branch exe -Version 9.9.9 -AssetPath $Asset; Write-Host 'PUBLISH-BITTI'; exit 0 }
-catch { Write-Host ('PUBLISH-HATA: ' + $_.Exception.Message); exit 9 }
-"""
-
-
-def _publish_golge(tmp_path: Path, suit_rc: int, ci_rc: int = 0, mt_rc: int = 0) -> tuple[int, list[str], str]:
-    pwsh = _pwsh_gerekli()
-    d = tmp_path / f"rc{suit_rc}"
-    (d / "tools" / "release").mkdir(parents=True)
-    (d / "bos_path").mkdir()
-    shutil.copy2(BETIKLER / "publish_release.ps1", d / "tools" / "release" / "publish_release.ps1")
-    _yaz_bom(d / "tools" / "release" / "yayin_oncesi_suit.ps1", _TASLAK_SUIT)
-    _yaz_bom(d / "tools" / "release" / "yayin_ci_kapisi.ps1", _TASLAK_CI)
-    _yaz_bom(d / "tools" / "release" / "yayin_mutasyon_kapisi.ps1", _TASLAK_MT)
-    _yaz_bom(d / "sarmal.ps1", _SARMAL)
-    (d / "asset.bin").write_bytes(b"x")
-    kayit = d / "kayit.txt"
-    kayit.write_text("", encoding="utf-8")
-    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PATH", "PEMF_CAPRAZ_KAYNAK_ZORUNLU")}
-    env.update({"PATH": str(d / "bos_path"), "Y30_KAYIT": str(kayit), "Y30_SUIT_RC": str(suit_rc)})
-    env["Y30_CI_RC"] = str(ci_rc)
-    env["Y30_MT_RC"] = str(mt_rc)
-    env.update({"HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "GIT_TERMINAL_PROMPT": "0"})
-    komut = [pwsh, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(d / "sarmal.ps1")]
-    komut += ["-Publish", str(d / "tools" / "release" / "publish_release.ps1"), "-Asset", str(d / "asset.bin")]
-    r = subprocess.run(
-        komut, cwd=d, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180
-    )
-    satirlar = [s.strip() for s in kayit.read_text(encoding="utf-8-sig").splitlines() if s.strip()]
-    return r.returncode, satirlar, r.stdout + r.stderr
 
 
 def test_KRITIK_publish_SUIT_GECMEZSE_kimlik_ve_aga_DOKUNMADAN_durur(tmp_path):

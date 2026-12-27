@@ -10,7 +10,6 @@ ile gölge depoda; `publish_release.ps1` Y30 sarmalında (süit → CI → MUTAS
 from __future__ import annotations
 
 import datetime as dt
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -18,13 +17,12 @@ import sys
 from pathlib import Path
 
 import pytest
-from test_yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
 
-KOK = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("mutasyon_kapisi_mt2c", KOK / "tools" / "ci" / "mutasyon_kapisi.py")
-mk = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(mk)
-SIMDI = dt.datetime(2026, 12, 2, 12, 0, 0)
+from pemf_testkit import kok
+from pemf_testkit.ortak.MT2c_yayin_mutasyon_kapisi import _degerlendir, _git, _taban, depo, mk
+from pemf_testkit.ortak.yayin_oncesi_suit_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli
+
+KOK = kok()
 DORT_BASLIK = {
     "ACİL DURDUR",
     "GÜVENLİK SINIRLARI",
@@ -34,46 +32,11 @@ DORT_BASLIK = {
 }
 
 
-def _git(depo: Path, *a: str) -> str:
-    return subprocess.run(
-        ["git", "-c", "user.name=mt", "-c", "user.email=mt@ornek", "-c", "commit.gpgsign=false", "-C", str(depo), *a],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()  # fmt: skip
-
-
-@pytest.fixture
-def depo(tmp_path: Path) -> tuple[Path, str, str]:
-    """İki commit: u1 (a.py + b.py) → u2 (yalnız b.py değişti)."""
-    d = tmp_path / "depo"
-    d.mkdir()
-    _git(d, "init", "-q")
-    (d / "a.py").write_text("a = 1\n", encoding="utf-8")
-    (d / "b.py").write_text("b = 1\n", encoding="utf-8")
-    _git(d, "add", "a.py", "b.py")
-    _git(d, "commit", "-q", "-m", "u1")
-    u1 = _git(d, "rev-parse", "HEAD")
-    (d / "b.py").write_text("b = 2\n", encoding="utf-8")
-    _git(d, "commit", "-q", "-am", "u2")
-    return d, u1, _git(d, "rev-parse", "HEAD")
-
-
-def _taban(**moduller: tuple[float, list[str]]) -> dict:
-    return {
-        "tam_kosu_azami_gun": 31,
-        "moduller": {ad: {"skor": s, "dosyalar": dsy} for ad, (s, dsy) in moduller.items()},
-    }
-
-
 def _kosu(kok: Path, ad: str, zaman: str, satirlar: list[tuple], dosya: str = "sonuc-py.json") -> None:
     d = kok / ad
     d.mkdir(parents=True, exist_ok=True)
     tablo = [{"modul": m, "skor": s, "uc": u, "bekleyen": b} for m, s, u, b in satirlar]
     (d / dosya).write_text(json.dumps({"zaman": zaman, "tablo": tablo, "hayatta": []}), encoding="utf-8")
-
-
-def _degerlendir(taban: dict, kok: Path, depo: Path, hedef: str, simdi: dt.datetime = SIMDI) -> list[str]:
-    en_yeni, kosular = mk.sonuclari_topla(kok)
-    return mk.degerlendir(taban, en_yeni, kosular, depo, hedef, simdi)
 
 
 # ── 1) karar ────────────────────────────────────────────────────────────────

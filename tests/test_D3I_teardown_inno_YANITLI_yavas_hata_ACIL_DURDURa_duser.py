@@ -21,27 +21,21 @@ birleştirmesinden ÇÖZÜLÜR, `-Command` gövdesi AST'den denetlenir (yalnız 
 from __future__ import annotations
 
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import capraz
 import pytest
-import test_teardown_ve_nssm_DAVRANIS_pwsh as h
 
-KOK = Path(__file__).resolve().parents[1]
-ISS = KOK / "tools" / "build" / "PEMF_Backend_Setup.iss"
-_PS51 = shutil.which("powershell.exe") or shutil.which("powershell")
-_PS7 = shutil.which("pwsh")
-YORUMLAYICILAR = [
-    pytest.param(
-        _PS51,
-        id="PS5.1",
-        marks=pytest.mark.skipif((_PS51 is None) and not capraz.ZORUNLU, reason="Windows PowerShell 5.1 yok"),
-    ),
-    pytest.param(_PS7, id="pwsh7", marks=pytest.mark.skipif((_PS7 is None) and not capraz.ZORUNLU, reason="pwsh yok")),
-]
+from pemf_testkit import kok
+from pemf_testkit.ortak import teardown_ve_nssm_DAVRANIS_pwsh as h
+from pemf_testkit.ortak.D3I_teardown_inno_YANITLI_yavas_hata_ACIL_DURDURa_duser import (
+    _PS51,
+    YORUMLAYICILAR,
+    _inno_komut_govdesi,
+)
+
+KOK = kok()
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows betik anlamı")
 
 # Sürüme özgü sahte istisna (kapanış ucunda); `$tur`: yavas_* = 2,3 sn sonra; *_405 yanıtlı; *_zaman / *_red yanıtsız.
@@ -113,31 +107,6 @@ def test_KRITIK_teardown_YANITLI_hata_sureden_bagimsiz_ACIL_DURDUR_yanitsiz_yava
     assert "Stop-Process" in k, "kapanış ucunun hatası kaldırmayı durdurdu (kill kapı DEĞİL)"
     if BEKLENEN_ESTOP[durum]:
         assert k.index("Stop-Process") > h._ilk(k, "HTTP Post http://127.0.0.1:48123/api/hardware/emergency_stop")
-
-
-# ── Inno `[Code]` ikizi (`PemfEstopPortaGonder`) — Pascal `Komut` dizesi çözülür, gölgeli Invoke-RestMethod ile koşar ──────────────
-def _inno_komut_govdesi(port: int) -> str:
-    g = ISS.read_bytes().decode("utf-8", "replace")
-    m = re.search(
-        r"procedure PemfEstopPortaGonder\(Port: Integer\);.*?\n  Komut := (.*?);\r?\n  if Exec\('powershell\.exe', Komut",
-        g,
-        re.S,
-    )
-    assert m, "Inno PemfEstopPortaGonder Komut ataması bulunamadı (yapı değişti)"
-    parca, i, ifade = [], 0, m.group(1)
-    jeton = re.compile(r"\s+|\+|'((?:[^']|'')*)'|IntToStr\(Port\)")
-    while i < len(ifade):
-        j = jeton.match(ifade, i)
-        assert j, f"Pascal ifadesi çözülemedi: {ifade[i : i + 60]!r}"
-        if j.group(0).startswith("'"):
-            parca.append(j.group(1).replace("''", "'"))
-        elif j.group(0) == "IntToStr(Port)":
-            parca.append(str(port))
-        i = j.end()
-    komut = "".join(parca)
-    c = re.fullmatch(r'-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "(.*)"', komut, re.S)
-    assert c and '"' not in c.group(1), f"Inno komut biçimi değişti: {komut[:120]!r}"
-    return c.group(1)
 
 
 _INNO_APARAT = r"""

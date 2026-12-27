@@ -13,9 +13,10 @@
 
 from __future__ import annotations
 
-import capraz
 import numpy as np
 import pytest
+
+from pemf_testkit import capraz
 
 # hocanın test girdisi `xai_test_girdileri/kidney_disease.csv` satır 1 (ckd, kreatinin 24) ve satır 39 (notckd)
 _HASTA_CKD = {

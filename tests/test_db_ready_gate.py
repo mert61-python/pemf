@@ -16,9 +16,10 @@ GEÇMEZ — DB çökükken tedaviyi durduramamak asıl tehlike olurdu. Bu dosya 
 """
 
 import pytest
-from dongu_tek_tur import bir_tur_kos  # D1.36 → D1.42: ortak yardımcı (yalnız test iş parçacığında uyku)
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.dongu_tek_tur import bir_tur_kos  # D1.36 → D1.42: ortak yardımcı (yalnız test iş parçacığında uyku)
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)
@@ -140,8 +141,9 @@ _STM_KUMELERI = [[min(TUM_STM)], [max(TUM_STM)], sorted(TUM_STM)]
 @pytest.fixture
 def stm_hc(api, monkeypatch):
     """GERÇEK HC + `update_coil` sayacı; red sayacı ve uyum kapısı önceki testten sızmaz."""
-    from kayitci_donanim import gercek_hc
     from servers import live_state
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     live_state.stm_komut_kabulu_bildir()
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda *a, **k: None)
@@ -162,7 +164,7 @@ def stm_hc(api, monkeypatch):
 @pytest.mark.parametrize("bobinler", _STM_KUMELERI, ids=lambda b: "stm_" + "_".join(map(str, b)))
 def test_KRITIK_DB_hazir_degilse_STM_seansi_BOBIN_ENERJILEMEZ(client, api, db_bozuk, stm_hc, bobinler):
     """D1.34: DB hazır değilken STM gövdeli seans 503 (DB sebebiyle) ve donanıma TEK komut gitmez."""
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     r = client.post("/api/session/start", json=_stm_govdesi(bobinler))
     assert r.status_code == 503, f"DB hazır değilken STM seansı reddedilmedi ({r.status_code}): {r.text[:200]}"
@@ -180,8 +182,9 @@ def test_KARSIT_DB_hazirken_ayni_STM_govdesi_GERCEKTEN_surer(client, api, stm_hc
     """Aparat canlılığı: aynı gövde DB hazırken 200 alır ve bobini GERÇEKTEN sürer. Bu kol düşerse
     yukarıdaki ikizin yeşili 'kapı tuttu' değil 'seans zaten hiç başlamıyordu' demektir."""
     from database.treatment_history_db import TreatmentHistoryDB
-    from kayitci_donanim import paket_coz
     from servers import coil_run_tracker
+
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -217,7 +220,7 @@ def test_KRITIK_DB_bozukken_ACIL_DURDURMA_CALISIR(client, api, db_bozuk, monkeyp
     `HardwareController`'ın STOP'u verdiği, paketin donanım kuyruğuna gittiği (firmware aynasıyla
     çözülür, 7 STM bobininde duty 0) ve her ESP bobinine STOP yayınının DENENDİĞİ ölçülür.
     Teyit (`confirmed`) BİLEREK ölçülmez: ölçütü A-63 belirler (D1.105, B-1.23'ten sonra)."""
-    from kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
 
     yayinlar = []
 

@@ -700,9 +700,10 @@ def test_KRITIK_siniflandirici_SENTETIK_uygulamada_her_sinifi_DOGRU_ve_DAVRANISL
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import auth
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     monkeypatch.setenv("PEMF_REQUIRE_AUTH", "1")
     monkeypatch.setenv("PEMF_API_TOKEN", _SAHTE_TOKEN)

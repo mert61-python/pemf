@@ -14,11 +14,11 @@ skip-worktree) taranmaz ve DEĞİŞTİRİLMEZ.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-from c_soyucu import c_soy
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parent.parent
+KOK = kok()
 S3 = KOK / "firmware" / "esps3_pemf_coil"
 SABIT = "BLE_ADV_TIMEOUT_SEC"
 

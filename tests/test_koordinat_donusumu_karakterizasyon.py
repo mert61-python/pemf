@@ -18,7 +18,9 @@ Girdiler SENTETİKTİR (ağırlık/fotoğraf gerekmez) → bu kapı CI'da da ko�
 
 import numpy as np
 import pytest
-from kabin_fiziksel_poz import fiziksel_poz, genis_aci_ic_parametre, izdusur
+
+import pemf_testkit
+from pemf_testkit.kabin_fiziksel_poz import fiziksel_poz, genis_aci_ic_parametre, izdusur
 
 _TOL_MM = 1e-6
 
@@ -26,10 +28,9 @@ _TOL_MM = 1e-6
 @pytest.fixture()
 def donusum():
     # AI-2 C6: v1 `phantom_cv` emekli → hocanın v3'ü (aynı `cv_ortak` gövdesi, aynı saha kabin çekirdeği).
-    from kabin_test_geometrisi import sabit_kabin
-
     from ai_hub.inference_em_fantom.phantom_cv_v3 import coord_transform as ct
     from ai_hub.inference_em_fantom.phantom_cv_v3.cabin_config import load_cabin_config
+    from pemf_testkit.kabin_test_geometrisi import sabit_kabin
 
     cfg = sabit_kabin(load_cabin_config(None))  # TD4: sabit test kabini (65x50x50); ürün YAML'ı saha ölçüsünde
     intr = genis_aci_ic_parametre(ct)
@@ -134,9 +135,8 @@ def test_KRITIK_yaml_ve_parser_hedef_duzlemini_TASIYOR():
     (`ai_hub/cv_ortak/cabin_config.py`); profil dosyaları ince kabuk. YAML'lar ise
     profil-başına AYRI kalmaya devam ediyor, o yüzden onlar hâlâ ayrı ayrı ölçülür.
     """
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
 
     cfg_src = (kok / "ai_hub" / "cv_ortak" / "cabin_config.py").read_text(encoding="utf-8")
     assert 'plate_r.get("hedef_duzlem_eksen"' in cfg_src, (

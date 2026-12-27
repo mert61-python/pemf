@@ -17,7 +17,13 @@ kapısının fikstürü `zincir`; gerçek seri port / yakıcı YOK):
 from __future__ import annotations
 
 import pytest
-from test_firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import BANNER_FMT, _Kaynak, _kos, zincir  # noqa: F401 — fikstür
+
+from pemf_testkit.ortak.firmware_yakma_sonrasi_SURUM_TEYIDI_H11 import (  # noqa: F401 — fikstür
+    BANNER_FMT,
+    _Kaynak,
+    _kos,
+    zincir,
+)
 
 
 class _SusanKaynak(_Kaynak):

@@ -23,11 +23,10 @@ DEĞİŞMEZ. Onu da "kaynaktan türet" diye değiştiren bir düzeltme teşhisi 
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KOK / "apps" / "backend"))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from utils.stm32_transport import STM_PAKET_BOYU  # noqa: E402
 

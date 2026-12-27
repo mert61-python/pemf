@@ -18,7 +18,14 @@ from __future__ import annotations
 import time
 
 import pytest
-from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _OLUM, _aparat, _bekle, _gondericiyi_oldur, _stop_mu
+
+from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import (
+    _OLUM,
+    _aparat,
+    _bekle,
+    _gondericiyi_oldur,
+    _stop_mu,
+)
 
 DENEME = 30
 

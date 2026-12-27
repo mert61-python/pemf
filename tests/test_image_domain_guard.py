@@ -7,14 +7,13 @@ Sınıflandırıcı softmax'ı, girdi eğitim dağılımının dışında olsa b
 bilmez. Bu testler gerçek test görüntüleriyle (ai_hub/PEMF_AI_Test_Girdileri) korumayı kilitler.
 """
 
-from pathlib import Path
-
-import capraz
 import cv2
 import pytest
 from utils import image_domain as dom
 
-GIRDI = Path(__file__).resolve().parent.parent / "ai_hub" / "PEMF_AI_Test_Girdileri"
+from pemf_testkit import capraz, kok
+
+GIRDI = kok() / "ai_hub" / "PEMF_AI_Test_Girdileri"
 
 CT = GIRDI / "07a_BobrekCT_tas.jpg"
 CT_KIST = GIRDI / "07b_BobrekCT_kist.jpg"

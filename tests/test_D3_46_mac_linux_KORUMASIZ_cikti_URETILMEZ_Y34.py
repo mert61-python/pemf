@@ -21,8 +21,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tools" / "build"))
+from pemf_testkit import kok
+
+KOK = kok()
 import pyz_koruma_kapisi as pk  # noqa: E402
 
 BETIK = KOK / "tools" / "build" / "pyz_koruma_kapisi.py"

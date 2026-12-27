@@ -32,14 +32,9 @@ görünür, yalnız YANLIŞ olur. Bu kapı, kuralın tek kaynaktan okunduğunu �
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+from pemf_testkit import kok
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
-if str(KOK / "tests") not in sys.path:
-    sys.path.insert(0, str(KOK / "tests"))
+KOK = kok()
 
 _PF = KOK / "frontend" / "ui" / "src"
 
@@ -51,7 +46,7 @@ BOBIN_CIZEN_EKRANLAR = (
 
 
 def _kaynak(bagil: str) -> str:
-    from c_soyucu import c_soy
+    from pemf_testkit.c_soyucu import c_soy
 
     return c_soy((_PF / bagil).read_text(encoding="utf-8"))
 

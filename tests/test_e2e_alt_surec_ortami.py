@@ -27,9 +27,11 @@ from types import SimpleNamespace
 from urllib.parse import urlparse
 
 import pytest
-from exe_kapisi_surucusu import YALITIM_DEGISKENLERI, AltSurecVekili
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.exe_kapisi_surucusu import YALITIM_DEGISKENLERI, AltSurecVekili
+
+KOK = kok()
 
 
 def _gercek_com_mu(port: str) -> bool:

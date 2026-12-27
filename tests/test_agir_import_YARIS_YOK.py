@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import ast
 import importlib
-import sys
 import threading
 import time
 from pathlib import Path
@@ -187,16 +186,7 @@ def test_ai_hub_BACKENDE_ZORUNLU_BAGIMLI_DEGIL():
 
 @pytest.fixture()
 def agir():
-    yol = str(KOK / "apps" / "backend")
-    eklendi = yol not in sys.path
-    if eklendi:
-        sys.path.insert(0, yol)
-    try:
-        modul = importlib.import_module("utils.agir_import")
-        yield importlib.reload(modul)
-    finally:
-        if eklendi:
-            sys.path.remove(yol)
+    yield importlib.reload(importlib.import_module("utils.agir_import"))
 
 
 def test_eszamanli_import_SERILESIR(agir, monkeypatch):

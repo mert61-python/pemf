@@ -12,12 +12,22 @@ from __future__ import annotations
 import json
 import os
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
-from test_ODK_ai_pro_odak_entegrasyon import M2, P2, _DogruModel, _Hat, _hazirlik, _Sonuc, o  # noqa: F401 — aparat
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import kok
+from pemf_testkit.ortak.ODK_ai_pro_odak_entegrasyon import (  # noqa: F401 — aparat
+    M2,
+    P2,
+    _DogruModel,
+    _Hat,
+    _hazirlik,
+    _Sonuc,
+    o,
+)
+
+KOK = str(kok())
 ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 
@@ -78,10 +88,9 @@ def test_KRITIK_kimlik_FREKANSI_tasir_ve_dalga_O_frekansta(AA):
 
 
 def test_KRITIK_model_DOSYASI_frekansla_ve_YANLIS_frekans_modeli_SURMEZ(AA, tmp_path):
-    from test_ODK_odak_alan_ve_oneri import _kucuk_onnx
-
     from ai_hub.odak import oneri
     from ai_hub.odak.model import OdakModeli, model_koku
+    from pemf_testkit.ortak.ODK_odak_alan_ve_oneri import _kucuk_onnx
 
     assert model_koku("FANTOM") == "model_FANTOM" == model_koku("FANTOM", 100.0)
     assert model_koku("FANTOM", 147.0) == "model_FANTOM_147Hz" and model_koku("KEDI_TV", 76) == "model_KEDI_TV_76Hz"
@@ -114,8 +123,9 @@ def _frekansli_model(o, monkeypatch):
 
 
 def test_KRITIK_ONERI_147_Hz_MUHURE_SURUS_karta_147_DURDURMA_100(o, monkeypatch):
-    from kayitci_donanim import paket_coz
     from servers import ai_approval
+
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     _frekansli_model(o, monkeypatch)
     _hazirlik(o)

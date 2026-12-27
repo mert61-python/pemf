@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import csv
 import io
-from pathlib import Path
 
 import pytest
+
+from pemf_testkit import kok
 
 NOT_METNI = "düzeltildi (÷5, yaklaşık — tezgâhta 4–5× ölçüldü)"
 _YENI_SUTUNLAR = ("alan_duzeltme", "magnetic_field_mt_orijinal", "field_avg_orijinal")
@@ -270,9 +271,7 @@ def test_bulut_seans_yuku_OLCULEN_ALAN_tasimaz():
     (o gün düzeltilen seanslar yeniden kuyruğa alınmalı)."""
     import ast
 
-    kaynak = (Path(__file__).resolve().parents[1] / "apps" / "backend" / "servers" / "sync_worker.py").read_text(
-        encoding="utf-8"
-    )
+    kaynak = (kok() / "apps" / "backend" / "servers" / "sync_worker.py").read_text(encoding="utf-8")
     fn = next(d for d in ast.walk(ast.parse(kaynak)) if isinstance(d, ast.FunctionDef) and d.name == "_sync_sessions")
     anahtarlar = {
         k.value
@@ -344,16 +343,7 @@ def test_KRITIK_CH3_oncesi_disa_aktarim_ICE_AKTARILINCA_duzeltilir_sonrasi_DOKUN
 
 # ── Arayüz fikstürü: GERÇEK seans ayrıntısı yanıtından (elle yazılmaz) ─────────────────────────────────────────────────────
 
-_FIKSTUR = (
-    Path(__file__).resolve().parents[1]
-    / "frontend"
-    / "ui"
-    / "src"
-    / "screens"
-    / "__tests__"
-    / "__fixtures__"
-    / "alanDuzeltme.CH3.json"
-)
+_FIKSTUR = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "alanDuzeltme.CH3.json"
 
 
 def test_arayuz_fiksturu_GERCEK_yanitla_AYNI(temp_app_data, monkeypatch):

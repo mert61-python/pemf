@@ -16,9 +16,10 @@ Kapı yalnız depo dosyalarını okur (SQL yorumları atılarak gövde ayrışt�
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 SQL_DOSYALARI = sorted(
     [
         *(KOK / "apps" / "backend" / "database").glob("*.sql"),

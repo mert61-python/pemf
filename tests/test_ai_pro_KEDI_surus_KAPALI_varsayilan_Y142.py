@@ -20,10 +20,12 @@ KAPI: GERÇEK onay akışı + GERÇEK `HardwareController` (kayıtçı kuyruk, f
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
-from kd_kalibrasyon_yardimci import (
+
+import pemf_testkit
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
 
@@ -50,7 +52,7 @@ def _bayrak(mp, deger):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), list(P7), 0.5))
@@ -117,9 +119,8 @@ def test_YAPISAL_S_AIK6_bayrak_device_env_ve_launcher_ile_TASINIR_varsayilan_KAP
     """S-AIK.6 açık #1 (LN L8): bayrağın taşıyıcısı yazılı — `infra/deploy/device.env` satırı `=0` (servis kurulumu NSSM'e yazar) ve
     launcher backend ortamına KOŞULSUZ `"0"` varsayılanla geçirir (ortamdaki değer korunur). Y142 bayrağı KAPALI kalır.
     MUTASYON: satırı silin / `=1` yapın ya da launcher varsayılanını `"1"` yapın → KIRMIZI."""
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     satir = [
         s
         for s in (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
@@ -293,9 +294,10 @@ def test_KRITIK_Y142_kare_yolu_muhurlu_kedi_seansinda_SURMEZ_ve_seans_SURULEBILI
 
 def _dongu_bir_tur(o, monkeypatch):
     """GERÇEK `_ai_pro_loop` bir tur (sahte kamera; mühür + döngü mührü VAR) → (uyku, hatalar, önceki paket sayısı)."""
-    from dongu_tek_tur import bir_tur_kos
     from servers import ai_pro_hedef
     from utils import estop_mandali
+
+    from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
 

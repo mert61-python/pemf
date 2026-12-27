@@ -22,7 +22,9 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
-from kd_kalibrasyon_yardimci import (
+
+import pemf_testkit
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
 
@@ -194,9 +196,8 @@ def test_YAPISAL_bayrak_device_env_ile_TASINIR(env):
     """Bayrağın taşıyıcısı yazılı olmalı: `infra/deploy/device.env` satırı kurulumla servis ortamına
     iner (backend `.env` dosyasını KENDİ okumaz — api_server bunu açıkça belirtir).
     MUTASYON: satırı device.env'den silin → KIRMIZI (bayrak sahada hiç açılamaz)."""
-    from pathlib import Path
 
-    kok = Path(__file__).resolve().parents[1]
+    kok = pemf_testkit.kok()
     env_dosyasi = (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
     assert "PEMF_ARASTIRMA_AIPRO=" in env_dosyasi, (
         "infra/deploy/device.env bayrağı taşımıyor — saha kurulumunda araştırma AI Pro hiç açılamaz "

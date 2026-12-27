@@ -13,9 +13,9 @@ dosya metin olarak okunur.
 
 from __future__ import annotations
 
-from pathlib import Path
+from pemf_testkit import kok
 
-YML = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "security.yml"
+YML = kok() / ".github" / "workflows" / "security.yml"
 
 
 def _yorum_ve_komut() -> tuple[str, list[str]]:

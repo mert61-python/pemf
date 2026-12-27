@@ -9,7 +9,9 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 TR = KOK / "frontend" / "web" / "public" / "screenshots"
 EN = TR / "en"
 

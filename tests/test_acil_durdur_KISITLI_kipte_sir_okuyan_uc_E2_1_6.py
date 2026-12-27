@@ -19,7 +19,13 @@ import subprocess
 import time
 
 import pytest
-from test_O11_STOP_yollari_ORTAK_HAVUZA_bagli_DEGIL import _bobin1_sur, _ilk_stop_stm, _seanssiz, aparat  # noqa: F401
+
+from pemf_testkit.ortak.O11_STOP_yollari_ORTAK_HAVUZA_bagli_DEGIL import (  # noqa: F401
+    _bobin1_sur,
+    _ilk_stop_stm,
+    _seanssiz,
+    aparat,
+)
 
 ASILI_S = 3.0  # üretimde en çok 10 sn (file_acl timeout); gecikme bu süreyle orantılı
 SINIR_S = 1.0

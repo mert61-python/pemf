@@ -20,9 +20,10 @@ KAPI: GERÇEK `HardwareController` (kayıtçı kuyruk) + gerçek seans/DB yolu; 
 
 from __future__ import annotations
 
-import ai_pro_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import ai_pro_aparati as ap
 
 
 class _T:
@@ -73,8 +74,9 @@ class _Model:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import auth
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     ns.model = _Model()

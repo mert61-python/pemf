@@ -35,10 +35,18 @@ import sys
 from pathlib import Path
 
 import pytest
-from exe_kapisi_surucusu import PWSH, YALITIM_DEGISKENLERI, AltSurecVekili, kapi_blogunu_kostur, urun_senaryolari_modulu
 
-KOK = Path(__file__).resolve().parents[1]
-COCUK = KOK / "tests" / "exe_kara_kutu_cocugu.py"
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.exe_kapisi_surucusu import (
+    PWSH,
+    YALITIM_DEGISKENLERI,
+    AltSurecVekili,
+    kapi_blogunu_kostur,
+    urun_senaryolari_modulu,
+)
+
+KOK = kok()
+COCUK = TESTKIT_YOLU / "pemf_testkit" / "exe_kara_kutu_cocugu.py"
 #: Açılış tamamlandıktan sonra arka planın (HWSender, bulut senkronu, ısıtma) yaşadığı süre.
 SURE_SN = 12
 #: CY2 c2 (Y353-7): STM bağlanmazsa yedek donanım ölçümü sahada 20 sn sonra koşar — SURE_SN penceresine yalnız yavaş koşucuda

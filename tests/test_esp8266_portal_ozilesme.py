@@ -18,11 +18,10 @@ Kapılar (HEAD'de KIRMIZI):
 
 from __future__ import annotations
 
-from pathlib import Path
+from pemf_testkit import kok
+from pemf_testkit.c_soyucu import c_soy
 
-from c_soyucu import c_soy
-
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 NM = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.cpp"
 
 

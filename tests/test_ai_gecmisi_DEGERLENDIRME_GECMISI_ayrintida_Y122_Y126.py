@@ -15,16 +15,15 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit import kok
+
 AYSE = "dr.ayse@klinik.com"
 GEREKCE = "Lezyon sinirlari yanlis-Y122-gizli-gerekce"
-FIKSTUR_DIZIN = (
-    Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
-)
+FIKSTUR_DIZIN = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
 
 
 @pytest.fixture

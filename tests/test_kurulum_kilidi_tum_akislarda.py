@@ -21,12 +21,13 @@ arka plan indirmesi kurulumu bloklardi.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from kaynak_soyucu import rust_soy
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.kaynak_soyucu import rust_soy
+
+_KOK = kok()
 _MAIN = _KOK / "launcher" / "app" / "src" / "main.rs"
 
 # Kurulum agacini DEGISTIREN (ya da onu degistiren bir sureci baslatan) komutlar.

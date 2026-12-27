@@ -16,10 +16,11 @@ dersi). Jeton: aynı uç → yeni yol yok (Faz 0 karar #6: analizin parçası).
 
 from types import MethodType, SimpleNamespace
 
-import capraz
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit import capraz, kok
 
 
 def _sahte_predictor():
@@ -128,9 +129,8 @@ def test_KRITIK_xai_hatasi_analizi_DUSURMEZ(istemci, monkeypatch):
 
 # ── 3) parite: ai_service aynı fonksiyonu çağırır ────────────────────────────
 def test_YAPISAL_ai_service_disease_XAI_paritesi():
-    from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[1] / "ai_service" / "app.py").read_text(encoding="utf-8")
+    src = (kok() / "ai_service" / "app.py").read_text(encoding="utf-8")
     i = src.index('post("/infer/disease")')
     govde = src[i : src.index('post("/infer/', i + 10)]
     assert "xai_top_features" in govde and "explain" in govde, (

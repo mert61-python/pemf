@@ -24,7 +24,9 @@ from pathlib import Path
 import pytest
 from utils import surum_uyumu as su
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 UPDATE_MANAGER = KOK / "apps" / "backend" / "servers" / "update_manager.py"
 
 #: Ölçülen `exe/latest.json` (B-4.25) — aynı anahtarlar, aynı boşluklar; `firmware`/`uyumluluk` YOK.

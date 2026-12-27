@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import base64
 
-from veri_tasima_aparati import PAROLA, cihaz_kur, doldur, istekler, kapat, uclari_bagla
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, doldur, istekler, kapat, uclari_bagla
 
 
 def _kur(tmp_path, monkeypatch):

@@ -10,10 +10,11 @@ Ekran okuyucu için düğmelerde `lang` özniteliği. Dar pencerede (700 × 540,
 import json
 import re
 
-import baslatici_sira_duzenegi as d
-import capraz
-import i18n_yardimci as iy
 import pytest
+
+from pemf_testkit import baslatici_sira_duzenegi as d
+from pemf_testkit import capraz
+from pemf_testkit import i18n_yardimci as iy
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 _AD = {"lang-tr": "Türkçe", "lang-en": "English"}

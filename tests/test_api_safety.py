@@ -3,7 +3,8 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)
@@ -84,9 +85,10 @@ def test_session_start_dedups_coil_ids(client, tmp_path, monkeypatch):
     yapılsa YEŞİL). Artık GERÇEK HardwareController (kayıtçı kuyruk) + tmp tedavi DB'si ile 200'e
     ULAŞILIR; aralık dışı (9) ve tekrarlar düşer, her bobin donanıma TEK KEZ başlatılır."""
     from database.treatment_history_db import TreatmentHistoryDB
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import coil_run_tracker, live_state
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

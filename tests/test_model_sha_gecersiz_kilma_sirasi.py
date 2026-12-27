@@ -23,12 +23,13 @@ sha yazilir). Bu dosya YAPIYI kilitler (yorum-soyulmus kaynakta): iki model dong
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import pytest
-from kaynak_soyucu import rust_soy
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.kaynak_soyucu import rust_soy
+
+_KOK = kok()
 _FLOW = _KOK / "launcher" / "core" / "src" / "flow.rs"
 
 

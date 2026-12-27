@@ -19,81 +19,20 @@ alınarak (C2-1.1 kapısıyla aynı yol).
 
 from __future__ import annotations
 
-import threading
 import time
 
-import ai_pro_aparati as ap
-import numpy as np
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.ortak.YS2a_B1_ai_pro_seans_KAYDI_gercek_surus import D_PLAN, _dongu_bitmesini_bekle, _ortam
 
-D_PLAN = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
-P_PLAN = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
-DONGU_IP = ap.DONGU_IP_ADI
-ENGEL_UYUMSUZ = {"engel": "plakaUyumsuz", "engel_ek": {"bulunan": 9, "sapma": 7.3}}
 ENGEL_KAYDI = {"engel": "plakaKaydi", "engel_ek": {"gorulen": 17, "sapma": 17.0}}
 HEDEF_DOZ = 1.43
 
 
-class _SahteKamera:
-    def __init__(self, *a, **k):
-        pass
-
-    def isOpened(self):  # noqa: N802
-        return True
-
-    def read(self):
-        return True, np.zeros((8, 8, 3), dtype=np.uint8)
-
-    def release(self):
-        pass
-
-
-def _ortam(monkeypatch, tmp_path, *, pencere_s: float, mod: str):
-    from servers import ai_pro_hedef
-
-    ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
-    durum = {"mod": mod, "engel": dict(ENGEL_UYUMSUZ)}
-
-    def _lok(f, oid):
-        b = durum["mod"] != "kayip"
-        return (b, 10.0, 20.0, 30.0, 0.9 if b else 0.0, None, True)
-
-    def _tahmin(x, y, z, oid):
-        sag = ns.air._aktif_saglayici()
-        if durum["mod"] == "engel":
-            sag.son_odak_engel = dict(durum["engel"])  # ürünün `_odak_predict`i gibi: engel → sıfır plan
-            return [0.0] * 7, [0.0] * 7, 0.0
-        sag.son_odak_engel = None
-        return list(D_PLAN), list(P_PLAN), 0.5
-
-    petri = ai_pro_hedef.saglayici_al("petri")
-    monkeypatch.setattr(petri, "son_odak_engel", None, raising=False)
-    monkeypatch.setattr(ns.air.cv2, "VideoCapture", _SahteKamera)
-    monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
-    monkeypatch.setattr(ai_pro_hedef.PetriSaglayici, "yukle", lambda self: None)
-    monkeypatch.setattr(ns.air, "_arastirma_aipro_kapisi", lambda s: None)
-    monkeypatch.setattr(ns.air, "_duzlem_kalibrasyonu_kapisi", lambda s: None)
-    monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 3600.0)
-    monkeypatch.setattr(ns.air, "_SABIT_NUMUNE_TOLERANS_S", pencere_s, raising=False)
-    monkeypatch.setattr(ns.air, "_localize_organ", _lok)
-    monkeypatch.setattr(ns.air, "_predict_and_drive", _tahmin)
-    monkeypatch.setattr(ns.air, "_doz_hatasi_bildirilen", {"anahtar": "<test-öncesi>"})
-    return ns, durum
-
-
 def _teldeki_duty(o) -> tuple:
-    from kayitci_donanim import paket_coz
+    from pemf_testkit.kayitci_donanim import paket_coz
 
     paketler = o.hc.core._hw_send_queue.paketler
     return tuple(round(float(x), 4) for x in paket_coz(paketler[-1])[0][:7]) if paketler else ()
-
-
-def _dongu_bitmesini_bekle(sure: float) -> bool:
-    son = time.monotonic() + sure
-    while time.monotonic() < son:
-        if not any(t.name == DONGU_IP and t.is_alive() for t in threading.enumerate()):
-            return True
-        time.sleep(0.05)
-    return False
 
 
 def _satir(ns, sid) -> dict:
@@ -111,7 +50,7 @@ def _kos(
     monkeypatch, tmp_path, *, mod: str, model: str = "petri", organ: int = 1, senaryo=None, pencere_s: float = 1.0
 ) -> dict:
     """Onaylı seans başlatır, `senaryo(ns, durum)`u koşar, süreyi doldurur, döngü bitince satırı döner."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns, durum = _ortam(monkeypatch, tmp_path, pencere_s=pencere_s, mod=mod)
     if model == "kedi":
@@ -243,8 +182,9 @@ def test_KRITIK_B1_kedi_HEDEF_KAYBI_ile_biten_seans_DURDURULDU_neden_hedef_kaybi
 import csv  # noqa: E402
 import io  # noqa: E402
 
-import capraz  # noqa: E402
 import pytest  # noqa: E402
+
+from pemf_testkit import capraz  # noqa: E402
 
 BEKLENEN = {"tr": "Durduruldu (plaka kaydı)", "en": "Stopped (plate moved)"}
 
@@ -386,7 +326,7 @@ def test_sabit_numune_neden_kodu_ENGELSIZ_karede_son_lokalizasyondan(monkeypatch
 def test_KRITIK_B1_genel_SEANS_DURDUR_ucu_da_ayni_duzeltmeyi_yazar(monkeypatch, tmp_path):
     """Plaka doğrulanamadı (hiç sürülmedi) → operatör genel `/api/session/stop` ile durdurdu → "Durduruldu (plaka doğrulanamadı)",
     0 dk, doz 0 (AI Pro durdur ucuyla aynı kural; kapanış yolu farklı)."""
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns, durum = _ortam(monkeypatch, tmp_path, pencere_s=1.0, mod="engel")
     try:

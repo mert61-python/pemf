@@ -18,8 +18,9 @@ import time
 import types
 import uuid
 
-import capraz
 import pytest
+
+from pemf_testkit import capraz
 
 _PORT = "COM239"
 

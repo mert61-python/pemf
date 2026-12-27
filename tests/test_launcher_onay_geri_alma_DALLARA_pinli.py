@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """D1.35 · B-10.46 · B-10.47 — launcher'ın güncelleme ONAY / GERİ-ALMA kararı doğru DALA pinli.
 
-Denetleyiciler `tests/launcher_onay_karari.py`'de; gerçek `main.rs`'e uygulanan kapılar
+Denetleyiciler `tools/testkit/src/pemf_testkit/launcher_onay_karari.py`'de; gerçek `main.rs`'e uygulanan kapılar
 `test_runtime_geri_alma_dongusu_bagli.py` ve `test_saglik_db_kapisi_bagli.py`'dedir (adları
 korundu). Bu dosya denetleyicilerin ve Rust yorum soyucusunun KENDİSİNİ kanıtlar (Ö.6): gerçek
 `main.rs` metnine bellek içinde uygulanan her mutantta ilgili denetleyici KIRMIZI olmalı,
@@ -15,13 +15,14 @@ Bu dal kör kapıyla korunuyordu.
 from __future__ import annotations
 
 import pytest
-from launcher_onay_karari import (
+
+from pemf_testkit.launcher_onay_karari import (
     MAIN_RS,
     db_kapisi_denetle,
     err_kolu_denetle,
     onay_sirasi_denetle,
 )
-from rs_soyucu import ifade_deseni, rs_soy, ust_duzey_eslesmeler
+from pemf_testkit.rs_soyucu import ifade_deseni, rs_soy, ust_duzey_eslesmeler
 
 # ── Rust yorum soyucusu öz-denetimi ─────────────────────────────────────────
 

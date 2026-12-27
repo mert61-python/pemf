@@ -26,11 +26,12 @@ import os
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok, suit_modulu
+
+_KOK = kok()
 _KARANTINA = "tests/test_anahtar_uyusmazligi_karantina.py"
 _SIFRELEME = "tests/test_patient_encryption.py"
 
@@ -53,7 +54,7 @@ def test_KRITIK_modul_yeniden_yuklense_de_db_GUNCEL_sinifi_kurar(tmp_path, monke
     import database
     import database.patient_database as eski
 
-    sifreleme_testi = importlib.import_module("test_patient_encryption")  # takastan ÖNCE yüklenmiş olmalı
+    sifreleme_testi = suit_modulu("test_patient_encryption")  # takastan ÖNCE yüklenmiş olmalı
     monkeypatch.setattr(database, "patient_database", eski)
     monkeypatch.delitem(sys.modules, "database.patient_database")
     yeni = importlib.import_module("database.patient_database")

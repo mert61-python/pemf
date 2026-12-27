@@ -21,7 +21,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 W = KOK / ".github" / "workflows"
 URUN = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))["urun_python"]
 

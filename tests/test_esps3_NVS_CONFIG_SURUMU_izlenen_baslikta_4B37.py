@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import re
 
-import test_esp8266_CONFIG_SURUMU_izlenen_baslikta_D414 as d414
-from c_soyucu import c_soy
+from pemf_testkit.c_soyucu import c_soy
+from pemf_testkit.ortak import esp8266_CONFIG_SURUMU_izlenen_baslikta_D414 as d414
 
 S3 = "firmware/esps3_pemf_coil"
 BIRIMLER = (f"{S3}/NetworkManager.cpp", f"{S3}/BLEProvisioning.cpp")

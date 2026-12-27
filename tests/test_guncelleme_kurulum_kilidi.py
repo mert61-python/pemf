@@ -22,13 +22,14 @@ kullanıcı güncelleme sürerken "Onar"a basarsa iki akış `runtime.new` üzer
 """
 
 import re
-from pathlib import Path
 
 import pytest
-from i18n_yardimci import katalog
-from kaynak_soyucu import rust_soy
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+from pemf_testkit.i18n_yardimci import katalog
+from pemf_testkit.kaynak_soyucu import rust_soy
+
+_KOK = kok()
 _MAIN_RS = _KOK / "launcher" / "app" / "src" / "main.rs"
 
 
@@ -62,7 +63,7 @@ def test_KRITIK_kilit_seans_kapisindan_ONCE_alinir(rs):
     i_kilit = g.index("kurulum_kilidi_al")
     # KP-6 D6: seans kapısı `KomutOrtami` bağında (`guncelleme_kapisi`); üretim impl'i (kabuk.rs) `aktif_seans_kapisi`ni çağırır.
     i_seans = g.index("ortam.guncelleme_kapisi(")
-    kabuk = (Path(__file__).resolve().parents[1] / "launcher" / "app" / "src" / "kabuk.rs").read_text(encoding="utf-8")
+    kabuk = (kok() / "launcher" / "app" / "src" / "kabuk.rs").read_text(encoding="utf-8")
     b = kabuk.find("fn guncelleme_kapisi(")
     assert b != -1 and "aktif_seans_kapisi(root)" in kabuk[b : b + 200], (
         "üretim bağı seans kapısını (aktif_seans_kapisi) çağırmıyor"

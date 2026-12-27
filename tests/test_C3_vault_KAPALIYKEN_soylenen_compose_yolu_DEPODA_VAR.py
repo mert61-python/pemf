@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import re
 import socket
-from pathlib import Path
 
 import pytest
-from betik_alt_sureci import betik_modulu
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+from pemf_testkit.betik_alt_sureci import betik_modulu
+
+KOK = kok()
 YASAK = {8000, 8100, 1883, 5173, 8177, 8200}
 
 

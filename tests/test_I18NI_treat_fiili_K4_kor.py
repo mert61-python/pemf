@@ -12,13 +12,10 @@ from __future__ import annotations
 
 import json
 import re
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-for p in (KOK, KOK / "tests"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from pemf_testkit import kok
+
+KOK = kok()
 
 from tools.i18n import ortak  # noqa: E402
 
@@ -38,7 +35,7 @@ def test_EN_treat_fiili_TR_tedavi_yokken_gecmez():
 
 
 def test_K4_sozlugu_treat_fiilini_YAKALAR():
-    import test_i18n_terim_K4 as k4
+    from pemf_testkit.ortak import i18n_terim_K4 as k4
 
     sozluk = json.loads((KOK / "tools" / "i18n" / "terimler.json").read_text(encoding="utf-8"))
     tr = {"a": "Acil durdurma düğmesi ve hedef kontrolü: seans, uygulanacak bölge güvenle tespit edilmeden başlamaz."}

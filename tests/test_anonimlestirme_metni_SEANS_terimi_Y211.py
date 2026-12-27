@@ -7,11 +7,12 @@ session". Hukuki sorumluluk metni (kararın tek istisnası) bu anahtarlarda değ
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 ANAHTARLAR = ("anonimBekleyen_one", "anonimBekleyen_other", "anonimOnayli", "kapaliAnonim")
 
 

@@ -16,15 +16,9 @@ import json
 import re
 from pathlib import Path
 
+from pemf_testkit import kok
 
-def _kok() -> Path:
-    for p in Path(__file__).resolve().parents:
-        if (p / "launcher" / "i18n" / "en.json").is_file() and (p / "frontend" / "ui").is_dir():
-            return p
-    raise AssertionError("depo kökü bulunamadı")
-
-
-KOK = _kok()
+KOK = kok()
 EN_KATALOGLAR = [
     *sorted((KOK / "frontend/ui/src/i18n/en").glob("*.json")),
     *sorted((KOK / "frontend/web/src/i18n/en").glob("*.json")),

@@ -22,11 +22,12 @@ import base64
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
-GUII = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+GUII = kok()
 
 
 # ── alt komut yönlendirmesi ──────────────────────────────────────────────────

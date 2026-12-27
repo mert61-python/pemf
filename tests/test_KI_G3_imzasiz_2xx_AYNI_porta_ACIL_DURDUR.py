@@ -23,9 +23,10 @@ import sys
 from pathlib import Path
 
 import pytest
-import test_D3I_teardown_inno_YANITLI_yavas_hata_ACIL_DURDURa_duser as d3i
-import test_nsis_estop_IMZASI_YLI_A3_3 as nsis
-import test_teardown_ve_nssm_DAVRANIS_pwsh as h
+
+from pemf_testkit.ortak import D3I_teardown_inno_YANITLI_yavas_hata_ACIL_DURDURa_duser as d3i
+from pemf_testkit.ortak import nsis_estop_IMZASI_YLI_A3_3 as nsis
+from pemf_testkit.ortak import teardown_ve_nssm_DAVRANIS_pwsh as h
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows betik anlamı")
 

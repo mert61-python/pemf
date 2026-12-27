@@ -14,11 +14,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 NOTLAR = KOK / "docs" / "surum_notlari.json"
 TASLAK = {
     "app": "2.4.3",

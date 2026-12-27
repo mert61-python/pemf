@@ -14,7 +14,9 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-_YOL = Path(__file__).with_name("test_headless_bekcisi_KOR_BICIMLERI_gorur_D428.py")
+from pemf_testkit import suit_dosyasi
+
+_YOL = suit_dosyasi("test_headless_bekcisi_KOR_BICIMLERI_gorur_D428.py")
 _spec = importlib.util.spec_from_file_location("zz_d428_bekci_4b13", _YOL)
 d428 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(d428)

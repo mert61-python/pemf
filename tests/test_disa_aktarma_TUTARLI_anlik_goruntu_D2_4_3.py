@@ -22,7 +22,8 @@ import threading
 import time
 
 import pytest
-import veri_tasima_aparati as vta
+
+from pemf_testkit import veri_tasima_aparati as vta
 
 PAROLA = "D2-4-3-parola"
 

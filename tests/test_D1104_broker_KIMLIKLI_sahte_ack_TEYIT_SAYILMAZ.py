@@ -28,9 +28,10 @@ import threading
 import time
 import types
 
-import capraz
-import mosquitto_aparat as ma
 import pytest
+
+from pemf_testkit import capraz
+from pemf_testkit import mosquitto_aparat as ma
 
 _ESP_YOK = "mosquitto ikilisi yok (Linux CI) — Windows CI aynı kapıyı paketteki mosquitto 2.0.18 ile koşar"
 _ACK_BEKLEME_SN = 2.8  # ürünün E-stop ack bekçisi 2.0 sn bekler
@@ -49,9 +50,10 @@ def _kimlik_modulu():
 def _ortam(monkeypatch, tmp_path, *, hazirla: bool = True):
     if ma.ikili() is None:
         capraz.atla(_ESP_YOK)
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api0
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     gercek_yayin, gercek_bekci = api0._mqtt_publish, api0._estop_ack_watch
     monkeypatch.setenv("PEMF_DEVICE_IDENTITY_DIR", str(tmp_path / "makine"))

@@ -24,11 +24,7 @@ import socket
 import threading
 import time
 
-from test_O11_STOP_yollari_ORTAK_HAVUZA_bagli_DEGIL import (  # noqa: F401 — fikstür
-    _bobin1_sur,
-    _ilk_stop_stm,
-    aparat,
-)
+from pemf_testkit.ortak.O11_STOP_yollari_ORTAK_HAVUZA_bagli_DEGIL import _bobin1_sur, _ilk_stop_stm, aparat
 
 
 def _bos_port() -> int:

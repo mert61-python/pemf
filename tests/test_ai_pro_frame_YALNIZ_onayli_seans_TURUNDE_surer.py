@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import random
 
-import ai_pro_aparati as ap
 import pytest
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
 
@@ -39,7 +40,7 @@ def _rastgele_modlar(n: int = 35) -> list:
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     try:

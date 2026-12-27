@@ -137,7 +137,7 @@ def main():
     # Gomulu Python dagitiminda python310._pth IZOLE mod acar → PYTHONPATH YOK SAYILIR ve
     # betik dizini sys.path'e girmez ("No module named 'controllers'"). Uretimde sorun degil
     # (frozen EXE her seyi bundle'lar); kaynaktan calistirirken yolu acikca ekleyen bir
-    # bootstrap ile baslat (tests/conftest.py ile ayni desen).
+    # bootstrap ile baslat (tools/testkit/src/pemf_testkit/plugin.py ile ayni desen).
     boot = (
         "import sys, runpy; "
         f"sys.path.insert(0, r'{GUII}'); "

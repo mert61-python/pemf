@@ -24,9 +24,10 @@ import hashlib
 import re
 import subprocess
 from functools import lru_cache
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @lru_cache(maxsize=1)

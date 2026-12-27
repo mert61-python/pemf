@@ -20,7 +20,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
 
 _KILITLI_SARMAL = """import os

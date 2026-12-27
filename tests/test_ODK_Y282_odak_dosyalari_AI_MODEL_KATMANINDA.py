@@ -13,12 +13,11 @@ import os
 import subprocess
 
 import pytest
-from test_her_model_agirligi_bir_PAKETE_duser_D427 import (  # noqa: F401 — aparat (spec'in datas listesi)
-    _mmz,
-    spec_datas,
-)
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from pemf_testkit import kok
+from pemf_testkit.ortak.her_model_agirligi_bir_PAKETE_duser_D427 import _mmz, spec_datas
+
+KOK = str(kok())
 DOSYALAR = (
     ("alan_tablosu.npz", "e_tablosu.npz")
     + tuple(f"model_{k}.onnx" for k in ("TUM_PETRI", "KUYUCUK", "FANTOM", "KEDI_TV", "KEDI_ORGAN"))

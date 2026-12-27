@@ -15,7 +15,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from test_firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import _ac, _yeni_surec, ortam  # noqa: F401 — fikstür
+from pemf_testkit.ortak.firmware_otomatik_ONKOSULLAR_Y80_Y81_Y82_LN import (  # noqa: F401 — fikstür
+    _ac,
+    _yeni_surec,
+    ortam,
+)
 
 
 def _yazma_bozan(o, *, yeni_hata: bool, yedek_hata: bool, yeni_bozuk: bool = False):

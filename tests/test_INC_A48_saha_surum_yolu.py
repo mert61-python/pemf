@@ -16,7 +16,9 @@ import json
 import re
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 MD = KOK / "docs" / "SAHA-TEST-LISTESI.md"
 HTML = KOK / "docs" / "saha-test-listesi.html"
 UI = KOK / "frontend" / "ui" / "src"

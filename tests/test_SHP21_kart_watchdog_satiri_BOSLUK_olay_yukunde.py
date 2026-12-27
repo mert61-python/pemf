@@ -13,10 +13,11 @@ from __future__ import annotations
 import time
 
 import pytest
-from test_DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import WATCHDOG, _olay_sayaci, _wd
-from test_hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _surulen_bobin
 from utils import canlilik_bekcisi as cb
 from utils import uyku_onleyici as uo
+
+from pemf_testkit.ortak.DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ import WATCHDOG, _olay_sayaci, _wd
+from pemf_testkit.ortak.hwsender_CANLANDIRMA_bayat_RUN_yazmaz import _aparat, _surulen_bobin
 
 _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 

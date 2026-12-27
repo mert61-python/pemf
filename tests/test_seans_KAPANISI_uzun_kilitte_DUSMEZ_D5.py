@@ -23,9 +23,10 @@ KILIT_SN = 7.0  # busy_timeout (5 sn) ÜSTÜ — bir denemeyi düşürür, ikinc
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import operator_tokens
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     operator_tokens.temizle_hepsi()
@@ -41,7 +42,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _baslat_ve_sur(o):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     _pid, r = ap.onayli_baslat(o, organ=0)
     assert r.status_code == 200, r.text[:200]
@@ -118,6 +119,6 @@ def test_KARSIT_kalici_kilitte_yeniden_deneme_SINIRLI_kapanis_dongu_disi_ve_biti
 
 
 def ap_calisan(o):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     return bool(ap.calisan(o))

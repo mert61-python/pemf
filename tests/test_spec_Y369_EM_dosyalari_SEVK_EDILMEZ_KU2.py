@@ -20,11 +20,12 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tests"))
+from pemf_testkit import kok
 
-import test_her_model_agirligi_bir_PAKETE_duser_D427 as d427  # noqa: E402
-from paket_sozlesmesi_aynasi import sozlesme_aynasi  # noqa: E402
+KOK = kok()
+
+from pemf_testkit.ortak import her_model_agirligi_bir_PAKETE_duser_D427 as d427  # noqa: E402
+from pemf_testkit.paket_sozlesmesi_aynasi import sozlesme_aynasi  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 
@@ -87,8 +88,6 @@ def test_on_kosul_test_yollari_PAKET_DISI_Y369_kaydinda():
     """Düzenek gerçek Y369 kayıtlarını kullanır — yollar listeden çıkarsa test sahte yeşil vermesin."""
     # Modül `test_make_model_zip_atomik` / DK ile AYNI adla (`make_model_zip`) yüklenir: `tools.build.make_model_zip` adıyla ikinci
     # kopya o kapının "modül İKİ isimle yüklenmiş" denetimini aynı xdist işçisinde düşürüyordu (ölçüldü KU2 Y30, 04-12).
-    if str(KOK / "tools" / "build") not in sys.path:
-        sys.path.insert(0, str(KOK / "tools" / "build"))
     import make_model_zip
 
     for rel in (_RA_EM, _MODUL_EM):

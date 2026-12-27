@@ -20,7 +20,8 @@ import time
 
 import httpx
 import pytest
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, sayimlar, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, sayimlar, uclari_bagla
 
 
 def _iki_cihaz(tmp_path, monkeypatch):
@@ -106,7 +107,7 @@ def test_KRITIK_D2E02_geri_yukleme_SURERKEN_disa_aktarma_409(tmp_path, monkeypat
 
 def test_KARSIT_D2E02_ARDISIK_ikinci_geri_yukleme_REPLACE_ile_calisir_kilit_BIRAKILIR(tmp_path, monkeypatch):
     api, a, (tb, hb), paket, kaynak = _iki_cihaz(tmp_path, monkeypatch)
-    from veri_tasima_aparati import istekler
+    from pemf_testkit.veri_tasima_aparati import istekler
 
     try:
         govde = {"passphrase": PAROLA, "blob_b64": paket["data_b64"], "confirm": "REPLACE_ALL"}

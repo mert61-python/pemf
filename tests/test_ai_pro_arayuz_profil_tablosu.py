@@ -21,12 +21,11 @@ BU KAPI NE ÖLÇER (jest'in ölçmediklerini):
 """
 
 import ast
-import pathlib
 import re
 
-import capraz
+from pemf_testkit import capraz, kok
 
-_KOK = pathlib.Path(__file__).resolve().parents[1]
+_KOK = kok()
 _PROFIL = "frontend/ui/src/components/domain/aiProProfilleri.ts"
 _PANEL = "frontend/ui/src/components/domain/AiProPanel.tsx"
 _KARTLAR = "frontend/ui/src/components/domain/aipro/ModelSecimKartlari.tsx"
@@ -158,7 +157,7 @@ def _kullanici_metinleri(src: str) -> "list[str]":
 
 def _katalog_metinleri(gorece: str) -> "list[str]":
     """I18N: göç sonrası `<Text>` gövdesi `{t("anahtar")}` olur — kapı KÖR kalmasın diye dosyanın kullandığı her anahtarın TR ve EN değeri de taranır."""
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     cikti: list[str] = []
     for dil in ("tr", "en"):
@@ -236,7 +235,7 @@ def test_KRITIK_otonom_kapisi_metni_PROFILE_gore():
     """Terminoloji (karar #12): araştırmacı bir HEKİM değildir. Kapı AYNI, metin role uygun."""
     # I18N-P1: metin kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (kaynak iki anahtarı role göre seçer; TR değerleri aynı ölçütten
     # geçer, EN değerleri de rol ayrımını korur)
-    import i18n_yardimci as iy
+    from pemf_testkit import i18n_yardimci as iy
 
     src = _oku(_AIHUB)
     m = re.search(

@@ -20,9 +20,10 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 CHANGELOG = KOK / "CHANGELOG.md"
 NOTLAR = KOK / "docs" / "surum_notlari.json"
 #: A-47 (48 °C otomatik durdurma kaldırıldı) sahaya İLK bu sürümle çıkar — sabit (versions.json ilerlese de bu sürümün notu doğru kalmalı).

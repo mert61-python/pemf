@@ -19,10 +19,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-REPO = Path(__file__).resolve().parent.parent
+from pemf_testkit import capraz, kok
+
+REPO = kok()
 PS1 = REPO / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 PWSH = shutil.which("pwsh")
 pytestmark = pytest.mark.skipif(

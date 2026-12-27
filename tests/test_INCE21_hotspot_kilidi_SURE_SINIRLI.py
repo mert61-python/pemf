@@ -16,11 +16,12 @@ import os
 import re
 import subprocess
 import time
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 PS1 = KOK / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 BACKEND = KOK / "apps" / "backend" / "backend_service.py"
 

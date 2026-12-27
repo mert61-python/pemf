@@ -26,7 +26,8 @@ import threading
 from pathlib import Path
 
 import pytest
-from exe_kapisi_surucusu import YALITIM_DEGISKENLERI, AltSurecVekili, urun_senaryolari_modulu
+
+from pemf_testkit.exe_kapisi_surucusu import YALITIM_DEGISKENLERI, AltSurecVekili, urun_senaryolari_modulu
 
 #: Sahibin servis portları — burada PİNLİ (ürün betiğinden okunmaz).
 SAHIP_PORTLARI = frozenset({8000, 8100, 1883, 5173, 8177, 8200})

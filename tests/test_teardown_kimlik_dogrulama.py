@@ -21,7 +21,7 @@ Bu dosya iki şeyi ÖLÇER (metin grep'i değil, davranış):
 
 ⚠️ GERÇEK KİMLİK KASASINA DOKUNULMAZ (1-C §9 #16 → 1-D hijyen): eskiden Python yalın `cmdkey /add:PEMF_GATE_<uuid>`
 ile GERÇEK kasaya yazıp `finally`de siliyordu (her tam süitte 8 çağrı; süreç arada ölürse sahte kayıt kalırdı). Artık
-fonksiyonun `& cmdkey` çağrıları PATH başındaki KAYITÇIYA gider (`tests/kayitci_cmdkey.py`, e035b25 deseni), Python
+fonksiyonun `& cmdkey` çağrıları PATH başındaki KAYITÇIYA gider (`tools/testkit/src/pemf_testkit/kayitci_cmdkey.py`, e035b25 deseni), Python
 tarafı kayıtçıyı TAM YOLLA çağırır ve yalın `cmdkey` süreci başlatılırsa test KIRMIZI olur (bekçi).
 
 Çalıştırma: yalnız Windows + pwsh (cmdkey Windows'a özgü). Fonksiyon AST ile ÇIKARILIR;
@@ -38,11 +38,11 @@ import sys
 import uuid
 from pathlib import Path
 
-import capraz
-import kayitci_cmdkey
 import pytest
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kayitci_cmdkey, kok
+
+_KOK = kok()
 _TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
 _FOOTPRINT = _KOK / "backend" / "server" / "scripts" / "pemf_footprint.ps1"
 _SECRETS = _KOK / "apps" / "backend" / "utils" / "secrets_manager.py"

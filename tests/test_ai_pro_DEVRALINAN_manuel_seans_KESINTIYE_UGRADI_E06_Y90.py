@@ -14,8 +14,8 @@ import pytest
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -56,7 +56,7 @@ def _durum(o, sid):
 
 
 def test_KRITIK_Y90_AI_Pro_devraldigi_manuel_seans_KESINTIYE_UGRADI(o):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     manuel = _manuel_baslat(o)
     _pid, r = ap.onayli_baslat(o, organ=2)

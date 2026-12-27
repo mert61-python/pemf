@@ -15,8 +15,9 @@ alanın değeri başka bir alanın geçerli aralığında bile olsa bobin/alan e
 from __future__ import annotations
 
 import pytest
-from kayitci_donanim import gercek_hc, paket_coz
-from topoloji import TUM_STM
+
+from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
+from pemf_testkit.topoloji import TUM_STM
 
 _BOBINLER = sorted(TUM_STM)
 # bobin → (frekans Hz, duty %, faz °, süre dk) — her alan bobinden bobine ve alandan alana farklı

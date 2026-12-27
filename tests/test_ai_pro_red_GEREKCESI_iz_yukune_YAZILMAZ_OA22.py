@@ -14,8 +14,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from kd_kalibrasyon_yardimci import (
-    odak_tahminci,  # noqa: F401  ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
+
+from pemf_testkit.kd_kalibrasyon_yardimci import (
+    odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
 
 GEREKCE = "Ayşe Yılmaz'ın kedisi Pamuk — böbrek değerleri kötü, lokalizasyon hatalı"
@@ -23,7 +24,7 @@ GEREKCE = "Ayşe Yılmaz'ın kedisi Pamuk — böbrek değerleri kötü, lokaliz
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     o = ap.kur(monkeypatch, tmp_path)
     try:

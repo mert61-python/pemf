@@ -24,7 +24,7 @@ yesil gecti. "Kararsiz test" denip gecilecek sinif DEGIL — hangi testi vuracag
 rastgele ve vurdugunda YANLIS bir teshis uretir ("timeout metni bozuldu" derken metin
 gayet yerinde).
 
-DUZELTME: `tests/conftest.py` icinde autouse teardown fixture'i `_ack_bekcilerini_bosalt`
+DUZELTME: `tools/testkit/src/pemf_testkit/plugin.py` icinde autouse teardown fixture'i `_ack_bekcilerini_bosalt`
 — bekleyen Event'leri SET eder (thread oldurulemez, ama beklemesi kisaltilabilir), sonra
 `start-ack-*` / `estop-ack-*` thread'lerini join eder ve kayit sozlugunu temizler.
 
@@ -34,16 +34,14 @@ Fixture kaldirilirsa ikinci test KIRMIZI olur (mutasyonla dogrulandi).
 
 from __future__ import annotations
 
-import sys
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import PLUGIN_YOLU, kok
+
+KOK = kok()
 
 
 def _api():
@@ -81,7 +79,7 @@ def test_KRITIK_onceki_testin_bekcisi_SONRAKI_teste_yazmaz(monkeypatch):
     Bir onceki test (yukaridaki) bir bekci birakti. Fixture calistiysa o bekci bu test
     baslamadan ONCE bitmis olmali; calismadiysa ~2 sn sonra BU testin listesine yazar.
 
-    MUTASYON: `tests/conftest.py`teki `_ack_bekcilerini_bosalt` fixture'ini sil -> KIRMIZI.
+    MUTASYON: `tools/testkit/src/pemf_testkit/plugin.py`teki `_ack_bekcilerini_bosalt` fixture'ini sil -> KIRMIZI.
     """
     api = _api()
     uyarilar: list = []
@@ -127,7 +125,7 @@ def test_KARSIT_KANIT_fixture_conftestte_DURUYOR():
     VARLIGINI ucuza kilitler."""
     import re
 
-    src = (KOK / "tests" / "conftest.py").read_text(encoding="utf-8")
+    src = PLUGIN_YOLU.read_text(encoding="utf-8")
     kod = "\n".join(re.sub(r"#.*$", "", s) for s in src.splitlines())
     assert "_ack_bekcilerini_bosalt" in kod, (
         "conftest'teki ack bekcisi bosaltma fixture'i KAYBOLMUS -> sizinti geri gelir"

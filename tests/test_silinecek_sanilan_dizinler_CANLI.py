@@ -44,10 +44,11 @@ import re
 import subprocess
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 _API = KOK / "apps" / "backend" / "servers" / "api_server.py"
 _SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 _INSTALLER = KOK / "tools" / "build" / "build_installer.ps1"

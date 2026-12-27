@@ -15,14 +15,15 @@ DÜZELTME: yazım sınırı 8,5 px + "oynamış" eşiği 10 mm (KA1 + 15-12 öl�
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-import i18n_yardimci as iy
 from servers import ai_pro_hedef
 from servers import ai_router as air
-from test_KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi import _meta
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import kok
+from pemf_testkit.ortak.KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi import _meta
+
+_KOK = kok()
 
 
 def _ui(dil: str) -> dict:

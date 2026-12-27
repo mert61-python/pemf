@@ -6,7 +6,7 @@ Ortak sözleşme `frontend/ui/src/screens/__tests__/__fixtures__/davranis/{acilD
 istekleri ve sunucu yanıtına göre gösterdiğini sınar; bu dosya AYNI istekleri GERÇEK uçlara gönderip karta giden baytları, mandalı ve
 yanıtları sınar. Beklenen değerler sahip kararlarından (Ö.4-Y8 · A-63 · BI-B1 · Y4 · Y74 · Y20 / Y221), koddan DEĞİL.
 
-SAHTE EN ALT KATTA (`tests/sanal_kart.py`): pyserial `Serial` + port listesi + ESP UDP soketi + 1883 sondası + HC saati. Kartın
+SAHTE EN ALT KATTA (`tools/testkit/src/pemf_testkit/sanal_kart.py`): pyserial `Serial` + port listesi + ESP UDP soketi + 1883 sondası + HC saati. Kartın
 NACK'i simülatörün KENDİ çözücüsünden gelir ve GERÇEK okuyucu → olay veriyolu → api_server işleyicisi yolundan geri döner.
 """
 
@@ -15,7 +15,8 @@ from __future__ import annotations
 import time
 
 import pytest
-from sanal_kart import (
+
+from pemf_testkit.sanal_kart import (
     acik_kosular,
     bekle,
     bilinmeyen_alanlar,

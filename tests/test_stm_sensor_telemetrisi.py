@@ -28,14 +28,13 @@ damgası okunur.
 from __future__ import annotations
 
 import copy
-import sys
-from pathlib import Path
 
 import pytest
-from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+from pemf_testkit.akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
+
+KOK = kok()
 
 
 # ── 1. Firmware → satır → olay gövdesi ───────────────────────────────────────
@@ -307,7 +306,7 @@ def test_KRITIK_dakika_akumulatoru_OLCULMEYEN_alani_BIRIKTIRMEZ(kur, monkeypatch
         api._active_session["is_active"] = True
     try:
         # 1-B inceleme (i4/D1.41): tek tur İŞ PARÇACIĞINA YEREL (süreç geneli sleep yaması uyuyan iş parçacıklarını öldürür)
-        from dongu_tek_tur import bir_tur_kos
+        from pemf_testkit.dongu_tek_tur import bir_tur_kos
 
         uyku, hatalar = bir_tur_kos(api._sensor_persistence_loop)
         assert (uyku, hatalar) == (1, []), f"sensör döngüsü turu: uyku={uyku} hata={hatalar}"

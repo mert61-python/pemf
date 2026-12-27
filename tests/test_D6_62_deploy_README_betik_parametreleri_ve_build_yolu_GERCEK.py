@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import os
 import re
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 README = KOK / "infra" / "deploy" / "README.md"
 #: "kurucu / installer" — Inno kurucusu (`tools/build/PEMF_Backend_Setup.iss`) `setup_services.ps1`'i çağırır (README §2).
 KURUCU_BETIGI = "setup_services.ps1"

@@ -29,9 +29,10 @@ Kapilar mutasyonla KIRMIZI gorulmustur (2026-09-17; D0Ö.18 2026-09-29/30).
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "dev" / "vault_emanet.py"
 
 

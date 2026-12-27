@@ -15,11 +15,10 @@ yalnız model+cell mevcut makinelerde (geliştirme/GPU) koşar.
 from __future__ import annotations
 
 import importlib.util
-from pathlib import Path
 
-import capraz
 import pytest
-import sure_siniri
+
+from pemf_testkit import capraz, kok, sure_siniri
 
 # D5-F (K5-F P5): eskiden düz `importorskip` / `pytest.skip(allow_module_level=True)` — yayın makinesinin ZORUNLU kipinde de
 # modül sessizce atlanıyordu. Artık `capraz` (varsayılanda atlar, ZORUNLU=1'de toplama HATASI).
@@ -27,7 +26,7 @@ capraz.paket_yoksa_atla("torch", sebep="torch yok (CI) — gerçek-model testi a
 capraz.paket_yoksa_atla("celldetection", sebep="celldetection kurulu değil — gerçek-model testi atlanır")
 cv2 = capraz.paket_yoksa_atla("cv2")
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 GIRDI = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri"
 
 if importlib.util.find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn") is None:

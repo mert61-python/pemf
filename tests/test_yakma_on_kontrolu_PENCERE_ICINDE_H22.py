@@ -24,16 +24,18 @@ import importlib
 from pathlib import Path
 
 import pytest
-from stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
+
+from pemf_testkit.stlink_sahte import listeli  # T-b: sahte yakıcı `-l st-link` prob listesini de verir
 
 BANNER = "-> STM_READY: DDS v2.4 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) Waiting for commands..."
 
 
 @pytest.fixture()
 def zincir(monkeypatch, tmp_path):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import live_state as ls
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     fm = importlib.import_module("servers.firmware_manager")
     sy = importlib.import_module("utils.stm_yakma")

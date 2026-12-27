@@ -18,10 +18,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import capraz
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+
+KOK = kok()
 PETRI = KOK / "ai_hub" / "inference_petri_dish" / "petri_cv_v2" / "cabin_config_v2.yaml"
 FANTOM = KOK / "ai_hub" / "inference_em_fantom" / "phantom_cv_v3" / "cabin_config_v3.yaml"
 KEDI = KOK / "ai_hub" / "inference_cat_organ" / "cabin_config_example.yaml"

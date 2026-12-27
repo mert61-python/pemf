@@ -10,7 +10,12 @@ Kapı: GERÇEK uçlar + GERÇEK `HardwareController` + tmp tedavi DB'si (D1.99 d
 from __future__ import annotations
 
 import pytest
-from test_kayit_donanima_GIDEN_degeri_yazar import _B1, _seans, ortam  # noqa: F401 — düzenek (fikstür) paylaşılır
+
+from pemf_testkit.ortak.kayit_donanima_GIDEN_degeri_yazar import (  # noqa: F401 — düzenek (fikstür) paylaşılır
+    _B1,
+    _seans,
+    ortam,
+)
 
 
 def _degisiklik_frekanslari(db, sid) -> list[float]:

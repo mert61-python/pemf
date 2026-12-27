@@ -20,10 +20,11 @@ model değiştirilebilseydi, onaylanan modelden BAŞKA bir modelin dozu sürüle
 import io
 import time
 
-import ai_pro_aparati as ap
 import pytest
 from fastapi.testclient import TestClient
-from kd_kalibrasyon_yardimci import (
+
+from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
 

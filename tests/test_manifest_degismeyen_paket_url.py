@@ -43,7 +43,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+KOK = kok()
 BETIK = KOK / "tools" / "release" / "make_manifest.py"
 PY = sys.executable
 

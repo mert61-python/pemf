@@ -21,7 +21,8 @@ import types
 
 import pytest
 from fastapi.testclient import TestClient
-from topoloji import ESP_BOBIN
+
+from pemf_testkit.topoloji import ESP_BOBIN
 
 GOVDE = {"start": True, "freq": 100, "duty": 50, "phase": 0, "duration": 60}
 

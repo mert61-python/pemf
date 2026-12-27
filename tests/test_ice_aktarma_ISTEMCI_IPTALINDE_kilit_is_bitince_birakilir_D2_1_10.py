@@ -17,7 +17,8 @@ import threading
 import time
 
 import httpx
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, sayimlar, uclari_bagla
+
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, sayimlar, uclari_bagla
 
 
 def test_KRITIK_D2E02_istemci_VAZGECINCE_kilit_is_BITINCE_birakilir_ikinci_istek_409_kayit_COGALMAZ(

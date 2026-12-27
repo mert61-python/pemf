@@ -1,5 +1,5 @@
 /**
- * I18N — KAYNAK METNİ TARAYAN jest testleri için yardımcı (pytest `tests/i18n_yardimci.py` ile AYNI ölçüt; ZAYIFLATMAZ).
+ * I18N — KAYNAK METNİ TARAYAN jest testleri için yardımcı (pytest `tools/testkit/src/pemf_testkit/i18n_yardimci.py` ile AYNI ölçüt; ZAYIFLATMAZ).
  *
  * Göç metni kaynaktan kataloğa taşır; `readFileSync(...tsx)` + `toMatch(/Klinik \/ Muayenehane/)` gibi bir test yanlış kırmızı verir.
  * Ölçüt yer değiştirir: `gorunenMetinler(src)` = kaynak + kaynağın KULLANDIĞI anahtarların TR değerleri. Böylece "bu metin bu

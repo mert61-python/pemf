@@ -36,9 +36,10 @@ class _KameraYok:
 
 @pytest.fixture
 def ns(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
     from servers import ai_pro_hedef
+
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     try:
@@ -57,7 +58,7 @@ def ns(monkeypatch, tmp_path):
 
 
 def _baslat(ns):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     _pid, r = ap.onayli_baslat(ns, organ=0)
     assert r.status_code == 200, r.text[:200]
@@ -66,7 +67,7 @@ def _baslat(ns):
 
 
 def _dongu_olsun(ns):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     assert ap.bekle(lambda: ap.dongu_bitir(ns.air, 0.01) == 0 and not ns.air._ai_loop_active, 8.0)
     time.sleep(0.3)
@@ -78,7 +79,7 @@ def _durum(ns, sid):
 
 
 def test_KRITIK_C2_1_4_kamera_acilamazsa_KARE_yolunun_surdugu_bobinler_DURUR(ns):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     sid = _baslat(ns)
     assert ap.kare(ns).status_code == 200
@@ -94,7 +95,7 @@ def test_KRITIK_C2_1_4_kamera_acilamazsa_KARE_yolunun_surdugu_bobinler_DURUR(ns)
 
 
 def test_KARSIT_C2_1_4_hic_surulmeden_kamera_acilamazsa_IPTAL_EDILDI(ns):
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     sid = _baslat(ns)
     _dongu_olsun(ns)
@@ -105,7 +106,7 @@ def test_KARSIT_C2_1_4_hic_surulmeden_kamera_acilamazsa_IPTAL_EDILDI(ns):
 def test_KRITIK_C2_1_4_STOP_satir_kapanisindan_ONCE_gider(ns, monkeypatch):
     """Orkestratör eki (2-C incelemesi): kamera açılamadan ölen döngünün STOP'u, satır kapanışından (tedavi DB yazımı) ÖNCE
     gider — kilitli tedavi DB'sinde kapanış STOP'u bekletmesin (Ö.4-Y8; E07 "kapanış STOP'TAN SONRA" ilkesi)."""
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     sira: list = []
     orj_stop = ns.api._stop_session_coils

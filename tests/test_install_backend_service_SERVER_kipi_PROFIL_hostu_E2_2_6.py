@@ -18,14 +18,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from test_install_backend_service_PROFIL_ORTAMI_D273 import (  # noqa: F401  (pytestmark: win32 + pwsh)
-    _APARAT,
-    _PWSH,
-    BETIK,
-    KOK,
-    SETUP,
-    pytestmark,
-)
+
+from pemf_testkit.ortak.install_backend_service_PROFIL_ORTAMI_D273 import _APARAT, _PWSH, BETIK, KOK, SETUP, pytestmark
 
 
 def _degistir(metin: str, eski: str, yeni: str) -> str:

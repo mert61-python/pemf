@@ -46,9 +46,9 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+from pemf_testkit import PLUGIN_YOLU, kok
+
+KOK = kok()
 
 
 def _olay(tur: str, veri: dict):
@@ -349,8 +349,8 @@ def test_KRITIK_DAVRANIS_baglanti_KOPUKKEN_sim_BASLAMAZ(durum, monkeypatch, dege
 
     from servers import api_server, efield_live
 
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve()
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
     gercek = c._GERCEK_ARKA_PLAN_BASLATICI
     assert callable(gercek), "aparat: conftest gerçek arka plan başlatıcısını kaydetmedi"
     baslatilan: list = []
@@ -506,8 +506,8 @@ def test_KRITIK_DAVRANIS_lifespan_PEMF_SIMULATE_YAZMAZ_sim_BASLATMAZ_D5_58(monke
     from fastapi.testclient import TestClient
     from servers import api_server, efield_live, live_state
 
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve()
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
     gercek = c._GERCEK_ARKA_PLAN_BASLATICI
     assert callable(gercek), "aparat: conftest gerçek arka plan başlatıcısını kaydetmedi"
     baslatilan: list = []
@@ -558,6 +558,7 @@ _GELISTIRME_AGACLARI = (
     "tools/i18n/",
     "tools/release/",
     "tools/python/",
+    "tools/testkit/",  # C7: eski `tests/conftest.py` + aparatlar; ürün içe aktarmaz (test_C7_testkit_kok_ve_yalitim)
     "training_archive/",
 )
 
@@ -636,8 +637,8 @@ def test_KRITIK_DAVRANIS_api_server_ICE_AKTARILINCA_PEMF_SIMULATE_YAZILMAZ_D5_58
     import os
     import subprocess
 
-    c = sys.modules.get("conftest")
-    assert c is not None and Path(c.__file__).resolve() == (Path(__file__).parent / "conftest.py").resolve()
+    c = sys.modules.get("pemf_testkit.plugin")
+    assert c is not None and Path(c.__file__).resolve() == PLUGIN_YOLU
     veri = os.environ.get("PEMF_DATA_DIR", "")
     gercek = getattr(c, "_ORIJINAL_APPDATA", None)
     assert (

@@ -31,15 +31,16 @@ from pathlib import Path
 # içe aktarma sırasında veri kökü çözülürse göç hiçbir yere koşmaz (conftest: APPDATA = PEMF_DATA_DIR → aynı dizin → göç yok).
 import headless_core
 import pytest
-from betik_alt_sureci import kostur, yalitik_ortam
 from database import patient_database as pdb_mod
 from database import sqlcipher_util as su
 from database import treatment_history_db as thdb_mod
 
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit.betik_alt_sureci import kostur, yalitik_ortam
+
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="göç yalnız Windows'ta koşar (path_utils)")
 
-KOK = Path(__file__).resolve().parents[1]
-TESTLER = Path(__file__).resolve().parent
+KOK = kok()
 BACKEND = KOK / "apps" / "backend"
 ISARET = ".eski_kok_gocu_tamam"
 DUZ_DB = b"SQLite format 3\x00" + b"ESKI-KOK" * 8
@@ -73,9 +74,9 @@ def _goruntu(d: Path) -> dict:
 
 _SURUCU = r"""
 import sys
-sys.path.insert(0, {testler!r})
-import alt_surec_ag_bekcisi as _ag
-sys.path.remove({testler!r})
+sys.path.insert(0, {testkit!r})
+from pemf_testkit import alt_surec_ag_bekcisi as _ag
+sys.path.remove({testkit!r})
 import builtins, json, logging, os, time
 sys.path[:0] = [{kok!r}, {backend!r}]
 KIP, KILITLI = {kip!r}, {kilitli!r}
@@ -214,7 +215,7 @@ def _kos(tmp_path: Path, ad: str, kip: str, ev: str, makine: str | None, kilitli
         env["PEMF_DATA_DIR"] = str(tmp_path / makine)
     betik = tmp_path / f"surucu_{ad}.py"
     betik.write_text(
-        _SURUCU.format(testler=str(TESTLER), kok=str(KOK), backend=str(BACKEND), kip=kip, kilitli=kilitli),
+        _SURUCU.format(testkit=str(TESTKIT_YOLU), kok=str(KOK), backend=str(BACKEND), kip=kip, kilitli=kilitli),
         encoding="utf-8",
     )
     p = kostur([str(betik)], cwd=tmp_path, env=env, sure=420)

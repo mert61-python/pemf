@@ -16,8 +16,8 @@ import pytest
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    import ai_pro_aparati as ap
-    from kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -65,7 +65,7 @@ def test_acik_kosulari_kapat_YALNIZ_o_seansin_ACIK_kosulari(o):
 
 
 def _baslat_ve_sur(o) -> int:
-    import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_aparati as ap
 
     _pid, r = ap.onayli_baslat(o, organ=0)
     assert r.status_code == 200, r.text[:200]

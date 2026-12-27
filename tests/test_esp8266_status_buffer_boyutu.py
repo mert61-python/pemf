@@ -27,13 +27,13 @@ from __future__ import annotations
 
 import io
 import re
-from pathlib import Path
 
-import capraz
 import pytest
-from c_soyucu import c_soy
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import capraz, kok
+from pemf_testkit.c_soyucu import c_soy
+
+KOK = kok()
 NM = KOK / "firmware" / "esp8266_pemf_coil" / "NetworkManager.cpp"
 
 

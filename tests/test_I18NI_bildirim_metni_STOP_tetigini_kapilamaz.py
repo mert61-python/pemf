@@ -20,7 +20,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_STM
+
+from pemf_testkit.topoloji import ESP_BOBIN, TUM_STM
 
 _B = min(TUM_STM)
 
@@ -31,10 +32,11 @@ def _patlayan_t(*_a, **_k):
 
 @pytest.fixture
 def ortam(monkeypatch):
-    from kayitci_donanim import gercek_hc
     from servers import api_server as api
     from servers import live_state
     from utils import ceviri
+
+    from pemf_testkit.kayitci_donanim import gercek_hc
 
     estoplar: list = []
     bildirim: list = []

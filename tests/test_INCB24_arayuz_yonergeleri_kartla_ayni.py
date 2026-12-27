@@ -12,9 +12,10 @@ aynı durumdaki iletisiyle aynı düğme. Kartın durum satırı kolu jest'te (`
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-_KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+_KOK = kok()
 
 
 def _arayuz(dil: str) -> dict:

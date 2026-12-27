@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import ast
 import importlib.util
-from pathlib import Path
 
-import capraz
 import pytest
 
-_HEDEF = Path(__file__).resolve().parent / "test_pdf_turkce_karakter.py"
+from pemf_testkit import capraz, suit_dosyasi
+
+_HEDEF = suit_dosyasi("test_pdf_turkce_karakter.py")
 
 
 def test_KRITIK_D5_17_modul_duzeyinde_ATLAMA_yok():

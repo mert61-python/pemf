@@ -16,11 +16,12 @@ deyim duzeyinde varsayilan-ret kapisi (`_yazma_nedeni`) + `--yaz`siz her istekte
 from __future__ import annotations
 
 import importlib.util
-from pathlib import Path
 
 import pytest
 
-_KOK = Path(__file__).resolve().parent.parent
+from pemf_testkit import kok
+
+_KOK = kok()
 
 
 def _arac():

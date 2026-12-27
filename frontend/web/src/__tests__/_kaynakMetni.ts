@@ -1,6 +1,6 @@
 /**
  * I18N — SİTENİN kaynak METNİ tarayan testleri için yardımcı (arayüzdeki `frontend/ui/src/i18n/__tests__/kaynakMetni.ts` ve pytest
- * `tests/i18n_yardimci.py` ile AYNI ölçüt; ZAYIFLATMAZ). `gorunenMetinler(src)` = kaynak + kaynağın KULLANDIĞI anahtarların TR değerleri;
+ * `tools/testkit/src/pemf_testkit/i18n_yardimci.py` ile AYNI ölçüt; ZAYIFLATMAZ). `gorunenMetinler(src)` = kaynak + kaynağın KULLANDIĞI anahtarların TR değerleri;
  * EN değeri boş olan anahtar EKLENMEZ (yarım çeviri geçemez). Metin kataloğa taşınınca görünür kalır; `t()` kalkınca, TR değişince ya da EN
  * boşken görünmez → kapı KIRMIZI. Yapısal iddialar kaynakta aranmaya devam eder.
  */

@@ -21,7 +21,8 @@ import inspect
 import cv2
 import numpy as np
 import pytest
-from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (  # noqa: F401
+
+from pemf_testkit.ortak.em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (
     _KayitciDoz,
     _renkli_kare,
     petri_hatti,

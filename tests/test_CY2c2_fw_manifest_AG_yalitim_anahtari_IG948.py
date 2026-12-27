@@ -11,7 +11,7 @@ sayacı gözlem penceresine düşmediği için yeşil).
 ANAHTAR: `PEMF_FW_MANIFEST_AG=0` → ağ okuması YAPILMAZ (kaynak pini ve açıcı hiç çağrılmaz); dönüş `None` = "okunamadı" →
 karar BEKLE (internetsiz sahayla AYNI dal). Depoda paketlenmiş / yerel bir uyum varlığı YOK; "yerel manifest" = kural okunamadı.
 ÜRÜN VARSAYILANI DEĞİŞMEZ: değişken tanımsız (ya da '0' dışında her değer) = bugünkü davranış (ağdan okur).
-Süit: `tests/conftest.py` autouse `_fw_manifest_agi_kapali` TÜM testlerde '0' verir; ağ kolunu ölçen kapılar değişkeni
+Süit: `tools/testkit/src/pemf_testkit/plugin.py` autouse `_fw_manifest_agi_kapali` TÜM testlerde '0' verir; ağ kolunu ölçen kapılar değişkeni
 KENDİLERİ siler (testin `monkeypatch`i). Betikler: build AI kapısı (`tools/build/build_backend_exe.ps1`) ve
 `tools/dev/urun_senaryolari.py` EXE'ye '0' verir (İG-9.48: yalıtım betikten gelir) — kara kutu kapısı yedek ölçümü 1 sn'ye
 çekip bu yolu HER koşuda gözler (karşıt kolda `github.com` GÖRÜLÜR, yalıtılmış kollarda görülmez).
@@ -25,9 +25,10 @@ import contextlib
 import io
 import os
 
-import capraz
 import pytest
-from exe_kapisi_surucusu import PWSH, build_makinesi_ortami, kapi_blogunu_kostur, kostur_ortami
+
+from pemf_testkit import capraz
+from pemf_testkit.exe_kapisi_surucusu import PWSH, build_makinesi_ortami, kapi_blogunu_kostur, kostur_ortami
 
 ANAHTAR = "PEMF_FW_MANIFEST_AG"
 
@@ -92,7 +93,7 @@ def test_KRITIK_anahtar_0_iken_acilis_yedek_olcumu_BEKLE_ve_ag_YOK(monkeypatch):
 def test_KRITIK_suit_varsayilani_conftest_anahtari_KAPALI_verir():
     """conftest autouse `_fw_manifest_agi_kapali`: hiçbir test (kendisi silmedikçe) GitHub'dan uyum varlığı okuyamaz."""
     assert os.environ.get(ANAHTAR) == "0", (
-        f"süit {ANAHTAR}=0 ile koşmuyor ({os.environ.get(ANAHTAR)!r}) — tests/conftest.py `_fw_manifest_agi_kapali` eksik"
+        f"süit {ANAHTAR}=0 ile koşmuyor ({os.environ.get(ANAHTAR)!r}) — tools/testkit/src/pemf_testkit/plugin.py `_fw_manifest_agi_kapali` eksik"
     )
 
 

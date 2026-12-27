@@ -16,7 +16,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime, timedelta
 
-from veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, istekler, kapat, uclari_bagla
+from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, istekler, kapat, uclari_bagla
 
 
 def _ham(hdb, pid, alan):

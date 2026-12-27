@@ -18,15 +18,14 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-for _y in (KOK, KOK / "tools" / "build", KOK / "tests"):
-    if str(_y) not in sys.path:
-        sys.path.insert(0, str(_y))
+from pemf_testkit import kok
 
-import capraz  # noqa: E402
+KOK = kok()
+
 import pyz_koruma_kapisi as pk  # noqa: E402
 import sevk_agaci_ai_hub_kapisi as sk  # noqa: E402
 
+from pemf_testkit import capraz  # noqa: E402
 from tools.build import paket_sozlesmesi as ps  # noqa: E402
 
 
@@ -156,7 +155,7 @@ def test_sevk_kapisi_adlari_TEK_SABITTEN(tmp_path, monkeypatch, capsys):
 
 # ── 5) make_base_zip (paket kapısı) ─────────────────────────────────────────────────────────────────────────────────────────
 def test_KRITIK_make_base_zip_korumali_hedef_BOSSA_PAKETLEMEZ(tmp_path):
-    import test_make_base_zip_single_truth as mbz
+    from pemf_testkit.ortak import make_base_zip_single_truth as mbz
 
     dist = mbz._sahte_dist(tmp_path)
     (
@@ -206,7 +205,7 @@ $k | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $Cikti -Encoding UTF8
 
 @pytest.mark.skipif(sys.platform != "win32", reason="pwsh derleme betiği yalnız Windows")
 def test_KRITIK_build_betigi_koruma_denetle_SIFIR_DISI_cikista_DURUR_ve_bos_hedefte_DURUR(tmp_path):
-    from test_build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428 import _pwsh
+    from pemf_testkit.ortak.build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428 import _pwsh
 
     surucu, cikti = tmp_path / "s.ps1", tmp_path / "k.json"
     surucu.write_text(_SURUCU, encoding="utf-8-sig")

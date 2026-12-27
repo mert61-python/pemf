@@ -13,9 +13,10 @@ yalnız ekleme). Eski değerler (`e6f0971a`) GA'nın kendi tabanının (`d2d5179
 
 from __future__ import annotations
 
-import canli_alan_aparati as ap
 import numpy as np
 import pytest
+
+from pemf_testkit import canli_alan_aparati as ap
 
 ALTIN = {
     'kimlik': '5a248f7d6cc34afb',

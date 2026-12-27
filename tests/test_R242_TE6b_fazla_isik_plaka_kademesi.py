@@ -12,9 +12,11 @@ DOĞRU = köşe 1 ve 3'ün GT'ye en büyük hatası ≤ 12,5 mm (KA1 ölçütü)
 
 from __future__ import annotations
 
-import ka_fikstur_yardimci as fy
 import numpy as np
 import pytest
+
+from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit.ortak.R242_TE6b_fazla_isik_plaka_kademesi import P_KARELER, _hat, _sd
 
 #: GT (BENIOKU — profil çıkıntısından cm; köşe 1 = ön-sol, köşe 3 = arka-sağ)
 GT = {
@@ -22,17 +24,9 @@ GT = {
     "11": ((6.8, 22.2), (18.6, 31.2)),
     "12": ((19.0, 22.4), (32.0, 30.2)),
 }
-#: Gerçek P (bütün laboratuvar ışıkları) kareleri — 2.4.1 / ed2f3b73'te ikisi de geometri kapısında REDDEDİLİYORDU (kısmi dörtgen).
-P_KARELER = ("06_plaka_orta_P__b_odak_150", "12_plaka_halkakenari_P__b_odak_150")
 #: Plakasız gerçek P kareleri (boş kabin · peluş kedi): gevşek maske SAHTE plaka üretmemeli.
 PLAKASIZ_P = ("02_bos_P__b_odak_150", "15_kedi_yan_orta_P__b_odak_150")
 DOGRU_MM = 12.5
-
-
-def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
-
-    return sabit_duzlem
 
 
 def _gt_hatasi(kose_px, kod: str) -> float:
@@ -53,16 +47,6 @@ def _dogrula_karesi(ad: str):
     from servers import kabin_kalibrasyonu as kk
 
     return kk._kare_isle([fy.kare(ad)], fy.intr(), _sd(), fy.harita("ref"), geometri=True)
-
-
-def _hat(tmp_path):
-    """AI Pro petri hattı (sabit düzlem kalibrasyonu REF, YOLO yalnız ipucu → Hough + ECC; KP1 testinin hattı)."""
-    from test_KD_sabit_duzlem_kalibrasyonu import _petri
-
-    _sd().kaydet(tmp_path, fy.kal_sozlugu("ref"))
-    duz = _sd().yukle(tmp_path)
-    assert duz[0] is not None, duz
-    return _petri(duz, tmp_path, kamera_indeksi=0)
 
 
 def _hat_koseleri(res):

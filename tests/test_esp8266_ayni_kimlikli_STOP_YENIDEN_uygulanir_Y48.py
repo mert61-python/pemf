@@ -8,7 +8,7 @@ idempotent). ESP kodu silinmez (Ö.4-Y7); değişiklik kodda, yakma ESP dönüş
 "durdu" ACK'i döner → backend E-stop'u "teyitli" sayar.
 
 ARAÇ: GERÇEK `processControlCommand` + `isCommandProcessed` + `addCommandToCache` + önbellek global'leri `.ino`'dan BAYT
-BAYT kesilip ana makinede derlenir (`tests/esp8266_komut_aparat.py`); gerçek `SharedDefs.h` (hız sınırlayıcı),
+BAYT kesilip ana makinede derlenir (`tools/testkit/src/pemf_testkit/esp8266_komut_aparat.py`); gerçek `SharedDefs.h` (hız sınırlayıcı),
 `SensorManager`, `CoilController.h` bildirimi. Bobin davranışı modeldir (START → etkin, STOP → durgun).
 Ö.4-Y8: STOP yalnız ARTAR — bu değişiklik STOP'u hiçbir koşulda kapılamaz/geciktirmez.
 """
@@ -20,13 +20,13 @@ import pytest
 
 @pytest.fixture(scope="module")
 def exe(tmp_path_factory):
-    import esp8266_komut_aparat as ka
+    from pemf_testkit import esp8266_komut_aparat as ka
 
     return ka.derle(tmp_path_factory.mktemp("esp8266_komut"))
 
 
 def _kos(exe, senaryo: str, tmp_path):
-    import esp8266_komut_aparat as ka
+    from pemf_testkit import esp8266_komut_aparat as ka
 
     return ka.kos(exe, senaryo, tmp_path)
 

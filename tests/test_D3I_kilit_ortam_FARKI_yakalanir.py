@@ -11,11 +11,10 @@ ekler: kurulu bir dağıtımın kilitte FARKLI sürümü ve kurulu OLMAYAN dağ�
 from __future__ import annotations
 
 import importlib.metadata as md
-import sys
-from pathlib import Path
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK / "tools" / "ci"))
+from pemf_testkit import kok
+
+KOK = kok()
 import kilit_denetimi as kd  # noqa: E402
 
 

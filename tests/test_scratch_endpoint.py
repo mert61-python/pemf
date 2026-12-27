@@ -10,17 +10,17 @@ STRING paritesi, ai_service imza paritesi (yapısal).
 from __future__ import annotations
 
 import base64
-from pathlib import Path
 
-import capraz
 import numpy as np
 import pytest
+
+from pemf_testkit import capraz, kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 capraz.paket_yoksa_atla("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = kok()
 
 
 def _ornek_goruntu_b64(tmp_path) -> str:
@@ -302,11 +302,6 @@ def test_YAPISAL_warmup_baglantisi():
 def _mmz():
     """make_model_zip'i TEK-ISIM kuralıyla import et (atomik suite'in modül-kimlik
     kapısı — paket-nitelikli import İKİNCİ kimlik doğurur; ölçüldü: kapı patladı)."""
-    import sys as _sys
-
-    yol = str(KOK / "tools" / "build")
-    if yol not in _sys.path:
-        _sys.path.insert(0, yol)
     import make_model_zip as m
 
     return m

@@ -18,11 +18,12 @@ from __future__ import annotations
 import logging
 import re
 import sqlite3
-from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok, suit_dosyasi
+
+KOK = kok()
 DB = KOK / "apps" / "backend" / "database"
 UYARI_IMI = "AT-REST SIFRELEME KAPALI: tedavi gecmisi"
 
@@ -105,7 +106,7 @@ TARANAN = (
     DB / "thdb_ai_gecmisi.py",
     DB / "thdb_seans.py",
     DB / "thdb_pii.py",
-    KOK / "tests" / "test_pii_protection.py",
+    suit_dosyasi("test_pii_protection.py"),
 )
 
 

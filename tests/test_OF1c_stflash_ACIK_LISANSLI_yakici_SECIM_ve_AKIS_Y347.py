@@ -28,9 +28,10 @@ import sys
 from pathlib import Path
 
 import pytest
-from stlink_sahte import TEK_SN, probe
-from test_Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart  # bayt düzeyinde kart öykünmesi
 from utils import stm_yakma as sy
+
+from pemf_testkit.ortak.Ta_stm_yak_GERI_DONUS_ve_NACK_ESIGI_TEZGAH2 import _Kart  # bayt düzeyinde kart öykünmesi
+from pemf_testkit.stlink_sahte import TEK_SN, probe
 
 STFLASH, STINFO = "bin/st-flash.exe", "bin/st-info.exe"
 CIP, LISANS = "share/stlink/config/chips/F42x_F43x.chip", "doc/LICENSE-stlink.md"
@@ -109,7 +110,7 @@ class _Yakici:
         if islem == "probe":  # gerçek st-info prob yokken: çıkış 0 + "Found 0 stlink programmers" (ölçüldü 28-11)
             return 0, (probe(*self.sn_ler) if self.sn_ler else "Found 0 stlink programmers\n")
         if islem == "liste":
-            from stlink_sahte import liste
+            from pemf_testkit.stlink_sahte import liste
 
             return 0, (liste(*self.sn_ler) if self.sn_ler else "No ST-Link detected!\n")
         if islem == "yaz":

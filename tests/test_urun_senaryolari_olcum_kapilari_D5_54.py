@@ -22,7 +22,8 @@ import sys
 import time
 
 import pytest
-from exe_kapisi_surucusu import urun_senaryolari_modulu
+
+from pemf_testkit.exe_kapisi_surucusu import urun_senaryolari_modulu
 
 
 def _agac(tmp_path, eski_sn: float, yeni: dict[str, float]):

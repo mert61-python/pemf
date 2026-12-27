@@ -14,15 +14,13 @@ TR bayt bayt AYNI kalır + ek alan `eylemler = {"tr": eylem, "en": <İngilizce>}
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 
 import pytest
 
+from pemf_testkit import kok
+
 # Koşum yeri: tests/ (conftest — sahte veri kökü, apps/backend yolu). Kalıcı kapı adayı olarak tests/'e kopyalanır.
-KOK = Path(__file__).resolve().parents[1]
-if str(KOK) not in sys.path:
-    sys.path.insert(0, str(KOK))
+KOK = kok()
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 

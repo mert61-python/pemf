@@ -13,7 +13,8 @@ doğrudan çağrı (TestClient YOK → watchdog thread'i kurulan seansı bozmaz,
 import asyncio
 
 import pytest
-from topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+
+from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 class _SahteIstek:

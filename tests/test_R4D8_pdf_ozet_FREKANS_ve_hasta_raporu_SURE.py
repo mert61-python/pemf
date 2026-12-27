@@ -15,7 +15,14 @@ from __future__ import annotations
 import json
 
 import pytest
-from test_TE7_pdf_seans_raporu_hasta_bobin_surum_sure import _iki_sutunlu, _pdf_metni, _rapor, _seans, o  # noqa: F401
+
+from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import (  # noqa: F401
+    _iki_sutunlu,
+    _pdf_metni,
+    _rapor,
+    _seans,
+    o,
+)
 
 FREKANS = {"tr": "Frekans", "en": "Frequency"}
 SURE_DK = {"tr": "Süre (dk)", "en": "Duration (min)"}

@@ -20,8 +20,9 @@ from utils import backup_recovery as br
 from utils import secrets_manager as sm
 
 import tools.kurtarma as k
+from pemf_testkit import kok
 
-DEPO = Path(__file__).resolve().parents[1]
+DEPO = kok()
 DESEN = re.compile(r"--kod\s*\"?\s*(?:<|\"<|[A-Z2-7]{5}-|ABCDE|\.\.\.)", re.I)
 UZANTI = {".py", ".md", ".txt", ".json", ".ts", ".tsx", ".ps1", ".nsi", ".iss", ".bat", ".cmd", ".rs", ".html"}
 

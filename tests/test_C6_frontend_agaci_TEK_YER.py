@@ -25,8 +25,9 @@ from pathlib import Path
 import pytest
 from utils import paket_yollari, path_utils
 
-KOK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(KOK))
+from pemf_testkit import kok
+
+KOK = kok()
 from tools.build import paket_sozlesmesi, secrets_backup  # noqa: E402
 from tools.i18n import kapsam, katalog, ortak  # noqa: E402
 

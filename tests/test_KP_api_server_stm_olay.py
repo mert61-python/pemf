@@ -17,7 +17,8 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-from topoloji import STM_BOBIN
+
+from pemf_testkit.topoloji import STM_BOBIN
 
 DUTY_NACK = "-> STM_NACK: RANGE coil=1 field=duty value_milli=800000 max_milli=500000 kip=bipolar"
 

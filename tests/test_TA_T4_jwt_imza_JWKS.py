@@ -5,7 +5,7 @@
 (`_jwt_sahip`) → başkasının `sub`'ını taşıyan sahte belirteçle o hesap adına karar / defter kaydı. Ölçüm 19-11: projenin JWKS'i
 asimetrik ES256 anahtar veriyor (`kty EC`, `crv P-256`, `use sig`).
 Sahte EN ALT katta: JWKS ağ GET'i (`requests.get` / `_jwks_getir`), kasa (`get_secret`), Supabase RPC (`requests.post`); imza
-doğrulaması (`cryptography`) GERÇEK. Test anahtarları süreç içinde üretilir (tests/jwt_test_anahtari.py).
+doğrulaması (`cryptography`) GERÇEK. Test anahtarları süreç içinde üretilir (tools/testkit/src/pemf_testkit/jwt_test_anahtari.py).
 """
 
 from __future__ import annotations
@@ -18,8 +18,9 @@ import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from fastapi import HTTPException
-from jwt_test_anahtari import TEST_JWKS, TEST_KID, b64u, ec_jwk, es256_imzala, imzali_jwt
 from servers import jeton
+
+from pemf_testkit.jwt_test_anahtari import TEST_JWKS, TEST_KID, b64u, ec_jwk, es256_imzala, imzali_jwt
 
 ANALIZ = "/api/ai/vision/ornek_analiz"
 # Gerçek JWKS taşıması modül İÇE AKTARILIRKEN yakalanır (conftest fikstürü testler sırasında onu test anahtarına bağlar).
