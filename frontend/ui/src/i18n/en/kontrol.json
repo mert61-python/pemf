@@ -299,6 +299,11 @@
     "bos": "You have no saved presets yet. Set the values on the Manual tab, then name and save them here.",
     "gecersiz": "\"{{ham}}\" in the {{alan}} field on the Manual tab is not a valid value — correct it there and come back.",
     "gecersizBobin": "\"{{ham}}\" in the {{alan}} field of the Coil {{id}} card on the Manual tab is not a valid value — correct it there and come back.",
+    "guncelle": "Update values",
+    "guncelleBaslik": "Update the saved preset?",
+    "guncelleEtiketi": "Update {{ad}} with the values on the Manual tab",
+    "guncelleGovde": "The old values of \"{{ad}}\" are deleted and replaced with the values on the Manual tab:\n{{degerler}}",
+    "guncellendi": "\"{{ad}}\" was updated.",
     "hata": {
       "adGecersiz": "This name cannot be used — enter a single-line name of 1–60 characters.",
       "adKullaniliyor": "A preset with this name already exists — enter a different name.",

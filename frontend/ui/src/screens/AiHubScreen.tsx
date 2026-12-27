@@ -1512,8 +1512,10 @@ const olasilikMetni = (p: number): string => {
   const b = guvenBandi(p);
   return b === "yuksek" ? i18n.t("ai.hastalik.olasilik.cokOlasi") : b === "orta" ? i18n.t("ai.hastalik.olasilik.olasi") : i18n.t("ai.hastalik.olasilik.dusuk");
 };
+/** BG9: ondalık virgül ("39,5") de sayıdır. */
+const formSayisi = (v: string): number => Number(String(v).trim().replace(",", "."));
 /** UX-015: girilen (boş bırakılmayan) vital — boşsa modele sağlıklı kedi normali gider (`analyze`), "kararı sürükleyen" sayılmaz. */
-const vitalGirildi = (v: string): boolean => !!parseFloat(v);
+const vitalGirildi = (v: string): boolean => !!formSayisi(v);
 
 /** Ortak XAI satırı: "🔍 Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
@@ -1528,13 +1530,21 @@ function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) =
   return <Text style={styles.xaiSatiri}>{t("ai.xai.kararSurukleyenler", { metin })}</Text>;
 }
 
+/** Kayıttaki "4.5" → arayüz dilinde "4,5"; sayı değilse boş (form yanlış değerle dolmaz). */
+const kayittanSayi = (v: string | undefined): string => {
+  const n = v ? formSayisi(v) : NaN;
+  return Number.isFinite(n) ? String(n).replace(".", i18n.language === "en" ? "." : ",") : "";
+};
+
 function DiseaseModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
+  // DA-14 (K-b42): seçili hayvanın kayıtlı yaşı ve kilosu formda hazır gelir (hasta değişince modül yeniden kurulur; elle değiştirilebilir).
+  const { selectedPatient: secili } = useAppNav();
   const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
   const [xai, setXai] = useState<DiseaseXai>(moduleCache.disease?.xai ?? null);
-  const [form, setForm] = useState(moduleCache.disease?.form ?? { age: "", weight: "", hr: "", temp: "", duration: "" });
+  const [form, setForm] = useState(moduleCache.disease?.form ?? { age: kayittanSayi(secili?.age), weight: kayittanSayi(secili?.weight), hr: "", temp: "", duration: "" });
   const girdiler = useRef<(TextInput | null)[]>([]);  // UX-115: klavyede "İleri" → sonraki kutu
   const [selectedSymptoms, setSelectedSymptoms] = useState<number[]>(moduleCache.disease?.symptoms ?? []);
   const [resultUsedDefaults, setResultUsedDefaults] = useState<boolean>(moduleCache.disease?.usedDefaults ?? false);
@@ -1561,7 +1571,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
     for (const k of Object.keys(ranges)) {
       const raw = (form as any)[k];
       if (raw !== "" && raw != null) {
-        const n = Number(raw);
+        const n = formSayisi(raw);
         const [lo, hi, label] = ranges[k];
         if (isNaN(n) || n < lo || n > hi) {
           showToast(t("ai.hastalik.gecersizAralik", { label, lo, hi }), "error");
@@ -1579,11 +1589,11 @@ function DiseaseModule({ patientName }: { patientName: string }) {
     const usedDefaults = !form.weight || !form.hr || !form.temp;
     setLoading(true);
     const res = await apiPost<any>("/ai/disease", {
-      age: parseFloat(form.age) || 3,        // yetişkin kedi ortalaması
-      weight: parseFloat(form.weight) || 4,  // normal yetişkin kedi ~4 kg
-      hr: parseFloat(form.hr) || 140,        // normal kedi nabzı ~120-140 bpm
-      temp: parseFloat(form.temp) || 38.5,   // normal kedi vücut sıcaklığı ~38.5 °C
-      duration: parseFloat(form.duration) || 3,
+      age: formSayisi(form.age) || 3,        // yetişkin kedi ortalaması
+      weight: formSayisi(form.weight) || 4,  // normal yetişkin kedi ~4 kg
+      hr: formSayisi(form.hr) || 140,        // normal kedi nabzı ~120-140 bpm
+      temp: formSayisi(form.temp) || 38.5,   // normal kedi vücut sıcaklığı ~38.5 °C
+      duration: formSayisi(form.duration) || 3,
       symptom_indices: selectedSymptoms.map(i => i + 1),
       // Sunum-katmanı XAI (2026-08-26): TreeExplainer ms-hızlı → her analizde iste;
       // hata/eski-backend'de alan gelmez, satır gizlenir (zarif düşüş).

@@ -82,6 +82,8 @@ export const sablonApi = {
   listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", "", "sablonlar"),
   kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", "sablon", { ad, ayar }),
   adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", { ad }),
+  /** DA-14 (K-b62): var olan ayarın değerlerini değiştirir — ad, sıra ve kullanım sayısı korunur (eskiden sil + yeniden kaydet). */
+  ayarDegistir: (kimlik: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", { ayar }),
   sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`, "silindi"),
   yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, "sablon", {}),
 };

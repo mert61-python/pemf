@@ -299,6 +299,11 @@
     "bos": "Henüz kayıtlı ayarınız yok. Manuel sekmesinde değerleri ayarlayın, sonra burada ad verip kaydedin.",
     "gecersiz": "Manuel sekmesindeki {{alan}} alanında \"{{ham}}\" geçerli bir değer değil — orada düzeltip yeniden gelin.",
     "gecersizBobin": "Manuel sekmesindeki Bobin {{id}} kartının {{alan}} alanında \"{{ham}}\" geçerli bir değer değil — orada düzeltip yeniden gelin.",
+    "guncelle": "Değerleri güncelle",
+    "guncelleBaslik": "Kayıtlı ayar güncellensin mi?",
+    "guncelleEtiketi": "{{ad}} ayarını Manuel sekmesindeki değerlerle güncelle",
+    "guncelleGovde": "\"{{ad}}\" ayarının eski değerleri silinir, yerine Manuel sekmesindeki değerler yazılır:\n{{degerler}}",
+    "guncellendi": "\"{{ad}}\" güncellendi.",
     "hata": {
       "adGecersiz": "Bu ad kullanılamıyor — 1–60 karakterlik, tek satırlık bir ad yazın.",
       "adKullaniliyor": "Bu adla kayıtlı bir ayar var — başka bir ad yazın.",

@@ -17,19 +17,18 @@ import {
 } from "@/services/seansSablonlari";
 import { colors, radius, rs, spacing, touch, typography } from "@/theme/tokens";
 
-/** Ayarın değerleri tek satırda; kart değerleri farklıysa altında bobin satırları (görünmeyen değerle kayıt / yükleme olmaz). */
+/** Ayarın değerleri: ilk satır özet, kart değerleri farklıysa altında bobin satırları (görünmeyen değerle kayıt / yükleme olmaz). */
+const ayarSatirlari = (t: TFunction, ayar: SablonAyari): string[] => [
+  t("kontrol.sablon.ozet", { hz: ayar.frequency, duty: ayar.duty, faz: ayar.phase, dk: ayar.duration_minutes, liste: bobinListesi(ayar.coil_ids) }),
+  ...ayar.bobin_parametreleri.map((b) =>
+    t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: b.frequency, duty: b.duty, faz: b.phase, dk: b.duration_minutes ?? ayar.duration_minutes })),
+];
+
 function AyarOzeti({ ayar }: { ayar: SablonAyari }) {
   const { t } = useTranslation();
   return (
     <View>
-      <Text style={styles.deger}>
-        {t("kontrol.sablon.ozet", { hz: ayar.frequency, duty: ayar.duty, faz: ayar.phase, dk: ayar.duration_minutes, liste: bobinListesi(ayar.coil_ids) })}
-      </Text>
-      {ayar.bobin_parametreleri.map((b) => (
-        <Text key={b.coil_id} style={styles.ipucu}>
-          {t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: b.frequency, duty: b.duty, faz: b.phase, dk: b.duration_minutes ?? ayar.duration_minutes })}
-        </Text>
-      ))}
+      {ayarSatirlari(t, ayar).map((satir, i) => <Text key={satir} style={i === 0 ? styles.deger : styles.ipucu}>{satir}</Text>)}
     </View>
   );
 }
@@ -126,6 +125,15 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
     setDuzenlenen(null);
     void listele();
   });
+  /** DA-14: üzerine yazma geri alınamaz → onay, yazılacak bütün değerleri gösterir. */
+  const uzerineYaz = async (s: Sablon, ayar: SablonAyari) => {
+    const govde = t("kontrol.sablon.guncelleGovde", { ad: s.ad, degerler: ayarSatirlari(t, ayar).join("\n") });
+    if (!(await platformConfirm(t("kontrol.sablon.guncelleBaslik"), govde, t("kontrol.sablon.guncelle")))) return;
+    await calistir(() => sablonApi.ayarDegistir(s.kimlik, ayar), () => {
+      setBilgi(t("kontrol.sablon.guncellendi", { ad: s.ad }));
+      void listele();
+    });
+  };
   const sil = async (s: Sablon) => {
     if (!(await platformConfirm(t("kontrol.sablon.silBaslik"), t("kontrol.sablon.silGovde", { ad: s.ad }), t("ortak.sil")))) return;
     await calistir(() => sablonApi.sil(s.kimlik), () => { void listele(); });
@@ -175,6 +183,10 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
                   pasif={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
                 <Dugme metin={t("kontrol.sablon.adDegistir")} etiket={t("kontrol.sablon.adDegistirEtiketi", { ad: s.ad })}
                   pasif={mesgul} onPress={() => setDuzenlenen({ kimlik: s.kimlik, ad: s.ad })} testID={`sablon-ad-${s.kimlik}`} />
+                {toplanan.tamam ? (
+                  <Dugme metin={t("kontrol.sablon.guncelle")} etiket={t("kontrol.sablon.guncelleEtiketi", { ad: s.ad })}
+                    pasif={mesgul} onPress={() => void uzerineYaz(s, toplanan.ayar)} testID={`sablon-guncelle-${s.kimlik}`} />
+                ) : null}
                 <Dugme metin={t("ortak.sil")} etiket={t("kontrol.sablon.silEtiketi", { ad: s.ad })}
                   pasif={mesgul} onPress={() => void sil(s)} testID={`sablon-sil-${s.kimlik}`} />
               </View>

@@ -443,6 +443,41 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     expect(u.queryByTestId("sablon-yeni-ad")).toBeNull();
   });
 
+  it("KRİTİK (DA-14): 'Değerleri güncelle' onayda yazılacak değerleri gösterir; vazgeçilince istek YOK, onaylanınca PUT yalnız ayarı gönderir (ad gitmez)", async () => {
+    const u = await sekmeAc();
+    mockOnay.mockResolvedValueOnce(false);
+    await bas(u, `sablon-guncelle-${A}`);
+    const [baslik, govde, dugme] = mockOnay.mock.calls[0] as unknown as string[];
+    expect([baslik, dugme]).toEqual(["Kayıtlı ayar güncellensin mi?", "Değerleri güncelle"]);
+    expect(govde).toContain('"Kısa seans"');
+    expect(istekler.filter((i) => i.yontem === "PUT")).toHaveLength(0);
+    const listeIstegi = istekler.filter((i) => i.yontem === "GET").length;
+    await bas(u, `sablon-guncelle-${A}`);
+    const putlar = istekler.filter((i) => i.yontem === "PUT");
+    expect(putlar.map((i) => [i.yol, Object.keys(i.govde)])).toEqual([[`/seans-sablonlari/${A}`, ["ayar"]]]);
+    const yazilan = putlar[0].govde.ayar as SablonAyari;
+    expect([yazilan.frequency, yazilan.duty, yazilan.phase, yazilan.duration_minutes, yazilan.coil_ids]).toEqual([100, 25, 0, 20, [1, 2, 3, 4, 5, 6, 7]]);
+    expect(govde).toContain("100 Hz · duty %25 · faz 0° · 20 dk · bobin 1–7");
+    expect(u.queryByText('"Kısa seans" güncellendi.')).not.toBeNull();
+    expect(istekler.filter((i) => i.yontem === "GET")).toHaveLength(listeIstegi + 1);
+    expect(surusUclari()).toEqual([]);
+  });
+
+  it("KARŞIT (DA-14): Manuel sekmesinde yazılacak ayar yoksa (bobin seçilmemiş) güncelleme düğmesi çizilmez; güncelleme düşerse hata eylem söyler", async () => {
+    ozel = (y) => (y === "PUT" ? yanit({ detail: { kod: "yazilamadi", alan: "" } }, 503) : undefined);
+    const u = await sekmeAc();
+    await bas(u, `sablon-guncelle-${A}`);
+    expect(within(u.getByTestId("sablon-hata")).queryByText(T("kontrol.sablon.hata.yazilamadi"))).not.toBeNull();
+    expect(u.queryByText('"Kısa seans" güncellendi.')).toBeNull();
+    await bas(u, "kontrol-sekme-manual");
+    for (const id of [1, 2, 3, 4, 5, 6, 7]) {
+      if (seciliMi(u, id)) await act(async () => { fireEvent.press(u.getAllByRole("button").find((x) => x.props.accessibilityState?.selected && x.props.accessibilityLabel?.startsWith(`Bobin ${id}`))!); });
+    }
+    await bas(u, "kontrol-sekme-sablon");
+    expect(u.queryByText(T("kontrol.sablon.bobinYok"))).not.toBeNull();
+    expect(u.queryByTestId(`sablon-guncelle-${A}`)).toBeNull();
+  });
+
   it("KRİTİK: silme onay ister — vazgeçilince istek YOK, onaylanınca yalnız o ayar silinir", async () => {
     const u = await sekmeAc();
     mockOnay.mockResolvedValueOnce(false);
