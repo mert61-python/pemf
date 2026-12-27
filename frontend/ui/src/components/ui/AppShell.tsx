@@ -562,11 +562,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               {!responsive.isShort && !dar && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
             </View>
             {!dar && sagBlok}
-            {dar && soruDugmesi}
+            {dar && cipBaslikta && soruDugmesi}
           </View>
           {dar && (
             <View style={styles.headerAltSatir}>
-              <View style={styles.headerAltSol}>{cipBaslikta && hekimCipi}</View>
+              {/* DA-38: tek kullanıcılı kurulumda bu yer boştu; "?" burada durunca telefonda başlık tek satırda kalır. */}
+              <View style={[styles.headerAltSol, !cipBaslikta && styles.headerAltSoru]}>{cipBaslikta ? hekimCipi : soruDugmesi}</View>
               {sagBlok}
             </View>
           )}
@@ -1063,6 +1064,7 @@ const styles = StyleSheet.create({
   // SHP-13 a: dar ekranda düğme satırı — solda (varsa) hekim çipi, sağda düğmeler.
   headerAltSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
   headerAltSol: { flex: 1, minWidth: 0 },
+  headerAltSoru: { alignItems: "flex-start" },
   profileMenuOperator: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   headerLeft: { flex: 1, minWidth: 0, marginRight: spacing.sm },
   // Dar ekranda VERİLMEZ (320 px telefonda yatay taşardı; orada sağ blok zaten alt satırda — SHP-13 a).

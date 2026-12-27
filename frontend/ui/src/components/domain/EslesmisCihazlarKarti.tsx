@@ -15,6 +15,7 @@ import { MonitorSmartphone } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
 import { useToast } from "@/components/ui/ToastProvider";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import type { UserMode } from "@/context/UserModeContext";
@@ -75,7 +76,15 @@ export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYen
     return () => clearInterval(zamanlayici);
   }, [yukle]);
 
+  /** DA-39: tanıtımda istek gönderilmez — "kaldırılamadı / yenilenemedi, yeniden deneyin" değil gerçek neden söylenir. */
+  const tanitimdaYapilmaz = (): boolean => {
+    if (!tanitimGecidiAcik()) return false;
+    showToast(t("ogretici.gecit.yapilmaz"), "info");
+    return true;
+  };
+
   const kaldir = async (c: EslesmisCihaz) => {
+    if (tanitimdaYapilmaz()) return;
     setMesgul(c.kimlik);
     const r = await apiPost<{ ok?: boolean } | null>(
       "/auth/eslesmis-cihazlar/" + encodeURIComponent(c.kimlik) + "/kaldir",
@@ -94,6 +103,7 @@ export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYen
 
   // LE1 S-LE.3 (sahip 28-11): kodu yenile — eski kod hemen geçersiz, eşleşmiş telefonlar etkilenmez (backend yalnız loopback + JSON).
   const koduYenile = async () => {
+    if (tanitimdaYapilmaz()) return;
     const onay = await platformConfirm(t("ayarlar.eslesmisCihazlar.koduYenileBaslik"), t("ayarlar.eslesmisCihazlar.koduYenileGovde"));
     if (!onay) return;
     setMesgul("kod");

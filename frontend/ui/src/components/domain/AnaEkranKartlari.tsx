@@ -14,6 +14,9 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { apiGet } from "@/services/apiClient";
+import { engelMetni } from "@/ogretici/engelMetni";
+import { useOgretici } from "@/ogretici/OgreticiContext";
+import { emitToast } from "@/services/toastBridge";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { listeDurumu, type GorunenListe, type ListeDurumu } from "@/utils/anaEkran";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
@@ -274,7 +277,21 @@ export function SonAnalizlerKarti({
   );
 }
 
-/** UX-071: hiç kayıt yokken 3 adım. "Tanıtımı izle" (SHP-23) A:G8.1'de — ilk açılış sırası TEK yerde (PemfApp). */
+/** DA-38: bu profilin ilk tanıtımı. Bölüm yoksa ya da tanıtım zaten açıksa çizilmez; gerçek cihaz engeli varsa soluktur, dokununca nedeni. */
+function TanitimiIzle() {
+  const { t } = useTranslation();
+  const o = useOgretici();
+  if (!o || o.bolumler.length === 0 || o.durum.bolum) return null;
+  const engel = o.engel ? engelMetni(t, o.engel) : null;
+  return (
+    <Pressable testID="ana-karsilama-tanitim" accessibilityRole="button" accessibilityHint={engel ?? undefined} style={[styles.bagDugme, !!engel && styles.soluk]}
+      onPress={() => (engel ? emitToast(engel, "info") : void o.baslat(o.bolumler[0].id))}>
+      <Text style={styles.bagYazi}>{t("ana.karsilama.tanitim")}</Text>
+    </Pressable>
+  );
+}
+
+/** UX-071: hiç kayıt yokken 3 adım + "Tanıtımı izle". İlk açılış önerisi ayrı (`TanitimOnerisi`, sırası PemfApp'te). */
 export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boolean; onEkle: () => void; onBaslat: () => void }) {
   const { t } = useTranslation();
   const adimlar = arastirma
@@ -300,6 +317,7 @@ export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boo
           <Text style={styles.ikincilYazi}>{arastirma ? t("ana.karsilama.baslatArastirma") : t("ana.karsilama.baslat")}</Text>
         </Pressable>
       </View>
+      <TanitimiIzle />
     </Card>
     </View>
   );
@@ -324,6 +342,7 @@ const styles = StyleSheet.create({
   kartBaslik: { flex: 1, color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   bagDugme: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", alignSelf: "flex-start" },
   bagYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
+  soluk: { opacity: 0.45 },
   satir: {
     flexDirection: "row",
     alignItems: "center",

@@ -61,7 +61,8 @@ export const tanitimDurdurmaTeyitsiz = (): void => gecit?.durdurmaTeyitsiz?.();
 export const TANITIM_KIMLIK_ONEKI = "tanitim-";
 export const ornekKimlikMi = (id: unknown): boolean => typeof id === "string" && id.startsWith(TANITIM_KIMLIK_ONEKI);
 
-const ORNEK_YOL = /[/=,](?:tanitim-|-\d)/;
+/** `tanitim-` öneki kendini belli eder; eksi sayı ise yalnız KİMLİK yerinde örnektir (DA-39) — `?offset=-5` gibi gerçek bir istek yutulmaz. */
+const ORNEK_YOL = /[/=,]tanitim-|\/(?:patients|history|ai\/log)\/-\d|[?&]session_ids?=(?:[^&]*(?:,|%2C))?-\d/i;
 /** İstek tanıtımın örnek hastasına / örnek seansına mı ait (tanıtım o anda kapalı olsa bile)? */
 function ornekKayitMi(yol: string, govde: unknown): boolean {
   if (ORNEK_YOL.test(yol)) return true;

@@ -94,7 +94,7 @@ describe("Hastalar formu — kilit / operatör değişimi (K-d51)", () => {
     ["hekim doğrudan değişti", ["b@x.com"]],
     ["hekim değişti, sonra ilk hekim döndü", ["b@x.com", "a@x.com"]],
     ["kilit → başka hekim → kilit → ilk hekim", ["", "b@x.com", "", "a@x.com"]],
-  ])("KRİTİK SIRA: %s → önceki hekimin yarım formu görünmez, boş form açılır", async (_ad, sira) => {
+  ])("KRİTİK SIRA: %s → önceki hekimin yarım formu görünmez, boş form açılır ve YENİ kayıt olarak kaydedilir", async (_ad, sira) => {
     const u = await hastalar();
     await duzenle(u);
     for (const k of sira) await kimlik(u, k, <PatientScreen />);
@@ -102,6 +102,11 @@ describe("Hastalar formu — kilit / operatör değişimi (K-d51)", () => {
     await ciftTikPayi();
     await bas(u.getByText(T("hasta.sozluk.klinikEkran.yeniKayit")));
     expect([kutu(u, AD), kutu(u, SAHIP)]).toEqual(["", ""]);
+    act(() => void fireEvent.changeText(u.getByLabelText(T(AD)), "Zeytin"));
+    await bas(u.getAllByText("Kedi").at(-1)!);
+    await bas(u.getByText(T("ayarlar.kaydet")));
+    const giden = mockApiPost.mock.calls.filter((c) => c[0] === "/patients").map((c) => c[1] as { id?: string; name: string });
+    expect(giden.map((g) => [g.id, g.name])).toEqual([["", "Zeytin"]]); // Mia'nın kaydının üstüne yazılmaz
   });
 
   it("KRİTİK SIRA: kimlik ekrandan GEÇ gelirse açılmış form yerinde kalır", async () => {

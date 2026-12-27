@@ -50,7 +50,7 @@ it("KRİTİK: hak doğrulanamadıysa rozet 'İnternet yok — çalışmaya devam
   const u = render(<WelcomeScreen />);
   expect(u.queryAllByText("İnternet yok — çalışmaya devam eder")).toHaveLength(1);
   expect(u.queryByText(/Deneme · |Başlangıç/)).toBeNull();
-  expect(u.queryByText("Gerçek-zamanlı")).toBeNull();
+  expect(u.queryByText("Analizler sıra beklemeden yapılır")).toBeNull();
   expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
 });
 
@@ -58,6 +58,6 @@ it("KARŞIT: hak BİLİNİYORSA rozet bugünkü gibi (deneme / tier) ve notlar g
   mockHak = { ...YER_TUTUCU, dogrulanamadi: false };
   const u = render(<WelcomeScreen />);
   expect(u.getByText("Deneme · 14 gün kaldı")).toBeTruthy();
-  expect(u.getByText("Gerçek-zamanlı")).toBeTruthy();
+  expect(u.getByText("Analizler sıra beklemeden yapılır")).toBeTruthy();
   expect(u.getByText("Araştırma eklentisi gerektirir")).toBeTruthy();
 });

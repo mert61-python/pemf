@@ -20,6 +20,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
 const A = { kimlik: "a1b2", ad: "Android 14 · SM-S918B", tarih: "2026-11-28T01:20:00" };
 const B = { kimlik: "c3d4", ad: "", tarih: "2026-11-28T01:21:00" };
@@ -53,6 +54,27 @@ it("KARSIT: kaldırma düşerse hata bildirimi eylem söyler", async () => {
   const u = render(<EslesmisCihazlarKarti />);
   fireEvent.press(await u.findByTestId("eslesmis-kaldir-a1b2"));
   await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.stringContaining("yeniden deneyin"), "error"));
+});
+
+it.each([["Kaldır", "eslesmis-kaldir-a1b2"], ["kodu yenile", "eslesme-kodu-yenile"]])("KRİTİK (DA-39): tanıtımda %s → 'Tanıtımda bu işlem yapılmaz' — onay sorulmaz, istek gitmez, 'yeniden deneyin' denmez; tanıtım kapanınca gider", async (_ad, dugme) => {
+  mockGet.mockResolvedValue({ cihazlar: [A] });
+  mockPost.mockResolvedValue({ ok: true, kod: "N3W8K0DX" });
+  const birak = tanitimDeposu.seridiBagla();
+  const u = render(<EslesmisCihazlarKarti />);
+  const dokun = async () => act(async () => void fireEvent.press(await u.findByTestId(dugme)));
+  await u.findByTestId(dugme);
+  act(() => void tanitimDeposu.ac(null));
+  try {
+    await dokun();
+    expect([mockToast.mock.calls, mockConfirm.mock.calls.length, mockPost.mock.calls.length]).toEqual([[["Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez.", "info"]], 0, 0]);
+  } finally {
+    act(() => {
+      tanitimDeposu.kapat("kullanici");
+      birak();
+    });
+  }
+  await dokun();
+  await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(1));
 });
 
 it("KARSIT: liste alınamazsa sessiz kalmaz; boş liste ayrı söylenir", async () => {

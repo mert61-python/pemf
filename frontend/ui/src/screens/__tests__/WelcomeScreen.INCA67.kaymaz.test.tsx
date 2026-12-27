@@ -80,7 +80,7 @@ it.each([
 it("internet yok rozeti ve gerçek zamanlı rozeti aynı yükseklikte — biri ötekine dönünce de kaymaz", () => {
   mockHak = { ...YER_TUTUCU, realtime: true };
   const u = render(<WelcomeScreen />);
-  const gz = StyleSheet.flatten(u.getByText(/Gerçek-zamanlı/).props.style) as TextStyle;
+  const gz = StyleSheet.flatten(u.getByText("Analizler sıra beklemeden yapılır").props.style) as TextStyle;
   const h = rozetYuksekligi(u, /14/);
   expect(gz.lineHeight).toBe((StyleSheet.flatten(u.getByText(/14/).props.style) as TextStyle).lineHeight);
   mockHak = { ...YER_TUTUCU, dogrulanamadi: true, dogrulamaNedeni: "ag" };

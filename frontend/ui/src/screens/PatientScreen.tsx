@@ -233,14 +233,13 @@ export function PatientScreen() {
     formKimligi.current = myEmail;
     if (once === myEmail) return;
     if (once) {
-      kilitTaslagi.current = isAdding && !myEmail
+      kilitTaslagi.current = isAdding
         ? { kimlik: once, geriAc: () => { setEditingId(editingId); setForm(form); setYasBirimi(yasBirimi); setDigerSecili(digerSecili); setIsAdding(true); } }
         : null;
       formuKapat();
       return;
     }
-    const taslak = kilitTaslagi.current;
-    kilitTaslagi.current = null;
+    const taslak = kilitTaslagi.current; // her düşüşte yeniden yazılır: hekim doğrudan değişip geri dönse de eskisi kalmaz
     if (taslak?.kimlik === myEmail && !isAdding) taslak.geriAc();
     // Yalnız kimlik değişiminde: formun o anki hâli saklanır, form değişince yeniden çalışmaz.
     // eslint-disable-next-line react-hooks/exhaustive-deps

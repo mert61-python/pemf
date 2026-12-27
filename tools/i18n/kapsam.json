@@ -1239,7 +1239,22 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Lütfen ad, soyad, klinik adı, şehir ve ilçe alanlarını doldurun.",
+     "sonra": [
+      "giris.hata.adSoyadEksik"
+     ],
+     "gerekce": "BG36 / Y771 (7): klinik adı, şehir ve ilçe isteğe bağlı; zorunlu olan yalnız ad ve soyad"
+    },
+    {
+     "once": "Ünvan (örn. Vet. Hekim) — opsiyonel",
+     "sonra": [
+      "giris.alan.unvan"
+     ],
+     "gerekce": "BG18: telefonda ipucu kesiliyordu, kısaltıldı"
+    }
+   ],
    "not": "I18N-0 pilotu"
   },
   "frontend/ui/src/screens/WelcomeScreen.tsx": {
@@ -1271,6 +1286,13 @@
       "giris.hosGeldin.sahipIpucu"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LİSTE-243-TAMAM): tıbbi tanı iddiası yok — 'akıllı teşhis' → 'yapay zekâ ön değerlendirmesi' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Gerçek-zamanlı",
+     "sonra": [
+      "giris.hosGeldin.gercekZamanli"
+     ],
+     "gerekce": "BG48: rozet ne işe yaradığını söyler"
     }
    ],
    "not": ""

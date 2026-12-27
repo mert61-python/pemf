@@ -297,6 +297,16 @@ describe("INC-A-71 (1) — açık form tanıtımla silinmez", () => {
         return { u, yanitla };
       }
 
+      it("KRİTİK SIRA (DA-36): form sorusu ekrandayken öteki dile basılamaz; vazgeçilince yine basılır", async () => {
+        const { u, yanitla } = await dilDegistir("tr", "en");
+        const kapali = () => ["tr", "en"].map((d) => u.getByTestId(`ogretici-dil-${d}`).props.accessibilityState?.disabled === true);
+        expect(kapali()).toEqual([true, true]);
+        await bas(u.getByTestId("ogretici-dil-tr"));
+        expect([i18n.language, mockConfirm.mock.calls.length]).toEqual(["en", 1]);
+        await yanitla(false);
+        expect(kapali()).toEqual([false, false]);
+      });
+
       it.each(YONLER)("KRİTİK SIRA %s → %s: form sorusu ve örnek hasta seçilen dilde", async (ilk, yeni, beklenen) => {
         const { yanitla } = await dilDegistir(ilk, yeni);
         expect(mockConfirm.mock.calls).toEqual([beklenen.soru]);

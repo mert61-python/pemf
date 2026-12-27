@@ -41,13 +41,14 @@ const HEDEF: Dikdortgen = { x: 400, y: 200, w: 200, h: 60 };
 let hedefOlcumu: Olcum = HEDEF;
 let acil: Olcum[] = [];
 let pencere: AcikPencere | null = null;
+let ekranBoyu = 800;
 let dinlenen: Hedef[] = [];
 const kaydir = jest.fn();
 let ortulu = false;
 const bas = jest.fn((_id: string) => true);
 const olcucu: HedefOlcucu = {
   olcer: true,
-  ekran: () => ({ x: 0, y: 0, w: 1000, h: 800 }),
+  ekran: () => ({ x: 0, y: 0, w: 1000, h: ekranBoyu }),
   olc: () => hedefOlcumu,
   acilDurdurlar: () => acil,
   pencere: () => pencere,
@@ -108,6 +109,7 @@ beforeEach(async () => {
   hedefOlcumu = HEDEF;
   acil = [];
   pencere = null;
+  ekranBoyu = 800;
   ortulu = false;
   dinlenen = [];
   mockYan = { left: 0, right: 0 };
@@ -221,8 +223,54 @@ describe("(4) kapanış iletisi ve balon ACİL DURDUR'u örtmez", () => {
     expect(kesisir(balonKutusu(u, 230), acil[0]!)).toBe(false);
   });
 
+  it("KRİTİK SIRA (DA-38 · K-G82-5): alçak ekranda ACİL DURDUR'dan balona yer kalmazsa AYNI adım ince şerit olur, ACİL DURDUR'la kesişmez; şerit de sığmazsa çizilmez, sonraki kısa adım yine denenir", async () => {
+    ekranBoyu = 330;
+    acil = [{ x: 20, y: 130, w: 960, h: 200 }];
+    hedefOlcumu = acil[0];
+    kaydet(adim("1", { hedef: "h", beklenen: "anladim" }), adim("2"), adim("3"));
+    const u = await ciz(olcucu);
+    await baslat();
+    expect(u.queryAllByTestId("ogretici-balon-yeri")).toHaveLength(0);
+    const kutu = () => {
+      const s = StyleSheet.flatten(u.getByTestId("ogretici-serit-yeri").props.style) as { left: number; top: number; width: number };
+      return { x: s.left, y: s.top, w: s.width, h: 56 };
+    };
+    await boyutla(u, "ogretici-serit-yeri", 56);
+    expect(kutu().w).toBeGreaterThan(900);
+    expect(kutu().y).toBeGreaterThanOrEqual(0);
+    expect(kesisir(kutu(), acil[0]!)).toBe(false);
+    expect([u.queryAllByText("metin-1").length, u.queryAllByText("1 / 3").length]).toEqual([1, 0]);
+    expect(StyleSheet.flatten(u.getByTestId("ogretici-balon").props.style)).toMatchObject({ flexDirection: "row" });
+    await bas_(u, "ogretici-ileri");
+    expect(u.queryAllByText("metin-2")).toHaveLength(1);
+    await boyutla(u, "ogretici-serit-yeri", 120); // uzun metin: şerit de sığmıyor
+    expect(u.queryAllByTestId("ogretici-balon")).toHaveLength(0);
+    await act(async () => void o!.ileri());
+    expect(u.queryAllByText("metin-3")).toHaveLength(1);
+    acil = [];
+    ekranBoyu = 800;
+    await olcumBekle();
+    expect([u.queryAllByTestId("ogretici-balon-yeri").length, u.queryAllByTestId("ogretici-serit-yeri").length]).toEqual([1, 0]);
+  });
+
+  it("DA-38: ekrandaki balonun ölçüsü adım değişince KORUNUR (boyu aynıysa yeniden ölçülmez); ekranda değilken ilk tahmine döner", async () => {
+    acil = [{ x: 20, y: 560, w: 960, h: 200 }];
+    hedefOlcumu = acil[0];
+    kaydet(adim("1", { hedef: "h", beklenen: "anladim" }), adim("2", { hedef: "h", beklenen: "anladim" }), adim("3", { hedef: "h", beklenen: "anladim" }));
+    const u = await ciz(olcucu);
+    await baslat();
+    await boyutla(u, "ogretici-balon-yeri", 400);
+    await bas_(u, "ogretici-ileri");
+    expect(balonKutusu(u, 400).y).toBeGreaterThanOrEqual(0);
+    expect(kesisir(balonKutusu(u, 400), acil[0]!)).toBe(false);
+    await boyutla(u, "ogretici-balon-yeri", 700); // sığmıyor → şerit
+    expect(u.queryAllByTestId("ogretici-serit-yeri")).toHaveLength(1);
+    await bas_(u, "ogretici-ileri");
+    expect(u.queryAllByTestId("ogretici-balon-yeri")).toHaveLength(1);
+  });
+
   it("KRİTİK: ACİL DURDUR'dan boş yer yoksa balon çizilmez; şerit ve [Tanıtımdan çık] kalır", async () => {
-    acil = [150, 380, 610].map((y) => ({ x: 0, y, w: 1000, h: 60 }));
+    acil = [40, 140, 240, 340, 440, 540, 640, 740].map((y) => ({ x: 0, y, w: 1000, h: 60 })); // aralar 40 px: ince şerit de sığmaz
     kaydet(adim("1"));
     const u = await ciz(olcucu);
     await baslat();

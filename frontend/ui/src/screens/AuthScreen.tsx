@@ -74,16 +74,18 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
   const emailOk = isEmailValid(email);
   const pwOk = isPasswordValid(password);
   const confirmOk = !isRegister || (confirm.length > 0 && confirm === password);
-  // .edu (araştırma) e-postasında kliniğe gerek yok → klinik alanları opsiyonel; yalnız ad+soyad zorunlu.
-  const isResearchReg = isRegister && isResearchEmail(email);
-  // Kayıtta zorunlu: ad, soyad (+ klinik değilse klinik adı/şehir/ilçe). (ünvan/telefon/adres opsiyonel)
-  const profileOk = !isRegister || !!(
-    firstName.trim() && lastName.trim() &&
-    (isResearchReg || (clinicName.trim() && city.trim() && district.trim()))
-  );
-  const canSubmit = emailOk
-    && (isReset ? true : isRegister ? pwOk && confirmOk && profileOk : password.length > 0)
-    && !loading;
+  const isResearchReg = isRegister && isResearchEmail(email); // .edu: "Klinik" yerine "Kurum" yazar
+  // Kayıtta zorunlu yalnız ad + soyad; klinik adı / şehir / ilçe isteğe bağlı (Y771 (7) — hayvan sahibinin kliniği yoktur).
+  const profileOk = !isRegister || !!(firstName.trim() && lastName.trim());
+  /** BG18 · BG36: gönderilemiyorsa İLK eksik. Basınca hata olarak, kayıtta basmadan da düğmenin üstünde yazar — düğme sessizce ölü kalmaz. */
+  const eksik = ((): string | null => {
+    if (!profileOk) return t("giris.hata.adSoyadEksik");
+    if (!emailOk) return email.trim() ? t("giris.hata.gecersizEposta") : t("giris.hata.epostaYaz");
+    if (isRegister && !pwOk) return t("giris.hata.sifreKurallari");
+    if (!confirmOk) return confirm ? t("giris.hata.sifrelerEslesmiyor") : t("giris.hata.sifreTekrarYaz");
+    return mode === "login" && password.length === 0 ? t("giris.hata.sifreGir") : null;
+  })();
+  const canSubmit = !eksik && !loading;
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -111,14 +113,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
 
   const doSubmit = async () => {
     setError(""); setNotice("");
-    if (!emailOk) { setError(t("giris.hata.gecersizEposta")); return; }
-    if (isRegister && !pwOk) { setError(t("giris.hata.sifreKurallari")); return; }
-    if (isRegister && !confirmOk) { setError(t("giris.hata.sifrelerEslesmiyor")); return; }
-    if (isRegister && !profileOk) {
-      setError(isResearchReg ? t("giris.hata.adSoyadEksik") : t("giris.hata.klinikBilgisiEksik"));
-      return;
-    }
-    if (!isReset && !isRegister && password.length === 0) { setError(t("giris.hata.sifreGir")); return; }
+    if (eksik) { setError(eksik); return; }
     setLoading(true);
 
     // Şifre sıfırlama — e-postaya bağlantı gider; yeni şifre onay-sayfasında belirlenir (Supabase).
@@ -364,6 +359,9 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
                 )}
               </View>
             )}
+            {showRules && confirm.length > 0 && !confirmOk ? (
+              <Text style={styles.alanNotu} testID="giris-sifre-farkli">{t("giris.hata.sifrelerEslesmiyor")}</Text>
+            ) : null}
 
             {/* Şifre kuralları (kayıt + sıfırlama) — canlı gösterge */}
             {showRules && (
@@ -406,11 +404,12 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
                 "gönderildi" deyip hiçbir şey yapmıyor, kullanıcıyı gelmeyen bir e-postayı
                 beklemeye itiyordu. Şifre unutulduysa "Şifremi unuttum" akışı zaten var. */}
 
-            {/* Gönder */}
+            {isRegister && eksik && !error ? <Text style={styles.eksik} testID="giris-eksik">{eksik}</Text> : null}
+            {/* Gönder — eksik varken soluk ama BASILIR: basınca neden olmadığını söyler (BG18). */}
             <TouchableOpacity
               style={[styles.submit, !canSubmit && styles.submitDisabled]}
               onPress={submit}
-              disabled={!canSubmit}
+              disabled={loading}
               accessibilityRole="button"
             >
               {loading ? (
@@ -582,6 +581,8 @@ const styles = StyleSheet.create({
   eduHintText: { color: colors.violet, fontSize: typography.caption, flex: 1 },
 
   error: { color: colors.danger, fontSize: typography.small, textAlign: "center" },
+  alanNotu: { color: colors.danger, fontSize: typography.small },
+  eksik: { color: colors.textMuted, fontSize: typography.small, textAlign: "center" },
   notice: { color: colors.success, fontSize: typography.small, textAlign: "center" },
   submit: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm,

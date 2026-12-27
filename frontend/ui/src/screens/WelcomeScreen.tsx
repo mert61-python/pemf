@@ -26,10 +26,12 @@ export function WelcomeScreen() {
   // `.edu` gate KALDIRILDI — araştırma modu tüm hesaplarda görünür. (Erişim, client-kurulumu +
   // aboneliğe göre belirlenecek; app tarafında e-posta şartı yok.)
   const { session, logout } = useAuth();
-  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi, dogrulamaNedeni } = useEntitlement();
+  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi, dogrulamaNedeni, hakBekleniyor } = useEntitlement();
   // INC-D-14 (UX-070): "İnternet yok" YALNIZ ağ hatasında — yetki reddi / çevrimdışı devralınan oturumda internet VAR olabilir; o zaman rozet
   // hiç çizilmez (Y562 abonelik dili geri gelmez, Y58 yer tutucu hak da gösterilmez).
   const internetYok = dogrulanamadi && dogrulamaNedeni === "ag";
+  // DA-38: ilk abonelik yanıtı gelene dek de hak bilinmiyor — "Deneme · 14 gün" / "eklenti gerektirir" bir an görünüp değişmez.
+  const hakBiliniyor = !dogrulanamadi && !hakBekleniyor;
   // [S2 adım 7 / ekranA-13] Kendi `width < 768` eşiği yerine ortak kabuk kararı.
   // Welcome kabuk DIŞINDA olduğu için contentWidth = pencere genişliği → anlam AYNI.
   const { width, layout, isCompact } = useResponsive();
@@ -85,15 +87,17 @@ export function WelcomeScreen() {
           <View style={styles.planRow} testID="karsilama-plan-satiri">
             {/* UX-070 (Y562): internetsizken "abonelik doğrulanamadı" korkutuyordu (ödeme yüzeyi uykuda) → "İnternet yok — çalışmaya
                 devam eder". Y58 özü AYNEN: hak doğrulanamadıysa yer tutucu "Başlangıç" / deneme / gerçek-zamanlı / eklenti iddiası YOK. */}
-            {!dogrulanamadi || internetYok ? (
+            {hakBiliniyor || internetYok ? (
             <View style={styles.planPill} testID="karsilama-plan-rozeti">
               {internetYok ? <WifiOff size={13} color={colors.textMuted} /> : <Sparkles size={13} color={colors.primary} />}
               <Text style={[styles.planPillText, internetYok && styles.internetYokText]}>
-                {internetYok ? t("giris.hosGeldin.internetYok") : planRozetiMetni({ dogrulanamadi, trialing, trialDaysLeft, tier })}
+                {internetYok ? t("giris.hosGeldin.internetYok")
+                  : trialing ? planRozetiMetni({ trialing, trialDaysLeft, tier })
+                    : t("giris.hosGeldin.plan", { plan: planRozetiMetni({ trialing, trialDaysLeft, tier }) })}
               </Text>
             </View>
             ) : null}
-            {realtime && !dogrulanamadi && (
+            {realtime && hakBiliniyor && (
               <View style={styles.rtPill}>
                 <Zap size={12} color={colors.primary} />
                 <Text style={styles.rtPillText}>{t("giris.hosGeldin.gercekZamanli")}</Text>
@@ -157,7 +161,7 @@ export function WelcomeScreen() {
                   </Text>
                   {/* Y58: hak doğrulanamadıysa yer tutucu hakka dayalı "eklenti gerekir" iddiası YAZILMAZ */}
                   <View style={styles.addonYeri} testID="karsilama-arastirma-notu-yeri">
-                    {!research && !dogrulanamadi && (
+                    {!research && hakBiliniyor && (
                       <View style={styles.addonNote} testID="karsilama-arastirma-notu">
                         <Text style={styles.addonNoteText}>{t("giris.hosGeldin.arastirmaEklentisi")}</Text>
                       </View>

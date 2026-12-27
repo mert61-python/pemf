@@ -5,9 +5,9 @@
  *  - Çift gönderim kilidi: ilk giriş isteği sürerken düğme + klavye "Git" yeni istek AÇMAZ.
  *  - Şifre sıfırlama: "Şifremi unuttum" → sıfırlama kipi (şifre alanı yok); başarıda girişe dönülür ve yeşil bilgi KALIR; hatada ileti;
  *    "Girişe dön" giriş kipine döner.
- *  - Kayıt: şifre kuralları canlı; klavye "Bitti" (son alan) ile eksik/yanlış girişler sırayla reddedilir (kural · eşleşme · klinik
- *    bilgisi); `.edu` e-postada araştırma ipucu + yalnız ad-soyad zorunlu; geçerli kayıt profil alanlarını KIRPILMIŞ gönderir; kip
- *    değişince profil alanları temizlenir; sunucu hatası iletiye.
+ *  - Kayıt: şifre kuralları canlı; klavye "Bitti" (son alan) ile eksik/yanlış girişler sırayla reddedilir (kural · eşleşme); klinik bilgisi
+ *    isteğe bağlı (Y771); `.edu` e-postada araştırma ipucu; geçerli kayıt profil alanlarını KIRPILMIŞ gönderir; kip değişince profil
+ *    alanları temizlenir; sunucu hatası iletiye.
  *  - Şifreyi göster düğmesi alanı açık metne çevirir.
  * SAHTE (en alt kat): @supabase/supabase-js istemcisi (ağ YOK); apiClient / acil durdur servisleri ve canlı veri (mandal bandı + ACİL
  * DURDUR — bu dosyanın konusu değil, KarsilamaGiris.D187 ölçer); güvenli alan / klavye kancası.
@@ -158,7 +158,7 @@ describe("kayıt", () => {
     expect(u.getByPlaceholderText(T("giris.alan.sifreTekrar"))).toBeTruthy();
   }
 
-  it("son alanda klavye 'Bitti': şifre kuralı → eşleşme → klinik bilgisi sırayla reddedilir; geçerli kayıt KIRPILMIŞ profille gider", async () => {
+  it("son alanda klavye 'Bitti': şifre kuralı → eşleşme sırayla reddedilir; geçerli kayıt KIRPILMIŞ profille gider", async () => {
     const u = render(<AuthScreen />);
     await kayitKipi(u);
     await yaz(u, "giris.alan.ad", " Ayşe ");
@@ -170,11 +170,10 @@ describe("kayıt", () => {
     await yaz(u, "giris.alan.sifre", "Parola123");
     await yaz(u, "giris.alan.sifreTekrar", "Parola124");
     await klavyeGit(u, "giris.klinik.acilTelefon");
-    expect(u.getByText(T("giris.hata.sifrelerEslesmiyor"))).toBeTruthy();
-    await yaz(u, "giris.alan.sifreTekrar", " Parola123 ");
-    await klavyeGit(u, "giris.klinik.acilTelefon");
-    expect(u.getByText(T("giris.hata.klinikBilgisiEksik"))).toBeTruthy();
+    expect(u.getAllByText(T("giris.hata.sifrelerEslesmiyor"))).toHaveLength(2); // kutunun altında + düğmenin üstünde
     expect(sb.signUp).not.toHaveBeenCalled();
+    await yaz(u, "giris.alan.sifreTekrar", " Parola123 ");
+    expect(u.queryByText(T("giris.hata.sifrelerEslesmiyor"))).toBeNull();
     await yaz(u, "giris.alan.unvan", " Vet. Hekim ");
     await yaz(u, "giris.alan.cepTelefonu", " 0532 ");
     await yaz(u, "giris.klinik.ad", " Pati Klinik ");
@@ -193,7 +192,6 @@ describe("kayıt", () => {
         },
       },
     });
-    expect(u.queryByText(T("giris.hata.klinikBilgisiEksik"))).toBeNull();
   });
 
   it(".edu e-posta: araştırma ipucu + klinik isteğe bağlı, yalnız ad-soyad zorunlu; sunucu hatası iletiye", async () => {
@@ -207,9 +205,11 @@ describe("kayıt", () => {
     await yaz(u, "giris.alan.sifreTekrar", "Parola123");
     await klavyeGit(u, "giris.klinik.acilTelefon");
     expect(u.getByText(T("giris.hata.adSoyadEksik"))).toBeTruthy();
-    await yaz(u, "giris.alan.ad", "Can");
-    expect(u.queryByText(T("giris.hata.adSoyadEksik"))).toBeNull(); // yazınca hata silinir
+    expect(u.queryByTestId("giris-eksik")).toBeNull(); // hata yazılıyken aynı cümle ikinci kez yazılmaz
+    await yaz(u, "giris.alan.ad", "Can"); // yazınca hata silinir; soyad eksik olduğu için neden düğmenin üstünde kalır
+    expect(u.getByTestId("giris-eksik").props.children).toBe(T("giris.hata.adSoyadEksik"));
     await yaz(u, "giris.alan.soyad", "Ak");
+    expect(u.queryByText(T("giris.hata.adSoyadEksik"))).toBeNull();
     await klavyeGit(u, "giris.klinik.acilTelefon");
     expect(sb.signUp).toHaveBeenCalledTimes(1);
     expect(u.getByText(T("giris.hata.kayitTamamlanamadi"))).toBeTruthy();
@@ -219,6 +219,7 @@ describe("kayıt", () => {
     const u = render(<AuthScreen />);
     await kayitKipi(u);
     await yaz(u, "giris.alan.ad", "Ayşe");
+    await yaz(u, "giris.alan.soyad", "Kaya");
     await yaz(u, "giris.klinik.ad", "Pati");
     await yaz(u, "giris.alan.eposta", "ayse@klinik.com");
     await klavyeGit(u, "giris.klinik.acilTelefon");

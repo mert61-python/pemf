@@ -47,7 +47,8 @@
     "baslik": "Welcome — your first session in 3 steps",
     "baslikArastirma": "Welcome — your first experiment in 3 steps",
     "ekle": "Add patient",
-    "ekleArastirma": "Add sample"
+    "ekleArastirma": "Add sample",
+    "tanitim": "Watch the tour"
   },
   "kontrolPanelinden": "You can start a session from the Session screen.",
   "kpi": {

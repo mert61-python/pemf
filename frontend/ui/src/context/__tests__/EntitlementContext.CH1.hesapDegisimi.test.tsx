@@ -33,14 +33,19 @@ const mockSb = supabaseAuth as unknown as { auth: { getUser: jest.Mock; getSessi
 const mockHeaders = setEntitlementHeaders as jest.Mock;
 const mockBearer = setAuthBearer as jest.Mock;
 
+/** Çizilen her karede [bekleniyor mu, plan] — yer tutucu plan bir an bile "bilinen" sayılmaz. */
+const kareler: [boolean, string][] = [];
 function Probe() {
-  const { tier } = useEntitlement();
+  const { tier, hakBekleniyor } = useEntitlement();
+  kareler.push([hakBekleniyor, tier]);
   return <Text testID="tier">{tier}</Text>;
 }
+const bekleniyor = () => kareler.at(-1)![0];
 const agac = () => <EntitlementProvider><Probe /></EntitlementProvider>;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  kareler.length = 0;
   mockSession = { email: "a@klinik.com" };
   mockSb.auth.getUser.mockResolvedValue({ data: { user: { id: "uA", created_at: new Date().toISOString() } } });
   mockSb.auth.getSession.mockResolvedValue({ data: { session: { access_token: "jwt-A" } } });
@@ -61,6 +66,37 @@ it("KRİTİK: A → B geçişte A'nın hakkı ANINDA düşer (B'nin okuması sü
   expect(mockHeaders).toHaveBeenCalledWith(null);
   expect(mockBearer).toHaveBeenCalledWith(null);
   expect(mockHeaders).not.toHaveBeenCalledWith("pro_plus", expect.anything());
+});
+
+it("KRİTİK SIRA (DA-38): ilk yanıt gelene dek 'hak bekleniyor'; yer tutucu plan hiçbir karede bilinen sayılmaz; yenilemede titremez", async () => {
+  let yanit: (v: unknown) => void = () => undefined;
+  mockSb.auth.getUser.mockImplementationOnce(() => new Promise((c) => { yanit = c; }));
+  const u = render(agac());
+  await act(async () => {});
+  expect(bekleniyor()).toBe(true);
+  await act(async () => yanit({ data: { user: { id: "uA", created_at: new Date().toISOString() } } }));
+  await waitFor(() => expect(bekleniyor()).toBe(false));
+  expect(kareler).not.toContainEqual([false, "baslangic"]);
+  kareler.length = 0;
+  mockSession = { email: "a@klinik.com" }; // aynı hesap, jeton yenilendi → yeniden okunur
+  await act(async () => { u.rerender(agac()); });
+  expect(kareler.length).toBeGreaterThan(0);
+  expect(kareler.every(([b]) => !b)).toBe(true);
+});
+
+it("KRİTİK SIRA (DA-38): hesap değişince ve çıkışta yeniden beklenir; okuma DÜŞERSE bekleme biter (rozet 'internet yok' diyebilsin)", async () => {
+  const u = render(agac());
+  await waitFor(() => expect(bekleniyor()).toBe(false));
+  let dus: (e: Error) => void = () => undefined;
+  mockSb.auth.getUser.mockImplementationOnce(() => new Promise((_c, r) => { dus = r; }));
+  mockSession = { email: "b@klinik.com" };
+  await act(async () => { u.rerender(agac()); });
+  expect(kareler.at(-1)).toEqual([true, "baslangic"]);
+  await act(async () => dus(new Error("network")));
+  await waitFor(() => expect(bekleniyor()).toBe(false));
+  mockSession = null;
+  await act(async () => { u.rerender(agac()); });
+  expect(kareler.at(-1)).toEqual([true, "baslangic"]);
 });
 
 it("KRİTİK: B'nin okuması DÜŞERSE (çevrimdışı) A'nın hakkı GERİ GELMEZ", async () => {

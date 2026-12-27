@@ -43,6 +43,9 @@ type Ctx = {
   /** INC-D-14: `dogrulanamadi`nın NEDENİ — "ag" (internet / sunucuya ulaşılamadı) · "yetki" (abonelik okuması reddedildi, internet VAR) ·
    * "cevrimdisiOturum" (launcher'dan çevrimdışı devralınan oturum — hak sorgulanmaz). Doğrulandıysa null. */
   dogrulamaNedeni: DogrulamaNedeni | null;
+  /** DA-38: bu hesabın İLK abonelik yanıtı henüz gelmedi — `entitlement` yer tutucudur, hak / deneme iddiası yazılmaz. Sonraki yenilemelerde
+   *  false kalır (`loading` her yenilemede yanar, rozet titrerdi). */
+  hakBekleniyor: boolean;
 };
 
 export type DogrulamaNedeni = "ag" | "yetki" | "cevrimdisiOturum";
@@ -125,6 +128,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
   // eklenmez — Ö.4). Bilinen hak varsa (D1.63) o korunur ve bu bayrak kalkmaz.
   const [dogrulanamadi, setDogrulanamadi] = useState(false);
   const [dogrulamaNedeni, setDogrulamaNedeni] = useState<DogrulamaNedeni | null>(null);
+  const [hakBekleniyor, setHakBekleniyor] = useState(true);
   const bilinenRef = useRef(false);
 
   // NESİL SAYACI: uçuştaki bir refresh, kullanıcı ÇIKIŞ yaptıktan (veya hesap değiştirdikten) sonra
@@ -142,6 +146,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     const e = cevrimdisiRef.current ? CEVRIMDISI : await fetchEntitlement();
     if (gen !== genRef.current) return; // bayat sonuç — oturum değişti
+    setHakBekleniyor(false);
     if (!bilinmiyorMu(e)) {
       const eff = e;
       bilinenRef.current = true;
@@ -174,6 +179,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
     if (session && hakEpostasiRef.current && eposta !== hakEpostasiRef.current) {
       genRef.current++; // A'nın uçuştaki okuması B'ye yazılmasın
       bilinenRef.current = false;
+      setHakBekleniyor(true);
       setDogrulanamadi(false);
       setDogrulamaNedeni(null);
       setEntitlement(defaultEntitlement());
@@ -186,6 +192,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
     } else {
       genRef.current++; // uçuştaki refresh'i geçersiz kıl (önceki kullanıcının hakkı geri gelmesin)
       bilinenRef.current = false;
+      setHakBekleniyor(true);
       setDogrulanamadi(false);
       setDogrulamaNedeni(null);
       setEntitlement(defaultEntitlement());
@@ -205,8 +212,8 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
   }, [session, dogrulanamadi, refresh]);
 
   const value = useMemo(
-    () => ({ entitlement, loading, refresh, dogrulanamadi, dogrulamaNedeni }),
-    [entitlement, loading, refresh, dogrulanamadi, dogrulamaNedeni]
+    () => ({ entitlement, loading, refresh, dogrulanamadi, dogrulamaNedeni, hakBekleniyor }),
+    [entitlement, loading, refresh, dogrulanamadi, dogrulamaNedeni, hakBekleniyor]
   );
   return <EntitlementContext.Provider value={value}>{children}</EntitlementContext.Provider>;
 }

@@ -15,6 +15,18 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 const mockOp = { operators: [{ email: "a@x.com", display_name: "Dr. A" }], active: null, multiUser: true, lock: jest.fn(), kimlikDbOkunamiyor: false, refresh: jest.fn(async () => undefined) };
 jest.mock("@/context/OperatorContext", () => ({ AUTO_LOCK_MS: 600000, useOperatorOptional: () => mockOp }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ tier: "free" }) }));
+/** Her çizimde pencereye verilen `visible` — sürüşte BİR an bile açılmaz (kapatma etkisi sonradan gelir). */
+const mockGorunur: boolean[] = [];
+jest.mock("react-native/Libraries/Modal/Modal", () => {
+  const { createElement } = jest.requireActual("react");
+  return {
+    __esModule: true,
+    default: ({ visible, children }: { visible?: boolean; children?: unknown }) => {
+      mockGorunur.push(visible !== false);
+      return visible === false ? null : createElement("Modal", { visible }, children);
+    },
+  };
+});
 
 import React, { useState } from "react";
 import { Platform } from "react-native";
@@ -53,6 +65,7 @@ const platform = (os: string) => Object.defineProperty(Platform, "OS", { configu
 beforeEach(() => {
   mockSnap = BOSTA;
   mockToast.mockClear();
+  mockGorunur.length = 0;
 });
 afterEach(() => platform(asilOS));
 
@@ -75,8 +88,10 @@ describe.each(PENCERELER)("%s", (_ad, Bilesen, dugme, acikMi) => {
   it("KRİTİK SIRA (telefon): açıkken sürüş başlarsa kapanır, nedeni BİR kez söylenir; sürüş bitince geri açılmaz", async () => {
     const { u, snap } = await ac();
     expect([acikMi(u), mockToast.mock.calls]).toEqual([true, []]);
+    mockGorunur.length = 0;
     await snap(SURUSTE);
     expect([acikMi(u), mockToast.mock.calls]).toEqual([false, [[T("guvenlik.pencere.surusteKapali"), "info"]]]);
+    expect(mockGorunur).not.toContain(true);
     await snap(BOSTA);
     expect(acikMi(u)).toBe(false);
   });
@@ -84,7 +99,7 @@ describe.each(PENCERELER)("%s", (_ad, Bilesen, dugme, acikMi) => {
   it("KRİTİK (telefon): sürüşte hiç çizilmez", async () => {
     mockSnap = SURUSTE;
     const { u } = await ac();
-    expect(acikMi(u)).toBe(false);
+    expect([acikMi(u), mockGorunur.includes(true)]).toEqual([false, false]);
   });
 
   it("web: sürüşte açık kalır, ileti yok", async () => {

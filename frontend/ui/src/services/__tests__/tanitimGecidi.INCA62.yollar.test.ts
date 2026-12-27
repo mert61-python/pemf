@@ -303,6 +303,7 @@ describe("XS-2 — yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre", () => {
 
 describe("rapor indirme (PDF / CSV)", () => {
   const YOK = "Tanıtımda dosya oluşturulmaz. Gerçek seansta rapor burada açılır.";
+  beforeEach(() => mockIndir.mockClear());
   it("KRİTİK: tanıtımda rapor İSTENMEZ (gerçek geçmişin dosyası inmez), 'kaydedildi' DENMEZ; örnek seansın raporu kapandıktan sonra da istenmez", async () => {
     const tost = jest.fn();
     const kaydedildi = jest.fn();
@@ -320,6 +321,19 @@ describe("rapor indirme (PDF / CSV)", () => {
     tanitimDeposu.kapat("kullanici");
     await downloadFileWithAuth("http://127.0.0.1:8000/api/history/export_pdf?session_ids=12&from=2026-12-01", "r.pdf");
     expect(mockIndir).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["history/export_pdf?session_ids=-2", false],
+    ["history/export_pdf?session_ids=12,-2&from=2026-12-01", false],
+    ["history/export_pdf?lang=tr&session_ids=12%2C-2", false],
+    ["ai/log/-1/report.pdf", false],
+    ["history/export_pdf?session_ids=12&offset=-5", true],
+    ["ai/log/export.csv?tz=-3&patient_id=9f-1", true],
+  ])("KRİTİK (DA-39): tanıtım kapalıyken %s → gerçeğe gider mi: %s — eksi sayı yalnız KİMLİK yerinde örnektir", async (yol, gider) => {
+    tanitimDeposu.kapat("kullanici");
+    await downloadFileWithAuth(`http://127.0.0.1:8000/api/${yol}`, "r.pdf");
+    expect(mockIndir).toHaveBeenCalledTimes(gider ? 1 : 0);
   });
 });
 

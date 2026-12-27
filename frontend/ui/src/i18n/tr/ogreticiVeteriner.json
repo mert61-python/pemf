@@ -25,7 +25,7 @@
   "v3": {
     "a1": "Bu düğme bütün bobinleri anında durdurur. Şimdi basmayın; sonrasını örnekle gösterelim.",
     "a2": "Basınca yeni seans kilitlenir. Kabine bakıp bobinlerin durduğunu görün.",
-    "a3": "Cihaz durduğunu bildirmezse bu uyarı çıkar. ACİL DURDUR'a yeniden basın; olmazsa cihazın gücünü kesin.",
+    "a3": "Cihaz durduğunu bildirmezse bu uyarı çıkar. ACİL DURDUR'a yeniden basın; olmazsa cihazı güç düğmesinden kapatın.",
     "a4": "Her şey yolundaysa uyarıdaki \"Kilidi aç\"a basın; önce onay sorulur.",
     "a5": "Kilidi açmak seansı başlatmaz; yeni seans için ayrıca başlatırsınız. Bölüm bitti!",
     "baslik": "ACİL DURDUR ve kilidi açma"
@@ -43,8 +43,8 @@
     "a2": "Sonuç bu hastanın geçmişine yazılır. Başka hasta için buraya dokunursunuz.",
     "a3": "Kedinin karşıdan, yüzü tam görünen fotoğrafını buradan seçersiniz. Şimdi seçmeniz gerekmiyor.",
     "a4": "Sonuç böyle görünür: ilk satır cevap, altında açıklaması.",
-    "a5": "Puan ve ölçüler \"Ayrıntı\" altındadır. Sonuç tanı değildir; kararı siz verirsiniz.",
-    "a6": "Yüz tam görünmüyorsa puan verilmez. Karşıdan yeniden çekin. Bölüm bitti!",
+    "a5": "Puan üstte, ölçüler \"Ayrıntı\" altındadır. Sonuç tanı değildir; kararı siz verirsiniz.",
+    "a6": "Yüz bulunamazsa puan verilmez; kulak ya da göz örtülüyse puan yanıltabilir. Karşıdan yeniden çekin. Bölüm bitti!",
     "baslik": "Yapay zekâ ile değerlendirme"
   },
   "v6": {

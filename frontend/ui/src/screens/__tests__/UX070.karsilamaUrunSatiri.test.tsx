@@ -66,7 +66,7 @@ describe("UX-070 — ürün satırı + çevrimdışı rozet", () => {
     expect(u.queryAllByText("İnternet yok — çalışmaya devam eder")).toHaveLength(1);
     expect(u.queryByText(/Abonelik doğrulanamadı/)).toBeNull();
     expect(u.queryByText(/Deneme · |Başlangıç/)).toBeNull();
-    expect(u.queryByText("Gerçek-zamanlı")).toBeNull();
+    expect(u.queryByText("Analizler sıra beklemeden yapılır")).toBeNull();
     expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
   });
 
