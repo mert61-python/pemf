@@ -124,6 +124,21 @@ def test_KRITIK_kor_bicimdeki_GUI_importu_bekciyi_KIRMIZI_yapar_B10_93(tmp_path,
     )
 
 
+@pytest.mark.parametrize("alt_modulden", [False, True], ids=["dogrudan", "goreli_alt_modulden"])
+def test_KRITIK_C9_AI_paketindeki_GUI_importu_da_KIRMIZI(tmp_path, alt_modulden):
+    """AI kodu sunucudan AYRI kökte (`backend/ai/src`). Bekçi o kökü aramazsa `pemf_ai` üçüncü taraf sanılır, içine HİÇ girilmez ve
+    açılışta Qt isteyen bir AI modülü derlemeyi yeşil geçirir."""
+    k = _kok_kur(tmp_path, "from pemf_ai import ortak\n")
+    ai = k / "backend" / "ai" / "src" / "pemf_ai"
+    ai.mkdir(parents=True)
+    (ai / "__init__.py").write_text("", encoding="utf-8")
+    (ai / "ortak.py").write_text("from . import cizim\n" if alt_modulden else "import PyQt6\n", encoding="utf-8")
+    (ai / "cizim.py").write_text("import PyQt6\n", encoding="utf-8")
+    r = _kos(k)
+    beklenen = "pemf_ai.cizim" if alt_modulden else "pemf_ai.ortak"
+    assert r.returncode == 1 and beklenen in r.stdout, f"AI paketi taranmadı (rc={r.returncode}):\n{r.stdout[-1500:]}"
+
+
 def test_KRITIK_EXE_EXCLUDE_RISKI_cikis_kodunu_etkiler_ve_spec_ten_okunur(tmp_path):
     """`IPython` GUI değil ama spec onu EXE'den çıkarıyor: açık import → özellik donmuş EXE'de ölür."""
     r = _kos(_kok_kur(tmp_path, "def kabuk():\n    import IPython\n"))

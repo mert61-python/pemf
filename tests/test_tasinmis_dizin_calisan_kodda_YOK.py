@@ -155,10 +155,10 @@ MUAF_SATIRLAR = {
 CLI_KIMLIGI = re.compile(r"--hedef[ =]pf(?![\w./\\-])")
 
 
-def _izlenen_dosyalar() -> list[str]:
+def _izlenen_dosyalar(depo: Path = KOK) -> list[str]:
     """İzlenen TÜM dosyalar. D5.30 (B-10.262): `git ls-files` (`-z`siz) aksanlı yolu TIRNAKLI + sekizli kaçışlı verir
     (`"dema-terapi-sim\\303\\274lat…/x.sh"`) → uzantısı `.sh"` olur ve dosya SESSİZCE elenirdi. `-z` + UTF-8 çözümü."""
-    ch = subprocess.run(["git", "ls-files", "-z"], cwd=KOK, capture_output=True, timeout=120)
+    ch = subprocess.run(["git", "ls-files", "-z"], cwd=depo, capture_output=True, timeout=120)
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
     return [x.decode("utf-8") for x in ch.stdout.split(b"\x00") if x]
@@ -686,14 +686,20 @@ def test_KARSIT_KANIT_D5_30_bash_dolar_diyez_YORUM_SAYILMAZ():
     assert not d.search(yorumsuz("echo x # cd pf", kabuk=True)), "gerçek kabuk yorumu ihlal sayıldı"
 
 
-def test_KARSIT_KANIT_D5_30_aksanli_yollar_COZULUR():
-    """`-z` + UTF-8: aksanlı izlenen yol tırnaksız ve gerçek adıyla listelenir. (C6: DEMA ağacının adı artık aksansız → depoda kalan
-    aksanlı adlardan biriyle ölçülür.)"""
-    izlenen = _izlenen_dosyalar()
-    aksanli = [y for y in izlenen if not y.isascii()]
-    assert aksanli and all((KOK / y).is_file() for y in aksanli), (
-        f"aksanlı yol çözülmüyor (tırnaklı / kaçışlı) — o dosyalar kapı dışı kalır: {aksanli[:3]}"
+def test_KARSIT_KANIT_D5_30_aksanli_yollar_COZULUR(tmp_path):
+    """`-z` + UTF-8: aksanlı izlenen yol tırnaksız ve gerçek adıyla listelenir. C9: depoda aksanlı ad kalmadı (son ikisi C6'da DEMA ağacı,
+    C9'da `hücre.jpg` → `hucre.jpg`) → AYNI işlev, aksanlı dosyası olan geçici bir git deposunda ölçülür."""
+    aksanli = "simülatör/çalıştır.sh"
+    (tmp_path / aksanli).parent.mkdir()
+    (tmp_path / aksanli).write_text("cd pf\n", encoding="utf-8")
+    (tmp_path / "duz.sh").write_text("cd pf\n", encoding="utf-8")
+    for komut in (["init", "-q"], ["config", "core.quotepath", "true"], ["add", "-A"]):
+        subprocess.run(["git", *komut], cwd=tmp_path, check=True, capture_output=True, timeout=60)
+    assert sorted(_izlenen_dosyalar(tmp_path)) == ["duz.sh", aksanli], (
+        "aksanlı yol çözülmüyor (tırnaklı / kaçışlı) — o dosyalar kapı dışı kalır"
     )
+    izlenen = _izlenen_dosyalar()
+    assert izlenen and all((KOK / y).is_file() for y in izlenen if not y.isascii())
     assert not [y for y in izlenen if y.startswith('"')], "tırnaklı (kaçışlı) yol kaldı"
 
 
