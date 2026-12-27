@@ -55,6 +55,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from pemf_backend.common import gizli_surec
 from pemf_backend.device.stm32_kimlik import banner_ayristir, satirlardan_karar, uyum_denetle
 from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI
 from pemf_backend.device.stm32_uart import (  # noqa: F401 — banner_dinle: eski çağıranlar / testler
@@ -499,7 +500,7 @@ def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int,
     Kapı: `tests/test_stm_yakma_ZAMAN_ASIMI_YUTULUR.py` (çıpa davranışta, kaynakta değil).
     """
     try:
-        r = subprocess.run(
+        r = gizli_surec.calistir(  # konsolsuz backend'ten: kart güncellenirken siyah pencere açılmaz
             [str(cli), *argumanlar],
             capture_output=True,
             text=True,

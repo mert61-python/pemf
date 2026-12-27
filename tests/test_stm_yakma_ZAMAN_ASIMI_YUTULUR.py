@@ -134,3 +134,21 @@ def test_karsit_kanit_basarisiz_kosum_KODU_korunur(monkeypatch, sahte_cli):
     rc, cikti = sy._kos(sahte_cli, ["-c", "port=SWD"])
     assert rc == 42, "yakıcının kendi hata kodu korunmalı"
     assert "no STM32 target" in cikti
+
+
+# ── C8 (H1): kart güncellenirken operatör ekranında siyah pencere AÇILMAZ ────────
+def test_KRITIK_kos_yakiciyi_KONSOL_PENCERESI_acmadan_baslatir(monkeypatch, sahte_cli):
+    """Backend konsolsuz koşar; yakıcı konsol programıdır → `creationflags` verilmezse Windows ona yeni pencere açar. Zaman aşımı ve
+    çıktı yakalama ayarları yardımcıdan geçerken KAYBOLMAZ."""
+    from pemf_backend.common import gizli_surec
+
+    gelen = {}
+
+    class _R:
+        returncode, stdout, stderr = 0, "tamam", ""
+
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: gelen.update(k, argv=a[0]) or _R())
+    assert sy._kos(sahte_cli, ["-c", "port=SWD"], timeout=7.0) == (0, "tamam")
+    assert gelen["creationflags"] == gizli_surec.bayraklar()
+    assert gelen["argv"] == [str(sahte_cli), "-c", "port=SWD"]
+    assert gelen["timeout"] == 7.0 and gelen["capture_output"] is True and gelen["errors"] == "replace"

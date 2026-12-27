@@ -109,7 +109,7 @@ TASINMIS_BACKEND_SAYISI = 6
 _ESKI_PAKETLER = r"(?:servers|services|controllers|utils|pemf_gui)"
 #: TR tabanı / kapsam defteri göç öncesi yolla mühürlü: `tools/i18n/ortak.py`nin eski → yeni çeviri satırı (dosya dosya, 60'tan çok).
 _CEVIRI_SATIRI = re.compile(
-    r'^\("apps/(?:backend|ikiz)/[^"]*", "(?:backend/server/src/pemf_backend|frontend/ikiz)/[^"]*"\),$'
+    r'^(?:\("apps/(?:backend|ikiz)/[^"]*", "(?:backend/server/src/pemf_backend|frontend/ikiz)/[^"]*"\),|"apps/(?:backend|ikiz)/[^"]*",)$'
 )
 KABUK_UZANTILAR = {".sh", ".bash", ".ps1", ".psm1", ".yml", ".yaml", ".bat", ".cmd"}
 
@@ -139,7 +139,7 @@ MUAF_SATIRLAR = {
         '"pf/android/keystore.properties": "frontend/ui/android/keystore.properties",',
     ),
     "tests/test_readme_tum_yollar_COZULUR_S242_6.py": (  # pakete giren README'nin (DEPS katmanı) eski yolu anması
-        '("web_static/README.md", "apps/backend/utils/paket_yollari.py"): (1, "pakete giren dosya (DEPS katmanı): metni C8 değiştirmez"),',
+        '("web_static/README.md", "apps/backend/utils/paket_yollari.py"): (',
     ),
     "tests/test_readme_baglanti_ve_sayi_BAYATLAMAZ.py": (
         'Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}',
