@@ -162,7 +162,9 @@ def _islev(yol: str, ad: str, **alan):
         for n in ast.walk(ast.parse((KOK / yol).read_text(encoding="utf-8")))
         if isinstance(n, ast.FunctionDef) and n.name == ad
     )
-    alan = {"Path": Path, "re": re, "sys": sys, **alan}
+    # Gerçek modül adı ŞART: adsız yürütülen ürün dosyasını coverage.py bu süreçte bir daha ölçmez (Y312 kapısı).
+    modul = yol.rsplit("/src/", 1)[-1].removesuffix(".py").replace("/", ".")
+    alan = {"__name__": modul, "Path": Path, "re": re, "sys": sys, **alan}
     exec(compile(ast.Module([d], []), str(KOK / yol), "exec"), alan)  # noqa: S102 — deponun kendi işlevi
     return alan[ad]
 
@@ -280,7 +282,8 @@ def test_KRITIK_ai_hub_agirligi_YOKSA_indirici_YENI_adiyla_cagrilir(monkeypatch)
     gercek = os.path.exists
     monkeypatch.setattr(os.path, "exists", lambda p: False if str(p).endswith("XGBoost.pkl") else gercek(p))
     monkeypatch.setattr(model_downloader, "download_model_sync", lambda ad: istenen.append(ad) or "C:/indirilen.pkl")
-    spec = importlib.util.spec_from_file_location("c8_cat_disease", yol)
+    # Takma ad verilirse dosya bu süreçte ölçüm dışı kalır (`_islev` notu).
+    spec = importlib.util.spec_from_file_location("pemf_ai.cat_disease.inference_cat_disease", yol)
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
     assert istenen == ["ai_hub/cat_disease/XGBoost.pkl"] and modul.MODEL_PATH == "C:/indirilen.pkl"

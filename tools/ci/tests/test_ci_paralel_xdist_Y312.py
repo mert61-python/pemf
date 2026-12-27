@@ -13,6 +13,8 @@ KAPI:
   · uçtan uca (gerçek xdist + pytest-cov, 2 işçi, depo zamanlayıcısıyla): iki dosya farklı işçide koşar; işçilerde yürüyen kod kapsamda
     BİRLEŞİR (%100); paralel koşunun junit'ini `tools/ci/ci_sqlcipher_atlama_kapisi.py` OKUR ("sqlcipher" nedenli atlama → 1; o test
     çıkarılınca → 0).
+  · ölçüm körlüğü (C10): coverage.py izleme kararını dosya başına İLK yürütmede, çerçevenin `__name__`ine göre verir. Ürün dosyasını adsız ya
+    da takma adla yürüten bir kapı, aynı işçide sonra koşan testlerin o dosyadaki bütün satırlarını ölçüm DIŞI bırakır (satırlar koşar, kapsam %0).
 """
 
 from __future__ import annotations
@@ -229,3 +231,32 @@ def test_KRITIK_UCTAN_UCA_paralel_kapsam_BIRLESIR_ve_junit_atlama_kapisinca_OKUN
     agac.write(temiz, encoding="utf-8")
     assert kapi.main([str(temiz)]) == 0
     capsys.readouterr()
+
+
+def test_KRITIK_urun_dosyasini_YURUTEN_kapi_sonraki_testlerin_OLCUMUNU_KORLETMEZ(tmp_path):
+    """C10 tam süitinde C8 kapısı `destek_paketi.py`yi adsız yürüttü → aynı işçideki KP3 testlerinin 14 satırı "koşmadı" sayıldı. Sıra bilerek ters:
+    önce ürün dosyasını kendisi yürüten kapılar, sonra o dosyaları ölçen testler."""
+    capraz.paket_yoksa_atla("pytest_cov", sebep="pytest-cov (requirements-test.txt) — CI kapsam adımı")
+    import coverage
+
+    c8 = "tools/ci/tests/test_C8_backend_agaci_TEK_YER.py::"
+    sira = [
+        c8 + "test_KRITIK_depo_koku_isareti_HER_betikte_sunucu_paketini_arar_yoksa_REDDEDER",
+        c8 + "test_KRITIK_ai_hub_agirligi_YOKSA_indirici_YENI_adiyla_cagrilir",
+        "backend/server/tests/test_KP3_be_destek_paketi_kollari.py::test_depo_koku_donmus_ve_isaretsiz_ve_sys_path",
+        "backend/ai/tests/test_KI_G5_modul_yani_agirlik_BUTUNLUK_kaynaktan_kosu.py"
+        "::test_KRITIK_modul_yaninda_agirlik_YOKSA_COZUCUDEN_gelen_yol_kullanilir_ASIL_dosya",
+    ]
+    veri = tmp_path / "kapsam"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "COV_CORE_", "COVERAGE_"))}
+    r = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={tmp_path / 'bt'}", "--cov", "--cov-report=",
+         "--cov-fail-under=0", *sira],
+        cwd=KOK, env=env | {"COVERAGE_FILE": str(veri)}, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
+    )  # fmt: skip
+    assert r.returncode == 0 and "4 passed" in r.stdout, (r.stdout + r.stderr)[-2500:]
+    d = coverage.CoverageData(str(veri))
+    d.read()
+    olculen = {f.replace("\\", "/").rsplit("/", 1)[1]: len(d.lines(f)) for f in d.measured_files()}
+    kor = [y for y in ("destek_paketi.py", "inference_cat_disease.py") if not olculen.get(y)]
+    assert not kor, f"koştuğu hâlde ölçülmeyen ürün dosyası: {kor} (yürüten kapı dosyanın gerçek modül adını vermeli)"
