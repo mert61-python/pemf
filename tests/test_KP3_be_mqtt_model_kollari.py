@@ -21,11 +21,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import logging
+import re
 import socket
 import sys
 import types
 
 import pytest
+import yaml
 from pemf_backend.ai import model_downloader as md
 from pemf_backend.network import mqtt_kimlik as mk
 
@@ -184,3 +186,10 @@ def test_yan_dosya_aramasi_patlarsa_yerel_yol_doner(monkeypatch, tmp_path):
     monkeypatch.setattr(md, "find_installed_model", _patla)
     yerel = tmp_path / "scaler.pkl"
     assert md.yan_dosya_coz(yerel, "ai_hub/kedi/scaler.pkl") == str(yerel)
+
+
+def test_kabin_kimlik_metni_YAML_olarak_okunur_ve_ureten_KOMUTU_dogru_soyler():
+    metin = mk.kabin_kimlik_metni("pemf_cv", "gizli-1")
+    assert yaml.safe_load(metin) == {"username": "pemf_cv", "password": "gizli-1"}
+    komut = re.search(r"`(\S+) hazirla --kabin`", metin)
+    assert komut and importlib.util.find_spec(komut[1]) is not None, "dosyadaki komut var olmayan modülü söylüyor"

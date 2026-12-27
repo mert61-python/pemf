@@ -270,3 +270,21 @@ def test_KRITIK_pdf_xai_raporu_uretir_ve_bozuk_gorsel_DUSURMEZ(tmp_path):
     # /ImageI]` satırını yazar; gömme `pass` yapılsa da YEŞİLDİ (ölçüldü). Gerçek görüntü XObject'i aranır (ayrıntılı kapı:
     # tests/test_pdf_rapor_URETIM_YOLU_kapilari_D5_59.py — görselsiz karşıt + öğe başına boyut).
     assert re.search(rb"/Subtype\s*/Image\b", icerik), "PDF görüntü içermiyor — görsel gömme sessizce kapanmış"
+
+
+def test_KRITIK_pdf_yaz_ureticiyi_BULUR_hata_iletisine_dusmez(cli, tmp_path, monkeypatch, capsys):
+    """`_pdf_yaz` her hatayı uyarıya çevirir: üretici modülünün adı yanlışsa PDF sessizce hiç yazılmaz."""
+    from pemf_backend.reports import pdf_report_generator
+
+    cagri = []
+
+    class _Uretici:
+        def generate_xai_report(self, baslik, ogeler, yol):
+            cagri.append((baslik, ogeler, yol))
+            return yol
+
+    monkeypatch.setattr(pdf_report_generator, "get_pdf_generator", lambda: _Uretici())
+    cli._pdf_yaz(tmp_path, "Başlık", [{"etiket": "kedi", "gorseller": [("CAM", "a.png")], "not": "n"}])
+    assert "UYARI" not in capsys.readouterr().out
+    oge = {"etiket": "kedi — CAM", "goruntu": str(tmp_path / "a.png"), "aciklama": "n"}
+    assert cagri == [("Başlık", [oge], str(tmp_path / "rapor.pdf"))]

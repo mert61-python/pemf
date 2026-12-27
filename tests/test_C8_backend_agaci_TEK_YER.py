@@ -11,6 +11,8 @@ Buradakiler taşımadan sonra SESSİZCE bozulabilenler:
 
 from __future__ import annotations
 
+import ast
+import importlib.util
 import os
 import re
 import subprocess
@@ -150,3 +152,117 @@ def test_KRITIK_calisma_aninda_KURULAN_eski_modul_adi_YOK():
                 if _KURULAN_ESKI_AD.search(satir):
                     kalan.append(f"{yol}:{i}: {satir.strip()}")
     assert not kalan, "eski modül adı çalışma anında kuruluyor: " + " · ".join(kalan)
+
+
+def _islev(yol: str, ad: str, **alan):
+    """Dosyanın KENDİ işlevi (gerçek dosya adı + satırlarıyla); modülün geri kalanı koşmaz."""
+    d = next(
+        n
+        for n in ast.walk(ast.parse((KOK / yol).read_text(encoding="utf-8")))
+        if isinstance(n, ast.FunctionDef) and n.name == ad
+    )
+    alan = {"Path": Path, "re": re, "sys": sys, **alan}
+    exec(compile(ast.Module([d], []), str(KOK / yol), "exec"), alan)  # noqa: S102 — deponun kendi işlevi
+    return alan[ad]
+
+
+def test_KRITIK_depo_koku_isareti_HER_betikte_sunucu_paketini_arar_yoksa_REDDEDER(tmp_path):
+    """Bir betikte işaret eski kalsaydı araç hiç açılmazdı (kurtarma ve kart yazılımı araçları dahil)."""
+    yeni, paketsiz = tmp_path / "yeni", tmp_path / "paketsiz"
+    for kok_, ic in ((yeni, "backend/server/src/pemf_backend/common"), (paketsiz, "backend/server/src/common")):
+        (kok_ / ic).mkdir(parents=True)
+        (kok_ / ic / "paket_yollari.py").write_text("", encoding="utf-8")
+        (kok_ / "pyproject.toml").write_text("", encoding="utf-8")
+    betikler = []
+    for yol in _izlenen("tools", "backend/server/src"):
+        if yol.endswith(".py"):
+            metin = (KOK / yol).read_text(encoding="utf-8")
+            if "\ndef _depo_koku(" in metin and '/ "pemf_backend"' in metin:
+                betikler.append(yol)
+    assert len(betikler) >= 12, betikler
+    for yol in betikler:
+        depo_koku = _islev(yol, "_depo_koku")
+        assert depo_koku(yeni / "a" / "b" / "x.py") == yeni, yol
+        with pytest.raises(RuntimeError, match="backend/server/src/pemf_backend"):
+            depo_koku(paketsiz / "a" / "x.py")
+
+
+def test_KRITIK_uctan_uca_araclar_SUNUCU_kaynagini_YENI_yerinden_okur():
+    from pemf_backend.device import live_state
+    from pemf_backend.security import jeton
+
+    assert _islev("tools/dev/e2e_smoke.py", "_esp_bobinleri", GUII=KOK)() == set(live_state.ESP_COIL_IDS)
+    senaryo = "tools/dev/urun_senaryolari.py"
+    assert _islev(senaryo, "jeton_kodda_acik", GUII=KOK)() is jeton.JETON_SAHIP_ACIK
+    # B11: serbest uç listesi kaynaktan okunur; desen tutmazsa senaryo BOŞ listeyle "temiz" derdi
+    blok = [
+        n
+        for n in ast.walk(ast.parse((KOK / senaryo).read_text(encoding="utf-8")))
+        if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "blok" and "_SERBEST_AI_UCLARI" in ast.unparse(n)
+    ]
+    assert len(blok) == 1
+    alan = {"GUII": KOK, "_re2": re}
+    exec(compile(ast.Module(blok, []), str(KOK / senaryo), "exec"), alan)  # noqa: S102 — deponun kendi satırı
+    assert set(jeton._SERBEST_AI_UCLARI) <= set(re.findall(r'"([^"]+)"', alan["blok"][1]))
+
+
+def _tanimli_adlar(dosya: Path) -> set[str] | None:
+    """Modülün tanımladığı adlar; `import *` ya da modül `__getattr__`'ı varsa None (AST ile bilinemez)."""
+    adlar: set[str] = set()
+    for n in ast.walk(ast.parse(dosya.read_text(encoding="utf-8"))):
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            adlar.add(n.name)
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
+            adlar.add(n.id)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            adlar |= {(a.asname or a.name).split(".")[0] for a in n.names}
+    return None if adlar & {"*", "__getattr__"} else adlar
+
+
+def test_KRITIK_sunucu_modulu_alan_HER_import_COZULUR_yutulanlar_dahil():
+    """`try: from pemf_backend.x import y / except Exception: yedek` (ai_hub) ya da işlev içi import yanlış ad taşırsa hata VERMEZ: yedek kola
+    düşer (ör. ağırlık indirilmez) ya da ancak o düğmeye basılınca patlar. Burada hepsi koşturulmadan çözülür."""
+    kotu, say, bellek = [], 0, {}
+    for yol in _izlenen("ai", "ai_hub", "ai_service", "backend/server", "tools"):
+        if not yol.endswith(".py"):
+            continue
+        metin = (KOK / yol).read_text(encoding="utf-8")
+        if "pemf_backend" not in metin:
+            continue
+        for n in ast.walk(ast.parse(metin)):
+            if isinstance(n, ast.Import):
+                istek = [(a.name, None) for a in n.names]
+            elif isinstance(n, ast.ImportFrom) and not n.level:
+                istek = [(n.module, a.name) for a in n.names]
+            else:
+                continue
+            for modul, ad in istek:
+                if modul.split(".")[0] != "pemf_backend":
+                    continue
+                say += 1
+                yer = PAKET.joinpath(*modul.split(".")[1:])
+                dosya = yer / "__init__.py" if yer.is_dir() else yer.with_suffix(".py")
+                if not dosya.is_file():
+                    kotu.append(f"{yol}:{n.lineno}: {modul} yok")
+                elif ad and not (yer / f"{ad}.py").is_file() and not (yer / ad / "__init__.py").is_file():
+                    if dosya not in bellek:
+                        bellek[dosya] = _tanimli_adlar(dosya)
+                    if bellek[dosya] is not None and ad not in bellek[dosya]:
+                        kotu.append(f"{yol}:{n.lineno}: {modul} içinde {ad} yok")
+    assert say > 1000, f"vakum: yalnız {say} import"
+    assert not kotu, "\n".join(kotu)
+
+
+def test_KRITIK_ai_hub_agirligi_YOKSA_indirici_YENI_adiyla_cagrilir(monkeypatch):
+    """İndirici bulunamazsa modül sessizce eski yerel yola döner ve analiz "model yok" der."""
+    from pemf_backend.ai import model_downloader
+
+    yol = KOK / "ai_hub" / "cat_disease" / "inference_cat_disease.py"
+    istenen = []
+    gercek = os.path.exists
+    monkeypatch.setattr(os.path, "exists", lambda p: False if str(p).endswith("XGBoost.pkl") else gercek(p))
+    monkeypatch.setattr(model_downloader, "download_model_sync", lambda ad: istenen.append(ad) or "C:/indirilen.pkl")
+    spec = importlib.util.spec_from_file_location("c8_cat_disease", yol)
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    assert istenen == ["ai_hub/cat_disease/XGBoost.pkl"] and modul.MODEL_PATH == "C:/indirilen.pkl"

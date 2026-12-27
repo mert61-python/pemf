@@ -361,3 +361,13 @@ def test_bilinmeyen_anahtar_KeyError_ve_toplu_yazimda_HICBIRI_yazilmaz(ortam):
         sm.set_secrets({"mqtt_user": "u", "yok_boyle": "x"})
     d = _dosya()
     assert d is None or "mqtt_user" not in d.get("operator", {}), "toplu yazımda geçerli anahtar tek başına yazıldı"
+
+
+def test_kaynaktan_kosarken_provizyon_DEPO_kokundeki_data_altindan_okunur(ortam, monkeypatch, tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "cloud_mqtt_provision.json").write_text(
+        json.dumps({"mqtt_cloud_host": "depo.host"}), encoding="utf-8"
+    )
+    monkeypatch.delenv("PEMF_CLOUD_PROVISION_PATH", raising=False)
+    monkeypatch.setattr("pemf_backend.common.path_utils.kaynak_kokunu_bul", lambda _yol: tmp_path)
+    assert sm._bundled_cloud("mqtt_cloud_host") == "depo.host"

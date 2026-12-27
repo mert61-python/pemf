@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import json
 import queue
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -365,3 +366,32 @@ def test_KRITIK_GA_B1_kabuk_varsayilan_AKISLAR_ve_main(monkeypatch, tmp_path):
     c3 = io.StringIO()
     monkeypatch.setattr(sys, "stdout", c3)
     assert modul_surucu.main(["x"]) == 3 and "yuklenemedi:RuntimeError" in c3.getvalue()
+
+
+@pytest.mark.parametrize("ad", ["bugunku", "sablondaki"])
+def test_KRITIK_C8_surucu_KENDI_SURECINDE_sablondaki_ESKI_adla_da_yuklenir(tmp_path, ad):
+    """Geliştirici şablonu (`pemf-modul-sablon`, herkese açık) sürücü kalıbını 2.4.3'teki modül adıyla alır; sunucu klasörleri değişince o
+    sürücüler `yuklenemedi:ModuleNotFoundError` ile düşerdi. Gerçek alt süreç koşar (test sürecinin yolu / modülleri yardım etmesin)."""
+    from pemf_backend.common.alt_surec import komut
+    from pemf_backend.modules import modul_surucu
+
+    assert modul_surucu.SURUCU_KALIBI_ESKI_ADI.split(".") == ["servers", "modul_surucu"], "şablondaki ad bu"
+    kaynak = modul_surucu.__name__ if ad == "bugunku" else modul_surucu.SURUCU_KALIBI_ESKI_ADI
+    surucu = (
+        f"from {kaynak} import BobinSurucusu, SurucuHatasi\n\n\n"
+        "class Surucu(BobinSurucusu):\n"
+        "    def durum(self):\n        return {'acik': False}\n\n"
+        "    def baglan(self):\n        raise SurucuHatasi('kartYok')\n\n"
+        "    def acil_durdur(self):\n        pass\n\n"
+        "    def kes(self):\n        pass\n"
+    )
+    d = _modul(tmp_path, m=GECERLI, surucu=surucu)
+    girdi = '{"id": 1, "islem": "durum"}\n{"id": 2, "islem": "baglan"}\n'
+    r = subprocess.run(
+        komut("modul-surucu", str(d)), input=girdi, capture_output=True, text=True, encoding="utf-8", timeout=120
+    )
+    yanit = {y["id"]: y for y in map(json.loads, r.stdout.splitlines())}
+    assert yanit == {
+        1: {"id": 1, "tamam": True, "durum": {"acik": False}},
+        2: {"id": 2, "tamam": False, "hata": "kartYok"},
+    }, r.stdout + r.stderr[-800:]

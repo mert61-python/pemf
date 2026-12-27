@@ -895,3 +895,18 @@ def test_uygula_ts_bilesen_disi_islev_i18n_t_ve_import(tmp_path):
         "hastaBulunamadi": "Hasta bulunamadı",
         "sunucu": "Sunucu hatası ({{n}})",
     }
+
+
+@pytest.mark.parametrize("bas, beklenen", [("", 1), ("import os\n", 2)])
+def test_KRITIK_uygula_ceviri_importunu_TASINMIS_adiyla_ekler(bas, beklenen):
+    """Eklenen satır eski adı (`from utils import ceviri`) yazarsa çevrilen dosya açılışta düşer."""
+    from tools.i18n import cikar, uygula
+
+    dosya = "backend/server/src/pemf_backend/api/ornek.py"
+    metin = bas + "def f():\n    raise HTTPException(status_code=404, detail='Hasta bulunamadı')\n"
+    aday = [a for a in cikar.py_adaylari(dosya, metin)[0] if a["metin"] == "Hasta bulunamadı"]
+    assert len(aday) == 1, "aparat: aday çıkmadı"
+    yeni, uygulanan, red = uygula.py_uygula(dosya, metin, [{**aday[0], "anahtar": "ornek.hastaBulunamadi"}])
+    assert not red and len(uygulanan) == 1
+    assert yeni.splitlines()[beklenen - 1] == "from pemf_backend.common import ceviri"
+    assert 'ceviri.t("ornek.hastaBulunamadi")' in yeni

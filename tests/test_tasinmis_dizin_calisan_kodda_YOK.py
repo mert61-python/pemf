@@ -133,6 +133,9 @@ MUAF_SATIRLAR = {
         '"pemf-app-packages": "assets/release",',
         '"pemf_gui/resources": "assets/brand",',
     ),
+    "backend/server/src/pemf_backend/modules/modul_surucu.py": (  # geliştirici şablonunun sürücüsü bu adı içe aktarır (dış sözleşme)
+        'SURUCU_KALIBI_ESKI_ADI = "servers.modul_surucu"',
+    ),
     "tools/i18n/ortak.py": ('("apps/ui/", "frontend/ui/"),', '("apps/web/", "frontend/web/"),'),
     "tools/build/secrets_backup.py": (
         '"apps/ui/android/keystore.properties": "frontend/ui/android/keystore.properties",',
@@ -732,7 +735,7 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     for rel, muaf in MUAF_SATIRLAR.items():
         satirlar = [s.strip() for s in (KOK / rel).read_text(encoding="utf-8").splitlines()]
         assert all(satirlar.count(m) == 1 for m in muaf), f"{rel}: muaf satır artık yok / değişti — muafiyeti sil"
-    assert sum(map(len, MUAF_SATIRLAR.values())) == 9, "satır muafiyeti şişmiş"
+    assert sum(map(len, MUAF_SATIRLAR.values())) == 10, "satır muafiyeti şişmiş"
     assert len(MUAF_DOSYALAR) <= 3, f"muafiyet listesi şişmiş: {MUAF_DOSYALAR}"
     assert CALISAN_UZANTILAR >= {".sh", ".ps1", ".py", ".yml"}, "uzantı kapsamı daraltılmış"
 

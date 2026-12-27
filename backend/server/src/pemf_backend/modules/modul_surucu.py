@@ -27,6 +27,9 @@ import threading
 ISLEMLER = ("baglan", "kes", "uygula", "baslat", "durdur", "acil_durdur", "kalp", "durum")
 #: Ebeveyn kapandığında (stdin EOF) `acil_durdur` için en çok bekleme — sürücü takılsa da kabuk çıkar.
 KAPANIS_ACIL_BEKLEME_S = 1.0
+#: Geliştiricilere dağıtılan şablonun (`pemf-modul-sablon`) sürücüsü bu dosyayı 2.4.3'teki adıyla alır: `from <bu ad> import BobinSurucusu`.
+#: Dışarıya açık sözleşme → sürücü süreci aynı modülü bu adla da tanır; yoksa dışarıda yazılmış her sürücü "yüklenemedi" olurdu.
+SURUCU_KALIBI_ESKI_ADI = "servers.modul_surucu"
 
 
 class SurucuHatasi(Exception):
@@ -85,6 +88,7 @@ def surucuyu_yukle(klasor: str):
     from pemf_backend.modules import modul_kayit
 
     modul = modul_kayit.oku(klasor)
+    sys.modules.setdefault(SURUCU_KALIBI_ESKI_ADI, sys.modules[__name__])
     spec = importlib.util.spec_from_file_location(
         f"pemf_modul_{modul['kimlik'].replace('-', '_')}", os.path.join(klasor, "surucu.py")
     )
