@@ -170,7 +170,7 @@ it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oyna
   const e6 = render(<KabinKalibrasyonuKarti model="petri" />);
   await waitFor(() =>
     expect(e6.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(
-      doldur(TR["ai.kalibrasyon.isaret.durumHazirDegil"], { n: 8, toplam: 9, eylem: TR["ai.kalibrasyon.durumYok"] }),
+      doldur(TR["ai.kalibrasyon.isaret.durumHazirDegil"], { n: 8, toplam: 9, eylem: TR["ai.kalibrasyon.isaret.konumHesaplanmadi"] }),
     ),
   );
   e6.unmount();
@@ -223,4 +223,34 @@ it("Elle kalibrasyon bölümü aç / kapa · kilitliyken kart katlı (UX-081: İ
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
   expect(e.queryByTestId("kabin-kalibrasyonu-elle")).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
+});
+
+describe("DA-12 (INC-M-3 (2)) — '9 / 9 görünüyor' ile 'işaretler bulunamadı' birlikte çıkmaz", () => {
+  const SUNUCU = "Kabin konumu hazır değil — kabin işaretleri bulunamadı.";
+  const durumu = (gorunen: number, ek: object = {}) => ({
+    var: false, gecerli: false, kaynak: null, hata: null, hataMetni: SUNUCU,
+    isaret: { ...ISARET, gecerli: null, eylem: null, gorunen }, ...ek,
+  });
+  const satir = async (d: object) => {
+    mockGet.mockResolvedValue(d);
+    const e = render(<KabinKalibrasyonuKarti model="petri" />);
+    const isaret = String((await e.findByTestId("kabin-kalibrasyonu-isaret-durum")).props.children);
+    fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+    const servis = String(e.getByTestId("kabin-kalibrasyonu-durum").props.children);
+    e.unmount();
+    return { isaret, servis };
+  };
+
+  it("KRİTİK: işaretler görünüyor, konum kayıtlı değil → iki satır da 'konum henüz hesaplanmadı' + ne yapılacağı", async () => {
+    const s = await satir(durumu(9));
+    expect(s.isaret).toBe("Kabin işaretleri: 9 / 9 görünüyor · konum hazır değil — konum henüz hesaplanmadı. 'İşaretleri denetle'ye basın.");
+    expect(s.servis).toBe("konum henüz hesaplanmadı. 'İşaretleri denetle'ye basın.");
+    expect((await satir(durumu(1))).isaret).not.toContain("bulunamadı");
+  });
+
+  it("KARŞIT: hiç işaret görünmüyorsa ya da kalibrasyon dosyası bozuksa sunucunun nedeni AYNEN", async () => {
+    expect(await satir(durumu(0))).toEqual({ isaret: expect.stringContaining(SUNUCU), servis: SUNUCU });
+    const bozuk = "Kalibrasyon dosyası okunamadı.";
+    expect(await satir(durumu(9, { hata: "bozuk", hataMetni: bozuk }))).toEqual({ isaret: expect.stringContaining(bozuk), servis: bozuk });
+  });
 });

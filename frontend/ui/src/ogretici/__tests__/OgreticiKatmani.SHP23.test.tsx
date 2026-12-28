@@ -52,6 +52,7 @@ const olcucu: HedefOlcucu = {
   },
   pencere: () => null,
   ortulu: () => false,
+  kapali: () => false,
   kaydir: () => undefined,
   bas: () => false,
   yaz: () => undefined,
@@ -329,12 +330,13 @@ describe("SHP-23 (1) şart 3 — GERÇEK ACİL DURDUR / gerçek kart tanıtımı
     // INC-A-62 (3) (PLT-6): sonuç bilinmeden "uygulandı" DENMEZ (teyitsizse çubuğun "DOĞRULANAMADI" iletisiyle çelişiyordu).
     ["acilDurdur", "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin."],
     ["gercekKart", "Gerçek cihaz çalışmaya başladı — tanıtım durdu."],
+    ["durdurmaTeyitsiz", "Gerçek cihazın durduğu doğrulanamadı — tanıtım durdu. Gerçek ekranı kontrol edin."], // DA-33
   ])("KRİTİK: %s → öğretici durur, ileti gösterilir; [Tamam] kaldırır", async (neden, ileti) => {
     const u = await ciz();
     await act(async () => {
       o!.baslat("deneme");
     });
-    await act(async () => tanitimDeposu.kapat(neden as "acilDurdur" | "gercekKart"));
+    await act(async () => tanitimDeposu.kapat(neden as "acilDurdur" | "gercekKart" | "durdurmaTeyitsiz"));
     expect(u.queryByTestId("ogretici-balon")).toBeNull();
     expect(u.queryByTestId("ogretici-kapanis-iletisi")).not.toBeNull();
     expect(u.queryByText(ileti)).not.toBeNull();

@@ -9,6 +9,8 @@
  * GERÇEK: PemfApp + AuthGate + MainRouter + erişim kuralları (config/access) + ErrorBoundary + Suspense + tembel fabrikaların modül/ad eşlemesi.
  */
 jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(() => Promise.resolve(null)) }));
+const mockClearReportCache = jest.fn(async () => undefined);
+jest.mock("@/services/reportCache", () => ({ clearReportCache: () => mockClearReportCache() }));
 let mockAuth: Record<string, unknown> = {};
 let mockKip: string | null = null;
 jest.mock("@/context/AuthContext", () => ({ AuthProvider: ({ children }: { children: unknown }) => children, useAuth: () => mockAuth }));
@@ -62,7 +64,12 @@ jest.mock("@/screens/AiHistoryScreen", () => ({ AiHistoryScreen: () => require("
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { PemfApp } from "@/PemfApp";
+import { PemfApp as Uygulama } from "@/PemfApp";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import * as Ogretici from "@/ogretici/OgreticiContext";
+
+/** Üründe `app/_layout.tsx` en dışta sarar. */
+const PemfApp = () => <ToastProvider><Uygulama /></ToastProvider>;
 
 const OTURUM = { email: "dr@klinik.com" };
 beforeEach(() => {
@@ -97,6 +104,16 @@ describe("yönlendirici", () => {
       expect(await u.findByText(`EKRAN:${r}`)).toBeTruthy();
       expect(mockKabuk!.activeRoute).toBe(r);
     }
+  });
+
+  it("KRİTİK SIRA (BG27): tanıtım kullanıcının O ANKİ ekranını bilir (yarıda bırakılınca oraya dönülür)", async () => {
+    const saglayici = jest.spyOn(Ogretici, "OgreticiProvider");
+    render(<PemfApp />);
+    const ekran = () => saglayici.mock.lastCall?.[0].route;
+    expect(ekran()).toBe("dashboard");
+    await act(async () => { mockKabuk!.onRouteChange("patients"); });
+    expect(ekran()).toBe("patients");
+    saglayici.mockRestore();
   });
 
   // B4 (G5b-1a): eski "history" + "ai_history" TEK rota "gecmis" → Geçmiş kabuğu; içerik ekranları (tembel) onun sekmeleri.
@@ -141,4 +158,14 @@ describe("yönlendirici", () => {
     expect(u.queryByText("EKRAN:control")).toBeNull();
     expect(mockKabuk!.activeRoute).toBe("ai");
   });
+});
+
+it("#84 KVKK: uygulama açılırken önceki oturumdan kalan geçici raporlar bir kez silinir", async () => {
+  mockClearReportCache.mockClear();
+  const u = render(<PemfApp />);
+  await act(async () => {});
+  mockKip = null;
+  u.rerender(<PemfApp />);
+  await act(async () => {});
+  expect(mockClearReportCache).toHaveBeenCalledTimes(1);
 });

@@ -15,6 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { useAcikForm } from "@/ogretici/acikForm";
 import { updateProfile } from "@/services/supabaseAuth";
 import type { UserMode } from "@/context/UserModeContext";
 
@@ -71,6 +72,7 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
   useEffect(() => {
     if (!kurumElle.current) setKurum(profilKurumu);
   }, [profilKurumu]);
+  useAcikForm(ad !== profilAdi || kurum !== profilKurumu); // DA-34: yazılan ad / klinik tanıtımla sorulmadan silinmez
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   // PUI-7 a: ad kutusunda "İleri" klinik / kurum kutusuna geçer (Android'de odak JS'ten yönetilmezse klavye kapanıyordu).
@@ -112,7 +114,9 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
         {t("ayarlar.ilkGiris.aciklama", { bolum: arastirma ? t("ayarlar.bolum.hesapKurum") : t("ayarlar.bolum.hesapKlinik") })}
       </Text>
       <Text style={styles.etiket}>{t("ayarlar.ilkGiris.adEtiketi")}</Text>
-      <TextInput style={styles.giris} value={ad} onChangeText={(v) => { adElle.current = true; setAd(v); }} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
+      <TextInput style={styles.giris} value={ad} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
+        // BG74: yazmaya başlayınca eski uyarı kalkar ("Adınızı yazın…" yazılmış adın altında kırmızı duruyordu).
+        onChangeText={(v) => { adElle.current = true; setAd(v); setHata(""); }}
         placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next"
         submitBehavior="submit" onSubmitEditing={() => kurumKutusu.current?.focus()} />
       <Text style={styles.etiket}>{(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}</Text>

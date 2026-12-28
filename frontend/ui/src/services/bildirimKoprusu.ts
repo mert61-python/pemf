@@ -23,6 +23,8 @@ export interface ExpoBildirimModulu {
   getPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
   requestPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
   addNotificationResponseReceivedListener: (fn: (yanit: unknown) => void) => { remove: () => void };
+  /** Uygulama KAPALIYKEN dokunulan bildirim (dinleyici henüz yokken gelen yanıt burada bekler). */
+  getLastNotificationResponse?: () => unknown;
 }
 
 let _yuklu: ExpoBildirimModulu | null | undefined;
@@ -41,9 +43,18 @@ export function expoBildirimModulu(platform: string = Platform.OS): ExpoBildirim
   return _yuklu;
 }
 
+/** DA-27 (INC-D-82 DG-3 / GUV-3): sunucu aynı olayı 60 sn içinde AYNI kimlikle yineler. Pay: iletinin yolda geçirdiği süre. */
+export const AYNI_OLAY_MS = 75_000;
+/** Ses çıkarmış haber (`identifier` → an). Süreyle sınırlı: sunucu yeniden başlayınca kimlikler baştan verilir, yeni olay SUSTURULMAZ. */
+const _calinan = new Map<string, number>();
+/** Son işlenen dokunuş — ekran yeniden kurulunca aynı yanıt ikinci kez yönlendirmesin. */
+let _sonDokunma: string | null = null;
+
 /** Yalnız test: önbelleği sıfırlar. */
 export function __koprusuSifirla(): void {
   _yuklu = undefined;
+  _calinan.clear();
+  _sonDokunma = null;
 }
 
 function _onem(mod: ExpoBildirimModulu, kanal: BildirimKanali): number {
@@ -112,6 +123,11 @@ export async function izinIste(mod: ExpoBildirimModulu | null = expoBildirimModu
  * Kararı yerel bildirim olarak gösterir (aynı `identifier` var olanı DEĞİŞTİRİR); `gecikmeSn` verilirse telefonun alarmıyla o kadar sonra
  * (uygulama uyusa da çalar). Gösterildi / planlandıysa `true`; fırlatmaz. INC-D-77 (6): izin yokken Android haberi SESSİZCE atar ve hata
  * dönmez → "gösterildi" sayılmaz (izin okunamazsa denenir).
+ *
+ * DA-27: Android aynı kimlikli güncellemede YENİDEN çalar (paket `setOnlyAlertOnce` kullanmıyor) → aynı olayın yinelenen satırları (kilit ·
+ * seans durdu · teyitsiz) SESSİZ gider: bildirim güncellenir, telefon bir kez çalar. Ses ve titreşim BİRLİKTE kapatılmazsa paket susturmaz.
+ * H4-2.1: gecikmeli haber (telefon alarmı) yineleme DEĞİLDİR, hep sesli kurulur — "yeniden bağlandı"dan sonraki 75 sn içinde bağlantı bir
+ * daha koparsa ikinci "koptu" haberi sessiz geliyordu.
  */
 export async function bildirimGoster(
   k: BildirimKarari,
@@ -122,11 +138,14 @@ export async function bildirimGoster(
   try {
     const izin = await mod.getPermissionsAsync().catch(() => null);
     if (izin && _durum(izin) !== "verildi") return false;
+    const an = Date.now();
+    const sessiz = !gecikmeSn && an - (_calinan.get(k.identifier) ?? -Infinity) < AYNI_OLAY_MS;
     await mod.scheduleNotificationAsync({
       identifier: k.identifier,
-      content: { title: k.baslik, body: k.govde, data: { hedef: k.hedef, kanal: k.kanal } },
+      content: { title: k.baslik, body: k.govde, data: { hedef: k.hedef, kanal: k.kanal }, ...(sessiz ? { sound: false, vibrate: false } : {}) },
       trigger: { channelId: k.kanalId, ...(gecikmeSn ? { type: "timeInterval", seconds: gecikmeSn, repeats: false } : {}) },
     });
+    if (!sessiz) _calinan.set(k.identifier, an);
     return true;
   } catch (e) {
     console.warn("cihaz bildirimi gösterilemedi (zil sürer)", e);
@@ -137,6 +156,7 @@ export async function bildirimGoster(
 /** Bekleyen alarmı iptal eder ve gösterilmiş bildirimi kaldırır (artık doğru değilse); yoksa sessiz. Fırlatmaz. */
 export async function bildirimKaldir(kimlik: string, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
   if (!mod) return false;
+  _calinan.delete(bildirimTanimlayici(kimlik)); // kaldırılan haber yeniden çıkarsa YENİ haberdir
   try {
     await mod.cancelScheduledNotificationAsync(bildirimTanimlayici(kimlik)); // ÖNCE alarm: kaldırırken çalmasın
     await mod.dismissNotificationAsync(bildirimTanimlayici(kimlik));
@@ -147,19 +167,27 @@ export async function bildirimKaldir(kimlik: string, mod: ExpoBildirimModulu | n
   }
 }
 
-/** Bildirime dokunulunca hedef ekran (`kontrol` / `eslesme` / `gecmis`). Henüz ÇAĞIRANI YOK: ekran değiştirme `PemfApp`'in gezinmesini
- *  ister; o bağlanana dek dokunma yalnız uygulamayı öne getirir. Dönen işlev dinlemeyi bırakır. */
+/**
+ * Bildirime dokunulunca hedef ekran (`kontrol` / `eslesme` / `gecmis`); çağıranı `useBildirimDokunma` (DA-26, K-d62). Uygulama KAPALIYKEN
+ * dokunulduysa yanıt dinleyiciden ÖNCE gelir → takılırken bekleyen yanıt da okunur. Bir dokunuş BİR kez iletilir. Dönen işlev dinlemeyi bırakır.
+ */
 export function dokunmaDinle(
   fn: (hedef: BildirimHedefi) => void,
   mod: ExpoBildirimModulu | null = expoBildirimModulu(),
 ): () => void {
   if (!mod) return () => undefined;
+  const isle = (yanit: unknown) => {
+    const n = (yanit as { notification?: { date?: unknown; request?: { identifier?: unknown; content?: { data?: { hedef?: unknown } } } } } | null)?.notification;
+    if (!n) return;
+    const iz = `${String(n.request?.identifier)}|${String(n.date)}`;
+    if (iz === _sonDokunma) return;
+    _sonDokunma = iz;
+    const hedef = n.request?.content?.data?.hedef;
+    if (hedef === "kontrol" || hedef === "eslesme" || hedef === "gecmis") fn(hedef);
+  };
   try {
-    const abone = mod.addNotificationResponseReceivedListener((yanit) => {
-      const hedef = (yanit as { notification?: { request?: { content?: { data?: { hedef?: unknown } } } } })?.notification?.request?.content
-        ?.data?.hedef;
-      if (hedef === "kontrol" || hedef === "eslesme" || hedef === "gecmis") fn(hedef);
-    });
+    const abone = mod.addNotificationResponseReceivedListener(isle);
+    isle(mod.getLastNotificationResponse?.());
     return () => abone.remove();
   } catch {
     return () => undefined;

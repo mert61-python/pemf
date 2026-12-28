@@ -22,13 +22,15 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 |---|---|
 | `src/PemfApp.tsx` | Kök uygulama bileşeni |
 | `src/screens/` | 13 ekran: Auth, Welcome, Dashboard (Ana Ekran — B2 iş kartları `src/components/domain/AnaEkranKartlari.tsx`), Control, Patient, SensorMonitor, TreatmentHistory, KpiDashboard, Settings, AiHub, AiHistory, DemaSimulator, Gecmis (Geçmiş kabuğu: Seanslar + Yapay zekâ sekmeleri; içerik TreatmentHistory / AiHistory) |
-| `src/services/` | Backend/bulut istemcileri: `apiClient.ts`, `authApi.ts`, `supabaseAuth.ts`, `desktopSession.ts` (masaüstü client→app oturum devri; çift giriş yok), `wsClient.ts`, `discovery.ts` (mDNS), `deviceRegistry.ts`, `installedProfiles.ts`, `therapyLimits.ts`, `updates.ts`, `config.ts` |
+| `src/services/` | Backend/bulut istemcileri: `apiClient.ts`, `authApi.ts`, `supabaseAuth.ts`, `desktopSession.ts` (masaüstü client→app oturum devri; çift giriş yok), `wsClient.ts`, `discovery.ts` (mDNS), `deviceRegistry.ts`, `deviceData.ts` (başka cihaza geçince öncekinin hastası ve listeleri bırakılır), `installedProfiles.ts`, `therapyLimits.ts`, `updates.ts`, `config.ts` |
 | `src/components/` | `ui/` · `domain/` · `visual/` + `UpgradeModal.tsx` |
-| `src/ogretici/` | Tanıtım (öğretici) kipi: adım motoru, ekran karartması, örnek kart, kayıt — cihazı sürmez |
+| `src/ogretici/` | Tanıtım (öğretici) kipi: adım motoru, web'de ekran karartması, telefon uygulamasında düğmenin çevresinde halka, örnek kart, kayıt — cihazı sürmez |
 | `src/context/` | React context'leri: AppNav · Auth · Entitlement · LiveData · Operator · ShellLayout · UserMode *(tekil `context/`, `contexts/` değil)* |
 | `src/hooks/`, `src/config/`, `src/theme/`, `src/types/`, `src/utils/` | Hook'lar, yapılandırma, tema (premium tasarım token'ları), tipler, yardımcılar |
 | `app/` | expo-router girişi (`_layout.tsx`, `index.tsx`) |
 | `android/` | **Tam native Android projesi** — APK build kökü (`build.gradle`, `gradlew`, `app/`) |
+| `modules/` | Yerel Android modülleri: `apk-installer` (uygulama içi güncelleme kurulumu) · `session-watch` (seans sürerken telefon kilitliyken de haber; ayar kapalı gelir) · `file-opener` (indirilen PDF'i telefonun görüntüleyicisinde açar). Değişince APK yeniden derlenir |
+| `babel.config.js` | Derleme kuralı: ekranlarda yazılan `accessibilityState` web'de `aria-*` olur (`src/utils/ariaState.ts`); elle `aria-*` yazılmaz |
 | `scripts/postexport-web.js` | `export:web` sonrası web bundle'ı backend'e uygun hale getirir |
 
 ## Komutlar (geliştirme)

@@ -30,7 +30,7 @@ const gosterim = (arastirmaHedefi: Hedef): Gosterim => ({
       id: "gosterim.a4", profil: "researcher", ekran: "control", hedef: arastirmaHedefi, metin: () => i18n.t("ogreticiEvSahibi.gosterim.a4"),
       beklenen: "ileri",
     },
-    { id: "gosterim.a5", profil: "pet_owner", ekran: "ai", hedef: "pet-kamera", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a5"), beklenen: "ileri" },
+    { id: "gosterim.a5", profil: "pet_owner", ekran: "ai", hedef: "pet-secim", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a5"), beklenen: "ileri" },
     { id: "gosterim.a6", profil: "pet_owner", ekran: "ai", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a6"), beklenen: "ileri" },
   ],
 });

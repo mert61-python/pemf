@@ -106,14 +106,13 @@ describe("SHP-10 — güne göre gruplu liste", () => {
 describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
   it("KRİTİK: menü kapalıyken üst şeritte YALNIZ Seç + Dışa aktar; PDF / Excel / klasör satırları menüde, kaç seans ineceğini yazar", async () => {
     const u = await ekran([SEANS(1, "Tekir"), SEANS(2, "Pamuk")]);
-    for (const id of ["gecmis-disa-pdf", "gecmis-disa-csv", "gecmis-rapor-klasoru", "gecmis-csv-klasoru"]) expect([id, u.queryByTestId(id)]).toEqual([id, null]);
+    for (const id of ["gecmis-disa-pdf", "gecmis-disa-csv", "gecmis-klasor"]) expect([id, u.queryByTestId(id)]).toEqual([id, null]);
     expect(u.getByTestId("gecmis-secim-kipi")).toBeTruthy();
     expect(u.getByText(T("seans.gecmis.disaAktar"))).toBeTruthy();
     await disaAktarMenusunuAc(u);
     expect(u.getByText(T("seans.gecmis.pdfIndir", { count: 2 }))).toBeTruthy();
     expect(u.getByText(T("seans.gecmis.csvIndir", { count: 2 }))).toBeTruthy(); // "Benim" kapsamı → görünen sayısı
-    expect(u.getByText(T("seans.gecmis.raporKlasoru"))).toBeTruthy();
-    expect(u.getByText(T("seans.gecmis.csvKlasoru"))).toBeTruthy();
+    expect(u.getAllByText(T("seans.indir.klasoruAc"))).toHaveLength(1); // DS-08: tek klasör satırı
     expect(T("seans.gecmis.pdfIndir", { count: 2 })).toBe("PDF olarak indir · 2 seans");
     // menü satırı seçilince menü kapanır
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-disa-pdf")); });
@@ -221,8 +220,7 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     mockBuMakine = false;
     const u = await ekran([SEANS(1, "Tekir")]);
     await disaAktarMenusunuAc(u);
-    expect(u.queryByTestId("gecmis-rapor-klasoru")).toBeNull();
-    expect(u.queryByTestId("gecmis-csv-klasoru")).toBeNull();
+    expect(u.queryByTestId("gecmis-klasor")).toBeNull();
     expect(u.getByTestId("gecmis-disa-pdf")).toBeTruthy();
   });
 

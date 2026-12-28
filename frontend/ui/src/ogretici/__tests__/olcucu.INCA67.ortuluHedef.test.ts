@@ -43,6 +43,13 @@ afterEach(() => {
   delete (document as Partial<Document>).elementsFromPoint;
 });
 
+it("DA-43: soluk (basılamayan) öğe `kapali`; etkin ve ekranda olmayan öğe değil", () => {
+  const { dugme } = telefonEkrani(300);
+  expect(webOlcucu.kapali("dugme")).toBe(false);
+  dugme.setAttribute("aria-disabled", "true"); // RN-web: `disabled` → aria-disabled="true"
+  expect([webOlcucu.kapali("dugme"), webOlcucu.kapali("yok"), olcucusuz.kapali("dugme")]).toEqual([true, false, false]);
+});
+
 it("KRİTİK (telefon): alt menünün arkasındaki düğme ekran sınırları içinde olsa da ÖRTÜLÜ; kaydırınca örtü kalkar", () => {
   telefonEkrani(788);
   expect(gorunurMu(EKRAN, webOlcucu.olc("dugme")!)).toBe(true); // yalnız konuma bakmak yetmiyordu

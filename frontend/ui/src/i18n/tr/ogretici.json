@@ -13,6 +13,7 @@
   "engel": {
     "gercekSuruyor": "Seans bitince açılır",
     "mandal": "ACİL DURDUR kilidi açılınca açılır",
+    "pcKapali": "Bilgisayardaki uygulama açılınca başlatılabilir",
     "teyitsiz": "Cihaz durduğunu bildirince açılır"
   },
   "form": {
@@ -29,9 +30,12 @@
     "aciklama": "Programı örnek verilerle baştan sona gösterir. Gerçek cihaz çalışmaz, kayıt yazılmaz.",
     "dugme": "Gösterim kipi"
   },
+  "hedefAdi": "Ekranda arayın: \"{{ad}}\"",
+  "hedefKapali": "Bu düğme şimdi kapalı. İleri'ye basıp sürdürün.",
   "ileri": "İleri",
   "kapanis": {
     "acilDurdur": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",
+    "durdurmaTeyitsiz": "Gerçek cihazın durduğu doğrulanamadı — tanıtım durdu. Gerçek ekranı kontrol edin.",
     "gercekKart": "Gerçek cihaz çalışmaya başladı — tanıtım durdu.",
     "tamam": "Tamam"
   },
@@ -49,6 +53,7 @@
   },
   "ornek": {
     "etiket": "ÖRNEK",
+    "fantomAdi": "Fantom (örnek)",
     "hastaAdi": "Pamuk (örnek)",
     "tur": "Kedi"
   },

@@ -17,6 +17,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { useAppNav } from "@/context/AppNavContext";
+import { latchNotice } from "@/services/latchNotice";
+import { sessionMinutes } from "@/utils/driveInputs";
+import { sessionUnverified } from "@/utils/sessionFreshness";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { OrnekSecici } from "@/components/domain/PatientGate";
@@ -26,7 +29,7 @@ import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
 import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/AnalizKosulu";
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
-import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
+import { colors, radius, spacing, typography, rf, rs, touch } from "@/theme/tokens";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfilleri";
@@ -39,6 +42,7 @@ import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiC
 import { korunanFetch } from "@/services/duzHttpKapisi";
 import { getClientInstanceId, serviceConfig } from "@/services/config";
 import { useAuth } from "@/context/AuthContext";
+import { sessionPersonLine } from "@/utils/reportIdentity";
 import { AiSpecApprovalModal, type AiProposalMeta, type AiProposalSpecs } from "@/components/domain/AiSpecApprovalModal";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { degerAdi } from "@/utils/aiDetail";
@@ -57,7 +61,7 @@ const ondalik = (n: number, basamak: number): string => ondalikMetni(n, basamak)
 
 const IS_WEB = Platform.OS === "web";
 
-/** Y142 (sahip 2026-10-13): kedi AI Pro sürüşü kapalıyken gösterilen NEDEN + EYLEM (backend `KEDI_AIPRO_SURUS_KAPALI_MESAJI`
+/** Y764: kedi AI Pro sürüşü üründe AÇIK; bu cihazda kapatılmışsa gösterilen NEDEN + EYLEM (backend `KEDI_AIPRO_SURUS_KAPALI_MESAJI`
  *  ile aynı metin; öneri yanıtı kendi metnini taşırsa o gösterilir). */
 const kediSurusKapaliMetni = (): string => i18n.t("ai.pro.kediSurusKapali");
 
@@ -101,6 +105,8 @@ const HAZIRLIK_UYARI_MS = 45000;
 /** Hazırlığın ÜST SINIRI — kare akışı sonsuza kadar pil/veri yakmasın. ⚠️ YALNIZ hazırlık:
  *  süren bir seansı KESMEZ (onun kendi süre-watchdog'u var). */
 const HAZIRLIK_TAVAN_MS = 120000;
+/** BG96: kilit kurulduktan sonra seans kapanana dek durum okuma aralığı (olağan yoklama 3 sn). */
+const STOPPING_POLL_MS = 500;
 /** UX-083 (istem 136B G5b-3a): araştırma hazırlığında yerleştirme ipucu ("Fantomu tepsinin ortasına düz yerleştirin…") 2. saniyede, özne
  *  zaten yerindeyken çıkıyordu → yalnız bu süre özne bulunamadıysa. */
 const OZNE_IPUCU_MS = 10000;
@@ -118,6 +124,12 @@ const KONUM_TAZELE_ARALIK_MS = 1500;
 function pencereHataMetni(red: { durum: number; detay?: string } | null): string {
   if (red) return red.detay || i18n.t("ai.pro.uyari.sunucuReddetti", { durum: red.durum });
   return i18n.t("ai.pro.uyari.komutUlasmadi");
+}
+
+/** BG56: hazırlıkta öneri reddedildiyse sunucunun nedeni ve yapılacağı ("Alan kalibrasyonu yok … yükleyin"); sunucu neden yazmadıysa ya da
+ *  yanıt hiç gelmediyse `genel` ("tekrar deneniyor"). Eskiden hep genel ileti çıkıyor, nedeni söylemeden bekletiyordu. */
+function oneriRedMetni(red: { durum: number; detay?: string } | null, genel: string): string {
+  return red?.detay ? i18n.t("ai.pro.hata.oneriNeden", { neden: red.detay }) : genel;
 }
 
 // D1.84 (B-5.2 · Y25): `suruldu` — bobin telde GERÇEKTEN sürüldü mü (backend `update_coil` kabulü). Opsiyonel: eski backend
@@ -356,15 +368,18 @@ export function AiProPanel({
   patientName = "",
   secilebilirModeller = ["kedi"],
   kullaniciKipi = "",
+  sessionPerson = "",
 }: {
   patientName?: string;
   secilebilirModeller?: HedefModeli[];
   kullaniciKipi?: string;
+  /** DS-07: seans kaydına yazılacak ad (ControlScreen okur) — onay penceresinde yazar, onayla gider; hayvan sahibinde boş. */
+  sessionPerson?: string;
 }) {
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
   const { width: pencereX, height: pencereY, shellKind } = useResponsive();
-  const { aiVisionData: v, wsConnected } = useLiveData();
+  const { aiVisionData: sonKare, wsConnected, snapshot, haveRealData } = useLiveData();
   /** AP-B1 (S-AP.1): Kontrol belleği — panel sökülüp yeniden açılınca (rota / sekme değişimi) seçimler geri gelir. Sağlayıcı yoksa YOK. */
   const { kontrolHafizasi } = useAppNav();
   const hafiza = kontrolHafizasi?.current.aiPro;
@@ -480,8 +495,8 @@ export function AiProPanel({
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
   const [kediSurusAcik, setKediSurusAcik] = useState<boolean | null>(null);
   /** Model kurulum durumu — `GET /api/ai/hazirlik` envanterinden BİR KEZ okunur (poll YOK). */
-  const [kurulum, setKurulum] = useState<Partial<Record<HedefModeli, KurulumDurumu>>>({});
-  const [duration, setDuration] = useState(() => hafiza?.duration ?? "20");
+  const [kurulum, setKurulum] = useState<Partial<Record<HedefModeli, KurulumDurumu>> | null>(null); // BG73: null = henüz okunmadı
+  const [duration, setDuration] = useState(() => hafiza?.duration ?? "20"); // BG78: olmaz değer 20 sayılmaz (`sessionMinutes` → null)
   // AP-B1: seçimler Kontrol belleğine (yalnız uygulama oturumu; sağlayıcı yoksa yazılmaz).
   useEffect(() => {
     kontrolHafizasinaYaz(kontrolHafizasi, "aiPro", { hedefModeli, kosulsuz, frek, duration, organId });
@@ -526,6 +541,10 @@ export function AiProPanel({
   const hazirlikDevamMsRef = useRef(0);
   const hazirlikRef = useRef(false);
   useEffect(() => { hazirlikRef.current = hazirlik; }, [hazirlik]);
+  /** BG73: bu hazırlığın İLK ölçümü geldi mi (durum yoklaması). Gelene dek şerit "ilk ölçüm bekleniyor" der. Sayaç: hazırlık başlamadan yola
+   *  çıkmış yoklamanın yanıtı önceki hazırlığa aittir, atılır (geç gelen veri). */
+  const [ilkOlcum, setIlkOlcum] = useState(false);
+  const hazirlikNoRef = useRef(0);
   /**
    * AI HUB'DAN GELEN ÖN-SEÇİM: araştırmacı fantom/petri ANALİZİNDEN "Bu hedefe AI Pro seansı"
    * ile geldiyse model kartı zaten seçili gelir. TEK KULLANIMLIK: uygulanınca temizlenir, yoksa
@@ -575,6 +594,8 @@ export function AiProPanel({
   const sonBulunanKonumRef = useRef<[number, number, number] | null>(null);
   /** TE-9: kapatılan öneri bastırıldı → "Öneriyi göster" düğmesi. */
   const [oneriBastirildi, setOneriBastirildi] = useState(false);
+  /** BG68: son öneri reddedildi → panelde "reddedildi, seans başlamadı" (yeni hazırlıkta kalkar). */
+  const [oneriReddedildi, setOneriReddedildi] = useState(false);
   /** Ardışık doğrulanmış ölçüm sayacı (bkz. ARDISIK_ONAY). */
   const ardisikRef = useRef(0);
   /** F2: son SAYILAN lokalizasyon damgası — aynı damga (eko kare) yeniden sayılmaz. */
@@ -613,6 +634,9 @@ export function AiProPanel({
   const inFlightRef = useRef(false);
   const runningRef = useRef(false);
   useEffect(() => { runningRef.current = running; }, [running]);
+  /** BG96: cihaz kilitlendi (ACİL DURDUR, kart kopması) ama sunucunun seans döngüsü henüz bitmedi — bobinler sürülemez, "sürüyor" denmez. */
+  const stopping = running && snapshot?.estopMandali?.aktif === true;
+  const syncRef = useRef<(() => Promise<void>) | null>(null);
 
   // ⚠️ ÇOK-İSTEMCİ SAHİPLİĞİ (denetim 2026-08-17). Panel `st.active`'i sahiplik sormadan benimsiyor
   // ve unmount cleanup'ında `/ai/pro/stop` gönderiyordu → AI Pro sekmesini yalnızca AÇIP kapatan
@@ -662,8 +686,9 @@ export function AiProPanel({
   useEffect(() => {
     let alive = true;
     const sync = async () => {
+      const hazirlikNo = hazirlikNoRef.current;
       const st = await apiGet<AiProStatus | null>("/ai/pro/status", null, { silent: true });
-      if (!alive || !st) return;
+      if (!alive || !st || hazirlikNo !== hazirlikNoRef.current) return; // BG73: yanıt önceki hazırlığın
       const active = Boolean(st.active);
       // ⚠️ `undefined` = alan YOK = sahiplik öncesi backend → ESKİ davranışı koru (sürüm kayması:
       // yeni istemci + eski backend'de bobinin başsız kalmasını engelle).
@@ -711,6 +736,7 @@ export function AiProPanel({
       setKayipNedeni(st.kayipDuraklatma?.aktif === true ? String(st.kayipDuraklatma.neden || "") : null);
       setKayipBaslamadi(st.kayipDuraklatma?.surusBaslamadi === true); // R4-D.10: her okumada yeniden (kutu `aktif`e bağlı)
       if (st.kapiEylem || st.kapiUyari) sonKapiNedeniRef.current = String(st.kapiEylem || st.kapiUyari);
+      if (st.localized || st.catDetected || st.subjectDetected || st.method || st.kapiEylem || st.kapiUyari || st.kameraKoptu) setIlkOlcum(true);
       setHedefEtiket(typeof st.targetLabel === "string" ? st.targetLabel : "");
       setSunucuKosulsuz(st.kosulsuz === true);  // T3 · Y189
       setOzneVar(Boolean(st.subjectDetected ?? st.catDetected));
@@ -734,12 +760,43 @@ export function AiProPanel({
       if (active && typeof st.organId === "number") setOrganId(st.organId);
       if (typeof st.remainingSec === "number") setRemainingSec(st.remainingSec);
     };
+    syncRef.current = sync;
     sync();
     const id = setInterval(sync, 3000);
     return () => { alive = false; clearInterval(id); };
   }, []);
+  // BG96: kilit kurulunca durum olağan yoklama beklenmeden okunur; seans kapanana dek sık sorulur → yazılar durdurmayla birlikte değişir.
+  useEffect(() => {
+    if (!stopping) return undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let alive = true;
+    const again = async () => {
+      await syncRef.current?.(); // yanıt gelmeden yenisi sorulmaz (yavaş bilgisayarda istek birikmez)
+      if (alive) timer = setTimeout(again, STOPPING_POLL_MS);
+    };
+    void again();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [stopping]);
+
+  /** Yeni hazırlık: öncekinin ölçümü ve iletisi silinir (BG73; hedef adayları kalır, AP-B5) — sunucu da `/hazirlik/baslat`ta kendi önbelleğini siler. */
+  const hazirligaGir = useCallback(() => {
+    hazirlikNoRef.current += 1;
+    setIlkOlcum(false);
+    setKapiEylem("");
+    setKapiEylemKodu("");
+    setKapiUyari("");
+    setYontem("");
+    setOzneVar(false);
+    setWebCatDetected(false);
+    setWebKameraKoptu(false);
+    setWebIzgaraDogrulanmadi(false);
+    oncekiKoptuRef.current = false; // önceki hazırlığın kopukluğu silindi — "kamera yeniden bağlandı" denmez
+    setMobileResult(null);
+    setHazirlik(true);
+  }, []);
 
   const start = useCallback(async () => {
+    setOneriReddedildi(false);
     kapatilanOneriRef.current = null; // TE-9: yeni hazırlık → kapatılan öneri bastırması kalkar
     sonBulunanKonumRef.current = null; // INC-B-6: önceki hazırlığın konumu bu hazırlığın kapatmasına taşınmaz
     setOneriBastirildi(false);
@@ -760,6 +817,11 @@ export function AiProPanel({
     // INC-B-12 (BULGU-4, erken inceleme B:G5-AI): UX-034 fantom kalınlığı kapısı yalnız düğmedeydi — `start()` (klavye / otomasyon) da savunur.
     /* istanbul ignore if -- ULASILAMAZ: Başlat düğmesi aynı koşulla pasif (UX-034); kapı start() içinde de KALIR */
     if (fantomKalinligiYokRef.current) return;
+    // BG78: olmaz süre (0, eksi, ondalık, boş, harf) sessizce 20 dakikaya dönmez — hazırlık da başlamaz (Seans ekranıyla aynı ileti).
+    if (sessionMinutes(duration) === null) {
+      platformAlert(i18n.t("kontrol.ekran.gecersizDeger"), `${i18n.t("kontrol.ekran.sureOlmaz")} ${i18n.t("kontrol.ekran.seansBaslamadi")}`);
+      return;
+    }
     // DENETİM İZİ: AI Pro otonom tedavisi hiçbir hastaya BAĞLANMADAN başlatılabiliyordu —
     // seans kaydı sahipsiz kalıyor, tedavi geçmişinde hangi hayvana uygulandığı bilinmiyordu
     // (klinik izlenebilirlik). ControlScreen'deki `requirePatient` ile aynı yaklaşım: bloklamıyoruz,
@@ -802,7 +864,7 @@ export function AiProPanel({
       setArdisik(0);
       setOneriHatasi("");
       await apiPost<AiProAction | null>("/ai/pro/calibrate", { client_id: clientIdRef.current }, null);  // taze lokalizasyon iste
-      setHazirlik(true);   // kareler akmaya başlar → kedi → organ → öneri (otomatik)
+      hazirligaGir();   // kareler akmaya başlar → kedi → organ → öneri (otomatik)
       return;
     }
     // 🔴 WEB KAPALI-DÖNGÜ DÜZELTMESİ (2026-08-25): eskiden web DOĞRUDAN propose çağırıyordu ve
@@ -833,8 +895,8 @@ export function AiProPanel({
       setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
       return;
     }
-    setHazirlik(true);   // status /localized görününce web-öneri efekti propose'u tetikler
-  }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali, patientName, orneksizKarar]);
+    hazirligaGir();   // status /localized görününce web-öneri efekti propose'u tetikler
+  }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali, patientName, orneksizKarar, hazirligaGir]);
 
   /** TE-9: öneri istemeden önce — X ile kapatılan öneri varsa ve hedef aynı, konum `ONERI_YENIDEN_ACILMA_MM`'den az değiştiyse (ya da konum
    *  bilinmiyorsa) İSTEME (true) + düğme; hedef değiştiyse / konum anlamlı değiştiyse bastırma kalkar (false → öneri kendiliğinden açılır). */
@@ -865,7 +927,7 @@ export function AiProPanel({
   /** KA KP10 (istem 112, tezgâh 09-12): öneri penceresi X ile kapatılınca hazırlık SÜRER — öneri gelince önizleme duruyordu, X yalnız
    *  pencereyi kapatıyor, canlı analiz / kaydırma tepkisi görülmüyordu. `start()`un sıfırlamaları (web: `/ai/pro/hazirlik/baslat`, mobil:
    *  taze lokalizasyon + kare akışı); hastasız onay sorusu YENİDEN sorulmaz (başlatırken onaylandı). Komut sunucuya ulaşmazsa hazırlığa
-   *  girilmez (B3 kapısı). Y142: kedi sürüşü kapalı kalır (pencere "Onayla" göstermez — aynen). */
+   *  girilmez (B3 kapısı). Kedi sürüşü kapatılmışsa pencere "Onayla" göstermez (Y142 kapısı). */
   const hazirligiSurdur = useCallback(async () => {
     oneriIstendiRef.current = false;
     oneriBeklemeRef.current = 0;
@@ -876,7 +938,7 @@ export function AiProPanel({
     setOneriHatasi("");
     if (!IS_WEB) {
       await apiPost<AiProAction | null>("/ai/pro/calibrate", { client_id: clientIdRef.current }, null);
-      setHazirlik(true);
+      hazirligaGir();
       return;
     }
     setHazirlikHata("");
@@ -891,8 +953,25 @@ export function AiProPanel({
       setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
       return;
     }
-    setHazirlik(true);
-  }, [organId]);
+    hazirligaGir();
+  }, [organId, hazirligaGir]);
+
+  /** Hazırlıktaki öneri isteğinin gövdesi (telefon ve web efektleri ortak). ⚠️ Seçimler REF'ten okunur (state DEĞİL): efektlerin bağımlılık
+   *  dizisi kaynak-regex kapısıdır (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı. */
+  const oneriGovdesi = () => ({
+    organ_id: organId,
+    duration_minutes: sessionMinutes(duration), // null iken istek hiç gitmez (iki efektin kapısı)
+    model: hedefModeliRef.current,
+    // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
+    client_mode: kullaniciKipiRef.current,
+    // D2.E15: hasta mühre yazılır (onay penceresi gösterir, `/start` buradan okur).
+    patient_id: hastaRef.current.id,
+    patient_name: hastaRef.current.name,
+    // T3 · Y189: panelin kipi — önizleme konumu farklı kipte bulunduysa backend 409 (mühür karışmaz).
+    kosulsuz: kosulsuzRef.current,
+    // ODK8: seçilen AI Pro frekansı (mühüre yazılır)
+    frek_hz: frekRef.current,
+  });
 
   /**
    * HAZIRLIK: organ lokalize edilir edilmez öneriyi OTOMATİK iste.
@@ -924,6 +1003,7 @@ export function AiProPanel({
     setArdisik(ardisikRef.current);
     if (ardisikRef.current < ARDISIK_ONAY) return;
     if (Date.now() < oneriBeklemeRef.current) return;   // bekleme sürüyor → sessizce geç
+    if (sessionMinutes(duration) === null) return; // BG78: süre düzelene dek öneri istenmez (şerit nedeni söyler)
     if (oneriBastirilsinMi()) return; // TE-9: kapatılan öneri, konum anlamlı değişmedi → kendiliğinden açılmaz
     // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_asamali_akis metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
     oneriIstekHedefRef.current = organId;
@@ -931,26 +1011,12 @@ export function AiProPanel({
     (async () => {
       // ⚠️ SESSİZ: hata metnini biz hazırlık şeridinde gösteriyoruz. Sessiz olmasaydı her
       // başarısız denemede ekrana bir "Sunucu Hatası" bildirimi düşerdi.
+      let red: { durum: number; detay?: string } | null = null;
       const prop = await apiPost<AiProposeResponse | null>(
         "/ai/pro/propose",
-        {
-          organ_id: organId,
-          duration_minutes: parseInt(duration) || 20,
-          // ⚠️ REF (state DEĞİL): bu efektin bağımlılık dizisi kaynak-regex kapısıdır
-          // (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
-          model: hedefModeliRef.current,
-          // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
-          client_mode: kullaniciKipiRef.current,
-          // D2.E15: hasta mühre yazılır (onay penceresi gösterir, `/start` buradan okur).
-          patient_id: hastaRef.current.id,
-          patient_name: hastaRef.current.name,
-          // T3 · Y189: panelin kipi — önizleme konumu farklı kipte bulunduysa backend 409 (mühür karışmaz).
-          kosulsuz: kosulsuzRef.current,
-          // ODK8: seçilen AI Pro frekansı (mühüre yazılır)
-          frek_hz: frekRef.current,
-        },
+        oneriGovdesi(),
         null,
-        { silent: true }
+        { silent: true, onHttpError: (durum, detay) => { red = { durum, detay }; } }
       );
       if (prop?.proposalId) {
         setOneriHatasi("");
@@ -961,7 +1027,7 @@ export function AiProPanel({
       } else {
         // Öneri alınamadı (ör. model bu konum için sürülebilir parametre üretmedi): hazırlıkta
         // KAL ve tekrar denenebilsin — ama ARALIKLI (bkz. oneriBeklemeRef).
-        setOneriHatasi(i18n.t("ai.pro.hata.oneriDenenecek"));
+        setOneriHatasi(oneriRedMetni(red, i18n.t("ai.pro.hata.oneriDenenecek")));
         oneriBeklemeRef.current = Date.now() + ONERI_BEKLEME_MS;
         oneriIstendiRef.current = false;
       }
@@ -982,6 +1048,7 @@ export function AiProPanel({
   useEffect(() => {
     if (!IS_WEB || !hazirlik || oneriIstendiRef.current || !localized) return;
     if (Date.now() < oneriBeklemeRef.current) return;   // başarısız denemeden sonra aralıklı bekle
+    if (sessionMinutes(duration) === null) return; // BG78: süre düzelince efekt yeniden koşar
     if (oneriBastirilsinMi()) return; // TE-9: kapatılan öneri, konum anlamlı değişmedi → kendiliğinden açılmaz
     // ⚠️ `localized` KARARLI bir boolean (false→true bir kez değişir, sonra sabit) → efekt bir
     // kez koşar. Bu yüzden web'de sayaç-tabanlı "iki ölçüm" İŞLEMEZ (mobildeki `mobileResult`
@@ -992,26 +1059,12 @@ export function AiProPanel({
     oneriIstekHedefRef.current = organId;
     oneriIstendiRef.current = true;
     (async () => {
+      let red: { durum: number; detay?: string } | null = null;
       const prop = await apiPost<AiProposeResponse | null>(
         "/ai/pro/propose",
-        {
-          organ_id: organId,
-          duration_minutes: parseInt(duration) || 20,
-          // ⚠️ REF (state DEĞİL): bu efektin bağımlılık dizisi kaynak-regex kapısıdır
-          // (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı.
-          model: hedefModeliRef.current,
-          // DENETİM İZİ: hangi profil bu dozu onaylattı (backend yetki VERMEZ, yalnız mühre yazar).
-          client_mode: kullaniciKipiRef.current,
-          // D2.E15: hasta mühre yazılır (onay penceresi gösterir, `/start` buradan okur).
-          patient_id: hastaRef.current.id,
-          patient_name: hastaRef.current.name,
-          // T3 · Y189: panelin kipi — önizleme konumu farklı kipte bulunduysa backend 409 (mühür karışmaz).
-          kosulsuz: kosulsuzRef.current,
-          // ODK8: seçilen AI Pro frekansı (mühüre yazılır)
-          frek_hz: frekRef.current,
-        },
+        oneriGovdesi(),
         null,
-        { silent: true }
+        { silent: true, onHttpError: (durum, detay) => { red = { durum, detay }; } }
       );
       if (prop?.proposalId) {
         setOneriHatasi("");
@@ -1025,7 +1078,7 @@ export function AiProPanel({
         // sabit boolean olduğundan efekt kendiliğinden yeniden koşmaz → localized'ı sıfırla: sonraki 3sn'lik
         // status poll (backend cache hâlâ localized) onu tekrar true yapar ve efekt ARALIKLI (bekleme)
         // yeniden dener. (Adversaryal inceleme MINOR: mobil retry paritesi.)
-        setOneriHatasi(i18n.t("ai.pro.hata.oneriDeneniyor"));
+        setOneriHatasi(oneriRedMetni(red, i18n.t("ai.pro.hata.oneriDeneniyor")));
         oneriBeklemeRef.current = Date.now() + ONERI_BEKLEME_MS;
         oneriIstendiRef.current = false;
         setLocalized(false);
@@ -1102,7 +1155,7 @@ export function AiProPanel({
       const hataYakala = { silent: true, onHttpError: (durum: number, detay?: string) => { red = { durum, detay }; } };
       const ok = await apiPost<{ status?: string } | null>(
         "/ai/pro/approve",
-        { proposal_id: proposal.proposalId, operator_email: operatorEmail || "" },
+        { proposal_id: proposal.proposalId, operator_email: operatorEmail || "", ...(sessionPerson ? { operator_name: sessionPerson } : {}) },
         null,
         hataYakala
       );
@@ -1114,8 +1167,10 @@ export function AiProPanel({
         null,
         hataYakala
       );
+      // BG67: başlatma kilide takıldıysa pencere kilidin nedenini ve yapılacağı yazar (Seans ekranıyla aynı metin), değilse sunucunun gerekçesini.
+      const latch = res?.status === "success" ? null : await latchNotice();
       setApprovalBusy(false);
-      if (res?.status !== "success") setPencereHatasi(pencereHataMetni(red));
+      if (res?.status !== "success") setPencereHatasi(latch ? `${latch.title}. ${latch.body}` : pencereHataMetni(red));
       if (res?.status === "success") {
         // [B1]: ownedRef'i YALNIZ backend BİZİ sahip gösteriyorsa true yap. "Already running" yanıtı
         // MEVCUT sahibi (A) döndürür → B ownedRef=false kalır ve panelini kapatınca A'nın onaylı
@@ -1135,12 +1190,14 @@ export function AiProPanel({
     } finally {
       onayAkisiRef.current = false;
     }
-  }, [proposal, operatorEmail, patientName, kediSurusAcik]);
+  }, [proposal, operatorEmail, sessionPerson, patientName, kediSurusAcik]);
 
   /** ODAK (istem 45 · Y273): hekim dozu / petri kipini değiştirdi → AYNI lokalizasyonla yeni öneri (yeni mühür). Başarısızsa (ör. doz
    *  tavanın üstünde, lokalizasyon bayat) sunucunun eylem söyleyen 409 metni bildirim olarak gösterilir, eski öneri açık kalır. */
   const yenidenHesapla = useCallback(async (doz: number, kip: string, kuyu?: string, amac?: string) => {
     if (!proposal?.proposalId || onayAkisiRef.current) return;
+    const minutes = proposal.specs?.duration_minutes ?? sessionMinutes(duration); // mühürde yoksa (eski sunucu) kutudan
+    if (minutes === null) { setPencereHatasi(i18n.t("kontrol.ekran.sureOlmaz")); return; } // BG78
     setApprovalBusy(true);
     setPencereHatasi("");
     // AP-B4: hata (ör. `dozSapmasi`) pencerenin İÇİNDE, sunucunun eylem söyleyen metniyle; ölçüm 2 dk'dan eskiyse ne yapılacağı da.
@@ -1151,7 +1208,7 @@ export function AiProPanel({
         {
           // AP-20: önizlemenin lokalize ettiği hedef (otomatik öneride 0) — mühürdeki kimlik DEĞİL (tazelik o hedefle denetlenir).
           organ_id: oneriIstekHedefRef.current,
-          duration_minutes: proposal.specs?.duration_minutes ?? (parseInt(duration) || 20),
+          duration_minutes: minutes,
           model: proposal.specs?.model ?? hedefModeliRef.current,
           client_mode: kullaniciKipiRef.current,
           patient_id: hastaRef.current.id,
@@ -1249,6 +1306,7 @@ export function AiProPanel({
     }
     setApprovalBusy(false);
     setProposal(null);
+    if (r) setOneriReddedildi(true); // BG68: ret sunucuya ulaştı → panel söyler (ulaşmadıysa genel hata bildirimi çıkar)
     // S-F2-1.2 (2-F incelemesi · Y123 · C2-1.14): pencere "Red gerekçesi (kayda geçer)" diyor — sunucu yazamadıysa hekim bilmeli.
     if (r && r.gerekceKaydedildi === false) {
       platformAlert(i18n.t("ai.pro.uyari.gerekceKaydedilemedi"), i18n.t("ai.pro.uyari.gerekceKaydedilemediGovde"));
@@ -1348,9 +1406,10 @@ export function AiProPanel({
           return;
         }
       }
-      setHazirlik(true);
+      setOneriReddedildi(false);
+      hazirligaGir();
     }
-  }, [running, organId]);
+  }, [running, organId, hazirligaGir]);
 
   // ── Mobil: telefon kamerasından periyodik kare yakala → /ai/ai_pro/frame ──
   useEffect(() => {
@@ -1469,6 +1528,11 @@ export function AiProPanel({
   }, []);
 
   // ── Görüntülenecek değerler: web = WS (aiVisionData), mobil = HTTP yanıtı ──
+  // DA-20 (G5b3a-5, GEÇ GELEN VERİ): son kare bağlamda kalıcıdır, hazırlıklar arasında silinmez → hazırlık başladığı anda eldeki kare
+  // ÖNCEKİ hazırlığındır; yeni kare gelene dek yok sayılır (yoksa "✓ kamera" / "Bulundu" eski kareyle yazıyor, "kamera görüntü vermiyor" hiç çıkmıyordu).
+  const [kareninHazirligi, setKareninHazirligi] = useState({ hazirlik, eskiKare: undefined as typeof sonKare });
+  if (kareninHazirligi.hazirlik !== hazirlik) setKareninHazirligi({ hazirlik, eskiKare: hazirlik ? sonKare : kareninHazirligi.eskiKare });
+  const v = sonKare === kareninHazirligi.eskiKare ? undefined : sonKare;
   // KA KP4: kabin kamerası koptuysa son kare / "Konumlandı" / güven / rozet BAYAT — gösterilmez, yerine ileti (bobinler durduruldu).
   const kameraKoptu = IS_WEB && (webKameraKoptu || (v as any)?.kameraKoptu === true);
   // B3: web hazırlıkta lokalizasyon /status'tan gelir (WS yoksa da) → şerit "konumlandı"ya geçebilsin.
@@ -1496,6 +1560,8 @@ export function AiProPanel({
     if (!oneriBastirilsinMi()) setOneriTekrar((n) => n + 1);
   }, [targetX, targetY, targetZ, oneriBastirildi, oneriBastirilsinMi]);
   const overlayB64 = IS_WEB ? v?.imageBase64 : mobileResult?.image_base64;
+  /** BG96: hedef halkaları yalnız bir görüntünün üstünde — kare (son görüntü dahil) ya da telefonun açık kamerası; siyah kutuda çizilmez. */
+  const targetsVisible = Boolean(overlayB64) || (!IS_WEB && (running || hazirlik) && permission?.granted === true);
   useEffect(() => {
     // KA KP4: kopuk → bağlı geçişinde 5 sn "yeniden bağlandı" (konum yeniden ölçülüyor)
     const once = oncekiKoptuRef.current;
@@ -1531,7 +1597,9 @@ export function AiProPanel({
         ? t("ai.pro.kayip.neden.kamera")
         : kayipNedeni === "plaka"
           ? t("ai.pro.kayip.neden.plaka")
-          : t("ai.pro.kayip.neden.bilinmiyor");
+          : kayipNedeni === "yavas"
+            ? t("ai.pro.kayip.neden.yavas")
+            : t("ai.pro.kayip.neden.bilinmiyor");
 
   /**
    * HAZIRLIK AŞAMA METNİ (sahip isteği 2026-08-24: "önce kedi tespiti ardından organ tespiti").
@@ -1615,9 +1683,15 @@ export function AiProPanel({
   }, [overlayB64]);
   // kalibrasyon kartı yalnız araştırmada çizilir → `kalibrasyonYok` kedide hiç kurulmaz
   const yonlendirmeEngeli = kameraKareYok || kalibrasyonYok;
+  /** BG73: yeni hazırlığın ilk ölçümü (kamera açılışı + ilk konumlama, 4–10 sn) gelmedi → "aranıyor" / eski ileti değil "ilk ölçüm bekleniyor". */
+  const ilkOlcumBekleniyor = hazirlik && !ilkOlcum && !overlayB64 && !mobileResult && hazirlikGecen < OZNE_IPUCU_MS;
+  /** BG78: kutudaki olmaz sürenin nedeni (kutunun altında; konum bulunduysa hazırlık şeridinde de). Seans sürerken kutu kilitli → yazılmaz. */
+  const durationError = !running && sessionMinutes(duration) === null ? t("kontrol.ekran.sureOlmaz") : null;
   /** Şerit metni: araştırmada özneyi/hedefi model adıyla söyler. */
   const seritMetni = !hazirlik
     ? ""
+    : ilkOlcumBekleniyor
+    ? t("ai.pro.ilkOlcumBekleniyor")
     : arastirmaKipi
       ? asamaMetniArastirma({
           ozne: modelProf.ozne,
@@ -1723,7 +1797,7 @@ export function AiProPanel({
             otomatikMi
             kilitli={running}
           />
-          {running && hedefAdaylari.length > 0 ? (
+          {running && hedefAdaylari.length > 0 && !(snapshot && sessionUnverified(snapshot, haveRealData)) ? (
             <Text style={styles.note} testID="ai-pro-hedef-kilit">{t("ai.pro.hedef.seansKilit")}</Text>
           ) : null}
     </>
@@ -1741,6 +1815,7 @@ export function AiProPanel({
         specs={proposal?.specs ?? null}
         meta={proposal?.meta ?? null}
         hedefGosterim={proposal?.hedefGosterim}
+        personLine={sessionPersonLine(kullaniciKipi, sessionPerson)}
         organName={
           arastirmaKipi
             ? hedefEtiket || modelProf.hedefEtiketi
@@ -1754,6 +1829,7 @@ export function AiProPanel({
           // TE-9: kapatılan önerinin konumu + hedefi — konum anlamlı değişmedikçe kendiliğinden yeniden açılmaz ("Öneriyi göster").
           // INC-B-6: SON BULUNAN konum (X konumlanamayan karede basılsa da — öneri gelince hazırlık durur, son kare kapıda kalmış olabilir)
           kapatilanOneriRef.current = { konum: sonBulunanKonumRef.current, organ: organId };
+          setOneriBastirildi(true); // BG68: «Öneriyi göster» hemen — eskiden ilk konumlamadan sonra (~5 sn) çıkıyordu
           setProposal(null);
           setPencereHatasi("");
           void hazirligiSurdur();
@@ -1857,15 +1933,16 @@ export function AiProPanel({
       ) : null}
 
       {/* Kamera görüntüsü: web = sunucudan (Image), mobil = telefon kamerası (CameraView) */}
+      {/* TG 12: genişlik DIŞ kaptan ölçülür (kutu kendi genişliğini değiştirir; kendini ölçse ölç → daralt → ölç döngüsü kurulurdu) ve her
+          yerleşimde yenilenir — eskiden yalnız ilk ölçü tutuluyor, telefon yan çevrilince ya da pencere değişince kutu eski boyda kalıyordu. */}
+      <View
+        testID="ai-pro-kamera-alani"
+        style={styles.camAlani}
+        onLayout={(e) => setKutuW(Math.round(e.nativeEvent.layout.width))}
+      >
       <View
         testID="ai-pro-kamera-kutusu"
         style={[styles.camBox, kutu ? { width: kutu.width, height: kutu.height, alignSelf: "center" } : null]}
-        onLayout={(e) => {
-          const w = Math.round(e.nativeEvent.layout.width);
-          // Kutu kendi genişliğini de değiştirdiği için yalnız BÜYÜK sapmalarda yeniden ölç
-          // (aksi hâlde ölç → daralt → ölç döngüsü kurulur).
-          setKutuW((eski) => (eski > 0 ? eski : w));
-        }}
       >
         {kameraKoptu ? (
           <View style={styles.kameraIleti} testID="aipro-kamera-koptu" accessibilityRole="alert">
@@ -1878,7 +1955,11 @@ export function AiProPanel({
         ) : null}
         {IS_WEB ? (
           overlayB64 ? (
-            <Image source={{ uri: `data:image/jpeg;base64,${overlayB64}` }} style={styles.cam} resizeMode="contain" />
+            <>
+              <Image source={{ uri: `data:image/jpeg;base64,${overlayB64}` }} style={styles.cam} resizeMode="contain" />
+              {/* DA-20: hazırlık da seans da yokken kutuda duran kare geçmişten — canlı sanılmasın. */}
+              {running || hazirlik ? null : <Text testID="aipro-son-goruntu" style={styles.sonGoruntu}>{t("ai.pro.kamera.sonGoruntu")}</Text>}
+            </>
           ) : (
             // B3 (siyah ekran): `hazirlik` burada YOK SAYILIYORDU → önizleme açıkken kutu "AI Pro durdu."
             // yazarken hemen altındaki şerit "Hayvan aranıyor…" diyordu (çelişki). Hata varsa NEDENİ göster.
@@ -1916,7 +1997,7 @@ export function AiProPanel({
         )}
         {/* ADIM 3 — hedefi KARE ÜSTÜNDEN seç (yalnız araştırma; kedide hedef organ çiplerinden).
             ⚠️ Halkalar kutunun İÇİNDE mutlak konumlanır ve `pxn` (kare oranı) ile yerleşir. */}
-        {arastirmaKipi ? (
+        {arastirmaKipi && targetsVisible ? (
           <HedefHalkalari
             hedefler={hedefAdaylari}
             seciliId={organId}
@@ -1926,6 +2007,7 @@ export function AiProPanel({
             kilitli={running}
           />
         ) : null}
+      </View>
       </View>
 
       {/* UX-035 (G5b-3b): araştırmada canlı metrikler + güven dökümü ana düğmenin ALTINDA (aşağıda); kedi ekranı AYNEN. */}
@@ -1945,7 +2027,12 @@ export function AiProPanel({
           {IS_WEB && v?.surusDurduNeden ? (
             <Text style={styles.hazirlikMetin} testID="aipro-kayip-ayrinti">{v.surusDurduNeden}</Text>
           ) : null}
-          <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklama")}</Text>
+          {/* Y782: ölçüm yavaşsa kaybolan görüntü yok; yapılacağı sunucunun metni söylüyor, gelmediyse (telefon) burada yazar. */}
+          {kayipNedeni !== "yavas" ? (
+            <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklama")}</Text>
+          ) : IS_WEB && v?.surusDurduNeden ? null : (
+            <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklamaYavas")}</Text>
+          )}
           <View style={styles.kayipDugmeler}>
             <TouchableOpacity
               style={[styles.kayipSurdur, busy && styles.kayipSurdurPasif]}
@@ -1994,13 +2081,15 @@ export function AiProPanel({
                   kamera: overlayB64 ? "✓" : "◌",
                   // INC-B-19 (G5b3a-4): kapı kesiyorken (kamera oynamış / kalite …) "✓ kabin konumu" DENMEZ — konum yöntemi bilinse de kullanılamıyor
                   konum: yontemAktif && !kapiEylemAktif && !kapiUyari ? "✓" : "◌",
-                  ozne: (ozneVar || catDetected) ? "✓" : "◌",
+                  // DA-12 (INC-M-3 (3)): plaka görünse de ızgarası doğrulanmadıysa "✓ petri plakası" DENMEZ — kapı metni "Plaka doğrulanmadı" diyor
+                  ozne: (ozneVar || catDetected) && !izgaraDogrulanmadi ? "✓" : "◌",
                   ozneAdi: modelProf.ozne,
                 })}
               </Text>
             ) : null}
-            <GenisletilebilirMetin style={styles.hazirlikMetin} satir={3} testID="aipro-hazirlik-metni">
-              {oneriHatasi || seritMetni}
+            {/* BG56: sunucunun nedeni + yapılacağı birkaç cümledir — üç satırda kesilmez. */}
+            <GenisletilebilirMetin style={styles.hazirlikMetin} satir={oneriHatasi ? 10 : 3} testID="aipro-hazirlik-metni">
+              {(detected && durationError) || oneriHatasi || seritMetni}
             </GenisletilebilirMetin>
           </View>
           {/* UX-045: kapı nedeni (ör. "Görüntü çok parlak — oda ışığını azaltın") şeritteyken eylem yanında: [Tekrar dene] konumu hemen yeniden
@@ -2026,6 +2115,10 @@ export function AiProPanel({
           </TouchableOpacity>
           )}
         </View>
+      ) : null}
+      {/* BG68: ret sonrası ne olduğu yazar — pencere kapanınca ekranda hiçbir iz kalmıyordu. */}
+      {oneriReddedildi && !hazirlik && !running && !proposal ? (
+        <Text style={styles.note} testID="aipro-oneri-reddedildi" accessibilityLiveRegion="polite">{t("ai.pro.oneriReddedildi")}</Text>
       ) : null}
       {/* TE-9: kapatılan öneri bastırıldı — canlı görüntü sürer; konum değişince kendiliğinden, şimdi görmek için düğme. */}
       {hazirlik && oneriBastirildi && !proposal ? (
@@ -2106,11 +2199,12 @@ export function AiProPanel({
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Text style={styles.label}>{t("ai.pro.sure")}</Text>
-          <TextInput style={styles.input} value={duration} onChangeText={setDuration} keyboardType="numeric" editable={!running} selectTextOnFocus />
+          <TextInput style={styles.input} value={duration} onChangeText={setDuration} keyboardType="numeric" editable={!running} selectTextOnFocus testID="aipro-duration" />
+          {durationError !== null ? <Text style={styles.durationError} accessibilityRole="alert" accessibilityLiveRegion="polite">{durationError}</Text> : null}
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.label}>{t("ai.pro.kalan")}</Text>
-          <Text style={styles.countdown}>{running ? fmtSec(remaining) : "—"}</Text>
+          <Text style={styles.countdown}>{running && !stopping ? fmtSec(remaining) : "—"}</Text>
         </View>
         {/* UX-090 (istem 136B G5b-3a): araştırmada "Yeniden Konumla" ana düğmeyle AYNI işi yapıyordu (üstelik start() kapılarını —
             model seçimi, fantom kalınlığı, örneksiz onayı — atlayarak) ve seans bitince yeşil "✓ Konumlandı" kalıyordu → yalnız kedi ekranında. */}
@@ -2177,7 +2271,7 @@ export function AiProPanel({
                   : t("ai.pro.dugme.baslatIpucu")
           }
         >
-          <Text style={styles.toggleText} numberOfLines={1} adjustsFontSizeToFit>{running ? t("ai.pro.dugme.durdur") : hazirlikCikisi ? t("ai.pro.dugme.hazirligiDurdur") : hazirlik ? t("ai.pro.dugme.hazirlaniyor") : arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}</Text>
+          <Text style={styles.toggleText} numberOfLines={1} adjustsFontSizeToFit>{stopping ? t("kontrol.ekran.durduruluyor") : running ? t("ai.pro.dugme.durdur") : hazirlikCikisi ? t("ai.pro.dugme.hazirligiDurdur") : hazirlik ? t("ai.pro.dugme.hazirlaniyor") : arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}</Text>
         </TouchableOpacity>
       </View>
       {/* ODD K-3 (ODK-B keşfi 18-11, sahip 14.png): hazırlık sürerken ana düğme pasif görünümlü "Hazırlanıyor…" ve iptal yalnız şeritteki
@@ -2275,7 +2369,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.metric}>
       <Text style={styles.metricLabel}>{label}</Text>
-      <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={styles.metricValue} numberOfLines={2}>{value}</Text>
     </View>
   );
 }
@@ -2285,6 +2379,7 @@ const styles = StyleSheet.create({
   note: { color: colors.textMuted, fontSize: typography.small, fontStyle: "italic" },
   // Sunum-katmanı XAI (2026-08-26): güven dökümü satırı — küçük, sessiz, metrik altına.
   guvenDokumu: { color: colors.textMuted, fontSize: typography.small, marginTop: 4 },
+  camAlani: { width: "100%" },
   camBox: {
     // Yükseklik artık ÖLÇÜLEN kutudan (oran kilidi); bu yalnız ölçüm gelene kadarki taban.
     width: "100%", minHeight: rs(200), backgroundColor: "#000", borderRadius: 12,
@@ -2293,6 +2388,7 @@ const styles = StyleSheet.create({
   },
   cam: { width: "100%", height: "100%" },
   camOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
+  sonGoruntu: { position: "absolute", left: spacing.sm, bottom: spacing.sm, color: colors.white, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, fontSize: typography.small, fontWeight: "700" },
   camPlaceholder: { color: colors.textMuted, fontSize: typography.small },
   // KA KP4: kamera koptu / yeniden bağlandı — kare alanının ÜSTÜNDE koyu zeminli ileti
   kameraIleti: {
@@ -2307,9 +2403,10 @@ const styles = StyleSheet.create({
   },
   flipText: { fontSize: rf(16) },
   metricRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  metric: { flex: 1, backgroundColor: "#0f172a", borderRadius: 8, padding: spacing.sm, alignItems: "center" },
+  // BG75: dar ekranda alt satıra geçer — beş kutu tek sıraya sıkışınca telefonda "✓ Bulundu" "✓ B…" oluyordu
+  metric: { flexGrow: 1, flexShrink: 1, flexBasis: rs(96), backgroundColor: "#0f172a", borderRadius: 8, padding: spacing.sm, alignItems: "center" },
   metricLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
-  metricValue: { color: colors.primary, fontSize: typography.body, fontWeight: "800" },
+  metricValue: { color: colors.primary, fontSize: typography.body, fontWeight: "800", textAlign: "center" },
   label: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.xs },
   organGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   organChip: {
@@ -2324,6 +2421,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#1e293b", borderRadius: 8, padding: spacing.sm, color: colors.text,
     fontWeight: "700", borderWidth: 1, borderColor: "#334155", textAlign: "center",
   },
+  durationError: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginTop: 4 },
   countdown: { color: colors.primary, fontSize: typography.subtitle, fontWeight: "800", textAlign: "center", paddingVertical: spacing.xs },
   hazirlikKutu: {
     backgroundColor: "#1e3a5f", borderRadius: 10, padding: spacing.sm, marginBottom: spacing.sm,

@@ -108,8 +108,8 @@ describe("AiHistoryScreen", () => {
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik analizleri")).toBeTruthy();
-    const kart = u.getByLabelText("Hastalık Analizi kaydi");
-    expect(kart.props.accessibilityHint).toBe("Ayrintilari acar");
+    const kart = u.getByLabelText("Hastalık Analizi kaydı");
+    expect(kart.props.accessibilityHint).toBe("Ayrıntıları açar");
     await act(async () => {
       fireEvent.press(kart);
     });
@@ -120,7 +120,7 @@ describe("AiHistoryScreen", () => {
     for (const s of ["Girdi tipi: Klinik değerler", "Güven: %62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil", "Veteriner"]) {
       expect(m).toContain(s);
     }
-    expect(u.getByLabelText("Hastalık Analizi kaydi, acik").props.accessibilityHint).toBe("Ayrintilari kapatir");
+    expect(u.getByLabelText("Hastalık Analizi kaydı, açık").props.accessibilityHint).toBe("Ayrıntıları kapatır");
     expect(u.getByLabelText("Hastalık Analizi sonucunu paylaş")).toBeTruthy();
     expect(u.getByLabelText("Hastalık Analizi kaydını sil")).toBeTruthy();
   });
@@ -179,19 +179,23 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return { tekil, toplu };
     };
-    const tr = await kos("Hastalık Analizi kaydi", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
-    expect(tr.tekil).toEqual(["Kaydı sil", "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz."]);
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
+    expect(tr.tekil).toEqual(["Kaydı sil", "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
     expect(tr.toplu).toEqual([
       "Geçmişi sil",
       "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
+      "Sil",
+      { tehlikeli: true },
     ]);
     expect(mockApiPost).not.toHaveBeenCalled();
     await enYap();
     const en = await kos("Hastalık Analizi record", "Delete the record of Hastalık Analizi", "Delete my AI analysis history");
-    expect(en.tekil).toEqual(["Delete record", "This AI analysis record will be permanently deleted. This cannot be undone."]);
+    expect(en.tekil).toEqual(["Delete record", "This AI analysis record will be permanently deleted. This cannot be undone.", "Delete", { tehlikeli: true }]);
     expect(en.toplu).toEqual([
       "Delete history",
       "ALL of your own and ownerless (old) AI analysis records will be permanently deleted. This cannot be undone.\n\nPatient records and session history are NOT affected.",
+      "Delete",
+      { tehlikeli: true },
     ]);
     expect(mockApiPost).not.toHaveBeenCalled();
   });
@@ -226,7 +230,7 @@ describe("AiHistoryScreen", () => {
       u.unmount();
       return c;
     };
-    const tr = await kos("Hastalık Analizi kaydi", "Hastalık Analizi sonucunu paylaş");
+    const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi sonucunu paylaş");
     expect(tr).toEqual([["http://127.0.0.1:8000/api/ai/log/1/pdf", "PEMF_AI_Tekir_1.pdf"]]);
     await enYap();
     expect(await kos("Hastalık Analizi record", "Share the result of Hastalık Analizi")).toEqual(tr);
@@ -254,16 +258,16 @@ describe("KpiDashboardScreen", () => {
       "Toplam 3",
       "Seans Modu Dağılımı",
       "Manuel · 2 seans", // INC-D-37 e3: tek modda pasta yerine tek satır
-      "Toplam Seans",
-      "Tamamlanma Oranı",
-      "Ort. Süre",
+      "TOPLAM SEANS",
+      "TAMAMLANMA ORANI",
+      "ORT. SÜRE",
       "12 dk",
-      "Durdurulan / iptal", // INC-D-37 a2
+      "DURDURULAN / İPTAL", // INC-D-37 a2 · DA-42
       "⚡ Anlık Cihaz Durumu",
-      "Bağlı Bobin",
-      "Çalışan Bobin",
-      "Ort. Sıcaklık (2 bobin)",
-      "Ort. Manyetik (2 bobin)",
+      "BAĞLI BOBİN",
+      "ÇALIŞAN BOBİN",
+      "ORT. SICAKLIK (2 BOBİN)",
+      "ORT. MANYETİK (2 BOBİN)",
       "📈 Performans Grafikleri",
       "🔬 Bobin Detayları",
     ]) {
@@ -279,15 +283,15 @@ describe("KpiDashboardScreen", () => {
       "Total 3",
       "Session Mode Distribution",
       "Manual · 2 sessions",
-      "Total Sessions",
-      "Completion Rate",
-      "Avg. Duration",
+      "TOTAL SESSIONS",
+      "COMPLETION RATE",
+      "AVG. DURATION",
       "12 min",
-      "Stopped / cancelled",
+      "STOPPED / CANCELED",
       "⚡ Live Device Status",
-      "Running Coils",
-      "Avg. Temperature (2 coils)",
-      "Avg. Magnetic (2 coils)",
+      "RUNNING COILS",
+      "AVG. TEMPERATURE (2 COILS)",
+      "AVG. MAGNETIC (2 COILS)",
       "📈 Performance Charts",
       "🔬 Coil Details",
     ]) {

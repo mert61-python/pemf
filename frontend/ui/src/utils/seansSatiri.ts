@@ -68,7 +68,7 @@ export function statusEtiketi(status?: string, neden?: string | null, kapanis?: 
  *  Gerçekleşen bilinmiyorsa (sürüyor / Y207 süre bilinmiyor) süre YAZILMAZ — plan gerçekleşmiş gibi gösterilmez. */
 export function seansSureMetni(
   t: TFunction,
-  s: { duration_minutes?: number | null; treatment_duration?: string | number | null; start_time?: string; end_time?: string },
+  s: { duration_minutes?: number | null; treatment_duration?: string | number | null; start_time?: string; end_time?: string; surus_sn?: number | null },
 ): string | null {
   const kisaSn = kisaSeansSaniyesi(s);
   const planHam = Number(String(s.treatment_duration ?? "").replace(",", "."));

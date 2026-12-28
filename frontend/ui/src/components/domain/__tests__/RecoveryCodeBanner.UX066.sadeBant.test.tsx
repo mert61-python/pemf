@@ -18,7 +18,9 @@ jest.mock("@/utils/kurtarmaBaski", () => ({ kurtarmaKodunuYazdir: jest.fn(() => 
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {} }) }));
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { colors } from "@/theme/tokens";
 import { apiGet } from "@/services/apiClient";
 import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -48,6 +50,31 @@ describe("UX-066 — bilgisayarda (cihazın kendi ekranı) bant: sade dil, yaln�
     expect(u.queryByText("Göster")).not.toBeNull();
     expect(u.queryByText("Kaydettim")).not.toBeNull();
     expect(u.queryByText("Sonra hatırlat")).not.toBeNull();
+  });
+
+  it("KRİTİK (BG53): parlak düğme «Göster» — ilk iş kodu görmek; «Kaydettim» ikincil. Telefonda (kod gösterilmez) tek düğme «Kaydettim» parlak", async () => {
+    const zemin = (u: ReturnType<typeof render>, etiket: string) =>
+      (StyleSheet.flatten(u.getByLabelText(etiket).props.style) as { backgroundColor?: string }).backgroundColor;
+    const [goster, kaydettim] = ["Kurtarma kodunu bu ekranda göster", "Kurtarma kodunu makine dışına kaydettiğimi onaylıyorum"];
+    const u = render(<RecoveryCodeBanner rota="dashboard" />);
+    await act(async () => {});
+    expect([zemin(u, goster), zemin(u, kaydettim)]).toEqual([colors.cyan, undefined]);
+    u.unmount();
+    mockEkranda = false;
+    const tel = render(<RecoveryCodeBanner rota="dashboard" />);
+    await act(async () => {});
+    fireEvent.press(tel.getByText("Bilgisayarda bekleyen güvenlik işi var ›"));
+    expect(tel.queryAllByLabelText(goster)).toHaveLength(0);
+    expect(zemin(tel, kaydettim)).toBe(colors.cyan);
+  });
+
+  it("KRİTİK (BG53): pencerenin talimatı evdeki kullanıcıya göre — kâğıt ve güvenli yer önce; kasa istemez", async () => {
+    const u = render(<RecoveryCodeBanner rota="dashboard" />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByLabelText("Kurtarma kodunu bu ekranda göster")); });
+    const talimat = u.getByText(/Bu kodu kâğıda yazıp evinizde ya da iş yerinizde güvenli bir yere koyun/).props.children as string;
+    expect(talimat).not.toMatch(/kasa/);
+    expect(talimat).toMatch(/yalnızca bu bilgisayarda bırakmayın/);
   });
 
   it.each(["control", "ai", "patients", "gecmis"] as const)("KRİTİK: %s ekranında bant YOK (Kontrol / Teşhis düğmelerini örtmez)", async (rota) => {

@@ -24,15 +24,18 @@ jest.mock("@react-native-community/netinfo", () => ({
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { LiveDataProvider } from "@/context/LiveDataContext";
+import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { ESLESMEMIS_KODU, ESLESMEMIS_TEKRAR_MS, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { baslatmaIzle } from "@/services/tanitimGecidi";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { PC, Probe, ilerle, iz, iziSifirla } from "./baglantiAparati";
 
 const ESKI = "baska-cihazin-anahtari";
 const DOGRU = "bu-cihazin-anahtari";
+/** İkinci cihaz (başka adres, başka kimlik); `ESKI` anahtarı o da tanımaz. */
+const PC2 = "10.235.247.60";
 /** Cihaz: `ESKI` anahtarı eşleşmemiş sayar; `DOGRU` kabul. */
 const istekler: { t: number; yol: string; yontem: string }[] = [];
 const soketler: { t: number; jeton: string }[] = [];
@@ -45,7 +48,7 @@ const yanit = (status: number, govde: unknown) => ({
 });
 function cihaz(url: string, init?: { method?: string; headers?: Record<string, string>; signal?: AbortSignal }): Promise<unknown> {
   const m = /^http:\/\/([^/:]+)(?::\d+)?(\/[^?]*)/.exec(String(url));
-  if (m?.[1] !== PC) {
+  if (m?.[1] !== PC && m?.[1] !== PC2) {
     return new Promise((_r, rej) => {
       init?.signal?.addEventListener?.("abort", () => rej(new Error("Aborted")));
     });
@@ -53,13 +56,15 @@ function cihaz(url: string, init?: { method?: string; headers?: Record<string, s
   const yol = m[2];
   istekler.push({ t: Date.now(), yol, yontem: init?.method ?? "GET" });
   const govde = (): unknown => {
-    if (yol === "/api/health") return yanit(200, { service: "PEMF-Vet", status: "online", deviceId: "cihaz-1" });
+    if (yol === "/api/health") return yanit(200, { service: "PEMF-Vet", status: "online", deviceId: m[1] === PC ? "cihaz-1" : "cihaz-2" });
     if (yol === "/api/auth/token") return yanit(403, { detail: "Bu cihaz eşleştirilmemiş", kod: ESLESMEMIS_KODU });
     if (init?.headers?.["X-API-Key"] === DOGRU) return yanit(200, yol === "/api/dashboard-snapshot" ? { coils: [], notifications: [] } : { ok: 1 });
     return yanit(401, { detail: "Bu cihaz eşleştirilmemiş", kod: ESLESMEMIS_KODU });
   };
-  return new Promise((res) => setTimeout(() => res(govde()), 20));
+  return new Promise((res) => setTimeout(() => res(govde()), yol === "/api/dashboard-snapshot" ? goruntuGecikmesi : 20));
 }
+/** Korumalı canlı veri yanıtının gecikmesi (geç gelen yanıt sıraları için). */
+let goruntuGecikmesi = 20;
 /** Backend: `accept()` ÖNCE, `close(1008)` SONRA (auth reddi) — açılış bağlantı kanıtı DEĞİL. */
 class CihazWS {
   readyState = 0;
@@ -99,6 +104,7 @@ beforeEach(async () => {
   istekler.length = 0;
   soketler.length = 0;
   eslesmeTamam();
+  goruntuGecikmesi = 20;
   await AsyncStorage.clear();
   await AsyncStorage.setItem("@pemf_server_address", PC);
   await AsyncStorage.setItem("@pemf_device_id", "cihaz-1");
@@ -123,10 +129,17 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
+/** Ekrana en az bir gerçek canlı görüntü yazıldı mı. */
+let goruntuYazildi = false;
+const Gorulen = () => {
+  goruntuYazildi = useLiveData().haveRealData;
+  return null;
+};
 function ac() {
   u = render(
     <LiveDataProvider>
       <Probe />
+      <Gorulen />
     </LiveDataProvider>,
   );
 }
@@ -210,8 +223,35 @@ it("KRİTİK güvenlik TE-14 (i): POST (STOP / ACİL DURDUR) ret belleğine BAKM
   expect(istekler.filter((i) => i.yol === "/api/coil/batch" && i.yontem === "POST").length).toBe(3);
 });
 
+it.each([
+  ["anahtar değişti", async () => { serviceConfig.apiToken = ESKI; }, true],
+  ["başka cihaza geçildi", async () => {
+    await AsyncStorage.multiSet([["@pemf_server_address", PC2], ["@pemf_device_id", "cihaz-2"]]);
+    serviceConfig.apiToken = ESKI;
+    serviceConfig.apiBaseUrl = `http://${PC2}:8000/api`;
+  }, false],
+])("KRİTİK SIRA (DA-45 · TD-G86-2): %s; önceki isteğin GEÇ gelen kabulü yeni reddi SİLMEZ, önceki cihazın görüntüsü ekrana YAZILMAZ", async (_ad, degis, ayniCihaz) => {
+  serviceConfig.apiToken = DOGRU;
+  goruntuGecikmesi = 3000;
+  ac();
+  for (let i = 0; i < 100 && !say("/api/dashboard-snapshot", 0); i += 1) await ilerle(10, 10);
+  expect(say("/api/dashboard-snapshot", 0)).toBeGreaterThan(0); // eski anahtarla gitti, yanıtı yolda
+  await ilerle(500, 50); // açılış keşfi biter (yoksa kayıtlı eski adrese kendisi döner)
+  await degis();
+  const p = apiGet("/operators", null, { silent: true });
+  await ilerle(100, 10);
+  await p;
+  expect(eslesmeGerekliMi()).toBe(true);
+  expect(goruntuYazildi).toBe(false);
+  await ilerle(3200, 100); // eski kabul şimdi geldi
+  expect(eslesmeGerekliMi()).toBe(true);
+  expect(goruntuYazildi).toBe(ayniCihaz);
+  expect(serviceConfig.apiBaseUrl).toBe(`http://${ayniCihaz ? PC : PC2}:8000/api`);
+});
+
 it("KRİTİK (INC-A-73): canlı veri okumasının reddi tanıtımdaki örnek Durdur'u cihazdan uzak tutar; kod girilip canlı veri okununca yeniden gider", async () => {
   const birak = tanitimDeposu.seridiBagla();
+  const bitti = baslatmaIzle("/session/start"); // DA-40: Durdur yalnız gerçek bir başlatma uçuştayken cihaza da gider
   const ornekDurdur = async () => {
     await apiPost("/session/start", { duration_minutes: 5 }, null);
     expect(await apiPost("/session/stop", {}, null, { durdurma: true })).toMatchObject({ tanitim: true });
@@ -226,6 +266,7 @@ it("KRİTİK (INC-A-73): canlı veri okumasının reddi tanıtımdaki örnek Dur
   await ilerle(1000);
   expect(await ornekDurdur()).toBe(1);
   await act(async () => {
+    bitti(401);
     tanitimDeposu.kapat("kullanici");
     birak();
   });

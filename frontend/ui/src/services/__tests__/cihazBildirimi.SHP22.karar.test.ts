@@ -46,12 +46,13 @@ describe("SHP-22 bildirimKarari", () => {
     expect(bildirimKarari(b(), ctx({ dil: "en" }))?.govde).toBe("STOP could not be confirmed for coil 3");
   });
 
-  it("KRİTİK (BLD-K): ev sahibine YALNIZ BLD-10; profil seçilmemişse hiçbiri", () => {
+  it("KRİTİK (BLD-K, Y731 b): ev sahibine hiçbiri gitmez (analiz hazır da); profil seçilmemişse hiçbiri", () => {
     expect(bildirimKarari(b(), ctx({ mod: "pet_owner" }))).toBeNull();
-    expect(bildirimKarari(b({ tur: "BLD-10", kanal: "bilgi" }), ctx({ mod: "pet_owner" }))?.hedef).toBe("gecmis");
+    expect(bildirimKarari(b({ tur: "BLD-10", kanal: "bilgi" }), ctx({ mod: "pet_owner" }))).toBeNull();
+    expect(bildirimKarari(b({ tur: "BLD-10", kanal: "bilgi" }), ctx())?.hedef).toBe("gecmis"); // karşıt: uzman profiline gider
     expect(bildirimKarari(b(), ctx({ mod: null }))).toBeNull();
     expect(bildirimKarari(b(), ctx({ mod: undefined }))).toBeNull();
-    expect(cihazBildirimiAlirMi("researcher", "BLD-3")).toBe(true);
+    expect(["researcher", "veterinarian", "pet_owner", null, undefined, ""].map(cihazBildirimiAlirMi)).toEqual([true, true, false, false, false, false]);
   });
 
   it("KRİTİK (BLD-K): bilinen hasta / sahip adı gövdede geçerse ÇIKARILIR (kilit ekranı)", () => {
@@ -106,11 +107,11 @@ describe("SHP-22 bildirimKarari", () => {
 });
 
 describe("bildirimSatirlari — Ayarlar › Bildirimler satırları (X-G6a-3, D:G6a2)", () => {
-  it("KRİTİK: uzman profilleri dördünü, ev sahibi yalnız Bilgi'yi görür; profil yoksa boş", () => {
-    const hepsi = ["guvenlik", "seans", "ikiDakika", "bilgi"];
+  it("KRİTİK: uzman profilleri hepsini görür; ev sahibinde (Y731 b) ve profil yokken boş → bölüm çizilmez", () => {
+    const hepsi = ["guvenlik", "seans", "ikiDakika", "arkaPlan", "bilgi"];
     expect(bildirimSatirlari("veterinarian")).toEqual(hepsi);
     expect(bildirimSatirlari("researcher")).toEqual(hepsi);
-    expect(bildirimSatirlari("pet_owner")).toEqual(["bilgi"]);
+    expect(bildirimSatirlari("pet_owner")).toEqual([]);
     expect(bildirimSatirlari(null)).toEqual([]);
     expect(bildirimSatirlari(undefined)).toEqual([]);
   });

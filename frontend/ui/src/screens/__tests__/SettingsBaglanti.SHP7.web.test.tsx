@@ -19,6 +19,7 @@ jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBacke
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
 let mockYerel = true;
+let mockCode: string | undefined;
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
 jest.mock("expo-linear-gradient", () => {
   const R = require("react");
@@ -26,9 +27,10 @@ jest.mock("expo-linear-gradient", () => {
   return { LinearGradient: ({ children, style }: { children?: unknown; style?: unknown }) => R.createElement(View, { style }, children) };
 });
 
-import React from "react";
+import React, { act } from "react";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import { pairingQrMatrix } from "@/utils/pairingQr";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
 
@@ -36,10 +38,11 @@ const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
 beforeEach(() => {
   mockYerel = true;
+  mockCode = undefined;
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
     const veri = yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-1" }
-      : yol === "/auth/eslesmis-cihazlar" ? { cihazlar: [] } : {};
+      : yol === "/auth/eslesmis-cihazlar" ? { cihazlar: [], kod: mockCode } : {};
     const metin = JSON.stringify(veri);
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => metin, json: async () => JSON.parse(metin) });
   });
@@ -83,6 +86,25 @@ it("INC-E-36 MET-2: cihaz ekranında açıklama kodu ilk bağlantıda GEREKLİ d
   expect([s.metin().includes(t("ayarlar.uzakErisim.aciklama").split("\n")[0]), s.metin().includes(t("ayarlar.eslestirme.paylasin"))]).toEqual([true, true]);
   expect(s.metin().includes(t("ayarlar.uzakErisim.aciklamaCihazEkrani"))).toBe(false);
 });
+
+it("KRİTİK (DA-58): cihazın KENDİ ekranında kodun karekodu çizilir ve kod değişince (telefon eşleşti — geç gelen veri) o da değişir; uzak tarayıcıda yok", async () => {
+  await ekran();
+  const path = () => document.querySelector('[data-testid="eslestirme-karekodu"] rnsvgpath')?.getAttribute("d") ?? null;
+  const modules = (code: string) => pairingQrMatrix(code)!.flat().filter(Boolean).length;
+  expect(document.querySelector('[data-testid="eslestirme-karekodu"] [role="img"]')?.getAttribute("aria-label")).toBe("Eşleştirme karekodu");
+  const first = path();
+  expect(first?.split("M").length).toBe(modules("AB12CD34") + 1);
+  mockCode = "N3W8K0DX"; // kart 5 sn'de bir yoklar, kod her eşleşmede yenilenir
+  await act(async () => { await new Promise((r) => setTimeout(r, 5200)); });
+  expect(s.metin()).toContain("N3W8K0DX");
+  expect(path()).not.toBe(first);
+  expect(path()?.split("M").length).toBe(modules("N3W8K0DX") + 1);
+  await s.sok();
+  s = new Sahne();
+  mockYerel = false;
+  await ekran();
+  expect(path()).toBeNull();
+}, 20000);
 
 it("KRİTİK SHP-7: TARAYICIDAN uzaktan erişimde kod girişi + 'Cihaza Bağlan' KALIR; tarama / elle adres / test / kaydet YOK; Eşleşmiş cihazlar YOK", async () => {
   mockYerel = false;

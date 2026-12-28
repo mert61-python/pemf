@@ -29,7 +29,7 @@ let mockBuMakinede = false;
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockBuMakinede }));
 let mockHastaNo = 91000;
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip, hasAiHub: mockKip !== "pet_owner" }) }));
-jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "dr@klinik.com" } }) }));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "dr@klinik.com", profile: { clinic_phone: "0532 111 22 33" } } }) }));
 jest.mock("@/context/OperatorContext", () => ({
   useOperator: () => ({ operatorEmail: "dr@klinik.com" }),
   useOperatorOptional: () => ({ operatorEmail: "dr@klinik.com", operators: [] }),

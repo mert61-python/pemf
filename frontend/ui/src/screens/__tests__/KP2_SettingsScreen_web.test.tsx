@@ -9,7 +9,6 @@
  *  - web bağlantı testi / yeniden tarama: KENDİ kökenini (/api/health) sınar; başarı / HTTP hatası / ağ hatası ayrı metin;
  *  - eşleştirme kodunu kopyalama: pano varsa yazar + "kopyalandı", pano reddederse değeri pencerede gösterir;
  *  - donanım self-test ve PWM sıfırlama: söküm kapısı + onay; onaysız istek GİTMEZ; sonuç metni sunucu durumuna göre;
- *  - saklama süresi seçeneği → POST /settings/retention {days};
  *  - /settings/ kaydı sunucu reddederse "Kaydetme hatası".
  * (Profil düzenleme yerel dosyada: KP2_SettingsScreen_native.test.tsx — gerçek supabaseAuth jsdom'da yüklenemez: modül düzeyindeki
  *  `new URL(...)` bu ortamda tanımsız; ölçüldü "ReferenceError: URL is not defined". Burada supabaseAuth ekran dışı sahte.)
@@ -73,7 +72,7 @@ function sahteYanit(veri: unknown, durum = 200) {
   };
 }
 
-const RETENTION = { days: 365, configured: true, acknowledged: true, pending: 0, default: 365 };
+const RETENTION = { days: 1825, fixed: true, needsDecision: false, acknowledged: true, pending: 0 };
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -419,18 +418,4 @@ describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna gö
       onay.mockRestore();
     }
   });
-});
-
-// ── Saklama süresi / Kaydet ──────────────────────────────────────────────────────────────────────────────────────────────────
-describe("saklama süresi seçimi ve ayar kaydı", () => {
-  test("'2 yıl' seçeneği → POST /settings/retention {days: 730}, ardından durum YENİDEN okunur", async () => {
-    bolum = "yedek";
-    await ekran();
-    const getOnce = istek("/settings/retention", "GET").length;
-    await s.tikla(t("ayarlar.saklama.sureEtiketi", { gun: 730 }));
-    await s.bosalt(5);
-    expect(istek("/settings/retention").map((c) => c.govde)).toEqual([{ days: 730 }]);
-    expect(istek("/settings/retention", "GET").length).toBe(getOnce + 1);
-  });
-
 });

@@ -15,7 +15,7 @@
  *      "patients" rotası eklendiği için üç profilde de bu ekran mevcuttur.
  *   4. Seçim oturum boyunca korunur (AppNavContext) → her modülde yeniden sorulmaz.
  */
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ChevronDown, PawPrint, Plus, Search, X } from "lucide-react-native";
 
@@ -25,16 +25,32 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useTapGuard } from "@/hooks/useTapGuard";
+import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { apiGet } from "@/services/apiClient";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { IconButton } from "@/components/ui/IconButton";
-import { aramaEslesir } from "@/utils/aramaNormalize";
+import { splitBySearch } from "@/utils/searchTier";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
+import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-interface Hasta { id: string; name: string; species?: string; operator_email?: string | null }
+interface Hasta extends HastaKaydi { id: string; species?: string; operator_email?: string | null }
+
+/** DA-47: limitsiz `/patients` bütün tabloyu deşifre ettirir → önce ilk sayfa, kalanı ancak gerekirse. Okunamadıysa null ("kayıt yok" DEĞİL). */
+export const PATIENT_PAGE = 30;
+async function readFirstPatients(): Promise<{ list: Hasta[]; more: boolean } | null> {
+  const r = await apiGet<{ data?: Hasta[]; total?: number } | null>(`/patients?limit=${PATIENT_PAGE}`, null, { silent: true });
+  if (!Array.isArray(r?.data)) return null;
+  // Eski sunucu `total` göndermez: dolu sayfanın ardı olabilir.
+  return { list: r.data, more: r.total === undefined ? r.data.length >= PATIENT_PAGE : r.total > r.data.length };
+}
+async function readAllPatients(): Promise<Hasta[] | null> {
+  const r = await apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true });
+  return Array.isArray(r?.data) ? r.data : null;
+}
 
 /** Profile göre terimler — ev sahibi "hasta" demez, "evcil hayvanım" der. */
 // ⚠️ SÖZLÜK TAŞINDI (Faz 3): metinler `@/utils/profilSozlugu` içinde. AI Pro paneli de aynı
@@ -62,8 +78,10 @@ function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): 
 
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
-  const { setSelectedPatient, navigateTo, selectedPatient } = useAppNav();
+  const { setSelectedPatient, selectedPatient } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
+  const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // UX-105: telefonda (alt menülü kabuk) tam boy seçim — kutu sınırı yok (sayfa akışında, kabuğun kaydırmasıyla; modal yok → ACİL DURDUR örtülmez).
   const telefon = useResponsive().shellKind === "bottom";
@@ -75,34 +93,63 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const myEmail = (op?.operatorEmail || "").toLowerCase();
   // Y115: kayıtlı operatörlü cihazda ev sahibinin seçicisi sahipsiz hayvanı GÖSTERMEZ (analiz yazılamaz).
   const kapsam = effectiveScope("all", { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
-  const [liste, setListe] = useState<Hasta[] | null>(null);
+  // BG83: "okunamadı" BOŞ liste DEĞİL — "Kayıtlı hasta yok" denip aynı hastaya ikinci kart açtırıyordu (HastaHizliSecim'in kuralı).
+  const [liste, setListe] = useState<Hasta[] | "okunamadi" | null>(null);
+  const [rest, setRest] = useState<"loading" | "failed" | "done">("loading");
+  const [attempt, setAttempt] = useState(0);
   const [ara, setAra] = useState("");
+  const { wsConnected } = useLiveData();
+  const complete = useRef(false);
+  const selectedId = useRef(selectedPatient?.id);
 
-  const yukle = useCallback(async () => {
-    const r = await apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true });
-    setListe(r?.data ?? []);
-  }, []);
-
-  useEffect(() => { if (liste === null) void yukle(); }, [liste, yukle]);
+  // DA-47 · GEÇ GELEN VERİ: ilk sayfa gelince seçilebilir, kalanı ALTA eklenir (görünen satırlar parmağın altında yer değiştirmez). Okunamayan
+  // liste "Tekrar dene" ile ya da bağlantı geri gelince yeniden okunur.
+  useEffect(() => {
+    if (complete.current) return undefined;
+    let live = true;
+    void (async () => {
+      setRest("loading");
+      const first = await readFirstPatients();
+      if (!live) return;
+      if (!first) { setListe("okunamadi"); return; }
+      // UX-105: seçili (son kullanılan) hasta başta; kalan sıra sunucunun (yeniden eskiye) AYNEN.
+      const shown = first.list.sort((a, b) => Number(b.id === selectedId.current) - Number(a.id === selectedId.current));
+      setListe(shown);
+      const all = first.more ? await readAllPatients() : shown;
+      if (!live) return;
+      if (!all) { setRest("failed"); return; }
+      complete.current = true;
+      const ids = new Set(shown.map((h) => h.id));
+      setListe([...shown, ...all.filter((h) => !ids.has(h.id))]);
+      setRest("done");
+    })();
+    return () => { live = false; };
+  }, [attempt, wsConnected]);
 
   const sec = (h: Hasta) => {
-    setSelectedPatient({ id: h.id, name: h.name });
+    setSelectedPatient(secilenHasta(h));
     setAra("");
     onKapat();
   };
 
   /** SAHİP KARARI 2026-08-08: "Hasta Ekle" satır-içi form AÇMAZ → Hastalar sekmesine götürür.
    *  Hasta yönetimi tek yerde toplanır ve orada sahip/yaş/kilo gibi alanlar da doldurulabilir. */
-  const hastalaraGit = () => { onKapat(); navigateTo("patients"); };
+  const hastalaraGit = () => { onKapat(); yeniKayitAc(); };
 
   // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek" kaydı
   // "ipek" ile aranınca "Eşleşme yok." veriyordu. (Arama BOŞKEN tam liste gösterilip seçtirildiği
-  // için hasta ULAŞILAMAZ değildi — kırık olan arama kısayoluydu.) Tek kaynak: aramaEslesir.
-  const kapsamli = (liste ?? []).filter((h) => inScope(h, kapsam, myEmail));
-  // UX-105: seçili (son kullanılan) hasta başta; kalan sıra sunucunun (yeniden eskiye) AYNEN.
-  const suzulmus = kapsamli
-    .filter((h) => aramaEslesir(h.name, ara))
-    .sort((a, b) => Number(b.id === selectedPatient?.id) - Number(a.id === selectedPatient?.id));
+  // için hasta ULAŞILAMAZ değildi — kırık olan arama kısayoluydu.) Tek kaynak: `splitBySearch` (BG13: önce tam, altında benzer yazılış).
+  const kapsamli = (Array.isArray(liste) ? liste : []).filter((h) => inScope(h, kapsam, myEmail));
+  const bulunan = splitBySearch(kapsamli, ara, (h) => [h.name]);
+  const none = bulunan.exact.length + bulunan.similar.length === 0;
+  /** Kimlik varken kalan sayfa beklenir / okunamamış olabilir → "yok" DENMEZ. */
+  const waiting = !!myEmail && rest === "loading";
+  const incomplete = !!myEmail && rest === "failed";
+  const retry = (
+    <TouchableOpacity style={styles.ghostBtn} onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button" testID="hasta-secici-yeniden">
+      <Text style={[styles.ghostText, { color: colors.primary }]}>{t("ortak.tekrarDene")}</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -117,24 +164,48 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
         <ActivityIndicator color={colors.primary} />
       ) : (
         <>
+          {liste === "okunamadi" ? (
+            <View style={styles.unread} testID="hasta-secici-okunamadi">
+              <Text style={styles.not}>{t("hasta.kapi.hizliOkunamadi")}</Text>
+              {retry}
+            </View>
+          ) : null}
           {(kapsamli.length > 0) && (
             <TextInput style={styles.input} value={ara} onChangeText={setAra}
               placeholder={t("hasta.kapi.araYer")} placeholderTextColor={colors.textSubtle}
               accessibilityLabel={t("hasta.kapi.araEtiketi")} />
           )}
-          {suzulmus.length === 0 ? (
+          {liste === "okunamadi" || (none && (waiting || incomplete)) ? null : none ? (
             <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
             <ScrollView style={telefon ? styles.listeKutuTamBoy : styles.listeKutu} nestedScrollEnabled testID="hasta-secici-liste">
-              {suzulmus.map((h) => (
-                <TouchableOpacity key={h.id} style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
-                  accessibilityRole="button" accessibilityLabel={t("hasta.kapi.secEtiketi", { name: h.name })}>
-                  <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
-                  {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
-                </TouchableOpacity>
-              ))}
+              {[...bulunan.exact, ...bulunan.similar].map((h) => {
+                const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
+                return (
+                  <Fragment key={h.id}>
+                  {h === bulunan.similar[0] ? (
+                    <Text style={styles.benzer} accessibilityRole="header" testID="hasta-secici-benzer">{t("hasta.liste.benzerYazilis")}</Text>
+                  ) : null}
+                  <TouchableOpacity style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
+                    accessibilityRole="button" accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}>
+                    <View style={styles.ogeMetin}>
+                      <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
+                      {sahip ? <Text style={styles.ogeTur} numberOfLines={1}>{sahip}</Text> : null}
+                    </View>
+                    {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
+                  </TouchableOpacity>
+                  </Fragment>
+                );
+              })}
             </ScrollView>
           )}
+          {liste !== "okunamadi" && waiting ? <ActivityIndicator color={colors.primary} testID="hasta-secici-kalan" /> : null}
+          {incomplete ? (
+            <View style={styles.unread} testID="hasta-secici-eksik">
+              <Text style={styles.not}>{t("hasta.kapi.kalaniOkunamadi")}</Text>
+              {retry}
+            </View>
+          ) : null}
           <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
             accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
             <Plus color={colors.primary} size={rs(14)} />
@@ -152,14 +223,18 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // ── Seçili hasta yok → KAPI (soft kipte çocuklar yine render edilir) ────────
 }
 
-export function PatientGate({ children, soft = false, seansSuruyor = false }: {
+export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false }: {
   children: React.ReactNode;
   soft?: boolean;
   /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
   seansSuruyor?: boolean;
+  /** DA-11 (INC-B-22): içerik seçimi KENDİSİ soruyorsa (araştırma AI Pro'nun "1. adım: örnek" satırı) üstteki kart çizilmez — örnek bir kez
+   *  sorulur. Yalnız `soft` ile anlamlı (sert kapıda içerik gizli olduğundan soracak kimse kalmazdı); seçiliyken şerit AYNEN. */
+  secimIcerikte?: boolean;
 }) {
   const { t } = useTranslation();
-  const { selectedPatient, navigateTo, setSelectedPatient } = useAppNav();
+  const { selectedPatient, setSelectedPatient } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI
@@ -171,32 +246,51 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
   const seciliAd = selectedPatient?.name;
   // UX-071 (ev sahibi kolu): liste OKUNDU ve HAM liste BOŞ → ilk kurulum karşılaması ("size ait yok" / "okunamadı" ilk kurulum DEĞİL).
   const [ilkKurulum, setIlkKurulum] = useState(false);
+  // BG48: liste OKUNDU ve kapsamda hiç hayvan yok → seçilecek bir şey yok; parlak düğme "Hayvan Ekle" olur, "seçin" düğmesi çizilmez.
+  const [secilecekYok, setSecilecekYok] = useState(false);
   // INC-A-56 (3) (R4a16-VG-3 · GEÇ GELEN VERİ): okuma başarısızsa (zaman aşımı / kopma / 503) bağlantı gelince YENİDEN okunur.
   const { wsConnected } = useLiveData();
   useEffect(() => {
     if (!evSahibi || seciliAd || !benimEposta) return;
     let iptal = false;
-    void apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true }).then((r) => {
+    const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
+    const own = (list: Hasta[]) => list.filter((h) => inScope(h, kapsam, benimEposta));
+    void (async () => {
+      const first = await readFirstPatients();
       if (iptal) return;
-      setIlkKurulum(Array.isArray(r?.data) && r.data.length === 0);
-      const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
-      const benim = (r?.data ?? []).filter((h) => inScope(h, kapsam, benimEposta));
+      let list = first?.list ?? null;
+      // DA-47: "tek hayvan" / "hiç yok" kararı BÜTÜN listeye bakar; ilk sayfada iki hayvan varsa kalanı okumaya gerek yok.
+      if (first?.more && own(first.list).length < 2) list = await readAllPatients();
+      if (iptal) return;
+      setIlkKurulum(list?.length === 0);
+      const benim = own(list ?? []);
+      setSecilecekYok(!!list && benim.length === 0);
       // INC-A-56 (1): kendiliğinden seçim İŞARETLİ — yalnız ev sahibi profilinde geçerli (AppNav başka profilde yok sayar).
-      if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name, kendiliginden: "pet_owner" });
-    });
+      if (benim.length === 1) setSelectedPatient({ ...secilenHasta(benim[0]), kendiliginden: "pet_owner" });
+    })();
     return () => { iptal = true; };
   }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient, wsConnected]);
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
   const [acik, setAcik] = useState(false);
-  const hastalaraGit = () => { setAcik(false); navigateTo("patients"); };
+  const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
   const secici = <OrnekSecici onKapat={() => setAcik(false)} />;
+  // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
+  // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
+  const cardTaps = useTapGuard();
+  const { hold } = cardTaps;
+  const wasRunning = useRef(seansSuruyor);
+  useEffect(() => {
+    if (wasRunning.current && !seansSuruyor) hold();
+    wasRunning.current = seansSuruyor;
+  }, [seansSuruyor, hold]);
 
   if (!selectedPatient?.name) {
+    const yalnizEkle = evSahibi && !!benimEposta && secilecekYok; // Y103: kimlik düşünce eski düzene döner
     const kart = (
         <Card style={styles.gate}>
           <View style={styles.gateHead}>
             <PawPrint color={colors.primary} size={rs(20)} />
-            <Text style={styles.gateTitle}>{S.secKisa}</Text>
+            <Text style={styles.gateTitle}>{yalnizEkle ? S.ekle : S.secKisa}</Text>
           </View>
           {evSahibi && benimEposta && ilkKurulum ? (
             <View style={styles.karsilama} testID="kapi-karsilama">
@@ -210,30 +304,34 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
           )}
           {acik ? secici : (
             <View style={styles.satir}>
-              <TouchableOpacity style={styles.primaryBtn} onPress={() => setAcik(true)}
-                accessibilityRole="button" accessibilityLabel={S.secKisa}>
-                <Search color="#04121F" size={rs(15)} />
-                <Text style={styles.primaryText}>{S.secKisa}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
+              {yalnizEkle ? null : (
+                <TouchableOpacity style={styles.primaryBtn} onPress={() => setAcik(true)}
+                  accessibilityRole="button" accessibilityLabel={S.secKisa}>
+                  <Search color="#04121F" size={rs(15)} />
+                  <Text style={styles.primaryText}>{S.secKisa}</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity testID="kapi-ekle" style={yalnizEkle ? styles.primaryBtn : styles.ghostBtn} onPress={hastalaraGit}
                 accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
-                <Plus color={colors.primary} size={rs(14)} />
-                <Text style={[styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
+                <Plus color={yalnizEkle ? "#04121F" : colors.primary} size={rs(14)} />
+                <Text style={yalnizEkle ? styles.primaryText : [styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
               </TouchableOpacity>
             </View>
           )}
         </Card>
     );
     // Y469: çocuklar HER durumda parçanın 2. konumunda; SHP-12 c (c): seans sürerken kart 3. konuma (içeriğin altına) iner.
+    const gosterilen = soft && secimIcerikte ? null : <View pointerEvents={cardTaps.held ? "none" : "auto"} testID="hasta-kapisi">{kart}</View>;
     return (
       <>
-        {seansSuruyor ? null : kart}
+        {seansSuruyor ? null : gosterilen}
         {soft ? children : null}
-        {seansSuruyor ? kart : null}
+        {seansSuruyor ? gosterilen : null}
       </>
     );
   }
 
+  const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
   // ── Seçili hasta var → üstte ince şerit + içerik ────────────────────────────
   return (
     <>
@@ -243,6 +341,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
           <PawPrint color={colors.primary} size={rs(15)} />
           <Text style={styles.barLabel}>{S.tekil}:</Text>
           <Text style={styles.barValue} numberOfLines={1}>{selectedPatient.name}</Text>
+          {sahip ? <Text style={[styles.barLabel, styles.barSahip]} numberOfLines={1} testID="hasta-seridi-sahip">{sahip}</Text> : null}
           <ChevronDown color={colors.textMuted} size={rs(15)} />
         </TouchableOpacity>
         {acik ? <Card style={styles.gate}>{secici}</Card> : null}
@@ -265,6 +364,7 @@ const styles = StyleSheet.create({
          paddingVertical: rs(8), paddingHorizontal: spacing.md, marginBottom: spacing.sm },
   barLabel: { color: colors.textMuted, fontSize: rf(12) },
   barValue: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "700" },
+  barSahip: { flexShrink: 1 },
   secHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   secTitle: { color: colors.text, fontSize: rf(14), fontWeight: "700" },
   input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
@@ -275,7 +375,9 @@ const styles = StyleSheet.create({
   satirOge: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
               paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
               borderBottomWidth: 1, borderBottomColor: colors.border },
-  ogeAd: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
+  benzer: { color: colors.textMuted, fontSize: rf(12), fontWeight: "600", paddingTop: spacing.sm, paddingHorizontal: spacing.md },
+  ogeMetin: { flex: 1 },
+  ogeAd: { color: colors.text, fontSize: rf(13), fontWeight: "600" },
   ogeTur: { color: colors.textSubtle, fontSize: rf(11) },
   satir: { flexDirection: "row", gap: spacing.sm, alignItems: "center", flexWrap: "wrap" },
   primaryBtn: { flexDirection: "row", alignItems: "center", gap: rs(6), backgroundColor: colors.cyan,
@@ -286,4 +388,5 @@ const styles = StyleSheet.create({
               paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min },
   ghostText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
   not: { color: colors.textSubtle, fontSize: rf(11) },
+  unread: { gap: spacing.xs, alignItems: "flex-start" },
 });

@@ -6,7 +6,7 @@
  */
 import { fireEvent, render } from "@testing-library/react-native";
 import React from "react";
-import { Text } from "react-native";
+import { Modal, StyleSheet, Text } from "react-native";
 
 import { ScrollableModalCard } from "../ScrollableModalCard";
 
@@ -49,3 +49,12 @@ it("KARŞIT L14: kart içinde başlayıp kart içinde biten tıklama işareti TE
   fireEvent.press(perde);
   expect(kapat).toHaveBeenCalledTimes(1);
 });
+
+it.each([[undefined, "center", "fade"], ["bottom", "flex-end", "slide"]] as const)(
+  "KRİTİK (DA-20): hizalama %s iken alttaki çubuğun yeri boş bırakılır, kart o kadar yukarıda durur", (align, dikey, gecis) => {
+    const u = render(
+      <ScrollableModalCard visible align={align} altBosluk={64} onRequestClose={() => {}} testID="kart"><Text>icerik</Text></ScrollableModalCard>,
+    );
+    expect(StyleSheet.flatten(u.getByTestId("kart-perde").props.style)).toMatchObject({ justifyContent: dikey, paddingBottom: 64 });
+    expect(u.UNSAFE_getByType(Modal).props.animationType).toBe(gecis);
+  });

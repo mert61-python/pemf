@@ -138,11 +138,10 @@ pub const ENV_STM_PORT: &str = "PEMF_STM_PORT";
 /// Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_ARASTIRMA_AIPRO: &str = "PEMF_ARASTIRMA_AIPRO";
 
-/// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · S-AIK.6 açık #1 · Y142) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend.
-/// Backend semantiği (`backend/server/src/pemf_backend/api/ai_router.py::_kedi_aipro_surus_acik`): yok / boş = KAPALI; yalnız `1|true|yes|on`
-/// açar. Varsayılanımız `"0"` — davranış DEĞİŞMEZ (Y142: tezgâhta F6 doğrulanıp sahip onaylayana dek KAPALI); taşıyıcı yokken
-/// operatör açsa bile launcher'ın başlattığı backend'e ULAŞMAZDI (ARAŞTIRMA bayrağının aynı kaçış sınıfı). Varsayılanı `"1"`
-/// YAPMAYIN. Ortamda tanımlıysa DOKUNULMAZ. Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
+/// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · Y764) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend.
+/// Backend semantiği (`backend/server/src/pemf_backend/api/ai_router.py::_kedi_aipro_surus_acik`): yok / boş = ürün varsayılanı (AÇIK);
+/// `1|true|yes|on` açar, başka her değer KAPATIR. Varsayılanımız `"1"` (Y764: 2.4.4'te açıldı; eskiden `"0"`). Kapatmak isteyen operatör
+/// ortamda `0` tanımlar: ortamda tanımlıysa DOKUNULMAZ. Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_KEDI_AIPRO_SURUS: &str = "PEMF_KEDI_AIPRO_SURUS";
 
 /// FANTOM AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (D3 T-f · Y195, GÜVENLİK) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend. Eskiden fantom
@@ -1184,12 +1183,12 @@ where
             .filter(|v| !v.trim().is_empty())
             .unwrap_or_else(|| "0".to_string()),
     );
-    // KEDİ AI PRO SÜRÜŞÜ (bkz. ENV_KEDI_AIPRO_SURUS · Y142): yalnız taşıyıcı; varsayılan "0" = KAPALI. Ortamda tanımlıysa DOKUNMA.
+    // KEDİ AI PRO SÜRÜŞÜ (bkz. ENV_KEDI_AIPRO_SURUS · Y764): yalnız taşıyıcı; varsayılan "1" = AÇIK. Ortamda tanımlıysa DOKUNMA.
     env.insert(
         ENV_KEDI_AIPRO_SURUS.to_string(),
         getenv(ENV_KEDI_AIPRO_SURUS)
             .filter(|v| !v.trim().is_empty())
-            .unwrap_or_else(|| "0".to_string()),
+            .unwrap_or_else(|| "1".to_string()),
     );
     // FANTOM AI PRO SÜRÜŞÜ (bkz. ENV_ARASTIRMA_AIPRO_FANTOM · D3 T-f): yalnız taşıyıcı; varsayılan "0" = KAPALI. Ortamda tanımlıysa DOKUNMA.
     env.insert(
@@ -3041,16 +3040,16 @@ mod tests {
         assert_eq!(paylasilan_grup_sid_karari(acik, || Some(gecerli.to_string()), |_| true), Some("S-1-5-21-1-2-3-1100".to_string()));
     }
 
-    /// LN L8 · S-AIK.6 (Y142 taşıyıcısı) + S-F2-3.2 (a): kedi sürüş bayrağı KOŞULSUZ geçer, varsayılan "0" (KAPALI), ortamdaki
+    /// LN L8 · Y764 (kedi taşıyıcısı) + S-F2-3.2 (a): kedi sürüş bayrağı KOŞULSUZ geçer, varsayılan "1" (AÇIK), ortamdaki
     /// değer korunur; saklama adları YALNIZ tanımlıysa ve değeri AYNEN (boş da — backend'in "adım kapalı" anlamı) geçer, tanımsızken
     /// launcher varsayılan YAZMAZ (backend varsayılanları tek kaynak).
     #[test]
     fn KRITIK_L8_kedi_bayragi_TASINIR_saklama_adlari_YALNIZ_tanimliysa_aynen_gecer() {
         let bos = backend_env_with(|_| None, Path::new("/opt/pemf"), 8123, "");
-        assert_eq!(bos[ENV_KEDI_AIPRO_SURUS], "0", "kedi sürüşü varsayılanı KAPALI değil (Y142)");
+        assert_eq!(bos[ENV_KEDI_AIPRO_SURUS], "1", "kedi sürüşü varsayılanı AÇIK değil (Y764)");
         assert!(ENV_SAKLAMA.iter().all(|a| !bos.contains_key(*a)), "tanımsız saklama adına launcher varsayılan yazdı");
         let ortam = [
-            ("PEMF_KEDI_AIPRO_SURUS", "1"),
+            ("PEMF_KEDI_AIPRO_SURUS", "0"),
             ("PEMF_RETAIN_SENSOR_DAYS", "30"),
             ("PEMF_RETAIN_EVENT_DAYS", ""),
             ("PEMF_RETAIN_PII_DAYS", "30"),
@@ -3062,7 +3061,7 @@ mod tests {
             8123,
             "",
         );
-        assert_eq!(dolu[ENV_KEDI_AIPRO_SURUS], "1", "operatörün açtığı bayrak backend'e ulaşmıyor");
+        assert_eq!(dolu[ENV_KEDI_AIPRO_SURUS], "0", "operatörün KAPATTIĞI bayrak backend'e ulaşmıyor");
         assert_eq!(dolu["PEMF_RETAIN_SENSOR_DAYS"], "30");
         assert_eq!(dolu["PEMF_RETAIN_EVENT_DAYS"], "", "boş değer (backend: adım kapalı) değiştirildi");
         assert_eq!(dolu["PEMF_SENSOR_RETAIN_DAYS"], "45", "eski ad geçmiyor");

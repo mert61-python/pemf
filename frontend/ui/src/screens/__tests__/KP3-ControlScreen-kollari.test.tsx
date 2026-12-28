@@ -180,8 +180,10 @@ describe("Parametreleri Uygula (seans dışında çalışan donanım)", () => {
 
 describe("başlatma kolları", () => {
   it("otomatik seans: hasta seçilmeden BAŞLAMAZ; seçiliyken hedef + parametrelerle başlar; başarısızsa seans hatası gösterilir", async () => {
+    mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
     let u = await ekran({ calisan: false });
     await bas(u, T("kontrol.sekme.hazirAyar"));
+    await bas(u, T("kontrol.hedef.dokuIyilesmesi"));
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(basliklar()).toEqual([T("kontrol.ekran.hastaSecilmedi")]);
     expect(mockStart).not.toHaveBeenCalled();
@@ -192,6 +194,7 @@ describe("başlatma kolları", () => {
     mockStart.mockImplementation(async () => false);
     u = await ekran({ calisan: false, espBagli: false }, { id: "p-1", name: "Boncuk" });
     await bas(u, T("kontrol.sekme.hazirAyar"));
+    await bas(u, T("kontrol.hedef.dokuIyilesmesi"));
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "2,5");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(mockStart).toHaveBeenCalledWith(expect.objectContaining({

@@ -199,7 +199,7 @@ describe("AiProPanel — kedi hattı", () => {
     );
     expect(
       u.getAllByText(
-        "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
+        "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
       ).length,
     ).toBeGreaterThan(0);
     expect(u.getAllByText("🔎 Analiz ve Öneri (sürüş kapalı)").length).toBeGreaterThan(0);
@@ -211,7 +211,7 @@ describe("AiProPanel — kedi hattı", () => {
     );
     expect(
       u.getAllByText(
-        "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Session screen.",
+        "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
       ).length,
     ).toBeGreaterThan(0);
     expect(u.getAllByText("🔎 Analysis and Recommendation (driving off)").length).toBeGreaterThan(0);
@@ -317,17 +317,23 @@ describe("AiProPanel — kedi hattı", () => {
         fireEvent.press(u.getByLabelText(baslatEtiketi));
       });
       await ilerlet(1);
+      const bekleme = metin(u); // BG73: ilk ölçüm gelmeden "aranıyor" denmez
+      mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
+      await ilerlet(1);
       const ilk = metin(u);
       mockDurum = { active: false, localized: false, catDetected: true };
       await ilerlet(2);
-      return { ilk, ikinci: metin(u), u };
+      mockKare = undefined;
+      return { bekleme, ilk, ikinci: metin(u), u };
     };
     let r = await kos("AI Pro otonom seansı başlat");
+    expect(r.bekleme).toContain("Hazırlık başladı, ilk ölçüm bekleniyor…");
     expect(r.ilk).toContain("🐾 Hayvan aranıyor… kamerayı hastaya doğrultun");
     expect(r.ikinci).toContain("🔎 Hayvan görünüyor, Tüm Vücut aranıyor… (kamerayı biraz çevirin)");
     r.u.unmount();
     await enYap();
     r = await kos("Start the AI Pro autonomous session");
+    expect(r.bekleme).toContain("Preparation started, waiting for the first measurement…");
     expect(r.ilk).toContain("🐾 Looking for the animal… point the camera at the patient");
     expect(r.ikinci).toContain("🔎 The animal is visible, looking for Whole Body… (turn the camera slightly)");
   });
@@ -434,6 +440,9 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     await act(async () => {});
     // UX-083: yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa — önce yalnız "aranıyor" + ilerleme satırı
     expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
+    expect(metin(u)).toContain("◌ kamera · ◌ kabin konumu · ◌ fantom"); // DA-20: hazırlıktan ÖNCEKİ kare kamerayı açık göstermez
+    mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
+    await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("✓ kamera · ◌ kabin konumu · ◌ fantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 fantom aranıyor… Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın.");
@@ -447,6 +456,8 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText("Start the AI Pro autonomous session"));
     });
     await act(async () => {});
+    mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
+    await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("✓ camera · ◌ cabin position · ◌ phantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 Looking for the phantom… Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too.");

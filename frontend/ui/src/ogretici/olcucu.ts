@@ -1,8 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
  * SHP-23 (1) — öğreticinin ÖLÇÜCÜSÜ: vurgulanan öğenin ve her ACİL DURDUR'un ekrandaki yeri, dokunuşu ve açık pencere (RN Modal).
- * Web'de DOM'dan (`data-testid` / ACİL DURDUR etiketleri). Native'de konum ve dokunuş ölçülemez (`olcer: false`) → karartma çizilmez
- * (ACİL DURDUR örtülmez), balon uygulamayı iterek AKIŞTA durur ve dokunuş adımında [İleri] görünür (INC-A-62 (5)).
+ * Web'de DOM'dan (`data-testid` / ACİL DURDUR etiketleri). Native'de bu ölçücü çalışmaz (`olcer: false`) → karartma çizilmez (ACİL DURDUR
+ * örtülmez), balon uygulamayı iterek AKIŞTA durur ve dokunuş adımında [İleri] görünür (INC-A-62 (5)); öğenin halkasını ayrı bir ölçüm çizer
+ * (DA-41: `nativeTarget`).
  */
 import type { Dikdortgen, Olcum } from "@/ogretici/karartma";
 import type { Hedef } from "@/ogretici/motor";
@@ -25,6 +26,8 @@ export interface HedefOlcucu {
   dokunusDinle(hedef: Hedef, f: () => void): () => void;
   /** Ekran sınırları içinde ama başka bir öğenin (telefon alt menüsü, AI Pro ana düğmesi, kayan çubuk) ARKASINDA mı (INC-A-67). */
   ortulu(hedef: Hedef): boolean;
+  /** Öğe soluk mu (basılamaz) — ör. model paketi kurulu değilken AI Pro kartı. Dokunma adımı onu bekleyemez (DA-43). */
+  kapali(hedef: Hedef): boolean;
   /** Öğeyi görünür alana kaydırır. */
   kaydir(hedef: Hedef): void;
   bas(hedef: Hedef): boolean;
@@ -104,6 +107,7 @@ export const webOlcucu: HedefOlcucu = {
     });
     return arkada.length >= 2; // tek nokta (yalnız kenarı değen çubuk) yetmez
   },
+  kapali: (id) => bul(id)?.getAttribute("aria-disabled") === "true",
   // Yalnız KENDİ kayan kapsayıcısı: `scrollIntoView` kesen (`overflow: hidden`) uygulama kabuğunu da iter → başlık şeridin altında kalır, altta
   // boş bant açılır ve tanıtım kapanınca da düzelmez.
   kaydir: (id) => {
@@ -127,7 +131,7 @@ export const webOlcucu: HedefOlcucu = {
   },
 };
 
-/** Native: konum ölçülemez → karartma YOK (fail-safe), dokunuş / bas yok. */
+/** Native: karartma YOK (fail-safe), dokunuş / bas yok. */
 export const olcucusuz: HedefOlcucu = {
   olcer: false,
   ekran: () => ({ x: 0, y: 0, w: 0, h: 0 }),
@@ -136,6 +140,7 @@ export const olcucusuz: HedefOlcucu = {
   pencere: () => null,
   dokunusDinle: () => () => undefined,
   ortulu: () => false,
+  kapali: () => false,
   kaydir: () => undefined,
   bas: () => false,
   yaz: () => undefined,

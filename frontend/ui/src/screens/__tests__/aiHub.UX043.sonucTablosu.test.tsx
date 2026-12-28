@@ -26,7 +26,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({
@@ -103,7 +103,7 @@ describe("UX-043 · fantom sonucu", () => {
   it("hepsinde konum yok + mm² yok → eksik BİR kez; satırlar tek satır, konum tekrarı YOK", async () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null, 1200), tumor("T2", null, null, 800.4), tumor("T3", null, null)]));
     expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe(
-      "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim) · Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor");
+      "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim) · Alan: konum olmadığı için mm² hesaplanmadı — piksel alanı gösteriliyor"); // K-b22 #2
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
     expect(say(u, /mm² hesaplanmadı\)/)).toBe(0);
     expect(u.queryByText("Tümör T1   ·   Alan: 1200 px²")).not.toBeNull();
@@ -158,6 +158,16 @@ describe("UX-043 · fantom sonucu", () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([]));
     expect(u.queryByText("CSV indir")).toBeNull();
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
+  });
+});
+
+describe("K-b22 #2 · mm² yokluğunun nedeni", () => {
+  it.each([
+    ["konum var, ArUco yöntemi", { method: "aruco_pnp" }, "Alan: bu ölçekleme yönteminde mm² hesaplanmaz — piksel alanı gösteriliyor"],
+    ["piksel kipi (ölçek yok)", { method: "pixel", mm_per_px: 1.0 }, "Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor"],
+  ])("KRİTİK: %s", async (_ad, ek, metin) => {
+    const u = await analiz("Fantom Tümör", "Değerlendir", { ...FANTOM([tumor("T1", [1, 2, 3], null, 900)]), ...ek });
+    expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe(metin);
   });
 });
 

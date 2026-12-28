@@ -14,7 +14,7 @@ let mockSnap: { coils: Bobin[] } = { coils: [] };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: mockSnap, sensorHistory: {}, connectionQuality: "live", telemetryStale: false }),
 }));
-const mockGrafik: { visibleCoils: Set<number>; showMagnetic?: boolean; showTemp?: boolean }[] = [];
+const mockGrafik: { visibleCoils: Set<number>; showMagnetic?: boolean; showTemp?: boolean; emptyHint?: string }[] = [];
 jest.mock("@/components/visual/RealtimeChart", () => ({
   RealtimeChart: (p: { visibleCoils: Set<number>; showMagnetic?: boolean; showTemp?: boolean }) => {
     mockGrafik.push(p);
@@ -114,4 +114,14 @@ it("KRITIK INC-D-15 (geç gelen veri): ekran veri gelmeden açılır, sonra sıc
   await veriDegisir(u, kurulum({}, ["magneticMt"]));
   expect(u.queryByText("-- Sıcaklık (°C)")).toBeNull();
   expect(son().showTemp).toBe(false);
+});
+
+it("BG23: boş grafikte 'bobinler çalışınca' ipucu yalnız hiçbir bobin çalışmıyorken; bobin sonradan çalışınca ipucu kalkar", async () => {
+  const dur = kurulum().map((c) => ({ ...c, running: false }));
+  const u = await ekran(dur);
+  expect(son().emptyHint).toBe("Bobinler çalışınca grafik dolar.");
+  await veriDegisir(u, kurulum());
+  expect(son().emptyHint).toBeUndefined();
+  await veriDegisir(u, dur);
+  expect(son().emptyHint).toBe("Bobinler çalışınca grafik dolar.");
 });

@@ -2,10 +2,9 @@
 /**
  * BLD-9 (Y567; INC-D-77 (2), D:G6b) — seans sürerken telefon cihazla bağlantısını kaybetti / geri kazandı.
  *
- * ⚠️ INC-D-81 (2) (Y731, D:G6c): özellik 2.4.3'te KAPALI (`BAGLANTI_HABERI_ACIK = false`) — dosyanın sonundaki testler kapalıyken HİÇBİR alarm
- * kurulmadığını ölçer. Ötekiler bayrak AÇIKKEN mekanizmayı ölçer (BLD-12 / 2.4.4 için kalır) ve sözün telefonda tutulduğunun KANITI DEĞİLDİR:
- * "bağlantı arkadayken döndü" geçişi burada elle verilir, oysa üründe yeniden bağlanmanın bütün yolları JavaScript zamanlayıcısıdır ve
- * uygulama arkadayken ilerlemez (`wsClient.scheduleReconnect` · `useNetworkReachability` · hafif yoklama); JavaScript donuksa kopma da görülmez.
+ * ⚠️ Haber YALNIZ seans izleme hizmeti çalışırken kurulur (DA-30 / BLD-12; INC-D-81 (2)): yeniden bağlanmanın bütün yolları JavaScript
+ * zamanlayıcısıdır ve hizmet yokken uygulama arkadayken ilerlemez → kopma da dönüş de görülmez. Dosyanın sonundaki testler hizmet YOKKEN
+ * hiçbir alarm kurulmadığını ölçer. Hizmetin zamanlayıcıları gerçekten sürdürdüğü TELEFONDA ölçülür (sahip listesi).
  *
  * Kanca + süzgeç + köprü BİRLİKTE koşar; sahte olan yalnız TELEFONDUR ve Android gibi davranır:
  *  · uygulama arkadayken JavaScript zamanlayıcıları İLERLEMEZ (RN `JavaTimerManager.onHostPause`), yalnız saat ve telefonun kendi alarmı ilerler;
@@ -20,11 +19,8 @@ jest.mock("@/services/apiClient", () => ({
   PROFIL_BASLIGI: "X-PEMF-Profil",
   authHeaders: () => (mockMod ? { "X-PEMF-Profil": mockMod } : {}),
 }));
-let mockHaberAcik: boolean | undefined;
-jest.mock("@/services/cihazBildirimi", () => {
-  const asil = jest.requireActual("@/services/cihazBildirimi");
-  return Object.defineProperty({ ...asil }, "BAGLANTI_HABERI_ACIK", { get: () => mockHaberAcik ?? asil.BAGLANTI_HABERI_ACIK });
-});
+let mockIzleniyor = true;
+jest.mock("@/hooks/useSessionWatch", () => ({ useSessionWatch: () => mockIzleniyor }));
 jest.mock("@/hooks/useYeniSurumBildirimi", () => ({ useYeniSurumBildirimi: () => undefined }));
 
 import { act, renderHook } from "@testing-library/react-native";
@@ -41,10 +37,10 @@ const ID = "pemf-yerel-baglanti";
 const KOPTU = trBildirim.baglanti.koptu;
 const DONDU = trBildirim.baglanti.dondu;
 
-interface Istek { identifier: string; content: { body: string; data: { kanal: string } }; trigger: { channelId: string; type?: string; seconds?: number } }
+interface Istek { identifier: string; content: { body: string; sound?: boolean; data: { kanal: string } }; trigger: { channelId: string; type?: string; seconds?: number } }
 /** Telefon: ekranda duran bildirimler + bekleyen alarmlar + kullanıcının gördüğü bütün haberler. */
 let telefon: {
-  izin: boolean; duran: Map<string, string>; alarmlar: Map<string, { an: number; istek: Istek }>; gorulen: string[];
+  izin: boolean; duran: Map<string, string>; alarmlar: Map<string, { an: number; istek: Istek }>; gorulen: string[]; sessiz: string[];
   isleyici: (n: unknown) => Promise<{ shouldShowBanner: boolean; shouldShowList: boolean; shouldPlaySound: boolean }>;
   iptalBekle: Promise<void> | null;
 };
@@ -52,6 +48,7 @@ const goster = (i: Istek) => {
   if (!telefon.izin) return;
   telefon.duran.set(i.identifier, i.content.body);
   telefon.gorulen.push(i.content.body);
+  if (i.content.sound === false) telefon.sessiz.push(i.content.body);
 };
 const MOD = {
   AndroidImportance: { HIGH: 6, DEFAULT: 5, LOW: 4 },
@@ -102,15 +99,15 @@ const gecsin = async (sn: number) => {
 beforeEach(async () => {
   await AsyncStorage.clear();
   jest.useFakeTimers();
-  telefon = { izin: true, duran: new Map(), alarmlar: new Map(), gorulen: [], isleyici: async () => { throw new Error("işleyici kurulmadı"); }, iptalBekle: null };
+  telefon = { izin: true, duran: new Map(), alarmlar: new Map(), gorulen: [], sessiz: [], isleyici: async () => { throw new Error("işleyici kurulmadı"); }, iptalBekle: null };
   mockOnPlanda = true;
-  mockHaberAcik = true;
+  mockIzleniyor = true;
   mockMod = "veterinarian";
   bagli = true;
   seans = { isActive: true, durationSec: 1800, elapsedSec: 60 };
 });
 afterEach(() => {
-  h.unmount();
+  h?.unmount(); // kancayı kurmayan test tek başına (`-t`) koşunca da iddiasıyla geçer / kalır
   jest.useRealTimers();
 });
 
@@ -136,7 +133,19 @@ it("KRİTİK (DG-2, sıra): önce ÖNDEYKEN kopup sonra ekran kilitlenirse haber
   expect(telefon.gorulen).toEqual([KOPTU]);
 });
 
-it("mekanizma (telefonda BLD-12 olmadan OLUŞMAZ): bağlantının arkadayken 30 sn dolmadan döndüğü kancaya ULAŞIRSA alarm iptal; sonraki kopma baştan sayılır", async () => {
+it("KRİTİK (geç gelen veri): hizmetin çalıştığı bilgisi kopmadan SONRA gelirse haber yine kurulur", async () => {
+  mockIzleniyor = false; // Android hizmeti başlattı ama olayı henüz ulaşmadı (seans başlar başlamaz ekran kilitlendi)
+  await kur();
+  await ciz({ onPlanda: false });
+  await ciz({ bagli: false });
+  expect(telefon.alarmlar.size).toBe(0);
+  mockIzleniyor = true;
+  await ciz();
+  await gecsin(31);
+  expect(telefon.gorulen).toEqual([KOPTU]);
+});
+
+it("bağlantının arkadayken 30 sn dolmadan döndüğü görülürse alarm iptal; sonraki kopma baştan sayılır", async () => {
   await kur();
   await ciz({ onPlanda: false });
   for (let i = 0; i < 2; i++) {
@@ -174,7 +183,7 @@ it("KRİTİK (sıra): alarm uygulama öne gelirken çalarsa önde GÖSTERİLMEZ 
   expect((await telefon.isleyici(undefined)).shouldShowBanner).toBe(true);
 });
 
-it("mekanizma (telefonda BLD-12 olmadan OLUŞMAZ): haber gösterildikten sonra bağlantının arkadayken döndüğü kancaya ULAŞIRSA AYNI bildirim 'yeniden bağlandı'ya döner; sonra yeniden kopabilir", async () => {
+it("haber gösterildikten sonra bağlantının arkadayken döndüğü görülürse AYNI bildirim 'yeniden bağlandı'ya döner; sonra yeniden kopabilir", async () => {
   await kur();
   await ciz({ onPlanda: false });
   await ciz({ bagli: false });
@@ -184,6 +193,7 @@ it("mekanizma (telefonda BLD-12 olmadan OLUŞMAZ): haber gösterildikten sonra b
   await ciz({ bagli: false });
   await gecsin(31);
   expect(telefon.gorulen).toEqual([KOPTU, DONDU, KOPTU]);
+  expect(telefon.sessiz).toEqual([]); // KRİTİK (H4-2.1): "yeniden bağlandı"dan sonraki 75 sn içindeki ikinci kopma da çalar
 });
 
 it("KRİTİK (DG-3): seans yokken, planlanan bitişi 30 sn içindeyken ya da geçmişken kopma bildirilmez", async () => {
@@ -293,7 +303,7 @@ it("KRİTİK (hata yolu): açılıştaki kaldırma ve ilk planlama hata FIRLATIR
   const uyari = jest.spyOn(console, "warn").mockImplementation(() => undefined);
   const kaldir = jest.fn<Promise<unknown>, [string]>(async () => undefined).mockRejectedValueOnce(new Error("kaldırma düştü"));
   const gonder = jest.fn<Promise<boolean>, [CihazBildirimi, number?]>(async () => true).mockRejectedValueOnce(new Error("alarm kurulamadı"));
-  const g = { bagli: true, seansSuruyor: true, kalanSn: 1740, onPlanda: false, t: (a: string) => a, gonder, kaldir };
+  const g = { acik: true, bagli: true, seansSuruyor: true, kalanSn: 1740, onPlanda: false, t: (a: string) => a, gonder, kaldir };
   h = renderHook((p: object) => useBaglantiBildirimi({ ...g, ...p }), { initialProps: {} });
   await bosalt();
   for (const bagliMi of [false, true, false]) {
@@ -315,11 +325,10 @@ it("metin telefonun BİLEMEYECEĞİNİ söylemez ('sürüyor' değil 'son bilgiy
   expect(enBildirim.baglanti.koptu).toContain("press EMERGENCY STOP at the device");
 });
 
-describe("INC-D-81 (2) (Y731): bağlantı haberi KAPALI", () => {
-  beforeEach(() => { mockHaberAcik = undefined; }); // üründeki değer
+describe("DA-30 / INC-D-81 (2): seans izleme hizmeti ÇALIŞMIYORSA bağlantı haberi yok", () => {
+  beforeEach(() => { mockIzleniyor = false; });
 
-  it("KRİTİK: ürün ayarı KAPALI — arkada, önden arkaya geçerken ve uzun kopmada hiçbir alarm kurulmaz, haber çıkmaz", async () => {
-    expect(jest.requireActual("@/services/cihazBildirimi").BAGLANTI_HABERI_ACIK).toBe(false);
+  it("KRİTİK: arkada, önden arkaya geçerken ve uzun kopmada hiçbir alarm kurulmaz, haber çıkmaz", async () => {
     await kur();
     await ciz({ onPlanda: false });
     await ciz({ bagli: false });
@@ -333,17 +342,27 @@ describe("INC-D-81 (2) (Y731): bağlantı haberi KAPALI", () => {
     expect(telefon.gorulen).toEqual([]);
   });
 
-  it("kapalıyken de önceki sürümden / çalışmadan kalan alarm ve haber açılışta kalkar", async () => {
+  it("önceki sürümden / çalışmadan kalan alarm ve haber açılışta kalkar", async () => {
     telefon.alarmlar.set(ID, { an: Date.now() + 5000, istek: { identifier: ID, content: { body: "eski", data: { kanal: "seans" } }, trigger: { channelId: "pemf-seans" } } });
     telefon.duran.set(ID, "eski");
     await kur();
     expect([telefon.alarmlar.size, telefon.duran.size]).toEqual([0, 0]);
   });
 
-  it("KRİTİK: Ayarlar satırı yalnız AÇIK özelliği vaat eder — bayrak ile 'telefon bağlantısı' birlikte açılır / kapanır (TR + EN)", () => {
-    const acik = jest.requireActual("@/services/cihazBildirimi").BAGLANTI_HABERI_ACIK as boolean;
-    expect(trBildirim.ayar.seans.includes("telefon bağlantısı")).toBe(acik);
-    expect(enBildirim.ayar.seans.includes("phone connection")).toBe(acik);
-    expect([trBildirim.ayar.seans, enBildirim.ayar.seans]).toEqual(["Seans (bitti, 2 dk kaldı, kabin sensörü)", "Session (finished, 2 min left, cabin sensor)"]);
+  it("KRİTİK (sıra): hizmet alarm KURULDUKTAN sonra biterse alarm yine iptal edilir (bağlantı dönünce yanlış haber çıkmaz)", async () => {
+    mockIzleniyor = true;
+    await kur();
+    await ciz({ onPlanda: false });
+    await ciz({ bagli: false });
+    expect(telefon.alarmlar.size).toBe(1);
+    mockIzleniyor = false;
+    await ciz({ bagli: true });
+    expect(telefon.alarmlar.size).toBe(0);
+  });
+
+  it("KRİTİK: Ayarlar satırı bağlantı haberini yalnız ayar açıkken vaat eder (TR + EN)", () => {
+    expect([trBildirim.ayar.seans, enBildirim.ayar.seans]).toEqual(["Seans (bitti, 2 dk kaldı, AI Pro kendiliğinden durdu, kabin sensörü)", "Session (finished, 2 min left, AI Pro stopped on its own, cabin sensor)"]);
+    expect(trBildirim.ayar.seansBaglantili).toContain("telefon bağlantısı");
+    expect(enBildirim.ayar.seansBaglantili).toContain("phone connection");
   });
 });

@@ -64,6 +64,7 @@ jest.mock("@/screens/AuthScreen", () => {
 });
 
 import { AuthGate } from "@/PemfApp";
+import { ToastProvider } from "@/components/ui/ToastProvider"; // üründe app/_layout.tsx en dışta sarar
 
 void React; void useEffect; void Pressable; void Text;
 
@@ -73,7 +74,7 @@ function oturum(email: string | null, ek: Record<string, unknown> = {}) {
 
 async function profilSecilmisAgac() {
   oturum("a@klinik.com");
-  const u = render(<AuthGate />);
+  const u = render(<AuthGate />, { wrapper: ToastProvider });
   fireEvent.press(u.getByLabelText("Veteriner seç"));
   await act(async () => {});
   expect(u.queryByText("pano")).not.toBeNull();

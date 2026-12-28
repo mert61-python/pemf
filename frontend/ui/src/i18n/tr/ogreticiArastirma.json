@@ -27,8 +27,8 @@
     "a2": "Fantomun fotoğrafını buradan seçer, sonra Değerlendir'e basarsınız. Şimdi seçmeniz gerekmiyor.",
     "a3": "Fotoğrafta halka ya da işaret yoksa ölçek için fantomun boyunu buraya yazın.",
     "a4": "Sonuçta tümör sayısı, ölçek ve konumlar yazar. Tümör çoksa konumların listesi \"Tümörleri göster\" ile açılır.",
-    "a5": "\"CSV indir\" sonucu dosyaya kaydeder; \"Panoya kopyala\" ile makalenize yapıştırırsınız.",
-    "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını fantom için açar. Deney bilgisayarda, yalnız siz onaylayınca başlar.",
+    "a5": "\"{{csv}}\" sonucu dosya olarak verir; \"{{kopyala}}\" ile makalenize yapıştırırsınız.",
+    "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını açar. AI Pro deneyi cihazın bağlı olduğu bilgisayarda, yalnız siz onaylayınca başlar.",
     "a7": "Biten deneyleri buradan topluca PDF ya da Excel olarak indirirsiniz. Bölüm bitti!",
     "baslik": "Analiz ve dışa aktarma"
   },
@@ -45,8 +45,8 @@
   "at1": {
     "a1": "Deney sürerken kart hep en üstte: örnek, kalan süre, durdurma.",
     "a2": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmayın.",
-    "a3": "Deneyi telefondan da durdurabilirsiniz. Şimdi deneyin.",
-    "a4": "AI Pro deneyi bilgisayarda başlatılır; sonucunu telefonda Geçmiş'te görürsünüz. Bölüm bitti!",
-    "baslik": "Deneyi telefondan izleme"
+    "a3": "Deneyi buradan da durdurabilirsiniz. Şimdi deneyin.",
+    "a4": "AI Pro deneyi bilgisayarda başlatılır; sonucunu burada Geçmiş'te görürsünüz. Bölüm bitti!",
+    "baslik": "Deneyi uzaktan izleme"
   }
 }

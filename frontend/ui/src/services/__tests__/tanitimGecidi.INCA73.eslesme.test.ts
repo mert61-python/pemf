@@ -117,17 +117,6 @@ describe("eşleştirilmemiş telefon", () => {
       expect([yazilan, cihaz.seansSuruyor]).toEqual([[], true]);
     });
 
-  it("SIRA: kodla eşleşince (canlı veri okunur) örnek Durdur yeniden gerçeğe de gider", async () => {
-    cihaz.eslesmis = false;
-    await canliVeri();
-    tanitimDeposu.ac(null, DIL);
-    await ornekSeans();
-    cihaz.eslesmis = true;
-    eslesmeTamam(); // `pairing.cihazaBaglan`
-    await canliVeri();
-    await durdur();
-    expect(yazilan).toEqual(["/session/stop"]);
-  });
 });
 
 describe("eşleşmiş telefon — INC-A-69 (2) korunur", () => {
@@ -177,6 +166,7 @@ describe("eşleşmiş telefon — INC-A-69 (2) korunur", () => {
     });
 
   it("KARŞIT: başka uçların 401'i (yanlış operatör PIN'i) eşleşmeyi düşürmez", async () => {
+    await ornekSeans(); // tanıtım kapalı: GERÇEK başlatma
     await apiPost("/operators/verify", { pin: "0000" }, null, { silent: true });
     tanitimDeposu.ac(null, DIL);
     await ornekSeans();
@@ -197,7 +187,8 @@ describe("INC-A-74 (1) — gerçeğe giden durdurma isteği", () => {
   afterEach(() => jest.useRealTimers());
   const sonIstek = () => fetchMock.mock.calls.at(-1)![1] as RequestInit;
 
-  it("KRİTİK: cihaz yanıt vermezse 8 sn'de iptal edilir, kimlik başlığını taşır; ekranda hata çıkmaz", async () => {
+  it("KRİTİK: cihaz yanıt vermezse 8 sn'de iptal edilir, kimlik başlığını taşır", async () => {
+    await ornekSeans(); // GERÇEK başlatma
     tanitimDeposu.ac(null, DIL);
     await ornekSeans();
     jest.useFakeTimers();
@@ -212,6 +203,7 @@ describe("INC-A-74 (1) — gerçeğe giden durdurma isteği", () => {
 
   it.each([["yanıt geldi", async () => yanit(200, {})], ["bağlantı koptu", async () => { throw new TypeError("Failed to fetch"); }]])(
     "%s → sayaç durur, istek sonradan iptal edilmez", async (_ad, cevap) => {
+      await ornekSeans(); // GERÇEK başlatma
       tanitimDeposu.ac(null, DIL);
       await ornekSeans();
       jest.useFakeTimers();

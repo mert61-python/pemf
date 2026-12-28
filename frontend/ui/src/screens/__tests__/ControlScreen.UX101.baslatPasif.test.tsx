@@ -41,7 +41,7 @@ let mockHasta: { id: string; name: string } | null = null;
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-const mockPanel: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean }[] = [];
+const mockPanel: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean; eslesmemis?: boolean }[] = [];
 jest.mock("@/components/domain/CoilParameterPanel", () => ({
   CoilParameterPanel: (p: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean }) => {
     mockPanel.push(p);
@@ -53,6 +53,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { eslesmeGerekli, eslesmeRehberiDinle, eslesmeTamam } from "@/services/eslesmeDurumu";
 
 const cagrilar: string[] = [];
 let seansAktif = false;
@@ -82,6 +83,7 @@ beforeEach(() => {
       return yanit(seansAktif ? { is_active: true, mode: "Manuel", frequency: 50, intensity: 1, duration_minutes: 30, elapsed_sec: 10 } : { is_active: false });
     if (yol === "/session/stop" && stopAsili) return new Promise(() => {});
     if (yol === "/hardware/emergency_stop") return yanit({ confirmed: true, status: "success" });
+    if (yol === "/hardware/auto_preset") return yanit({ status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } });
     return yanit({ status: "success" });
   });
   mockSnap = {
@@ -121,8 +123,42 @@ describe("UX-101 — bağlantı yokken Başlat pasif", () => {
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = await ekran();
     await act(async () => { fireEvent.press(u.getByText("Hazır ayar (literatür)")); });
+    expect(u.queryByTestId("kontrol-once-hedef")).toBeNull(); // DA-07: tek neden yazılır — önce bağlantı
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
+    expect(u.queryByDisplayValue("25")).not.toBeNull(); // hedef ve doz hazır: kilit yalnız bağlantıdan
     expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(true);
+    mockBagli = true;
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(false);
     u.unmount();
+  });
+
+  it("KRİTİK SIRA (DA-13): ret SONRADAN gelir → 'önce bağlanın' yerine eşleştirme düğmesi (rehberi açar) ve kartlara neden; eşleşince eski satır", async () => {
+    mockBagli = false;
+    mockHasta = { id: "h1", name: "Boncuk" };
+    const ac = jest.fn();
+    const birak = eslesmeRehberiDinle(ac);
+    const u = await ekran();
+    expect(u.queryByTestId("kontrol-eslesme")).toBeNull();
+    mockPanel.length = 0;
+    act(() => eslesmeGerekli());
+    expect(u.queryAllByTestId("kontrol-once-baglanin")).toHaveLength(0);
+    expect(mockPanel.every((p) => p.eslesmemis === true && p.cihazBaglantisiYok === true)).toBe(true);
+    fireEvent.press(u.getByTestId("kontrol-eslesme"));
+    expect(ac).toHaveBeenCalledTimes(1);
+    act(() => eslesmeTamam());
+    expect(u.queryByTestId("kontrol-eslesme")).toBeNull();
+    expect(u.queryAllByTestId("kontrol-once-baglanin").length).toBeGreaterThan(0);
+    birak();
+    u.unmount();
+  });
+
+  it("KARŞIT (DA-13): bağlantı varken eşleştirme satırı çıkmaz", async () => {
+    act(() => eslesmeGerekli());
+    const u = await ekran();
+    expect(u.queryByTestId("kontrol-eslesme")).toBeNull();
+    u.unmount();
+    act(() => eslesmeTamam());
   });
 
   it("KRİTİK SIRA (veri geç gelir): önce bağlantısız çiz, bağlantı gelince düğmeler ETKİN, uyarı kalkar", async () => {

@@ -12,18 +12,18 @@
  * ═══════════════════════════════════════════════════════════════════════════════
  * · Kapalıyken `satir` satırda kırpılır (eski görünüm BİREBİR korunur).
  * · DOKUNUŞ HER ZAMAN AÇAR/KAPATIR — yetenek hiçbir sezgiye bağlı değildir.
- * · "… Tümünü gör" ipucu YALNIZ kırpılmış olabilecek metinlerde çıkar (bkz. `kirpikOlabilir`);
- *   sezgi yanılsa bile kullanıcı metne dokunarak yine ulaşır.
+ * · "… Tümünü gör" ipucu YALNIZ kırpılmış metinde çıkar: web'de kutu ölçülür (`kirpildiMi`, BG95), ölçülemiyorsa sezgi
+ *   (`kirpikOlabilir`); ikisi yanılsa bile kullanıcı metne dokunarak yine ulaşır.
  * · Açıkken `numberOfLines` KALDIRILIR → metnin tamamı görünür ve seçilebilir kalır.
  *
  * ⚠️ NEDEN AYRI BİR BİLEŞEN: aynı arıza İKİ ayrı yerde bildirildi (bildirim paneli + AI
  * analiz detayları) ve depoda daha çok kırpılan cümle var. Her birine ayrı çözüm yazmak,
  * bir sonrakinde arızayı yeniden doğururdu — bu deponun tekrar eden sınıfı.
  */
-import { useState } from "react";
-import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Platform, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from "react-native";
 import { colors, touch, typography } from "@/theme/tokens";
-import { kirpikOlabilir } from "@/utils/metinKirpma";
+import { kirpikOlabilir, kirpildiMi } from "@/utils/metinKirpma";
 import { useTranslation } from "react-i18next";
 
 export function GenisletilebilirMetin({
@@ -48,7 +48,14 @@ export function GenisletilebilirMetin({
 }) {
   const { t } = useTranslation();
   const [acik, setAcik] = useState(false);
-  const ipucuGoster = acik || kirpikOlabilir(children, satir);
+  const metinRef = useRef<Text>(null);
+  const [olculen, setOlculen] = useState<boolean | null>(null);
+  // Metin ya da satır sayısı değişince ve kutunun boyu değişince (`onLayout`: dönen ekran, sonradan açılan panel) yeniden ölçülür.
+  const olc = useCallback(() => {
+    if (!acik && Platform.OS === "web") setOlculen(kirpildiMi(metinRef.current)); // native düğüm satır kırpmasını bildirmez → sezgi
+  }, [acik]);
+  useEffect(olc, [olc, children, satir]);
+  const ipucuGoster = acik || (olculen ?? kirpikOlabilir(children, satir));
 
   return (
     <TouchableOpacity
@@ -63,7 +70,8 @@ export function GenisletilebilirMetin({
       {/* ⚠️ `numberOfLines` AÇIKKEN `undefined` OLMALI, 0 DEĞİL: React Native'de 0 da
           "sınırsız" sayılır ama bazı sürümlerde `0` düşerek stilde kalıntı bırakıyor.
           `undefined` tek anlamlı "sınır yok" değeridir. */}
-      <Text style={style} numberOfLines={acik ? undefined : satir} selectable testID={testID ? `${testID}-metin` : undefined}>
+      <Text ref={metinRef} onLayout={olc} style={style} numberOfLines={acik ? undefined : satir} selectable
+        testID={testID ? `${testID}-metin` : undefined}>
         {children}
       </Text>
       {ipucuGoster ? (

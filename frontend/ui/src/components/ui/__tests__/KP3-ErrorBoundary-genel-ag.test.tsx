@@ -80,6 +80,7 @@ it("rapor isteği reddedilse de genel işleyici ve hata kartı etkilenmez (ret y
       throw new Error("ekran çöktü");
     }
     const u = render(<ErrorBoundary><Patla /></ErrorBoundary>);
+    fireEvent.press(u.getByTestId("hata-ayrinti"));
     expect(u.getByText("ekran çöktü")).toBeTruthy();
     await new Promise((r) => setTimeout(r, 0));
     expect(mockPost).toHaveBeenCalledTimes(2);
@@ -101,9 +102,10 @@ it("'Tekrar dene' sınırı sıfırlar ve çocuk yeniden çizilir", async () => 
     return <Text>içerik {n}</Text>;
   }
   const u = render(<ErrorBoundary><Cocuk /></ErrorBoundary>);
+  fireEvent.press(u.getByTestId("hata-ayrinti"));
   expect(u.getByText("ekran çöktü [num]")).toBeTruthy(); // görünen metin de maskeli
   at = false;
-  await act(async () => { fireEvent.press(u.getByText(T("ortak.tekrarDene"))); });
+  await act(async () => { fireEvent.press(u.getByText(T("ortak.hata.yenidenDene"))); });
   expect(u.getByText("içerik 0")).toBeTruthy();
   (console.error as jest.Mock).mockRestore?.();
 });

@@ -14,7 +14,18 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 
-import { OdakOzeti, type OdakOzet } from "../aipro/OdakOzeti";
+import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
+import type { OdakOzet } from "../aipro/OdakOzeti";
+
+/** Ürünün tek çağıranı: onay penceresi ("Yeniden hesapla" ve kirli iletisi altlığında — UX-085). Kedi önerisi: bütün satırlar açık. */
+type PencereOzellikleri = Partial<React.ComponentProps<typeof AiSpecApprovalModal>> & { odak: OdakOzet };
+const Pencere = ({ odak: o, ...p }: PencereOzellikleri) => (
+  <AiSpecApprovalModal
+    visible
+    specs={{ organ_id: 0, duration_minutes: 10, coil_ids: [1], D: [0.3], P: [0], e_field: 0.1, odak: o }}
+    onApprove={jest.fn()} onReject={jest.fn()} onDismiss={jest.fn()} {...p}
+  />
+);
 
 const KUYULAR = Array.from({ length: 24 }, (_, i) => {
   const etiket = `${"ABCD"[Math.floor(i / 6)]}${(i % 6) + 1}`;
@@ -38,7 +49,7 @@ afterEach(async () => {
 });
 
 it("KRİTİK IK1: odaklı plan — amaç satırı, iki amaç YAN YANA (plan kalın), seçici odaklıda, uyarı YOK", () => {
-  const u = render(<OdakOzeti odak={odak()} onYenidenHesapla={jest.fn()} />);
+  const u = render(<Pencere odak={odak()} onYenidenHesapla={jest.fn()} />);
   expect(yazi(u, "odak-amac")).toBe("Sürüş: Odaklı");
   expect(yazi(u, "odak-kipler-odakli")).toBe("Odaklı: hedefte 0,99 mT · çevre 1,03 mT · oran 1,0×");
   expect(yazi(u, "odak-kipler-en_yuksek")).toBe("Hedefte en yüksek alan: hedefte 1,46 mT · çevre 1,64 mT · oran 0,9×");
@@ -47,14 +58,13 @@ it("KRİTİK IK1: odaklı plan — amaç satırı, iki amaç YAN YANA (plan kal�
   expect(u.getByTestId("odak-amac-odakli").props.accessibilityState).toEqual({ checked: true });
   expect(u.getByTestId("odak-amac-en_yuksek").props.accessibilityState).toEqual({ checked: false });
   expect(u.queryByTestId("odak-en-yuksek-uyari")).toBeNull();
-  expect(u.queryByTestId("odak-kirli")).toBeNull();
+  expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
   expect(JSON.stringify(u.toJSON())).toContain("ODAK modeli (en yakın komşu + yerel alan)");
 });
 
 it("KRİTİK IK1: 'Hedefte en yüksek alan' seçilince doz o amacın dozu, 'en çok' onun tavanı, UYARI, kirli; yeniden hesap AMACI gönderir", () => {
   const hesapla = jest.fn();
-  const kirli = jest.fn();
-  const u = render(<OdakOzeti odak={odak()} onYenidenHesapla={hesapla} onKirli={kirli} />);
+  const u = render(<Pencere odak={odak()} onYenidenHesapla={hesapla} />);
   fireEvent.press(u.getByTestId("odak-amac-en_yuksek"));
   expect(u.getByTestId("odak-amac-en_yuksek").props.accessibilityState).toEqual({ checked: true });
   expect(u.getByTestId("odak-doz-girdi").props.value).toBe("1,46");
@@ -63,8 +73,8 @@ it("KRİTİK IK1: 'Hedefte en yüksek alan' seçilince doz o amacın dozu, 'en �
     "Hedefte en yüksek alan: yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır" +
       " ve bobinler daha çok ısınır (tam güçte bütün bobinler %50).",
   );
-  expect(u.getByTestId("odak-kirli")).toBeTruthy();
-  expect(kirli).toHaveBeenLastCalledWith(true);
+  expect(u.getByTestId("ai-onay-kirli")).toBeTruthy();
+  expect(u.getByTestId("ai-onay-onayla").props.accessibilityState.disabled).toBe(true);
   // 2 basamaklı gösterim tavanı (1,458) yuvarlamayla aşar → yine geçerli (sunucu tavan yakınını tam güç sayar)
   fireEvent.press(u.getByTestId("odak-yeniden-hesapla"));
   expect(hesapla).toHaveBeenCalledWith(1.46, "KUYUCUK", undefined, "en_yuksek");
@@ -74,15 +84,15 @@ it("KRİTİK IK1: 'Hedefte en yüksek alan' seçilince doz o amacın dozu, 'en �
   // geri odaklı → planın dozu, kirli değil
   fireEvent.press(u.getByTestId("odak-amac-odakli"));
   expect(u.getByTestId("odak-doz-girdi").props.value).toBe("0,99");
-  expect(u.queryByTestId("odak-kirli")).toBeNull();
+  expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
   expect(u.queryByTestId("odak-en-yuksek-uyari")).toBeNull();
-  expect(kirli).toHaveBeenLastCalledWith(false);
+  expect(u.getByTestId("ai-onay-onayla").props.accessibilityState.disabled).toBe(false);
 });
 
 it("KRİTİK IK1: en yüksek PLAN — amaç satırı, kaynak 'model kullanılmadı', uyarı; odaklıya dönünce odaklının dozu ve tavanı", () => {
   const hesapla = jest.fn();
   const u = render(
-    <OdakOzeti odak={odak({ amac: "en_yuksek", doz_mT: 1.458, beklenen_mT: 1.458, tavan_mT: 1.458 })} onYenidenHesapla={hesapla} />,
+    <Pencere odak={odak({ amac: "en_yuksek", doz_mT: 1.458, beklenen_mT: 1.458, tavan_mT: 1.458 })} onYenidenHesapla={hesapla} />,
   );
   expect(yazi(u, "odak-amac")).toBe("Sürüş: Hedefte en yüksek alan");
   const metin = JSON.stringify(u.toJSON());
@@ -90,7 +100,7 @@ it("KRİTİK IK1: en yüksek PLAN — amaç satırı, kaynak 'model kullanılmad
   expect(metin).not.toContain("ODAK modeli (en yakın komşu");
   expect(u.getByTestId("odak-en-yuksek-uyari")).toBeTruthy();
   expect(u.getByTestId("odak-kipler-en_yuksek").props.style.fontWeight).toBe("800");
-  expect(u.queryByTestId("odak-kirli")).toBeNull();
+  expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
   fireEvent.press(u.getByTestId("odak-amac-odakli"));
   expect(u.getByTestId("odak-doz-girdi").props.value).toBe("0,99");
   expect(dozEtiketi(u)).toBe("Doz (mT, en çok 1,23)");
@@ -99,7 +109,7 @@ it("KRİTİK IK1: en yüksek PLAN — amaç satırı, kaynak 'model kullanılmad
 });
 
 it("IK1: kip / kuyu değişince karşılaştırma GİZLİ; en yüksek kipte `tavanlar` (odaklı tavanı) başka hedefe UYGULANMAZ", () => {
-  const u = render(<OdakOzeti odak={odak()} onYenidenHesapla={jest.fn()} />);
+  const u = render(<Pencere odak={odak()} onYenidenHesapla={jest.fn()} />);
   fireEvent.press(u.getByTestId("odak-kuyu-C6"));
   expect(u.queryByTestId("odak-kipler")).toBeNull();
   expect(dozEtiketi(u)).toBe("Doz (mT, en çok 1,10)"); // odaklı: önerinin kuyu tavanı (OTB T-1 aynen)
@@ -113,35 +123,35 @@ it("IK1: kip / kuyu değişince karşılaştırma GİZLİ; en yüksek kipte `tav
 
 it("IK1: öbür amaç hesaplanamadıysa söylenir; düzgünlük kipinde (TÜM PETRİ) satır en zayıf nokta + düzgünlük", () => {
   const engelli = { ...KIPLER, en_yuksek: { ...KIPLER.en_yuksek, engel: "modelEski" } };
-  let u = render(<OdakOzeti odak={odak({ kipler: engelli })} onYenidenHesapla={jest.fn()} />);
+  let u = render(<Pencere odak={odak({ kipler: engelli })} onYenidenHesapla={jest.fn()} />);
   expect(yazi(u, "odak-kipler-en_yuksek")).toBe("Hedefte en yüksek alan: bu konumda hesaplanamadı.");
   const tum = {
     odakli: { doz_mT: 0.64, beklenen_mT: 0.64, tavan_mT: 0.8, cevre_mT: null, oran: 0.62, engel: null },
     en_yuksek: { doz_mT: 0.95, beklenen_mT: 0.95, tavan_mT: 0.95, cevre_mT: null, oran: 0.55, engel: null },
   };
-  u = render(<OdakOzeti odak={odak({ kip: "TUM_PETRI", kipler: tum, cevre_mT: null })} onYenidenHesapla={jest.fn()} />);
+  u = render(<Pencere odak={odak({ kip: "TUM_PETRI", kipler: tum, cevre_mT: null })} onYenidenHesapla={jest.fn()} />);
   expect(yazi(u, "odak-kipler-odakli")).toBe("Odaklı: en zayıf noktada 0,64 mT · düzgünlük 0,62");
   expect(yazi(u, "odak-kipler-en_yuksek")).toBe("Hedefte en yüksek alan: en zayıf noktada 0,95 mT · düzgünlük 0,55");
 });
 
 it("IK1: dozu bilinmeyen amaç seçilince doz DEĞİŞMEZ; yalnız bir amacın özeti geldiyse yalnız o satır", () => {
   const dozsuz = { ...KIPLER, en_yuksek: { ...KIPLER.en_yuksek, doz_mT: null, engel: "modelYok" } };
-  let u = render(<OdakOzeti odak={odak({ kipler: dozsuz })} onYenidenHesapla={jest.fn()} />);
+  let u = render(<Pencere odak={odak({ kipler: dozsuz })} onYenidenHesapla={jest.fn()} />);
   fireEvent.press(u.getByTestId("odak-amac-en_yuksek"));
   expect(u.getByTestId("odak-doz-girdi").props.value).toBe("0,99");
-  expect(u.getByTestId("odak-kirli")).toBeTruthy(); // doz aynı, YALNIZ amaç değişti → yine kirli (onaylanan = ekrandaki)
-  u = render(<OdakOzeti odak={odak({ kipler: { odakli: KIPLER.odakli } })} onYenidenHesapla={jest.fn()} />);
+  expect(u.getByTestId("ai-onay-kirli")).toBeTruthy(); // doz aynı, YALNIZ amaç değişti → yine kirli (onaylanan = ekrandaki)
+  u = render(<Pencere odak={odak({ kipler: { odakli: KIPLER.odakli } })} onYenidenHesapla={jest.fn()} />);
   expect(u.getByTestId("odak-kipler-odakli")).toBeTruthy();
   expect(u.queryByTestId("odak-kipler-en_yuksek")).toBeNull();
 });
 
 it("IK1: eski mühür (amaç / karşılaştırma yok) → 'Sürüş: Odaklı', seçici ve karşılaştırma YOK; salt gösterimde en yüksek plan uyarısı", () => {
   const eski = odak({ amac: undefined, kipler: undefined });
-  let u = render(<OdakOzeti odak={eski} onYenidenHesapla={jest.fn()} />);
+  let u = render(<Pencere odak={eski} onYenidenHesapla={jest.fn()} />);
   expect(yazi(u, "odak-amac")).toBe("Sürüş: Odaklı");
   expect(u.queryByTestId("odak-amac-odakli")).toBeNull();
   expect(u.queryByTestId("odak-kipler")).toBeNull();
-  u = render(<OdakOzeti odak={odak({ amac: "en_yuksek" })} />);
+  u = render(<Pencere odak={odak({ amac: "en_yuksek" })} />);
   expect(u.getByTestId("odak-en-yuksek-uyari")).toBeTruthy();
   expect(u.queryByTestId("odak-amac-odakli")).toBeNull();
   expect(u.getByTestId("odak-kipler")).toBeTruthy();
@@ -149,12 +159,12 @@ it("IK1: eski mühür (amaç / karşılaştırma yok) → 'Sürüş: Odaklı', s
 
 it("KRİTİK IK1: konum tazeleme de AMACI gönderir; yeni öneri gelince seçim onunla eşitlenir", () => {
   const tazele = jest.fn();
-  const u = render(<OdakOzeti odak={odak()} onYenidenHesapla={jest.fn()} konumEski onKonumTazele={tazele} />);
+  const u = render(<Pencere odak={odak()} onYenidenHesapla={jest.fn()} konumEski onKonumTazele={tazele} />);
   fireEvent.press(u.getByTestId("odak-amac-en_yuksek"));
   fireEvent.press(u.getByTestId("odak-konum-tazele"));
   expect(tazele).toHaveBeenCalledWith(1.46, "KUYUCUK", undefined, "en_yuksek");
   u.rerender(
-    <OdakOzeti
+    <Pencere
       odak={odak({ amac: "en_yuksek", doz_mT: 1.458, tavan_mT: 1.458 })}
       onYenidenHesapla={jest.fn()}
       konumEski
@@ -162,7 +172,7 @@ it("KRİTİK IK1: konum tazeleme de AMACI gönderir; yeni öneri gelince seçim 
     />,
   );
   expect(u.getByTestId("odak-amac-en_yuksek").props.accessibilityState).toEqual({ checked: true });
-  expect(u.queryByTestId("odak-kirli")).toBeNull();
+  expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
   // haritadan başka kuyu seçildiyse tazeleme o kuyuyu da gönderir (amaçla birlikte)
   fireEvent.press(u.getByTestId("odak-kuyu-C6"));
   fireEvent.press(u.getByTestId("odak-konum-tazele"));
@@ -170,18 +180,18 @@ it("KRİTİK IK1: konum tazeleme de AMACI gönderir; yeni öneri gelince seçim 
 });
 
 it("KRİTİK IK1: yeni öneri BAŞKA amaçla gelirse seçim onunla eşitlenir (kirli değil)", () => {
-  const u = render(<OdakOzeti odak={odak()} onYenidenHesapla={jest.fn()} />);
+  const u = render(<Pencere odak={odak()} onYenidenHesapla={jest.fn()} />);
   expect(u.getByTestId("odak-amac-odakli").props.accessibilityState).toEqual({ checked: true });
-  u.rerender(<OdakOzeti odak={odak({ amac: "en_yuksek", doz_mT: 1.458, tavan_mT: 1.458 })} onYenidenHesapla={jest.fn()} />);
+  u.rerender(<Pencere odak={odak({ amac: "en_yuksek", doz_mT: 1.458, tavan_mT: 1.458 })} onYenidenHesapla={jest.fn()} />);
   expect(u.getByTestId("odak-amac-en_yuksek").props.accessibilityState).toEqual({ checked: true });
-  expect(u.queryByTestId("odak-kirli")).toBeNull();
+  expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
 });
 
 it("KRİTİK IK1 EN: amaç adları, karşılaştırma ve uyarı İngilizce", async () => {
   await act(async () => {
     await i18n.changeLanguage("en");
   });
-  const u = render(<OdakOzeti odak={odak()} onYenidenHesapla={jest.fn()} />);
+  const u = render(<Pencere odak={odak()} onYenidenHesapla={jest.fn()} />);
   expect(yazi(u, "odak-amac")).toBe("Drive: Focused");
   expect(yazi(u, "odak-kipler-en_yuksek")).toBe(
     "Highest field at target: 1.46 mT at the target · surroundings 1.64 mT · ratio 0.9×",

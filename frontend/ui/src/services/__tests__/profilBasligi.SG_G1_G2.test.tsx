@@ -73,6 +73,9 @@ describe("profile göre metin", () => {
       const { title, subtitle } = sayfaBasligi("researcher", r);
       expect(`${r}: ${title} ${subtitle}`).not.toMatch(/klinik|dostum|ağrı|Hasta Kayıt/i);
     }
+    // DA-31 (E-G8.7 PUI-3): menü "Deney" derken başlık "Seans Kontrol Merkezi · Akıllı Reçeteler ve Cihaz Yönetimi" idi.
+    expect(sayfaBasligi("researcher", "control")).toEqual({ title: "Deney", subtitle: "Bobinler, frekans ve süre" });
+    expect(sayfaBasligi("veterinarian", "control")).toEqual({ title: "Seans Kontrol Merkezi", subtitle: "Akıllı Reçeteler ve Cihaz Yönetimi" });
     expect(sayfaBasligi("veterinarian", "kpi").subtitle).toBe("Cihaz ve klinik göstergeleri.");
     expect(sayfaBasligi("veterinarian", "patients").title).toBe("Hasta Kayıtları");
     expect(sayfaBasligi(null, "dashboard").subtitle).toBe("Bugün Hangi Dostumuza Seans Yapıyoruz?");
@@ -91,13 +94,15 @@ describe("profile göre metin", () => {
   });
 
   // B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK sayfa "Geçmiş" (sekmeli). Ev sahibinin Geçmiş'i yalnız yapay zekâ → başlık eskisi gibi, "Seanslar" DEMEZ.
-  it("KRİTİK (B4): Geçmiş başlığı profile göre — veteriner / araştırma 'Geçmiş', ev sahibi 'AI Analiz Geçmişi' (seans demez)", () => {
+  it("KRİTİK (B4): Geçmiş başlığı profile göre — veteriner / araştırma 'Geçmiş', ev sahibi 'Sonuç geçmişi' (seans demez)", () => {
     expect(sayfaBasligi("veterinarian", "gecmis")).toEqual({ title: "Geçmiş", subtitle: "Seanslar · yapay zekâ sonuçları tek yerde" });
     expect(sayfaBasligi("researcher", "gecmis")).toEqual({ title: "Geçmiş", subtitle: "Seanslar · analiz sonuçları tek yerde" });
     const ev = sayfaBasligi("pet_owner", "gecmis");
-    expect(ev).toEqual({ title: "AI Analiz Geçmişi", subtitle: "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt." });
+    expect(ev).toEqual({ title: "Sonuç geçmişi", subtitle: "Önceki değerlendirmeleriniz. Kayıtlar şifreli saklanır." });
     expect(`${ev.title} ${ev.subtitle}`).not.toMatch(/seans/i);
-    // ev sahibi farkı: Geçmiş (B4) + Hayvanlarım (INC-A-30) + Ayarlar alt başlığı (INC-A-43 B2); öteki rotalar AYNEN
-    expect(sayfaBasligi("pet_owner", "ai")).toEqual(sayfaBasligi("veterinarian", "ai"));
+    // ev sahibi farkı: Geçmiş (B4) + Hayvanlarım (INC-A-30) + Ayarlar alt başlığı (INC-A-43 B2) + ön değerlendirme alt başlığı (BG42:
+    // "otonom ağrı analizi ve seans" — ev sahibi cihaz sürmez); başlık ve öteki rotalar AYNEN
+    expect(sayfaBasligi("pet_owner", "ai")).toEqual({ title: sayfaBasligi("veterinarian", "ai").title, subtitle: "Fotoğraf, ses ve belirtilerden ön değerlendirme." });
+    expect(sayfaBasligi("pet_owner", "dashboard")).toEqual(sayfaBasligi("veterinarian", "dashboard"));
   });
 });

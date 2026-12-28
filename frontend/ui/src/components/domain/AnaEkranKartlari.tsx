@@ -14,10 +14,14 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { apiGet } from "@/services/apiClient";
+import { engelMetni } from "@/ogretici/engelMetni";
+import { useOgretici } from "@/ogretici/OgreticiContext";
+import { emitToast } from "@/services/toastBridge";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { listeDurumu, type GorunenListe, type ListeDurumu } from "@/utils/anaEkran";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
+import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 
 export const SON_HASTA_SAYISI = 3;
 export const SON_DENEY_SAYISI = 5;
@@ -33,6 +37,9 @@ export interface AnaHasta {
   name: string;
   species?: string;
   breed?: string;
+  owner?: string | null;
+  age?: string | number | null;
+  weight?: string | number | null;
   operator_email?: string | null;
 }
 
@@ -43,7 +50,10 @@ export interface AnaSeans {
   start_time?: string;
   started_epoch?: number | null;
   treatment_mode?: string;
+  end_time?: string;
   duration_minutes?: number | null;
+  /** BG60: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta null. */
+  surus_sn?: number | null;
   operator_email?: string | null;
 }
 
@@ -80,8 +90,9 @@ function seansZamani(s: AnaSeans): string {
   return tarihSaatMetni(`${s.session_date ?? ""} ${s.start_time ?? ""}`.trim());
 }
 
-/** `ipucu`: düğmenin erişilebilirlik ipucu — çağıran verir (Ana Ekran veterinerde kritik listeli `ana.kontrolPanelinden`, K-5 kaynağı orada). */
-export function YeniSeansKarti({ arastirma, ipucu, onBaslat }: { arastirma: boolean; ipucu: string; onBaslat: () => void }) {
+/** `ikincil` (TG 9): cihaz bağlı değilken düğme öne çıkmaz (basılabilir kalır — ekran hazırlığı cihazsız da yapılır).
+ *  `ipucu`: düğmenin erişilebilirlik ipucu — çağıran verir (Ana Ekran veterinerde kritik listeli `ana.kontrolPanelinden`, K-5 kaynağı orada). */
+export function YeniSeansKarti({ arastirma, ikincil, ipucu, onBaslat }: { arastirma: boolean; ikincil: boolean; ipucu: string; onBaslat: () => void }) {
   const { t } = useTranslation();
   return (
     <Card style={styles.kart}>
@@ -92,9 +103,9 @@ export function YeniSeansKarti({ arastirma, ipucu, onBaslat }: { arastirma: bool
         accessibilityRole="button"
         accessibilityHint={ipucu}
         onPress={onBaslat}
-        style={styles.anaDugme}
+        style={[styles.anaDugme, ikincil && styles.anaIkincil]}
       >
-        <Text style={styles.anaDugmeYazi}>{arastirma ? t("ana.yeniDeney.dugme") : t("ana.yeniSeans.dugme")}</Text>
+        <Text style={[styles.anaDugmeYazi, ikincil && styles.anaIkincilYazi]}>{arastirma ? t("ana.yeniDeney.dugme") : t("ana.yeniSeans.dugme")}</Text>
       </Pressable>
     </Card>
   );
@@ -202,10 +213,11 @@ export function SonDeneylerKarti({
             ornek: s.patient_name || t("ana.sonDeneyler.ornekYok"),
             mod: modEtiketi(t, s.treatment_mode || "") || "—",
           };
+          const kisaSn = kisaSeansSaniyesi(s); // BG60: 1 dakikadan kısa deney "0 dk" değil saniye (Geçmiş'le aynı kural)
           return (
             <Text key={s.id ?? i} style={styles.satirAlt} testID={`ana-son-deney-${i}`}>
               {/* G5b1b-8: süresi bilinmeyen deney "0 dk" yazmaz (uydurma) — süresiz satır. */}
-              {s.duration_minutes == null
+              {kisaSn !== null ? t("ana.sonDeneyler.satirSn", { ...alan, s: kisaSn }) : s.duration_minutes == null
                 ? t("ana.sonDeneyler.satirSuresiz", alan)
                 : t("ana.sonDeneyler.satir", { ...alan, sure: s.duration_minutes })}
             </Text>
@@ -271,7 +283,21 @@ export function SonAnalizlerKarti({
   );
 }
 
-/** UX-071: hiç kayıt yokken 3 adım. "Tanıtımı izle" (SHP-23) A:G8.1'de — ilk açılış sırası TEK yerde (PemfApp). */
+/** DA-38: bu profilin ilk tanıtımı. Bölüm yoksa ya da tanıtım zaten açıksa çizilmez; gerçek cihaz engeli varsa soluktur, dokununca nedeni. */
+function TanitimiIzle() {
+  const { t } = useTranslation();
+  const o = useOgretici();
+  if (!o || o.bolumler.length === 0 || o.durum.bolum) return null;
+  const engel = o.engel ? engelMetni(t, o.engel) : null;
+  return (
+    <Pressable testID="ana-karsilama-tanitim" accessibilityRole="button" accessibilityHint={engel ?? undefined} style={[styles.bagDugme, !!engel && styles.soluk]}
+      onPress={() => (engel ? emitToast(engel, "info") : void o.baslat(o.bolumler[0].id))}>
+      <Text style={styles.bagYazi}>{t("ana.karsilama.tanitim")}</Text>
+    </Pressable>
+  );
+}
+
+/** UX-071: hiç kayıt yokken 3 adım + "Tanıtımı izle". İlk açılış önerisi ayrı (`TanitimOnerisi`, sırası PemfApp'te). */
 export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boolean; onEkle: () => void; onBaslat: () => void }) {
   const { t } = useTranslation();
   const adimlar = arastirma
@@ -297,6 +323,7 @@ export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boo
           <Text style={styles.ikincilYazi}>{arastirma ? t("ana.karsilama.baslatArastirma") : t("ana.karsilama.baslat")}</Text>
         </Pressable>
       </View>
+      <TanitimiIzle />
     </Card>
     </View>
   );
@@ -317,10 +344,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   anaDugmeYazi: { color: colors.white, fontSize: typography.subtitle, fontWeight: "800" },
+  anaIkincil: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.primary },
+  anaIkincilYazi: { color: colors.primary },
   baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   kartBaslik: { flex: 1, color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   bagDugme: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", alignSelf: "flex-start" },
   bagYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
+  soluk: { opacity: 0.45 },
   satir: {
     flexDirection: "row",
     alignItems: "center",

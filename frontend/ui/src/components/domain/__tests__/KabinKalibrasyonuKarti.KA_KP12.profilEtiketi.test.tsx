@@ -51,11 +51,11 @@ async function kareliEkran() {
 
 it("KRİTİK KP12: köşe kutuları ve ölçü açıklaması PROFİLİN İÇ ÇIKINTISINI söyler (cam değil); kör bölge ön profil çıkıntısından", async () => {
   const e = await kareliEkran();
-  expect(e.getByTestId("kabin-kalibrasyonu-sol-0").props.placeholder).toBe("Sol — profilin iç çıkıntısına (cm)");
-  expect(e.getByTestId("kabin-kalibrasyonu-on-0").props.placeholder).toBe("Ön — profilin iç çıkıntısına (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-sol-0-ad").props.children).toBe("Sol — profilin iç çıkıntısına (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-on-0-ad").props.children).toBe("Ön — profilin iç çıkıntısına (cm)");
   expect(e.getByText(/alüminyum profilin İÇ ÇIKINTISINA uzaklığını cm olarak girin \(cama değil/)).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-gorus").props.children).toBe(
-    "Kamera tabanda ön profil çıkıntısından ilk ~4.0 cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
+    "Kamera tabanda ön profil çıkıntısından ilk ~4,0 cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
   );
   expect(e.queryByText(/cama \(cm\)|sol cama ve ön cama/)).toBeNull();
 });
@@ -65,7 +65,7 @@ it("KP12 EN: profile inner lip labels", async () => {
     await i18n.changeLanguage("en");
   });
   const e = await kareliEkran();
-  expect(e.getByTestId("kabin-kalibrasyonu-sol-0").props.placeholder).toBe("Left — to the profile's inner lip (cm)");
-  expect(e.getByTestId("kabin-kalibrasyonu-on-0").props.placeholder).toBe("Front — to the profile's inner lip (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-sol-0-ad").props.children).toBe("Left — to the profile's inner lip (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-on-0-ad").props.children).toBe("Front — to the profile's inner lip (cm)");
   expect(e.getByText(/INNER LIP of the left and front aluminum profiles/)).toBeTruthy();
 });

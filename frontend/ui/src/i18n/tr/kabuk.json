@@ -37,9 +37,15 @@
     "tumunuGor": "Tümünü gör"
   },
   "geri": {
-    "cikmakIcinTekrar": "Çıkmak için geri tuşuna tekrar basın"
+    "belirsizGovde": "Bu sayfadan çıkarsanız ACİL DURDUR düğmesi ekrandan kalkar. Önce bobinlerin durduğundan emin olun.",
+    "cikmakIcinTekrar": "Çıkmak için geri tuşuna tekrar basın",
+    "eylemAdi": "Sayfadan çıkmak",
+    "formBaslik": "Açık bir form var",
+    "formGovde": "Geri dönerseniz forma yazdıklarınız kaydedilmez.",
+    "formOnay": "Kaydetmeden çık"
   },
   "gorsel": {
+    "dokunmaIpucu": "+ ve − ile yakınlaştırın · parmağınızla sürükleyerek gezin",
     "oncekiPanel": "Önceki panel",
     "panel": "{{ad}} paneli",
     "sonrakiPanel": "Sonraki panel",
@@ -50,6 +56,7 @@
     "yakinlastir": "Yakınlaştır"
   },
   "grafik": {
+    "bosIpucu": "Bobinler çalışınca grafik dolar.",
     "veriBekleniyor": "Sensör verisi bekleniyor…"
   },
   "guncelleme": {
@@ -105,8 +112,8 @@
     "epostaHesaplari": "E-posta hesapları"
   },
   "sayfa": {
-    "aiGecmisi": "AI Analiz Geçmişi",
-    "aiGecmisiAlt": "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt.",
+    "aiGecmisi": "Sonuç geçmişi",
+    "aiGecmisiAlt": "Önceki değerlendirmeleriniz. Kayıtlar şifreli saklanır.",
     "anaEkranAlt": "Bugün Hangi Dostumuza Seans Yapıyoruz?",
     "anaEkranAltArastirma": "Bugün hangi örnekle çalışıyoruz?",
     "ayarlarAlt": "Cihaz tercihleri ve gelişmiş mod.",
@@ -119,6 +126,7 @@
     "hosGeldiniz": "Hoş Geldiniz",
     "kontrol": "Seans Kontrol Merkezi",
     "kontrolAlt": "Akıllı Reçeteler ve Cihaz Yönetimi",
+    "kontrolAltArastirma": "Bobinler, frekans ve süre",
     "ornekler": "Örnek Kayıtları",
     "orneklerAlt": "Araştırma örneklerinin bilgileri.",
     "raporlar": "Performans Raporu",
@@ -129,8 +137,9 @@
     "simulasyon": "Etki Simülasyonu",
     "simulasyonAlt": "Manyetik alanın dostumuza etkisini görselleştirin.",
     "simulasyonAltArastirma": "Manyetik alanın örnek üzerindeki etkisini görselleştirin.",
-    "teshisAlt": "Kamera üzerinden otonom ağrı analizi ve seans.",
-    "teshisAltArastirma": "Araştırma görüntü analizleri (fantom, petri, doku, hücre)."
+    "teshisAlt": "Fotoğraf, ses ve bulgulardan ağrı ve hastalık ön değerlendirmesi.",
+    "teshisAltArastirma": "Araştırma görüntü analizleri (fantom, petri, doku, hücre).",
+    "teshisAltEvSahibi": "Fotoğraf, ses ve belirtilerden ön değerlendirme."
   },
   "secim": {
     "gizliSayisi_one": "{{count}} kayıt ekranda değil — seçilmez",

@@ -87,11 +87,6 @@ def test_KRITIK_onaysiz_bakim_turu_MASKELEMEZ_ve_ekran_onaysiz_durumu_GORUR(o):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
-)
 def test_KRITIK_arayuz_fiksturleri_GERCEK_retention_yanitiyla_AYNI(o):
     _seans(o.db, "Taze F235", 10)
     r = o.c.get("/api/settings/retention")

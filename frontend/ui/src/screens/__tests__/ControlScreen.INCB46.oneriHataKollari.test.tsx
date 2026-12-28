@@ -70,7 +70,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it.each([["ag", 0], ["sure", 1], ["503", 1]] as const)("KRİTİK: %s kolunda satır çıkar, seçim ilk hedefte kalır, Başlat kilidi kalkar", async (kol, genelTost) => {
+it.each([["ag", 0], ["sure", 1], ["503", 1]] as const)("KRİTİK: %s kolunda satır çıkar; ilk hedefti → seçili hedef ve doz YOK, Başlat kapalı ve nedeni yazar, doz elle yazılabilir", async (kol, genelTost) => {
   mockFetchKolu = kol;
   jest.useFakeTimers();
   const u = render(<AppNavProvider navigateTo={() => {}}><ControlScreen /></AppNavProvider>);
@@ -80,8 +80,10 @@ it.each([["ag", 0], ["sure", 1], ["503", 1]] as const)("KRİTİK: %s kolunda sat
   expect(oneriIstegi).toHaveBeenCalledTimes(1);
   const s = String(u.queryByTestId("kontrol-oneri-alinamadi")?.props.children ?? "");
   expect(s).toContain('"Kas Spazmı"');
-  expect(s).toContain('"Doku İyileşmesi"');
-  expect(u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState?.disabled).toBe(false);
+  expect(s).not.toMatch(/Doku İyileşmesi|değişmedi/); // DA-07: seçilmemiş bir hedefin adı / dozu ekranda durmaz
+  expect(u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState?.disabled).toBe(true);
+  expect(u.queryByText(/^Önce seans hedefini seçin/)).not.toBeNull();
+  expect(u.queryByTestId("kontrol-oneri-elle-sec")).not.toBeNull();
   expect(tost).toHaveBeenCalledTimes(genelTost); // ağ kolunda genel ileti YOK → satır tek bilgidir
   u.unmount();
 });

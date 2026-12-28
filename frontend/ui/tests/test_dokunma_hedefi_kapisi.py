@@ -64,7 +64,11 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # 2026-12-24 (R243 D:G5b-4b UX-076): 74 → 73 (kendi tabanımda 81 → 80). AI Geçmişi "Geçmişi Sil" (85×16 yazı) başlıktan Seç kipine — `silBtn` touch.min.
 # 2026-12-24 (R243 B:G7b INC-B-42): 73 → 71. AI Pro organ çipleri (`organChip`) ve "🎯 Yeniden Konumla" (`calBtn`) → touch.min.
 # 2026-12-24 (R243 D:G6a2 INC-D-55): 71 → 70 (kendi tabanımda 73 → 72). `GenisletilebilirMetin` kabı (Ayarlar bilgi değeri, AI Pro, seans ayrıntısı …) → touch.min.
-KALAN_IHLAL = 70
+# 2026-12-27 (sürüm 2.4.4 DA-22): 70 → 61. Kapı yalnız `styles` adlı stil nesnesini çözüyordu; `const s = StyleSheet.create(…)` yazan 5 dosyada
+# tabanı OLAN 4 düğmeyi ihlal sayıyor, küçük olanı ayırt edemiyordu. Artık her stil nesnesi KENDİ adıyla çözülür (70 → 66). Geriye kalan
+# gerçekten küçük 5 düğme — AI Geçmişi / AI Pro hekim değerlendirmesi (`AiReviewControls` Onayla · Reddet · Düzelt · Vazgeç · Kaydet, ~31 px)
+# → touch.min (66 → 61).
+KALAN_IHLAL = 61
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 
@@ -79,9 +83,23 @@ def _arayuz_kaynagi():
 
 
 _DOKUNULABILIR = re.compile(r"<(Pressable|TouchableOpacity)\b(.*?)(?<!=)>", re.DOTALL)
-_STIL_REF = re.compile(r"styles\.(\w+)")
+_STIL_REF = re.compile(r"\b(\w+\.\w+)")
+_STIL_NESNESI = re.compile(r"\bconst (\w+)\s*=\s*StyleSheet\.create\(")
+_STIL_BASI = re.compile(r"\b(\w+)\s*:\s*\{")
 _SAYI = re.compile(r"(minHeight|height|minWidth|width)\s*:\s*(\d+)")
 _RS = re.compile(r"(minHeight|height|minWidth|width)\s*:\s*rs\(\s*(\d+)\s*\)")
+
+
+def _stil_nesneleri(src: str) -> dict:
+    """Dosyadaki HER `const <ad> = StyleSheet.create({...})` → `"<ad>.<stil>" -> gövde`.
+
+    DA-22: nesnenin adı `styles` olmak zorunda değil (`s` yazan dosyalar var); aynı stil adı iki nesnede geçse de karışmaz.
+    """
+    return {
+        f"{m.group(1)}.{ad}": govde
+        for m in _STIL_NESNESI.finditer(src)
+        for ad, govde in _stil_sozlugu(src[m.start() :]).items()
+    }
 
 
 def _stil_sozlugu(src: str) -> dict:
@@ -90,35 +108,23 @@ def _stil_sozlugu(src: str) -> dict:
     if i < 0:
         return {}
     j = src.index("{", i)
-    derinlik, k = 0, j
-    while k < len(src):
-        if src[k] == "{":
-            derinlik += 1
-        elif src[k] == "}":
-            derinlik -= 1
-            if derinlik == 0:
-                break
-        k += 1
-    govde = src[j : k + 1]
-    sozluk, pos = {}, 0
-    for m in re.finditer(r"^\s{2}(\w+)\s*:\s*\{", govde, re.MULTILINE):
-        if m.start() < pos:
-            continue
-        ic, n = 0, m.end() - 1
-        while n < len(govde):
-            if govde[n] == "{":
-                ic += 1
-            elif govde[n] == "}":
-                ic -= 1
-                if ic == 0:
-                    break
-            n += 1
-        sozluk[m.group(1)] = govde[m.end() - 1 : n + 1]
-        pos = n
-    # Tek satırlık stiller (`ad: { ... },` aynı satırda)
-    for m in re.finditer(r"^\s{2}(\w+)\s*:\s*(\{[^\n]*\}),?\s*$", govde, re.MULTILINE):
-        sozluk.setdefault(m.group(1), m.group(2))
+    govde = src[j : _blok_sonu(src, j)]
+    sozluk, pos = {}, 1
+    # Yalnız nesnenin DOĞRUDAN çocukları: her stilin gövdesi atlanarak ilerlenir (tek satırlık `{ kok: { flex: 1 } }` dahil).
+    while m := _STIL_BASI.search(govde, pos):
+        pos = _blok_sonu(govde, m.end() - 1)
+        sozluk[m.group(1)] = govde[m.end() - 1 : pos]
     return sozluk
+
+
+def _blok_sonu(src: str, bas: int) -> int:
+    """`src[bas] == "{"` → eşleşen `}`'nin BİR SONRASI."""
+    derinlik = 0
+    for k in range(bas, len(src)):
+        derinlik += (src[k] == "{") - (src[k] == "}")
+        if derinlik == 0:
+            return k + 1
+    return len(src)
 
 
 def _yeterli_stil(govde: str) -> bool:
@@ -133,6 +139,24 @@ def _yeterli_stil(govde: str) -> bool:
     return False
 
 
+def _kaynagi_tara(src: str):
+    """Tek dosya: `(ihlal [(satır, etiket)], muaf sayısı)`."""
+    ihlal, muaf = [], 0
+    stiller = _stil_nesneleri(src)
+    for m in _DOKUNULABILIR.finditer(src):
+        props = m.group(2)
+        if "dokunma-hedefi: muaf" in src[max(0, m.start() - 220) : m.start()]:
+            muaf += 1
+            continue
+        if any(_yeterli_stil(stiller.get(ad, "")) for ad in _STIL_REF.findall(props)):
+            continue
+        if re.search(r"(minHeight|height)\s*:\s*touch\.", props):
+            continue
+        etiket = re.search(r'accessibilityLabel=\{?["`]([^"`}]{0,40})', props)
+        ihlal.append((src[: m.start()].count("\n") + 1, etiket.group(1) if etiket else ""))
+    return ihlal, muaf
+
+
 def _tara():
     """(ihlal listesi, muaf sayısı) döndürür."""
     _arayuz_kaynagi()
@@ -140,22 +164,9 @@ def _tara():
     for p in sorted(_PF.rglob("*.tsx")):
         if "__tests__" in p.parts:
             continue
-        src = p.read_text(encoding="utf-8")
-        stiller = _stil_sozlugu(src)
-        for m in _DOKUNULABILIR.finditer(src):
-            props = m.group(2)
-            onceki = src[: m.start()].rsplit("\n", 3)[0]
-            if "dokunma-hedefi: muaf" in src[max(0, m.start() - 220) : m.start()]:
-                muaf += 1
-                continue
-            if any(_yeterli_stil(stiller.get(ad, "")) for ad in _STIL_REF.findall(props)):
-                continue
-            if re.search(r"(minHeight|height)\s*:\s*touch\.", props):
-                continue
-            satir = src[: m.start()].count("\n") + 1
-            etiket = re.search(r'accessibilityLabel=\{?["`]([^"`}]{0,40})', props)
-            ihlal.append(f"{p.relative_to(_PF).as_posix()}:{satir} {etiket.group(1) if etiket else ''}".strip())
-            del onceki
+        dosya_ihlali, dosya_muaf = _kaynagi_tara(p.read_text(encoding="utf-8"))
+        ihlal += [f"{p.relative_to(_PF).as_posix()}:{satir} {etiket}".strip() for satir, etiket in dosya_ihlali]
+        muaf += dosya_muaf
     return ihlal, muaf
 
 
@@ -207,3 +218,49 @@ def test_kapi_gercekten_olcuyor():
     assert not _yeterli_stil("{ minHeight: rs(40) }")  # 320 px'te 34 px
     assert not _yeterli_stil("{ paddingVertical: spacing.xs }")
     assert not _yeterli_stil("{ height: 32 }")
+
+
+_ORNEK = """
+<TouchableOpacity style={[%(ad)s.btn, x && %(ad)s.soluk]} onPress={() => git()}>
+</TouchableOpacity>
+const %(ad)s = StyleSheet.create({
+  btn: { flexDirection: "row", %(olcu)s },
+  soluk: { opacity: 0.5 },
+});
+"""
+
+
+@pytest.mark.parametrize("ad", ["styles", "s", "stil"])
+def test_DA22_stil_nesnesinin_adi_ne_olursa_olsun_olculur(ad):
+    """`s` adlı stil nesnesi kör nokta idi: küçük düğme de büyük düğme de aynı (ihlal) görünüyordu."""
+    assert _kaynagi_tara(_ORNEK % {"ad": ad, "olcu": "minHeight: touch.min"}) == ([], 0)
+    assert _kaynagi_tara(_ORNEK % {"ad": ad, "olcu": "paddingVertical: rs(7)"}) == ([(2, "")], 0)
+
+
+def test_DA22_iki_stil_nesnesi_birbirine_karismaz():
+    """Aynı stil adı iki nesnede: düğme KENDİ nesnesinin ölçüsüyle değerlendirilir."""
+    kucuk = _ORNEK % {"ad": "s", "olcu": "paddingVertical: rs(7)"}
+    buyuk = _ORNEK % {"ad": "styles", "olcu": "minHeight: touch.min"}
+    assert _kaynagi_tara(buyuk + kucuk)[0] == [(buyuk.count("\n") + 2, "")]
+    assert _kaynagi_tara(kucuk + buyuk)[0] == [(2, "")]
+
+
+def test_DA22_ic_nesne_stil_sayilmaz():
+    """Stilin içindeki nesne (`shadowOffset: {…}`) ayrı bir stil değildir; tek satırda da doğrudan çocuklar okunur."""
+    src = "const s = StyleSheet.create({ a: { shadowOffset: { width: 0 }, height: 4 }, b: { flex: 1 } });"
+    assert _stil_nesneleri(src) == {"s.a": "{ shadowOffset: { width: 0 }, height: 4 }", "s.b": "{ flex: 1 }"}
+
+
+def test_DA22_uretimdeki_her_stil_nesnesi_cozuluyor():
+    """Kaynakta `StyleSheet.create` yazan her dosya için en az bir stil çözülür (yeni bir yazım biçimi kapıyı sessizce kör etmesin)."""
+    _arayuz_kaynagi()
+    cozulemeyen = []
+    for p in sorted(_PF.rglob("*.tsx")):
+        src = p.read_text(encoding="utf-8")
+        adet = len(
+            re.findall(r"StyleSheet\.create\(", re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.S)))
+        )
+        adlar = {ad.split(".")[0] for ad in _stil_nesneleri(src)}
+        if "__tests__" not in p.parts and len(adlar) < adet:
+            cozulemeyen.append(f"{p.relative_to(_PF).as_posix()}: {adet} nesne, çözülen {sorted(adlar)}")
+    assert not cozulemeyen, "\n".join(cozulemeyen)

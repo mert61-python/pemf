@@ -59,8 +59,10 @@ import { Sahne, sahteSunucu } from "../../context/__tests__/operatorAparati";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const GERCEK: Record<string, unknown> = require("./__fixtures__/sonAnaliz.E11.json");
-const gercekYanit = (yol: string, _g: unknown, yontem: string): [number, unknown] | undefined =>
-  (yontem === "GET" && yol in GERCEK ? [200, GERCEK[yol]] : undefined);
+const gercekYanit = (istek: string, _g: unknown, yontem: string): [number, unknown] | undefined => {
+  const yol = istek.startsWith("/patients?") ? "/patients" : istek; // DA-47: seçici ilk sayfayı `?limit=` ile ister
+  return yontem === "GET" && yol in GERCEK ? [200, GERCEK[yol]] : undefined;
+};
 
 // ── (a) SAF BİRİM ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 it("KRİTİK E11/A-62 (birim): kimliği olan B, aynı adlı A'nın kimlikli kaydını AD üzerinden BULAMAZ", () => {

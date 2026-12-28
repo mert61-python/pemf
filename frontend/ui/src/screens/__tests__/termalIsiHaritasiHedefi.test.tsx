@@ -25,7 +25,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({
@@ -93,18 +93,18 @@ describe("AI1.X1: termal ısı haritası başlığı açıklanan kararı söyler
       status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam", xai_hedef: "Healthy",
       prediction: { label: "Healthy", confidence: 0.99, probability_sick: 0.01 },
     });
-    await waitFor(() => u.getByText(/Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler/));
-    expect(u.queryByText(/Isı haritası — modeli “Hasta/)).toBeNull();
-    expect(u.queryByText(/Isı haritası — modelin baktığı bölgeler/)).toBeNull();
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİ “SAĞLIKLI” KARARINA GÖTÜREN BÖLGELER/));
+    expect(u.queryByText(/ISI HARİTASI — MODELİ “(HASTA|RİSKLİ)/)).toBeNull();
+    expect(u.queryByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/)).toBeNull();
   });
 
-  it("Hasta sonuç + xai_hedef=Sick → başlık 'Hasta (Riskli)' kararını söyler", async () => {
+  it("Hasta sonuç + xai_hedef=Sick → başlık 'Riskli' kararını söyler", async () => {
     const u = await termalAnalizi({
       status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam", xai_hedef: "Sick",
       prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 },
     });
-    await waitFor(() => u.getByText(/Isı haritası — modeli “Hasta \(Riskli\)” kararına götüren bölgeler/));
-    expect(u.queryByText(/“Sağlıklı” kararına/)).toBeNull();
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİ “RİSKLİ” KARARINA GÖTÜREN BÖLGELER/));
+    expect(u.queryByText(/“SAĞLIKLI” KARARINA/)).toBeNull();
   });
 
   it("KARŞIT: xai_hedef YOKSA (eski sunucu) genel başlık kalır — karar uydurulmaz", async () => {
@@ -112,7 +112,7 @@ describe("AI1.X1: termal ısı haritası başlığı açıklanan kararı söyler
       status: "success", image_base64: "IMG64", xai_image_base64: "XAI64",
       prediction: { label: "Healthy", confidence: 0.99, probability_sick: 0.01 },
     });
-    await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
-    expect(u.queryByText(/kararına götüren bölgeler/)).toBeNull();
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/));
+    expect(u.queryByText(/KARARINA GÖTÜREN BÖLGELER/)).toBeNull();
   });
 });

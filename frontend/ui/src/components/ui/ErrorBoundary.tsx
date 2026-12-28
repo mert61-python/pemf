@@ -2,12 +2,14 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { withTranslation, type WithTranslation } from "react-i18next";
-import { colors, spacing, typography, radius, rf, rs } from "@/theme/tokens";
+import { colors, spacing, typography, radius, rf, rs, touch } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
+import { isScreenLoadError, resetLazyScreens } from "@/utils/lazyScreen";
 
 interface State {
   hasError: boolean;
   error?: Error;
+  detailOpen?: boolean;
 }
 
 // YÜKSEK fix — GLOBAL (React-DIŞI) hata ağı: ErrorBoundary yalnız RENDER-fazı hatalarını yakalar.
@@ -84,24 +86,37 @@ class ErrorBoundaryIc extends React.Component<{ children: React.ReactNode } & Wi
     }
   }
 
-  reset = () => this.setState({ hasError: false, error: undefined });
+  reset = () => {
+    resetLazyScreens(); // TG 8: yüklenemeyen ekran parçası yeniden istenir
+    this.setState({ hasError: false, error: undefined, detailOpen: false });
+  };
 
   render() {
     const { t } = this.props;
     if (this.state.hasError) {
+      const loadError = isScreenLoadError(this.state.error);
+      const detailOpen = this.state.detailOpen === true;
       return (
         <View style={styles.container}>
           <Text style={styles.icon}>⚠️</Text>
-          <Text style={styles.title}>{t("ortak.hata.beklenmeyen")}</Text>
+          <Text style={styles.title}>{loadError ? t("ortak.hata.programKoptu") : t("ortak.hata.beklenmeyen")}</Text>
+          {loadError ? null : <Text style={styles.body}>{t("ortak.hata.ekranGosterilemedi")}</Text>}
           {/* #93 maskelemesi yalnız BACKEND'e giden kopyaya uygulanıyordu; ekrandaki metin hamdı.
               Hata mesajı hasta adı/e-posta/telefon içerebilir ve bu ekran ekran-görüntüsü alınıp
               destek kanallarına gönderiliyor. Aynı maskeyi görünen metne de uygula. */}
-          <ScrollView style={styles.msgBox} contentContainerStyle={{ padding: spacing.sm }}>
-            <Text style={styles.msg}>{_redactPII(String(this.state.error?.message || "")) || t("ortak.hata.bilinmeyen")}</Text>
-          </ScrollView>
           <TouchableOpacity style={styles.btn} onPress={this.reset} accessibilityRole="button">
-            <Text style={styles.btnText}>{t("ortak.tekrarDene")}</Text>
+            <Text style={styles.btnText}>{t("ortak.hata.yenidenDene")}</Text>
           </TouchableOpacity>
+          {/* BG94 / TG 8: İngilizce teknik satır yalnız istenince (destek için ekran görüntüsü). */}
+          <TouchableOpacity style={styles.detail} onPress={() => this.setState({ detailOpen: !detailOpen })} accessibilityRole="button"
+            accessibilityState={{ expanded: detailOpen }} testID="hata-ayrinti">
+            <Text style={styles.body}>{detailOpen ? "▾ " : "▸ "}{t("ortak.hata.ayrinti")}</Text>
+          </TouchableOpacity>
+          {detailOpen ? (
+            <ScrollView style={styles.msgBox} contentContainerStyle={{ padding: spacing.sm }}>
+              <Text style={styles.msg}>{_redactPII(String(this.state.error?.message || "")) || t("ortak.hata.bilinmeyen")}</Text>
+            </ScrollView>
+          ) : null}
         </View>
       );
     }
@@ -115,6 +130,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", padding: spacing.xl, gap: spacing.md },
   icon: { fontSize: rf(48) },
   title: { color: colors.text, fontSize: typography.title, fontWeight: "800", textAlign: "center" },
+  body: { color: colors.textMuted, fontSize: typography.body, textAlign: "center" },
+  detail: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
   msgBox: { maxHeight: rs(160), alignSelf: "stretch", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   msg: { color: colors.textMuted, fontSize: typography.small, fontFamily: "monospace" },
   btn: { backgroundColor: colors.primary, paddingVertical: spacing.md, paddingHorizontal: spacing.xl, borderRadius: radius.md, marginTop: spacing.sm },

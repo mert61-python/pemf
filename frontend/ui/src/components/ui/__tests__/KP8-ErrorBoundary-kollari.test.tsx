@@ -12,7 +12,7 @@ const mockPost = jest.fn((..._a: unknown[]) => Promise.resolve(null));
 jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPost(...a) }));
 
 import React from "react";
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
@@ -84,6 +84,7 @@ it("sınır (pencere YOKKEN): Error OLMAYAN değer fırlatılırsa rapora değer
   delete g.window;
   try {
     const u = render(<ErrorBoundary><Patlayan /></ErrorBoundary>);
+    fireEvent.press(u.getByTestId("hata-ayrinti"));
     expect(u.getByText(T("ortak.hata.bilinmeyen"))).toBeTruthy();
     const son = govde(mockPost.mock.calls.length - 1);
     expect(son.message).toBe("KP8 düz metin hata");
@@ -101,6 +102,7 @@ it("sınır: `null` fırlatılırsa rapor iletisi boş, ekranda 'bilinmeyen hata
   const sus = jest.spyOn(console, "error").mockImplementation(() => {});
   try {
     const u = render(<ErrorBoundary><Patlayan /></ErrorBoundary>);
+    fireEvent.press(u.getByTestId("hata-ayrinti"));
     expect(u.getByText(T("ortak.hata.bilinmeyen"))).toBeTruthy();
     expect(govde(mockPost.mock.calls.length - 1).message).toBe("");
     u.unmount();

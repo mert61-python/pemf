@@ -3,6 +3,10 @@
     "otomatikHedef": "{{hedef}} (automatic)",
     "tumPetri": "Whole well plate"
   },
+  "bitis": {
+    "durduruldu": "Session stopped.",
+    "tamamlandi": "Session completed."
+  },
   "denetim": {
     "baslatmaGeriAlindi": "The start was canceled by a STOP issued while it was in flight.",
     "hataOlustu": "An error occurred.",
@@ -62,9 +66,12 @@
     "yukleniyor": "Loading details…"
   },
   "durdurmaNedeni": {
+    "cikista": "on exit",
     "hedef_kaybi": "target lost",
     "kart_koptu": "board connection lost",
+    "kart_reddetti": "rejected by the board",
     "kart_zaman_asimi": "board safety timeout",
+    "olcum_yavas": "position measurement took too long",
     "operator_acil": "operator",
     "plaka_dogrulanamadi": "plate not verified",
     "plaka_kaydi": "plate moved",
@@ -72,7 +79,7 @@
   },
   "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
-    "aborted_due_to_power": "Power Outage",
+    "aborted_due_to_power": "Cut Short",
     "aborted_duration_unknown": "Duration Unknown",
     "aborted_recovered": "Recovered",
     "active": "Active",
@@ -93,6 +100,7 @@
   "durumNedenli": "{{durum}} ({{neden}})",
   "gecmis": {
     "araPlaceholder": "Search patient, note or date...",
+    "araniyor": "Searching the whole history…",
     "benim": "My Sessions",
     "benimEtiket": "My sessions",
     "bilinmeyenHasta": "Unknown Patient",
@@ -101,11 +109,6 @@
     "csvIndirTumu": "Download as Excel · all sessions",
     "csvIndir_one": "Download as Excel · {{count}} session",
     "csvIndir_other": "Download as Excel · {{count}} sessions",
-    "csvKlasoru": "📂 Session CSV folder",
-    "csvKlasoruAcilamadi": "Could not open the Session CSV folder.",
-    "csvKlasoruAcildi": "Session CSV folder opened: {{yol}}",
-    "csvKlasoruEtiketi": "Open the folder of session field CSVs on this computer",
-    "csvKlasoruUzak": "Session CSVs are on the device computer: {{yol}}",
     "csvSinir": "There are {{adet}} sessions; the first {{enCok}} will be exported to the CSV. Narrow the search.",
     "dahaFazla": "Load More",
     "dahaFazlaEtiket": "Load more history",
@@ -122,9 +125,13 @@
     "kaydiSec": "Select record",
     "kaydiSilBaslik": "Delete Record",
     "kaydiSilEtiketi": "Delete the record of {{ad}}",
-    "kaydiSilSorusu": "Are you sure you want to delete this session record?",
+    "kaydiSilSorusu": "This session record will be PERMANENTLY deleted: {{kayit}}. This cannot be undone.",
     "kayit": "Record",
     "kayitYok": "No past session records found.",
+    "klasorAcilamadi": "Could not open the PEMF Vet folder.",
+    "klasorAcildi": "PEMF Vet folder opened: {{yol}}",
+    "klasorEtiketi": "Open the folder of reports and session CSV files on this computer",
+    "klasorUzak": "The files are on the device computer: {{yol}}",
     "notDuzenle": "Note",
     "notDuzenleEtiketi": "Add or edit the note of the session of {{ad}}",
     "notPlaceholder": "Session note...",
@@ -136,10 +143,8 @@
     "pdfIndir_one": "Download as PDF · {{count}} session",
     "pdfIndir_other": "Download as PDF · {{count}} sessions",
     "pdfSinir": "There are {{adet}} sessions; the first {{enCok}} will be exported to the PDF. Narrow the search.",
-    "raporKlasoru": "📂 Reports folder",
     "raporKlasoruAcilamadi": "Could not open the Reports folder.",
     "raporKlasoruAcildi": "Reports folder opened: {{yol}}",
-    "raporKlasoruEtiketi": "Open the folder of downloaded PDF / CSV reports on this computer",
     "raporKlasoruUzak": "Reports are on the device computer: {{yol}}",
     "rozetAiPro": "AI Pro",
     "rozetBobin": "Coil settings",
@@ -147,7 +152,7 @@
     "rozetToplu": "Bulk",
     "seansSilindi": "Session deleted.",
     "secimEtiketi": "{{ad}} selection",
-    "secimKipiEtiketi": "Toggle multi-select mode",
+    "secimKipiEtiketi": "Select: toggle multi-select mode",
     "silindiKismi": "{{n}}/{{adet}} sessions deleted.",
     "silindi_one": "{{count}} session deleted.",
     "silindi_other": "{{count}} sessions deleted.",
@@ -169,15 +174,19 @@
     "zatenSilinmis": "This session has already been deleted — the list was refreshed."
   },
   "indir": {
+    "ac": "Open",
+    "acanYok": "No app on this phone can open PDFs. You can share the file to save or send it.",
     "baslatildi": "Download started: {{safeName}}",
     "hata": "An error occurred during the download.",
+    "hazir": "Report ready",
     "indirildi": "Downloaded: {{safeName}}",
     "indirilemedi": "Could not be downloaded.",
     "indirilemediDurum": "Could not be downloaded ({{status}}).",
     "kaydedilemediDurum": "Could not be saved ({{status}}).",
     "klasoruAc": "📂 Open folder",
     "klasoruAcEtiketi": "Open the Reports folder on this computer",
-    "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Reports folder” in the “Export ▾” menu under History › Sessions.",
+    "paylas": "Share",
+    "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Open folder” in the “Export ▾” menu under History › Sessions.",
     "raporlaraKaydedildiYalin": "Saved to the Reports folder: {{ad}}",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response."
   },
@@ -192,9 +201,16 @@
     "durdurEtiketi": "Stop the session",
     "frekans": "FREQUENCY",
     "gecen": "ELAPSED",
+    "hedef": "Target: {{hedef}}",
     "kalan": "REMAINING",
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",
     "veriDogrulanmadi": "DATA NOT VERIFIED"
+  },
+  "yaridaKalan": {
+    "adli": "{{kimin}} session was cut short after {{sure}}.",
+    "adsiz": "The last session was cut short after {{sure}}.",
+    "eksiz": "{{ad}}: session was cut short after {{sure}}.",
+    "kapat": "Dismiss the interrupted session line"
   }
 }

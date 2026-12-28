@@ -108,10 +108,50 @@ it.each(KARTLAR)("KRİTİK: %s kartına dokununca seçim O KARTIN içinde açıl
   expect(within(kart()).getByLabelText(T(baslik)).props.accessibilityState).toEqual({ expanded: true });
   for (const [diger] of KARTLAR.filter((k) => k[0] !== id)) expect(within(u.getByTestId(`tanitim-${diger}`)).queryByText("Mia")).toBeNull();
   await bas(within(kart()).getByLabelText(T("hasta.kapi.secEtiketi", { name: "Mia" })));
-  expect(mockSecili).toEqual({ id: "h2", name: "Mia" });
+  expect(mockSecili).toEqual({ id: "h2", name: "Mia", species: "Kedi" }); // BG2: kart sahibiyle / türüyle taşınır
   expect(u.queryByTestId("ev-sahibi-tanitim")).toBeNull();
   expect(u.queryByText(T("ai.hayvanSahibi.nasil", { ad: "Mia" }))).not.toBeNull();
   expect(u.queryByTestId("pet-kamera")).not.toBeNull();
+});
+
+describe("DA-18 (INC-B-43 PLT-4) — değerlendirme dokunulan kartın bölümüyle başlar", () => {
+  type U = Awaited<ReturnType<typeof ciz>>;
+  const sira = (u: U) => u.getAllByTestId(/^pet-bolum-/).map((x) => String(x.props.testID).replace("pet-bolum-", ""));
+  const kartla = async (u: U, id: string, baslik: string, ad = "Mia") => {
+    const kart = () => u.getByTestId(`tanitim-${id}`);
+    await bas(within(kart()).getByLabelText(T(baslik)));
+    await bas(within(kart()).getByLabelText(T("hasta.kapi.secEtiketi", { name: ad })));
+  };
+  const hayvan = async (h: { id: string; name: string }) => { mockSecili = h; await act(async () => { mockAboneler.forEach((f) => f()); }); };
+
+  it.each([
+    [KARTLAR[0], ["yuz", "ses", "belirti"]], [KARTLAR[1], ["ses", "yuz", "belirti"]], [KARTLAR[2], ["belirti", "yuz", "ses"]],
+  ] as const)("KRİTİK: %s → o bölüm ilk sırada, ötekiler altında", async ([id, baslik], beklenen) => {
+    const u = await ciz();
+    await kartla(u, id, baslik);
+    expect(sira(u)).toEqual(beklenen);
+    await hayvan({ id: "", name: "" });
+  });
+
+  it("KRİTİK SIRA: ekrandan çıkıp dönünce sıra DEĞİŞMEZ; başka hayvan seçilince yine yüzle başlar", async () => {
+    const u = await ciz();
+    await kartla(u, "ses", KARTLAR[1][1]);
+    u.unmount();
+    const v = await ciz();
+    expect(sira(v)[0]).toBe("ses");
+    await hayvan({ id: "h1", name: "Pamuk" });
+    expect(sira(v)[0]).toBe("yuz");
+    await hayvan({ id: "", name: "" });
+  });
+
+  it("KARŞIT: kart açılıp KAPATILDIYSA hayvan kapıdan seçilince yüzle başlar", async () => {
+    const u = await ciz();
+    const kart = () => u.getByTestId("tanitim-ses");
+    await bas(within(kart()).getByLabelText(T(KARTLAR[1][1])));
+    await bas(within(kart()).getByLabelText(T("ortak.kapat")));
+    await hayvan({ id: "h2", name: "Mia" });
+    expect(sira(u)[0]).toBe("yuz");
+  });
 });
 
 it("aynı anda tek kart açık; ikinci dokunuş ya da Kapat kapatır", async () => {

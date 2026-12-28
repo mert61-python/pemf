@@ -7,6 +7,8 @@ export function engelMetni(t: TFunction, engel: Exclude<TanitimEngeli, null>): s
   switch (engel) {
     case "mandal":
       return t("ogretici.engel.mandal");
+    case "pcClosed":
+      return t("ogretici.engel.pcKapali");
     case "teyitsiz":
       return t("ogretici.engel.teyitsiz");
     default:

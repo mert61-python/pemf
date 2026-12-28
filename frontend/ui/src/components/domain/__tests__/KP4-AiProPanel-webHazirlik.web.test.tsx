@@ -84,7 +84,7 @@ async function panel(): Promise<RenderResult> {
 }
 const hazirlikMetni = (u: RenderResult) => String(u.getByTestId("aipro-hazirlik-metni-metin").props.children);
 
-it("KRİTİK: web öneri alınamazsa şerit 'yeniden deneniyor', konum sıfırlanır; 5 sn dolmadan gelen yoklama yeniden İSTEMEZ", async () => {
+it("KRİTİK: web öneri alınamazsa şerit sunucunun nedenini yazar, konum sıfırlanır; 5 sn dolmadan gelen yoklama yeniden İSTEMEZ", async () => {
   const u = await panel();
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
   await bosalt();
@@ -92,13 +92,13 @@ it("KRİTİK: web öneri alınamazsa şerit 'yeniden deneniyor', konum sıfırla
   durum = { active: false, localized: true };
   await ilerle(3000); // yoklama: konumlandı → öneri (başarısız)
   expect(postlar("/ai/pro/propose")).toHaveLength(1);
-  expect(hazirlikMetni(u)).toBe(T("ai.pro.hata.oneriDeneniyor"));
+  expect(hazirlikMetni(u)).toBe("Öneri alınamadı: Bu konum için sürülebilir parametre yok."); // BG56: sunucunun nedeni
   expect(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))).toBeTruthy(); // localized sıfırlandı
   expect(postlar("/ai/pro/hazirlik/durdur")).toHaveLength(0); // önizleme sürüyor
   await ilerle(3000); // +3 sn yoklama: yine konumlandı ama bekleme (5 sn) sürüyor
   expect(u.getByLabelText(T("ai.pro.yenidenKonumla.konumlandiEtiket"))).toBeTruthy();
   expect(postlar("/ai/pro/propose")).toHaveLength(1);
-  expect(hazirlikMetni(u)).toBe(T("ai.pro.hata.oneriDeneniyor"));
+  expect(hazirlikMetni(u)).toBe("Öneri alınamadı: Bu konum için sürülebilir parametre yok."); // BG56: sunucunun nedeni
 });
 
 it("KRİTİK (KP-5 · 5 ürün hatası): bekleme (5 sn) DOLUNCA öneri YENİDEN istenir — konum sabit kalsa da; fırtına yok", async () => {
@@ -131,7 +131,7 @@ it("KARŞIT (KP-5 · 5): bekleme dolduğunda konum YOKSA (localized false) öner
   durum = { active: false, localized: false };
   for (let i = 0; i < 4; i++) await ilerle(3000); // t=15: bekleme doldu ama konum kayıp
   expect(postlar("/ai/pro/propose")).toHaveLength(1);
-  expect(hazirlikMetni(u)).toBe(T("ai.pro.hata.oneriDeneniyor"));
+  expect(hazirlikMetni(u)).toBe("Öneri alınamadı: Bu konum için sürülebilir parametre yok."); // BG56: sunucunun nedeni
 });
 
 it("KRİTİK: web hazırlık TAVANI (120 sn) — hazırlık biter, operatör uyarılır, sunucu önizlemesi BIRAKILIR", async () => {

@@ -11,14 +11,16 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { useTranslation } from "react-i18next";
 
 import { useAppNav } from "@/context/AppNavContext";
+import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { apiGet } from "@/services/apiClient";
 import { colors, radius, rf, spacing, touch } from "@/theme/tokens";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
+import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 
-interface Hasta { id: string; name: string; species?: string; operator_email?: string | null }
+interface Hasta extends HastaKaydi { id: string; species?: string; operator_email?: string | null }
 
 /** Kaç kayıt (UX-031: "son 3 hasta"). */
 export const HIZLI_SECIM_SAYISI = 3;
@@ -27,7 +29,8 @@ export const HIZLI_SECIM_SAYFASI = 30;
 
 export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
-  const { setSelectedPatient, navigateTo } = useAppNav();
+  const { setSelectedPatient } = useAppNav();
+  const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   const op = useOperatorOptional();
@@ -69,15 +72,22 @@ export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
       ) : son.length === 0 ? (
         <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
       ) : (
-        son.map((h) => (
-          <TouchableOpacity key={h.id} style={styles.satir} accessibilityRole="button" accessibilityLabel={t("hasta.kapi.secEtiketi", { name: h.name })}
-            onPress={() => { setSelectedPatient({ id: h.id, name: h.name }); onKapat(); }}>
-            <Text style={styles.ad} numberOfLines={1}>{h.name}</Text>
-            {h.species ? <Text style={styles.tur}>{h.species}</Text> : null}
-          </TouchableOpacity>
-        ))
+        son.map((h) => {
+          const sahip = sahipYazisi(t, h.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner"); // BG2
+          return (
+            <TouchableOpacity key={h.id} style={styles.satir} accessibilityRole="button"
+              accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
+              onPress={() => { setSelectedPatient(secilenHasta(h)); onKapat(); }}>
+              <View style={styles.metin}>
+                <Text style={styles.ad} numberOfLines={1}>{h.name}</Text>
+                {sahip ? <Text style={styles.tur} numberOfLines={1}>{sahip}</Text> : null}
+              </View>
+              {h.species ? <Text style={styles.tur}>{h.species}</Text> : null}
+            </TouchableOpacity>
+          );
+        })
       )}
-      <TouchableOpacity style={styles.ekle} onPress={() => { onKapat(); navigateTo("patients"); }} accessibilityRole="button"
+      <TouchableOpacity style={styles.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} accessibilityRole="button"
         testID="kontrol-hasta-hizli-ekle">
         <Text style={styles.ekleYazi}>{S.ekle}</Text>
       </TouchableOpacity>
@@ -93,7 +103,8 @@ const styles = StyleSheet.create({
   kapatYazi: { color: colors.textMuted, fontSize: rf(14), fontWeight: "700" },
   satir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: touch.min, paddingHorizontal: spacing.md,
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  ad: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
+  metin: { flex: 1 },
+  ad: { color: colors.text, fontSize: rf(13), fontWeight: "600" },
   tur: { color: colors.textSubtle, fontSize: rf(11) },
   not: { color: colors.textSubtle, fontSize: rf(12) },
   okunamadi: { gap: spacing.xs },

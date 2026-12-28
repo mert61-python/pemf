@@ -30,7 +30,8 @@ jest.mock("@/context/LiveDataContext", () => ({
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: jest.fn(), setSelectedPatient: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn(), session: { email: "a@b.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => null, AUTO_LOCK_MS: 600000 }));
+let mockOp: Record<string, unknown> | null = null;
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp, AUTO_LOCK_MS: 600000 }));
 
 import React from "react";
 import { Text } from "react-native";
@@ -82,6 +83,21 @@ it.each([["telefon", true, 0], ["bilgisayar", false, 1]])("%s: '?' bir kez çizi
   await act(async () => void fireEvent.press(u.getByTestId("ogretici-soru")));
   expect(o!.durum.bolum?.id).toBe("v1");
   expect(u.queryAllByTestId("ogretici-soru")).toHaveLength(0);
+});
+
+it.each([
+  ["tek kullanıcılı → '?' alt satırda (sayfa adı satırı tam genişlik alır)", null, false],
+  ["hekim çipi başlıktaysa → '?' sayfa adının yanında", { operators: [], active: { id: "1", display_name: "Dr. Ayşe" }, multiUser: true, kimlikDbOkunamiyor: false, lock: jest.fn(), refresh: jest.fn(async () => {}) }, true],
+])("DA-38 (telefon): %s", async (_ad, op, basliktaMi) => {
+  mockOp = op;
+  try {
+    const u = await ciz();
+    const baslik = within(u.getByTestId("kabuk-baslik"));
+    expect([baslik.queryAllByTestId("ogretici-soru").length, baslik.queryAllByTestId("operator-cipi").length]).toEqual([1, op ? 1 : 0]);
+    expect(within(u.getByTestId("kabuk-baslik-satir")).queryAllByTestId("ogretici-soru").length === 1).toBe(basliktaMi);
+  } finally {
+    mockOp = null;
+  }
 });
 
 it("bölümü olmayan ekranda '?' listeyi açar; Kapat kapatır", async () => {

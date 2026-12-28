@@ -25,7 +25,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
 jest.mock("@/context/AppNavContext", () => ({
   // her deneme AYRI hasta: modül önbelleği (seçili belirtiler) profil + hasta başına — aynı hastada geri yüklenip basış belirtiyi KALDIRIRDI
@@ -73,6 +73,12 @@ async function teshis(p: number) {
   expect(mockApiPost.mock.calls.filter((c) => c[0] === "/ai/disease")).toHaveLength(1);
   return u;
 }
+/** Yorum kutusunun tonu = metnin içinde durduğu kutunun kenar rengi (DA-60 · R4: ton ayrı eşikle seçilirse metinle çelişir). */
+const yorumTonu = (u: ReturnType<typeof render>, metin: RegExp): unknown => {
+  let n: ReturnType<typeof u.getByText> | null = u.getByText(metin);
+  while (n && !StyleSheet.flatten(n.props.style)?.borderColor) n = n.parent;
+  return StyleSheet.flatten(n?.props.style)?.borderColor;
+};
 const yuzdeRengi = (u: ReturnType<typeof render>, deger: string) =>
   StyleSheet.flatten(u.getByText(i18n.t("ai.ortak.yuzde", { deger })).props.style)?.color;
 const UYUMLU = /tablosuyla uyumlu/;
@@ -85,12 +91,14 @@ describe("PUI-1 — hastalık kartında tek eşik kaynağı (guvenBandi)", () =>
     expect(u.queryAllByText(BIRDEN_COK)).toHaveLength(1);
     expect(u.queryAllByText(/düşük olasılık/).length).toBeGreaterThan(0);
     expect(yuzdeRengi(u, "65.0")).toBe(colors.warning);
+    expect(yorumTonu(u, BIRDEN_COK)).toBe(colors.primary); // bilgi tonu: uyarı rengi 'düşük olasılık' ile çelişirdi
   });
 
   it("KRİTİK sınır p = 0,699 (gösterilen %69.9 → düşük): 'birden çok', kırmızı DEĞİL", async () => {
     const a = await teshis(0.699);
     expect(a.queryAllByText(BIRDEN_COK)).toHaveLength(1);
     expect(yuzdeRengi(a, "69.9")).toBe(colors.warning);
+    expect(yorumTonu(a, BIRDEN_COK)).toBe(colors.primary);
   });
 
   it("KRİTİK sınır p = 0,70 (%70.0 → olası): 'uyumlu' + kırmızı", async () => {
@@ -98,6 +106,7 @@ describe("PUI-1 — hastalık kartında tek eşik kaynağı (guvenBandi)", () =>
     expect(b.queryAllByText(UYUMLU)).toHaveLength(1);
     expect(b.queryAllByText(BIRDEN_COK)).toHaveLength(0);
     expect(yuzdeRengi(b, "70.0")).toBe(colors.danger);
+    expect(yorumTonu(b, UYUMLU)).toBe(colors.warning);
   });
 
   it("KARŞIT p = 0,95 (çok olası): 'uyumlu' + kırmızı; ikinci satır %5.0 soluk", async () => {

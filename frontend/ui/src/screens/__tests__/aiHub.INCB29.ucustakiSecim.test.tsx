@@ -54,6 +54,7 @@ jest.mock("expo-audio", () => ({
 }));
 jest.mock("expo-image-picker", () => ({
   MediaTypeOptions: { Images: "Images" },
+  requestCameraPermissionsAsync: async () => ({ granted: true }),
   launchImageLibraryAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
 }));
@@ -235,9 +236,9 @@ describe("INC-B-29 — uçuştaki değerlendirme ↔ Yeni Fotoğraf + yeni seçi
       expect(u.queryByTestId("pet-galeri")).not.toBeNull(); // ilk ekran
       expect(u.queryByText(T("ai.ortak.analizEdiliyor"))).toBeNull();
       expect(JSON.stringify(u.toJSON())).not.toMatch(/zaman aşımı|bağlantı|Bağlantı/);
-      // iptal edilen istek "yükleniyor"u açık BIRAKMAZ — görüntüsüz ilk ekranda 8 sn sonra "model hazırlanıyor" ipucu çıkmaz
+      // iptal edilen istek "yükleniyor"u açık BIRAKMAZ — görüntüsüz ilk ekranda bekleme satırı kalmaz
       await act(async () => { jest.advanceTimersByTime(9000); });
-      expect(u.queryByText(T("ai.hayvanSahibi.modelHazirlaniyor"))).toBeNull();
+      expect(u.queryByTestId("analiz-bekleme")).toBeNull();
     } finally {
       jest.useRealTimers();
     }

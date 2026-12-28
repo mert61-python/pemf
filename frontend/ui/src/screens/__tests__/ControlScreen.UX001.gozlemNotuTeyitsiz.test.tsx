@@ -296,7 +296,7 @@ describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek sa
     mockKip = "researcher";
     const u = await seansliEkran();
     await seansBitti(u);
-    expect(u.queryByText("📝 Numune gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    expect(u.queryByText("📝 Örnek gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
   });
 
   it("KRİTİK SIRA (güvenlik koşulu satırda da): seans bitti ama bir bobin HÂLÂ enerjili → satır SUNULMAZ; bobin durunca sunulur", async () => {

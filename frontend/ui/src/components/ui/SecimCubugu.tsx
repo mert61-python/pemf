@@ -87,7 +87,7 @@ export function SecimCubugu({
           {siliniyor ? (
             <ActivityIndicator color={colors.white} />
           ) : (
-            <Text style={styles.silYazi} numberOfLines={1}>
+            <Text style={styles.silYazi}>
               {bosSecim ? silMetni : `${silMetni} (${seciliSayi})`}
             </Text>
           )}
@@ -114,7 +114,8 @@ const styles = StyleSheet.create({
   sayacAlani: { flexShrink: 1 },
   sayac: { color: colors.text, fontSize: typography.body, fontWeight: "800" },
   gizliNot: { color: colors.textMuted, fontSize: typography.small, marginTop: 2 },
-  dugmeler: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
+  // BG25: `flexShrink` yokken satır kabından geniş kalıyor, sarmıyordu → telefonda "Seçili Hastaları Sil (60)" ekranın dışına taşıyordu.
+  dugmeler: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, flexShrink: 1, maxWidth: "100%" },
   ikincil: {
     paddingHorizontal: spacing.md,
     borderRadius: rs(8),
@@ -126,6 +127,8 @@ const styles = StyleSheet.create({
   ikincilYazi: { color: colors.primary, fontWeight: "700", fontSize: typography.small },
   sil: {
     paddingHorizontal: spacing.lg,
+    paddingVertical: rs(4),
+    flexShrink: 1,
     borderRadius: rs(8),
     backgroundColor: colors.danger,
     minHeight: touch.min,
@@ -133,5 +136,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   silPasif: { opacity: 0.45 },
-  silYazi: { color: colors.white, fontWeight: "800", fontSize: typography.small },
+  silYazi: { color: colors.white, fontWeight: "800", fontSize: typography.small, textAlign: "center" },
 });

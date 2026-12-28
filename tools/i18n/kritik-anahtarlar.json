@@ -1050,7 +1050,7 @@
    "anahtar": "guvenlik.mandal.dosyaOkunamadi",
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/ui/EstopMandalBandi.tsx",
-   "aciklama": "mandal dosyası okunamadı"
+   "aciklama": "kilit dosyası okunamadı"
   },
   {
    "yuzey": "arayuz",
@@ -1932,7 +1932,7 @@
    "anahtar": "seans.durum.aborted_due_to_power",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/utils/seansSatiri.ts",
-   "aciklama": "seans durumu: Elektrik Kesintisi"
+   "aciklama": "seans durumu: Yarıda Kesildi"
   },
   {
    "yuzey": "arayuz",
@@ -3921,6 +3921,167 @@
    "tur": "donanim",
    "kaynak": "frontend/ui/src/screens/DashboardScreen.tsx",
    "aciklama": "INC-D-71: Ana Ekran cihaz satırı — kilitli, yeni seans için önce ACİL DURDUR kilidi açılır"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadi",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "öneri alınamadı — hedef ve doz değişmedi, hangi hedef seçili (INC-B-46)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiElle",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "öneri alınamadı — yazılmayan alanlar önceki dozda, kontrol edin (INC-B-48)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiSeciliElle",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "başka hedefin önerisi alınamadı — seçili hedefte yazılmayan alanlar önceki dozda (DA-03)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriElleBekliyor",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "hedef önerisiz seçildi — alanlar önceki hedefin dozu, yazılana dek başlatılamaz (DA-04)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.seansiDurdur",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "seansı durdur düğmesi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.seansBasladi",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "seans başladı iletisi (hayvan · dakika)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.panel.cihazaBaglantiYok",
+   "tur": "donanim",
+   "kaynak": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
+   "aciklama": "cihaza bağlantı yok — komut gitmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogreticiVeteriner.vt3.a1",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/ogretici/bolumler/veteriner.ts",
+   "aciklama": "telefon dersi: seans bitti / kesildi / ACİL DURDUR haberi zilde, telefona gelmeyebilir"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogreticiVeteriner.vt3.a2",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/ogretici/bolumler/veteriner.ts",
+   "aciklama": "telefon dersi: haber açık olsa da seans cihazın başında izlenir"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.onceHedefSecin",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "hedef seçilmeden doz yok, Başlat kapalı (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.bosAlanlariDoldurun",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "boş doz alanı varken seans başlatılamaz (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiIlk",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "ilk hedefin önerisi alınamadı, seçili hedef yok (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.oneriAlinamadiBos",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "öneri alınamadı, seçili hedefin boş alanları elle yazılır (DA-07)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.izin.baglantiYok",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx",
+   "aciklama": "DA-24 (Y221): bağlantı yokken bobinlerin durduğu bilinmez — izin istenmez, nedeni yazar"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.sinirIzlenirken",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/bildirim/BildirimlerKarti.tsx",
+   "aciklama": "DA-30: seans izlenirken haberin sınırı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.izleme.metin",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/hooks/useSessionWatch.ts",
+   "aciklama": "DA-30: kilit ekranında durdurma yolu"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "seans.bitis.tamamlandi",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/hooks/useSessionEndNotice.ts",
+   "aciklama": "BG14: süre doldu iletisi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "seans.bitis.durduruldu",
+   "tur": "seans",
+   "kaynak": "frontend/ui/src/hooks/useSessionEndNotice.ts",
+   "aciklama": "BG14: süre dolmadan biten seansın iletisi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.kapanis.durdurmaTeyitsiz",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/ogretici/OgreticiKatmani.tsx",
+   "aciklama": "DA-33: gerçeğe de giden durdurma doğrulanamadı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.mandal.neden.cikista",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/ui/EstopMandalBandi.tsx",
+   "aciklama": "neden: çıkarken / profil değiştirirken durduruldu"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.engel.pcKapali",
+   "tur": "donanim",
+   "kaynak": "frontend/ui/src/ogretici/engelMetni.ts",
+   "aciklama": "DA-51: bilgisayardaki uygulama kapalıyken tanıtım neden açılmaz (ogretici.engel.mandal ile aynı satır)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kabuk.geri.belirsizGovde",
+   "tur": "guvenlik",
+   "kaynak": "frontend/ui/src/hooks/useBackKey.ts",
+   "aciklama": "tarayıcıdan çıkışta ACİL DURDUR'un ekrandan kalkacağı uyarısı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "hasta.kimlik.dbOkunamiyorArastirma",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/utils/patientScope.ts",
+   "aciklama": "kimlik veritabanı okunamıyor (araştırma): ACİL DURDUR ve STOP çalışır"
   }
  ],
  "bekleyen": [

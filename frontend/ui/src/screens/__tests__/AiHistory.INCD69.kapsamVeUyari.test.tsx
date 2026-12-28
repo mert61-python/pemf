@@ -17,7 +17,7 @@ let mockOperatorler: { email: string }[] = [];
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: mockOperatorler }) }));
 let mockKip = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({
-  useUserMode: () => ({ userMode: mockKip, isExpert: mockKip === "veterinarian", isResearcher: false }),
+  useUserMode: () => ({ userMode: mockKip, isExpert: mockKip === "veterinarian", isResearcher: mockKip === "researcher" }),
 }));
 let mockCihaz = true;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => mockCihaz }));
@@ -66,7 +66,19 @@ describe("INC-D-69 (6) — 'Geçmişi Sil' ipucu gerçek kapsamı söyler", () =
     // Sahipsizlerin silinmediği kapsamda ipucu "sahipsiz kayıtlar dahil" DEMEZ.
     if (!sahipsizSilinir) expect(u.queryByText(/sahipsiz kayıtlar dahil/i)).toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-gecmisi-sil")); });
-    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovde", { kapsamMetni })]);
+    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovde", { kapsamMetni }), T("ortak.sil"), { tehlikeli: true }]);
+  });
+
+  it("BG61: araştırmada cihaz dışından 'Tüm Ekip' ipucu da onayı da 'başka araştırmacıların' der", async () => {
+    mockKip = "researcher"; mockOperatorler = [...BIR]; mockCihaz = false;
+    const u = await ekran();
+    await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: profilSozlugu({ researcher: true }).tumKapsamKucuk }))); });
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    const kapsamMetni = T("ai.gecmis.kapsam.uzaktanDiger");
+    expect(kapsamMetni).toContain("başka araştırmacıların");
+    expect(u.queryByText(T("ai.gecmis.tumunuSilIpucu", { kapsamMetni }))).not.toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("ai-gecmisi-sil")); });
+    expect(mockOnay.mock.calls[0][1]).toBe(T("ai.gecmis.gecmisiSilGovdeArastirma", { kapsamMetni }));
   });
 
   it("KRİTİK: ipucunun sabit bölümü 'sahipsiz / unowned' vaat etmez (TR + EN) — kapsamı yalnız `kapsamMetni` söyler", () => {
@@ -88,7 +100,7 @@ describe("INC-D-69 (7) — ev sahibi ayrıntısında yüz doğrulanamadı uyarı
   it("KRİTİK: nokta görünürlüğü doğrulanmadıysa ev sahibi uyarıyı sonuç kartındaki metinle görür", async () => {
     mockKip = "pet_owner";
     const u = await ac({ nokta_gorunurlugu_dogrulanmadi: true });
-    expect(u.getByTestId("ai-nokta-uyarisi-9").props.children).toBe(T("ai.ortak.noktaGorunurluguUyarisi"));
+    expect(u.getByTestId("ai-nokta-uyarisi-9").props.children).toBe(T("ai.hayvanSahibi.noktaUyarisi")); // BG42: günlük dil
   });
   it.each([["false", { nokta_gorunurlugu_dogrulanmadi: false }], ["alan yok", {}], ["ayrıntı yok", null], ["metin", "ham"]])(
     "KARŞIT: %s → uyarı YOK", async (_ad, ayrinti) => {

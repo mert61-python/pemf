@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Mail, Lock, Eye, EyeOff, Check, X, ArrowRight, GraduationCap, User, Phone, Building2, MapPin, Home, Stethoscope } from "lucide-react-native";
 import type { ComponentType } from "react";
 import { colors, spacing, radius, typography, rf, rs, touch } from "@/theme/tokens";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 import { passwordChecks, isPasswordValid, isEmailValid, isResearchEmail } from "@/services/authApi";
 import { signUpUser, signInUser, sendPasswordReset } from "@/services/supabaseAuth";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
@@ -29,8 +30,11 @@ type Mode = "login" | "register" | "reset";
 /**
  * CH1 · Y151 (çoklu hesap): `hesapEkleme` → "Hesap ekle" kipi. Etkin hesap bu cihazda AÇIK KALIR (park edildi); giriş yapılan yeni hesap
  * etkin olur, ikisi arasında üst menüdeki "E-posta hesapları"ndan geçilir. `onVazgec` → giriş yapmadan önceki hesaba dön.
+ * BG81: `sessionEnded` → oturum kendiliğinden bitti; ekran nedenini söyler (eskiden giriş ekranı birden geliyordu).
  */
-export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: boolean; onVazgec?: () => void } = {}) {
+export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false }: {
+  hesapEkleme?: boolean; onVazgec?: () => void; sessionEnded?: boolean;
+}) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: winW, height: winH } = useWindowDimensions();
@@ -74,16 +78,18 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
   const emailOk = isEmailValid(email);
   const pwOk = isPasswordValid(password);
   const confirmOk = !isRegister || (confirm.length > 0 && confirm === password);
-  // .edu (araştırma) e-postasında kliniğe gerek yok → klinik alanları opsiyonel; yalnız ad+soyad zorunlu.
-  const isResearchReg = isRegister && isResearchEmail(email);
-  // Kayıtta zorunlu: ad, soyad (+ klinik değilse klinik adı/şehir/ilçe). (ünvan/telefon/adres opsiyonel)
-  const profileOk = !isRegister || !!(
-    firstName.trim() && lastName.trim() &&
-    (isResearchReg || (clinicName.trim() && city.trim() && district.trim()))
-  );
-  const canSubmit = emailOk
-    && (isReset ? true : isRegister ? pwOk && confirmOk && profileOk : password.length > 0)
-    && !loading;
+  const isResearchReg = isRegister && isResearchEmail(email); // .edu: "Klinik" yerine "Kurum" yazar
+  // Kayıtta zorunlu yalnız ad + soyad; klinik adı / şehir / ilçe isteğe bağlı (Y771 (7) — hayvan sahibinin kliniği yoktur).
+  const profileOk = !isRegister || !!(firstName.trim() && lastName.trim());
+  /** BG18 · BG36: gönderilemiyorsa İLK eksik. Basınca hata olarak, kayıtta basmadan da düğmenin üstünde yazar — düğme sessizce ölü kalmaz. */
+  const eksik = ((): string | null => {
+    if (!profileOk) return t("giris.hata.adSoyadEksik");
+    if (!emailOk) return email.trim() ? t("giris.hata.gecersizEposta") : t("giris.hata.epostaYaz");
+    if (isRegister && !pwOk) return t("giris.hata.sifreKurallari");
+    if (!confirmOk) return confirm ? t("giris.hata.sifrelerEslesmiyor") : t("giris.hata.sifreTekrarYaz");
+    return mode === "login" && password.length === 0 ? t("giris.hata.sifreGir") : null;
+  })();
+  const canSubmit = !eksik && !loading;
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -111,14 +117,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
 
   const doSubmit = async () => {
     setError(""); setNotice("");
-    if (!emailOk) { setError(t("giris.hata.gecersizEposta")); return; }
-    if (isRegister && !pwOk) { setError(t("giris.hata.sifreKurallari")); return; }
-    if (isRegister && !confirmOk) { setError(t("giris.hata.sifrelerEslesmiyor")); return; }
-    if (isRegister && !profileOk) {
-      setError(isResearchReg ? t("giris.hata.adSoyadEksik") : t("giris.hata.klinikBilgisiEksik"));
-      return;
-    }
-    if (!isReset && !isRegister && password.length === 0) { setError(t("giris.hata.sifreGir")); return; }
+    if (eksik) { setError(eksik); return; }
     setLoading(true);
 
     // Şifre sıfırlama — e-postaya bağlantı gider; yeni şifre onay-sayfasında belirlenir (Supabase).
@@ -225,6 +224,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
                   <Text style={styles.eklemeVazgecMetni}>{t("giris.hesapEkleme.vazgec")}</Text>
                 </TouchableOpacity>
               ) : null}
+            </View>
+          ) : null}
+          {sessionEnded ? (
+            <View style={styles.eklemeBandi} accessibilityRole="alert" testID="giris-oturum-bitti">
+              <Text style={styles.eklemeMetni}>{t("giris.oturumBitti")}</Text>
             </View>
           ) : null}
           <View style={styles.card}>
@@ -364,6 +368,9 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
                 )}
               </View>
             )}
+            {showRules && confirm.length > 0 && !confirmOk ? (
+              <Text style={styles.alanNotu} testID="giris-sifre-farkli">{t("giris.hata.sifrelerEslesmiyor")}</Text>
+            ) : null}
 
             {/* Şifre kuralları (kayıt + sıfırlama) — canlı gösterge */}
             {showRules && (
@@ -378,7 +385,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
             {/* Klinik bilgileri (yalnız Kayıt) */}
             {isRegister && (
               <>
-                <Text style={styles.sectionLabel}>{isResearchReg ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik")}</Text>
+                <Text style={styles.sectionLabel}>{localeUpperCase(isResearchReg ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik"))}</Text>
                 <ProfileField Icon={Building2} value={clinicName} onChange={(t) => { setClinicName(t); setError(""); }} placeholder={isResearchReg ? t("giris.klinik.kurumAdi") : t("giris.klinik.ad")} autoCapitalize="words" inputRef={clinicNameRef} onSubmitEditing={() => cityRef.current?.focus()} />
                 <View style={styles.row}>
                   <ProfileField Icon={MapPin} value={city} onChange={(t) => { setCity(t); setError(""); }} placeholder={t("giris.klinik.sehir")} flex autoCapitalize="words" inputRef={cityRef} onSubmitEditing={() => districtRef.current?.focus()} />
@@ -406,11 +413,12 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
                 "gönderildi" deyip hiçbir şey yapmıyor, kullanıcıyı gelmeyen bir e-postayı
                 beklemeye itiyordu. Şifre unutulduysa "Şifremi unuttum" akışı zaten var. */}
 
-            {/* Gönder */}
+            {isRegister && eksik && !error ? <Text style={styles.eksik} testID="giris-eksik">{eksik}</Text> : null}
+            {/* Gönder — eksik varken soluk ama BASILIR: basınca neden olmadığını söyler (BG18). */}
             <TouchableOpacity
               style={[styles.submit, !canSubmit && styles.submitDisabled]}
               onPress={submit}
-              disabled={!canSubmit}
+              disabled={loading}
               accessibilityRole="button"
             >
               {loading ? (
@@ -561,7 +569,7 @@ const styles = StyleSheet.create({
   // UX-076 (Y562): kutu ≥ 44 px dokunma hedefi (39 px idi; 320 px telefonda daha az) — taban ölçekle aşağı inmez.
   input: { flex: 1, color: colors.text, fontSize: typography.body, paddingVertical: spacing.md, minHeight: touch.min },
   row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  sectionLabel: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", marginTop: spacing.xs },
+  sectionLabel: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "800", letterSpacing: 0.5, marginTop: spacing.xs },
   eyeBtn: { position: "absolute", right: spacing.md, height: "100%", justifyContent: "center", paddingLeft: spacing.sm },
 
   rules: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: rs(-2) },
@@ -582,6 +590,8 @@ const styles = StyleSheet.create({
   eduHintText: { color: colors.violet, fontSize: typography.caption, flex: 1 },
 
   error: { color: colors.danger, fontSize: typography.small, textAlign: "center" },
+  alanNotu: { color: colors.danger, fontSize: typography.small },
+  eksik: { color: colors.textMuted, fontSize: typography.small, textAlign: "center" },
   notice: { color: colors.success, fontSize: typography.small, textAlign: "center" },
   submit: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm,

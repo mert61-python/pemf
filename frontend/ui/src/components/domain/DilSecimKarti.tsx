@@ -20,13 +20,14 @@ import { useToast } from "@/components/ui/ToastProvider";
 
 /** Dil seçiminin TEK yolu (Y184: Ayarlar kartı + giriş / karşılama ekranlarının `DilSecici`'si AYNI kaydı kullanır). */
 export function useDilSecimi(): { etkin: Dil; sec: (d: Dil) => Promise<void> } {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const { showToast } = useToast();
   const etkin: Dil = i18n.language === "en" ? "en" : "tr";
 
   const sec = async (d: Dil) => {
     const { dil, kaydedildi } = await dilSec(d);
-    if (!kaydedildi) showToast(t("ayarlar.dil.kayitHatasi"), "error");
+    // DA-36: bu işlev, basıldığı çizimin dilinden kalma `t`yi taşır → ileti AZ ÖNCE seçilen dilde o an okunur.
+    if (!kaydedildi) showToast(i18n.t("ayarlar.dil.kayitHatasi"), "error");
     if (backendBuMakinede()) {
       await apiPost("/settings/arayuz-dili", { dil }, null, { silent: true });
     }
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  secenekSecili: { backgroundColor: colors.primary },
+  secenekSecili: { backgroundColor: colors.primaryStrong, borderColor: colors.primaryStrong }, // DA-36: beyaz yazı 4,5:1
   secenekMetni: { color: colors.primary, fontWeight: "700" },
   secenekMetniSecili: { color: "#fff" },
 });

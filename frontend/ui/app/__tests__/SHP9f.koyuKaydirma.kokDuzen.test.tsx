@@ -5,6 +5,8 @@
  */
 import React from "react";
 
+import { colors } from "@/theme/tokens";
+
 function yukle(os: string) {
   jest.isolateModules(() => {
     jest.doMock("react", () => React);
@@ -22,20 +24,25 @@ function yukle(os: string) {
   });
 }
 
-const g = globalThis as unknown as { document?: { documentElement?: { style: Record<string, string> } } };
+type Stil = Record<string, string> & { setProperty: (ad: string, deger: string) => void };
+const g = globalThis as unknown as { document?: { documentElement?: { style: Stil } } };
+const bosStil = (): Stil => { const s = { setProperty: (ad: string, deger: string) => { (s as Record<string, string>)[ad] = deger; } } as Stil; return s; };
 afterEach(() => {
   delete g.document;
 });
 
 it("KRITIK SHP-9 f: web — belge kökü color-scheme: dark", () => {
-  g.document = { documentElement: { style: {} } };
+  g.document = { documentElement: { style: bosStil() } };
   yukle("web");
   expect(g.document.documentElement!.style.colorScheme).toBe("dark");
+  // 2.4.4 DA1: yer tutucu, yazılmış değerden ayırt edilir (react-native-web `styles.placeholder` bu değişkeni okur)
+  expect(g.document.documentElement!.style["--placeholderTextColor"]).toBe(colors.textMuted);
+  expect(colors.textMuted).not.toBe(colors.text);
 });
 
 it("KARŞIT SHP-9 f: native — belge yok, kök düzen yine yüklenir (çökme yok)", () => {
   expect(() => yukle("android")).not.toThrow();
-  g.document = { documentElement: { style: {} } };
+  g.document = { documentElement: { style: bosStil() } };
   yukle("ios");
   expect(g.document.documentElement!.style.colorScheme).toBeUndefined(); // native'de belgeye dokunulmaz
 });

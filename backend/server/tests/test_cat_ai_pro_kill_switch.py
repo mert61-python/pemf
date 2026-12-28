@@ -1,18 +1,14 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""Y142 (S-AI1.5, sahip 2026-10-13) — KEDİ AI Pro KAPALI DÖNGÜ SÜRÜŞÜ, kabin ↔ EM eğitim çerçevesi tezgâhta doğrulanana dek KAPALI.
+"""Y764 (sahip 26-12, Y142'nin yerine) — kedi AI Pro sürüşü üründe AÇIK; `PEMF_KEDI_AIPRO_SURUS` artık KAPATMA bayrağıdır.
 
-ÖLÇÜLEN DURUM (AI-1 K2 · AI incelemesi §2.1): kedi AI Pro onaylanınca `cat_organ` konumu `em_kedi`ye verilip 7 bobin
-sürülüyordu. Hocanın uyarısı "EM'e henüz güvenme, bobine gönderme": kedi kabin çerçevesi ile EM eğitim çerçevesinin aynı
-olduğu hiçbir ölçümle kanıtlanmadı; kabin içi eğitim dışı hedef yalnız `ood` ile İŞARETLENİP SÜRÜLÜYORDU.
+SÖZLEŞME: bayrak kapalı bir değer taşıyorsa (`0|false|no|off` ya da yazım hatası) kedi modeliyle AI Pro seansının BAŞLATILMASI, onay
+MÜHRÜ ve BOBİN SÜRÜŞÜ eylem söyleyen iletiyle REDDEDİLİR. Analiz, hazırlık, öneri (`/propose`) ve onay ekranı GÖRÜNÜR kalır; öneri yanıtı
+sürüşün kapalı olduğunu söyler. Kapı uçtan uca: `/start` (onay YANMAZ), sürüş anı (`/frame` mühür kapısı) ve EN ALT sürüş katı
+(`_drive_coils_ai_pro` — döngü ve `/frame` ortak), GPU servisi kolu dahil. Elle seans, araştırma sağlayıcıları ve ACİL DURDUR
+ETKİLENMEZ (Ö.4-Y8). Bayrak hiç verilmemişken geçerli varsayılan: test_cat_ai_pro_drive_default.py.
 
-SÖZLEŞME (Y142): kedi sağlayıcısıyla AI Pro seansının BAŞLATILMASI ve BOBİN SÜRÜŞÜ açık bir bayrak (`PEMF_KEDI_AIPRO_SURUS`)
-verilene dek REDDEDİLİR — eylem söyleyen Türkçe iletiyle. Bayrak yok / boş / bozuk → KAPALI (yalnız `1|true|yes|on` açar).
-Analiz, hazırlık, öneri (`/propose`) ve onay ekranı GÖRÜNÜR kalır; öneri yanıtı sürüşün kapalı olduğunu söyler, onay ucu
-onay MÜHRÜ basmaz (onay = "otonom tedaviyi başlatıyorum" beyanı; başlatılamayan tedavi için kayda "onaylandı" yazılmaz).
-Kapı uçtan uca: `/start` (onay YANMAZ), sürüş anı (`/frame` mühür kapısı) ve EN ALT sürüş katı (`_drive_coils_ai_pro` —
-döngü ve `/frame` ortak) — GPU servisi kolu dahil. Elle seans (Kontrol), araştırma sağlayıcıları ve ACİL DURDUR ETKİLENMEZ
-(Ö.4-Y8). Bayrak açıkken bugünkü davranış AYNEN (süitin geri kalanı bayrak açık koşar — `conftest._kedi_aipro_surus_bugunku`).
+Eski başlatıcı (2.4.3 ve öncesi) bayrağı koşulsuz "0" gönderir → o kurulumda kedi, başlatıcı güncellenene dek bu kapıyla kapalı kalır.
 
 KAPI: GERÇEK onay akışı + GERÇEK `HardwareController` (kayıtçı kuyruk, firmware aynası) + GERÇEK `/frame` / döngü / sürüş.
 ⚠️ Beklenen metin ve bayrak değerleri BURADA sabittir (ürün sabitinden OKUNMAZ — mutasyon hedefi ölçütü taşımasın).
@@ -23,7 +19,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-import pemf_testkit
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit.kd_kalibrasyon_yardimci import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
@@ -31,16 +26,16 @@ from pemf_testkit.kd_kalibrasyon_yardimci import (
 
 BAYRAK = "PEMF_KEDI_AIPRO_SURUS"
 MESAJ = (
-    "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; "
+    "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; "
     "seansı Seans ekranından elle başlatın."
 )
 D7 = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
 P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
 
-#: Kapalı sayılması GEREKEN değerler (None = değişken YOK). Boş dize ve sayı benzeri bozuk değerler AÇMAZ.
-KAPALI = [None, "", " ", "0", "false", "off", "no", "bozuk", "1x", "2", "evet"]
-#: Açan değerler (araştırma bayrağıyla AYNI anlam: kırpılır, küçük harfe çevrilir).
-ACIK = ["1", "true", "yes", "on", " ON ", "True"]
+#: Kapatan değerler: yazım hatası ve sayı benzeri bozuk değerler de KAPATIR (kapatmak isteyenin hatası bobini açık bırakmaz).
+KAPALI = ["0", "false", "off", "no", "bozuk", "1x", "2", "evet"]
+#: Açık değerler (None = değişken YOK → ürün varsayılanı, Y764).
+ACIK = [None, "1", "true", "yes", "on", " ON ", "True"]
 
 
 def _bayrak(mp, deger):
@@ -115,27 +110,7 @@ def _urun_predict_sakla():
 # ── /start: başlatma REDDEDİLİR, onay YANMAZ ────────────────────────────────────────────────────────────────────────────
 
 
-def test_YAPISAL_S_AIK6_bayrak_device_env_ve_launcher_ile_TASINIR_varsayilan_KAPALI():
-    """S-AIK.6 açık #1 (LN L8): bayrağın taşıyıcısı yazılı — `infra/deploy/device.env` satırı `=0` (servis kurulumu NSSM'e yazar) ve
-    launcher backend ortamına KOŞULSUZ `"0"` varsayılanla geçirir (ortamdaki değer korunur). Y142 bayrağı KAPALI kalır.
-    MUTASYON: satırı silin / `=1` yapın ya da launcher varsayılanını `"1"` yapın → KIRMIZI."""
-
-    kok = pemf_testkit.kok()
-    satir = [
-        s
-        for s in (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
-        if s.startswith(f"{BAYRAK}=")
-    ]
-    assert satir == [f"{BAYRAK}=0"], f"device.env taşıyıcısı yok ya da KAPALI değil: {satir}"
-    rs = (kok / "launcher" / "core" / "src" / "install.rs").read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert f'pub const ENV_KEDI_AIPRO_SURUS: &str = "{BAYRAK}";' in rs, "launcher sabiti yok"
-    assert (
-        "        ENV_KEDI_AIPRO_SURUS.to_string(),\n        getenv(ENV_KEDI_AIPRO_SURUS)\n"
-        "            .filter(|v| !v.trim().is_empty())\n            .unwrap_or_else(|| \"0\".to_string()),"
-    ) in rs, "launcher bayrağı geçirmiyor ya da varsayılanı KAPALI değil"
-
-
-@pytest.mark.parametrize("deger", KAPALI, ids=lambda d: "YOK" if d is None else repr(d))
+@pytest.mark.parametrize("deger", KAPALI, ids=repr)
 def test_KRITIK_Y142_bayrak_KAPALIYKEN_kedi_AI_Pro_BASLATILMAZ_onay_YANMAZ(o, monkeypatch, deger):
     from pemf_backend.ai import ai_approval
 
@@ -153,7 +128,7 @@ def test_KRITIK_Y142_bayrak_KAPALIYKEN_kedi_AI_Pro_BASLATILMAZ_onay_YANMAZ(o, mo
 
 
 def test_KRITIK_Y142_GPU_kolu_dahil_baslatma_REDDEDILIR(o, monkeypatch):
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     gpu = _gpu_kolu(o, monkeypatch)
     pid = _onayli_kayit()
     r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid})
@@ -169,7 +144,7 @@ def test_KRITIK_Y142_GPU_kolu_dahil_baslatma_REDDEDILIR(o, monkeypatch):
 def test_KRITIK_Y142_onay_ucu_bayrak_KAPALIYKEN_kedi_onerisini_ONAYLAMAZ(o, monkeypatch):
     from pemf_backend.ai import ai_approval
 
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     rec = ai_approval.create("ai_pro", {"organ_id": 2, "duration_minutes": 5, "model": "kedi"})
     r = o.c.post("/api/ai/pro/approve", json={"proposal_id": rec["id"], "operator_email": "hekim@test.local"})
     assert r.status_code == 409, f"başlatılamayacak tedavi için onay mührü basıldı ({r.status_code}): {r.text[:200]}"
@@ -185,7 +160,7 @@ def test_KRITIK_Y142_REDDET_ve_bulunamayan_oneri_DAVRANISI_AYNI(o, monkeypatch):
     """Red ucu kapıdan ETKİLENMEZ (gerekçe kayda geçer); bilinmeyen öneri yine 404."""
     from pemf_backend.ai import ai_approval
 
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     rec = ai_approval.create("ai_pro", {"organ_id": 2, "duration_minutes": 5, "model": "kedi"})
     r = o.c.post("/api/ai/pro/reject", json={"proposal_id": rec["id"], "reason": "sürüş kapalı — elle uygulanacak"})
     assert r.status_code == 200 and ai_approval.get(rec["id"])["status"] == "rejected", r.text[:200]
@@ -218,7 +193,7 @@ def _taze_kedi(o, organ: int = 2):
 
 
 def test_KRITIK_Y142_oneri_GORUNUR_kalir_ve_SURUSUN_KAPALI_oldugunu_soyler(o, monkeypatch):
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     _taze_kedi(o)
     r = o.c.post("/api/ai/pro/propose", json={"organ_id": 2, "duration_minutes": 5})
     assert r.status_code == 200, (
@@ -249,7 +224,7 @@ def test_KARSIT_Y142_bayrak_ACIKKEN_oneri_ve_durum_SURUS_ACIK_der(o, monkeypatch
 def test_KRITIK_Y142_EN_ALT_KAT_muhurlu_kedi_seansinda_surus_BOBIN_SURMEZ(o, monkeypatch):
     from pemf_backend.device import estop_mandali
 
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     ap.muhurlu_seans_yaz(o.api, sure_dk=10, model="kedi")
     once = ap.paket_sayisi(o)
     with estop_mandali.surus_baglami(estop_mandali.nesil()):
@@ -265,7 +240,7 @@ def test_KRITIK_Y142_EN_ALT_KAT_muhurlu_kedi_seansinda_surus_BOBIN_SURMEZ(o, mon
 
 @pytest.mark.parametrize("gpu", [False, True], ids=["CPU", "GPU_servisi"])
 def test_KRITIK_Y142_kare_yolu_muhurlu_kedi_seansinda_SURMEZ_ve_seans_SURULEBILIR_sayilmaz(o, monkeypatch, gpu):
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     sayac = _gpu_kolu(o, monkeypatch) if gpu else None
     # ⚠️ Etkin model AÇIKÇA kedi: önceki testten kalan model (ör. "sahte") mühürle uyuşmazsa sürüş anı kapısı model
     # uyuşmazlığından zaten False döner ve Y142 katmanı ölçülmez (mutasyonla görüldü: CPU kolu yalnız bu yüzden yeşildi).
@@ -334,7 +309,7 @@ def _dongu_bir_tur(o, monkeypatch):
 
 
 def test_KRITIK_Y142_DONGU_muhurlu_kedi_seansi_bir_turda_BOBIN_SURMEZ(o, monkeypatch):
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     once = _dongu_bir_tur(o, monkeypatch)
     assert not ap.surus_paketleri(o, once) and not ap.calisan(o), (
         f"bayrak kapalıyken döngü kediyi sürdü: çalışan={ap.calisan(o)}"
@@ -415,7 +390,7 @@ def test_KRITIK_AP17_bayrak_ACIKKEN_ODAKsiz_muhurlu_kedi_SURMEZ_em_kedi_GPU_CAGR
 
 
 def test_KRITIK_Y142_ELLE_seans_ve_ACIL_DURDUR_ETKILENMEZ(o, monkeypatch):
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     r = o.c.post(
         "/api/session/start",
         json={"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]},
@@ -464,7 +439,7 @@ def test_KRITIK_Y142_ARASTIRMA_saglayicisi_kedi_bayragindan_ETKILENMEZ(o, monkey
         def xai_sensitivity(self, *a, **k):
             return None
 
-    _bayrak(monkeypatch, None)
+    _bayrak(monkeypatch, "0")
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setitem(ai_pro_hedef.SAGLAYICILAR, "sahte", _Sag())
     pid = _onayli_kayit(model="sahte")

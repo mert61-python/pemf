@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """AP-17 (istem 48 · sahip 14 Kasım): kedi AI Pro sağlayıcısı mühürde ODAK ayarı YOKSA bobin SÜRMEZ (fail-closed, duty 0) — hocanın
 `em_kedi` doz modeline (GPU servisi ya da CPU-yerel) DÜŞMEZ. Araştırma sağlayıcılarıyla (petri / fantom) AYNI kural: sürüş kaynağı
-yalnız ODAK (CST alan tablosu). Bugün Y142 kedi sürüşünü kapalı tuttuğu için yol ulaşılamaz; bayrak açılmadan ÖNCE kapanır.
+yalnız ODAK (CST alan tablosu). Kedi sürüşü Y764 ile üründe açık: bu kural artık canlı yoldur.
 EN ALT sahte: hoca doz fonksiyonları (`_predict_and_drive_gpu` / `_cpu`) — çağrılırsa SAYILIR ve sıfır olmayan doz döner (sahte yeşil yok).
 Y369 (sahip 04-12): hocanın em_kedi modeli ve o iki fonksiyon SİLİNDİ — fikstür artık yokluklarını doğrular (geri gelirse KIRMIZI)."""
 

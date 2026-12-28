@@ -23,6 +23,17 @@
  */
 
 /**
+ * BG95: "Tümünü gör" tamamı görünen bildirimde de çıkıyordu (sezgi 34 karakter / satır sayar, geniş ekranda satıra 80+ sığar).
+ * Web'de (ürünün ekranı) kapalı metnin DOM kutusu ÖLÇÜLÜR: içerik kutudan taşıyorsa kırpılmıştır. Ölçülemiyorsa (native, çizilmemiş
+ * kutu = 0 px) `null` → çağıran `kirpikOlabilir` sezgisinde kalır; yukarıdaki güvence (dokunuş HER ZAMAN açar) aynen.
+ */
+export function kirpildiMi(dugum: unknown): boolean | null {
+  const k = dugum as { clientHeight?: number; clientWidth?: number; scrollHeight?: number; scrollWidth?: number } | null;
+  if (!k?.clientHeight || !k.clientWidth || k.scrollHeight === undefined || k.scrollWidth === undefined) return null;
+  return k.scrollHeight > k.clientHeight + 1 || k.scrollWidth > k.clientWidth + 1;
+}
+
+/**
  * Bir satıra sığdığı VARSAYILAN karakter sayısı.
  *
  * ⚠️ Kasten DÜŞÜK (dar sütunlara göre): sezgi, kırpılmayı KAÇIRMAKTANSA fazladan ipucu

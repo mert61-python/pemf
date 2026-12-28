@@ -25,6 +25,7 @@ import { Crosshair } from "lucide-react-native";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { AI_TIMEOUT_MS, apiGet, apiPost, KAMERA_TIMEOUT_MS } from "@/services/apiClient";
 import { ondalikMetni } from "@/i18n/dil";
+import { measureText } from "@/utils/measureText";
 import {
   KabinKalibrasyonPaketi,
   type AlanKalibrasyonuDurumu,
@@ -70,6 +71,8 @@ interface IsaretOzeti {
 interface Durum {
   var: boolean;
   gecerli: boolean;
+  /** Dosya okunamadı / bozuk (yalnız nedeni belirtir; metin `hataMetni`). */
+  hata?: string | null;
   hataMetni?: string;
   kaynak?: "isaret" | "elle" | null;
   isaret?: IsaretOzeti | null;
@@ -119,7 +122,7 @@ const gecerliSayi = (s: string) => s.trim() !== "" && Number.isFinite(sayi(s));
 const BOS_FANTOM = { kalinlik: "", derinlik: "", boy: "", en: "" };
 const bosOlcu = (): Olcu[] => Array.from({ length: 4 }, () => ({ sol: "", on: "" }));
 const olculen = (o: Olcu[]) => o.filter((x) => gecerliSayi(x.sol) && gecerliSayi(x.on)).length;
-const cm = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(1));
+const cm = (v: number | null | undefined) => (v == null ? "—" : ondalikMetni(v, 1));
 /** KA KP15: "son oynama" notunun temel akışta gösterildiği süre (ms) — 24 saat. */
 const SON_OYNAMA_GOSTERIM_MS = 24 * 3600 * 1000;
 /**
@@ -133,6 +136,8 @@ export const ISARET_DURUM_YOKLAMA_MS = 5000;
  * işaretsiz duruyor, canlı görüntü sanılıyordu. Kare denetim saatiyle yazılır; bu süre dolunca ya da sunucuda daha yeni denetim olunca ESKİ.
  */
 export const ISARET_KARE_TAZE_MS = 15000;
+/** DA-20 (G5b3c-DG-2): günlük kartta geçen "Doğrula" sonucu bu kadar durur, sonra kart tek durum satırına döner (sonuç Servis'te kalır). */
+export const DOGRULAMA_SONUCU_MS = 60000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
@@ -231,7 +236,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       if (kutuya("lens", o)) setLens((p) => (p.sol || p.on || p.taban ? p : o)); // kullanıcının yazdığı EZİLMEZ
     }
     if (d.fantom) {
-      const metin = (alan: string, v: number | null | undefined) => String(kutuya(alan, v) ?? "");
+      // BG70: kutu dilin ondalık işaretiyle dolar; en çok 3 basamak (0,01 mm) — yeniden kaydedince ölçü değişmez.
+      const metin = (alan: string, v: number | null | undefined) => {
+        const gelen = kutuya(alan, v);
+        return gelen == null ? "" : measureText(gelen, 3);
+      };
       const g = {
         kalinlik: metin("kalinlik", d.fantom.kalinlikCm),
         derinlik: metin("derinlik", d.fantom.tumorDerinligiCm),
@@ -243,7 +252,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
     const lensTaban = kutuya("taban", d.olculenLensTabanCm);
     if (lensTaban != null) {
       const yuk = d.tabanYukseltmesiCm ?? 0;
-      setTabanUzaklik((s) => s || String(Math.round((lensTaban - yuk) * 10) / 10));
+      setTabanUzaklik((s) => s || measureText(lensTaban - yuk, 1));
     }
   }, []);
 
@@ -288,6 +297,14 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       setMesaj(detail ?? t("ai.kalibrasyon.hata"));
     }
   };
+
+  // DA-20 (G5b3c-DG-2 / PUI-5): günlük kart "yalnız engel varsa tek düğme"dir — engeli kaldıran Doğrula'nın bölümü süresiz kalmaz.
+  const dogrulamaBitti = dogrulaGunlukte && !durum?.eski && dogrulama?.gecti === true;
+  useEffect(() => {
+    if (!dogrulamaBitti) return undefined;
+    const id = setTimeout(() => setDogrulaGunlukte(false), DOGRULAMA_SONUCU_MS);
+    return () => clearTimeout(id);
+  }, [dogrulamaBitti]);
 
   const kareAl = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Kare Al düğmeleri aynı koşulla pasif; baslat kareAl'ı yalnız bu koşul yanlışken çağırır */
@@ -497,6 +514,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   // KA KP11 (istem 112): dosyada son iyi poz var (sürüş onu kullanır) ama SON denetim geçersiz (0 / 9, kalite, yetersiz …) → yeşil "konum
   // hazır" DEĞİL, sarı "son geçerli konum kullanılıyor" + sunucunun neden / eylem metni (kalite kaldıysa `ai.kalite.*` metni).
   const sonGecersiz = !!durum?.gecerli && isr?.gecerli === false;
+  // DA-12 (INC-M-3 (2)): sunucu metni "kabin işaretleri bulunamadı" der; işaretler GÖRÜNÜYORSA bu yanlıştır — eksik olan konumun hesabı.
+  // Bozuk kalibrasyon dosyasında (`hata`) sunucunun nedeni AYNEN.
+  const konumYokMetni = durum && !durum.hata && (isr?.gorunen ?? 0) > 0
+    ? t("ai.kalibrasyon.isaret.konumHesaplanmadi")
+    : (durum?.hataMetni ?? t("ai.kalibrasyon.durumYok"));
   const isaretMetni = !durum
     ? null
     : isaretSayili && sonGecersiz
@@ -507,7 +529,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         ? t("ai.kalibrasyon.isaret.durumHazirDegil", {
             n: isr?.gorunen,
             toplam: isr?.toplam,
-            eylem: isr?.eylem ?? durum.hataMetni ?? t("ai.kalibrasyon.durumYok"),
+            eylem: isr?.eylem ?? konumYokMetni,
           })
         : t("ai.kalibrasyon.isaret.durumBilinmiyor");
   // KA KP15: "son oynama" notu yalnız son 24 saatteyse (eski oynama temel akışı kalabalıklaştırmasın; kayıt dosyada kalır)
@@ -566,7 +588,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
                         birim={t("ai.kalibrasyon.birimCm")}
                         value={o.sol}
                         onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, sol: s } : x)))}
-                        placeholder={t("ai.kalibrasyon.solCm")}
+                        ad={t("ai.kalibrasyon.solCm")}
                         accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.solCm")}`}
                         testID={`kabin-kalibrasyonu-sol-${i}`}
                       />
@@ -574,7 +596,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
                         birim={t("ai.kalibrasyon.birimCm")}
                         value={o.on}
                         onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, on: s } : x)))}
-                        placeholder={t("ai.kalibrasyon.onCm")}
+                        ad={t("ai.kalibrasyon.onCm")}
                         accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.onCm")}`}
                         testID={`kabin-kalibrasyonu-on-${i}`}
                       />
@@ -657,7 +679,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         {durumSatiri}
         {fantomEksik ? (
           <Text style={[styles.not, { color: colors.warning, fontWeight: "600" }]} testID="kabin-kalibrasyonu-fantom-eksik">
-            {t("ai.kalibrasyon.fantomEksik")}
+            {t("ai.kalibrasyon.fantomEksikKilitli")}
           </Text>
         ) : null}
       </View>
@@ -671,9 +693,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   // örnek ayarları (günlük ölçü girdisi: altlık, fantom). Doğruluk kapıları ve uçlar AYNEN.
   const kurulumGerekli = !!durum && !durum.gecerli;
   const isaretGunluk = !!durum?.gecerli && isr?.gecerli !== true;
+  // DA-20 (G5b3c-DG-2 / PUI-5): engel kalktıysa işaret bölümü yalnız denetim sürerken ve karesi TAZEYKEN kalır — "⚠ ESKİ görüntü … basın"
+  // uyarısı, durum satırı "hazır" derken süresiz duruyordu.
+  const isaretSonucuTaze = isaretGunlukte && (denetleniyor || (!!isaretKare && !isaretKareEski));
   const dogrulaGunluk = eskiUyari;
   // INC-B-31 I18N-1 · INC-B-32 MET-2: neden başına eylem (sürüş → durdurun · STM belirsiz → kart bağlanınca · teyitsiz → doğrulama
-  // gelince); açık PENCERENİN içinde "açılmaz" değil "bu penceredeki işlemler kilitli". Dördü de "ACİL DURDUR her zaman kullanılabilir".
+  // gelince); açık PENCERENİN içinde yalnız orada gerçekten
+  // kilitli olan kurulum sihirbazı anılır (DA-17 GUV-1: "penceredeki işlemler kilitli" deniyordu, öteki düğmeler çalışıyordu). Dördü de "ACİL DURDUR her zaman kullanılabilir".
   const surusEngeli = (testID: string, pencerede = false) => (
     <Text style={[styles.not, styles.dikkat]} testID={testID}>
       {pencerede
@@ -778,12 +804,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         <>
           <Text style={styles.not}>{t("ai.kalibrasyon.taban.aciklama", { lens: cm(durum.olculenLensTabanCm) })}</Text>
           <View style={styles.satir}>
-            <TextInput
-              style={styles.giris}
-              keyboardType="decimal-pad"
+            <OlcuGirisi
+              birim={t("ai.kalibrasyon.birimCm")}
               value={tabanUzaklik}
               onChangeText={setTabanUzaklik}
-              placeholder={t("ai.kalibrasyon.taban.uzaklik")}
+              ad={t("ai.kalibrasyon.taban.uzaklik")}
               accessibilityLabel={t("ai.kalibrasyon.taban.uzaklik")}
               editable={!mesgul /* R4b-F.2: istek sürerken yazılan yanıtla ezilmesin */}
               testID="kabin-kalibrasyonu-taban-uzaklik"
@@ -906,13 +931,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
             {t("ai.kalibrasyon.durumVar", {
               tarih: tarihSaatMetni(durum.tarih),
               n: durum.konumSayisi ?? 0,
-              px: (durum.izdusumHatasiPx ?? 0).toFixed(2),
+              px: ondalikMetni(durum.izdusumHatasiPx ?? 0, 2),
               cm: cm(durum.lensFarkiCm),
             })}
           </Text>
         ) : (
           <Text style={[styles.durum, styles.uyari]} testID="kabin-kalibrasyonu-durum">
-            {durum.hataMetni ?? t("ai.kalibrasyon.durumYok")}
+            {konumYokMetni}
           </Text>
         )
       ) : null}
@@ -1029,7 +1054,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
                       setLens((p) => ({ ...p, [a]: s }));
                       setSonuc(null);
                     }}
-                    placeholder={etiket}
+                    ad={etiket}
                     accessibilityLabel={etiket}
                     testID={`kabin-kalibrasyonu-lens-${a}`}
                   />
@@ -1070,12 +1095,12 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
               </Text>
               {sonuc.izdusumHatasiPx != null ? (
                 <Text style={styles.not} testID="kabin-kalibrasyonu-izdusum">
-                  {t("ai.kalibrasyon.sonuc.izdusum", { px: sonuc.izdusumHatasiPx.toFixed(2), esik: sonuc.esikler.izdusumPx })}
+                  {t("ai.kalibrasyon.sonuc.izdusum", { px: ondalikMetni(sonuc.izdusumHatasiPx, 2), esik: measureText(sonuc.esikler.izdusumPx) })}
                 </Text>
               ) : null}
               {sonuc.olcumUyumuMm != null ? (
                 <Text style={styles.not} testID="kabin-kalibrasyonu-uyum">
-                  {t("ai.kalibrasyon.sonuc.uyum", { mm: sonuc.olcumUyumuMm.toFixed(1), esik: sonuc.esikler.olcumMm, cm: cm(sonuc.yayilimCm) })}
+                  {t("ai.kalibrasyon.sonuc.uyum", { mm: ondalikMetni(sonuc.olcumUyumuMm, 1), esik: measureText(sonuc.esikler.olcumMm), cm: cm(sonuc.yayilimCm) })}
                 </Text>
               ) : null}
               {sonuc.konumlar.map((k, i) => (
@@ -1095,12 +1120,12 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
                 <Text style={[styles.not, sonuc.lensUyarisi && styles.uyari]} testID="kabin-kalibrasyonu-lens">
                   {sonuc.olculenLensCm
                     ? t("ai.kalibrasyon.sonuc.lens", {
-                        h: sonuc.hesaplananLensCm.map((v) => v.toFixed(1)).join(" / "),
-                        o: sonuc.olculenLensCm.map((v) => v.toFixed(1)).join(" / "),
+                        h: sonuc.hesaplananLensCm.map(cm).join(" / "),
+                        o: sonuc.olculenLensCm.map(cm).join(" / "),
                         yatay: cm(sonuc.lensYatayFarkiCm),
                         dikey: cm(sonuc.lensDikeyFarkiCm),
                       })
-                    : t("ai.kalibrasyon.sonuc.lensOlcumsuz", { h: sonuc.hesaplananLensCm.map((v) => v.toFixed(1)).join(" / ") })}
+                    : t("ai.kalibrasyon.sonuc.lensOlcumsuz", { h: sonuc.hesaplananLensCm.map(cm).join(" / ") })}
                 </Text>
               ) : null}
               {sonuc.gorusAlani?.onCm != null ? (
@@ -1198,7 +1223,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
           </View>
         </View>
       ) : null}
-      {(isaretGunluk || isaretGunlukte) && !kurulumAcik && !servisAcik ? isaretBolumu(true) : null}
+      {(isaretGunluk || isaretSonucuTaze) && !kurulumAcik && !servisAcik ? isaretBolumu(true) : null}
       {(dogrulaGunluk || dogrulaGunlukte) && !kurulumAcik && !servisAcik ? dogrulaBolumu(true) : null}
 
       {/* UX-034: fantom kalınlığı yokken hazırlık 120 sn bekleyip "Kabin kalibrasyonu bölümünden girin" diyordu (alan kapalı
@@ -1236,13 +1261,12 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
                     ["en", t("ai.kalibrasyon.fantom.en")],
                   ] as const
                 ).map(([a, etiket]) => (
-                  <TextInput
+                  <OlcuGirisi
                     key={a}
-                    style={styles.giris}
-                    keyboardType="decimal-pad"
+                    birim={t("ai.kalibrasyon.birimCm")}
                     value={fantom[a]}
                     onChangeText={(s) => setFantom((p) => ({ ...p, [a]: s }))}
-                    placeholder={etiket}
+                    ad={etiket}
                     accessibilityLabel={etiket}
                     editable={!kilitli && !mesgul /* R4b-F.2: istek sürerken yazılan yanıtla ezilmesin */}
                     testID={`kabin-kalibrasyonu-fantom-${a}`}
@@ -1275,26 +1299,32 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
 /**
  * TE-14 (c) (tezgâh 15-12 `kam_14`): ölçü kutusunun birimi yalnız YER TUTUCUDAYDI — dar kutuda "(cm)" kesiliyor ("(cı"), değer
  * yazılınca hiç görünmüyordu. Birim kutunun YANINDA ayrı ve her zaman görünür; kutu satırda esner (geniş kartta uzun yer tutucu sığar,
- * dar ekranda taban `giris.minWidth` aynen). Yer tutucu / erişilebilir ad / testID DEĞİŞMEZ.
+ * dar ekranda taban `giris.minWidth` aynen). Erişilebilir ad / testID DEĞİŞMEZ.
+ * BG70: kutunun adı da yalnız yer tutucudaydı → dolunca hangi kutunun ne olduğu görünmüyordu. Ad artık kutunun ÜSTÜNDE ve hep görünür.
  */
 function OlcuGirisi({
+  ad,
   birim,
   testID,
   ...p
 }: {
+  ad: string;
   birim: string;
   testID: string;
   value: string;
   onChangeText: (s: string) => void;
-  placeholder: string;
   accessibilityLabel: string;
+  editable?: boolean;
 }) {
   return (
-    <View style={styles.olcuKutusu} testID={`${testID}-olcu`}>
-      <TextInput {...p} style={[styles.giris, styles.olcuGirisi]} keyboardType="decimal-pad" testID={testID} />
-      <Text style={styles.birim} testID={`${testID}-birim`}>
-        {birim}
-      </Text>
+    <View style={styles.olcuAlani} testID={`${testID}-alan`}>
+      <Text style={styles.not} testID={`${testID}-ad`}>{ad}</Text>
+      <View style={styles.olcuKutusu} testID={`${testID}-olcu`}>
+        <TextInput {...p} style={[styles.giris, styles.olcuGirisi]} keyboardType="decimal-pad" testID={testID} />
+        <Text style={styles.birim} testID={`${testID}-birim`}>
+          {birim}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -1344,7 +1374,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   // TE-14 (c): kutu + birim tek parça (satır kayınca birim kutudan ayrılmaz); kutu satırda esner.
-  olcuKutusu: { flexDirection: "row", alignItems: "center", gap: spacing.xs, flexGrow: 1, flexShrink: 1, flexBasis: 220 },
+  // DA-50: dar telefonda satır kaysın, kutu 160'ın altına sıkışmasın.
+  olcuAlani: { gap: 2, flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 160 },
+  olcuKutusu: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   olcuGirisi: { flexGrow: 1, flexShrink: 1 },
   birim: { fontSize: typography.small, fontWeight: "700", color: colors.textMuted },
   baglanti: { color: colors.primary, fontSize: typography.small, fontWeight: "700" },

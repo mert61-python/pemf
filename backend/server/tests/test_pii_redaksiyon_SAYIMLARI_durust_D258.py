@@ -174,11 +174,6 @@ def test_KARSIT_saglam_DB_de_sayim_GERCEK(o):
     assert o.c.get("/api/settings/retention").json()["pending"] == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
-)
 def test_KRITIK_arayuz_fiksturu_GERCEK_sayilamadi_yanitiyla_AYNI(o):
     """Arayüz yarısı (`screens/__tests__/veriSaklamaSayilamadi.D258.web.test.tsx`) bu GERÇEK yanıtı okur (pending null). Bayatlarsa
     KIRMIZI; yenilemek: `D258_FIKSTUR_YAZ=1` (S-A2.5)."""

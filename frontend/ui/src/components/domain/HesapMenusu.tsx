@@ -21,6 +21,7 @@ import { Card } from "@/components/ui/Card";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { useAuth } from "@/context/AuthContext";
 import { useLiveData } from "@/context/LiveDataContext";
+import { terimler, type Kip } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { platformConfirm } from "@/services/apiClient";
 import { epostaAnahtari } from "@/services/hesapDeposu";
@@ -32,13 +33,17 @@ export function HesapMenusu({
   visible,
   onClose,
   onTumundenCik,
+  kip,
 }: {
   visible: boolean;
   onClose: () => void;
   /** Kabuğun teardown korumalı çıkışı (AppShell `handleLogout`) — TÜM hesaplardan çıkar. */
   onTumundenCik: () => void;
+  /** Etkin profil — yalnız açıklama metni. BG45: hayvan sahibine jeton, abonelik, PIN anlatılmaz; araştırmada düğmenin adı "Araştırmacı Değiştir". */
+  kip?: Kip | null;
 }) {
   const { t } = useTranslation();
+  const { baslik, cogul } = terimler(t)[kip ?? "veterinarian"];
   const { session, hesaplar, hesabaGec, hesaptanCik, hesapEkle } = useAuth();
   const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
   const op = useOperatorOptional();
@@ -114,7 +119,9 @@ export function HesapMenusu({
           <Card style={styles.kart}>
             <ScrollView contentContainerStyle={styles.govde} showsVerticalScrollIndicator={false}>
               <Text style={styles.baslik}>{t("hesap.menu.epostaHesaplariBuCihaz")}</Text>
-              <Text style={styles.not} testID="hesap-menusu-aciklama">{t("hesap.menu.aciklama")}</Text>
+              <Text style={styles.not} testID="hesap-menusu-aciklama">{kip === "pet_owner"
+                ? t("hesap.menu.aciklamaEvSahibi")
+                : t("hesap.menu.aciklama", { cogul, dugme: t("hesap.operator.baslikDegistir", { baslik }) })}</Text>
               {engel ? (
                 <Text style={[styles.not, styles.uyari]} accessibilityRole="alert" testID="hesap-menusu-engel">{engel}</Text>
               ) : null}
@@ -131,8 +138,7 @@ export function HesapMenusu({
                         disabled={gecPasif}
                         accessibilityRole="button"
                         accessibilityState={{ disabled: gecPasif, selected: etkin }}
-                        aria-disabled={gecPasif}
-                        aria-selected={etkin}
+                        aria-current={etkin ? "true" : undefined}
                         accessibilityLabel={etkin ? t("hesap.menu.etkinHesapEtiketi", { e }) : t("hesap.menu.hesabaGecEtiketi", { e })}
                       >
                         {etkin ? <Check size={rs(15)} color={colors.primary} /> : <View style={{ width: rs(15) }} />}
@@ -145,7 +151,6 @@ export function HesapMenusu({
                         disabled={cikPasif}
                         accessibilityRole="button"
                         accessibilityState={{ disabled: cikPasif }}
-                        aria-disabled={cikPasif}
                         accessibilityLabel={t("hesap.menu.hesaptanCikEtiketi", { e })}
                       >
                         <LogOut size={rs(14)} color={colors.danger} />
@@ -162,7 +167,6 @@ export function HesapMenusu({
                 disabled={!!engel || mesgul}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !!engel || mesgul }}
-                aria-disabled={!!engel || mesgul}
                 accessibilityLabel={t("hesap.menu.hesapEkle")}
               >
                 <UserPlus size={rs(15)} color="#04121F" />

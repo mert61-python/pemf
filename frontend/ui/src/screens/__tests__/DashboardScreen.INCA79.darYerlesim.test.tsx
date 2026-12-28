@@ -6,7 +6,9 @@
  *    "Ayrıntı" SONRADAN açılınca ızgara yüksekliği 0. Tarayıcıda `flexBasis` gerçekten 320 px yükseklik → içerik (454) taşıyor.
  *  - jest yerleşim HESAPLAMAZ → ölçülmüş stil SÖZLEŞMESİ kilitlenir (Yoga ölçümü 360 / 384 / 412; tarayıcı: `ekran_taramasi.py --bosta`).
  *    `nowrap` ile çocukta `auto` + grow 0 + shrink 0 BİRLİKTE gerekli: tek başına ilki 0 yükseklikte kalır, ikincisi kartları dar çizer.
- *  - KARŞIT: geniş ekran ve araştırma ızgarası (iki sütun — kural devreye girmez) AYNEN.
+ *  - KARŞIT: geniş ekran AYNEN.
+ * BG54 (gerçek kullanıcı denemesi A02): araştırmada da alt alta — iki sütunun `flexBasis`i (320 / 260) yükseklik sayılıyor, içerik taşıp
+ * «Son analizler» «Son deneyler»in 4.-5. satırını ve «Geçmiş'te dışa aktar ›» düğmesini örtüyordu → aynı kural iki sütunda.
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),
@@ -116,12 +118,17 @@ describe("INC-A-79 (1) — dar veteriner Ana Ekran: iş kartları içeriği kada
     expect(sutunlar).toEqual([SOL]);
   });
 
-  it("KARŞIT: araştırma ızgarası AYNEN — darda (384) iki esneyen sütun, genişte (1366) yan yana", async () => {
+  it.each([360, 390, 412])("KRİTİK (BG54): araştırmada %i px'te iki sütun da içeriği kadar — biri ötekini örtmez", async (en) => {
     mockMod = "researcher";
-    pencere(384, 800);
-    const dar = await ciz();
-    expect(izgara(dar)).toEqual({ kap: { ...GENIS_KAP, flexDirection: "column", alignItems: "stretch" }, sutunlar: [SOL, SAG] });
-    dar.unmount();
+    pencere(en, 844);
+    const { kap, sutunlar } = izgara(await ciz());
+    expect(kap).toMatchObject({ flexDirection: "column", alignItems: "stretch", flexWrap: "nowrap" });
+    expect(sutunlar).toHaveLength(2);
+    for (const s of sutunlar) expect(s).toMatchObject({ flexBasis: "auto", flexGrow: 0, flexShrink: 0 });
+  });
+
+  it("KARŞIT: araştırma ızgarası geniş ekranda (1366) yan yana — AYNEN", async () => {
+    mockMod = "researcher";
     pencere(1366, 768);
     expect(izgara(await ciz())).toEqual({ kap: GENIS_KAP, sutunlar: [SOL, SAG] });
   });
@@ -149,14 +156,16 @@ describe("INC-A-79 (2) — dar veteriner Ana Ekran: cihaz özeti dört satıra s
     expect(duz(u.getByTestId("ana-cihaz-durumu").props.style).flexWrap).toBe("wrap"); // alt satıra inebilmesinin koşulu
   });
 
-  it("KARŞIT: geniş ekranda ve araştırmada özetin stili AYNEN (en az genişlik yok)", async () => {
+  it("KRİTİK (DA-50, K-G88-1): araştırmada da aynı kural", async () => {
+    mockMod = "researcher";
+    pencere(384, 800);
+    expect(ozet(await ciz()).minWidth).toBe(rs(160));
+  });
+
+  it("KARŞIT: geniş ekranda özetin stili AYNEN (en az genişlik yok)", async () => {
     pencere(1366, 768);
     const genis = await ciz();
     expect(ozet(genis)).toMatchObject({ flexShrink: 1, flexGrow: 1, flexBasis: rs(160) });
     expect(ozet(genis).minWidth).toBeUndefined();
-    genis.unmount();
-    mockMod = "researcher";
-    pencere(384, 800);
-    expect(ozet(await ciz()).minWidth).toBeUndefined();
   });
 });

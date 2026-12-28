@@ -62,7 +62,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
-import { ekraniCiz, ileti, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
+import { ekraniCiz, etiketeBas, ileti, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -111,8 +111,8 @@ async function evSahibiDegerlendir(yanit: unknown, kimlik: number | null = 41, e
 it("KRİTİK UX-104: sonuç kartında 'Veterinere gönder' — tek dokunuşla KAYDIN PDF'i istenir", async () => {
   await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 });
   expect(postlar("/ai/log")).toHaveLength(1);
-  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinereGonder"));
-  await metneBas(s, T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu"));
   await s.bosalt(6);
   expect(getler("/ai/log/41/pdf").length).toBeGreaterThan(0);
 });
@@ -120,36 +120,104 @@ it("KRİTİK UX-104: sonuç kartında 'Veterinere gönder' — tek dokunuşla KA
 it("KARŞIT: yüz bulunamadı (kayıt yazılmaz) → düğme YOK", async () => {
   await evSahibiDegerlendir({ status: "success", detected: false, fgs_total: null });
   expect(postlar("/ai/log")).toHaveLength(0);
-  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
 });
 
 it("KARŞIT: kayıt yazılamadı (kimlik yok) → düğme YOK; 'Yeni Fotoğraf' düğmeyi kaldırır", async () => {
   await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, null);
-  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
 });
 
 it("'Yeni Fotoğraf' → önceki kaydın düğmesi kalkar", async () => {
   await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 });
-  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinerRaporu"));
   await metneBas(s, T("ai.hayvanSahibi.yeniFotograf"));
   await s.bosalt(4);
-  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
 });
 
 it("KARŞIT: kayıt isteği AĞ HATASIYLA düştü (kimlik yok) → düğme YOK, analiz sonucu AYNEN", async () => {
   await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 41,
     (y) => (y === "/ai/log" ? { hata: new TypeError("Failed to fetch") } : undefined));
   expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.hafif"));
-  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
 });
 
-it("bilgisayarda (sunucu bu makinede): PDF Raporlar klasörüne yazılır, ileti dosya adını söyler; hasta adı yoksa dosya adı 'analiz'", async () => {
+it("KRİTİK BG40: bilgisayarda düğme 'gönder' demez; PDF Raporlar klasörüne yazılır, dosya adı + [Klasörü aç] + nasıl gönderileceği EKRANDA kalır; yeni fotoğrafta kalkar", async () => {
   mockBuMakinede = true;
   mockHastaAdi = "";
-  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 41,
-    (y) => (y === "/ai/log/41/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf" }] : undefined));
-  await metneBas(s, T("ai.hayvanSahibi.veterinereGonder"));
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 61,
+    (y) => (y === "/ai/log/61/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf" }] : undefined));
+  await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu"));
   await s.bosalt(6);
-  expect(web.istekler.some((i) => i.yol === "/ai/log/41/pdf?kaydet=1")).toBe(true);
-  expect(ileti()).toBe(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_AI_analiz_41.pdf" }));
+  expect(web.istekler.some((i) => i.yol === "/ai/log/61/pdf?kaydet=1")).toBe(true);
+  const kutu = () => document.querySelector('[data-testid="pet-rapor-kaydedildi"]');
+  expect(kutu()!.textContent).toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_AI_analiz_61.pdf" }));
+  expect(ileti()).toBeNull(); // kaybolan bildirim değil, kalıcı satır
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
+  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.raporNasilGider"));
+  await etiketeBas(s, T("seans.indir.klasoruAcEtiketi"));
+  expect(postlar("/history/raporlar_klasoru/ac")).toHaveLength(1);
+  await metneBas(s, T("ai.hayvanSahibi.yeniFotograf"));
+  expect(kutu()).toBeNull();
+});
+
+/** Tarayıcının indirdiği dosyaların adı (`<a download>` tıklanınca). */
+async function inenAdlar(is: () => Promise<void>): Promise<string[]> {
+  const adlar: string[] = [];
+  const tikla = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { adlar.push(this.download); });
+  try { await is(); } finally { tikla.mockRestore(); }
+  return adlar;
+}
+
+it("KRİTİK BG21: inen raporun adında hayvan ve analiz günü var (sunucunun verdiği ad); bilgisayarda ekrana yazılan ad da odur", async () => {
+  mockHastaAdi = "Şeker";
+  const ad = "PEMF_Yapay_Zeka_Şeker_2026-12-28_51.pdf";
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 51, (y) => (y === "/ai/log/51/pdf"
+    ? { blob: new Blob(["%PDF-1.4"], { type: "application/pdf" }), basliklar: { "content-disposition": `attachment; filename*=utf-8''${encodeURIComponent(ad)}` } }
+    : undefined));
+  expect(await inenAdlar(async () => { await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu")); await s.bosalt(6); })).toEqual([ad]);
+
+  await s.sok(); s = new Sahne();
+  mockBuMakinede = true;
+  mockHastaNo += 1;
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 52,
+    (y) => (y === "/ai/log/52/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf", ad: ad.replace("_51", "_52") }] : undefined));
+  await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu"));
+  await s.bosalt(6);
+  expect(document.querySelector('[data-testid="pet-rapor-kaydedildi"]')!.textContent)
+    .toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Yapay_Zeka_Şeker_2026-12-28_52.pdf" }));
+});
+
+const isaret = () => document.querySelector('[data-testid="gecmise-kaydet"] [role="checkbox"]') as HTMLElement | null;
+
+it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir, düğmesi kalkar; yeniden konunca yeni kayıt + düğmesi gelir; ekrandan çıkıp dönünce aynı", async () => {
+  let no = 40;
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 41,
+    (y) => (y === "/ai/log" ? [200, { status: "success", id: ++no }] : y === "/ai/log/delete" ? [200, { status: "success" }] : undefined));
+  expect(isaret()!.getAttribute("aria-checked")).toBe("true");
+  expect(postlar("/ai/log")).toHaveLength(1);
+  const seritOkuma = () => web.istekler.filter((i) => i.yontem === "GET" && i.yol.startsWith("/ai/log?limit=20")).length;
+  const once = seritOkuma();
+  await etiketeBas(s, T("ai.kayit.gecmiseKaydet"));
+  await s.bosalt(6);
+  expect(postlar("/ai/log/delete").map((i) => i.govde)).toEqual([{ id: 41, operator_email: "dr@klinik.com" }]);
+  expect(isaret()!.getAttribute("aria-checked")).toBe("false");
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  expect(seritOkuma()).toBeGreaterThan(once); // "son analiz" şeridi silinen kaydı göstermeyi bırakır
+  await s.sok(); s = new Sahne();
+  await ekraniCiz(s);
+  await s.bosalt(6);
+  expect(isaret()!.getAttribute("aria-checked")).toBe("false");
+  expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  await etiketeBas(s, T("ai.kayit.gecmiseKaydet"));
+  await s.bosalt(6);
+  expect(postlar("/ai/log")).toHaveLength(2);
+  expect(postlar("/ai/log")[1].govde).toEqual(postlar("/ai/log")[0].govde); // aynı hayvan, aynı özet, aynı hekim
+  expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+});
+
+it("DA-21 KARŞIT: yüz bulunamadı → kayıt yok, işaret de yok", async () => {
+  await evSahibiDegerlendir({ status: "success", detected: false, fgs_total: null });
+  expect(isaret()).toBeNull();
 });

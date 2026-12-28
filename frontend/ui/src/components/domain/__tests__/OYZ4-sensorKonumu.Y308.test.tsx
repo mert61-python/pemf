@@ -102,6 +102,8 @@ it("KRİTİK 'Serbest' konumsuz giriş; sunucu hatası formda görünür (kayıt
     return f;
   });
   fireEvent.changeText(u.getByTestId("sensor-konumu-sol"), "500");
+  fireEvent.changeText(u.getByTestId("sensor-konumu-on"), "20");
+  fireEvent.changeText(u.getByTestId("sensor-konumu-yukseklik"), "2,5");
   await act(async () => {
     fireEvent.press(u.getByTestId("sensor-konumu-kaydet"));
   });

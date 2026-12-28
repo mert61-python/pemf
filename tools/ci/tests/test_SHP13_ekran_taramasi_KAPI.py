@@ -499,6 +499,26 @@ def test_depo_tabani_gecerli_ve_aciklamali():
     assert et.taban_oku(KOK / "tools/ci/YOK_ekran_taramasi.json") == []
 
 
+#: DA-45 (R4a19-TD-1): bilinen bulgu sayısı YALNIZ iner. Artıyorsa sınır burada, gerekçesi (karar numarasıyla) `aciklama`da yazılır.
+TABAN_SINIRI = 52
+
+
+def test_KRITIK_taban_buyuyemez_artis_gerekcesi_karar_numarasi_tasir():
+    d = json.loads((KOK / "tools/ci/ekran_taramasi_taban.json").read_text(encoding="utf-8"))
+    assert len(d["bulgular"]) == len(set(d["bulgular"])) <= TABAN_SINIRI
+    gecisler = [
+        (int(m[1]), int(m[2]), y)
+        for y in d["aciklama"].split("YENİLEME ")[1:]
+        if (m := re.search(r"\b(\d+) → (\d+)\b", y))
+    ]
+    assert [g[:2] for g in gecisler][-1][1] == len(d["bulgular"]), (
+        "son yenilemenin sayısı taban dosyasındaki sayı değil"
+    )
+    for onceki, sonraki, yenileme in gecisler:
+        if sonraki > onceki:
+            assert re.search(r"istisna.{0,160}(Y\d{3}|INC-[A-E]-\d+)", yenileme), yenileme[:80]
+
+
 # ── SHP-13 KAPI · CI kolu (K1, koordinatör 22-12): frontend-ci uygulamanın GERÇEK web dışa aktarımını tarayıcıda ölçer ──────────────
 # `ekran_taramasi.py` 10 ekranı gerçek backend + sahte kartla (kum243) ölçer — CI'da backend yok. CI'da backend'siz açılan ekranlar
 # (giriş + kayıt) `responsive_kapisi.py --hedef pf` ile 8 görünüm alanında ölçülür: yatay taşma · dokunma hedefi · kritik düğme görünür.

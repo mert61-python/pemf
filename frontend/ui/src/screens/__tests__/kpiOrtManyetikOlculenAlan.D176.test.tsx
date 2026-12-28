@@ -62,14 +62,14 @@ async function kart(coils: any[]) {
   const u = render(<KpiDashboardScreen />);
   await waitFor(() => expect(apiGet).toHaveBeenCalled());
   const m = duz(u.toJSON());
-  const i = m.indexOf("Ort. Manyetik");
+  const i = m.indexOf("ORT. MANYETİK");
   expect(i).toBeGreaterThanOrEqual(0);
   return m.slice(i, i + 40).replace(/\s+/g, " ");
 }
 
 it("KRİTİK: 7 bobin çalışıyor, yalnız bobin 6 alan ölçüyor (1,842 mT) → ortalama 1.84 mT (ölçülmeyenin 0.0'ı ve bayat 1,8'i GİRMEZ)", async () => {
   const s = await kart([akim(1), akim(2), akim(3), akim(4), akim(5), alan(6, 1.842), bayat(7)]);
-  expect(s).toMatch(/Ort\. Manyetik \(1 bobin\)\s*1\.84 mT/);
+  expect(s).toMatch(/ORT\. MANYETİK \(1 BOBİN\)\s*1\.84 mT/);
   expect(s).not.toMatch(/0\.26/);
 });
 

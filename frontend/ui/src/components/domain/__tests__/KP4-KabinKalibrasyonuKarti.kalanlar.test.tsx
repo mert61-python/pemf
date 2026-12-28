@@ -94,11 +94,11 @@ it("KRİTİK: fantom ayarı kayıtlı değerlerle (sunucudan) dolu gelir; taban 
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom / taban "Örnek ayarları" katında
-  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-fantom-kalinlik").props.value).toBe("1.5"));
-  expect(e.getByTestId("kabin-kalibrasyonu-fantom-derinlik").props.value).toBe("0.4");
+  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-fantom-kalinlik").props.value).toBe("1,5"));
+  expect(e.getByTestId("kabin-kalibrasyonu-fantom-derinlik").props.value).toBe("0,4");
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-boy").props.value).toBe("6");
-  expect(e.getByTestId("kabin-kalibrasyonu-fantom-en").props.value).toBe("4.5");
-  expect(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik").props.value).toBe("34.5");
+  expect(e.getByTestId("kabin-kalibrasyonu-fantom-en").props.value).toBe("4,5");
+  expect(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik").props.value).toBe("34,5");
 });
 
 it("KARŞIT: kayıtta fantom boyutu yoksa (yalnız kalınlık) diğer alanlar BOŞ kalır", async () => {
@@ -194,9 +194,9 @@ it("KRİTİK: sonuçta çapraz doğrulama listesi ('—' ölçülemeyen) ve öl�
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-hesapla")); });
   await e.findByTestId("kabin-kalibrasyonu-sonuc");
   expect(postlar("/ai/pro/kalibrasyon/hesapla")[0].lens).toBeNull(); // lens girilmedi
-  expect(e.getByTestId("kabin-kalibrasyonu-capraz").props.children).toBe(T("ai.kalibrasyon.sonuc.capraz", { liste: "1.2 / —" }));
+  expect(e.getByTestId("kabin-kalibrasyonu-capraz").props.children).toBe(T("ai.kalibrasyon.sonuc.capraz", { liste: "1,2 / —" }));
   expect(e.getByTestId("kabin-kalibrasyonu-lens").props.children)
-    .toBe(T("ai.kalibrasyon.sonuc.lensOlcumsuz", { h: "25.1 / 12.0 / 38.8" }));
+    .toBe(T("ai.kalibrasyon.sonuc.lensOlcumsuz", { h: "25,1 / 12,0 / 38,8" }));
 });
 
 it("KRİTİK: doğrulama KALDI — merkez farkı, ölçülen köşelerin farkı (ölçülmeyen atlanır) ve sınır sunucudan", async () => {

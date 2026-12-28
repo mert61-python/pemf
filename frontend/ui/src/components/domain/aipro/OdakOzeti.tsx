@@ -150,17 +150,14 @@ export function KuyuHaritasi({
   onSec,
   doz,
   eski = false,
-  eskiEtiketi = true,
 }: {
   kuyular: OdakKuyu[];
   /** AP-B3: kullanıcının haritada seçtiği kuyu (yoksa mühürdeki `secili`). */
   secilen?: string;
   /** AP-B3: verilirse DOLU kuyular dokunulabilir (boş kuyu hedef OLAMAZ — ODK11); seçim "Yeniden hesapla" ile yeni öneri ister. */
   onSec?: (etiket: string) => void;
-  /** ODD B-2: seçim değişti, harita hâlâ ÖNCEKİ planı gösteriyor → soluk + "önceki plan" etiketi. */
+  /** ODD B-2: seçim değişti, harita hâlâ ÖNCEKİ planı gösteriyor → soluk, değerler "—" (ileti pencerenin altlığında, UX-085). */
   eski?: boolean;
-  /** UX-085: onay penceresinde (tek ileti altlıkta) "önceki plan" etiketi çizilmez — harita yine soluk, değerler "—". */
-  eskiEtiketi?: boolean;
   /** ODD K-6: haritanın hesaplandığı doz (mT) — başlık "seçilen dozda beklenen" der (tavanla karıştırılıyordu). */
   doz?: number;
 }) {
@@ -175,7 +172,6 @@ export function KuyuHaritasi({
       <Text style={s.haritaBaslik} testID="odak-harita-baslik">
         {typeof doz === "number" ? t("ai.pro.onay.odak.haritaBaslikDoz", { doz: sayi(doz) }) : t("ai.pro.onay.odak.haritaBaslik")}
       </Text>
-      {eski && eskiEtiketi ? <Text testID="odak-harita-eski" style={s.uyari}>{t("ai.pro.onay.odak.eskiPlan")}</Text> : null}
       <View style={[s.kutu, { width: rs(KUTU_G), height: rs(KUTU_Y) }, eski && s.eski]}>
         {kuyular.map((k, i) => {
           const isaretli = secilen ? k.etiket === secilen : !!k.secili;
@@ -234,7 +230,7 @@ export function KuyuHaritasi({
 }
 
 export function OdakOzeti({
-  odak, busy, onYenidenHesapla, onKirli, konumEski, onKonumTazele, onSecim, oncekiHedef, disDugme = false, ayrinti,
+  odak, busy, onYenidenHesapla, onKirli, konumEski, onKonumTazele, onSecim, ayrinti,
 }: {
   /** UX-037 / UX-086 / UX-117 (istem 136B G5b-3b, B1 İDEAL): araştırma onay penceresi ÖZET kipi — verilirse önce tek sayı "Hedefte ≈ X mT
    *  (istenen Y)" + odak satırı (✓ / ⚠ + eylem) görünür; doz ± konum payı, sürüş amacı, frekans, sürüş kipi, beklenen / tavan, çevre
@@ -244,8 +240,8 @@ export function OdakOzeti({
   ayrinti?: boolean;
   odak: OdakOzet;
   busy?: boolean;
-  /** Doz / petri kipi / (AP-B3) haritadan seçilen kuyu / (IK1) sürüş amacı değişince yeni öneri iste (yeni mühür). Verilmezse seçici
-   *  gösterilmez. */
+  /** Doz / petri kipi / (AP-B3) haritadan seçilen kuyu / (IK1) sürüş amacı değişince yeni öneri istenebilir mi — verilmezse seçici
+   *  gösterilmez. "Yeniden hesapla" düğmesi ve kirli iletisi onay penceresinin altlığındadır (UX-085); seçim oraya `onSecim` ile gider. */
   onYenidenHesapla?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
   /** ODD B-2: ekrandaki seçim ile önerinin (mühürün) planı ayrıştı mı — üst bileşen onayı buna göre PASİF yapar. */
   onKirli?: (kirli: boolean) => void;
@@ -255,11 +251,6 @@ export function OdakOzeti({
   onKonumTazele?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
   /** OTB T-5: seçili kip / kuyu (başlık ve mühür metni kirliyken buna göre). */
   onSecim?: (secim: OdakSecim) => void;
-  /** OTB T-4: kirliyken "Önceki plan: <hedef>" satırının hedefi (önerinin gösterim adı). */
-  oncekiHedef?: string;
-  /** UX-085 (istem 136B G5b-3a): onay penceresi "Yeniden hesapla"yı Onayla'nın YANINA (altlığa) koyar — gövdedeki düğme ve kirliyken
-   *  çıkan üç ileti ("Önceki plan …", "Seçilen kuyu: … basın", "Değişiklikler henüz uygulanmadı …") burada çizilmez; tek ileti altlıkta. */
-  disDugme?: boolean;
 }) {
   const { t } = useTranslation();
   const [dozMetni, setDozMetni] = useState(sayi(odak.doz_mT));
@@ -334,9 +325,7 @@ export function OdakOzeti({
 
   return (
     <View testID="odak-ozeti" style={s.wrap}>
-      {kirli ? (
-        disDugme ? null : <Text testID="odak-onceki-plan" style={s.uyari}>{t("ai.pro.onay.odak.oncekiPlan", { hedef: oncekiHedef || "—" })}</Text>
-      ) : (
+      {kirli ? null : (
         <>
       {/* UX-086: üç sayı ("Doz", "Beklenen", "Odaklı: hedefte …") yerine TEK sayı — hedefe giden (beklenen) + istenen; öbürleri Ayrıntılar'da. */}
       {ozetKipi ? (
@@ -451,7 +440,6 @@ export function OdakOzeti({
           kuyular={odak.kuyular}
           doz={odak.doz_mT}
           eski={kirli}
-          eskiEtiketi={!disDugme}
           secilen={secilenKuyu || undefined}
           onSec={
             onYenidenHesapla
@@ -463,10 +451,8 @@ export function OdakOzeti({
           }
         />
       ) : null}
-      {onYenidenHesapla && Array.isArray(odak.kuyular) && odak.kuyular.length && !(disDugme && kuyuDegisti) ? (
-        <Text testID="odak-kuyu-sec-ipucu" style={kuyuDegisti ? s.uyari : s.olcek}>
-          {kuyuDegisti ? t("ai.pro.onay.odak.secilenKuyu", { etiket: secilenKuyu }) : t("ai.pro.onay.odak.haritaSecIpucu")}
-        </Text>
+      {onYenidenHesapla && Array.isArray(odak.kuyular) && odak.kuyular.length && !kuyuDegisti ? (
+        <Text testID="odak-kuyu-sec-ipucu" style={s.olcek}>{t("ai.pro.onay.odak.haritaSecIpucu")}</Text>
       ) : null}
 
       {onYenidenHesapla ? (
@@ -526,26 +512,11 @@ export function OdakOzeti({
                     : t("ai.pro.onay.odak.dozSecKipDegisti")
               }
             />
-            {disDugme ? null : (
-            <TouchableOpacity
-              testID="odak-yeniden-hesapla"
-              style={[s.dugme, (!dozGecerli || busy) && s.dugmePasif, { minHeight: touch.min }]}
-              disabled={!dozGecerli || !!busy}
-              onPress={() => onYenidenHesapla(doz, kip, kuyuDegisti ? secilenKuyu : undefined, amac)}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !dozGecerli || !!busy }}
-            >
-              <Text style={s.dugmeYazi}>{t("ai.pro.onay.odak.yenidenHesapla")}</Text>
-            </TouchableOpacity>
-            )}
           </View>
           {!dozGecerli ? (
             <Text testID="odak-doz-hata" style={s.uyari}>
               {tavanGecerli ? t("ai.pro.onay.odak.dozGecersiz", { tavan: sayi(tavan) }) : t("ai.pro.onay.odak.dozGecersizTavansiz")}
             </Text>
-          ) : null}
-          {kirli && !disDugme ? (
-            <Text testID="odak-kirli" style={s.uyari} accessibilityLiveRegion="polite">{t("ai.pro.onay.odak.kirliUyari")}</Text>
           ) : null}
           {/* KA KP10 (istem 112): "Konumu tazele" ölçüm taze iken de GÖRÜNÜR (kaydırılan numune / hayvan için); eski uyarısı yalnız eskiyken.
               UX-117: özet kipinde taze konumda Ayrıntılar'da (üç yeniden hesap düğmesi Onayla'nın üstünde üst üste duruyordu); ESKİYKEN

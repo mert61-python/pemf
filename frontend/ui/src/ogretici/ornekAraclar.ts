@@ -6,10 +6,11 @@
 import type { SelectedPatient } from "@/context/AppNavContext";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import { secilenHasta } from "@/utils/hastaKimligi";
 import type { SablonAyari } from "@/services/seansSablonlari";
 
 export interface OrnekAraclari {
-  /** Örnek hastayı ("Pamuk (örnek)") seç. */
+  /** Örnek kaydı ("Pamuk (örnek)", araştırmada "Fantom (örnek)") seç. */
   hastaSec(): void;
   /** Örnek hastayla 20 dakikalık örnek seans (sürüyorsa dokunmaz). */
   seansBaslat(): void;
@@ -33,7 +34,7 @@ export function ornekAraclari(setSelectedPatient: (p: SelectedPatient | null) =>
   return {
     hastaSec() {
       const h = ornek();
-      if (h) setSelectedPatient({ id: h.id, name: h.name, species: h.species });
+      if (h) setSelectedPatient(secilenHasta(h));
     },
     seansBaslat() {
       if (tanitimDeposu.durum().seans) return;

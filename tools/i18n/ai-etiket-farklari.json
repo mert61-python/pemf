@@ -166,11 +166,13 @@
    "durationMin",
    "duty",
    "eField",
+   "entered_values",
    "filled_fields",
    "freq",
    "guvenilir",
    "imputed_fields",
    "inference_ms",
+   "iou",
    "kabin_uyarisi",
    "low_confidence",
    "low_evidence",
@@ -203,17 +205,13 @@
    "tumor_id",
    "tumors",
    "well_id",
-   "wells"
+   "wells",
+   "yolo_ayar"
   ],
   "yalnizSunucu": [
-   "gecerli",
-   "kalibrasyon",
-   "kosulsuz",
    "n_tumors",
    "not",
    "predicted_class",
-   "probability_sick",
-   "tarih",
    "yon_notu"
   ]
  },
@@ -315,6 +313,10 @@
     "arayuz": "Saçkıran (Dermatofitoz)",
     "sunucu": "Saçkıran (deri mantarı, dermatofitoz)"
    },
+   "sick": {
+    "arayuz": "Riskli",
+    "sunucu": "Hasta (riskli)"
+   },
    "sphinx": {
     "arayuz": "Sfenks (oturmuş, önden)",
     "sunucu": "Oturmuş (önden)"
@@ -330,11 +332,14 @@
    "cabin_aruco",
    "cabin_cst_phantom_box",
    "cabin_placement",
+   "cabin_plane",
+   "coil",
    "coil_ring",
    "cst_phantom_box",
    "idle",
    "patoloji",
    "petri_diameter",
+   "phantom",
    "phantom_layout",
    "phantom_length",
    "pixel",
@@ -342,15 +347,12 @@
    "plate",
    "plate_grid",
    "running",
+   "sabit_duzlem",
    "stopped",
    "updated"
   ],
   "yalnizSunucu": [
-   "aggregate reticulocyte",
-   "erythrocyte",
-   "kidney stone",
-   "punctate reticulocyte",
-   "sick"
+   "kidney stone"
   ]
  },
  "belirti": {

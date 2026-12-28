@@ -5,7 +5,8 @@
  *   k3m1 analiz sonunda `Object.assign(hasta, hastaAnligi())` — görüntü ilk await'ten önce alınmış ama SONRA yerinde
  *        tamamlanma anındaki hastayla eziliyor (`const` nesne değişebilir) → yapısal kapı geçer;
  *   k3m2 aynı analizde ikinci bir DOĞRUDAN `apiPost("/ai/log", …hastaAnligi()…)` yazıcısı → kapı görmez (yalnız `logAiResult`).
- * Bu kapı: (1) ürün kaynağının TAMAMINDA (`src/**`, testler hariç) "/ai/log" POST hedefi yalnız `logAiResult` içinde geçer;
+ * Bu kapı: (1) ürün kaynağının TAMAMINDA (`src/**`, testler hariç) "/ai/log" POST hedefi yalnız `logAiResult` içinde ya da onun yazıcısı
+ *     `aiKaydiYaz`'da geçer; `aiKaydiYaz`ı da yalnız `logAiResult` çağırır (DA-21: kayıt ekrandaki sonuca bağlanır);
  * (2) `hastaAnligi()` ile alınan bağ hiçbir işlevde yeniden atanmaz / yerinde değiştirilmez. KARŞIT araç kanıtı örneklerle.
  */
 import * as fs from "fs";
@@ -44,10 +45,15 @@ function kapsayanIslevAdi(d: ts.Node): string {
 export function aiLogYazicilari(ad: string, metin: string): string[] {
   const sf = ts.createSourceFile(ad, metin, ts.ScriptTarget.Latest, true, ad.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const bulunan: string[] = [];
+  const yer = (d: ts.Node, islev: string) => `${ad}:${sf.getLineAndCharacterOfPosition(d.getStart()).line + 1} (${islev || "modül"})`;
   const gez = (d: ts.Node) => {
     if ((ts.isStringLiteral(d) || ts.isNoSubstitutionTemplateLiteral(d)) && d.text === "/ai/log") {
       const islev = kapsayanIslevAdi(d);
-      if (islev !== "logAiResult") bulunan.push(`${ad}:${sf.getLineAndCharacterOfPosition(d.getStart()).line + 1} (${islev || "modül"})`);
+      if (islev !== "logAiResult" && islev !== "aiKaydiYaz") bulunan.push(yer(d, islev));
+    }
+    if (ts.isIdentifier(d) && d.text === "aiKaydiYaz" && !ts.isFunctionDeclaration(d.parent)) {
+      const islev = kapsayanIslevAdi(d);
+      if (islev !== "logAiResult") bulunan.push(yer(d, islev));
     }
     ts.forEachChild(d, gez);
   };
@@ -107,5 +113,13 @@ it("KARŞIT (araç kanıtı): doğrudan yazıcı ve yerinde değişim BULUNUR; l
     "const c = async () => { apiGet('/ai/log?limit=200'); };",
   ].join("\n");
   expect(aiLogYazicilari("x.tsx", ornek)).toEqual(["x.tsx:3 (b)"]);
+  // DA-21: yazıcı ayrı işlevde — onu `logAiResult` dışından çağıran / dışarı veren de BULUNUR
+  const ayri = [
+    "function logAiResult(h: any) { return bagla(h, () => aiKaydiYaz(h)); }",
+    "async function aiKaydiYaz(h: any) { await apiPost('/ai/log', {}); }",
+    "const d = async () => { await aiKaydiYaz(hastaAnligi()); };",
+    "export const yazici = { yaz: aiKaydiYaz };",
+  ].join("\n");
+  expect(aiLogYazicilari("x.tsx", ayri)).toEqual(["x.tsx:3 (d)", "x.tsx:4 (modül)"]);
   expect(goruntuDegisimleri("x.tsx", ornek)).toEqual(["2: Object.assign('hasta', …)", "3: 'hasta' değiştiriliyor"]);
 });

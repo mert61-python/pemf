@@ -78,6 +78,7 @@ jest.mock("@/screens/AuthScreen", () => {
 });
 
 import { AuthGate } from "@/PemfApp";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 
 beforeEach(() => {
   mockKurulumlar.length = 0;
@@ -85,7 +86,7 @@ beforeEach(() => {
 });
 
 async function veterinerde() {
-  const u = render(<AuthGate />);
+  const u = render(<ToastProvider><AuthGate /></ToastProvider>);
   fireEvent.press(u.getByLabelText("Veteriner seç"));
   await act(async () => {});
   expect(u.queryByText("pano")).not.toBeNull();

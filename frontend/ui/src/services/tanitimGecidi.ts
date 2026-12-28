@@ -12,11 +12,11 @@
  *  4. Tanıtım deposunun tanıdığı (sayılı) yollar: örnek yanıt, ağ yok.
  *  5. TANINMAYAN yazma: gönderilmez, `ret` — çağıran BAŞARI GÖRMEZ (Y709).
  *  DURDURMA (`durdurma: true`) gerçek sunucuya da gider (INC-A-69 (2); D1.82 / Y47 "son söz durdurmanındır": gerçekte başlatma
- *  uçuştayken basılan Durdur'un yinelemesi, arada açılan tanıtımın örnek kartında kalmaz). Bu tanıtımda örnek seans başladıysa çağıran
- *  örnek yanıtı görür (`gercegeDe`), başlamadıysa GERÇEK yanıtı. TEK istisna (INC-A-73): sunucu bu telefonu REDDETTİYSE (eşleşmemiş) örnek
- *  seansın Durdur'u örnekte kalır — böyle telefon gerçekte bir şey başlatmış olamaz, ama anahtarsız çalışan `/session/stop` başkasının SÜREN
- *  seansını habersiz bitirirdi. Aynı kural düz-HTTP kapısının engellediği istemcide `apiClient.gercekteBaslatmaOlamaz` ile işler
- *  (INC-A-76 (1)). ACİL DURDUR bu istisnaya girmez (1. madde).
+ *  uçuştayken basılan Durdur'un yinelemesi, arada açılan tanıtımın örnek kartında kalmaz). Bu tanıtımda örnek seans başlamadıysa çağıran
+ *  GERÇEK yanıtı görür. Başladıysa örnek yanıtı görür; gerçeğe de gider (`gercegeDe`) YALNIZ bu uygulamadan bir başlatma ağa çıktıysa
+ *  (uçuşta ya da `BASLATMA_PAYI_MS` içinde bitti) — yanıtı okunur, doğrulanmazsa gerçek uyarı çıkar (DA-33). Aksi hâlde örnekte kalır:
+ *  gerçekte durdurulacak bir şey yoktur, ama anahtarsız çalışan `/session/stop` başkasının SÜREN seansını habersiz bitirirdi (INC-A-73
+ *  eşleşmemiş telefon · INC-A-76 (1) düz-HTTP kapısı · DA-40 canlı veri bayatken eşleşmiş telefon). ACİL DURDUR bu kurala girmez (1. madde).
  * ÖRNEK KAYIT (kimliği `tanitim-…` / negatif) tanıtım kapandıktan sonra gelse de gerçek sunucuya ASLA yazılmaz.
  *
  * Bu modül apiClient'e BAĞLI DEĞİL (`duzHttpKapisi` gibi): apiClient'i sahteleyen bir test geçidi sessizce silemesin.
@@ -27,6 +27,8 @@ export interface TanitimGecidi {
   /** Deponun yanıtı; `undefined` = tanımıyor. */
   yanitla(yontem: TanitimYontemi, yol: string, govde?: unknown): { deger: unknown } | undefined;
   acilDurdurGecti(): void;
+  /** DA-33: gerçeğe de giden durdurma doğrulanamadı → tanıtım kapanır, gerçek ekran görünür. */
+  durdurmaTeyitsiz?(): void;
 }
 
 /** `deger`: örnek yanıt (ağ yok; `gercegeDe` → istek ayrıca gerçek sunucuya da gider) · `ret`: gönderilmedi, çağıran hata görür · `undefined`: gerçek sunucuya. */
@@ -53,18 +55,20 @@ export function tanitimGecidiniDinle(f: () => void): () => void {
 export function tanitimGecidiAcik(): boolean {
   return gecit !== null;
 }
+export const tanitimDurdurmaTeyitsiz = (): void => gecit?.durdurmaTeyitsiz?.();
 
 /** Tanıtımın verdiği hasta kimliği (örnek hasta + tanıtımda eklenenler) — gerçek kimlik (UUID / sayı) böyle başlamaz. */
 export const TANITIM_KIMLIK_ONEKI = "tanitim-";
 export const ornekKimlikMi = (id: unknown): boolean => typeof id === "string" && id.startsWith(TANITIM_KIMLIK_ONEKI);
 
-const ORNEK_YOL = /[/=,](?:tanitim-|-\d)/;
+/** `tanitim-` öneki kendini belli eder; eksi sayı ise yalnız KİMLİK yerinde örnektir (DA-39) — `?offset=-5` gibi gerçek bir istek yutulmaz. */
+const ORNEK_YOL = /[/=,]tanitim-|\/(?:patients|history|ai\/log)\/-\d|[?&]session_ids?=(?:[^&]*(?:,|%2C))?-\d/i;
 /** İstek tanıtımın örnek hastasına / örnek seansına mı ait (tanıtım o anda kapalı olsa bile)? */
 function ornekKayitMi(yol: string, govde: unknown): boolean {
   if (ORNEK_YOL.test(yol)) return true;
   if (!govde || typeof govde !== "object") return false;
-  const g = govde as { patient_id?: unknown; session_id?: unknown; result_detail?: { tanitim?: unknown } | null };
-  return ornekKimlikMi(g.patient_id) || (typeof g.session_id === "number" && g.session_id < 0) || g.result_detail?.tanitim === true;
+  const g = govde as { patient_id?: unknown; session_id?: unknown };
+  return ornekKimlikMi(g.patient_id) || (typeof g.session_id === "number" && g.session_id < 0);
 }
 
 const ACIL_DURDUR_YOLU = "/hardware/emergency_stop";
@@ -77,21 +81,45 @@ const AI_KAYDI = /^\/ai\/log$/;
 
 /** Sunucunun YALNIZ eşleşmiş istemciye yanıt verdiği uçlar: canlı veri + başlatma / bobin komutu (`security/auth.py`; durdurma uçları muaf). */
 const KIMLIK_ISTEYEN = /^\/(dashboard-snapshot|session\/start|coil\/(batch|\d+\/control))$/;
-let reddedilen: string | null = null;
+/** DA-32: adres A → B → A dönebilir, geç kalan yanıt gelebilir → her istemcinin reddi AYRI tutulur. */
+const reddedilenler = new Set<string>();
 /**
- * INC-A-73: sunucunun bu istemci için SON kimlik kararı. apiClient, gerçek sunucudan gelen her yanıtta çağırır; canlı veri tanıtımda da
+ * INC-A-73: sunucunun istemciler için SON kimlik kararı. apiClient, gerçek sunucudan gelen her yanıtta çağırır; canlı veri tanıtımda da
  * okunduğu için ret geç gelse de işlenir. Karar vermeyen yanıt (ağ hatası, 5xx) öncekini DEĞİŞTİRMEZ ve hiç yanıt yoksa "reddedilmedi"dir:
  * eşleşmiş ama bağlantısı kopuk telefonda durdurma yutulmaz. Kabul edilen başlatma da kanıttır — onun STOP yinelemesi her durumda gider.
- * INC-A-76 (2): ret, isteğin GİTTİĞİ andaki `istemci`ye (adres + anahtar) aittir; ikisinden biri değişince ya da eşleşme tamamlanınca düşer.
+ * INC-A-76 (2): ret, isteğin GİTTİĞİ andaki `istemci`ye (adres + anahtar) aittir; kabul yalnız O istemcinin reddini düşürür, eşleşme
+ * tamamlanınca hepsi düşer.
  */
 export function kimlikKarariniIsle(yol: string, durumKodu: number, istemci: string): void {
   if (!KIMLIK_ISTEYEN.test(yol)) return;
-  if (durumKodu === 401) reddedilen = istemci;
-  else if (durumKodu < 300) reddedilen = null;
+  if (durumKodu === 401) reddedilenler.add(istemci);
+  else if (durumKodu < 300) reddedilenler.delete(istemci);
 }
 /** `eslesmeTamam` çağırır: cihaz AYNI anahtarı vermiş olsa da eski ret geçersizdir. */
 export function kimlikReddiniSil(): void {
-  reddedilen = null;
+  reddedilenler.clear();
+}
+
+/** Bobinleri sürebilen yazmalar — bilerek GENİŞ: listede eksik kalan uç, uçuştaki başlatmanın durdurmasını örnekte bırakırdı. */
+const BASLATABILEN = /^\/(session|coil|ai\/pro|hardware|moduller)\//;
+/** Başlatmanın yanıtı geldikten sonra "bu uygulama başlatmış olabilir" sayılan süre: STOP yinelemesi yanıttan hemen sonra gelir. */
+export const BASLATMA_PAYI_MS = 60_000;
+let ucustaBaslatma = 0;
+let sonBaslatma = -Infinity;
+/** Başlatma / bobin komutu şu an yolda mı (yanıtı gelmedi)? */
+export const baslatmaUcusta = (): boolean => ucustaBaslatma > 0;
+const baslatmaVar = (): boolean => baslatmaUcusta() || Date.now() - sonBaslatma < BASLATMA_PAYI_MS;
+/**
+ * DA-32 / DA-40: ağa çıkan her başlatma izlenir; dönen işlev istek bitince çağrılır. Eşleşmemiş reddi (401) hiçbir şey başlatmamıştır →
+ * sayılmaz; öteki bütün sonuçlar (yanıtsız kalan, 5xx) başlatmış OLABİLİR.
+ */
+export function baslatmaIzle(yol: string): (durumKodu?: number) => void {
+  if (!BASLATABILEN.test(yol)) return () => undefined;
+  ucustaBaslatma += 1;
+  return (durumKodu) => {
+    ucustaBaslatma -= 1;
+    if (durumKodu !== 401) sonBaslatma = Date.now();
+  };
 }
 
 export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unknown, durdurma: boolean, istemci = ""): GecitKarari {
@@ -106,7 +134,7 @@ export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unkno
   }
   if (GERCEK_YAZMALAR.some((k) => k.test(yolu)) || (AI_KAYDI.test(yolu) && !ornek)) return undefined;
   const yanit = gecit.yanitla(yontem, yol, govde);
-  if (durdurma) return yanit && { ...yanit, gercegeDe: istemci !== reddedilen };
+  if (durdurma) return yanit && { ...yanit, gercegeDe: baslatmaVar() && !reddedilenler.has(istemci) };
   return yanit ?? { ret: true };
 }
 

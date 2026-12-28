@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """FK1b · Y422 (sahip 05-12) — FANTOM AI Pro sürüşü üründe AÇIK: araştırma bayrağı GEREKMEZ (eski `PEMF_ARASTIRMA_AIPRO_FANTOM` backend'de
-OKUNMAZ — launcher hâlâ "0" taşısa da). AYNEN KALAN: KEDİ sürüşü KAPALI (Y142 — öneri görünür; onay / başlatma / sürüş anı 409) ·
+OKUNMAZ — launcher hâlâ "0" taşısa da). AYNEN KALAN: KEDİ'nin kendi bayrağı (Y764: varsayılan AÇIK; "0" iken onay / başlatma / sürüş anı 409) ·
 PETRİ genel araştırma bayrağına bağlı (Y145) · sabit düzlem kalibrasyon kapısı (Y259; bu dosyada `kd_kalibrasyon_yardimci` ile geçti).
 Kilidi gösteren TR + EN metinler (`fantomErtelendi`, `fantomSurusKapali`, `ai.pro.model.fantomKapali` / `fantomDozOnaylanamaz`) KALKTI;
 genel bayrak kapalıyken arayüz notu yalnız petriyi söyler (`ai.pro.model.petriDozOnaylanamaz`).
@@ -137,8 +137,11 @@ def test_KRITIK_fantom_oneri_ONAY_ve_SURUS_ANI_bayraksiz_ACIK(env, eski_bayrak):
     assert air._muhur_surulebilir_mi({"model": "fantom", "hedef": 1}) is True
 
 
-def test_KRITIK_KEDI_Y142_hala_KAPALI_onay_baslatma_SURUS_ANI(env):
+def test_KRITIK_KEDI_kapatma_bayragini_FANTOM_ve_PETRI_bayraklari_ACMAZ(env):
     air, apis, client, taze, mp = env
+    assert air._kedi_aipro_surus_kapisi("kedi") is None  # Y764: bayrak yokken üründe açık
+    assert client.get("/api/ai/pro/status").json().get("kediAiProSurusAcik") is True
+    mp.setenv("PEMF_KEDI_AIPRO_SURUS", "0")
     with pytest.raises(air.HTTPException) as e:
         air._kedi_aipro_surus_kapisi("kedi")
     assert e.value.status_code == 409 and e.value.detail == air.kedi_aipro_surus_kapali_mesaji()
@@ -171,7 +174,7 @@ def test_KRITIK_durum_uclari_fantomu_ACIK_bildirir_petri_bayragi_KAPALIYKEN(env)
     assert "antom" not in blok.get("neden", "") and "Petri" in blok.get("neden", ""), blok
 
 
-def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_kedi_petri_KAPALI_kalir():
+def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_petri_KAPALI_kedi_ACIK():
     from pemf_backend.ai import ai_pro_hedef
 
     assert not hasattr(ai_pro_hedef, "FANTOM_ODAK_ERTELENDI")
@@ -183,7 +186,7 @@ def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_kedi_p
     satirlar = (KOK / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
     atamalar = [s.strip() for s in satirlar if s.strip() and not s.lstrip().startswith("#")]
     assert not any(s.startswith("PEMF_ARASTIRMA_AIPRO_FANTOM=") for s in atamalar), atamalar
-    assert "PEMF_ARASTIRMA_AIPRO=0" in atamalar and "PEMF_KEDI_AIPRO_SURUS=0" in atamalar, atamalar
+    assert "PEMF_ARASTIRMA_AIPRO=0" in atamalar and "PEMF_KEDI_AIPRO_SURUS=1" in atamalar, atamalar
 
 
 def _json(*parca):

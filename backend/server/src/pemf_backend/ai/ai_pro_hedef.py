@@ -101,8 +101,7 @@ class KediSaglayici:
 
         air._get_or_load_catorgan()
 
-    #: ODK (istem 45): mühürdeki ODAK ayarı (`odak_ayarla`) — varsa sürüş faz / duty'si ODAK'tan, YOKSA sürülmez (AP-17; Y142 kapalıyken
-    #: kedi zaten SÜRÜLMEZ).
+    #: ODK (istem 45): mühürdeki ODAK ayarı (`odak_ayarla`) — varsa sürüş faz / duty'si ODAK'tan, YOKSA sürülmez (AP-17).
     odak_ayari: dict | None = None
 
     def localize(self, frame_bgr, hedef_id: int) -> tuple:
@@ -152,7 +151,7 @@ class KediSaglayici:
     def predict(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int) -> tuple:
         """ODK: mühürdeki ODAK ayarıyla (`odak_ayarla`) faz / duty ODAK'tan (CST alan tablosu). Duty kırpması ZARFTA yapılır.
         AP-17 (sahip 14 Kasım): ODAK ayarı YOKSA SIFIR (bobin sürülmez) — hocanın em_kedi doz modeli SÜRÜŞ KAYNAĞI OLMAZ (araştırma
-        sağlayıcılarıyla aynı kural). Bugün Y142 kapalıyken kedi hiç sürülmez; bayrak açılırsa yalnız ODAK mühürlü seans sürer."""
+        sağlayıcılarıyla aynı kural). Kedi üründe açık (Y764); yalnız ODAK mühürlü seans sürer."""
         if not self.odak_ayari:
             return [0.0] * 7, [0.0] * 7, 0.0
         return _odak_predict(self, x_mm, y_mm, z_mm, hedef_id)
@@ -237,12 +236,12 @@ ODAK_VARSAYILAN_DOZ_KESRI = 0.8
 
 
 #: ODAK'ın öneri / onay (ve mühürlü sürüş) kaynağı olduğu modeller. Kedi (ODK5): öneri + onay ekranı ODAK'tan (KEDI_TV tüm vücut /
-#: KEDI_ORGAN); kedi SÜRÜŞÜ Y142 gereği KAPALI kalır (onay / başlatma / sürüş katı ayrı kapılarla).
+#: KEDI_ORGAN) ve sürüşü üründe açık (Y764; kapatma bayrağı onay / başlatma / sürüş katında ayrı kapılarla).
 ODAK_MODELLERI = ("petri", "fantom", "kedi")
 
 #: FK1b · Y422 (sahip 05-12 — "2.4.0'da açılsın"): Y283'ün fantom FAIL-CLOSED kilidi (`FANTOM_ODAK_ERTELENDI`, engel `fantomErtelendi`)
 #: KALDIRILDI — fantom var (FK0 ölçüldü), FK1 tespiti (ayar güdümlü) ve FANTOM ODAK modellerini (gerçek fantom) düzeltti. FANTOM kipi
-#: ODAK planıyla sürer; plan engelleri (doz tavanı / sapması, kalibrasyon, kabin kimliği, sürüş kipi), duty ≤ %50 ve kedi Y142 AYNEN.
+#: ODAK planıyla sürer; plan engelleri (doz tavanı / sapması, kalibrasyon, kabin kimliği, sürüş kipi), duty ≤ %50 AYNEN.
 
 #: ODK5 · kedi gövde ekseni organlardan: kranial grup (kalp, sağ / sol akciğer, karaciğer) ortalaması → kaudal grup (mesane, bağırsak)
 #: ortalaması. Organ kimlikleri `ai_router._ORGAN_ADLARI` ile aynı. Güven eşiği kedi hattıyla aynı (0,3).
@@ -605,7 +604,7 @@ def izgara_olcum_metni(ek: dict, dil: str | None = None) -> str:
 
 def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
     """Seans: MÜHÜRDEKİ ODAK ayarı (doz, kip, hedef etiketi) → döngünün `predict`i kullanır; None = temizle (durdurma).
-    Kedi (ODK5): ayar tutulur; Y142 kapalıyken kedi seansı zaten BAŞLATILMAZ / SÜRÜLMEZ."""
+    Kedi (ODK5) aynı kurala bağlıdır."""
     if not hasattr(saglayici, "odak_ayari"):
         return
     if hasattr(saglayici, "_sabit_izgara"):

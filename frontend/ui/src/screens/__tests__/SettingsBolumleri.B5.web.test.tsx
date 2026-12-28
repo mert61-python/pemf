@@ -33,9 +33,10 @@ import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { ayarBolumleri, AYAR_BOLUMU_SIRASI } from "@/config/access";
 import { serviceConfig } from "@/services/config";
+import { eslesmeRehberiDinle } from "@/services/eslesmeDurumu";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import YENI from "./__fixtures__/retentionYeniKlinik.F235.json";
+import BEKLEYEN from "./__fixtures__/retentionOnaysizBekleyen.F235.json";
 
 let s: Sahne;
 beforeEach(() => {
@@ -44,7 +45,7 @@ beforeEach(() => {
   mockGenislik = 1000;
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
-    const veri = yol === "/settings/retention" && (init?.method || "GET").toUpperCase() === "GET" ? YENI.govde
+    const veri = yol === "/settings/retention" && (init?.method || "GET").toUpperCase() === "GET" ? BEKLEYEN.govde
       : yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-1" } : {};
     const metin = JSON.stringify(veri);
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => metin, json: async () => JSON.parse(metin) });
@@ -119,6 +120,26 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
     expect(liste()).toEqual(["Dil ✓", "Hesabım", "Hayvanlarım", "Hakkında"]);
     expect(bolumu()).toBe("ayar-bolumu-dil");
     expect(s.metin()).not.toContain("Geliştirici modülleri");
+  });
+
+  it("DA-57: ev sahibinde 'Hesabım' altında 'Başka cihaza bağlan' satırı rehberi açtırır; cihazın kendi ekranında ve uzman profilde yok", async () => {
+    const opened: boolean[] = [];
+    const release = eslesmeRehberiDinle((changing) => opened.push(changing));
+    const row = () => document.querySelector('[data-testid="baska-cihaza-baglan"]');
+    mockKip = { isExpert: false, isResearcher: false };
+    await ekran({ baslangicBolumu: "hesap" });
+    expect(row()?.textContent).toContain("Başka cihaza bağlan");
+    await s.testIdTikla("baska-cihaza-baglan");
+    expect(opened).toEqual([true]);
+    release();
+    for (const [expert, own] of [[false, true], [true, false]] as const) {
+      await s.sok();
+      s = new Sahne();
+      mockKip = { isExpert: expert, isResearcher: false };
+      mockYerel = own;
+      await ekran({ baslangicBolumu: "hesap" });
+      expect([bolumu(), row()]).toEqual(["ayar-bolumu-hesap", null]);
+    }
   });
 
   it("araştırma: 'Hesap ve kurum'; yedek / servis VAR (SG.G3)", async () => {

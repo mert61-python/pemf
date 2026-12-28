@@ -108,6 +108,8 @@ export const colors = {
   warning: "#F59E0B",
   warningSoft: "#493414",
   danger: "#EF4444",
+  /** TG 3: tehlikeli ONAY düğmesinin zemini — beyaz yazıyla 4,8 : 1 (`danger` zeminde 3,8 : 1). `danger` yazı / çizgi rengi olarak kalır. */
+  dangerStrong: "#DC2626",
   dangerSoft: "#481F28",
   cyan: "#22D3EE",
   violet: "#8B5CF6",

@@ -23,12 +23,14 @@
  * ⚠️ SARMA YOK: oklar sınırda durur (`clamp`), `(i+1)%n` DEĞİL. 7 panelde "Birleşik"ten sonra
  * "Girdi"ye atlamak, operatörün kaçıncı panelde olduğunu kaybetmesi demektir; sayaç da yalan söyler.
  */
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Image, Modal, PanResponder, StyleSheet, Text, View } from "react-native";
 import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, X } from "lucide-react-native";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
+import { dokunmatikMi } from "@/utils/dokunmatik";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import type { SahneSayfasi } from "@/utils/gorselSahneSayfalari";
 import { varsayilanSayfa } from "@/utils/gorselSahneSayfalari";
@@ -83,6 +85,8 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
   const [kapW, setKapW] = useState(0);
   const [kontrolY, setKontrolY] = useState(KONTROL_TAHMINI);
   const [tamEkran, setTamEkran] = useState(false);
+  const tamEkraniKapat = useCallback(() => setTamEkran(false), []);
+  const tamEkranCizilir = useSurusteKapananPencere(tamEkran, tamEkraniKapat); // DA-35 (K-d53)
   const [zoom, setZoom] = useState(1);
 
   const adet = sayfalar.length;
@@ -400,7 +404,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
         </ChipRow>
       </View>
 
-      <Modal visible={tamEkran} transparent={false} animationType="fade" onRequestClose={() => setTamEkran(false)}>
+      <Modal visible={tamEkranCizilir} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
         <View style={styles.tamKap} testID={`${testID}-tam-ekran-kap`}>
           <View style={styles.tamBaslik}>
             <Text style={styles.tamAd} numberOfLines={1}>
@@ -477,7 +481,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
               />
             )}
           </View>
-          <Text style={styles.tamIpucu}>{t("kabuk.gorsel.tekerlekIpucu")}</Text>
+          <Text style={styles.tamIpucu}>{dokunmatikMi() ? t("kabuk.gorsel.dokunmaIpucu") : t("kabuk.gorsel.tekerlekIpucu")}</Text>
         </View>
       </Modal>
     </View>

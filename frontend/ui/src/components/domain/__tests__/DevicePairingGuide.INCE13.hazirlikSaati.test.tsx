@@ -8,7 +8,7 @@
  * TEK senaryo (modül durumu dosya başında taze; test yardımcısı içe aktarılmaz — eski kodda da koşar, önce-KIRMIZI).
  */
 let mockWs = false;
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWs }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, reconnect: jest.fn(), wsConnected: mockWs }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/services/config", () => ({
   ...jest.requireActual("@/services/config"),

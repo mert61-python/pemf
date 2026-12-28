@@ -69,11 +69,45 @@ export function seansAdiIlerlet(
   return { adlar: { onceki: oncekiAd, kendi }, patientName: simdi.patientName || bilinen };
 }
 
+/**
+ * DA-01 — durdurma UÇUŞTAYKEN not, basıldığı andaki seansın (ad, no) çiftiyle DONAR: o arada öteki cihazda başlayan seansın adı ya da no'su
+ * karışmaz. Yalnız henüz bilinmeyen no sonradan alınır — canlı görüntü başka hayvanın adını vermiyorsa.
+ */
+export function durdurulanSeans(
+  onceki: (Pick<ObsSession, "dbSessionId"> & { patientName: string }) | null,
+  simdi: { patientName: string; dbSessionId: number | null },
+  durduruluyor: boolean,
+): { patientName: string; dbSessionId: number | null } {
+  if (!durduruluyor || onceki === null) return simdi;
+  const baskaHayvan = simdi.patientName !== "" && simdi.patientName !== onceki.patientName;
+  return { patientName: onceki.patientName, dbSessionId: onceki.dbSessionId ?? (baskaHayvan ? null : simdi.dbSessionId) };
+}
+
+/**
+ * DA-05 (INC-B-49 DG-4) — bağlantı YOKKEN canlı görüntüdeki ad haber değildir: no (HTTP mutabakatı) yeni seansa geçmişken ad hâlâ öncekininki
+ * olabilir. Aynı seansın bilinen adı durur; başka seansa geçildiyse ad boş kalır (bağlantı gelince dolar). `yedek`: bu ekrandan başlatılanın adı.
+ */
+export function bayatAdSuz(
+  onceki: (Pick<ObsSession, "dbSessionId"> & { patientName: string }) | null,
+  simdi: { patientName: string; dbSessionId: number | null },
+  bagli: boolean,
+  yedek = "",
+): { patientName: string; dbSessionId: number | null } {
+  if (bagli) return simdi;
+  return { patientName: onceki === null ? yedek : baskaSeansMi(onceki, simdi.dbSessionId) ? "" : onceki.patientName, dbSessionId: simdi.dbSessionId };
+}
+
 export interface GozlemGirdisi {
   isActive: boolean;
   treatment: Pick<ActiveTreatment, "mode" | "frequencyHz" | "intensityMt" | "durationSec"> | null;
   patientName: string;
   dbSessionId: number | null;
+  /** `useSessionControl().seansNesli` (DA-01) — değişince `isActive` hiç düşmese de YENİ seanstır. */
+  seansNesli?: number;
+  /** `/session/stop` uçuşta (DA-01) — bkz. `durdurulanSeans`. */
+  durduruluyor: boolean;
+  /** Canlı veri bağlantısı var mı (DA-05) — bkz. `bayatAdSuz`. */
+  bagli: boolean;
   /** `useSessionControl().durdurmaTeyitsiz` — sahte kancalarda olmayabilir (teyitli sayılır). */
   durdurmaTeyitsiz?: () => boolean;
   mandalAktif: boolean;
@@ -97,7 +131,7 @@ export interface GozlemKenari {
 }
 
 export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
-  const { isActive, treatment, patientName, dbSessionId, durdurmaTeyitsiz, mandalAktif, acikNot } = g;
+  const { isActive, treatment, patientName, dbSessionId, seansNesli, durduruluyor, bagli, durdurmaTeyitsiz, mandalAktif, acikNot } = g;
   // INC-A-63 (DG-11): Durdur kilitlenmez (D1.82 · Y47) — her basış AYRI sayılır; başarısız basış yalnız KENDİ işaretini geri alır.
   const basislarRef = useRef(new Set<number>());
   const basisNoRef = useRef(0);
@@ -106,18 +140,21 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   const oncekiAktifRef = useRef(isActive);
   const sayacRef = useRef(0);
   const sayacOncekiRef = useRef(false);
+  const nesilRef = useRef(seansNesli);
   const seansAdlariRef = useRef(SEANS_ADI_YOK);
 
   useEffect(() => {
-    if (isActive && !sayacOncekiRef.current) {
+    if (isActive && (!sayacOncekiRef.current || nesilRef.current !== seansNesli)) {
       sayacRef.current += 1;
       seansAdlariRef.current = SEANS_ADI_YOK;
     }
     sayacOncekiRef.current = isActive;
+    nesilRef.current = seansNesli;
     if (isActive && treatment) {
       // Yeni seans `obsKey` değiştiği için öncekinin adını taşımaz; kenarsız geçiş ve boşalan ad: `seansAdiIlerlet`.
       const onceki = sonSeansRef.current?.obsKey === sayacRef.current ? sonSeansRef.current : null;
-      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, { patientName, dbSessionId });
+      const simdi = durdurulanSeans(onceki, bayatAdSuz(onceki, { patientName, dbSessionId }, bagli), durduruluyor);
+      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, simdi);
       seansAdlariRef.current = ad.adlar;
       sonSeansRef.current = {
         obsKey: sayacRef.current,
@@ -126,10 +163,10 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
         durationMinutes: Math.round((treatment.durationSec ?? 0) / 60),
-        dbSessionId,
+        dbSessionId: simdi.dbSessionId,
       };
     }
-  }, [isActive, treatment, patientName, dbSessionId]);
+  }, [isActive, treatment, patientName, dbSessionId, seansNesli, durduruluyor, bagli]);
 
   useEffect(() => {
     if (oncekiAktifRef.current && !isActive && sonSeansRef.current && !durdurmaTeyitsiz?.() && basislarRef.current.size > 0) {

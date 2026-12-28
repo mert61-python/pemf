@@ -22,6 +22,7 @@ jest.mock("@/services/moduller", () => ({ useModulSuruyor: () => mockModul }));
 import { HastaSayfasi } from "@/components/domain/HastaSayfasi";
 import { useKabinSurusu } from "@/components/domain/KabinServisi";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
 import { useDonanimSuruluyorYaDaBelirsiz } from "@/hooks/useSurusteKapananPencere";
 
 const BOSTA = { stm: "online", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
@@ -125,16 +126,18 @@ it("KRİTİK: ölçü KabinServisi'nin (INC-B-23) ölçüsüyle HER durum bileş
   };
   const teyitler = [undefined, { teyitli: true }, { teyitli: false }, { teyitli: false, calisiyordu: true }, { teyitli: false, calisiyordu: false }];
   for (const bobin of [false, true]) for (const seans of [false, true]) for (const modul of [false, true]) for (const belirsiz of [false, true])
-    for (const estopTeyit of teyitler) {
+    for (const yerel of [false, true]) for (const estopTeyit of teyitler) {
+      yerelTeyitsizDuyur(teyitler, yerel); // DA-25: bu telefondaki doğrulanamamış basış
       mockSnap = { coils: [{ id: 1, running: bobin }], activeTreatment: { isActive: seans }, estopTeyit };
       mockModul = modul;
       mockBelirsiz = belirsiz;
       let sonuc: [boolean, boolean] | null = null;
       render(<Olc yaz={(a, b) => { sonuc = [a, b]; }} />).unmount();
       expect(sonuc![0]).toBe(sonuc![1]);
-      expect(sonuc![0]).toBe(bobin || seans || modul || belirsiz || (estopTeyit?.teyitli === false && (estopTeyit as { calisiyordu?: boolean }).calisiyordu !== false));
+      expect(sonuc![0]).toBe(bobin || seans || modul || belirsiz || yerel || (estopTeyit?.teyitli === false && (estopTeyit as { calisiyordu?: boolean }).calisiyordu !== false));
       gorulen.add(sonuc![0]);
     }
+  yerelTeyitsizDuyur(teyitler, false);
   expect(gorulen.size).toBe(2);
 });
 

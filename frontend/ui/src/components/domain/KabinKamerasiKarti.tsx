@@ -66,7 +66,12 @@ const secimIzleyicileri = new Set<() => void>();
  * `kimlikBulunamadi` metni GİZLİ karta yönlendiriyordu. `sorun` (YALNIZ AI Pro: kamera kare vermiyor / kamera koptu / hazırlık kamera
  * hatasıyla durdu): kart gizlenmez ve sorun belirdiğinde durum YENİDEN okunur (GEÇ GELEN VERİ); odak yoklaması bağlılığı da tazeler.
  */
-export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = false }: { kilitli?: boolean; ozet?: boolean; sorun?: boolean }) {
+export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = false }: {
+  kilitli?: boolean;
+  /** `"katli"` (AI Hub fantom, K-b22 #13): `ozet` gibi, ayrıca durum okunana dek de çizilmez — katlı kart açılışta bir an görünüp kaybolmaz. */
+  ozet?: boolean | "katli";
+  sorun?: boolean;
+}) {
   const { t } = useTranslation();
   const [secili, setSecili] = useState<Secim | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
@@ -168,6 +173,7 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
     }
   };
 
+  if (ozet === "katli" && !yuklendi) return null;
   if (ozet && !sorun && yuklendi && secili && bagli === true && !adaylar && !taraniyor) return null;
 
   return (

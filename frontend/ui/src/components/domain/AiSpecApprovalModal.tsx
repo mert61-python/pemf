@@ -73,7 +73,7 @@ function tr(n: number, basamak: number): string {
 
 export function AiSpecApprovalModal({
   visible, specs, meta, organName, busy, onApprove, onReject, onDismiss, surusKapali, onYenidenHesapla, hata, hedefGosterim,
-  konumEski, onKonumTazele,
+  konumEski, onKonumTazele, personLine,
 }: {
   visible: boolean;
   specs: AiProposalSpecs | null;
@@ -92,6 +92,8 @@ export function AiSpecApprovalModal({
   hata?: string;
   /** AP-22: hedefin İSTEK dilindeki gösterim adı (öneri yanıtı `hedefGosterim`). Boş / yoksa ham `specs.target_label` (eski backend, kedi). */
   hedefGosterim?: string;
+  /** DS-07: "Veteriner: Ada Demir" — onayla seans kaydına yazılacak ad. Boşsa satır yok (hayvan sahibi, adsız hesap). */
+  personLine?: string;
   /** ODD B-3: konum ölçümü eskidi → ODAK özetinde "Konumu tazele ve yeniden hesapla". */
   konumEski?: boolean;
   onKonumTazele?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
@@ -206,6 +208,8 @@ export function AiSpecApprovalModal({
               multiline
               accessibilityLabel={t("ai.pro.degerlendirme.redGerekcesi")}
             />
+            {/* BG68: soluk düğmenin nedeni görünür — eskiden gerekçenin zorunlu olduğu yazmıyordu. */}
+            {reason.trim() ? null : <Text style={s.rejectLabel} testID="ai-onay-gerekce-zorunlu">{t("ai.pro.onay.gerekceZorunlu")}</Text>}
             <View style={s.actions}>
               <TouchableOpacity style={[s.btn, s.btnGhost]} onPress={() => setRejecting(false)}>
                 <Text style={s.btnGhostText}>{t("ortak.vazgec")}</Text>
@@ -216,6 +220,7 @@ export function AiSpecApprovalModal({
                 onPress={() => onReject(reason.trim())}
                 accessibilityRole="button"
                 accessibilityLabel={t("ai.pro.onay.rediOnayla")}
+                accessibilityHint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")}
               >
                 <Text style={s.btnDangerText}>{t("ai.pro.onay.reddet")}</Text>
               </TouchableOpacity>
@@ -235,11 +240,11 @@ export function AiSpecApprovalModal({
             </TouchableOpacity>
             {/* UX-085 (istem 136B G5b-3a): kirliyken "Yeniden hesapla" Onayla'nın YANINDA (eskiden gövdede, görünüm alanının dışında kalıyordu);
                 ileti tek: altlıktaki "Onay pasif: önce Yeniden hesapla'ya basın". Onay kapısı AYNEN (`onayPasif`). */}
-            {/* INC-B-17 (erken inceleme B:G5b-3a, Y650): sürüş KAPALIYKEN de (kedi, Y142) — gövde düğmesi `disDugme` ile yok, seçimi
+            {/* INC-B-17 (erken inceleme B:G5b-3a, Y650): sürüş KAPALIYKEN de (kedi, Y142) — gövdede düğme yok, seçimi
                 uygulayacak tek düğme bu; onay düğmesi aşağıda "Sürüş kapalı" PASİF kalır. */}
             {kirli && onYenidenHesapla && secim ? (
               <TouchableOpacity
-                style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled, { minHeight: touch.min }]}
+                style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled]}
                 onPress={() => onYenidenHesapla(secim.doz as number, secim.kip, secim.kuyuDegisti ? secim.kuyu : undefined, secim.amac)}
                 disabled={!secim.dozGecerli || !!busy}
                 accessibilityRole="button"
@@ -252,8 +257,7 @@ export function AiSpecApprovalModal({
             {surusKapali ? (
               // Y142: sürüş kapalıyken onay seans BAŞLATMAZ — düğme pasif ve etiketi bunu söyler (backend de 409 verir).
               <TouchableOpacity
-                // Dokunma hedefi tabanı satır içinde de (cırcır kapısı `s.X` stillerini çözmüyor; `s.btn` zaten touch.min taşır).
-                style={[s.btn, s.btnPrimary, s.btnDisabled, { minHeight: touch.min }]}
+                style={[s.btn, s.btnPrimary, s.btnDisabled]}
                 disabled
                 accessibilityRole="button"
                 accessibilityState={{ disabled: true }}
@@ -303,8 +307,8 @@ export function AiSpecApprovalModal({
             <Meta label={hedefEtiketi} value={secimHedefi} />
             <Meta label={t("kontrol.sinir.sure")} value={t("ai.pro.onay.sureDk", { duration_minutes: specs.duration_minutes })} />
             <Meta label={t("ai.pro.onay.surulenBobin")} value={`${surulen}/${rows.length}`} />
-            {arastirma ? null : <Meta label={t("ai.pro.onay.eOngoru")} value={Number(specs.e_field).toFixed(4)} />}
           </View>
+          {personLine ? <Text style={s.konum} testID="ai-onay-seansi-yapan">{personLine}</Text> : null}
 
           {/* KONUM: araştırmada dozu belirleyen tek girdi 3B konumdur → onaylayan kişi SAYIYI görmeli
               (kedi hattında panelde zaten metrik satırı var, modal kalabalıklaşmasın). */}
@@ -327,8 +331,6 @@ export function AiSpecApprovalModal({
               konumEski={konumEski}
               onKonumTazele={onKonumTazele}
               onSecim={setSecim}
-              oncekiHedef={hedefAdi}
-              disDugme
               ayrinti={arastirma ? ayrintiAcik : undefined}
             />
           ) : null}
@@ -384,7 +386,7 @@ export function AiSpecApprovalModal({
           {arastirma ? (
             <TouchableOpacity
               onPress={() => setAyrintiAcik((a) => !a)}
-              style={[s.ayrintiDugme, { minHeight: touch.min }]}
+              style={s.ayrintiDugme}
               accessibilityRole="button"
               accessibilityState={{ expanded: ayrintiAcik }}
               testID="ai-onay-ayrintilar-ac"
@@ -461,12 +463,13 @@ const s = StyleSheet.create({
   off: { color: colors.textSubtle },
   // UX-037: bobin değerleri tek satır + "Ayrıntılar ▸" katı (araştırma)
   tabloOzet: { color: colors.text, fontSize: rf(12) },
-  ayrintiDugme: { justifyContent: "center", alignSelf: "flex-start" },
+  ayrintiDugme: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start" },
   ayrintiYazi: { color: colors.primary, fontSize: rf(12), fontWeight: "800" },
   rejectBox: { gap: spacing.xs },
   rejectLabel: { color: colors.textMuted, fontSize: rf(11) },
   input: { minHeight: rs(64), backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(12), textAlignVertical: "top" },
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
+  // BG75: telefonda üç düğme (Reddet · Yeniden hesapla · Onayla) tek sıraya sığmıyor, «Reddet» soldan kesiliyordu → alt satıra geçer
+  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
   // [S3] Onay/red düğmeleri: 320 px'te rs(10) dolgu ile 34 px yükseklikte kalıyordu.
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
          minHeight: touch.min, paddingVertical: rs(10), paddingHorizontal: spacing.md, borderRadius: radius.md },

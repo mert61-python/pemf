@@ -6,12 +6,13 @@
   "bagliSayisi": "{{bagli}}/{{toplam}} Bağlı",
   "bobinDurumlari": "Bobin Durumları",
   "bobinVerisiBekleniyor": "Bobin verisi bekleniyor… (bağlantı kurulunca görünecek)",
-  "calisanBobinDisi": "Çalışan bobin: {{count}} | Seans bağlamı dışı — donanım enerjili",
+  "calisanBobinDisi": "Çalışan bobin: {{count}}",
   "calisanBobinKalan": "Çalışan bobin: {{count}} | Kalan: {{kalan}} dk",
   "cihaz": {
     "ayrintiEtiketi": "Bağlantı, bobin ve sistem ayrıntısı",
     "ayrintiGizle": "Ayrıntıyı gizle ▾",
     "ayrintiGoster": "Ayrıntı ▸",
+    "bulunamadi": "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.",
     "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı",
     "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın"
   },
@@ -21,7 +22,6 @@
   "degerlerDogrulanamadi": "Değerler doğrulanamadı",
   "donanim": "Donanım",
   "donanimCalisiyor": "⚠️ DONANIM ÇALIŞIYOR",
-  "hastaOzeti": "Hasta Özeti",
   "internetYok": "İnternet yok — uzaktan erişim kapalı",
   "jeton": {
     "aciklama": "Kalan analiz hakkı: {{kalan}}. Görüntü/ses {{goruntu}} · araştırma {{arastirma}} · otonom seans {{otonom}} jeton. Seans ve acil durdurma jetondan etkilenmez.",
@@ -47,7 +47,8 @@
     "baslik": "Hoş geldiniz — ilk seans 3 adımda",
     "baslikArastirma": "Hoş geldiniz — ilk deney 3 adımda",
     "ekle": "Hasta ekle",
-    "ekleArastirma": "Örnek ekle"
+    "ekleArastirma": "Örnek ekle",
+    "tanitim": "Tanıtımı izle"
   },
   "kontrolPanelinden": "Seans ekranından seans başlatabilirsiniz.",
   "kpi": {
@@ -84,6 +85,7 @@
   },
   "rozetCanli": "CANLI",
   "rozetCevrimdisi": "BAĞLI DEĞİL",
+  "rozetCihazYok": "CİHAZ YOK",
   "rozetEslesmemis": "EŞLEŞTİRİLMEMİŞ",
   "sonAnalizler": {
     "baslik": "Son analizler",
@@ -99,6 +101,7 @@
     "okunamadi": "Deney listesi okunamadı — Geçmiş › Seanslar'dan yeniden deneyin.",
     "ornekYok": "örnek seçilmedi",
     "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk",
+    "satirSn": "{{tarih}} · {{ornek}} · {{mod}} · {{s}} sn",
     "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
   },
   "sonHastalar": {

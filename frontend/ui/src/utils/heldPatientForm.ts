@@ -1,0 +1,59 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * BG81 — oturum İSTEM DIŞI bitince (şifre başka yerde değişti, hesap kapatıldı, yenileme reddedildi) uygulama sökülür ve yazılmakta olan hasta
+ * formu kayboluyordu. Form yalnız BELLEKTE tutulur (diske yazılmaz); AYNI hesap girip AYNI profili seçince Hastalar formu bıraktığı gibi açar.
+ * Bilerek çıkışta ve başka hesap girince silinir. Kişi (hekim) ayrımı ekranda: form yalnız yazanın kimliği gelince görünür (DA-35 kuralı).
+ */
+import type { UserMode } from "@/context/UserModeContext";
+
+export interface PatientFormDraft {
+  /** Formu yazanın kimliği (etkin operatör; operatörsüz klinikte hesap). */
+  identity: string;
+  /** Formun kimliği — kaydı bu arada tamamlanan form geri açılmaz. */
+  key: object;
+  editingId: string | null;
+  form: Record<string, string>;
+  baseline: Record<string, string>;
+  ageUnit: "yil" | "ay";
+  otherSpecies: boolean;
+}
+type OpenForm = { profile: UserMode; draft: PatientFormDraft };
+
+const accountKey = (email: string | undefined): string => (email ?? "").trim().toLowerCase();
+
+let reader: (() => OpenForm | null) | null = null;
+let held: (OpenForm & { account: string }) | null = null;
+
+/** Açık formu okuyacak işlevi kaydeder (Hastalar ekranı); dönen işlev kaydı kaldırır. */
+export function registerOpenForm(read: () => OpenForm | null): () => void {
+  reader = read;
+  return () => { if (reader === read) reader = null; };
+}
+
+/** Oturum istem dışı bitti: açık form varsa bu hesap için tutulur. */
+export function holdOpenForm(account: string): void {
+  const open = reader?.();
+  if (open) held = { ...open, account: accountKey(account) };
+}
+
+/** Yeni oturum: form başka hesabınsa silinir. */
+export function keepHeldFormFor(account: string): void {
+  if (held && held.account !== accountKey(account)) held = null;
+}
+
+/** `key` verilmezse (bilerek çıkış) hepsi, verilirse yalnız o form silinir. */
+export function dropHeldForm(key?: object): void {
+  if (!key || held?.draft.key === key) held = null;
+}
+
+export function hasHeldForm(account: string | undefined, profile: UserMode): boolean {
+  return !!held && held.profile === profile && held.account === accountKey(account);
+}
+
+/** Tutulan formu verir ve siler (bir kez açılır). */
+export function takeHeldForm(account: string | undefined, profile: UserMode): PatientFormDraft | null {
+  if (!held || !hasHeldForm(account, profile)) return null;
+  const { draft } = held;
+  held = null;
+  return draft;
+}

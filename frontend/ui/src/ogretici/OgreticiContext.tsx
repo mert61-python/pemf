@@ -14,6 +14,7 @@ import i18n from "i18next";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
+import type { RouteKey } from "@/types/domain";
 import { acikFormVarMi } from "@/ogretici/acikForm";
 import { useOgreticiCihazi } from "@/ogretici/cihaz";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
@@ -51,6 +52,8 @@ export interface OgreticiDegeri {
   hedefDokundu: (hedef: Hedef | null) => void;
   /** DIL-3: dil SEÇİLDİ (seçimi katmanın dil balonu Ayarlar'daki `useDilSecimi().sec` ile yaptı — tanıtım geçidi KAPALIYKEN) → tanıtım açılır. */
   dilSecildi: () => void;
+  /** "Bu ekrandaki form kapanacak" sorusu ekranda. */
+  formSoruluyor: boolean;
   oneriyiKapat: () => void;
   kapanisiOkundu: () => void;
 }
@@ -59,13 +62,21 @@ const OgreticiContext = createContext<OgreticiDegeri | null>(null);
 
 // INC-A-76 (3): metinler ÇAĞRI anındaki dilden (`i18n.t`). Dil balonu, basıldığı çizimin işlevlerini dil değiştikten SONRA çağırır;
 // `useTranslation`ın `t`si o çizimin diline sabittir → form sorusu ve örnek hasta eski dilde kalırdı.
-const ornekDil = () => ({ ornekHastaAdi: i18n.t("ogretici.ornek.hastaAdi"), ornekTur: i18n.t("ogretici.ornek.tur"), ornekIrk: "", ornekSahip: "" });
+// DA-43 (INC-E-40 (1)): araştırmanın örneği fantomdur — kedi değil.
+const ornekDil = (profil: UserMode) =>
+  profil === "researcher"
+    ? { ornekHastaAdi: i18n.t("ogretici.ornek.fantomAdi"), ornekTur: i18n.t("hasta.form.turFantom"), ornekIrk: "", ornekSahip: "" }
+    : { ornekHastaAdi: i18n.t("ogretici.ornek.hastaAdi"), ornekTur: i18n.t("ogretici.ornek.tur"), ornekIrk: "", ornekSahip: "" };
 /** Kullanıcının istediği tanıtım açılamadıysa nedenini söyler. */
 const nedeniSoyle = (sonuc: AcmaSonucu): void => {
   if (sonuc && sonuc !== "seritYok") emitToast(engelMetni(i18n.t, sonuc), "info");
 };
 
-export function OgreticiProvider({ children }: { children: ReactNode }) {
+export function OgreticiProvider({ children, route = null }: {
+  children: ReactNode;
+  /** BG27: kullanıcının o anki ekranı — tanıtım yarıda bırakılınca başlatıldığı ekrana dönülür (motor kendi adımları için gezmiş olabilir). */
+  route?: RouteKey | null;
+}) {
   const { userMode, setUserMode } = useUserMode();
   const { navigateTo, setSelectedPatient } = useAppNav();
   const araclar = useMemo(() => ornekAraclari(setSelectedPatient), [setSelectedPatient]);
@@ -105,7 +116,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     [userMode],
   );
 
-  const sonBolumRef = useRef<{ id: string; profil: UserMode; gosterim?: boolean } | null>(null);
+  const sonBolumRef = useRef<{ id: string; profil: UserMode; gosterim?: boolean; startedOn?: RouteKey | null } | null>(null);
   /** Tanıtım AÇILINCA: başlangıç sahnesi + (kaldığı yerden sürerse) önceki adımların örnek karta etkisi. */
   const sahneyiKur = useCallback(
     (bolum: Bolum, adim: number) => {
@@ -122,14 +133,14 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       const kaldigi = kayitRef.current.kaldigi;
       const adim = kaldigi && kaldigi.bolum === bolum.id ? surdurulecekAdim(bolum, kaldigi.adim) : 0;
       const dilSor = secenek?.ilkAcilis === true;
-      const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil());
+      const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil(userMode));
       if (sonuc) return sonuc; // geçit açılmadıysa balon da çizilmez (balon varken gerçek karta komut gitmesin)
-      sonBolumRef.current = { id: bolum.id, profil: userMode };
+      sonBolumRef.current = { id: bolum.id, profil: userMode, startedOn: route };
       if (!dilSor) sahneyiKur(bolum, adim);
       gonder({ tur: "basla", bolum, dilSor, adim });
       return null;
     },
-    [engel, liste, sahneyiKur, userMode],
+    [engel, liste, route, sahneyiKur, userMode],
   );
   // INC-A-71 (1): kaydedilmemiş form açıkken tanıtım SORMADAN başlamaz ("?" ve liste aynı yoldan — ekran yeniden kurulunca form silinirdi).
   // Yanıt geldiğinde O ANKİ durum okunur: gerçek kart çalışmaya başladıysa açılmaz, nedeni söylenir; ağaç söküldüyse hiçbir şey olmaz.
@@ -142,11 +153,14 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   }, [baslatSimdi]);
   // INC-A-74 (5): ilk açılışta (`ilkAcilis`) tanıtımı DİL SEÇİMİ açar → soru burada değil `dilSecildi`de sorulur (dil sorusu formu kapatmaz).
   const soruluyorRef = useRef(false);
+  const [formSoruluyor, setFormSoruluyor] = useState(false);
   const formuSor = useCallback((onaylandi: () => void) => {
     if (soruluyorRef.current) return;
     soruluyorRef.current = true;
+    setFormSoruluyor(true);
     void platformConfirm(i18n.t("ogretici.form.baslik"), i18n.t("ogretici.form.govde"), i18n.t("ogretici.form.ac")).then((evet) => {
       soruluyorRef.current = false;
+      setFormSoruluyor(false);
       if (evet) onaylandi();
     });
   }, []);
@@ -172,7 +186,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     const ac = () => {
       const { bekleyen, engel: sonEngel } = sonHalRef.current;
       if (!bekleyen) return;
-      const sonuc = tanitimDeposu.ac(sonEngel, ornekDil());
+      const sonuc = tanitimDeposu.ac(sonEngel, ornekDil(sonBolumRef.current!.profil)); // bölüm başlarken yazıldı (`baslatSimdi`)
       if (sonuc) {
         nedeniSoyle(sonuc);
         return gonder({ tur: "cik" });
@@ -191,7 +205,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     if (!gosterimIsteginiAl()) return;
     const bolum = gosterimBolumu(cihaz, installedModes());
     if (!bolum) return;
-    const sonuc = tanitimDeposu.ac(engel, ornekDil());
+    const sonuc = tanitimDeposu.ac(engel, ornekDil(userMode));
     if (sonuc) {
       nedeniSoyle(sonuc);
       setUserMode(null); // düğmeye basıldıktan sonra gerçek cihaz çalıştı → profil seçilmiş SAYILMAZ
@@ -217,7 +231,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   const oncekiSonRef = useRef(durum.son);
   useEffect(() => {
     if (durum.son && durum.son !== oncekiSonRef.current && sonBolumRef.current) {
-      const { id, profil, gosterim } = sonBolumRef.current;
+      const { id, profil, gosterim, startedOn } = sonBolumRef.current;
       const son = durum.son;
       // Bölüm BAŞLADIĞI profilin kaydına işlenir; profil değiştiği için kapandıysa yeni profilin kaydına YAZILMAZ.
       if (profil === userMode && !gosterim) kayitGuncelle((k) => sonucuIsle(k, id, son, durum.kaldigiAdim));
@@ -227,11 +241,13 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       if (tanitimDeposu.acikMi()) {
         tanitimDeposu.kapat("kullanici");
         tanitimDeposu.kapanisiOkundu();
+        // BG27: [Atla] / [Tanıtımdan çık] → başlatıldığı ekran (bitirilen bölüm son adımının ekranında kalır).
+        if (startedOn && son !== "bitti" && profil === userMode) navigateTo(startedOn);
         if (gosterim && profil === userMode) setUserMode(null); // gösterim profil SEÇMEZ → profil ekranına dönülür (kullanıcı kendisi seçtiyse kalır)
       }
     }
     oncekiSonRef.current = durum.son;
-  }, [durum.son, durum.kaldigiAdim, kayitGuncelle, setUserMode, userMode]);
+  }, [durum.son, durum.kaldigiAdim, kayitGuncelle, navigateTo, setUserMode, userMode]);
 
   // INC-A-60: profil menüsünden profil değişince (yerinde — sağlayıcı sökülmez) o profilin bölümü sürdürülmez → tanıtım kapanır.
   useEffect(() => {
@@ -239,7 +255,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   }, [durum.bolum, userMode]);
 
   // Tanıtım DIŞARIDAN kapandı (ACİL DURDUR / gerçek kart → ileti kalır; şerit söküldü) → motor durur: geçit kapalıyken balon çizilmez.
-  const kapanis = tanitim.sonKapanis === "acilDurdur" || tanitim.sonKapanis === "gercekKart" ? tanitim.sonKapanis : null;
+  const kapanis = tanitim.sonKapanis === "kullanici" ? null : tanitim.sonKapanis;
   useEffect(() => {
     if (!tanitim.acik && durum.bolum && !durum.dilSorusu) gonder({ tur: "cik" });
   }, [tanitim.acik, durum.bolum, durum.dilSorusu]);
@@ -266,10 +282,11 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       yanlis: () => gonder({ tur: "yanlis" }),
       hedefDokundu: (hedef: Hedef | null) => gonder({ tur: "hedefDokundu", hedef }),
       dilSecildi,
+      formSoruluyor,
       oneriyiKapat: () => kayitGuncelle((k) => ({ ...k, oneriKapandi: true })),
       kapanisiOkundu: () => tanitimDeposu.kapanisiOkundu(),
     }),
-    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, dilSecildi, kayitGuncelle],
+    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, dilSecildi, formSoruluyor, kayitGuncelle],
   );
 
   return <OgreticiContext.Provider value={deger}>{children}</OgreticiContext.Provider>;

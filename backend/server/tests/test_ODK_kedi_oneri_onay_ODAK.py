@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """ODK5 (istem 45 · sahip 12 Kasım gece): KEDİ AI Pro ÖNERİ / ONAY hesabı ODAK'tan — KEDI_TV (Tüm Vücut) / KEDI_ORGAN. Kedi SÜRÜŞÜ
-Y142 gereği KAPALI KALIR (onay 409, başlatma 409, sürüş katı — `test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py`).
+üründe AÇIK (Y764): onaylanan plan aynen sürülür; kapatma bayrağı `test_cat_ai_pro_kill_switch.py`.
 SÖZLEŞME: gövde merkezi + yönü AYNI karedeki organlardan (kranial: kalp / akciğerler / karaciğer → kaudal: mesane / bağırsak; güven ≥ 0,3,
 kabin içi, eksen ≥ 40 mm) · bulunamazsa SÜRMEZ, engel `kediGovdeYok` eylem söyler (TR + EN) · θ kuralı `oneri.kip_girdisi` gövde ızgarasıyla
 AYNI (ızgaranın uzun ekseni organ eksenine paralel) · mühürde ODAK ayarı varsa kedi `predict`i ODAK'tan (hoca modeli sürüş kaynağı değil).
@@ -218,7 +218,7 @@ def _oner(o, **ek):
     return o.c.post("/api/ai/pro/propose", json={"organ_id": 0, "duration_minutes": 5, "model": "kedi", **ek})
 
 
-def test_KRITIK_kedi_ONERI_ODAK_ONAY_EKRANI_alanlari_SURUS_KAPALI_soyler(o):
+def test_KRITIK_kedi_ONERI_ODAK_ONAY_EKRANI_alanlari_ve_ONAYLANAN_plan_AYNEN_surulur(o):
     r = _oner(o, doz_mT=0.2)
     assert r.status_code == 200, r.text[:300]
     j = r.json()
@@ -231,9 +231,30 @@ def test_KRITIK_kedi_ONERI_ODAK_ONAY_EKRANI_alanlari_SURUS_KAPALI_soyler(o):
     assert od["tavan_mT"] > 0.2 and od.get("cevre_mT") is None and 0 < od["oran"] <= 1.0
     assert max(j["specs"]["D"]) <= 0.5 and any(d > 0 for d in j["specs"]["D"])
     assert "xaiSensitivity" not in j["meta"], "ODAK önerisinde hoca XAI'si gösterildi"
-    assert j["surusAcik"] is False and j["surusKapaliNedeni"], "Y142: onay ekranı sürüşün kapalı olduğunu söylemiyor"
+    assert j["surusAcik"] is True and not j["surusKapaliNedeni"], j
+    pid = j["proposalId"]
+    r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid, "organ_id": 0})
+    assert r.status_code >= 400 and not ap.calisan(o), f"operatör onayı olmadan başladı: {r.text[:200]}"
+    a = o.c.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": "hekim@test.local"})
+    assert a.status_code == 200, a.text[:300]
+    r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid, "organ_id": 0})
+    assert r.status_code == 200, r.text[:300]
+    n = ap.paket_sayisi(o)
+    assert ap.kare(o).json().get("driven") is True
+    beklenen = [i + 1 for i, d in enumerate(j["specs"]["D"]) if d > 0]
+    assert sorted(ap.calisan(o)) == beklenen and ap.surus_paketleri(o, n)
+
+
+def test_KRITIK_kedi_ONERI_kapatma_bayragi_KAPALIYKEN_gorunur_ama_onaylanmaz(o, monkeypatch):
+    monkeypatch.setenv("PEMF_KEDI_AIPRO_SURUS", "0")
+    j = _oner(o, doz_mT=0.2).json()
+    assert (
+        j["specs"]["odak"]["kip"] == "KEDI_TV"
+        and j["surusAcik"] is False
+        and "bu cihazda kapalı" in j["surusKapaliNedeni"]
+    ), j
     a = o.c.post("/api/ai/pro/approve", json={"proposal_id": j["proposalId"], "operator_email": "hekim@test.local"})
-    assert a.status_code == 409, "Y142: kedi ODAK önerisi onaylanabildi (sürüş kapalıyken)"
+    assert a.status_code == 409, a.text[:200]
 
 
 def test_KRITIK_kedi_ONERI_govde_YOKSA_409_kediGovdeYok(o):

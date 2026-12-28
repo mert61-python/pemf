@@ -58,7 +58,7 @@ async function duzeltKipi() {
   const u = render(<AiHistoryScreen />);
   await act(async () => {});
   await act(async () => {
-    fireEvent.press(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi/));
+    fireEvent.press(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı/));
   });
   await act(async () => {
     fireEvent.press(u.getByLabelText("AI sonucunu düzelt"));
@@ -73,7 +73,7 @@ it("KRİTİK: düzeltme kutusu akordeon dokunuşunun İÇİNDE DEĞİL (kutuya d
   expect(kutu).toBeTruthy(); // ara doğrulama: kip gerçekten açıldı (yanlış-yeşil kalkanı)
 
   // Akordeonu açıp kapatan öğe: başlık Touchable'ı (a11y durumu `expanded` taşır).
-  const toggle = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi, acik/);
+  const toggle = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı, açık/);
   expect(toggle.props.accessibilityState?.expanded).toBe(true);
 
   // ⚠️ ASIL KİLİT: kutu toggle'ın ALT AĞACINDA OLAMAZ. Olursa web'de tıklama sızar ve kart kapanır.
@@ -82,7 +82,7 @@ it("KRİTİK: düzeltme kutusu akordeon dokunuşunun İÇİNDE DEĞİL (kutuya d
 
 it("KRİTİK: gövdedeki DİĞER etkileşimler de toggle'ın dışında (Kaydet/Vazgeç/silme)", async () => {
   const u = await duzeltKipi();
-  const toggle = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi, acik/);
+  const toggle = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı, açık/);
   await act(async () => {
     fireEvent.press(u.getByLabelText("Diğer işlemler")); // UX-104: sil "⋯ Diğer işlemler"in içinde
   });
@@ -97,7 +97,7 @@ it("KRİTİK: başlığa dokunmak kartı hâlâ açıp kapatıyor (düzeltme ak�
   const u = render(<AiHistoryScreen />);
   await act(async () => {});
 
-  const kapali = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi/);
+  const kapali = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı/);
   expect(kapali.props.accessibilityState?.expanded).toBe(false);
   expect(u.queryByLabelText("AI sonucunu düzelt")).toBeNull();
 
@@ -105,7 +105,7 @@ it("KRİTİK: başlığa dokunmak kartı hâlâ açıp kapatıyor (düzeltme ak�
   expect(u.getByLabelText("AI sonucunu düzelt")).toBeTruthy();
 
   await act(async () => {
-    fireEvent.press(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi, acik/));
+    fireEvent.press(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı, açık/));
   });
   expect(u.queryByLabelText("AI sonucunu düzelt")).toBeNull();
 });
@@ -118,5 +118,5 @@ it("KRİTİK: yazılan metin kutuda KALIR (arıza metni kaybediyordu)", async ()
 
   expect(u.getByLabelText("Düzeltme açıklaması").props.value).toBe("gerçek teşhis: idiyopatik sistit");
   // Kart AÇIK kalmalı: metin girmek akordeonu kapatmaz.
-  expect(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi, acik/)).toBeTruthy();
+  expect(u.getByLabelText(/Yara Kapanma \(Scratch\) kaydı, açık/)).toBeTruthy();
 });

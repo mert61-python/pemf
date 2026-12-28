@@ -41,6 +41,10 @@ YARDIMCI = "frontend/ui/src/services/apiClient.ts"  # aiHataMesaji + AI_ZAMAN_AS
 _IPTAL_DESENI = re.compile(r"ctrl\.abort\(\),\s*([A-Za-z_][A-Za-z0-9_]*|\d+)\s*\)")
 
 
+#: Ortak istek işlevlerinin ekrandaki geçişi (tanım + çağrı); yeni modül eklenince BİLİNÇLİ güncellenir.
+BEKLENEN_ORTAK_ISTEK = {"analizGonder": 3, "goruntuGonder": 7}
+
+
 def _iptal_sinirlari(src: str):
     """(satır_no, değer) listesi döndürür."""
     out = []
@@ -75,9 +79,17 @@ def test_KRITIK_cikarim_cagrilari_AI_TIMEOUT_MS_kullanir():
     """Pozitif taraf: sabit gerçekten kullanılıyor mu (hepsi silinip sorun 'çözülmüş' görünmesin)."""
     src = capraz.oku(EKRAN)
     kullanan = [no for no, d in _iptal_sinirlari(src) if d == "AI_TIMEOUT_MS"]
-    assert len(kullanan) >= 10, (
-        f"AI_TIMEOUT_MS kullanan cagri sayisi beklenenden az ({len(kullanan)}) — "
+    # 2.4.4 DA2 (BG38'in hekim eşi): hekim Kedi Sesi kendi kopyası yerine ev sahibiyle ORTAK `sesiDegerlendir`i kullanıyor → 10 → 9.
+    # `>= 10` yerine TAM SAYI: gevşek eşik tek bir çağrının sessizce kopmasını göstermiyordu.
+    # 2.4.4 DA4 (Y779, DS-06): yedi modülün kendi kopyası ortak `analizGonder`de birleşti → 9 → 3 (ev sahibi fotoğrafı · ses · analizGonder).
+    assert len(kullanan) == 3, (
+        f"AI_TIMEOUT_MS kullanan cagri sayisi beklenen 3 degil ({len(kullanan)}) — "
         "cikarim cagrilarindan biri tek kaynaktan koparilmis olabilir"
+    )
+    # Süre artık ortak işlevde olduğu için modüllerin ONDAN geçtiği de sayılır (tanım + çağrılar): biri kendi isteğine dönerse kırmızı.
+    gecis = {ad: len(re.findall(rf"\b{ad}\(", _kod(src))) for ad in ("analizGonder", "goruntuGonder")}
+    assert gecis == BEKLENEN_ORTAK_ISTEK, (
+        f"ortak istek işlevlerinin geçiş sayısı değişti: {gecis} (bilerekse sayıyı güncelle)"
     )
     # ⚠️ D5.56 (B-10.109): eskiden `"AI_TIMEOUT_MS" in src.split("\n")[0] or "AI_TIMEOUT_MS" in src` — kullanım sayısı ≥ 10
     # olduğu sürece HER ZAMAN doğru (totoloji): import silinip `const AI_TIMEOUT_MS = 60000` YEREL tanım yazılsa da YEŞİLDİ
@@ -165,7 +177,9 @@ def test_KRITIK_iptal_HAM_DOM_METNI_gostermez():
     # nedeni `aiHataMesaji` ile son kare durum satırında gösteriyor.
     # 2026-10-24 (T3 · Y190): 14 → 17 — petri / fantom kabin karesi (`useKabinKaresi`), canlı döngü kare hatası ve canlı başlatma
     # hatası (`useEmCanli`; kabin ucunun EYLEM metni varsa o, yoksa `aiHataMesaji`).
-    BEKLENEN_GECIS = 17
+    # 2.4.4 DA2 (BG38'in hekim eşi): 17 → 16 — hekim ve ev sahibi Kedi Sesi tek `sesiDegerlendir`de (iki kopya bire indi).
+    # 2.4.4 DA4 (Y779, DS-06): 16 → 10 — yedi modülün `catch` bloğu ortak `goruntuGonder`de tek satıra indi.
+    BEKLENEN_GECIS = 10
     kullanim = len(re.findall(r"aiHataMesaji\(", kod))
     assert kullanim == BEKLENEN_GECIS, (
         f"aiHataMesaji gecis sayisi {kullanim}, beklenen {BEKLENEN_GECIS} — bir AI modulu "

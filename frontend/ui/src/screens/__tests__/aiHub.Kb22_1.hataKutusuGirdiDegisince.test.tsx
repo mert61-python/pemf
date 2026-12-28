@@ -120,6 +120,59 @@ describe("K-b22 #1 — girdi değişince eski analiz hatası kalkar", () => {
     expect(kutu(u)).not.toBeNull();
   });
 
+  /** DA-60 (B-G5b-4a2-R3): `girdi` bağlantısı MODÜL BAŞINA ölçülür — ortak kutunun etkisi tek modülde ölçülünce öteki dokuzunun bağı
+   *  silinse / yanlış alana bağlansa hiçbir test kırılmıyordu. `sec(u, n)`: girdiyi n. kez değiştirir. */
+  type U = ReturnType<typeof render>;
+  const galeri = async (u: U, n: number) => {
+    require("expo-image-picker").launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: `file:///g${n}.jpg` }] });
+    await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.ortak.galeridenSec")).pop()!); });
+  };
+  const belge = (etiket: RegExp, ad: string) => async (u: U, n: number) => {
+    require("expo-document-picker").getDocumentAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: `file:///${n}-${ad}`, name: `${n}-${ad}` }] });
+    await act(async () => { fireEvent.press(u.getAllByText(etiket).pop()!); });
+  };
+  const MODULLER: [string, string, string | null, (u: U, n: number) => Promise<void>, string][] = [
+    ["Kedi Organ", "veterinarian", "ai.modul.kediOrgan.ad", galeri, "ai.organ.analiziBaslat"],
+    ["Fantom", "researcher", "ai.modul.fantomTumor.ad", galeri, "ai.fantom.analiziBaslat"],
+    ["Petri", "researcher", "ai.modul.petriKuyu.ad", galeri, "ai.petri.analiziBaslat"],
+    ["Böbrek CT", "researcher", "ai.modul.bobrekCt.ad", galeri, "ai.ct.analiziBaslat"],
+    ["Histopatoloji", "researcher", "ai.modul.bobrekPatoloji.ad", galeri, "ai.patoloji.analiziBaslat"],
+    ["RNA", "researcher", "ai.modul.bobrekRna.ad", belge(/CSV Seç$/, "gen.csv"), "ai.rna.analiziBaslat"],
+    ["Yara Kapanma", "researcher", "ai.modul.yaraKapanma.ad", belge(/^Görüntü seç|yara\.png$/, "yara.png"), "ai.scratch.analizEt"],
+    ["ev sahibinin ses kartı", "pet_owner", null, belge(/^Ses Yükle$/, "miyav.m4a"), "ai.ses.sesiAnalizEt"],
+  ];
+  it.each(MODULLER)("KRİTİK %s: ret → kutu; girdi değişince kutu kalkar, istek gitmeden", async (_ad, profil, modul, sec, dugme) => {
+    mockMode = profil;
+    const u = render(<Ekran />);
+    if (modul) await act(async () => { fireEvent.press(u.getAllByLabelText(i18n.t(modul as never) as string)[0]); });
+    await sec(u, 1);
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: false, status: 422, headers: { get: () => null }, json: async () => ({ detail: "Bu girdi uygun değil." }) });
+    await act(async () => { fireEvent.press(u.getAllByText(i18n.t(dugme as never) as string).pop()!); });
+    await waitFor(() => expect(kutu(u)).not.toBeNull());
+    const once = (global.fetch as jest.Mock).mock.calls.length;
+    saatIleri();
+    await sec(u, 2);
+    expect(kutu(u)).toBeNull();
+    expect((global.fetch as jest.Mock).mock.calls.length).toBe(once);
+  });
+
+  it("KRİTİK Böbrek hastalığı: eksik alan iletisi laboratuvar değeri ya da bulgu girilince kalkar", async () => {
+    mockMode = "researcher";
+    const u = render(<Ekran />);
+    await act(async () => { fireEvent.press(u.getAllByLabelText(i18n.t("ai.modul.bobrekHastaligi.ad"))[0]); });
+    const degerlendir = async () => {
+      saatIleri();
+      await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.ckd.analiziBaslat")).pop()!); });
+      expect(kutu(u)).not.toBeNull();
+    };
+    await degerlendir();
+    await act(async () => { fireEvent.changeText(u.getAllByPlaceholderText("—")[0], "4"); });
+    expect(kutu(u)).toBeNull();
+    await degerlendir();
+    await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.ckd.secenek.normal"))[0]); });
+    expect(kutu(u)).toBeNull();
+  });
+
   it("KRİTİK Hastalık: 'en az 2 belirti' kutusu belirti seçilince kalkar", async () => {
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Hastalık")[0]);

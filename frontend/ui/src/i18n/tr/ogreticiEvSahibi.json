@@ -29,12 +29,12 @@
     "a2": "Hazır bir fotoğraf da seçebilirsiniz. Seçince değerlendirme kendiliğinden başlar; biraz sürebilir.",
     "a3": "İlk satır cevaptır, ör. \"{{ornek}}\". Altında ne yapmanız gerektiği yazar.",
     "a4": "Sonuç tanı değildir; kararı veteriner hekiminiz verir. Endişeniz varsa sonucu beklemeden arayın.",
-    "a5": "Yüz net görünmüyorsa sonuç verilmez; karşıdan yeniden çekin. Bölüm bitti!",
+    "a5": "Yalnız \"{{satir}}\" yazarsa sonuç yoktur; karşıdan yeniden çekin. Bölüm bitti!",
     "baslik": "Fotoğrafla ağrı değerlendirmesi"
   },
   "st3": {
     "a1": "Sonucun altında \"{{dugme}}\" düğmesi çıkar; sonucu PDF yapar.",
-    "a2": "WhatsApp ya da e-postayla veterinerinize gönderirsiniz; telefon uygulamasında paylaşma penceresi kendiliğinden açılır. Tanıtımda gönderim yapılmaz.",
+    "a2": "WhatsApp ya da e-postayla veterinerinize gönderirsiniz; PEMF Vet uygulamasında paylaşma penceresi kendiliğinden açılır. Tanıtımda gönderim yapılmaz.",
     "a3": "Eski sonuçlar menüdeki Geçmiş'te. Dokunun.",
     "a4": "Sonuçlarınız burada listelenir; PDF olarak buradan da paylaşırsınız. Bölüm bitti!",
     "baslik": "Sonucu veterinere gönderme"

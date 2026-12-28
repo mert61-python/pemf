@@ -26,7 +26,7 @@ Her teşhis modelinin **inference kodunun** evi. **Küçük** modeller (tabular/
 | `cat_disease/` | Semptom→hastalık; **`XGBoost.pkl` (53 MB, gömülü)** + encoder/scaler |
 | `feline_reticulocytes/` | YOLOv8s hücre sayımı; `cell_boxes.py` kutuları sınıf renginde, yazısız çizer |
 | `inference_cat_sound/` | librosa mel + EfficientNet_Lite0 ONNX (10 sınıf) |
-| `inference_cat_organ/` | **10-organ 3B lokalizasyon** (3 ONNX `/models`'ten) + `lib/` (pipeline/render/geometry/pose/qr/camera); **veteriner modu AI-Pro** hedef konumu bunu kullanır (`KediSaglayici`); sürüş faz / duty'si ODAK'tan, kedi sürüşü bayrakla KAPALI |
+| `inference_cat_organ/` | **10-organ 3B lokalizasyon** (3 ONNX `/models`'ten) + `lib/` (pipeline/render/geometry/pose/qr/camera); **veteriner modu AI-Pro** hedef konumu bunu kullanır (`KediSaglayici`); sürüş faz / duty'si ODAK'tan, kedi sürüşü üründe AÇIK (Y764; kapatma bayrağı `PEMF_KEDI_AIPRO_SURUS=0`) |
 | `inference_em_fantom/` | Fantom-tümör klasik-CV (`phantom_cv_v3`, tümör tespiti — AI Pro hedefi); hat yalnız CV + koordinat üretir. ⚠️ Hocanın BiLSTM doz modeli (`PhantomPredictor`) **Y369 / KU2 (04-12) ile koddan SİLİNDİ** (D / P / E alanları boş kalır) |
 | `inference_petri_dish/` | Petri kuyu tespiti (YOLO11m-seg + `plate_grid` / Hough + ECC; yarı dolu plaka görülen kuyulardan oturtulur) — AI Pro hedefi. (Hocanın BaggingRegressor doz modeli `inference_em_petri` Y369 / KU2 ile **silindi**.) Kabin kamerasında YOLO aday bulamıyorsa kare toplama: `tools/dev/petri_kare_topla.py` |
 | `inference_human_kidney_ct/` | YOLOv8s ONNX (taş/kist/normal) |

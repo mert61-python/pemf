@@ -17,6 +17,7 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { DilSecici } from "@/components/domain/DilSecici";
+import { RunningSessionStrip } from "@/components/domain/RunningSessionStrip";
 import { GosterimDugmesi } from "@/ogretici/GosterimDugmesi";
 import { useTranslation } from "react-i18next";
 
@@ -26,16 +27,19 @@ export function WelcomeScreen() {
   // `.edu` gate KALDIRILDI — araştırma modu tüm hesaplarda görünür. (Erişim, client-kurulumu +
   // aboneliğe göre belirlenecek; app tarafında e-posta şartı yok.)
   const { session, logout } = useAuth();
-  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi, dogrulamaNedeni } = useEntitlement();
+  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi, dogrulamaNedeni, hakBekleniyor } = useEntitlement();
   // INC-D-14 (UX-070): "İnternet yok" YALNIZ ağ hatasında — yetki reddi / çevrimdışı devralınan oturumda internet VAR olabilir; o zaman rozet
   // hiç çizilmez (Y562 abonelik dili geri gelmez, Y58 yer tutucu hak da gösterilmez).
   const internetYok = dogrulanamadi && dogrulamaNedeni === "ag";
+  // DA-38: ilk abonelik yanıtı gelene dek de hak bilinmiyor — "Deneme · 14 gün" / "eklenti gerektirir" bir an görünüp değişmez.
+  const hakBiliniyor = !dogrulanamadi && !hakBekleniyor;
   // [S2 adım 7 / ekranA-13] Kendi `width < 768` eşiği yerine ortak kabuk kararı.
   // Welcome kabuk DIŞINDA olduğu için contentWidth = pencere genişliği → anlam AYNI.
   const { width, layout, isCompact } = useResponsive();
   const insets = useSafeAreaInsets();
   const guardTeardown = useTeardownGuard();
   const isMobile = isCompact;
+  const cardWrap = [styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet, isMobile && styles.cardWrapperStacked];
   // Masaüstü client'ın kurduğu profiller (?profiles). null → tüm modlar (mobil / bilgi yok).
   const installed = installedModes();
   const showMode = (m: "pet_owner" | "veterinarian" | "researcher") => !installed || installed.has(m);
@@ -60,6 +64,8 @@ export function WelcomeScreen() {
         {/* D1.81 · Y4 (A-58 ile tutarlı): uygulama acil durdurmadan sonra yeniden açılırsa ilk ekranda da mandal
             durumu ve "Sıfırla" görünür. */}
         <EstopMandalBandi />
+        {/* BG16: seans sürerken sayfa yenilenirse profil yeniden sorulur (hatırlanmaz) — süren seans burada yazar. */}
+        <RunningSessionStrip />
         <View style={styles.topBar}>
           <Text style={styles.topEmail} numberOfLines={1}>{session?.email ?? ""}</Text>
           {/* Y184: dil seçici Çıkış'ın yanında (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
@@ -85,15 +91,17 @@ export function WelcomeScreen() {
           <View style={styles.planRow} testID="karsilama-plan-satiri">
             {/* UX-070 (Y562): internetsizken "abonelik doğrulanamadı" korkutuyordu (ödeme yüzeyi uykuda) → "İnternet yok — çalışmaya
                 devam eder". Y58 özü AYNEN: hak doğrulanamadıysa yer tutucu "Başlangıç" / deneme / gerçek-zamanlı / eklenti iddiası YOK. */}
-            {!dogrulanamadi || internetYok ? (
+            {hakBiliniyor || internetYok ? (
             <View style={styles.planPill} testID="karsilama-plan-rozeti">
               {internetYok ? <WifiOff size={13} color={colors.textMuted} /> : <Sparkles size={13} color={colors.primary} />}
               <Text style={[styles.planPillText, internetYok && styles.internetYokText]}>
-                {internetYok ? t("giris.hosGeldin.internetYok") : planRozetiMetni({ dogrulanamadi, trialing, trialDaysLeft, tier })}
+                {internetYok ? t("giris.hosGeldin.internetYok")
+                  : trialing ? planRozetiMetni({ trialing, trialDaysLeft, tier })
+                    : t("giris.hosGeldin.plan", { plan: planRozetiMetni({ trialing, trialDaysLeft, tier }) })}
               </Text>
             </View>
             ) : null}
-            {realtime && !dogrulanamadi && (
+            {realtime && hakBiliniyor && (
               <View style={styles.rtPill}>
                 <Zap size={12} color={colors.primary} />
                 <Text style={styles.rtPillText}>{t("giris.hosGeldin.gercekZamanli")}</Text>
@@ -104,7 +112,7 @@ export function WelcomeScreen() {
 
         <View style={[styles.cardsContainer, { flexDirection: isMobile ? 'column' : 'row' }]}>
           {showMode("pet_owner") && (
-          <FadeInView delay={90} style={[styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet]}>
+          <FadeInView delay={90} style={cardWrap}>
             <TouchableOpacity
               onPress={() => setUserMode('pet_owner')}
               accessibilityRole="button"
@@ -123,7 +131,7 @@ export function WelcomeScreen() {
           )}
 
           {showMode("veterinarian") && (
-          <FadeInView delay={170} style={[styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet]}>
+          <FadeInView delay={170} style={cardWrap}>
             <TouchableOpacity
               onPress={() => setUserMode('veterinarian')}
               accessibilityRole="button"
@@ -142,7 +150,7 @@ export function WelcomeScreen() {
           )}
 
           {showMode("researcher") && (
-            <FadeInView delay={250} style={[styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet]}>
+            <FadeInView delay={250} style={cardWrap}>
               <TouchableOpacity
                 onPress={() => setUserMode('researcher')}
                 accessibilityRole="button"
@@ -157,7 +165,7 @@ export function WelcomeScreen() {
                   </Text>
                   {/* Y58: hak doğrulanamadıysa yer tutucu hakka dayalı "eklenti gerekir" iddiası YAZILMAZ */}
                   <View style={styles.addonYeri} testID="karsilama-arastirma-notu-yeri">
-                    {!research && !dogrulanamadi && (
+                    {!research && hakBiliniyor && (
                       <View style={styles.addonNote} testID="karsilama-arastirma-notu">
                         <Text style={styles.addonNoteText}>{t("giris.hosGeldin.arastirmaEklentisi")}</Text>
                       </View>
@@ -279,6 +287,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardWrapperTablet: { flexBasis: "47%", maxWidth: rs(380) },
+  // Alt alta dizilimde flexBasis YÜKSEKLİKTİR: kart 280'e kısılıp uzun metinde sonraki kartın altında kalıyordu (320 px).
+  cardWrapperStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
   card: {
     alignItems: 'center',
     padding: spacing.xxl,

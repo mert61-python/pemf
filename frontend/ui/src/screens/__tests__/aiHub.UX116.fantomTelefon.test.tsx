@@ -11,7 +11,7 @@ jest.mock("@/components/domain/AnalizKosulu", () => ({
 jest.mock("@/components/domain/KabinKamerasiKarti", () => {
   const React = require("react");
   const { View } = require("react-native");
-  return { KabinKamerasiKarti: () => React.createElement(View, { testID: "kabin-kamerasi-karti" }) };
+  return { KabinKamerasiKarti: (p: { ozet?: unknown }) => React.createElement(View, { testID: "kabin-kamerasi-karti", accessibilityLabel: String(p.ozet) }) };
 });
 let mockMode = "researcher";
 const mockToast = jest.fn();
@@ -28,7 +28,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({
@@ -97,6 +97,7 @@ describe("UX-116 · fantom sonucu telefonda okunur", () => {
     const json = JSON.stringify(u.toJSON());
     expect(json.indexOf("AI Pro seansı")).toBeGreaterThan(-1);
     expect(json.indexOf("AI Pro seansı")).toBeLessThan(json.indexOf("Tümörleri göster"));
+    expect(json.indexOf('"pemf-kapisi"')).toBeLessThan(json.indexOf("AI Pro seansı")); // K-b22 #14: önce geçerlilik hükmü, sonra eylem
     expect(u.queryAllByText(KOPRU)).toHaveLength(1);
     fireEvent.press(u.getByTestId("fantom-tumorler-ac"));
     expect(u.queryAllByText(/^Tümör T\d/)).toHaveLength(8);
@@ -116,16 +117,17 @@ describe("UX-116 · fantom sonucu telefonda okunur", () => {
     expect(u.queryByText("Tümörleri göster ▸ (6)")).not.toBeNull();
   });
 
-  it("kabin kamerası kartı katlı başlar; [Kabin kamerası ▸] açar / kapatır", () => {
+  it("kabin kamerası kartı katlı başlar (yalnız SORUN varken çizilir — K-b22 #13); [Kabin kamerası ▸] tam kartı açar / katlar", () => {
+    const kip = () => u.getByTestId("kabin-kamerasi-karti").props.accessibilityLabel;
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Fantom Tümör")[0]);
-    expect(u.queryByTestId("kabin-kamerasi-karti")).toBeNull();
+    expect(kip()).toBe("katli");
     expect(u.queryByText("Kabin kamerası ▸")).not.toBeNull();
     fireEvent.press(u.getByTestId("fantom-kamera-ac"));
-    expect(u.queryByTestId("kabin-kamerasi-karti")).not.toBeNull();
+    expect(kip()).toBe("false");
     expect(u.queryByText("Kabin kamerası ▾")).not.toBeNull();
     fireEvent.press(u.getByTestId("fantom-kamera-ac"));
-    expect(u.queryByTestId("kabin-kamerasi-karti")).toBeNull();
+    expect(kip()).toBe("katli");
   });
 
   it("tespit yoksa köprü YOK", async () => {

@@ -30,10 +30,11 @@ jest.mock("@/hooks/useSessionControl", () => ({
 }));
 let mockSnap: Record<string, unknown>;
 let mockWs = true;
+let mockVeri = true;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
     snapshot: mockSnap, wsConnected: mockWs, eslesmemis: false, sonVeriZamani: null, telemetryStale: false,
-    connectionQuality: mockWs ? "live" : "offline", haveRealData: true, sensorHistory: {}, unreadCount: 0, markAllRead: jest.fn(),
+    connectionQuality: mockWs ? "live" : "offline", haveRealData: mockVeri, sensorHistory: {}, unreadCount: 0, markAllRead: jest.fn(),
     clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
@@ -80,6 +81,7 @@ let ertele: Set<string>;
 beforeEach(() => {
   mockSnap = anlik();
   mockWs = true;
+  mockVeri = true;
   mockMod = "veterinarian";
   mockNav = { navigateTo: jest.fn(), setSelectedPatient: jest.fn(), kontrolHafizasi: { current: {} } };
   yanitlar = { "/patients": { status: "success", data: HASTALAR }, "/history/": SEANSLAR, "/ai/log": { status: "success", data: ANALIZLER } };
@@ -144,6 +146,33 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
   });
 
+  it("KRİTİK (BG80 · TG 9 · GEÇ GELEN): kart takılı değilken 'CANLI' yok, ne yapılacağı yazar, 'Yeni seans' öne çıkmaz; takılınca döner", async () => {
+    const dugme = (u: ReturnType<typeof render>) => StyleSheet.flatten(u.getByTestId("ana-yeni-seans").props.style);
+    const u = await ciz();
+    expect(u.getByText("CANLI")).toBeTruthy();
+    const dolu = dugme(u).backgroundColor;
+    mockSnap = anlik({ stm: "offline" });
+    u.rerender(<DashboardScreen />);
+    expect(u.queryByText("CANLI")).toBeNull();
+    expect(StyleSheet.flatten(u.getByText("CİHAZ YOK").props.style).color).toBe("#f59e0b");
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
+    expect(dugme(u)).toMatchObject({ backgroundColor: "transparent", borderWidth: 1 });
+    fireEvent.press(u.getByTestId("ana-yeni-seans"));
+    expect(mockNav.navigateTo).toHaveBeenCalledWith("control"); // ikincil ama basılabilir
+    mockSnap = anlik();
+    u.rerender(<DashboardScreen />);
+    expect(u.getByText("CANLI")).toBeTruthy();
+    expect(dugme(u).backgroundColor).toBe(dolu);
+  });
+
+  it("KARŞIT (GEÇ GELEN): açılışta canlı durum gelmeden 'cihaz yok' denmez", async () => {
+    mockVeri = false;
+    mockSnap = anlik({ stm: "offline" });
+    const u = await ciz();
+    expect(u.queryByText("CİHAZ YOK")).toBeNull();
+    expect(u.getByText("CANLI")).toBeTruthy();
+  });
+
   it("özet tonu: kart uyumsuzken TEHLİKE rengi; eksik bobinde uyarı rengi", async () => {
     mockSnap = anlik({ stmUyum: { uyumlu: false } });
     const u = await ciz();
@@ -161,8 +190,8 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     const u = await ciz();
     const olcumler = u.getByTestId("ana-olcumler");
     // G5b1b-6 (INC-A-39 (3)): TAM 3 — "≥ 3" 4. kartı (eski "3 + 1") yakalamazdı.
-    expect(u.getAllByText(/Aktif Frekans|Bağlı Bobin|Yoğunluk/, { includeHiddenElements: true })).toHaveLength(3);
-    expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).toBeNull();
+    expect(u.getAllByText(/AKTİF FREKANS|BAĞLI BOBİN|YOĞUNLUK/, { includeHiddenElements: true })).toHaveLength(3);
+    expect(u.queryByText("KALAN SÜRE", { includeHiddenElements: true })).toBeNull();
     expect(olcumler).toBeTruthy();
   });
 
@@ -181,7 +210,7 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     expect(u.getByText("Otomatik")).toBeTruthy();
     expect(u.getByText("Çalışan bobin: 1 | Kalan: 12 dk")).toBeTruthy();
     // seans kartı YOKKEN kalan süre ölçü kartında da (kritik `ana.kalanSure`; kart varken yalnız kartta — UX-010)
-    expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).not.toBeNull();
+    expect(u.queryByText("KALAN SÜRE", { includeHiddenElements: true })).not.toBeNull();
     expect(u.queryByText("12 dk")).not.toBeNull();
     mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, mode: "" } });
     u.rerender(<DashboardScreen />);

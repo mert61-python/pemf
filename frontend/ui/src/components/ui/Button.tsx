@@ -4,6 +4,7 @@ import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, Vie
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { colors, radius, spacing, typography, rs, rf, gradients, motion, elevation, touch } from "@/theme/tokens";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 type ButtonVariant = "primary" | "danger" | "success" | "secondary" | "ghost";
@@ -11,6 +12,8 @@ type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps {
   label: string;
+  /** Sesli okumada etiketten farklı ad (aynı adlı düğmeler ayrılsın); verilmezse etiket. */
+  accessibilityLabel?: string;
   icon?: ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -35,7 +38,7 @@ const GLOW: Partial<Record<ButtonVariant, "glowPrimary" | "glowDanger" | "glowSu
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function Button({
-  label, icon, variant = "primary", size = "md", onPress, disabled, loading, block,
+  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, loading, block,
 }: ButtonProps) {
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
   const lastPressRef = useRef(0);
@@ -62,6 +65,7 @@ export function Button({
     }).start();
   };
 
+  const fontScaleKey = useFontScaleKey();
   const handlePress = () => {
     const now = Date.now();
     // #120: çift-tık guard'ı YALNIZ AYNI eylem için (idempotent submit). onPress KİMLİĞİ değiştiyse
@@ -85,6 +89,7 @@ export function Button({
   return (
     <AnimatedPressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
       onPress={handlePress}
@@ -123,10 +128,12 @@ export function Button({
         ) : icon ? (
           <View style={styles.icon}>{icon}</View>
         ) : null}
-        {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. */}
+        {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
+            ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
         <Text
+          key={fontScaleKey}
           style={[styles.label, LABEL[size], variant === "ghost" && styles.ghostLabel, variant === "secondary" && styles.secondaryLabel]}
-          numberOfLines={1}
+          numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.8}
         >
@@ -163,7 +170,7 @@ const styles = StyleSheet.create({
   ghost: { backgroundColor: "transparent", borderColor: colors.border, borderWidth: 1 },
   disabled: { opacity: 0.45 },
   icon: { alignItems: "center", justifyContent: "center" },
-  label: { color: colors.white, fontWeight: "700", flexShrink: 1 },
+  label: { color: colors.white, fontWeight: "700", flexShrink: 1, textAlign: "center" },
   label_sm: { fontSize: typography.caption },
   label_md: { fontSize: rf(14.5) },
   label_lg: { fontSize: typography.subtitle },

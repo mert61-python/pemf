@@ -39,6 +39,7 @@ type Anlik = {
     durationSec?: number;
     elapsedSec?: number;
     baslangicEpoch?: number | null;
+    sureIsliyor?: boolean | null;
   } | null;
 } | null;
 
@@ -55,10 +56,12 @@ export function gelisDamgala(o: unknown, an: number = Date.now() / 1000): void {
  *  gelişten bu yana İSTEMCİ saatiyle geçen (iki istemci okuması → istemci ↔ cihaz saat farkı sadeleşir; eskiden cihaz duvar saati
  *  `baslangicEpoch` − istemci saati: telefon / tablet saati kayıksa hep kayık). Damgasız (yedek): S-DI.13 `baslangicEpoch`, o da yoksa
  *  `elapsedSec` (eski sunucu). */
-function gecenSn(at: NonNullable<NonNullable<Anlik>["activeTreatment"]>, zaman: number): number | null {
+export function gecenSn(at: NonNullable<NonNullable<Anlik>["activeTreatment"]>, zaman: number): number | null {
   const sure = sayi(at.durationSec);
   const sinirla = (g: number) => (sure !== null && sure > 0 ? Math.min(g, sure) : g);
   const sunucu = sayi(at.elapsedSec);
+  // BG60 · Y776: AI Pro duraklarken süre durur — gelişten / başlangıçtan bu yana geçen eklenmez.
+  if (at.sureIsliyor === false && sunucu !== null) return sinirla(Math.max(0, Math.floor(sunucu)));
   const gelis = gelisAnlari.get(at);
   if (sunucu !== null && gelis !== undefined) return sinirla(Math.max(0, Math.floor(sunucu + Math.max(0, zaman - gelis))));
   const bas = sayi(at.baslangicEpoch);

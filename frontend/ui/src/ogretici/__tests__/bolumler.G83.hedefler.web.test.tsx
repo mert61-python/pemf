@@ -100,10 +100,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
-import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
+import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TABLET, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogretici/bolumler/evSahibi";
 import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
-import { BOS_KAYIT, kaydiOku, kaydiYaz } from "@/ogretici/kayit";
+import { BOS_KAYIT, bolumKaydet, kaydiOku, kaydiYaz } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { bul } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
@@ -177,6 +177,7 @@ async function bolumuAc(profil: Profil, b: Bolum) {
 const ekranda = (uyar: (el: Element) => boolean) =>
   Array.from(document.querySelectorAll("*")).filter((el) => uyar(el) && !Array.from(el.children).some(uyar) && !el.closest('[data-testid="ogretici-katmani"]'));
 const yazili = (metin: string) => ekranda((el) => !!el.textContent?.includes(metin));
+const dugmeler = (ad: string) => Array.from(document.querySelectorAll('[role="button"]')).filter((el) => (el.getAttribute("aria-label") ?? el.textContent) === ad);
 const etiketli = (parca: string) => ekranda((el) => !!el.getAttribute("aria-label")?.includes(parca));
 const seansKarti = () => [
   yazili(tanitimDeposu.durum().hastalar.at(-1)!.name), yazili(i18n.t("seans.kart.kalan")), etiketli(i18n.t("seans.kart.durdurEtiketi")),
@@ -201,6 +202,8 @@ async function adimiYuru(a: Adim) {
   if (a.id === "at1.a3") expect(yazmaIstekleri([])).toEqual([]);
   if (a.hedef) {
     await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
+    // DA-45 (TD-G83-2): aynı yazıyı taşıyan başka düğme YOK → vurgulanan, kullanıcının gördüğü tek "Örnek seçin"dir.
+    if (a.id === "a1.a2") expect(dugmeler(i18n.t("hasta.sozluk.arastirma.secKisa"))).toEqual([bul(a.hedef)]);
     await kosulda(`${a.id} hedefi etkin (soluk düğme gösterilmez)`, () => bul(a.hedef!)?.getAttribute("aria-disabled") !== "true");
   }
   const ogeler = METNIN_OGELERI[a.id];
@@ -232,8 +235,12 @@ const yazmaIstekleri = (yurunen: readonly Adim[]) => {
   return fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y]) => y).filter((y) => !(y.endsWith("/session/stop") && pay-- > 0));
 };
 
+/** Tablet uygulaması bilgisayar düzenindedir ama bu bölüm web'de listelenmez → hedefler aynı düzende, koşulsuz kopyayla ölçülür (K-e68). */
+const TABLET: readonly Bolum[] = ARASTIRMA_TABLET.map((b) => ({ ...b, id: `${b.id}-tablet`, kosul: undefined }));
+
 beforeAll(() => {
   kaydetArastirma();
+  TABLET.forEach((b) => bolumKaydet("researcher", "masaustu", b));
   kaydetEvSahibi();
   kaydetGosterim();
 });
@@ -254,7 +261,7 @@ afterEach(async () => {
 });
 
 const LISTE: [Profil, Cihaz, readonly Bolum[]][] = [
-  ["researcher", "masaustu", ARASTIRMA_BILGISAYAR], ["researcher", "telefon", ARASTIRMA_TELEFON],
+  ["researcher", "masaustu", [...ARASTIRMA_BILGISAYAR, ...TABLET]], ["researcher", "telefon", ARASTIRMA_TELEFON],
   ["pet_owner", "telefon", EV_SAHIBI_TELEFON], ["pet_owner", "masaustu", EV_SAHIBI_BILGISAYAR],
 ];
 const DILLER = ["tr", "en"] as const;
@@ -269,27 +276,68 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s, %s) — her hedef ekranda; bölüm ger�
   expect(yazmaIstekleri(b.adimlar)).toEqual([]);
 });
 
+it("KRİTİK (DA-43 · INC-E-40 (2)): petri model paketi kurulu değilken A2 sonuna dek yürür — kart soluk, [İleri] ile geçilir (fantom paket istemez)", async () => {
+  await pencereKur("masaustu", "tr");
+  YANITLAR["/ai/hazirlik"] = { moduller: [] };
+  const b = ARASTIRMA_BILGISAYAR[1];
+  let soluk = 0;
+  try {
+    await bolumuAc("researcher", b);
+    for (const a of b.adimlar) {
+      await kosulda(`${a.id} balonu`, () => balon() === a.metin());
+      if (a.id === "a2.a3") {
+        await kosulda("kart soluk", () => bul(a.hedef!)?.getAttribute("aria-disabled") === "true");
+        await kosulda("[İleri] çıktı", () => id("ogretici-hedef-kapali") && id("ogretici-ileri"));
+        soluk += 1;
+        await tikla(id("ogretici-ileri"));
+      } else if (a.beklenen === "hedef") {
+        await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
+        await tikla(bul(a.hedef!));
+      } else await tikla(id("ogretici-ileri"));
+    }
+  } finally {
+    delete YANITLAR["/ai/hazirlik"];
+  }
+  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
+  expect(soluk).toBe(1);
+  expect(yazmaIstekleri(b.adimlar)).toEqual([]);
+});
+
+it("KRİTİK (DA-43 · INC-E-40 (1)): araştırma tanıtımının örneği fantom — ekranda kedi / 'Pamuk' yok", async () => {
+  await pencereKur("masaustu", "tr");
+  await bolumuAc("researcher", ARASTIRMA_BILGISAYAR[0]);
+  await adimiYuru(ARASTIRMA_BILGISAYAR[0].adimlar[0]);
+  await adimiYuru(ARASTIRMA_BILGISAYAR[0].adimlar[1]);
+  await kosulda("örnek listede", () => yazili("Fantom (örnek)").length > 0);
+  expect(tanitimDeposu.durum().hastalar.map((h) => [h.name, h.species])).toEqual([["Fantom (örnek)", "Fantom"]]);
+  expect(yazili("Pamuk")).toEqual([]);
+});
+
 it("KRİTİK (Y727): vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım, balonun söz ettiği öğeyi söylemeden eklenemez)", () => {
   const vurgulu = [...LISTE.flatMap(([, , l]) => l), GOSTERIM.masaustu].flatMap((b) => b.adimlar.filter((a) => a.hedef).map((a) => a.id));
   expect(vurgulu.filter((a) => !KENDISI.includes(a) && !METNIN_OGELERI[a])).toEqual([]);
   expect(KENDISI.filter((a) => !vurgulu.includes(a) || METNIN_OGELERI[a])).toEqual([]);
 });
 
-/** Sürdürme: kaldığı adımın öğesini başka bir adım açıyorsa oradan başlanır (motor aynı zinciri izler, A:G8.4 INC-A-69 (4)). */
-const surdugu = (b: Bolum, i: number): number => {
-  const acan = (b.adimlar[i] as Adim & { acan?: string }).acan;
-  return acan ? surdugu(b, b.adimlar.findIndex((a) => a.id === acan)) : i;
-};
-const SURDURME = LISTE.flatMap(([profil, cihaz, l]) =>
-  l.flatMap((b) => [...new Set(b.adimlar.map((_a, i) => surdugu(b, i)))].filter((i) => i > 0).map((i) => [b.adimlar[i].id, profil, cihaz, b, i] as const)));
+/**
+ * Sürdürme (DA-45 · TD-G83-1): kayda kullanıcının BIRAKTIĞI adım yazılır, nereden sürdüğü ekrandan okunur — `acan` zincirini ürün çözer, test değil.
+ * Bıraktığı adımın kendisinden süren bölüm sonuna dek yürür; bir önceki adıma dönen bölümde o ilk adım yürünür (devamı zaten ölçülüyor).
+ */
+const SURDURME = LISTE.flatMap(([profil, cihaz, l]) => l.flatMap((b) => b.adimlar.flatMap((a, i) => (i > 0 ? [[a.id, profil, cihaz, b, i] as const] : []))));
 
-it.each(SURDURME)("KRİTİK (Y727): %s adımından sürdürülen bölüm (%s, %s) — anlatılan öğe ekranda, bölüm sonuna dek yürür", async (_id, profil, cihaz, b, i) => {
+it.each(SURDURME)("KRİTİK (Y727): %s adımında bırakılan bölüm (%s, %s) sürünce anlatılan öğe ekranda, bölüm oradan yürür", async (_id, profil, cihaz, b, i) => {
   await pencereKur(cihaz, "tr");
   await kaydiYaz(profil, { ...BOS_KAYIT, kaldigi: { bolum: b.id, adim: i } });
   await bolumuAc(profil, b);
-  for (const a of b.adimlar.slice(i)) await adimiYuru(a);
-  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
-  expect(yazmaIstekleri(b.adimlar.slice(i))).toEqual([]);
+  await kosulda("balon", () => balon() !== null);
+  const ilk = b.adimlar.findIndex((a) => a.metin() === balon());
+  const [bas, son] = [b.adimlar[ilk], b.adimlar[i]];
+  // Ya bıraktığı adım ya da onun öğesini açan (formu / sekmeyi / pencereyi) önceki bir adım.
+  expect(ilk === i || (ilk >= 0 && ilk < i && son.acan !== undefined && bas.beklenen === "hedef")).toBe(true);
+  const yurunen = ilk === i ? b.adimlar.slice(i) : [bas];
+  for (const a of yurunen) await adimiYuru(a);
+  if (ilk === i) await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
+  expect(yazmaIstekleri(yurunen)).toEqual([]);
 });
 
 it.each(DILLER.flatMap((dil) => (["masaustu", "telefon"] as const).map((cihaz) => [cihaz, dil] as const)))(

@@ -216,19 +216,56 @@ describe("INC-E-33 — taşıma penceresi kendi alt pencerelerini ÖRTMEZ (asıl
     expect(mockToast.mock.calls.map((c) => c[1])).toEqual(["success"]);
   });
 
-  it("geri yükleme sonucu da pencere kapanınca görünür (hata tostu perdenin altında kalmaz)", async () => {
-    await pencereyiAsilYoldanAc();
+  const geriYuklemeyiGonder = async () => {
     await dosyaSecVeParolaIste();
     await s.yaz(t("ayarlar.yedekParola.parolaEtiketi"), PAROLA);
     await s.tikla(t("ayarlar.yedekParola.devamEtiketi"));
     await animasyonlariBitir();
     await s.testIdTikla("onay-penceresi-onay");
     await animasyonlariBitir();
+  };
+  const hataSatiri = () => document.querySelector('[data-testid="veri-tasima-hata"]')?.textContent ?? null;
+
+  it("geri yükleme BİTİNCE pencere kapanır → sonuç tostu perdenin altında kalmaz", async () => {
+    await pencereyiAsilYoldanAc();
+    await geriYuklemeyiGonder();
     expect(ustKatman().textContent).toContain(t("ayarlar.veriTasima.yukleniyor"));
-    await act(async () => { bekleyenler[0].coz(sahteYanit({ detail: "Geri yükleme bu cihazda sürüyor." }, 409)); });
+    await act(async () => { bekleyenler[0].coz(sahteYanit({ status: "success", counts: { patients: 2, history: 3 } })); });
     await s.bosalt(10);
     expect(tasimaGorunur()).toBe(false);
-    expect(mockHata.mock.calls.map((c) => String(c[0])).join(" ")).toContain("Geri yükleme bu cihazda sürüyor.");
+    expect(mockToast.mock.calls.map((c) => c[1])).toEqual(["success"]);
+  });
+
+  it("BG33: sunucu yedeği REDDEDERSE pencere açık kalır ve neden kalıcı satırda durur ('Sunucu Hatası' bildirimi çıkmaz)", async () => {
+    await pencereyiAsilYoldanAc();
+    await geriYuklemeyiGonder();
+    await act(async () => { bekleyenler[0].coz(sahteYanit({ detail: "Yedek açılamadı: parola yanlış ya da dosya bozuk." }, 400)); });
+    await s.bosalt(10);
+    expect(tasimaGorunur()).toBe(true);
+    expect(hataSatiri()).toBe("Geri yüklenmedi. Yedek açılamadı: parola yanlış ya da dosya bozuk. Cihazdaki kayıtlar değişmedi.");
+    expect(ustKatman().textContent).not.toContain(t("ayarlar.veriTasima.yukleniyor")); // düğmeler yeniden açık
+    expect(mockHata).not.toHaveBeenCalled();
+    await s.ilerlet(60_000);
+    expect(hataSatiri()).not.toBeNull(); // 3 sn'de kaybolmaz
+
+    // Yeni deneme eski nedeni siler; 400 dışındaki yanıtta "kayıtlar değişmedi" DENMEZ.
+    await geriYuklemeyiGonder();
+    expect(hataSatiri()).toBeNull();
+    await act(async () => { bekleyenler[1].coz(sahteYanit({ detail: "Geri yükleme bu cihazda sürüyor." }, 409)); });
+    await s.bosalt(10);
+    expect(hataSatiri()).toBe("Geri yükleme bu cihazda sürüyor.");
+
+    // Gerekçesiz yanıt da sessiz değil; pencere yeniden açılınca eski neden görünmez.
+    await geriYuklemeyiGonder();
+    await act(async () => { bekleyenler[2].coz(sahteYanit({}, 500)); });
+    await s.bosalt(10);
+    expect((hataSatiri() ?? "").length).toBeGreaterThan(5);
+    await s.testIdTikla("veri-tasima-kapat");
+    await animasyonlariBitir();
+    await s.testIdTikla("veri-tasima-ac");
+    await animasyonlariBitir();
+    expect(tasimaGorunur()).toBe(true);
+    expect(hataSatiri()).toBeNull();
   });
 
   it("dosya OKUNAMAZSA da pencere kapanır ve neden görünür (kilit açılır — yeniden açınca düğmeler etkin)", async () => {

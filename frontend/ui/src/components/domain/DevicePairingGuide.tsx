@@ -12,15 +12,18 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link2, MonitorSmartphone, RefreshCcw, ShieldAlert, Wifi, X } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
+import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
 import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/agTanisi";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
 import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
-import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_kabuk_ic_scrollview_kapisi`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
@@ -62,14 +65,20 @@ export function DevicePairingGuide({
   visible: boolean;
   onClose: () => void;
   /** LE1 (Y329): "eslesmemis" → cihaz bulundu ama bu telefon eşleştirilmemiş; giriş metni bunu ve eylemi söyler. */
-  neden?: "eslesmemis";
+  neden?: "eslesmemis" | "change"; // DA-57 "change": bağlıyken başka cihaza geçiş — "bulunamadı" / "yeniden dene" yok, yalnız kod
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { reconnect, wsConnected } = useLiveData();
+  const { reconnect, wsConnected: gorunenBaglanti, gercekWsConnected } = useLiveData();
+  const wsConnected = gercekWsConnected ?? gorunenBaglanti; // DA-37: tanıtımın örnek kartı "bağlı" sayılmaz
   const [kod, setKod] = useState("");
   const [baglaniyor, setBaglaniyor] = useState(false);
   const [tani, setTani] = useState<AgTanisi | null>(null);
+  const [durdurmaYeri, setDurdurmaYeri] = useState(0);
+  // DA-51: uygulama kenardan kenara çizilir → sayfanın son iki satırı telefonun gezinme çubuğunun altında kalıyordu. Klavye açıkken çubuk zaten
+  // klavyenin altındadır (sayfa klavyenin üstünde biter).
+  const insets = useSafeAreaInsets();
+  const bottomSpace = durdurmaYeri + (useKeyboard().acik ? 0 : insets.bottom);
   // S-242.2 (saha 11-12 + tezgâh 15-12 TE-14 h, S23 Ultra / Android 16): klavye kod alanını ve "Cihaza Bağlan"ı ÖRTÜYORDU. Uygulama
   // edge-to-edge (`edgeToEdgeEnabled`, Android 11+): pencere — Modal'ınki dahil — klavyeyle DARALMAZ (`adjustResize` etkisiz) → sayfa
   // klavye kadar yukarı itilir (KAV, normal ekranlarla aynı kural `KAV_BEHAVIOR_PENCERE`) ve kod alanı odaklanınca / klavye açılınca
@@ -106,6 +115,9 @@ export function DevicePairingGuide({
   // SHP-5: eşleştirilmemiş nedenle açıldıysa cihaz YANIT VERDİ — eksik olan KOD. "Aynı Wi-Fi'de misiniz? … kod gerekmez" kutusu ve
   // "farklı ağdaysanız" ayracı yanıltıcıydı ve kod alanını aşağı itiyordu → bu durumda yalnız kod girişi.
   const eslesmemis = neden === "eslesmemis";
+  const changing = neden === "change";
+  const [scanning, setScanning] = useState(false); // DA-58: karekod kamerası açık
+  useEffect(() => { if (!visible) setScanning(false); }, [visible]);
 
   // ⚠️ Rehber AÇILDIĞINDA sebebi araştır (2026-08-14 saha bildirimi: modemde istemci izolasyonu
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
@@ -176,8 +188,8 @@ export function DevicePairingGuide({
   // bağlantı sonradan kurulabilir → her çizimde yeniden hesaplanır (bağlanınca iddia düşer).
   const hazirlaniyor = !eslesmemis && tani?.durum === "hazirlaniyor" && !wsConnected;
 
-  const bagla = async () => {
-    const girdi = kod.trim();
+  const bagla = async (raw: string = kod) => {
+    const girdi = raw.trim();
     if (!girdi) return;
     setBaglaniyor(true);
     try {
@@ -189,7 +201,7 @@ export function DevicePairingGuide({
         onClose();
       } else {
         // Y42: rehber çevrimdışıyken açılır → "önceki cihazda kaldı" yalnız bağlantı GERÇEKTEN varsa
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: wsConnected }), "error");
+        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: wsConnected, ...(changing && { changingDevice: true }) }), "error");
       }
     } finally {
       setBaglaniyor(false);
@@ -197,12 +209,12 @@ export function DevicePairingGuide({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={() => (scanning ? setScanning(false) : onClose())}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: bottomSpace }]}>
           <View style={styles.header}>
             <Link2 size={20} color={colors.primary} />
-            <Text style={styles.title}>{t("ayarlar.eslestirmeRehberi.baslik")}</Text>
+            <Text style={styles.title}>{changing ? t("ayarlar.eslestirmeRehberi.baskaCihaz") : t("ayarlar.eslestirmeRehberi.baslik")}</Text>
             <Pressable
               onPress={onClose}
               style={styles.close}
@@ -224,6 +236,8 @@ export function DevicePairingGuide({
             <Text style={styles.lead} testID="eslesme-rehberi-giris">
               {eslesmemis ? (
                 t("ayarlar.eslestirmeRehberi.eslesmemis")
+              ) : changing ? (
+                t("ayarlar.eslestirmeRehberi.baskaCihazGiris")
               ) : hazirlaniyor ? (
                 t("ayarlar.eslestirmeRehberi.hazirlaniyor")
               ) : (
@@ -247,7 +261,7 @@ export function DevicePairingGuide({
                 ETMİYOR (ilk tasarım "daha önce eşleşilmiş mi" diye bakıyordu ve o sinyal
                 yanlıştı — bkz. AppShell notu). Aynı ağdaki geçici kopma için "yeniden dene",
                 farklı ağ için kod girişi; kullanıcı hangisinin geçerli olduğunu kendisi bilir. */}
-            {!eslesmemis && (
+            {!eslesmemis && !changing && (
               <>
                 <View style={styles.hizli} testID="eslesme-rehberi-ayni-wifi">
                   <Text style={styles.hizliBaslik}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
@@ -291,6 +305,8 @@ export function DevicePairingGuide({
               </View>
               <View style={styles.adimIcerik}>
                 <Text style={styles.adimBaslik}>{t("ayarlar.eslestirmeRehberi.kodGirin")}</Text>
+                <PairingQrScanner open={scanning} onOpenChange={setScanning} disabled={baglaniyor}
+                  onCode={(code) => { setKod(code); void bagla(code); }} />
                 <TextInput
                   value={kod}
                   onChangeText={(t) => setKod(t.toUpperCase())}
@@ -301,7 +317,7 @@ export function DevicePairingGuide({
                   maxLength={64}
                   style={styles.input}
                   accessibilityLabel={t("ayarlar.eslestirme.kod")}
-                  onSubmitEditing={bagla}
+                  onSubmitEditing={() => void bagla()}
                   returnKeyType="go"
                   onFocus={() => {
                     kodOdakta.current = true;
@@ -315,7 +331,7 @@ export function DevicePairingGuide({
                 {/* SHP-5: düğme kod alanının HEMEN altında (klavye itince alanla birlikte kalkar; ipucu düğmeden sonra). */}
                 <Button
                   label={baglaniyor ? t("ayarlar.eslestirmeRehberi.baglaniyor") : t("ayarlar.eslestirme.baglan")}
-                  onPress={bagla}
+                  onPress={() => void bagla()}
                   disabled={baglaniyor || !kod.trim()}
                   icon={baglaniyor ? <ActivityIndicator size="small" color={colors.white} /> : <Link2 size={16} color={colors.white} />}
                 />
@@ -340,6 +356,8 @@ export function DevicePairingGuide({
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
+      {/* DA-35: bu pencere sürüşte KAPANMAZ — bağlantı sürüş sırasında koptuğunda cihaza dönüş yolu burasıdır; durdurması kendi içinde. */}
+      <ModalEmergencyStop onHeight={setDurdurmaYeri} />
     </Modal>
   );
 }

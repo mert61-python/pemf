@@ -146,13 +146,13 @@ it("KRİTİK: akış — iki konum (KAMERA süresi, ≥ 2 köşe olmadan EKLENME
     },
   ]);
   expect(govde.lens).toEqual({ solCm: 26, onCm: 11.5, tabanCm: 36.5 });
-  expect(ekran.getByTestId("kabin-kalibrasyonu-izdusum").props.children).toBe(i18n.t("ai.kalibrasyon.sonuc.izdusum", { px: "1.61", esik: 3 }));
+  expect(ekran.getByTestId("kabin-kalibrasyonu-izdusum").props.children).toBe(i18n.t("ai.kalibrasyon.sonuc.izdusum", { px: "1,61", esik: 3 }));
   expect(ekran.getByTestId("kabin-kalibrasyonu-sapma-0").props.children).toMatch(/1: 12 · 2: — · 3: 6 · 4: —/);
-  expect(ekran.getByTestId("kabin-kalibrasyonu-lens").props.children).toMatch(/1\.0 cm.*2\.3 cm/);
+  expect(ekran.getByTestId("kabin-kalibrasyonu-lens").props.children).toMatch(/1,0 cm.*2,3 cm/);
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-kaydet"));
   await waitFor(() => expect(ekran.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.kaydedildi"]));
   expect(ekran.getByTestId("kabin-kalibrasyonu-durum").props.children).toMatch(/2 konum/);
-  expect(ekran.getByTestId("kabin-kalibrasyonu-gorus").props.children).toMatch(/~4\.0 cm/);
+  expect(ekran.getByTestId("kabin-kalibrasyonu-gorus").props.children).toMatch(/~4,0 cm/);
 });
 
 it("KRİTİK: plaka bulunamayan karede SUNUCUNUN eylem metni, köşe girişi ve ekleme YOK", async () => {
@@ -241,14 +241,14 @@ it("KRİTİK: örnek tabanı — lens yüksekliğiyle dolu alan, uzaklık gönde
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: örnek tabanı "Örnek ayarları" katında
   const alan = await ekran.findByTestId("kabin-kalibrasyonu-taban-uzaklik");
-  await waitFor(() => expect(ekran.getByTestId("kabin-kalibrasyonu-taban-uzaklik").props.value).toBe("36.5"));
+  await waitFor(() => expect(ekran.getByTestId("kabin-kalibrasyonu-taban-uzaklik").props.value).toBe("36,5"));
   fireEvent.changeText(alan, "31,5");
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-taban-uygula"));
   await waitFor(() => expect(mockPost).toHaveBeenCalled());
   expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/taban");
   expect(mockPost.mock.calls[0][1]).toEqual({ lensUzaklikCm: 31.5 });
   await waitFor(() =>
-    expect(ekran.getByTestId("kabin-kalibrasyonu-taban-durum").props.children).toBe(i18n.t("ai.kalibrasyon.taban.durum", { cm: "5.0" }))
+    expect(ekran.getByTestId("kabin-kalibrasyonu-taban-durum").props.children).toBe(i18n.t("ai.kalibrasyon.taban.durum", { cm: "5,0" }))
   );
 });
 

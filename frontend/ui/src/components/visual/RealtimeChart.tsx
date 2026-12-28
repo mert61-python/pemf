@@ -6,7 +6,7 @@
  * Web'de Canvas 2D API kullanır. Sliding window (2000 veri noktası).
  */
 import { useEffect, useRef, useCallback } from "react";
-import { rf } from "@/theme/tokens";
+import { colors, rf } from "@/theme/tokens";
 
 import { View, StyleSheet, Platform, Text } from "react-native";
 import Svg, { Line, Polyline, Rect, Text as SvgText, G, Circle } from "react-native-svg";
@@ -45,6 +45,8 @@ interface Props {
   pencere?: ZamanPenceresi;
   /** ZG-1 (yalnız web): grafikte sürükleyerek seçilen aralık (saniye) — çağıran pencereyi `sabit` yapar. */
   onAralikSec?: (bas: number, son: number) => void;
+  /** BG23: henüz nokta yokken ikinci satır — grafiğin ne zaman dolacağı. */
+  emptyHint?: string;
 }
 
 /** ZG-1: görünür pencereye düşen noktalar (zaman damgası yoksa — eski backend — seri olduğu gibi). */
@@ -79,6 +81,7 @@ export function RealtimeChart({
   height = 300,
   pencere,
   onAralikSec,
+  emptyHint,
 }: Props) {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -156,10 +159,12 @@ export function RealtimeChart({
 
     if (maxPoints < 2) {
       // No data — draw placeholder
-      ctx.fillStyle = "#334155";
+      ctx.fillStyle = colors.textMuted; // BG23: önceki koyu gri zemine göre ancak 2,6 : 1 okunuyordu
       ctx.font = "14px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(t("kabuk.grafik.veriBekleniyor"), W / 2, H / 2);
+      const maxText = W - 16; // dar telefonda (260 px tuval) İngilizce satır kenardan taşıyordu
+      ctx.fillText(t("kabuk.grafik.veriBekleniyor"), W / 2, emptyHint ? H / 2 - 10 : H / 2, maxText);
+      if (emptyHint) ctx.fillText(emptyHint, W / 2, H / 2 + 12, maxText);
       return;
     }
 
@@ -296,7 +301,7 @@ export function RealtimeChart({
     }
 
     // width/height artık draw() içinde kullanılıyor (tuval DPR kurulumu + PAD hesabı).
-  }, [history, visibleCoils, showMagnetic, showTemp, width, height, t, pencere]);
+  }, [history, visibleCoils, showMagnetic, showTemp, width, height, t, pencere, emptyHint]);
 
   // ZG-1 (web): sürükleyerek aralık seç → `onAralikSec(bas, son)`; 6 px'ten kısa sürükleme tıklama sayılır (yok sayılır).
   const sinirla = (x: number) => {
@@ -345,6 +350,7 @@ export function RealtimeChart({
         width={width}
         height={height}
         pencere={pencere}
+        emptyHint={emptyHint}
       />
     );
   }
@@ -367,8 +373,8 @@ export function RealtimeChart({
 
 /** React Native (APK/iOS) için react-native-svg tabanlı grafik — son ~120 nokta downsample. */
 function NativeRealtimeChart({
-  history, visibleCoils, showMagnetic = true, showTemp = true, width = 800, height = 300, pencere,
-}: Props) {
+  history, visibleCoils, showMagnetic, showTemp, width, height, pencere, emptyHint,
+}: Props & Required<Pick<Props, "showMagnetic" | "showTemp" | "width" | "height">>) {
   const { t } = useTranslation();
   const PAD = hesaplaPad(width, showTemp);
   const { genislik: plotW, yukseklik: plotH } = cizimAlani(width, height, PAD);
@@ -400,7 +406,8 @@ function NativeRealtimeChart({
   if (maxPoints < 2) {
     return (
       <View style={[styles.fallback, { width, height }]}>
-        <Text style={{ color: "#334155", fontSize: rf(14) }}>{t("kabuk.grafik.veriBekleniyor")}</Text>
+        <Text style={styles.fallbackText}>{t("kabuk.grafik.veriBekleniyor")}</Text>
+        {emptyHint ? <Text style={styles.fallbackText}>{emptyHint}</Text> : null}
       </View>
     );
   }
@@ -490,5 +497,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
+    gap: 4,
   },
+  fallbackText: { color: colors.textMuted, fontSize: rf(14), textAlign: "center" },
 });

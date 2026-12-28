@@ -50,6 +50,9 @@ export interface ScrollableModalCardProps {
   contentStyle?: object;
   testID?: string;
   accessibilityLabel?: string;
+  /** Ekranın altında kartın ÜSTÜNE çizilen çubuğun (pencerenin ACİL DURDUR'u) kapladığı yer: kart kısalır ve yukarı kayar, eylem satırı
+   *  çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4). */
+  altBosluk?: number;
 }
 
 export function ScrollableModalCard({
@@ -65,13 +68,14 @@ export function ScrollableModalCard({
   contentStyle,
   testID,
   accessibilityLabel,
+  altBosluk = 0,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
   const { height } = useResponsive();
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
   // cihazlarda kartı ekran dışına taşırıyordu.
-  const maxHeight = Math.max(rs(220), height - insets.top - insets.bottom - 2 * spacing.md);
+  const maxHeight = Math.max(rs(220), height - insets.top - insets.bottom - 2 * spacing.md - altBosluk);
 
   // Kartın içinde başlayan basış (metin seçmek için sürükleme dahil) — perdeye düşen ilk `click` KAPATMAZ.
   const kartBasisi = useRef(false);
@@ -91,7 +95,7 @@ export function ScrollableModalCard({
       <KeyboardAvoidingView style={styles.kav} behavior={KAV_BEHAVIOR_MODAL}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
         <Pressable
-          style={[styles.backdrop, align === "bottom" ? styles.backdropBottom : styles.backdropCenter]}
+          style={[styles.backdrop, align === "bottom" ? styles.backdropBottom : styles.backdropCenter, { paddingBottom: altBosluk }]}
           onPress={onBackdropPress ? perdeBasildi : undefined}
           testID={testID ? `${testID}-perde` : undefined}
         >

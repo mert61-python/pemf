@@ -11,6 +11,7 @@ import { serviceConfig } from "@/services/config";
 import { korunanFetch } from "@/services/duzHttpKapisi";
 import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 import { clampTherapyParams } from "@/services/therapyLimits";
+import { readNumber, sessionMinutes } from "@/utils/driveInputs";
 
 const ZAMAN_ASIMI_MS = 8000;
 
@@ -56,8 +57,17 @@ function hataKodu(durum: number, govde: unknown): SablonHatasi {
   return BILINEN_KODLAR.find((k) => k === kod) ?? "genel";
 }
 
-/** `alan`: başarılı yanıtın taşıması ŞART olan alan — yoksa (tanıtım geçidinin genel «tamam»ı) başarı sayılmaz, ekran boş veriyle çökmez. */
-async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, alan: keyof T, govde?: unknown): Promise<SablonSonucu<T>> {
+/** BG94: ekranın okuduğu alanları taşıyan kayıt — `null` ya da yarım kayıt gelince Seans ekranı "Cannot read properties of null" ile çöküyordu. */
+function isSaved(x: unknown): boolean {
+  const s = x as Partial<Sablon> | null | undefined;
+  return typeof s?.kimlik === "string" && Array.isArray(s.ayar?.coil_ids) && Array.isArray(s.ayar.bobin_parametreleri);
+}
+const isSavedList = (x: unknown): boolean => Array.isArray(x) && x.every(isSaved);
+const isPresent = (x: unknown): boolean => x !== undefined;
+
+/** `alan` + `valid`: başarılı yanıtın taşıması ŞART olan alan ve biçimi — yoksa (tanıtım geçidinin genel «tamam»ı, bozuk kayıt) başarı
+ *  sayılmaz, ekran çökmez. */
+async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, alan: keyof T, valid: (x: unknown) => boolean, govde?: unknown): Promise<SablonSonucu<T>> {
   const ctrl = new AbortController();
   const sure = setTimeout(() => ctrl.abort(), ZAMAN_ASIMI_MS);
   try {
@@ -68,7 +78,7 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
       signal: ctrl.signal,
     });
     const veri: unknown = await yanit.json().catch(() => null);
-    if (yanit.ok && (veri as T | null)?.[alan] !== undefined) return { tamam: true, veri: veri as T };
+    if (yanit.ok && valid((veri as T | null)?.[alan])) return { tamam: true, veri: veri as T };
     if (eslesmemisYanitMi(yanit.status, veri)) eslesmeGerekli(); // LE1: eşleştirilmemiş telefon → rehber
     return { tamam: false, hata: hataKodu(yanit.status, veri) };
   } catch {
@@ -79,11 +89,13 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
 }
 
 export const sablonApi = {
-  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", "", "sablonlar"),
-  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", "sablon", { ad, ayar }),
-  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", { ad }),
-  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`, "silindi"),
-  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, "sablon", {}),
+  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", "", "sablonlar", isSavedList),
+  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", "sablon", isSaved, { ad, ayar }),
+  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", isSaved, { ad }),
+  /** DA-14 (K-b62): var olan ayarın değerlerini değiştirir — ad, sıra ve kullanım sayısı korunur (eskiden sil + yeniden kaydet). */
+  ayarDegistir: (kimlik: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", isSaved, { ayar }),
+  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`, "silindi", isPresent),
+  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, "sablon", isSaved, {}),
 };
 
 /** Manuel sekmesinin giriş METİNLERİ (üst satır + bobin kartları). */
@@ -107,29 +119,27 @@ class Gecersiz extends Error {
 }
 
 /**
- * Manuel sekmesinin görünen değerleri → kaydedilecek ayar. Boş alan Başlat'taki varsayılanla (100 Hz · %25 · 0° · 20 dk), boş kart alanı
- * üst satırla dolar; faz / süre arayüz aralığına çekilir (Başlat'la aynı kural), frekans / duty SINIRLANMAZ. Kartlardan biri üst satırdan
+ * Manuel sekmesinin görünen değerleri → kaydedilecek ayar. Boş alan Başlat'taki varsayılanla (100 Hz · %25 · 0°), boş kart alanı üst
+ * satırla dolar; olmaz süre (BG78) kaydedilmez, faz / süre arayüz aralığına çekilir (Başlat'la aynı kural), frekans / duty SINIRLANMAZ. Kartlardan biri üst satırdan
  * farklıysa kart değerleri de yazılır ve ayar "Bobin Ayarlarıyla Başlat" içindir.
  */
 export function ayariTopla(g: ManuelGirdisi): ToplananAyar {
   if (g.secili.length === 0) return { tamam: false, neden: "bobinYok" };
-  const oku = (m: KartMetinleri, y: { freq: number; duty: number; phase: number; duration: number }, bobin: number | null) => {
-    /** Boş alan → `y`; sayı olmayan metin → `Gecersiz` (sessizce varsayılana DÖNMEZ — ControlScreen `readNum` kuralı). */
-    const sayi = (alan: keyof KartMetinleri): number => {
-      const s = m[alan].trim().replace(",", ".");
-      if (s === "") return y[alan];
-      const n = parseFloat(s);
-      if (!Number.isFinite(n)) throw new Gecersiz({ ham: m[alan], alan, bobin });
+  const oku = (m: KartMetinleri, y: { freq: number; duty: number; phase: number; duration: number | null }, bobin: number | null) => {
+    /** `null` = okunamadı: sessizce varsayılana DÖNMEZ (Başlat'la aynı okuyucular, `utils/driveInputs`). */
+    const gecerli = (alan: keyof KartMetinleri, n: number | null): number => {
+      if (n === null) throw new Gecersiz({ ham: m[alan], alan, bobin });
       return n;
     };
-    const v = clampTherapyParams({ freq: sayi("freq"), duty: sayi("duty"), phase: sayi("phase"), duration: sayi("duration") }).values;
-    const dk = Math.round(v.duration);
-    // süresiz / 1 dk'dan kısa ayar kaydedilmez (Başlat da kart süresini böyle reddeder)
-    if (dk < 1) throw new Gecersiz({ ham: m.duration, alan: "duration", bobin });
-    return { freq: v.freq, duty: v.duty, phase: v.phase, duration: dk };
+    const v = clampTherapyParams({
+      freq: gecerli("freq", readNumber(m.freq, y.freq)), duty: gecerli("duty", readNumber(m.duty, y.duty)),
+      phase: gecerli("phase", readNumber(m.phase, y.phase)),
+      duration: gecerli("duration", m.duration.trim() === "" ? y.duration : sessionMinutes(m.duration)),
+    }).values;
+    return { freq: v.freq, duty: v.duty, phase: v.phase, duration: v.duration };
   };
   try {
-    const ust = oku(g, { freq: 100, duty: 25, phase: 0, duration: 20 }, null);
+    const ust = oku(g, { freq: 100, duty: 25, phase: 0, duration: null }, null);
     const satirlar = g.secili.map((id) => {
       const k = g.kartlar[id] ? oku(g.kartlar[id], ust, id) : ust;
       return { coil_id: id, frequency: k.freq, duty: k.duty, phase: k.phase, duration_minutes: k.duration };

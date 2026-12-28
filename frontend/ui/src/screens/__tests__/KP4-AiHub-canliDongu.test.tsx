@@ -102,7 +102,7 @@ beforeEach(() => {
   mockFacing = undefined;
   mockToast.mockClear();
   mockFoto.mockReset().mockResolvedValue({ uri: "file:///kare.jpg" });
-  rotalar = {};
+  rotalar = { "/system/info": [basari({ moduleLockEnforced: true })] }; // DS-11: kilidi uygulayan sunucu
   fetchSahte = jest.fn(async (url: unknown, init?: { signal?: AbortSignal }) => {
     const kuyruk = rotalar[yolu(url)];
     const y: Yanit = kuyruk && kuyruk.length ? (kuyruk.length > 1 ? kuyruk.shift()! : kuyruk[0]) : basari({});

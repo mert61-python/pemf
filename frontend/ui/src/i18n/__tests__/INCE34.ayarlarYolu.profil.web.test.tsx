@@ -39,7 +39,7 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
 import { bolumKimlikleri } from "../../screens/__tests__/ayarlarAparati";
-import RETENTION from "../../screens/__tests__/__fixtures__/retentionYeniKlinik.F235.json";
+import RETENTION from "../../screens/__tests__/__fixtures__/retentionOnaysizBekleyen.F235.json";
 import { ayarlarAdlari, BEKLEYEN, degerler, type Dil, yollar } from "./ayarlarYolu";
 
 const KIPLER: Record<string, typeof mockKip> = {
@@ -57,7 +57,7 @@ type Cizim = { ad: string; bolumler: Map<string, Set<string>> };
 function sahteFetchKur(): void {
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
-    // Veriye bağlı kartlar da çizilsin (yoksa kapı onları "görünmüyor" sanardı): saklama kartı yalnız retention yanıtıyla — GERÇEK fikstür.
+    // Veriye bağlı kartlar da çizilsin (yoksa kapı onları "görünmüyor" sanardı): saklama kartı yalnız karar beklerken — GERÇEK fikstür (1 bekleyen kayıt, DS-10).
     // Bilinmeyen uç 404 (boş `{}` her veri kapısını açıp fikstürü yük taşımaz kılardı — mutant "retention_yok" hayatta kalıyordu).
     const veri = yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-kimligi-1", cloudRegistry: "ok" }
       : yol === "/auth/eslesmis-cihazlar" ? { cihazlar: [] } : yol === "/settings/retention" ? RETENTION.govde : null;
