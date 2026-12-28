@@ -489,7 +489,7 @@
     "gecmisiSilGovdeArastirma": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nÖrnek kayıtları ve seans geçmişi ETKİLENMEZ.",
     "gecmisiSilGovdeSahip": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHayvan kayıtlarınız ETKİLENMEZ.",
     "girdiTipi": "Girdi tipi: {{tip}}",
-    "guven": "Güven: %{{yuzde}}",
+    "guven": "Güven: {{yuzde}}",
     "imzasiz": "imzasız",
     "kapsam": {
       "kendi": "Kendi AI analiz kayıtlarınızın TAMAMI",

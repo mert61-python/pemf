@@ -489,7 +489,7 @@
     "gecmisiSilGovdeArastirma": "{{kapsamMetni}} will be permanently deleted. This cannot be undone.\n\nSample records and session history are NOT affected.",
     "gecmisiSilGovdeSahip": "{{kapsamMetni}} will be permanently deleted. This cannot be undone.\n\nYour animal records are NOT affected.",
     "girdiTipi": "Input type: {{tip}}",
-    "guven": "Confidence: {{yuzde}}%",
+    "guven": "Confidence: {{yuzde}}",
     "imzasiz": "unsigned",
     "kapsam": {
       "kendi": "ALL of your own AI analysis records",
