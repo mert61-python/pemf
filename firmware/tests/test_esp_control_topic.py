@@ -14,7 +14,7 @@ import inspect
 
 import pemf_backend.api.api_server as api
 
-from pemf_testkit.topoloji import (  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+from pemf_testkit.topology import (  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
     TUM_ESP,
     TUM_STM,
 )

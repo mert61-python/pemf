@@ -22,7 +22,7 @@ listener "tcp" {
 // Denetim kaydı: emanete kim ne zaman dokundu.
 // ⚠️ Vault, denetim hedefi yazılamıyorsa İSTEKLERİ REDDEDER (fail-closed). Bu yüzden
 // `vault-log` birimi compose'da tanımlı; kaldırılırsa Vault kullanılamaz hâle gelir.
-// (Denetim hedefi başlangıçta OTOMATİK açılmaz — `vault_emanet.py --kur` etkinleştirir.)
+// (Denetim hedefi başlangıçta OTOMATİK açılmaz — `vault_escrow.py --kur` etkinleştirir.)
 
 ui = true
 disable_mlock = false
@@ -34,7 +34,7 @@ disable_mlock = false
 // 87600h = 10 yıl. Bu YALNIZ üst sınırdır; her token kendi TTL'ini ayrıca belirtir.
 max_lease_ttl     = "87600h"
 // ⚠️ A-84 (sahip kararı): VARSAYILAN kira süresi KISALTILDI (eskiden 87600h). TTL'i açıkça verilmeyen her token / kira
-// (elle üretilen yardımcı token'lar dahil) artık 32 günde düşer. Kurtarma token'ı bundan ETKİLENMEZ: `vault_emanet.py
+// (elle üretilen yardımcı token'lar dahil) artık 32 günde düşer. Kurtarma token'ı bundan ETKİLENMEZ: `vault_escrow.py
 // --token-uret` onu açık `ttl = 87600h` ile üretir (üst sınır yukarıda). Token yenileme adımı: `--tatbikat` kurtarma
 // token'ının kalan ömrünü söyler, bir yıldan az kalınca `--token-uret` ile yenisini üretmeyi ister.
 default_lease_ttl = "768h"

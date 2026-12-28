@@ -21,7 +21,7 @@ from pemf_backend.device.hardware_controller import (
 )
 from pemf_backend.device.stm32_protocol_limits import DURATION_MAX_MINUTES
 
-from pemf_testkit.topoloji import TUM_STM
+from pemf_testkit.topology import TUM_STM
 
 #: D1.05 (B-10.42): bobin kümesi TOPOLOJİDEN (`live_state.STM_COIL_IDS`) — literal 1..5 aralığı
 #: DEĞİL (faz 4'te bobin 6-7 STM'e geçti; eski literal 6-7'yi hiç ölçmüyordu: on_disconnect'i
@@ -39,7 +39,7 @@ class _FakeCore:
 def hw():
     # ⚠️ STM "ONLINE" KURULUMU ŞART (2026-09-11): `update_coil`/`start_all_coils` artık STM
     # kopukken BAŞLATMAYI REDDEDİYOR (saha arızası: donanım yokken `{"status":"success"}`
-    # dönüyordu — bkz. backend/server/tests/test_stm_kopukken_baslatma_reddi.py). `_live_state["stm"]`
+    # dönüyordu — bkz. backend/server/tests/test_stm_unplugged_start_reject.py). `_live_state["stm"]`
     # varsayılanı "warning"dir, yani bu dosyadaki SÜRÜŞ testleri kapıya çarpar.
     # Bu kurulum kapıyı ETKİSİZLEŞTİRMEZ — kapının kendi kapısı ayrı dosyada ve
     # mutasyonla kanıtlı; burada yalnız "donanım bağlı" ön koşulu sağlanıyor.

@@ -14,10 +14,10 @@ import { useEntitlement } from "@/context/EntitlementContext";
 import { planRozetiMetni } from "@/config/entitlement";
 import { installedModes } from "@/services/installedProfiles";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
-import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
+import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
-import { DilSecici } from "@/components/domain/DilSecici";
-import { GosterimDugmesi } from "@/ogretici/GosterimDugmesi";
+import { LangPicker } from "@/components/domain/LangPicker";
+import { DemoButton } from "@/tutorial/DemoButton";
 import { useTranslation } from "react-i18next";
 
 export function WelcomeScreen() {
@@ -59,11 +59,11 @@ export function WelcomeScreen() {
       >
         {/* D1.81 · Y4 (A-58 ile tutarlı): uygulama acil durdurmadan sonra yeniden açılırsa ilk ekranda da mandal
             durumu ve "Sıfırla" görünür. */}
-        <EstopMandalBandi />
+        <EstopLatchBand />
         <View style={styles.topBar}>
           <Text style={styles.topEmail} numberOfLines={1}>{session?.email ?? ""}</Text>
           {/* Y184: dil seçici Çıkış'ın yanında (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
-          <DilSecici />
+          <LangPicker />
           {/* HASTA GÜVENLİĞİ: bu ekrana seans sürerken de gelinebilir (Ayarlar → "Farklı Bir
               Profile Geçiş Yap"). Çıkış, geriye kalan tek yolu (yeniden profil seçip Kontrol'e
               dönmek) da kapatır → önce onay + durdurma. */}
@@ -169,7 +169,7 @@ export function WelcomeScreen() {
           )}
         </View>
         {/* INC-A-64 (3): programı birine göstermek için — profil seçtirmeden, örnek verilerle. */}
-        <GosterimDugmesi />
+        <DemoButton />
       </ScrollView>
       {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR.
           Eskiden burada yalnız mandal bandı ("Sıfırla") vardı — ekran durduramadan mandalı kaldırabiliyordu. Görünürlük

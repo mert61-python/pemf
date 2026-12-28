@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 
 
 class _Camera:
@@ -49,10 +49,10 @@ def _phone(ns) -> list:
 
 @pytest.fixture
 def rig(monkeypatch, tmp_path):
-    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
     from pemf_backend.device import live_state
 
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path, dongu_noop=False)
     ns.ls = live_state
@@ -134,9 +134,9 @@ def test_unconfirmed_stop_sends_the_safety_notice_instead_until_the_stop_is_conf
 
 def test_never_driven_session_is_not_told_that_coils_were_stopped(rig, monkeypatch):
     monkeypatch.setattr(rig.air._surus_muhasebesi, "surdu_mu", lambda sid: False)
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
-    estop_mandali.kayip_nesli_artir(neden="hedef")
+    estop_latch.kayip_nesli_artir(neden="hedef")
     rig.air._kendiliginden_durdu_bildir([])
     tr, en = (_stops(rig)[0]["mesajlar"][d] for d in ("tr", "en"))
     assert "sürüşü başlamadı" in tr and "durduruldu" not in tr and "Sürdür" in tr, tr
@@ -144,9 +144,9 @@ def test_never_driven_session_is_not_told_that_coils_were_stopped(rig, monkeypat
 
 
 def test_dose_failure_is_named_as_the_reason(rig):
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
-    estop_mandali.kayip_nesli_artir(neden="hedef")
+    estop_latch.kayip_nesli_artir(neden="hedef")
     rig.air._kendiliginden_durdu_bildir([], doz=True)
     assert "doz modeli geçerli doz üretmedi" in _stops(rig)[0]["mesajlar"]["tr"]
     assert "the dose model did not produce a valid dose" in _stops(rig)[0]["mesajlar"]["en"]
@@ -164,7 +164,7 @@ def test_dose_failure_in_the_loop_reaches_the_phone_with_its_own_reason(rig, mon
 def test_mobile_frame_loss_also_reaches_the_phone(monkeypatch, tmp_path):
     from pemf_backend.device import live_state
 
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     ns.ls = live_state
@@ -196,13 +196,13 @@ def test_mobile_frame_loss_also_reaches_the_phone(monkeypatch, tmp_path):
 
 
 def test_fixed_sample_stop_reaches_the_phone_with_the_reason_of_the_panel(rig, monkeypatch):
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     monkeypatch.setattr(rig.api, "_stop_session_coils", lambda *a, **k: [])
     text = rig.air._sabit_numune_stopu(None, bildir=True)
     notes = _stops(rig)
     assert len(notes) == 1 and notes[0]["mesajlar"]["tr"] == text, notes
-    assert estop_mandali.kayip_duraklatmasi()["neden"] == "plaka", "aparat: plaka duraklatması kurulmadı"
+    assert estop_latch.kayip_duraklatmasi()["neden"] == "plaka", "aparat: plaka duraklatması kurulmadı"
     rig.air._duraklatma_stopu(True)  # duraklatmada STOP her turda yinelenir
     assert len(_stops(rig)) == 1, "plaka durması ikinci kez, başka bir nedenle haber verildi"
     rig.sent.clear()
@@ -227,13 +227,13 @@ def test_no_drive_reasons_reach_the_phone(rig, monkeypatch):
 
 
 def test_broken_notice_layer_never_reaches_the_stop_path(rig, monkeypatch, caplog):
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     def _boom(*a, **k):
         raise RuntimeError("bildirim yok")
 
     monkeypatch.setattr(rig.api, "_bildir", _boom)
-    estop_mandali.kayip_nesli_artir(neden="hedef")
+    estop_latch.kayip_nesli_artir(neden="hedef")
     rig.air._kendiliginden_durdu_bildir([])
     assert "kendiliğinden durdu" in caplog.text, "hata sessizce yutulmaz"
 
@@ -250,7 +250,7 @@ def _finish_by_itself(ns, monkeypatch):
 
 def test_session_that_fills_its_own_time_is_announced_as_completed_once(rig, monkeypatch):
     """DS1 notu: süreyi süre bekçisinden önce döngü doldurursa "Seans tamamlandı" haberi hiç gitmiyordu."""
-    from pemf_testkit.dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.loop_one_turn import bir_tur_kos
 
     assert _finish_by_itself(rig, monkeypatch) == ["SEANS-BITTI"]
     bir_tur_kos(rig.api._session_duration_watchdog)
@@ -281,10 +281,10 @@ def test_loop_cut_by_another_stop_announces_nothing(rig, monkeypatch):
     real = rig.air._sabit_numune_referansini_birak
 
     def _cut():
-        from pemf_backend.device import estop_mandali
+        from pemf_backend.device import estop_latch
 
         real()
-        estop_mandali.nesil_artir()
+        estop_latch.nesil_artir()
 
     monkeypatch.setattr(rig.air, "_sabit_numune_referansini_birak", _cut)
     assert _finish_by_itself(rig, monkeypatch) == []
@@ -294,7 +294,7 @@ def test_removed_phone_is_told_to_the_device_and_the_other_phones(rig, monkeypat
     """Y778 (2): silme de haber verir (Güvenlik kanalı); eşleşme haberine KARIŞMAZ, sır / tam kimlik taşımaz."""
     from fastapi.testclient import TestClient
     from pemf_backend.api import auth_router
-    from pemf_backend.security import eslesme
+    from pemf_backend.security import pairing as eslesme
 
     kimlik = "abcdef0123456789"
     monkeypatch.setattr(eslesme, "listele", lambda: [{"kimlik": kimlik, "ad": "SM-A525F"}])
@@ -317,7 +317,7 @@ def test_removed_phone_is_told_to_the_device_and_the_other_phones(rig, monkeypat
 
 def test_removal_succeeds_even_if_the_name_or_the_notice_fails(rig, monkeypatch, caplog):
     from fastapi.testclient import TestClient
-    from pemf_backend.security import eslesme
+    from pemf_backend.security import pairing as eslesme
 
     def _boom(*a, **k):
         raise OSError("kayıt okunamadı")
@@ -344,21 +344,21 @@ def test_new_pairing_reaches_the_phone_as_a_safety_notice(rig):
 def test_unreadable_cabin_setup_is_not_reported_as_a_lost_target(rig, monkeypatch):
     """Kabin yapılandırması okunamıyorsa HER hedef reddedilir; haber gerçek nedeni söyler, ardından "hedef kayboldu" GELMEZ. Kabin
     düzeldikten sonraki gerçek kayıp ise yine haber verir."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     monkeypatch.setattr(rig.air, "_kabin_okunamaz_bildirilen", {"anahtar": None})
     monkeypatch.setattr(rig.air, "_kabin_okunamaz_son", {"anahtar": None, "an": 0.0})
     clock = {"t": 1000.0}
     monkeypatch.setattr(rig.air, "time", type("T", (), {"monotonic": staticmethod(lambda: clock["t"])}))
     rig.air._kabin_okunamaz_bildir()
-    estop_mandali.kayip_nesli_artir(neden="hedef")
+    estop_latch.kayip_nesli_artir(neden="hedef")
     rig.air._kendiliginden_durdu_bildir([])
     clock["t"] += 60.0
     rig.air._kendiliginden_durdu_bildir([])  # duraklatma sürerken yinelenen STOP da yanlış neden söylemez
     texts = [n["mesajlar"]["tr"] for n in _stops(rig)]
     assert len(texts) == 1 and "kabin yapılandırması okunamıyor" in texts[0], texts
     rig.ls._cihaz_son.clear()
-    assert estop_mandali.kayip_surdur() is True
-    estop_mandali.kayip_nesli_artir(neden="hedef")
+    assert estop_latch.kayip_surdur() is True
+    estop_latch.kayip_nesli_artir(neden="hedef")
     rig.air._kendiliginden_durdu_bildir([])
     assert "hedef kayboldu" in _stops(rig)[-1]["mesajlar"]["tr"]

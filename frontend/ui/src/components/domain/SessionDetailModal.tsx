@@ -27,24 +27,24 @@ import {
 import Svg, { Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { colors, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet } from "@/services/apiClient";
-// UX-026 · INC-D-2: mT dile göre ondalık — TEK kaynak `utils/yogunlukGosterimi` (reçete yuvarlanmaz, INC-D-12).
-import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
-import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
-import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
-import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
-import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
-import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
+// UX-026 · INC-D-2: mT dile göre ondalık — TEK kaynak `utils/intensityView` (reçete yuvarlanmaz, INC-D-12).
+import { kayitYogunlugu, olculenAlanOrt } from "@/utils/intensityView";
+import { ExpandableText } from "@/components/ui/ExpandableText";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
+import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/sessionValueTag";
+import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/coilSettingSpan";
+import { kisaSeansSaniyesi } from "@/utils/sessionTime";
 import { baslatmaTuruOku } from "@/types/domain";
-import { downloadFileWithAuth } from "@/services/dosyaIndir";
+import { downloadFileWithAuth } from "@/services/downloadFile";
 import { serviceConfig } from "@/services/config";
-import { etkinBicimYereli, ondalikMetni } from "@/i18n/dil";
-import { tarihMetni } from "@/utils/tarihBicimi";
+import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
+import { tarihMetni } from "@/utils/dateFormat";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
-import { eksenAdimlari } from "@/utils/eksenAdimlari";
-import { kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
-import { KonumDilimleriBolumu } from "@/components/domain/KonumDilimleriBolumu";
-import type { KonumDilimi, SensorKonumuKaydi } from "@/services/sensorKonumu";
+import { eksenAdimlari } from "@/utils/axisSteps";
+import { kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { PositionSlices } from "@/components/domain/PositionSlices";
+import type { KonumDilimi, SensorKonumuKaydi } from "@/services/sensorPos";
 
 // Grafik/tablo renkleriyle BİREBİR aynı kategorik palet (RealtimeChart COIL_COLORS).
 const COIL_COLORS = [
@@ -67,7 +67,7 @@ const STATUS_ANAHTARLARI: Record<string, string> = {
   failed: "seans.durum.failed",
   success: "seans.durum.success",
   // ⚠️ SON-O.1 (22-SON inceleme): üretimde YAZILAN üç durum bu haritada yoktu (geçmiş ekranında vardı) → "Durum" satırında ham
-  // "Emergency_stopped" görünüyordu. Kapı: backend/server/tests/test_seans_durum_etiketi.py (modal haritası = Python `DURUM_ETIKETLERI`).
+  // "Emergency_stopped" görünüyordu. Kapı: backend/server/tests/test_session_status_tag.py (modal haritası = Python `DURUM_ETIKETLERI`).
   emergency_stopped: "seans.durum.emergency_stopped",
   aborted_due_to_power: "seans.durum.aborted_due_to_power",
   hardware_rejected: "seans.durum.hardware_rejected",
@@ -244,7 +244,7 @@ export function SessionDetailModal({
   // Y308: konum girişi eklenince / silinince detay yeniden yüklenir (dilimler backend'de hesaplanır).
   const [surum, setSurum] = useState(0);
   // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
-  const acik = useSurusteKapananPencere(visible, onClose);
+  const acik = useCloseDialogOnDrive(visible, onClose);
 
   useEffect(() => {
     if (!visible || sessionId === null || sessionId === undefined) return;
@@ -322,7 +322,7 @@ export function SessionDetailModal({
               <CoilRunsSection coilRuns={coilRuns} />
               <TemperatureSection samples={sensorSamples} />
               <MagneticFieldSection samples={sensorSamples} />
-              <KonumDilimleriBolumu
+              <PositionSlices
                 seansId={sessionId as string | number}
                 baslangicEpoch={session?.started_epoch ?? null}
                 konumlar={isCurrent ? (details?.sensor_konumlari ?? []) : []}
@@ -411,9 +411,9 @@ function SummaryItem({ label, value, testID = "seans-ozet-deger" }: { label: str
           göremeyiş ... başka yerde de dolduğunda üç noktayla kesilebilir."
           Seans özet değerleri (hedef durum, operatör adı, mod) iki satıra sığmayabilir ve
           kesilen kısım tam da ayırt edici olan kısımdır. Dokunuşla açılır. */}
-      <GenisletilebilirMetin style={styles.itemValue} satir={2} testID={testID}>
+      <ExpandableText style={styles.itemValue} satir={2} testID={testID}>
         {value}
-      </GenisletilebilirMetin>
+      </ExpandableText>
     </View>
   );
 }

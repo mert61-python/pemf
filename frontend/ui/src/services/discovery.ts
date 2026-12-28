@@ -32,8 +32,8 @@ import {
 } from "@/services/config";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
-import { korunanFetch, kullaniciBilgisiVar } from "@/services/duzHttpKapisi";
-import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
+import { korunanFetch, kullaniciBilgisiVar } from "@/services/plainHttpGate";
+import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/pairingState";
 
 const ADDR_KEY = "@pemf_server_address";
 const HEALTH_TIMEOUT_MS = 2500;

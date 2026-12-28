@@ -12,7 +12,7 @@
 >
 > ⚠️ **KOD SİLİNMEDİ, SİLİNMEYECEK** (sahip: "ileride tekrar hibrit ESP+STM ya da sadece ESP
 > sistemine dönebilirim"). Bu belgedeki MQTT/Mosquitto anlatımı **geçerlidir** — yalnız bugün
-> kullanılmıyor. Kapı: `backend/server/tests/test_internetsiz_ve_esp_kapali.py`.
+> kullanılmıyor. Kapı: `backend/server/tests/test_offline_and_esp_off.py`.
 
 
 Backend'in altyapı servisleri: MQTT broker denetimi, ağ-durumu, LAN keşfi, cihaz kimlik-bilgileri ve DB bakımı.
@@ -24,7 +24,7 @@ Hepsi **Qt-bağımsızdır** (headless EXE'ye uygun).
 | `headless_services.py` | Üç denetleyici: **`MosquittoSupervisor`** (MQTT broker'ı bul/başlat/izle), **`NetworkStatusService`** (internet/hotspot/gateway-modu yoklama), **`UdpDiscoveryService`** (LAN UDP keşif yanıtlayıcı) |
 | `mdns_service.py` | **`MDNSService`** — bağımsız mDNS ilancısı; host IP değişince servisi (ve MQTT'yi) yeniden kaydeden IP-izleme döngüsü |
 | `auto_discovery.py` | mDNS/Zeroconf servis ilanı (`start_mdns`/`stop_mdns`) + IP re-register. Yalnız bu bilgisayara açık sunucu (`127.0.0.1`) ve `--no-headless-services` ile açılan sunucu kendini duyurmaz (`announcements_allowed`) |
-| `mqtt_kimlik.py` | Yerel mesaj sunucusunun kimliği |
+| `mqtt_id.py` | Yerel mesaj sunucusunun kimliği |
 | `platform_support.py` | Çapraz-platform çalıştırılabilir/binary yol yardımcıları (`exe_suffix`, `find_executable`, `find_bundled_file`) |
 | `sync_worker.py` | `CloudSyncWorker` — yerel SQLite (hasta/seans) → Supabase; cihaz-registry yayını |
 | `tunnel_manager.py` | Cloudflare-tünel — `cloudflared` bul/indir, tünel başlat, public URL, reconnect watchdog |
@@ -32,7 +32,7 @@ Hepsi **Qt-bağımsızdır** (headless EXE'ye uygun).
 
 ## Sistemdeki yeri
 - `MosquittoSupervisor` yerel broker'ı (`backend/server/bin/mosquitto`) yönetir → ESP bobinler ve API buna bağlanır.
-- `credential_manager` yalnız **elle koşulunca** (CLI) Mosquitto parola/ACL dosyalarını `<veri kökü>/config/credentials/` altına üretir (`CREDENTIALS_DIR`; deponun [`config/`](../../../config/README.md) dizini DEĞİL). Sahada Python yoktur; yerel broker kimliğini bugün `PEMF_Backend.exe --mqtt-kimlik hazirla` (`network/mqtt_kimlik.py`, A-04) hazırlar.
+- `credential_manager` yalnız **elle koşulunca** (CLI) Mosquitto parola/ACL dosyalarını `<veri kökü>/config/credentials/` altına üretir (`CREDENTIALS_DIR`; deponun [`config/`](../../../config/README.md) dizini DEĞİL). Sahada Python yoktur; yerel broker kimliğini bugün `PEMF_Backend.exe --mqtt-kimlik hazirla` (`network/mqtt_id.py`, A-04) hazırlar.
 - `MosquittoSupervisor`, `NetworkStatusService` ve `UdpDiscoveryService` `headless_core.py` tarafından oluşturulur; `MDNSService`'i `MosquittoSupervisor` oluşturur (`headless_services.py`), `HeadlessDBMaintenance` `backend_service.py` → `start_headless_db_maintenance` ile başlar. API katmanından [`event_bus`](../event_bus.py) ile gevşek bağlıdırlar.
 
 ---

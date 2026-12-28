@@ -45,7 +45,7 @@ $ProgressPreference     = "SilentlyContinue"   # Invoke-WebRequest yavaslamasin
 #    `$GuiRoot = $ScriptDir` idi — o satir geri gelirse $EmbRoot depo kokunu
 #    gosterir, `python.exe` bulunamaz ve 5/5b/5c adimlari SESSIZCE atlanir
 #    (Warn basar, exit 0 doner — yani kurulum 'basarili' gorunur).
-#    Kapi: tools/dev/tests/test_bootstrap_konumu.py
+#    Kapi: tools/dev/tests/test_bootstrap_place.py
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ToolsDir  = Split-Path -Parent $ScriptDir
 $GuiRoot   = Split-Path -Parent $ToolsDir
@@ -256,9 +256,9 @@ if (Test-Path $embPy) {
     if ($LASTEXITCODE -eq 0) { OK "Build deps mevcut (PyInstaller $hasPyi + numpy/torch pinli)" }
     else { Warn "Embedded deps eksik -> $embPy -m pip install --no-deps -r tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu" }
 } else {
-    # C1 (B §d-6): eskiden yalniz uyari + exit 0 → 5 / 5b / 5c sessizce atlanip kurulum "basarili" gorunuyordu. Python'u kur.ps1 kurar
+    # C1 (B §d-6): eskiden yalniz uyari + exit 0 → 5 / 5b / 5c sessizce atlanip kurulum "basarili" gorunuyordu. Python'u setup.ps1 kurar
     # (python.org gomulu zip, SHA-256 dogrulamali; internetsizse -Kaynak <cevrimdisi paket>).
-    Err "Embedded python yok ($embPy). EYLEM: depo kokunden .\kur.ps1 (internetsiz: .\kur.ps1 -Kaynak <paket> -Cevrimdisi), sonra bootstrap'i yeniden kosun."
+    Err "Embedded python yok ($embPy). EYLEM: depo kokunden .\setup.ps1 (internetsiz: .\setup.ps1 -Kaynak <paket> -Cevrimdisi), sonra bootstrap'i yeniden kosun."
     $script:PythonEksik = $true
 }
 
@@ -306,7 +306,7 @@ if (Test-Path $embPy) {
 #
 # ⚠️ DOSYA LISTESI BURAYA KOPYALANMAZ. Liste `secrets_backup._SW_DOSYALAR`da; bootstrap
 # yalnizca alt komutu cagirir. Bu depo 2026-09-15'te "ayni kural iki yerde -> sessizce
-# ayristi" arizasini UC ayri noktada yasadi. Kapi: tools/build/tests/test_sir_koruma_bootstrapte_kurulur.py
+# ayristi" arizasini UC ayri noktada yasadi. Kapi: tools/build/tests/test_secret_guard_set_by_bootstrap.py
 Info "5c) Sir dosyasi korumasi (skip-worktree)"
 if (-not (Test-Path (Join-Path $GuiRoot ".git"))) {
     Warn "Bu klasor bir git deposu degil -> skip-worktree korumasi gerekmez (staging riski yok)."
@@ -363,7 +363,7 @@ if ($missing -eq 0) {
 # --- 7. SONRAKI ADIMLAR ---
 if ($script:PythonEksik) {
     Write-Host ""
-    Write-Host "  >> Gomulu Python YOK — 5 / 5b / 5c yapilamadi. EYLEM: .\kur.ps1 (cikis 1)" -ForegroundColor Red
+    Write-Host "  >> Gomulu Python YOK — 5 / 5b / 5c yapilamadi. EYLEM: .\setup.ps1 (cikis 1)" -ForegroundColor Red
 }
 Write-Host ""
 Write-Host "  SONRAKI ADIMLAR:" -ForegroundColor Cyan
@@ -371,7 +371,7 @@ Write-Host "   1) YENI bir PowerShell terminali ac (PATH guncellemesi icin)." -F
 Write-Host "   2) Yayin oturumu (makineye ozel, tasinmaz):" -ForegroundColor White
 Write-Host "        gh auth login          # GitHub Releases icin" -ForegroundColor DarkGray
 Write-Host "        npx vercel login       # (web deploy yapacaksan)" -ForegroundColor DarkGray
-Write-Host "   3) Python + paketler + npm + modeller: .\kur.ps1   (internetsiz: -Kaynak <cevrimdisi paket> -Cevrimdisi) · testler: .\test.ps1" -ForegroundColor White
+Write-Host "   3) Python + paketler + npm + modeller: .\setup.ps1   (internetsiz: -Kaynak <cevrimdisi paket> -Cevrimdisi) · testler: .\test.ps1" -ForegroundColor White
 Write-Host "   4) Build'ler (guii kokunden — detay: BUILD.md):" -ForegroundColor White
 Write-Host "        .\tools\build\build_backend_exe.ps1          # backend frozen EXE" -ForegroundColor DarkGray
 Write-Host "        python .\tools\build\make_base_zip.py    # base-app.zip + base-deps.zip" -ForegroundColor DarkGray

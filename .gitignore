@@ -10,18 +10,18 @@ __pycache__/
 # ⚠️ C0 (Y364 · PLAN-C §b C0-5): dizin kuralları KÖKE ÇAPALI — çapasız `build/` C ağacındaki KAYNAK klasörü `tools/build/`i (ve
 # sonradan eklenen her dosyasını) SESSİZCE yutardı (`git check-ignore` ile ölçüldü). Uygulamaların kendi derleme çıktıları kendi
 # `.gitignore`larında (frontend/ui, frontend/ui/android, frontend/web, DEMA — uygulamayla birlikte taşınır). `dist/` bilinçli olarak ÇAPASIZ kalır:
-# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tools/ci/tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
+# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tools/ci/tests/test_C0_gitignore_no_target_swallow.py
 /build/
 dist/
-# DI2 (istem 98): `frontend/ikiz/dist/` derleme ÇIKTISI DEĞİL — öğrenciden TESLİM ALINAN, kabul edilmiş ikiz derlemesi (sürümlü, incelenir;
-# `frontend/ikiz/README.md`). Yutulursa commit'lenemez ve yerelde izlenmeyen dosya olarak pakete girer. Kapı: test_DI2_ikiz_paketi_ve_APP_katmani.py
-!frontend/ikiz/dist/
+# DI2 (istem 98): `frontend/digital-twin/dist/` derleme ÇIKTISI DEĞİL — öğrenciden TESLİM ALINAN, kabul edilmiş ikiz derlemesi (sürümlü, incelenir;
+# `frontend/digital-twin/README.md`). Yutulursa commit'lenemez ve yerelde izlenmeyen dosya olarak pakete girer. Kapı: test_DI2_twin_package_and_app_layer.py
+!frontend/digital-twin/dist/
 *.egg-info/
 .eggs/
 eggs/
 # ⚠️ KOKE SABITLENDI (2026-08-22). Bu satir eskiden `lib/` idi ve gitignore'da eğik çizgi
 # İÇERMEYEN bir desen HER DİZİN DERİNLİĞİNDE eşleşir → `pemf-vet-web/src/lib/` de yutuluyordu.
-# Sonuç: o klasöre eklenen her YENİ kaynak dosya (authHatalari.ts, jeton.ts, planFiyat.ts)
+# Sonuç: o klasöre eklenen her YENİ kaynak dosya (authErrors.ts, token.ts, planPrice.ts)
 # sessizce commit'e GİRMİYORDU. Yerelde her şey çalışıyor, CI "Cannot find module" diyor —
 # 2026-08-22 yayınında tam böyle yakalandı. Eski dosyalar kural eklenmeden önce izlendiği
 # için sorun görünmüyordu; yalnız YENİLER kayboluyordu.
@@ -269,7 +269,7 @@ tools/build/_static_password.py
 # `tools/build/build_backend_exe.ps1`; depoda tutmanin hicbir degeri yok, klonu imkansizlastirir.
 PEMF_BUILD/
 
-# firmware_cikti/: STM32 derleme ciktisi (.bin/.elf/.hex). Kaynagi `tools/build/firmware_derle.py`;
+# firmware_cikti/: STM32 derleme ciktisi (.bin/.elf/.hex). Kaynagi `tools/build/firmware_build.py`;
 # her derlemede yeniden uretilir. Denetim 2026-09-15'te `git status`u kirletiyordu ve ikili
 # artefaktin surum kontrolunde isi yok — yakilan firmware GitHub Release varligidir.
 firmware_cikti/
@@ -347,7 +347,7 @@ cabin_mqtt_kimlik.yaml
 
 # Y282 (sahip 12 Kasım 2026): ODAK alan tablosu + ONNX modelleri AÇIK DEPOYA GİRMEZ — AI model katmanında
 # (assets/models/ai_models/ai_hub/odak/veri/, yukarıdaki assets/models kuralıyla yok sayılır). Eski yerine geri girmesin:
-backend/ai/src/pemf_ai/odak/veri/*.npz
+backend/ai/src/pemf_ai/focus/data/*.npz
 ai_hub/odak/veri/*.npz
 
 # CT2 (istem 66): CI adımlarının depo kökünde bıraktığı geçici çıktılar (hızlı küme listesi · kart yazılımı test listesi / gcov lcov / junit)

@@ -4,7 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { BRAND, NAV } from '../config'
 import { Logo, Menu, Close } from './Icons'
 import AccountButton from './AccountButton'
-import DilDugmesi from './DilDugmesi'
+import LangButton from './LangButton'
 import { useTranslation } from 'react-i18next'
 
 export default function Header() {
@@ -40,7 +40,7 @@ export default function Header() {
 
         <div className="hidden items-center gap-3 lg:flex">
           {/* I18N (Y161): dil düğmesi — İngilizce bayrağı kapalıyken hiç çizilmez. */}
-          <DilDugmesi />
+          <LangButton />
           <AccountButton />
           <Link to="/download" className="btn-primary dugme-kisa whitespace-nowrap">
             {t('ortak.indirDugmesi')}
@@ -78,7 +78,7 @@ export default function Header() {
               <AccountButton onNavigate={() => setOpen(false)} inline />
             </div>
             <div className="mt-2 px-3">
-              <DilDugmesi testId="dil-dugmesi-mobil" />
+              <LangButton testId="dil-dugmesi-mobil" />
             </div>
             <Link to="/download" onClick={() => setOpen(false)} className="btn-primary mt-2">
               {t('ortak.indirDugmesi')}

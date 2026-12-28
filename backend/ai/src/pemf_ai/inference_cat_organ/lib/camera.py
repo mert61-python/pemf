@@ -13,7 +13,7 @@ import numpy as np
 
 
 #: T2D-2: `pemf_ai` kökü — göreli `intrinsics_npz` YAML dizininde yoksa buraya göre çözülür (petri / fantom / kedi YAML'ı AYNI dizgeyi
-#: taşır: `cv_ortak/kalibrasyon/…`; eşitlik kapısı backend/ai/tests/test_kabin_IKI_YAML_TEK_kabin_AII_1_5.py).
+#: taşır: `cv_common/calibration/…`; eşitlik kapısı backend/ai/tests/test_cabin_two_YAML_one_cabin_AII_1_5.py).
 _AI_HUB_KOKU = Path(__file__).resolve().parents[2]
 
 
@@ -34,7 +34,7 @@ def intrinsics_yolu(npz_path: str | None, yaml_dir: str | None = None) -> Path |
 
 
 def olcekli_ic_parametre(intr: dict | None, image_shape) -> dict | None:
-    """T2D-2: kalibrasyon K'sını kare boyutuna ölçekle (`cv_ortak.coord_transform.olcekli_intrinsics` kuralı). Kedi hattı K'yı
+    """T2D-2: kalibrasyon K'sını kare boyutuna ölçekle (`cv_common.coord_transform.olcekli_intrinsics` kuralı). Kedi hattı K'yı
     eskiden HİÇ ölçeklemiyordu. Aynı boyut / kalibrasyon boyutu bilinmiyor → aynen; aynı kenar oranı → ölçekli; kenar oranı
     FARKLI (1080p kalibrasyonu ↔ 640×480 kare: başka görüş alanı) → None (çağıran yaklaşık K'ya düşer)."""
     if intr is None or not intr.get("image_size"):

@@ -35,10 +35,10 @@ KOK = kok()
 ALTIN = json.loads((KOK / "backend" / "ai" / "tests" / "golden" / "ai_golden_values.json").read_text(encoding="utf-8"))
 
 # ⚠️ `pemf_ai`yi sys.path'e EKLEMEYİN — `inference_em_petri` adını pakete çözer ve
-# `test_petri_plausibility.py`nin 11 testini kırar (bkz. backend/ai/tests/golden/yukleyici.py).
-from golden import eser as E  # noqa: E402
-from golden import girdiler as G  # noqa: E402
-from golden import yukleyici as Y  # noqa: E402
+# `test_petri_plausibility.py`nin 11 testini kırar (bkz. backend/ai/tests/golden/loader.py).
+from golden import artifact as E  # noqa: E402
+from golden import inputs as G  # noqa: E402
+from golden import loader as Y  # noqa: E402
 
 REL = 1e-4
 
@@ -129,7 +129,7 @@ def test_KRITIK_yukleyici_sys_pathi_KIRLETMEZ():
     `test_petri_plausibility.py`nin 11 testini kırıyordu — ama YALNIZ iki dosya aynı oturumda
     koştuğunda. Tek dosya çalıştıran biri bunu asla göremez; kapı burada durmalı."""
     assert str(KOK / "backend/ai/src/pemf_ai") not in sys.path, (
-        "ai_hub sys.path'e eklenmis — em_petri ad cakismasi baska testleri kirar (bkz. backend/ai/tests/golden/yukleyici.py)"
+        "ai_hub sys.path'e eklenmis — em_petri ad cakismasi baska testleri kirar (bkz. backend/ai/tests/golden/loader.py)"
     )
 
 
@@ -143,7 +143,7 @@ def test_altin_dosyasi_olcum_ortamini_KAYDEDIYOR():
 def test_altin_dosyasi_TUM_tahmincileri_kapsiyor():
     """Sapmalı eser kullanan bir tahminci altın dosyasına eklenmeden eklenirse, korumasız kalır.
     `test_model_artifact_drift.BASELINE` ile çapraz kontrol."""
-    from pemf_testkit.ortak.model_artifact_drift import BASELINE, BEKLENEN_RUNTIME_SKLEARN
+    from pemf_testkit.shared.model_artifact_drift import BASELINE, BEKLENEN_RUNTIME_SKLEARN
 
     # sapmalı eseri olan dizinler → tahminci adı. Y369: `inference_em_petri` tahmincisi SİLİNDİ (None) — dizin BASELINE'da yalnız
     # CI model paketinin (KORUNAN, EM'siz yeniden üretilene dek) `depo/` ölçekleyicileri için durur; altın değer BEKLENMEZ.
@@ -157,7 +157,7 @@ def test_altin_dosyasi_TUM_tahmincileri_kapsiyor():
     kapsanmayan = sorted(beklenen - set(ALTIN))
     assert not kapsanmayan, (
         f"sapmali eser kullanan ama altin degeri OLMAYAN tahminci: {kapsanmayan} — "
-        "backend/ai/tests/golden/olc_altin_degerler.py ile olcup ekleyin."
+        "backend/ai/tests/golden/measure_goldens.py ile olcup ekleyin."
     )
     bilinmeyen = sorted(sapmali_dizinler - set(dizin_tahminci))
     assert not bilinmeyen, (

@@ -58,7 +58,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 > Sürümü **elle `versions.json`'da** değiştir → `tools/build/sync_versions.ps1` hedef dosyalara yazar
 > (build başında otomatik). CHANGELOG'suz sürüm yükseltmeyi hem pre-commit kancası
-> (`tools/ci/check_changelog_surum.py`) hem CI (`backend/server/tests/test_version_visibility.py`) durdurur.
+> (`tools/ci/changelog_version.py`) hem CI (`backend/server/tests/test_version_visibility.py`) durdurur.
 
 ## Depo düzeni (2026-08-18'den beri: TEK depo)
 
@@ -80,18 +80,18 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 ## Yeni bilgisayarda başlamak
 
 ```powershell
-.\kur.ps1            # Python, paketler, npm, modeller, git kancaları: hepsi kilitli sürüm + SHA-256 (internetsiz: -Kaynak <dizin> -Cevrimdisi)
-.\kur.ps1 -SadeceDogrula   # hiçbir şey yazmaz, eksikleri söyler
+.\setup.ps1            # Python, paketler, npm, modeller, git kancaları: hepsi kilitli sürüm + SHA-256 (internetsiz: -Kaynak <dizin> -Cevrimdisi)
+.\setup.ps1 -SadeceDogrula   # hiçbir şey yazmaz, eksikleri söyler
 .\test.ps1 -Tam     # bütün testler; tek alan: .\test.ps1 -Alan backend
 ```
 
-Derleyiciler (MSVC, JDK, Android, Inno) için `tools/dev/bootstrap.ps1`; sıralı akış: [`docs/TEMIZ-MAKINE.md`](docs/TEMIZ-MAKINE.md).
+Derleyiciler (MSVC, JDK, Android, Inno) için `tools/dev/bootstrap.ps1`; sıralı akış: [`docs/CLEAN-MACHINE.md`](docs/CLEAN-MACHINE.md).
 
 ---
 
 ## Dizin Haritası — Neyin Ne Olduğu
 
-Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığı: [`docs/KLASOR-YAPISI-PLANI.md`](docs/KLASOR-YAPISI-PLANI.md).
+Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığı: [`docs/FOLDER-LAYOUT-PLAN.md`](docs/FOLDER-LAYOUT-PLAN.md).
 
 ### Backend (Python, headless)
 | Klasör | Ne işe yarar |
@@ -104,13 +104,13 @@ Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığ
 | [`backend/server/src/pemf_backend/common/`](backend/server/src/pemf_backend/common/README.md) | Herkesin kullandığı yardımcılar: yollar, ayar birleştirme, konsolsuz alt süreç, Türkçe metin, çeviri |
 | [`backend/server/src/pemf_backend/`](backend/server/README.md) (öteki klasörler) | `ai/` · `cabin/` · `field/` · `session/` · `security/` · `maintenance/` · `reports/` · `update/` · `modules/`: görevleri bağlantıdaki tabloda |
 | [`backend/server/config/`](backend/server/config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
-| [`backend/server/moduller/`](backend/server/moduller/README.md) | Geliştirici modüllerinin tanımları (paketle gelen) |
+| [`backend/server/modules/`](backend/server/modules/README.md) | Geliştirici modüllerinin tanımları (paketle gelen) |
 
 ### Yapay Zekâ
 | Klasör | Ne işe yarar |
 |---|---|
-| [`backend/ai/src/pemf_ai/`](backend/ai/src/pemf_ai/README.md) | Teşhis modeli **kodu** (14+ model; Yara Kapanma / Scratch CPN dahil) + gömülü küçük ağırlıklar + **ODAK** (`backend/ai/src/pemf_ai/odak/` — AI Pro petri / fantom / kedi faz + duty'si: CST bobin alanı + tezgâh MLX kalibrasyonu + KNN, fizikle denetimli) + **kabin kamerası sabit düzlem kalibrasyonu** (`backend/ai/src/pemf_ai/cv_ortak/sabit_duzlem.py`) + `PEMF_AI_Test_Girdileri/` |
-| [`backend/ai/src/pemf_ai/oneri/`](backend/ai/src/pemf_ai/oneri/README.md) | Kural-tabanlı **tedavi-parametre önerisi** + global AI config (teşhis DEĞİL) |
+| [`backend/ai/src/pemf_ai/`](backend/ai/src/pemf_ai/README.md) | Teşhis modeli **kodu** (14+ model; Yara Kapanma / Scratch CPN dahil) + gömülü küçük ağırlıklar + **ODAK** (`backend/ai/src/pemf_ai/focus/` — AI Pro petri / fantom / kedi faz + duty'si: CST bobin alanı + tezgâh MLX kalibrasyonu + KNN, fizikle denetimli) + **kabin kamerası sabit düzlem kalibrasyonu** (`backend/ai/src/pemf_ai/cv_common/fixed_plane.py`) + `PEMF_AI_Test_Girdileri/` |
+| [`backend/ai/src/pemf_ai/recommendation/`](backend/ai/src/pemf_ai/recommendation/README.md) | Kural-tabanlı **tedavi-parametre önerisi** + global AI config (teşhis DEĞİL) |
 | [`backend/ai/src/pemf_ai_service/`](backend/ai/src/pemf_ai_service/README.md) | Bağımsız **GPU (CUDA) inference mikroservisi** (:8100, onnxruntime-gpu + torch cu128 — scratch CPN; opsiyonel) |
 | [`assets/models/`](assets/README.md) | **Model ağırlık deposu (~3,9 GB) TEK-KAYNAK** — git'te yalnız [`assets/models/ai_models/`](assets/models/ai_models/) altındaki küçük dosyalar + `ai_models_sha256.json` izlenir; büyük ağırlıklar yalnız yerelde |
 
@@ -120,7 +120,7 @@ Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığ
 | [`frontend/ui/`](frontend/ui/README.md) | **ANA KAYNAK** — mobil (APK/IPA) + web bundle üreten React Native/Expo kaynağı; `dist/` (ÜRETİLEN) = backend'in `/` kökünden sunduğu web bundle |
 | [`frontend/web/`](frontend/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
 | [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | DEMA terapi simülatörü (React+Vite); derlenmişi üründe `/simulator` adresinde |
-| [`frontend/ikiz/`](frontend/ikiz/README.md) | Dijital ikiz paketinin konacağı yer ve örnek tanımı; paket varsa üründe `/ikiz` adresinde |
+| [`frontend/digital-twin/`](frontend/digital-twin/README.md) | Dijital ikiz paketinin konacağı yer ve örnek tanımı; paket varsa üründe `/ikiz` adresinde |
 | [`web_static/`](web_static/README.md) · [`templates/`](templates/README.md) | **LEGACY** — eski vanilla UI · eski sunucu-render şablonu (hiçbiri kullanılmıyor; Y364-3: bağımlılık katmanını değiştiren İLK yayında kalkar) |
 
 ### Build / Dağıtım / Launcher
@@ -151,14 +151,14 @@ Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığ
 | [`docs/`](docs/README.md) | Dokümanlar (mimari, launcher-sözleşmesi, runbook, doğrulama, sistem-raporu) + ekran görüntüleri |
 | `apple-mac-cert/` | **YEREL** (git'te izlenmez, gitignore'lu — kapı ölçer) — ⚠️ Apple kod-imzalama/notarization materyali (SIR — rotate gerekir) |
 | [`assets/icons/`](assets/icons/README.md) · `assets/brand/` | Simge kaynakları · EXE / kurucu simgesi, resimler, kullanım kılavuzu |
-| `licenses/` · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) | Üçüncü taraf lisans metinleri ve envanteri (kurulumla gider) |
+| `docs/licenses/` · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) | Üçüncü taraf lisans metinleri ve envanteri (kurulumla gider) |
 | `pyproject.toml` | Tek Python yapılandırması: test kökleri (`testpaths`), import yolları, lint, tip, kapsam |
 
 ---
 
 ## Build & Dağıtım (özet)
 
-> **Sıfırdan bir makinede mi başlıyorsunuz?** → **[`docs/TEMIZ-MAKINE.md`](docs/TEMIZ-MAKINE.md)**:
+> **Sıfırdan bir makinede mi başlıyorsunuz?** → **[`docs/CLEAN-MACHINE.md`](docs/CLEAN-MACHINE.md)**:
 > klinikte kurup-kullanma (Yol A) ile build/yayın (Yol B, sır geri-yükleme dahil) akışını
 > temiz ve sıralı anlatır. Aşağısı ve `BUILD.md` başvuru derinliğidir.
 
@@ -185,7 +185,7 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 - 🌐 **AI offline** — `backend/server/src/pemf_backend/ai/model_downloader.py` yalnız yerel kökleri arar; internetten model çekmez.
 - ✏️ Web/mobil UI'yi **`frontend/ui/`'te düzenle** — `frontend/` kökünde kaynak durmaz; üretilen `frontend/ui/dist` elle düzenlenmez.
 - 🚀 **Launcher AYRI yayınlanır** (base-app/APK republish onu güncellemez).
-- 🌍 **Çok dillilik (TR + EN):** kullanıcıya görünen her metin katalogdan gelir; yeni metin **iki dilde birlikte** eklenir, var olan Türkçe bayt bayt aynı kalır. İngilizce **AÇIK** (`tools/i18n/bayrak.json` → `I18N_EN_ACIK: true`). Kısa kural: [`CLAUDE.md`](CLAUDE.md) · ayrıntı: [`tools/i18n/KURALLAR.md`](tools/i18n/KURALLAR.md) · göç durumu: `tools/i18n/kapsam.json` · araçlar `tools/i18n/`.
+- 🌍 **Çok dillilik (TR + EN):** kullanıcıya görünen her metin katalogdan gelir; yeni metin **iki dilde birlikte** eklenir, var olan Türkçe bayt bayt aynı kalır. İngilizce **AÇIK** (`tools/i18n/flag.json` → `I18N_EN_ACIK: true`). Kısa kural: [`CLAUDE.md`](CLAUDE.md) · ayrıntı: [`tools/i18n/RULES.md`](tools/i18n/RULES.md) · göç durumu: `tools/i18n/scope.json` · araçlar `tools/i18n/`.
 
 ---
 İlgili: [BUILD.md](BUILD.md) · [docs/ (doküman indeksi)](docs/README.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [RUNBOOK.md](docs/RUNBOOK.md)
@@ -196,7 +196,7 @@ Ayrıntı ve yayın durumu: [`CHANGELOG.md`](CHANGELOG.md). Eski "2026-08-06" ta
 
 | Alan | Değişiklik |
 |---|---|
-| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `backend/ai/src/pemf_ai/odak/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü bayrakla kapalı kalır (Y142). |
+| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `backend/ai/src/pemf_ai/focus/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü bayrakla kapalı kalır (Y142). |
 | **Kabin kamerası** | Üst kapağa sabit kamera + **sabit düzlem kalibrasyonu** (iki konumlu, ArUco'suz; araştırma profilinde kalibrasyon ekranı, "Doğrula" ≤ 2 cm), kör bölge uyarısı, numune altlığı, kamera kimliği ad + VID/PID ile (sıra değişse de doğru kamera). Kedi hattı ArUco'yu kullanmaya devam eder. |
 | **Manyetik alan sensörü** | MLX90393 sıfır kayması backend'de çıkarılır (bobinler kapalıyken ölçülen eksen merkezi); firmware kayıp sensörü kendisi yeniden arar, 10 sn içinde dönmezse uygulama bir kez "sensör düştü" uyarısı verir. |
 | **Güncelleme** | Yeni sürüm **kullanıcı onayıyla** iner ve kurulur (tek pencere, "Şimdi değil"); seans sürerken bekler, bitince bobinler durdurulup kurulur ve uygulama yeniden başlar. |
@@ -210,4 +210,4 @@ Yayındaki sürümler için **[`versions.json`](versions.json)**'a bakın — bu
 > ⚠️ Burada elle yazılmış bir sürüm tablosu vardı ve **üçüncü kez** bayatlamıştı: `1.9.5 /
 > 1.9.9 / 2.3.3` yazarken gerçek sürümler `1.9.50 / 1.9.51 / 2.3.34`tü. Aynı belgenin 47.
 > satırı zaten "bu belgeye sürüm yazılmaz" diyordu — kural vardı, **onu zorlayan kapı yoktu**.
-> Artık var: `tools/ci/tests/test_readme_surum_bayatlamaz.py`.
+> Artık var: `tools/ci/tests/test_readme_version_current.py`.

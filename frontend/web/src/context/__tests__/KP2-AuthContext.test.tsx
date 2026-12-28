@@ -472,7 +472,7 @@ vi.stubGlobal('document', { documentElement: { lang: '' }, title: '', querySelec
 
 await import('../../i18n')
 const { AuthProvider, useAuth } = await import('../AuthContext')
-const { authHatasiTurkce } = await import('../../lib/authHatalari')
+const { authHatasiTurkce } = await import('../../lib/authErrors')
 
 type Baglam = ReturnType<typeof useAuth>
 let son: Baglam | null = null

@@ -2,7 +2,7 @@
  *
  * Yalnız `firmware/esp8266_pemf_coil/SensorManager.cpp`'nin kullandığı yüzey: sanal zaman (`millis`/`delay`), A0 ADC
  * modeli (`analogRead`), I2C pin seviyeleri (bus kurtarma), `Serial` günlüğü (sayılır, basılmaz), `ESP.wdtFeed`.
- * Model `sensor_kosum.cpp`'dedir; firmware kaynağı DEĞİŞMEDEN (bayt bayt kopya, sha256 aparatta doğrulanır) derlenir. */
+ * Model `sensor_run.cpp`'dedir; firmware kaynağı DEĞİŞMEDEN (bayt bayt kopya, sha256 aparatta doğrulanır) derlenir. */
 #ifndef PEMF_HOST_ARDUINO_H
 #define PEMF_HOST_ARDUINO_H
 

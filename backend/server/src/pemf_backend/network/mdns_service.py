@@ -27,7 +27,7 @@ import threading
 import time
 from typing import Optional
 
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 
 logger = logging.getLogger(__name__)
 

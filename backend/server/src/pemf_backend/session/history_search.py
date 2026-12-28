@@ -2,14 +2,14 @@
 """BG8 (2.4.4): seans geçmişinde ARAMA — kaydın tamamında, yüklenmiş sayfada değil.
 
 Arayüz yalnız elindeki 50 satırda arıyordu: 13 seansı olan hasta için "12" yazıyor, eksik olduğunu söylemiyordu; listede "25.12.2026" görünen
-tarih de bulunmuyordu (kayıtta "2026-12-25"). Harf kuralı arayüzle AYNI (`common/turkce_metin.arama_katla`: İ/ı doğru, ş/s ayrı). Ad ve not
+tarih de bulunmuyordu (kayıtta "2026-12-25"). Harf kuralı arayüzle AYNI (`common/turkish_text.arama_katla`: İ/ı doğru, ş/s ayrı). Ad ve not
 şifreli veritabanından okunur, günlüğe YAZILMAZ. Kapı: backend/server/tests/test_history_search_covers_everything.py"""
 
 from __future__ import annotations
 
 import re
 
-from pemf_backend.common.turkce_metin import arama_katla
+from pemf_backend.common.turkish_text import arama_katla
 
 _PAGE = 500  # `get_session_history` tavanı
 

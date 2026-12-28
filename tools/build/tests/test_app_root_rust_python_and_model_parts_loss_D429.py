@@ -1,0 +1,180 @@
+# -*- coding: utf-8 -*-
+"""D4.29 (B-10.91 · B-10.142) — app-katmanı kök listesi Rust↔Python İKİ YÖNLÜ ve yorum-soyulmuş; `model_parts` kaybı DAVRANIŞLA.
+
+ARIZA 1 (B-10.91): app katmanının sınırı iki kopyada yaşıyor — üretim `tools/build/make_base_zip.py::APP_ROOTS` ve launcher
+yükseltme tatbikatı `launcher/core/tests/upgrade_drill.rs::APP_ROOTS`. Rust testi (`tatbikat_sinirlari_URETIMLE_ayni`) TEK YÖNLÜ
+(Rust ⊆ Python) ve Python dosyası yoksa `eprintln! + return` ile SESSİZCE geçiyor; Python'da `deploy` ya da
+`cloud_mqtt_provision.json` kökünü silen değişikliği HİÇBİR test görmüyordu → o dosyalar deps katmanına kayar: her provizyon /
+profil değişikliği kliniklere ~1,4 GB indirtir, app geri alması onları kapsamaz.
+ARIZA 2 (B-10.142): `make_manifest`'in `model_parts` sessiz-kayıp kapısını ölçen test yalnız KAYNAK METNİNE bakıyordu
+(`'kayip.append(f"model_parts.' in src`); kapı `if False:` olsa da yeşildi.
+
+Bu dosya: (a) Python kökleri AST'den DEĞERLENDİRİLİR (yorumdaki satır sayılmaz), Rust kökleri yorumları soyulmuş kaynaktan okunur
+(dosya yoksa FAIL — atlama yok); Rust ⊆ Python ve Python − Rust = AÇIK fark listesi (Rust tatbikatı genişletilince daralır).
+(b) GERÇEK `make_manifest` alt süreçte: önceki manifestte olan ve tabloda karşılığı olmayan bir parça profili → çıkış 1, manifest yazılmaz.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from pemf_testkit import kok
+from pemf_testkit.shared.app_root_rust_python_and_model_parts_loss_D429 import (
+    MAKE_BASE_ZIP,
+    RUST_TATBIKATINDA_HENUZ_YOK,
+    UPGRADE_DRILL,
+    _python_app_roots,
+    _rust_app_roots,
+    _rust_yorumsuz,
+)
+
+KOK = kok()
+MAKE_MANIFEST = KOK / "tools" / "release" / "make_manifest.py"
+
+
+# ── ölçücü kendi karşıt vakalarıyla ──────────────────────────────────────────────────────────
+
+
+def test_olcucu_rust_yorum_soyucu_KARSIT_vakalarla_KANITLI():
+    ornek = """
+    // const APP_ROOTS: &[&str] = &["SAHTE"];
+    const APP_ROOTS: &[&str] = &[
+        "A", // "YORUMDAKI_DIZE"
+        /* "BLOK" /* ic ice "IC" */ "HALA_BLOK" */
+        "http://dize//icinde",
+        // "YORUMA_ALINMIS",
+    ];
+    let c = '"'; let l: Foo<'_> = x; let h = r#"ham // yorum degil"#;
+    """
+    assert _rust_app_roots(ornek) == {"A", "http://dize//icinde"}
+    yorumsuz = _rust_yorumsuz(ornek)
+    assert "ham // yorum degil" in yorumsuz, "ham dize icindeki // yorum sanildi"
+    assert "YORUMA_ALINMIS" not in yorumsuz and "HALA_BLOK" not in yorumsuz and "SAHTE" not in yorumsuz
+
+
+def test_olcucu_python_degerlendirici_KARSIT_vakalarla_KANITLI():
+    ornek = (
+        "APP_ROOTS_FILE = 'P/_app_roots.json'\n"
+        "ADD_SCRIPTS = ['a.ps1']\n"
+        "APP_ROOTS = [\n    'P/x',\n    # 'P/YORUMDA',\n    APP_ROOTS_FILE,\n] + ['P/' + s for s in ADD_SCRIPTS]\n"
+    )
+    assert _python_app_roots(ornek) == {"P/x", "P/_app_roots.json", "P/a.ps1"}
+
+
+# ── (a) iki yönlü eşitlik ───────────────────────────────────────────────────────────────────
+
+
+def test_KRITIK_upgrade_drill_YOKSA_FAIL_atlanmaz():
+    """Rust testi Python dosyası yoksa `eprintln! + return` ile geçiyordu; bu kapı karşı dosya yoksa ATLAMAZ, düşer."""
+    assert UPGRADE_DRILL.is_file(), f"{UPGRADE_DRILL} yok — tasindiysa yol guncellensin (atlama YOK)"
+    assert MAKE_BASE_ZIP.is_file(), f"{MAKE_BASE_ZIP} yok"
+
+
+def test_KRITIK_app_kokleri_RUST_PYTHON_iki_yonlu():
+    py = _python_app_roots(MAKE_BASE_ZIP.read_text(encoding="utf-8"))
+    rs = _rust_app_roots(UPGRADE_DRILL.read_text(encoding="utf-8"))
+    assert len(rs) >= 5 and len(py) >= 10, f"vakum: rust={len(rs)} python={len(py)}"
+    assert rs <= py, f"Rust tatbikatinda olup URETIMDE olmayan kok(ler): {sorted(rs - py)} — tatbikat kurgu dogruluyor"
+    fark = py - rs
+    assert fark == RUST_TATBIKATINDA_HENUZ_YOK, (
+        "app-katmani koku Rust/Python arasinda SESSIZCE kaydi.\n"
+        f"  uretimden DUSEN (deps'e kayar, ~1,4 GB indirme): {sorted(RUST_TATBIKATINDA_HENUZ_YOK - fark - rs)}\n"
+        f"  uretime YENI eklenen (tatbikata da ekleyin ya da bu listeye gerekceyle yazin): {sorted(fark - RUST_TATBIKATINDA_HENUZ_YOK)}\n"
+        f"  tatbikata eklenmis (bu listeyi DARALTIN): {sorted(RUST_TATBIKATINDA_HENUZ_YOK & rs)}"
+    )
+
+
+# ── (b) model_parts sessiz kaybı — davranış ──────────────────────────────────────────────────
+
+ONCEKI = {
+    "schema": 2,
+    "version": "1.9.50",
+    "tag": "client-app-v1.9.50",
+    "launcher": {"version": "1.9.51", "url": "https://x/setup.exe", "sha256": "a" * 64, "size": 1},
+    "layers": {
+        "win-x64": {
+            "rollout": 100,
+            "app": {"url": "https://x/v1.9.50/base-app.zip", "sha256": "c" * 64, "size": 3, "kind": "zip"},
+            "deps": {"url": "https://x/v1.9.41/base-deps.zip", "sha256": "d" * 64, "size": 4, "kind": "zip"},
+        }
+    },
+    "runtimes": {},
+    "models": {},
+    "profiles": {},
+}
+
+
+def _manifest(dizin: Path, onceki: dict, *ek: str) -> subprocess.CompletedProcess:
+    (dizin / "manifest.json").write_text(json.dumps(onceki), encoding="utf-8")
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run(
+        [
+            sys.executable,
+            str(MAKE_MANIFEST),
+            "--dir",
+            str(dizin),
+            "--version",
+            "1.9.52",
+            "--tag",
+            "client-app-v1.9.52",
+            "--repo",
+            "mert61-python/pemf-update",
+            *ek,
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=180,
+    )
+
+
+def test_KRITIK_tabloda_olmayan_parca_profili_SESSIZ_KAYBOLMAZ(tmp_path):
+    """Önceki manifestte `model_parts.vet` var, `PARCA_ASSETS`te karşılığı yok (tablodan silinmiş/yeniden adlandırılmış) → bayraksız
+    koşu çıkış 1, manifest YAZILMAZ, hangi profilin kaybolduğu söylenir (launcher ≥1.9.39 sahte güncelleme tetiklerdi)."""
+    onceki = {
+        **ONCEKI,
+        "model_parts": {"vet": [{"url": "https://x/vet-2.zip", "sha256": "f" * 64, "size": 9, "kind": "zip"}]},
+    }
+    r = _manifest(tmp_path, onceki)
+    assert r.returncode == 1, f"model_parts.vet SESSIZCE dustu (rc={r.returncode})\n{r.stderr[-1200:]}"
+    assert "model_parts.vet" in r.stderr, r.stderr[-1200:]
+    assert json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8")) == onceki, (
+        "hata verdigi halde manifest YAZILDI"
+    )
+
+
+def test_KARSIT_tablodaki_parca_yerelde_yoksa_TASINIR(tmp_path):
+    """Ölçücü kör değil: tabloda olan `model_parts.research` (yerelde parça yok) taşınır → çıkış 0, aynı girdi."""
+    parca = {"url": "https://x/client-app-v1.9.27/research-2.zip", "sha256": "e" * 64, "size": 7, "kind": "zip"}
+    r = _manifest(tmp_path, {**ONCEKI, "model_parts": {"research": [parca]}})
+    assert r.returncode == 0, r.stderr[-1200:]
+    m = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert m["model_parts"]["research"] == [parca]
+
+
+@pytest.mark.parametrize("bayrak", ["--drop-missing"])
+def test_KARSIT_acik_dusurme_bayragi_kayip_kapisini_ATLAR(tmp_path, bayrak):
+    """`--drop-missing` bilinçli düşürme yoludur: kayıp kapısı koşmaz (çıkış 1 burada yalnız 'kurulabilir paket yok'tan gelebilir →
+    yerelde katman çifti verilir)."""
+    import zipfile
+
+    with zipfile.ZipFile(tmp_path / "base-app.zip", "w") as z:
+        z.writestr("PEMF_Backend/PEMF_Backend.exe", b"EXE")
+        z.writestr("PEMF_Backend/_app_roots.json", b"{}")
+    with zipfile.ZipFile(tmp_path / "base-deps.zip", "w") as z:  # 4B-2.2: deps katmanı da açılabilir zip olmalı
+        z.writestr("PEMF_Backend/_internal/deps.bin", b"DEPS")
+    onceki = {
+        **ONCEKI,
+        "model_parts": {"vet": [{"url": "https://x/vet-2.zip", "sha256": "f" * 64, "size": 9, "kind": "zip"}]},
+    }
+    r = _manifest(tmp_path, onceki, bayrak)
+    assert r.returncode == 0, r.stderr[-1200:]
+    assert "model_parts" not in json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))

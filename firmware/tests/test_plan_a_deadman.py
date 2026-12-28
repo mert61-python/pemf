@@ -75,9 +75,9 @@ def test_A1_sureli_seans_yolu_wrap_GUVENLI():
     s3 = (KOK / "firmware" / "esps3_pemf_coil" / "CoilController.cpp").read_text(encoding="utf-8", errors="replace")
     e8 = (KOK / "firmware" / "esp8266_pemf_coil" / "CoilController.cpp").read_text(encoding="utf-8", errors="replace")
     # D1.48: alt-dize araması öneki eşliyordu (`>= _duration * 2` YEŞİLDİ) — artık YORUMSUZ metinde TAM ifade,
-    # kapanış parantezine kadar (`test_esp_firmware_kapilari_YORUMSUZ` ayrıca bellek içi mutantla sınar).
-    from pemf_testkit.c_soyucu import c_soy
-    from pemf_testkit.ortak.esp_firmware_kapilari_YORUMSUZ import ag_kosullu_durdurmalar
+    # kapanış parantezine kadar (`test_esp_firmware_gates_no_comments` ayrıca bellek içi mutantla sınar).
+    from pemf_testkit.c_strip import c_soy
+    from pemf_testkit.shared.esp_firmware_gates_no_comments import ag_kosullu_durdurmalar
 
     s3, e8 = c_soy(s3), c_soy(e8)
     # S3: fark tabanlı karşılaştırma; eski mutlak-zaman formu GERİ GELMEMELİ
@@ -172,7 +172,7 @@ def test_A1_kumulatif_tavan_MODEL():
 
 import re as _re
 
-from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topology import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 def _c_soy(src: str) -> str:

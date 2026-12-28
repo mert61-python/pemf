@@ -16,9 +16,10 @@ import numpy as np
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from pemf_backend.common import ceviri, user_errors
+from pemf_backend.common import translate as ceviri
+from pemf_backend.common import user_errors
 
-from pemf_testkit import capraz
+from pemf_testkit import cross as capraz
 
 VISION = "landmark segmentation thermal reticulocytes em_petri kidney_ct histopath cat_organ".split()
 

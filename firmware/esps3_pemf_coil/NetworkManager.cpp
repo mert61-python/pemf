@@ -1,5 +1,5 @@
 #include "NetworkManager.h"
-#include "MqttKimlik.h"  /* A-04 / D1.104: yerel broker kimligi (MqttKimlikYerel.h yoksa Secrets.h / kimliksiz) */
+#include "MqttId.h"  /* A-04 / D1.104: yerel broker kimligi (MqttKimlikYerel.h yoksa Secrets.h / kimliksiz) */
 #include <esp_random.h>  /* core 3.x/IDF5: esp_random() ayri basliga tasindi (2026-08-19) */
 #include <HTTPUpdate.h>   // ✅ Add OTA Support
 #include <esp_task_wdt.h> // WDT FIX: reconnect öncesi WDT reset için
@@ -504,7 +504,7 @@ bool PemfNetworkManager::_connectToLocalBroker() {
              _localMqttHost.c_str(), _localMqttPort);
 
   // Yerel broker: anonymous veya kimlik bilgisiyle.
-  // A-04 / D1.104: `--mqtt-kimlik hazirla`nin urettigi kimlik (MqttKimlik.h → MqttKimlikYerel.h) ONCELIKLI — broker'in
+  // A-04 / D1.104: `--mqtt-kimlik hazirla`nin urettigi kimlik (MqttId.h → MqttKimlikYerel.h) ONCELIKLI — broker'in
   // parola/yetki dosyalari onunla AYNI adimda uretildi; yoksa Secrets.h'teki DEFAULT_LOCAL_MQTT_*; o da bossa kimliksiz.
   const bool hazirKimlik = (strlen(PEMF_YEREL_MQTT_KULLANICI) > 0);
   const char* yerelKullanici = hazirKimlik ? PEMF_YEREL_MQTT_KULLANICI : DEFAULT_LOCAL_MQTT_USER;

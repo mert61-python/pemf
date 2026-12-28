@@ -16,7 +16,7 @@ import unicodedata
 from datetime import date, datetime
 from urllib.parse import quote
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 #: Dosya adına giren hasta / örnek adının azami uzunluğu.
 NAME_LIMIT = 40

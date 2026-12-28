@@ -19,7 +19,7 @@ söyler (D0Ö.17 ek-3): 0 = broker abonesizliği bildirmiyor ya da kalibrasyon k
 joker abone var (`#`, `+/#`, `+/+/+/sensors`) · bağlanamadı = broker kapalı / `--host`/`--port` · PUBACK yok =
 broker MQTT v5 konuşmuyor YA DA bağlantıyı reddetti (kimlik: betik kimlik göndermez) · 135 = ACL reddi.
 ⚠️ Kalibrasyon YALNIZ kalibrasyon konusuyla da eşleşen jokerleri yakalar (D0Ö.17 ek-4): ad alanı jokeri (ör.
-`mosquitto_sub -t "pemf/#"`, docs/PEMF_SISTEM_RAPORU.md) ya da sonraki seviyeleri sabit kök jokeri
+`mosquitto_sub -t "pemf/#"`, docs/PEMF_SYSTEM_REPORT.md) ya da sonraki seviyeleri sabit kök jokeri
 (`+/coil/+/sensors`) kalibrasyon konusunu kapsamaz — `--canli-onay`da ürün ABONE DEĞİLKEN (backend kapalı ya da
 ESP devre dışı: HEAD varsayılanı) böyle bir izleyici açıksa sonda sahte 'VAR' der (tüketen ürün değil izleyicidir).
 Sonda `<önek>/0/sensors`e gider: ürün bobin 0'ı yok sayar, abonelik filtresi yine eşleşir —

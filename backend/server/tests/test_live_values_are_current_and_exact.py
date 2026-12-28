@@ -42,7 +42,7 @@ def test_a_new_preparation_starts_without_the_previous_message(monkeypatch, alre
     before = dict(air._ai_organ_cache)
     monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda: None)  # ilk ölçüm henüz gelmedi
     monkeypatch.setattr(air, "_ai_hazirlik_active", already_running)
-    monkeypatch.setattr(air.kabin_kamerasi, "secili_kamera", lambda: {"index": 0})
+    monkeypatch.setattr(air.cabin_camera, "secili_kamera", lambda: {"index": 0})
     client = TestClient(api.app)
     try:
         air._ai_organ_cache.update(STALE, targets=[{"id": 1}], localized=True)

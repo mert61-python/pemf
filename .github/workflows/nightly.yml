@@ -1,0 +1,56 @@
+name: gece-tam-suit
+
+# CT2 c (istem 66 · Y326 katman 6): GECE TAM KOŞU — her gece varsayılan dalın ucunda critical-path-tests TAM kipte (tam süit + gerçek
+# model paketi + paket toplamı / kapsam tabanı + kapsam raporu eseri + launcher + kart yazılımı). Push'ta değişen alanlara göre HIZLI
+# küme koşar; bu iş hızlı kümenin göremediğini yakalar.
+# ⚠️ GEREKLİ DEĞİL (tools/ci/ci_contract.json `gece` — `gerekli_isler`e GİRMEZ): cron işi yayın commit'ine durum yazmaz; gerekli
+# yapılsaydı yayın dalı KİLİTLENİRDİ. Gece kırmızısını yayın betiği (tools/ci/ci_state.py) UYARI olarak gösterir.
+# İş adları "tam / backend (windows-latest)" … biçimindedir (çağrılan iş akışı) — push işlerinin adlarıyla KARIŞMAZ.
+# Elle tetikleme: Actions → gece-tam-suit → Run workflow (CT3 bir kez elle koşturur). Kapı: tools/ci/tests/test_CT2c_ci_quick_set_mode.py
+# S-CI0912b (Y470, istem 110 R0): dal günlerce aynı uçta kalsa da her gece ~1 sa 20 dk tam süit koşuyordu → `degisti-mi` işi zamanlanmış
+# koşuda dal ucunu son BAŞARILI gece koşusunun sha'sıyla karşılaştırır; AYNIYSA `tam` atlanır (koşu yeşil biter). Elle tetikleme her
+# zaman koşar; son başarılı koşu sorulamazsa koşar (fail-safe). Kapı: tools/ci/tests/test_CT2c_nightly_skips_unchanged.py
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # her gece 00:30 UTC (03:30 TR) — tam saat yoğunluğundan kaçınmak için
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# Çağrılan iş akışının kendi eşzamanlılık grubu `<bu iş akışının adı>-<ref>`; buradaki grup ondan FARKLI olmalı (aynı ad kilitlenir).
+concurrency:
+  group: gece-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  degisti-mi:
+    name: dal değişti mi (son başarılı gece koşusu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      kos: ${{ steps.karar.outputs.kos }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Karar (uç ↔ son başarılı gece koşusu)
+        id: karar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLAY: ${{ github.event_name }}
+          UC_SHA: ${{ github.sha }}
+          DEPO: ${{ github.repository }}
+        run: python3 tools/ci/ci_night_no.py --olay "$OLAY" --sha "$UC_SHA" --depo "$DEPO" --dosya nightly.yml --cikti "$GITHUB_OUTPUT"
+
+  tam:
+    needs: degisti-mi
+    if: needs.degisti-mi.outputs.kos == 'true'
+    uses: ./.github/workflows/tests.yml
+    with:
+      kip: tam
+    secrets: inherit

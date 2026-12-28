@@ -10,7 +10,7 @@ import weakref
 
 import pytest
 from pemf_ai import loading_gc
-from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
+from pemf_ai.inference_scratch_assay import inference_scratch_assay as m
 
 
 @pytest.fixture(autouse=True)

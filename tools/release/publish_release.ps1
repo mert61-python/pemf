@@ -16,10 +16,10 @@
 #       -Notes 'Faz X duzeltmeleri'
 #   # Mobil (APK) yeni surum:
 #   .\tools\release\publish_release.ps1 -Branch mobil -Version 1.0.4 -AssetPath 'C:\Users\merta\Desktop\PEMF-Vet.apk' -Notes '...'
-#   # Iki dilli not (YH D1): -Notes Turkce (eski istemciler bunu okur), -NotesEn Ingilizce. Metinler docs/surum_notlari.json'da.
+#   # Iki dilli not (YH D1): -Notes Turkce (eski istemciler bunu okur), -NotesEn Ingilizce. Metinler docs/release_notes.json'da.
 #   # YLI-A2.2: PowerShell yerel komut ciktisini [Console]::OutputEncoding ile cozer (varsayilan OEM 857/437) -> ONCE UTF-8 yap:
 #   #   [Console]::OutputEncoding = [Text.Encoding]::UTF8
-#   #   -Notes (python tools\release\surum_notlari.py goster mobile 2.3.35 tr) -NotesEn (python tools\release\surum_notlari.py goster mobile 2.3.35 en)
+#   #   -Notes (python tools\release\release_notes.py goster mobile 2.3.35 tr) -NotesEn (python tools\release\release_notes.py goster mobile 2.3.35 en)
 #   # Bozuk kodlamali not (UTF-8'in OEM / ANSI ile okunmus izi) suit / kimlik / agdan ONCE reddedilir (Test-BozukKodlama).
 # =============================================================================
 param(
@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # --- YH D1: manifest ve release govdesi SAF fonksiyonlar (ag / dosya YOK). Birim testi bunlari AST'den cikarip sahte girdiyle
-#     cagirir (tools/build/tests/test_YH_D1_surum_notlari_iki_dil.py) - betigin kendisi testte KOSULMAZ. `notes` Turkce kalir (eski APK /
+#     cagirir (tools/build/tests/test_YH_D1_release_notes_2_langs.py) - betigin kendisi testte KOSULMAZ. `notes` Turkce kalir (eski APK /
 #     backend onu okur); `notes_en` YALNIZ doluysa eklenir (eski okuyucular icin bicim aynen korunur).
 function New-YayinManifesti {
   param([string]$Branch, [string]$Version, [string]$Notes, [string]$NotesEn, [string]$Url, [string]$Sha, [bool]$Mandatory, $PrevStable)
@@ -66,19 +66,19 @@ if (-not (Test-Path $AssetPath)) { throw "Asset bulunamadi: $AssetPath" }
 
 # --- 0) Y30 / D4.10: YAYIN ONCESI ZORUNLU TAM SUIT (sahip karari) ---
 # Kimlik bilgisine ve aga dokunmadan ONCE: PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 + PEMF_GOLDEN_REQUIRED=1 ile tam suit.
-# Gecmezse hicbir sey yayinlanmaz. Atlama anahtari YOK (kapi: tools/build/tests/test_yayin_oncesi_suit_Y30_D410.py).
-& (Join-Path $PSScriptRoot 'yayin_oncesi_suit.ps1')
+# Gecmezse hicbir sey yayinlanmaz. Atlama anahtari YOK (kapi: tools/build/tests/test_prerelease_suite_Y30_D410.py).
+& (Join-Path $PSScriptRoot 'prerelease_suite.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Yayin oncesi tam suit GECMEDI (cikis=$LASTEXITCODE) - yayin DURDU (Y30)." }
 
 # --- 0b) CT2 a (Y326 katman 1): uc commit'in GitHub CI'i - GEREKLI islerin hepsi yesil degilse / kosmadiysa DUR ---
-# Liste: tools/ci/ci_sozlesmesi.json (CT3 dal korumasi ayni listeyi kullanir). Gece kirmizisi UYARI. Kapi: tools/ci/tests/test_CT2a_yayin_CI_kapisi.py
-& (Join-Path $PSScriptRoot 'yayin_ci_kapisi.ps1')
+# Liste: tools/ci/ci_contract.json (CT3 dal korumasi ayni listeyi kullanir). Gece kirmizisi UYARI. Kapi: tools/ci/tests/test_CT2a_release_CI_gate.py
+& (Join-Path $PSScriptRoot 'release_ci_gate.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE; is + baglanti yukarida) - yayin DURDU (CT2 a)." }
 
 # --- 0c) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR ---
-# Taban: tools/ci/mutasyon_tabani.json (insan okur: DENETIM\MUTASYON-TABANI.md). Kosu: DENETIM\araclar\mutasyon\kos.sh (Y30'dan SONRA).
-# Kapi: tools/ci/tests/test_MT2c_yayin_mutasyon_kapisi.py
-& (Join-Path $PSScriptRoot 'yayin_mutasyon_kapisi.ps1')
+# Taban: tools/ci/mutation_base.json (insan okur: DENETIM\MUTASYON-TABANI.md). Kosu: DENETIM\araclar\mutasyon\kos.sh (Y30'dan SONRA).
+# Kapi: tools/ci/tests/test_MT2c_release_mutation_gate.py
+& (Join-Path $PSScriptRoot 'release_mutation.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis=$LASTEXITCODE; modul + neden yukarida) - yayin DURDU (MT2 c)." }
 
 # --- GitHub token (git credential) ---

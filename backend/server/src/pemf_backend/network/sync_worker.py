@@ -12,9 +12,9 @@ import threading
 import time as _t
 from typing import Optional
 
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 from pemf_backend.database.patient_database import get_patient_database
-from pemf_backend.database.profil import gecerli_profil
+from pemf_backend.database.profile import gecerli_profil
 from pemf_backend.database.sqlcipher_util import dict_satir_fabrikasi
 from pemf_backend.database.treatment_history_db import get_treatment_db
 
@@ -166,7 +166,7 @@ class CloudSyncWorker:
     @staticmethod
     def _bulut_profili(satir: dict, denenen: set) -> tuple:
         """CH2 (S-SG.8): buluttan inen satırın profili + geri doldurma isteği → (profil, 0 | 1).
-        · `profil` anahtarı YOK → bulut şeması eski (`database/supabase_profil.sql` uygulanmamış): ('', 0) — yerel profil ezilmez,
+        · `profil` anahtarı YOK → bulut şeması eski (`database/supabase_profile.sql` uygulanmamış): ('', 0) — yerel profil ezilmez,
           yeniden gönderme YOK (eski fonksiyon profili hiç yazmadığı için yoksa her turda sonsuz PUSH seli olurdu);
         · anahtar VAR, bilinen profil → (o profil, 0);
         · anahtar VAR, boş / bilinmeyen → kayıt yeni şemadan önce profilsiz gönderilmiş: ('', 1) — yerel profil doluysa PULL sorgusu
@@ -202,7 +202,7 @@ class CloudSyncWorker:
         try:
             import hashlib
 
-            from pemf_backend.security import eslesme
+            from pemf_backend.security import pairing as eslesme
 
             ozet = hashlib.sha256(eslesme.cozumleme_sirri().encode("utf-8")).hexdigest()
             if getattr(self, "_cozumleme_ozeti", "") == ozet:
@@ -219,7 +219,7 @@ class CloudSyncWorker:
             if not getattr(self, "_cozumleme_uyarildi", False):
                 self._cozumleme_uyarildi = True
                 logger.warning(
-                    "Eşleştirme sırrı özeti bulut kaydına yazılamadı (infra/supabase/eslesme_sirri_ve_tekil_kod.sql dağıtılmamış "
+                    "Eşleştirme sırrı özeti bulut kaydına yazılamadı (infra/supabase/pairing_secret_unique_code.sql dağıtılmamış "
                     "olabilir; uzaktan kimlikle bağlanma kodla eşleştirmeye düşer): %s",
                     e,
                     exc_info=True,
@@ -324,7 +324,7 @@ class CloudSyncWorker:
                     # ⚠️ DENETİM 2026-08-17: `row_factory` burada atanıp GERİ YÜKLENMİYORDU ve
                     # bağlantı havuzdan gelip thread-başına yeniden kullanıldığı için kirlenme
                     # süreç ömrü boyunca sürüyordu. Bkz. `dict_satir_fabrikasi` docstring'i +
-                    # `backend/server/tests/test_row_factory_havuz_kirlenmesi.py`. (SQLCipher-uyumlu dict.)
+                    # `backend/server/tests/test_row_factory_pool_pollution.py`. (SQLCipher-uyumlu dict.)
                     with dict_satir_fabrikasi(conn):
                         cursor = conn.cursor()
                         cursor.execute("SELECT * FROM patients WHERE sync_status = 0")
@@ -419,7 +419,7 @@ class CloudSyncWorker:
                                 -- S-CH.11: PUSH BEKLEYEN (0) yerel satır HİÇ güncellenmez. Anonimleştirme adı / sahibi `[ANONIM]` yapıp 0 koyar ve
                                 -- PUSH'un yaymasını bekler; PUSH o turda DÜŞERSE bu PULL buluttaki ESKİ şifreli adı / sahibi geri yazıyor ve bayrağı 1'e
                                 -- çekiyordu → hasta `anonymized=1` iken adı geri geliyor, anonimleştirme buluta hiç gitmiyordu (ölçüldü). Seans yolunun
-                                -- D2.65 kuralının hasta ikizi; kapı: backend/server/tests/test_S_CH11_hasta_PULL_bekleyen_yerel_kaydi_EZMEZ.py
+                                -- D2.65 kuralının hasta ikizi; kapı: backend/server/tests/test_S_CH11_patient_pull_keeps_pending_local_edit.py
                                 WHERE COALESCE(patients.sync_status, 0) <> 0
                                 """,
                                 (
@@ -544,7 +544,7 @@ class CloudSyncWorker:
                                 -- kaybolur, seans raporda yeniden acik gorunur). Kural: yerel end_time DOLU +
                                 -- buluttan NULL geliyorsa kapanis uclusunu KORU; bulut GERCEK kapanis
                                 -- tasiyorsa (end_time dolu) o kazanir — baska cihazda kapatilan seans yerelde
-                                -- de kapanmali. Kilit: backend/server/tests/test_sync_pull_bayat_active.py
+                                -- de kapanmali. Kilit: backend/server/tests/test_sync_pull_stale_active.py
                                 end_time=CASE WHEN treatment_sessions.end_time IS NOT NULL AND excluded.end_time IS NULL
                                               THEN treatment_sessions.end_time ELSE excluded.end_time END,
                                 duration_minutes=CASE WHEN treatment_sessions.end_time IS NOT NULL AND excluded.end_time IS NULL
@@ -685,7 +685,7 @@ class CloudSyncWorker:
                             logger.warning(
                                 "Filo envanteri: upsert_device SÜRÜM ALANLARINI kabul etmiyor "
                                 "(SQL dağıtılmamış) → eski imzayla devam. Geri çağırma için "
-                                "infra/supabase/upsert_device_envanter.sql dağıtılmalı. Ayrıntı: %s",
+                                "infra/supabase/upsert_device_inventory.sql dağıtılmalı. Ayrıntı: %s",
                                 _env_err,
                             )
                         self.client.rpc("upsert_device", _temel).execute()
@@ -789,7 +789,7 @@ def _kod_cakismasi_mi(hata) -> bool:
 
 def _eslestirme_kodunu_yenile() -> str:
     """Yeni eşleştirme kodu: dosya (`pairing_code.txt`, ekran + bulut) ve sır deposu (`/api/auth/exchange`) AYNI değere — tek kaynak
-    `pemf_backend.security.eslesme.kodu_yenile` (cihaz ekranındaki "Kodu yenile" ile aynı yol, S-LE.3)."""
-    from pemf_backend.security import eslesme
+    `pemf_backend.security.pairing.kodu_yenile` (cihaz ekranındaki "Kodu yenile" ile aynı yol, S-LE.3)."""
+    from pemf_backend.security import pairing as eslesme
 
     return eslesme.kodu_yenile()

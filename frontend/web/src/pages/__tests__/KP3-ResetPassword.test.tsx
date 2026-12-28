@@ -449,7 +449,7 @@ kureselKur()
 
 const i18n = (await import('../../i18n')).default
 const ResetPassword = (await import('../ResetPassword')).default
-const { authHatasiTurkce, SIFRE_KURALI } = await import('../../lib/authHatalari')
+const { authHatasiTurkce, SIFRE_KURALI } = await import('../../lib/authErrors')
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string
 
 let c: MiniCizici

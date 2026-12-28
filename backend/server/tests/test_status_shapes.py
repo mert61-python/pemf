@@ -30,7 +30,7 @@ GOLDEN_SHAPES = {
         # hata yok, HICBIR bobin calismiyor. Bu iki alan o ayrimi gorunur kilar:
         #   stmUyumlu: true=uyumlu · false=KESIN uyumsuz (seans 409 ile reddedilir) ·
         #              null=banner taninmadi/henuz gorulmedi (seans ENGELLENMEZ)
-        # Kapi: backend/server/tests/test_stm_firmware_uyum_kapisi.py
+        # Kapi: backend/server/tests/test_stm_firmware_compat_gate.py
         "stmUyumlu",
         "stmUyumsuzlukSebebi",
         # ⚠️ BILINCLI SEKIL DEGISIKLIGI 2026-10-14 (TD1, tezgâh Oturum 13): operatör KODU (FW-PAKET = kartın yazılımı
@@ -53,7 +53,7 @@ GOLDEN_SHAPES = {
         # GI3 GB-A3 (BILINCLI sekil degisikligi): launcher'in calisan backend'i SAHIPLENME / Supabase jetonunu DEVRETME kaniti.
         # Sabit `service` imzasi sirsizdi (ayni PC'deki ikinci Windows hesabi portu kapip jetonlari aliyordu); ham launcherNonce her
         # yerel surece yansidigi icin toplanip tekrar oynatilabilirdi. `?launcherChallenge=<hex>` ile YALNIZ loopback'e
-        # HMAC(PEMF_SAHIPLIK_SIRRI, meydan:port) doner; aksi halde None. Bkz. backend/server/tests/test_GI3_GBA3_saglik_SAHIPLIK_KANITI_sir_sizdirmaz.py
+        # HMAC(PEMF_SAHIPLIK_SIRRI, meydan:port) doner; aksi halde None. Bkz. backend/server/tests/test_GI3_GBA3_health_owner_proof_no_secret_leak.py
         "launcherProof",
         # DENETIM 2026-08-04 (BILINCLI sekil degisikligi): launcher oto-guncellemesi acilista
         # SESSIZCE `/S` kurulum yapar; NSIS yukseltme kancasi PEMF_Backend.exe'yi oldurur →
@@ -70,7 +70,7 @@ GOLDEN_SHAPES = {
         "dbReady",
         # D1.37 · B-3.8 (2026-10-01, BILINCLI sekil degisikligi): DB acilista acilamazsa backend artik
         # OLMUYOR, DB'siz (kisitli) aciliyor. `dbReady` false iken NEDENI ("Hasta veritabani goc bekliyor …");
-        # true iken null. Yol/istisna ayrintisi tasimaz (bu uc auth-muaf). Bkz. test_acilis_DB_acilamasa_ACIL_DURDUR_yasar.
+        # true iken null. Yol/istisna ayrintisi tasimaz (bu uc auth-muaf). Bkz. test_startup_DB_not_open_estop_alive.
         "dbSebep",
         # DENETIM 2026-08-09 Tier 3 (BILINCLI sekil degisikligi): SURUM GORUNURLUGU.
         # `/api/health` saha teshisinin ilk duragi ama surumu HIC soylemiyordu; destek telefonda
@@ -83,19 +83,19 @@ GOLDEN_SHAPES = {
         "buildId",
         # YH-A4 (2026-11-16, BILINCLI sekil degisikligi · Tezgah-2 listesi 5): `paketIcerigi` = CALISAN runtime'in icerik
         # kimligi (app katmani ozeti, `_app_roots.json`); `buildId` launcher KAYDINI soyler ve yerel deneme kurulumunda
-        # yayindaki paketi gosterir. Kaynaktan / eski pakette None. Bkz. backend/server/tests/test_YH_A4_paket_icerigi_RUNTIME_kimligi.py.
+        # yayindaki paketi gosterir. Kaynaktan / eski pakette None. Bkz. backend/server/tests/test_YH_A4_package_content_runtime_id.py.
         "paketIcerigi",
         # D1.81 · Y4 (2026-10-01, BILINCLI sekil degisikligi): ACIL DURDURMA MANDALI — kuruluyken hicbir START kabul
         # edilmez; arayuz (oturumsuz Karsilama/Giris ekranlari dahil) durumu ve "Sifirla"yi gosterir. Uzak istemci
-        # yalniz `aktif`i gorur. Bkz. backend/server/tests/test_estop_MANDALI_Y4_hicbir_START_gecmez.py.
+        # yalniz `aktif`i gorur. Bkz. backend/server/tests/test_estop_latch_Y4_no_START_passes.py.
         "estopMandali",
         # D1.116 · B-4.11 (2026-10-06, BILINCLI sekil degisikligi): oto-firmware durumu (eylem, gerekce, son yakma sonuc
         # kodu; D1.119 · Y16 launcher sinyali `istemciGeriAlinmali`). Eskiden yalniz servis gunlugundeydi. Yerel/LAN'a
-        # ayrinti, tunel istemcisine None. Bkz. backend/server/tests/test_firmware_durumu_SAGLIK_ve_DESTEK_PAKETI_D1116.py.
+        # ayrinti, tunel istemcisine None. Bkz. backend/server/tests/test_firmware_status_health_support_package_D1116.py.
         "firmwareGuncelleme",
         # Y118 (2026-10-09, BILINCLI sekil degisikligi): veri klasoru AG PAYLASIMINDA mi (UNC / eslenmis ag surucusu) —
         # SQLite orada guvenilir degil; arayuz bandi bu alani gosterir. Yalniz bayrak (yol gunlukte); yerel/LAN'a bool,
-        # tunel istemcisine None. Bkz. backend/server/tests/test_veri_koku_AG_PAYLASIMI_uyarisi_Y118.py.
+        # tunel istemcisine None. Bkz. backend/server/tests/test_data_root_net_share_alert_Y118.py.
         "veriKokuAgda",
     },
     "/api/discovery": {"capabilities", "localIp", "port", "service", "tunnelUrl", "version"},
@@ -108,7 +108,7 @@ GOLDEN_SHAPES = {
         "timestamp",
         "tunnelUrl",
         # 2-F incelemesi §10 #7 (D5, BILINCLI sekil eki): sensor telemetri kaydi yazilabiliyor mu {acik, hata, sonHata, yazilan,
-        # atilan}. Yol tasimaz; yerel/LAN'a dict, tunel istemcisine None. Bkz. backend/server/tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py.
+        # atilan}. Yol tasimaz; yerel/LAN'a dict, tunel istemcisine None. Bkz. backend/server/tests/test_sensor_record_error_visible_half_line_apart_D5E7.py.
         "sensorKaydi",
         # DS-11 (2026-12-28, BILINCLI sekil eki): modul kilidi uygulaniyor mu (bool; gizli degil, herkese ayni).
         "moduleLockEnforced",

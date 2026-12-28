@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """DC-10 (istem 143 · INC-C-36 / G5b8-PUI-3): kaldırma sorusunun «Ayrıntı»sı Masaüstü'ndeki eski seans CSV'lerini ve yedekleri de söyler.
 
-Kaynak backend'dir: `seans_alan_kaydi.masaustu_dizini` (Y331'den önce seans CSV'leri tek tek oraya yazılırdı, `.pemfbak` yedeği bugün de oraya
+Kaynak backend'dir: `session_field_log.masaustu_dizini` (Y331'den önce seans CSV'leri tek tek oraya yazılırdı, `.pemfbak` yedeği bugün de oraya
 yazılır; Masaüstü yoksa ortak Masaüstü). Başlatıcı aynı yerlere bakar (`install.rs dis_kayit_yerleri_with`; davranışı Rust testinde). Burası iki
 tarafın AYNI klasörlere ve AYNI dosya adına baktığını kilitler: biri değişirse kırılır. Gerçek ev klasörü KULLANILMAZ.
 """
@@ -12,10 +12,11 @@ import re
 from pathlib import Path
 
 import pytest
-from pemf_backend.session import seans_alan_kaydi as records
+from pemf_backend.session import session_field_log as records
 
-from pemf_testkit import baslatici_sira_duzenegi as d
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
+from pemf_testkit import launcher_order_rig as d
 
 KOK = kok()
 _INSTALL = (KOK / "launcher/core/src/install.rs").read_text(encoding="utf-8")

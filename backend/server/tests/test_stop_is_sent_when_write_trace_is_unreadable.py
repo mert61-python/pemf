@@ -13,7 +13,7 @@ import logging
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 
 
 class _BrokenTrace:

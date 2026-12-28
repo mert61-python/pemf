@@ -12,14 +12,14 @@ import { colors, spacing, typography, rf, rs, layoutMax } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { BarChart, PieChart } from "react-native-chart-kit";
-import { barBolumSayisi } from "@/utils/kpiGrafik";
-import { modEtiketi } from "@/utils/seansDegerEtiketi";
-import { gunAyMetni } from "@/utils/tarihBicimi";
-import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/olculenAlan";
-import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/bobinGucu";
-import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/bobinGorunurlugu";
+import { barBolumSayisi } from "@/utils/kpiChart";
+import { modEtiketi } from "@/utils/sessionValueTag";
+import { gunAyMetni } from "@/utils/dateFormat";
+import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/fieldRead";
+import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
+import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/coilVisibility";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { useTranslation } from "react-i18next";
 import { injectFont } from "@/theme/fonts";
 
@@ -75,7 +75,7 @@ function useEtkinProfil(): UserMode {
  *
  * ⚠️ Payda SABİT 7 DEĞİLDİR: ESP slotu ortaya çıkarsa (bağlı **ya da** çalışıyor) yine
  * sayılır — sahip “ileride tekrar hibrit ESP+STM sistemine dönebilirim” dedi.
- * Kapı: `kpiBobinSayisi.test.tsx` (karşı-kanıt testleri 7'yi sabitlemeyi KIRAR).
+ * Kapı: `kpiCoilCount.test.tsx` (karşı-kanıt testleri 7'yi sabitlemeyi KIRAR).
  */
 export function hesaplaBobinSayisi(ham: readonly GorunurlukGirdisi[]): number {
   return gorunurBobinler(ham).length || STM_BOBIN_SAYISI;
@@ -156,7 +156,7 @@ export function KpiDashboardScreen() {
   // CH4 · Y154: akım sensörü KAPALIYKEN (varsayılan) bobin tablosunda "A" sütunu hiç çizilmez.
   const akimOlcumu = akimOlcumuAcik(snapshot);
   // TD5 · A-64: "Anlık Güç" akım güvenilir olana dek GİZLİ (eski `COIL_R = 0.5` × sahte akım² → PSU kapalıyken 6,3 W).
-  // Direnç tek kaynakta (`utils/bobinGucu`, 8,9 Ω); açılırsa yalnız güvenilir, ölçülmüş akım sayılır.
+  // Direnç tek kaynakta (`utils/coilPower`, 8,9 Ω); açılırsa yalnız güvenilir, ölçülmüş akım sayılır.
   const instantPowerW = runningCoils
     .filter((c) => !c.akimGuvenilmez && alanGosterilebilir(c, "currentA"))
     .reduce((sum, c) => sum + bobinGucuW(c.currentA), 0);
@@ -285,7 +285,7 @@ export function KpiDashboardScreen() {
                 style={styles.chart}
                 yAxisLabel=""
                 yAxisSuffix=""
-                // ⚠️ Bölüt sayısı tepe değeri TAM BÖLER → her etiket tam sayı (bkz. utils/kpiGrafik).
+                // ⚠️ Bölüt sayısı tepe değeri TAM BÖLER → her etiket tam sayı (bkz. utils/kpiChart).
                 segments={barBolumSayisi(barData.datasets[0].data)}
                 fromZero
                 showValuesOnTopOfBars
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
  * (`CoilParameterPanel` `SICAKLIK_UYARI_ESIGI_C` — istek gönderilmez, seans engellenmez / durdurulmaz). Burada düzeltilen
  * şey GÖSTERİMİN dürüstlüğüdür; operatör sıcaklığı bu göstergelerden izler.
  *
- * Kilit: `__tests__/kpiSicaklikDurustlugu.test.tsx`.
+ * Kilit: `__tests__/kpiTempHonesty.test.tsx`.
  */
 export function hesaplaOrtSicaklik(
   bagliBobinler: { connected?: boolean; objectTemp?: number; measuredFields?: string[] }[],

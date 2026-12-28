@@ -9,7 +9,7 @@ Testler ölçtükleri kodun yanında, birden çok kökte yaşar (pyproject `test
 - `ortak.<konu>`     iki ya da daha çok test dosyasının paylaştığı parça. Test dosyası başka test dosyasını içe AKTARMAZ.
 
 ⚠️ Bu dosya YALNIZ standart kitaplık kullanır ve yan etkisizdir: alt süreçler onu yalıtım kurulmadan ÖNCE içe aktarır.
-Kapı: tools/ci/tests/test_C7_testkit_kok_ve_yalitim.py
+Kapı: tools/ci/tests/test_C7_testkit_root_isolation.py
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def suit_dosyasi(ad: str) -> Path:
 
 
 def suit_modulu(ad: str) -> ModuleType:
-    """`ad` test dosyası ayrı adla, dosyasından yüklenir (süitin topladığı kopyaya dokunmaz). Parça paylaşmak için DEĞİL → `ortak/`."""
+    """`ad` test dosyası ayrı adla, dosyasından yüklenir (süitin topladığı kopyaya dokunmaz). Parça paylaşmak için DEĞİL → `shared/`."""
     spec = importlib.util.spec_from_file_location(f"_olculen_{ad}", suit_dosyasi(f"{ad}.py"))
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)

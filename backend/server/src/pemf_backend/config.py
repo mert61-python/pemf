@@ -37,7 +37,7 @@ if not logger.handlers:  # Avoid adding handlers multiple times
 # ACL ile yazıyordu: PCM ortak veri dizinine rastgele `.pemf_key` yazıp eski MAC-türevli hasta alanlarını "[okunamayan kayıt]"
 # yapıyor (B-3.40), kaydettiği dosyayı yalnız SYSTEM + Administrators'a kilitleyip yükseltilmemiş (launcher) backend'in bir
 # sonraki açılışta KENDİ ayarını okuyamamasına yol açıyordu; `POST /api/settings` "success" deyip diske yazamıyordu (B-3.41).
-# Kapı: backend/server/tests/test_config_TEK_SAHIP_pemf_key_ve_kilit_D281.py · atomiklik: backend/server/tests/test_pcm_yazim_DAVRANISI_D231.py
+# Kapı: backend/server/tests/test_config_one_owner_pemf_key_and_lock_D281.py · atomiklik: backend/server/tests/test_pcm_write_behavior_D231.py
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 _YAZIM_KILIDI = threading.Lock()
 
@@ -152,8 +152,8 @@ class ConfigManager:
         #   * taze kurulumda içe aktarma YENİ bir anahtar üretip sır dosyasına yazıyor, `--kurtarma --yaz` onu "mevcut"
         #     sayıp DURUYORDU (ölçüldü).
         # Anahtar artık hasta DB'si açılırken alınır; alınamazsa o DB açılmaz (DB'siz kısıtlı kip — Y9), arka plan yeniden
-        # açması (Y43) her denemede yeniden dener. Kapı: backend/server/tests/test_alan_anahtari_ICE_AKTARMADA_alinmaz_A21.py ve
-        # backend/server/tests/test_acilis_DB_acilamasa_ACIL_DURDUR_yasar.py ("sir_bozuk", "sir_cozulemez_ikisi").
+        # açması (Y43) her denemede yeniden dener. Kapı: backend/server/tests/test_field_key_not_taken_on_import_A21.py ve
+        # backend/server/tests/test_startup_DB_not_open_estop_alive.py ("sir_bozuk", "sir_cozulemez_ikisi").
         self._encryption_key = None
         self._cipher = None
         self._legacy_cipher = self._get_legacy_cipher()  # eski MAC-türevli anahtar (yalnız decrypt fallback)
@@ -220,7 +220,7 @@ class ConfigManager:
         kalıcılaştırma bir kez düştü) bu yola düşüyor, YENİ Fernet anahtarı üretip kasaya yazıyordu (ölçüldü: veri kökü başka
         SID'e kilitliyken `keyring.set_password('PEMF_GUI', 'patient_fernet_key')`); kasa yazamazsa anahtar YALNIZ bellekte
         kalıyor, o süreçte şifrelenen hasta alanları yeniden başlatmada ÇÖZÜLEMİYORDU (ölçüldü, null kasa). `sqlcipher_key`
-        yolunun D2.45'teki ikizi. Kapı: backend/server/tests/test_alan_anahtari_eski_yol_YOK_Karar6_A12.py."""
+        yolunun D2.45'teki ikizi. Kapı: backend/server/tests/test_field_key_no_old_path_Decision6_A12.py."""
         try:
             from pemf_backend.security.secrets_manager import get_secret
 

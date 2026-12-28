@@ -10,7 +10,7 @@ gecmis ekraninda PII maskesi OPT-IN. Varsayilani "acik" yapmayin — klinik kend
 adini goremez hale gelir.
 
 ⚠️ `anonymize_patients_by_uuid` GERI DONUSSUZDUR ve KVKK "unutulma hakki"nin karsiligidir.
-Kapisi (D2.03 · B-3.92): `backend/server/tests/test_anonimlestirme_TEDAVI_kopyasi_DAVRANISLA_D203.py` (tedavi-DB'deki hasta
+Kapisi (D2.03 · B-3.92): `backend/server/tests/test_anonymize_treatment_copy_behavior_D203.py` (tedavi-DB'deki hasta
 kopyasi, seans satiri ve seans parametrelerinde eski ad/sahip/e-posta HAM SQL ile aranir; baska hasta
 DOKUNULMAZ). ⚠️ `backend/server/tests/test_kvkk_anonymization.py` bu metodu KOSTURMAZ — o, kanonik hasta DB'sinin
 (`patient_database.anonymize_inactive_patients`) kapisidir (eskiden burada yanlislikla bu metodun kapisi diye aniliyordu).
@@ -30,7 +30,7 @@ from typing import Dict, Optional
 
 class PiiKarisimi:
     #: DS-10 (Y549, sahip): seans kayıtlarındaki adların saklama süresi SABİT 5 yıl (gün) — hasta anonimleştirme eşiğiyle
-    #: (`kvkk_anonimlestirme.ESIK_GUN`) aynı. Operatör ayarı ve ortam değişkeni yok; maskeleme yine yalnız ONAYLA (A-09).
+    #: (`kvkk_anonymization.ESIK_GUN`) aynı. Operatör ayarı ve ortam değişkeni yok; maskeleme yine yalnız ONAYLA (A-09).
     PII_SAKLAMA_GUN = 1825
 
     #: PII TAŞIMAYAN değerler (maskeli ya da anonimleşmiş) — maskelenecek sayılmaz, yeniden yazılmaz (D2.58).
@@ -74,7 +74,7 @@ class PiiKarisimi:
         ⚠️ D2.58 (B-3.89 · B-3.90): yalnız maskelenecek alanı OLAN seanslar sayılır (zaten maskeli / `[ANONIM]` / boş sayılmaz; adı
         maskeli ama parametresinde PII kalan seans sayılır). DB hatasında `None` ("sayılamadı") + WARNING — eskiden DEBUG + `0`:
         ekran "bekleyen yok" sanıp geri dönüşsüz maskeleme sorusunu sormuyordu.
-        Kapı: backend/server/tests/test_pii_redaksiyon_SAYIMLARI_durust_D258.py
+        Kapı: backend/server/tests/test_pii_redaction_counts_honest_D258.py
         """
         try:
             # F2-1.8: süre 0/negatif = maskeleme KAPALI → bekleyen yok (eskiden `max(1, …)` 1 günlük kapsamı sayıyordu).
@@ -132,7 +132,7 @@ class PiiKarisimi:
         ⚠️ D2.55 · A-09: onay süreden bağımsız bir boolean DEĞİLDİR. Eskiden 1825 günü onaylayan klinikte süre 365'e düşürülünce
         genişleyen kapsam yeni onay istenmeden ve gösterilmeden maskeleniyordu (ölçüldü). Onay yalnız verildiği süreye ve maskeleme
         kapsamına geçerlidir; süre DEĞİŞİNCE açıkça iptal edilir (`pii_onayi_iptal` — geri dönüş eski onayı canlandırmaz).
-        Kapı: backend/server/tests/test_pii_onayi_SUREYE_ve_KAPSAMA_bagli_A09_D255.py"""
+        Kapı: backend/server/tests/test_pii_approval_tied_to_time_scope_A09_D255.py"""
         d = self.pii_onayi_oku()
         if not d or d.get("iptal") or d.get("gun") is None:
             return False
@@ -301,14 +301,14 @@ class PiiKarisimi:
 
         ⚠️ D2.54 (B-3.33 · B-3.34 · A-27 · Y125):
         - HATADA -1 döner (eskiden sessiz 0 — kanonik taraf anonim olduğu için hasta bir daha seçilmiyor, tedavi geçmişindeki ad SÜRESİZ
-          kalıyordu). Çağıran (`pemf_backend.maintenance.kvkk_anonimlestirme`) -1'de kalıcı bekleyen listeden düşürmez, sonraki turda yeniden dener.
+          kalıyordu). Çağıran (`pemf_backend.maintenance.kvkk_anonymization`) -1'de kalıcı bekleyen listeden düşürmez, sonraki turda yeniden dener.
         - A-27: seansın HEKİM adı (`operator_name`) ve hastanın veteriner hekimi (`patient_veteriner`) KALIR — eskiden `[ANONIM]` oluyordu.
         - Y125: `ai_analyses` da anonimleşir — kimliği bu hastaya ait kayıtlar; `kimlikler[uuid]["ad_ile_kimliksiz"]` doğruysa (ad kanonik
           DB'de başka AKTİF hastaya çözülmüyorsa — çağıran ölçer) aynı adlı KİMLİKSİZ eski kayıtlar da. `patient_name` → `[ANONIM]`; özet,
           ayrıntı, hekim gerekçesi ve değerlendirme geçmişi metinlerinde hasta adı / sahip adı / sahip e-postası → `[ANONIM]` (Türkçe
           i/İ, ı/I duyarsız; klinik içerik kalır). AI kaydının hekim atfı (`operator_email`, `reviewed_by`) KALIR (A-27).
         `kimlikler` = {uuid: {"metinler": [ad, sahip, eposta], "ad_ile_kimliksiz": bool}}; verilmezse yalnız kopyanın kendi metinleri.
-        Kapı: backend/server/tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py"""
+        Kapı: backend/server/tests/test_kvkk_anonymize_approved_and_complete_D254.py"""
         uuids = [u for u in (patient_uuids or []) if u]
         if not uuids:
             return 0
@@ -380,7 +380,7 @@ class PiiKarisimi:
     def _kimliksiz_ad_eslesmeleri(cursor, uuids, kimlikler):
         """F2-1.4: `ad_ile_kimliksiz` işaretli hastaların adına (Türkçe katlanmış eşitlik) sahip KİMLİKSİZ ayna satırları ve `patient_id`'si
         NULL seanslar → (ayna id'leri, seans id'leri). Belirsiz ad (aynı adlı aktif hasta) işaretlenmez — dokunulmaz."""
-        from pemf_backend.common.turkce_metin import arama_katla
+        from pemf_backend.common.turkish_text import arama_katla
 
         adlar = set()
         for u in uuids:
@@ -423,7 +423,7 @@ class PiiKarisimi:
         # ⚠️ F2-1.1 (2-F incelemesi): desen KELİME SINIRLI — ad başka bir kelimenin İÇİNDE eşleşmez. Eskiden "Kara" → "[ANONIM]ciğer"
         # (karaciğer), "Mia" → "ane[ANONIM]", "Can" → hekim e-postası "[ANONIM]dan.vet@…" (A-27), "Mor" → AI ayrıntısının
         # "n_tu[ANONIM]s" anahtarı oluyordu (ölçüldü): tıbbi kayıt geri dönüşsüz bozuluyordu. Türkçe ek kesme işaretiyle ayrılır
-        # ("Kara'nın" eşleşir). Kapı: backend/server/tests/test_kimlik_deseni_KELIME_SINIRI_klinik_metni_bozmaz_F2_1_1.py
+        # ("Kara'nın" eşleşir). Kapı: backend/server/tests/test_id_pattern_word_boundary_keeps_clinic_text_F2_1_1.py
         return re.compile(r"(?<!\w)" + "".join(parca) + r"(?!\w)", re.IGNORECASE)
 
     def _metinden_kimligi_sil(self, deger, desenler):
@@ -435,7 +435,7 @@ class PiiKarisimi:
 
     def _ai_kayitlarini_anonimlestir(self, cursor, uuids, metinler, kimlikler) -> int:
         """D2.54 · Y125: hastanın AI analiz kayıtları — ÇAĞIRANIN işleminde (commit yok). @return değişen satır sayısı."""
-        from pemf_backend.common.turkce_metin import arama_katla
+        from pemf_backend.common.turkish_text import arama_katla
 
         degisen = 0
         karar_tablosu = None
@@ -549,7 +549,7 @@ class PiiKarisimi:
         """S-F2-1.1 (2-F incelemesi · Y123 · A-06): operatör anonimleştirme onayını GERİ ALDI — sonraki turlar YENİ hastaya dokunmaz;
         yeniden onay ekranda bekleyen sayıyla sorulur. Kanonik tarafı ZATEN anonim olanların tedavi-DB adımı (kalıcı bekleyen liste,
         B-3.34) onaydan bağımsız sürer. Dönen: geri alınan onay (denetim izine) ya da None.
-        Kapı: backend/server/tests/test_anonimlestirme_onayi_GERI_ALINIR_SF211.py"""
+        Kapı: backend/server/tests/test_anonymize_approval_revoked_SF211.py"""
         onceki = self.anonim_onayi_oku()
         self._set_system_setting(self.ANONIM_ONAY_ANAHTARI, "", "Operator anonimlestirme onayini GERI ALDI (S-F2-1.1)")
         return onceki

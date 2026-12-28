@@ -24,7 +24,7 @@ description = "Tek tek doğrulanmış SAHTE test sabitleri (2026-08-10)"
 # kullanılmıyor, ikisi de zaten depo geçmişinde (3f97c8c4).
 commits = []
 # ── Kapının KENDİ test fikstürleri (2026-08-22) ────────────────────────────────────────────
-# `tools/build/tests/test_secrets_backup_git_korumasi.py`, [2.2] kapısının gerçekten yakaladığını KANITLAMAK
+# `tools/build/tests/test_secrets_backup_git_guard.py`, [2.2] kapısının gerçekten yakaladığını KANITLAMAK
 # için bilerek gerçek-görünümlü sahte değerler yazar (ör. bir WiFi parolası). Kapı çalışmaya
 # başlayınca kendi fikstürünü "sızıntı" saydı — testin varlık sebebi tam da bu değerleri
 # içermesi olduğu için doğru çözüm muafiyettir.
@@ -33,7 +33,7 @@ commits = []
 # deseniyle genişletmeyin; test klasörlerinde gerçek bir sır da durabilir.
 paths = [
   # Desen çapasız: bugünkü `tools/build/tests/…` ve geçmişteki `tests/…` yolunu (C10 öncesi commit'ler taranır) birlikte karşılar.
-  '''tests/test_secrets_backup_git_korumasi\.py''',
+  '''tests/test_secrets_backup_git_guard\.py''',
 ]
 regexes = [
   '''test-sqlcipher-anahtari-0123456789abcdef''',
@@ -78,13 +78,13 @@ regexes = [
 # Kurallar İZLENEN placeholder biçimlerini YEŞİL bırakacak şekilde dar yazıldı:
 #   Secrets.h  → boş "" ya da `<<...-GIR>>` (regex `[^"<]+` ikisini de eler)
 #   config.json → boş "" (yalnız firmware'in data/config.json yolunda geçerli)
-# Kilit: tools/build/tests/test_secrets_backup_git_korumasi.py (izlenen içerik yeşil + gerçek-görünümlü
+# Kilit: tools/build/tests/test_secrets_backup_git_guard.py (izlenen içerik yeşil + gerçek-görünümlü
 # kırmızı; mutasyonla doğrulandı).
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 
 # D3.16 (B-6.24 · A-18): kaynak YORUMUNA yazılmış "canlı doğrulanmış" kimlik bilgisi — `Canlı doğrulandı: "<değer>" 200` biçimi.
 # Varsayılan kurallar düşük entropili düz parolayı GÖRMEZ (AuthScreen.tsx yorumu PUBLIC depoda 0 bulguyla duruyordu). Değer
-# raporlanmaz (--redact). Kilit: backend/server/tests/test_D3_16_canli_dogrulanmis_PAROLA_yorumu_YAKALANIR.py
+# raporlanmaz (--redact). Kilit: backend/server/tests/test_D3_16_live_verified_password_comment_caught.py
 [[rules]]
 id = "pemf-canli-dogrulanmis-parola-yorumu"
 description = "kaynak yorumunda canli dogrulanmis duz kimlik bilgisi (Canli dogrulandi: \"<deger>\" 2xx)"
@@ -107,7 +107,7 @@ description = "firmware data/config.json icinde bos olmayan wifi/mqtt degeri"
 # karakter sinifi ulasiyor -> sinif hic kapanmiyor -> regexp.MustCompile PANIK ediyor.
 # Sonuc: gitleaks HER calismada cokuyordu, yani [2.2] icin eklenen bu kapi eklendigi gunden
 # beri HIC TARAMADI (pre-commit hook ve CI ayni config'i okur; ikisi de sessizce olmustu).
-# 2026-08-22 yayininda commit dusunce yakalandi. Kilit: tools/ci/tests/test_gitleaks_config_derlenir.py
+# 2026-08-22 yayininda commit dusunce yakalandi. Kilit: tools/ci/tests/test_gitleaks_config_compiles.py
 path = '''firmware[/\\].*[/\\]data[/\\]config\.json'''
 regex = '''"(wifi_ssid|wifi_pass|mqtt_server|mqtt_user|mqtt_pass)"\s*:\s*"[^"]+"'''
 keywords = ["wifi_pass", "mqtt_pass", "wifi_ssid", "mqtt_user", "mqtt_server"]
@@ -116,7 +116,7 @@ keywords = ["wifi_pass", "mqtt_pass", "wifi_ssid", "mqtt_user", "mqtt_server"]
 # parola dosyası. Varsayılan kurallar düşük entropili düz parolayı ve mosquitto `$7$` özet satırını GÖRMEZ (A-69 ölçümü: bu üç
 # dosyada 0 bulgu). Yer tutucu (`"<…>"`, `"{…}"`, boş) değer DEĞİLDİR. `path` ile DAR kapsam; mosquitto parola dosyasının uzantılı
 # kopyaları (`.bak`, `.old`, `.txt`) DAHİL — yedek de aynı sızıntıdır (gitleaks ikili uzantıları zaten taramaz).
-# Kilit: tools/ci/tests/test_gitleaks_KIMLIK_DOSYASI_sinifi_A69_D5.py (gerçek gitleaks ikilisiyle; karşıt: yer tutucu + başka dosya adı).
+# Kilit: tools/ci/tests/test_gitleaks_ID_file_class_A69_D5.py (gerçek gitleaks ikilisiyle; karşıt: yer tutucu + başka dosya adı).
 [[rules]]
 id = "pemf-kimlik-dosyasi-json-deger"
 description = "credentials.json / hivemq_users.json icinde yer tutucu olmayan parola / sir / jeton degeri"

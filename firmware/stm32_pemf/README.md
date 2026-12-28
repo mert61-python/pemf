@@ -24,7 +24,7 @@
 `Desktop\PEMF` kopyası silindi. Donanım: NUCLEO-F429ZI (STM32F429ZITx), yazılım DDS
 **7 kanal** + PB1'den ESP'lere donanım faz senkron darbesi.
 Masaüstüne temiz bir kopya çıkarmak için (derleme artığı TAŞIMAZ, protokol aşamasını
-DOĞRULAR): `python tools/dev/stm_workspace_kopyala.py`.
+DOĞRULAR): `python tools/dev/stm_workspace_copy.py`.
 
 ## CubeIDE'de açma / derleme
 
@@ -42,14 +42,14 @@ DOĞRULAR): `python tools/dev/stm_workspace_kopyala.py`.
    Banner (OF1b, 2026-11-28'den beri; kartın 96 bit UID'i — kabin kimliği): `STM_READY: DDS v2.7 (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 uid=<24 onaltılık hane>`
    **11-12 güncel:** kaynaktaki (bu klasördeki) banner v2.7'dir, ama v2.7 tezgâhta DOĞRULANMADI (Y475; 09-12'de bir kartta yakma + geri dönüş denendi,
    v2.6'ya dönüldü) ve SAHAYA DAĞITILMIYOR: sahadaki / önerilen kart yazılımı **DDS v2.6** (`assets/release/firmware_uyum.json`,
-   `firmware.stm32`); v2.7 karşılığı `assets/release/firmware_uyum_v2.7_taslak.json` (YAYINLANMADI).
+   `firmware.stm32`); v2.7 karşılığı `assets/release/fw_compat_v2.7_draft.json` (YAYINLANMADI).
    (v2.6 — Y285, 2026-11-13: kayıp MLX90393 çalışırken yeniden aranır; UID basmaz.)
    (T2D-3 · 2026-10-23: `DDS v2.5` — açılışta I2C hat kurtarması)
    (v2.4 → v2.5: açılışta I2C hat kurtarması — yazılım reset'inden sonra MLX90393 kaybolmaz; protokol / paket aynı).
    (`DDS v2.3` basan kart ESKİ imajdır — 120 ya da 121 baytlık olabilir, banner'dan ayırt edilemez; kesin karar `proto=` / `pkt=`.)
    ⚠️ **`5-ch` görüyorsanız ESKİ ikili yüklenmiştir** — Clean → Build → Debug tekrar.
-   Hızlı kontrol: `python tools/dev/stm_firmware_kimligi.py`.
-   Derleme CubeIDE'siz de doğrulanabilir: `python tools/build/firmware_derle.py`.
+   Hızlı kontrol: `python tools/dev/stm_firmware_id.py`.
+   Derleme CubeIDE'siz de doğrulanabilir: `python tools/build/firmware_build.py`.
 
 ## ⚠️⚠️ ASLA KALDIRMAYIN — `g_printf_float_zorla`
 
@@ -78,8 +78,8 @@ I2C/kabloda aranır. 2026-09-11'de sahada tam olarak bu yaşandı.
 ve yeniden import / ayar sıfırlama / başka makinede derleme ile **sessizce kaybolur**.
 Kaynaktaki başvuru her IDE ve her makinede taşınır.
 
-Kapılar: `firmware/tests/test_stm_printf_float_kapisi.py` (kaynak + belirti) ve
-`tools/build/firmware_derle.py` (bağlanan ELF'te `nm` ile sembolü ARAR, yoksa derleme DÜŞER).
+Kapılar: `firmware/tests/test_stm_printf_float_gate.py` (kaynak + belirti) ve
+`tools/build/firmware_build.py` (bağlanan ELF'te `nm` ile sembolü ARAR, yoksa derleme DÜŞER).
 ⚠️ Derleme betiğine `-u _printf_float` **EKLENMEZ** — eklerse kendi bayrağını doğrular,
 CubeIDE'nin ürettiği ikiliyi ölçmez.
 
@@ -109,10 +109,10 @@ karşılaştırmak anlamsızlaşır.
 1. **CubeMX "Generate Code" YASAK** — `PEMF.ioc`'u Device Configuration ekranında açıp
    kod üretmek `Core/Src/main.c`'yi iskeletle EZER (dosya elle yazılmış, USER CODE
    işaretçisi yok). `.ioc` değişecekse: üret → main.c'yi `git checkout`la geri al
-   (`git checkout -- firmware/stm32_pemf/Core/Src/main.c`). Kapı: `firmware/tests/test_stm_main_saglik.py`.
+   (`git checkout -- firmware/stm32_pemf/Core/Src/main.c`). Kapı: `firmware/tests/test_stm_main_health.py`.
 2. **main.c TEK dosyadır** — kanonik: `Core/Src/main.c` (BU proje). Eski kök kopya
    `firmware/main.c` 2026-08-19'da SİLİNDİ (iki kopya bir kez gerçekten ayrışmıştı —
-   masaüstü 2 ay geride kalmıştı); `test_stm_main_saglik.py` geri gelmesini de engeller.
+   masaüstü 2 ay geride kalmıştı); `test_stm_main_health.py` geri gelmesini de engeller.
    Başka yere KOPYALAMAYIN — derleme dahil her şey bu dosyayı okur.
    **İstisna YOK** (2026-09-11): ayna proje kaldırıldı, CubeIDE'de **tek** proje import edilir: `PEMF`.
    Workspace'te askıda bir `PEMF_UNIPOLAR` kaydı kaldıysa Project Explorer'da Delete edin

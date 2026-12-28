@@ -33,7 +33,7 @@
 # uretiyor, BUILD.md'yi harfiyen izleyen operator onu da yuklemeye yoneliyordu. Artik VARSAYILAN YALNIZ katmanlardir ve
 # PASS'ten sonra DISKTEKI bayat base.zip SILINIR (`gh release upload *.zip` jokeri onu gormesin). `--monolith` yalniz
 # bilincli inceleme icindir: o zaman base.zip katmanlarla AYNI kumeden uretilir ve `base.zip == app+deps` dogrulanir.
-# `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tools/build/tests/test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py
+# `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tools/build/tests/test_monolith_not_default_runtimes_empty_D432.py
 import hashlib
 import io
 import json
@@ -47,10 +47,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GUII = os.path.dirname(os.path.dirname(HERE))
 # 18K K4: sır taraması tek kaynaktan; gömülü Python (._pth) betik dizinini sys.path'e KENDİLİĞİNDEN eklemez.
 sys.path.insert(0, HERE)
-import paket_sir_taramasi  # noqa: E402
-import stlink_paket  # noqa: E402 — OF1c: acik lisansli kart yazilimi yakicisi st-flash (deps katmani)
-import stm32prog_paket  # noqa: E402 — OF1 b: kart yazilimi yakicisi (deps katmani)
-from paket_sozlesmesi import KORUMALI_PAKET, KORUMALI_UZANTILAR  # noqa: E402 — C0: korumali paket adi TEK sabitten
+import package_secrets  # noqa: E402
+import stlink_pack as stlink_paket  # noqa: E402 — OF1c: acik lisansli kart yazilimi yakicisi st-flash (deps katmani)
+import stm32prog_pack  # noqa: E402 — OF1 b: kart yazilimi yakicisi (deps katmani)
+from package_contract import KORUMALI_PAKET, KORUMALI_UZANTILAR  # noqa: E402 — C0: korumali paket adi TEK sabitten
 
 # Bulgu satırları Türkçe / "—" taşır: OEM 857 / cp1252 konsolda `print` UnicodeEncodeError ile düşmesin (make_manifest ile aynı).
 for _akis in (sys.stdout, sys.stderr):
@@ -106,10 +106,11 @@ ADD_SCRIPTS = [
 # TA (i) · sahip 19-11 (OYZ4): LISANS DAGITIMI — atif envanteri (NOTICE) + kopyleft TAM metinleri kurulu uygulamanin yaninda
 # (`PEMF_Backend/THIRD_PARTY_LICENSES.md` + `PEMF_Backend/licenses/`). LGPL bilesenleri (pi-heif icindeki libheif / libde265 DLL'leri,
 # soxr, zeroconf) IKILI olarak dagitiliyor → lisans metni ikiliyle birlikte gitmeli; eskiden yalniz depodaydi. Kaynak depo koku
-# (`tools/release/lisans_envanteri_uret.py` uretir). Dosya YOKSA paketleme DURUR (sessizce metinsiz paket yayinlanmaz). APP katmani:
+# (`tools/release/license_inventory.py` uretir). Dosya YOKSA paketleme DURUR (sessizce metinsiz paket yayinlanmaz). APP katmani:
 # envanter her bagimlilik / crate degisikliginde degisir — DEPS'te olsaydi her degisiklik kliniklere ~1,5 GB indirtirdi.
 # Baslatici kurucusu ayni dosyalari `launcher/app/tauri.conf.json::bundle.resources` ile kurulum dizinine koyar.
-# Kapi: tools/build/tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py.
+# Kapi: tools/build/tests/test_OYZ4_TA_license_texts_in_pack_and_setup.py.
+# Adlar PAKET İÇİ yoldur; depodaki yer `_lisans_kaynagi` (Y366-9: metinler `docs/licenses/` altında, pakette `licenses/` KALIR).
 LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses/LGPL-2.1.txt', 'licenses/LGPL-3.0.txt']
 
 # ── APP KATMANI SINIRI ────────────────────────────────────────────────────────────────────────
@@ -124,7 +125,7 @@ APP_ROOTS = [
     # yerlestirmede ATLAR (`if !src.exists() continue`), ama yedekleme adimi sahadaki kurulumda duran `_internal/ai_hub`i yedege TASIR.
     # Listeden dusurulurse eski .pyd'ler kurulumda KALIR (sinir disi) ve ice aktarilabilir durur. Geri almada yedekten geri konur.
     # En az iki yayin daha KALIR. Literal kalmali: upgrade_drill.rs + D4.29 kapisi listeyi metinden okur; deger
-    # `paket_sozlesmesi.ESKI_KORUMALI_PAKET`e kapida baglanir. Kapi: tools/ci/tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
+    # `package_contract.ESKI_KORUMALI_PAKET`e kapida baglanir. Kapi: tools/ci/tests/test_C0_app_roots_next_root_Y1.py
     'PEMF_Backend/_internal/ai_hub',
     'PEMF_Backend/_internal/frontend',
     # DI2 (istem 98 · Y436): dijital ikiz (ogrencinin cevrimdisi derlemesi, '/ikiz') APP katmaninda — DEPS'e duserse her ikiz surumu
@@ -139,7 +140,7 @@ APP_ROOTS = [
     # aittir. Bkz. launcher/core/tests/upgrade_drill.rs::surum_dosyasi_APP_katmaninda.
     'PEMF_Backend/_internal/VERSION',
     # E-stop bulut-aynasi provizyonu: 18K K4 · Y38 (sahip) ile ARTIK PAKETE GOMULMEZ (spec eklemez; sir taramasi
-    # `paket_sir_taramasi` gorurse FAIL). Kok listede KALIR: launcher app guncellemesinde kokleri silip yeniden acar →
+    # `package_secrets` gorurse FAIL). Kok listede KALIR: launcher app guncellemesinde kokleri silip yeniden acar →
     # onceki surumlerin gomdugu dosya sahadan da kalkar. (Eski not, 2026-08-19: APP katmanina aitti; DEPS'e duserse
     # her degisiklik 1,4 GB indirtirdi.)
     'PEMF_Backend/_internal/data/cloud_mqtt_provision.json',
@@ -156,7 +157,7 @@ APP_ROOTS = [
     # kaldigi surece frontendOta her degistiginde 1,49 GB'lik deps katmani "bayat" gorunur ve
     # HER KLINIK HER YAYINDA 1,49 GB indirir — katmanli paketin varlik sebebi tam olarak budur.
     'PEMF_Backend/_internal/frontend_version.json',
-    # I18N-0 (Y157, 2026-10-19): sunucu ceviri kataloglari (`backend/server/src/pemf_backend/i18n` -> `_internal/i18n`; `common/ceviri.py` okur). HER
+    # I18N-0 (Y157, 2026-10-19): sunucu ceviri kataloglari (`backend/server/src/pemf_backend/i18n` -> `_internal/i18n`; `common/translate.py` okur). HER
     # yayinda degisir (goc partileri anahtar ekler) ve KODLA birlikte gitmeli: deps'te kalsalardi (1) her katalog degisikligi kliniklere
     # 1,49 GB indirtirdi, (2) yalniz app katmani guncellenince yeni kod ESKI katalogu okur, yeni anahtarlar anahtar adiyla gorunurdu.
     'PEMF_Backend/_internal/i18n',
@@ -193,66 +194,76 @@ for s in ADD_SCRIPTS:
     sp = os.path.join(SCRIPTS, s)
     if os.path.exists(sp):
         app_items.append((sp, 'PEMF_Backend/' + s))
-_lisans_eksik = [s for s in LISANS_DOSYALARI if not os.path.isfile(os.path.join(GUII, *s.split('/')))]
+
+
+def _lisans_kaynagi(s):
+    return 'docs/' + s if s.startswith('licenses/') else s
+
+
+_lisans_eksik = [
+    _lisans_kaynagi(s)
+    for s in LISANS_DOSYALARI
+    if not os.path.isfile(os.path.join(GUII, *_lisans_kaynagi(s).split('/')))
+]
 if _lisans_eksik:
     sys.exit(
         'HATA: lisans dosyasi yok: ' + ', '.join(_lisans_eksik) + f' ({GUII}) — lisans metni olmadan paket uretilmez '
-        '(TA i; envanter: `python tools/release/lisans_envanteri_uret.py`)'
+        '(TA i; envanter: `python tools/release/license_inventory.py`)'
     )
 for s in LISANS_DOSYALARI:
-    app_items.append((os.path.join(GUII, *s.split('/')), 'PEMF_Backend/' + s))
+    app_items.append((os.path.join(GUII, *_lisans_kaynagi(s).split('/')), 'PEMF_Backend/' + s))
 
 # OF1 b (istem 64) · Y321: kart yazilimi yakicisi (STM32CubeProgrammer CLI, SLA0048) DEPS katmaninda `PEMF_Backend/tools/stm32prog/`.
 # Kaynak depo DISI (`assets/release/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `tools/build/stm32prog_dosyalari.json` ile
-# BIREBIR olmali (degilse paket URETILMEZ). Kaynak yoksa UYARI (gelistirici derlemesi) — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py`
-# deps'te yakici yoksa yayini DURDURUR. Kapi: tools/build/tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
-if any(a.lower().startswith(stm32prog_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
+# BIREBIR olmali (degilse paket URETILMEZ). Kaynak yoksa UYARI (gelistirici derlemesi) — yayin kapisi `tools/release/board_consistency_gate.py`
+# deps'te yakici yoksa yayini DURDURUR. Kapi: tools/build/tests/test_OF1b_flasher_packing_make_base_zip.py
+if any(a.lower().startswith(stm32prog_pack.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
     sys.exit(
-        f'HATA: {stm32prog_paket.ARC_ONEKI} DIST icinde zaten var — yakiciyi YALNIZ stm32prog_paket ekler (cift girdi olurdu)'
+        f'HATA: {stm32prog_pack.ARC_ONEKI} DIST icinde zaten var — yakiciyi YALNIZ stm32prog_pack ekler (cift girdi olurdu)'
     )
 try:
-    YAKICI_ITEMS, _yakici_durum = stm32prog_paket.paket_ogeleri()
-except stm32prog_paket.YakiciKaynakHatasi as e:
+    YAKICI_ITEMS, _yakici_durum = stm32prog_pack.paket_ogeleri()
+except stm32prog_pack.YakiciKaynakHatasi as e:
     sys.exit(f'HATA: kart yazilimi yakicisi kaynagi bozuk — paket uretilmez: {e}')
 deps_items.extend(YAKICI_ITEMS)
 print(f'  yakici (tools/stm32prog, deps): {_yakici_durum}', flush=True)
 # S-OF.7: yeniden dagitim izni (SEGGER JLink_x64.dll) kayitli degilse yakicisiz paket NORMALDIR (musteri makinesine bagimsiz
 # STM32CubeProgrammer); izinsiz yakici yalniz ic test derlemesinde (PEMF_STM32PROG_IC_TEST=1) pakete girer ve YAYINLANAMAZ.
-_yakici_izni = stm32prog_paket.dagitim_izni(stm32prog_paket.liste_oku())
+_yakici_izni = stm32prog_pack.dagitim_izni(stm32prog_pack.liste_oku())
 if not YAKICI_ITEMS and _yakici_izni:
     print(
-        '  !! UYARI: kart yazilimi yakicisi PAKETTE YOK — bu paket YAYINLANAMAZ (tools/release/kart_tutarlilik_kapisi.py durdurur)',
+        '  !! UYARI: kart yazilimi yakicisi PAKETTE YOK — bu paket YAYINLANAMAZ (tools/release/board_consistency_gate.py durdurur)',
         flush=True,
     )
 if YAKICI_ITEMS and not _yakici_izni:
     print(
-        '  !! UYARI: IC TEST — izinsiz yakici (SEGGER JLink_x64.dll) PAKETTE — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
+        '  !! UYARI: IC TEST — izinsiz yakici (SEGGER JLink_x64.dll) PAKETTE — bu paket YAYINLANAMAZ (board_consistency_gate.py durdurur)',
         flush=True,
     )
 
 # OF1c (istem 64) · Y347: ACIK LISANSLI kart yazilimi yakicisi (stlink `st-flash`, BSD-3) DEPS katmaninda `PEMF_Backend/tools/stlink/`.
-# Kaynak depo DISI (`assets/release/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_paket.py hazirla <resmi zip>`), sabit liste
+# Kaynak depo DISI (`assets/release/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_pack.py hazirla <resmi zip>`), sabit liste
 # `tools/build/stlink_dosyalari.json` ile BIREBIR olmali. Tezgahta (OF2) dogrulanmadan YALNIZ ic test derlemesine (PEMF_STLINK_IC_TEST=1)
-# girer — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tools/build/tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
+# girer — yayin kapisi `tools/release/board_consistency_gate.py` o paketi DURDURUR. Kapi: tools/build/tests/test_OF1c_stlink_packing_and_board_gate_Y347.py
 if any(a.lower().startswith(stlink_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
     sys.exit(
         f'HATA: {stlink_paket.ARC_ONEKI} DIST icinde zaten var — st-flash YALNIZ stlink_paket ekler (cift girdi olurdu)'
     )
 try:
     STLINK_ITEMS, _stlink_durum = stlink_paket.paket_ogeleri()
-except stm32prog_paket.YakiciKaynakHatasi as e:
+except stm32prog_pack.YakiciKaynakHatasi as e:
     sys.exit(f'HATA: st-flash kaynagi bozuk — paket uretilmez: {e}')
 deps_items.extend(STLINK_ITEMS)
 print(f'  yakici (tools/stlink, deps): {_stlink_durum}', flush=True)
 _stlink_dogrulandi = stlink_paket.tezgah_dogrulandi(stlink_paket.liste_oku())
 if STLINK_ITEMS and not _stlink_dogrulandi:
     print(
-        '  !! UYARI: IC TEST — tezgahta dogrulanmamis st-flash PAKETTE — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
+        '  !! UYARI: IC TEST — tezgahta dogrulanmamis st-flash PAKETTE — bu paket YAYINLANAMAZ (board_consistency_gate.py durdurur)',
         flush=True,
     )
 if not STLINK_ITEMS and _stlink_dogrulandi:
     print(
-        '  !! UYARI: st-flash (tezgahta dogrulanmis) PAKETTE YOK — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
+        '  !! UYARI: st-flash (tezgahta dogrulanmis) PAKETTE YOK — bu paket YAYINLANAMAZ (board_consistency_gate.py durdurur)',
         flush=True,
     )
 
@@ -336,7 +347,7 @@ def _yaz(out, items, extra=None):
     # gecerli zip'e DOKUNMAZ. Eskiden burada `os.replace` vardi ve YAPI DOGRULAMASI yazimdan SONRA kosuyordu:
     # EXE'siz / korumasiz bir dist ile kosu once gecerli base-app.zip'i EZIYOR, sonra "VALIDATION: FAIL"
     # diyordu (olculdu: nobetci base-app.zip'in sha'si degisti). Yerine koyma dogrulama PASS'ten sonra
-    # `_yerlestir`de yapilir. Kapi: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+    # `_yerlestir`de yapilir. Kapi: tools/build/tests/test_packing_release_dir_not_overrun_before_check_D431.py
     gecici = str(out) + '.tmp'
     try:
         with open(gecici, 'wb') as fh:
@@ -531,7 +542,7 @@ def _yerlestir(ciftler):
     yedek alinamazsa hicbir sey degismez; (2) yeniler yerlestirilir ve sha'lari dogrulananla karsilastirilir; biri tutmazsa
     ESKILERIN HEPSI geri konur. `.onceki` uzantisi `gh release upload *.zip` jokerine GIRMEZ. Donus: True = yeni set yerinde;
     False = eski set yerinde (geri alma da duserse ileti bunu AYRICA soyler).
-    Kapi: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+    Kapi: tools/build/tests/test_packing_release_dir_not_overrun_before_check_D431.py
     """
     yedekler = []  # (out, onceki) — onceki None: hedef yoktu
     try:
@@ -624,7 +635,7 @@ try:
     names = app_names | deps_names
     # 18K K4 · D3.43 · Y38: yayın zip'leri herkese açık depoya çıkar — sır (ad / belirteç deseni) TÜM katmanlarda aranır; isabet
     # FAIL → yayın dizinine DOKUNULMAZ. Değer yazdırılmaz (yalnız konum + tür).
-    sir_bulgulari, _sir_sayi = paket_sir_taramasi.tara([p for p in (app_tmp, deps_tmp, mono_tmp) if p])
+    sir_bulgulari, _sir_sayi = package_secrets.tara([p for p in (app_tmp, deps_tmp, mono_tmp) if p])
     for b in sir_bulgulari:
         print(f'  !! SIR: {b}', flush=True)
     checks = {

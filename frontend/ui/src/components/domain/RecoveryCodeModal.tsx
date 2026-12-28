@@ -14,7 +14,7 @@ import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View 
 
 import { Card } from "@/components/ui/Card";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { kurtarmaKodunuYazdir } from "@/utils/kurtarmaBaski";
+import { kurtarmaKodunuYazdir } from "@/utils/recoveryPrint";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 

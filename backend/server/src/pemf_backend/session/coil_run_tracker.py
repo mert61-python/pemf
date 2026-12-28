@@ -56,12 +56,12 @@ def _begin_coil_run(coil_id, freq, duty, phase, intensity, hw_type):
 
     ⚠️ C2-4.1 (2-C incelemesi · Ö.4-Y8): bobin kontrol uçları (async) bunu OLAY DÖNGÜSÜNDE çağırır; tedavi DB'si başka bir
     yazıcı tarafından kilitliyken INSERT döngüyü `busy_timeout` kadar donduruyor, sonraki ACİL DURDUR'un STOP'u donanım
-    kuyruğuna 9,8 sn gecikmeyle gidiyordu (ölçüldü). DB işi `pemf_backend.common.dongu_disi_yazim.calistir` ile (döngüde FIFO işçi, en çok
+    kuyruğuna 9,8 sn gecikmeyle gidiyordu (ölçüldü). DB işi `pemf_backend.common.off_loop_write.calistir` ile (döngüde FIFO işçi, en çok
     0,25 sn beklenir; döngü dışında eşzamanlı — eski davranış). Başlangıç damgası ÇAĞRI ANINDA alınır (kuyrukta bekleme
-    süresi doz kaydına kaymasın — D2.40). Kapı: backend/server/tests/test_kayit_DB_KILITLIYKEN_dongu_yazimi_ACIL_DURDUR_BEKLEMEZ_C2_4_1.py"""
-    from pemf_backend.common import dongu_disi_yazim
+    süresi doz kaydına kaymasın — D2.40). Kapı: backend/server/tests/test_record_DB_locked_loop_write_estop_no_wait_C2_4_1.py"""
+    from pemf_backend.common import off_loop_write
 
-    return dongu_disi_yazim.calistir(
+    return off_loop_write.calistir(
         _begin_coil_run_govde,
         coil_id,
         freq,
@@ -142,12 +142,12 @@ def _finish_coil_run(coil_id, only_run_id=None, bitis_mono=None):
 
     DY-3: `bitis_mono` (time.monotonic) verilirse bitiş o an — kartın sürüşünün bittiği an (donma / uyku sonrası ölü-adam); geleceği
     gösteremez (şimdiye kırpılır)."""
-    from pemf_backend.common import dongu_disi_yazim
+    from pemf_backend.common import off_loop_write
 
     _simdi = (time.time(), time.monotonic())
     if bitis_mono is not None and bitis_mono < _simdi[1]:
         _simdi = (_simdi[0] - (_simdi[1] - bitis_mono), bitis_mono)
-    return dongu_disi_yazim.calistir(
+    return off_loop_write.calistir(
         _finish_coil_run_govde,
         coil_id,
         only_run_id,

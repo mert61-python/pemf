@@ -1,25 +1,25 @@
 @import 'tailwindcss';
 
 /* ============================================================
-   PEMF Vet — yazı tipi: kendi sunucumuzdan (dış istek YOK), alt küme. Lisans: src/assets/yazi/LICENSE-Roboto.txt
+   PEMF Vet — yazı tipi: kendi sunucumuzdan (dış istek YOK), alt küme. Lisans: src/assets/fonts/LICENSE-Roboto.txt
    ============================================================ */
 @font-face {
   font-family: 'Roboto';
   font-weight: 400;
   font-display: swap;
-  src: url('./assets/yazi/roboto-400.woff2') format('woff2');
+  src: url('./assets/fonts/roboto-400.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Roboto';
   font-weight: 700;
   font-display: swap;
-  src: url('./assets/yazi/roboto-700.woff2') format('woff2');
+  src: url('./assets/fonts/roboto-700.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Roboto Condensed';
   font-weight: 700;
   font-display: swap;
-  src: url('./assets/yazi/roboto-condensed-700.woff2') format('woff2');
+  src: url('./assets/fonts/roboto-condensed-700.woff2') format('woff2');
 }
 /* Yazı tipi inene dek görünen yedek, Roboto'nun satır ölçüsüne ayarlı → yazı gelince satırlar yer değiştirmez. */
 @font-face {
@@ -308,7 +308,7 @@
     left: 1rem;
   }
 
-  /* Kabin çizimi (components/KabinCizimi.tsx) */
+  /* Kabin çizimi (components/CabinDrawing.tsx) */
   .kabin-cam {
     fill: rgb(210 240 232 / 0.05);
   }

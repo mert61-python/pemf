@@ -88,7 +88,7 @@ static volatile bool     s_awaiting_acquire = false; /* seans başı / freq değ
  * Bu sayaç sıçramanın KAYNAĞINDAN bağımsızdır: karşı bacak en az DEAD_TIME_TICKS tick LOW kalmadan açılmaz.
  * Kararlı dalgada boşluk zaten ≥ DEAD_TIME_TICKS (DDS_MIN_TPP=8, duty kırpması) → normal dalga DEĞİŞMEZ.
  * Yalnız ddsTimerISR yazar; STOP'ta SIFIRLANMAZ (yeniden başlatmada ilk zıt darbe en çok DEAD_TIME_TICKS gecikir —
- * güvenli yön). Kilit: firmware/tests/test_s3_OLU_ZAMAN_sicramada_KORUNUR_D1102.py. ⚠️ TEZGÂHTA SKOPLA DOĞRULA (Oturum 13). */
+ * güvenli yön). Kilit: firmware/tests/test_s3_dead_time_kept_on_jump_D1102.py. ⚠️ TEZGÂHTA SKOPLA DOĞRULA (Oturum 13). */
 static volatile uint8_t  s_son_bacak   = 0;  /* en son AÇILAN bacak: 0 yok · 1 A · 2 B */
 static volatile uint32_t s_kapali_tick = 0;  /* o bacak kapandığından beri iki-bacak-LOW tick sayısı (DEAD_TIME_TICKS'te doyar) */
 
@@ -110,7 +110,7 @@ static void IRAM_ATTR syncPulseISR() {
      * sonraki seans (AI Pro hep 1 Hz → freqChanged=false → latch BİLİNÇLİ korunur) faz
      * senkronsuz koşuyordu — sessiz derece kaybı. Boşta hizalamanın anlamı da yok (çıkış
      * kapalı) ve sayaçlara dokunmamak tezgâh tanılamasını boşta-darbe kirliliğinden korur.
-     * Kilit: firmware/tests/test_s3_sync_dc_yapisma.py ([4.3] bölümü — model + yapısal kapı). */
+     * Kilit: firmware/tests/test_s3_sync_dc_stick.py ([4.3] bölümü — model + yapısal kapı). */
     if (!s_active) {
         portEXIT_CRITICAL_ISR(&s_mux);
         return;
@@ -625,7 +625,7 @@ void CoilController::loadState() {
          * seans dongude SURESIZ surerdi. Asagidaki _beginOutput→forceSaveState kalan sureyi
          * (durationSec=KALAN, elapsedMs≈0) HEMEN kalicilastirdigindan taban cevrim basina birikir.
          * Yon FAIL-SAFE: resume basina en fazla bir aralik ERKEN bitis; taban dahil sure dolmussa
-         * resume HIC yapilmaz. Kilit: firmware/tests/test_sureli_crashloop_ikizi.py */
+         * resume HIC yapilmaz. Kilit: firmware/tests/test_timed_crashloop_twin.py */
         long kalanMs = (long)s.durationSec * 1000L - (long)(s.elapsedMs + NVS_KAYIT_ARALIGI_MS);
         if (kalanMs <= 0) { LOG_PRINTLN("[PWM] NVS: sure dolmus (resume tabani dahil)"); return; }
         _durationSec = (int)(kalanMs / 1000L);

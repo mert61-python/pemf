@@ -161,12 +161,12 @@ async function adim1Bridge(): Promise<EmergencyStopResponse | null> {
 
 /**
  * Teyit edilemeyen durdurma için ORTAK uyarı metni (tüm çağıranlar aynı sözü versin) — I18N: metin artık katalogda ve çeviri sisteminden BAĞIMSIZ
- * (`kritikMetin("guvenlik.acilDurdur.teyitsizBaslik" | "…teyitsizGovde")`, `i18n/kritik.ts` KRITIK_YEDEK); çağıranlar (useSessionControl,
+ * (`kritikMetin("guvenlik.acilDurdur.teyitsizBaslik" | "…teyitsizGovde")`, `i18n/critical.ts` KRITIK_YEDEK); çağıranlar (useSessionControl,
  * useTeardownGuard) doğrudan onu kullanır.
  */
 
 /**
  * TD3 (tezgâh Oturum 13): kart STOP'u REDDETTİ (STM_NACK). Backend `device/stm32_kimlik.ESTOP_KART_RED_METNI` ile AYNI metin
- * (eşlik: backend/server/tests/test_TD3_estop_kartin_STOP_NACKi_teyit_DEGILDIR.py). Eylem söyler: gücü kes / USB'yi çıkar.
+ * (eşlik: backend/server/tests/test_TD3_estop_board_STOP_NACK_is_no_confirm.py). Eylem söyler: gücü kes / USB'yi çıkar.
  */
 // I18N: `kritikMetin("guvenlik.acilDurdur.kartRedBaslik" | "…kartRedGovde")` (yukarıdaki not).

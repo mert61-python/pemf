@@ -19,7 +19,7 @@
  * kilitlenme (`lock`), Y113 davranışı DEĞİŞMEDİ.
  *
  * CH1 · Y151 (çoklu hesap): "Başka hesapla giriş yap" (çıkış akışı) → "E-posta hesapları" bağlantısı: `onBaskaHesap` artık hesap
- * menüsünü açar (`HesapMenusu` — açık hesaplar, geçiş, ekleme, hesap başına çıkış). Metin hesap (e-posta) ile hekimi (PIN) AYIRIR.
+ * menüsünü açar (`AccountMenu` — açık hesaplar, geçiş, ekleme, hesap başına çıkış). Metin hesap (e-posta) ile hekimi (PIN) AYIRIR.
  */
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from "react-native";
@@ -48,7 +48,7 @@ type Kip = "veterinarian" | "researcher" | "pet_owner";
 export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
   /** TE-14 (g): dar ekran — çip başlığın altındaki sütuna sığar (genişliği aşmaz). */
   dar?: boolean;
-  /** CH1: e-posta hesapları menüsünü aç (AppShell → `HesapMenusu`) — "E-posta hesapları" bağlantısı onu çağırır. */
+  /** CH1: e-posta hesapları menüsünü aç (AppShell → `AccountMenu`) — "E-posta hesapları" bağlantısı onu çağırır. */
   onBaskaHesap?: () => void;
   /** Etkin arayüz profili (yalnız metin ve Ev Sahibi tek-kullanıcı sadeleştirmesi için; erişim kapısı DEĞİL). */
   kip?: Kip | null;
@@ -72,7 +72,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
 
   // ⚠️ 2-B B2B-1: bağımlılık `ctx` DEĞİL, kararlı `refresh`. `refresh` her çağrıda yeni bir liste kurar → bağlam değeri
   // değişir → `[acik, ctx]` effect'i yeniden koşup yine `refresh` çağırıyordu: pencere açıkken `/operators` istek fırtınası
-  // (ölçüldü: 5 ms ağ gecikmesiyle saniyede 30). Kapı: __tests__/OperatorSwitcher.B2B1.istekFirtinasi.web.test.tsx.
+  // (ölçüldü: 5 ms ağ gecikmesiyle saniyede 30). Kapı: __tests__/OperatorSwitcher.B2B1.requestStorm.web.test.tsx.
   const yenile = ctx?.refresh;
   useEffect(() => { if (acik) void yenile?.(); }, [acik, yenile]);
 

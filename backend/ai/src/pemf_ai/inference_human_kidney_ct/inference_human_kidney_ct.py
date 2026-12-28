@@ -279,7 +279,7 @@ def ct_cam_haritasi(image_path: str, pt_path: str | None = None):
     from pemf_ai.xai_utils.yolo_cam import YoloDetCAM
 
     if pt_path is None:
-        from pemf_ai.xai_utils.pt_yolu import pt_coz
+        from pemf_ai.xai_utils.pt_path import pt_coz
 
         pt_path = pt_coz("ai_hub/inference_human_kidney_ct/yolov8s.pt")
 

@@ -4,7 +4,7 @@
  * ve uygulamaya sağlar (A1: mobil satmaz, yalnız okur). Abonelik satırı yoksa
  * → 14 günlük deneme varsayılanı (graceful; tablo canlı olmadan da app çalışır).
  * D5.40 (sahip kararı 2026-08-21 "okumaları RPC'ye taşı"): okuma `abonelik_getir()` SECURITY DEFINER RPC'siyle — tabloda
- * hiçbir role yetki yok (`supabase_okuma_rpc.sql`); backend `security/entitlement.py` aynı RPC'yi okur.
+ * hiçbir role yetki yok (`supabase_read_rpc.sql`); backend `security/entitlement.py` aynı RPC'yi okur.
  */
 import React, {
   createContext,
@@ -60,7 +60,7 @@ const CEVRIMDISI: Bilinmiyor = { bilinmiyor: "cevrimdisiOturum" };
 type FetchResult = Entitlement | Bilinmiyor;
 const bilinmiyorMu = (e: FetchResult): e is Bilinmiyor => "bilinmiyor" in e;
 
-/** `abonelik_getir()` dönüş satırı — RPC imzası (`backend/server/src/pemf_backend/database/supabase_okuma_rpc.sql`). */
+/** `abonelik_getir()` dönüş satırı — RPC imzası (`backend/server/src/pemf_backend/database/supabase_read_rpc.sql`). */
 type AbonelikSatiri = {
   tier: string | null;
   addons: unknown;

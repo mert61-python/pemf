@@ -99,7 +99,7 @@ def _load_reticulocytes():
 # ── kabin-CV pipeline'ları (Y369: hocanın EM doz modelleri silindi — yalnız CV; petri YOLO /models'ten) ──
 def _load_em_fantom():
     # AI-2 (2026-10-12): hocanın fantom v3'ü (router `_yukle_em_fantom_cv` paritesi) — v1 emekli.
-    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.inference_em_phantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     cfg = load_cabin_config(None)  # gömülü cabin_config_v3.yaml (imajda; yerleşim referansı JSON'u yanında)
     return {"cfg": cfg, "cls": PhantomCvPipeline}

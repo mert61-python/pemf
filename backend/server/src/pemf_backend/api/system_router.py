@@ -27,7 +27,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 # HARDWARE_VERSION: TEK donanim-surumu kaynagi (M6); leaf util, circular yok · get_paket_icerigi: YH-A4 calisan runtime'in
 # icerik kimligi (/api/health `paketIcerigi`).
@@ -92,13 +92,13 @@ async def system_info(request: Request):
         "deviceId": (device_id if _local else None),  # Audit P2: tenant-anahtarı uzak sızıntısı kapatıldı
         # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
-        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_only_paired_device_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         "tunnelUrl": ((tunnel_url or None) if _local else None),
         "stmConnected": _api.state.core.stm_is_connected if _api.state.core else False,
         # 2-F incelemesi §10 #7 (D5 · yalnız-ek): sensör telemetri kaydı yazılabiliyor mu (`hata`, `sonHata`, yazılan / atılan satır) —
         # eskiden yazım hatası yalnız DEBUG'dı ve `durum()` hiçbir uçta yoktu. Yol taşımaz; yalnız yerel/LAN, tünel (uzak) istemcisine None.
-        # `/api/health`e DEĞİL buraya: sağlık ucu saniyede birkaç kez çekilir ve gzip eşiğinin (1024 B) altında kalmalı (test_gzip_sikistirma).
+        # `/api/health`e DEĞİL buraya: sağlık ucu saniyede birkaç kez çekilir ve gzip eşiğinin (1024 B) altında kalmalı (test_gzip_compress).
         "sensorKaydi": (_sensor_kaydi_durumu() if _local else None),
         # DS-11 (K-b50 · BG63): araştırma modüllerinin kilidi gerçekten uygulanıyor mu — kapının okuduğu değerin aynısı. Kapalıyken ekran
         # "Kilitli" rozeti ve eklenti açıklaması ÇİZMEZ (modül zaten açılıyor). Kapı: test_module_lock_state_is_reported
@@ -408,7 +408,7 @@ async def health_check(request: Request):
     # Sağlığın kendisini DÜŞÜRMEZ: backend ayakta ve acil durdurma yolu çalışıyor.
     # ⚠️ A-8 / A-9 (2-E incelemesi · S-E2I.10 · Ö.4-Y8): ikisi de OLAY DÖNGÜSÜNDE DEĞİL — tek-uçuşlu daemon, süre sınırlı
     # (`_saglik_db_durumu_dongu_disi`). Eskiden asılı veri kökünde (ilk çağrıda mkdir + sqlite3.connect + şema) 13 yoklama sırayla
-    # döngüyü tutuyor, ACİL DURDUR 39 sn bekliyordu (ölçüldü). Kapı: backend/server/tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
+    # döngüyü tutuyor, ACİL DURDUR 39 sn bekliyordu (ölçüldü). Kapı: backend/server/tests/test_health_and_recovery_state_off_loop_A8_A9.py
     at_rest_encrypted, db_ready, _hazir_sebep = await _saglik_db_durumu_dongu_disi(_api)
     # D1.37 (B-3.8): DB'siz (kısıtlı) açılışta NEDEN — ör. "Hasta veritabanı göç bekliyor …".
     # Yalnız açılış kaydından (yol/istisna ayrıntısı yok: bu uç auth-muaf ve tünelden erişilebilir).
@@ -511,7 +511,7 @@ async def health_check(request: Request):
         "deviceId": (device_id if _local else None),
         # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
-        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_only_paired_device_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         # SHP-18 (b): `localIp` KALIR — telefon tünelden bağlıyken aynı Wi-Fi'de LAN'a geçmek için okur (`discovery.preferLanIfReachable`).
         # `deviceId` KALIR (K2: keşif / yanlış-cihaz koruması / anahtar halkası). `tunnelUrl` artık YALNIZ cihazın kendi ekranına:
@@ -571,7 +571,7 @@ def _disk_kritik_sebebi_mi(sebep) -> bool:
 
 def _saat_suphesi_metni(neden):
     """`clockSuspect`: DB'deki Türkçe VERİ → istek dilinde gösterim (TR bayt bayt aynı; tanınmayan değer aynen)."""
-    from pemf_backend.database.thdb_bakim import saat_suphesi_metni
+    from pemf_backend.database.thdb_maint import saat_suphesi_metni
 
     return saat_suphesi_metni(neden)
 
@@ -721,9 +721,9 @@ def _veri_koku_agda(_api):
 
 
 def _estop_mandali_durumu() -> dict:
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
-    return estop_mandali.durum()
+    return estop_latch.durum()
 
 
 def _firmware_guncelleme_durumu() -> dict | None:
@@ -737,11 +737,11 @@ def _firmware_guncelleme_durumu() -> dict | None:
 
 
 def _sensor_kaydi_durumu() -> dict | None:
-    """2-F incelemesi §10 #7 (D5): sensör telemetri kaydının sağlığı (`sensor_kaydedici.durum()`; YOL YOK). Kaydedici henüz kurulmadıysa
+    """2-F incelemesi §10 #7 (D5): sensör telemetri kaydının sağlığı (`sensor_recorder.durum()`; YOL YOK). Kaydedici henüz kurulmadıysa
     YARATILMAZ (kurucu veri kökünü `mkdir` eder — sağlık ucunda disk G/Ç'si yok, A-8/A-9). Okunamazsa None (sağlık ucu düşmez).
-    Kapı: backend/server/tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
+    Kapı: backend/server/tests/test_sensor_record_error_visible_half_line_apart_D5E7.py"""
     try:
-        from pemf_backend.device import sensor_kaydedici as _sk
+        from pemf_backend.device import sensor_recorder as _sk
 
         k = _sk._kaydedici
         if k is None:
@@ -813,7 +813,7 @@ def get_kpi_summary(request: Request = None):
     SG.G1 (2026-10-14): istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları sayılır (`database/profil.seans_profili`);
     bildirmeyen eski istemci bugünkü gibi tüm seansları görür. Bobin kullanımı da aynı seans kümesiyle süzülür."""
     from pemf_backend.api import api_server as _api
-    from pemf_backend.database.profil import istek_profili, sqlite_islevleri
+    from pemf_backend.database.profile import istek_profili, sqlite_islevleri
 
     _p = istek_profili(request) if request is not None else None  # doğrudan çağrı (iç okuyucu / test): süzgeç YOK
     _ks, _kp = ("pemf_seans_profil(profil, treatment_mode) = ?", (_p,)) if _p else ("1 = 1", ())
@@ -1102,7 +1102,7 @@ async def recovery_status(request: Request):
 
     enforce_privileged(request)
     # ⚠️ A-8 (2-E incelemesi · Ö.4-Y8): tedavi DB'si okuması ve kod dosyası izi (G/Ç) olay döngüsü DIŞINDA — eskiden asılı veri kökünde
-    # döngüyü tutuyordu. Ayrıcalıklı, seyrek yoklanan uç → `to_thread` yeterli. Kapı: backend/server/tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
+    # döngüyü tutuyordu. Ayrıcalıklı, seyrek yoklanan uç → `to_thread` yeterli. Kapı: backend/server/tests/test_health_and_recovery_state_off_loop_A8_A9.py
     at_rest, kod_var, onay, yol = await asyncio.to_thread(_kurtarma_durumu)
     return {
         "atRestEncrypted": at_rest,
@@ -1148,7 +1148,7 @@ async def recovery_code(request: Request):
         raise HTTPException(status_code=500, detail=ceviri.t("sistem.hata.kurtarmaOkunamadi"))
     # GY-B1: arayüz kodu KENDİ penceresinde gösterir (bant yalnız gizli klasördeki dosya yolunu veriyordu) + takılı USB bellekler
     # ("USB'ye kaydet" hedefleri). Uç ZATEN yalnız loopback (yukarıdaki kapı).
-    from pemf_backend.reports.kurtarma_belgesi import cikarilabilir_suruculer
+    from pemf_backend.reports.recovery_sheet import cikarilabilir_suruculer
 
     return {
         "status": "success",
@@ -1171,7 +1171,7 @@ async def recovery_code_kaydet(payload: _KurtarmaBelge, request: Request):
     from pathlib import Path
 
     from pemf_backend.api import api_server as _api
-    from pemf_backend.reports.kurtarma_belgesi import kaydet
+    from pemf_backend.reports.recovery_sheet import kaydet
 
     if not _loopback_mu(request):
         raise HTTPException(status_code=403, detail=ceviri.t("sistem.hata.kurtarmaEkran"))
@@ -1387,7 +1387,7 @@ async def destek_paketi(request: Request):
     enforce_privileged(request)
     # F2-2.4 (O-A2.3 kalıbı): kimlik İŞLEMDEN ÖNCE bir kez çözülür (istek kapsamında saklanır — C2-3.3); eskiden başarı izi sonda ilk kez
     # çözüyordu → paket üretilirken "Kilitle" izi SAHİPSİZ bırakıyordu (ölçüldü).
-    # Kapı: backend/server/tests/test_destek_paketi_IZI_kilit_yarisinda_YETKILENDIREN_F2_2_4.py
+    # Kapı: backend/server/tests/test_support_package_trail_lock_race_authorizer_F2_2_4.py
     from pemf_backend.security.auth import cozumlenmis_operator
 
     await _a.to_thread(cozumlenmis_operator, request)
@@ -1424,7 +1424,7 @@ def _anonimlestirme_durumu() -> dict:
     """D2.54 · A-06 / A-09: anonimleştirme eşiği, onayın BU eşiğe verilip verilmediği ve bekleyen hasta sayısı (sayılamazsa None —
     arayüz "sayılamadı" der; "0 bekleyen" yalanı yok). Olay döngüsü DIŞINDA çağrılır."""
     from pemf_backend.database.patient_database import get_patient_database
-    from pemf_backend.maintenance import kvkk_anonimlestirme as _kv
+    from pemf_backend.maintenance import kvkk_anonymization as _kv
 
     db = _pii_ayar_db()
     onay = db.anonim_onayi_oku()
@@ -1546,7 +1546,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
             # hasta — denetim izinde. DB işleri olay döngüsü DIŞINDA (Ö.4-Y8).
             def _anonim_onayla():
                 from pemf_backend.database.patient_database import get_patient_database
-                from pemf_backend.maintenance import kvkk_anonimlestirme as _kv
+                from pemf_backend.maintenance import kvkk_anonymization as _kv
                 from pemf_backend.security.auth import cozumlenmis_operator
 
                 sayi = _kv.bekleyen_sayisi(get_patient_database(), _kv.ESIK_GUN)
@@ -1602,6 +1602,6 @@ async def jeton_bakiye(request: Request):
     UYDURMA bir sayı dönmez — "0 jeton" yazmak, sınırsız çalışan bir klinikte hakkı
     bitmiş gibi görünmek demektir.
     """
-    from pemf_backend.security.jeton import bakiye_ozeti
+    from pemf_backend.security.token import bakiye_ozeti
 
     return await asyncio.to_thread(bakiye_ozeti, request)

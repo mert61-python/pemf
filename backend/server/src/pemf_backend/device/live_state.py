@@ -22,10 +22,10 @@ from datetime import datetime
 
 from fastapi import WebSocket
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import HARDWARE_VERSION, get_app_version
-from pemf_backend.device import estop_mandali
-from pemf_backend.device.akim_olcumu import akim_olcumu_acik
+from pemf_backend.device import estop_latch
+from pemf_backend.device.current_sensing import akim_olcumu_acik
 
 _APP_VERSION = get_app_version()
 
@@ -501,7 +501,7 @@ def stm_red_duty_metni(sonuc: str = "", dil: str | None = None) -> str:
     if not reddediyor or stm_duty_reddi_coz(son) is None:
         return ""
     try:
-        mandal = bool(estop_mandali.mandalli_mi())
+        mandal = bool(estop_latch.mandalli_mi())
     except Exception:
         mandal = False
     return stm_duty_reddi_metni(son, sonuc, sifirla=mandal, dil=dil)
@@ -657,7 +657,7 @@ def stm_surus_hazir() -> bool:
     dağıtımında HİÇBİR bobinin başlatılamamasına yol açardı. Bu alan ayrıca arayüzün
     okuduğu alandır → backend artık ekranda görünenle AYNI şeyi söyler.
 
-    Kapı: backend/server/tests/test_stm_kopukken_baslatma_reddi.py
+    Kapı: backend/server/tests/test_stm_unplugged_start_reject.py
     """
     with _live_state_lock:
         return _live_state["stm"] == "online"
@@ -738,7 +738,7 @@ def cihaz_meta(tur: str, olay: str | None = None) -> dict:
 
 
 def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
-    """WS `cihaz_bildirimi` — telefon bildirimi çekirdeğinin (`frontend/ui` `useCihazBildirimi`) TEK girdisi. Yük YALNIZ kimlik / tür / kanal /
+    """WS `cihaz_bildirimi` — telefon bildirimi çekirdeğinin (`frontend/ui` `useDeviceNotice`) TEK girdisi. Yük YALNIZ kimlik / tür / kanal /
     düzey / iki dilli metin / tekrar / zaman taşır: hasta adı, profil, dosya yolu YOK (kilit ekranı). Bulut push YOK — yalnız mevcut WS.
     ⚠️ I18NI-O.1: HİÇBİR koşulda FIRLATMAZ (bazı yollarda STOP'tan ÖNCE koşar)."""
     global _cihaz_sayac
@@ -892,14 +892,14 @@ def _build_ws_snapshot() -> dict:
             # ÇALIŞMAZ (bkz. field/efield_live.py). Bağlam/seans yoksa None → UI bar'ı gizler.
             "eField": _efield_snapshot(),
             # D1.81 · Y4 (yalnız-ek): acil durdurma mandalı — arayüz (Karşılama/Giriş dahil) "Sıfırla"yı gösterir.
-            "estopMandali": estop_mandali.durum(),
+            "estopMandali": estop_latch.durum(),
             # D1.E04 (yalnız-ek): son E-stop teyitsizse arayüz kayan ACİL DURDUR'u "(teyitsiz)" ile ekranda tutar.
             "estopTeyit": _live_state.get("estopTeyit"),
             # TD1 (yalnız-ek): kart ↔ uygulama paket uyumu — arayüz kalıcı bandı (K1 / K2) ve "Donanım" rozeti buradan.
             "stmUyum": _live_state.get("stmUyum"),
             # OF1 e(i) (yalnız-ek): otomatik kart güncellemesi gerekli ama yapılamıyor (yakıcı / ST-Link yok) → arayüz kart bandı eylemi.
             "kartGuncelleme": _live_state.get("kartGuncelleme"),
-            # CH4 · Y154 (yalnız-ek): akım sensörü bayrağı (`pemf_backend.device.akim_olcumu`, varsayılan KAPALI) — arayüz akım satırlarını YALNIZ
+            # CH4 · Y154 (yalnız-ek): akım sensörü bayrağı (`pemf_backend.device.current_sensing`, varsayılan KAPALI) — arayüz akım satırlarını YALNIZ
             # `true` iken çizer (alanı göndermeyen eski backend → gizli).
             "akimOlcumu": akim_olcumu_acik(),
             # Y230 (BE 3 · yalnız-ek): ESP alt sistemi açık mı — arayüzün ESP / MQTT yüzeylerini çizmesinin TEK kaynağı (alanı göndermeyen
@@ -1051,12 +1051,12 @@ def update_live_session_state(
     1-C inceleme i2-F3: dönüş değeri, "aktif" yazımının kilit ALTINDA reddedildiğini çağırana söyler — seans başlatma
     buna göre CSV açmaz ve "success" demez (denetim ile yazım arasındaki durdurma da tek karar noktasında görülür)."""
     with _live_state_lock:
-        if is_active and estop_mandali.baslatma_engeli(surus_nesli):
+        if is_active and estop_latch.baslatma_engeli(surus_nesli):
             logging.getLogger(__name__).info(
                 "Canli durum 'aktif' yazimi ATLANDI (acil durdurma mandali / bayat surus nesli): %s", mode
             )
             return False
-        if not is_active and mode == "Sistem Hazır" and estop_mandali.mandalli_mi():
+        if not is_active and mode == "Sistem Hazır" and estop_latch.mandalli_mi():
             mode = "Acil Durdurma"
         # S-DI.13: geçen süre tabanı — seans AKTİF olurken (ya da çağıran geçen süreyi verince) kurulur; AI Pro'nun her tur yazımı
         # (geçen süre vermez) tabanı SIFIRLAMAZ; seans bitince düşer.
@@ -1111,7 +1111,7 @@ def update_measured_intensity(mt: float | None, coil_id: int | None, tepe: float
 
     SAHİP KARARI 2026-09-11: "aktif seans ... ordaki yoğunluk değeri stm e bağlı olan
     SENSÖRDEN GELSİN" + "ANLIK yazdırmalı". Reçete alanı (`intensityMt`) DEĞİŞTİRİLMEZ —
-    ikisi farklı şeydir (bkz. session/seans_alan_kaydi.py başlığı).
+    ikisi farklı şeydir (bkz. session/session_field_log.py başlığı).
 
     @param mt    ANLIK değer: SON SANİYENİN tepesi (`SeansAlanKaydi.son_deger`).
                  ⚠️ Gerçek "o mikrosaniyedeki" örnek DEĞİL ve olamaz: bobinler ~425 Hz

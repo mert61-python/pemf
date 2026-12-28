@@ -175,7 +175,7 @@ pub const ENV_ALLOWED_HOSTS: &str = "PEMF_ALLOWED_HOSTS";
 
 /// JETON (TOKEN) KAPISI — bu sinifin **YEDINCI** ornegi (2026-09-13).
 ///
-/// `backend/server/src/pemf_backend/security/jeton.py` tamamen yazili ve `ai_router`a bagli, ama kapi `PEMF_JETON_ENFORCED`
+/// `backend/server/src/pemf_backend/security/token.py` tamamen yazili ve `ai_router`a bagli, ama kapi `PEMF_JETON_ENFORCED`
 /// bayragina bakiyor ve launcher o bayragi **HIC gecirmiyordu**. Sonuc: bayrak makinede
 /// tanimlansa bile launcher'dan acilan backend onu GORMUYOR → jeton hicbir zaman dusmuyor.
 /// ENCRYPT_AT_REST / ENABLE_TUNNEL / STM_PORT / ALLOWED_HOSTS / DATA_DIR ile **birebir ayni**
@@ -185,8 +185,8 @@ pub const ENV_ALLOWED_HOSTS: &str = "PEMF_ALLOWED_HOSTS";
 /// ister ve bakiyesi olmayan klinikte analiz DURUR. Kapali iken `jeton.izin()` tam no-op.
 ///
 /// ⚠️ SEANS / ACIL DURDUR / SENSOR IZLEME HICBIR KOSULDA KAPILANMAZ — bu yollar jeton kapisina hic
-/// gelmez: `security/jeton.py::_islem_turu` ai_router disindaki her yolu ve `_SERBEST_AI_UCLARI`ni
-/// serbest sayar (D4.11; kapi backend/server/tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py);
+/// gelmez: `security/token.py::_islem_turu` ai_router disindaki her yolu ve `_SERBEST_AI_UCLARI`ni
+/// serbest sayar (D4.11; kapi backend/server/tests/test_token_gate_on_all_routes_safety_ends_free_D411.py);
 /// bayragin acilmasi onu DEGISTIRMEZ.
 ///
 /// CIKIS KAPISI: ortamda tanimliysa DOKUNULMAZ → `PEMF_JETON_ENFORCED=1` ile test edilebilir.
@@ -213,7 +213,7 @@ pub const ENV_JETON_ENFORCED: &str = "PEMF_JETON_ENFORCED";
 /// Sahip karari 2026-08-08.
 ///
 /// CIKIS KAPISI: ortamda tanimliysa DOKUNULMAZ.
-/// Kapi: backend/server/tests/test_duz_metin_yedek_bayragi_tek_ad.py + bu dosyadaki
+/// Kapi: backend/server/tests/test_plain_backup_flag_one_name.py + bu dosyadaki
 /// `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_KEEP_PLAIN_BACKUP: &str = "PEMF_KEEP_PLAIN_BACKUP";
 
@@ -405,13 +405,13 @@ pub fn grup_adindan_sid(_ad: &str) -> Option<String> {
 
 /// Y96: geçerli paylaşılan grup — `PEMF_DATA_GROUP_SID` biçimi tutar VE bu makinenin yerel grubu. Değilse `None` (Users / etki alanı
 /// grubu / kullanıcı hesabı / silinmiş grup REDDEDİLİR — backend ile aynı kural; çözülemeyen SID icacls'ı da düşürürdü).
-/// Y182 (D3 T-g): değişken YOKSA launcher'ın tek seferlik yönetici adımıyla kurduğu grup ADIYLA bulunur (`paylasim::GRUP_ADI`;
+/// Y182 (D3 T-g): değişken YOKSA launcher'ın tek seferlik yönetici adımıyla kurduğu grup ADIYLA bulunur (`share::GRUP_ADI`;
 /// yerel grubu yalnız yönetici kurabilir). Değişken VARSA yalnız o geçerlidir — geçersizse sessiz yedek YOK.
 pub fn paylasilan_grup_sid<F>(getenv: F) -> Option<String>
 where
     F: Fn(&str) -> Option<String>,
 {
-    paylasilan_grup_sid_karari(getenv, || grup_adindan_sid(crate::paylasim::GRUP_ADI), bu_makinenin_yerel_grubu_mu)
+    paylasilan_grup_sid_karari(getenv, || grup_adindan_sid(crate::share::GRUP_ADI), bu_makinenin_yerel_grubu_mu)
 }
 
 /// `paylasilan_grup_sid`'in saf kararı (testli): ad araması ve yerel-grup denetimi dışarıdan verilir.
@@ -436,7 +436,7 @@ pub fn veri_koku_acl_argumanlari(grup: Option<&str>) -> Option<Vec<String>> {
 }
 
 /// Y202 (S-D3I.4, sahip): yeni makine kökünde grup hakkının TEK hedefi — hasta veri dizini `<kök>\PEMF_GUI` (T-g
-/// `paylasim::kurma_betigi` ile aynı hedef, D3I-A2.9). Kökün kendisi ve kardeşleri (mosquitto, logs, kimlik dosyaları) gruba AÇILMAZ;
+/// `share::kurma_betigi` ile aynı hedef, D3I-A2.9). Kökün kendisi ve kardeşleri (mosquitto, logs, kimlik dosyaları) gruba AÇILMAZ;
 /// eskiden grup `M /T` kökün TAMAMINA veriliyordu.
 pub fn veri_koku_acl_hedefi(kok: &Path) -> PathBuf {
     kok.join("PEMF_GUI")
@@ -486,7 +486,7 @@ fn birden_cok_adli_mi(yol: &Path) -> bool {
     std::fs::symlink_metadata(yol).map(|m| m.nlink() > 1).unwrap_or(true)
 }
 
-/// Y202: ağaçta (kendisi dahil) bağ var mı — T-g `paylasim::kurma_betigi` bağ denetiminin (`ReparsePoint` / `LinkType`) karşılığı:
+/// Y202: ağaçta (kendisi dahil) bağ var mı — T-g `share::kurma_betigi` bağ denetiminin (`ReparsePoint` / `LinkType`) karşılığı:
 /// `icacls /T` bağın HEDEFİNE (ör. hesabın başka bir klasörüne) grup hakkı yazardı. ProgramData mirası (`Users: (CI)` yaratma) başka
 /// bir yerel hesaba yeni klasörün İÇİNE bağ koydurabilir. Okunamayan girdi de bağ SAYILIR (hak yazılmaz).
 fn agacta_bag_var(dir: &Path) -> bool {
@@ -546,7 +546,7 @@ fn acl_ver_ile<K: FnOnce(Vec<std::ffi::OsString>)>(kok: &Path, grup: Option<&str
 /// hesabına köke dosya yazdırır → `dizin_yazilabilir_mi(kök)` onu AYIRT ETMEZ; o hesap makine kökünü alır ama backend asıl veri dizinini
 /// (`<kök>\PEMF_GUI`) `file_acl.lock_down_dir` ile ilk hesaba kilitlediği için hasta verisine ERİŞEMEZ (DB açılmaz — görünür arıza,
 /// sessiz "boş klinik" değil). Çok hesaplı klinikte paylaşılan grup ZORUNLU (Y96); ikinci hesap için sahip kararı Y182 (S-YLI.1):
-/// launcher erişimsizliği görür ve tek seferlik yönetici adımıyla grubu kurar (`paylasim.rs`).
+/// launcher erişimsizliği görür ve tek seferlik yönetici adımıyla grubu kurar (`share.rs`).
 /// Başarısız olursa sessizce geçilir: `dizin_yazilabilir_mi` kapısı zaten koruyor.
 #[cfg(windows)]
 fn acl_ver(dir: &Path, grup: Option<&str>) {
@@ -728,14 +728,14 @@ pub fn yedek_hedefi_gecerli_mi(hedef: &Path, veri_dizini: &Path, pemf_kokleri: &
         h.trim_end_matches('\\').eq_ignore_ascii_case(k) || crate::backend::kok_altinda_mi(&h, Path::new(k))
     };
     if pemf_kokleri.iter().chain(std::iter::once(&veri_dizini.to_path_buf())).any(|k| ic_mi(k)) {
-        return Err(crate::dil::t("rust.yedek.pemfKokuAltinda"));
+        return Err(crate::lang::t("rust.yedek.pemfKokuAltinda"));
     }
     if !dizin_yazilabilir_mi(hedef) {
-        return Err(crate::dil::t("rust.yedek.yazilamiyor"));
+        return Err(crate::lang::t("rust.yedek.yazilamiyor"));
     }
     let v = yerel_yol(&gercek_yol(veri_dizini), bilgisayar);
     if ayni_birim(Path::new(&h), Path::new(&v)) == Some(true) || ayni_birim_seri(hedef, veri_dizini) == Some(true) {
-        return Err(crate::dil::t("rust.yedek.ayniSurucu"));
+        return Err(crate::lang::t("rust.yedek.ayniSurucu"));
     }
     Ok(())
 }
@@ -838,7 +838,7 @@ pub fn kurulum_kilidi_al(install_root: &Path) -> Result<KurulumKilidi, String> {
     let _ = std::fs::create_dir_all(install_root);
     match kilit_dosyasini_ac(&kilit_yolu(install_root), true) {
         Ok(f) => Ok(KurulumKilidi { _dosya: f }),
-        Err(e) => Err(crate::dil::t_ile("rust.kurulum.baskaPencere", &[("hata", &(e).to_string())])),
+        Err(e) => Err(crate::lang::t_ile("rust.kurulum.baskaPencere", &[("hata", &(e).to_string())])),
     }
 }
 
@@ -1048,15 +1048,15 @@ where
 }
 
 /// INC-C-35 (1) (KVKK): hasta adı taşıyabilen ama veri kökünün DIŞINDA duran klasörlerin kullanıcı klasörüne göre alt yolu — backend
-/// `seans_alan_kaydi.py` `SEANS_CSV_ALT` (Y331) / `RAPORLAR_ALT` (Y342) ile AYNI. Ayrışırsa ortak örnek tablosu
-/// (`launcher/core/tests/veri/dis_kayit_yerleri.json`) iki taraftan birini kırar.
+/// `session_field_log.py` `SEANS_CSV_ALT` (Y331) / `RAPORLAR_ALT` (Y342) ile AYNI. Ayrışırsa ortak örnek tablosu
+/// (`launcher/core/tests/data/external_records.json`) iki taraftan birini kırar.
 pub const SEANS_CSV_ALT: [&str; 2] = ["PEMF Vet", "Seans CSV"];
 pub const RAPORLAR_ALT: [&str; 2] = ["PEMF Vet", "Raporlar"];
 
-/// DC-10 (INC-C-36 · G5b8-PUI-3): Masaüstü adayları — backend `seans_alan_kaydi.py::masaustu_dizini` sırasıyla AYNI. Y331'den (26-11)
+/// DC-10 (INC-C-36 · G5b8-PUI-3): Masaüstü adayları — backend `session_field_log.py::masaustu_dizini` sırasıyla AYNI. Y331'den (26-11)
 /// önceki seans CSV'leri tek tek buraya yazılırdı; uygulamadan alınan yedek (`.pemfbak`) bugün de buraya yazılır.
 pub const MASAUSTU_ALT: [&[&str]; 3] = [&["Desktop"], &["OneDrive", "Desktop"], &["Masaüstü"]];
-/// Eski seans CSV'sinin ad başı (`seans_alan_kaydi.py`: `PEMF_alan_…csv`) ve uygulama yedeğinin uzantısı.
+/// Eski seans CSV'sinin ad başı (`session_field_log.py`: `PEMF_alan_…csv`) ve uygulama yedeğinin uzantısı.
 pub const MASAUSTU_CSV_ON: &str = "PEMF_alan_";
 pub const YEDEK_UZANTISI: &str = ".pemfbak";
 
@@ -1849,7 +1849,7 @@ pub enum ProfileRecord {
 /// ⚠️ SAĞDAKİ ADLAR MANİFEST ANAHTARIDIR (`models.home` / `models.vet` / `models.research`).
 /// `research-2.zip` ayrı bir profil DEĞİL, `model_parts` parçasıdır → "research"e eşlenir.
 ///
-/// Sürüklenme kapısı: `launcher/tests/test_profil_modul_haritasi.py` (kaynak = make_model_zip.py).
+/// Sürüklenme kapısı: `launcher/tests/test_profile_module_map.py` (kaynak = make_model_zip.py).
 pub const PROFIL_MODULLERI: [(&str, &str); 18] = [
     ("cat_disease", "home"),
     ("cat_landmark", "home"),
@@ -2276,11 +2276,11 @@ mod tests {
         }
     }
 
-    /// INC-C-35 (1)(b): ortak örnek tablosu — backend'in (`seans_alan_kaydi.py`) dosyayı yazdığı klasör "Ayrıntı" listesinde ÇIKAR.
-    /// Python yarısı: backend/server/tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py aynı tabloyu GERÇEK çözücüyle koşar.
+    /// INC-C-35 (1)(b): ortak örnek tablosu — backend'in (`session_field_log.py`) dosyayı yazdığı klasör "Ayrıntı" listesinde ÇIKAR.
+    /// Python yarısı: backend/server/tests/test_INCC35_uninstall_external_records.py aynı tabloyu GERÇEK çözücüyle koşar.
     #[test]
     fn KRITIK_INC_C35_dis_kayit_yerleri_backendin_yazdigi_klasoru_LISTELER() {
-        let tablo: serde_json::Value = serde_json::from_str(include_str!("../tests/veri/dis_kayit_yerleri.json")).unwrap();
+        let tablo: serde_json::Value = serde_json::from_str(include_str!("../tests/data/external_records.json")).unwrap();
         let ornekler = tablo["ornekler"].as_array().unwrap();
         assert!(ornekler.len() >= 4, "tablo boşaldı");
         for o in ornekler {
@@ -2487,7 +2487,7 @@ mod tests {
         let kur = d.path().join("Local").join("PEMF Vet Client");
         let veri = d.path().join("veri").join("PEMF_GUI");
         let kokler = [pemf.clone(), kur.clone()];
-        let mesaj = crate::dil::t("rust.yedek.pemfKokuAltinda");
+        let mesaj = crate::lang::t("rust.yedek.pemfKokuAltinda");
         let ps = pemf.to_string_lossy().into_owned();
         let mut hedefler = vec![
             pemf.join("yedek_hic_yok"),
@@ -2508,7 +2508,7 @@ mod tests {
         let onekli = PathBuf::from(format!(r"\\?\{}", h.path().display()));
         assert_eq!(
             yedek_hedefi_gecerli_mi(&onekli, v.path(), &[], ""),
-            Err(crate::dil::t("rust.yedek.ayniSurucu")),
+            Err(crate::lang::t("rust.yedek.ayniSurucu")),
             "önekli aynı sürücü hedefi kabul edildi"
         );
         let kok_disi = pemf_kokleri(
@@ -2786,7 +2786,7 @@ mod tests {
             // geçirmiyordu → operatör tezgâh sonrası "açtım" sanıp açamıyordu. KOŞULSUZ eklenir;
             // varsayılan "0" backend'in fail-safe'iyle AYNI, ortamdaki değer korunur.
             ENV_ARASTIRMA_AIPRO,
-            // JETON KAPISI (2026-09-13): `backend/server/src/pemf_backend/security/jeton.py` hazırdı ve `ai_router`a bağlıydı ama
+            // JETON KAPISI (2026-09-13): `backend/server/src/pemf_backend/security/token.py` hazırdı ve `ai_router`a bağlıydı ama
             // launcher bayrağı geçirmiyordu → makinede `PEMF_JETON_ENFORCED=1` yazılsa bile
             // launcher'dan açılan backend görmüyordu (jeton HİÇ düşmüyordu). KOŞULSUZ eklenir;
             // varsayılan "0" = bugünkü canlı davranış (satış açılmadı, modül tam no-op),
@@ -2998,7 +2998,7 @@ mod tests {
         assert!(!yerel_grup_karari(4, "", ""));
         // #22 (2026-11-12): bu makinede Y182 grubu GERÇEKTEN kurulu olabilir — değişken yokken sonuç ADLA bulunan geçerli yerel grup,
         // yoksa None (ortama bağlı sahte kırmızı yok; ad yolu `KRITIK_T_g_paylasilan_grup_ortam_YOKKEN_ADIYLA_bulunur`ta saf ölçülür).
-        let adla = grup_adindan_sid(crate::paylasim::GRUP_ADI).filter(|s| ozel_grup_sid_bicimi_mi(s) && bu_makinenin_yerel_grubu_mu(s));
+        let adla = grup_adindan_sid(crate::share::GRUP_ADI).filter(|s| ozel_grup_sid_bicimi_mi(s) && bu_makinenin_yerel_grubu_mu(s));
         assert_eq!(paylasilan_grup_sid(|_| None), adla);
         assert_eq!(paylasilan_grup_sid(|k| (k == ENV_DATA_GROUP_SID).then(|| "S-1-5-32-545".to_string())), None);
         // Biçim tutar ama bu makinede YOK (RID 4294967295 kullanılmaz) → çözülemez → reddedilir (gerçek LookupAccountSid yolu).

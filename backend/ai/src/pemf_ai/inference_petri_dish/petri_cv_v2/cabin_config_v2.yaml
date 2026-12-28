@@ -87,7 +87,7 @@ camera:
   up_cabin: [0.0, 0.0, 1.0]                 # isaretin UST kenari ARKA duvara (+Z); kameranin goruntu ustu de arka duvar
   to_marker_cm: 40.3
   to_origin_cm: 23.2
-  intrinsics_npz: cv_ortak/kalibrasyon/pusat_fhd_1920x1080_M2.npz   # T2D-2: Pusat FHD 1920×1080 (Tezgâh-2 M2, f=1279,8); göreli → YAML dizini, yoksa pemf_ai kökü; kenar oranı farklı karede yaklaşık K
+  intrinsics_npz: cv_common/calibration/pusat_fhd_1920x1080_M2.npz   # T2D-2: Pusat FHD 1920×1080 (Tezgâh-2 M2, f=1279,8); göreli → YAML dizini, yoksa pemf_ai kökü; kenar oranı farklı karede yaklaşık K
 
 
 # =============================================================================

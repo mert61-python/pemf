@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """Yara Kapanma (Scratch) modülü — cell'siz koşan davranış kilitleri.
 
-Plan: guii/scratch-entegrasyon-plani.md §6. Kapsam:
+Plan: docs/scratch-integration-plan.md §6. Kapsam:
   * compute_closure_metrics KESİN değerler (sentetik dikey-yara maskesi)
   * draw_analysis ROI YÖN doğrulaması (yatay/dikey kırmızı çizgi pikselleri)
   * torch.load patch'inin GLOBAL OLMADIĞI (sahte-torch stub — CI'da torch yok)
@@ -22,16 +22,17 @@ import types
 import numpy as np
 import pytest
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 
 KOK = kok()
-MODUL_YOLU = KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py"
+MODUL_YOLU = KOK / "backend/ai/src/pemf_ai" / "inference_scratch_assay" / "inference_scratch_assay.py"
 
 
 def _modul():
-    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+    import pemf_ai.inference_scratch_assay.inference_scratch_assay as m
 
     return m
 
@@ -175,7 +176,7 @@ class _SahtePred:
             "_binary": binary,
         }
         if compute_closure:
-            import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+            import pemf_ai.inference_scratch_assay.inference_scratch_assay as m
 
             cm = m.compute_closure_metrics(binary, pixel_mm=pixel_mm, scratch_yonu=scratch_yonu)
             cm["pixel_mm"] = pixel_mm

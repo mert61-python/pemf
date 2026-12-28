@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit import capraz
+from pemf_testkit import cross as capraz
 
 EN = {"X-PEMF-Dil": "en"}
 

@@ -4,7 +4,7 @@ import { supabase } from './supabase'
 /* ============================================================
    KULLANIM SAYACI (2026-08-13) — "indirme" değil BENZERSİZ KULLANIM.
 
-   Kaynak: Supabase `usage_counts()` RPC (bkz. database/supabase_kullanim_sayaci.sql).
+   Kaynak: Supabase `usage_counts()` RPC (bkz. database/supabase_usage_counter.sql).
 
    NEDEN DEĞİŞTİ: site GitHub Releases `download_count` gösteriyordu ve o sayı "kaç kişi"
    DEĞİL "kaç indirme"dir. İki şişme kaynağı ölçülmüştü: (1) client her sürümde kendini

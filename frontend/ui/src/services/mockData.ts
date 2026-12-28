@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { DashboardSnapshot } from "@/types/domain";
-import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 
 /**
  * Boş başlangıç snapshot — DEMO VERİ YOK.

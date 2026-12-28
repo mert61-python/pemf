@@ -7,7 +7,7 @@ fazla süre alırdı.
 
 NASIL: seans sürerken `INTERVAL_S`de bir, var olan `session_parameters` tablosuna tek satır yazılır (üzerine). Tabloya sütun EKLENMEZ:
 2.4.3'e dönülürse eski sürüm aynı dosyayı okur, bu satırları yok sayar. Yazan döngü sensör kalıcılık döngüsüdür; süre bekçisi (güvenlik)
-veritabanını BEKLEMEZ. Okuyan: `thdb_telemetri._seansin_son_kaniti`, `thdb_seans.recover_stale_active_sessions / interrupted_session`."""
+veritabanını BEKLEMEZ. Okuyan: `thdb_telemetry._seansin_son_kaniti`, `thdb_session.recover_stale_active_sessions / interrupted_session`."""
 
 from __future__ import annotations
 
@@ -45,9 +45,9 @@ def tick(session: dict, get_db, now_mono: float | None = None) -> bool:
     if db is None:
         return False
     if session.get("tur") == "ai_pro":
-        from pemf_backend.ai import ai_pro_surus_muhasebesi
+        from pemf_backend.ai import ai_pro_drive_accounting
 
-        driven = ai_pro_surus_muhasebesi.surulen_s(sid)
+        driven = ai_pro_drive_accounting.surulen_s(sid)
         if driven is not None:
             db.set_session_parameter(sid, DRIVEN_PARAMETER, f"{driven:.1f}", "sn")
     if not db.set_session_parameter(sid, PARAMETER, f"{time.time():.1f}", "epoch"):

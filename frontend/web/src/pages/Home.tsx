@@ -2,10 +2,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BRAND, CLIENT, FREE_MODE, LAUNCHER_STEPS, PLANS } from '../config'
-import { planKisaFiyat } from '../lib/planFiyat'
+import { planKisaFiyat } from '../lib/planPrice'
 import DownloadButtons from '../components/DownloadButtons'
-import KabinCizimi from '../components/KabinCizimi'
-import { EkranGorseli, KabinNotu, Levha, type LevhaSatiri } from '../components/SayfaParcalari'
+import CabinDrawing from '../components/CabinDrawing'
+import { EkranGorseli, KabinNotu, Levha, type LevhaSatiri } from '../components/PageParts'
 import { useTranslation } from 'react-i18next'
 
 /** "Kabininiz var mı?" sorusunun altındaki bir ziyaretçi türü: ne yapabileceği + programın o ekranı. */
@@ -72,7 +72,7 @@ export default function Home() {
           {/* [W adım 1 / ampirik-1] `min-w-0`: ızgara öğesinin OTOMATİK minimum genişliği (min-content)
               320 px telefonda parçayı şişirip SAYFAYI yatay kaydırılabilir yapıyordu. */}
           <div className="min-w-0 lg:pl-6">
-            <KabinCizimi />
+            <CabinDrawing />
           </div>
         </div>
       </section>
@@ -85,19 +85,19 @@ export default function Home() {
             <div className="min-w-0 space-y-12 lg:pr-12">
               <h3 className="text-primary">{t('ana.soru.var')}</h3>
               <Kisi baslik={t('ana.kisi.veteriner.baslik')} metin={t('ana.kisi.veteriner.metin')}>
-                <EkranGorseli ad="kartlar" en={1100} boy={616} alt={t('ana.kisi.veteriner.gorsel')} />
+                <EkranGorseli ad="cards" en={1100} boy={616} alt={t('ana.kisi.veteriner.gorsel')} />
               </Kisi>
               <Kisi baslik={t('ana.kisi.arastirmaci.baslik')} metin={t('ana.kisi.arastirmaci.metin')}>
-                <EkranGorseli ad="deney" en={1100} boy={616} alt={t('ana.kisi.arastirmaci.gorsel')} />
+                <EkranGorseli ad="experiment" en={1100} boy={616} alt={t('ana.kisi.arastirmaci.gorsel')} />
               </Kisi>
             </div>
             <div className="min-w-0 space-y-12 border-t border-border pt-12 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
               <h3 className="text-primary">{t('ana.soru.yok')}</h3>
               <Kisi baslik={t('ana.kisi.sahip.baslik')} metin={t('ana.kisi.sahip.metin')}>
-                <EkranGorseli ad="kedi" en={1100} boy={616} alt={t('ana.kisi.sahip.gorsel')} />
+                <EkranGorseli ad="cat" en={1100} boy={616} alt={t('ana.kisi.sahip.gorsel')} />
               </Kisi>
               <Kisi baslik={t('ana.kisi.gosterim.baslik')} metin={t('ana.kisi.gosterim.metin')}>
-                <EkranGorseli ad="gosterim" en={1100} boy={616} alt={t('ana.kisi.gosterim.gorsel')} />
+                <EkranGorseli ad="demo" en={1100} boy={616} alt={t('ana.kisi.gosterim.gorsel')} />
               </Kisi>
             </div>
           </div>
@@ -113,8 +113,8 @@ export default function Home() {
           </div>
           {/* Telefonda yalnız telefon ekranı: 350 px'e inen bilgisayar görüntüsü okunmuyor (gizliyken indirilmez de). */}
           <div className="mt-10 grid items-end gap-6 sm:grid-cols-[minmax(0,1fr)_21.5%]">
-            <EkranGorseli ad="seans" en={1600} boy={1032} alt={t('ana.seans.gorselBilgisayar')} className="max-sm:hidden" />
-            <EkranGorseli ad="seans-tel" en={585} boy={1266} alt={t('ana.seans.gorselTelefon')} className="mx-auto max-w-72" />
+            <EkranGorseli ad="session" en={1600} boy={1032} alt={t('ana.seans.gorselBilgisayar')} className="max-sm:hidden" />
+            <EkranGorseli ad="session-phone" en={585} boy={1266} alt={t('ana.seans.gorselTelefon')} className="mx-auto max-w-72" />
           </div>
           <dl className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
             {SEANS_MADDELERI.map((m) => (

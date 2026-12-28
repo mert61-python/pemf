@@ -5,7 +5,7 @@ geçersiz bobin reddi + toplu (batch) yönlendirme + durdurma mekanizması. Dona
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit.topoloji import ESP_BOBIN  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+from pemf_testkit.topology import ESP_BOBIN  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
 
 
 @pytest.fixture(scope="module")

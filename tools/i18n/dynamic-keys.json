@@ -1,0 +1,607 @@
+{
+ "aciklama": "K-3 dinamik anahtar izin listesi (tools/i18n/tests/test_i18n_key_K3.py). İlk argümanı değişmez dizgi olmayan çeviri çağrısı yalnız burada ise geçer; önek + değerlerin HEPSİ katalogda olmalı. Kayıt: {yuzey, dosya, ifade (satırda geçen ayırt edici parça), onek, degerler: [...], gerekce}. Değer kümesi KAPALI olmalı (enum / sabit tablo); açık kümeli değer (kullanıcı girdisi, sunucu metni) dinamik anahtar OLAMAZ — eşlemesiz değer olduğu gibi gösterilir (T8).",
+ "izinler": [
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/common/translate.py",
+   "ifade": "t(f\"tarih.ay.",
+   "onek": "tarih.ay.",
+   "degerler": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+   "gerekce": "tarih_metni: ay adı ayın numarasından (datetime.month 1–12)"
+  },
+  {
+   "yuzey": "launcher",
+   "dosya": "launcher/core/src/lang.rs",
+   "ifade": "t_ile(anahtar, &[])",
+   "onek": "",
+   "degerler": [],
+   "gerekce": "çevirmenin iç geçişi: t(anahtar) → t_ile(anahtar, boş parametre) — anahtarı çağıran verir (o çağrı statik denetlenir)"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/components/Header.tsx",
+   "ifade": "t(n.anahtar)",
+   "onek": "",
+   "degerler": ["ortak.nav.ozellikler", "ortak.nav.fiyatlandirma", "ortak.nav.indir", "ortak.nav.destek"],
+   "gerekce": "menü etiketi config.ts NAV'da ANAHTAR olarak saklanır (modül düzeyi sabit deseni) — değer kümesi NAV dizisi"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/components/Footer.tsx",
+   "ifade": "t(n.anahtar)",
+   "onek": "",
+   "degerler": ["ortak.nav.ozellikler", "ortak.nav.fiyatlandirma", "ortak.nav.indir", "ortak.nav.destek"],
+   "gerekce": "menü etiketi config.ts NAV'da ANAHTAR olarak saklanır (modül düzeyi sabit deseni) — değer kümesi NAV dizisi"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/NotFound.tsx",
+   "ifade": "t(n.anahtar)",
+   "onek": "",
+   "degerler": ["ortak.nav.ozellikler", "ortak.nav.fiyatlandirma", "ortak.nav.indir", "ortak.nav.destek"],
+   "gerekce": "menü etiketi config.ts NAV'da ANAHTAR olarak saklanır (modül düzeyi sabit deseni) — değer kümesi NAV dizisi"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Home.tsx",
+   "ifade": "t(BRAND.sloganAnahtari)",
+   "onek": "",
+   "degerler": ["ana.slogan"],
+   "gerekce": "ana sayfa başlığı config.ts BRAND'da ANAHTAR olarak saklanır (modül düzeyi sabit deseni)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/components/domain/aipro/FocusSummary.tsx",
+   "ifade": "t(`ai.pro.onay.odak.kip.${k}`)",
+   "onek": "ai.pro.onay.odak.kip.",
+   "degerler": ["KUYUCUK", "TUM_PETRI"],
+   "gerekce": "ODK (istem 45): onay ekranındaki petri kipi seçicisi — değer kümesi KAPALI (`PETRI_KIPLERI` = KUYUCUK / TUM_PETRI, sunucu `ai_pro_hedef.ODAK_PETRI_KIPLERI` ile aynı), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/components/domain/aipro/FocusSummary.tsx",
+   "ifade": "t(`ai.pro.onay.odak.amac.${a}`)",
+   "onek": "ai.pro.onay.odak.amac.",
+   "degerler": ["odakli", "en_yuksek"],
+   "gerekce": "IK1 · Y386: onay ekranındaki sürüş amacı (Odaklı / Hedefte en yüksek alan) — değer kümesi KAPALI (`AMACLAR` + `amacOku`, sunucu `oneri.AMACLAR` ile aynı), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "i18n.t(k as never)",
+   "onek": "",
+   "degerler": ["ai.hastalik.form.ates", "ai.hastalik.form.kilo", "ai.hastalik.form.nabiz", "ai.hastalik.ozellik.atesSemptom", "ai.hastalik.ozellik.burunAkintisi", "ai.hastalik.ozellik.deriLezyonu", "ai.hastalik.ozellik.gozAkintisi", "ai.hastalik.ozellik.halsizlik", "ai.hastalik.ozellik.hapsirik", "ai.hastalik.ozellik.istahKaybi", "ai.hastalik.ozellik.kiloKaybi", "ai.hastalik.ozellik.sikayetSuresi", "ai.hastalik.ozellik.topallama", "ai.hastalik.ozellik.zorSolunum", "ai.hastalik.semptom.dehidrasyon", "ai.hastalik.semptom.ishal", "ai.hastalik.semptom.kusma", "ai.hastalik.semptom.oksuruk", "hasta.form.yasEtiketi"],
+   "gerekce": "SHAP özellik adı DISEASE_FEATURE_TR'de ANAHTAR olarak saklanır (K-7 / KURALLAR §4.7 deseni); değer kümesi KAPALI (19 özellik), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "t(a.etiket as never)",
+   "onek": "",
+   "degerler": ["ai.petri.ayar.kuyuSkorEsigi.etiket", "ai.petri.ayar.kuyuSkorEsigi.ipucu", "ai.petri.ayar.resizeMax.etiket", "ai.petri.ayar.resizeMax.ipucu"],
+   "gerekce": "Petri gelişmiş ayar tablosu (alan etiketi) PETRI_AYAR_ALANLARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (2 alan × etiket / ipucu; T3 · Y193), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "t(a.ipucu as never)",
+   "onek": "",
+   "degerler": ["ai.petri.ayar.kuyuSkorEsigi.etiket", "ai.petri.ayar.kuyuSkorEsigi.ipucu", "ai.petri.ayar.resizeMax.etiket", "ai.petri.ayar.resizeMax.ipucu"],
+   "gerekce": "Petri gelişmiş ayar tablosu (alan ipucu) PETRI_AYAR_ALANLARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (2 alan × etiket / ipucu; T3 · Y193), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "i18n.t(e.label as never)",
+   "onek": "",
+   "degerler": ["ai.ckd.alan.al", "ai.ckd.alan.ane", "ai.ckd.alan.appet", "ai.ckd.alan.ba", "ai.ckd.alan.bgr", "ai.ckd.alan.bp", "ai.ckd.alan.bu", "ai.ckd.alan.cad", "ai.ckd.alan.dm", "ai.ckd.alan.hemo", "ai.ckd.alan.htn", "ai.ckd.alan.pc", "ai.ckd.alan.pcc", "ai.ckd.alan.pcv", "ai.ckd.alan.pe", "ai.ckd.alan.pot", "ai.ckd.alan.rbc", "ai.ckd.alan.rc", "ai.ckd.alan.sc", "ai.ckd.alan.sg", "ai.ckd.alan.sod", "ai.ckd.alan.su", "ai.ckd.alan.wc", "hasta.form.yasEtiketi"],
+   "gerekce": "CKD alan etiketi (ön-kontrol bildirimi + SHAP satırı): CKD_NUMERIC / CKD_CATEGORICAL tablosunda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI, kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "t(label as never)",
+   "onek": "",
+   "degerler": ["ai.ckd.alan.al", "ai.ckd.alan.ane", "ai.ckd.alan.appet", "ai.ckd.alan.ba", "ai.ckd.alan.bgr", "ai.ckd.alan.bp", "ai.ckd.alan.bu", "ai.ckd.alan.cad", "ai.ckd.alan.dm", "ai.ckd.alan.hemo", "ai.ckd.alan.htn", "ai.ckd.alan.pc", "ai.ckd.alan.pcc", "ai.ckd.alan.pcv", "ai.ckd.alan.pe", "ai.ckd.alan.pot", "ai.ckd.alan.rbc", "ai.ckd.alan.rc", "ai.ckd.alan.sc", "ai.ckd.alan.sg", "ai.ckd.alan.sod", "ai.ckd.alan.su", "ai.ckd.alan.wc", "hasta.form.yasEtiketi"],
+   "gerekce": "CKD form alan etiketi: CKD_NUMERIC / CKD_CATEGORICAL tablosunda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI, kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "t(lbl as never)",
+   "onek": "",
+   "degerler": ["ai.ckd.secenek.anormal", "ai.ckd.secenek.evet", "ai.ckd.secenek.hayir", "ai.ckd.secenek.iyi", "ai.ckd.secenek.kotu", "ai.ckd.secenek.normal", "ai.ckd.secenek.var", "ai.ckd.secenek.yok"],
+   "gerekce": "CKD kategorik seçenek etiketi: CKD_NUMERIC / CKD_CATEGORICAL tablosunda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI, kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "return k ? i18n.t(k as never) : sinif;",
+   "onek": "",
+   "degerler": ["ai.ses.sinif.agri", "ai.ses.sinif.anneCagrisi", "ai.ses.sinif.avModu", "ai.ses.sinif.ciftlesme", "ai.ses.sinif.dinlenme", "ai.ses.sinif.kavga", "ai.ses.sinif.kizgin", "ai.ses.sinif.mutlu", "ai.ses.sinif.savunma", "ai.ses.sinif.uyari"],
+   "gerekce": "Ses sınıfı adı CATSOUND_ANAHTARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (10 sınıf), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "return k ? i18n.t(k as never) : ad;",
+   "onek": "",
+   "degerler": ["ai.ct.sinif.tas", "ai.ct.sinif.bobrek", "ai.ct.sinif.kist"],
+   "gerekce": "CT sınıf adı CT_ANAHTARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (3 sınıf), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "return k ? i18n.t(k as never) : derece;",
+   "onek": "",
+   "degerler": ["ai.patoloji.derece.g0", "ai.patoloji.derece.g1", "ai.patoloji.derece.g2", "ai.patoloji.derece.g3", "ai.patoloji.derece.g4"],
+   "gerekce": "Histopatoloji derecesi HISTO_ANAHTARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (5 derece), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "return k ? i18n.t(k as never) : organ;",
+   "onek": "",
+   "degerler": ["ai.organ.ad.akciger_sag", "ai.organ.ad.akciger_sol", "ai.organ.ad.bagirsak", "ai.organ.ad.bobrek", "ai.organ.ad.dalak", "ai.organ.ad.kalp", "ai.organ.ad.karaciger", "ai.organ.ad.mesane", "ai.organ.ad.mide", "ai.organ.ad.pankreas"],
+   "gerekce": "Organ adı ORGAN_ANAHTARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (10 organ), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "t(g.ad as never)",
+   "onek": "",
+   "degerler": ["ai.modul.segmentasyon.ad", "ai.scratch.galeri.analiz.ad", "ai.scratch.galeri.input.ad", "ai.scratch.galeri.kapanma.ad", "ai.scratch.galeri.overlay.ad", "ai.scratch.galeri.panel.ad", "ai.scratch.galeri.xai.ad"],
+   "gerekce": "Scratch galeri sekme adı SCRATCH_GALERI'de ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (7 görsel), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "ifade": "t(seciliGorsel.not as never)",
+   "onek": "",
+   "degerler": ["ai.scratch.galeri.analiz.not", "ai.scratch.galeri.input.not", "ai.scratch.galeri.kapanma.not", "ai.scratch.galeri.overlay.not", "ai.scratch.galeri.panel.not", "ai.scratch.galeri.seg.not", "ai.scratch.galeri.xai.not"],
+   "gerekce": "Scratch galeri açıklaması SCRATCH_GALERI'de ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (7 görsel), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/aiDetail.ts",
+   "ifade": "i18n.t(anahtar as never, lng ? { lng } : {})",
+   "onek": "",
+   "degerler": ["ai.etiket.E_avg", "ai.etiket.E_cancer", "ai.etiket.E_healthy", "ai.etiket.active", "ai.etiket.area", "ai.etiket.area_mm2", "ai.etiket.calibrated", "ai.etiket.cancer_reasons", "ai.etiket.cat_count", "ai.etiket.cell_area_mean", "ai.etiket.cell_area_median", "ai.etiket.centroid_cabin_cm", "ai.etiket.class", "ai.etiket.class_counts", "ai.etiket.class_name", "ai.etiket.classes", "ai.etiket.closure", "ai.etiket.closure_pct", "ai.etiket.closure_uyari", "ai.etiket.conf", "ai.etiket.confidence", "ai.etiket.coord_frame", "ai.etiket.counts", "ai.etiket.coverage_ratio", "ai.etiket.detected", "ai.etiket.detections", "ai.etiket.device", "ai.etiket.disease", "ai.etiket.driven", "ai.etiket.durationMin", "ai.etiket.duty", "ai.etiket.eField", "ai.etiket.eylem", "ai.etiket.fgs_score", "ai.etiket.fgs_total", "ai.etiket.freq", "ai.etiket.gap_area_mm2", "ai.etiket.grade", "ai.etiket.healthy_regions", "ai.etiket.inference_ms", "ai.etiket.label", "ai.etiket.localized", "ai.etiket.low_confidence", "ai.etiket.max_gap_um", "ai.etiket.mean_gap_um", "ai.etiket.method", "ai.etiket.mm_per_px", "ai.etiket.n_cancer", "ai.etiket.n_cancer_pixels", "ai.etiket.n_cells", "ai.etiket.n_detections", "ai.etiket.n_healthy", "ai.etiket.n_masks", "ai.etiket.n_organs", "ai.etiket.n_patients", "ai.etiket.n_tumor", "ai.etiket.n_wells", "ai.etiket.n_wells_cancer", "ai.etiket.name", "ai.etiket.nokta_gorunurlugu_dogrulanmadi", "ai.etiket.note", "ai.etiket.organ", "ai.etiket.organId", "ai.etiket.organName", "ai.etiket.organ_name", "ai.etiket.organs", "ai.etiket.pain", "ai.etiket.pain_level", "ai.etiket.pemf_gecerli", "ai.etiket.pemf_kapisi", "ai.etiket.pemf_source", "ai.etiket.pemf_valid", "ai.etiket.perCoil", "ai.etiket.phase", "ai.etiket.pixel_mm", "ai.etiket.pose_type", "ai.etiket.prediction", "ai.etiket.predictions", "ai.etiket.prob", "ai.etiket.prob_KIRC", "ai.etiket.probDiger", "ai.etiket.prob_pct", "ai.etiket.probabilities", "ai.etiket.probability", "ai.etiket.recommendation", "ai.etiket.reliability", "ai.etiket.reliable", "ai.etiket.remainingSec", "ai.etiket.result", "ai.etiket.results", "ai.etiket.risk", "ai.etiket.risk_level", "ai.etiket.score_mean", "ai.etiket.score_min", "ai.etiket.scratch_yonu", "ai.etiket.sessionActive", "ai.etiket.severity", "ai.etiket.source", "ai.etiket.stage", "ai.etiket.summary", "ai.etiket.surulebilir", "ai.etiket.target", "ai.etiket.top_1_class", "ai.etiket.top_1_prob", "ai.etiket.top_2_class", "ai.etiket.top_2_prob", "ai.etiket.top_3_class", "ai.etiket.top_3_prob", "ai.etiket.top_k", "ai.etiket.top_probability", "ai.etiket.tumor_id", "ai.etiket.tumor_regions", "ai.etiket.tumors", "ai.etiket.uyari", "ai.etiket.warnings", "ai.etiket.well_id", "ai.etiket.wells", "ai.girdi.audio", "ai.girdi.clinical", "ai.girdi.csv", "ai.girdi.form", "ai.girdi.image", "ai.deger.abnormal", "ai.deger.akciger_sag", "ai.deger.akciger_sol", "ai.deger.angry", "ai.deger.aruco", "ai.deger.aruco_pnp", "ai.deger.bagirsak", "ai.deger.bobrek", "ai.deger.cabin_aruco", "ai.deger.cabin_cst_phantom_box", "ai.deger.cabin_placement", "ai.deger.cancer", "ai.deger.ckd", "ai.deger.coil_ring", "ai.deger.conjunctivitis", "ai.deger.cst_phantom_box", "ai.deger.cyst", "ai.deger.dalak", "ai.deger.defence", "ai.deger.dorsal", "ai.deger.feline_asthma", "ai.deger.feline_calicivirus", "ai.deger.feline_chlamydiosis", "ai.deger.feline_herpesvirus", "ai.deger.feline_immunodeficiency_virus", "ai.deger.feline_infectious_peritonitis", "ai.deger.feline_leukemia_virus", "ai.deger.feline_panleukopenia", "ai.deger.feline_renal_disease", "ai.deger.fighting", "ai.deger.frontal", "ai.deger.fungal_infection", "ai.deger.gastroenteritis", "ai.deger.grade0", "ai.deger.grade1", "ai.deger.grade2", "ai.deger.grade3", "ai.deger.grade4", "ai.deger.happy", "ai.deger.healthy", "ai.deger.huntingmind", "ai.deger.hyperthyroidism", "ai.deger.idle", "ai.deger.inflammatory_bowel_disease", "ai.deger.intestinal_parasites", "ai.deger.kalp", "ai.deger.karaciger", "ai.deger.kidney", "ai.deger.kidney_cyst", "ai.deger.kidney_stone", "ai.deger.kirc", "ai.deger.kutu_butun", "ai.deger.lateral", "ai.deger.mating", "ai.deger.mesane", "ai.deger.mide", "ai.deger.mild", "ai.deger.mild_pain", "ai.deger.moderate", "ai.deger.moderate_pain", "ai.deger.mothercall", "ai.deger.negative", "ai.deger.no", "ai.deger.no_pain", "ai.deger.none", "ai.deger.normal", "ai.deger.notckd", "ai.deger.oblique", "ai.deger.other", "ai.deger.paining", "ai.deger.pancreatitis", "ai.deger.pankreas", "ai.deger.petri_diameter", "ai.deger.phantom_layout", "ai.deger.phantom_length", "ai.deger.pixel", "ai.deger.placement", "ai.deger.plate", "ai.deger.plate_grid", "ai.deger.positive", "ai.deger.resting", "ai.deger.ringworm", "ai.deger.running", "ai.deger.severe", "ai.deger.severe_pain", "ai.deger.sphinx", "ai.deger.standing", "ai.deger.stone", "ai.deger.stopped", "ai.deger.tumor", "ai.deger.unknown", "ai.deger.updated", "ai.deger.upper_respiratory_infection", "ai.deger.warning", "ai.deger.yes"],
+   "gerekce": "Etiket / girdi / değer tabloları (DETAIL_LABELS, INPUT_LABELS, VALUE_LABELS) katalog ANAHTARI saklar (KURALLAR §4.5); değer kümesi KAPALI (217 tablo girdisi), kullanıcı girdisi değil. Veri yolu (`trValue`) `lng: \"tr\"` ile TR'yi zorlar"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/followSeries.ts",
+   "ifade": "i18n.t(olcut.etiket as never)",
+   "onek": "",
+   "degerler": ["ai.pro.metrik.guven", "ai.pro.profil.fantom.hedefEtiketi", "ai.pro.profil.petri.hedefEtiketi", "ai.scratch.galeri.kapanma.ad"],
+   "gerekce": "Ölçüt etiketi IZLENEN_OLCUTLER / VARSAYILAN_OLCUT'ta ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (3 modül + varsayılan), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/components/domain/SessionDetailModal.tsx",
+   "ifade": "i18n.t(anahtar as never)",
+   "onek": "",
+   "degerler": ["seans.durum.aborted_recovered", "seans.durum.active", "seans.durum.canceled", "seans.durum.cancelled", "seans.durum.completed", "seans.durum.error", "seans.durum.failed", "seans.durum.in_progress", "seans.durum.interrupted", "seans.durum.pending", "seans.durum.running", "seans.durum.stopped", "seans.durum.success"],
+   "gerekce": "Seans durumu etiketi STATUS_ANAHTARLARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (13 durum), sunucudan gelen ham durum dizgisi anahtara EŞLENİR, kendisi çevrilmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/sessionRow.ts",
+   "ifade": "i18n.t(anahtar as never)",
+   "onek": "",
+   "degerler": ["seans.durum.aborted_due_to_power", "seans.durum.aborted_recovered", "seans.durum.active", "seans.durum.canceled", "seans.durum.cancelled", "seans.durum.completed", "seans.durum.emergency_stopped", "seans.durum.error", "seans.durum.failed", "seans.durum.hardware_rejected", "seans.durum.in_progress", "seans.durum.interrupted", "seans.durum.pending", "seans.durum.running", "seans.durum.stopped", "seans.durum.success"],
+   "gerekce": "Seans durumu etiketi STATUS_ANAHTARLARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (16 durum), sunucudan gelen ham durum dizgisi anahtara EŞLENİR, kendisi çevrilmez"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
+   "ifade": "ceviri.t(etiket_anahtari)",
+   "onek": "ai.etiket.",
+   "degerler": ["area_mm2", "bulunamadi_mesaji", "cancer_reasons", "cat_count", "class", "class_counts", "class_name", "closure", "closure_pct", "closure_uyari", "conf", "confidence", "counts", "coverage_ratio", "detected", "disease", "eylem", "fgs_score", "fgs_total", "gap_area_mm2", "grade", "healthy_regions", "label", "localized", "max_gap_um", "mean_gap_um", "n_cancer", "n_cells", "n_detections", "n_healthy", "n_masks", "n_organs", "n_patients", "n_tumor", "n_tumors", "n_wells", "n_wells_cancer", "not", "note", "organ", "organ_name", "organs", "pain", "pain_level", "pemf_gecerli", "pemf_kapisi", "pemf_valid", "pose_type", "predicted_class", "prediction", "prob", "prob_pct", "probability", "probability_sick", "recommendation", "reliability", "reliable", "result", "risk", "risk_level", "scratch_yonu", "severity", "stage", "summary", "surulebilir", "top_1_class", "top_1_prob", "top_2_class", "top_2_prob", "top_3_class", "top_3_prob", "tumor_regions", "uyari", "warnings", "yon_notu"],
+   "gerekce": "PDF etiketi: ETIKETLER tablosu alan kimliğini katalog ANAHTARINA eşler (KURALLAR §4.5; K-7); kimlik kümesi KAPALI (tablo)"
+  },  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
+   "ifade": "ceviri.t(etiket_anahtari)",
+   "onek": "ai.deger.",
+   "degerler": ["abnormal", "aggregate_reticulocyte", "akciger_sag", "akciger_sol", "angry", "bagirsak", "bobrek", "cancer", "ckd", "conjunctivitis", "cyst", "dalak", "defence", "dorsal", "erythrocyte", "feline_asthma", "feline_calicivirus", "feline_chlamydiosis", "feline_herpesvirus", "feline_immunodeficiency_virus", "feline_infectious_peritonitis", "feline_leukemia_virus", "feline_panleukopenia", "feline_renal_disease", "fighting", "frontal", "fungal_infection", "gastroenteritis", "grade0", "grade1", "grade2", "grade3", "grade4", "happy", "healthy", "huntingmind", "hyperthyroidism", "inflammatory_bowel_disease", "intestinal_parasites", "kalp", "karaciger", "kidney", "kidney_cyst", "kidney_stone", "kirc", "kutu_butun", "lateral", "mating", "mesane", "mide", "mild", "mild_pain", "moderate", "moderate_pain", "mothercall", "negative", "no", "no_pain", "none", "normal", "notckd", "oblique", "other", "paining", "pancreatitis", "pankreas", "positive", "punctate_reticulocyte", "resting", "ringworm", "severe", "severe_pain", "sick", "sphinx", "standing", "stone", "tumor", "unknown", "upper_respiratory_infection", "warning", "yes"],
+   "gerekce": "PDF alan etiketi yedeği: DEGERLER tablosu (kapalı küme) — iç içe sözlükte alan adı değer tablosunda da aranır"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
+   "ifade": "ceviri.t(deger_anahtari)",
+   "onek": "ai.deger.",
+   "degerler": ["abnormal", "aggregate_reticulocyte", "akciger_sag", "akciger_sol", "angry", "bagirsak", "bobrek", "cancer", "ckd", "conjunctivitis", "cyst", "dalak", "defence", "dorsal", "erythrocyte", "feline_asthma", "feline_calicivirus", "feline_chlamydiosis", "feline_herpesvirus", "feline_immunodeficiency_virus", "feline_infectious_peritonitis", "feline_leukemia_virus", "feline_panleukopenia", "feline_renal_disease", "fighting", "frontal", "fungal_infection", "gastroenteritis", "grade0", "grade1", "grade2", "grade3", "grade4", "happy", "healthy", "huntingmind", "hyperthyroidism", "inflammatory_bowel_disease", "intestinal_parasites", "kalp", "karaciger", "kidney", "kidney_cyst", "kidney_stone", "kirc", "kutu_butun", "lateral", "mating", "mesane", "mide", "mild", "mild_pain", "moderate", "moderate_pain", "mothercall", "negative", "no", "no_pain", "none", "normal", "notckd", "oblique", "other", "paining", "pancreatitis", "pankreas", "positive", "punctate_reticulocyte", "resting", "ringworm", "severe", "severe_pain", "sick", "sphinx", "standing", "stone", "tumor", "unknown", "upper_respiratory_infection", "warning", "yes"],
+   "gerekce": "PDF değer metni: DEGERLER tablosu bilinen model çıktısını katalog ANAHTARINA eşler; bilinmeyen değer çevrilmeden aynen yazılır (T8)"
+  },  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
+   "ifade": "ceviri.t(belirti_anahtari)",
+   "onek": "ai.belirti.",
+   "degerler": ["Age", "Appetite_Loss_bin", "Body_Temperature", "Coughing_bin", "Diarrhea_bin", "Duration_days", "Eye_Discharge_bin", "Heart_Rate", "Labored_Breathing_bin", "Lameness_bin", "Nasal_Discharge_bin", "Skin_Lesions_bin", "Vomiting_bin", "Weight", "has_Dehydration", "has_Fever", "has_Lethargy", "has_Sneezing", "has_Weight_Loss"],
+   "gerekce": "PDF belirti adı: BELIRTILER tablosu model girdi adını katalog ANAHTARINA eşler (kapalı küme); bilinmeyen ad HAM yazılmaz"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(durum_anahtari)",
+   "onek": "seans.durum.",
+   "degerler": ["aborted_due_to_power", "aborted_recovered", "active", "canceled", "cancelled", "completed", "emergency_stopped", "error", "failed", "hardware_rejected", "in_progress", "interrupted", "pending", "running", "stopped", "success"],
+   "gerekce": "Seans durumu etiketi DURUM_ETIKETLERI'nde ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (16 durum), DB'den gelen ham durum anahtara EŞLENİR, kendisi çevrilmez; bilinmeyen durum ham (baş harfi büyük) yazılır"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(mod_anahtari)",
+   "onek": "seans.mod.",
+   "degerler": ["manuel", "otomatik"],
+   "gerekce": "Seans modu etiketi MOD_ETIKETLERI'nde ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (Manuel / Otomatik), DB'den gelen ham mod anahtara EŞLENİR, kendisi çevrilmez; bilinmeyen mod ('AI', serbest metin) çevrilmeden aynen döner"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(hedef_anahtari)",
+   "onek": "seans.hedef.",
+   "degerler": ["bagDokusuTamiri", "dokuIyilesmesi", "eklemAgrisi", "enflamasyonAzaltma", "kasSpazmi", "kirikIyilesmesi", "odemAzaltma", "sinirRejenerasyonu"],
+   "gerekce": "Hedef durumu etiketi HEDEF_ETIKETLERI'nde ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (arayüz AUTO_TARGETS, 8 hedef), DB'den gelen ham hedef anahtara EŞLENİR, kendisi çevrilmez; bilinmeyen hedef (serbest metin, eski kayıt) çevrilmeden aynen döner"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(kayit_hedef_anahtari)",
+   "onek": "seans.aiProMod.",
+   "degerler": ["tumPetri"],
+   "gerekce": "OTB T-9: AI Pro seans KAYDININ hedefi (`target_condition` = mühür etiketi, VERİ) AI_PRO_KAYIT_HEDEFI'nde ANAHTAR olarak saklanır; değer kümesi KAPALI (Tüm petri), bilinmeyen hedef çevrilmeden aynen döner"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/panel_publish.py",
+   "ifade": "ceviri.t(panel_anahtari)",
+   "onek": "ai.panel.",
+   "degerler": ["girdi", "tespit", "maske", "tumorler", "koordinat", "birlesik", "siniflama"],
+   "gerekce": "AI panel adı: PANEL_ADLARI / PETRI_PANEL_ADLARI panel anahtarını katalog ANAHTARINA eşler (kapalı küme); bilinmeyen panel anahtarın kendisiyle yayınlanır (T8)"
+  },  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/panel_publish.py",
+   "ifade": "ceviri.t(panel_anahtari)",
+   "onek": "ai.etiket.",
+   "degerler": ["predicted_class"],
+   "gerekce": "AI panel adı: 'Tahmin' paneli mevcut `ai.etiket.predicted_class` anahtarını kullanır (kapalı küme)"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/components/AppScreenshots.tsx",
+   "ifade": "t(s.baslik)",
+   "onek": "",
+   "degerler": ["ekranlar.ekran.profil.baslik", "ekranlar.ekran.teshis.baslik", "ekranlar.ekran.modeller.baslik", "ekranlar.ekran.seans.baslik", "ekranlar.ekran.kontrol.baslik", "ekranlar.ekran.panel.baslik", "ekranlar.ekran.hastalar.baslik", "ekranlar.ekran.gecmis.baslik"],
+   "gerekce": "ekran görüntüsü başlığı SHOTS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 8 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/components/AppScreenshots.tsx",
+   "ifade": "t(s.aciklama)",
+   "onek": "",
+   "degerler": ["ekranlar.ekran.profil.aciklama", "ekranlar.ekran.teshis.aciklama", "ekranlar.ekran.modeller.aciklama", "ekranlar.ekran.seans.aciklama", "ekranlar.ekran.kontrol.aciklama", "ekranlar.ekran.panel.aciklama", "ekranlar.ekran.hastalar.aciklama", "ekranlar.ekran.gecmis.aciklama"],
+   "gerekce": "ekran görüntüsü açıklaması SHOTS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 8 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/context/AuthModal.tsx",
+   "ifade": "t(tur.title)",
+   "onek": "",
+   "degerler": ["baslatici.profil.ev", "hesap.tur.veteriner", "hesap.tur.arastirmaci"],
+   "gerekce": "hesap türü başlığı ACCOUNT_TYPES tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
+  },  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/context/AuthModal.tsx",
+   "ifade": "t(tur.sub)",
+   "onek": "",
+   "degerler": ["hesap.tur.bireyselAlt", "hesap.tur.klinikAlt", "hesap.tur.kurumAlt"],
+   "gerekce": "hesap türü alt başlığı ACCOUNT_TYPES tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/AuthRoute.tsx",
+   "ifade": "t(m.baslik)",
+   "onek": "",
+   "degerler": ["hesap.hesapOlustur", "hesap.girisYap", "hesap.sifremiUnuttum"],
+   "gerekce": "iniş sayfası başlığı METIN tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
+  },  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/AuthRoute.tsx",
+   "ifade": "t(m.aciklama)",
+   "onek": "",
+   "degerler": ["hesap.rota.kayit.aciklama", "hesap.rota.giris.aciklama", "hesap.rota.sifre.aciklama"],
+   "gerekce": "iniş sayfası açıklaması METIN tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/AuthRoute.tsx",
+   "ifade": "t(m.dugme)",
+   "onek": "",
+   "degerler": ["hesap.rota.kayit.dugme", "hesap.rota.giris.dugme"],
+   "gerekce": "iniş sayfası düğme etiketi METIN tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi kapalı tablo"
+  },  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/lib/authErrors.ts",
+   "ifade": "i18n.t(anahtar,",
+   "onek": "",
+   "degerler": ["hesap.hata.epostaSifreHatali", "hesap.hata.epostaDogrulanmadi", "hesap.hata.hesapZatenVar", "hesap.hata.sifreZayif", "hesap.hata.cokSikDenendi", "hesap.hata.cokFazlaDeneme", "hesap.hata.epostaGecersiz", "hesap.hata.sunucuyaUlasilamadi", "hesap.hata.epostaKabulEdilmedi", "hesap.hata.sifreAyni"],
+   "gerekce": "Supabase mesajı → karşılık tablosu ESLESMELER (modül düzeyi sabit) ANAHTAR saklar — değer kümesi 10 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Features.tsx",
+   "ifade": "t(b.baslik)",
+   "onek": "",
+   "degerler": ["ozellikler.bolum.seans.baslik", "ozellikler.bolum.kayitli.baslik", "ozellikler.bolum.ogretici.baslik", "ozellikler.bolum.hasta.baslik", "ozellikler.bolum.kedi.baslik", "ozellikler.bolum.deney.baslik"],
+   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 6 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Features.tsx",
+   "ifade": "t(b.metin)",
+   "onek": "",
+   "degerler": ["ozellikler.bolum.seans.metin", "ozellikler.bolum.kayitli.metin", "ozellikler.bolum.ogretici.metin", "ozellikler.bolum.hasta.metin", "ozellikler.bolum.kedi.metin", "ozellikler.bolum.deney.metin"],
+   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 6 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Features.tsx",
+   "ifade": "t(b.alt)",
+   "onek": "",
+   "degerler": ["ozellikler.bolum.seans.gorsel", "ozellikler.bolum.kayitli.gorsel", "ana.kisi.gosterim.gorsel", "ozellikler.bolum.hasta.gorsel", "ana.kisi.sahip.gorsel", "ana.kisi.arastirmaci.gorsel"],
+   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 6 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Home.tsx",
+   "ifade": "t(m.baslik)",
+   "onek": "",
+   "degerler": ["ana.seans.kalan.baslik", "ana.seans.dur.baslik", "ana.seans.bobin.baslik"],
+   "gerekce": "seans ekranı maddesi SEANS_MADDELERI tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 3 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Home.tsx",
+   "ifade": "t(m.metin)",
+   "onek": "",
+   "degerler": ["ana.seans.kalan.metin", "ana.seans.dur.metin", "ana.seans.bobin.metin"],
+   "gerekce": "seans ekranı maddesi SEANS_MADDELERI tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 3 satırlık kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/pages/Support.tsx",
+   "ifade": "t(KUME_BASLIGI[kume])",
+   "onek": "",
+   "degerler": ["destek.kume.once", "destek.kume.seans", "destek.kume.uyelik"],
+   "gerekce": "SSS küme başlığı KUME_BASLIGI tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 3 kümelik kapalı tablo"
+  },
+  {
+   "yuzey": "site",
+   "dosya": "frontend/web/src/lib/pageHtml.ts",
+   "ifade": "t(YASAL_ANAHTARLAR[slug])",
+   "onek": "",
+   "degerler": ["icerik.yasal.mesafeliSatis", "icerik.yasal.onBilgilendirme", "icerik.yasal.iptalIade", "icerik.yasal.cerez"],
+   "gerekce": "yasal belge başlığı YASAL_ANAHTARLAR tablosunda (derleme anı; modül düzeyi sabit) ANAHTAR olarak saklanır — kapalı tablo, config LEGAL_DOCS ile eşliği pageHtml.WS1.test.ts tutar"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/api/ai_router.py",
+   "ifade": "ceviri.t(panel_anahtari)",
+   "onek": "ai.panel.",
+   "degerler": ["girdi", "tespit", "maske", "tumorler", "koordinat", "birlesik", "siniflama"],
+   "gerekce": "I18NI-A3.2: GPU mikroservisinden DEVREDİLEN em_fantom / em_petri yanıtında panel adı backend'de istek dilinde yeniden kurulur (`_panel_adlarini_cevir`) — aynı PANEL_ADLARI / PETRI_PANEL_ADLARI kapalı kümesi; AI panel adı: PANEL_ADLARI / PETRI_PANEL_ADLARI panel anahtarını katalog ANAHTARINA eşler (kapalı küme); bilinmeyen panel anahtarın kendisiyle yayınlanır (T8)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/api/ai_router.py",
+   "ifade": "ceviri.t(panel_anahtari)",
+   "onek": "ai.etiket.",
+   "degerler": ["predicted_class"],
+   "gerekce": "I18NI-A3.2: GPU mikroservisinden DEVREDİLEN em_fantom / em_petri yanıtında panel adı backend'de istek dilinde yeniden kurulur (`_panel_adlarini_cevir`) — aynı PANEL_ADLARI / PETRI_PANEL_ADLARI kapalı kümesi; AI panel adı: 'Tahmin' paneli mevcut `ai.etiket.predicted_class` anahtarını kullanır (kapalı küme)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(model_anahtari)",
+   "onek": "ai.model.",
+   "degerler": ["fantom", "kedi", "petri"],
+   "gerekce": "I18NI-A1.9: AI Pro seans modu VERİSİ (`AI Pro · <model> · <hedef>`, ai_router) parçası tabloda ANAHTARA eşlenir (kapalı küme); tanınmayan parça aynen"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(organ_anahtari)",
+   "onek": "ai.organ.",
+   "degerler": ["akcigerSag", "akcigerSol", "bagirsak", "bobrek", "dalak", "kalp", "karaciger", "mesane", "mide", "pankreas", "tumVucut"],
+   "gerekce": "I18NI-A1.9: AI Pro seans modu VERİSİ (`AI Pro · <model> · <hedef>`, ai_router) parçası tabloda ANAHTARA eşlenir (kapalı küme); tanınmayan parça aynen"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(etiket_anahtari)",
+   "onek": "seans.aiProMod.",
+   "degerler": ["kuyu", "tumor"],
+   "gerekce": "I18NI-A1.9: AI Pro seans modu VERİSİ (`AI Pro · <model> · <hedef>`, ai_router) parçası tabloda ANAHTARA eşlenir (kapalı küme); tanınmayan parça aynen"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_pro_target.py",
+   "ifade": "ceviri.t(self.hedef_etiketi_anahtari)",
+   "onek": "ai.pro.hedefOnek.",
+   "degerler": ["genel", "tumor", "kuyu"],
+   "gerekce": "I18NI-A2.8: AI Pro hedef ön ekinin GÖSTERİMİ — sağlayıcı sınıf özniteliği `hedef_etiketi_anahtari` (kapalı küme: _EmCvSaglayici / Fantom / Petri); VERİ ön eki `hedef_etiketi` Türkçe kalır"
+  },
+  {
+   "yuzey": "launcher",
+   "dosya": "launcher/app/src/shell.rs",
+   "ifade": "t_ile(hata_anahtari(kod)",
+   "onek": "rust.hata.",
+   "degerler": ["yoneticiIzniVerilmedi", "paylasimIzinVerilemedi", "paylasimBagBulundu", "paylasimVeriYok", "paylasimBasarisiz"],
+   "gerekce": "D3 T-g: yükseltilmiş paylaşım betiğinin çıkış kodu → ileti (`launcher/core/src/share.rs::hata_anahtari` kapalı tablosu; değerler orada, kod `{{kod}}` yer tutucusu)"
+  },
+  {
+   "yuzey": "launcher",
+   "dosya": "launcher/app/src/main.rs",
+   "ifade": "lang::t_ile(anahtar, &[(\"kod\", &kod.to_string())])",
+   "onek": "rust.hata.",
+   "degerler": ["guvenlikDuvariIzinYok", "guvenlikDuvariKuralEklenemedi", "guvenlikDuvariBozukKuralSilinemedi"],
+   "gerekce": "D5 J-3: güvenlik duvarı \"İzin ver\" yükseltilmiş betiğinin çıkış kodu → ileti (`launcher/core/src/firewall.rs::ekleme_hata_anahtari` kapalı tablosu; değerler orada, kod `{{kod}}` yer tutucusu)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_client.py",
+   "ifade": "ceviri.t(anahtar)",
+   "onek": "ai.",
+   "degerler": ["hata.xaiEnFazla25", "sonuc.aciklamaUretilemedi"],
+   "gerekce": "DEV-D5.GPU (22-SON): GPU servisinin bilinen iki `xai_error` metni `_XAI_HATA_METINLERI` (modül düzeyi kapalı tablo) ile istek dilindeki katalog ANAHTARINA eşlenir; tanınmayan metin aynen"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_pro_target.py",
+   "ifade": "ceviri.t(f\"ai.pro.odak.engel.",
+   "onek": "ai.pro.odak.engel.",
+   "degerler": ["hedefKabinDisi", "dozGecersiz", "dozTavanUstu", "dozSapmasi", "modelEski", "modelYok", "kediGovdeYok", "plakaYok", "plakaUyumsuz", "plakaKaydi", "kuyuYok", "kalibrasyonYok", "kalibrasyonBozuk", "kalibrasyonEski", "eslemeDogrulanmadi", "kabinKimligiFarkli", "tekYonluEgriYok", "tekYonluEgriBozuk", "surusKipiKarma", "surusKipiDegisti", "modelKipUyumsuz", "izgaraOturmadi"],
+   "gerekce": "ODAK (istem 45): engel kodu KAPALI küme — pemf_ai.focus.recommend.Engel kodları + pemf_ai.focus.field.KalibrasyonHatasi kodları + KK1 kabin kimliği engeli (`kabin_kalibrasyon_paketi.kimlik_engeli`)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(neden_anahtari)",
+   "onek": "seans.durdurmaNedeni.",
+   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku", "kart_reddetti", "cikista"],
+   "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (`session_parameters.durdurma_nedeni`, `pemf_backend.ai.ai_pro_drive_accounting.NEDENLER`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (9 kod: AI Pro 3 + ACİL DURDUR kesinti 6 — `api_server.ACIL_DURDURMA_NEDENLERI`, DY-2 / SHP-21 / BG67 / BG91; INC-D-31), bilinmeyen kod etikete eklenmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/sessionValueTag.ts",
+   "ifade": "t(anahtar as never)",
+   "onek": "seans.durdurmaNedeni.",
+   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku"],
+   "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (backend `durdurma_nedeni`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir (sunucu `session/seans_durum.DURDURMA_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod eklenmez"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(amac_anahtari)",
+   "onek": "seans.surusAmaci.",
+   "degerler": ["en_yuksek", "odakli"],
+   "gerekce": "KA KP13 (istem 112): AI Pro sürüş amacı KODU (`session_parameters.odak_amac`, Y386 `ai_pro_hedef.odak_amaci`) SURUS_AMACLARI'nda ANAHTARA eşlenir; değer kümesi KAPALI (2 kod), bilinmeyen kod → boş (satır gösterilmez)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/sessionValueTag.ts",
+   "ifade": "t(amacAnahtari as never)",
+   "onek": "ai.pro.onay.odak.amac.",
+   "degerler": ["en_yuksek", "odakli"],
+   "gerekce": "KA KP13 (istem 112): AI Pro sürüş amacı KODU (backend `odak_amac`) SURUS_AMACLARI'nda onay penceresinin ad ANAHTARINA eşlenir (sunucu `session/seans_durum.SURUS_AMACLARI` ile aynı); değer kümesi KAPALI, bilinmeyen kod → boş"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/session/session_status.py",
+   "ifade": "ceviri.t(kapanis_anahtari)",
+   "onek": "seans.kapanisNedeni.",
+   "degerler": ["operator"],
+   "gerekce": "KA KP14 (istem 112): durdurmadan sonraki kapanış KODU (`session_parameters.kapanis_nedeni`, `ai_pro_surus_muhasebesi.KAPANIS_OPERATOR`) KAPANIS_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (1 kod), bilinmeyen kod zincire eklenmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/sessionValueTag.ts",
+   "ifade": "t(kapanisAnahtari as never)",
+   "onek": "seans.kapanisNedeni.",
+   "degerler": ["operator"],
+   "gerekce": "KA KP14 (istem 112): durdurmadan sonraki kapanış KODU (backend `kapanis_nedeni`) KAPANIS_NEDENLERI'nde ANAHTARA eşlenir (sunucu `session/seans_durum.KAPANIS_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod zincire eklenmez"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/cabin/cabin_calibration_pack.py",
+   "ifade": "ceviri.t(f\"ai.kalibrasyon.paket.hata.",
+   "onek": "ai.kalibrasyon.paket.hata.",
+   "degerler": ["alanGecersiz", "bag", "beklenmeyenDosya", "bos", "boyut", "bozuk", "duzlemGecersiz", "eksikDosya", "fazlaDosya", "girdiSayisi", "kunyeBicim", "kunyeSurum", "kunyeYok", "planGecersiz", "yazilamadi", "yedeklenemedi", "yol", "zipDegil"],
+   "gerekce": "KK1 (istem 65): paket reddi kodu KAPALI küme — `PaketHatasi.kod` (zip güvenliği / künye / sha / okuyucu / yazım; KK1b sensör planı)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/cabin/cabin_calibration_pack.py",
+   "ifade": "ceviri.t(e.neden_anahtari)",
+   "onek": "",
+   "degerler": ["ai.kalibrasyon.paket.neden.aktarimBozuk", "ai.kalibrasyon.paket.neden.zipYapisiBozuk"],
+   "gerekce": "İstem 110 R1 (tezgâh 09-12 KI2 kırpık paket): `PaketHatasi.neden_anahtari` KAPALI küme — yalnız bu modülün iki `raise PaketHatasi(\"zipDegil\", neden_anahtari=…)` satırı (zip yapısı okunamadı · base64 aktarımı bozuk)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/components/notice/NoticesCard.tsx",
+   "ifade": "t(`bildirim.ayar.${k}`)",
+   "onek": "bildirim.ayar.",
+   "degerler": ["guvenlik", "seans", "ikiDakika", "bilgi"],
+   "gerekce": "SHP-22 (D:G6a): tercih satırı etiketi — değer kümesi `bildirimSatirlari` (BildirimTercihleri anahtarları)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/services/noticeBridge.ts",
+   "ifade": "t(`bildirim.kanal.${kanal}`)",
+   "onek": "bildirim.kanal.",
+   "degerler": ["guvenlik", "seans", "bilgi"],
+   "gerekce": "SHP-22 (D:G6a): Android bildirim kanalı adı — değer kümesi `BILDIRIM_KANALLARI` sabit dizisi"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
+   "ifade": "cevrilen = ceviri.t(anahtar) if anahtar else None",
+   "onek": "",
+   "degerler": ["ai.rapor.uyari.control_cancer_missed", "ai.rapor.uyari.control_healthy_flagged", "ai.rapor.uyari.ecc_failed", "ai.rapor.uyari.few_candidates", "ai.rapor.uyari.kuyu_araligi_sapti", "ai.rapor.uyari.kuyu_skor_esigi", "ai.rapor.uyari.layout_mismatch", "ai.rapor.uyari.low_contrast_fallback", "ai.rapor.uyari.low_resolution", "ai.rapor.uyari.marker_upside_down", "ai.rapor.uyari.no_scale", "ai.rapor.uyari.oblique_view", "ai.rapor.uyari.plate_cropped", "ai.rapor.uyari.ring_oblique", "ai.rapor.uyari.ring_partial"],
+   "gerekce": "BG21 (2.4.4): PDF'e basılan AI uyarı kodunun metni — değer kümesi `UYARI_KODLARI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/common/export_format.py",
+   "ifade": "t(f\"gecmis.dosyaAdi.",
+   "onek": "gecmis.dosyaAdi.",
+   "degerler": ["rapor", "gecmis", "bobinler", "yapayZeka"],
+   "gerekce": "BG21 (2.4.4): indirilen dosyanın türü — `file_name(kind, …)` yalnız sabit dizgiyle çağrılır (history_router, api_server)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_gate_text.py",
+   "ifade": "ceviri.t(secenek, dil=dil) if secenek",
+   "onek": "",
+   "degerler": ["ai.bobrek.secenek.abnormal", "ai.bobrek.secenek.good", "ai.bobrek.secenek.no", "ai.bobrek.secenek.normal", "ai.bobrek.secenek.notpresent", "ai.bobrek.secenek.poor", "ai.bobrek.secenek.present", "ai.bobrek.secenek.yes"],
+   "gerekce": "BG57 (2.4.4): böbrek formunun seçenek adı — değer kümesi `_BOBREK_SECENEKLERI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_gate_text.py",
+   "ifade": "satirlar.append(f\"{ceviri.t(anahtar, dil=dil)}: {deger}\")",
+   "onek": "",
+   "degerler": ["ai.bobrek.alan.age", "ai.bobrek.alan.al", "ai.bobrek.alan.ane", "ai.bobrek.alan.appet", "ai.bobrek.alan.ba", "ai.bobrek.alan.bgr", "ai.bobrek.alan.bp", "ai.bobrek.alan.bu", "ai.bobrek.alan.cad", "ai.bobrek.alan.dm", "ai.bobrek.alan.hemo", "ai.bobrek.alan.htn", "ai.bobrek.alan.pc", "ai.bobrek.alan.pcc", "ai.bobrek.alan.pcv", "ai.bobrek.alan.pe", "ai.bobrek.alan.pot", "ai.bobrek.alan.rbc", "ai.bobrek.alan.rc", "ai.bobrek.alan.sc", "ai.bobrek.alan.sg", "ai.bobrek.alan.sod", "ai.bobrek.alan.su", "ai.bobrek.alan.wc"],
+   "gerekce": "BG57 (2.4.4): böbrek formunun alan adı — değer kümesi `BOBREK_ALANLARI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_gate_text.py",
+   "ifade": "ad = ceviri.t(anahtar, dil=dil)",
+   "onek": "",
+   "degerler": ["ai.bobrek.alan.age", "ai.bobrek.alan.al", "ai.bobrek.alan.ane", "ai.bobrek.alan.appet", "ai.bobrek.alan.ba", "ai.bobrek.alan.bgr", "ai.bobrek.alan.bp", "ai.bobrek.alan.bu", "ai.bobrek.alan.cad", "ai.bobrek.alan.dm", "ai.bobrek.alan.hemo", "ai.bobrek.alan.htn", "ai.bobrek.alan.pc", "ai.bobrek.alan.pcc", "ai.bobrek.alan.pcv", "ai.bobrek.alan.pe", "ai.bobrek.alan.pot", "ai.bobrek.alan.rbc", "ai.bobrek.alan.rc", "ai.bobrek.alan.sc", "ai.bobrek.alan.sg", "ai.bobrek.alan.sod", "ai.bobrek.alan.su", "ai.bobrek.alan.wc"],
+   "gerekce": "BG57 (2.4.4): «Şu değerler olamaz» satırının alan adı — değer kümesi `BOBREK_ALANLARI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_record_language.py",
+   "ifade": "for k in NAME_KEYS if ceviri.t(k, dil=\"tr\")",
+   "onek": "",
+   "degerler": ["ai.kayitAdi.yuzAgrisi", "ai.kayitAdi.agriAnalizi", "ai.kayitAdi.segmentasyon", "ai.kayitAdi.termal", "ai.kayitAdi.retikulosit", "ai.kayitAdi.kediSesi", "ai.kayitAdi.hastalik", "ai.kayitAdi.fantom", "ai.kayitAdi.petri", "ai.kayitAdi.bobrekRna", "ai.kayitAdi.bobrekHastaligi", "ai.kayitAdi.bobrekCt", "ai.kayitAdi.patoloji", "ai.kayitAdi.yaraKapanma", "ai.kayitAdi.kediOrgan"],
+   "gerekce": "BG35 (2.4.4): kaydın Türkçe adı → anahtar eşlemesi — değer kümesi `NAME_KEYS` sabit dizisi"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_record_language.py",
+   "ifade": "return ceviri.t(key) if key else label",
+   "onek": "",
+   "degerler": ["ai.kayitAdi.yuzAgrisi", "ai.kayitAdi.agriAnalizi", "ai.kayitAdi.segmentasyon", "ai.kayitAdi.termal", "ai.kayitAdi.retikulosit", "ai.kayitAdi.kediSesi", "ai.kayitAdi.hastalik", "ai.kayitAdi.fantom", "ai.kayitAdi.petri", "ai.kayitAdi.bobrekRna", "ai.kayitAdi.bobrekHastaligi", "ai.kayitAdi.bobrekCt", "ai.kayitAdi.patoloji", "ai.kayitAdi.yaraKapanma", "ai.kayitAdi.kediOrgan"],
+   "gerekce": "BG35 (2.4.4): kayıt adının istek dilindeki karşılığı — değer kümesi `NAME_KEYS` sabit dizisi"
+  }
+ ]
+}

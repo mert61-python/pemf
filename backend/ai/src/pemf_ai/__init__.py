@@ -6,8 +6,8 @@ pemf_ai — Unified AI Model Registry
 Tüm inference modülleri bu paket altında toplanmıştır.
 
 Yapı (Y369, sahip 04-12: hocanın EM doz modelleri em_kedi / em_kedi_legacy / em_petri / em_phantom / inference_em_* SİLİNDİ;
-AI Pro sürüşü ve canlı E `odak/` modellerinden):
-  odak/             → ODAK alan modeli (KNN + yerel alan, CST)
+AI Pro sürüşü ve canlı E `focus/` modellerinden):
+  focus/            → ODAK alan modeli (KNN + yerel alan, CST)
   cat_disease/      → XGBoost hastalık tahmini
   cat_landmark/     → YOLO-pose (FGS)
   cat_segmentation/ → YOLOv8m-seg

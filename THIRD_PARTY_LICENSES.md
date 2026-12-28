@@ -3,15 +3,17 @@
 PEMF Vet, aşağıdaki açık kaynak bileşenleri içerir. Her bileşen kendi lisansı altında dağıtılır;
 telif hakları ilgili sahiplerine aittir.
 
+`licenses/…` bağlantıları kurulu ürün düzenine göredir; depoda `docs/licenses/`.
+
 ⚠️ **Bu dosya atıf (NOTICE) yükümlülüğü içindir.** Kopyleft lisansların (AGPL/GPL) kaynak açma
-yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-KARARI.md`](docs/AGPL-KARARI.md).
+yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-DECISION.md`](docs/AGPL-DECISION.md).
 
 ## Araştırma veri kümeleri (atıf)
 
 ⚠️ **Bu bölüm ÜRETECİN yazdığı bölümün ÖNÜNDE durmalıdır.**
-`tools/release/lisans_envanteri_uret.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
+`tools/release/license_inventory.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
 bu bölüm oraya taşınırsa bir sonraki koşuda **sessizce silinir.**
-Kapı: `tools/build/tests/test_veri_kumesi_atfi.py`
+Kapı: `tools/build/tests/test_dataset_credit.py`
 
 Depo, `training_archive/ai_data/real_clinical_data/` altında üçüncü taraf araştırma
 veri kümelerini yeniden dağıtır. Bunlar **üründe sevk edilmez** (donmuş eğitim arşivi),
@@ -27,7 +29,7 @@ ancak PUBLIC depoda bulundukları için atıf gerektirir:
 `LF/HF`, `mag_field_*`, `temp_*`). Dizin adı (`real_clinical_data`) "sentetik olmayan
 sinyal" anlamındadır, bu kliniğin hasta verisi değildir. Ayrıntı:
 `training_archive/ai_data/real_clinical_data/README.md` (KU2 · Y364-4, 2026-12: arşiv çalışma ağacından kaldırıldı — git
-geçmişinde ve SSD arşivinde durur; manifest `docs/SSD-ARSIVI-ESKI-Y364.tsv`).
+geçmişinde ve SSD arşivinde durur; manifest `docs/SSD-ARCHIVE-OLD-Y364.tsv`).
 
 ⚠️ **Ticari dağıtımdan önce** her kümenin güncel lisans koşulları (ticari kullanım,
 yeniden dağıtım, atıf biçimi) hukukçuya doğrulatılmalıdır. Bu tablo bir kayıttır,
@@ -35,7 +37,7 @@ hukuki görüş değildir.
 
 ## Dağıtılan pakette tespit edilen bileşenler
 
-Aşağıdaki liste **üretilmiştir** (`tools/release/lisans_envanteri_uret.py`); elle
+Aşağıdaki liste **üretilmiştir** (`tools/release/license_inventory.py`); elle
 düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı
 bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.
 
@@ -990,7 +992,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 ### Başlatıcı (Rust crate'leri)
 
 Kaynak: `launcher/Cargo.lock` (sürüm; çalışma alanı üyeleri hariç) + her crate'in `Cargo.toml` `license` alanı
-(`tools/release/rust_crate_lisanslari.json`; `python tools/release/lisans_envanteri_uret.py --rust-yenile` yerel kayıt defterinden
+(`tools/release/rust_crate_licenses.json`; `python tools/release/license_inventory.py --rust-yenile` yerel kayıt defterinden
 yeniden üretir). Çift lisanslı girdilerde (`A OR B`) izin veren seçenek kullanılır. `MPL-2.0` crate'ler dosya düzeyinde
 kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sürümdür.
 
@@ -1525,7 +1527,7 @@ yazılı iznine bağlıdır); dahil edilmediğinde kart yazılımı bilgisayara 
 
 Aşağıdaki LGPL bileşenleri **değiştirilmeden**, uygulamadan **ayrı paylaşımlı kitaplık** (DLL / `.pyd`) olarak dağıtılır ve
 dinamik bağlanır; kullanıcı bunları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir. Bağlantılar dağıtılan **tam
-sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından
+sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (kurulu üründe; depoda `docs/licenses/` — LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından
 ikisi birlikte verilir). `pi-heif`in kendi kaynağı BSD-3-Clause'dur; LGPL yükümlülüğü içindeki libheif / libde265 ikililerinden
 gelir (HEVC kodlayıcı ya da GPL bileşen içermez). **Tek istisna libusb'dir:** açık lisanslı yakıcı `st-flash` / `st-info`
 ikililerine STATİK bağlıdır (ayrı DLL değildir); bu araçların (stlink, BSD-3-Clause) ve libusb'nin dağıtılan sürümlerinin tam

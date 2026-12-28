@@ -4,7 +4,7 @@
  * UX-025 (veteriner profilinde "Veteriner iletişim telefonu" yok; ev sahibinde kalır) · UX-012 (tür çipi, yaş sayı + yıl / ay, kayıt YIL
  * ondalık, örnekli hata, kartta okunur yaş; doz riski: yaş seansa GİTMEZ) · UX-040 (araştırma ÖRNEK formu — mevcut sütunlara eşleme, göç YOK) ·
  * UX-110 (PatientScreen kolu: ev sahibinin yeni hayvanı SEÇİLİ döner).
- * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
+ * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `patientScreenRig`).
  */
 const mockApiGet = jest.fn();
 const mockApiPost = jest.fn(async (..._a: unknown[]) => ({ status: "success" }) as Record<string, unknown>);
@@ -29,7 +29,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 let mockMasaustu = true;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => mockMasaustu }));
 
@@ -41,8 +41,8 @@ import i18n from "i18next";
 
 import { PatientScreen, gorunurAlan, sonrakiKutu, turKipiBul, yasMetni } from "@/screens/PatientScreen";
 import { dilSec } from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
-import { ARASTIRMA, HASTA, SAHIP, VET, ciftTikPayi, type Hasta, type Kip } from "./hastaEkraniAparati";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
+import { ARASTIRMA, HASTA, SAHIP, VET, ciftTikPayi, type Hasta, type Kip } from "./patientScreenRig";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -114,7 +114,7 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
 
 describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () => {
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_patient_edit_unsent_field_kept_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK: veteriner profilinde kutu YOK; düzenlemede kayıtlı değer gönderilmez (korunur)", async () => {
     expect(gorunurAlan("vet_contact", { veteriner: true })).toBe(false);
     const u = await formAc(VET);
@@ -244,7 +244,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
   });
 
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_patient_edit_unsent_field_kept_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK: düzenlemede '36' ay = kayıtlı 3 yıl → yaş DEĞİŞMEDİ, gönderilmez", async () => {
     mockKip = VET;
     liste([HASTA("h1", "Mia", { age: "3" })]);
@@ -328,7 +328,7 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
   });
 
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_patient_edit_unsent_field_kept_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK (kayıt bozulmaz): araştırmada eski kaydın gizli yaş / kilo değeri düzenlemede GÖNDERİLMEZ (korunur)", async () => {
     mockKip = ARASTIRMA;
     liste([HASTA("o9", "Eski", { age: "3", weight: "4" })]);

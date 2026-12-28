@@ -13,9 +13,10 @@ import base64
 
 import numpy as np
 import pytest
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 capraz.paket_yoksa_atla("fastapi")
@@ -26,9 +27,9 @@ KOK = kok()
 
 def _ornek_goruntu_b64(tmp_path) -> str:
     """TD11 (Y150): uçta mikroskopi makullik kapısı var — eski yer tutucu (64×96 gürültü) artık 422 alır; izlenen gerçek scratch
-    kesiti (12a'dan, `backend/ai/tests/xai_veri/KAYNAK.md`) kapıdan geçer."""
+    kesiti (12a'dan, `backend/ai/tests/xai_data/SOURCE.md`) kapıdan geçer."""
     return base64.b64encode(
-        (KOK / "backend" / "ai" / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png").read_bytes()
+        (KOK / "backend" / "ai" / "tests" / "xai_data" / "wound_0H_crop_640x600.png").read_bytes()
     ).decode()
 
 
@@ -75,7 +76,7 @@ def test_KRITIK_scratch_endpoint_param_gecisi(istemci, monkeypatch, tmp_path):
     """yön + pixel_mm + explain + xai_method scratch_analiz'e AYNEN ulaşır;
     yanıt status=success + tüm alanlar."""
     client, _ = istemci
-    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    import pemf_ai.inference_scratch_assay.inference_scratch_assay as ipd
 
     cagri = {}
 
@@ -105,7 +106,7 @@ def test_KRITIK_scratch_endpoint_param_gecisi(istemci, monkeypatch, tmp_path):
 def test_KRITIK_model_kurulu_degilse_zarif_503(istemci, monkeypatch, tmp_path):
     """cell/ paketi/PT yokken jenerik 500 DEĞİL, dürüst 503 + yönlendirme mesajı."""
     client, _ = istemci
-    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    import pemf_ai.inference_scratch_assay.inference_scratch_assay as ipd
 
     def kurulu_degil(*a, **k):
         raise ipd.ModelKurulumEksik("cell/ paketi eksik (test)")
@@ -194,7 +195,7 @@ def test_KRITIK_mesgul_429_ve_OOM_500_ayrimi(istemci, monkeypatch, tmp_path):
     """Dar eşleme: ScratchMesgul→429; genel RuntimeError (örn. CUDA OOM) 503'e
     DEĞİL jenerik 500'e gider (yanlış 'model paketi gerekli' teşhisi ölçülmüştü)."""
     client, _ = istemci
-    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as ipd
+    import pemf_ai.inference_scratch_assay.inference_scratch_assay as ipd
 
     b64 = _ornek_goruntu_b64(tmp_path)
     monkeypatch.setattr(ipd, "scratch_analiz", lambda *a, **k: (_ for _ in ()).throw(ipd.ScratchMesgul("meşgul")))
@@ -225,7 +226,7 @@ def test_YAPISAL_ai_service_scratch_paritesi():
 
 def test_YAPISAL_jeton_sinifi_AGIR_arastirma():
     """Karar 0.6: scratch 3 jeton (histopath sınıfı) — _islem_turu üzerinden ölçülür."""
-    from pemf_backend.security.jeton import MALIYET, _islem_turu
+    from pemf_backend.security.token import MALIYET, _islem_turu
 
     assert _islem_turu("/api/ai/vision/scratch") == "agir_arastirma"
     assert MALIYET["agir_arastirma"] == 3
@@ -297,12 +298,12 @@ def test_YAPISAL_warmup_baglantisi():
     # CI exit-134 dersi: cell yokken daemon thread HIC baslamamali (find_spec on-kontrolu)
     i = src.index("_scratch_warmup")
     govde = src[i : i + 1600]
-    assert 'find_spec("pemf_ai.inference_paper_dilek_hoca.cell.cpn")' in govde, (
+    assert 'find_spec("pemf_ai.inference_scratch_assay.cell.cpn")' in govde, (
         "warmup ALT-MODULE bakmali: iskelet cell/ paketi repoda — paket-varligi "
         "yanlis-pozitif olur ve exit-134 yarisi geri gelir"
     )
     assert govde.index("find_spec") < govde.index("threading.Thread"), "on-kontrol thread'den SONRA"
-    msrc = (KOK / "backend/ai/src/pemf_ai" / "inference_paper_dilek_hoca" / "inference_paper_dilek_hoca.py").read_text(
+    msrc = (KOK / "backend/ai/src/pemf_ai" / "inference_scratch_assay" / "inference_scratch_assay.py").read_text(
         encoding="utf-8"
     )
     assert "def isit(" in msrc and "with _KILIT:" in msrc[msrc.index("def isit(") :]

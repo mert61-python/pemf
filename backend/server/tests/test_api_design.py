@@ -21,7 +21,7 @@ def client(api):
 @pytest.fixture(scope="module")
 def cihaz(api):
     """Cihazın KENDİSİ (loopback). ⚠️ D2.11 · A-03: `delete_all` yalnız buradan; erişim kapısı
-    backend/server/tests/test_hasta_TUMUNU_SIL_yalniz_cihazdan_D211_A03.py'de — bu dosya onay İŞLEVİNİ test eder."""
+    backend/server/tests/test_patient_delete_all_only_device_D211_A03.py'de — bu dosya onay İŞLEVİNİ test eder."""
     return TestClient(api.app, client=("127.0.0.1", 51236))
 
 

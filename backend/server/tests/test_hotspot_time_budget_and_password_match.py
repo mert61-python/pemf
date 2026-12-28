@@ -6,7 +6,7 @@
 2. `-Kapat` kilidi alamazsa da kapatır; kilidi bekleyen koşu, PEMF bu arada kapandıysa ağı AÇMAZ, açılırken kapandıysa geri KAPATIR.
 3. Ağ ayarı süresinde bitmezse dosyadaki (ekrandaki) parola ağın GERÇEK parolasıyla uzlaştırılır; uzlaşmıyorsa ekran parola göstermez.
 4. Telefon, açık erişim noktası PEMF'in değilse bunu ADSIZ öğrenir.
-Sahte katman: `pemf_testkit.hotspot_winrt_sahte` (gerçek hotspot'a ve gerçek ProgramData'ya dokunulmaz). Gerçek süreler tezgâhta ölçülür.
+Sahte katman: `pemf_testkit.hotspot_winrt_fake` (gerçek hotspot'a ve gerçek ProgramData'ya dokunulmaz). Gerçek süreler tezgâhta ölçülür.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from types import SimpleNamespace
 import pytest
 
 from pemf_testkit import kok
-from pemf_testkit.hotspot_winrt_sahte import SahteMakine
-from pemf_testkit.ortak.INCE7_hotspot_gocu_UYGULANINCA_yazilir_ve_KILIT import _bekle, _kos_arkada, _tutucu
+from pemf_testkit.hotspot_winrt_fake import SahteMakine
+from pemf_testkit.shared.INCE7_hotspot_migration_saved_on_apply_and_lock import _bekle, _kos_arkada, _tutucu
 
 BETIK = kok() / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 SERVIS = kok() / "backend" / "server" / "src" / "pemf_backend" / "backend_service.py"
@@ -272,7 +272,7 @@ def uc(monkeypatch, tmp_path):
     import pemf_backend.security.auth as auth
     from fastapi.testclient import TestClient
     from pemf_backend.api import api_server, system_router
-    from pemf_backend.security import eslesme
+    from pemf_backend.security import pairing as eslesme
 
     for ad in ("PEMF_HOTSPOT", "PEMF_HOTSPOT_PASS", "PEMF_HOTSPOT_SSID"):
         monkeypatch.delenv(ad, raising=False)

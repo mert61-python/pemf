@@ -17,9 +17,9 @@ import type { ComponentType } from "react";
 import { colors, spacing, radius, typography, rf, rs, touch } from "@/theme/tokens";
 import { passwordChecks, isPasswordValid, isEmailValid, isResearchEmail } from "@/services/authApi";
 import { signUpUser, signInUser, sendPasswordReset } from "@/services/supabaseAuth";
-import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
+import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
-import { DilSecici } from "@/components/domain/DilSecici";
+import { LangPicker } from "@/components/domain/LangPicker";
 import { useTranslation } from "react-i18next";
 
 const LOGO = require("../../assets/icon.png");
@@ -205,10 +205,10 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
         >
           {/* D1.81 · Y4 (Y23 ile tutarlı): oturum açılmamışken de mandal durumu ve "Sıfırla" görünür
               (masaüstü yerel istemcidir: sıfırlama ucu oturum istemez). */}
-          <EstopMandalBandi />
+          <EstopLatchBand />
           {/* Y184: oturum açmadan da dil seçilebilsin (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
           <View style={styles.dilSatiri}>
-            <DilSecici />
+            <LangPicker />
           </View>
           {hesapEkleme ? (
             <View style={styles.eklemeBandi} testID="hesap-ekleme-bandi">
