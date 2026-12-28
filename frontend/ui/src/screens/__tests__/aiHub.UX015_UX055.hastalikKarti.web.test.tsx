@@ -111,12 +111,12 @@ const XAI = { disease: "Gastroenteritis", top_features: [
 ] };
 
 describe("UX-015 — hekim hastalık kartı", () => {
-  it("KRİTİK: ad arayüz dilinde, başlıkta nitel olasılık (yüzde yok); liste yüzdeleri AYNEN", async () => {
+  it("KRİTİK: ad arayüz dilinde, başlıkta nitel olasılık (yüzde yok); liste yüzdeleri tam sayı", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.95 }, { disease: "Intestinal Parasites", probability: 0.03 }], xai: XAI });
     const g = govdeMetni();
     expect(g).toContain(`${T("ai.ortak.sonuc")}Gastroenterit${T("ai.hastalik.sonuc.enOlasi", { olasilik: T("ai.hastalik.olasilik.cokOlasi") })}`);
     expect(g).not.toContain("Gastroenteritis");
-    expect(rowLabels("hastalik-olasiliklar")).toEqual([`Gastroenterit ${T("ai.ortak.yuzde", { deger: "95.0" })}`, expect.stringMatching(/ %3\.0$/)]);
+    expect(rowLabels("hastalik-olasiliklar")).toEqual([`Gastroenterit ${T("ai.ortak.yuzde", { deger: "95" })}`, expect.stringMatching(/ %3$/)]);
   });
   it.each([[0.75, "ai.hastalik.olasilik.olasi"], [0.5, "ai.hastalik.olasilik.dusuk"]])("olasılık %s → %s", async (p, anahtar) => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: p }] });

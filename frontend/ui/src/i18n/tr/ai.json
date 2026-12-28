@@ -1388,10 +1388,10 @@
     "gecikmeIpucuPetri": " · Hâlâ bulunamadı: plakayı kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
     "guven": {
       "anatomikGecti": " · anatomik kontrol geçti",
-      "anatomikTutarsiz": " · ⚠️ anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
-      "ayna": " · ⚠️ sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin",
+      "anatomikTutarsiz": " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
+      "ayna": " · sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin",
       "dokum": "Güven dökümü: poz %{{poz}} × derinlik {{derinlik}}{{maske}} × belirsizlik {{belirsizlik}}{{kalibrasyon}}",
-      "kalibrasyonsuz": " · ⚠️ kalibrasyonsuz — tavan %{{tavan}}",
+      "kalibrasyonsuz": " · kalibrasyonsuz — tavan %{{tavan}}",
       "maskeDisi": " × maske-dışı ×0,6",
       "pnpHata": " · PnP uyum hatası ≈ {{cm}} cm",
       "pozTuru": " · poz türü {{tur}}"

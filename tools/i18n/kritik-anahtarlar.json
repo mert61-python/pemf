@@ -1560,21 +1560,21 @@
    "yuzey": "arayuz",
    "anahtar": "ai.pro.tablo.planDisi",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "kaynak": "frontend/ui/src/components/domain/aipro/CoilRows.tsx",
    "aciklama": "bobin tablosu: plandan çıkarıldı"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "ai.pro.tablo.surulmedi",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "kaynak": "frontend/ui/src/components/domain/aipro/CoilRows.tsx",
    "aciklama": "bobin tablosu: sürülmedi"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "ai.pro.tablo.surulmediPlan",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/AiProPanel.tsx",
+   "kaynak": "frontend/ui/src/components/domain/aipro/CoilRows.tsx",
    "aciklama": "bobin tablosu: sürülmedi (plan duty)"
   },
   {

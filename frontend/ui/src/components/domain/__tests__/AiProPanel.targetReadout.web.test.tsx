@@ -51,8 +51,8 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 const poll = () => act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
-const running = async (vision: Record<string, unknown>) => {
-  mockDurum = { active: true, localized: true, model: "petri" };
+const running = async (vision: Record<string, unknown>, status: Record<string, unknown> = {}) => {
+  mockDurum = { active: true, localized: true, model: "petri", ...status };
   mockVision = { imageBase64: "QUJD", reliability: 0.9, ...vision };
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
   await poll();
@@ -68,6 +68,15 @@ it("hedef görünüyor: konum en çok bir basamakla, dilin ondalık işaretiyle;
   const u = await running({ detected: true, target: { x: -10.44, y: 42, z: 108.06 } });
   expect(values(u)).toEqual(["-10,4", "42", "108,1"]);
   expect(statusColor(u)).toBe(colors.good);
+});
+
+it("durum satırında hedefin ekrandaki dilde adı yazar; gösterim adı gelmediyse verideki adı", async () => {
+  const targets = [{ id: 1, label: "Kuyu B4", etiketGosterim: "Well B4", reliability: 0.9 }, { id: 2, label: "Kuyu B5", etiketGosterim: "Well B5", reliability: 0.9 }];
+  const u = await running({ detected: true, target: { x: 1, y: 2, z: 3 }, targets }, { targetLabel: "Kuyu B5" });
+  expect(textOf(u.getByTestId("aipro-goruntu-durumu"))).toBe("Well B5 görünüyor · güven %90");
+  u.unmount();
+  const eski = await running({ detected: true, target: { x: 1, y: 2, z: 3 }, targets: [{ id: 2, label: "Kuyu B5", reliability: 0.9 }] }, { targetLabel: "Kuyu B5" });
+  expect(textOf(eski.getByTestId("aipro-goruntu-durumu"))).toBe("Kuyu B5 görünüyor · güven %90");
 });
 
 it("hedef görünmüyor: konum kutuları '—', durum yeşil DEĞİL", async () => {

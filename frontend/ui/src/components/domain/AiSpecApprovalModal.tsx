@@ -364,5 +364,6 @@ const createStyles = (d: Design) =>
     footerRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.md },
     disclaimer: { flexGrow: 1, flexShrink: 1, flexBasis: 240, flexDirection: "row", gap: d.space.sm },
     disclaimerText: { flex: 1, gap: 2 },
-    actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.sm },
+    // Kabına sığar: 320–360 px telefonda "Onayla ve Başlat" alta iner, "Reddet" soldan kesilmez.
+    actions: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, maxWidth: "100%", justifyContent: "flex-end", gap: d.space.sm },
   });

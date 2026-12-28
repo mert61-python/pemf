@@ -1785,7 +1785,8 @@ export function AiProPanel({
   const measuring = hazirlik || running;
   const cabinModel = arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom");
   const cabinCamera = kabinKamerasiKullanilir();
-  const targetName = arastirmaKipi ? hedefEtiket || modelProf.hedefEtiketi : organAdi;
+  // `targetLabel` kayda giden VERİdir ("Kuyu B5"); ekranda sunucunun istek dilindeki gösterim adı yazar ("Well B5").
+  const targetName = arastirmaKipi ? hedefAdaylari.find((h) => h.label === hedefEtiket)?.etiketGosterim || hedefEtiket || modelProf.hedefEtiketi : organAdi;
   /** Seansın saati üst çubuk ve seans kartıyla AYNI (`useSessionClock`): duraklarken 1–2 sn ayrı düşmez. Yoksa canlı yayının kalanı. */
   const timeLeft = clock?.remainingSec ?? remaining;
 

@@ -52,5 +52,6 @@ it("KRİTİK BG75: düğme satırı dar ekranda alt satıra geçer (Reddet kesil
     }
     throw new Error("düğme satırı bulunamadı");
   };
-  expect(satir(u.getByTestId("ai-onay-onayla") as never).flexWrap).toBe("wrap");
+  // Yalnız `flexWrap` yetmez: web'de satır içeriği kadar genişler, 320–360 px telefonda kartın dışında kalırdı.
+  expect(satir(u.getByTestId("ai-onay-onayla") as never)).toMatchObject({ flexWrap: "wrap", flexShrink: 1, maxWidth: "100%" });
 });

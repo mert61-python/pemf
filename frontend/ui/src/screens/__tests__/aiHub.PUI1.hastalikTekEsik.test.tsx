@@ -83,7 +83,7 @@ const UYUMLU = /tablosuyla uyumlu/;
 const BIRDEN_COK = /birden çok olası duruma işaret ediyor/;
 
 describe("PUI-1 — hastalık kartında tek eşik kaynağı (guvenBandi)", () => {
-  it.each([[0.65, "65.0"], [0.699, "69.9"]])("KRİTİK p = %s (gösterilen %%%s → düşük): 'birden çok olası' + 'düşük olasılık'; 'uyumlu' DEĞİL; uyarı rengi yok", async (p, deger) => {
+  it.each([[0.65, "65"], [0.699, "69,9"]])("KRİTİK p = %s (gösterilen %%%s → düşük): 'birden çok olası' + 'düşük olasılık'; 'uyumlu' DEĞİL; uyarı rengi yok", async (p, deger) => {
     const u = await teshis(p);
     expect(u.queryAllByText(UYUMLU)).toHaveLength(0);
     expect(u.queryAllByText(BIRDEN_COK)).toHaveLength(1);
@@ -92,13 +92,13 @@ describe("PUI-1 — hastalık kartında tek eşik kaynağı (guvenBandi)", () =>
     expect([renk(u, BIRDEN_COK), renk(u, yuzde(deger))]).toEqual([colors.text, colors.text]);
   });
 
-  it.each([[0.7, "olası", "70.0"], [0.95, "çok olası", "95.0"]])("KRİTİK sınır p = %s → '%s'; 'birden çok' ve 'düşük olasılık' DEĞİL", async (p, soz, deger) => {
+  it.each([[0.7, "olası", "70"], [0.95, "çok olası", "95"]])("KRİTİK sınır p = %s → '%s'; 'birden çok' ve 'düşük olasılık' DEĞİL", async (p, soz, deger) => {
     const u = await teshis(p);
     expect(u.queryAllByText(BIRDEN_COK)).toHaveLength(0);
     expect(u.queryAllByText(/düşük olasılık/)).toHaveLength(0);
     expect(u.queryAllByText(`En olası · ${soz}`)).toHaveLength(1);
     expect(u.queryAllByText(UYUMLU)).toHaveLength(0); // hekime "hekim muayenesi önerilir" denmez
-    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual([`Gastroenterit ${yuzde(deger)}`, expect.stringContaining(yuzde("5.0"))]);
+    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual([`Gastroenterit ${yuzde(deger)}`, expect.stringMatching(/ %5$/)]);
   });
 
   it.each([[0.65, 0], [0.699, 0], [0.7, 1], [0.95, 1]])("KRİTİK: ev sahibinde aynı eşik — p = %s → 'uyumlu … hekim muayenesi' %s kez, yoksa 'birden çok'", async (p, uyumlu) => {

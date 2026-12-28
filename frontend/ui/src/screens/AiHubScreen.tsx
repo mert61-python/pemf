@@ -99,6 +99,7 @@ import { GecmisKaydi } from "@/components/domain/GecmisKaydi";
 import { EvSahibiTanitimKartlari, type TanitimKarti } from "@/components/domain/EvSahibiTanitimKartlari";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
+import { ondalikMetni } from "@/i18n/dil";
 import { guvenBandi, guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
 import { hastalikAciklamasi } from "@/utils/hastalikAciklamasi";
 import { fgsBandi, fgsVeterinerGerekir, type FgsBant } from "@/utils/fgsBandi";
@@ -1702,12 +1703,15 @@ type DiseaseXai = { disease?: string; top_features?: { feature: string; attribut
 
 /**
  * UX-015 (B6, G5b-4a): hastalık olasılığı başlıkta NİTEL (yüzde kesinlik izlenimi verir: "%100 Gastroenteritis") — `guvenBandi` bantları
- * (≥ %90 çok olası · ≥ %70 olası · altı düşük olasılık). Yüzdeler "Tüm olasılıklar" listesinde AYNEN.
+ * (≥ %90 çok olası · ≥ %70 olası · altı düşük olasılık). Yüzdeler listede (`olasilikYuzdesi`).
  */
 const olasilikMetni = (p: number): string => {
   const b = guvenBandi(p);
   return b === "yuksek" ? i18n.t("ai.hastalik.olasilik.cokOlasi") : b === "orta" ? i18n.t("ai.hastalik.olasilik.olasi") : i18n.t("ai.hastalik.olasilik.dusuk");
 };
+/** Listedeki yüzde tam sayıdır; yuvarlama nitel sözün bandını değiştirecekse (%69,9 → "%70 · düşük olasılık") tek ondalıkla yazılır. */
+const olasilikYuzdesi = (p: number): string =>
+  guvenBandi(Math.round(p * 100) / 100) === guvenBandi(p) ? yuzdeMetni(p) : i18n.t("ai.ortak.yuzde", { deger: ondalikMetni(p * 100, 1) });
 /** BG9: ondalık virgül ("39,5") de sayıdır. */
 const formSayisi = (v: string): number => Number(String(v).trim().replace(",", "."));
 /** UX-015: girilen (boş bırakılmayan) vital — boşsa modele sağlıklı kedi normali gider (`analyze`), "kararı sürükleyen" sayılmaz. */
@@ -1969,7 +1973,7 @@ function HastalikSonucu({ sonuclar, xai, belirtiSayisi, ortalamalar, evSahibi, k
       {evSahibi ? null : (
         <ProbabilityBars
           testID="hastalik-olasiliklar"
-          items={sonuclar.map((r, i) => ({ key: r.disease, label: degerAdi(r.disease), value: r.probability, text: yuzdeMetni(r.probability), strong: i === 0 }))}
+          items={sonuclar.map((r, i) => ({ key: r.disease, label: degerAdi(r.disease), value: r.probability, text: olasilikYuzdesi(r.probability), strong: i === 0 }))}
         />
       )}
       <XaiSatiri xai={xai} etiketle={diseaseFeatureAdi} />

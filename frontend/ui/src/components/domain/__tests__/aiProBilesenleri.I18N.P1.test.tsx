@@ -276,10 +276,10 @@ describe("AiProPanel — kedi hattı", () => {
     await ilerlet(2);
     const tr = String(u.getByText(/Güven dökümü:/).props.children);
     expect(tr).toBe(
-      "Güven dökümü: poz %70 × derinlik 0,95 × maske-dışı ×0,6 × belirsizlik 0,93 · ⚠️ kalibrasyonsuz — tavan %25" +
+      "Güven dökümü: poz %70 × derinlik 0,95 × maske-dışı ×0,6 × belirsizlik 0,93 · kalibrasyonsuz — tavan %25" +
         " · PnP uyum hatası ≈ 2,6 cm" +
-        " · ⚠️ sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin" +
-        " · ⚠️ anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
+        " · sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin" +
+        " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
     );
     u.unmount();
     await enYap();
@@ -287,10 +287,10 @@ describe("AiProPanel — kedi hattı", () => {
     await ilerlet(2);
     const en = String(u.getByText(/Confidence breakdown:/).props.children);
     expect(en).toBe(
-      "Confidence breakdown: pose 70% × depth 0.95 × outside-mask ×0.6 × uncertainty 0.93 · ⚠️ uncalibrated — cap 25%" +
+      "Confidence breakdown: pose 70% × depth 0.95 × outside-mask ×0.6 × uncertainty 0.93 · uncalibrated — cap 25%" +
         " · PnP fit error ≈ 2.6 cm" +
-        " · ⚠️ left-right (mirror) ambiguity — turn the camera slightly to change the angle" +
-        " · ⚠️ anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
+        " · left-right (mirror) ambiguity — turn the camera slightly to change the angle" +
+        " · anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
     );
   });
 

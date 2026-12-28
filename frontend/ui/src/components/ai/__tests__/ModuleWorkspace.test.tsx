@@ -40,6 +40,9 @@ it("geniş ekran: düğmeler açıklamanın yanında, görüntüden önce; sonu�
   render(workspace());
   expect(order()).toEqual(["Yüzdeki ağrı ifadesini ölçer.", "Dosya seç", "Değerlendir", "seçenekler", "görüntü", "ısı haritası onayı", "öteki panel", "sonuç"]);
   expect(flat(screen.getByTestId("modul").props.style).flexDirection).toBe("row");
+  // Dört düğmeli modülde satır kabından taşmaz (640–720 px pencerede "Değerlendir" ekranın dışında kalıyordu).
+  const line = screen.root.findAll((n: Node) => n.type === ("View" as never) && flat(n.props.style)?.flexWrap === "wrap" && flat(n.props.style)?.maxWidth === "100%");
+  expect(line.map((n: Node) => flat(n.props.style).flexShrink)).toEqual([1]);
   fireEvent.press(screen.getByRole("button", { name: "Dosya seç" }));
   expect(pick).toHaveBeenCalledTimes(1);
 });

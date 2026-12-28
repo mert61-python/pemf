@@ -6811,6 +6811,27 @@
       "ai.pro.dugme.baslat"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "· ⚠️ sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin",
+     "sonra": [
+      "ai.pro.guven.ayna"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "· ⚠️ anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
+     "sonra": [
+      "ai.pro.guven.anatomikTutarsiz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "· ⚠️ kalibrasyonsuz — tavan %{{deger1}}",
+     "sonra": [
+      "ai.pro.guven.kalibrasyonsuz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""

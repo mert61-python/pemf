@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** AI Pro panelinin küçük parçaları: adım çizgisi, seçenek düğmeleri, hazırlık satırları, bobin satırları, biten seansın özeti, küçük model düğmesi. */
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
-import { ChevronDown, Lock } from "lucide-react-native";
+import { Check, ChevronDown, CircleDashed, Lock, TriangleAlert } from "lucide-react-native";
 import { textOf } from "@/components/ui/__tests__/textOf";
 import { AiProSteps } from "../AiProSteps";
 import { ChoiceGrid } from "../ChoiceGrid";
@@ -48,6 +48,8 @@ it("hazırlık satırları: her satırın durumu kimliğinden ve simgesinden oku
   ];
   const u = render(<PreparationChecks items={items} testID="hazirlik" />);
   expect(u.getByTestId("hazirlik").props.accessibilityLiveRegion).toBe("polite");
+  const icons = u.root.findAll((n: { type: unknown }) => [Check, CircleDashed, TriangleAlert].includes(n.type as never)).map((n: { type: unknown }) => n.type);
+  expect(icons.map((i: unknown) => [Check, CircleDashed, TriangleAlert].indexOf(i as never))).toEqual([0, 1, 2]);
   for (const id of ["kamera-done", "konum-pending", "ornek-blocked"]) expect(u.getByTestId(`hazirlik-${id}`)).toBeTruthy();
   u.rerender(<PreparationChecks items={items} />);
   expect(u.queryByTestId("hazirlik-kamera-done")).toBeNull();
@@ -65,7 +67,8 @@ describe("CoilRows", () => {
     expect(two).toMatch(/^Bobin 2 .*30.* — —$/);
     expect(three).toMatch(/— —$/);
     expect(three).not.toMatch(/\d{2}/);
-    expect(four).toMatch(/— —$/);
+    expect(four).toMatch(/^Bobin 4 \S.*— —$/);
+    expect(four).not.toBe("Bobin 4 — —"); // neden sürülmediği yazar
     expect(five).toBe("Bobin 5 %0 0°"); // duty 0: "çalışıyor" denmez
   });
 

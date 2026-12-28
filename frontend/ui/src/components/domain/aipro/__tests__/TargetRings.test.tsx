@@ -52,6 +52,8 @@ it("halkada hedefin listede ve öneride yazan adı durur: kuyu / tümör adını
   // Seçili hedef dolu zeminle ayrılır; adı silinmez.
   const renk = (id: number) => StyleSheet.flatten(ad(id).props.style).color;
   expect([renk(2), renk(1)]).toEqual([colors.onAccent, colors.text]);
+  const zemin = (id: number) => StyleSheet.flatten(ad(id).parent!.parent!.props.style).backgroundColor;
+  expect([zemin(2), zemin(1)]).toEqual([colors.accent, colors.scrim]);
   rerender(<HedefHalkalari hedefler={[{ ...hedef(1, 0.2, 0.5), label: "Kuyu B5" }] as never} seciliId={1} onSec={onSec} kutu={kutu} />);
   expect(renk(1)).toBe(colors.onAccent);
 });

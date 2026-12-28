@@ -151,7 +151,7 @@ it("en olası < %60 → 'birden çok'; ilk sıradaki kalın ve koyu, sonraki sol
   const g = govdeMetni();
   expect(g).toContain(T("ai.hastalik.sonuc.birdenCok", { disease: "KP8-A", olasilik: T("ai.hastalik.olasilik.dusuk") })); // UX-015: nitel
   const satirlar = Array.from(document.querySelectorAll('[data-testid="hastalik-olasiliklar"] > [aria-label]'));
-  expect(satirlar.map((e) => e.getAttribute("aria-label"))).toEqual([`KP8-A ${T("ai.ortak.yuzde", { deger: "50.0" })}`, `KP8-B ${T("ai.ortak.yuzde", { deger: "20.0" })}`]);
+  expect(satirlar.map((e) => e.getAttribute("aria-label"))).toEqual([`KP8-A ${T("ai.ortak.yuzde", { deger: "50" })}`, `KP8-B ${T("ai.ortak.yuzde", { deger: "20" })}`]);
   expect(satirlar.map((e) => e.querySelector('[style*="width: 50%"], [style*="width: 20%"]')?.getAttribute("style"))).toEqual([expect.stringContaining("50%"), expect.stringContaining("20%")]);
   expect(renk("KP8-A")).toBe(hex(colors.text));
   expect(renk("KP8-B")).toBe(hex(colors.textSecondary));

@@ -1305,7 +1305,7 @@
       "etiket": "AI Pro steps: {{sira}} / {{toplam}}, {{ad}}",
       "hazirlik": "Preparation",
       "hedef": "Target",
-      "oneri": "Recommendation",
+      "oneri": "Proposal",
       "seans": "Session"
     },
     "asama": {
@@ -1388,10 +1388,10 @@
     "gecikmeIpucuPetri": " · Still not found: place the plate flat in the middle of the cabin and check the cabin light.",
     "guven": {
       "anatomikGecti": " · anatomical check passed",
-      "anatomikTutarsiz": " · ⚠️ anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
-      "ayna": " · ⚠️ left-right (mirror) ambiguity — turn the camera slightly to change the angle",
+      "anatomikTutarsiz": " · anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
+      "ayna": " · left-right (mirror) ambiguity — turn the camera slightly to change the angle",
       "dokum": "Confidence breakdown: pose {{poz}}% × depth {{derinlik}}{{maske}} × uncertainty {{belirsizlik}}{{kalibrasyon}}",
-      "kalibrasyonsuz": " · ⚠️ uncalibrated — cap {{tavan}}%",
+      "kalibrasyonsuz": " · uncalibrated — cap {{tavan}}%",
       "maskeDisi": " × outside-mask ×0.6",
       "pnpHata": " · PnP fit error ≈ {{cm}} cm",
       "pozTuru": " · pose type {{tur}}"

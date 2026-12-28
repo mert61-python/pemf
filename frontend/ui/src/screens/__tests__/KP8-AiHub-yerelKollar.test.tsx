@@ -3,8 +3,8 @@
  * Sözleşmeler:
  *  1) Yerel seçici (görüntü kitaplığı / kamera / belge) VAZGEÇİLİRSE hiçbir modülde girdi OLUŞMAZ: küçültücü çağrılmaz, "seçilmedi" yer
  *     tutucusu durur, analiz ucuna istek gitmez.
- *  2) GENİŞ içerik düzeninde (masaüstü / tablet yatay) görüntü modüllerinin girdi düğmeleri YAN YANA eşit pay alır (flex 1); dar
- *     düzende alt alta tam genişlik.
+ *  2) GENİŞ içerik düzeninde (masaüstü / tablet yatay) görüntü modüllerinin girdi düğmeleri YAN YANA, kendi genişliğinde; telefonda da yan
+ *     yana ama satırı doldurur (tasarım s. 145), sığmayan alta iner.
  * SAHTE: KP2 ile aynı + düzen kancası (`useResponsive`) — geniş testte bilgisayar penceresi (1440 × 900, kenar çubuklu), geri kalanı gerçek.
  */
 const mockDuzen = { genis: false };
@@ -229,7 +229,7 @@ describe("yerel seçici vazgeçilirse girdi oluşmaz (her modül)", () => {
   });
 });
 
-describe("geniş içerik düzeninde girdi düğmeleri yan yana (başlık şeridinde), telefonda alt alta ve tam genişlikte", () => {
+describe("girdi düğmeleri yan yana: geniş içerik düzeninde başlık şeridinde kendi genişliğinde, telefonda satırı doldurarak", () => {
   const MODULLER: { ad: string; mod: "veterinarian" | "researcher"; modul: string }[] = [
     { ad: "FGS (görsel modül)", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad" },
     { ad: "Fantom", mod: "researcher", modul: "ai.modul.fantomTumor.ad" },
@@ -238,26 +238,31 @@ describe("geniş içerik düzeninde girdi düğmeleri yan yana (başlık şeridi
   ];
   type Oge = ReturnType<ReturnType<typeof render>["getByRole"]>;
   const kabi = (o: Oge): Oge => { let k = o.parent!; while (typeof k.type !== "string") k = k.parent!; return k; };
-  /** Galeri ve kamera düğmesi aynı kaptadır: düğmelerin ve kabın stili. */
-  function dizilis(u: ReturnType<typeof render>) {
+  /** Galeri ve kamera düğmesi aynı satırdadır: düğmelerin, telefondaki gözlerinin ve satırın stili. */
+  function dizilis(u: ReturnType<typeof render>, telefon: boolean) {
     const dugmeler = [T("ai.ortak.galeridenSec"), T("ai.gorsel.fotografCek")].map((ad) => u.getByRole("button", { name: ad }));
-    expect(kabi(dugmeler[0]) === kabi(dugmeler[1])).toBe(true);
-    return { kap: StyleSheet.flatten(kabi(dugmeler[0]).props.style), dugmeler: dugmeler.map((b) => StyleSheet.flatten(b.props.style)) };
+    const gozler = dugmeler.map(kabi);
+    const satirlar = telefon ? gozler.map(kabi) : gozler;
+    expect(satirlar[0] === satirlar[1]).toBe(true);
+    expect(gozler[0] === gozler[1]).toBe(!telefon);
+    const stil = (o: Oge) => StyleSheet.flatten(o.props.style);
+    return { satir: stil(satirlar[0]), gozler: gozler.map(stil), dugmeler: dugmeler.map(stil) };
   }
-  it.each(MODULLER)("$ad: geniş → aynı satırda, kendi genişliğinde; telefon → alt alta, width 100%", async (d) => {
+  it.each(MODULLER)("$ad: geniş → aynı satırda, kendi genişliğinde; telefon → aynı satırda, gözünü doldurur", async (d) => {
     mockMode = d.mod;
     mockDuzen.genis = true;
     const u = ciz();
     await moduluAc(u, T(d.modul));
-    const genis = dizilis(u);
-    expect(genis.kap).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    const genis = dizilis(u, false);
+    expect(genis.satir).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
     for (const b of genis.dugmeler) expect(b.width).toBeUndefined();
     u.unmount();
     mockDuzen.genis = false;
     const u2 = ciz();
     await moduluAc(u2, T(d.modul));
-    const telefon = dizilis(u2);
-    expect(telefon.kap.flexDirection).toBeUndefined();
+    const telefon = dizilis(u2, true);
+    expect(telefon.satir).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    for (const g of telefon.gozler) expect(g).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
     for (const b of telefon.dugmeler) expect(b.width).toBe("100%");
   });
 });

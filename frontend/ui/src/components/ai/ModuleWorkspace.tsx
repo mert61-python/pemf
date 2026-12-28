@@ -153,7 +153,8 @@ const createStyles = (d: Design) =>
     headerWithActions: { minHeight: d.control.main + d.space.md * 2 },
     description: { flexGrow: 1, flexShrink: 1, flexBasis: 200, color: colors.textSecondary, fontSize: d.type.body - 1, lineHeight: Math.round(d.type.body * 1.4) },
     // Sarı (52) ile çerçeveli (44) düğme yan yana aynı boyda durur.
-    actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", gap: d.space.sm },
+    // Dört düğmeli modülde (petri, fantom) dar bilgisayar penceresi: satır kabına sığar, sığmayan düğme alta iner.
+    actions: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, maxWidth: "100%", alignItems: "stretch", gap: d.space.sm },
     // Yan yana duranlar aynı boydadır (`lg`). Taban genişlik yazının kendisi: sığan düğmeler satırı paylaşır, sığmayan alta iner ve satırı doldurur.
     actionCell: { flexGrow: 1, flexShrink: 1, flexBasis: "auto" },
     strip: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md, paddingVertical: d.space.md, paddingHorizontal: d.layout.pad },
