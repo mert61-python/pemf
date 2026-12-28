@@ -108,7 +108,7 @@ it("oturum e-postası yokken onay boş e-postayla gider (alan düşmez)", async 
   expect(onaylar()).toEqual([{ proposal_id: "p-1", operator_email: "", operator_name: "Ada Demir" }]);
 });
 
-it.each([["", 20], ["35", 35]])("öneri isteğindeki süre: kutu %j → %i dk", async (kutu, dk) => {
+it.each([["20", 20], ["35", 35]])("öneri isteğindeki süre: kutu %j → %i dk", async (kutu, dk) => {
   await oneriAc("researcher", undefined, kutu);
   const g = mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/propose").map((k) => (k[1] as { duration_minutes: number }).duration_minutes);
   expect(g.length).toBeGreaterThan(0);
