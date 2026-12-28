@@ -257,6 +257,20 @@ def test_session_that_fills_its_own_time_is_announced_as_completed_once(rig, mon
     assert [n["tur"] for n in _phone(rig)] == ["SEANS-BITTI"], "bekçi aynı seansı ikinci kez duyurmaz"
 
 
+def test_the_watchdog_and_the_loop_seeing_the_same_end_announce_it_once(rig, monkeypatch):
+    """İkisi aynı saniyede görürse haber TEK gider; sonraki seansın haberi yutulmaz, kimliksiz seans susturulmaz."""
+    monkeypatch.setattr(rig.api, "_tamamlandi_bildirilen", {"seans": None})
+
+    def announced(session_id):
+        rig.sent.clear()
+        rig.ls._cihaz_son.clear()  # yoksa bildirimin genel yineleme süzgeci ölçülür
+        rig.ls._son_bildirim.clear()
+        rig.api._seans_tamamlandi_bildir(session_id)
+        return [n["tur"] for n in _phone(rig)]
+
+    assert [announced(s) for s in ("a", "a", "b", None, None)] == [["SEANS-BITTI"], [], *[["SEANS-BITTI"]] * 3]
+
+
 def test_unconfirmed_stop_at_the_end_is_not_announced_as_completed(rig, monkeypatch):
     monkeypatch.setattr(rig.api, "_stm_stop_porta_yazildi_mi", lambda *a: False)
     assert _finish_by_itself(rig, monkeypatch) == ["BLD-1"]
