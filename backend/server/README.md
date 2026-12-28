@@ -72,7 +72,7 @@ Kendi README'si olanlar: [`api/`](src/pemf_backend/api/README.md) · [`common/`]
 |---|---|
 | `bobin_ayarlari.py` | Seansın bobin başına ayar kaydı |
 | `coil_run_tracker.py` | Her bobinin "coil run" yaşam döngüsü + dakika-ortalaması → run özeti (treatment DB'ye) |
-| `history_search.py` | Seans geçmişinde arama: kaydın tamamında, yüklenmiş sayfada değil (harf kuralı arayüzle aynı) |
+| `history_search.py` | Seans geçmişinde arama: kaydın tamamında, yüklenmiş sayfada değil; "ayse" yazınca "Ayşe" de gelir (harf kuralı arayüzle aynı) |
 | `last_seen.py` | Süren seansın son görülme anını yazar; program seans ortasında kapanırsa kayıttaki süre buradan gelir |
 | `seans_alan_kaydi.py` | **Seans boyunca ÖLÇÜLEN manyetik alanı biriktirir** ve masaüstüne seans-özel CSV yazar (sahip kararı 2026-09-11). ⚠️ İki ayrı "yoğunluk" vardır — reçete (`intensity_mt`, cihaza GÖNDERİLMEZ, yalnız kayıt) ile sensörden ölçülen değeri karıştırmayın |
 | `seans_durum.py` | Seans durumu → **Türkçe gösterim etiketleri** TEK KAYNAK (backend dışa aktarımları). Arayüz "Tamamlandı" derken CSV ham `completed` yazıyordu (sahip bildirimi 2026-09-12) |

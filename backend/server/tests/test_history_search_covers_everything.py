@@ -75,6 +75,47 @@ def test_name_and_notes_follow_the_turkish_letter_rule(o):
     assert _names(o, "yok böyle biri") == []
 
 
+@pytest.mark.parametrize("q", ["ayse", "AYSE", "  Ayse   nur ", "ayşe"])
+def test_a_name_typed_without_turkish_letters_is_found_behind_newer_sessions(o, q):
+    """BG13: "ayse" yazan hekim ilk 50 seanstan eski "Ayşe Nur"u da bulur; harfleri benzemeyen ad gelmez."""
+    _session(o, "Ayşe Nur")
+    for name in ["Ayla Nur", "Boncuk", "Ay se"] * 20:
+        _session(o, name)
+    assert _names(o, q, limit=50) == ["Ayşe Nur"]
+
+
+@pytest.mark.parametrize(
+    "q, name, found",
+    [
+        ("isik", "IŞIK", True),
+        ("ISIK", "ışık", True),
+        ("dugum", "Düğüm", True),
+        ("s\u0327irin", "Şirin", True),
+        ("şirin", "Sirin", True),
+        ("sirin", "Şerif", False),
+        ("ayse", "Ay şe", False),
+    ],
+)
+def test_similar_letters_follow_the_screen_rule(o, q, name, found):
+    """Kural arayüzle aynı (`frontend/ui/src/utils/searchTier.ts`): ı → i, sonra aksanlar düşer; boşluk ve harf sırası korunur."""
+    _session(o, name)
+    assert _names(o, q) == ([name] if found else [])
+
+
+def test_similar_names_do_not_hide_an_older_exact_match(o):
+    """Tam eşleşen eski kayıt, 60 benzer yazılışın ardında da sonraki sayfada gelir; son sayfa `limit`ten kısadır."""
+    exact = _session(o, "Ayse")
+    similar = [_session(o, "Ayşe") for _ in range(60)]
+    pages, cursor = [], None
+    while not pages or len(pages[-1]) == 25:
+        assert len(pages) < 5, "sayfalama bitmiyor"
+        params = {"q": "ayse", "limit": 25, **({"cursor": cursor} if cursor else {})}
+        pages.append([s["id"] for s in o.c.get("/api/history/", params=params).json()])
+        cursor = pages[-1][-1]
+    assert [len(p) for p in pages] == [25, 25, 11]
+    assert sum(pages, []) == [*reversed(similar), exact]
+
+
 def test_search_stays_inside_the_profile(o):
     _session(o, "Pamuk")
     _session(o, "Pamuk örneği", profile="researcher")
