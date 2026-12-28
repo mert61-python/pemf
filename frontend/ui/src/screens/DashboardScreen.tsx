@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Clock, RadioTower, Wifi } from "lucide-react-native";
 import { CoilCard } from "@/components/domain/CoilCard";
+import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { ObservationNotesModal, type ObsSession } from "@/components/domain/ObservationNotesModal";
 import { useGozlemNotuGosterilebilir, useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
@@ -62,7 +63,7 @@ const GOC_UYARISI_TAZELEME_MS = 8000;
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected, gercekWsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz } = useLiveData();
+  const { snapshot, wsConnected, gercekWsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
   // değil". Bağlantı / zaman her çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince gösterge kalkar). Kırmızı bant kabukta KALIR.
   const baglantiYok = !wsConnected;
@@ -309,6 +310,8 @@ export function DashboardScreen() {
           </TouchableOpacity>
         </View>
       ) : null}
+      {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Seans ekranıyla aynı bileşen; kimliksizken adsız). */}
+      <InterruptedSessionNotice idle={!seansAktif && !hardwareRunning && !tanitimAcik} connected={wsConnected} profile={userMode} showName={kimlikVar} />
       {/* UX-008 + UX-007 (B2): TEK cihaz satırı — bağlantı rozeti (SHP-6 / UX-101 renkleri AYNEN) + özet + "Ayrıntı ▸". */}
       <View style={styles.cihazSatiri} testID="ana-cihaz-durumu">
         <View style={[styles.wsBadge, !cihazBagli && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>

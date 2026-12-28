@@ -203,5 +203,11 @@
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",
     "veriDogrulanmadi": "DATA NOT VERIFIED"
+  },
+  "yaridaKalan": {
+    "adli": "{{kimin}} session was cut short after {{sure}}.",
+    "adsiz": "The last session was cut short after {{sure}}.",
+    "eksiz": "{{ad}}: session was cut short after {{sure}}.",
+    "kapat": "Dismiss the interrupted session line"
   }
 }

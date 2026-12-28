@@ -203,5 +203,11 @@
     "suresiz": "Süresiz",
     "tepe": "TEPE (seans)",
     "veriDogrulanmadi": "VERİ DOĞRULANMADI"
+  },
+  "yaridaKalan": {
+    "adli": "{{kimin}} seansı yarıda kaldı, {{sure}} sürdü.",
+    "adsiz": "Son seans yarıda kaldı, {{sure}} sürdü.",
+    "eksiz": "{{ad}}: seans yarıda kaldı, {{sure}} sürdü.",
+    "kapat": "Yarıda kalan seans satırını kapat"
   }
 }

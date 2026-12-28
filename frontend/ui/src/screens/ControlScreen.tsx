@@ -25,6 +25,7 @@ import { useEslesmemis } from "@/hooks/useEslesmemis";
 import { useResponsive } from "@/hooks/useResponsive";
 import { eslesmeRehberiniAc } from "@/services/eslesmeDurumu";
 import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
+import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -118,7 +119,7 @@ export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
   const { isCompact } = useResponsive(); // yalnız sekme çubuğunun payları
-  const { snapshot, telemetryStale, wsConnected } = useLiveData();
+  const { snapshot, telemetryStale, wsConnected, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
@@ -1092,6 +1093,8 @@ export function ControlScreen() {
           </TouchableOpacity>
         </View>
       ) : null}
+      {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Ana Ekran'la aynı bileşen; kimliksizken adsız). */}
+      <InterruptedSessionNotice idle={!isActive && !hardwareRunningOutOfSession && !tanitimAcik} connected={wsConnected} profile={userMode} showName={!!operatorEmail} />
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
       {isActive && <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />}
 

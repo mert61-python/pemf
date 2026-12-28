@@ -45,6 +45,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /coil/<coilId>/control": ["DURDUR", DUR], "POST /coil/<id>/control": ["DURDUR", DUR], "POST /ai/pro/stop": "DURDUR",
   "POST /patients": ["SAHTE", { name: "Yeni" }], "POST /hardware/auto_preset": "SAHTE", "POST /ai/log": ["SAHTE", { patient_id: "tanitim-ornek-1" }],
   // Tanıtımda yapılmaz
+  "POST /session/interrupted/<session.id>/seen": "RET", // tanıtımda satır zaten çizilmez
   "POST /session/parametre_guncelle": "RET", // seanssız; seans sürerken SAHTE — aşağıda ayrıca
   "POST /hardware/reset_pwm": "RET", "POST /hardware/selftest": "RET", "POST /coil/surus_kipi": "RET",
   "POST <SIFIRLA_YOLU> @EstopMandalBandi.tsx": "RET", "POST /operators/enroll": "RET",

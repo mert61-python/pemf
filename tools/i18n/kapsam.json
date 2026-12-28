@@ -240,7 +240,7 @@
    "aciklama": "seans geçmişi, seans ayrıntısı, indirme",
    "durum": "tamam",
    "metin": 152,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 8
   },
   {
    "ad": "arayuz-07b-ai-gecmisi-kpi",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 114
+   "dosyaSayisi": 115
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -4569,6 +4569,25 @@
    ],
    "not": ""
   },
+  "frontend/ui/src/components/domain/InterruptedSessionNotice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "/session/interrupted/{{id}}/seen",
+     "gerekce": "BG79: sunucu adresi, ekran metni değil",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/screens/TreatmentHistoryScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
@@ -6409,6 +6428,32 @@
    "metin": 0,
    "kritik": false,
    "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/genitive.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "ın",
+     "gerekce": "BG79: Türkçe iyelik eki tablosu; İngilizce arayüzde kullanılmaz",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "ün",
+     "gerekce": "BG79: Türkçe iyelik eki tablosu; İngilizce arayüzde kullanılmaz",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
