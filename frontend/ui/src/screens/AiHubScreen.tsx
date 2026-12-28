@@ -2183,6 +2183,7 @@ async function gorseliDegerlendir(endpoint: string, g: GorselGirdi & { isiHarita
 
 function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { endpoint: string, subtitle: string, galleryOnly?: boolean, explainDestegi?: boolean }) {
   const { t } = useTranslation();
+  const { phone } = useDesign();
   const styles = useDesignStyles(createStyles);
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
@@ -2431,12 +2432,15 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
       description={subtitle}
       resultFirst={!!result && !isLive}
       actions={[
-        { label: galeriEtiketi(), icon: <ImageIcon />, variant: imageUri || isLive ? "secondary" : "primary", onPress: gorsel.galeriden, disabled: isLive },
-        // Foto çek + canlı kamera: mikroskop gibi dosya-tabanlı modüllerde (galleryOnly) gizli
-        !galleryOnly && cihazKamerasiVar() && { label: t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: gorsel.kameradan, disabled: isLive },
-        !galleryOnly && (isLive
-          ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, onPress: toggleLive }
-          : { label: t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", onPress: toggleLive }),
+        ...girdiSirasi(
+          phone,
+          { label: galeriEtiketi(), icon: <ImageIcon />, variant: imageUri || isLive ? "secondary" : "primary", onPress: gorsel.galeriden, disabled: isLive },
+          // Foto çek + canlı kamera: mikroskop gibi dosya-tabanlı modüllerde (galleryOnly) gizli
+          !galleryOnly && cihazKamerasiVar() && { label: t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: gorsel.kameradan, disabled: isLive },
+          !galleryOnly && (isLive
+            ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, onPress: toggleLive }
+            : { label: t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", onPress: toggleLive }),
+        ),
         degerlendir,
       ]}
       /* UX-029: iki düğme bu sürümde işlevsiz → gizli (bayrak config/fgsOtonom.ts; kod park edildi). */
@@ -3035,12 +3039,20 @@ function EmCanliKutusu({ c, yukseklik }: { c: ReturnType<typeof useEmCanli>; yuk
   );
 }
 
+/** Girdi düğmelerinin sırası: bilgisayarda dosya önde; telefonda kamera önde ve henüz girdi yokken sarı olan o (tasarım s. 43, 145). */
+function girdiSirasi(phone: boolean, dosya: ButtonProps, foto: ButtonProps | false, canli: ButtonProps | false): (ButtonProps | false)[] {
+  if (!phone || !canli) return [dosya, foto, canli];
+  const bosta = dosya.variant === "primary";
+  return [bosta ? { ...canli, variant: "primary" } : canli, foto, bosta ? { ...dosya, variant: "secondary" } : dosya];
+}
+
 /** Petri / fantom modülünün düğmeleri: dosya · fotoğraf çek (bu makinede kabin kamerasından) · canlı kamera · değerlendir. */
-function emEylemleri(t: TFunction, { canli, dosyaSec, cek, cekiyor, girdiVar, loading, canliBas, degerlendir }: {
+function emEylemleri(t: TFunction, phone: boolean, { canli, dosyaSec, cek, cekiyor, girdiVar, loading, canliBas, degerlendir }: {
   canli: ReturnType<typeof useEmCanli>; dosyaSec: () => void; cek: () => void; cekiyor: boolean; girdiVar: boolean; loading: boolean; canliBas: () => void; degerlendir: ButtonProps;
 }): (ButtonProps | false)[] {
   const mesgul = canli.isLive || cekiyor;
-  return [
+  return [...girdiSirasi(
+    phone,
     { label: galeriEtiketi(), icon: <ImageIcon />, variant: girdiVar || mesgul || canli.aciliyor ? "secondary" : "primary", onPress: dosyaSec, disabled: mesgul },
     (canli.kabin || cihazKamerasiVar()) && {
       label: cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: cek, disabled: canli.isLive, loading: cekiyor,
@@ -3048,8 +3060,7 @@ function emEylemleri(t: TFunction, { canli, dosyaSec, cek, cekiyor, girdiVar, lo
     canli.isLive
       ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, disabled: loading, onPress: canliBas }
       : { label: canli.aciliyor ? t("ai.canli.kabinAciliyor") : t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", loading: canli.aciliyor, disabled: loading || cekiyor, onPress: canliBas },
-    degerlendir,
-  ];
+  ), degerlendir];
 }
 
 /** Koşul seçimi ve sağında kabin kamerası düğmesi. T3 · Y190: kamera seçimi analiz ekranındadır (yalnız bu makinede). Kart katlı durur; adını
@@ -3075,6 +3086,7 @@ function KosulVeKamera({ ad, kosulsuz, onDegis, kilitli, kabin, kameraKilitli }:
  */
 function PhantomModule() {
   const { t } = useTranslation();
+  const { phone } = useDesign();
   const styles = useDesignStyles(createStyles);
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
@@ -3147,7 +3159,7 @@ function PhantomModule() {
     <ModuleWorkspace
       description={t("ai.fantom.aciklama")}
       resultFirst={!!result && !canli.isLive}
-      actions={emEylemleri(t, { canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, canliBas: canli.toggle, degerlendir })}
+      actions={emEylemleri(t, phone, { canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, canliBas: canli.toggle, degerlendir })}
       controls={(
         <KosulVeKamera
           ad="fantom" kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading}
@@ -3289,6 +3301,7 @@ const a1KoseAdi = (k: "auto" | "tl" | "tr" | "br" | "bl"): string =>
  */
 function PetriModule() {
   const { t } = useTranslation();
+  const { phone } = useDesign();
   const styles = useDesignStyles(createStyles);
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
@@ -3403,7 +3416,7 @@ function PetriModule() {
     <ModuleWorkspace
       description={t("ai.petri.aciklama")}
       resultFirst={!!result && !canli.isLive}
-      actions={emEylemleri(t, {
+      actions={emEylemleri(t, phone, {
         canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, degerlendir,
         canliBas: () => { if (!canli.isLive) analizHatasi.kapat(); void canli.toggle(); },
       })}
@@ -4631,6 +4644,7 @@ function YaraFarki({ onceki, son }: { onceki: ScratchKayit; son: ScratchKayit })
 
 function CatOrganModule() {
   const { t } = useTranslation();
+  const { phone } = useDesign();
   const styles = useDesignStyles(createStyles);
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
@@ -4800,11 +4814,14 @@ function CatOrganModule() {
       description={t("ai.organ.aciklama")}
       resultFirst={!!result && !isLive}
       actions={[
-        { label: galeriEtiketi(), icon: <ImageIcon />, variant: imageUri || isLive ? "secondary" : "primary", onPress: gorsel.galeriden, disabled: isLive },
-        cihazKamerasiVar() && { label: t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: gorsel.kameradan, disabled: isLive },
-        isLive
-          ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, onPress: toggleLive }
-          : { label: t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", onPress: toggleLive },
+        ...girdiSirasi(
+          phone,
+          { label: galeriEtiketi(), icon: <ImageIcon />, variant: imageUri || isLive ? "secondary" : "primary", onPress: gorsel.galeriden, disabled: isLive },
+          cihazKamerasiVar() && { label: t("ai.gorsel.fotografCek"), icon: <Camera />, variant: "secondary", onPress: gorsel.kameradan, disabled: isLive },
+          isLive
+            ? { label: t("ai.gorsel.canliyiDurdur"), icon: <Square />, onPress: toggleLive }
+            : { label: t("ai.gorsel.canliKamera"), icon: <Video />, variant: "secondary", onPress: toggleLive },
+        ),
         !isLive && degerlendir,
       ]}
       side={(

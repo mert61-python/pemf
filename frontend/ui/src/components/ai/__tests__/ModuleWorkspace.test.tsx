@@ -44,11 +44,13 @@ it("geniş ekran: düğmeler açıklamanın yanında, görüntüden önce; sonu�
   expect(pick).toHaveBeenCalledTimes(1);
 });
 
-it("telefon: düğmeler görüntünün altında ve tam genişlikte; sonuç gelince (`resultFirst`) en üste çıkar", () => {
+it("telefon: düğmeler görüntünün altında, sığanlar yan yana ve satırı doldurur; sonuç gelince (`resultFirst`) en üste çıkar", () => {
   mockWindow.now = phone;
   const u = render(workspace());
   expect(order()).toEqual(["Yüzdeki ağrı ifadesini ölçer.", "seçenekler", "görüntü", "Dosya seç", "Değerlendir", "ısı haritası onayı", "öteki panel", "sonuç"]);
   expect(flat(screen.getByRole("button", { name: "Yüz — Değerlendir" }).props.style).alignSelf).toBe("stretch");
+  const cells = screen.root.findAll((n: Node) => n.type === ("View" as never) && flat(n.props.style)?.flexBasis === "auto").map((n: Node) => flat(n.props.style));
+  expect(cells.map((c) => [c.flexGrow, c.flexShrink])).toEqual([[1, 1], [1, 1]]); // tabanı yazının kendisi: büyütülmüş yazıda alt alta iner
   u.rerender(workspace({ resultFirst: true }));
   expect(order()[0]).toBe("sonuç");
 });
@@ -57,6 +59,15 @@ it("`actionsBelow`: geniş ekranda da düğmeler görüntünün altında; açık
   render(workspace({ actionsBelow: true, description: undefined, controls: undefined, footer: undefined, below: undefined }));
   expect(order()).toEqual(["görüntü", "Dosya seç", "Değerlendir", "sonuç"]);
   expect(screen.getAllByRole("button").map((x: Node) => flat(x.props.style).flex)).toEqual([1, 1]); // satırı eşit paylaşırlar
+});
+
+it("açıklama şeridi yalnız düğme taşırken yüksektir: telefonda altında boşluk kalmaz", () => {
+  const strip = () => flat((screen.getByText("Yüzdeki ağrı ifadesini ölçer.").parent!.parent as Node).props.style).minHeight;
+  const u = render(workspace());
+  expect(strip()).toBe(76);
+  mockWindow.now = phone;
+  u.rerender(workspace({ footer: undefined }));
+  expect(strip()).toBeUndefined();
 });
 
 it("yalnız düğme varsa şerit yine çizilir; hiç düğme yoksa yalnız açıklama", () => {

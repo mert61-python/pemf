@@ -5,6 +5,7 @@
  *   <StepBar names={["Hedef", "Hazırlık", "Öneri", "Seans"]} current={2} label="Adım 2 / 4: Hazırlık" testID="ai-pro-adimlar" />
  *
  * Ekran okuyucu tek cümle okur (`label`). Telefonda ad dairenin altındadır; dörtten çok adımda adlar sığmaz, yalnız daireler çizilir.
+ * Büyütülmüş yazıda ad ve numara en çok 1,3 kat büyür: ad bölünmez, numara dairesinden taşmaz (tamamını ekran okuyucu okur).
  */
 import { StyleSheet, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
@@ -21,11 +22,14 @@ export interface StepBarProps {
   testID: string;
 }
 
+const MAX_ZOOM = 1.3;
+
 type StepState = "done" | "now" | "next";
 
 export function StepBar({ names, current, label, testID }: StepBarProps) {
   const s = useDesignStyles(createStyles);
-  const showNames = !useDesign().phone || names.length <= 4;
+  const { phone } = useDesign();
+  const showNames = !phone || names.length <= 4;
   return (
     <View style={s.bar} accessible accessibilityLabel={label} testID={testID}>
       {names.map((name, i) => {
@@ -34,12 +38,12 @@ export function StepBar({ names, current, label, testID }: StepBarProps) {
         const active = step === current;
         const state: StepState = done ? "done" : active ? "now" : "next";
         return (
-          <View key={name} style={[s.step, i > 0 && s.stretch]} testID={`${testID}-${step}-${state}`}>
+          <View key={name} style={[s.step, (i > 0 || phone) && s.stretch]} testID={`${testID}-${step}-${state}`}>
             {i > 0 ? <View style={[s.line, step <= current && s.lineDone]} /> : null}
             <View style={[s.circle, done && s.circleDone, active && s.circleActive]}>
-              {done ? <Check color={colors.good} size={s.icon.width} strokeWidth={2.5} /> : <Text style={[s.number, active && s.numberActive]}>{step}</Text>}
+              {done ? <Check color={colors.good} size={s.icon.width} strokeWidth={2.5} /> : <Text maxFontSizeMultiplier={MAX_ZOOM} style={[s.number, active && s.numberActive]}>{step}</Text>}
             </View>
-            {showNames ? <Text style={[s.name, active && s.nameActive]}>{name}</Text> : null}
+            {showNames ? <Text maxFontSizeMultiplier={MAX_ZOOM} style={[s.name, active && s.nameActive]}>{name}</Text> : null}
           </View>
         );
       })}
@@ -52,9 +56,10 @@ const createStyles = (d: Design) =>
     bar: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingVertical: d.space.xs },
     // Telefonda ad dairenin altında yazar; dört adım tek satıra sığar, hiçbir ad kesilmez.
     step: { flexDirection: d.phone ? "column" : "row", alignItems: "center", gap: d.phone ? d.space.xs : d.space.sm, flexShrink: 1 },
-    stretch: { flexGrow: 1 },
+    // Telefonda adımlar eş genişliktedir: çizgi iki dairenin tam arasında kalır, daireye ve ekranın kenarına girmez.
+    stretch: d.phone ? { flexGrow: 1, flexBasis: 0, minWidth: 0 } : { flexGrow: 1 },
     line: d.phone
-      ? { position: "absolute", top: d.space.lg - 3, right: "50%", width: "100%", height: 1, marginRight: d.space.lg, backgroundColor: colors.line }
+      ? { position: "absolute", top: d.space.lg - 2, left: "-50%", right: "50%", height: 1, marginLeft: d.space.lg - d.space.sm, marginRight: d.space.lg, backgroundColor: colors.line }
       : { flexGrow: 1, flexShrink: 1, minWidth: d.space.lg, height: 1, backgroundColor: colors.line },
     lineDone: { backgroundColor: colors.good },
     circle: {

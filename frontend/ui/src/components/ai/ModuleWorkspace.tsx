@@ -8,7 +8,7 @@
  *   │ alt şerit (ısı haritası onayı, ölçü kutusu) │  │                  │
  *   └─────────────────────────────────────────────┘  └──────────────────┘
  *
- * Geniş ekranda düğmeler başlık şeridinde; telefonda görüntünün ALTINDA, tam genişlikte (başparmağın yanında). Tek sütunda sonuç gelince
+ * Geniş ekranda düğmeler başlık şeridinde; telefonda görüntünün ALTINDA, sığanlar yan yana (başparmağın yanında; yazı büyüyünce alt alta). Tek sütunda sonuç gelince
  * (`resultFirst`) yan sütun ÜSTE çıkar: cevap kaydırmadan görünür. Hangi düğmenin sarı olduğuna modül karar verir — ekranda bir tane.
  */
 import { Children, type ReactNode } from "react";
@@ -50,15 +50,17 @@ export function ModuleWorkspace({ description, actions = [], actionsBelow, contr
   const under = phone || actionsBelow;
   const shown = actions.filter((a): a is ButtonProps => !!a);
   const buttons = shown.length ? (
-    <View style={phone ? s.actionsPhone : s.actions}>
-      {shown.map((a) => <Button key={a.testID ?? a.label} {...a} block={phone} grow={under && !phone} />)}
+    <View style={s.actions}>
+      {shown.map((a) => (phone
+        ? <View key={a.testID ?? a.label} style={s.actionCell}><Button {...a} block /></View>
+        : <Button key={a.testID ?? a.label} {...a} grow={under} />))}
     </View>
   ) : null;
   return (
     <Page side={side} sideFirst={resultFirst} testID={testID}>
       <View style={s.panel}>
         {description || (buttons && !under) ? (
-          <View style={s.header}>
+          <View style={[s.header, !under && s.headerWithActions]}>
             <Text style={s.description}>{description}</Text>
             {under ? null : buttons}
           </View>
@@ -143,16 +145,17 @@ const createStyles = (d: Design) =>
       flexWrap: "wrap",
       alignItems: "center",
       gap: d.space.md,
-      minHeight: d.control.main + d.space.md * 2,
       paddingVertical: d.space.md,
       paddingHorizontal: d.layout.pad,
       borderBottomWidth: 1,
       borderBottomColor: colors.line,
     },
+    headerWithActions: { minHeight: d.control.main + d.space.md * 2 },
     description: { flexGrow: 1, flexShrink: 1, flexBasis: 200, color: colors.textSecondary, fontSize: d.type.body - 1, lineHeight: Math.round(d.type.body * 1.4) },
     // Sarı (52) ile çerçeveli (44) düğme yan yana aynı boyda durur.
     actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", gap: d.space.sm },
-    actionsPhone: { gap: d.space.sm },
+    // Taban genişlik yazının kendisi: sığan düğmeler satırı paylaşır, sığmayan alta iner ve satırı doldurur.
+    actionCell: { flexGrow: 1, flexShrink: 1, flexBasis: "auto" },
     strip: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md, paddingVertical: d.space.md, paddingHorizontal: d.layout.pad },
     stage: { padding: d.space.md, gap: d.space.md },
     footer: { gap: d.space.sm, paddingVertical: d.space.md, paddingHorizontal: d.layout.pad, borderTopWidth: 1, borderTopColor: colors.line },

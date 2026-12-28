@@ -63,7 +63,7 @@ const createStyles = (d: Design) =>
     kutu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.sm, maxWidth: "100%" },
     aciklama: { flexGrow: 1, flexShrink: 1, flexBasis: 280, color: colors.textSecondary, fontSize: d.type.small },
     tamSatir: { flexBasis: "100%" },
-    yan: { marginLeft: "auto" },
+    yan: { marginLeft: d.phone ? 0 : "auto" },
     uyari: { color: colors.warn },
   });
 

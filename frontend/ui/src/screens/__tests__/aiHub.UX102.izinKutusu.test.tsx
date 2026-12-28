@@ -60,6 +60,7 @@ import i18n from "i18next";
 import * as ImagePicker from "expo-image-picker";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { colors } from "@/theme/tokens";
 import { openSection } from "./aiHubNavigation";
 
 afterEach(async () => {
@@ -110,6 +111,22 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
     await act(async () => { fireEvent.press(canli[canli.length - 1]); });
     expect(u.queryByText("Kamera izni verilmedi — kamera kullanılamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.")).not.toBeNull();
     expect(u.queryByText("Telefon ayarlarını aç")).not.toBeNull();
+  });
+
+  it.each([["Yüz Ağrısı (FGS)", "veterinarian"], ["Kedi Organ", "veterinarian"], ["Petri Kuyu", "researcher"], ["Fantom Tümör", "researcher"]] as const)("%s: telefonda canlı kamera önde ve sarı, bilgisayarda dosya önde ve sarı (tasarım s. 43, 145)", (modul, kip) => {
+    mockMode = kip;
+    const [canli, dosya] = [i18n.t("ai.gorsel.canliKamera"), i18n.t("ai.ortak.galeridenSec")];
+    /** Girdi düğmeleri ekrandaki sırayla; sarı olan `*` alır. */
+    const dugmeler = (u: ReturnType<typeof render>) => u.getAllByRole("button").filter((b) => [canli, dosya].includes(b.props.accessibilityLabel))
+      .map((b) => `${b.props.accessibilityLabel}${StyleSheet.flatten(b.props.style).backgroundColor === colors.accent ? "*" : ""}`);
+    const u = render(<AiHubScreen />);
+    fireEvent.press(u.getAllByLabelText(modul)[0]);
+    expect(dugmeler(u)).toEqual([`${canli}*`, dosya]);
+    u.unmount();
+    jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
+    const pc = render(<AiHubScreen />);
+    fireEvent.press(pc.getAllByLabelText(modul)[0]);
+    expect(dugmeler(pc)).toEqual([`${dosya}*`, canli]);
   });
 
   it("kamera izni VARSA neden satırı YOK", () => {

@@ -24,7 +24,19 @@ it.each([["geniş", desktop], ["telefon", phone]])("%s: geçilen adım işaretli
   expect(flat(within(screen.getByTestId("adimlar-2-now")).getByText("2").props.style).color).toBe(colors.accent);
   expect(flat(within(screen.getByTestId("adimlar-3-next")).getByText("3").props.style).color).toBe(colors.textSecondary);
   expect(screen.UNSAFE_queryAllByType(Check)).toHaveLength(1);
-  for (const name of four) expect(screen.getByText(name).props.numberOfLines).toBeUndefined(); // ad kesilmez
+  for (const name of four) expect([screen.getByText(name).props.numberOfLines, screen.getByText(name).props.maxFontSizeMultiplier]).toEqual([undefined, 1.3]); // ad kesilmez, bölünmez
+});
+
+it("telefon: adımlar eş genişlikte; çizgi önceki dairenin sağından bu dairenin soluna uzanır, dairelerin içinden geçmez", () => {
+  mockWindow.now = phone;
+  render(<StepBar names={four} current={2} label="x" testID="a" />);
+  expect(["a-1-done", "a-2-now", "a-4-next"].map((id) => { const st = flat(screen.getByTestId(id).props.style); return [st.flexGrow, st.flexBasis]; })).toEqual([[1, 0], [1, 0], [1, 0]]);
+  const line = flat((screen.getByTestId("a-2-now").children[0] as unknown as { props: { style: unknown } }).props.style);
+  const [gap, radiusOf] = [flat(screen.getByTestId("a").props.style).gap as number, (flat((screen.getByTestId("a-1-done").children[0] as unknown as { props: { style: unknown } }).props.style).width as number) / 2];
+  expect([line.position, line.left, line.right]).toEqual(["absolute", "-50%", "50%"]);
+  expect((line.marginLeft as number) + gap).toBeGreaterThan(radiusOf); // önceki dairenin merkezinden ölçülür
+  expect(line.marginRight as number).toBeGreaterThan(radiusOf);
+  expect(screen.getByTestId("a-1-done").children).toHaveLength(2); // ilk adımda çizgi yok: ekranın kenarına uzanmaz
 });
 
 it("beş adımda telefonda yalnız daireler; geniş ekranda adlar da yazar", () => {

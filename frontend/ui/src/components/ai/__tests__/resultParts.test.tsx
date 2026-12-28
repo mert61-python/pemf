@@ -32,6 +32,17 @@ describe("olasılık çubukları", () => {
     expect(["Mutlu", "Uyarı"].map((x) => flat(screen.getByText(x).props.style).fontWeight)).toEqual(["600", undefined]);
     expect(texts()[0]).toBe("En olası 3 durum");
   });
+  it("uzun yüzde yazısı ('%1'in altında') yalnız kendi çubuğunu kısaltmaz: bütün satırlarda yazı sütunu aynı genişlikte", () => {
+    const widths = (texts2: string[]) => {
+      const u = render(<ProbabilityBars items={texts2.map((text, i) => ({ key: `${i}`, label: `Ad ${i}`, value: 0.1, text }))} />);
+      const out = texts2.map((x) => flat(screen.getByText(x).props.style).minWidth as number);
+      u.unmount();
+      return out;
+    };
+    const [kisa, uzun] = [widths(["%99", "%1"]), widths(["%99", "%1'in altında"])];
+    expect([new Set(kisa).size, new Set(uzun).size]).toEqual([1, 1]);
+    expect(uzun[0]).toBeGreaterThan(kisa[0] * 1.8);
+  });
   it("başlık verilmezse yazmaz", () => {
     render(<ProbabilityBars items={[{ key: "a", label: "Mutlu", value: 0.5, text: "%50" }]} />);
     expect(texts()).toEqual(["Mutlu", "%50"]);
