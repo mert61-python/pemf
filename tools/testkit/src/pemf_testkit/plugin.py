@@ -210,6 +210,11 @@ def pytest_configure(config):
     from pemf_testkit import ci_part_filter
 
     ci_part_filter.kur(config)
+    # DY (28-12): 3.11'de kapsam aracı `await request.json()` sonrasını kaçırıyordu (yalnız izleme açıkken etkir).
+    # Kapı: tools/ci/tests/test_coverage_sees_lines_after_request_body_py311.py
+    from pemf_testkit import coverage_trace_repair
+
+    coverage_trace_repair.kur()
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:
         config.issue_config_time_warning(
