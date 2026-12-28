@@ -9031,10 +9031,12 @@ class UygulamaKoku(OnbellekPolitikaliStatik):
 # 2. DEMA Simülatörü host etme
 # C0: paket içi yerler TEK tablodan (`common/package_paths.py`; spec aynı sabitlerle gömer, başlatıcı `frontend/dist/index.html` arar)
 from pemf_backend.common.package_paths import DEMA_DIST as _DEMA_DIST  # noqa: E402
+from pemf_backend.common.package_paths import ESKI_DEMA_DIST as _ESKI_DEMA_DIST  # noqa: E402
 from pemf_backend.common.package_paths import FRONTEND_DIST as _FRONTEND_DIST  # noqa: E402
 
-sim_path = str(packaged_resource_path(_DEMA_DIST))
-if os.path.exists(sim_path):
+sim_adaylari = [packaged_resource_path(_DEMA_DIST), packaged_resource_path(_ESKI_DEMA_DIST)]
+sim_path = next((str(yol) for yol in sim_adaylari if (yol / "index.html").is_file()), None)
+if sim_path:
     # Aynı politika: simülatör de hash'li varlıklı bir SPA, aynı karışık-yapı riskini taşır.
     app.mount("/simulator", OnbellekPolitikaliStatik(directory=sim_path, html=True), name="simulator")
 

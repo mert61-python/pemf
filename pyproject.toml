@@ -36,7 +36,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pemf-backend"
 description = "PEMF Vet — kediye özel PEMF terapi kabini için headless backend servisi"
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.11,<3.12"
 dynamic = ["version"]
 
 [tool.setuptools.dynamic]
@@ -82,7 +82,7 @@ packages = [
 pemf_backend = "backend/server/src/pemf_backend"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 # C7: `pemf_testkit` bu deponun kendi paketi (import sıralamasında üçüncü taraf sayılmasın). Varsayılan [".", "src"] + testkit.
 src = [".", "src", "tools/testkit/src"]
@@ -100,7 +100,7 @@ exclude = [
     "dist", "./build", "builds", "buildPEMF", "assets/models",
     # C6: `frontend` / DEMA dışlaması kalktı — `frontend/` artık izlenen kaynak (C10 `frontend/*/tests` pytest'leri de lint görür);
     # node_modules / dist zaten adlarıyla dışarıda.
-    "web_static", "website", "templates",
+    "website",
     "mobile", "bin", "data", "lattekurulum",
     # C10: `firmware` bütünüyle dışlanamaz — `firmware/tests` pytest kodudur (lint görür); kart yazılımı projeleri TEK TEK yazılır.
     "firmware/stm32_pemf", "firmware/esp8266_pemf_coil", "firmware/esps3_pemf_coil",
@@ -250,7 +250,7 @@ omit = [
 ]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 # Kademeli tipleme (gradual typing): kod büyük ölçüde untyped → lenient başla; CI'da ZORUNLU DEĞİL.
 ignore_missing_imports = true
 follow_imports = "silent"

@@ -4,7 +4,7 @@
 # KATMANLI PAKET (2026-08-08, sahip karari "en profesyonel hali"):
 #   Eskiden tek base.zip (~1,25 GB) vardi ve TEK SATIRLIK bir yazi degisikligi bile her klinige
 #   1,25 GB indiriyordu. Olculdu: paketin ~1,19 GB'i HIC DEGISMEYEN bagimliliklar (torch 271 MB,
-#   xgboost 137, cv2 111, llvmlite 85, ffmpeg 84, mediapipe 81, scipy 63, mosquitto/cloudflared 60...),
+#   xgboost 137, cv2 111, llvmlite 85, ffmpeg 84, scipy 63, mosquitto/cloudflared 60...),
 #   yalniz ~68 MB'i bizim kodumuz (exe + pemf_ai .pyd + web arayuzu). Paket ikiye bolundu:
 #     base-app.zip   ~68 MB   -> HER surumde degisir (bizim kod)
 #     base-deps.zip  ~1,19 GB -> yalniz requirements degisince
@@ -131,6 +131,9 @@ APP_ROOTS = [
     # DI2 (istem 98 · Y436): dijital ikiz (ogrencinin cevrimdisi derlemesi, '/ikiz') APP katmaninda — DEPS'e duserse her ikiz surumu
     # sahada ~1,4 GB indirtirdi. Pakette yoksa (ikiz kabul edilmeden once) baslatici koku atlar (mezar tasi deseni).
     'PEMF_Backend/_internal/ikiz',
+    # DEMA simulatoru ('/simulator'). 2.4.3'e dek DEPS'teydi (`_internal/dema-terapi-simülatörü`): simulatordeki tek satirlik duzeltme
+    # kliniklere ~1,49 GB indirtirdi.
+    'PEMF_Backend/_internal/dema-simulator',
     # ⚠️ SURUM DOSYASI APP KATMANINDA OLMALI (2026-08-09 denetimi, Tier 3 tatbikati bulundu).
     # `_internal/VERSION` app kokleri arasinda DEGILDI → deps'e dusuyordu. Sonuc: siradan bir
     # yayin (yalniz app katmani, ~71 MB) surum dosyasini TAZELEMIYORDU. Launcher'in

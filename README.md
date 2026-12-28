@@ -122,7 +122,6 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 | [`frontend/web/`](frontend/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
 | [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | DEMA terapi simülatörü (React+Vite); derlenmişi üründe `/simulator` adresinde |
 | [`frontend/digital-twin/`](frontend/digital-twin/README.md) | Dijital ikiz paketinin konacağı yer ve örnek tanımı; paket varsa üründe `/ikiz` adresinde |
-| [`web_static/`](web_static/README.md) · [`templates/`](templates/README.md) | **LEGACY** — eski vanilla UI · eski sunucu-render şablonu (hiçbiri kullanılmıyor; Y364-3: bağımlılık katmanını değiştiren İLK yayında kalkar) |
 
 ### Build / Dağıtım / Launcher
 | Klasör/Dosya | Ne işe yarar |

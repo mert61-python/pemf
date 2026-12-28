@@ -54,10 +54,6 @@ KOK = kaynak_kokunu_bul(__file__)
 #: Kullanıcının OLUŞTURACAĞI dosyalar — yokluğu arıza değildir.
 MUAF_ADLAR = (".env",)
 
-#: C6 (istem 91): `web_static/` ve `templates/` README'leri DEPS katmanında — tek baytı değişse sahada ~1,49 GB yeniden iner. Arayüz
-#: `frontend/ui`ye taşındı, bağlantıları Y3 (deps yayını; iki klasör orada kalkar, Y364-3) gününe dek KIRIK kalır. Yalnız bu iki dosya.
-Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}
-
 #: Y366-9: kurulu ürüne OLDUĞU GİBİ giren belgenin bağlantısı kurulum klasöründe çözülür (`licenses/`); depodaki karşılığı denetlenir.
 KURULUMDA_COZULEN = {"THIRD_PARTY_LICENSES.md": ("licenses/", "docs/licenses/")}
 
@@ -120,7 +116,7 @@ def kirik_baglantilar(kok: Path = KOK) -> list[tuple[str, str]]:
                 continue
             pakette, depoda = KURULUMDA_COZULEN.get(rel, ("", ""))
             aranan = depoda + hedef[len(pakette) :] if pakette and hedef.startswith(pakette) else hedef
-            if not _cozulur_mu(rel, aranan, kok) and (rel, hedef) not in Y3E_KADAR_KIRIK:
+            if not _cozulur_mu(rel, aranan, kok):
                 bulgular.append((rel, hedef))
     return bulgular
 

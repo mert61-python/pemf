@@ -38,7 +38,8 @@ BUGUNKU = {
         "odak/veri": "focus/data",
     },
     "FRONTEND_DIST": "frontend/dist",
-    "DEMA_DIST": "dema-terapi-simülatörü/dist",
+    "DEMA_DIST": "dema-simulator/dist",
+    "ESKI_DEMA_DIST": "dema-terapi-simülatörü/dist",  # yalnız çalışma anı okur (2.4.4 boyunca); pakete yazılmaz
     "IKIZ_DIST": "ikiz/dist",  # DI2 (istem 98): dijital ikiz APP katmanı — bilinçli yeni yol
     "MODEL_MANIFESTI": "pemf_ai/ai_models_sha256.json",
     "AI_MODELLERI": "ai_models",
@@ -50,13 +51,11 @@ BUGUNKU = {
     "MOSQUITTO": "bin/mosquitto",
     "CLOUDFLARED": "bin/cloudflared",
     "NSSM": "bin/nssm",
-    "WEB_STATIC": "web_static",
-    "TEMPLATES": "templates",
     "STATIK_PAROLA": "_static_password.py",
     # C6: paket içi yol → kaynaktaki derleme çıktısı (yalnız kaynaktan koşu + derleme okur; donmuş EXE kullanmaz)
     "KAYNAK_KARSILIGI": {
         "frontend/dist": "frontend/ui/dist",
-        "dema-terapi-simülatörü/dist": "frontend/dema-simulator/dist",
+        "dema-simulator/dist": "frontend/dema-simulator/dist",
     },
     # C8: paket içi üst klasör → izlenen kaynak dizini (yalnız kaynaktan koşu okur; paket HEDEFİ değişmez)
     "KAYNAK_DIZINI": {
@@ -90,15 +89,13 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
         "infra/deploy": "deploy",
         "backend/server/bin/mosquitto": "bin/mosquitto",
         "backend/server/bin/nssm": "bin/nssm",
-        "web_static": "web_static",
-        "templates": "templates",
         "backend/ai/src/pemf_ai": "pemf_ai",
         "VERSION": ".",
         "frontend_version.json": ".",
     }
     assert dict(ps.URETILEN_GIRDILER) == {
         "frontend/ui/dist": "frontend/dist",
-        "frontend/dema-simulator/dist": "dema-terapi-simülatörü/dist",
+        "frontend/dema-simulator/dist": "dema-simulator/dist",
         "backend/server/bin/cloudflared": "bin/cloudflared",
     }
     # Bugünkü depoda izlenen zorunlu girdilerin hepsi VAR (yoksa spec derlemeyi durdurur)
@@ -115,8 +112,6 @@ def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
         "infra/deploy",
         "backend/server/bin/mosquitto",
         "backend/server/bin/nssm",
-        "web_static",
-        "templates",
         "backend/ai/src/pemf_ai",
         "frontend_version.json",
         "assets/brand/icons/pemf_heart_emf_icon.ico",
@@ -250,7 +245,9 @@ def test_KRITIK_calisma_ani_web_ve_DEMA_TABLODAKI_yerde():
 
     assert api._FRONTEND_DIST == py.FRONTEND_DIST and api._DEMA_DIST == py.DEMA_DIST
     # kaynaktan koşu: derleme çıktısı; donmuş EXE'deki paket içi yol → test_C6_frontend_tree_one_spot
-    assert Path(api.sim_path) == KOK / py.KAYNAK_KARSILIGI[py.DEMA_DIST]
+    kaynakta = KOK / py.KAYNAK_KARSILIGI[py.DEMA_DIST]
+    assert api.sim_adaylari[0] == kaynakta
+    assert api.sim_path == (str(kaynakta) if (kaynakta / "index.html").is_file() else None)
 
 
 def test_tablo_dosyadan_yuklenen_kopya_URUNLE_ayni():

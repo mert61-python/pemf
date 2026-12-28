@@ -2,9 +2,6 @@
 
 > **UYGULANDI (C planı, C0–C12, 2026-12-28).** Bu dosya 2026-09'da bir plandı (`KLASOR-YAPISI-PLANI.md`); artık gerçekleşen düzeni
 > anlatır. İlk planın metni git geçmişindedir.
->
-> **KALAN:** kullanılmayan `web_static/` + `templates/` ve DEMA simülatörünün paket içindeki Türkçe harfli klasör adı. İkisi de büyük
-> bağımlılık katmanındadır: tek bayt değişirse kliniklerde ~1,5 GB yeniden iner, bu yüzden o katmanın zaten değiştiği ilk yayını bekler.
 
 Dört ürün (sunucu, arayüz, site, başlatıcı) ve kart yazılımı **tek depodadır**: CI yalnız kök `.github/`'dan koşar, sürümler tek
 `versions.json`'dan dağılır. Depo ürünlere bölünmez; ürünler depo içinde klasörle ayrılır.
@@ -36,7 +33,6 @@ guii/
 ├─ assets/           models/ (AI ağırlıkları) · icons/ · brand/ · release/ (yayın hazırlığı)
 ├─ infra/            deploy/ (kurulum profilleri) · supabase/ (bulut SQL yamaları) · docker/ (yerel Vault)
 ├─ docs/ · .github/
-├─ web_static/ · templates/      kullanılmıyor, yukarıdaki KALAN maddesi
 └─ setup.ps1 · test.ps1 · pyproject.toml · versions.json · README.md · BUILD.md · CLAUDE.md · CHANGELOG.md
 ```
 

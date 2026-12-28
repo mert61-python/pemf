@@ -25,6 +25,7 @@ REFERANS taramasiyla olculdu; ALTIDAN BESI CANLI cikti:
                                           ➜ KU2 · Y364-2 (sahip 01-12): KARAR DEGISTI —
                                           website/ + pemf_vet_landing/ depodan kalkti,
                                           dosyalari SSD arsivinde (docs/SSD-ARCHIVE-OLD-Y364.tsv)
+    web_static/, templates/ 2.4.4'te kalkti (Y364-3): hicbir kod sunmuyordu, yalniz spec pakete koyuyordu.
 
 Yani "0 takipli dosya" ya da "son commit eski" olmak OLU demek DEGILDIR: uretilen cikti
 dizinleri git'te gorunmez ama URUN onlari sunar. Denetimde bu ayrimi yapmamistim.
@@ -65,10 +66,10 @@ def _takipli_ve_diskte(dizin: str) -> tuple[list[str], list[str]]:
     return takipli, [t for t in takipli if not (KOK / t).is_file()]
 
 
-@pytest.mark.parametrize(("dizin", "asgari"), [("web_static", 3), ("frontend/dema-simulator", 10)])
+@pytest.mark.parametrize(("dizin", "asgari"), [("frontend/dema-simulator", 10)])
 def test_KRITIK_D5_36_canli_dizinin_TAKIPLI_dosyalari_DISKTE(dizin: str, asgari: int):
-    """A-37 (sahip): DEMA simülatörü bağımsız tanıtım/eğitim aracıdır ve SİLİNMEZ; `web_static/` spec'le EXE'ye girer. İkisinin de
-    takipli kaynakları depoda VE diskte olmalı (asgari sayılar HEAD 5bc99be1 ölçümünün altında: web_static 3, DEMA 16)."""
+    """A-37 (sahip): DEMA simülatörü bağımsız tanıtım/eğitim aracıdır ve SİLİNMEZ. Takipli kaynakları depoda VE diskte
+    olmalı (asgari sayı HEAD 5bc99be1 ölçümünün altında: 16)."""
     takipli, eksik = _takipli_ve_diskte(dizin)
     assert len(takipli) >= asgari, (
         f"{dizin}/ takipli dosya sayısı {len(takipli)} < {asgari} — dizin silinmiş / git'ten çıkarılmış"
@@ -107,10 +108,10 @@ def test_KRITIK_frontend_URUNUN_ANA_ARAYUZU():
 def test_KRITIK_dema_simulatoru_CANLI_ve_EXEye_GIRIYOR():
     """⚠️ "ayri bir calisma, ayri depoya" diye isaretlenmisti — oysa URUN sunuyor."""
     kod = _kod(_API)
-    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`common/package_paths.DEMA_DIST` = 'dema-terapi-simülatörü/dist').
+    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`common/package_paths.DEMA_DIST` = 'dema-simulator/dist').
     from pemf_backend.common import package_paths
 
-    assert package_paths.DEMA_DIST == "dema-terapi-simülatörü/dist"
+    assert package_paths.DEMA_DIST == "dema-simulator/dist"
     assert "packaged_resource_path(_DEMA_DIST)" in kod and "import DEMA_DIST as _DEMA_DIST" in kod, (
         "api_server artik DEMA simulatorunu sunmuyor -> denetim tavsiyesi uygulanmis olabilir"
     )
@@ -119,12 +120,6 @@ def test_KRITIK_dema_simulatoru_CANLI_ve_EXEye_GIRIYOR():
     assert "os.path.join(project_path, 'frontend', 'dema-simulator', 'dist')" in spec, (
         "spec artik simulatoru datas'a eklemiyor -> sevk edilen EXE'de /simulator BOS doner"
     )
-
-
-def test_KRITIK_web_static_SPECTE_paketleniyor():
-    """`web_static/` spec'in datas dongusunde — "donmus" degil, sevk ediliyor."""
-    spec = _kod(_SPEC)
-    assert "web_static" in spec, "spec artik web_static'i paketlemiyor"
 
 
 def test_KRITIK_lattekurulum_KURULUM_yolunda():
@@ -292,7 +287,7 @@ def test_KARSIT_KANIT_modul_basi_taramasi_bu_importu_KACIRIR():
 # iki büyük `.pt`'nin `model_parts.research` (research-2.zip) ile indiği README / CLEAN-MACHINE / scratch planında yazar.
 # ÖLÇÜLEN (HEAD ebf1c3fe): DEPO-DENETIMI §5 madde 11 "Ölü dizinleri kaldır: `backend/ai/src/pemf_ai/recommendation/config.py` (arşive taşı), `website/`, `web_static/` …
 # `pemf_gui/` → `config/` olarak yeniden adlandır" ve §0 "research-2.zip … **Yetim** — manifestte hiç geçmiyor" — bu dosyanın kendi
-# kapıları dördünü de CANLI ölçer (web_static spec'te, website kararlı, backend/ai/src/pemf_ai/recommendation/config yüklenir, `pemf_backend.config` backend_service'te);
+# kapıları dördünü de CANLI ölçer (website kararlı, backend/ai/src/pemf_ai/recommendation/config yüklenir, `pemf_backend.config` backend_service'te);
 # `assets/release/manifest.json` `model_parts.research[0].url` → `…/research-2.zip`.
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -300,7 +295,7 @@ _DEPO = KOK / "docs" / "REPO-AUDIT-2026-09-15.md"
 _MANIFEST = KOK / "assets" / "release" / "manifest.json"
 #: Canlılığı bu dosyada / backend_service'te ölçülen adlar.
 #: `ai/config.py` denetim belgesindeki (tarihli, değişmez) addır; bugünkü yeri `backend/ai/src/pemf_ai/recommendation/config.py`.
-_CANLI_ADLAR = ("ai/config.py", "website/", "web_static/", "pemf_gui/")
+_CANLI_ADLAR = ("ai/config.py", "website/", "pemf_gui/")
 _KALDIR_FIILI = re.compile(r"(kaldır|silin(ir|meli|ecek)|arşive taşı|yeniden adlandır)", re.I)
 _YETIM = re.compile(r"(yetim|manifestte\s+(hiç\s+)?geçmiyor)", re.I)
 

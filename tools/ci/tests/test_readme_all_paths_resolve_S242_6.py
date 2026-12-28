@@ -98,14 +98,6 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
     ("tools/build/README.md", "research.zip"): (1, _YAYIN_ZIP),
     ("tools/build/README.md", "build-launcher.bat"): (1, "README YOKLUĞUNU söylüyor (`build-launcher.bat` YOKtur)"),
     ("backend/server/config/README.md", "credentials.json"): (1, _SIR),
-    ("web_static/README.md", "tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py"): (
-        1,
-        "pakete giren dosya (DEPS katmanı): metni C12 değiştirmez (bugün test_dirs_thought_deletable_alive.py)",
-    ),
-    ("web_static/README.md", "apps/backend/utils/paket_yollari.py"): (
-        1,
-        "pakete giren dosya (DEPS katmanı): metni C8 değiştirmez",
-    ),
     ("backend/server/config/README.md", "mosquitto_acl.conf"): (1, _SIR),
     ("backend/server/config/README.md", "mosquitto_passwords.txt"): (1, _SIR),
     ("backend/server/config/README.md", "hivemq_users.json"): (1, _SIR),

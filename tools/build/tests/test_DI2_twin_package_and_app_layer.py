@@ -110,18 +110,19 @@ def test_KRITIK_DI2_spec_ikizi_YALNIZ_denetimden_gecerse_APP_hedefine_gomer():
     assert "if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):" in blok
     assert "from tools.build.twin_package_check import denetle as _ikiz_denetle" in blok
     assert blok.index("raise SystemExit(") < blok.index("datas.append((ikiz_dir")
-    assert "datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))" in spec  # DEMA DEPS yolu aynen
+    assert "datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))" in spec
 
 
-def test_KRITIK_DI2_tablo_IKIZ_DIST_ve_APP_sinirinda_DEMA_degismez():
+def test_KRITIK_DI2_tablo_IKIZ_ve_DEMA_APP_sinirinda():
     py = _yukle("_di2_paket_yollari", "backend/server/src/pemf_backend/common/package_paths.py")
-    assert py.IKIZ_DIST == "ikiz/dist" and py.DEMA_DIST == "dema-terapi-simülatörü/dist"
+    assert py.IKIZ_DIST == "ikiz/dist" and py.DEMA_DIST == "dema-simulator/dist"
 
     from pemf_testkit.shared.C0_app_roots_next_root_Y1 import _app_roots
 
     kokler = _app_roots()
     assert "PEMF_Backend/_internal/ikiz" in kokler
-    assert not any(k.startswith("PEMF_Backend/_internal/dema") for k in kokler)
+    # DEPS'te kalsaydı simülatördeki her düzeltme sahada ~1,49 GB indirtirdi
+    assert "PEMF_Backend/_internal/" + py.DEMA_DIST.split("/")[0] in kokler
     rs = open(os.path.join(KOK, "launcher", "core", "tests", "upgrade_drill.rs"), encoding="utf-8").read()
     assert '"PEMF_Backend/_internal/ikiz",' in rs
 

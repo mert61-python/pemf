@@ -52,10 +52,13 @@ def model_klasoru(kod_alt_yolu: str) -> str:
 
 # Web arayüzü (FastAPI '/' + başlatıcının "kurulum sağlam mı" denetimi `flow.rs` → `_internal/frontend/dist/index.html`).
 FRONTEND_DIST = "frontend/dist"
-# DEMA simülatörü (FastAPI '/simulator'). DEPS katmanı — değişirse sahada ~1,49 GB yeniden iner (PLAN-C §b-11; yalnız Y3 deps yayınında).
-DEMA_DIST = "dema-terapi-simülatörü/dist"
+# DEMA simülatörü (FastAPI '/simulator'). APP katmanı (`make_base_zip.APP_ROOTS` `_internal/dema-simulator`): DEPS'te dururken simülatördeki
+# tek satırlık düzeltme sahada ~1,49 GB indirtirdi.
+DEMA_DIST = "dema-simulator/dist"
+# 2.4.3 ve öncesinin adı (DEPS katmanı). Sunucu bunu 2.4.4 boyunca ikinci sırada okur; bir sonraki yayında silinir.
+ESKI_DEMA_DIST = "dema-terapi-simülatörü/dist"
 # DI2 (istem 98 · Y436): dijital ikiz — öğrencinin çevrimdışı derlemesi (FastAPI '/ikiz'). APP katmanı (`make_base_zip.APP_ROOTS`
-# `_internal/ikiz`): DEMA'nın DEPS yolu DEĞİŞMEZ. Kaynak `frontend/digital-twin/dist` varsa ve `ikiz-paketi.json` tutarsa gömülür; yoksa pakette yok.
+# `_internal/ikiz`). Kaynak `frontend/digital-twin/dist` varsa ve `ikiz-paketi.json` tutarsa gömülür; yoksa pakette yok.
 IKIZ_DIST = "ikiz/dist"
 # C6 (istem 91): paket içi yol → kaynaktaki DERLEME ÇIKTISI (depo köküne göre). Kaynaktan koşan sunucu (`path_utils.packaged_resource_path`,
 # yalnız donmamış kip) ve derleme tarafı (`package_contract.URETILEN_GIRDILER`) AYNI tabloyu okur → kök `frontend/dist` aynası kalktı:
@@ -87,8 +90,5 @@ DEPLOY = "deploy"
 MOSQUITTO = "bin/mosquitto"
 CLOUDFLARED = "bin/cloudflared"
 NSSM = "bin/nssm"
-# Küçük statik kaynaklar (DEPS katmanı; Y3 deps yayınında kalkar — Y364-3).
-WEB_STATIC = "web_static"
-TEMPLATES = "templates"
 # Kaynak şifreleme parolası (`_internal/_static_password.py`, `source_crypto.read_password` İLK arar).
 STATIK_PAROLA = "_static_password.py"

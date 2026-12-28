@@ -82,8 +82,6 @@ def tam(tmp_path_factory):
         "infra/deploy",
         "backend/server/bin/mosquitto",
         "backend/server/bin/nssm",
-        "web_static",
-        "templates",
         "backend/ai/src/pemf_ai",
         "VERSION",
         "frontend_version.json",
@@ -125,7 +123,7 @@ def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_p
     assert "URETILEN girdi yok" not in p.stdout
     hedefler = {Path(s).relative_to(kok).as_posix(): d for s, d in datas if Path(s).is_relative_to(kok)}
     assert hedefler["frontend/ui/dist"] == os.path.join("frontend", "dist")
-    assert hedefler["frontend/dema-simulator/dist"] == str(Path("dema-terapi-simülatörü/dist"))
+    assert hedefler["frontend/dema-simulator/dist"] == str(Path("dema-simulator/dist"))
     assert hedefler["backend/server/bin/cloudflared"] == "bin/cloudflared"
 
 
@@ -136,7 +134,7 @@ def test_KRITIK_hedefler_TEK_TABLODAN_ve_BUGUNKU_paketle_ayni(tam):
     for s, d in datas:
         hedef.setdefault(Path(s).name, set()).add(d)
     assert hedef["mosquitto"] == {"bin/mosquitto"} and hedef["nssm"] == {"bin/nssm"} and hedef["deploy"] == {"deploy"}
-    assert hedef["web_static"] == {"web_static"} and hedef["templates"] == {"templates"} and hedef["i18n"] == {"i18n"}
+    assert hedef["i18n"] == {"i18n"} and not {"web_static", "templates"} & set(hedef)
     assert hedef["VERSION"] == {"."} and hedef["frontend_version.json"] == {"."}
     assert hedef["ai_models_sha256.json"] == {"pemf_ai"}
     assert hedef["ayar.json"] == {os.path.join("config", "alt")}, "config alt dizini hedefi kaynaktan farklı türedi"

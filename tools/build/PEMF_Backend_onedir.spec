@@ -90,7 +90,7 @@ for _desen in ('sqlite3.dll', 'libffi-*.dll', 'libssl-*.dll', 'libcrypto-*.dll')
         print(f"[OK] Embedded DLL eklendi: {os.path.basename(dll_path)}")
 
 # --- Üçüncü-parti veri/lib toplama (AI/ML/web) ---
-for pkg in ('numpy', 'pandas', 'mediapipe', 'onnxruntime', 'fastapi', 'uvicorn',
+for pkg in ('numpy', 'pandas', 'onnxruntime', 'fastapi', 'uvicorn',
             'starlette', 'pydantic', 'zeroconf', 'xgboost'):
     try:
         datas += collect_data_files(pkg)   # xgboost: 'VERSION' veri dosyasi (eksikse disease 500: No such file _internal\xgboost\VERSION)
@@ -294,7 +294,7 @@ if not os.path.isfile(_model_manifest):
 datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))  # C0: hedef korumalı paketin dizini (tek tablo)
 
 # DEMA simülatör (FastAPI '/simulator')
-# C0: ÜRETİLEN girdi (DEMA derlemesi) — yoksa adı basıldı; DEPS katmanı → yayında paket yol tabanı KIRMIZI.
+# C0: ÜRETİLEN girdi (DEMA derlemesi) — yoksa adı basıldı; yayında paket yol tabanı KIRMIZI. APP katmanı (`_internal/dema-simulator`).
 sim_dir = os.path.join(project_path, 'frontend', 'dema-simulator', 'dist')
 if os.path.exists(sim_dir):
     # D1.91 · A-37 (sahip): dist depoda TAKİPSİZ (yerelde derlenir) — kaynak düzeltilse de bayat bir dist dayanaksız
@@ -309,8 +309,8 @@ if os.path.exists(sim_dir):
         )
     datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))
 
-# DI2 (istem 98 · Y436) DİJİTAL İKİZ (FastAPI '/ikiz') — öğrencinin ÇEVRİMDIŞI derlemesi, APP katmanı (`_internal/ikiz`; DEMA'nın DEPS yolu
-# DEĞİŞMEZ). Kaynak `frontend/digital-twin/dist` İSTEĞE BAĞLI: yoksa paket bugünkü gibi (Simülasyon sekmesi DEMA'yı açar). Varsa `ikiz-paketi.json`
+# DI2 (istem 98 · Y436) DİJİTAL İKİZ (FastAPI '/ikiz') — öğrencinin ÇEVRİMDIŞI derlemesi, APP katmanı (`_internal/ikiz`).
+# Kaynak `frontend/digital-twin/dist` İSTEĞE BAĞLI: yoksa paket bugünkü gibi (Simülasyon sekmesi DEMA'yı açar). Varsa `ikiz-paketi.json`
 # (sha256 listesi) + içerik kuralları (göreli yol, satır içi betik yok, dış adres yok, ≤ 20 MB) TUTMAZSA derleme DURUR.
 ikiz_dir = os.path.join(project_path, 'frontend', 'digital-twin', 'dist')
 if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):
@@ -320,10 +320,6 @@ if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):
     if _ikiz_sorun:
         raise SystemExit("dijital ikiz paketi (frontend/digital-twin/dist) reddedildi: " + "; ".join(_ikiz_sorun))
     datas.append((ikiz_dir, _ps.hedef(_ps.PY.IKIZ_DIST)))
-
-# web_static / templates (servis edilebilir küçük kaynaklar; DEPS katmanı — Y364-3 ile Y3 deps yayınında kalkar). C0: zorunlu (izlenen).
-for dir_name, _hedef_ad in (('web_static', _ps.PY.WEB_STATIC), ('templates', _ps.PY.TEMPLATES)):
-    datas.append((os.path.join(project_path, dir_name), _hedef_ad))
 
 # AI HUB (inference KODU + küçük .pkl/.json). Büyük ONNX'ler aşağıda ai_models ağacıyla gömülür.
 # KAYNAK ŞİFRELEME PAROLASI (2026-08-06) — `tools/build/_static_password.py` varsa EXE'ye kök seviyede
@@ -632,6 +628,9 @@ a = Analysis(
         'IPython', 'notebook', 'polars', 'numba', 'llvmlite', 'gevent',
         'onnxruntime.tools', 'onnxruntime.transformers', 'onnxruntime.training',
         'numpy.f2py', 'numpy.distutils', 'pytest',
+        # Ürün kullanmaz, kitaplıkların isteğe bağlı içe aktarmaları derleme makinesinde kuruluysa paketi büyütür: ultralytics → yt_dlp →
+        # curl_cffi · fsspec / sentry → aiohttp ailesi · matplotlib webagg / sentry → tornado.
+        'yt_dlp', 'curl_cffi', 'aiohttp', 'aiohappyeyeballs', 'aiosignal', 'frozenlist', 'tornado', 'mediapipe',
         'pandas.tests', 'numpy.tests', 'scipy.tests', 'matplotlib.tests',
     ],
     noarchive=False,

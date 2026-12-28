@@ -165,13 +165,31 @@ def test_ITHAL_ANI_sure_kapagi_kancasi_BAGLANAMAZSA_uyari(monkeypatch, caplog):
     assert len(uyari) == 1 and uyari[0].levelno == logging.WARNING and uyari[0].exc_info is not None
 
 
+_SIM = "sim_adaylari = [packaged_resource_path(_DEMA_DIST), packaged_resource_path(_ESKI_DEMA_DIST)]"
+
+
+def test_KRITIK_simulator_ESKI_paket_adindan_da_sunulur(tmp_path):
+    """2.4.3 ve öncesinin klasör adı 2.4.4 boyunca ikinci adaydır: yeni klasör yoksa ya da içi boşsa o sunulur."""
+    from pemf_backend.api import api_server as a
+
+    eski = tmp_path / "dema-terapi-simülatörü" / "dist"
+    eski.mkdir(parents=True)
+    (eski / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    (tmp_path / "dema-simulator" / "dist").mkdir(parents=True)  # index.html yok
+    app = _App()
+    _kos(a, _SIM, 3, app=app, packaged_resource_path=lambda *p: tmp_path.joinpath(*p))
+    assert app.cagri == [("mount", "/simulator", "OnbellekPolitikaliStatik", str(eski), "simulator")]
+
+
 def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_path, caplog):
     """Paketlenmiş simülatör `dist` varsa "/simulator"a, `frontend/dist/index.html` varsa "/"ye `OnbellekPolitikaliStatik` ile mount
     (arayüz kökü onun alt sınıfı `UygulamaKoku` ile); `frontend/dist`te index.html yok ama `frontend_temp`te varsa o; hiç arayüz yoksa mount YOK ve
     "Frontend derlemesi bulunamadı!" uyarısı."""
     from pemf_backend.api import api_server as a
 
-    (tmp_path / "dema-terapi-simülatörü/dist").mkdir(parents=True)
+    for ad in ("dema-simulator/dist", "dema-terapi-simülatörü/dist"):
+        (tmp_path / ad).mkdir(parents=True)
+        (tmp_path / ad / "index.html").write_text("<!doctype html>", encoding="utf-8")
     (tmp_path / "frontend" / "dist").mkdir(parents=True)
     (tmp_path / "frontend" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
 
@@ -181,15 +199,15 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     assert issubclass(a.UygulamaKoku, a.OnbellekPolitikaliStatik), "arayüz kökü önbellek politikasını yitirdi"
     app = _App()
     # C0 (istem 91): paket içi yerler tek tablodan (`common/package_paths`) — değerler bugünküyle AYNI kalmalı
-    assert (a._DEMA_DIST, a._FRONTEND_DIST) == ("dema-terapi-simülatörü/dist", "frontend/dist")
-    _kos(a, "sim_path = str(packaged_resource_path(_DEMA_DIST))", 2, app=app, packaged_resource_path=_yol)
+    assert (a._DEMA_DIST, a._FRONTEND_DIST) == ("dema-simulator/dist", "frontend/dist")
+    _kos(a, _SIM, 3, app=app, packaged_resource_path=_yol)
     _kos(a, "frontend_candidates = [", 3, app=app, packaged_resource_path=_yol)
     assert app.cagri == [
         (
             "mount",
             "/simulator",
             "OnbellekPolitikaliStatik",
-            str(tmp_path / "dema-terapi-simülatörü/dist"),
+            str(tmp_path / "dema-simulator/dist"),
             "simulator",
         ),
         ("mount", "/", "UygulamaKoku", str(tmp_path / "frontend" / "dist"), "frontend"),
@@ -207,8 +225,8 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     caplog.set_level(logging.WARNING)
     _kos(
         a,
-        "sim_path = str(packaged_resource_path(_DEMA_DIST))",
-        2,
+        _SIM,
+        3,
         app=bos,
         packaged_resource_path=lambda *p: tmp_path.joinpath("yok", *p),
     )

@@ -69,8 +69,6 @@ ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (
     ("infra/deploy", PY.DEPLOY),
     ("backend/server/bin/mosquitto", PY.MOSQUITTO),
     ("backend/server/bin/nssm", PY.NSSM),
-    ("web_static", PY.WEB_STATIC),
-    ("templates", PY.TEMPLATES),
     (KORUMALI_KAYNAK, KORUMALI_PAKET),
     ("VERSION", "."),
     ("frontend_version.json", "."),

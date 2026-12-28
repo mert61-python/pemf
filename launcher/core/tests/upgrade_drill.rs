@@ -62,6 +62,7 @@ const APP_ROOTS: &[&str] = &[
     "PEMF_Backend/_internal/frontend",
     // DI2 (istem 98): dijital ikiz '/ikiz' (APP katmanı; pakette yoksa başlatıcı atlar).
     "PEMF_Backend/_internal/ikiz",
+    "PEMF_Backend/_internal/dema-simulator",
     "PEMF_Backend/_internal/VERSION",
     "PEMF_Backend/_internal/data/cloud_mqtt_provision.json",
     "PEMF_Backend/_internal/deploy",

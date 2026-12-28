@@ -4,7 +4,7 @@
 
 Eski ADLARIN çalışan kodda kalmaması `test_moved_dir_not_in_live_code.py`'de; derleme betiklerinin çıktı yeri
 `test_installer_frontend_mirror.py`'de (gerçekten koşturur). Buradakiler taşımadan sonra SESSİZCE bozulabilenler:
-  · paket içi yol (`_internal/frontend/dist`, `_internal/dema-terapi-simülatörü/dist`) SABİT, kaynaktaki yer değişti → kaynaktan koşan sunucu
+  · paket içi yol (`_internal/frontend/dist`, `_internal/dema-simulator/dist`) SABİT, kaynaktaki yer değişti → kaynaktan koşan sunucu
     paket adını ararsa arayüzsüz açılır, eski ayna kalmışsa BAYAT arayüz sunar;
   · depo dışındaki TR tabanı eski yollarla mühürlü → taşınan dosyaların metinleri kıyastan düşer, kapı yeşil kalır;
   · eski sır arşivindeki kalem adı tanınmaz → imza yapılandırması geri yüklenmez;
@@ -87,7 +87,7 @@ def test_npm_projesi_listeleri_AYNI_uc_agac():
 # ---------------------------------------------------------------- kaynaktan koşu ↔ donmuş EXE
 @pytest.mark.parametrize(
     ("paket_ici", "kaynakta"),
-    [("frontend/dist", "frontend/ui/dist"), ("dema-terapi-simülatörü/dist", "frontend/dema-simulator/dist")],
+    [("frontend/dist", "frontend/ui/dist"), ("dema-simulator/dist", "frontend/dema-simulator/dist")],
 )
 def test_KRITIK_kaynaktan_kosan_sunucu_DERLEME_CIKTISINI_donmus_EXE_PAKET_yolunu_okur(
     monkeypatch, tmp_path, paket_ici, kaynakta
@@ -106,13 +106,13 @@ def test_KRITIK_kaynaktan_kosan_sunucu_DERLEME_CIKTISINI_donmus_EXE_PAKET_yolunu
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "_internal"), raising=False)
     assert path_utils.packaged_resource_path(paket_ici) == tmp_path / "_internal" / paket_ici, (
-        "paket içi yol değişti → sahadaki başlatıcı `_internal/frontend/dist/index.html` arar; DEMA DEPS katmanında"
+        "paket içi yol değişti → sahadaki başlatıcı `_internal/frontend/dist/index.html` arar"
     )
 
 
 def test_KRITIK_derleme_ve_kaynaktan_kosu_AYNI_tablodan():
     tablo = package_paths.KAYNAK_KARSILIGI
-    assert tablo == {"frontend/dist": "frontend/ui/dist", "dema-terapi-simülatörü/dist": "frontend/dema-simulator/dist"}
+    assert tablo == {"frontend/dist": "frontend/ui/dist", "dema-simulator/dist": "frontend/dema-simulator/dist"}
     girdiler = dict(package_contract.URETILEN_GIRDILER)
     assert {h: k for k, h in girdiler.items() if h in tablo} == tablo
     for kaynak in tablo.values():
@@ -247,15 +247,13 @@ def test_KRITIK_dependabot_dizinleri_VAR():
 
 
 # ---------------------------------------------------------------- belgeler
-#: O günün kaydı (taşımadan önceki adlarla anlatır) ya da baytı Y3'e dek donuk DEPS dosyası.
+#: O günün kaydı (taşımadan önceki adlarla anlatır).
 _TARIHI_BELGE = (
     "CHANGELOG.md",
     "docs/FAULT-LIST.md",
     "docs/REPO-AUDIT-2026-09-15.md",
     "docs/FOLDER-LAYOUT-PLAN.md",
     "docs/audit-findings.md",
-    "templates/README.md",
-    "web_static/README.md",
 )
 
 
