@@ -4,6 +4,7 @@
  * görünüyordu; yeniden basınca aynı fotoğraf için İKİNCİ kayıt açılıyordu. Sonuç dururken rapor düğmesi de kayboluyordu (K-b51 PUI-3).
  * SÖZLEŞME: değerlendirme ekrandan bağımsız sürer; dönen ekran gerçek süreyle "sürüyor"u, bitmişse sonucu + rapor düğmesini bulur; tek
  * istek, tek kayıt. Hata bir kez söylenir. Hasta değişince yeni ekrana BAĞLANMAZ, kayıt başladığı hastaya yazılır (Y87).
+ * Hekim eşi (DA2): Termal, Retikülosit (+ Yüz Ağrısı, Segmentasyon — aynı bileşen), Kedi Sesi ve Hastalık modüllerinde AYNEN.
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "pet_owner";
 let mockAd = "Pamuk";
@@ -329,5 +330,231 @@ describe("BG38 — ses", () => {
     await cevapla(MUTLU);
     expect(u.queryByText(T("ai.ses.oneri.mutlu.baslik"))).toBeNull();
     expect(kayitlar()).toHaveLength(0);
+  });
+});
+
+describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme kaybolmaz", () => {
+  beforeEach(() => {
+    mockMode = "veterinarian";
+    mockYanitlar["/ai/log"] = kayitPostu(() => yanit({ status: "success", id: 9 }));
+  });
+  const modulAc = async (u: ReturnType<typeof render>, ad: string) => {
+    saatiIlerlet();
+    await act(async () => { fireEvent.press(u.getAllByLabelText(T(ad))[0]); });
+    await bosalt();
+  };
+  /** Ekrandan çık, dön, modülü yeniden aç. */
+  const cikDon = async (u: ReturnType<typeof render>, ad: string) => { const y = await kapatAc(u); await modulAc(y, ad); return y; };
+  const kaydeden = () => kayitlar().map((k) => [k.module_id, k.patient_id]);
+
+  const TERMAL = { status: "success", prediction: "healthy", prob: 0.91, image_base64: "U09OVUM=" };
+  const RETIK = { status: "success", count: 12, image_base64: "U09OVUM=" };
+  const goruntuSec = async (u: ReturnType<typeof render>, uri = "file:///kare.jpg") => {
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri }] });
+    (ImageManipulator.manipulateAsync as jest.Mock).mockImplementation(async (a: string) => ({ uri: `${a}-kucuk.jpg`, base64: "S0FSRQ==" }));
+    await bas(u, T("ai.ortak.galeridenSec"));
+  };
+  /** Sonuç kartı ekranda mı (sunucunun çizdiği görüntü yalnız sonuçla gelir). */
+  const sonucVar = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON()).includes("U09OVUM=");
+
+  describe.each([
+    ["ai.modul.termal.ad", "/ai/vision/thermal", TERMAL, "thermal"],
+    ["ai.modul.retikulosit.ad", "/ai/vision/reticulocytes", RETIK, "reticulocytes"],
+  ] as const)("%s", (ad, yol, veri, kimlik) => {
+    it("KRİTİK SIRA: sürerken çık → dön: görüntü + 'sürüyor' + GERÇEK süre + model ipucu, düğme pasif → yanıt gelir: sonuç; TEK istek, TEK kayıt", async () => {
+      const cevapla = bekleyen(yol);
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, ad);
+      await goruntuSec(u);
+      await bas(u, T("ai.fgs.analiziBaslat"));
+      expect(u.queryByText(T("ai.ortak.modelHazirlaniyor"))).toBeNull();
+      kayma += 20_000;
+      u = await cikDon(u, ad);
+      await act(async () => { await new Promise((r) => setTimeout(r, 5)); }); // ipucunun süresi çoktan doldu (8 sn)
+      expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(66); // 20 / 30 sn
+      expect(u.queryByText(T("ai.ortak.modelHazirlaniyor"))).not.toBeNull();
+      await bas(u, SURUYOR());
+      await cevapla(veri);
+      expect(sonucVar(u)).toBe(true);
+      expect(u.queryByText(SURUYOR())).toBeNull();
+      expect(u.queryByText(T("ai.ortak.modelHazirlaniyor"))).toBeNull();
+      expect(postlar(yol)).toHaveLength(1);
+      expect(kaydeden()).toEqual([[kimlik, `ux052-${mockHastaNo}`]]);
+    });
+
+    it("KRİTİK SIRA: ekran KAPALIYKEN biter → dönünce sonuç hazır; ikinci istek ve ikinci kayıt yok", async () => {
+      const cevapla = bekleyen(yol);
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, ad);
+      await goruntuSec(u);
+      await bas(u, T("ai.fgs.analiziBaslat"));
+      u.unmount();
+      await cevapla(veri);
+      u = ciz();
+      await bosalt();
+      await modulAc(u, ad);
+      expect(sonucVar(u)).toBe(true);
+      expect(u.queryByTestId("analiz-bekleme")).toBeNull();
+      expect(postlar(yol)).toHaveLength(1);
+      expect(kayitlar()).toHaveLength(1);
+    });
+
+    it("ekran kapalıyken hata: dönünce neden BİR KEZ söylenir, görüntü durur, [Tekrar dene] aynı görüntüyü yollar", async () => {
+      const cevapla = bekleyen(yol);
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, ad);
+      await goruntuSec(u);
+      await bas(u, T("ai.fgs.analiziBaslat"));
+      u.unmount();
+      await cevapla({ detail: "Görüntü okunamadı, yeniden çekin." }, 422);
+      u = ciz();
+      await bosalt();
+      await modulAc(u, ad);
+      expect(u.queryAllByText(/Görüntü okunamadı/).length).toBeGreaterThan(0);
+      mockYanitlar[yol] = () => yanit(veri);
+      await bas(u, T("ai.hataKutusu.tekrarDene"));
+      expect(sonucVar(u)).toBe(true);
+      expect(u.queryByTestId("analiz-hata-kutusu")).toBeNull();
+      expect(parcalar(postlar(yol)[1].init.body)).toEqual(parcalar(postlar(yol)[0].init.body));
+      expect(kayitlar()).toHaveLength(1);
+    });
+  });
+
+  it("KRİTİK Y87: termal sürerken hasta değişir → yeni hastanın modülü BOŞ, sonuç oraya düşmez; kayıt başladığı hastaya", async () => {
+    const cevapla = bekleyen("/ai/vision/thermal");
+    let u = ciz();
+    await bosalt();
+    const ilk = `ux052-${mockHastaNo}`;
+    await modulAc(u, "ai.modul.termal.ad");
+    await goruntuSec(u);
+    await bas(u, T("ai.fgs.analiziBaslat"));
+    mockHastaNo += 500;
+    u = await cikDon(u, "ai.modul.termal.ad");
+    expect(u.queryByText(SURUYOR())).toBeNull();
+    await cevapla(TERMAL);
+    expect(sonucVar(u)).toBe(false);
+    expect(kaydeden()).toEqual([["thermal", ilk]]);
+  });
+
+  describe("Kedi Sesi", () => {
+    const AD = "ai.modul.kediSesi.ad";
+    const MUTLU = { status: "success", top_1_class: "Happy", top_1_prob: 0.9 };
+    const sesSec = async (u: ReturnType<typeof render>, ad: string) => {
+      (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: `file:///${ad}`, name: ad }] });
+      await bas(u, T("ai.ses.sesYukle"));
+    };
+    const sonucSayisi = (u: ReturnType<typeof render>) => u.queryAllByText(T("ai.ses.enOlasi3")).length; // yalnız sonuç kartında
+
+    it("KRİTİK SIRA: sürerken çık → dön: 'sürüyor' → yanıt: sonuç; TEK istek (mel ısı haritası isteğiyle), TEK kayıt", async () => {
+      const cevapla = bekleyen("/ai/sound/cat");
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      await sesSec(u, "miyav.m4a");
+      await act(async () => { fireEvent.press(u.getByLabelText(T("ai.ses.melEtiketi"))); });
+      await bas(u, T("ai.ses.analiziBaslat"));
+      kayma += 20_000;
+      u = await cikDon(u, AD);
+      expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(66);
+      await cevapla(MUTLU);
+      expect(sonucSayisi(u)).toBe(1);
+      expect(postlar("/ai/sound/cat")).toHaveLength(1);
+      expect(parcalar(postlar("/ai/sound/cat")[0].init.body)).toContainEqual(["explain", "true"]);
+      expect(kaydeden()).toEqual([["cat_sound", `ux052-${mockHastaNo}`]]);
+    });
+
+    it("KRİTİK SIRA: sürerken yeni ses seçilir → eskisinin sonucu yeni sesin altına düşmez, kaydı yine yazılır (Y87); hatası da gösterilmez", async () => {
+      let cevapla = bekleyen("/ai/sound/cat");
+      const u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      await sesSec(u, "a.m4a");
+      await bas(u, T("ai.ses.analiziBaslat"));
+      await sesSec(u, "b.m4a");
+      await cevapla(MUTLU);
+      expect(sonucSayisi(u)).toBe(0);
+      expect(kayitlar()).toHaveLength(1);
+      cevapla = bekleyen("/ai/sound/cat");
+      await bas(u, T("ai.ses.analiziBaslat"));
+      await sesSec(u, "c.m4a");
+      await cevapla({ detail: "Ses okunamadı." }, 422);
+      expect(u.queryAllByText(/Ses okunamadı/)).toHaveLength(0);
+      mockYanitlar["/ai/sound/cat"] = () => yanit(MUTLU);
+      await bas(u, T("ai.ses.analiziBaslat"));
+      expect(sonucSayisi(u)).toBe(1);
+      expect(parcalar(postlar("/ai/sound/cat")[2].init.body).map(([ad]) => ad)).not.toContain("explain");
+    });
+
+    it("ekran kapalıyken hata: dönünce neden söylenir, ses seçimi durur", async () => {
+      const cevapla = bekleyen("/ai/sound/cat");
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      await sesSec(u, "a.m4a");
+      await bas(u, T("ai.ses.analiziBaslat"));
+      u.unmount();
+      await cevapla({ detail: "Ses okunamadı." }, 422);
+      u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      expect(u.queryAllByText(/Ses okunamadı/).length).toBeGreaterThan(0);
+      expect(u.queryByText("🎵 a.m4a")).not.toBeNull();
+    });
+  });
+
+  describe("Hastalık", () => {
+    const AD = "ai.modul.hastalik.ad";
+    const SONUC = { status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }, { disease: "Panleukopenia", probability: 0.1 }] };
+    const belirtiSec = async (u: ReturnType<typeof render>, n: number) => {
+      for (const b of ["istahKaybi", "kusma", "ishal"].slice(0, n)) await bas(u, T(`ai.hastalik.semptom.${b}`));
+    };
+
+    it("KRİTİK SIRA: sürerken çık → dön: 'sürüyor' → yanıt: sonuç, belirti sayısı ve kullanılan ortalamalar; TEK istek, TEK kayıt", async () => {
+      const cevapla = bekleyen("/ai/disease");
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      await belirtiSec(u, 3);
+      await bas(u, T("ai.hastalik.teshisiBaslat"));
+      kayma += 20_000;
+      u = await cikDon(u, AD);
+      expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(66);
+      await bas(u, SURUYOR());
+      await cevapla(SONUC);
+      const metin = JSON.stringify(u.toJSON());
+      expect(metin).toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 3 }));
+      expect(metin).toContain(T("ai.hastalik.ortalama.nabiz"));
+      expect(u.queryByTestId("analiz-bekleme")).toBeNull();
+      expect(postlar("/ai/disease")).toHaveLength(1);
+      expect(kaydeden()).toEqual([["disease", `ux052-${mockHastaNo}`]]);
+    });
+
+    it("KRİTİK SIRA: ekran KAPALIYKEN biter → dönünce sonuç hazır; hata biterse düğme yeniden açık, sonuç yok", async () => {
+      let cevapla = bekleyen("/ai/disease");
+      let u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      await belirtiSec(u, 2);
+      await bas(u, T("ai.hastalik.teshisiBaslat"));
+      u.unmount();
+      await cevapla(SONUC);
+      u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      expect(JSON.stringify(u.toJSON())).toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
+      cevapla = bekleyen("/ai/disease");
+      await bas(u, T("ai.hastalik.teshisiBaslat"));
+      u.unmount();
+      await cevapla({ detail: "Sunucu hatası" }, 500);
+      u = ciz();
+      await bosalt();
+      await modulAc(u, AD);
+      expect(u.queryByText(T("ai.hastalik.teshisiBaslat"))).not.toBeNull();
+      expect(JSON.stringify(u.toJSON())).not.toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
+      expect(kayitlar()).toHaveLength(1);
+    });
   });
 });

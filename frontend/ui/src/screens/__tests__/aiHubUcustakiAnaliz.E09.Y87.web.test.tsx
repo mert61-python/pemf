@@ -217,29 +217,20 @@ function cagriDenetimi(metin: string) {
       if (parametre) ihlal.push(`${satir}: '${ilk.text}' parametresini çağıran hastaAnligi() ile ${parametre === "GEC" ? "İLK await'ten SONRA alıyor" : "almıyor"}`);
       continue;
     }
-    let bildirim: ts.VariableDeclaration | undefined;
-    let ilkAwait = Infinity;
-    const icGez = (d: ts.Node) => {
-      if (ts.isVariableDeclaration(d) && ts.isIdentifier(d.name) && d.name.text === ilk.text && d.initializer
-          && ts.isCallExpression(d.initializer) && ts.isIdentifier(d.initializer.expression)
-          && d.initializer.expression.text === "hastaAnligi") bildirim = d;
-      if (ts.isAwaitExpression(d)) ilkAwait = Math.min(ilkAwait, d.getStart());
-      if (d !== fn && (ts.isArrowFunction(d) || ts.isFunctionDeclaration(d) || ts.isFunctionExpression(d))) return;
-      ts.forEachChild(d, icGez);
-    };
-    ts.forEachChild(fn, icGez);
-    if (!bildirim) ihlal.push(`${satir}: '${ilk.text}' bu işlevde hastaAnligi() ile alınmamış`);
-    else if (bildirim.getStart() > ilkAwait) ihlal.push(`${satir}: hasta görüntüsü İLK await'ten SONRA alınıyor (tamamlanma anındaki hasta)`);
+    // Hasta çağrının işlevinde ya da onu saran işlevde (uçuş gövdesi: `ucus.baslat(async () => …)`) o işlevin ilk await'inden önce alınır.
+    const sorun = goruntuSorunu(c, ilk.text);
+    if (sorun === "YOK") ihlal.push(`${satir}: '${ilk.text}' bu işlevde hastaAnligi() ile alınmamış`);
+    else if (sorun === "GEC") ihlal.push(`${satir}: hasta görüntüsü İLK await'ten SONRA alınıyor (tamamlanma anındaki hasta)`);
   }
   return { sayi: cagrilar.length, ihlal };
 }
 
-it("KRİTİK E09/Y87 (yapısal): 13 logAiResult çağıranının HEPSİ hastayı analiz başında (ilk await'ten önce) alır", () => {
+it("KRİTİK E09/Y87 (yapısal): 12 logAiResult çağıranının HEPSİ hastayı analiz başında (ilk await'ten önce) alır", () => {
   const metin = fs.readFileSync(KAYNAK, "utf8");
   const { sayi, ihlal } = cagriDenetimi(metin);
-  // ARA (araç kanıtı): AST'nin bulduğu çağrı sayısı ham metindeki `logAiResult(` sayısıyla aynı (tanım hariç) ve ≥ 13.
+  // ARA (araç kanıtı): AST'nin bulduğu çağrı sayısı ham metindeki `logAiResult(` sayısıyla aynı (tanım hariç) ve ≥ 12 (ev sahibi ile hekim ses modülü tek yardımcıda).
   expect(sayi).toBe((metin.match(/\blogAiResult\(/g) || []).length - 1);
-  expect(sayi).toBeGreaterThanOrEqual(13);
+  expect(sayi).toBeGreaterThanOrEqual(12);
   expect(ihlal).toEqual([]);
 });
 
@@ -256,14 +247,17 @@ it("KARŞIT (araç kanıtı): yapısal denetim geç alınan görüntüyü ve gö
     "const d = () => { const h = hastaAnligi(); ucus.baslat((s) => iyi(h)); };",
     "const e = async () => { await f(); const h = hastaAnligi(); gec(h); };",
     "const g = async () => { goruntusuz(secili); };",
+    "const k = () => { const hasta = hastaAnligi(); ucus.baslat(async () => { await f(); logAiResult(hasta, 'x'); }); };",
+    "const l = () => { ucus.baslat(async () => { await f(); const hasta = hastaAnligi(); logAiResult(hasta, 'x'); }); };",
   ].join("\n");
   const { sayi, ihlal } = cagriDenetimi(ornek);
-  expect(sayi).toBe(7);
+  expect(sayi).toBe(9);
   expect(ihlal).toEqual([
     "3: hasta görüntüsü İLK await'ten SONRA alınıyor (tamamlanma anındaki hasta)",
     "4: 'adi' bu işlevde hastaAnligi() ile alınmamış",
     "6: 'hasta' parametresini çağıran hastaAnligi() ile İLK await'ten SONRA alıyor",
     "7: 'hasta' parametresini çağıran hastaAnligi() ile almıyor",
     "8: 'hasta' parametresini çağıran hastaAnligi() ile almıyor",
+    "13: hasta görüntüsü İLK await'ten SONRA alınıyor (tamamlanma anındaki hasta)",
   ]);
 });

@@ -637,14 +637,16 @@ async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, siny
   }
 }
 
-/** Kedi sesini değerlendir + Geçmiş'e yaz — `evFotografiDegerlendir` ile aynı sözleşme. */
-async function evSesiDegerlendir(ses: { webFile: any; uri: string; fileName: string }, hasta: HastaAnligi, sinyal: AbortSignal): Promise<EvYaniti> {
+/** Kedi sesini değerlendir + Geçmiş'e yaz — `evFotografiDegerlendir` ile aynı sözleşme (ev sahibi kartı + hekim modülü). */
+async function sesiDegerlendir(ses: { webFile: any; uri: string; fileName: string }, hasta: HastaAnligi, sinyal: AbortSignal, isiHaritasi = false): Promise<EvYaniti> {
   try {
     // ⚠️ Web'de CANLI KAYIT `webFile` üretmez (yalnız `blob:` URI) — eskiden burada
     // native dalına düşülüp `expo-file-system` çağrılıyor ve web'de çöküyordu. Yükleme
     // artık platform+veri'ye göre tek yerde kuruluyor (utils/sesYukleme).
     const formData = await sesFormDataHazirla(ses, Platform.OS === "web",
       (uri) => FileSystemLegacy.readAsStringAsync(uri, { encoding: "base64" as any }));
+    // Sunum-katmanı XAI (Faz 2): kullanıcı açıkça istediyse mel ısı haritası.
+    if (isiHaritasi) formData.append("explain", "true");
     const ctrl = new AbortController();
     sinyal.addEventListener("abort", () => ctrl.abort());
     const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
@@ -1064,7 +1066,7 @@ function PetOwnerSoundCard() {
   const analyze = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
     const ses = { webFile, uri: audioUri!, fileName }; // düğme ses yokken pasif; adsız dosyanın adını `sesFormDataHazirla` verir
-    ucus.baslat((sinyal) => evSesiDegerlendir(ses, hasta, sinyal));
+    ucus.baslat((sinyal) => sesiDegerlendir(ses, hasta, sinyal));
   };
 
   // Evcil Hayvan Sahibi = YALNIZ ANALİZ: ses ağrı bulgusunda otonom terapi (auto_preset) KALDIRILDI;
@@ -1339,6 +1341,17 @@ function AnalizBekleme({ yukleniyor, bas, uzun = false, tekIpucu = false }: { yu
   );
 }
 
+/** "Model hazırlanıyor" ipucu: değerlendirme 8 sn'den uzun sürerse (ilk kullanımda model indirme). `bas` = başlangıç anı (dönen ekran gerçek süreden sayar). */
+function useUzunBekleme(bas: number | null): boolean {
+  const [uzun, setUzun] = useState(false);
+  useEffect(() => {
+    if (bas === null) return setUzun(false);
+    const t = setTimeout(() => setUzun(true), 8000 - (Date.now() - bas));
+    return () => clearTimeout(t);
+  }, [bas]);
+  return uzun;
+}
+
 /** UX-116: fantom tümör listesi bu sayıdan uzunsa katlı başlar. */
 const FANTOM_KATLAMA_ESIGI = 5;
 
@@ -1531,7 +1544,6 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   const { selectedPatient: secili } = useAppNav();
   const evSahibi = useUserMode().userMode === "pet_owner"; // BG47: günlük dil + yüzde yerine nitel olasılık
   const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
-  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
   const [xai, setXai] = useState<DiseaseXai>(moduleCache.disease?.xai ?? null);
   const [form, setForm] = useState(moduleCache.disease?.form ?? { age: kayittanSayi(secili?.age), weight: kayittanSayi(secili?.weight), hr: "", temp: "", duration: "" });
@@ -1543,12 +1555,22 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   const [resultBelirtiSayisi, setResultBelirtiSayisi] = useState<number>(moduleCache.disease?.belirtiSayisi ?? 0);
   useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, ortalamalar, belirtiSayisi: resultBelirtiSayisi }; }, [result, xai, form, selectedSymptoms, ortalamalar, resultBelirtiSayisi]);
 
+  // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. Boş yanıt = hata; nedenini `apiPost` söyledi.
+  const ucus = useAnalizUcusu<{ sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiSayisi: number } | null>("disease", (y) => {
+    if (!y) return;
+    setResult(y.sonuclar);
+    setXai(y.xai); // sunum-katmanı XAI (alan yoksa satır gizli)
+    setOrtalamalar(y.ortalamalar);
+    setResultBelirtiSayisi(y.belirtiSayisi);
+  });
+  const loading = ucus.bas !== null;
+
   const toggleSymptom = (idx: number) => {
     if (selectedSymptoms.includes(idx)) setSelectedSymptoms(selectedSymptoms.filter(i => i !== idx));
     else setSelectedSymptoms([...selectedSymptoms, idx]);
   };
 
-  const analyze = async () => {
+  const analyze = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
     // BG47: önceki sonuç düğmeye basılınca kalkar — geçersiz girişte ya da hatada eski sonuç yeni girdinin sonucu gibi duruyordu.
     setResult(null); setXai(null);
@@ -1580,25 +1602,24 @@ function DiseaseModule({ patientName }: { patientName: string }) {
     // gastroenterit yerine panleukopeni). Not: normal-default'lar backend'in vital validasyonunu
     // (0<x aralık) geçtiği için 422 alınmaz.
     const yazilmayan = (["hr", "temp", "weight"] as const).filter((alan) => !vitalGirildi(form[alan]));
-    setLoading(true);
-    const res = await apiPost<any>("/ai/disease", {
-      age: formSayisi(form.age) || 3,        // yetişkin kedi ortalaması
-      weight: formSayisi(form.weight) || 4,  // normal yetişkin kedi ~4 kg
-      hr: formSayisi(form.hr) || 140,        // normal kedi nabzı ~120-140 bpm
-      temp: formSayisi(form.temp) || 38.5,   // normal kedi vücut sıcaklığı ~38.5 °C
-      duration: formSayisi(form.duration) || 3,
-      symptom_indices: selectedSymptoms.map(i => i + 1),
-      // Sunum-katmanı XAI (2026-08-26): TreeExplainer ms-hızlı → her analizde iste;
-      // hata/eski-backend'de alan gelmez, satır gizlenir (zarif düşüş).
-      explain: true
-      // AI_TIMEOUT_MS: apiPost'un varsayılan 8sn'si AI ÇIKARIMI için çok kısa. Modeller gecikmeli
-      // yüklenir; ölçüm (soğuk backend): /ai/disease ilk çağrı 3.2sn, /ai/sound/cat ilk çağrı 28sn.
-      // Eşzamanlı ikinci bir analizle CPU çekişmesinde 8sn rahatça aşılıyor → istek SESSİZCE iptal
-      // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
-      // çalışıyordu (kullanıcı bildirimi 2026-08-06).
-    }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS });
-    setLoading(false);
-    if (res.status === "success") {
+    ucus.baslat(async () => {
+      const res = await apiPost<any>("/ai/disease", {
+        age: formSayisi(form.age) || 3,        // yetişkin kedi ortalaması
+        weight: formSayisi(form.weight) || 4,  // normal yetişkin kedi ~4 kg
+        hr: formSayisi(form.hr) || 140,        // normal kedi nabzı ~120-140 bpm
+        temp: formSayisi(form.temp) || 38.5,   // normal kedi vücut sıcaklığı ~38.5 °C
+        duration: formSayisi(form.duration) || 3,
+        symptom_indices: selectedSymptoms.map(i => i + 1),
+        // Sunum-katmanı XAI (2026-08-26): TreeExplainer ms-hızlı → her analizde iste;
+        // hata/eski-backend'de alan gelmez, satır gizlenir (zarif düşüş).
+        explain: true
+        // AI_TIMEOUT_MS: apiPost'un varsayılan 8sn'si AI ÇIKARIMI için çok kısa. Modeller gecikmeli
+        // yüklenir; ölçüm (soğuk backend): /ai/disease ilk çağrı 3.2sn, /ai/sound/cat ilk çağrı 28sn.
+        // Eşzamanlı ikinci bir analizle CPU çekişmesinde 8sn rahatça aşılıyor → istek SESSİZCE iptal
+        // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
+        // çalışıyordu (kullanıcı bildirimi 2026-08-06).
+      }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS });
+      if (res.status !== "success") return null; // apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi)
       // UX-015: kullanıcının GİRMEDİĞİ vital (varsayılan normal değerle gönderilen) "kararı sürükleyen" sayılmaz — ekranda ve kayıtta
       // (PDF'in "etkileyen belirtiler"i kaydın xai'sinden) AYNI süzgeç; girilmeyen yaş / ateş "yaş ↑, ateş ↑" diye görünüyordu.
       const girilmeyen = new Set([
@@ -1609,15 +1630,11 @@ function DiseaseModule({ patientName }: { patientName: string }) {
       const suzulmusXai: DiseaseXai = res.xai
         ? { ...res.xai, top_features: (res.xai.top_features ?? []).filter((oz: { feature: string }) => !girilmeyen.has(oz.feature)) }
         : null;
-      setResult(res.results);
-      setXai(suzulmusXai); // sunum-katmanı XAI (alan yoksa satır gizli)
-      setOrtalamalar(yazilmayan);
-      setResultBelirtiSayisi(selectedSymptoms.length);
       const top = res.results?.[0];
       // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
       if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: { ...res, xai: suzulmusXai }, confidence: top.probability, sonuc: res.results });
-    }
-    // Hata durumunda apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi).
+      return { sonuclar: res.results, xai: suzulmusXai, ortalamalar: yazilmayan, belirtiSayisi: selectedSymptoms.length };
+    });
   };
 
   return (
@@ -1658,7 +1675,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
         ))}
       </View>
       <View style={{ marginTop: spacing.sm }}>
-        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hastalik.teshisiBaslat")} onPress={analyze} disabled={loading} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} girdi={JSON.stringify([selectedSymptoms, form])} />
+        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hastalik.teshisiBaslat")} onPress={analyze} disabled={loading} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} girdi={JSON.stringify([selectedSymptoms, form])} />
       </View>
 
       {result && (
@@ -1843,6 +1860,47 @@ const MODUL_KAYIT_ADI: Record<string, string> = {
   "/vision/reticulocytes": "Retikülosit Sayımı",
 };
 
+/** Hekimin görüntü modülü: değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalizUcusu`): modül kapansa / hasta değişse de biter ve
+ *  BAŞLATILAN hastaya yazılır (D2.E09, Y87 — "atılmaz"). */
+async function gorseliDegerlendir(endpoint: string, g: { uri: string; dosya: any; base64: string | null; isiHaritasi: boolean }, hasta: HastaAnligi): Promise<EvYaniti> {
+  try {
+    const formData = new FormData();
+    if (Platform.OS === "web") {
+      let blob = g.dosya;
+      if (!blob) {
+        blob = await (await korunanFetch(g.uri)).blob(); // ekrana dönülünce seçilen dosya bellekte yok, adresi durur
+        // KP-5 · 6: istek GİTMEZ; ileti genel "ağ / sunucu hatası" değil, dosyanın okunamadığını + eylemi söyler.
+        if (blob.type && !blob.type.startsWith("image/")) return { hata: i18n.t("ai.hata.goruntuOkunamadi") };
+      }
+      formData.append("file", blob, "upload.jpg");
+    } else if (g.base64) formData.append("image_base64", g.base64);
+    else formData.append("file", { uri: g.uri, name: "upload.jpg", type: "image/jpeg" } as any);
+    formData.append("auto_adjust", "false");
+    // Sunum-katmanı XAI: yalnız MANUEL analizde ve kullanıcı açıkça istediyse (canlı döngüde ASLA — kare başına sn'lerce Grad-CAM akışı kilitler).
+    if (g.isiHaritasi) formData.append("explain", "true");
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS); // ilk-kullanım model indirme için geniş timeout
+    const response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai" + endpoint, {
+      method: "POST",
+      body: formData,
+      headers: { "Accept": "application/json", ...authHeaders() },
+      signal: ctrl.signal,
+    });
+    clearTimeout(to);
+    const data = await response.json();
+    if (!response.ok || data.status !== "success") return { hata: aiDetayCumlesi(data?.detail, i18n.t("ai.hata.analizSirasinda")) };
+    // UX-069: başarısız sonuç (yüz / kedi bulunamadı, termal doğrulanamadı) kayda gitmez. Modül adı tablodan (dört VisionModule ucunun
+    // hepsi `MODUL_KAYIT_ADI`'nda — renderModuleBody).
+    return {
+      veri: data,
+      kayit: basarisizGorselSonuc(data) ? null
+        : logAiResult(hasta, MODUL_KAYIT_ADI[endpoint], summarizeVision(data), { moduleId: endpoint.replace("/vision/", ""), inputType: "image", detail: data }),
+    };
+  } catch (error) {
+    return { hata: aiHataMesaji(error) };
+  }
+}
+
 function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, explainDestegi }: { endpoint: string, title: string, subtitle: string, patientName: string, galleryOnly?: boolean, explainDestegi?: boolean }) {
   const { t } = useTranslation();
   // UX-029 (B6, G5b-4a): FGS ham ölçüleri (5 eylem birimi + 8 ölçü / popülasyon bandı) "Ayrıntı ▸" katında — kapalı başlar
@@ -1861,7 +1919,6 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   const [imageUri, setImageUri] = useState<string | null>(visionCache[endpoint]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[endpoint]?.imageBase64 ?? null);
   const [imageFile, setImageFile] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
   /** Sunum-katmanı XAI (Faz 2, 2026-08-26): opt-in Grad-CAM ısı haritası — CPU'da sn'ler
    *  sürebildiği için OTOMATİK DEĞİL; yalnız manuel analizde ve destekleyen uçlarda. */
   const [isiHaritasi, setIsiHaritasi] = useState(false);
@@ -1883,8 +1940,9 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   const canliJetonEtkin = useCanliJetonEtkin(isLive && !autoAdjust);
   const [sonKareZamani, setSonKareZamani] = useState<number | null>(null);
   const [simdi, setSimdi] = useState(() => Date.now());
-  // BUG #2 FIX: loading state'ini useRef ile takip et, döngü closure'u her zaman güncel değeri okur
+  // BUG #2 FIX: canlı kare alınırken ikinci kare başlamaz; süren MANUEL değerlendirme de canlı kareyi bekletir (döngü güncel değeri okur).
   const loadingRef = useRef(false);
+  const manuelRef = useRef(false);
   const autoAdjustRef = useRef(autoAdjust);
   const { aiVisionData, aiVisionFresh } = useLiveData();
   const { isCompact } = useResponsive();
@@ -1894,9 +1952,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   }, [autoAdjust]);
 
   // Unmount'ta uçuştaki CANLI kare analizi iptal edilir; mountedRef await-sonrası setState'leri kapılar.
-  // ⚠️ D2.E09 (Y87): uçuştaki MANUEL analiz İPTAL EDİLMEZ — eskiden iptal edilip atılıyordu (sahip "atılmaz" dedi); sonuç
-  // analizin BAŞLADIĞI hastaya kaydedilir (`hasta` görüntüsü), yalnız ekran güncellenmez. Yanlış hastaya yazma görüntüyle
-  // kapandığı için iptale gerek kalmadı.
+  // ⚠️ D2.E09 (Y87): süren MANUEL değerlendirme İPTAL EDİLMEZ (`useAnalizUcusu`): başladığı hastaya kaydedilir, dönen ekran sonucu bulur.
   const mountedRef = useRef(true);
   /** Canlı kamera döngüsündeki uçuştaki kare analizi (unmount'ta iptal edilir). */
   const liveAbortRef = useRef<AbortController | null>(null);
@@ -1909,9 +1965,6 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   useEffect(() => {
     visionCache[endpoint] = { imageUri, imageBase64, result };
   }, [endpoint, imageUri, imageBase64, result]);
-  // INC-B-37 (4) DOG-C: uçuştaki analizin yanıtı yalnız BAŞLADIĞI görüntü hâlâ ekrandaysa gösterilir (yeni görüntünün altında eski ret / sonuç).
-  // (`gorsel.gorunuyorMu`; DA-18: seçim anında da geçersiz — küçültme sürerken gelen eski yanıt yeni görüntüye yapışmaz).
-
   // ── P0 (hasta güvenliği): otonom mod yaşam döngüsü ────────────────────────────────────────────
   // ESKİDEN: bu effect mount'ta (isLive=false, autoAdjust=false) ELSE dalına düşüp KOŞULSUZ
   // POST /ai/pro/stop atıyordu. Backend'deki stop_ai_pro (api/ai_router.py) AI Pro çalışıyor mu
@@ -1965,7 +2018,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     const tur = async () => {
       if (bitti) return;
       const bas = Date.now();
-      if (!loadingRef.current && cameraRef.current) {
+      if (!loadingRef.current && !manuelRef.current && cameraRef.current) {
         loadingRef.current = true;
         try {
           // shutterSound: false — canlı analiz döngüsü sık kare alır; her karede deklanşör sesi klinikte rahatsız edici
@@ -2032,17 +2085,6 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     return () => clearInterval(t);
   }, [isLive]);
 
-  // "Model hazırlanıyor" ipucu: analiz 8sn'den uzun sürerse (ilk-kullanım model indirme).
-  const [longLoading, setLongLoading] = useState(false);
-  useEffect(() => {
-    if (!loading) {
-      setLongLoading(false);
-      return;
-    }
-    const t = setTimeout(() => setLongLoading(true), 8000);
-    return () => clearTimeout(t);
-  }, [loading]);
-
   const izin = useIzinRed();  // UX-102 / TEL-2: kamera reddi kalıcı kutu
   const toggleLive = async () => {
     if (!isLive) {
@@ -2075,105 +2117,36 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
   });
 
-  const analyzeImage = async (uriToAnalyze?: string | null) => {
+  // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer; dönen ekran gerçek süreyi, bitmişse sonucu bulur.
+  // INC-B-37 (4) DOG-C: yanıt yalnız BAŞLADIĞI görüntü hâlâ ekrandaysa gösterilir (kayıt yine yazılır).
+  const ucus = useAnalizUcusu<EvYaniti & { uri: string }>(endpoint, (y) => {
+    if (!gorsel.gorunuyorMu(y.uri)) return;
+    if (y.hata !== undefined) showToast(y.hata, "error");
+    else setResult(y.veri);
+  });
+  const loading = ucus.bas !== null;
+  const longLoading = useUzunBekleme(ucus.bas);
+  useEffect(() => { manuelRef.current = loading; }, [loading]);
+
+  const analyzeImage = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
-    uriToAnalyze = typeof uriToAnalyze === "string" ? uriToAnalyze : imageUri;
     /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
-    if (!uriToAnalyze) return;
-    // BUG #2 FIX: loadingRef hem state hem de interval closure için güncelleniyor
-    setLoading(true);
-    loadingRef.current = true;
-    try {
-      const formData = new FormData();
-      if (Platform.OS === 'web') {
-        let blob: Blob | null = null;
-        if (uriToAnalyze === imageUri && imageFile) {
-          blob = imageFile;
-        } else /* istanbul ignore if -- ULASILAMAZ: web'de data: imageUri yalnız canlı kipte yazılır, canlıda Analizi Başlat pasif */ if (uriToAnalyze.startsWith('data:')) {
-          const arr = uriToAnalyze.split(',');
-          const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-          const bstr = atob(arr[1]);
-          let n = bstr.length;
-          const u8arr = new Uint8Array(n);
-          while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-          }
-          blob = new Blob([u8arr], { type: mime });
-        } else /* istanbul ignore if -- ULASILAMAZ: web seçicisi imageBase64 doldurmaz (yalnız yerel seçici / kamera) */ if (uriToAnalyze === imageUri && imageBase64) {
-          const bstr = atob(imageBase64);
-          let n = bstr.length;
-          const u8arr = new Uint8Array(n);
-          while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-          }
-          blob = new Blob([u8arr], { type: 'image/jpeg' });
-        } else {
-          const res = await korunanFetch(uriToAnalyze);
-          blob = await res.blob();
-          if (blob.type && !blob.type.startsWith("image/")) {
-            // KP-5 · 6: istek GİTMEZ; ileti genel "ağ / sunucu hatası" değil, dosyanın okunamadığını + eylemi söyler (TR + EN katalog).
-            // (Eskiden adsız `Error` → `aiHataMesaji` varsayılanı; metni de katalog dışıydı.)
-            if (mountedRef.current && !isLive) showToast(t("ai.hata.goruntuOkunamadi"), "error");
-            return;
-          }
-        }
-        /* istanbul ignore if -- ULASILAMAZ: üstteki her dal bir Blob üretir (res.blob null döndürmez) */
-        if (!blob) {
-          throw new Error("Görüntü dosyası hazırlanamadı.");
-        }
-        formData.append("file", blob, "upload.jpg");
-      } else {
-        if (uriToAnalyze === imageUri && imageBase64) {
-          formData.append("image_base64", imageBase64);
-        } else {
-          formData.append("file", { uri: uriToAnalyze, name: "upload.jpg", type: "image/jpeg" } as any);
-        }
-      }
-      // HASTA GÜVENLİĞİ (TARİHÇE — i3-F-9): D1.88'den ÖNCE `auto_adjust=true` backend'de _drive_landmark_auto()'yu
-      // tetikliyordu → start_ai_session(..., 30dk, bobin 1-8) + ESP 6/7/8'e duration=1800 publish; yani TEK KARE
-      // analizinden 30 DAKİKALIK 8 BOBİNLİ otonom seans başlıyordu. Bu, "Otonom Biofeedback" rozeti açıkken galeriden
-      // seçilen bir fotoğrafta da (canlı kamera hiç açılmadan) SESSİZCE oluyordu: onay yok, hasta kontrolü yok, süre
-      // girişi yok, geri sayım yok. O sürüş yolu backend'den KALDIRILDI (ai_router `analyze_landmark`: `auto_adjust` → 428).
-      // ⚠️ D1.88 (B-6.30 · A-19, sahip kararı): Otonom Biofeedback AI Pro MÜHRÜNE bağlı — bu ekran cihazı SÜRMEZ.
-      // Bir ara "AÇIK ONAY" (platformConfirm) eklenmişti; ama onay penceresi hekim onayı → mühür akışı DEĞİLDİR ve
-      // aynı durumda AI Pro 428 veriyordu (onay asimetrisi). Otonom açıksa kullanıcı onay akışına yönlendirilir;
-      // istek HER ZAMAN salt analizdir (backend `auto_adjust=true`yu 428 ile reddeder).
-      if (autoAdjustRef.current) {
-        setAutoAdjust(false);
-        showToast(otonomYonlendirmeMetni(), "info");
-      }
-      formData.append("auto_adjust", "false");
-      // Sunum-katmanı XAI: yalnız MANUEL analizde ve kullanıcı açıkça istediyse (canlı
-      // döngüde ASLA — kare başına sn'lerce Grad-CAM akışı kilitler).
-      if (explainDestegi && isiHaritasi) formData.append("explain", "true");
-      const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS); // ilk-kullanım model indirme için geniş timeout
-      const response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai" + endpoint, {
-        method: "POST",
-        body: formData,
-        headers: { "Accept": "application/json", ...authHeaders() },
-        signal: ctrl.signal,
-      });
-      clearTimeout(to);
-      const data = await response.json();
-      const basarili = response.ok && data.status === "success";
-      // D2.E09 (Y87): kayıt ekrandan BAĞIMSIZ — modül kapansa / hasta değişse de başlatılan hastaya (sadece manuel analizler).
-      // UX-069: başarısız sonuç (yüz / kedi bulunamadı, termal doğrulanamadı) kayda gitmez. Modül adı tablodan (dört VisionModule ucunun
-      // hepsi `MODUL_KAYIT_ADI`'nda — renderModuleBody; ulaşılamayan `?? endpoint` yedeği kalktı).
-      if (basarili && !isLive && !basarisizGorselSonuc(data)) logAiResult(hasta, MODUL_KAYIT_ADI[endpoint], summarizeVision(data), { moduleId: endpoint.replace("/vision/", ""), inputType: "image", detail: data });
-      if (!mountedRef.current) return; // unmount olduysa stale setState yapma
-      if (!gorsel.gorunuyorMu(uriToAnalyze)) return; // kayıt yukarıda yazıldı; ekranda başka görüntü var
-      if (basarili) {
-        setResult(data);
-        if (isLive) setImageUri(`data:image/jpeg;base64,${data.image_base64}`); // overlay updated
-      }
-      else if (!isLive) showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
-    } catch (error) {
-      if (mountedRef.current && !isLive && gorsel.gorunuyorMu(uriToAnalyze)) showToast(aiHataMesaji(error), "error");
-    } finally {
-      if (mountedRef.current) setLoading(false);
-      loadingRef.current = false;
+    if (!imageUri) return;
+    // HASTA GÜVENLİĞİ (TARİHÇE — i3-F-9): D1.88'den ÖNCE `auto_adjust=true` backend'de _drive_landmark_auto()'yu
+    // tetikliyordu → start_ai_session(..., 30dk, bobin 1-8) + ESP 6/7/8'e duration=1800 publish; yani TEK KARE
+    // analizinden 30 DAKİKALIK 8 BOBİNLİ otonom seans başlıyordu. Bu, "Otonom Biofeedback" rozeti açıkken galeriden
+    // seçilen bir fotoğrafta da (canlı kamera hiç açılmadan) SESSİZCE oluyordu: onay yok, hasta kontrolü yok, süre
+    // girişi yok, geri sayım yok. O sürüş yolu backend'den KALDIRILDI (ai_router `analyze_landmark`: `auto_adjust` → 428).
+    // ⚠️ D1.88 (B-6.30 · A-19, sahip kararı): Otonom Biofeedback AI Pro MÜHRÜNE bağlı — bu ekran cihazı SÜRMEZ.
+    // Bir ara "AÇIK ONAY" (platformConfirm) eklenmişti; ama onay penceresi hekim onayı → mühür akışı DEĞİLDİR ve
+    // aynı durumda AI Pro 428 veriyordu (onay asimetrisi). Otonom açıksa kullanıcı onay akışına yönlendirilir;
+    // istek HER ZAMAN salt analizdir (backend `auto_adjust=true`yu 428 ile reddeder).
+    if (autoAdjustRef.current) {
+      setAutoAdjust(false);
+      showToast(otonomYonlendirmeMetni(), "info");
     }
+    const girdi = { uri: imageUri, dosya: imageFile, base64: imageBase64, isiHaritasi: !!explainDestegi && isiHaritasi };
+    ucus.baslat(async () => ({ uri: girdi.uri, ...(await gorseliDegerlendir(endpoint, girdi, hasta)) }));
   };
 
   return (
@@ -2351,7 +2324,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
             </Text>
           </TouchableOpacity>
         )}
-        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fgs.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={() => analyzeImage()} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} tekrarOlmaz={!imageUri} girdi={`${imageUri ?? ""}|${isLive}`} />
+        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fgs.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={() => analyzeImage()} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} tekrarOlmaz={!imageUri} girdi={`${imageUri ?? ""}|${isLive}`} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3988,16 +3961,17 @@ function CatSoundModule({ patientName }: { patientName: string }) {
   const [isiHaritasi, setIsiHaritasi] = useState(false);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [isRecording, setIsRecording] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiResult | null>(moduleCache.cat_sound?.result ?? null);
-  const [longLoading, setLongLoading] = useState(false);
+  // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. Sonuç yalnız BAŞLADIĞI ses hâlâ seçiliyse gösterilir; kayıt yine yazılır (Y87).
+  const girdi = webFile ?? audioUri;
+  const ucus = useAnalizUcusu<EvYaniti & { girdi: unknown }>("cat_sound", (y) => {
+    if (y.girdi !== girdi) return;
+    if (y.hata !== undefined) showToast(y.hata, "error");
+    else setResult(y.veri);
+  });
+  const loading = ucus.bas !== null;
+  const longLoading = useUzunBekleme(ucus.bas);
   useEffect(() => { moduleCache.cat_sound = { result, audioUri, fileName, webFile }; }, [result, audioUri, fileName, webFile]);
-
-  useEffect(() => {
-    if (!loading) { setLongLoading(false); return; }
-    const t = setTimeout(() => setLongLoading(true), 8000);
-    return () => clearTimeout(t);
-  }, [loading]);
 
   const izin = useIzinRed();  // UX-102
   const startRecording = async () => {
@@ -4042,41 +4016,12 @@ function CatSoundModule({ patientName }: { patientName: string }) {
     }
   };
 
-  const analyze = async () => {
+  const analyze = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
     /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
     if (!audioUri) return;
-    setLoading(true);
-    try {
-      // ⚠️ Web'de CANLI KAYIT `webFile` üretmez (yalnız `blob:` URI) — eskiden burada native
-      // dalına düşülüp `expo-file-system` çağrılıyor ve web'de çöküyordu. (Native: base64 →
-      // `audio_base64`; RN multipart `file://` URI'sini doğrudan okuyamıyor.)
-      const formData = await sesFormDataHazirla(
-        { webFile, uri: audioUri, fileName: fileName || "sound.mp3" },
-        Platform.OS === "web",
-        (uri) => FileSystemLegacy.readAsStringAsync(uri, { encoding: "base64" as any }),
-      );
-      // Sunum-katmanı XAI (Faz 2): kullanıcı açıkça istediyse mel ısı haritası.
-      if (isiHaritasi) formData.append("explain", "true");
-      const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
-      const response = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/sound/cat", {
-        method: "POST", body: formData, headers: { Accept: "application/json", ...authHeaders() }, signal: ctrl.signal,
-      });
-      clearTimeout(to);
-      const data = await response.json();
-      if (response.ok && data.status === "success") {
-        setResult(data);
-        // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ
-        if (data.guvenilir !== false) logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob ?? 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
-      } else {
-        showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
-      }
-    } catch (e) {
-      showToast(aiHataMesaji(e, t("ai.hata.hataIleti", { ileti: errorMessage(e).slice(0, 120) })), "error");
-    } finally {
-      setLoading(false);
-    }
+    const ses = { webFile, uri: audioUri, fileName: fileName || "sound.mp3" };
+    ucus.baslat(async (sinyal) => ({ girdi, ...(await sesiDegerlendir(ses, hasta, sinyal, isiHaritasi)) }));
   };
 
   return (
@@ -4138,7 +4083,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
         </Text>
       </TouchableOpacity>
       <View style={styles.analyzeBtn}>
-        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri} />
+        <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={girdi} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 

@@ -10,15 +10,16 @@ const KAYNAK = readFileSync(resolve(__dirname, "../AiHubScreen.tsx"), "utf8").re
 /** Üst düzey işlevler: ad → gövde. */
 const islevler = new Map<string, string>();
 for (const p of KAYNAK.split(/^(?=(?:export )?(?:async )?function )/m).slice(1)) islevler.set(/function (\w+)/.exec(p)![1], p);
-/** Yalnız kaydeden yardımcı → sonucunu çizen kart. */
-const CIZEN: Record<string, string> = { evFotografiDegerlendir: "PetOwnerAiScreen", evSesiDegerlendir: "PetOwnerSoundCard" };
 const yazanlar = [...islevler].filter(([ad, g]) => ad !== "logAiResult" && g.includes("logAiResult(")).map(([ad]) => ad);
+/** Yalnız kaydeden yardımcı (küçük harfli: `evFotografiDegerlendir` …) → sonucunu çizen kartlar, onu çağıran bileşenlerdir. */
+const kartlar = yazanlar.flatMap((ad) => (/^[A-Z]/.test(ad) ? [ad] : [...islevler].filter(([k, g]) => k !== ad && g.includes(`${ad}(`)).map(([k]) => k)));
 
 it("kaynakta kayıt yazan 13 kart bulunur (ölçü boşa düşmesin)", () => {
-  expect(yazanlar).toHaveLength(13);
+  expect(new Set(kartlar).size).toBe(13);
+  expect(kartlar).toHaveLength(13);
 });
 
-it.each(yazanlar)("%s: sonuç kartında işaret VAR", (ad) => {
-  const kart = islevler.get(CIZEN[ad] ?? ad)!;
+it.each(kartlar)("%s: sonuç kartında işaret VAR", (ad) => {
+  const kart = islevler.get(ad)!;
   expect(kart.match(/<GecmisKaydi sonuc=\{result!?\}/g)).toHaveLength(1);
 });
