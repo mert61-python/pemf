@@ -21,7 +21,7 @@ it("okunamayan liste boş listeden ayrılır: simge uyarı renginde ve ekran oku
   expect(u.getByTestId("hata").props.accessibilityRole).toBeUndefined();
 });
 
-it("bilgisayarda panel ekranı doldurur ama kısa pencerede de bir boyun altına inmez; telefonda içeriği kadardır", () => {
+it("bilgisayarda panel ekranı doldurur, sayfayı kaydırmaz; kısa pencerede ve telefonda bir boyun altına inmez", () => {
   const height = (w: number, h: number) => {
     setWindow(w, h);
     const u = render(<EmptyState icon={<PawPrint />} title="Henüz hasta yok" testID="bos" />);
@@ -29,7 +29,7 @@ it("bilgisayarda panel ekranı doldurur ama kısa pencerede de bir boyun altına
     u.unmount();
     return minHeight;
   };
-  expect([height(1280, 900), height(1280, 600), height(390, 844)]).toEqual([630, 420, 260]);
+  expect([height(1280, 900), height(1280, 600), height(390, 844)]).toEqual([555, 260, 260]);
 });
 
 it("açıklama ve düğme yoksa yerleri de çizilmez", () => {

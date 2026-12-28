@@ -34,7 +34,8 @@ it("uzun formun düğme şeridi (`pinFooter`) görünen alanın dibine yapışı
   ekranEni(1280, 800);
   await draw();
   const strip = (id: string) => getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!.parentElement!);
-  expect([strip("save").position, strip("save").bottom, strip("other").position]).toEqual(["sticky", "0px", "relative"]);
+  expect([strip("save").position, strip("save").bottom, strip("other").position]).toEqual(["sticky", "1px", "relative"]);
+  expect(strip("save").boxShadow).toMatch(/^0 1px 0/); // kesildiği yerde panelin alt kenarı
   expect(strip("save").backgroundColor).not.toBe(strip("other").backgroundColor);
   await s.ciz(<></>);
   ekranEni(390);

@@ -22,6 +22,7 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
 import { clinicianResult, faceUnverified, ownerResult, recordDateTime, recordModule, recordPain, type AnalysisRecord } from "@/utils/analysisRecord";
+import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
 
 /** Y122: önceki bir değerlendirme (karar, metin, hekim, zaman) — `GET /api/ai/log/{id}` ayrıntısından. */
 export interface EarlierReview { status: ReviewStatus; note?: string; reviewed_by?: string; reviewed_at?: string }
@@ -121,9 +122,11 @@ function OwnerBody({ record }: { record: AnalysisRecord }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const pain = recordPain(record);
+  const summary = pain ? "" : aiOzetGosterimi(record.result_summary);
   return (
     <>
       {pain ? <ScoreScale value={pain.score} max={10} label={t("ai.gecmis.agriPuani")} /> : null}
+      {summary && summary !== ownerResult(record) ? <Text style={s.text}>{summary}</Text> : null}
       <Text style={s.text}>{[recordModule(record), record.patient_name, recordDateTime(record.created_at)].filter(Boolean).join(" · ")}</Text>
       {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. */}
       {faceUnverified(record) ? <Text style={s.quiet} testID={`ai-nokta-uyarisi-${record.id}`}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}

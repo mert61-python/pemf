@@ -56,8 +56,9 @@ export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, 
   );
 }
 
+/** Gölge, içerik şeridin altında sürerken panelin alt kenarını çizer; en dipte panelin kendi kenarının üstüne düşer. */
 const PINNED = Platform.OS === "web"
-  ? ({ position: "sticky", bottom: 0, zIndex: 1, backgroundColor: colors.surface, borderBottomLeftRadius: radius.panel, borderBottomRightRadius: radius.panel } as unknown as ViewStyle)
+  ? ({ position: "sticky", bottom: 1, zIndex: 1, backgroundColor: colors.surface, boxShadow: `0 1px 0 ${colors.line}`, borderBottomLeftRadius: radius.panel, borderBottomRightRadius: radius.panel } as unknown as ViewStyle)
   : null;
 
 export interface SectionProps {

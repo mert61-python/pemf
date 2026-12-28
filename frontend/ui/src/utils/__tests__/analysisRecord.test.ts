@@ -50,6 +50,22 @@ it("puansız kayıtta ikisi de kayıttaki özeti okur; özet yoksa hayvan sahibi
   expect([clinicianResult(empty), ownerResult(empty)]).toEqual(["", "Yüz Ağrısı"]);
 });
 
+it("KRİTİK: hayvan sahibi ses ve belirti sonucunu da Kedim'deki günlük adıyla okur; tanınmayan sonuçta kayıttaki özet kalır", () => {
+  const sound = (top_1_class?: unknown) => ownerResult(record({ module_id: "cat_sound", result_summary: "Mutlu %91", result_detail: { top_1_class } }));
+  const moods = {
+    Happy: "mutlu", Resting: "sakin", MotherCall: "anneCagrisi", Mating: "ciftlesme", HuntingMind: "avOyun",
+    Warning: "uyari", Defence: "savunma", Angry: "kizgin", Fighting: "kavga", Paining: "agri",
+  };
+  for (const [name, key] of Object.entries(moods)) expect(sound(name)).toBe(T(`ai.ses.oneri.${key}.baslik`));
+  expect([sound("Yeni"), sound()]).toEqual(["Mutlu %91", "Mutlu %91"]);
+  const disease = (results?: unknown) => ownerResult(record({ module_id: "disease", result_summary: "Gastroenterit (%74)", result_detail: { results } }));
+  expect(disease([{ disease: "Gastroenteritis", probability: 0.74 }, { disease: "Ringworm", probability: 0.1 }])).toBe(T("ai.hastalik.aciklama.gastroenterit"));
+  for (const results of [undefined, [], [{ disease: "Yeni hastalık" }], [{ disease: 5 }]]) expect(disease(results)).toBe("Gastroenterit (%74)");
+  // Başka modülün ayrıntısında aynı alan bulunsa da sonuç çevrilmez; hekim kayıttaki özeti okur.
+  expect(ownerResult(record({ module_id: "histopath", result_summary: "Özet", result_detail: { top_1_class: "Happy" } }))).toBe("Özet");
+  expect(clinicianResult(record({ module_id: "cat_sound", result_summary: "Mutlu %91", result_detail: { top_1_class: "Happy" } }))).toBe("Mutlu %91");
+});
+
 it("kayıtlar günlere bölünür; sıra korunur, zamanı boş kayıt '—' altında", () => {
   const list = [record({ id: 3 }), record({ id: 2, created_at: "2026-12-21T09:00:00" }), record({ id: 1, created_at: "2026-12-20T09:00:00" }), record({ id: 0, created_at: "" })];
   expect(groupByDay(list).map((g) => [g.day, g.records.map((r) => r.id)])).toEqual([["21.12.2026", [3, 2]], ["20.12.2026", [1]], ["—", [0]]]);
