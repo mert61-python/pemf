@@ -215,7 +215,8 @@ describe("DA-47 — ev sahibinin kapısı (tek hayvan kendiliğinden seçilir)",
   it("okunamazsa ilk kurulum karşılaması ve yalnız 'Ekle' kartı ÇIKMAZ; okunan boş listede çıkar", async () => {
     const u = await kapi();
     await yanit(null);
-    expect([u.queryByTestId("kapi-karsilama"), u.queryByLabelText(T("hasta.sozluk.sahip.secKisa"))]).toEqual([null, expect.anything()]);
+    yok(u.queryByTestId("kapi-karsilama"));
+    expect(u.queryByLabelText(T("hasta.sozluk.sahip.secKisa")) !== null).toBe(true);
     u.unmount();
     const y = await kapi();
     await yanit({ data: [], total: 0 });
