@@ -11,8 +11,7 @@
 #     geçmeden kaldırılamaz (üst-akış kararı).
 #   • RUSTSEC-2024-0429        glib `VariantStrIter` unsoundness — aynı GTK3 zinciri, Linux'a
 #     özel; launcher bu API'yi hiç çağırmaz.
-#   • RUSTSEC-2025-0075/0080/0098/0100 unic-* bakımsız — `idna` üzerinden gelir (URL ayrıştırma).
-#   • RUSTSEC-2024-0370, 2024-0419, 2025-0081 — proc-macro/derive zinciri, çalışma-zamanı değil.
+#   • RUSTSEC-2024-0370, 2024-0419 — proc-macro/derive zinciri, çalışma-zamanı değil.
 #
 # ⚠️ POLİTİKA: `ignore` listesi YALNIZ "unmaintained/unsound" uyarıları içindir. Gerçek bir
 # GÜVENLİK AÇIĞI (vulnerability) buraya ASLA eklenmez — cargo-audit varsayılan olarak açıklarda
@@ -32,16 +31,7 @@ ignore = [
     "RUSTSEC-2024-0419", # gtk3-macros (GTK3, yalnız Linux)
     "RUSTSEC-2024-0420", # gtk-sys (GTK3, yalnız Linux)
     "RUSTSEC-2024-0429", # glib VariantStrIter unsound — GTK3 zinciri, çağrılmıyor
-    "RUSTSEC-2025-0075", # unic-char-range bakımsız (idna üzerinden)
-    "RUSTSEC-2025-0080", # unic-common bakımsız (idna üzerinden)
-    "RUSTSEC-2025-0081", # unic-char-property bakımsız (idna üzerinden)
-    "RUSTSEC-2025-0098", # unic-ucd-version bakımsız (idna üzerinden)
-    "RUSTSEC-2025-0100", # unic-ucd-ident bakımsız (idna üzerinden)
     # YS3 (2026-11-27): chrono bakımsız (yamalı sürüm YOK). Kilitte yalnız tauri-utils → serde_with'in İSTEĞE BAĞLI bağımlılığı;
     # hiçbir derlemeye girmez (`cargo tree -i chrono@0.4.45 --target all -e all` boş). Kodumuz chrono kullanmaz.
     "RUSTSEC-2026-0543",
-    # R243 R3 (2026-12-25, Y740): tao 0.35.3 "unsound" — X11 ekranı açılamazsa XOpenDisplay boş işaretçisi. Tavsiyenin `affected.os` alanı yalnız
-    # linux / *bsd; başlatıcı yalnız Windows için derlenir, X11 kodu derlemeye girmez. Yama 0.37.2; tauri-runtime-wry 2.11.4 üzerinden gelir.
-    # tao'nun yaması Tauri'nin sonraki 2.x sürümüyle geliyor; 2.4.4'te Tauri yükseltilince bu satır SİLİNİR.
-    "RUSTSEC-2026-0717",
 ]
