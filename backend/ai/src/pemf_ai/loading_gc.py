@@ -2,8 +2,8 @@
 """Ağır model yüklenirken çöp toplamanın (gc) süreci DURAKLATMAMASI.
 
 ÖLÇÜLDÜ (28-12, yara modeli, sunucu aynı süreçte): yükleme ~500 bin nesne üretir; Python her seferinde bütün yığını tarayan tam toplama
-yapar ve o sırada HİÇBİR iş parçacığı çalışamaz — ACİL DURDUR yanıtı dahil. 6 duraklama, en uzunu 193 ms (test sürecinde ~0,5 sn);
-toplama kapalıyken 50 ms'yi aşan bekleme YOK, yükleme de kısalıyor (15,3 → 13,7 sn).
+yapar ve o sırada HİÇBİR iş parçacığı çalışamaz — ACİL DURDUR yanıtı dahil. 6 duraklama, en uzunu 193 ms. Ürünün açılış sırasıyla (torch
+istek kabulünden önce kurulu) yüklenirken ACİL DURDUR yanıtının en uzunu 195–248 → 109–145 ms, %99'u 155–169 → 72–104 ms (3 + 3 koşu).
 
 Yükleme bitince nesneler `gc.freeze` ile taranmayan bölüme alınır: yoksa hemen ardından gelen ilk tam toplama hepsini bir kez tarardı
 (~300 ms). Dondurulan nesne başvurusu bitince yine silinir; yalnız DÖNGÜSEL çöp beklerdi → onu gerçekten toplamak isteyen `collect()`

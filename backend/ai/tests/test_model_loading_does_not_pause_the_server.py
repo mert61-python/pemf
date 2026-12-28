@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Yara modeli yüklenirken Python'un çöp toplaması sunucuyu (ACİL DURDUR yanıtı dahil) duraklatmaz; model bırakılınca bellek yine boşalır.
 
-Ölçü (28-12): yüklemede 6 tam toplama, en uzunu 193 ms; toplama kapalıyken 50 ms'yi aşan bekleme yok."""
+Ölçü (28-12): yüklemede 6 tam toplama, en uzunu 193 ms; ACİL DURDUR yanıtının en uzunu 195–248 → 109–145 ms."""
 
 from __future__ import annotations
 
