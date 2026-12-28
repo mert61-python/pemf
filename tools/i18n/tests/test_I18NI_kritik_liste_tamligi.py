@@ -68,7 +68,6 @@ EKSIK = [
     ("arayuz", "ogretici.kapanis.acilDurdur"),
     # DA-60 (G6c-TD-4): izin penceresi ACİL DURDUR'u örter → sürüşte izin istenmez; haberin sınırı (uygulama arkadayken bağlantı kapanır)
     ("arayuz", "bildirim.izin.suruste"),
-    ("arayuz", "bildirim.izin.surusteEvSahibi"),
     ("arayuz", "bildirim.sinir"),
     ("arayuz", "bildirim.sinirIzlenirken"),
     ("arayuz", "ana.cihaz.kilitli"),

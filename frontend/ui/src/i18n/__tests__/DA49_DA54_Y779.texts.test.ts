@@ -15,7 +15,7 @@ import trKabuk from "@/i18n/tr/kabuk.json";
 it("DA-49: restore messages say what can really be done — open the tab again", () => {
   for (const key of ["iceAgHatasi", "iceZamanAsimi"] as const) {
     expect(trAyarlar.veriTasima[key]).toMatch(/Geçmiş › Seanslar'ı yeniden açın\.$/);
-    expect(enAyarlar.veriTasima[key]).toMatch(/open History › Sessions again/);
+    expect(enAyarlar.veriTasima[key]).toMatch(/reopen History › Sessions/);
     expect(enAyarlar.veriTasima[key]).not.toMatch(/refresh/i);
   }
 });
