@@ -41,6 +41,13 @@ it("KRİTİK: parça yüklenemeyince neden + 'Yeniden dene'; program dönünce a
   expect(u.getByText("hasta listesi")).toBeTruthy();
 });
 
+it("KRİTİK (KVKK): Ayrıntı'da e-posta ve uzun numara maskeli", () => {
+  const Broken = (): React.ReactElement => { throw new Error("kayıt okunamadı: ayse.kaya@ornek.com 05321234567"); };
+  const u = render(<ErrorBoundary><Broken /></ErrorBoundary>);
+  fireEvent.press(u.getByTestId("hata-ayrinti"));
+  expect(u.getByText("kayıt okunamadı: [email] [num]")).toBeTruthy();
+});
+
 it.each([
   ["Loading module http://x/a.js failed.\n(error: http://x/a.js)", true], ['Requiring unknown module "2725".', true],
   ["Cannot read properties of null (reading 'kimlik')", false], ["Uploading module failed", false],

@@ -11,7 +11,10 @@ import { colors } from "@/theme/tokens";
 
 const HINT = "Bobinler çalışınca grafik dolar.";
 const WAITING = "Sensör verisi bekleniyor…";
-const chart = (hint?: string) => <RealtimeChart history={{}} visibleCoils={new Set([1])} width={300} height={200} emptyHint={hint} />;
+// Aynı nesneler: yeniden çizimin nedeni yalnız ipucunun değişmesi olsun.
+const NO_HISTORY = {};
+const COIL_1 = new Set([1]);
+const chart = (hint?: string) => <RealtimeChart history={NO_HISTORY} visibleCoils={COIL_1} width={300} height={200} emptyHint={hint} />;
 
 function contrast(a: string, b: string): number {
   const lum = (hex: string) => {

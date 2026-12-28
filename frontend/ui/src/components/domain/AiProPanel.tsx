@@ -1661,9 +1661,9 @@ export function AiProPanel({
   const yonlendirmeEngeli = kameraKareYok || kalibrasyonYok;
   /** BG73: yeni hazırlığın ilk ölçümü (kamera açılışı + ilk konumlama, 4–10 sn) gelmedi → "aranıyor" / eski ileti değil "ilk ölçüm bekleniyor". */
   const ilkOlcumBekleniyor = hazirlik && !ilkOlcum && !overlayB64 && !mobileResult && hazirlikGecen < OZNE_IPUCU_MS;
-  /** Şerit metni: araştırmada özneyi/hedefi model adıyla söyler. */
   /** BG78: kutudaki olmaz sürenin nedeni (kutunun altında; konum bulunduysa hazırlık şeridinde de). Seans sürerken kutu kilitli → yazılmaz. */
   const durationError = !running && sessionMinutes(duration) === null ? t("kontrol.ekran.sureOlmaz") : null;
+  /** Şerit metni: araştırmada özneyi/hedefi model adıyla söyler. */
   const seritMetni = !hazirlik
     ? ""
     : ilkOlcumBekleniyor

@@ -68,7 +68,7 @@ it("sığmayan ya da tanınmayan kodda karekod YOK (yanlış desen çizilmez)", 
 it("KRİTİK: yalnız PEMF Vet karekodu kod sayılır (Wi-Fi karekodu, adres, eksik kod değil)", () => {
   expect(readPairingQr("PEMFVET:K7M2Q9XA")).toBe("K7M2Q9XA");
   expect(readPairingQr(" pemfvet:k7m2q9xa\n")).toBe("K7M2Q9XA");
-  for (const text of ["K7M2Q9XA", "WIFI:T:WPA;S:PEMF;P:x;;", "https://ornek.com/PEMFVET:K7M2Q9XA", "PEMFVET:", "PEMFVET:K7M2Q9XAB", "PEMFVET:K7-2"]) {
+  for (const text of ["K7M2Q9XA", "WIFI:T:WPA;S:PEMF;P:x;;", "https://ornek.com/PEMFVET:K7M2Q9XA", "PEMFVET:", "PEMFVET:K7M2Q9XAB", "PEMFVET:K7-2", "BASKAUR:K7M2Q9XA"]) {
     expect(readPairingQr(text)).toBeNull();
   }
 });

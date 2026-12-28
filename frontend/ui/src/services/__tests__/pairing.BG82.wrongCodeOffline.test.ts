@@ -56,7 +56,10 @@ it("KRİTİK: internetsiz klinik ağında yanlış kod (403) → 'Kod geçersiz;
 it("internet varken de iki yerde tanınmayan kod aynı nedeni söyler; bulut çözümlemesi patlasa da", async () => {
   replies.lan = 403;
   mockCloud.mockResolvedValue({ durum: "yok" });
-  expect(await cihazaBaglan("K7M2Q9XA")).toEqual({ durum: "kod_gecersiz" });
+  const unknown = await cihazaBaglan("K7M2Q9XA");
+  expect(unknown).toEqual({ durum: "kod_gecersiz" });
+  // DA-57: internet vardı ve kod hiçbir cihazda yok → başka cihaza geçerken de neden kod, internet değil.
+  expect(eslesmeMesaji(unknown, { changingDevice: true })).toBe("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.");
   mockCloud.mockRejectedValue(new Error("ağ"));
   expect(await cihazaBaglan("K7M2Q9XA")).toEqual({ durum: "kod_gecersiz", cloudDown: true });
 });

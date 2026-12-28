@@ -152,6 +152,16 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     expect(router).not.toHaveBeenCalled();
   });
 
+  it("KRİTİK: seans sürerken ALT ekranda geri → sorulmaz, ana ekrana dönülür; bobinlere dokunulmaz", async () => {
+    mockLive = { snapshot: running };
+    await draw("gecmis");
+    await back();
+    expect(dialog()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith("dashboard");
+    expect(guarded()).toBe(true);
+    expect(mockStop).not.toHaveBeenCalled();
+  });
+
   it("KRİTİK: yarım kalan form varsa önce sorulur; İptal'de form kalır, onayda ana ekrana dönülür", async () => {
     await draw("patients", <Form />);
     await back();
