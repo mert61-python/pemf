@@ -66,6 +66,11 @@ EKSIK = [
     ("arayuz", "ogretici.engel.mandal"),
     # INC-D-81 (4) (Y709'un kalanı): tanıtım sürerken ACİL DURDUR — "gönderildi" der, "uygulandı" DEMEZ
     ("arayuz", "ogretici.kapanis.acilDurdur"),
+    # DA-60 (G6c-TD-4): izin penceresi ACİL DURDUR'u örter → sürüşte izin istenmez; haberin sınırı (uygulama arkadayken bağlantı kapanır)
+    ("arayuz", "bildirim.izin.suruste"),
+    ("arayuz", "bildirim.izin.surusteEvSahibi"),
+    ("arayuz", "bildirim.sinir"),
+    ("arayuz", "bildirim.sinirIzlenirken"),
     ("arayuz", "ana.cihaz.kilitli"),
     # Seans sürerken güncelleme / onarım / kaldırma engeli — arayüz eşi `guncelleme.bilgi.seansSuruyor` LİSTEDE
     ("sunucu", "guncelleme.apply.tedaviSuruyor"),
