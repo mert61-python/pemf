@@ -73,7 +73,7 @@ describe("UX-073 — ilk giriş internet notu", () => {
   it("kayıt kipinde de görünür", async () => {
     const u = render(<AuthScreen />);
     await act(async () => {});
-    fireEvent.press(u.getAllByText("Kayıt Ol")[0]);
+    fireEvent.press(u.getAllByText("Kayıt ol")[0]);
     expect(u.queryAllByText(NOT_TR)).toHaveLength(1);
   });
 

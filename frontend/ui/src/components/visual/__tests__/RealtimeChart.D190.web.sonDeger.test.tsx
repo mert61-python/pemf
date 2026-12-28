@@ -5,8 +5,8 @@
  * ======================================================================================================================
  * ÖLÇÜLEN KÖRLÜK (1-E inceleme K14-M2): web son-değer ucunu ölçülmeyen alanda da çizen mutant 628/628 YEŞİL kalıyordu —
  * web kaydedicisi yalnız `fillText` (eksen etiketleri) tutuyordu; native kol (r=3 uç) web'i görmez.
- * Burada kaydedici 2B bağlam `arc` (o anki `fillStyle`) ve yol çizimini (`moveTo`/`lineTo` → `stroke` anındaki
- * `strokeStyle` + çizgi deseni) kaydeder; her yeniden çizim arka plan `fillRect`iyle başlar → yalnız SON kare ölçülür.
+ * Burada kaydedici 2B bağlam `arc`, çizgi ucundaki kalın adlar ve yol çizimini (`moveTo`/`lineTo` → `stroke` anındaki `strokeStyle`)
+ * kaydeder; her yeniden çizim `clearRect`le başlar → yalnız SON kare ölçülür. Çizgiler tek renktedir, bobini ucundaki ad söyler (TG2b).
  * Veri: GERÇEK `LiveDataProvider` + gerçek yayın fikstürü (bobin 6 alan ölçer; bobin 7 yalnız sıcaklık, `magneticMt: 0.0`;
  * bobin 1 sıcaklık ölçmez). Çizim kodu GERÇEK `RealtimeChart`.
  */
@@ -41,29 +41,27 @@ import React from "react";
 import { act, render } from "@testing-library/react-native";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
+import { colors } from "@/theme/tokens";
 
 const dizi: any[] = require("./__fixtures__/sensorGrafigi.D190.ws.json");
-const RENK = { 1: "#EF4444", 6: "#06B6D4", 7: "#EC4899" } as const; // RealtimeChart COIL_COLORS[(id-1) % 8]
+type Alan = "magneticMt" | "objectTemp";
+type Kare = { uclar: number; adlar: string[]; egriler: number[] };
 
-type Cizgi = { renk: string; desen: string; inis: number; cizgi: number };
-type Kare = { uclar: { r: number; renk: string }[]; cizgiler: Cizgi[] };
-
-/** Kaydedici 2B bağlam: kare = arka plan `fillRect`inden sonraki çizimler. */
+/** Kaydedici 2B bağlam: kare = `clearRect`ten sonraki çizimler; `egriler`: veri rengindeki her yolun köşe sayısı. */
 function kaydediciTuval() {
   const kareler: Kare[] = [];
-  let yol = { inis: 0, cizgi: 0 };
-  const durum: Record<string, unknown> = { fillStyle: "", strokeStyle: "", _desen: "" };
+  let kose = 0;
+  const durum: Record<string, unknown> = { fillStyle: "", strokeStyle: "", font: "" };
   const kare = () => kareler[kareler.length - 1];
   const ctx = new Proxy(durum, {
     get(h, ad: string) {
-      if (ad === "fillRect") return () => kareler.push({ uclar: [], cizgiler: [] });
-      if (ad === "beginPath") return () => (yol = { inis: 0, cizgi: 0 });
-      if (ad === "moveTo") return () => (yol.inis += 1);
-      if (ad === "lineTo") return () => (yol.cizgi += 1);
-      if (ad === "setLineDash") return (d: number[]) => (h._desen = (d ?? []).join(","));
-      if (ad === "stroke")
-        return () => kare()?.cizgiler.push({ renk: String(h.strokeStyle), desen: String(h._desen), ...yol });
-      if (ad === "arc") return (_x: number, _y: number, r: number) => kare()?.uclar.push({ r, renk: String(h.fillStyle) });
+      if (ad === "clearRect") return () => kareler.push({ uclar: 0, adlar: [], egriler: [] });
+      if (ad === "beginPath") return () => (kose = 0);
+      if (ad === "moveTo" || ad === "lineTo") return () => (kose += 1);
+      if (ad === "stroke") return () => (h.strokeStyle === colors.data ? kare().egriler.push(kose) : undefined);
+      if (ad === "arc") return () => (kare().uclar += 1);
+      if (ad === "fillText") return (metin: string) => (String(h.font).startsWith("600") ? kare().adlar.push(metin) : undefined);
+      if (ad === "measureText") return () => ({ width: 50 });
       if (ad in h) return h[ad];
       return () => undefined;
     },
@@ -76,9 +74,9 @@ function kaydediciTuval() {
   return { tuval, kareler };
 }
 
-function Grafik({ bobinler }: { bobinler: number[] }) {
+function Grafik({ bobinler, alan }: { bobinler: number[]; alan: Alan }) {
   const { sensorHistory } = useLiveData();
-  return <RealtimeChart history={sensorHistory} visibleCoils={new Set(bobinler)} width={600} height={300} />;
+  return <RealtimeChart history={sensorHistory} visibleCoils={new Set(bobinler)} field={alan} name={(id) => `Bobin ${id}`} width={600} height={300} />;
 }
 
 const gercekRaf = (global as any).requestAnimationFrame;
@@ -95,11 +93,11 @@ afterAll(() => {
   (global as any).cancelAnimationFrame = gercekCaf;
 });
 
-async function sonKare(bobinler: number[]): Promise<Kare> {
+async function sonKare(bobinler: number[], alan: Alan = "magneticMt"): Promise<Kare> {
   const { tuval, kareler } = kaydediciTuval();
   render(
     <LiveDataProvider>
-      <Grafik bobinler={bobinler} />
+      <Grafik bobinler={bobinler} alan={alan} />
     </LiveDataProvider>,
     { createNodeMock: (el: any) => (el.type === "canvas" ? tuval : null) }
   );
@@ -116,32 +114,21 @@ async function sonKare(bobinler: number[]): Promise<Kare> {
   return kareler[kareler.length - 1];
 }
 
-const duz = (k: Kare, renk: string) => k.cizgiler.filter((c) => c.renk === renk && c.desen === "");
-const kesik = (k: Kare, renk: string) => k.cizgiler.filter((c) => c.renk === renk && c.desen !== "");
-
-it("aparat: yalnız bobin 6 — son karede bobin 6'nın mT eğrisi ve TEK son-değer ucu (r=3) çizilir", async () => {
+it("aparat: yalnız bobin 6 — son karede bobin 6'nın mT eğrisi ve TEK son-değer ucu çizilir", async () => {
   const k = await sonKare([6]);
-  expect(duz(k, RENK[6]).some((c) => c.cizgi > 0)).toBe(true);
-  expect(k.uclar.filter((u) => u.r === 3).map((u) => u.renk)).toEqual([RENK[6]]);
+  expect(k.egriler).toHaveLength(1);
+  expect(k.egriler[0]).toBeGreaterThan(1);
+  expect([k.uclar, k.adlar]).toEqual([1, ["Bobin 6"]]);
 });
 
-it("KRİTİK: bobin 6 + 7 — bobin 7'nin ölçülmeyen mT'si için SON-DEĞER ucu çizilmez (web)", async () => {
+it("KRİTİK: bobin 6 + 7 — bobin 7'nin ölçülmeyen mT'si için ne eğri, ne SON-DEĞER ucu, ne ad çizilir (0'a düşen sahte çizgi yok)", async () => {
   const k = await sonKare([6, 7]);
-  expect(k.uclar.filter((u) => u.r === 3).map((u) => u.renk)).toEqual([RENK[6]]);
-  expect(k.uclar.some((u) => u.renk.startsWith(RENK[7]))).toBe(false);
+  expect(k.egriler).toHaveLength(1);
+  expect([k.uclar, k.adlar]).toEqual([1, ["Bobin 6"]]);
 });
 
-it("KRİTİK: bobin 7'nin ölçülmeyen mT'si EĞRİ olarak çizilmez — kalem hiç inmez (0'a düşen sahte çizgi yok)", async () => {
-  const k = await sonKare([6, 7]);
-  const yedi = duz(k, RENK[7]);
-  expect(yedi.length).toBe(1); // yol açılır ama
-  expect(yedi[0].inis + yedi[0].cizgi).toBe(0); // hiçbir nokta çizilmez
-});
-
-it("KRİTİK: sıcaklık ölçmeyen bobin 1'in kesikli sıcaklık eğrisi çizilmez (web)", async () => {
-  const k = await sonKare([1, 6]);
-  const bir = kesik(k, RENK[1]);
-  expect(bir.length).toBe(1);
-  expect(bir[0].inis + bir[0].cizgi).toBe(0);
-  expect(kesik(k, RENK[6]).some((c) => c.cizgi > 0)).toBe(true); // KARŞIT: ölçen bobin 6'nın sıcaklığı çizilir
+it("KRİTİK: sıcaklık ölçmeyen bobin 1'in sıcaklık eğrisi çizilmez (web); KARŞIT: ölçen bobin 6'nınki çizilir", async () => {
+  const k = await sonKare([1, 6], "objectTemp");
+  expect(k.egriler).toHaveLength(1);
+  expect([k.uclar, k.adlar]).toEqual([1, ["Bobin 6"]]);
 });

@@ -15,6 +15,7 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => moc
 
 import React from "react";
 import { Platform, StyleSheet } from "react-native";
+import { CircleHelp } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { BOS_KAYIT, bolumKaydet, defteriBosalt, kaydiYaz } from "@/ogretici/kayit";
@@ -22,6 +23,7 @@ import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { TanitimDugmesi } from "@/ogretici/TanitimDugmesi";
 import { TanitimlarPenceresi } from "@/ogretici/TanitimlarPenceresi";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { colors } from "@/theme/tokens";
 import type { RouteKey } from "@/types/domain";
 
 let o: ReturnType<typeof useOgretici> = null;
@@ -104,7 +106,8 @@ describe("'?' düğmesi", () => {
     const u = await ciz();
     const d = u.getByTestId("ogretici-soru");
     expect(d.props.accessibilityHint).toBe(neden);
-    expect(StyleSheet.flatten(d.props.style).opacity).toBe(0.45);
+    // Kapalı renk: simge üçüncül yazı renginde (soluklaştırılmaz, okunur kalır).
+    expect(u.UNSAFE_getByType(CircleHelp).props.color).toBe(colors.textTertiary);
     fireEvent.press(d);
     expect(mockTost.mock.calls).toEqual([[neden, "info"]]);
     expect([tanitimDeposu.acikMi(), onListe.mock.calls.length]).toEqual([false, 0]);
@@ -129,7 +132,7 @@ describe("Tanıtımlar listesi", () => {
     mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
     await act(async () => u.rerender(<Agac acik />));
     expect(u.queryAllByText("Seans bitince açılır")).toHaveLength(1);
-    expect(u.getByTestId("ogretici-liste-v1").props.accessibilityState).toEqual({ disabled: true });
+    expect(u.getByTestId("ogretici-liste-v1").props.accessibilityState).toMatchObject({ disabled: true });
     fireEvent.press(u.getByTestId("ogretici-liste-v1"));
     expect(tanitimDeposu.acikMi()).toBe(false);
     isletim.restore();

@@ -107,11 +107,11 @@ describe("Y184 — giriş / karşılama ekranında dil seçici", () => {
     __bayrakTestiAyarla(true);
     const u = render(<WelcomeScreen />);
     await act(async () => {});
-    expect(u.getByText("Çıkış")).toBeTruthy();
+    expect(u.getByLabelText("Çıkış yap")).toBeTruthy();
     await act(async () => {
       fireEvent.press(u.getByTestId("dil-secici-en"));
     });
-    expect(u.getByText("Sign out")).toBeTruthy();
+    expect(u.getByLabelText("Sign out")).toBeTruthy();
   });
 
   it.each([

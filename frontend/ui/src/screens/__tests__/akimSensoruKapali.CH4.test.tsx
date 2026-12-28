@@ -77,7 +77,7 @@ describe.each([
     const metin = duz(render(<SensorMonitorScreen />).toJSON());
     expect(metin).toMatch(/Bobin 2/); // vakum değil
     expect(metin).not.toMatch(/Akım/);
-    expect(metin).not.toMatch(/1\.234/);
+    expect(metin).not.toMatch(/1[.,]234/);
   });
 
   it("KRİTİK KPI: bobin tablosunda 'A' sütunu ve akım sayısı YOK, 'Anlık Güç' yok", async () => {
@@ -111,7 +111,7 @@ it("KRİTİK kontrol paneli: bayrak kapalıyken (varsayılan prop) 'A' okuması 
 it("KARŞIT açık (sensör takılıp bayrak açılırsa): Sensörler + KPI akımı gösterir, TD5 'Akım ölçümü yok' korunur", async () => {
   mockSnap = snap(true);
   const sensor = duz(render(<SensorMonitorScreen />).toJSON());
-  expect(sensor).toMatch(/1\.234 A/);
+  expect(sensor).toMatch(/Akım 1,234 A/);
   expect(sensor).toMatch(/Akım ölçümü yok/);
   (apiGet as jest.Mock).mockResolvedValue({ totalSessions: 3 });
   const u = render(<KpiDashboardScreen />);

@@ -4,19 +4,22 @@
  * Şerit hastayı ve kalan süreyi yazar; durdurma aynı ekrandaki yüzen ACİL DURDUR'dadır. Kaynak GERÇEK canlı durum (tanıtımın örneği değil).
  * Canlı veri eskiyse / kart bağlı değilse "sürüyor" denmez ve süre yazılmaz (Seans ekranındaki satırla aynı kural).
  */
-import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { Radio } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
+import { Notice } from "@/components/ui/Notice";
 import { useLiveData } from "@/context/LiveDataContext";
 import { gecenSn } from "@/services/ikizKoprusu";
-import { colors, layoutMax, radius, spacing, typography } from "@/theme/tokens";
 import { adVeSahip } from "@/utils/hastaKimligi";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 
 const TICK_MS = 5000;
 
-export function RunningSessionStrip() {
+export function RunningSessionStrip({ children = null }: {
+  /** Süren seans yokken aynı yerde duran satır. */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const { snapshot, gercekSnapshot, wsConnected, telemetryStale, haveRealData } = useLiveData();
   const live = gercekSnapshot ?? snapshot;
@@ -28,7 +31,7 @@ export function RunningSessionStrip() {
     const id = setInterval(() => tick((n) => n + 1), TICK_MS);
     return () => clearInterval(id);
   }, [running]);
-  if (!running) return null;
+  if (!running) return <>{children}</>;
 
   const stale = telemetryStale || !wsConnected || sessionUnverified(live, haveRealData);
   // Bağlantı yokken ad da eskidir (o arada başka hayvanın seansı başlamış olabilir) → yazılmaz.
@@ -39,19 +42,13 @@ export function RunningSessionStrip() {
   const elapsed = stale || !(session.durationSec > 0) ? null : gecenSn(session, Date.now() / 1000);
   const remaining = elapsed === null ? "" : `${t("giris.hosGeldin.seansKalan", { dk: Math.ceil((session.durationSec - elapsed) / 60) })} · `;
   return (
-    <View style={[styles.strip, stale && styles.stale]} testID="karsilama-seans-suruyor">
-      <Text style={styles.title} accessibilityRole="alert">{title}</Text>
-      <Text style={styles.detail}>{`${remaining}${t("giris.hosGeldin.seansaDon")}`}</Text>
-    </View>
+    <Notice
+      tone={stale ? "warn" : "info"}
+      icon={stale ? undefined : <Radio />}
+      title={title}
+      text={`${remaining}${t("giris.hosGeldin.seansaDon")}`}
+      live="polite"
+      testID="karsilama-seans-suruyor"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  strip: {
-    width: "100%", maxWidth: layoutMax.icerik, gap: spacing.xs, padding: spacing.md, marginBottom: spacing.lg,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.success, backgroundColor: "#052e1a",
-  },
-  stale: { borderColor: colors.warning, backgroundColor: "#2a1f05" },
-  title: { color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  detail: { color: colors.textMuted, fontSize: typography.small },
-});

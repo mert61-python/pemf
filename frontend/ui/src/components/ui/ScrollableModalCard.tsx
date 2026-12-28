@@ -51,6 +51,8 @@ export interface ScrollableModalCardProps {
   /** `danger`: silme penceresi, simge kırmızı. */
   tone?: "accent" | "danger";
   onClose?: () => void;
+  /** Verilmezse `<testID>-close`. */
+  closeTestID?: string;
   /** Kendi başlığını çizen eski pencereler için; yeni pencere `title` verir. */
   header?: ReactNode;
   /** Kaydırma alanının ALTINDA sabit kalan eylem satırı (Onayla / Vazgeç). */
@@ -66,6 +68,8 @@ export interface ScrollableModalCardProps {
   /** Ekranın altında kartın ÜSTÜNE çizilen çubuğun (pencerenin ACİL DURDUR'u) kapladığı yer: kart kısalır ve yukarı kayar, eylem satırı
    *  çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4). */
   altBosluk?: number;
+  /** Kartın DIŞINDA, pencerenin üstünde duran öğe: telefonda pencere kabuğun ACİL DURDUR'unu örter, kendi çubuğunu burada çizer. */
+  overlay?: ReactNode;
   /** Üstüne başka pencere açılıp hemen gizlenen pencere için `false`: kapanış geçişi alttakini örtmesin. */
   animate?: boolean;
 }
@@ -78,6 +82,7 @@ export function ScrollableModalCard({
   icon,
   tone = "accent",
   onClose,
+  closeTestID,
   header,
   footer,
   children,
@@ -88,6 +93,7 @@ export function ScrollableModalCard({
   testID,
   accessibilityLabel,
   altBosluk = 0,
+  overlay,
   animate = true,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
@@ -143,7 +149,7 @@ export function ScrollableModalCard({
               <View style={[s.header, s.titleRow]}>
                 {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
                 <Text style={s.title} accessibilityRole="header">{title}</Text>
-                {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
+                {onClose ? <CloseButton onPress={onClose} testID={closeTestID ?? (testID ? `${testID}-close` : undefined)} /> : null}
               </View>
             ) : null}
             {header ? <View style={s.header}>{header}</View> : null}
@@ -162,6 +168,7 @@ export function ScrollableModalCard({
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
+      {overlay}
     </Modal>
   );
 }

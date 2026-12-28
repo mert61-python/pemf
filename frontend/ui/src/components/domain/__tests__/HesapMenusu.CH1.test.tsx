@@ -33,10 +33,11 @@ jest.mock("@/services/supabaseAuth", () => ({
 jest.mock("@/components/ui/GlobalEmergencyStop", () => {
   const { Text } = require("react-native");
   const R = require("react");
-  return { GlobalEmergencyStop: () => R.createElement(Text, null, "ACIL-DURDUR") };
+  return { GlobalEmergencyStop: ({ onYukseklik }: { onYukseklik?: (h: number) => void }) => R.createElement(Text, { onPress: () => onYukseklik?.(60) }, "ACIL-DURDUR") };
 });
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
 import { hesapGecisSeansEngeli } from "@/services/hesapGecisi";
@@ -136,6 +137,14 @@ it("metin hesap (e-posta) ile hekimi (PIN) AYIRIR; pencere açıkken ACİL DURDU
   expect(aciklama).toContain("Hesap = giriş yaptığınız e-posta");
   expect(aciklama).toContain("Hekim Değiştir (bu cihaz)");
   expect(u.getByText("ACIL-DURDUR")).toBeTruthy();
+});
+
+it("KRİTİK: ACİL DURDUR görününce kart yukarı kayar — düğmeleri çubuğun altında kalmaz", () => {
+  const { u } = ciz();
+  const pay = () => (StyleSheet.flatten(u.getByTestId("hesap-menusu-perde").props.style) as { paddingBottom: number }).paddingBottom;
+  expect(pay()).toBe(0);
+  fireEvent.press(u.getByText("ACIL-DURDUR"));
+  expect(pay()).toBe(60);
 });
 
 it("KRİTİK >1 hesapta 'Tüm hesaplardan çık' etiketi gerçeği söyler ve kabuğun çıkışını çağırır; tek hesapta 'Çıkış yap'", async () => {

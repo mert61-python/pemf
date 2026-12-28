@@ -9,5 +9,7 @@
   "ikizYukleniyor": "Dijital ikiz yükleniyor…",
   "ilkAcilis": "İlk açılış birkaç saniye sürebilir",
   "yenidenYukleEtiketi": "Simülatörü yeniden yükle",
+  "yenile": "Yenile",
+  "yuklenemedi": "Simülasyon açılamadı. Bilgisayarda PEMF Vet açıkken yenileyin.",
   "yukleniyor": "Simülatör yükleniyor…"
 }

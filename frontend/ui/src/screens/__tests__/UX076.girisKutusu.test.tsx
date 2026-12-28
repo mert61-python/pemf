@@ -72,7 +72,7 @@ describe("UX-076 — giriş kutuları ≥ 44 px", () => {
   it("KRİTİK: kayıt kipinde profil + klinik kutuları da ≥ touch.min", async () => {
     const u = render(<AuthScreen />);
     await act(async () => {});
-    fireEvent.press(u.getAllByText("Kayıt Ol")[0]);
+    fireEvent.press(u.getAllByText("Kayıt ol")[0]);
     const k = kutular(u);
     expect(k.length).toBeGreaterThanOrEqual(8);
     for (const s of k) expect(s.minHeight ?? 0).toBeGreaterThanOrEqual(touch.min);

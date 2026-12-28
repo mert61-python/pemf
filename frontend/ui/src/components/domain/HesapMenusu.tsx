@@ -14,19 +14,24 @@
  * "Tüm hesaplardan çık" kabuğun MEVCUT teardown korumalı çıkışını çağırır (yeni akış yok).
  */
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Check, LogOut, UserPlus } from "lucide-react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Check, LogOut, Mail, User, UserPlus } from "lucide-react-native";
 
-import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { List, ListRow } from "@/components/ui/ListRow";
+import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { useAuth } from "@/context/AuthContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { terimler, type Kip } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { platformConfirm } from "@/services/apiClient";
 import { epostaAnahtari } from "@/services/hesapDeposu";
 import { hesapGecisiEngeli, onaySonrasiEngel } from "@/services/hesapGecisi";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 export function HesapMenusu({
@@ -49,6 +54,8 @@ export function HesapMenusu({
   const op = useOperatorOptional();
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
+  const [stopHeight, setStopHeight] = useState(0);
+  const s = useDesignStyles(createStyles);
 
   // INC-A-74 (4): öğretici tanıtımında ekrandaki kart ÖRNEKTİR — engeli gerçek kart belirler (`useTeardownGuard` ile aynı).
   const engel = hesapGecisiEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz);
@@ -112,134 +119,64 @@ export function HesapMenusu({
     await hesapEkle();
   };
 
+  const cikisEtiketi = liste.length > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket");
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={kapat}>
-      <Pressable style={styles.perde} onPress={kapat}>
-        <Pressable onPress={() => {}} style={styles.kartKap}>
-          <Card style={styles.kart}>
-            <ScrollView contentContainerStyle={styles.govde} showsVerticalScrollIndicator={false}>
-              <Text style={styles.baslik}>{t("hesap.menu.epostaHesaplariBuCihaz")}</Text>
-              <Text style={styles.not} testID="hesap-menusu-aciklama">{kip === "pet_owner"
-                ? t("hesap.menu.aciklamaEvSahibi")
-                : t("hesap.menu.aciklama", { cogul, dugme: t("hesap.operator.baslikDegistir", { baslik }) })}</Text>
-              {engel ? (
-                <Text style={[styles.not, styles.uyari]} accessibilityRole="alert" testID="hesap-menusu-engel">{engel}</Text>
-              ) : null}
-              <View style={styles.liste}>
-                {liste.map((e) => {
-                  const etkin = etkinMi(e);
-                  const gecPasif = etkin || !!engel || mesgul;
-                  const cikPasif = mesgul || (etkin && !!engel);
-                  return (
-                    <View key={e} style={[styles.satir, etkin && styles.satirEtkin]} testID={`hesap-satiri-${e}`}>
-                      <Pressable
-                        style={[styles.satirAna, { minHeight: touch.min }]}
-                        onPress={() => void gec(e)}
-                        disabled={gecPasif}
-                        accessibilityRole="button"
-                        accessibilityState={{ disabled: gecPasif, selected: etkin }}
-                        aria-current={etkin ? "true" : undefined}
-                        accessibilityLabel={etkin ? t("hesap.menu.etkinHesapEtiketi", { e }) : t("hesap.menu.hesabaGecEtiketi", { e })}
-                      >
-                        {etkin ? <Check size={rs(15)} color={colors.primary} /> : <View style={{ width: rs(15) }} />}
-                        <Text style={[styles.eposta, etkin && styles.epostaEtkin]} numberOfLines={1}>{e}</Text>
-                        <Text style={etkin ? styles.rozetEtkin : styles.rozetGec}>{etkin ? t("hesap.menu.etkin") : t("hesap.menu.gec")}</Text>
-                      </Pressable>
-                      <Pressable
-                        style={[styles.cikis, { minHeight: touch.min }, cikPasif && styles.pasif]}
-                        onPress={() => void cik(e)}
-                        disabled={cikPasif}
-                        accessibilityRole="button"
-                        accessibilityState={{ disabled: cikPasif }}
-                        accessibilityLabel={t("hesap.menu.hesaptanCikEtiketi", { e })}
-                      >
-                        <LogOut size={rs(14)} color={colors.danger} />
-                        <Text style={styles.cikisMetni}>{t("ortak.cikis")}</Text>
-                      </Pressable>
-                    </View>
-                  );
-                })}
+    <ScrollableModalCard
+      visible={visible}
+      onRequestClose={kapat}
+      onBackdropPress={kapat}
+      title={t("hesap.menu.epostaHesaplariBuCihaz")}
+      icon={<Mail />}
+      testID="hesap-menusu"
+      altBosluk={stopHeight}
+      footer={(
+        <ModalActions>
+          <Button variant="dangerOutline" size="lg" label={cikisEtiketi} onPress={() => { kapat(); onTumundenCik(); }} />
+          <Button variant="secondary" size="lg" label={t("ortak.kapat")} onPress={kapat} />
+          <Button size="lg" icon={<UserPlus />} label={t("hesap.menu.hesapEkle")} onPress={() => void ekle()} disabled={!!engel || mesgul} />
+        </ModalActions>
+      )}
+      // Ö.4-Y8: pencere açıkken de ACİL DURDUR erişilebilir (kabuğun kayan düğmesi Modal'ın ALTINDA kalır).
+      overlay={<GlobalEmergencyStop onYukseklik={setStopHeight} />}
+    >
+      <Text style={s.quiet} testID="hesap-menusu-aciklama">{kip === "pet_owner"
+        ? t("hesap.menu.aciklamaEvSahibi")
+        : t("hesap.menu.aciklama", { cogul, dugme: t("hesap.operator.baslikDegistir", { baslik }) })}</Text>
+      {engel ? <Text style={s.warn} accessibilityRole="alert" testID="hesap-menusu-engel">{engel}</Text> : null}
+      <View style={s.list}>
+        <List>
+          {liste.map((e) => {
+            const etkin = etkinMi(e);
+            return (
+              <View key={e} testID={`hesap-satiri-${e}`}>
+                <ListRow
+                  title={e}
+                  icon={<User />}
+                  selected={etkin}
+                  disabled={etkin || !!engel || mesgul}
+                  onPress={() => void gec(e)}
+                  accessibilityLabel={etkin ? t("hesap.menu.etkinHesapEtiketi", { e }) : t("hesap.menu.hesabaGecEtiketi", { e })}
+                  meta={etkin ? <Badge tone="good" icon={<Check />} label={t("hesap.menu.etkin")} /> : <Text style={s.quiet}>{t("hesap.menu.gec")}</Text>}
+                  trailing={(
+                    <Button variant="secondary" icon={<LogOut />} label={t("ortak.cikis")} accessibilityLabel={t("hesap.menu.hesaptanCikEtiketi", { e })}
+                      onPress={() => void cik(e)} disabled={mesgul || (etkin && !!engel)} />
+                  )}
+                />
               </View>
-              {hata ? <Text style={[styles.not, styles.hata]} accessibilityRole="alert" testID="hesap-menusu-hata">{hata}</Text> : null}
-              <Pressable
-                style={[styles.birincil, { minHeight: touch.min }, (!!engel || mesgul) && styles.pasif]}
-                onPress={() => void ekle()}
-                disabled={!!engel || mesgul}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !!engel || mesgul }}
-                accessibilityLabel={t("hesap.menu.hesapEkle")}
-              >
-                <UserPlus size={rs(15)} color="#04121F" />
-                <Text style={styles.birincilMetin}>{t("hesap.menu.hesapEkle")}</Text>
-              </Pressable>
-              <View style={styles.altSatir}>
-                <Pressable
-                  style={[styles.ikincil, { minHeight: touch.min }]}
-                  onPress={() => {
-                    kapat();
-                    onTumundenCik();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={liste.length > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket")}
-                >
-                  <Text style={[styles.ikincilMetin, { color: colors.danger }]}>
-                    {liste.length > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket")}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.ikincil, { minHeight: touch.min }]}
-                  onPress={kapat}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("ortak.kapat")}
-                >
-                  <Text style={styles.ikincilMetin}>{t("ortak.kapat")}</Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </Card>
-        </Pressable>
-      </Pressable>
-      {/* Ö.4-Y8: pencere açıkken de ACİL DURDUR erişilebilir (kabuğun kayan düğmesi Modal'ın ALTINDA kalır). */}
-      <GlobalEmergencyStop />
-    </Modal>
+            );
+          })}
+        </List>
+      </View>
+      {hata ? <Text style={s.error} accessibilityRole="alert" testID="hesap-menusu-hata">{hata}</Text> : null}
+    </ScrollableModalCard>
   );
 }
 
-const styles = StyleSheet.create({
-  // Perde ve kart kabı da dokunulabilir (dışına dokununca kapanır / içine dokunuş yutulur) → dokunma tabanı (cırcır).
-  perde: {
-    flex: 1, minHeight: touch.min, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center",
-    padding: spacing.md,
-  },
-  kartKap: { width: "100%", minHeight: touch.min, maxWidth: rs(440), maxHeight: "92%" },
-  kart: { width: "100%" },
-  govde: { gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(16), fontWeight: "800" },
-  not: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  uyari: { color: colors.warning },
-  hata: { color: colors.danger },
-  liste: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  satir: {
-    flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: colors.border, paddingRight: spacing.xs,
-  },
-  satirEtkin: { backgroundColor: colors.panel },
-  satirAna: { flex: 1, flexDirection: "row", alignItems: "center", gap: rs(8), paddingHorizontal: spacing.md },
-  eposta: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
-  epostaEtkin: { color: colors.primary },
-  rozetEtkin: { color: colors.primary, fontSize: rf(11), fontWeight: "800" },
-  rozetGec: { color: colors.textMuted, fontSize: rf(11), fontWeight: "700" },
-  cikis: { flexDirection: "row", alignItems: "center", gap: rs(4), paddingHorizontal: spacing.sm, justifyContent: "center" },
-  cikisMetni: { color: colors.danger, fontSize: rf(12), fontWeight: "700" },
-  pasif: { opacity: 0.5 },
-  birincil: {
-    flexDirection: "row", gap: rs(6), backgroundColor: colors.cyan, borderRadius: radius.md, alignItems: "center",
-    justifyContent: "center", paddingVertical: rs(10),
-  },
-  birincilMetin: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  altSatir: { flexDirection: "row", gap: spacing.sm },
-  ikincil: {
-    flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, alignItems: "center", justifyContent: "center",
-    paddingHorizontal: spacing.md,
-  },
-  ikincilMetin: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
+    warn: { color: colors.warn, fontSize: d.type.body },
+    error: { color: colors.dangerText, fontSize: d.type.body },
+    // Satırlar pencerenin yazısıyla aynı sol kenardan başlar.
+    list: { marginHorizontal: -d.layout.pad },
+  });

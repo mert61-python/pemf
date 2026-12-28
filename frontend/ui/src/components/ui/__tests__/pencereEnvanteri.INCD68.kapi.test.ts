@@ -91,7 +91,11 @@ it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d
 it("KRİTİK: 'kendi' durdurmasını çizen dosyada HER pencerenin İÇİNDE ACİL DURDUR var (kabuğun kendi çubuğu sayılmaz)", () => {
   for (const [d, [n, k]] of Object.entries(KARARLAR)) {
     if (k !== "kendi") continue;
-    const pencereler = oku(d).match(/<Modal\b[\s\S]*?<\/Modal>/g) ?? [];
-    expect([d, pencereler.length, pencereler.filter((p) => /<(?:GlobalEmergencyStop|ModalEmergencyStop)\b/.test(p)).length]).toEqual([d, n, n]);
+    const pencereler = oku(d).match(/<(Modal|ScrollableModalCard)\b[\s\S]*?<\/\1>/g) ?? [];
+    // Ortak kartı kullanan pencere çubuğu `overlay` yuvasına verir: kartın içeriğine konsa içerikle kayar, kartın altında kalır.
+    const icinde = (p: string) => (p.startsWith("<Modal") ? /<(?:GlobalEmergencyStop|ModalEmergencyStop)\b/ : /\boverlay=\{<GlobalEmergencyStop\b/).test(p);
+    expect([d, pencereler.length, pencereler.filter(icinde).length]).toEqual([d, n, n]);
   }
+  // `overlay` yuvası gerçekten pencerenin (RN Modal) içinde çizilir.
+  expect(oku("components/ui/ScrollableModalCard.tsx")).toMatch(/\{overlay\}\s*<\/Modal>/);
 });

@@ -1,6 +1,6 @@
 /**
  * KP-4 B1 · src/screens/DemaSimulatorScreen.tsx (WEB — iframe yolu) — yükleme göstergesi çerçeve YÜKLENİNCE kalkar (sonsuz dönme yok);
- * "Yeniden yükle" çerçeveyi yeniden kurar ve göstergeyi geri getirir, yeni çerçeve yüklenince yine kalkar. (Yerel WebView yolu KP-3.)
+ * "Yenile" (yükleme katmanında) çerçeveyi yeniden kurar, yeni çerçeve yüklenince gösterge kalkar. (Yerel WebView yolu KP-3.)
  * SAHTE: Platform.OS="web" (import anında → mock ÖNCE); yerel WebView modülü (web yolunda çizilmez); E-alanı bandı (konu dışı).
  */
 jest.mock("react-native", () => {
@@ -21,12 +21,9 @@ const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k)
 const yukleniyor = (u: ReturnType<typeof render>) => u.UNSAFE_queryAllByType(ActivityIndicator).length > 0;
 const cerceve = (u: ReturnType<typeof render>) => u.UNSAFE_getByType("iframe" as unknown as React.ComponentType);
 
-it("KRİTİK: web çerçevesi yüklenince gösterge kalkar; 'Yeniden yükle' yeni çerçeve + gösterge, yüklenince yine kalkar", () => {
+it("KRİTİK: yüklenirken 'Yenile' yeni çerçeve kurar; web çerçevesi yüklenince gösterge kalkar", () => {
   const u = render(<DemaSimulatorScreen />);
   expect(yukleniyor(u)).toBe(true);
-  const ilk = cerceve(u);
-  act(() => { ilk.props.onLoad(); });
-  expect(yukleniyor(u)).toBe(false);
   act(() => { fireEvent.press(u.getByLabelText(T("dema.yenidenYukleEtiketi"))); });
   expect(yukleniyor(u)).toBe(true);
   act(() => { cerceve(u).props.onLoad(); });

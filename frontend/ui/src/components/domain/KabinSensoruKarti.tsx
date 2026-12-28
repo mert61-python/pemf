@@ -13,7 +13,9 @@ import type { TFunction } from "i18next";
 import { Gauge, MapPin } from "lucide-react-native";
 import { useLiveData } from "@/context/LiveDataContext";
 import { Button } from "@/components/ui/Button";
+import { List } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
+import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
@@ -34,17 +36,19 @@ export function kabinSensoruAlani(coils: CoilStatus[] | null | undefined): numbe
   return Number.isFinite(v) ? v : null;
 }
 
-/** Konum girişinin kısa metni (dile göre ondalık). */
-export function konumOzeti(t: TFunction, k: SensorKonumuKaydi | null): string {
+/** Konum girişinin kısa metni (dile göre ondalık). `bare`: yanında zaten "Konum" yazıyor. */
+export function konumOzeti(t: TFunction, k: SensorKonumuKaydi | null, bare = false): string {
   if (!k || k.serbest || k.sol_cm === null || k.on_cm === null || k.yukseklik_cm === null) {
-    return t("kontrol.kabinSensoru.konum.serbestDurum");
+    return bare ? t("kontrol.kabinSensoru.konum.serbestKisa") : t("kontrol.kabinSensoru.konum.serbestDurum");
   }
   // YS2 d (B7, YG0 25-11): en çok 2 ondalık, sondaki sıfırlar atılır (0,75 → "0,75"; eskiden "0,8") — PDF / CSV ile AYNI
   // (`cabin/sensor_konumu.cm_metni`).
-  return t("kontrol.kabinSensoru.konum.simdiki", { sol: measureText(k.sol_cm), on: measureText(k.on_cm), yukseklik: measureText(k.yukseklik_cm) });
+  const at = { sol: measureText(k.sol_cm), on: measureText(k.on_cm), yukseklik: measureText(k.yukseklik_cm) };
+  return bare ? t("kontrol.kabinSensoru.konum.simdikiKisa", at) : t("kontrol.kabinSensoru.konum.simdiki", at);
 }
 
-export function KabinSensoruKarti({ testID = "kabin-sensoru-karti" }: { testID?: string }) {
+/** `table`: Sensörler'in sağ sütununda ad — değer satırları (tasarım s. 61); öteki ekranlarda tek satır. */
+export function KabinSensoruKarti({ testID = "kabin-sensoru-karti", table = false }: { testID?: string; table?: boolean }) {
   const { t } = useTranslation();
   const d = useDesign();
   const styles = useDesignStyles(createStyles);
@@ -77,8 +81,34 @@ export function KabinSensoruKarti({ testID = "kabin-sensoru-karti" }: { testID?:
   // BG5: önceki konum kutulara gelir (yalnız biri değiştiyse ötekiler yeniden yazılmaz); notu gelmez, o konuma aitti.
   const onceki = useMemo(() => (konum && !konum.serbest ? { ...konum, not_metni: "" } : null), [konum]);
 
+  const alan = deger === null ? t("kontrol.kabinSensoru.olcumYok") : `${ondalikMetni(deger, 2)} mT`;
+  const uyari = dogrulanamadi ? <Text style={styles.uyari}>{t("kontrol.bobin.sensorDogrulanamadi")}</Text> : null;
+  const dugme = seansVar && !formAcik ? (
+    <Button
+      variant="secondary"
+      block={table}
+      icon={<MapPin />}
+      label={t("kontrol.kabinSensoru.konum.dugme")}
+      accessibilityLabel={t("kontrol.kabinSensoru.konum.dugme")}
+      onPress={() => setFormAcik(true)}
+      testID="kabin-sensoru-konum-dugmesi"
+    />
+  ) : null;
+
   return (
-    <Panel testID={testID}>
+    <Panel testID={testID} title={table ? t("kontrol.kabinSensoru.baslik") : undefined}>
+      {table ? (
+        <>
+          <View style={styles.tablo}>
+            <List>
+              <ValueRow label={t("sensor.alanSonda")} value={<Text style={styles.tabloDeger} testID="kabin-sensoru-deger">{alan}</Text>} />
+              {seansVar ? <ValueRow label={t("kontrol.kabinSensoru.konum.etiket")} value={<Text style={styles.tabloDeger} testID="kabin-sensoru-konum">{konumOzeti(t, konum, true)}</Text>} /> : null}
+            </List>
+          </View>
+          {uyari}
+          {dugme}
+        </>
+      ) : (
       <View style={styles.satir} accessibilityLabel={t("kontrol.kabinSensoru.baslik")}>
         <Gauge color={colors.textSecondary} size={d.control.icon + 3} />
         <View style={styles.metin}>
@@ -86,25 +116,17 @@ export function KabinSensoruKarti({ testID = "kabin-sensoru-karti" }: { testID?:
           {/* Değer + konum tek satırda; ölçüm yoksa "Ölçüm yok" (0 uydurulmaz). */}
           <Text style={styles.alt}>
             <Text style={deger === null ? styles.alt : styles.deger} testID="kabin-sensoru-deger">
-              {deger === null ? t("kontrol.kabinSensoru.olcumYok") : `${ondalikMetni(deger, 2)} mT`}
+              {alan}
             </Text>
             {seansVar ? " · " : null}
             {seansVar ? <Text style={styles.alt} testID="kabin-sensoru-konum">{konumOzeti(t, konum)}</Text> : null}
           </Text>
           {deger === null ? null : <Text style={styles.alt}>{t("kontrol.kabinSensoru.aciklama")}</Text>}
-          {dogrulanamadi ? <Text style={styles.uyari}>{t("kontrol.bobin.sensorDogrulanamadi")}</Text> : null}
+          {uyari}
         </View>
-        {seansVar && !formAcik ? (
-          <Button
-            variant="secondary"
-            icon={<MapPin />}
-            label={t("kontrol.kabinSensoru.konum.dugme")}
-            accessibilityLabel={t("kontrol.kabinSensoru.konum.dugme")}
-            onPress={() => setFormAcik(true)}
-            testID="kabin-sensoru-konum-dugmesi"
-          />
-        ) : null}
+        {dugme}
       </View>
+      )}
       {seansVar && formAcik ? (
         <SensorKonumuFormu
           hazir={hazir}
@@ -134,5 +156,8 @@ const createStyles = (d: Design) =>
     baslik: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     alt: { color: colors.textSecondary, fontSize: d.type.small },
     deger: { color: colors.text, fontSize: d.type.small, fontWeight: "700", fontVariant: ["tabular-nums"] },
+    // Satırların kendi üst / alt payı var: panelin dolgusuyla üst üste binmesin.
+    tablo: { marginVertical: -d.space.sm },
+    tabloDeger: { flexShrink: 1, marginLeft: "auto", textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
     uyari: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
   });

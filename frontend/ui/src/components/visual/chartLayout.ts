@@ -19,21 +19,19 @@ export interface Pad {
   left: number;
 }
 
-/** Dar ekran eşiği (px): altında eksen boşlukları daraltılır. */
-export const DAR_ESIK = 400;
+/** Çizgi ucundaki ad grafiğin en çok bu kadarını alır: dar telefonda çizim alanı yazıya kurban gitmez. */
+const LABEL_SHARE_MAX = 0.4;
 
 /**
- * Eksen boşlukları GENİŞLİKTEN türetilir.
- * · Dar ekranda sol/sağ eksen 60 → 44 (etiketler "12.3" gibi 4 karakter; 44 px yeter).
- * · Sıcaklık ekseni KAPALIYSA sağ boşluk 12'ye iner — orada çizilecek etiket yok.
+ * Eksen boşlukları YAZIDAN türetilir (sabit 60 + 60, 320 px'te çizim alanını 200 px'e düşürüyordu): solda beş haneli sayı, altta saat satırı,
+ * sağda en uzun "ad değer" (`labelChars` harf).
  */
-export function hesaplaPad(width: number, showTemp: boolean): Pad {
-  const dar = width < DAR_ESIK;
+export function hesaplaPad(width: number, fontSize: number, labelChars: number): Pad {
   return {
-    top: 20,
-    bottom: 40,
-    left: dar ? 44 : 60,
-    right: showTemp ? (dar ? 44 : 60) : 12,
+    top: Math.round(fontSize * 0.8),
+    bottom: Math.round(fontSize * 2.2),
+    left: Math.round(fontSize * 3.6),
+    right: Math.round(Math.min(width * LABEL_SHARE_MAX, fontSize * (labelChars * 0.58 + 1.2))),
   };
 }
 
