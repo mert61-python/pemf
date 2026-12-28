@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from pemf_backend.common.turkce_metin import arama_katla
+from pemf_backend.common.turkish_text import arama_katla
 
 _PAGE = 500  # `get_session_history` tavanı
 

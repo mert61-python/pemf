@@ -16,7 +16,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { contentEndSpace } from "@/components/ui/stopBarPlacement";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import type { CihazTonu } from "@/utils/anaEkran";
+import type { CihazTonu } from "@/utils/homeView";
 
 export interface HomeSummary {
   tone: CihazTonu;

@@ -2,8 +2,8 @@
 /** Bobin satırları: durum · duty · faz. Süren seansta canlı durum, biten seansta o seansta sürülen değerler. */
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ondalikMetni } from "@/i18n/dil";
-import { gorunurBobinler } from "@/services/bobinGorunurlugu";
+import { ondalikMetni } from "@/i18n/lang";
+import { gorunurBobinler } from "@/services/coilVisibility";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";

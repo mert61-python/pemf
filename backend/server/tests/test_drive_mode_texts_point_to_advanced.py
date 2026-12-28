@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import pytest
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 KEYS = ["modelKipUyumsuz", "surusKipiDegisti", "surusKipiKarma", "tekYonluEgriBozuk", "tekYonluEgriYok"]
 

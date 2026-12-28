@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { gecenSn } from "@/services/ikizKoprusu";
+import { gecenSn } from "@/services/twinBridge";
 import type { SessionReading } from "@/services/sessionReading";
 import type { ActiveTreatment } from "@/types/domain";
 

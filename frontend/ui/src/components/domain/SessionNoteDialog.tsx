@@ -13,7 +13,7 @@ import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { useAcikForm } from "@/ogretici/acikForm";
+import { useAcikForm } from "@/tutorial/openForm";
 import { apiPost } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
 

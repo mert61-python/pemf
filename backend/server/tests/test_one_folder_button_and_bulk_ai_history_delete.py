@@ -26,7 +26,7 @@ BULK = "/api/ai/log/delete_bulk"
 
 @pytest.fixture
 def folder(monkeypatch, tmp_path):
-    import pemf_backend.session.seans_alan_kaydi as sak
+    import pemf_backend.session.session_field_log as sak
     from pemf_backend.api import api_server as api
 
     opened = []
@@ -65,7 +65,7 @@ def test_failure_says_what_to_do(folder, monkeypatch, lang, part):
 
 
 def test_parent_folder_holds_both_report_folders(monkeypatch, tmp_path):
-    import pemf_backend.session.seans_alan_kaydi as sak
+    import pemf_backend.session.session_field_log as sak
 
     for k in ("USERPROFILE", "HOME"):
         monkeypatch.setenv(k, str(tmp_path))

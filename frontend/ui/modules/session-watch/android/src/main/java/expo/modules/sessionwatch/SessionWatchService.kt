@@ -27,7 +27,7 @@ class SessionWatchService : HeadlessJsTaskService() {
   private var watching = false
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    // Ön plana alma İLK iş (saha çökmesi 2026-08-29, bkz. IndirmeServisi): `startForegroundService` borcu her yolda kapanır.
+    // Ön plana alma İLK iş (saha çökmesi 2026-08-29, bkz. DownloadService): `startForegroundService` borcu her yolda kapanır.
     val notification = buildNotification(intent)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)

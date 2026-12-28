@@ -3,9 +3,9 @@
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 import i18n, { dilSec } from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { SampleIcon, SpeciesIcon } from "@/components/domain/SubjectIcon";
-import { splitSummary } from "@/utils/anaEkran";
+import { splitSummary } from "@/utils/homeView";
 import { cabinContent } from "@/utils/cabinContent";
 import { shortDateTime } from "@/utils/shortDateTime";
 import { speciesKind, speciesLabel } from "@/utils/species";

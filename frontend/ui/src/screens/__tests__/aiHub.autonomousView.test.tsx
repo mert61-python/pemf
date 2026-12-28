@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * PARK edilmiş otonom görünüm (UX-029: anahtarı üründe gizli, config/fgsOtonom.ts). Canlı kameraya anahtar AÇIKKEN geçilirse ekran, anahtar
+ * PARK edilmiş otonom görünüm (UX-029: anahtarı üründe gizli, config/fgsAutonomous.ts). Canlı kameraya anahtar AÇIKKEN geçilirse ekran, anahtar
  * kapanana dek SUNUCU kamerasını gösterir ve ne gösterdiğini dürüst söyler: donmuş kareye "aktif", hazırlık önizlemesine "sürülüyor" DEMEZ.
- * Görünüm yalnız o çizimde vardır: aynı anda yönlendirme iletisi çıkar, anahtar kapanır (`aiHubOtonomOnayKapisi`) → ekran iletinin anında okunur.
+ * Görünüm yalnız o çizimde vardır: aynı anda yönlendirme iletisi çıkar, anahtar kapanır (`aiHubAutoApprovalGate`) → ekran iletinin anında okunur.
  */
 type Kare = { imageBase64?: string; organName?: string; detected?: boolean; reliability?: number; eField?: number; remainingSec?: number; preview?: boolean };
 let mockVeri: Kare | null = null;
@@ -12,7 +12,7 @@ jest.mock("@/components/ui/ToastProvider", () => {
   const showToast = () => mockAninda();
   return { useToast: () => ({ showToast }) };
 });
-jest.mock("@/config/fgsOtonom", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
+jest.mock("@/config/fgsAutonomous", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));

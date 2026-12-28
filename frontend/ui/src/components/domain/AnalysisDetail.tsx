@@ -17,12 +17,12 @@ import { ScoreScale } from "@/components/ui/ResultPanel";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { useUserMode } from "@/context/UserModeContext";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
+import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
 import { clinicianResult, faceUnverified, ownerResult, recordDateTime, recordModule, recordPain, type AnalysisRecord } from "@/utils/analysisRecord";
-import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
 
 /** Y122: önceki bir değerlendirme (karar, metin, hekim, zaman) — `GET /api/ai/log/{id}` ayrıntısından. */
 export interface EarlierReview { status: ReviewStatus; note?: string; reviewed_by?: string; reviewed_at?: string }

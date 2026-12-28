@@ -7,7 +7,7 @@ calistirir.
 
 Kullanim (urun yolu — retikulosit + bobrek BT, AI1.X2-X3):
     from ultralytics import YOLO
-    from pemf_ai.xai_utils.pt_yolu import pt_coz
+    from pemf_ai.xai_utils.pt_path import pt_coz
     from pemf_ai.xai_utils.yolo_cam import YoloDetCAM
 
     yolo = YOLO(pt_coz("ai_hub/<modul>/yolov8s.pt"))   # MUTLAK yol (ciplak ad = ultralytics indirme denemesi)

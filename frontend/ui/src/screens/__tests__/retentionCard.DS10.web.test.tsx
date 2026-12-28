@@ -26,14 +26,14 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import React from "react";
-import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
+import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
-import { Sahne } from "../../context/__tests__/operatorAparati";
-import ANONIM from "./__fixtures__/retentionAnonim.D254.json";
-import BEKLEYEN from "./__fixtures__/retentionOnaysizBekleyen.F235.json";
-import YENI from "./__fixtures__/retentionYeniKlinik.F235.json";
-import { bilgisayarPenceresi } from "./ayarlarAparati";
+import { Sahne } from "../../context/__tests__/operatorRig";
+import ANONIM from "./__fixtures__/retentionAnon.D254.json";
+import BEKLEYEN from "./__fixtures__/retentionUnapprovedWait.F235.json";
+import YENI from "./__fixtures__/retentionNewClinic.F235.json";
+import { bilgisayarPenceresi } from "./settingsRig";
 
 beforeEach(bilgisayarPenceresi);
 
@@ -75,7 +75,7 @@ afterEach(async () => { await s.sok(); });
 
 async function ciz(): Promise<string> {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
-  await s.ciz(<OnayPenceresiSaglayici><SettingsScreen baslangicBolumu="yedek" /></OnayPenceresiSaglayici>);
+  await s.ciz(<ApprovalDialogProvider><SettingsScreen baslangicBolumu="yedek" /></ApprovalDialogProvider>);
   await s.bosalt(10);
   return s.metin();
 }

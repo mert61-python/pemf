@@ -2,7 +2,7 @@
 /**
  * I18N-P1 · KRİTİK — bildirim merkezi: sunucu bildirimi İKİ DİLLİ gelir (`mesajlar` {tr, en}); arayüz KENDİ dilindekini gösterir.
  * Eski sunucu (`mesajlar` yok) → Türkçe `message` (her iki dilde de) — sunucu metnine göre DALLANMA yok (KURALLAR §4.9).
- * Metinler gerçek ACİL DURDUR / STOP bildirimleridir (sunucu kataloğuyla aynı; sunucu tarafı `test_sunucu_ana_sunucu_bildirimleri_iki_dilli_P1.py`).
+ * Metinler gerçek ACİL DURDUR / STOP bildirimleridir (sunucu kataloğuyla aynı; sunucu tarafı `test_server_main_server_notices_bilingual_P1.py`).
  */
 jest.mock("@/services/apiClient", () => ({
   platformConfirm: jest.fn(async () => true),
@@ -22,7 +22,7 @@ import React from "react";
 import { act, render, waitFor } from "@testing-library/react-native";
 
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };

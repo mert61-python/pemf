@@ -16,7 +16,7 @@ IZOLASYON (bozmayin):
   * Alt-port (varsayilan 8124, PEMF_E2E_PORT ile degisir) — uretimdeki 8000'e DOKUNMAZ.
   * Gecici PEMF_DATA_DIR — gercek hasta/tedavi verisine DOKUNMAZ.
   * Istemci yalniz 127.0.0.1. PEMF_SIMULATE=1 → sanal STM+ESP+8 bobin; DONANIM GEREKMEZ.
-  * Backend alt surec ortami TEK YERDE: tools/dev/e2e_ortam.py (STM portu SIM, cihaz kimligi/ProgramData/
+  * Backend alt surec ortami TEK YERDE: tools/dev/e2e_env.py (STM portu SIM, cihaz kimligi/ProgramData/
     ev/APPDATA gecici kokte, null kasa, Supabase kara-delik, bulut MQTT provizyonsuz, dis PEMF_* mirassiz).
     ⚠️ Backend yine de GitHub firmware manifestini okur, mDNS/UDP kesif yayini yapar (headless servisler).
 
@@ -38,7 +38,7 @@ GUII = Path(__file__).resolve().parents[2]
 # ⚠️ Gomulu Python dagitimi (._pth) depo kokunu sys.path'e koymaz → ortak ortam kurucusu icin ac.
 if str(GUII) not in sys.path:
     sys.path.insert(0, str(GUII))
-from tools.dev.e2e_ortam import alt_surec_ortami, surec_agacini_kapat  # noqa: E402
+from tools.dev.e2e_env import alt_surec_ortami, surec_agacini_kapat  # noqa: E402
 
 PY = Path(sys.executable)
 PORT = int(os.environ.get("PEMF_E2E_PORT", "8124"))
@@ -156,7 +156,7 @@ def esp_slotlari(snapshot):
 
     ⚠️ D1.09 (B-10.266): ESP etiketli kontroller bobin numarasini ELLE YAZMAZ. Faz 4'te (2026-09-10)
     bobin 6-7 STM'e gecince "ESP" diye bobin 7'yi sinayan kontroller sessizce STM yolunu olcmeye
-    baslamisti. Kapi: backend/server/tests/test_e2e_full_esp_hedefi_TOPOLOJIDEN.py."""
+    baslamisti. Kapi: backend/server/tests/test_e2e_full_esp_from_topology.py."""
     return sorted(
         int(c.get("id") or c.get("coilId") or 0) for c in snapshot.get("coils", []) if not c.get("stm32Driven")
     )
@@ -382,7 +382,7 @@ def l_kapsam_bosluklari_2026_09_20():
     s, b, _ = req("POST", "/api/ai/log/delete_all", {"confirm": "DELETE_ALL"})
     check(
         "L4: onay dogru ama KAPSAM belirsizse REDDEDILIYOR (karsit-kanit)",
-        # 2026-11-14: kayıtlı operatör VARKEN kimliksiz silme 428 "Operatör seçin" (silme_yetkisi, Y92) — 400 de red.
+        # 2026-11-14: kayıtlı operatör VARKEN kimliksiz silme 428 "Operatör seçin" (delete_auth, Y92) — 400 de red.
         s in (400, 428),
         f"HTTP {s} {str(b)[:80]}",
     )
@@ -770,7 +770,7 @@ def main():
     globals()["_DATA_DIR"] = data_dir
 
     # ⚠️ Alt süreç ortamı (sahte ev, APPDATA/ProgramData/cihaz kimliği, STM portu, bulut) TEK YERDE:
-    # tools/dev/e2e_ortam.py (D0Ö.08) — iki araç ayrışmıştı (e2e_smoke'ta PEMF_STM_PORT düşmüştü).
+    # tools/dev/e2e_env.py (D0Ö.08) — iki araç ayrışmıştı (e2e_smoke'ta PEMF_STM_PORT düşmüştü).
     env = alt_surec_ortami(
         data_dir,
         PORT,
@@ -781,7 +781,7 @@ def main():
             # ama e2e'nin isi, geri donus yolunun (hibrit/ESP-only kuruluma donus) GERCEKTEN
             # calistigini kanitlamaktir. Kapali kosulsaydi ESP yollari e2e'de hic denenmez,
             # sessizce bayatlar ve geri donus gunu kirik cikardi.
-            # Varsayilanin KAPALI oldugu `backend/server/tests/test_internetsiz_ve_esp_kapali.py` ile ayrica kilitli.
+            # Varsayilanin KAPALI oldugu `backend/server/tests/test_offline_and_esp_off.py` ile ayrica kilitli.
             "PEMF_ESP_ENABLED": "1",
         },
     )
@@ -1077,7 +1077,7 @@ def c_session_stm():
     # D5.58 (B-10.175): sicaklik YALNIZ olcebilen bobinden (ESP/MQTT) gelir — STM bobini 1'in protokolunde sicaklik alani YOK; eskiden
     # bu kontrol bobin 1'de objectTemp > 0 bekliyordu (sim STM'e sicaklik uydururken GECIYOR, duzeltilince KALIYORDU). Olcen bobin
     # CALISAN backend'in topolojisinden (`esp_slotlari`); ESP alt sistemi kapaliysa olcen bobin de yoktur.
-    # Kapi: tools/dev/tests/test_e2e_SICAKLIK_yalniz_OLCEN_bobinde_D5_58.py
+    # Kapi: tools/dev/tests/test_e2e_temp_only_on_sensing_coil_D5_58.py
     check("STM bobin 1 sicaklik UYDURMAZ (objectTemp None)", c1.get("objectTemp") is None, f"{c1.get('objectTemp')}")
     _olcen = coil_of(sn, esp_slotlari(sn)[0]) if esp_slotlari(sn) and esp_alt_sistemi_acik(sn) else None
     check(
@@ -1286,11 +1286,11 @@ def f_coil_control():
 
 # ── F2) DONANIM-UYUM TURU (2026-08-19) — HTTP sinirinda test edilebilir davranislar ──
 def f2_donanim_uyum():
-    """docs/DONANIM-UYUM-ANALIZI-2026-08-19.md fix'lerinin backend-HTTP izdusumu.
+    """docs/HARDWARE-COMPAT-2026-08-19.md fix'lerinin backend-HTTP izdusumu.
 
     NOT (durustluk): analiz fix'lerinin cogu MQTT/firmware katmaninda yasar ve BURADAN
     gorunmez (ack round-trip, reconcile, LWT, firmware tavan/dalga — kilitleri pytest'te:
-    test_esp_ack_roundtrip / test_plan_a_deadman / test_stm_dalga_sozlesmesi vb.).
+    test_esp_ack_roundtrip / test_plan_a_deadman / test_stm_wave_contract vb.).
     Burada yalniz HTTP sinirina cikan davranislar sinanir."""
     section("F2. Donanim-uyum (HTTP siniri)")
 
@@ -1615,7 +1615,7 @@ def j_yeni_ozellikler_2026_09_11():
     # UZERINE YAZAR. Gercek donanimda yol farkli: paket STM'e gider, ACK doner ve canli durum
     # ACK'ten guncellenir.
     # Bu yuzden burada KOMUTUN KABUL EDILDIGI ve SEANS KARTININ tazelendigi olculur; paketleme
-    # katmani `backend/server/tests/test_stm_surus_kipi_ucu.py` ve `test_hardware_controller_safety.py` ile
+    # katmani `backend/server/tests/test_stm_drive_mode_end.py` ve `test_hardware_controller_safety.py` ile
     # ayrica kilitli. Yanlis bir "gecti" uretmemek icin iddia BILEREK daraltildi.
     check(
         "seans HALA ayni (parametre degisimi seansi YENIDEN BASLATMADI)",

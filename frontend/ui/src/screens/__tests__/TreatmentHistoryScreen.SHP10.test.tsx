@@ -34,9 +34,9 @@ jest.mock("@/context/OperatorContext", () => ({
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
 const mockIndir = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
 let mockBuMakine = true;
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockBuMakine }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockBuMakine }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
 
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
@@ -44,11 +44,11 @@ import React from "react";
 import i18n from "i18next";
 
 import { TreatmentHistoryScreen, gunGruplari } from "@/screens/TreatmentHistoryScreen";
-import { seansDegerOzeti, seansSureMetni } from "@/utils/seansSatiri";
+import { seansDegerOzeti, seansSureMetni } from "@/utils/sessionRow";
 import { colors } from "@/theme/tokens";
-import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
-import { ata, stil, type Dugum } from "./hastaEkraniAparati";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./historyScreenRig";
+import { ata, stil, type Dugum } from "./patientScreenRig";
+import { profilSozlugu } from "@/utils/profileTerms";
 
 const T = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
 const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({

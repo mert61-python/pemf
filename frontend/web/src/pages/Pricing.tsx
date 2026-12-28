@@ -2,18 +2,18 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { PLANS, ADDONS, COMPARE, RESEARCH_ADDON, FREE_MODE, COMPANY, karsilastirmaYokMu, type Plan } from '../config'
-import { planFiyatGorunumu } from '../lib/planFiyat'
+import { planFiyatGorunumu } from '../lib/planPrice'
 import { Check, Bolt } from '../components/Icons'
 import PackageBuilder from '../components/PackageBuilder'
-import { tl } from '../lib/para'
-import { baglantiliMetin } from '../lib/metin'
+import { tl } from '../lib/cash'
+import { baglantiliMetin } from '../lib/text'
 import { useTranslation } from 'react-i18next'
-import { SayfaBasi } from '../components/SayfaParcalari'
-import TicariNot from '../components/TicariNot'
+import { SayfaBasi } from '../components/PageParts'
+import SalesNote from '../components/SalesNote'
 
 // ⚠️ Fiyat gösterimi ARTIK BURADA DEĞİL. Aynı hesap ana sayfada da satır içi yazılıydı; aylık
 // ücreti olmayan "Kullandıkça Öde" planı eklenince ikisi ayrı ayrı "₺0/ay" üretti (ikisi de
-// yanlış — ücret jeton başına). Tek kaynak: src/lib/planFiyat.ts.
+// yanlış — ücret jeton başına). Tek kaynak: src/lib/planPrice.ts.
 
 /**
  * MOBİL KARŞILAŞTIRMA — SATIR kartı  [2026-09-05, responsive denetimi kalanı]
@@ -28,7 +28,7 @@ import TicariNot from '../components/TicariNot'
  * gelme sebebi tam olarak budur. Satır kartında eksen kartın İÇİNDE kalır.
  *
  * ⚠️ İKİ GÖRÜNÜM DE tek kaynaktan (PLANS + COMPARE) türer; gömülü dizi YOKTUR.
- * ⚠️ Kart bloğunda `lg:grid-cols-*` KULLANILMAZ: kullandikca-ode testi dosyadaki İLK
+ * ⚠️ Kart bloğunda `lg:grid-cols-*` KULLANILMAZ: pay-as-you-go testi dosyadaki İLK
  *    `lg:grid-cols-(\d)` eşleşmesini okuyor ve o çıpa plan ızgarasına (yukarıda) pinli.
  * ⚠️ Kart bloğunda etkileşimli öge YOKTUR (düğme/bağlantı/summary) → 44 px dokunma
  *    kapısında yeni hedef doğmaz.
@@ -138,7 +138,7 @@ export default function Pricing() {
         }
       >
           {/* YH B6: İngilizce sayfada "bağlayıcı metin Türkçedir" notu (Türkçede çizilmez) */}
-          <TicariNot className="mt-5 max-w-2xl" />
+          <SalesNote className="mt-5 max-w-2xl" />
 
           {/* [W adım 7 / site-11] Dönem düğmeleri 63×32 ve 135×32 px ölçüldü; taban 44.
               Kapı bunları aralık muafiyetiyle geçiriyordu ama parmakla ıskalanıyorlardı. */}
@@ -228,7 +228,7 @@ export default function Pricing() {
           )}
 
           {/* ——— DAR + ORTA EKRAN (1024 altı): satır kartları ———
-              ⚠️ `lg:grid-cols-*` YAZILMAZ: kullandikca-ode testi dosyadaki İLK `lg:grid-cols-(\d)`
+              ⚠️ `lg:grid-cols-*` YAZILMAZ: pay-as-you-go testi dosyadaki İLK `lg:grid-cols-(\d)`
               eşleşmesini okur ve o çıpa yukarıdaki plan ızgarasına pinlidir. */}
           <details className="mt-6 hidden max-lg:block">
           <summary className="btn-ghost w-full [&::-webkit-details-marker]:hidden">{t('fiyat.karsilastirmaAc')}</summary>
@@ -344,7 +344,7 @@ export default function Pricing() {
             <h2>{t('fiyat.ekOzellikler')}</h2>
             <p className="mt-4 text-muted">{t('fiyat.eklentiAciklama')}</p>
           </div>
-          {/* Sütun sayısı = ADDONS sayısı (üç eklenti, üç sütun); eklenti sayısı değişirse sayfaYapisi.WS1 testi kırmızı olur. */}
+          {/* Sütun sayısı = ADDONS sayısı (üç eklenti, üç sütun); eklenti sayısı değişirse pageLayout.WS1 testi kırmızı olur. */}
           <div data-testid="eklentiler" className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-3">
             {ADDONS.map((a) => (
               <div key={a.name} className="border-t-2 border-border-strong pt-4">

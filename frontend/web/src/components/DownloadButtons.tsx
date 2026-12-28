@@ -36,7 +36,7 @@ export default function DownloadButtons() {
           {/* ⚠️ ADRES BURADA STATİK — üstteki kapı kuralı yüzünden. `download-gate-wiring`
               testi bu dosyada dinamik `href={...}` YASAKLAR; `COMPANY.email`i şablona
               koymak o kapıyı gevşetirdi. Adres değişirse `config.ts::COMPANY.email` ile
-              BİRLİKTE güncellenir — `frontend/ui/tests/test_destek_adresi_tek_kaynak.py` ikisinin
+              BİRLİKTE güncellenir — `frontend/ui/tests/test_support_mail_one_source.py` ikisinin
               ayrışmasını yakalar. */}
           <a href="mailto:ibiatechnology@gmail.com?subject=PEMF%20Vet%20s%C3%BCr%C3%BCm%20bildirimi" className="text-primary hover:underline">
             {t('indirme.haberBaglanti')}

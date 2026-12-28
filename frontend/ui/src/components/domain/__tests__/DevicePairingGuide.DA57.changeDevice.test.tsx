@@ -5,7 +5,7 @@ jest.mock("@/services/pairing", () => ({ ...jest.requireActual("@/services/pairi
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, reconnect: jest.fn(), wsConnected: true }) }));
 const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
-jest.mock("@/services/agTanisi", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), hazirlikSaatiniSifirla: jest.fn(), taniMesaji: () => null }));
+jest.mock("@/services/netDiag", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), hazirlikSaatiniSifirla: jest.fn(), taniMesaji: () => null }));
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";

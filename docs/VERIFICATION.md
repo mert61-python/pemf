@@ -13,13 +13,13 @@ cihaz/dış-kaynak gerektirir — aşağıdaki komutları **cihazda/panelde** ç
 | 3 | Supabase RLS canlı | ✅ **DOĞRULANDI (yeniden: 2026-09-13)** | 6 tablonun altısı da anon'a **401/42501**; RPC kapısı çalışıyor |
 | 4 | Cloudflare NAMED tünel | ⏳ **HÂLÂ ÖLÇÜLMEDİ** | ⚠️ 2026-09-13'te elle başlatılan backend'de `tunnelUrl` boştu ama o **launcher koşulu DEĞİL**. Doğru ölçüm: uygulamayı launcher'dan aç → `GET /api/health` → `tunnelUrl`. NAMED için Cloudflare token'ı gerekir (sahipte) |
 | 5 | Bağımlılık CVE | ✅ **düşük-riskli 3'ü YAPILDI** / ⛔ onnx+torch YAPILMAYACAK (sahip kararı 2026-09-21 · Ö.4-Y3) | ölçüldü: cryptography 50.0.0 · multipart 0.0.31 · zeroconf 0.149.0 |
-| 6 | AI model bütünlüğü | ✅ **DOĞRULANDI (2026-09-13)** · **otomatik kapı (D3.45, 2026-10-25)** | `tools/release/model_butunluk.py` — gömülü paket **56/56 bayt-birebir**. Manifest `assets/models/ai_models_sha256.json` artık SÜRÜMLÜ (Y33); git'te izlenen 10 ağırlık HER test koşusunda ürünün doğrulayıcısıyla denetlenir (`backend/ai/tests/test_D3_45_AI_agirliklari_SURUMLU_SHA_manifesti_KAPISI.py`); takipsiz 46'sı ortamda varsa aynı çağrıda |
-| 6b | AI model **lisansı** | ⛔ YAPILMAYACAK | ⛔ **SAHİP KARARI 2026-09-21: YAPILMAYACAK.** Envanter işi kapatıldı; AGPL kalemi `docs/AGPL-KARARI.md`'de duruyor |
+| 6 | AI model bütünlüğü | ✅ **DOĞRULANDI (2026-09-13)** · **otomatik kapı (D3.45, 2026-10-25)** | `tools/release/model_seal.py` — gömülü paket **56/56 bayt-birebir**. Manifest `assets/models/ai_models_sha256.json` artık SÜRÜMLÜ (Y33); git'te izlenen 10 ağırlık HER test koşusunda ürünün doğrulayıcısıyla denetlenir (`backend/ai/tests/test_D3_45_AI_weights_versioned_SHA_manifest_gate.py`); takipsiz 46'sı ortamda varsa aynı çağrıda |
+| 6b | AI model **lisansı** | ⛔ YAPILMAYACAK | ⛔ **SAHİP KARARI 2026-09-21: YAPILMAYACAK.** Envanter işi kapatıldı; AGPL kalemi `docs/AGPL-DECISION.md`'de duruyor |
 | 7 | Yük/soak | ⚠️ **kısa koşu: RSS/DB temiz · HTTP kaydı yok · WS ÖLÇÜLMEDİ** / ⏳ uzun koşu | 25 dk: RSS +%0,9 (sızıntı YOK), DB sabit. ⚠️ **O koşu WS AÇMIYORDU** (B-9.26; `/ws` istemcisi 2026-09-30'da eklendi): WS kararlılığı o koşuda ÖLÇÜLMEDİ — yeniden koşulmalı. ⚠️ eski betik **MQTT** üzerinden → ESP kapalıyken hiçbir canlı yolu zorlamıyor; yerine `tools/dev/soak_http_ws.py`. 72 saatlik klinik koşusu sahipte |
 | 8 | KVKK anonimleştirme | ✅ **DOĞRULANDI** | `backend/server/tests/test_kvkk_anonymization.py` — 6/6 (ölçüm 2026-10-28; ilk yazımda 3/3) + `.plain.bak` ACL fix |
 | 9 | firmware `[FIX-1c]` duty geçişi | ⏳ donanım | Bench testi (aşağıda) — **YAYIN ÖNCESİ ZORUNLU** |
 | 16 | ~~STM reflash + doz kalibrasyonu~~ | ⛔ KALDIRILDI | doz kalibrasyonu silindi (sahip 2026-09-21); reflash → otomatik firmware güncellemesi |
-| 17 | **Donmuş EXE ürün senaryoları** | ✅ **DOĞRULANDI (son: 2026-09-20)** | `tools/dev/urun_senaryolari.py` — **48/48**. Sevk edilen ikiliyi çalıştırır; suit'in göremediği açılış sırasını ölçer (§17) |
+| 17 | **Donmuş EXE ürün senaryoları** | ✅ **DOĞRULANDI (son: 2026-09-20)** | `tools/dev/product_cases.py` — **48/48**. Sevk edilen ikiliyi çalıştırır; suit'in göremediği açılış sırasını ölçer (§17) |
 
 ---
 
@@ -56,7 +56,7 @@ Kontrol (cihazda): `icacls "C:\ProgramData\PEMF_System\PEMF_GUI\*.plain.bak"` �
 
 > **✅ 2026-09-17'de yeniden ölçüldü.** `C:\ProgramData\PEMF_System\PEMF_GUI` altındaki
 > `patients.db` ve `pemf_treatment_history.db` düz-metin SQLite **değil**; emanetteki anahtarla
-> açıldılar (`vault_emanet.py --tatbikat`), **yanlış anahtar `DatabaseError` ile reddedildi**.
+> açıldılar (`vault_escrow.py --tatbikat`), **yanlış anahtar `DatabaseError` ile reddedildi**.
 > Yani şifreleme hem etkin hem de doğru anahtarla çözülüyor.
 >
 > Bu başlık `⏳` diyordu ama özet tablosu `✅ DOĞRULANDI (2026-09-13)` diyordu — belge kendi
@@ -120,7 +120,7 @@ Get-Content "C:\ProgramData\PEMF_System\PEMF_GUI\logs\backend_service.log" | Sel
 > kuralıyla sürüm DIŞIYDI, hiçbir test / CI adımı doğrulayıcıyı koşmuyordu). Manifest izlenir (Y33); izlenen ağırlıklar her koşuda
 > doğrulanır; doğrulayıcının tek baytlık (aynı boyut) bozulmayı yakaladığı da kapıda ölçülür. Manifest gerçek kaynakla 56/56 (2026-10-25).
 >
-> **Bütünlük ✅ — yeniden ölçüldü 2026-09-17:** `tools/release/model_butunluk.py --dogrula` hem
+> **Bütünlük ✅ — yeniden ölçüldü 2026-09-17:** `tools/release/model_seal.py --dogrula` hem
 > kaynakta (`assets/models/ai_models`) hem **sevk edilen kopyada**
 > (`PEMF_BUILD/dist/PEMF_Backend/_internal/ai_models`) **56/56 bayt-birebir**, çıkış kodu 0.
 >
@@ -132,13 +132,13 @@ Get-Content "C:\ProgramData\PEMF_System\PEMF_GUI\logs\backend_service.log" | Sel
 # Bütünlük: dağıtılan model SHA256'ları beklenenle eşleşiyor mu (bozulma/değişim yok):
 # ⚠️ D6.71 (s): launcher kurulumunda model kökü KURULUM dizinindeki `ai_models`'tır (`launcher/core/src/install.rs`,
 #    `PEMF_AI_MODELS_DIR`); `%PROGRAMDATA%\PEMF_GUI\ai_models` arama sırasındaki 2. köktür. Manifest `.json`/`.txt` da kapsar —
-#    bu süzgeç bütünlüğün tamamını göstermez; tam doğrulama: `tools/release/model_butunluk.py --dogrula`.
+#    bu süzgeç bütünlüğün tamamını göstermez; tam doğrulama: `tools/release/model_seal.py --dogrula`.
 Get-ChildItem "C:\ProgramData\PEMF_GUI\ai_models\*" -Recurse -Include *.onnx,*.pt |
   ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash, $_.Name }
 ```
 
 - ~~Her modelin **lisansı** (ONNX/YOLO/sklearn/librosa türevleri) ticari-kullanıma uygun mu — envanter çıkar.~~
-  ⛔ YAPILMAYACAK (sahip kararı 2026-09-21 · Ö.4-Y4) — talimat tarihsel kayıttır; AGPL kalemi `docs/AGPL-KARARI.md`'de.
+  ⛔ YAPILMAYACAK (sahip kararı 2026-09-21 · Ö.4-Y4) — talimat tarihsel kayıttır; AGPL kalemi `docs/AGPL-DECISION.md`'de.
 - Klinik-doğruluk: modellerin validasyon metrikleri (kod denetimi kapsamı DIŞI — klinik ekip).
 
 ## ⏳ 7 — Yük/soak davranışı (CİHAZDA / STAGING)
@@ -206,7 +206,7 @@ D1.101 · Y20), ISR bipolar darbeyi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` ile kıst�
 > ⚠️ **Üstelik artık iki kat gerekli:** STM sürüş dalgası HG-2 (`356d576`) ile **asimetrik
 > DC-bias'lıdan simetrik bipolara** çevrildi (bkz. `firmware/README.md` "DALGA SÖZLEŞMESİ DEĞİŞTİ"). Eski bir STM tezgâhı
 > yapılmış olsaydı bile o ölçüm **geçersiz** olurdu — `[FIX-1c]` doğrulaması **yeni firmware üzerinde** yapılmalı.
-> Pratikte: güncel firmware karta yakıldıktan sonra (Faz 2 `tools/dev/stm_yak.py`) **aynı tezgâh oturumunda** ölçün.
+> Pratikte: güncel firmware karta yakıldıktan sonra (Faz 2 `tools/dev/stm_flash_cli.py`) **aynı tezgâh oturumunda** ölçün.
 > ~~§16 reflash'ı ile~~ — §16'daki elle reflash + doz kalibrasyonu KALDIRILDI (Ö.4-Y5; geri EKLENMEZ).
 >
 > Özet tablosundaki `⏳ … YAYIN ÖNCESİ ZORUNLU` satırı **doğruydu**; yanlış olan bu başlıktı.
@@ -220,7 +220,7 @@ ORANIYLA yeniden ölçekliyor ve kip başına klempliyor (`max_d_now`): bipolar 
 `((int32_t)g_tpp[i] - 1)`; ~~`g_tpp - 1 - DDS_DEAD_TIME_TICKS`~~ HG-2 öncesi formüldü (`DDS_DEAD_TIME_TICKS` KULLANIM DIŞI, 0).
 
 ⚠️ **BU DÜZELTME TEZGÂHTA ÖLÇÜLMEDİ.** Koşan şey C kodu değil, ISR'ın Python modelidir
-(`firmware/tests/test_firmware_frekans_artisi_duty.py`) — deponun kendi `test_firmware_stop_latency.py`
+(`firmware/tests/test_firmware_freq_raise_duty.py`) — deponun kendi `test_firmware_stop_latency.py`
 yaklaşımıyla aynı sınır. C kaynağındaki düzeltmenin VARLIĞINI ayrı bir yapısal kapı denetliyor ve
 mutasyonla doğrulandı, ama **hiçbiri tezgâh doğrulaması değildir**. Gerçek donanımda ölçülmeden
 yayınlanmasını önermiyorum.
@@ -275,20 +275,20 @@ firmware sürümü/commit'i. Sonuçları bu bölümün altına ekle. ⚠️ Tıb
 **Bulgu (denetim 2026-08-17).** `resolve_device` RPC'si satırı **sunucuda**
 `last_seen > now() - interval '5 minutes'` ile eliyordu; mobil uygulamanın `deviceRegistry.STALE_MS`i
 de 5 dakika. İki pencere **eşit** olduğu için bayat satır istemciye hiç ulaşmıyordu:
-`_cozumle`nin `durum:"bayat"` dalı ve `agTanisi`nin `bayat → cihaz_kapali` teşhisi **ölü koddu**.
+`_cozumle`nin `durum:"bayat"` dalı ve `netDiag`nin `bayat → cihaz_kapali` teşhisi **ölü koddu**.
 Sonuç: cihaz 5 dakikadan uzun süredir kapalıysa kullanıcı `{durum:"yok"}` alıyor ve ekranda
 **"Kodu kontrol edin"** yazıyordu — oysa kod DOĞRU, cihaz KAPALI. (2026-08-12 saha bildiriminin
 aynısı: kullanıcı defalarca kodu kontrol ediyor.)
 
 **Depoda yapılanlar.** `backend/server/src/pemf_backend/database/supabase_devices.sql` penceresi 30 güne çıkarıldı (yalnız YENİ
 kurulumları etkiler) ve `frontend/ui/src/services/pairing.ts`in `default` mesajı iki sebebi birlikte
-söyleyecek şekilde dürüstleştirildi. Kapı: `backend/server/tests/test_bayat_cihaz_gorunur.py` (10 mutasyonla
+söyleyecek şekilde dürüstleştirildi. Kapı: `backend/server/tests/test_stale_device_shown.py` (10 mutasyonla
 doğrulandı) — değişmez "**sunucu penceresi istemci `STALE_MS`inden GENİŞ olmalı**".
 
 **⚠️ ELLE YAPILACAK.** Yayında olan projede kurulum betiği **tekrar çalıştırılamaz**
 (`backend/server/src/pemf_backend/database/README.md`: sırsız v1 aşırı-yükleri geri gelir). Bu yüzden dar kapsamlı bir dosya var:
 
-1. Supabase Dashboard → **SQL Editor** → `infra/supabase/resolve_device_bayat_gorunur.sql` içeriğini
+1. Supabase Dashboard → **SQL Editor** → `infra/supabase/resolve_device_stale_visible.sql` içeriğini
    yapıştır → **Run**. (Tek transaction; yalnız `resolve_device`i değiştirir, `upsert_device`e
    dokunmaz.)
 2. **KABUL ÖLÇÜTÜ:** cihazı kapat, **10 dakika** bekle, telefonda eşleştirme kodunu gir. Görülmesi
@@ -347,7 +347,7 @@ penceresindeyse boşta gelen 8 darbe sync'i kapatıyor, AYNI frekanslı sonraki 
 4. **Karşıt-kanıt (HG-3 asıl koruması bozulmadı):** STM bobin-1 100 Hz'deyken S3'ü 1 Hz MANUEL
    sürüşe al → seans İÇİNDE latch yine oluşmalı (`sync_disabled:true`, DC-yapışma önlenir).
 
-**Kod-düzeyi kilit:** `firmware/tests/test_s3_sync_dc_yapisma.py` ([4.3] bölümü — aktiflik semantiği modele
+**Kod-düzeyi kilit:** `firmware/tests/test_s3_sync_dc_stick.py` ([4.3] bölümü — aktiflik semantiği modele
 eklendi + ayrıştırıcı + yorum-soyulmuş yapısal kapı; mutasyonla doğrulandı).
 
 ## ✅ 13 — Kardeş-birim sözleşme paritesi (DONANIM BENCH) — SAHİP TEYİDİ 2026-08-20: reflash + tezgâh sorunsuz
@@ -371,7 +371,7 @@ nöbetçisi raporluyordu); (c) S3 `UPDATE` fazı yalnız `phase` anahtarı VARSA
    KORUNUR (eski firmware ikisini de 0°'a çekerdi). **Karşıt-kanıt:** `phase` AÇIK gönderilen update
    fazı değiştirmeli; fazsız TAZE start 0°'dan başlamalı.
 
-**Kod-düzeyi kilit:** `firmware/tests/test_esp_kardes_birim_paritesi.py` (yorum-soyulmuş yapısal kapılar +
+**Kod-düzeyi kilit:** `firmware/tests/test_esp_sibling_unit_parity.py` (yorum-soyulmuş yapısal kapılar +
 karşıt-kanıtlar; 4/4 mutasyonla doğrulandı). Koşan şey C değil — tezgâhta ölçülmeden REFLASH yayınlanmamalı.
 
 ## ⏳ 14 — İKİNCİ REFLASH DELTASI: crash-loop ikizi + ölü-yüzey kaldırma + LWT + tek-atımlık olaylar (DONANIM BENCH · S3+8266 REFLASH — STM DEĞİŞMEDİ)
@@ -402,8 +402,8 @@ reflash gerekir; STM32'ye dokunulmadı.
    --retained-only` → HİÇ retained offline KALMAMALI (eski: kalıyordu). E-stop ACK round-trip'i
    mdns penceresinde de teyit olmalı (backend "onay gelmedi" alarmı YOK).
 
-**Kod-düzeyi kilitler:** firmware/tests/test_sureli_crashloop_ikizi.py · test_olu_komut_yuzeyleri_kaldirildi.py ·
-test_esp_lwt.py · test_s3_oneshot_kaybi.py (hepsi mutasyonla doğrulandı). C bu makinede
+**Kod-düzeyi kilitler:** firmware/tests/test_timed_crashloop_twin.py · test_dead_command_surfaces_removed.py ·
+test_esp_lwt.py · test_s3_oneshot_loss.py (hepsi mutasyonla doğrulandı). C bu makinede
 derlenmediğinden İLK DERLEME Arduino IDE'de yapılacak — derleme hatası çıkarsa kaldırma
 turundaki artık-referans demektir (kapılar yakalamadıysa bildirin).
 
@@ -412,7 +412,7 @@ turundaki artık-referans demektir (kapılar yakalamadıysa bildirin).
 ## ⏳ 15 — Araştırma AI Pro: fantom/petri 3B çerçevesi ve kapalı döngü (KABİN TEZGÂHI · SAHİBİN ELLE YAPACAĞI ADIM)
 
 **Bağlam:** Araştırma modunda AI Pro artık kedi yerine iki modelle çalışıyor (Fantom Tümör, Petri
-Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçli olarak **kapalı**:
+Kuyu — plan: `docs/research-ai-pro-phantom-petri-plan.md`). Sürüş bilinçli olarak **kapalı**:
 `PEMF_ARASTIRMA_AIPRO=0` (bkz. `infra/deploy/device.env`). Sebep ölçülmüş bir belirsizlik, tahmin değil:
 
   · Karar #6'ya göre fantom/petri kabinde YATAY, tabanın hemen üstünde duracak. ~~Kamera lensi de
@@ -420,7 +420,7 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
     fotoğrafta kuyu konumu kabin DIŞINA düştü (−97 · −24 · +1096 cm). Eski (Z=0) düzlemle aynı
     fotoğraf (−2,3 · +7,7 · 0,0) cm veriyor.~~ ⚠️ **L1-7.4 · D1.100:** bu "sığ açı / kabin dışı" ölçümü HATALI POZUN
     ürünüydü (dönüşüm kamera orijinini döndürmüyordu); düzeltilmiş dönüşüm yatay düzlemi fiziksel pozda < 5 mm çözer
-    (`backend/ai/tests/test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED.py`). Bugünkü kabin T2B'de ölçüldü (aşağıda GÜNCEL).
+    (`backend/ai/tests/test_coord_transform_physical_pose_accuracy_reject.py`). Bugünkü kabin T2B'de ölçüldü (aşağıda GÜNCEL).
   · Fantom doz modelinin eğitim aralığı x −5,7…−3,1 · y −6,0…+6,1 · z −3,6…+4,0 cm — yani model
     kabin ORTASINA yakın duran bir fantomla eğitilmiş. Taban yerleşimi (y ≈ −24 cm) bu aralığın
     tamamen dışında kalır (arayüz bunu "eğitim aralığı dışında" diye yazar ama doğru çerçeve
@@ -446,13 +446,13 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
 > üstünde (`normal_axis_in_cabin: "+Y"`) · lens tavan camının üstünde, `fixed_position_cm: [2.75, 19.5, -12.25]`,
 > `to_marker_cm: 40.3` · petri `hedef_duzlem_cm: -17.2`. Petri deney yerinde **24/24 kuyu** (±1,3 cm) ölçüldü; fantom ölçülmedi.
 > Yukarıdaki 15 cm / 11×11 cm / `-20.0` değerleri ve aşağıdaki adım 1'in arka-duvar formülü (65×50×50) TARİHÇEDİR — güncel
-> yerleşim `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0. Bayrak yine **0** (Y145 — açma kararı sahibin).
+> yerleşim `backend/ai/src/pemf_ai/CABIN_SETUP_GUIDE.md` §0. Bayrak yine **0** (Y145 — açma kararı sahibin).
 
-**Yapılacak ölçüm (seçenekler ve tablo: `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0.5):**
+**Yapılacak ölçüm (seçenekler ve tablo: `backend/ai/src/pemf_ai/CABIN_SETUP_GUIDE.md` §0.5):**
 1. Kabin işaretini (15 cm, A4 ArUco) arka duvara DÜZ ve duvara PARALEL yapıştır (merkez sol
    duvardan 11 cm, tavandan 11 cm). YAPIŞTIRDIKTAN SONRA CETVELLE ÖLÇ ve gerçek değeri yaz:
    `qr_to_origin_cm = [32.5 - a, -(25 - b), -25]` (a = sol duvardan, b = tavandan cm);
-   `to_marker_cm`i de yeniden hesapla (kapı: backend/ai/tests/test_kabin_config_65x50x50.py).
+   `to_marker_cm`i de yeniden hesapla (kapı: backend/ai/tests/test_cabin_config_65x50x50.py).
 2. Hedef tepsisinin yüksekliğini ölç ve `hedef_duzlem_eksen: "Y"` + `hedef_duzlem_cm: <ölçülen>`
    yaz (varsayılan hâlâ eski davranış: `"Z"` / 0,0 — AI Hub tek-foto analizi bozulmasın diye).
 3. Kabinde bilinen bir noktaya (ör. tepsi merkezinden 10 cm sağa) hedef koy; Kontrol → AI Pro →
@@ -476,10 +476,10 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
     "hedef görülmüyor" der; hedef geri konunca sürüş kendiliğinden devam eder.
   · ACİL DURDUR her aşamada bobinleri durdurur (seans tipinden bağımsız).
 
-**Kod-düzeyi kilitler (bunlar tezgâhın YERİNE GEÇMEZ):** backend/server/tests/test_ai_pro_arastirma_bayragi.py ·
-test_ai_pro_arastirma_saglayicilari.py · test_ai_pro_arastirma_gercek_pipeline.py ·
-test_ai_pro_frame_arastirma.py · test_koordinat_donusumu_karakterizasyon.py ·
-test_ai_pro_arayuz_profil_tablosu.py (hepsi mutasyonla doğrulandı).
+**Kod-düzeyi kilitler (bunlar tezgâhın YERİNE GEÇMEZ):** backend/server/tests/test_ai_pro_research_flag.py ·
+test_ai_pro_research_providers.py · test_ai_pro_research_real_pipeline.py ·
+test_ai_pro_frame_research.py · test_coord_transform_characterize.py ·
+test_ai_pro_ui_profile_table.py (hepsi mutasyonla doğrulandı).
 
 ---
 
@@ -496,7 +496,7 @@ gösterir. Kalibrasyon bir yazılım özelliği değil, kâğıt kaydıydı.
 > kaldırıldığı için duty ile gerçek alan arasında başka bir bağ kalmadı.
 
 **Reflash gerekliliği DURUYOR** ama artık elle iş değil: otomatik firmware güncellemesine
-devredildi — bkz. [`docs/stm32-uzaktan-guncelleme-plani.md`](stm32-uzaktan-guncelleme-plani.md).
+devredildi — bkz. [`docs/stm32-remote-update-plan.md`](stm32-remote-update-plan.md).
 
 ⚠️ Bu maddeyi açık-iş listelerine GERİ EKLEMEYİN.
 
@@ -508,10 +508,10 @@ devredildi — bkz. [`docs/stm32-uzaktan-guncelleme-plani.md`](stm32-uzaktan-gun
 > ⚠️ **Tarih ve kapsam (D6.72 · B-10.189):** son koşu 2026-09-20 (`4d7a1e7`: "48/48 bugün iki yeni artefaktta koşuldu");
 > aşağıdaki ayrıntılı sonuç 2026-09-17 koşusudur. **Faz 3 açılış firmware denetimi / yakma yolu ÜRÜN DÜZEYİNDE ÖLÇÜLMEZ:**
 > senaryolar EXE'yi `PEMF_SIMULATE=1`, `PEMF_FW_AUTO_UPDATE=0` ve `--no-headless-services` ile başlatır
-> (`tools/dev/urun_senaryolari.py`) — bilinçli (Y2: klon / tezgâh backend'i karta yakmaz). Faz 3 commit'leri (2026-09-22)
+> (`tools/dev/product_cases.py`) — bilinçli (Y2: klon / tezgâh backend'i karta yakmaz). Faz 3 commit'leri (2026-09-22)
 > son koşudan SONRADIR.
 
-**Betik:** `tools/dev/urun_senaryolari.py` · **Kapısı:** `tools/dev/tests/test_urun_senaryolari_kapisi.py`
+**Betik:** `tools/dev/product_cases.py` · **Kapısı:** `tools/dev/tests/test_product_scenarios_gate.py`
 
 ### Neden test suiti yetmiyor
 
@@ -530,9 +530,9 @@ okunarak "doğrulanmış" sayılmaz.
 # önce paketle (EXE bayatsa betik zaten DURUR)
 pwsh -NoProfile -File tools/build/build_backend_exe.ps1
 
-python tools/dev/urun_senaryolari.py HEPSI          # 48 senaryo
-python tools/dev/urun_senaryolari.py A              # yalnız veri yolu
-python tools/dev/urun_senaryolari.py C --exe <yol>  # başka bir paketi ölç
+python tools/dev/product_cases.py HEPSI          # 48 senaryo
+python tools/dev/product_cases.py A              # yalnız veri yolu
+python tools/dev/product_cases.py C --exe <yol>  # başka bir paketi ölç
 ```
 
 ⚠️ Betik **bayat-ikili nöbetiyle** başlar: EXE izlenen kaynaklardan eskiyse ölçüm anlamsızdır
@@ -581,7 +581,7 @@ suçlanmadan önce ölçüm aracı kanıtlanır.
 
 ### Takımın kendi kapısı
 
-`tools/dev/tests/test_urun_senaryolari_kapisi.py` (bugün 14 test — 2026-10-28 ölçümü; ilk 8'i mutasyonla kırmızı görüldü) betiği
+`tools/dev/tests/test_product_scenarios_gate.py` (bugün 14 test — 2026-10-28 ölçümü; ilk 8'i mutasyonla kırmızı görüldü) betiği
 **koşturmaz** — CI'da EXE yoktur. Koruduğu şey takımın güvenilirliği: senaryo sayısının sessizce
 küçülmemesi, **karşıt-kanıt** senaryolarının (A0 · B9b · C0 · C9) durması, bayat-ikili nöbetinin
 `main`'den çağrılması ve bayatlıkta gerçekten **durması**, senaryo kodlarının benzersizliği,
@@ -596,7 +596,7 @@ sabit kullanıcı yolu bulunmaması, çalışma alanının depo ağacının dı�
 ## ✅ 2a — Hasta anahtarı emaneti: ÖLÇÜLDÜ (2026-09-17) — etiket BAYATTI
 
 **Bu satır uzun süre "❌ AÇIK (P0 sınıfı)" diye duruyordu. Yanlıştı.** Emanet 2026-09-13'te
-kuruldu (`docs/VAULT-ANAHTAR-EMANETI.md`); tablo satırı güncellenmemişti. Denetim/doğrulama
+kuruldu (`docs/VAULT-KEY-ESCROW.md`); tablo satırı güncellenmemişti. Denetim/doğrulama
 belgelerinde **durum satırı kanıt değildir** — bu, aynı sınıfın bu depodaki 11. vakası.
 
 Yanlış etiketin bedeli soyut değil: "❌ AÇIK" okuyan biri **zaten kurulu ve geçerli** bir
@@ -608,19 +608,19 @@ gerçek açık maddeyi (makine-dışı kopya) de gizliyordu.
 
 ```bash
 docker compose -f infra/docker/docker-compose.vault.yml up -d
-python tools/dev/vault_emanet.py --ac        # Vault her restart'ta MÜHÜRLÜ başlar
-python tools/dev/vault_emanet.py --durum
+python tools/dev/vault_escrow.py --ac        # Vault her restart'ta MÜHÜRLÜ başlar
+python tools/dev/vault_escrow.py --durum
 #   MUHURLU : False
 #   KV mount: VAR
 #   EMANET  : VAR (surum 1) alanlar=['_not','_veri_koku',
 #             'auto.patient_fernet_key','auto.sqlcipher_key']
 
-python tools/dev/vault_emanet.py --dogrula
+python tools/dev/vault_escrow.py --dogrula
 #   ✓ auto.sqlcipher_key      : guncel
 #   ✓ auto.patient_fernet_key : guncel
 #   SONUC: EMANET GUNCEL.
 
-python tools/dev/vault_emanet.py --tatbikat   # KURTARMA token'ı gizli istemle sorulur (ya da --token) — aşağıya bakın
+python tools/dev/vault_escrow.py --tatbikat   # KURTARMA token'ı gizli istemle sorulur (ya da --token) — aşağıya bakın
 #   [0] kurtarma token'i gecerli; kalan omur ~3650 gun
 #   patients.db                ACILDI (2 tablo)   patients=1
 #   pemf_treatment_history.db  ACILDI (15 tablo)  treatment_sessions=12

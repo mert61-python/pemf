@@ -17,7 +17,7 @@
  * kaldırılırsa yatay telefon satırı KIRILIR.
  */
 import { getDesign } from "@/theme/design";
-import { cihaziKur } from "@/theme/__tests__/olcek";
+import { cihaziKur } from "@/theme/__tests__/scale";
 
 afterEach(() => {
   jest.resetModules();

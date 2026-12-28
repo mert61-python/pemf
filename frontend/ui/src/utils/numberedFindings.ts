@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Görüntüdeki numaralar ile yanındaki listenin eşlemesi (sunucunun `image_findings` alanı, `cv_ortak/image_findings.py`).
+ * Görüntüdeki numaralar ile yanındaki listenin eşlemesi (sunucunun `image_findings` alanı, `cv_common/image_findings.py`).
  *
  * Az bulguda her bulgunun kendi numarası vardır ("1 2 Eritrosit … 2"). Yüzlerce hücrede tek tek numara görüntüyü örter: o zaman her TÜR bir
  * numara alır ve görüntüdeki her hücre türünün numarasını taşır. İki durumda da görüntüdeki numara listedekiyle aynıdır.

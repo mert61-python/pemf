@@ -17,8 +17,8 @@ import pytest
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from pemf_testkit import ai_pro_aparati as ap
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_rig as ap
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -75,7 +75,7 @@ def _is_active(o) -> bool:
 
 
 def test_CRITICAL_reset_during_manual_session_closes_it_as_STOPPED_with_real_duration(o):
-    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_rig as ap
 
     sid = _start_manual(o)
     assert ap.calisan(o), "ön koşul: bobinler çalışmalı"
@@ -93,7 +93,7 @@ def test_CRITICAL_reset_during_manual_session_closes_it_as_STOPPED_with_real_dur
 
 
 def test_CRITICAL_reset_during_AI_Pro_session_closes_it(o):
-    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_rig as ap
 
     _pid, r = ap.onayli_baslat(o, organ=2)
     assert r.status_code == 200, r.text[:300]
@@ -157,7 +157,7 @@ def test_without_session_reset_stays_fire_and_forget(o, monkeypatch):
 
 def test_CRITICAL_stop_is_sent_before_and_regardless_of_closing_the_session(o, monkeypatch):
     """Kapatma yolu patlasa da STOP gitmiş olmalı (ACİL DURDUR ilkesi: durdurma hiçbir kayda bağlanmaz)."""
-    from pemf_testkit import ai_pro_aparati as ap
+    from pemf_testkit import ai_pro_rig as ap
 
     _start_manual(o)
     order: list = []

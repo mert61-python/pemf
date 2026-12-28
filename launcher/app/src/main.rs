@@ -117,7 +117,7 @@ struct Environment {
 /// Çalışan backend'i TIBBİ-GÜVENLİ durdur: ÖNCE bobinleri E-stop'la, SONRA süreci öldür.
 /// Yeniden-kurulum / onarım / kaldırma öncesi çağrılır (port çakışması + kilitli exe + enerjili
 /// bobin riskini keser). state.proc bu oturumda başlatılan backend'i tutar.
-use pemf_launcher_core::guncelleme_onayi;
+use pemf_launcher_core::update_approval;
 
 fn stop_tracked_backend(state: &AppState, root: &std::path::Path) {
     let tracked = state.proc.lock().unwrap().take();
@@ -177,7 +177,7 @@ fn stop_backend_for_teardown(
     stop_backend_for_teardown_portla(tracked, root, bellek, install::DEFAULT_PORT)
 }
 
-/// KP-5 B1 (sahip kararı 1): pencere kapanışının (`WindowEvent::Destroyed`) söküm işi — gövde `kabuk.rs`'teki kapanıştan BAYT AYNI
+/// KP-5 B1 (sahip kararı 1): pencere kapanışının (`WindowEvent::Destroyed`) söküm işi — gövde `shell.rs`'teki kapanıştan BAYT AYNI
 /// taşındı (değişken adları aynı: sahip olunan `root` / `bellek` / `sinir`); kabukta yalnız iş parçacığı / Tauri olayı kalır. Sıra
 /// DAVRANIŞLA sınanır (`KRITIK_KP5_B1_pencere_kapanis_isi_…`): STOP → yakma beklemesi → son oturum → kill → artakalan → port dosyası
 /// → hotspot. YALNIZ bu başlatıcının başlattığı (izlenen) backend için çağrılır (sahiplik kuralı kabukta AYNEN).
@@ -351,7 +351,7 @@ fn clear_port_if_stopped(root: &std::path::Path, port: Option<u16>) {
 /// `reporter_testleri` davranışsal olarak kilitliyor.)
 /// KP-6 D4 (madde 6): Tauri komut GÖVDELERİNİN dış bağı — pencere / olay yayını / oturum devri / backend hazır (`on_backend_ready`) /
 /// izlenen backend'i durdurma (`stop_tracked_backend`) / çalışan backend algılama (varsayılan port 8000'i yoklar) / rotasyon senkronu /
-/// gerçek kurulum akışları (ağ + disk + gerçek backend süreci). Üretim: `tauri::AppHandle` (impl kabuk.rs'te — İNCE S bağ, karar YOK);
+/// gerçek kurulum akışları (ağ + disk + gerçek backend süreci). Üretim: `tauri::AppHandle` (impl shell.rs'te — İNCE S bağ, karar YOK);
 /// test: kayıtçı sahte (sıra iddiası). Karar (kilit, seans kapısı, sonuç eşlemesi, temizlik, sıra) gövdelerde (`*_ile`, K) kalır.
 trait KomutOrtami: Clone + Send + Sync + 'static {
     /// Kurulum yolunun ilerleme yazıcısı (üretim: `progress_reporter` — ortak `snapshot_yazici` + olay).
@@ -447,7 +447,7 @@ trait KomutOrtami: Clone + Send + Sync + 'static {
     /// Açık uygulama penceresini yeni arayüzle yenile (üretim: `uygulama_penceresini_yenile`).
     fn uygulama_penceresini_yenile(&self, port: u16) -> bool;
     /// DK (istem 61) madde 3: önbellek zip saklama kuralı — profil kurulumu / onarım başarıyla bitince ve sağlık kapısı geçince
-    /// (üretim: `onbellek::zip_saklamasini_uygula` — gerçek disk ölçümü; kural ve eşik çekirdekte testli).
+    /// (üretim: `cache::zip_saklamasini_uygula` — gerçek disk ölçümü; kural ve eşik çekirdekte testli).
     fn zip_saklamasi(&self, manifest_raw: &str, root: &std::path::Path);
     /// Başlatıcı kurucusunu indir (üretim: `net::download_to_file` — sha / boyut / host denetimli, duraklat / iptal kablolu).
     fn kurucu_indir(
@@ -548,7 +548,7 @@ fn rotasyon_ardisik(kesin_olu: bool, ardisik: u32, esik: u32) -> (u32, bool) {
 
 /// Backend'teki devir oturumunu periyodik okuyup DÖNDÜRÜLEN jetonu diske işler.
 ///
-/// KP-6 D2 (madde 6): `oturum_rotasyon_senkronu_baslat`ın (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve yoklama aralığı ENJEKTE
+/// KP-6 D2 (madde 6): `oturum_rotasyon_senkronu_baslat`ın (shell.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve yoklama aralığı ENJEKTE
 /// (üretim: gerçek kök + 60 sn; test: geçici kök + kısa aralık, rastgele portta sahte backend). Döngü, guard ve çekme AYNEN. Thread açıldıysa
 /// tutamacı döner (testler bitişini bekler; kabuk yok sayar).
 fn oturum_rotasyon_senkronu_baslat_ile(
@@ -620,7 +620,7 @@ fn uygulama_url(port: u16, installed: &[String]) -> String {
 }
 
 /// LN L9 · D2.E01 (WebView2 kolu) · İG-6.20: uygulama penceresindeki indirmenin kararı (saf — testli). Eskiden `on_download`
-/// kayıtlı DEĞİLDİ → indirme WebView2'nin varsayılanına kalıyordu (saha notu 09-11 `dosyaIndir.ts`: "sessizce ölüyordu"; wry kaynağı:
+/// kayıtlı DEĞİLDİ → indirme WebView2'nin varsayılanına kalıyordu (saha notu 09-11 `downloadFile.ts`: "sessizce ölüyordu"; wry kaynağı:
 /// işleyici yoksa `DownloadStarting`'e abone olunmaz). Artık açık karar:
 ///   * uygulamanın KENDİ kökeni (`http://127.0.0.1:<port>` / `localhost` / `[::1]`), o kökenin `blob:` adresi ve `data:` → İZİN
 ///     (WebView2'nin önerdiği hedef: kullanıcının İndirilenler klasörü);
@@ -681,7 +681,7 @@ fn indirme_olayi_karari(olay: IndirmeOlayi<'_>, port: u16, ac: impl FnOnce(&str)
     }
 }
 
-/// INC-C-28: açık uygulama penceresinin BAĞLI olduğu backend portu. Pencere kapanımları (`on_download`, `on_page_load` — kabuk.rs) kurulurken
+/// INC-C-28: açık uygulama penceresinin BAĞLI olduğu backend portu. Pencere kapanımları (`on_download`, `on_page_load` — shell.rs) kurulurken
 /// yakalanan portla kalıyordu: backend yeniden başlayıp başka porta geçince PDF / CSV indirmesi (`blob:` — kendi kökeni) "başka köken" diye
 /// REDDEDİLİYOR, yükleme doğrulaması ölü portu yokluyordu. Pencere açılırken ve yenilenirken yazılır, kapanımlar O AN okur.
 static PENCERE_PORTU: AtomicU16 = AtomicU16::new(0);
@@ -697,13 +697,13 @@ fn indirme_adresi_denetle(url: &str) -> Result<(), String> {
         "https://github.com/mert61-python/pemf-update/",
     ];
     if !ALLOWED.iter().any(|p| url.starts_with(p)) {
-        return Err(pemf_launcher_core::dil::t_ile("rust.hata.indirmeAdresiIzinsiz", &[("url", &url.to_string())]));
+        return Err(pemf_launcher_core::lang::t_ile("rust.hata.indirmeAdresiIzinsiz", &[("url", &url.to_string())]));
     }
     // Derinlik-savunması: open_browser artık rundll32 kullansa da (kabuk yok), manifest-türevi
     // URL'yi asla riske atma — kabuk-metakarakteri, kontrol-karakteri veya boşluk içeren URL'yi
     // reddet. Meşru GitHub/Vercel indirme URL'lerinde bunlar bulunmaz.
     if url.len() > 2048 || url.chars().any(|c| c.is_control() || "&|^<>\"'`{} \t\r\n".contains(c)) {
-        return Err(pemf_launcher_core::dil::t("rust.hata.indirmeAdresiGecersizKarakter"));
+        return Err(pemf_launcher_core::lang::t("rust.hata.indirmeAdresiGecersizKarakter"));
     }
     Ok(())
 }
@@ -712,9 +712,9 @@ fn indirme_adresi_denetle(url: &str) -> Result<(), String> {
 /// olmalı; `"` / CR / LF `cmd /S /C ""<yol>""` alıntısını bozar → reddedilir.
 #[cfg(windows)]
 fn yardimci_batch_yolu(bat: &std::path::Path) -> Result<&str, String> {
-    let yol = bat.to_str().ok_or_else(|| pemf_launcher_core::dil::t("rust.hata.yardimciBatchYoluUtf8"))?;
+    let yol = bat.to_str().ok_or_else(|| pemf_launcher_core::lang::t("rust.hata.yardimciBatchYoluUtf8"))?;
     if yol.contains('"') || yol.contains('\r') || yol.contains('\n') {
-        return Err(pemf_launcher_core::dil::t("rust.hata.yardimciBatchYoluGuvensiz"));
+        return Err(pemf_launcher_core::lang::t("rust.hata.yardimciBatchYoluGuvensiz"));
     }
     Ok(yol)
 }
@@ -722,9 +722,9 @@ fn yardimci_batch_yolu(bat: &std::path::Path) -> Result<&str, String> {
 /// KP-5 B3: erken ölen (300 ms içinde rc≠0) yardımcı batch'in iletisi — çıkış kodu yoksa "yok" — `yardimci_batch_baslat`tan ayrıldı.
 #[cfg(windows)]
 fn yardimci_hemen_sonlandi_iletisi(kod: Option<i32>, bat: &std::path::Path) -> String {
-    let kod = kod.map(|k| k.to_string()).unwrap_or_else(|| pemf_launcher_core::dil::t("rust.hata.yok"));
+    let kod = kod.map(|k| k.to_string()).unwrap_or_else(|| pemf_launcher_core::lang::t("rust.hata.yok"));
     let yol = bat.display().to_string();
-    pemf_launcher_core::dil::t_ile("rust.hata.yardimciHemenSonlandi", &[("kod", &kod), ("yol", &yol)])
+    pemf_launcher_core::lang::t_ile("rust.hata.yardimciHemenSonlandi", &[("kod", &kod), ("yol", &yol)])
 }
 
 /// Ev dizini için ortam-değişkeni ÖNCELİK sırası (saf → test edilebilir; env yarışı yok).
@@ -771,7 +771,7 @@ fn profilleri_getir(
     su_root: &std::path::Path,
 ) -> Result<serde_json::Value, String> {
     let raw = cek()
-        .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.manifestIndirilemedi", &[("e", &e.to_string())]))?;
+        .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.manifestIndirilemedi", &[("e", &e.to_string())]))?;
 
     let manifest =
         pemf_launcher_core::Manifest::parse(&raw).map_err(|e| e.to_string())?;
@@ -838,7 +838,7 @@ fn profilleri_getir(
 /// SEÇİLEN PROFİLLERİ kur ve başlat. İlerleme `install://progress` olayıyla akar.
 /// `profiles`: bir veya birden çok profil ("home"/"vet"/"research") — çoklu seçim desteklenir.
 ///
-/// KP-6 D4 (madde 6): `install_and_launch` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: pencere / olay /
+/// KP-6 D4 (madde 6): `install_and_launch` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: pencere / olay /
 /// devir / gerçek akış) ENJEKTE. Kilit, sıra, sonuç eşlemesi ve temizlik AYNEN.
 async fn install_and_launch_ile<O: KomutOrtami>(
     ortam: &O,
@@ -905,7 +905,7 @@ async fn install_and_launch_ile<O: KomutOrtami>(
             .map_err(|e| e.to_string())
     })
     .await
-    .unwrap_or_else(|e| Err(pemf_launcher_core::dil::t_ile("rust.hata.kurulumGorevCoktu", &[("e", &e.to_string())])));
+    .unwrap_or_else(|e| Err(pemf_launcher_core::lang::t_ile("rust.hata.kurulumGorevCoktu", &[("e", &e.to_string())])));
 
     match result {
         Ok(InstallOutcome::Ready(child, url, port)) => {
@@ -1038,15 +1038,15 @@ fn pencereyi_calisana_bagla<O: KomutOrtami>(ortam: &O, port: u16) {
 /// Başlat: KURULU uygulamanın backend'ini başlat (indirme YOK). Zaten çalışıyorsa tarayıcıyı
 /// yeniden açar. "Hazır!" ekranındaki büyük Başlat düğmesi bunu çağırır.
 ///
-/// KP-6 D4 (madde 6): `start_installed` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; zaten-çalışıyor
+/// KP-6 D4 (madde 6): `start_installed` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; zaten-çalışıyor
 /// / sahiplenme (önce çek → sonra devret → rotasyon) / yeni başlatma dalları AYNEN.
 async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::path::PathBuf) -> Result<String, String> {
     if !install::backend_path(&root).exists() {
         // DC-01: başka pencere tam takas yaparken exe bir an yerinde değildir → "kurulu değil" yanlış neden olurdu
         return Err(if install::kurulum_kilidi_tutuluyor_mu(&root) {
-            pemf_launcher_core::dil::t("rust.hata.baslatBaskaPencereKuruyor")
+            pemf_launcher_core::lang::t("rust.hata.baslatBaskaPencereKuruyor")
         } else {
-            pemf_launcher_core::dil::t("rust.hata.uygulamaKuruluDegil")
+            pemf_launcher_core::lang::t("rust.hata.uygulamaKuruluDegil")
         });
     }
     // YS3 d · B12 (YG2, LattePanda): "app" penceresi kapatılıp HEMEN Başlat → kapanış işi (Destroyed: STOP → yakma beklemesi → son
@@ -1058,7 +1058,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
     let azami = ortam.baslat_sokum_azami();
     let bitti = tauri::async_runtime::spawn_blocking(move || sokum_bitene_kadar_bekle(&sokum, azami)).await.unwrap_or(false);
     if !bitti {
-        return Err(pemf_launcher_core::dil::t("rust.hata.uygulamaHalaKapaniyor"));
+        return Err(pemf_launcher_core::lang::t("rust.hata.uygulamaHalaKapaniyor"));
     }
     // Zaten bu oturumda çalışıyorsa: yeni süreç başlatma, uygulamayı pencerede tekrar göster.
     let running_port = state.proc.lock().unwrap().as_ref().map(|(_, p)| *p);
@@ -1072,7 +1072,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
     let (ortam_k, root_k) = (ortam.clone(), root.clone());
     let karar = tauri::async_runtime::spawn_blocking(move || baslat_karari(&ortam_k, &root_k))
         .await
-        .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.baslatmaGorevCoktu", &[("e", &e.to_string())]))?;
+        .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.baslatmaGorevCoktu", &[("e", &e.to_string())]))?;
 
     // DENETİM 2026-08-04: BAŞKA bir launcher instance'ı (ya da çökmüş bir önceki oturum) backend'i
     // çalıştırıyor olabilir. Eskiden yalnız KENDİ state.proc'umuza bakılıyordu → İKİNCİ bir backend
@@ -1123,12 +1123,12 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
             return Ok(backend::app_url(port));
         }
         // DC-06: pencere öne GETİRİLMEZ — kullanıcı donuk pencereye değil, nedeni ve ne yapacağını yazan başlatıcıya bakar.
-        BaslatKarari::Yanitsiz => return Err(pemf_launcher_core::dil::t("rust.hata.uygulamaYanitVermiyor")),
+        BaslatKarari::Yanitsiz => return Err(pemf_launcher_core::lang::t("rust.hata.uygulamaYanitVermiyor")),
         _ => {}
     }
     // DC-01 (INC-C-36): başka pencere kurulum / güncelleme yaparken yeni backend BAŞLATILMAZ (değişen ağaçtan açılır, takası kilitlerdi).
     if install::kurulum_kilidi_tutuluyor_mu(&root) {
-        return Err(pemf_launcher_core::dil::t("rust.hata.baslatBaskaPencereKuruyor"));
+        return Err(pemf_launcher_core::lang::t("rust.hata.baslatBaskaPencereKuruyor"));
     }
 
     // INC-C-4: Başlat'ın `ready` görüntüsü sonraki akışa (Onar / profil kurulumu / güncelleme) kalmasın.
@@ -1141,7 +1141,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
         ortam2.backend_baslat(&root2, &mut on).map_err(|e| e.to_string())
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.baslatmaGorevCoktu", &[("e", &e.to_string())]))?;
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.baslatmaGorevCoktu", &[("e", &e.to_string())]))?;
 
     match result {
         Ok((child, url, port)) => {
@@ -1159,7 +1159,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
 
 /// INC-C-35 (2)(3)(7) (R243 erken inceleme C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): arayüz, akışın durdurduğu uygulamayı KENDİLİĞİNDEN yeniden
 /// açmadan önce sorar — geri alınamamış (doğrulanmamış) sürüm, yarım ağaç ya da başka pencerenin süren kurulumu varken hayır.
-/// `kendiliginden_baslatilabilir` komutunun (kabuk.rs) gövdesi; kök ENJEKTE. Dönüş: `true` ya da NEDEN (`"kilit"` = başka pencere kuruyor,
+/// `kendiliginden_baslatilabilir` komutunun (shell.rs) gövdesi; kök ENJEKTE. Dönüş: `true` ya da NEDEN (`"kilit"` = başka pencere kuruyor,
 /// beklemek yeter · `"kurulum"` = yarım / doğrulanmamış kurulum, onarım gerekir) — DC-03: arayüz iki durumda aynı öğüdü vermez.
 fn kendiliginden_baslatilabilir_ile(state: &AppState, root: &std::path::Path) -> serde_json::Value {
     let onarim = state.onarim_gerekli.load(Ordering::Relaxed).then_some(flow::ENGEL_KURULUM);
@@ -1172,7 +1172,7 @@ fn kendiliginden_baslatilabilir_ile(state: &AppState, root: &std::path::Path) ->
 /// Onar: kurulu profilleri (+base) yeniden doğrula/çıkar (bozuk/eksik dosyaları onarır), sonra
 /// backend'i başlat. İlerleme `install://progress` ile akar.
 ///
-/// KP-6 D4 (madde 6): `repair` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; kilit, KESİN-seans
+/// KP-6 D4 (madde 6): `repair` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; kilit, KESİN-seans
 /// kapısı (`Some(true)`), E-stop + kill, sonuç eşlemesi AYNEN.
 async fn repair_ile<O: KomutOrtami>(
     ortam: &O,
@@ -1200,7 +1200,7 @@ async fn repair_ile<O: KomutOrtami>(
     // (sırrı kanıtlayamayan GERÇEK PEMF backend'inin süren seansı "seans sürüyor" denmeden kesiliyordu).
     if let Some(p) = ortam.calisan_backend(&root).or_else(|| ortam.seans_kapisi_backendi(&root)) {
         if backend::session_active(p) == Some(true) {
-            return Err(pemf_launcher_core::dil::t("rust.hata.onarimSeansSuruyor"));
+            return Err(pemf_launcher_core::lang::t("rust.hata.onarimSeansSuruyor"));
         }
     }
     ortam.izlenen_backendi_durdur(state, &root);
@@ -1239,7 +1239,7 @@ async fn repair_ile<O: KomutOrtami>(
             .map_err(|e| e.to_string())
     })
     .await
-    .unwrap_or_else(|e| Err(pemf_launcher_core::dil::t_ile("rust.hata.onarimGorevCoktu", &[("e", &e.to_string())])));
+    .unwrap_or_else(|e| Err(pemf_launcher_core::lang::t_ile("rust.hata.onarimGorevCoktu", &[("e", &e.to_string())])));
 
     match result {
         Ok(InstallOutcome::Ready(child, url, port)) => {
@@ -1277,7 +1277,7 @@ async fn repair_ile<O: KomutOrtami>(
 /// kancasi `proc`u None bulur ve hicbir sey yapmaz (iki yolun ayni backend'i yarista E-stop'suz
 /// oldurmesi imkansiz).
 ///
-/// KP-6 D4 (madde 6): `remove_profiles` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; sıra (kilit →
+/// KP-6 D4 (madde 6): `remove_profiles` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`) ENJEKTE; sıra (kilit →
 /// seans kapısı → E-stop + kill → "app" penceresini kapat → kaldır) ve ilerleme YAYINLAMAMA AYNEN.
 async fn remove_profiles_ile<O: KomutOrtami>(
     ortam: &O,
@@ -1291,7 +1291,7 @@ async fn remove_profiles_ile<O: KomutOrtami>(
     if let Some(p) = ortam.calisan_backend(&root).or_else(|| ortam.seans_kapisi_backendi(&root)) {
         if backend::session_active(p) == Some(true) {
             return Err(
-                pemf_launcher_core::dil::t("rust.hata.profilKaldirmaSeansSuruyor"),
+                pemf_launcher_core::lang::t("rust.hata.profilKaldirmaSeansSuruyor"),
             );
         }
     }
@@ -1306,7 +1306,7 @@ async fn remove_profiles_ile<O: KomutOrtami>(
         ortam2.profilleri_kaldir(&root2, &manifest, &profiles, &mut |_| {}).map_err(|e| e.to_string())
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.profilKaldirmaGorevCoktu", &[("e", &e.to_string())]))??;
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.profilKaldirmaGorevCoktu", &[("e", &e.to_string())]))??;
 
     Ok(serde_json::json!({
         "status": "ok",
@@ -1324,18 +1324,18 @@ fn aktif_seans_kapisi_portla(root: &std::path::Path, varsayilan_port: u16) -> Re
     match backend::session_active(p) {
         Some(false) => {}
         Some(true) => return Err(
-            pemf_launcher_core::dil::t("rust.hata.guncellemeSeansSuruyor"),
+            pemf_launcher_core::lang::t("rust.hata.guncellemeSeansSuruyor"),
         ),
         None => return Err(
-            pemf_launcher_core::dil::t("rust.hata.guncellemeBackendYanitsiz"),
+            pemf_launcher_core::lang::t("rust.hata.guncellemeBackendYanitsiz"),
         ),
     }
     // LN L3 · Y82: backend STM32 firmware'i YAKIYORSA güncelleme ERTELENİR — self-update'in NSIS kancası backend'i öldürür, runtime
     // güncellemesi de söker; yakma yarıda kalırdı. Bilinmiyorsa (yanıt yok) seans kuralıyla aynı: ertele.
     match backend::yakma_suruyor_mu(p, std::time::Duration::from_secs(3)) {
         Some(false) => Ok(()),
-        Some(true) => Err(pemf_launcher_core::dil::t("rust.hata.guncellemeYakmaSuruyor")),
-        None => Err(pemf_launcher_core::dil::t("rust.hata.guncellemeBackendYanitsiz")),
+        Some(true) => Err(pemf_launcher_core::lang::t("rust.hata.guncellemeYakmaSuruyor")),
+        None => Err(pemf_launcher_core::lang::t("rust.hata.guncellemeBackendYanitsiz")),
     }
 }
 
@@ -1378,7 +1378,7 @@ fn check_runtime_update_ile(root: &std::path::Path, manifest_raw: String) -> Res
     let _ = flow::adopt_unknown_models(&manifest_raw, &root);
     // DK (istem 61) madde 1 GÖÇ: listesi olmayan eski kurulumda profil dosya listesi zip'ten (yalnız zip sha'sı kayıtla tutarsa) —
     // güncelleme zip'i üzerine yazmadan ÖNCE (yetim temizliği eski listeye dayanır). Bu gövde zaten arka plan iş parçacığında.
-    pemf_launcher_core::model_listesi::listeleri_gocla(&manifest_raw, &root);
+    pemf_launcher_core::model_list::listeleri_gocla(&manifest_raw, &root);
     let plan = flow::pending_updates(&manifest_raw, &root).map_err(|e| e.to_string())?;
     Ok(plan_to_json(&plan))
 }
@@ -1398,17 +1398,17 @@ fn guncelleme_ozeti_ile(root: &std::path::Path, manifest_raw: String, simdi: u64
     let launcher_otomatik = manifest.launcher_guncellemesi(kendi).is_some_and(|l| {
         install::selfupdate_auto_allowed(&root, &l.version) && install::rollout_dilimi(&root) < l.rollout
     });
-    let kayit = guncelleme_onayi::oku(&root);
-    if kayit.as_ref().is_some_and(|k| !guncelleme_onayi::yas_gecerli(k, simdi)) {
-        guncelleme_onayi::temizle(&root); // haftalar önceki onay habersiz kurulum doğurmaz
+    let kayit = update_approval::oku(&root);
+    if kayit.as_ref().is_some_and(|k| !update_approval::yas_gecerli(k, simdi)) {
+        update_approval::temizle(&root); // haftalar önceki onay habersiz kurulum doğurmaz
     }
-    let oz = guncelleme_onayi::ozet(
+    let oz = update_approval::ozet(
         &manifest,
         &plan,
         kendi,
         &install::kurulu_surum(&root),
         launcher_otomatik,
-        kayit.as_ref().filter(|k| guncelleme_onayi::yas_gecerli(k, simdi)),
+        kayit.as_ref().filter(|k| update_approval::yas_gecerli(k, simdi)),
         simdi,
     );
     serde_json::to_value(oz).map_err(|e| e.to_string())
@@ -1417,9 +1417,9 @@ fn guncelleme_ozeti_ile(root: &std::path::Path, manifest_raw: String, simdi: u64
 /// KP-4 A2c (Y257 a): `guncelleme_onayini_kaydet`in gövdesi — kök ve ŞİMDİ ENJEKTE.
 fn onay_kaydet_ile(root: &std::path::Path, manifest_raw: &str, launcher_hedefi: Option<&str>, simdi: u64) -> Result<(), String> {
     let plan = flow::pending_updates(manifest_raw, root).map_err(|e| e.to_string())?;
-    let kayit = guncelleme_onayi::onay_kaydi_kur(&plan, launcher_hedefi, simdi);
-    guncelleme_onayi::kaydet(root, &kayit)
-        .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.onayKaydiYazilamadi", &[("e", &e.to_string())]))
+    let kayit = update_approval::onay_kaydi_kur(&plan, launcher_hedefi, simdi);
+    update_approval::kaydet(root, &kayit)
+        .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.onayKaydiYazilamadi", &[("e", &e.to_string())]))
 }
 
 /// `guncelleme_engeli` sonucunun JSON'u (saf — testli).
@@ -1437,7 +1437,7 @@ fn guncelleme_engeli_json(kapi: Result<(), String>) -> serde_json::Value {
 /// onayından (ya da zorunlu güncellemeden) SONRA çağırır ve indirme bitince kurulum "bir sonraki açılışı" BEKLEMEZ —
 /// seans kapısından (`guncelleme_engeli`) geçip `apply_runtime_update` ile sürer, uygulama kendiliğinden yeniden açılır.
 ///
-/// KP-6 D3 (madde 6): `prefetch_runtime_update` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve indirici ENJEKTE (üretim:
+/// KP-6 D3 (madde 6): `prefetch_runtime_update` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve indirici ENJEKTE (üretim:
 /// gerçek kök + `flow::prefetch_updates`; test: geçici kök + sahte indirici). Kilit yoklaması, ayrı ilerleme kanalı, duraklat / iptal kablosu
 /// ve durum eşlemesi AYNEN.
 async fn prefetch_runtime_update_ile(
@@ -1504,7 +1504,7 @@ async fn prefetch_runtime_update_ile(
         })
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.arkaPlanIndirmeCoktu", &[("e", &e.to_string())]))?;
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.arkaPlanIndirmeCoktu", &[("e", &e.to_string())]))?;
     // Bittiğinde kanalı KAPAT: UI bunu "indirme tamamlandı" olarak okur ve yoklamayı durdurur.
     // Aksi halde son snapshot ekranda donmuş bir yüzde olarak kalırdı.
     *store.lock().unwrap() = None;
@@ -1528,7 +1528,7 @@ async fn prefetch_runtime_update_ile(
 /// kapısından geçmesidir. Duraklat/İptal aynı `state.control` üzerinden çalışır → 1,3 GB'lık bir
 /// indirme kullanıcıyı açılışta hapsedemez.
 ///
-/// KP-6 D6 (madde 6): `apply_runtime_update` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: seans kapısı,
+/// KP-6 D6 (madde 6): `apply_runtime_update` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: seans kapısı,
 /// güncelleme akışı, kimlikli başlatma, pencere yenileme / devir / hazır) ENJEKTE. dbReady kapısı, firmware kararı, E-stop'lu söküm, deneme
 /// sayacı, geri alma, onay ve sıra GERÇEK çağrılarla AYNEN.
 async fn apply_runtime_update_ile<O: KomutOrtami>(
@@ -1670,7 +1670,7 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
         }
     })
     .await
-    .unwrap_or_else(|e| Err(pemf_launcher_core::dil::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", &e.to_string())])));
+    .unwrap_or_else(|e| Err(pemf_launcher_core::lang::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", &e.to_string())])));
 
     let sonuc = match sonuc {
         Ok(s) => s,
@@ -1712,7 +1712,7 @@ const KOD_FIRMWARE_UYUMSUZ: &str = "firmware_uyumsuz";
 /// LN L2 · Y16 + Y81: yeni sürüm açıldı ama backend "client geri alınmalı" dedi (kart yazılımı uyumsuz, ileri gidilemiyor).
 /// Sıra dbReady dalıyla AYNI: ⚠️ E-stop → kill (`stop_backend_for_teardown`) → deneme sayacı (döngü kırıcı: aynı hedef 2 kez geri
 /// alınınca otomatik kurulum durur) → eski sürüme dön. Kendi fonksiyonunda: o dalın satırları Python kapılarının TEK geçmesi gereken
-/// çapalarıdır (`tools/testkit/src/pemf_testkit/launcher_onay_karari.py`).
+/// çapalarıdır (`tools/testkit/src/pemf_testkit/launcher_ok_decision.py`).
 fn firmware_uyumsuz_geri_al(
     child: std::process::Child,
     port: u16,
@@ -1725,7 +1725,7 @@ fn firmware_uyumsuz_geri_al(
     flow::geri_almayi_kaydet(root, manifest_raw);
     let geri_alma_hatasi = flow::guncellemeyi_geri_al(root, geri).err().map(|x| x.to_string());
     GuncellemeSonucu::GeriAlindi {
-        sebep: pemf_launcher_core::dil::t("rust.hata.guncellemeFirmwareUyumsuz"),
+        sebep: pemf_launcher_core::lang::t("rust.hata.guncellemeFirmwareUyumsuz"),
         geri_alma_hatasi,
         kod: Some(KOD_FIRMWARE_UYUMSUZ),
     }
@@ -1767,7 +1767,7 @@ enum GuncellemeSonucu {
 /// BİTMEDEN çağrılmaz — aksi halde süreç, bobin durdurma uçarken çıkar (ESP bobinleri 6-8'in
 /// link-watchdog'u YOKTUR).
 ///
-/// KP-6 D5 (madde 6): `uninstall` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: söküm, yükseltilmiş betik,
+/// KP-6 D5 (madde 6): `uninstall` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kök ve dış bağ (`KomutOrtami`: söküm, yükseltilmiş betik,
 /// kaldırıcı yolu / başlatma, çıkış) ENJEKTE. Kilit, sıra (E-stop + kill → güvenlik duvarı temizliği (hatası YUTULUR) → kaldırıcı → çıkış)
 /// ve "kaldırıcı yoksa ÇIKMA" kuralı AYNEN.
 async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::path::PathBuf) -> Result<(), String> {
@@ -1784,7 +1784,7 @@ async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::p
         ortam2.sokum(tracked, &root2, bellek2);
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.kaldirmaHazirligiCoktu", &[("e", &e.to_string())]))?;
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.kaldirmaHazirligiCoktu", &[("e", &e.to_string())]))?;
 
     #[cfg(windows)]
     {
@@ -1806,7 +1806,7 @@ async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::p
         // adlı kuralı (başka program) KALIR (D5 I-1 değişmezi; eskiden adla hepsi siliniyordu → servis LAN'ı sessizce kapanırdı).
         let fw_temizlik = ortam.ps_yukselterek_kos_kodlu(&pemf_launcher_core::firewall::silme_betigi(&install::backend_path(&root)));
         if let Ok(kod) = &fw_temizlik {
-            eprintln!("[uninstall] güvenlik duvarı temizliği çıkış kodu {kod}{} (0 = tamam) — kaldırma sürer", if *kod == pemf_launcher_core::paylasim::KOD_UAC_REDDEDILDI { format!(": {}", pemf_launcher_core::dil::t("rust.hata.yoneticiIzniVerilmedi")) } else { String::new() });
+            eprintln!("[uninstall] güvenlik duvarı temizliği çıkış kodu {kod}{} (0 = tamam) — kaldırma sürer", if *kod == pemf_launcher_core::share::KOD_UAC_REDDEDILDI { format!(": {}", pemf_launcher_core::lang::t("rust.hata.yoneticiIzniVerilmedi")) } else { String::new() });
         }
         if let Err(e) = fw_temizlik {
             eprintln!("[uninstall] güvenlik duvarı kuralları temizlenemedi (yok sayıldı): {e}");
@@ -1818,7 +1818,7 @@ async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::p
             .kaldirici_yolu()
             .filter(|p| p.exists())
             .ok_or_else(|| {
-                pemf_launcher_core::dil::t("rust.hata.kaldiriciYok")
+                pemf_launcher_core::lang::t("rust.hata.kaldiriciYok")
             })?;
         ortam.kaldiriciyi_baslat(&uninstaller)?;
         ortam.cik(); // launcher ÇIKMALI ki uninstaller çalışan PEMFVetClient.exe'yi silebilsin
@@ -1828,7 +1828,7 @@ async fn uninstall_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::p
     {
         let _ = ortam; // mac/linux: platform paket-kaldırıcısı ayrı → indirilen payload'u temizle
         install::remove_install(&root)
-            .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.kaldirmaBasarisiz", &[("e", &e.to_string())]))
+            .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.kaldirmaBasarisiz", &[("e", &e.to_string())]))
     }
 }
 
@@ -1880,7 +1880,7 @@ impl AuthStatus {
 /// düzelttiğimiz kilidin aynısını kimlik katmanında geri getirmiş oluruz. Jetonun tazeliği
 /// bulut senkronizasyonu için önemlidir, cihazın çalışması için değil.
 ///
-/// KP-7 A2 (madde 2): `auth_status` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve dış bağ (`KomutOrtami`: sessiz
+/// KP-7 A2 (madde 2): `auth_status` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve dış bağ (`KomutOrtami`: sessiz
 /// yenileme) ENJEKTE. Sıra ve iletiler AYNEN.
 async fn auth_status_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::path::PathBuf) -> Result<AuthStatus, String> {
     // KP-5 B4: kararlar `oturum_ilk_durum` / `oturum_yenileme_sonucu`nda (kök, bellek, saat ve yenileyici ENJEKTE — testli); burada yalnız
@@ -1888,7 +1888,7 @@ async fn auth_status_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std:
     let (bellek, root2) = (state.session.clone(), root.clone());
     let ilk = tauri::async_runtime::spawn_blocking(move || oturum_ilk_durum(&bellek, &root2, auth::now_unix()))
         .await
-        .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.oturumOkumaGorevCoktu", &[("e", &e.to_string())]))?;
+        .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.oturumOkumaGorevCoktu", &[("e", &e.to_string())]))?;
     let kayitli = match ilk {
         OturumIlkDurum::Sonuc(durum) => return Ok(durum),
         OturumIlkDurum::Yenile(kayitli) => kayitli,
@@ -1898,7 +1898,7 @@ async fn auth_status_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std:
         oturum_yenileme_sonucu(&bellek, &root, kayitli, |rt, eposta| o.oturumu_yenile(rt, eposta))
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.oturumYenilemeGorevCoktu", &[("e", &e.to_string())]))
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.oturumYenilemeGorevCoktu", &[("e", &e.to_string())]))
 }
 
 /// `auth_status`un ilk evresinin sonucu: ya karar verildi (bellek / kayıt yok / taze kayıt) ya da kayıtlı oturum sessiz yenilenmeli.
@@ -2048,7 +2048,7 @@ struct GirisHatasi {
 ///
 /// GÜVENLİK: parola YALNIZ burada geçer; hiçbir yere yazılmaz, hata metinlerine konmaz.
 ///
-/// KP-7 A2 (madde 2): `auth_login` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü (`kok`) ve dış bağ (`KomutOrtami`:
+/// KP-7 A2 (madde 2): `auth_login` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü (`kok`) ve dış bağ (`KomutOrtami`:
 /// giriş isteği, çalışan backend hedefi, oturum devri) ENJEKTE. Sıra ve hata eşlemesi AYNEN.
 async fn auth_login_ile<O: KomutOrtami>(
     ortam: &O,
@@ -2061,7 +2061,7 @@ async fn auth_login_ile<O: KomutOrtami>(
     let (e, p, o) = (email.trim().to_string(), password, ortam.clone());
     let sonuc = tauri::async_runtime::spawn_blocking(move || o.giris_yap(&e, &p)).await.map_err(|err| GirisHatasi {
         kod: "gorev_coktu",
-        mesaj: pemf_launcher_core::dil::t_ile("rust.hata.girisGorevCoktu", &[("err", &err.to_string())]),
+        mesaj: pemf_launcher_core::lang::t_ile("rust.hata.girisGorevCoktu", &[("err", &err.to_string())]),
     })?;
     // `AuthError`'ın Display'i zaten TÜRKÇE ve HTTP gövdesini yansıtmaz (bkz. core/auth.rs).
     let session = sonuc.map_err(|err| GirisHatasi { kod: err.kod(), mesaj: err.to_string() })?;
@@ -2087,7 +2087,7 @@ async fn auth_login_ile<O: KomutOrtami>(
 /// Sıra önemli: ÖNCE yerel/backend temizliği (kesin çalışır), SONRA ağ bildirimi (best-effort).
 /// Böylece internet yokken de çıkış GERÇEKTEN olur.
 ///
-/// KP-7 A2 (madde 2): `auth_logout` komutunun (kabuk.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve dış bağ (`KomutOrtami`: çalışan
+/// KP-7 A2 (madde 2): `auth_logout` komutunun (shell.rs, İNCE S kabuğu) GÖVDESİ — kurulum kökü ve dış bağ (`KomutOrtami`: çalışan
 /// backend hedefi, backend devir oturumunun temizliği, ağ çıkışı) ENJEKTE. Sıra AYNEN.
 async fn auth_logout_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::path::PathBuf) -> Result<AuthStatus, String> {
     let session = state.session.lock().unwrap().take();
@@ -2101,7 +2101,7 @@ async fn auth_logout_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std:
         })
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.cikisGorevCoktu", &[("e", &e.to_string())]))?;
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.cikisGorevCoktu", &[("e", &e.to_string())]))?;
 
     Ok(AuthStatus::cikis_yapildi(false))
 }
@@ -2145,7 +2145,7 @@ fn discard_pending_ile(root: &std::path::Path, manifest_raw: Option<String>) -> 
 /// çalıştırıp yeni launcher'ı başlatır); BAŞARISIZSA Err → UI normal boot'a düşer (güncelleme
 /// kullanıcıyı ASLA bloklamaz — internet kesik/indirme bozuksa uygulama yine açılır).
 ///
-/// KP-6 D7 (madde 6): `apply_self_update` komutunun (kabuk.rs, İNCE S kabuğu; Windows dışı ret orada) GÖVDESİ — kurulum kökü, geçici dizin
+/// KP-6 D7 (madde 6): `apply_self_update` komutunun (shell.rs, İNCE S kabuğu; Windows dışı ret orada) GÖVDESİ — kurulum kökü, geçici dizin
 /// ve dış bağ (`KomutOrtami`: seans kapısı, kurucu indirme, çalışan backend, güncelleme penceresi, yeniden başlatıcı, çıkış) ENJEKTE. Sıra ve
 /// kararlar AYNEN.
 #[cfg(windows)]
@@ -2164,7 +2164,7 @@ async fn apply_self_update_ile<O: KomutOrtami>(
     // GÜVENLİK: imzasız setup exe çalıştırılacak → SHA256 ZORUNLU (manifest host-pinli kaynaktan
     // geldiği için sha güven çıpasıdır). url host-pinlemesi download_to_file içinde uygulanır.
     if sha256.trim().is_empty() {
-        return Err(pemf_launcher_core::dil::t("rust.hata.guncellemeSha256Yok"));
+        return Err(pemf_launcher_core::lang::t("rust.hata.guncellemeSha256Yok"));
     }
     // ⚠️ DENETİM 2026-08-04: AKTİF TEDAVİ SIRASINDA GÜNCELLEME YOK.
     // Bu akış açılışta SESSİZ çalışır ve sonunda `/S` kurulum yapar; NSIS yükseltme kancası
@@ -2235,12 +2235,12 @@ async fn apply_self_update_ile<O: KomutOrtami>(
         verify::verify_file(&dest2, &sha).map_err(|e| {
             // Bozuk/sahte setup'ı ASLA çalıştırma → sil.
             let _ = std::fs::remove_file(&dest2);
-            pemf_launcher_core::dil::t_ile("rust.hata.guncellemeDogrulanamadi", &[("e", &e.to_string())])
+            pemf_launcher_core::lang::t_ile("rust.hata.guncellemeDogrulanamadi", &[("e", &e.to_string())])
         })?;
         Ok(())
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", &e.to_string())]))??;
+    .map_err(|e| pemf_launcher_core::lang::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", &e.to_string())]))??;
 
     // DENETİM 2026-08-04: denemeyi installer'ı BAŞLATMADAN ÖNCE kaydet. Kurulum "başarılı"
     // olup sürüm DEĞİŞMEZSE (manifest sürümü ile paketin gerçek sürümü ayrışmışsa) bir sonraki
@@ -2258,12 +2258,12 @@ async fn apply_self_update_ile<O: KomutOrtami>(
             match backend::session_active(p) {
                 Some(true) => {
                     return Err(
-                        pemf_launcher_core::dil::t("rust.hata.seansBasladiGuncellemeErtelendi"),
+                        pemf_launcher_core::lang::t("rust.hata.seansBasladiGuncellemeErtelendi"),
                     )
                 }
                 None => {
                     return Err(
-                        pemf_launcher_core::dil::t("rust.hata.kurulumBackendYanitsiz"),
+                        pemf_launcher_core::lang::t("rust.hata.kurulumBackendYanitsiz"),
                     )
                 }
                 Some(false) => {}
@@ -2365,7 +2365,7 @@ const YARDIMCI_BATCH_BAYRAKLARI: u32 = 0x0000_0200 /* CREATE_NEW_PROCESS_GROUP *
 fn build_relaunch_script(installer: &str, exe: &str, eski_pid: u32, pencere: Option<&str>) -> Result<String, String> {
     for p in [Some(installer), Some(exe), pencere].into_iter().flatten() {
         if p.contains('"') || p.contains('\r') || p.contains('\n') {
-            return Err(pemf_launcher_core::dil::t("rust.hata.guncellemeYoluGuvensiz"));
+            return Err(pemf_launcher_core::lang::t("rust.hata.guncellemeYoluGuvensiz"));
         }
     }
     let exe_adi = std::path::Path::new(exe)
@@ -2428,7 +2428,7 @@ fn build_relaunch_script(installer: &str, exe: &str, eski_pid: u32, pencere: Opt
 #[cfg(windows)]
 fn build_uninstall_script(uninstaller: &str) -> Result<String, String> {
     if uninstaller.contains('"') || uninstaller.contains('\r') || uninstaller.contains('\n') {
-        return Err(pemf_launcher_core::dil::t("rust.hata.kaldiriciYoluGuvensiz"));
+        return Err(pemf_launcher_core::lang::t("rust.hata.kaldiriciYoluGuvensiz"));
     }
     Ok(format!(
         "@echo off\r\n\
@@ -2470,10 +2470,10 @@ const KOD_YUKSELTILMIS_CIKIS_KODU_YOK: i32 = 1;
 /// sıfır dışı başka her kod → kodu taşıyan hata (`firewall::ekleme_hata_anahtari`) — arayüz uyarıyı KAPATMAZ.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn izin_ver_sonucu(kod: Result<i32, String>) -> Result<serde_json::Value, String> {
-    let kod = kod.map_err(|_| pemf_launcher_core::dil::t("rust.hata.guvenlikDuvariIzinYok"))?;
+    let kod = kod.map_err(|_| pemf_launcher_core::lang::t("rust.hata.guvenlikDuvariIzinYok"))?;
     match pemf_launcher_core::firewall::ekleme_hata_anahtari(kod) {
         None => Ok(serde_json::json!({ "status": "ok" })),
-        Some(anahtar) => Err(pemf_launcher_core::dil::t_ile(anahtar, &[("kod", &kod.to_string())])),
+        Some(anahtar) => Err(pemf_launcher_core::lang::t_ile(anahtar, &[("kod", &kod.to_string())])),
     }
 }
 
@@ -2503,12 +2503,12 @@ fn yedek_hedefi_durumu_ile(root: &std::path::Path) -> serde_json::Value {
 /// DK (istem 61) madde 4: `depolama_ozeti_blocking`'in gövdesi — kök ENJEKTE. Bayt olarak (arayüz biçimler). İstem 110 R1: manifest
 /// verilirse "Önbelleği temizle"nin silebileceği miktar da (`silinebilir`, kuru hesap).
 fn depolama_ozeti_ile(root: &std::path::Path, manifest_raw: Option<&str>) -> serde_json::Value {
-    serde_json::to_value(pemf_launcher_core::onbellek::depolama_ozeti(root, manifest_raw)).unwrap_or(serde_json::Value::Null)
+    serde_json::to_value(pemf_launcher_core::cache::depolama_ozeti(root, manifest_raw)).unwrap_or(serde_json::Value::Null)
 }
 
 /// DK madde 4: `onbellegi_temizle_blocking`'in gövdesi — kök ENJEKTE. Kilit / manifest hatası metin olarak döner (arayüz gösterir).
 fn onbellegi_temizle_ile(root: &std::path::Path, manifest_raw: &str) -> Result<serde_json::Value, String> {
-    let r = pemf_launcher_core::onbellek::onbellegi_temizle(manifest_raw, root)?;
+    let r = pemf_launcher_core::cache::onbellegi_temizle(manifest_raw, root)?;
     Ok(serde_json::json!({ "silinen": r.silinen_bayt, "ozet": depolama_ozeti_ile(root, Some(manifest_raw)) }))
 }
 
@@ -2526,9 +2526,9 @@ fn klasor_secici_sonucu(basarili: bool, kod: Option<i32>, stdout: &[u8], stderr:
     let yol = String::from_utf8_lossy(stdout).trim().to_string();
     let hata = String::from_utf8_lossy(stderr).trim().to_string();
     if !basarili || (yol.is_empty() && !hata.is_empty()) {
-        let kod = kod.map(|k| k.to_string()).unwrap_or_else(|| pemf_launcher_core::dil::t("rust.hata.yok"));
-        let ayrinti = if hata.is_empty() { pemf_launcher_core::dil::t("rust.hata.ayrintiYok") } else { hata };
-        return Err(pemf_launcher_core::dil::t_ile("rust.hata.klasorSecici", &[("kod", &kod), ("ayrinti", &ayrinti)]));
+        let kod = kod.map(|k| k.to_string()).unwrap_or_else(|| pemf_launcher_core::lang::t("rust.hata.yok"));
+        let ayrinti = if hata.is_empty() { pemf_launcher_core::lang::t("rust.hata.ayrintiYok") } else { hata };
+        return Err(pemf_launcher_core::lang::t_ile("rust.hata.klasorSecici", &[("kod", &kod), ("ayrinti", &ayrinti)]));
     }
     Ok(if yol.is_empty() { None } else { Some(yol) })
 }
@@ -2573,8 +2573,8 @@ fn uygulama_pencere_boyutu(wa_w: f64, wa_h: f64) -> ((f64, f64), (f64, f64)) {
 }
 
 // KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu (pencere / WebView / Tauri çalışma zamanı / gerçek platform) AYRI DOSYADA ama AYNI
-// modülde — `include!` görünürlüğü / yolları / komut kaydını değiştirmez; kapsam ölçümü kabuk.rs'i dosya adıyla dışlar.
-include!("kabuk.rs");
+// modülde — `include!` görünürlüğü / yolları / komut kaydını değiştirmez; kapsam ölçümü shell.rs'i dosya adıyla dışlar.
+include!("shell.rs");
 
 #[cfg(test)]
 mod tests {
@@ -2590,7 +2590,7 @@ mod tests {
         // `manifest.launcher` ALANINA doğrudan erişim de yasak (yalnız `manifest.launcher_guncellemesi(` yöntemi serbest).
         let src = f5_yorumlari_soy(include_str!("main.rs"));
         // KP-4 A2c: kararın gövdesi `profilleri_getir`de (kök / çekici enjekte); kabuk `fetch_profiles_blocking` yalnız bağlar.
-        let ks = kabuk_soy(); // KP-5 B2: ince kabuk kabuk.rs'te (S); karar main.rs `profilleri_getir`de
+        let ks = kabuk_soy(); // KP-5 B2: ince kabuk shell.rs'te (S); karar main.rs `profilleri_getir`de
         let kabuk = &ks[ks.find(concat!("fn fetch_profiles_", "blocking(")).expect("fetch_profiles_blocking yok")..];
         let kabuk = &kabuk[..kabuk.find("\n\u{7d}").expect("kabuk sonu yok")];
         assert!(kabuk.contains("profilleri_getir(") && !kabuk.contains("launcher_guncellemesi"), "kabuk karar içeriyor / gövdeye bağlanmıyor");
@@ -2611,7 +2611,7 @@ mod tests {
     #[test]
     fn KRITIK_bekleyen_is_yapan_komut_PENCERE_is_parcaciginda_kosmaz() {
         let soy_main = f5_yorumlari_soy(include_str!("main.rs")).replace("\r\n", "\n"); // çalışma kopyası CRLF olabilir
-        let soy = kabuk_soy(); // KP-4 A1: komut kabukları kabuk.rs'te; main.rs'teki komutlar da AYRICA taranır
+        let soy = kabuk_soy(); // KP-4 A1: komut kabukları shell.rs'te; main.rs'teki komutlar da AYRICA taranır
         // 2026-10-18 genişletme (sahip: "aynı sorunlu başka işlem de olabilir detaylı incele"): disk işleri de (ağaç silme / takas
         // kurtarma / kayıt yazma / yarım indirme silme) — `detect_environment`, `check_runtime_update`, `discard_pending` senkrondu.
         // YLI-A3.6: backend'e HTTP isteği atan / bekleyen yardımcılar ve uyku da (LN L3 / L6 / L2 yeni bekleyen çağrıları) — ANLIK
@@ -2662,7 +2662,7 @@ mod tests {
     /// (yol / kaçış kararı tek yerde). Arayüz paylaşım kartını güvenlik duvarı uyarısından ÖNCE gösterir ve onu ezdirmez.
     #[test]
     fn KRITIK_T_g_ikinci_hesap_PAYLASIM_komutlari_ve_arayuz_karti() {
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         // Aranan iki dize BÖLÜNÜR: düz yazılsalar ayna kapısı (`generate_handler` bloğu) ve K-2'nin test bölgesi ayraç sayacı yanılır.
         const SON: &str = "\n\u{7d}\n"; // satır başında kapanan gövde
         let el = &soy[soy.find(concat!("tauri::generate_handler", "![")).expect("generate_handler yok")..];
@@ -2694,7 +2694,7 @@ mod tests {
     /// beklenen ileti TR ya da EN katalog metni (etkin dil başka testte değişebilir), kod iletide.
     #[test]
     fn KRITIK_J3_izin_ver_sonucu_KOD_davranisi_UAC_reddi_mevcut_metin() {
-        use pemf_launcher_core::dil::{katalog, Dil};
+        use pemf_launcher_core::lang::{katalog, Dil};
         let metinler = |anahtar: &str, kod: Option<i32>| -> Vec<String> {
             [Dil::Tr, Dil::En]
                 .into_iter()
@@ -2904,7 +2904,7 @@ mod tests {
     /// her durumda "tamam".) Komut KOŞULMAZ — gerçek UAC / `Start-Process -Verb RunAs` YOK.
     #[test]
     fn KRITIK_J3_kodlu_sarmalayici_CIKIS_KODUNU_aktarir_PS_yorumsuz() {
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         let kodlu = &soy[soy.find("fn ps_yukselterek_kos_kodlu(").expect("kodlu yükseltme yok")..];
         let kodlu = &kodlu[..kodlu.find("\n\u{7d}\n").expect("gövde sonu")];
         let f = kodlu.find("format!(").expect("sarmalayıcı komutu format! ile kurulmuyor");
@@ -2932,7 +2932,7 @@ mod tests {
         assert!(k < ps.rfind("exit $p.ExitCode").expect("son exit yok"), "boş-kod koruması SON deyimden sonra (ulaşılmaz): {ps}");
         assert!(kodlu.contains("bos = KOD_YUKSELTILMIS_CIKIS_KODU_YOK"), "boş-kod koruması sabit dışı bir değerle çıkıyor");
         assert!(
-            ![0, 3, 4, 5, pemf_launcher_core::paylasim::KOD_UAC_REDDEDILDI].contains(&KOD_YUKSELTILMIS_CIKIS_KODU_YOK),
+            ![0, 3, 4, 5, pemf_launcher_core::share::KOD_UAC_REDDEDILDI].contains(&KOD_YUKSELTILMIS_CIKIS_KODU_YOK),
             "boş-kod değeri {KOD_YUKSELTILMIS_CIKIS_KODU_YOK} başarı ya da ÖZEL bir sonuçla (UAC reddi / bozuk kural / paylaşım) karışıyor"
         );
         assert_eq!(
@@ -2947,7 +2947,7 @@ mod tests {
     /// DONUK görünmesin: gizleme, bekleyen işten (`job()`) ÖNCE gelmeli; durdurma yine BEKLENİR (arka plana atılmaz).
     #[test]
     fn KRITIK_ana_pencere_kapanisinda_uygulama_penceresi_bekleyen_durdurmadan_ONCE_gizlenir() {
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         let bas = soy.find(".on_window_event(").expect("pencere olay işleyicisi yok");
         let blok = &soy[bas..bas + soy[bas..].find(".run(ctx)").expect("olay işleyicisi sonu")];
         let gizle = blok.find("appwin.hide()").expect("ana pencere kapanışında uygulama penceresi GİZLENMİYOR");
@@ -3032,7 +3032,7 @@ mod tests {
     /// (Ö.4-Y8 sırası bozulmaz); üretim kodunda başka yerde çağrılmaz.
     #[test]
     fn KRITIK_kapanis_isi_backendden_SONRA_hotspotu_kapatir() {
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         let main_soy = f5_yorumlari_soy(include_str!("main.rs")).replace("\r\n", "\n");
         let main_uretim = &main_soy[..main_soy.find("#[cfg(test)]").expect("test modülü yok")];
         let uretim = &soy[..];
@@ -3049,10 +3049,10 @@ mod tests {
         assert!(sira.windows(2).all(|w| w[0] < w[1]), "sıra bozuk (STOP → kill → port → hotspot olmalı): {sira:?}");
     }
 
-    /// KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu `kabuk.rs`'te (main.rs onu `include!` ile AYNI modüle katar). Taşınan işlevlere
+    /// KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu `shell.rs`'te (main.rs onu `include!` ile AYNI modüle katar). Taşınan işlevlere
     /// çapalı kaynak kapıları bu metni okur — main.rs'te ARAMAZLAR (S'nin yeri sayan kapıyla da kilitli).
     fn kabuk_soy() -> String {
-        f5_yorumlari_soy(include_str!("kabuk.rs")).replace("\r\n", "\n")
+        f5_yorumlari_soy(include_str!("shell.rs")).replace("\r\n", "\n")
     }
 
     /// Rust yorum-soyucu (satır + blok + string-bilinçli) — yapısal kapılar doc-comment'lerdeki
@@ -3180,7 +3180,7 @@ mod tests {
         assert!(!indirme_olayi(red, 8123), "file: indirmesine izin verildi");
         let bitti = tauri::webview::DownloadEvent::Finished { url: "blob:http://127.0.0.1:8123/u".parse().unwrap(), path: None, success: false };
         assert!(indirme_olayi(bitti, 8123));
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         let ow = &soy[soy.find("fn open_app_window(").expect("open_app_window yok")..];
         let ow = &ow[..ow.find("\nfn ").expect("sonraki fn yok")];
         // INC-C-28: port pencere kurulurken YAKALANMAZ, olay anında okunur (backend yeni porta geçince PDF / CSV indirmesi reddediliyordu).
@@ -3265,7 +3265,7 @@ mod tests {
     /// bitince pencere kendisi kapanır. Arayüz olayı dinler ve iki dilli notu gösterir.
     #[test]
     fn KRITIK_L3_ana_pencere_kapanisi_yakmada_ERTELENIR_ve_UYARIR() {
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         let bas = soy.find(".on_window_event(").expect("pencere olay işleyicisi yok");
         let blok = &soy[bas..bas + soy[bas..].find("if let tauri::WindowEvent::Destroyed = event").expect("Destroyed kolu yok")];
         let kr = blok.find("tauri::WindowEvent::CloseRequested { api, .. }").expect("kapanış isteği işlenmiyor (Y82 uyarısı yok)");
@@ -3323,7 +3323,7 @@ mod tests {
             soy[i..son].to_string()
         };
         // (a) kapanış bekleyicisi AppState bütçesiyle ve SINIRLI bekler
-        let kabuk = kabuk_soy(); // KP-4 A1: pencere olayları `main` içinde (kabuk.rs); yardımcılar main.rs'te
+        let kabuk = kabuk_soy(); // KP-4 A1: pencere olayları `main` içinde (shell.rs); yardımcılar main.rs'te
         let bas = kabuk.find(".on_window_event(").expect("pencere olay işleyicisi yok");
         let dst = bas + kabuk[bas..].find("if let tauri::WindowEvent::Destroyed = event").expect("Destroyed kolu yok");
         let kr: String = kabuk[bas..dst].chars().filter(|c| !c.is_whitespace()).collect(); // çağrı çok satırlı olabilir
@@ -3475,7 +3475,7 @@ mod tests {
     #[test]
     fn giris_beni_hatirla_kararini_tercih_isaretine_yazar() {
         let soy = f5_yorumlari_soy(include_str!("main.rs"));
-        // KP-7 A2: gövde `auth_login_ile`de (komut kabuk.rs'te ince S kabuğu) — KÖR ÇAPA dersi: aranan metin `concat!` ile (test kendi
+        // KP-7 A2: gövde `auth_login_ile`de (komut shell.rs'te ince S kabuğu) — KÖR ÇAPA dersi: aranan metin `concat!` ile (test kendi
         // dizgesini bulmasın).
         let i = soy.find(concat!("async fn auth_login", "_ile<O: KomutOrtami>(")).expect("auth_login_ile yok");
         let son = soy[i + 1..].find("\nasync fn ").map(|j| i + 1 + j).unwrap_or(soy.len());
@@ -3491,7 +3491,7 @@ mod tests {
     #[test]
     fn KRITIK_Y211_auth_login_hatasi_KOD_ve_MESAJ_tasir() {
         let soy = f5_yorumlari_soy(include_str!("main.rs"));
-        // KP-7 A2: gövde `auth_login_ile`de (komut kabuk.rs'te ince S kabuğu) — KÖR ÇAPA dersi: aranan metin `concat!` ile (test kendi
+        // KP-7 A2: gövde `auth_login_ile`de (komut shell.rs'te ince S kabuğu) — KÖR ÇAPA dersi: aranan metin `concat!` ile (test kendi
         // dizgesini bulmasın).
         let i = soy.find(concat!("async fn auth_login", "_ile<O: KomutOrtami>(")).expect("auth_login_ile yok");
         let son = soy[i + 1..].find("\nasync fn ").map(|j| i + 1 + j).unwrap_or(soy.len());
@@ -3791,16 +3791,16 @@ mod tests {
         use std::os::windows::ffi::OsStringExt;
         let duz = std::path::Path::new(r"C:\Users\x\Temp\Vet & Co\t.bat");
         assert_eq!(yardimci_batch_yolu(duz).unwrap(), r"C:\Users\x\Temp\Vet & Co\t.bat");
-        let guvensiz = pemf_launcher_core::dil::t("rust.hata.yardimciBatchYoluGuvensiz");
+        let guvensiz = pemf_launcher_core::lang::t("rust.hata.yardimciBatchYoluGuvensiz");
         for kotu in ["C:\\a\"b.bat", "C:\\a\rb.bat", "C:\\a\nb.bat"] {
             assert_eq!(yardimci_batch_yolu(std::path::Path::new(kotu)).unwrap_err(), guvensiz, "{kotu:?} kabul edildi");
         }
         let utf8_degil = std::path::PathBuf::from(std::ffi::OsString::from_wide(&[0x43, 0x3a, 0x5c, 0xD800]));
-        assert_eq!(yardimci_batch_yolu(&utf8_degil).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.yardimciBatchYoluUtf8"));
+        assert_eq!(yardimci_batch_yolu(&utf8_degil).unwrap_err(), pemf_launcher_core::lang::t("rust.hata.yardimciBatchYoluUtf8"));
         let i1 = yardimci_hemen_sonlandi_iletisi(Some(1), duz);
         assert!(i1.contains("hemen sonlandı") && i1.contains("çıkış kodu") && i1.contains('1') && i1.contains("t.bat"), "{i1}");
         let i2 = yardimci_hemen_sonlandi_iletisi(None, duz);
-        assert!(i2.contains(&pemf_launcher_core::dil::t("rust.hata.yok")), "{i2}");
+        assert!(i2.contains(&pemf_launcher_core::lang::t("rust.hata.yok")), "{i2}");
         let k = kabuk_soy();
         let yb = &k[k.find("fn yardimci_batch_baslat(").expect("yardimci_batch_baslat yok")..];
         let yb = &yb[..yb.find("\n}").expect("sonu yok")];
@@ -3812,7 +3812,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn spawn_yollari_ortak_yardimciyi_kullanir() {
-        // KP-5 B3 (kör çapa): iki işlev KP-4 A1'de kabuk.rs'e taşındı; main.rs'te aramak bu testin KENDİ dizgesini buluyordu (boşuna yeşil).
+        // KP-5 B3 (kör çapa): iki işlev KP-4 A1'de shell.rs'e taşındı; main.rs'te aramak bu testin KENDİ dizgesini buluyordu (boşuna yeşil).
         let kaynak = kabuk_soy();
         for fn_adi in ["fn spawn_update_relauncher(", "fn spawn_uninstaller_detached("] {
             let i = kaynak.find(fn_adi).unwrap_or_else(|| panic!("{fn_adi} yok"));
@@ -4146,7 +4146,7 @@ Connection: close
         let r = aktif_seans_kapisi_portla(&d, kapali_port());
         assert_eq!(
             r,
-            Err(pemf_launcher_core::dil::t("rust.hata.guncellemeSeansSuruyor")),
+            Err(pemf_launcher_core::lang::t("rust.hata.guncellemeSeansSuruyor")),
             "yük altındaki backend 'yok' sayıldı — güncelleme süren seansı keser"
         );
         drop(h);
@@ -4336,7 +4336,7 @@ Connection: close
         let (port, h) = sahte_backend(r#"{"service":"PEMF-Vet","sessionActive":false,"firmwareGuncelleme":{"yakiliyor":true}}"#, 4);
         let d = gecici_kok("yakma", port);
         let r = aktif_seans_kapisi_portla(&d, kapali_port());
-        assert_eq!(r, Err(pemf_launcher_core::dil::t("rust.hata.guncellemeYakmaSuruyor")), "yakma sürerken güncelleme ertelenmedi");
+        assert_eq!(r, Err(pemf_launcher_core::lang::t("rust.hata.guncellemeYakmaSuruyor")), "yakma sürerken güncelleme ertelenmedi");
         drop(h);
         let _ = std::fs::remove_dir_all(&d);
         let (port2, h2) = sahte_backend(r#"{"service":"PEMF-Vet","sessionActive":false,"firmwareGuncelleme":{"yakiliyor":false}}"#, 4);
@@ -4356,7 +4356,7 @@ Connection: close
         let r = aktif_seans_kapisi_portla(&d, kapali_port());
         assert_eq!(
             r,
-            Err(pemf_launcher_core::dil::t("rust.hata.guncellemeBackendYanitsiz")),
+            Err(pemf_launcher_core::lang::t("rust.hata.guncellemeBackendYanitsiz")),
             "yakma yoklaması yanıtsızken güncelleme ertelenmedi"
         );
         let iki_istek = (0..300).any(|_| h.is_finished() || {
@@ -4427,7 +4427,7 @@ Connection: close
     #[test]
     fn profil_kaldirma_komutu_pencereyi_stop_SONRASI_kapatir_ilerleme_yayinlamaz() {
         let soy = f5_yorumlari_soy(include_str!("main.rs"));
-        // KP-6 D4: gövde `remove_profiles_ile`de; durdurma / pencere kapatma `KomutOrtami` bağında (üretim impl'i kabuk.rs) — sıra
+        // KP-6 D4: gövde `remove_profiles_ile`de; durdurma / pencere kapatma `KomutOrtami` bağında (üretim impl'i shell.rs) — sıra
         // davranışla da ölçülür (KRITIK_KP6_D4_remove_profiles_*).
         // concat!: aranan metin bu testin KENDİ dizgesinde geçmesin (KP-5 B1 kör çapa dersi).
         let i = soy.find(concat!("async fn remove_", "profiles_ile<O: KomutOrtami>(")).expect("remove_profiles komutu yok");
@@ -4464,7 +4464,7 @@ Connection: close
         let red = guncelleme_engeli_json(Err("SEANS-SURUYOR".to_string()));
         assert_eq!(red["engel"], serde_json::json!(true), "kapı reddi engel sayılmadı: {red}");
         assert_eq!(red["mesaj"], serde_json::json!("SEANS-SURUYOR"), "kapının iletisi arayüze taşınmıyor: {red}");
-        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
+        let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (shell.rs)
         let g = &soy[soy.find(concat!("async fn guncelleme_", "engeli(")).expect("komut yok")..];
         let g = &g[..g.find("\n}\n").expect("gövde sonu")];
         assert!(g.contains("aktif_seans_kapisi(") && g.contains("guncelleme_engeli_json(Err("), "engel TEK kapıdan / fail-safe değil: {g}");
@@ -4682,15 +4682,15 @@ Connection: close
         std::fs::create_dir_all(&g.0).unwrap();
         let ham = a2c_manifest("99.0.0", 100);
         onay_kaydet_ile(&g.0, &ham, Some("99.0.0"), 5_000).unwrap();
-        let k = guncelleme_onayi::oku(&g.0).expect("onay kaydı yazılmadı");
+        let k = update_approval::oku(&g.0).expect("onay kaydı yazılmadı");
         assert_eq!((k.launcher_hedefi.as_deref(), k.zaman), (Some("99.0.0"), 5_000));
         // Haftalar sonra özet: yaşı geçmiş onay habersiz kuruluma dönüşmez — kayıt SİLİNİR
         let _ = guncelleme_ozeti_ile(&g.0, ham.clone(), 5_000 + 365 * 24 * 3600).unwrap();
-        assert!(guncelleme_onayi::oku(&g.0).is_none(), "bayat onay kaydı temizlenmedi");
+        assert!(update_approval::oku(&g.0).is_none(), "bayat onay kaydı temizlenmedi");
         // Taze onay korunur
         onay_kaydet_ile(&g.0, &ham, None, 9_000).unwrap();
         let _ = guncelleme_ozeti_ile(&g.0, ham.clone(), 9_001).unwrap();
-        assert!(guncelleme_onayi::oku(&g.0).is_some(), "taze onay silindi");
+        assert!(update_approval::oku(&g.0).is_some(), "taze onay silindi");
         assert!(onay_kaydet_ile(&g.0, "{bozuk", None, 1).is_err());
         // Kök yazılamaz (dosya) → hata arayüze döner
         let dosya = g.0.join("kok_dosya");
@@ -5323,7 +5323,7 @@ Connection: close
 
     /// Komut hata iletisinin `{{e}}` / `{{err}}` ÖNCESİ sabit kısmı — etkin dilde, iddia anında hesaplanır.
     fn kp7_ileti_basi(anahtar: &str, yer: &str) -> String {
-        pemf_launcher_core::dil::t_ile(anahtar, &[(yer, "")])
+        pemf_launcher_core::lang::t_ile(anahtar, &[(yer, "")])
     }
 
     /// KRİTİK (KP-7 A2 · OFFLINE KARARI): açılış oturum durumu — kayıt yok → çıkış (ağa çıkılmaz) · bayat kayıt → kayıtlı refresh_token +
@@ -5460,8 +5460,8 @@ Connection: close
         let _ = std::fs::remove_dir_all(&kok);
     }
 
-    /// KP-7 A2: auth komutlarının İNCE kabukları (kabuk.rs — ölçüm dışı) `#[tauri::command]`dır ve gövdeye gerçek kök + `AppHandle` ile
-    /// bağlanır; `AppHandle` bağı her yeni dış bağı TEK üretim çağrısına verir. Aranan metin kabuk.rs'te (bu dosyada değil — kör çapa yok).
+    /// KP-7 A2: auth komutlarının İNCE kabukları (shell.rs — ölçüm dışı) `#[tauri::command]`dır ve gövdeye gerçek kök + `AppHandle` ile
+    /// bağlanır; `AppHandle` bağı her yeni dış bağı TEK üretim çağrısına verir. Aranan metin shell.rs'te (bu dosyada değil — kör çapa yok).
     #[test]
     fn KRITIK_KP7_A2_auth_kabuklari_GOVDEYE_ve_URETIM_baglarina_baglanir() {
         let kab = kabuk_soy();
@@ -5473,7 +5473,7 @@ Connection: close
             ),
             ("auth_logout", "auth_logout_ile(&app, state.inner(), install::default_install_root(&home_dir())).await"),
         ] {
-            let i = kab.find(&format!("async fn {komut}(")).unwrap_or_else(|| panic!("{komut} kabuğu kabuk.rs'te yok"));
+            let i = kab.find(&format!("async fn {komut}(")).unwrap_or_else(|| panic!("{komut} kabuğu shell.rs'te yok"));
             assert!(kab[..i].ends_with("#[tauri::command]\n"), "{komut} Tauri komutu değil");
             let blok = &kab[i..i + kab[i..].find("\n}\n").unwrap()];
             assert!(blok.contains(govde), "{komut} kabuğu gövdeye gerçek kök + AppHandle ile bağlanmıyor: {blok}");
@@ -5669,7 +5669,7 @@ Connection: close
         // 5) Sonuç: GeriAlindi + arayüz notu kodu + eylem söyleyen neden; geri alma hatası YOK.
         match sonuc {
             GuncellemeSonucu::GeriAlindi { sebep, geri_alma_hatasi, kod } => {
-                assert_eq!(sebep, pemf_launcher_core::dil::t("rust.hata.guncellemeFirmwareUyumsuz"));
+                assert_eq!(sebep, pemf_launcher_core::lang::t("rust.hata.guncellemeFirmwareUyumsuz"));
                 assert!(!sebep.is_empty() && sebep != "rust.hata.guncellemeFirmwareUyumsuz", "neden metni katalogdan çözülmedi");
                 assert_eq!(geri_alma_hatasi, None);
                 assert_eq!(kod, Some(KOD_FIRMWARE_UYUMSUZ));
@@ -5711,7 +5711,7 @@ Connection: close
         match sonuc {
             GuncellemeSonucu::GeriAlindi { geri_alma_hatasi, kod, .. } => {
                 let h = geri_alma_hatasi.expect("yedek yokken geri alma hatası SÖYLENMEDİ (sessiz 'eski sürüme dönüldü')");
-                assert!(h.contains(&pemf_launcher_core::dil::t("rust.kurulum.appYedegiYok")), "{h}");
+                assert!(h.contains(&pemf_launcher_core::lang::t("rust.kurulum.appYedegiYok")), "{h}");
                 assert_eq!(kod, Some(KOD_FIRMWARE_UYUMSUZ));
             }
             _ => panic!("GeriAlindi dönmedi"),
@@ -6534,7 +6534,7 @@ Connection: close
         let eb = dustu(&ob, &kok_b);
         assert!(eb.contains("KP6 backend acilmadi"), "{eb}");
         let coken = dustu(&Kp6Ortam { guncelle_cokme: true, ..Default::default() }, &kok_b);
-        assert!(coken.starts_with(pemf_launcher_core::dil::t("rust.hata.kurulumGorevCoktu").split("{{").next().unwrap()), "{coken}");
+        assert!(coken.starts_with(pemf_launcher_core::lang::t("rust.hata.kurulumGorevCoktu").split("{{").next().unwrap()), "{coken}");
         let _ = std::fs::remove_dir_all(&kok_b);
         let kilit = install::kurulum_kilidi_al(&kok).unwrap();
         let o = Kp6Ortam::default();
@@ -6558,18 +6558,18 @@ Connection: close
         let kok = kp6_kok("gi4d1");
         let o = Kp6Ortam { calisan: None, seans_backendi: Some(port), ..Default::default() };
         let e = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.onarimSeansSuruyor"), "Onar kanıtsız backend'in seansını kesti");
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.onarimSeansSuruyor"), "Onar kanıtsız backend'in seansını kesti");
         assert!(!o.izler().iter().any(|x| x.starts_with("durdur")), "etkin seansta backend durduruldu: {:?}", o.izler());
         let e = tauri::async_runtime::block_on(remove_profiles_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()]))
             .unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.profilKaldirmaSeansSuruyor"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.profilKaldirmaSeansSuruyor"));
         let tmp = kp6_kok("gi4d1_tmp");
         let icerik = b"KURUCU-GI4".to_vec();
         let sha = kp6_kurucu_sha(&icerik, &tmp);
         let o = Kp6Ortam { kurucu: Some(icerik), calisan: None, seans_backendi: Some(port), ..Default::default() };
         let e = tauri::async_runtime::block_on(apply_self_update_ile(&o, &st, kok.clone(), tmp.clone(), "u".into(), sha, 10, "3.0.0".into()))
             .unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.seansBasladiGuncellemeErtelendi"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.seansBasladiGuncellemeErtelendi"));
         assert!(!o.izler().iter().any(|x| x.starts_with("pencere") || x.starts_with("batch") || x == "cik"));
         kapat.store(true, Ordering::SeqCst);
         let _ = h.join();
@@ -6596,7 +6596,7 @@ Connection: close
         let kok = kp6_kok("d4_onar_seans");
         let o = Kp6Ortam { calisan: Some(port), ..Default::default() };
         let e = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.onarimSeansSuruyor"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.onarimSeansSuruyor"));
         assert_eq!(o.izler(), vec!["calisan?".to_string()], "etkin seansta backend durduruldu / onarıma girildi");
         kapat.store(true, Ordering::SeqCst);
         let _ = h.join();
@@ -6642,7 +6642,7 @@ Connection: close
             (onar_hatasi, "DC04 disk dolu".to_string()),
             (
                 Kp6Ortam { guncelle_cokme: true, ..Default::default() },
-                pemf_launcher_core::dil::t("rust.hata.onarimGorevCoktu").split("{{").next().unwrap().to_string(),
+                pemf_launcher_core::lang::t("rust.hata.onarimGorevCoktu").split("{{").next().unwrap().to_string(),
             ),
         ] {
             let r = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap();
@@ -6684,7 +6684,7 @@ Connection: close
         let (port, kapat, _y, h) = kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"sessionActive":true}"#.into() } else { "{}".into() });
         let o = Kp6Ortam { calisan: Some(port), ..Default::default() };
         let e = tauri::async_runtime::block_on(remove_profiles_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.profilKaldirmaSeansSuruyor"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.profilKaldirmaSeansSuruyor"));
         assert_eq!(o.izler(), vec!["calisan?".to_string()], "etkin seansta durduruldu / pencere kapatıldı / silindi");
         kapat.store(true, Ordering::SeqCst);
         let _ = h.join();
@@ -6709,7 +6709,7 @@ Connection: close
         let bos = kp6_kok("d4_baslat_bos");
         let o = Kp6Ortam::default();
         let e = tauri::async_runtime::block_on(start_installed_ile(&o, &st, bos.clone())).unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.uygulamaKuruluDegil"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.uygulamaKuruluDegil"));
         assert!(o.izler().is_empty(), "kurulu değilken bir şey yapıldı: {:?}", o.izler());
         let kok = kp6_kurulu_kok("d4_baslat");
         // 1) bu oturumda çalışıyor → yeni süreç YOK
@@ -6799,7 +6799,7 @@ Connection: close
         let port = ln.local_addr().unwrap().port();
         let o = Kp6Ortam { pencere_portu: Some(port), ..Default::default() };
         let e = tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.uygulamaYanitVermiyor"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.uygulamaYanitVermiyor"));
         assert_eq!(o.izler(), vec!["calisan?".to_string()], "açık pencere bobini sürebilen CANLI backend'den koparıldı (ACİL DURDUR ölü sürece gider)");
         assert!(st.proc.lock().unwrap().is_none(), "bizim başlatmadığımız backend state.proc'a kondu");
         drop(ln);
@@ -6846,14 +6846,14 @@ Connection: close
         let azami = std::time::Duration::from_millis(700);
         let o = Kp6Ortam { yanitsiz: Arc::new(Mutex::new(u32::MAX)), yanitsiz_azami: Some(azami), ..Default::default() };
         let bas = std::time::Instant::now();
-        assert_eq!(kos(&o).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.uygulamaYanitVermiyor"));
+        assert_eq!(kos(&o).unwrap_err(), pemf_launcher_core::lang::t("rust.hata.uygulamaYanitVermiyor"));
         assert!(bas.elapsed() >= azami, "yanıt için beklenmedi");
         let iz = o.izler();
         assert!(iz.len() >= 2 && iz.iter().all(|x| x == "calisan?"), "yanıtsız backend varken başka adım atıldı: {iz:?}");
         // karar görevi çöktü → yeni backend AÇILMAZ
         let o = Kp6Ortam { cokme: true, ..Default::default() };
         let e = kos(&o).unwrap_err();
-        assert!(e.starts_with(pemf_launcher_core::dil::t("rust.hata.baslatmaGorevCoktu").split("{{").next().unwrap()), "{e}");
+        assert!(e.starts_with(pemf_launcher_core::lang::t("rust.hata.baslatmaGorevCoktu").split("{{").next().unwrap()), "{e}");
         assert_eq!(o.izler(), vec!["calisan?".to_string()]);
         let _ = std::fs::remove_dir_all(&kok);
     }
@@ -6871,7 +6871,7 @@ Connection: close
         let e = ortam_algila(&kok);
         assert!(e.kurulum_suruyor, "başka pencerenin kurulumu arayüze söylenmedi");
         assert!(install::runtime_new_dir(&kok).is_dir(), "açılış öteki pencerenin açtığı paketi SİLDİ");
-        let baska = pemf_launcher_core::dil::t("rust.hata.baslatBaskaPencereKuruyor");
+        let baska = pemf_launcher_core::lang::t("rust.hata.baslatBaskaPencereKuruyor");
         let o = Kp6Ortam::default();
         assert_eq!(kos(&o).unwrap_err(), baska);
         assert_eq!(o.izler(), vec!["calisan?".to_string()], "kurulum sürerken yeni backend başlatıldı");
@@ -6882,7 +6882,7 @@ Connection: close
         std::fs::remove_dir_all(install::runtime_dir(&kok)).unwrap();
         assert_eq!(kos(&Kp6Ortam::default()).unwrap_err(), baska, "takas sırasında 'kurulu değil' dendi");
         drop(kilit);
-        assert_eq!(kos(&Kp6Ortam::default()).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.uygulamaKuruluDegil"));
+        assert_eq!(kos(&Kp6Ortam::default()).unwrap_err(), pemf_launcher_core::lang::t("rust.hata.uygulamaKuruluDegil"));
         assert!(!ortam_algila(&kok).kurulum_suruyor);
         let _ = std::fs::remove_dir_all(&kok);
     }
@@ -6974,7 +6974,7 @@ Connection: close
             let _ = rx.recv();
         }));
         let e = tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap_err();
-        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.uygulamaHalaKapaniyor"));
+        assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.uygulamaHalaKapaniyor"));
         assert!(o.izler().is_empty(), "söküm sürerken bir şey yapıldı: {:?}", o.izler());
         tx.send(()).unwrap();
         // CY1 (istem 70): tek satır — `if let`in hiç koşmayan örtük else kolu kapanış satırında açık kalıyordu (GitHub fark kapsamı).
@@ -7072,7 +7072,7 @@ Connection: close
     fn KRITIK_KP6_D5_uninstall_SIRA_sokum_fw_kaldirici_CIK_fw_hatasi_YUTULUR() {
         for (ad, fw) in [
             ("tamam", None),
-            ("uac_reddi_kodu", Some(Ok(pemf_launcher_core::paylasim::KOD_UAC_REDDEDILDI))),
+            ("uac_reddi_kodu", Some(Ok(pemf_launcher_core::share::KOD_UAC_REDDEDILDI))),
             ("calismadi", Some(Err("KP6 powershell yok".to_string()))),
         ] {
             let kok = kp6_kok(&format!("d5_{ad}"));
@@ -7112,7 +7112,7 @@ Connection: close
         for kaldirici in [None, Some(kok.join("uninstall.exe"))] {
             let o = Kp6Ortam { kaldirici, ..Default::default() };
             let e = tauri::async_runtime::block_on(uninstall_ile(&o, &st, kok.clone())).unwrap_err();
-            assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.kaldiriciYok"));
+            assert_eq!(e, pemf_launcher_core::lang::t("rust.hata.kaldiriciYok"));
             assert_eq!(o.izler(), vec!["sokum:izlenen=false kilitli=true".to_string(), "fw".to_string(), "kaldirici?".to_string()]);
         }
         std::fs::write(kok.join("uninstall.exe"), b"NSIS").unwrap();
@@ -7238,7 +7238,7 @@ Connection: close
         let _ = std::fs::remove_dir_all(&kok);
     }
 
-    /// KRİTİK (D1.37 · B-10.47 + LN L2 · Y16 + Y81 + B-10.46, DAVRANIŞLA — `launcher_onay_karari.py` pinli denetimlerinin karşılığı):
+    /// KRİTİK (D1.37 · B-10.47 + LN L2 · Y16 + Y81 + B-10.46, DAVRANIŞLA — `launcher_ok_decision.py` pinli denetimlerinin karşılığı):
     /// yeni sürüm açıldı ama (a) dbReady=false → E-stop'lu söküm (STOP + yakma + son oturum, süreç CANLIYKEN → kill) → sayaç → ESKİ sürüm →
     /// `rolled_back` + DB nedeni, kod YOK · (b) kart yazılımı uyumsuz (`istemciGeriAlinmali`) → aynı sıra, kod `firmware_uyumsuz` ·
     /// (c) sağlık kapısı backend'i AÇILMADI → sayaç → eski sürüm, neden = açılış hatası. Hiçbirinde ONAY / devir / pencere YOK.
@@ -7268,7 +7268,7 @@ Connection: close
             if ad == "db" {
                 assert!(r["reason"].as_str().unwrap().contains("veritabanı hazır değil"), "{ad}: {r}");
             } else {
-                assert_eq!(r["reason"], pemf_launcher_core::dil::t("rust.hata.guncellemeFirmwareUyumsuz"));
+                assert_eq!(r["reason"], pemf_launcher_core::lang::t("rust.hata.guncellemeFirmwareUyumsuz"));
             }
             let yollar = kp5_yollar(&kayit);
             let stop = yollar.iter().position(|y| y == &kp5_cift("POST", "/api/hardware/kapanis_durdur")).expect("E-stop yapılmadı");
@@ -7338,7 +7338,7 @@ Connection: close
         // INC-C-34 (6) TD-6: görev ÇÖKERSE (JoinError) de backend DURDURULMUŞTUR → `failed` (Err DEĞİL): arayüz açık uygulamayı yeniden başlatır.
         let o = Kp6Ortam { guncelle_cokme: true, ..Default::default() };
         let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).expect("görev çökmesi kapı reddi gibi (Err) döndü");
-        let onek = pemf_launcher_core::dil::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", "")]);
+        let onek = pemf_launcher_core::lang::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", "")]);
         assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().starts_with(onek.trim_end()), "{r}");
         assert!(o.izler().iter().any(|x| x.starts_with("durdur:")), "{:?}", o.izler());
         let o = Kp6Ortam::default();
@@ -7352,7 +7352,7 @@ Connection: close
 
     /// KRİTİK · DK (istem 61) madde 3: zip saklama kuralı YALNIZ başarıda koşar — profil kurulumu / onarım bittikten SONRA (backend
     /// başlatılmadan, kilit TUTULURKEN) · güncellemede sağlık kapısı ONAYINDAN sonra ya da katman değişmediyse (profil güncellenmiş
-    /// olabilir) · hata / duraklat / iptal / geri almada HİÇ. (Kural ve eşik çekirdekte: `onbellek::tests`.)
+    /// olabilir) · hata / duraklat / iptal / geri almada HİÇ. (Kural ve eşik çekirdekte: `cache::tests`.)
     #[cfg(windows)]
     #[test]
     #[allow(non_snake_case)]
@@ -7622,7 +7622,7 @@ Connection: close
             tauri::async_runtime::block_on(apply_self_update_ile(o, &st, kok.clone(), tmp.clone(), "u".into(), sha.into(), 9, "2.0.0".into()))
         };
         let o = Kp6Ortam::default();
-        assert_eq!(cagir(&o, "  ").unwrap_err(), pemf_launcher_core::dil::t("rust.hata.guncellemeSha256Yok"));
+        assert_eq!(cagir(&o, "  ").unwrap_err(), pemf_launcher_core::lang::t("rust.hata.guncellemeSha256Yok"));
         assert!(o.izler().is_empty());
         let kilit = install::kurulum_kilidi_al(&kok).unwrap();
         let o = Kp6Ortam::default();
@@ -7648,7 +7648,7 @@ Connection: close
         // inen dosya doğrulanamaz → hata + dosya SİLİNİR
         let o = Kp6Ortam { kurucu: Some(b"BOZUK".to_vec()), ..Default::default() };
         let e = cagir(&o, &sha).unwrap_err();
-        let kalip = pemf_launcher_core::dil::t_ile("rust.hata.guncellemeDogrulanamadi", &[("e", "§KP6§")]);
+        let kalip = pemf_launcher_core::lang::t_ile("rust.hata.guncellemeDogrulanamadi", &[("e", "§KP6§")]);
         assert!(e.starts_with(kalip.split("§KP6§").next().unwrap()), "doğrulama hatası iletisi değil: {e}");
         assert!(!tmp.join(format!("PEMFVetClient-Update-{sfx}.exe")).exists(), "doğrulanamayan kurucu silinmedi");
         assert!(!o.izler().iter().any(|x| x.starts_with("batch") || x == "cik"));
@@ -7673,13 +7673,13 @@ Connection: close
         };
         let (port, kapat, _y, h) = kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"sessionActive":true}"#.into() } else { "{}".into() });
         let o = Kp6Ortam { kurucu: Some(icerik.clone()), calisan: Some(port), ..Default::default() };
-        assert_eq!(cagir(&o).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.seansBasladiGuncellemeErtelendi"));
+        assert_eq!(cagir(&o).unwrap_err(), pemf_launcher_core::lang::t("rust.hata.seansBasladiGuncellemeErtelendi"));
         kapat.store(true, Ordering::SeqCst);
         let _ = h.join();
         assert!(!o.izler().iter().any(|x| x.starts_with("pencere") || x.starts_with("batch") || x == "cik"));
         assert_eq!(install::read_selfupdate_attempt(&kok), None, "ertelenen tur deneme sayıldı");
         let o = Kp6Ortam { kurucu: Some(icerik.clone()), calisan: Some(kapali_port()), ..Default::default() };
-        assert_eq!(cagir(&o).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.kurulumBackendYanitsiz"));
+        assert_eq!(cagir(&o).unwrap_err(), pemf_launcher_core::lang::t("rust.hata.kurulumBackendYanitsiz"));
         let o = Kp6Ortam { kurucu: Some(icerik.clone()), pencere_hata: true, ..Default::default() };
         cagir(&o).expect("pencere hatası güncellemeyi durdurdu");
         let sfx: String = sha.chars().take(16).collect();

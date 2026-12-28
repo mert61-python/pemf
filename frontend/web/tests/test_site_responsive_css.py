@@ -20,7 +20,7 @@ import re
 
 import pytest
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz, kok
 
 _KOK = kok()
 _CSS = _KOK / "frontend/web" / "src" / "index.css"

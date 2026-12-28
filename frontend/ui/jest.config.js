@@ -2,7 +2,7 @@
 // Servis/mantık testleri (apiClient, config, wsClient) için jest-expo preset (RN transform)
 // + AsyncStorage mock + '@/' path alias. Component render testleri (RNTL) ayrı bir aşama.
 // CT1 f-2 (istem 66 · Y325): kapsam eşikleri depodaki TABANDAN (tek kaynak; CLAUDE.md "Test kapsamı").
-const KAPSAM_TABANI = require("../../tools/ci/kapsam_tabani.json").paketler.istemci_jest;
+const KAPSAM_TABANI = require("../../tools/ci/cov_baseline.json").paketler.istemci_jest;
 
 module.exports = {
   preset: "jest-expo",
@@ -12,7 +12,7 @@ module.exports = {
   },
   testMatch: ["**/__tests__/**/*.test.ts", "**/__tests__/**/*.test.tsx"],
   // ⚠️ TEST BASINA ZAMAN ASIMI — varsayilan 5000 ms SOGUK CI'da YETMIYOR (2026-09-15, kosu
-  // 34998091761). `AiProPanelArastirma` dosyasinin ILK testi CI'da "Exceeded timeout of
+  // 34998091761). `AiProPanelResearch` dosyasinin ILK testi CI'da "Exceeded timeout of
   // 5000 ms" ile dustu; AYNI test yerelde 273 ms suruyor (olculdu, jest --json). 18 katlik
   // fark runner'in yavasligi DEGIL:
   //   · CI npm'i onbellege aliyor (`cache: npm`) ama JEST TRANSFORM onbellegini ALMIYOR,
@@ -26,7 +26,7 @@ module.exports = {
   // ⚠️ NEDEN 20 sn: gercek is 795 ms — 25 kat pay. Bu tavan bir SONSUZ BEKLEMEYI hala
   // yakalar (fake-timer ile asilan bir promise 20 sn'de de bitmez), yalniz soguk transform
   // penceresini kapatir. Yukseltmeyin; yukseltmek gerekiyorsa once NEDEN yavasladigini olcun.
-  // Kapi: frontend/ui/tests/test_jest_zaman_asimi_kapisi.py
+  // Kapi: frontend/ui/tests/test_jest_timeout_gate.py
   testTimeout: 20000,
   transformIgnorePatterns: [
     "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|@react-native-async-storage/.*|lucide-react-native))",
@@ -38,7 +38,7 @@ module.exports = {
   // KP-4 C (2026-11-11, B1 + B3 sonrası arayüz içeriği, 449 süit) ölçülen: satır %99,40 (8 293 / 8 343) · deyim %97,45 · dal %89,54 ·
   // fonksiyon %95,81 → 98 / 96 / 88 / 94. Kalan satırlar ULAŞILAMAZ savunmalar + 1 ZAMAN (KAPSAM.md KP-4 · B1).
   // KP-5 F (2026-11-15, uç 97b8d61e, 471 süit) ölçülen: satır %100 (8 547 / 8 547) · deyim %98,21 · dal %90,08 · fonksiyon %97,04
-  // → 99 / 97 / 89 / 96. Erişilemez satırlar gerekçeli `istanbul ignore` + sayan kapı (Y279, test_KP5_istemci_site_etiketleri_SAYILI).
+  // → 99 / 97 / 89 / 96. Erişilemez satırlar gerekçeli `istanbul ignore` + sayan kapı (Y279, test_KP5_client_site_labels_counted).
   // KP-8 D (2026-11-17, KP-7 ile birleşik SON tur — arayüz dalı test edilebilen azamiye): TAM jest (504 süit / 4 001 test) satır %100
   // (8 582) · deyim %99,26 (10 432) · dal %94,03 (9 588 / 10 196) · işlev %100 (2 105) → 99 / 98 / 93 / 99 (ölçülenin tam kısmı − 1; Y243).
   collectCoverageFrom: [
@@ -51,7 +51,7 @@ module.exports = {
     "!**/*.d.ts",
     "!**/node_modules/**",
   ],
-  // CT1 f-2 (istem 66 · Y325): eşik = TABAN (tools/ci/kapsam_tabani.json — yalnız yukarı gider; düşüş test eklenerek kapatılır).
+  // CT1 f-2 (istem 66 · Y325): eşik = TABAN (tools/ci/cov_baseline.json — yalnız yukarı gider; düşüş test eklenerek kapatılır).
   coverageThreshold: {
     global: {
       lines: KAPSAM_TABANI.satir,

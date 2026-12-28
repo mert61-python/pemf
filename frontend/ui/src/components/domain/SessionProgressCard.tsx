@@ -12,11 +12,11 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
-import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/yogunlukGosterimi";
-import { hedefEtiketi, modEtiketi } from "@/utils/seansDegerEtiketi";
+import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
+import { hedefEtiketi, modEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
-import { kritikMetin, useKritikDil } from "@/i18n/kritik";
-import { ondalikMetni } from "@/i18n/dil";
+import { kritikMetin, useKritikDil } from "@/i18n/critical";
+import { ondalikMetni } from "@/i18n/lang";
 import { clockText } from "@/utils/clockText";
 import type { BaslatmaTuru } from "@/types/domain";
 

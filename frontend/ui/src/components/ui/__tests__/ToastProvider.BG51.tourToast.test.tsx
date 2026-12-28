@@ -6,7 +6,7 @@
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
-import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { tanitimDeposu } from "@/tutorial/tourCard";
 
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 

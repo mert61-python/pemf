@@ -19,7 +19,7 @@
  * kilitlenme (`lock`), Y113 davranışı DEĞİŞMEDİ.
  *
  * CH1 · Y151 (çoklu hesap): "Başka hesapla giriş yap" (çıkış akışı) → "E-posta hesapları" bağlantısı: `onBaskaHesap` artık hesap
- * menüsünü açar (`HesapMenusu` — açık hesaplar, geçiş, ekleme, hesap başına çıkış). Metin hesap (e-posta) ile hekimi (PIN) AYIRIR.
+ * menüsünü açar (`AccountMenu` — açık hesaplar, geçiş, ekleme, hesap başına çıkış). Metin hesap (e-posta) ile hekimi (PIN) AYIRIR.
  */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -32,7 +32,7 @@ import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableMod
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/context/AuthContext";
 import { AUTO_LOCK_MS, useOperatorOptional } from "@/context/OperatorContext";
-import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { kimlikDbOkunamiyorMetni } from "@/utils/patientScope";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -56,7 +56,7 @@ export type OperatorChip = "full" | "account" | "icon" | "row";
 
 export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
   chip?: OperatorChip;
-  /** CH1: e-posta hesapları menüsünü aç (AppShell → `HesapMenusu`) — "E-posta hesapları" bağlantısı onu çağırır. */
+  /** CH1: e-posta hesapları menüsünü aç (AppShell → `AccountMenu`) — "E-posta hesapları" bağlantısı onu çağırır. */
   onBaskaHesap?: () => void;
   /** Etkin arayüz profili (yalnız metin ve Ev Sahibi tek-kullanıcı sadeleştirmesi için; erişim kapısı DEĞİL). */
   kip?: Kip | null;
@@ -82,7 +82,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
 
   // ⚠️ 2-B B2B-1: bağımlılık `ctx` DEĞİL, kararlı `refresh`. `refresh` her çağrıda yeni bir liste kurar → bağlam değeri
   // değişir → `[acik, ctx]` effect'i yeniden koşup yine `refresh` çağırıyordu: pencere açıkken `/operators` istek fırtınası
-  // (ölçüldü: 5 ms ağ gecikmesiyle saniyede 30). Kapı: __tests__/OperatorSwitcher.B2B1.istekFirtinasi.web.test.tsx.
+  // (ölçüldü: 5 ms ağ gecikmesiyle saniyede 30). Kapı: __tests__/OperatorSwitcher.B2B1.requestStorm.web.test.tsx.
   const yenile = ctx?.refresh;
   useEffect(() => { if (acik) void yenile?.(); }, [acik, yenile]);
 
@@ -92,7 +92,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
   }, []);
 
   // DA-35 (K-d53): telefonda sürüş başlayınca pencere kapanır — kabuğun ACİL DURDUR'u altında kalmasın.
-  const cizilir = useSurusteKapananPencere(acik, kapat);
+  const cizilir = useCloseDialogOnDrive(acik, kapat);
 
   const gecisYap = useCallback(async () => {
     /* istanbul ignore if -- ULASILAMAZ: Geçiş düğmesi PIN eksik ya da operatör seçilmemişken pasif (gecisPasif) */

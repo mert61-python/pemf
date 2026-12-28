@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-/** Telefondaki güncelleme şeritlerinin düğmeleri: "Güncelle" ve kapat. İki şerit de (`MobileUpdateBanner`, `SurumFarkiBanner`) aynısını kullanır. */
+/** Telefondaki güncelleme şeritlerinin düğmeleri: "Güncelle" ve kapat. İki şerit de (`MobileUpdateBanner`, `VersionGapBanner`) aynısını kullanır. */
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";

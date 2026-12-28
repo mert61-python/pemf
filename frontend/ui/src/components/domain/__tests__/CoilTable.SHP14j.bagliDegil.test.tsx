@@ -7,7 +7,7 @@
 import { act, render } from "@testing-library/react-native";
 import { CoilTable } from "@/components/domain/CoilTable";
 import { CoilStatus } from "@/types/domain";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };

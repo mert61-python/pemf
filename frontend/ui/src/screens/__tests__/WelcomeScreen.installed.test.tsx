@@ -33,7 +33,7 @@ jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 // Kabuk bantlari async state gunceller (act uyarisi); konumuz profil menusu → cizilmez.
-jest.mock("@/components/domain/SurumFarkiBanner", () => ({ SurumFarkiBanner: () => null }));
+jest.mock("@/components/domain/VersionGapBanner", () => ({ VersionGapBanner: () => null }));
 jest.mock("@/components/domain/RecoveryCodeBanner", () => ({ RecoveryCodeBanner: () => null }));
 jest.mock("@/components/domain/MobileUpdateBanner", () => ({ MobileUpdateBanner: () => null }));
 jest.mock("expo-blur", () => ({ BlurView: () => null }));

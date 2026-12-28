@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** Raporlar'ın sayıları: sunucu yanıtı → ekranın çizdiği özet. Eksik / bozuk alan ne çökertir ne de uydurma sayı üretir. */
 import { barHeight, dayLabel, modeShares, monthSpan, readStatistics, readSummary } from "@/utils/sessionReport";
-import { ayAdi } from "@/utils/tarihBicimi";
+import { ayAdi } from "@/utils/dateFormat";
 
 describe("readSummary", () => {
   it("günler eskiden yeniye, modlar çoktan aza; yüzdeler toplama göre", () => {

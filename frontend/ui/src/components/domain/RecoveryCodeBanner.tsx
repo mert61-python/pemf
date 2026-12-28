@@ -16,7 +16,7 @@
  *
  * ⚠️ HASTA GÜVENLİĞİ: donanım çalışırken gösterilmez — bobinler hastanın üzerindeyken operatörün
  * ekranını yönetimsel bir uyarıyla bölmek kabul edilemez (MobileUpdateBanner ile aynı ilke).
- * D5.08 (B-6.14): ölçü TEK KAYNAK `useDonanimCalisiyor` (seans VEYA çalışan bobin). Eskiden yalnız
+ * D5.08 (B-6.14): ölçü TEK KAYNAK `useHardwareRunning` (seans VEYA çalışan bobin). Eskiden yalnız
  * `activeTreatment.isActive` bakılıyordu → seanssız sürülen bobin (AI Pro, bobin paneli) varken bant çiziliyordu.
  *
  * GY-B1 / GY-B2 (Y337 · istem 61 5b): "Kodu göster" YALNIZ cihazın kendi ekranında (backend bu makinede — sunucu da kodu yalnız
@@ -43,10 +43,10 @@ import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/Recove
 import { Button } from "@/components/ui/Button";
 import { LaunchNotice } from "@/components/ui/LaunchNotice";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
+import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
-import { backendBuMakinede } from "@/services/backendKonumu";
+import { backendBuMakinede } from "@/services/backendPlace";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -64,7 +64,7 @@ export function RecoveryCodeBanner({ visible = true, klavyeAcik = false }: {
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
-  const donanimCalisiyor = useDonanimCalisiyor();
+  const donanimCalisiyor = useHardwareRunning();
   const { snapshot, wsConnected, gercekWsConnected } = useLiveData();
   const connected = gercekWsConnected ?? wsConnected;
   // UX-106: ACİL DURDUR mandalı kuruluyken ikinci uyarı bandı yok (ekranın yarısını iki uyarı dolduruyordu); mandal kalkınca geri gelir.

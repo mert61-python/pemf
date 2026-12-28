@@ -47,7 +47,7 @@ def _cikarim_neden_olmaz() -> str:
     # D3.03 (B-10.82): ön-koşul ÜRÜNÜN çözücüsüyle — modül dizininde ONNX yok ama ürün onu izlenen
     # `assets/models/ai_models`ten çözüyor; eski modül-dizini `glob("*.onnx")` ön-koşulu bu yüzden temiz klonda ve CI'da
     # 4 testi HİÇ koşturmuyordu (CKD altın değerleri aynı ortamda yükleniyordu).
-    from golden import eser as _eser
+    from golden import artifact as _eser
 
     eserler = _eser.ckd_eserleri()
     if not _eser.eser_var_mi(*eserler):

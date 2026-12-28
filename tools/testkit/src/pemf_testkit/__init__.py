@@ -9,7 +9,7 @@ Testler ölçtükleri kodun yanında, birden çok kökte yaşar (pyproject `test
 - `ortak.<konu>`     iki ya da daha çok test dosyasının paylaştığı parça. Test dosyası başka test dosyasını içe AKTARMAZ.
 
 ⚠️ Bu dosya YALNIZ standart kitaplık kullanır ve yan etkisizdir: alt süreçler onu yalıtım kurulmadan ÖNCE içe aktarır.
-Kapı: tools/ci/tests/test_C7_testkit_kok_ve_yalitim.py
+Kapı: tools/ci/tests/test_C7_testkit_root_isolation.py
 """
 
 from __future__ import annotations

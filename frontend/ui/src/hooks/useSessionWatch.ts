@@ -10,7 +10,7 @@
  * GEÇ GELEN VERİ: ayar, profil, izin ve seans durumu sonradan gelir → kural her değişimde yeniden değerlendirilir.
  */
 import { useEffect, useRef, useState } from "react";
-import type { Ceviri } from "@/services/cihazBildirimi";
+import type { Ceviri } from "@/services/deviceNotice";
 import { onSessionWatchChange, startSessionWatch, stopSessionWatch } from "../../modules/session-watch";
 
 export const END_GRACE_MS = 45_000;

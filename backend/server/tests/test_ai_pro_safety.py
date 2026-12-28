@@ -7,7 +7,7 @@ _ai_pro_loop no-op'lanır → kamera/donanım gerekmez."""
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit.topoloji import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
+from pemf_testkit.topology import TUM_ESP  # faz 4: ESP kapsami TUM_ESP'ten turer (literal bobin numarasi YASAK)
 
 
 @pytest.fixture(scope="module")
@@ -239,5 +239,5 @@ def test_target_lost_stops_coils_after_streak(client, monkeypatch):
 
 # ⚠️ D1.59 (B-5.4, 2026-10-02): buradaki `test_organ_switch_race_snapshots_id_and_consumes_flag_first` METİN
 # çapasıydı (kaynakta `"organ_id": _oid` ve bayrak sırası arıyordu) ve tahminin GLOBAL organı okumasını hiç
-# görmüyordu. Plan gereği DAVRANIŞ testine çevrildi: backend/server/tests/test_ai_pro_tahmin_ORGANI_koordinatin_ORGANIDIR.py
+# görmüyordu. Plan gereği DAVRANIŞ testine çevrildi: backend/server/tests/test_ai_pro_guess_organ_is_organ_of_coords.py
 # (döngü ve `/frame`: tahmine giden organ = koordinatın organı; "yeniden konumla" lokalizasyon uçarken yutulmaz).

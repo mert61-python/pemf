@@ -10,7 +10,7 @@ const mockToast = jest.fn();
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockToast(...a) }));
 let mockSnap: Record<string, unknown>;
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap, donanimBelirsiz: false }) }));
-jest.mock("@/services/moduller", () => ({ useModulSuruyor: () => false }));
+jest.mock("@/services/modules", () => ({ useModulSuruyor: () => false }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 const mockOp = { operators: [{ email: "a@x.com", display_name: "Dr. A" }], active: null, multiUser: true, lock: jest.fn(), kimlikDbOkunamiyor: false, refresh: jest.fn(async () => undefined) };
 jest.mock("@/context/OperatorContext", () => ({ AUTO_LOCK_MS: 600000, useOperatorOptional: () => mockOp }));
@@ -35,7 +35,7 @@ import i18n from "i18next";
 
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { RecoveryCodeModal } from "@/components/domain/RecoveryCodeModal";
-import { GorselSahne } from "@/components/ui/GorselSahne";
+import { ImageStage } from "@/components/ui/ImageStage";
 import { UpgradeModal } from "@/components/UpgradeModal";
 
 const T = (k: string) => i18n.t(k as never) as unknown as string;
@@ -51,7 +51,7 @@ const Plan = () => {
   return <UpgradeModal visible={acik} onClose={() => setAcik(false)} />;
 };
 const SAYFALAR = [{ k: "01", ad: "Girdi", uri: "file:///foto.jpg", image_w: 800, image_h: 600 }];
-const Sahne = () => <GorselSahne sayfalar={SAYFALAR} tavanY={300} />;
+const Sahne = () => <ImageStage sayfalar={SAYFALAR} tavanY={300} />;
 /** [ad, bileşen, pencereyi açan düğme (kendi durumlu pencereler), pencere ekranda mı]. */
 const PENCERELER: [string, () => React.JSX.Element | null, ((u: Cizim) => Parameters<typeof fireEvent.press>[0]) | null, (u: Cizim) => boolean][] = [
   ["hekim penceresi", () => <OperatorSwitcher />, (u) => u.getByTestId("operator-cipi"), (u) => u.queryByText("Dr. A") !== null],

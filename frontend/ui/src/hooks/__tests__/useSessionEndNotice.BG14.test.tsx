@@ -12,9 +12,9 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 
 import { act, renderHook } from "@testing-library/react-native";
 import i18n from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { BLOCKED_WINDOW_MS, RETRY_MS, SETTLE_MS, TOLERANCE_SEC, useSessionEndNotice, WINDOW_MS } from "@/hooks/useSessionEndNotice";
-import { yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
+import { yerelTeyitsizDuyur } from "@/services/estopReasons";
 
 const SEANS = { isActive: true, durationSec: 600, elapsedSec: 100 };
 const CUBUK = {};

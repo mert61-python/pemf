@@ -32,7 +32,7 @@ function Test-PemfEspEtkin($Profil, [AllowNull()][string]$MakineDegeri) {
 }
 
 # Y205 · S-D5.16: dağıtım profili (deploy\<Mode>.env) — setup_services.ps1 / install_backend_service.ps1 ile BİREBİR ayrıştırıcı
-# (UTF-8; eşlik kapısı: backend/server/tests/test_profil_env_UTF8_okunur_PS51_PS7_AYNI_karar_D5M4.py).
+# (UTF-8; eşlik kapısı: backend/server/tests/test_profile_env_UTF8_read_PS51_PS7_same_D5M4.py).
 function Read-PemfProfilEnv([string]$Dosya) {
     $d = [ordered]@{}
     foreach ($ln in (Get-Content $Dosya -Encoding UTF8)) {
@@ -50,7 +50,7 @@ function Read-PemfProfilEnv([string]$Dosya) {
 # doğrulanır (TCP · 1883 · Inbound · Allow · etkin · tüm profiller; uzak adres yalnız hotspot alt ağı). ESP KAPALI: uymayan kural silinip
 # doğrusu kurulur, geniş adres daraltılır. ESP ETKİN: dokunulmaz (Y3 / A-04), eylemli UYARI. Uzak adres okunamazsa değiştirilmez. Son
 # doğrulama adla değil içerikle; sonuç [bool] kurulum özetine girer. (setup_services.ps1 ile ortak yardımcıya taşınabilir.)
-# Kapı: backend/server/tests/test_install_mosquitto_service_FW_kurali_ICERIKLE_D5G2.py
+# Kapı: backend/server/tests/test_install_mosquitto_service_FW_rule_by_content_D5G2.py
 function Ensure-PemfMosquittoServisFirewallRule([bool]$EspEtkin = $false) {
     $Ad = "PEMF Mosquitto MQTT"
     $Hotspot = "192.168.137.0/24"

@@ -36,7 +36,7 @@ GUII = Path(__file__).resolve().parents[2]
 if str(GUII) not in sys.path:
     sys.path.insert(0, str(GUII))
 # C0 (PLAN-C §b C0-3): korumalı paketin adı TEK sabitten — eskiden burada literal `"ai_hub"` idi (7 kopyadan biri).
-from tools.build.paket_sozlesmesi import KORUMALI_PAKET, koruma_denetle  # noqa: E402
+from tools.build.package_contract import KORUMALI_PAKET, koruma_denetle  # noqa: E402
 
 # Derlenmeyecekler: paket keşfi bunlara İSİMDEN bakar; .pyd'ye çevrilirse paket bozulur.
 SKIP_NAMES = {"__init__.py", "setup.py", "conftest.py"}

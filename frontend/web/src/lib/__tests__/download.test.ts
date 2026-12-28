@@ -188,7 +188,7 @@ describe('oturum kalıcılığı — her indirmede yeniden giriş istenmez', () 
  * YILLIK + ARAŞTIRMA TUTARI, iyzico'DAN TAHSİL EDİLECEK TUTARLA UYUŞMUYORDU
  * (denetim 2026-08-18).
  *
- * `Odeme.tsx` "Bugün tahsil edilecek" tutarını `plan.yearly + RESEARCH_ADDON.monthly * 12` ile
+ * `Pay.tsx` "Bugün tahsil edilecek" tutarını `plan.yearly + RESEARCH_ADDON.monthly * 12` ile
  * hesaplıyordu. Oysa yıllık fiyat politikası "2 ay bedava"dır: `PLANS`ta yearly = monthly × 10
  * (990→9.900, 1.990→19.900) ve `IYZICO_SETUP.md`deki plan tablosu da eklentiyi aynı kuralla
  * katıyor (Pro + Araştırma yıllık ₺13.800 = 9.900 + 390×10).
@@ -196,7 +196,7 @@ describe('oturum kalıcılığı — her indirmede yeniden giriş istenmez', () 
  * Sonuç: ekranda ₺14.580 yazarken iyzico ₺13.800 tahsil ediyordu — ₺780 fark. Yön "fazla
  * gösterme" olduğu için müşteri fazladan ödemiyor, ama Mesafeli Satış/Ön Bilgilendirme
  * yükümlülüğü "tahsil edilecek KESİN tutarı" göstermeyi şart koşuyor ve sayfanın kendi yorumu
- * (Odeme.tsx:46-50) daha önce tam bu sebeple düzeltilmiş: "gerçek dönem tutarı sayfanın hiçbir
+ * (Pay.tsx:46-50) daha önce tam bu sebeple düzeltilmiş: "gerçek dönem tutarı sayfanın hiçbir
  * yerinde görünmüyordu; bu bir ön bilgilendirme ihlalidir."
  *
  * ⚠️ Bugün FREE_MODE=true olduğu için /odeme hiç açılmıyor → canlıda kayıp YOK; satış açılınca

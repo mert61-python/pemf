@@ -37,7 +37,7 @@ for _yol in (GUII, GUII / "backend" / "server" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
-from tools.build.paket_sozlesmesi import KORUMALI_PAKET, koruma_denetle  # noqa: E402
+from tools.build.package_contract import KORUMALI_PAKET, koruma_denetle  # noqa: E402
 from tools.build.source_crypto import (  # noqa: E402
     ENC_SUFFIX,
     decrypt_bytes,
@@ -48,7 +48,7 @@ from tools.build.source_crypto import (  # noqa: E402
 # Şifrelenecek klasörler (build çıktısı içindeki GÖRELİ yollar).
 # ÖLÇÜLDÜ 2026-08-06: yalnız `pemf_ai` düz .py olarak diske kopyalanıyor; backend/server/src/pemf_backend
 # zaten EXE'ye gömülü .pyc. Bu yüzden varsayılan kapsam pemf_ai'dir (gerçek açık orası).
-# C0 (PLAN-C §b C0-3): ad TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`).
+# C0 (PLAN-C §b C0-3): ad TEK sabitten (`package_contract.KORUMALI_PAKET`).
 DEFAULT_TARGETS = [f"_internal/{KORUMALI_PAKET}"]
 
 # ŞifrelenMEyecekler: paket keşfi ve dinamik import bunlara İSİMDEN bakar; şifrelenirse

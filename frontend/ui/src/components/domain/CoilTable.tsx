@@ -16,12 +16,12 @@ import { List } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { ondalikMetni } from "@/i18n/dil";
-import { gorunurBobinler, stmBobiniMi } from "@/services/bobinGorunurlugu";
+import { ondalikMetni } from "@/i18n/lang";
+import { gorunurBobinler, stmBobiniMi } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
-import { alanGosterilebilir } from "@/utils/olculenAlan";
+import { alanGosterilebilir } from "@/utils/fieldRead";
 
 /** Dar kapta tablo iki katlı satıra döner. */
 const WIDE_TABLE_MIN = 560;

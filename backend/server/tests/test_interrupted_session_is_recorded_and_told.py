@@ -149,7 +149,7 @@ def test_closed_database_does_not_raise(db):
 
 
 def test_ai_pro_mark_also_carries_the_driven_seconds(db, monkeypatch):
-    from pemf_backend.ai import ai_pro_surus_muhasebesi as acc
+    from pemf_backend.ai import ai_pro_drive_accounting as acc
 
     sid, _ = _open_session(db, 60, mode="AI Pro · Petri Kuyu")
     monkeypatch.setattr(acc, "surulen_s", lambda s: 37.25 if s == sid else None)
@@ -161,7 +161,7 @@ def test_background_loop_writes_the_mark_with_no_cabin_sensor(monkeypatch, db):
     """Asıl kusur: sensör yokken hiçbir iz düşmüyordu → gerçek `_sensor_persistence_loop` turu, çalışan bobin telemetrisi olmadan."""
     from pemf_backend.api import api_server as api
 
-    from pemf_testkit.dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.loop_one_turn import bir_tur_kos
 
     sid, _ = _open_session(db, 60)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -174,7 +174,7 @@ def test_mark_failure_does_not_stop_the_sensor_loop(monkeypatch):
     from pemf_backend.api import api_server as api
     from pemf_backend.session import last_seen
 
-    from pemf_testkit.dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.loop_one_turn import bir_tur_kos
 
     seen = []
     monkeypatch.setattr(last_seen, "tick", lambda *a, **k: (_ for _ in ()).throw(OSError("disk")))
@@ -301,7 +301,7 @@ def test_endpoint_is_quiet_while_a_session_runs_or_the_database_is_closed(client
 
 
 def test_status_says_cut_short_instead_of_power_outage():
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     assert ceviri.t("seans.durum.aborted_due_to_power", dil="tr") == "Yarıda Kesildi"
     assert ceviri.t("seans.durum.aborted_due_to_power", dil="en") == "Cut Short"

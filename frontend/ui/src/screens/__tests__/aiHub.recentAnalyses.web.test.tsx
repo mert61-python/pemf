@@ -5,7 +5,7 @@
 /**
  * "Son analiz" yerleri: araştırma listesi (hub'ın altı), modülün yan sütunu ("Boncuk · son analiz") ve ev sahibinin sayfası. Modül adı
  * kayıttaki kimlikten okunur (kısa ad); tanınmayan eski modül kendi adıyla yazar. Eksik özet / tarih boşluk bırakmaz, uydurulmaz.
- * GENİŞ EKRAN (telefonda araştırma listesi yoktur). GERÇEK: AiHubScreen, useRecentAnalyses, RecentAnalyses. SAHTE en alt katta (KP3_aiHubWebAparati).
+ * GENİŞ EKRAN (telefonda araştırma listesi yoktur). GERÇEK: AiHubScreen, useRecentAnalyses, RecentAnalyses. SAHTE en alt katta (KP3_aiHubWebRig).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -63,8 +63,8 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
-import { tarihMetni } from "@/utils/tarihBicimi";
-import { ekraniCiz, etiketeBas, metneBas, Sahne, webKur, webSok } from "./KP3_aiHubWebAparati";
+import { tarihMetni } from "@/utils/dateFormat";
+import { ekraniCiz, etiketeBas, metneBas, Sahne, webKur, webSok } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 

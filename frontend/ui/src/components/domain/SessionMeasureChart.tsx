@@ -8,10 +8,10 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { etkinBicimYereli, ondalikMetni } from "@/i18n/dil";
+import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { eksenAdimlari } from "@/utils/eksenAdimlari";
+import { eksenAdimlari } from "@/utils/axisSteps";
 
 /** Svg yazısı uygulamanın yazı tipini kendiliğinden almaz. */
 const AXIS_FONT = "Inter_400Regular";

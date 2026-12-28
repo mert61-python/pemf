@@ -25,9 +25,9 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { modelProfili } from "@/components/domain/aiProProfilleri";
-import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
-import { DetailColumns, DetailRow, OdakOzeti, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/OdakOzeti";
+import { modelProfili } from "@/components/domain/aiProProfiles";
+import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
+import { DetailColumns, DetailRow, FocusSummary, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/FocusSummary";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "i18next";
 
@@ -195,7 +195,7 @@ export function AiSpecApprovalModal({
       </View>
       {/* 3B konum rozeti: karar #4 (kabin işareti ZORUNLU) — işaretsiz öneri zaten üretilmez, rozet onaylayan kişiye konumun NEYE
           dayandığını söyler. KD-3a: öneri YALNIZ lokalize karede üretilir → sabit düzlem kipinde "kabin kalibrasyonuyla ölçüldü". */}
-      {ayrintiAcik ? <KalibrasyonRozeti yontem={meta?.method} localized /> : null}
+      {ayrintiAcik ? <CalibrationBadge yontem={meta?.method} localized /> : null}
     </View>
   ) : null;
 
@@ -308,7 +308,7 @@ export function AiSpecApprovalModal({
       {/* ODAK (istem 45): faz / duty ODAK planından → hedefte beklenen alan, tavan, çevre / oran, petride kuyu haritası + doz seçici.
           UX-037 / UX-086: araştırmada ÖZET kipi — tek sayı + odak uyarısı; hesap ayrıntısı "Ayrıntılar"da. */}
       {specs.odak ? (
-        <OdakOzeti
+        <FocusSummary
           odak={specs.odak}
           busy={busy}
           onYenidenHesapla={onYenidenHesapla}

@@ -13,8 +13,8 @@ import pytest
 def o(monkeypatch, tmp_path):
     from pemf_backend.api import history_router
 
-    from pemf_testkit import ai_pro_aparati as ap
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_rig as ap
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     o.api.app.dependency_overrides[history_router.get_db] = lambda: o.db
@@ -32,7 +32,7 @@ def o(monkeypatch, tmp_path):
 
 def _measure(o, mt: float, n: int = 10) -> None:
     """Kabin sensörü `n` kez `mt` ölçtü: dakika toplayıcısına, telemetri döngüsünün yazdığı gibi."""
-    from pemf_backend.cabin.kabin_sensoru import MLX_KANALI
+    from pemf_backend.cabin.cabin_sensor import MLX_KANALI
 
     with o.api._minute_acc_lock:
         acc = o.api._minute_acc.setdefault(
@@ -55,7 +55,7 @@ def _measure(o, mt: float, n: int = 10) -> None:
 
 
 def test_moving_the_sensor_mid_minute_keeps_both_positions_clean(o, monkeypatch):
-    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_pos as sk
 
     monkeypatch.setattr(sk, "nokta_tahmini", lambda P, b: None)
     body = {"coil_ids": [1], "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 5, "mode": "Manuel"}
@@ -79,7 +79,7 @@ def _row(ts, mt, n=60, coil="6"):
 
 def test_a_row_that_spans_the_move_belongs_to_neither_position():
     """2.4.4 öncesi kayıt: satır 60. saniyede yazıldı, sensör 40.'da taşındı → iki konuma da yazılmaz."""
-    from pemf_backend.cabin.sensor_konumu import _dilim_ornekleri
+    from pemf_backend.cabin.sensor_pos import _dilim_ornekleri
 
     rows = [_row(120, 3.0), _row(60, 2.0)]  # sıra veritabanına bağlı değil
     assert _dilim_ornekleri(rows, 0, 0, 40, False) == []
@@ -87,7 +87,7 @@ def test_a_row_that_spans_the_move_belongs_to_neither_position():
 
 
 def test_only_readable_cabin_sensor_rows_count():
-    from pemf_backend.cabin.sensor_konumu import _dilim_ornekleri
+    from pemf_backend.cabin.sensor_pos import _dilim_ornekleri
 
     rows = [
         _row(10, 9.0, coil="1"),
@@ -103,7 +103,7 @@ def test_only_readable_cabin_sensor_rows_count():
 
 
 def test_a_short_last_row_weighs_as_much_as_it_measured():
-    from pemf_backend.cabin.sensor_konumu import _ort
+    from pemf_backend.cabin.sensor_pos import _ort
 
     assert _ort([1.0, 3.0], [30.0, 10.0]) == 1.5
     assert _ort([1.0, 3.0]) == 2.0

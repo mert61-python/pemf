@@ -4,9 +4,9 @@
  * @brief   Bobin 6-7 I2C sensör katmanı — registre seviyesi, BLOKLAMAYAN
  *
  * Gerekçeler ve güvenlik şartları için `pemf_sensor.h` başlığını oku.
- * Kayıt/sabit türetmesi: docs/stm32-sensor-protokolu.md
+ * Kayıt/sabit türetmesi: docs/stm32-sensor-protocol.md
  *
- * ✅ DERLENİYOR (2026-09-11): `tools/build/firmware_derle.py` — `-Wall -Wextra -O2` temiz,
+ * ✅ DERLENİYOR (2026-09-11): `tools/build/firmware_build.py` — `-Wall -Wextra -O2` temiz,
  * bağlama da temiz. ⚠️ "Bu depoda C DERLENMEZ" DİYEN ESKİ NOT YANLIŞTI: makinede CubeIDE'nin
  * `arm-none-eabi-gcc`'si kuruluymuş. Her firmware değişiminde o betiği KOŞTUR.
  *
@@ -63,7 +63,7 @@
  * (`mag_ayar_zamanla`) — ölçüm, ayar geri okunup DOĞRULANINCA başlar (TD2). Ayar tutmazsa (reset uzun sürdü) RT tekrarlanmadan
  * `MLX90393_AYAR_DENEME` kez daha denenir, yine tutmazsa bu aralıkla yeni RT'yle baştan. Bulunduktan sonra kopan sensör hata → kazanç
  * denetimi → yeniden ayar yolundan toparlanır; kopukken denetim okuması `MAG_DENETIM_ARALIGI_MS`'de bir (hattı dövmez, kurtarma
- * `I2C_KURTARMA_ESIGI` hatada bir). Kullanıcı uyarısı backend'de (`utils/mlx_bekci.py`).
+ * `I2C_KURTARMA_ESIGI` hatada bir). Kullanıcı uyarısı backend'de (`utils/mlx_guard.py`).
  * ⚠️ ÖLÇÜLEN İKİ KUSUR (koşum takımı, ilk Y285 taslağı): (1) adres NACK'inde (AF) ADDR beklemesi bütçe sonuna dek dönüyordu (~2 ms/adres;
  * sensörsüz I2C1'in 5 adaylı yoklaması ~10 ms) ve (2) ayar damgası turun BAŞINDAKİ zamandan kuruluyordu → damga RT'den önce doluyor,
  * meşgul MLX'e okuma gidip ayar düşüyordu (sonraki deneme 10 sn sonra). İkisi de giderildi: `i2c_adres_bekle`, damga RT'den SONRA.
@@ -97,7 +97,7 @@
  * Bu dosyanın ilk hâli her bus'ta İKİ cihazı da varsayıyordu.
  * ⚠️ İLK ANLATIMIN DÜZELTMESİ: bu dosyada bir süre "yok olan sıcaklık sensörü her ~5
  * saniyede hat kurtarma tetikler ve aynı hattaki çalışan manyetik sensörü sakatlar"
- * yazıyordu. **YANLIŞTI** ve modelle ölçülüp düzeltildi (`test_stm_sensor_kablolama_modeli.py`):
+ * yazıyordu. **YANLIŞTI** ve modelle ölçülüp düzeltildi (`test_stm_sensor_wiring_model.py`):
  * `ardisik_hata` HAT BAŞINA tutulur ve BAŞARILI HER işlem onu sıfırlar. Manyetik okuma
  * çalışırken sayaç her turda 1→0 salınır, 5'e ASLA ulaşmaz → kurtarma tetiklenmez.
  * Yani o kablolama düzeltmeden ÖNCE de çalışıyordu.

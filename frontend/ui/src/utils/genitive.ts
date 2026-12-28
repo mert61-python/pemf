@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { etkinDilDegeri } from "@/i18n/durum";
+import { etkinDilDegeri } from "@/i18n/state";
 
 const VOWEL_TO_SUFFIX: Record<string, string> = {
   a: "ın", â: "ın", ı: "ın", e: "in", i: "in", î: "in", o: "un", u: "un", û: "un", ö: "ün", ü: "ün",

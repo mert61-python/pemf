@@ -66,7 +66,7 @@ def test_yuvarlak_yol_post_get_delete():
 
     assert c.delete("/api/auth/desktop-session").json() == {"ok": True}
     # 2026-10-18 (sahip kararı): çıkıştan sonra jeton YOK, launcher için çıkış işareti var
-    # (backend/server/tests/test_desktop_session_CIKIS_isareti_launcher_kaydini_temizler.py).
+    # (backend/server/tests/test_desktop_session_exit_mark_clears_launcher_record.py).
     assert c.get("/api/auth/desktop-session").json() == {"cikis": True}
 
 

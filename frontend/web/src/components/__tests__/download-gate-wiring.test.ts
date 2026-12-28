@@ -17,7 +17,7 @@ import { describe, it, expect } from 'vitest'
 import downloadButtonsSrc from '../DownloadButtons.tsx?raw'
 import downloadPageSrc from '../../pages/Download.tsx?raw'
 import downloadGateSrc from '../DownloadGate.tsx?raw'
-import { kaynakSoy } from '../../__tests__/_soyucu'
+import { kaynakSoy } from '../../__tests__/_strip'
 
 /** İndirme düğmesi barındıran TÜM yüzeyler. Yeni bir yüzey eklenirse buraya da eklenmeli.
  *

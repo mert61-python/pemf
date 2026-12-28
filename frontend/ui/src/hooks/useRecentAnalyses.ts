@@ -13,7 +13,7 @@ import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { apiGet } from "@/services/apiClient";
 import { effectiveScope } from "@/utils/patientScope";
-import { hastaAnahtarlari, kapsamda, kayitHastaAnahtari, type AnalizKaydi } from "@/utils/sonAnaliz";
+import { hastaAnahtarlari, kapsamda, kayitHastaAnahtari, type AnalizKaydi } from "@/utils/lastResult";
 
 const PAGE = 20;
 

@@ -38,7 +38,7 @@ import { act, render } from "@testing-library/react-native";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
 
-const dizi: any[] = require("./__fixtures__/sensorGrafigi.D190.ws.json");
+const dizi: any[] = require("./__fixtures__/sensorChart.D190.ws.json");
 
 /** Kaydedici 2B bağlam: `fillText` çağrıları o anki hizayla kaydedilir (eksen sayıları sağa dayalı); diğer çizim çağrıları no-op. */
 function kaydediciTuval() {

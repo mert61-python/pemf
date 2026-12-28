@@ -4,7 +4,7 @@
  *  · Numaralar yalnız yazısız sonuç sayfasının üstünde (kullanıcının kendi fotoğrafında değil).
  *  · Fantomda yalnız tümörler numaralanır; organda numara güven sırasıdır; retikülositte türler sabit sırada.
  *  · Eski sunucu `image_findings` göndermez → numara hiçbir yerde yok, sonuç yine okunur.
- * GERÇEK: AiHubScreen, GorselSahne, FindingMarks / FindingList. SAHTE: ağ, galeri, bağlamlar.
+ * GERÇEK: AiHubScreen, ImageStage, FindingMarks / FindingList. SAHTE: ağ, galeri, bağlamlar.
  */
 let mockKip: "veterinarian" | "researcher" = "veterinarian";
 let mockHasta = 0;

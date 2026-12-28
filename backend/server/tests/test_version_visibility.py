@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz, kok
 
 KOK = kok()
 
@@ -178,7 +178,7 @@ def test_KRITIK_CHANGELOG_guncel_surumleri_ICERIR():
 
 
 def test_KRITIK_F7_pre_commit_kancasi_CI_ile_BIREBIR_kanal_basligi():
-    """🔴 F7/BLD-3 (denetim 2026-08-24): pre-commit `tools/ci/check_changelog_surum.py` ham
+    """🔴 F7/BLD-3 (denetim 2026-08-24): pre-commit `tools/ci/changelog_version.py` ham
     `s not in metin` (substring) yapıyordu; CI (yukarıdaki `test_KRITIK_CHANGELOG_guncel_surumleri`)
     2026-08-23'te kanal-başlıklı regex'e sertleştirildi. Betiğin KENDİ docstring'i 'mantık test ile
     BİREBİR aynı tutulur' der — ama ayrışmıştı. Sonuç: cross-kanal bir sürüm (ör. backend, mevcut
@@ -188,9 +188,9 @@ def test_KRITIK_F7_pre_commit_kancasi_CI_ile_BIREBIR_kanal_basligi():
 
     import importlib
 
-    mod = importlib.import_module("check_changelog_surum")
+    mod = importlib.import_module("changelog_version")
     assert hasattr(mod, "_eksik_kanallar"), (
-        "check_changelog_surum saf `_eksik_kanallar` (kanal-başlıklı regex) fonksiyonu SUNMUYOR — "
+        "changelog_version saf `_eksik_kanallar` (kanal-başlıklı regex) fonksiyonu SUNMUYOR — "
         "hâlâ ham substring; CI ile ayrışık (F7)"
     )
     # Cross-kanal senaryo: backend sürümü CHANGELOG'da SADECE bir 'launcher' başlığında geçiyor.

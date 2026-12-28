@@ -44,7 +44,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { scrollAreaTo, useScrollTo } from "@/context/ScrollToContext";
 import { spacing } from "@/theme/tokens";
-import { Sahne } from "../../../context/__tests__/operatorAparati";
+import { Sahne } from "../../../context/__tests__/operatorRig";
 
 let s: Sahne;
 let boxes: jest.SpyInstance;

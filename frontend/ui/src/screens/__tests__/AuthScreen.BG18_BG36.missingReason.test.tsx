@@ -12,15 +12,15 @@ jest.mock("@supabase/supabase-js", () => {
   };
   return { createClient: () => ({ auth }), __auth: auth };
 });
-jest.mock("@/components/ui/EstopMandalBandi", () => ({ EstopMandalBandi: () => null }));
+jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
-jest.mock("@/components/domain/DilSecici", () => ({ DilSecici: () => null }));
+jest.mock("@/components/domain/LangPicker", () => ({ LangPicker: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 

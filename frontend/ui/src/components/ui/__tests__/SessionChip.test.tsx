@@ -12,7 +12,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SessionChip } from "@/components/ui/SessionChip";
-import { gelisDamgala } from "@/services/ikizKoprusu";
+import { gelisDamgala } from "@/services/twinBridge";
 
 const T = (k: string, o?: object) => i18n.t(k as never, o as never) as unknown as string;
 const session = (over: object = {}) => {

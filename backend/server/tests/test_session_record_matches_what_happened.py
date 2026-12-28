@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     o = ap.kur(monkeypatch, tmp_path)
     try:
@@ -59,7 +59,7 @@ def _row(o, sid) -> dict:
 
 
 def _label(o, sid) -> str:
-    from pemf_backend.session.seans_durum import durum_etiketi
+    from pemf_backend.session.session_status import durum_etiketi
 
     r = _row(o, sid)
     return durum_etiketi(r["session_status"], r["durdurma_nedeni"])
@@ -74,7 +74,7 @@ def _texts(o, parca: str) -> list:
 
 @pytest.mark.parametrize(("typed", "driven"), [(0.4, 1.0), (30000, 25000.0), (100, 100.0)])
 def test_record_carries_the_frequency_that_was_driven(o, typed, driven):
-    from pemf_testkit.kayitci_donanim import paket_coz
+    from pemf_testkit.recorder_hardware import paket_coz
 
     sid = _start(o, frequency=typed)
     _duty, _phase, freq, *_ = paket_coz(o.hc.core._hw_send_queue.paketler[-1])
@@ -112,12 +112,12 @@ def test_board_rejection_is_named_in_the_record(o):
     ],
 )
 def test_emergency_stop_from_the_exit_dialog_is_not_recorded_as_the_button(o, query, code, reason):
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     sid = _start(o)
     r = o.c.post(f"/api/hardware/emergency_stop{query}")
     assert r.status_code == 200 and r.json()["reason"] == reason
-    assert ap.calisan(o) == [] and estop_mandali.mandalli_mi(), "STOP ve mandal nedene BAĞLI DEĞİL"
+    assert ap.calisan(o) == [] and estop_latch.mandalli_mi(), "STOP ve mandal nedene BAĞLI DEĞİL"
     assert _row(o, sid)["durdurma_nedeni"] == code
 
 
@@ -129,11 +129,11 @@ def test_closing_the_program_window_during_a_session_names_the_exit(o):
 
 def test_ordinary_stop_at_exit_is_recorded_as_stopped_and_does_not_lock(o):
     """Y777 (3): çıkıştaki olağan DURDUR → "Durduruldu", kilit yok."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     sid = _start(o)
     assert o.c.post("/api/session/stop").status_code == 200
-    assert _label(o, sid) == "Durduruldu" and not estop_mandali.mandalli_mi()
+    assert _label(o, sid) == "Durduruldu" and not estop_latch.mandalli_mi()
 
 
 # ── stop_all_coils ──────────────────────────────────────────────────────────────────────────

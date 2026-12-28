@@ -9,7 +9,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
  * Seans izleme hizmetini başlatır. DURDURMA işlevi BİLEREK yok: hizmet yalnız JavaScript görevi bitince durur — `stopService` hizmet
- * `startForeground` çağırmadan yetişirse Android uygulamayı öldürür (saha çökmesi 2026-08-29, bkz. IndirmeServisi).
+ * `startForeground` çağırmadan yetişirse Android uygulamayı öldürür (saha çökmesi 2026-08-29, bkz. DownloadService).
  */
 class SessionWatchModule : Module() {
   private val context: Context

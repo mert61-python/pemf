@@ -13,17 +13,17 @@ from pydantic import BaseModel
 from starlette.background import BackgroundTask
 
 from pemf_backend.api.settings_router import rapor_kurum_alani
-from pemf_backend.cabin.kabin_sensoru import kabin_sensoru_kanali_mi
-from pemf_backend.cabin.sensor_konumu import SensorKonumuGovde
-from pemf_backend.common import ceviri, export_format
+from pemf_backend.cabin.cabin_sensor import kabin_sensoru_kanali_mi
+from pemf_backend.cabin.sensor_pos import SensorKonumuGovde
+from pemf_backend.common import translate as ceviri, export_format
 from pemf_backend.common.path_utils import get_app_data_directory
 from pemf_backend.common.user_errors import http_error
-from pemf_backend.database import mt_duzeltme, patient_identity
+from pemf_backend.database import mt_fix, patient_identity
 from pemf_backend.database.treatment_history_db import get_treatment_db
-from pemf_backend.device.akim_olcumu import akim_olcumu_acik
+from pemf_backend.device.current_sensing import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
-from pemf_backend.session import bobin_ayarlari, history_search
-from pemf_backend.session.seans_durum import (
+from pemf_backend.session import coil_settings as bobin_ayarlari, history_search
+from pemf_backend.session.session_status import (
     durum_etiketi,
     hedef_etiketi,
     mod_etiketi,
@@ -57,7 +57,7 @@ def _alan_notlu_ozet(ozet):
     """CH3 · Y152: ÷5 düzeltilmiş koşu özetine notu ekler (`alan_notu`; düzeltilmemişte boş). Kopya; DB değişmez."""
     if not isinstance(ozet, dict):
         return ozet
-    return {**ozet, "alan_notu": mt_duzeltme.alan_notu(ozet.get("alan_duzeltme"))}
+    return {**ozet, "alan_notu": mt_fix.alan_notu(ozet.get("alan_duzeltme"))}
 
 
 class HistoryDeletePayload(BaseModel):
@@ -111,11 +111,11 @@ def _diske_kaydet(icerik: bytes, ad: str) -> dict:
     o yazar, arayüz de yolu söyler. Hiçbir Tauri eklentisi, hiçbir launcher sürümü
     gerekmez.
 
-    ⚠️ HEDEF DİZİN TEK KAYNAKTAN: seans CSV'siyle AYNI kural (`pemf_backend.session.seans_alan_kaydi._yerel_belge_dizini` —
+    ⚠️ HEDEF DİZİN TEK KAYNAKTAN: seans CSV'siyle AYNI kural (`pemf_backend.session.session_field_log._yerel_belge_dizini` —
     `raporlar_dizini`): kullanıcı klasörü, OneDrive / bulut eşitlemesi DIŞINDA (Y342; Masaüstü OneDrive'a bağlıysa hasta raporu
     buluta gidiyordu). Test süiti o çözücüyü yamalıyor (`conftest._masaustunu_koru`), böylece bu uç gerçek eve SIZMAZ.
     """
-    from pemf_backend.session.seans_alan_kaydi import raporlar_dizini
+    from pemf_backend.session.session_field_log import raporlar_dizini
 
     dizin, gerekce = raporlar_dizini()
     guvenli = "".join(c for c in ad if c.isalnum() or c in ("_", "-", ".")) or "PEMF_disa_aktarim"
@@ -165,7 +165,7 @@ def get_db():
 def _json_sonlu(x):
     """DALGA-1 §7 (1-C §9 #11 — D5): sonlu OLMAYAN sayı (1.9.50'nin tekil bobin ucundan koşu kaydına yazabildiği inf / nan) yanıtta
     None olur — JSON serileştirmesi (`allow_nan=False`) patlayıp seansın kaydını 500'de TUTMASIN. Yapı ve sonlu değerler AYNEN kalır.
-    Kapı: backend/server/tests/test_gecmis_detay_INF_kosu_satiri_500_vermez_D1S7.py"""
+    Kapı: backend/server/tests/test_history_detail_INF_run_row_no_500_D1S7.py"""
     if isinstance(x, float):
         return x if math.isfinite(x) else None
     if isinstance(x, dict):
@@ -194,10 +194,10 @@ def get_history(
     - `cursor`: bir önceki sayfanın SON öğesinin `id`'si → ondan ESKİ seanslar (sonraki sayfa).
       Verilmezse en yeni `limit` seans döner (ilk sayfa). "Sonraki sayfa var mı" = dönen kayıt == limit.
     Geriye uyumlu: eski istemci `cursor` göndermez → eski davranış (en yeni `limit`).
-    SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profil`); bildirmeyen eski istemci süzgeçsiz.
+    SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profile`); bildirmeyen eski istemci süzgeçsiz.
     BG8: `q` verilirse yalnız eşleşenler — yüklenmiş sayfada değil bütün geçmişte aranır; sayfalama aynı (`cursor` = son öğenin id'si).
     `patient_uuid` verilirse yalnız o hastanın seansları: aynı adlı başka hayvan ve notunda adı geçen seans gelmez (`patient_identity`)."""
-    from pemf_backend.database.profil import istek_profili
+    from pemf_backend.database.profile import istek_profili
 
     try:
         patient = {} if patient_uuid is None else patient_identity.session_filter(db, patient_uuid)
@@ -217,7 +217,7 @@ def get_history(
 @router.get("/statistics")
 def get_statistics(request: Request, db=Depends(get_db)):
     """Seans istatistiklerini getir (SG.G1: istek profili bildiriyorsa yalnız o profilin seansları)."""
-    from pemf_backend.database.profil import istek_profili
+    from pemf_backend.database.profile import istek_profili
 
     try:
         _p = istek_profili(request)
@@ -326,7 +326,7 @@ def export_csv(
     # ⚠️ O-A3.7 (2-B incelemesi) · S-D.1 [ÖNERİLEN UYGULANDI, Y123]: kimlik LİSTESİZ ("Tümünü") istek kliniğin TÜM seans geçmişini
     # (hasta adı, notlar) verir → kayıtlı operatörlü klinikte KİMLİK ister (jetonsuz 428; Y103 "kimse seçili değilse kayıt
     # gösterilmez" ilkesinin dışa aktarma yüzü). Kimlikli hekim tümünü alır (rol modeli yok — A-28); operatörsüz klinik (Kural 2)
-    # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_KIMLIK_LISTESIZ_istek_kayitli_klinikte_KIMLIK_ister_OA37.py
+    # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_no_id_list_needs_id_in_registered_clinic_OA37.py
     if not session_ids.strip() and request is not None:
         from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
@@ -349,17 +349,17 @@ def export_csv(
                 )
         # ⚠️ D2.16 (B-3.24): geçmiş anahtar kümesi (keyset, `before_id`) SAYFALARIYLA sonuna kadar okunur — sınır YOK. Eskiden
         # tek sorgu `limit=10000` ile kırpıyordu: yoğun klinikte "Tümünü dışa aktar" CSV'sinde EN ESKİ tıbbi kayıtlar işaretsiz
-        # düşüyordu (ölçüldü: 10.001 seansta 10.000 satır). Kapı: backend/server/tests/test_csv_TUMU_disa_aktarim_KESILMEZ_D216.py
+        # düşüyordu (ölçüldü: 10.001 seansta 10.000 satır). Kapı: backend/server/tests/test_csv_all_export_not_cut_D216.py
         # ⚠️ D2-3.3 (2-D incelemesi): sayfalar TEK anlık görüntü değil — okuma sürerken geri yükleme (REPLACE_ALL) başlar/biterse
         # dosya iki durumun karışımı ya da eski geçmişin ilk sayfası olur (AUTOINCREMENT: yeni kimlikler büyük → sonraki sayfa boş).
-        # Nesil sayacı (`_ice_aktar`; tek = sürüyor) değiştiyse dosya VERİLMEZ, 409. Kapı: backend/server/tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
+        # Nesil sayacı (`_ice_aktar`; tek = sürüyor) değiştiyse dosya VERİLMEZ, 409. Kapı: backend/server/tests/test_csv_all_no_cut_file_on_restore_across_pages_D233.py
         _nesil = _geri_yukleme_nesli(db)
         if _nesil % 2:
             return JSONResponse(status_code=409, content={"detail": _csv_geri_yukleme_suruyor()})
         sessions = []
         _once = None
         # SG.G1: "Tümünü dışa aktar" da ekrandaki listeyle AYNI profil kümesi (başlıksız eski istemci süzgeçsiz).
-        from pemf_backend.database.profil import ARASTIRMA, EV_SAHIBI, istek_profili
+        from pemf_backend.database.profile import ARASTIRMA, EV_SAHIBI, istek_profili
 
         _profil = istek_profili(request) if request is not None else None
         while True:
@@ -417,7 +417,7 @@ def export_csv(
         # ⚠️ SAHİP BİLDİRİMİ (2026-09-12): "bu csv de tamamlandı yazmalı ingilizce yazıyor
         # completed onu düzelt." Operatör ekranda "Tamamlandı", Excel'de "completed"
         # görüyordu — aynı kaydın iki farklı dili. Durum sütunu artık `durum_etiketi()`
-        # ile çevrilir (arayüzle AYNI sözlük; bkz. session/seans_durum.py).
+        # ile çevrilir (arayüzle AYNI sözlük; bkz. session/session_status.py).
         # ⚠️ DB'deki ham değer DEĞİŞMEZ — çeviri yalnız bu dışa-aktarım sınırındadır.
         for s in sessions:
             writer.writerow(
@@ -500,9 +500,9 @@ def export_patient_pdf(
 
 def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:
     """⚠️ D2.72 (B-6.26 · Y92): seans (tıbbi kayıt) silme yalnız KENDİ kaydına; kimlik jetondan; operatörsüz klinik
-    kısıtsız (Kural 2). Kural tek yerde: security/silme_yetkisi.py. Kapı: backend/server/tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
+    kısıtsız (Kural 2). Kural tek yerde: security/delete_auth.py. Kapı: backend/server/tests/test_delete_owner_from_token_D272_Y92.py.
     Denetlenen `{kimlik: sahip}` sözlüğünü döner (B2-1.3: DELETE yalnız bunlara)."""
-    from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
+    from pemf_backend.security.delete_auth import sahiplik_kapisi
 
     sahipler = db.seans_sahipleri(kimlikler)
     sahiplik_kapisi(request, sahipler, olay=olay, scope=scope)
@@ -516,7 +516,7 @@ def _suruyor_detay() -> str:
 def _suren_seans_reddi(request: Request, kimlikler, olay: str, scope: str) -> None:
     """⚠️ B2-1.5: SÜREN seansın satırı silinirse tedavi donanımda sürer ama doz satırları ebeveynsiz yazılır, ACİL DURDUR
     olayı FK'dan YAZILAMAZ (ölçüldü) → 409, hiçbir şey silinmez. ⚠️ Ö.4-Y8: `_session_lock` ALINMAZ (ACİL DURDUR beklemez;
-    `dict.get` atomik). Kapı: backend/server/tests/test_seans_SURERKEN_kaydi_silinemez_B2_1_5.py"""
+    `dict.get` atomik). Kapı: backend/server/tests/test_live_session_record_no_delete_B2_1_5.py"""
     try:
         from pemf_backend.api import api_server as _api
 
@@ -538,10 +538,10 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     ⚠️ D2.43 (B-2.7 · B-2.10): tedavi kaydının (uygulanan doz dahil) geri dönüşsüz silinmesi izsizdi ve olmayan seansı
     silmek 'success' dönüyordu → her silme `kimlikli_yaz` ile izlenir (kimlik sunucuda çözülür), olmayan seans 404
     (iz `bulunamadi`). Sıra: önce kimlik/sahiplik (D2.72 — kimliksize varlık bilgisi verilmez), sonra varlık.
-    Kapı: backend/server/tests/test_seans_tekil_silme_IZ_ve_404_D243.py.
+    Kapı: backend/server/tests/test_session_delete_trail_404_D243.py.
     """
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
+    from pemf_backend.security.delete_auth import sahiplik_kapisi
 
     scope = f"id={session_id}"
     sahipler = db.seans_sahipleri([session_id])
@@ -552,7 +552,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     _suren_seans_reddi(request, [session_id], "history.delete", scope)
     # ⚠️ D2.17 (B-3.27): "bu hastanın acil durdurma kaydını ve dozunu kim sildi" — bağlı kayıtların SAYILARI silmeden
     # ÖNCE alınır ve ize girer (içerik değil). Özet okunamazsa silme KISITLANMAZ; iz bunu söyler.
-    # Kapı: backend/server/tests/test_seans_tekil_silme_OZETI_IZDE_D217.py.
+    # Kapı: backend/server/tests/test_session_one_delete_in_trail_D217.py.
     try:
         ozet = db.seans_silme_ozeti(session_id)
     except Exception:
@@ -604,7 +604,7 @@ def delete_sessions_bulk(request: Request, payload: HistoryBulkDeletePayload, db
     _suren_seans_reddi(request, istenen, "history.delete_bulk", f"{len(istenen)} seans")
     # ⚠️ O-B.7 (D2.17'nin toplu ikizi): silinecek seansların bağlı kayıt SAYILARI (olay, ACİL DURDUR, doz = bobin koşusu, sensör)
     # silmeden ÖNCE ve YALNIZ silinecek (sahipliği denetlenmiş) kimliklerle alınıp ize girer — içerik değil. Özet okunamazsa silme
-    # KISITLANMAZ; iz bunu söyler. Kapı: backend/server/tests/test_seans_toplu_silme_OZETI_IZDE_OB7.py
+    # KISITLANMAZ; iz bunu söyler. Kapı: backend/server/tests/test_session_bulk_delete_in_trail_OB7.py
     _silinecek = sorted(set(istenen) & set(denetlenen))
     try:
         ozet = db.seans_silme_ozeti_toplu(_silinecek)
@@ -642,7 +642,7 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
     # ⚠️ Y107 (S-B.4 · O-B.9): kayıtlı operatörlü klinikte seans notu (tıbbi kayıt) KİMLİK ister — kimliksiz (jetonsuz LAN, kilit
     # sonrası eski jeton) 428, not değişmez, deneme izde `reddedildi`. Kimlikli HER hekim düzenler (klinik içi paylaşım; sahiplik
     # sorulmaz), iz düzenleyenin adına. Operatörsüz klinik (Kural 2) değişmez; kimlik DB'si okunamıyorsa Y113 iletisi.
-    # Kapı: backend/server/tests/test_seans_notu_KIMLIK_ister_Y107.py
+    # Kapı: backend/server/tests/test_session_note_needs_id_Y107.py
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
@@ -692,7 +692,7 @@ def _sensor_konumu_kimlik(request: Request, session_id: int):
 
 def _sensor_konumu_girdi(db, session_id: int, govde: SensorKonumuGovde):
     """Gövde → DB alanları + zaman (seans aralığında); seans yoksa 404, geçersizse 422."""
-    from pemf_backend.cabin import sensor_konumu as sk
+    from pemf_backend.cabin import sensor_pos as sk
 
     raw = db.get_session_details(session_id)
     if not raw:
@@ -821,7 +821,7 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
                     "current_a": s.get("current_a") if _akim else None,
                     "magnetic_field_mt": s.get("magnetic_field_mt"),
                     # CH3 · Y152: bu dakikanın alanı ÷5 düzeltildi mi (grafik / rapor notu).
-                    "alan_duzeltildi": mt_duzeltme.duzeltildi_mi(s.get("alan_duzeltme")),
+                    "alan_duzeltildi": mt_fix.duzeltildi_mi(s.get("alan_duzeltme")),
                     "coil_run_id": s.get("coil_run_id"),
                     "sample_count": s.get("sample_count"),
                 }
@@ -830,7 +830,7 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
         _duzeltildi = any(s["alan_duzeltildi"] for s in sensor_samples) or any(
             (k.get("summary") or {}).get("alan_notu") for k in coil_runs
         )
-        session["alan_notu"] = mt_duzeltme.alan_notu_metni() if _duzeltildi else ""
+        session["alan_notu"] = mt_fix.alan_notu_metni() if _duzeltildi else ""
 
         yanit = {
             "session": session,
@@ -841,7 +841,7 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
         # yanıt bugünküyle BİREBİR (anahtar eklenmez).
         konumlar = db.sensor_konumlari(session_id) if hasattr(db, "sensor_konumlari") else []
         if konumlar:
-            from pemf_backend.cabin import sensor_konumu as sk
+            from pemf_backend.cabin import sensor_pos as sk
 
             yanit["sensor_konumlari"] = konumlar
             yanit["konum_dilimleri"] = sk.dilimler(
@@ -882,7 +882,7 @@ def seans_csv_klasorunu_ac(request: Request):
     # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
     if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
-    from pemf_backend.session import seans_alan_kaydi
+    from pemf_backend.session import session_field_log as seans_alan_kaydi
 
     return _klasoru_ac(
         request, seans_alan_kaydi.seans_csv_dizini, lambda yol: ceviri.t("gecmis.csvKlasoru.acilamadi", yol=yol)
@@ -895,7 +895,7 @@ def raporlar_klasorunu_ac(request: Request):
     # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
     if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
-    from pemf_backend.session import seans_alan_kaydi
+    from pemf_backend.session import session_field_log as seans_alan_kaydi
 
     return _klasoru_ac(
         request, seans_alan_kaydi.raporlar_dizini, lambda yol: ceviri.t("gecmis.raporKlasoru.acilamadi", yol=yol)
@@ -908,7 +908,7 @@ def pemf_vet_klasorunu_ac(request: Request):
     # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
     if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
-    from pemf_backend.session import seans_alan_kaydi
+    from pemf_backend.session import session_field_log as seans_alan_kaydi
 
     return _klasoru_ac(
         request, seans_alan_kaydi.pemf_vet_dizini, lambda yol: ceviri.t("gecmis.pemfVetKlasoru.acilamadi", yol=yol)
@@ -978,7 +978,7 @@ def export_coil_runs_csv(
                     summ.get("current_avg", ""),
                     summ.get("field_avg", ""),
                     summ.get("sample_count", ""),
-                    mt_duzeltme.alan_notu(summ.get("alan_duzeltme")),
+                    mt_fix.alan_notu(summ.get("alan_duzeltme")),
                 ]
             )
         # Y306 (madde 6): MLX bir bobinin değil KABİNİN sensörü → bobin satırlarından AYRI satır (süre ağırlıklı ortalama, ÷5 notu).
@@ -987,7 +987,7 @@ def export_coil_runs_csv(
             _w = [float(r.get("duration_seconds") or 0) or 1.0 for r, _ in _kabin_alan]
             _ort = sum(float(s["field_avg"]) * w for (_, s), w in zip(_kabin_alan, _w)) / sum(_w)
             _not = next(
-                (mt_duzeltme.alan_notu(s.get("alan_duzeltme")) for _, s in _kabin_alan if s.get("alan_duzeltme")), ""
+                (mt_fix.alan_notu(s.get("alan_duzeltme")) for _, s in _kabin_alan if s.get("alan_duzeltme")), ""
             )
             writer.writerow(
                 [ceviri.t("gecmis.csv.kabinSensoru")]
@@ -998,7 +998,7 @@ def export_coil_runs_csv(
         # Y308: konum girişi VARSA aynı tablo (seans detayı / PDF ile aynı dilimler) boş satırdan sonra; yoksa CSV BİREBİR.
         konumlar = db.sensor_konumlari(session_id) if hasattr(db, "sensor_konumlari") else []
         if konumlar:
-            from pemf_backend.cabin import sensor_konumu as sk
+            from pemf_backend.cabin import sensor_pos as sk
 
             _det = db.get_session_details(session_id) or {}
             writer.writerow([])

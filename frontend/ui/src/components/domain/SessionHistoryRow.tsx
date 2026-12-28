@@ -19,11 +19,11 @@ import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
-import { sahipYazisi } from "@/utils/hastaKimligi";
-import { profilSozlugu } from "@/utils/profilSozlugu";
-import { surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
-import { bobinAraligiMetni, seansDegerOzeti, seansSureMetni, seansTarihi, zamanGirdisi } from "@/utils/seansSatiri";
-import { saatMetni, tarihMetni } from "@/utils/tarihBicimi";
+import { sahipYazisi } from "@/utils/patientIdentity";
+import { profilSozlugu } from "@/utils/profileTerms";
+import { surusAmaciEtiketi } from "@/utils/sessionValueTag";
+import { bobinAraligiMetni, seansDegerOzeti, seansSureMetni, seansTarihi, zamanGirdisi } from "@/utils/sessionRow";
+import { saatMetni, tarihMetni } from "@/utils/dateFormat";
 
 /** INC-D-29: ad sütunu bundan daralmaz; uzun sonuç yazısı sığmazsa alt satıra iner. */
 export const NAME_MIN_WIDTH = 150;

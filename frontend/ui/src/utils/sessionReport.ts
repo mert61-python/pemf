@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** Raporlar ekranının sayıları: sunucu yanıtı → ekranın çizdiği özet. Eksik ya da bozuk alan ekranı çökertmez, uydurma sayı da üretmez. */
-import { ayAdi, gunAyMetni, tarihMetni } from "@/utils/tarihBicimi";
+import { ayAdi, gunAyMetni, tarihMetni } from "@/utils/dateFormat";
 
 export interface DayCount {
   date: unknown;

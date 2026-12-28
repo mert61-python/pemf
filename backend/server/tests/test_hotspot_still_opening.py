@@ -4,7 +4,7 @@
 `start_hotspot.ps1` toplam süresi dolunca bırakır ama Windows'un açma isteği sürer ve bekçi 3 dakikada bir yeniden dener. Eskiden betik bu
 durumda da 0 ile çıkıyor, günlüğe "hazır" yazılıyordu; 120 sn'yi aşarsa hata izi düşüyordu; ekran yalnız "Kapalı" diyebiliyordu.
 Şimdi: betik 3 ile çıkar, `/api/gateway/status` `hotspotAcilis` alanında "aciliyor" / "hala_aciliyor" der (açıkken ve vazgeçilince null).
-Sahte katman: `pemf_testkit.hotspot_winrt_sahte` (gerçek hotspot'a ve gerçek ProgramData'ya dokunulmaz).
+Sahte katman: `pemf_testkit.hotspot_winrt_fake` (gerçek hotspot'a ve gerçek ProgramData'ya dokunulmaz).
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ from types import SimpleNamespace
 import pytest
 
 from pemf_testkit import kok
-from pemf_testkit.hotspot_winrt_sahte import SahteMakine
-from pemf_testkit.ortak.INCE7_hotspot_gocu_UYGULANINCA_yazilir_ve_KILIT import _tutucu
+from pemf_testkit.hotspot_winrt_fake import SahteMakine
+from pemf_testkit.shared.INCE7_hotspot_migration_saved_on_apply_and_lock import _tutucu
 
 SCRIPT = kok() / "backend" / "server" / "scripts" / "start_hotspot.ps1"
 NETWORK = {"ssid": "PEMF-Gateway", "parola": "kedi-limon-bulut-elma-defne-47", "durum": "Off"}

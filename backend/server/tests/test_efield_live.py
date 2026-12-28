@@ -24,7 +24,7 @@ def _temiz():
 def test_olcek_uretim_varsayilanlariyla_tutar():
     """5 bobin × %30 duty, 1 mT  →  achieved_B=0.001 T, duty_sum=1.5.
     Bu tam olarak ai_router._AI_ACHIEVED_B / _AI_DUTY_SUM varsayılanlarıdır.
-    (D1.76: B yalnız alanı ÖLÇÜLEN bobinlerden — `measuredFields`; ölçülmeyen kol test_canli_E_alani_ve_olculen_alan_DURUST'ta.)"""
+    (D1.76: B yalnız alanı ÖLÇÜLEN bobinlerden — `measuredFields`; ölçülmeyen kol test_live_E_field_measured_field_honest'ta.)"""
     coils = [
         {"running": True, "magneticMt": 1.0, "dutyCycle": 30.0, "measuredFields": ["magneticMt"]} for _ in range(5)
     ]

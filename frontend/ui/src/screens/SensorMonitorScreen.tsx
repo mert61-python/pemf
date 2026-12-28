@@ -11,7 +11,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Polyline } from "react-native-svg";
 import { Radio, Unplug } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
+import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Chip, ChipRow } from "@/components/ui/Chip";
@@ -25,14 +25,14 @@ import { RealtimeChart } from "@/components/visual/RealtimeChart";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { ondalikMetni } from "@/i18n/dil";
-import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/bobinGorunurlugu";
+import { ondalikMetni } from "@/i18n/lang";
+import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { CoilStatus, SensorDataPoint } from "@/types/domain";
-import { dokunmatikMi } from "@/utils/dokunmatik";
-import { KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
-import { akimOlcumuAcik, akimOlcumuYokMetni, alanDogrulanamadiMetni, alanGosterilebilir } from "@/utils/olculenAlan";
+import { dokunmatikMi } from "@/utils/touchDevice";
+import { KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { akimOlcumuAcik, akimOlcumuYokMetni, alanDogrulanamadiMetni, alanGosterilebilir } from "@/utils/fieldRead";
 
 /** Bobin bilgisi hiç gelmediyse yalnız numara bilinir. */
 type Coil = Partial<CoilStatus> & { id: number };
@@ -144,7 +144,7 @@ export function SensorMonitorScreen() {
                 {coils.map((c) => <CoilRow key={c.id} coil={c} points={sensorHistory[c.id] ?? []} showTemperature={showTemperature} showCurrent={showCurrent} />)}
               </List>
             </Panel>
-            {noDevice ? null : <KabinSensoruKarti table />}
+            {noDevice ? null : <CabinSensorCard table />}
           </>
         }
       >

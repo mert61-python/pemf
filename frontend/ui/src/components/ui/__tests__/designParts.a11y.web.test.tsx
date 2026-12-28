@@ -16,7 +16,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
-import { ekranEni, Sahne } from "../../../context/__tests__/operatorAparati";
+import { ekranEni, Sahne } from "../../../context/__tests__/operatorRig";
 
 let s: Sahne;
 beforeEach(() => { s = new Sahne(); });

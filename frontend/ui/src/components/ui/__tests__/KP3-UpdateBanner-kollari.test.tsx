@@ -7,7 +7,7 @@
 const mockGuncelleme = jest.fn();
 let mockCalisiyor = false;
 jest.mock("@/services/updates", () => ({ checkMobileUpdate: (...a: unknown[]) => mockGuncelleme(...a) }));
-jest.mock("@/hooks/useDonanimCalisiyor", () => ({ useDonanimCalisiyor: () => mockCalisiyor }));
+jest.mock("@/hooks/useHardwareRunning", () => ({ useHardwareRunning: () => mockCalisiyor }));
 
 import React from "react";
 import { Linking } from "react-native";

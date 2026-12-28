@@ -74,13 +74,13 @@ function Get-PemfFootprint {
         # Bu satır o ödünleşimin karşılığıdır — kaldırılırsa yetki geride kalır.
         # (Sıradan kaldır-kur bu dosyaya DOKUNMAZ; yalnız -IncludePatientData siler.)
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\device_identity.json'; Owner = 'shared'; Kvkk = $true }
-        # A-04 · D1.104 — YEREL MQTT BROKER KİMLİĞİ (`pemf_backend.network.mqtt_kimlik`; device_identity.json ile AYNI ödünleşim):
+        # A-04 · D1.104 — YEREL MQTT BROKER KİMLİĞİ (`pemf_backend.network.mqtt_id`; device_identity.json ile AYNI ödünleşim):
         # ESP'lere YAKILAN parolanın tek kaynağı. Sıradan kaldır-kur DOKUNMAZ (silinseydi yeniden kurulumda yeni parola
         # üretilir, yakılmış ESP'ler broker'a BAĞLANAMAZ — bobinin STOP yolu kopardı); KVKK silmesi götürür.
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\mqtt_kimlik.json';    Owner = 'shared'; Kvkk = $true }
         # D2.74: staging profili bulut kimliğini AYRI tutar (infra/deploy/staging.env PEMF_DEVICE_IDENTITY_DIR=C:\ProgramData\PEMF_Staging).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\device_identity.json'; Owner = 'shared'; Kvkk = $true }
-        # ⚠️ Y85 (İG-9.88 · D2.E04): faturalanmamış AI tüketim defteri (`security/jeton.py` → `<PEMF_DATA_DIR>\PEMF_GUI\jeton_bekleyen.json`
+        # ⚠️ Y85 (İG-9.88 · D2.E04): faturalanmamış AI tüketim defteri (`security/token.py` → `<PEMF_DATA_DIR>\PEMF_GUI\jeton_bekleyen.json`
         # — Y202: yukarıdaki KVKK `PEMF_GUI` satırlarıyla silinir; aşağıdaki kök yolları taşınmamış ESKİ konumdur; PEMF_DATA_DIR yoksa
         # `~\.pemf`). Hasta verisi DEĞİL ama cihaz kimliği taşır → yalnız -IncludePatientData siler; sıradan
         # kaldır-kur KORUR (silinseydi çevrimdışı birikmiş tüketim hiç faturalanmazdı). Eskiden hiçbir kaldırma dokunmuyordu.
@@ -88,7 +88,7 @@ function Get-PemfFootprint {
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\jeton_bekleyen.json'; Owner = 'shared'; Kvkk = $true }
         @{ Kind = 'PerUser'; Path = '.pemf\jeton_bekleyen.json';                       Owner = 'shared'; Kvkk = $true }
         # 4B-1.4: defterin atomik yazım geçici dosyası (`.tmp`) ve bozuk defter karantinası (`.bozuk`) — AYNI veri, AYNI kural
-        # (`security/jeton.py` DEFTER_GECICI_EKI / DEFTER_KARANTINA_EKI).
+        # (`security/token.py` DEFTER_GECICI_EKI / DEFTER_KARANTINA_EKI).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\jeton_bekleyen.json.tmp';    Owner = 'shared'; Kvkk = $true }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\jeton_bekleyen.json.tmp';   Owner = 'shared'; Kvkk = $true }
         @{ Kind = 'PerUser'; Path = '.pemf\jeton_bekleyen.json.tmp';                         Owner = 'shared'; Kvkk = $true }
@@ -133,7 +133,7 @@ function Get-PemfFootprint {
         # kullanır → o kayıt HİÇ silinmiyor, teardown ise sonucu doğrulamadığından her koşuda sahte
         # "kimlik silindi" raporluyordu. Ad düzeltildi + 'master_secret' eklendi. ESKİ adlar ('PEMF_GUI',
         # 'api_token@PEMF_GUI', 'fernet_key@PEMF_GUI') eski kurulumlar için LİSTEDE KALIR — teardown
-        # artık var-olmayanı "yoktu" diye raporlar, başarısızlık saymaz. backend/server/tests/test_teardown_kimlik_dogrulama.py
+        # artık var-olmayanı "yoktu" diye raporlar, başarısızlık saymaz. backend/server/tests/test_teardown_authentication.py
         # bu listeyi runtime adlarıyla karşılaştırır.
         Credentials = @(
             'patient_fernet_key@PEMF_GUI', 'sqlcipher_key@PEMF_GUI', 'master_secret@PEMF_GUI',   # runtime (güncel)

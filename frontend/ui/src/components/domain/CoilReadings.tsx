@@ -8,13 +8,13 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { List } from "@/components/ui/ListRow";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { ondalikMetni } from "@/i18n/dil";
-import { gorunurBobinler } from "@/services/bobinGorunurlugu";
+import { ondalikMetni } from "@/i18n/lang";
+import { gorunurBobinler } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { CoilSensorHistory, CoilStatus } from "@/types/domain";
-import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/bobinGucu";
-import { alanGosterilebilir } from "@/utils/olculenAlan";
+import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
+import { alanGosterilebilir } from "@/utils/fieldRead";
 
 const NONE = "—";
 /** Üstü kırmızı yazılır; yalnız görsel uyarıdır. */

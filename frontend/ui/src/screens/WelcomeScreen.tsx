@@ -9,11 +9,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowRight, Heart, LogOut, Microscope, Stethoscope, UserRound, WifiOff } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
-import { DilSecici } from "@/components/domain/DilSecici";
+import { LangPicker } from "@/components/domain/LangPicker";
 import { RunningSessionStrip } from "@/components/domain/RunningSessionStrip";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { Button } from "@/components/ui/Button";
-import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
+import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { IconButton } from "@/components/ui/IconButton";
 import { InfoLine } from "@/components/ui/InfoLine";
@@ -24,7 +24,7 @@ import { type UserMode, useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
-import { GosterimDugmesi } from "@/ogretici/GosterimDugmesi";
+import { DemoButton } from "@/tutorial/DemoButton";
 import { installedModes } from "@/services/installedProfiles";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -85,7 +85,7 @@ export function WelcomeScreen() {
           <Image source={LOGO} style={s.logo} resizeMode="contain" />
           <Text style={s.brand}>PEMF Vet</Text>
           {/* Y184: dil seçici Çıkış'ın yanında (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
-          <DilSecici short={d.phone} />
+          <LangPicker short={d.phone} />
           {inRow && session?.email ? (
             <View style={s.account}>
               <UserRound color={colors.textSecondary} size={s.smallIcon.width} />
@@ -99,7 +99,7 @@ export function WelcomeScreen() {
 
         <View style={[s.column, inRow && height >= CARD_HEIGHT.max + AROUND_CARDS && s.columnRoomy]}>
           {/* D1.81 · Y4: uygulama acil durdurmadan sonra yeniden açılırsa ilk ekranda da mandal durumu ve "Kilidi aç" görünür. */}
-          <EstopMandalBandi />
+          <EstopLatchBand />
           <View style={s.heading}>
             <Text style={s.title} accessibilityRole="header">{t("giris.hosGeldin.altBaslik")}</Text>
             {/* UX-070 (Y562): ürün NE — ilk açılışta tek satır tanım. */}
@@ -131,7 +131,7 @@ export function WelcomeScreen() {
           </View>
           {/* BG16: seans sürerken sayfa yenilenirse profil yeniden sorulur (hatırlanmaz) — süren seans burada yazar. Seans yoksa [Gösterim kipi]
               (INC-A-64 (3)): programı birine göstermek için, profil seçtirmeden, örnek verilerle. */}
-          <RunningSessionStrip><GosterimDugmesi /></RunningSessionStrip>
+          <RunningSessionStrip><DemoButton /></RunningSessionStrip>
           {offline ? <InfoLine icon={<WifiOff />} text={t("giris.hosGeldin.internetYok")} testID="karsilama-internet-yok" /> : null}
         </View>
       </ScrollView>

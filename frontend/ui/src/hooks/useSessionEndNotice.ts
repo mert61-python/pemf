@@ -13,8 +13,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
-import { useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
-import { gecenSn } from "@/services/ikizKoprusu";
+import { useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
+import { gecenSn } from "@/services/twinBridge";
 import type { ActiveTreatment } from "@/types/domain";
 
 export const SETTLE_MS = 1000;

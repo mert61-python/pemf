@@ -6,7 +6,7 @@
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { gorunurBobinler, type GorunurlukGirdisi } from "@/services/bobinGorunurlugu";
+import { gorunurBobinler, type GorunurlukGirdisi } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 

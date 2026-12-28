@@ -7,7 +7,7 @@ import { List } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { bobinListesi } from "@/services/seansSablonlari";
+import { bobinListesi } from "@/services/sessionPlans";
 import type { Design } from "@/theme/design";
 
 export interface SessionSummaryPanelProps {

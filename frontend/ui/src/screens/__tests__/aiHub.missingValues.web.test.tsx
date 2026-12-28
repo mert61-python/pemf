@@ -5,7 +5,7 @@
 /**
  * GENİŞ EKRAN. Sunucunun göndermediği değer uydurulmaz ve ekranı bozmaz: sayım listeden yapılır, adsız örnek "—", olasılık %0, bandı olmayan
  * ölçünün satırı yok. Böbrek formunun durum paneli yan sütundadır, sonuç gelince sonucun altında durur (tek kopya).
- * GERÇEK: AiHubScreen (+ modülleri), apiClient. SAHTE en alt katta (KP3_aiHubWebAparati).
+ * GERÇEK: AiHubScreen (+ modülleri), apiClient. SAHTE en alt katta (KP3_aiHubWebRig).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -40,8 +40,8 @@ jest.mock("@/hooks/useResponsive", () => {
 });
 /** Doluysa: kabin kamerası bu makinededir ve kare bu hatayla düşer. */
 let mockKareHatasi: Error | null = null;
-jest.mock("@/components/domain/AnalizKosulu", () => {
-  const gercek = jest.requireActual("@/components/domain/AnalizKosulu");
+jest.mock("@/components/domain/RunCondition", () => {
+  const gercek = jest.requireActual("@/components/domain/RunCondition");
   return { ...gercek, kabinKamerasiKullanilir: () => mockKareHatasi !== null, kabinKaresiAl: async () => { throw mockKareHatasi; } };
 });
 jest.mock("@/components/UpgradeModal", () => ({ UpgradeModal: () => null }));
@@ -68,7 +68,7 @@ import { act } from "react";
 import i18n from "i18next";
 import { aiZamanAsimiMesaji } from "@/services/apiClient";
 import { rowLabels } from "./aiHubNavigationWeb";
-import { ekraniCiz, etiketeBas, ileti, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
+import { ekraniCiz, etiketeBas, ileti, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 

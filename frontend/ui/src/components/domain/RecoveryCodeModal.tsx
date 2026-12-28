@@ -18,9 +18,9 @@ import { Notice } from "@/components/ui/Notice";
 import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { kurtarmaKodunuYazdir } from "@/utils/kurtarmaBaski";
+import { kurtarmaKodunuYazdir } from "@/utils/recoveryPrint";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -70,7 +70,7 @@ export function RecoveryCodeModal({ kip, onKapat, onKaydettim, onDogrulandi, dos
   }, [kip, soruAl, t]);
 
   const kapat = useCallback(() => { setKod(null); onKapat(); }, [onKapat]);
-  const cizilir = useSurusteKapananPencere(kip !== null, kapat); // DA-35 (K-d53)
+  const cizilir = useCloseDialogOnDrive(kip !== null, kapat); // DA-35 (K-d53)
 
   const kaydet = useCallback(async (hedef: string) => {
     setMesgul(true);

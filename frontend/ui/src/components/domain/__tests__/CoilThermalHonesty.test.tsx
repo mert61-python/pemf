@@ -8,7 +8,7 @@
  *   Bobin 6-8 → ESP32/MQTT `pemf/coil/<id>/sensors` → `object_temp` gelir.
  *
  * ⚠️ 2026-10-02 (A-47 + Y2, sahip kararı): istemcideki 48 °C OTOMATİK durdurma KALDIRILDI; hiçbir
- * katmanda termal kesme yok (bobin 1–7). 48 °C üstünde yalnız GÖRSEL uyarı (CoilSicaklikUyarisi.A47.test.tsx).
+ * katmanda termal kesme yok (bobin 1–7). 48 °C üstünde yalnız GÖRSEL uyarı (CoilTempAlert.A47.test.tsx).
  * Bu dosyanın iddiası değişmedi: ölçülmeyen sıcaklık "serin" diye okunmasın, metin "otomatik termal
  * durdurma uygulanmaz" gerçeğini söylesin.
  *
@@ -112,7 +112,7 @@ it("yüksek sıcaklık uyarısı YALNIZ-RENK değil (simge + metin)", () => {
 
 /**
  * ⚠️ BELGELENMİŞ SINIR: panel hiçbir sıcaklıkta kendiliğinden durdurma GÖNDERMEZ (A-47). Ölçüm
- * yokken de (bu kol) yoktur; ölçülen yüksek sıcaklık kolu CoilSicaklikUyarisi.A47.test.tsx'te.
+ * yokken de (bu kol) yoktur; ölçülen yüksek sıcaklık kolu CoilTempAlert.A47.test.tsx'te.
  */
 it("BELGELENMİŞ SINIR: sıcaklık gelmeyen bobinde otomatik durdurma yok", () => {
   const { apiPost } = require("@/services/apiClient");

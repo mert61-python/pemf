@@ -9,14 +9,14 @@
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock("@/services/supabaseAuth", () => require("../../../context/__tests__/operatorAparati").supabaseSahte("dr.a@klinik.com"));
+jest.mock("@/services/supabaseAuth", () => require("../../../context/__tests__/operatorRig").supabaseSahte("dr.a@klinik.com"));
 
 import React from "react";
 import i18n from "i18next";
 import { AuthProvider } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
-import { Sahne, cipEtiketi, sahteSunucu, type Istek } from "../../../context/__tests__/operatorAparati";
+import { Sahne, cipEtiketi, sahteSunucu, type Istek } from "../../../context/__tests__/operatorRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const B = { email: "dr.b@klinik.com", display_name: "Dr B" };

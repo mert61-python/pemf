@@ -22,7 +22,7 @@ export type PatientScope = "mine" | "all" | "sahibi";
  * kendi kaydı, SAHİPSİZ kayıtlar HARİÇ. Eskiden "mine" (kendi VEYA sahipsiz) idi: ev sahibi, operatörler kurulmadan önce ortak
  * girişle yazılmış klinik hastalarını kendi hayvanı gibi görüp seçiyor, onlara AI analizi yazdırabiliyordu (2-B incelemesi
  * S-A3.2). Operatörsüz cihazda bugünkü gibi "mine" (sahipsiz kayıtlar o tek kullanıcınındır). Hekimin "Benim"i sahipsizleri
- * görmeye devam eder (Y104). Kapı: screens/__tests__/evSahibiKapsami.Y115.web.test.tsx.
+ * görmeye devam eder (Y104). Kapı: screens/__tests__/petOwnerScope.Y115.web.test.tsx.
  */
 export function effectiveScope(
   istenen: PatientScope,
@@ -59,7 +59,7 @@ export const eklemeKimlikIstemiMetni = (): string =>
 export const KIMLIK_DB_ARIZA_ONEKI = "Cihazın kimlik veritabanı okunamıyor";
 /**
  * I18N-P1 (S-I18N-P1.1): sunucu 503 / 428 gövdesi İSTEK DİLİNDE gelir (`X-PEMF-Dil`) → İngilizce arayüzde ön ek İngilizcedir. İkisi de makine-okur
- * İŞARETÇİDİR (arıza sınıflaması; kapı kararı sunucuda, FAIL-CLOSED): `backend/server/tests/test_kimlik_db_oneki_iki_dilde_P1.py` + jest kapısı sunucu / arayüz
+ * İŞARETÇİDİR (arıza sınıflaması; kapı kararı sunucuda, FAIL-CLOSED): `backend/server/tests/test_auth_db_prefix_two_langs_P1.py` + jest kapısı sunucu / arayüz
  * kataloglarının TR / EN değerlerinin bu ön eklerle BAŞLADIĞINI doğrular — katalog metni değişirse kapı kırmızı olur.
  */
 export const KIMLIK_DB_ARIZA_ONEKI_EN = "The device's identity database cannot be read";
@@ -81,7 +81,7 @@ export function kimlikIstemi(istem: string, kimlikDbOkunamiyor?: boolean): strin
  * Eskiden "oturum e-postası yoksa filtre uygulanmaz" kuralıyla kimlik düşünce (açılış, kilit) ev sahibi kliniğin TÜM
  * hasta/seans/AI kayıtlarını "Benim" diye görüyordu (ölçüldü). Kimlik yalnız kayıtlı operatörlü cihazda boştur:
  * operatörü olmayan tek hekimli klinikte `operatorEmail` oturum e-postasıdır (Kural 2 — bugünkü gibi). Profil / "son
- * operatör" kalıcılığı EKLENMEZ. Kapı: __tests__/patientScope.test.ts + screens/__tests__/kimliksizKapsam.D270.Y103.web.
+ * operatör" kalıcılığı EKLENMEZ. Kapı: __tests__/patientScope.test.ts + screens/__tests__/noIdScope.D270.Y103.web.
  */
 export function inScope(
   hasta: { operator_email?: string | null },
@@ -140,7 +140,7 @@ export function deleteScope(
  * "Tüm Klinik → Tümünü Seç → Sil" başka hekimlerin hasta ve SEANS kayıtlarını siliyor, araştırma profili kendisine
  * kapatılan "Tümünü Sil"i böyle dolanıyordu (DENETIM-06 B-6.26, İG-6.4).
  *
- * KURAL (sahip kararı Y349 · 2026-11-28 — Y92 / Y104'ün yerine; backend `security/silme_yetkisi.py` AYNI kuralı jetondan uygular):
+ * KURAL (sahip kararı Y349 · 2026-11-28 — Y92 / Y104'ün yerine; backend `security/delete_auth.py` AYNI kuralı jetondan uygular):
  *   * Kimlik yoksa → HİÇBİR kayıt (istek gitmez).
  *   * Cihazda kayıtlı operatör VARSA → cihaz DIŞINDAN (telefon / LAN / tünel: `cihazEkrani` false ya da verilmemiş) YALNIZ aktif
  *     operatörün kendi kaydı; BAŞKA hekimin kaydı ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından (`cihazEkrani` true —

@@ -14,7 +14,7 @@ jest.mock("@/services/apiClient", () => ({
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://192.168.1.5:8000/api" } }));
 const mockDownload = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a), backendBuMakinede: () => false }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a), backendBuMakinede: () => false }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
 let mockMode = "veterinarian";
@@ -29,7 +29,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "@/i18n";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { pdfIndir } from "./gecmisEkraniAparati";
+import { pdfIndir } from "./historyScreenRig";
 
 const PROFILE = { clinic_name: "Pati & Dost", institution: "Ankara Üniversitesi" };
 const KURUM = { veterinarian: "kurum=Pati%20%26%20Dost", researcher: "kurum=Ankara%20%C3%9Cniversitesi" };

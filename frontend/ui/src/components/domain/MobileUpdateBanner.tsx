@@ -13,8 +13,8 @@ import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { Download } from "lucide-react-native";
 
-import { useApkGuncelleme } from "@/hooks/useApkGuncelleme";
-import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
+import { useApkUpdate } from "@/hooks/useApkUpdate";
+import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { atlandiMi, guncellemeVarMi, surumNotu, type MobilSurum } from "@/services/mobileUpdate";
 import { ShellBand } from "@/components/ui/ShellBand";
 import { UpdateBandActions } from "@/components/domain/UpdateBandActions";
@@ -22,14 +22,14 @@ import { useTranslation } from "react-i18next";
 
 export function MobileUpdateBanner() {
   const { t, i18n } = useTranslation();
-  // ⚠️ Ölçü `useDonanimCalisiyor`: seans kaydı açık olmasa da çalışan bobin bandı susturur
+  // ⚠️ Ölçü `useHardwareRunning`: seans kaydı açık olmasa da çalışan bobin bandı susturur
   // (bobinler seanssız da sürülebilir — denetim bulgusu M4, 2026-08-23).
-  const seansAktif = useDonanimCalisiyor();
+  const seansAktif = useHardwareRunning();
   const [surum, setSurum] = useState<MobilSurum | null>(null);
   const [gizli, setGizli] = useState(false);
 
-  // İndirme/kurulum akışı açılış kapısıyla ORTAK (tek kaynak) — bkz. useApkGuncelleme.
-  const { oran, eta, hata, bilgi, kurulumAcildi, guncelle } = useApkGuncelleme(surum);
+  // İndirme/kurulum akışı açılış kapısıyla ORTAK (tek kaynak) — bkz. useApkUpdate.
+  const { oran, eta, hata, bilgi, kurulumAcildi, guncelle } = useApkUpdate(surum);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;

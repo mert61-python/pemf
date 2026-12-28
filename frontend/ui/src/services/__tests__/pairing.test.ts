@@ -187,7 +187,7 @@ it("POZİTİF KAPI: takas BAŞARILIYSA adres kalıcı yazılmaya devam eder", as
 it("KRİTİK (A-52): takas düşerse OTURUM İÇİ config de DEĞİŞMEZ — bağlantı önceki cihazda kalır", async () => {
   // ⚠️ Bu test eskiden TERSİNİ kilitliyordu ("takas düşse de oturum içi config güncellenmiş
   // kalır"). Ölçülen sonuç (İG-6.3): oturum B'de kalıyor, A'nın ACİL DURDUR'u B'ye gidiyor ve
-  // B'de yürütülüyordu; A'nın bobinleri sürüyordu. Uçtan uca kapı: eslesmeRetOncekiCihaz.test.ts.
+  // B'de yürütülüyordu; A'nın bobinleri sürüyordu. Uçtan uca kapı: pairingRejectPrevDevice.test.ts.
   mockCozKod.mockResolvedValue(bulundu);
   mockExchange.mockResolvedValue(false);
 

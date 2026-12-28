@@ -33,12 +33,12 @@ FW = kok() / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 
 @pytest.fixture(scope="module")
 def src():
-    """⚠️ D1.23 (B-10.40): YORUMU SOYULMUŞ kaynak (`pemf_testkit.c_soyucu.c_soy`; dize sabitleri korunur).
+    """⚠️ D1.23 (B-10.40): YORUMU SOYULMUŞ kaynak (`pemf_testkit.c_strip.c_soy`; dize sabitleri korunur).
 
     Eskiden ham metin aranıyordu: `/* PEMF_ForceAllCoilOutputsLow(); */` (Error_Handler bobini kesmez), parça-1
     STOP kısayolunun yoruma alınması ya da parça-2'nin yalnız yorumda kopya kalması — üçü de 17 dosya / 182
     testte YEŞİL kalıyordu (fault anında bobin son duty'de kilitli; STOP periyot sonunu bekler)."""
-    from pemf_testkit.c_soyucu import c_soy
+    from pemf_testkit.c_strip import c_soy
 
     assert FW.exists(), f"firmware kaynağı yok: {FW}"
     return c_soy(FW.read_text(encoding="utf-8", errors="replace"))

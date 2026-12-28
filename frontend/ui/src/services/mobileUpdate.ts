@@ -67,8 +67,8 @@ function ekraniUyanikTut(ac: boolean): void {
 export const MANIFEST_URL =
   "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.8.0/manifest.json";
 
-// D3.19: kaynak pini TEK kaynakta (`indirmeKaynagi.ts`) — burada yeniden dışa aktarılır (mevcut içe aktaranlar değişmez).
-import { kaynakGuvenli } from "@/services/indirmeKaynagi";
+// D3.19: kaynak pini TEK kaynakta (`downloadSource.ts`) — burada yeniden dışa aktarılır (mevcut içe aktaranlar değişmez).
+import { kaynakGuvenli } from "@/services/downloadSource";
 
 export { kaynakGuvenli };
 
@@ -579,7 +579,7 @@ async function _apkIndirGercek(
   // (Galaxy S23 / Android 16): indirme çok hızlı bittiğinde (ör. APK zaten tam inmiş) durdurma,
   // başlatma daha yerli tarafa varmadan gönderiliyordu. Çerçeve `startForegroundService()` borcunu
   // ödenmemiş sayıp uygulamayı öldürüyordu — kullanıcı "Güncelle"ye basar basmaz kapanma.
-  // Servis tarafı da ayrıca sağlamlaştırıldı (IndirmeServisi: startForeground her yolda ilk iş),
+  // Servis tarafı da ayrıca sağlamlaştırıldı (DownloadService: startForeground her yolda ilk iş),
   // ama sırayı burada da korumak iki tarafı birbirine bağımlı olmaktan çıkarır.
   const servisSozu = Promise.resolve(
     indirmeServisiniBaslat?.(

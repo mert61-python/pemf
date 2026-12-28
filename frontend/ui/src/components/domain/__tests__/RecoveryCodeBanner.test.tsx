@@ -13,13 +13,13 @@
  *   - kod YALNIZ cihazın kendi ekranında, "Göster" penceresinde (GY-B1; sunucu da yalnız loopback'e verir),
  *   - "Kaydettim" yalnız kodun gösterildiği pencerede (tasarım s. 74),
  *   - UX-066 (22-12): başlık sade ("Kayıtlarınızın yedek anahtarını saklayın"), dosya yolu bantta DEĞİL "Göster" penceresinde;
- *     telefon / LAN ekranında tek satır (RecoveryCodeBanner.UX066.sadeBant.test.tsx),
+ *     telefon / LAN ekranında tek satır (RecoveryCodeBanner.UX066.plainBand.test.tsx),
  *   - "Kaydettim" DOĞRULANIR: sorulan grup yanlışsa bant KALIR (GY-B2).
  */
 jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(), apiPost: jest.fn() }));
 let mockEkranda = true; // GY-B1: backend bu makinede mi (cihazın kendi ekranı)
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockEkranda }));
-jest.mock("@/utils/kurtarmaBaski", () => ({ kurtarmaKodunuYazdir: jest.fn(() => true) }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockEkranda }));
+jest.mock("@/utils/recoveryPrint", () => ({ kurtarmaKodunuYazdir: jest.fn(() => true) }));
 
 const mockSnapshot: { activeTreatment?: { isActive: boolean }; coils?: { id: number; running: boolean }[] } = {};
 jest.mock("@/context/LiveDataContext", () => ({
@@ -64,7 +64,7 @@ it("KRİTİK — HASTA GÜVENLİĞİ: SEANS SÜRERKEN gösterilmez", async () =>
   expect(queryByText(/yedek anahtarını saklayın/)).toBeNull();
 });
 
-it("KRİTİK D5.08: SEANSSIZ ama BOBİN ÇALIŞIRKEN de gösterilmez (tek ölçü useDonanimCalisiyor)", async () => {
+it("KRİTİK D5.08: SEANSSIZ ama BOBİN ÇALIŞIRKEN de gösterilmez (tek ölçü useHardwareRunning)", async () => {
   // AI Pro / bobin paneli / başka istemci bobini seans kaydı açmadan sürer: isActive false, bobin enerjili.
   mockSnapshot.activeTreatment = { isActive: false };
   mockSnapshot.coils = [{ id: 1, running: true }];

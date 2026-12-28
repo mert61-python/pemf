@@ -458,8 +458,8 @@ kureselKur()
 
 const i18n = (await import('../../i18n')).default
 const AccountButton = (await import('../AccountButton')).default
-const { sayi } = await import('../../lib/para')
-const { odemeHatasiTurkce } = await import('../../lib/authHatalari')
+const { sayi } = await import('../../lib/cash')
+const { odemeHatasiTurkce } = await import('../../lib/authErrors')
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string
 
 let c: MiniCizici

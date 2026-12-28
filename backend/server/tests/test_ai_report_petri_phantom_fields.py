@@ -8,8 +8,8 @@ gövdeleri girmez.
 from __future__ import annotations
 
 import pytest
-from pemf_backend.common import ceviri
-from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri, eksik_alan_notu
+from pemf_backend.common import translate as ceviri
+from pemf_backend.reports.ai_report_items import analiz_pdf_ogeleri, eksik_alan_notu
 
 PETRI = {
     "n_wells": 24, "n_cancer": 3, "method": "sabit_duzlem", "coord_frame": "cabin_plane", "kosulsuz": True,

@@ -31,14 +31,14 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:9/api" }, getClientInstanceId: jest.fn(async () => "web-id") }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }) }));
 jest.mock("@/hooks/useSessionClock", () => ({ useSessionClock: () => mockClock }));
-jest.mock("@/components/domain/AnalizKosulu", () => ({ ...jest.requireActual("@/components/domain/AnalizKosulu"), kabinKamerasiKullanilir: () => mockCabinCamera }));
-jest.mock("@/components/domain/KabinKamerasiKarti", () => {
+jest.mock("@/components/domain/RunCondition", () => ({ ...jest.requireActual("@/components/domain/RunCondition"), kabinKamerasiKullanilir: () => mockCabinCamera }));
+jest.mock("@/components/domain/CabinCameraCard", () => {
   const { Text } = require("react-native");
-  return { KabinKamerasiKarti: () => <Text testID="kamera">kamera</Text> };
+  return { CabinCameraCard: () => <Text testID="kamera">kamera</Text> };
 });
-jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => {
+jest.mock("@/components/domain/CabinCalibrationCard", () => {
   const { Text } = require("react-native");
-  return { KabinKalibrasyonuKarti: () => <Text testID="kalibrasyon">kalibrasyon</Text> };
+  return { CabinCalibrationCard: () => <Text testID="kalibrasyon">kalibrasyon</Text> };
 });
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));

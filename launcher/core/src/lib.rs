@@ -12,21 +12,21 @@
 //! Bu crate UI içermez ve ağ katmanından bağımsızdır; böylece indirme/doğrulama/
 //! kurulum mantığı headless olarak test edilebilir.
 
-pub mod dil;
+pub mod lang;
 pub mod disk;
 pub mod firewall;
 pub mod auth;
 pub mod backend;
 pub mod extract;
 pub mod flow;
-pub mod guncelleme_onayi;
+pub mod update_approval;
 pub mod install;
 pub mod manifest;
-pub mod model_listesi;
+pub mod model_list;
 pub mod net;
-pub mod onbellek;
+pub mod cache;
 pub mod overall_progress;
-pub mod paylasim;
+pub mod share;
 pub mod platform;
 pub mod secret_store;
 pub mod single_instance;
@@ -34,6 +34,6 @@ pub mod verify;
 
 // KP-4 (istem 42): yalnız TEST — kaynak çapası yardımcıları (davranış koruyan yeniden düzenlemenin SABİTLEYEN kapıları).
 #[cfg(test)]
-mod test_kaynak;
+mod test_source;
 
 pub use manifest::{is_newer, LauncherInfo, Manifest, Package};

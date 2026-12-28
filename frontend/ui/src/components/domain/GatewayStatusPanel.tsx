@@ -17,7 +17,7 @@ import { colors, radius } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import type { ConnectionState } from "@/types/domain";
-import { espEtkinMi } from "@/services/bobinGorunurlugu";
+import { espEtkinMi } from "@/services/coilVisibility";
 import { useTranslation } from "react-i18next";
 
 interface GatewayInfo {

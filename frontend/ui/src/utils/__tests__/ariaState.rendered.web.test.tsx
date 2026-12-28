@@ -10,8 +10,8 @@ import { Settings } from "lucide-react-native";
 import { Chip } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
-import { KosulSecici } from "@/components/domain/AnalizKosulu";
-import { Sahne } from "../../context/__tests__/operatorAparati";
+import { KosulSecici } from "@/components/domain/RunCondition";
+import { Sahne } from "../../context/__tests__/operatorRig";
 
 let s: Sahne;
 beforeEach(() => { s = new Sahne(); });

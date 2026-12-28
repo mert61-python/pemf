@@ -8,9 +8,9 @@ import threading
 import time
 import zlib
 
-from pemf_backend.common import ceviri
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
-from pemf_backend.device import estop_mandali, firmware_yakma_penceresi
+from pemf_backend.common import translate as ceviri
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
+from pemf_backend.device import estop_latch, firmware_flash_window
 from pemf_backend.device.stm32_protocol_limits import (
     DURATION_MAX_MINUTES,
     duty_percent_to_ratio,
@@ -25,7 +25,7 @@ from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKE
 #: daha geniş olabilir ve fazla alanlar sıfır gider. Ama topolojiden BÜYÜK olamaz: olursa
 #: `_send_stm_manual_update` var olmayan bir `coils_state` girdisi arar.
 #: Kaynak sözleşmesi: `pemf_backend.device.live_state.STM_COIL_IDS` ile aynı kapsam.
-#: Kapı: backend/server/tests/test_bobin_topolojisi.py
+#: Kapı: backend/server/tests/test_coil_topology.py
 STM_BOBIN_SAYISI = 7
 
 #: Süre VERİLMEDEN başlatılan bir bobinin yazılım deadline'ı (dakika).
@@ -310,7 +310,7 @@ class HardwareController:
           3. D1.52: kart komutları SİSTEMATİK reddediyor (`stm_komutlari_reddediyor`, NACK kapısı).
           4. D1.114: oto-firmware YAKMA PENCERESİ açık (MCU yeniden programlanıyor) — erken red; asıl kapı durum kilidi
              ALTINDA (`update_coil` / `start_all_coils`), yakma ön kontrolüyle aynı kritik bölge."""
-        _yakma = firmware_yakma_penceresi.baslatma_engeli()
+        _yakma = firmware_flash_window.baslatma_engeli()
         if _yakma:
             return _yakma
         try:
@@ -329,14 +329,14 @@ class HardwareController:
             self.logger.warning(
                 "STM baslatma engeli — firmware uyumsuz: %s", getattr(core, "stm_uyumsuzluk_sebebi", "")
             )
-            from pemf_backend.device.stm32_kimlik import UYUM_KODU_PAKET, operator_metni
+            from pemf_backend.device.stm32_id import UYUM_KODU_PAKET, operator_metni
 
             return operator_metni(UYUM_KODU_PAKET)
         try:
             if stm_komutlari_reddediyor():
                 # Y74 / 1-G §8 #2: son red DUTY reddiyse (kart güncel, istek geçersiz) eylem duty'dir — firmware DEĞİL.
                 from pemf_backend.device.live_state import stm_red_duty_metni
-                from pemf_backend.device.stm32_kimlik import komut_red_metni
+                from pemf_backend.device.stm32_id import komut_red_metni
 
                 return stm_red_duty_metni(ceviri.t("donanim.sonuc.bobinBaslatilmadi")) or komut_red_metni()
         except Exception:
@@ -434,7 +434,7 @@ class HardwareController:
         """
         Belirli bir bobinin durumunu günceller ve STM32'ye yeni komut paketini fırlatır.
         duration birimi STM32 firmware ile uyumlu olarak dakikadır.
-        `nesil`: START niyetinin sürüş nesli (D1.81); verilmezse `estop_mandali.surus_baglami` bağlamındaki değer.
+        `nesil`: START niyetinin sürüş nesli (D1.81); verilmezse `estop_latch.surus_baglami` bağlamındaki değer.
         START reddinin sebebi: `son_baslatma_reddi()` (D6.02 — dönüş `bool` kalır).
         """
         self._red_yerel_al().sebep = ""  # D6.02: önceki çağrının sebebi bu çağrıya taşınmaz
@@ -505,9 +505,9 @@ class HardwareController:
                 # `calisan_bobin_durumu()`'nu bu kilitle okur: ya bu START önce yazılır (kontrol bobini görür, YAKMAZ) ya da
                 # pencere açıkken reddedilir. STOP bu kapıdan geçmez (Ö.4-Y8).
                 _engel = (
-                    estop_mandali.baslatma_engeli(nesil if nesil is not None else estop_mandali.baglam_nesli())
-                    or estop_mandali.gozlem_engeli()
-                    or firmware_yakma_penceresi.baslatma_engeli()
+                    estop_latch.baslatma_engeli(nesil if nesil is not None else estop_latch.baglam_nesli())
+                    or estop_latch.gozlem_engeli()
+                    or firmware_flash_window.baslatma_engeli()
                 )
                 if _engel:
                     self.logger.warning("Bobin %s BAŞLATILMADI: %s", coil_id, _engel)
@@ -564,7 +564,7 @@ class HardwareController:
         # ⚠️ START yolunda donus BILEREK degismedi (True): state atomik uygulandi ve keep-alive
         # her turda tam durumu zaten tazeler; False donmek yukaridaki normalize dalinin
         # "parametre reddedildi, state DEGISMEDI" anlamiyla "gecici kuyruk dolulugu"nu
-        # karistirirdi. Kilit: backend/server/tests/test_session_stop_dogrulama.py (karsit-kanit dahil).
+        # karistirirdi. Kilit: backend/server/tests/test_session_stop_verify.py (karsit-kanit dahil).
         if not start:
             # D1.53: 0 Hz isteğinde STOP gönderildi ama istenen START YAPILMADI → False.
             return False if _sifir_hz_durdurma else bool(_kuyruga_verildi)
@@ -662,8 +662,8 @@ class HardwareController:
             # D1.81 (B-5.3 · Y4): mandal + sürüş nesli DURUM KİLİDİ ALTINDA — gerekçe `update_coil`'de (AI (Auto) bu yolu kullanır).
             # (i7-F-1 hedef gözlemi damgası burada YOK: AI Pro bobinleri tek tek `update_coil` ile sürer.)
             _engel = (
-                estop_mandali.baslatma_engeli(nesil if nesil is not None else estop_mandali.baglam_nesli())
-                or firmware_yakma_penceresi.baslatma_engeli()
+                estop_latch.baslatma_engeli(nesil if nesil is not None else estop_latch.baglam_nesli())
+                or firmware_flash_window.baslatma_engeli()
             )  # D1.114 — gerekçe update_coil'de
             if _engel:
                 self.logger.warning("TÜM bobinler BAŞLATILMADI: %s", _engel)
@@ -704,7 +704,7 @@ class HardwareController:
         with self._state_lock:
             # D1.81 (B-5.3): her TAM durdurma uçuştaki START niyetlerini geçersiz kılar (nesil++) — durum kilidi altında,
             # böylece kilide takılı bir START ya bu STOP'tan önce yazılır (STOP sonra gider) ya da bayat nesille reddedilir.
-            estop_mandali.nesil_artir()
+            estop_latch.nesil_artir()
             for i in range(1, STM_BOBIN_SAYISI + 1):
                 self.coils_state[i]["is_running"] = False
                 self.coils_state[i]["duty"] = 0.0
@@ -732,7 +732,7 @@ class HardwareController:
         freq/duty ile otomatik RE-FIRE olmasın (firmware watchdog'u geçersiz kılınmasın)."""
         with self._state_lock:
             # D1.81: bağlantı kopmadan ÖNCE kurulmuş START niyeti, bağlantı dönünce bobini ESKİ niyetle enerjilemesin.
-            estop_mandali.nesil_artir()
+            estop_latch.nesil_artir()
             for i in range(1, STM_BOBIN_SAYISI + 1):
                 self.coils_state[i]["is_running"] = False
                 self.coils_state[i]["duty"] = 0.0

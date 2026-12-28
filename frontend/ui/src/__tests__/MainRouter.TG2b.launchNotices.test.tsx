@@ -12,7 +12,7 @@ jest.mock("@/context/EntitlementContext", () => ({ EntitlementProvider: ({ child
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: { activeTreatment: { isActive: false }, coils: [] }, wsConnected: true }),
 }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockLocal }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockLocal }));
 jest.mock("@/services/apiClient", () => ({
   ...jest.requireActual("@/services/apiClient"),
   apiGet: jest.fn(async (path: string, fallback: unknown) => (path === "/system/recovery-status" ? { warn: true } : fallback)),
@@ -25,8 +25,8 @@ jest.mock("@/components/ui/AppShell", () => ({
   },
 }));
 jest.mock("@/screens/DashboardScreen", () => ({ DashboardScreen: () => null }));
-jest.mock("@/screens/GecmisScreen", () => ({ GecmisScreen: () => null }));
-jest.mock("@/tembelEkranlar", () => {
+jest.mock("@/screens/HistoryScreen", () => ({ HistoryScreen: () => null }));
+jest.mock("@/lazyScreens", () => {
   const load = async () => ({ default: () => null });
   return { tembelEkranlar: new Proxy({}, { get: () => load }) };
 });

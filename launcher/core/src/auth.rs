@@ -52,30 +52,30 @@ pub fn auth_base() -> String {
 #[derive(Debug, thiserror::Error)]
 pub enum AuthError {
     /// Host/şema/yol pini tutmadı — istek HİÇ gönderilmedi.
-    #[error("{}", crate::dil::t("rust.giris.adresDogrulanamadi"))]
+    #[error("{}", crate::lang::t("rust.giris.adresDogrulanamadi"))]
     UrlPin,
-    #[error("{}", crate::dil::t("rust.giris.cevrimdisi"))]
+    #[error("{}", crate::lang::t("rust.giris.cevrimdisi"))]
     Offline,
-    #[error("{}", crate::dil::t("rust.giris.kimlikHatali"))]
+    #[error("{}", crate::lang::t("rust.giris.kimlikHatali"))]
     BadCredentials,
     /// ⚠️ 2026-08-10: BOŞ girdi eskiden `BadCredentials` dönüyordu — yani arayüzde bir hata
     /// (alan okunamadı, otomatik doldurma state'i kaçtı, yanlış id) kullanıcıya "parolanız
     /// yanlış" diye görünüyordu ve HİÇBİR yerde ayırt edilemiyordu. İki durum farklı: biri
     /// kullanıcının, diğeri bizim hatamız. Ayrı tutulunca saha kaydında da ayrışır.
-    #[error("{}", crate::dil::t("rust.giris.girdiBos"))]
+    #[error("{}", crate::lang::t("rust.giris.girdiBos"))]
     MissingInput,
-    #[error("{}", crate::dil::t("rust.giris.epostaDogrulanmamis"))]
+    #[error("{}", crate::lang::t("rust.giris.epostaDogrulanmamis"))]
     EmailNotConfirmed,
-    #[error("{}", crate::dil::t("rust.giris.cokDeneme"))]
+    #[error("{}", crate::lang::t("rust.giris.cokDeneme"))]
     RateLimited,
     /// Kayıtlı oturum sunucu tarafında geçersiz (parola değişti / oturum kapatıldı).
-    #[error("{}", crate::dil::t("rust.giris.oturumGecersiz"))]
+    #[error("{}", crate::lang::t("rust.giris.oturumGecersiz"))]
     SessionRevoked,
     /// ⚠️ HTTP gövdesi KASITLI olarak yansıtılmıyor: yanıtta e-posta/token parçaları olabilir
     /// ve UI hata metnini ekrana basıyor (index.html `fail`).
-    #[error("{}", crate::dil::t_ile("rust.giris.sunucuHatasi", &[("kod", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.giris.sunucuHatasi", &[("kod", &(.0).to_string())]))]
     Server(u16),
-    #[error("{}", crate::dil::t("rust.giris.yanitOkunamadi"))]
+    #[error("{}", crate::lang::t("rust.giris.yanitOkunamadi"))]
     Malformed,
 }
 

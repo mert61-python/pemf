@@ -21,10 +21,10 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 | Yol | İçerik |
 |---|---|
 | `src/PemfApp.tsx` | Kök uygulama bileşeni |
-| `src/screens/` | 13 ekran: Auth, Welcome, Dashboard (Ana Ekran — B2 iş kartları `src/components/domain/AnaEkranKartlari.tsx`), Control, Patient, SensorMonitor, TreatmentHistory, KpiDashboard, Settings, AiHub, AiHistory, DemaSimulator, Gecmis (Geçmiş kabuğu: Seanslar + Yapay zekâ sekmeleri; içerik TreatmentHistory / AiHistory) |
+| `src/screens/` | 13 ekran: Auth, Welcome, Dashboard (Ana Ekran — B2 iş kartları `src/components/domain/HomeCards.tsx`), Control, Patient, SensorMonitor, TreatmentHistory, KpiDashboard, Settings, AiHub, AiHistory, DemaSimulator, Gecmis (Geçmiş kabuğu: Seanslar + Yapay zekâ sekmeleri; içerik TreatmentHistory / AiHistory) |
 | `src/services/` | Backend/bulut istemcileri: `apiClient.ts`, `authApi.ts`, `supabaseAuth.ts`, `desktopSession.ts` (masaüstü client→app oturum devri; çift giriş yok), `wsClient.ts`, `discovery.ts` (mDNS), `deviceRegistry.ts`, `deviceData.ts` (başka cihaza geçince öncekinin hastası ve listeleri bırakılır), `installedProfiles.ts`, `therapyLimits.ts`, `updates.ts`, `config.ts` |
 | `src/components/` | `ui/` · `domain/` · `visual/` + `UpgradeModal.tsx` |
-| `src/ogretici/` | Tanıtım (öğretici) kipi: adım motoru, web'de ekran karartması, telefon uygulamasında düğmenin çevresinde halka, örnek kart, kayıt — cihazı sürmez |
+| `src/tutorial/` | Tanıtım (öğretici) kipi: adım motoru, web'de ekran karartması, telefon uygulamasında düğmenin çevresinde halka, örnek kart, kayıt — cihazı sürmez |
 | `src/context/` | React context'leri: AppNav · Auth · Entitlement · LiveData · Operator · ShellLayout · UserMode *(tekil `context/`, `contexts/` değil)* |
 | `src/hooks/`, `src/config/`, `src/theme/`, `src/types/`, `src/utils/` | Hook'lar, yapılandırma, tema (premium tasarım token'ları), tipler, yardımcılar |
 | `app/` | expo-router girişi (`_layout.tsx`, `index.tsx`) |

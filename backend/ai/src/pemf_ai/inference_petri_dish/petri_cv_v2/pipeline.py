@@ -38,8 +38,8 @@ from .coord_transform import (
     detect_aruco_marker, solve_cabin_pose, pixel_to_cabin_mm, KesisimGecersiz,
     undistort_image, approx_intrinsics_from_marker, isaret_ters_mi, olcekli_intrinsics,
 )
-from ...cv_ortak.pemf_kapisi import ISARET_TERS_METNI
-from ...cv_ortak import sabit_duzlem as _sd
+from ...cv_common.pemf_gate import ISARET_TERS_METNI
+from ...cv_common import fixed_plane as _sd
 from .petri_detector import PetriYoloDetector, PetriDetection
 from .color_segment import (classify_plate_wells,
                             Region, TUMOR, HEALTHY)
@@ -163,7 +163,7 @@ class PetriCvPipeline:
     def __init__(self, cfg: CabinConfig | str | os.PathLike | None = None,
                  *, petri_diameter_cm: float | None = None,
                  yolo_model_path: str | os.PathLike | None = None,
-                 yolo_conf: float = 0.6,  # T3 · Y191 (sahip 2026-10-24): 0.25 → 0.6 — TEK KAYNAK (petri_ayar okur)
+                 yolo_conf: float = 0.6,  # T3 · Y191 (sahip 2026-10-24): 0.25 → 0.6 — TEK KAYNAK (petri_config okur)
                  yolo_iou: float = 0.7,
                  yolo_imgsz: int = 640,
                  yolo_device: str = "auto",
@@ -179,7 +179,7 @@ class PetriCvPipeline:
                  control_cancer: list[str] | None = None,
                  a1_cabin_mm: list[float] | None = None,
                  kosulsuz: bool = False,
-                 kuyu_skor_esigi: float = 0.6,  # T3 · Y191b — TEK KAYNAK (petri_ayar okur); 0 = kapali
+                 kuyu_skor_esigi: float = 0.6,  # T3 · Y191b — TEK KAYNAK (petri_config okur); 0 = kapali
                  duzlem=None,
                  kamera_indeksi: int | None = None):
         """Plaka parametreleri None ise YAML `multiwell:` bolumunden alinir
@@ -187,7 +187,7 @@ class PetriCvPipeline:
         kosulsuz (T3 · Y189, sahip + Cağlar Hoca): analizi KESEN iki engel uyariya doner — plaka izgarasi kurulamazsa
         (`plate_not_found`) modelin HAM YOLO kuyucuk tespiti gosterilir, makullik reddi (`not_a_petri_plate`) analizi
         bitirmez. Varsayilan False = davranis AYNI. YALNIZ gercek True acar (dogruluk degeri tasiyan baska nesne acmaz).
-        duzlem (KD · Y258): `cv_ortak.sabit_duzlem.yukle(veri_koku)` ciktisi (kal, hata). Dosya VARSA (ya da bozuksa) ArUco ARANMAZ,
+        duzlem (KD · Y258): `cv_common.fixed_plane.yukle(veri_koku)` ciktisi (kal, hata). Dosya VARSA (ya da bozuksa) ArUco ARANMAZ,
         konum sabit duzlem kalibrasyonundan; None ya da (None, None) = bugunku ArUco kipi. kamera_indeksi: karenin geldigi kabin
         kamerasi (kalibrasyon kamerasiyla karsilastirilir; None = bilinmiyor, karsilastirilmaz)."""
         self.kosulsuz = kosulsuz is True
@@ -196,7 +196,7 @@ class PetriCvPipeline:
         self.kamera_indeksi = kamera_indeksi
         #: OTB T-7: seansta sabit numune referansi varken Hough kuyu araligi sapmasi ENGEL degil UYARI (saglayici acar; varsayilan AYNEN).
         self.kuyu_araligi_uyari = False
-        #: Y306: saglayicinin kuyu araligi ORTANCA penceresi (`sabit_duzlem.kuyu_araligi_ortancasi`); None = karar bu karenin olcumuyle (AYNEN).
+        #: Y306: saglayicinin kuyu araligi ORTANCA penceresi (`fixed_plane.kuyu_araligi_ortancasi`); None = karar bu karenin olcumuyle (AYNEN).
         self.kuyu_araligi_penceresi = None
         #: R4-B.4: pembe kademe sirasi (`plate_grid.surus_kademe_sirasi`; saglayici SEANSTA verir); None = TAM sira (TE-6b AYNEN).
         self.kademe_sirasi = None
@@ -720,7 +720,7 @@ class PetriCvPipeline:
 
     # ------------------------------------------------------------------ KD · sabit duzlem
     def _duzlem_hazirla(self, orijinal_wh):
-        """Kalibrasyon dosyasi YOKSA None (ArUco kipi); varsa (bozuk dahil) `KareDurumu` — denetimler `cv_ortak.sabit_duzlem`de."""
+        """Kalibrasyon dosyasi YOKSA None (ArUco kipi); varsa (bozuk dahil) `KareDurumu` — denetimler `cv_common.fixed_plane`de."""
         d = self.duzlem
         if d is None or (d[0] is None and d[1] is None):
             return None
@@ -806,7 +806,7 @@ class PetriCvPipeline:
 
     def _plaka_geometri_denetimi(self, kd, grid, olcek: float):
         """KA KP1 (istem 112): sabit duzlem kalibrasyonu gecerliyken kurulan izgaranin SECILEN homografisiyle plakanin dis dortgeni
-        numune duzleminde 24'luk plaka olcusunde mi (`sabit_duzlem.plaka_geometrisi`, skor = izgara sivi skoru). Kalibrasyon yok /
+        numune duzleminde 24'luk plaka olcusunde mi (`fixed_plane.plaka_geometrisi`, skor = izgara sivi skoru). Kalibrasyon yok /
         gecersiz ya da izgara kurulmadi → None (denetim yok, AYNEN). → olcum sozlugu (`gecti`, `neden`, `uzun_mm`, `kisa_mm` …)."""
         if kd is None or kd.harita is None or not kd.gecerli or not grid.success or not grid.wells_plate_mm:
             return None

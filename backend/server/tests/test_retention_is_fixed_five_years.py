@@ -141,7 +141,7 @@ def test_nothing_is_masked_without_approval_and_only_expired_records_after_it(o)
 
 @pytest.mark.parametrize("gun", [0, 30, 365, 730, -5, 999999])
 def test_the_period_cannot_be_changed_any_more(o, gun):
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     r = o.yaz(days=gun)
     assert r.status_code == 400 and r.json()["detail"] == ceviri.t("sistem.hata.saklamaSabit"), r.text
@@ -175,7 +175,7 @@ def test_the_card_is_needed_when_the_count_is_unknown_or_the_clock_is_doubtful(o
 
 
 def test_the_card_is_needed_when_patients_wait_for_anonymization(o):
-    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonymization as kv
 
     bekleyen = {"n": 2}
     o.mp.setattr(kv, "bekleyen_sayisi", lambda *a, **k: bekleyen["n"])
@@ -195,6 +195,6 @@ def test_the_card_is_needed_when_patients_wait_for_anonymization(o):
 
 def test_names_and_anonymization_share_the_same_period():
     from pemf_backend.database.thdb_pii import PiiKarisimi
-    from pemf_backend.maintenance import kvkk_anonimlestirme as kv
+    from pemf_backend.maintenance import kvkk_anonymization as kv
 
     assert PiiKarisimi.PII_SAKLAMA_GUN == kv.ESIK_GUN == BES_YIL

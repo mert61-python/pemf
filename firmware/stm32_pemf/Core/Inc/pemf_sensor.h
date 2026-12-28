@@ -5,7 +5,7 @@
  *
  * SAHİP KARARI 2026-09-10: bobin 6-7 ESP8266'dan STM32'ye taşınıyor. ESP'de bu iki sensör
  * bobinin yanında duruyordu; STM'e taşınınca ölçüm yolu da buraya geliyor.
- * Plan: docs/stm32-7-bobin-gecisi-plani-2026-09-10.md · Sözleşme: docs/stm32-sensor-protokolu.md
+ * Plan: docs/stm32-7-coil-switch-plan-2026-09-10.md · Sözleşme: docs/stm32-sensor-protocol.md
  *
  * ============================================================================
  * NEDEN REGISTRE SEVİYESİ (HAL DEĞİL)
@@ -13,7 +13,7 @@
  * `HAL_I2C_MODULE_ENABLED` bu projede KAPALI ve `Drivers/.../Src` içinde
  * `stm32f4xx_hal_i2c.c` **YOK** (20 HAL kaynağı var, I2C onlardan biri değil). HAL I2C'yi
  * açmak CubeF4 paketinden dosya eklemek demek; CubeMX "Generate Code" ise `main.c`'yi EZER
- * (bkz. main.c başlığı + docs/stm32-pin-haritasi.md §6). Aynı gerekçeyle NTC bloğu da
+ * (bkz. main.c başlığı + docs/stm32-pin-map.md §6). Aynı gerekçeyle NTC bloğu da
  * registre seviyesinde yazılmıştı (`Coil_NtcAdcInit`) — bu dosya o yerleşik deseni izler.
  *
  * ============================================================================
@@ -42,7 +42,7 @@
  * ============================================================================
  * ⚠️ BAYAT YORUM DÜZELTMESİ (aynı gün, ikinci karar): burada "ACS712'ler taşınmıyor"
  * yazıyordu. Sahip kararını değiştirdi → **bobin 1-5**'e ACS712-30A bağlanıyor ve akım
- * `pemf_akim.c` (ADC1) tarafından okunuyor. Bu dosya YALNIZ bobin 6-7'nin I2C sensörlerini
+ * `pemf_amps.c` (ADC1) tarafından okunuyor. Bu dosya YALNIZ bobin 6-7'nin I2C sensörlerini
  * yönetir; akımla ilgisi yoktur ve bobin 6-7'de ACS712 YOKTUR.
  * Değişmeyen kural: ölçülmeyen alan telemetriye **hiç yazılmaz** — 0.0 göndermek aşağı
  * akışta "ölçüldü" olarak kaydedilir ve geçmişte PDF'e "0.0 °C ölçüldü" yazdırmıştı.
@@ -57,7 +57,7 @@
  *   (c) iki hatta birer çift           (iki MLX90614 aynı hatta KONAMAZ: ikisi de 0x5A)
  * ⚠️ İLK ANLATIMIN DÜZELTMESİ: bu dosyada bir süre "yok olan sıcaklık sensörü her ~5
  * saniyede hat kurtarma tetikler ve aynı hattaki çalışan manyetik sensörü sakatlar"
- * yazıyordu. **YANLIŞTI** ve modelle ölçülüp düzeltildi (`test_stm_sensor_kablolama_modeli.py`):
+ * yazıyordu. **YANLIŞTI** ve modelle ölçülüp düzeltildi (`test_stm_sensor_wiring_model.py`):
  * `ardisik_hata` HAT BAŞINA tutulur ve BAŞARILI HER işlem onu sıfırlar. Manyetik okuma
  * çalışırken sayaç her turda 1→0 salınır, 5'e ASLA ulaşmaz → kurtarma tetiklenmez.
  * Yani o kablolama düzeltmeden ÖNCE de çalışıyordu.
@@ -69,7 +69,7 @@
  *   3. TAMAMEN BOŞ hatta (iki cihaz da yok) hiçbir başarı olmadığı için sayaç 5'e ULAŞIR
  *      ve boşuna kurtarma koşar.
  *
- * Kapı: firmware/tests/test_stm_sensor_firmware.py + test_stm_sensor_kablolama_modeli.py
+ * Kapı: firmware/tests/test_stm_sensor_firmware.py + test_stm_sensor_wiring_model.py
  ******************************************************************************
  */
 #ifndef PEMF_SENSOR_H

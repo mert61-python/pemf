@@ -20,12 +20,12 @@ import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
-import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/agTanisi";
+import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/netDiag";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
 import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
 import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 
-/** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_kabuk_ic_scrollview_kapisi`) açılı TS genel türünü JSX açılışı sanıyordu. */
+/** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_shell_inner_scroll_gate`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
 /** SHP-5: klavye açıldıktan sonra yerleşim değişmezse (dolgu gerekmedi / iOS) bekleyen kaydırmanın yedeği (ms). */
 export const YEDEK_KAYDIRMA_MS = 400;
@@ -245,7 +245,7 @@ export function DevicePairingGuide({
               )}
             </Text>
 
-            {/* SEBEP KUTUSU — yalnız KANIT varken çıkar (bkz. services/agTanisi). Tanı
+            {/* SEBEP KUTUSU — yalnız KANIT varken çıkar (bkz. services/netDiag). Tanı
                 "bilinmiyor" ise hiçbir şey gösterilmez: yanlış teşhis, teşhissizlikten kötüdür. */}
             {taniKutusu && (
               <View style={styles.tani} testID="tani-kutusu">

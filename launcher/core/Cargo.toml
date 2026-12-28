@@ -19,7 +19,7 @@ ureq.workspace = true
 [target.'cfg(windows)'.dependencies]
 # `Win32_Storage_FileSystem`: GetDiskFreeSpaceExW — kurulum ÖNCESİ boş alan kontrolü
 # (bkz. disk.rs; LattePanda eMMC'de kurulum 1,2 GB indirdikten sonra os error 112 ile ölüyordu).
-# `Win32_Globalization`: GetUserDefaultUILanguage — I18N (Y161) Windows görüntüleme dili (bkz. dil.rs; yeni crate DEĞİL, aynı paketin özelliği).
+# `Win32_Globalization`: GetUserDefaultUILanguage — I18N (Y161) Windows görüntüleme dili (bkz. lang.rs; yeni crate DEĞİL, aynı paketin özelliği).
 # `Win32_System_Diagnostics_ToolHelp` + `Win32_System_Threading`: süreç listesi + ikili yolu — LN L5 · Y71 kapanışta YALNIZ kendi
 # kökümüzdeki mosquitto öldürülür (bkz. backend.rs `surec_yollari`; yeni crate DEĞİL, aynı paketin özelliği).
 # `Win32_Security_Authorization` + `Win32_System_WindowsProgramming`: ConvertStringSidToSidW / GetComputerNameW — LN L8 · Y96 paylaşılan

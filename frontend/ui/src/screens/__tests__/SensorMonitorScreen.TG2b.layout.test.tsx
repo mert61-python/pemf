@@ -15,7 +15,7 @@ jest.mock("@/hooks/useResponsive", () => ({
   useResponsive: () => require("@/hooks/__tests__/responsiveMock")[mockSize]({ height: 1000 }),
 }));
 let mockTouch = false;
-jest.mock("@/utils/dokunmatik", () => ({ dokunmatikMi: () => mockTouch }));
+jest.mock("@/utils/touchDevice", () => ({ dokunmatikMi: () => mockTouch }));
 type Chart = { field: string; height: number; visibleCoils: Set<number>; name: (id: number) => string };
 const mockCharts: Chart[] = [];
 jest.mock("@/components/visual/RealtimeChart", () => ({ RealtimeChart: (p: Chart) => { mockCharts.push(p); return null; } }));

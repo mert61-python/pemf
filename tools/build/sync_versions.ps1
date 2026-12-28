@@ -53,7 +53,7 @@ function Set-Value {
     $full = Join-Path $ProjectRoot $Path
     # D5.13 (B-9.10): -Check'te hedefi OLMAYAN kanal SORUNDUR. Eskiden [ATLA] + return idi -> kanal dosyasi
     # silinse / yeniden adlansa da -Check "uyumlu" + exit 0 diyordu (kanal hicbir yerde senkronlanmiyor, kapi yesil).
-    # Yazma kipinde davranis degismez (build betikleri). Kapi: tools/build/tests/test_sync_versions_CHECK_eksik_hedef_D5_13.py
+    # Yazma kipinde davranis degismez (build betikleri). Kapi: tools/build/tests/test_sync_versions_check_lost_target_D5_13.py
     if (-not (Test-Path $full)) {
         if ($Check) {
             Write-Host "  [YOK]  $Label - hedef dosya yok: $Path" -ForegroundColor Red
@@ -100,7 +100,7 @@ Set-Value -Path "VERSION" -Label "backend (VERSION)" -New $v.backend `
 #     hic dokunmadigindan 1.9.14'te DONMUSTU — uc yayin boyunca sahadaki PEMF_Backend.exe yanlis
 #     surum metadata'si tasidi ve hicbir kapi gormedi. versions.json._kanallar hedef olarak
 #     zaten burayi sayiyordu; senkron artik iddiaya uygun. (build_installer'in kendi uretimi
-#     idempotent cift-yazim olarak kalir.) Kilit: tools/build/tests/test_version_info_senkronu.py
+#     idempotent cift-yazim olarak kalir.) Kilit: tools/build/tests/test_version_info_sync.py
 $vTuple = ($v.backend -split '\.') -join ', '
 Set-Value -Path "docs\version_info.txt" -Label "backend version_info (filevers)" -New $vTuple `
           -Pattern '(filevers=\()(\d+, \d+, \d+)(, 0\))'

@@ -3,7 +3,7 @@
  * Ses dosyasının dalga çizgisi (tasarım s. 55): örnekler `bars` parçaya bölünür, her parçanın en yüksek değeri 0–1 arasına getirilir.
  * Yalnız sesi çözebilen ortamda (tarayıcı / masaüstü); çözülemezse null döner ve ekran dosyanın adını gösterir — uydurma dalga çizilmez.
  */
-import { korunanFetch } from "@/services/duzHttpKapisi";
+import { korunanFetch } from "@/services/plainHttpGate";
 
 export interface Waveform { peaks: number[]; seconds: number }
 

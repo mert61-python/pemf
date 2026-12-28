@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { AnalysisDetail, type EarlierReview, type EarlierReviews, type EarlierReviewsError } from "@/components/domain/AnalysisDetail";
 import { AnalysisHistoryRow } from "@/components/domain/AnalysisHistoryRow";
 import { reviewEtiketi, type DegerlendirmeTaslagi, type ReviewStatus } from "@/components/domain/AiReviewControls";
-import { TakipGrafigi } from "@/components/domain/TakipGrafigi";
+import { FollowChart } from "@/components/domain/FollowChart";
 import type { MenuAction } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { Chip, ChipRow } from "@/components/ui/Chip";
@@ -21,25 +21,25 @@ import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
 import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
-import { SecimCubugu, SelectionPanel } from "@/components/ui/SecimCubugu";
+import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
 import { Tabs } from "@/components/ui/Tabs";
 import { useAppNav } from "@/context/AppNavContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
-import { useCokluSecim } from "@/hooks/useCokluSecim";
+import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSidePanel } from "@/hooks/useSidePanel";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { isDesktopHost } from "@/services/desktopSession";
-import { downloadFileWithAuth } from "@/services/dosyaIndir";
+import { downloadFileWithAuth } from "@/services/downloadFile";
 import { emitToast } from "@/services/toastBridge";
-import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
+import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
 import { groupByDay, recordDateTime, recordModule, type AnalysisRecord } from "@/utils/analysisRecord";
 import {
   canChooseScope,
@@ -51,15 +51,15 @@ import {
   kimlikIstemi,
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
 import { searchableDates, splitBySearch } from "@/utils/searchTier";
-import { kapsamda, kayitHastaAnahtari } from "@/utils/sonAnaliz";
-import { takipSerisiKur } from "@/utils/takipSerisi";
+import { kapsamda, kayitHastaAnahtari } from "@/utils/lastResult";
+import { takipSerisiKur } from "@/utils/followSeries";
 
 /** 2-F incelemesi §10 #11 (D5): önceki değerlendirmeler NEDEN yüklenemedi — eskiden hepsi "hekim seçin" diyordu (503 / ağ hatasında
  *  yanlış eylem). 428 = kimlik gerekli (Y113 gövdesiyle: kimlik veritabanı okunamıyor) · başka HTTP hatası = sunucu (503 kayıt DB'si vb.)
- *  · yanıt yok = ağ. Kapı: screens/__tests__/aiGecmisiOncekiDegerlendirmeler.Y122.web.test.tsx */
+ *  · yanıt yok = ağ. Kapı: screens/__tests__/aiHistoryPreviousReviews.Y122.web.test.tsx */
 const oncekiHatasi = (durum: number, detay: string, yanitVar: boolean): EarlierReviewsError =>
   durum === 428 ? (kimlikDbArizaMi(detay) ? "hataKimlikDb" : "hataKimlik") : durum || yanitVar ? "hataSunucu" : "hataAg";
 
@@ -102,7 +102,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   // ⚠️ B2B-2 (2-B, D2.E12'nin kendi açığı — ölçüldü): yarım değerlendirme taslağı KİMLİĞE aittir. Kimlik değişince
   // (operatör geçişi, kilit) taslaklar DÜŞER — aksi hâlde Dr. B, Dr. A'nın yazdığı red gerekçesini görüp kendi adıyla
-  // gönderebiliyordu. Kapı: screens/__tests__/aiDegerlendirme.D242.E12.web.test.tsx (B2B-2).
+  // gönderebiliyordu. Kapı: screens/__tests__/aiReview.D242.E12.web.test.tsx (B2B-2).
   useEffect(() => { setTaslaklar({}); }, [myEmail]);
   // ⚠️ Y122 / Y126: önceki değerlendirmelerin METİNLERİ liste ucunda yok — kayıt açılınca ayrıntı ucundan (kimlikli) çekilir.
   // Önbellek YALNIZ BELLEKTE ve KİMLİĞE aittir: kimlik değişince düşer (A'nın jetonuyla çekilen metin B'ye gösterilmez).
@@ -148,7 +148,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const kimlikYok = !silmeKapsami.izinli;
   // ⚠️ O-B.4 (2-B §6): değerlendirme, tekil silme ve toplu silme AYNI kimlik kapısından (`kimlikYok` — deleteScope.izinli) ve AYNI
   // istemle geçer. Eskiden değerlendirme kendi `!myEmail` koşulunu taşıyordu (eşdeğerdi; biri değişince sessizce ayrışırdı).
-  // Kapı: frontend/ui/tests/test_kapsam_sahipligi.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiKimlikKapisi.OB4.web.test.tsx
+  // Kapı: frontend/ui/tests/test_scope_ownership.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiIdGate.OB4.web.test.tsx
   const kimlikIste = useCallback(async (eylem: string) => {
     if (kimlikDbOkunamiyor) await platformConfirm(i18n.t("hesap.operator.kimlikDbOkunamiyor"), kimlikDbOkunamiyorMetni());
     else await platformConfirm(i18n.t("hesap.operator.operatorSecin"), i18n.t("ai.gecmis.kimlikSecin", { eylem }));
@@ -202,11 +202,11 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
 
   // ⚠️ Y112 (S-B2.4): cihaz DIŞINDAN (LAN / telefon / tünel) kayıtlı operatörlü klinikte "Tüm Klinik" yalnız KENDİ kayıtları siler
   // (backend kapsamı); sahipsizler ve başka hekimlerinki yalnız cihazın kendi ekranından. Metin gerçeği söyler.
-  // Kapı: __tests__/aiTumKlinikSilme.Y112.lan.web.test.tsx (+ .cihaz).
+  // Kapı: __tests__/aiClinicDelete.Y112.lan.web.test.tsx (+ .cihaz).
   // ⚠️ Y105 (S-B.2): operatörsüz (tek kullanıcılı) cihazda "kendi" silmesi SAHİPSİZ eski kayıtları da siler (backend kapsamı);
-  // metin bunu söyler. Kapı: __tests__/aiKendiSilme.Y105.web.test.tsx
+  // metin bunu söyler. Kapı: __tests__/aiOwnDelete.Y105.web.test.tsx
   // ⚠️ INC-D-69 (6): düğmenin yanındaki ipucu da onay penceresi de BU metni gösterir — ipucu eskiden her kapsamda "sahipsiz kayıtlar
-  // dahil" diyordu (KVKK: silinmeyecek kayıt silinecek sanılıyordu). Kapı: __tests__/AiHistory.INCD69.kapsamVeUyari.test.tsx
+  // dahil" diyordu (KVKK: silinmeyecek kayıt silinecek sanılıyordu). Kapı: __tests__/AiHistory.INCD69.scopeAndAlert.test.tsx
   const kapsamMetni = kendiKapsami
     ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : evSahibi ? t("ai.gecmis.kapsam.kendiSahipsizSahip") : t("ai.gecmis.kapsam.kendiSahipsiz"))
     : !isDesktopHost() && roller.operatorKayitli
@@ -267,7 +267,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     setGecmisler((g) => { const y = { ...g }; delete y[id]; return y; });
     return true;
     // ⚠️ D2.42 (B-6.21): bağımlılık GÜNCEL kimlik (`myEmail`). Eskiden `[session]` — kart açıkken operatör değişince
-    // değerlendirme ESKİ hekimin adıyla imzalanıyordu (ölçüldü). Kapı: screens/__tests__/aiDegerlendirme.D242.E12.web.
+    // değerlendirme ESKİ hekimin adıyla imzalanıyordu (ölçüldü). Kapı: screens/__tests__/aiReview.D242.E12.web.
   }, [myEmail, kimlikYok, kimlikIste]);
 
   // ORTA fix: before_id keyset ile "Daha Fazla Yükle" → 300'den fazla AI analizi olan (araştırma) kullanıcının
@@ -310,7 +310,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     // ⚠️ D2.71 (B-6.18 · B-6.20 · O-B.2): çipler KAPSAM İÇİ kayıtlardan ve hasta KİMLİĞİYLE kurulur. Eskiden ham listeden ve
     // ADLA kuruluyordu → ev sahibi başka hekimin hastasının adını çipte görüyordu (KVKK) ve aynı adlı iki hayvan tek çipte
     // birleşiyor, süzme + takip eğrisi iki hayvanı karıştırıyordu. Aynı görünen ad birden çok hastaya aitse etiket ayırt
-    // edici sonek alır (kimliğin son 4 hanesi; kimliksiz ESKİ kayıtlar "eski kayıt"). Kapı: __tests__/aiGecmisiHastaCipleri.D271.web.test.tsx.
+    // edici sonek alır (kimliğin son 4 hanesi; kimliksiz ESKİ kayıtlar "eski kayıt"). Kapı: __tests__/aiHistoryPatientChips.D271.web.test.tsx.
     const anahtarlar = new Map<string, { ad: string; kimlik: string }>();
     for (const it of items) {
       if (!it.patient_name || !kapsamda(it, etkinScope, myEmail)) continue;
@@ -361,8 +361,8 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const shown = useMemo(() => [...exact, ...similar], [exact, similar]);
 
   // UX-076 (Y562): yıkıcı "Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
-  // görünen kayıtlara kapanır (`useCokluSecim` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
-  const secim = useCokluSecim<number>(shown.map((x) => x.id));
+  // görünen kayıtlara kapanır (`useMultiPick` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
+  const secim = useMultiPick<number>(shown.map((x) => x.id));
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
   const { secimModu: secimAcik, secimModunuDegistir } = secim;
   // INC-D-42 ile aynı kural: liste BOŞALINCA (tümü silindi) seçim kipi kapanır — sonraki kayıt seçim kipinde gelmez.
@@ -616,7 +616,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     <>
       {secim.secimModu ? (
         <View style={s.selection} testID="ai-secim-alani">
-          <SecimCubugu
+          <SelectBar
             seciliSayi={secim.seciliSayi}
             hepsiSecili={secim.hepsiSecili}
             onTumunuSec={secim.tumunuSec}
@@ -663,9 +663,9 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       {suzuluyor ? sayac : null}
 
       {/* ⚠️ TAKİP GRAFİĞİ (sahip isteği 2026-09-12, ev sahibi önerisi #4) — YALNIZ BİR HASTA SEÇİLİYKEN: farklı hayvanların ölçümlerini tek
-          eksene dizmek bilgi değil GÜRÜLTÜ üretirdi (bkz. utils/takipSerisi.ts başlığı). `takipSerisiKur` null dönerse hiçbir şey çizilmez:
+          eksene dizmek bilgi değil GÜRÜLTÜ üretirdi (bkz. utils/followSeries.ts başlığı). `takipSerisiKur` null dönerse hiçbir şey çizilmez:
           tek ölçüm "eğilim" değildir. */}
-      {hazir && takipSeri ? <TakipGrafigi seri={takipSeri} hasta={seciliHastaEtiketi} /> : null}
+      {hazir && takipSeri ? <FollowChart seri={takipSeri} hasta={seciliHastaEtiketi} /> : null}
 
       {loading ? (
         <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="ai-yukleniyor" /></Panel>

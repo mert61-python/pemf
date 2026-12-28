@@ -150,7 +150,7 @@ APP_BIN="$DIST_DIR/PEMF_Backend/PEMF_Backend"
 [[ -f "$APP_BIN" ]] || die "Mach-O binary üretilmedi: $APP_BIN"
 file "$APP_BIN" | grep -q "Mach-O" || die "Üretilen dosya Mach-O değil: $(file "$APP_BIN")"
 # D3.46 (B-10.200 · Y34, sahip): macOS hedefi compile_pyd'yi KOŞMAZ → pemf_ai diskte DÜZ .py (koruma sıfır). Korumasız çıktı ÜRETİLMEZ.
-python tools/build/pyz_koruma_kapisi.py --yalniz-duz-py "$DIST_DIR/PEMF_Backend"   || die "Kod koruması kapısı KIRMIZI: pemf_ai korumasız düz .py — Mac çıktısı ÜRETİLMEDİ (Y34; Cython zinciri gelene kadar 'Yakında')."
+python tools/build/pyz_protect_gate.py --yalniz-duz-py "$DIST_DIR/PEMF_Backend"   || die "Kod koruması kapısı KIRMIZI: pemf_ai korumasız düz .py — Mac çıktısı ÜRETİLMEDİ (Y34; Cython zinciri gelene kadar 'Yakında')."
 
 # --- 6) İmzalama + smoke ------------------------------------------------------
 say "6/7  İmzalama + smoke test"
@@ -159,7 +159,7 @@ if [[ -n "${PEMF_CODESIGN_ID:-}" ]]; then
   codesign --force --deep --timestamp --options runtime \
            --sign "$PEMF_CODESIGN_ID" "$DIST_DIR/PEMF_Backend"
   # ⚠️ D4.22 (B-10.202): eskiden `codesign --verify … && echo` idi — `&&` listesindeki komutun başarısızlığı `set -e`'den MUAF,
-  # doğrulanamayan imzayla paketleme sürüyordu. Kapı: tools/build/tests/test_build_mac_IMZA_dogrulamasi_YUTULMAZ_D422.py
+  # doğrulanamayan imzayla paketleme sürüyordu. Kapı: tools/build/tests/test_build_mac_sign_verify_not_hidden_D422.py
   codesign --verify --deep --strict "$DIST_DIR/PEMF_Backend" \
     || die "İmza DOĞRULANAMADI (codesign --verify) — paket üretilmedi. Kimliği/anahtarlığı denetleyin."
   echo "  [OK] imza doğrulandı"

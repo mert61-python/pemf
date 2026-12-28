@@ -10,8 +10,8 @@ import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
 import { recordSession, screenAsksSession, type SessionActiveResponse } from "@/services/sessionReading";
 import { emitToast } from "@/services/toastBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
-import { kritikMetin } from "@/i18n/kritik";
-import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import { kritikMetin } from "@/i18n/critical";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import { baslatmaTuruOku, type ActiveTreatment, type BaslatmaTuru } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
