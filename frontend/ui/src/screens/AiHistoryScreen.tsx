@@ -610,7 +610,8 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     />
   ) : hazir && yandaki ? ayrinti(yandaki, false) : null;
 
-  // Araç satırı ve süzgeç çipleri iki sütunun da üstünde (s. 40): sağ ayrıntı sütunu listeyle aynı hizadan başlar.
+  // Araç satırı ve süzgeç çipleri iki sütunun da üstünde (s. 40): sağ ayrıntı sütunu listeyle aynı hizadan başlar. Hayvan sahibinde yalnız
+  // sekmeler var; onlar listenin üstünde kalır (s. 121).
   const ust = (
     <>
       {secim.secimModu ? (
@@ -656,7 +657,8 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   );
 
   return (
-    <Page header={ust} side={sagSutun} stickySide testID="gecmis-yapay-zeka">
+    <Page header={evSahibi ? undefined : ust} side={sagSutun} stickySide testID="gecmis-yapay-zeka">
+      {evSahibi ? ust : null}
       {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
       {suzuluyor ? sayac : null}
 

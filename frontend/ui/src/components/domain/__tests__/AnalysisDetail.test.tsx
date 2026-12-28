@@ -100,11 +100,11 @@ it("paylaş, silme ve klasör düğmeleri; klasör yalnız kaydedilince", () => 
 it("KRİTİK: hayvan sahibinde yalnız sade sonuç, puan, tarih ve veterinere gönder; hekim alanları yok; doğrulanamayan yüz söylenir", () => {
   mockMode = "pet_owner";
   const u = render(<AnalysisDetail {...props({ record: record({ result_detail: { fgs_total: 2, nokta_gorunurlugu_dogrulanmadi: true } }), menu: true })} />);
-  for (const text of [T("ai.hayvanSahibi.ozet.hafif"), "Yüz Ağrısı · Boncuk · 26.12.2026 17:10", "Veterinere gönder", T("ai.hayvanSahibi.noktaUyarisi")]) expect(screen.getByText(text)).toBeTruthy();
+  for (const text of [T("ai.hayvanSahibi.ozet.hafif"), "Yüz Ağrısı · Boncuk · 26.12.2026 17:10", "Ağrı puanı", "Veterinere gönder", T("ai.hayvanSahibi.noktaUyarisi")]) expect(screen.getByText(text)).toBeTruthy();
   expect([screen.queryByText("Deniz Örnek"), screen.queryByText("%82"), screen.queryByTestId("ai-olcumler-7")]).toEqual([null, null, null]);
   expect(u.UNSAFE_queryAllByType(AiReviewControls)).toHaveLength(0);
   u.rerender(<AnalysisDetail {...props({ record: record({ result_detail: {}, result_summary: "Mutlu", patient_name: "" }) })} />);
-  expect([screen.queryByText(T("ai.etiket.fgs_total")), screen.queryByTestId("ai-nokta-uyarisi-7")]).toEqual([null, null]);
+  expect([screen.queryByText("Ağrı puanı"), screen.queryByTestId("ai-nokta-uyarisi-7")]).toEqual([null, null]);
   expect(screen.getByText("Yüz Ağrısı · 26.12.2026 17:10")).toBeTruthy();
 });
 

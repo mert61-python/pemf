@@ -44,7 +44,7 @@ export function TextField({
         {label}
         {optionalText ? <Text style={s.optional}>{` (${optionalText})`}</Text> : null}
       </Text>
-      <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, error ? s.boxError : null, focused && s.boxFocused]}>
+      <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, focused && s.boxFocused, error ? s.boxError : null]}>
         {icon ? tintIcon(icon, colors.textTertiary, s.icon.width) : null}
         <TextInput
           {...input}
@@ -90,9 +90,10 @@ const createStyles = (d: Design) =>
     },
     boxTall: { alignItems: "flex-start", minHeight: Math.round(d.control.input * 2.4) },
     boxLocked: { backgroundColor: colors.surfaceAlt, borderColor: colors.line },
-    boxError: { borderColor: colors.dangerLine },
     // Kenar 1 → 2 olurken yazı yerinden oynamaz.
     boxFocused: { borderColor: colors.accent, borderWidth: 2, paddingHorizontal: d.space.md - 1 },
+    // Odaktaki hatalı kutu da kırmızıdır (s. 17): eksik kutuya kendiliğinden gidilince uyarı kaybolmaz; odağı kalın kenar gösterir.
+    boxError: { borderColor: colors.dangerLine },
     icon: { width: d.control.icon },
     input: {
       flex: 1,

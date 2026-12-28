@@ -53,6 +53,12 @@ describe("Giriş kutusu", () => {
     expect([box().borderColor, input().props["aria-invalid"], input().props.accessibilityHint]).toEqual([colors.dangerLine, true, "Süre en az 1 dakika olmalı."]);
   });
 
+  it("hatalı kutu odaktayken de kırmızı kalır (eksik kutuya kendiliğinden gidilir); odağı kalın kenar gösterir", () => {
+    render(<TextField testID="f" label="Ad" error="Ad gerekli." />);
+    fireEvent(input(), "focus", {});
+    expect([box().borderColor, box().borderWidth]).toEqual([colors.dangerLine, 2]);
+  });
+
   it("odak kalın sarı kenardır, yazı yerinden oynamaz; çağıranın odak işleri de çalışır", () => {
     const onFocus = jest.fn(); const onBlur = jest.fn();
     const u = render(<TextField testID="f" label="Ad" onFocus={onFocus} onBlur={onBlur} />);

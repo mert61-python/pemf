@@ -178,6 +178,7 @@ it("KRİTİK: hayvan sahibinde arama ve gün başlığı yok, hayvanlar sekme; S
   await open();
   expect([byId("ai-arama"), byId("ai-gun-26.12.2026"), listed()]).toEqual([null, null, [4, 3, 2, 1]]);
   expect([...document.querySelectorAll('[role="tab"]')].map((e) => e.textContent)).toEqual([T("hasta.sozluk.sahip.tumListeCipi"), "Ayşe", "Boncuk", "Mia"]);
+  expect([byId("gecmis-yapay-zeka-columns"), byId("ai-gecmis-liste")?.parentElement?.contains(document.querySelector('[role="tablist"]'))]).toEqual([null, true]); // sekmeler listenin sütununda (s. 121)
   await s.tikla(T("ai.gecmis.filtreEtiketi", { label: "Mia" }));
   expect([listed(), byId("ai-suzgec-cipi-patient")]).toEqual([[3], null]); // seçili hayvan sekmede görünür, çip yinelemez
   expect(document.body.textContent).not.toContain(T("ai.gecmis.sahipIpucu")); // geniş ekranda ayrıntı zaten sağda

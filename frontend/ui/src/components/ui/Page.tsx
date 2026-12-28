@@ -61,7 +61,7 @@ export function Page({ children, header, side, sideFirst, stickySide, width = "f
 
 /** Üst çubuk ile kaydırma alanının üst ve alt boşluğu düşülür: sütunun dibi ekranda kalır, sayfa onun yüzünden ayrıca kaymaz. */
 const STICKY = {
-  position: "sticky", top: 0, maxHeight: "calc(100vh - 200px)", overflowY: "auto", scrollbarWidth: "thin", scrollbarColor: `${colors.controlLine} transparent`,
+  position: "sticky", top: 0, maxHeight: "calc(100vh - 212px)", overflowY: "auto", scrollbarWidth: "thin", scrollbarColor: `${colors.controlLine} transparent`,
 } as unknown as ViewStyle;
 
 const createStyles = (d: Design) =>

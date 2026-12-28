@@ -123,7 +123,7 @@ function OwnerBody({ record }: { record: AnalysisRecord }) {
   const pain = recordPain(record);
   return (
     <>
-      {pain ? <ScoreScale value={pain.score} max={10} label={t("ai.etiket.fgs_total")} /> : null}
+      {pain ? <ScoreScale value={pain.score} max={10} label={t("ai.gecmis.agriPuani")} /> : null}
       <Text style={s.text}>{[recordModule(record), record.patient_name, recordDateTime(record.created_at)].filter(Boolean).join(" · ")}</Text>
       {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. */}
       {faceUnverified(record) ? <Text style={s.quiet} testID={`ai-nokta-uyarisi-${record.id}`}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}

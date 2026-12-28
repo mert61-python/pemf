@@ -712,7 +712,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "calc(100vh - 200px)",
+     "metin": "calc(100vh - 212px)",
      "gerekce": "CSS değeri — metin değil",
      "turler": [
       "nesne"
