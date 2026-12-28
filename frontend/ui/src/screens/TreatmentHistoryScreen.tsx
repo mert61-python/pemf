@@ -120,7 +120,7 @@ export function TreatmentHistoryScreen() {
   };
   const cihazDisi = silmeBaglami.operatorKayitli && !silmeBaglami.cihazEkrani;
   const silmeEngeli = (kayit: { operator_email?: string | null }): string | null =>
-    !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni();
+    !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni(!isResearcher);
   const { showToast } = useToast();
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -398,10 +398,10 @@ export function TreatmentHistoryScreen() {
       const kayit = sessions.find((x) => x.id === k);
       return !!kayit && silinebilir(kayit, silmeBaglami);
     });
-    if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(), "error"); return; }
+    if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(!isResearcher), "error"); return; }
     const ok = await platformConfirm(
       t("seans.gecmis.topluSilBaslik"),
-      t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi) }),
+      t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi, !isResearcher) }),
       t("ortak.sil"),
     );
     if (!ok) return;

@@ -503,7 +503,8 @@
       "kendiSahipsiz": "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI",
       "kendiSahipsizSahip": "AI analiz kayıtlarınızın TAMAMI (kimin yaptığı yazılmamış eski kayıtlar dahil)",
       "klinik": "Kliniğin TÜM AI analiz geçmişi",
-      "uzaktan": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)"
+      "uzaktan": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)",
+      "uzaktanDiger": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka kullanıcıların kayıtları yalnız cihazın kendi ekranından silinebilir)"
     },
     "kaydiSil": "Bu kaydı sil",
     "kaydiSilBaslik": "Kaydı sil",
@@ -525,6 +526,8 @@
     "oncekiYuklenemediSunucu": "Önceki değerlendirmeler şu an okunamıyor — cihaz kaydı veremedi; biraz sonra kaydı kapatıp yeniden açın.",
     "paylas": "Sonucu paylaş (PDF)",
     "paylasEtiketi": "{{ad}} sonucunu paylaş",
+    "secilenlerdenKalanArastirma_one": "Başka bir kullanıcıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
+    "secilenlerdenKalanArastirma_other": "Başka bir kullanıcıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
     "secilenlerdenKalanSahip_one": "Size ait olmayan {{count}} kayıt silinmeyecek.",
     "secilenlerdenKalanSahip_other": "Size ait olmayan {{count}} kayıt silinmeyecek.",
     "secilenlerdenKalan_one": "Başka bir hekime ait ya da sahipsiz {{count}} kayıt silinmeyecek.",

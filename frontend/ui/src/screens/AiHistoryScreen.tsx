@@ -201,7 +201,7 @@ export function AiHistoryScreen() {
     // e-postayı "sahip filtresi yok" sayıp HER kaydı siliyordu. Backend aynı kuralı jetondan uygular (404 / 428).
     const hedef = items.find((x) => x.id === id);
     if (!hedef || (hedef.operator_email || "").trim().toLowerCase() !== myEmail) {
-      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni());
+      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(!evSahibi && !isResearcher));
       return;
     }
     const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde"));
@@ -246,7 +246,7 @@ export function AiHistoryScreen() {
   const kapsamMetni = kendiKapsami
     ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : evSahibi ? t("ai.gecmis.kapsam.kendiSahipsizSahip") : t("ai.gecmis.kapsam.kendiSahipsiz"))
     : !isDesktopHost() && roller.operatorKayitli
-      ? t("ai.gecmis.kapsam.uzaktan")
+      ? (isResearcher ? t("ai.gecmis.kapsam.uzaktanDiger") : t("ai.gecmis.kapsam.uzaktan"))
       : t("ai.gecmis.kapsam.klinik");
 
   const deleteAllBody = evSahibi
@@ -433,11 +433,13 @@ export function AiHistoryScreen() {
     const sahipler = new Map(items.map((x) => [x.id, (x.operator_email || "").trim().toLowerCase()]));
     const kendi = secilen.filter((id) => sahipler.get(id) === myEmail);
     if (kendi.length === 0) {
-      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni());
+      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(!evSahibi && !isResearcher));
       return;
     }
     const kalan = secilen.length - kendi.length;
-    const kept = evSahibi ? t("ai.gecmis.secilenlerdenKalanSahip", { count: kalan }) : t("ai.gecmis.secilenlerdenKalan", { count: kalan });
+    const kept = evSahibi
+      ? t("ai.gecmis.secilenlerdenKalanSahip", { count: kalan })
+      : isResearcher ? t("ai.gecmis.secilenlerdenKalanArastirma", { count: kalan }) : t("ai.gecmis.secilenlerdenKalan", { count: kalan });
     const govde = i18n.t("ai.gecmis.secilenleriSilGovde", { count: kendi.length }) + (kalan > 0 ? ` ${kept}` : "");
     if (!(await platformConfirm(i18n.t("ai.gecmis.secilenleriSilBaslik"), govde))) return;
     setTopluSiliniyor(true);

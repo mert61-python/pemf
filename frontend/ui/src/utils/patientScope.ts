@@ -162,18 +162,20 @@ export function silinebilir(
   return true;
 }
 
+// BG61: aşağıdaki üç metinde kayıt sahibi veterinerde "hekim", araştırmada ve ev sahibinde "kullanıcı" (`clinic` false).
 /** AI geçmişi tekil silmesinde kayıt kimliğe ait değilse gösterilen metin (Y83: AI'da sahipsiz kayıt tekil SİLİNMEZ). */
-export const yalnizKendiSilmeMetni = (): string => i18n.t("hasta.kimlik.yalnizKendiSilme");
+export const yalnizKendiSilmeMetni = (clinic = true): string => (clinic ? i18n.t("hasta.kimlik.yalnizKendiSilme") : i18n.t("hasta.kimlik.yalnizKendiSilmeDiger"));
 
 /** Y349: cihaz dışından hasta/seans silmede kayıt kendinin değilse (başka hekimin ya da sahipsiz) — eylem: cihazın kendi ekranı. */
-export const baskaHekimSilmeMetni = (): string => i18n.t("hasta.kimlik.baskaHekimSilme");
+export const baskaHekimSilmeMetni = (clinic = true): string => (clinic ? i18n.t("hasta.kimlik.baskaHekimSilme") : i18n.t("hasta.kimlik.baskaHekimSilmeDiger"));
 
 /** Kimlik yokken silme denemesi (kayıtlı operatörlü cihaz, kimse seçili değil ya da kilit sonrası). */
 export const silmeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.silmeIstem");
 
 /** Toplu silme onayında, seçimden silinmeyecek kayıtların sayısı. */
-export function silinmeyecekNotu(n: number, cihazDisi = false): string {
+export function silinmeyecekNotu(n: number, cihazDisi = false, clinic = true): string {
   if (n <= 0) return "";
+  if (!clinic) return cihazDisi ? i18n.t("hasta.kimlik.silinmeyecekNotCihazdanDiger", { count: n }) : i18n.t("hasta.kimlik.silinmeyecekNotDiger", { count: n });
   // Y349: kayıtlı operatörlü klinikte cihaz DIŞINDAN silinmeyenler başkasının ve sahipsiz kayıtlar — not çareyi söyler.
   return cihazDisi
     ? i18n.t("hasta.kimlik.silinmeyecekNotCihazdan", { count: n })

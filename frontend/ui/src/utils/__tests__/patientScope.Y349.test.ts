@@ -5,7 +5,8 @@
  * orada kimlikli hekim TÜMÜNÜ siler. Eskiden (Y104) sahipsiz kayıt her yerden "silinebilir" görünüyordu; başkasının kaydı cihaz
  * ekranında da gizliydi. Kimliksiz → hiçbiri · operatörsüz klinik (Kural 2) AYNEN. Uyarı metni eylem söyler (TR).
  */
-import { baskaHekimSilmeMetni, silinebilir, silinmeyecekNotu } from "@/utils/patientScope";
+import { dilSec } from "@/i18n";
+import { baskaHekimSilmeMetni, silinebilir, silinmeyecekNotu, yalnizKendiSilmeMetni } from "@/utils/patientScope";
 
 const B = { myEmail: "dr.ayse@klinik.com", operatorKayitli: true, kapsam: "all" as const, isExpert: false,
   kayitliOperatorler: ["dr.ayse@klinik.com", "dr.mehmet@klinik.com"] };
@@ -34,6 +35,22 @@ it("KARSIT: kimliksiz hiçbirini silemez (cihaz ekranında da); operatörsüz kl
 it("uyarı metni EYLEM söyler: başkasının ve sahipsiz kayıt cihazın kendi ekranından", () => {
   expect(baskaHekimSilmeMetni()).toContain("yalnız kendi kayıtlarınızı");
   expect(baskaHekimSilmeMetni()).toContain("cihazın kendi ekranından");
+});
+
+it("BG61: veteriner dışındaki profillerde üç metin de 'kullanıcı' der, 'hekim' demez (TR + EN); eylem aynı", async () => {
+  const metinler = (clinic: boolean) => [
+    baskaHekimSilmeMetni(clinic), yalnizKendiSilmeMetni(clinic), ...[1, 2].flatMap((n) => [silinmeyecekNotu(n, true, clinic), silinmeyecekNotu(n, false, clinic)]),
+  ];
+  try {
+    for (const [dil, hekim, kullanici, ekrandan] of [["tr", /hekim/i, /kullanıcı/, "cihazın kendi ekranından"], ["en", /veterinarian/i, /user/, "the device's own screen"]] as const) {
+      await dilSec(dil, { setItem: async () => undefined });
+      for (const m of metinler(false)) { expect(m).toMatch(kullanici); expect(m).not.toMatch(hekim); }
+      for (const m of metinler(true)) { expect(m).toMatch(hekim); expect(m).not.toMatch(kullanici); }
+      expect(metinler(false).map((m) => m.includes(ekrandan))).toEqual(metinler(true).map((m) => m.includes(ekrandan)));
+    }
+  } finally {
+    await dilSec("tr", { setItem: async () => undefined });
+  }
 });
 
 it("toplu onay notu: cihaz DIŞINDAN silinmeyenler başkasının ya da sahipsiz — çare cihazın kendi ekranı; 0 kayıt → not yok", () => {

@@ -203,6 +203,28 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     expect(onaylar.join("\n")).toContain("3 kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
   });
 
+  it("KRİTİK (BG61): araştırma profilinde kayıt sahibi 'kullanıcı' — toplu not ve tekil ret; 'hekim' geçmez", async () => {
+    await kur(ekran, "researcher", A, IKI_HEKIM, { A, B, S: "" });
+    await pinleSec(s, "Dr. A");
+    await s.bosalt(10);
+    await s.tikla(e.tumEkip);
+    await tekilSil(ekran, "B");
+    await s.bosalt(5);
+    expect(toastlar()).toEqual([baskaHekimSilmeMetni(false)]);
+    await tumunuSecVeSil(ekran);
+    expect(onaylar.join("\n")).not.toMatch(/hekim/i);
+    expect(onaylar.join("\n")).toContain("2 kayıt başka bir kullanıcıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
+  });
+
+  it("KRİTİK (BG61): araştırmada yalnız başkasının kaydı seçiliyken 'Sil' → istek ve onay YOK, uyarı 'kullanıcı' der", async () => {
+    await kur(ekran, "researcher", A, IKI_HEKIM, { B, S: "" });
+    await pinleSec(s, "Dr. A");
+    await s.bosalt(10);
+    await s.tikla(e.tumEkip);
+    await tumunuSecVeSil(ekran);
+    expect([toastlar(), silmeler(ekran), onaylar]).toEqual([[baskaHekimSilmeMetni(false)], [], []]);
+  });
+
   it("KRİTİK (Y349): cihazın KENDİ ekranında 'Tüm Klinik → Tümünü Seç → Sil' → başkasının ve sahipsiz dahil TÜMÜ, aktif hekimin jetonuyla", async () => {
     mockKonum.cihazEkrani = true;
     await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "", X: "eski@klinik.com" });

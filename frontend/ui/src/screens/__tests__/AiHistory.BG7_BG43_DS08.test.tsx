@@ -131,6 +131,28 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     expect(mockOnay.mock.calls[0][1]).toBe(T("ai.gecmis.gecmisiSilGovde", { kapsamMetni: T("ai.gecmis.kapsam.kendiSahipsiz") }));
   });
 
+  it.each([["araştırma", () => ARASTIRMA], ["ev sahibi", () => SAHIP]] as const)("BG61 (%s): kendi kaydı seçilmediyse silinmez, nedeninde 'hekim' geçmez", async (_ad, kip) => {
+    mockKip = kip();
+    mockOperators = [];
+    const u = await ekran([kayit(2, { operator_email: "" })]);
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-cubugu-tumunu");
+    await bas(u, "ai-secim-cubugu-sil");
+    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.silinemez"), T("hasta.kimlik.yalnizKendiSilmeDiger")]);
+    expect(mockApiPost).not.toHaveBeenCalled();
+  });
+
+  it("BG61: araştırmada kalan kayıtlar 'başka bir kullanıcıya ait' diye söylenir", async () => {
+    mockKip = ARASTIRMA;
+    mockOperators = [];
+    const u = await ekran([kayit(1), kayit(2, { operator_email: "" })]);
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-cubugu-tumunu");
+    mockApiPost.mockResolvedValue({ status: "success", silinen: [1], silinemeyen: [] });
+    await bas(u, "ai-secim-cubugu-sil");
+    expect(mockOnay.mock.calls[0][1]).toBe(`${T("ai.gecmis.secilenleriSilGovde", { count: 1 })} Başka bir kullanıcıya ait ya da sahipsiz 1 kayıt silinmeyecek.`);
+  });
+
   it("ev sahibinde sahibi yazılmamış kayıt seçilirse kalan sayısı 'size ait olmayan' diye söylenir", async () => {
     mockKip = SAHIP;
     mockOperators = [];

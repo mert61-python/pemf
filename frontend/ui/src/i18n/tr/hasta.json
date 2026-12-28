@@ -126,15 +126,21 @@
   },
   "kimlik": {
     "baskaHekimSilme": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka hekimin ve sahipsiz kayıtları cihazın kendi ekranından silin.",
+    "baskaHekimSilmeDiger": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka kullanıcının ve sahipsiz kayıtları cihazın kendi ekranından silin.",
     "dbOkunamiyor": "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi hekime ait olduğu doğrulanamıyor; kayıt listesi, değerlendirme, silme ve hasta ekleme şimdilik kapalı. Çare: uygulamayı kapatıp yeniden açın; sorun sürerse teknik desteğe başvurun. ACİL DURDUR ve STOP çalışır.",
     "eklemeIstem": "Hasta eklemek için operatörünüzü seçin",
     "istem": "Kayıtları görmek için operatörünüzü seçin",
+    "silinmeyecekNotCihazdanDiger_one": "\n\n{{count}} kayıt başka bir kullanıcıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
+    "silinmeyecekNotCihazdanDiger_other": "\n\n{{count}} kayıt başka bir kullanıcıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNotCihazdan_one": "\n\n{{count}} kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNotCihazdan_other": "\n\n{{count}} kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
+    "silinmeyecekNotDiger_one": "\n\n{{count}} kayıt başka bir kullanıcıya ait — SİLİNMEYECEK.",
+    "silinmeyecekNotDiger_other": "\n\n{{count}} kayıt başka bir kullanıcıya ait — SİLİNMEYECEK.",
     "silinmeyecekNot_one": "\n\n{{count}} kayıt başka bir hekime ait — SİLİNMEYECEK.",
     "silinmeyecekNot_other": "\n\n{{count}} kayıt başka bir hekime ait — SİLİNMEYECEK.",
     "silmeIstem": "Silmek için operatörünüzü seçin",
-    "yalnizKendiSilme": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir hekime ait ya da sahipsiz."
+    "yalnizKendiSilme": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir hekime ait ya da sahipsiz.",
+    "yalnizKendiSilmeDiger": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir kullanıcıya ait ya da sahipsiz."
   },
   "kontrolePaneli": "{{name}} için Seans ekranı açılıyor.",
   "kontrolePaneliArastirma": "{{name}} için Deney ekranı açılıyor.",
