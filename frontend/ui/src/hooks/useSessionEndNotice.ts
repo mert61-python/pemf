@@ -7,6 +7,7 @@
  *    gösterilmez — kural gözlem notuyla ortak (`useGozlemNotuGosterilebilir`). `/session/stop` 409'u canlı durumda görünmez, sunucunun
  *    Güvenlik haberiyle gelir (BLD-1): `SETTLE_MS` onu bekler, haber gelirse ileti susar (nedenini zil ve uyarı penceresi söyler).
  *  - GEÇ GELEN VERİ: koşul sonradan sağlanırsa `WINDOW_MS` içinde gösterilir; eski bitiş dakikalar sonra haber olmaz.
+ *  - H4-2.4: ekranda hata iletisi varken bilgi iletisi çizilmez (`showToast` → false) → harcanmaz, hata kalkana dek beklenir.
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,9 @@ import type { ActiveTreatment } from "@/types/domain";
 
 export const SETTLE_MS = 1000;
 export const WINDOW_MS = 15_000;
+/** Hata iletisi en çok 20 sn ekranda kalır (`tostSuresi`); bitiş haberi onu bu süreye dek bekler. */
+export const BLOCKED_WINDOW_MS = 30_000;
+export const RETRY_MS = 500;
 /** Sunucu ile telefon arasındaki küçük kayma: planlanan bitişe bu kadar kala biten seans "tamamlandı" sayılır. */
 export const TOLERANCE_SEC = 5;
 
@@ -54,10 +58,15 @@ export function useSessionEndNotice(): void {
   const visible = safe && wsConnected && haveRealData && !tanitimAcik;
   useEffect(() => {
     if (!ended || !visible) return undefined;
-    const id = setTimeout(() => {
-      setEnded(null);
-      if (Date.now() - ended.at <= WINDOW_MS) showToast(ended.completed ? t("seans.bitis.tamamlandi") : t("seans.bitis.durduruldu"), "success");
-    }, Math.max(0, ended.at + SETTLE_MS - Date.now()));
+    let limit = WINDOW_MS;
+    const tryShow = () => {
+      const blocked = Date.now() - ended.at <= limit
+        && showToast(ended.completed ? t("seans.bitis.tamamlandi") : t("seans.bitis.durduruldu"), "success") === false;
+      if (!blocked) return setEnded(null);
+      limit = BLOCKED_WINDOW_MS;
+      id = setTimeout(tryShow, RETRY_MS);
+    };
+    let id = setTimeout(tryShow, Math.max(0, ended.at + SETTLE_MS - Date.now()));
     return () => clearTimeout(id);
   }, [ended, visible, showToast, t]);
 }

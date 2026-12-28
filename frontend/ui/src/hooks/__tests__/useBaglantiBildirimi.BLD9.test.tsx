@@ -37,10 +37,10 @@ const ID = "pemf-yerel-baglanti";
 const KOPTU = trBildirim.baglanti.koptu;
 const DONDU = trBildirim.baglanti.dondu;
 
-interface Istek { identifier: string; content: { body: string; data: { kanal: string } }; trigger: { channelId: string; type?: string; seconds?: number } }
+interface Istek { identifier: string; content: { body: string; sound?: boolean; data: { kanal: string } }; trigger: { channelId: string; type?: string; seconds?: number } }
 /** Telefon: ekranda duran bildirimler + bekleyen alarmlar + kullanıcının gördüğü bütün haberler. */
 let telefon: {
-  izin: boolean; duran: Map<string, string>; alarmlar: Map<string, { an: number; istek: Istek }>; gorulen: string[];
+  izin: boolean; duran: Map<string, string>; alarmlar: Map<string, { an: number; istek: Istek }>; gorulen: string[]; sessiz: string[];
   isleyici: (n: unknown) => Promise<{ shouldShowBanner: boolean; shouldShowList: boolean; shouldPlaySound: boolean }>;
   iptalBekle: Promise<void> | null;
 };
@@ -48,6 +48,7 @@ const goster = (i: Istek) => {
   if (!telefon.izin) return;
   telefon.duran.set(i.identifier, i.content.body);
   telefon.gorulen.push(i.content.body);
+  if (i.content.sound === false) telefon.sessiz.push(i.content.body);
 };
 const MOD = {
   AndroidImportance: { HIGH: 6, DEFAULT: 5, LOW: 4 },
@@ -98,7 +99,7 @@ const gecsin = async (sn: number) => {
 beforeEach(async () => {
   await AsyncStorage.clear();
   jest.useFakeTimers();
-  telefon = { izin: true, duran: new Map(), alarmlar: new Map(), gorulen: [], isleyici: async () => { throw new Error("işleyici kurulmadı"); }, iptalBekle: null };
+  telefon = { izin: true, duran: new Map(), alarmlar: new Map(), gorulen: [], sessiz: [], isleyici: async () => { throw new Error("işleyici kurulmadı"); }, iptalBekle: null };
   mockOnPlanda = true;
   mockIzleniyor = true;
   mockMod = "veterinarian";
@@ -192,6 +193,7 @@ it("haber gösterildikten sonra bağlantının arkadayken döndüğü görülür
   await ciz({ bagli: false });
   await gecsin(31);
   expect(telefon.gorulen).toEqual([KOPTU, DONDU, KOPTU]);
+  expect(telefon.sessiz).toEqual([]); // KRİTİK (H4-2.1): "yeniden bağlandı"dan sonraki 75 sn içindeki ikinci kopma da çalar
 });
 
 it("KRİTİK (DG-3): seans yokken, planlanan bitişi 30 sn içindeyken ya da geçmişken kopma bildirilmez", async () => {

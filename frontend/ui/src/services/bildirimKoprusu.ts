@@ -126,6 +126,8 @@ export async function izinIste(mod: ExpoBildirimModulu | null = expoBildirimModu
  *
  * DA-27: Android aynı kimlikli güncellemede YENİDEN çalar (paket `setOnlyAlertOnce` kullanmıyor) → aynı olayın yinelenen satırları (kilit ·
  * seans durdu · teyitsiz) SESSİZ gider: bildirim güncellenir, telefon bir kez çalar. Ses ve titreşim BİRLİKTE kapatılmazsa paket susturmaz.
+ * H4-2.1: gecikmeli haber (telefon alarmı) yineleme DEĞİLDİR, hep sesli kurulur — "yeniden bağlandı"dan sonraki 75 sn içinde bağlantı bir
+ * daha koparsa ikinci "koptu" haberi sessiz geliyordu.
  */
 export async function bildirimGoster(
   k: BildirimKarari,
@@ -137,7 +139,7 @@ export async function bildirimGoster(
     const izin = await mod.getPermissionsAsync().catch(() => null);
     if (izin && _durum(izin) !== "verildi") return false;
     const an = Date.now();
-    const sessiz = an - (_calinan.get(k.identifier) ?? -Infinity) < AYNI_OLAY_MS;
+    const sessiz = !gecikmeSn && an - (_calinan.get(k.identifier) ?? -Infinity) < AYNI_OLAY_MS;
     await mod.scheduleNotificationAsync({
       identifier: k.identifier,
       content: { title: k.baslik, body: k.govde, data: { hedef: k.hedef, kanal: k.kanal }, ...(sessiz ? { sound: false, vibrate: false } : {}) },

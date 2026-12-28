@@ -13,7 +13,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 import { act, renderHook } from "@testing-library/react-native";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
-import { SETTLE_MS, TOLERANCE_SEC, useSessionEndNotice, WINDOW_MS } from "@/hooks/useSessionEndNotice";
+import { BLOCKED_WINDOW_MS, RETRY_MS, SETTLE_MS, TOLERANCE_SEC, useSessionEndNotice, WINDOW_MS } from "@/hooks/useSessionEndNotice";
 import { yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
 
 const SEANS = { isActive: true, durationSec: 600, elapsedSec: 100 };
@@ -39,7 +39,7 @@ const BITTI = { isActive: false };
 
 beforeEach(async () => {
   jest.useFakeTimers();
-  mockTost.mockClear();
+  mockTost.mockReset();
   mockDinleyiciler.clear();
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage("tr");
@@ -170,6 +170,38 @@ it("tanıtımdaki ÖRNEK seansın bitişi sayılmaz; tanıtım sürerken GERÇEK
   h.rerender({});
   ileri(WINDOW_MS);
   expect(mockTost).not.toHaveBeenCalled();
+});
+
+describe("H4-2.4 — ekranda hata iletisi varken bitiş haberi kaybolmaz", () => {
+  it("KRİTİK: ileti çizilemezse (false) hata kalkana dek yeniden denenir, gösterilince bir daha denenmez", () => {
+    mockTost.mockReturnValue(false);
+    ciz(BITTI);
+    ileri(SETTLE_MS);
+    expect(mockTost).toHaveBeenCalledTimes(1);
+    ileri(20_000); // hata iletisi en çok 20 sn durur — WINDOW_MS'ten uzun
+    mockTost.mockClear();
+    mockTost.mockReturnValue(true);
+    ileri(RETRY_MS);
+    expect(mockTost.mock.calls).toEqual([["Seans durduruldu.", "success"]]);
+    ileri(BLOCKED_WINDOW_MS);
+    expect(mockTost).toHaveBeenCalledTimes(1);
+  });
+
+  it("KARŞIT: süre aşılınca vazgeçilir (eski bitiş haber olmaz); yeni seans başlayınca beklenen ileti çıkmaz", () => {
+    mockTost.mockReturnValue(false);
+    ciz(BITTI);
+    ileri(BLOCKED_WINDOW_MS + RETRY_MS);
+    mockTost.mockClear();
+    ileri(BLOCKED_WINDOW_MS);
+    expect(mockTost).not.toHaveBeenCalled();
+    ciz(SEANS);
+    ciz(BITTI);
+    ileri(SETTLE_MS);
+    mockTost.mockClear();
+    ciz(SEANS, {}, { coils: [{ id: 1, running: true }] });
+    ileri(WINDOW_MS);
+    expect(mockTost).not.toHaveBeenCalled();
+  });
 });
 
 it("ekran sökülünce haber dinleyicisi bırakılır", () => {

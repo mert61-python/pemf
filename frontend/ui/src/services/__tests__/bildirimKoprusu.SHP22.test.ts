@@ -218,6 +218,14 @@ describe("DA-27 (INC-D-82 DG-3 / GUV-3) — tek olay tek ses", () => {
     expect(AYNI_OLAY_MS).toBeGreaterThan(60_000); // sunucunun aynı-kimlik penceresi
   });
 
+  it("KRİTİK (H4-2.1): gecikmeli haber (telefon alarmı) aynı kimlik az önce çalmış olsa da SESLİ kurulur; gecikmesiz yineleme yine sessiz", async () => {
+    const { m } = izinli();
+    await bildirimGoster(k("pemf-1"), m);
+    await bildirimGoster(k("pemf-1"), m, 30);
+    await bildirimGoster(k("pemf-1"), m);
+    expect(sesler(m)).toEqual([SESLI, SESLI, SESSIZ]);
+  });
+
   it("gösterilemeyen haber ses çıkarmış sayılmaz; kaldırılan haber yeniden çıkarsa SESLİ", async () => {
     const { m } = izinli();
     m.scheduleNotificationAsync.mockRejectedValueOnce(new Error("x"));
