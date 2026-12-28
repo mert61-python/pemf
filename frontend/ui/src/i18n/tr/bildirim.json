@@ -5,12 +5,11 @@
     "arkaPlanAciklama": "Seans boyunca telefonda sessiz bir \"Seans izleniyor\" bildirimi durur; pil daha hızlı azalır. Telefonun cihazla bağlantısı koparsa da haber verilir. Seans başlarken uygulama açık olmalı.",
     "baslik": "Bildirimler",
     "bilgi": "Bilgi (analiz hazır, yeni sürüm)",
-    "bilgiEvSahibi": "Bilgi (analiz hazır)",
-    "guvenlik": "Güvenlik (ACİL DURDUR, durdurma doğrulanamadı, seans kesildi, kart bağlantısı)",
-    "guvenlikKapaliUyari": "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür.",
+    "guvenlik": "Güvenlik (ACİL DURDUR, durdurma doğrulanamadı, seans kesildi, kart bağlantısı, telefon eşleşmesi)",
+    "guvenlikKapaliUyari": "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse, kart bağlantısı koparsa ya da yeni bir telefon eşleşirse bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür.",
     "ikiDakika": "Seansın bitmesine 2 dk kala haber ver",
-    "seans": "Seans (bitti, 2 dk kaldı, kabin sensörü)",
-    "seansBaglantili": "Seans (bitti, 2 dk kaldı, kabin sensörü, telefon bağlantısı)"
+    "seans": "Seans (bitti, 2 dk kaldı, AI Pro kendiliğinden durdu, kabin sensörü)",
+    "seansBaglantili": "Seans (bitti, 2 dk kaldı, AI Pro kendiliğinden durdu, kabin sensörü, telefon bağlantısı)"
   },
   "baglanti": {
     "dondu": "Telefon cihaza yeniden bağlandı. Seansın güncel durumu uygulamada.",
@@ -18,14 +17,11 @@
   },
   "izin": {
     "baglantiYok": "Cihaza bağlantı yokken bobinlerin durduğu bilinemez, bu yüzden izin istenmez. Bağlantı gelince izin verebilirsiniz.",
-    "baglantiYokEvSahibi": "Cihaza bağlantı yokken izin istenmez. Bağlantı gelince izin verebilirsiniz.",
     "baslik": "Bildirim izni",
     "dugme": "İzin ver",
     "neden": "Seansın süresi dolduğunda, seans kesildiğinde ya da ACİL DURDUR uygulandığında bu telefona haber verebilmemiz için bildirim izni gerekir. Bildirimlerde hasta adı yer almaz; hiçbir bilgi buluta gönderilmez.",
-    "nedenEvSahibi": "Yapay zekâ analiziniz hazır olduğunda bu telefona haber verebilmemiz için bildirim izni gerekir. Bildirimlerde kedinizin adı yer almaz; hiçbir bilgi buluta gönderilmez.",
     "reddedildi": "Bildirim izni kapalı. Telefonun Ayarlar › Uygulamalar › PEMF Vet Mobil › Bildirimler bölümünden açabilirsiniz.",
-    "suruste": "Bobinler sürülürken ya da durumları bilinmezken izin istenmez — ACİL DURDUR ekranda görünür kalmalı. Bobinlerin durduğu doğrulanınca izin verebilirsiniz.",
-    "surusteEvSahibi": "Cihaz şu anda çalışıyor olabilir; ACİL DURDUR ekranda görünür kalsın diye izin şimdi istenmez. Cihaz durunca izin verebilirsiniz."
+    "suruste": "Bobinler sürülürken ya da durumları bilinmezken izin istenmez — ACİL DURDUR ekranda görünür kalmalı. Bobinlerin durduğu doğrulanınca izin verebilirsiniz."
   },
   "izleme": {
     "baslik": "Seans izleniyor",
@@ -38,7 +34,6 @@
     "seans": "Seans"
   },
   "sinir": "Uygulama açıkken seans ve bilgi haberleri yalnız uygulamadaki zilde görünür. Telefon kilitliyken, uygulama kapalıyken ya da arkadayken haber gelmeyebilir; süren seansı cihazın başında izleyin.",
-  "sinirEvSahibi": "Uygulama açıkken haber yalnız uygulamadaki zilde görünür. Uygulama ekranda değilken telefona haber gelmeyebilir; analiz sonucunu Geçmiş'ten de açabilirsiniz.",
   "sinirIzlenirken": "Uygulama açıkken seans ve bilgi haberleri yalnız uygulamadaki zilde görünür. Seans izlenirken telefon kilitli olsa da haber gelir; uygulamayı kapatırsanız ya da telefon pil tasarrufu için durdurursa gelmeyebilir. Süren seansı cihazın başında izleyin.",
   "tekrar": "({{sayi}} kez)",
   "yeniSurum": "Yeni sürüm hazır: {{surum}}. Kurmak için uygulamayı açın; siz onaylamadan kurulmaz."

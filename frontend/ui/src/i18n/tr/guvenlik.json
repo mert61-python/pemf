@@ -21,7 +21,7 @@
   "mandal": {
     "altMetin": "Neden: {{neden}}. {{eylem}}Bobinlerin durduğunu cihazda kontrol edin. {{sonuc}}",
     "baslik": "ACİL DURDUR KİLİTLİ — yeni başlatma kapalı",
-    "dosyaOkunamadi": "mandal dosyası okunamadı",
+    "dosyaOkunamadi": "kilit dosyası okunamadı",
     "eylem": {
       "kablo": "USB kablosunu kontrol edin.",
       "komutReddi": "Cihaz kartı komutu reddetti — bobin ayarlarını (duty / sürüş kipi) kontrol edin; sürerse teknik desteği arayın.",

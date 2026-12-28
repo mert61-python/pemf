@@ -66,8 +66,10 @@
     "yukleniyor": "Loading details…"
   },
   "durdurmaNedeni": {
+    "cikista": "on exit",
     "hedef_kaybi": "target lost",
     "kart_koptu": "board connection lost",
+    "kart_reddetti": "rejected by the board",
     "kart_zaman_asimi": "board safety timeout",
     "operator_acil": "operator",
     "plaka_dogrulanamadi": "plate not verified",
@@ -76,7 +78,7 @@
   },
   "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
-    "aborted_due_to_power": "Power Outage",
+    "aborted_due_to_power": "Cut Short",
     "aborted_duration_unknown": "Duration Unknown",
     "aborted_recovered": "Recovered",
     "active": "Active",

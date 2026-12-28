@@ -661,7 +661,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
       {bolum === "bildirimler" ? (
         <>
-          <BildirimIzinKarti evSahibi={userMode === "pet_owner"} />
+          <BildirimIzinKarti />
           <BildirimlerKarti mod={profilKipi} />
         </>
       ) : null}

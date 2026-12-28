@@ -131,24 +131,6 @@ def _ts_haritasi(ts_yolu: Path = _TS) -> dict[str, str]:
     return {k: tr.get(anahtar, f"<katalogda yok: {anahtar}>") for k, anahtar in cift.items()}
 
 
-#: BG79 · Y777 (2): sunucuda "Yarıda Kesildi" oldu, arayüz `seans.json` eşi DS3'te değişir (frontend/ui DS2'ye kapalı). Aşağıdaki strict
-#: xfail DS3'te XPASS olur → bu küme BOŞALTILIR ve işaret silinir.
-ARAYUZ_KALANI = {"aborted_due_to_power"}
-
-
-@pytest.mark.xfail(strict=True, reason="BG79: arayüz `seans.durum.aborted_due_to_power` TR + EN DS3'te değişir")
-def test_arayuz_kalani_etiketler_sunucuyla_ayni():
-    from pemf_backend.session.seans_durum import DURUM_ETIKETLERI
-
-    from pemf_testkit import i18n_yardimci as iy
-
-    for dil in ("tr", "en"):
-        sv, ui = iy.katalog("sunucu", dil), iy.katalog("arayuz", dil)
-        assert {k: ui.get(DURUM_ETIKETLERI[k]) for k in ARAYUZ_KALANI} == {
-            k: sv.get(DURUM_ETIKETLERI[k]) for k in ARAYUZ_KALANI
-        }
-
-
 def test_KRITIK_python_ve_TS_sozlukleri_AYNI():
     """⚠️ İki dilde iki harita var ve SESSİZCE ayrışır: biri yeni durumu çevirir, öbürü
     ham İngilizce bırakır. Sahip aynı kaydı ekranda Türkçe, Excel'de İngilizce görür —
@@ -171,12 +153,11 @@ def test_KRITIK_python_ve_TS_sozlukleri_AYNI():
     sv_tr, sv_en = iy.katalog("sunucu", "tr"), iy.katalog("sunucu", "en")
     ui_en = iy.katalog("arayuz", "en")
     py_tr = {k: sv_tr.get(DURUM_ETIKETLERI[k], f"<katalogda yok: {DURUM_ETIKETLERI[k]}>") for k in DURUM_ETIKETLERI}
-    farkli = {k: (ts[k], py_tr[k]) for k in ts if ts[k] != py_tr[k] and k not in ARAYUZ_KALANI}
+    farkli = {k: (ts[k], py_tr[k]) for k in ts if ts[k] != py_tr[k]}
     assert not farkli, f"ayni durum IKI FARKLI Turkce etikete cevriliyor: {farkli}"
     for k, anahtar in DURUM_ETIKETLERI.items():
         assert str(sv_en.get(anahtar, "")).strip(), f"{anahtar} EN degeri BOS"
-        if k not in ARAYUZ_KALANI:
-            assert sv_en[anahtar] == ui_en.get(f"seans.durum.{k}"), f"{k}: EN sunucu ≠ arayuz"
+        assert sv_en[anahtar] == ui_en.get(f"seans.durum.{k}"), f"{k}: EN sunucu ≠ arayuz"
 
 
 def test_KRITIK_SEANS_DETAY_MODALI_haritasi_da_python_ile_AYNI_SON_O1():

@@ -26,6 +26,8 @@ describe("DY-2 ACİL DURDUR kesinti nedeni", () => {
     expect(nedenliDurum(t, "Acil Durduruldu", "kart_koptu")).toBe("Acil Durduruldu (kart bağlantısı koptu)");
     expect(nedenliDurum(t, "Acil Durduruldu", "kart_zaman_asimi")).toBe("Acil Durduruldu (kart güvenlik zaman aşımı)");
     expect(nedenliDurum(t, "Acil Durduruldu", "operator_acil")).toBe("Acil Durduruldu (operatör)");
+    expect(nedenliDurum(t, "Acil Durduruldu", "kart_reddetti")).toBe("Acil Durduruldu (kart reddetti)"); // BG67
+    expect(nedenliDurum(t, "Acil Durduruldu", "cikista")).toBe("Acil Durduruldu (çıkışta)"); // BG91
   });
 
   it("EN: aynı kodlar İngilizce", async () => {
@@ -34,6 +36,8 @@ describe("DY-2 ACİL DURDUR kesinti nedeni", () => {
     expect(nedenliDurum(t, "Emergency Stopped", "kart_koptu")).toBe("Emergency Stopped (board connection lost)");
     expect(nedenliDurum(t, "Emergency Stopped", "kart_zaman_asimi")).toBe("Emergency Stopped (board safety timeout)");
     expect(nedenliDurum(t, "Emergency Stopped", "operator_acil")).toBe("Emergency Stopped (operator)");
+    expect(nedenliDurum(t, "Emergency Stopped", "kart_reddetti")).toBe("Emergency Stopped (rejected by the board)");
+    expect(nedenliDurum(t, "Emergency Stopped", "cikista")).toBe("Emergency Stopped (on exit)");
   });
 
   it("KARŞIT: bilinmeyen / boş neden eklenmez", async () => {

@@ -21,7 +21,7 @@
   "mandal": {
     "altMetin": "Reason: {{neden}}. {{eylem}}Check on the device that the coils have stopped. {{sonuc}}",
     "baslik": "EMERGENCY STOP LOCKED — new starts are disabled",
-    "dosyaOkunamadi": "latch file could not be read",
+    "dosyaOkunamadi": "lock file could not be read",
     "eylem": {
       "kablo": "Check the USB cable.",
       "komutReddi": "The device board rejected the command — check the coil settings (duty / drive mode); if it continues, call technical support.",

@@ -1050,7 +1050,7 @@
    "anahtar": "guvenlik.mandal.dosyaOkunamadi",
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/ui/EstopMandalBandi.tsx",
-   "aciklama": "mandal dosyası okunamadı"
+   "aciklama": "kilit dosyası okunamadı"
   },
   {
    "yuzey": "arayuz",
@@ -1932,7 +1932,7 @@
    "anahtar": "seans.durum.aborted_due_to_power",
    "tur": "bobin",
    "kaynak": "frontend/ui/src/utils/seansSatiri.ts",
-   "aciklama": "seans durumu: Elektrik Kesintisi"
+   "aciklama": "seans durumu: Yarıda Kesildi"
   },
   {
    "yuzey": "arayuz",
@@ -4005,13 +4005,6 @@
    "tur": "estop",
    "kaynak": "frontend/ui/src/hooks/useSessionWatch.ts",
    "aciklama": "DA-30: kilit ekranında durdurma yolu"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "bildirim.izin.surusteEvSahibi",
-   "tur": "estop",
-   "kaynak": "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx",
-   "aciklama": "DA-31 (Y221): ev sahibinde de cihaz çalışırken bildirim izni istenmez — ACİL DURDUR görünür kalır"
   },
   {
    "yuzey": "arayuz",

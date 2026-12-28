@@ -2682,6 +2682,13 @@
      "sonra": [
       "guvenlik.mandal.altMetin"
      ]
+    },
+    {
+     "once": "mandal dosyası okunamadı",
+     "sonra": [
+      "guvenlik.mandal.dosyaOkunamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (istem 143 DA4): 'mandal' yerine sunucuyla aynı 'kilit'"
     }
    ],
    "not": ""
@@ -4574,6 +4581,13 @@
      "gerekce": "birim (Hz) — iki dilde aynı (SHP-10 değer özeti)",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "Elektrik Kesintisi",
+     "gerekce": "TR DEĞİŞTİ — BG79 · Y777 (2): durum etiketi 'Yarıda Kesildi' oldu; tablosu utils/seansSatiri.ts'te (`seans.durum.aborted_due_to_power`)",
+     "turler": [
+      "nesne"
      ]
     }
    ],

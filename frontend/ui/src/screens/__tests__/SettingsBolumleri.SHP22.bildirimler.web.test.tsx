@@ -77,13 +77,13 @@ it("KRİTİK: bildirim gösterilemeyen kurulumda (bilgisayar / tarayıcı) böl�
   expect(satirlar()).toEqual([]);
 });
 
-it("ev sahibi yalnız kendi bildirimini görür", async () => {
+it("KRİTİK (Y731 b): ev sahibinde bölüm yok — telefona hiçbir haber gitmez, izin de istenmez", async () => {
   mockKip = { userMode: "pet_owner", isExpert: false, isResearcher: false };
   await ekran({ baslangicBolumu: "bildirimler" });
-  expect(satirlar()).toEqual(["bildirim-tercih-bilgi"]);
+  expect(ogeler()).not.toContain("ayar-bolum-bildirimler");
+  expect(satirlar()).toEqual([]);
   await s.bosalt(10);
-  expect(s.metin()).toContain("kedinizin adı"); // DA-31: izin kartı ev sahibinin metniyle — veterinerin seans / hasta anlatan metni değil
-  expect(s.metin()).not.toContain("Bildirimlerde hasta adı");
+  expect(s.metin()).not.toContain("Bildirim izni");
 });
 
 it("profil seçilmemişse bölüm yok (hiçbir bildirim gitmez)", async () => {

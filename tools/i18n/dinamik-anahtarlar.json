@@ -426,7 +426,7 @@
    "dosya": "frontend/ui/src/utils/seansDegerEtiketi.ts",
    "ifade": "t(anahtar as never)",
    "onek": "seans.durdurmaNedeni.",
-   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku"],
+   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku", "kart_reddetti", "cikista"],
    "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (backend `durdurma_nedeni`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir (sunucu `session/seans_durum.DURDURMA_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod eklenmez"
   },
   {

@@ -85,7 +85,7 @@
     },
     "baslat_reddi": {
       "durum": 409,
-      "detail": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
+      "detail": "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
       "_not": "Ekranda görünen ret metni (sunucunun TR iletisi, arayüz AYNEN gösterir) — eylem söyler: Kilidi aç (Y4 · 'Hata mesajı EYLEM')."
     },
     "sifirla": {
