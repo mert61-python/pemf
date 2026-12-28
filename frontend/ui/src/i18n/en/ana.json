@@ -21,7 +21,6 @@
   "degerlerDogrulanamadi": "Values could not be verified",
   "donanim": "Hardware",
   "donanimCalisiyor": "⚠️ HARDWARE IS RUNNING",
-  "hastaOzeti": "Patient Summary",
   "internetYok": "No internet — remote access is off",
   "jeton": {
     "aciklama": "Remaining analysis credits: {{kalan}}. Image/audio {{goruntu}} · research {{arastirma}} · autonomous session {{otonom}} credits. Sessions and emergency stop are not affected by credits.",

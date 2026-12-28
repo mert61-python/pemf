@@ -122,7 +122,7 @@ function MainRouter() {
 
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
-    <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
+    <AppNavProvider navigateTo={setActiveRoute} profil={userMode} route={effectiveRoute}>
     <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
     {canAccess(userMode, "control") ? <SeansSonuIletisi /> : null}
     <OgreticiProvider route={effectiveRoute}>

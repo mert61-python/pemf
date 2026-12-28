@@ -1962,6 +1962,13 @@
       "hasta.kontrolePaneliArastirma"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-E-45 (3) (R4a20-MET-4, INC-D-79'un kalanı): ileti açılan ekranın menüdeki adını söyler — 'Seans', araştırmada 'Deney' (R243 E:G8.7)"
+    },
+    {
+     "once": "Kilo 0–200 kg aralığında sayısal olmalıdır.",
+     "sonra": [
+      "hasta.form.kiloAraligi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG19 (2.4.4 DA5): 0 kg artık kabul edilmez; ileti 0'dan büyük olduğunu söyler"
     }
    ],
    "not": ""
@@ -2903,6 +2910,13 @@
       "ana.aktifHastaYok"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-61 (Y691): satır artık yalnız seans dışında enerjili donanım kartında; 'seans başlatınca görünür' çalışan bobinle çelişiyordu (K-5 listesinde kalır; R243 D:G6a2)"
+    },
+    {
+     "once": "Hasta Özeti",
+     "sonra": [
+      "ana.aktifHastaYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-46 (2.4.4 DA5): 'Hasta Özeti' kartı INC-D-61 (Y691) ile kalkmıştı; başlığı hiçbir ekranda çizilmiyordu, ölü anahtar silindi"
     }
    ],
    "not": ""
@@ -4515,6 +4529,13 @@
     {
      "metin": "/history/?{{deger1}}",
      "gerekce": "API yolu (sunucuya giden) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "/history/?limit={{PAGE_SIZE}}&cursor={{lastId}}",
+     "gerekce": "API yolu (taban sürümündeki yazım) — metin değil",
      "turler": [
       "cagri"
      ]

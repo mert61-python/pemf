@@ -65,7 +65,7 @@ function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): 
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
   const { setSelectedPatient, selectedPatient } = useAppNav();
-  const yeniKayitAc = useYeniKayitAc();
+  const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
   const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
@@ -177,7 +177,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
 }) {
   const { t } = useTranslation();
   const { selectedPatient, setSelectedPatient } = useAppNav();
-  const yeniKayitAc = useYeniKayitAc();
+  const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI
