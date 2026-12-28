@@ -164,6 +164,8 @@ pub struct Ozet {
     pub katman_onbellekte: bool,
     /// Döngü kırıcı (C2) otomatik kurulumu durdurdu — arayüz bildirir, kurmaz.
     pub katman_durduruldu: bool,
+    /// DC-08: durdurmanın nedeni — paket bu cihaza hiç KURULAMADI (açılamadı / yazılamadı); "kuruldu ama başlayamadı" denmez.
+    pub katman_kurulamadi: bool,
     pub zorunlu: bool,
     /// Bu başlatıcıya taşınmış bir onay kaydı var (onaylı akışın sonunda uygulama kendiliğinden açılır).
     pub tasinan: bool,
@@ -220,6 +222,7 @@ pub fn ozet(
         katman_gerekli,
         katman_onbellekte: katman_gerekli && plan.cached,
         katman_durduruldu: plan.needed() && plan.otomatik_durduruldu,
+        katman_kurulamadi: plan.needed() && plan.kurulamadi,
         zorunlu: plan.zorunlu,
         tasinan,
     }
@@ -454,7 +457,22 @@ mod tests {
         let (plan, oz) = plan_ve_ozet(d.path(), &m, "1.9.54", true, None);
         assert!(plan.otomatik_durduruldu, "ön koşul: döngü kırıcı devrede");
         assert_eq!((oz.karar, oz.katman_gerekli, oz.katman_durduruldu, oz.toplam_bayt), (Karar::Yok, false, true, 0));
+        assert!(!oz.katman_kurulamadi, "başlayamayan sürüme 'kurulamadı' dendi");
         let k = onay_kaydi_kur(&plan, None, SIMDI);
         assert!(k.katman_hedefi.is_empty(), "durdurulmuş katman onay kaydına girdi");
+    }
+
+    /// DC-08: açılamayan paket yüzünden durdurulduysa arayüz bunu bilir (rtBlocked "kuruldu ama başlayamadı" demesin).
+    #[test]
+    fn KRITIK_DC08_kurulamayan_paket_ozette_AYRI_soylenir() {
+        let d = tempfile::tempdir().unwrap();
+        sahte_kurulum(d.path(), "1.9.52");
+        let m = manifest_json(None, None, false);
+        let plan = crate::flow::pending_updates(&m, d.path()).unwrap();
+        for _ in 0..5 {
+            install::record_runtime_attempt_nedenli(d.path(), &plan.hedef, true);
+        }
+        let (_, oz) = plan_ve_ozet(d.path(), &m, "1.9.54", true, None);
+        assert_eq!((oz.katman_durduruldu, oz.katman_kurulamadi), (true, true), "{oz:?}");
     }
 }

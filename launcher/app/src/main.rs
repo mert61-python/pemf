@@ -109,6 +109,9 @@ struct Environment {
     installed_profiles: Vec<String>,
     /// Yarım kalan kurulumun profilleri (varsa) — açılışta "devam et?" gösterilir.
     pending_profiles: Vec<String>,
+    /// DC-01 (INC-C-36): kurulum kilidi BAŞKA pencerede — o pencere ağacı değiştirirken "kurulu değil" görünmesi normaldir; arayüz gerçek
+    /// nedeni söyler, "sıfırdan kur" demez.
+    kurulum_suruyor: bool,
 }
 
 /// Çalışan backend'i TIBBİ-GÜVENLİ durdur: ÖNCE bobinleri E-stop'la, SONRA süreci öldür.
@@ -377,6 +380,10 @@ trait KomutOrtami: Clone + Send + Sync + 'static {
     fn seans_kapisi_backendi(&self, root: &std::path::Path) -> Option<u16>;
     /// INC-C-34 (1): AÇIK uygulama penceresinin bağlı olduğu backend portu; pencere yoksa `None` (üretim: "app" penceresi + `PENCERE_PORTU`).
     fn acik_pencere_portu(&self) -> Option<u16>;
+    /// DC-06 (INC-C-36): pencere kapalıyken bu kurulumun YANIT VERMEYEN backend'i ayakta mı (üretim: `backend::yanitsiz_backend_portu`).
+    fn yanitsiz_backend(&self, root: &std::path::Path) -> bool;
+    /// DC-06: Başlat'ın yanıt vermeyen backend'i bekleme azamisi (üretim: `YANITSIZ_BEKLEME_AZAMI`; test: kısa).
+    fn yanitsiz_bekleme(&self) -> std::time::Duration;
     /// Sahiplenilen backend'in rotasyon senkronu (üretim: `oturum_rotasyon_senkronu_baslat`).
     fn rotasyonu_baslat(&self, state: &AppState, port: u16);
     /// Profil kurulumu (üretim: `flow::install_profiles`).
@@ -476,7 +483,10 @@ fn snapshot_yazici(
 ) -> impl FnMut(flow::Progress) {
     let mut last = std::time::Instant::now();
     let mut any = false;
+    // BG97: görüntü toplam yüzdeyi de taşır (arayüz yalnız SON görüntüyü okur; `Plan` olayı ekrana gitmez, toplayıcıyı kurar).
+    let mut overall = pemf_launcher_core::overall_progress::OverallProgress::default();
     move |p: flow::Progress| {
+        let Some(v) = overall.annotate(&p) else { return };
         if let flow::Progress::Downloading { done, total, .. } = &p {
             let son_parca = *total > 0 && *done >= *total;
             if any && !son_parca && last.elapsed() < std::time::Duration::from_millis(throttle_ms) {
@@ -485,9 +495,7 @@ fn snapshot_yazici(
         }
         any = true;
         last = std::time::Instant::now();
-        if let Ok(v) = serde_json::to_value(&p) {
-            *store.lock().unwrap() = Some(v);
-        }
+        *store.lock().unwrap() = Some(v);
     }
 }
 
@@ -734,7 +742,8 @@ fn ortam_algila(root: &std::path::Path) -> Environment {
     // arasında kapanma olduysa `runtime` diskte YOKTUR ve aşağıdaki `already_installed` kontrolü
     // "kurulu değil" der — kullanıcı, çalışan bir kurulumu olduğu hâlde sıfırdan kurulum ekranı
     // görür. (bkz. flow::yarim_takasi_kurtar)
-    if pemf_launcher_core::flow::yarim_takasi_kurtar(root) {
+    // DC-01 (INC-C-36): YALNIZ kurulum kilidi boşsa — başka pencere takası yaparken "yarım" görünen ağaç onun çalışma alanıdır.
+    if pemf_launcher_core::flow::yarim_takasi_kilitle_kurtar(root) {
         eprintln!("[kurtarma] yarim kalan calisma-zamani takasi onarildi");
     }
     ortam_ozeti(root)
@@ -751,6 +760,7 @@ fn ortam_ozeti(root: &std::path::Path) -> Environment {
         already_installed: pemf_launcher_core::flow::kurulum_saglam_mi(&root),
         installed_profiles: install::read_installed_profiles(&root),
         pending_profiles: install::read_pending(&root),
+        kurulum_suruyor: install::kurulum_kilidi_tutuluyor_mu(&root),
         install_root: root.to_string_lossy().into_owned(),
     }
 }
@@ -895,12 +905,13 @@ async fn install_and_launch_ile<O: KomutOrtami>(
             .map_err(|e| e.to_string())
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.kurulumGorevCoktu", &[("e", &e.to_string())]))?;
+    .unwrap_or_else(|e| Err(pemf_launcher_core::dil::t_ile("rust.hata.kurulumGorevCoktu", &[("e", &e.to_string())])));
 
     match result {
         Ok(InstallOutcome::Ready(child, url, port)) => {
             // Oturumu pencere AÇILMADAN ÖNCE devret (bkz. hand_off_session).
             ortam.oturumu_devret(state, port).await;
+            ortam.uygulama_penceresini_yenile(port); // DC-05: açık pencere durdurulan backend'in sayfasında / portunda kalmasın
             ortam.backend_hazir(state, child, &url, port);
             state.onarim_gerekli.store(false, Ordering::Relaxed);
             install::clear_pending(&root); // kurulum bitti → yarım-kalma kaydını temizle
@@ -922,8 +933,14 @@ async fn install_and_launch_ile<O: KomutOrtami>(
             install::clear_partials(&root, &flow::plan_part_paths(&manifest_raw_iptal, &root));
             Ok(serde_json::json!({ "status": "cancelled" }))
         }
-        Err(e) => Err(e),
+        Err(e) => Ok(durdurulduktan_sonra_hata(e)),
     }
+}
+
+/// DC-04 (INC-C-33, güncellemedeki INC-C-28 kuralının kurulum / Onar eşi): backend DURDURULDUKTAN sonraki hata `status: "failed"` ile döner —
+/// arayüz uygulamanın durduğunu bilir ve onu yeniden açar. `Err` = hiçbir şeye dokunulmadan ret (kilit başka pencerede · seans sürüyor).
+fn durdurulduktan_sonra_hata(neden: String) -> serde_json::Value {
+    serde_json::json!({ "status": "failed", "reason": neden })
 }
 
 /// YS3 d · B12: Başlat'ın "app" penceresi söküm bekleme azamisi — olağan kapanış (STOP + kuyruk boşaltma + son oturum ≤ 2 sn + kill)
@@ -967,6 +984,57 @@ fn pencere_yuklemesini_dogrula(saglikli: &dyn Fn() -> bool, yenile: &dyn Fn(), d
 const PENCERE_YENIDEN_DENEME: u32 = 5;
 const PENCERE_YENIDEN_ARALIK: std::time::Duration = std::time::Duration::from_secs(2);
 
+/// DC-06 (INC-C-36): Başlat'ın yanıt vermeyen backend'i bekleme azamisi ve yoklama aralığı. Yük altındaki backend birkaç saniyede toparlar;
+/// kimlik yoklamasının kendisi de 2 sn sürer.
+const YANITSIZ_BEKLEME_AZAMI: std::time::Duration = std::time::Duration::from_secs(8);
+const YANITSIZ_YOKLAMA: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// Başlat'ın kararı (`baslat_karari`).
+#[derive(Debug, PartialEq, Eq)]
+enum BaslatKarari {
+    /// Kanıtlı backend çalışıyor → sahiplen.
+    Sahiplen(u16),
+    /// Açık pencerenin backend'i yanıt veriyor ama sahiplik kanıtı yok → o pencereye dön (oturum DEVREDİLMEZ).
+    PencereyeDon(u16),
+    /// Çalışan backend yok → yenisini başlat.
+    YeniBaslat,
+    /// Backend ayakta ama süre boyunca yanıt vermedi → ikinci süreç AÇILMAZ, neden söylenir.
+    Yanitsiz,
+}
+
+/// 🔴 INC-C-34 (1) (G5b6-GY-1, ACİL DURDUR yolu) + DC-06 (INC-C-36 GY-4): sahiplenme yoklaması 2 sn'liktir; yük altında onu kaçıran CANLI
+/// backend varken ikincisi başlarsa açık pencere (ACİL DURDUR istekleri dahil) bobini süren süreçten koparılıp kartı süremeyen yenisine
+/// gider. Açık pencerenin backend'i — pencere kapalıysa bu kurulumun kendi backend süreci — kesin ölü değilse yenisi BAŞLATILMAZ. Yanıt
+/// vermiyorsa en çok `yanitsiz_bekleme` kadar yeniden sorulur; o sürede toparlarsa sahiplenilir. BLOKLAR (HTTP + bekleme).
+fn baslat_karari<O: KomutOrtami>(ortam: &O, root: &std::path::Path) -> BaslatKarari {
+    let bas = std::time::Instant::now();
+    loop {
+        if let Some(port) = ortam.calisan_backend(root) {
+            return BaslatKarari::Sahiplen(port);
+        }
+        let pencere = ortam.acik_pencere_portu().map(|p| (p, backend::port_durumu(p)));
+        if let Some((port, backend::PortDurumu::Yanitliyor)) = pencere {
+            return BaslatKarari::PencereyeDon(port);
+        }
+        if !matches!(pencere, Some((_, backend::PortDurumu::Yanitsiz))) && !ortam.yanitsiz_backend(root) {
+            return BaslatKarari::YeniBaslat;
+        }
+        if bas.elapsed() >= ortam.yanitsiz_bekleme() {
+            return BaslatKarari::Yanitsiz;
+        }
+        std::thread::sleep(YANITSIZ_YOKLAMA);
+    }
+}
+
+/// DC-05 (INC-C-33): açık pencere ÖLÜ bir backend'in portundaysa çalışan backend'e yönlendirilir, sonra öne getirilir. Eski portta backend
+/// hâlâ canlıysa pencereye DOKUNULMAZ (INC-C-34 (1): ACİL DURDUR istekleri bobini süren süreçten koparılmaz).
+fn pencereyi_calisana_bagla<O: KomutOrtami>(ortam: &O, port: u16) {
+    if ortam.acik_pencere_portu().is_some_and(|p| p != port && !backend::backend_canli_sayilir(p)) {
+        ortam.uygulama_penceresini_yenile(port);
+    }
+    ortam.uygulama_penceresini_ac(port);
+}
+
 /// Başlat: KURULU uygulamanın backend'ini başlat (indirme YOK). Zaten çalışıyorsa tarayıcıyı
 /// yeniden açar. "Hazır!" ekranındaki büyük Başlat düğmesi bunu çağırır.
 ///
@@ -974,7 +1042,12 @@ const PENCERE_YENIDEN_ARALIK: std::time::Duration = std::time::Duration::from_se
 /// / sahiplenme (önce çek → sonra devret → rotasyon) / yeni başlatma dalları AYNEN.
 async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: std::path::PathBuf) -> Result<String, String> {
     if !install::backend_path(&root).exists() {
-        return Err(pemf_launcher_core::dil::t("rust.hata.uygulamaKuruluDegil"));
+        // DC-01: başka pencere tam takas yaparken exe bir an yerinde değildir → "kurulu değil" yanlış neden olurdu
+        return Err(if install::kurulum_kilidi_tutuluyor_mu(&root) {
+            pemf_launcher_core::dil::t("rust.hata.baslatBaskaPencereKuruyor")
+        } else {
+            pemf_launcher_core::dil::t("rust.hata.uygulamaKuruluDegil")
+        });
     }
     // YS3 d · B12 (YG2, LattePanda): "app" penceresi kapatılıp HEMEN Başlat → kapanış işi (Destroyed: STOP → yakma beklemesi → son
     // oturum → kill → port dosyası; ARKA PLANDA) backend'i henüz öldürmemişken o backend imzalı sağlık yoklamasını GEÇİYOR, aşağıdaki
@@ -992,16 +1065,21 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
     if let Some(port) = running_port {
         // İDEMPOTENT: kullanıcı arada "Çıkış yap"/"Giriş yap" yapmış olabilir → oturumu tazele.
         ortam.oturumu_devret(state, port).await;
-        ortam.uygulama_penceresini_ac(port);
+        pencereyi_calisana_bagla(ortam, port);
         return Ok(backend::app_url(port));
     }
+
+    let (ortam_k, root_k) = (ortam.clone(), root.clone());
+    let karar = tauri::async_runtime::spawn_blocking(move || baslat_karari(&ortam_k, &root_k))
+        .await
+        .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.baslatmaGorevCoktu", &[("e", &e.to_string())]))?;
 
     // DENETİM 2026-08-04: BAŞKA bir launcher instance'ı (ya da çökmüş bir önceki oturum) backend'i
     // çalıştırıyor olabilir. Eskiden yalnız KENDİ state.proc'umuza bakılıyordu → İKİNCİ bir backend
     // başlatılıyor, seri portu alamadığı için donanımı süremiyor ama UI'da "boşta" görünüyordu.
     // Çalışan varsa yenisini BAŞLATMA, mevcut olanı SAHİPLEN (state.proc'a KOYMA: onu biz
     // başlatmadık, dolayısıyla pencere kapanışında ÖLDÜRME hakkımız da yok).
-    if let Some(port) = ortam.calisan_backend(&root) {
+    if let BaslatKarari::Sahiplen(port) = karar {
         // SAHİPLENİLEN backend'e de oturumu devret (idempotent) — o süreci biz başlatmadık ama
         // kullanıcı BU client'tan giriş yaptı; uygulama yine kendi login'ini atlamalı.
         // [S4] Sahiplenilen backend BİZDEN TAZE bir oturum tutuyor olabilir (pencere döndürmüş, biz
@@ -1034,17 +1112,23 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
         // sonraki açılışta SessionRevoked → "Beni hatırla" SİLİNİR (saha arızasının açık kalan kolu).
         // Guard (senkron_baslamali) çift-Başlat'ta thread biriktirmeyi önler.
         ortam.rotasyonu_baslat(state, port);
-        ortam.uygulama_penceresini_ac(port);
+        pencereyi_calisana_bagla(ortam, port);
         return Ok(backend::app_url(port));
     }
 
-    // 🔴 INC-C-34 (1) (R243 erken inceleme C:G5b-6 — G5b6-GY-1, ACİL DURDUR yolu): yukarıdaki sahiplenme yoklaması 2 sn'liktir; sahiplenilmiş
-    // backend yük altında onu kaçırırsa burada İKİNCİ backend başlıyor ve AÇIK pencere (ACİL DURDUR istekleri dahil) bobini süren CANLI
-    // süreçten koparılıp kartı süremeyen yenisine gidiyordu. Açık pencerenin backend'i kesin ölü değilse yenisi BAŞLATILMAZ, o pencereye
-    // dönülür (güncelleme kapısıyla aynı kural: TCP kabul ediyorsa var say). Kimliği KANITLANMADI → oturum / jeton DEVREDİLMEZ (GI3 GB-A3).
-    if let Some(port) = ortam.acik_pencere_portu().filter(|p| backend::backend_canli_sayilir(*p)) {
-        ortam.uygulama_penceresini_ac(port);
-        return Ok(backend::app_url(port));
+    match karar {
+        // INC-C-34 (1): yanıt veren ama kimliği KANITLANMAYAN backend'in açık penceresi → oturum / jeton DEVREDİLMEZ (GI3 GB-A3).
+        BaslatKarari::PencereyeDon(port) => {
+            ortam.uygulama_penceresini_ac(port);
+            return Ok(backend::app_url(port));
+        }
+        // DC-06: pencere öne GETİRİLMEZ — kullanıcı donuk pencereye değil, nedeni ve ne yapacağını yazan başlatıcıya bakar.
+        BaslatKarari::Yanitsiz => return Err(pemf_launcher_core::dil::t("rust.hata.uygulamaYanitVermiyor")),
+        _ => {}
+    }
+    // DC-01 (INC-C-36): başka pencere kurulum / güncelleme yaparken yeni backend BAŞLATILMAZ (değişen ağaçtan açılır, takası kilitlerdi).
+    if install::kurulum_kilidi_tutuluyor_mu(&root) {
+        return Err(pemf_launcher_core::dil::t("rust.hata.baslatBaskaPencereKuruyor"));
     }
 
     // INC-C-4: Başlat'ın `ready` görüntüsü sonraki akışa (Onar / profil kurulumu / güncelleme) kalmasın.
@@ -1075,9 +1159,14 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
 
 /// INC-C-35 (2)(3)(7) (R243 erken inceleme C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): arayüz, akışın durdurduğu uygulamayı KENDİLİĞİNDEN yeniden
 /// açmadan önce sorar — geri alınamamış (doğrulanmamış) sürüm, yarım ağaç ya da başka pencerenin süren kurulumu varken hayır.
-/// `kendiliginden_baslatilabilir` komutunun (kabuk.rs) gövdesi; kök ENJEKTE.
-fn kendiliginden_baslatilabilir_ile(state: &AppState, root: &std::path::Path) -> bool {
-    !state.onarim_gerekli.load(Ordering::Relaxed) && flow::kendiliginden_baslatilabilir_mi(root)
+/// `kendiliginden_baslatilabilir` komutunun (kabuk.rs) gövdesi; kök ENJEKTE. Dönüş: `true` ya da NEDEN (`"kilit"` = başka pencere kuruyor,
+/// beklemek yeter · `"kurulum"` = yarım / doğrulanmamış kurulum, onarım gerekir) — DC-03: arayüz iki durumda aynı öğüdü vermez.
+fn kendiliginden_baslatilabilir_ile(state: &AppState, root: &std::path::Path) -> serde_json::Value {
+    let onarim = state.onarim_gerekli.load(Ordering::Relaxed).then_some(flow::ENGEL_KURULUM);
+    match flow::kendiliginden_baslatma_engeli(root).or(onarim) {
+        None => serde_json::json!(true),
+        Some(engel) => serde_json::json!(engel),
+    }
 }
 
 /// Onar: kurulu profilleri (+base) yeniden doğrula/çıkar (bozuk/eksik dosyaları onarır), sonra
@@ -1150,18 +1239,20 @@ async fn repair_ile<O: KomutOrtami>(
             .map_err(|e| e.to_string())
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.onarimGorevCoktu", &[("e", &e.to_string())]))?;
+    .unwrap_or_else(|e| Err(pemf_launcher_core::dil::t_ile("rust.hata.onarimGorevCoktu", &[("e", &e.to_string())])));
 
     match result {
         Ok(InstallOutcome::Ready(child, url, port)) => {
             ortam.oturumu_devret(state, port).await;
+            // DC-05 (INC-C-33): onarım açık uygulamanın backend'ini durdurup yenisini açtı → pencere yeni arayüzü yeni porttan yükler.
+            ortam.uygulama_penceresini_yenile(port);
             ortam.backend_hazir(state, child, &url, port);
             state.onarim_gerekli.store(false, Ordering::Relaxed);
             Ok(serde_json::json!({ "status": "ready", "url": url }))
         }
         Ok(InstallOutcome::Paused) => Ok(serde_json::json!({ "status": "paused" })),
         Ok(InstallOutcome::Cancelled) => Ok(serde_json::json!({ "status": "cancelled" })),
-        Err(e) => Err(e),
+        Err(e) => Ok(durdurulduktan_sonra_hata(e)), // DC-04
     }
 }
 
@@ -1275,6 +1366,8 @@ fn plan_to_json(plan: &flow::UpdatePlan) -> serde_json::Value {
         // DURDURUR (`plan.otomatik_durduruldu` → rtBlocked). ⚠️ flow.rs bayrağı hesaplıyordu ama bu
         // köprü onu HİÇ taşımıyordu → bozuk yayın her açılışta yeniden kurulup geri alınıyordu.
         "otomatik_durduruldu": plan.otomatik_durduruldu,
+        // DC-08 (G5b8-DG-4): son deneme KURULUMDA düştü (paket açılamadı) → UI "kuruldu ama başlayamadı, eski sürüme dönüldü" DEMEZ.
+        "kurulamadi": plan.kurulamadi,
     })
 }
 
@@ -1446,9 +1539,9 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
 ) -> Result<serde_json::Value, String> {
     // ⚠️ DENETİM 2026-08-16 (Bulgu 3): KURULUM KİLİDİ YOKTU.
     // `install_and_launch`, `repair` ve `uninstall` bu kilidi alıyordu; AYNI runtime ağacını
-    // değiştiren OTO-GÜNCELLEME almıyordu. Tek-instance koruması da yok → ikinci bir client
-    // penceresi ya da kullanıcının "Onar"a basması ile iki akış `runtime.new`'e birlikte yazıp
-    // takas edebiliyordu. Kilit ELDE EDİLEMEZSE güncelleme yapılmaz: sonraki açılışta tekrar
+    // değiştiren OTO-GÜNCELLEME almıyordu → ikinci bir client penceresi (DC-01: `single_instance` onu
+    // önceki pencereye götürür ama yanıtsız pencerede fail-open) ya da kullanıcının "Onar"a basması ile
+    // iki akış `runtime.new`'e birlikte yazıp takas edebiliyordu. Kilit ELDE EDİLEMEZSE güncelleme yapılmaz: sonraki açılışta tekrar
     // denenir (paketler önbellekte, maliyeti yok).
     let _kilit = install::kurulum_kilidi_al(&root)?;
     // INC-C-4: bayat `ready` güncelleme kapısı + durdurma süresince okunmasın (UI Duraklat / İptal'i gizliyordu); bu akışın görüntüsü
@@ -1494,8 +1587,9 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
                 // kırıcısına (`otomatik_durduruldu`) HİÇ takılmadan her açılışta backend'i öldürüp
                 // ~1,19 GB açıp geri alıyordu. Cancel/Pause/Extract-Cancel yukarıda ayrıldı; GEÇİCİ
                 // ağ hataları `hata_deterministik_mi`de dışlanır (yeniden denenir, bloklama yok).
+                // DC-08: neden de yazılır — yeni sürüm HİÇ kurulamadı (sağlık kapısından dönen sürümden ayrı).
                 if flow::hata_deterministik_mi(&e) {
-                    flow::geri_almayi_kaydet(&root2, &manifest_raw);
+                    flow::geri_almayi_kaydet_nedenli(&root2, &manifest_raw, true);
                 }
                 if flow::onarim_gerekir_mi(&e) {
                     onarim.store(true, Ordering::Relaxed); // INC-C-35 (7)
@@ -2882,6 +2976,10 @@ mod tests {
             Some(false),
             "otomatik_durduruldu koşulsuz true — normal güncelleme de bloklanır"
         );
+        // DC-08: durduran neden de taşınır (arayüz "kuruldu ama başlayamadı" ile "kurulamadı"yı ayırır)
+        for kurulamadi in [true, false] {
+            assert_eq!(plan_to_json(&flow::UpdatePlan { kurulamadi, ..Default::default() })["kurulamadi"], kurulamadi);
+        }
     }
 
     /// F4 (denetim 2026-08-24): rotasyon döngüsü "meşgul (canlı, timeout)" ile "kesin ölü (TCP
@@ -3204,7 +3302,7 @@ mod tests {
         assert_eq!(OLAY_UYGULAMA_PENCERESI_YUKLENDI, "pemf://uygulama-penceresi-yuklendi");
         let html = include_str!("../ui/index.html");
         assert!(html.contains(r#"listen("pemf://uygulama-penceresi-yuklendi", "#), "arayüz pencere yükleme olayını dinlemiyor");
-        let kur = soy.find(".setup(|app| {").expect("setup yok");
+        let kur = soy.find(".setup(move |app| {").expect("setup yok");
         assert!(
             soy[kur..].find("backend::KART_ALGILAYICI.set(backend::kart_varligi_sistemden)").is_some_and(|i| i < 400),
             "kart algılayıcısı açılışta kurulmuyor (kart yokken 45 sn beklenir)"
@@ -3360,7 +3458,7 @@ mod tests {
         for (bas, ad) in [
             ("fn oturum_rotasyon_senkronu_baslat", "60 sn döngüsü"),
             ("fn son_oturumu_yakala", "kapanış son-yakalaması"),
-            ("if let Some(port) = ortam.calisan_backend(&root) {", "sahiplenme"), // KP-6 D4: gövde `start_installed_ile`
+            ("if let BaslatKarari::Sahiplen(port) = karar {", "sahiplenme"), // KP-6 D4: gövde `start_installed_ile` (karar: `baslat_karari`)
         ] {
             let i = soy.find(bas).unwrap_or_else(|| panic!("{ad} yok"));
             let son = soy[i + 1..].find("\nfn ").map(|j| i + 1 + j).unwrap_or(soy.len());
@@ -3415,8 +3513,8 @@ mod tests {
         let yson = soy[y..].find("\nfn ").map(|j| y + j).unwrap_or(soy.len());
         assert!(soy[y..yson].contains("bellek_rotasyonu_uygula("), "F5 yakalama belleği tazelemiyor (S4)");
         // KP-6 D4: sahiplenme gövdesi `start_installed_ile`de; devir / pencere `KomutOrtami` bağında (davranış: KRITIK_KP6_D4_*).
-        let o = soy.find("if let Some(port) = ortam.calisan_backend(&root) {").expect("orphan sahiplenme yok");
-        let oson = soy[o..].find("uygulama_penceresini_ac(").map(|j| o + j).unwrap_or(soy.len());
+        let o = soy.find("if let BaslatKarari::Sahiplen(port) = karar {").expect("orphan sahiplenme yok");
+        let oson = soy[o..].find("pencereyi_calisana_bagla(").map(|j| o + j).unwrap_or(soy.len());
         let blok = &soy[o..oson];
         // 2026-10-18: çekme `devir_cek_kisa` (üç durumlu: oturum / ÇIKIŞ / yok); sözleşme aynı — devirden ÖNCE çek.
         let cek = blok.find("devir_cek_kisa(").expect("sahiplenmede ÖNCE çekme yok (S4)");
@@ -4204,6 +4302,19 @@ Connection: close
 
         yaz(ilerleme(7, 9));
         assert_eq!(okunan(&store), Some((7, 9)), "indirme olayi yazilmadi");
+    }
+
+    /// BG97: plan ekrana ADIM olarak gitmez (önceki görüntü kalır), sonraki görüntüler toplamı taşır.
+    #[test]
+    fn KRITIK_BG97_goruntu_toplam_yuzdeyi_tasir_plan_adim_degildir() {
+        let store: Arc<Mutex<Option<serde_json::Value>>> = Arc::new(Mutex::new(None));
+        let mut yaz = snapshot_yazici(store.clone(), 0);
+        let parca = |what: &str, size, done| pemf_launcher_core::overall_progress::PlanItem { what: what.into(), size, done };
+        yaz(flow::Progress::Plan { packages: vec![parca("deps", 300, 300), parca("app", 100, 0)] });
+        assert!(store.lock().unwrap().is_none(), "plan olayı görüntüyü ezdi");
+        yaz(ilerleme(50, 100));
+        let v = store.lock().unwrap().clone().unwrap();
+        assert_eq!((v["overall_done"].as_u64(), v["overall_total"].as_u64(), v["no"].as_u64()), (Some(350), Some(400), Some(2)), "{v}");
     }
 
     /// `total = 0` (Content-Length yok): son-parça kuralı yanlışlıkla tetiklenmemeli,
@@ -5909,8 +6020,13 @@ Connection: close
         seans_backendi: Option<u16>,
         /// INC-C-34 (1): AÇIK uygulama penceresinin bağlı olduğu port (None → pencere kapalı).
         pencere_portu: Option<u16>,
-        /// INC-C-34 (6): güncelleme görevi PANİKLESİN mi (`spawn_blocking` JoinError kolu).
+        /// INC-C-34 (6): güncelleme görevi PANİKLESİN mi (`spawn_blocking` JoinError kolu); DC-04: kurulum / Onar görevi de.
         guncelle_cokme: bool,
+        /// DC-06: pencere kapalıyken bu kurulumun yanıt vermeyen backend'i — kaç SORUDA daha "var" desin; bitince toparlar (`toparlayan`).
+        yanitsiz: Arc<Mutex<u32>>,
+        toparlayan: Option<u16>,
+        /// DC-06: Başlat'ın yanıtsız bekleme azamisi (None → 0: tek yoklama).
+        yanitsiz_azami: Option<std::time::Duration>,
         /// DK (istem 61) madde 3: zip saklama kuralının çağrıldığı an — AYRI kayıt (mevcut `iz` sıra iddiaları değişmesin): her çağrıda
         /// o anki `iz` uzunluğu (hangi adımdan SONRA çağrıldığı) + kilit tutuluyor muydu.
         saklama: Arc<Mutex<Vec<(usize, bool)>>>,
@@ -6002,7 +6118,17 @@ Connection: close
         }
         fn calisan_backend(&self, _root: &std::path::Path) -> Option<u16> {
             self.yaz("calisan?".into());
-            self.calisan
+            assert!(!self.cokme, "DC-06 baslat karari gorevi coktu");
+            self.calisan.or(self.toparlayan.filter(|_| *self.yanitsiz.lock().unwrap() == 0))
+        }
+        fn yanitsiz_backend(&self, _root: &std::path::Path) -> bool {
+            let mut kalan = self.yanitsiz.lock().unwrap(); // iz YAZMAZ (mevcut sıra iddiaları değişmesin)
+            let var = *kalan > 0;
+            *kalan = kalan.saturating_sub(1);
+            var
+        }
+        fn yanitsiz_bekleme(&self) -> std::time::Duration {
+            self.yanitsiz_azami.unwrap_or_default()
         }
         fn seans_kapisi_backendi(&self, _root: &std::path::Path) -> Option<u16> {
             self.seans_backendi // GI4-D1: iz YAZMAZ (mevcut sıra iddiaları değişmesin); kanıtsız ama kimliği tanınan backend
@@ -6022,6 +6148,7 @@ Connection: close
             control: &dyn Fn() -> net::Control,
         ) -> Result<(), flow::FlowError> {
             self.akis_ani(&format!("kur:{}", profiles.join("+")), root, Some(control));
+            assert!(!self.guncelle_cokme, "DC-04 kurulum gorevi coktu");
             on(flow::Progress::Downloading { what: "base".into(), done: 1, total: 1 });
             self.kur_hata.lock().unwrap().take().map_or(Ok(()), Err)
         }
@@ -6033,6 +6160,7 @@ Connection: close
             control: &dyn Fn() -> net::Control,
         ) -> Result<(), flow::FlowError> {
             self.akis_ani("onar", root, Some(control));
+            assert!(!self.guncelle_cokme, "DC-04 onarim gorevi coktu");
             on(flow::Progress::Verifying { what: "base".into() });
             self.onar_hata.lock().unwrap().take().map_or(Ok(()), Err)
         }
@@ -6344,6 +6472,7 @@ Connection: close
                 "baslat kilitli=true bekleyen=[home,vet] denetim=".to_string(),
                 "ilerleme:\"starting_backend\"".to_string(),
                 format!("devret:{KP6_PORT}"),
+                format!("yenile:{KP6_PORT}"), // DC-05: açık pencere yeni backend'e geçer (devirden SONRA — çift giriş yok)
                 format!("hazir:{KP6_PORT}:{}:oturum=false", backend::app_url(KP6_PORT)),
             ],
             "kurulum sırası"
@@ -6355,7 +6484,8 @@ Connection: close
     }
 
     /// KRİTİK (#109 + [5.10] + kurulum kapısı): duraklat → `paused`, yarım-kurulum kaydı KORUNUR ("Devam Et"), başlatma YOK · iptal (ağ
-    /// ya da AÇMA iptali) → `cancelled`, kayıt + yarım `.part`lar SİLİNİR (boş plan: hepsi) · başka hata → `Err`, kayıt KORUNUR · başka
+    /// ya da AÇMA iptali) → `cancelled`, kayıt + yarım `.part`lar SİLİNİR (boş plan: hepsi) · başka hata → `failed` (DC-04: backend
+    /// durduruldu — `Err` yalnız hiçbir şeye dokunulmayan ret), kayıt KORUNUR · görev çökerse de `failed` · başka
     /// pencere kurulum yaparken (kilit dolu) HİÇBİR ŞEYE dokunulmaz (backend durdurulmaz, akış koşmaz).
     #[cfg(windows)]
     #[test]
@@ -6390,14 +6520,21 @@ Connection: close
         let kok = kp6_kok("d4_kur_hata");
         let o = Kp6Ortam::default();
         *o.kur_hata.lock().unwrap() = Some(flow::FlowError::Io(std::io::Error::other("KP6 disk dolu")));
-        let e = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap_err();
+        let dustu = |o: &Kp6Ortam, kok: &std::path::Path| {
+            let r = tauri::async_runtime::block_on(install_and_launch_ile(o, &st, kok.to_path_buf(), kp6_bos_manifest(), vec!["vet".into()])).unwrap();
+            assert_eq!(r["status"], "failed", "durdurulan uygulama arayüze söylenmedi: {r}");
+            r["reason"].as_str().unwrap().to_string()
+        };
+        let e = dustu(&o, &kok);
         assert!(e.contains("KP6 disk dolu"), "{e}");
         assert_eq!(install::read_pending(&kok), vec!["vet".to_string()], "hatada kayıt silindi (açılışta 'devam et?' sorulamaz)");
         // CY2 (istem 70): kurulum tamam ama backend AÇILMAZSA hata metni AYNEN döner (`map_err` kolu — GitHub derleyicisinde açıktı).
         let kok_b = kp6_kok("cy2_baslat_hata");
         let ob = Kp6Ortam { baslat_hata: true, ..Default::default() };
-        let eb = tauri::async_runtime::block_on(install_and_launch_ile(&ob, &st, kok_b.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap_err();
+        let eb = dustu(&ob, &kok_b);
         assert!(eb.contains("KP6 backend acilmadi"), "{eb}");
+        let coken = dustu(&Kp6Ortam { guncelle_cokme: true, ..Default::default() }, &kok_b);
+        assert!(coken.starts_with(pemf_launcher_core::dil::t("rust.hata.kurulumGorevCoktu").split("{{").next().unwrap()), "{coken}");
         let _ = std::fs::remove_dir_all(&kok_b);
         let kilit = install::kurulum_kilidi_al(&kok).unwrap();
         let o = Kp6Ortam::default();
@@ -6478,6 +6615,7 @@ Connection: close
                     "baslat kilitli=true bekleyen=[] denetim=".to_string(),
                     "ilerleme:\"starting_backend\"".to_string(),
                     format!("devret:{KP6_PORT}"),
+                    format!("yenile:{KP6_PORT}"), // DC-05 (INC-C-33): açık pencere eski arayüz / eski portta kalmaz
                     format!("hazir:{KP6_PORT}:{}:oturum=false", backend::app_url(KP6_PORT)),
                 ],
                 "{ad}: onarım sırası"
@@ -6496,10 +6634,24 @@ Connection: close
             assert_eq!(r, serde_json::json!({ "status": beklenen }));
             assert!(!o.izler().iter().any(|x| x.starts_with("baslat")), "{beklenen}: onarım yarıda kaldı ama backend başlatıldı");
         }
-        let o = Kp6Ortam { baslat_hata: true, ..Default::default() };
-        let e = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap_err();
-        assert!(e.contains("KP6 backend acilmadi"), "{e}");
-        assert!(!o.izler().iter().any(|x| x.starts_with("hazir") || x.starts_with("devret")), "backend açılmadı ama devir / hazır çağrıldı");
+        // DC-04 (INC-C-33): backend DURDURULDUKTAN sonraki hata (akış · başlatma · görev çökmesi) `failed` ile döner — arayüz uygulamayı yeniden açar
+        let onar_hatasi = Kp6Ortam::default();
+        *onar_hatasi.onar_hata.lock().unwrap() = Some(flow::FlowError::Io(std::io::Error::other("DC04 disk dolu")));
+        for (o, beklenen) in [
+            (Kp6Ortam { baslat_hata: true, ..Default::default() }, "KP6 backend acilmadi".to_string()),
+            (onar_hatasi, "DC04 disk dolu".to_string()),
+            (
+                Kp6Ortam { guncelle_cokme: true, ..Default::default() },
+                pemf_launcher_core::dil::t("rust.hata.onarimGorevCoktu").split("{{").next().unwrap().to_string(),
+            ),
+        ] {
+            let r = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap();
+            assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().contains(&beklenen), "{beklenen}: {r}");
+            assert!(
+                !o.izler().iter().any(|x| x.starts_with("hazir") || x.starts_with("devret") || x.starts_with("yenile")),
+                "backend açılmadı ama devir / yenileme / hazır çağrıldı"
+            );
+        }
         let _ = std::fs::remove_dir_all(&kok);
     }
 
@@ -6627,8 +6779,9 @@ Connection: close
     }
 
     /// KRİTİK (INC-C-34 (1) · G5b6-GY-1, ACİL DURDUR yolu; sıra testi): AÇIK pencere, sahiplenme yoklamasını (2 sn) kaçıran CANLI backend'den
-    /// KOPARILMAZ. Sıra: yük altında yanıtsız → ikinci backend YOK, pencere yönlendirilmez, o pencereye dönülür, jeton devredilmez · aynı
-    /// backend yanıt verince (kimliği tanınıyor, sırrı kanıtlanmadı) yine o · backend GERÇEKTEN ölünce yenisi başlar ve pencere ona geçer ·
+    /// KOPARILMAZ. Sıra: yük altında yanıtsız → ikinci backend YOK, pencere yönlendirilmez, NEDEN söylenir (DC-06: eskiden sessizce donuk
+    /// pencereye dönülüyordu), jeton devredilmez · aynı
+    /// backend yanıt verince (kimliği tanınıyor, sırrı kanıtlanmadı) o pencereye dönülür · backend GERÇEKTEN ölünce yenisi başlar ve pencere ona geçer ·
     /// eski portu YANIT VEREN yabancı servis almışsa ölü sayılır (kullanıcı yabancı sayfada kilitli kalmaz).
     #[cfg(windows)]
     #[test]
@@ -6644,7 +6797,10 @@ Connection: close
         // 1) yük altında: TCP kabul eder, HTTP yanıtı YAZMAZ (çekirdek kuyruğu bağlantıyı kabul eder)
         let ln = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = ln.local_addr().unwrap().port();
-        assert_eq!(kos(Some(port)), kaldi(port), "açık pencere bobini sürebilen CANLI backend'den koparıldı (ACİL DURDUR ölü sürece gider)");
+        let o = Kp6Ortam { pencere_portu: Some(port), ..Default::default() };
+        let e = tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap_err();
+        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.uygulamaYanitVermiyor"));
+        assert_eq!(o.izler(), vec!["calisan?".to_string()], "açık pencere bobini sürebilen CANLI backend'den koparıldı (ACİL DURDUR ölü sürece gider)");
         assert!(st.proc.lock().unwrap().is_none(), "bizim başlatmadığımız backend state.proc'a kondu");
         drop(ln);
         // 2) yanıt veren PEMF backend'i, sahiplik kanıtı yok → yine o; jeton ucu ÇAĞRILMAZ
@@ -6664,6 +6820,121 @@ Connection: close
         kapat.store(true, Ordering::SeqCst);
         let _ = h.join();
         let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// KRİTİK (DC-06 · INC-C-36 GY-4): pencere KAPALIYKEN de yanıt vermeyen backend varken ikincisi başlamaz. Süre içinde toparlarsa
+    /// sahiplenilir; toparlamazsa süre KADAR beklenip neden söylenir; karar görevi çökerse hata döner (yeni backend açılmaz).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_DC06_yanitsiz_backend_varken_IKINCISI_baslamaz_toparlarsa_SAHIPLENILIR() {
+        let st = AppState::default();
+        let kok = kp6_kurulu_kok("dc06");
+        let kos = |o: &Kp6Ortam| tauri::async_runtime::block_on(start_installed_ile(o, &st, kok.clone()));
+        // toparladı: üçüncü yoklamada kanıtlı backend görünür (port kapalı → çekim yanıtsız, sıra yine sahiplenme sırası)
+        let port = kapali_port();
+        let o = Kp6Ortam {
+            yanitsiz: Arc::new(Mutex::new(2)),
+            toparlayan: Some(port),
+            yanitsiz_azami: Some(std::time::Duration::from_secs(30)),
+            ..Default::default()
+        };
+        assert_eq!(kos(&o).unwrap(), backend::app_url(port));
+        let mut beklenen = vec!["calisan?".to_string(); 3];
+        beklenen.extend([format!("devret:{port}"), format!("rotasyon:{port}"), format!("pencere_ac:{port}")]);
+        assert_eq!(o.izler(), beklenen, "toparlayan backend sahiplenilmedi");
+        // toparlamadı: azami kadar beklendi, hiçbir şey başlatılmadı / öne getirilmedi
+        let azami = std::time::Duration::from_millis(700);
+        let o = Kp6Ortam { yanitsiz: Arc::new(Mutex::new(u32::MAX)), yanitsiz_azami: Some(azami), ..Default::default() };
+        let bas = std::time::Instant::now();
+        assert_eq!(kos(&o).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.uygulamaYanitVermiyor"));
+        assert!(bas.elapsed() >= azami, "yanıt için beklenmedi");
+        let iz = o.izler();
+        assert!(iz.len() >= 2 && iz.iter().all(|x| x == "calisan?"), "yanıtsız backend varken başka adım atıldı: {iz:?}");
+        // karar görevi çöktü → yeni backend AÇILMAZ
+        let o = Kp6Ortam { cokme: true, ..Default::default() };
+        let e = kos(&o).unwrap_err();
+        assert!(e.starts_with(pemf_launcher_core::dil::t("rust.hata.baslatmaGorevCoktu").split("{{").next().unwrap()), "{e}");
+        assert_eq!(o.izler(), vec!["calisan?".to_string()]);
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// KRİTİK (DC-01 · INC-C-36): kurulum kilidi başka penceredeyken Başlat yeni backend AÇMAZ ve gerçek nedeni söyler (exe takas sırasında
+    /// yerinde olmasa da); çalışan backend ise yine sahiplenilir (süren seans ulaşılır kalır). Açılış, öteki pencerenin takasını "kurtarmaz".
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_DC01_kurulum_BASKA_pencerede_surerken_baslat_nedeni_soyler_acilis_takasa_DOKUNMAZ() {
+        let st = AppState::default();
+        let kok = kp6_kurulu_kok("dc01");
+        let kos = |o: &Kp6Ortam| tauri::async_runtime::block_on(start_installed_ile(o, &st, kok.clone()));
+        std::fs::create_dir_all(install::runtime_new_dir(&kok)).unwrap();
+        let kilit = install::kurulum_kilidi_al(&kok).unwrap();
+        let e = ortam_algila(&kok);
+        assert!(e.kurulum_suruyor, "başka pencerenin kurulumu arayüze söylenmedi");
+        assert!(install::runtime_new_dir(&kok).is_dir(), "açılış öteki pencerenin açtığı paketi SİLDİ");
+        let baska = pemf_launcher_core::dil::t("rust.hata.baslatBaskaPencereKuruyor");
+        let o = Kp6Ortam::default();
+        assert_eq!(kos(&o).unwrap_err(), baska);
+        assert_eq!(o.izler(), vec!["calisan?".to_string()], "kurulum sürerken yeni backend başlatıldı");
+        let port = kapali_port();
+        let o = Kp6Ortam { calisan: Some(port), ..Default::default() };
+        assert_eq!(kos(&o).unwrap(), backend::app_url(port), "çalışan backend'e ulaşılamadı");
+        // tam takas anı: canlı ağaç bir an yok
+        std::fs::remove_dir_all(install::runtime_dir(&kok)).unwrap();
+        assert_eq!(kos(&Kp6Ortam::default()).unwrap_err(), baska, "takas sırasında 'kurulu değil' dendi");
+        drop(kilit);
+        assert_eq!(kos(&Kp6Ortam::default()).unwrap_err(), pemf_launcher_core::dil::t("rust.hata.uygulamaKuruluDegil"));
+        assert!(!ortam_algila(&kok).kurulum_suruyor);
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// KRİTİK (DC-05 · INC-C-33): çalışan backend'in portu açık pencereninkinden farklıysa — eski backend ÖLÜYSE pencere yönlendirilir, eski
+    /// backend CANLIYSA pencereye dokunulmaz (ACİL DURDUR bobini süren süreçten kopmaz); aynı portta yönlendirme yok (seçili ekran silinmez).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_DC05_pencere_OLU_portta_kalmaz_CANLI_porttan_koparilmaz() {
+        let st = AppState::default();
+        let kok = kp6_kurulu_kok("dc05");
+        let olu = kapali_port();
+        let (canli, kapat, _y, h) = kp5_yanitlayan(|_, _| r#"{"service":"PEMF-Vet"}"#.into());
+        for (ad, pencere, yenilenir) in [("ölü", Some(olu), true), ("canlı", Some(canli), false), ("aynı", Some(KP6_PORT), false), ("kapalı", None, false)] {
+            let mut beklenen = vec![format!("pencere_ac:{KP6_PORT}")];
+            if yenilenir {
+                beklenen.insert(0, format!("yenile:{KP6_PORT}"));
+            }
+            for izlenen in [true, false] {
+                let o = Kp6Ortam { pencere_portu: pencere, calisan: Some(KP6_PORT), ..Default::default() };
+                *st.proc.lock().unwrap() = izlenen.then(|| (kp6_kisa_cocuk(), KP6_PORT));
+                tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap();
+                let iz: Vec<String> = o.izler().into_iter().filter(|x| x.starts_with("yenile") || x.starts_with("pencere_ac")).collect();
+                assert_eq!(iz, beklenen, "{ad} (izlenen={izlenen})");
+                let _ = st.proc.lock().unwrap().take().map(|(mut c, _)| c.wait());
+            }
+        }
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// DC-01 / DC-06 / DC-07 kabuk bağı (S, yorum-soyulmuş): tek pencere kapısı güncelleme ekranı kipinden ve eski exe bekçisinden SONRA,
+    /// Tauri kurulmadan ÖNCE; yanıt yalnız arayüz iş parçacığında pencere öne geldikten sonra; yanıtsız backend gerçek port + süreç sorgusu.
+    #[test]
+    fn DC01_DC06_DC07_kabuk_bagi() {
+        let soy = kabuk_soy();
+        let ana = &soy[soy.find("fn main() {").expect("main yok")..];
+        let sira: Vec<usize> = ["GUNCELLEME_EKRANI_ARG", "guncelleme_bosluguna_dusen_eski_exe_mi(", "Acilis::OncekiGosterildi => return", "tauri::Builder::default()"]
+            .iter()
+            .map(|c| ana.find(c).unwrap_or_else(|| panic!("{c} yok")))
+            .collect();
+        assert!(sira.windows(2).all(|w| w[0] < w[1]), "tek pencere kapısının yeri değişti: {sira:?}");
+        let goster = &ana[ana.find("while d.bekle()").expect("ikinci açılış dinlenmiyor")..];
+        let adim: Vec<usize> = ["run_on_main_thread(", "get_webview_window(\"main\")", "w.unminimize()", "if w.set_focus().is_ok() {", "d2.onayla()"]
+            .iter()
+            .map(|c| goster.find(c).unwrap_or_else(|| panic!("{c} yok")))
+            .collect();
+        assert!(adim.windows(2).all(|w| w[0] < w[1]), "yanıt pencere öne gelmeden veriliyor: {adim:?}");
+        assert!(soy.contains("backend::yanitsiz_backend_portu(root, install::DEFAULT_PORT, || backend::backend_sureci_var_mi(root)).is_some()"));
+        assert!(soy.contains("fn yanitsiz_bekleme(&self) -> std::time::Duration {\n        YANITSIZ_BEKLEME_AZAMI\n    }"));
+        assert!(soy.contains("\"okunamadi\": d == Durum::Okunamadi"), "okunamayan güvenlik duvarı durumu arayüze söylenmiyor");
     }
 
     /// KRİTİK (YS3 d · B12, YG2 LattePanda): "app" penceresi kapatılıp HEMEN Başlat → kapanmakta olan backend SAHİPLENİLMEZ. Başlat önce
@@ -7018,6 +7289,7 @@ Connection: close
         assert_eq!(r["status"], "rolled_back");
         assert!(r["reason"].as_str().unwrap().contains("KP6 saglik kapisi acilmadi"), "{r}");
         assert_eq!(install::read_runtime_attempt(&kok), Some((format!("base:{sha}"), 1)), "sağlık kapısı düşünce sayaç yazılmadı (B-10.46)");
+        assert!(!install::runtime_kurulamadi_mi(&kok, &format!("base:{sha}")), "başlayamayan sürüm 'kurulamadı' sayıldı (DC-08)");
         assert_eq!(kp6_exe_icerigi(&kok), b"ESKI-SURUM");
         assert!(install::runtime_old_dir(&kok).exists() == false);
         let _ = std::fs::remove_dir_all(&kok);
@@ -7074,6 +7346,7 @@ Connection: close
         let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
         assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().contains("KP6 model kilitli"), "{r}");
         assert_eq!(install::read_runtime_attempt(&kok), Some((format!("base:{sha}"), 1)), "DETERMİNİSTİK hata sayılmadı (C2 iç yol)");
+        assert!(install::runtime_kurulamadi_mi(&kok, &format!("base:{sha}")), "açılamayan paket 'kuruldu ama başlayamadı' sayılır (DC-08)");
         let _ = std::fs::remove_dir_all(&kok);
     }
 
@@ -7146,22 +7419,62 @@ Connection: close
         std::fs::create_dir_all(arayuz.parent().unwrap()).unwrap();
         std::fs::write(&arayuz, b"<html>").unwrap();
         let st = AppState::default();
-        let uygun = || kendiliginden_baslatilabilir_ile(&st, &kok);
+        let sor = || kendiliginden_baslatilabilir_ile(&st, &kok);
+        let uygun = || {
+            let y = sor();
+            assert!(y == true || y == flow::ENGEL_KURULUM, "engel nedeni: {y}");
+            y == true
+        };
         let geri_alinamadi = || flow::FlowError::GeriAlinamadi("C35 geri alınamadı".into());
         let siradan = || flow::FlowError::Io(std::io::Error::other("C35 disk dolu"));
         assert!(uygun(), "ÖN KOŞUL: sağlam kurulum");
         for (hata, sonra) in [(siradan(), true), (geri_alinamadi(), false)] {
             let o = Kp6Ortam::default();
             *o.kur_hata.lock().unwrap() = Some(hata);
-            assert!(tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).is_err());
+            let r = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap();
+            assert_eq!(r["status"], "failed", "{r}");
             assert_eq!(uygun(), sonra, "profil kurulumu");
+        }
+        // DC-03: başka pencere kuruyorsa neden KİLİT (onarım bayrağı duruyor olsa da "onarın" demek onun işini bozardı)
+        let kilit = install::kurulum_kilidi_al(&kok).unwrap();
+        assert_eq!(sor(), flow::ENGEL_KILIT);
+        drop(kilit);
+        // DC-14 (G5b8-TD-1): bayrak dikiliyken başka bir akışın İPTALİ / DURAKLATILMASI / sıradan hatası / "değişiklik yok"u onu düşürmez
+        let ag = |n: net::NetError| flow::FlowError::Net(n);
+        for (hata, durum) in [(ag(net::NetError::Cancelled), "cancelled"), (ag(net::NetError::Paused), "paused"), (siradan(), "failed")] {
+            let o = Kp6Ortam::default();
+            *o.onar_hata.lock().unwrap() = Some(hata);
+            let r = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap();
+            assert_eq!(r["status"], durum, "{r}");
+            assert!(!uygun(), "Onar {durum}: doğrulanmamış sürüm yeniden başlatılabilir oldu");
+        }
+        for (hata, durum) in [(ag(net::NetError::Cancelled), "cancelled"), (ag(net::NetError::Paused), "paused"), (siradan(), "failed")] {
+            let o = Kp6Ortam::default();
+            *o.kur_hata.lock().unwrap() = Some(hata);
+            let r = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap();
+            assert_eq!(r["status"], durum, "{r}");
+            assert!(!uygun(), "profil kurulumu {durum}: doğrulanmamış sürüm yeniden başlatılabilir oldu");
+        }
+        let guncelleme = [
+            (Err(ag(net::NetError::Cancelled)), "cancelled"),
+            (Err(ag(net::NetError::Paused)), "paused"),
+            (Err(siradan()), "failed"),
+            (Ok(flow::GeriAlmaBilgisi::default()), "noop"),
+        ];
+        for (sonuc, durum) in guncelleme {
+            let o = Kp6Ortam::default();
+            *o.guncelle_sonuc.lock().unwrap() = Some(sonuc);
+            let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+            assert_eq!(r["status"], durum, "{r}");
+            assert!(!uygun(), "güncelleme {durum}: doğrulanmamış sürüm yeniden başlatılabilir oldu");
         }
         tauri::async_runtime::block_on(install_and_launch_ile(&Kp6Ortam::default(), &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap();
         assert!(uygun(), "başarılı profil kurulumu kaldırmadı");
         for (hata, sonra) in [(siradan(), true), (geri_alinamadi(), false)] {
             let o = Kp6Ortam::default();
             *o.onar_hata.lock().unwrap() = Some(hata);
-            assert!(tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).is_err());
+            let r = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap();
+            assert_eq!(r["status"], "failed", "{r}");
             assert_eq!(uygun(), sonra, "onarım");
         }
         tauri::async_runtime::block_on(repair_ile(&Kp6Ortam::default(), &st, kok.clone(), kp6_bos_manifest())).unwrap();
@@ -7185,6 +7498,17 @@ Connection: close
         let _ = h.join();
         assert_eq!(r["status"], "ready", "{r}");
         assert!(uygun(), "sağlık kapısından geçen güncelleme kaldırmadı");
+        // DC-14 (G5b8-TD-2): sağlık kapısı düştü ama geri alma BAŞARILI → eski sürüm kendiliğinden başlatılabilir (bayrak dikilmez)
+        let eski = install::runtime_old_dir(&kok).join("PEMF_Backend");
+        std::fs::create_dir_all(eski.join("_internal/frontend/dist")).unwrap();
+        std::fs::write(eski.join("_internal/frontend/dist/index.html"), b"<html>").unwrap();
+        std::fs::write(eski.join(pemf_launcher_core::platform::backend_exe_name()), b"ESKI-SURUM").unwrap();
+        let o = Kp6Ortam { kimlikli_hata: true, ..Default::default() };
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi { tam_takas: true, ..takas_app() }));
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        assert!(r["status"] == "rolled_back" && r["rollback_error"].is_null(), "{r}");
+        assert_eq!(kp6_exe_icerigi(&kok), b"ESKI-SURUM", "ÖN KOŞUL: eski sürüme dönülmedi");
+        assert!(uygun(), "başarıyla geri alınan sürüm kendiliğinden başlatılamaz sayıldı (açık pencere ölü arka uçta kalırdı)");
         // yalnız uygulama güncellendi, backend açılmadı ve YEDEK YOK → geri alma da düşer: doğrulanmamış sürüm canlıda
         assert!(!install::app_backup_dir(&kok).exists(), "ÖN KOŞUL: uygulama yedeği duruyor");
         let o = Kp6Ortam { kimlikli_hata: true, ..Default::default() };

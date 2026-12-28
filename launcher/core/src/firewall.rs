@@ -20,8 +20,9 @@
 //! UAC'siz olsun diye). Bu yüzden: DURUMU TESPİT ET, kullanıcıya SEBEBİ SÖYLE ve tek tıkla
 //! yükseltilmiş düzeltmeyi çalıştır.
 //!
-//! ⚠️ FAIL-OPEN: durum okunamıyorsa "kural var" sayılır. Yanlış bir "bağlantı engelli" uyarısı,
+//! ⚠️ FAIL-OPEN: durum okunamıyorsa UYARILMAZ. Yanlış bir "bağlantı engelli" uyarısı,
 //! çalışan bir kurulumda kullanıcıyı gereksiz UAC istemine iter ve uyarı körlüğü yaratır.
+//! DC-07 (2.4.4): ama "okunamadı" artık "kural var" ile AYNI sayılmaz (`Durum::Okunamadi`) — "Ayrıntı"da ve günlükte görünür.
 
 use std::path::Path;
 
@@ -122,8 +123,11 @@ const PORT_KAPSAMI: &str = r##"function PemfPortuKapsar($r, $port) { $pf = $r | 
 /// istemine itmeyi bitirir.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Durum {
-    /// İzin var (bizim kuralımız ya da Windows'un kendi izni) — ya da okunamadı (fail-open).
+    /// İzin var (bizim kuralımız ya da Windows'un kendi izni).
     Acik,
+    /// DC-07 (INC-C-36): durum OKUNAMADI (PowerShell başlatılamadı / betik düştü / sorgu "kural yok" dışında bir hata verdi). Uyarı DOĞURMAZ
+    /// (fail-open), ama "sorun yok" da denmez: telefon bağlanamıyorsa neden aranırken görünmelidir.
+    Okunamadi,
     /// Henüz kural YOK. Backend hiç dinlemediyse bu NORMALDİR; Windows kendi penceresini
     /// gösterecektir. Ancak backend çalıştıktan SONRA hâlâ yoksa mobil bağlantı kurulamaz.
     KuralYok,
@@ -286,12 +290,16 @@ const YETIM_ISLEVI: &str = r##"function PemfKuralYetim($r) { $af = $r | Get-NetF
 /// D5 I-1: (1) adlı kurallar ADIYLA değil İÇERİKLE sayılır (`ICERIK_ISLEVLERI`, port = çocuğun GERÇEK portu `api_port`);
 /// (2) Windows'un kendi izni API portunu kapsamalı (`PORT_KAPSAMI`) ve kendi adlı kurallarımız orada SAYILMAZ (onlar (1)'de
 /// içerikle ölçülür — yoksa 8000'lik ya da dar profilli kendi kuralımız "Windows izni" diye geçerdi).
+///
+/// DC-07 (INC-C-36): adlı kural sorgusunun hatası toplanır (`$sorgu`); "bu adda kural yok" (`ObjectNotFound`) dışındaki her hata (güvenlik
+/// duvarı hizmeti kapalı, WMI bozuk, yetki) "kural yok" DEĞİL "okunamadı" demektir. İzin ya da Block kesin bulunduysa o söylenir.
 fn durum_betigi(backend_exe: Option<&Path>, api_port: u16) -> String {
     let adli = format!(
-        "$p='{p}'; {islevler}\
-         $a = @(@(Get-NetFirewallRule -DisplayName '{api}' -ErrorAction SilentlyContinue) + @(Get-NetFirewallRule -DisplayName '{eski_api}' -ErrorAction SilentlyContinue) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'TCP' {tcp}) }}); \
-         $b = @(@(Get-NetFirewallRule -DisplayName '{kesif}' -ErrorAction SilentlyContinue) + @(Get-NetFirewallRule -DisplayName '{eski_kesif}' -ErrorAction SilentlyContinue) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'UDP' {udp}) }}); \
-         $adli = [bool]($a.Count -gt 0 -and $b.Count -gt 0); ",
+        "$p='{p}'; $sorgu = @(); {islevler}\
+         $a = @(@(Get-NetFirewallRule -DisplayName '{api}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) + @(Get-NetFirewallRule -DisplayName '{eski_api}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'TCP' {tcp}) }}); \
+         $b = @(@(Get-NetFirewallRule -DisplayName '{kesif}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) + @(Get-NetFirewallRule -DisplayName '{eski_kesif}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'UDP' {udp}) }}); \
+         $adli = [bool]($a.Count -gt 0 -and $b.Count -gt 0); \
+         $kor = [bool](@($sorgu | Where-Object {{ $_ -and \"$($_.CategoryInfo.Category)\" -ne 'ObjectNotFound' }}).Count -gt 0); ",
         p = backend_exe.map(|e| ps_kacis(&e.to_string_lossy())).unwrap_or_default(),
         islevler = ICERIK_ISLEVLERI,
         api = KURAL_API,
@@ -302,7 +310,7 @@ fn durum_betigi(backend_exe: Option<&Path>, api_port: u16) -> String {
         udp = DISCOVERY_PORT,
     );
     match backend_exe {
-        None => format!("{adli} if ($adli) {{ 'VAR' }} else {{ 'YOKSA' }}"),
+        None => format!("{adli} if ($adli) {{ 'VAR' }} elseif ($kor) {{ 'OKUNAMADI' }} else {{ 'YOKSA' }}"),
         Some(p) => {
             let p = ps_kacis(&p.to_string_lossy());
             format!(
@@ -319,7 +327,7 @@ fn durum_betigi(backend_exe: Option<&Path>, api_port: u16) -> String {
                          elseif ($rr.Action -eq 'Allow' -and @('{api}', '{kesif}', '{eski_api}', '{eski_kesif}') -notcontains $rr.DisplayName -and (PemfPortuKapsar $rr {tcp})) {{ $izin = $true }} \
                        }} }} }} \
                  }} catch {{ }} \
-                 if ($engel) {{ 'ENGEL' }} elseif ($adli -or $izin) {{ 'VAR' }} else {{ 'YOKSA' }}",
+                 if ($engel) {{ 'ENGEL' }} elseif ($adli -or $izin) {{ 'VAR' }} elseif ($kor) {{ 'OKUNAMADI' }} else {{ 'YOKSA' }}",
                 kapsam = PORT_KAPSAMI,
                 api = KURAL_API,
                 kesif = KURAL_KESIF,
@@ -331,7 +339,7 @@ fn durum_betigi(backend_exe: Option<&Path>, api_port: u16) -> String {
     }
 }
 
-/// Kurallar var mı? Okunamazsa `Acik` (fail-open — bkz. modül notu).
+/// Kurallar var mı? Okunamazsa `Okunamadi` (uyarı yok — bkz. modül notu).
 ///
 /// `backend_exe` verilirse Windows'un kendi otomatik izni de sayılır (bkz. `durum_betigi`).
 /// `api_port`: launcher çocuğunun GERÇEK portu (`api_portu`) — kural o portu kapsamalı (D5 I-1).
@@ -353,24 +361,20 @@ fn durum_kos(program: &str, backend_exe: Option<&Path>, api_port: u16) -> Durum 
         .output();
     match cikti {
         Ok(o) => durum_yorumla(o.status.success(), &o.stdout),
-        // Okunamadı → ENGELLEME. Yanlış uyarı, uyarı körlüğü yaratır.
-        Err(_) => Durum::Acik,
+        // Başlatılamadı → uyarı yok (yanlış uyarı, uyarı körlüğü yaratır) ama "izin var" da denmez.
+        Err(_) => Durum::Okunamadi,
     }
 }
 
-/// Durum betiğinin çıktısı → `Durum`. Betik başarısız bittiyse `Acik` (fail-open — bkz. modül notu).
+/// Durum betiğinin çıktısı → `Durum`. Betik düştüyse ya da bilinen bir sonuç yazmadıysa `Okunamadi` (DC-07) — "VAR" açıkça yazılmalı.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn durum_yorumla(basarili: bool, stdout: &[u8]) -> Durum {
-    if !basarili {
-        return Durum::Acik;
-    }
     let s = String::from_utf8_lossy(stdout);
-    if s.contains("ENGEL") {
-        Durum::Engelli
-    } else if s.contains("YOKSA") {
-        Durum::KuralYok
-    } else {
-        Durum::Acik
+    match (basarili, s.trim()) {
+        (true, "ENGEL") => Durum::Engelli,
+        (true, "YOKSA") => Durum::KuralYok,
+        (true, "VAR") => Durum::Acik,
+        _ => Durum::Okunamadi,
     }
 }
 
@@ -511,25 +515,29 @@ mod tests {
         // program kolu ölçülür; betiğin kendisi yalnız `mod golge`de GÖLGE NetSecurity ile koşar
         // (kapı: launcher/tests/test_launcher_firewall_testleri_GERCEK_guvenlik_duvarini_OKUMAZ_D5.py).
         for (basarili, cikti, beklenen) in [
-            (true, "ENGEL", Durum::Engelli),
-            (true, "YOKSA", Durum::KuralYok),
-            (true, "VAR", Durum::Acik),
-            (true, "", Durum::Acik),
-            (false, "YOKSA", Durum::Acik),
-            (false, "ENGEL", Durum::Acik),
+            (true, "ENGEL\r\n", Durum::Engelli),
+            (true, "YOKSA\r\n", Durum::KuralYok),
+            (true, "VAR\r\n", Durum::Acik),
+            // DC-07 (INC-C-36): düşen / boş / bilinmeyen sonuç "sorun yok" DEĞİL — ayrı durum (uyarı yine yok)
+            (true, "OKUNAMADI\r\n", Durum::Okunamadi),
+            (true, "", Durum::Okunamadi),
+            (true, "beklenmedik", Durum::Okunamadi),
+            (false, "YOKSA", Durum::Okunamadi),
+            (false, "ENGEL", Durum::Okunamadi),
+            (false, "VAR", Durum::Okunamadi),
         ] {
             let d = durum_yorumla(basarili, cikti.as_bytes());
             assert!(matches!(
                 d,
-                Durum::Acik | Durum::KuralYok | Durum::Engelli | Durum::Gereksiz
+                Durum::Acik | Durum::KuralYok | Durum::Engelli | Durum::Okunamadi | Durum::Gereksiz
             ));
             assert_eq!(d, beklenen, "betik çıktısı {cikti:?} (başarılı={basarili}) yanlış yorumlandı — fail-open sözleşmesi");
         }
         #[cfg(windows)]
         assert_eq!(
             durum_kos("pemf-k5-olmayan-powershell", None, crate::install::DEFAULT_PORT),
-            Durum::Acik,
-            "PowerShell başlatılamayınca durum fail-open (Acik) dönmedi — yanlış 'bağlantı engelli' uyarısı gereksiz UAC'ye iter"
+            Durum::Okunamadi,
+            "PowerShell başlatılamayınca durum 'okunamadı' dönmedi — 'engelli' gereksiz UAC'ye iter, 'açık' ise nedeni gizler (DC-07)"
         );
     }
 
@@ -1320,6 +1328,26 @@ mod tests {
             assert_eq!(r["k_varsayilan_8000"].olay, vec![yeni(&api(8000)), yeni(&kesif())], "port parametresi kurala geçmiyor");
         }
 
+        /// DC-07 (INC-C-36): adlı kural sorgusu "kural yok" DIŞINDA bir hatayla düşerse sonuç OKUNAMADI — "kural yok" yanlış alarm, "var" ise
+        /// nedeni gizlemek olurdu. Kesin bulunan Windows izni / Block yine söylenir.
+        #[test]
+        fn KRITIK_DC07_sorgu_DUSERSE_okunamadi_der_kesin_bulunani_ORTMEZ() {
+            type Vaka = (&'static str, Vec<Kural>, Option<&'static str>, &'static str, &'static str);
+            let vakalar: Vec<Vaka> = vec![
+                ("k_yok", vec![], Some(EXE), "sorgu_hata", "OKUNAMADI"),
+                ("k_yok_exesiz", vec![], None, "sorgu_hata", "OKUNAMADI"),
+                ("k_win_izin", vec![win("TCP", "Any", "Allow")], Some(EXE), "sorgu_hata", "VAR"),
+                ("k_win_block", vec![win("TCP", "Any", "Block")], Some(EXE), "sorgu_hata", "ENGEL"),
+                ("k_arizasiz", vec![], Some(EXE), "", "YOKSA"),
+            ];
+            let s: Vec<_> = vakalar.iter().map(|(ad, k, exe, ayar, _)| (*ad, k.clone(), durum_betik(*exe, COCUK), 1u8, *ayar)).collect();
+            let r = golge_kos_ayarli(&s);
+            temiz(&r);
+            for (ad, _, _, _, beklenen) in &vakalar {
+                assert_eq!(r[*ad].cikti, *beklenen, "{ad}");
+            }
+        }
+
         #[test]
         fn KRITIK_I1_durum_ayni_adli_BOZUK_kurali_VAR_saymaz_portu_COCUKTAN_olcer() {
             let e = Some(EXE);
@@ -1391,8 +1419,10 @@ function Get-NetFirewallRule {
             return
         }
         if (-not $DisplayName) { return @($script:Tablo) }
+        # DC-07 arıza düğmesi: güvenlik duvarı hizmeti / WMI yanıt vermiyor (kural YOK demek değil)
+        if ($script:SorguHata) { Write-Error 'The service cannot be started (golge)' -Category ResourceUnavailable; return }
         $bulunan = @($script:Tablo | Where-Object { $_.DisplayName -like $DisplayName })
-        if ($bulunan.Count -eq 0) { Write-Error "No MSFT_NetFirewallRule objects found with property 'DisplayName' equal to '$DisplayName'."; return }
+        if ($bulunan.Count -eq 0) { Write-Error "No MSFT_NetFirewallRule objects found with property 'DisplayName' equal to '$DisplayName'." -Category ObjectNotFound; return }
         $bulunan
     }
 }
@@ -1456,6 +1486,7 @@ foreach ($n in @('Get-NetFirewallRule', 'New-NetFirewallRule', 'Remove-NetFirewa
 function Yukle($Kurallar, [string]$Ayar) {
     $script:Tablo.Clear(); $script:Filtre.Clear(); $script:Olay.Clear(); $script:Silinemez = @(); $script:Sayac = 0
     $script:YeniHata = ($Ayar -eq 'yeni_hata')
+    $script:SorguHata = ($Ayar -eq 'sorgu_hata')
     foreach ($k in @($Kurallar)) {
         $script:Sayac++
         $n = "kural-$($script:Sayac)"

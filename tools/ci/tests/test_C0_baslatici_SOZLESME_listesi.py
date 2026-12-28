@@ -111,14 +111,25 @@ _R242_BASLATICI = {
 _R243_BASLATICI = {
     "launcher/core/src/manifest.rs",  # K7 (C:G3): uygulama notu belge yorumu — kaynak kısa not (`kart`), `baslatici` komut adı (yalnız yorum)
     "launcher/app/kapsam_siniflari.json",  # INC-C-35 (2)(3)(7): yeni salt okur komutun kapsam sınıfı (KP-3 defteri; ikiliye girmez)
-    "launcher/.cargo/audit.toml",  # R3 (Y740): cargo-audit yapılandırması — tao RUSTSEC-2026-0717 (yalnız Linux / BSD); derlemeye ve ikiliye girmez
+    "launcher/.cargo/audit.toml",  # R3 (Y740) tao istisnası, 2.4.4 DC-13'te silindi (cargo-audit yapılandırması; derlemeye ve ikiliye girmez)
 }
 
-#: C5 / C8 / C10 (istem 91 · Y758 / Y770): araç, sunucu ve test klasörleri taşındı; bu beş dosyada YALNIZ yorumdaki yol değişti (auth + net: C8, extract: C10). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
+#: R244 (istem 143 DC · 2.4.4): yayındaki 2.4.3'ten sonra ilk kez KODU değişen başlatıcı dosyaları (ötekiler yukarıdaki listelerde) — DAR.
+_R244_BASLATICI = {
+    "launcher/core/src/firewall.rs",  # DC-07 (INC-C-36): durum sorgusu düşerse "sorun yok" değil "okunamadı"
+    "launcher/core/src/lib.rs",  # DC-01 / BG97: iki yeni modülün kaydı
+    "launcher/core/src/single_instance.rs",  # DC-01 (INC-C-36): ikinci başlatıcı açık olanı öne getirir (yeni)
+    "launcher/core/src/overall_progress.rs",  # BG97: akışın tek toplam yüzdesi (yeni)
+    *(
+        f"launcher/app/ui/fonts/inter-{k}.woff2" for k in (400, 600, 700, 800)
+    ),  # TG 61: uygulamanın yazı tipi, ağsız (yeni)
+    "launcher/app/ui/fonts/OFL.txt",  # TG 61: yazı tipinin lisansı
+}
+
+#: C5 / C8 / C10 (istem 91 · Y758 / Y770): araç, sunucu ve test klasörleri taşındı; bu dört dosyada YALNIZ yorumdaki yol değişti (auth + net: C8, extract: C10). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
 #: tabanıyla birebir olmalı (`test_KRITIK_C5_yalniz_YORUM…`).
 _C5_YALNIZ_YORUM = {
     "launcher/core/src/dil.rs",
-    "launcher/core/src/firewall.rs",
     "launcher/core/src/auth.rs",
     "launcher/core/src/net.rs",
     "launcher/core/src/extract.rs",
@@ -147,15 +158,17 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
-    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI | _C5_YALNIZ_YORUM
+    izinli = (
+        _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI | _R244_BASLATICI | _C5_YALNIZ_YORUM
+    )
     disarida = [s for s in degisen if not s.startswith(_TEST_KOKLERI) and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
 
 #: INC-C-25 (R4a-2 R4a2-TD-3): yukarıdaki kapı 1.9.54'ten beri BİRİKİMLİ (listelerin birleşimi) — 2.4.3'te değişen dosyaların hepsi önceki
 #: listelerde olduğu için bilinçsiz bir değişikliği görmüyordu. Bu küme 2.4.3'ün KENDİ tabanından (yayındaki 2.4.2 = `80206ea2`) bilinçli
-#: başlatıcı değişiklikleridir; her satır maddesiyle. R3'ün sürüm dosyaları ÖNCEDEN yazılı (yayın anında yeni kırmızı doğmasın). 2.4.4'te taban
-#: 2.4.3'ün yayın commit'i, liste `_R244_…` olur.
+#: başlatıcı değişiklikleridir; her satır maddesiyle. 2.4.3 YAYINLANDI → bu aralık KAPALI (`_R243_TABAN` … `_R244_TABAN`), kayıt olarak kalır;
+#: açık dalı `_R244_KENDI_TABANINDAN` tutar.
 _R243_TABAN = "80206ea26b13a64f95d8d278f2ab5de0a0cb35cb"
 _R243_KENDI_TABANINDAN = {
     "launcher/app/src/kabuk.rs": "SHP-3 (C:G3): pencere yüklendi olayı · INC-C-35 (2)(3) kendiliğinden başlatma sorgusu",
@@ -178,25 +191,64 @@ _R243_KENDI_TABANINDAN = {
 }
 
 
-def test_KRITIK_INC_C25_2_4_3_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede():
-    """2.4.2 yayınından bu yana değişen her başlatıcı ürün dosyası `_R243_KENDI_TABANINDAN`'da gerekçesiyle (Rust test dosyaları hariç).
+#: R244 (2.4.4, istem 143): taban yayındaki 2.4.3 (`e65b5ae0`). Sürüm dosyaları ÖNCEDEN yazılı (yayın anında yeni kırmızı doğmasın).
+_R244_TABAN = "e65b5ae03643eca1a46a88fcc79c1d966bfd4486"
+_R244_KENDI_TABANINDAN = {
+    "launcher/app/src/kabuk.rs": "DC-01 tek pencere + kilit nedeni · DC-05 pencere yönlendirme (yol yorumları: C5 / C8)",
+    "launcher/app/src/main.rs": "DC-01 / 04 / 05 / 06 / 08: kurtarma kilitle, durdurma sonrası hata, yanıtsız arka uç, geri alma sonucu",
+    "launcher/app/ui/index.html": "DC-02 … DC-06 tek durum kaynağı · BG85 / 86 / 97 / 98 · TG 60–62 (test yolu yorumları: C10)",
+    "launcher/app/ui/i18n_katalog.js": "launcher_uret.py çıktısı (tr / en.json ile birlikte)",
+    "launcher/i18n/tr.json": "DC-03 … DC-12 · BG86 / 97 / 98 · TG 62 (TR)",
+    "launcher/i18n/en.json": "aynı anahtarlar (EN)",
+    "launcher/core/src/backend.rs": "DC-06 yanıtsız arka uç yoklaması (yol yorumları: C5 / C8)",
+    "launcher/core/src/install.rs": "DC-01 kilit yoklaması gerçek · DC-10 Masaüstü'ndeki eski CSV'ler · DS-10 etkisiz PII ayarı kalkar",
+    "launcher/core/src/firewall.rs": "DC-07 durum okunamadı ≠ sorun yok",
+    "launcher/core/src/flow.rs": "DC-01 kurtarma kilitle · DC-08 `runtime.old` yokken geri alma HATA, açılamayan paket döngü kırıcıda",
+    "launcher/core/src/manifest.rs": "yalnız belge yorumu (C5 / C6 yolları)",
+    "launcher/core/src/lib.rs": "DC-01 / BG97: `single_instance` ve `overall_progress` modüllerinin kaydı",
+    "launcher/core/src/single_instance.rs": "DC-01 (yeni): ikinci başlatıcı açık olanı öne getirir",
+    "launcher/core/src/overall_progress.rs": "BG97 (yeni): akışın tek toplam yüzdesi",
+    "launcher/core/src/guncelleme_onayi.rs": "DC-08: kurulamayan paket özette ayrı söylenir",
+    **{
+        f"launcher/app/ui/fonts/inter-{k}.woff2": "TG 61 (yeni): uygulamanın yazı tipi, ağsız"
+        for k in (400, 600, 700, 800)
+    },
+    "launcher/app/ui/fonts/OFL.txt": "TG 61 (yeni): yazı tipinin lisansı",
+    "launcher/app/kapsam_siniflari.json": "DC-01 / DC-07: yeni ince kabukların kapsam sınıfı (KP-3 defteri)",
+    "launcher/app/windows/hooks.nsi": "launcher_uret.py çıktısı + C10 yol yorumları",
+    "launcher/Cargo.toml": "yayın: sürüm 2.4.4 (sync_versions)",
+    "launcher/Cargo.lock": "DC-13 (INC-C-40): Tauri 2.12.7 → tao 0.37.3 (RUSTSEC-2026-0717) · yayın: sürüm 2.4.4",
+    "launcher/app/tauri.conf.json": "yayın: sürüm 2.4.4 (sync_versions)",
+    "launcher/README.md": "BAYATLAMA: komut listesi / yollar (belge)",
+    "launcher/.cargo/audit.toml": "DC-13: tao RUSTSEC-2026-0717 ve unic-* satırları silindi (paketler kilitten çıktı)",
+}
+
+
+@pytest.mark.parametrize(
+    "taban_sha, uc, liste, ad",
+    [
+        (_R243_TABAN, _R244_TABAN, _R243_KENDI_TABANINDAN, "2.4.3 (kapalı)"),
+        (_R244_TABAN, "HEAD", _R244_KENDI_TABANINDAN, "2.4.4"),
+    ],
+    ids=["2.4.3", "2.4.4"],
+)
+def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(taban_sha, uc, liste, ad):
+    """Önceki yayından bu yana değişen her başlatıcı ürün dosyası sürümün kendi listesinde gerekçesiyle (Rust test dosyaları hariç).
     Geçmişsiz klonda ATLAMAZ (D sınıfı deftere giremez) — KIRMIZI, nedenini söyler (CI tam geçmişle çeker)."""
     r = subprocess.run(
-        ["git", "diff", "--name-only", f"{_R243_TABAN}...HEAD", "--", "launcher"],
+        ["git", "diff", "--name-only", f"{taban_sha}...{uc}", "--", "launcher"],
         cwd=KOK,
         capture_output=True,
         text=True,
         timeout=60,
     )
-    assert r.returncode == 0, (
-        f"2.4.2 yayın commit'i ({_R243_TABAN[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
-    )
+    assert r.returncode == 0, f"yayın commit'i ({taban_sha[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]
-    disarida = [s for s in degisen if s not in _R243_KENDI_TABANINDAN and s not in _C5_YALNIZ_YORUM]
+    disarida = [s for s in degisen if s not in liste and s not in _C5_YALNIZ_YORUM]
     assert not disarida, (
-        f"INC-C-25: 2.4.3'te başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
+        f"INC-C-25: {ad} başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
     )
-    assert all(len(g) >= 10 for g in _R243_KENDI_TABANINDAN.values()), "gerekçesiz satır"
+    assert all(len(g) >= 10 for g in liste.values()), "gerekçesiz satır"
 
 
 @pytest.mark.parametrize("dosya", sorted(_C5_YALNIZ_YORUM))

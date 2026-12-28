@@ -25,9 +25,11 @@ pub mod manifest;
 pub mod model_listesi;
 pub mod net;
 pub mod onbellek;
+pub mod overall_progress;
 pub mod paylasim;
 pub mod platform;
 pub mod secret_store;
+pub mod single_instance;
 pub mod verify;
 
 // KP-4 (istem 42): yalnız TEST — kaynak çapası yardımcıları (davranış koruyan yeniden düzenlemenin SABİTLEYEN kapıları).

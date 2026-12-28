@@ -17,6 +17,8 @@ arama yapan kapılar bu yüzden yanlış-yeşil/yanlış-kırmızı verir — S6
 
 import json
 import re
+import shutil
+import subprocess
 
 import pytest
 
@@ -233,15 +235,101 @@ def test_KRITIK_INC_C34_kapi_KALDIRMA_sorusunu_GERCEK_metinle_iki_dilde_olcer(tm
             x["cont"],
         )
         assert "PEMF_System" in k["ayrinti"] and "Roaming" in k["ayrinti"] and "{{" not in k["ayrinti"], k["ayrinti"]
-        # INC-C-35 (1): en uzun hâl artık veri klasörünün dışındaki dört kaydı da taşır
-        dis = [x[ad].split("{{")[0] for ad in ("uninDisCsv", "uninDisCsv", "uninDisRapor", "uninDisYedek")]
-        assert [s[: len(o)] for s, o in zip(k["ayrinti"].split("\n")[-4:], dis)] == dis, k["ayrinti"]
+        # INC-C-35 (1) + DC-10: en uzun hâl veri klasörünün dışındaki altı kaydı da taşır; TG 62: uzun metin "Ayrıntı"nın başında
+        dis = [
+            x[ad].split("{{")[0]
+            for ad in (
+                "uninDisCsv",
+                "uninDisCsv",
+                "uninDisRapor",
+                "uninDisMasaustuCsv",
+                "uninDisMasaustuYedek",
+                "uninDisYedek",
+            )
+        ]
+        assert [s[: len(o)] for s, o in zip(k["ayrinti"].split("\n")[-6:], dis)] == dis, k["ayrinti"]
+        assert k["ayrinti"].startswith(x["uninBodyAyrinti"]), k["ayrinti"]
     blok = m.LAUNCHER_INJECT[m.LAUNCHER_INJECT.index('if (v === "kaldir"') :]
     assert '$("confirm-ayrinti").open=true' in blok.split("return;")[0], "en uzun hâl (Ayrıntı açık) ölçülmüyor"
     # INC-C-35 (8) TD-4: kapı düğmeyi ölçmeden önce kaydırıyordu → `position: sticky` silinse de "OK" derdi
     assert {k["css"] for k in m.KALDIR_KRITIK if k.get("kaydirmadan")} == {"#confirm-no", "#confirm-yes"}
     assert m.METRIK_JS.index("ilkHal.set(") < m.METRIK_JS.index("scrollIntoView("), "kaydırmadan önceki hâl ölçülmüyor"
     assert "ilkHal.get(k.ad) === false ? 'KAYDIRINCA'" in m.METRIK_JS
+
+
+#: METRIK_JS'in okuduğu kadar tarayıcı: 540 px pencere; `scrollIntoView` öğeyi görünür alana getirir (gerçek sayfadaki gibi).
+_SAHTE_TARAYICI = r"""
+const vh = 540; globalThis.innerWidth = 700; globalThis.innerHeight = vh;
+class Oge { constructor(id, top, left) { this.id = id; this.tagName = "BUTTON"; this.innerText = id; this.top = top; this.left = left; this.children = []; }
+  getBoundingClientRect() { return { left: this.left, right: this.left + 120, top: this.top, bottom: this.top + 40, width: 120, height: 40 }; }
+  getAttribute() { return null; } closest() { return null; } contains(e) { return e === this; } scrollIntoView() { this.top = Math.min(this.top, vh - 60); } }
+const ogeler = { "#altta": new Oge("altta", 900, 10), "#sabit": new Oge("sabit", 480, 200), "#kayan": new Oge("kayan", 900, 400) };
+const govde = { scrollWidth: 700, scrollHeight: 540, style: {} };
+const gizli = new Oge("gizli", 0, 0); gizli.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 });
+const bolum = { children: [gizli, new Oge("baslik", __UST__, 0)] }, ana = Object.assign(new Oge("ana", 77, 0), { scrollWidth: 700, clientWidth: 700, querySelectorAll: () => [] });
+const tek = { main: ana, header: new Oge("ust", 37, 0), "main section:not([hidden])": bolum };
+globalThis.document = { body: govde, documentElement: govde, scrollingElement: govde, querySelector: (s) => tek[s] || null,
+  querySelectorAll: (s) => (ogeler[s] ? [ogeler[s]] : []), elementFromPoint: (x, y) => Object.values(ogeler).find((o) => x >= o.left && x <= o.left + 120 && y >= o.top && y <= o.top + 40) || null };
+globalThis.window = { scrollTo() {} }; globalThis.requestAnimationFrame = (f) => setImmediate(f);
+globalThis.getComputedStyle = () => ({ visibility: "visible", display: "block", opacity: "1" });
+"""
+
+
+def _metrik(tmp_path, kritik: list[dict], ust: int = 100) -> dict:
+    node = shutil.which("node")
+    if node is None and not capraz.ZORUNLU:
+        pytest.skip("node yok")
+    spec = json.dumps({"kritik": kritik, "dokunmaMin": 24, "ustKesik": True})
+    js = tmp_path / "metrik.js"
+    js.write_text(
+        _SAHTE_TARAYICI.replace("__UST__", str(ust))
+        + "Promise.resolve("
+        + _responsive_kapisi().METRIK_JS.replace("%SPEC%", spec).strip()
+        + ").then((o) => console.log(JSON.stringify(o)));",
+        encoding="utf-8",
+    )
+    r = subprocess.run([node, str(js)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads(r.stdout)
+
+
+def test_KRITIK_TG60_ustten_kesik_olcumu_ilk_GORUNUR_ogeye_bakar(tmp_path):
+    """Soru varken onay işareti gizlidir (kutusu 0,0) → "üstten kesik" ölçümü ilk GÖRÜNÜR öğeye bakar; o öğe gerçekten kesikse yakalar."""
+    assert _metrik(tmp_path, [], ust=100)["ustKesik"]["kesik"] is False
+    assert _metrik(tmp_path, [], ust=40)["ustKesik"]["kesik"] is True
+
+
+def test_KRITIK_DC14_kapi_kaydirinca_gorunen_SABIT_dugmeyi_KAYDIRINCA_sayar(tmp_path):
+    """DC-14 (G5b8-TD-5): yukarıdaki üç iddia metne bakar; ölçümün KENDİSİ burada koşar — ilk hâli ölçmeyen kapı kaydırınca görünen
+    düğmeye 'OK' derdi. `kaydirmadan` istemeyen öğe için kaydırınca görünmek YETER."""
+    kritik = [
+        {"ad": "altta", "css": "#altta", "kaydirmadan": True},
+        {"ad": "sabit", "css": "#sabit", "kaydirmadan": True},
+        {"ad": "kayan", "css": "#kayan"},
+    ]
+    durumlar = [(k["ad"], k["durum"]) for k in _metrik(tmp_path, kritik)["kritik"]]
+    assert durumlar == [("altta", "KAYDIRINCA"), ("sabit", "OK"), ("kayan", "OK")], durumlar
+
+
+def test_KRITIK_TG60_guncelleme_sorusu_iki_dilde_EN_KUCUK_pencerede_de_olculur(tmp_path):
+    m = _responsive_kapisi()
+    pencere = json.loads(_CONF.read_text(encoding="utf-8"))["app"]["windows"][0]
+    assert (pencere["minWidth"], pencere["minHeight"], False) in m.GORUNUMLER["launcher"], (
+        "pencerenin izin verilen en küçük boyu ölçülmüyor"
+    )
+    m.launcher_varyanti_hazirla(tmp_path)
+    kopya = tmp_path / "_launcher" / "index.html"
+    sorular = json.loads(re.search(r"var q=(\{.*?\})\[v\], b=", kopya.read_text(encoding="utf-8")).group(1))
+    for durum, dil in (("soru", "tr"), ("soru_en", "en")):
+        x = json.loads((_KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ui"]
+        assert {"#onay-evet", "#onay-hayir", "#btn-start"} == {
+            k["css"] for k in m.HEDEFLER["launcher"][durum]["kritik"]
+        }
+        assert (sorular[durum]["baslik"], sorular[durum]["evet"]) == (x["onayBaslik"], x["onayGuncelle"])
+        assert len(sorular[durum]["satirlar"]) == 4 and "{{" not in json.dumps(sorular[durum]), sorular[durum]
+    assert sorted(f.name for f in (kopya.parent / "fonts").glob("*.woff2")) == sorted(
+        f.name for f in (_UI.parent / "fonts").glob("*.woff2")
+    ), "kapı yedek yazı tipiyle ölçer"
 
 
 def test_KRITIK_INC_C34_onay_penceresinde_metin_KAYAR_dugmeler_ALTTA_SABIT():

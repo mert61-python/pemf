@@ -461,7 +461,7 @@ def _akis_parcalari() -> list[str]:
         d.fonksiyon(
             h, "async function durdurulanUygulamayiBaslat(hata)"
         ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-        "let backendDurduruldu = false, uygulamaKapali = false, pausedOp = false; async function syncRunningState() {}",
+        "let pausedOp = false; async function syncRunningState() {}",
         "let lastProfiles = []; function showPaused() {} function indet() {}",
     ]
 
@@ -561,7 +561,9 @@ def test_KRITIK_INC_C15_onarima_yonlendiren_hata_HAZIR_ekraninda_AYARLAR_panelin
             d.fonksiyon(h, "function fail(msg)"),
             d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
             d.varsa_islev(h, "function onarimYoluSoyler(metin)"),
-            d.varsa_islev(h, "function hataGorunsun()"),  # INC-C-20: fail() hata kutusunu görünür alana getirir
+            d.varsa_islev(
+                h, "function hataGorunsun(laterLayout)"
+            ),  # INC-C-20: fail() hata kutusunu görünür alana getirir
         ],
         tmp_path,
         dil=dil,
@@ -601,7 +603,7 @@ def _hata_parcalari() -> list[str]:
             d.fonksiyon(h, "function fail(msg)"),
             d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
             d.varsa_islev(h, "function onarimYoluSoyler(metin)"),
-            d.varsa_islev(h, "function hataGorunsun()"),
+            d.varsa_islev(h, "function hataGorunsun(laterLayout)"),
             "let panelAciliyor = false;",
             d.varsa_islev(h, "function panelAcilisiniKoru()"),
             d.varsa_satir(h, "new ResizeObserver("),
@@ -632,8 +634,9 @@ def test_KRITIK_INC_C20_hata_paneli_acinca_HATA_KUTUSU_gorunur_alana_gelir_GEC_g
   // ... ve refreshEnv zincirinin notu (güvenlik duvarı / yedek) kutunun hemen üstündeki #notice'e düşer
   globalThis.KAYDIRILAN = []; notice("GEC-NOT"); yerlesimDegisti("notice"); OUT.bildirim = kaydirma();
   globalThis.KAYDIRILAN = []; yerlesimDegisti("paylasim"); OUT.paylasim = kaydirma();
-  // INC-C-10 ilkesi: Hazır DIŞINDA kaydırılmaz (kullanıcının yeri kaymaz); hata gizliyken kaydırılmaz
-  EKRAN = "s-select"; globalThis.KAYDIRILAN = []; fail(t().rtRollbackFail); yerlesimDegisti("notice"); OUT.secimde = kaydirma();
+  // BG85 (istem 143 DC): YENİ hata seçim ekranında da görünür alana gelir; INC-C-10 ilkesi sürer: orada GEÇ yerleşim kullanıcının yerini kaydırmaz
+  EKRAN = "s-select"; globalThis.KAYDIRILAN = []; fail(t().rtRollbackFail); OUT.secimde = kaydirma();
+  globalThis.KAYDIRILAN = []; yerlesimDegisti("notice"); OUT.secimdeGec = kaydirma();
   EKRAN = "s-ready"; $("error").hidden = true; globalThis.KAYDIRILAN = []; yerlesimDegisti("s-ready"); OUT.gizli = kaydirma();
 """,
         _hata_parcalari(),
@@ -653,7 +656,10 @@ def test_KRITIK_INC_C20_hata_paneli_acinca_HATA_KUTUSU_gorunur_alana_gelir_GEC_g
     assert out["bildirim"] == nearest and out["paylasim"] == nearest, (
         f"INC-C-20: kutunun üstüne GEÇ gelen not / kart hata kutusunu dışarı itti: {out}"
     )
-    assert out["secimde"] == [] and out["gizli"] == [], f"Hazır dışında ya da hata yokken sayfa kaydırıldı: {out}"
+    assert out["secimde"] == nearest, f"BG85: seçim ekranındaki YENİ hata görünür alana getirilmedi: {out}"
+    assert out["secimdeGec"] == [] and out["gizli"] == [], (
+        f"seçim ekranında geç yerleşimle ya da hata yokken sayfa kaydırıldı: {out}"
+    )
 
 
 def test_INC_C20_kaynak_SOZLESMESI_gozlemci_HATA_kutusunun_USTUNDEKI_kutulari_izler():

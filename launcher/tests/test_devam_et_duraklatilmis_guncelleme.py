@@ -27,6 +27,7 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import baslatici_sira_duzenegi as duzenek
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
@@ -99,7 +100,10 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(
                 ham, "async function durdurulanUygulamayiBaslat(hata)"
             ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-            "let backendDurduruldu = false, uygulamaKapali = false; async function syncRunningState() {}",
+            *duzenek.state_parts(
+                without=("placeNotice", "drawClosedMessage")
+            ),  # DC-02: arka ucun tek durum kaynağı + akış sonu
+            "let dlActive = false, pctFloor = 0; function setRunningUi() {} async function syncRunningState() {}",
             try_rt,
         ]
     )

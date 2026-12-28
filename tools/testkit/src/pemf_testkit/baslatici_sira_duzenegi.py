@@ -142,6 +142,8 @@ function askConfirm(baslik, govde, cb, opts) { KAYIT.onay.push({ baslik, cb }); 
 async function refreshEnv() { return envCache; }
 let OTURUM = { logged_in: true }; async function refreshAuth() { authed = !!OTURUM.logged_in; if (OTURUM.offline) setOffline(true); return OTURUM; }
 async function guncellemeyiDegerlendir() { return ""; }
+function setRunningUi() {} function depolamaCiz() {} function renderChips() {}
+async function syncRunningState() {} async function durdurulanUygulamayiBaslat() {}
 """
 
 _ARKA = r"""
@@ -151,6 +153,125 @@ __SENARYO__
   console.log(JSON.stringify(OUT));
 })().catch((e) => { console.log(JSON.stringify({ CRASH: String((e && e.stack) || e) })); });
 """
+
+
+def state_parts(without: tuple[str, ...] = ()) -> list[str]:
+    """DC (istem 143): akışların ORTAK gerçek parçaları — arka ucun tek durum kaynağı (`backendState`), akış sonu, gerçek ekran, kartın yeri,
+    toplam yüzde. `kos` bunları kendisi ekler; kendi düzeneğini kuran testler listeyi kullanır (`without`: o düzeneğin sahte DOM'unun
+    taşıyamadığı işlev adları). `let` satırları yalnız BİR kez eklenir."""
+    h = ham()
+    lines = (
+        "let backendState = ",
+        "const CLOSED_TEXT = ",
+        "let prefetchFloor = ",
+        "let fwUnread = ",
+        "let cancelAsking = ",
+        "const partNo = ",
+    )
+    functions = (
+        "function downloadShare(p, floor)",
+        "function keepShare(p)",
+        "function setBackendState(state, reason)",
+        "async function flowAnswered(r)",
+        "function drawClosedMessage()",
+        "async function backToRealScreen(needProfile)",
+        "function flowDone()",
+        "function cancelNow()",
+        "function placeNotice()",
+        "function whyNotice(msg)",
+        "function drawFwUnread()",
+    )
+    chosen = [f for f in functions if not any(f"function {ad}(" in f for ad in without)]
+    return [*(varsa_satir(h, s) for s in lines), *(varsa_islev(h, f) for f in chosen)]
+
+
+_FLOW_FUNCTIONS = [
+    "function resetInstallUI()",
+    "function guncAdimNo(step)",
+    "function guncAdimlariCiz(kutu, aktif)",
+    "function guncAdimBaslat()",
+    "function guncAdimBitir()",
+    "function guncAdimIlerle(step)",
+    "function applyProgress(p)",
+    "function startPolling()",
+    "function stopPolling()",
+    "function setInstallControls(mode)",
+    "async function tryRuntimeUpdate()",
+    "function kutuyuDevral()",  # INC-C-14: notice / clearNotice kutuyu bununla devralır
+    "function notice(msg, onRetry)",
+    "function clearNotice()",
+    "function stopPrefetchPoll()",
+    "function startKapisiKapaliMi()",
+    "function startEtiketi(x)",
+    "function setRunningUi(on)",
+    # INC-C-28: İptal (duraklatılmışken de), pencere durumu yoklaması, hata kutusu, Onar ve profil ekleme de GERÇEK
+    "function showPaused()",
+    "function iptalTiklandi()",
+    "async function syncRunningState()",
+    "function hataCumlesi(msg)",
+    "function fail(msg)",
+    "function hataGorunsun(laterLayout)",
+    "function bakimYoluVarsaAc(metin)",
+    "function clearErr()",
+    "async function doRepair()",
+    "async function doInstall(profiles)",
+]
+_WINDOW_FUNCTIONS = [
+    "function pencereDurumuYaz()",
+    "function pencereYuklendiIsle()",
+    "async function pencereYuklenmesiniBekle()",
+]
+
+
+def flow_parts() -> list[str]:
+    """Başlatıcının GERÇEK akış kodu (güncelleme · Onar · profil kurulumu · Başlat · İptal · pencere durumu) — SHP-3 / INC-C-28 / DC-02 sıra
+    testlerinin ortak parça listesi; `kos(…, flow_parts(), …)`."""
+    h = ham()
+    satirlar = [
+        "const tf = (k, p) =>",
+        "const fmtBytes = (n) =>",
+        "const fmtSpeed = (bps) =>",
+        "const pkgLabel = (what) =>",
+        "let dl = { what: null",
+        "const GUNC_ADIMLARI = ",
+        "let guncAdimKutusu = null;",
+        "let pollTimer = null;",
+        "let prefetchTimer = null, prefetchSeen = false",
+        "let pausedOp = false;",
+    ]
+    p = [satir(h, s) for s in satirlar]
+    p += [
+        varsa_satir(h, s)
+        for s in (
+            "const PENCERE_YUKLEME_MS = ",
+            "let pencereAsamasi = null;",
+            "let pencereOnceYuklendi = false;",
+            "let pencereBekleyen = null;",
+            "const BASLATMA_GEC_MS = ",  # INC-D-23
+            "let baslatmaAni = null",
+        )
+    ]
+    p += [varsa_islev(h, imza) for imza in ("function baslatmaBitir()", "function baslatmaDurumu(port)")]
+    p.append(atama(h, "const fmtEta = (sec) => {"))
+    # GERÇEK `indet` (düzenekteki boş sahteyi ezer — sahte `function` bildirimi, gerçek `const` ile çakışmasın diye atama)
+    p.append(satir(h, "const indet = (on) =>").replace("const indet =", "indet =", 1))
+    p += [fonksiyon(h, imza) for imza in _FLOW_FUNCTIONS]
+    p += [varsa_islev(h, imza) for imza in _WINDOW_FUNCTIONS]
+    p += [  # INC-C-28
+        varsa_islev(h, imza)
+        for imza in ("async function durdurulanUygulamayiBaslat(hata)", "function onarimYoluSoyler(metin)")
+    ]
+    p += [satir(h, s) for s in ('$("btn-resume").onclick = ', '$("btn-cancel").onclick = ')]
+    p.append(atama(h, '$("btn-start").onclick = async () => {'))
+    p.append(
+        "function renderChips() {} function depolamaCiz() {} function duraklatilmisKartCizilebilir() { return false; }"
+        " let lastProfiles = [], yedekIlkSoru = false; async function yedekSorusuGoster() {} function prefetchSonucIsle() {} function startPrefetchPoll() {} function stopPrefetchPoll() {}"
+    )  # Hazır ekranı yardımcıları (başka testlerin konusu)
+    # Olay köprüsü: gerçek kaynaktaki `listen("pemf://uygulama-penceresi-yuklendi", …)` satırı (yoksa olay HİÇ işlenmez → davranış kırmızısı).
+    p.append("const OLAYLAR = {}; function listen(ad, f) { OLAYLAR[ad] = f; }")
+    p.append(varsa_satir(h, 'listen("pemf://uygulama-penceresi-yuklendi"'))
+    p.append('function pencereOlayi() { const f = OLAYLAR["pemf://uygulama-penceresi-yuklendi"]; if (f) f({}); }')
+    return p
 
 
 def dil_parcalari() -> list[str]:
@@ -172,7 +293,14 @@ def katalog_js() -> str:
 def kos(senaryo: str, parcalar: list[str], tmp_path: Path, dil: str = "tr", ad: str = "sira") -> dict:
     """`parcalar` = index.html'den çıkarılmış GERÇEK kod (işlev / satır / atama) — `_DURUM`'daki sahteleri GÖLGELER (sonra tanımlanır)."""
     js = "\n".join(
-        [katalog_js(), _ON.replace("__DIL__", dil), _DURUM, *parcalar, _ARKA.replace("__SENARYO__", senaryo)]
+        [
+            katalog_js(),
+            _ON.replace("__DIL__", dil),
+            _DURUM,
+            *state_parts(),
+            *parcalar,
+            _ARKA.replace("__SENARYO__", senaryo),
+        ]
     )
     f = tmp_path / f"{ad}_{dil}.js"
     f.write_text(js, encoding="utf-8")

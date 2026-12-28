@@ -14,6 +14,8 @@ use crate::{extract, install, manifest::Manifest, net, verify};
 #[serde(tag = "step", rename_all = "snake_case")]
 pub enum Progress {
     ManifestFetched { version: String, schema: u8 },
+    /// BG97: bu akışın bütün paketleri + diskte duran kısımları → tek toplam yüzde (`overall_progress`; ekranda bir adım değildir).
+    Plan { packages: Vec<crate::overall_progress::PlanItem> },
     /// `total` 0 olabilir (sunucu Content-Length vermezse).
     Downloading { what: String, done: u64, total: u64 },
     /// Geçici ağ hatası (timeout/kopma) → `.part`'tan otomatik yeniden bağlanılıyor.
@@ -24,6 +26,26 @@ pub enum Progress {
     Extracting { what: String },
     StartingBackend { port: u16 },
     Ready { url: String },
+}
+
+/// BG97: paket etiketinin KULLANICIYA söylenen adı — "app" / "deps" / "vet-p2" iç adları iletiye çıkmaz (tanınmayan etiket olduğu gibi).
+fn paket_adi(etiket: &str) -> String {
+    let ad = crate::overall_progress::group(etiket);
+    let anahtar = if ad == "app" { "rust.kurulum.paketUygulama".to_string() } else { format!("ui.profilMeta.{ad}.ad") };
+    crate::dil::katalog(crate::dil::etkin()).get(&anahtar).cloned().unwrap_or_else(|| ad.to_string())
+}
+
+/// BG97: akışın indireceği paketleri ve diskte DURAN kısımlarını (tam zip · `.part`) bildir — toplam yüzde baştan bununla başlar.
+fn plan_bildir(gerekli: &[(&crate::Package, String)], cache: &Path, on: &mut dyn FnMut(Progress)) {
+    let packages = gerekli
+        .iter()
+        .map(|(p, etiket)| {
+            let duran = net::part_path(&cache_path_for(p, cache, etiket), &p.sha256);
+            let done = if paket_onbellekte_hazir(p, cache, etiket) { p.size } else { fs::metadata(duran).map_or(0, |m| m.len().min(p.size)) };
+            crate::overall_progress::PlanItem { what: etiket.clone(), size: p.size, done }
+        })
+        .collect();
+    on(Progress::Plan { packages });
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -51,7 +73,7 @@ pub enum FlowError {
     /// DK (istem 61) madde 3: paketin indirilmesi GEREKİYORDU (önbellekte yok — saklama kuralı zip'i silmiş olabilir — ya da
     /// eski sürüm) ve GEÇİCİ ağ hatası yüzünden indirilemedi. Metin eylem söyler ("İnternete bağlanıp yeniden deneyin");
     /// geçici sayılır (`hata_deterministik_mi` → false: geri alma döngü kırıcısına yazılmaz).
-    #[error("{}", crate::dil::t_ile("rust.kurulum.indirmeGerekliInternetYok", &[("paket", .paket.as_str()), ("hata", &.kaynak.to_string())]))]
+    #[error("{}", crate::dil::t_ile("rust.kurulum.indirmeGerekliInternetYok", &[("paket", &paket_adi(.paket)), ("hata", &.kaynak.to_string())]))]
     IndirmeGerekli { paket: String, kaynak: net::NetError },
     /// INC-C-35 (7) (C:G5b-7 GY-5): GERİ ALINAMADI — cihaz doğrulanmamış / karışık sürümde kaldı, onarım gerekir. Metin ‘Kurulumu onar’ yolunu
     /// söyler ama KARAR türdendir (`onarim_gerekir_mi`): aynı yolu öneren başka iletiler (ör. eski model dosyası silinemedi) kurulumu
@@ -537,6 +559,7 @@ pub fn install_profiles(
         let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
         let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
         disk_kapisi(&gerekli, install_root, &cache, on, true, &koru, &sil)?;
+        plan_bildir(&gerekli, &cache, on);
     }
 
     // #110: açılım bütçesi TÜM kurulum boyunca PAYLAŞILIR (base + profiller).
@@ -1152,11 +1175,21 @@ pub fn kurulum_saglam_mi(install_root: &Path) -> bool {
 ///   · başka bir başlatıcı penceresi kurulum kilidini tutuyor (ağacı O değiştiriyor; oradan açılan backend dosyalarını kilitler).
 /// YAN ETKİSİZ: yarım takası kurtarmaz, kilidi ALMAZ.
 pub fn kendiliginden_baslatilabilir_mi(install_root: &Path) -> bool {
-    let kayit = install::read_installed_packages(install_root);
-    kurulum_saglam_mi(install_root)
-        && !(kayit.app.is_empty() && kayit.base.is_empty())
-        && !install::kurulum_kilidi_tutuluyor_mu(install_root)
+    kendiliginden_baslatma_engeli(install_root).is_none()
 }
+
+/// DC-01 / DC-03 (G5b9-DG-4): `kendiliginden_baslatilabilir_mi`nin NEDENİ — arayüz "Kurulumu onar" demeden önce ayırır:
+/// `ENGEL_KILIT` = başka pencere kuruyor (beklemek yeter), `ENGEL_KURULUM` = ağaç yarım / kayıt boş. Kilit ÖNCE sorulur: öteki pencere
+/// ağacı değiştirirken ağaç da yarım görünür ve "onarın" demek onun işini bozardı.
+pub fn kendiliginden_baslatma_engeli(install_root: &Path) -> Option<&'static str> {
+    if install::kurulum_kilidi_tutuluyor_mu(install_root) {
+        return Some(ENGEL_KILIT);
+    }
+    let kayit = install::read_installed_packages(install_root);
+    (!kurulum_saglam_mi(install_root) || (kayit.app.is_empty() && kayit.base.is_empty())).then_some(ENGEL_KURULUM)
+}
+pub const ENGEL_KILIT: &str = "kilit";
+pub const ENGEL_KURULUM: &str = "kurulum";
 
 fn agac_yapisal_gecerli_mi(rt: &Path) -> bool {
     let kok = rt.join("PEMF_Backend");
@@ -1211,6 +1244,14 @@ fn atomik_takas(install_root: &Path) -> Result<(), FlowError> {
 fn olu_sahne_agaclarini_temizle(install_root: &Path) {
     let _ = fs::remove_dir_all(install::runtime_new_dir(install_root));
     let _ = fs::remove_dir_all(install_root.join("runtime.bozuk"));
+}
+
+/// DC-01 (INC-C-36, ORTA): `yarim_takasi_kurtar`ı YALNIZ kurulum kilidi alınabiliyorsa koş. Kilit başka penceredeyken o pencere ağacı
+/// DEĞİŞTİRİYOR demektir: buradan bakınca "yarım kalmış" görünen `runtime.new` onun açtığı paket, `_app_yedek` onun geri dönüş yoludur —
+/// kurtarma ilkini siler, ikincisini canlı ağaca geri koyardı. Kilit kurtarma boyunca TUTULUR. Kök yoksa kurtarılacak bir şey de yoktur
+/// (kilidi almak kökü yaratırdı → `migrate_legacy_install_root` eski kurulumu taşımazdı).
+pub fn yarim_takasi_kilitle_kurtar(install_root: &Path) -> bool {
+    install_root.is_dir() && install::kurulum_kilidi_al(install_root).is_ok_and(|_kilit| yarim_takasi_kurtar(install_root))
 }
 
 /// Döner: kurtarma yapıldıysa `true`.
@@ -1303,6 +1344,14 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
                 return Err(hata.into());
             }
             let _ = fs::remove_dir_all(&bozuk);
+        } else {
+            // DC-08 (INC-C-36): önceki sürüm YOK (hiç yoktu ya da silinmiş) → geri konacak bir şey yok. Eskiden sessiz `Ok` dönüyor, launcher
+            // "eski sürüme dönüldü" diyordu; cihaz doğrulanmamış yeni sürümdeydi. App katmanı kolundaki C10 kapısıyla AYNI kural: canlı ağaca
+            // DOKUNULMAZ, çağıran gerçeği söyler.
+            return Err(FlowError::Io(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                crate::dil::t("rust.kurulum.eskiSurumYok"),
+            )));
         }
     } else if b.app_yedegi {
         let yedek = install::app_backup_dir(install_root);
@@ -1411,6 +1460,8 @@ pub struct UpdatePlan {
     /// yayınlanınca (farklı sha → farklı hedef kimliği) sayaç sıfırlanır ve bayrak kendiliğinden
     /// düşer, yani düzeltme yayını hemen uygulanır.
     pub otomatik_durduruldu: bool,
+    /// DC-08 (G5b8-DG-4): durduran deneme KURULUMDA mı düştü (paket açılamadı) — arayüz "kuruldu ama başlayamadı" DEMEZ.
+    pub kurulamadi: bool,
     /// Bu güncellemenin HEDEF KİMLİĞİ — deneme sayacının anahtarı (C2).
     ///
     /// ⚠️ Sürüm NUMARASI değil paket SHA'ları: aynı sürüm numarası altında farklı ikili
@@ -1434,9 +1485,14 @@ impl UpdatePlan {
 /// çağıranın hesaplamasını gerektirmesi — kimlik `pending_updates` ile AYNI kaynaktan gelmeli,
 /// yoksa sayaç hiçbir zaman eşleşmez ve koruma sessizce ölür.
 pub fn geri_almayi_kaydet(install_root: &Path, manifest_raw: &str) {
+    geri_almayi_kaydet_nedenli(install_root, manifest_raw, false);
+}
+
+/// DC-08: `kurulamadi` = yeni sürüm hiç açılmadı (`update_installed` hatası) — bkz. `install::record_runtime_attempt_nedenli`.
+pub fn geri_almayi_kaydet_nedenli(install_root: &Path, manifest_raw: &str, kurulamadi: bool) {
     if let Ok(plan) = pending_updates(manifest_raw, install_root) {
         if !plan.hedef.is_empty() {
-            install::record_runtime_attempt(install_root, &plan.hedef);
+            install::record_runtime_attempt_nedenli(install_root, &plan.hedef, kurulamadi);
         }
     }
 }
@@ -1565,6 +1621,7 @@ pub fn pending_updates(manifest_raw: &str, install_root: &Path) -> Result<Update
     // güncellemeyi hiç alamayan bir cihaz üretirdi.
     plan.otomatik_durduruldu =
         plan.needed() && !plan.hedef.is_empty() && !install::runtime_otomatik_izinli(install_root, &plan.hedef);
+    plan.kurulamadi = plan.otomatik_durduruldu && install::runtime_kurulamadi_mi(install_root, &plan.hedef);
 
     Ok(plan)
 }
@@ -1593,6 +1650,7 @@ pub fn prefetch_updates(
     let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
     let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
     disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, false, &koru, &sil)?;
+    plan_bildir(&plan_paketleri(&manifest, &plan), &cache, on);
     if let Some(l) = manifest.layers_for_current_platform() {
         if plan.deps {
             ensure_package(&l.deps, &cache, "deps", on, control)?;
@@ -1670,6 +1728,7 @@ pub fn update_installed(
     let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
     let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
     disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, true, &koru, &sil)?;
+    plan_bildir(&plan_paketleri(&manifest, &plan), &cache, on);
     let mut extract_budget: u64 = 0;
 
     // ── KATMANLI YOL ────────────────────────────────────────────────────────────────────────
@@ -3924,6 +3983,48 @@ mod kp2_testleri {
         s
     }
 
+    /// BG97: paketleri önbellekte duran akışın planı (hepsi inmiş sayılır; boyutu bilinmeyen 0 kalır).
+    fn hazir_plan(paketler: &[(&str, &Pk)]) -> Progress {
+        let packages = paketler.iter().map(|(ad, p)| crate::overall_progress::PlanItem { what: ad.to_string(), size: p.boyut, done: p.boyut }).collect();
+        Progress::Plan { packages }
+    }
+
+    /// KRİTİK · BG97: plan, akış başlarken diskte DURANI söyler — önbellekteki tam zip, yarım `.part` (paket boyutunu AŞAMAZ), hiç inmemiş.
+    #[test]
+    fn KRITIK_BG97_plan_onbellekteki_zip_ve_YARIM_part_ile_baslar() {
+        let d = tempfile::tempdir().unwrap();
+        let paket = |ad: &str, size: u64| crate::Package {
+            url: format!("https://example.invalid/{ad}.zip"),
+            sha256: sha_hex(ad.as_bytes()),
+            size,
+            kind: "zip".into(),
+        };
+        let (tam, yarim, sismis, yok) = (paket("tam", 4), paket("yarim", 10), paket("sismis", 3), paket("yok", 7));
+        fs::write(cache_path_for(&tam, d.path(), "deps"), b"1234").unwrap();
+        fs::write(net::part_path(&cache_path_for(&yarim, d.path(), "app"), &yarim.sha256), b"123456").unwrap();
+        fs::write(net::part_path(&cache_path_for(&sismis, d.path(), "vet"), &sismis.sha256), b"12345").unwrap();
+        let mut olaylar = Vec::new();
+        let gerekli = [(&tam, "deps".to_string()), (&yarim, "app".into()), (&sismis, "vet".into()), (&yok, "vet-p2".into())];
+        plan_bildir(&gerekli, d.path(), &mut |p| olaylar.push(p));
+        let [Progress::Plan { packages }] = &olaylar[..] else { panic!("{olaylar:?}") };
+        let ozet: Vec<_> = packages.iter().map(|i| (i.what.as_str(), i.size, i.done)).collect();
+        assert_eq!(ozet, [("deps", 4, 4), ("app", 10, 6), ("vet", 3, 3), ("vet-p2", 7, 0)]);
+    }
+
+    /// BG97: "internet yok" iletisi paketin KULLANICI adını söyler (iç etiket yok); tanınmayan etiket olduğu gibi kalır.
+    #[test]
+    fn BG97_paket_adi_ic_etiketi_ekrana_cikarmaz() {
+        let t = |a: &str| crate::dil::t(a);
+        for e in ["base", "deps", "app"] {
+            assert_eq!(paket_adi(e), t("rust.kurulum.paketUygulama"), "{e}");
+        }
+        assert_eq!(paket_adi("vet-p2"), t("ui.profilMeta.vet.ad"));
+        assert_eq!(paket_adi("research"), t("ui.profilMeta.research.ad"));
+        assert_eq!(paket_adi("bilinmeyen"), "bilinmeyen");
+        let e = FlowError::IndirmeGerekli { paket: "vet-p2".into(), kaynak: net::NetError::Cancelled }.to_string();
+        assert!(e.contains(&t("ui.profilMeta.vet.ad")) && !e.contains("vet-p2"), "{e}");
+    }
+
     /// Yapısal olarak SAĞLAM kurulu cihaz (exe + `_internal/frontend/dist/index.html`).
     fn kurulu(root: &Path, exe: &[u8]) {
         let k = install::runtime_dir(root).join("PEMF_Backend");
@@ -3968,6 +4069,7 @@ mod kp2_testleri {
             olaylar,
             vec![
                 Progress::ManifestFetched { version: "9.9.9".into(), schema: 2 },
+                hazir_plan(&[("base", &base), ("vet", &vet), ("vet-p2", &vet2)]),
                 Progress::Cached { what: "base".into() },
                 Progress::Extracting { what: crate::dil::t("rust.kurulum.eskiSurumTemizleniyor") },
                 Progress::Extracting { what: "base".into() },
@@ -4046,7 +4148,8 @@ mod kp2_testleri {
 
         let mut olaylar = Vec::new();
         prefetch_updates(&m, &root, &mut |p| olaylar.push(p), &devam).unwrap();
-        assert_eq!(olaylar, vec![Progress::Cached { what: "base".into() }, Progress::Cached { what: "vet".into() }]);
+        let plan = hazir_plan(&[("base", &base), ("vet", &vet)]);
+        assert_eq!(olaylar, vec![plan, Progress::Cached { what: "base".into() }, Progress::Cached { what: "vet".into() }]);
         assert_eq!(fs::read(install::backend_path(&root)).unwrap(), b"ESKI-EXE", "ön-indirme kurulumu değiştirdi");
         assert_eq!(install::read_installed_packages(&root).base, "b".repeat(64));
         assert!(!install::runtime_new_dir(&root).exists() && !root.join("ai_models").exists());
@@ -4085,7 +4188,7 @@ mod kp2_testleri {
         let m = man(None, Some((&deps, &app)), &[("vet", &vet)], &[]);
         let mut olaylar = Vec::new();
         prefetch_updates(&m, &root, &mut |p| olaylar.push(p), &devam).unwrap();
-        assert_eq!(olaylar, vec![Progress::Cached { what: "vet".into() }]);
+        assert_eq!(olaylar, vec![hazir_plan(&[("vet", &vet)]), Progress::Cached { what: "vet".into() }]);
     }
 
     /// Güncelleme gerekmiyorsa `update_installed` hiçbir olay üretmeden BOŞ geri-alma bilgisi döner (sağlık kapısı koşmaz).
@@ -4194,6 +4297,7 @@ mod kp2_testleri {
             olaylar,
             vec![
                 Progress::ManifestFetched { version: "9.9.9".into(), schema: 2 },
+                hazir_plan(&[("vet", &vet)]),
                 Progress::Cached { what: "vet".into() },
                 Progress::Extracting { what: "vet".into() },
             ]
@@ -4367,6 +4471,53 @@ mod kp2_testleri {
         assert!(!kendiliginden_baslatilabilir_mi(&root), "yarım ağaç başlatılabilir sayıldı");
     }
 
+    /// DC-14 (G5b8-TD-3): GERÇEK katmanlı Onar, uygulama açılımının ortasında (arayüz dosyası yazıldıktan SONRA) düşerse ağaç yapısal
+    /// olarak sağlam görünür; kararı yalnız açılımdan ÖNCE silinen paket kaydı doğru verir → kendiliğinden başlatılmaz.
+    #[test]
+    fn KRITIK_DC14_katmanli_onar_ACILIMDA_kesilirse_kendiliginden_BASLATILMAZ() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        let deps = onbellege(&root, "deps.zip", &zip_bayt(&[("PEMF_Backend/_internal/torch.dll", b"T")]), true);
+        let app = onbellege(&root, "app.zip", &base_zip(b"APP"), true);
+        install_profiles(&man(None, Some((&deps, &app)), &[], &[]), &[], &root, &mut |_| {}, &devam).unwrap();
+        assert!(kendiliginden_baslatilabilir_mi(&root), "ÖN KOŞUL: sağlam katmanlı kurulum");
+        let kesik = zip_bayt(&[(&exe_zipte(), b"YENI"), (WEB, b"YENI-WEB"), ("PEMF_Backend/CON.txt", b"aygit")]);
+        let kesik = onbellege(&root, "app2.zip", &kesik, true);
+        let r = repair(&man(None, Some((&deps, &kesik)), &[], &[]), &root, &mut |_| {}, &devam);
+        assert!(matches!(r, Err(FlowError::Extract(extract::ExtractError::PathEscape(_)))), "{r:?}");
+        assert!(kurulum_saglam_mi(&root), "ÖN KOŞUL: açılım arayüz dosyasından sonra kesildi (ağaç sağlam GÖRÜNÜYOR)");
+        assert_eq!(kendiliginden_baslatma_engeli(&root), Some(ENGEL_KURULUM), "yarım açılmış uygulama kendiliğinden başlatılırdı");
+    }
+
+    /// DC-01 (INC-C-36, ORTA): başka pencere kurulum kilidini tutarken kurtarma ONUN `runtime.new`'unu silmez, `_app_yedek`ini geri koymaz;
+    /// kilit bırakılınca kurtarma normal koşar ve kilidi bırakır. Kök yoksa kök YARATILMAZ. Engel nedeni: kilit > yarım kurulum.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_DC01_kurtarma_KILIT_baska_penceredeyken_DOKUNMAZ() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        assert!(!yarim_takasi_kilitle_kurtar(&root));
+        assert!(!root.exists(), "kurtarma olmayan kökü yarattı (eski kurulumun taşınması atlanırdı)");
+        // öteki pencere app katmanını değiştiriyor: ağaç o an yarım, yedek ve sahne diskte
+        let rt = install::runtime_dir(&root);
+        fs::create_dir_all(rt.join("PEMF_Backend")).unwrap();
+        fs::create_dir_all(install::runtime_new_dir(&root)).unwrap();
+        fs::create_dir_all(install::app_backup_dir(&root).join("PEMF_Backend")).unwrap();
+        let kilit = install::kurulum_kilidi_al(&root).unwrap();
+        assert!(!yarim_takasi_kilitle_kurtar(&root));
+        assert!(install::runtime_new_dir(&root).exists(), "öteki pencerenin açtığı paket SİLİNDİ");
+        assert!(install::app_backup_dir(&root).exists(), "öteki pencerenin yedeği geri kondu");
+        assert_eq!(kendiliginden_baslatma_engeli(&root), Some(ENGEL_KILIT), "yarım ağaç nedeni kilidi örttü");
+        drop(kilit);
+        assert_eq!(kendiliginden_baslatma_engeli(&root), Some(ENGEL_KURULUM));
+        fs::remove_dir_all(&rt).unwrap();
+        kurulu(&root, b"EXE");
+        fs::rename(&rt, install::runtime_old_dir(&root)).unwrap();
+        assert!(yarim_takasi_kilitle_kurtar(&root), "kilit boşken yarım takas kurtarılmadı");
+        assert!(kurulum_saglam_mi(&root));
+        assert!(install::kurulum_kilidi_al(&root).is_ok(), "kurtarma kilidi bırakmadı");
+    }
+
     /// INC-C-35 (7): "onarım gerekli" yalnız TÜRDEN — aynı ‘Kurulumu onar’ yolunu öneren "silinemedi" iletisi kurulumu bozmaz.
     #[test]
     fn KRITIK_INC_C35_onarim_gerekir_karari_ILETI_METNINDEN_verilmez() {
@@ -4416,13 +4567,15 @@ mod kp2_testleri {
         }
     }
 
-    /// Tam takas geri alması + `runtime.old` YOK → hiçbir şeye dokunmadan Ok (canlı ağaç olduğu gibi kalır).
+    /// DC-08 (INC-C-36): tam takas geri alması + `runtime.old` YOK → HATA ("eski sürüme dönüldü" denmez); canlı ağaca DOKUNULMAZ.
+    /// (2.4.3'e dek sessiz `Ok` dönüyordu ve bu test onu sabitliyordu.)
     #[test]
-    fn kp2_tam_takas_geri_almasi_eski_surum_yoksa_DOKUNMADAN_ok() {
+    fn KRITIK_DC08_tam_takas_geri_almasi_eski_surum_YOKSA_basarili_DEMEZ_agaca_dokunmaz() {
         let d = tempfile::tempdir().unwrap();
         let root = d.path().join("kok");
         kurulu(&root, b"EXE");
-        guncellemeyi_geri_al(&root, &GeriAlmaBilgisi { tam_takas: true, ..Default::default() }).unwrap();
+        let e = guncellemeyi_geri_al(&root, &GeriAlmaBilgisi { tam_takas: true, ..Default::default() }).unwrap_err();
+        assert!(e.to_string().contains(&crate::dil::t("rust.kurulum.eskiSurumYok")), "{e}");
         assert_eq!(exe_icerigi(&install::runtime_dir(&root)), b"EXE");
         assert!(!root.join("runtime.bozuk").exists());
     }
@@ -4441,7 +4594,14 @@ mod kp2_testleri {
         geri_almayi_kaydet(&root, &m);
         let hedef = format!("base:{sha}");
         assert_eq!(install::read_runtime_attempt(&root), Some((hedef.clone(), 2)));
-        assert!(pending_updates(&m, &root).unwrap().otomatik_durduruldu, "deneme sınırı dolduğu hâlde otomatik kurulum sürüyor");
+        let plan = pending_updates(&m, &root).unwrap();
+        assert!(plan.otomatik_durduruldu, "deneme sınırı dolduğu hâlde otomatik kurulum sürüyor");
+        assert!(!plan.kurulamadi, "sağlık kapısından düşen sürüm 'kurulamadı' sayıldı");
+        // DC-08 (G5b8-DG-4): SON deneme kurulum aşamasında düştü → nedeni plana taşınır (sayaç sürer)
+        geri_almayi_kaydet_nedenli(&root, &m, true);
+        assert_eq!(install::read_runtime_attempt(&root), Some((hedef.clone(), 3)));
+        assert!(pending_updates(&m, &root).unwrap().kurulamadi, "açılamayan paket 'kuruldu ama başlayamadı' sayılır");
+        assert!(!install::runtime_kurulamadi_mi(&root, "base:baska"), "başka hedefin nedeni taşındı");
 
         let bos = d.path().join("bos");
         geri_almayi_kaydet(&bos, &m);

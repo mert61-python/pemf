@@ -3287,6 +3287,34 @@
   },
   {
    "yuzey": "launcher",
+   "anahtar": "rust.hata.uygulamaYanitVermiyor",
+   "tur": "estop",
+   "kaynak": "launcher/app/src/main.rs",
+   "aciklama": "DC-06: çalışan backend yanıt vermiyor — ikinci süreç açılmaz; bobin çalışıyor ve ACİL DURDUR yanıt vermiyorsa cihazın gücünü kes"
+  },
+  {
+   "yuzey": "launcher",
+   "anahtar": "ui.uygulamaKapaliKaldi",
+   "tur": "donanim",
+   "kaynak": "launcher/app/ui/index.html",
+   "aciklama": "açık kalan uygulama penceresi ÇALIŞMAZ (ACİL DURDUR dahil) — kurulum eksik / doğrulanmamış"
+  },
+  {
+   "yuzey": "launcher",
+   "anahtar": "ui.uygulamaKapaliBaskaPencere",
+   "tur": "donanim",
+   "kaynak": "launcher/app/ui/index.html",
+   "aciklama": "açık kalan uygulama penceresi ÇALIŞMAZ — kurulum başka pencerede sürüyor (DC-01)"
+  },
+  {
+   "yuzey": "launcher",
+   "anahtar": "ui.uygulamaKapaliYarim",
+   "tur": "donanim",
+   "kaynak": "launcher/app/ui/index.html",
+   "aciklama": "açık kalan uygulama penceresi ÇALIŞMAZ — işlem yarıda bırakıldı (DC-02)"
+  },
+  {
+   "yuzey": "launcher",
    "anahtar": "nsis.estopGonderiliyor",
    "tur": "estop",
    "kaynak": "launcher/app/windows/hooks.nsi",

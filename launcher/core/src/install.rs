@@ -154,14 +154,14 @@ pub const ENV_ARASTIRMA_AIPRO_FANTOM: &str = "PEMF_ARASTIRMA_AIPRO_FANTOM";
 
 /// SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 (a) · A-33 · D2.44): backend'in tek silicisi (`maintenance/headless_db_maintenance`) bu adları
 /// okur. Launcher ORTAMDA TANIMLI olanları backend'e AYNEN geçirir; VARSAYILAN YAZMAZ (backend varsayılanları tek kaynak: sensör 90 ·
-/// doz 3650 · seans olayı 365 · giden kutusu 30 · PII 365 gün). Boş / geçersiz değer backend'de o adımı KAPATIR ve uyarı yazar
+/// doz 3650 · seans olayı 365 · giden kutusu 30 gün). Boş / geçersiz değer backend'de o adımı KAPATIR ve uyarı yazar
 /// (S-F2-1.5) — launcher bu anlamı DEĞİŞTİRMEZ. Eski ad `PEMF_SENSOR_RETAIN_DAYS` da geçer (backend yalnız yeni ad yokken uygular).
-pub const ENV_SAKLAMA: [&str; 6] = [
+/// `PEMF_RETAIN_PII_DAYS` GEÇMEZ (2.4.4 · DS-10): süreyle maskeleme kaldırıldı, backend bu adı artık okumaz.
+pub const ENV_SAKLAMA: [&str; 5] = [
     "PEMF_RETAIN_SENSOR_DAYS",
     "PEMF_RETAIN_DOSE_DAYS",
     "PEMF_RETAIN_EVENT_DAYS",
     "PEMF_RETAIN_OUTBOX_DAYS",
-    "PEMF_RETAIN_PII_DAYS",
     "PEMF_SENSOR_RETAIN_DAYS",
 ];
 
@@ -801,20 +801,23 @@ pub struct KurulumKilidi {
 ///
 /// Ad, kurulum kökünden TÜRETİLİR: farklı kökler (ör. taşınabilir kurulum) birbirini kilitlemez.
 fn kilit_yolu(install_root: &Path) -> PathBuf {
+    std::env::temp_dir().join(format!("pemf-kurulum-{}.lock", kok_ozeti(install_root)))
+}
+
+/// Kurulum kökünün kısa, büyük / küçük harfe duyarsız özeti (kilit dosyası + tek pencere olaylarının adı).
+pub(crate) fn kok_ozeti(install_root: &Path) -> String {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325; // FNV-1a
     for b in install_root.to_string_lossy().to_lowercase().bytes() {
         h ^= b as u64;
         h = h.wrapping_mul(0x1000_0000_01b3);
     }
-    std::env::temp_dir().join(format!("pemf-kurulum-{h:016x}.lock"))
+    format!("{h:016x}")
 }
 
-/// Kurulum kilidini AL. Başkası tutuyorsa `Err(mesaj)` — çağıran kullanıcıya göstermeli.
-pub fn kurulum_kilidi_al(install_root: &Path) -> Result<KurulumKilidi, String> {
-    let _ = std::fs::create_dir_all(install_root);
-    let yol = kilit_yolu(install_root);
+/// Kilit dosyasını paylaşımsız aç — `olustur`: yoksa yarat (almak) / yaratma (yalnız yoklamak).
+fn kilit_dosyasini_ac(yol: &Path, olustur: bool) -> std::io::Result<std::fs::File> {
     let mut secenek = std::fs::OpenOptions::new();
-    secenek.create(true).write(true).truncate(false);
+    secenek.create(olustur).write(true).truncate(false);
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
@@ -827,16 +830,26 @@ pub fn kurulum_kilidi_al(install_root: &Path) -> Result<KurulumKilidi, String> {
         const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x0400_0000;
         secenek.access_mode(GENERIC_WRITE | DELETE).custom_flags(FILE_FLAG_DELETE_ON_CLOSE);
     }
-    match secenek.open(&yol) {
+    secenek.open(yol)
+}
+
+/// Kurulum kilidini AL. Başkası tutuyorsa `Err(mesaj)` — çağıran kullanıcıya göstermeli.
+pub fn kurulum_kilidi_al(install_root: &Path) -> Result<KurulumKilidi, String> {
+    let _ = std::fs::create_dir_all(install_root);
+    match kilit_dosyasini_ac(&kilit_yolu(install_root), true) {
         Ok(f) => Ok(KurulumKilidi { _dosya: f }),
         Err(e) => Err(crate::dil::t_ile("rust.kurulum.baskaPencere", &[("hata", &(e).to_string())])),
     }
 }
 
-/// INC-C-35 (3): kurulum kilidi ŞU AN tutuluyor mu — kilidi ALMADAN (yoklamak için almak öteki pencereyi o anda reddettirirdi). Windows'ta
-/// dosya yalnız kilit tutulurken vardır (`FILE_FLAG_DELETE_ON_CLOSE`); öteki sistemlerde kilit yoktur.
+/// INC-C-35 (3): kurulum kilidi ŞU AN tutuluyor mu — dosya YOKSA hiçbir şey açılmaz / yaratılmaz (öteki pencere reddedilmez).
+/// DC-01 (INC-C-36): dosyanın VARLIĞI yetmez — 2.4.2 ve öncesi kilit dosyasını `%TEMP%`'te bırakırdı (T9-145), o kalıntı "başka pencere
+/// kuruyor" sayılınca kendiliğinden başlatma ve Başlat KALICI kapanırdı. Tutuluyor = paylaşım ihlali (`ERROR_SHARING_VIOLATION`); sahipsiz
+/// kalıntı açılır ve kapanırken silinir. Başka bir açma hatası (yetki, silinmek üzere) kilit SAYILMAZ (uygulama açılabilir kalır).
 pub fn kurulum_kilidi_tutuluyor_mu(install_root: &Path) -> bool {
-    cfg!(windows) && kilit_yolu(install_root).exists()
+    const ERROR_SHARING_VIOLATION: i32 = 32;
+    cfg!(windows)
+        && matches!(kilit_dosyasini_ac(&kilit_yolu(install_root), false), Err(e) if e.raw_os_error() == Some(ERROR_SHARING_VIOLATION))
 }
 
 // ── DENETİM MASASI BOYUTU ────────────────────────────────────────────────────────────────────
@@ -1040,11 +1053,23 @@ where
 pub const SEANS_CSV_ALT: [&str; 2] = ["PEMF Vet", "Seans CSV"];
 pub const RAPORLAR_ALT: [&str; 2] = ["PEMF Vet", "Raporlar"];
 
+/// DC-10 (INC-C-36 · G5b8-PUI-3): Masaüstü adayları — backend `seans_alan_kaydi.py::masaustu_dizini` sırasıyla AYNI. Y331'den (26-11)
+/// önceki seans CSV'leri tek tek buraya yazılırdı; uygulamadan alınan yedek (`.pemfbak`) bugün de buraya yazılır.
+pub const MASAUSTU_ALT: [&[&str]; 3] = [&["Desktop"], &["OneDrive", "Desktop"], &["Masaüstü"]];
+/// Eski seans CSV'sinin ad başı (`seans_alan_kaydi.py`: `PEMF_alan_…csv`) ve uygulama yedeğinin uzantısı.
+pub const MASAUSTU_CSV_ON: &str = "PEMF_alan_";
+pub const YEDEK_UZANTISI: &str = ".pemfbak";
+
+/// Klasörün hemen içinde adı `uyar`a uyan bir girdi var mı (yalnız AD okunur; içerik açılmaz, alt klasöre inilmez).
+fn klasorde_ad_var_mi(d: &Path, uyar: impl Fn(&str) -> bool) -> bool {
+    std::fs::read_dir(d).is_ok_and(|g| g.flatten().any(|e| uyar(&e.file_name().to_string_lossy())))
+}
+
 /// INC-C-35 (1)(b): kaldırma diyaloğunun "Ayrıntı"sında listelenecek, veri kökü DIŞINDAKİ kayıt yerleri — `(tür, yol)`; tür:
-/// `csv` · `rapor` · `yedek`. Backend CSV / raporu `ev\PEMF Vet\…`e, ev bulut eşitlemesindeyse `%LOCALAPPDATA%\PEMF Vet\…`e yazar.
-/// Eşitleme sonradan açılıp kapanmış olabilir (eski dosyalar öteki yerde kalır) → karar kopyalanmaz, iki adaydan diskte OLANLAR
-/// söylenir. Yedek hedefi kayıtlıysa DENETLENMEDEN söylenir: çıkarılmış USB / kapalı ağ paylaşımı da yedek taşır ve varlık sorgusu
-/// pencereyi bekletirdi. YAN ETKİSİZ: yalnız varlık denetimi; içerik okunmaz, hiçbir şey oluşturulmaz / silinmez.
+/// `csv` · `rapor` · `masaustu_csv` · `masaustu_yedek` (DC-10) · `yedek`. Backend CSV / raporu `ev\PEMF Vet\…`e, ev bulut eşitlemesindeyse
+/// `%LOCALAPPDATA%\PEMF Vet\…`e yazar. Eşitleme sonradan açılıp kapanmış olabilir (eski dosyalar öteki yerde kalır) → karar kopyalanmaz,
+/// iki adaydan diskte OLANLAR söylenir. Yedek hedefi kayıtlıysa DENETLENMEDEN söylenir: çıkarılmış USB / kapalı ağ paylaşımı da yedek taşır
+/// ve varlık sorgusu pencereyi bekletirdi. YAN ETKİSİZ: yalnız varlık / ad denetimi; içerik okunmaz, hiçbir şey oluşturulmaz / silinmez.
 pub fn dis_kayit_yerleri_with<F>(install_root: &Path, getenv: F, home: &Path) -> Vec<(&'static str, PathBuf)>
 where
     F: Fn(&str) -> Option<String>,
@@ -1060,6 +1085,19 @@ where
             if d.is_dir() {
                 yerler.push((tur, d));
             }
+        }
+    }
+    let masaustu: Vec<PathBuf> = MASAUSTU_ALT.iter().map(|alt| alt.iter().fold(home.to_path_buf(), |d, p| d.join(p))).collect();
+    // Backend kullanıcı Masaüstü'nü bulamazsa yedeği ortak Masaüstü'ne yazar (`api_server._yedegi_masaustune_yaz`).
+    let ortak = getenv("PUBLIC").filter(|v| !v.trim().is_empty()).map(|v| PathBuf::from(v).join("Desktop"));
+    for d in &masaustu {
+        if klasorde_ad_var_mi(d, |ad| ad.starts_with(MASAUSTU_CSV_ON) && ad.ends_with(".csv")) {
+            yerler.push(("masaustu_csv", d.clone()));
+        }
+    }
+    for d in masaustu.into_iter().chain(ortak) {
+        if klasorde_ad_var_mi(&d, |ad| ad.ends_with(YEDEK_UZANTISI)) {
+            yerler.push(("masaustu_yedek", d));
         }
     }
     if let Some(d) = backup_dir_oku(install_root) {
@@ -1728,14 +1766,27 @@ pub fn read_runtime_attempt(install_root: &Path) -> Option<(String, u32)> {
 /// Geri alma anında çağrılır. Farklı hedefte sıfırlanması kritik: düzeltme yayını (yeni sha)
 /// eski hedefin sayacına takılıp cihaza ulaşamazsa koruma, korumaya çalıştığı şeyi bozar.
 pub fn record_runtime_attempt(install_root: &Path, hedef: &str) {
+    record_runtime_attempt_nedenli(install_root, hedef, false);
+}
+
+/// DC-08 (INC-C-38 · G5b8-DG-4): `kurulamadi` = yeni sürüm hiç AÇILMADI (paket açılamadı / dosyalar yazılamadı) — kullanıcıya "kuruldu ama
+/// başlayamadı, eskisine dönüldü" denmesin. Sayaç AYNI; son denemenin nedeni kalır.
+pub fn record_runtime_attempt_nedenli(install_root: &Path, hedef: &str, kurulamadi: bool) {
     let n = match read_runtime_attempt(install_root) {
         Some((h, c)) if h == hedef => c.saturating_add(1),
         _ => 1,
     };
     let _ = std::fs::create_dir_all(install_root);
-    if let Ok(json) = serde_json::to_string(&serde_json::json!({ "hedef": hedef, "count": n })) {
-        let _ = std::fs::write(runtime_attempt_path(install_root), json);
-    }
+    let json = serde_json::json!({ "hedef": hedef, "count": n, "kurulamadi": kurulamadi }).to_string();
+    let _ = std::fs::write(runtime_attempt_path(install_root), json);
+}
+
+/// DC-08: bu hedefin SON denemesi kurulum aşamasında mı düştü (kayıt yok / başka hedef / eski biçim → `false`).
+pub fn runtime_kurulamadi_mi(install_root: &Path, hedef: &str) -> bool {
+    std::fs::read_to_string(runtime_attempt_path(install_root))
+        .ok()
+        .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+        .is_some_and(|v| v["hedef"] == hedef && v["kurulamadi"] == true)
 }
 
 /// Güncelleme GERÇEKTEN başarılı olduğunda sayacı sıfırla.
@@ -2013,6 +2064,53 @@ mod tests {
         assert!(!yol.exists(), "kilit bırakıldı ama {} %TEMP%'te KALDI (T9-145)", yol.display());
         let k2 = super::kurulum_kilidi_al(kok.path()).expect("bırakılan kilit yeniden alınamadı");
         drop(k2);
+    }
+
+    /// DC-01 (INC-C-36): 2.4.2 ve öncesinin `%TEMP%`'te bıraktığı SAHİPSİZ kilit dosyası "başka pencere kuruyor" sayılmaz (eskiden dosyanın
+    /// varlığı yetiyordu → kendiliğinden başlatma kalıcı kapalı) ve temizlenir. Tutulan kilit görülür; yoklama kilidi düşürmez, dosya yaratmaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_DC01_SAHIPSIZ_kilit_dosyasi_tutuluyor_SAYILMAZ() {
+        let kok = tempfile::tempdir().expect("geçici kök");
+        let yol = super::kilit_yolu(kok.path());
+        assert!(!super::kurulum_kilidi_tutuluyor_mu(kok.path()));
+        assert!(!yol.exists(), "yoklama kilit dosyası yarattı");
+        std::fs::write(&yol, b"").unwrap();
+        assert!(!super::kurulum_kilidi_tutuluyor_mu(kok.path()), "eski sürümün kalıntısı kilit sayıldı");
+        assert!(!yol.exists(), "sahipsiz kalıntı temizlenmedi");
+        let k = super::kurulum_kilidi_al(kok.path()).expect("kilit alınamadı");
+        assert!(super::kurulum_kilidi_tutuluyor_mu(kok.path()), "tutulan kilit görülmedi");
+        assert!(super::kurulum_kilidi_al(kok.path()).is_err(), "yoklama kilidi düşürdü");
+        drop(k);
+        // açılamayan ama paylaşım ihlali OLMAYAN ad (dizin → erişim reddi) kilit sayılmaz: uygulama açılabilir kalır
+        std::fs::create_dir(&yol).unwrap();
+        assert!(!super::kurulum_kilidi_tutuluyor_mu(kok.path()), "yetki hatası kilit sayıldı");
+        std::fs::remove_dir(&yol).unwrap();
+    }
+
+    /// DC-10 (INC-C-36 · G5b8-PUI-3): Masaüstü'ndeki ESKİ seans CSV'leri ve uygulama yedekleri listelenir; başka dosya, alt klasör ya da
+    /// yalnız CSV olmayan Masaüstü listelenmez. Backend adaylarıyla eşliği `launcher/tests/test_uninstall_desktop_records.py` ölçer.
+    #[test]
+    fn KRITIK_DC10_masaustundeki_ESKI_csv_ve_yedekler_soylenir() {
+        let d = tempfile::tempdir().unwrap();
+        let (ev, kur, genel) = (d.path().join("ev"), d.path().join("kurulum"), d.path().join("genel"));
+        let genel_s = genel.to_string_lossy().into_owned();
+        let oku = |k: &str| (k == "PUBLIC").then(|| genel_s.clone());
+        let m: Vec<PathBuf> = MASAUSTU_ALT.iter().map(|a| a.iter().fold(ev.clone(), |y, p| y.join(p))).collect();
+        for y in m.iter().chain([&genel.join("Desktop")]) {
+            std::fs::create_dir_all(y.join("PEMF_alan_klasoru")).unwrap();
+            std::fs::write(y.join("notlar.csv"), b"x").unwrap();
+            std::fs::write(y.join("PEMF_alan_notum.txt"), b"x").unwrap();
+        }
+        assert_eq!(dis_kayit_yerleri_with(&kur, oku, &ev), vec![], "ilgisiz dosyalar kayıt sayıldı");
+        std::fs::write(m[1].join("PEMF_alan_seans7_20261101.csv"), b"x").unwrap();
+        std::fs::write(m[0].join("pemf-vet-yedek-2026.pemfbak"), b"x").unwrap();
+        std::fs::write(genel.join("Desktop").join("k.pemfbak"), b"x").unwrap();
+        assert_eq!(
+            dis_kayit_yerleri_with(&kur, oku, &ev),
+            vec![("masaustu_csv", m[1].clone()), ("masaustu_yedek", m[0].clone()), ("masaustu_yedek", genel.join("Desktop"))]
+        );
+        assert_eq!(dis_kayit_yerleri_with(&kur, env_from(&[("PUBLIC", " ")]), &ev).len(), 2, "boş PUBLIC göreli klasör aradı");
     }
 
     use super::*;
@@ -2949,7 +3047,8 @@ mod tests {
         let ortam = [
             ("PEMF_KEDI_AIPRO_SURUS", "1"),
             ("PEMF_RETAIN_SENSOR_DAYS", "30"),
-            ("PEMF_RETAIN_PII_DAYS", ""),
+            ("PEMF_RETAIN_EVENT_DAYS", ""),
+            ("PEMF_RETAIN_PII_DAYS", "30"),
             ("PEMF_SENSOR_RETAIN_DAYS", "45"),
         ];
         let dolu = backend_env_with(
@@ -2960,10 +3059,11 @@ mod tests {
         );
         assert_eq!(dolu[ENV_KEDI_AIPRO_SURUS], "1", "operatörün açtığı bayrak backend'e ulaşmıyor");
         assert_eq!(dolu["PEMF_RETAIN_SENSOR_DAYS"], "30");
-        assert_eq!(dolu["PEMF_RETAIN_PII_DAYS"], "", "boş değer (backend: adım kapalı) değiştirildi");
+        assert_eq!(dolu["PEMF_RETAIN_EVENT_DAYS"], "", "boş değer (backend: adım kapalı) değiştirildi");
         assert_eq!(dolu["PEMF_SENSOR_RETAIN_DAYS"], "45", "eski ad geçmiyor");
         assert!(!dolu.contains_key("PEMF_RETAIN_DOSE_DAYS"));
-        assert_eq!(ENV_SAKLAMA.len(), 6);
+        assert!(!dolu.contains_key("PEMF_RETAIN_PII_DAYS"), "DS-10: etkisiz kalan süre ayarı hâlâ taşınıyor");
+        assert_eq!(ENV_SAKLAMA.len(), 5);
     }
 
     /// ⚠️ EKSİKLİK KAPISI (denetim 2026-08-17) — yukarıdaki testin YAPAMADIĞI şey.

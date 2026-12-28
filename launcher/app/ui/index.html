@@ -7,7 +7,13 @@
       /* UX-065 (Y563): renkler uygulamanın belirteçleri — tek kaynak `frontend/ui/src/theme/tokens.ts`. Bu sayfa derlenmez, değer burada
          YAZILIDIR; `launcher/tests/test_UX065_…` ikisini kilitler (belirteç dışı renk, tanımsız değişken ve düşük karşıtlık KIRMIZI). Dolu düğme =
          `--primary-strong` + beyaz yazı (UX-075, 5,4 : 1); koyu zeminde vurgulu yazı `--primary-l`, hata yazısı `--err-l`. */
+      /* TG 61 (istem 143 DC): uygulamanın yazı tipi (Inter) — uygulamadakiyle aynı dosyadan alt küme (Latin + Türkçe), ağsız, `fonts/OFL.txt`. */
+      @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-400.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-600.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("fonts/inter-700.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("fonts/inter-800.woff2") format("woff2"); }
       :root {
+        color-scheme: dark; /* TG 60: kaydırma çubuğu ve form öğeleri koyu (koyu pencerede beyaz çubuk çiziliyordu) */
         --bg: #121827;
         --bg2: #182033;
         --grid: rgba(79, 140, 255, 0.045);
@@ -34,7 +40,7 @@
       html, body { height: 100%; }
       body {
         margin: 0;
-        font: 14px/1.55 "Segoe UI", -apple-system, system-ui, sans-serif;
+        font: 14px/1.55 "Inter", "Segoe UI", -apple-system, system-ui, sans-serif;
         color: var(--fg);
         background:
           radial-gradient(1100px 480px at 50% -8%, rgba(79, 140, 255, 0.10), transparent 60%),
@@ -194,7 +200,7 @@
       /* buttons */
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-        padding: 14px 30px; border-radius: var(--radius); font-size: 15px; font-weight: 700;
+        padding: 14px 30px; border-radius: 13px; font-size: 15px; font-weight: 700; /* TG 61: uygulamadaki düğmenin yarıçapı (radius.btn) */
         background: var(--primary-strong); color: var(--on-primary);
         box-shadow: 0 10px 26px -10px var(--primary-glow); transition: transform 0.1s, filter 0.15s, opacity 0.15s;
       }
@@ -307,7 +313,11 @@
          durdurma yolu yoktu. Düğmeler ilerleme satırının altında, ikincil ağırlıkta durur —
          "Başlat"la yarışmasınlar. */
       /* Teknik hata ayrıntısı — kullanıcı cümlesinin ALTINDA, ikincil (destek için korunur). */
-      #error .errdetail { margin-top: 8px; font-size: 11px; opacity: 0.85; word-break: break-word; }
+      #error .errdetail { margin: 8px 0 0; font-size: 12px; color: inherit; word-break: break-word; }
+      #error .errdetail summary { font-weight: 600; }
+      /* TG 60 (2): yanıt bekleyen kart (güncelleme sorusu · indirme) "Başlat"ın ÜSTÜNDE durur (`placeNotice`); onay işareti yerini ona bırakır. */
+      #notice-slot #notice, #select-slot #notice { margin: 0 auto 18px; }
+      #s-ready.asks .check { display: none; }
       #notice .bgact { display: flex; gap: 8px; margin-top: 10px; }
       #notice .bgbtn { appearance: none; cursor: pointer; font: inherit; font-size: 12px;
         font-weight: 600; padding: 6px 14px; border-radius: 8px; color: var(--muted);
@@ -495,9 +505,12 @@
         .chips { margin-bottom: 14px; }
       }
 
-      /* Geniş ekranda sahne biraz genişler (1600 px üstü). */
-      @media (min-width: 1600px) {
-        .stage { max-width: 680px; }
+      /* TG 61: tam ekranda içerik ortada küçücük kalıyordu → sahne BÜYÜR (yazı, düğme ve kutular birlikte); kısa pencerede büyümez. */
+      @media (min-width: 1280px) and (min-height: 720px) {
+        .stage { zoom: 1.2; }
+      }
+      @media (min-width: 1700px) and (min-height: 900px) {
+        .stage { zoom: 1.4; }
       }
 
       /* [launcher-11] DOKUNMATİK (Surface): fare kullanıcısına görsel bedel ödetmeden
@@ -633,6 +646,7 @@
         <section id="s-select" hidden>
           <h2 class="title" id="t-sel-title">Hangi bölümleri indirelim?</h2>
           <p class="lead" id="t-sel-lead">Ana uygulama her kurulumda gelir (kaldırılamaz). Profillerden en az birini seçin — yalnız seçtikleriniz indirilir.</p>
+          <div id="select-slot"></div>
           <div class="cards" id="cards"></div>
           <!-- İşlevsel bağ notu: ENGELLEMEZ, yalnız söyler (bkz. JS `depNotice`). -->
           <div class="dep-notice" id="dep-notice" hidden></div>
@@ -691,6 +705,8 @@
           <div class="chips" id="chips"></div>
           <!-- GY-B3: yedek hedefi sorusu (ilk kurulumda soru; hedef kurulana dek hatırlatma) — bkz. yedekSorusuGoster. -->
           <div class="yedek-soru" id="yedek-soru" hidden></div>
+          <!-- TG 60: güncelleme sorusu / indirme kartı buraya taşınır (`placeNotice`) — "Başlat"ın altında, görünür alanın dışında kalıyordu. -->
+          <div id="notice-slot"></div>
           <button class="btn big" id="btn-start">
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.5v13l11-6.5z"/></svg>
             <span id="t-start">Başlat</span>
@@ -725,11 +741,16 @@
               <button class="link" id="btn-cache-clear"><span id="t-cache-clear"></span></button>
               <span class="storage-neden" id="st-cache-neden" hidden></span>
             </div>
+            <!-- DC-07: güvenlik duvarı durumu OKUNAMADI — uyarı değildir, yalnız burada ve günlükte görünür. -->
+            <details class="ayrinti" id="fw-unread" hidden>
+              <summary id="t-fw-unread"></summary>
+              <p id="fw-unread-text"></p>
+            </details>
           </div><!-- /bakim -->
         </section>
 
         <div id="paylasim" hidden></div>
-        <div id="notice" hidden></div>
+        <div id="notice-home"><div id="notice" hidden></div></div>
         <div id="error" hidden></div>
       </div>
     </main>
@@ -958,7 +979,7 @@
       const profName = (k) => ((t().profilMeta || {})[k] || {}).ad ?? k;
       const profAciklama = (k) => ((t().profilMeta || {})[k] || {}).aciklama ?? "";
       // İndirme ilerleme durumu (hız/ETA JS'te done-deltalarından hesaplanır — performance.now() webview'de var).
-      let dl = { what: null, done: 0, t: 0, speed: 0 };
+      let dl = { what: null, done: 0, t: 0, speed: 0 }, dlActive = false, pctFloor = 0;
       const fmtBytes = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : (n / 1048576).toFixed(0) + " MB");
       const fmtSpeed = (bps) => (bps >= 1048576 ? (bps / 1048576).toFixed(1) + " MB/s" : Math.max(0, bps / 1024).toFixed(0) + " KB/s");
       const fmtEta = (sec) => {
@@ -968,9 +989,21 @@
         return "~" + (sec / 3600).toFixed(1) + " " + t().etaSa;
       };
       // `what` = Rust'tan gelen VERİ kimliği: "base" · profil anahtarı · "Güncelleme" (launcher kendini güncellerken) — gösterimde çevrilir.
-      const pkgLabel = (what) => (what === "base" ? t().appCore : what === "Güncelleme" ? t().updateWhat : profName(what));
+      // BG97 / TG 62: "app" · "deps" · "vet-p2" iç adları ekrana çıkmaz.
+      const pkgLabel = (what) => (what === "base" ? t().appCore : what === "app" || what === "deps" ? t().appName : what === "Güncelleme" ? t().updateWhat : profName(what.replace(/-p\d+$/, "")));
+      // BG97: birden çok paketle inen bölümün sırası — "Uygulama indiriliyor (1/2)".
+      const partNo = (p) => (p.count > 1 ? ` (${p.no}/${p.count})` : "");
+      // BG97: akışın TEK yüzdesi. Rust bütün paketlerin toplamını her görüntüye ekler (`overall_done` / `overall_total`); taban GERİ GİTMEZ —
+      // "Devam Et" aynı tabandan sürer (`pausedOp`), yeni akış sıfırlar. `dlActive`: son görülen adım indirme mi (BG86).
+      /** İnen kısım: toplam biliniyorsa o, yoksa paketin kendisi. `pct` null = boyut bilinmiyor. */
+      function downloadShare(p, floor) {
+        const overall = p.overall_total > 0;
+        const done = overall ? p.overall_done : p.done, total = overall ? p.overall_total : p.total;
+        return { done, total, pct: total > 0 ? Math.max(overall ? floor : 0, (done / total) * 100) : null };
+      }
       function resetInstallUI() {
         dl = { what: null, done: 0, t: 0, speed: 0 };
+        dlActive = false; if (!pausedOp) pctFloor = 0;
         pencereAsamasi = null; pencereOnceYuklendi = false; // SHP-3: her akış "açıldı"yı kendi pencere olayıyla söyler
         baslatmaBitir(); // INC-D-23: önceki akışın "hazırlanıyor" sayacı yeni akışa taşınmaz
         const bar = $("bar"); bar.classList.add("indet"); bar.querySelector("i").style.width = "0%";
@@ -984,6 +1017,9 @@
       const SCREENS = ["s-detect", "s-login", "s-select", "s-install", "s-ready", "s-guncelleme"];
       function show(id) {
         for (const s of SCREENS) $(s).hidden = (s !== id);
+        if (id !== "s-install" && cancelAsking) closeModal("confirm"); // BG86: soru açıkken indirme bitti → sorulacak bir şey kalmadı
+        if (typeof placeNotice === "function") placeNotice(); // TG 60: kart yalnız Hazır'da "Başlat"ın üstünde
+        if (id === "s-ready" && typeof drawClosedMessage === "function") drawClosedMessage(); // DC-03
         // "Hazır!" ekranına dönüldüyse güncelleme işi BİTMİŞTİR (kurulum/onarım/güncelleme hepsi
         // burada biter) → "Başlat" kapısını aç. Burada olması KASITLI: kapıyı açmayı tek tek
         // çıkış yollarına serpiştirmek, biri unutulduğunda düğmeyi KALICI kilitlerdi.
@@ -1023,21 +1059,23 @@
         if (/zaman aşımı|timed out|timeout|os error 10060/i.test(m)) return x.errTimeout;
         if (/HTTP 5\d\d|HTTP 429|HTTP 408/i.test(m)) return x.errSunucu;
         if (/disk|yer kalmadı|No space|os error 112/i.test(m)) return x.errDisk;
+        if (/https?:\/\/|HTTP \d{3}/.test(m)) return x.errIndirme; // BG97: adres / HTTP kodu tek başına ileti olmaz
         return "";
       }
 
       function fail(msg) {
         const kutu = $("error");
-        kutu.textContent = "";
+        kutu.textContent = ""; delete kutu.dataset.closed;
         const anlamli = hataCumlesi(msg);
         if (anlamli) {
           const p = document.createElement("div");
           p.textContent = anlamli;
           kutu.appendChild(p);
-          // Teknik ayrıntı KORUNUR (destek için) ama ikincil ağırlıkta.
-          const d = document.createElement("div");
-          d.className = "errdetail";
-          d.textContent = String(msg);
+          // Teknik ayrıntı KORUNUR (destek için) ama kapalı «Ayrıntı»da (BG97: adres, HTTP kodu, os error satırı ana metinde değil).
+          const d = document.createElement("details");
+          d.className = "ayrinti errdetail";
+          const s = document.createElement("summary"); s.textContent = t().ayrinti; d.appendChild(s);
+          const tam = document.createElement("div"); tam.textContent = String(msg); d.appendChild(tam);
           kutu.appendChild(d);
         } else {
           kutu.textContent = String(msg);
@@ -1051,10 +1089,11 @@
        *  "geri alma tamamlanamadı" yazısı görünür alanın dışında kalıyordu (başsız Edge: kutu 532–597 px, görünür alan 77–497) — kullanıcı
        *  uyarıyı okumadan açık "Başlat"a basabilirdi. GEÇ GELEN VERİ: kutunun ÜSTÜNE sonradan gelen depolama satırı / bildirim notu / yedek ya
        *  da paylaşım kartı onu yeniden aşağı iter → aşağıdaki gözlemci yerleşim her değiştiğinde yeniden çağırır. En az kaydırma (görünüyorsa
-       *  kaydırmaz); YALNIZ Hazır ekranında (INC-C-10: öteki ekranlarda kullanıcının yeri kaymaz). */
-      function hataGorunsun() {
+       *  kaydırmaz). BG85 (istem 143 DC): YENİ hata HER ekranda görünür alana gelir — girişte yanlış şifre kutusu 880 × 600'de pencerenin
+       *  altında kalıyor, hiçbir şey olmamış gibi görünüyordu. Gözlemci (`laterLayout`) seçim ekranında hizalamaz (INC-C-10: kullanıcının yeri kaymaz). */
+      function hataGorunsun(laterLayout) {
         const kutu = $("error");
-        if (kutu.hidden || curScreen() !== "s-ready") return;
+        if (kutu.hidden || (laterLayout && curScreen() === "s-select")) return;
         if (typeof kutu.scrollIntoView === "function") kutu.scrollIntoView({ block: "nearest" });
       }
       // INC-C-23: kullanıcı "Ayarlar"ı KENDİSİ açtı → panel görünür alana kaydırılır; panelin büyüttüğü yerleşim gözlemcisi iki kare boyunca hatayı
@@ -1066,7 +1105,7 @@
         requestAnimationFrame(() => requestAnimationFrame(() => { panelAciliyor = false; }));
       }
       // INC-C-20: #error'un ÜSTÜNDEKİ kutular (Hazır bölümü — panel, depolama satırı, yedek kartı —, #paylasim, #notice) boyut değiştirince.
-      if (typeof ResizeObserver === "function") { const g = new ResizeObserver(() => { if (!panelAciliyor) hataGorunsun(); }); for (const id of ["s-ready", "paylasim", "notice"]) g.observe($(id)); }
+      if (typeof ResizeObserver === "function") { const g = new ResizeObserver(() => { if (!panelAciliyor) hataGorunsun(true); }); for (const id of ["s-ready", "paylasim", "notice"]) g.observe($(id)); }
       /** INC-C-15 (R243 erken inceleme C:G5-L — C-G5L-2 / P1): Hazır ekranında kurtarma yolu olarak ‘Ayarlar’ › ‘Kurulumu onar’ diyen hata
        *  (geri alma tamamlanamadı · çekirdeğin GERİ ALINAMADI / önbellek iletileri) "Ayarlar" panelini AÇIK çizer — düğme UX-062'den beri
        *  kapalı panelde; cihaz doğrulanmamış sürümde kalmışken aranmasın. Yol katalogdaki GERÇEK adlarla eşleşir (iletiler onunla yazılır). */
@@ -1075,7 +1114,7 @@
         $("bakim").hidden = false; $("btn-bakim").setAttribute("aria-expanded", "true");
       }
       function onarimYoluSoyler(metin) { const x = t(); return metin.includes(`‘${x.bakim}’ › ‘${x.repair}’`); }
-      function clearErr() { $("error").hidden = true; }
+      function clearErr() { $("error").hidden = true; delete $("error").dataset.closed; }
 
       // INC-C-9 (R243 erken inceleme C-G3-5 / P2): kutuda "İnternet bağlantısı yok" notu mu duruyor — ağ dönünce YALNIZ o kalkar
       // (`agNotunuKaldir`); kutu başka nota geçince (`kutuyuDevral`) düşer.
@@ -1106,8 +1145,22 @@
         const fw = box.querySelector(".fw-uyari");
         if (fw) fwBekleyen = { backendCalisti: fw.dataset.baslat === "1" };
         box.textContent = "";
+        if (typeof placeNotice === "function") placeNotice();
         return box;
       }
+      /** TG 60 (2): kutuda yanıt bekleyen kart (güncelleme sorusu · indirme) ya da `whyNotice` varsa ve ekran Hazır ise kutu "Başlat"ın ÜSTÜNE
+       *  taşınır; `whyNotice` seçim ekranında da kartların üstündedir. Öteki notlar ve ekranlar için eski yerinde (ekranların altında). Kutunun
+       *  kendisi taşınır → düğmeler, uyarı ve kimlikler aynen kalır. */
+      function placeNotice() {
+        const box = $("notice"), why = !!box.querySelector(".why"), ready = curScreen() === "s-ready";
+        const up = ready && (why || !!($("onay-evet") || $("bg-pause")));
+        const slot = $(up ? "notice-slot" : why && curScreen() === "s-select" ? "select-slot" : "notice-home");
+        if (![...slot.children].includes(box)) slot.appendChild(box);
+        $("s-ready").classList.toggle("asks", up);
+      }
+      /** DC-01 / DC-04: "neden bu ekrandasınız" notu — ekranın altında, görünür alanın dışında kalmaz: içeriğin ÜSTÜNDE durur (kaydırmak
+       *  yetmezdi: profil kartları sonradan çizilince not yine aşağı itilirdi). */
+      function whyNotice(msg) { notice(msg); $("notice").children[0].classList.add("why"); placeNotice(); }
       /** Çevrimdışı bilgi kutusu — HATA DEĞİL. İsteğe bağlı "Tekrar dene" düğmesi taşır. */
       function notice(msg, onRetry) {
         const box = kutuyuDevral();
@@ -1147,6 +1200,7 @@
       let baslatSuruyor = false;
       // SHP-1: son ilerleme — duraklatılan kart başka bir yol kutuyu temizledikten sonra da çubuk SON yüzdede yeniden çizilir.
       let prefetchSonIlerleme = null;
+      let prefetchFloor = 0; // BG97: arka plan indirmesinin tek toplam yüzdesi geri gitmez (yeni indirme sıfırlar)
 
       // ── GÜNCELLEME ONAYI (sahip Y253 / Y254, 2026-11-06 — SAHİP KARARI 2026-08-08'i DEĞİŞTİRİR) ─────────────────────────────
       // Sürüm denetiminden sonra güncelleme varsa kullanıcıya SORULUR — TEK pencere: başlatıcı + uygulama / bağımlılık katmanları +
@@ -1267,6 +1321,7 @@
         btnIptal.className = "bgbtn bgbtn-danger"; btnIptal.id = "bg-cancel";
         eylemler.appendChild(btnDuraklat); eylemler.appendChild(btnIptal);
         box.appendChild(eylemler);
+        if (typeof placeNotice === "function") placeNotice();
         bgButonlariYaz();
 
         btnDuraklat.onclick = async () => {
@@ -1327,19 +1382,20 @@
             prefetchDl.speed = prefetchDl.speed > 0 ? prefetchDl.speed * 0.6 + inst * 0.4 : inst;
             prefetchDl.done = p.done; prefetchDl.t = now;
           }
-          const has = p.total > 0;                    // sunucu Content-Length vermezse belirsiz
+          const { done, total, pct } = downloadShare(p, prefetchFloor), has = pct !== null; // sunucu Content-Length vermezse belirsiz
+          prefetchFloor = pct || 0;
           bar.classList.toggle("indet", !has);
-          fill.style.width = has ? ((p.done / p.total) * 100).toFixed(1) + "%" : "";
-          pctEl.textContent = has ? "%" + ((p.done / p.total) * 100).toFixed(0) : "";
-          const parcalar = [pkgLabel(p.what)];
-          parcalar.push(has ? `${fmtBytes(p.done)} / ${fmtBytes(p.total)}` : fmtBytes(p.done));
+          fill.style.width = has ? pct.toFixed(1) + "%" : "";
+          pctEl.textContent = has ? "%" + pct.toFixed(0) : "";
+          const parcalar = [pkgLabel(p.what) + partNo(p)];
+          parcalar.push(has ? `${fmtBytes(done)} / ${fmtBytes(total)}` : fmtBytes(done));
           if (prefetchDl.speed > 0) {
             parcalar.push(fmtSpeed(prefetchDl.speed));
             // KALAN SÜRE (sahip isteği 2026-08-26): ANLIK hıza göre — hız zaten
             // EMA-yumuşatılmış (0.6/0.4, 350ms pencere), ETA bu yüzden zıplamaz.
             // Content-Length yoksa (has=false) ya da hız henüz oturmadıysa gösterilmez.
-            if (has && p.total > p.done) {
-              parcalar.push(fmtEta((p.total - p.done) / prefetchDl.speed) + " " + (t().etaLeft || "kaldı"));
+            if (has && total > done) {
+              parcalar.push(fmtEta((total - done) / prefetchDl.speed) + " " + (t().etaLeft || "kaldı"));
             }
           }
           sub.textContent = parcalar.join(" · ");
@@ -1403,7 +1459,7 @@
         catch (_) { return ""; }                           // eski / bozuk manifest → boot sürsün (güncelleme ASLA kilitlemez)
         if (!oz) return "";
         // DÖNGÜ KIRICI (C2): bu hedef sağlık kapısından geçemedi, otomatik kurulum durdu → kurulmaz ama BİLDİRİLİR.
-        if (oz.katmanDurduruldu && sonBildirim !== "durduruldu") { sonBildirim = "durduruldu"; notice(t().rtBlocked); }
+        if (oz.katmanDurduruldu && sonBildirim !== "durduruldu") { sonBildirim = "durduruldu"; notice(oz.katmanKurulamadi ? t().rtBlockedKurulamadi : t().rtBlocked); }
         // Başlatıcı yayında ama otomatik kuruluma izinsiz (deneme sınırı / kademeli yayın) → pencereye girmez, bildirilir (C4).
         if (info && info.update && info.update.version && !oz.baslatici && sonBildirim !== "launcher") {
           sonBildirim = "launcher";
@@ -1463,6 +1519,7 @@
         evet.onclick = () => { clearNotice(); guncellemeyiUygula(oz, "onay"); };
         hayir.onclick = () => { clearNotice(); };
         eylem.appendChild(evet); eylem.appendChild(hayir); box.appendChild(eylem);
+        if (typeof placeNotice === "function") placeNotice(); // TG 60: soru "Başlat"ın üstünde
         box.hidden = false;
         // Başlatıcı penceresi en çok 880 × 600: kart "Başlat"ın ALTINDA kalır ve düğmeler görünür alanın dışına düşer (kum havuzunda
         // ölçüldü — kullanıcı soruyu hiç görmeyebilirdi). Kartın TAMAMI (düğmeler dahil) en az kaydırmayla görünür alana getirilir; kart 600 px
@@ -1482,6 +1539,7 @@
         prefetchDuraklatildi = false; prefetchOturumIptal = false; prefetchIptalManifesti = null;
         if (bayragiSifirla) { try { await invoke("resume_install"); } catch (_) {} }
         prefetchIptalEdildi = false;
+        prefetchFloor = 0;
         sonBildirim = "indiriyor";
         notice(t().rtBg);
         startPrefetchPoll();
@@ -1640,8 +1698,10 @@
             return;
           }
         };
-        const kutu = $("notice"), uyari = kutu.querySelector(".fw-uyari");
+        const kutu = $("notice"), uyari = kutu.querySelector(".fw-uyari"), hata = $("error");
         for (const el of [...kutu.querySelectorAll(".nmsg, .nbtn"), ...(uyari ? [uyari.children[0]] : [])]) cevir(el);
+        // DC-03 (PUI-5): son hata iletisi de yeni dile geçer (düz metinse kutunun kendisi, ayrıntılıysa cümlesi + «Ayrıntı» başlığı).
+        if (!hata.hidden) for (const el of hata.children.length ? [hata.children[0], ...hata.querySelectorAll("summary")] : [hata]) cevir(el);
       }
       // UX-062 (Y562, sahip "hepsi önerilen"; SERIT-ATAMA "yedek uyarısı KALIR, haftada bir"): hatırlatma her açılışta DEĞİL, haftada bir;
       // [Sonra hatırlat] bir hafta erteler. Kayıt WebView'in kalıcı deposunda; okunamaz / yazılamazsa her açılışta hatırlatılır (eski
@@ -1731,6 +1791,9 @@
         let d;
         try { d = await invoke("firewall_durumu"); } catch (_) { return false; }
         if (!d) return false;
+        fwUnread = d.okunamadi === true;
+        if (typeof drawFwUnread === "function") drawFwUnread();
+        if (fwUnread) return true; // DC-07: okunamadı ≠ engelli / kural yok → yanlış alarm yok
         const engel = !!d.engelli;
         const kuralYok = !!d.kural_yok && backendCalisti === true;
         if (d.gereksiz || (!engel && !kuralYok)) return true;
@@ -1769,6 +1832,12 @@
         // kalıyordu (439–571 > 557) — onay kartı gibi en az kaydırmayla görünür alana; YALNIZ Hazır'da (INC-C-10).
         if (curScreen() === "s-ready" && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
         return true;
+      }
+      /** DC-07 (istem 143): güvenlik duvarı sorgusu DÜŞTÜYSE durum bilinmiyor — uyarı çizilmez, "Ayarlar" panelinde «Ayrıntı» olarak durur. */
+      let fwUnread = false;
+      function drawFwUnread() {
+        $("fw-unread").hidden = !fwUnread;
+        $("t-fw-unread").textContent = t().fwOkunamadiBaslik; $("fw-unread-text").textContent = t().fwOkunamadi;
       }
       /** Kutuda kullanıcının YANITLAYACAĞI kart var mı: güncelleme sorusu ya da arka plan indirmesi (duraklatılmış — Devam et / İptal —, süren,
        *  yüzdesi henüz gelmemiş). Kart yalnız #notice içinde yaşar; kutu devralınınca söküldüğü için aranmaz. */
@@ -1852,11 +1921,35 @@
 
       /** Uygulama CALISIYOR mu — client "Hazir!/Baslat" yerine durumu yansitsin.
        *  Backend acikken "Baslat" gostermek kullaniciyi yaniltiyordu (bkz. btn-start). */
-      let appRunning = false;
-      // INC-C-28: süren / biten akış backend'i durdurdu ve kendisi yeniden açmadı (bkz. `durdurulanUygulamayiBaslat`).
-      let backendDurduruldu = false;
-      // INC-C-37 (2): pencere açık ama arka uç durduruldu ve kendiliğinden açılmadı → "çalışıyor" denmez (`app_window_open` yalnız pencerenin varlığıdır).
-      let uygulamaKapali = false;
+      let appRunning = false; // TÜRETİLİR (yalnız `setRunningUi` yazar): pencere açık VE arka uç çalışıyor
+      // DC-02 (istem 143 · INC-C-39 kök): arka ucun durumu TEK yerde. Eskiden iki ayrı bayrak (durduruldu · kapalı) akış akış elle kuruluyor,
+      // unutulan her kolda (İptal · seçim ekranı · duraklatılmışken çıkış · düşen Başlat / Onar · `rollback_error`) "PEMF Vet çalışıyor" kalıyordu.
+      //   "ok"      bilinen bir engel yok
+      //   "pending" akış arka ucu DURDURDU, yeniden açılıp açılmayacağına daha karar verilmedi (duraklatılmış akış da böyle bekler)
+      //   "closed"  kendiliğinden açılmadı; pencere açıksa içindeki sayfa ölüdür. `closedReason` ("" · kilit · kurulum · yarim) → `drawClosedMessage`
+      // `app_window_open` yalnız PENCERENİN varlığıdır; pencere kapanınca ölü sayfa kalmaz → "ok" (`syncRunningState`).
+      let backendState = "ok", closedReason = "", appWindowOpen = false;
+      function setBackendState(state, reason) {
+        backendState = state; closedReason = (state === "closed" && reason) || "";
+        setRunningUi(appWindowOpen);
+      }
+      /** Akışın Rust yanıtı geldi: yanıt döndüyse arka uç DURDURULMUŞTUR (kapı / kilit reddi `Err` olarak düşer) ve yalnız `ready`de yeniden
+       *  açılmıştır. Geri alma tamamlanamadıysa (`rollback_error`) cihaz doğrulanmamış sürümde kalabilir → kendiliğinden açılmaz. */
+      async function flowAnswered(r) {
+        if (!r || !r.status) return;
+        if (r.status === "ready") { setBackendState("ok"); await syncRunningState(); }
+        else if (r.rollback_error) setBackendState("closed", "kurulum");
+        else setBackendState("pending");
+      }
+      const CLOSED_TEXT = { kilit: "uygulamaKapaliBaskaPencere", kurulum: "uygulamaKapaliKaldi", yarim: "uygulamaKapaliYarim" };
+      /** DC-03: "uygulama şu an kapalı" iletisi DURUMA bağlıdır (`#error` + `data-closed`): pencere kapanınca / uygulama açılınca kalkar, dil
+       *  değişince yeni dilde çizilir, akışın KENDİ hatasını ezmez, Hazır'a dönünce geri gelir. */
+      function drawClosedMessage() {
+        const kutu = $("error"), key = CLOSED_TEXT[closedReason];
+        if (backendState !== "closed" || !key || !appWindowOpen) { if (kutu.dataset.closed) clearErr(); return; }
+        if (busy || curScreen() !== "s-ready" || (!kutu.hidden && (!kutu.dataset.closed || kutu.textContent === t()[key]))) return;
+        fail(t()[key]); kutu.dataset.closed = "1";
+      }
 
       // ── "BAŞLAT" KAPISI (sahip bildirimi 2026-08-16) ─────────────────────────────────────
       // ARIZA: kurulu cihazda ekran ADIM 1'de (yerel bilgiyle) çiziliyor ve "Başlat" HEMEN
@@ -1911,11 +2004,12 @@
       }
 
       function setRunningUi(on) {
-        appRunning = !!on;
+        appWindowOpen = !!on; appRunning = appWindowOpen && backendState === "ok"; // DC-02
         const x = t();
         $("t-start").textContent = startEtiketi(x);
         $("t-ready-lead").textContent = appRunning ? x.runningLead : x.readyLead;
         $("t-ready-title").textContent = appRunning ? "PEMF Vet" : x.readyTitle;
+        if (typeof drawClosedMessage === "function") drawClosedMessage();
       }
 
       // ---------- i18n apply ----------
@@ -1943,9 +2037,9 @@
         $("t-ready-title").textContent = x.readyTitle; $("t-ready-lead").textContent = x.readyLead;
         // Dil degisiminde "calisiyor" durumu KAYBOLMASIN (aksi halde TR/EN'e basinca
         // uygulama acikken yeniden "Baslat" yaziyordu).
-        if (typeof appRunning !== "undefined" && appRunning) setRunningUi(true);
+        if (typeof appWindowOpen !== "undefined") setRunningUi(appWindowOpen); // DC-03: "şu an kapalı" iletisi de yeni dile geçer
         // ⚠️ `x.start` DEĞİL `startEtiketi(x)`: kapı kapalıysa bekleme sebebi korunur.
-        // Not: bu satır bir üstteki `if (appRunning) setRunningUi(true)` düzeltmesini de eziyordu
+        // Not: bu satır bir üstteki `setRunningUi` düzeltmesini de eziyordu
         // (2026-08-06'da `t-start` için yazılan o düzeltme fiilen ÖLÜYDÜ; ölçüldü).
         $("t-start").textContent = startEtiketi(x); $("t-change").textContent = x.change;
         $("t-repair").textContent = x.repair; $("t-uninstall").textContent = x.uninstall;
@@ -1982,6 +2076,7 @@
         if (typeof kutuDiliYenile === "function") kutuDiliYenile();
         if (typeof bgDiliYenile === "function") bgDiliYenile();
         if (typeof paylasimDiliYenile === "function") paylasimDiliYenile();
+        if (typeof drawFwUnread === "function") drawFwUnread();
         renderCards(); renderChips();
       }
       // I18N: düğme Rust iletilerinin dilini de ayarlar (bayrak kapalıyken Rust tr kalır — dil.rs).
@@ -2387,9 +2482,16 @@
         }
         return performance.now() - baslatmaAni >= BASLATMA_GEC_MS ? t().cihazHazirlaniyor : `${t().starting} (:${port})`;
       }
+      /** BG97: ara adımda (doğrulama · önbellek · yeniden bağlanma) toplam biliniyorsa yüzde YERİNDE kalır; bilinmiyorsa belirsiz çubuk. */
+      function keepShare(p) {
+        const { pct } = p.overall_total > 0 ? downloadShare(p, pctFloor) : { pct: null };
+        indet(pct === null); $("pct").textContent = pct === null ? "" : "%" + pct.toFixed(0);
+        if (pct !== null) { pctFloor = pct; $("bar").querySelector("i").style.width = pct.toFixed(1) + "%"; }
+      }
       function applyProgress(p) {
         if (!p) return;
         guncAdimIlerle(p.step); // Y445: güncelleme akışı sürüyorsa adım listesi ilerler
+        dlActive = p.step === "downloading" || p.step === "reconnecting";
         if (p.step !== "starting_backend") baslatmaBitir(); // INC-D-23: aşama bitti → "hazırlanıyor" sayacı da
         const x = t(), fill = $("bar").querySelector("i");
         switch (p.step) {
@@ -2405,29 +2507,28 @@
               dl.speed = dl.speed > 0 ? dl.speed * 0.6 + inst * 0.4 : inst; // EMA yumuşatma
               dl.done = p.done; dl.t = now;
             }
-            const has = p.total > 0;
+            const { done, total, pct } = downloadShare(p, pctFloor), has = pct !== null;
             $("bar").classList.toggle("indet", !has);
-            const pct = has ? (p.done / p.total) * 100 : 0;
-            if (has) fill.style.width = pct.toFixed(1) + "%";
+            if (has) { pctFloor = pct; fill.style.width = pct.toFixed(1) + "%"; }
             $("pct").textContent = has ? "%" + pct.toFixed(0) : "";
-            $("dl-bytes").textContent = has ? `${fmtBytes(p.done)} / ${fmtBytes(p.total)}` : fmtBytes(p.done);
+            $("dl-bytes").textContent = has ? `${fmtBytes(done)} / ${fmtBytes(total)}` : fmtBytes(done);
             $("dl-speed").textContent = dl.speed > 0 ? fmtSpeed(dl.speed) : "—";
-            $("dl-eta").textContent = dl.speed > 0 && has ? fmtEta((p.total - p.done) / dl.speed) : "—";
-            $("status").textContent = `${pkgLabel(p.what)} ${x.dl}`;
+            $("dl-eta").textContent = dl.speed > 0 && has ? fmtEta((total - done) / dl.speed) : "—";
+            $("status").textContent = `${pkgLabel(p.what)} ${x.dl}${partNo(p)}`;
             break;
           }
           case "reconnecting":
-            $("inst-title").textContent = x.reconnTitle; indet(true); $("pct").textContent = "";
+            $("inst-title").textContent = x.reconnTitle; keepShare(p);
             $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—";
             $("status").textContent = `${pkgLabel(p.what)} — ${x.reconnecting} (${p.attempt}/${p.max})`;
             break;
           case "cached":
-            indet(true); $("pct").textContent = ""; $("dl-bytes").textContent = "—";
+            keepShare(p); $("dl-bytes").textContent = "—";
             $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—";
             $("status").textContent = `${pkgLabel(p.what)} ${x.cached}`;
             break;
           case "verifying":
-            $("inst-title").textContent = x.instVerify; indet(true); $("pct").textContent = "";
+            $("inst-title").textContent = x.instVerify; keepShare(p);
             $("dl-bytes").textContent = "—"; $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—";
             $("status").textContent = `${pkgLabel(p.what)} ${x.verifying}`;
             break;
@@ -2518,18 +2619,38 @@
        * Koşan görev varken davranış DEĞİŞMEZ: bayrak yolu (cancel_install) aynen.
        */
       function iptalTiklandi() {
+        // BG86 (istem 143 DC): inen kısmı SİLEN İptal önce sorar (güncelleme indirmesindeki soruyla aynı; güvenli varsayılan "İndirmeye devam
+        // et"). Duraklatılmışken `.part` korunur, indirme dışı adımda silinecek indirme yoktur → orada sorulmaz.
+        if (!pausedOp && dl.what && dl.done > 0 && dlActive && !$("btn-pause").hidden) {
+          askConfirm(t().instCancelTitle, t().instCancelConfirm, () => { if (busy && !$("btn-cancel").hidden) cancelNow(); }, { danger: true, yesLabel: t().bgCancelYes, noLabel: t().bgCancelNo });
+          cancelAsking = true;
+          return;
+        }
+        cancelNow();
+      }
+      function cancelNow() {
         $("btn-cancel").disabled = true;
         if (pausedOp) {
           const onarimdi = resumeOp === doRepair; // INC-C-37 (3): Onar'da profil kaydı aranmaz
           pausedOp = false; resumeOp = null;
           invoke("discard_pending", { manifestRaw }).catch(() => {});
-          refreshEnv()
-            .then(() => { renderChips(); show(baseInstalled && (onarimdi || installed.length) ? "s-ready" : "s-select"); })
-            .catch(() => { show(baseInstalled ? "s-ready" : "s-select"); })
-            .then(() => durdurulanUygulamayiBaslat()); // INC-C-28: duraklatılan akış backend'i durdurmuştu
+          backToRealScreen(!onarimdi).then(() => durdurulanUygulamayiBaslat()); // INC-C-28: duraklatılan akış backend'i durdurmuştu
           return;
         }
         invoke("cancel_install").catch(() => {});
+      }
+      /** DC-04 (istem 143): akış yarıda bitti (iptal · hata) → kurulu durum YENİDEN okunur, ekran gerçeğe göre seçilir: kurulum yerindeyse
+       *  "Hazır!", değilse seçim ("Hazır!" altında açılamayan Başlat bırakılmaz). `needProfile`: profil kurulumunda en az bir profil de aranır. */
+      async function backToRealScreen(needProfile) {
+        try { await refreshEnv(); } catch (_) {}
+        renderChips();
+        if (!baseInstalled) $("sel-back-wrap").hidden = true;
+        show(baseInstalled && (!needProfile || installed.length) ? "s-ready" : "s-select");
+      }
+      /** DC-04: akış bitti (`busy` düştü) → seçim ekranındaki kartlar yeniden çizilir; `busy` sürerken çizilen kart KİLİTLİ kalıyordu. */
+      function flowDone() {
+        busy = false; stopPolling(); depolamaCiz();
+        if (curScreen() === "s-select") renderCards();
       }
       /** INC-C-28 (R243 erken inceleme C:G5b-6a — G5b6a-GY-1 / D1 / P2; INC-C-18'in tamamı): güncelleme, Onar ve profil kurulumu backend'i
        *  İŞTEN ÖNCE durdurur (E-stop → kill) ve YALNIZ başarıda yeniden açar. Öteki kollarda (değişiklik yok · iptal · duraklat → iptal · geri
@@ -2544,19 +2665,20 @@
        *  sürüm (hatanın TÜRÜNDEN; ileti metninden değil) ya da kurulum kilidi başka pencerede → başlatılmaz, asıl hata ekranda kalır. Yanıt
        *  gelmezse de başlatılmaz; kullanıcının kendi "Başlat"ı bu sorguya bağlı değildir.
        *  INC-C-37 (2) (C:G5b-8 — GY-1 / DG-1): başlatılmadıysa SESSİZ kalınmaz — başlık "çalışıyor" demez; akışın kendi hatası yoksa (iptal ·
-       *  duraklat → İptal · geri alındı · noop) uygulamanın kapalı kaldığı ve ne yapılacağı yazılır. */
+       *  duraklat → İptal · geri alındı · noop) uygulamanın kapalı kaldığı ve ne yapılacağı yazılır.
+       *  DC-02: karar verilene dek durum "pending" KALIR (araya yeni iş / başka ekran girdiyse borç düşmez, Hazır'a dönünce yeniden bakılır).
+       *  DC-01: Rust engelin TÜRÜNÜ söyler ("kilit" = kurulum başka pencerede sürüyor) → "kurulum eksik olabilir" denmez. */
       async function durdurulanUygulamayiBaslat(hata) {
-        if (!backendDurduruldu || pausedOp) return;
-        backendDurduruldu = false; uygulamaKapali = false;
+        if (backendState !== "pending" || pausedOp) return;
         await syncRunningState();
-        if (!appRunning || busy || curScreen() !== "s-ready") return;
-        let uygun = false;
-        try { uygun = (await invoke("kendiliginden_baslatilabilir")) === true; } catch (_) {}
-        if (busy) return; // yanıt beklenirken yeni iş başladı: sonucu o yazar
-        if (!uygun) { uygulamaKapali = true; setRunningUi(false); }
+        if (backendState !== "pending" || busy || curScreen() !== "s-ready") return;
+        let cevap = false;
+        try { cevap = await invoke("kendiliginden_baslatilabilir"); } catch (_) {}
+        if (backendState !== "pending" || busy) return; // yanıt beklenirken yeni iş başladı: sonucu o yazar
+        if (cevap !== true) { setBackendState("closed", cevap === "kilit" ? "kilit" : "kurulum"); return; }
         if (curScreen() !== "s-ready") return; // … ya da başka ekrana geçildi
-        if (!uygun) { if ($("error").hidden) fail(t().uygulamaKapaliKaldi); return; }
         await $("btn-start").onclick();
+        if (backendState === "pending") setBackendState("closed"); // başlatma düştü: nedeni ekranda, borç bitti
         if (hata && $("error").hidden) fail(hata);
       }
       async function doInstall(profiles) {
@@ -2570,15 +2692,14 @@
         try {
           const r = await invoke("install_and_launch", { manifestRaw, profiles });
           const status = r && r.status;
-          backendDurduruldu = status === "paused" || status === "cancelled"; // INC-C-28
-          if (status === "ready") uygulamaKapali = false; // INC-C-37
+          await flowAnswered(r); // DC-02
+          if (status === "failed") throw r.reason; // DC-04: arka uç durdurulduktan SONRAKİ hata → uygulama finally'de yeniden açılır
           if (status === "paused") { showPaused(); return; } // s-install'da kal, "Devam Et" beklenir
           if (status === "cancelled") {
             // Yarim-kalan coklu-kurulum: tamamlanmis profil(ler) varsa (backend her profili extract
             // olur olmaz "kurulu" isaretler) "Hazir!" goster -> kullanici Ev Sahibi ile baslatabilir;
             // hicbiri tamamlanmadiysa secim ekranina don.
-            await refreshEnv(); renderChips();
-            show(baseInstalled && installed.length ? "s-ready" : "s-select"); return;
+            await backToRealScreen(true); return;
           }
           if (ilkKurulum) yedekIlkSoru = true;
           await refreshEnv(); renderChips(); show("s-ready");
@@ -2586,12 +2707,10 @@
         } catch (e) {
           // Kalici hata da tamamlanan profili kaybettirmesin: en az bir profil kurulduysa
           // "Hazir!" + hata mesaji (kullanici kurulanla devam edebilir), yoksa secim ekrani.
-          try { await refreshEnv(); } catch (_) {}
-          renderChips();
-          show(baseInstalled && installed.length ? "s-ready" : "s-select"); fail(e); sonHata = e;
+          await backToRealScreen(true); fail(e); sonHata = e;
         }
         // INC-C-11 (R4-C.1 kardeşi): busy sürerken dönen depolama hesabının "başka bir işlem sürüyor" nedeni kalmasın.
-        finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(sonHata); }
+        finally { flowDone(); durdurulanUygulamayiBaslat(sonHata); }
       }
       /** PROFİL KALDIRMA (denetim 2026-09-06) — `remove_profiles` backend komutu.
        *
@@ -2611,9 +2730,9 @@
           return true;
         } catch (e) {
           try { await refreshEnv(); } catch (_) {}
-          renderCards(); show("s-select"); fail(tf("removeFailed", { neden: String(e) }));
+          show("s-select"); fail(tf("removeFailed", { neden: String(e) }));
           return false;
-        } finally { busy = false; depolamaCiz(); } // INC-C-11
+        } finally { flowDone(); } // INC-C-11 · DC-04: kartlar busy düştükten SONRA çizilir
       }
       /** "Kur ve Başlat" / "Uygula ve Başlat": ÖNCE kaldır, SONRA ekle (bkz. profilFarki).
        * Sıra kasıtlı: kaldırma yerel ve hızlıdır; ekleme indirme ister ve giriş gerektirir —
@@ -2640,21 +2759,23 @@
         try {
           const r = await invoke("repair", { manifestRaw });
           const status = r && r.status;
-          backendDurduruldu = status === "paused" || status === "cancelled"; // INC-C-28
-          if (status === "ready") uygulamaKapali = false; // INC-C-37
+          await flowAnswered(r); // DC-02
+          if (status === "failed") throw r.reason; // DC-04: arka uç durdurulduktan SONRAKİ hata → uygulama finally'de yeniden açılır
           if (status === "paused") { showPaused(); return; }
           if (status === "cancelled") {
             // INC-C-35 (2): iptal açılımın ORTASINDA gelmiş olabilir → "Hazır!" denmeden ortam yeniden okunur (doInstall ile aynı).
             // INC-C-37 (3): Onar profil seçmez → profil kaydı olmayan SAĞLAM eski kurulum da "Hazır!"a döner (`bootLocal` ile aynı ölçü).
-            await refreshEnv(); renderChips();
-            show(baseInstalled ? "s-ready" : "s-select"); return;
+            await backToRealScreen(false);
+            if (!baseInstalled) whyNotice(t().repairInterrupted); // DC-04: neden seçim ekranında olduğunu söyle
+            return;
           }
           await refreshEnv(); renderChips(); show("s-ready");
         } catch (e) {
-          show("s-ready"); fail(e); sonHata = e;
+          // DC-04: Onar canlı ağacı silip yeniden açar → hata ortasında geldiyse kurulum YOKTUR; "Hazır!" denmeden ortam yeniden okunur.
+          await backToRealScreen(false); fail(e); sonHata = e;
         }
         // INC-C-11: iptal / hata kolu yeniden çizmiyordu
-        finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(sonHata); }
+        finally { flowDone(); durdurulanUygulamayiBaslat(sonHata); }
       }
       /**
        * RUNTIME OTO-GÜNCELLEME (2026-08-08 sahip kararı: "Onar'a basmadan, client'ı kapatıp
@@ -2689,7 +2810,7 @@
         // kendisi zorlayabilmeli. Yeni bir sürüm yayınlanınca (farklı sha) bayrak kendiliğinden
         // düşer ve düzeltme normal yoldan uygulanır.
         if (plan.otomatik_durduruldu) {
-          notice(t().rtBlocked);
+          notice(plan.kurulamadi ? t().rtBlockedKurulamadi : t().rtBlocked); // DC-08: paket hiç kurulamadıysa "kuruldu" denmez
           return false;
         }
 
@@ -2739,11 +2860,10 @@
           // INC-C-28 (INC-C-18 / C-G5L-7'nin tamamı): Rust (`apply_runtime_update_ile`) yanıt döndüyse backend'i DURDURMUŞTUR (kapı / kilit
           // reddi `Err`) ve yalnız `ready`de yeniden açmıştır. Geri alma TAMAMLANAMADIYSA cihaz doğrulanmamış sürümde kalabilir →
           // kendiliğinden açılmaz (kullanıcı ‘Kurulumu onar’a yönlendirilir).
-          backendDurduruldu = status !== "ready" && !(r && r.rollback_error);
-          if (status === "ready") uygulamaKapali = false; // INC-C-37
+          await flowAnswered(r); // DC-02
           if (status === "failed") throw r.reason; // durdurmadan SONRAKİ hata → aşağıdaki catch
           if (status === "paused") { showPaused(); return true; }
-          if (status === "cancelled") { show("s-ready"); return true; }
+          if (status === "cancelled") { await backToRealScreen(false); return true; }
           // SAĞLIK KAPISI DÜŞTÜ → eski sürüme dönüldü. Kurulum ÇALIŞIR durumda; kullanıcıya
           // kırmızı arıza değil, ne olduğunu anlatan bir not göster.
           if (status === "rolled_back") {
@@ -2762,14 +2882,14 @@
         } catch (e) {
           // En sık sebep: seans sürüyor (Rust kapısı). Kullanıcıyı kırmızı hatayla korkutma —
           // kurulum SAĞLAM, yalnız güncelleme ertelendi.
-          show("s-ready");
+          if (backendState === "pending") await backToRealScreen(false); else show("s-ready"); // DC-04: arka uç durduktan sonraki hatada ortam yeniden okunur
           const m = String(e || "");
           // INC-C-28: seans kapısı durdurmadan ÖNCEDİR → backend durduktan sonraki hatada "seans sürüyor" denmez.
-          if (!backendDurduruldu && /seans|session/i.test(m)) notice(t().rtBusy);
+          if (backendState !== "pending" && /seans|session/i.test(m)) notice(t().rtBusy);
           else { fail(e); sonHata = e; }
         }
         finally {
-          guncAdimBitir(); busy = false; stopPolling(); depolamaCiz(); // INC-C-11: iptal / hata kolu yeniden çizmiyordu
+          guncAdimBitir(); flowDone(); // INC-C-11: iptal / hata kolu yeniden çizmiyordu
           durdurulanUygulamayiBaslat(sonHata); // INC-C-28
         }
         return true;
@@ -2785,7 +2905,7 @@
         $("inst-title").textContent = t().instStart; indet(true); $("status").textContent = t().starting;
         try {
           await invoke("start_installed");
-          backendDurduruldu = uygulamaKapali = false; // INC-C-35 (4): arka uç yeniden açıldı — duraklatılmış akıştan kalan bayrak sonraki BAĞIMSIZ hatada uygulamayı başlatmasın
+          setBackendState("ok"); // INC-C-35 (4): arka uç yeniden açıldı — duraklatılmış akıştan kalan borç sonraki BAĞIMSIZ hatada uygulamayı başlatmasın
           show("s-ready");
           // KULLANICI BILDIRIMI 2026-08-06: uygulama ACIKKEN client yine "Baslat" gosteriyordu →
           // kullanici uygulamanin calisip calismadigini anlayamiyor, tekrar basiyordu (ve eskiden
@@ -2798,7 +2918,8 @@
           // kurulumda daima yanlış alarm veriyordu.)
           firewallKontrol(true).catch(() => {});
         }
-        catch (e) { show("s-ready"); setRunningUi(false); fail(e); }
+        // DC-02: açılamadı → arka uç AYAKTA DEĞİL (sağlıklı olsaydı `start_installed` onu sahiplenirdi); açık pencere odaklanınca "çalışıyor"a dönülmez.
+        catch (e) { setBackendState(backendState === "pending" ? "pending" : "closed"); show("s-ready"); fail(e); }
         // R4-C.1: hesap `busy` sürerken döndüyse neden satırı "başka bir işlem sürüyor"da kalmasın (uygulama çalışırken kalıcıydı).
         finally { busy = false; baslatSuruyor = false; stopPolling(); depolamaCiz(); }
       };
@@ -2808,8 +2929,8 @@
       async function syncRunningState() {
         try {
           const acik = !!(await invoke("app_window_open"));
-          if (!acik) uygulamaKapali = false; // INC-C-37: pencere kapandı, ölü arka uca bağlı sayfa kalmadı
-          setRunningUi(acik && !uygulamaKapali);
+          if (!acik) { backendState = "ok"; closedReason = ""; } // INC-C-37: pencere kapandı, ölü arka uca bağlı sayfa kalmadı
+          setRunningUi(acik);
         }
         catch { /* eski launcher / komut yok → durumu oldugu gibi birak */ }
         // SHP-1: pencere yeniden odaklanınca / açılınca duraklatılmış indirmenin kartı (kutu başka bir akışla boşaldıysa) geri gelir.
@@ -2832,7 +2953,8 @@
         $("sel-back-wrap").hidden = false;
         renderCards(); clearErr(); show("s-select");
       };
-      $("btn-sel-cancel").onclick = () => { $("sel-back-wrap").hidden = true; show("s-ready"); };
+      // DC-02: karar beklenirken seçim ekranına geçildiyse dönüşte yeniden bakılır (açık pencere ölü arka uçta sessizce kalmasın).
+      $("btn-sel-cancel").onclick = () => { $("sel-back-wrap").hidden = true; show("s-ready"); durdurulanUygulamayiBaslat(); };
 
       $("btn-repair").onclick = () => askConfirm(t().repairTitle, t().repairBody, doRepair);
       // DK madde 4: onay metni "onarım için internet gerekir" der; güvenli varsayılan "Vazgeç".
@@ -2856,7 +2978,7 @@
             (!k || !Array.isArray(k.dis)
               ? t().uninDisBilinmiyor
               : k.dis.length
-                ? tf("uninDis", { yollar: k.dis.map((d) => tf({ csv: "uninDisCsv", rapor: "uninDisRapor", yedek: "uninDisYedek" }[d.tur], { yol: d.yol })).join("\n") })
+                ? tf("uninDis", { yollar: k.dis.map((d) => tf({ csv: "uninDisCsv", rapor: "uninDisRapor", yedek: "uninDisYedek", masaustu_csv: "uninDisMasaustuCsv", masaustu_yedek: "uninDisMasaustuYedek" }[d.tur], { yol: d.yol })).join("\n") })
                 : t().uninDisYok),
         });
       $("btn-uninstall").onclick = async () => {
@@ -2867,9 +2989,9 @@
           try {
             await invoke("uninstall");
             installed = []; selected.clear(); $("sel-back-wrap").hidden = true;
-            renderCards(); show("s-select");
-          } catch (e) { show("s-ready"); fail(e); } finally { busy = false; }
-        }, { danger: true, ayrinti: uninMetni(k) });
+            show("s-select");
+          } catch (e) { show("s-ready"); fail(e); } finally { flowDone(); } // DC-04: kartlar busy düştükten SONRA çizilir (kilitli kalıyordu)
+        }, { danger: true, ayrinti: t().uninBodyAyrinti + "\n\n" + uninMetni(k) }); // TG 62: soru üç satır, gerisi «Ayrıntı»da
       };
 
       // ---------- web + about ----------
@@ -2896,6 +3018,7 @@
       }
       function closeModal(id) {
         const m = $(id || acikModal);
+        cancelAsking = false;
         if (m) m.hidden = true;
         // KOŞULSUZ: hangi yolla kapanırsa kapansın arka plan yeniden kullanılabilir olmalı.
         $("app-root").inert = false;
@@ -2920,6 +3043,7 @@
 
       // ---------- confirm modal ----------
       let confirmCb = null, confirmNoCb = null;
+      let cancelAsking = false; // BG86: "inen kısım silinsin mi" sorusu ekranda (indirme biterse `show` kapatır)
       function askConfirm(title, body, cb, opts = {}) {
         $("confirm-title").textContent = title; $("confirm-body").textContent = body;
         // UX-064: isteğe bağlı ayrıntı (kapalı başlar); yoksa öğe gizli ve BOŞ — önceki pencerenin ayrıntısı taşınmaz.
@@ -3128,8 +3252,9 @@
             const uyari = parolaUyarisi(password);
             $("login-pass").value = "";
             pwGoster(false);                // parola ekranda unutulmasın
-            $("login-pass").focus();
+            $("login-pass").focus({ preventScroll: true }); // BG85: odak sayfayı yukarı kaydırıp hatayı yeniden pencerenin altına itmesin
             if (uyari) notice(uyari);       // görünmez sorunu SÖYLE (sessizce düzeltme)
+            hataGorunsun();                 // BG85: not hatanın üstüne geldi → hata yeniden görünür alana
           }
           // Sunucuya ulaşılamadıysa kurulu cihaz yine açılabilmeli (çevrimdışı çıkış yolu).
           // ⚠️ Kod `core/auth.rs::AuthError::kod` ile SÖZLEŞMELİDİR; orada `cevrimdisi_mesaji_ui_sozlesmesini_korur` kodu kilitliyor.
@@ -3167,7 +3292,10 @@
       $("btn-forgot").onclick = () => invoke("open_url", { url: WEB + "forgot" }).catch(() => openWeb());
       $("btn-signup").onclick = () => invoke("open_url", { url: WEB + "register" }).catch(() => openWeb());
       $("btn-logout").onclick = () => askConfirm(t().logoutTitle, t().logoutBody, async () => {
-        backendDurduruldu = false; // INC-C-35 (4): çıkış yarım akışı bırakır; sonraki oturumun hatası uygulamayı kendiliğinden açmasın
+        // INC-C-35 (4): çıkış yarım akışı bırakır; sonraki oturumun hatası uygulamayı kendiliğinden açmasın. DC-02: arka uç DURDURULMUŞ halde
+        // kalır → yeniden girişte "çalışıyor" denmez, neden kapalı olduğu yazılır.
+        pausedOp = false; resumeOp = null;
+        if (backendState === "pending") setBackendState("closed", "yarim");
         try { const st = await invoke("auth_logout"); setAuthUi(st); } catch (e) { fail(e); }
         clearNotice(); $("login-email").value = ""; $("login-pass").value = "";
         show("s-login");
@@ -3194,6 +3322,7 @@
         baseInstalled = !!env.already_installed;
         if (env.already_installed) { renderChips(); show("s-ready"); }
         else { renderCards(); show("s-select"); }
+        if (env.kurulum_suruyor) whyNotice(t().kurulumBaskaPencerede); // DC-01: ikinci pencere ne olduğunu söyler
         return env;
       }
 
