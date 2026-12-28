@@ -49,6 +49,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { CKD_NUMERIC } from "@/utils/ckdFields";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 
@@ -83,6 +84,20 @@ describe("UX-074 / UX-059 — tek düğme adı", () => {
     const adlar = u.getAllByLabelText(/ — Değerlendir$/).map((n) => n.props.accessibilityLabel);
     expect(new Set(adlar).size).toBe(7);
     expect(adlar).toContain("Böbrek CT — Değerlendir");
+  });
+
+  it("böbrek formu: her sayı kutusunun ve bulgu düğmesinin ekran okuyucu adı var, seçili bulgu bildirilir (2.4.4)", () => {
+    mockMode = "researcher";
+    const u = render(<AiHubScreen />);
+    fireEvent.press(u.getAllByLabelText("Böbrek Hastalığı")[0]);
+    const kutular = u.getAllByPlaceholderText("—");
+    expect(kutular.map((g) => g.props.accessibilityLabel)).toEqual(CKD_NUMERIC.map((a) => T(a.label)));
+    const dugme = () => u.getByLabelText("Hipertansiyon: Evet");
+    expect(dugme().props.accessibilityState).toMatchObject({ selected: false });
+    fireEvent.press(dugme());
+    expect(dugme().props.accessibilityState).toMatchObject({ selected: true });
+    expect(u.getByLabelText("Hipertansiyon: Hayır").props.accessibilityState).toMatchObject({ selected: false });
+    expect(dugme().props.accessibilityRole).toBe("button");
   });
 
   it("KRİTİK (K-b22 #19): ev sahibinde fotoğraf ve ses düğmeleri de ayırt edilir; belirti düğmesinin kendi adı yeter", async () => {

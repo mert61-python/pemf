@@ -3850,6 +3850,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
               style={styles.ckdNumInput}
               keyboardType="numeric"
               placeholder="—"
+              accessibilityLabel={t(label as never)}
               placeholderTextColor={colors.textMuted}
               value={num[k] || ""}
               onChangeText={(t) => setNum((s) => ({ ...s, [k]: t }))}
@@ -3871,6 +3872,9 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
                   style={[styles.ckdCatBtn, active && styles.ckdCatBtnActive]}
                   onPress={() => setCat((s) => ({ ...s, [k]: active ? undefined : val }))}
                   activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t(label as never)}: ${t(lbl as never)}`}
+                  accessibilityState={{ selected: active }}
                 >
                   <Text style={[styles.ckdCatBtnText, active && { color: colors.white }]}>{t(lbl as never)}</Text>
                 </TouchableOpacity>
