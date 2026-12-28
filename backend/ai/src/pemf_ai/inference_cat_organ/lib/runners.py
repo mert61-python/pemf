@@ -17,6 +17,7 @@ Preprocessing/postprocessing DLC 3.0.0rc13 semantiginin birebir kopyasidir:
     - SimCC decode: sigma=5.66, decode_beta=150, apply_softmax=True, simcc_split_ratio=2.0
 """
 from __future__ import annotations
+import threading
 from pathlib import Path
 import numpy as np
 import cv2
@@ -40,6 +41,24 @@ _SIMCC_DECODE_BETA = 150.0
 
 # Session cache — cold start maliyeti bir kez
 _ORT_SESS: dict[str, "any"] = {}
+#: Y782: segmentasyon modeli de BIR kez yuklenir (eskiden her karede diskten yeniden aciliyordu; AI Pro olcumunun ~0,5 sn'si).
+_YOLO_MODEL: dict[str, "any"] = {}
+_YOLO_KILIT = threading.Lock()
+
+
+def _yolo_predict(onnx_path: Path, **kw):
+    """Paylasilan segmentasyon modeliyle tahmin. Model o an baska bir analizde mesgulse beklenmez: bu cagri kendi kopyasiyla kosar
+    (ultralytics modeli es zamanli kullanilamaz; AI Pro olcumu AI Hub analizini beklememeli)."""
+    from ultralytics import YOLO
+    if not _YOLO_KILIT.acquire(blocking=False):
+        return YOLO(str(onnx_path), task="segment").predict(**kw)[0]
+    try:
+        key = f"{onnx_path}|{kw.get('device')}"
+        if key not in _YOLO_MODEL:
+            _YOLO_MODEL[key] = YOLO(str(onnx_path), task="segment")
+        return _YOLO_MODEL[key].predict(**kw)[0]
+    finally:
+        _YOLO_KILIT.release()
 
 
 def _ort_session(onnx_path: Path, device: str | None):
@@ -67,11 +86,8 @@ def run_yolo_segmentation(image_path: str, conf=0.5, iou=0.5, imgsz=640,
     onnx_path = YOLO_ONNX if YOLO_ONNX.exists() else YOLO_SEG_CKPT
     if not onnx_path.exists():
         return {"error": f"YOLO model yok: {onnx_path}"}
-    from ultralytics import YOLO
-    model = YOLO(str(onnx_path), task="segment")
-    r = model.predict(source=str(image_path), conf=conf, iou=iou, imgsz=imgsz,
-                       device=device if device else "0",
-                       verbose=False)[0]
+    r = _yolo_predict(onnx_path, source=str(image_path), conf=conf, iou=iou, imgsz=imgsz,
+                      device=device if device else "0", verbose=False)
     if r.boxes is None or len(r.boxes) == 0:
         return {"error": "kedi tespit edilemedi"}
     confs = r.boxes.conf.cpu().numpy() if hasattr(r.boxes.conf, "cpu") else np.asarray(r.boxes.conf)
