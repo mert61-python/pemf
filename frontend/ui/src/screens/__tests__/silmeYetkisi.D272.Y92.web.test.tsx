@@ -173,7 +173,7 @@ async function kur(ekran: EkranAdi, mod: UserMode, oturum: string, operatorler: 
 
 async function secimKipi(ekran: EkranAdi) {
   if (ekran === "hasta") await s.metneTikla("Seç");
-  else await s.tikla("Toplu seçim kipini aç veya kapat");
+  else await s.tikla("Seç: toplu seçim kipini aç veya kapat");
 }
 
 async function tumunuSecVeSil(ekran: EkranAdi) {

@@ -116,6 +116,7 @@ it("KRİTİK SIRA: hazırlık sürerken süre bozulursa konum bulununca öneri �
   const u = await panel();
   await press(u);
   await type(u, "0");
+  expect(u.getByTestId("aipro-hazirlik-metni")).not.toHaveTextContent(REASON); // konum bulunana dek şerit yerleştirmeyi anlatır (neden kutunun altında)
   await localize();
   expect(proposed()).toEqual([]);
   expect(u.getByTestId("aipro-hazirlik-metni")).toHaveTextContent(REASON);

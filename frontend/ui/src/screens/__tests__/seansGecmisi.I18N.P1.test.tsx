@@ -135,7 +135,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getByLabelText("Tekir kaydı için diğer işlemler (not, sil)")).toBeTruthy();
     expect(u.getAllByLabelText(/^Seans detayını aç/).length).toBe(3);
     expect(u.getAllByLabelText("Seans raporunu PDF olarak al").length).toBe(3);
-    expect(u.getByLabelText("Toplu seçim kipini aç veya kapat")).toBeTruthy();
+    expect(u.getByLabelText("Seç: toplu seçim kipini aç veya kapat")).toBeTruthy();
     expect(zatenSilinmisSeans()).toBe("Bu seans zaten silinmiş — liste yenilendi.");
   });
 
@@ -172,7 +172,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getByLabelText("More actions for the record of Unknown Patient (note, delete)")).toBeTruthy();
     expect(u.getAllByLabelText(/^Open session details/).length).toBe(3);
     expect(u.getAllByLabelText("Get the session report as a PDF").length).toBe(3);
-    expect(u.getByLabelText("Toggle multi-select mode")).toBeTruthy();
+    expect(u.getByLabelText("Select: toggle multi-select mode")).toBeTruthy();
     expect(zatenSilinmisSeans()).toBe("This session has already been deleted — the list was refreshed.");
   });
 
@@ -234,13 +234,13 @@ describe("TreatmentHistoryScreen", () => {
       u.unmount();
       return { onay, post };
     };
-    const tr = await calis("Toplu seçim kipini aç veya kapat");
+    const tr = await calis("Seç: toplu seçim kipini aç veya kapat");
     expect(tr.onay[0]).toBe("Seçili Kayıtları Sil");
     expect(tr.onay[1]).toContain("3 seans kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.");
     expect(tr.onay[2]).toBe("Sil");
     expect(tr.post?.[1]).toMatchObject({ session_ids: [1, 2, 3] });
     await enYap();
-    const en = await calis("Toggle multi-select mode");
+    const en = await calis("Select: toggle multi-select mode");
     expect(en.onay[0]).toBe("Delete Selected Records");
     expect(en.onay[1]).toContain("3 session records will be PERMANENTLY deleted. This cannot be undone.");
     expect(en.onay[2]).toBe("Delete");

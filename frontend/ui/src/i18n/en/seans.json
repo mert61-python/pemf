@@ -152,7 +152,7 @@
     "rozetToplu": "Bulk",
     "seansSilindi": "Session deleted.",
     "secimEtiketi": "{{ad}} selection",
-    "secimKipiEtiketi": "Toggle multi-select mode",
+    "secimKipiEtiketi": "Select: toggle multi-select mode",
     "silindiKismi": "{{n}}/{{adet}} sessions deleted.",
     "silindi_one": "{{count}} session deleted.",
     "silindi_other": "{{count}} sessions deleted.",

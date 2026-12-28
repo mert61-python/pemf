@@ -222,7 +222,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
         : { tum: "Tüm klinik seansları", cubuk: "gecmis-secim-cubugu", yol: "/history/delete_bulk", alan: "session_ids", kendi: [100] };
       await s.tikla(e.tum);
       if (ekran === "hasta") await s.metneTikla("Seç");
-      else await s.tikla("Toplu seçim kipini aç veya kapat");
+      else await s.tikla("Seç: toplu seçim kipini aç veya kapat");
       await s.testIdTikla(`${e.cubuk}-tumunu`);
       await s.testIdTikla(`${e.cubuk}-sil`);
       await s.bosalt(10);

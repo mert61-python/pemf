@@ -208,7 +208,7 @@
    "aciklama": "ACİL DURDUR, mandal bandı, seans ilerleme, söküm koruması, ana ekran (KRİTİK)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 23
+   "dosyaSayisi": 24
   },
   {
    "ad": "arayuz-06a-ai-hub",
@@ -4156,6 +4156,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/services/deviceData.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/services/exitStop.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
@@ -5932,6 +5943,13 @@
       "seans.gecmis.kaydiSilSorusu"
      ],
      "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): silme sorusu hangi seansın silineceğini (hasta · tarih) ve geri alınamayacağını söyler; bilinçli içerik değişikliği"
+    },
+    {
+     "once": "Toplu seçim kipini aç veya kapat",
+     "sonra": [
+      "seans.gecmis.secimKipiEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-56: okunan ad düğmede yazan 'Seç' ile başlar"
     }
    ],
    "not": ""
@@ -6085,6 +6103,13 @@
       "ai.gecmis.ayrintiAc"
      ],
      "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": "Güven: %",
+     "sonra": [
+      "ai.gecmis.guven"
+     ],
+     "gerekce": "TR DEĞİŞTİ — H4-2.3: %1'in altı '%0' yazılmaz; yüzde metni `ai.ortak.yuzde` / `ai.ortak.yuzdeAlti`"
     }
    ],
    "not": ""
