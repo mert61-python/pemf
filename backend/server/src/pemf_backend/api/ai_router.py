@@ -5549,21 +5549,22 @@ async def analyze_kidney_rna(
 
 
 class KidneyDiseaseInput(BaseModel):
-    # 14 sayısal klinik değer (eksik → None → preprocessor impute eder)
-    age: float | None = None
-    bp: float | None = None
-    sg: float | None = None
-    al: float | None = None
-    su: float | None = None
-    bgr: float | None = None
-    bu: float | None = None
-    sc: float | None = None
-    sod: float | None = None
-    pot: float | None = None
-    hemo: float | None = None
-    pcv: float | None = None
-    wc: float | None = None
-    rc: float | None = None
+    # 14 sayısal klinik değer (eksik → None → preprocessor impute eder). Metin de kabul edilir: "7,5" sayıya çevrilir, "abc"
+    # hangi kutuda olduğu söylenerek reddedilir (BG57; `klinik_asgari.ckd_sayilari_oku`).
+    age: float | str | None = None
+    bp: float | str | None = None
+    sg: float | str | None = None
+    al: float | str | None = None
+    su: float | str | None = None
+    bgr: float | str | None = None
+    bu: float | str | None = None
+    sc: float | str | None = None
+    sod: float | str | None = None
+    pot: float | str | None = None
+    hemo: float | str | None = None
+    pcv: float | str | None = None
+    wc: float | str | None = None
+    rc: float | str | None = None
     # 10 kategorik (rbc/pc: normal/abnormal · pcc/ba: present/notpresent ·
     # htn/dm/cad/pe/ane: yes/no · appet: good/poor)
     rbc: str | None = None
@@ -5605,9 +5606,11 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
         dolu = _ckd_kapisi(features)
     except _AsgariGirdiYok as ag:
         raise HTTPException(status_code=422, detail=ai_kapi_metni.asgari_metni(ag)) from None
+    girilen = {k: features[k] for k in dolu}  # BG57: hangi değerlerle hesaplandığı kayıtta ve PDF'te görünsün
     try:
         if ai_service_enabled():
-            return await delegate_json("kidney_disease", {**features, "explain": explain})
+            uzak = await delegate_json("kidney_disease", {**features, "explain": explain})
+            return {**uzak, "entered_values": girilen} if isinstance(uzak, dict) else uzak
         from pemf_ai.inference_human_kidney_disease import predict_one
 
         result = await asyncio.to_thread(lambda: predict_one(features))
@@ -5623,6 +5626,7 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
             "total_fields": len(features),
             "imputed_fields": len(features) - len(dolu),
             "low_evidence": len(dolu) < 12,
+            "entered_values": girilen,
         }
         # Sunum-katmanı XAI (2026-08-26): SHAP KernelExplainer over ONNX ('ortalama-hasta'
         # referansıyla — tek-hasta dejenerasyonu yok). ⚠️ Açıklama İKİNCİL: hatası ana

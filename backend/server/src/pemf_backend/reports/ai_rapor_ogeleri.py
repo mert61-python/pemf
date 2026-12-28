@@ -32,6 +32,7 @@ import re
 from datetime import datetime
 from typing import Any
 
+from pemf_backend.ai import ai_kapi_metni
 from pemf_backend.common import ceviri
 from pemf_backend.database.profil import ARASTIRMA, EV_SAHIBI, ai_kaydi_profili
 
@@ -668,6 +669,9 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
                     satirlar = [*satirlar[:8], ceviri.t("ai.rapor.kuyruk", count=len(satirlar)).strip()]
                 bolum(ceviri.t("ai.etiket.warnings"), satirlar)
                 atlanan += kodsuz
+                continue
+            if anahtar == "entered_values" and isinstance(deger, dict):
+                bolum(ceviri.t("ai.rapor.girilenDegerler"), ai_kapi_metni.bobrek_degerleri(deger))
                 continue
             etiket_anahtari = ETIKETLER.get(str(anahtar))
             if not etiket_anahtari:

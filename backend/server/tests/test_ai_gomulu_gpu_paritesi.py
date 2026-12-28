@@ -65,7 +65,9 @@ UC_ESLEMESI = {
 BILINEN_KAYIP = {
     "infer_thermal": {"image_base64", "image_w", "image_h"},  # B-5.8 "termal görseli": GPU termal panelinde görsel yok
     "infer_landmark": {"hw_status", "hw_params"},  # B-5.8 landmark auto_adjust/hw_status (A-19 ile birlikte)
-    "infer_kidney_disease": {"filled_fields", "imputed_fields", "low_evidence", "total_fields"},  # B-5.8 CKD şeffaflık
+    # B-5.8 CKD şeffaflık. `entered_values` KAYIP DEĞİL (BG57): router onu GPU yanıtının üstüne kendisi ekler — kapısı
+    # test_KP_ai_router_analiz_uclari.py `test_ckd_MIKROSERVIS_kipinde_explain_bayragiyla_devredilir`.
+    "infer_kidney_disease": {"entered_values", "filled_fields", "imputed_fields", "low_evidence", "total_fields"},
     # Y369 (sahip 04-12): em_fantom / em_petri Y51 etiketi EM doz modeliyle birlikte silindi → o kayıp kapandı.
 }
 

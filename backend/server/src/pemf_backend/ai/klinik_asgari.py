@@ -128,6 +128,25 @@ CKD_KATEGORIK = {
     "pe": ("no", "yes"),
     "ane": ("no", "yes"),
 }
+#: BG57: 14 sayısal alanın OLABİLİR aralığı (formdaki birimle). Tıbbi "normal" sınırı DEĞİL: yaşayan bir hastada görülebilecek en uç
+#: değerlerin dışı — eksi kreatinin, birimi karışmış hemoglobin (150 g/L), ondalığı unutulmuş potasyum (45). Eskiden bunlar 200 ile
+#: "olasılık" alıyordu.
+CKD_SAYISAL = {
+    "age": (0, 120),
+    "bp": (20, 300),
+    "sg": (1, 1.06),
+    "al": (0, 5),
+    "su": (0, 5),
+    "bgr": (5, 2000),
+    "bu": (1, 500),
+    "sc": (0.1, 100),
+    "sod": (50, 250),
+    "pot": (1, 20),
+    "hemo": (1, 30),
+    "pcv": (3, 80),
+    "wc": (100, 500000),
+    "rc": (0.3, 15),
+}
 #: Modelin EKSİK saydığı yer tutucular (`inference_human_kidney_disease._eksik` ile aynı küme) — impute edilir, DOLU sayılmaz.
 _EKSIK_METIN = ("", "?", "NA", "NaN", "nan", "—", "-")
 
@@ -159,8 +178,37 @@ def ckd_gecersiz_kategorik(features: dict) -> dict:
     return gecersiz
 
 
+def ckd_sayilari_oku(features: dict) -> list:
+    """Sayısal alanları `features` İÇİNDE sayıya çevirir ("7,5" → 7.5) → olmaz değerlerin listesi [{alan, deger, alt, ust, sayi}].
+
+    `sayi` False = değer sayı değil ("abc"): eskiden arayüz onu sessizce boş sayıyordu. Boş / yer tutucu değer EKSİKTİR, olmaz değildir."""
+    olmaz = []
+    for alan, (alt, ust) in CKD_SAYISAL.items():
+        ham = features.get(alan)
+        if _bos_mu(ham):
+            continue
+        try:
+            sayi = float(ham.strip().replace(",", ".") if isinstance(ham, str) else ham)
+        except (TypeError, ValueError):
+            olmaz.append({"alan": alan, "deger": str(ham)[:40], "alt": alt, "ust": ust, "sayi": False})
+            continue
+        if not alt <= sayi <= ust:
+            olmaz.append(
+                {
+                    "alan": alan,
+                    "deger": f"{ham:g}" if isinstance(ham, float) else str(ham)[:40],
+                    "alt": alt,
+                    "ust": ust,
+                    "sayi": True,
+                }
+            )
+            continue
+        features[alan] = sayi
+    return olmaz
+
+
 def ckd_kapisi(features: dict) -> list:
-    """Yetersizse `AsgariGirdiYok` fırlatır; yeterliyse DOLU alan listesini döndürür.
+    """Yetersizse `AsgariGirdiYok` fırlatır; yeterliyse DOLU alan listesini döndürür. Sayı metinleri `features` içinde sayıya döner.
 
     Liste döndürmesi kasıtlı: router yanıtında `filled_fields` şeffaflık alanı için gerekiyor.
     D6.20: sözlük DIŞI kategorik değer ÖNCE reddedilir (`kod="ckd_kategorik"`; iki transport da 422)."""
@@ -175,6 +223,20 @@ def ckd_kapisi(features: dict) -> list:
             "değeri düzeltip yeniden gönderin.",
             kod="ckd_kategorik",
             ayrinti=ayrinti,
+        )
+    olmaz = ckd_sayilari_oku(features)
+    if olmaz:
+        raise AsgariGirdiYok(
+            "Şu değerler olamaz: "
+            + "; ".join(
+                f"{d['alan']} '{d['deger']}'"
+                + ("" if d["sayi"] else " sayı değil")
+                + f" ({d['alt']}–{d['ust']} olmalı)"
+                for d in olmaz
+            )
+            + ". Düzeltip yeniden değerlendirin.",
+            kod="ckd_sayisal",
+            ayrinti={"alanlar": olmaz},
         )
     dolu = ckd_dolu(features)
     cekirdek_dolu = [k for k in CKD_CEKIRDEK if k in dolu]
