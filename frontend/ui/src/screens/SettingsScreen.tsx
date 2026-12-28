@@ -697,7 +697,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     : b === "baglanti" ? (cihazEkrani ? t("ayarlar.bolum.telefonlar") : t("ayarlar.bolum.baglanti"))
     : BOLUM_ANAHTARI[b];
   const simge = (b: AyarBolumu) => (b === "baglanti" && cihazEkrani ? <Smartphone /> : SIMGE[b]);
-  useSubPage(d.phone && bolum ? bolumEtiketi(bolum) : null, () => setBolumSecimi(null));
+  useSubPage(d.phone && bolum ? (bolum === "servis" ? t("ayarlar.bolum.servisKisa") : bolumEtiketi(bolum)) : null, () => setBolumSecimi(null));
   const cihazDurumu = useDeviceState();
   const cihazaBagli = gercekWsConnected ?? wsConnected;
   // Bildirim izni telefonun kendi ayarından da değişir → listeye dönünce ve uygulama öne gelince yeniden okunur.
@@ -968,9 +968,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         <Panel title={t("ayarlar.veriTasima.panelBaslik")}>
           <SettingRow stack title={t("ayarlar.veriTasima.tekSatir")}
             text={isResearcher ? t("ayarlar.veriTasima.ozetArastirma") : t("ayarlar.veriTasima.ozet")}>
+            {d.phone ? yedekDugmesi : null}
             <Button variant="secondary" size="lg" icon={<ArchiveRestore />} label={t("ayarlar.veriTasima.geriYukleDugme")} disabled={!!tasimaMesgul}
               onPress={() => { setTasimaHata(""); setTasimaAcik(true); }} testID="veri-tasima-ac" />
-            {yedekDugmesi}
+            {/* Asıl düğme: bilgisayarda sağda, telefonda üstte (tasarım s. 67, 149). */}
+            {d.phone ? null : yedekDugmesi}
           </SettingRow>
         </Panel>
       ) : null}
@@ -1178,7 +1180,7 @@ const createStyles = (d: Design) =>
     formActions: { flexGrow: 1, flexDirection: "row", justifyContent: "flex-end", gap: d.space.md },
     pairing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.xl },
     pairWords: { flex: 1, minWidth: 240, gap: d.space.md },
-    pairFooter: { flexGrow: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.md },
+    pairFooter: { flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.md },
     copyRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     code: { flexShrink: 1, color: colors.text, fontSize: d.type.screen + d.space.xs, fontWeight: "700", letterSpacing: 3 },
     deviceId: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },

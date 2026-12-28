@@ -30,6 +30,18 @@ it("telefonda kısa ad yazar, sesli okumada tam ad; genişte tam ad", () => {
   expect(style(wide.getByTestId("t-preset")).flexDirection).toBe("row");
 });
 
+it("genişte adlar çubuğa sığmıyorsa kısalır (1280 px'te 'AI Pro' tek başına ikinci satıra düşüyordu); yer açılınca tam ad döner", () => {
+  windowSize(1280, 720);
+  const u = render(<Tabs items={items()} value="manual" onChange={jest.fn()} testID="bar" />);
+  const layout = (width: number) => fireEvent(u.getByTestId("bar"), "layout", { nativeEvent: { layout: { width, height: 52 } } });
+  layout(520);
+  expect(u.getByText("Hazır ayar")).toBeTruthy();
+  expect(u.getByLabelText("Hazır ayar (literatür)")).toBeTruthy();
+  expect(style(u.getByTestId("t-preset")).flexDirection).toBe("row");
+  layout(900);
+  expect(u.getByText("Hazır ayar (literatür)")).toBeTruthy();
+});
+
 it("yazı büyütülünce dört sekme iki sıraya iner; kısa adı olmayan sekme çubuğu eskisi gibi kalır", () => {
   windowSize(360, 800, 2);
   const large = draw();

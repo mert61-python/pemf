@@ -18,6 +18,7 @@ export function pencere(width: number, height: number): void {
 }
 export const bilgisayarPenceresi = (): void => pencere(1440, 900);
 export const telefonPenceresi = (): void => pencere(390, 844);
+export const yanTelefonPenceresi = (): void => pencere(844, 390);
 
 /** Kabuğun üst çubuğundaki "←" (AppShell): telefonda açık bölümden listeye döner. */
 export function AltSayfaKabugu({ children }: { children?: React.ReactNode }): React.ReactElement {

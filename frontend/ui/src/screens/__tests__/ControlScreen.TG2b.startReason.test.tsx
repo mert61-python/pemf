@@ -59,8 +59,9 @@ jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
 
 const WIDE = { width: 1440, height: 900, scale: 1, fontScale: 1 };
@@ -108,6 +109,51 @@ describe("Sekmeler ve altındaki ilk içerik", () => {
     const u = await open();
     expect(u.getByText("Seans Hedefi")).toBeTruthy();
     expect(u.queryByLabelText("Seans Hedefi")).toBeNull();
+  });
+});
+
+describe("Alçak pencere (yan telefon, s. 161)", () => {
+  const LANDSCAPE = { width: 844, height: 390, scale: 1, fontScale: 1 };
+  const side = (u: Screen) => u.queryByTestId("kontrol-sutunlar-side");
+  const row = (u: Screen) => (StyleSheet.flatten(u.getByTestId("kontrol-sutunlar").props.style) as { flexDirection?: string }).flexDirection;
+
+  it("KRİTİK: solda hedefler ve bobinler, sağda doz ile Başlat; düğme bir kez çizilir", async () => {
+    windowSize(LANDSCAPE);
+    const u = await open();
+    expect(row(u)).toBe("row");
+    const right = within(u.getByTestId("kontrol-doz-sutunu"));
+    expect(right.getByTestId("kontrol-otomatik-baslat")).toBeTruthy();
+    expect(right.getByLabelText("Frekans (Hz)")).toBeTruthy();
+    expect(right.queryByTestId("kontrol-hedef-0")).toBeNull();
+    expect(u.getAllByTestId("kontrol-otomatik-baslat")).toHaveLength(1);
+    expect(u.getAllByLabelText("Frekans (Hz)")).toHaveLength(1);
+    expect(u.getAllByTestId("kontrol-ozet")).toHaveLength(1);
+  });
+
+  it("KRİTİK: telefon çevrilince yazılan doz ve seçilen hedef kalır", async () => {
+    mockHasta = { id: "h9", name: "Tarçın" };
+    const u = await open();
+    await press(u, "kontrol-hedef-0");
+    await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "12"); });
+    for (const size of [LANDSCAPE, PHONE]) {
+      windowSize(size);
+      u.rerender(<ControlScreen />);
+      expect([u.getByLabelText("Süre (dk)").props.value, u.getByTestId("kontrol-hedef-0").props.accessibilityState.selected, startDisabled(u)]).toEqual(["12", true, false]);
+    }
+  });
+
+  it("Manuel'de toplu değerler sağda, kabin çizimi yok; seans sürerken bobinler kartın altında tek sütun", async () => {
+    windowSize(LANDSCAPE);
+    const u = await open();
+    await press(u, "kontrol-sekme-manual");
+    expect(within(side(u)!).getByTestId("kontrol-toplu-baslat")).toBeTruthy();
+    expect(u.queryAllByTestId(/^cabin-/)).toHaveLength(0);
+    u.unmount();
+    mockMemory.current = { sekme: "automatic" };
+    mockSession = { isActive: true, elapsedSec: 5, remainingSec: 595, treatment: { isActive: true, mode: "Otomatik", frequencyHz: 87, intensityMt: 1, elapsedSec: 5, durationSec: 600, remainingMin: 10 } };
+    const running = await open();
+    expect(side(running)).toBeNull();
+    expect(running.getAllByTestId("coil-table")).toHaveLength(1);
   });
 });
 

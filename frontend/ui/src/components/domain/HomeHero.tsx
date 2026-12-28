@@ -14,7 +14,7 @@ import { Panel } from "@/components/ui/Panel";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { contentEndSpace } from "@/components/ui/stopBarPlacement";
-import type { Design } from "@/theme/design";
+import { columnRule, type Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { CihazTonu } from "@/utils/anaEkran";
 
@@ -45,8 +45,10 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
   const { t } = useTranslation();
   const d = useDesign();
   const s = useDesignStyles(createStyles);
+  const { height: windowHeight } = useWindowDimensions();
   const { contentWidth, isShort } = useResponsive();
-  const { height } = useWindowDimensions();
+  // Alçak pencerede panel iki sütunun solundadır: kabin yazının yanına sığmaz, altına iner (tasarım s. 169, 880 × 600).
+  const stacked = d.phone || contentWidth < BESIDE_MIN || columnRule({ contentWidth, height: windowHeight }).low;
   const tone = summary.tone === "iyi" ? null : summary.tone === "uyari" ? s.warn : s.danger;
   const Symbol = summary.tone === "iyi" ? CircleCheck : offline ? Unplug : TriangleAlert;
   const symbolColor = summary.tone === "iyi" ? colors.good : summary.tone === "uyari" ? colors.warn : colors.dangerText;
@@ -105,12 +107,12 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
       connected={connected}
       running={running}
       content={content}
-      maxWidth={d.phone ? (isShort ? 200 : 240) : 620}
+      maxWidth={d.phone ? (isShort ? 200 : 240) : stacked ? 300 : 620}
       accessibilityLabel={t("ana.kabinEtiketi", { bagli: connected.length, calisan: running.length })}
       testID="ana-kabin"
     />
   );
-  if (d.phone || contentWidth < BESIDE_MIN) {
+  if (stacked) {
     return (
       <Panel>
         <View style={s.stacked}>
@@ -123,7 +125,7 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
     );
   }
   // Panel, pencerenin altına kadar uzar (tasarım s. 9); küçük pencerede içeriği kadar, çok uzun pencerede sınırlı.
-  const free = height - d.layout.topBar - 2 * d.layout.gap - contentEndSpace(false, false) - 2 * d.space.xl;
+  const free = windowHeight - d.layout.topBar - 2 * d.layout.gap - contentEndSpace(false, false) - 2 * d.space.xl;
   return (
     <Panel>
       <View style={[s.wide, { minHeight: Math.min(Math.max(free, 380), 760) }]}>
@@ -151,7 +153,7 @@ const createStyles = (d: Design) =>
     warn: { color: colors.warn },
     danger: { color: colors.dangerText },
     compact: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.md },
-    compactActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm, flexGrow: d.phone ? 1 : 0 },
+    compactActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: d.space.sm, flexGrow: d.phone ? 1 : 0 },
     stacked: { gap: d.space.md },
     centered: { alignItems: "center" },
     wide: { flexDirection: "row", gap: d.space.xl, paddingHorizontal: d.space.md, paddingTop: d.space.md },

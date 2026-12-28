@@ -47,6 +47,17 @@ it("telefonda alt alta, başlık yok: düğmenin yazısı yeter; yan telefonda d
   expect(render(hero()).getByTestId("ana-yeni-seans")).toBeTruthy();
 });
 
+it("alçak pencerede (880 × 600) panel iki sütunun solundadır: kabin yazının altında ve küçük", () => {
+  setWindow(880, 600);
+  const u = render(hero());
+  expect(u.queryByRole("header")).toBeNull();
+  expect(style(u, "ana-kabin").maxWidth).toBe(300);
+  setWindow(880, 700);
+  const tall = render(hero());
+  expect(tall.getByRole("header").props.children).toBe("Yeni seans");
+  expect(style(tall, "ana-kabin").maxWidth).toBe(620);
+});
+
 it("araştırma: 'Yeni deney' ve AI Pro düğmesi", () => {
   const u = render(hero({ research: true, content: "plate" }));
   expect(u.getByRole("header").props.children).toBe("Yeni deney");

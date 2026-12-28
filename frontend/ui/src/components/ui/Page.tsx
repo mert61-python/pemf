@@ -13,7 +13,7 @@ import { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
+import { columnRule, type Design } from "@/theme/design";
 
 export interface PageProps {
   children: ReactNode;
@@ -24,13 +24,15 @@ export interface PageProps {
   /** Tek sütuna inince yan sütun ÜSTTE mi (ör. açılan form)? Varsayılan altta. */
   sideFirst?: boolean;
   width?: "full" | "reading";
+  /** Alçak pencerede (yan çevrik telefon) yan sütun daha dar yerde de yanda durur; iki sütunu dar ekrana göre kurulmuş ekranlar verir. */
+  columnsWhenLow?: boolean;
   testID?: string;
 }
 
-export function Page({ children, head, side, sideFirst, width = "full", testID }: PageProps) {
+export function Page({ children, head, side, sideFirst, width = "full", columnsWhenLow, testID }: PageProps) {
   const s = useDesignStyles(createStyles);
-  const { contentWidth } = useResponsive();
-  const wide = contentWidth >= SIDE_BY_SIDE_MIN;
+  const rule = columnRule(useResponsive());
+  const wide = rule.wide || (!!columnsWhenLow && rule.low);
   const beside = wide && !!side;
   const aside = side ? <View style={beside ? s.side : s.stacked} testID={testID ? `${testID}-side` : undefined}>{side}</View> : null;
   // Ağaç her durumda aynı: yan sütun gelip gidince (sekme değişti, pencere daraldı) içerik yeniden kurulmaz, yazılan kaybolmaz.

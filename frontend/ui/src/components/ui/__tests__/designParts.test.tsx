@@ -48,6 +48,19 @@ describe("Page", () => {
     u.rerender(tree({ sideFirst: true }));
     expect(order()).toEqual(["yan", "ana"]);
   });
+  it("KRİTİK: alçak pencerede (yan telefon, 880 × 600) yan sütun yalnız isteyen ekranda ve en az 600 px içerikte yanda durur", () => {
+    const at = (extra: object, contentWidth: number, height: number) => {
+      mockWindow.now = { ...desktop, contentWidth, height };
+      const u = render(tree(extra));
+      const row = flat(screen.getByTestId("page").props.style).flexDirection === "row";
+      u.unmount();
+      return row;
+    };
+    const low = { columnsWhenLow: true };
+    expect([at(low, 712, 600), at(low, 712, 390), at(low, 600, 639)]).toEqual([true, true, true]);
+    expect([at({}, 712, 600), at(low, 599, 600), at(low, 712, 640)]).toEqual([false, false, false]);
+    expect([at({}, 820, 900), at(low, 820, 390)]).toEqual([true, true]);
+  });
   it("form / ayar sayfası soldan başlar ve 900 px'i geçmez; kimliksiz de çizilir", () => {
     const u = render(<Page width="reading" testID="page"><Text>ana</Text></Page>);
     expect(flat(screen.getByTestId("page").props.style)).toMatchObject({ maxWidth: 900, alignSelf: "flex-start" });

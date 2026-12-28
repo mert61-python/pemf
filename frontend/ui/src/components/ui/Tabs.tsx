@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -10,7 +10,7 @@ import { colors, radius } from "@/theme/tokens";
 export interface TabItem<K extends string> {
   key: K;
   label: string;
-  /** Telefonda simgenin altında yazan kısa ad; sesli okumada her zaman `label`. Verilirse telefonda sekmeler tek sıraya iner. */
+  /** Telefonda simgenin altında, dar pencerede yanında yazan kısa ad; sesli okumada her zaman `label`. Verilirse sekmeler tek sırada kalır. */
   shortLabel?: string;
   icon?: ReactNode;
   disabled?: boolean;
@@ -19,6 +19,8 @@ export interface TabItem<K extends string> {
 
 /** Simge üstte sekmenin, yazı büyütülmemişken en dar eni. */
 const STACKED_TAB_MIN = 64;
+/** Bir harfin yazı boyuna oranı: adların tek sıraya sığıp sığmadığı çizmeden kestirilir. */
+const LETTER = 0.55;
 
 /** Ekran içi sekme (Hazır ayar · Manuel · AI Pro). Sığmayan sekme ikinci satıra iner; adı kesilmez, yana kaydırılmaz. */
 export function Tabs<K extends string>({ items, value, onChange, testID }: { items: TabItem<K>[]; value: K; onChange: (key: K) => void; testID?: string }) {
@@ -27,9 +29,12 @@ export function Tabs<K extends string>({ items, value, onChange, testID }: { ite
   const { fontScale } = useWindowDimensions();
   const { contentWidth } = useResponsive();
   const stacked = d.phone && items.some((i) => i.shortLabel);
+  const [width, setWidth] = useState(0);
+  const needed = items.reduce((sum, i) => sum + i.label.length * d.type.body * LETTER * fontScale + s.icon.width + s.tab.gap + 2 * s.tab.paddingHorizontal + d.space.xs, 0);
+  const short = stacked || (width > 0 && needed > width);
   const oneRow = STACKED_TAB_MIN * fontScale * items.length + d.space.xl <= contentWidth;
   return (
-    <View style={s.bar} accessibilityRole="tablist" testID={testID}>
+    <View style={s.bar} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID={testID}>
       {items.map(({ key, label, shortLabel, icon, disabled, testID: id }) => {
         const selected = key === value;
         return (
@@ -44,7 +49,7 @@ export function Tabs<K extends string>({ items, value, onChange, testID }: { ite
             testID={id}
           >
             {icon ? tintIcon(icon, selected ? colors.accent : colors.textSecondary, s.icon.width) : null}
-            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, disabled && s.labelDisabled]}>{(stacked && shortLabel) || label}</Text>
+            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, disabled && s.labelDisabled]}>{(short && shortLabel) || label}</Text>
           </Pressable>
         );
       })}

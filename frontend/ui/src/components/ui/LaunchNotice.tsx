@@ -1,11 +1,12 @@
 // Author: mertaygn, cglrgrkn
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -25,10 +26,16 @@ export interface LaunchNoticeProps {
   testID?: string;
 }
 
+/** Simge ve en uzun sözcük bu kadar yer ister; yoksa düğmeler alt satıra iner (sözcük ortadan bölünmez). */
+const WORDS_MIN = 160;
+
 /** İlk açılıştaki tek satırlık iş (tasarım s. 10, 79, 113, 146): yedek anahtarı, ad ve kurum, tanıtım. `LaunchNoticeRow` içinde durur. */
 export function LaunchNotice({ icon, title, text, action, dismiss, onToggle, children, testID }: LaunchNoticeProps) {
   const d = useDesign();
   const s = useDesignStyles(createStyles);
+  const { fontScale } = useWindowDimensions();
+  const { contentWidth } = useResponsive();
+  const words = [s.main, { minWidth: Math.min(WORDS_MIN * fontScale, contentWidth - 2 * d.space.lg) }];
   const open = !!children;
   const Chevron = open ? ChevronUp : ChevronDown;
   const body = (
@@ -45,11 +52,11 @@ export function LaunchNotice({ icon, title, text, action, dismiss, onToggle, chi
     <View style={[s.notice, open && s.noticeOpen]} testID={testID}>
       <View style={s.line}>
         {onToggle ? (
-          <Pressable style={s.main} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+          <Pressable style={words} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
             {body}
           </Pressable>
         ) : (
-          <View style={s.main}>{body}</View>
+          <View style={words}>{body}</View>
         )}
         {dismiss && !d.phone ? (
           <Button label={dismiss.label} accessibilityLabel={dismiss.hint ?? dismiss.label} variant="ghost" size="sm" onPress={dismiss.onPress}
@@ -91,7 +98,7 @@ const createStyles = (d: Design) =>
       borderRadius: radius.panel,
     },
     noticeOpen: { flexBasis: "100%" },
-    line: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingVertical: d.space.xs, paddingLeft: d.space.md, paddingRight: d.space.sm },
+    line: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: d.space.sm, paddingVertical: d.space.xs, paddingLeft: d.space.md, paddingRight: d.space.sm },
     main: { flex: 1, flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min },
     body: { flex: 1, gap: 2 },
     title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },

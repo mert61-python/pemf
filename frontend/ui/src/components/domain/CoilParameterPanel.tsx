@@ -436,7 +436,7 @@ export function CoilParameterPanel({
      DURDURMA ASLA KİLİTLENMEZ (D1.82 · Y47): telemetri kaybında bobin "çalışmıyor" görünse de, kendi START isteği uçuştayken de basılır;
      durdurma komutu idempotenttir. Boştayken küçük simge, çalışırken adıyla. */
   const dugmeler = (
-    <View style={s.actions}>
+    <View style={[s.actions, !running && s.actionsIdle]}>
       {usesBulkValues ? null : (
         <Button
           variant="secondary"
@@ -570,7 +570,7 @@ const createStyles = (d: Design) =>
     dotRunning: { backgroundColor: colors.accent, borderColor: colors.accent },
     dotMissing: { borderColor: colors.warn },
     temperature: { flexDirection: "row", alignItems: "center", gap: d.space.xs },
-    summary: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    summary: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.phone ? d.space.xs : d.space.sm },
     summaryText: { color: colors.text, fontSize: d.type.body },
     readings: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.lg, rowGap: d.space.xs },
     reading: { flexDirection: "row", alignItems: "baseline", gap: d.space.xs },
@@ -582,6 +582,8 @@ const createStyles = (d: Design) =>
     fields: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
     field: { flexGrow: 1, flexBasis: d.phone ? "40%" : 110 },
     actions: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minWidth: d.phone ? 0 : 160 },
+    // Telefonda durdurma simgesi panelin kenarına yaslanır: "100 Hz · 20 dk" tek satıra sığar.
+    actionsIdle: d.phone ? { marginRight: -d.space.md } : {},
     message: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     messageIcon: { width: d.type.body },
     messageText: { flex: 1, color: colors.dangerText, fontSize: d.type.small },

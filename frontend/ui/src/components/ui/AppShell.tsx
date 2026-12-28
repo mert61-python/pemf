@@ -521,7 +521,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={s.title} numberOfLines={2} accessibilityRole="header">{subPage?.title ?? title}</Text>
+              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header">{subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
           </View>
@@ -761,6 +761,8 @@ const createStyles = (d: Design) =>
     headerExtra: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingBottom: d.space.sm },
     headerIcon: { width: d.control.icon + 1 },
     title: { flexShrink: 1, color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
+    // "Yedek ve veri saklama" 384 px'te okla birlikte tek satıra sığar (tasarım s. 149).
+    subTitle: { fontSize: d.type.section, marginLeft: -d.space.sm },
     profileButton: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min, paddingHorizontal: d.space.md, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine },
     profileText: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
     profileIcon: { alignItems: "center", justifyContent: "center", minWidth: d.control.min, minHeight: d.control.min },

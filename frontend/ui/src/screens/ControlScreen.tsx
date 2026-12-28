@@ -12,7 +12,7 @@ import {
   BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, Info, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
 } from "lucide-react-native";
 import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
-import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
+import { columnRule, type Design } from "@/theme/design";
 import { COMPACT_CONTENT } from "@/theme/layout";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useTapGuard } from "@/hooks/useTapGuard";
@@ -138,7 +138,7 @@ export function ControlScreen() {
   const { t } = useTranslation();
   const design = useDesign();
   const styles = useDesignStyles(createStyles);
-  const { contentWidth, isLandscapePhone } = useResponsive();
+  const { contentWidth, height: pencereBoyu, isLandscapePhone } = useResponsive();
   const { snapshot, telemetryStale, wsConnected, haveRealData, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
@@ -1057,7 +1057,9 @@ export function ControlScreen() {
     : t("kontrol.baslatma.dozDegeri", { hz: decimalText(autoFreq), duty: decimalText(autoDuty), dk: autoDuration });
 
   // Yerleşim (tasarım s. 20–33, 140–145): genişte iki sütun; bobin tablosunun kendi eni sütun başlıklı düzeni belirler.
-  const yanYana = contentWidth >= SIDE_BY_SIDE_MIN;
+  // Alçak pencerede (yan telefon, s. 161) solda hedefler, sağda doz ve Başlat; özet panelinin çizimi sığmaz.
+  const { wide: genis, low: alcak } = columnRule({ contentWidth, height: pencereBoyu });
+  const yanYana = genis || alcak;
   const tabloEni = yanYana ? contentWidth - Math.min(design.layout.side, contentWidth * 0.45) - design.layout.gap : contentWidth;
   const satirDuzeni: CoilRowLayout = design.phone ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
   const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
@@ -1101,10 +1103,10 @@ export function ControlScreen() {
       ))}
     </View>
   );
-  const hedefVeDoz = (
+  // Telefonda başlık yazılmaz (tasarım s. 141, 144): sekmenin altındaki ilk şey hedeflerdir.
+  const hedefBolumu = design.phone ? hedefler : <Section title={t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>;
+  const dozKutulari = (
     <>
-      {/* Telefonda başlık yazılmaz (tasarım s. 141, 144): sekmenin altındaki ilk şey hedeflerdir. */}
-      {design.phone ? hedefler : <Section title={t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>}
       {/* DA-07: doz hedefle gelir (öneri uçuştayken de yazılabilir). Genişte kutular baştan görünür ama hedef seçilmeden yazılamaz. */}
       {hedefYok && !yanYana ? null : (
         <View style={styles.wrap}>
@@ -1175,26 +1177,27 @@ export function ControlScreen() {
       target={hedefYok ? "" : hedefEtiketi(t, autoTarget)}
       dose={dozMetni}
       coils={seciliBobinler}
-      footer={yanYana ? otomatikBaslat : undefined}
+      footer={genis ? otomatikBaslat : undefined}
     />
   );
   const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} />;
   const hazirAyar = isActive ? (
     <>
       {seansSuruyorSatiri(true)}
-      {yanYana ? null : bobinTablosu}
+      {genis ? null : bobinTablosu}
     </>
-  ) : yanYana ? (
+  ) : genis ? (
     <Panel testID="kontrol-hazir-ayar">
-      {hedefVeDoz}
+      {hedefBolumu}
+      {dozKutulari}
       <Section title={t("kontrol.ekran.bobinSecimi")}>
         <View style={styles.coilLine}>{bobinKutulari}{seciliSayisi}</View>
       </Section>
     </Panel>
   ) : (
     <>
-      <View style={styles.bare} testID="kontrol-hazir-ayar">{hedefVeDoz}</View>
-      {otomatikBaslat}
+      <View style={styles.bare} testID="kontrol-hazir-ayar">{hedefBolumu}{alcak ? null : dozKutulari}</View>
+      {alcak ? null : otomatikBaslat}
       <Panel title={t("kontrol.ekran.bobinSecimi")} action={seciliSayisi}>{bobinKutulari}</Panel>
       {ozetPaneli}
     </>
@@ -1361,7 +1364,7 @@ export function ControlScreen() {
   const manuelYani = (
     <>
       {topluPaneli}
-      {yanYana && !isActive ? (
+      {genis && !isActive ? (
         <Panel>
           <CabinDrawing connected={bagliBobinler} running={gorunur.filter((c) => c.running).map((c) => c.id)} selected={seciliBobinler} content={kabinIcerigi}
             maxWidth={260} accessibilityLabel={t("kontrol.baslatma.kabin", { liste: bobinListesi(seciliBobinler) || t("kontrol.baslatma.secilmedi") })} />
@@ -1371,7 +1374,9 @@ export function ControlScreen() {
   );
 
   const sekme = etkinModul === null ? activeTab : null;
-  const yan = sekme === "automatic" ? (yanYana ? (isActive ? bobinTablosu : ozetPaneli) : undefined)
+  const hazirAyarYani = genis ? (isActive ? bobinTablosu : ozetPaneli)
+    : alcak && !isActive ? <View style={styles.bare} testID="kontrol-doz-sutunu">{dozKutulari}{otomatikBaslat}</View> : undefined;
+  const yan = sekme === "automatic" ? hazirAyarYani
     : sekme === "manual" ? manuelYani
       : sekme === "sablon" ? kayitliAyarlar.save : undefined;
 
@@ -1500,6 +1505,7 @@ export function ControlScreen() {
       <Page
         side={yan}
         sideFirst={sekme === "manual"}
+        columnsWhenLow
         testID="kontrol-sutunlar"
         head={etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
           <Tabs value={activeTab} onChange={sekmeSec} testID="kontrol-sekmeler" items={[
@@ -1628,7 +1634,8 @@ const createStyles = (d: Design) =>
       borderRadius: radius.control,
     },
     targetSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-    targetText: { color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "center" },
+    // Telefonda "Enflamasyon Azaltma" tek satıra sığsın (tasarım s. 141).
+    targetText: { color: colors.text, fontSize: d.phone ? d.type.body - 1 : d.type.body, fontWeight: "500", textAlign: "center" },
     fieldError: { marginTop: d.space.xs, color: colors.dangerText, fontSize: d.type.small },
     coilLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     linkLine: { flexDirection: "row" },
