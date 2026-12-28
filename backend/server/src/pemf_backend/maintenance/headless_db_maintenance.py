@@ -14,7 +14,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 from pemf_backend.maintenance.backup_recovery import KURTARMA_EXE_NOTU, kurtarma_komutu
 
 logger = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ _OFFSITE_README_NAME = "OKU-KURTARMA.txt"
 #: Operatör hesapları DB'si (`security/auth_db.AuthDB`: `<veri dizini>/auth_users.db`) — D2.51 (A-32) yedek kapsamı.
 _HESAP_DB_ADI = "auth_users.db"
 # ⚠️ D2.75 (B-11.5): komutlar `pemf_backend.maintenance.backup_recovery.kurtarma_komutu` TEK kaynağından (`@@…@@` yer tutucuları aşağıda doldurulur);
-# eskiden `python backend/server/src/pemf_backend/kurtarma.py` yazıyordu — sahada Python YOK, çalışan yol `PEMF_Backend.exe --kurtarma`.
+# eskiden `python backend/server/src/pemf_backend/recovery.py` yazıyordu — sahada Python YOK, çalışan yol `PEMF_Backend.exe --kurtarma`.
 _OFFSITE_README_SABLON = """PEMF — YEDEK KURTARMA NOTU
 =============================================================
 Bu dizindeki .db dosyalari SQLCipher ile SIFRELIDIR (sifreli kurulumda).
@@ -178,7 +178,7 @@ class HeadlessDBMaintenance:
                 # için 24 saatten uzun açık makinede ikinci terim ilk turda hep doğruydu → koruma ölü, her yeniden başlatma
                 # yedek alıyordu (ölçüldü). Atlanan açılış yedeğinde sayaç o yedeğin YAŞINA göre kurulur: sonraki yedek
                 # "en yeni yedek + aralık"ta gelir (şimdiye kurmak 2 güne yakın gecikme demekti).
-                # Kapı: backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py
+                # Kapı: backend/server/tests/test_local_backup_window_kept_D263.py
                 if first:
                     yas = self._en_yeni_gecerli_yedek_yasi()
                     if yas is None or yas >= self.backup_interval:
@@ -211,7 +211,7 @@ class HeadlessDBMaintenance:
         ⚠️ S-F2-1.5 (2-F incelemesi · Y123): GECERSIZ ya da BOS deger → adim KAPALI (0) + WARNING. Eskiden varsayilana dusuyordu →
         niyeti okunamayan (ör. 'silme' niyetiyle bos birakilmis `PEMF_RETAIN_DOSE_DAYS=`) geri donussuz silme SURUYORDU. Ekran
         (`/api/settings/retention`) ve gunluk dongunun olay silmesi de BU okuyucuyu kullanir (tutarli).
-        Kapi: backend/server/tests/test_saklama_GECERSIZ_ya_da_BOS_deger_adimi_KAPATIR_SF215.py"""
+        Kapi: backend/server/tests/test_retention_invalid_or_empty_turns_step_off_SF215.py"""
         ham = os.environ.get(env_name)
         if ham is None:
             return default
@@ -234,7 +234,7 @@ class HeadlessDBMaintenance:
 
         ⚠️ D2.44 (B-4.18 · O-B2.1): eski ad `PEMF_SENSOR_RETAIN_DAYS` YALNIZ yeni ad ayarlanmamışsa takma ad olarak uygulanır ve
         uyarı yazılır — eski ada "0" (silme) yazmış klinikte telemetri sessizce 90 günde silinmesin. İkisi birden varsa YENİ ad kazanır.
-        Günlük döngü (`api_server`) artık sensör silmez; tek silici burası. Kapı: backend/server/tests/test_bakim_TEK_silici_sensor_sozlesmesi_D244.py"""
+        Günlük döngü (`api_server`) artık sensör silmez; tek silici burası. Kapı: backend/server/tests/test_maint_one_deleter_sensor_contract_D244.py"""
         if os.environ.get("PEMF_RETAIN_SENSOR_DAYS") is None and os.environ.get(cls._ESKI_SENSOR_ADI) is not None:
             gun = cls._retain_days(cls._ESKI_SENSOR_ADI, 90)
             logger.warning(
@@ -272,9 +272,9 @@ class HeadlessDBMaintenance:
         D2.51: hesap yedekleri de tedavi DB'siyle (aynı birincil anahtar); ayar yedekleri (`.json`) kökü sözlük olan geçerli JSON ise.
         ⚠️ GI3 GI2-C.2: doğrulama TAM (`quick_check`). Eskiden yalnız şema okunuyordu (`tam=False`): diskte SONRADAN sayfası bozulan
         yedek geçerli sayılıp rotasyonda son N yuvasını alıyor (en eski SAĞLAM yedek siliniyordu), en yeniyse tazelikte 24 sa yeni
-        yedeği bastırıyordu (ölçüldü). Kapı: backend/server/tests/test_GI3_GI2C2_rotasyon_tazelik_bozuk_sayfali_yedek_SAYILMAZ.py"""
+        yedeği bastırıyordu (ölçüldü). Kapı: backend/server/tests/test_GI3_GI2C2_rotation_fresh_corrupt_page_backup_not_ok.py"""
         if yol.suffix == ".json":
-            from pemf_backend.database.yedek_dosyasi import json_yedegi_gecerli_mi
+            from pemf_backend.database.backup_file import json_yedegi_gecerli_mi
 
             return json_yedegi_gecerli_mi(yol)
         db = self.patient_db if yol.name.startswith("pemf_patients_") and self.patient_db is not None else self.db
@@ -293,7 +293,7 @@ class HeadlessDBMaintenance:
         0 baytlık artık "taze yedek" sayılıp açılış yedeğini 24 saat bastırıyordu (yedek sessizce alınmamış olur — ölçüldü).
         ⚠️ D2-1.1 (2-D incelemesi): mtime'ı GELECEKTE olan yedek (saat geri gitti ya da bir gün ileri gidip düzeldi) tazelik
         kararında SAYILMAZ. Eskiden "yaş 0 = taze" sayılıyordu: her gün kapanan klinik PC'sinde (süreç 24 saat yaşamaz) açılış yedeği
-        o tarihe kadar HER GÜN atlanıyordu (ölçüldü). Kapı: backend/server/tests/test_rotasyon_SAAT_GERIDE_bu_turun_yedegi_KALIR_D2_1_1.py"""
+        o tarihe kadar HER GÜN atlanıyordu (ölçüldü). Kapı: backend/server/tests/test_rotation_clock_back_this_round_backup_kept_D2_1_1.py"""
         try:
             backup_dir = self.app_data_dir / "backups"
             simdi = time.time()
@@ -368,10 +368,10 @@ class HeadlessDBMaintenance:
           · Ayar dosyaları: SIRSIZ kopya — parola / jeton / API anahtarı / `enc:` değerleri ayıklanır (geri yüklemede yeniden girilir).
             Kaynak okunamazsa HAM kopya ALINMAZ (sır içerebilir).
         Biri düşerse ötekiler ve klinik DB yedekleri etkilenmez; düşen ERROR ile söylenir. Döndürür: üretilen yedek yolları.
-        Kapı: backend/server/tests/test_offsite_ROTASYON_ve_yedek_KAPSAMI_D251_Y11_A32_A45.py"""
+        Kapı: backend/server/tests/test_offsite_rotation_and_backup_scope_D251_Y11_A32_A45.py"""
         import json
 
-        from pemf_backend.database.yedek_dosyasi import duz_dbyi_yedekle, json_yedegi_yaz, sirsiz_ayarlar
+        from pemf_backend.database.backup_file import duz_dbyi_yedekle, json_yedegi_yaz, sirsiz_ayarlar
 
         uretilen = []
         hesap = self.app_data_dir / _HESAP_DB_ADI
@@ -440,7 +440,7 @@ class HeadlessDBMaintenance:
 
     def _cleanup_backups(self, backup_dir: Path, koru=frozenset()):
         """Yerel `backups/` rotasyonu — kural `_rotasyon`da (makine dışı hedefle AYNI).
-        Kapılar: backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py · backend/server/tests/test_offsite_ROTASYON_ve_yedek_KAPSAMI_D251_Y11_A32_A45.py"""
+        Kapılar: backend/server/tests/test_local_backup_window_kept_D263.py · backend/server/tests/test_offsite_rotation_and_backup_scope_D251_Y11_A32_A45.py"""
         self._rotasyon(backup_dir, "yerel", koru)
 
     def _rotasyon(self, dizin: Path, yer: str, koru=frozenset()):
@@ -453,9 +453,9 @@ class HeadlessDBMaintenance:
             SİLİNMEZ ve geçerli yedek sayısına KATILMAZ; günlükte söylenir;
           · yalnız açılabilen yedekler arasında son N tutulur (ad = damga sırası).
         ⚠️ D2.51 (Y11 · A-45): makine dışı hedefe de uygulanır; bu yüzden kapsam DAR: YALNIZ `pemf_<aile>_<YYYYMMDD_HHMMSS><uzantı>`
-        adlı (`yedek_dosyasi.yedek_ailesi`) DÜZENLİ dosyalar. Elle alınmış kopya, aynı adlı dizin, kısayol, kurtarma zarfı, not ve
+        adlı (`backup_file.yedek_ailesi`) DÜZENLİ dosyalar. Elle alınmış kopya, aynı adlı dizin, kısayol, kurtarma zarfı, not ve
         kullanıcı dosyaları YOK SAYILIR — hedef yanlışlıkla bir kullanıcı dizini seçilse de silme bu adlarla sınırlı kalır."""
-        from pemf_backend.database.yedek_dosyasi import yedek_ailesi
+        from pemf_backend.database.backup_file import yedek_ailesi
 
         try:
             girdiler = sorted(dizin.iterdir())
@@ -580,7 +580,7 @@ class HeadlessDBMaintenance:
 
     def _makine_disi_paylasiliyor_mu(self, dpath: Path) -> bool:
         """D2-1.2 (A-45): hedefe bu kurulumun işaretini (`.pemf_kurulum_<kimlik>`) bırakır; BAŞKA bir kurulumun işareti varsa True + ERROR.
-        Kapı: backend/server/tests/test_makine_disi_rotasyon_YALNIZ_bu_kurulumun_kopyalarini_siler_D2_1_2.py"""
+        Kapı: backend/server/tests/test_off_machine_rotation_only_own_install_copies_D2_1_2.py"""
         ben = f"{_KURULUM_ISARETI}{self._kurulum_kimligi()}"
         (dpath / ben).write_text("PEMF kurulum isareti - bu dizine yedekleyen kurulum. Silmeyin.\n", encoding="utf-8")
         digerleri = sorted(p.name for p in dpath.iterdir() if p.name.startswith(_KURULUM_ISARETI) and p.name != ben)
@@ -629,7 +629,7 @@ class HeadlessDBMaintenance:
         """2-F incelemesi §10 #8 (D5): hedef BU makinenin yönetici OLMAYAN bir paylaşımı mı (`\\\\KLINIK-PC\\PEMF_Yedek`,
         `\\\\localhost\\PEMF_Yedek`)? Yönetici paylaşımı (`X$`) `_yerel_esdeger`le yerel yola iner; adlı paylaşımın hangi klasöre denk
         geldiği ağ / API sorgusu (NetShareGetInfo) olmadan bilinemez — YAPILMAZ. Yalnız dizgi. Kapı:
-        backend/server/tests/test_makine_disi_hedef_AYNI_makine_paylasimi_UYARIR_D5E8.py"""
+        backend/server/tests/test_off_machine_target_same_machine_share_alert_D5E8.py"""
         import re
 
         y = HeadlessDBMaintenance._yerel_esdeger(dest)
@@ -655,14 +655,14 @@ class HeadlessDBMaintenance:
         ⚠️ D2.12 (B-3.19): her dosya DOĞRULANARAK kopyalanır (`_dogrulanmis_kopya`); "geri yüklenebilir" güvencesi (INFO) YALNIZ tüm
         dosyalar ve kurtarma zarfı bu turda doğrulanınca verilir. Bir dosya bile düşerse ERROR + başarısız sayı. Eskiden özet yalnız
         `(hedef / zarf).exists()`e bakıyordu: yarım .db kopyası varken "KURTARMA KODU ile geri yuklenebilir" deniyordu.
-        Kapı: backend/server/tests/test_offsite_ozeti_DOGRULANMIS_kopyaya_bagli_D212.py"""
+        Kapı: backend/server/tests/test_offsite_summary_tied_to_verified_copy_D212.py"""
         dest = os.environ.get("PEMF_BACKUP_DIR", "").strip()
         if not dest or not files:
             return
         if self._hedef_veri_kokunde_mi(dest):
             # ⚠️ S-E2I.4 (2-E incelemesi, kalan yarı): hedef veri kökünün içindeyse "makine dışı" kopya AYNI diske ve kaldırma / tam
             # temizliğin sileceği köke yazılıyor, günlük "geri yuklenebilir" diyordu (yanlış güvence — ölçüldü). Kopya YAPILMAZ.
-            # Kapı: backend/server/tests/test_makine_disi_yedek_hedefi_PEMF_KOKU_ALTINDA_olamaz_SE2I4.py
+            # Kapı: backend/server/tests/test_off_machine_backup_target_not_under_PEMF_root_SE2I4.py
             logger.error(
                 "Makine disi yedek hedefi (PEMF_BACKUP_DIR=%s) PEMF veri kokunun ICINDE olamaz: ayni diske ve kaldirma / tam "
                 "temizligin silecegi koke yazilir, felaket kopyasi degildir — kopya YAPILMADI. Cozum: hedefi veri koku (%s) disindaki "
@@ -740,7 +740,7 @@ class HeadlessDBMaintenance:
             except Exception:
                 # ⚠️ D2-3.6 (2-D incelemesi): not felaket günü okunacak TEK talimattır — yazılamazsa (hedefte eski / hiç not) SESSİZ
                 # kalmaz. Eskiden DEBUG idi; aynı turda INFO "geri yuklenebilir" yazılıyordu.
-                # Kapı: backend/server/tests/test_kurtarma_notu_YAZILAMAZSA_SESSIZ_DEGIL_D236.py
+                # Kapı: backend/server/tests/test_recovery_note_write_fail_not_silent_D236.py
                 logger.warning(
                     "off-machine kurtarma notu (%s) YAZILAMADI — hedefteki not eski ya da yok; kurtarma adimlari icin "
                     "docs/RUNBOOK.md 'Felaket kurtarma' bolumune bakin: %s",

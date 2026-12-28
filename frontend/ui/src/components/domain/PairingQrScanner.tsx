@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * DA-58 (sahip Y771 (4)): telefon, cihaz ekranındaki eşleştirme karekodunu kamerayla okur. YALNIZ telefon uygulaması (tarayıcı klinik ağında
- * kamera açamaz). İzin reddi kalıcı kutu + ayarlar düğmesi (`IzinKutusu`); elle kod girme her durumda altta durur.
+ * kamera açamaz). İzin reddi kalıcı kutu + ayarlar düğmesi (`PermitBox`); elle kod girme her durumda altta durur.
  */
 import { useRef, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
@@ -9,7 +9,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { QrCode, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
-import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
+import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
 import { colors, radius, rs, spacing, typography } from "@/theme/tokens";
 import { readPairingQr } from "@/utils/pairingQr";
 
@@ -52,7 +52,7 @@ export function PairingQrScanner({ open, onOpenChange, onCode, disabled }: {
       <>
         <Button label={t("ayarlar.eslestirmeRehberi.karekodOkut")} variant="secondary" onPress={() => void start()} disabled={disabled}
           icon={<QrCode size={16} color={colors.primary} />} />
-        <IzinKutusu tur={denied.red} onKapat={denied.kapat} />
+        <PermitBox tur={denied.red} onKapat={denied.kapat} />
       </>
     );
   }

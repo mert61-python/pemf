@@ -29,8 +29,8 @@ jest.mock("@/context/OperatorContext", () => ({
   useOperatorOptional: () => ({ operatorEmail: mockKimlik, operators: mockHekimler, kimlikDbOkunamiyor: false }),
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => false }));
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: jest.fn() }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => false }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: jest.fn() }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn(async () => ({ ok: true })) }));
 
@@ -38,11 +38,11 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
-import { IlkGirisAdKlinik } from "@/components/domain/IlkGirisAdKlinik";
-import { acikFormVarMi } from "@/ogretici/acikForm";
+import { FirstLoginForm } from "@/components/domain/FirstLoginForm";
+import { acikFormVarMi } from "@/tutorial/openForm";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { HASTA, ciftTikPayi } from "./hastaEkraniAparati";
+import { HASTA, ciftTikPayi } from "./patientScreenRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 type Cizim = ReturnType<typeof render>;
@@ -173,7 +173,7 @@ describe("Seans Geçmişi — not düzenleme", () => {
 });
 
 it("KRİTİK (DA-34): ilk girişte yazılan ad ya da klinik açık form sayılır; yalnız profilden dolan (geç de gelse) kutu sayılmaz", () => {
-  const Kart = (p: { profil?: object }) => <IlkGirisAdKlinik kip="veterinarian" onBitti={jest.fn()} {...p} />;
+  const Kart = (p: { profil?: object }) => <FirstLoginForm kip="veterinarian" onBitti={jest.fn()} {...p} />;
   const u = render(<Kart />);
   expect(acikFormVarMi()).toBe(false);
   u.rerender(<Kart profil={{ full_name: "Ada Demir", clinic_name: "Pati" }} />);

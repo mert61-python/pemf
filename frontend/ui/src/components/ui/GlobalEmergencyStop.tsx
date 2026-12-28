@@ -22,13 +22,13 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { platformAlert } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { emitToast } from "@/services/toastBridge";
-import { estopTeyitsizMi, yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
-import { useModulSuruyor } from "@/services/moduller";
+import { estopTeyitsizMi, yerelTeyitsizDuyur } from "@/services/estopReasons";
+import { useModulSuruyor } from "@/services/modules";
 // I18N (T11a): metinler `kritikMetin` ile — katalog bozuk / anahtar eksik / i18n başlatılamamış olsa da sabit iki dilli yedek;
-// react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tools/i18n/tests/test_i18n_kritik_K5.py + GlobalEmergencyStop.I18N0.kritik.test.tsx.
-import { kritikMetin, useKritikDil } from "@/i18n/kritik";
-import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
-import { UstKatman } from "@/components/ui/UstKatman";
+// react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tools/i18n/tests/test_i18n_crit_K5.py + GlobalEmergencyStop.I18N0.critical.test.tsx.
+import { kritikMetin, useKritikDil } from "@/i18n/critical";
+import { useStmUnknown } from "@/hooks/useStmUnknown";
+import { TopLayer } from "@/components/ui/TopLayer";
 
 /**
  * WEB KATMANI (D1.E05 · İG-6.6): düğme `document.body`'ye portalla, `position: fixed` ve bu katmanla çizilir.
@@ -71,7 +71,7 @@ export function GlobalEmergencyStop({
    * Sensörler, AI Geçmişi, Simülasyon) bu düğme TEK durdurma kontrolüdür ve otonom sürüş
    * tam da Akıllı Teşhis'ten başlatılabiliyor. Oralarda gizlemek, fazlalığı değil ERİŞİMİ
    * kaldırmak olurdu. Bu yüzden bayrak YALNIZ kendi düğmesi olan rotalarda true olur.
-   * Kapı: `globalAcilDurdurKapsami.test.tsx`.
+   * Kapı: `globalEstopScope.test.tsx`.
    */
   gizle?: boolean;
 }) {
@@ -90,11 +90,11 @@ export function GlobalEmergencyStop({
   // belirsizliği "hiçbir şey çalışmıyor" sayıp acil durdurma düğmesini TAM DA operatörün en çok ihtiyaç duyduğu anda
   // gizliyordu. KURAL: bir kez "çalışıyor" gördüysek (bobin ya da aktif tedavi), STM yeniden çevrimiçi olup "durdu" diyene
   // kadar düğme EKRANDA KALIR. Hiç çalışmamışsa (donanımsız/demo makine) gürültü yapmaz.
-  // D1.E03: kural TEK kaynakta (`useStmBelirsiz`) — kabuk söküm kapısı (`useTeardownGuard`) aynı ölçütü kullanır.
+  // D1.E03: kural TEK kaynakta (`useStmUnknown`) — kabuk söküm kapısı (`useTeardownGuard`) aynı ölçütü kullanır.
   // INC-A-41 (Y672 · K-b41, INC-B-30 sınıfı): bileşen başı kilit `useState(false)` ile başlar — STM bobinler sürülürken koptuysa SONRADAN takılan
-  // çubuk (HesapMenusu, Giriş / Karşılama, Kabin pencereleri) çalışmayı hiç görmediği için kendini çizmiyordu. Uygulama boyu kilit
+  // çubuk (AccountMenu, Giriş / Karşılama, Kabin pencereleri) çalışmayı hiç görmediği için kendini çizmiyordu. Uygulama boyu kilit
   // (`donanimBelirsiz` — LiveDataProvider uygulama ömrünce yaşar) da okunur; yerel kilit yanında kalır (sağlayıcısız eski kapılar).
-  const belirsiz = useStmBelirsiz(snapshot) || donanimBelirsiz === true;
+  const belirsiz = useStmUnknown(snapshot) || donanimBelirsiz === true;
 
   // ⚠️ D1.E04 · İG-6.7: TEYİTSİZ acil durdurmadan sonra düğme EKRANDA KALIR. Backend teyitten bağımsız `running:false`
   // yayınlar (canlı durumu sıfırlar) — bu "durdu" kanıtı DEĞİLDİR; eskiden düğme tam burada kalkıyordu (ölçüldü). Teyit:
@@ -108,7 +108,7 @@ export function GlobalEmergencyStop({
   // Y227 (BE 2b · sahip): teyitsiz durdurma düğmeyi YALNIZ durdurma ANINDA bobin / seans varsa ya da durum okunamadıysa tutar
   // (`calisiyordu !== false`; alan yoksa = eski backend → eski davranış). Boştayken verilen durdurmanın teyitsizliği düğmeyi tutmaz.
   const teyitsiz = estopTeyitsizMi(snapshot) || yerelTeyitsiz;
-  // INC-A-61 (2): bu çubuğun kendi teyitsizliği tanıtım engeline de duyurulur (nedenler tek kaynakta: `services/acilDurdurNedenleri`).
+  // INC-A-61 (2): bu çubuğun kendi teyitsizliği tanıtım engeline de duyurulur (nedenler tek kaynakta: `services/estopReasons`).
   const [cubuk] = useState(() => ({}));
   useEffect(() => {
     yerelTeyitsizDuyur(cubuk, yerelTeyitsiz);
@@ -146,7 +146,7 @@ export function GlobalEmergencyStop({
 
   // D1.E05: web'de body düzeyine portal + en üst katman (her açık Modal'ın üstünde); native'de yerinde.
   return (
-    <UstKatman>
+    <TopLayer>
       <View
         style={[
           styles.wrap,
@@ -187,7 +187,7 @@ export function GlobalEmergencyStop({
           </Text>
         </Pressable>
       </View>
-    </UstKatman>
+    </TopLayer>
   );
 }
 

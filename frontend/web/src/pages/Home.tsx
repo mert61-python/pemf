@@ -2,10 +2,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BRAND, CLIENT, FREE_MODE, LAUNCHER_STEPS, PLANS } from '../config'
-import { planKisaFiyat } from '../lib/planFiyat'
+import { planKisaFiyat } from '../lib/planPrice'
 import DownloadButtons from '../components/DownloadButtons'
-import KabinCizimi from '../components/KabinCizimi'
-import { EkranGorseli, KabinNotu, Levha, type LevhaSatiri } from '../components/SayfaParcalari'
+import CabinDrawing from '../components/CabinDrawing'
+import { EkranGorseli, KabinNotu, Levha, type LevhaSatiri } from '../components/PageParts'
 import { useTranslation } from 'react-i18next'
 
 /** "Kabininiz var mı?" sorusunun altındaki bir ziyaretçi türü: ne yapabileceği + programın o ekranı. */
@@ -72,7 +72,7 @@ export default function Home() {
           {/* [W adım 1 / ampirik-1] `min-w-0`: ızgara öğesinin OTOMATİK minimum genişliği (min-content)
               320 px telefonda parçayı şişirip SAYFAYI yatay kaydırılabilir yapıyordu. */}
           <div className="min-w-0 lg:pl-6">
-            <KabinCizimi />
+            <CabinDrawing />
           </div>
         </div>
       </section>

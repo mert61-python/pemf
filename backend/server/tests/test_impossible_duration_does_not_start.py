@@ -6,7 +6,7 @@ Seans yolu zaten 422 veriyordu ama yalnız "Geçersiz istek verisi." diyordu; AI
 
 import pytest
 
-from pemf_testkit.ortak.KT1b_iki_baslat_bobin_basina_sure_Y402 import _BOBINLER, _govde, _paketler, _satirlar, ortam
+from pemf_testkit.shared.KT1b_two_starts_per_coil_time_Y402 import _BOBINLER, _govde, _paketler, _satirlar, ortam
 
 IMPOSSIBLE = [0, -5, 0.5, 1.5, None, "", "abc"]
 TEXT = {

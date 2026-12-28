@@ -7,8 +7,8 @@ Kayıt Türkçe yazılır ve öyle KALIR (dil değişince kayıt değişmez). İ
 
 from __future__ import annotations
 
-from pemf_backend.common import ceviri
-from pemf_backend.reports.ai_rapor_ogeleri import turkce_deger
+from pemf_backend.common import translate as ceviri
+from pemf_backend.reports.ai_report_items import turkce_deger
 
 #: Kayda yazılan modül adları (Türkçe metinleri arayüzdeki `logAiResult` çağrılarıyla aynı).
 NAME_KEYS = (

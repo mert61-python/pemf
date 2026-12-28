@@ -8,22 +8,22 @@ import { Chip } from "@/components/ui/Chip";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { colors, radius, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
-import { duzenlemePayloadu } from "@/utils/hastaGuncelleme";
+import { duzenlemePayloadu } from "@/utils/patientUpdate";
 import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
 import type { Patient, RouteKey } from "@/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
-import { useAcikForm } from "@/ogretici/acikForm";
-import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { useAcikForm } from "@/tutorial/openForm";
+import { tanitimDeposu } from "@/tutorial/tourCard";
 import { useUserMode } from "@/context/UserModeContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { isDesktopHost } from "@/services/desktopSession";
-import { backendBuMakinede } from "@/services/backendKonumu";
+import { backendBuMakinede } from "@/services/backendPlace";
 import { useAuth } from "@/context/AuthContext";
 import { canAccess, gecmisSekmeleri } from "@/config/access";
-import { HastaSayfasi } from "@/components/domain/HastaSayfasi";
-import { gecmisHastaSuzgeciIste } from "@/utils/gecmisHastaSuzgeci";
-import { adTekMi } from "@/utils/seansHastasi";
+import { PatientPage } from "@/components/domain/PatientPage";
+import { gecmisHastaSuzgeciIste } from "@/utils/pastPatientFilter";
+import { adTekMi } from "@/utils/sessionPatient";
 import {
   canChooseScope,
   eklemeKimlikIstemiMetni,
@@ -37,17 +37,17 @@ import {
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
 import { splitBySearch } from "@/utils/searchTier";
-import { useCokluSecim } from "@/hooks/useCokluSecim";
+import { useMultiPick } from "@/hooks/useMultiPick";
 import { useTapGuard } from "@/hooks/useTapGuard";
-import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
-import { SecimCubugu } from "@/components/ui/SecimCubugu";
-import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
-import { adVeSahip, secilenHasta } from "@/utils/hastaKimligi";
+import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/lastResult";
+import { SelectBar } from "@/components/ui/SelectBar";
+import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
+import { adVeSahip, secilenHasta } from "@/utils/patientIdentity";
 import { deletionWording } from "@/utils/deletionWording";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
-import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
+import { eslesmeDinle, eslesmeGerekliMi } from "@/services/pairingState";
 
 /** UX-115: formun bir metin kutusu — `ad` form alanı (backend sütunu), `etiket` kutunun üstündeki kalıcı etiket + erişilebilirlik adı. */
 type FormAlanAdi = "name" | "species" | "breed" | "age" | "weight" | "owner" | "vet_contact" | "owner_email";
@@ -438,7 +438,7 @@ export function PatientScreen() {
     if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)), t("ortak.sil"), { tehlikeli: true }))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
     // ⚠️ Y108 (S-B.5): olmayan hasta 404 → "zaten silinmiş" (bilgi) + liste yenilenir (seans kartıyla aynı — D2.43); diğer
-    // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/hastaTekilSilme.Y108.web.test.tsx
+    // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/patientDelete.Y108.web.test.tsx
     const hata = { durum: 0, detay: "" };
     const res = await apiPost<{ status: string }>(`/patients/${id}/delete`, {}, { status: "error" },
       { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
@@ -458,7 +458,7 @@ export function PatientScreen() {
   const handleDeleteAll = async () => {
     // ⚠️ Y106 (S-B.3): kayıtlı operatörlü klinikte kliniğin TAMAMINI silmek SEÇİLİ operatör ister (backend 428 der; iz onun
     // adına). Kimliksizken (kimse seçili değil / kilit sonrası) istek GÖNDERİLMEZ, onay penceresi bile açılmaz. Operatörsüz
-    // klinikte `myEmail` oturum e-postasıdır (Kural 2). Kapı: __tests__/tumunuSil.Y106.web.test.tsx
+    // klinikte `myEmail` oturum e-postasıdır (Kural 2). Kapı: __tests__/deleteAll.Y106.web.test.tsx
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
     if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde"), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
     // Backend (audit B-8.2) kazara toplu-silmeye karşı confirm ister.
@@ -499,7 +499,7 @@ export function PatientScreen() {
     const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h));
     const esleme = { id: h.id, ad: h.name, adTek: adTekMi(patients, h.name), kayitliKimlikler: patients.map((p) => p.id) };
     return (
-      <HastaSayfasi
+      <PatientPage
         {...esleme}
         altBaslik={turIrk(h)}
         bilgiler={hastaBilgileri(h)}
@@ -605,9 +605,9 @@ export function PatientScreen() {
   // ── TOPLU SİLME (sahip bildirimi 2026-09-12: "hasta veri tabanında da toplu sil butonu lazım") ──
   // ⚠️ "Tümünü Sil" İLE AYNI ŞEY DEĞİL: bu, operatörün SEÇTİKLERİNİ siler ve o yüzden
   // veteriner-kısıtına (isExpert) tabi değildir — kendi kayıtlarını seçip silmek olağan iştir.
-  // ⚠️ Seçim yalnız EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useCokluSecim "hayalet seçim"):
+  // ⚠️ Seçim yalnız EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useMultiPick "hayalet seçim"):
   // kapsam/arama değişince operatörün artık göremediği kayıtlar silinmez.
-  const secim = useCokluSecim<string>(filteredPatients.map((p) => p.id || p.name || ""));
+  const secim = useMultiPick<string>(filteredPatients.map((p) => p.id || p.name || ""));
   // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tümünü Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
   // ⚠️ Süzülmemiş toplam (`visibleTotal`) — kimliksizken / aramada liste boş GÖRÜNÜR ama kayıt vardır (Y106 akışı sürer).
   const listeDolu = !loading && !loadError && visibleTotal > 0;
@@ -672,7 +672,7 @@ export function PatientScreen() {
               Araştırma modu (PIN'li de olsa) tüm klinik kayıtlarını silememeli.
               ⚠️ O-B.10 (A-03 · D2.11): arka uç kliniğin tamamını silmeyi YALNIZ cihazın kendisinden kabul eder (telefon, LAN,
               tünel → 403) → düğme de yalnız cihazın kendi ekranında (`isDesktopHost` — loopback) görünür; başka yerde ölü
-              eylemdi. Kapı: __tests__/tumunuSilGorunurluk.OB10.{lan,tunel,cihaz}.web.test.tsx
+              eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
               SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
           {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
             <Button
@@ -866,7 +866,7 @@ export function PatientScreen() {
         ) : (
           <>
           {secim.secimModu ? (
-            <SecimCubugu
+            <SelectBar
               seciliSayi={secim.seciliSayi}
               hepsiSecili={secim.hepsiSecili}
               onTumunuSec={secim.tumunuSec}

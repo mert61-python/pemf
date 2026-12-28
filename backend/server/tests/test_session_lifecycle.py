@@ -14,7 +14,7 @@ import asyncio
 
 import pytest
 
-from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topology import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 class _SahteIstek:
@@ -44,7 +44,7 @@ def api(monkeypatch):
     # ⚠️ Y65 (sahip, 1-G): tedavi kaydının DB satırı AÇILAMAYAN seans BAŞLAMAZ (503) — eskiden burada DB `None` verilip
     # seans "best-effort" satırsız başlatılıyordu. Bu dosyanın konusu BELLEK-İÇİ yaşam döngüsü, DB değil → satırı açan
     # asgari sahte DB (yerleşik desen: `test_operator_identity_server_side.py` `_SahteDB`). Y65'in kendisi:
-    # `test_Y65_tedavi_kaydi_ACILAMAZSA_seans_BASLAMAZ.py`.
+    # `test_Y65_treatment_log_not_open_no_session.py`.
     import itertools
 
     sayac = itertools.count(1)

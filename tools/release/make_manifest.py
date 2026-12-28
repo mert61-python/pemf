@@ -48,7 +48,7 @@ for _akis in (sys.stdout, sys.stderr):
 # (2026-09-11, sahip kararı) monolit KALICI olarak YAYINLANMAZ oldu ve canlı manifestte `runtimes` boş; ama satır durduğu
 # sürece klasörde bir `base.zip` (bayraksız `make_base_zip` onu üretiyordu) yayınlanmamış bir URL'ye bağlanıyordu, önceki
 # manifestteki win-x64 tek-parçası ise "bayat" diye yayını durduruyordu. linux/mac tek-parçaları (ayrı runner'lar) AYNEN kalır.
-# Kapı: tools/build/tests/test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py
+# Kapı: tools/build/tests/test_monolith_not_default_runtimes_empty_D432.py
 WIN_TEK_PARCA = "base.zip"
 ASSETS = {
     "base-linux.zip": ("runtimes", "linux-x64", "base_linux"),
@@ -58,7 +58,7 @@ ASSETS = {
     "research.zip": ("models", "research", None),
 }
 
-# ── FAZ 4.5 (2026-08-26, docs/scratch-entegrasyon-plani.md): PROFIL EK PARCALARI ─────
+# ── FAZ 4.5 (2026-08-26, docs/scratch-integration-plan.md): PROFIL EK PARCALARI ─────
 # 2 GiB asset siniri (OLCULDU: HTTP 422) buyuk PT'leri research.zip'e sokamiyor.
 # Parca zip'leri manifest'in OPSIYONEL `model_parts` alaninda gider — YALNIZ
 # launcher >=1.9.39 okur; eski launcher'lar alani yok sayar (deny_unknown_fields
@@ -94,7 +94,7 @@ CARRY_ONLY = ("launcher", "mobile")
 # onu çıkış 0 ile canlı URL'ye bağlardı → taze kurulum, "Onar" ve geri çağırma (min_supported_version)
 # launcher'da `backend_path` bulunamadığı için fail-closed düşer. Acil geri çekme (`--rollout 0`) bu
 # klasörle koşulduğunda gerçekçi bir yol. Kontrol yalnız YEREL app paketine bakar (taşınan katmana değil).
-# Kapı: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+# Kapı: tools/build/tests/test_packing_release_dir_not_overrun_before_check_D431.py
 APP_ASGARI_YAPI = {
     "win-x64": ("PEMF_Backend/PEMF_Backend.exe", "PEMF_Backend/_app_roots.json"),
     "linux-x64": ("PEMF_Backend/PEMF_Backend", "PEMF_Backend/_app_roots.json"),
@@ -104,16 +104,16 @@ APP_ASGARI_YAPI = {
 
 # ── Y176 (S-YH.7 = S-4BI.9): YAYIN DİZİNİNE YAZIM YEŞİL-SÜİT DAMGASI İSTER ─────────────────────────────────────────
 # Bu betik yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu → Y30 (yayın öncesi ZORUNLU tam süit) atlanırdı
-# (BUILD.md §6 uyarısı yalnız sözdü). Artık yayın dizinine yazmak `tools/release/yayin_oncesi_suit.ps1`'in TAM kipte (kancasız) geçince
+# (BUILD.md §6 uyarısı yalnız sözdü). Artık yayın dizinine yazmak `tools/release/prerelease_suite.ps1`'in TAM kipte (kancasız) geçince
 # git dizinine yazdığı damgayı ister: AYNI HEAD · ≤ 24 sa · kip TAM. TEK İSTİSNA — ACİL FREN: paket kimliği (url / sha256 / size /
 # sürüm / etiket …) ÖNCEKİ manifestle AYNI ve yalnız `--rollout` / `--launcher-rollout` DÜŞÜRÜLÜYORSA damgasız yazılır ve bu yüksek
 # sesle günlüğe yazılır (bozuk bir yayını durdurmak ~1,5 sa süit beklemez — BUILD.md "Bozuk bir yayını geri çekmek"). Testler geçici
-# dizine yazar → etkilenmez. Kapı: tools/build/tests/test_Y176_yesil_suit_damgasi.py
+# dizine yazar → etkilenmez. Kapı: tools/build/tests/test_Y176_green_suite_stamp.py
 KOK_DIZINI = Path(__file__).resolve().parents[2]
 YAYIN_DIZINI = KOK_DIZINI / "assets" / "release"
 # 18K K4 · D3.43 · Y38: paket sır taraması tek kaynaktan (make_base_zip / Inno ile AYNI kural); gömülü Python (._pth) yolu kendisi eklemez.
 sys.path.insert(0, str(KOK_DIZINI / "tools" / "build"))
-import paket_sir_taramasi  # noqa: E402
+import package_secrets  # noqa: E402
 
 DAMGA_ADI = "pemf-y30-damga.json"
 DAMGA_AZAMI_SN = 24 * 3600
@@ -161,7 +161,7 @@ def _git_bilgisi(kok: Path) -> tuple[Path, str] | None:
 
 def _agac_ozeti(kok: Path) -> str | None:
     """GI3 · GI2-C.1: İZLENEN dosyalardaki commit'lenmemiş farkın sha256'sı (`git diff HEAD --binary`; temiz ağaç = boş farkın özeti).
-    `yayin_oncesi_suit.ps1` süit BAŞINDA aynı bayt dizisini (`--output`) özetleyip damgaya `agac` yazar. Okunamazsa None (fail-closed).
+    `prerelease_suite.ps1` süit BAŞINDA aynı bayt dizisini (`--output`) özetleyip damgaya `agac` yazar. Okunamazsa None (fail-closed).
     İzlenmeyen dosyalar (derleme çıktısı) özete girmez."""
     try:
         r = subprocess.run(
@@ -329,10 +329,10 @@ def katman_seti_tutarsizligi(dizin: Path) -> str | None:
 def yerel_paket_sir_bulgulari(dizin: Path) -> list[str]:
     """18K K4 · D3.43 · Y38: mühürlenecek YEREL paketlerin (katmanlar, profil ve parça zip'leri) sır bulguları (boş = temiz).
 
-    Yayın dosyaları herkese açık depoya çıkar; yayımlanan sır geri alınamaz. Kural `tools/build/paket_sir_taramasi.py`'de (make_base_zip
+    Yayın dosyaları herkese açık depoya çıkar; yayımlanan sır geri alınamaz. Kural `tools/build/package_secrets.py`'de (make_base_zip
     ve Inno ile AYNI). Bulgu değer TAŞIMAZ (konum + tür). Yerelde paket yoksa (acil fren / taşıma) tarama da yoktur."""
     yerel = [dizin / ad for ad in sorted({*ASSETS, *PARCA_ASSETS, *LAYER_ASSETS}) if (dizin / ad).exists()]
-    return paket_sir_taramasi.tara(yerel)[0] if yerel else []
+    return package_secrets.tara(yerel)[0] if yerel else []
 
 
 def sha256(path: Path) -> str:
@@ -456,7 +456,7 @@ def main() -> int:
         for _b in _sir:
             print(f"  - {_b}", file=sys.stderr)
         print(
-            "  Cozum: dosyayi derleme agacindan cikarin (spec / `tools/build/paket_sir_taramasi.py` kurallari) ve\n"
+            "  Cozum: dosyayi derleme agacindan cikarin (spec / `tools/build/package_secrets.py` kurallari) ve\n"
             "  `python tools/build/make_base_zip.py` ile paketleri yeniden uretin (VALIDATION: PASS).",
             file=sys.stderr,
         )
@@ -514,7 +514,7 @@ def main() -> int:
         #
         # DOGRU DAVRANIS: sha onceki manifest'tekiyle AYNIYSA URL KORUNUR (asset o eski etikette
         # zaten yayinda ve bayt-bayt ayni). sha DEGISTIYSE URL yeni etikete tasinir.
-        # Kilit: tools/build/tests/test_manifest_degismeyen_paket_url.py
+        # Kilit: tools/build/tests/test_manifest_same_package_url.py
         # ══════════════════════════════════════════════════════════════════════════════════════
         _onceki = (prev.get(section) or {}).get(key) or {}
         _onceki_url = str(_onceki.get("url") or "")
@@ -629,7 +629,7 @@ def main() -> int:
         # arasi SABIT kaliyor; URL kosulsuz yeni etikete tasininca iki kotu secenek doguyordu:
         # deps yeni etikete YUKLENMEZSE her taze kurulum 404 alir; YUKLENIRSE her yayinda 1,4 GB
         # gereksiz yukleme. sha onceki manifest'tekiyle AYNIYSA asset eski etikette bayt-bayt
-        # ayni yayindadir -> URL korunur. Kilit: tools/build/tests/test_manifest_degismeyen_paket_url.py
+        # ayni yayindadir -> URL korunur. Kilit: tools/build/tests/test_manifest_same_package_url.py
         _onceki = ((prev.get("layers") or {}).get(plat) or {}).get(katman) or {}
         _onceki_url = str(_onceki.get("url") or "")
         if _onceki_url and str(_onceki.get("sha256") or "") == _sha and _onceki_url != _url:
@@ -933,8 +933,8 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 print(
-                    "  Cozum: `pwsh -File tools\\release\\yayin_oncesi_suit.ps1` (TAM kip, kancasiz) bu HEAD'de gecsin ya da\n"
-                    "  `pwsh -File tools\\release\\katmanli_yayin_hazirla.ps1 ...` kullanin (suiti kendisi kosar). Acil geri cekme icin\n"
+                    "  Cozum: `pwsh -File tools\\release\\prerelease_suite.ps1` (TAM kip, kancasiz) bu HEAD'de gecsin ya da\n"
+                    "  `pwsh -File tools\\release\\layered_release_prep.ps1 ...` kullanin (suiti kendisi kosar). Acil geri cekme icin\n"
                     "  yalniz --rollout / --launcher-rollout DUSURUN (paketler ayni kalsin) - damga istenmez.",
                     file=sys.stderr,
                 )

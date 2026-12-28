@@ -18,7 +18,7 @@ jest.mock("react-native-safe-area-context", () => {
   };
 });
 let mockKip: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => false }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => false }));
 let mockHastaNo = 244000;
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip, hasAiHub: mockKip !== "pet_owner" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "dr@klinik.com" } }) }));
@@ -60,7 +60,7 @@ jest.mock("expo-linear-gradient", () => {
 import i18n from "i18next";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { ekraniCiz, etiketeBas, metneBas, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
+import { ekraniCiz, etiketeBas, metneBas, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -138,7 +138,7 @@ it("hata gelince sayfa oynamaz (hata kutusu düğmenin yanında)", async () => {
 
 it("kaynakta sonuç çizen HER kart işareti ilk çocuk olarak taşır (yeni modül işaretsiz eklenirse kırmızı)", () => {
   const kaynak = readFileSync(resolve(__dirname, "../AiHubScreen.tsx"), "utf8");
-  const kart = kaynak.match(/<GecmisKaydi sonuc=/g)!.length;
+  const kart = kaynak.match(/<HistorySaveToggle sonuc=/g)!.length;
   expect(kart).toBe(13);
   expect(kaynak.match(/<ResultAnchor of=\{result!?\} \/>/g)).toHaveLength(kart);
 });

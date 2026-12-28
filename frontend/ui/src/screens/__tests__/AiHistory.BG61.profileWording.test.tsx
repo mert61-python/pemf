@@ -19,7 +19,7 @@ import React from "react";
 import i18n from "i18next";
 
 import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);

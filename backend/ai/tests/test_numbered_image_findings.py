@@ -4,7 +4,7 @@ güven, o görüntünün pikselinde kutu / merkez. Alan YALNIZ-EK: model, eşik 
 
 `BEFORE` sayıları 28-12-2026'da alan eklenmeden ÖNCEKİ kodla (`110490f56`) aynı görüntülerde ölçüldü (gömülü uç ve GPU servisi ayrı ayrı,
 gerçek ağırlıklarla); bugünkü yanıtın eski alanları onlara eşit kalır, numaralı liste de aynı sayıları verir.
-Gerçek ağırlıklı (`golden.eser`: yoksa ATLA, `PEMF_GOLDEN_REQUIRED=1`'de DÜŞ).
+Gerçek ağırlıklı (`golden.artifact`: yoksa ATLA, `PEMF_GOLDEN_REQUIRED=1`'de DÜŞ).
 """
 
 from __future__ import annotations
@@ -17,9 +17,10 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 import pytest
-from pemf_ai.cv_ortak import image_findings
+from pemf_ai.cv_common import image_findings
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 INPUTS = KOK / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri"
@@ -52,7 +53,7 @@ def _decode(b64: str) -> np.ndarray:
 @pytest.fixture(scope="module")
 def clients():
     from fastapi.testclient import TestClient
-    from golden.eser import atla, eser_var_mi
+    from golden.artifact import atla, eser_var_mi
 
     if not eser_var_mi(*MODELS) or not all((INPUTS / g).is_file() for g, _, _ in BEFORE.values()):
         atla("görüntü analizi ağırlıkları ya da test girdileri yok")

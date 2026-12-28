@@ -9,7 +9,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from pemf_ai.cv_ortak import image_findings
+from pemf_ai.cv_common import image_findings
 
 CLASS_NAMES = ("erythrocyte", "punctate reticulocyte", "aggregate reticulocyte")
 #: Renk körlüğünde de ayrılan üçlü (mavi / turuncu / pembe), boyalı yaymanın mor tonundan uzak.

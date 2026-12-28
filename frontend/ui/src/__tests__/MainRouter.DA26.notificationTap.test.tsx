@@ -2,7 +2,7 @@
 /**
  * DA-26 (INC-D-82 K-d62) — `PemfApp.MainRouter` BAĞI: telefon bildirimine dokunuş GERÇEK yönlendiricide ilgili ekranı açar; o ekran ZATEN açıksa
  * yeniden kurulur (sekme isteği yalnız kurulurken okunur). Seans ekranı açıkken yeniden KURULMAZ — süren seansın kartı yerinde kalır.
- * GERÇEK: AuthGate, MainRouter, AppNavProvider, useBildirimDokunma, dokunmaDinle. Sahte: telefonun bildirim modülü, kabuk, ekranlar.
+ * GERÇEK: AuthGate, MainRouter, AppNavProvider, useNoticeTap, dokunmaDinle. Sahte: telefonun bildirim modülü, kabuk, ekranlar.
  */
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -17,14 +17,14 @@ function mockSahteEkran(ad: string) {
     return R.createElement(T, { testID: `ekran-${ad}` }, ad);
   };
 }
-jest.mock("@/services/bildirimKoprusu", () => ({
-  ...jest.requireActual("@/services/bildirimKoprusu"),
+jest.mock("@/services/noticeBridge", () => ({
+  ...jest.requireActual("@/services/noticeBridge"),
   dokunmaDinle: (fn: (h: string) => void) => {
     const mod = {
       addNotificationResponseReceivedListener: (g: (y: unknown) => void) => { mockDokun = g; return { remove: () => undefined }; },
       getLastNotificationResponse: () => null,
     };
-    return jest.requireActual("@/services/bildirimKoprusu").dokunmaDinle(fn, mod);
+    return jest.requireActual("@/services/noticeBridge").dokunmaDinle(fn, mod);
   },
 }));
 const mockAuth = { session: { email: "a@klinik.com", token: "t" }, loading: false, hesapEkleniyor: false, hesapEklemeVazgec: jest.fn() };
@@ -38,9 +38,9 @@ jest.mock("@/context/EntitlementContext", () => ({ EntitlementProvider: ({ child
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => null, OperatorProvider: ({ children }: any) => children }));
 jest.mock("@/components/ui/AppShell", () => ({ AppShell: ({ children }: any) => children }));
 jest.mock("@/screens/DashboardScreen", () => ({ DashboardScreen: mockSahteEkran("dashboard") }));
-jest.mock("@/screens/GecmisScreen", () => ({ GecmisScreen: mockSahteEkran("gecmis") }));
-jest.mock("@/tembelEkranlar", () => {
-  const asil = jest.requireActual("@/tembelEkranlar").tembelEkranlar;
+jest.mock("@/screens/HistoryScreen", () => ({ HistoryScreen: mockSahteEkran("gecmis") }));
+jest.mock("@/lazyScreens", () => {
+  const asil = jest.requireActual("@/lazyScreens").tembelEkranlar;
   return { tembelEkranlar: { ...asil, ControlScreen: () => Promise.resolve({ default: mockSahteEkran("control") }) } };
 });
 jest.mock("@/screens/WelcomeScreen", () => {

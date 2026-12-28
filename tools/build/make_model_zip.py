@@ -10,7 +10,7 @@ bağımlı" hatasının kaynağı buydu. İçerik artık KODDA tek-kaynak.
 (`make_base_zip.py::CORE_MODELS` → deps katmanı → frozen bundle). Bu yüzden profil
 paketlerinde YER ALMAZ — aksi hâlde ev sahibi kullanıcı aynı ~209 MB'ı İKİ KEZ indirir.
 Çözüm sırası dosya-başınadır (`backend/server/src/pemf_backend/ai/model_downloader.find_installed_model`), yani paketten
-çıkarmak hiçbir profilde özelliği bozmaz; bkz. `backend/ai/tests/test_cekirdek_model_cozumu.py`.
+çıkarmak hiçbir profilde özelliği bozmaz; bkz. `backend/ai/tests/test_core_model_resolve.py`.
 
 Kullanım:  python tools/build/make_model_zip.py [home|vet|research] ...
            (argümansız → hepsi)
@@ -34,7 +34,7 @@ KAYNAK = KOK / "assets" / "models" / "ai_models"
 # `PEMF_PKG_OUT` ile testler tmp'ye yazar, yayın dosyalarına HİÇ dokunmaz.
 # ⚠️ VARSAYILAN DAVRANIŞ DEĞİŞMEDİ: env yoksa bugünkü dizin (boş string de varsayılana düşer).
 # ⚠️ `mkdir` BİLEREK `zip_yaz` İÇİNDE kalıyor; `make_base_zip.py`nin modül-seviyesi `makedirs`i
-# KOPYALANMAZ — `backend/ai/tests/test_cekirdek_model_cozumu.py` bu modülü düz import ediyor ve import'un
+# KOPYALANMAZ — `backend/ai/tests/test_core_model_resolve.py` bu modülü düz import ediyor ve import'un
 # dosya sistemi yan etkisi OLMAMALI.
 CIKTI = Path(os.environ.get("PEMF_PKG_OUT") or (KOK / "assets" / "release"))
 
@@ -47,7 +47,7 @@ CEKIRDEK_HARIC = ("ai_hub/inference_cat_organ/",)
 # Profil → paket içeriği. Yollar `assets/models/ai_models` köküne GÖRELİ ve zip içinde
 # `ai_models/<yol>` olarak yer alır (launcher `install_root/ai_models` altına açar;
 # bkz. launcher/core/src/install.rs::models_dir).
-#: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `pemf_ai.odak.model.SET_ONEKI`
+#: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `pemf_ai.focus.model.SET_ONEKI`
 #: + `model_koku`); vet ve research paketlerinde düz setin YANINDA (aynı yola aynı bayt — profiller bağımsız kurulabilir).
 ODAK_R1D_KALIBRASYONU = "e6b7e5775c1ce306"
 _ODAK_R1D_SETI = tuple(
@@ -136,7 +136,7 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
         # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
-        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.odak.model`
+        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.focus.model`
         *_ODAK_R1D_SETI,
     ),
     "research": (
@@ -222,13 +222,13 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
         # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
-        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.odak.model`
+        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.focus.model`
         *_ODAK_R1D_SETI,
     ),
 }
 
 
-# ── FAZ 4.5 (2026-08-26, docs/scratch-entegrasyon-plani.md): PROFIL EK PARCALARI ─────
+# ── FAZ 4.5 (2026-08-26, docs/scratch-integration-plan.md): PROFIL EK PARCALARI ─────
 # GitHub release asset siniri 2 GiB (OLCULDU: HTTP 422 'size must be less than
 # 2147483648'). research'un iki buyuk PT'si (renal 858MB + scratch CPN 872MB) ana
 # zip'e SIGMAZ → ayri parca zip'i. Manifest'te OPSIYONEL `model_parts` alaninda
@@ -245,10 +245,10 @@ PARCALAR: dict[str, tuple[str, ...]] = {
 # ── BİLİNÇLİ PAKET DIŞI (sahip 28-11 · istem 61 DK [SAHİBE] a / b — "önerdiğinle devam") ──────────────────────────
 # `assets/models/ai_models`'ta DURAN (arşiv / kaynak) ama HİÇBİR profil paketine girmeyen ağırlıklar:
 # yol → (bu yolu taşıyan SON paketin profili, gerekçe). Eski kurulumun diskinde kalmış modül dizininden profil çıkarımı
-# için launcher `install.rs::PROFIL_MODULLERI` bu modülleri KORUR (`launcher/tests/test_profil_modul_haritasi.py`). Yeni pakette
-# olmadıkları için kurulu istemcide DK yetim temizliği (`model_listesi::yetimleri_sil`) bir sonraki model
+# için launcher `install.rs::PROFIL_MODULLERI` bu modülleri KORUR (`launcher/tests/test_profile_module_map.py`). Yeni pakette
+# olmadıkları için kurulu istemcide DK yetim temizliği (`model_list::yetimleri_sil`) bir sonraki model
 # güncellemesinde siler. Kapılar: D427 (her ağırlık bir pakete düşer — bunlar gerekçeli hariç) ·
-# `backend/ai/tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
+# `backend/ai/tests/test_DK_archive_twin_models_off_package.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
 # bayt aynı).
 # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri projeden SİLİNİR (ARŞİVSİZ). Kod + paket tarifi KU2'de çıktı; diskteki
 # kopyalar (`assets/models`, CI model paketi) KU2b'de / CI paketi EM'siz yeniden üretilince kalkar — o güne dek D427 kapısı onları
@@ -361,7 +361,7 @@ def zip_yaz(profil: str, tablo: dict[str, tuple[str, ...]] = PROFILLER) -> Path:
             raise SystemExit(
                 f"[HATA] {hedef.name} {boyut} bayt — GitHub asset siniri "
                 f"{GITHUB_ASSET_SINIRI} bayti asiyor; iceriği yeni bir PARCALAR "
-                "girdisine bol (docs/scratch-entegrasyon-plani.md Faz 4.5)."
+                "girdisine bol (docs/scratch-integration-plan.md Faz 4.5)."
             )
         os.replace(gecici, hedef)
     finally:

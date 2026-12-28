@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""setup_services.ps1 — Mosquitto firewall kuralı + runhidden log kanıtı (denetim 2026-09-06).
+
+ARIZA: Inno `setup_services.ps1`'i `runhidden` ile çalıştırır. Eski `Log` yalnız `Write-Host`
+yazıyordu → konsol yok → HER mesaj kayboluyordu. Aynı script'te Mosquitto firewall kuralı
+(`PEMF Mosquitto MQTT`, TCP 1883 <- 192.168.137.0/24) try/catch'siz, `-ErrorAction Stop`suz ve
+SON-KONTROLSÜZ oluşturuluyordu. MpsSvc durmuşsa / GPO firewall'u kilitlediyse cmdlet hata akışına
+düşer, 1883 loopback probe'u yine geçer, "Mosquitto hazır" loglanır, `.install_verified` yazılır.
+Sonuç: ESP bobini (hotspot subnet) broker'a ULAŞAMAZ ama yerel her gösterge YEŞİL — sıfır kanıt.
+(D6.54: betiğin ESP bobin etiketi topolojiden — `live_state.ESP_COIL_IDS` — türetilip ölçülür; bugün "ESP bobin 8".)
+
+Bu dosya ÜÇ şeyi ÖLÇER (metin aramaz):
+  (a) `Ensure-PemfMosquittoFirewallRule` fonksiyonu, PowerShell'in KENDİ parser'ıyla script'ten
+      çekilip pwsh altında MOCK'larla ÇALIŞTIRILIR: kural yaratılamıyor + sorgu boş → False döner ve
+      Log'a eylem söyleyen UYARI düşer; kural varsa → True, UYARI yok, New-NetFirewallRule çağrılmaz.
+  (b) `Log` fonksiyonu çalıştırılır: dosya-sink'e ISO damgalı satır yazar; yazılamayan dizinde bile
+      ASLA fırlatmaz (kurulumu düşürmez).
+  (c) AST yapısal kapı: script'teki HER `New-NetFirewallRule` çağrısı bir TryStatementAst içinde ve
+      `-ErrorAction Stop` taşıyor; `Log` gövdesinde `Add-Content` var; `.install_verified` içeriğinde
+      `mosqFirewall=` kanıtı var.
+
+Mutasyonla KIRMIZI kanıtlandı (bkz. rapor): `-ErrorAction Stop` silinince (a)+(c) düşer, try
+kaldırılınca (c) düşer, Log'dan Add-Content silinince (b)+(c) düşer.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+import pytest
+
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
+from pemf_testkit.shared.setup_services_firewall_proof import (
+    PS1,
+    PWSH,
+    _extract_function,
+    _ps_lit,
+    _pwsh_file,
+    _run_firewall_func,
+)
+
+REPO = kok()
+
+pytestmark = pytest.mark.skipif(
+    (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS fonksiyonu koşturulamaz"
+)
+
+
+def _esp_bobin_numarasi() -> str:
+    """D6.54: betikteki ESP bobin etiketi TEK KAYNAKTAN — `live_state.ESP_COIL_IDS` (yönlendirme kümesi). Tek bobin "8",
+    ardışık küme "6-8", dağınık küme "6, 8". Elle yazılmış "6-8" topoloji 2026-09-10'da (bobin 6-7 STM'e) değişince bayatladı."""
+    from pemf_backend.device import live_state
+
+    ids = sorted(int(i) for i in live_state.ESP_COIL_IDS)
+    assert ids, "live_state.ESP_COIL_IDS BOŞ — ESP bobin etiketi türetilemez"
+    if len(ids) == 1:
+        return str(ids[0])
+    if ids == list(range(ids[0], ids[-1] + 1)):
+        return f"{ids[0]}-{ids[-1]}"
+    return ", ".join(str(i) for i in ids)
+
+
+# "ESP bobin 8", "ESP bobini (8)", "ESP bobinleri 6-8", "ESP 6-8" … — betikteki HER ESP bobin numarası (yorum dahil: aynı iddia).
+# Tur 2 kolu (D67 çürütme, mutantlar a1 / a2): "ESP (bobin 6-8)", "ESP bobinleri: 6-8" ve uzun tire ("6–8") biçimleri de yakalanır.
+_ESP_NUMARA_RE = re.compile(r"ESP(?:[ \t]*\(?[ \t]*bobin\w*)?[ \t]*[:(]?[ \t]*(\d+(?:[ \t]*[-–][ \t]*\d+)?)(?![\d.])")
+
+
+# ─────────────────────────── (a) firewall fonksiyonu DAVRANIŞI ───────────────────────────
+def test_firewall_kural_yaratilamaz_ve_yok_ise_False_ve_eylemli_UYARI(tmp_path):
+    """MpsSvc durmuş senaryosu: New-NetFirewallRule hata verir, sorgu boş → False + UYARI (eylemli)."""
+    result, log = _run_firewall_func(tmp_path, rule_exists=False, new_rule_fails=True)
+    assert result == "False", (
+        f"Kural YOK ve yaratilamadi ama fonksiyon {result} dondu — sessiz-basari GERI GELDI. "
+        f"Her yolda Get-NetFirewallRule ile YENIDEN SORGULA ve [bool] dondur.\nLog:\n{log}"
+    )
+    assert "UYARI" in log and "PEMF Mosquitto MQTT" in log, (
+        f"Kural yok ama Log'a 'UYARI' + 'PEMF Mosquitto MQTT' dusmedi — runhidden'da sifir kanit.\nLog:\n{log}"
+    )
+    # Eylem söylesin (house rule): neyi kontrol edeceği + elle komut
+    assert "MpsSvc" in log and "New-NetFirewallRule" in log, (
+        f"UYARI eylem SOYLEMIYOR: 'MpsSvc' kontrolu ve elle 'New-NetFirewallRule' komutu olmali.\nLog:\n{log}"
+    )
+    etiket = f"ESP bobin {_esp_bobin_numarasi()}"
+    assert etiket in log, f"UYARI sonucu ({etiket} ulasamaz — live_state.ESP_COIL_IDS) soylemiyor.\nLog:\n{log}"
+    # catch dalı GERÇEKTEN çalıştı mı? (-ErrorAction Stop yoksa Write-Error yutulur, bu satır düşmez)
+    assert "Firewall kuralı oluşturulamadı" in log and "RPC server unavailable" in log, (
+        f"New-NetFirewallRule hatasi catch'e DUSMEDI — '-ErrorAction Stop' eksik/try yok; hata akisa "
+        f"gidip kayboluyor (eski ariza). Cagriya '-ErrorAction Stop' ekle, try/catch icine al.\nLog:\n{log}"
+    )
+
+
+def test_firewall_kural_zaten_varsa_True_UYARI_yok_ve_yeniden_yaratilmaz(tmp_path):
+    """Karşı-kanıt: kural varsa True döner, UYARI düşmez, New-NetFirewallRule HİÇ çağrılmaz (idempotent)."""
+    result, log = _run_firewall_func(tmp_path, rule_exists=True, new_rule_fails=True)
+    assert result == "True", f"Kural VAR ama fonksiyon {result} dondu — sahte kirmizi.\nLog:\n{log}"
+    assert "UYARI" not in log, f"Kural varken UYARI dusmemeli (sahte alarm).\nLog:\n{log}"
+    assert "MOCK-NEW-CALLED" not in log, (
+        f"Kural VARKEN New-NetFirewallRule yine cagrildi — idempotentlik bozuldu (cift kural).\nLog:\n{log}"
+    )
+
+
+def test_firewall_yaratma_basarili_ama_sorgu_bos_ise_yine_False(tmp_path):
+    """Cmdlet sessiz geçse bile kural GERÇEKTEN yoksa (GPO) → False. Son-kontrol cmdlet'e güvenmez."""
+    result, log = _run_firewall_func(tmp_path, rule_exists=False, new_rule_fails=False)
+    assert result == "False", (
+        f"New-NetFirewallRule 'basarili' gorundu ama Get-NetFirewallRule bos; fonksiyon {result} dondu — "
+        f"son-kontrol cmdlet donusune GUVENIYOR. Donusu Get-NetFirewallRule sorgusundan al.\nLog:\n{log}"
+    )
+    assert "MOCK-NEW-CALLED" in log, "kural yokken New-NetFirewallRule cagrilmali (yaratma denenmedi)"
+    assert "UYARI" in log and "kuralı YOK" in log, f"kural yok ama UYARI dusmedi.\nLog:\n{log}"
+
+
+# ─────────────────────────── (b) Log fonksiyonu DAVRANIŞI ───────────────────────────
+def test_Log_dosya_sinkine_ISO_damgali_yazar_ve_yazamasa_bile_firlatmaz(tmp_path):
+    func = _extract_function(tmp_path, "Log")
+    good_dir = tmp_path / "logs_ok"  # henüz YOK → Log kendi yaratmalı (satir 134'ten ÖNCE çağrılıyor)
+    bad_parent = tmp_path / "bir_dosya.txt"  # dosya → altına dizin açılamaz → Add-Content patlar
+    bad_parent.write_text("x", encoding="utf-8")
+    bad_dir = bad_parent / "logs"
+    body = f"""
+$ErrorActionPreference = 'Continue'
+{func}
+$LogDir = {_ps_lit(good_dir)}
+Log "merhaba-dunya-ölçüm" "Green"
+$LogDir = {_ps_lit(bad_dir)}
+Log "bu-yazilamaz" "Yellow"
+Write-Output "AFTER-BAD-OK"
+$LogDir = $null
+# fallback yolunu GERÇEKTEN yazmak istemiyoruz (C:\\ProgramData); yalnizca firlatmadigini olc:
+Write-Output ("FALLBACK-LOGDIR-EMPTY=" + [string]::IsNullOrEmpty($LogDir))
+"""
+    r = _pwsh_file(tmp_path, "run_log.ps1", body)
+    assert r.returncode == 0, f"Log kosumu dustu (rc={r.returncode}):\n{r.stdout}\n{r.stderr}"
+    logf = good_dir / "setup_services.log"
+    assert logf.exists(), (
+        f"Log DOSYA sink'ine yazmadi ({logf}) — runhidden'da her mesaj KAYBOLUR. "
+        f"Log() icine Add-Content (Join-Path $LogDir 'setup_services.log') ekle; dizini kendi yaratsin."
+    )
+    txt = logf.read_text(encoding="utf-8-sig")
+    assert "merhaba-dunya-ölçüm" in txt, f"mesaj dosyada yok (encoding UTF8 mi?):\n{txt}"
+    assert re.search(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", txt, re.M), f"ISO zaman damgasi yok:\n{txt}"
+    assert "AFTER-BAD-OK" in r.stdout, (
+        f"Yazilamayan LogDir'de Log FIRLATTI ve script'i DURDURDU — kurulumu loglama dusuremez; "
+        f"Add-Content'i try/catch {{ }} icine al.\nstdout={r.stdout}\nstderr={r.stderr}"
+    )
+
+
+# ─────────────────────────── (c) AST YAPISAL kapı ───────────────────────────
+@pytest.fixture(scope="module")
+def ast_rapor(tmp_path_factory) -> dict:
+    """pwsh Parser ile: her New-NetFirewallRule çağrısının try-atası + -ErrorAction Stop durumu; Log'da Add-Content."""
+    tmp = tmp_path_factory.mktemp("ast")
+    out = tmp / "ast.json"
+    body = f"""
+using namespace System.Management.Automation.Language
+$tokens = $null; $errors = $null
+$ast = [Parser]::ParseFile({_ps_lit(PS1)}, [ref]$tokens, [ref]$errors)
+$calls = $ast.FindAll({{ param($n) $n -is [CommandAst] -and $n.GetCommandName() -eq 'New-NetFirewallRule' }}, $true)
+$rows = foreach ($c in $calls) {{
+    $inTry = $false; $p = $c.Parent
+    while ($p) {{ if ($p -is [TryStatementAst]) {{ $inTry = $true; break }}; $p = $p.Parent }}
+    $eaStop = $false
+    for ($i = 0; $i -lt $c.CommandElements.Count; $i++) {{
+        $e = $c.CommandElements[$i]
+        if ($e -is [CommandParameterAst] -and $e.ParameterName -eq 'ErrorAction') {{
+            $arg = if ($e.Argument) {{ $e.Argument }} elseif ($i + 1 -lt $c.CommandElements.Count) {{ $c.CommandElements[$i + 1] }} else {{ $null }}
+            if ($arg -and $arg.Extent.Text.Trim("'`"") -eq 'Stop') {{ $eaStop = $true }}
+        }}
+    }}
+    # Kapsayan fonksiyon adı (rapor için)
+    $fn = $null; $p = $c.Parent
+    while ($p) {{ if ($p -is [FunctionDefinitionAst]) {{ $fn = $p.Name; break }}; $p = $p.Parent }}
+    [pscustomobject]@{{ line = $c.Extent.StartLineNumber; inTry = $inTry; eaStop = $eaStop; func = $fn }}
+}}
+$logFn = $ast.Find({{ param($n) $n -is [FunctionDefinitionAst] -and $n.Name -eq 'Log' }}, $true)
+$logAddContent = $null -ne $logFn.Body.Find({{ param($n) $n -is [CommandAst] -and $n.GetCommandName() -eq 'Add-Content' }}, $true)
+$logAddInTry = $false
+if ($logAddContent) {{
+    $ac = $logFn.Body.Find({{ param($n) $n -is [CommandAst] -and $n.GetCommandName() -eq 'Add-Content' }}, $true)
+    $p = $ac.Parent; while ($p) {{ if ($p -is [TryStatementAst]) {{ $logAddInTry = $true; break }}; $p = $p.Parent }}
+}}
+$fwFn = $ast.Find({{ param($n) $n -is [FunctionDefinitionAst] -and $n.Name -eq 'Ensure-PemfMosquittoFirewallRule' }}, $true)
+# .install_verified yazan Set-Content çağrısı 'mosqFirewall=' kanıtını taşıyor mu?
+$sc = $ast.FindAll({{ param($n) $n -is [CommandAst] -and $n.GetCommandName() -eq 'Set-Content' -and $n.Extent.Text -like '*.install_verified*' }}, $true)
+$verifiedHasFw = ($sc | Where-Object {{ $_.Extent.Text -like '*mosqFirewall=*' }} | Measure-Object).Count -gt 0
+$rep = [ordered]@{{
+    parseErrors     = $errors.Count
+    newRuleCalls    = @($rows)
+    logHasAddContent = $logAddContent
+    logAddInTry     = $logAddInTry
+    fwFunctionExists = ($null -ne $fwFn)
+    installVerifiedCalls = ($sc | Measure-Object).Count
+    installVerifiedHasFw = $verifiedHasFw
+}}
+[System.IO.File]::WriteAllText({_ps_lit(out)}, ($rep | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($false))
+Write-Output "OK"
+"""
+    r = _pwsh_file(tmp, "ast_check.ps1", body)
+    assert r.returncode == 0 and "OK" in r.stdout, f"AST analizi dustu:\n{r.stdout}\n{r.stderr}"
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_ast_script_parse_edilir(ast_rapor):
+    assert ast_rapor["parseErrors"] == 0, "setup_services.ps1 PARSE HATASI — installer kurulumda patlar"
+
+
+def test_ast_her_New_NetFirewallRule_try_icinde_ve_ErrorAction_Stop(ast_rapor):
+    calls = ast_rapor["newRuleCalls"]
+    if isinstance(calls, dict):  # ConvertTo-Json tek elemanı nesneye düşürür
+        calls = [calls]
+    assert len(calls) >= 2, (
+        f"setup_services.ps1'de en az 2 New-NetFirewallRule bekleniyor (Mosquitto + Backend/UDP); "
+        f"{len(calls)} bulundu — cagri silinmis/yeniden adlandirilmis olabilir."
+    )
+    kotu = [c for c in calls if not (c["inTry"] and c["eaStop"])]
+    assert not kotu, (
+        "New-NetFirewallRule cagrilari try/catch DISINDA veya '-ErrorAction Stop'SUZ: "
+        + "; ".join(f"satir {c['line']} (fn={c['func']}, inTry={c['inTry']}, eaStop={c['eaStop']})" for c in kotu)
+        + " -> cmdlet hatasi hata-akisina duser ve kaybolur (MpsSvc kapaliyken sessiz basari). "
+        "Her cagriyi try { ... -ErrorAction Stop | Out-Null } catch { Log 'UYARI: ...' } icine al."
+    )
+    mosq = [c for c in calls if c["func"] == "Ensure-PemfMosquittoFirewallRule"]
+    assert len(mosq) == 1, (
+        f"Mosquitto kuralini yaratan New-NetFirewallRule 'Ensure-PemfMosquittoFirewallRule' icinde olmali "
+        f"(bulunan: {[c['func'] for c in calls]}) — testler fonksiyonu dot-source ederek olcer, inline'a donme."
+    )
+
+
+def test_ast_Log_govdesinde_try_icinde_Add_Content_var(ast_rapor):
+    assert ast_rapor["logHasAddContent"], (
+        "Log() gövdesinde Add-Content YOK → runhidden altinda tum kurulum mesajlari kaybolur. "
+        "Add-Content (Join-Path $LogDir 'setup_services.log') -Encoding UTF8 ekle (try/catch icinde)."
+    )
+    assert ast_rapor["logAddInTry"], (
+        "Log() icindeki Add-Content try/catch DISINDA — kilitli/yazilamaz log dizini KURULUMU dusurur. "
+        "try { ... } catch { } icine al."
+    )
+
+
+def test_ast_install_verified_mosqFirewall_kanitini_tasir(ast_rapor):
+    assert ast_rapor["installVerifiedCalls"] >= 1, ".install_verified yazan Set-Content bulunamadi"
+    assert ast_rapor["installVerifiedHasFw"], (
+        ".install_verified icerigine 'mosqFirewall=$MosqFirewallOk' eklenmemis — sahada firewall kaniti "
+        "dosyadan okunamaz. Inno yalniz FileExists kontrol eder (icerik ayristirilmaz); 2. satir olarak ekle."
+    )
+
+
+def test_MosqFirewallOk_her_yolda_tanimli_ve_ozette_gorunur():
+    """Server/staging modunda fonksiyon çağrılmaz → değişken yine de $false ile tanımlı olmalı; özet satırı var."""
+    src = PS1.read_text(encoding="utf-8-sig")
+    fn_pos = src.find("function Ensure-PemfMosquittoFirewallRule")
+    call_pos = src.find("$MosqFirewallOk = Ensure-PemfMosquittoFirewallRule")
+    init = re.search(r"^\$MosqFirewallOk\s*=\s*\$false", src, re.M)
+    assert fn_pos > 0 and call_pos > fn_pos, "fonksiyon tanimi cagridan ONCE olmali (PowerShell sirali okur)"
+    assert init and fn_pos < init.start() < call_pos, (
+        "$MosqFirewallOk script kapsaminda $false ile ON-TANIMLI degil → server/staging modunda "
+        "'mosqFirewall=' bos yazilir. Fonksiyon tanimindan sonra, cagridan once '$MosqFirewallOk = $false' koy."
+    )
+    assert "mosqFirewall=$MosqFirewallOk" in src, "ozet/bayrak 'mosqFirewall=$MosqFirewallOk' kanitini tasimiyor"
+
+
+def test_ESP_bobin_etiketi_HER_yerde_topolojiden_D6_54():
+    """D6.54 (B-10.195): operatör uyarıları, NSSM açıklaması ve yorumlar ESP bobin numarasını `live_state.ESP_COIL_IDS` ile AYNI söyler.
+
+    Bobin 6-7 2026-09-10'da STM'e taşındı (ESP_COIL_IDS = {8}); betik 'ESP bobin 6-8' diyordu → operatör olmayan iki bobini arardı.
+    Tek uyarı satırına bakan (a) kolu ikiz yerleri (NSSM açıklaması, özet uyarıları, hotspot hatırlatması) görmez → dosyanın TAMAMI taranır."""
+    beklenen = _esp_bobin_numarasi()
+    src = PS1.read_text(encoding="utf-8-sig")
+    bulunan = [
+        (src.count("\n", 0, m.start()) + 1, re.sub(r"[ \t]+", "", m.group(1))) for m in _ESP_NUMARA_RE.finditer(src)
+    ]
+    assert bulunan, (
+        "setup_services.ps1'de 'ESP bobin <numara>' etiketi HİÇ bulunamadı — desen ya da betik değişti; operatör uyarısı "
+        "hangi bobinin broker'a ulaşamadığını SÖYLEMELİ."
+    )
+    yanlis = [(satir, numara) for satir, numara in bulunan if numara != beklenen]
+    assert not yanlis, (
+        f"setup_services.ps1 ESP bobin numarası topolojiyle ÇELİŞİYOR (live_state.ESP_COIL_IDS → '{beklenen}'): "
+        + "; ".join(f"satır {s}: '{n}'" for s, n in yanlis)
+        + f" — 'ESP bobin {beklenen}' yaz."
+    )
+    # NSSM servis açıklaması (services.msc'de operatörün gördüğü) da aynı etiketi taşır.
+    aciklama = re.search(r'\$ServiceMosq\s+Description\s+"([^"]*)"', src)
+    assert aciklama and f"ESP bobin {beklenen}" in aciklama.group(1), (
+        f"Mosquitto NSSM açıklaması 'ESP bobin {beklenen}' demiyor: {aciklama.group(1) if aciklama else 'BULUNAMADI'}"
+    )

@@ -35,9 +35,9 @@ let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { 
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
 let mockCanli: { activeTreatment?: { isActive: boolean } } | null = null;
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockCanli }) }));
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: jest.fn() }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: jest.fn() }));
 let mockBuMakine = true;
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockBuMakine }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockBuMakine }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
 jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///", downloadAsync: jest.fn(), deleteAsync: jest.fn() }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
@@ -48,8 +48,8 @@ import i18n from "i18next";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { gecmisSekmeleri } from "@/config/access";
-import { SAHIP, VET } from "./hastaEkraniAparati";
-import { disaAktarMenusunuAc, klasoruAc } from "./gecmisEkraniAparati";
+import { SAHIP, VET } from "./patientScreenRig";
+import { disaAktarMenusunuAc, klasoruAc } from "./historyScreenRig";
 
 const SEANS = (id: number, ad: string) => ({
   id, patient_name: ad, session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com",

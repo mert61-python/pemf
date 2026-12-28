@@ -8,10 +8,10 @@ from cryptography.fernet import Fernet
 
 def _db(temp_app_data):
     # ⚠️ D0Ö.01 (B-3.84): sınıf ÇAĞRI ANINDA güncel modülden alınır. Modül düzeyinde bağlanınca
-    # (eski :7) test_anahtar_uyusmazligi_karantina.py modülü sys.modules'tan silip yeniden içe
+    # (eski :7) test_key_mismatch_quarantine.py modülü sys.modules'tan silip yeniden içe
     # aktardığında testlerin yamaları YENİ modüle gidiyor, bayat sınıf ise yamasız anahtar
     # kaynağını okuyordu → makinede anahtar varsa ham okuma düşüyor, 'enc:' iddiası hiç koşmuyordu.
-    # Kapı: backend/server/tests/test_patient_encryption_sira_bagimsiz.py
+    # Kapı: backend/server/tests/test_patient_encryption_order_free.py
     import pemf_backend.database.patient_database as pdb
 
     return pdb.PatientDatabase(str(temp_app_data / "patients.db"))

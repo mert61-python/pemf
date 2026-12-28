@@ -6,14 +6,14 @@
 > geriye ESP olarak yalnız **slot 8** kalmıştı ve o da artık takılı değil.
 >
 > **Tek kaldıraç:** `PEMF_ESP_ENABLED` (varsayılan `0`) → `backend/server/src/pemf_backend/device/live_state.esp_etkin()`
-> **Kimlikli broker (A-04):** makinede broker kimliği hazırlanmışsa (`PEMF_Backend.exe --mqtt-kimlik hazirla`) anonim bağlantı reddedilir; ESP geri dönerken kimlik başlığı `MqttKimlik.h` (aynı komutun `--firmware <dizin>` çıktısı) sketch'e kopyalanır → derle / yak → PEMF uygulamasını kapatıp aç. ESP kodu bunun için DEĞİŞMEZ.
+> **Kimlikli broker (A-04):** makinede broker kimliği hazırlanmışsa (`PEMF_Backend.exe --mqtt-kimlik hazirla`) anonim bağlantı reddedilir; ESP geri dönerken kimlik başlığı `MqttId.h` (aynı komutun `--firmware <dizin>` çıktısı) sketch'e kopyalanır → derle / yak → PEMF uygulamasını kapatıp aç. ESP kodu bunun için DEĞİŞMEZ.
 > * `0` — MQTT dinleyicisi hiç başlamaz, `_mqtt_publish` yayın yapmadan `False` döner,
 >   arayüzde "ESP / MQTT" rozeti çizilmez (durum `devre_disi`, arıza değil).
 > * `1` — aşağıda anlatılan her şey **aynen** geri gelir.
 >
 > ⚠️ **KOD SİLİNMEDİ, SİLİNMEYECEK** (sahip: "ileride tekrar hibrit ESP+STM ya da sadece ESP
 > sistemine dönebilirim"). Bu belgedeki MQTT/Mosquitto anlatımı **geçerlidir** — yalnız bugün
-> kullanılmıyor. Kapı: `backend/server/tests/test_internetsiz_ve_esp_kapali.py`.
+> kullanılmıyor. Kapı: `backend/server/tests/test_offline_and_esp_off.py`.
 
 
 > ⚠️ **GÜNCELLEME 2026-09-11 — `stm32_pemf_unipolar` AYNA PROJESİ KALDIRILDI.**

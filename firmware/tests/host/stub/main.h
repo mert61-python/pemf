@@ -96,7 +96,7 @@ typedef struct { uint32_t ClockType, SYSCLKSource, AHBCLKDivider, APB1CLKDivider
 #define FLASH_LATENCY_5 5U
 #define PWR_REGULATOR_VOLTAGE_SCALE1 1U
 
-/* pemf_akim.c'nin registre yüzeyi */
+/* pemf_amps.c'nin registre yüzeyi */
 typedef struct { volatile uint32_t APB1ENR, APB2ENR; } RCC_TypeDef;
 extern RCC_TypeDef g_rcc;
 #define RCC (&g_rcc)

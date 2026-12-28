@@ -2,7 +2,7 @@
 # PEMF HEADLESS BACKEND — PyInstaller EXE build runner.  Faz 4.
 # -----------------------------------------------------------------------------
 # Mevcut, kanıtlanmış build ortamına (build_onedir_exe.ps1) uyumlu:
-#   * Yorumlayıcı   : -Python > PEMF_PYTHON > embeddable (KÖK\python.exe — kur.ps1 kurar; FRESH venv KURMAZ, indirme YOK)
+#   * Yorumlayıcı   : -Python > PEMF_PYTHON > embeddable (KÖK\python.exe — setup.ps1 kurar; FRESH venv KURMAZ, indirme YOK)
 #   * İzolasyon     : PYTHONNOUSERSITE=1 + PYTHONPATH=""  (Conda/Roaming sızıntısı yok)
 #   * Çıktı yolu    : guii\PEMF_BUILD (VARSAYILAN, tek-yer + taşınabilir).
 #                     En uzun yol ~238<260 + LongPathsEnabled=1. Derin hedefte
@@ -33,7 +33,7 @@ function Info($m) { Write-Host "[build] $m" -ForegroundColor Cyan }
 function Warn($m) { Write-Host "[build] UYARI: $m" -ForegroundColor Yellow }
 function Die($m)  { Write-Host "[build] HATA: $m" -ForegroundColor Red; exit 1 }
 # YH D5 · S-YH.9: AI kapısının portu — işletim sisteminin verdiği BOŞ loopback portu. Sahip / kurulu uygulama portları
-# (8000 / 8100 / 1883 / 5173 / 8177 / 8200) asla seçilmez. Kapı: backend/server/tests/test_YH_D5_build_AI_kapisi_LOOPBACK_bos_port.py
+# (8000 / 8100 / 1883 / 5173 / 8177 / 8200) asla seçilmez. Kapı: backend/server/tests/test_YH_D5_build_AI_gate_loopback_free_port.py
 function Get-BosLoopbackPortu {
     $yasak = @(8000, 8100, 1883, 5173, 8177, 8200)
     foreach ($deneme in 1..20) {
@@ -72,7 +72,7 @@ if ($Python) { $cands += $Python }
 if ($env:PEMF_PYTHON) { $cands += $env:PEMF_PYTHON }
 $cands += (Join-Path $EmbRoot "python.exe")          # embeddable
 $PY = $cands | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $PY) { Die "Build için Python bulunamadı ($EmbRoot\python.exe). EYLEM: depo kökünden .\kur.ps1 ya da -Python / PEMF_PYTHON verin." }
+if (-not $PY) { Die "Build için Python bulunamadı ($EmbRoot\python.exe). EYLEM: depo kökünden .\setup.ps1 ya da -Python / PEMF_PYTHON verin." }
 Info "Yorumlayıcı: $PY"
 & $PY --version
 
@@ -86,7 +86,7 @@ $env:PYTHONPATH       = ""
 # `base-deps.zip` sha'sı değişiyor → yayında hiçbir bağımlılık değişmediği hâlde
 # HER KLİNİK 1,4 GB'ı yeniden indiriyordu (katmanlı paketin varlık sebebini yok eder).
 # Ölçüm: aynı kaynağı rastgele tohumla 5 kez derlemek 5 farklı marshal çıktısı verdi;
-# PYTHONHASHSEED=0 ile 3/3 birebir aynı. Kilit: tools/build/tests/test_paket_belirlenimciligi_tohum.py
+# PYTHONHASHSEED=0 ile 3/3 birebir aynı. Kilit: tools/build/tests/test_package_determinism_seed.py
 $env:PYTHONHASHSEED   = "0"
 
 Set-Location $GuiRoot
@@ -101,8 +101,8 @@ if (-not $SkipGuard) {
 
 # --- 3b. D3.44 (B-10.64): derleme yorumlayıcısı ↔ sabitler (requirements.txt + kurtarma kilidi tools\build\myenv-requirements.txt).
 #     Paket BU yorumlayıcının kurulu sürümleriyle toplanır; sabitten sapma (ör. zeroconf 0.148 / cryptography 46) sessizce sahaya giderdi. ---
-& $PY "tools\ci\kilit_denetimi.py" --ortam
-if ($LASTEXITCODE -ne 0) { Die "Derleme ortamı sabitlerden sapmış (tools\ci\kilit_denetimi.py --ortam) — kurulu sürümleri requirements.txt / tools\build\myenv-requirements.txt ile hizalayın (onnx / torch pinleri SABİT)." }
+& $PY "tools\ci\lock_check.py" --ortam
+if ($LASTEXITCODE -ne 0) { Die "Derleme ortamı sabitlerden sapmış (tools\ci\lock_check.py --ortam) — kurulu sürümleri requirements.txt / tools\build\myenv-requirements.txt ile hizalayın (onnx / torch pinleri SABİT)." }
 
 # --- 4. PyInstaller var mı? ---
 & $PY -c "import PyInstaller" 2>$null
@@ -118,7 +118,7 @@ if ($LASTEXITCODE -ne 0) {
 # web export TAZE üretilmezse EXE eski/eksik web içerir → STM takip web'de açılmaz (sessiz bug).
 # Bu adım, build_installer.ps1'deki 'React Frontend Web Export' bölümünü REPLİKE eder. C6: çıktı YALNIZ frontend\ui\dist (kök
 # frontend\dist aynası kalktı — spec, kaynaktan koşan sunucu ve -SkipWeb aynı yeri okur).
-# === PEMF-WEB-CIKTISI-BASI === (test çıpası: tools/build/tests/test_installer_frontend_aynalama.py)
+# === PEMF-WEB-CIKTISI-BASI === (test çıpası: tools/build/tests/test_installer_frontend_mirror.py)
 $PfDir = Join-Path $GuiRoot "frontend/ui"
 $PfDist = Join-Path $PfDir "dist"
 if ($SkipWeb) {
@@ -238,7 +238,7 @@ if (-not (Test-Path $BuildRoot)) { New-Item -ItemType Directory -Path $BuildRoot
 # zehirliyordu. Yalnız YAPI AĞACINDAN çalışanlar öldürülür; kurulu runtime'a DOKUNULMAZ.
 # ⚠️ D5.46: önek DİZİN SINIRIYLA karşılaştırılır (`<BuildRoot>\`). Çıplak `StartsWith($BuildRoot)` kardeş dizini de
 # (`PEMF_BUILD_eski\…`, `PEMF_BUILD2\…`) "yapı ağacı" sayıp oradan çalışan ilgisiz süreci öldürüyordu (ölçüldü, gölge koşum).
-# Kapı: tools/build/tests/test_build_koruma_bloklari_DAVRANIS_D5_46.py
+# Kapı: tools/build/tests/test_build_protect_blocks_behavior_D5_46.py
 $yapiOneki = $BuildRoot.TrimEnd('\', '/') + '\'
 $yetim = @(Get-Process -EA 0 | Where-Object { $_.Path -and $_.Path.StartsWith($yapiOneki, [StringComparison]::OrdinalIgnoreCase) })
 foreach ($y in $yetim) {
@@ -252,8 +252,8 @@ $t0 = Get-Date
 & $PY -m PyInstaller "tools\build\PEMF_Backend_onedir.spec" --noconfirm --distpath $dist --workpath $work
 if ($LASTEXITCODE -ne 0) { Die "PyInstaller build başarısız (log'a bakın)." }
 # D3.41 (B-9.11): sevk edilen her dağıtım kurtarma kilidinde ve AYNI sürümde mi (kilitten kurtarma aynı paketi üretsin); zeroconf ≥ pin.
-& $PY "tools\ci\kilit_denetimi.py" --sevk "$dist\PEMF_Backend"
-if ($LASTEXITCODE -ne 0) { Die "Sevk ağacı kurtarma kilidiyle ayrışmış (tools\ci\kilit_denetimi.py --sevk) — tools\build\myenv-requirements.txt'i sevk edilen sürümlerle güncelleyin." }
+& $PY "tools\ci\lock_check.py" --sevk "$dist\PEMF_Backend"
+if ($LASTEXITCODE -ne 0) { Die "Sevk ağacı kurtarma kilidiyle ayrışmış (tools\ci\lock_check.py --sevk) — tools\build\myenv-requirements.txt'i sevk edilen sürümlerle güncelleyin." }
 $dt = (Get-Date) - $t0
 
 $exe = Join-Path $dist "PEMF_Backend\PEMF_Backend.exe"
@@ -263,10 +263,10 @@ $exe = Join-Path $dist "PEMF_Backend\PEMF_Backend.exe"
 # pemf_ai kaynağı DÜZ .py olarak dağıtılıyordu ve bu ancak sahada fark edilirdi.
 # `-SkipProtect` yalnız hata ayıklama içindir; make_base_zip zaten korumasız paketi REDDEDER.
 if (-not $SkipProtect -and (Test-Path $exe)) {
-    # C0 (PLAN-C §b C0-3): korumalı paketin adı TEK sabitten (`tools/build/paket_sozlesmesi.py` KORUMALI_PAKET) — eskiden bu betikte
+    # C0 (PLAN-C §b C0-3): korumalı paketin adı TEK sabitten (`tools/build/package_contract.py` KORUMALI_PAKET) — eskiden bu betikte
     # literal `ai_hub` idi; ad bir yerde değişip burada unutulsaydı `$kalan` boş dizini sayıp 0 der, koruma sessizce atlanırdı.
-    $kp = (& $PY "$GuiRoot\tools\build\paket_sozlesmesi.py" korumali-paket | Select-Object -Last 1)
-    if ($LASTEXITCODE -ne 0 -or -not $kp) { Die "paket_sozlesmesi.py korumalı paket adını veremedi (çıkış $LASTEXITCODE)." }
+    $kp = (& $PY "$GuiRoot\tools\build\package_contract.py" korumali-paket | Select-Object -Last 1)
+    if ($LASTEXITCODE -ne 0 -or -not $kp) { Die "package_contract.py korumalı paket adını veremedi (çıkış $LASTEXITCODE)." }
     $kp = "$kp".Trim()
     if (-not (Test-Path -LiteralPath "$dist\PEMF_Backend\_internal\$kp" -PathType Container)) {
         Die "Korumalı paket hedefi YOK: $dist\PEMF_Backend\_internal\$kp — spec paketlemedi ya da ad yanlış (boş hedef koruma SAYILMAZ)."
@@ -302,14 +302,14 @@ if (-not $SkipProtect -and (Test-Path $exe)) {
     # PYZ'de pemf_ai kalırsa import diskteki .pyd'yi ATLAR — koruma etkisizdir.
     # C0: korumalı paket hedefi DOLU mu (.pyd / .pyenc > 0) ve düz .py yok mu — boş hedef KIRMIZI (PLAN-C §b C0-3).
     Info "Koruma kapısı: _internal\$kp dolu ve korumalı mı?"
-    & $PY "$GuiRoot\tools\build\paket_sozlesmesi.py" koruma-denetle "$dist\PEMF_Backend"
+    & $PY "$GuiRoot\tools\build\package_contract.py" koruma-denetle "$dist\PEMF_Backend"
     if ($LASTEXITCODE -ne 0) {
-        Die ("KORUMA KAPISI KIRMIZI: _internal\$kp yok, boş ya da düz .py taşıyor (paket_sozlesmesi.py koruma-denetle). " +
+        Die ("KORUMA KAPISI KIRMIZI: _internal\$kp yok, boş ya da düz .py taşıyor (package_contract.py koruma-denetle). " +
              "Boş hedef koruma SAYILMAZ: KORUMALI_PAKET ile spec / compile_pyd hedefi aynı mı?")
     }
 
     Info "Koruma kapısı: EXE'nin PYZ arşivinde $kp var mı?"
-    & $PY "$GuiRoot\tools\build\pyz_koruma_kapisi.py" $exe --paket $kp --duz-py-de-kontrol "$dist\PEMF_Backend"
+    & $PY "$GuiRoot\tools\build\pyz_protect_gate.py" $exe --paket $kp --duz-py-de-kontrol "$dist\PEMF_Backend"
     if ($LASTEXITCODE -ne 0) {
         Die ("KOD KORUMASI KAPISI KIRMIZI: pemf_ai PYZ arşivinde (ya da diskte düz .py olarak) " +
              "duruyor. Bu EXE'de Cython koruması ETKİSİZDİR — import .pyd'yi atlar. " +
@@ -322,7 +322,7 @@ if (-not $SkipProtect -and (Test-Path $exe)) {
     # geçiyor) → modül sevk ağacına HİÇ girmiyor, yalnız PYZ'de yaşıyordu. PYZ temizlenince
     # (5. kapının gerektirdiği düzeltme) RNA gen-katkısı açıklaması sessizce ölecekti.
     Info "Sevk ağacı kapısı: kaynak pemf_ai modüllerinin hepsi pakette mi?"
-    & $PY "$GuiRoot\tools\build\sevk_agaci_ai_hub_kapisi.py" "$dist\PEMF_Backend"
+    & $PY "$GuiRoot\tools\build\ship_tree_ai_hub_gate.py" "$dist\PEMF_Backend"
     if ($LASTEXITCODE -ne 0) {
         Die ("SEVK AĞACI KAPISI KIRMIZI: kaynaktaki bir pemf_ai modülü pakete GİRMEMİŞ. " +
              "Lazy import edilen bir modülse ilgili özellik sahada sessizce ölür ve başka " +
@@ -350,20 +350,20 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
     # PEMF_SIMULATE=1 veriliyordu; o bayrak `stm_bagli`yı ETKİLEMEZ: build makinesinde STM takılıysa
     # gate EXE COM10'a bağlanıp oto-firmware (varsayılan AÇIK) ile yakmaya ulaşabilirdi — yakma, bobin
     # sürülürken MCU'yu resetler. 'SIM' gerçek bir port değil; otomatik taramaya DÜŞMEZ.
-    # Değerler blok bitince ESKİ hâline döner. Kapı: backend/server/tests/test_exe_kapisi_firmware_kapali.py
+    # Değerler blok bitince ESKİ hâline döner. Kapı: backend/server/tests/test_exe_gate_firmware_off.py
     # ⚠️ D0Ö.06 (B-10.66) — GATE EXE BUILD'İN KENDİ SCRATCH KÖKÜNDE AÇILIR. Eskiden geri kalan ortam build
     # makinesininkiydi: her build GERÇEK veri kökünde göç/ACL yapıyor, gerçek ProgramData cihaz sırrını
     # okuyup yazıyor, gömülü Supabase adresiyle buluta cihaz kaydı gönderiyor, depo içindeki provizyonla
     # bulut MQTT'ye bağlanabiliyordu. Kök her build'de SIFIRDAN açılır ve blok sonunda silinir (açılış,
     # eski `~/.pemf_gui` anahtar dosyalarını buraya KOPYALAR — build ağacında kalmasın).
-    # Kapı: tools/build/tests/test_build_kapisi_yalitimi.py
+    # Kapı: tools/build/tests/test_build_gate_isolation.py
     $gateKok = Join-Path $BuildRoot "ai_kapisi_kok"
     Remove-Item -LiteralPath $gateKok -Recurse -Force -EA 0
     # ⚠️ D4.28 (B-10.92) — YANIT KENDİ SÜRECİMİZDEN Mİ? Kapı eskiden yalnız "portta HTTP 200 + rapor" bakıyordu: üretilen
     # EXE açılır açılmaz ölse bile aynı portu tutan BAŞKA bir backend (yetim, elle açılmış, başka BuildRoot) tam-yeşil rapor
     # veriyor, ölü EXE "hazır" diye paketleniyordu. Launcher'ın çözümü (system_router.py `launcherNonce`, yalnız loopback):
     # EXE'ye tek-seferlik nonce verilir, sağlık yanıtı onu YANSITMADIKÇA kapı kendi sürecine ulaşmış sayılmaz; süreç
-    # ölürse (`HasExited`) beklenmez. Kapı: tools/build/tests/test_build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428.py
+    # ölürse (`HasExited`) beklenmez. Kapı: tools/build/tests/test_build_AI_gate_tied_to_own_process_and_gate_terms_D428.py
     $gateNonce = [guid]::NewGuid().ToString('N')
     $gateOrtam = [ordered]@{
         PEMF_HEALTH_NONCE         = $gateNonce
@@ -408,8 +408,8 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
         # ağ durumu izleyicisi, broker denetçisi) KULLANMAZ; açılınca build makinesinde LAN'a 0.0.0.0:5051 / :5353 dinleyici
         # (her yeni EXE yolu için güvenlik duvarı uyarısı = GÖRÜNÜR pencere; LAN'a sahte "PEMF cihazı" ilanı), genel DNS
         # sunucularına TCP yoklaması (8.8.8.8:53 …), sahibin 1883 portuna yoklama ve sc / tasklist / powershell / mosquitto
-        # alt süreçleri başlatıyordu (ölçüldü). urun_senaryolari.py aynı bayrağı zaten veriyor.
-        # Kapı: tools/build/tests/test_exe_kapisi_kara_kutu_yalitimi_IG948.py
+        # alt süreçleri başlatıyordu (ölçüldü). product_cases.py aynı bayrağı zaten veriyor.
+        # Kapı: tools/build/tests/test_exe_gate_black_box_isolation_IG948.py
         $proc = Start-Process -FilePath $exe -ArgumentList "--port", "$gatePort", "--no-mosquitto-ensure", "--no-headless-services" `
             -RedirectStandardOutput $gateLog -RedirectStandardError "$gateLog.err" -PassThru -WindowStyle Hidden
         # Tutamaç önbelleğe alınmazsa Start-Process nesnesinin ExitCode'u süreç bitince boş kalır.
@@ -434,7 +434,7 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
         # betik "✓ Headless backend EXE hazır" ve ÇIKIŞ 0 ile bitiyordu → hiç açılmayan (ölü doğmuş) EXE paketlemeye geçebilirdi;
         # AI hazırlık, XAI zinciri, pip yasağı ve çalışma-anı kod koruması denetimleri BİRLİKTE düşüyordu. Bilinçli geçiş yalnız
         # açık `-SkipAiGate` ile. (`Die` = exit 1; `finally` ortamı geri yükler ve kapı kökünü siler.)
-        # Kapı: tools/build/tests/test_build_AI_kapisi_EXE_acilmazsa_DURUR_D419.py
+        # Kapı: tools/build/tests/test_build_AI_gate_EXE_not_open_stops_D419.py
         if (-not $hazir) {
             $neden = ""
             if ($proc.HasExited) { $neden += " Süreç KAPANDI (çıkış kodu $($proc.ExitCode))." }

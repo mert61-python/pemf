@@ -5,7 +5,7 @@
  */
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { kaynaklar } from './kaynaklar'
+import { kaynaklar } from './resources'
 import {
   type Dil,
   bayrakAcik,
@@ -16,11 +16,11 @@ import {
   kayitliDil,
   tarayiciYereli,
   urlDili,
-} from './dil'
-import { DIL_PARAMETRESI } from '../lib/sayfaMeta'
+} from './lang'
+import { DIL_PARAMETRESI } from '../lib/pageMeta'
 
-export { dilSecimiGorunur, etkinDil, bayrakAcik, gecerliDil, urlDili } from './dil'
-export type { Dil } from './dil'
+export { dilSecimiGorunur, etkinDil, bayrakAcik, gecerliDil, urlDili } from './lang'
+export type { Dil } from './lang'
 
 const KATI = (globalThis as { __PEMF_I18N_KATI__?: boolean }).__PEMF_I18N_KATI__ === true
 

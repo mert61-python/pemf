@@ -17,12 +17,12 @@ import types
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit import ai_pro_simulated_cabin as sim
-from pemf_testkit import capraz
+from pemf_testkit import cross as capraz
 from pemf_testkit.csv_rows import csv_rows
-from pemf_testkit.dongu_tek_tur import bir_tur_kos
-from pemf_testkit.kayitci_donanim import gercek_hc
+from pemf_testkit.loop_one_turn import bir_tur_kos
+from pemf_testkit.recorder_hardware import gercek_hc
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def ns(monkeypatch, tmp_path):
 
 @pytest.fixture
 def ledger():
-    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
+    from pemf_backend.ai import ai_pro_drive_accounting as m
 
     m._kayitlar.clear()
     yield m
@@ -214,7 +214,7 @@ def test_emergency_stop_while_driving_freezes_the_time_at_the_stop(ns, monkeypat
 
 def test_the_sleep_message_names_the_driven_minute(ns):
     """ "Seans N. dakikada kesildi": AI Pro'da N, Geçmiş'teki süreyle aynı sayaçtan; elle seansta duvar saatinden."""
-    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
+    from pemf_backend.ai import ai_pro_drive_accounting as m
 
     sid, bir_saat_once = _row(ns), time.monotonic() - 3600.0
     m.basla(sid, an=0.0)
@@ -232,7 +232,7 @@ def _status_name(ns):
 
 
 def _finished(ns, seconds: float) -> int:
-    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
+    from pemf_backend.ai import ai_pro_drive_accounting as m
 
     sid = _row(ns)
     m.basla(sid, an=0.0)

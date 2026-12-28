@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
-from pemf_testkit.kayitci_donanim import gercek_hc
+from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.recorder_hardware import gercek_hc
 
 
 @pytest.fixture
@@ -44,11 +44,11 @@ def _manual(o, patient_id: str) -> int:
 
 
 def _ai(o, patient) -> int:
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     o.api.start_ai_session(
         mode="AI Pro · Kedi Organ", duration_minutes=5, freq=100, duty=0.3, coil_ids=list(range(1, 8)),
-        tur="ai_pro", onay_kimligi="t", hasta=patient, surus_nesli=estop_mandali.nesil(),
+        tur="ai_pro", onay_kimligi="t", hasta=patient, surus_nesli=estop_latch.nesil(),
     )  # fmt: skip
     sid = o.api._active_session["db_session_id"]
     assert o.c.post("/api/session/stop", json={}).status_code == 200

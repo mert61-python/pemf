@@ -201,7 +201,7 @@ def test_rust_ve_python_pin_ikizleri_ayni_yazimlari_reddediyor():
     """İki taraf ayrışırsa biri zayıf kalır — Rust tarafında da AYNI yardımcı olmalı."""
 
     rs = kok() / "launcher" / "core" / "src" / "net.rs"
-    from pemf_testkit import capraz
+    from pemf_testkit import cross as capraz
 
     capraz.atla_yoksa("launcher/core/src/net.rs", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
     src = rs.read_text(encoding="utf-8", errors="replace")
@@ -260,7 +260,7 @@ def test_zaman_damgasi_yoksa_eski_davranis_korunur():
 
     D1.118 · B-4.4 gözden geçirmesi: `apply_update` VE artık `rollback` de bayrağı damgalar — damgasız bayrak üreten yol
     kalmadı. Bu test, ileride damgalamayı unutan bir yolun güvenli tarafta (guard AÇIK kalır) kalmasını kilitler;
-    rollback'in damgaladığı: backend/server/tests/test_rollback_guard_SURESI_DOLAR_D1118.py."""
+    rollback'in damgaladığı: backend/server/tests/test_rollback_guard_time_expires_D1118.py."""
     um = _guard_ayarla(True, None)
     try:
         assert um.is_update_in_progress() is True

@@ -6,8 +6,8 @@ import { Card } from "@/components/ui/Card";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { colors, spacing, typography, rs } from "@/theme/tokens";
 import { CoilStatus } from "@/types/domain";
-import { alanGosterilebilir } from "@/utils/olculenAlan";
-import { stmBobiniMi } from "@/services/bobinGorunurlugu";
+import { alanGosterilebilir } from "@/utils/fieldRead";
+import { stmBobiniMi } from "@/services/coilVisibility";
 import { useTranslation } from "react-i18next";
 
 /** Güvenli sayı biçimlendirme: sayı değilse (undefined / "44.5" / NaN) çökmek yerine "—". */

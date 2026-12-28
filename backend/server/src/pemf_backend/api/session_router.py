@@ -16,7 +16,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 router = APIRouter(tags=["session"])
 
@@ -57,12 +57,12 @@ def get_active_session():
         # BG60 · Y776 (`sure_isliyor` yalnız-ek): AI Pro'da geçen süre bobinlerin SÜRDÜĞÜ süredir; duraklarken durur.
         sess["sure_isliyor"] = True
         if sess.get("tur") == "ai_pro":
-            from pemf_backend.ai import ai_pro_surus_muhasebesi
+            from pemf_backend.ai import ai_pro_drive_accounting
 
-            _surulen = ai_pro_surus_muhasebesi.surulen_s(sess.get("db_session_id"))
+            _surulen = ai_pro_drive_accounting.surulen_s(sess.get("db_session_id"))
             if _surulen is not None:
                 elapsed = int(_surulen)
-                sess["sure_isliyor"] = bool(ai_pro_surus_muhasebesi.suruyor_mu(sess.get("db_session_id")))
+                sess["sure_isliyor"] = bool(ai_pro_drive_accounting.suruyor_mu(sess.get("db_session_id")))
         total = sess.get("duration_minutes", 0) * 60
         remaining = max(0, total - elapsed)
         # D1.70 (Y5): seans ortası süre değişikliği kesin bitiş anını yazar — kalan süre ondan (bekçiyle AYNI ölçüt).
@@ -78,7 +78,7 @@ def get_active_session():
             sess["is_active"] = False
     # DENETIM 2. TUR [2.1] (2026-08-20): bobinler SEANSSIZ da calisir (CoilParameterPanel →
     # /api/coil/{id}/control _active_session'a dokunmaz). APK kurulumunun tibbi-guvenlik kapisi
-    # (useApkGuncelleme) cihaza yalniz is_active'i soruyordu → seanssiz calisan bobinlerde Android
+    # (useApkUpdate) cihaza yalniz is_active'i soruyordu → seanssiz calisan bobinlerde Android
     # yukleyicisi kontrol ekraninin ustune ACILIYORDU. Canli-durumdan turetilen iki alan HER yanitta
     # tasinir; istemci `is_active || hardware_running`a bakar. SALT-OKUNUR (yukaridaki kural aynen):
     # yalniz snapshot okunur, ne canli-durum ne seans MUTATE edilir. Eski istemci alanlari yok sayar.
@@ -134,7 +134,7 @@ def _ad_eslesmesi_uyarisi(db, sid: int, aday: int) -> dict:
     """Y209 (S-D5.4, sahip): kimliksiz (eski istemci) not ADLA en son bitmiş seansa yazıldı ve aynı adla birden çok aday var → davranış
     AYNI (not kaydedildi), ama eşleşme belirsiz: KAYIT (`session_events`, önem `warning` — süresiz saklanır, ad YOK) + EKRAN (masaüstü
     bildirimi iki dilde + yanıtta istek dilinde `uyari`). Uyarı üretilemezse not akışı bozulmaz (yalnız günlük).
-    Kapı: backend/server/tests/test_eski_istemci_notu_AD_ESLESMESI_belirsizse_UYARI_Y209.py"""
+    Kapı: backend/server/tests/test_old_client_note_name_match_unclear_alert_Y209.py"""
     if aday <= 1:
         return {}
     try:
@@ -166,13 +166,13 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
     ekler (Y107). Her güncelleme İZ yazar (kim, hangi seans, hangi alanlar — not METNİ ize girmez, D2.43). Kapanmış / süren
     seansın DOZ parametreleri (frekans, şiddet) istekle DEĞİŞMEZ — doz kaydı seansın kendi kaydıdır; yalnız not eklenir (eskiden
     jetonsuz LAN isteği başka hekimin bitmiş seansını 50 → 999 Hz yapabiliyordu, iz yoktu — ölçüldü). Operatörsüz klinik (Kural 2)
-    değişmez. Kapı: backend/server/tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py
+    değişmez. Kapı: backend/server/tests/test_session_end_note_needs_id_dose_same_Y116.py
 
     ⚠️ Y120 (S-C.2, sahip kararı): `session_id` GÖNDERMEYEN eski istemci dalı (APK 2.3.34 — hasta adıyla son bitmiş seans) da kayıtlı
     operatörlü klinikte KİMLİK ister (428; Y107/Y116 ile aynı ilke). Eskiden kapı yalnız `session_id`li istekteydi → eski istemci başka
     hekimin bitmiş seans notunun ÜZERİNE kimliksiz yazabiliyordu (2-C inceleme A3, ölçüldü). Bedel (kabul): kayıtlı klinikte eski APK'lı
     telefon güncellenene dek not ekleyemez — ileti bunu söyler. Operatörsüz klinik (Kural 2) değişmez.
-    Kapı: backend/server/tests/test_eski_istemci_notu_KAYITLI_klinikte_KIMLIK_ister_Y120.py"""
+    Kapı: backend/server/tests/test_old_client_note_registered_clinic_needs_id_Y120.py"""
     from pemf_backend.api import api_server as _api
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
@@ -310,7 +310,7 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
         seans_bobinleri = list(_api._active_session.get("coil_ids") or [])
         seans_kimligi = _api._active_session.get("session_id")
         _seans_anlik = dict(_api._active_session)
-        _nesil = _api.estop_mandali.nesil()  # isteğin alındığı an: sonra gelen durdurma canlı karta süre yazdırmaz
+        _nesil = _api.estop_latch.nesil()  # isteğin alındığı an: sonra gelen durdurma canlı karta süre yazdırmaz
     if not aktif:
         raise HTTPException(status_code=409, detail=ceviri.t("seans.hata.aktifYok"))
 
@@ -440,7 +440,7 @@ def interrupted_session(request: Request):
     """BG79 · Y777 (2): açılışta Ana Ekran ve Seans'ın tek satırı ("Boncuk'un seansı yarıda kaldı, 41 sn sürdü"). `session` = son yarım
     kalan seans ya da None. Yalnız BİLDİRİR: seansı yeniden başlatmaz, bobin sürmez. Seans sürerken satır yok."""
     from pemf_backend.api import api_server as _api
-    from pemf_backend.database.profil import istek_profili
+    from pemf_backend.database.profile import istek_profili
 
     with _api._session_lock:
         aktif = bool(_api._active_session.get("is_active"))

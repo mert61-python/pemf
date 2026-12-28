@@ -2,12 +2,12 @@
 """Bir seans hangi hastanın? Ad yetmez: aynı adlı iki hayvan olabilir.
 
 Kimliği yazılı seans o kimliğindir. Kimliksiz ESKİ seans yalnız adı TEK hastaya çözülüyorsa o hastanındır: defterde ya da geçmişteki kimlikli
-seanslarda (defterden silinmiş hasta) aynı adı taşıyan başkası varsa tahmin EDİLMEZ (AI geçmişindeki kural, `thdb_ai_gecmisi.py`). Hasta
+seanslarda (defterden silinmiş hasta) aynı adı taşıyan başkası varsa tahmin EDİLMEZ (AI geçmişindeki kural, `thdb_ai_history.py`). Hasta
 defteri okunamazsa hata yükselir: eksik liste "başka seans yok" demek olurdu. Kapı: backend/server/tests/test_history_by_patient_identity.py"""
 
 from __future__ import annotations
 
-from pemf_backend.common.turkce_metin import arama_katla
+from pemf_backend.common.turkish_text import arama_katla
 
 
 def _registered() -> dict[str, str]:

@@ -20,15 +20,15 @@ import cv2
 import numpy as np
 import pytest
 
-from pemf_testkit import ka_fikstur_yardimci as fy
+from pemf_testkit import ka_fixture_helper as fy
 from pemf_testkit import kok
-from pemf_testkit.ortak.kedi_organ_KABIN_yapilandirmasi_YUKLENEMEZSE_kalibrasyonsuz import (  # noqa: F401 — düzenek
+from pemf_testkit.shared.cat_organ_cabin_config_load_fail_uncalibrated import (  # noqa: F401 — düzenek
     IMG,
     ongorucu,
 )
-from pemf_testkit.ortak.R242_TE6b_fazla_isik_plaka_kademesi import P_KARELER, _hat
+from pemf_testkit.shared.R242_TE6b_excess_light_plate_level import P_KARELER, _hat
 
-FK0 = Path(__file__).resolve().parent / "kahin" / "fk0_2026_12_03"
+FK0 = Path(__file__).resolve().parent / "oracle" / "fk0_2026_12_03"
 #: Kuyu aralığı 19,3 mm; 1 mm = aralığın ~%5'i (sürüş hedefi değişmez). Tümörlerin en yakın arası 38 mm.
 PETRI_LIMIT_MM = 1.0
 PHANTOM_LIMIT_MM = 1.0
@@ -72,7 +72,7 @@ def test_a_short_measurement_that_misses_finds_the_plate_with_the_next_step(tmp_
     assert _largest_shift(_wells(full), _wells(second)) <= PETRI_LIMIT_MM
 
 
-@pytest.mark.parametrize("name", ["02_bos_P__b_odak_150", fy.KARANLIK, fy.YANLIS[1]])
+@pytest.mark.parametrize("name", ["02_empty_P__b_focus_150", fy.KARANLIK, fy.YANLIS[1]])
 def test_short_plate_measurement_does_not_accept_more(tmp_path, name):
     """Boş / karanlık kabin ve döndürülmüş ya da örtülü plaka: tam ölçümün reddettiğini kısa ölçüm de reddeder."""
     line = _hat(tmp_path)
@@ -123,8 +123,8 @@ def test_blue_pixels_are_counted_the_same(tmp_path):
 
 # ── fantom ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def _phantom_line(tmp_path):
-    from pemf_ai.cv_ortak import sabit_duzlem as sd
-    from pemf_ai.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
+    from pemf_ai.cv_common import fixed_plane as sd
+    from pemf_ai.inference_em_phantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     shutil.copytree(FK0 / "kabin_kalibrasyonu", tmp_path / "kabin_kalibrasyonu")
     setting = {"kalinlik_mm": 30.0, "tumor_derinligi_mm": 7.5, "boy_mm": [128.3, 73.4]}
@@ -147,15 +147,15 @@ def _tumors(result) -> dict:
 
 @pytest.mark.parametrize("name", ["p1", "p2", "p2b", "sensor"])
 def test_short_phantom_measurement_finds_the_same_tumors(tmp_path, monkeypatch, name):
-    from pemf_ai.cv_ortak import pemf_kapisi
-    from pemf_ai.inference_em_fantom.phantom_cv_v3 import ayar_gudumlu, pipeline
+    from pemf_ai.cv_common import pemf_gate
+    from pemf_ai.inference_em_phantom.phantom_cv_v3 import config_driven, pipeline
 
     line = _phantom_line(tmp_path)
     full, _ = line.process_image(_fk0(name))
     assert full.phantom_detection["detect_method"] == "kd_ayar_gudumlu" and len(_tumors(full)) == 3
 
     sizes = []
-    real_cut = ayar_gudumlu.cv2.grabCut
+    real_cut = config_driven.cv2.grabCut
 
     def _cut(img, mask, rect, bgd, fgd, rounds, mode):
         sizes.append((max(img.shape[:2]), rounds))
@@ -164,18 +164,18 @@ def test_short_phantom_measurement_finds_the_same_tumors(tmp_path, monkeypatch, 
     def _other_search(*_a, **_k):
         raise AssertionError("fantom ayarla bulunduysa ikinci arama koşmaz")
 
-    monkeypatch.setattr(ayar_gudumlu.cv2, "grabCut", _cut)
+    monkeypatch.setattr(config_driven.cv2, "grabCut", _cut)
     monkeypatch.setattr(pipeline, "detect_phantom_tumors", _other_search)
     line.kisa_olcum = line.ayar_gudumlu_once = True
     short, _ = line.process_image(_fk0(name))
     assert short.phantom_detection["detect_method"] == "kd_ayar_gudumlu"
-    assert pemf_kapisi.degerlendir(short, model="fantom")["surulebilir"] is True
+    assert pemf_gate.degerlendir(short, model="fantom")["surulebilir"] is True
     assert _largest_shift(_tumors(full), _tumors(short)) <= PHANTOM_LIMIT_MM
     assert sizes and all(size <= 241 and rounds == 3 for size, rounds in sizes), sizes
 
 
 @pytest.mark.parametrize("first", [True, False], ids=["same_way_first", "other_way_first"])
-@pytest.mark.parametrize("name", ["bos", "karanlik"])
+@pytest.mark.parametrize("name", ["empty", "dark"])
 def test_short_phantom_measurement_finds_nothing_in_an_empty_cabin(tmp_path, name, first):
     line = _phantom_line(tmp_path)
     line.kisa_olcum, line.ayar_gudumlu_once = True, first
@@ -185,7 +185,7 @@ def test_short_phantom_measurement_finds_nothing_in_an_empty_cabin(tmp_path, nam
 
 def test_short_phantom_measurement_falls_back_to_the_other_search(tmp_path, monkeypatch):
     """Ayarlı arama bu karede bulamazsa ötekine düşülür; ayarlı arama aynı karede ikinci kez koşmaz."""
-    from pemf_ai.inference_em_fantom.phantom_cv_v3 import pipeline
+    from pemf_ai.inference_em_phantom.phantom_cv_v3 import pipeline
 
     line = _phantom_line(tmp_path)
     calls = []

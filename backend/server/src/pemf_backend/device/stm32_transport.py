@@ -33,7 +33,7 @@ DEFAULT_HANDSHAKE_TIMEOUT_SEC = 12.0
 # (oto-algılamada ayrıca 15 sn'de bir "ST-Link bulunamadı") basıyordu — sahadaki 1.9.50 günlüğünün %75-90'ı; 10 MB'lık dosya 3-10
 # günde dönüp NACK / watchdog / çökme izini siliyordu. Artık DURUM DEĞİŞİMİNDE bir kez (ilk başarısızlık, hata metni ya da port
 # değişince, başarıdan sonraki ilk başarısızlık) + bu aralıkla ÖZET (ardışık deneme sayısı + son hata). Başarı durumu sıfırlar.
-# Kapı: backend/server/tests/test_stm_YOKKEN_gunluk_DURUM_degisiminde_ve_OZETLE_D210.py
+# Kapı: backend/server/tests/test_stm_absent_log_on_state_change_summary_D210.py
 DEFAULT_NO_PORT_LOG_INTERVAL_SEC = 600.0
 DEFAULT_FAILURE_SUMMARY_INTERVAL_SEC = 600.0
 DEFAULT_BAD_PORT_COOLDOWN_SEC = 3.0
@@ -99,7 +99,7 @@ STM_KIMLIK_SORGUSU = bytes((0xA5, 0x5A, 0x49, 0x44))
 #: T2D-1 kapısında yanıtsız kartta E-stop STOP'u porta YAZILAMADI). (b) Fazladan yoklamanın GEÇ gelen NACK'i el sıkışmadan SONRA canlı
 #: hatta düşüp yeniden gönderim zinciri başlatır (geç NACK'li saha kartında E-stop raporu "yanıtsız" yerine "red"). Kayıplı NACK'li eski
 #: kartta backend'in kesin kararı canlı trafiğin NACK'lerinden gelir (`live_state` sistematik red). Servis araçları (kimlik betiği,
-#: `stm_yak` doğrulaması — portu ARAÇ tutar, backend kapalı) daha çok yoklamayla ölçer: `pemf_backend.device.stm32_uart.ARAC_*`.
+#: `stm_put` doğrulaması — portu ARAÇ tutar, backend kapalı) daha çok yoklamayla ölçer: `pemf_backend.device.stm32_uart.ARAC_*`.
 DOGRULAMA_YOKLAMA_SAYISI = 3
 DOGRULAMA_ARALIK_SN = 0.1
 DOGRULAMA_SURESI_SN = 1.5
@@ -195,7 +195,7 @@ class Stm32SerialTransport:
                         "[STM32] Handshake zaman aşımı (%.1f s) → %s; kart YANIT VERİYOR ama sıfır-duty yoklamasını %d "
                         "kez REDDETTİ (STM_NACK) ve STM_READY görülmedi — karttaki firmware bu uygulamanın %d baytlık "
                         "paketini anlamıyor, kimlik okunamadı. Kartı güncel firmware ile yeniden yakın "
-                        "(docs/SAHA-ISLERI-REHBERI.md B-2) ya da RESET'e basıp açılış satırını okutun. Port kapatıldı.",
+                        "(docs/FIELD-WORK-GUIDE.md B-2) ya da RESET'e basıp açılış satırını okutun. Port kapatıldı.",
                         self.handshake_timeout_sec,
                         candidate.label(),
                         self._el_sikisma_nack,
@@ -441,7 +441,7 @@ class Stm32SerialTransport:
         yoklamasının aynısı) ve DOĞRUDAN porta yazılır — HWSender kuyruğuna girmez, NACK'te yeniden oynatılmaz.
         ⚠️ ESKİ kart kimlik sorgusunu (0xAA'sız çerçeve) yok sayar: NACK'i ve PWM etkisi YOK.
         `yoklama_sayisi` / `sure_sn` (T-a): yalnız servis araçları verir (`stm32_uart.kart_dogrula`); backend el sıkışması varsayılanla."""
-        from pemf_backend.device.stm32_kimlik import (
+        from pemf_backend.device.stm32_id import (
             KANIT_KABUL,
             KIMLIK_YANIT_ONEKI,
             PAKET_RED_CRC_ESIGI,

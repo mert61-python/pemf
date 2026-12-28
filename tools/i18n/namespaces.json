@@ -1,0 +1,39 @@
+{
+ "_aciklama": "C12: ad alanı (anahtarın ilk parçası, `t(\"hasta.…\")`) → katalog dosyası (`patient.json`). Anahtarlar DEĞİŞMEDİ. Yeni ad alanı İngilizce açılır, dosyayla aynı adı taşır, buraya yazılmaz.",
+ "arayuz": {
+  "ana": "home",
+  "authSayfa": "authPage",
+  "ayarlar": "settings",
+  "bant": "band",
+  "bildirim": "notice",
+  "giris": "login",
+  "guncelleme": "update",
+  "guvenlik": "safety",
+  "hasta": "patient",
+  "hesap": "account",
+  "kabuk": "shell",
+  "kontrol": "control",
+  "ogretici": "tutorial",
+  "ogreticiArastirma": "tutorialResearch",
+  "ogreticiEvSahibi": "tutorialPetOwner",
+  "ogreticiVeteriner": "tutorialVet",
+  "ortak": "common",
+  "seans": "session"
+ },
+ "site": {
+  "ana": "home",
+  "baslatici": "launcher",
+  "bulunamadi": "notFound",
+  "destek": "support",
+  "ekranlar": "screens",
+  "fiyat": "price",
+  "hata": "error",
+  "hesap": "account",
+  "icerik": "content",
+  "indirme": "download",
+  "odeme": "pay",
+  "ortak": "common",
+  "ozellikler": "features",
+  "yasal": "legal"
+ }
+}

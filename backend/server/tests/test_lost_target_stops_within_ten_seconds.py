@@ -20,9 +20,9 @@ import threading
 import numpy as np
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit import ai_pro_simulated_cabin as sim
-from pemf_testkit.kayitci_donanim import gercek_hc
+from pemf_testkit.recorder_hardware import gercek_hc
 
 SINIR_S = 10.0
 
@@ -125,10 +125,10 @@ def test_the_guard_ends_with_the_session(ns, monkeypatch):
 
 # ── Ölçüm / kamera takılırsa: bekçinin GERÇEK iş parçacığı ────────────────────────────────────────────────────────────────
 def test_coils_stop_even_when_the_measurement_never_returns(ns, monkeypatch):
-    from pemf_backend.ai import ai_pro_hedef
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
+    from pemf_backend.device import estop_latch
 
-    from pemf_testkit.ortak.ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 import _SahteKamera
+    from pemf_testkit.shared.ODD_B1_petri_fixed_sample_plan_tolerance_Y300 import _SahteKamera
 
     takil, sayi = threading.Event(), {"n": 0}
 
@@ -150,7 +150,7 @@ def test_coils_stop_even_when_the_measurement_never_returns(ns, monkeypatch):
         assert ap.bekle(lambda: bool(ap.calisan(ns)), 6), "aparat: sürüş başlamadı"
         assert ap.bekle(lambda: sayi["n"] > 1, 6), "aparat: ikinci ölçüm başlamadı"
         assert ap.bekle(lambda: not ap.calisan(ns), 6), "ölçüm takılı kaldı, bobinler enerjili kaldı"
-        assert estop_mandali.kayip_duraklatmasi()["neden"] == "hedef"
+        assert estop_latch.kayip_duraklatmasi()["neden"] == "hedef"
         takil.set()
         assert not ap.bekle(lambda: bool(ap.calisan(ns)), 2.5), "takılan ölçüm dönünce sürüş kendiliğinden başladı"
     finally:
@@ -179,15 +179,15 @@ def test_phone_frames_follow_the_same_limit(ns, monkeypatch, kayip_s):
 @pytest.mark.parametrize("model, organ", sim.MODELS)
 def test_resume_is_not_undone_by_the_old_sighting(ns, monkeypatch, model, organ):
     """Operatör Sürdür'e bastı, döngü henüz yeni kare almadı: bekçi ESKİ görülme anıyla sürüşü yeniden duraklatmaz."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     durum = {}
 
     def _surdur():
-        durum["once"] = estop_mandali.kayip_duraklatmasi()["aktif"]
+        durum["once"] = estop_latch.kayip_duraklatmasi()["aktif"]
         durum["yanit"] = ns.c.post("/api/ai/pro/surdur", json={"onay": True}).status_code
         ns.air._dogrulama_bekcisi_turu(lambda: True)
-        durum["sonra"] = estop_mandali.kayip_duraklatmasi()["aktif"]
+        durum["sonra"] = estop_latch.kayip_duraklatmasi()["aktif"]
 
     d = sim.run(
         ns, monkeypatch, model, organ, measure_s=0.3, lost_s=5.0, back_s=20.0, events=[(40.0, _surdur)], end_s=60.0
@@ -205,7 +205,7 @@ def test_a_frame_from_an_older_session_does_not_count_as_a_loss(ns, monkeypatch)
 
 def test_the_rig_leaves_no_trace_on_the_shared_providers(ns):
     """Sağlayıcılar tekildir: benzetim kabini yamasını nesnede bırakırsa sonraki testin sınıf yaması sessizce etkisiz kalır."""
-    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     once = {ad: dict(vars(s)) for ad, s in ai_pro_hedef.SAGLAYICILAR.items()}
     with pytest.MonkeyPatch.context() as mp:

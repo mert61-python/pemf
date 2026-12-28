@@ -9,9 +9,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useLiveData } from "@/context/LiveDataContext";
-import { gecenSn } from "@/services/ikizKoprusu";
+import { gecenSn } from "@/services/twinBridge";
 import { colors, layoutMax, radius, spacing, typography } from "@/theme/tokens";
-import { adVeSahip } from "@/utils/hastaKimligi";
+import { adVeSahip } from "@/utils/patientIdentity";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 
 const TICK_MS = 5000;

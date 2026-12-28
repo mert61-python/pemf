@@ -814,18 +814,18 @@
       </div>
     </div>
 
-    <!-- I18N: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: tools/i18n/launcher_uret.py). Modül betiğinden ÖNCE eşzamanlı yüklenir. -->
-    <script src="i18n_katalog.js"></script>
+    <!-- I18N: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: tools/i18n/launcher_make.py). Modül betiğinden ÖNCE eşzamanlı yüklenir. -->
+    <script src="i18n_catalog.js"></script>
     <script type="module">
       const { invoke } = window.__TAURI__.core;
       const { listen } = window.__TAURI__.event;
       const $ = (id) => document.getElementById(id);
 
       // ---------- i18n ----------
-      // Metin KAYNAĞI: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: i18n_katalog.js — tools/i18n/launcher_uret.py). Sözlük artık burada YOK;
+      // Metin KAYNAĞI: launcher/i18n/{tr,en}.json → ui.* (ÜRETİLİR: i18n_catalog.js — tools/i18n/launcher_make.py). Sözlük artık burada YOK;
       // `t()` yalnız katalogdan okur. Taşınan anahtarların gerekçe notları (JSON yorum taşıyamaz — gerekçe KAYBOLMASIN):
       //   Ana uygulama kartı (2026-09-06): en üstte, önceden seçili, KALDIRILAMAZ; boyutu katmanlardan.
-      //   ⚠️ Ekranda "çekirdek" DENMEZ: sade-dil kapısı (test_client_arayuz_sade_dil) onu iç terim sayar.
+      //   ⚠️ Ekranda "çekirdek" DENMEZ: sade-dil kapısı (test_client_ui_plain_words) onu iç terim sayar.
       //   "Profilleri değiştir" FARK akışı (denetim 2026-09-06): ekle = seçili−kurulu,
       //   kaldır = kurulu−seçili. Düğme yalnız GERÇEK işi söyler; kurulu profil toplama girmez.
       //   Yedek hedefi notu (denetim 2026-09-06): metin koda gömülüydü → EN'de Türkçe kalıyordu.
@@ -945,7 +945,7 @@
         box.appendChild(tips);
       }
       let LANG = "tr";
-      // I18N (P1 · 11a): tüm arayüz metni katalogdan (launcher/i18n → i18n_katalog.js, ÜRETİLMİŞ); eski I18N / GUIDE / PROFILE_META sözlükleri taşındı.
+      // I18N (P1 · 11a): tüm arayüz metni katalogdan (launcher/i18n → i18n_catalog.js, ÜRETİLMİŞ); eski I18N / GUIDE / PROFILE_META sözlükleri taşındı.
       const t = () => (window.PEMF_I18N_KATALOG || {})[LANG] || {};
       // Yer tutuculu metin: `tf("anahtar", { ad: değer })` — `{{ad}}` yerine değer (eski işlev değerli anahtarların yerini alır).
       const tf = (k, p) => String(t()[k] ?? k).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, a) => (p && a in p ? String(p[a]) : ""));
@@ -1348,7 +1348,7 @@
           // İPTAL: `.part` SİLİNİR. Kullanıcıya bunu açıkça söyle — "duraklat" sanıp
           // ilerlemeyi koruduğunu düşünmesin (1,4 GB yeniden inecek).
           // D6.69 (B-7.27): tarayıcının yerel onay kutusu (window.confirm) DEĞİL, uygulamanın kendi onay modalı — dil / görsel kimlik ve
-          // odak GÜVENLİ varsayılanda ("İndirmeye devam et"; Enter yanlışlıkla silmez). METIN-KILAVUZU §6.
+          // odak GÜVENLİ varsayılanda ("İndirmeye devam et"; Enter yanlışlıkla silmez). COPY-GUIDE §6.
           askConfirm(t().bgCancelTitle, t().bgCancelConfirm, async () => {
             const duraklatilmisti = prefetchDuraklatildi;
             prefetchIptalEdildi = true; prefetchDuraklatildi = false; prefetchOturumIptal = true; prefetchIptalManifesti = manifestRaw;
@@ -2070,7 +2070,7 @@
         $("lang-en").classList.toggle("on", LANG === "en");
         // Yedek notu açıksa yeni dilde yeniden çizilir (backend'e sorulmaz). `typeof` koruması
         // `show()`taki `startKapisiAc` deseninin aynısı: applyLang'ı tek başına koşturan kapılar
-        // (test_baslat_kapisi_etiket) bu yardımcıyı taşımaz.
+        // (test_start_gate_label) bu yardımcıyı taşımaz.
         if (typeof yedekNotuDiliYenile === "function") yedekNotuDiliYenile();
         if (typeof kutuDiliYenile === "function") kutuDiliYenile();
         if (typeof bgDiliYenile === "function") bgDiliYenile();
@@ -2078,7 +2078,7 @@
         if (typeof drawFwUnread === "function") drawFwUnread();
         renderCards(); renderChips();
       }
-      // I18N: düğme Rust iletilerinin dilini de ayarlar (bayrak kapalıyken Rust tr kalır — dil.rs).
+      // I18N: düğme Rust iletilerinin dilini de ayarlar (bayrak kapalıyken Rust tr kalır — lang.rs).
       $("lang-tr").onclick = () => { LANG = "tr"; applyLang(); invoke("dil_ayarla", { kod: LANG }).catch(() => {}); };
       $("lang-en").onclick = () => { LANG = "en"; applyLang(); invoke("dil_ayarla", { kod: LANG }).catch(() => {}); };
 
@@ -2373,7 +2373,7 @@
       /** S-242.5 (2.4.1 gerilemesi, tezgâh 15-12 LattePanda'da da): manifest ATANDIĞI HER yerde (`bootNetwork` — ağ geri gelince de
        *  oradan — ve `recheckUpdates`) depolama satırı + `silinebilir` YENİDEN hesaplanır. Eskiden yalnız `renderChips` (bootLocal,
        *  manifest yokken) çiziyordu → internet varken "Güncel paket listesi alınamadı" kalıyordu. `manifestRaw`'a BAŞKA yerde atama
-       *  yapılmaz (kapı: launcher/tests/test_S242_5_baslatici_manifest_GEC_gelir.py). */
+       *  yapılmaz (kapı: launcher/tests/test_S242_5_launcher_late_manifest.py). */
       function manifestiAta(raw) {
         manifestRaw = raw;
         depolamaCiz(); // R4-C.1: boyut hesabı (GB'lık ağaç) saniyeler sürer — bu arada eski "alınamadı" nedeni durmasın
@@ -2556,7 +2556,7 @@
       // LN L3 · Y82: kapanış, kart yazılımı (STM32) yakılırken ERTELENDİ — kullanıcıya söyle; pencere yakma bitince kendisi kapanır
       // (olay pencere iş parçacığından gönderilir — `install://progress`in spawn_blocking sorunu burada yok).
       try { listen("pemf://kapanis-yakma-bekleniyor", () => notice(t().kapanisYakmaBekleniyor)); } catch (_) {}
-      // SHP-3: uygulama penceresi sayfayı yükledi (kabuk.rs `on_page_load` Finished, pencere iş parçacığından).
+      // SHP-3: uygulama penceresi sayfayı yükledi (shell.rs `on_page_load` Finished, pencere iş parçacığından).
       try { listen("pemf://uygulama-penceresi-yuklendi", () => pencereYuklendiIsle()); } catch (_) {}
       let pollTimer = null;
       function startPolling() {
@@ -3123,7 +3123,7 @@
             // şimdi açmak, 1.9.30'un ortadan kaldırmak için yazıldığı belirtiyi geri getirirdi:
             // veteriner "Başlat"a basacakken ekran güncellemeye geçer ve tıklama boşa gider.
             // Kalıcı kilit riski YOK: `startKapisiKapat` 25 sn'lik zaman aşımını yeniden kurar
-            // (bkz. launcher/tests/test_baslat_kapisi.py::test_DAVRANIS_zaman_asimi_kapiyi_ACAR).
+            // (bkz. launcher/tests/test_start_gate.py::test_DAVRANIS_zaman_asimi_kapiyi_ACAR).
             startKapisiKapat();
           }
           // Başarı ile başarısızlık AYIRT EDİLEBİLİR olmalı; kullanıcı ne olduğunu okumalı.
@@ -3460,7 +3460,7 @@
           if (await invoke("guncelleme_modu")) { guncellemeEkrani(); return; }
         } catch (_) {}
         // I18N (Y161): açılış dili Rust'tan — bayrak kapalıyken HER ZAMAN tr (bugünkü gibi); açıkken uygulamanın seçimi / Windows dili.
-        // ⚠️ `guncelleme_modu`ndan SONRA: güncelleme ekranı kipinin işleyici listesinde yalnız o komut var (test_elle_aynalar_ESIT).
+        // ⚠️ `guncelleme_modu`ndan SONRA: güncelleme ekranı kipinin işleyici listesinde yalnız o komut var (test_hand_mirrors_same).
         try {
           const d = await invoke("dil_bilgisi");
           if (d && (d.dil === "tr" || d.dil === "en") && d.dil !== LANG) { LANG = d.dil; applyLang(); }

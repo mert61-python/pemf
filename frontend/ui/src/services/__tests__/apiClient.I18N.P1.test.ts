@@ -10,7 +10,7 @@ import { aiHataMesaji, apiPost, jetonRedBasligi } from "../apiClient";
 import * as toastBridge from "../toastBridge";
 
 import { serviceConfig } from "@/services/config";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };

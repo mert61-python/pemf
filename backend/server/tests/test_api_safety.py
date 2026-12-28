@@ -4,7 +4,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit.topoloji import TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topology import TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)
@@ -17,7 +17,7 @@ def _esp_acik(monkeypatch):
     "bobin 8 görünüyor ama aslında çalışmıyor").
 
     Kural: ESP kodu SİLİNMEZ, testler `PEMF_ESP_ENABLED=1` ile KOŞMAYA DEVAM EDER
-    (bkz. test_internetsiz_ve_esp_kapali.py::test_KRITIK_bayrakla_ESP_GERI_GELIR).
+    (bkz. test_offline_and_esp_off.py::test_KRITIK_bayrakla_ESP_GERI_GELIR).
     ⚠️ `monkeypatch` ile: modül seviyesinde `os.environ` yazmak sonraki test modüllerine
     SIZAR ve "ESP kapalı" kapılarını sessizce yeşile boyardı.
     """
@@ -89,7 +89,7 @@ def test_session_start_dedups_coil_ids(client, tmp_path, monkeypatch):
     from pemf_backend.device import live_state
     from pemf_backend.session import coil_run_tracker
 
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)

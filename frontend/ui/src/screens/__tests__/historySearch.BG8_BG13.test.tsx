@@ -16,7 +16,7 @@ jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ op
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
 const mockIndir = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
@@ -24,8 +24,8 @@ import i18n from "i18next";
 import React from "react";
 
 import { SEARCH_DELAY_MS, TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { gecmisHastaSuzgeciIste } from "@/utils/gecmisHastaSuzgeci";
-import { pdfIndir } from "./gecmisEkraniAparati";
+import { gecmisHastaSuzgeciIste } from "@/utils/pastPatientFilter";
+import { pdfIndir } from "./historyScreenRig";
 
 const T = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
 type Row = Record<string, unknown> & { id: number };

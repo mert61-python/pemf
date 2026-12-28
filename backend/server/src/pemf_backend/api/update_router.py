@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 router = APIRouter(tags=["update"])
 logger = logging.getLogger("update_router")

@@ -12,7 +12,7 @@
  * bırakmak "dokun ve güncelle" diyen ama hata veren bir buton demekti.
  */
 import { Platform } from "react-native";
-import { kaynakGuvenli } from "@/services/indirmeKaynagi";
+import { kaynakGuvenli } from "@/services/downloadSource";
 
 const MOBILE_MANIFEST = "https://raw.githubusercontent.com/mert61-python/pemf-update/mobil/latest.json";
 

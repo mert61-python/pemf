@@ -232,8 +232,8 @@ def test_report_is_given_even_if_its_name_cannot_be_read(app, monkeypatch):
 
 
 def test_file_name_parts():
-    from pemf_backend.common import ceviri
     from pemf_backend.common import export_format as ef
+    from pemf_backend.common import translate as ceviri
 
     token = ceviri.istek_dili_var.set("tr")
     try:
@@ -263,8 +263,8 @@ def test_csv_writer_cells():
 
 def test_measured_field_file_uses_the_language_it_was_opened_with(monkeypatch, tmp_path):
     """Seansın saniyelik alan CSV'si ("Seans CSV" klasörü) aynı kurala uyar; dil seans sırasında değişse de dosya tek biçimde biter."""
-    from pemf_backend.common import ceviri
-    from pemf_backend.session import seans_alan_kaydi as sak
+    from pemf_backend.common import translate as ceviri
+    from pemf_backend.session import session_field_log as sak
 
     monkeypatch.setattr(sak, "seans_csv_dizini", lambda: (tmp_path, "test"))
     recorder = sak.SeansAlanKaydi()

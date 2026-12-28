@@ -84,7 +84,7 @@ def test_loop_keeps_ticking_while_a_slow_check_runs(monkeypatch):
 def test_refusal_keeps_the_request_language(monkeypatch):
     from fastapi import HTTPException
     from pemf_backend.ai import image_domain
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     def _broken(img, label):
         raise RuntimeError("kapı bozuk")
@@ -104,7 +104,7 @@ def test_refusal_keeps_the_request_language(monkeypatch):
 
 
 def test_wound_analysis_writes_its_temporary_image_off_the_loop_thread(monkeypatch):
-    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as ipd
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as ipd
 
     seen = {}
 

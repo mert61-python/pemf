@@ -1,6 +1,6 @@
 /** TÜR GÜVENLİ ANAHTARLAR (site): `t("…")` yalnız TR kataloğunda VAR olan anahtarı kabul eder → yanlış anahtar `tsc -b`de kırmızı. */
 import 'i18next'
-import type { trKaynak } from './kaynaklar'
+import type { trKaynak } from './resources'
 
 declare module 'i18next' {
   interface CustomTypeOptions {

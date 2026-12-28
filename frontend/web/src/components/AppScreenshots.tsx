@@ -6,14 +6,14 @@ import { useTranslation } from 'react-i18next'
 /** Uygulama ekran görüntüleri — telefon çerçeveli, yatay kaydırmalı galeri. YH B7: İngilizce sayfada aynı ekranların İngilizce arayüzlü
  *  çekimi (`/screenshots/en/` — aynı adlar, 560×1116 JPEG; yalıtılmış kum havuzunda, yalnız UYDURMA demo verisiyle); Türkçe set DEĞİŞMEDİ. */
 const SHOTS = [
-  { src: '/screenshots/01-profil.jpg',    baslik: 'ekranlar.ekran.profil.baslik',        aciklama: 'ekranlar.ekran.profil.aciklama' },
-  { src: '/screenshots/02-teshis.jpg',    baslik: 'ekranlar.ekran.teshis.baslik',        aciklama: 'ekranlar.ekran.teshis.aciklama' },
-  { src: '/screenshots/03-modeller.jpg',  baslik: 'ekranlar.ekran.modeller.baslik',    aciklama: 'ekranlar.ekran.modeller.aciklama' },
-  { src: '/screenshots/04-seans.jpg',     baslik: 'ekranlar.ekran.seans.baslik',         aciklama: 'ekranlar.ekran.seans.aciklama' },
-  { src: '/screenshots/05-kontrol.jpg',   baslik: 'ekranlar.ekran.kontrol.baslik',       aciklama: 'ekranlar.ekran.kontrol.aciklama' },
+  { src: '/screenshots/01-start.jpg',    baslik: 'ekranlar.ekran.profil.baslik',        aciklama: 'ekranlar.ekran.profil.aciklama' },
+  { src: '/screenshots/02-aihub.jpg',    baslik: 'ekranlar.ekran.teshis.baslik',        aciklama: 'ekranlar.ekran.teshis.aciklama' },
+  { src: '/screenshots/03-models.jpg',  baslik: 'ekranlar.ekran.modeller.baslik',    aciklama: 'ekranlar.ekran.modeller.aciklama' },
+  { src: '/screenshots/04-session.jpg',     baslik: 'ekranlar.ekran.seans.baslik',         aciklama: 'ekranlar.ekran.seans.aciklama' },
+  { src: '/screenshots/05-control.jpg',   baslik: 'ekranlar.ekran.kontrol.baslik',       aciklama: 'ekranlar.ekran.kontrol.aciklama' },
   { src: '/screenshots/06-dashboard.jpg', baslik: 'ekranlar.ekran.panel.baslik',      aciklama: 'ekranlar.ekran.panel.aciklama' },
-  { src: '/screenshots/07-hastalar.jpg',  baslik: 'ekranlar.ekran.hastalar.baslik',     aciklama: 'ekranlar.ekran.hastalar.aciklama' },
-  { src: '/screenshots/08-gecmis.jpg',    baslik: 'ekranlar.ekran.gecmis.baslik',    aciklama: 'ekranlar.ekran.gecmis.aciklama' },
+  { src: '/screenshots/07-patients.jpg',  baslik: 'ekranlar.ekran.hastalar.baslik',     aciklama: 'ekranlar.ekran.hastalar.aciklama' },
+  { src: '/screenshots/08-past.jpg',    baslik: 'ekranlar.ekran.gecmis.baslik',    aciklama: 'ekranlar.ekran.gecmis.aciklama' },
 ] as const
 
 /** Etkin dile göre görsel adresi: İngilizcede `/screenshots/en/<ad>`, Türkçede değişmeden `/screenshots/<ad>`. */

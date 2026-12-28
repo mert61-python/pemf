@@ -1,0 +1,343 @@
+# I18N — kaynak METNİ tarayan pytest kapıları (T13). ÜRETİLİR: `python tools/i18n/scope.py metin-tarayan` — elle düzenlemeyin.
+# Biçim: <test> [ÇEVRİLDİ]? :: <andığı yüzey dosyaları>. Parti bir dosyayı taşırken: grep "<dosya yolu>" tools/i18n/text-scanning-tests.txt
+# → listelenen her testi `tools/testkit/src/pemf_testkit/i18n_helper.py` ile çevir (KURALLAR §Metin tarayan kapı) — ZAYIFLATMA, SİLME; iki mutant.
+launcher/tests/test_18K_K1_nsis_estop_default_port.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
+backend/server/tests/test_18K_K3_no_usage_data_to_outside.py :: backend/server/src/pemf_backend/backend_service.py
+tools/ci/tests/test_C0_app_roots_next_root_Y1.py :: launcher/core/src/flow.rs
+tools/ci/tests/test_C0_launcher_contract_list.py :: launcher/app/src/shell.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/auth.rs launcher/core/src/backend.rs launcher/core/src/lang.rs launcher/core/src/disk.rs launcher/core/src/extract.rs launcher/core/src/firewall.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/manifest.rs launcher/core/src/net.rs launcher/core/src/cache.rs
+tools/ci/tests/test_C0_package_contract_one_table.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/common/package_paths.py
+tools/ci/tests/test_C6_frontend_tree_one_spot.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/web/src/App.tsx frontend/web/src/config.ts
+tools/ci/tests/test_C7_testkit_root_isolation.py :: backend/server/src/pemf_backend/api/api_server.py
+tools/ci/tests/test_C8_backend_tree_one_spot.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/package_paths.py
+backend/server/tests/test_CH2_profile_cloud_S_SG8.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_CH3_history_mT_div5_Y152.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_CH4_current_sensor_fully_off_Y154.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/live_state.py backend/server/src/pemf_backend/headless_core.py
+tools/ci/tests/test_CT2c_ci_quick_set_mode.py :: backend/server/src/pemf_backend/api/__init__.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/security/secrets_manager.py launcher/core/src/lib.rs
+backend/server/tests/test_D1105_Y8_jest_guard_runs_on_backend_confirm.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_D190_sensor_chart_unmeasured_field_off_axis.py :: frontend/ui/src/components/visual/RealtimeChart.tsx
+frontend/ui/tests/test_D191_dema_simulator_A37_promo_label_no_claim.py [ÇEVRİLDİ] :: frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx
+backend/server/tests/test_D3I_teardown_inno_slow_error_reply_to_estop.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_D3_16_live_verified_password_comment_caught.py :: frontend/ui/src/screens/AuthScreen.tsx
+frontend/web/tests/test_D3_20_site_CI_payment_ends_type_check.py :: frontend/web/api/_lib/util.ts frontend/web/api/callback.ts frontend/web/api/cancel.ts frontend/web/api/webhook.ts
+backend/server/tests/test_D6_62_deploy_README_script_params_build_path_real.py :: backend/server/src/pemf_backend/backend_service.py
+tools/build/tests/test_DI2_twin_package_and_app_layer.py :: backend/server/src/pemf_backend/common/package_paths.py
+backend/server/tests/test_DI2_twin_v2_data_and_feed.py :: backend/server/src/pemf_backend/field/twin_data.py backend/server/src/pemf_backend/field/twin_feed.py
+backend/ai/tests/test_DK_archive_twin_models_off_package.py :: launcher/app/ui/index.html launcher/core/src/install.rs
+backend/server/tests/test_DY2_estop_break_reason_in_record.py :: frontend/ui/src/utils/sessionValueTag.ts
+backend/server/tests/test_FK1b_Y422_phantom_no_flag_cat_petri_gates_same.py :: backend/server/src/pemf_backend/api/ai_router.py launcher/core/src/install.rs
+backend/server/tests/test_GA_B5_driver_checker.py :: backend/server/src/pemf_backend/modules/module_checker.py
+launcher/tests/test_GK_update_approval.py :: launcher/app/src/shell.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/core/src/update_approval.rs
+backend/server/tests/test_GY_B5_recovery_code_not_on_command_line.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
+backend/server/tests/test_HU242_1_hotspot_password_per_device_Y538.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/auth.py
+tools/i18n/tests/test_I18NI_ai_pro_target_label_request_lang.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/aipro/TargetPicker.tsx
+tools/i18n/tests/test_I18NI_android_notice_text_from_catalog.py :: frontend/ui/modules/apk-installer/index.ts frontend/ui/src/services/mobileUpdate.ts
+tools/i18n/tests/test_I18NI_flag_on_K2_nsis.py :: launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_I18NI_fgs_no_face_value_in_pdf_lang.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/i18n/tests/test_I18NI_critical_list_full.py :: frontend/ui/src/components/ui/EstopLatchBand.tsx
+tools/i18n/tests/test_I18NI_ts_comment_strip_string_not_comment.py :: frontend/ui/src/screens/AiHubScreen.tsx
+launcher/tests/test_IH_22_second_account_share_card.py :: launcher/app/ui/index.html
+frontend/ui/tests/test_INCB27_field_map_and_focus_paths_tell_real_place.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/screens/ControlScreen.tsx
+backend/server/tests/test_INCC35_uninstall_external_records.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
+launcher/tests/test_INCD43_uninstall_box_real_delete_paths.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_INCE12_auth_router_no_dead_helper.py :: backend/server/src/pemf_backend/api/auth_router.py
+backend/server/tests/test_INCE21_hotspot_lock_time_limited.py :: backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_INC_A48_version_path.py :: frontend/ui/src/components/domain/SystemInfoPanel.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/services/updates.ts
+backend/server/tests/test_INC_A57_tour_history_fields.py :: backend/server/src/pemf_backend/database/thdb_session.py frontend/ui/src/tutorial/tourCard.ts
+backend/server/tests/test_KD_calibration_ends_and_drive_gate.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_KD_camera_open_MSMF_entry_point.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_KP2_A4_pragma_labels_counted.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/cabin/camera_id.py backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/reports/recovery_sheet.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_KP2_token_edge_paths.py :: backend/server/src/pemf_backend/security/token.py
+backend/server/tests/test_KP2_cabin_camera_error_paths.py :: backend/server/src/pemf_backend/cabin/cabin_camera.py
+backend/server/tests/test_KP2_patient_database_error_paths.py :: backend/server/src/pemf_backend/database/patient_database.py
+backend/server/tests/test_KP2_settings_router_error_paths.py :: backend/server/src/pemf_backend/api/settings_router.py
+backend/server/tests/test_KP3_be_mqtt_model_paths.py :: backend/server/src/pemf_backend/ai/model_downloader.py backend/server/src/pemf_backend/network/mqtt_id.py
+backend/server/tests/test_KP3_be_schema_paths.py :: backend/server/src/pemf_backend/database/thdb_schema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_KP3_be_helper_paths_2.py :: backend/server/src/pemf_backend/ai/ai_client.py
+backend/server/tests/test_KP3_be_backup_paths.py :: backend/server/src/pemf_backend/database/backup_file.py backend/server/src/pemf_backend/maintenance/backup_recovery.py
+launcher/tests/test_KP3_main_rs_coverage_classes.py :: launcher/app/src/shell.rs launcher/app/src/main.rs
+tools/ci/tests/test_KP5_client_site_labels_counted.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/CabinCalibrationPack.tsx frontend/ui/src/components/domain/CabinCalibrationCard.tsx frontend/ui/src/components/domain/CabinCameraCard.tsx frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/components/domain/OperatorSwitcher.tsx frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/components/domain/DriveModePicker.tsx frontend/ui/src/components/ui/TokenBadge.tsx frontend/ui/src/components/ui/NotificationCenter.tsx frontend/ui/src/config/entitlement.ts frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/modules/loaders.ts frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/SettingsScreen.tsx frontend/ui/src/services/apiClient.ts frontend/ui/src/services/desktopSession.ts frontend/ui/src/services/discovery.ts frontend/ui/src/services/updates.ts frontend/ui/src/services/wsClient.ts frontend/ui/src/lazyScreens.ts frontend/ui/src/theme/fonts.ts frontend/web/api/callback.ts frontend/web/api/webhook.ts frontend/web/src/components/AppScreenshots.tsx frontend/web/src/components/DownloadStats.tsx frontend/web/src/lib/usageStats.ts frontend/web/src/pages/Pricing.tsx
+backend/ai/tests/test_KP_ai_router_analysis_ends.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_KP_api_server_ai_session_others.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_KP_api_server_import_at.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_KP_auth_token_and_fail_closed_paths.py :: backend/server/src/pemf_backend/security/auth.py
+backend/server/tests/test_KP_backend_service_startup_helpers.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_KP_credential_manager_behavior.py :: backend/server/src/pemf_backend/security/credential_manager.py
+backend/server/tests/test_KP_headless_db_maintenance_life_error_paths.py :: backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
+backend/server/tests/test_KP_headless_services_mosquitto_watch.py :: backend/server/src/pemf_backend/network/headless_services.py
+backend/server/tests/test_KP_production_config_load_and_key.py :: backend/server/src/pemf_backend/common/production_config_manager.py
+backend/server/tests/test_KP_secrets_manager_error_paths.py :: backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_KP_sensor_recorder_day_and_error_paths.py :: backend/server/src/pemf_backend/device/sensor_recorder.py
+backend/server/tests/test_KP_sqlcipher_util_migrate_lock_paths.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_KP_sync_worker_cloud_sync.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_KP_system_router_error_paths.py :: backend/server/src/pemf_backend/api/system_router.py
+backend/server/tests/test_KP_tunnel_manager_tunnel_lifecycle.py :: backend/server/src/pemf_backend/network/tunnel_manager.py
+backend/server/tests/test_KP_update_manager_ota_error_paths.py :: backend/server/src/pemf_backend/update/update_manager.py
+backend/server/tests/test_KRD1_pairing_survives_update_persist.py :: launcher/core/src/install.rs
+backend/server/tests/test_LE1_LAN_only_paired_device_Y329.py :: frontend/ui/src/services/tourGateway.ts
+tools/build/tests/test_OF1_SOF7_SEGGER_permit_flasher_not_in_release.py :: frontend/ui/src/config/company.ts
+backend/server/tests/test_OTB_T9b_ALL_PETRI_mode.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/build/tests/test_OYZ4_TA_license_texts_in_pack_and_setup.py :: backend/server/src/pemf_backend/common/package_paths.py
+launcher/tests/test_R4C_launcher_stale_indicators.py :: launcher/app/src/shell.rs
+tools/ci/tests/test_SHP13_screen_scan_gate.py :: frontend/ui/src/components/domain/SettingsSections.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/config/access.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/HistoryScreen.tsx frontend/ui/src/types/domain.ts
+launcher/tests/test_SHP1_launcher_paused_download_shows_resume.py :: launcher/app/src/shell.rs launcher/app/src/main.rs
+backend/server/tests/test_SHP22_device_notice_sync_shape.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
+launcher/tests/test_SHP3_launcher_window_opened_only_once_loaded.py :: launcher/core/src/backend.rs
+launcher/tests/test_S_LN5_multi_account_clinic_in_install_doc.py :: launcher/core/src/install.rs launcher/core/src/share.rs
+backend/ai/tests/test_T2D2_cabin_camera_choice_and_1080p.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
+backend/ai/tests/test_T3_Y191_petri_YOLO_min_conf_0_6.py :: backend/server/src/pemf_backend/ai/ai_pro_target.py
+backend/server/tests/test_T3_Y193_petri_only_plate_reject_text.py :: backend/server/src/pemf_backend/ai/ai_gate_text.py
+backend/server/tests/test_TA_T5_device_code_8_chars.py :: frontend/ui/src/services/pairing.ts
+backend/server/tests/test_TD3_estop_board_STOP_NACK_is_no_confirm.py [ÇEVRİLDİ] :: frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/hooks/useTeardownGuard.ts frontend/ui/src/services/emergencyStop.ts
+backend/server/tests/test_TD9_live_mode_token_per_minute_Y148.py :: frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/liveFrame.ts
+backend/server/tests/test_TY2b_live_field_drive_mode_in_session_reject.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_Tb_stm_flash_picks_by_STLINK_serial_T3.py :: backend/server/src/pemf_backend/update/stm_flash.py
+launcher/tests/test_UX062_launcher_ready_screen_plain_weekly_backup.py :: launcher/app/src/shell.rs
+frontend/ui/tests/test_UX064_launcher_uninstall_path_in_detail.py :: frontend/ui/src/components/ui/SelectBar.tsx
+launcher/tests/test_UX065_launcher_color_unity.py :: frontend/ui/src/theme/tokens.ts
+frontend/ui/tests/test_UX078_launcher_preassessment_wording.py :: frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/config/access.ts
+backend/server/tests/test_YC0_Y370_version_2_4_0_move.py :: launcher/core/src/manifest.rs
+frontend/ui/tests/test_YC0b_phone_versionCode_passes_LE2_test_build.py :: frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/services/mobileUpdate.ts
+tools/ci/tests/test_YC1c_Y439_cov_tolerance.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_YH_A2_pdf_no_treatment_Y163.py :: backend/server/src/pemf_backend/reports/pdf_report_generator.py
+launcher/tests/test_YH_A4_launcher_ready_text_tells_truth.py :: launcher/app/src/shell.rs
+frontend/ui/tests/test_YH_B5_auth_page_deploy.py :: frontend/ui/auth-pages/reset.html frontend/ui/auth-pages/verified.html
+backend/server/tests/test_YH_C2_runbook_token_ledger_bad.py :: backend/server/src/pemf_backend/security/token.py
+backend/server/tests/test_YH_D1_rc_version_keeps_local_install.py :: launcher/core/src/flow.rs launcher/core/src/manifest.rs
+tools/build/tests/test_YH_D1_release_notes_2_langs.py :: frontend/ui/src/services/mobileUpdate.ts
+backend/server/tests/test_YH_SYH1_buildId_tells_running_package.py :: launcher/core/src/install.rs
+launcher/tests/test_YH_SYH2_silent_uninstall_backend_port_deleted_data_kept.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_YH_Y296_interactive_uninstall_unchecked_port_deleted.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_YLI_A3_9_launcher_flash_texts_critical.py :: launcher/app/src/main.rs launcher/app/ui/index.html
+launcher/tests/test_YLI_O1_uninstall_approval_matches_NSIS_box.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_estop_visible_in_history.py :: backend/server/src/pemf_backend/api/system_router.py
+backend/server/tests/test_startup_DB_not_open_estop_alive.py :: launcher/app/src/main.rs
+backend/server/tests/test_heavy_import_no_race.py :: backend/server/src/pemf_backend/ai/heavy_import.py backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_ai_analysis_patient_id.py :: frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/lastResult.ts
+backend/server/tests/test_ai_report_pdf.py :: backend/server/src/pemf_backend/api/api_server.py
+frontend/ui/tests/test_ai_hardware_badge_noise.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+backend/server/tests/test_ai_embedded_gpu_parity.py :: backend/server/src/pemf_backend/ai/ai_client.py backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+backend/server/tests/test_ai_image_encode_quality.py :: backend/server/src/pemf_backend/api/ai_router.py
+frontend/ui/tests/test_ai_image_stage_anchors.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/ui/ImageStage.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/cameraBox.ts
+backend/server/tests/test_ai_prep_inventory.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_ai_frame_size.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/utils/cameraBox.ts
+backend/server/tests/test_ai_microservice_modality_gate.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_ai_panel_feed.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_cat_ai_pro_drive_default.py :: launcher/core/src/install.rs
+frontend/ui/tests/test_ai_pro_ui_profile_table.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/ai/ai_pro_target.py frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/aiProProfiles.ts frontend/ui/src/components/domain/aipro/TargetPicker.tsx frontend/ui/src/components/domain/aipro/CalibrationBadge.tsx frontend/ui/src/components/domain/aipro/ModelChoiceCards.tsx frontend/ui/src/screens/AiHubScreen.tsx
+backend/server/tests/test_ai_pro_staged_flow.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/AiProPanel.tsx
+frontend/ui/tests/test_ai_pro_reject_reason_label_tells_truth_C2_1_14.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/AiSpecApprovalModal.tsx
+backend/server/tests/test_ai_pro_provider_delegation.py :: backend/server/src/pemf_backend/ai/ai_pro_target.py
+backend/server/tests/test_ai_pro_drive_invariants.py :: backend/server/src/pemf_backend/ai/ai_pro_target.py backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_ai_pro_web_prep.py :: frontend/ui/src/components/domain/AiProPanel.tsx
+backend/ai/tests/test_ai_service_8100_gate.py :: backend/server/src/pemf_backend/ai/image_domain.py backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_field_key_not_taken_on_import_A21.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_allowed_hosts_rebinding.py :: launcher/core/src/install.rs
+backend/server/tests/test_api_port_error_text_right_on_two_installs_DEV_D5a.py :: backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_ui_font_scale_gate.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/components/domain/SessionProgressCard.tsx frontend/ui/src/theme/fonts.ts frontend/ui/src/theme/tokens.ts
+launcher/tests/test_background_download_gauge.py [ÇEVRİLDİ] :: launcher/app/src/shell.rs launcher/app/src/main.rs
+backend/server/tests/test_at_rest_encryption_rollout.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py launcher/core/src/install.rs
+backend/server/tests/test_MQTT_broker_setting_dead_D6_16.py :: backend/server/src/pemf_backend/api/settings_router.py backend/server/src/pemf_backend/common/production_config_manager.py
+backend/server/tests/test_backend_no_stale_48C_interlock_landmark_L1_7_2.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_maint_one_deleter_sensor_contract_D244.py :: backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
+backend/server/tests/test_stale_device_shown.py :: frontend/ui/src/services/deviceRegistry.ts
+backend/server/tests/test_doc_anchors_and_backup_claim_D6_07.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/network/auto_discovery.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/security/credential_manager.py
+tools/ci/tests/test_doc_labels_not_stale.py :: backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_doc_small_stale_bits_D6_71.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/live_state.py
+tools/dev/tests/test_scripts_open.py :: backend/server/src/pemf_backend/security/secrets_manager.py backend/server/src/pemf_backend/security/source_crypto.py
+firmware/tests/test_coil_count_one_source.py :: frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/services/coilVisibility.ts
+backend/server/tests/test_coil_topology.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_bad_numeric_flag_no_estop_kill.py :: backend/server/src/pemf_backend/security/entitlement.py backend/server/src/pemf_backend/security/token.py launcher/core/src/backend.rs
+tools/build/tests/test_build_AI_gate_tied_to_own_process_and_gate_terms_D428.py :: backend/server/src/pemf_backend/api/system_router.py
+tools/build/tests/test_build_tools_doc_and_operator_note_real_D6_51.py :: backend/server/src/pemf_backend/security/source_crypto.py
+backend/server/tests/test_cloud_multi_clinic_isolation.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/thdb_schema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_cloud_inventory_dev_label.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_cloud_signup_state.py :: frontend/ui/src/services/cloudSignup.ts
+tools/i18n/tests/test_c_strip_not_applied_to_python_OB1.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py
+tools/i18n/tests/test_c_strip_rejects_python_source_at_runtime_C2_2_6.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py frontend/ui/src/components/domain/ObservationNotesModal.tsx
+backend/server/tests/test_runtime_pip_ban.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/event_bus.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/network/sync_worker.py
+backend/ai/tests/test_core_model_resolve.py :: launcher/core/src/install.rs
+tools/build/tests/test_changelog_buildid_label.py :: launcher/core/src/flow.rs launcher/core/src/install.rs
+tools/ci/tests/test_ci_dependency_closure.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/token.py
+backend/server/tests/test_ckd_categorical_unknown_value_reject_D6_20.py :: frontend/ui/src/screens/AiHubScreen.tsx
+launcher/tests/test_client_ui_plain_words.py [ÇEVRİLDİ] :: launcher/app/ui/index.html
+backend/ai/tests/test_cv_common_one_impl.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_data_dir_migration.py :: launcher/core/src/install.rs
+backend/server/tests/test_database_README_and_mixed_titles_real_D6_60.py :: backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/session/session_manager.py
+frontend/ui/tests/test_dema_README_tells_truth_L1_7_7.py :: backend/server/src/pemf_backend/api/api_server.py
+frontend/ui/tests/test_dema_messages_P1.py [ÇEVRİLDİ] :: frontend/dema-simulator/src/App.tsx frontend/dema-simulator/src/main.tsx frontend/web/src/App.tsx frontend/web/src/main.tsx
+backend/server/tests/test_audit_other_items_measured.py :: backend/server/src/pemf_backend/ai/ai_pro_target.py backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/treatment_history_db.py
+frontend/ui/tests/test_support_mail_one_source.py :: frontend/ui/src/config/company.ts frontend/web/src/components/DownloadButtons.tsx frontend/web/src/pages/Download.tsx
+backend/server/tests/test_support_package_EXE_flag_field_D6_47.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_export_save_to_disk.py :: launcher/app/src/main.rs
+tools/ci/tests/test_verify_status_conflict.py :: backend/server/src/pemf_backend/backend_service.py launcher/core/src/install.rs
+frontend/ui/tests/test_touch_target_gate.py :: frontend/ui/src/components/ui/Chip.tsx frontend/ui/src/components/ui/IconButton.tsx
+backend/server/tests/test_loop_error_notice_no_kill.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/field/efield_live.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/network/tunnel_manager.py backend/server/src/pemf_backend/update/update_manager.py
+backend/server/tests/test_plain_text_db_not_quarantined.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_plain_backup_flag_one_name.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_schema.py backend/server/src/pemf_backend/database/treatment_history_db.py launcher/core/src/backend.rs
+backend/server/tests/test_efield_live_WS_feed_Y212.py :: backend/server/src/pemf_backend/api/api_server.py
+tools/ci/tests/test_hand_mirrors_same.py :: backend/server/src/pemf_backend/ai/clinical_min.py backend/server/src/pemf_backend/maintenance/data_export.py frontend/ui/src/components/domain/BackupPassphraseDialog.tsx frontend/ui/src/config/company.ts frontend/ui/src/services/desktopSession.ts frontend/ui/src/services/supabaseAuth.ts frontend/ui/src/utils/ckdPrecheck.ts frontend/web/src/config.ts launcher/app/src/shell.rs launcher/app/ui/index.html launcher/core/src/auth.rs
+tools/ci/tests/test_eslint_commit_gate_YS1d.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/app/_layout.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/utils/controlMemory.ts frontend/web/src/App.tsx
+firmware/tests/test_esp_ack_success_visible.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/services/wsClient.ts
+firmware/tests/test_esp_unattended_time_cap.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py
+firmware/tests/test_esp_command_id_firmware_model.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_estop_access_2026_09_04.py [ÇEVRİLDİ] :: frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/hooks/useStmUnknown.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/services/coilVisibility.ts
+firmware/tests/test_firmware_no_stale_48C_interlock_L1_7_2.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
+firmware/tests/test_firmware_freq_raise_duty.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
+backend/server/tests/test_firmware_manager.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_firmware_manifest_no_rule_split_D156.py :: backend/server/src/pemf_backend/update/update_manager.py
+tools/build/tests/test_frontend_one_source.py :: frontend/ui/src/services/netDiag.ts frontend/ui/src/utils/soundLoad.ts launcher/core/src/flow.rs
+tools/ci/tests/test_gitleaks_config_compiles.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_half_migration_db_not_lost.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_schema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_migration_backup_after_column_step_doc_real_D6_61.py :: backend/server/src/pemf_backend/database/thdb_schema.py
+launcher/tests/test_update_install_lock.py [ÇEVRİLDİ] :: launcher/app/src/shell.rs launcher/app/src/main.rs launcher/core/src/install.rs
+backend/server/tests/test_update_ends_auth.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/update_router.py
+backend/server/tests/test_trust_boundary_doc_default_install_D6_05.py :: backend/server/src/pemf_backend/api/patient_router.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/security/auth.py
+backend/server/tests/test_gzip_compress.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_patient_list_unreadable_not_empty_D266b.py :: backend/server/src/pemf_backend/api/patient_router.py frontend/ui/src/screens/PatientScreen.tsx
+backend/server/tests/test_patient_search_tr.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/reports/pdf_report_generator.py frontend/ui/src/utils/findNormalize.ts
+launcher/tests/test_error_message_clear.py [ÇEVRİLDİ] :: launcher/core/src/flow.rs launcher/core/src/net.rs
+backend/server/tests/test_hotspot_autostart.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/backend_service.py frontend/ui/src/components/domain/GatewayStatusPanel.tsx
+tools/i18n/tests/test_i18n_estop_critical_pattern_everywhere.py :: frontend/ui/src/components/domain/SessionProgressCard.tsx frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/critical.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx
+tools/i18n/tests/test_i18n_ai_label_K7.py :: backend/server/src/pemf_backend/reports/ai_report_items.py frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/aiDetail.ts
+tools/i18n/tests/test_i18n_key_K3.py [ÇEVRİLDİ] :: frontend/ui/src/utils/sessionValueTag.ts
+tools/i18n/tests/test_i18n_tools.py :: backend/server/src/pemf_backend/ai/clinical_min.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/session/session_status.py frontend/dema-simulator/src/App.tsx frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/screens/AuthScreen.tsx frontend/web/src/App.tsx frontend/web/src/pages/Home.tsx launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_i18n_auth_page.py :: frontend/ui/auth-pages/reset.html frontend/ui/auth-pages/verified.html
+tools/i18n/tests/test_i18n_same_K1.py :: launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_i18n_estop_latch_action_code.py :: frontend/ui/src/components/ui/EstopLatchBand.tsx frontend/ui/src/types/domain.ts
+tools/i18n/tests/test_i18n_crit_K5.py :: frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/critical.ts
+tools/i18n/tests/test_i18n_launcher_infra.py :: launcher/app/src/shell.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/lang.rs
+tools/i18n/tests/test_i18n_pack_K6.py :: backend/server/src/pemf_backend/common/translate.py frontend/dema-simulator/src/i18n/index.ts frontend/dema-simulator/src/main.tsx frontend/ui/app/_layout.tsx frontend/ui/src/i18n/index.ts frontend/ui/src/i18n/resources.ts frontend/web/src/i18n/index.ts frontend/web/src/i18n/resources.ts frontend/web/src/main.tsx launcher/app/ui/index.html launcher/core/src/lang.rs
+tools/i18n/tests/test_i18n_batch_tools.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/dema-simulator/src/i18n/flag.ts frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/flag.ts frontend/ui/src/i18n/resources.ts frontend/ui/src/screens/ControlScreen.tsx frontend/web/src/App.tsx frontend/web/src/i18n/flag.ts frontend/web/src/i18n/resources.ts frontend/web/src/pages/Legal.tsx launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_i18n_fixed_text_K2.py :: frontend/ui/src/screens/AuthScreen.tsx
+tools/i18n/tests/test_i18n_server_infra.py :: backend/server/src/pemf_backend/common/translate.py
+tools/build/tests/test_inno_code_builds.py :: launcher/app/windows/hooks.nsi
+tools/build/tests/test_inno_install_coil_safety.py :: backend/server/src/pemf_backend/backend_service.py launcher/app/windows/hooks.nsi
+backend/server/tests/test_install_backend_service_port_busy_stop_no_touch_D5M2.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_offline_and_esp_off.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/patient_database.py
+launcher/tests/test_cancel_while_paused.py :: launcher/app/src/main.rs
+frontend/ui/tests/test_jest_no_virtual_mock_if_installed_KP6.py :: frontend/ui/src/services/discovery.ts
+backend/server/tests/test_token_docs_same_as_code_key_D6_45.py :: backend/server/src/pemf_backend/security/token.py
+backend/server/tests/test_token_manager.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/web/src/config.ts
+frontend/ui/tests/test_shell_bands_one_size_D5_08.py :: frontend/ui/src/components/ui/AppShell.tsx
+frontend/ui/tests/test_shell_inner_scroll_gate.py :: frontend/ui/src/components/domain/DevicePairingGuide.tsx frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/HistoryScreen.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/SensorMonitorScreen.tsx frontend/ui/src/screens/SettingsScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx
+backend/server/tests/test_other_behavioral.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+launcher/tests/test_uninstall_KVKK_place_context_L7.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
+launcher/tests/test_uninstall_order_no_comment.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_uninstall_full_clean.py :: launcher/app/src/shell.rs launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/firewall.rs
+backend/server/tests/test_uninstall_backup_record_PS51_turkish_E2_2_2.py :: launcher/core/src/install.rs
+launcher/tests/test_uninstall_orphan_process_clean.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/network/headless_services.py launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/backend.rs
+backend/server/tests/test_closed_session_not_resealed_by_recovery_C2_2_4.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_shutdown_stop_idle_latch_not_on_disk.py :: launcher/core/src/backend.rs
+frontend/ui/tests/test_scope_ownership.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/session_router.py frontend/ui/src/components/domain/PatientGate.tsx frontend/ui/src/tutorial/tourCard.ts frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx frontend/ui/src/utils/patientScope.ts frontend/ui/src/utils/lastResult.ts
+backend/server/tests/test_quarantine_no_key_encrypted_DB_kept_D204.py :: backend/server/src/pemf_backend/database/patient_database.py
+backend/server/tests/test_quarantine_reader_no_bricking.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_record_time_dst.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_discovery_break_unique_secret.py :: backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/zeroconf_singleton.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_auth_db_prefix_two_langs_P1.py :: frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/context/OperatorContext.tsx frontend/ui/src/utils/liveFrame.ts frontend/ui/src/utils/patientScope.ts
+backend/server/tests/test_clamp_doc_three_way_split_D6_04.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/stm32_protocol_limits.py backend/server/src/pemf_backend/security/entitlement.py
+backend/server/tests/test_root_anchor_free_of_depth.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/reports/pdf_report_generator.py
+backend/server/tests/test_console_window.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/hidden_process.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_blind_handler_classifier_stack_info_dead_path_E2313.py :: backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_kpi_chart_gate.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx
+backend/server/tests/test_usage_counter_skips_DEV_rows_D6_13.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_recovery_EXE_path_as_launcher_no_full_key_print_E238.py :: launcher/core/src/install.rs launcher/core/src/platform.rs
+backend/server/tests/test_recovery_code_on_same_text_change_E2_1_9.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py
+backend/server/tests/test_recovery_envelope_robust.py :: backend/server/src/pemf_backend/maintenance/support_bundle.py
+launcher/tests/test_install_lock_in_all_flows.py :: launcher/app/src/shell.rs launcher/app/src/main.rs
+backend/server/tests/test_kvkk_transfer_claims.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/system_router.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_session.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/maintenance/kvkk_anonymization.py backend/server/src/pemf_backend/network/sync_worker.py
+launcher/tests/test_launcher_firmware_rollback_Y16_Y81_L2.py :: launcher/app/src/main.rs launcher/core/src/backend.rs
+launcher/tests/test_launcher_firewall_tests_never_read_real_firewall_D5.py :: launcher/core/src/firewall.rs
+launcher/tests/test_launcher_download_check.py [ÇEVRİLDİ] :: launcher/app/src/shell.rs launcher/app/src/main.rs
+launcher/tests/test_launcher_allow_wrapper_shadow_exit_code_D5_J3.py :: launcher/app/src/shell.rs launcher/app/src/main.rs
+backend/server/tests/test_launcher_guide_profile_and_link_truth_D6_68.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/device/live_state.py
+launcher/tests/test_launcher_nsis_messages_P1.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_launcher_approval_rollback_paths.py :: launcher/app/src/main.rs
+launcher/tests/test_launcher_responsive_gate.py :: launcher/app/src/shell.rs launcher/app/src/main.rs launcher/app/ui/index.html
+launcher/tests/test_launcher_rust_core_messages_P1.py :: launcher/core/src/flow.rs
+launcher/tests/test_launcher_rust_app_messages_P1.py [ÇEVRİLDİ] :: launcher/app/src/shell.rs launcher/app/src/main.rs
+launcher/tests/test_launcher_site_path_contract.py :: frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx frontend/web/src/context/AuthModal.tsx frontend/web/src/pages/AuthRoute.tsx launcher/app/ui/index.html
+launcher/tests/test_linux_runtime_absent_by_choice.py :: launcher/core/src/manifest.rs
+frontend/ui/tests/test_literature_target_contract.py :: frontend/ui/src/screens/ControlScreen.tsx
+backend/server/tests/test_no_logging_but_blind_handler.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/production_config_manager.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_ai_history.py backend/server/src/pemf_backend/database/thdb_audit.py backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/support_bundle.py backend/server/src/pemf_backend/maintenance/telemetry.py backend/server/src/pemf_backend/network/auto_discovery.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/mqtt_id.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/network/tunnel_manager.py backend/server/src/pemf_backend/network/zeroconf_singleton.py backend/server/src/pemf_backend/reports/pdf_report_generator.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/session/session_manager.py backend/server/src/pemf_backend/update/firmware_manager.py
+backend/server/tests/test_make_base_zip_single_truth.py :: backend/server/src/pemf_backend/common/path_utils.py
+tools/build/tests/test_manifest_same_package_url.py :: launcher/core/src/manifest.rs launcher/core/src/net.rs
+backend/ai/tests/test_service_envelope_parity.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+frontend/ui/tests/test_modal_scrollable_gate.py [ÇEVRİLDİ] :: frontend/ui/src/components/UpgradeModal.tsx frontend/ui/src/components/domain/AiSpecApprovalModal.tsx frontend/ui/src/components/ui/ImageStage.tsx frontend/ui/src/components/ui/ScrollableModalCard.tsx
+launcher/tests/test_model_sha_invalidate_order.py :: launcher/core/src/flow.rs
+backend/server/tests/test_mt_dose_honesty.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/reports/pdf_report_generator.py frontend/ui/src/screens/ControlScreen.tsx
+backend/server/tests/test_multipart_field_limit.py :: backend/server/src/pemf_backend/api/api_server.py
+launcher/tests/test_nsis_estop_sign_YLI_A3_3.py :: launcher/app/windows/hooks.nsi launcher/core/src/backend.rs
+launcher/tests/test_nsis_mosquitto_launcher_root_YLI_A3_4.py :: launcher/app/src/main.rs launcher/app/windows/hooks.nsi
+backend/server/tests/test_ota_host_pin_python_rust_mirror_D1109.py :: backend/server/src/pemf_backend/update/update_manager.py launcher/core/src/net.rs
+frontend/ui/tests/test_login_rotation_wired.py :: frontend/ui/src/services/desktopSession.ts launcher/app/src/shell.rs launcher/app/src/main.rs launcher/core/src/backend.rs launcher/core/src/secret_store.rs
+backend/server/tests/test_pdf_turkish_chars.py :: backend/server/src/pemf_backend/reports/pdf_report_generator.py
+backend/server/tests/test_pemf_simulate_one_source.py :: backend/server/src/pemf_backend/api/api_server.py
+launcher/tests/test_periodic_update_check.py [ÇEVRİLDİ] :: launcher/app/src/main.rs launcher/core/src/flow.rs launcher/core/src/install.rs
+backend/server/tests/test_petri_setting_params.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+backend/ai/tests/test_petri_plausibility.py :: backend/server/src/pemf_backend/ai/image_domain.py
+backend/server/tests/test_pii_retention_gate.py :: backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_prod_readiness_fixes.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_profile_split_SG_G1_G2.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/database/profile.py frontend/ui/src/PemfApp.tsx frontend/ui/src/context/UserModeContext.tsx frontend/ui/src/screens/AiHubScreen.tsx
+launcher/tests/test_profile_module_map.py :: launcher/core/src/install.rs
+launcher/tests/test_profile_package_root_files.py :: launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/extract.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/secret_store.rs
+tools/ci/tests/test_readme_all_paths_resolve_S242_6.py :: backend/server/src/pemf_backend/common/package_paths.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_recovery_reachable.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/maintenance/backup_recovery.py
+backend/ai/tests/test_renal_xai_unstable_absolute_scale_D6_64.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_resolve_device_no_secret_path_doc_right_D6_14.py :: frontend/ui/src/services/deviceRegistry.ts
+frontend/ui/tests/test_responsive_chart_gate.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/components/visual/RealtimeChart.tsx frontend/ui/src/components/visual/chartLayout.ts frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/screens/SensorMonitorScreen.tsx frontend/ui/src/utils/cameraBox.ts
+backend/server/tests/test_rollback_wal_cleanup.py :: backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/security/auth_db.py
+backend/server/tests/test_runbook_migration_undo_side_files_Y128.py :: backend/server/src/pemf_backend/database/thdb_schema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+launcher/tests/test_runtime_rollback_loop_wired.py [ÇEVRİLDİ] :: launcher/app/src/shell.rs launcher/app/src/main.rs launcher/core/src/flow.rs
+launcher/tests/test_health_db_gate_wired.py :: launcher/app/src/main.rs launcher/core/src/backend.rs
+backend/server/tests/test_fake_success_session.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/SessionDetailModal.tsx
+backend/ai/tests/test_scratch_endpoint.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_session_status_tag.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/database/thdb_session.py backend/server/src/pemf_backend/database/treatment_history_db.py frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/utils/sessionRow.ts
+backend/server/tests/test_session_mode_target_tag_P1.py :: backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/reports/pdf_report_generator.py backend/server/src/pemf_backend/session/session_status.py frontend/ui/src/utils/sessionValueTag.ts
+backend/server/tests/test_session_plans_SHP24.py :: backend/server/src/pemf_backend/api/session_plan_router.py frontend/ui/src/services/therapyLimits.ts
+backend/server/tests/test_secrets_manager_linux_stable_machine_id_D412.py :: backend/server/src/pemf_backend/security/secrets_manager.py
+launcher/tests/test_self_update_screen_lock.py :: launcher/app/src/main.rs
+backend/server/tests/test_locked_schema_migration_loud_D224.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/thdb_schema.py
+backend/server/tests/test_sensor_recorder.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/sensor_recorder.py
+backend/server/tests/test_silent_swallow_not_dangerous.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_plain_DB_alert_tells_PII_in_clear_text_D6_11.py :: backend/server/src/pemf_backend/database/thdb_ai_history.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_session.py backend/server/src/pemf_backend/database/treatment_history_db.py
+tools/ci/tests/test_dirs_thought_deletable_alive.py :: backend/server/src/pemf_backend/ai/__init__.py backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_sim_within_truth.py :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/CoilParameterPanel.tsx
+frontend/web/tests/test_site_launcher_mock_profile_names_SON.py :: frontend/web/src/components/LauncherMock.tsx
+backend/server/tests/test_site_security_claim_matches_app_D6_32.py :: backend/server/src/pemf_backend/api/api_server.py
+frontend/web/tests/test_site_package_sizes.py :: frontend/web/src/config.ts launcher/core/src/disk.rs
+frontend/web/tests/test_site_legal_last_update_sealed_D6_33.py :: frontend/web/src/config.ts frontend/web/src/pages/Legal.tsx
+backend/server/tests/test_sqlcipher_key_place_doc_and_message_D6_09.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_sqlcipher_migrate_body_doc_D6_10.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/database/backup_file.py
+backend/server/tests/test_stm32_source_parity.py :: backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/stm32_protocol_limits.py
+backend/server/tests/test_stm_firmware_compat_gate.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/headless_core.py
+backend/server/tests/test_stm_id_script_package_size_not_stale.py :: backend/server/src/pemf_backend/device/stm32_id.py
+backend/server/tests/test_stm_reset_feed_one_helper.py :: backend/server/src/pemf_backend/headless_core.py
+backend/server/tests/test_stm_compat_check_2026_09_03.py :: backend/server/src/pemf_backend/api/system_router.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_stm_flash_safety.py :: backend/server/src/pemf_backend/update/stm_flash.py
+frontend/ui/tests/test_supabase_reads_via_rpc.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/ui/src/context/EntitlementContext.tsx frontend/web/api/_lib/util.ts
+backend/server/tests/test_supabase_sql_invariants.py :: backend/server/src/pemf_backend/security/token.py
+frontend/ui/tests/test_version_drift_security_contract.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/VersionGapBanner.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/hooks/useHardwareRunning.ts frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/services/apiClient.ts frontend/ui/src/services/backendPlace.ts frontend/ui/src/services/config.ts frontend/ui/src/services/discovery.ts frontend/ui/src/services/pairing.ts frontend/ui/src/services/wsClient.ts
+tools/build/tests/test_release_note_A47_thermal_guard_claim_SON.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
+backend/server/tests/test_full_cleanup_token_three_paths_old_install_E2_2_5.py :: backend/server/src/pemf_backend/security/token.py
+tools/ci/tests/test_moved_dir_not_in_live_code.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/package_paths.py backend/server/src/pemf_backend/modules/module_driver.py backend/server/src/pemf_backend/security/auth.py frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx
+backend/server/tests/test_teardown_authentication.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_teardown_nssm_behavior_pwsh.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_treatment_db_stays_split.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/thdb_ai_history.py backend/server/src/pemf_backend/database/thdb_maint.py backend/server/src/pemf_backend/database/thdb_audit.py backend/server/src/pemf_backend/database/thdb_outbox.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_session.py backend/server/src/pemf_backend/database/thdb_schema.py backend/server/src/pemf_backend/database/thdb_telemetry.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_tier_pay_as_you_go_def.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/web/src/config.ts
+tools/ci/tests/test_tools_doc_and_diagnosis_real_D6_55.py :: backend/server/src/pemf_backend/device/stm32_transport.py
+backend/server/tests/test_bulk_delete.py :: frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx frontend/ui/src/services/bulkDelete.ts
+frontend/ui/tests/test_ui_no_thermal_interlock_claim_A47_L1_7_2.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx
+backend/server/tests/test_update_rollback.py :: launcher/core/src/net.rs
+tools/build/tests/test_producer_id.py :: frontend/web/src/config.ts
+backend/ai/tests/test_production_weight_in_package_not_from_tree_4B24.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_version_visibility.py :: frontend/web/src/config.ts launcher/core/src/install.rs
+backend/server/tests/test_xai_other_group_a.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/ai/tests/test_xai_sound_no_map_AI1_X7.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/build/tests/test_release_runbook_tag.py :: launcher/core/src/net.rs
+backend/server/tests/test_backup_counters.py :: frontend/ui/src/screens/SettingsScreen.tsx
+backend/server/tests/test_upload_format_doc_after_D413_4B31.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/security/encrypted_import.py
+tools/testkit/src/pemf_testkit/shared/YH_SYH2_silent_uninstall_backend_port_deleted_data_kept.py :: launcher/app/windows/hooks.nsi
+tools/testkit/src/pemf_testkit/shared/startup_DB_not_open_estop_alive.py :: launcher/core/src/backend.rs
+tools/testkit/src/pemf_testkit/shared/ai_embedded_gpu_parity.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/testkit/src/pemf_testkit/shared/kvkk_transfer_claims.py [ÇEVRİLDİ] :: frontend/web/src/pages/Legal.tsx
+tools/testkit/src/pemf_testkit/shared/nsis_estop_sign_YLI_A3_3.py :: launcher/app/windows/hooks.nsi

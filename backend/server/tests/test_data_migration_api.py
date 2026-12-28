@@ -66,7 +66,7 @@ def test_yanlis_onay_metni_REDDEDILIR(client):
 
 def test_tekil_silme_calisir(client):
     # ⚠️ D2.20 (A-10 · Y83): tekil silme KİMLİK ister ve yalnız kimliğin kaydını siler (sahipsiz kayıt tekil silinmez).
-    # Bu dosya İŞLEVİ test eder; kapsam kapısı backend/server/tests/test_ai_gecmisi_SILME_KAPSAMI_jetondan_D220.py'de. Ortam operatörsüz
+    # Bu dosya İŞLEVİ test eder; kapsam kapısı backend/server/tests/test_ai_history_delete_scope_by_token_D220.py'de. Ortam operatörsüz
     # (Kural 2): kimlik = beyan.
     i = _analiz_ekle(client, "SilinecekHasta", operator_email="dr.tek@klinik.com")
     r = client.post("/api/ai/log/delete", json={"id": i, "operator_email": "dr.tek@klinik.com"})

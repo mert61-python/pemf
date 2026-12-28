@@ -26,10 +26,10 @@
 #       ⚠️ Taban isaretinde ters / dondurulmus kagidi kod ANLAMAZ (T2B B3) — yeri ve yonu camda bantla isaretli kalir.
 #
 # ⚠️ Kamera ya da isaret kaydirilirsa qr_to_origin / fixed_position / to_marker / to_origin yeniden olculur.
-#    Kapi: backend/ai/tests/test_kabin_config_65x50x50.py (dosya adi tarihce; olculer guncel).
+#    Kapi: backend/ai/tests/test_cabin_config_65x50x50.py (dosya adi tarihce; olculer guncel).
 #
 # BASILI ISARET: backend/ai/src/pemf_ai/PEMF_ArUco_Marker_5X5_50_ID0_10cm_A4.pdf (%100 olcekte bas, cetvelle dogrula)
-#   — uretim: tools/dev/kabin_marker_a4.py. Kilavuz: backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md
+#   — uretim: tools/dev/cabin_marker_a4.py. Kilavuz: backend/ai/src/pemf_ai/CABIN_SETUP_GUIDE.md
 # =============================================================================
 
 
@@ -71,7 +71,7 @@ camera:
 
   # Chessboard kalibrasyon ciktisi. Yoksa to_marker_cm'den approx turetilir.
   # Uretim: python calibrate_camera.py --images chess/ --pattern 9x6 --square-cm 2.5
-  intrinsics_npz: cv_ortak/kalibrasyon/pusat_fhd_1920x1080_M2.npz   # T2D-2: Pusat FHD 1920×1080 (Tezgâh-2 M2, f=1279,8); göreli → YAML dizini, yoksa pemf_ai kökü; kenar oranı farklı karede yaklaşık K
+  intrinsics_npz: cv_common/calibration/pusat_fhd_1920x1080_M2.npz   # T2D-2: Pusat FHD 1920×1080 (Tezgâh-2 M2, f=1279,8); göreli → YAML dizini, yoksa pemf_ai kökü; kenar oranı farklı karede yaklaşık K
 
 
 # =============================================================================

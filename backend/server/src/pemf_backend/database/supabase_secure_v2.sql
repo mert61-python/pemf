@@ -84,14 +84,14 @@ revoke all on function public.upsert_device(text,text,text,text,integer,text,tex
 grant execute on function public.upsert_device(text,text,text,text,integer,text,text) to anon;
 
 -- NOT: resolve_device DEĞİŞMEDİ ve cihaz-sırrı (p_secret) İSTEMEZ. İKİ dalı var (`supabase_devices.sql`, canlıda
--- `infra/supabase/resolve_device_bayat_gorunur.sql`): TAM 8 (eski kurulumlarda 6) karakterli PAIRING-KODU (operatörün paylaştığı;
--- TA T5 · `infra/supabase/cihaz_kodu_8_karakter.sql`) YA DA TAM device_id.
+-- `infra/supabase/resolve_device_stale_visible.sql`): TAM 8 (eski kurulumlarda 6) karakterli PAIRING-KODU (operatörün paylaştığı;
+-- TA T5 · `infra/supabase/device_code_8_chars.sql`) YA DA TAM device_id.
 -- ⚠️ D6.14 (B-3.61): device_id dalı SIRSIZDIR — device_id'yi bilen herkes (yukarıda: device_id GİZLİ DEĞİL) kod OLMADAN
 -- son 30 günde görülmüş TEK cihazın tunnel_url / local_ip'sini okur; tünel-URL okuması pairing koduyla KAPILI DEĞİLDİR.
 -- Dal BİLEREK korunur: eşleşmiş mobil uygulama kayıtlı kimlikle yeniden bağlanır (`frontend/ui/src/services/deviceRegistry.ts`
 -- `uzakCihaziKimlikleCoz` → `getRemoteUrlForDevice`). Tünel adresi tek başına yetki VERMEZ: tünel açıkken cihaz API'sinde
 -- kimlik doğrulama ZORUNLU (`backend_service._force_auth_for_tunnel`). Liste dökme YOK (tam eşleşme, tek satır).
--- Kapı: backend/server/tests/test_resolve_device_SIRSIZ_dal_belgede_DOGRU_D6_14.py
+-- Kapı: backend/server/tests/test_resolve_device_no_secret_path_doc_right_D6_14.py
 -- (Rate-limit: SQL'de değil; Supabase → Auth/Edge Functions rate-limit veya API-gateway ile; not düşüldü.)
 
 -- ── patients/sessions RPC'leri v2: p_secret doğrulaması ─────────────────────
@@ -132,7 +132,7 @@ begin
   -- SQLite tablosundan gelir ve orada AUTOINCREMENT'tir → her klinik 1,2,3… kullanır.
   -- `on conflict (id)` iken ikinci kliniğin seansı SESSİZCE yazılmıyordu (ne INSERT, ne
   -- UPDATE, ne hata). Anahtar `(device_id, id)` yapıldı; göç:
-  -- `infra/supabase/seans_kimligi_bilesik_anahtar.sql`.
+  -- `infra/supabase/session_id_composite_key.sql`.
   on conflict (device_id, id) do update set
     end_time=excluded.end_time, duration_minutes=excluded.duration_minutes, session_status=excluded.session_status
   where public.treatment_sessions.device_id = p_device_id;

@@ -34,7 +34,7 @@ export function useStageHeight(): number {
 }
 
 /**
- * GALERİ TAVANI — çok panelli AI galerisi için (`GorselSahne`).
+ * GALERİ TAVANI — çok panelli AI galerisi için (`ImageStage`).
  *
  * ⚠️ SAHİP BİLDİRİMİ (2026-09-12): "daha büyük olmalı ve responsive korunmalı". Galeri artık
  * analiz sonucunun ASIL okuma yüzeyi; üstelik yüksekliğinden bir de kontrol satırı (oklar +

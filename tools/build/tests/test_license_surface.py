@@ -5,7 +5,7 @@
 DURUM: ürün kapalı kaynak, `.pyd` ile tersine mühendisliğe karşı korunmuş ve ücretli abonelikle
 satılıyor. Buna rağmen yayınlanan `base-deps.zip` içinde **AGPL-3.0** lisanslı `ultralytics`
 (321 dosya) dağıtılıyor. AGPL, türev çalışmanın kaynağının alıcıya açılmasını şart koşar; yani
-bu teorik değil GERÇEKLEŞMİŞ bir uyumsuzluktur (bkz. `docs/AGPL-KARARI.md`).
+bu teorik değil GERÇEKLEŞMİŞ bir uyumsuzluktur (bkz. `docs/AGPL-DECISION.md`).
 
 ⚠️ BU TESTLER SORUNU ÇÖZMEZ. Karar hukuk + bütçe işidir (ticari lisans / ONNX'e taşıma).
 Bu dosyanın işi, yüzeyin **sessizce büyümesini** engellemektir: bugün bilinen tek istisna
@@ -18,8 +18,9 @@ import zipfile
 
 import pytest
 
-from pemf_testkit import capraz, kok
-from pemf_testkit.ortak.license_surface import _BILINEN_ISTISNALAR, PAKET, _paket_kopyleft, yeni_kopyleft_YOK
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
+from pemf_testkit.shared.license_surface import _BILINEN_ISTISNALAR, PAKET, _paket_kopyleft, yeni_kopyleft_YOK
 
 KOK = kok()
 
@@ -37,19 +38,19 @@ def _paket_lisanslari():
     (`{ultralytics}`). Yani yaşanmış bir ihlal değil, GELECEK için açık bir delikti —
     `License-Expression: AGPL-3.0` diyen yeni bir paket bu kapıya GÖRÜNMEZ olurdu.
 
-    Ayrıştırıcı artık `tools/release/lisans_envanteri_uret.py`de TEK yerde; NOTICE üreteci de
+    Ayrıştırıcı artık `tools/release/license_inventory.py`de TEK yerde; NOTICE üreteci de
     aynı fonksiyonu kullanıyor. (Kendi kopyasını yazmak, bu deponun 2026-09-15'te üç ayrı
     noktada ölçtüğü "aynı kural iki yerde → sessizce ayrıştı" arızasını tekrarlardı.)
     """
-    from tools.release.lisans_envanteri_uret import paket_lisanslari
+    from tools.release.license_inventory import paket_lisanslari
 
     return {ad: lic for ad, (_surum, lic) in paket_lisanslari(PAKET).items()}
 
 
 def _kopyleft_mu(lisans: str) -> bool:
-    """TEK KAYNAK: sınıflandırıcı `tools/release/lisans_envanteri_uret.py`de (D4.08, 2026-10-10). LGPL KASITLI DIŞARIDA:
+    """TEK KAYNAK: sınıflandırıcı `tools/release/license_inventory.py`de (D4.08, 2026-10-10). LGPL KASITLI DIŞARIDA:
     dinamik bağlamada kapalı kaynak ürünle birlikte dağıtılabilir ve bu projede öyle kullanılır."""
-    from tools.release.lisans_envanteri_uret import kopyleft_mu
+    from tools.release.license_inventory import kopyleft_mu
 
     return kopyleft_mu(lisans)
 
@@ -82,7 +83,7 @@ def test_bilinen_istisna_HALA_GECERLI(paket_gerekli):
     kalan = _BILINEN_ISTISNALAR & kopyleft
     assert kalan == _BILINEN_ISTISNALAR, (
         f"Bu istisnalar artık pakette YOK: {sorted(_BILINEN_ISTISNALAR - kopyleft)}. "
-        "Sorun çözülmüşse istisna listesinden çıkarın ve docs/AGPL-KARARI.md'yi kapatın."
+        "Sorun çözülmüşse istisna listesinden çıkarın ve docs/AGPL-DECISION.md'yi kapatın."
     )
 
 
@@ -127,7 +128,7 @@ def test_KARSIT_KANIT_kopyleft_OLMAYAN_lisans_kopyleft_SAYILMAZ(lisans):
 def test_KRITIK_sahte_pakette_GPL_bagimlilik_YAKALANIR(tmp_path):
     """Uçtan uca (paket GEREKMEZ — CI'da koşar): sahte `base-deps.zip`te iki dist-info; gerçek ayrıştırıcı +
     sınıflandırıcı ikisini de kopyleft bulmalı (`License: GPL` + GPLv3 sınıflandırıcısı; PEP 639 bileşik ifade)."""
-    from tools.release.lisans_envanteri_uret import paket_lisanslari
+    from tools.release.license_inventory import paket_lisanslari
 
     sahte = tmp_path / "base-deps.zip"
     with zipfile.ZipFile(sahte, "w") as z:
@@ -166,7 +167,7 @@ def test_NOTICE_uyumu_SAGLADIGINI_IDDIA_ETMEZ():
 def test_karar_notu_VAR_ve_agirlik_lisansini_ISARETLER():
     """Ağırlık lisansı nüansı denetimde YOKTU ve (b) seçeneğini geçersiz kılabilir —
     karar notunda mutlaka bulunmalı."""
-    p = KOK / "docs" / "AGPL-KARARI.md"
+    p = KOK / "docs" / "AGPL-DECISION.md"
     assert p.exists(), "karar notu yok"
     metin = p.read_text(encoding="utf-8")
     assert "ağırlık" in metin.lower(), "onceden egitilmis agirlik lisansi nuansi yazilmamis"

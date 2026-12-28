@@ -10,8 +10,8 @@ import base64
 
 import numpy as np
 import pytest
-from pemf_ai.cv_ortak import pemf_kapisi
-from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
+from pemf_ai.cv_common import pemf_gate
+from pemf_ai.inference_scratch_assay import inference_scratch_assay as m
 
 from pemf_testkit import kok
 
@@ -85,7 +85,7 @@ def analyze(monkeypatch):
     from fastapi.testclient import TestClient
     from pemf_backend.api import ai_router, api_server
 
-    image = kok() / "backend" / "ai" / "tests" / "xai_veri" / "yara_0H_kesit_640x600.png"
+    image = kok() / "backend" / "ai" / "tests" / "xai_data" / "wound_0H_crop_640x600.png"
     payload = base64.b64encode(image.read_bytes()).decode()
     monkeypatch.setattr(ai_router, "ai_service_enabled", lambda: False)
     monkeypatch.setattr(ai_router, "_scratch_kullanildi", lambda: None)
@@ -123,7 +123,7 @@ def test_the_no_cell_message_is_readable_in_both_languages(analyze):
 
 def test_the_service_without_a_catalog_says_the_same_in_turkish(monkeypatch, tmp_path):
     import cv2
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     path = tmp_path / "a.png"
     cv2.imwrite(str(path), np.full((64, 80, 3), 120, np.uint8))
@@ -136,7 +136,7 @@ def test_the_service_without_a_catalog_says_the_same_in_turkish(monkeypatch, tmp
 @pytest.mark.parametrize("chosen, assumed", [(True, False), (False, True), (None, True)])
 def test_a_chosen_corner_is_not_reported_as_an_assumption(chosen, assumed):
     plate = {"plate_type": "24"} | ({} if chosen is None else {"a1_secildi": chosen})
-    codes = [v["kod"] for v in pemf_kapisi.varsayimlar({"plate": plate, "classification": {}}, model="petri")]
+    codes = [v["kod"] for v in pemf_gate.varsayimlar({"plate": plate, "classification": {}}, model="petri")]
     assert ("a1_kosesi" in codes) is assumed and "kanser_esikleri" in codes
 
 

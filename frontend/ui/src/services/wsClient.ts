@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { serviceConfig } from "@/services/config";
-import { guvensizBaglantiBildir, soketAdresiGuvenliMi } from "@/services/duzHttpKapisi";
+import { guvensizBaglantiBildir, soketAdresiGuvenliMi } from "@/services/plainHttpGate";
 
 // ─── Message types from the bridge ───────────────────────────────────────────
 export type WsMessageType =

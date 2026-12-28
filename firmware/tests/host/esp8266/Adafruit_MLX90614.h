@@ -1,4 +1,4 @@
-/* firmware/tests/host/esp8266 — Adafruit_MLX90614 taklidi (sıcaklık; değer/arıza `sensor_kosum.cpp` modelinden). */
+/* firmware/tests/host/esp8266 — Adafruit_MLX90614 taklidi (sıcaklık; değer/arıza `sensor_run.cpp` modelinden). */
 #ifndef PEMF_HOST_MLX90614_H
 #define PEMF_HOST_MLX90614_H
 

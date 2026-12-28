@@ -20,7 +20,7 @@ import {
   pushDesktopSession,
   type DesktopSession,
 } from "@/services/desktopSession";
-import { epostaAnahtari, parkEt, parkHesaplari, parktanCikar, type ParkHesap } from "@/services/hesapDeposu";
+import { epostaAnahtari, parkEt, parkHesaplari, parktanCikar, type ParkHesap } from "@/services/accountBox";
 import {
   etkinOturum,
   hesabaGec as hesabaGecServisi,
@@ -28,7 +28,7 @@ import {
   parkHesabindanCik,
   tumParkHesaplardanCik,
   type GecisSonucu,
-} from "@/services/hesapGecisi";
+} from "@/services/accountHop";
 import { dropHeldForm, holdOpenForm, keepHeldFormFor } from "@/utils/heldPatientForm";
 
 interface AuthContextValue {
@@ -131,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // `INITIAL_SESSION(null)` gibi "oturum yok" olayları onu DÜŞÜRMEZ — yalnız açık çıkış (SIGNED_OUT / logout).
   const cevrimdisiRef = useRef<AuthSession | null>(null);
   // ── CH1 · Y151 ÇOKLU HESAP ─────────────────────────────────────────────────────────────────
-  // Park edilmiş (etkin OLMAYAN) hesapların e-postaları; belirteçler `services/hesapDeposu`ta (supabase-js ile AYNI güvenli depo).
+  // Park edilmiş (etkin OLMAYAN) hesapların e-postaları; belirteçler `services/accountBox`ta (supabase-js ile AYNI güvenli depo).
   const [parkListesi, setParkListesi] = useState<string[]>([]);
   const [hesapEkleniyor, setHesapEkleniyor] = useState(false);
   const hesapEkleniyorRef = useRef(false);

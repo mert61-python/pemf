@@ -5,7 +5,7 @@
 INC-C-39 kökü: "arka uç durduruldu" ve "kapalı kaldı" iki ayrı bayraktı; akışlar elle kuruyordu ve unutulan her kolda (İptal · seçim ekranı ·
 duraklatılmışken çıkış · düşen Başlat / Onar · `rollback_error`) ekran "PEMF Vet çalışıyor" demeye devam ediyordu — açık pencere ölü arka uca
 bağlıyken ACİL DURDUR ve sensörler çalışmaz. Kural burada DAVRANIŞLA ölçülür: `index.html`'in GERÇEK işlevleri, sahte DOM, Rust yanıtının sırası
-senaryoda (`pemf_testkit.baslatici_sira_duzenegi`). Aynı dosyada aynı pakete giren ekran işleri: DC-01 (ikinci pencere) · DC-03 (ileti duruma
+senaryoda (`pemf_testkit.launcher_order_rig`). Aynı dosyada aynı pakete giren ekran işleri: DC-01 (ikinci pencere) · DC-03 (ileti duruma
 bağlı) · DC-04 (Onar / iptal sonrası ortam) · DC-07 (güvenlik duvarı okunamadı) · DC-08 (paket kurulamadı) · BG85 / 86 / 97 / 98 · TG 60-62.
 """
 
@@ -14,8 +14,8 @@ import re
 
 import pytest
 
-from pemf_testkit import baslatici_sira_duzenegi as d
-from pemf_testkit import capraz
+from pemf_testkit import cross as capraz
+from pemf_testkit import launcher_order_rig as d
 
 _needs_node = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 _LANGS = ["tr", "en"]

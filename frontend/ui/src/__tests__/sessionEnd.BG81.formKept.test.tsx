@@ -14,8 +14,8 @@ jest.mock("@/services/supabaseAuth", () => ({
 }));
 let mockSaved: unknown = null;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => false, clearDesktopSession: jest.fn(async () => {}), pushDesktopSession: jest.fn() }));
-jest.mock("@/services/hesapGecisi", () => ({ etkinOturum: jest.fn(), hesabaGec: jest.fn(), hesapKimliginiDusur: jest.fn(), parkHesabindanCik: jest.fn(), tumParkHesaplardanCik: jest.fn(async () => {}) }));
-jest.mock("@/services/hesapDeposu", () => ({ epostaAnahtari: (e?: string) => (e || "").trim().toLowerCase(), parkEt: jest.fn(), parkHesaplari: jest.fn(async () => []), parktanCikar: jest.fn(async () => {}) }));
+jest.mock("@/services/accountHop", () => ({ etkinOturum: jest.fn(), hesabaGec: jest.fn(), hesapKimliginiDusur: jest.fn(), parkHesabindanCik: jest.fn(), tumParkHesaplardanCik: jest.fn(async () => {}) }));
+jest.mock("@/services/accountBox", () => ({ epostaAnahtari: (e?: string) => (e || "").trim().toLowerCase(), parkEt: jest.fn(), parkHesaplari: jest.fn(async () => []), parktanCikar: jest.fn(async () => {}) }));
 const mockPost = jest.fn();
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async (yol: string) => (yol === "/patients" ? { status: "success", data: [{ id: "h1", name: "Mia", species: "Kedi", weight: "4", operator_email: "a@x.com" }] } : null)),
@@ -43,7 +43,7 @@ jest.mock("@/components/ui/AppShell", () => ({
     return children;
   },
 }));
-// jest `import()` çalıştıramaz → tembel ekranlar eşzamanlı yüklenir (KP3-PemfApp-yonlendirici ile aynı yöntem).
+// jest `import()` çalıştıramaz → tembel ekranlar eşzamanlı yüklenir (KP3-PemfApp-router ile aynı yöntem).
 jest.mock("react", () => {
   const R = jest.requireActual("react");
   const lazy = (f: () => unknown) => {
@@ -55,15 +55,15 @@ jest.mock("react", () => {
   return { ...R, lazy, default: { ...R, lazy } };
 });
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
-jest.mock("@/components/ui/EstopMandalBandi", () => ({ EstopMandalBandi: () => null }));
+jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 jest.mock("@/screens/DashboardScreen", () => ({ DashboardScreen: () => null }));
 jest.mock("@/screens/AiHubScreen", () => ({ AiHubScreen: () => null }));
 jest.mock("@/hooks/useSessionEndNotice", () => ({ useSessionEndNotice: () => {} }));
-jest.mock("@/hooks/useBildirimDokunma", () => ({ useBildirimDokunma: () => {} }));
-jest.mock("@/ogretici/OgreticiContext", () => ({ OgreticiProvider: ({ children }: { children: unknown }) => children }));
-jest.mock("@/ogretici/OgreticiKatmani", () => ({ OgreticiKatmani: ({ children }: { children: unknown }) => children }));
-jest.mock("@/ogretici/TanitimOnerisi", () => ({ TanitimOnerisi: () => null }));
-jest.mock("@/components/domain/IlkGirisAdKlinik", () => ({ IlkGirisAdKlinik: () => null, adKlinikSorulsunMu: () => false, adKlinikAtlandiMi: async () => true }));
+jest.mock("@/hooks/useNoticeTap", () => ({ useNoticeTap: () => {} }));
+jest.mock("@/tutorial/TutorialContext", () => ({ OgreticiProvider: ({ children }: { children: unknown }) => children }));
+jest.mock("@/tutorial/TutorialLayer", () => ({ TutorialLayer: ({ children }: { children: unknown }) => children }));
+jest.mock("@/tutorial/TourRecommend", () => ({ TourRecommend: () => null }));
+jest.mock("@/components/domain/FirstLoginForm", () => ({ FirstLoginForm: () => null, adKlinikSorulsunMu: () => false, adKlinikAtlandiMi: async () => true }));
 jest.mock("@/screens/WelcomeScreen", () => ({
   WelcomeScreen: () => {
     const R = require("react"); const { Pressable } = require("react-native"); const { useUserMode } = require("@/context/UserModeContext");
@@ -78,7 +78,7 @@ import i18n from "i18next";
 
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthGate } from "@/PemfApp";
-import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { tanitimDeposu } from "@/tutorial/tourCard";
 import { dropHeldForm } from "@/utils/heldPatientForm";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);

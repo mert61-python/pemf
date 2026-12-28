@@ -15,7 +15,7 @@ import types
 import numpy as np
 from pemf_backend.ai import ai_pro_measurement_time
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 
 PLAN = [0.30] * 7
 #: (model, hedef) — kedide 0 "Tüm Vücut"tur.
@@ -103,8 +103,9 @@ def install(
     ns, monkeypatch, cabin: SimulatedCabin, model: str, organ: int, *, minutes: int = 20, db_session_id=None
 ) -> dict:
     """Onaylı seansı + döngü globallerini yazar, saati bağlar; döngü mührünü döner."""
-    from pemf_backend.ai import ai_pro_hedef, ai_pro_surus_muhasebesi
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.ai import ai_pro_drive_accounting
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
+    from pemf_backend.device import estop_latch
 
     ap.muhurlu_seans_yaz(ns.api, model=model, onay_hedefi=organ, sure_dk=minutes, db_session_id=db_session_id)
     for provider in ai_pro_hedef.SAGLAYICILAR.values():
@@ -119,7 +120,7 @@ def install(
     monkeypatch.setattr(ns.air.cv2, "VideoCapture", lambda *a, **k: cabin)
     clock = types.SimpleNamespace(time=lambda: 1.7e9 + cabin.t, monotonic=lambda: cabin.t, sleep=cabin.advance)
     monkeypatch.setattr(ns.air, "time", clock)
-    monkeypatch.setattr(ai_pro_surus_muhasebesi, "time", clock)
+    monkeypatch.setattr(ai_pro_drive_accounting, "time", clock)
     monkeypatch.setattr(ai_pro_measurement_time, "time", clock)
     ai_pro_measurement_time.forget()
     monkeypatch.setattr(
@@ -135,7 +136,7 @@ def install(
         "_ai_loop_active": True,
     }.items():
         monkeypatch.setattr(ns.air, name, value)
-    return {"nesil": estop_mandali.nesil(), "onay": "test-onay", "dongu": 76, "hedef": organ}
+    return {"nesil": estop_latch.nesil(), "onay": "test-onay", "dongu": 76, "hedef": organ}
 
 
 def run(

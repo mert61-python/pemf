@@ -256,12 +256,12 @@ def estimate_organs_pnp(kp_dict: dict, kp_conf: np.ndarray,
     # formülün tavanı (0,25 < güven eşiği → sürülmez), kabin koordinatı ÜRETİLMEZ. Gerçek kabinde doğrulama: Oturum 13.
     kabin_kalibre = bool(cabin_active and perspective is not None and "organs_cabin_cm" in perspective)
     # FK · K1 (KD-3b'nin kedi karşılığı): ArUco / perspektif kabin çözümü YOKSA ve çağıran GEÇERLİ bir sabit düzlem haritası verdiyse
-    # (`cv_ortak.sabit_duzlem` — kabin kamerası + kalibrasyon kimliği / sahne denetimleri çağıranda) organ kabin konumu hedef düzleminden
-    # (`duzlem_organ`: yüzüstü yatış + ölçülen ölçek). Harita yoksa davranış AYNEN (kalibrasyonsuz, tavan 0,25).
+    # (`cv_common.fixed_plane` — kabin kamerası + kalibrasyon kimliği / sahne denetimleri çağıranda) organ kabin konumu hedef düzleminden
+    # (`plane_organ`: yüzüstü yatış + ölçülen ölçek). Harita yoksa davranış AYNEN (kalibrasyonsuz, tavan 0,25).
     duzlem = None
     harita = (cabin_params or {}).get("duzlem_harita")
     if not kabin_kalibre and harita is not None:
-        from .duzlem_organ import organ_kabin_konumlari
+        from .plane_organ import organ_kabin_konumlari
 
         merkez_px = project_3d_to_2d(np.zeros(3), s, R, t)[0]
         duzlem = organ_kabin_konumlari(harita, org_xy, org_3d[:, 1], s, merkez_px)

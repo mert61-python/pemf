@@ -5,7 +5,7 @@
 /**
  * BE 1 · Y229 — WEB'İN BAĞLANTI DAVRANIŞI DEĞİŞMEZ (makale B2 web istemcisinden ölçer). Telefon yolundaki iyimser kayıtlı adres,
  * 5 sn'lik hafif yoklama ve soğumayı atlayan tetikler YALNIZ yerel (Android / iOS) yolda; web kökenden (`window.location`) bağlanır.
- * Sahte ağ: `baglantiAparati.tsx` (backend KAPALI).
+ * Sahte ağ: `connectionRig.tsx` (backend KAPALI).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/services/apiClient", () => ({
@@ -20,7 +20,7 @@ import { render } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LiveDataProvider } from "@/context/LiveDataContext";
 import { serviceConfig } from "@/services/config";
-import { PC, Probe, SahteWS, ag, agiSifirla, ilerle, iz, iziSifirla, sahteFetch } from "./baglantiAparati";
+import { PC, Probe, SahteWS, ag, agiSifirla, ilerle, iz, iziSifirla, sahteFetch } from "./connectionRig";
 
 let origWS: unknown;
 let origFetch: unknown;

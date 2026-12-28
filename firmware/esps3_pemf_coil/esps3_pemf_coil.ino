@@ -170,7 +170,7 @@ static void magRaporla(const SensorReadings& r, const PWMState& pwm) {
 //
 // ⚠️ S3 MASAÜSTÜNE YAZAMAZ: mikrodenetleyicinin PC dosya sistemine erişimi yoktur. Bu yüzden
 // iş ikiye bölündü: kart veriyi AYRIŞTIRILABİLİR biçimde seri porta basar, PC tarafındaki
-// `tools/dev/b_kaydi_topla.py` her oturumu masaüstünde ayrı bir CSV'ye yazar. Kart tarafı hiçbir
+// `tools/dev/b_log_collect.py` her oturumu masaüstünde ayrı bir CSV'ye yazar. Kart tarafı hiçbir
 // yapılandırma istemez — reflash sonrası PWM başladığı anda kayıt akar.
 //
 // BİÇİM (üç satır türü, tek önek — PC ayrıştırıcısı bununla filtreler):

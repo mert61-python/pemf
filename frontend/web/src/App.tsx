@@ -9,7 +9,7 @@ import DownloadPage from './pages/Download'
 import Features from './pages/Features'
 import Pricing from './pages/Pricing'
 import Support from './pages/Support'
-import Odeme from './pages/Odeme'
+import Odeme from './pages/Pay'
 import { LegalPage } from './pages/Legal'
 import NotFound from './pages/NotFound'
 import { LEGAL_DOCS } from './config'
@@ -18,7 +18,7 @@ import { AuthModalProvider } from './context/AuthModal'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import ResetPassword from './pages/ResetPassword'
 import AuthRoute from './pages/AuthRoute'
-import SayfaMetasi from './components/SayfaMetasi'
+import PageMeta from './components/PageMeta'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -39,7 +39,7 @@ export default function App() {
             <a className="atla" href="#icerik">{t('ortak.icerigeGec')}</a>
             <ScrollToTop />
             {/* YH B2 / B3: sayfa başlığı + açıklama + Open Graph / Twitter + canonical / hreflang etkin dilde */}
-            <SayfaMetasi />
+            <PageMeta />
             <Header />
             <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
               <Routes>
@@ -55,7 +55,7 @@ export default function App() {
                 <Route path="/sifre-sifirla" element={<ResetPassword />} />
                 {/* Masaüstü uygulamasının hesap bağlantıları (launcher/app/ui/index.html `WEB + "…"`).
                     2026-09-07: `/register` ve `/forgot` sitede YOKTU → "Sayfa bulunamadı". Sahadaki
-                    uygulamalar bu yolları kullanıyor; kaldırılamaz. Kapı: launcher/tests/test_launcher_site_yol_sozlesmesi.py */}
+                    uygulamalar bu yolları kullanıyor; kaldırılamaz. Kapı: launcher/tests/test_launcher_site_path_contract.py */}
                 <Route path="/register" element={<AuthRoute kind="register" />} />
                 <Route path="/kayit" element={<AuthRoute kind="register" />} />
                 <Route path="/login" element={<AuthRoute kind="login" />} />

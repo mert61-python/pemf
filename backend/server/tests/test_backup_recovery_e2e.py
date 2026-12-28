@@ -48,7 +48,7 @@ def izole_sirlar(monkeypatch):
     monkeypatch.setattr(sm, "set_secret", lambda k, v: store.__setitem__(k, v))
     # 2-A inceleme A2-1.6: kurtarma `--yaz` anahtarları TEK yazımda (`set_secrets`) kaydeder; sahte aynı API'yi taşır.
     # Yazımın gerçekten "ya hepsi ya hiçbiri" olduğu alt katta (`_save`) ölçülür:
-    # test_alan_anahtari_ICE_AKTARMADA_alinmaz_A21.py::test_KRITIK_A16_…
+    # test_field_key_not_taken_on_import_A21.py::test_KRITIK_A16_…
     monkeypatch.setattr(sm, "set_secrets", lambda degerler: store.update(degerler))
     return store
 
@@ -142,8 +142,8 @@ def test_zarfsiz_yedek_yeni_makinede_ACILAMAZ(tmp_path, izole_sirlar, monkeypatc
 
 
 def test_kurtarma_araci_anahtarlari_yeni_makineye_yazar(tmp_path, izole_sirlar, monkeypatch):
-    """backend/server/src/pemf_backend/kurtarma.py --yaz gerçekten çalışmalı; operatörün elindeki tek arayüz bu."""
-    import pemf_backend.kurtarma as kurtarma
+    """backend/server/src/pemf_backend/recovery.py --yaz gerçekten çalışmalı; operatörün elindeki tek arayüz bu."""
+    import pemf_backend.recovery as kurtarma
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -162,7 +162,7 @@ def test_kurtarma_araci_anahtarlari_yeni_makineye_yazar(tmp_path, izole_sirlar, 
 def test_kurtarma_araci_MEVCUT_anahtarin_uzerine_yazmaz(tmp_path, izole_sirlar):
     """Veri kaybı koruması: üzerine yazmak, o anahtarla şifrelenmiş mevcut hasta
     verisini KALICI olarak açılamaz yapardı."""
-    import pemf_backend.kurtarma as kurtarma
+    import pemf_backend.recovery as kurtarma
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()
@@ -178,7 +178,7 @@ def test_kurtarma_araci_MEVCUT_anahtarin_uzerine_yazmaz(tmp_path, izole_sirlar):
 
 
 def test_kurtarma_araci_yanlis_kodda_hicbir_sey_yazmaz(tmp_path, izole_sirlar):
-    import pemf_backend.kurtarma as kurtarma
+    import pemf_backend.recovery as kurtarma
 
     app = tmp_path / "PEMF_GUI"
     app.mkdir()

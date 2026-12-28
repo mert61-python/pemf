@@ -4,7 +4,7 @@
 
 > ⚠️ Başlık uzun süre "taslak / 2026-07-21" kaldı ama gövde güncellendi: "Açık sorular"
 > bölümünde **2026-09-13 ölçümleri** var. Elle yazılan durum etiketleri gövdeyle birlikte
-> güncellenmez — tarih için git geçmişine bakın. Kapı: `tools/ci/tests/test_belge_etiketleri_bayatlamaz.py`
+> güncellenmez — tarih için git geçmişine bakın. Kapı: `tools/ci/tests/test_doc_labels_not_stale.py`
 **Kapsam:** Windows + macOS + Linux, **tek kaynak** · **Geriye dönük uyumlu**
 
 ## Neden yeniden yazıldı (tarihçe — v1.8.0)
@@ -65,7 +65,7 @@ kullanır, profil paketini **yeniden indirmez** (2 GB'a kadar gereksiz indirme o
 
 - **Önbellek (`cache\`) saklama kuralı:** başarılı kurulum / onarım / onaylanan güncelleme bittikten SONRA kurulum kökünün
   diskinde boş alan **< 20 GiB ya da < %15** ise (`disk::zip_silinmeli_mi`; sınır dahil değil, ölçülemeyen disk → silinmez),
-  kayıtlı sha'sı kurulu kayıtla (`installed_packages.json`) BİREBİR eşleşen zip'ler silinir (`onbellek::zip_saklamasini_uygula`).
+  kayıtlı sha'sı kurulu kayıtla (`installed_packages.json`) BİREBİR eşleşen zip'ler silinir (`cache::zip_saklamasini_uygula`).
   Hiçbir zaman silinmez: yarım indirme (`.part`), bekleyen güncellemenin zip'i (sha kurulu kayıtla eşleşmez), dosya listesi
   bilinmeyen profilin zip'i (kaldırma / yetim temizliği ona dayanır). Başarısız akışta kural ÇALIŞMAZ.
 - **Disk kapısı:** yer yetmezse "yetersiz disk" demeden önce aynı adayları siler (bu kurulumun gereken zip'leri hariç) ve
@@ -124,7 +124,7 @@ TAŞI" bloğunda duruyor):
 > **durur**. Ölçüldü (2026-09-17): yayındaki manifest `runtimes: []`, `layers` yalnız
 > `win-x64`; `pemf-update` deposunun altı release'inin hiçbirinde Linux varlığı yok.
 >
-> ⚠️ **`base-linux.zip`in yokluğu ARIZA DEĞİL, KARARDIR.** `DEPO-DENETIMI-2026-09-15.md`
+> ⚠️ **`base-linux.zip`in yokluğu ARIZA DEĞİL, KARARDIR.** `REPO-AUDIT-2026-09-15.md`
 > onu "KAYIP" diye işaretlemişti — **o bulgu yanlıştı** (bu satırı güncel sanmaktan doğdu).
 >
 > **Geri almak için:** paketleri CI ile üret (`linux-backend.yml` — ⚠️ **Y320 ile 26-11'de
@@ -187,7 +187,7 @@ hesabını kendi kullanıcı köküne DÜŞÜRMEZ — `C:\ProgramData` mirası (
 `<kök>\PEMF_GUI`'yi ilk hesaba kilitlediği için ikinci hesap hasta verisine erişemez (DB açılmaz — görünür arıza). Çok hesaplı klinik
 kurulumda paylaşılan grup ZORUNLU (Y96); grupsuz ikinci hesabın ne yapacağı sahip kararıdır (S-YLI.1).
 
-**İkinci Windows hesabı — otomatik paylaşılan grup (Y182 · D3 T-g, `launcher/core/src/paylasim.rs`):** launcher açılışta bu hesabın
+**İkinci Windows hesabı — otomatik paylaşılan grup (Y182 · D3 T-g, `launcher/core/src/share.rs`):** launcher açılışta bu hesabın
 `<kök>\PEMF_GUI`'yi listeleyip içine yazamadığını görürse (başka hesabın verisi) bildirim kutusunda nedeni ve KVKK sonucunu yazar
 ("hasta verisi gruptaki hesaplar arasında PAYLAŞILIR"); "Paylaşımı kur (yönetici)" TEK SEFERLİK yükseltilmiş PowerShell (UAC) koşar:
 `PEMF Data Users` yerel grubunu kurar (yoksa), bu hesabı (SID'i YÜKSELTİLMEMİŞ süreçten) ve `PEMF_GUI`'nin sahibini (`S-1-5-21-…` ise)
@@ -205,7 +205,7 @@ port KESİN ölüyse (bağlantı reddi) ve varsayılan portta kimliği doğrulan
 (yanıtsız yabancı bir servis güncellemeyi kilitlemesin).
 
 **Güncelleme onayı (GK · sahip Y253 / Y254, 2026-11-06 — 2026-08-08 "arka planda indir, sonraki açılışta kur" kararını DEĞİŞTİRİR):**
-sürüm denetiminden sonra güncelleme varsa kullanıcıya TEK pencerede sorulur (`guncelleme_ozeti` → `core::guncelleme_onayi::ozet`:
+sürüm denetiminden sonra güncelleme varsa kullanıcıya TEK pencerede sorulur (`guncelleme_ozeti` → `core::update_approval::ozet`:
 başlatıcı X → Y, uygulama A → B, bağımlılık paketi, kurulu profil paketleri, inecek toplam boyut, manifest `notes` / `notes_en`
 kısa notu). Soru açılışı BLOKLAMAZ (bilgi kutusunda kart; "Başlat" açık). Onaysız İNDİRME YOK; tek istisna ZORUNLU güncelleme
 (`min_supported_version` kurulu sürümden yeni): sorulmadan iner, ekranda bildirilir. "Şimdi değil" → indirme yok; sonraki açılışta
@@ -232,7 +232,7 @@ Sözleşme (yalnız yerel/LAN istek — tünele `null`): `GET /api/health` → `
 | `gerekce` | insan-okur neden (destek için) |
 | `uyum` | `true` uyumlu · `false` KESİN uyumsuz · `null` karar verilemedi (kural yok / sürüm okunamadı / manifest yok) |
 | `istemciGeriAlinmali` | `true` ⇔ `uyum=false` **ve** STM bağlı **ve** ileriye (firmware güncellemesiyle) gidilemiyor — plan `bekle`, ya da plan `firmware_guncelle` ama otomatik yakma KAPALI (**Y81**: açık `PEMF_FW_AUTO_UPDATE` ≠ `1` — kill-switch — ya da kaynak / tezgâh koşusu; kurulu üründe tanımsız = AÇIK, **Y321**) ya da bu SHA bir kez denenmiş (**Y80**). ⚠️ Yakıcı / ST-Link yoksa `false` (ileri gidilemez KESİN değil — BEKLE + ekranda eylem, OF1 e(i)) |
-| `uygulandi` / `hata` | son yakma denemesi (`hata` = `"[kod] …"`, kodlar `update/stm_yakma.py`); **Y80**: aynı SHA'lı ikili bir kez denenip kart hedef sürümü bildirmediyse `hata` "sürüm tutmadı — elle bakın: …" der ve o ikili bir daha OTOMATİK yakılmaz (kayıt `<veri kökü>\firmware_yedek\son_yakma.json`) |
+| `uygulandi` / `hata` | son yakma denemesi (`hata` = `"[kod] …"`, kodlar `update/stm_flash.py`); **Y80**: aynı SHA'lı ikili bir kez denenip kart hedef sürümü bildirmediyse `hata` "sürüm tutmadı — elle bakın: …" der ve o ikili bir daha OTOMATİK yakılmaz (kayıt `<veri kökü>\firmware_yedek\son_yakma.json`) |
 | `yedekOlcum` | **S-YLI.4** (yalnız-ek, YH B2): `true` ⇔ bu durum STM 20 sn içinde (`DONANIM_KARAR_YEDEK_S`) bağlanmadığı için yapılan YEDEK ÖLÇÜMDÜR — `kontrol_edildi=true` olsa da son karar DEĞİL, gerçek karar ilk el sıkışmada yazılır (o zaman `false`) |
 | `yakiliyor` | **Y82** (yalnız-ek): `true` ⇔ oto-firmware yakma penceresi AÇIK (MCU şu an yeniden programlanıyor). Okuma anında türetilir. Launcher kapanışta bunu görürse uyarır ve yakmanın bitmesini bekler; yakıcıyı (`STM32_Programmer_CLI`) öldürmez |
 | `yarimYakma` | **Y82** (yalnız-ek): `null` ya da önceki süreçte YARIDA KALAN yakmanın açılıştaki akıbeti `{sonuc, ayrinti}` — `tamamlanmis` (kart hedefi bildiriyor) · `geri_donuldu` (yedekten eski firmware geri yazıldı ve doğrulandı) · `elle` (otomatik yakma kapalı / STM bağlı değil — karta dokunulmadı; ayrıntı yedeğin yolunu söyler) · `basarisiz`. Kayıt `firmware_yedek\yarim_yakma.json`: yakmadan ÖNCE yazılır, doğrulamadan SONRA silinir |
@@ -345,4 +345,4 @@ mosquitto'yu yeniden başlatır) yardımcı süreçler kapatılır. Sebep: backe
 - [ ] `.dmg` içinde backend'in ilk açılışta karantina (`com.apple.quarantine`) sorunu —
       notarization kapsamı base paketini de kapsamalı mı?
       ⚠️ Bu soru **notarization'a bağlı** ve o da Apple geliştirici sözleşmesiyle bloke
-      (`docs/acik-isler-2026-09-12.md` C5). Sözleşme çözülmeden ölçülemez.
+      (`docs/open-items-2026-09-12.md` C5). Sözleşme çözülmeden ölçülemez.

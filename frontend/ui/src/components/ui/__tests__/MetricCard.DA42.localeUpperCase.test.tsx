@@ -4,7 +4,7 @@ import React from "react";
 import { render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import i18n from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { MetricCard } from "@/components/ui/MetricCard";
 
 afterEach(async () => {

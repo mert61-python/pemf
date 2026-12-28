@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 LANGS = ["tr", "en"]
 
@@ -23,7 +23,7 @@ LANGS = ["tr", "en"]
 @pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("size", [None, {}, {"uzun_mm": 90.0}, {"kisa_mm": 50.0, "uzun_mm": None}])
 def test_unknown_plate_size_is_not_written_as_question_marks(size, lang):
-    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     plan = ai_pro_hedef.plaka_engel_plani({"hata": "plate_geometry", "plaka_geometri": size})
     assert plan["engel"] == "plakaUyumsuz"
@@ -33,7 +33,7 @@ def test_unknown_plate_size_is_not_written_as_question_marks(size, lang):
 
 
 def test_known_plate_size_is_still_written():
-    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     plan = ai_pro_hedef.plaka_engel_plani(
         {"hata": "plate_geometry", "plaka_geometri": {"uzun_mm": 90.4, "kisa_mm": 50.0}}
@@ -48,8 +48,8 @@ KNOWN = "bagliDegil baglantiKoptu kartBulunamadi kartYanitsiz yanitYok kartSinir
 @pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("kind", ["baglanamadi", "surucuHatasi"])
 def test_module_board_errors_are_words_not_codes(kind, lang):
-    from pemf_backend.api import modul_router
-    from pemf_backend.modules.modul_kayit import ModulHatasi
+    from pemf_backend.api import module_router as modul_router
+    from pemf_backend.modules.module_registry import ModulHatasi
 
     token = ceviri.istek_dili_var.set(lang)
     try:
@@ -71,12 +71,12 @@ def test_every_code_of_the_sample_module_has_words():
     """Örnek modül yeni bir kod kazanırsa burada görülür (geliştirici onu örnek alır)."""
     import re
 
-    from pemf_backend.api import modul_router
+    from pemf_backend.api import module_router as modul_router
 
     from pemf_testkit import kok
 
-    folder = kok() / "backend" / "server" / "moduller" / "ornek"
-    text = (folder / "surucu.py").read_text(encoding="utf-8") + (folder / "sahte_kart.py").read_text(encoding="utf-8")
+    folder = kok() / "backend" / "server" / "modules" / "ornek"
+    text = (folder / "surucu.py").read_text(encoding="utf-8") + (folder / "fake_board.py").read_text(encoding="utf-8")
     codes = set(re.findall(r'SurucuHatasi\("(\w+)"\)|"hata": "(\w+)"', text))
     codes = {a or b for a, b in codes} - {"bilinmeyen"}
     assert len(codes) >= 6
@@ -122,7 +122,7 @@ def test_other_static_errors_are_not_turned_into_a_redirect(site):
 def test_the_app_root_uses_it():
     from pemf_backend.api import api_server
 
-    from pemf_testkit import capraz
+    from pemf_testkit import cross as capraz
 
     capraz.atla_yoksa("frontend/ui/dist/index.html")
     root = next(r for r in api_server.app.routes if getattr(r, "name", "") == "frontend")
@@ -133,9 +133,9 @@ def test_the_app_root_uses_it():
 @pytest.mark.parametrize("lang,button", [("tr", "İşaretleri denetle"), ("en", "Check markers")])
 @pytest.mark.parametrize("reason", ["yetersiz", "kamera_yeri", "isaret_yok", "aday", None])
 def test_without_a_cabin_setup_no_missing_button_is_named(monkeypatch, reason, lang, button):
-    from pemf_backend.ai import ai_pro_hedef
-    from pemf_backend.cabin import kabin_isaret_konumu as kik
-    from pemf_backend.cabin import kabin_kalibrasyonu as kk
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
+    from pemf_backend.cabin import cabin_calibration as kk
+    from pemf_backend.cabin import cabin_marker_pos as kik
 
     monkeypatch.setattr(kik, "_son", {"neden": reason} if reason else {})
     monkeypatch.setattr(kk._sd(), "yukle", lambda kok: (None, None))
@@ -152,13 +152,13 @@ def test_without_a_cabin_setup_no_missing_button_is_named(monkeypatch, reason, l
 
 
 def test_the_button_is_still_named_once_the_cabin_is_set_up():
-    from pemf_backend.cabin import kabin_isaret_konumu as kik
+    from pemf_backend.cabin import cabin_marker_pos as kik
 
     assert "'İşaretleri denetle'" in kik.eylem_metni("yetersiz")
 
 
 def test_warming_the_wound_model_is_not_a_paid_analysis():
-    from pemf_backend.security import jeton
+    from pemf_backend.security import token as jeton
 
     assert jeton._islem_turu("/api/ai/vision/scratch/isit") is None
     assert jeton._islem_turu("/api/ai/vision/scratch") is not None
@@ -166,7 +166,7 @@ def test_warming_the_wound_model_is_not_a_paid_analysis():
 
 # ── DS-14 ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_a_moments_lock_on_the_presets_file_is_retried(tmp_path, monkeypatch):
-    from pemf_backend.api import seans_sablonu_router as m
+    from pemf_backend.api import session_plan_router as m
 
     file = tmp_path / m.DOSYA_ADI
     file.write_text('{"surum": 1, "sablonlar": []}', encoding="utf-8")
@@ -185,7 +185,7 @@ def test_a_moments_lock_on_the_presets_file_is_retried(tmp_path, monkeypatch):
 
 
 def test_the_retry_gives_up_quickly():
-    from pemf_backend.api import seans_sablonu_router as m
+    from pemf_backend.api import session_plan_router as m
 
     assert 0.2 <= (m._OKU_DENEME - 1) * m._OKU_BEKLE_SN <= 0.5
 

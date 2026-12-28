@@ -15,13 +15,13 @@ import threading
 
 import httpx
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 logger = logging.getLogger("ai_client")
 
 #: DEV-D5.GPU (22-SON · D67 devri): GPU servisi (`backend/ai/src/pemf_ai_service/app.py`) katalog TAŞIMAZ → açıklama hatasını SABİT Türkçe metinle döndürür.
 #: İstemciye İSTEK dilinde gitsin diye yanıt burada katalog metnine çevrilir (gömülü yol `ai_router` ile AYNI anahtarlar). Servisin metni
-#: eşleme ANAHTARIDIR — değişirse kapı kırmızı (`backend/server/tests/test_ai_servisi_XAI_HATASI_istek_dilinde_DEV_D5_GPU.py`).
+#: eşleme ANAHTARIDIR — değişirse kapı kırmızı (`backend/server/tests/test_ai_service_XAI_error_request_lang_DEV_D5_GPU.py`).
 _XAI_HATA_METINLERI = {
     "Açıklama üretilemedi": "ai.sonuc.aciklamaUretilemedi",
     "Açıklama en fazla 25 hastalık CSV için üretilir (IG maliyeti).": "ai.hata.xaiEnFazla25",

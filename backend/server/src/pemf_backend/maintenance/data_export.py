@@ -28,7 +28,7 @@ import json
 import os
 from typing import Any, Dict
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 MAGIC = b"PEMFDATA1"
 SALT_LEN = 16

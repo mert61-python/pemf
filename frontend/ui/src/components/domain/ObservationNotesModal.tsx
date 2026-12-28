@@ -65,7 +65,7 @@ export function ObservationNotesModal({
   const [saving, setSaving] = useState(false);
   // ⚠️ Y116 (S-B2B2.1): kayıtlı operatörlü klinikte sunucu kimliksiz notu 428 ile reddeder. Pencere tam ekran örtüdür — üst
   // bardaki operatör çipine ULAŞILAMAZ; bu yüzden 428'de not KORUNUR ve operatör PENCERENİN İÇİNDE seçilir (sonraki "Kaydet"
-  // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.operatorSectirir.web.test.tsx
+  // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.asksOperator.web.test.tsx
   const [kimlikIstemi, setKimlikIstemi] = useState("");
 
   const toggle = (r: string) =>

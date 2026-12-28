@@ -16,7 +16,7 @@
  * ⚠️ MUTASYON: `contentWidth < COMPACT_CONTENT` koşulu silinirse tablet satırı, `isShort`
  * kaldırılırsa yatay telefon satırı KIRILIR.
  */
-import { cihaziKur } from "@/theme/__tests__/olcek";
+import { cihaziKur } from "@/theme/__tests__/scale";
 
 afterEach(() => {
   jest.resetModules();

@@ -20,7 +20,7 @@
 // denetimi + kurulum dizinine ACL). İkisi de "kapat-aç" akışında çalışır → tam olarak 2 pencere.
 //
 // ⚠️ Windows'ta süreç başlatan HER yer bunu kullanmalı; `Command::new` doğrudan çağrılmamalı.
-// `tests/konsol_penceresi.rs` kaynakta çıplak `Command::new` kalmadığını denetler.
+// `tests/console_window.rs` kaynakta çıplak `Command::new` kalmadığını denetler.
 
 /// Konsol penceresi AÇMADAN çalışan bir komut. Windows dışında düz `Command`.
 pub fn gizli_komut<S: AsRef<std::ffi::OsStr>>(program: S) -> std::process::Command {

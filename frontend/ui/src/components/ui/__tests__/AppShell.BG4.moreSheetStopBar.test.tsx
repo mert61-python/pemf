@@ -40,7 +40,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AppShell } from "@/components/ui/AppShell";
-import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
+import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { spacing } from "@/theme/tokens";
 
 const T = (k: string) => i18n.t(k as never) as unknown as string;

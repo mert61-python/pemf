@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from pemf_testkit import i18n_yardimci as iy
+from pemf_testkit import i18n_helper as iy
 from pemf_testkit import kok
 
 ROOT = kok()
@@ -23,7 +23,7 @@ def _row(text: str, number: str) -> str:
 
 
 def test_field_checklist_uses_the_labels_on_screen():
-    md, html = _read("docs/SAHA-TEST-LISTESI.md"), _read("docs/saha-test-listesi.html")
+    md, html = _read("docs/FIELD-TEST-LIST.md"), _read("docs/field-test-list.html")
     hotspot = iy.katalog("arayuz")["ayarlar.sistemDurumu.kablosuzBaglanti"]
     band = iy.katalog("arayuz")["bant.surumFarki.baslik"].split(":")[0]
     launcher = iy.katalog("launcher")
@@ -40,7 +40,7 @@ def test_field_checklist_uses_the_labels_on_screen():
     [("notes", "bu kutu", "veteriner profilinde"), ("notes_en", "this box", "veterinarian profile")],
 )
 def test_243_note_says_which_phone_and_where_it_is_not_shown(field, box, profile):
-    note = json.loads(_read("docs/surum_notlari.json"))["app"]["2.4.3"][field]
+    note = json.loads(_read("docs/release_notes.json"))["app"]["2.4.3"][field]
     explanation = re.search(r"\((?:telefon|phone) = ([^)]*)\)", note).group(1)
     assert box in explanation and profile in explanation
     if field == "notes":

@@ -21,7 +21,8 @@ import subprocess
 import pytest
 
 import pemf_testkit
-from pemf_testkit import capraz, suit_dosyasi
+from pemf_testkit import cross as capraz
+from pemf_testkit import suit_dosyasi
 
 W = pemf_testkit.kok() / ".github" / "workflows"
 KOK = W.parent.parent
@@ -117,7 +118,7 @@ def test_pull_request_de_tetikler(dosya):
 #: CH2 (istem 99 · Y438): + `backend-parca` (backend süiti K paralel parça + toplama; `backend` artık BİRLEŞTİRME işi — gerekli ad aynı).
 BEKLENEN_ISLER = {"backend-parca", "backend", "launcher", "sir-taramasi", "firmware", "ozet"}
 #: CH2: backend testleri parça işinde koşar; bu adım (tek satır) süitin pytest adımıdır.
-_TEST_ADIMI = "python tools/ci/ci_kisitli_belirtec.py pytest @ci_parca.txt"
+_TEST_ADIMI = "python tools/ci/ci_limited_token.py pytest @ci_parca.txt"
 #: CH2: parça işinin ağır adımları boş parçada (küçük küme) atlanır — Windows koşulu AYNEN, yalnız bu ek.
 _WIN_PARCA = "runner.os == 'Windows' && env.CI_PARCA_BOS != '1'"
 
@@ -230,11 +231,11 @@ def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS
 
 #: YS1k: `makensis` isteyen kurucu kanca testleri — CI'da NSIS yokken "makensis yok" diye ATLIYORLARDI (17 test).
 _NSIS_ISTEYENLER = (
-    "test_18K_K1_nsis_estop_VARSAYILAN_port.py",
-    "test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py",
-    "test_YH_Y296_etkilesimli_kaldirma_ISARETSIZ_backend_port_SILINIR.py",
-    "test_i18n_launcher_altyapi.py",
-    "test_kaldirma_yetim_surec_temizligi.py",
+    "test_18K_K1_nsis_estop_default_port.py",
+    "test_YH_SYH2_silent_uninstall_backend_port_deleted_data_kept.py",
+    "test_YH_Y296_interactive_uninstall_unchecked_port_deleted.py",
+    "test_i18n_launcher_infra.py",
+    "test_uninstall_orphan_process_clean.py",
 )
 
 
@@ -375,7 +376,7 @@ def test_KRITIK_alt_dizinde_KOK_DISI_github_yapilandirmasi_KALMAZ(dizin):
 def test_backend_pytest_kosar():
     # CH2: parça işi kendi dosya listesini koşar; TAM süit referansı toplama parçasının hedefsiz (pyproject `testpaths`) toplamasıdır (KAYBOLAN test denetimi)
     assert _TEST_ADIMI in _adimlar("backend-parca")
-    assert "hedef=(); [" in _adimlar("backend-parca") and "ci_junit_birlestir.py toplama" in _adimlar("backend-parca")
+    assert "hedef=(); [" in _adimlar("backend-parca") and "ci_junit_merge.py toplama" in _adimlar("backend-parca")
 
 
 # ── SIR TARAMASI (2026-08-09 denetimi, Tier 3) ──────────────────────────────
@@ -463,7 +464,7 @@ _SABIT_YANLIS = re.compile(r"^\s*(false|0|\$\{\{\s*(false|0)\s*\}\})\s*$", re.I)
 BLOKLAMAYAN_IZINLI = {
     # Biçim kontrolü bilgi amaçlı (lint işi `ruff check` ile bloklar).
     ("lint.yml", "ruff", "Ruff format check (bilgi amaçlı — hata verse de iş başarısız olmaz)"): {"|| true"},
-    # (CT2 e · Y326 katman 8: pip-audit artık BLOKLAYICI — gerekçeli liste tools/ci/audit_borcu.json; eski bilgi-amaçlı izin KALKTI.)
+    # (CT2 e · Y326 katman 8: pip-audit artık BLOKLAYICI — gerekçeli liste tools/ci/audit_debt.json; eski bilgi-amaçlı izin KALKTI.)
     # Tarayıcı kurulamazsa görünüm kapısı kendisi "ATLANDI" der (exit 3 → uyarı); kapının kendisi bloklar.
     ("site.yml", "site", "Tarayici (headless olcum icin)"): {"continue-on-error"},
     # (YS1b · Y320: `linux-backend.yml` "Doğrula + paketle" izni iş akışıyla birlikte KALKTI — İG-9.58 artık yok.)
@@ -514,7 +515,7 @@ def test_KRITIK_hicbir_is_ya_da_adim_IZINSIZ_bloklamayan_degil():
         "site.yml",
         "supabase-ping.yml",
         "tests.yml",
-        "gece.yml",  # CT2 c
+        "nightly.yml",  # CT2 c
         "codeql.yml",  # CT2 e
     }
     assert beklenen <= set(_is_akislari()), (
@@ -539,7 +540,7 @@ def test_KRITIK_izin_listesi_BAYATLAMAZ():
 #: Kapının bloklayıcı saydığı işler ve her birinin ASIL adımı (run/uses içinde aranan parça).
 BLOKLAYICI_ISLER = {
     ("tests.yml", "backend-parca"): _TEST_ADIMI,  # CH2: süit parça işinde
-    ("tests.yml", "backend"): "ci_junit_birlestir.py birlestir",  # CH2: birleştirme + test sayısı denetimi
+    ("tests.yml", "backend"): "ci_junit_merge.py birlestir",  # CH2: birleştirme + test sayısı denetimi
     ("tests.yml", "launcher"): "cargo test",
     ("tests.yml", "sir-taramasi"): "gitleaks",
     ("lint.yml", "ruff"): "ruff check",
@@ -602,8 +603,8 @@ def test_KRITIK_Windows_ratchet_adimi_KAPSAMI_OLCER():
     assert "parcalar/kapsam-parca*.dat" in govde and "set -euo pipefail" in govde, govde
     # 4-A inc. 4A-2.8: komut satırı `--cov-fail-under` / `coverage report --fail-under` pyproject eşiğini EZER, `--cov-config` /
     # `--rcfile` başka ayar dosyasına yönlendirir. İZİNLİ iki istisna — Y439 (istem 77 YC1c; R241'de CH2 parçalı düzene taşındı):
-    # adım kapsam yüzünden DÜŞMEZ, paket toplamını "Kapsam kilidi" adımı (tools/ci/kapsam_tabani_kapisi.py, taban + ≤ 10 satır
-    # tolerans) karşılaştırır (tools/ci/tests/test_YC1c_Y439_kapsam_TOLERANSI.py):
+    # adım kapsam yüzünden DÜŞMEZ, paket toplamını "Kapsam kilidi" adımı (tools/ci/cov_baseline_gate.py, taban + ≤ 10 satır
+    # tolerans) karşılaştırır (tools/ci/tests/test_YC1c_Y439_cov_tolerance.py):
     #   (1) parça pytest adımı: TAM OLARAK `--cov-fail-under=0` (parça toplamı anlamsız),
     #   (2) birleştirme adımı: TAM OLARAK `coverage report --fail-under=0`. Başka hiçbir adım / değer ezemez.
     istisna = 0
@@ -634,7 +635,7 @@ def test_KRITIK_Windows_ratchet_adimi_KAPSAMI_OLCER():
         for a in _yukle("tests.yml")["jobs"]["backend"]["steps"]
         if _adim_adi(a) == "Kapsam kilidi (taban + fark kapsamı)"
     ]
-    assert len(kilit) == 1 and "kapsam_tabani_kapisi.py --json coverage.json;" in str(kilit[0].get("run", "")), (
+    assert len(kilit) == 1 and "cov_baseline_gate.py --json coverage.json;" in str(kilit[0].get("run", "")), (
         "fail_under ezildi ama paket toplamını karşılaştıran kapsam kilidi yok (Y439)"
     )
 

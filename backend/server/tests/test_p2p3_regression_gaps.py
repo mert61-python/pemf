@@ -284,7 +284,7 @@ def test_guncelleme_guardi_installer_baslayinca_ACIK_kalir():
 
     # ⚠️ D1.117 (B-10.151): eskiden var OLMAYAN `rollback_update` adı aranıyor, bulunamayınca `continue` ediliyordu —
     # `rollback()`'in koruması HİÇ ölçülmüyordu. Ad düzeltildi; bulunamazsa KIRMIZI (sessiz atlama yok). Davranış kapısı:
-    # backend/server/tests/test_eski_kanal_YETKI_ve_GERI_ALMA_korumasi_DAVRANIS_D1117.py.
+    # backend/server/tests/test_old_channel_auth_and_rollback_guard_behavior_D1117.py.
     for ad in ("apply_update", "rollback"):
         fn = getattr(um, ad, None)
         assert fn is not None, f"update_manager.{ad} YOK — kapı bayat (ad değişmiş olabilir)"

@@ -9,8 +9,8 @@
  */
 const mockFetch = jest.fn();
 const mockCloud = jest.fn();
-jest.mock("@/services/duzHttpKapisi", () => ({
-  ...jest.requireActual("@/services/duzHttpKapisi"),
+jest.mock("@/services/plainHttpGate", () => ({
+  ...jest.requireActual("@/services/plainHttpGate"),
   korunanFetch: (...a: unknown[]) => mockFetch(...a),
 }));
 jest.mock("@/services/deviceRegistry", () => ({

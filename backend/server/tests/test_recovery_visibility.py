@@ -16,7 +16,7 @@ Bu dosya iki şeyi kilitler: (1) durum arayüze ULAŞIR ve onaylanana kadar UYAR
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit.kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
+from pemf_testkit.recovery_ok_helper import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture(scope="module")

@@ -35,7 +35,7 @@ export const COMPANY = {
   country: 'Türkiye',
   phone: '+90 531 388 04 13',
   // ⚠️ TEK KAYNAK — sitedeki HER destek bağlantısı buradan okur. Elle adres yazmayın;
-  // `frontend/ui/tests/test_destek_adresi_tek_kaynak.py` bunu kilitliyor.
+  // `frontend/ui/tests/test_support_mail_one_source.py` bunu kilitliyor.
   // 2026-08-22: `destek@v-pemf.com` idi; o alan adı KAYITLI DEĞİL (A ve MX için NXDOMAIN
   // ölçüldü) → sitedeki tüm iletişim yolları ve yasal zorunlu iletişim bilgisi ÖLÜYDÜ.
   email: 'ibiatechnology@gmail.com',
@@ -87,15 +87,15 @@ export const FREE_MODE = true
  * ⚠️ TIBBİ GÜVENLİK: jeton TİCARİ kapıdır; süren seansı, acil durdurmayı, sensör okumayı ve
  * cihaz kontrolünü ASLA engellemez. Yalnız YENİ analiz isteğini kapılar. Analiz İNTERNET ister
  * (sahip kararı 2026-10-19, S-4B.5): jeton çevrimiçi düşülür, internetsiz analiz başlatılmaz; tam
- * düşüm anında kopan bağlantının ödemesi cihazda bekler, sonra uzlaşır (security/jeton.py).
+ * düşüm anında kopan bağlantının ödemesi cihazda bekler, sonra uzlaşır (security/token.py).
  *
- * Şema: database/supabase_jetonlar.sql · Uçlar: api/tokens.ts · Cihaz tarafı: security/jeton.py
+ * Şema: database/supabase_tokens.sql · Uçlar: api/tokens.ts · Cihaz tarafı: security/token.py
  */
 export const JETON = {
   /** Planın her dönem yenilenen hakkı (devretmez). */
   planHaklari: { baslangic: 50, pro: 500, pro_plus: 2000 },
   /** Bir işlemin kaç jeton yaktığı. Ağır araştırma modelleri daha çok kaynak tüketir. */
-  // TD9 (Y148): `canli_dakika` = canlı kamera kipinde DAKİKA başına (kareler ve sonuçsuz dakika ücretsiz) — security/jeton.py.
+  // TD9 (Y148): `canli_dakika` = canlı kamera kipinde DAKİKA başına (kareler ve sonuçsuz dakika ücretsiz) — security/token.py.
   maliyet: { goruntu: 1, ses: 1, sensor: 1, agir_arastirma: 3, ai_pro_seans: 5, canli_dakika: 1 },
   /** Ek jeton paketleri — satın alınan jeton süresizdir; adet arttıkça birim fiyat düşer. */
   paketler: [
@@ -108,7 +108,7 @@ export const JETON = {
    * harcanan jeton birikir ve dönem sonunda (ya da eşik aşılınca) faturalanır. Hiç kullanılmazsa
    * ücret çıkmaz. Birim fiyat, paketli/planlı jetondan PAHALIDIR — taahhütsüzlüğün karşılığı.
    * ⚠️ borcTavani: faturalanmamış kullanım sınırı (cihaz tarafıyla TEK KAYNAK —
-   * security/jeton.py::BORC_TAVANI; ayrışması testle kilitli). Tavan TİCARİdir: aşılsa bile
+   * security/token.py::BORC_TAVANI; ayrışması testle kilitli). Tavan TİCARİdir: aşılsa bile
    * seans/acil durdurma çalışır.
    */
   kullandikcaOde: { jetonFiyati: 2.9, borcTavani: 300, faturaEsigiTL: 500 },
@@ -164,7 +164,7 @@ export const DOWNLOAD_HOST = {
   // kartı "1.9.32", telefon kartı "2.3.18" gösteriyor ve sebebi hiçbir yerde yazmıyordu. Telefon
   // uygulaması AYRI sürüm döngüsüne sahiptir (ayrı yayın etiketi); numaraların eşleşmesi beklenmez.
   androidVersion: '2.4.3', // istem 136M R3 (Y370; client-app-v2.4.3) · 2.4.2 yayın 21-12 · 2.4.1 yayın 11-12 · 2.4.0 yayın 06-12 (istem 77 · Y370 tek numara; LE1 eşleştirme — client-app-v2.4.0) · 2.3.36 2026-11-25 YAYINDA (client-app-v1.9.53) · 2.3.35 2026-11-03 YAYINDA (client-app-v1.9.51): Ingilizce dil secenegi; Android guncelleme bildirimi Turkce karakterlerle
-  // (yayin akisi: tools/release/site_indirme_dogrula.py).
+  // (yayin akisi: tools/release/site_download_check.py).
   /** İndir sayfasında telefon kartında gösterilir — uygulamanın ROLÜNÜ açıklar (tek başına
    *  terapi uygulamaz; masaüstündeki cihazın uzaktan kumandasıdır). */
   get androidRolNotu() { return i18n.t('icerik.indir.androidRol') },
@@ -205,7 +205,7 @@ export const CLIENT = {
       // için config yorumu zaten "kullanıcıyı yanıltır" diye tarif ediyor.
       version: `${DOWNLOAD_HOST.windowsTag.replace(/^launcher-v/, '')}`,
       // Kurulum dosyası boyutu (MB; Windows Gezgini'nin gösterdiği 1024 tabanı) — `assets/release/manifest.json` `launcher.size`
-      // 301.181.214 B ≈ 287 MiB (launcher 1.9.55; WebView2 çevrimdışı kurucusu 294 MB). Kapı: `frontend/web/tests/test_site_paket_boyutlari.py` (±%10, tek kaynak manifest).
+      // 301.181.214 B ≈ 287 MiB (launcher 1.9.55; WebView2 çevrimdışı kurucusu 294 MB). Kapı: `frontend/web/tests/test_site_package_sizes.py` (±%10, tek kaynak manifest).
       sizeMB: 287,
     },
     macos: {
@@ -269,7 +269,7 @@ export type Module = {
  *  `PackageBuilder` "Tahmini indirme"yi bu sabit + profil boyutlarından hesapladığı için yalnız
  *  "Ev Sahibi" seçen bir kullanıcıya ≈0,7 GB gösteriliyordu; gerçek indirme ≈1,7 GB'dır (2,5 kat).
  *  Kırsal/kotalı bağlantıda bu, kullanıcıyı yanlış karara götüren bir sayıdır.
- *  ⚠️ TEK KAYNAK manifest'tir; `guii/tests/test_site_paket_boyutlari.py` bu üç sayıyı manifest'e
+ *  ⚠️ TEK KAYNAK manifest'tir; `guii/tests/test_site_package_sizes.py` bu üç sayıyı manifest'e
  *  karşı kilitler. Paketler yeniden üretilince buradaki değerler de güncellenmeli. */
 export const CLIENT_BASE_MB = 1462
 
@@ -321,7 +321,7 @@ export const MODULES: Module[] = [
     // D6.66 (B-7.14): profil paketi (`profiles.research` — 2.4.0'da 1.15 GiB, önceki 1,50) + AYRI model parçası (`model_parts.research`
     // research-2.zip 1.69 GiB) birlikte iner → 2.84 GiB (3.05 GB). Eskiden yalnız profil paketi yazılıyordu (1.5).
     // 2.4.2 (istem 120 R3): research.zip 1.24 → 1.34 GB (R1d'nin yeni kalibrasyon ODAK seti) → toplam 2.93 GiB.
-    // Kapı: frontend/web/tests/test_site_paket_boyutlari.py.
+    // Kapı: frontend/web/tests/test_site_package_sizes.py.
     sizeGB: 2.9,
     included: FREE_MODE,
     addonMonthly: FREE_MODE ? 0 : 390,
@@ -368,7 +368,7 @@ export type Plan = {
 /** Araştırma eklentisi — Pro/Pro+ üzerine eklenebilir (Supabase addons:["research"]). */
 /** Araştırma eklentisi tarifesi.
  *
- *  ⚠️ `yearly` EKSİKTİ (denetim 2026-08-18) ve `Odeme.tsx` yıllık toplamı `monthly * 12` ile
+ *  ⚠️ `yearly` EKSİKTİ (denetim 2026-08-18) ve `Pay.tsx` yıllık toplamı `monthly * 12` ile
  *  hesaplıyordu. Oysa yıllık politika "2 ay bedava"dır: `PLANS`ta yearly = monthly × 10
  *  (990→9.900, 1.990→19.900) ve `IYZICO_SETUP.md`deki plan tablosu eklentiyi de aynı kuralla
  *  katıyor (Pro + Araştırma yıllık **₺13.800** = 9.900 + 390×10). Ekranda ₺14.580 yazarken
@@ -569,7 +569,7 @@ export const FEATURES = [
 // Sürüm notları CLIENT.version ile HİZALI olmalı: burası 1.2.4/12 Haz 2026'da donmuştu ve
 // üründe olmayan "Bluetooth"tan bahsediyordu — site 1.9.8 dağıtırken eski sürüm notu gösteriyordu.
 // D6.65 (B-7.31): notlar CHANGELOG.md'nin `## launcher <CLIENT.version>` bölümünden gelir — "Son güncelleme · v1.9.51" altında
-// app 1.9.19 / mobil 2.3.20 notları duruyordu. Kapı: `src/__tests__/tanitim-dogrulugu.D6_65.test.ts`.
+// app 1.9.19 / mobil 2.3.20 notları duruyordu. Kapı: `src/__tests__/promo-accuracy.D6_65.test.ts`.
 export const PATCH = {
   version: CLIENT.version,
   get date() { return CLIENT.releaseDate },

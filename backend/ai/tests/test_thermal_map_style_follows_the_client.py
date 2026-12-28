@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 from pemf_testkit import kok
 
-PATIENT = kok() / "backend" / "ai" / "tests" / "xai_veri" / "termal_hasta_03b_224.png"
+PATIENT = kok() / "backend" / "ai" / "tests" / "xai_data" / "thermal_sick_03b_224.png"
 UI = kok() / "frontend" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
 
 

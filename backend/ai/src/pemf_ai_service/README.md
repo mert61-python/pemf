@@ -2,7 +2,7 @@
 
 `pemf_ai` inference kodunu **GPU'da** servis eden ayrı bir FastAPI uygulaması. `onnxruntime-CUDA` +
 otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→GPU çağrıları auth-muaf;
-ör. GPU varsa analiz uçları). ⚠️ AI Pro **sürüşü** artık bu servisten gelmez: faz / duty backend içindeki ODAK'tan (`backend/ai/src/pemf_ai/odak/`); `em_fantom` / `em_petri` uçları (CV tespiti; `em_kedi` Y369 ile silindi) yalnız analiz / karşılaştırma içindir. İstemci tarafı: [`../backend/server/src/pemf_backend/ai/ai_client.py`](../../../server/src/pemf_backend/api/README.md).
+ör. GPU varsa analiz uçları). ⚠️ AI Pro **sürüşü** artık bu servisten gelmez: faz / duty backend içindeki ODAK'tan (`backend/ai/src/pemf_ai/focus/`); `em_fantom` / `em_petri` uçları (CV tespiti; `em_kedi` Y369 ile silindi) yalnız analiz / karşılaştırma içindir. İstemci tarafı: [`../backend/server/src/pemf_backend/ai/ai_client.py`](../../../server/src/pemf_backend/api/README.md).
 
 ## Dosyalar
 | Dosya | Görev |
@@ -34,8 +34,8 @@ otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→
   `image_w`/`image_h` (oran kilidi), `pnp_residual_px` ("PnP undefinedpx"), `paneller`, `image_findings` (numaralı bulgular)
   (çok-panelli galeri) ve fantom/petri kök görselinin **kapağı** (burada `_jpg_b64` ile HAM
   mozaik gidiyordu; gömülü yol 1600 px'e indiriyordu).
-  Kapılar: `backend/server/tests/test_ai_gomulu_gpu_paritesi.py` · `backend/server/tests/test_ai_panel_yayini.py` ·
-  `backend/server/tests/test_xai_kalan_a_grubu.py`. **Yeni alan eklerken İKİ dosyayı da aynı commit'te değiştir.**
+  Kapılar: `backend/server/tests/test_ai_embedded_gpu_parity.py` · `backend/server/tests/test_ai_panel_feed.py` ·
+  `backend/server/tests/test_xai_other_group_a.py`. **Yeni alan eklerken İKİ dosyayı da aynı commit'te değiştir.**
 - Bu servis opsiyoneldir: tek-EXE backend AI'yı gömülü çalıştırabilir; mikroservis GPU ölçekleme içindir (Docker dağıtımı Y344 ile emekli).
 
 ---

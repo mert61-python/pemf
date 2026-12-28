@@ -20,35 +20,35 @@ import { useAppNav } from "@/context/AppNavContext";
 import { latchNotice } from "@/services/latchNotice";
 import { sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
-import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { OrnekSecici } from "@/components/domain/PatientGate";
 import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Platform, type ViewStyle } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
-import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/AnalizKosulu";
-import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
-import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
+import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/RunCondition";
+import { CabinCameraCard } from "@/components/domain/CabinCameraCard";
+import { CabinCalibrationCard } from "@/components/domain/CabinCalibrationCard";
 import { colors, radius, spacing, typography, rf, rs, touch } from "@/theme/tokens";
-import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
-import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
-import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfilleri";
-import { ModelSecimKartlari, type KurulumDurumu } from "@/components/domain/aipro/ModelSecimKartlari";
-import { HedefHalkalari, HedefListesi, type HedefAdayi } from "@/components/domain/aipro/HedefSecici";
-import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
+import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
+import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfiles";
+import { ModelChoiceCards, type KurulumDurumu } from "@/components/domain/aipro/ModelChoiceCards";
+import { HedefHalkalari, HedefListesi, type HedefAdayi } from "@/components/domain/aipro/TargetPicker";
+import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { korunanFetch } from "@/services/duzHttpKapisi";
+import { korunanFetch } from "@/services/plainHttpGate";
 import { getClientInstanceId, serviceConfig } from "@/services/config";
 import { useAuth } from "@/context/AuthContext";
 import { sessionPersonLine } from "@/utils/reportIdentity";
 import { AiSpecApprovalModal, type AiProposalMeta, type AiProposalSpecs } from "@/components/domain/AiSpecApprovalModal";
-import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
+import { ExpandableText } from "@/components/ui/ExpandableText";
 import { degerAdi } from "@/utils/aiDetail";
 import { useTranslation } from "react-i18next";
 import i18n, { type TFunction } from "i18next";
-import { ondalikMetni } from "@/i18n/dil";
+import { ondalikMetni } from "@/i18n/lang";
 
 const organListesi = (t: TFunction) => [
   { id: 0, name: t("ai.organ.ad.tumVucut") }, { id: 1, name: t("ai.organ.ad.mide") }, { id: 2, name: t("ai.organ.ad.bobrek") },
@@ -173,7 +173,7 @@ type FrameResult = {
  * ARAŞTIRMA hazırlık şeridi (fantom / petri) — kedi bloğundan AYRI tutulur.
  *
  * ⚠️ NEDEN AYRI FONKSİYON: kedi `asamaMetni` bloğu, dört aşamanın birbirinden ayırt edilebilir
- * kaldığını kanıtlayan bir kaynak-regex kapısına bağlıdır (backend/server/tests/test_ai_pro_asamali_akis.py:362 —
+ * kaldığını kanıtlayan bir kaynak-regex kapısına bağlıdır (backend/server/tests/test_ai_pro_staged_flow.py:362 —
  * blokta TAM 4 aşama anahtarı çağrısı sayar). Araştırma dallarını o bloğa eklemek kapıyı kırar ve
  * kedinin doğrulama/konumlandı ayrımının korunduğunu kimse ölçmez olurdu.
  *
@@ -356,7 +356,7 @@ interface AiProposeResponse {
 /**
  * @param patientName Aktif hasta adı — seansın kime uygulandığının denetim izi için backend'e taşınır.
  * @param secilebilirModeller Profilin seçebileceği hedef modelleri (ControlScreen'den gelir; tek
- *   kaynak `aiProProfilleri.MODELLER_PROFILE_GORE`). Varsayılan `["kedi"]` → prop geçilmese bile
+ *   kaynak `aiProProfiles.MODELLER_PROFILE_GORE`). Varsayılan `["kedi"]` → prop geçilmese bile
  *   VETERİNER davranışı BİREBİR korunur (mevcut jest dosyaları mock'suz geçer).
  *   ⚠️ Panele bilinçli olarak `useUserMode` SOKULMADI: profil ControlScreen'de okunur, panel yalnız
  *   listeyi alır — böylece 5 panel testine provider mock'u eklemek gerekmez.
@@ -402,7 +402,7 @@ export function AiProPanel({
   );
   // ⚠️ REF ŞART: modeli istek gövdelerine `hedefModeli` STATE'i ile koymak, öneri efektinin
   // bağımlılık dizisini ([hazirlik, mobileResult, organId, duration]) değiştirmeyi gerektirirdi —
-  // o dizi kaynak-regex kapısıdır (backend/server/tests/test_ai_pro_asamali_akis.py). `clientIdRef` deseni.
+  // o dizi kaynak-regex kapısıdır (backend/server/tests/test_ai_pro_staged_flow.py). `clientIdRef` deseni.
   const hedefModeliRef = useRef<HedefModeli | "">(hedefModeli);
   useEffect(() => {
     hedefModeliRef.current = hedefModeli;
@@ -828,7 +828,7 @@ export function AiProPanel({
     // ama BİLİNÇLİ karar hâline getiriyoruz ve hasta bilgisini backend'e taşıyoruz.
     if (!patientName?.trim() && !(arastirmaKipi && orneksizKarar)) {
       // Terminoloji (karar #12): araştırmacının önünde bir HASTA değil bir ÖRNEK vardır. Kapının
-      // kendisi ve denetim izi AYNI; yalnız arayüz dili role uyar (sözlük: utils/profilSozlugu).
+      // kendisi ve denetim izi AYNI; yalnız arayüz dili role uyar (sözlük: utils/profileTerms).
       const S = profilSozlugu({ researcher: arastirmaKipi });
       const go = await platformConfirm(
         i18n.t("ai.pro.uyari.hastasizBaslik", { tekilKisa: S.tekilKisa }),
@@ -957,7 +957,7 @@ export function AiProPanel({
   }, [organId, hazirligaGir]);
 
   /** Hazırlıktaki öneri isteğinin gövdesi (telefon ve web efektleri ortak). ⚠️ Seçimler REF'ten okunur (state DEĞİL): efektlerin bağımlılık
-   *  dizisi kaynak-regex kapısıdır (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı. */
+   *  dizisi kaynak-regex kapısıdır (test_ai_pro_staged_flow.py) — modeli diziye sokmak kapıyı kırardı. */
   const oneriGovdesi = () => ({
     organ_id: organId,
     duration_minutes: sessionMinutes(duration), // null iken istek hiç gitmez (iki efektin kapısı)
@@ -1005,7 +1005,7 @@ export function AiProPanel({
     if (Date.now() < oneriBeklemeRef.current) return;   // bekleme sürüyor → sessizce geç
     if (sessionMinutes(duration) === null) return; // BG78: süre düzelene dek öneri istenmez (şerit nedeni söyler)
     if (oneriBastirilsinMi()) return; // TE-9: kapatılan öneri, konum anlamlı değişmedi → kendiliğinden açılmaz
-    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_asamali_akis metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
+    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_staged_flow metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
     oneriIstekHedefRef.current = organId;
     oneriIstendiRef.current = true;
     (async () => {
@@ -1055,7 +1055,7 @@ export function AiProPanel({
     // her karede yeni nesne olduğu için oradaki sayaç çalışır). Sunucu önizlemesi organı güvenilir
     // lokalize eder ve propose ucu tazeliği (localized + ≤120sn) AYRICA doğrular → ilk `localized`
     // gözleminde öneri istenir (web'in ESKİ davranışı da buydu; fark: artık ÖNCE kamera ısıtılıyor).
-    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_asamali_akis metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
+    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_staged_flow metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
     oneriIstekHedefRef.current = organId;
     oneriIstendiRef.current = true;
     (async () => {
@@ -1637,7 +1637,7 @@ export function AiProPanel({
     : detected
       // B3: web'de ardisik sayaci HİÇ artmaz (mobil efekti); detected artık hazırlıkta web'de de true
       // olabildiğinden şerit "doğrulanıyor (0/2) · ikinci ölçüm bekleniyor…" derdi — oysa web öneriyi ilk
-      // localized anında zaten ister. (Yorumda anahtar çağrısı YOK: test_ai_pro_asamali_akis kaynak-regex kapısı
+      // localized anında zaten ister. (Yorumda anahtar çağrısı YOK: test_ai_pro_staged_flow kaynak-regex kapısı
       // bu bloktaki aşama anahtarı çağrılarını asama sayar — tam 4 olmalı.)
       ? (!IS_WEB && ardisik < ARDISIK_ONAY)
         ? t("ai.pro.asama.dogrulaniyor", { organAdi, ardisik, onay: ARDISIK_ONAY })
@@ -1761,7 +1761,7 @@ export function AiProPanel({
             CÜMLEDİR ve iki satırda kesildiğinde gerekçenin yarısı (kalibrasyon uyarısı dahil)
             okunamıyordu. Artık dokunuşla açılıyor. */}
         {guvenDokumu && typeof guvenDokumu.pose_confidence === "number" ? (
-          <GenisletilebilirMetin style={styles.guvenDokumu} satir={2} testID="aipro-guven-dokumu">
+          <ExpandableText style={styles.guvenDokumu} satir={2} testID="aipro-guven-dokumu">
             {t("ai.pro.guven.dokum", {
               poz: Math.round(guvenDokumu.pose_confidence * 100),
               derinlik: ondalik(guvenDokumu.depth_factor ?? 1, 2),
@@ -1773,14 +1773,14 @@ export function AiProPanel({
                   : "",
             }) +
               hatKalitesiMetni(guvenDokumu)}
-          </GenisletilebilirMetin>
+          </ExpandableText>
         ) : null}
     </>
   );
   /** 3B konum rozeti + hedef listesi (yalnız araştırma; UX-035: ana düğmenin altında). */
   const hedefBolumu = (
     <>
-          <KalibrasyonRozeti
+          <CalibrationBadge
             yontem={yontemAktif}
             // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım şeritteki
             // ilerleme satırında (◌ kabin konumu).
@@ -1892,7 +1892,7 @@ export function AiProPanel({
 
       {/* ADIM 1 — MODEL: yalnız araştırma kipinde (karar #13: gizleme SİMETRİK). */}
       {arastirmaKipi ? (
-        <ModelSecimKartlari
+        <ModelChoiceCards
           modeller={secilebilirModeller}
           secili={hedefModeli}
           onSec={setHedefModeli}
@@ -1918,12 +1918,12 @@ export function AiProPanel({
       {/* UX-088: AI Pro'da özet kip — kamera seçili + bağlıysa kart gizli, değilse tek ileti + [Kameraları tara]. */}
       {/* INC-B-18: kamera sorunu varken (ya da görüldüyse, kamera yeniden kare verene dek) kart özet kipinde de görünür. */}
       {kabinKamerasiKullanilir() ? (
-        <KabinKamerasiKarti kilitli={modelKilitli} ozet sorun={kameraSorunuSimdi || kameraSorunuGoruldu} />
+        <CabinCameraCard kilitli={modelKilitli} ozet sorun={kameraSorunuSimdi || kameraSorunuGoruldu} />
       ) : null}
       {/* KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırma modelinde, HER platformda (kare arka uçtaki kabin kamerasından gelir);
           hazırlık / seans sürerken kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */}
       {arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom") ? (
-        <KabinKalibrasyonuKarti
+        <CabinCalibrationCard
           model={hedefModeli}
           kilitli={modelKilitli}
           onFantomEksik={setFantomEksik}
@@ -2070,7 +2070,7 @@ export function AiProPanel({
       {/* HAZIRLIK ŞERİDİ — aşamayı ve çıkış yolunu gösterir (2026-08-24). */}
       {hazirlik ? (
         <View style={[styles.hazirlikKutu, dusukGuven && styles.hazirlikKutuUyari]}>
-          {/* AP-21: `GenisletilebilirMetin` stili içteki METNE gider; satırda esneyen onun KABI olmalı — yoksa uzun kapı nedeni
+          {/* AP-21: `ExpandableText` stili içteki METNE gider; satırda esneyen onun KABI olmalı — yoksa uzun kapı nedeni
               "Vazgeç"i şeridin dışına iter (D ekran görüntüsü 14-11). */}
           <View style={styles.hazirlikMetinKap} testID="aipro-hazirlik-metin-kap">
             {/* UX-083: hazırlığın ilk saniyelerinde 3 ayrı ileti (kamera açılıyor · konum ölçülüyor · yerleştirme ipucu) yerine TEK ilerleyen
@@ -2088,9 +2088,9 @@ export function AiProPanel({
               </Text>
             ) : null}
             {/* BG56: sunucunun nedeni + yapılacağı birkaç cümledir — üç satırda kesilmez. */}
-            <GenisletilebilirMetin style={styles.hazirlikMetin} satir={oneriHatasi ? 10 : 3} testID="aipro-hazirlik-metni">
+            <ExpandableText style={styles.hazirlikMetin} satir={oneriHatasi ? 10 : 3} testID="aipro-hazirlik-metni">
               {(detected && durationError) || oneriHatasi || seritMetni}
-            </GenisletilebilirMetin>
+            </ExpandableText>
           </View>
           {/* UX-045: kapı nedeni (ör. "Görüntü çok parlak — oda ışığını azaltın") şeritteyken eylem yanında: [Tekrar dene] konumu hemen yeniden
               ölçer (`relocalize`; hazırlık zaten açık — start() kapılarından geçilmiş). */}
@@ -2223,7 +2223,7 @@ export function AiProPanel({
       </View>
 
       {/* TEL-2: mobilde kamera izni reddedildiyse KALICI kutu (eskiden hiçbir şey olmuyordu). */}
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
       {/* UX-035 + UX-091 (G5b-3b): ana düğme kabı — web araştırmada YAPIŞKAN (alttan sabit, opak zemin): uzun sayfada kaydırırken de
           görünür. Kedi ekranı / mobil AYNEN (akışta). INC-B-24 (a) (Y660): YALNIZ alt menüsüz kabukta (kenar çubuğu / ray) — telefon
           kabuğunda kaydırma alanının alt şeridini kabuğun mutlak konumlu alt menüsü örter, takılı düğme menünün ARKASINDA kalıyordu

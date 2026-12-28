@@ -16,52 +16,52 @@ import { updateProfile } from "@/services/supabaseAuth";
 import { useToast } from "@/components/ui/ToastProvider";
 import { BackupPassphraseDialog, type ParolaKipi } from "@/components/domain/BackupPassphraseDialog";
 import { useLiveData } from "@/context/LiveDataContext";
-import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
-import { FIRMA } from "@/config/firma";
+import { FIRMA } from "@/config/company";
 // Denetim 2026-08-28 #02: bulut kayit durumunun operatore gorunen karsiligi.
 // Saf fonksiyonlar AYRI modulde: testleri tum ekran bagimlilik grafigini yuklemeden kosar.
-import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/bulutKayit";
-import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
-import { backendBuMakinede } from "@/services/backendKonumu";
-import { DilSecimKarti } from "@/components/domain/DilSecimKarti";
-import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
+import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/cloudSignup";
+import { ExpandableText } from "@/components/ui/ExpandableText";
+import { backendBuMakinede } from "@/services/backendPlace";
+import { LangCard } from "@/components/domain/LangCard";
+import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
 import { PairingQrCode } from "@/components/domain/PairingQrCode";
-import { openChangeDeviceGuide } from "@/services/eslesmeDurumu";
+import { openChangeDeviceGuide } from "@/services/pairingState";
 import { dilSecimiGorunur } from "@/i18n";
 import { retentionWording } from "@/utils/retentionWording";
-import { tarihSaatMetni } from "@/utils/tarihBicimi";
+import { tarihSaatMetni } from "@/utils/dateFormat";
 import {
   disaAktarmaAgHatasiMesaji,
   disaAktarmaZamanAsimiMesaji,
   iceAktarmaAgHatasiMesaji,
   iceAktarmaZamanAsimiMesaji,
   VERI_TASIMA_ZAMAN_ASIMI_MS,
-} from "@/services/veriTasima";
+} from "@/services/dataMove";
 import { useTranslation } from "react-i18next";
-import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
-import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
-import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
+import { DevModulesCard } from "@/components/domain/DevModulesCard";
+import { TwinCameraCard } from "@/components/domain/TwinCameraCard";
+import { SettingsSections } from "@/components/domain/SettingsSections";
 import { useScrollTo } from "@/context/ScrollToContext";
-import type { Olculebilir } from "@/utils/gorunurAlan";
+import type { Olculebilir } from "@/utils/visibleArea";
 import { appVersion } from "@/services/updates";
-import { useAcikForm } from "@/ogretici/acikForm";
-import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
-import { BildirimlerKarti } from "@/components/bildirim/BildirimlerKarti";
+import { useAcikForm } from "@/tutorial/openForm";
+import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
+import { NoticesCard } from "@/components/notice/NoticesCard";
 import { ayarBolumleri, type AyarBolumu } from "@/config/access";
-import { expoBildirimModulu } from "@/services/bildirimKoprusu";
-import { bildirimSatirlari } from "@/services/cihazBildirimi";
+import { expoBildirimModulu } from "@/services/noticeBridge";
+import { bildirimSatirlari } from "@/services/deviceNotice";
 import type { UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useAppNav } from "@/context/AppNavContext";
-import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { espEtkinMi } from "@/services/bobinGorunurlugu";
-import { modelleriAl } from "@/components/domain/aiProProfilleri";
+import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
+import { espEtkinMi } from "@/services/coilVisibility";
+import { modelleriAl } from "@/components/domain/aiProProfiles";
 
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
  *  KP-3 (11-08): eskiden sabit Türkçe "bilinmiyor" döndürüyordu → İngilizce arayüzde "Last run: bilinmiyor".
- *  INC-D-6 (Y585): biçim uygulamanın TEK tarih biçimi `utils/tarihBicimi` (UX-077; yerel etkin dilden — Y295 aynen). */
+ *  INC-D-6 (Y585): biçim uygulamanın TEK tarih biçimi `utils/dateFormat` (UX-077; yerel etkin dilden — Y295 aynen). */
 function sonTurZamani(at: string | null | undefined, bilinmiyor: string): string {
   return at ? tarihSaatMetni(at) : bilinmiyor;
 }
@@ -72,7 +72,7 @@ const YAN_YANA_ESIGI = 640;
 export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolumu }) {
   const { t } = useTranslation();
   const { navigateTo, kontrolHafizasi, ayarBolumuIste, ayarBolumuIstegiOku } = useAppNav();
-  // DA-26: tek kullanımlık bölüm isteği (bildirime dokunuş → "Yeni cihaz eşleşti") — kurulurken okunur, sonra temizlenir (GecmisScreen deseni).
+  // DA-26: tek kullanımlık bölüm isteği (bildirime dokunuş → "Yeni cihaz eşleşti") — kurulurken okunur, sonra temizlenir (HistoryScreen deseni).
   const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(() => baslangicBolumu ?? ayarBolumuIstegiOku?.() ?? "hesap");
   useEffect(() => { ayarBolumuIste?.(null); }, [ayarBolumuIste]);
   const { contentWidth, height: pencereYuksekligi } = useResponsive();
@@ -116,7 +116,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // BG33: geri yükleme reddinin nedeni pencerede kalır (3 sn'lik ileti kaçıyordu); yeni denemede ve pencere yeniden açılınca silinir.
   const [tasimaHata, setTasimaHata] = useState("");
   const tasimaKapat = useCallback(() => setTasimaAcik(false), []);
-  const tasimaCizilir = useSurusteKapananPencere(tasimaAcik, tasimaKapat);
+  const tasimaCizilir = useCloseDialogOnDrive(tasimaAcik, tasimaKapat);
   // İşlem BİTİNCE pencere kapanır: sonuç / hata tostu (ToastProvider portalsız, kök içinde) pencerenin karartma perdesinin ALTINDA kalırdı
   // (E-G5b-5 PUI-3). İşlem sürerken pencere "Hazırlanıyor…" / "Yükleniyor…" ile açık kalır (D2.E03: düğmeler kilitli).
   const tasimaBitti = useCallback(() => { setTasimaMesgul(""); setTasimaAcik(false); }, []);
@@ -203,9 +203,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     setTasimaGizli(false);
     if (!parola) return;
     // ⚠️ D2.E01 (İG-6.20): masaüstü uygulamasında (backend BU makinede) dosyayı BACKEND yazar ve doğrular — `<a download>` WebView2'de
-    // sessizce ölebiliyor (09-11 saha arızası, `dosyaIndir.ts`) ve eskiden dosya oluşmasa da "Yedek oluşturuldu" deniyordu (ölçüldü).
+    // sessizce ölebiliyor (09-11 saha arızası, `downloadFile.ts`) ve eskiden dosya oluşmasa da "Yedek oluşturuldu" deniyordu (ölçüldü).
     // "oluşturuldu" YALNIZ backend yolu ve boyutu bildirince. Tarayıcı (LAN) yolunda dosya istemciye iner: metin "indirme başlatıldı —
-    // doğrulayın" der. ⚠️ D2.E03 (Y84): UZUN zaman aşımı, "Tekrar deneyin" yok. Kapı: SettingsVeriTasima.D2E01_E03.web.test.tsx
+    // doğrulayın" der. ⚠️ D2.E03 (Y84): UZUN zaman aşımı, "Tekrar deneyin" yok. Kapı: SettingsDataMove.D2E01_E03.web.test.tsx
     const yerel = backendBuMakinede();
     setTasimaMesgul("export");
     const res = await apiPost<{ status?: string; filename?: string; data_b64?: string; yol?: string; ad?: string;
@@ -269,7 +269,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       setTasimaMesgul("import");
       setTasimaHata("");
       // ⚠️ D2-3.5 (2-D incelemesi): dosya okunamazsa (arrayBuffer reddi) kilit açılır ve neden söylenir — eskiden düğmeler KALICI
-      // kilitli, "Yükleniyor…" sonsuza dek kalıyordu (işlenmeyen ret). Kapı: screens/__tests__/VeriTasimaAgHatasi.D2_3_5.web.test.tsx
+      // kilitli, "Yükleniyor…" sonsuza dek kalıyordu (işlenmeyen ret). Kapı: screens/__tests__/DataMoveNetError.D2_3_5.web.test.tsx
       let s = "";
       try {
         const buf = new Uint8Array(await f.arrayBuffer());
@@ -662,7 +662,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   };
   // INC-E-34 (2) (Y679, E-G5b-5 PUI-2 / X-2): B'nin Kabin kalibrasyonu kartı (Servis penceresinin TEK girişi) yalnız araştırma AI Pro'sunda
   // (petri / fantom hedefi — AiProPanel `arastirmaKipi && (petri || fantom)`). Veterinerde (yalnız kedi) kart yok → "Kabin servisi" satırı
-  // çıkmaz yol tarif ediyordu; satır yalnız kartın VAR olduğu profilde. Koşul profil ↔ model TEK KAYNAĞINDAN (`aiProProfilleri`) türetilir.
+  // çıkmaz yol tarif ediyordu; satır yalnız kartın VAR olduğu profilde. Koşul profil ↔ model TEK KAYNAĞINDAN (`aiProProfiles`) türetilir.
   const kabinServisiVar = modelleriAl(profilKipi).some((m) => m === "petri" || m === "fantom");
   const yanYana = contentWidth >= YAN_YANA_ESIGI;
   useEffect(() => {
@@ -695,13 +695,13 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       {/* B5 (E:G5b-5): bölümlü Ayarlar — bölüm listesi (geniş ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Bölümler profile göre
           `config/access.ts` `ayarBolumleri` (TEK KAYNAK). */}
       <View style={yanYana ? styles.bolumDuzeniYanYana : undefined}>
-        <AyarBolumListesi bolumler={bolumler} secili={bolum} onSec={bolumSec} etiket={bolumEtiketi} yanYana={yanYana} />
+        <SettingsSections bolumler={bolumler} secili={bolum} onSec={bolumSec} etiket={bolumEtiketi} yanYana={yanYana} />
         <View ref={sectionRef} collapsable={false} style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
 
       {bolum === "bildirimler" ? (
         <>
-          <BildirimIzinKarti />
-          <BildirimlerKarti mod={profilKipi} />
+          <NoticePermitCard />
+          <NoticesCard mod={profilKipi} />
         </>
       ) : null}
 
@@ -947,7 +947,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               )}
               {/* LE1 (istem 68 · Y329): eşleştirmeyi İPTAL yolu — yalnız cihazın kendi ekranında (backend de loopback ister). INC-E-37 (3):
                   `cihazEkrani` (bölüm adıyla AYNI koşul) — telefonda taban ilk kurulumda loopback, `backendBuMakinede()` tek başına yanılır. */}
-              {cihazEkrani ? <EslesmisCihazlarKarti onKodYenilendi={setPairingCode} profilKipi={profilKipi} /> : null}
+              {cihazEkrani ? <PairedDevicesCard onKodYenilendi={setPairingCode} profilKipi={profilKipi} /> : null}
 
               {/* SHP-7 (sahip 21-12, onaylı kapsam): CİHAZIN KENDİ EKRANINDA "Uzak cihaza bağlan" yok (kendine bağlanır; yazılan kod
                   kullanılmıyordu) — kalır: eşleştirme kodu + Eşleşmiş cihazlar. Telefonda ve tarayıcıdan uzaktan erişimde kalır. */}
@@ -1059,7 +1059,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         <>
       {/* I18N (Y161): "Dil / Language" — İngilizce bayrağı kapalıyken HİÇ çizilmez (Türkçe görünüm aynen kalır): B5'ten beri bölümün
           KENDİSİ listede yok (`ayarBolumleri` `dil: dilSecimiGorunur()`). */}
-      <DilSecimKarti />
+      <LangCard />
 
         </>
       ) : null}
@@ -1074,7 +1074,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       {/* SHP-8 (c) (sahip Y549): Veri Taşıma TEK SATIR "Yedek al / geri yükle"; açıklama, parola uyarısı ve SİLER uyarısı AÇILAN PENCEREDE
           (Ayarlar kalabalığı). Düğme etiketleri / kollar AYNEN (D2.E01 / D2.E03 / D2-3.5). INC-E-33: parola penceresi ve SİLER onayı açıkken
           bu pencere GİZLİ (`tasimaGizli` — RN-web'de eşit z-index'te sonra eklenen portal üstte kalırdı); işlem bitince kapanır (taşıma yalnız
-          web — iç içe pencere yerel platformda yok). Kapı: SettingsVeriTasima.INCE33.pencereSirasi.web.test.tsx */}
+          web — iç içe pencere yerel platformda yok). Kapı: SettingsDataMove.INCE33.dialogOrder.web.test.tsx */}
       {uzmanProfil && Platform.OS === "web" && (
         <Card style={styles.card}>
           <TouchableOpacity style={styles.tekSatir} onPress={() => { setTasimaHata(""); setTasimaAcik(true); }} testID="veri-tasima-ac"
@@ -1301,7 +1301,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       ) : null}
 
       {/* SHP-8 (a) KALAN: "Tüm PWM Sinyallerini Sıfırla" sahip kararıyla günlük ekrandan kalktı (ACİL DURDUR'un zayıf eşi) ama metinleri
-          `tools/i18n/kritik-anahtarlar.json`'da (D'nin dosyası; kaynak bu ekran) — liste güncellenene dek yalnız SERVİS bölümünde KALIR (bir durdurma
+          `tools/i18n/critical-keys.json`'da (D'nin dosyası; kaynak bu ekran) — liste güncellenene dek yalnız SERVİS bölümünde KALIR (bir durdurma
           yolunu sessizce silmemek güvenli yön; K-e). Onay AYNEN; söküm kapısı sorulmaz (bu eylemin kendisi durdurmadır). */}
       <Card style={styles.card}>
         <TouchableOpacity
@@ -1324,10 +1324,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       </Card>
 
       {/* GA (istem 53) B3 · Y299: geliştirici modülleri anahtarı — varsayılan KAPALI (satılan üründe görünmez). */}
-      <GelistiriciModulleriKarti />
+      <DevModulesCard />
 
       {/* DI3 (istem 98 · Y436): dijital ikize canlı kamera — varsayılan KAPALI; yalnız ikiz paketi kuruluyken görünür. */}
-      <IkizKamerasiKarti />
+      <TwinCameraCard />
 
         </>
       ) : null}
@@ -1336,7 +1336,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       </View>
 
       {/* INC-A-22: ev sahibinde çıkış Ayarlar'ın SONUNDA (hangi bölüm seçili olursa olsun). */}
-      {/* INC-E-34 (3) (G5b5-D3): düğmenin kendisi de gerçeği söyler — birden çok açık hesapta "Tüm hesaplardan çık" (HesapMenusu ile aynı). */}
+      {/* INC-E-34 (3) (G5b5-D3): düğmenin kendisi de gerçeği söyler — birden çok açık hesapta "Tüm hesaplardan çık" (AccountMenu ile aynı). */}
       {evSahibi ? (
         <TouchableOpacity style={[styles.btnOutline, styles.cikisBtn]} onPress={cikisYap} testID="ayarlar-cikis"
           accessibilityRole="button" accessibilityLabel={cikisEtiketi}>
@@ -1365,9 +1365,9 @@ function Info({ label, value }: { label: string; value?: string }) {
       {/* ⚠️ Burada DOSYA YOLU, sürüm ve cihaz kimliği gibi UZUN değerler duruyor ve iki
           satırda kesiliyordu — üstelik kesilen kısım (yolun sonu, kimliğin kuyruğu) tam da
           işe yarayan kısım. Dokununca tamamı açılır; `selectable` korunur (kopyalanabilir). */}
-      <GenisletilebilirMetin style={styles.infoValue} satir={2} testID="ayar-bilgi-deger">
+      <ExpandableText style={styles.infoValue} satir={2} testID="ayar-bilgi-deger">
         {value || "—"}
-      </GenisletilebilirMetin>
+      </ExpandableText>
     </View>
   );
 }

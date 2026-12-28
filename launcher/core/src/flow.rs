@@ -32,7 +32,7 @@ pub enum Progress {
 fn paket_adi(etiket: &str) -> String {
     let ad = crate::overall_progress::group(etiket);
     let anahtar = if ad == "app" { "rust.kurulum.paketUygulama".to_string() } else { format!("ui.profilMeta.{ad}.ad") };
-    crate::dil::katalog(crate::dil::etkin()).get(&anahtar).cloned().unwrap_or_else(|| ad.to_string())
+    crate::lang::katalog(crate::lang::etkin()).get(&anahtar).cloned().unwrap_or_else(|| ad.to_string())
 }
 
 /// BG97: akışın indireceği paketleri ve diskte DURAN kısımlarını (tam zip · `.part`) bildir — toplam yüzde baştan bununla başlar.
@@ -60,11 +60,11 @@ pub enum FlowError {
     Extract(#[from] extract::ExtractError),
     #[error(transparent)]
     Backend(#[from] crate::backend::BackendError),
-    #[error("{}", crate::dil::t_ile("rust.acma.dosyaSistemi", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.acma.dosyaSistemi", &[("hata", &(.0).to_string())]))]
     Io(#[from] std::io::Error),
     /// DENETİM 2026-08-04: onarım, hangi profillerin kurulu olduğunu bilmeden model paketlerini
     /// SESSİZCE atlayıp "Hazır" diyordu. Artık kullanıcıya ne yapacağını söyleyen açık hata.
-    #[error("{}", crate::dil::t("rust.kurulum.kayitOkunamadi"))]
+    #[error("{}", crate::lang::t("rust.kurulum.kayitOkunamadi"))]
     ProfileRecordUnreadable,
     /// Profil kaldirma reddi (denetim 2026-09-06). Metin NE olduğunu ve NE yapilacagini soyler;
     /// UI dogrudan gosterir. Hicbir dosya silinmeden once uretilir (bkz. `remove_profiles`).
@@ -73,7 +73,7 @@ pub enum FlowError {
     /// DK (istem 61) madde 3: paketin indirilmesi GEREKİYORDU (önbellekte yok — saklama kuralı zip'i silmiş olabilir — ya da
     /// eski sürüm) ve GEÇİCİ ağ hatası yüzünden indirilemedi. Metin eylem söyler ("İnternete bağlanıp yeniden deneyin");
     /// geçici sayılır (`hata_deterministik_mi` → false: geri alma döngü kırıcısına yazılmaz).
-    #[error("{}", crate::dil::t_ile("rust.kurulum.indirmeGerekliInternetYok", &[("paket", &paket_adi(.paket)), ("hata", &.kaynak.to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.kurulum.indirmeGerekliInternetYok", &[("paket", &paket_adi(.paket)), ("hata", &.kaynak.to_string())]))]
     IndirmeGerekli { paket: String, kaynak: net::NetError },
     /// INC-C-35 (7) (C:G5b-7 GY-5): GERİ ALINAMADI — cihaz doğrulanmamış / karışık sürümde kaldı, onarım gerekir. Metin ‘Kurulumu onar’ yolunu
     /// söyler ama KARAR türdendir (`onarim_gerekir_mi`): aynı yolu öneren başka iletiler (ör. eski model dosyası silinemedi) kurulumu
@@ -371,7 +371,7 @@ pub(crate) fn cihazin_guncel_paket_adlari(
         .collect()
 }
 
-/// DK (istem 61) madde 3: `silinebilir` = saklama kuralının adayları (`onbellek::saklama_adaylari` — kurulu sha'lı zip'ler).
+/// DK (istem 61) madde 3: `silinebilir` = saklama kuralının adayları (`cache::saklama_adaylari` — kurulu sha'lı zip'ler).
 /// Yer yetmezse "yetersiz disk" demeden ÖNCE bunlar (bu işlemin GEREKLİ paketleri hariç) silinir ve yeniden ölçülür.
 pub(crate) fn disk_kapisi(
     gerekli: &[(&crate::Package, String)],
@@ -380,7 +380,7 @@ pub(crate) fn disk_kapisi(
     on: &mut dyn FnMut(Progress),
     kurulum_da_yapilacak: bool,
     ayrica_koru: &[String],
-    silinebilir: &[crate::onbellek::Aday],
+    silinebilir: &[crate::cache::Aday],
 ) -> Result<(), FlowError> {
     disk_kapisi_ile(gerekli, install_root, cache, on, kurulum_da_yapilacak, ayrica_koru, silinebilir, &crate::disk::bos_alan)
 }
@@ -394,7 +394,7 @@ pub(crate) fn disk_kapisi_ile(
     on: &mut dyn FnMut(Progress),
     kurulum_da_yapilacak: bool,
     ayrica_koru: &[String],
-    silinebilir: &[crate::onbellek::Aday],
+    silinebilir: &[crate::cache::Aday],
     bos: &dyn Fn(&Path) -> Option<u64>,
 ) -> Result<(), FlowError> {
     let mut korunacak: Vec<String> = gerekli
@@ -411,7 +411,7 @@ pub(crate) fn disk_kapisi_ile(
     let silinen = crate::disk::olu_onbellek_temizle(cache, &korunacak);
     if silinen > 0 {
         on(Progress::Extracting {
-            what: crate::dil::t_ile("rust.kurulum.eskiPaketlerTemizlendi", &[("boyut", &(crate::disk::insan_okur(silinen)).to_string())]),
+            what: crate::lang::t_ile("rust.kurulum.eskiPaketlerTemizlendi", &[("boyut", &(crate::disk::insan_okur(silinen)).to_string())]),
         });
     }
 
@@ -437,15 +437,15 @@ pub(crate) fn disk_kapisi_ile(
         // DK madde 3: önce kurulu paketlerin önbellek kopyaları (bu işlemin açacağı / indireceği paketler HARİÇ — repair'de onlar
         // gerekli; silmek onları "indirilecek"e çevirip 2× yer isterdi).
         let gerekli_yollar: Vec<PathBuf> = gerekli.iter().map(|(p, e)| cache_path_for(p, cache, e)).collect();
-        let sil: Vec<crate::onbellek::Aday> = silinebilir.iter().filter(|a| !gerekli_yollar.contains(&a.yol)).cloned().collect();
-        let silinen = crate::onbellek::adaylari_sil(&sil);
+        let sil: Vec<crate::cache::Aday> = silinebilir.iter().filter(|a| !gerekli_yollar.contains(&a.yol)).cloned().collect();
+        let silinen = crate::cache::adaylari_sil(&sil);
         if silinen > 0 {
             on(Progress::Extracting {
-                what: crate::dil::t_ile("rust.kurulum.kuruluZiplerSilindi", &[("boyut", &crate::disk::insan_okur(silinen))]),
+                what: crate::lang::t_ile("rust.kurulum.kuruluZiplerSilindi", &[("boyut", &crate::disk::insan_okur(silinen))]),
             });
         }
         if let Some(b) = yetmez(bos(install_root)) {
-            return Err(FlowError::Io(std::io::Error::other(crate::dil::t_ile("rust.kurulum.yetersizDisk", &[("gerek", &(crate::disk::insan_okur(gereken)).to_string()), ("bos", &(crate::disk::insan_okur(b)).to_string())]))));
+            return Err(FlowError::Io(std::io::Error::other(crate::lang::t_ile("rust.kurulum.yetersizDisk", &[("gerek", &(crate::disk::insan_okur(gereken)).to_string()), ("bos", &(crate::disk::insan_okur(b)).to_string())]))));
         }
     }
     Ok(())
@@ -557,7 +557,7 @@ pub fn install_profiles(
             }
         }
         let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
-        let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
+        let sil = crate::cache::saklama_adaylari(&manifest, install_root);
         disk_kapisi(&gerekli, install_root, &cache, on, true, &koru, &sil)?;
         plan_bildir(&gerekli, &cache, on);
     }
@@ -597,7 +597,7 @@ pub fn install_profiles(
     // (Backend bu noktada zaten durdurulmuştur: install/repair yolları `stop_tracked_backend`
     //  çağırır. Dosya kilidi varsa burada AÇIK hata veririz — sessiz karışık-kurulumdan iyidir.)
     if rt.exists() {
-        on(Progress::Extracting { what: crate::dil::t("rust.kurulum.eskiSurumTemizleniyor") });
+        on(Progress::Extracting { what: crate::lang::t("rust.kurulum.eskiSurumTemizleniyor") });
         fs::remove_dir_all(&rt)?;
     }
     on(Progress::Extracting { what: "base".into() });
@@ -700,7 +700,7 @@ pub struct RemoveReport {
 /// acilmaz, bkz. extract::PROFILE_FORBIDDEN_TOP).
 pub(crate) fn model_yolunu_normalize_et(ad: &str) -> Result<Option<String>, String> {
     if ad.contains('\\') || ad.contains(':') || ad.contains('\0') {
-        return Err(crate::dil::t_ile("rust.kurulum.yolGuvensizKarakter", &[("ad", &format!("{:?}", ad))]));
+        return Err(crate::lang::t_ile("rust.kurulum.yolGuvensizKarakter", &[("ad", &format!("{:?}", ad))]));
     }
     let dizin_girdisi = ad.ends_with('/');
     let mut parcalar: Vec<&str> = Vec::new();
@@ -708,7 +708,7 @@ pub(crate) fn model_yolunu_normalize_et(ad: &str) -> Result<Option<String>, Stri
         if seg.is_empty() {
             // Sondaki bos parca dizin girdisidir; bastaki bos parca MUTLAK yoldur.
             if i == 0 || !dizin_girdisi || parcalar.is_empty() {
-                return Err(crate::dil::t_ile("rust.kurulum.yolMutlak", &[("ad", &format!("{:?}", ad))]));
+                return Err(crate::lang::t_ile("rust.kurulum.yolMutlak", &[("ad", &format!("{:?}", ad))]));
             }
             continue;
         }
@@ -716,19 +716,19 @@ pub(crate) fn model_yolunu_normalize_et(ad: &str) -> Result<Option<String>, Stri
             continue;
         }
         if seg == ".." {
-            return Err(crate::dil::t_ile("rust.kurulum.yolUstDizin", &[("ad", &format!("{:?}", ad))]));
+            return Err(crate::lang::t_ile("rust.kurulum.yolUstDizin", &[("ad", &format!("{:?}", ad))]));
         }
         // Sondaki nokta/bosluk (sahip incelemesi 2026-09-06): Windows yol normalizasyonu bunlari
         // DUSURUR ("em_kedi." → "em_kedi"), KEEP kiyasi ise dusurmez → kalan profilin dosyasi
         // "ortak degil" sanilip silinebilirdi. Muhafazakar: boyle parca tasiyan paket kaldirilamaz.
         let kirp = seg.trim_end_matches(['.', ' ']);
         if kirp.len() != seg.len() {
-            return Err(crate::dil::t_ile("rust.kurulum.yolSonuNokta", &[("ad", &format!("{:?}", ad))]));
+            return Err(crate::lang::t_ile("rust.kurulum.yolSonuNokta", &[("ad", &format!("{:?}", ad))]));
         }
         parcalar.push(seg);
     }
     if parcalar.first().copied() != Some("ai_models") {
-        return Err(crate::dil::t_ile("rust.kurulum.yolAiModelsDisi", &[("ad", &format!("{:?}", ad))]));
+        return Err(crate::lang::t_ile("rust.kurulum.yolAiModelsDisi", &[("ad", &format!("{:?}", ad))]));
     }
     if dizin_girdisi || parcalar.len() == 1 {
         return Ok(None);
@@ -750,7 +750,7 @@ fn profil_onbellek_zipleri(
     ad: &str,
 ) -> Result<Vec<(String, PathBuf)>, FlowError> {
     let ciftler = profil_paketleri(manifest, ad).map_err(|_| {
-        FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.profilManifestteYok", &[("ad", &(ad).to_string())]))
+        FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.profilManifestteYok", &[("ad", &(ad).to_string())]))
     })?;
     Ok(ciftler
         .into_iter()
@@ -765,10 +765,10 @@ fn profil_onbellek_zipleri(
 /// ACILMAZ — yalniz girdi adlari (1 GB'lik zip'te bile milisaniyeler).
 fn zip_dosya_listesi(zip_yolu: &Path, profil: &str) -> Result<Vec<String>, FlowError> {
     let f = fs::File::open(zip_yolu).map_err(|e| {
-        FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.onbellekOkunamadi", &[("profil", &(profil).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string()), ("hata", &(e).to_string())]))
+        FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.onbellekOkunamadi", &[("profil", &(profil).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string()), ("hata", &(e).to_string())]))
     })?;
     let bozuk = |e: zip::result::ZipError| {
-        FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.onbellekBozuk", &[("profil", &(profil).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string()), ("hata", &(e).to_string())]))
+        FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.onbellekBozuk", &[("profil", &(profil).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string()), ("hata", &(e).to_string())]))
     };
     let arsiv = zip::ZipArchive::new(f).map_err(bozuk)?;
     // YS3 (zip 9): girdi adları tembel çözülür (`ZipResult<Cow<str>>`) — çözülemeyen ad da "önbellek bozuk" (2.x açılışta çözerdi).
@@ -784,7 +784,7 @@ fn zip_dosya_listesi(zip_yolu: &Path, profil: &str) -> Result<Vec<String>, FlowE
             // Boyle bir profil kurulabilir ama buradan kaldirilamaz → kullaniciya acik yol: paket
             // bozuksa Onar, degilse uygulamayi kaldirip yalniz istenen profillerle yeniden kur.
             Err(sebep) => {
-                return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.paketGuvensiz", &[("profil", &(profil).to_string()), ("sebep", &(sebep).to_string())])))
+                return Err(FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.paketGuvensiz", &[("profil", &(profil).to_string()), ("sebep", &(sebep).to_string())])))
             }
         }
     }
@@ -798,7 +798,7 @@ fn zip_dosya_listesi(zip_yolu: &Path, profil: &str) -> Result<Vec<String>, FlowE
 /// tamamlar; kullanici bunu bilmeli. Tipik sebep: antivirus taramasi ya da acik kalan bir
 /// uygulama dosyayi kilitlemistir (os error 5/32).
 pub(crate) fn silme_hatasi(yol: &str, e: &std::io::Error) -> FlowError {
-    FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.silinemedi", &[("yol", &(yol).to_string()), ("hata", &(e).to_string())]))
+    FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.silinemedi", &[("yol", &(yol).to_string()), ("hata", &(e).to_string())]))
 }
 
 /// Kurulu profil(ler)i KALDIR: model dosyalari (ortaklar haric) + onbellek zip'leri + kayitlar.
@@ -823,13 +823,13 @@ pub fn remove_profiles(
 ) -> Result<RemoveReport, FlowError> {
     if profiles.is_empty() {
         return Err(FlowError::ProfilKaldirma(
-            crate::dil::t("rust.kurulum.profilSecilmedi"),
+            crate::lang::t("rust.kurulum.profilSecilmedi"),
         ));
     }
     let kurulu = install::read_installed_profiles(install_root);
     for p in profiles {
         if !kurulu.iter().any(|k| k == p) {
-            return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.profilKurulDegil", &[("profil", &(p).to_string())])));
+            return Err(FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.profilKurulDegil", &[("profil", &(p).to_string())])));
         }
     }
     let kalan: Vec<String> = kurulu
@@ -839,7 +839,7 @@ pub fn remove_profiles(
         .collect();
     if kalan.is_empty() {
         return Err(FlowError::ProfilKaldirma(
-            crate::dil::t("rust.kurulum.enAzBirProfil"),
+            crate::lang::t("rust.kurulum.enAzBirProfil"),
         ));
     }
 
@@ -848,20 +848,20 @@ pub fn remove_profiles(
 
     // DK (istem 61) madde 1: dosya listesi ÖNCE (`model_listesi` — zip'e gerek yok); liste bilinmiyorsa zip (bugünkü yol); ikisi
     // de yoksa REDDET (bilinmeyen sınırla silme yok). Yetim adayları (`onceki`) kalan profilde KORUNUR, kaldırılanda silinir.
-    let listeler = crate::model_listesi::oku(install_root);
+    let listeler = crate::model_list::oku(install_root);
     let onceki = |p: &str| listeler.get(p).map(|e| e.onceki.clone()).unwrap_or_default();
 
     // 1a) KALAN profillerin dosya kumesi (KEEP). Liste de zip de yoksa REDDET: ortak dosya bilinemez.
     let mut keep: std::collections::HashSet<String> = std::collections::HashSet::new();
     for q in &kalan {
-        keep.extend(crate::model_listesi::anahtarlar(&onceki(q)));
-        if let Some(l) = crate::model_listesi::bilinen(install_root, q) {
-            keep.extend(crate::model_listesi::anahtarlar(&l.dosyalar));
+        keep.extend(crate::model_list::anahtarlar(&onceki(q)));
+        if let Some(l) = crate::model_list::bilinen(install_root, q) {
+            keep.extend(crate::model_list::anahtarlar(&l.dosyalar));
             continue;
         }
         for (_etiket, zip_yolu) in profil_onbellek_zipleri(manifest, &cache, q)? {
             if !zip_yolu.is_file() {
-                return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.kalanOnbellekYok", &[("profil", &(q).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string())])));
+                return Err(FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.kalanOnbellekYok", &[("profil", &(q).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string())])));
             }
             for yol in zip_dosya_listesi(&zip_yolu, q)? {
                 keep.insert(yol_anahtari(&yol));
@@ -875,7 +875,7 @@ pub fn remove_profiles(
     let mut kept_shared = 0usize;
     let mut gorulen: std::collections::HashSet<String> = std::collections::HashSet::new();
     for p in profiles {
-        let liste = crate::model_listesi::bilinen(install_root, p);
+        let liste = crate::model_list::bilinen(install_root, p);
         let mut yollar: Vec<String> = liste.iter().flat_map(|l| l.dosyalar.iter().map(|g| g.yol.clone())).collect();
         yollar.extend(onceki(p).into_iter().map(|g| g.yol));
         for (_etiket, zip_yolu) in profil_onbellek_zipleri(manifest, &cache, p)? {
@@ -883,7 +883,7 @@ pub fn remove_profiles(
                 if liste.is_some() {
                     continue; // DK: liste biliniyor → zip gerekmez (saklama kuralı silmiş olabilir)
                 }
-                return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.onbellekYok", &[("profil", &(p).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string())])));
+                return Err(FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.onbellekYok", &[("profil", &(p).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string())])));
             }
             if liste.is_none() {
                 yollar.extend(zip_dosya_listesi(&zip_yolu, p)?);
@@ -916,7 +916,7 @@ pub fn remove_profiles(
             Err(e) => return Err(silme_hatasi(yol, &e)),
         };
         if !extract::is_within(&models, hedef.parent().unwrap_or(&models)) {
-            return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.silmeKokDisi", &[("yol", &(yol).to_string())])));
+            return Err(FlowError::ProfilKaldirma(crate::lang::t_ile("rust.kurulum.silmeKokDisi", &[("yol", &(yol).to_string())])));
         }
         if meta.is_dir() {
             continue; // zip'te dosya, diskte dizin: dokunma (budama asamasi bossa alir)
@@ -928,7 +928,7 @@ pub fn remove_profiles(
         }
     }
     // Bos kalan dizinleri buda: derinden yukari, `ai_models/`in KENDISI haric (yetim temizligiyle AYNI kural).
-    crate::model_listesi::bos_dizinleri_buda(&models, ebeveynler);
+    crate::model_list::bos_dizinleri_buda(&models, ebeveynler);
 
     // 3) Onbellek zip'leri (+ varsa yarim `.part` kalintisi degil — o kurulum alanidir).
     for z in &zipler {
@@ -947,7 +947,7 @@ pub fn remove_profiles(
     for p in profiles {
         install::remove_installed_profile(install_root, p);
         install::remove_model_record(install_root, p);
-        crate::model_listesi::kaldir(install_root, p);
+        crate::model_list::kaldir(install_root, p);
     }
     install::boyut_kaydini_guncelle(install_root);
 
@@ -1000,7 +1000,7 @@ fn temizle_ve_ac(
     control: &dyn Fn() -> net::Control,
 ) -> Result<(), FlowError> {
     if rt.exists() {
-        on(Progress::Extracting { what: crate::dil::t("rust.kurulum.eskiSurumTemizleniyor") });
+        on(Progress::Extracting { what: crate::lang::t("rust.kurulum.eskiSurumTemizleniyor") });
         fs::remove_dir_all(rt)?;
     }
     on(Progress::Extracting { what: "base".into() });
@@ -1034,7 +1034,7 @@ fn app_takasini_geri_al(install_root: &Path, yedek_alindi: bool, adim: FlowError
     let b = GeriAlmaBilgisi { app_yedegi: yedek_alindi, app_degisti: true, ..Default::default() };
     match guncellemeyi_geri_al(install_root, &b) {
         Ok(()) => adim,
-        Err(g) => FlowError::GeriAlinamadi(crate::dil::t_ile("rust.kurulum.appGeriAlinamadi", &[("geri", &(g).to_string()), ("adim", &(adim).to_string())])),
+        Err(g) => FlowError::GeriAlinamadi(crate::lang::t_ile("rust.kurulum.appGeriAlinamadi", &[("geri", &(g).to_string()), ("adim", &(adim).to_string())])),
     }
 }
 
@@ -1067,7 +1067,7 @@ fn app_katmanini_degistir(
         // kalınca (iptal/disk/G-Ç) ne eski ne yeni app kalırdı → kurulum ölür ve 1,2 GB'lık deps
         // sağlam olduğu hâlde her şey baştan inmek zorunda kalırdı. Taşıma aynı birimde metadata
         // işlemidir (~anlık), 1,2 GB kopyalamaya gerek yok.
-        on(Progress::Extracting { what: crate::dil::t("rust.kurulum.eskiAppYedekleniyor") });
+        on(Progress::Extracting { what: crate::lang::t("rust.kurulum.eskiAppYedekleniyor") });
         // ⚠️ ÖNCE SINIR DOSYASI: geri alma, yedeğin İÇİNDEKİ `_app_roots.json`'dan kökleri okur.
         // Marker kök listesinde olmadığı için taşınmıyordu → yedek "sınırsız" kalıyor ve geri alma
         // HİÇBİR ŞEY yapmıyordu (bu hatayı `basarisiz_guncelleme_kurulumu_bozmaz` testi yakaladı).
@@ -1350,7 +1350,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
             // DOKUNULMAZ, çağıran gerçeği söyler.
             return Err(FlowError::Io(std::io::Error::new(
                 std::io::ErrorKind::NotFound,
-                crate::dil::t("rust.kurulum.eskiSurumYok"),
+                crate::lang::t("rust.kurulum.eskiSurumYok"),
             )));
         }
     } else if b.app_yedegi {
@@ -1365,7 +1365,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
         if !yedek.is_dir() {
             return Err(FlowError::Io(std::io::Error::new(
                 std::io::ErrorKind::NotFound,
-                crate::dil::t("rust.kurulum.appYedegiYok"),
+                crate::lang::t("rust.kurulum.appYedegiYok"),
             )));
         }
         {
@@ -1398,7 +1398,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
         // DOKUNULMAZ; çağıran gerçeği söyler (`rtRollbackFail` / `katmanEksikGeriAlinamadi` — "Onar").
         return Err(FlowError::Io(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            crate::dil::t("rust.kurulum.appYedegiYok"),
+            crate::lang::t("rust.kurulum.appYedegiYok"),
         )));
     }
     Ok(())
@@ -1648,7 +1648,7 @@ pub fn prefetch_updates(
     // indirip diski doldurabiliyordu ve hata kullanıcıya HİÇ görünmüyordu. Yalnız indirme
     // yapıldığı için `kurulum_da_yapilacak = false` (zip kadar yer yeter, açma yok).
     let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
-    let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
+    let sil = crate::cache::saklama_adaylari(&manifest, install_root);
     disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, false, &koru, &sil)?;
     plan_bildir(&plan_paketleri(&manifest, &plan), &cache, on);
     if let Some(l) = manifest.layers_for_current_platform() {
@@ -1726,7 +1726,7 @@ pub fn update_installed(
     // güncelleme sessizce başarısız olur ve ölü önbellek hiç geri kazanılmaz.
     // Burada AÇMA da yapılacak → 2× yer + zaten önbellektekilerin açılımı hesaplanır.
     let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
-    let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
+    let sil = crate::cache::saklama_adaylari(&manifest, install_root);
     disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, true, &koru, &sil)?;
     plan_bildir(&plan_paketleri(&manifest, &plan), &cache, on);
     let mut extract_budget: u64 = 0;
@@ -1762,7 +1762,7 @@ pub fn update_installed(
                 let _ = fs::remove_dir_all(&yeni);
                 return Err(FlowError::Io(std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
-                    crate::dil::t("rust.kurulum.yeniKurulumEksik"),
+                    crate::lang::t("rust.kurulum.yeniKurulumEksik"),
                 )));
             }
             atomik_takas(install_root)?;
@@ -1798,11 +1798,11 @@ pub fn update_installed(
                 if guncellemeyi_geri_al(install_root, &b).is_err() {
                     // Geri alma da yapılamadıysa operatöre BUNU söyle: cihaz doğrulanmamış
                     // sürümde kaldı ve "Onar" gerekiyor. Sessizce "dönüldü" demek yalandır.
-                    return Err(FlowError::GeriAlinamadi(crate::dil::t("rust.kurulum.katmanEksikGeriAlinamadi")));
+                    return Err(FlowError::GeriAlinamadi(crate::lang::t("rust.kurulum.katmanEksikGeriAlinamadi")));
                 }
                 return Err(FlowError::Io(std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
-                    crate::dil::t("rust.kurulum.katmanEksikDonuldu"),
+                    crate::lang::t("rust.kurulum.katmanEksikDonuldu"),
                 )));
             }
             geri = GeriAlmaBilgisi {
@@ -1824,7 +1824,7 @@ pub fn update_installed(
             let _ = fs::remove_dir_all(&yeni);
             return Err(FlowError::Io(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                crate::dil::t("rust.kurulum.yeniKurulumEksik"),
+                crate::lang::t("rust.kurulum.yeniKurulumEksik"),
             )));
         }
         atomik_takas(install_root)?;
@@ -1857,7 +1857,7 @@ pub fn update_installed(
             // DEĞİLDİR → açık, yükseltilmiş hata dön (main.rs bunu kırmızı hata olarak gösterir;
             // "cancelled" maskesi takılmaz). Kilit: upgrade_drill.rs TATBİKAT 5.
             if let Err(g) = guncellemeyi_geri_al(install_root, &geri) {
-                return Err(FlowError::GeriAlinamadi(crate::dil::t_ile("rust.kurulum.guncellemeGeriAlinamadi", &[("geri", &(g).to_string()), ("adim", &(e).to_string())])));
+                return Err(FlowError::GeriAlinamadi(crate::lang::t_ile("rust.kurulum.guncellemeGeriAlinamadi", &[("geri", &(g).to_string()), ("adim", &(e).to_string())])));
             }
         }
         return Err(e);
@@ -1886,7 +1886,7 @@ fn profil_modelini_ac(
     ac: &mut dyn FnMut(&Path) -> Result<(), FlowError>,
     acildi: &mut dyn FnMut(),
 ) -> Result<(), FlowError> {
-    use crate::model_listesi as ml;
+    use crate::model_list as ml;
     install::record_model_sha(install_root, name, "");
     let adaylar = ml::gecersiz_kil(install_root, name);
     for model_zip in zipler {
@@ -2143,7 +2143,7 @@ pub fn repair(
         install::ProfileRecord::Missing if install::has_model_data(install_root) => {
             let v = install::infer_profiles_from_disk(install_root);
             on(Progress::Extracting {
-                what: crate::dil::t_ile("rust.kurulum.eskiKurulumAlgilandi", &[("adet", &(v.len()).to_string())]),
+                what: crate::lang::t_ile("rust.kurulum.eskiKurulumAlgilandi", &[("adet", &(v.len()).to_string())]),
             });
             v
         }
@@ -2889,7 +2889,7 @@ mod tests {
         let aday = |ad: &str| {
             let yol = cache.join(ad);
             fs::write(&yol, vec![0u8; 10]).unwrap();
-            crate::onbellek::Aday { yol, boyut: 10 }
+            crate::cache::Aday { yol, boyut: 10 }
         };
         // cihazın güncel paketleri ölü-önbellek temizliğinden korunur (üretimde `cihazin_guncel_paket_adlari`)
         let koru: Vec<String> = ["base-deps.zip", "base-app.zip"].map(String::from).to_vec();
@@ -4014,7 +4014,7 @@ mod kp2_testleri {
     /// BG97: "internet yok" iletisi paketin KULLANICI adını söyler (iç etiket yok); tanınmayan etiket olduğu gibi kalır.
     #[test]
     fn BG97_paket_adi_ic_etiketi_ekrana_cikarmaz() {
-        let t = |a: &str| crate::dil::t(a);
+        let t = |a: &str| crate::lang::t(a);
         for e in ["base", "deps", "app"] {
             assert_eq!(paket_adi(e), t("rust.kurulum.paketUygulama"), "{e}");
         }
@@ -4071,7 +4071,7 @@ mod kp2_testleri {
                 Progress::ManifestFetched { version: "9.9.9".into(), schema: 2 },
                 hazir_plan(&[("base", &base), ("vet", &vet), ("vet-p2", &vet2)]),
                 Progress::Cached { what: "base".into() },
-                Progress::Extracting { what: crate::dil::t("rust.kurulum.eskiSurumTemizleniyor") },
+                Progress::Extracting { what: crate::lang::t("rust.kurulum.eskiSurumTemizleniyor") },
                 Progress::Extracting { what: "base".into() },
                 Progress::Cached { what: "vet".into() },
                 Progress::Cached { what: "vet-p2".into() },
@@ -4125,7 +4125,7 @@ mod kp2_testleri {
         repair(&m, &root, &mut |p| olaylar.push(p), &devam).unwrap();
         assert_eq!(
             olaylar.first(),
-            Some(&Progress::Extracting { what: crate::dil::t_ile("rust.kurulum.eskiKurulumAlgilandi", &[("adet", "1")]) })
+            Some(&Progress::Extracting { what: crate::lang::t_ile("rust.kurulum.eskiKurulumAlgilandi", &[("adet", "1")]) })
         );
         assert_eq!(install::read_installed_profiles(&root), vec!["vet".to_string()]);
     }
@@ -4226,7 +4226,7 @@ mod kp2_testleri {
         assert_eq!(exe_icerigi(&install::runtime_old_dir(&root)), b"ESKI-EXE", "geri dönüş yolu (runtime.old) yok");
         assert!(!install::runtime_old_dir(&root).join("ARTIK").exists(), "önceki takasın artığı silinmedi");
         assert!(!install::runtime_dir(&root).join("YARIM").exists(), "yarım sahne artığı yeni sürüme karıştı");
-        assert!(olaylar.contains(&Progress::Extracting { what: crate::dil::t("rust.kurulum.eskiSurumTemizleniyor") }));
+        assert!(olaylar.contains(&Progress::Extracting { what: crate::lang::t("rust.kurulum.eskiSurumTemizleniyor") }));
         assert_eq!(install::read_installed_packages(&root).base, "b".repeat(64), "kayıt sağlık kapısından ÖNCE yazıldı");
 
         guncellemeyi_onayla(&root, &g);
@@ -4245,7 +4245,7 @@ mod kp2_testleri {
         let base = onbellege(&root, "base.zip", &zip_bayt(&[(&exe_zipte(), b"YENI")]), true);
         let m = man(Some(&base), None, &[], &[]);
         let e = update_installed(&m, &root, &mut |_| {}, &devam).unwrap_err();
-        let beklenen = crate::dil::t("rust.kurulum.yeniKurulumEksik");
+        let beklenen = crate::lang::t("rust.kurulum.yeniKurulumEksik");
         assert!(
             matches!(&e, FlowError::Io(io) if io.kind() == std::io::ErrorKind::InvalidData && io.to_string() == beklenen),
             "{e:?}"
@@ -4402,7 +4402,7 @@ mod kp2_testleri {
                 assert_eq!(exe_icerigi(&install::runtime_dir(&root)), b"ESKI-EXE", "{ad}: eski app geri konmadı");
             } else {
                 let metin = e.to_string();
-                let yok = crate::dil::t("rust.kurulum.appYedegiYok");
+                let yok = crate::lang::t("rust.kurulum.appYedegiYok");
                 assert!(metin.contains("GERİ ALINAMADI") && metin.contains(&yok) && metin.contains("‘Kurulumu onar’"), "{ad}: karışık ağaç nötr sonuç gibi döndü: {metin}");
                 assert!(hata_deterministik_mi(&e), "{ad}: döngü kırıcıya sayılmadı");
                 assert_eq!(exe_icerigi(&install::runtime_dir(&root)), b"YENI-EXE", "{ad}: senaryo açılımın ORTASINDA düşmedi");
@@ -4575,7 +4575,7 @@ mod kp2_testleri {
         let root = d.path().join("kok");
         kurulu(&root, b"EXE");
         let e = guncellemeyi_geri_al(&root, &GeriAlmaBilgisi { tam_takas: true, ..Default::default() }).unwrap_err();
-        assert!(e.to_string().contains(&crate::dil::t("rust.kurulum.eskiSurumYok")), "{e}");
+        assert!(e.to_string().contains(&crate::lang::t("rust.kurulum.eskiSurumYok")), "{e}");
         assert_eq!(exe_icerigi(&install::runtime_dir(&root)), b"EXE");
         assert!(!root.join("runtime.bozuk").exists());
     }
@@ -4661,9 +4661,9 @@ mod kp2_testleri {
         let m = Manifest::parse(&man(None, None, &[("vet", &vet)], &[])).unwrap();
         install::add_installed_profiles(&root, &["home".to_string(), "vet".to_string()]);
         let e = remove_profiles(&root, &m, &[], &mut |_| {}).unwrap_err();
-        assert!(matches!(&e, FlowError::ProfilKaldirma(s) if *s == crate::dil::t("rust.kurulum.profilSecilmedi")), "{e:?}");
+        assert!(matches!(&e, FlowError::ProfilKaldirma(s) if *s == crate::lang::t("rust.kurulum.profilSecilmedi")), "{e:?}");
         let e = remove_profiles(&root, &m, &["vet".to_string()], &mut |_| {}).unwrap_err();
-        let beklenen = crate::dil::t_ile("rust.kurulum.profilManifestteYok", &[("ad", "home")]);
+        let beklenen = crate::lang::t_ile("rust.kurulum.profilManifestteYok", &[("ad", "home")]);
         assert!(matches!(&e, FlowError::ProfilKaldirma(s) if *s == beklenen), "{e:?}");
         assert!(install::cache_dir(&root).join("vet.zip").exists());
     }
@@ -4718,7 +4718,7 @@ mod kp2_testleri {
         let yol = d.path().join("yok.zip");
         let os = fs::File::open(&yol).unwrap_err().to_string();
         let e = zip_dosya_listesi(&yol, "vet").unwrap_err();
-        let beklenen = crate::dil::t_ile("rust.kurulum.onbellekOkunamadi", &[("profil", "vet"), ("dosya", "yok.zip"), ("hata", &os)]);
+        let beklenen = crate::lang::t_ile("rust.kurulum.onbellekOkunamadi", &[("profil", "vet"), ("dosya", "yok.zip"), ("hata", &os)]);
         assert!(matches!(&e, FlowError::ProfilKaldirma(s) if *s == beklenen), "{e:?}");
     }
 
@@ -4727,8 +4727,8 @@ mod kp2_testleri {
     // bekleme boyunca Duraklat / İptal'e anında yanıt, sha uyuşmazlığında `.part` SİLİNEREK tek temiz yeniden indirme AYNEN kalmalı.
     #[test]
     fn KRITIK_KP4_A2_SABIT_ensure_package_yeniden_deneme_SIRASI() {
-        let kaynak = crate::test_kaynak::yorumsuz(include_str!("flow.rs"));
-        crate::test_kaynak::sira_dogru(
+        let kaynak = crate::test_source::yorumsuz(include_str!("flow.rs"));
+        crate::test_source::sira_dogru(
             &kaynak,
             &[
                 "let dest = cache_path_for(pkg, cache, label);",

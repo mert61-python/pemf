@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-from pemf_backend.common.paket_yollari import AI_MODELLERI, KORUMALI_PAKET, MODEL_AD_ALANI, MODEL_MANIFESTI
+from pemf_backend.common.package_paths import AI_MODELLERI, KORUMALI_PAKET, MODEL_AD_ALANI, MODEL_MANIFESTI, kod_klasoru
 from pemf_backend.common.path_utils import get_app_data_directory, kaynak_kokunu_bul, resource_path
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ def _manifest_ozetleri() -> dict[str, str]:
     yan dosyasıyla yapılır (manifestsiz eski paket: davranış ESKİSİ GİBİ, ama günlükte görünür)."""
     adaylar = []
     try:
-        # C0: paket içi yer TEK tablodan (`common/paket_yollari.py`; spec aynı sabitle gömer — Y2'de korumalı paketle birlikte taşınır)
+        # C0: paket içi yer TEK tablodan (`common/package_paths.py`; spec aynı sabitle gömer — Y2'de korumalı paketle birlikte taşınır)
         adaylar.append(Path(resource_path(MODEL_MANIFESTI)))
     except Exception:
         logger.debug("model manifesti: paket yolu çözülemedi", exc_info=True)
@@ -258,7 +258,7 @@ def modul_yani_yolu(repo_yolu: str) -> str:
     ad_alani, _, kalan = str(repo_yolu).replace("\\", "/").partition("/")
     if ad_alani != MODEL_AD_ALANI or not kalan:
         raise ValueError(f"model adı `{MODEL_AD_ALANI}/<modül>/<dosya>` biçiminde olmalı: {repo_yolu!r}")
-    return resource_path(f"{KORUMALI_PAKET}/{kalan}")
+    return resource_path(f"{KORUMALI_PAKET}/{kod_klasoru(kalan)}")
 
 
 def yan_dosya_coz(yerel_yol, repo_yolu: str) -> str:

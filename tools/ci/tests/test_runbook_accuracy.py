@@ -72,7 +72,7 @@ def test_atif_verilen_MD_dosyalari_VAR(metin):
 
 
 def test_gosterilen_araclar_DISKTE(metin):
-    """`python backend\\server\\src\\pemf_backend\\kurtarma.py ...` gibi komutlar gerçekten çalışabilmeli."""
+    """`python backend\\server\\src\\pemf_backend\\recovery.py ...` gibi komutlar gerçekten çalışabilmeli."""
     kayip = [y for y in set(re.findall(r"python\s+([\w\\/]+\.py)", metin)) if not (KOK / y.replace("\\", "/")).exists()]
     assert not kayip, f"RUNBOOK var olmayan araclari gosteriyor: {kayip}"
 
