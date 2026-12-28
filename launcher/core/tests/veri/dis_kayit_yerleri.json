@@ -1,5 +1,5 @@
 {
-  "aciklama": "INC-C-35 (1)(b): seans CSV'si ve indirilen raporların klasörü — backend kuralı (backend/server/src/pemf_backend/session/seans_alan_kaydi.py) ile kaldırma penceresinin listesi (launcher/core/src/install.rs dis_kayit_yerleri_with) AYNI tabloyu okur. Yollar geçici köke görelidir. Okuyanlar: install.rs KRITIK_INC_C35_dis_kayit_yerleri_… ve tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py.",
+  "aciklama": "INC-C-35 (1)(b): seans CSV'si ve indirilen raporların klasörü — backend kuralı (backend/server/src/pemf_backend/session/seans_alan_kaydi.py) ile kaldırma penceresinin listesi (launcher/core/src/install.rs dis_kayit_yerleri_with) AYNI tabloyu okur. Yollar geçici köke görelidir. Okuyanlar: install.rs KRITIK_INC_C35_dis_kayit_yerleri_… ve backend/server/tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py.",
   "ornekler": [
     {
       "ad": "kullanıcı klasörü yerel",

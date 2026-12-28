@@ -23,7 +23,7 @@ değişken yeni parça sayısına güncellense de eski listeli dallar kırılmaz
 
 LİSTE (`ci_modelleri_listesi.json`): {"kaynak": {...}, "dosyalar": [{"yol": "<kök>/<göreli>", "sha256": "..."}]} — kök `modeller/`
 (→ PEMF_AI_MODELS_DIR altına; ürünün model kökü düzeni) ya da `depo/` (→ depo köküne; testlerin depo içinde aradığı git-ignored eserler,
-ör. `ai_hub/PEMF_AI_Test_Girdileri/`). Zip içindeki yol listedekiyle AYNI.
+ör. `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/`). Zip içindeki yol listedekiyle AYNI.
 KAYNAK: ortam `PEMF_CI_MODEL_KAYNAGI` (yoksa listedeki `kaynak.url`) — GitHub sürüm varlığı API adresi
 (`https://api.github.com/repos/<sahip>/<depo>/releases/assets/<kimlik>`) ya da herhangi bir https adresi. Anahtar ortamda
 (`PEMF_CI_MODEL_ANAHTARI`) varsa `Authorization: Bearer` gönderilir; yoksa anahtarsız denenir (kaynak herkese açıksa yeter).
@@ -47,6 +47,8 @@ from pathlib import Path, PurePosixPath
 KOK = Path(__file__).resolve().parents[2]
 LISTE = KOK / "tools" / "ci" / "ci_modelleri_listesi.json"
 KOKLER = ("modeller", "depo")
+#: C9: paketteki `depo/ai_hub/…` ADLARI değişmedi (yüklü CI paketi ve özetleri geçerli kalır); depodaki yerleri `backend/ai/src/pemf_ai/…`.
+DEPO_YERI = {"ai_hub": "backend/ai/src/pemf_ai"}
 #: CT1 b: GitHub sürüm varlığı sınırı 2 GiB / dosya — zip başlıkları ve sıkıştırılamayan veri için ~148 MiB pay.
 PARCA_UST = 1900 * 1024 * 1024
 
@@ -67,6 +69,14 @@ def _guvenli_goreli(yol: str) -> tuple[str, PurePosixPath]:
     if any(parca in ("..", "") for parca in p.parts) or len(p.parts) < 2 or p.parts[0] not in KOKLER:
         raise ValueError(f"güvensiz / köksüz yol: {yol!r}")
     return p.parts[0], PurePosixPath(*p.parts[1:])
+
+
+def _yeri(kok: str, goreli: PurePosixPath, modeller: Path, depo: Path) -> Path:
+    """Paketteki ad → diskteki dosya: `modeller/` ağırlık ağacı (ad aynen), `depo/` bu depo (`DEPO_YERI` ile bugünkü klasör)."""
+    if kok == "modeller":
+        return modeller / Path(*goreli.parts)
+    ilk, *kalan = goreli.parts
+    return depo / DEPO_YERI.get(ilk, ilk) / Path(*kalan)
 
 
 def liste_oku(yol: Path = LISTE) -> dict:
@@ -107,7 +117,7 @@ def paketle(modeller: Path, depo: Path, cikti: Path, liste_yolu: Path = LISTE, p
     ogeler = []
     for d in veri["dosyalar"]:
         kok, goreli = _guvenli_goreli(d["yol"])
-        kaynak = (modeller if kok == "modeller" else depo) / Path(*goreli.parts)
+        kaynak = _yeri(kok, goreli, modeller, depo)
         if not kaynak.is_file():
             print(f"!!! kaynak yok: {d['yol']} ({kaynak})")
             return 1
@@ -167,7 +177,7 @@ def yerlestir(zip_yolu, hedef: Path, depo: Path, veri: dict) -> list[str]:
                     continue
                 gorulen.add(ad)
                 kok, goreli = _guvenli_goreli(ad)
-                cikis = (hedef if kok == "modeller" else depo) / Path(*goreli.parts)
+                cikis = _yeri(kok, goreli, hedef, depo)
                 cikis.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(ad) as kaynak, open(cikis, "wb") as f:
                     shutil.copyfileobj(kaynak, f)

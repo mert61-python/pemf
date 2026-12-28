@@ -36,7 +36,7 @@ import { serviceConfig } from "@/services/config";
 import { eslesmeRehberiDinle } from "@/services/eslesmeDurumu";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import YENI from "./__fixtures__/retentionYeniKlinik.F235.json";
+import BEKLEYEN from "./__fixtures__/retentionOnaysizBekleyen.F235.json";
 
 let s: Sahne;
 beforeEach(() => {
@@ -45,7 +45,7 @@ beforeEach(() => {
   mockGenislik = 1000;
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
-    const veri = yol === "/settings/retention" && (init?.method || "GET").toUpperCase() === "GET" ? YENI.govde
+    const veri = yol === "/settings/retention" && (init?.method || "GET").toUpperCase() === "GET" ? BEKLEYEN.govde
       : yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-1" } : {};
     const metin = JSON.stringify(veri);
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => metin, json: async () => JSON.parse(metin) });

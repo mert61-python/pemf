@@ -8,7 +8,7 @@
  * KUSUR: çipler ham listeden (`items`) ve ADLA kuruluyordu → (B-6.18 / O-B.2, KVKK) ev sahibi başka hekimin hastasının ADINI
  * çipte görüyordu; (B-6.20) aynı adlı iki hayvan tek "Mia" çipinde birleşiyor, süzme ve takip eğrisi iki hayvanın kayıtlarını
  * karıştırıyordu.
- * GİRDİ: `__fixtures__/aiLog.D271.json` — GERÇEK backend'in `/api/ai/log` yanıtı (`tests/test_ai_log_UI_fiksturu_GERCEK_backend_
+ * GİRDİ: `__fixtures__/aiLog.D271.json` — GERÇEK backend'in `/api/ai/log` yanıtı (`backend/server/tests/test_ai_log_UI_fiksturu_GERCEK_backend_
  * D271.py` üretir ve bayatlamayı yakalar): ev sahibinin aynı adlı iki "Mia"sı (kimlik …4a11 ×2, …9d22 ×1) + kimliksiz ESKİ "Mia"
  * kaydı + başka hekimin "Pamuk"u.
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider (kayıtlı operatörsüz cihaz — Kural 2), AppNavProvider,

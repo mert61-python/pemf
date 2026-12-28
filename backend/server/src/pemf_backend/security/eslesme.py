@@ -17,7 +17,7 @@ KURAL:
     (`genel_anahtari_bir_kez_yenile`; operatörün ortamla verdiği `PEMF_API_TOKEN` ve sunucu profili hariç). Yenisi yalnız cihazın
     kendi ekranına (loopback) verilir. Sonuç: güncellemeden sonra her telefon BİR KEZ eşleştirilir (Y329).
 Anahtar ömrü bugünkü gibi süresiz (Y89 yalnız operatör jetonu). Rol modeli YOK (A-28). ACİL DURDUR / STOP bu kayda BAĞLI DEĞİL.
-Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
 """
 
 from __future__ import annotations

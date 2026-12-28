@@ -298,7 +298,7 @@ açıkça yazılı.
 
 | Dosya | Test | Mutasyon |
 |---|---|---|
-| `tests/test_ai_analiz_hasta_kimligi.py` | 13 | 9/9 KIRMIZI |
+| `backend/server/tests/test_ai_analiz_hasta_kimligi.py` | 13 | 9/9 KIRMIZI |
 | `petOwnerEklentileri.test.ts` (+5) | 16 | 4/4 KIRMIZI |
 
 ## Çalışan üründen doğrulama (son adım)

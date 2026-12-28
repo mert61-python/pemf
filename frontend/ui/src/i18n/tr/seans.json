@@ -66,9 +66,12 @@
     "yukleniyor": "Detaylar yükleniyor…"
   },
   "durdurmaNedeni": {
+    "cikista": "çıkışta",
     "hedef_kaybi": "hedef kaybı",
     "kart_koptu": "kart bağlantısı koptu",
+    "kart_reddetti": "kart reddetti",
     "kart_zaman_asimi": "kart güvenlik zaman aşımı",
+    "olcum_yavas": "konum ölçümü çok uzun sürdü",
     "operator_acil": "operatör",
     "plaka_dogrulanamadi": "plaka doğrulanamadı",
     "plaka_kaydi": "plaka kaydı",
@@ -76,7 +79,7 @@
   },
   "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
-    "aborted_due_to_power": "Elektrik Kesintisi",
+    "aborted_due_to_power": "Yarıda Kesildi",
     "aborted_duration_unknown": "Süre Bilinmiyor",
     "aborted_recovered": "Kurtarıldı",
     "active": "Aktif",
@@ -203,5 +206,11 @@
     "suresiz": "Süresiz",
     "tepe": "TEPE (seans)",
     "veriDogrulanmadi": "VERİ DOĞRULANMADI"
+  },
+  "yaridaKalan": {
+    "adli": "{{kimin}} seansı yarıda kaldı, {{sure}} sürdü.",
+    "adsiz": "Son seans yarıda kaldı, {{sure}} sürdü.",
+    "eksiz": "{{ad}}: seans yarıda kaldı, {{sure}} sürdü.",
+    "kapat": "Yarıda kalan seans satırını kapat"
   }
 }

@@ -12,7 +12,7 @@ Hash'ler pip'in kendi indirdiği tekerleklerden (`pip download` → SHA-256 = `p
 
 Alt komutlar:
   uret --tekerlek-dizini <dizin>   (AĞ) dört kilidi üretir; tekerlekler dizinde kalır (çevrimdışı paket aynı dizini kullanır)
-  denetle                          (ağsız) kilit kuralları — tests/test_C1_*.py ve kur.ps1 çağırır
+  denetle                          (ağsız) kilit kuralları — tools/ci/tests/test_C1_*.py ve kur.ps1 çağırır
   kilitsha8                        Python + npm + cargo kilitlerinin birleşik SHA-256'sının ilk 8 hanesi (çevrimdışı paket adı / sürüm eki etiketi)
   sapma --python <exe> [--kati]    kurulu ↔ kilit: eksik / sürüm farkı KIRMIZI; --kati: kilitsiz fazla paket de KIRMIZI
 Çıkış: 0 temiz · 1 fark / hata (satır satır, EYLEM'li) · 2 kullanım.

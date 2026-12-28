@@ -54,6 +54,15 @@ def get_active_session():
             elapsed = int(time.monotonic() - float(sess["start_mono"]))
         else:
             elapsed = max(0, int(time.time() - sess.get("start_time", time.time())))
+        # BG60 · Y776 (`sure_isliyor` yalnız-ek): AI Pro'da geçen süre bobinlerin SÜRDÜĞÜ süredir; duraklarken durur.
+        sess["sure_isliyor"] = True
+        if sess.get("tur") == "ai_pro":
+            from pemf_backend.ai import ai_pro_surus_muhasebesi
+
+            _surulen = ai_pro_surus_muhasebesi.surulen_s(sess.get("db_session_id"))
+            if _surulen is not None:
+                elapsed = int(_surulen)
+                sess["sure_isliyor"] = bool(ai_pro_surus_muhasebesi.suruyor_mu(sess.get("db_session_id")))
         total = sess.get("duration_minutes", 0) * 60
         remaining = max(0, total - elapsed)
         # D1.70 (Y5): seans ortası süre değişikliği kesin bitiş anını yazar — kalan süre ondan (bekçiyle AYNI ölçüt).
@@ -125,7 +134,7 @@ def _ad_eslesmesi_uyarisi(db, sid: int, aday: int) -> dict:
     """Y209 (S-D5.4, sahip): kimliksiz (eski istemci) not ADLA en son bitmiş seansa yazıldı ve aynı adla birden çok aday var → davranış
     AYNI (not kaydedildi), ama eşleşme belirsiz: KAYIT (`session_events`, önem `warning` — süresiz saklanır, ad YOK) + EKRAN (masaüstü
     bildirimi iki dilde + yanıtta istek dilinde `uyari`). Uyarı üretilemezse not akışı bozulmaz (yalnız günlük).
-    Kapı: tests/test_eski_istemci_notu_AD_ESLESMESI_belirsizse_UYARI_Y209.py"""
+    Kapı: backend/server/tests/test_eski_istemci_notu_AD_ESLESMESI_belirsizse_UYARI_Y209.py"""
     if aday <= 1:
         return {}
     try:
@@ -157,13 +166,13 @@ def save_session_notes(payload: SessionNotesPayload, request: Request):
     ekler (Y107). Her güncelleme İZ yazar (kim, hangi seans, hangi alanlar — not METNİ ize girmez, D2.43). Kapanmış / süren
     seansın DOZ parametreleri (frekans, şiddet) istekle DEĞİŞMEZ — doz kaydı seansın kendi kaydıdır; yalnız not eklenir (eskiden
     jetonsuz LAN isteği başka hekimin bitmiş seansını 50 → 999 Hz yapabiliyordu, iz yoktu — ölçüldü). Operatörsüz klinik (Kural 2)
-    değişmez. Kapı: tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py
+    değişmez. Kapı: backend/server/tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py
 
     ⚠️ Y120 (S-C.2, sahip kararı): `session_id` GÖNDERMEYEN eski istemci dalı (APK 2.3.34 — hasta adıyla son bitmiş seans) da kayıtlı
     operatörlü klinikte KİMLİK ister (428; Y107/Y116 ile aynı ilke). Eskiden kapı yalnız `session_id`li istekteydi → eski istemci başka
     hekimin bitmiş seans notunun ÜZERİNE kimliksiz yazabiliyordu (2-C inceleme A3, ölçüldü). Bedel (kabul): kayıtlı klinikte eski APK'lı
     telefon güncellenene dek not ekleyemez — ileti bunu söyler. Operatörsüz klinik (Kural 2) değişmez.
-    Kapı: tests/test_eski_istemci_notu_KAYITLI_klinikte_KIMLIK_ister_Y120.py"""
+    Kapı: backend/server/tests/test_eski_istemci_notu_KAYITLI_klinikte_KIMLIK_ister_Y120.py"""
     from pemf_backend.api import api_server as _api
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
@@ -415,3 +424,33 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
         "kayda_yazildi": yazildi,
         "frequencyHz": anlik.get("frequencyHz"),
     }
+
+
+class InterruptionSeenPayload(BaseModel):
+    """BG79: gövde zorunlu JSON (`{}` yeter) — başka bir sayfa basit POST'la satırı kapatamasın."""
+
+
+@router.get("/api/session/interrupted")
+def interrupted_session(request: Request):
+    """BG79 · Y777 (2): açılışta Ana Ekran ve Seans'ın tek satırı ("Boncuk'un seansı yarıda kaldı, 41 sn sürdü"). `session` = son yarım
+    kalan seans ya da None. Yalnız BİLDİRİR: seansı yeniden başlatmaz, bobin sürmez. Seans sürerken satır yok."""
+    from pemf_backend.api import api_server as _api
+    from pemf_backend.database.profil import istek_profili
+
+    with _api._session_lock:
+        aktif = bool(_api._active_session.get("is_active"))
+    db = None if aktif else _api._get_treatment_db()
+    return {"session": db.interrupted_session(istek_profili(request)) if db is not None else None}
+
+
+@router.post("/api/session/interrupted/{session_id}/seen")
+def interrupted_session_seen(session_id: int, payload: InterruptionSeenPayload):
+    """BG79: kullanıcı satırı kapattı → bir daha söylenmez (kayıt Geçmiş'te durur)."""
+    from pemf_backend.api import api_server as _api
+
+    db = _api._get_treatment_db()
+    if db is None:
+        raise HTTPException(status_code=503, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
+    if not db.mark_interruption_seen(session_id):
+        raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
+    return {"status": "ok"}

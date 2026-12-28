@@ -6,7 +6,7 @@
 -- NE BULUNDU: `public` şemasındaki DÖRT tablonun tamamında `anon` ve/veya `authenticated`
 -- rollerine DOĞRUDAN tablo yetkisi duruyordu — SELECT, INSERT, UPDATE, DELETE, TRUNCATE,
 -- REFERENCES, TRIGGER. Bu, Supabase'in YENİ TABLOYA VERDİĞİ VARSAYILAN yetkidir; hiç kimse
--- açıkça `grant` yazmadı. Deponun kendi değişmez testi (`tests/test_supabase_sql_invariants.py`
+-- açıkça `grant` yazmadı. Deponun kendi değişmez testi (`backend/server/tests/test_supabase_sql_invariants.py`
 -- → `test_anon_rollerine_dogrudan_tablo_yetkisi_verilmiyor`) yalnız .sql DOSYALARINA bakıyordu;
 -- dosyalarda `grant` olmadığı için test hep yeşildi ve sapma GÖRÜNMEDİ.
 --
@@ -81,7 +81,7 @@ revoke all on function public._pemf_verify_device(text, text) from anon, authent
 --
 -- Deneyle doğrulandı: kapatmadan sonra oluşturulan yeni bir tablo HİÇ yetki almıyor.
 -- Kapı: `tools/dev/supabase_sql.py --denetim` (istisna kümesi artık BOŞ) +
--- `tests/test_supabase_okuma_rpc_uzerinden.py` (istemciler tabloya doğrudan gidemez).
+-- `frontend/ui/tests/test_supabase_okuma_rpc_uzerinden.py` (istemciler tabloya doğrudan gidemez).
 
 -- Not: mevcut RLS politikaları ve SECURITY DEFINER RPC yetkileri DEĞİŞMEZ — bu dosya yalnız
 -- doğrudan tablo yetkilerini kaldırır.

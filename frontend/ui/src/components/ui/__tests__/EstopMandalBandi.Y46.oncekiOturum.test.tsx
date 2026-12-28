@@ -35,7 +35,7 @@ describe("Y46 — önceki oturumdan kalan mandalın bandı", () => {
   it("KRİTİK: okunamayan mandal dosyası açıkça söylenir (güvenli taraf: mandal kurulu)", () => {
     const u = bant("onceki_oturum:dosya_okunamadi");
     expect(u.queryByText(/önceki oturumda ACİL DURDUR — kilidi açılmadı/)).not.toBeNull();
-    expect(u.queryByText(/mandal dosyası okunamadı/)).not.toBeNull();
+    expect(u.queryByText(/kilit dosyası okunamadı/)).not.toBeNull();
   });
 
   it("KRİTİK 2026-10-18: seans / bobin çalışırken kapatılan uygulamanın mandalı nedenini söyler ('ACİL DURDUR düğmesi' DEMEZ)", () => {

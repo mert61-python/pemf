@@ -2,7 +2,7 @@
 /**
  * SON-A1.1 (22-SON A1a · C60 / D5.08 kapı gücü) — ACİL DURDUR mandal bandı DONANIM ÇALIŞIRKEN de çizilir (Ö.4-Y8: güvenlik bandı susmaz).
  * ======================================================================================================================
- * ÖLÇÜLEN KÖRLÜK (uç 8b002fc0): D5.08 kapısı (`tests/test_kabuk_bantlari_TEK_OLCU_D5_08.py`) mandal bandının gizlenmediğini YALNIZ bileşen
+ * ÖLÇÜLEN KÖRLÜK (uç 8b002fc0): D5.08 kapısı (`frontend/ui/tests/test_kabuk_bantlari_TEK_OLCU_D5_08.py`) mandal bandının gizlenmediğini YALNIZ bileşen
  * dosyasında `useDonanimCalisiyor(` DİZESİNİN yokluğuyla ölçüyordu. İki mutant 1 pytest + 12 ilgili jest dosyasında YEŞİL kaldı:
  *   (a) bant ölçüyü TAKMA ADLA alır (`import { useDonanimCalisiyor as donanimOlcusu }` → `if (!mandal?.aktif || donanimOlcusu()) return null`);
  *   (b) kabuk bandı ölçüyle KOŞULLU çizer (`{!donanimCalisiyor && <EstopMandalBandi />}` — kapı yalnız bant dosyalarını tarar).

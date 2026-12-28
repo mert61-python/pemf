@@ -61,8 +61,9 @@
     "bulgular": "Findings",
     "laboratuvar": "Laboratory / Vitals",
     "model": "Model: ",
-    "nokta1": "The result is based on the 24 clinical values entered; empty fields are estimated (imputed).",
     "nokta2": "This is a screening prediction, not a definitive diagnosis.",
+    "noktaDolu": "{{dolu}} of {{toplam}} values were entered; the model estimated the empty ones.",
+    "noktaTam": "All {{toplam}} values were entered.",
     "onKontrol": "Fill in at least {{minAlan}} fields (currently {{dolu}}) and enter at least one value related to kidney function: {{eksik}}. The finding buttons alone are not enough.",
     "secenek": {
       "anormal": "Abnormal",
@@ -285,6 +286,7 @@
     "durationMin": "Total duration (min)",
     "duty": "Duty (%)",
     "eField": "Electric field (E)",
+    "entered_values": "Entered values",
     "eylem": "To do",
     "fgs_score": "FGS pain score",
     "fgs_total": "FGS pain score",
@@ -439,6 +441,7 @@
     "bantAraligi": "  [{{alt}} – {{ust}}]",
     "bantAraligiDisinda": "  [{{alt}} – {{ust}}]  ← outside band",
     "bantNotu": "The band is the p5–p95 range of the healthy calibration population; a value outside the band is not a diagnosis on its own.",
+    "degerlendirilenYuz": "The face that was evaluated",
     "hafif": {
       "baslik": "Mild finding — FGS {{s}}/10",
       "metin": "There may be a mild discomfort or tension. Keep observing; if you wish, you can ease it with PEMF.",
@@ -536,7 +539,7 @@
     "secilenleriSilGovde_one": "{{count}} analysis record will be PERMANENTLY deleted. This cannot be undone.",
     "secilenleriSilGovde_other": "{{count}} analysis records will be PERMANENTLY deleted. This cannot be undone.",
     "secimEtiketi": "Select the record of {{ad}}",
-    "secimKipiEtiketi": "Toggle multi-select mode in the AI history",
+    "secimKipiEtiketi": "Select: toggle multi-select mode in the AI history",
     "silindiKismi": "{{n}}/{{adet}} analysis records deleted — the rest could not be deleted; refresh the list and try again.",
     "silindi_one": "{{count}} analysis record deleted.",
     "silindi_other": "{{count}} analysis records deleted.",
@@ -586,6 +589,7 @@
     },
     "tespitEdilenKedi": "Cats Detected: ",
     "yanlisFoto": "⚠️ A wrong or blurry photo gives wrong results. A warning is shown if the face cannot be detected clearly.",
+    "yanlisFotoGenel": "⚠️ A wrong or blurry photo gives wrong results.",
     "yarimCekimGeriAlindi": "Your unfinished photo was recovered. Press \"Evaluate\" to evaluate it.",
     "yuzAgrisi": {
       "altBaslik": "Measures the pain-expression points on the face (ears, eyes, whiskers …).",
@@ -1110,7 +1114,8 @@
     "otonomOnayHekim": "Autonomous Biofeedback requires veterinarian approval: get the recommendation from the Session → AI Pro tab and approve it.",
     "piksel": "pixel",
     "tibbiSorumlulukReddi": "⚠️ This AI result is for decision support only; it does not replace a veterinary examination and diagnosis. The final decision rests with the veterinarian.",
-    "yuzde": "{{deger}}%"
+    "yuzde": "{{deger}}%",
+    "yuzdeAlti": "below 1%"
   },
   "otonom": {
     "aktifRozet": "AUTONOMOUS BIOFEEDBACK ACTIVE",
@@ -1216,14 +1221,17 @@
     "denetimKapaliUyari": "⚠️ The check is off: a photo uploaded to the wrong module also produces a result, and that result will be misleading.",
     "elenenKuyular": "{{n}} grid cells were not counted as wells (score below {{esik}}): {{kuyular}}",
     "etkin": {
+      "a1Kose": "A1 corner {{kose}}",
       "alanOrani": "area ratio",
       "baslik": "⚙️ This result was produced with changed settings: {{ayarlar}}",
+      "boyaliKontrol": "stained control {{kuyular}}",
       "dairesellik": "circularity",
       "denetim": "check {{etiket}} {{deger}}",
       "denetimKapali": "check OFF",
       "guven": "confidence",
       "kucultme": "downscaling {{a}}×{{b}} → {{c}}×{{d}}",
-      "kuyuSkor": "well score threshold {{deger}}"
+      "kuyuSkor": "well score threshold {{deger}}",
+      "saglikliKontrol": "healthy control {{kuyular}}"
     },
     "gelismis": " ⚙️ Advanced (research) settings",
     "gelismisAc": "Opens the detection and verification thresholds",
@@ -1260,11 +1268,14 @@
       "baslikDogrulanmamis_other": "{{count}} wells · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
       "baslikKanserYokDogrulanmamis_one": "{{count}} well · no cancer finding (no control well — unverified)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} wells · no cancer finding (no control well — unverified)",
+      "baslikKontrolYanlis_one": "{{count}} well · a control well came out wrong, do not use this result",
+      "baslikKontrolYanlis_other": "{{count}} wells · a control well came out wrong, do not use this result",
       "baslik_one": "{{count}} well · {{nc}} cancer, {{n_healthy}} healthy",
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
       "kanserSiniflandi_one": "Cancer was classified in {{count}} well. A 3D position is listed below for each well.",
       "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. A 3D position is listed below for each well.",
-      "kanserYok": "No cancer finding was classified in the wells."
+      "kanserYok": "No cancer finding was classified in the wells.",
+      "kontrolYanlisMetin": "The control well whose result you know was misclassified, so the cancer / healthy results of the other wells cannot be trusted either. Check the control wells and the light, then take the photo again."
     },
     "tekilKipNotu": "If the image shows single petri dishes rather than a 24-well plate, choose the \"Single petri dishes\" mode.",
     "tespitYokMetin": "Try photographing the plate so that it fills the frame, from directly above and well lit.",
@@ -1301,12 +1312,18 @@
     "bobinAyrintisiKapat": "📊 Coil details ▾",
     "bobinDiagnostigi": "📊 Coil status",
     "degerlendirme": {
+      "arastirmaciDuzeltti": "Researcher corrected",
+      "arastirmaciOnayladi": "Researcher approved",
+      "arastirmaciReddetti": "Researcher rejected",
       "degerlendirilmedi": "This AI result has not been evaluated. The clinical decision belongs to the veterinarian.",
+      "degerlendirilmediArastirma": "This AI result has not been evaluated. The decision belongs to the researcher.",
+      "dogruSonuc": "Correct result / correction",
       "dogruTeshis": "Correct diagnosis / correction",
       "duzelt": "Correct",
       "duzeltEtiket": "Correct the AI result",
       "duzeltmeAciklamasi": "Correction description",
       "duzeltmeOrnek": "E.g. actual diagnosis: idiopathic cystitis",
+      "duzeltmeOrnekArastirma": "E.g. actual result: well C2 is empty",
       "duzeltmeyiKaydet": "Save correction",
       "hekimDuzeltti": "Veterinarian corrected",
       "hekimOnayladi": "Veterinarian approved",
@@ -1316,6 +1333,7 @@
       "onaylaEtiket": "Approve the AI result",
       "redGerekcesi": "Rejection reason",
       "redOrnek": "E.g. does not match the clinical findings",
+      "redOrnekArastirma": "E.g. does not match the image",
       "reddet": "Reject",
       "reddetEtiket": "Reject the AI result",
       "rediKaydet": "Save rejection"
@@ -1357,7 +1375,8 @@
     "hata": {
       "hazirlikKomutu": "The preparation command did not reach the server — check the connection and try again.",
       "oneriDenenecek": "The recommendation could not be obtained — localization is continuing, it will be retried.",
-      "oneriDeneniyor": "The recommendation could not be obtained — localization is continuing, it is being retried."
+      "oneriDeneniyor": "The recommendation could not be obtained — localization is continuing, it is being retried.",
+      "oneriNeden": "The recommendation could not be obtained: {{neden}}"
     },
     "hazirlikIlerleme": "{{kamera}} camera · {{konum}} cabin position · {{ozne}} {{ozneAdi}}",
     "hazirlikIptal": "Cancel the preparation",
@@ -1375,6 +1394,7 @@
     },
     "hedefOrgan": "🧠 Target Organ",
     "hedefOrganEtiket": "Target organ: {{name}}",
+    "ilkOlcumBekleniyor": "Preparation started, waiting for the first measurement…",
     "isaretDenetle": {
       "etiket": "Check markers and continue: the preparation stops, the position is found again from the cabin markers, and the preparation continues",
       "surdur": "Check markers and continue"
@@ -1415,6 +1435,7 @@
     },
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
+      "aciklamaYavas": "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.",
       "baslik": "⏸ Driving paused — {{neden}}",
       "baslikBaslamadi": "⏸ Driving on hold — {{neden}}",
       "bitir": "End",
@@ -1423,12 +1444,13 @@
         "bilinmiyor": "target or camera loss",
         "hedef": "target not seen",
         "kamera": "the cabin camera gave no image",
-        "plaka": "the plate could not be verified"
+        "plaka": "the plate could not be verified",
+        "yavas": "measuring the position took too long on this computer"
       },
       "surdur": "Resume",
       "surdurEtiket": "Resume driving (operator approval)"
     },
-    "kediSurusKapali": "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Session screen.",
+    "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
       "bulundu": "✓ Found",
@@ -1443,6 +1465,7 @@
       "kurulu": "Model installed ✓",
       "kurulumBilinmiyor": "Installation status could not be read",
       "kurulumEksik": "The research model package is not installed on this device",
+      "kurulumOkunuyor": "Reading installation status…",
       "petriDozOnaylanamaz": "In this version a dose for a well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement."
     },
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
@@ -1461,7 +1484,7 @@
       "baslatiliyor": "Starting…",
       "baslik": "AI Session Recommendation",
       "baslikArastirma": "AI Session Recommendation — {{modelAdi}} · {{hedefAdi}}",
-      "eOngoru": "E (predicted)",
+      "gerekceZorunlu": "Write the reason to reject.",
       "guven": "Localization confidence: {{guven}}%",
       "guvenDusuk": " — LOW, verify the position",
       "hastaSecilmedi": "— not selected (saved without being linked to a record)",
@@ -1550,6 +1573,7 @@
       "gosterEtiket": "Show the closed proposal again",
       "not": "Proposal closed — the live view continues. If the target position changes, the proposal opens again; press 'Show proposal' to see it now."
     },
+    "oneriReddedildi": "The recommendation was rejected and no session was started. Start the preparation again for a new recommendation.",
     "orneksizDevam": "Continue without a sample",
     "orneksizKarar": "Continuing without a sample: the session is saved without being linked to any record; you will not be asked again at Start. Selecting a sample cancels this choice.",
     "planDisiBobin": "Coil {{id}} was removed from the AI Pro plan",

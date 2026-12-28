@@ -4,7 +4,7 @@
  * =====================================================================================================================
  * ÖLÇÜLEN KUSUR: 120 B saha kartı STOP dahil her pakete CRC NACK dönerken backend `confirmed:true` diyordu → arayüz
  * "Tüm bobinler durduruldu ✓". Backend artık `confirmed:false, stmKartYaniti:"red"` döner
- * (tests/test_TD3_estop_kartin_STOP_NACKi_teyit_DEGILDIR.py); `performEmergencyStop` bunu `kartReddetti` olarak taşır.
+ * (backend/server/tests/test_TD3_estop_kartin_STOP_NACKi_teyit_DEGILDIR.py); `performEmergencyStop` bunu `kartReddetti` olarak taşır.
  * SÖZLEŞME: kart reddettiyse başlık/gövde KART_RED ("gücünü kesin ya da USB kablosunu çıkarın"); yalnız teyitsizse ortak metin.
  * ⚠️ MUTASYON: GES'te `kartReddetti` dalı ortak metne düşürülürse KIRMIZI. Ö.4-Y8: yalnız uyarı metni değişir.
  */

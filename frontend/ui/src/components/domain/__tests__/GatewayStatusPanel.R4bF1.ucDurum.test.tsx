@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R4b-F.1 (R242 R4b bağımsız inceleme → 2.4.3 E:G4a): hotspot'u PEMF AÇMADIYSA ekran "Bu Wi-Fi hâlâ önceki parolasıyla açık … kapatıp
- * yeniden açın" diyordu — sonuç vermeyen talimat. Sunucu artık nedeni makine-okur alanla söyler (`tests/test_R4bF1_…`), panel her durum
+ * yeniden açın" diyordu — sonuç vermeyen talimat. Sunucu artık nedeni makine-okur alanla söyler (`backend/server/tests/test_R4bF1_…`), panel her durum
  * için DOĞRU yolu yazar: (a) `hotspotYabanciSsid` — kullanıcının kendi adıyla açtığı erişim noktası: telefonu o ağa bağla ya da onu kapatıp
  * yeniden aç · (b) `hotspotPemfAcmiyor` — bu kurulumda PEMF Wi-Fi açmıyor: ad / parola Windows ayarlarında. (c) parola ortamdan: sunucu
  * uygulanan parolayı verir (panelde değişiklik yok). İkisinde de PEMF parolası ve R4-A.1 "bekliyor" metni YOK. GEÇ GELEN VERİ: durum

@@ -197,6 +197,30 @@ class AiGecmisiKarisimi:
             return False
         return silindi
 
+    def delete_ai_analyses_bulk(self, analysis_ids, operator_email: str) -> list:
+        """DS-08 (K-d48): seçili AI kayıtlarını TEK işlemde siler → silinen kimlikler. Yalnız `operator_email`in KENDİ kayıtları (tekil
+        silmeyle aynı kural: sahipsiz ve başkasının kaydı kalır; kimlik boşsa hiçbir şey silinmez). Hata olursa HİÇBİRİ silinmez ve
+        istisna çağırana gider — yarım silme "başarılı" görünemez."""
+        sahip = (operator_email or "").strip().lower()
+        if not sahip:
+            return []
+        silinen = []
+        with self._get_connection() as conn:
+            try:
+                for kimlik in analysis_ids:
+                    imlec = conn.execute(
+                        "DELETE FROM ai_analyses WHERE id = ? AND LOWER(operator_email) = ?", (int(kimlik), sahip)
+                    )
+                    if imlec.rowcount > 0:
+                        silinen.append(int(kimlik))
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            if silinen:
+                self._silme_sonrasi_denetim_noktasi(conn, "AI kaydi silme")
+        return silinen
+
     def _silme_sonrasi_denetim_noktasi(self, conn, ne: str) -> bool:
         """D2.29 (B-3.91 · Y13): tekil silmeden sonra WAL denetim noktası (TRUNCATE). `secure_delete` silinen içeriği yeni sayfa
         sürümünde sıfırlar ama WAL kipinde ESKİ sayfa denetim noktasına kadar ana dosyada, eklemenin çerçevesi de WAL dosyasında
@@ -206,7 +230,7 @@ class AiGecmisiKarisimi:
         açık bir okuyucu (dışa aktarma, yedek, uzun liste) varken eşzamanlı ACİL DURDUR olay yazımı 5,3 sn bekledi (ölçüldü; birkaç ms sonra
         DÜŞERDİ). Denetim noktası kısa beklemeyle (`DENETIM_NOKTASI_BEKLEME_MS`) koşar; tamamlanamazsa (F2-2.5) kalıcı "VACUUM bekliyor" işareti
         burada yazılır — günlük bakım seans yokken yeniden dener (F2-2.3'ün yolları dahil her çağıran kapsanır).
-        Kapı: tests/test_denetim_noktasi_YAZARI_BLOKLAMAZ_ACIL_DURDUR_kaydi_F2_4_3.py"""
+        Kapı: backend/server/tests/test_denetim_noktasi_YAZARI_BLOKLAMAZ_ACIL_DURDUR_kaydi_F2_4_3.py"""
         tamam = False
         try:
             onceki = conn.execute("PRAGMA busy_timeout").fetchone()[0]
@@ -274,7 +298,7 @@ class AiGecmisiKarisimi:
                     # ⚠️ C2-3.4 (2-C incelemesi A3): "sahipsiz" Y104 tanımı hasta/seans kapısıyla (`silme_yetkisi._yabanci`: Python
                     # `.strip().lower()`) AYNI normalleştirmeyle — SQLite LOWER yalnız ASCII küçültür, TRIM yalnız ' ' kırpar; kayıtlı
                     # hekimin `\t`/NBSP/`Ö` varyantlı (eski / içe aktarılmış) kaydı "sahipsiz" sayılıp cihaz dışından siliniyordu.
-                    # Kapı: tests/test_ai_TUM_KLINIK_cihaz_disi_SAHIPSIZ_tanimi_hasta_ile_AYNI_C2_3_4.py
+                    # Kapı: backend/server/tests/test_ai_TUM_KLINIK_cihaz_disi_SAHIPSIZ_tanimi_hasta_ile_AYNI_C2_3_4.py
                     conn.create_function("pemf_sahip", 1, lambda s: (s or "").strip().lower())
                     kosul = "pemf_sahip(operator_email) = ? OR pemf_sahip(operator_email) = ''"
                     params: list = [op]
@@ -438,7 +462,9 @@ class AiGecmisiKarisimi:
         `patient_name` GERİYE UYUMLULUK için kalır (kimliği olmayan ESKİ kayıtlar).
         ⚠️ İkisi birlikte verilirse VEYA ile bağlanır: kimliği yazılmış YENİ kayıtlar ile aynı
         hastaya ait ESKİ (kimliksiz) kayıtlar TEK listede görünsün — aksi hâlde taşıma günü
-        geçmiş ikiye bölünmüş gibi görünürdü."""
+        geçmiş ikiye bölünmüş gibi görünürdü.
+
+        ⚠️ Okuma hatası YÜKSELİR (INC-D-80): boş liste yalnız "kayıt yok" demektir."""
         try:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
@@ -456,7 +482,7 @@ class AiGecmisiKarisimi:
                     # birlikte verildiğinde YALNIZ KİMLİKSİZ eski kayıtlar: başka hayvanın (aynı adlı) kimlikli kaydı bu
                     # hastanın listesine girmesin (ölçüldü — "kaldığın yerden" şeridi yanlış hastanın analizini gösteriyordu).
                     # Yalnız ad verilen (eski istemci) sorgu tam adla tüm kayıtları bulur. Kapı:
-                    # tests/test_ai_gecmisi_AD_SUZGECI_kimliksiz_ve_TAM_D218.py.
+                    # backend/server/tests/test_ai_gecmisi_AD_SUZGECI_kimliksiz_ve_TAM_D218.py.
                     # C2-1.10: "tam ad" eşitliği D2.22 taşımasının ve arayüz anahtarının KURALIYLA (Türkçe-doğru küçültme + NFC
                     # + boşluk; aksan ve ı/i korunur) — "mia"/"ışık" yazımlı eski kayıt düşmez, "Miami" yine gelmez.
                     from pemf_backend.common.turkce_metin import arama_katla as _katla
@@ -512,5 +538,6 @@ class AiGecmisiKarisimi:
                     out.append(d)
                 return out
         except Exception as e:
+            # INC-D-80: hata ÇAĞIRANA iletilir. Boş liste "kayıt yok" demekti: ekran okunamayan geçmişi boş gösteriyordu.
             self.logger.warning(f"AI analiz geçmişi okunamadı: {e}")
-            return []
+            raise

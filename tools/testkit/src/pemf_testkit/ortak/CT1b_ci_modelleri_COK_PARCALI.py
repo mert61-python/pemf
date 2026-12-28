@@ -27,11 +27,15 @@ ICERIK = {
 }
 
 
+#: Paketteki ad (VERİ adı, değişmez) → depodaki bugünkü klasör. Elle yazılı: `cm.DEPO_YERI`den türetilseydi yanlış eşleme görünmezdi.
+_DEPODA = {"ai_hub/PEMF_AI_Test_Girdileri/x.jpg": "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/x.jpg"}
+
+
 def _kaynak(tmp_path: Path) -> tuple[Path, Path, Path]:
     modeller, depo = tmp_path / "rel", tmp_path / "repo"
     for y, b in ICERIK.items():
         kok, goreli = y.split("/", 1)
-        p = (modeller if kok == "modeller" else depo) / goreli
+        p = modeller / goreli if kok == "modeller" else depo / _DEPODA[goreli]
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(b)
     liste = tmp_path / "liste.json"

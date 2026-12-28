@@ -17,7 +17,7 @@ Faz 4 yayına bağlı (yayın donmuş) · ~~Faz 3-4 hâlâ plan~~ · Ölçümler
 > | var | var, sürüm FARKLI | — → **karar verilemedi → dokunulmuyor** (yazma YOK, geri alma sinyali YOK) | `celiski` (+ UYARI satırı "ÇELİŞİYOR") |
 > | yok | yok | — → **karar verilemedi → dokunulmuyor** (bugünkü fail-safe AYNEN) | `yok` |
 >
-> Kapı: `tests/test_OFD1_SOF21_karar_surumu_STM_ID_sorgusundan_Y376.py` (tezgâhtaki GERÇEK `STM_ID` satırları, kural ≥ 2.5).
+> Kapı: `backend/server/tests/test_OFD1_SOF21_karar_surumu_STM_ID_sorgusundan_Y376.py` (tezgâhtaki GERÇEK `STM_ID` satırları, kural ≥ 2.5).
 
 > ## ✅ §1 UYUM KAPISI YAZILDI — 2026-09-18
 >
@@ -29,7 +29,7 @@ Faz 4 yayına bağlı (yayın donmuş) · ~~Faz 3-4 hâlâ plan~~ · Ölçümler
 > | Durum alanları | `core.stm_uyumlu` · `core.stm_uyumsuzluk_sebebi` |
 > | Sağlık ucu | `/api/health` → `stmUyumlu` · `stmUyumsuzlukSebebi` |
 > | Seans reddi | `/api/session/start` → **409** + eylem söyleyen mesaj |
-> | Kapı | `tests/test_stm_firmware_uyum_kapisi.py` — 13 test, **5 mutasyon kırmızı** |
+> | Kapı | `backend/server/tests/test_stm_firmware_uyum_kapisi.py` — 13 test, **5 mutasyon kırmızı** |
 >
 > **Karar üç durumlu:** `true` uyumlu · `false` **kesin** uyumsuz (seans reddedilir) ·
 > `null` banner tanınmadı → **seans engellenmez**, ama sağlık ucunda görünür. Gerekçe:
@@ -216,9 +216,9 @@ güncelleme "kimse yokken" yapılacaksa cihazın hastasız olduğundan emin olun
 
 | Faz | İş | Çıktı | Süre |
 |---|---|---|---|
-| ~~**1**~~ | ✅ **BİTTİ** — ÖLÇEREK doğrulandı 2026-09-22: `headless_core.stm_uyumlu` (3 durumlu), `system_router` → `stmUyumlu`, uyumsuzda seans **409** (`api_server` + `ai_router`). Kapı: `tests/test_stm_firmware_uyum_kapisi.py` (13) + `tests/test_stm_uyumluluk_denetimi_2026_09_03.py` (5) — 18 yeşil. ⚠️ Bu satır **BEKLEYEN iş olarak duruyordu**; kod çoktan canlıydı — belge durum satırı kanıt değildir | Sessiz uyumsuzluk **bitti** | bitti |
-| ~~**2**~~ | ✅ **BİTTİ 2026-09-22** — `tools/dev/stm_yak.py`. Kapı: `tests/test_stm_yak_GUVENLIK.py` (15 test, **7 mutasyon 7'si kırmızı**). Ön kontroller DAVRANIŞSAL sınandı (sahte backend'e gerçek HTTP) | Tek komutla güvenli reflash | bitti |
-| ~~**3**~~ | ✅ **BİTTİ 2026-09-22** — sahip (b)'yi seçti: **admin ucu YERİNE AÇILIŞ DENETİMİ**. `update/firmware_manager` (manifest → `surum_uyumu.plan_yap` → indir → `stm_yakma.yakma_akisi`), `backend_service.main`de client kontrolünden SONRA. ~~Kill-switch `PEMF_FW_AUTO_UPDATE=0`.~~ ⚠️ **Y1 (sahip, 2026-09-29): yakma VARSAYILAN KAPALI** — `PEMF_FW_AUTO_UPDATE` varsayılanı `"0"`; yalnız açık `=1` yakar, kapalıyken açılış denetimi yalnız ölçer (`firmware_manager`: "kart DEĞİŞTİRİLMEDİ"). Kapı: `tests/test_surum_uyumu.py` (20 test, **6 mutasyon 6'sı kırmızı**) + `tests/test_firmware_manager.py` (14 test, **8 mutasyon 8'i kırmızı**) | Cihaz firmware'i KENDİ alır | bitti |
+| ~~**1**~~ | ✅ **BİTTİ** — ÖLÇEREK doğrulandı 2026-09-22: `headless_core.stm_uyumlu` (3 durumlu), `system_router` → `stmUyumlu`, uyumsuzda seans **409** (`api_server` + `ai_router`). Kapı: `backend/server/tests/test_stm_firmware_uyum_kapisi.py` (13) + `backend/server/tests/test_stm_uyumluluk_denetimi_2026_09_03.py` (5) — 18 yeşil. ⚠️ Bu satır **BEKLEYEN iş olarak duruyordu**; kod çoktan canlıydı — belge durum satırı kanıt değildir | Sessiz uyumsuzluk **bitti** | bitti |
+| ~~**2**~~ | ✅ **BİTTİ 2026-09-22** — `tools/dev/stm_yak.py`. Kapı: `backend/server/tests/test_stm_yak_GUVENLIK.py` (15 test, **7 mutasyon 7'si kırmızı**). Ön kontroller DAVRANIŞSAL sınandı (sahte backend'e gerçek HTTP) | Tek komutla güvenli reflash | bitti |
+| ~~**3**~~ | ✅ **BİTTİ 2026-09-22** — sahip (b)'yi seçti: **admin ucu YERİNE AÇILIŞ DENETİMİ**. `update/firmware_manager` (manifest → `surum_uyumu.plan_yap` → indir → `stm_yakma.yakma_akisi`), `backend_service.main`de client kontrolünden SONRA. ~~Kill-switch `PEMF_FW_AUTO_UPDATE=0`.~~ ⚠️ **Y1 (sahip, 2026-09-29): yakma VARSAYILAN KAPALI** — `PEMF_FW_AUTO_UPDATE` varsayılanı `"0"`; yalnız açık `=1` yakar, kapalıyken açılış denetimi yalnız ölçer (`firmware_manager`: "kart DEĞİŞTİRİLMEDİ"). Kapı: `backend/server/tests/test_surum_uyumu.py` (20 test, **6 mutasyon 6'sı kırmızı**) + `backend/server/tests/test_firmware_manager.py` (14 test, **8 mutasyon 8'i kırmızı**) | Cihaz firmware'i KENDİ alır | bitti |
 | **4** | **Uyum varlığı (Y17 · D1.120/D1.121, 1-H 2026-10-06)** — kurallar `exe/latest.json`'a DEĞİL, AYRI yayın varlığına: `https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/firmware_uyum.json` (`firmware_manager.UYUM_URL`). Biçim: `{"firmware":{"stm32":{"version","url","sha256","previousStable"?}},"uyumluluk":[{"clientMin","clientMax","firmwareMin","firmwareMax"}]}`; `url` aynı depoda bir release varlığı (kaynak pini). Karar STM el sıkışmasından SONRA verilir. Yayınlanmamışsa (404) "kural yok" → EYLEM_YOK — kod güvenle sevk edilebilir. ⚠️ Yayınlamak sahibin "yayınla" kararı (Y17); yakma ayrıca `PEMF_FW_AUTO_UPDATE=1` ister (Y1) ve zincir tezgâhta (Oturum 13) doğrulanmadan açılmaz. `publish_release.ps1` bu varlığı henüz üretmiyor | Sürüm takipli dağıtım | yayına bağlı |
 
 **Faz 1–3 sevk edilebilir durumda.** Kalan tek iş Faz 4 ve o **yayına bağlı** — manifeste girdi yokken akış EYLEM_YOK/BEKLE döndüğü için kod bu haliyle zararsız.

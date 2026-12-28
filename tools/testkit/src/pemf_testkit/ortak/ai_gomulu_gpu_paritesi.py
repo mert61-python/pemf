@@ -14,7 +14,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "ai_router.py"
-SERVIS = KOK / "ai_service" / "app.py"
+SERVIS = KOK / "backend/ai/src/pemf_ai_service" / "app.py"
 #: Oran kilidi sözleşmesi — görsel döndüren HER uç bunları taşımalı.
 ORAN_ALANLARI = {"image_w", "image_h"}
 

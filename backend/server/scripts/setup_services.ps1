@@ -41,7 +41,7 @@ if (-not $AppDir) { $AppDir = Split-Path -Parent $MyInvocation.MyCommand.Path }
 # tek saha makinesinde `-Mode staging` klinik backend'ini DURDURUP SİLİYOR, yerine PEMF_SIMULATE=1 + başka veri kökü koyuyordu
 # (hasta/seans geçmişi "kaybolmuş" görünür, bobin sürülmez); zorla-öldürme de ADINA göre TÜM PEMF_Backend süreçlerini (klinik
 # dahil) ACİL DURDUR'suz öldürüyordu; kaldırma ise klinik kurulumunu (ACİL DURDUR 8000, birleşik teardown) hedefliyordu.
-# Kapı: tests/test_setup_services_STAGING_klinige_DOKUNMAZ_D274.py
+# Kapı: backend/server/tests/test_setup_services_STAGING_klinige_DOKUNMAZ_D274.py
 $StagingMi      = ($Mode -eq "staging")
 $ServiceBackend = if ($StagingMi) { "PemfBackendStaging" } else { "PemfBackend" }
 $ServiceMosq    = "mosquitto"
@@ -122,7 +122,7 @@ function Ensure-PemfMosquittoFirewallRule([bool]$EspEtkin = $false) {
     # DEV-C4 (D4B §8 #2 — İG-9.5 / 4B-3.5 ile aynı sınıf): uzak adres dışındaki içerik de doğrulanır. Aynı adlı ama devre dışı / Block / giden /
     # UDP / başka port / dar profilli kural "var" sayılınca sonuç True, `.install_verified` mosqFirewall=True yazıyordu; ESP bobini (8) 1883'e
     # ULAŞAMAZDI. ESP KAPALI: uymayan kural silinir, doğrusu kurulur (uyan kural varsa yenisi kurulmaz). ESP ETKİN: dokunulmaz (Y3), uyarı, $false.
-    # Kapı: tests/test_setup_services_MOSQ_FW_kurali_ICERIKLE_DEV_C4.py
+    # Kapı: backend/server/tests/test_setup_services_MOSQ_FW_kurali_ICERIKLE_DEV_C4.py
     $IcerikUymuyor = $false
     $SilinenKural = 0
     $IcerikUygun = {
@@ -207,7 +207,7 @@ function Ensure-PemfMosquittoFirewallRule([bool]$EspEtkin = $false) {
 # yanındaki doğru kural silinip yeniden kuruluyordu), kurulan kuralı yeniden sorgulamıyor ve sonucu hiçbir yere yazmıyordu — mobil / web istemci (ACİL
 # DURDUR dahil) LAN'dan erişemezken kurulum "DOĞRULANDI" diyebilirdi. install_backend_service.ps1 (D5 H-1) ile BİREBİR işlev (yalnız
 # günlükçü `Log`); sonuç özete ve `.install_verified`e (`apiFirewall=`) girer. Programı farklı aynı adlı kural (İG-9.5 taşınmış kurulum)
-# bugünkü gibi silinip doğrusu kurulur. Kapı: tests/test_setup_services_API_FW_kurali_ICERIKLE_ozete_girer_D5M1.py (eşlik dahil)
+# bugünkü gibi silinip doğrusu kurulur. Kapı: backend/server/tests/test_setup_services_API_FW_kurali_ICERIKLE_ozete_girer_D5M1.py (eşlik dahil)
 function Ensure-PemfBackendFirewallKurali([string]$Ad, [string]$Protokol, [int]$Port, [string]$Program) {
     # İçerik süzgeci `Where-Object $IcerikUygun` ile uygulanır (`& $blok` DEĞİL): izin listeli kurulum aparatları (D2.74 / E2-2.4) değişkenle
     # yapılan çağrıyı denetleyemeyip işlevi ATLAR; süzgeç gövdesindeki komutlar ise denetlenir.
@@ -277,7 +277,7 @@ function Test-PemfEspEtkin($Profil, [AllowNull()][string]$MakineDegeri) {
 # (`backend_service.ortam_portu`: Python `int()` — baş/son boşluk, isteğe bağlı +/-, rakamlar arasında tek `_`,
 # Unicode ondalık rakamlar — ve 1..65535). Eskiden hiç doğrulanmıyordu: servis bozuk değerle kuruluyor (backend uyarıyla
 # 8000'e düşer) ve sağlık sondası HAM değeri URL'ye koyup "CİHAZ ÇALIŞMIYOR" diyordu. Eşlik Python'a karşı ÖLÇÜLÜR
-# (`tests/test_setup_services_API_PORT_Y44.py`). Çalışma anındaki uyarılı 8000'e düşüş AYNEN kalır (ACİL DURDUR ucu).
+# (`backend/server/tests/test_setup_services_API_PORT_Y44.py`). Çalışma anındaki uyarılı 8000'e düşüş AYNEN kalır (ACİL DURDUR ucu).
 function Test-PemfApiPortDegeri([AllowNull()][string]$Ham) {
     $sonuc = [pscustomobject]@{ Port = $null; Hata = "" }
     $m = [regex]::Match([string]$Ham, '^\s*([+-]?)(\d+(?:_\d+)*)\s*$')
@@ -330,7 +330,7 @@ function Format-PemfEnvGunluk([System.Collections.IDictionary]$EnvMap) {
 # D5 M-4 (ürün kararı): profil UTF-8 okunur — Windows PowerShell 5.1 `Get-Content` kodlamasız ANSI (Türkçe Windows'ta cp1254) varsayar;
 # BOM'suz UTF-8 profilde ASCII dışı her değer bozulurdu (Arap-Hint rakamlı geçerli port Y44'te kurulumu durdururdu, Türkçe karakterli
 # yol / ad servise bozuk giderdi). PS 7 zaten UTF-8 okur; BOM'lu UTF-8 de aynı okunur. Profili YAZAN kod yolu yok: infra\deploy\*.env depodan
-# AYNEN (UTF-8, BOM'suz) paketlenir. İki betikte BİREBİR. Kapı: tests/test_profil_env_UTF8_okunur_PS51_PS7_AYNI_karar_D5M4.py
+# AYNEN (UTF-8, BOM'suz) paketlenir. İki betikte BİREBİR. Kapı: backend/server/tests/test_profil_env_UTF8_okunur_PS51_PS7_AYNI_karar_D5M4.py
 function Read-PemfProfilEnv([string]$Dosya) {
     $d = [ordered]@{}
     foreach ($ln in (Get-Content $Dosya -Encoding UTF8)) {
@@ -672,11 +672,11 @@ if (-not $StagingMi) { $FwKurallar += @{n = "PEMF UDP Discovery"; p = "UDP"; por
 # ⚠️ İG-9.5 artığı (4-A devri #3): kural eskiden yalnız ADINA göre denetleniyordu ("bu adda kural VAR → atla"). Aynı adlı ESKİ
 # bir kural farklı port (eski PEMF_API_PORT), protokol ya da program yolu (taşınmış kurulum) taşıyorsa düzeltilmiyor, backend
 # yeni portta dinlerken LAN erişimi engelli kalıyordu. Kural İÇERİĞİYLE doğrulanır (4B-3.4/4B-3.5: protokol + port + program + etkin +
-# Allow + Inbound + tüm profiller — health yalnız localhost'u ölçer). Kapı: tests/test_setup_services_FW_kurali_ADLA_degil_ICERIKLE_IG95.py
+# Allow + Inbound + tüm profiller — health yalnız localhost'u ölçer). Kapı: backend/server/tests/test_setup_services_FW_kurali_ADLA_degil_ICERIKLE_IG95.py
 # ⚠️ D5 M-1: kural kural `Ensure-PemfBackendFirewallKurali` (install_backend_service.ps1 ile BİREBİR): uymayan aynı adlı kural TEK TEK silinir
 # (uyan kural silinmez), uyan varsa yenisi kurulmaz, silinemeyen kurala dokunulmaz ama doğrusu yine kurulur (4B-3.5: LAN çalışsın) + eylemli
 # UYARI + sonuç False; son doğrulama içerikle; sonuç özete ve
-# `.install_verified`e (apiFirewall=) girer. Kapı: tests/test_setup_services_API_FW_kurali_ICERIKLE_ozete_girer_D5M1.py
+# `.install_verified`e (apiFirewall=) girer. Kapı: backend/server/tests/test_setup_services_API_FW_kurali_ICERIKLE_ozete_girer_D5M1.py
 $ApiFirewallOk = $true
 foreach ($r in $FwKurallar) {
     $KuralOk = $false

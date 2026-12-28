@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """KA (istem 108 / 112) test fikstürü üreticisi — TEST DIŞI geliştirici aracı (testler yalnız ürettiği dosyaları okur).
 
-Tezgâh günü 09-12 `kamera_veri` klasöründen (17 sahne; BENIOKU'da GT profil cm) seçilmiş kareleri `tests/fikstur/ka/` altına
+Tezgâh günü 09-12 `kamera_veri` klasöründen (17 sahne; BENIOKU'da GT profil cm) seçilmiş kareleri `backend/ai/tests/fikstur/ka/` altına
 `<sahne>__<dosya>.jpg` adıyla yazar ve `kal_ref.json`ı (kalibrasyon kopyasının iç parametre / boyut / kabin / düzlem / işaret
 alanları + KA1'in boş kabin REF pozu) üretir. ÖLÇÜLDÜ (KA1): 1280'e küçültmek ızgara kararını DEĞİŞTİRİR → kareler 1920×1080
 kalır; PNG kaynak JPEG q95'e çevrilir (sekiz örnekte karar korundu), JPEG kaynak BAYT BAYT kopyalanır. Kalite fikstürleri
 (karanlık / parlak) 960×540 (kalite ölçümü zaten 960 genişlikte).
 
-Kullanım: python tools/dev/ka_fikstur.py <kamera_veri klasörü> <ka_ref_poz.json> [--hedef tests/fikstur/ka]
+Kullanım: python tools/dev/ka_fikstur.py <kamera_veri klasörü> <ka_ref_poz.json> [--hedef backend/ai/tests/fikstur/ka]
 """
 
 from __future__ import annotations
@@ -88,7 +88,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("veri", type=Path)
     ap.add_argument("ref_poz", type=Path)
-    ap.add_argument("--hedef", type=Path, default=Path(__file__).resolve().parents[2] / "tests" / "fikstur" / "ka")
+    ap.add_argument(
+        "--hedef",
+        type=Path,
+        default=Path(__file__).resolve().parents[2] / "backend" / "ai" / "tests" / "fikstur" / "ka",
+    )
     a = ap.parse_args(argv)
     for p in uret(a.veri, a.ref_poz, a.hedef):
         print(f"{p.stat().st_size:>9} {p.name}")

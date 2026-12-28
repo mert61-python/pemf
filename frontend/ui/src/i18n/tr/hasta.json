@@ -125,13 +125,20 @@
     "yasYil_other": "{{n}} yıl"
   },
   "kimlik": {
+    "baskaArastirmaciSilme": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka araştırmacının ve sahipsiz kayıtları cihazın kendi ekranından silin.",
     "baskaHekimSilme": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka hekimin ve sahipsiz kayıtları cihazın kendi ekranından silin.",
     "baskaHekimSilmeDiger": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka kullanıcının ve sahipsiz kayıtları cihazın kendi ekranından silin.",
     "dbOkunamiyor": "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi hekime ait olduğu doğrulanamıyor; kayıt listesi, değerlendirme, silme ve hasta ekleme şimdilik kapalı. Çare: uygulamayı kapatıp yeniden açın; sorun sürerse teknik desteğe başvurun. ACİL DURDUR ve STOP çalışır.",
+    "dbOkunamiyorArastirma": "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi araştırmacıya ait olduğu doğrulanamıyor; kayıt listesi, değerlendirme, silme ve örnek ekleme şimdilik kapalı. Çare: uygulamayı kapatıp yeniden açın; sorun sürerse teknik desteğe başvurun. ACİL DURDUR ve STOP çalışır.",
     "eklemeIstem": "Hasta eklemek için operatörünüzü seçin",
+    "eklemeIstemArastirma": "Örnek eklemek için operatörünüzü seçin",
     "istem": "Kayıtları görmek için operatörünüzü seçin",
     "silinmeyecekNotCihazdanDiger_one": "\n\n{{count}} kayıt başka bir kullanıcıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNotCihazdanDiger_other": "\n\n{{count}} kayıt başka bir kullanıcıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
+    "silinmeyecekNotArastirma_one": "\n\n{{count}} kayıt başka bir araştırmacıya ait — SİLİNMEYECEK.",
+    "silinmeyecekNotArastirma_other": "\n\n{{count}} kayıt başka bir araştırmacıya ait — SİLİNMEYECEK.",
+    "silinmeyecekNotCihazdanArastirma_one": "\n\n{{count}} kayıt başka bir araştırmacıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
+    "silinmeyecekNotCihazdanArastirma_other": "\n\n{{count}} kayıt başka bir araştırmacıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNotCihazdan_one": "\n\n{{count}} kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNotCihazdan_other": "\n\n{{count}} kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNotDiger_one": "\n\n{{count}} kayıt başka bir kullanıcıya ait — SİLİNMEYECEK.",
@@ -140,7 +147,8 @@
     "silinmeyecekNot_other": "\n\n{{count}} kayıt başka bir hekime ait — SİLİNMEYECEK.",
     "silmeIstem": "Silmek için operatörünüzü seçin",
     "yalnizKendiSilme": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir hekime ait ya da sahipsiz.",
-    "yalnizKendiSilmeDiger": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir kullanıcıya ait ya da sahipsiz."
+    "yalnizKendiSilmeDiger": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir kullanıcıya ait ya da sahipsiz.",
+    "yalnizKendiSilmeArastirma": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir araştırmacıya ait ya da sahipsiz."
   },
   "kontrolePaneli": "{{name}} için Seans ekranı açılıyor.",
   "kontrolePaneliArastirma": "{{name}} için Deney ekranı açılıyor.",
@@ -264,7 +272,6 @@
       "tumKapsamKucuk": "ekip",
       "tumListeCipi": "Tüm örnekler",
       "uyari": "Analiz için önce bir örnek seçin — sonuç o kayda işlenecek.",
-      "veritabani": "Örnek Veritabanı",
       "yeniKayit": "Yeni Örnek Kaydı"
     },
     "klinik": {
@@ -285,7 +292,6 @@
     "klinikEkran": {
       "seansGecmisiGiris": "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar.",
       "tumListeCipi": "Tüm hastalar",
-      "veritabani": "Hasta Veritabanı",
       "yeniKayit": "Yeni Hasta Kayıt"
     },
     "sahip": {

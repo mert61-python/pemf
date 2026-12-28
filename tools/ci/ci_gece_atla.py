@@ -12,7 +12,7 @@ SON TAMAMLANAN koşusu da sorulur; yeşil değilse (aynı sha'da sonradan kırm�
 (eskiden yalnız son BAŞARILI sha'ya bakılıyor, sonraki kırmızı atlamanın yeşili altında kayboluyordu).
 Çıktı: `kos=true|false` (`--cikti` = `$GITHUB_OUTPUT`'a eklenir) + gerekçe satırı (TR + EN). Çıkış kodu her kararda 0.
 Kullanım: python3 tools/ci/ci_gece_atla.py --olay <event_name> --sha <sha> --depo <sahip/ad> [--dosya gece.yml] [--cikti <yol>]
-Kapı: tests/test_CT2c_gece_degismemis_dalda_ATLAR.py
+Kapı: tools/ci/tests/test_CT2c_gece_degismemis_dalda_ATLAR.py
 """
 
 from __future__ import annotations

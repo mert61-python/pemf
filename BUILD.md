@@ -14,7 +14,7 @@ scratch — aşağıda "MAX_PATH" bölümü.)
 **Depo yerleşimi (2026-08-18, tek depo):** mobil/web istemci `frontend/ui/`, ödeme sitesi `frontend/web/`
 artık **bu deponun içinde**; ayrı `pemf-frontend` / `frontend/web` depoları arşivlendi.
 CI yapılandırması **yalnız kök `.github/`** altında durur — GitHub alt dizindeki workflow'ları
-okumaz, orada bırakılan bir dosya sessizce hiç koşmaz (`tests/test_ci_workflow_gate.py` bunu kilitler).
+okumaz, orada bırakılan bir dosya sessizce hiç koşmaz (`tools/ci/tests/test_ci_workflow_gate.py` bunu kilitler).
 Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derlenmiş sabitler orayı gösterir).
 
 ---
@@ -39,7 +39,18 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 > temiz makinede klinik-kurulum (Yol A) ve build/yayın (Yol B) adımlarını sıralı verir.
 > Bu dosya (BUILD.md) başvurudur: her adımın nedeni + tuzakları.
 
-## 0. Sıfır Makine Kurulumu — `tools/dev/bootstrap.ps1`
+## 0. Sıfır Makine Kurulumu
+
+İki betik, iki ayrı iş:
+
+| Betik | Ne kurar |
+|---|---|
+| `kur.ps1` (depo kökü) | Python + kilitli paketler, npm, modeller, git kancaları. Sürümler ve SHA-256 depodan; internetsiz de çalışır (`-Kaynak <dizin> -Cevrimdisi`). Denetim: `-SadeceDogrula` |
+| `tools/dev/bootstrap.ps1` | Derleyiciler ve araçlar: Node, Git, gh, JDK, Inno, Rust, MSVC, Android |
+
+Kurulumdan sonra `.\test.ps1 -Tam` CI ile aynı bayraklarla bütün testleri koşar.
+
+### 0a. Araç zinciri — `tools/dev/bootstrap.ps1`
 
 **Boş bir Windows laptopta** (hiçbir toolchain yokken) tüm build+publish araç zincirini tek komutla kurar.
 Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
@@ -52,7 +63,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 ```
 
 - **Kurar:** Node.js (LTS), Git, GitHub CLI, JDK 17, Inno Setup 6, Rust (+`cargo-tauri`), MSVC C++ Build Tools, Android `cmdline-tools` + **NDK `27.1.12297006`** + **CMake `3.22.1`**.
-- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
+- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
 - **Taşınmaz:** `gh`/Vercel **oturumu** makineye özeldir → her makinede bir kez `gh auth login` (bootstrap sonunda hatırlatır).
 - **Gerekir:** yönetici PowerShell (MSVC + winget için) + internet (crates.io / npm / Android CDN indirmeleri).
 
@@ -75,7 +86,7 @@ geçmiyor). Bu yüzden bölünme şöyle:
 | **git** | kaynak kod + yayınlanmış hiçbir pakette kopyası **olmayan** 11 küçük model (6 MB) |
 | **Releases** | büyük ağırlıklar — `home.zip` / `vet.zip` / `research.zip` **+ `research-2.zip`** (FAZ 4.5, launcher 1.9.39): iki büyük `.pt` (renal ~858 MB + scratch CPN ~872 MB) 2 GiB tek-asset sınırı gereği ana zip'e sığmaz, **ayrı parça zip'iyle** iner (manifest `model_parts`; eski launcher'lar alanı yok sayar, davranışları değişmez) |
 
-`tests/test_yedek_kapsami.py` bu ayrımı kilitler: yedeği olmayan bir dosya `.gitignore`'a düşerse
+`backend/ai/tests/test_yedek_kapsami.py` bu ayrımı kilitler: yedeği olmayan bir dosya `.gitignore`'a düşerse
 ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 
 **Boş makinede sıra:**
@@ -84,6 +95,7 @@ ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 git clone https://github.com/mert61-python/pemf.git guii
 cd guii
 .\tools\dev\bootstrap.ps1                  # toolchain (Node/Rust/MSVC/JDK/Android/Inno/gh)
+.\kur.ps1 -ModelAtla                     # Python + kilitli paketler + npm + git kancaları
 .\tools\release\restore_assets.ps1     # AI model ağırlıkları (Releases'ten, SHA256 doğrulamalı; model_parts parçaları dahil — D4.16)
 .\tools\build\build_backend_exe.ps1  # artık derlenebilir
 ```
@@ -155,7 +167,7 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
 
 | Paket | Boyut | Ne zaman değişir |
 |---|---|---|
-| `base-app.zip` | ~71 MB | **her sürümde** — exe + `ai_hub` .pyd + web arayüzü + scriptler |
+| `base-app.zip` | ~71 MB | **her sürümde** — exe + `pemf_ai` .pyd + web arayüzü + scriptler |
 | `base-deps.zip` | ~1,19 GB | yalnız `requirements` değişince |
 
 > ⚠️ **TEK SÜRÜM, TEK YAZILIM (2026-08-09 denetimi — TARİHSEL).** Tek-parça `base.zip` o tarihte yalnız `--monolith`
@@ -172,8 +184,8 @@ mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrı
   doğrulama `.tmp`'lerde koşar, yalnız PASS'te yerine konur (D4.31) — FAIL'de önceki paketler aynen kalır.
 - **Kayıp dosya kapısı:** her dosya tam bir katmana gitmeli; script toplamı doğrular ve
   uyuşmazsa **durur** (ikisine de girmeyen bir dosya kurulumdan sessizce düşerdi).
-- Katman kapıları otomatik: `katmanlar KESISMIYOR`, `exe/web/ai_hub APP'te`, `torch DEPS'te`,
-  `_app_roots.json var` + eski kontroller (mosquitto, ai_models hariç, **ai_hub KORUMALI**).
+- Katman kapıları otomatik: `katmanlar KESISMIYOR`, `exe/web/pemf_ai APP'te`, `torch DEPS'te`,
+  `_app_roots.json var` + eski kontroller (mosquitto, ai_models hariç, **pemf_ai KORUMALI**).
 - **`_app_roots.json`:** app paketi kendi sınırını taşır. Launcher app katmanını yenilerken
   DİSKTEKİ eski marker'ı okuyup o kökleri siler → yeni sürümde kaldırılan dosyalar (bayat `.pyd`,
   eski web bundle parçaları) diskte yaşamaz. Sınır değişirse launcher'ı elle güncellemek gerekmez.
@@ -369,7 +381,7 @@ pwsh -File tools\release\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets/
 #    1.9.16'dan beri paket URL'leri SURUM-BASINA etikete yazilir; v1.8.0'a yuklenen paket
 #    manifest'in isaret ettigi adreste OLMAZ → sahadaki her guncelleme + taze kurulum 404 alir
 #    (net.rs 404'u deterministik sayar, TEKRAR DENEMEZ). Sabit olan YALNIZ manifest'in adresi
-#    (asagida adim 2). Kilit: tests/test_yayin_runbook_etiketi.py
+#    (asagida adim 2). Kilit: tools/build/tests/test_yayin_runbook_etiketi.py
 gh release create client-app-v<sürüm> -R mert61-python/pemf-update --title "PEMF app <sürüm>" --notes "..."
 gh release upload client-app-v<sürüm> -R mert61-python/pemf-update assets\release\base-app.zip
 #    (bagimliliklar degistiyse ayrica:)  ... assets\release\base-deps.zip
@@ -384,12 +396,12 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber asset
 #      · SURUMSUZ ad  -> makine okur:   manifest.launcher.installer_url (self-update) + mobile.android.url (OTA)
 #      · SURUMLU  ad  -> SITE okur:     config.ts adi ETIKETTEN/SURUMDEN turetir (windowsAsset/androidAsset)
 #    Yalniz surumsuzu yuklemek indirme butonunu SESSIZCE 404 yapar. 2026-08-22'de once APK'da,
-#    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: tests/test_site_indirme_varligi_URETILDI.py (uretim)
+#    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: frontend/web/tests/test_site_indirme_varligi_URETILDI.py (uretim)
 #    + adim 5 (yukleme). Silme YOK, yalniz ek ad -> --clobber GEREKMEZ.
 # ⚠️ SURUMSUZ Setup.exe de assets\release\'ten (TAZE) alinir — APK ile SIMETRIK (denetim 2026-08-24, C7):
 #    depo KOKUNDEKI PEMFVetClient-Setup.exe gitignore'lu ve BAYAT (hicbir build tazelemiyor); kokten
 #    yuklenirse ayni etikete eski launcher gider ve manifest sha taze kopyadan alininca saha
-#    self-update'i fail-closed 404 duser. Kilit: tests/test_yayin_runbook_etiketi.py (C7 kapisi).
+#    self-update'i fail-closed 404 duser. Kilit: tools/build/tests/test_yayin_runbook_etiketi.py (C7 kapisi).
 gh release create launcher-v1.9.13 -R mert61-python/pemf-update --title "PEMF Vet Client 1.9.13" --notes "..." assets\release\PEMFVetClient-Setup.exe assets\release\PEMF_Vet_Mobil.apk
 gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\PEMFVetClient-Setup-1.9.13.exe assets\release\PEMF_Vet_Mobil-2.3.22.apk
 # 3b) APK YUKLENDIKTEN SONRA manifest'in mobil blogunu tazele ve manifest'i YENIDEN yukle.
@@ -401,7 +413,7 @@ gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\P
 gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 4b) HESAP SAYFALARI (sifre sifirlama / e-posta onayi) — GitHub Pages, SAHIBIN ELLE kopyasi (betik / is akisi YOK):
 #    frontend/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_katalog.js
-#    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: tests/test_YH_B5_auth_sayfa_dagitim.py
+#    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: frontend/ui/tests/test_YH_B5_auth_sayfa_dagitim.py
 # 4) web sitesi (indirme sayfasi)
 #    ⚠️ SIRA: site EN SON. config.ts surumleri (windowsTag/androidVersion) yayindaki dosya
 #    adlarini belirler; varliklar yuklenmeden deploy edilirse butonlar 404 verir.
@@ -473,8 +485,13 @@ guii\
 ├─ versions.json               # ⭐ TÜM sürümlerin TEK KAYNAĞI
 ├─ keys/                      # 🔑 Android imzalama anahtarı YEDEĞİ (gitignore'lu — bkz. keys/README.md)
 ├─ BUILD.md                    # bu dosya
+├─ kur.ps1 · test.ps1          # geliştirici ortamını kurar · bütün testleri koşar
+├─ pyproject.toml              # Python yapılandırması (test kökleri, import yolları, lint, tip, kapsam)
+├─ backend\server\src\         # sunucu paketi pemf_backend (EXE'nin kaynağı)
+├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
 ├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
+├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (kur.ps1 okur)
 ├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)
@@ -487,10 +504,13 @@ guii\
 ├─ frontend\ui\                # mobil + web React (Expo) kaynağı; dist\ = (4) web export çıktısı
 ├─ frontend\web\               # tanıtım / indirme sitesi (Vite)
 ├─ frontend\dema-simulator\    # DEMA simülatörü (Vite; paket içi yeri dema-terapi-simülatörü\dist SABİT)
+├─ infra\deploy\               # kurulum profilleri (pakette _internal\deploy)
 ├─ PEMF_BUILD\dist\PEMF_Backend# (1) frozen backend çıktısı (katmanlı paket kaynağı)
 ├─ assets\release\            # base-app.zip + base-deps.zip + manifest.json + PEMF_Vet_Mobil.apk + kurucu EXE
 └─ assets\models\ai_models\   # AI ağırlıkları (~3,9 GB; git'te yalnız küçükler)
 ```
+
+Deponun tamamı ve kaynak yolu ↔ paket yolu tablosu: [`docs/KLASOR-YAPISI-PLANI.md`](docs/KLASOR-YAPISI-PLANI.md).
 
 ---
 
@@ -500,9 +520,9 @@ guii\
 kopyalayıp kaynağı doğrudan okumayı engeller; **tersine mühendisliği ENGELLEMEZ.** Asıl koruma
 `.py → .pyd` native derlemedir (Cython/Nuitka). "Kod şifreli" demek "kaynak çıkarılamaz" demek değildir.
 
-**Neden `ai_hub` (ölçüldü):** frozen build'de `backend/server/src/pemf_backend/`, `backend/server/src/pemf_backend/database/`, `backend/server/src/pemf_backend/` EXE'ye gömülü
-`.pyc` olarak gider — diskte kaynak YOKTUR. Ama `ai_hub/` **~79 dosya / ~630 KB düz `.py`** (ölçüm 2026-08-26; XAI + scratch modülleri dahil) olarak
-`_internal/ai_hub/` altına kopyalanıyordu; yani tüm AI çıkarım pipeline'ları okunabilir durumdaydı
+**Neden `pemf_ai` (ölçüldü):** frozen build'de sunucu paketi (`backend/server/src/pemf_backend/`) EXE'ye gömülü
+`.pyc` olarak gider — diskte kaynak YOKTUR. Ama `pemf_ai/` **~79 dosya / ~630 KB düz `.py`** (ölçüm 2026-08-26; XAI + scratch modülleri dahil) olarak
+`_internal/pemf_ai/` altına kopyalanıyordu; yani tüm AI çıkarım pipeline'ları okunabilir durumdaydı
 (bu açık 1.9.32'de `.pyd` derlemesiyle kapatıldı — aşağıya bak).
 Şifreleme tam olarak bu açığı hedefler.
 
@@ -525,7 +545,7 @@ python tools\build\make_base_zip.py                  # 4) paketle
 - Şifresiz build normal çalışır: parola yoksa yükleyici sessizce devre dışı kalır.
 
 ### Doğrulandı (2026-08-06, frozen EXE üzerinde)
-`_internal/ai_hub` → 49 `.pyenc`, 0 düz `.py`; dosyada `def predict` / `PhantomPredictor`
+`_internal/pemf_ai` → 49 `.pyenc`, 0 düz `.py`; dosyada `def predict` / `PhantomPredictor`
 görünmüyor. EXE çalıştırıldı ve **em_fantom · disease · kidney_ct · histopath · em_petri**
 uçlarının hepsi `success` döndü → runtime çözücü frozen ortamda çalışıyor.
 

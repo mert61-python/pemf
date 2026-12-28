@@ -89,16 +89,16 @@ def veri_koku_sec(ortam=None) -> tuple[str, str]:
 
 
 def _yollari_kur() -> None:
-    """Depo kökü (`ai_hub`) + `backend/server/src/pemf_backend` (`utils`) içe aktarılabilsin (betik depo dışından da çağrılabilir)."""
-    for p in (_kok(), _kok() / "backend" / "server" / "src"):
+    """`pemf_backend` + `pemf_ai` içe aktarılabilsin (betik depo dışından da çağrılabilir)."""
+    for p in (_kok(), _kok() / "backend" / "server" / "src", _kok() / "backend" / "ai" / "src"):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
 
 
-# KP-5 (test_betikler_ACILIYOR · F4 dersi): yol ÖNSÖZDE kurulur — fonksiyon içi `ai_hub` / `utils` importları ilk çağrıda çözülür
+# KP-5 (test_betikler_ACILIYOR · F4 dersi): yol ÖNSÖZDE kurulur — fonksiyon içi `pemf_ai` / `utils` importları ilk çağrıda çözülür
 # (örnek: tools/dev/stm_firmware_kimligi.py). `_yollari_kur()` aynı işi yapar, çağıranlar için kalır (tekrar eklemez).
 _KOK = _depo_koku(Path(__file__).resolve())
-for _yol in (_KOK, _KOK / "backend" / "server" / "src"):
+for _yol in (_KOK, _KOK / "backend" / "server" / "src", _KOK / "backend" / "ai" / "src"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
@@ -128,14 +128,14 @@ def yolo_kur():
     Dosya YOKSA petri paketi HİÇ içe aktarılmaz: paket içe aktarımı ürünün öteki petri modellerini de çözer (gereksiz yük; testte sahte
     yolu süreçteki sonraki petri testlerine taşıyordu)."""
     try:
-        from pemf_backend.ai.model_downloader import yan_dosya_coz
+        from pemf_backend.ai.model_downloader import modul_yani_yolu, yan_dosya_coz
 
         goreli = "ai_hub/inference_petri_dish/yolo11m-seg.onnx"
-        yol = yan_dosya_coz(str(_kok() / goreli), goreli)
+        yol = yan_dosya_coz(modul_yani_yolu(goreli), goreli)
         if not os.path.isfile(yol):
             print(f"{ONEK} YOLO modeli yerelde yok ({goreli}) — tanı YOLO'suz (Hough + ECC).")
             return None
-        from ai_hub.inference_petri_dish.petri_cv_v2.petri_detector import PetriYoloDetector
+        from pemf_ai.inference_petri_dish.petri_cv_v2.petri_detector import PetriYoloDetector
 
         return PetriYoloDetector(yol, device="cpu")
     except Exception as e:  # noqa: BLE001 — tanı yardımcıdır; neden ekrana
@@ -146,8 +146,7 @@ def yolo_kur():
 def tani_kur(yolo):
     """Kare → tanı sözlüğü (ürünün `detect_plate_wells` hattı, 24'lük plaka)."""
     import numpy as np
-
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid as pg
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid as pg
 
     def _tani(kare) -> dict:
         r = pg.detect_plate_wells(kare, 24, yolo=yolo)

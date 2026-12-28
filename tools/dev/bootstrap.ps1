@@ -45,7 +45,7 @@ $ProgressPreference     = "SilentlyContinue"   # Invoke-WebRequest yavaslamasin
 #    `$GuiRoot = $ScriptDir` idi — o satir geri gelirse $EmbRoot depo kokunu
 #    gosterir, `python.exe` bulunamaz ve 5/5b/5c adimlari SESSIZCE atlanir
 #    (Warn basar, exit 0 doner — yani kurulum 'basarili' gorunur).
-#    Kapi: tests/test_bootstrap_konumu.py
+#    Kapi: tools/dev/tests/test_bootstrap_konumu.py
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ToolsDir  = Split-Path -Parent $ScriptDir
 $GuiRoot   = Split-Path -Parent $ToolsDir
@@ -306,7 +306,7 @@ if (Test-Path $embPy) {
 #
 # ⚠️ DOSYA LISTESI BURAYA KOPYALANMAZ. Liste `secrets_backup._SW_DOSYALAR`da; bootstrap
 # yalnizca alt komutu cagirir. Bu depo 2026-09-15'te "ayni kural iki yerde -> sessizce
-# ayristi" arizasini UC ayri noktada yasadi. Kapi: tests/test_sir_koruma_bootstrapte_kurulur.py
+# ayristi" arizasini UC ayri noktada yasadi. Kapi: tools/build/tests/test_sir_koruma_bootstrapte_kurulur.py
 Info "5c) Sir dosyasi korumasi (skip-worktree)"
 if (-not (Test-Path (Join-Path $GuiRoot ".git"))) {
     Warn "Bu klasor bir git deposu degil -> skip-worktree korumasi gerekmez (staging riski yok)."

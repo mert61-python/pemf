@@ -198,7 +198,7 @@
  * KAYNAĞIN İÇİNDE: hangi IDE, hangi makine, hangi ayar olursa olsun taşınır.
  * Ölçülen maliyet: ~13,8 KB flash (2 MB'ın %0,7'si).
  *
- * Kapılar: `tests/test_stm_printf_float_kapisi.py` (kaynak) +
+ * Kapılar: `firmware/tests/test_stm_printf_float_kapisi.py` (kaynak) +
  * `tools/build/firmware_derle.py` (bağlanan ELF'te sembolü ARAR, yoksa derleme DÜŞER).
  * ⚠️ Bu yüzden derleme betiğine `-u _printf_float` EKLENMEZ: eklenirse betik kendi
  * sağladığı bayrağı doğrulamış olur ve CubeIDE'nin ürettiği ikiliyi ölçmez.
@@ -289,7 +289,7 @@ void *const g_printf_float_zorla = (void *)&_printf_float;
  * 2026-10-14 ÖLÇTÜ) → uygulama uyumsuz kartı "uyumlu" sanıyordu, yakma akışı yakmanın gerçekleştiğini banner'dan
  * ayıramıyordu. Revizyon = paket DÜZENİNİN sürümü (sürüm dizesinden AYRI): 1 = 5 kanal / 88 B · 2 = 7 kanal / 120 B (kip
  * baytı yok) · 3 = 7 kanal + `unipolar_maskesi` / 121 B + kimlik sorgusu. Düzen değişirse ARTIRILIR.
- * Backend karşılığı `utils/stm32_transport.STM_PROTOKOL_REV` (kapı: tests/test_stm32_source_parity.py). Paket boyu banner'a
+ * Backend karşılığı `utils/stm32_transport.STM_PROTOKOL_REV` (kapı: backend/server/tests/test_stm32_source_parity.py). Paket boyu banner'a
  * `BINARY_PKT_SIZE`'tan (sizeof) basılır — ELLE YAZILMAZ.
  */
 #define PEMF_PROTOKOL_REV 3U
@@ -298,7 +298,7 @@ void *const g_printf_float_zorla = (void *)&_printf_float;
  * Y68 — KİMLİK SORGUSU çerçevesi: 0xA5 0x5A 'I' 'D' (4 bayt). Kart `-> STM_ID: <banner gövdesi>` ile yanıtlar.
  * ⚠️ 0xAA İÇERMEZ: ESKİ firmware'in RX durum makinesi IDLE'da yalnız 0xAA'yı bekler → bu baytları SESSİZCE yok sayar
  * (NACK yok, PWM'e dokunulmaz). Yanıtın YOKLUĞU eski kartın işaretidir; backend o durumda paket kabul / red kanıtına düşer.
- * Backend karşılığı `utils/stm32_transport.STM_KIMLIK_SORGUSU` (kapı: tests/test_stm32_source_parity.py).
+ * Backend karşılığı `utils/stm32_transport.STM_KIMLIK_SORGUSU` (kapı: backend/server/tests/test_stm32_source_parity.py).
  */
 #define KIMLIK_SORGU_B0 0xA5U
 #define KIMLIK_SORGU_B1 0x5AU
@@ -386,7 +386,7 @@ typedef struct {
 
 /* ⚠️ SAYIYI ELLE YAZMA: boyut NUM_COILS'ten TUREUR (7 bobin + kip alani → 121 bayt).
  * Python tarafi (hardware_controller / stm32_transport / stm32_simulator) ve
- * tests/test_stm32_source_parity.py bu boyutu ayni kaynaktan cozer. */
+ * backend/server/tests/test_stm32_source_parity.py bu boyutu ayni kaynaktan cozer. */
 #define BINARY_PKT_SIZE sizeof(BinaryCmdPacket_t)
 
 /* ⚠️ DOLGU (padding) KAPISI. `unipolar_maskesi` eklendiginde alan dizilimi
@@ -562,7 +562,7 @@ _Static_assert(DDS_BIPOLAR_GAP_TICKS < 255, "g_kapali_tick 8 bit: DDS_BIPOLAR_GA
  *
  * ⚠️ DUTY KLEMPİ İLE ÇIKIŞ AŞAMASI AYNI DİZİYİ OKUMAK ZORUNDA: ayrışırlarsa bipolar bir
  * bobin yarım-periyottan uzun duty alır, A ve B pencereleri ÇAKIŞIR ve iki bacak aynı anda
- * HIGH olur → SHOOT-THROUGH (sürücü yanar). Kapı: tests/test_stm_bobin_basina_kip.py
+ * HIGH olur → SHOOT-THROUGH (sürücü yanar). Kapı: firmware/tests/test_stm_bobin_basina_kip.py
  */
 static uint8_t g_unipolar[NUM_COILS];
 
@@ -647,7 +647,7 @@ static volatile uint32_t g_rxLastByteMs = 0;
  * sonra telemetri (sensör + akım) DÖNÜŞÜMLÜ (hiçbiri aç kalmaz). Akım telemetrisine hız sınırı
  * (AKIM_TELE_PERIYOT_MS). Bobin kesme yolları (ölü adam, süre, ACİL) bu sıraya BAĞLI DEĞİL — satır
  * yalnız bildirimdir; termal kesme EKLENMEZ (sahip kararı).
- * Kapı: tests/test_firmware_ANA_DONGU_UART_teslimi_D1106.py. ⚠️ TEZGÂH (Oturum 13): gerçek UART.
+ * Kapı: firmware/tests/test_firmware_ANA_DONGU_UART_teslimi_D1106.py. ⚠️ TEZGÂH (Oturum 13): gerçek UART.
  */
 #define AKIM_TELE_PERIYOT_MS 500U /**< bobin başına akım satırı en çok 2 Hz (backend tazelik penceresi 5 sn) */
 typedef enum {
@@ -790,7 +790,7 @@ void PEMF_ForceAllCoilOutputsLow(void);
  * ile acilir. Dongu, sayiyi NUM_COILS'ten TUREUTIR; ayrisma imkansiz.
  *
  * ⚠️ CAGRI SIRASI: `Coil_TimInit()`ten (ISR'i baslatir) ve g_shadow→g_active memcpy'sinden
- * ONCE cagrilmalidir. Kapi: tests/test_stm_bobin_sayisi_tek_kaynak.py
+ * ONCE cagrilmalidir. Kapi: firmware/tests/test_stm_bobin_sayisi_tek_kaynak.py
  */
 /** `PEMF_BOBIN_UNIPOLAR_MASKESI`i bobin başına diziye çözer (bir kez, açılışta). */
 static void Coil_KipInit(void) {
@@ -869,7 +869,7 @@ static int Coil_AckSayi(char *buf, size_t cap, int pos, long deger) {
  * hedef = (int32)(max(duty, DUTY_MIN)·tpp) · tavan = tek-bacak ? tpp−1 : tpp/2 − GAP (en az 1) · hedef ≤ 0 → çıkış
  * kapalı; kararlı durum = min(hedef, tavan). Binde = yuvarlanmış tavan-sonrası tick / tpp.
  * ⚠️ SÜRÜŞÜ DEĞİŞTİRMEZ — YALNIZ RAPOR eder; ISR bu işlevi ÇAĞIRMAZ. ISR'la eşitliği ÖLÇÜMLE kilitli (ISR takımının GPIO
- * kenarlarından ölçülen oran = bu işlev, bir ızgarada): tests/test_firmware_ETKIN_duty_ACK_Y69.py. ⚠️ TEZGÂH (Oturum 13).
+ * kenarlarından ölçülen oran = bu işlev, bir ızgarada): firmware/tests/test_firmware_ETKIN_duty_ACK_Y69.py. ⚠️ TEZGÂH (Oturum 13).
  * hedef ≤ tpp ≤ 50000 (FREQ_MIN 1 Hz) → hedef·1000 ≤ 5·10^7: 32 bit taşmaz.
  */
 static long Coil_EtkinDutyBinde(float duty, float freq, uint8_t tek_bacak) {
@@ -1237,7 +1237,7 @@ int main(void) {
    * GÖVDESİNİ yankılar (aşağıda, ana döngü) → sürüm dizesi tek yerde. */
   /* Y80 (YH D7, 2026-10-22): sürüm dizesi 2026-09'dan beri `DDS v2.3`tü ve HİÇ artırılmadı — 120 ve 121 baytlık imajlar aynı
    * sürümü bastı (tezgâh 2026-10-14). Yayın adayı → `DDS v2.4`. Simülatör (tools/dev/stm32_simulator.py) ve firmware README'si
-   * AYNI sürümü yazar (kapı: tests/test_YH_D7_firmware_surum_dizesi_Y80.py). Bir sonraki firmware yayınında YİNE artırın.
+   * AYNI sürümü yazar (kapı: firmware/tests/test_YH_D7_firmware_surum_dizesi_Y80.py). Bir sonraki firmware yayınında YİNE artırın.
    * Y285 (sahip 2026-11-13): `DDS v2.6` — kayıp MLX90393 çalışırken 2 sn'de bir yeniden aranır (`pemf_sensor.c`); protokol / paket AYNI.
    * T2D-3 (Tezgâh-2, 2026-10-23): `DDS v2.5` — açılışta I2C hat kurtarması (yazılım reset'inden sonra MLX90393 kaybolmasın);
    * protokol / paket AYNI (proto=3 pkt=121).
@@ -1880,7 +1880,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
        * ⚠️ Enerjiyi ARTIRAN yönün slew ile sınırlanması (inrush/EMI) DEĞİŞMEDİ: burada yalnız
        * mevcut ORAN korunur, hedefe yaklaşma yine `period_reset` içindeki slew ile olur.
        * ⚠️ TEZGÂHTA DOĞRULANMADI (denetim ortamında donanım yok). Kilit:
-       * `tests/test_firmware_frekans_artisi_duty.py` (ISR modeli + yapısal kapı). */
+       * `firmware/tests/test_firmware_frekans_artisi_duty.py` (ISR modeli + yapısal kapı). */
       const uint32_t eski_tpp = g_tpp[i];
       g_tpp[i] = (uint32_t)(50000.0f / f);
       if ((eski_tpp > 0U) && (g_tpp[i] != eski_tpp) && (g_duty_ticks[i] > 0)) {
@@ -1970,7 +1970,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
        * Enerjilemeyi gerçekten sınırlayan TEK mekanizma host tarafındadır:
        * controllers/hardware_controller.py → `_coil_deadline` (bobin-başı monotonic deadline).
        * ORASI SİLİNİRSE bobin SÜRESİZ enerjili kalır — firmware "süre sınırı var" görüntüsü
-       * verdiği için bu sessizce fark edilmez. Koruma: tests/test_stm32_source_parity.py
+       * verdiği için bu sessizce fark edilmez. Koruma: backend/server/tests/test_stm32_source_parity.py
        * (`test_host_tarafi_sure_deadlineI_hala_uygulaniyor`).
        *
        * Neden burada düzeltilmedi: firmware'in keep-alive tazelemesini "yeni tedavi"den ayırt

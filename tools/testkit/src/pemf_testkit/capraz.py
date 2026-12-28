@@ -34,7 +34,7 @@ KOK = kok()
 ZORUNLU = os.environ.get("PEMF_CAPRAZ_KAYNAK_ZORUNLU") == "1"
 #: CT1 c (istem 66 · Y324): Y30 (`tools/release/yayin_oncesi_suit.ps1`) `1` yapar. CI de ZORUNLU koşar (model paketi tam — eser yoksa
 #: KIRMIZI); yalnız yayın makinesinde bulunan eser (`yalniz_yayin=True`: kurucu EXE, APK, base-deps.zip, TR tabanı …) CI'da GEREKÇELİ
-#: atlar (`tests/ci_atlanan_defteri.json`, sınıf Y), yayın makinesinde ZORUNLU kuralı aynen işler (atlamaz, düşer).
+#: atlar (`tools/ci/ci_atlanan_defteri.json`, sınıf Y), yayın makinesinde ZORUNLU kuralı aynen işler (atlamaz, düşer).
 YAYIN_MAKINESI = os.environ.get("PEMF_YAYIN_MAKINESI") == "1"
 Y_ONEKI = "[Y — yalnız yayın makinesi]"
 
@@ -88,9 +88,9 @@ def atla(sebep: str, *, yalniz_yayin: bool = False) -> None:
     pytest.skip(sebep, allow_module_level=True)
 
 
-#: Depo içi üst düzey paketler (`tests/golden/eser.py` `_DEPO_PAKETLERI` ile AYNI ilke): bunlardan birinin eksikliği "isteğe
+#: Depo içi üst düzey paketler (`backend/ai/tests/golden/eser.py` `_DEPO_PAKETLERI` ile AYNI ilke): bunlardan birinin eksikliği "isteğe
 #: bağlı paket yok" DEĞİL, ürün / taşıma hatasıdır — atlamaya gizlenmez.
-_DEPO_PAKETLERI = frozenset({"ai_hub", "pemf_backend", "golden", "ai", "pemf_testkit"})
+_DEPO_PAKETLERI = frozenset({"pemf_ai", "pemf_ai_service", "pemf_backend", "golden", "pemf_testkit"})
 
 
 def paket_yoksa_atla(ad: str, *, sebep: str = ""):
@@ -98,7 +98,7 @@ def paket_yoksa_atla(ad: str, *, sebep: str = ""):
 
     Varsayılan kipte `importorskip` ile AYNI sonuç (CI davranışı değişmez): paketin kendisi ya da içe aktarırken istediği 3. taraf
     bağımlılık yoksa ATLAR. Tek fark (ve ZORUNLU dışındaki tek sıkılaştırma): eksik modül DEPO paketindense (`servers.…`,
-    `ai_hub.…`) bu bir ürün / taşıma hatasıdır — atlamaya GİZLENMEZ, `ImportError` olduğu gibi yükselir. Atlama nedeni paket adını
+    `pemf_ai.…`) bu bir ürün / taşıma hatasıdır — atlamaya GİZLENMEZ, `ImportError` olduğu gibi yükselir. Atlama nedeni paket adını
     taşır (`sqlcipher3` → A-46 yerel kapısı da görür).
     """
     try:

@@ -10,7 +10,7 @@ __pycache__/
 # ⚠️ C0 (Y364 · PLAN-C §b C0-5): dizin kuralları KÖKE ÇAPALI — çapasız `build/` C ağacındaki KAYNAK klasörü `tools/build/`i (ve
 # sonradan eklenen her dosyasını) SESSİZCE yutardı (`git check-ignore` ile ölçüldü). Uygulamaların kendi derleme çıktıları kendi
 # `.gitignore`larında (frontend/ui, frontend/ui/android, frontend/web, DEMA — uygulamayla birlikte taşınır). `dist/` bilinçli olarak ÇAPASIZ kalır:
-# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
+# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tools/ci/tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
 /build/
 dist/
 # DI2 (istem 98): `frontend/ikiz/dist/` derleme ÇIKTISI DEĞİL — öğrenciden TESLİM ALINAN, kabul edilmiş ikiz derlemesi (sürümlü, incelenir;
@@ -66,7 +66,7 @@ logs/
 *.onnx
 # Küçük PKL modelleri (XGBoost vb.) repoda kalmalı, sadece çok büyükleri exclude ediyoruz
 # Eger belirli modeller indirelecekse, onnx'leri zaten sildik
-# ai_hub/**/*.pkl
+# backend/ai/src/pemf_ai/**/*.pkl
 *.pt
 *.pth
 
@@ -138,6 +138,8 @@ assets/models/ai_models/ai_hub/*
 /release_assets/
 /pemf-app-packages/
 lattekurulum/
+# C9: test girdileri + modül yanı ağırlıklar `backend/ai/src/pemf_ai` altında; ESKİ ad da yok sayılır (birleşme günü elle taşınana dek).
+backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/
 ai_hub/PEMF_AI_Test_Girdileri/
 github_pemf/
 
@@ -345,6 +347,7 @@ cabin_mqtt_kimlik.yaml
 
 # Y282 (sahip 12 Kasım 2026): ODAK alan tablosu + ONNX modelleri AÇIK DEPOYA GİRMEZ — AI model katmanında
 # (assets/models/ai_models/ai_hub/odak/veri/, yukarıdaki assets/models kuralıyla yok sayılır). Eski yerine geri girmesin:
+backend/ai/src/pemf_ai/odak/veri/*.npz
 ai_hub/odak/veri/*.npz
 
 # CT2 (istem 66): CI adımlarının depo kökünde bıraktığı geçici çıktılar (hızlı küme listesi · kart yazılımı test listesi / gcov lcov / junit)

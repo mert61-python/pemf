@@ -37,6 +37,44 @@
       "has_Sneezing": "Hapşırma",
       "has_Weight_Loss": "Kilo kaybı"
     },
+    "bobrek": {
+      "alan": {
+        "age": "Yaş",
+        "al": "Albümin",
+        "ane": "Anemi",
+        "appet": "İştah",
+        "ba": "Bakteri",
+        "bgr": "Kan şekeri",
+        "bp": "Tansiyon",
+        "bu": "Üre",
+        "cad": "Koroner arter hast.",
+        "dm": "Diyabet",
+        "hemo": "Hemoglobin",
+        "htn": "Hipertansiyon",
+        "pc": "Pus hücresi",
+        "pcc": "Pus hücre kümesi",
+        "pcv": "Hematokrit",
+        "pe": "Ödem (pedal)",
+        "pot": "Potasyum",
+        "rbc": "Kırmızı küre (idrar)",
+        "rc": "Kırmızı küre",
+        "sc": "Kreatinin",
+        "sg": "İdrar öz.ağ.",
+        "sod": "Sodyum",
+        "su": "Şeker",
+        "wc": "Beyaz küre"
+      },
+      "secenek": {
+        "abnormal": "Anormal",
+        "good": "İyi",
+        "no": "Hayır",
+        "normal": "Normal",
+        "notpresent": "Yok",
+        "poor": "Kötü",
+        "present": "Var",
+        "yes": "Evet"
+      }
+    },
     "deger": {
       "abnormal": "Anormal",
       "aggregate_reticulocyte": "Kümeli retikülosit (genç alyuvar)",
@@ -142,8 +180,11 @@
       "fgs_score": "Yüz ifadesine göre ağrı skoru (FGS, 0–10)",
       "fgs_total": "Yüz ifadesine göre ağrı skoru (FGS, 0–10)",
       "gap_area_mm2": "Açık kalan yara alanı (mm²)",
+      "gecerli": "Geçerli",
       "grade": "Derece",
       "healthy_regions": "Sağlıklı bölgeler",
+      "kalibrasyon": "Kabin kalibrasyonu",
+      "kosulsuz": "Koşulsuz analiz (denetimler atlandı)",
       "label": "Sonuç",
       "localized": "Konumu belirlendi mi",
       "max_gap_um": "En geniş yara aralığı (µm)",
@@ -187,6 +228,7 @@
       "stage": "Evre",
       "summary": "Özet",
       "surulebilir": "Bobin ayarına esas alınabilir mi",
+      "tarih": "Tarih",
       "top_1_class": "Tahmin",
       "top_1_prob": "Olasılık",
       "top_2_class": "İkinci olası sonuç",
@@ -203,6 +245,8 @@
       "analizYok": "Analiz kaydı bulunamadı.",
       "bobrekCt": "Böbrek CT analiz hatası",
       "bobrekHastalik": "Böbrek hastalığı analizi yapılamadı — model dosyası veya bağımlılık eksik olabilir; sunucu günlüğünü (kidney_disease inference error) kontrol edin.",
+      "dosyaBozuk": "Dosya bozuk ya da eksik inmiş. Başka bir dosya seçin.",
+      "dosyaBuyuk": "Dosya çok büyük (sınır {{sinir}}). Daha küçük bir dosya seçin.",
       "durumGecersiz": "status 'approved', 'rejected' veya 'corrected' olmalı.",
       "fantomAnaliz": "Fantom analiz hatası",
       "gecersizParametre": "Geçersiz parametre",
@@ -214,10 +258,12 @@
       "histopatoloji": "Histopatoloji analiz hatası",
       "kayitDbAcilamadi": "Kayıt veritabanı açılamadı.",
       "kayitDbKullanilamiyor": "Kayıt veritabanı kullanılamıyor.",
+      "kayitOkunamadi": "Analiz kaydı okunamadı; kayıt silinmedi, veritabanı şu an yanıt vermiyor. Birkaç saniye sonra yeniden deneyin. Sürerse uygulamayı yeniden başlatın.",
       "kediOrgan": "Kedi organ analiz hatası",
       "landmark": "Landmark model hatası",
       "logOkunamadi": "Log okunamadı",
       "modelButunluk": "AI modeli bütünlük denetimini GEÇMEDİ ({{dosya}}: dosya beklenen sürümle aynı değil) — bu analiz kapatıldı. Manuel seans ve ACİL DURDUR etkilenmez; model paketini yeniden kurun.",
+      "modelPaketiYok": "Bu analizin model paketi bilgisayarda kurulu değil. Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile ilgili profili kurun; profil kuruluysa 'Ayarlar' › 'Kurulumu onar' ile eksiği tamamlayın.",
       "oneriHatasi": "AI öneri hatası",
       "onericiYok": "AI recommender bulunamadı.",
       "petriAnaliz": "Petri analiz hatası",
@@ -235,7 +281,7 @@
       "rnaCsvOkunamadi": "CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. sütun hasta kimliği; dosyanın virgülle ayrılmış metin olduğunu denetleyin.",
       "rnaCsvYok": "CSV verisi bulunamadı — bir .csv dosyası seçin.",
       "scratchHazirlaniyor": "Yara-kapanma modeli hazırlanıyor — birazdan yeniden deneyin.",
-      "scratchKurulum": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
+      "scratchKurulum": "Yara kapanma modeli bilgisayarda kurulu değil ya da eksik. Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile Araştırma profilini kurun; profil kuruluysa 'Ayarlar' › 'Kurulumu onar' ile eksiği tamamlayın.",
       "scratchMesgul": "Yara-kapanma modeli şu anda meşgul (model hazırlanıyor ya da başka bir analiz sürüyor) — birazdan yeniden deneyin.",
       "scratchYonu": "scratch_yonu 'dikey' ya da 'yatay' olmalı",
       "segmentasyon": "Segmentasyon hatası",
@@ -261,7 +307,8 @@
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
           "kameraYeri": "Kamera yeri değişmiş görünüyor — işaretler görünüyor ama kayıtlı kabin konumuyla uyuşmuyor. Kamerayı eski yerine oturtup 'İşaretleri denetle'ye basın; düzelmezse 'Kalibre et'.",
           "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
-          "yetersiz": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın."
+          "yetersiz": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın.",
+          "yetersizHazirlikta": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir."
         }
       },
       "kareYok": "Kalibrasyon karesi bulunamadı ya da süresi doldu — yeni kare alın.",
@@ -327,6 +374,37 @@
       "karanlik": "Görüntü çok karanlık — kabin ışığını açın; ölçüm ışık gelince sürer.",
       "parlak": "Görüntü çok parlak (patlama / yansıma) — oda ışığını azaltın ya da plakayı yansımadan uzaklaştırın."
     },
+    "kayitAdi": {
+      "agriAnalizi": "Ağrı Analizi (FGS)",
+      "bobrekCt": "Böbrek CT",
+      "bobrekHastaligi": "Böbrek Hastalığı (CKD)",
+      "bobrekRna": "Böbrek RNA (KIRC)",
+      "fantom": "Fantom Tümör Analizi",
+      "hastalik": "Hastalık Analizi",
+      "kediOrgan": "Kedi Organ",
+      "kediSesi": "Kedi Sesi",
+      "patoloji": "Böbrek Patoloji",
+      "petri": "Petri Kuyu Analizi",
+      "retikulosit": "Retikülosit Sayımı",
+      "segmentasyon": "Kedi Segmentasyonu",
+      "termal": "Termal Görüntü Analizi",
+      "yaraKapanma": "Yara Kapanma (Scratch)",
+      "yuzAgrisi": "Yüz Ağrısı Skoru (FGS)"
+    },
+    "kayitOzeti": {
+      "bt": "{{n}} tespit (taş:{{tas}} kist:{{kist}})",
+      "fgs": "FGS {{puan}}/10 ({{duzey}})",
+      "hasta": "{{n}} hasta",
+      "hucre": "Eritrosit {{eritrosit}} / Retikülosit {{retikulosit}}",
+      "kapanma": "Kapanma %{{yuzde}} · {{n}} hücre",
+      "kedi": "{{n}} kedi tespit edildi",
+      "kuyu": "{{n}} kuyu ({{kanser}} kanser)",
+      "organ": "{{n}} organ lokalize",
+      "sinifYuzde": "{{sinif}} %{{yuzde}}",
+      "termal": "Termal: {{sinif}}",
+      "termalEki": " · girdi termal olarak doğrulanamadı",
+      "tumor": "{{n}} tümör"
+    },
     "kimlik": {
       "degerlendirme": "Operatör seçin — değerlendirme için önce üst bardan hangi hekim olduğunuzu seçin.",
       "oncekiDegerlendirmeler": "Operatör seçin — önceki değerlendirmeleri görmek için üst bardan hangi hekim olduğunuzu seçin."
@@ -343,6 +421,9 @@
       "kategorikGecersiz": "Geçersiz kategorik değer: {{alanlar}}. Bu alanlar yalnız sözlükteki değerleri kabul eder; model başka bir değeri sessizce ilk kategoriye ('no', 'notpresent', 'abnormal', 'good') çevirir ve sonucun klinik anlamı tersine dönebilir — değeri düzeltip yeniden gönderin.",
       "kilo": "kilo (kg) 0-30 aralığında girilmeli",
       "nabiz": "nabız (bpm) girilmeli (makul: ~120-220)",
+      "olmazDeger": "{{alan}} {{deger}} ({{aralik}} arasında olmalı)",
+      "olmazDegerler": "Şu değerler olamaz: {{alanlar}}. Değeri ve birimini kontrol edip yeniden değerlendirin.",
+      "sayiDegil": "{{alan}} '{{deger}}' sayı değil ({{aralik}} arasında olmalı)",
       "sicaklik": "vücut sıcaklığı (°C) girilmeli (makul: ~37-39.5)",
       "vitalGerekli": "Güvenilir hastalık tahmini için geçerli vital veriler gerekli: {{sorunlar}}",
       "yas": "yaş negatif olamaz",
@@ -388,6 +469,7 @@
         "obliqueView": "Plaka kameraya dik görünmüyor — plakayı tepsiye düz yerleştirin.",
         "plakaDogrulanmadi": "Plaka doğrulanmadı: görülen kuyular 24'lük plaka düzenine oturmadı (boş kabinde ya da plaka eğikken hedef gösterilmez). Plakayı kabinin ortasına düz yerleştirin ve tüm kuyuların kamerada göründüğünden emin olun.",
         "plakaGeometri": "Plaka doğrulanmadı: bulunan dörtgen {{uzun}} × {{kisa}} mm (beklenen 128 × 85 mm) — hedef gösterilmez. Işığı / yansımayı azaltın, plakayı cam tabana düz koyun.",
+        "plakaGeometriOlcusuz": "Plaka bulunamadı ya da doğrulanamadı — hedef gösterilmez. Plakayı cam tabana düz koyun, ışığı / yansımayı azaltın.",
         "plateCropped": "Plakanın bir kısmı görüntünün dışında — plakayı kabin kamerasının görüş alanının ortasına kaydırın."
       },
       "gecerlilikHesaplanamadi": "PEMF geçerliliği hesaplanamadı — sonuç kullanılmamalı; analizi yineleyin.",
@@ -419,7 +501,7 @@
         "frekansGecersiz": "AI Pro frekansı {{frek}} Hz desteklenmiyor — şunlardan birini seçin: {{izinli}} Hz.",
         "guncellemeSuruyor": "Güncelleme uygulanıyor; işlem bitene kadar AI Pro başlatılamaz.",
         "hedefDesteklenmiyor": "Hedef {{oid}} '{{model}}' için desteklenmiyor (geçerli: {{gecerli}}).",
-        "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
+        "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
         "konumBayat": "{{ad}} için konum ölçümü eski (2 dakikadan önce) — öneri bu konumla yeniden hesaplanamaz. Pencerede «Konumu tazele ve yeniden hesapla»ya basın (kamera kısa süre açılır, aynı doz ve kiple yeniden hesaplanır) ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
         "konumlandirilmadi": "{{ad}} henüz konumlandırılmadı. {{ipucu}} Kamera görüntüsü akarken konumlandırma kendiliğinden tamamlanır ve öneri otomatik hazırlanır.",
         "kosulsuzUyusmuyor": "Konum, şu an seçili olmayan kipte (Koşullu / Koşulsuz) bulundu. Kipi değiştirdiyseniz önizlemeyi yeniden başlatıp öneriyi yeniden isteyin.",
@@ -479,15 +561,15 @@
           "kediGovdeYok": "Kedinin gövde yönü kameradan çıkarılamadı (göğüs organlarından en az biri ve mesane / bağırsaktan biri görünmeli) — sürülmedi. Kediyi kamerada tam görünecek şekilde yerleştirip yeniden hesaplayın.",
           "kuyuYok": "Seçilen kuyu ({{hedef}}) plaka ızgarasında yok — sürülmedi. Kuyuyu kare üstünde yeniden seçin.",
           "modelEski": "ODAK modeli bu kabin kalibrasyonuyla eğitilmemiş — sürülmedi. Uygulamayı güncelleyin ya da alan ölçümünü (tezgâh) modelle aynı sürüme getirin.",
-          "modelKipUyumsuz": "ODAK modeli seçili sürüş kipi için eğitilmemiş — sürülmedi. AI model paketini güncelleyin ya da Seans (araştırmada Deney) ekranının Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin.",
+          "modelKipUyumsuz": "ODAK modeli seçili sürüş kipi için eğitilmemiş — sürülmedi. AI model paketini güncelleyin ya da Seans (araştırmada Deney) ekranının Manuel sekmesinde \"Gelişmiş ▸\" altındaki ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin.",
           "modelYok": "ODAK model dosyaları (alan tablosu / model) bu bilgisayarda bulunamadı — sürülmedi. Uygulamanın AI model paketini kurun ya da güncelleyin (başlatıcı → Güncellemeler).",
           "plakaKaydi": "Plaka seansın başındaki yerinden kaydı (görülen {{gorulen}} kuyu, ortanca sapma {{sapma}} mm) — sürülmedi. Plakayı eski yerine koyun ya da seansı durdurup yeniden başlatın.",
           "plakaUyumsuz": "Görülen {{bulunan}} kuyu 24'lük plaka düzenine oturmadı (sapma {{sapma}} mm) — sürülmedi. Plakanın camda düz durduğunu ve kabin kamerasının oynamadığını kontrol edip konumu yeniden bulun.",
           "plakaYok": "Plakanın yeri ve yönü bulunamadı: yalnız {{bulunan}} kuyu görüldü (en az {{beklenen}} kuyu, tek bir satır ya da sütunda olmayan) — sürülmedi. Plakayı kadraja tam alın, ışığı düzeltin; sıvılı kuyular en az iki satır ve iki sütunda olsun.",
-          "surusKipiDegisti": "Sürüş kipi onaydan sonra değişti — plan bu kip için değil, sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde ⚡ Sürüş Kipi'ni onaydaki kipe geri alın ya da yeni öneri isteyin.",
-          "surusKipiKarma": "Sürüş kipi karışık (bobinlerin bir kısmı tek, bir kısmı çift yönlü) — ODAK yalnız hepsi çift ya da hepsi tek yönlüyle plan yapar, sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' ya da 'Hepsi Unipolar' seçip yeniden hesaplayın.",
-          "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz (biçim ya da ölçek) — sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
-          "tekYonluEgriYok": "Tek yönlü sürüş kipi için kalibrasyonda tek yönlü duty eğrisi yok — sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin."
+          "surusKipiDegisti": "Sürüş kipi onaydan sonra değişti — plan bu kip için değil, sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde \"Gelişmiş ▸\" altındaki ⚡ Sürüş Kipi'ni onaydaki kipe geri alın ya da yeni öneri isteyin.",
+          "surusKipiKarma": "Sürüş kipi karışık (bobinlerin bir kısmı tek, bir kısmı çift yönlü) — ODAK yalnız hepsi çift ya da hepsi tek yönlüyle plan yapar, sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde \"Gelişmiş ▸\" altındaki ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' ya da 'Hepsi Unipolar' seçip yeniden hesaplayın.",
+          "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz (biçim ya da ölçek) — sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde \"Gelişmiş ▸\" altındaki ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
+          "tekYonluEgriYok": "Tek yönlü sürüş kipi için kalibrasyonda tek yönlü duty eğrisi yok — sürülmedi. Seans (araştırmada Deney) ekranının Manuel sekmesinde \"Gelişmiş ▸\" altındaki ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin."
         },
         "izgaraOlcum": {
           "az": "yalnız {{eslesen}} kuyu doğrulandı, en az {{en_az}} gerekli",
@@ -495,6 +577,10 @@
           "eccSayili": "ince hizalama başarısız; {{eslesen}} kuyu eşleşti",
           "yok": "ızgara ölçümü okunamadı"
         }
+      },
+      "olcumYavas": {
+        "baslamadi": "Konum ölçümü bu bilgisayarda çok uzun sürdü — sürüş başlamadı, bobinler hiç çalışmadı. Açık başka programları kapatın; kabin güvenliyse Sürdür'e basın. Yinelenirse teknik desteğe bildirin.",
+        "durdu": "Konum ölçümü bu bilgisayarda çok uzun sürdü — bobinler durduruldu. Açık başka programları kapatın; kabin güvenliyse Sürdür'e basın. Yinelenirse teknik desteğe bildirin."
       },
       "sabitNumune": {
         "baslamadi": "Plaka {{sn}} sn boyunca doğrulanamadı — sürüş BAŞLAMADI (bu seansta bobin hiç sürülmedi). Neden: {{neden}} Ölçüm sürüyor; plakayı düzeltin, kabin güvenliyse Sürdür'e basın — sürüş plaka doğrulanınca başlar.",
@@ -508,13 +594,17 @@
     "rapor": {
       "analizTarihi": "Analiz tarihi",
       "analizTuru": "Analiz türü",
+      "arastirmaNotu": "Bu rapor yapay zekâ ile hazırlandı ve araştırma içindir. Sonucu kendi ölçümünüzle doğrulayın.",
+      "arastirmaciDegerlendirme": "Araştırmacının değerlendirmesi",
       "dikkat": "Dikkat",
       "dusukGuven": "Yapay zekânın bu sonuca güveni düşük. Sonucu tek başına kullanmayın; mutlaka veteriner hekiminize danışın.",
+      "dusukGuvenArastirma": "Yapay zekânın bu sonuca güveni düşük. Sonucu tek başına kullanmayın; ölçümü yineleyin.",
       "eksikAlan": "Bazı teknik ölçümler bu rapora alınmadı; tamamı uygulamadaki analiz geçmişinde görülebilir.",
       "etkiSatiri": "{{ad}}: {{guc}} — {{yon}}",
       "etkileyenAciklama": "Yapay zekânın bu sonuca varırken en çok dikkate aldığı bilgiler. Belirtinin hayvanda bulunması ya da bulunmaması sonucu bu yönde etkiledi.",
       "etkileyenBelirtiler": "Sonucu en çok etkileyen belirtiler",
       "evet": "Evet",
+      "girilenDegerler": "Girilen değerler",
       "goruntuKontrolu": "Görüntü kontrolü",
       "gucluEtki": "güçlü etki",
       "guven": "Yapay zekânın bu sonuca güveni",
@@ -522,19 +612,39 @@
       "hasta": "Hasta",
       "hastalikOlasiligi": "Hastalık olasılığı",
       "hayir": "Hayır",
+      "hayvan": "Hayvan",
       "kayit_one": "{{count}} kayıt",
       "kayit_other": "{{count}} kayıt",
       "kesinTani": "Bu rapor yapay zekâ ile hazırlanmış bir ön değerlendirmedir. Kesin tanı ve tedavi kararını veteriner hekim verir.",
       "kirpildi": "… (toplam {{n}} karakter)",
       "kuyruk_one": " … ({{count}} öğe)",
       "kuyruk_other": " … ({{count}} öğe)",
+      "noktaGorunurlugu": "Bu model yüz noktalarının görünürlüğünü bildirmiyor: kulak, göz gibi bir bölge örtülüyse skor yanıltıcı olabilir — yüzün tamamen açık göründüğü bir fotoğraf kullanın.",
       "not": "Not",
       "olasiTanilar": "Olası tanılar (olasılık sırasıyla)",
       "onemli": "Önemli",
+      "ornek": "Örnek",
       "ortaEtki": "orta etki",
       "sonuc": "Sonuç",
       "tahmin": "Tahmin",
       "termalDogrulandi": "Görüntü termal kamera görüntüsü olarak doğrulandı.",
+      "uyari": {
+        "control_cancer_missed": "Boyalı kontrol kuyusu kanser olarak bulunamadı; bu plakanın sonucunu kullanmayın.",
+        "control_healthy_flagged": "Sağlıklı kontrol kuyusu kanser işaretlendi; bu plakanın sonucunu kullanmayın.",
+        "ecc_failed": "Plaka ızgarası ince hizalanamadı; ışığı ve odağı kontrol edip yeniden çekin.",
+        "few_candidates": "Kuyular görüntüden yeterince doğrulanamadı; iyi ışıkta, dik ve yakından yeniden çekin.",
+        "kuyu_araligi_sapti": "Kuyu aralığı beklenenden farklı ölçüldü; plakayı cam tabana düz koyun.",
+        "kuyu_skor_esigi": "Bazı kuyularda besiyeri görünmedi; bunlar kuyu sayılmadı.",
+        "layout_mismatch": "Tümör yerleşimi beklenen fantomla uyuşmuyor; sonucu kullanmayın.",
+        "low_contrast_fallback": "Görüntünün kontrastı düşük; sonucu gözle kontrol edin.",
+        "low_resolution": "Görüntü çözünürlüğü düşük; yaklaşıp yeniden çekin.",
+        "marker_upside_down": "Kabin işareti ters takılmış görünüyor; üst kenarı tavana bakacak şekilde çevirin.",
+        "no_scale": "Görüntüde ölçek yok; konumlar milimetre değil piksel olarak verildi.",
+        "oblique_view": "Kamera örneğe dik değildi; tam tepeden yeniden çekin.",
+        "plate_cropped": "Plakanın bir kısmı görüntünün dışında; plakanın tamamını kadraja alıp yeniden çekin.",
+        "ring_oblique": "Yeşil bobin halkası eğik görünüyor; kamerayı tam tepeden tutup yeniden çekin.",
+        "ring_partial": "Yeşil bobin halkasının büyük kısmı görüntüde yok; halkayı kadraja alıp yeniden çekin."
+      },
       "vetDegerlendirme": "Veteriner hekim değerlendirmesi",
       "yonArtirdi": "bu tanının olasılığını artırdı",
       "yonAzaltti": "bu tanının olasılığını azalttı",
@@ -546,7 +656,9 @@
     "scratch": {
       "duz": "Görüntü düz / boş görünüyor; hücre bulunamadı. Yara kapanma analizi için hücre kültürünün mikroskop kamerasıyla çekilmiş görüntüsünü yükleyin.",
       "gurultu": "Görüntüde gürültü baskın; hücre yapısı ayırt edilemiyor. Mikroskop kamerasıyla çekilmiş, net (gürültüsüz) bir faz-kontrast / parlak alan hücre kültürü görüntüsü yükleyin.",
-      "yapiYok": "Bu görüntü yara kapanma (scratch) mikroskopi görüntüsüne benzemiyor; hücre tabakası dokusu bulunamadı. Mikroskop kamerasıyla çekilmiş hücre kültürü (faz-kontrast / parlak alan) görüntüsü yükleyin; fotoğraf ya da ekran görüntüsü analiz edilmez."
+      "hucreYok": "Hücre bulunamadı. Görüntüyü ve objektif seçimini kontrol edin.",
+      "yapiYok": "Bu görüntü yara kapanma (scratch) mikroskopi görüntüsüne benzemiyor; hücre tabakası dokusu bulunamadı. Mikroskop kamerasıyla çekilmiş hücre kültürü (faz-kontrast / parlak alan) görüntüsü yükleyin; fotoğraf ya da ekran görüntüsü analiz edilmez.",
+      "yonSupheli": "Yara, seçilen yönde görünmüyor: 'Yara yönü' ayarını değiştirip yeniden analiz edin. Bu yönle ölçülen kapanma yaranın değil, çevresinin ölçüsüdür."
     },
     "sonuc": {
       "aciklamaUretilemedi": "Açıklama üretilemedi"
@@ -594,8 +706,17 @@
     "acilDurdurKartYaziliyor": "⛔ ACİL DURDUR doğrulanamadı — cihaz kartının yazılımı güncelleniyor, kart bu sırada STOP komutuna yanıt vermez; bobinler durmamış olabilir. Bobin çalışıyorsa cihazın gücünü kesin; USB kablosunu güncelleme bitene kadar çıkarmayın.",
     "acilDurdurTeyitsiz": "⛔ ACİL DURDUR doğrulanamadı — STOP komutu cihaz kartına ulaşmamış olabilir, bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
     "acilDurdurUygulandi": "Acil durdurma uygulandı",
+    "aiProBaslamadi": "⚠️ AI Pro sürüşü başlamadı: {{neden}}. Bobinler hiç çalışmadı, seans açık. Kabini kontrol edin; ekranda sürüşü başlatmak için Sürdür'e, seansı bitirmek için Bitir'e basın.",
+    "aiProBeklemeDoldu": "AI Pro seansı kapatıldı: bobinler {{dakika}} dakika boyunca çalışmadı. Devam etmek için yeni seans başlatın.",
     "aiProDozUretmedi": "⚠️ AI Pro: doz modeli geçerli doz üretmedi — bobinler bu karede SÜRÜLMEDİ (sürerse durdurulur). AI Pro'yu durdurup yeniden başlatın; tekrarlarsa teknik desteğe başvurun.",
+    "aiProDurmaNedeni": {
+      "doz": "doz modeli geçerli doz üretmedi",
+      "hedef": "hedef kayboldu",
+      "kamera": "kabin kamerasından görüntü gelmiyor",
+      "yavas": "konum ölçümü bu bilgisayarda çok uzun sürdü"
+    },
     "aiProKabinYapilandirma": "⚠️ AI Pro: kabin yapılandırması okunamıyor — hedef doğrulanamadığı için bobinler SÜRÜLMEZ. Hayvanı yeniden konumlamak çözmez: kabin yapılandırma dosyasını (kurulum) kontrol edin ya da teknik desteğe başvurun.",
+    "aiProKendiligindenDurdu": "⚠️ AI Pro kendiliğinden durdu: {{neden}}. Bobinler durduruldu, seans açık. Kabini kontrol edin; ekranda sürmek için Sürdür'e, seansı bitirmek için Bitir'e basın.",
     "aiProPlandanCikti": "Bobin {{coil}} AI Pro planından çıkarıldı — operatör durdurdu; seans sonuna kadar AI Pro bu bobini sürmez, diğer bobinler sürüyor.",
     "akimGuvenilmez": "⚠️ Bobin {{coil}}: Akım ölçümü bu bobinde güvenilir değil — doz kaydına akım yazılmadı.",
     "alanDogrulanamadi": "⚠️ Kabin sensörü (MLX, kartta kanal {{coil}}) doğrulanamadı — ölçülen alan (mT) gösterilmiyor ve kayda yazılmıyor. Teknik desteğe bildirin (kod: FW-ALAN).",
@@ -622,10 +743,11 @@
       "kipTek": "tek yönlü",
       "secenek": " (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)"
     },
+    "eslesmeKaldirildi": "Eşleşmiş cihaz kaldırıldı: {{ad}} ({{kimlik}}). Siz kaldırmadıysanız cihaz ekranında Ayarlar → Telefonlar → Eşleşmiş cihazlar'a bakın.",
     "estopEspOnayYok": "⚠️ Bobin {{coil}}: acil durdurma ESP onayı GELMEDİ — bobini elle kontrol edin",
     "estopEspReddetti": "⚠️ Bobin {{coil}}: acil durdurma komutu ESP tarafından REDDEDİLDİ — bobini elle kontrol edin",
-    "kapanisMandal": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
-    "kapanisMandalTeyitsiz": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinlerin durduğu doğrulanamadı, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
+    "kapanisMandal": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR kilidi devreye girdi. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
+    "kapanisMandalTeyitsiz": "🔒 Uygulama seans / bobin çalışırken kapatıldı — cihaz bobinlerin durduğunu bildirmedi, HÂLÂ ÇALIŞIYOR olabilirler; ACİL DURDUR kilidi devreye girdi. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
     "kaynak": {
       "aiProBaslatilamadi": "AI Pro başlatılamadı — durdurma",
       "aiProDurdurma": "AI Pro durdurma",
@@ -633,19 +755,20 @@
       "aiProHedefKaybiMobil": "AI Pro hedef-kaybı durdurması (mobil kare)",
       "aiProSabitNumuneDurdu": "AI Pro plaka doğrulama durdurması",
       "sahipsiz": "Sahipsiz bobin durdurması",
-      "sifirHz": "0 Hz seans isteği (A-05) — mandallıyken",
+      "sifirHz": "0 Hz seans isteği (ACİL DURDUR kilitliyken)",
       "sureDoldu": "Süre doldu — otomatik durdurma",
       "telafiStop": "Telafi STOP'u (START yayını sürerken durdurma geldi)"
     },
     "komutReddetti": "⚠️ Bobin {{coil}} komutu REDDETTİ — {{sebep}}",
     "kosuKaydiDuzeltildi": "; koşu kaydı düzeltildi",
     "mandalSifirlandi": "ACİL DURDUR kilidi AÇILDI — bobinler başlatılmadı; seansa devam etmek için Başlat'a ayrıca basın.",
-    "mandalStmKopma": "🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce \"Kilidi aç\"a basın.",
-    "mandalStmWatchdog": "🔒 Bobin çalışırken STM32 watchdog zaman aşımı — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce \"Kilidi aç\"a basın.",
+    "mandalStmKopma": "🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR kilidi devreye girdi. Bobinleri kontrol edin; yeniden başlatmak için önce \"Kilidi aç\"a basın.",
+    "mandalStmWatchdog": "🔒 Bobin çalışırken cihaz kartı bilgisayardan sinyal alamadı (bilgisayar uykuya geçmiş, donmuş ya da USB kablosu çıkmış olabilir) — ACİL DURDUR kilidi devreye girdi. Bobinleri, bilgisayarın uyku ayarını ve USB kablosunu kontrol edin; yeniden başlatmak için önce \"Kilidi aç\"a basın.",
     "mlxDustu": "⚠️ Alan sensörü (MLX, kartta kanal {{coil}}) veri göndermiyor — kart sensörü yeniden arıyor. Düzelmezse sensör kablosunu çıkarıp yeniden takın ya da kartın gücünü kesip yeniden bağlayın.",
     "mlxGeriGeldi": "Alan sensörü (MLX, kartta kanal {{coil}}) yeniden bağlandı — alan ölçümü sürüyor.",
     "notAdEslesmesiBelirsiz": "Eski uygulamadan (hasta kimliği göndermeyen) gelen gözlem notu, hasta adıyla eşleşen en son seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — Geçmiş › Seanslar'dan notun doğru seansa gittiğini kontrol edin.",
-    "seansIkiDakika": "⏳ Seansa 2 dk kaldı — hayvanı almaya hazırlanın",
+    "seansIkiDakika": "⏳ Seansın bitmesine 2 dk kaldı — hayvanı almaya hazırlanın",
+    "seansIkiDakikaOrnek": "⏳ Seansın bitmesine 2 dk kaldı — örneği almaya hazırlanın",
     "seansTamamlandi": "✅ Seans tamamlandı (süre doldu)",
     "sebepYok": "sebep bildirilmedi",
     "selfTestAtlandi": "Bobin {{coil}} self-test: atlandı (PWM pasif)",
@@ -663,15 +786,15 @@
     "startReddedildiSonraki": "⚠️ Bobin {{coil}}: önceki start komutu reddedildi — sonraki komut geçerli; durumu panelden doğrulayın",
     "stmKoptuSeansDurdu": "⚠️ STM32 bağlantısı koptu — seans güvenlik için durduruldu",
     "stmRedSeansDurdu": "⛔ Seans DURDURULDU: {{neden}}",
-    "stmWatchdogSeansDurdu": "⚠️ STM32 watchdog zaman aşımı — seans güvenlik için durduruldu",
-    "stmWatchdogSeanssiz": "⚠️ STM32 watchdog zaman aşımı — bobin çıkışları durduruldu (aktif seans yoktu)",
-    "stopDogrulanamadiEk": " ⚠️ Bu bobinin STOP'u DOĞRULANAMADI.",
+    "stmWatchdogSeansDurdu": "⚠️ Cihaz kartı bilgisayardan sinyal alamadı — seans güvenlik için durduruldu",
+    "stmWatchdogSeanssiz": "⚠️ Cihaz kartı bilgisayardan sinyal alamadı — bobin çıkışları durduruldu (aktif seans yoktu)",
+    "stopDogrulanamadiEk": " ⚠️ Cihaz bu bobinin durduğunu bildirmedi — HÂLÂ ÇALIŞIYOR olabilir.",
     "telemetriYanitYokStop": "⚠️ Bobin {{coil}} telemetrisi yanıt vermiyor — bağlantı kesildi sayıldı, STOP gönderildi",
     "telemetriYanitYokStopYok": "⚠️ Bobin {{coil}} telemetrisi yanıt vermiyor — bağlantı kesildi sayıldı; STOP GÖNDERİLEMEDİ (broker erişilemiyor) — bobin HÂLÂ ENERJİLİ olabilir, elle kontrol edin",
     "termalKesme": "🔥 Bobin {{coil}} YEREL TERMAL KESME — PWM cihaz tarafından durduruldu{{ayrinti}}; 45°C altına soğuyunca start serbest",
     "termalKilit": "⚠️ Bobin {{coil}} sıcak: start reddedildi — soğuması bekleniyor{{ayrinti}}",
     "termalSogudu": "✅ Bobin {{coil}} soğudu — start yeniden serbest",
-    "teyitsizStop": "⚠️ {{kaynak}}: bobin(ler) {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
+    "teyitsizStop": "⚠️ {{kaynak}}: cihaz şu bobinlerin durduğunu bildirmedi: {{bobinler}} — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
     "uykuSeansKesildi": "⚠️ Seans {{dakika}}. dakikada kesildi — bilgisayar uykuya geçti ya da yanıt vermedi; kart bobinleri güvenle durdurdu",
     "yeniEslesme": "Yeni cihaz eşleştirildi: {{ad}} ({{kimlik}}). Siz eşleştirmediyseniz cihaz ekranında Ayarlar → Telefonlar → Eşleşmiş cihazlar'dan kaldırın. Eşleştirme kodu yenilendi."
   },
@@ -705,7 +828,7 @@
     "duraklatmaMesaji": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez.",
     "kapanisMesaji": "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor).",
     "kayipMesaji": "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi.",
-    "mandalMesaji": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
+    "mandalMesaji": "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
     "nesilMesaji": "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sürüş niyeti) — uygulanmadı. Gerekirse yeniden başlatın.",
     "sonuc": {
       "gelecek": "geri gelecek",
@@ -714,7 +837,7 @@
       "kuruluGelecek": "kurulu gelecek (dosya güncellenemedi)"
     },
     "yazimBitmedi": " — yazım 2 sn'de bitmedi, disk yanıt vermiyor",
-    "yazimYazilamadi": "Mandal dosyası yazılamadı{{yer}} — yeniden başlatmada mandal {{sonuc}}; dosya iznini düzeltin."
+    "yazimYazilamadi": "Kilit dosyası yazılamadı{{yer}} — yeniden başlatmada kilit {{sonuc}}; dosya iznini düzeltin."
   },
   "firmware": {
     "estopKartRed": "Cihaz kartı STOP komutunu reddetti — bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
@@ -731,43 +854,55 @@
     "csv": {
       "alanNotu": "Alan notu",
       "ayarlanan": "Ayarlanan(mT)",
-      "baslangic": "Baslangic",
-      "bitis": "Bitis",
+      "baslangic": "Başlangıç",
+      "bitis": "Bitiş",
       "bobin": "Bobin",
-      "donanim": "Donanim",
+      "donanim": "Donanım",
       "durum": "Durum",
       "duty": "Duty(%)",
       "farkYuzde": "Fark(%)",
       "faz": "Faz",
       "frekans": "Frekans(Hz)",
       "hasta": "Hasta",
+      "hastaHayvan": "Hayvan",
+      "hastaOrnek": "Örnek",
       "hedef": "Hedef",
       "kabinSensoru": "Kabin sensörü (MLX)",
       "kayitYok": "Dışa aktarılacak seans kaydı yok.",
-      "konum": "Konum(sol/on/yukseklik cm)",
-      "konumDilimleri": "Kabin sensoru (MLX) konum dilimleri",
-      "maksSicaklik": "Maks.Sicaklik(C)",
+      "konum": "Konum(sol/ön/yükseklik cm)",
+      "konumDilimleri": "Kabin sensörü (MLX) konum dilimleri",
+      "maksSicaklik": "Maks.Sıcaklık(C)",
       "mod": "Mod",
       "not": "Not",
       "notlar": "Notlar",
-      "ornek": "Ornek",
-      "ortAkim": "Ort.Akim(A)",
+      "ornek": "Ölçüm sayısı",
+      "ortAkim": "Ort.Akım(A)",
       "ortAlan": "Ort.Alan(mT)",
       "ortMt": "Ort.(mT)",
-      "ortSicaklik": "Ort.Sicaklik(C)",
+      "ortSicaklik": "Ort.Sıcaklık(C)",
       "serbest": "serbest",
-      "sure": "Sure(dk)",
-      "sureSn": "Sure(sn)",
+      "sure": "Süre(dk)",
+      "sureSn": "Süre(sn)",
       "tahminMt": "ModelTahmini(mT)",
       "tarih": "Tarih",
-      "tepeMt": "EnYuksek(mT)",
-      "veriYok": "Veri bulunamadi"
+      "tepeMt": "EnYüksek(mT)",
+      "veriYok": "Veri bulunamadı"
     },
     "csvKlasoru": {
       "acilamadi": "Seans CSV klasörü açılamadı ({{yol}}) — klasörü dosya gezgininde elle açın.",
       "json": "Klasör açılamadı: istek JSON olmalı (Content-Type: application/json). Uygulamadaki düğmeyi kullanın."
     },
+    "dosyaAdi": {
+      "bobinler": "PEMF_Bobinler",
+      "gecmis": "PEMF_Gecmis",
+      "rapor": "PEMF_Rapor",
+      "seansSayisi_one": "{{count}}_seans",
+      "seansSayisi_other": "{{count}}_seans",
+      "yapayZeka": "PEMF_Yapay_Zeka"
+    },
     "hata": {
+      "aiKaydiSecilmedi": "Silinecek kayıt seçilmedi.",
+      "aiTopluSilinemedi": "Seçilen kayıtlar silinemedi; hiçbiri silinmedi. Biraz sonra yeniden deneyin.",
       "dbHazirDegil": "Geçmiş veritabanı hazır değil",
       "diskKritik": "Disk boş alanı kritik ({{bos}} MB < {{esik}} MB) — tıbbi kayıt yazılamaz; yeni seans başlatılamaz. Disk alanı açın.",
       "diskKritikOnek": "Disk boş alanı kritik",
@@ -786,6 +921,9 @@
       "disaAktar": "Operatör seçin — tüm seans geçmişini dışa aktarmak için önce üst bardan hangi hekim olduğunuzu seçin.",
       "notDuzenle": "Operatör seçin — seans notunu düzenlemek için önce üst bardan hangi hekim olduğunuzu seçin.",
       "sensorKonumu": "Operatör seçin — sensör konumunu girmek için önce üst bardan hangi hekim olduğunuzu seçin."
+    },
+    "pemfVetKlasoru": {
+      "acilamadi": "PEMF Vet klasörü açılamadı ({{yol}}) — klasörü dosya gezgininde elle açın."
     },
     "raporKlasoru": {
       "acilamadi": "Raporlar klasörü açılamadı ({{yol}}) — klasörü dosya gezgininde elle açın."
@@ -859,7 +997,9 @@
     "authKatmani": "Auth katmani kullanilamiyor",
     "beklenmeyen": "Sunucu hatası (beklenmeyen).",
     "cokIstek": "Cok fazla istek, biraz bekleyin",
-    "gecersizIstek": "Geçersiz istek verisi."
+    "diskDolu": "Diskte yer yok, işlem kaydedilemedi. Bilgisayarda yer açıp yeniden deneyin.",
+    "gecersizIstek": "Geçersiz istek verisi.",
+    "sureEnAzBirDakika": "Süre en az 1 dakika olmalı ve tam sayı yazılmalı. Seans başlamadı."
   },
   "jeton": {
     "mesaj": {
@@ -887,7 +1027,7 @@
       "kaldirJson": "Bu istek tanınmadı — eşleştirmeyi cihaz ekranında Ayarlar → Telefonlar → Eşleşmiş cihazlar listesinden kaldırın.",
       "kayitSunucuHatasi": "Kayıt başarısız (sunucu hatası).",
       "kodYenilenemedi": "Eşleştirme kodu yenilenemedi — cihazı yeniden başlatıp tekrar deneyin; eski kod geçerli kaldı.",
-      "operatorCikarmaCihazdan": "Hekim kaydı yalnız cihazın kendi ekranından çıkarılabilir (eşleşmiş telefondan ya da uzaktan değil).",
+      "operatorCikarmaCihazdan": "Hekim kaydı eşleşmiş telefondan ya da uzaktan silinemez.",
       "operatorKaydedilemedi": "Operatör kaydedilemedi.",
       "operatorKilitli": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi.",
       "operatorYok": "Operatör bulunamadı.",
@@ -899,6 +1039,18 @@
       "yalnizCihazEkrani": "Eşleşmiş cihazlar yalnız cihazın kendi ekranından yönetilir.",
       "yeniSifreKurali": "Yeni şifre en az 8 karakter olmalı; bir büyük harf, bir küçük harf ve bir rakam içermeli.",
       "yoneticiKodu": "Yönetici kodu hatalı. Kodu cihaz Ayarlar'ında veya ProgramData'daki api_token.txt'de bulabilirsiniz."
+    }
+  },
+  "modulHatasi": {
+    "surucuNedeni": {
+      "ayarYok": "önce ayarları uygulayın",
+      "baglantiKoptu": "kartla bağlantı koptu",
+      "bagliDegil": "kart bağlı değil",
+      "diger": "modülün hata kodu: {{kod}}",
+      "kartBulunamadi": "kart bulunamadı",
+      "kartSinirDisi": "değer kartın sınırları dışında",
+      "kartYanitsiz": "kart yanıt vermedi",
+      "surucuAcilmadi": "modülün sürücüsü açılamadı"
     }
   },
   "onay": {
@@ -932,13 +1084,16 @@
       "dipnot": "Bu rapor PEMF Vet uygulamasında yapay zekâ ile oluşturuldu.",
       "modulYok": "Analiz",
       "ozet": "Hayvan sahibi ve veteriner hekim için özet",
+      "ozetArastirma": "Araştırma kaydı özeti",
       "rapor": "YAPAY ZEKÂ ANALİZ RAPORU"
     },
     "altBilgi": {
+      "arastirma": "\n        Bu rapor PEMF (Pulsed Electromagnetic Field) seans cihazı tarafından otomatik olarak oluşturulmuştur.\n        Rapor tarihi: {{tarih}}\n\n        PEMF Araştırma Sistemi v{{surum}}\n        ",
       "tarihli": "{{metin}} Rapor tarihi: {{tarih}}",
       "varsayilan": "\n        Bu rapor PEMF (Pulsed Electromagnetic Field) seans cihazı tarafından otomatik olarak oluşturulmuştur.\n        Rapor tarihi: {{tarih}}\n\n        Veteriner PEMF Seans Sistemi v{{surum}}\n        "
     },
     "baslik": {
+      "altArastirma": "PEMF (Pulsed Electromagnetic Field) — Araştırma Uygulaması",
       "altVarsayilan": "PEMF (Pulsed Electromagnetic Field Therapy) — Veteriner Uygulaması",
       "varsayilan": "PEMF SEANS RAPORU"
     },
@@ -953,14 +1108,18 @@
       "adi": "Hasta Adı:",
       "agirlik": "Ağırlık:",
       "baslik": "HASTA RAPORU: {{ad}}",
+      "baslikHayvan": "HAYVAN RAPORU: {{ad}}",
       "baslikOrnek": "ÖRNEK RAPORU: {{ad}}",
       "frekansHz": "Frekans (Hz)",
       "grup": "Grup:",
+      "hayvanAdi": "Hayvanın Adı:",
+      "hayvanSoyadi": "Soyadı:",
       "hucreHatti": "Hücre Hattı / Fantom Kodu:",
       "ilkTedavi": "İlk Seans:",
       "ilkTedaviTarihi": "İlk Seans Tarihi",
       "irk": "Irk:",
       "istatistikler": "HASTA İSTATİSTİKLERİ",
+      "istatistiklerHayvan": "HAYVANIN İSTATİSTİKLERİ",
       "istatistiklerOrnek": "ÖRNEK İSTATİSTİKLERİ",
       "not": "Not:",
       "ornekAdi": "Örnek Adı:",
@@ -976,6 +1135,7 @@
     },
     "seans": {
       "agirlik": "Ağırlık",
+      "arastirmaci": "Araştırmacı",
       "ayarlananMt": "Ayarlanan (mT)",
       "baslangicSaati": "Başlangıç Saati",
       "baslatma": "Başlatma",
@@ -992,6 +1152,8 @@
       "hastaAdi": "Hasta Adı",
       "hastaNotlari": "<b>Hasta Notları:</b>",
       "hastaYasi": "Hasta Yaşı",
+      "hayvanAdi": "Hayvanın Adı",
+      "hayvanNotlari": "<b>Notlar:</b>",
       "hedefDurum": "Hedef Durum",
       "istatistikYok": "İstatistik verisi bulunamadı.",
       "istatistikler": "İSTATİSTİKLER",
@@ -1047,9 +1209,12 @@
       "tumor": "Tümör"
     },
     "durdurmaNedeni": {
+      "cikista": "çıkışta",
       "hedef_kaybi": "hedef kaybı",
       "kart_koptu": "kart bağlantısı koptu",
+      "kart_reddetti": "kart reddetti",
       "kart_zaman_asimi": "kart güvenlik zaman aşımı",
+      "olcum_yavas": "konum ölçümü çok uzun sürdü",
       "operator_acil": "operatör",
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
       "plaka_kaydi": "plaka kaydı",
@@ -1057,7 +1222,7 @@
     },
     "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
-      "aborted_due_to_power": "Elektrik Kesintisi",
+      "aborted_due_to_power": "Yarıda Kesildi",
       "aborted_duration_unknown": "Süre Bilinmiyor",
       "aborted_recovered": "Kurtarıldı",
       "active": "Aktif",
@@ -1098,7 +1263,7 @@
       "seansDegisti": "Seans bu sırada değişti — süre değişikliği UYGULANMADI.",
       "sifirHz": "Frekans 0 Hz = DURDURMA: bobinler durduruldu, seans BAŞLATILMADI. Frekans girin.",
       "sifirHzBobinler": "Bütün bobin kartlarında frekans 0 Hz: 0 Hz = DURDURMA — bobinler park edildi (durduruldu), seans BAŞLATILMADI. Sürmek istediğiniz bobinin kartına frekans girin.",
-      "stopDogrulanamadi": "{{neden}}. Sürülen bobinlerin STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+      "stopDogrulanamadi": "{{neden}}. Cihaz sürülen bobinlerin durduğunu bildirmedi — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
       "sureEnAz": "Kalan süre en az 1 dakika olmalı — süre değişikliği UYGULANMADI.",
       "surusEk": "sürülen bobinler durduruldu. Bağlantıyı kontrol edip yeniden deneyin.",
       "surusNeden": "Bobin sürüşü sırasında hata oluştu; seans BAŞLATILMADI",
@@ -1141,7 +1306,7 @@
     "uyari": {
       "espErisilemez": "Sistem bağlantısı yok — ESP bobinleri {{esp_coils}} aktif OLMAYABİLİR (STM bobinleri çalışıyor).",
       "notAdEslesmesiBelirsiz": "Not, hasta adıyla eşleşen EN SON seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — notun doğru seansa gittiğini Geçmiş › Seanslar'dan kontrol edin.",
-      "stopDogrulanamadi": "Bobin {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın."
+      "stopDogrulanamadi": "Cihaz şu bobinlerin durduğunu bildirmedi: {{bobinler}} — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın."
     }
   },
   "silme": {
@@ -1183,8 +1348,8 @@
       "maskelenecekOkunamadi": "Maskelenecek kayıt sayısı okunamadı — onay kaydedilmedi. Tedavi veritabanını kontrol edip yeniden deneyin.",
       "onayKaydedilemedi": "Onay kaydedilemedi.",
       "onaySaklamaSuresi": "Onay, ekranın gösterdiği saklama süresiyle birlikte gönderilmeli. Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
-      "saklamaAraligi": "Saklama süresi 0–36500 gün aralığında olmalı.",
       "saklamaDegisti": "Saklama süresi bu ekran açıldıktan sonra değişti ({{gun}} gün). Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
+      "saklamaSabit": "Kayıtlardaki adların saklama süresi 5 yıldır ve değiştirilemez. Süresi dolan kayıtlar yalnız sizin onayınızla maskelenir.",
       "sifirlaJson": "Sıfırla yalnız JSON gövdeyle yapılabilir: {\"onay\": true}.",
       "sifirlaOnay": "Sıfırla bilinçli onay ister: {\"onay\": true}."
     },
@@ -1235,7 +1400,7 @@
       "geriYuklemeHastaOkunamadi": "Bu cihazın hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — geri yükleme YAPILMADI, cihazdaki kayıtlar DEĞİŞMEDİ. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
       "geriYuklemeOnay": "Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM tedavi kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {\"confirm\":\"REPLACE_ALL\"} gönderin.",
       "geriYuklemeSurerkenSeans": "Geri yükleme bu cihazda sürüyor — seans BAŞLATILMADI; geri yükleme bitince yeniden başlatın.",
-      "geriYuklemeSuruyor": "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yenileyin.",
+      "geriYuklemeSuruyor": "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yeniden açın.",
       "geriYuklemeYazilamadi": "Geri yükleme YAPILAMADI — tedavi veritabanı yazılamadı (meşgul ya da disk hatası). Cihazdaki kayıtlar DEĞİŞMEDİ. Veritabanını kullanan işlem (bakım, ikinci uygulama) bitince geri yüklemeyi yeniden başlatabilirsiniz.",
       "hastaOkunamadi": "Hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — yedek OLUŞTURULMADI. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
       "kodlama": "Dosya okunamadı (geçersiz kodlama).",

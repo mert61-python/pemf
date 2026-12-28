@@ -139,7 +139,7 @@ export function SurumFarkiBanner() {
   );
 }
 
-// INC-C-13: ad `styles` KALIR — dokunma hedefi kapısı (tests/test_dokunma_hedefi_kapisi.py) yalnız `styles.X` çözer; `s.dugme` iken
+// INC-C-13: ad `styles` KALIR — dokunma hedefi kapısı (frontend/ui/tests/test_dokunma_hedefi_kapisi.py) yalnız `styles.X` çözer; `s.dugme` iken
 // "Güncelle"nin touch.min tabanı kapıya görünmüyordu (cırcır 115 ≠ 114).
 const styles = StyleSheet.create({
   kutu: {

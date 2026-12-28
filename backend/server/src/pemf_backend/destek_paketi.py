@@ -22,13 +22,13 @@ from pathlib import Path
 # ── DEPO KÖKÜ + BACKEND YOLU ─────────────────────────────────────────────────
 # ⚠️ Bu betik 2026-09-18 klasör taşımasından (F4: `backend/server/src/pemf_backend/`) beri ÖLÜYDÜ: `utils`
 #    artık depo kökünde değil. Açılışta `ModuleNotFoundError: No module named 'utils'`.
-#    Ölçüldü 2026-09-21; kapı: tests/test_betikler_ACILIYOR.py
+#    Ölçüldü 2026-09-21; kapı: tools/dev/tests/test_betikler_ACILIYOR.py
 # ⚠️ SABİT DERİNLİK YAZILMAZ — kök İŞARET DOSYASIYLA yukarı aranır.
 # ⚠️ D6.47 (Y32): DONMUŞ EXE'de (`PEMF_Backend.exe --destek-paketi`) kaynak ağacı YOKTUR — `backend/server/src/pemf_backend/kurtarma.py`
 #    (D2.35) ile AYNI kural: donmuşken ARAMA YAPILMAZ ve yol EKLENMEZ (modüller paketin içinden gelir; yukarı
 #    yürümek paketi gölgeleyebilir).
 #    Eskiden burada koşulsuz arama + `parents[1]` eklemesi vardı → donmuş EXE'de içe aktarmada RuntimeError.
-#    Kapı: tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py
+#    Kapı: backend/server/tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py
 def _depo_koku(bas: Path) -> Path | None:
     if getattr(sys, "frozen", False):
         return None

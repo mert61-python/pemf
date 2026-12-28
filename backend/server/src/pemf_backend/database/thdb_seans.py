@@ -39,6 +39,7 @@ from pemf_backend.common import ceviri
 # GOREMEZ (o dallar yalnizca gercek bir DB hatasinda kosar). Bkz. database/db_hatalari.py.
 from pemf_backend.database.db_hatalari import _DB_ERROR
 from pemf_backend.database.thdb_telemetri import KanitOkunamadi
+from pemf_backend.session import last_seen
 
 #: INC-D-69 (4): başlatmada PLANLANAN süre (dk) — gerçekleşen `duration_minutes`tan AYRI. ⚠️ Adı `duration` OLAMAZ: PDF'in "Süre" hücresi
 #: o parametreyi gerçekleşen sürenin yerine yazar (`pdf_report_generator._format_duration`).
@@ -61,6 +62,8 @@ class SeansKarisimi:
     #: açılışta yeniden dene"si kalıcı arızada seansı her açılışta "sürüyor" bırakıyordu). Süre / doz UYDURULMAZ (NULL kalır).
     KANIT_OKUNAMADI_AZAMI_ACILIS = 3
     SEANS_DURUMU_SURE_BILINMIYOR = "ABORTED_DURATION_UNKNOWN"
+    #: BG79: yarım kalan seans bu kadar gün sonra açılışta artık söylenmez (kayıt Geçmiş'te durur).
+    INTERRUPTION_TOLD_DAYS = 7
 
     def _kanit_okunamadi_isle(self, cursor, session_id: int) -> bool:
         """Y207: kanıtı okunamayan açılışı `session_events`'e yaz (önem `warning` → süresiz saklanır, A-07); AZAMİ açılışa ulaşınca seansı
@@ -165,7 +168,7 @@ class SeansKarisimi:
                         # D1.79 (B-3.73): geçici okuma hatası → bu seans MÜHÜRLENMEZ (0 dk / 0 sn koşu yazılmaz); 'active'
                         # kalır, sonraki açılışın kurtarması kanıtla yeniden dener.
                         # ⚠️ Y207 (S-D5.3): AZAMİ açılış (3) boyunca okunamazsa "süre bilinmiyor" mühürlenir — süre / doz NULL.
-                        # Kapı: tests/test_acilis_kurtarmasi_KANIT_3_acilista_SURE_BILINMIYOR_Y207.py
+                        # Kapı: backend/server/tests/test_acilis_kurtarmasi_KANIT_3_acilista_SURE_BILINMIYOR_Y207.py
                         if self._kanit_okunamadi_isle(cursor, session_id):
                             self.logger.error(
                                 "Kurtarma: seans %s kaniti %d acilis boyunca OKUNAMADI — 'sure bilinmiyor' olarak kapatildi "
@@ -184,6 +187,15 @@ class SeansKarisimi:
                     bitis_epoch = son_kanit if son_kanit is not None else baslangic_epoch
                     bitis_dt = datetime.fromtimestamp(bitis_epoch)
                     duration_minutes = max(0, int((bitis_epoch - baslangic_epoch) / 60))
+                    # BG79 · Y776: AI Pro'da süre bobinlerin SÜRDÜĞÜ süredir (duraklama sayılmaz); Geçmiş saniyeyi bu alandan okur.
+                    surulen_sn = self._son_gorulen_surus_sn(cursor, session_id)
+                    if surulen_sn is not None:
+                        duration_minutes = int(surulen_sn // 60)
+                        cursor.execute(
+                            "INSERT INTO session_parameters (session_id, parameter_name, parameter_value, parameter_unit) "
+                            "VALUES (?, 'surus_suresi_sn', ?, 'sn')",
+                            (session_id, str(surulen_sn)),
+                        )
 
                     # ⚠️ DOZ KAYDI seans satırında DEĞİL, bobin çalışmalarında durur. Seansı
                     # kapatıp bunları açık bırakmak "hangi bobin ne kadar sürdü"yü cevapsız
@@ -203,7 +215,7 @@ class SeansKarisimi:
 
                     # ⚠️ D2.65 (B-3.66): kurtarılan kapanış PUSH için işaretlenir (sync_status=0) — seans aktifken buluta gitmişse
                     # (1) kapanış eskiden HİÇ gönderilmiyor, bulut kopyası kalıcı 'active' kalıyordu (bayrak A-15 ile uykuda).
-                    # Kapı: tests/test_kurtarma_ve_kapanis_sonrasi_SYNC_bayragi_D265.py
+                    # Kapı: backend/server/tests/test_kurtarma_ve_kapanis_sonrasi_SYNC_bayragi_D265.py
                     cursor.execute(
                         '''
                         UPDATE treatment_sessions
@@ -229,11 +241,70 @@ class SeansKarisimi:
 
         return recovered_count
 
+    @staticmethod
+    def _son_gorulen_surus_sn(cursor, session_id: int) -> Optional[float]:
+        """BG79: yarıda kalan AI Pro seansında son görülmeye kadar bobinlerin sürdüğü süre (sn); yazılmamışsa / okunamıyorsa None."""
+        satir = cursor.execute(
+            "SELECT parameter_value FROM session_parameters WHERE session_id = ? AND parameter_name = ?",
+            (session_id, last_seen.DRIVEN_PARAMETER),
+        ).fetchone()
+        try:
+            return max(0.0, float(satir[0])) if satir else None
+        except (TypeError, ValueError):
+            return None
+
+    def interrupted_session(self, profil: Optional[str] = None) -> Optional[Dict]:
+        """BG79 · Y777 (2): açılışta söylenecek YARIM KALAN seans, yoksa None. Yalnız profilin EN SON seansı (sonrasında yeni seans
+        yapıldıysa satır yanıltır), son bir hafta, süresi bilinen (son görülme damgalı) ve henüz görülmemiş olan."""
+        from pemf_backend.database.profil import gecerli_profil, sqlite_islevleri
+
+        p = gecerli_profil(profil)
+        with self._get_connection() as conn:
+            sqlite_islevleri(conn)
+            satir = conn.execute(
+                "SELECT id, session_status, patient_name, treatment_mode, started_epoch FROM treatment_sessions "
+                "WHERE ? IS NULL OR pemf_seans_profil(profil, treatment_mode) = ? ORDER BY id DESC LIMIT 1",
+                (p, p),
+            ).fetchone()
+            if satir is None or satir[1] != 'ABORTED_DUE_TO_POWER' or not satir[4]:
+                return None
+            deger = dict(
+                conn.execute(
+                    "SELECT parameter_name, parameter_value FROM session_parameters WHERE session_id = ?", (satir[0],)
+                ).fetchall()
+            )
+        baslangic = float(satir[4])
+        if last_seen.TOLD_PARAMETER in deger or last_seen.PARAMETER not in deger:
+            return None
+        if datetime.now().timestamp() - baslangic > self.INTERRUPTION_TOLD_DAYS * 86400:
+            return None
+        sn = deger.get("surus_suresi_sn")
+        sn = float(sn) if sn is not None else float(deger[last_seen.PARAMETER]) - baslangic
+        plan = str(deger.get(PLANLANAN_SURE_PARAMETRESI) or "")
+        return {
+            "id": int(satir[0]),
+            "patient_name": satir[2] or "",
+            "mode": satir[3] or "",
+            "started_epoch": baslangic,
+            "driven_seconds": max(0, int(sn)),
+            "planned_minutes": int(plan) if plan.isdigit() else None,
+        }
+
+    def mark_interruption_seen(self, session_id: int) -> bool:
+        """BG79: kullanıcı satırı gördü → bir daha söylenmez. Yarım kalan bir seans değilse False."""
+        with self._get_connection() as conn:
+            satir = conn.execute(
+                "SELECT session_status FROM treatment_sessions WHERE id = ?", (int(session_id),)
+            ).fetchone()
+        if satir is None or satir[0] != 'ABORTED_DUE_TO_POWER':
+            return False
+        return self.set_session_parameter(session_id, last_seen.TOLD_PARAMETER, "1", "")
+
     def purge_old_session_events(self, retain_days: int = 365) -> int:
         """Retention süresini aşan session event kayıtlarını temizle."""
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
         if int(retain_days) <= 0:
             return 0
         # ⚠️ F2-1.2 · A-73: günlük döngü bu işlevi DOĞRUDAN çağırır (headless turu dışında) — saat akla yatkın değilse silinmez.
@@ -245,7 +316,7 @@ class SeansKarisimi:
         # durdurmanın NEDENİ (aşırı akım, NACK, STM kopması, bekçi — `emergency_stop` yükü), kilidi kimin sıfırladığı ve AI önerisinin
         # hekim onay/ret izi 365. günde İZ BIRAKMADAN siliniyordu. Kritik = önemi `KRITIK_OLAY_ONEMLERI`nde olan HER olay (listede
         # olmayan yeni bir alarm türü de korunur) + `KRITIK_OLAY_TURLERI` (önemi `info` yazılan onay/ret/kapanış dahil).
-        # Kapı: tests/test_kritik_olaylar_SURESIZ_silme_IZ_birakir_D250.py
+        # Kapı: backend/server/tests/test_kritik_olaylar_SURESIZ_silme_IZ_birakir_D250.py
         on_yer = ",".join("?" for _ in self.KRITIK_OLAY_ONEMLERI)
         tur_yer = ",".join("?" for _ in self.KRITIK_OLAY_TURLERI)
         kritik_disi = (
@@ -275,7 +346,7 @@ class SeansKarisimi:
         # kritikler, yalnız bu turda yaşlananlar DEĞİL); her turun izi büyüyen aynı toplamı yazar. Ad "bu turda korunan" gibi okunuyordu;
         # anlamı adında taşıyan `suresi_dolmus_kritik_toplam` eklendi, eski anahtar eski okuyucular için KALIR. (Seans silme izlerindeki
         # aynı adlı anahtar ise O silmenin koruduğu kritik olaylardır — `seans_silme_ozeti`.)
-        # Kapı: tests/test_saklama_izi_SAYAC_birimleri_ACIK_D5E18.py
+        # Kapı: backend/server/tests/test_saklama_izi_SAYAC_birimleri_ACIK_D5E18.py
         if removed:
             self.denetim_yaz(
                 "retention.olay_silindi",
@@ -412,7 +483,7 @@ class SeansKarisimi:
                 # AKTİFKEN buluta push edilmiş olabilir (worker 60 sn interval → 1 dk'dan uzun her
                 # seansta sync_status=1 olur); kapanış bayrağı 0'a çekmezse bir sonraki PUSH
                 # ('WHERE sync_status=0') kapanışı HİÇ görmez → bulut kopyası sonsuza dek 'active'
-                # kalır (end_time/duration bulutta hiç oluşmaz). Kilit: tests/test_sync_pull_bayat_active.py
+                # kalır (end_time/duration bulutta hiç oluşmaz). Kilit: backend/server/tests/test_sync_pull_bayat_active.py
                 update_query = '''
                     UPDATE treatment_sessions
                     SET end_time = ?, duration_minutes = ?, session_status = ?,
@@ -519,7 +590,8 @@ class SeansKarisimi:
                            sp_baslatma.parameter_value as baslatma_turu,
                            sp_bobin_ayar.parameter_value as bobin_ayarlari,
                            sp_odak_amac.parameter_value as odak_amac,
-                           sp_kapanis.parameter_value as kapanis_nedeni
+                           sp_kapanis.parameter_value as kapanis_nedeni,
+                           CAST(sp_surus.parameter_value AS REAL) as surus_sn
                     FROM treatment_sessions ts
                     LEFT JOIN session_parameters sp_name ON ts.id = sp_name.session_id AND sp_name.parameter_name = 'patient_name'
                     LEFT JOIN session_parameters sp_surname ON ts.id = sp_surname.session_id AND sp_surname.parameter_name = 'patient_surname'
@@ -538,6 +610,7 @@ class SeansKarisimi:
                     LEFT JOIN session_parameters sp_bobin_ayar ON ts.id = sp_bobin_ayar.session_id AND sp_bobin_ayar.parameter_name = 'bobin_ayarlari'
                     LEFT JOIN session_parameters sp_odak_amac ON ts.id = sp_odak_amac.session_id AND sp_odak_amac.parameter_name = 'odak_amac'
                     LEFT JOIN session_parameters sp_kapanis ON ts.id = sp_kapanis.session_id AND sp_kapanis.parameter_name = 'kapanis_nedeni'
+                    LEFT JOIN session_parameters sp_surus ON ts.id = sp_surus.session_id AND sp_surus.parameter_name = 'surus_suresi_sn'
                     LEFT JOIN patients pt ON ts.patient_id = pt.id
                     WHERE 1=1
                 '''
@@ -1027,7 +1100,7 @@ class SeansKarisimi:
         if yalniz is not None:
             # ⚠️ B2-1.3: yalnız sahipliği DENETLENMİŞ (denetim anında var olan) kimlikler — denetimle bu DELETE arasında
             # açılan başka hekimin seansı (AUTOINCREMENT, tahmin edilebilir kimlik) sorulmadan silinmesin. Üst sınır yukarıda
-            # İSTENEN listeyle aynen uygulanır. Kapı: tests/test_seans_toplu_silme_YARIS_denetlenmeyen_silinmez_B2_1_3.py
+            # İSTENEN listeyle aynen uygulanır. Kapı: backend/server/tests/test_seans_toplu_silme_YARIS_denetlenmeyen_silinmez_B2_1_3.py
             kimlikler = [k for k in kimlikler if k in yalniz]
             if not kimlikler:
                 return 0
@@ -1065,7 +1138,7 @@ class SeansKarisimi:
         (FK seans satırının silinmesine izin versin), yüke `silinen_seans_id` yazılır (kayıt hangi seansa ait olduğunu söylemeye devam
         eder). Kritik olay yükünde PII yok (neden, kip, bobin listesi). ÇAĞIRANIN işleminde koşar (commit yok). Eskiden seans silmesi bu
         kayıtları da götürüyordu — D2.17/O-B.7 izi kaç acil durdurmanın "gittiğini" yazıyordu.
-        Kapı: tests/test_seans_silme_KRITIK_olaylari_KORUR_SF1.py"""
+        Kapı: backend/server/tests/test_seans_silme_KRITIK_olaylari_KORUR_SF1.py"""
         kimlikler = sorted({int(x) for x in (session_ids or ())})
         if not kimlikler:
             return 0
@@ -1152,7 +1225,7 @@ class SeansKarisimi:
                     # name (+ owner_name) ile eslestir.
                     # ⚠️ D2.21 (B-3.65): YALNIZ KİMLİKSİZ ayna satırları — kimliksiz bir seans başlangıcı AYNI ADLI başka bir
                     # (kimlikli) hastanın satırına bağlanıp onun alanlarını NULL'luyordu; o hasta anonimleşince seans geri
-                    # dönüşsüz [ANONIM] oluyordu (ölçüldü). Kapı: tests/test_upsert_patient_AD_dali_kimlikli_satira_BAGLANMAZ_D221.py.
+                    # dönüşsüz [ANONIM] oluyordu (ölçüldü). Kapı: backend/server/tests/test_upsert_patient_AD_dali_kimlikli_satira_BAGLANMAZ_D221.py.
                     if owner_name is not None:
                         cursor.execute(
                             'SELECT id FROM patients WHERE name = ? AND IFNULL(owner_name, "") = ? '
@@ -1173,7 +1246,7 @@ class SeansKarisimi:
                     # ⚠️ 2-C incelemesi §9 #9: GÖNDERİLMEYEN (None) alan mevcut değeri KORUR. Üç çağıranın üçü de (seans başlangıcı,
                     # AI Pro seansı, SessionManager) yalnız ad / kimlik / sahip e-postası gönderir; eskiden her seans başlangıcı ayna
                     # satırının tür, ırk, yaş, kilo, sahip adı, veteriner ve notunu NULL'luyordu (ölçüldü).
-                    # Kapı: tests/test_upsert_patient_GONDERILMEYEN_alani_NULLLAMAZ_C2_9.py
+                    # Kapı: backend/server/tests/test_upsert_patient_GONDERILMEYEN_alani_NULLLAMAZ_C2_9.py
                     cursor.execute(
                         '''
                         UPDATE patients SET

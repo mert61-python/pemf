@@ -5,7 +5,7 @@
  * KALMAZ: `kritikMetin()` önce katalogdan okur, olmazsa aşağıdaki SABİT iki dilli yedeği kullanır. Bu modül react-i18next'i KULLANMAZ
  * (Suspense / hazır-değil durumu yok); bileşen dil değişimini `useKritikDil()` ile izler — o da başarısız olursa yedek dilde kalır.
  *
- * ⚠️ `KRITIK_YEDEK` değerleri katalogdaki (`tr|en/guvenlik.json`) değerlerle BİREBİR AYNI olmalı; K-5 kapısı (`tests/test_i18n_kritik_K5.py`)
+ * ⚠️ `KRITIK_YEDEK` değerleri katalogdaki (`tr|en/guvenlik.json`) değerlerle BİREBİR AYNI olmalı; K-5 kapısı (`tools/i18n/tests/test_i18n_kritik_K5.py`)
  * eşliği ve `tools/i18n/kritik-anahtarlar.json` listesini denetler. Yeni kritik anahtar: katalog (tr + en) + bu tablo + liste BİRLİKTE.
  */
 import { useEffect, useState } from "react";

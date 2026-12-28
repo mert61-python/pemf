@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * TD9 (Y148) — canlı kip jetonu DAKİKA BAŞINA: istemci tarafı oturum kimliği + sayaç (backend kuralının aynası).
- * Backend kuralı ve gerçek tüketim: tests/test_TD9_canli_kip_jetonu_DAKIKA_basina_Y148.py.
+ * Backend kuralı ve gerçek tüketim: backend/server/tests/test_TD9_canli_kip_jetonu_DAKIKA_basina_Y148.py.
  * ⚠️ MUTASYON: kova hesabı kare sayısına dönerse ya da "bulunamadı" / ret kareleri sayılırsa KIRMIZI.
  */
 import { CANLI_OTURUM_BASLIGI, canliJetonMetni, canliOturumBaslat } from "@/utils/canliKare";

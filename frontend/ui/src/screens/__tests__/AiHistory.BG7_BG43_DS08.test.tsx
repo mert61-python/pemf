@@ -103,7 +103,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     expect(u.queryByText(T("ai.gecmis.filtreKayitYokSahip"))).not.toBeNull();
     await bas(u, "ai-secim-kipi");
     await bas(u, "ai-gecmisi-sil");
-    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni: T("ai.gecmis.kapsam.kendiSahipsizSahip") })]);
+    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni: T("ai.gecmis.kapsam.kendiSahipsizSahip") }), T("ortak.sil"), { tehlikeli: true }]);
     expect(metinler(u)).not.toMatch(/hasta|sahipsiz/i);
   });
 

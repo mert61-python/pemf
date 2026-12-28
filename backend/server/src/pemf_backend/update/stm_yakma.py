@@ -76,7 +76,7 @@ CLI_ARAMA = (Path(r"C:\ST"), Path(r"C:\Program Files\STMicroelectronics"))
 #: ⚠️ GI3 GI2-A.2: standart kullanıcının YAZABİLDİĞİ arama kökleri — `C:\` kökünde `Authenticated Users:(AD)` + alt klasörlere devralınan
 #: `(M)` (`icacls C:\ST` → `Authenticated Users:(I)(M)`, ölçüldü). Kurulu üründe (`_paket_koku()` dolu) bunlarda yakıcı ARANMAZ: başka bir
 #: hesabın bıraktığı ikili SHA doğrulamasız çalıştırılırdı. Kaynak / tezgâh koşusunda (CubeIDE) AYNEN aranır. `Program Files` yalnız yönetici.
-#: Kapı: tests/test_GI3_GI2A2_kurulu_urunde_C_ST_yakicisi_CALISTIRILMAZ.py
+#: Kapı: backend/server/tests/test_GI3_GI2A2_kurulu_urunde_C_ST_yakicisi_CALISTIRILMAZ.py
 KULLANICI_YAZILIR_KOKLER = (Path(r"C:\ST"),)
 #: OF1 b · Y321 (sahip 25-11: "kurulum paketimize ekleyelim"): kurulu üründe yakıcı PAKETİN içinde — `<PEMF_Backend>\tools\stm32prog\`
 #: (base-deps katmanı; `tools/build/stm32prog_paket.py`). Sürüm SABİT: aynı klasördeki liste exe'nin sha256'sını taşır; liste / exe yoksa
@@ -497,7 +497,7 @@ def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int,
     denetliyor): `yedek_al` → YEDEK_ALINAMADI, `yak` → YAKMA_HATASI.
     ⚠️ Bu, "yedek alınamazsa YAKMA" değişmezini KORUR — asılan bir yedek alınmış sayılmaz.
 
-    Kapı: `tests/test_stm_yakma_ZAMAN_ASIMI_YUTULUR.py` (çıpa davranışta, kaynakta değil).
+    Kapı: `backend/server/tests/test_stm_yakma_ZAMAN_ASIMI_YUTULUR.py` (çıpa davranışta, kaynakta değil).
     """
     try:
         r = gizli_surec.calistir(  # konsolsuz backend'ten: kart güncellenirken siyah pencere açılmaz

@@ -9,7 +9,7 @@
  * alan" gibi çiziliyordu. Sıcaklık ekseninde aynısı (akım ölçen bobin 1'in 0.0 °C'si).
  *
  * Dizi ELLE YAZILMADI: `__fixtures__/sensorGrafigi.D190.ws.json` firmware satırlarından GERÇEK ayrıştırıcı + GERÇEK
- * `_handle_backend_event` ile üretilir (bayatlık kapısı `tests/test_D190_sensor_grafigi_OLCULMEYEN_alan_eksene_GIRMEZ.py`).
+ * `_handle_backend_event` ile üretilir (bayatlık kapısı `backend/server/tests/test_D190_sensor_grafigi_OLCULMEYEN_alan_eksene_GIRMEZ.py`).
  * GERÇEK: `LiveDataProvider` (geçmiş tamponu), `RealtimeChart`.
  * ⚠️ MUTASYON: ölçülmeyen nokta min/max'a geri katılırsa ya da geçmiş `measuredFields`i taşımazsa KIRMIZI.
  */

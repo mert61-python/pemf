@@ -7,7 +7,7 @@
  * "Cihaz Köprüsü" satırları; Kontrol ekranının "Bağlantı yok" uyarısında "(STM32/WiFi çevrimdışı)" (WiFi = ESP).
  * TEK KAYNAK: backend'in ESP-etkin bilgisi (`snapshot.espEtkin`, `espEtkinMi`) — MQTT durumundan TÜRETİLMEZ (rozet "online" olsa da gizli).
  * Gerçek: `AppShell` + `DashboardScreen`, `GatewayStatusPanel`, `ControlScreen`. Sahte: canlı veri, ağ, ağır paneller. Backend tarafı:
- * `tests/test_BE3_esp_kapaliyken_MQTT_DEVRE_DISI_ve_yuzeysiz.py`.
+ * `backend/server/tests/test_BE3_esp_kapaliyken_MQTT_DEVRE_DISI_ve_yuzeysiz.py`.
  */
 const mockAlert = jest.fn();
 const mockGet = jest.fn(async (_p: string, fb: unknown) => fb ?? null);

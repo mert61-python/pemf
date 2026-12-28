@@ -57,16 +57,18 @@ describe("UX-041 — hasta kataloğunda araştırma terimi tek sözcük: 'örnek
     expect(kalan).toEqual([]);
   });
 
-  it("karar metinleri: 'Örnek' · 'Örnek Veritabanı' · 'Örneğe bağlanmamış' (EN 'Sample' · 'Sample Database' · 'Not linked to a sample')", () => {
+  it("karar metinleri: 'Örnek' · 'Örneğe bağlanmamış' (EN 'Sample' · 'Not linked to a sample'); çizilmeyen 'veritabani' başlığı katalogda yok (DS-09)", () => {
     const t = Object.fromEntries(duzlestir(tr as Record<string, unknown>));
     const e = Object.fromEntries(duzlestir(en as Record<string, unknown>));
-    expect([t["sozluk.arastirma.tekil"], t["sozluk.arastirma.veritabani"], t["sozluk.arastirma.sahipsizKayit"]]).toEqual([
-      "Örnek", "Örnek Veritabanı", "Örneğe bağlanmamış",
+    expect([t["sozluk.arastirma.tekil"], t["sozluk.arastirma.sahipsizKayit"]]).toEqual([
+      "Örnek", "Örneğe bağlanmamış",
     ]);
-    expect([e["sozluk.arastirma.tekil"], e["sozluk.arastirma.veritabani"], e["sozluk.arastirma.sahipsizKayit"]]).toEqual([
-      "Sample", "Sample Database", "Not linked to a sample",
+    expect([e["sozluk.arastirma.tekil"], e["sozluk.arastirma.sahipsizKayit"]]).toEqual([
+      "Sample", "Not linked to a sample",
     ]);
     // KARŞIT: klinik sözlüğü AYNEN (yalnız araştırma terimi değişti)
-    expect([t["sozluk.klinik.tekil"], t["sozluk.klinikEkran.veritabani"]]).toEqual(["Hasta", "Hasta Veritabanı"]);
+    expect(t["sozluk.klinik.tekil"]).toBe("Hasta");
+    // DS-09 (TD-3): hiçbir ekranın çizmediği başlık iki sözlükte ve iki dilde de kalmadı.
+    for (const k of [t, e]) expect(Object.keys(k).filter((a) => /^sozluk\..*\.veritabani$/.test(a))).toEqual([]);
   });
 });

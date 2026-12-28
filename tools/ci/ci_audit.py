@@ -13,7 +13,7 @@ Kipler:
   pip-yoksay                      → pip-audit `--ignore-vuln <kimlik>` argümanları (uygulanamaz + bilinen borç; YEREL araç)
   npm <proje> <npm-audit.json>    → npm audit JSON'u listeyle karşılaştır (çıkış 1 = listede olmayan tavsiye)
   borc-uret --pip <json>… --npm <proje>=<json>…  → listeyi ölçümden yeniden yaz (YEREL araç; gerekçeler korunur)
-Kapılar: tests/test_CT2e_tedarik_zinciri_KAPILARI.py · tests/test_BY1b_pip_audit_CIRCIR_KAPANAN_borc_KIRMIZI.py
+Kapılar: tools/ci/tests/test_CT2e_tedarik_zinciri_KAPILARI.py · tools/ci/tests/test_BY1b_pip_audit_CIRCIR_KAPANAN_borc_KIRMIZI.py
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@
 api_server.py'nin WS/MQTT/session yollarının paylaştığı TEK gerçeklik kaynağı. Bu state + fonksiyonlar
 eskiden api_server.py içindeydi (2400+ satır tek dosya); buraya taşındı → api_server yalnız HTTP/WS
 yönlendirmesine odaklanır, canlı-durum mantığı bağımsız olarak sahiplenilir + test edilir
-(bkz. tests/test_live_state.py — refactor-ÖNCESİ davranış kilidi, sonrası AYNI yeşil).
+(bkz. backend/server/tests/test_live_state.py — refactor-ÖNCESİ davranış kilidi, sonrası AYNI yeşil).
 
 DAVRANIŞ BİREBİR KORUNUR. api_server.py bu isimlere aynı-nesne alias'larıyla bağlanır (dict/list/lock
 in-place mutasyon → çağrı yerleri değişmez). WS broadcast event-loop'a bağımlı: api_server lifespan
@@ -347,6 +347,9 @@ _live_state = {
         # tepe ise asla düşmez. None = hiç ölçüm gelmedi (0.0 DEĞİL).
         "measuredPeakMt": None,
         "remainingMin": 0,
+        # H4 (yalnız-ek): AI Pro seansında süre ŞU AN işliyor mu (bobinler sürülüyor); False = süre duruyor. None = seans yok ya da süresi
+        # durmayan seans (elle / Otomatik).
+        "sureIsliyor": None,
         "elapsedSec": 0,
         "durationSec": 0,
         "isActive": False,
@@ -370,7 +373,8 @@ _live_state_lock = threading.Lock()
 #: S-DI.13 (istem 110 R1): aktif seansın GEÇEN süre tabanı — (monotonik an, o andaki geçen sn, duvar saati başlangıcı). Seans AKTİF
 #: olurken (ya da çağıran geçen süreyi verince) kurulur, bitince düşer. `elapsedSec` eskiden yalnız başlat / durdur'da yazılıyordu
 #: (hep 0 — ikiz `seans.gecenSn`, Y212 benimseme); artık canlı durum KOPYASI onu O ANDA hesaplar (`_aktif_tedavi_locked`).
-_gecen_taban: tuple[float, int, float] | None = None
+#: BG60: ilk öge None = süre DURUYOR (AI Pro duraklatmada) — geçen süre donar.
+_gecen_taban: tuple[float | None, float, float] | None = None
 #: Bildirim kimliği SÜREÇLER ARASI benzersiz (1-G inceleme G-13.1): arayüz yerel "okundu" işaretini KİMLİĞE göre oturum
 #: boyu saklar ve yeniden bağlanmada gelen snapshot'a uygular (`LiveDataContext` `readIdsRef`, #46). Sayaç her süreçte
 #: 0'dan başlıyordu → arayüz açıkken backend yeniden başlayınca yeni süreçteki bildirimler (Y64 açılış bildirimi dahil)
@@ -656,7 +660,7 @@ def stm_surus_hazir() -> bool:
     dağıtımında HİÇBİR bobinin başlatılamamasına yol açardı. Bu alan ayrıca arayüzün
     okuduğu alandır → backend artık ekranda görünenle AYNI şeyi söyler.
 
-    Kapı: tests/test_stm_kopukken_baslatma_reddi.py
+    Kapı: backend/server/tests/test_stm_kopukken_baslatma_reddi.py
     """
     with _live_state_lock:
         return _live_state["stm"] == "online"
@@ -711,9 +715,9 @@ CIHAZ_BILDIRIM_TURLERI: dict[str, str] = {
     "BLD-3": "guvenlik",  # kart koptu / kart gözetimi (watchdog) / kapanışta mandal / uyku kesintisi (SHP-22 "seans kesildi")
     "BLD-4": "guvenlik",  # beklenmedik çalışan bobin → güvenlik durdurması
     "BLD-5": "seans",  # seansa 2 dk kaldı (telefonda seçimli, varsayılan AÇIK)
-    "BLD-6": "seans",  # AI Pro kendiliğinden durdu (kaynak ai_router — [KOORDİNATÖR] G6b)
+    "BLD-6": "seans",  # AI Pro kendiliğinden durdu (kaynak `ai_router._kendiliginden_durdu_bildir` / `_sabit_numune_stopu`, DS-05)
     "BLD-7": "seans",  # kabin alan sensörü (yalnız seans sürerken)
-    "BLD-8": "guvenlik",  # yeni cihaz eşleşti (kaynak auth_router — [KOORDİNATÖR])
+    "BLD-8": "guvenlik",  # cihaz eşleşti (`auth_router._yeni_eslesme_bildir`, DS-05) / eşleşme kaldırıldı (`_eslesme_kaldirildi_bildir`, Y778)
     "BLD-10": "bilgi",  # uzun yapay zekâ analizi bitti (kaynak `ai_router._bitince_haber_ver`) — ev sahibine giden TEK tür
     "ACIL-DURDUR": "guvenlik",  # SHP-22: ACİL DURDUR basıldı
     "SEANS-BITTI": "seans",  # SHP-22: seans süresi doldu, tamamlandı
@@ -856,8 +860,11 @@ def _aktif_tedavi_locked() -> dict:
     d = dict(_live_state["activeTreatment"])
     if d.get("isActive") and _gecen_taban is not None:
         mono, gecen, epoch = _gecen_taban
-        d["elapsedSec"] = gecen + max(0, int(time.monotonic() - mono))
-        d["baslangicEpoch"] = epoch
+        if mono is None:  # BG60 · Y776: süre duruyor → istemcinin başlangıçtan saydığı süre de aynı kalsın
+            d["elapsedSec"], d["baslangicEpoch"] = int(gecen), time.time() - gecen
+        else:
+            d["elapsedSec"] = int(gecen + max(0.0, time.monotonic() - mono))
+            d["baslangicEpoch"] = epoch
     else:
         d["baslangicEpoch"] = None
     return d
@@ -1012,7 +1019,7 @@ def update_live_coil_from_stm(
             {
                 "connected": _live_state["stm"] == "online",
                 "running": running,
-                "frequencyHz": int(freq),
+                "frequencyHz": round(float(freq), 2),  # BG59: 7,83 Hz sürülürken "7 Hz" yazıyordu
                 "dutyCycle": float(duty),
                 "phase": float(phase),
                 "durationMin": int(duration_min),
@@ -1029,12 +1036,13 @@ def update_live_session_state(
     freq: float = 0,
     intensity: float = 0,
     remaining_min: int = 0,
-    elapsed_sec: int = 0,
+    elapsed_sec: float = 0,
     duration_sec: int = 0,
     surus_nesli: int | None = None,
     duty_temsil: float | None = None,
     odak_doz: float | None = None,
     odak_bobin: int | None = None,
+    sure_isliyor: bool | None = None,
 ) -> bool:
     """React/WebSocket tarafındaki aktif tedavi özetini günceller. @return yazıldı mı (False = "aktif" yazımı ATLANDI).
 
@@ -1058,6 +1066,9 @@ def update_live_session_state(
         global _gecen_taban
         if not is_active:
             _gecen_taban = None
+        elif sure_isliyor is not None:
+            # BG60 · Y776: AI Pro'da geçen süre bobinlerin SÜRDÜĞÜ süredir; her tur kendi ölçtüğünü verir, duraklarken donar.
+            _gecen_taban = (time.monotonic() if sure_isliyor else None, float(elapsed_sec), time.time() - elapsed_sec)
         elif elapsed_sec or _gecen_taban is None or not _live_state["activeTreatment"].get("isActive"):
             _gecen_taban = (time.monotonic(), int(elapsed_sec or 0), time.time() - int(elapsed_sec or 0))
         _live_state["activeTreatment"].update(
@@ -1071,7 +1082,8 @@ def update_live_session_state(
                 "odakDozMt": odak_doz,
                 "odakBobinSayisi": odak_bobin,
                 "remainingMin": remaining_min,
-                "elapsedSec": elapsed_sec,
+                "sureIsliyor": bool(sure_isliyor) if is_active and sure_isliyor is not None else None,
+                "elapsedSec": int(elapsed_sec),
                 "durationSec": duration_sec,
             }
         )
@@ -1095,6 +1107,20 @@ def update_live_session_state(
     if not is_active:
         # patient session_update ile TAŞINMAZ → tam snapshot yayınla ki kart canlı temizlensin.
         _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
+    return True
+
+
+def sure_durdu(gecen_s: float) -> bool:
+    """H4: AI Pro sürüşü duraklatıldı → canlı kartın süresi `gecen_s`te HEMEN donar ve yayınlanır (döngünün sonraki turu ölçümde
+    saniyelerce gecikebilir; telefon yolunda duran kare canlı durumu hiç yazmaz). Zaten donmuşsa / seans yoksa dokunmaz. @return yazıldı mı."""
+    global _gecen_taban
+    with _live_state_lock:
+        at = _live_state["activeTreatment"]
+        if not at.get("isActive") or at.get("sureIsliyor") is False:
+            return False
+        at["sureIsliyor"] = False
+        _gecen_taban = (None, float(gecen_s), time.time() - gecen_s)
+        _ws_broadcast_sync({"type": "session_update", "data": _aktif_tedavi_locked()})
     return True
 
 

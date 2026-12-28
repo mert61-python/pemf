@@ -10,7 +10,7 @@
     ⚠️ İLK TEŞHİS YANLIŞTI, İZCİYLE ÖLÇÜLDÜ. "İki istek birbiriyle yarışıyor" sanılmıştı;
     eşzamanlı `import torch` tek başına TEKRARLAMADI (3 thread, temiz yorumlayıcı → 0 hata).
     `sys.meta_path` izcisi gerçek tarafları gösterdi:
-        1.500 sn  ai-warmup    ai_hub.inference_cat_sound      (backend_service.py)
+        1.500 sn  ai-warmup    pemf_ai.inference_cat_sound      (backend_service.py)
         1.547 sn  MainThread   torch                            (lifespan/ısıtma)
     `_start_ai_warmup_safe()` bu daemon'ı uvicorn'dan ÖNCE başlatıyor; ses modülü de
     `import torch` yapıyor. İki taraf aynı anda kurarken biri yarım modülü
@@ -30,7 +30,7 @@ TASARIM — iki parça, ikisi de gerekli:
     · `agir_import()` : süreç-geneli tek kilit. Isıtma thread'i, derin hazırlık probu ve
       model yükleyici AYNI kilidi kullanır.
 
-⚠️ RLock, Lock DEĞİL: ağır modüller birbirini import eder (ai_hub.X → ai_hub.Y). Düz Lock
+⚠️ RLock, Lock DEĞİL: ağır modüller birbirini import eder (pemf_ai.X → pemf_ai.Y). Düz Lock
    aynı iş parçacığında kendini kilitlerdi.
 ⚠️ ZAMAN AŞIMLI: kilit alınamazsa import KİLİTSİZ yapılır ve UYARI basılır. Klinik cihazda
    donmak 500'den kötüdür — bu yol, A9 öncesi davranışa dönüştür, kilitlenme değil.
@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 # Süreç-geneli TEK kilit. Ağır import'ların hepsi buradan geçer.
 _KILIT = threading.RLock()
 
-# Kilit için üst sınır. torch ölçümü 1,92 sn; en ağır ai_hub modülü ısıtmayla birlikte
+# Kilit için üst sınır. torch ölçümü 1,92 sn; en ağır pemf_ai modülü ısıtmayla birlikte
 # ~35 sn sürebiliyor (scratch, 872 MB). 120 sn "asla normalde dolmaz" payıdır.
 _KILIT_BEKLEME_SN = 120.0
 

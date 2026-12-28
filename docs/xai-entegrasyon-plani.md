@@ -14,7 +14,7 @@
 > ✅ **paper_dilek_hoca artık ATLANMADI** → aynı gün AYRI planla ENTEGRE EDİLDİ:
 > **`docs/scratch-entegrasyon-plani.md`** (8 sahip kararı KESİN; `/api/ai/vision/scratch` + `/infer/scratch`
 > + "Yara Kapanma (Scratch)" UI + 27 backend + 5 jest testi; cell/ paketi ✅ teslim alındı
-> (2026-08-26) — `ai_hub/inference_paper_dilek_hoca/cell/`).
+> (2026-08-26) — `backend/ai/src/pemf_ai/inference_paper_dilek_hoca/cell/`).
 > ✅ ~~🔴 **HÂLÂ AÇIK**~~ **YAPILDI — LAUNCHER ÇOKLU-MODEL-ZIP (1.9.39)** (bkz. aşağıda "Sıradaki tek kırmızı ön-koşul — ✅ YAPILDI"; manifest `model_parts.research` → `research-2.zip`). Tarihçe: launcher 1.9.38'de iş yok (ölçüldü);
 > artık İKİ PT'nin (renal 859MB + scratch 872MB) saha ön-koşulu — scratch planında **Faz 4.5**.
 >
@@ -32,15 +32,15 @@
 > HİÇ yok · cat_organ calibrate_camera.py aracı · segmentation help-metin düzeltmesi.
 
 **Kaynak:** `C:\Users\merta\Downloads\inference (1)\inference\` (XAI Faz 0-10 sprint çıktısı: 10 modüle Grad-CAM/EigenCAM/SHAP/IG/sensitivity + `xai_utils` + `xai_tabular` + `XAI_INTEGRATION.md`).
-**Hedef:** Bu XAI yeteneğini PEMF ekosistemine (guii backend + ai_service :8100 + pf frontend + AI geçmişi) regresyonsuz entegre etmek.
-**Keşif yöntemi:** 7 paralel derin-okuma ajanı — tüm XAI kodu satır-satır + guii yüzeyi (ai_router/ai_hub/ai_service/frontend/ui/paketleme) + 15 ortak modülün dosya-dosya diff'i. Bulguların tamamı koddan doğrulandı; ölçülemeyenler "tahmin" olarak işaretlidir.
+**Hedef:** Bu XAI yeteneğini PEMF ekosistemine (guii backend + pemf_ai_service :8100 + pf frontend + AI geçmişi) regresyonsuz entegre etmek.
+**Keşif yöntemi:** 7 paralel derin-okuma ajanı — tüm XAI kodu satır-satır + guii yüzeyi (ai_router/ai_hub/backend/ai/src/pemf_ai_service/frontend/ui/paketleme) + 15 ortak modülün dosya-dosya diff'i. Bulguların tamamı koddan doğrulandı; ölçülemeyenler "tahmin" olarak işaretlidir.
 
 ---
 
 ## 0. Yönetici Özeti
 
-- **En kritik kural: dosya kopyalama YASAK.** İki kod ağacı ayrışmış — XAI paketi guii'nin sertleştirmelerini içermiyor. Birebir kopyalama şu regresyonları üretir: `weights_only=True` P3 pickle-RCE düzeltmesi geri açılır (cat_sound), `sys.exit→RuntimeError` P3 geri açılır (renal), `em_kedi.predict()` default argümanları kaybolur → **canlı AI Pro seans akışı kırılır** (ai_router 4-arg çağırıyor), `CatThermalPredictor.__init__(model_path, providers)` mikroservis imzası kaybolur → ai_service kırılır, `model_downloader` blokları + CPU provider'lar silinir. **Doğru yön: XAI fonksiyonlarını (`_run_xai*`) guii dosyalarına yamamak.**
-- **İyi haber:** torch 2.1.2+cpu ve matplotlib(Agg) frozen deps katmanında **zaten var**; ai_service Docker'da torch 2.7.1 cu128 **zaten var**. Eklenecekler görece küçük: `shap`, `captum`, `grad-cam`, `timm`.
+- **En kritik kural: dosya kopyalama YASAK.** İki kod ağacı ayrışmış — XAI paketi guii'nin sertleştirmelerini içermiyor. Birebir kopyalama şu regresyonları üretir: `weights_only=True` P3 pickle-RCE düzeltmesi geri açılır (cat_sound), `sys.exit→RuntimeError` P3 geri açılır (renal), `em_kedi.predict()` default argümanları kaybolur → **canlı AI Pro seans akışı kırılır** (ai_router 4-arg çağırıyor), `CatThermalPredictor.__init__(model_path, providers)` mikroservis imzası kaybolur → pemf_ai_service kırılır, `model_downloader` blokları + CPU provider'lar silinir. **Doğru yön: XAI fonksiyonlarını (`_run_xai*`) guii dosyalarına yamamak.**
+- **İyi haber:** torch 2.1.2+cpu ve matplotlib(Agg) frozen deps katmanında **zaten var**; pemf_ai_service Docker'da torch 2.7.1 cu128 **zaten var**. Eklenecekler görece küçük: `shap`, `captum`, `grad-cam`, `timm`.
 - **PT'siz XAI mümkün ve ilk faz bu:** EM üçlüsü (sensitivity+SHAP, ONNX yeter), cat_disease (SHAP TreeExplainer — `XGBoost.pkl` guii'de zaten ana model), CKD (KernelExplainer over ONNX). Gradient tabanlı XAI (Grad-CAM ailesi) PT ağırlığı ister ve doğal evi **:8100 GPU mikroservisi** (CPU'da 10-30 sn vs GPU 200-500 ms).
 - **Gizli hazine:** cat_organ zaten zengin açıklayıcı veri üretiyor (reliability bileşenleri, bootstrap std, mirror_warning, anatomic_consistency, fitted-vs-gözlenen keypoint) ama guii **yalnız reliability + koordinat + overlay** kullanıyor — geri kalanı üretilip atılıyor. AI Pro güven açıklaması için **model değişikliksiz** en yüksek getirili iş.
 - **Kritik matematik hatası (canlı yol):** EM modüllerinde tek-örnek XAI **dejenere** — std ve SHAP background verilen X'ten türetildiği için N=1'de sensitivity ≈ 0 ve SHAP ≈ 0 çıkar. Canlı em_kedi "bu dozu neden önerdi" açıklaması için **eğitim-dağılımı istatistikleri sabit varlık olarak paketlenmeli** (küçük ama zorunlu kod değişikliği).
@@ -62,7 +62,7 @@
 | Modül | Korunacak guii satırı | XAI tekniği |
 |---|---|---|
 | em_kedi | `predict()` default argları (ai_router ~798 4-arg çağırıyor) | sensitivity + kernel-SHAP (ONNX yeter) |
-| cat_thermal | `__init__(model_name, model_path=None, providers=None)` (ai_service kullanıyor) + model_downloader | Grad-CAM++ (GhostNetV2.pt ~21MB gerekir; timm) |
+| cat_thermal | `__init__(model_name, model_path=None, providers=None)` (pemf_ai_service kullanıyor) + model_downloader | Grad-CAM++ (GhostNetV2.pt ~21MB gerekir; timm) |
 | cat_sound | `torch.load(weights_only=True)` — **Audit P3 pickle-RCE** | Grad-CAM++ mel üzerinde (EfficientNet_Lite0.pt ~15MB; timm; runtime='pt' zorunlu) |
 | renal_histopath_kmc | `sys.exit → RuntimeError` — **Audit P3** | HiRes-CAM ×3 backbone + disagreement (PT ~859MB!) |
 
@@ -90,18 +90,18 @@
 
 ## 2. Mimari Karar: XAI nereye iner
 
-**Çift-taşıma paritesi (2026-08-17 dersi):** guii her AI ucunu iki taşımayla koşuyor — in-process (frozen EXE, ONNX/CPU) veya `PEMF_AI_SERVICE_URL` ile :8100 GPU devri. Kapı-paritesi vakasının tekrarı olmaması için **XAI mantığı ai_hub ortak modülünde yaşar, iki taşıma aynı fonksiyonları çağırır.**
+**Çift-taşıma paritesi (2026-08-17 dersi):** guii her AI ucunu iki taşımayla koşuyor — in-process (frozen EXE, ONNX/CPU) veya `PEMF_AI_SERVICE_URL` ile :8100 GPU devri. Kapı-paritesi vakasının tekrarı olmaması için **XAI mantığı pemf_ai ortak modülünde yaşar, iki taşıma aynı fonksiyonları çağırır.**
 
 ```
-ai_hub/
-├── xai_utils/      ← vendor (439 satır) — ⚠️ import'u torch ister → YALNIZ ai_service + PT'li yollar
+pemf_ai/
+├── xai_utils/      ← vendor (439 satır) — ⚠️ import'u torch ister → YALNIZ pemf_ai_service + PT'li yollar
 ├── xai_tabular/    ← vendor (560 satır) — import'u numpy-only → backend'e de güvenle girer
 └── <modül>/inference_*.py  ← _run_xai* fonksiyonları guii sürümlerine yamalanır
 ```
 
 **Yöntem-taşıma matrisi:**
 
-| Yöntem | Frozen client (CPU) | ai_service (:8100 GPU) |
+| Yöntem | Frozen client (CPU) | pemf_ai_service (:8100 GPU) |
 |---|---|---|
 | EM sensitivity + kernel-SHAP (ONNX) | ✅ uygun (~1-2 sn resident) | ✅ |
 | SHAP TreeExplainer (cat_disease pkl) | ✅ hızlı | ✅ |
@@ -112,7 +112,7 @@ ai_hub/
 
 **API deseni:** mevcut tel-sözleşmeyi taklit et — analiz uçlarına opsiyonel `explain=true` parametresi (hafif yöntemler, senkron) + ağır yöntemler için `POST /api/ai/xai/<modul>` (async iş: başlat → poll/status → sonuç). Yanıtta `xai_image_base64` (mevcut `image_base64` deseninin ikizi) + `xai_top_features` JSON listesi. `report.html` yalnız istenirse üretilir.
 
-**Eşzamanlılık:** grad-cam hook'ları + pyplot thread-safe DEĞİL → XAI istekleri için model-başına tek-iş kuyruğu (asyncio semaphore=1); ai_service'in mevcut 4'lü inference semaforundan AYRI.
+**Eşzamanlılık:** grad-cam hook'ları + pyplot thread-safe DEĞİL → XAI istekleri için model-başına tek-iş kuyruğu (asyncio semaphore=1); pemf_ai_service'in mevcut 4'lü inference semaforundan AYRI.
 
 ---
 
@@ -121,7 +121,7 @@ ai_hub/
 | # | Konu | KARAR |
 |---|---|---|
 | 1 | Kapsam | **Klinik önce** (Faz 1: EM + cat_disease + AI Pro güven dökümü), araştırma Faz 2+ |
-| 2 | PT ağırlık dağıtımı | **Klinik makinelerde DE kullanılabilir** — mekanizma: `assets/models/ai_models` + model_downloader (ilk kullanımda iner, tıpkı bugünkü 858MB histopat ONNX gibi → OTA katmanları BÜYÜMEZ) + ai_service /models mount. CPU'da gradient-XAI 10-30 sn → **async "açıklama hazırlanıyor" UI deseni zorunlu**; GPU'lu kurulumda :8100'den 200-500 ms |
+| 2 | PT ağırlık dağıtımı | **Klinik makinelerde DE kullanılabilir** — mekanizma: `assets/models/ai_models` + model_downloader (ilk kullanımda iner, tıpkı bugünkü 858MB histopat ONNX gibi → OTA katmanları BÜYÜMEZ) + pemf_ai_service /models mount. CPU'da gradient-XAI 10-30 sn → **async "açıklama hazırlanıyor" UI deseni zorunlu**; GPU'lu kurulumda :8100'den 200-500 ms |
 | 3 | Kalıcılık | **(b) Anlık gösterim** — görsel kaydedilmez (bugünkü overlay davranışı); top-özellik METNİ `result_detail`e (şifreli) yazılır. KVKK'da yeni yüzey yok |
 | 4 | AGPL / CT-XAI | **ONAY** — araştırma fazında EigenCAM eklenir (mevcut AGPL kararının devamı; ultralytics zaten kullanımda). yolov8s.pt (21,5MB) dağıtılır |
 | 5 | Büyük kalemler | Histopat 859MB PT: **klinik makinelerde de** (karar #2 mekanizmasıyla ilk kullanımda iner). paper_dilek_hoca: ~~ATLANDI~~ → **2026-08-26 gece ENTEGRE EDİLDİ** (bkz. `docs/scratch-entegrasyon-plani.md` — closure metrikli yeni teslimle sahip kararı tazelendi). cat_llm: kapsam dışı |
@@ -131,8 +131,8 @@ ai_hub/
 
 ## 4. Faz 1 — PT'siz Hızlı Kazanımlar (CPU/ONNX; yalnız `shap` eklenir)
 
-**1.1 Ortak paketlerin vendoring'i + sertleştirme** (`ai_hub/xai_tabular`, `ai_hub/xai_utils`):
-- `sys.path.insert` deseni → paket-göreli import (`from ai_hub.xai_tabular import ...`).
+**1.1 Ortak paketlerin vendoring'i + sertleştirme** (`backend/ai/src/pemf_ai/xai_tabular`, `backend/ai/src/pemf_ai/xai_utils`):
+- `sys.path.insert` deseni → paket-göreli import (`from pemf_ai.xai_tabular import ...`).
 - **matplotlib fix:** `overlay.py` `matplotlib.cm.get_cmap` → guii'nin 3.10.9'unda ÖLÇÜLDÜ: deprecated ama hâlâ çalışıyor, **3.11'de kaldırılacak** (deprecation mesajı birebir). Vendoring sırasında `matplotlib.colormaps[...]`e çevrilir (gelecek-koruma; "anında kırık" değil — ilk analizde yanlış alarm verilmesin).
 - `shap_wrapper` 2 sessiz `except` → logla; deep-yolu CPU-tensor varsayımına "CUDA model desteklenmez" guard'ı; RNG seed sabitle (klinik tekrarlanabilirlik).
 - `build_report`: HTML-escape (PII/XSS) + boyut tavanı; `embed=False` yolu kullanılmayacak.
@@ -164,7 +164,7 @@ ai_hub/
 - Yeni `/explain/<modul>` uçları REGISTRY deseniyle; **kapılar utils ortak modülünden** (sessizlik kapısı ARKASINDA — sessiz kayda duygu ısı-haritası üretilmemeli; modalite kapıları aynen).
 - Tek-iş XAI kuyruğu (semaphore=1/model) + grad-enabled ayrı forward yolu (mevcut inference no_grad ise) + `GradCAMExplainer`/`YoloEigenCAM`'in model mutasyonu (eval, device taşıma, kalıcı hook) nedeniyle **XAI için ayrı model instance** cache'i.
 - cat_sound XAI'si: guii'nin `weights_only=True` + backend sessizlik kapısı korunarak; `--xai`nin "runtime'ı pt'ye zorla" davranışı yalnız XAI-yolu instance'ında.
-- Router tarafı: `_kapili_devret` benzeri `_explain_devret`; ai_service kapalıysa (klinik tek-EXE) hafif yöntemlere düş veya "GPU servisi gerekli" yanıtı.
+- Router tarafı: `_kapili_devret` benzeri `_explain_devret`; pemf_ai_service kapalıysa (klinik tek-EXE) hafif yöntemlere düş veya "GPU servisi gerekli" yanıtı.
 
 ---
 
@@ -181,10 +181,10 @@ ai_hub/
 ## 7. Faz 4 — Araştırma Genişletmeleri (ayrı kararlarla)
 
 - human_kidney_rna IG (captum; PT 1,2MB — tek istisna olarak frozen'a bile girebilir) — `KidneyRnaPredictor` korunarak.
-- renal_histopath ensemble HiRes-CAM + disagreement haritası (859MB PT — yalnız ai_service; disagreement klinik "model kararsızlığı" göstergesi olarak değerli).
+- renal_histopath ensemble HiRes-CAM + disagreement haritası (859MB PT — yalnız pemf_ai_service; disagreement klinik "model kararsızlığı" göstergesi olarak değerli).
 - human_kidney_ct EigenCAM — **ONAYLI** (Faz 0 karar #4).
 - renal histopat PT — **klinik makinelerde de** (karar #2/#5 mekanizması: downloader ile ilk kullanımda iner).
-- paper_dilek_hoca: ~~ATLANDI~~ → **ENTEGRE (2026-08-26 gece, ayrı plan: `docs/scratch-entegrasyon-plani.md`)** — closure metrikli yeni teslim sahip kararını tazeledi; 872MB PT assets/models'te, cell/ paketi ✅ teslim alındı (2026-08-26) — `ai_hub/inference_paper_dilek_hoca/cell/`.
+- paper_dilek_hoca: ~~ATLANDI~~ → **ENTEGRE (2026-08-26 gece, ayrı plan: `docs/scratch-entegrasyon-plani.md`)** — closure metrikli yeni teslim sahip kararını tazeledi; 872MB PT assets/models'te, cell/ paketi ✅ teslim alındı (2026-08-26) — `backend/ai/src/pemf_ai/inference_paper_dilek_hoca/cell/`.
 - cat_llm: kapsam dışı (Ollama daemon dağıtım modeline yabancı).
 
 ---
@@ -195,7 +195,7 @@ ai_hub/
 
 **XAI koduna yapılacak düzeltmeler:** matplotlib `get_cmap` → `colormaps[]` (guii matplotlib 3.10.9 ile KIRIK) · explain_cat_disease sample_id tip bugı · EM ref-stats parametresi · HTML-escape + boyut tavanı · sessiz except'lere log · seed sabitleme · IG `internal_batch_size` · feline inline-XAI'nin fonksiyona çıkarılması.
 
-**Paketleme:** bağımlılıklar ÜÇ yüzeye (requirements.txt, tools/build/myenv-requirements.txt, ai_service/requirements-ai.txt) + PyInstaller spec hiddenimports · torch 2.1.2+cpu + numpy<2 pin uyumu doğrulaması (torch yükseltmesi bilinçli erteli — XAI kütüphaneleri 2.1.2 ile test edilmeli) · deps katman sha belirlenimciliği (PEMF_PKG_OUT) bilinçli yönetim · yeni .py'ler compile_pyd kapsamına (lazy-import/`__file__` desenleri derlenemeyebilir → şifreleme yoluna düşer, sahada import+çağrı testi zorunlu) · .pth/346MB pkl ölü ağırlıklar dağıtıma GİRMESİN.
+**Paketleme:** bağımlılıklar ÜÇ yüzeye (requirements.txt, tools/build/myenv-requirements.txt, backend/ai/src/pemf_ai_service/requirements-ai.txt) + PyInstaller spec hiddenimports · torch 2.1.2+cpu + numpy<2 pin uyumu doğrulaması (torch yükseltmesi bilinçli erteli — XAI kütüphaneleri 2.1.2 ile test edilmeli) · deps katman sha belirlenimciliği (PEMF_PKG_OUT) bilinçli yönetim · yeni .py'ler compile_pyd kapsamına (lazy-import/`__file__` desenleri derlenemeyebilir → şifreleme yoluna düşer, sahada import+çağrı testi zorunlu) · .pth/346MB pkl ölü ağırlıklar dağıtıma GİRMESİN.
 
 **Test disiplini (proje standardı):** her XAI iş kalemi için ayrı test, önce KIRMIZI, iki-yönlü mutasyon; PT↔ONNX parity testleri; XAI hatası ana analizi ASLA düşürmez (try/except + "açıklama üretilemedi" zarif düşüşü); süre benchmark'ı hedef donanımda (tahminler çağrı-sayısı temelli, ölçülmedi).
 
@@ -229,7 +229,7 @@ ai_hub/
 | 4 | EM üçlüsü + ref-stats + öneri-ekranı sensitivity (1.2) | 1 | 1,5-2 gün |
 | 5 | CKD KernelExplainer async (1.4) | 1 | 1 gün |
 | 6 | UI: AiHub "Açıkla" + WebView rapor (Faz 3) | 3-5 | 1-1,5 gün |
-| 7 | ai_service gradient-XAI (sound/thermal[/ct]) (Faz 2) | 0#2, 0#4 | 2-3 gün |
+| 7 | pemf_ai_service gradient-XAI (sound/thermal[/ct]) (Faz 2) | 0#2, 0#4 | 2-3 gün |
 | 8 | Geçmiş kalıcılığı (0#3'e göre) | 0#3 | 0,5-1,5 gün |
 | 9 | Araştırma genişletmeleri (Faz 4) | ayrı kararlar | ayrı |
 
@@ -240,7 +240,7 @@ Efor tahminleri kod-okuma temellidir; her kalem proje test disipliniyle (RED→G
 ## §KALAN-2026-08-26 — Eksik-denetimi sonuç tablosu (6 denetçi, tam teslim `Desktop\entegre`)
 
 > **KAPANIŞ 2026-08-27 (gece emri "cat_llm dışında hepsi bitsin"):** A1-A7 ✅ + B ✅ + C ✅
-> tamamlandı. Kilitler: `tests/test_xai_kalan_a_grubu.py` (19) + `tests/test_xai_batch_rapor.py`
+> tamamlandı. Kilitler: `backend/server/tests/test_xai_kalan_a_grubu.py` (19) + `tools/dev/tests/test_xai_batch_rapor.py`
 > (5) + `frontend/ui/src/screens/__tests__/xaiKalanA.test.tsx` (7). B kararı: kullanıcı "hepsi bitsin"
 > dediği için Faz-5 beklemeden `tools/dev/xai_batch_rapor.py` TEK-CLI olarak yapıldı (görüntü/ses
 > CAM · RNA IG işaretli-CSV · EM sensitivity+SHAP; summary.csv + index.html + `--pdf`
@@ -253,13 +253,13 @@ Efor tahminleri kod-okuma temellidir; her kalem proje test disipliniyle (RED→G
 > doğrulanmış bulgu, TAMAMI KAPATILDI):** ⚠️ P1'ler: `xai_ref_stats.npz` frozen EXE'ye hiç
 > paketlenmiyordu (spec `.npz` tuple'da yoktu — canlı EM XAI üretimde sessiz ölüydü, 1.9.25'ten
 > beri!); FGS band-paneli anahtar uyuşmazlığı (bant `ear_angle` ↔ ölçüm `ear_angle_avg` — 4/8
-> satır hiç basılmıyordu → `OLCUM_KAYNAK` eşlemesi); ai_service landmark/cat_organ yanıtları
+> satır hiç basılmıyordu → `OLCUM_KAYNAK` eşlemesi); pemf_ai_service landmark/cat_organ yanıtları
 > A2/A4 alanlarını taşımıyordu (GPU profilinde rozetler+panel ölü → parite + `fgs_bantlari()`
 > TEK-KAYNAK modül fonksiyonu); batch ses yolu sessizlik kapısını BAYPAS ediyordu (değişmez
 > ihlali → `_ses_kapili_explain` ffmpeg+RMS kapısı); özyinelemeli taramada aynı-stem çakışması
 > (görsel yanlış girdiye → yol-tabanlı benzersiz ad); EM sample_id ham dosya-adına (sanitize).
 > P2'ler: XAI baz-noktası (0,0)≠pipeline cfg-default'u (8/8 noktada top-3 farklıydı → cfg
-> ikamesi 4 sitede); ai_service termal/ses allowlist yoktu (422 paritesi); bekçi tek-dosya
+> ikamesi 4 sitede); pemf_ai_service termal/ses allowlist yoktu (422 paritesi); bekçi tek-dosya
 > yanlış-pozitifi + symlink deliği; CSV/embed/URL-encode/PDF-önvalidasyon sertleştirmeleri;
 > `batch_xai` SHAP artık 'duty'-agregasyonlu (A7 gerçek wiring). Test-kalitesi bulguları:
 > `**_xai_meta` yanıt-wiring kilidi, PDF `/Image` kanıtı, bekçi main()-wiring testi eklendi.
@@ -274,8 +274,8 @@ Efor tahminleri kod-okuma temellidir; her kalem proje test disipliniyle (RED→G
 | A2 | ✅ cat_organ mirror/anatomik rozetleri | AiHubScreen resultBox başı — ⚠️ anahtar `passed` ("ok" DEĞİL; validation.py dönüşü ölçüldü) | jest A2 ×2 |
 | A3 | ✅ petri gerekçe satırı | kuyu satırında "gerekçe: N mavi piksel (eşik ≥30)" — yalnız kanser kuyusunda | jest A3 |
 | A4 | ✅ landmark p5-p95 bandı | router `fgs_bantlari` (thresholds_calibrated.json, modül-cache `_fgs_bantlari()`) + UI "Ölçümler · popülasyon bandı" paneli (bant-dışı işaretli; bantlar yoksa panel gizli) | pytest ×3 + jest ×2 |
-| A5 | ✅ EM xaiSensitivity fantom/petri | modül sarmalayıcıları + router meta (to_thread, zarif) + **ai_service app.py paritesi** (kapı-paritesi dersi) | pytest ×4 |
-| A6 | ✅ termal/ses `xai_method` allowlist | router + ai_service Form paramı; geçersiz → 422 | pytest ×10 |
+| A5 | ✅ EM xaiSensitivity fantom/petri | modül sarmalayıcıları + router meta (to_thread, zarif) + **pemf_ai_service app.py paritesi** (kapı-paritesi dersi) | pytest ×4 |
+| A6 | ✅ termal/ses `xai_method` allowlist | router + pemf_ai_service Form paramı; geçersiz → 422 | pytest ×10 |
 | A7 | ✅ `output_agg="duty"` varyantı | shap_kernel_em ilk n_duty kolon ortalaması; geçersiz agg → ValueError | pytest ×2 (mühendislenmiş karşıt-kanıtlı) |
 
 ### B) Mod-2 batch/rapor katmanı — ✅ YAPILDI (`tools/dev/xai_batch_rapor.py`, 2026-08-27)
@@ -300,9 +300,9 @@ bilinçli-bekletmede kalır. ⚠️ Ölçülen batch tuzağı scratch planı bul
 
 ### C) Küçük teknik kalanlar — ✅ KAPANDI (2026-08-27)
 RNA işaretli-CSV → batch CLI'da (üstte) · retikülosit test görselleri → `04a/04b_Retikulosit.jpg`
-(entegre'den; repo `ai_hub/PEMF_AI_Test_Girdileri` = tek-kaynak, Desktop kopyası aynalandı; ayrıca
+(entegre'den; repo `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri` = tek-kaynak, Desktop kopyası aynalandı; ayrıca
 03a/03b termal + 11b gerçek-format RNA + 90_Batch_XAI/points.csv örnekleri) · `calibrate_camera.py`
-→ `ai_hub/inference_cat_organ/` (cabin_config_example.yaml 84. satır referansı artık çözülüyor) ·
+→ `backend/ai/src/pemf_ai/inference_cat_organ/` (cabin_config_example.yaml 84. satır referansı artık çözülüyor) ·
 segmentation help-metni 0.5/0.5 düzeltildi. Bilinçli-dışı: histopat backbone-başına CAM (ensemble+
 kararsızlık yeterli — sahip isterse ayrı iş) · SHAP-Deep RNA yolu (IG tek-kaynak kaldı).
 Aşağıdaki metin TARİHSEL:

@@ -195,14 +195,16 @@ it("KRİTİK: petri önerisinde sınıf ayrımı çekincesi YAZILI (fantomda yok
   expect(f.queryByText(/Kanserli\/sağlıklı ayrımı/)).toBeNull();
 });
 
-it("KARŞIT-KANIT: kedi önerisi (model alanı YOK) ekranı BİREBİR eski hâlinde", () => {
+it("KARŞIT-KANIT: kedi önerisi (model alanı YOK) klinik görünümde; hep 0 olan 'E (öngörü)' kutusu yok (Y764)", () => {
   const u = render(
     <AiSpecApprovalModal visible specs={SPECS} meta={{ reliability: 0.8 }} organName="Karaciğer"
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
   expect(u.getByText("AI Seans Önerisi")).toBeTruthy();
   expect(u.getByText("Organ")).toBeTruthy();
-  expect(u.getByText("E (öngörü)")).toBeTruthy();
+  // Öneri yolu bu alanı doldurmaz (sunucu her zaman 0 yazar): "E (öngörü) 0.0000" hekime "alan yok" diye okunuyordu.
+  expect(u.queryByText("E (öngörü)")).toBeNull();
+  expect(u.queryByText(/^\d+[.,]\d{4}$/)).toBeNull(); // dört ondalıklı alan sayısı hiçbir kutuda yok
   expect(u.queryByText("Araştırma amaçlı model tahmini")).toBeNull();
   expect(u.queryByText(/Tahmini alan/)).toBeNull();
   expect(u.queryByText(/kabin işareti/)).toBeNull();

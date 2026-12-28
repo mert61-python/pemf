@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * S-242.1 (Y499 · 2.4.1 R4-B.3): AI Pro onay penceresi KA KP6 %3–%8 bandındaki kuyu aralığı sapmasını KAPI UYARISI olarak gösterir
- * (sunucu `/ai/pro/propose` → `meta.kapi_uyarilari`; uçtan uca sunucu kolu `tests/test_S242_1_kuyu_araligi_UYARISI_onay_ekraninda.py`).
+ * (sunucu `/ai/pro/propose` → `meta.kapi_uyarilari`; uçtan uca sunucu kolu `backend/ai/tests/test_S242_1_kuyu_araligi_UYARISI_onay_ekraninda.py`).
  * Eşik %8 sunucuda AYNEN; uyarı onayı KİLİTLEMEZ (hekim görür, karar verir). Bilinmeyen kod / ölçüsüz öğe gösterilmez. TR + EN.
  */
 import { act, render } from "@testing-library/react-native";

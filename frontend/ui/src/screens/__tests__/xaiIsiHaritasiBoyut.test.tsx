@@ -114,7 +114,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
       counts: { erythrocyte: 120, "punctate reticulocyte": 3, "aggregate reticulocyte": 1 },
     });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/));
     const st = isiHaritasiStili(u);
     boyutKilidi(st);
   });
@@ -125,7 +125,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
     fireEvent.press(u.getByText(/Isı haritası üret \(modelin baktığı bölgeler/));
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", prediction: { label: "Sick", confidence: 0.9 } });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/));
     boyutKilidi(isiHaritasiStili(u));
   });
 
@@ -138,7 +138,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
       status: "success", top_1_class: "Angry", top_1_prob: 0.8, top_k: [{ class: "Angry", prob: 0.8 }], xai_image_base64: "XAI64",
     });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Mel ısı haritası/));
+    await waitFor(() => u.getByText(/MEL ISI HARİTASI/));
     boyutKilidi(isiHaritasiStili(u));
   });
 
@@ -152,7 +152,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
       xai_image_base64: "XAI64", xai_disagreement_base64: "KARARSIZ64",
     });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Konsensus ısı haritası/));
+    await waitFor(() => u.getByText(/KONSENSUS ISI HARİTASI/));
     boyutKilidi(isiHaritasiStili(u));
     const kararsiz = u.getByTestId("xai-kararsizlik-haritasi");
     boyutKilidi(StyleSheet.flatten(kararsiz.props.style) as any);

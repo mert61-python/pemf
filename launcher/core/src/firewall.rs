@@ -509,7 +509,7 @@ mod tests {
         // ⚠️ D5: bu test eskiden GERÇEK `durum()`u çağırıyordu → her `cargo test` (CI dahil) gerçek PowerShell ile gerçek
         // `Get-NetFirewallRule`ı okuyordu ve makinenin kural tablosu sonucu belirliyordu. Artık yorumlayıcı ve başlatılamayan
         // program kolu ölçülür; betiğin kendisi yalnız `mod golge`de GÖLGE NetSecurity ile koşar
-        // (kapı: tests/test_launcher_firewall_testleri_GERCEK_guvenlik_duvarini_OKUMAZ_D5.py).
+        // (kapı: launcher/tests/test_launcher_firewall_testleri_GERCEK_guvenlik_duvarini_OKUMAZ_D5.py).
         for (basarili, cikti, beklenen) in [
             (true, "ENGEL", Durum::Engelli),
             (true, "YOKSA", Durum::KuralYok),

@@ -4,7 +4,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Y105 (S-B.2) — operatörsüz (tek kullanıcılı) cihazda "kendi AI geçmişimi sil" SAHİPSİZ eski kayıtları da siler (backend:
- * tests/test_ai_gecmisi_KENDI_silme_OPERATORSUZ_cihazda_sahipsizi_de_siler_Y105.py). Onay penceresi bunu söylemeli — "Kendi AI
+ * backend/server/tests/test_ai_gecmisi_KENDI_silme_OPERATORSUZ_cihazda_sahipsizi_de_siler_Y105.py). Onay penceresi bunu söylemeli — "Kendi AI
  * analiz kayıtlarınızın TAMAMI" deyip sahipsiz eski kayıtları da silmek operatörü yanıltır. Kayıtlı operatörlü klinikte A-10 aynen
  * (metin değişmez).
  *

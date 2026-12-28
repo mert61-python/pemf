@@ -60,6 +60,7 @@ jest.mock("expo-linear-gradient", () => {
 
 import i18n from "i18next";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -123,19 +124,19 @@ it("KRİTİK UX-018: koordinatlar + teknik satır 'Ayrıntı ▸' katında — k
   expect(govdeMetni()).not.toContain(teknik);
   expect(govdeMetni()).not.toContain("(1.0, 2.0, 3.0) cm");
   expect(govdeMetni()).not.toContain(T("ai.organ.koordinatNotu"));
-  expect(govdeMetni()).toContain(T("ai.organ.ayrintiAc"));
-  await metneBas(s, T("ai.organ.ayrintiAc"));
+  expect(govdeMetni()).toContain(localeUpperCase(T("ai.organ.ayrintiAc")));
+  await metneBas(s, localeUpperCase(T("ai.organ.ayrintiAc")));
   expect(govdeMetni()).toContain(teknik);
   expect(govdeMetni()).toContain("(1.0, 2.0, 3.0) cm");
   expect(govdeMetni()).toContain(T("ai.organ.koordinatNotu"));
-  await metneBas(s, T("ai.organ.ayrintiKapat"));
+  await metneBas(s, localeUpperCase(T("ai.organ.ayrintiKapat")));
   expect(govdeMetni()).not.toContain(teknik);
 });
 
 it("eski / GPU profili yanıtı poz ve PnP taşımıyorsa teknik satır '?' / '—' der (0 uydurulmaz)", async () => {
   const { pose_type: _p, pnp_residual_px: _r, ...eksik } = ORGAN(0.9, 0.6);
   await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [eksik]);
-  await metneBas(s, T("ai.organ.ayrintiAc"));
+  await metneBas(s, localeUpperCase(T("ai.organ.ayrintiAc")));
   expect(govdeMetni()).toContain(T("ai.organ.teknik", { poz: "?", pnp: "—" }));
 });
 

@@ -66,6 +66,7 @@ def create(kind: str, specs: dict, meta: dict | None = None) -> dict:
         "expires_at": now + TTL_S,
         "decided_at": None,
         "operator": "",
+        "operator_adi": "",
         "reason": "",
     }
     with _lock:
@@ -81,7 +82,7 @@ def get(pid: str) -> dict | None:
         return dict(r) if r else None
 
 
-def _decide(pid: str, status: str, operator: str, reason: str) -> dict:
+def _decide(pid: str, status: str, operator: str, reason: str, operator_adi: str = "") -> dict:
     now = time.time()
     with _lock:
         r = _store.get(str(pid or ""))
@@ -95,12 +96,14 @@ def _decide(pid: str, status: str, operator: str, reason: str) -> dict:
         r["status"] = status
         r["decided_at"] = now
         r["operator"] = str(operator or "")
+        r["operator_adi"] = str(operator_adi or "")
         r["reason"] = str(reason or "")
         return dict(r)
 
 
-def approve(pid: str, operator: str = "") -> dict:
-    return _decide(pid, APPROVED, operator, "")
+def approve(pid: str, operator: str = "", operator_adi: str = "") -> dict:
+    """`operator_adi`: seans satırına ve rapora yazılacak veteriner adı (DS-07; sunucu kuralıyla çözülmüş)."""
+    return _decide(pid, APPROVED, operator, "", operator_adi)
 
 
 def reject(pid: str, operator: str = "", reason: str = "") -> dict:

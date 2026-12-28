@@ -9,7 +9,7 @@
  * kapılarda YEŞİL kalıyordu — yalnız yapısal pin (`kapsamda(` geçiyor mu) vardı. Süzgeç kalkarsa "Benim Hastalarım"daki kartın
  * altında BAŞKA hekimin analiz özeti, ev sahibinin kendi hayvanının kartında hekimin analiz özeti görünür.
  * Kayıtlar gerçek `/api/ai/log` kaydının biçimindedir (`__fixtures__/aiLog.D271.json` — gerçek backend'den üretilir ve
- * bayatlaması `tests/test_ai_log_UI_fiksturu_GERCEK_backend_D271.py` ile yakalanır).
+ * bayatlaması `backend/server/tests/test_ai_log_UI_fiksturu_GERCEK_backend_D271.py` ile yakalanır).
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider (Kural 2), AppNavProvider, PatientScreen, apiClient.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));

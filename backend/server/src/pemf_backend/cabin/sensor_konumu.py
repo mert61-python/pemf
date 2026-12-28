@@ -72,13 +72,43 @@ def _sonlu(*v) -> bool:
     return all(isinstance(x, (int, float)) and math.isfinite(float(x)) for x in v)
 
 
-def _ort(d: list) -> float | None:
-    return round(sum(d) / len(d), 4) if d else None
+def _ort(d: list, agirlik: list | None = None) -> float | None:
+    if not d:
+        return None
+    w = agirlik or [1.0] * len(d)
+    return round(sum(x * y for x, y in zip(d, w)) / sum(w), 4)
+
+
+#: Telemetri satırının ortaladığı süre (dakika döngüsü).
+_ORNEK_PENCERESI_SN = 60.0
+#: Konum girişi ile o anda kapatılan ortalama satırı arasındaki pay.
+_SINIR_PAYI_SN = 1.0
+
+
+def _dilim_ornekleri(ornekler: list, seans_basi: float, t0: float, t1: float, son_dilim: bool) -> list:
+    """BG6: (mT, ağırlık) — yalnız penceresinin TAMAMI bu dilimde olan ortalama satırları. Satır `sample_ts`te biten bir ortalamadır; konum
+    değişimini içine alan satır iki konumun ölçümünü karıştırır → hiçbir dilime YAZILMAZ ("—" dürüsttür). Bitişten hemen sonra yazılan son
+    kısmi satır son dilimindir."""
+    sonuc = []
+    onceki = seans_basi  # seanstan önce ölçüm yok: ilk satırın penceresi seansla başlar
+    kabin = [o for o in ornekler if kabin_sensoru_kanali_mi(o.get("coil_id")) and _sonlu(o.get("sample_ts"))]
+    for o in sorted(kabin, key=lambda o: float(o["sample_ts"])):
+        ts = float(o["sample_ts"])
+        pencere_basi = max(onceki, ts - _ORNEK_PENCERESI_SN)
+        onceki = ts
+        if not _sonlu(o.get("magnetic_field_mt")) or not (t0 <= ts and (ts < t1 or son_dilim)):
+            continue
+        if pencere_basi < t0 - _SINIR_PAYI_SN:
+            continue
+        n = o.get("sample_count")
+        sonuc.append((float(o["magnetic_field_mt"]), float(n) if _sonlu(n) and float(n) > 0 else 1.0))
+    return sonuc
 
 
 def kabin_noktasi(sol_cm: float, on_cm: float, yukseklik_cm: float) -> list | None:
     """Sol / ön çıkıntıdan + tabandan cm → kabin mm (Doğrula kuralı). Kabin kalibrasyonu yoksa None."""
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
+
     from pemf_backend.cabin.kabin_kalibrasyonu import _veri_koku
 
     kal, _hata = sd.yukle(_veri_koku())
@@ -119,7 +149,7 @@ def nokta_tahmini(P_mm: list, bobinler: list, model_saglayici: Callable | None =
     if bipolar is not None:
         model = functools.partial(model, bipolar=bipolar)
     try:
-        from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
+        from pemf_ai.odak.alan import gram, gram_tepe, ortak_dalga
 
         frek = sorted({f for _, f, _, _ in bobinler})
         modeller = {f: model(f) for f in frek}
@@ -233,14 +263,9 @@ def dilimler(
         if t1 > t0:
             araliklar.append((t0, t1, k))
     sonuc = []
-    for t0, t1, k in araliklar:
-        mT = [
-            float(o["magnetic_field_mt"])
-            for o in ornekler
-            if kabin_sensoru_kanali_mi(o.get("coil_id"))
-            and _sonlu(o.get("sample_ts"), o.get("magnetic_field_mt"))
-            and t0 <= float(o["sample_ts"]) < t1
-        ]
+    for i, (t0, t1, k) in enumerate(araliklar):
+        olcum = _dilim_ornekleri(ornekler, araliklar[0][0], t0, t1, i == len(araliklar) - 1)
+        mT = [m for m, _ in olcum]
         serbest = k is None or bool(k.get("serbest"))
         d = {
             "baslangic_epoch": t0,
@@ -253,7 +278,7 @@ def dilimler(
             "yukseklik_cm": None if serbest else k.get("yukseklik_cm"),
             "not": "" if k is None else (k.get("not_metni") or ""),
             "olcum_sayisi": len(mT),
-            "ortalama_mt": _ort(mT),
+            "ortalama_mt": _ort(mT, [a for _, a in olcum]),
             "tepe_mt": round(max(mT), 4) if mT else None,
             "tahmin_mt": None,
             "fark_yuzde": None,

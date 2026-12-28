@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """SITEDEKI INDIRME BUTONLARININ ISARET ETTIGI DOSYALAR GERCEKTEN YAYINDA MI? (2026-08-23)
 
-⚠️ NEDEN AYRI BIR BETIK. `tests/test_site_indirme_varligi_URETILDI.py` dosyanin YERELDE
+⚠️ NEDEN AYRI BIR BETIK. `frontend/web/tests/test_site_indirme_varligi_URETILDI.py` dosyanin YERELDE
 URETILDIGINI olcer; ag gerektirmez. Ama 2026-08-22 yayininda ariza tam da o kapinin GORMEDIGI
 yerde oldu: `assets/release/PEMFVetClient-Setup-1.9.34.exe` URETILMISTI ama yayina yalniz
 SURUMSUZ ad (`PEMFVetClient-Setup.exe`) yuklendi. Site adi etiketten TURETIYOR

@@ -86,8 +86,8 @@ DEFAULT_ROOTS = ["pemf_backend.backend_service", "pemf_backend.api.api_server"]
 
 #: Import KOKLERI. `backend/server/src/pemf_backend` 2026-09-18'de (F4) eklendi; giris noktalari da
 #: 2026-09-19'da (F-E) oraya tasindi. Import ADLARI degismedi (`pemf_backend.api.api_server`),
-#: degisen yalniz DISK yolu — bu yuzden iki kok de aranir.
-IMPORT_KOKLERI = [ROOT, ROOT / "backend" / "server" / "src"]
+#: degisen yalniz DISK yolu — bu yuzden iki kok de aranir. C9: AI kodu `backend/ai/src`.
+IMPORT_KOKLERI = [ROOT, ROOT / "backend" / "server" / "src", ROOT / "backend" / "ai" / "src"]
 
 
 def module_to_path(modname: str):
@@ -104,10 +104,11 @@ def module_to_path(modname: str):
 
 def _resolve_relative(path: Path, level: int, module):
     """Resolve a relative import (from . / .. import x) to an absolute dotted name."""
-    try:
-        pkg_parts = list(path.parent.relative_to(ROOT).parts)
-    except ValueError:
+    # En OZEL kok once: `backend/ai/src/pemf_ai/x.py` depo kokune gore `backend.ai.src.pemf_ai` diye IKINCI bir ad alirdi (C9).
+    kok = next((k for k in reversed(IMPORT_KOKLERI) if path.is_relative_to(k)), None)
+    if kok is None:
         return None
+    pkg_parts = list(path.parent.relative_to(kok).parts)
     climb = level - 1
     if climb > len(pkg_parts):
         return None

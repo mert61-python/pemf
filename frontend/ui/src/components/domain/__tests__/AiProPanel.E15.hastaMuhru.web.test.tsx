@@ -8,7 +8,7 @@
  * ===========================================================================================================================
  * KUSUR: AiProPanel hastayı yalnız `/ai/pro/start` gövdesinde (`patient_name`) gönderiyordu; backend alanı tanımadığı için ATIYOR,
  * AI Pro seansı hastaya bağlanmıyordu. Düzeltme hastayı MÜHRE koyar (`/propose` gövdesi → `specs.patient_*`; `/start` mühürden
- * okur — backend kapısı `tests/test_ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07.py`).
+ * okur — backend kapısı `backend/server/tests/test_ai_pro_seans_HASTAYA_baglanir_ve_KAPANIR_E15_E07.py`).
  * GERÇEK: AuthProvider, UserModeProvider (veterinarian), OperatorProvider (Kural 2), AppNavProvider, PatientGate, AiProPanel,
  * AiSpecApprovalModal, apiClient. Sahte: fetch (öneri yanıtı backend'in mühür davranışını yansıtır: gövdedeki hasta
  * `specs`e yazılır), Supabase, toast, canlı veri akışı (`useLiveData` — WS), kamera modülü, `window.confirm`.

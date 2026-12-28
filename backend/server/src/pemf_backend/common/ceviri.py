@@ -18,7 +18,7 @@ KURAL
 
 ⚠️ YAPRAK MODÜL: yalnız stdlib (+ `pemf_backend.common.path_utils` cihaz ayarı için, tembel içe aktarma) — her katmandan güvenle içe aktarılır.
 ⚠️ DONMUŞ EXE: katalog `sys._MEIPASS/i18n` (PyInstaller `datas`: `backend/server/src/pemf_backend/i18n` → `i18n`); donmuş dal ÖNCE gelir, yukarı yürüme
-YOK (hafıza "Kök ARAMA donmuş EXE"). Kapı: `tests/test_i18n_sunucu_altyapi.py` + K-6.
+YOK (hafıza "Kök ARAMA donmuş EXE"). Kapı: `tools/i18n/tests/test_i18n_sunucu_altyapi.py` + K-6.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ _YER_TUTUCU = re.compile(r"\{\{\s*(\w+)\s*\}\}")
 
 def katalog_dizini() -> Path:
     """Katalog dizini. Donmuş EXE'de `_MEIPASS/i18n` (ÖNCE); kaynak çalışmada `backend/server/src/pemf_backend/i18n` — kök DERİNLİKTEN BAĞIMSIZ
-    bulunur (`kaynak_kokunu_bul`; elle `parents[N]` çıpası yasak: tests/test_kok_capasi_derinlikten_bagimsiz.py)."""
+    bulunur (`kaynak_kokunu_bul`; elle `parents[N]` çıpası yasak: backend/server/tests/test_kok_capasi_derinlikten_bagimsiz.py)."""
     if getattr(sys, "frozen", False):
         from pemf_backend.common.paket_yollari import I18N  # C0: paket içi yer TEK tablodan (spec aynı sabitle gömer)
 

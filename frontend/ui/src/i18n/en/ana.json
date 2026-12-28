@@ -101,6 +101,7 @@
     "okunamadi": "Could not read the experiment list — try again from History › Sessions.",
     "ornekYok": "no sample",
     "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} min",
+    "satirSn": "{{tarih}} · {{ornek}} · {{mod}} · {{s}} s",
     "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
   },
   "sonHastalar": {

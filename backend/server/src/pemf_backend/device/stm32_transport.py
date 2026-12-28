@@ -33,7 +33,7 @@ DEFAULT_HANDSHAKE_TIMEOUT_SEC = 12.0
 # (oto-algılamada ayrıca 15 sn'de bir "ST-Link bulunamadı") basıyordu — sahadaki 1.9.50 günlüğünün %75-90'ı; 10 MB'lık dosya 3-10
 # günde dönüp NACK / watchdog / çökme izini siliyordu. Artık DURUM DEĞİŞİMİNDE bir kez (ilk başarısızlık, hata metni ya da port
 # değişince, başarıdan sonraki ilk başarısızlık) + bu aralıkla ÖZET (ardışık deneme sayısı + son hata). Başarı durumu sıfırlar.
-# Kapı: tests/test_stm_YOKKEN_gunluk_DURUM_degisiminde_ve_OZETLE_D210.py
+# Kapı: backend/server/tests/test_stm_YOKKEN_gunluk_DURUM_degisiminde_ve_OZETLE_D210.py
 DEFAULT_NO_PORT_LOG_INTERVAL_SEC = 600.0
 DEFAULT_FAILURE_SUMMARY_INTERVAL_SEC = 600.0
 DEFAULT_BAD_PORT_COOLDOWN_SEC = 3.0
@@ -69,7 +69,7 @@ class Stm32OpenResult:
 #: backend `STM_COIL_IDS` hâlâ 1-5 — kullanılmayan alanlar SIFIR gider. Paket genişliği
 #: firmware ile BİREBİR olmak ZORUNDA: bir alan fazla/eksik → CRC ve boyut tutmaz →
 #: firmware her paketi NACK'ler → HİÇBİR bobin çalışmaz.
-#: Kapı: tests/test_stm32_source_parity.py (bu değeri firmware kaynağından çözüp karşılaştırır).
+#: Kapı: backend/server/tests/test_stm32_source_parity.py (bu değeri firmware kaynağından çözüp karşılaştırır).
 STM_PAKET_BOBIN_SAYISI = 7
 
 #: `struct` biçimi ve paket boyu — SAYIYI ELLE YAZMA, yukarıdaki sabitten türet.
@@ -81,7 +81,7 @@ STM_PAKET_FMT = "<BB {n}f {n}f {n}f {n}I H B".format(n=STM_PAKET_BOBIN_SAYISI)
 STM_PAKET_BOYU = struct.calcsize(STM_PAKET_FMT) + 4
 
 #: Y68 (sahip; Oturum 13 / TD1): komut paketi PROTOKOL REVİZYONU — firmware `main.c::PEMF_PROTOKOL_REV` ile BİREBİR
-#: (kapı: tests/test_stm32_source_parity.py). 1 = 5 kanal / 88 B · 2 = 7 kanal / 120 B · 3 = 7 kanal + kip baytı / 121 B
+#: (kapı: backend/server/tests/test_stm32_source_parity.py). 1 = 5 kanal / 88 B · 2 = 7 kanal / 120 B · 3 = 7 kanal + kip baytı / 121 B
 #: + kimlik sorgusu. Kart banner'da ve kimlik yanıtında `proto=` / `pkt=` basar.
 STM_PROTOKOL_REV = 3
 #: Y68: kimlik sorgusu çerçevesi (firmware `KIMLIK_SORGU_B0..B3`). ⚠️ 0xAA İÇERMEZ → eski firmware'in RX durum makinesi

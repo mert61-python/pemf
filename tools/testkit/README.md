@@ -1,24 +1,95 @@
-# tools/testkit/ — `pemf_testkit`: testlerin ortak aygıtı
+# tools/testkit/ — testler ve ortak aygıtları (`pemf_testkit`)
 
-Test dosyaları birden çok kökte yaşayabilir; hepsinin paylaştığı kod burada, tek pakette durur. Ürün paketine GİRMEZ (yalnız test).
+Pytest dosyaları **ölçtükleri kodun yanında** durur; hepsinin paylaştığı kod burada, tek pakettedir. Ürün paketine GİRMEZ (yalnız test).
+
+## Yeni test nereye
+
+Dosya ve klasör adları C12'de İngilizceye çevriliyor; yeni dosya İngilizce adla açılır.
+
+| Test neyi ölçüyor | Klasör |
+|---|---|
+| Sunucu (`backend/server/`: API, veritabanı, cihaz, seans, güvenlik, kurtarma) | `backend/server/tests/` |
+| AI modelleri, ODAK, XAI, altın değerler (`backend/ai/`) | `backend/ai/tests/` |
+| Kart yazılımı (`firmware/`; koşum takımı kaynakları `host/`) | `firmware/tests/` |
+| Uygulama arayüzü ve DEMA simülatörü (kaynak tarayan kapılar) | `frontend/ui/tests/` |
+| Tanıtım sitesi | `frontend/web/tests/` |
+| Başlatıcı ve kurucu (Rust / NSIS kaynağını tarayan kapılar) | `launcher/tests/` |
+| Paketleme, sürüm ve yayın betikleri (`tools/build/`, `tools/release/`) | `tools/build/tests/` |
+| CI, iş akışları, depo düzeni, test altyapısının kendisi | `tools/ci/tests/` |
+| Geliştirici araçları (`tools/dev/`) | `tools/dev/tests/` |
+| İki dillilik (`tools/i18n/`; `test_i18n_*`) | `tools/i18n/tests/` |
+
+- **Ölçüt:** test hangi uygulamanın kodunu / kaynağını ölçüyorsa oraya; birden çoğunu ölçüyorsa birincil sahibine (kırılınca kodu
+  düzeltilecek olan). Test girdisi, onu kullanan testin yanında durur (`backend/ai/tests/golden/`, `backend/server/tests/veri/` …).
+- Kök listesi TEK yerde: `pyproject.toml` `testpaths`. Kök dışına konan test dosyasını pytest toplamaz → kapı
+  [`test_C10_test_yerlesimi.py`](../ci/tests/test_C10_test_yerlesimi.py) kırmızı olur. Eski tek kök klasör (C10 öncesi) geri gelmez.
+- Arayüz birim testleri (jest / vitest) kaynağın yanında, `__tests__/` içinde kalır; cargo testleri `launcher/{core,app}` içindedir.
+- CI defterleri (`ci_atlanan_defteri.json`, `kapsam_tabani.json`, `mutasyon_tabani.json`, `ci_parca_sureleri.json` …) `tools/ci/`'dedir.
+
+## Çalıştırma
+```bash
+..\python.exe -m pytest -q -rfEs                      # süitin tamamı (guii kökünden, gömülü build Python'ıyla; çıplak `pytest` PATH'te YOK)
+..\python.exe -m pytest backend/server/tests -q       # tek alan  (ya da .\test.ps1 -Alan backend)
+# CI: parçalara bölünmüş (tools/ci/ci_parca.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...
+```
+Dal push'larında (main / master / production-hardening / feature/** / fix/** / duzeltme/**) ve her PR'da CI çalıştırır
+([`.github/`](../../.github/README.md) `tests.yml`).
+
+## Yazma kuralları (kapı: [`test_C7_testkit_kok_ve_yalitim.py`](../ci/tests/test_C7_testkit_kok_ve_yalitim.py))
+- Depo kökü `from pemf_testkit import kok` → `kok()` (dosya derinliğinden DEĞİL: dosya taşınınca kök kayar, kapı boş kümeyle yeşil kalır).
+- Test dosyası başka test dosyasını içe AKTARMAZ (ortak parça → `pemf_testkit/ortak/`). İki test dosyası aynı adı taşımaz.
+- `sys.path.insert` yok: yollar `pyproject.toml` `pythonpath`; kip `--import-mode=importlib`.
+- **Ürünü tarayan kapı test kodunu ayırır:** test kökleri ürün klasörlerinin içindedir → `suit_yolu_mu(yol)` ile dışarıda bırakın; yoksa
+  testteki anış ürün kodu sayılır (sahte kırmızı ya da "hâlâ kullanılıyor" diyen sahte yeşil). Test ağacını tarayan kapı `suit_agaci()` kullanır.
+- **Asıl izolasyon MODÜL düzeyindedir** (toplama ÖNCESİ, hiçbir fixture çalışmadan): oturum için `PEMF_DATA_DIR` + `APPDATA` geçici
+  dizine ezilir (`plugin.py` "TOPLAMA-ZAMANI KORUMASI"); üstüne autouse bekçiler (simülatör / E-stop mandalı / operatör / ortam sızıntısı)
+  ve ağ kafesi. **`temp_app_data`** test başına ayrı geçici kök verir — autouse DEĞİL, isteyen test alır.
+- Kayıtlı marker'lar `pyproject.toml` `[tool.pytest.ini_options]`'ta: `entegrasyon` (gerçek model ağırlıkları; yoksa
+  `tools/testkit/src/pemf_testkit/capraz.py` ile ATLANIR — `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` atlamayı hataya çevirir) ve
+  `operator_sizintisi_beklenir`. `pytest.ini` yok.
+
+## `pemf_testkit` parçaları
 
 | Parça | Ne |
 |---|---|
-| `src/pemf_testkit/__init__.py` | `kok()` (depo kökü — işaret dosyalarından; bulamazsa DÜŞER) · `suit_agaci()` (bütün test kökleri + bu paket: ağacı tarayan kapılar bunu kullanır) · `cocuk_yollari()` (ayrı süreç için `sys.path` başı) · `TESTKIT_YOLU`, `PLUGIN_YOLU` |
+| `src/pemf_testkit/__init__.py` | `kok()` (depo kökü — işaret dosyalarından; bulamazsa DÜŞER) · `suit_yollari()` / `suit_kokleri()` / `suit_testleri()` (test kökleri ve dosyaları) · `suit_yolu_mu()` (yol bir test kökünde mi) · `suit_agaci()` (bütün test kökleri + bu paket) · `suit_dosyasi()` (adıyla test dosyası) · `cocuk_yollari()` (ayrı süreç için `sys.path` başı) · `TESTKIT_YOLU`, `PLUGIN_YOLU` |
 | `src/pemf_testkit/plugin.py` | pytest eklentisi: veri kökü / ağ / kasa / donanım yalıtımı + ortak fikstürler. Kök [`conftest.py`](../../conftest.py) yükler |
 | `src/pemf_testkit/<yardımcı>.py` | aparatlar, soyucular, sahte sunucular (`capraz`, `i18n_yardimci`, `kayitci_donanim`, `firmware_host_aparat` …) |
-| `src/pemf_testkit/gecici_depo.py` | gerçek depodan KOPUK geçici kök kurar (eksik eser / tek dosya kapıları) |
+| `src/pemf_testkit/gecici_depo.py` | gerçek depodan KOPUK geçici kök kurar (eksik eser / tek dosya / sahte test kökü kapıları) |
 | `src/pemf_testkit/ortak/<konu>.py` | iki ya da daha çok test dosyasının paylaştığı fikstür / yardımcı / sabit |
 
-## Kullanım
 ```python
 from pemf_testkit import kok, capraz
 from pemf_testkit.kayitci_donanim import gercek_hc
 KOK = kok()
 ```
-- Yol ayarı `pyproject.toml` `[tool.pytest.ini_options]` `pythonpath`'te; test dosyası `sys.path`'e dokunmaz.
 - Ayrı süreç (`python -c …`, geçici betik) pytest ayarını görmez → kodun başına `sys.path[:0] = {cocuk_yollari()!r}` konur
   (gömülü Python `PYTHONPATH`'i yok sayar).
 - `ortak/` modülünden içe aktarılan fikstür adı testte kullanılmıyor görünebilir (F401) — pytest onu addan bulur; SİLME.
 
-Kapı: `tests/test_C7_testkit_kok_ve_yalitim.py` · İlgili: [tests/](../../tests/README.md) · [tools/](../README.md)
+## Kapsam (sayı bu belgede TUTULMAZ — elle yazılan sayı bayatlıyordu)
+
+> Güncel sayım KOMUTLA: dosya `git ls-files '*/tests/test_*.py' | wc -l` · toplanan test
+> `..\python.exe -m pytest --collect-only -q | tail -1`. Aşağıdaki tablo TAM LİSTE değil, alan başına **seçkidir**.
+
+| Alan | Örnek dosyalar |
+|---|---|
+| Firmware/protokol güvenliği | `test_stm32_protocol_limits.py` (NaN/inf clamp, `FREQ_MAX`, `AI_PRO_DUTY_MAX`), `test_hardware_controller_safety.py` (deadline auto-stop, watchdog, reconnect re-fire), `test_coil_transport.py`, `test_session_watchdog.py` |
+| Donanım-uyum turu (2026-08-19, `docs/DONANIM-UYUM-ANALIZI-2026-08-19.md`) | `test_stm_dalga_sozlesmesi.py` (HG-2 simetrik bipolar: net DC=0, asla-ikisi-HIGH, NTC-kapılı kapısı), `test_s3_sync_dc_yapisma.py` (HG-3 ISR modeli), `test_esp_ack_roundtrip.py` (HG-4 E-stop onayı), `test_plan_a_deadman.py` (süresiz-tavan/bulut-ayna/reconcile), `test_esp_control_topic.py` (D-1), `test_esp_freq_clamp.py` (D-3), `test_esp_lwt.py` (D-4), `test_stm_main_saglik.py` (tek-kaynak kapısı) |
+| Sensör, dışa aktarım, ağ (2026-09-11) | `test_stm_printf_float_kapisi.py` (newlib-nano float printf — silinirse TÜM sensör telemetrisi ölür), `test_masaustu_sizintisi.py` (süit sahibin gerçek masaüstüne dosya bırakamaz), `test_disa_aktarim_diske_kaydet.py` ("Excel/CSV İndir" + "Tümünü PDF İndir"; WebView2'de `<a download>` ölü), `test_internetsiz_ve_esp_kapali.py` (internet≠cihaz ağı · ESP `PEMF_ESP_ENABLED` ile kapalı, kod SİLİNMEZ), `test_stm_surus_kipi_ucu.py` (bipolar/unipolar kipi — yetenek tavanı delinemez) |
+| Auth / rate-limit | token, 429 throttle |
+| KVKK / PII | şifreleme + anonimleştirme |
+| Seans yaşam-döngüsü | başlat/bitir, kalıcılık |
+| API sözleşme/tasarım/güvenlik, gözlemlenebilirlik, OTA rollback | ilgili `test_*` dosyaları |
+
+## Simülasyon modu
+- `PEMF_SIMULATE=1` (sanal STM+ESP+8-bobin sensör)
+  [`api_server.py`](../../backend/server/src/pemf_backend/api/README.md) + `infra/deploy/*.env`'te kablolu — **ama pytest varsayılanı
+  değil**: [`plugin.py`](src/pemf_testkit/plugin.py) süreç başında TEK normalizasyonla siler (dış kabuk/CI `PEMF_SIMULATE:""` ya da `1`
+  verse de), test modülleri yazmaz, bir test env'de bırakırsa KIRMIZI olur (D0Ö.11 — kapı:
+  [`test_pemf_simulate_tek_kaynak.py`](../../backend/server/tests/test_pemf_simulate_tek_kaynak.py)). Sim davranışı gereken test döngüyü
+  doğrudan ve sınırlı turla koşturur.
+- STM sanal test: `tools/dev/stm32_simulator.py` (socket 5100).
+
+---
+İlgili: [firmware/](../../firmware/README.md) · [backend/server/src/pemf_backend/](../../backend/server/src/pemf_backend/device/README.md) · [tools/ (simülatörler)](../README.md) · [.github/ (CI)](../../.github/README.md)

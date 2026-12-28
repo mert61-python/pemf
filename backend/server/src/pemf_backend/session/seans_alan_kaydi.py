@@ -37,13 +37,14 @@ Bu yüzden hedef dizin ADAYLAR arasından seçilir, `systemprofile` REDDEDİLİR
 
 from __future__ import annotations
 
-import csv
 import logging
 import os
 import threading
 import time
 from datetime import datetime
 from pathlib import Path
+
+from pemf_backend.common.export_format import CsvWriter
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +98,8 @@ SEANS_CSV_ALT = ("PEMF Vet", "Seans CSV")
 #: Y342 (sahip 27-11; istem 63 YS3 e): PDF / CSV "İndir" düğmeleri (geçmiş raporu, hasta raporu, seans / bobin CSV'si, AI PDF) de
 #: Masaüstü yerine AYNI kuralla `%USERPROFILE%/PEMF Vet/Raporlar` — Masaüstü OneDrive'a bağlıysa hasta raporu buluta gidiyordu.
 RAPORLAR_ALT = ("PEMF Vet", "Raporlar")
+#: DS-08 (K-d43): ikisinin üst klasörü — arayüzdeki tek "Klasörü aç" bunu açar.
+PEMF_VET_ALT = ("PEMF Vet",)
 _BULUT_DEGISKENLERI = ("OneDrive", "OneDriveConsumer", "OneDriveCommercial")
 
 
@@ -140,6 +143,11 @@ def seans_csv_dizini() -> tuple[Path, str]:
 def raporlar_dizini() -> tuple[Path, str]:
     """(dizin, gerekçe) — İndir düğmelerinin (PDF / CSV) yazdığı YEREL klasör: ``~/PEMF Vet/Raporlar`` (Y342; `_yerel_belge_dizini`)."""
     return _yerel_belge_dizini(RAPORLAR_ALT)
+
+
+def pemf_vet_dizini() -> tuple[Path, str]:
+    """(dizin, gerekçe) — Raporlar ile Seans CSV'nin ÜST klasörü: ``~/PEMF Vet`` (DS-08; `_yerel_belge_dizini`)."""
+    return _yerel_belge_dizini(PEMF_VET_ALT)
 
 
 def _guvenli_parca(metin: str, azami: int = 40) -> str:
@@ -189,7 +197,7 @@ class SeansAlanKaydi:
             yol = dizin / ad
             # utf-8-sig: Excel'in Türkçe karakterleri doğru açması için BOM ŞART.
             dosya = open(yol, "w", encoding="utf-8-sig", newline="")
-            yazici = csv.writer(dosya)
+            yazici = CsvWriter(dosya)  # BG10: TR'de Excel sütunlara ayırabilsin (";" + ondalık virgül)
             # Üst bilgi: seansın kim/ne olduğunu dosyanın KENDİSİ taşısın (dosya adı yeter
             # sanılıp taşındığında/yeniden adlandırıldığında bağlam kaybolur).
             yazici.writerow(["# PEMF seans alan kaydı"])

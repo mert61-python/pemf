@@ -4,7 +4,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * O-B.4 (2-B §6) — AI Geçmişi'nin TEK kimlik kapısı: değerlendirme, tekil silme ve toplu silme `deleteScope(...).izinli`
- * (`kimlikYok`) üzerinden geçer (yapısal pin: tests/test_kapsam_sahipligi.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4).
+ * (`kimlikYok`) üzerinden geçer (yapısal pin: frontend/ui/tests/test_kapsam_sahipligi.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4).
  *
  * ⚠️ KATMAN: kayıtlı operatörlü klinikte kimse seçili değilken liste kart göstermez (Y103 — `kapsamda`); kart yoksa değerlendirme
  * düğmesine ulaşılamaz ve bu kapı ekrandan ÖLÇÜLEMEZ (D2.42 m5 "yalnız birleşik mutantta kırmızı" dersi). Bu dosya YALNIZ o

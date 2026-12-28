@@ -4,7 +4,7 @@
 
 > Bu dosya bir karar VERMEZ; kararı verebilmek için gereken **ölçülmüş** gerçekleri toplar.
 > Yazılım tarafında yapılan tek değişiklik, yüzeyin sessizce büyümesini engelleyen bir test
-> kapısıdır (`tests/test_license_surface.py`).
+> kapısıdır (`tools/build/tests/test_license_surface.py`).
 
 ---
 
@@ -48,22 +48,22 @@ Ayrıca asgari **atıf (NOTICE)** dosyası da yoktu — o eksik bu notla birlikt
 > ⚠️ Denetim raporunda *"modeller zaten `.onnx`"* deniyordu; **bu yalnız 1/4 için doğru**.
 > ~~Üç model hâlâ `.pt` (Ultralytics native) ve ONNX'e taşınmak için önce dışa aktarılmalı.~~
 >
-> ⚠️ **D6.43 ölçümü (2026-10-28, AST — `import ultralytics` / `from ultralytics …` düğümleri):** ultralytics'i içe aktaran `ai_hub` modülü: **7** —
+> ⚠️ **D6.43 ölçümü (2026-10-28, AST — `import ultralytics` / `from ultralytics …` düğümleri):** ultralytics'i içe aktaran `pemf_ai` modülü: **7** —
 > `cat_landmark`, `cat_segmentation`, `feline_reticulocytes`, `inference_cat_organ` (`lib/runners.py`), `inference_human_kidney_ct`,
 > `inference_petri_dish` (+ `petri_cv_v2/petri_detector.py`), `xai_utils` (`yolo_cam.py`, EigenCAM yardımcısı). Kütüphane bağımlılığı
 > ağırlık BİÇİMİNDEN bağımsızdır: `.onnx` ağırlık da `ultralytics.YOLO(...)` ile yükleniyorsa AGPL kodu çalışır — "zaten ONNX"
-> ultralytics'siz demek DEĞİLDİR. Kapı: `tests/test_notice_lisans_hucresi_LISANS_ADI_D6_43.py` (sayı koddan ölçülür).
+> ultralytics'siz demek DEĞİLDİR. Kapı: `backend/server/tests/test_notice_lisans_hucresi_LISANS_ADI_D6_43.py` (sayı koddan ölçülür).
 
 ## 4. Seçenekler ve gerçek maliyetleri
 
 **(a) Ticari lisans (Ultralytics Enterprise)** — en az kod riski. Yıllık ücret; ürünü olduğu gibi
 bırakır. Karar: bütçe.
 
-**(b) ONNX Runtime'a taşı** — ~~üretim yolundaki **iki** modül (petri, kidney_ct) taşınmalı~~ ultralytics'i içe aktaran **yedi** `ai_hub` modülünün (§3 sonundaki ölçüm) ultralytics çağrıları kaldırılmalı.
+**(b) ONNX Runtime'a taşı** — ~~üretim yolundaki **iki** modül (petri, kidney_ct) taşınmalı~~ ultralytics'i içe aktaran **yedi** `pemf_ai` modülünün (§3 sonundaki ölçüm) ultralytics çağrıları kaldırılmalı.
 `onnxruntime` zaten pakette ve başka modüllerde kullanılıyor, yani altyapı hazır. İş yükü:
 `.pt → .onnx` dışa aktarım + ön/son işlemenin (letterbox, NMS, segmentasyon mask prototipleri,
 pose çözümleme) elle yazılması. Bunlar bugün Ultralytics'in yaptığı işlerdir ve **teşhis
-çıktısını** etkiler → `ai_hub/PEMF_AI_Test_Girdileri/` ile çıktı karşılaştırması ZORUNLU.
+çıktısını** etkiler → `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/` ile çıktı karşılaştırması ZORUNLU.
 
 > ⚠️ **BU SEÇENEK SORUNU ÇÖZMEYEBİLİR.** Ultralytics **önceden eğitilmiş ağırlıkları da** AGPL ile
 > lisanslar. Modelleriniz o ağırlıklardan ince-ayarla türetildiyse, kütüphaneyi kaldırmak ağırlık
@@ -78,12 +78,12 @@ pose çözümleme) elle yazılması. Bunlar bugün Ultralytics'in yaptığı iş
 `feline_reticulocytes` modüllerinin "üretimde kullanılmadığı" varsayımına dayanıyordu; ikisi de
 CANLI teşhis ucudur (`ai_router.py:2496` ve `:2649`/`:2702`). Paketten çıkarmak `/api/ai/hazirlik`
 kapsamını düşürür (`_AI_MODUL_ENVANTERI`, `ai_router.py:3790`, `:3807`; kapı
-`tests/test_ai_hazirlik_envanteri.py`) ve iki ucu kırar. AGPL yüzeyi bu yolla küçültülemez.
+`backend/server/tests/test_ai_hazirlik_envanteri.py`) ve iki ucu kırar. AGPL yüzeyi bu yolla küçültülemez.
 
 ## 5. Yazılım tarafında şu an yapılanlar
 
 - `THIRD_PARTY_LICENSES.md` — atıf/NOTICE dosyası (paketle birlikte dağıtılmalı).
-- `tests/test_license_surface.py` — **regresyon kapısı**: pakete YENİ bir kopyleft bağımlılık
+- `tools/build/tests/test_license_surface.py` — **regresyon kapısı**: pakete YENİ bir kopyleft bağımlılık
   girerse test düşer. Bugünkü tek istisna (`ultralytics`) açıkça listelenmiştir; yani sorun
   "bilinen ve izlenen" hâle gelir, sessizce büyümez.
 
@@ -93,5 +93,5 @@ kapsamını düşürür (`_AI_MODUL_ENVANTERI`, `ai_router.py:3790`, `:3807`; ka
 ## 6. Sonraki adım
 
 Karar sırası: **önce hukuk** (ağırlık lisansı sorusu), sonra bütçe (a) ya da mühendislik (b).
-Karar verilince bu dosya güncellenmeli ve `tests/test_license_surface.py`'deki istisna listesi
+Karar verilince bu dosya güncellenmeli ve `tools/build/tests/test_license_surface.py`'deki istisna listesi
 buna göre değiştirilmelidir.

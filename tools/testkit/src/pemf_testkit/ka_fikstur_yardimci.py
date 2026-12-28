@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KA (istem 112) test yardımcısı — `tests/fikstur/ka/` gerçek tezgâh kareleri (09-12 `kamera_veri`, `tools/dev/ka_fikstur.py`) ve
+"""KA (istem 112) test yardımcısı — `backend/ai/tests/fikstur/ka/` gerçek tezgâh kareleri (09-12 `kamera_veri`, `tools/dev/ka_fikstur.py`) ve
 kalibrasyon fikstürü (`kal_ref.json`: kalibrasyon kopyasının iç parametre / boyut / kabin / düzlem / işaret alanları + KA1 REF pozu).
 Kamera / veri kökü / ProgramData YOK — testler yalnız bu dosyaları okur."""
 
@@ -10,7 +10,7 @@ from functools import lru_cache
 
 from pemf_testkit import kok
 
-KOK = kok() / "tests" / "fikstur" / "ka"
+KOK = kok() / "backend" / "ai" / "tests" / "fikstur" / "ka"
 
 #: KA1 ölçümü (REF poz): doğru plaka dörtgenleri (köşe hatası ≤ 5 mm) ve yanlışlar (≥ 16,9 mm).
 DOGRU = ("05_plaka_orta_N__a_oto_4", "13_plaka_halkakenari_N__b_odak_150", "08_gecis_K_to_N__akis_0100")
@@ -49,15 +49,14 @@ def kal_sozlugu(poz: str = "ref") -> dict:
 
 
 def harita(poz: str = "ref"):
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     return sd.DuzlemHaritasi(kal_sozlugu(poz))
 
 
 def intr():
     import numpy as np
-
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics
 
     ip = kal_ref()["ic_parametre"]
     k = kal_ref()["kamera"]
@@ -70,6 +69,6 @@ def intr():
 
 
 def duzelt(bgr):
-    from ai_hub.cv_ortak.coord_transform import undistort_image
+    from pemf_ai.cv_ortak.coord_transform import undistort_image
 
     return undistort_image(bgr, intr())

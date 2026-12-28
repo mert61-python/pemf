@@ -5,7 +5,8 @@
  *  - Android hizmeti yalnız uygulama ÖNDEYKEN başlatmaya izin verir → seans başlarken uygulama açık olmalı (ayarın metni söyler). Reddedilirse
  *    uygulama yeniden öne gelince denenir. Bildirim izni yoksa başlatılmaz: haber zaten gösterilemez.
  *  - Seans bitince hemen durmaz: "seans bitti" haberi canlı durumla aynı anda gelir, `END_GRACE_MS` boyunca beklenir.
- *  - Bağlantı kopup seansın bittiği hiç öğrenilemezse planlanan bitiş + `MARGIN_SEC` sonra biter.
+ *  - Bağlantı kopup seansın bittiği hiç öğrenilemezse planlanan bitiş + `MARGIN_SEC` sonra biter. AI Pro duraklayınca bitiş ileri kayar (BG60) →
+ *    süre her durup yeniden işlediğinde baştan kurulur; yoksa uzun duraklamadan sonra hizmet seans sürerken biterdi.
  * GEÇ GELEN VERİ: ayar, profil, izin ve seans durumu sonradan gelir → kural her değişimde yeniden değerlendirilir.
  */
 import { useEffect, useRef, useState } from "react";
@@ -24,6 +25,8 @@ export interface SessionWatchInput {
   sessionRunning: boolean;
   /** Planlanan bitişe kalan süre (sn); bilinmiyorsa `null`. */
   remainingSec: number | null;
+  /** Seansın süresi şu an işliyor mu (AI Pro duraklarken false). */
+  clockRunning: boolean;
   inForeground: boolean;
   /** Telefonun bildirim izni verilmiş mi. */
   canNotify: () => Promise<boolean>;
@@ -37,7 +40,7 @@ export function useSessionWatch(g: SessionWatchInput): boolean {
   const [active, setActive] = useState(false);
   const expired = useRef(false);
   const shownTitle = useRef<string | null>(null);
-  const { enabled, sessionRunning, inForeground } = g;
+  const { enabled, sessionRunning, clockRunning, inForeground } = g;
   const title = g.t("bildirim.izleme.baslik"); // kayıtlı dil açılışta geç gelir → dil değişince süren hizmetin bildirimi yeniden yazılır
 
   useEffect(() => onSessionWatchChange(setActive), []);
@@ -55,7 +58,7 @@ export function useSessionWatch(g: SessionWatchInput): boolean {
         }, ((ref.current.remainingSec ?? UNKNOWN_REMAINING_SEC) + MARGIN_SEC) * 1000)
       : setTimeout(stopSessionWatch, END_GRACE_MS);
     return () => clearTimeout(id);
-  }, [enabled, sessionRunning]);
+  }, [enabled, sessionRunning, clockRunning]);
 
   useEffect(() => {
     if (!enabled || !sessionRunning || !inForeground || expired.current || (active && shownTitle.current === title)) return undefined;

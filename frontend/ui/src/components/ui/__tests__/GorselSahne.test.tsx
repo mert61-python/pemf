@@ -525,7 +525,7 @@ test("KRITIK: oklar ve tam ekran EKRAN OKUYUCU etiketi tasir", () => {
 });
 
 test("KRITIK: KISA EKRANDA tam ekran KAPATILABILIR (kaydirma yok, kapat SABIT)", () => {
-  // ⚠️ MODAL KAYDIRILABİLİRLİK KAPISININ BEDELİ (tests/test_modal_kaydirilabilir_kapisi.py):
+  // ⚠️ MODAL KAYDIRILABİLİRLİK KAPISININ BEDELİ (frontend/ui/tests/test_modal_kaydirilabilir_kapisi.py):
   // Bu modal bilerek KAYDIRILMAZ — kaydırma yerine pan/zoom vardır. O muafiyet ancak kapat
   // denetimi SABİT başlıkta durduğu ve kısa ekranda da erişilebilir olduğu sürece meşrudur.
   // Yapısal kapı sırayı ölçer; bu test DAVRANIŞI ölçer.

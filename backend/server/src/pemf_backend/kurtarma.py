@@ -57,14 +57,14 @@ from pathlib import Path
 # ── DEPO KÖKÜ + BACKEND YOLU ─────────────────────────────────────────────────
 # ⚠️ Bu betik 2026-09-18 klasör taşımasından (F4: `backend/server/src/pemf_backend/`) beri ÖLÜYDÜ: `utils`
 #    artık depo kökünde değil. Açılışta `ModuleNotFoundError: No module named 'utils'`.
-#    Ölçüldü 2026-09-21; kapı: tests/test_betikler_ACILIYOR.py
+#    Ölçüldü 2026-09-21; kapı: tools/dev/tests/test_betikler_ACILIYOR.py
 # ⚠️ SABİT DERİNLİK YAZILMAZ — kök İŞARET DOSYASIYLA yukarı aranır.
 # ⚠️ D2.35 (B-10.59): DONMUŞ EXE'de (`PEMF_Backend.exe --kurtarma` — sahadaki TEK kurtarma yolu) kaynak ağacı YOKTUR: modüller paketin
 #    içinden gelir, işaret dosyası (`pyproject.toml`) pakete girmez. Kök araması yeni makinede (depo yok — tam da kurtarma anı) İÇE
 #    AKTARMA anında RuntimeError ile ölüyordu → anakartı ölen klinik zarfı açamazdı. `pemf_backend.common.path_utils.kaynak_kokunu_bul` ile AYNI
 #    kural: donmuşken ARAMA YAPILMAZ ve yol EKLENMEZ (yukarı yürümek depoya çıkıp paketi gölgeleyebilir). (`pemf_backend.common.path_utils`
 #    burada içe aktarılamaz: kaynak ağacında `utils` bu yollar eklenmeden bulunmaz.)
-#    Kapı: tests/test_kurtarma_DONMUS_EXEde_DEPO_DISINDA_acilir_D235.py
+#    Kapı: backend/server/tests/test_kurtarma_DONMUS_EXEde_DEPO_DISINDA_acilir_D235.py
 def _depo_koku(bas: Path) -> Path | None:
     if getattr(sys, "frozen", False):
         return None

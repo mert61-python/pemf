@@ -5,7 +5,7 @@
  * ÖLÇÜLEN KUSUR (TEL-5, gerçek telefon 22-12): aynı FGS 1 / 10 sonucu üç ayrı bant tablosuyla üç cümle söylüyordu — ev sahibi ekranı
  * puanı yeşil ("ağrı yok") boyuyor ama altındaki kutu "hafif rahatsızlık / yorgunluk, veterinere danışın" diyordu; hekim ekranı
  * 1–3'ü "hafif" sayıyordu; geçmiş / PDF sunucunun `pain_level`'ından "Ağrı yok" yazıyordu.
- * KURAL: bant SUNUCUNUN `ai_hub/cat_landmark/inference_cat_landmark.compute_fgs` bantlarıyla AYNI (0–1 ağrı yok · 2–3 hafif · 4–6 orta ·
+ * KURAL: bant SUNUCUNUN `backend/ai/src/pemf_ai/cat_landmark/inference_cat_landmark.compute_fgs` bantlarıyla AYNI (0–1 ağrı yok · 2–3 hafif · 4–6 orta ·
  * 7–10 şiddetli; `pain = fgs >= 4`) — geçmiş / PDF zaten o bandı yazar, ekranlar artık aynısını söyler. Yüz bulunamadıysa (detected
  * false · puan yok · < 0) "ağrı yok" güvencesi VERİLMEZ (`tespitYok`). Veteriner çağrısı sunucunun `pain` eşiğinden (≥ 4).
  */

@@ -11,7 +11,7 @@ yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-KARARI.md`](docs/AGPL-KARA
 ⚠️ **Bu bölüm ÜRETECİN yazdığı bölümün ÖNÜNDE durmalıdır.**
 `tools/release/lisans_envanteri_uret.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
 bu bölüm oraya taşınırsa bir sonraki koşuda **sessizce silinir.**
-Kapı: `tests/test_veri_kumesi_atfi.py`
+Kapı: `tools/build/tests/test_veri_kumesi_atfi.py`
 
 Depo, `training_archive/ai_data/real_clinical_data/` altında üçüncü taraf araştırma
 veri kümelerini yeniden dağıtır. Bunlar **üründe sevk edilmez** (donmuş eğitim arşivi),

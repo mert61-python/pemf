@@ -66,9 +66,12 @@
     "yukleniyor": "Loading details…"
   },
   "durdurmaNedeni": {
+    "cikista": "on exit",
     "hedef_kaybi": "target lost",
     "kart_koptu": "board connection lost",
+    "kart_reddetti": "rejected by the board",
     "kart_zaman_asimi": "board safety timeout",
+    "olcum_yavas": "position measurement took too long",
     "operator_acil": "operator",
     "plaka_dogrulanamadi": "plate not verified",
     "plaka_kaydi": "plate moved",
@@ -76,7 +79,7 @@
   },
   "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
-    "aborted_due_to_power": "Power Outage",
+    "aborted_due_to_power": "Cut Short",
     "aborted_duration_unknown": "Duration Unknown",
     "aborted_recovered": "Recovered",
     "active": "Active",
@@ -203,5 +206,11 @@
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",
     "veriDogrulanmadi": "DATA NOT VERIFIED"
+  },
+  "yaridaKalan": {
+    "adli": "{{kimin}} session was cut short after {{sure}}.",
+    "adsiz": "The last session was cut short after {{sure}}.",
+    "eksiz": "{{ad}}: session was cut short after {{sure}}.",
+    "kapat": "Dismiss the interrupted session line"
   }
 }

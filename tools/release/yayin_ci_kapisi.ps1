@@ -6,7 +6,7 @@
 # yok / ag) yine DURUR (fail-closed). Cagiranlar: publish_release.ps1 + katmanli_yayin_hazirla.ps1 (Y30 suitinden SONRA,
 # kimlik / manifest adimindan ONCE). Yayindan once elle de kosulabilir: python tools\ci\ci_durum.py
 # -ChecksJson / -GeceJson YALNIZ testler icindir (gh yaniti yerine dosya); yayin betikleri bunlari VERMEZ.
-# Kapi: tests/test_CT2a_yayin_CI_kapisi.py
+# Kapi: tools/ci/tests/test_CT2a_yayin_CI_kapisi.py
 # =============================================================================
 param(
   [string]$Python = "",

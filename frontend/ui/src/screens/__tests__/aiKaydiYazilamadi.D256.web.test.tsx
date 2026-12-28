@@ -7,7 +7,7 @@
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: backend yazılamayan AI kaydı için `200 {"status": "success", "id": null}` dönüyordu → `apiPost` başarı görüp
  * hiçbir şey göstermiyordu; değerlendirme ve PDF üretilemeyen analiz "kaydedildi" sanılıyordu.
- * `/ai/log` yanıtı GERÇEK backend'den üretilen fikstürdür (`tests/test_ai_log_YAZILAMAZSA_basari_DONMEZ_D256.py`, disk
+ * `/ai/log` yanıtı GERÇEK backend'den üretilen fikstürdür (`backend/server/tests/test_ai_log_YAZILAMAZSA_basari_DONMEZ_D256.py`, disk
  * korkuluğu yazımı reddederken GERÇEK uç) — jest Python koşturamaz; fikstür bayatlarsa o kapı KIRMIZI.
  * GERÇEK: AuthProvider, UserModeProvider (veterinarian), OperatorProvider (kayıtlı operatörsüz cihaz — Kural 2), AppNavProvider,
  * PatientGate, AiHubScreen (hastalık modülü), apiClient. Sahte: fetch, Supabase, dosya seçici, cihaz modülleri, abonelik

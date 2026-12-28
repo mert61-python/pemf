@@ -1,341 +1,341 @@
 # I18N — kaynak METNİ tarayan pytest kapıları (T13). ÜRETİLİR: `python tools/i18n/kapsam.py metin-tarayan` — elle düzenlemeyin.
 # Biçim: <test> [ÇEVRİLDİ]? :: <andığı yüzey dosyaları>. Parti bir dosyayı taşırken: grep "<dosya yolu>" tools/i18n/metin-tarayan-testler.txt
 # → listelenen her testi `tools/testkit/src/pemf_testkit/i18n_yardimci.py` ile çevir (KURALLAR §Metin tarayan kapı) — ZAYIFLATMA, SİLME; iki mutant.
-tests/test_18K_K1_nsis_estop_VARSAYILAN_port.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
-tests/test_18K_K3_dis_ag_kullanim_verisi_yok.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py :: launcher/core/src/flow.rs
-tests/test_C0_baslatici_SOZLESME_listesi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/auth.rs launcher/core/src/backend.rs launcher/core/src/dil.rs launcher/core/src/disk.rs launcher/core/src/extract.rs launcher/core/src/firewall.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/manifest.rs launcher/core/src/net.rs launcher/core/src/onbellek.rs
-tests/test_C0_paket_sozlesmesi_TEK_TABLO.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/common/paket_yollari.py
-tests/test_C6_frontend_agaci_TEK_YER.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/web/src/App.tsx frontend/web/src/config.ts
-tests/test_C7_testkit_kok_ve_yalitim.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_C8_backend_agaci_TEK_YER.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/paket_yollari.py
-tests/test_CH2_profil_BULUTA_S_SG8.py :: backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_CH3_gecmis_mT_BOLU5_Y152.py :: backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_CH4_akim_sensoru_TUMDEN_KAPALI_Y154.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/live_state.py backend/server/src/pemf_backend/headless_core.py
-tests/test_CT2c_ci_hizli_kume_KIP.py :: backend/server/src/pemf_backend/api/__init__.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/security/secrets_manager.py launcher/core/src/lib.rs
-tests/test_D1105_Y8_jest_bekcisi_backend_teyit_degisince_KOSAR.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/live_state.py
-tests/test_D190_sensor_grafigi_OLCULMEYEN_alan_eksene_GIRMEZ.py :: frontend/ui/src/components/visual/RealtimeChart.tsx
-tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py [ÇEVRİLDİ] :: frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx
-tests/test_D3I_teardown_inno_YANITLI_yavas_hata_ACIL_DURDURa_duser.py :: launcher/app/windows/hooks.nsi
-tests/test_D3_16_canli_dogrulanmis_PAROLA_yorumu_YAKALANIR.py :: frontend/ui/src/screens/AuthScreen.tsx
-tests/test_D3_20_site_CI_odeme_uclari_TIP_denetimi.py :: frontend/web/api/_lib/util.ts frontend/web/api/callback.ts frontend/web/api/cancel.ts frontend/web/api/webhook.ts
-tests/test_D6_62_deploy_README_betik_parametreleri_ve_build_yolu_GERCEK.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_DI2_ikiz_paketi_ve_APP_katmani.py :: backend/server/src/pemf_backend/common/paket_yollari.py
-tests/test_DI2_ikiz_v2_veri_ve_yayin.py :: backend/server/src/pemf_backend/field/ikiz_veri.py backend/server/src/pemf_backend/field/ikiz_yayini.py
-tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py :: launcher/app/ui/index.html launcher/core/src/install.rs
-tests/test_DY2_acil_durdurma_KESINTI_NEDENI_kayitta.py :: frontend/ui/src/utils/seansDegerEtiketi.ts
-tests/test_FK1b_Y422_fantom_bayraksiz_KEDI_ve_PETRI_kapilari_AYNEN.py :: backend/server/src/pemf_backend/api/ai_router.py launcher/core/src/install.rs
-tests/test_GA_B5_surucu_denetleyici.py :: backend/server/src/pemf_backend/modules/modul_denetleyici.py
-tests/test_GK_guncelleme_onayi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/core/src/guncelleme_onayi.rs
-tests/test_GY_B5_kurtarma_kodu_KOMUT_SATIRINA_yazdirilmaz.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
-tests/test_HU242_1_hotspot_parolasi_CIHAZ_BASINA_Y538.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/auth.py
-tests/test_I18NI_ai_pro_hedef_etiketi_istek_dilinde.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/aipro/HedefSecici.tsx
-tests/test_I18NI_android_bildirim_metni_katalogdan.py :: frontend/ui/modules/apk-installer/index.ts frontend/ui/src/services/mobileUpdate.ts
-tests/test_I18NI_bayrak_acik_K2_nsis.py :: launcher/app/windows/hooks.nsi
-tests/test_I18NI_fgs_yuz_yok_degeri_pdf_dilinde.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_I18NI_kritik_liste_tamligi.py :: frontend/ui/src/components/ui/EstopMandalBandi.tsx
-tests/test_I18NI_ts_yorum_soyucusu_dizgiyi_yorum_saymaz.py :: frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_IH_22_ikinci_hesap_paylasim_karti.py :: launcher/app/ui/index.html
-tests/test_INCB27_alan_haritasi_ve_ODAK_yollari_GERCEK_yeri_soyler.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/screens/ControlScreen.tsx
-tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
-tests/test_INCD43_kaldirma_kutusu_GERCEK_silme_yollari.py :: launcher/app/windows/hooks.nsi
-tests/test_INCE12_auth_router_OLU_yardimci_YOK.py :: backend/server/src/pemf_backend/api/auth_router.py
-tests/test_INCE21_hotspot_kilidi_SURE_SINIRLI.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_INC_A48_saha_surum_yolu.py :: frontend/ui/src/components/domain/SystemInfoPanel.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/services/updates.ts
-tests/test_INC_A57_tanitim_gecmis_alanlari.py :: backend/server/src/pemf_backend/database/thdb_seans.py frontend/ui/src/ogretici/tanitimKarti.ts
-tests/test_KD_kalibrasyon_uclari_ve_surus_kapisi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
-tests/test_KD_kamera_acilisi_MSMF_giris_noktasi.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_KP2_A4_pragma_etiketleri_SAYILI.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/cabin/kamera_kimligi.py backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/reports/kurtarma_belgesi.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/security/secrets_manager.py
-tests/test_KP2_jeton_kenar_yollari.py :: backend/server/src/pemf_backend/security/jeton.py
-tests/test_KP2_kabin_kamerasi_hata_yollari.py :: backend/server/src/pemf_backend/cabin/kabin_kamerasi.py
-tests/test_KP2_patient_database_hata_yollari.py :: backend/server/src/pemf_backend/database/patient_database.py
-tests/test_KP2_settings_router_hata_yollari.py :: backend/server/src/pemf_backend/api/settings_router.py
-tests/test_KP3_be_mqtt_model_kollari.py :: backend/server/src/pemf_backend/ai/model_downloader.py backend/server/src/pemf_backend/network/mqtt_kimlik.py
-tests/test_KP3_be_sema_kollari.py :: backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_KP3_be_yardimci_kollari_2.py :: backend/server/src/pemf_backend/ai/ai_client.py
-tests/test_KP3_be_yedek_kollari.py :: backend/server/src/pemf_backend/database/yedek_dosyasi.py backend/server/src/pemf_backend/maintenance/backup_recovery.py
-tests/test_KP3_main_rs_kapsam_siniflari.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_KP5_istemci_site_etiketleri_SAYILI.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/KabinKalibrasyonPaketi.tsx frontend/ui/src/components/domain/KabinKalibrasyonuKarti.tsx frontend/ui/src/components/domain/KabinKamerasiKarti.tsx frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/components/domain/OperatorSwitcher.tsx frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/components/domain/SurusKipiSecici.tsx frontend/ui/src/components/ui/JetonRozeti.tsx frontend/ui/src/components/ui/NotificationCenter.tsx frontend/ui/src/config/entitlement.ts frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/moduller/yukleyiciler.ts frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/SettingsScreen.tsx frontend/ui/src/services/apiClient.ts frontend/ui/src/services/desktopSession.ts frontend/ui/src/services/discovery.ts frontend/ui/src/services/updates.ts frontend/ui/src/services/wsClient.ts frontend/ui/src/tembelEkranlar.ts frontend/ui/src/theme/fonts.ts frontend/web/api/callback.ts frontend/web/api/webhook.ts frontend/web/src/components/AppScreenshots.tsx frontend/web/src/components/DownloadStats.tsx frontend/web/src/lib/usageStats.ts frontend/web/src/pages/Pricing.tsx
-tests/test_KP_ai_router_analiz_uclari.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_KP_api_server_ai_seans_kalanlar.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_KP_api_server_ithal_ani.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_KP_auth_token_ve_fail_closed_kollari.py :: backend/server/src/pemf_backend/security/auth.py
-tests/test_KP_backend_service_acilis_yardimcilari.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_KP_credential_manager_davranisi.py :: backend/server/src/pemf_backend/security/credential_manager.py
-tests/test_KP_headless_db_maintenance_yasam_ve_hata_dallari.py :: backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
-tests/test_KP_headless_services_mosquitto_gozetimi.py :: backend/server/src/pemf_backend/network/headless_services.py
-tests/test_KP_production_config_yukleme_ve_anahtar.py :: backend/server/src/pemf_backend/common/production_config_manager.py
-tests/test_KP_secrets_manager_hata_kollari.py :: backend/server/src/pemf_backend/security/secrets_manager.py
-tests/test_KP_sensor_kaydedici_gun_ve_hata_kollari.py :: backend/server/src/pemf_backend/device/sensor_kaydedici.py
-tests/test_KP_sqlcipher_util_goc_ve_kilit_kollari.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
-tests/test_KP_sync_worker_bulut_senkron.py :: backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_KP_system_router_hata_kollari.py :: backend/server/src/pemf_backend/api/system_router.py
-tests/test_KP_tunnel_manager_tunel_yasam_dongusu.py :: backend/server/src/pemf_backend/network/tunnel_manager.py
-tests/test_KP_update_manager_ota_hata_kollari.py :: backend/server/src/pemf_backend/update/update_manager.py
-tests/test_KRD1_guncellemeden_sonra_eslesme_SURER_KALICI.py :: launcher/core/src/install.rs
-tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py :: frontend/ui/src/services/tanitimGecidi.ts
-tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py :: frontend/ui/src/config/firma.ts
-tests/test_OTB_T9b_TUM_PETRI_seans_MODU.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py :: backend/server/src/pemf_backend/common/paket_yollari.py
-tests/test_R4C_baslatici_BAYAT_gostergeler.py :: launcher/app/src/kabuk.rs
-tests/test_SHP13_ekran_taramasi_KAPI.py :: frontend/ui/src/components/domain/AyarBolumListesi.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/config/access.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/GecmisScreen.tsx frontend/ui/src/types/domain.ts
-tests/test_SHP1_baslatici_DURAKLATILAN_indirmede_DEVAM_ET_gorunur.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_SHP22_cihaz_bildirimi_ESLEME_yapi.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
-tests/test_SHP3_baslatici_PENCERE_acildi_yalniz_YUKLENINCE.py :: launcher/core/src/backend.rs
-tests/test_S_LN5_cok_hesapli_klinik_KURULUM_BELGESINDE.py :: launcher/core/src/install.rs launcher/core/src/paylasim.rs
-tests/test_T2D2_kabin_kamerasi_SECIMI_ve_1080p.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_T3_Y191_petri_YOLO_guven_esigi_0_6.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py
-tests/test_T3_Y193_petri_YALNIZ_PLAKA_ret_metni.py :: backend/server/src/pemf_backend/ai/ai_kapi_metni.py
-tests/test_TA_T5_cihaz_kodu_8_karakter.py :: frontend/ui/src/services/pairing.ts
-tests/test_TD3_estop_kartin_STOP_NACKi_teyit_DEGILDIR.py [ÇEVRİLDİ] :: frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/hooks/useTeardownGuard.ts frontend/ui/src/services/emergencyStop.ts
-tests/test_TD9_canli_kip_jetonu_DAKIKA_basina_Y148.py :: frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/canliKare.ts
-tests/test_TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_Tb_stm_yak_STLINK_seri_no_ile_secer_T3.py :: backend/server/src/pemf_backend/update/stm_yakma.py
-tests/test_UX062_baslatici_HAZIR_ekrani_sade_yedek_HAFTADA_bir.py :: launcher/app/src/kabuk.rs
-tests/test_UX064_baslatici_kaldirma_YOLU_ayrintida.py :: frontend/ui/src/components/ui/SecimCubugu.tsx
-tests/test_UX065_baslatici_RENK_birligi.py :: frontend/ui/src/theme/tokens.ts
-tests/test_UX078_baslatici_on_degerlendirme_dili.py :: frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/config/access.ts
-tests/test_YC0_Y370_surum_2_4_0_GECISI.py :: launcher/core/src/manifest.rs
-tests/test_YC0b_telefon_versionCode_LE2_test_derlemesini_GECER.py :: frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/services/mobileUpdate.ts
-tests/test_YC1c_Y439_kapsam_TOLERANSI.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_YH_A2_seans_pdf_TEDAVI_yok_Y163.py :: backend/server/src/pemf_backend/reports/pdf_report_generator.py
-tests/test_YH_A4_baslatici_HAZIR_metni_GERCEGI_soyler.py :: launcher/app/src/kabuk.rs
-tests/test_YH_B5_auth_sayfa_dagitim.py :: frontend/ui/auth-pages/reset.html frontend/ui/auth-pages/verified.html
-tests/test_YH_C2_runbook_jeton_defteri_bozuk.py :: backend/server/src/pemf_backend/security/jeton.py
-tests/test_YH_D1_surum_adayi_yerel_kurulumu_ezmez.py :: launcher/core/src/flow.rs launcher/core/src/manifest.rs
-tests/test_YH_D1_surum_notlari_iki_dil.py :: frontend/ui/src/services/mobileUpdate.ts
-tests/test_YH_SYH1_buildId_CALISAN_paketi_soyler.py :: launcher/core/src/install.rs
-tests/test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py :: launcher/app/windows/hooks.nsi
-tests/test_YH_Y296_etkilesimli_kaldirma_ISARETSIZ_backend_port_SILINIR.py :: launcher/app/windows/hooks.nsi
-tests/test_YLI_A3_9_launcher_yakma_metinleri_KRITIK.py :: launcher/app/src/main.rs launcher/app/ui/index.html
-tests/test_YLI_O1_kaldirma_onayi_NSIS_kutusuyla_TUTARLI.py :: launcher/app/windows/hooks.nsi
-tests/test_acil_durdurma_gecmiste_gorunur.py :: backend/server/src/pemf_backend/api/system_router.py
-tests/test_acilis_DB_acilamasa_ACIL_DURDUR_yasar.py :: launcher/app/src/main.rs
-tests/test_agir_import_YARIS_YOK.py :: backend/server/src/pemf_backend/ai/agir_import.py backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
-tests/test_ai_analiz_hasta_kimligi.py :: frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/sonAnaliz.ts
-tests/test_ai_analiz_pdf.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_ai_donanim_rozeti_gurultusu.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_ai_gomulu_gpu_paritesi.py :: backend/server/src/pemf_backend/ai/ai_client.py backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_ai_gorsel_kodlama_kalitesi.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_ai_gorsel_sahne_capalari.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/ui/GorselSahne.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/kameraKutusu.ts
-tests/test_ai_hazirlik_envanteri.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_ai_kare_boyutu.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/utils/kameraKutusu.ts
-tests/test_ai_mikroservis_modalite_kapisi.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_ai_panel_yayini.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py :: launcher/core/src/install.rs
-tests/test_ai_pro_arayuz_profil_tablosu.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/aiProProfilleri.ts frontend/ui/src/components/domain/aipro/HedefSecici.tsx frontend/ui/src/components/domain/aipro/KalibrasyonRozeti.tsx frontend/ui/src/components/domain/aipro/ModelSecimKartlari.tsx frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_ai_pro_asamali_akis.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/AiProPanel.tsx
-tests/test_ai_pro_red_gerekcesi_ETIKETI_gercegi_soyler_C2_1_14.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/AiSpecApprovalModal.tsx
-tests/test_ai_pro_saglayici_delegasyon.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py
-tests/test_ai_pro_surus_degismezleri.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py backend/server/src/pemf_backend/api/ai_router.py
-tests/test_ai_pro_web_hazirlik.py :: frontend/ui/src/components/domain/AiProPanel.tsx
-tests/test_ai_servis_8100_kapisi.py :: backend/server/src/pemf_backend/ai/image_domain.py backend/server/src/pemf_backend/api/ai_router.py
-tests/test_alan_anahtari_ICE_AKTARMADA_alinmaz_A21.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_allowed_hosts_rebinding.py :: launcher/core/src/install.rs
-tests/test_api_port_HATA_metni_IKI_kurulum_yolunda_DOGRU_DEV_D5a.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_arayuz_yazi_olcegi_kapisi.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/components/domain/SessionProgressCard.tsx frontend/ui/src/theme/fonts.ts frontend/ui/src/theme/tokens.ts
-tests/test_arkaplan_indirme_gostergesi.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_at_rest_encryption_rollout.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py launcher/core/src/install.rs
-tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py :: backend/server/src/pemf_backend/api/settings_router.py backend/server/src/pemf_backend/common/production_config_manager.py
-tests/test_backend_bayat_yorum_48C_interlock_landmark_YOK_L1_7_2.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
-tests/test_bakim_TEK_silici_sensor_sozlesmesi_D244.py :: backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
-tests/test_bayat_cihaz_gorunur.py :: frontend/ui/src/services/deviceRegistry.ts
-tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/network/auto_discovery.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/security/credential_manager.py
-tests/test_belge_etiketleri_bayatlamaz.py :: backend/server/src/pemf_backend/device/live_state.py
-tests/test_belge_kucuk_bayatliklar_D6_71.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/live_state.py
-tests/test_betikler_ACILIYOR.py :: backend/server/src/pemf_backend/security/secrets_manager.py backend/server/src/pemf_backend/security/source_crypto.py
-tests/test_bobin_sayisi_tek_kaynak.py :: frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/services/bobinGorunurlugu.ts
-tests/test_bobin_topolojisi.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
-tests/test_bozuk_sayisal_bayrak_ESTOP_OLDURMEZ.py :: backend/server/src/pemf_backend/security/entitlement.py backend/server/src/pemf_backend/security/jeton.py launcher/core/src/backend.rs
-tests/test_build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428.py :: backend/server/src/pemf_backend/api/system_router.py
-tests/test_build_tools_belge_ve_operator_iletisi_GERCEK_D6_51.py :: backend/server/src/pemf_backend/security/source_crypto.py
-tests/test_bulut_coklu_klinik_izolasyonu.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_bulut_envanteri_dev_etiketi.py :: backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_bulut_kayit_durumu.py :: frontend/ui/src/services/bulutKayit.ts
-tests/test_c_soy_PYTHON_kaynagina_UYGULANMAZ_OB1.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py
-tests/test_c_soy_PYTHON_kaynagini_CALISMA_ANINDA_reddeder_C2_2_6.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py frontend/ui/src/components/domain/ObservationNotesModal.tsx
-tests/test_calisma_ani_pip_yasagi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/event_bus.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_cekirdek_model_cozumu.py :: launcher/core/src/install.rs
-tests/test_changelog_buildid_etiketi.py :: launcher/core/src/flow.rs launcher/core/src/install.rs
-tests/test_ci_bagimlilik_kapanisi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/jeton.py
-tests/test_ckd_kategorik_SOZLUK_DISI_deger_REDDEDILIR_D6_20.py :: frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_client_arayuz_sade_dil.py [ÇEVRİLDİ] :: launcher/app/ui/index.html
-tests/test_cv_ortak_tek_uygulama.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_data_dir_migration.py :: launcher/core/src/install.rs
-tests/test_database_README_ve_karisim_basliklari_GERCEK_D6_60.py :: backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/session/session_manager.py
-tests/test_dema_README_GERCEGI_anlatir_L1_7_7.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_dema_iletileri_P1.py [ÇEVRİLDİ] :: frontend/dema-simulator/src/App.tsx frontend/dema-simulator/src/main.tsx frontend/web/src/App.tsx frontend/web/src/main.tsx
-tests/test_denetim_kalan_maddeler_OLCULDU.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_destek_adresi_tek_kaynak.py :: frontend/ui/src/config/firma.ts frontend/web/src/components/DownloadButtons.tsx frontend/web/src/pages/Download.tsx
-tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_disa_aktarim_diske_kaydet.py :: launcher/app/src/main.rs
-tests/test_dogrulama_durum_celiskisi.py :: backend/server/src/pemf_backend/backend_service.py launcher/core/src/install.rs
-tests/test_dokunma_hedefi_kapisi.py :: frontend/ui/src/components/ui/Chip.tsx frontend/ui/src/components/ui/IconButton.tsx
-tests/test_dongu_hata_bildirimi_OLDURMEZ.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/field/efield_live.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/network/tunnel_manager.py backend/server/src/pemf_backend/update/update_manager.py
-tests/test_duz_metin_db_KARANTINAYA_ALINMAZ.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_duz_metin_yedek_bayragi_tek_ad.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py launcher/core/src/backend.rs
-tests/test_efield_canli_WS_yayini_Y212.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_elle_aynalar_ESIT.py :: backend/server/src/pemf_backend/ai/klinik_asgari.py backend/server/src/pemf_backend/maintenance/data_export.py frontend/ui/src/components/domain/BackupPassphraseDialog.tsx frontend/ui/src/config/firma.ts frontend/ui/src/services/desktopSession.ts frontend/ui/src/services/supabaseAuth.ts frontend/ui/src/utils/ckdOnKontrol.ts frontend/web/src/config.ts launcher/app/src/kabuk.rs launcher/app/ui/index.html launcher/core/src/auth.rs
-tests/test_eslint_commit_kapisi_YS1d.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/app/_layout.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/utils/kontrolHafizasi.ts frontend/web/src/App.tsx
-tests/test_esp_ack_basari_gorunurlugu.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/services/wsClient.ts
-tests/test_esp_gozetimsiz_sure_kapagi.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py
-tests/test_esp_komut_kimligi_FIRMWARE_modeli.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
-tests/test_estop_erisimi_2026_09_04.py [ÇEVRİLDİ] :: frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/hooks/useStmBelirsiz.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/services/bobinGorunurlugu.ts
-tests/test_firmware_bayat_yorum_48C_interlock_YOK_L1_7_2.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
-tests/test_firmware_frekans_artisi_duty.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
-tests/test_firmware_manager.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_firmware_manifest_KURAL_YOK_ayrimi_D156.py :: backend/server/src/pemf_backend/update/update_manager.py
-tests/test_frontend_tek_kaynak.py :: frontend/ui/src/services/agTanisi.ts frontend/ui/src/utils/sesYukleme.ts launcher/core/src/flow.rs
-tests/test_gitleaks_config_derlenir.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_goc_yarim_kalirsa_db_kaybolmaz.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_goc_yedegi_KOLON_gocunden_SONRA_belge_GERCEK_D6_61.py :: backend/server/src/pemf_backend/database/thdb_sema.py
-tests/test_guncelleme_kurulum_kilidi.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/core/src/install.rs
-tests/test_guncelleme_uclari_yetki.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/update_router.py
-tests/test_guven_siniri_belgesi_VARSAYILAN_kurulum_D6_05.py :: backend/server/src/pemf_backend/api/patient_router.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/security/auth.py
-tests/test_gzip_sikistirma.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_hasta_LISTESI_okunamazken_BOS_demez_D266b.py :: backend/server/src/pemf_backend/api/patient_router.py frontend/ui/src/screens/PatientScreen.tsx
-tests/test_hasta_arama_turkce.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/reports/pdf_report_generator.py frontend/ui/src/utils/aramaNormalize.ts
-tests/test_hata_mesaji_anlasilir.py [ÇEVRİLDİ] :: launcher/core/src/flow.rs launcher/core/src/net.rs
-tests/test_hotspot_autostart.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/backend_service.py frontend/ui/src/components/domain/GatewayStatusPanel.tsx
-tests/test_i18n_acil_durdur_kritik_desen_her_yerde.py :: frontend/ui/src/components/domain/SessionProgressCard.tsx frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/kritik.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx
-tests/test_i18n_ai_etiket_K7.py :: backend/server/src/pemf_backend/reports/ai_rapor_ogeleri.py frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/aiDetail.ts
-tests/test_i18n_anahtar_K3.py [ÇEVRİLDİ] :: frontend/ui/src/utils/seansDegerEtiketi.ts
-tests/test_i18n_araclar.py :: backend/server/src/pemf_backend/ai/klinik_asgari.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/session/seans_durum.py frontend/dema-simulator/src/App.tsx frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/screens/AuthScreen.tsx frontend/web/src/App.tsx frontend/web/src/pages/Home.tsx launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi
-tests/test_i18n_auth_sayfa.py :: frontend/ui/auth-pages/reset.html frontend/ui/auth-pages/verified.html
-tests/test_i18n_esle_K1.py :: launcher/app/windows/hooks.nsi
-tests/test_i18n_estop_mandali_eylem_kodu.py :: frontend/ui/src/components/ui/EstopMandalBandi.tsx frontend/ui/src/types/domain.ts
-tests/test_i18n_kritik_K5.py :: frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/kritik.ts
-tests/test_i18n_launcher_altyapi.py :: launcher/app/src/kabuk.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/dil.rs
-tests/test_i18n_paket_K6.py :: backend/server/src/pemf_backend/common/ceviri.py frontend/dema-simulator/src/i18n/index.ts frontend/dema-simulator/src/main.tsx frontend/ui/app/_layout.tsx frontend/ui/src/i18n/index.ts frontend/ui/src/i18n/kaynaklar.ts frontend/web/src/i18n/index.ts frontend/web/src/i18n/kaynaklar.ts frontend/web/src/main.tsx launcher/app/ui/index.html launcher/core/src/dil.rs
-tests/test_i18n_parti_araclari.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/dema-simulator/src/i18n/bayrak.ts frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/bayrak.ts frontend/ui/src/i18n/kaynaklar.ts frontend/ui/src/screens/ControlScreen.tsx frontend/web/src/App.tsx frontend/web/src/i18n/bayrak.ts frontend/web/src/i18n/kaynaklar.ts frontend/web/src/pages/Legal.tsx launcher/app/windows/hooks.nsi
-tests/test_i18n_sabit_metin_K2.py :: frontend/ui/src/screens/AuthScreen.tsx
-tests/test_i18n_sunucu_altyapi.py :: backend/server/src/pemf_backend/common/ceviri.py
-tests/test_inno_kod_derlenir.py :: launcher/app/windows/hooks.nsi
-tests/test_inno_kurulum_bobin_guvenligi.py :: backend/server/src/pemf_backend/backend_service.py launcher/app/windows/hooks.nsi
-tests/test_install_backend_service_PORT_DOLU_servise_DOKUNMADAN_durur_D5M2.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_internetsiz_ve_esp_kapali.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/patient_database.py
-tests/test_iptal_duraklatilmisken.py :: launcher/app/src/main.rs
-tests/test_jest_sanal_mock_KURULU_pakette_YOK_KP6.py :: frontend/ui/src/services/discovery.ts
-tests/test_jeton_belgeleri_KOD_anahtariyla_ayni_D6_45.py :: backend/server/src/pemf_backend/security/jeton.py
-tests/test_jeton_yoneticisi.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/web/src/config.ts
-tests/test_kabuk_bantlari_TEK_OLCU_D5_08.py :: frontend/ui/src/components/ui/AppShell.tsx
-tests/test_kabuk_ic_scrollview_kapisi.py :: frontend/ui/src/components/domain/DevicePairingGuide.tsx frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/GecmisScreen.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/SensorMonitorScreen.tsx frontend/ui/src/screens/SettingsScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx
-tests/test_kalan_davranissal.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
-tests/test_kaldirma_KVKK_konumu_ve_BAGLAM_L7.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
-tests/test_kaldirma_baglam_ve_sira_YORUMSUZ.py :: launcher/app/windows/hooks.nsi
-tests/test_kaldirma_tam_temizlik.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/firewall.rs
-tests/test_kaldirma_yedek_kaydi_PS51_TURKCE_yol_E2_2_2.py :: launcher/core/src/install.rs
-tests/test_kaldirma_yetim_surec_temizligi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/network/headless_services.py launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/backend.rs
-tests/test_kapanan_seans_KURTARMADA_yeniden_MUHURLENMEZ_C2_2_4.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_kapanis_durdurmasi_BOSTA_mandal_DISKE_yazilmaz.py :: launcher/core/src/backend.rs
-tests/test_kapsam_sahipligi.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/session_router.py frontend/ui/src/components/domain/PatientGate.tsx frontend/ui/src/ogretici/tanitimKarti.ts frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx frontend/ui/src/utils/patientScope.ts frontend/ui/src/utils/sonAnaliz.ts
-tests/test_karantina_ANAHTAR_YOKKEN_sifreli_DB_KORUNUR_D204.py :: backend/server/src/pemf_backend/database/patient_database.py
-tests/test_karantina_okuyucu_tuglalastirmaz.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
-tests/test_kayit_suresi_dst.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_kesif_kesintisi_ve_sir_tekilligi.py :: backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/zeroconf_singleton.py backend/server/src/pemf_backend/security/secrets_manager.py
-tests/test_kimlik_db_oneki_iki_dilde_P1.py :: frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/context/OperatorContext.tsx frontend/ui/src/utils/canliKare.ts frontend/ui/src/utils/patientScope.ts
-tests/test_klemp_anlatimi_UCLU_AYRIM_D6_04.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/stm32_protocol_limits.py backend/server/src/pemf_backend/security/entitlement.py
-tests/test_kok_capasi_derinlikten_bagimsiz.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/reports/pdf_report_generator.py
-tests/test_konsol_penceresi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/gizli_surec.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/security/secrets_manager.py
-tests/test_kor_handler_siniflandirici_STACK_INFO_ve_OLU_dal_E2313.py :: backend/server/src/pemf_backend/backend_service.py
-tests/test_kpi_grafik_kapisi.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx
-tests/test_kullanim_sayaci_DEV_satirlarini_SAYMAZ_D6_13.py :: backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_kurtarma_EXE_yolu_LAUNCHERla_ayni_ve_GOSTER_tam_anahtar_basmaz_E238.py :: launcher/core/src/install.rs launcher/core/src/platform.rs
-tests/test_kurtarma_kodu_AYNI_metin_degisince_E2_1_9.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py
-tests/test_kurtarma_zarfi_saglamlik.py :: backend/server/src/pemf_backend/maintenance/support_bundle.py
-tests/test_kurulum_kilidi_tum_akislarda.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_kvkk_transfer_claims.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/system_router.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/maintenance/kvkk_anonimlestirme.py backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_launcher_FIRMWARE_GERI_ALMA_Y16_Y81_L2.py :: launcher/app/src/main.rs launcher/core/src/backend.rs
-tests/test_launcher_firewall_testleri_GERCEK_guvenlik_duvarini_OKUMAZ_D5.py :: launcher/core/src/firewall.rs
-tests/test_launcher_indirme_denetimi.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_launcher_izin_ver_sarmalayici_GOLGE_cikis_kodu_D5_J3.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_launcher_kilavuz_profil_ve_baglanti_GERCEGI_D6_68.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/device/live_state.py
-tests/test_launcher_nsis_iletileri_P1.py :: launcher/app/windows/hooks.nsi
-tests/test_launcher_onay_geri_alma_DALLARA_pinli.py :: launcher/app/src/main.rs
-tests/test_launcher_responsive_kapisi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html
-tests/test_launcher_rust_cekirdek_iletileri_P1.py :: launcher/core/src/flow.rs
-tests/test_launcher_rust_uygulama_iletileri_P1.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
-tests/test_launcher_site_yol_sozlesmesi.py :: frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx frontend/web/src/context/AuthModal.tsx frontend/web/src/pages/AuthRoute.tsx launcher/app/ui/index.html
-tests/test_linux_runtime_YOKLUGU_karardir.py :: launcher/core/src/manifest.rs
-tests/test_literatur_hedef_sozlesmesi.py :: frontend/ui/src/screens/ControlScreen.tsx
-tests/test_loglayan_ama_KOR_handler_YOK.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/production_config_manager.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py backend/server/src/pemf_backend/database/thdb_denetim.py backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/support_bundle.py backend/server/src/pemf_backend/maintenance/telemetry.py backend/server/src/pemf_backend/network/auto_discovery.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/mqtt_kimlik.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/network/tunnel_manager.py backend/server/src/pemf_backend/network/zeroconf_singleton.py backend/server/src/pemf_backend/reports/pdf_report_generator.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/session/session_manager.py backend/server/src/pemf_backend/update/firmware_manager.py
-tests/test_make_base_zip_single_truth.py :: backend/server/src/pemf_backend/common/path_utils.py
-tests/test_manifest_degismeyen_paket_url.py :: launcher/core/src/manifest.rs launcher/core/src/net.rs
-tests/test_mikroservis_zarf_paritesi.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_modal_kaydirilabilir_kapisi.py [ÇEVRİLDİ] :: frontend/ui/src/components/UpgradeModal.tsx frontend/ui/src/components/domain/AiSpecApprovalModal.tsx frontend/ui/src/components/ui/GorselSahne.tsx frontend/ui/src/components/ui/ScrollableModalCard.tsx
-tests/test_model_sha_gecersiz_kilma_sirasi.py :: launcher/core/src/flow.rs
-tests/test_mt_dose_honesty.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/reports/pdf_report_generator.py frontend/ui/src/screens/ControlScreen.tsx
-tests/test_multipart_alan_limiti.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_nsis_estop_IMZASI_YLI_A3_3.py :: launcher/app/windows/hooks.nsi launcher/core/src/backend.rs
-tests/test_nsis_mosquitto_LAUNCHER_KOKU_YLI_A3_4.py :: launcher/app/src/main.rs launcher/app/windows/hooks.nsi
-tests/test_ota_host_pini_PYTHON_RUST_aynasi_D1109.py :: backend/server/src/pemf_backend/update/update_manager.py launcher/core/src/net.rs
-tests/test_oturum_rotasyonu_bagli.py :: frontend/ui/src/services/desktopSession.ts launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/core/src/backend.rs launcher/core/src/secret_store.rs
-tests/test_pdf_turkce_karakter.py :: backend/server/src/pemf_backend/reports/pdf_report_generator.py
-tests/test_pemf_simulate_tek_kaynak.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_periyodik_guncelleme_kontrolu.py [ÇEVRİLDİ] :: launcher/app/src/main.rs launcher/core/src/flow.rs launcher/core/src/install.rs
-tests/test_petri_ayar_parametreleri.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_petri_plausibility.py :: backend/server/src/pemf_backend/ai/image_domain.py
-tests/test_pii_retention_gate.py :: backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/live_state.py
-tests/test_prod_readiness_fixes.py :: backend/server/src/pemf_backend/network/sync_worker.py
-tests/test_profil_ayrimi_SG_G1_G2.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/database/profil.py frontend/ui/src/PemfApp.tsx frontend/ui/src/context/UserModeContext.tsx frontend/ui/src/screens/AiHubScreen.tsx
-tests/test_profil_modul_haritasi.py :: launcher/core/src/install.rs
-tests/test_profil_paketi_kok_dosyalari.py :: launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/extract.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/secret_store.rs
-tests/test_readme_tum_yollar_COZULUR_S242_6.py :: backend/server/src/pemf_backend/common/paket_yollari.py backend/server/src/pemf_backend/device/live_state.py
-tests/test_recovery_reachable.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/maintenance/backup_recovery.py
-tests/test_renal_xai_kararsizlik_MUTLAK_olcek_D6_64.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_resolve_device_SIRSIZ_dal_belgede_DOGRU_D6_14.py :: frontend/ui/src/services/deviceRegistry.ts
-tests/test_responsive_grafik_kapisi.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/components/visual/RealtimeChart.tsx frontend/ui/src/components/visual/chartLayout.ts frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/screens/SensorMonitorScreen.tsx frontend/ui/src/utils/kameraKutusu.ts
-tests/test_rollback_wal_temizligi.py :: backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/security/auth_db.py
-tests/test_runbook_GOC_GERI_ALMA_kenar_dosyalari_Y128.py :: backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_runtime_geri_alma_dongusu_bagli.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/core/src/flow.rs
-tests/test_saglik_db_kapisi_bagli.py :: launcher/app/src/main.rs launcher/core/src/backend.rs
-tests/test_sahte_basarili_seans.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/SessionDetailModal.tsx
-tests/test_scratch_endpoint.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_seans_durum_etiketi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/database/treatment_history_db.py frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/utils/seansSatiri.ts
-tests/test_seans_mod_hedef_etiketi_P1.py :: backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/reports/pdf_report_generator.py backend/server/src/pemf_backend/session/seans_durum.py frontend/ui/src/utils/seansDegerEtiketi.ts
-tests/test_seans_sablonlari_SHP24.py :: backend/server/src/pemf_backend/api/seans_sablonu_router.py frontend/ui/src/services/therapyLimits.ts
-tests/test_secrets_manager_LINUX_kalici_makine_kimligi_D412.py :: backend/server/src/pemf_backend/security/secrets_manager.py
-tests/test_self_update_ekran_kilidi.py :: launcher/app/src/main.rs
-tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/thdb_sema.py
-tests/test_sensor_kaydedici.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/sensor_kaydedici.py
-tests/test_sessiz_yutma_TEHLIKELI_DEGIL.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/database/sqlcipher_util.py
-tests/test_sifresiz_DB_uyarisi_PII_DUZ_yazildigini_soyler_D6_11.py :: backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_silinecek_sanilan_dizinler_CANLI.py :: backend/server/src/pemf_backend/ai/__init__.py backend/server/src/pemf_backend/api/api_server.py
-tests/test_sim_GERCEGI_ASMAZ.py :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/CoilParameterPanel.tsx
-tests/test_site_baslatici_maketi_profil_adlari_SON.py :: frontend/web/src/components/LauncherMock.tsx
-tests/test_site_guvenlik_iddiasi_URUNLE_ayni_D6_32.py :: backend/server/src/pemf_backend/api/api_server.py
-tests/test_site_paket_boyutlari.py :: frontend/web/src/config.ts launcher/core/src/disk.rs
-tests/test_site_yasal_son_guncelleme_MUHURLU_D6_33.py :: frontend/web/src/config.ts frontend/web/src/pages/Legal.tsx
-tests/test_sqlcipher_anahtar_YERI_belge_ve_ileti_D6_09.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
-tests/test_sqlcipher_goc_govdesi_belgesi_D6_10.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/database/yedek_dosyasi.py
-tests/test_stm32_source_parity.py :: backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/stm32_protocol_limits.py
-tests/test_stm_firmware_uyum_kapisi.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/headless_core.py
-tests/test_stm_kimlik_betigi_PAKET_BOYU_BAYATLAMAZ.py :: backend/server/src/pemf_backend/device/stm32_kimlik.py
-tests/test_stm_sifirlama_yayini_TEK_YARDIMCI.py :: backend/server/src/pemf_backend/headless_core.py
-tests/test_stm_uyumluluk_denetimi_2026_09_03.py :: backend/server/src/pemf_backend/api/system_router.py backend/server/src/pemf_backend/device/live_state.py
-tests/test_stm_yak_GUVENLIK.py :: backend/server/src/pemf_backend/update/stm_yakma.py
-tests/test_supabase_okuma_rpc_uzerinden.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/ui/src/context/EntitlementContext.tsx frontend/web/api/_lib/util.ts
-tests/test_supabase_sql_invariants.py :: backend/server/src/pemf_backend/security/jeton.py
-tests/test_surum_kaymasi_guvenlik_sozlesmesi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/SurumFarkiBanner.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/hooks/useDonanimCalisiyor.ts frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/services/apiClient.ts frontend/ui/src/services/backendKonumu.ts frontend/ui/src/services/config.ts frontend/ui/src/services/discovery.ts frontend/ui/src/services/pairing.ts frontend/ui/src/services/wsClient.ts
-tests/test_surum_notu_A47_termal_koruma_iddiasi_SON.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
-tests/test_tam_temizlik_JETON_uc_yol_ve_ESKI_kurulum_kaydi_E2_2_5.py :: backend/server/src/pemf_backend/security/jeton.py
-tests/test_tasinmis_dizin_calisan_kodda_YOK.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/paket_yollari.py backend/server/src/pemf_backend/modules/modul_surucu.py backend/server/src/pemf_backend/security/auth.py frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx
-tests/test_teardown_kimlik_dogrulama.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/security/secrets_manager.py
-tests/test_teardown_ve_nssm_DAVRANIS_pwsh.py :: launcher/app/windows/hooks.nsi
-tests/test_tedavi_db_bolunmus_KALIR.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py backend/server/src/pemf_backend/database/thdb_bakim.py backend/server/src/pemf_backend/database/thdb_denetim.py backend/server/src/pemf_backend/database/thdb_outbox.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/thdb_telemetri.py backend/server/src/pemf_backend/database/treatment_history_db.py
-tests/test_tier_kullandikca_tanimi.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/web/src/config.ts
-tests/test_tools_belge_ve_teshis_GERCEK_D6_55.py :: backend/server/src/pemf_backend/device/stm32_transport.py
-tests/test_toplu_silme.py :: frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx frontend/ui/src/services/topluSilme.ts
-tests/test_ui_termal_interlock_iddiasi_YOK_A47_L1_7_2.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx
-tests/test_update_rollback.py :: launcher/core/src/net.rs
-tests/test_uretici_kimligi.py :: frontend/web/src/config.ts
-tests/test_uretimin_cozdugu_agirlik_PAKETTE_agactan_bagimsiz_4B24.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_version_visibility.py :: frontend/web/src/config.ts launcher/core/src/install.rs
-tests/test_xai_kalan_a_grubu.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_xai_ses_BOS_harita_AI1_X7.py :: backend/server/src/pemf_backend/api/ai_router.py
-tests/test_yayin_runbook_etiketi.py :: launcher/core/src/net.rs
-tests/test_yedek_sayaclari.py :: frontend/ui/src/screens/SettingsScreen.tsx
-tests/test_yukleme_bicimi_belgesi_D413_sonrasi_4B31.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/security/encrypted_import.py
+launcher/tests/test_18K_K1_nsis_estop_VARSAYILAN_port.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
+backend/server/tests/test_18K_K3_dis_ag_kullanim_verisi_yok.py :: backend/server/src/pemf_backend/backend_service.py
+tools/ci/tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py :: launcher/core/src/flow.rs
+tools/ci/tests/test_C0_baslatici_SOZLESME_listesi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/auth.rs launcher/core/src/backend.rs launcher/core/src/dil.rs launcher/core/src/disk.rs launcher/core/src/extract.rs launcher/core/src/firewall.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/manifest.rs launcher/core/src/net.rs launcher/core/src/onbellek.rs
+tools/ci/tests/test_C0_paket_sozlesmesi_TEK_TABLO.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/common/paket_yollari.py
+tools/ci/tests/test_C6_frontend_agaci_TEK_YER.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/web/src/App.tsx frontend/web/src/config.ts
+tools/ci/tests/test_C7_testkit_kok_ve_yalitim.py :: backend/server/src/pemf_backend/api/api_server.py
+tools/ci/tests/test_C8_backend_agaci_TEK_YER.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/paket_yollari.py
+backend/server/tests/test_CH2_profil_BULUTA_S_SG8.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_CH3_gecmis_mT_BOLU5_Y152.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_CH4_akim_sensoru_TUMDEN_KAPALI_Y154.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/live_state.py backend/server/src/pemf_backend/headless_core.py
+tools/ci/tests/test_CT2c_ci_hizli_kume_KIP.py :: backend/server/src/pemf_backend/api/__init__.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/security/secrets_manager.py launcher/core/src/lib.rs
+backend/server/tests/test_D1105_Y8_jest_bekcisi_backend_teyit_degisince_KOSAR.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_D190_sensor_grafigi_OLCULMEYEN_alan_eksene_GIRMEZ.py :: frontend/ui/src/components/visual/RealtimeChart.tsx
+frontend/ui/tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py [ÇEVRİLDİ] :: frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx
+backend/server/tests/test_D3I_teardown_inno_YANITLI_yavas_hata_ACIL_DURDURa_duser.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_D3_16_canli_dogrulanmis_PAROLA_yorumu_YAKALANIR.py :: frontend/ui/src/screens/AuthScreen.tsx
+frontend/web/tests/test_D3_20_site_CI_odeme_uclari_TIP_denetimi.py :: frontend/web/api/_lib/util.ts frontend/web/api/callback.ts frontend/web/api/cancel.ts frontend/web/api/webhook.ts
+backend/server/tests/test_D6_62_deploy_README_betik_parametreleri_ve_build_yolu_GERCEK.py :: backend/server/src/pemf_backend/backend_service.py
+tools/build/tests/test_DI2_ikiz_paketi_ve_APP_katmani.py :: backend/server/src/pemf_backend/common/paket_yollari.py
+backend/server/tests/test_DI2_ikiz_v2_veri_ve_yayin.py :: backend/server/src/pemf_backend/field/ikiz_veri.py backend/server/src/pemf_backend/field/ikiz_yayini.py
+backend/ai/tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py :: launcher/app/ui/index.html launcher/core/src/install.rs
+backend/server/tests/test_DY2_acil_durdurma_KESINTI_NEDENI_kayitta.py :: frontend/ui/src/utils/seansDegerEtiketi.ts
+backend/server/tests/test_FK1b_Y422_fantom_bayraksiz_KEDI_ve_PETRI_kapilari_AYNEN.py :: backend/server/src/pemf_backend/api/ai_router.py launcher/core/src/install.rs
+backend/server/tests/test_GA_B5_surucu_denetleyici.py :: backend/server/src/pemf_backend/modules/modul_denetleyici.py
+launcher/tests/test_GK_guncelleme_onayi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html launcher/core/src/guncelleme_onayi.rs
+backend/server/tests/test_GY_B5_kurtarma_kodu_KOMUT_SATIRINA_yazdirilmaz.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
+backend/server/tests/test_HU242_1_hotspot_parolasi_CIHAZ_BASINA_Y538.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/auth.py
+tools/i18n/tests/test_I18NI_ai_pro_hedef_etiketi_istek_dilinde.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/aipro/HedefSecici.tsx
+tools/i18n/tests/test_I18NI_android_bildirim_metni_katalogdan.py :: frontend/ui/modules/apk-installer/index.ts frontend/ui/src/services/mobileUpdate.ts
+tools/i18n/tests/test_I18NI_bayrak_acik_K2_nsis.py :: launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_I18NI_fgs_yuz_yok_degeri_pdf_dilinde.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/i18n/tests/test_I18NI_kritik_liste_tamligi.py :: frontend/ui/src/components/ui/EstopMandalBandi.tsx
+tools/i18n/tests/test_I18NI_ts_yorum_soyucusu_dizgiyi_yorum_saymaz.py :: frontend/ui/src/screens/AiHubScreen.tsx
+launcher/tests/test_IH_22_ikinci_hesap_paylasim_karti.py :: launcher/app/ui/index.html
+frontend/ui/tests/test_INCB27_alan_haritasi_ve_ODAK_yollari_GERCEK_yeri_soyler.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/screens/ControlScreen.tsx
+backend/server/tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
+launcher/tests/test_INCD43_kaldirma_kutusu_GERCEK_silme_yollari.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_INCE12_auth_router_OLU_yardimci_YOK.py :: backend/server/src/pemf_backend/api/auth_router.py
+backend/server/tests/test_INCE21_hotspot_kilidi_SURE_SINIRLI.py :: backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_INC_A48_saha_surum_yolu.py :: frontend/ui/src/components/domain/SystemInfoPanel.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/services/updates.ts
+backend/server/tests/test_INC_A57_tanitim_gecmis_alanlari.py :: backend/server/src/pemf_backend/database/thdb_seans.py frontend/ui/src/ogretici/tanitimKarti.ts
+backend/server/tests/test_KD_kalibrasyon_uclari_ve_surus_kapisi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_KD_kamera_acilisi_MSMF_giris_noktasi.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_KP2_A4_pragma_etiketleri_SAYILI.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/cabin/kamera_kimligi.py backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/reports/kurtarma_belgesi.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_KP2_jeton_kenar_yollari.py :: backend/server/src/pemf_backend/security/jeton.py
+backend/server/tests/test_KP2_kabin_kamerasi_hata_yollari.py :: backend/server/src/pemf_backend/cabin/kabin_kamerasi.py
+backend/server/tests/test_KP2_patient_database_hata_yollari.py :: backend/server/src/pemf_backend/database/patient_database.py
+backend/server/tests/test_KP2_settings_router_hata_yollari.py :: backend/server/src/pemf_backend/api/settings_router.py
+backend/server/tests/test_KP3_be_mqtt_model_kollari.py :: backend/server/src/pemf_backend/ai/model_downloader.py backend/server/src/pemf_backend/network/mqtt_kimlik.py
+backend/server/tests/test_KP3_be_sema_kollari.py :: backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_KP3_be_yardimci_kollari_2.py :: backend/server/src/pemf_backend/ai/ai_client.py
+backend/server/tests/test_KP3_be_yedek_kollari.py :: backend/server/src/pemf_backend/database/yedek_dosyasi.py backend/server/src/pemf_backend/maintenance/backup_recovery.py
+launcher/tests/test_KP3_main_rs_kapsam_siniflari.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+tools/ci/tests/test_KP5_istemci_site_etiketleri_SAYILI.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/KabinKalibrasyonPaketi.tsx frontend/ui/src/components/domain/KabinKalibrasyonuKarti.tsx frontend/ui/src/components/domain/KabinKamerasiKarti.tsx frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/components/domain/OperatorSwitcher.tsx frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/components/domain/SurusKipiSecici.tsx frontend/ui/src/components/ui/JetonRozeti.tsx frontend/ui/src/components/ui/NotificationCenter.tsx frontend/ui/src/config/entitlement.ts frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/moduller/yukleyiciler.ts frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/SettingsScreen.tsx frontend/ui/src/services/apiClient.ts frontend/ui/src/services/desktopSession.ts frontend/ui/src/services/discovery.ts frontend/ui/src/services/updates.ts frontend/ui/src/services/wsClient.ts frontend/ui/src/tembelEkranlar.ts frontend/ui/src/theme/fonts.ts frontend/web/api/callback.ts frontend/web/api/webhook.ts frontend/web/src/components/AppScreenshots.tsx frontend/web/src/components/DownloadStats.tsx frontend/web/src/lib/usageStats.ts frontend/web/src/pages/Pricing.tsx
+backend/ai/tests/test_KP_ai_router_analiz_uclari.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_KP_api_server_ai_seans_kalanlar.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_KP_api_server_ithal_ani.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_KP_auth_token_ve_fail_closed_kollari.py :: backend/server/src/pemf_backend/security/auth.py
+backend/server/tests/test_KP_backend_service_acilis_yardimcilari.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_KP_credential_manager_davranisi.py :: backend/server/src/pemf_backend/security/credential_manager.py
+backend/server/tests/test_KP_headless_db_maintenance_yasam_ve_hata_dallari.py :: backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
+backend/server/tests/test_KP_headless_services_mosquitto_gozetimi.py :: backend/server/src/pemf_backend/network/headless_services.py
+backend/server/tests/test_KP_production_config_yukleme_ve_anahtar.py :: backend/server/src/pemf_backend/common/production_config_manager.py
+backend/server/tests/test_KP_secrets_manager_hata_kollari.py :: backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_KP_sensor_kaydedici_gun_ve_hata_kollari.py :: backend/server/src/pemf_backend/device/sensor_kaydedici.py
+backend/server/tests/test_KP_sqlcipher_util_goc_ve_kilit_kollari.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_KP_sync_worker_bulut_senkron.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_KP_system_router_hata_kollari.py :: backend/server/src/pemf_backend/api/system_router.py
+backend/server/tests/test_KP_tunnel_manager_tunel_yasam_dongusu.py :: backend/server/src/pemf_backend/network/tunnel_manager.py
+backend/server/tests/test_KP_update_manager_ota_hata_kollari.py :: backend/server/src/pemf_backend/update/update_manager.py
+backend/server/tests/test_KRD1_guncellemeden_sonra_eslesme_SURER_KALICI.py :: launcher/core/src/install.rs
+backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py :: frontend/ui/src/services/tanitimGecidi.ts
+tools/build/tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py :: frontend/ui/src/config/firma.ts
+backend/server/tests/test_OTB_T9b_TUM_PETRI_seans_MODU.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/build/tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py :: backend/server/src/pemf_backend/common/paket_yollari.py
+launcher/tests/test_R4C_baslatici_BAYAT_gostergeler.py :: launcher/app/src/kabuk.rs
+tools/ci/tests/test_SHP13_ekran_taramasi_KAPI.py :: frontend/ui/src/components/domain/AyarBolumListesi.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/config/access.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/GecmisScreen.tsx frontend/ui/src/types/domain.ts
+launcher/tests/test_SHP1_baslatici_DURAKLATILAN_indirmede_DEVAM_ET_gorunur.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+backend/server/tests/test_SHP22_cihaz_bildirimi_ESLEME_yapi.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
+launcher/tests/test_SHP3_baslatici_PENCERE_acildi_yalniz_YUKLENINCE.py :: launcher/core/src/backend.rs
+launcher/tests/test_S_LN5_cok_hesapli_klinik_KURULUM_BELGESINDE.py :: launcher/core/src/install.rs launcher/core/src/paylasim.rs
+backend/ai/tests/test_T2D2_kabin_kamerasi_SECIMI_ve_1080p.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
+backend/ai/tests/test_T3_Y191_petri_YOLO_guven_esigi_0_6.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py
+backend/server/tests/test_T3_Y193_petri_YALNIZ_PLAKA_ret_metni.py :: backend/server/src/pemf_backend/ai/ai_kapi_metni.py
+backend/server/tests/test_TA_T5_cihaz_kodu_8_karakter.py :: frontend/ui/src/services/pairing.ts
+backend/server/tests/test_TD3_estop_kartin_STOP_NACKi_teyit_DEGILDIR.py [ÇEVRİLDİ] :: frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/hooks/useTeardownGuard.ts frontend/ui/src/services/emergencyStop.ts
+backend/server/tests/test_TD9_canli_kip_jetonu_DAKIKA_basina_Y148.py :: frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/canliKare.ts
+backend/server/tests/test_TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_Tb_stm_yak_STLINK_seri_no_ile_secer_T3.py :: backend/server/src/pemf_backend/update/stm_yakma.py
+launcher/tests/test_UX062_baslatici_HAZIR_ekrani_sade_yedek_HAFTADA_bir.py :: launcher/app/src/kabuk.rs
+frontend/ui/tests/test_UX064_baslatici_kaldirma_YOLU_ayrintida.py :: frontend/ui/src/components/ui/SecimCubugu.tsx
+launcher/tests/test_UX065_baslatici_RENK_birligi.py :: frontend/ui/src/theme/tokens.ts
+frontend/ui/tests/test_UX078_baslatici_on_degerlendirme_dili.py :: frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/config/access.ts
+backend/server/tests/test_YC0_Y370_surum_2_4_0_GECISI.py :: launcher/core/src/manifest.rs
+frontend/ui/tests/test_YC0b_telefon_versionCode_LE2_test_derlemesini_GECER.py :: frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/services/mobileUpdate.ts
+tools/ci/tests/test_YC1c_Y439_kapsam_TOLERANSI.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_YH_A2_seans_pdf_TEDAVI_yok_Y163.py :: backend/server/src/pemf_backend/reports/pdf_report_generator.py
+launcher/tests/test_YH_A4_baslatici_HAZIR_metni_GERCEGI_soyler.py :: launcher/app/src/kabuk.rs
+frontend/ui/tests/test_YH_B5_auth_sayfa_dagitim.py :: frontend/ui/auth-pages/reset.html frontend/ui/auth-pages/verified.html
+backend/server/tests/test_YH_C2_runbook_jeton_defteri_bozuk.py :: backend/server/src/pemf_backend/security/jeton.py
+backend/server/tests/test_YH_D1_surum_adayi_yerel_kurulumu_ezmez.py :: launcher/core/src/flow.rs launcher/core/src/manifest.rs
+tools/build/tests/test_YH_D1_surum_notlari_iki_dil.py :: frontend/ui/src/services/mobileUpdate.ts
+backend/server/tests/test_YH_SYH1_buildId_CALISAN_paketi_soyler.py :: launcher/core/src/install.rs
+launcher/tests/test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_YH_Y296_etkilesimli_kaldirma_ISARETSIZ_backend_port_SILINIR.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_YLI_A3_9_launcher_yakma_metinleri_KRITIK.py :: launcher/app/src/main.rs launcher/app/ui/index.html
+launcher/tests/test_YLI_O1_kaldirma_onayi_NSIS_kutusuyla_TUTARLI.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_acil_durdurma_gecmiste_gorunur.py :: backend/server/src/pemf_backend/api/system_router.py
+backend/server/tests/test_acilis_DB_acilamasa_ACIL_DURDUR_yasar.py :: launcher/app/src/main.rs
+backend/server/tests/test_agir_import_YARIS_YOK.py :: backend/server/src/pemf_backend/ai/agir_import.py backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_ai_analiz_hasta_kimligi.py :: frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/sonAnaliz.ts
+backend/server/tests/test_ai_analiz_pdf.py :: backend/server/src/pemf_backend/api/api_server.py
+frontend/ui/tests/test_ai_donanim_rozeti_gurultusu.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+backend/server/tests/test_ai_gomulu_gpu_paritesi.py :: backend/server/src/pemf_backend/ai/ai_client.py backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+backend/server/tests/test_ai_gorsel_kodlama_kalitesi.py :: backend/server/src/pemf_backend/api/ai_router.py
+frontend/ui/tests/test_ai_gorsel_sahne_capalari.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/ui/GorselSahne.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/kameraKutusu.ts
+backend/server/tests/test_ai_hazirlik_envanteri.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_ai_kare_boyutu.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/utils/kameraKutusu.ts
+backend/server/tests/test_ai_mikroservis_modalite_kapisi.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_ai_panel_yayini.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_cat_ai_pro_drive_default.py :: launcher/core/src/install.rs
+frontend/ui/tests/test_ai_pro_arayuz_profil_tablosu.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/aiProProfilleri.ts frontend/ui/src/components/domain/aipro/HedefSecici.tsx frontend/ui/src/components/domain/aipro/KalibrasyonRozeti.tsx frontend/ui/src/components/domain/aipro/ModelSecimKartlari.tsx frontend/ui/src/screens/AiHubScreen.tsx
+backend/server/tests/test_ai_pro_asamali_akis.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/AiProPanel.tsx
+frontend/ui/tests/test_ai_pro_red_gerekcesi_ETIKETI_gercegi_soyler_C2_1_14.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/AiSpecApprovalModal.tsx
+backend/server/tests/test_ai_pro_saglayici_delegasyon.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py
+backend/server/tests/test_ai_pro_surus_degismezleri.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_ai_pro_web_hazirlik.py :: frontend/ui/src/components/domain/AiProPanel.tsx
+backend/ai/tests/test_ai_servis_8100_kapisi.py :: backend/server/src/pemf_backend/ai/image_domain.py backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_alan_anahtari_ICE_AKTARMADA_alinmaz_A21.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_allowed_hosts_rebinding.py :: launcher/core/src/install.rs
+backend/server/tests/test_api_port_HATA_metni_IKI_kurulum_yolunda_DOGRU_DEV_D5a.py :: backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_arayuz_yazi_olcegi_kapisi.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/components/domain/SessionProgressCard.tsx frontend/ui/src/theme/fonts.ts frontend/ui/src/theme/tokens.ts
+launcher/tests/test_arkaplan_indirme_gostergesi.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+backend/server/tests/test_at_rest_encryption_rollout.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py launcher/core/src/install.rs
+backend/server/tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py :: backend/server/src/pemf_backend/api/settings_router.py backend/server/src/pemf_backend/common/production_config_manager.py
+backend/server/tests/test_backend_bayat_yorum_48C_interlock_landmark_YOK_L1_7_2.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_bakim_TEK_silici_sensor_sozlesmesi_D244.py :: backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py
+backend/server/tests/test_bayat_cihaz_gorunur.py :: frontend/ui/src/services/deviceRegistry.ts
+backend/server/tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/network/auto_discovery.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/security/credential_manager.py
+tools/ci/tests/test_belge_etiketleri_bayatlamaz.py :: backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_belge_kucuk_bayatliklar_D6_71.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/live_state.py
+tools/dev/tests/test_betikler_ACILIYOR.py :: backend/server/src/pemf_backend/security/secrets_manager.py backend/server/src/pemf_backend/security/source_crypto.py
+firmware/tests/test_bobin_sayisi_tek_kaynak.py :: frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/services/bobinGorunurlugu.ts
+backend/server/tests/test_bobin_topolojisi.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_bozuk_sayisal_bayrak_ESTOP_OLDURMEZ.py :: backend/server/src/pemf_backend/security/entitlement.py backend/server/src/pemf_backend/security/jeton.py launcher/core/src/backend.rs
+tools/build/tests/test_build_AI_kapisi_KENDI_SURECINE_bagli_ve_kapi_kosullari_D428.py :: backend/server/src/pemf_backend/api/system_router.py
+tools/build/tests/test_build_tools_belge_ve_operator_iletisi_GERCEK_D6_51.py :: backend/server/src/pemf_backend/security/source_crypto.py
+backend/server/tests/test_bulut_coklu_klinik_izolasyonu.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_bulut_envanteri_dev_etiketi.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_bulut_kayit_durumu.py :: frontend/ui/src/services/bulutKayit.ts
+tools/i18n/tests/test_c_soy_PYTHON_kaynagina_UYGULANMAZ_OB1.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py
+tools/i18n/tests/test_c_soy_PYTHON_kaynagini_CALISMA_ANINDA_reddeder_C2_2_6.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py frontend/ui/src/components/domain/ObservationNotesModal.tsx
+backend/server/tests/test_calisma_ani_pip_yasagi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/event_bus.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/network/sync_worker.py
+backend/ai/tests/test_cekirdek_model_cozumu.py :: launcher/core/src/install.rs
+tools/build/tests/test_changelog_buildid_etiketi.py :: launcher/core/src/flow.rs launcher/core/src/install.rs
+tools/ci/tests/test_ci_bagimlilik_kapanisi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/security/jeton.py
+backend/server/tests/test_ckd_kategorik_SOZLUK_DISI_deger_REDDEDILIR_D6_20.py :: frontend/ui/src/screens/AiHubScreen.tsx
+launcher/tests/test_client_arayuz_sade_dil.py [ÇEVRİLDİ] :: launcher/app/ui/index.html
+backend/ai/tests/test_cv_ortak_tek_uygulama.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_data_dir_migration.py :: launcher/core/src/install.rs
+backend/server/tests/test_database_README_ve_karisim_basliklari_GERCEK_D6_60.py :: backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/session/session_manager.py
+frontend/ui/tests/test_dema_README_GERCEGI_anlatir_L1_7_7.py :: backend/server/src/pemf_backend/api/api_server.py
+frontend/ui/tests/test_dema_iletileri_P1.py [ÇEVRİLDİ] :: frontend/dema-simulator/src/App.tsx frontend/dema-simulator/src/main.tsx frontend/web/src/App.tsx frontend/web/src/main.tsx
+backend/server/tests/test_denetim_kalan_maddeler_OLCULDU.py :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/treatment_history_db.py
+frontend/ui/tests/test_destek_adresi_tek_kaynak.py :: frontend/ui/src/config/firma.ts frontend/web/src/components/DownloadButtons.tsx frontend/web/src/pages/Download.tsx
+backend/server/tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_disa_aktarim_diske_kaydet.py :: launcher/app/src/main.rs
+tools/ci/tests/test_dogrulama_durum_celiskisi.py :: backend/server/src/pemf_backend/backend_service.py launcher/core/src/install.rs
+frontend/ui/tests/test_dokunma_hedefi_kapisi.py :: frontend/ui/src/components/ui/Chip.tsx frontend/ui/src/components/ui/IconButton.tsx
+backend/server/tests/test_dongu_hata_bildirimi_OLDURMEZ.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/field/efield_live.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/network/tunnel_manager.py backend/server/src/pemf_backend/update/update_manager.py
+backend/server/tests/test_duz_metin_db_KARANTINAYA_ALINMAZ.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_duz_metin_yedek_bayragi_tek_ad.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py launcher/core/src/backend.rs
+backend/server/tests/test_efield_canli_WS_yayini_Y212.py :: backend/server/src/pemf_backend/api/api_server.py
+tools/ci/tests/test_elle_aynalar_ESIT.py :: backend/server/src/pemf_backend/ai/klinik_asgari.py backend/server/src/pemf_backend/maintenance/data_export.py frontend/ui/src/components/domain/BackupPassphraseDialog.tsx frontend/ui/src/config/firma.ts frontend/ui/src/services/desktopSession.ts frontend/ui/src/services/supabaseAuth.ts frontend/ui/src/utils/ckdOnKontrol.ts frontend/web/src/config.ts launcher/app/src/kabuk.rs launcher/app/ui/index.html launcher/core/src/auth.rs
+tools/ci/tests/test_eslint_commit_kapisi_YS1d.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/ui/app/_layout.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/utils/kontrolHafizasi.ts frontend/web/src/App.tsx
+firmware/tests/test_esp_ack_basari_gorunurlugu.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/services/wsClient.ts
+firmware/tests/test_esp_gozetimsiz_sure_kapagi.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py
+firmware/tests/test_esp_komut_kimligi_FIRMWARE_modeli.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_estop_erisimi_2026_09_04.py [ÇEVRİLDİ] :: frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/hooks/useStmBelirsiz.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/services/bobinGorunurlugu.ts
+firmware/tests/test_firmware_bayat_yorum_48C_interlock_YOK_L1_7_2.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
+firmware/tests/test_firmware_frekans_artisi_duty.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
+backend/server/tests/test_firmware_manager.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_firmware_manifest_KURAL_YOK_ayrimi_D156.py :: backend/server/src/pemf_backend/update/update_manager.py
+tools/build/tests/test_frontend_tek_kaynak.py :: frontend/ui/src/services/agTanisi.ts frontend/ui/src/utils/sesYukleme.ts launcher/core/src/flow.rs
+tools/ci/tests/test_gitleaks_config_derlenir.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_goc_yarim_kalirsa_db_kaybolmaz.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_goc_yedegi_KOLON_gocunden_SONRA_belge_GERCEK_D6_61.py :: backend/server/src/pemf_backend/database/thdb_sema.py
+launcher/tests/test_guncelleme_kurulum_kilidi.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/core/src/install.rs
+backend/server/tests/test_guncelleme_uclari_yetki.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/update_router.py
+backend/server/tests/test_guven_siniri_belgesi_VARSAYILAN_kurulum_D6_05.py :: backend/server/src/pemf_backend/api/patient_router.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/security/auth.py
+backend/server/tests/test_gzip_sikistirma.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_hasta_LISTESI_okunamazken_BOS_demez_D266b.py :: backend/server/src/pemf_backend/api/patient_router.py frontend/ui/src/screens/PatientScreen.tsx
+backend/server/tests/test_hasta_arama_turkce.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/reports/pdf_report_generator.py frontend/ui/src/utils/aramaNormalize.ts
+launcher/tests/test_hata_mesaji_anlasilir.py [ÇEVRİLDİ] :: launcher/core/src/flow.rs launcher/core/src/net.rs
+backend/server/tests/test_hotspot_autostart.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/backend_service.py frontend/ui/src/components/domain/GatewayStatusPanel.tsx
+tools/i18n/tests/test_i18n_acil_durdur_kritik_desen_her_yerde.py :: frontend/ui/src/components/domain/SessionProgressCard.tsx frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/kritik.ts frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx
+tools/i18n/tests/test_i18n_ai_etiket_K7.py :: backend/server/src/pemf_backend/reports/ai_rapor_ogeleri.py frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/utils/aiDetail.ts
+tools/i18n/tests/test_i18n_anahtar_K3.py [ÇEVRİLDİ] :: frontend/ui/src/utils/seansDegerEtiketi.ts
+tools/i18n/tests/test_i18n_araclar.py :: backend/server/src/pemf_backend/ai/klinik_asgari.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/session/seans_durum.py frontend/dema-simulator/src/App.tsx frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/screens/AuthScreen.tsx frontend/web/src/App.tsx frontend/web/src/pages/Home.tsx launcher/app/src/main.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_i18n_auth_sayfa.py :: frontend/ui/auth-pages/reset.html frontend/ui/auth-pages/verified.html
+tools/i18n/tests/test_i18n_esle_K1.py :: launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_i18n_estop_mandali_eylem_kodu.py :: frontend/ui/src/components/ui/EstopMandalBandi.tsx frontend/ui/src/types/domain.ts
+tools/i18n/tests/test_i18n_kritik_K5.py :: frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/kritik.ts
+tools/i18n/tests/test_i18n_launcher_altyapi.py :: launcher/app/src/kabuk.rs launcher/app/ui/index.html launcher/app/windows/hooks.nsi launcher/core/src/dil.rs
+tools/i18n/tests/test_i18n_paket_K6.py :: backend/server/src/pemf_backend/common/ceviri.py frontend/dema-simulator/src/i18n/index.ts frontend/dema-simulator/src/main.tsx frontend/ui/app/_layout.tsx frontend/ui/src/i18n/index.ts frontend/ui/src/i18n/kaynaklar.ts frontend/web/src/i18n/index.ts frontend/web/src/i18n/kaynaklar.ts frontend/web/src/main.tsx launcher/app/ui/index.html launcher/core/src/dil.rs
+tools/i18n/tests/test_i18n_parti_araclari.py :: backend/server/src/pemf_backend/api/api_server.py frontend/dema-simulator/src/App.tsx frontend/dema-simulator/src/i18n/bayrak.ts frontend/ui/src/components/ui/GlobalEmergencyStop.tsx frontend/ui/src/i18n/bayrak.ts frontend/ui/src/i18n/kaynaklar.ts frontend/ui/src/screens/ControlScreen.tsx frontend/web/src/App.tsx frontend/web/src/i18n/bayrak.ts frontend/web/src/i18n/kaynaklar.ts frontend/web/src/pages/Legal.tsx launcher/app/windows/hooks.nsi
+tools/i18n/tests/test_i18n_sabit_metin_K2.py :: frontend/ui/src/screens/AuthScreen.tsx
+tools/i18n/tests/test_i18n_sunucu_altyapi.py :: backend/server/src/pemf_backend/common/ceviri.py
+tools/build/tests/test_inno_kod_derlenir.py :: launcher/app/windows/hooks.nsi
+tools/build/tests/test_inno_kurulum_bobin_guvenligi.py :: backend/server/src/pemf_backend/backend_service.py launcher/app/windows/hooks.nsi
+backend/server/tests/test_install_backend_service_PORT_DOLU_servise_DOKUNMADAN_durur_D5M2.py :: backend/server/src/pemf_backend/backend_service.py
+backend/server/tests/test_internetsiz_ve_esp_kapali.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/patient_database.py
+launcher/tests/test_iptal_duraklatilmisken.py :: launcher/app/src/main.rs
+frontend/ui/tests/test_jest_sanal_mock_KURULU_pakette_YOK_KP6.py :: frontend/ui/src/services/discovery.ts
+backend/server/tests/test_jeton_belgeleri_KOD_anahtariyla_ayni_D6_45.py :: backend/server/src/pemf_backend/security/jeton.py
+backend/server/tests/test_jeton_yoneticisi.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/web/src/config.ts
+frontend/ui/tests/test_kabuk_bantlari_TEK_OLCU_D5_08.py :: frontend/ui/src/components/ui/AppShell.tsx
+frontend/ui/tests/test_kabuk_ic_scrollview_kapisi.py :: frontend/ui/src/components/domain/DevicePairingGuide.tsx frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/ControlScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/GecmisScreen.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/SensorMonitorScreen.tsx frontend/ui/src/screens/SettingsScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx
+backend/server/tests/test_kalan_davranissal.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+launcher/tests/test_kaldirma_KVKK_konumu_ve_BAGLAM_L7.py :: launcher/app/windows/hooks.nsi launcher/core/src/install.rs
+launcher/tests/test_kaldirma_baglam_ve_sira_YORUMSUZ.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_kaldirma_tam_temizlik.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/firewall.rs
+backend/server/tests/test_kaldirma_yedek_kaydi_PS51_TURKCE_yol_E2_2_2.py :: launcher/core/src/install.rs
+launcher/tests/test_kaldirma_yetim_surec_temizligi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/network/headless_services.py launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/backend.rs
+backend/server/tests/test_kapanan_seans_KURTARMADA_yeniden_MUHURLENMEZ_C2_2_4.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_kapanis_durdurmasi_BOSTA_mandal_DISKE_yazilmaz.py :: launcher/core/src/backend.rs
+frontend/ui/tests/test_kapsam_sahipligi.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/session_router.py frontend/ui/src/components/domain/PatientGate.tsx frontend/ui/src/ogretici/tanitimKarti.ts frontend/ui/src/screens/AiHistoryScreen.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/DashboardScreen.tsx frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx frontend/ui/src/utils/patientScope.ts frontend/ui/src/utils/sonAnaliz.ts
+backend/server/tests/test_karantina_ANAHTAR_YOKKEN_sifreli_DB_KORUNUR_D204.py :: backend/server/src/pemf_backend/database/patient_database.py
+backend/server/tests/test_karantina_okuyucu_tuglalastirmaz.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_kayit_suresi_dst.py :: backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_kesif_kesintisi_ve_sir_tekilligi.py :: backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/zeroconf_singleton.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_kimlik_db_oneki_iki_dilde_P1.py :: frontend/ui/src/components/domain/ObservationNotesModal.tsx frontend/ui/src/context/OperatorContext.tsx frontend/ui/src/utils/canliKare.ts frontend/ui/src/utils/patientScope.ts
+backend/server/tests/test_klemp_anlatimi_UCLU_AYRIM_D6_04.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/stm32_protocol_limits.py backend/server/src/pemf_backend/security/entitlement.py
+backend/server/tests/test_kok_capasi_derinlikten_bagimsiz.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/reports/pdf_report_generator.py
+backend/server/tests/test_konsol_penceresi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/gizli_surec.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_kor_handler_siniflandirici_STACK_INFO_ve_OLU_dal_E2313.py :: backend/server/src/pemf_backend/backend_service.py
+frontend/ui/tests/test_kpi_grafik_kapisi.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx
+backend/server/tests/test_kullanim_sayaci_DEV_satirlarini_SAYMAZ_D6_13.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_kurtarma_EXE_yolu_LAUNCHERla_ayni_ve_GOSTER_tam_anahtar_basmaz_E238.py :: launcher/core/src/install.rs launcher/core/src/platform.rs
+backend/server/tests/test_kurtarma_kodu_AYNI_metin_degisince_E2_1_9.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py
+backend/server/tests/test_kurtarma_zarfi_saglamlik.py :: backend/server/src/pemf_backend/maintenance/support_bundle.py
+launcher/tests/test_kurulum_kilidi_tum_akislarda.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+backend/server/tests/test_kvkk_transfer_claims.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/system_router.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/maintenance/headless_db_maintenance.py backend/server/src/pemf_backend/maintenance/kvkk_anonimlestirme.py backend/server/src/pemf_backend/network/sync_worker.py
+launcher/tests/test_launcher_FIRMWARE_GERI_ALMA_Y16_Y81_L2.py :: launcher/app/src/main.rs launcher/core/src/backend.rs
+launcher/tests/test_launcher_firewall_testleri_GERCEK_guvenlik_duvarini_OKUMAZ_D5.py :: launcher/core/src/firewall.rs
+launcher/tests/test_launcher_indirme_denetimi.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+launcher/tests/test_launcher_izin_ver_sarmalayici_GOLGE_cikis_kodu_D5_J3.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+backend/server/tests/test_launcher_kilavuz_profil_ve_baglanti_GERCEGI_D6_68.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/device/live_state.py
+launcher/tests/test_launcher_nsis_iletileri_P1.py :: launcher/app/windows/hooks.nsi
+launcher/tests/test_launcher_onay_geri_alma_DALLARA_pinli.py :: launcher/app/src/main.rs
+launcher/tests/test_launcher_responsive_kapisi.py :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/app/ui/index.html
+launcher/tests/test_launcher_rust_cekirdek_iletileri_P1.py :: launcher/core/src/flow.rs
+launcher/tests/test_launcher_rust_uygulama_iletileri_P1.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs
+launcher/tests/test_launcher_site_yol_sozlesmesi.py :: frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx frontend/web/src/context/AuthModal.tsx frontend/web/src/pages/AuthRoute.tsx launcher/app/ui/index.html
+launcher/tests/test_linux_runtime_YOKLUGU_karardir.py :: launcher/core/src/manifest.rs
+frontend/ui/tests/test_literatur_hedef_sozlesmesi.py :: frontend/ui/src/screens/ControlScreen.tsx
+backend/server/tests/test_loglayan_ama_KOR_handler_YOK.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/production_config_manager.py backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py backend/server/src/pemf_backend/database/thdb_denetim.py backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/maintenance/support_bundle.py backend/server/src/pemf_backend/maintenance/telemetry.py backend/server/src/pemf_backend/network/auto_discovery.py backend/server/src/pemf_backend/network/headless_services.py backend/server/src/pemf_backend/network/mdns_service.py backend/server/src/pemf_backend/network/mqtt_kimlik.py backend/server/src/pemf_backend/network/sync_worker.py backend/server/src/pemf_backend/network/tunnel_manager.py backend/server/src/pemf_backend/network/zeroconf_singleton.py backend/server/src/pemf_backend/reports/pdf_report_generator.py backend/server/src/pemf_backend/security/auth.py backend/server/src/pemf_backend/session/session_manager.py backend/server/src/pemf_backend/update/firmware_manager.py
+backend/server/tests/test_make_base_zip_single_truth.py :: backend/server/src/pemf_backend/common/path_utils.py
+tools/build/tests/test_manifest_degismeyen_paket_url.py :: launcher/core/src/manifest.rs launcher/core/src/net.rs
+backend/ai/tests/test_mikroservis_zarf_paritesi.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+frontend/ui/tests/test_modal_kaydirilabilir_kapisi.py [ÇEVRİLDİ] :: frontend/ui/src/components/UpgradeModal.tsx frontend/ui/src/components/domain/AiSpecApprovalModal.tsx frontend/ui/src/components/ui/GorselSahne.tsx frontend/ui/src/components/ui/ScrollableModalCard.tsx
+launcher/tests/test_model_sha_gecersiz_kilma_sirasi.py :: launcher/core/src/flow.rs
+backend/server/tests/test_mt_dose_honesty.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/reports/pdf_report_generator.py frontend/ui/src/screens/ControlScreen.tsx
+backend/server/tests/test_multipart_alan_limiti.py :: backend/server/src/pemf_backend/api/api_server.py
+launcher/tests/test_nsis_estop_IMZASI_YLI_A3_3.py :: launcher/app/windows/hooks.nsi launcher/core/src/backend.rs
+launcher/tests/test_nsis_mosquitto_LAUNCHER_KOKU_YLI_A3_4.py :: launcher/app/src/main.rs launcher/app/windows/hooks.nsi
+backend/server/tests/test_ota_host_pini_PYTHON_RUST_aynasi_D1109.py :: backend/server/src/pemf_backend/update/update_manager.py launcher/core/src/net.rs
+frontend/ui/tests/test_oturum_rotasyonu_bagli.py :: frontend/ui/src/services/desktopSession.ts launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/core/src/backend.rs launcher/core/src/secret_store.rs
+backend/server/tests/test_pdf_turkce_karakter.py :: backend/server/src/pemf_backend/reports/pdf_report_generator.py
+backend/server/tests/test_pemf_simulate_tek_kaynak.py :: backend/server/src/pemf_backend/api/api_server.py
+launcher/tests/test_periyodik_guncelleme_kontrolu.py [ÇEVRİLDİ] :: launcher/app/src/main.rs launcher/core/src/flow.rs launcher/core/src/install.rs
+backend/server/tests/test_petri_ayar_parametreleri.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/screens/AiHubScreen.tsx
+backend/ai/tests/test_petri_plausibility.py :: backend/server/src/pemf_backend/ai/image_domain.py
+backend/server/tests/test_pii_retention_gate.py :: backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_prod_readiness_fixes.py :: backend/server/src/pemf_backend/network/sync_worker.py
+backend/server/tests/test_profil_ayrimi_SG_G1_G2.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/database/profil.py frontend/ui/src/PemfApp.tsx frontend/ui/src/context/UserModeContext.tsx frontend/ui/src/screens/AiHubScreen.tsx
+launcher/tests/test_profil_modul_haritasi.py :: launcher/core/src/install.rs
+launcher/tests/test_profil_paketi_kok_dosyalari.py :: launcher/app/src/main.rs launcher/app/windows/hooks.nsi launcher/core/src/extract.rs launcher/core/src/flow.rs launcher/core/src/install.rs launcher/core/src/secret_store.rs
+tools/ci/tests/test_readme_tum_yollar_COZULUR_S242_6.py :: backend/server/src/pemf_backend/common/paket_yollari.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_recovery_reachable.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/maintenance/backup_recovery.py
+backend/ai/tests/test_renal_xai_kararsizlik_MUTLAK_olcek_D6_64.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_resolve_device_SIRSIZ_dal_belgede_DOGRU_D6_14.py :: frontend/ui/src/services/deviceRegistry.ts
+frontend/ui/tests/test_responsive_grafik_kapisi.py :: frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/components/visual/RealtimeChart.tsx frontend/ui/src/components/visual/chartLayout.ts frontend/ui/src/context/LiveDataContext.tsx frontend/ui/src/screens/AiHubScreen.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/screens/SensorMonitorScreen.tsx frontend/ui/src/utils/kameraKutusu.ts
+backend/server/tests/test_rollback_wal_temizligi.py :: backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/security/auth_db.py
+backend/server/tests/test_runbook_GOC_GERI_ALMA_kenar_dosyalari_Y128.py :: backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/treatment_history_db.py
+launcher/tests/test_runtime_geri_alma_dongusu_bagli.py [ÇEVRİLDİ] :: launcher/app/src/kabuk.rs launcher/app/src/main.rs launcher/core/src/flow.rs
+launcher/tests/test_saglik_db_kapisi_bagli.py :: launcher/app/src/main.rs launcher/core/src/backend.rs
+backend/server/tests/test_sahte_basarili_seans.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/SessionDetailModal.tsx
+backend/ai/tests/test_scratch_endpoint.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_seans_durum_etiketi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/database/treatment_history_db.py frontend/ui/src/components/domain/SessionDetailModal.tsx frontend/ui/src/utils/seansSatiri.ts
+backend/server/tests/test_seans_mod_hedef_etiketi_P1.py :: backend/server/src/pemf_backend/api/history_router.py backend/server/src/pemf_backend/reports/pdf_report_generator.py backend/server/src/pemf_backend/session/seans_durum.py frontend/ui/src/utils/seansDegerEtiketi.ts
+backend/server/tests/test_seans_sablonlari_SHP24.py :: backend/server/src/pemf_backend/api/seans_sablonu_router.py frontend/ui/src/services/therapyLimits.ts
+backend/server/tests/test_secrets_manager_LINUX_kalici_makine_kimligi_D412.py :: backend/server/src/pemf_backend/security/secrets_manager.py
+launcher/tests/test_self_update_ekran_kilidi.py :: launcher/app/src/main.rs
+backend/server/tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py :: backend/server/src/pemf_backend/database/patient_database.py backend/server/src/pemf_backend/database/thdb_sema.py
+backend/server/tests/test_sensor_kaydedici.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/device/sensor_kaydedici.py
+backend/server/tests/test_sessiz_yutma_TEHLIKELI_DEGIL.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_sifresiz_DB_uyarisi_PII_DUZ_yazildigini_soyler_D6_11.py :: backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/database/treatment_history_db.py
+tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py :: backend/server/src/pemf_backend/ai/__init__.py backend/server/src/pemf_backend/api/api_server.py
+backend/server/tests/test_sim_GERCEGI_ASMAZ.py :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/CoilParameterPanel.tsx
+frontend/web/tests/test_site_baslatici_maketi_profil_adlari_SON.py :: frontend/web/src/components/LauncherMock.tsx
+backend/server/tests/test_site_guvenlik_iddiasi_URUNLE_ayni_D6_32.py :: backend/server/src/pemf_backend/api/api_server.py
+frontend/web/tests/test_site_paket_boyutlari.py :: frontend/web/src/config.ts launcher/core/src/disk.rs
+frontend/web/tests/test_site_yasal_son_guncelleme_MUHURLU_D6_33.py :: frontend/web/src/config.ts frontend/web/src/pages/Legal.tsx
+backend/server/tests/test_sqlcipher_anahtar_YERI_belge_ve_ileti_D6_09.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py
+backend/server/tests/test_sqlcipher_goc_govdesi_belgesi_D6_10.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/database/treatment_history_db.py backend/server/src/pemf_backend/database/yedek_dosyasi.py
+backend/server/tests/test_stm32_source_parity.py :: backend/server/src/pemf_backend/device/hardware_controller.py backend/server/src/pemf_backend/device/stm32_protocol_limits.py
+backend/server/tests/test_stm_firmware_uyum_kapisi.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/headless_core.py
+backend/server/tests/test_stm_kimlik_betigi_PAKET_BOYU_BAYATLAMAZ.py :: backend/server/src/pemf_backend/device/stm32_kimlik.py
+backend/server/tests/test_stm_sifirlama_yayini_TEK_YARDIMCI.py :: backend/server/src/pemf_backend/headless_core.py
+backend/server/tests/test_stm_uyumluluk_denetimi_2026_09_03.py :: backend/server/src/pemf_backend/api/system_router.py backend/server/src/pemf_backend/device/live_state.py
+backend/server/tests/test_stm_yak_GUVENLIK.py :: backend/server/src/pemf_backend/update/stm_yakma.py
+frontend/ui/tests/test_supabase_okuma_rpc_uzerinden.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/ui/src/context/EntitlementContext.tsx frontend/web/api/_lib/util.ts
+backend/server/tests/test_supabase_sql_invariants.py :: backend/server/src/pemf_backend/security/jeton.py
+frontend/ui/tests/test_surum_kaymasi_guvenlik_sozlesmesi.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/api_server.py frontend/ui/src/components/domain/SurumFarkiBanner.tsx frontend/ui/src/components/ui/AppShell.tsx frontend/ui/src/hooks/useDonanimCalisiyor.ts frontend/ui/src/hooks/useSessionControl.ts frontend/ui/src/services/apiClient.ts frontend/ui/src/services/backendKonumu.ts frontend/ui/src/services/config.ts frontend/ui/src/services/discovery.ts frontend/ui/src/services/pairing.ts frontend/ui/src/services/wsClient.ts
+tools/build/tests/test_surum_notu_A47_termal_koruma_iddiasi_SON.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx
+backend/server/tests/test_tam_temizlik_JETON_uc_yol_ve_ESKI_kurulum_kaydi_E2_2_5.py :: backend/server/src/pemf_backend/security/jeton.py
+tools/ci/tests/test_tasinmis_dizin_calisan_kodda_YOK.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/paket_yollari.py backend/server/src/pemf_backend/modules/modul_surucu.py backend/server/src/pemf_backend/security/auth.py frontend/dema-simulator/src/App.tsx frontend/web/src/App.tsx
+backend/server/tests/test_teardown_kimlik_dogrulama.py :: backend/server/src/pemf_backend/database/sqlcipher_util.py backend/server/src/pemf_backend/security/secrets_manager.py
+backend/server/tests/test_teardown_ve_nssm_DAVRANIS_pwsh.py :: launcher/app/windows/hooks.nsi
+backend/server/tests/test_tedavi_db_bolunmus_KALIR.py :: backend/server/src/pemf_backend/api/api_server.py backend/server/src/pemf_backend/database/thdb_ai_gecmisi.py backend/server/src/pemf_backend/database/thdb_bakim.py backend/server/src/pemf_backend/database/thdb_denetim.py backend/server/src/pemf_backend/database/thdb_outbox.py backend/server/src/pemf_backend/database/thdb_pii.py backend/server/src/pemf_backend/database/thdb_seans.py backend/server/src/pemf_backend/database/thdb_sema.py backend/server/src/pemf_backend/database/thdb_telemetri.py backend/server/src/pemf_backend/database/treatment_history_db.py
+backend/server/tests/test_tier_kullandikca_tanimi.py :: backend/server/src/pemf_backend/security/entitlement.py frontend/web/src/config.ts
+tools/ci/tests/test_tools_belge_ve_teshis_GERCEK_D6_55.py :: backend/server/src/pemf_backend/device/stm32_transport.py
+backend/server/tests/test_toplu_silme.py :: frontend/ui/src/screens/PatientScreen.tsx frontend/ui/src/screens/TreatmentHistoryScreen.tsx frontend/ui/src/services/topluSilme.ts
+frontend/ui/tests/test_ui_termal_interlock_iddiasi_YOK_A47_L1_7_2.py :: frontend/ui/src/components/domain/CoilParameterPanel.tsx frontend/ui/src/screens/KpiDashboardScreen.tsx
+backend/server/tests/test_update_rollback.py :: launcher/core/src/net.rs
+tools/build/tests/test_uretici_kimligi.py :: frontend/web/src/config.ts
+backend/ai/tests/test_uretimin_cozdugu_agirlik_PAKETTE_agactan_bagimsiz_4B24.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/server/tests/test_version_visibility.py :: frontend/web/src/config.ts launcher/core/src/install.rs
+backend/server/tests/test_xai_kalan_a_grubu.py :: backend/server/src/pemf_backend/api/ai_router.py
+backend/ai/tests/test_xai_ses_BOS_harita_AI1_X7.py :: backend/server/src/pemf_backend/api/ai_router.py
+tools/build/tests/test_yayin_runbook_etiketi.py :: launcher/core/src/net.rs
+backend/server/tests/test_yedek_sayaclari.py :: frontend/ui/src/screens/SettingsScreen.tsx
+backend/server/tests/test_yukleme_bicimi_belgesi_D413_sonrasi_4B31.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/security/encrypted_import.py
 tools/testkit/src/pemf_testkit/ortak/YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py :: launcher/app/windows/hooks.nsi
 tools/testkit/src/pemf_testkit/ortak/acilis_DB_acilamasa_ACIL_DURDUR_yasar.py :: launcher/core/src/backend.rs
 tools/testkit/src/pemf_testkit/ortak/ai_gomulu_gpu_paritesi.py :: backend/server/src/pemf_backend/api/ai_router.py

@@ -12,14 +12,18 @@ NEDEN: C planı kaynak klasörlerini taşıyacak. Eskiden spec bazı hedefleri K
 
 ⚠️ Bu modül içe aktarma YAPMAZ (yalnız sabit): derleme araçları onu dosya yolundan yükler (`paket_sozlesmesi.py`), ürün
 `pemf_backend.common.paket_yollari` olarak toplar. Değer değiştirmek = paket içi yol değiştirmek = sahadaki güncelleme uyumu (PLAN-C §b tablo) yeniden kanıtlanır.
-Kapı: tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
+Kapı: tools/ci/tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
 """
 
-# Kod koruması uygulanan birinci taraf paket (PYZ DIŞI; diskte yalnız `.pyd` / `.pyenc`). Y2 "ad alanı yayını"nda `pemf_ai` olur.
-KORUMALI_PAKET = "ai_hub"
-# Y1 "uyum yayını" İLERİ KÖKÜ (PLAN-C §b 5b): bu sürümde pakette YOK; app sınırına (`make_base_zip.APP_ROOTS`) şimdiden girer ki Y2'den
-# geri alınan bir kurulumda kalan `_internal/pemf_ai` sonraki güncellemede sınırın İÇİNDE kalsın (silinsin, bayat .pyd birikmesin).
-ILERI_KORUMALI_PAKET = "pemf_ai"
+# Kod koruması uygulanan birinci taraf paket (PYZ DIŞI; diskte yalnız `.pyd` / `.pyenc`). C9 (Y366-1): eski adı `ai_hub`.
+KORUMALI_PAKET = "pemf_ai"
+# C9 MEZAR TAŞI (PLAN-C §b 5b): korumalı paketin 2.4.x'e kadarki adı. Bu sürümde pakette YOK; app sınırında (`make_base_zip.APP_ROOTS`) KALIR ki
+# sahadaki kurulumda duran `_internal/ai_hub` güncellemede yedeğe taşınsın — kalırsa eski .pyd'ler diskte ve içe aktarılabilir durur.
+ESKI_KORUMALI_PAKET = "ai_hub"
+# Model VERİ ad alanı: ağırlık adları (`ai_hub/<modül>/<dosya>` — `ai_models/` ağacı, model zipleri, `ai_models_sha256.json` anahtarları).
+# Kod paketinin adı DEĞİLDİR ve C9'da DEĞİŞMEDİ: değişseydi sahadaki ~2,5 GB model yeniden inerdi. Modülün YANINDAKİ dosyaya
+# `ai/model_downloader.py:modul_yani_yolu` çevirir.
+MODEL_AD_ALANI = "ai_hub"
 
 # Web arayüzü (FastAPI '/' + başlatıcının "kurulum sağlam mı" denetimi `flow.rs` → `_internal/frontend/dist/index.html`).
 FRONTEND_DIST = "frontend/dist"
@@ -40,6 +44,7 @@ KAYNAK_DIZINI = {
     "config": "backend/server/config",
     "bin": "backend/server/bin",
     "moduller": "backend/server/moduller",
+    KORUMALI_PAKET: "backend/ai/src/pemf_ai",
 }
 # Model bütünlük manifesti (D3.48) — korumalı paketin dizininde (APP katmanı).
 MODEL_MANIFESTI = KORUMALI_PAKET + "/ai_models_sha256.json"

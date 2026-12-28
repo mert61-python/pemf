@@ -49,7 +49,7 @@ CODE_FILE_NAME = "KURTARMA-KODU.txt"
 # (`backend_service._kurtarma_mi`; D2.35: donmuş EXE'de depo dışında açılır). Eskiden KURTARMA-KODU.txt, yedeklerin yanındaki
 # OKU-KURTARMA.txt, aracın kendi uyarıları ve RUNBOOK `python backend/server/src/pemf_backend/kurtarma.py` diyordu → anakartı ölen klinik "Python bulunamadı"
 # alıp yedeklerin açılamadığını sanırdı. Biçim Komut İstemi (cmd.exe) içindir (`%LOCALAPPDATA%` orada açılır).
-# Kapı: tests/test_kurtarma_yonergesi_SAHADA_CALISAN_komut_D275.py
+# Kapı: backend/server/tests/test_kurtarma_yonergesi_SAHADA_CALISAN_komut_D275.py
 KURTARMA_EXE = r'"%LOCALAPPDATA%\PEMF Vet Client\runtime\PEMF_Backend\PEMF_Backend.exe"'
 
 
@@ -338,7 +338,7 @@ def refresh_recovery_material(app_data_dir, dest_dirs) -> bool:
     # ⚠️ D2.60 (B-3.64): eskiden `sqlcipher_key` yoksa ("at-rest kapalı") zarf HİÇ yazılmıyordu; oysa hasta alanları (ad, sahip, …)
     # `patient_fernet_key` ile şifreli — makine ölünce başka makinede okunamaz. Artık kurtarılacak HERHANGİ bir anahtar varsa zarf
     # yazılır; hiç yoksa (taze, şifresiz kurulum) atlanır. Karar 31 korunur: `_collect_keys` generate=False → sqlcipher_key
-    # burada ÜRETİLMEZ (şifrelemeyi kazara açmaz). Kapı: tests/test_kurtarma_zarfi_FERNET_ve_kod_dosyasi_YENIDEN_denenir_D260.py
+    # burada ÜRETİLMEZ (şifrelemeyi kazara açmaz). Kapı: backend/server/tests/test_kurtarma_zarfi_FERNET_ve_kod_dosyasi_YENIDEN_denenir_D260.py
     if not keys:
         logger.debug("kurtarma zarfi atlandi: kurtarilacak anahtar yok (sqlcipher_key / patient_fernet_key)")
         return False
@@ -370,10 +370,10 @@ def refresh_recovery_material(app_data_dir, dest_dirs) -> bool:
     # kendisi degil SESSIZLIGI: `_copy_offsite` kararini yalniz `.exists()`'ten verip operatore
     # "KURTARMA KODU ile baska makinede geri yuklenebilir" diye YANLIS GUVENCE logluyordu.
     #
-    # "Degismediyse yeniden yazma" davranisi KASITLI ve testle kilitli (tests/test_backup_recovery.py:
+    # "Degismediyse yeniden yazma" davranisi KASITLI ve testle kilitli (backend/server/tests/test_backup_recovery.py:
     # "Operatorun dogruladigi zarf her gun degisip suphe uyandirmasin") → KORUNUR. Degisen tek sey:
     # "var mi?" yerine "GERCEKTEN ACILIYOR MU?" sorulmasi.
-    # Kilit: tests/test_kurtarma_zarfi_saglamlik.py
+    # Kilit: backend/server/tests/test_kurtarma_zarfi_saglamlik.py
     # ══════════════════════════════════════════════════════════════════════════════════════════
     def _zarf_saglam_mi(yol) -> bool:
         try:
@@ -433,7 +433,7 @@ def refresh_recovery_material(app_data_dir, dest_dirs) -> bool:
     # ⚠️ D2.13 (B-3.39): kod dosyası yalnız YOKSA yazılıyordu. Kod yeniden üretilince (sır dosyası sıfırlanıp `get_or_create_code`
     # yenisini üretince) zarf YENİ kodla yazılıyor, `KURTARMA-KODU.txt` (ve onu okuyan `/api/system/recovery-code`) ESKİ kodu
     # gösteriyordu → operatör zarfı AÇMAYAN kodu kasaya koyardı. Artık dosya zarfın koduyla güncel DEĞİLSE (yok / farklı kod /
-    # bozuk) yeniden yazılır. Kapı: tests/test_kurtarma_kodu_DOSYASI_yeni_kodla_GUNCELLENIR_D213.py
+    # bozuk) yeniden yazılır. Kapı: backend/server/tests/test_kurtarma_kodu_DOSYASI_yeni_kodla_GUNCELLENIR_D213.py
     code_file = app_data_dir / CODE_FILE_NAME
     kod_guncel = kod_dosyasi_guncel_mi(app_data_dir, code)
     if not kod_guncel:

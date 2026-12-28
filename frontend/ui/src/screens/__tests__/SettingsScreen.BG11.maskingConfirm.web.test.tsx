@@ -42,7 +42,7 @@ const yanit = (v: unknown) => ({ ok: true, status: 200, headers: { get: () => "a
 
 beforeEach(() => {
   mockArastirmaci = false;
-  durum = { days: 365, acknowledged: false, pending: 12, approvalStale: false, clockSuspect: null, options: [0, 365],
+  durum = { days: 365, needsDecision: true, acknowledged: false, pending: 12, approvalStale: false, clockSuspect: null, options: [0, 365],
     anonymization: { days: 1825, acknowledged: false, pending: 3 } };
   gonderilen = [];
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";

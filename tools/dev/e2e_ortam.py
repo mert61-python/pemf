@@ -6,7 +6,7 @@
 `PEMF_STM_PORT` YOKTU → varsayılan COM10: gerçek kart takılıysa seans senaryosu bobin 1, 2, 7'ye
 %25 / 50 Hz paket gönderebilirdi (onaysız sürüş). İkisi de GERÇEK ProgramData cihaz sırrını okuyup
 yazıyor, gömülü Supabase adresiyle üretim `devices` tablosuna e2e kaydı upsert ediyordu.
-Kapı: tests/test_e2e_alt_surec_ortami.py (her aracın `main()`i sahte Popen'la koşturulur).
+Kapı: tools/dev/tests/test_e2e_alt_surec_ortami.py (her aracın `main()`i sahte Popen'la koşturulur).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def alt_surec_ortami(data_dir: Path, port: int, guii: Path, ek: dict | None = No
             #
             # `masaustu_dizini()` yolu `os.path.expanduser("~")`den cozer → alt surecin
             # EV DIZINI sahteye cevrilir. ⚠️ Yalniz ALT SURECTE: ana surecteki gercek `~`
-            # dokunulmadan kalir, boylece `tests/test_veri_dizini_izolasyonu.py` gibi
+            # dokunulmadan kalir, boylece `backend/server/tests/test_veri_dizini_izolasyonu.py` gibi
             # GERCEK ev dizinine bakan kapilar sahte-yesile DONMEZ.
             #
             # ⚠️ `Desktop` KLASORU ONCEDEN ACILIR: `masaustu_dizini()` masaustunu bulamazsa

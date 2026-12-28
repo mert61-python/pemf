@@ -99,6 +99,9 @@ def kur(monkeypatch, tmp_path, *, dongu_noop: bool = True):
     monkeypatch.setattr(crt, "_treatment_db_getter", lambda: db)
     monkeypatch.setattr(api, "_kayit_db_hazir", lambda: (True, ""))
     bildirim: list = []
+    monkeypatch.setitem(
+        api._tamamlandi_bildirilen, "seans", None
+    )  # testler aynı seans kimliğini kullanır; önceki testin izi kalmasın
     monkeypatch.setattr(api, "_push_notification", lambda m, t="info": bildirim.append((m, t)))
     ws: list = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", ws.append)
@@ -218,6 +221,27 @@ def muhurlu_seans_yaz(apis, *, sure_dk: int = 20, model: str = "kedi", baslangic
                 **ek,
             }
         )
+
+
+def sureyi_doldur(o) -> None:
+    """BG60 · Y776: seçilen süre bobinlerin SÜRDÜĞÜ süredir → bobinler seansın bütün süresi boyunca sürmüş gibi (döngü bir sonraki
+    turunda süre dolumuyla biter)."""
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
+
+    with o.api._session_lock:
+        sid, dk = o.api._active_session.get("db_session_id"), o.api._active_session.get("duration_minutes")
+    with m._kilit:
+        kayit = m._kayitlar.get(m._anahtar(sid))
+        assert kayit is not None, f"aparat: AI Pro sürüş muhasebesi açılmamış (db_session_id={sid!r})"
+        kayit["toplam_s"] += float(dk) * 60.0
+
+
+def bekleme_tavaniyla_kapat(o, monkeypatch) -> None:
+    """BG60: duraklayan (ya da hiç sürülmeyen) seansın süresi işlemez; seansı süre bekçisi bekleme tavanında kapatır (tavan 0'a çekilir)."""
+    from pemf_testkit.dongu_tek_tur import bir_tur_kos
+
+    monkeypatch.setattr(o.api, "AI_PRO_BEKLEME_TAVANI_S", 0.0)
+    bir_tur_kos(o.api._session_duration_watchdog)
 
 
 def _secili_hedef():

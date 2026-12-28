@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { inResearchProfile } from "@/services/activeProfile";
 import { measureText } from "@/utils/measureText";
 import type { HazirNokta, SensorKonumuGovde, SensorKonumuKaydi } from "@/services/sensorKonumu";
 
@@ -102,12 +103,16 @@ export function SensorKonumuFormu({
     if (h) setHata(h);
   };
 
-  const hazirSec = (n: HazirNokta) => {
+  /** BG61: plan noktaları kedinin organlarıyla adlı; araştırmada (petri, fantom) aynı nokta yeriyle anılır. */
+  const noktaAdi = (n: HazirNokta, i: number): string => inResearchProfile()
+    ? t("kontrol.kabinSensoru.konum.noktaYeri", { no: i + 1, sol: measureText(n.sol_cm), on: measureText(n.on_cm) })
+    : n.ad[dil] || n.ad.tr;
+  const hazirSec = (n: HazirNokta, i: number) => {
     yazildi.current = true;
     setSol(measureText(n.sol_cm));
     setOn(measureText(n.on_cm));
     setYuk(measureText(n.yukseklik_cm));
-    setNot(n.ad[dil] || n.ad.tr);
+    setNot(noktaAdi(n, i));
     setHata(null);
   };
 
@@ -139,11 +144,11 @@ export function SensorKonumuFormu({
               <TouchableOpacity
                 key={`${i}-${n.ad.tr}`}
                 style={styles.cip}
-                onPress={() => hazirSec(n)}
+                onPress={() => hazirSec(n, i)}
                 accessibilityRole="button"
                 testID={`sensor-konumu-hazir-${i}`}
               >
-                <Text style={styles.cipMetni}>{n.ad[dil] || n.ad.tr}</Text>
+                <Text style={styles.cipMetni}>{noktaAdi(n, i)}</Text>
               </TouchableOpacity>
             ))}
           </View>

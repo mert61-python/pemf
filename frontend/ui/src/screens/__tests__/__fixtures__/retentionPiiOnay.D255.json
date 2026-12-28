@@ -1,14 +1,14 @@
 {
   "durum": 200,
   "govde": {
-    "days": 365,
-    "configured": true,
+    "days": 1825,
+    "fixed": true,
+    "needsDecision": true,
     "acknowledged": false,
     "pending": 1,
-    "approvedDays": 1825,
-    "approvedCount": 0,
+    "approvedDays": 365,
+    "approvedCount": 1,
     "approvalStale": true,
-    "default": 365,
     "clockSuspect": null
   }
 }

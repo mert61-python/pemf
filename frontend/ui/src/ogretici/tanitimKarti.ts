@@ -287,6 +287,7 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
   // (Y87: yazım yalnız logAiResult) — burası yazım DEĞİL, yanıt (yazma istekleri zaten ağa çıkmadan `yazmaYaniti`'na düşer).
   const [, ust, alt, fazla] = yol.split("/");
   if (ust === "ai" && alt === "log" && fazla === undefined) return { deger: { status: "success", data: [] } };
+  if (yol === "/session/interrupted") return { deger: { session: null } }; // gerçek hastanın adı tanıtımda görünmez (INC-A-60)
   if (yol === "/session/active") {
     const s = aktifSeans();
     if (!s) return { deger: { is_active: false } };

@@ -7,7 +7,7 @@ Sağlık döngüsü `Start-Sleep`/`Invoke-RestMethod` sahteleriyle anında biter
 dalı). Gerçek EXE, ağ, port YOK. Betiğin kendi işlevleri (ör. kapı ortam yardımcıları) önce tanımlanır,
 `Info/Warn/Die` ve süreç/ağ cmdlet'leri sonra sahtelerle ezilir.
 
-Test modülü DEĞİL (adı `test_` ile başlamaz); `tests/` yolda olduğu için `import exe_kapisi_surucusu`.
+Test modülü DEĞİL (adı `test_` ile başlamaz); `from pemf_testkit import exe_kapisi_surucusu`.
 """
 
 from __future__ import annotations

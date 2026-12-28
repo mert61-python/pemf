@@ -309,7 +309,7 @@ select c.relname as tablo,
 
 
 # ── CANLI GUVENLIK DENETIMI ──────────────────────────────────────────────────────
-# `tests/test_supabase_sql_invariants.py` ayni uc degismezi DOSYALAR uzerinde olcuyor. Ama
+# `backend/server/tests/test_supabase_sql_invariants.py` ayni uc degismezi DOSYALAR uzerinde olcuyor. Ama
 # Supabase, dashboard/SQL ile olusturulan HER tabloya anon+authenticated yetkisini VARSAYILAN
 # olarak verir — yani depoda tek bir `grant` olmasa bile canlida yetki DURUR. Sapma 2026-08-21'de
 # tam boyle bulundu. Dosya testi canliyi goremez; bu mod canliyi olcer.

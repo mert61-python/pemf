@@ -5,12 +5,11 @@
     "arkaPlanAciklama": "A silent \"Watching the session\" notification stays on the phone during the session; the battery drains faster. You are also notified if the phone loses its connection to the device. The app must be open when the session starts.",
     "baslik": "Notifications",
     "bilgi": "Information (analysis ready, new version)",
-    "bilgiEvSahibi": "Information (analysis ready)",
-    "guvenlik": "Safety (EMERGENCY STOP, stop not confirmed, session interrupted, board connection)",
-    "guvenlikKapaliUyari": "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
+    "guvenlik": "Safety (EMERGENCY STOP, stop not confirmed, session interrupted, board connection, phone pairing)",
+    "guvenlikKapaliUyari": "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted, the board connection drops or a new phone is paired, this phone will not be notified. Warnings appear only in the in-app bell.",
     "ikiDakika": "Notify 2 min before the session ends",
-    "seans": "Session (finished, 2 min left, cabin sensor)",
-    "seansBaglantili": "Session (finished, 2 min left, cabin sensor, phone connection)"
+    "seans": "Session (finished, 2 min left, AI Pro stopped on its own, cabin sensor)",
+    "seansBaglantili": "Session (finished, 2 min left, AI Pro stopped on its own, cabin sensor, phone connection)"
   },
   "baglanti": {
     "dondu": "The phone is connected to the device again. See the app for the current session status.",
@@ -18,14 +17,11 @@
   },
   "izin": {
     "baglantiYok": "Without a connection to the device, there is no way to know that the coils have stopped, so permission is not requested. You can allow notifications once the connection is back.",
-    "baglantiYokEvSahibi": "Permission is not requested while there is no connection to the device. You can allow notifications once the connection is back.",
     "baslik": "Notification permission",
     "dugme": "Allow",
     "neden": "We need notification permission to let this phone know when a session reaches its set time, is interrupted or an EMERGENCY STOP is applied. Notifications never include the patient's name; nothing is sent to the cloud.",
-    "nedenEvSahibi": "We need notification permission to let this phone know when your AI analysis is ready. Notifications never include your cat's name; nothing is sent to the cloud.",
     "reddedildi": "Notification permission is off. You can turn it on in the phone's Settings › Apps › PEMF Vet Mobil › Notifications.",
-    "suruste": "Permission is not requested while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen. You can allow notifications once the coils are confirmed stopped.",
-    "surusteEvSahibi": "The device may be running right now; permission is not requested, so that EMERGENCY STOP stays visible on screen. You can allow notifications once the device has stopped."
+    "suruste": "Permission is not requested while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen. You can allow notifications once the coils are confirmed stopped."
   },
   "izleme": {
     "baslik": "Watching the session",
@@ -38,7 +34,6 @@
     "seans": "Session"
   },
   "sinir": "While the app is open, session and information notifications appear only in the in-app bell. Notifications may not arrive while the phone is locked, or when the app is closed or in the background; watch a running session at the device.",
-  "sinirEvSahibi": "While the app is open, notifications appear only in the in-app bell. Phone notifications may not arrive while the app is not on screen; you can also open the analysis result from History.",
   "sinirIzlenirken": "While the app is open, session and information notifications appear only in the in-app bell. While a session is being watched, notifications arrive even if the phone is locked; they may not arrive if you close the app or the phone stops it to save battery. Watch a running session at the device.",
   "tekrar": "({{sayi}} times)",
   "yeniSurum": "A new version is ready: {{surum}}. Open the app to install it; nothing is installed without your approval."

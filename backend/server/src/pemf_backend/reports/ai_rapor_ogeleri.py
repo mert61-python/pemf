@@ -21,7 +21,7 @@ sahibi ona göre tamamen türkçe ve anlaşılır olmalı". Eski sürüm modül�
     (sona kısa not: "ayrıntılar uygulamadaki analiz geçmişinde");
   * düşük güven yalnız GERÇEKTEN düşükse uyarı cümlesi olur; sonda "kesin tanı veteriner hekime aittir".
 
-⚠️ SAF FONKSİYON — DB/HTTP/dosya YOK (heterojen gerçek kayıtlarla test edilebilir; bkz. tests/test_ai_analiz_pdf.py).
+⚠️ SAF FONKSİYON — DB/HTTP/dosya YOK (heterojen gerçek kayıtlarla test edilebilir; bkz. backend/server/tests/test_ai_analiz_pdf.py).
 ⚠️ GÖRSEL ALANLARI DIŞARIDA: `result_detail` içinde base64 görseller olabilir.
 """
 
@@ -32,7 +32,9 @@ import re
 from datetime import datetime
 from typing import Any
 
+from pemf_backend.ai import ai_kapi_metni
 from pemf_backend.common import ceviri
+from pemf_backend.database.profil import ARASTIRMA, EV_SAHIBI, ai_kaydi_profili
 
 #: Rapora ALINMAYACAK alanlar (ad parçası) — base64 görseller ve görsel türevleri. ⚠️ Değer bazlı değil AD bazlı eleme.
 GIZLI_ALAN_PARCALARI = (
@@ -152,6 +154,16 @@ IC_ALANLAR = frozenset(
         "_xai_istendi",
         "per_well",
         "bulunamadi",
+        # Petri / Fantom hesap gövdeleri (arayüz `GOSTERIM_DISI` ile aynı)
+        "plausibility",
+        "resize",
+        "plate",
+        "classification",
+        "layout",
+        "ring",
+        "phantom_frame",
+        "yolo_ayar",
+        "kip",
         # ayrı ele alınanlar (aşağıda özel bölümler)
         "top_probability",
         "low_confidence",
@@ -240,6 +252,11 @@ ETIKETLER = {
     "tumor_regions": "ai.etiket.tumor_regions",
     "healthy_regions": "ai.etiket.healthy_regions",
     "yon_notu": "ai.etiket.yon_notu",
+    # Petri / Fantom: raporun okuyucusu, denetimlerin atlandığını ve kabin kalibrasyonunun geçerli olup olmadığını görür
+    "kosulsuz": "ai.etiket.kosulsuz",
+    "kalibrasyon": "ai.etiket.kalibrasyon",
+    "gecerli": "ai.etiket.gecerli",
+    "tarih": "ai.etiket.tarih",
 }
 
 #: Bilinen İngilizce / iç değerler → okunur metin (küçük harf anahtar; katalog ANAHTARI `ai.deger.*`). Arayüz `VALUE_LABELS` + sade açıklamalar.
@@ -370,17 +387,59 @@ _AD_ALANLARI = (
 _OLASILIK_SIRASI = ("probability", "prob", "confidence", "conf", "score")
 
 
-#: Rapor sonundaki sabit not (okuyucu: hayvan sahibi + veteriner) — istek dilinde.
-def kesin_tani_notu() -> str:
-    return ceviri.t("ai.rapor.kesinTani")
+#: Rapor sonundaki sabit not (okuyucu: hayvan sahibi + veteriner; BG62: araştırma kaydında araştırmacı) — istek dilinde.
+def kesin_tani_notu(arastirma: bool = False) -> str:
+    return ceviri.t("ai.rapor.arastirmaNotu") if arastirma else ceviri.t("ai.rapor.kesinTani")
 
 
 def eksik_alan_notu() -> str:
     return ceviri.t("ai.rapor.eksikAlan")
 
 
-def dusuk_guven_notu() -> str:
-    return ceviri.t("ai.rapor.dusukGuven")
+def dusuk_guven_notu(arastirma: bool = False) -> str:
+    return ceviri.t("ai.rapor.dusukGuvenArastirma") if arastirma else ceviri.t("ai.rapor.dusukGuven")
+
+
+#: BG62: görüntü hattının iç uyarı kodu ("oblique_view: olcek degisimi x1.34") → okuyucuya söylenen (katalog ANAHTARI `ai.rapor.uyari.*`).
+UYARI_KODLARI = {
+    "oblique_view": "ai.rapor.uyari.oblique_view",
+    "low_resolution": "ai.rapor.uyari.low_resolution",
+    "ring_partial": "ai.rapor.uyari.ring_partial",
+    "ring_oblique": "ai.rapor.uyari.ring_oblique",
+    "plate_cropped": "ai.rapor.uyari.plate_cropped",
+    "few_candidates": "ai.rapor.uyari.few_candidates",
+    "ecc_failed": "ai.rapor.uyari.ecc_failed",
+    "layout_mismatch": "ai.rapor.uyari.layout_mismatch",
+    "control_cancer_missed": "ai.rapor.uyari.control_cancer_missed",
+    "control_healthy_flagged": "ai.rapor.uyari.control_healthy_flagged",
+    "marker_upside_down": "ai.rapor.uyari.marker_upside_down",
+    "no_scale": "ai.rapor.uyari.no_scale",
+    "low_contrast_fallback": "ai.rapor.uyari.low_contrast_fallback",
+    "kuyu_skor_esigi": "ai.rapor.uyari.kuyu_skor_esigi",
+    "kuyu_araligi_sapti": "ai.rapor.uyari.kuyu_araligi_sapti",
+}
+_KODLU_UYARI = re.compile(r"^([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?::|$)")
+
+
+def uyari_satirlari(uyarilar: Any) -> tuple[list[str], int]:
+    """`warnings` listesi → (okunur satırlar, atlanan sayısı). `kod: teknik açıklama` biçimli uyarı katalogdaki sade metne çevrilir (iç içe
+    kodda — "ring_unavailable: ring_partial: …" — bilinen ilk kod); bilinmeyen kod HAM yazılmaz, sayılır. Kodsuz (düz) metin AYNEN."""
+    satirlar: list[str] = []
+    atlanan = 0
+    for u in [uyarilar] if isinstance(uyarilar, str) else (uyarilar or []):
+        metin = str(u).strip()
+        kodlu = False
+        cevrilen = None
+        while cevrilen is None and (m := _KODLU_UYARI.match(metin)):
+            kodlu = True
+            anahtar = UYARI_KODLARI.get(m.group(1))
+            cevrilen = ceviri.t(anahtar) if anahtar else None
+            metin = metin[m.end() :].strip()
+        if kodlu and cevrilen is None:
+            atlanan += 1
+        elif (satir := cevrilen or metin) and satir not in satirlar:
+            satirlar.append(satir)
+    return satirlar, atlanan
 
 
 def _gizli_mi(anahtar: str) -> bool:
@@ -447,7 +506,7 @@ def _metne_cevir(deger: Any, anahtar: str = "") -> str:
                 continue
             ic.append(f"{ceviri.t(etiket_anahtari)}: {_metne_cevir(v, str(k))}")
         return ("; ".join(ic) or "—")[:AZAMI_DEGER_UZUNLUGU]
-    s = turkce_deger(deger)
+    s = _tarih(deger) if anahtar == "tarih" else turkce_deger(deger)
     if len(s) > AZAMI_DEGER_UZUNLUGU:
         return s[:AZAMI_DEGER_UZUNLUGU] + ceviri.t("ai.rapor.kirpildi", n=len(s))
     return s
@@ -547,7 +606,10 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
                 o["aciklama"] = aciklama
             ogeler.append(o)
 
-    ekle(ceviri.t("ai.rapor.hasta"), kayit.get("patient_name"))
+    profil = ai_kaydi_profili(kayit.get("mode"), kayit.get("module_id"))
+    arastirma = profil == ARASTIRMA
+    ad_etiketi = {ARASTIRMA: ceviri.t("ai.rapor.ornek"), EV_SAHIBI: ceviri.t("ai.rapor.hayvan")}
+    ekle(ad_etiketi.get(profil, ceviri.t("ai.rapor.hasta")), kayit.get("patient_name"))  # BG62 / BG43
     tarih = _tarih(kayit.get("created_at"))
     if tarih != "—":
         ogeler.append({"etiket": ceviri.t("ai.rapor.analizTarihi"), "aciklama": tarih})
@@ -566,7 +628,10 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
     atlanan = 0
     if isinstance(detay, dict):
         if detay.get("low_confidence") is True:
-            ogeler.append({"etiket": ceviri.t("ai.rapor.dikkat"), "aciklama": dusuk_guven_notu()})
+            ogeler.append({"etiket": ceviri.t("ai.rapor.dikkat"), "aciklama": dusuk_guven_notu(arastirma)})
+        if detay.get("nokta_gorunurlugu_dogrulanmadi") is True:
+            # BG49: ekrandaki çekince (örtülü kulak / göz skoru yanıltır) veterinere giden PDF'te de yazar
+            ogeler.append({"etiket": ceviri.t("ai.rapor.dikkat"), "aciklama": ceviri.t("ai.rapor.noktaGorunurlugu")})
         bolum(
             ceviri.t("ai.rapor.olasiTanilar"),
             _olasi_sonuclar(detay.get("results") or detay.get("top_k") or detay.get("probabilities")),
@@ -596,6 +661,18 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
         for anahtar, deger in detay.items():
             if _gizli_mi(anahtar) or (anahtar == "prediction" and isinstance(deger, dict)):
                 continue
+            if anahtar == "kosulsuz" and deger is not True:
+                continue  # yalnız denetimler ATLANDIYSA söylenir
+            if anahtar == "warnings":
+                satirlar, kodsuz = uyari_satirlari(deger)
+                if len(satirlar) > 8:
+                    satirlar = [*satirlar[:8], ceviri.t("ai.rapor.kuyruk", count=len(satirlar)).strip()]
+                bolum(ceviri.t("ai.etiket.warnings"), satirlar)
+                atlanan += kodsuz
+                continue
+            if anahtar == "entered_values" and isinstance(deger, dict):
+                bolum(ceviri.t("ai.rapor.girilenDegerler"), ai_kapi_metni.bobrek_degerleri(deger))
+                continue
             etiket_anahtari = ETIKETLER.get(str(anahtar))
             if not etiket_anahtari:
                 atlanan += 1  # bilinmeyen alan adı HAM gösterilmez (okuyucu: veteriner / hayvan sahibi)
@@ -603,8 +680,11 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
             ekle(ceviri.t(etiket_anahtari), deger, str(anahtar))
 
     # ⚠️ HEKİM DEĞERLENDİRMESİ EN SONDA ve AYRI: AI çıktısı öneridir, klinik karar hekimindir.
-    ekle(ceviri.t("ai.rapor.vetDegerlendirme"), kayit.get("review_note") or kayit.get("vet_review"))
+    ekle(
+        ceviri.t("ai.rapor.arastirmaciDegerlendirme") if arastirma else ceviri.t("ai.rapor.vetDegerlendirme"),
+        kayit.get("review_note") or kayit.get("vet_review"),
+    )
     if atlanan:
         ogeler.append({"etiket": ceviri.t("ai.rapor.not"), "aciklama": eksik_alan_notu()})
-    ogeler.append({"etiket": ceviri.t("ai.rapor.onemli"), "aciklama": kesin_tani_notu()})
+    ogeler.append({"etiket": ceviri.t("ai.rapor.onemli"), "aciklama": kesin_tani_notu(arastirma)})
     return ogeler

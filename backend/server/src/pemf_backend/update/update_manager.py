@@ -59,7 +59,7 @@ _MANIFEST_URL = f"https://raw.githubusercontent.com/{_UPDATE_REPO}/exe/latest.js
 #      varlığındadır (`firmware_manager.UYUM_URL` — `releases/download/firmware-uyum/firmware_uyum.json`). Ayrım
 #      aynen sürer: kural yoksa (varlık yayınlanmamış: 404 ya da kuralsız içerik) açılış denetimi
 #      "uyumluluk kuralı YOK → karar verilmiyor" der (eylem `yok`); varlık OKUNAMAZSA eylem `bekle`dir — iki durum AYRI
-#      raporlanır (kilit: tests/test_firmware_manifest_KURAL_YOK_ayrimi_D156.py).
+#      raporlanır (kilit: backend/server/tests/test_firmware_manifest_KURAL_YOK_ayrimi_D156.py).
 #   2) TEHLİKELİ: bir gün o dosya yeniden yayınlanırsa, Inno installer'ı LAUNCHER'IN yönettiği
 #      kurulumun YANINA ikinci bir backend + ikinci bir veri kökü kurar. Sonuç SPLIT-BRAIN
 #      HASTA VERİTABANI: seanslar iki ayrı DB'ye bölünür, ikisi de "eksiksiz" görünür.
@@ -121,7 +121,7 @@ def _path_has_traversal(path: str) -> bool:
 
 
 #: D1.110 (B-4.5) — KAYNAK URL'lerinde kabul edilen OPAK nesne depoları (Rust ikizi `net.rs::SOURCE_OBJECT_HOSTS` ile
-#: BİREBİR; ayna kapısı tests/test_ota_host_pini_PYTHON_RUST_aynasi_D1109.py). GitHub bu adreslerde yolu kendisi üretir
+#: BİREBİR; ayna kapısı backend/server/tests/test_ota_host_pini_PYTHON_RUST_aynasi_D1109.py). GitHub bu adreslerde yolu kendisi üretir
 #: (imzalı, geçici) → yol pini uygulanamaz; koruma SHA256'dır. `raw.githubusercontent.com` ve `codeload.github.com`
 #: BİLEREK YOK: yolları `<sahip>/<repo>/…` biçimindedir, ücretsiz bir GitHub hesabı oraya keyfi bayt koyar.
 _SOURCE_OBJECT_HOSTS = frozenset({"objects.githubusercontent.com", "release-assets.githubusercontent.com"})

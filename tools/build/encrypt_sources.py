@@ -8,7 +8,7 @@ KULLANIM (build_backend_exe.ps1 SONRASI, base.zip ÖNCESİ):
     python tools/build/encrypt_sources.py --dist <yol>         # farklı build çıktısı
     python tools/build/encrypt_sources.py --verify             # şifreleme sonrası çözülebilirliği sına
 
-⚠️ YALNIZ BUILD ÇIKTISI ÜZERİNDE ÇALIŞIR. Kaynak ağacına (guii/ai_hub) DOKUNMAZ —
+⚠️ YALNIZ BUILD ÇIKTISI ÜZERİNDE ÇALIŞIR. Kaynak ağacına (backend/ai/src/pemf_ai) DOKUNMAZ —
 geliştirme ortamı bozulmasın. Güvenlik için hedef yolun `dist` içermesi ZORUNLU tutulur.
 
 ⚠️ Bu katmanın NE koruyup NE korumadığı: bkz. tools/build/source_crypto.py başlığı.
@@ -46,8 +46,8 @@ from tools.build.source_crypto import (  # noqa: E402
 )
 
 # Şifrelenecek klasörler (build çıktısı içindeki GÖRELİ yollar).
-# ÖLÇÜLDÜ 2026-08-06: yalnız `ai_hub` düz .py olarak diske kopyalanıyor; backend/server/src/pemf_backend
-# zaten EXE'ye gömülü .pyc. Bu yüzden varsayılan kapsam ai_hub'tır (gerçek açık orası).
+# ÖLÇÜLDÜ 2026-08-06: yalnız `pemf_ai` düz .py olarak diske kopyalanıyor; backend/server/src/pemf_backend
+# zaten EXE'ye gömülü .pyc. Bu yüzden varsayılan kapsam pemf_ai'dir (gerçek açık orası).
 # C0 (PLAN-C §b C0-3): ad TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`).
 DEFAULT_TARGETS = [f"_internal/{KORUMALI_PAKET}"]
 

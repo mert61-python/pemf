@@ -1,5 +1,5 @@
 // ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: frontend/ui/src/i18n/{tr,en}/authSayfa.json · Üreteç: tools/i18n/auth_uret.py
-// (katalog / bayrak ile bu dosya ayrışırsa tests/test_i18n_auth_sayfa.py ve `bayrak.py --denetle` kırmızı.)
+// (katalog / bayrak ile bu dosya ayrışırsa tools/i18n/tests/test_i18n_auth_sayfa.py ve `bayrak.py --denetle` kırmızı.)
 (function () {
   var K = {
     "en": {

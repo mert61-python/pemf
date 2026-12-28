@@ -44,7 +44,7 @@ def aparat(monkeypatch, tmp_path, request):
     from pemf_backend.device.hardware_controller import HardwareController
 
     # T2D-1: `ack_ver` → kart her pakete duty'leriyle GERÇEK biçimli `STM_OK` döner (uyumlu kart). Varsayılan sessiz kart: E-stop teyidi
-    # "porta yazıldı"dan değil kartın tüm-sıfır ACK'inden gelir — sessiz kartta teyit YOK (tests/test_TD3_estop_kartin_STOP_NACKi_…).
+    # "porta yazıldı"dan değil kartın tüm-sıfır ACK'inden gelir — sessiz kartta teyit YOK (backend/server/tests/test_TD3_estop_kartin_STOP_NACKi_…).
     d = types.SimpleNamespace(
         acilan=[],
         yazilan=[],

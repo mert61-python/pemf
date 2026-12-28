@@ -27,8 +27,8 @@ def kaynak_kokunu_bul(baslangic=None):
     """
     # ⚠️⚠️ DONMUS EXE'DE ASLA YUKARI YURUME (2026-09-18'de OLCULDU, kod korumasini KIRDI).
     # Paket icinde `VERSION` VAR ama `pyproject.toml`/`versions.json` YOK; yuruyus paketi
-    # gecip DEPO KOKUNE cikiyor ve cagiran orayi `sys.path`e ekliyor. Depo kokunde `ai_hub/`
-    # DUZ KAYNAK olarak duruyor -> paketlenmis `.pyd`/`.pyenc` GOLGELENIYOR ve kod korumasi
+    # gecip DEPO KOKUNE cikiyor ve cagiran orayi `sys.path`e ekliyordu. AI paketi o gun depo kokunde
+    # DUZ KAYNAK olarak duruyordu -> paketlenmis `.pyd`/`.pyenc` GOLGELENIYOR ve kod korumasi
     # SESSIZCE ETKISIZ kaliyor. Build kapisi olctu: "16/16 modul .pyd/.pyenc DISINDAN
     # yukleniyor" (sevk edilen surumde oran 64/65 idi).
     # Donmus calisirken tek dogru kok `_MEIPASS`tir; arama YAPILMAZ.
@@ -45,7 +45,7 @@ def kaynak_kokunu_bul(baslangic=None):
 
 
 def _kaynak_yolu(goreli):
-    """C8: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` adını kaynaktaki yerine çevirir."""
+    """C8 / C9: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` · `pemf_ai/` adını kaynaktaki yerine çevirir."""
     from pemf_backend.common.paket_yollari import KAYNAK_DIZINI
 
     ilk, ayrac, kalan = str(goreli).replace("\\", "/").partition("/")
@@ -61,6 +61,15 @@ def resource_path(relative_path):
         relative_path = _kaynak_yolu(relative_path)
 
     return str(base_path / relative_path)
+
+
+def ai_paket_koku() -> str:
+    """AI paketini (`pemf_ai`) TAŞIYAN dizin — `sys.path`e bu eklenir (kaynakta `backend/ai/src`, donmuş EXE'de `_MEIPASS`).
+
+    C9: eskiden AI kodu depo kökündeydi ve kök yola giriyordu. Donmuş EXE'de paket dışına ÇIKILMAZ (`kaynak_kokunu_bul` notu)."""
+    from pemf_backend.common.paket_yollari import KORUMALI_PAKET
+
+    return str(Path(resource_path(KORUMALI_PAKET)).parent)
 
 
 #: Kullanıcı-başına eski konumdan makine-geneline taşınacak dosyalar.
@@ -637,7 +646,7 @@ def get_app_data_directory():
 # ⚠️ Y118 (sahip kararı · S-B2B2.3): veri klasörünün (`PEMF_DATA_DIR` / `%APPDATA%`) AĞ PAYLAŞIMINDA olması DESTEKLENMEZ — SQLite'ın
 # dosya kilitleri SMB / ağ sürücüsünde güvenilir değil (eşzamanlı yazımda veritabanı bozulabilir). Açılışta günlük + arayüz uyarısı
 # (`backend_service._veri_koku_ag_uyarisi`, `/api/health` `veriKokuAgda`); veri kökü DEĞİŞTİRİLMEZ, açılış DURMAZ (B2B2-3'ün UNC
-# düzeltmesi kalır). Kapı: tests/test_veri_koku_AG_PAYLASIMI_uyarisi_Y118.py
+# düzeltmesi kalır). Kapı: backend/server/tests/test_veri_koku_AG_PAYLASIMI_uyarisi_Y118.py
 _DRIVE_REMOTE = 4  # GetDriveTypeW: ağ (eşlenmiş) sürücü
 
 
@@ -736,6 +745,14 @@ _KOD_YAZ_DENEME = 50
 _KOD_YAZ_BEKLE_SN = 0.01
 
 
+_kod_nesli = 0
+
+
+def eslestirme_kodu_nesli() -> int:
+    """DS-14: kod her yenilendiğinde artar — ekranın tuttuğu son kod yalnız AYNI nesilde geçerlidir (harcanan kod gösterilmez)."""
+    return _kod_nesli
+
+
 def eslestirme_kodunu_yaz(kod: str) -> None:
     """R4-A.3: kodu ATOMİK yaz — geçici dosya + `os.replace` (okuyucu ya eski ya yeni kodu görür; dosya hiç yokken görülmez, o arada
     okuyucu kendi kodunu üretip ekranı sırdan ayıramaz). Paylaşım hatasında kısa yeniden deneme; tükenirse istisna ÇAĞIRANA gider
@@ -743,6 +760,8 @@ def eslestirme_kodunu_yaz(kod: str) -> None:
     import threading
     import time
 
+    global _kod_nesli
+    _kod_nesli += 1
     hedef = get_app_data_directory() / "pairing_code.txt"
     gecici = hedef.with_name(f"{hedef.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     gecici.write_text(kod, encoding="utf-8")
@@ -814,7 +833,7 @@ def initialize_database():
     DÜZ-METİN şablon (`database/*_template.db`) veri köküne kopyalanıyordu — 09-13 veri kaybının 3. yolu: yarım göç toparlaması
     düşerse canlı DB'nin yerine BOŞ şablon konuyor, klinik geçmişi kaybolmuş görünüyordu (1.9.50 EXE'si şablonları taşıyor). Şema
     DB sınıflarınca (PatientDatabase / TreatmentHistoryDB) TAM kurulur; şablonlar depodan da silindi (spec'i yeniden yönlendirmek
-    yolu uyandıramaz). Kapı: tests/test_sablon_KOPYALAYICI_YOK_sema_DB_siniflarindan_D234.py
+    yolu uyandıramaz). Kapı: backend/server/tests/test_sablon_KOPYALAYICI_YOK_sema_DB_siniflarindan_D234.py
     """
     app_data_dir = get_app_data_directory()
     generated_paths = {}

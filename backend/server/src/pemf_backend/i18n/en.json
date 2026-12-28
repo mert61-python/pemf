@@ -37,6 +37,44 @@
       "has_Sneezing": "Sneezing",
       "has_Weight_Loss": "Weight loss"
     },
+    "bobrek": {
+      "alan": {
+        "age": "Age",
+        "al": "Albumin",
+        "ane": "Anemia",
+        "appet": "Appetite",
+        "ba": "Bacteria",
+        "bgr": "Blood glucose",
+        "bp": "Blood pressure",
+        "bu": "Urea",
+        "cad": "Coronary artery dis.",
+        "dm": "Diabetes",
+        "hemo": "Hemoglobin",
+        "htn": "Hypertension",
+        "pc": "Pus cells",
+        "pcc": "Pus cell clumps",
+        "pcv": "Hematocrit",
+        "pe": "Edema (pedal)",
+        "pot": "Potassium",
+        "rbc": "Red blood cells (urine)",
+        "rc": "Red blood cells",
+        "sc": "Creatinine",
+        "sg": "Urine sp. gravity",
+        "sod": "Sodium",
+        "su": "Sugar",
+        "wc": "White blood cells"
+      },
+      "secenek": {
+        "abnormal": "Abnormal",
+        "good": "Good",
+        "no": "No",
+        "normal": "Normal",
+        "notpresent": "Absent",
+        "poor": "Poor",
+        "present": "Present",
+        "yes": "Yes"
+      }
+    },
     "deger": {
       "abnormal": "Abnormal",
       "aggregate_reticulocyte": "Aggregate reticulocyte (young red blood cell)",
@@ -142,8 +180,11 @@
       "fgs_score": "Pain score based on facial expression (FGS, 0–10)",
       "fgs_total": "Pain score based on facial expression (FGS, 0–10)",
       "gap_area_mm2": "Open wound area (mm²)",
+      "gecerli": "Valid",
       "grade": "Grade",
       "healthy_regions": "Healthy regions",
+      "kalibrasyon": "Cabin calibration",
+      "kosulsuz": "Unconditional analysis (checks skipped)",
       "label": "Result",
       "localized": "Position determined",
       "max_gap_um": "Widest wound gap (µm)",
@@ -187,6 +228,7 @@
       "stage": "Stage",
       "summary": "Summary",
       "surulebilir": "Usable for coil settings?",
+      "tarih": "Date",
       "top_1_class": "Prediction",
       "top_1_prob": "Probability",
       "top_2_class": "Second possible result",
@@ -203,6 +245,8 @@
       "analizYok": "Analysis record not found.",
       "bobrekCt": "Kidney CT analysis error",
       "bobrekHastalik": "The kidney disease analysis could not be performed — the model file or a dependency may be missing; check the server log (kidney_disease inference error).",
+      "dosyaBozuk": "The file is damaged or was only partly downloaded. Choose another file.",
+      "dosyaBuyuk": "The file is too large (limit {{sinir}}). Choose a smaller file.",
       "durumGecersiz": "status must be 'approved', 'rejected' or 'corrected'.",
       "fantomAnaliz": "Phantom analysis error",
       "gecersizParametre": "Invalid parameter",
@@ -214,10 +258,12 @@
       "histopatoloji": "Histopathology analysis error",
       "kayitDbAcilamadi": "The record database could not be opened.",
       "kayitDbKullanilamiyor": "The record database is unavailable.",
+      "kayitOkunamadi": "The analysis record could not be read. It has not been deleted; the database is not responding right now. Please try again in a few seconds. If this continues, restart the application.",
       "kediOrgan": "Feline organ analysis error",
       "landmark": "Landmark model error",
       "logOkunamadi": "The log could not be read",
       "modelButunluk": "The AI model failed its integrity check ({{dosya}}: the file does not match the expected version) — this analysis is disabled. Manual sessions and EMERGENCY STOP are not affected; reinstall the model package.",
+      "modelPaketiYok": "The model package for this analysis is not installed on the computer. In the PEMF launcher on the computer, use 'Change profiles' to install the matching profile; if it is already installed, use 'Settings' › 'Repair installation' to restore the missing files.",
       "oneriHatasi": "AI recommendation error",
       "onericiYok": "The AI recommender was not found.",
       "petriAnaliz": "Well plate analysis error",
@@ -235,7 +281,7 @@
       "rnaCsvOkunamadi": "The CSV could not be read — expected: row = patient, column = gene, 1st column the patient ID; check that the file is comma-separated text.",
       "rnaCsvYok": "No CSV data was found — choose a .csv file.",
       "scratchHazirlaniyor": "The wound closure model is loading — try again in a moment.",
-      "scratchKurulum": "The wound closure model is not ready in this installation — a GPU AI service or the model package is required.",
+      "scratchKurulum": "The wound closure model is missing or incomplete on the computer. In the PEMF launcher on the computer, use 'Change profiles' to install the Research profile; if it is already installed, use 'Settings' › 'Repair installation' to restore the missing files.",
       "scratchMesgul": "The wound closure model is busy right now (the model is loading or another analysis is running) — try again in a moment.",
       "scratchYonu": "scratch_yonu must be 'dikey' or 'yatay'",
       "segmentasyon": "Segmentation error",
@@ -261,7 +307,8 @@
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
           "kameraYeri": "The camera position seems to have changed — the markers are visible but do not match the saved cabin position. Put the camera back in its place and press 'Check markers'; if that does not help, use 'Calibrate'.",
           "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
-          "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'."
+          "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'.",
+          "yetersizHazirlikta": "Not enough markers were seen — a plate or sample may be covering the rings / floor clips."
         }
       },
       "kareYok": "The calibration frame was not found or has expired — take a new frame.",
@@ -327,6 +374,37 @@
       "karanlik": "The image is too dark — turn on the cabin light; measuring resumes when there is light.",
       "parlak": "The image is too bright (overexposed / reflection) — dim the room light or move the plate away from the reflection."
     },
+    "kayitAdi": {
+      "agriAnalizi": "Pain Analysis (FGS)",
+      "bobrekCt": "Kidney CT",
+      "bobrekHastaligi": "Kidney Disease (CKD)",
+      "bobrekRna": "Kidney RNA (KIRC)",
+      "fantom": "Tumor Phantom Analysis",
+      "hastalik": "Disease Analysis",
+      "kediOrgan": "Feline Organ",
+      "kediSesi": "Cat Sound",
+      "patoloji": "Kidney Pathology",
+      "petri": "Well Plate Analysis",
+      "retikulosit": "Reticulocyte Count",
+      "segmentasyon": "Cat Segmentation",
+      "termal": "Thermal Image Analysis",
+      "yaraKapanma": "Wound Closure (Scratch)",
+      "yuzAgrisi": "Facial Pain Score (FGS)"
+    },
+    "kayitOzeti": {
+      "bt": "Findings: {{n}} (stones: {{tas}}, cysts: {{kist}})",
+      "fgs": "FGS {{puan}}/10 ({{duzey}})",
+      "hasta": "Patients: {{n}}",
+      "hucre": "Erythrocytes {{eritrosit}} / Reticulocytes {{retikulosit}}",
+      "kapanma": "Closure {{yuzde}}% · cells: {{n}}",
+      "kedi": "Cats detected: {{n}}",
+      "kuyu": "Wells: {{n}} (cancer: {{kanser}})",
+      "organ": "Organs located: {{n}}",
+      "sinifYuzde": "{{sinif}} {{yuzde}}%",
+      "termal": "Thermal: {{sinif}}",
+      "termalEki": " · input could not be verified as thermal",
+      "tumor": "Tumors: {{n}}"
+    },
     "kimlik": {
       "degerlendirme": "Select an operator — to review, first choose which veterinarian you are from the top bar.",
       "oncekiDegerlendirmeler": "Select an operator — to see earlier reviews, first choose which veterinarian you are from the top bar."
@@ -343,6 +421,9 @@
       "kategorikGecersiz": "Invalid categorical value: {{alanlar}}. These fields accept only the dictionary values; the model silently turns any other value into the first category ('no', 'notpresent', 'abnormal', 'good') and the clinical meaning of the result can be reversed — correct the value and send it again.",
       "kilo": "weight (kg) must be entered in the 0-30 range",
       "nabiz": "pulse (bpm) must be entered (reasonable: ~120-220)",
+      "olmazDeger": "{{alan}} {{deger}} (must be {{aralik}})",
+      "olmazDegerler": "These values are not possible: {{alanlar}}. Check the value and its unit, then evaluate again.",
+      "sayiDegil": "{{alan}} '{{deger}}' is not a number (must be {{aralik}})",
       "sicaklik": "body temperature (°C) must be entered (reasonable: ~37-39.5)",
       "vitalGerekli": "Valid vital signs are required for a reliable disease prediction: {{sorunlar}}",
       "yas": "age cannot be negative",
@@ -388,6 +469,7 @@
         "obliqueView": "The plate does not appear square to the camera — place the plate flat on the tray.",
         "plakaDogrulanmadi": "Plate not verified: the visible wells do not fit the 24-well plate layout (no targets are shown in an empty cabin or with a tilted plate). Place the plate flat in the center of the cabin and make sure all wells are visible to the camera.",
         "plakaGeometri": "Plate not verified: detected outline {{uzun}} × {{kisa}} mm (expected 128 × 85 mm) — no target is shown. Reduce light / reflection and place the plate flat on the glass floor.",
+        "plakaGeometriOlcusuz": "No plate was found or it could not be verified — no target is shown. Place the plate flat on the glass floor and reduce light / reflection.",
         "plateCropped": "Part of the plate is outside the image — move the plate to the middle of the cabin camera's view."
       },
       "gecerlilikHesaplanamadi": "PEMF validity could not be calculated — the result must not be used; repeat the analysis.",
@@ -419,7 +501,7 @@
         "frekansGecersiz": "AI Pro frequency {{frek}} Hz is not supported — choose one of: {{izinli}} Hz.",
         "guncellemeSuruyor": "An update is being applied; AI Pro cannot be started until it finishes.",
         "hedefDesteklenmiyor": "Target {{oid}} is not supported for '{{model}}' (valid: {{gecerli}}).",
-        "kediSurusKapali": "Cat AI Pro driving is turned off until the cabin position is verified. You can review the analysis and the recommendation; start the session by hand from the Session screen.",
+        "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
         "konumBayat": "The position measurement for {{ad}} is out of date (taken more than 2 minutes ago) — the proposal cannot be recalculated with it. Press «Refresh position and recalculate» in this window (the camera opens briefly and the plan is recalculated with the same dose and mode), or close the window and start the preparation again.",
         "konumlandirilmadi": "{{ad}} has not been positioned yet. {{ipucu}} While the camera image is streaming, positioning completes by itself and the recommendation is prepared automatically.",
         "kosulsuzUyusmuyor": "The position was found in the mode that is not selected now (Conditional / Unconditional). If you switched the mode, restart the preview and request the proposal again.",
@@ -479,15 +561,15 @@
           "kediGovdeYok": "The cat's body orientation could not be determined from the camera (at least one chest organ and the bladder or intestine must be visible) — not driven. Position the cat fully in view and recalculate.",
           "kuyuYok": "The selected well ({{hedef}}) is not in the plate grid — not driven. Select the well again on the frame.",
           "modelEski": "The ODAK model was not trained with this cabin calibration — not driven. Update the application or bring the field measurement (bench) to the model's version.",
-          "modelKipUyumsuz": "The ODAK model was not trained for the selected drive mode — not driven. Update the AI model package, or choose 'All Bipolar' in ⚡ Drive Mode on the Manual tab of the Session (Experiment in research) screen.",
+          "modelKipUyumsuz": "The ODAK model was not trained for the selected drive mode — not driven. Update the AI model package, or choose 'All Bipolar' in ⚡ Drive Mode under \"Advanced ▸\" on the Manual tab of the Session (Experiment in research) screen.",
           "modelYok": "ODAK model files (field table / model) were not found on this computer — not driven. Install or update the app's AI model package (launcher → Updates).",
           "plakaKaydi": "The plate moved from where the session started ({{gorulen}} wells seen, median deviation {{sapma}} mm) — not driven. Put the plate back in place, or stop and restart the session.",
           "plakaUyumsuz": "The {{bulunan}} visible wells did not fit the 24-well plate layout (deviation {{sapma}} mm) — not driven. Check that the plate lies flat on the glass and that the cabin camera has not moved, then locate it again.",
           "plakaYok": "The plate position and orientation could not be found: only {{bulunan}} wells were seen (at least {{beklenen}} wells, not all in one row or column) — not driven. Bring the whole plate into view and adjust the lighting; filled wells must span at least two rows and two columns.",
-          "surusKipiDegisti": "The drive mode changed after approval — the plan is not for this mode; not driven. Set ⚡ Drive Mode on the Manual tab of the Session (Experiment in research) screen back to the approved mode, or request a new proposal.",
-          "surusKipiKarma": "The drive mode is mixed (some coils one-way, some two-way) — ODAK plans only with all coils two-way or all one-way; not driven. Choose 'All Bipolar' or 'All Unipolar' in ⚡ Drive Mode on the Manual tab of the Session (Experiment in research) screen and recalculate.",
-          "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid (format or scale) — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Manual tab of the Session (Experiment in research) screen, or re-import a calibration that contains a valid one-way curve.",
-          "tekYonluEgriYok": "The calibration has no one-way duty curve for the one-way drive mode — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Manual tab of the Session (Experiment in research) screen, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'."
+          "surusKipiDegisti": "The drive mode changed after approval — the plan is not for this mode; not driven. Set ⚡ Drive Mode under \"Advanced ▸\" on the Manual tab of the Session (Experiment in research) screen back to the approved mode, or request a new proposal.",
+          "surusKipiKarma": "The drive mode is mixed (some coils one-way, some two-way) — ODAK plans only with all coils two-way or all one-way; not driven. Choose 'All Bipolar' or 'All Unipolar' in ⚡ Drive Mode under \"Advanced ▸\" on the Manual tab of the Session (Experiment in research) screen and recalculate.",
+          "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid (format or scale) — not driven. Choose 'All Bipolar' in ⚡ Drive Mode under \"Advanced ▸\" on the Manual tab of the Session (Experiment in research) screen, or re-import a calibration that contains a valid one-way curve.",
+          "tekYonluEgriYok": "The calibration has no one-way duty curve for the one-way drive mode — not driven. Choose 'All Bipolar' in ⚡ Drive Mode under \"Advanced ▸\" on the Manual tab of the Session (Experiment in research) screen, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'."
         },
         "izgaraOlcum": {
           "az": "only {{eslesen}} wells verified, at least {{en_az}} needed",
@@ -495,6 +577,10 @@
           "eccSayili": "fine alignment failed; {{eslesen}} wells matched",
           "yok": "the grid measurement could not be read"
         }
+      },
+      "olcumYavas": {
+        "baslamadi": "Measuring the position took too long on this computer — driving did not start, the coils never ran. Close other open programs; if the cabin is safe, press Resume. If it happens again, tell technical support.",
+        "durdu": "Measuring the position took too long on this computer — the coils were stopped. Close other open programs; if the cabin is safe, press Resume. If it happens again, tell technical support."
       },
       "sabitNumune": {
         "baslamadi": "The plate could not be verified for {{sn}} s — driving has NOT STARTED (no coil has been driven in this session). Reason: {{neden}} Measurement continues; fix the plate and, if the cabin is safe, press Resume — driving starts once the plate is verified.",
@@ -508,13 +594,17 @@
     "rapor": {
       "analizTarihi": "Analysis date",
       "analizTuru": "Analysis type",
+      "arastirmaNotu": "This report was prepared with artificial intelligence for research use. Verify the result with your own measurement.",
+      "arastirmaciDegerlendirme": "Researcher's review",
       "dikkat": "Attention",
       "dusukGuven": "The AI's confidence in this result is low. Do not rely on the result alone; be sure to consult your veterinarian.",
+      "dusukGuvenArastirma": "The AI's confidence in this result is low. Do not rely on it alone; repeat the measurement.",
       "eksikAlan": "Some technical measurements were not included in this report; all of them can be seen in the analysis history in the app.",
       "etkiSatiri": "{{ad}}: {{guc}} — {{yon}}",
       "etkileyenAciklama": "The information the AI took into account most when reaching this result. The presence or absence of the sign in the animal pushed the result in this direction.",
       "etkileyenBelirtiler": "Signs that influenced the result most",
       "evet": "Yes",
+      "girilenDegerler": "Entered values",
       "goruntuKontrolu": "Image check",
       "gucluEtki": "strong effect",
       "guven": "AI confidence in this result",
@@ -522,19 +612,39 @@
       "hasta": "Patient",
       "hastalikOlasiligi": "Probability of disease",
       "hayir": "No",
+      "hayvan": "Pet",
       "kayit_one": "{{count}} record",
       "kayit_other": "{{count}} records",
       "kesinTani": "This report is a preliminary assessment prepared with artificial intelligence. The veterinarian makes the final diagnosis and treatment decision.",
       "kirpildi": "… ({{n}} characters in total)",
       "kuyruk_one": " … ({{count}} item)",
       "kuyruk_other": " … ({{count}} items)",
+      "noktaGorunurlugu": "This model does not report whether facial landmarks are visible: if a region such as an ear or an eye is covered, the score may be misleading — use a photo where the whole face is clearly visible.",
       "not": "Note",
       "olasiTanilar": "Possible diagnoses (in order of probability)",
       "onemli": "Important",
+      "ornek": "Sample",
       "ortaEtki": "moderate effect",
       "sonuc": "Result",
       "tahmin": "Prediction",
       "termalDogrulandi": "The image was verified as a thermal camera image.",
+      "uyari": {
+        "control_cancer_missed": "The dyed control well was not classified as cancer; do not use this plate's result.",
+        "control_healthy_flagged": "A healthy control well was marked as cancer; do not use this plate's result.",
+        "ecc_failed": "The plate grid could not be finely aligned; check the light and focus and retake it.",
+        "few_candidates": "The wells could not be verified well enough; retake it close up, straight on and in good light.",
+        "kuyu_araligi_sapti": "The well spacing was measured different from expected; place the plate flat on the glass base.",
+        "kuyu_skor_esigi": "No medium was visible in some wells; they were not counted as wells.",
+        "layout_mismatch": "The tumor layout does not match the expected phantom; do not use the result.",
+        "low_contrast_fallback": "The image contrast is low; check the result by eye.",
+        "low_resolution": "The image resolution is low; move closer and retake it.",
+        "marker_upside_down": "The cabin marker appears to be upside down; turn it so that its top edge faces the ceiling.",
+        "no_scale": "The image has no scale; positions are given in pixels, not millimeters.",
+        "oblique_view": "The camera was not perpendicular to the sample; retake it from directly above.",
+        "plate_cropped": "Part of the plate is outside the image; include the whole plate and retake it.",
+        "ring_oblique": "The green coil ring looks tilted; hold the camera directly above and retake it.",
+        "ring_partial": "Most of the green coil ring is outside the image; include the ring and retake it."
+      },
       "vetDegerlendirme": "Veterinarian's assessment",
       "yonArtirdi": "increased the likelihood of this diagnosis",
       "yonAzaltti": "decreased the likelihood of this diagnosis",
@@ -546,7 +656,9 @@
     "scratch": {
       "duz": "The image looks flat / empty; no cells were found. For wound closure analysis, upload an image of the cell culture captured with a microscope camera.",
       "gurultu": "Noise dominates the image; the cell structure cannot be distinguished. Upload a clear (noise-free) phase-contrast / bright-field cell culture image captured with a microscope camera.",
-      "yapiYok": "This image does not look like a wound closure (scratch) microscopy image; no cell layer texture was found. Upload a cell culture image (phase-contrast / bright-field) captured with a microscope camera; photographs or screenshots are not analyzed."
+      "hucreYok": "No cells were found. Check the image and the selected objective.",
+      "yapiYok": "This image does not look like a wound closure (scratch) microscopy image; no cell layer texture was found. Upload a cell culture image (phase-contrast / bright-field) captured with a microscope camera; photographs or screenshots are not analyzed.",
+      "yonSupheli": "No wound is visible in the selected direction: change 'Wound direction' and analyze again. The closure measured with this direction describes the surroundings, not the wound."
     },
     "sonuc": {
       "aciklamaUretilemedi": "Explanation could not be generated"
@@ -594,8 +706,17 @@
     "acilDurdurKartYaziliyor": "⛔ EMERGENCY STOP could not be verified — the device board's firmware is being updated and the board does not respond to the STOP command meanwhile; the coils may not have stopped. If a coil is running, cut the device's power; do not unplug the USB cable until the update finishes.",
     "acilDurdurTeyitsiz": "⛔ EMERGENCY STOP could not be verified — the STOP command may not have reached the device board, the coils may not have stopped. Cut the device's power or unplug the USB cable.",
     "acilDurdurUygulandi": "Emergency stop applied",
+    "aiProBaslamadi": "⚠️ AI Pro driving did not start: {{neden}}. The coils never ran, the session is still open. Check the cabin; on the screen, press Resume to start driving or End to finish the session.",
+    "aiProBeklemeDoldu": "AI Pro session closed: the coils did not run for {{dakika}} minutes. Start a new session to continue.",
     "aiProDozUretmedi": "⚠️ AI Pro: the dose model did not produce a valid dose — the coils were NOT driven in this frame (if they were, they are stopped). Stop AI Pro and start it again; if it repeats, contact technical support.",
+    "aiProDurmaNedeni": {
+      "doz": "the dose model did not produce a valid dose",
+      "hedef": "the target was lost",
+      "kamera": "no picture from the cabin camera",
+      "yavas": "measuring the position took too long on this computer"
+    },
     "aiProKabinYapilandirma": "⚠️ AI Pro: the cabin configuration cannot be read — the coils will NOT be driven because the target cannot be verified. Repositioning the animal will not fix this: check the cabin configuration file (installation) or contact technical support.",
+    "aiProKendiligindenDurdu": "⚠️ AI Pro stopped on its own: {{neden}}. The coils were stopped, the session is still open. Check the cabin; on the screen, press Resume to continue or End to finish the session.",
     "aiProPlandanCikti": "Coil {{coil}} was removed from the AI Pro plan — the operator stopped it; AI Pro will not drive this coil until the end of the session, the other coils are still running.",
     "akimGuvenilmez": "⚠️ Coil {{coil}}: the current measurement is not reliable on this coil — no current was written to the dose record.",
     "alanDogrulanamadi": "⚠️ The cabin sensor (MLX, board channel {{coil}}) could not be verified — the measured field (mT) is not shown and is not written to the record. Report it to technical support (code: FW-ALAN).",
@@ -622,10 +743,11 @@
       "kipTek": "one-way",
       "secenek": " (or set this coil to Unipolar in ⚡ Drive Mode)"
     },
+    "eslesmeKaldirildi": "Paired device removed: {{ad}} ({{kimlik}}). If this was not you, check Settings → Phones → Paired devices on the device screen.",
     "estopEspOnayYok": "⚠️ Coil {{coil}}: the ESP did NOT confirm the emergency stop — check the coil by hand",
     "estopEspReddetti": "⚠️ Coil {{coil}}: the emergency stop command was REJECTED by the ESP — check the coil by hand",
-    "kapanisMandal": "🔒 The app was closed while a session / coil was running — the coils were stopped and the EMERGENCY STOP latch was set. Before restarting, check the coils and press \"Unlock\".",
-    "kapanisMandalTeyitsiz": "🔒 The app was closed while a session / coil was running — it could not be verified that the coils stopped, and the EMERGENCY STOP latch was set. Before restarting, check the coils and press \"Unlock\".",
+    "kapanisMandal": "🔒 The app was closed while a session / coil was running — the coils were stopped and the EMERGENCY STOP lock is now on. Before restarting, check the coils and press \"Unlock\".",
+    "kapanisMandalTeyitsiz": "🔒 The app was closed while a session / coil was running — the device did not report that the coils stopped, they MAY STILL BE RUNNING; the EMERGENCY STOP lock is now on. Before restarting, check the coils and press \"Unlock\".",
     "kaynak": {
       "aiProBaslatilamadi": "AI Pro could not start — stop",
       "aiProDurdurma": "AI Pro stop",
@@ -633,19 +755,20 @@
       "aiProHedefKaybiMobil": "AI Pro target-loss stop (mobile frame)",
       "aiProSabitNumuneDurdu": "AI Pro plate-verification stop",
       "sahipsiz": "Orphan coil stop",
-      "sifirHz": "0 Hz session request (A-05) — while latched",
+      "sifirHz": "0 Hz session request (while the EMERGENCY STOP is locked)",
       "sureDoldu": "Time is up — automatic stop",
       "telafiStop": "Compensating STOP (a stop arrived while the START was being published)"
     },
     "komutReddetti": "⚠️ Coil {{coil}} REJECTED the command — {{sebep}}",
     "kosuKaydiDuzeltildi": "; the run record was corrected",
     "mandalSifirlandi": "The EMERGENCY STOP was UNLOCKED — the coils were not started; to continue the session, press Start separately.",
-    "mandalStmKopma": "🔒 The STM32 connection was lost while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Unlock\".",
-    "mandalStmWatchdog": "🔒 The STM32 watchdog timed out while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Unlock\".",
+    "mandalStmKopma": "🔒 The STM32 connection was lost while a coil was running — the EMERGENCY STOP lock is now on. Check the coils; to start again, first press \"Unlock\".",
+    "mandalStmWatchdog": "🔒 While a coil was running, the device board stopped getting a signal from the computer (the computer may have gone to sleep or frozen, or the USB cable may be unplugged) — the EMERGENCY STOP lock is now on. Check the coils, the computer's sleep setting and the USB cable; to start again, first press \"Unlock\".",
     "mlxDustu": "⚠️ The field sensor (MLX, board channel {{coil}}) is not sending data — the board is searching for it again. If it does not recover, unplug and reconnect the sensor cable, or power the board off and connect it again.",
     "mlxGeriGeldi": "The field sensor (MLX, board channel {{coil}}) is connected again — field measurement continues.",
     "notAdEslesmesiBelirsiz": "An observation note from an older app version (which does not send the patient ID) was saved to the most recent session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
     "seansIkiDakika": "⏳ 2 min left in the session — get ready to collect the animal",
+    "seansIkiDakikaOrnek": "⏳ 2 min left in the session — get ready to collect the sample",
     "seansTamamlandi": "✅ Session completed (time is up)",
     "sebepYok": "no reason given",
     "selfTestAtlandi": "Coil {{coil}} self-test: skipped (PWM inactive)",
@@ -663,15 +786,15 @@
     "startReddedildiSonraki": "⚠️ Coil {{coil}}: the previous start command was rejected — the next command is valid; verify the state on the panel",
     "stmKoptuSeansDurdu": "⚠️ The STM32 connection was lost — the session was stopped for safety",
     "stmRedSeansDurdu": "⛔ The session was STOPPED: {{neden}}",
-    "stmWatchdogSeansDurdu": "⚠️ STM32 watchdog timeout — the session was stopped for safety",
-    "stmWatchdogSeanssiz": "⚠️ STM32 watchdog timeout — the coil outputs were stopped (there was no active session)",
-    "stopDogrulanamadiEk": " ⚠️ The STOP of this coil could NOT be VERIFIED.",
+    "stmWatchdogSeansDurdu": "⚠️ The device board stopped getting a signal from the computer — the session was stopped for safety",
+    "stmWatchdogSeanssiz": "⚠️ The device board stopped getting a signal from the computer — the coil outputs were stopped (there was no active session)",
+    "stopDogrulanamadiEk": " ⚠️ The device did not report that this coil stopped — it MAY STILL BE RUNNING.",
     "telemetriYanitYokStop": "⚠️ Coil {{coil}} telemetry is not responding — considered disconnected, STOP sent",
     "telemetriYanitYokStopYok": "⚠️ Coil {{coil}} telemetry is not responding — considered disconnected; STOP COULD NOT BE SENT (broker unreachable) — the coil may STILL BE ENERGIZED, check it by hand",
     "termalKesme": "🔥 Coil {{coil}} LOCAL THERMAL CUT-OFF — PWM was stopped by the device{{ayrinti}}; start is allowed again once it cools below 45°C",
     "termalKilit": "⚠️ Coil {{coil}} is hot: start rejected — waiting for it to cool down{{ayrinti}}",
     "termalSogudu": "✅ Coil {{coil}} has cooled down — start is allowed again",
-    "teyitsizStop": "⚠️ {{kaynak}}: the hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
+    "teyitsizStop": "⚠️ {{kaynak}}: the device did not report that these coils stopped: {{bobinler}} — they MAY STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
     "uykuSeansKesildi": "⚠️ Session interrupted at minute {{dakika}} — the computer went to sleep or stopped responding; the board stopped the coils safely",
     "yeniEslesme": "New device paired: {{ad}} ({{kimlik}}). If this was not you, remove it on the device screen under Settings → Phones → Paired devices. The pairing code was renewed."
   },
@@ -705,7 +828,7 @@
     "duraklatmaMesaji": "AI Pro driving is paused after a loss — the coils are not driven until the operator presses Resume.",
     "kapanisMesaji": "The backend is SHUTTING DOWN — the new start was rejected (the coils are being stopped).",
     "kayipMesaji": "The target observation belongs to BEFORE a target-loss stop (stale observation) — the coils were not driven.",
-    "mandalMesaji": "EMERGENCY STOP LATCHED — the new start was rejected. Check the coils, remove the lock with 'Unlock' on the screen and give the start command again.",
+    "mandalMesaji": "EMERGENCY STOP LOCKED — the new start was rejected. Check the coils, remove the lock with 'Unlock' on the screen and give the start command again.",
     "nesilMesaji": "The command belongs to BEFORE a stop or emergency stop (stale drive intent) — it was not applied. Start again if needed.",
     "sonuc": {
       "gelecek": "will come back",
@@ -714,7 +837,7 @@
       "kuruluGelecek": "will come back set (the file could not be updated)"
     },
     "yazimBitmedi": " — the write did not finish in 2 s, the disk is not responding",
-    "yazimYazilamadi": "The latch file could not be written{{yer}} — after a restart the latch {{sonuc}}; fix the file permission."
+    "yazimYazilamadi": "The lock file could not be written{{yer}} — after a restart the lock {{sonuc}}; fix the file permission."
   },
   "firmware": {
     "estopKartRed": "The device board rejected the STOP command — the coils may not have stopped. Cut the device's power or unplug the USB cable.",
@@ -741,6 +864,8 @@
       "faz": "Phase",
       "frekans": "Frequency(Hz)",
       "hasta": "Patient",
+      "hastaHayvan": "Pet",
+      "hastaOrnek": "Sample",
       "hedef": "Target",
       "kabinSensoru": "Cabin sensor (MLX)",
       "kayitYok": "There are no session records to export.",
@@ -767,7 +892,17 @@
       "acilamadi": "Could not open the Session CSV folder ({{yol}}) — open it manually in File Explorer.",
       "json": "Folder not opened: the request must be JSON (Content-Type: application/json). Use the button in the app."
     },
+    "dosyaAdi": {
+      "bobinler": "PEMF_Coils",
+      "gecmis": "PEMF_History",
+      "rapor": "PEMF_Report",
+      "seansSayisi_one": "{{count}}_session",
+      "seansSayisi_other": "{{count}}_sessions",
+      "yapayZeka": "PEMF_AI"
+    },
     "hata": {
+      "aiKaydiSecilmedi": "No records were selected to delete.",
+      "aiTopluSilinemedi": "The selected records could not be deleted; none were removed. Try again in a moment.",
       "dbHazirDegil": "The history database is not ready",
       "diskKritik": "Free disk space is critical ({{bos}} MB < {{esik}} MB) — the medical record cannot be written; a new session cannot be started. Free up disk space.",
       "diskKritikOnek": "Free disk space is critical",
@@ -786,6 +921,9 @@
       "disaAktar": "Select an operator — to export the whole session history, first choose which veterinarian you are from the top bar.",
       "notDuzenle": "Select an operator — to edit the session note, first choose which veterinarian you are from the top bar.",
       "sensorKonumu": "Select an operator — to enter the sensor position, first choose which veterinarian you are from the top bar."
+    },
+    "pemfVetKlasoru": {
+      "acilamadi": "Could not open the PEMF Vet folder ({{yol}}) — open it manually in File Explorer."
     },
     "raporKlasoru": {
       "acilamadi": "Could not open the Reports folder ({{yol}}) — open it manually in File Explorer."
@@ -859,7 +997,9 @@
     "authKatmani": "The authentication layer is unavailable",
     "beklenmeyen": "An unexpected server error occurred.",
     "cokIstek": "Too many requests, please wait a moment",
-    "gecersizIstek": "The request data is invalid."
+    "diskDolu": "The disk is full, so nothing was saved. Free up space on the computer and try again.",
+    "gecersizIstek": "The request data is invalid.",
+    "sureEnAzBirDakika": "The duration must be a whole number of at least 1 minute. The session did not start."
   },
   "jeton": {
     "mesaj": {
@@ -887,7 +1027,7 @@
       "kaldirJson": "This request was not recognized — remove the pairing under Settings → Phones → Paired devices on the device screen.",
       "kayitSunucuHatasi": "Registration failed (server error).",
       "kodYenilenemedi": "The pairing code could not be renewed — restart the device and try again; the old code is still valid.",
-      "operatorCikarmaCihazdan": "A veterinarian record can only be removed on the device's own screen (not from a paired phone or remotely).",
+      "operatorCikarmaCihazdan": "A veterinarian record cannot be deleted from a paired phone or remotely.",
       "operatorKaydedilemedi": "The operator could not be saved.",
       "operatorKilitli": "Too many wrong attempts — this operator is temporarily locked.",
       "operatorYok": "Operator not found.",
@@ -899,6 +1039,18 @@
       "yalnizCihazEkrani": "Paired devices can only be managed from the device's own screen.",
       "yeniSifreKurali": "The new password must be at least 8 characters and contain one uppercase letter, one lowercase letter and one digit.",
       "yoneticiKodu": "Wrong administrator code. You can find the code in the device Settings or in api_token.txt in ProgramData."
+    }
+  },
+  "modulHatasi": {
+    "surucuNedeni": {
+      "ayarYok": "apply the settings first",
+      "baglantiKoptu": "the connection to the board was lost",
+      "bagliDegil": "the board is not connected",
+      "diger": "module error code: {{kod}}",
+      "kartBulunamadi": "the board was not found",
+      "kartSinirDisi": "the value is outside the board's limits",
+      "kartYanitsiz": "the board did not answer",
+      "surucuAcilmadi": "the module's driver could not be started"
     }
   },
   "onay": {
@@ -932,13 +1084,16 @@
       "dipnot": "This report was created with artificial intelligence in the PEMF Vet app.",
       "modulYok": "Analysis",
       "ozet": "Summary for the owner and the veterinarian",
+      "ozetArastirma": "Research record summary",
       "rapor": "AI ANALYSIS REPORT"
     },
     "altBilgi": {
+      "arastirma": "This report was generated automatically by the PEMF (Pulsed Electromagnetic Field) session device. Report date: {{tarih}} PEMF Research System v{{surum}}",
       "tarihli": "{{metin}} Report date: {{tarih}}",
       "varsayilan": "This report was generated automatically by the PEMF (Pulsed Electromagnetic Field) device. Report date: {{tarih}} Veterinary PEMF Session System v{{surum}}"
     },
     "baslik": {
+      "altArastirma": "PEMF (Pulsed Electromagnetic Field) — Research Application",
       "altVarsayilan": "PEMF (Pulsed Electromagnetic Field Therapy) — Veterinary Application",
       "varsayilan": "PEMF SESSION REPORT"
     },
@@ -953,14 +1108,18 @@
       "adi": "Patient Name:",
       "agirlik": "Weight:",
       "baslik": "PATIENT REPORT: {{ad}}",
+      "baslikHayvan": "PET REPORT: {{ad}}",
       "baslikOrnek": "SAMPLE REPORT: {{ad}}",
       "frekansHz": "Frequency (Hz)",
       "grup": "Group:",
+      "hayvanAdi": "Pet Name:",
+      "hayvanSoyadi": "Surname:",
       "hucreHatti": "Cell Line / Phantom Code:",
       "ilkTedavi": "First Session:",
       "ilkTedaviTarihi": "First Session Date",
       "irk": "Breed:",
       "istatistikler": "PATIENT STATISTICS",
+      "istatistiklerHayvan": "PET STATISTICS",
       "istatistiklerOrnek": "SAMPLE STATISTICS",
       "not": "Note:",
       "ornekAdi": "Sample Name:",
@@ -976,6 +1135,7 @@
     },
     "seans": {
       "agirlik": "Weight",
+      "arastirmaci": "Researcher",
       "ayarlananMt": "Set (mT)",
       "baslangicSaati": "Start Time",
       "baslatma": "Started with",
@@ -992,6 +1152,8 @@
       "hastaAdi": "Patient Name",
       "hastaNotlari": "<b>Patient Notes:</b>",
       "hastaYasi": "Patient Age",
+      "hayvanAdi": "Pet Name",
+      "hayvanNotlari": "<b>Notes:</b>",
       "hedefDurum": "Target Condition",
       "istatistikYok": "No statistics data was found.",
       "istatistikler": "STATISTICS",
@@ -1047,9 +1209,12 @@
       "tumor": "Tumor"
     },
     "durdurmaNedeni": {
+      "cikista": "on exit",
       "hedef_kaybi": "target lost",
       "kart_koptu": "board connection lost",
+      "kart_reddetti": "rejected by the board",
       "kart_zaman_asimi": "board safety timeout",
+      "olcum_yavas": "position measurement took too long",
       "operator_acil": "operator",
       "plaka_dogrulanamadi": "plate not verified",
       "plaka_kaydi": "plate moved",
@@ -1057,7 +1222,7 @@
     },
     "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
-      "aborted_due_to_power": "Power Outage",
+      "aborted_due_to_power": "Cut Short",
       "aborted_duration_unknown": "Duration Unknown",
       "aborted_recovered": "Recovered",
       "active": "Active",
@@ -1098,7 +1263,7 @@
       "seansDegisti": "The session changed in the meantime — the duration change was NOT APPLIED.",
       "sifirHz": "Frequency 0 Hz = STOP: the coils were stopped and the session was NOT STARTED. Enter a frequency.",
       "sifirHzBobinler": "Every coil card has frequency 0 Hz: 0 Hz = STOP — the coils were parked (stopped) and the session was NOT STARTED. Enter a frequency on the card of each coil you want to drive.",
-      "stopDogrulanamadi": "{{neden}}. The STOP of the driven coils could NOT be VERIFIED — they may STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
+      "stopDogrulanamadi": "{{neden}}. The device did not report that the driven coils stopped — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
       "sureEnAz": "The remaining time must be at least 1 minute — the duration change was NOT APPLIED.",
       "surusEk": "the coils that were driven were stopped. Check the connection and try again.",
       "surusNeden": "An error occurred while driving the coils; the session was NOT STARTED",
@@ -1141,7 +1306,7 @@
     "uyari": {
       "espErisilemez": "No system connection — the ESP coils {{esp_coils}} may NOT be active (the STM coils are running).",
       "notAdEslesmesiBelirsiz": "The note was saved to the MOST RECENT session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
-      "stopDogrulanamadi": "The hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button."
+      "stopDogrulanamadi": "The device did not report that these coils stopped: {{bobinler}} — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button."
     }
   },
   "silme": {
@@ -1183,8 +1348,8 @@
       "maskelenecekOkunamadi": "The number of records to be masked could not be read — the confirmation was not saved. Check the treatment database and try again.",
       "onayKaydedilemedi": "The confirmation could not be saved.",
       "onaySaklamaSuresi": "The confirmation must be sent together with the retention period shown on the screen. Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
-      "saklamaAraligi": "The retention period must be between 0 and 36500 days.",
       "saklamaDegisti": "The retention period changed after this screen was opened ({{gun}} days). Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
+      "saklamaSabit": "Names in the records are kept for 5 years; this period cannot be changed. Expired records are masked only with your approval.",
       "sifirlaJson": "Reset can only be done with a JSON body: {\"onay\": true}.",
       "sifirlaOnay": "Reset requires deliberate confirmation: {\"onay\": true}."
     },
@@ -1235,7 +1400,7 @@
       "geriYuklemeHastaOkunamadi": "This device's patient records could not be read (the patient database cannot be opened) — the restore was NOT PERFORMED and the records on the device were NOT CHANGED. Restart the app; if the problem persists, contact technical support.",
       "geriYuklemeOnay": "This device already has records. A restore DELETES ALL treatment records on this device (sessions, coil runs, sensor data, session events, AI analyses) and replaces them with those in the backup. Patient cards are NOT deleted: the cards of patients not in the backup stay, but their session and analysis history on this device is deleted. To confirm, send {\"confirm\":\"REPLACE_ALL\"}.",
       "geriYuklemeSurerkenSeans": "A restore is in progress on this device — the session was NOT STARTED; start it again when the restore finishes.",
-      "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; refresh History › Sessions in a few minutes.",
+      "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; open History › Sessions again in a few minutes.",
       "geriYuklemeYazilamadi": "The restore COULD NOT BE PERFORMED — the treatment database could not be written (busy or disk error). The records on the device were NOT CHANGED. When the process using the database (maintenance, a second app) finishes, you can restart the restore.",
       "hastaOkunamadi": "Patient records could not be read (the patient database cannot be opened) — the backup was NOT CREATED. Restart the app; if the problem persists, contact technical support.",
       "kodlama": "The file could not be read (invalid encoding).",

@@ -91,7 +91,7 @@ grant execute on function public.upsert_device(text,text,text,text,integer,text,
 -- Dal BİLEREK korunur: eşleşmiş mobil uygulama kayıtlı kimlikle yeniden bağlanır (`frontend/ui/src/services/deviceRegistry.ts`
 -- `uzakCihaziKimlikleCoz` → `getRemoteUrlForDevice`). Tünel adresi tek başına yetki VERMEZ: tünel açıkken cihaz API'sinde
 -- kimlik doğrulama ZORUNLU (`backend_service._force_auth_for_tunnel`). Liste dökme YOK (tam eşleşme, tek satır).
--- Kapı: tests/test_resolve_device_SIRSIZ_dal_belgede_DOGRU_D6_14.py
+-- Kapı: backend/server/tests/test_resolve_device_SIRSIZ_dal_belgede_DOGRU_D6_14.py
 -- (Rate-limit: SQL'de değil; Supabase → Auth/Edge Functions rate-limit veya API-gateway ile; not düşüldü.)
 
 -- ── patients/sessions RPC'leri v2: p_secret doğrulaması ─────────────────────

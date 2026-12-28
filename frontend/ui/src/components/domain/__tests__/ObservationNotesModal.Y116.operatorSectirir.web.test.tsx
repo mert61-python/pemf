@@ -8,7 +8,7 @@
  * ===========================================================================================================================
  * NEDEN EKRANIN İÇİNDE: not penceresi tam ekran örtüdür — üst bardaki operatör çipine ulaşılamaz; 428 iletisi "Operatör seçin"
  * deyip seçtirmezse hekim ya notu bırakır ya pencereyi kapatıp NOTU KAYBEDER (kimliksiz başlatılmış seansın notu — Y109).
- * `/session/notes` 428 yanıtı GERÇEK backend'den üretilen fikstürdür (`tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py`).
+ * `/session/notes` 428 yanıtı GERÇEK backend'den üretilen fikstürdür (`backend/server/tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py`).
  * GERÇEK: AuthProvider, UserModeProvider (veterinarian), OperatorProvider, OperatorSwitcher, ObservationNotesModal, apiClient
  * (`X-PEMF-Operator` başlığını ürün kurar). Sahte: fetch (ağ sınırı — jetonsuz not isteğine fikstürdeki 428, jetonluya 200),
  * Supabase, güvenli alan kancası, `window.alert`.

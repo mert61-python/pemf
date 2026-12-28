@@ -28,7 +28,7 @@ from pemf_backend.common.production_config_manager import get_production_config,
 # `headless_core` `mqtt_port=1883`), ESP yolu kapalı (Y7). Eskiden uç değeri yazıp yalnız "success" diyordu; operatör
 # bağlantının değiştiğini sanıyordu. Değerler aynen okunur / yazılır (fail-closed kayıt DEĞİŞMEZ, kod SİLİNMEZ); GET ve
 # MQTT alanı gönderilen POST yanıtı `mqtt_etkisiz: true` + istek dilinde `mqtt_notu` taşır.
-# Kapı: tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py (ayarı bağlantıya bağlayan kod eklenirse ölçüm kolu KIRMIZI olur).
+# Kapı: backend/server/tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py (ayarı bağlantıya bağlayan kod eklenirse ölçüm kolu KIRMIZI olur).
 _MQTT_ALANLARI = frozenset({"mqtt_broker", "mqtt_port"})
 
 
@@ -61,6 +61,27 @@ def load_settings() -> dict:
     data.pop("email_sender", None)
     data.pop("email_password", None)
     return data
+
+
+#: DS-07: rapor başlığındaki klinik / kurum adının üst sınırı (tek satır).
+KURUM_ADI_AZAMI = 120
+
+
+def rapor_kurum_alani(kurum: str = "") -> dict:
+    """DS-07 (INC-A-55): rapor üreticisine verilecek `{"kurum": ad}` — istekteki ad (açık hesabın kliniği / kurumu), yoksa kayıtlı
+    `clinic_name`; ikisi de yoksa `{}` (başlık bugünkü gibi). Boşluk ve denetim karakterleri temizlenir. ASLA fırlatmaz: ayar
+    okunamaması raporu engellemez."""
+
+    def _temiz(ad) -> str:
+        return " ".join("".join(c if c.isprintable() else " " for c in str(ad or "")).split())[:KURUM_ADI_AZAMI].strip()
+
+    ad = _temiz(kurum)
+    if not ad:
+        try:
+            ad = _temiz(load_settings().get("clinic_name"))
+        except Exception:
+            logger.warning("rapor: kayıtlı klinik adı okunamadı — rapor adsız başlıkla üretiliyor", exc_info=True)
+    return {"kurum": ad} if ad else {}
 
 
 def save_settings(data: dict):

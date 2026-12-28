@@ -13,7 +13,8 @@
 > değiştirdiğiniz alan kaydedilir. Silinen bilgi güncellemeyle geri gelmez; eksik bilgiyi kartta elle tamamlayın. Listede adı boş görünen kart için yeni
 > kart açmayın, adını yeniden yazın. Bunun için yedeği GERİ YÜKLEMEYİN: geri yükleme bu bilgileri getirmez ve yedekten sonra kaydedilen seansları siler.
 > Telefondan düzenliyorsanız önce bilgisayardaki PEMF Vet'i 2.4.3'e güncelleyin: bilgisayar eski sürümdeyken telefondan düzenlemek öteki bilgileri
-> silmeyi sürdürür.
+> silmeyi sürdürür. "Telefon" burada veterinerin iletişim telefonudur; bu kutu 2.4.3'te veteriner profilinde yoktur, orada tamamlamanız
+> gerekmez.
 >
 > **Güncellemeden sonra BİR KEZ:** PEMF Vet Client'ı ilk kapatıp açışınızda cihaz Wi-Fi'sinin (PEMF-Gateway) parolası bir kez yenisiyle değişir;
 > bu Wi-Fi'ye bağlı telefonların bağlantısı bir kez düşer. Telefonu cihazın ekranındaki karekodla yeniden bağlayın: Ana Ekran › "Ayrıntı ▸" ›

@@ -203,7 +203,7 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     expect(onaylar.join("\n")).toContain("3 kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
   });
 
-  it("KRİTİK (BG61): araştırma profilinde kayıt sahibi 'kullanıcı' — toplu not ve tekil ret; 'hekim' geçmez", async () => {
+  it("KRİTİK (BG61): araştırma profilinde kayıt sahibi 'araştırmacı' — toplu not ve tekil ret; 'hekim' geçmez", async () => {
     await kur(ekran, "researcher", A, IKI_HEKIM, { A, B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
@@ -213,15 +213,16 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     expect(toastlar()).toEqual([baskaHekimSilmeMetni(false)]);
     await tumunuSecVeSil(ekran);
     expect(onaylar.join("\n")).not.toMatch(/hekim/i);
-    expect(onaylar.join("\n")).toContain("2 kayıt başka bir kullanıcıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
+    expect(onaylar.join("\n")).toContain("2 kayıt başka bir araştırmacıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
   });
 
-  it("KRİTİK (BG61): araştırmada yalnız başkasının kaydı seçiliyken 'Sil' → istek ve onay YOK, uyarı 'kullanıcı' der", async () => {
+  it("KRİTİK (BG61): araştırmada yalnız başkasının kaydı seçiliyken 'Sil' → istek ve onay YOK, uyarı 'araştırmacı' der", async () => {
     await kur(ekran, "researcher", A, IKI_HEKIM, { B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     await s.tikla(e.tumEkip);
     await tumunuSecVeSil(ekran);
+    expect(baskaHekimSilmeMetni(false)).toContain("başka araştırmacının");
     expect([toastlar(), silmeler(ekran), onaylar]).toEqual([[baskaHekimSilmeMetni(false)], [], []]);
   });
 

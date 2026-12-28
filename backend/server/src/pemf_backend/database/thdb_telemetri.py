@@ -31,7 +31,7 @@ from pemf_backend.database.db_hatalari import _DB_ERROR, _DB_INTEGRITY  # noqa: 
 
 #: CH3 · Y152 — ESKİ (işaretsiz) ölçülen alanı 5'e böler, ORİJİNALİ saklar, satırı işaretler. İki deyim TEK İŞLEMDE koşar
 #: (`_mt_bolu5_gocu`): biri düşerse hiçbir satır değişmez. `COALESCE`: içe aktarılan satır işareti NULL taşıyabilir.
-#: ⚠️ Modül düzeyi ad: yarım-göç kapısı ikinci deyimi bozarak işlem bütünlüğünü sınar (tests/test_CH3_gecmis_mT_BOLU5_Y152.py).
+#: ⚠️ Modül düzeyi ad: yarım-göç kapısı ikinci deyimi bozarak işlem bütünlüğünü sınar (backend/server/tests/test_CH3_gecmis_mT_BOLU5_Y152.py).
 MT_ORNEK_BOL_SQL = (
     "UPDATE sensor_samples SET magnetic_field_mt_orijinal = magnetic_field_mt, magnetic_field_mt = magnetic_field_mt / ?, "
     "alan_duzeltme = ? WHERE COALESCE(alan_duzeltme, '') = '' AND magnetic_field_mt IS NOT NULL"
@@ -59,8 +59,10 @@ class TelemetriKarisimi:
         ⚠️ Bitişi `datetime.now()` yazmak YANLIŞ TIBBİ KAYIT üretir: cihaz günlerce kapalı
         kalmış olabilir ve kayıt "3 gün süren tedavi" der. Yanlış kayıt, eksik kayıttan daha
         kötüdür — denetimde gerçek sanılır. Bu yüzden bitiş KANITTAN türetilir: son bobin
-        çalışması ve son sensör örneği (ikisinin en büyüğü).
+        çalışması, son sensör örneği ve seansın son görülme damgası (en büyüğü).
         """
+        from pemf_backend.session import last_seen
+
         en_son = None
         # ⚠️ D1.79 (B-3.74): ÜST sınır — şimdiden İLERİ tarihli kanıt (saat sıçraması / bozuk satır) güvenilmez; o satırlar
         # yok sayılır. Eskiden yalnız alt sınır vardı → 3 gün ileri kanıt "4380 dk seans, 262800 sn koşu" yazdırıyordu.
@@ -79,6 +81,11 @@ class TelemetriKarisimi:
                 (session_id, ust),
             ),
             ("SELECT MAX(sample_ts) FROM sensor_samples WHERE session_id = ? AND sample_ts <= ?", (session_id, ust)),
+            (  # BG79: sensör yokken de var olan iz (`session/last_seen.py`); sayı olmayan değer CAST ile 0 → başlangıçtan önce, yok sayılır
+                "SELECT MAX(CAST(parameter_value AS REAL)) FROM session_parameters WHERE session_id = ? "
+                "AND parameter_name = ? AND CAST(parameter_value AS REAL) BETWEEN ? AND ?",
+                (session_id, last_seen.PARAMETER, baslangic_epoch, ust),
+            ),
         ):
             try:
                 deger = cursor.execute(sorgu, parametre).fetchone()[0]
@@ -99,7 +106,7 @@ class TelemetriKarisimi:
         """Retention süresini aşan sensör örneklerini temizle."""
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
         if int(retain_days) <= 0:
             return 0
         cutoff_ts = datetime.now().timestamp() - (int(retain_days) * 86400)
@@ -114,7 +121,7 @@ class TelemetriKarisimi:
             return 0
         # Y204 (S-D5.5): geri dönüşsüz sensör silmesi denetim izine TEK satır — yalnız sayı + süre, İÇERİK YOK; yalnız silinen turda.
         # İz `with` DIŞINDA (purge_old_coil_runs gerekçesi: `denetim_yaz` kilidi alır, istisna atmaz).
-        # Kapı: tests/test_saklama_SENSOR_ve_OLU_OUTBOX_silmesi_IZ_birakir_Y204.py
+        # Kapı: backend/server/tests/test_saklama_SENSOR_ve_OLU_OUTBOX_silmesi_IZ_birakir_Y204.py
         if removed:
             self.denetim_yaz(
                 "retention.sensor_silindi", scope="otomatik", item_count=removed, detail={"gun": int(retain_days)}
@@ -142,7 +149,7 @@ class TelemetriKarisimi:
         """
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
         if int(retain_days) <= 0:
             return 0
         cutoff_ts = datetime.now().timestamp() - (int(retain_days) * 86400)

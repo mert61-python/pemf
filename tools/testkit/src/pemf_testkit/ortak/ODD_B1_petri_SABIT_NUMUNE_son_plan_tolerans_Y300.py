@@ -67,6 +67,8 @@ def _ortam(monkeypatch, tmp_path, *, pencere_s: float):
     monkeypatch.setattr(ns.air, "_duzlem_kalibrasyonu_kapisi", lambda s: None)
     # Kendiliğinden (aralıklı) yeniden ölçüm YOK: yeniden ölçüm yalnız `_ai_relocalize` ile (Y300 "hemen yeniden ölç" ölçülür).
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 3600.0)
+    # BG76: konum pencereden daha sık ölçülür (üründe 2,5 / 8 sn) — kısaltılan pencereyle aynı oran.
+    monkeypatch.setattr(ns.air, "_SEANS_OLCUM_ARALIGI_S", 0.3 * pencere_s)
     monkeypatch.setattr(ns.air, "_SABIT_NUMUNE_TOLERANS_S", pencere_s, raising=False)  # önce-kırmızı: eski üründe yok
     monkeypatch.setattr(ns.air, "_localize_organ", _lok)
     monkeypatch.setattr(ns.air, "_predict_and_drive", _tahmin)

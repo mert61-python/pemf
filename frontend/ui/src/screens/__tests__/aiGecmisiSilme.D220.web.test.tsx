@@ -7,7 +7,7 @@
  * ==============================================================================================
  * ÖLÇÜLEN KUSUR: "Tüm Klinik" görünümünde tekil silme `operator_email: ""` gönderiyordu (backend bunu "sahip filtresi yok"
  * sayıp HER kaydı siliyordu); "Benim" görünümünde sahipsiz kayıtlar da silinebiliyordu. Backend kapsamı artık jetondan alır
- * (tests/test_ai_gecmisi_SILME_KAPSAMI_jetondan_D220.py); arayüz de: tekil silme kimliği HER kapsamda gönderir, başka
+ * (backend/server/tests/test_ai_gecmisi_SILME_KAPSAMI_jetondan_D220.py); arayüz de: tekil silme kimliği HER kapsamda gönderir, başka
  * hekimin ve SAHİPSİZ kaydı için istek göndermez (Y83 — sahipsizler yalnız "Tüm Klinik" toplu silmesinden gider).
  *
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider, OperatorSwitcher (PIN), AppNavProvider, AiHistoryScreen,

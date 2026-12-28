@@ -27,7 +27,7 @@
 # otomatik keşfi "Multiple top-level packages discovered" ile PATLAR — yani
 # `[build-system]` eklemek bir şeyi düzeltmez, yeni bir kırık yol açardı.
 #
-# Kapı: tests/test_paket_sinirlari.py
+# Kapı: tools/ci/tests/test_paket_sinirlari.py
 # ============================================================================
 [build-system]
 requires = ["setuptools>=68"]
@@ -45,7 +45,7 @@ version = { file = "VERSION" }
 [tool.setuptools]
 # ⚠️ ELLE liste — otomatik keşif bu ağaçta çalışmaz (yukarıdaki nota bakın).
 #
-# ⚠️ `ai_hub` BİLEREK YOK. 84 MB ve içinde 20 model ağırlığı var; dahası kod koruması
+# ⚠️ `pemf_ai` BİLEREK YOK. 84 MB ve içinde 20 model ağırlığı var; dahası kod koruması
 # kararı gereği frozen EXE'de PYZ'den ÇIKARILIR ve diskteki `.pyd`/`.pyenc` olarak sevk
 # edilir (`tools/build/PEMF_Backend_onedir.spec`: `a.pure`'dan silinir). Onu kurulabilir
 # bir paket olarak ilan etmek o kararla çelişir ve yanlış sinyal verir.
@@ -93,16 +93,29 @@ src = [".", "src", "tools/testkit/src"]
 # yerelde commit geçti, CI'da 10 hata. Yeni bir muafiyet gerekiyorsa ÖNCE buraya.
 # ⚠️ C5 (istem 91): `tools/build/` KAYNAKTIR. Çapasız "build" her derinlikte eşleşir ve ruff'ın KENDİ varsayılan `exclude` listesinde de vardır →
 # derleme / paketleme betikleri lint + biçim denetiminden SESSİZCE düşerdi. Bu yüzden `extend-exclude` değil tam `exclude` yazılır (varsayılan liste
-# "build" hariç aynen + bizimkiler; kök `build/` çapalı). Kapı: tests/test_C5_tools_agaci_TEK_YER.py
+# "build" hariç aynen + bizimkiler; kök `build/` çapalı). Kapı: tools/ci/tests/test_C5_tools_agaci_TEK_YER.py
 exclude = [
     ".bzr", ".direnv", ".eggs", ".git", ".git-rewrite", ".hg", ".ipynb_checkpoints", ".mypy_cache", ".nox", ".pants.d", ".pyenv",
     ".pytype", ".ruff_cache", ".svn", ".tox", ".venv", ".vscode", "__pypackages__", "_build", "buck-out", "node_modules", "site-packages", "venv",
-    "ai_hub", "dist", "./build", "builds", "buildPEMF", "assets/models",
+    "dist", "./build", "builds", "buildPEMF", "assets/models",
     # C6: `frontend` / DEMA dışlaması kalktı — `frontend/` artık izlenen kaynak (C10 `frontend/*/tests` pytest'leri de lint görür);
     # node_modules / dist zaten adlarıyla dışarıda.
     "web_static", "website", "templates",
-    "mobile", "bin", "data", "firmware", "lattekurulum",
+    "mobile", "bin", "data", "lattekurulum",
+    # C10: `firmware` bütünüyle dışlanamaz — `firmware/tests` pytest kodudur (lint görür); kart yazılımı projeleri TEK TEK yazılır.
+    "firmware/stm32_pemf", "firmware/esp8266_pemf_coil", "firmware/esps3_pemf_coil",
     "__pycache__", ".pytest_cache",
+    # AI paketinin model modülleri (C9: eski `ai_hub`). `pemf_ai/oneri` (eski `ai`) denetlenir → paket adı değil alt klasörler TEK TEK yazılır.
+    # Kapı: tools/ci/tests/test_C9_ai_ad_alani_TEK_YER.py (oneri dışındaki her alt klasör burada)
+    "backend/ai/src/pemf_ai/__init__.py",
+    "backend/ai/src/pemf_ai/cat_disease", "backend/ai/src/pemf_ai/cat_landmark", "backend/ai/src/pemf_ai/cat_segmentation",
+    "backend/ai/src/pemf_ai/cat_thermal", "backend/ai/src/pemf_ai/cv_ortak", "backend/ai/src/pemf_ai/feline_reticulocytes",
+    "backend/ai/src/pemf_ai/inference_cat_organ", "backend/ai/src/pemf_ai/inference_cat_sound",
+    "backend/ai/src/pemf_ai/inference_em_fantom", "backend/ai/src/pemf_ai/inference_human_kidney_ct",
+    "backend/ai/src/pemf_ai/inference_human_kidney_disease", "backend/ai/src/pemf_ai/inference_human_kidney_rna",
+    "backend/ai/src/pemf_ai/inference_paper_dilek_hoca", "backend/ai/src/pemf_ai/inference_petri_dish",
+    "backend/ai/src/pemf_ai/inference_renal_histopath_kmc", "backend/ai/src/pemf_ai/odak", "backend/ai/src/pemf_ai/xai_tabular",
+    "backend/ai/src/pemf_ai/xai_utils",
     # (KU2 · Y364-4: eski DONMUŞ ARŞİV `training_archive` depodan kaldırıldı — YALNIZ SSD.)
 ]
 
@@ -124,8 +137,8 @@ select = ["F", "E9", "I"]
 
 [tool.ruff.lint.per-file-ignores]
 # Testler: assert-kullanımı vb. serbest.
-"tests/*" = ["F811", "F401"]
-"tools/testkit/*" = ["F811", "F401"]  # C7: test aygıtı (eski tests/conftest.py + tests/<yardımcı>.py)
+"**/tests/**" = ["F811", "F401"]
+"tools/testkit/*" = ["F811", "F401"]  # C7: test aygıtı (eklenti + aparatlar)
 
 [tool.ruff.format]
 # `ruff format` (black-uyumlu) HAZIR ama otomatik uygulanmadı — 28k satır tek-seferde
@@ -136,14 +149,28 @@ indent-style = "space"
 [tool.pytest.ini_options]
 # C7 (istem 91): testler birden çok kökte yaşar. `importlib` kipi test dizinini sys.path'e EKLEMEZ → aynı adlı iki test dosyası
 # birbirini gölgeleyemez; import yolu yalnız aşağıdaki listeden gelir (test dosyası `sys.path.insert` YAPMAZ). Ortak yalıtım ve
-# fikstürler: kök `conftest.py` → `pemf_testkit.plugin`. Kapı: tests/test_C7_testkit_kok_ve_yalitim.py
-testpaths = ["tests"]
+# fikstürler: kök `conftest.py` → `pemf_testkit.plugin`. Kapı: tools/ci/tests/test_C7_testkit_kok_ve_yalitim.py
+# C10: test, ölçtüğü kodun yanında durur (kural: tools/testkit/README.md "Yeni test nereye"). Liste TEK kaynaktır — CI parçalama, hızlı
+# küme, ağaç tarayan kapılar `pemf_testkit.suit_kokleri()` ile buradan okur. Kapı: tools/ci/tests/test_C10_test_yerlesimi.py
+testpaths = [
+    "backend/server/tests",
+    "backend/ai/tests",
+    "firmware/tests",
+    "frontend/ui/tests",
+    "frontend/web/tests",
+    "launcher/tests",
+    "tools/build/tests",
+    "tools/ci/tests",
+    "tools/dev/tests",
+    "tools/i18n/tests",
+]
 addopts = "--import-mode=importlib"
 pythonpath = [
     ".",
     "backend/server/src",
+    "backend/ai/src",
     "tools/testkit/src",
-    "tests",  # YALNIZ `golden` paketi (altın değer girdileri); test → test import'u yasak
+    "backend/ai/tests",  # YALNIZ `golden` paketi (altın değer girdileri); test → test import'u yasak
     "tools/build",
     "tools/ci",
     "tools/dev",
@@ -169,21 +196,21 @@ markers = [
 # ⚠️ D4.02 (B-10.6, 2026-10-10): F4 taşımasıyla `backend/server/src/pemf_backend/` altına giren `services` paketi ve üst düzey
 # `backend_service` (açılış firmware zinciri), `headless_core` (STM telemetri ayrıştırıcı), `event_bus` ÖLÇÜLMÜYORDU.
 # Küme artık ürün kodunun TAMAMI: package-dir'de backend/server/src/pemf_backend'e eşlenen paketler + backend/server/src/pemf_backend üst düzey modülleri
-# (kapı: tests/test_kapsam_kaynagi_URUN_KODUNU_kapsar_D402.py — yeni ürün paketi/modülü eklenince burası da eklenmeli).
-# ⚠️ 4-A inc. S-A2.3 (2026-10-11): "TAMAMI" = backend/server/src/pemf_backend ağacı. `ai_service/` AYRI SÜREÇ (AI mikroservisi, Docker profili)
+# (kapı: tools/ci/tests/test_kapsam_kaynagi_URUN_KODUNU_kapsar_D402.py — yeni ürün paketi/modülü eklenince burası da eklenmeli).
+# ⚠️ 4-A inc. S-A2.3 (2026-10-11): "TAMAMI" = backend/server/src/pemf_backend ağacı. `pemf_ai_service/` AYRI SÜREÇ (AI mikroservisi, Docker profili)
 # — bilinçli olarak dışarıda.
 # ⚠️ S-4B.2 [ÖNERİLEN UYGULANDI] (4-A inc. S-4A.3, 2026-10-11): depo KÖKÜNDEKİ, backend SÜRECİNDE içe aktarılan kod da
-# ölçülür: `ai` (api_server → ai.hybrid_recommender), `pemf_gui` (config.json sahibi, A-29) ve `pemf_backend.kurtarma`
+# ölçülür: `pemf_ai.oneri` (C9: eski `ai` paketi; api_server → pemf_ai.oneri.hybrid_recommender), `pemf_gui` (config.json sahibi, A-29) ve `pemf_backend.kurtarma`
 # (`PEMF_Backend.exe --kurtarma`; `tools` paketinin geri kalanı geliştirici aracı → yalnız bu modül) + `pemf_backend.destek_paketi`
 # (D6.47 · Y32: `PEMF_Backend.exe --destek-paketi`). Küme kapıda backend
-# köklerinden import grafiğiyle TÜRETİLİR (ai_hub hariç — yukarıdaki politika). Etki: 4-A inceleme kapanışı ai+pemf_gui
+# köklerinden import grafiğiyle TÜRETİLİR (pemf_ai hariç — yukarıdaki politika). Etki: 4-A inceleme kapanışı ai+pemf_gui
 # dahil %78,72 ölçtü → eşik DEĞİŞMEZ (75; düşürülmez).
-# ⚠️ Y326 (istem 66 CT1 g, 26-11): `ai_hub` (AI Pro kararları, ODAK alanı, sabit düzlem, kedi hattı — ~95 dosya / ~22 bin satır) artık
-# ÖLÇÜLÜR: `source`'ta, ama SUNUCU toplamına (`fail_under`) GİRMEZ — `[tool.coverage.report] omit`. Kendi tabanı `tests/kapsam_tabani.json`
-# (`ai_hub`), kapı `tools/ci/kapsam_tabani_kapisi.py` + fark kapsamı `tools/ci/fark_kapsami.py` (değişen ai_hub satırı %100).
-# Ölçüm DIŞI (gerekçe `tests/kapsam_tabani.json` → ai_hub.disarida): geliştirici kalibrasyon aracı (ürün çalışma yolu değil).
-source =["pemf_backend", "ai", "ai_hub"]
-omit = ["*/__pycache__/*", "tests/*", "tools/testkit/*", "*/ai_hub/inference_cat_organ/calibrate_camera.py"]
+# ⚠️ Y326 (istem 66 CT1 g, 26-11): `pemf_ai` (AI Pro kararları, ODAK alanı, sabit düzlem, kedi hattı — ~95 dosya / ~22 bin satır) artık
+# ÖLÇÜLÜR: `source`'ta, ama SUNUCU toplamına (`fail_under`) GİRMEZ — `[tool.coverage.report] omit`. Kendi tabanı `tools/ci/kapsam_tabani.json`
+# (`pemf_ai`), kapı `tools/ci/kapsam_tabani_kapisi.py` + fark kapsamı `tools/ci/fark_kapsami.py` (değişen pemf_ai satırı %100).
+# Ölçüm DIŞI (gerekçe `tools/ci/kapsam_tabani.json` → pemf_ai.disarida): geliştirici kalibrasyon aracı (ürün çalışma yolu değil).
+source =["pemf_backend", "pemf_ai"]
+omit = ["*/__pycache__/*", "*/tests/*", "tools/testkit/*", "*/pemf_ai/inference_cat_organ/calibrate_camera.py"]
 
 [tool.coverage.report]
 # Kapsam RATCHET'i (regresyon önler): ÖLÇÜLEN %54,24 (2026-08-10, `utils` dâhil, 790 test).
@@ -206,12 +233,21 @@ omit = ["*/__pycache__/*", "tests/*", "tools/testkit/*", "*/ai_hub/inference_cat
 # KP-6 F (2026-11-16): kapanış (modelli tam süit, uç 03186e40) %100 (26 924 deyim, 0 eksik) + CI-eşdeğeri (E13 paketli, kp2s) ∪ K6C10 testleri %100 (0 eksik) → eşik 99 → 100 (yalnız ölçülen tutuyor; fail_under=100 tek eksik satırda da durdurur). Taban artık 100.
 # Y439 (sahip 05-12 "Değişende %100, toplamda tolerans"; istem 77 YC1c): CI pytest adımları bu eşiği komut satırından 0'la EZER (tests.yml) —
 # pytest adımı kapsam yüzünden düşmez; paket toplamını `tools/ci/kapsam_tabani_kapisi.py` tabanla karşılaştırır (kapsanmayan satır artışı
-# ≤ tests/kapsam_tabani.json `python_tolerans` → GEÇER + UYARI, fazlası KIRMIZI). Bu değer sunucu tabanının AYNASIDIR (test_CT1f) ve
+# ≤ tools/ci/kapsam_tabani.json `python_tolerans` → GEÇER + UYARI, fazlası KIRMIZI). Bu değer sunucu tabanının AYNASIDIR (test_CT1f) ve
 # DÜŞÜRÜLMEZ (Y311); yerel `pytest --cov` koşusunda hâlâ katıdır — yayın kapısı için kapı betiği geçerlidir.
 fail_under = 100
 show_missing = false
-# Y326 (CT1 g): ai_hub ÖLÇÜLÜR ama bu toplamın (sunucu, fail_under 100) DIŞINDA — ayrı taban (tests/kapsam_tabani.json).
-omit = ["*/__pycache__/*", "tests/*", "tools/testkit/*", "*/ai_hub/*"]
+# Y326 (CT1 g): pemf_ai ÖLÇÜLÜR ama bu toplamın (sunucu, fail_under 100) DIŞINDA — ayrı taban (tools/ci/kapsam_tabani.json).
+# C9: `pemf_ai/oneri` (eski `ai`) bu toplamda KALIR → dışarıdakiler tek tek yazılır; yeni alt klasör buraya eklenmezse sunucu toplamına
+# girer ve %100 taban onu görür. Kapı: tools/ci/tests/test_C9_ai_ad_alani_TEK_YER.py
+omit = [
+    "*/__pycache__/*", "*/tests/*", "tools/testkit/*", "*/pemf_ai/__init__.py", "*/pemf_ai/loading_gc.py",
+    "*/pemf_ai/cat_disease/*", "*/pemf_ai/cat_landmark/*", "*/pemf_ai/cat_segmentation/*", "*/pemf_ai/cat_thermal/*",
+    "*/pemf_ai/cv_ortak/*", "*/pemf_ai/feline_reticulocytes/*", "*/pemf_ai/inference_cat_organ/*", "*/pemf_ai/inference_cat_sound/*",
+    "*/pemf_ai/inference_em_fantom/*", "*/pemf_ai/inference_human_kidney_ct/*", "*/pemf_ai/inference_human_kidney_disease/*",
+    "*/pemf_ai/inference_human_kidney_rna/*", "*/pemf_ai/inference_paper_dilek_hoca/*", "*/pemf_ai/inference_petri_dish/*",
+    "*/pemf_ai/inference_renal_histopath_kmc/*", "*/pemf_ai/odak/*", "*/pemf_ai/xai_tabular/*", "*/pemf_ai/xai_utils/*",
+]
 
 [tool.mypy]
 python_version = "3.10"
@@ -222,4 +258,4 @@ warn_return_any = false
 warn_unused_ignores = false
 disallow_untyped_defs = false
 check_untyped_defs = false
-exclude = "(^build|ai_hub|dist|builds|buildPEMF|mobile|node_modules)/"
+exclude = "(^build|pemf_ai/(?!oneri/)[^/]+|dist|builds|buildPEMF|mobile|node_modules)/"

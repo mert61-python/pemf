@@ -5,7 +5,7 @@
  * öğesinde sekmeli topladı → menüde "Seans Geçmişi" YOK (yol: Geçmiş › Seanslar). Hekim kayıtlarının geldiğini doğrulamak için olmayan bir
  * öğe arıyordu (işlem cihazda sürerken "tekrarlamayın" uyarısıyla birlikte — yanlış yer tekrar denemeye iter, kayıt çoğalır: D2.E03).
  * Yol ARAYÜZ kataloğundan okunur (`kabuk.menu.gecmis` › `kabuk.gecmis.seanslar`): menü yeniden adlandırılırsa bu kapı kırmızı olur.
- * Sunucu eşi `yedek.hata.geriYuklemeSuruyor` INC-D-39'da düzeldi (tests/test_INCD39_sunucu_metni_GERCEK_menu_yolunu_soyler.py).
+ * Sunucu eşi `yedek.hata.geriYuklemeSuruyor` INC-D-39'da düzeldi (backend/server/tests/test_INCD39_sunucu_metni_GERCEK_menu_yolunu_soyler.py).
  */
 import i18n from "i18next";
 import trAyarlar from "@/i18n/tr/ayarlar.json";

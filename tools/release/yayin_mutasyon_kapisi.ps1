@@ -2,12 +2,12 @@
 # PEMF - YAYIN MUTASYON KAPISI (istem 67 MT2 c / Y326). DIKKAT: YALNIZ ASCII (publish_release.ps1 ile ayni kural - PS 5.1).
 # -----------------------------------------------------------------------------
 # Guvenlik modullerinin (ACIL DURDUR, guvenlik sinirlari, surum uyumu, AI Pro durdurma) mutasyon skoru tabanin
-# (tests/mutasyon_tabani.json) ALTINDAYSA, sonuc yoksa / yarimsa, modulun kaynagi son kosudan beri degistiyse ya da son TAM
+# (tools/ci/mutasyon_tabani.json) ALTINDAYSA, sonuc yoksa / yarimsa, modulun kaynagi son kosudan beri degistiyse ya da son TAM
 # kosu ayda birden eskiyse yayin DURUR (fail-closed). Kosucu depo disinda: DENETIM\araclar\mutasyon\kos.sh (her yayindan ONCE,
 # Y30 suitinden SONRA). Cagiranlar: publish_release.ps1 + katmanli_yayin_hazirla.ps1 (CI kapisindan SONRA, kimlik / manifest
 # adimindan ONCE). Elle: python tools\ci\mutasyon_kapisi.py
 # -Sonuc / -Simdi YALNIZ testler icindir; yayin betikleri bunlari VERMEZ.
-# Kapi: tests/test_MT2c_yayin_mutasyon_kapisi.py
+# Kapi: tools/ci/tests/test_MT2c_yayin_mutasyon_kapisi.py
 # =============================================================================
 param(
   [string]$Python = "",

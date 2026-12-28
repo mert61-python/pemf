@@ -28,6 +28,9 @@ export interface BenimsemeGirdisi {
   benimse: (ws: ActiveTreatment) => void;
 }
 
+/** BG60: AI Pro duraklayınca sunucunun geçen süresi son sürüşe döner — en çok bir tur kadar geri gider; bu yeni seans DEĞİLDİR. */
+export const PAUSE_STEP_BACK_SEC = 5;
+
 export function useSeansBenimseme({ wsSeans, hastaAdi, baslatilanAd = "", isActive, seansNesli, mesgul, benimse }: BenimsemeGirdisi): void {
   const vardiRef = useRef(wsSeans !== null);
   /** İzlenen seansın canlı görüntüde EN SON görülen hâli; null = bu seans henüz canlı görüntüde görülmedi. */
@@ -50,7 +53,8 @@ export function useSeansBenimseme({ wsSeans, hastaAdi, baslatilanAd = "", isActi
     }
     const izlenen = izlenenRef.current;
     const adDegisti = hastaAdi !== "" && hastaAdi !== (izlenen?.ad || baslatilanAd);
-    if (izlenen && (gecis || adDegisti || wsSeans.elapsedSec < izlenen.gecen)) bekleyenRef.current = true;
+    const pay = wsSeans.sureIsliyor === false ? PAUSE_STEP_BACK_SEC : 0;
+    if (izlenen && (gecis || adDegisti || wsSeans.elapsedSec < izlenen.gecen - pay)) bekleyenRef.current = true;
     izlenenRef.current = { ad: hastaAdi || izlenen?.ad || "", gecen: wsSeans.elapsedSec };
     if (bekleyenRef.current && !mesgul) benimse(wsSeans); // benimseme nesli artırır → karar yukarıda düşer
   }, [wsSeans, hastaAdi, baslatilanAd, isActive, seansNesli, mesgul, benimse]);

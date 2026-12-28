@@ -12,7 +12,8 @@ from dataclasses import dataclass
 
 from pemf_testkit import TESTKIT_YOLU, kok
 
-TESTS = kok() / "tests"
+#: `golden` paketinin import kökü (pyproject `pythonpath`)
+GOLDEN_KOKU = kok() / "backend" / "ai" / "tests"
 #: Path yöntemleri / işlev adları — koşulda görülürse atlama ESER YOKLUĞUNA bağlıdır.
 _ESER_YONTEMI = frozenset({"exists", "is_file", "is_dir", "glob", "rglob", "isfile", "isdir"})
 _ESER_ISLEVI = frozenset({"which", "find_spec", "find_installed_model"})
@@ -436,7 +437,9 @@ _MODULLER: dict[str, _Modul | None] = {}
 def _yardimci_modul(ad: str) -> _Modul | None:
     """Test kodundaki yardımcı modül (`pemf_testkit.<ad>` ya da `golden.<ad>`); 3. taraf ya da ürün paketi → None."""
     if ad not in _MODULLER:
-        yol = next((y for d in (TESTS, TESTKIT_YOLU) if (y := d / (ad.replace(".", "/") + ".py")).is_file()), None)
+        yol = next(
+            (y for d in (GOLDEN_KOKU, TESTKIT_YOLU) if (y := d / (ad.replace(".", "/") + ".py")).is_file()), None
+        )
         try:
             _MODULLER[ad] = _Modul(yol.read_text(encoding="utf-8")) if yol is not None else None
         except SyntaxError:

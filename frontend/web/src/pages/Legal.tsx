@@ -301,7 +301,7 @@ const DOCS: Record<LegalSlug, (yp: YP) => ReactNode> = {
             • devices tablosu (60 sn'de bir heartbeat, network/sync_worker._publish_device_registry):
               device_id, cihaz adı, tunnel_url, yerel IP, port, eşleştirme kodu, last_seen,
               app_version, launcher_version, base_sha, at_rest_encrypted, (RPC) p_secret cihaz doğrulama anahtarı
-              — D2.06: tests/test_kvkk_transfer_claims.py bu kümeyi AST ile koddan çıkarır, eşlemesiz yeni alan KIRMIZI
+              — D2.06: backend/server/tests/test_kvkk_transfer_claims.py bu kümeyi AST ile koddan çıkarır, eşlemesiz yeni alan KIRMIZI
             • hasta/seans kayıtları → VARSAYILAN OLARAK GİTMEZ (PEMF_CLOUD_PATIENT_SYNC=0);
               yalnız klinik açıkça açarsa ve o hâlde de PII şifreli gönderilir.
           ⚠️ SAHİBİNE: Supabase proje BÖLGESİ (ör. eu-central-1 / us-east-1) panodan okunup
@@ -342,7 +342,7 @@ const DOCS: Record<LegalSlug, (yp: YP) => ReactNode> = {
           366. günde hasta adı yerine [REDACTED] görüp sebebini bulamıyordu. Uygulanan kuralın
           hukuki metinde de somut olarak yazması gerekir.
           ⚠️ D2.06 (A-38, 2026-10-10): aşağıdaki maddeler yazılımın DEVREDEKİ varsayılanlarından türetilir ve
-          tests/test_kvkk_transfer_claims.py `data-saklama` anahtarlarıyla koddaki sayıya kilitler (headless bakımın
+          backend/server/tests/test_kvkk_transfer_claims.py `data-saklama` anahtarlarıyla koddaki sayıya kilitler (headless bakımın
           PEMF_RETAIN_* varsayılanları, ayar ucunun maskeleme süresi, günlük bakımın anonimleştirme eşiği). Kodda bir süre
           değişirse metin de değişmeden kapı geçmez. Eski metin maskelemeyi "varsayılan olarak 365 gün sonra" anlatıyordu;
           gerçekte maskeleme klinik onaylamadan HİÇ başlamaz (opt-in). */}

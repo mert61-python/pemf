@@ -7,7 +7,7 @@
  * SÖZLEŞME: kabin kurulmamışken (geçerli değil, işaret sayımı yok) günlük kartta "henüz denetlenmedi" satırı ÇİZİLMEZ (kurulum satırı +
  * "Kabini hazırla" tek yönerge); günlük kartta "İşaretleri denetle" adı HİÇ geçmez. Sunucunun SAYILI durumu (n / N + eylem) AYNEN. Sihirbazın işaret adımında (düğmenin olduğu yerde) durum satırı AYNEN. KARŞIT: kabin hazır,
  * işaretler henüz denetlenmemiş → durum satırı + günlük "İşaretleri denetle" AYNEN. Panelin `ai.pro.kalibrasyonYok` iletisi kapıda
- * (`tests/test_INCB24_arayuz_yonergeleri_kartla_ayni.py`).
+ * (`frontend/ui/tests/test_INCB24_arayuz_yonergeleri_kartla_ayni.py`).
  */
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";

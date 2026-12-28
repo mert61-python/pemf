@@ -16,17 +16,17 @@ on:
     # tetiklemesin. Filtre YOKKEN tek satirlik bir Python degisikligi bu isi de kosturuyordu.
     # ⚠️ ISTISNA (D1.105, Y8 bekcisi): acil durdurma TEYIT sozlesmesini tasiyan backend dosyalari (api_server: confirmed /
     # ESP satiri; live_state: WS) degisince istemcinin "yedek adimlar teyitten bagimsiz" jest kapisi KOSMALI.
-    # Kapi: tests/test_D1105_Y8_jest_bekcisi_backend_teyit_degisince_KOSAR.py
-    # GI3 · GB-C3: isin OKUDUGU depo dosyalari (jest esigi tests/kapsam_tabani.json, fark kapsami betigi) da suzgecte; liste
-    # tools/ci/ci_sozlesmesi.json `yollar` ile AYNI. Kapi: tests/test_GI3_GBC3_yayin_CI_kapisi_yol_suzgecli_is_KORE_GECMEZ.py
-    # SHP-13 KAPI (istem 136 G5-K): pf gorunum kapisi `tools/ci/responsive_kapisi.py` + tabani `tests/responsive_kapisi_baseline.json`
-    # (DOLAYLI okunur) da suzgecte. Kapi: tests/test_SHP13_ekran_taramasi_KAPI.py
+    # Kapi: backend/server/tests/test_D1105_Y8_jest_bekcisi_backend_teyit_degisince_KOSAR.py
+    # GI3 · GB-C3: isin OKUDUGU depo dosyalari (jest esigi tools/ci/kapsam_tabani.json, fark kapsami betigi) da suzgecte; liste
+    # tools/ci/ci_sozlesmesi.json `yollar` ile AYNI. Kapi: tools/ci/tests/test_GI3_GBC3_yayin_CI_kapisi_yol_suzgecli_is_KORE_GECMEZ.py
+    # SHP-13 KAPI (istem 136 G5-K): pf gorunum kapisi `tools/ci/responsive_kapisi.py` + tabani `tools/ci/responsive_kapisi_baseline.json`
+    # (DOLAYLI okunur) da suzgecte. Kapi: tools/ci/tests/test_SHP13_ekran_taramasi_KAPI.py
     # INC-A-4: ekran taramasinin tarayici olcu betiklerini (OLC / SON) jest DAVRANIS testi `tools/ci/ekran_taramasi.py`den okur → o da suzgecte.
     # INC-A-51 (Y693, E-G5b-5c BI-2): jest kapilari frontend/ui DISINI da okur (sunucu / site katalogu, tools/i18n/, RUNBOOK,
-    # backend/server/moduller/README) → hepsi suzgecte. Kapi: tests/test_INC_A51_jest_okudugu_depo_dosyalari_suzgecte.py
-    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**" ]
+    # backend/server/moduller/README) → hepsi suzgecte. Kapi: tools/i18n/tests/test_INC_A51_jest_okudugu_depo_dosyalari_suzgecte.py
+    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tools/ci/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tools/ci/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**" ]
   pull_request:
-    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**" ]
+    paths: [ "frontend/ui/**", ".github/workflows/frontend.yml", "backend/server/src/pemf_backend/api/api_server.py", "backend/server/src/pemf_backend/device/live_state.py", "tools/ci/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tools/ci/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "backend/server/src/pemf_backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "backend/server/moduller/README.md", "tools/i18n/**" ]
   workflow_dispatch:
 
 # Ayni dal icin eski kosuyu iptal et (tests.yml'de zaten vardi, burada YOKTU).
@@ -76,14 +76,14 @@ jobs:
         run: npm test -- --coverage
 
       # CT1 f-3 (istem 66 · Y311 / Y325): dalın değiştirdiği her ölçülen satır testle koşmuş olmalı (fark kapsamı %100; jest lcov).
-      # Eşikler (coverageThreshold) tests/kapsam_tabani.json'dan. Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
+      # Eşikler (coverageThreshold) tools/ci/kapsam_tabani.json'dan. Kapı: tools/ci/tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Fark kapsamı kapısı
         working-directory: .
         run: python3 tools/ci/fark_kapsami.py --lcov frontend/ui/coverage/lcov.info:frontend/ui
 
       # CT3 (istem 66 · katman 7): ilk GitHub koşusu (@ 6d1ebb75) global dal eşiğinde düştü (%94,39 < taban %94,4) ama dosya bazında
       # rapor eser değildi → yerel CI eşi ölçümüyle dosya dosya karşılaştırılamıyordu. Kırmızıda da yüklenir.
-      # Kapı: tests/test_CT3a_kapsam_eseri_BASLATICI_ISTEMCI.py
+      # Kapı: tools/ci/tests/test_CT3a_kapsam_eseri_BASLATICI_ISTEMCI.py
       - name: Kapsam raporu eseri (kırmızıda da)
         if: success() || failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -97,7 +97,7 @@ jobs:
       # SHP-13 KAPI (istem 136 G5-K · K1): uygulamanin GERCEK web dis aktarimi TARAYICIDA olculur — yatay tasma, dokunma hedefi,
       # kritik dugme gorunur (giris + kayit; 8 gorunum alani). Jest kaynak / DOM olcer, piksel olcmez (21-12 dersi: jest yesil,
       # telefonda dugme ekran disi). Backend isteyen 10 ekran x 7 boyut taramasi `tools/ci/ekran_taramasi.py` kum243'te kosar.
-      # Kapi: tests/test_SHP13_ekran_taramasi_KAPI.py
+      # Kapi: tools/ci/tests/test_SHP13_ekran_taramasi_KAPI.py
       - name: Web dis aktarimi (uygulama gorunum kapisi icin)
         run: npm run export:web
 

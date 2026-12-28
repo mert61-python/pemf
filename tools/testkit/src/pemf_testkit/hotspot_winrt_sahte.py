@@ -72,6 +72,13 @@ namespace Windows.Networking.NetworkOperators {
     public static TetheringOperationalState Durum = TetheringOperationalState.Off;
     public static bool YapilandirmaHatasi = false;
     public static bool BaslatmaHatasi = false;
+    // DS-09: süresi içinde bitmeyen WinRT işlemi. SAHTE_YAPILANDIR_ASILI = uygulandi (iş arkada bitti) | gec (AP açılırken uygulanır) |
+    // uygulanmadi · SAHTE_BASLAT_ASILI = ilk N başlatma çağrısı bitmez · SAHTE_BASLAT_GEC = 1 → bitmeyen çağrı ağı yine de açar.
+    public const string ASILI = "ASILI";
+    static string GecSsid = null, GecParola = null;
+    static int BaslatSayisi = 0;
+    static string Ortam(string ad) { return Environment.GetEnvironmentVariable(ad) ?? ""; }
+    static void GecUygula() { if (GecSsid != null) { ApSsid = GecSsid; ApParola = GecParola; GecSsid = null; } }
     public static void Yaz(string m) { File.AppendAllText(KayitYolu, "winrt " + m + "\n"); }
     public static void Kur(string kayit, string ssid, string parola, string durum, bool hata, bool baslatHata) {
       KayitYolu = kayit; ApSsid = ssid; ApParola = parola; YapilandirmaHatasi = hata; BaslatmaHatasi = baslatHata;
@@ -86,13 +93,24 @@ namespace Windows.Networking.NetworkOperators {
     public object ConfigureAccessPointAsync(NetworkOperatorTetheringAccessPointConfiguration c) {
       Yaz("yapilandir");
       if (YapilandirmaHatasi) { throw new InvalidOperationException("SAHTE: AP yapilandirmasi uygulanamadi"); }
+      string asili = Ortam("SAHTE_YAPILANDIR_ASILI");
+      if (asili == "uygulanmadi") { return ASILI; }
+      if (asili == "gec") { GecSsid = c.Ssid; GecParola = c.Passphrase; return ASILI; }
+      if (asili == "uygulandi") { ApSsid = c.Ssid; ApParola = c.Passphrase; return ASILI; }
       ApSsid = c.Ssid; ApParola = c.Passphrase; ApBant = c.Band;
       return null;
     }
-    public NetworkOperatorTetheringOperationResult StartTetheringAsync() {
-      Yaz("baslat");
+    public object StartTetheringAsync() {
+      Yaz("baslat"); BaslatSayisi++;
+      string kapanis = Ortam("SAHTE_BASLATINCA_BACKEND_KAPANIR");
+      if (kapanis != "") { File.Delete(kapanis); }
+      int asili; int.TryParse(Ortam("SAHTE_BASLAT_ASILI"), out asili);
+      if (BaslatSayisi <= asili) {
+        if (Ortam("SAHTE_BASLAT_GEC") == "1") { GecUygula(); Durum = TetheringOperationalState.On; }
+        return ASILI;
+      }
       if (BaslatmaHatasi) { return new NetworkOperatorTetheringOperationResult { Status = TetheringOperationStatus.Unknown, AdditionalErrorMessage = "sahte" }; }
-      Durum = TetheringOperationalState.On;
+      GecUygula(); Durum = TetheringOperationalState.On;
       return new NetworkOperatorTetheringOperationResult { Status = TetheringOperationStatus.Success, AdditionalErrorMessage = "" };
     }
     public NetworkOperatorTetheringOperationResult StopTetheringAsync() {
@@ -121,8 +139,10 @@ if (-not $y::SAHTE) { Write-Output 'SAHTE YUKLENMEDI'; exit 99 }
 $apIlk = [System.IO.File]::ReadAllText($Ap) | ConvertFrom-Json  # ($ap DEĞİL: PS değişkenleri harf duyarsız — [string]$Ap parametresine yazılırdı)
 $y::Kur($Kayit, [string]$apIlk.ssid, [string]$apIlk.parola, [string]$apIlk.durum, [bool]$apIlk.hata, [bool]$apIlk.baslat_hata)
 function global:Add-Type { FYaz 'winrt-yukle' }
-function global:AwaitAction($t) { }
-function global:AwaitResult($t, $rt) { $t }
+# DS-09: bitmeyen işlem betiğin KENDİ `Wait-PemfGorev`inde beklenir (hiç bitmeyen .NET görevi) → üst sınır ve toplam süre gerçekten işler.
+$global:FBitmeyen = (New-Object 'System.Threading.Tasks.TaskCompletionSource[bool]').Task
+function global:AwaitAction($t) { if ('ASILI' -eq $t) { FYaz 'asili-bekleme'; Wait-PemfGorev $global:FBitmeyen } }
+function global:AwaitResult($t, $rt) { if ('ASILI' -eq $t) { FYaz 'asili-bekleme'; Wait-PemfGorev $global:FBitmeyen }; $t }
 function global:Start-Sleep { }
 function global:Get-NetIPAddress {
   [CmdletBinding()] param($AddressFamily)
@@ -139,7 +159,8 @@ function global:netsh {
   $global:LASTEXITCODE = $(if ($dus) { 1 } else { 0 })
   $(if ($dus) { 'The hosted network couldn''t be started.' } else { 'taklit' })
 }
-function global:Get-Process { [CmdletBinding()] param($Name) if ($env:SAHTE_BACKEND -eq '1') { [pscustomobject]@{ Name = 'PEMF_Backend' } } }
+# DS-09: SAHTE_BACKEND_DOSYASI verilirse backend o dosya DURDUKÇA çalışıyor sayılır (koşu sürerken PEMF'in kapanması).
+function global:Get-Process { [CmdletBinding()] param($Name) if ($(if ($env:SAHTE_BACKEND_DOSYASI) { [System.IO.File]::Exists($env:SAHTE_BACKEND_DOSYASI) } else { $env:SAHTE_BACKEND -eq '1' })) { [pscustomobject]@{ Name = 'PEMF_Backend' } } }
 # INC-E-8: PEMF_HOTSPOT kayıt defteri okuması gölgede (GERÇEK kayıt defteri teste sızmaz); SAHTE_KAYIT_PEMF_HOTSPOT verilirse o değer.
 function global:Get-ItemProperty {
   [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest)
@@ -167,7 +188,9 @@ foreach ($ad in $golgeler) {
 }
 $ek = @{}
 if ($Kip) { $ek[$Kip] = $true }
+$global:LASTEXITCODE = 0
 & $Betik @ek
+[System.IO.File]::WriteAllText($Kayit + '.cikis.txt', [string]$LASTEXITCODE)  # Y782: betiğin kendi çıkış kodu (`SahteMakine.cikis`)
 $son = [ordered]@{ ssid = $y::ApSsid; parola = $y::ApParola; durum = "$($y::Durum)" }
 [System.IO.File]::WriteAllText($Kayit + '.ap.json', ($son | ConvertTo-Json -Compress))
 exit 0
@@ -198,9 +221,18 @@ class SahteMakine:
         self.durum_dosyasi = self.pd / "PEMF_System" / "hotspot_durum.json"
         self.gunluk_yolu = self.lad / "PEMF_System" / "hotspot.log"
         self.no = 0
+        self.cikis: int | None = None  # son koşuda betiğin çıkış kodu
         self.betik = sahte_betik(tmp / "start_hotspot_sahte.ps1")
         (tmp / "sahte_winrt.cs").write_text(SAHTE_CS, encoding="utf-8")
         (tmp / "sarmal_winrt.ps1").write_text(SARMAL, encoding="utf-8-sig")
+
+    def sureleri_kisalt(self, **ms: int) -> None:
+        """DS-09: betiğin GEÇİCİ kopyasında `$<ad> = <sayı>` süre sabitleri (ör. ToplamButceMs=1500); ad bulunamazsa düşer."""
+        metin = self.betik.read_text(encoding="utf-8-sig")
+        for ad, deger in ms.items():
+            metin, n = re.subn(rf"(?m)^(\$(?:script:)?{ad}\s*=\s*)\d+", rf"\g<1>{deger}", metin)
+            assert n == 1, f"${ad} süre sabiti betikte bulunamadı ({n})"
+        self.betik.write_text(metin, encoding="utf-8-sig")
 
     def kos(
         self,
@@ -260,6 +292,8 @@ class SahteMakine:
             env=ortam,
         )
         assert r.returncode == 0, (r.returncode, r.stdout[-800:], r.stderr[-800:])
+        cikis_yolu = Path(str(kayit) + ".cikis.txt")
+        self.cikis = int(cikis_yolu.read_text(encoding="utf-8-sig")) if cikis_yolu.exists() else None
         son_yolu = Path(str(kayit) + ".ap.json")
         son = json.loads(son_yolu.read_text(encoding="utf-8-sig")) if son_yolu.exists() else {}
         gunluk = self.gunluk_yolu.read_text(encoding="utf-8-sig") if self.gunluk_yolu.exists() else ""

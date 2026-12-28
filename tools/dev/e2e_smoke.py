@@ -255,7 +255,7 @@ def run_scenarios():
     # D5.58 (B-10.175): sicaklik YALNIZ olcebilen (ESP/MQTT) bobinden gelir; STM protokolunde sicaklik alani YOK ve sim de
     # STM bobinine sicaklik UYDURMAZ (test_sim_GERCEGI_ASMAZ). Eskiden "herhangi bir calisan bobinde objectTemp > 0" bekleniyordu —
     # bu seans yalniz STM bobinleriyle (1, 2, 7) kosuyor: ya kontrol hep KALDI ya da biri STM'e sicaklik uydurursa GECTI.
-    # Kapi: tests/test_e2e_SICAKLIK_yalniz_OLCEN_bobinde_D5_58.py
+    # Kapi: tools/dev/tests/test_e2e_SICAKLIK_yalniz_OLCEN_bobinde_D5_58.py
     _esp = _esp_bobinleri()
     _stm_calisan = [c for c in running if int(c.get("id") or c.get("coilId") or 0) not in _esp]
     check(

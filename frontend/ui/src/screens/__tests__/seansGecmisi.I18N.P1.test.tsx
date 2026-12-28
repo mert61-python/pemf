@@ -414,7 +414,7 @@ describe("SessionDetailModal", () => {
     await waitFor(() => expect(metin(u)).toContain("Quantum_flux"));
     u.unmount();
     // SON-O.1 (22-SON): detay modalı da üç üretim durumunu (acil durdurma / elektrik kesintisi / donanım reddi) liste ekranıyla AYNI
-    // etiketle çevirir — eskiden burada dondurulan ham "Emergency_stopped" görünümü kalktı (eşlik kapısı tests/test_seans_durum_etiketi.py).
+    // etiketle çevirir — eskiden burada dondurulan ham "Emergency_stopped" görünümü kalktı (eşlik kapısı backend/server/tests/test_seans_durum_etiketi.py).
     mockDetay = DETAY({ session_status: "emergency_stopped" });
     u = render(<SessionDetailModal visible sessionId={7} onClose={() => {}} />);
     await waitFor(() => expect(metin(u)).toContain("Acil Durduruldu"));

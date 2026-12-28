@@ -7,7 +7,7 @@
  * unuttum" `/forgot`a gidiyordu, site ise yalnız `/sifre-sifirla`yı (e-posta linkinin döndüğü
  * sayfa) biliyordu. Sitede kayıt/giriş bir SAYFA değil MODAL; bu sayfa o modalı doğru sekmede açar.
  * Sahadaki uygulamalar (1.9.50 ve öncesi) bu yolları KULLANIYOR → yollar sitede kalıcıdır; iki depo
- * arasındaki sözleşme `tests/test_launcher_site_yol_sozlesmesi.py` ile kilitli.
+ * arasındaki sözleşme `launcher/tests/test_launcher_site_yol_sozlesmesi.py` ile kilitli.
  */
 import { useEffect } from 'react'
 import type { ParseKeys } from 'i18next'

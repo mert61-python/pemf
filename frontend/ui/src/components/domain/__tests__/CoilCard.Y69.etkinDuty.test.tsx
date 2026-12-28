@@ -4,7 +4,7 @@
  * =================================================================================================
  * ÖLÇÜLEN KUSUR (1-G §(b)4): bipolar %50 1 kHz'de etkin %46, 10 kHz'de %20; 10 kHz %10 → 0 tick (bobin SÜRÜLMEZ) — kart
  * yalnız istenen "50%"yi gösteriyordu. Kaynak: canlı durumun `dutyEtkin` alanı (ACK `E=`; backend kapısı
- * tests/test_firmware_ETKIN_duty_ACK_Y69.py).
+ * firmware/tests/test_firmware_ETKIN_duty_ACK_Y69.py).
  * SÖZLEŞME: sayı → "uygulanan 46.0%"; kart BİLDİRMEDİYSE (null/undefined: eski firmware / ESP / kopuk) → "uygulanan —";
  * 0 GERÇEK değerdir → "uygulanan 0.0%" (kısa çizgi DEĞİL).
  * ⚠️ MUTASYON: `alt` satırı kaldırılırsa ya da bildirilmeyen değer 0'a zorlanırsa KIRMIZI.

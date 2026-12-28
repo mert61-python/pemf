@@ -7,7 +7,7 @@
 > 1495/%4.29/**539,6 µm**, 24H: 2083/%29.36/**240,8 µm** — sahip referanslarıyla neredeyse
 > birebir. ⚠️ µm gap 2026-09-09'da YENİDEN TEMELLENDİ: eski 1053,5 / 428,0 değerleri HATALI
 > eksenle üretilmişti; kapanma yüzdesi ve hücre sayısı DEĞİŞMEDİ. Kaynak:
-> `tests/test_scratch_gercek_model.py:60-62`, `CHANGELOG.md:380`. Bu tarihten önce kaydedilmiş
+> `backend/ai/tests/test_scratch_gercek_model.py:60-62`, `CHANGELOG.md:380`. Bu tarihten önce kaydedilmiş
 > analizlerin µm gap'leri yenileriyle KIYASLANAMAZ.)
 > → **GPU smoke** `SCRATCH-SMOKE-OK cuda:0 9.8sn 2086 %29.32 eigencam` → **Faz 4.5
 > launcher 1.9.39 çoklu-model-zip** (`model_parts`; cargo 223 `--locked`; research-2.zip
@@ -30,7 +30,7 @@
 | **Lisans** | celldetection **Apache-2.0** (doğrulandı — AGPL sorunu YOK) |
 | **Referans** | CONTROL-0H → 1494 hücre, closure %4.3 · CONTROL-24H → 2085 hücre, %29.3 (24 saatte +25 puan) |
 
-**Tek girdiden üretilen çıktılar:** segmentasyon · overlay · analiz (yatay/dikey ROI) · kapanma · XAI overlay · XAI 3-panel · metrik seti (n_cells, coverage, closure_pct, mean/max gap µm, gap_area mm²). **Vertical/Horizontal:** analiz ROI'si yaraya **dik** seçilir; ⚠️ **2026-09-09 DÜZELTMESİ:** gap artık yara yönüne GÖRE ölçülür — "dikey" yarada satır başına yatay run, "yatay" yarada kolon başına dikey run. Eski "her zaman dikey varsayımı" notu ÖLÇÜLDÜ ve YANLIŞ çıktı; `closure_uyari` alanı kaldırıldı (kaynak: `inference_paper_dilek_hoca.py:371-380`, `:847`; kapı: `tests/test_scratch_postproc.py:219`).
+**Tek girdiden üretilen çıktılar:** segmentasyon · overlay · analiz (yatay/dikey ROI) · kapanma · XAI overlay · XAI 3-panel · metrik seti (n_cells, coverage, closure_pct, mean/max gap µm, gap_area mm²). **Vertical/Horizontal:** analiz ROI'si yaraya **dik** seçilir; ⚠️ **2026-09-09 DÜZELTMESİ:** gap artık yara yönüne GÖRE ölçülür — "dikey" yarada satır başına yatay run, "yatay" yarada kolon başına dikey run. Eski "her zaman dikey varsayımı" notu ÖLÇÜLDÜ ve YANLIŞ çıktı; `closure_uyari` alanı kaldırıldı (kaynak: `inference_paper_dilek_hoca.py:371-380`, `:847`; kapı: `backend/ai/tests/test_scratch_postproc.py:219`).
 
 ---
 
@@ -44,18 +44,18 @@
 5. 🟠 **celldetection frozen EXE'ye GİRMEZ** (deps 6. değişim + CPU'da CPN dakikalar) → mikroservis-öncelikli (§3).
 6. 🟡 `_labels/_binary/contours` JSON'a girmez; yanıt = özet metrik + base64 görseller.
 7. 🟡 **EigenCAM kaba-bölgeseldir**; UI "bölgesel model ilgisi" der. Fonksiyon default'u `gradcam++` ≠ CLI default'u `eigencam` → servis metodu AÇIKÇA geçer.
-   > ⚠️ **GÜNCEL (2026-10-13, AIK — AI incelemesi §8 #7):** bu madde v2 dönemine aittir. AI-1 X5'ten (hoca XAI v3) beri izin listesi `GECERLI_XAI_YONTEMLERI = ("hirescam", "gradcam")`, varsayılan **`hirescam`** (tespit hedefli; eski hedefte EigenCAM / Grad-CAM++ boş harita veriyordu) — kaynak `ai_hub/inference_paper_dilek_hoca/inference_paper_dilek_hoca.py`, uç `ai_router` `/api/ai/vision/scratch` ve `ai_service` `/infer/scratch` aynı listeyi kullanır.
+   > ⚠️ **GÜNCEL (2026-10-13, AIK — AI incelemesi §8 #7):** bu madde v2 dönemine aittir. AI-1 X5'ten (hoca XAI v3) beri izin listesi `GECERLI_XAI_YONTEMLERI = ("hirescam", "gradcam")`, varsayılan **`hirescam`** (tespit hedefli; eski hedefte EigenCAM / Grad-CAM++ boş harita veriyordu) — kaynak `backend/ai/src/pemf_ai/inference_paper_dilek_hoca/inference_paper_dilek_hoca.py`, uç `ai_router` `/api/ai/vision/scratch` ve `pemf_ai_service` `/infer/scratch` aynı listeyi kullanır.
 8. 🟡 Kod tuhaflıkları korunur ama **UI'ya sızanlar ele alınır** (§5): analysis görseli içindeki "Total cells: 114" (binary sayımı) ile metrik kartındaki n_cells=2085 (CPN instance) AYNI ekranda çelişir — görsel altına tek satır açıklama; `"No cancer"` metni ve tamsayı-bölme görsel içinde kalır (Çağlar'ın v4 davranışı).
-9. 🟢 guii `ai_hub/xai_utils` upstream'le birebir uyumlu — XAI için yeni bağımlılık yok.
+9. 🟢 guii `backend/ai/src/pemf_ai/xai_utils` upstream'le birebir uyumlu — XAI için yeni bağımlılık yok.
 
 ### Denetimde ÖLÇÜLEN yeni bulgular (v2)
 10. 🔴 **Yanıt boyutu**: gerçek örnekte `cam_side_by_side.png` **7,25 MB**, `input.png` 3,75 MB, overlay 3,04 MB; `report.html` **19,0 MB** (v1'deki "0.5-3 MB" yanlıştı). 4-6 ham PNG'nin base64'ü ~15-20 MB → **sunucu-tarafı küçültme ŞART**: her çıktı görseli maks ~1280px + JPEG q85 (cat_organ emsali `ai_router.py:2753`), 3-panel ayrıca sınırlı → toplam ~<1 MB.
 11. 🔴 **TIF gerçekliği (frontend)**: native picker/codec TIFF desteklemez (expo-image-picker `Images`), RN `Image` .tif RENDER EDEMEZ, `shrinkForUpload` TIFF decode edemez ve zaten **1500px JPEG %70'e küçültür — pixel_mm/gap-µm ölçümü için kabul edilemez**. → scratch **shrink'i BYPASS eder, HAM dosyayı file-part gönderir** (web'de çalışan tek yol bu; 25 MB router sınırı yeterli); base64 form-part yolu Starlette 1 MB sınırına takılır → **base64 yalnız JSON gövdesinde, multipart'ta yalnız gerçek file part** kuralı. Önizleme: .tif seçiminde placeholder; yanıt `input_image_base64` (sunucuda JPEG) döner → galeriye **[Orijinal]** sekmesi.
-12. 🔴 **`predictors.get()` TEK GLOBAL kilitle yükler** (`ai_service/predictors.py:153-159`): CPN'in 15-30 sn ilk yüklemesi sırasında TÜM /infer uçları (AI Pro kapalı-döngü dahil) bekler → **per-key kilit YA DA konteyner açılışında scratch warmup** (Faz 4 kararı; öneri: warmup — basit ve ölçülebilir).
+12. 🔴 **`predictors.get()` TEK GLOBAL kilitle yükler** (`backend/ai/src/pemf_ai_service/predictors.py:153-159`): CPN'in 15-30 sn ilk yüklemesi sırasında TÜM /infer uçları (AI Pro kapalı-döngü dahil) bekler → **per-key kilit YA DA konteyner açılışında scratch warmup** (Faz 4 kararı; öneri: warmup — basit ve ölçülebilir).
 13. 🟠 **VRAM bütçesi ölçülmemiş**: 872 MB model + tile 1664 aktivasyonları + renal 859 MB aynı GPU'da (RTX 4070 8 GB) + app.py eşzamanlılık=4 → Faz 4 smoke'una eş-zamanlı-yük testi; gerekirse scratch'e semafor=1.
 14. 🟠 **Timeout bütçesi**: sınırı frontend koyar (AI_TIMEOUT_MS=120 sn < backend 180 sn). CPN soğuk başlatma + tiled inference + XAI üst üste 120 sn'de riskli → scratch **modül-lokal** daha uzun timeout (global sabite DOKUNULMAZ — 13 modülü etkiler) + mevcut `longLoading` ipucu deseni + scratch'e özgü "büyük model — ilk çalıştırma dakika sürebilir" metni.
 15. 🟡 `_decode_image` uzantı filtresiz, cv2 TIFF çözer (25 MB/50 MP yeterli); ama cv2'nin çözemediği TIF varyantı (BigTIFF/32-bit float) kapıda "Geçersiz görüntü" alır — gerçek .tif fixture testi eklenir. 16-bit TIF kapıda 8-bit'e iner, mikroservise ORİJİNAL baytlar gider (doğru davranış — mevcut kod).
-16. 🟡 **Bekçi kör noktası**: `ai_hub` bağımlılık-bekçisinin `_URETIM` taramasında değil → modül top-level'ına yanlışlıkla celldetection importu girerse CI ancak dolaylı düşer → Faz 1'e "top-level importlar yalnız numpy/cv2" AST testi.
+16. 🟡 **Bekçi kör noktası**: `pemf_ai` bağımlılık-bekçisinin `_URETIM` taramasında değil → modül top-level'ına yanlışlıkla celldetection importu girerse CI ancak dolaylı düşer → Faz 1'e "top-level importlar yalnız numpy/cv2" AST testi.
 17. 🟡 torch.load-kapsam testi CI'da torch'suz koşabilmeli → sahte-torch stub'ı (`sys.modules`) ile "her yerde"; gerçek torch'la ikinci varyant skipif.
 18. 🟡 Referans eşitliği kırılgan (Linux/farklı GPU'dan geliyor) → gerçek-model smoke **toleranslı**: hücre ±%2, closure ±0.5 puan.
 19. 🟡 Batch backlog notu: `_collect_from_dir` RECURSIVE ve ölçülen tuzak — örnek `preds_v2.csv`'de script KENDİ çıktı PNG'lerini analiz etmiş (analysis.png → 1674 "hücre"). Batch eklenirse çıktı dizini girdinin DIŞINDA olmalı.
@@ -104,7 +104,7 @@
 
 ### Faz 2 — Uçlar + sözleşme (mock'lu)
 - Router `/api/ai/vision/scratch`: ham file-part (+base64 yalnız JSON); `scratch_yonu`, `pixel_mm`, `explain`, `xai_method`; `require_research`; `_kapili_devret` (STRING data); zarif 503; `xai_error`.
-- **ai_service imzaları AÇIK** (delegate `str()` + None-atlar): `scratch_yonu: str = Form("dikey")`, `pixel_mm: float = Form(None)`, `explain: str = Form(None)` → `=="true"`, `xai_method: str = Form(None)` + **ALLOWLIST** {eigencam, gradcam, gradcam++} (istek alanı olarak depoda İLK — doğrulanmadan CAM sınıfına gitmez).
+- **pemf_ai_service imzaları AÇIK** (delegate `str()` + None-atlar): `scratch_yonu: str = Form("dikey")`, `pixel_mm: float = Form(None)`, `explain: str = Form(None)` → `=="true"`, `xai_method: str = Form(None)` + **ALLOWLIST** {eigencam, gradcam, gradcam++} (istek alanı olarak depoda İLK — doğrulanmadan CAM sınıfına gitmez).
   > ⚠️ **GÜNCEL (2026-10-13, AIK):** izin listesi bugün {hirescam, gradcam}, varsayılan hirescam (AI-1 X5) — yukarıdaki küme v2 planıdır.
 - predictors kaydı + **warmup/per-key-kilit kararının uygulaması** (bulgu 12) + `app.py` "torch YOK" başlığının güncellenmesi.
 - Route-contract 96→97 (İKİ yer) + **jeton TAM-YOL 'serbest' + sınıf kaydı** (0.5/0.6) + testleri.
@@ -136,7 +136,7 @@
 Sahip frozen yolu seçtiği için 872 MB PT'nin klinik/CPU makinelere inişi ancak research paketinin bölünmesiyle mümkün (2 GiB sınırı). Backlog'daki 1.9.39 işi bu modülün saha kapsamına ALINDI: launcher manifest'te `research` profilinin ÇOKLU zip beyanını desteklemeli (`research.zip` + `research-2.zip` …); eski launcher'lar tek-zip'i okumaya devam eder (geriye-uyumlu). Bu iş bitene kadar: GPU/geliştirme makineleri (assets/models ya da /models mount) TAM çalışır; kliniklerde model dosyası yoksa "model kurulmamış" zarif mesajı.
 
 ### Geri alma stratejisi
-Router+contract değişikliği **tek commit'te izole** (revert = sayaç 97→96 dahil tek geri alım); ai_service imajı tag'li → önceki tag'e dönüş; PT assets/models'te kalabilir (zararsız yetim). Frontend PYZ-gömülü olduğundan UI geri alımı = app sürüm geri alımı (mevcut rollout mekanizması).
+Router+contract değişikliği **tek commit'te izole** (revert = sayaç 97→96 dahil tek geri alım); pemf_ai_service imajı tag'li → önceki tag'e dönüş; PT assets/models'te kalabilir (zararsız yetim). Frontend PYZ-gömülü olduğundan UI geri alımı = app sürüm geri alımı (mevcut rollout mekanizması).
 
 ---
 
@@ -241,7 +241,7 @@ boş ──dosya seç──> hazır ──▶ Analiz Et──> yükleniyor ─�
 
 ## 7) Açık sorular / sahipten istenenler
 
-1. ~~**`cell/` paketi**~~ ✅ **TESLİM ALINDI 2026-08-26** — depoda: `ai_hub/inference_paper_dilek_hoca/cell/` (cpn.py, prep.py, util.py). `training/paper_dilek_hoca/cell/` yolu ARTIK YOK.
+1. ~~**`cell/` paketi**~~ ✅ **TESLİM ALINDI 2026-08-26** — depoda: `backend/ai/src/pemf_ai/inference_paper_dilek_hoca/cell/` (cpn.py, prep.py, util.py). `training/paper_dilek_hoca/cell/` yolu ARTIK YOK.
 2. **Faz-0 kararları** (§4 — 8 madde, hepsi önerili; itiraz yoksa öneriyle gidilir). Özellikle YENİ üçü: jeton sınıfı (0.6), veri sınıfı (0.7), Karşılaştır kapsamı (0.8).
 3. celldetection pin: Çağlar Hoca'nın ortamındaki `pip show celldetection` çıktısı idealdir; yoksa 0.4.9 pinlenir, toleranslı smoke doğrular.
 

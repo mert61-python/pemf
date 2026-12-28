@@ -10,7 +10,7 @@ Kendi kendini doğrular: üretilen sayfada marker cv2.aruco ile ID 0 olarak bulu
 `KENAR_CM × 118,11` px (±4) ölçülür; değilse çıkış 2.
 
 Kullanım:
-  python tools/dev/kabin_marker_a4.py                 # ai_hub/ altına PDF + PNG
+  python tools/dev/kabin_marker_a4.py                 # backend/ai/src/pemf_ai/ altına PDF + PNG
   python tools/dev/kabin_marker_a4.py --masaustu      # + Masaüstü kopyası
 """
 
@@ -132,7 +132,7 @@ def sayfa_uret() -> Image.Image:
         ty += _cm(0.75)
     ciz.text(
         (W // 2, H - _cm(1.0)),
-        "Kılavuz: ai_hub/KABIN_KURULUM_KILAVUZU.md · üretim: tools/dev/kabin_marker_a4.py (300 DPI)",
+        "Kılavuz: backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md · üretim: tools/dev/kabin_marker_a4.py (300 DPI)",
         fill=0,
         font=_font(30),
         anchor="mm",
@@ -156,7 +156,9 @@ def dogrula(sayfa: Image.Image) -> tuple[bool, str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--cikti", default=str(KOK / "ai_hub"), help="çıktı dizini (varsayılan ai_hub/)")
+    ap.add_argument(
+        "--cikti", default=str(KOK / "backend/ai/src/pemf_ai"), help="çıktı dizini (varsayılan backend/ai/src/pemf_ai/)"
+    )
     ap.add_argument("--masaustu", action="store_true", help="Masaüstü'ne de kopyala")
     a = ap.parse_args(argv)
     sayfa = sayfa_uret()
