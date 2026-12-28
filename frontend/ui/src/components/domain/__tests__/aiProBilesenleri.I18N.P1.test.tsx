@@ -317,17 +317,23 @@ describe("AiProPanel — kedi hattı", () => {
         fireEvent.press(u.getByLabelText(baslatEtiketi));
       });
       await ilerlet(1);
+      const bekleme = metin(u); // BG73: ilk ölçüm gelmeden "aranıyor" denmez
+      mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
+      await ilerlet(1);
       const ilk = metin(u);
       mockDurum = { active: false, localized: false, catDetected: true };
       await ilerlet(2);
-      return { ilk, ikinci: metin(u), u };
+      mockKare = undefined;
+      return { bekleme, ilk, ikinci: metin(u), u };
     };
     let r = await kos("AI Pro otonom seansı başlat");
+    expect(r.bekleme).toContain("Hazırlık başladı, ilk ölçüm bekleniyor…");
     expect(r.ilk).toContain("🐾 Hayvan aranıyor… kamerayı hastaya doğrultun");
     expect(r.ikinci).toContain("🔎 Hayvan görünüyor, Tüm Vücut aranıyor… (kamerayı biraz çevirin)");
     r.u.unmount();
     await enYap();
     r = await kos("Start the AI Pro autonomous session");
+    expect(r.bekleme).toContain("Preparation started, waiting for the first measurement…");
     expect(r.ilk).toContain("🐾 Looking for the animal… point the camera at the patient");
     expect(r.ikinci).toContain("🔎 The animal is visible, looking for Whole Body… (turn the camera slightly)");
   });

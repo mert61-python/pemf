@@ -118,6 +118,9 @@ it("KRİTİK: araştırmada KEDİ ekranı yok — organ çipleri ve 'Hayvan aran
   await act(async () => { fireEvent.press(u.getByLabelText(/Fantom Tümör/)); });
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   expect(u.queryByText(/Hayvan aranıyor/)).toBeNull();
+  expect(u.getByText("Hazırlık başladı, ilk ölçüm bekleniyor…")).toBeTruthy(); // BG73: ölçüm gelmeden "aranıyor" denmez
+  for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
+  expect(u.queryByText(/Hayvan aranıyor/)).toBeNull();
   expect(u.getByText(/fantom aranıyor/)).toBeTruthy();
 });
 

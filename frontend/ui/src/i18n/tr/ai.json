@@ -1364,7 +1364,8 @@
     "hata": {
       "hazirlikKomutu": "Hazırlık komutu sunucuya ulaşmadı — bağlantıyı kontrol edip tekrar deneyin.",
       "oneriDenenecek": "Öneri alınamadı — konumlandırma sürüyor, tekrar denenecek.",
-      "oneriDeneniyor": "Öneri alınamadı — konumlandırma sürüyor, tekrar deneniyor."
+      "oneriDeneniyor": "Öneri alınamadı — konumlandırma sürüyor, tekrar deneniyor.",
+      "oneriNeden": "Öneri alınamadı: {{neden}}"
     },
     "hazirlikIlerleme": "{{kamera}} kamera · {{konum}} kabin konumu · {{ozne}} {{ozneAdi}}",
     "hazirlikIptal": "Hazırlığı iptal et",
@@ -1382,6 +1383,7 @@
     },
     "hedefOrgan": "🧠 Hedef Organ",
     "hedefOrganEtiket": "Hedef organ: {{name}}",
+    "ilkOlcumBekleniyor": "Hazırlık başladı, ilk ölçüm bekleniyor…",
     "isaretDenetle": {
       "etiket": "İşaretleri denetle ve sürdür: hazırlık durur, konum kabin işaretlerinden yeniden bulunur, hazırlık sürer",
       "surdur": "İşaretleri denetle ve sürdür"
@@ -1450,6 +1452,7 @@
       "kurulu": "Model kurulu ✓",
       "kurulumBilinmiyor": "Kurulum durumu okunamadı",
       "kurulumEksik": "Araştırma model paketi bu cihazda kurulu değil",
+      "kurulumOkunuyor": "Kurulum durumu okunuyor…",
       "petriDozOnaylanamaz": "Bu sürümde petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz."
     },
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
@@ -1469,6 +1472,7 @@
       "baslik": "AI Seans Önerisi",
       "baslikArastirma": "AI Seans Önerisi — {{modelAdi}} · {{hedefAdi}}",
       "eOngoru": "E (öngörü)",
+      "gerekceZorunlu": "Reddetmek için gerekçeyi yazın.",
       "guven": "Lokalizasyon güveni: %{{guven}}",
       "guvenDusuk": " — DÜŞÜK, konumu doğrulayın",
       "hastaSecilmedi": "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)",
@@ -1557,6 +1561,7 @@
       "gosterEtiket": "Kapatılan öneriyi yeniden göster",
       "not": "Öneri kapatıldı — canlı görüntü sürüyor. Hedefin konumu değişirse öneri yeniden açılır; şimdi görmek için 'Öneriyi göster'e basın."
     },
+    "oneriReddedildi": "Öneri reddedildi, seans başlamadı. Yeni öneri için hazırlığı yeniden başlatın.",
     "orneksizDevam": "Örneksiz devam et",
     "orneksizKarar": "Örneksiz devam edilecek: seans hiçbir kayda bağlanmadan kaydedilir; Başlat'ta yeniden sorulmaz. Örnek seçerseniz karar kalkar.",
     "planDisiBobin": "Bobin {{id}} AI Pro planından çıkarıldı",

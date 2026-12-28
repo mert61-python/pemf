@@ -4425,6 +4425,7 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload()):
                 "kamera_koptu",
                 "izgara_dogrulanmadi",
                 "method",
+                "kedi_var",  # "hayvan / plaka görünüyor" da öncekinin ölçümü (hedef adayları kalır: AP-B5)
             ):
                 _ai_organ_cache.pop(_alan, None)
         if _ai_hazirlik_active:

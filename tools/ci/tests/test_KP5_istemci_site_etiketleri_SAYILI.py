@@ -68,13 +68,12 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),
-        ("next", "SAVUNMA"),
     ]
     # KP-8 D: analiz işleyicisi girdi yokken (düğme aynı koşulla pasif) · blob her yolda kurulur · byClass her sınıfı taşır
     # 2.4.4 DA-16: ev sahibi fotoğraf / ses analizleri `useAnalizUcusu`ya taşındı, girdi korumaları (2) silindi → 11 → 9
     # 2.4.4 DA2: hekim görüntü değerlendirmesi `gorseliDegerlendir`e taşındı, web'de girilemeyen 3 kol silindi → 9 → 6
+    # 2.4.4 DA4: sekiz modülün isteği `useAnalizUcusu`ya taşındı; blob korumaları (6) ve bir savunma kolu silindi → 19 → 12
     + [("if", "ULASILAMAZ")] * 6
-    + [("if", "SAVUNMA")] * 6
     + [("next", "ULASILAMAZ")],
     # KP-8 D: ENTITLEMENT_ENFORCED sabit false (sahip: sert kapı kapalı) — gateProfile / gateFeature
     "frontend/ui/src/config/entitlement.ts": [("next", "ULASILAMAZ")] * 2,
@@ -172,8 +171,8 @@ def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
     assert toplam == Counter(
-        {"ULASILAMAZ": 44, "SAVUNMA": 28, "PLATFORM": 2}
-    ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28
+        {"ULASILAMAZ": 44, "SAVUNMA": 21, "PLATFORM": 2}
+    ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28 · 2.4.4 DA4: SAVUNMA 28 → 21
         toplam
     )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44
     assert set(toplam) <= set(ETIKETLER)

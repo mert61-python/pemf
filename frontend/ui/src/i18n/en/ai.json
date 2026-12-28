@@ -1364,7 +1364,8 @@
     "hata": {
       "hazirlikKomutu": "The preparation command did not reach the server — check the connection and try again.",
       "oneriDenenecek": "The recommendation could not be obtained — localization is continuing, it will be retried.",
-      "oneriDeneniyor": "The recommendation could not be obtained — localization is continuing, it is being retried."
+      "oneriDeneniyor": "The recommendation could not be obtained — localization is continuing, it is being retried.",
+      "oneriNeden": "The recommendation could not be obtained: {{neden}}"
     },
     "hazirlikIlerleme": "{{kamera}} camera · {{konum}} cabin position · {{ozne}} {{ozneAdi}}",
     "hazirlikIptal": "Cancel the preparation",
@@ -1382,6 +1383,7 @@
     },
     "hedefOrgan": "🧠 Target Organ",
     "hedefOrganEtiket": "Target organ: {{name}}",
+    "ilkOlcumBekleniyor": "Preparation started, waiting for the first measurement…",
     "isaretDenetle": {
       "etiket": "Check markers and continue: the preparation stops, the position is found again from the cabin markers, and the preparation continues",
       "surdur": "Check markers and continue"
@@ -1450,6 +1452,7 @@
       "kurulu": "Model installed ✓",
       "kurulumBilinmiyor": "Installation status could not be read",
       "kurulumEksik": "The research model package is not installed on this device",
+      "kurulumOkunuyor": "Reading installation status…",
       "petriDozOnaylanamaz": "In this version a dose for a well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement."
     },
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
@@ -1469,6 +1472,7 @@
       "baslik": "AI Session Recommendation",
       "baslikArastirma": "AI Session Recommendation — {{modelAdi}} · {{hedefAdi}}",
       "eOngoru": "E (predicted)",
+      "gerekceZorunlu": "Write the reason to reject.",
       "guven": "Localization confidence: {{guven}}%",
       "guvenDusuk": " — LOW, verify the position",
       "hastaSecilmedi": "— not selected (saved without being linked to a record)",
@@ -1557,6 +1561,7 @@
       "gosterEtiket": "Show the closed proposal again",
       "not": "Proposal closed — the live view continues. If the target position changes, the proposal opens again; press 'Show proposal' to see it now."
     },
+    "oneriReddedildi": "The recommendation was rejected and no session was started. Start the preparation again for a new recommendation.",
     "orneksizDevam": "Continue without a sample",
     "orneksizKarar": "Continuing without a sample: the session is saved without being linked to any record; you will not be asked again at Start. Selecting a sample cancels this choice.",
     "planDisiBobin": "Coil {{id}} was removed from the AI Pro plan",

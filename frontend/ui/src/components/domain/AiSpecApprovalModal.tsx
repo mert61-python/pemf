@@ -206,6 +206,8 @@ export function AiSpecApprovalModal({
               multiline
               accessibilityLabel={t("ai.pro.degerlendirme.redGerekcesi")}
             />
+            {/* BG68: soluk düğmenin nedeni görünür — eskiden gerekçenin zorunlu olduğu yazmıyordu. */}
+            {reason.trim() ? null : <Text style={s.rejectLabel} testID="ai-onay-gerekce-zorunlu">{t("ai.pro.onay.gerekceZorunlu")}</Text>}
             <View style={s.actions}>
               <TouchableOpacity style={[s.btn, s.btnGhost]} onPress={() => setRejecting(false)}>
                 <Text style={s.btnGhostText}>{t("ortak.vazgec")}</Text>
@@ -216,6 +218,8 @@ export function AiSpecApprovalModal({
                 onPress={() => onReject(reason.trim())}
                 accessibilityRole="button"
                 accessibilityLabel={t("ai.pro.onay.rediOnayla")}
+                accessibilityHint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")}
+                accessibilityState={{ disabled: !reason.trim() || !!busy }}
               >
                 <Text style={s.btnDangerText}>{t("ai.pro.onay.reddet")}</Text>
               </TouchableOpacity>
@@ -463,7 +467,8 @@ const s = StyleSheet.create({
   rejectBox: { gap: spacing.xs },
   rejectLabel: { color: colors.textMuted, fontSize: rf(11) },
   input: { minHeight: rs(64), backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(12), textAlignVertical: "top" },
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
+  // BG75: telefonda üç düğme (Reddet · Yeniden hesapla · Onayla) tek sıraya sığmıyor, «Reddet» soldan kesiliyordu → alt satıra geçer
+  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
   // [S3] Onay/red düğmeleri: 320 px'te rs(10) dolgu ile 34 px yükseklikte kalıyordu.
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
          minHeight: touch.min, paddingVertical: rs(10), paddingHorizontal: spacing.md, borderRadius: radius.md },
