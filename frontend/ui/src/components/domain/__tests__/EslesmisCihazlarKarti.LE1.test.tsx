@@ -20,6 +20,8 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
+import { PairingCodeRenewButton } from "@/components/domain/PairingCodeRenewButton";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
 const A = { kimlik: "a1b2", ad: "Android 14 · SM-S918B", tarih: "2026-11-28T01:20:00" };
@@ -56,12 +58,19 @@ it("KARSIT: kaldırma düşerse hata bildirimi eylem söyler", async () => {
   await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.stringContaining("yeniden deneyin"), "error"));
 });
 
-it.each([["Kaldır", "eslesmis-kaldir-a1b2"], ["kodu yenile", "eslesme-kodu-yenile"]])("KRİTİK (DA-39): tanıtımda %s → 'Tanıtımda bu işlem yapılmaz' — onay sorulmaz, istek gitmez, 'yeniden deneyin' denmez; tanıtım kapanınca gider", async (_ad, dugme) => {
+it.each([
+  ["Kaldır", "eslesmis-kaldir-a1b2", <EslesmisCihazlarKarti key="k" />],
+  ["kodu yenile", "eslesme-kodu-yenile", <PairingCodeRenewButton key="y" onRenewed={jest.fn()} />],
+])("KRİTİK (DA-39): tanıtımda %s → 'Tanıtımda bu işlem yapılmaz' — onay sorulmaz, istek gitmez, 'yeniden deneyin' denmez; tanıtım kapanınca gider", async (_ad, dugme, kart) => {
   mockGet.mockResolvedValue({ cihazlar: [A] });
   mockPost.mockResolvedValue({ ok: true, kod: "N3W8K0DX" });
   const birak = tanitimDeposu.seridiBagla();
-  const u = render(<EslesmisCihazlarKarti />);
-  const dokun = async () => act(async () => void fireEvent.press(await u.findByTestId(dugme)));
+  const u = render(kart);
+  const dokun = async () => {
+    laterPress();
+    const d = await u.findByTestId(dugme);
+    await act(async () => void fireEvent.press(d));
+  };
   await u.findByTestId(dugme);
   act(() => void tanitimDeposu.ac(null));
   try {
@@ -90,10 +99,9 @@ it("KARSIT: liste alınamazsa sessiz kalmaz; boş liste ayrı söylenir", async 
 // ── LE1 S-LE.3 (sahip 28-11): cihaz ekranında "Eşleştirme kodunu yenile" ─────────────────────────────────────────────────────
 
 it("KRITIK S-LE.3: onaydan sonra kod yenilenir, ekrandaki kod güncellenir, bildirim yeni kodu söyler", async () => {
-  mockGet.mockResolvedValue({ cihazlar: [A] });
   mockPost.mockResolvedValue({ kod: "N3W8K0DX" });
   const yenilendi = jest.fn();
-  const u = render(<EslesmisCihazlarKarti onKodYenilendi={yenilendi} />);
+  const u = render(<PairingCodeRenewButton onRenewed={yenilendi} />);
   fireEvent.press(await u.findByTestId("eslesme-kodu-yenile"));
   await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/auth/eslestirme-kodu/yenile", {}, null, { silent: true }));
   await waitFor(() => expect(yenilendi).toHaveBeenCalledWith("N3W8K0DX"));
@@ -101,9 +109,9 @@ it("KRITIK S-LE.3: onaydan sonra kod yenilenir, ekrandaki kod güncellenir, bild
 });
 
 it("KARSIT S-LE.3: onay verilmezse istek GİTMEZ; yenileme düşerse eylem söyleyen hata", async () => {
-  mockGet.mockResolvedValue({ cihazlar: [] });
   mockOnay = false;
-  const u = render(<EslesmisCihazlarKarti />);
+  const yenilendi = jest.fn();
+  const u = render(<PairingCodeRenewButton onRenewed={yenilendi} />);
   fireEvent.press(await u.findByTestId("eslesme-kodu-yenile"));
   // ⚠️ e3e mutantı (onaysız yenileme) YAŞIYORDU: `waitFor(not.toHaveBeenCalled)` ilk denemede, onay sözü çözülmeden geçiyordu.
   await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
@@ -114,6 +122,8 @@ it("KARSIT S-LE.3: onay verilmezse istek GİTMEZ; yenileme düşerse eylem söyl
   expect(mockToast).not.toHaveBeenCalled();
   mockOnay = true;
   mockPost.mockResolvedValue(null);
+  laterPress();
   fireEvent.press(u.getByTestId("eslesme-kodu-yenile"));
   await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.stringContaining("eski kod geçerli"), "error"));
+  expect(yenilendi).not.toHaveBeenCalled();
 });

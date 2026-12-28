@@ -45,6 +45,8 @@ const open = async () => {
   await act(async () => {});
   return u;
 };
+/** Var / yok: düşen iddia ağacın tamamını yazdırmaya kalkmasın (jest işçisi belleği bitirip ölüyordu). */
+const shown = (u: ReturnType<typeof render>, id: string) => u.queryByTestId(id) !== null;
 const go = (route: string) => act(async () => mockGo(route));
 
 beforeEach(() => {
@@ -58,35 +60,35 @@ describe.each([["cihazın kendi ekranı", true, "kurtarma-satiri"], ["telefon / 
     mockMode = mode;
     mockLocal = local;
     const u = await open();
-    expect(u.queryByTestId(row)).not.toBeNull();
+    expect(shown(u, row)).toBe(true);
     for (const route of ["settings", "gecmis", "patients"]) {
       await go(route);
-      expect([route, u.queryByTestId(row)]).toEqual([route, null]);
+      expect([route, shown(u, row)]).toEqual([route, false]);
     }
     await go(varsayilanRota(mode as UserMode));
-    expect(u.queryByTestId(row)).not.toBeNull();
+    expect(shown(u, row)).toBe(true);
   });
 });
 
 it("KRİTİK (s. 79): ad / klinik satırı da yalnız açılış ekranında", async () => {
   const u = await open();
-  expect(u.queryByTestId("ilk-giris")).not.toBeNull();
+  expect(shown(u, "ilk-giris")).toBe(true);
   await go("patients");
-  expect(u.queryByTestId("ilk-giris")).toBeNull();
+  expect(shown(u, "ilk-giris")).toBe(false);
   await go("dashboard");
-  expect(u.queryByTestId("ilk-giris")).not.toBeNull();
+  expect(shown(u, "ilk-giris")).toBe(true);
 });
 
 it("KRİTİK (UX-097): telefonda klavye açılınca yedek anahtarı satırı gizlenir, kapanınca geri gelir; ad / klinik satırı kalır", async () => {
   mockLocal = false;
-  const events: Record<string, (e?: unknown) => void> = {};
+  const events: Record<string, ((e?: unknown) => void)[]> = { keyboardDidShow: [], keyboardDidHide: [] };
   jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, run: (e?: unknown) => void) => {
-    events[name.replace("Will", "Did")] = run;
+    events[name.replace("Will", "Did")].push(run); // bildirim kutusu da dinler
     return { remove: () => undefined };
   }) as never);
   const u = await open();
-  await act(async () => events.keyboardDidShow({ endCoordinates: { height: 300 } }));
-  expect([u.queryByTestId("kurtarma-telefon-satiri"), u.queryByTestId("ilk-giris") === null]).toEqual([null, false]);
-  await act(async () => events.keyboardDidHide());
-  expect(u.queryByTestId("kurtarma-telefon-satiri")).not.toBeNull();
+  await act(async () => events.keyboardDidShow.forEach((run) => run({ endCoordinates: { height: 300 } })));
+  expect([shown(u, "kurtarma-telefon-satiri"), shown(u, "ilk-giris")]).toEqual([false, true]);
+  await act(async () => events.keyboardDidHide.forEach((run) => run()));
+  expect(shown(u, "kurtarma-telefon-satiri")).toBe(true);
 });

@@ -13,7 +13,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ setUserMode: jest.fn(), isExpert: false, isResearcher: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -31,7 +31,9 @@ import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { tumBolumlerMetni } from "./ayarlarAparati";
+import { bilgisayarPenceresi, tumBolumlerMetni } from "./ayarlarAparati";
+
+beforeEach(bilgisayarPenceresi);
 
 let s: Sahne;
 

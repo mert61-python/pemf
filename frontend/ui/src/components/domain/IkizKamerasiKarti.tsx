@@ -6,13 +6,14 @@
  * yok — Simülasyon sekmesi orada DEMA'dır).
  */
 import { useEffect, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Card } from "@/components/ui/Card";
+import { Notice } from "@/components/ui/Notice";
+import { Panel } from "@/components/ui/Panel";
+import { SettingRow } from "@/components/ui/SettingRow";
+import { Toggle } from "@/components/ui/Toggle";
 import { serviceConfig } from "@/services/config";
 import { ikizPaketiVarMi } from "@/services/ikizKoprusu";
 import { ikizKameraAyarinaAbone, ikizKameraAyariOku, ikizKameraAyariYaz } from "@/services/ikizKameraAyari";
-import { colors, rf, rs, spacing } from "@/theme/tokens";
 
 export function IkizKamerasiKarti() {
   const { t } = useTranslation();
@@ -43,31 +44,11 @@ export function IkizKamerasiKarti() {
   };
 
   return (
-    <Card style={styles.kart}>
-      <View style={styles.satir}>
-        <Text style={styles.baslik}>{t("ayarlar.ikizKamerasi.baslik")}</Text>
-        <Switch
-          value={acik === true}
-          disabled={acik === null}
-          onValueChange={(v) => void degistir(v)}
-          accessibilityLabel={t("ayarlar.ikizKamerasi.anahtar")}
-          testID="ikiz-kamerasi-anahtar"
-        />
-      </View>
-      <Text style={styles.aciklama}>{t("ayarlar.ikizKamerasi.aciklama")}</Text>
-      {hata && (
-        <Text style={styles.hata} testID="ikiz-kamerasi-hata">
-          {t("ayarlar.ikizKamerasi.hata")}
-        </Text>
-      )}
-    </Card>
+    <Panel title={t("ayarlar.ikizKamerasi.baslik")}>
+      <SettingRow title={t("ayarlar.ikizKamerasi.anahtar")} text={t("ayarlar.ikizKamerasi.aciklama")}>
+        <Toggle value={acik === true} disabled={acik === null} onChange={(v) => void degistir(v)} label={t("ayarlar.ikizKamerasi.anahtar")} testID="ikiz-kamerasi-anahtar" />
+      </SettingRow>
+      {hata ? <Notice tone="warn" text={t("ayarlar.ikizKamerasi.hata")} testID="ikiz-kamerasi-hata" /> : null}
+    </Panel>
   );
 }
-
-const styles = StyleSheet.create({
-  kart: { gap: rs(8), marginTop: spacing.md },
-  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  baslik: { flex: 1, color: colors.text, fontSize: rf(15), fontWeight: "700" },
-  aciklama: { color: colors.textMuted, fontSize: rf(12) },
-  hata: { color: colors.warning, fontSize: rf(12), fontWeight: "700" },
-});

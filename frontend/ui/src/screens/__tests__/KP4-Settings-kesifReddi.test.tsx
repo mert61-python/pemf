@@ -12,7 +12,7 @@ jest.mock("@/context/UserModeContext", () => ({
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
 const mockReconnect = jest.fn();
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: mockReconnect, wsConnected: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: mockReconnect, wsConnected: false, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => async () => true }));
 jest.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
@@ -37,6 +37,7 @@ import i18n from "i18next";
 import * as kesif from "@/services/discovery";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { updateServiceConfig } from "@/services/config";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o as never) as unknown as string;
 const orijinalOS = Platform.OS;
@@ -87,6 +88,7 @@ test("keşif REDDEDERSE: 'Bağlanamadı' + 'tarama başarısız' (info), WS yeni
   expect(manuel()).toBe(adresOnce);
 
   // "aranıyor" kalktı: ikinci basış keşfi YENİDEN çağırır (takılı kalan düğme yok)
+  laterPress();
   await act(async () => { fireEvent.press(tara()); });
   await waitFor(() => expect(kesifCasus).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(mockToast).toHaveBeenCalledTimes(4));

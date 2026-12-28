@@ -2,7 +2,7 @@
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Activity, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
+import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
@@ -45,6 +45,7 @@ import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
 import type { Olculebilir } from "@/utils/gorunurAlan";
 import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
+import { SubPageProvider, type SubPage } from "@/context/SubPageContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
@@ -325,7 +326,10 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const onRouteChangeRef = useRef(onRouteChange); onRouteChangeRef.current = onRouteChange;
   const lastNavRef = useRef(0);
 
-  useBackKey(activeRoute, varsayilanRota(userMode), onRouteChange); // UX-100 (Android) + BG99 (telefon tarayıcısı): geri tuşu
+  const [subPage, setSubPage] = useState<SubPage | null>(null);
+  useBackKey(activeRoute, varsayilanRota(userMode), onRouteChange, subPage?.onBack); // UX-100 (Android) + BG99 (telefon tarayıcısı): geri tuşu
+  /** Açık ekranın adına yeniden dokunmak alt sayfasından kendi ana sayfasına döndürür. */
+  const openRoute = (key: RouteKey) => (subPage && key === activeRoute ? subPage.onBack() : onRouteChange(key));
 
   const panResponder = useRef(
     PanResponder.create({
@@ -511,7 +515,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         <View style={[s.header, responsive.isShort && s.headerShort]} testID="kabuk-baslik">
           <View style={[s.headerRow, responsive.isShort && s.headerRowShort]} testID="kabuk-baslik-satir">
             <View style={s.headerLeft} testID="kabuk-baslik-sol">
-              <Text style={s.title} numberOfLines={2} accessibilityRole="header">{title}</Text>
+              {subPage ? (
+                <IconButton label={t("ortak.geri")} onPress={subPage.onBack} style={s.back} testID="kabuk-geri">
+                  <ArrowLeft color={colors.text} size={s.headerIcon.width} />
+                </IconButton>
+              ) : null}
+              <Text style={s.title} numberOfLines={2} accessibilityRole="header">{subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
           </View>
@@ -636,7 +645,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           }}
         >
           <ShellLayoutProvider value={icerikGenislik}>
-            <ScrollToProvider value={scrollTo}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></ScrollToProvider>
+            <ScrollToProvider value={scrollTo}><SubPageProvider value={setSubPage}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></SubPageProvider></ScrollToProvider>
           </ShellLayoutProvider>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -682,7 +691,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               icon={item.icon}
               active={activeRoute === item.key}
               place="bottom"
-              onPress={() => onRouteChange(item.key)}
+              onPress={() => openRoute(item.key)}
               testID={`menu-${item.key}`}
             />
           ))}
@@ -704,7 +713,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
               selected={activeRoute === item.key}
               selectable
               current={activeRoute === item.key}
-              onPress={() => { onRouteChange(item.key); setShowMore(false); }}
+              onPress={() => { openRoute(item.key); setShowMore(false); }}
               testID={`menu-${item.key}`}
             />
           ))}
@@ -744,11 +753,13 @@ const createStyles = (d: Design) =>
     // SHP-13 a: satır SARAR — çok kişili kurulumda hekim adı + çip + düğmeler sığmazsa sağ blok alt satıra iner, ekranın adı kesilmez.
     headerRow: { flexDirection: "row", flexWrap: d.phone ? "nowrap" : "wrap", alignItems: "center", gap: d.space.sm, minHeight: d.layout.topBar, paddingVertical: d.space.xs },
     headerRowShort: { minHeight: d.control.min + d.space.xs, paddingVertical: 0 },
-    headerLeft: { flex: 1, minWidth: d.phone ? 0 : d.type.screen * 7 },
+    headerLeft: { flex: 1, minWidth: d.phone ? 0 : d.type.screen * 7, flexDirection: "row", alignItems: "center" },
+    // Ok, öteki sayfaların başlığıyla aynı sol kenardan başlar.
+    back: { alignItems: "flex-start" },
     headerRight: { flexShrink: d.phone ? 0 : 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", flexWrap: d.phone ? "nowrap" : "wrap", gap: d.phone ? 0 : d.space.sm, marginLeft: "auto" },
     headerExtra: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingBottom: d.space.sm },
     headerIcon: { width: d.control.icon + 1 },
-    title: { color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
+    title: { flexShrink: 1, color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
     profileButton: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min, paddingHorizontal: d.space.md, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine },
     profileText: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
     profileIcon: { alignItems: "center", justifyContent: "center", minWidth: d.control.min, minHeight: d.control.min },

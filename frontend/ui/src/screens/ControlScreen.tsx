@@ -28,7 +28,7 @@ import { Panel, Section } from "@/components/ui/Panel";
 import { StopLabel } from "@/components/ui/StopLabel";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
-import { tintIcon } from "@/components/ui/tintIcon";
+import { InfoLine } from "@/components/ui/InfoLine";
 import { sessionStopStyles } from "@/screens/sessionStopStyles";
 import { emitToast } from "@/services/toastBridge";
 import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
@@ -1120,12 +1120,12 @@ export function ControlScreen() {
             hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
         </View>
       )}
-      {hedefYok && yanYana ? <InfoLine icon={<Info />} text={t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
+      {hedefYok && yanYana ? <InfoLine text={t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
       {autoLoading && <InfoLine icon={<BookOpen />} text={t("kontrol.ekran.literaturAliniyor")} />}
       {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
           INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
       {oneriSatiri !== null && (
-        <Notice tone="warn" text={oneriMetni(oneriSatiri)} testID="kontrol-oneri-alinamadi"
+        <Notice tone="warn" live="polite" text={oneriMetni(oneriSatiri)} testID="kontrol-oneri-alinamadi"
           action={oneriSatiri.hedef !== autoTarget ? (
             <Button variant="secondary" label={t("kontrol.ekran.oneriElleSec", { hedef: hedefEtiketi(t, oneriSatiri.hedef) })}
               onPress={() => elleDozlaSec(oneriSatiri.hedef)} testID="kontrol-oneri-elle-sec" />
@@ -1138,7 +1138,7 @@ export function ControlScreen() {
       {/* UX-014: kısmi eşleşme de söylenir (eskiden hiçbir satır yoktu); kanıt düzeyi yalnız sunucu verirse. */}
       {!autoLoading && autoKaynak === "literature_partial" && <InfoLine icon={<BookOpen />} text={t("kontrol.ekran.literaturKismi")} />}
       {!autoLoading && autoKanit !== null && (
-        <InfoLine icon={<Info />} text={t("kontrol.ekran.kanitDuzeyi", {
+        <InfoLine text={t("kontrol.ekran.kanitDuzeyi", {
           duzey: autoKanit === "high" ? t("kontrol.ekran.kanit.high")
             : autoKanit === "medium" ? t("kontrol.ekran.kanit.medium") : t("kontrol.ekran.kanit.low"),
         })} />
@@ -1310,7 +1310,7 @@ export function ControlScreen() {
                 <Button block variant="secondary" size="lg" icon={<RefreshCw />} label={t("kontrol.ekran.parametreleriUygula")} onPress={handleParametreGuncelle}
                   disabled={loading} testID="kontrol-parametreleri-uygula" />
                 {/* KT1b (Y402): Uygula'nın KAYNAĞI — seansı başlatan düğmeyle aynı (toplu → üst satır, bobin → kartlar). */}
-                <InfoLine icon={<Info />} text={uygulaKaynagi === "toplu" ? t("kontrol.ekran.uygulaKaynakToplu") : t("kontrol.ekran.uygulaKaynakBobin")}
+                <InfoLine text={uygulaKaynagi === "toplu" ? t("kontrol.ekran.uygulaKaynakToplu") : t("kontrol.ekran.uygulaKaynakBobin")}
                   testID="kontrol-uygula-kaynagi" />
               </View>
             )}
@@ -1326,7 +1326,7 @@ export function ControlScreen() {
       )}
     >
       {yuklenen !== null && !isActive ? (
-        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} testID="kontrol-sablon-yuklendi"
+        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} live="polite" testID="kontrol-sablon-yuklendi"
           text={t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
           action={<CloseButton onPress={() => setYuklenen(null)} testID="kontrol-sablon-yuklendi-kapat" />}>
           {kipiFarkli.length > 0 ? <Text style={styles.warnText}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text> : null}
@@ -1552,16 +1552,6 @@ function hastaNedeni(t: TFunction, mode: UserMode, withTarget: boolean): string 
 }
 
 /** Kutuların altındaki açıklama: dozun kaynağı, ne yapılacağı. */
-function InfoLine({ icon, text, warn, testID }: { icon: ReactElement; text: string; warn?: boolean; testID?: string }) {
-  const styles = useDesignStyles(createStyles);
-  return (
-    <View style={styles.info}>
-      {tintIcon(icon, warn ? colors.warn : colors.textSecondary, styles.infoIcon.width)}
-      <Text style={[styles.quiet, styles.fill, warn && styles.warnText]} testID={testID}>{text}</Text>
-    </View>
-  );
-}
-
 function ParamField({
   label, unit, value, onChangeText, varsayilan, editable, hata = null, style,
 }: {
@@ -1633,8 +1623,6 @@ const createStyles = (d: Design) =>
     targetText: { color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "center" },
     fieldError: { marginTop: d.space.xs, color: colors.dangerText, fontSize: d.type.small },
     coilLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
-    info: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
-    infoIcon: { width: d.type.row },
     linkLine: { flexDirection: "row" },
     start: { flexGrow: 1, flexShrink: 1, width: "100%", gap: d.space.md },
     action: { width: "100%", gap: d.space.sm - 2 },

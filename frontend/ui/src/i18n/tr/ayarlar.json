@@ -9,8 +9,6 @@
     "izolasyonBaslik": "Modeminiz cihazları birbirinden ayırıyor",
     "izolasyonMetin": "Cihaza internet üzerinden ulaşılıyor ama aynı Wi-Fi'de doğrudan ulaşılamıyor ({{cihazIp}}). Modeminizde \"istemci izolasyonu\" (AP Isolation) açık olabilir ya da telefonunuz misafir ağında olabilir. Modem ayarlarından bu seçeneği kapatın veya telefonu ana Wi-Fi ağına alın. Dilerseniz aşağıdaki kodla internet üzerinden de bağlanabilirsiniz."
   },
-  "altBaslik": "Uygulama tercihleri ve cihaz bağlantı ayarları.",
-  "altBaslikEvSahibi": "Uygulama tercihleri ve hesap ayarları.",
   "baglanti": {
     "adresBos": "Önce cihaz adresini yazın.",
     "adresKaydedildi": "Adres kaydedildi.",
@@ -37,12 +35,12 @@
     "zamanAsimi": "Bağlantı zaman aşımına uğradı."
   },
   "bakim": {
-    "pwmBasarisiz": "PWM sıfırlama başarısız.",
-    "pwmBaslik": "Tüm PWM sinyallerini sıfırla",
-    "pwmDugme": "Tüm PWM Sinyallerini Sıfırla (Reset)",
+    "baslik": "Bobinler",
+    "pwmBasarisiz": "Bobin sinyalleri sıfırlanamadı.",
+    "pwmBaslik": "Tüm bobin sinyallerini sıfırla",
     "pwmGovde": "Tüm bobinlerin çıkışı sıfırlanacak. Devam eden bir seans varsa KESİLİR.",
     "pwmSifirla": "Sıfırla",
-    "pwmSifirlandi": "Tüm bobin PWM sinyalleri sıfırlandı.",
+    "pwmSifirlandi": "Tüm bobin sinyalleri sıfırlandı.",
     "selfTestBaslat": "Testi başlat",
     "selfTestBaslik": "Donanım Self-Test",
     "selfTestDugme": "Donanım Self-Test Başlat",
@@ -51,7 +49,6 @@
     "selfTestGonderilemedi": "Self-Test gönderilemedi.",
     "selfTestGovde": "Cihaz kendi kendini test edecek; bu sırada bobinler kısa süre enerjilenebilir. Hayvanın kabinde OLMADIĞINDAN emin olun."
   },
-  "baslik": "Sistem Ayarları",
   "bolum": {
     "baglanti": "Cihaz bağlantısı",
     "bildirimler": "Bildirimler",
@@ -71,6 +68,10 @@
     "istemciYok": "Bulut bağlantısı kurulmadı: cihaz uzaktan erişim için kayıt olmuyor. Aynı ağdaki bağlantı etkilenmez.",
     "rpcEksik": "Bulut kaydı eksik yapılandırmayla yazılıyor: eşleştirme kodu buluta gönderilmiyor, bu yüzden kodla uzaktan bağlanma çalışmaz. Aynı ağdaki bağlantı etkilenmez.",
     "secretUyusmazligi": "Uzaktan erişim güncellenmiyor: bu cihazın kimliği bulutta başka bir güvenlik anahtarıyla kayıtlı (genellikle yeniden kurulum sonrası olur). Aşağıdaki eşleştirme kodu uzaktan bağlanmak için ÇALIŞMAZ. Aynı ağdaki bağlantı etkilenmez. Destek ekibinden cihazın bulut kaydının sıfırlanmasını isteyin."
+  },
+  "deger": {
+    "acik": "Açık",
+    "kapali": "Kapalı"
   },
   "dil": {
     "aciklama": "Uygulama dili. Seçiminiz bu cihazda hatırlanır; hesabınızdan ve profilinizden bağımsızdır.",
@@ -110,16 +111,13 @@
     "ayrinti": "Ayrıntı: cihaz kimliği",
     "baglan": "Cihaza Bağlan",
     "baglaniyor": "Bağlanıyor...",
-    "baslik": "Cihaz Eşleştirme",
+    "baslik": "Telefonu bağla",
     "cihazKimligi": "Cihaz kimliği",
     "cihazKimligiEtiketi": "Cihaz kimliği: ",
     "karekodEtiketi": "Eşleştirme karekodu",
     "karekodYonerge": "Telefondaki PEMF Vet uygulamasında \"Karekodu okut\" düğmesine basıp kamerayı bu karekoda tutun ya da kodu elle yazın.",
     "kimlikYalnizBagliyken": "Bu cihazın eşleştirme kimliği yalnızca cihaza bağlıyken görünür.",
     "kod": "Eşleştirme kodu",
-    "koduEtiketi": "Bu cihazın eşleştirme kodu: ",
-    "paylasin": "Bu cihazı uzaktan açmak için aşağıdaki kimliği başka bir cihazla paylaşın.",
-    "paylasinKod": "Telefonun eşleştirme ekranına aşağıdaki kodu girin.",
     "sonuc": {
       "adresYok": "Cihaz bulundu ama uzaktan erişim adresi yok. Cihaz açıksa ve uzaktan erişim etkinse, cihazın Ayarlar ekranındaki bulut kaydı uyarısını kontrol edin.",
       "adresYokBayat_one": "Cihaz kayıtlı ama uzaktan erişim adresi yok ve bulut kaydı {{count}} gündür güncellenmemiş. Bu genellikle cihazın buluta yazamadığı anlamına gelir (cihaz açık olsa bile). Cihazın Ayarlar ekranındaki uyarıyı kontrol edin; sorun sürerse destek ekibine bildirin.",
@@ -143,7 +141,6 @@
     "tekKullanimlik": "Kod tek kullanımlıktır: her başarılı eşleşmeden sonra yenisi üretilir ve burada görünür.",
     "uzakBaglanBaslik": "Uzak cihaza bağlan (kod ya da kimlik)",
     "uzakBaglanEtiketi": "Uzak cihaza bağlan: eşleştirme kodu veya cihaz kimliği",
-    "uzakBaglanIpucu": "Eşleştirme kodu (örn: A3F9K2MP) veya cihaz kimliği",
     "uzaktanGecersiz": " (uzaktan geçersiz)",
     "yalnizAyniAg": " (yalnız aynı Wi-Fi'de geçerli)"
   },
@@ -156,7 +153,7 @@
     "baslik": "Cihaza bağlanın",
     "birKezEslesme": "Bir kez eşleştikten sonra bu ekran bir daha çıkmaz — sonraki açılışlarda otomatik bağlanır.",
     "bulunamadi": "Cihaz bulunamadı. Telefonunuz cihazla <kalin>aynı Wi-Fi'de değilse</kalin> (mobil veri ya da başka bir ağ) bu normaldir.",
-    "ekranAciklama": "PEMF Vet uygulamasında <kalin>Ayarlar → Telefonlar → Cihaz Eşleştirme</kalin> altında <kalin>8 karakterlik eşleştirme kodu</kalin> yazar.",
+    "ekranAciklama": "PEMF Vet uygulamasında <kalin>Ayarlar → Telefonlar</kalin> altında <kalin>8 karakterlik eşleştirme kodu</kalin> yazar.",
     "ekranaBakin": "Cihazın ekranına bakın",
     "eslesmemis": "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu aşağıya girin. Aynı Wi-Fi'de de bir kez gerekir; ACİL DURDUR eşleştirmesiz de çalışır.",
     "farkliAg": "farklı ağdaysanız",
@@ -200,6 +197,7 @@
     "duzenleEtiketi": "Profili düzenle",
     "eposta": "E-posta",
     "epostaAciklama": "E-posta hesap kimliğidir, değiştirilemez. Diğer bilgileri \"Düzenle\" ile güncelleyebilirsin.",
+    "epostaDegismez": "E-posta hesap kimliğidir, değiştirilemez: {{eposta}}",
     "guncellendi": "Profil güncellendi.",
     "guncellenemedi": "Profil güncellenemedi.",
     "ilce": "İlçe",
@@ -209,7 +207,6 @@
     "klinikAdi": "Klinik adı",
     "kurum": "Üniversite / Kurum",
     "kurumOrnek": "Üniversite / enstitü / kurum",
-    "sehir": "Şehir",
     "sehirIl": "Şehir (İl)",
     "sehirIlce": "Şehir / İlçe",
     "soyad": "Soyad",
@@ -264,6 +261,7 @@
   "kayitHatasi": "Kaydetme hatası.",
   "kopyala": {
     "elle": "Bu değeri kopyalayın:\n\n{{deger}}",
+    "etiket": "Kopyala: {{etiket}}",
     "kopyalandi": "{{etiket}} panoya kopyalandı"
   },
   "profil": {
@@ -271,9 +269,9 @@
     "degistirmekEylem": "Profil değiştirmek",
     "gecisYap": "Farklı Bir Profile Geçiş Yap",
     "modArastirma": "Araştırma Modu",
+    "modEtiketi": "Şu anki mod",
     "modSahip": "Evcil Hayvan Sahibi",
-    "modVeteriner": "Veteriner Hekim",
-    "suankiMod": "Şu anki mod: {{mod}}"
+    "modVeteriner": "Veteriner Hekim"
   },
   "saklama": {
     "anonimBaslat": "Anonimleştirmeyi başlat",
@@ -290,13 +288,14 @@
     "bekleyenOkunamadi": "Maskelenmeyi bekleyen seans kaydı sayısı okunamadı — tedavi veritabanını kontrol edin. Sayı görülmeden onay verilemez; onay verilene kadar hiçbir kayda dokunulmaz.",
     "henuzTurYok": " Henüz anonimleştirme turu yapılmadı.",
     "kapsam": "Saklama süresi bu cihazdaki TÜM seans kayıtlarına uygulanır (klinik ve araştırma).",
+    "kararBekliyor": "Onayınızı bekliyor",
     "maskeBaslat": "Maskelemeyi başlat",
     "maskeBekleyen_one": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
     "maskeBekleyen_other": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
     "maskeOnay": "Anladım, maskelemeyi başlat",
     "maskeOnayEtiketi": "Geri dönüşsüz maskelemeyi onayla ve başlat",
     "maskeSoru": "Adlar kalıcı olarak maskelensin mi?",
-    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta ve operatör adları kalıcı olarak maskelenir ([REDACTED]); tedavi verileri (doz, süre, sensör) KALIR.",
+    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta ve operatör adları kalıcı olarak maskelenir; seans verileri (doz, süre, sensör) KALIR.",
     "oncekiOnayEski": "Önceki onay hangi süreye verildiğini taşımıyor (eski sürüm); yeni onay gerekiyor.",
     "oncekiOnaySure": "Önceki onay {{gun}} günlük süre içindi; süre ya da maskeleme kapsamı değiştiği için yeni onay gerekiyor.",
     "saatOnay": "Saat doğru, saklamayı sürdür",
@@ -311,7 +310,7 @@
     "anonimOnayli": "Anonimleştirme onaylı — {{gun}} gün (5 yıl) seans yapılmayan hasta ve örnek kayıtları otomatik anonimleştirilir.",
     "maskeBekleyen_one": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
     "maskeBekleyen_other": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
-    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta, örnek ve operatör adları kalıcı olarak maskelenir ([REDACTED]); seans verileri (doz, süre, sensör) KALIR.",
+    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta, örnek ve operatör adları kalıcı olarak maskelenir; seans verileri (doz, süre, sensör) KALIR.",
     "sonTur": " Son tur: {{zaman}} — {{sayi}} kayıt."
   },
   "servis": {
@@ -368,8 +367,7 @@
     "yenileEtiketi": "Sistem durumunu yenile"
   },
   "uzakErisim": {
-    "aciklama": "Cihaz OTOMATİK bağlanır — IP girmeniz gerekmez.\nAynı Wi-Fi → mDNS ile anında bulunur.\nFarklı ağ → bir kez eşleştikten sonra cihazın buluttaki güncel adresinden otomatik bağlanır.\nAşağısı yalnız otomatik bağlantı olmazsa MANUEL yedektir.",
-    "aciklamaCihazEkrani": "Telefonu bu cihaza bağlamak için telefona aşağıdaki eşleştirme kodunu girin — aynı Wi-Fi'de de ilk bağlantıda bir kez gerekir; sonraki bağlantılar otomatiktir.",
+    "aciklama": "Cihaz OTOMATİK bağlanır — IP girmeniz gerekmez. Aynı Wi-Fi'de anında, farklı ağda bir kez eşleştikten sonra bulunur. Aşağıdakiler yalnız otomatik bağlantı olmazsa gerekir.",
     "baslik": "Uzaktan Erişim Bağlantısı"
   },
   "veriTasima": {
@@ -387,6 +385,9 @@
     "hazirlaniyor": "Hazırlanıyor…",
     "iceAgHatasi": "Bağlantı koptu — geri yükleme cihazda başlamış olabilir. İşlemi tekrarlamayın; bağlantı dönünce birkaç dakika sonra Geçmiş › Seanslar'ı yeniden açın.",
     "iceZamanAsimi": "Geri yükleme cihazda sürüyor olabilir — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yeniden açın.",
+    "ozet": "Hasta kayıtları, seans geçmişi ve yapay zekâ sonuçları tek bir şifreli dosyada.",
+    "ozetArastirma": "Bu cihazdaki bütün kayıtlar (klinik ve araştırma) tek bir şifreli dosyada.",
+    "panelBaslik": "Yedek",
     "parolaUyarisi": "Yeni bilgisayara aynı parolayla geri yüklenir. Dosya parolasız açılamaz — parolayı kaybederseniz yedek kurtarılamaz.",
     "tekSatir": "Yedek al / geri yükle",
     "yedekOlustur": "Şifreli Yedek Oluştur",

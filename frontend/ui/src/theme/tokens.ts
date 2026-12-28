@@ -137,6 +137,9 @@ export const colors = {
   scrim: "rgba(2,10,11,0.72)",
   /** Fotoğraf / kamera kutusunun zemini. */
   media: "#030C0D",
+  /** Karekod: kamera yalnız siyah-beyazı güvenle seçer. */
+  codePaper: "#FFFFFF",
+  codeInk: "#000000",
 
   // ── ESKİ ADLAR ──
   bg: "#071A1C",

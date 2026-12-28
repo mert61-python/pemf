@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 71
+   "dosyaSayisi": 73
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 128
+   "dosyaSayisi": 131
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -962,6 +962,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/InfoLine.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/MetricCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1045,6 +1056,17 @@
    "not": ""
   },
   "frontend/ui/src/components/ui/SessionChip.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/SettingRow.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1233,6 +1255,17 @@
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/context/SubPageContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
@@ -1510,6 +1543,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/domain/AboutPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/HesapMenusu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
@@ -1547,6 +1591,17 @@
    "sira": 2,
    "durum": "tamam",
    "metin": 70,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/PairingCodeRenewButton.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
@@ -1735,8 +1790,8 @@
   },
   "frontend/ui/src/services/deviceData.ts": {
    "yuzey": "arayuz",
-   "grup": "arayuz-09-yardimci",
-   "sira": 9,
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
@@ -1949,15 +2004,36 @@
      "turler": [
       "jsx-ifade"
      ]
+    },
+    {
+     "metin": "Sistem Ayarları",
+     "gerekce": "onaylı yeni tasarım (Y786, s. 63): ekranın adını yalnız üst çubuk yazar (`kabuk.menu.ayarlar`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Uygulama tercihleri ve cihaz bağlantı ayarları.",
+     "gerekce": "onaylı yeni tasarım (Y786, s. 63): ekran alt başlığı kalktı; bölüm adları aynı bilgiyi verir",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{days}} günden eski kayıtlardaki hasta ve operatör adları kalıcı olarak maskelenir ([REDACTED]); tedavi verileri (doz, süre, sensör) KALIR.",
+     "gerekce": "onaylı yeni tasarım (Y786, s. 67): cümle `ayarlar.saklama.onayBekliyor`da (retentionWording), ham işaret olmadan; \"tedavi\" yerine \"seans\"",
+     "turler": [
+      "jsx-ifade"
+     ]
     }
    ],
    "birlesikIstisna": [
     {
      "once": "Eşleştirme kodu (örn: A3F9K2) veya cihaz kimliği",
      "sonra": [
-      "ayarlar.eslestirme.uzakBaglanIpucu"
+      "ayarlar.eslestirmeRehberi.kodOrnek"
      ],
-     "gerekce": "INC-E-19 (istem 136E G4b3): eşleştirme kodu 6 → 8 karakter (SHP-5) — örnek 'A3F9K2' → 'A3F9K2MP'; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kutunun adı üstünde yazar, içinde yalnız örnek kod"
     },
     {
      "once": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / denek kartları, seans geçmişi ve AI analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır.",
@@ -2091,6 +2167,69 @@
       "ayarlar.uzakErisim.aciklama"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Şu anki mod:",
+     "sonra": [
+      "ayarlar.profil.modEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Aşağısı yalnız otomatik bağlantı olmazsa MANUEL yedektir.",
+     "sonra": [
+      "ayarlar.uzakErisim.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 147): dört satırlık açıklama tek paragraf, anlam aynı"
+    },
+    {
+     "once": "Cihaz Eşleştirme",
+     "sonra": [
+      "ayarlar.eslestirme.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 66): \"Telefonu bağla\""
+    },
+    {
+     "once": "Bu cihazı uzaktan açmak için aşağıdaki kimliği başka bir cihazla paylaşın.",
+     "sonra": [
+      "ayarlar.eslestirme.karekodYonerge"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 66): kodun yanında karekodla tek yönerge"
+    },
+    {
+     "once": "Bu cihazın eşleştirme kodu:",
+     "sonra": [
+      "ayarlar.eslestirme.kod"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 66): kodun üstünde kısa ad"
+    },
+    {
+     "once": "Tüm PWM sinyallerini sıfırla",
+     "sonra": [
+      "ayarlar.bakim.pwmBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 70): \"PWM\" yerine \"bobin sinyali\""
+    },
+    {
+     "once": "Tüm bobin PWM sinyalleri sıfırlandı.",
+     "sonra": [
+      "ayarlar.bakim.pwmSifirlandi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 70): \"PWM\" yerine \"bobin sinyali\""
+    },
+    {
+     "once": "PWM sıfırlama başarısız.",
+     "sonra": [
+      "ayarlar.bakim.pwmBasarisiz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 70): \"PWM\" yerine \"bobin sinyali\""
+    },
+    {
+     "once": "Tüm PWM Sinyallerini Sıfırla (Reset)",
+     "sonra": [
+      "ayarlar.bakim.pwmSifirla"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 70): düğmede yalnız eylem, ad satırda yazar"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -4146,17 +4285,6 @@
    "not": ""
   },
   "frontend/ui/src/services/latchNotice.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-05b-guvenlik-kritik",
-   "sira": 5,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/services/deviceData.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,

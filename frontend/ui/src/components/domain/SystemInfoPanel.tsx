@@ -16,6 +16,18 @@ import { formatUptime } from "@/utils/uptime";
 import { apiGet } from "@/services/apiClient";
 import { useTranslation } from "react-i18next";
 
+/** Kartın beyan ettiği yazılım sürümü + uyum durumu (saha desteği; istem 110 R1). Kart bağlı değilse, bağlantı bayatsa ya da sürüm
+ *  bilinmiyorsa "—": yanlış güvence yok. */
+export function useBoardFirmwareText(): string {
+  const { t } = useTranslation();
+  const { snapshot, connectionQuality } = useLiveData();
+  const surum = connectionQuality === "live" && snapshot.stm === "online" ? snapshot.stmUyum?.surum : "";
+  if (!surum) return "—";
+  if (snapshot.stmUyum?.uyumlu === true) return t("ayarlar.sistemBilgi.kartYazilimiUyumlu", { surum });
+  if (snapshot.stmUyum?.uyumlu === false) return t("ayarlar.sistemBilgi.kartYazilimiUyumsuz", { surum });
+  return t("ayarlar.sistemBilgi.kartYazilimiDogrulaniyor", { surum });
+}
+
 export function SystemInfoPanel() {
   const { t } = useTranslation();
   const { snapshot, connectionQuality, haveRealData } = useLiveData();
@@ -29,16 +41,7 @@ export function SystemInfoPanel() {
   const stmConnected = !stale && snapshot.stm === "online";
   // TD1: "bağlı" ile "uyumlu" AYRI — bağlı ama kartın yazılımı uyumsuzsa yeşil "Bağlı ✅" YALAN olurdu (tezgâh ölçtü).
   const stmUyumsuz = stmConnected && snapshot.stmUyum?.uyumlu === false;
-  // İstem 110 R1 (tezgâh 09-12: "DDS v2.6 / uyum satırı nerede?"): kartın beyan ettiği sürüm + uyum durumu (saha desteği). Kart bağlı
-  // değilse / bağlantı bayatsa / sürüm bilinmiyorsa "—" (yanlış güvence yok).
-  const kartSurum = stmConnected ? snapshot.stmUyum?.surum || "" : "";
-  const kartYazilimi = !kartSurum
-    ? "—"
-    : snapshot.stmUyum?.uyumlu === true
-      ? t("ayarlar.sistemBilgi.kartYazilimiUyumlu", { surum: kartSurum })
-      : snapshot.stmUyum?.uyumlu === false
-        ? t("ayarlar.sistemBilgi.kartYazilimiUyumsuz", { surum: kartSurum })
-        : t("ayarlar.sistemBilgi.kartYazilimiDogrulaniyor", { surum: kartSurum });
+  const kartYazilimi = useBoardFirmwareText();
 
   // Çalışma süresi: WS snapshot'taki startTime'dan (process başlangıcı) her saniye hesaplanır.
   // (/api/system/info `uptime` DÖNDÜRMÜYOR → eski `d.uptime` hep undefined idi, panel "00:00:00"

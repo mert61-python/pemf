@@ -17,7 +17,7 @@ let mockHesaplar: string[] | undefined = ["sahip@ornek.com"];
 jest.mock("@/context/AuthContext", () => ({
   useAuth: () => ({ session: { email: "sahip@ornek.com", profile: {} }, logout: mockCikis, hesaplar: mockHesaplar }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 const mockKapi = jest.fn(async (_eylem: string, _opts?: unknown) => true);
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (e: string, o?: unknown) => mockKapi(e, o) }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
@@ -34,7 +34,9 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { herBolumde } from "./ayarlarAparati";
+import { bilgisayarPenceresi, herBolumde } from "./ayarlarAparati";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
 let s: Sahne;

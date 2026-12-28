@@ -19,6 +19,7 @@ import { authHeaders, dilParametresiEkle, DIL_BASLIGI } from "@/services/apiClie
 import enAyarlar from "@/i18n/en/ayarlar.json";
 import trAyarlar from "@/i18n/tr/ayarlar.json";
 import { kontrast, stil } from "@/screens/__tests__/hastaEkraniAparati";
+import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: (...a: unknown[]) => mockToast(...a) }) }));
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => false }));
@@ -152,6 +153,9 @@ describe("sunucuya dil (T5)", () => {
 });
 
 describe("Dil / Language kartı", () => {
+  beforeEach(() => { wideWindow(); });
+  afterEach(() => { jest.restoreAllMocks(); });
+
   it("dil değişince ekran yeniden çizilir (yeniden başlatma yok); seçim cihaza yazılır", async () => {
     __bayrakTestiAyarla(true);
     const u = render(<DilSecimKarti />);
@@ -182,9 +186,20 @@ describe("Dil / Language kartı", () => {
     kayit.mockRestore();
   });
 
-  it("seçili dil düğmesinde beyaz yazı okunur (karşıtlık en az 4,5 : 1)", () => {
+  it("seçili dilin yazısı okunur (karşıtlık en az 4,5 : 1)", () => {
     __bayrakTestiAyarla(true);
-    const s = stil(render(<DilSecimKarti />).getByTestId("dil-secenek-tr"));
-    expect(kontrast("#ffffff", String(s.backgroundColor))).toBeGreaterThanOrEqual(4.5);
+    const u = render(<DilSecimKarti />);
+    const zemin = String(stil(u.getByTestId("dil-secenek-tr")).backgroundColor);
+    expect(kontrast(String(stil(u.getByText("Türkçe")).color), zemin)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("telefonda satır listesi: seçili satır işaretli söylenir, öteki satıra basınca dil değişir (tasarım s. 150)", async () => {
+    jest.restoreAllMocks();
+    __bayrakTestiAyarla(true);
+    const u = render(<DilSecimKarti />);
+    const secili = () => (["tr", "en"] as const).map((d) => u.getByTestId(`dil-secenek-${d}`).props.accessibilityState?.selected);
+    expect([secili(), u.queryByText("Dil / Language")]).toEqual([[true, false], null]); // adı üst çubukta yazar
+    await act(async () => { fireEvent.press(u.getByTestId("dil-secenek-en")); });
+    expect([secili(), i18n.language]).toEqual([[false, true], "en"]);
   });
 });

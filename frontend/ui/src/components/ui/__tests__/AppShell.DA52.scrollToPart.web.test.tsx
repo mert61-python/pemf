@@ -86,7 +86,9 @@ it("telefonda bölüme dokununca bölümün başı görünür alanın üstüne g
   await settle();
   expect(tops()).toEqual([SECTION - spacing.md]);
   expect(document.querySelector('[data-testid="ayar-bolumu-hakkinda"]')).not.toBeNull();
-  // aynı bölüme yeniden dokunuş da götürür (kullanıcı listeye geri kaydırmış olabilir)
+  // "←" ile listeye dönüp aynı bölüme yeniden dokunuş da götürür
+  await s.testIdTikla("kabuk-geri");
+  expect(document.querySelector('[data-testid="ayar-bolumu-hakkinda"]')).toBeNull();
   await s.testIdTikla("ayar-bolum-hakkinda");
   await settle();
   expect(tops()).toHaveLength(2);
@@ -98,10 +100,10 @@ it("bildirimden istenen bölüm de görünür alana gelir", async () => {
   expect(tops()).toEqual([SECTION - spacing.md]);
 });
 
-it("KARŞIT: geniş ekranda liste solda durur → kaydırma yok; 'Hayvanlarım' bir ekrana geçiştir → kaydırma yok", async () => {
+it("KARŞIT: geniş ekranda sekmeler içeriğin hemen üstünde durur → kaydırma yok; 'Hayvanlarım' bir ekrana geçiştir → kaydırma yok", async () => {
   mockWide = true;
   await open();
-  await s.testIdTikla("ayar-bolum-hakkinda");
+  await s.testIdTikla("ayar-bolum-servis");
   await settle();
   expect(tops()).toEqual([]);
 });

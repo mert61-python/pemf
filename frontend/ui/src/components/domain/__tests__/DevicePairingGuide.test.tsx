@@ -67,8 +67,8 @@ describe("eşleştirme rehberi", () => {
 
   it("kodun cihazda NEREDE olduğunu söyler", async () => {
     const u = await setup();
-    // INC-E-37 (1): HER profilde görünen başlık (ev sahibinin cihaz ekranında "Uzaktan Erişim Bağlantısı" başlığı yok — INC-E-35)
-    expect(u.getByText(/Telefonlar → Cihaz Eşleştirme/)).toBeTruthy();
+    // INC-E-37 (1): HER profilde görünen bölüm (ev sahibinin cihaz ekranında "Uzaktan Erişim Bağlantısı" başlığı yok — INC-E-35)
+    expect(u.getByText(/Ayarlar → Telefonlar/)).toBeTruthy();
     expect(u.queryByText(/Uzaktan Erişim Bağlantısı/)).toBeNull();
   });
 
