@@ -393,6 +393,15 @@ it("BG87 KARŞIT: yalnız birkaç kartta duty 0 → ötekiler başlar, hangi bob
   expect(mockAlert.mock.calls).toEqual([[T("kontrol.ekran.parametreGuvenligi"), "Duty %0 yazılı bobin çalışmaz: Bobin 2, 4."]]);
 });
 
+it("BG87: biri 0 Hz ile park, sürülecek ötekilerin hepsi duty 0 → çalışacak bobin yok, seans başlamaz", async () => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.dutyYuzde", 0, "0");
+  await yaz(u, "kontrol.panel.frekansHz", 6, "0");
+  await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
+  expect(mockStart).not.toHaveBeenCalled();
+  expect(mockAlert).toHaveBeenCalledWith(T("kontrol.ekran.gecersizDeger"), "Duty %0 yazılı: bobinler çalışmaz. Duty değerini yazın. Seans başlamadı.");
+});
+
 it("BG87 KARŞIT: hepsi 0 Hz ise (DURDURMA) duty nedeni ileri sürülmez — sunucunun kendi yanıtı konuşur", async () => {
   const u = await manuelEkran();
   await yaz(u, "kontrol.panel.dutyYuzde", 0, "0");

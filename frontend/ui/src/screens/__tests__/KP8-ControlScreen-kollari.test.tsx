@@ -127,10 +127,13 @@ it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; sür
   mockApiPost.mockImplementation(async () => null);
   await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
   await act(async () => {});
+  await yaz(u, T("kontrol.panel.sureDk"), "");
+  expect(u.queryByText(T("kontrol.ekran.sureOlmaz"))).toBeNull(); // boş kutu hata değil, doldurulmamış
   await yaz(u, T("kontrol.panel.sureDk"), "-5");
   expect(u.getByText(T("kontrol.ekran.sureOlmaz"))).toBeTruthy();
   await bas(u, T("kontrol.ekran.otomatikBaslat"));
   expect(mockStart).not.toHaveBeenCalled();
+  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.gecersizDeger"), `${T("kontrol.ekran.sureOlmaz")} Seans başlamadı.`);
   await yaz(u, T("kontrol.panel.sureDk"), "12");
   await yaz(u, T("kontrol.panel.dutyYuzde"), "0"); // BG87: duty 0 ile "seans başladı" denmez
   await bas(u, T("kontrol.ekran.otomatikBaslat"));
