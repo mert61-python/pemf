@@ -62,7 +62,10 @@ it("telefon: düğmeler görüntünün altında, sığanlar yan yana ve satırı
 it("`actionsBelow`: geniş ekranda da düğmeler görüntünün altında; açıklama yoksa başlık şeridi çizilmez", () => {
   render(workspace({ actionsBelow: true, description: undefined, controls: undefined, footer: undefined, below: undefined }));
   expect(order()).toEqual(["görüntü", "Dosya seç", "Değerlendir", "sonuç"]);
-  expect(screen.getAllByRole("button").map((x: Node) => flat(x.props.style).flex)).toEqual([1, 1]); // satırı eşit paylaşırlar
+  // Taban yazının kendisi: sığmayan düğme alt satıra iner (1120 px pencerede "Sesi değerlen…" diye kesiliyordu).
+  const cells = screen.root.findAll((n: Node) => n.type === ("View" as never) && flat(n.props.style)?.flexBasis === "auto").map((n: Node) => flat(n.props.style));
+  expect(cells.map((c: Record<string, unknown>) => [c.flexGrow, c.flexShrink])).toEqual([[1, 1], [1, 1]]);
+  expect(screen.getAllByRole("button").map((x: Node) => flat(x.props.style).flex)).toEqual([undefined, undefined]);
 });
 
 it("açıklama şeridi yalnız düğme taşırken yüksektir: telefonda altında boşluk kalmaz", () => {

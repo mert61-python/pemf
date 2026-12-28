@@ -51,9 +51,9 @@ export function ModuleWorkspace({ description, actions = [], actionsBelow, contr
   const shown = actions.filter((a): a is ButtonProps => !!a);
   const buttons = shown.length ? (
     <View style={s.actions}>
-      {shown.map((a) => (phone
+      {shown.map((a) => (under
         ? <View key={a.testID ?? a.label} style={s.actionCell}><Button {...a} size="lg" block /></View>
-        : <Button key={a.testID ?? a.label} {...a} grow={under} />))}
+        : <Button key={a.testID ?? a.label} {...a} />))}
     </View>
   ) : null;
   return (
