@@ -12,6 +12,8 @@
  *  - Yarıda bırakılan bölüm HANGİ adımda kalırsa kalsın sürünce ilk gösterilen adımın öğesi ekranda (INC-A-69 (4)).
  *  - Bölüm bitince tanıtım kapanır, "izlendi" yazılır. Gerçek sunucuya giden TEK yazma, Durdur'a basılan adımın (v1.a7 · vt1.a3) bir `/session/stop`
  *    isteğidir (INC-A-69 (2)); telefon eşleşmemişse o da gitmez (INC-A-73). Öteki bölümlerde ve sürdürmelerde yazma 0 (INC-A-74 (2)).
+ *  - DA-45 (A-G8.2 TD-7): telefon bölümleri UYGULAMADAKİ ölçücüyle de yürünür (`olcucusuz`: karartma yok, dokunuş dinlenmez, her adım [İleri]
+ *    ile geçilir) — dokunmadan ve dokunarak. Çizim yine web'dir; gerçek Fabric ağacındaki halka `nativeTarget.DA41.fabric`te ölçülür.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -75,6 +77,12 @@ jest.mock("@/services/config", () => ({
   ...jest.requireActual("@/services/config"),
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api", websocketUrl: "ws://x" },
 }));
+/** Uygulamadaki yol: katman web ölçücüsü yerine `olcucusuz` alır; testin kendi `bul`'u gerçek kalır. */
+let mockUygulamada = false;
+jest.mock("@/ogretici/olcucu", () => {
+  const gercek = jest.requireActual("@/ogretici/olcucu");
+  return Object.defineProperty({ __esModule: true, ...gercek }, "webOlcucu", { get: () => (mockUygulamada ? gercek.olcucusuz : gercek.webOlcucu) });
+});
 // VT3 yalnız bildirim gösterebilen Android uygulamasında kayıtlı → telefon yürüyüşünde sahte bildirim modülü (izin verilmiş).
 let mockBildirimModulu: unknown = null;
 jest.mock("@/services/bildirimKoprusu", () => ({
@@ -157,6 +165,7 @@ const balon = () => id("ogretici-balon-metni")?.textContent ?? null;
 async function pencereyiKur(cihaz: Cihaz) {
   const [genislik, yukseklik] = PENCERE[cihaz];
   mockBildirimModulu = cihaz === "telefon" ? {} : null;
+  mockUygulamada = false;
   Object.assign(window, { innerWidth: genislik, innerHeight: yukseklik });
   Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: genislik });
   Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: yukseklik });
@@ -184,19 +193,23 @@ const yazili = (metin: string) =>
   Array.from(document.querySelectorAll("*")).filter((el) => el.textContent?.includes(metin) && !Array.from(el.children).some((c) => c.textContent?.includes(metin)))
     .filter((el) => !el.closest('[data-testid="ogretici-katmani"]'));
 const etiketli = (parca: string) => Array.from(document.querySelectorAll(`[aria-label*="${parca}"]`));
-const degerler = () => [...etiketli(i18n.t("kontrol.panel.frekansHz")), ...etiketli(i18n.t("kontrol.panel.sureDk")), ...yazili(i18n.t("kontrol.ekran.bobinSecimi"))];
-const ayrinti = () => [...yazili(i18n.t("seans.detay.tarih")), ...yazili(i18n.t("seans.detay.bobinCalismalari"))];
-/** Balonun "şuna bakın / şunu kullanın" dediği, vurgulanan öğeden AYRI yerdeki öğeler. */
-const METNIN_OGELERI: Record<string, () => Element[]> = {
+const kimlikli = (testID: string) => Array.from(document.querySelectorAll(`[data-testid="${testID}"]`));
+const degerler = () => [etiketli(i18n.t("kontrol.panel.frekansHz")), etiketli(i18n.t("kontrol.panel.sureDk")), yazili(i18n.t("kontrol.ekran.bobinSecimi"))];
+/** Balon: "süre, bobinler ve ölçümler" — ölçüm satırları sıcaklık ve alan grafikleridir. */
+const ayrinti = () => [
+  i18n.t("kontrol.sinir.sure"), i18n.t("seans.detay.bobinCalismalari"), i18n.t("seans.detay.sicaklikGrafigi"), i18n.t("seans.detay.alanGrafigi"),
+].map((m) => yazili(m).filter((el) => el.closest('[aria-modal="true"]')));
+/** Balonun "şuna bakın / şunu kullanın" dediği, vurgulanan öğeden AYRI yerdeki öğeler — her küme AYRI AYRI dolu olmalı (DA-45 · TD-G84-3). */
+const METNIN_OGELERI: Record<string, () => Element[][]> = {
   "v1.a4": degerler,
   "vt2.a3": degerler,
-  "v2.a4": () => [...etiketli(i18n.t("hasta.form.yasEtiketi")), id("hasta-yas-birimi-ay")!],
-  "v2.a6": () => yazili(i18n.t("ogreticiVeteriner.v2.ornekAd")),
-  "v4.a1": () => Array.from(document.querySelectorAll(`[placeholder="${i18n.t("seans.gecmis.araPlaceholder")}"]`)),
+  "v2.a4": () => [etiketli(i18n.t("hasta.form.yasEtiketi")), kimlikli("hasta-yas-birimi-ay")],
+  "v2.a6": () => [yazili(i18n.t("ogreticiVeteriner.v2.ornekAd"))],
+  "v4.a1": () => [Array.from(document.querySelectorAll(`[placeholder="${i18n.t("seans.gecmis.araPlaceholder")}"]`))],
   "v4.a3": ayrinti,
   "vt4.a3": ayrinti,
-  "v6.a2": () => yazili(KOD),
-  "v7.a2": () => yazili(i18n.t("kontrol.sablon.kaydedilecek")),
+  "v6.a2": () => [yazili(KOD)],
+  "v7.a2": () => [yazili(i18n.t("kontrol.sablon.kaydedilecek"))],
 };
 /** Balon yalnız vurgulanan öğenin kendisini anlatıyor. */
 const KENDISI = [
@@ -217,9 +230,9 @@ async function adimiYuru(a: Adim) {
     await kosulda(`${a.id} hedefi açık pencerenin arkasında değil`, () => webOlcucu.pencere(a.hedef)?.hedefIcinde ?? true);
     const ogeler = METNIN_OGELERI[a.id];
     if (ogeler) {
-      await kosulda(`${a.id} metninin söz ettiği öğe ekranda`, () => ogeler().length > 0);
+      await kosulda(`${a.id} metninin söz ettiği öğelerin HEPSİ ekranda`, () => ogeler().every((g) => g.length > 0));
       const delikler = [a.hedef, ...(a.goster ?? [])].map(bul);
-      expect(ogeler().filter((el) => !delikler.some((d) => d?.contains(el))).map((el) => `${a.id} karartmanın altında: ${el.outerHTML.slice(0, 120)}`)).toEqual([]);
+      expect(ogeler().flat().filter((el) => !delikler.some((d) => d?.contains(el))).map((el) => `${a.id} karartmanın altında: ${el.outerHTML.slice(0, 120)}`)).toEqual([]);
     }
   }
   if (a.beklenen !== "hedef") return tikla(id("ogretici-ileri"));
@@ -261,6 +274,46 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
   expect(gercekYazmalar()).toEqual([]); // DA-40: Durdur adımları (v1.a7, vt1.a3) DAHİL — uygulama gerçekte bir şey başlatmadı
 });
 
+/**
+ * Yalnız [İleri]'ye basan kullanıcıda öğesi ekranda OLMAYAN adımlar: önceki adımın açacağı liste / bölüm / pencere açılmadı (ya da kullanıcı onu
+ * çoktan kapattı). Balon yine doğru kalmalı → sözü edilen YERİ adıyla söyler; örnek hastayı [İleri] kendisi seçer.
+ */
+const ACILMAMIS: Record<string, Record<string, RegExp>> = {
+  "vt2.a2": { tr: /^Örnek hasta/, en: /sample patient/ },
+  "vt3.a2": { tr: /^Haberleri Bildirimler'de seçin/, en: /^Choose alerts under Notifications/ },
+  "vt4.a3": { tr: /^Ayrıntı penceresinde /, en: /^The details window / },
+};
+const UYGULAMA = (["tr", "en"] as const).flatMap((dil) => VETERINER_TELEFON.flatMap((b) => [false, true].map((dokun) => [b.id, dil, dokun ? "dokunarak" : "yalnız [İleri] ile", b, dokun] as const)));
+
+it.each(UYGULAMA)("KRİTİK (DA-45 · TD-7): %s (%s) telefon UYGULAMASINDA %s sonuna dek yürür", async (bolumId, dil, _ad, b, dokun) => {
+  __bayrakTestiAyarla(true);
+  await i18n.changeLanguage(dil);
+  await pencereyiKur("telefon");
+  mockUygulamada = true;
+  await bolumuAc(b);
+  for (const a of b.adimlar) {
+    await kosulda(`${a.id} balonu`, () => balon() === a.metin());
+    expect([kimlikli("ogretici-karartma").length, kimlikli("ogretici-ileri").length]).toEqual([0, 1]);
+    if (!dokun && ACILMAMIS[a.id]) {
+      await bekle(200);
+      await animasyonlariBitir();
+      expect([a.id, bul(a.hedef!)]).toEqual([a.id, null]);
+      expect(balon()).toMatch(ACILMAMIS[a.id][dil]);
+    } else {
+      await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
+      if (dokun && a.beklenen === "hedef") {
+        await tikla(bul(a.hedef!));
+        if (a.tamam) continue; // ürünün işi ilerletir; öteki adımda dokunuş dinlenmez, balon bekler
+        expect(balon()).toBe(a.metin());
+      }
+    }
+    await tikla(id("ogretici-ileri"));
+  }
+  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
+  expect((await kaydiOku("veterinarian")).goruldu).toEqual([bolumId]);
+  expect(gercekYazmalar()).toEqual([]);
+});
+
 it("KRİTİK (INC-A-73): eşleşmemiş telefonda VT1 sonuna dek yürür, 'Durdur'a gerçekten basılır → gerçek sunucuya HİÇ yazma gitmez (cihazda süren seans bitmez)", async () => {
   const canliVeri = async (durum: number) => {
     fetchMock.mockImplementationOnce(async () => ({ ok: durum < 300, status: durum, headers: { get: () => "application/json" }, text: async () => "{}", json: async () => ({}) }));
@@ -288,7 +341,7 @@ it.each(["tr", "en"])("KRİTİK (INC-A-74 (6)): v4.a1 (%s) örnek hastanın adı
   const satir = () => document.querySelectorAll('[data-testid^="gecmis-ac-"]').length;
   await kosulda("örnek satır", () => satir() === 1);
   const yaz = async (metin: string) => {
-    const kutu = METNIN_OGELERI["v4.a1"]()[0] as HTMLInputElement;
+    const kutu = METNIN_OGELERI["v4.a1"]()[0][0] as HTMLInputElement;
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(kutu, metin);
       kutu.dispatchEvent(new Event("input", { bubbles: true }));

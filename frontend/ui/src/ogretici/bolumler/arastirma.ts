@@ -19,8 +19,11 @@ import { bolumKaydet } from "@/ogretici/kayit";
 import type { Bolum, Hedef } from "@/ogretici/motor";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
 
-/** Ekranın EN ÜSTÜNDEKİ seçim kartı (AI Pro panelindeki "Örnek seçin" 768 px'lik ekranda sabit ana düğmenin altında kalır). */
-const ORNEK_SEC: Hedef = { ad: () => i18n.t("hasta.sozluk.arastirma.secKisa") };
+/**
+ * AI Pro panelindeki "Örnek seçin" — araştırmada örnek YALNIZ burada sorulur (DA-11; üstteki seçim kartı çizilmez). testID ile: aynı yazı başka
+ * yerde de çıkarsa ders yanlış düğmeyi göstermesin (DA-45). Sabit ana düğmenin arkasında kalırsa katman onu görünür yere kaydırır (INC-A-67).
+ */
+const ORNEK_SEC: Hedef = "aipro-ornek-sec";
 const ORNEK_SATIRI: Hedef = {
   ad: () => i18n.t("hasta.kapi.secEtiketi", { name: tanitimDeposu.durum().hastalar.find((h) => h.id === ORNEK_HASTA_KIMLIGI)?.name }),
   kap: "hasta-secici-liste",

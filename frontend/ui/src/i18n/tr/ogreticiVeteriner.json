@@ -78,13 +78,13 @@
   },
   "vt3": {
     "a1": "Seansın süresi dolunca, kesilince ya da ACİL DURDUR'a basılınca zilde görürsünüz; uygulama ekranda değilken telefona haber gelmeyebilir. Bildirimler'e dokunun.",
-    "a2": "Haberleri burada seçin; telefona gelmesi için bildirim izni gerekir. Süren seansı yine cihazın başında izleyin. Bölüm bitti!",
+    "a2": "Haberleri Bildirimler'de seçin; telefona gelmesi için bildirim izni gerekir. Süren seansı yine cihazın başında izleyin. Bölüm bitti!",
     "baslik": "Telefona gelen bildirimler"
   },
   "vt4": {
     "a1": "Biten seanslar menüdeki Geçmiş'te. Dokunun.",
     "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
-    "a3": "Pencerede süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
+    "a3": "Ayrıntı penceresinde süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
     "a4": "PDF, raporu hazırlar; WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
     "baslik": "Geçmiş ve PDF paylaşma"
   }

@@ -78,13 +78,13 @@
   },
   "vt3": {
     "a1": "The bell shows completed, interrupted and EMERGENCY STOP sessions; phone alerts may not reach you outside the app. Tap Notifications.",
-    "a2": "Choose alerts here; the phone needs notification permission. Watch a running session at the device. End of this part!",
+    "a2": "Choose alerts under Notifications; the phone needs notification permission. Watch a running session at the device. End of this part!",
     "baslik": "Notifications on the phone"
   },
   "vt4": {
     "a1": "Finished sessions are in History in the menu. Tap it.",
     "a2": "Tap the row; the session details open.",
-    "a3": "The window shows duration, coils and readings. Tap Close to go back to the list.",
+    "a3": "The details window shows duration, coils and readings. Tap Close to go back to the list.",
     "a4": "Share the PDF report by WhatsApp or e-mail. No file is created in the tour. End of this part!",
     "baslik": "History and sharing a PDF"
   }

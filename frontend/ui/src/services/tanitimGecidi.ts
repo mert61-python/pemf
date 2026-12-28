@@ -67,8 +67,8 @@ const ORNEK_YOL = /[/=,]tanitim-|\/(?:patients|history|ai\/log)\/-\d|[?&]session
 function ornekKayitMi(yol: string, govde: unknown): boolean {
   if (ORNEK_YOL.test(yol)) return true;
   if (!govde || typeof govde !== "object") return false;
-  const g = govde as { patient_id?: unknown; session_id?: unknown; result_detail?: { tanitim?: unknown } | null };
-  return ornekKimlikMi(g.patient_id) || (typeof g.session_id === "number" && g.session_id < 0) || g.result_detail?.tanitim === true;
+  const g = govde as { patient_id?: unknown; session_id?: unknown };
+  return ornekKimlikMi(g.patient_id) || (typeof g.session_id === "number" && g.session_id < 0);
 }
 
 const ACIL_DURDUR_YOLU = "/hardware/emergency_stop";

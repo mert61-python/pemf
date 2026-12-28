@@ -59,8 +59,10 @@ function cihaz(url: string, init?: { method?: string; headers?: Record<string, s
     if (init?.headers?.["X-API-Key"] === DOGRU) return yanit(200, yol === "/api/dashboard-snapshot" ? { coils: [], notifications: [] } : { ok: 1 });
     return yanit(401, { detail: "Bu cihaz eşleştirilmemiş", kod: ESLESMEMIS_KODU });
   };
-  return new Promise((res) => setTimeout(() => res(govde()), 20));
+  return new Promise((res) => setTimeout(() => res(govde()), yol === "/api/dashboard-snapshot" ? goruntuGecikmesi : 20));
 }
+/** Korumalı canlı veri yanıtının gecikmesi (geç gelen yanıt sıraları için). */
+let goruntuGecikmesi = 20;
 /** Backend: `accept()` ÖNCE, `close(1008)` SONRA (auth reddi) — açılış bağlantı kanıtı DEĞİL. */
 class CihazWS {
   readyState = 0;
@@ -100,6 +102,7 @@ beforeEach(async () => {
   istekler.length = 0;
   soketler.length = 0;
   eslesmeTamam();
+  goruntuGecikmesi = 20;
   await AsyncStorage.clear();
   await AsyncStorage.setItem("@pemf_server_address", PC);
   await AsyncStorage.setItem("@pemf_device_id", "cihaz-1");
@@ -209,6 +212,24 @@ it("KRİTİK güvenlik TE-14 (i): POST (STOP / ACİL DURDUR) ret belleğine BAKM
     await p;
   }
   expect(istekler.filter((i) => i.yol === "/api/coil/batch" && i.yontem === "POST").length).toBe(3);
+});
+
+it.each([
+  ["anahtar değişti", () => { serviceConfig.apiToken = ESKI; }],
+  ["başka cihaza geçildi", () => { serviceConfig.apiToken = ESKI; serviceConfig.apiBaseUrl = `http://${PC}:8001/api`; }],
+])("KRİTİK SIRA (DA-45 · TD-G86-2): %s; önceki isteğin GEÇ gelen kabulü yeni reddi SİLMEZ", async (_ad, degis) => {
+  serviceConfig.apiToken = DOGRU;
+  goruntuGecikmesi = 3000;
+  ac();
+  for (let i = 0; i < 100 && !say("/api/dashboard-snapshot", 0); i += 1) await ilerle(10, 10);
+  expect(say("/api/dashboard-snapshot", 0)).toBeGreaterThan(0); // eski anahtarla gitti, yanıtı yolda
+  degis();
+  const p = apiGet("/operators", null, { silent: true });
+  await ilerle(100, 10);
+  await p;
+  expect(eslesmeGerekliMi()).toBe(true);
+  await ilerle(3200, 100); // eski kabul şimdi geldi
+  expect(eslesmeGerekliMi()).toBe(true);
 });
 
 it("KRİTİK (INC-A-73): canlı veri okumasının reddi tanıtımdaki örnek Durdur'u cihazdan uzak tutar; kod girilip canlı veri okununca yeniden gider", async () => {

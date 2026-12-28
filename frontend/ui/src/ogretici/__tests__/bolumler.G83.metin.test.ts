@@ -17,6 +17,7 @@ import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
 import { gosterimBolumu, gosterimiBosalt } from "@/ogretici/gosterim";
 import { bolumler, defteriBosalt, kayitliBolumler } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
+import { acilDurdurEtiketiMi } from "@/ogretici/olcucu";
 import { ornekAraclari } from "@/ogretici/ornekAraclar";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
 
@@ -154,6 +155,9 @@ it.each(["tr", "en"] as const)("INC-E-43 + INC-E-45 (2) (4): düğmenin yeri, on
   expect(metin("a3.a7").match(/PDF|Excel|CSV/g)).toEqual(bicimler);
   // INC-E-45 (4): mikrofon izninden hemen sonra gelen "gerekmiyor" neyin gerekmediğini söyler.
   expect(metin("st4.a1")).toMatch(dil === "tr" ? /Şimdi kaydetmeniz gerekmiyor\./ : /No need to record now\./);
+  // DA-45 (TD-G83-4): petri dozu teslimde kapalıdır → kapalıyken ne OLMAYACAĞI söylenir, öneri penceresi koşula bağlanır.
+  expect(metin("a2.a4")).toMatch(dil === "tr" ? /petri dozu kapalıdır: kuyuları görürsünüz, seans başlamaz/ : /sessions are off here; you only see wells/);
+  expect(metin("a2.a6")).toMatch(dil === "tr" ? /^Doz açıksa öneri penceresinde/ : /^With sessions on, the recommendation window/);
 });
 
 it.each(["tr", "en"])("INC-E-41 (6): ders menünün yerini ve PDF'in nereye gittiğini varsaymaz — pencere düzenine, platforma ve sunucunun yerine göre değişir (%s)", async (dil) => {
@@ -227,7 +231,8 @@ it("A3 sahnesi: Geçmiş'te örnek bir deney var — uzaktaki bilgisayarda geçm
 });
 
 it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; Durdur'dan ÖNCE anlatılır", () => {
-  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => typeof a.hedef === "string" && a.hedef.includes("acil-durdur")));
+  // Okunan adıyla verilmiş hedef de sayılır (K-G84-3).
+  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => (typeof a.hedef === "string" ? a.hedef.includes("acil-durdur") : !!a.hedef && "ad" in a.hedef && acilDurdurEtiketiMi(a.hedef.ad()))));
   expect(acil.map((a) => a.id)).toEqual(["at1.a2", "gosterim.a3", "gosterim.a3"]);
   expect(acil.filter((a) => a.beklenen !== "anladim" || a.yap)).toEqual([]);
   const sira = ARASTIRMA_TELEFON[0].adimlar.map((a) => a.id);
@@ -245,8 +250,8 @@ it("AI Pro: kamera kutusu model kartından ÖNCE — kart, ekranın altına sabi
     const i = b.adimlar.findIndex((a) => a.id === model);
     expect([b.adimlar[i].beklenen, b.adimlar[i - 1].hedef]).toEqual(["hedef", "ai-pro-kamera-kutusu"]);
   }
-  // Panelin içindeki "Örnek seçin" de aynı düğmenin arkasında kalıyordu → ekranın en üstündeki seçim kartı.
-  expect(ARASTIRMA_BILGISAYAR[0].adimlar[1].hedef).not.toBe("aipro-ornek-sec");
+  // Örnek yalnız panelde sorulur (DA-11): hedef yazısıyla değil kimliğiyle verilir, üstteki kart geri gelse de ders onu göstermez (DA-45).
+  expect(ARASTIRMA_BILGISAYAR[0].adimlar[1].hedef).toBe("aipro-ornek-sec");
 });
 
 describe("Gösterim kipi", () => {
