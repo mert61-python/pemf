@@ -32,7 +32,8 @@ import pytest
 from pemf_backend.device import live_state  # noqa: E402
 from pemf_backend.device.hardware_controller import HardwareController  # noqa: E402
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 
 class _FakeCore:

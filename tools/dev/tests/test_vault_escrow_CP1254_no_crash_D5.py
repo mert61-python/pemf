@@ -13,6 +13,7 @@ import sys
 import pytest
 from cryptography.fernet import Fernet
 
+from pemf_testkit.fake_vault_server import sentetik_veri_koku
 from pemf_testkit.shared.vault_escrow_setup_rc_drill_recovery_token_D2E05 import (
     KURTARMA,
     ON_YIL_SN,
@@ -21,7 +22,6 @@ from pemf_testkit.shared.vault_escrow_setup_rc_drill_recovery_token_D2E05 import
     _vault,
     ortam,
 )
-from pemf_testkit.fake_vault_server import sentetik_veri_koku
 
 pytestmark = pytest.mark.skipif(_sqlcipher() is None, reason="sqlcipher3 yok — tatbikat zinciri ölçülemez")
 

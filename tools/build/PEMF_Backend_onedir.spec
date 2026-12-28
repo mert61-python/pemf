@@ -385,7 +385,7 @@ for root, _, files in os.walk(ai_hub_dir):
     rel = os.path.normpath(os.path.join(_ps.KORUMALI_PAKET, _alt))
     for f in files:
         full = os.path.join(root, f)
-        _rel_m = _posixpath.normpath(_posixpath.join(_ps.MODEL_DUZENI_ONEKI, _alt.replace(os.sep, '/'), f))
+        _rel_m = _posixpath.normpath(_posixpath.join(_ps.MODEL_DUZENI_ONEKI, _ps.PY.model_klasoru(_alt.replace(os.sep, '/')), f))
         if _rel_m in _Y369_SEVK_DISI:
             continue  # KU2 · Y369: modül yanındaki EM kopyası sevk edilmez
         if _rel_m in _app_modelleri:
@@ -407,7 +407,7 @@ if _yerel_farkli:
     )
 for _rel_ra, _kaynak in sorted(_app_modelleri.items()):
     # C0: model düzeni öneki atılır, hedef korumalı paketin altı (`_internal/<KORUMALI_PAKET>/<modül>`).
-    datas.append((_kaynak, os.path.join(_ps.KORUMALI_PAKET, *os.path.dirname(_rel_ra).split('/')[1:])))
+    datas.append((_kaynak, os.path.join(_ps.KORUMALI_PAKET, *_ps.PY.kod_klasoru(os.path.dirname(_rel_ra).partition('/')[2]).split('/'))))
 
 # TÜM AI MODELLERİNİ EXE'YE GÖM (Hugging Face KALDIRILDI → self-contained; ProgramData staging'e
 # bağımlı kalma). assets/models/ai_models/** → _internal/ai_models/** ; download_model_sync /

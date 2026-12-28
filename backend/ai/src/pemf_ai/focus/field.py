@@ -394,7 +394,7 @@ class AlanModeli:
         # TY2: tek yönlü kipte maske + tek yönlü eğri de (çift yönlü model tek yönlü alanla ASLA eşleşmez)
         kim = kalibrasyon_kimligi(K, self.kip_maskesi)
         #: R1d: kalibrasyon DOSYASININ kimliği (çift yönlü maske, frekanssız) — kip / frekanstan bağımsız; ODAK model SETİNİ seçer
-        #: (`model.model_al`, `veri/kal_<kimlik>/`); eşleşme denetimi yine `kalibrasyon_kimlik` ile
+        #: (`model.model_al`, `data/kal_<kimlik>/`); eşleşme denetimi yine `kalibrasyon_kimlik` ile
         self.kalibrasyon_seti = kim if self.kip_maskesi == CIFT_YONLU_MASKE else kalibrasyon_kimligi(K)
         #: eğitim ↔ sürüş kalibrasyonu (ODAK model meta'sıyla eşlenir — `oneri` `modelEski`); tablodan BAĞIMSIZ
         self.kalibrasyon_kimlik = kim if abs(self.f_hz - self.f_cal) < 1e-9 else f"{kim}@{self.f_hz:g}Hz"

@@ -29,7 +29,9 @@ from pemf_testkit import kok
 
 KOK = kok()
 from tools.build import package_contract, secrets_backup  # noqa: E402
-from tools.i18n import scope as kapsam, catalog as katalog, common as ortak  # noqa: E402
+from tools.i18n import catalog as katalog
+from tools.i18n import common as ortak
+from tools.i18n import scope as kapsam  # noqa: E402
 
 UYGULAMALAR = {"ui", "web", "dema-simulator"}
 
@@ -46,7 +48,7 @@ IZLENEN_DIZIN = {"/".join(y.split("/")[:i]) for y in IZLENEN for i in range(1, y
 
 # ---------------------------------------------------------------- ağaç
 def test_frontend_ve_apps_agaci_BILINEN_alt_dizinler():
-    assert {y.split("/")[1] for y in IZLENEN if y.startswith("frontend/")} == UYGULAMALAR | {"ikiz"}, (
+    assert {y.split("/")[1] for y in IZLENEN if y.startswith("frontend/")} == UYGULAMALAR | {"digital-twin"}, (
         "frontend/ kökünde kaynak durmaz (bayat ikinci arayüz: test_frontend_one_source)"
     )
     # C8: apps/ kalktı (backend → backend/server, ikiz belgeleri → frontend/digital-twin)
@@ -74,9 +76,7 @@ def test_npm_projesi_listeleri_AYNI_uc_agac():
         },
         "cevrimdisi_paket": {y for y, _ in yukle("tools/release/offline_package.py").NPM_PROJELERI},
         "kilit_hashle": {
-            y.rsplit("/", 1)[0]
-            for e, y, *_ in yukle("tools/python/lock_hash.py").EK_KILITLER
-            if e.startswith("npm-")
+            y.rsplit("/", 1)[0] for e, y, *_ in yukle("tools/python/lock_hash.py").EK_KILITLER if e.startswith("npm-")
         },
         "security.yml": set(re.search(r"for d in ([^;]+); do", denetim)[1].split()),
         "audit_borcu": set(json.loads((KOK / "tools/ci/audit_debt.json").read_text(encoding="utf-8"))["npm"]),
@@ -98,7 +98,10 @@ def test_KRITIK_kaynaktan_kosan_sunucu_DERLEME_CIKTISINI_donmus_EXE_PAKET_yolunu
     assert path_utils.packaged_resource_path(paket_ici) == tmp_path / kaynakta
     assert path_utils.packaged_resource_path(ust, alt) == tmp_path / kaynakta, "iki parçalı çağrı da çevrilmeli"
     assert path_utils.packaged_resource_path("VERSION") == tmp_path / "VERSION"
-    assert path_utils.packaged_resource_path("frontend", "digital-twin", "dist") == tmp_path / "frontend" / "digital-twin" / "dist"
+    assert (
+        path_utils.packaged_resource_path("frontend", "digital-twin", "dist")
+        == tmp_path / "frontend" / "digital-twin" / "dist"
+    )
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "_internal"), raising=False)

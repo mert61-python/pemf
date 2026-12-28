@@ -258,4 +258,4 @@ warn_return_any = false
 warn_unused_ignores = false
 disallow_untyped_defs = false
 check_untyped_defs = false
-exclude = "(^build|pemf_ai/(?!oneri/)[^/]+|dist|builds|buildPEMF|mobile|node_modules)/"
+exclude = "(^build|pemf_ai/(?!recommendation/)[^/]+|dist|builds|buildPEMF|mobile|node_modules)/"

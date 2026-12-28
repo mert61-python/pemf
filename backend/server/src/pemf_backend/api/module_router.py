@@ -16,7 +16,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from pemf_backend.modules import module_registry, module_manager
+from pemf_backend.modules import module_manager, module_registry
 from pemf_backend.modules.module_registry import ModulHatasi
 
 router = APIRouter(prefix="/api/moduller", tags=["moduller"])

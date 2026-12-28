@@ -139,18 +139,36 @@ TASINAN_ONEKLER = (
 )
 
 
+#: C12 (istem 145): adı İngilizceye çevrilen ve tabanda metni olan dosyalar (C6–C11 sonrası yol → bugünkü yol).
+ADI_DEGISEN: dict[str, str] = json.loads(Path(__file__).with_name("renamed_files.json").read_text(encoding="utf-8"))
+
+
 def guncel_yol(dosya: str) -> str:
     """Tabandaki eski depo yolu → bugünkü yol (zaten yeniyse aynen)."""
     for eski, yeni in TASINAN_ONEKLER:
         if dosya.startswith(eski):
-            return yeni + dosya[len(eski) :]
-    return dosya
+            dosya = yeni + dosya[len(eski) :]
+            break
+    return ADI_DEGISEN.get(dosya, dosya)
 
 
 def taban_metinleri(taban_yolu: Path) -> list[dict]:
     """TR tabanının metin kayıtları; `dosya` alanı bugünkü depo yoluna çevrilmiş."""
     taban = json.loads(Path(taban_yolu).read_text(encoding="utf-8"))
-    return [{**m, "dosya": guncel_yol(m["dosya"])} for m in taban["metinler"]]
+    return [
+        {**m, "dosya": guncel_yol(m["dosya"]), **{k: _arac_adlari(m[k]) for k in ("metin", "ham") if m.get(k)}}
+        for m in taban["metinler"]
+    ]
+
+
+#: C12: ekran metninin İÇİNDE anılan ve adı çevrilen araçlar (mühürlü taban eski adla durur; metnin kalanı bayt bayt aynıdır).
+METINDEKI_ARAC = {"stm_yak.py": "stm_flash_cli.py", "stm_firmware_kimligi.py": "stm_firmware_id.py"}
+
+
+def _arac_adlari(metin: str) -> str:
+    for eski, yeni in METINDEKI_ARAC.items():
+        metin = metin.replace(eski, yeni)
+    return metin
 
 
 #: Yüzey → katalog düzeni. "dizin": {dil}/<ad-alanı>.json (ad alanı = dosya adı, kök anahtar) · "dosya": {dil}.json (tek dosya).
@@ -230,14 +248,29 @@ def dosyanin_yuzeyi(yol: str) -> str | None:
 # ── Katalog ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 
+#: Ad alanı → katalog dosyası gövdesi (C12: dosya adı İngilizce, anahtar aynen). Tabloda olmayan ad alanı dosyasıyla aynı adı taşır.
+AD_ALANI_DOSYASI: dict[str, dict[str, str]] = {
+    k: v
+    for k, v in json.loads(Path(__file__).with_name("namespaces.json").read_text(encoding="utf-8")).items()
+    if not k.startswith("_")
+}
+
+
+def katalog_yolu(yuzey: str, dil: str, ad_alani: str, kok: Path | None = None) -> Path:
+    """Dizin düzeninde bir ad alanının katalog dosyası (`hasta` → `…/tr/patient.json`)."""
+    dosya = AD_ALANI_DOSYASI.get(yuzey, {}).get(ad_alani, ad_alani)
+    return (kok or KOK) / KATALOGLAR[yuzey]["kok"] / dil / f"{dosya}.json"
+
+
 def katalog_dosyalari(yuzey: str, dil: str, kok: Path | None = None) -> dict[str, Path]:
-    """{ad_alanı | "": dosya yolu}. "dizin" düzeninde ad alanı dosya adıdır; "dosya" düzeninde tek anahtar ""."""
+    """{ad_alanı | "": dosya yolu}. "dizin" düzeninde ad alanı = dosya adı (`namespaces.json` dışında); "dosya" düzeninde tek anahtar ""."""
     kok = kok or KOK
     t = KATALOGLAR[yuzey]
     taban = kok / t["kok"]
     if t["duzen"] == "dizin":
         d = taban / dil
-        return {p.stem: p for p in sorted(d.glob("*.json"))} if d.is_dir() else {}
+        ters = {dosya: ad for ad, dosya in AD_ALANI_DOSYASI.get(yuzey, {}).items()}
+        return dict(sorted((ters.get(p.stem, p.stem), p) for p in d.glob("*.json"))) if d.is_dir() else {}
     p = taban / f"{dil}.json"
     return {"": p} if p.exists() else {}
 

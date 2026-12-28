@@ -20,7 +20,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 DEMA = KOK / "frontend" / "dema-simulator"
@@ -72,7 +73,7 @@ for (const s of senaryolar) {
   Object.defineProperty(globalThis, "location", { value: { search: s.arama }, configurable: true, writable: true });
   Object.defineProperty(globalThis, "navigator", { value: { language: s.tarayici }, configurable: true, writable: true });
   const ozel = {};
-  if (s.bayrak !== null) ozel["./bayrak"] = { I18N_EN_ACIK: s.bayrak };
+  if (s.bayrak !== null) ozel["./flag"] = { I18N_EN_ACIK: s.bayrak };
   if (s.en !== null) ozel["./en.json"] = s.en;
   if (s.tr !== null) ozel["./tr.json"] = s.tr;
   if (s.ana) {

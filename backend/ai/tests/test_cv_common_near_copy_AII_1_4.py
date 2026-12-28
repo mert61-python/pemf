@@ -69,7 +69,7 @@ def test_KRITIK_profil_dizinlerinde_cv_ortak_ADI_ikinci_kez_TANIMLANMAZ():
                     ihlal.append(f"{p.relative_to(KOK).as_posix()}::{ad}")
     assert taranan >= 16, f"tarama dar ({taranan}) — kapı boş dönüyor olabilir"
     assert not ihlal, (
-        "cv_common'ın tanımı profil dizininde İKİNCİ KEZ var (yakın kopya / ikinci uygulama):\n  " + "\n  ".join(ihlal)
+        "cv_common'un tanımı profil dizininde İKİNCİ KEZ var (yakın kopya / ikinci uygulama):\n  " + "\n  ".join(ihlal)
     )
 
 

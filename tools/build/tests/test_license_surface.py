@@ -18,7 +18,8 @@ import zipfile
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.license_surface import _BILINEN_ISTISNALAR, PAKET, _paket_kopyleft, yeni_kopyleft_YOK
 
 KOK = kok()

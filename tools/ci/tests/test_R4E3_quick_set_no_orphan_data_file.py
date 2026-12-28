@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import temp_repo, kok
+from pemf_testkit import kok, temp_repo
 
 KOK = kok()
 _spec = importlib.util.spec_from_file_location("ci_hizli_kume_r4e3", KOK / "tools" / "ci" / "ci_quick_set.py")

@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 
 import pytest
+from pemf_backend.common.package_paths import kod_klasoru
 
 from pemf_testkit import kok
 
@@ -41,7 +42,7 @@ def modul_yani(model_adi: str) -> Path:
     """Model VERİ adının (`ai_hub/<modül>/<dosya>`) depodaki modülün YANINDAKİ yeri (`backend/ai/src/pemf_ai/<modül>/<dosya>`).
 
     C9: ad depo köküne göre bir yol DEĞİLDİR; kökte aranırsa eser hep "yok" görünür ve testler sessizce ATLANIR."""
-    return KOK / "backend/ai/src/pemf_ai" / model_adi.removeprefix("ai_hub/")
+    return KOK / "backend/ai/src/pemf_ai" / kod_klasoru(model_adi.removeprefix("ai_hub/"))
 
 
 def eser_var_mi(*rel_yollar: str) -> bool:

@@ -110,6 +110,6 @@ def test_YAPI_conftest_pytest_configure_kapiyi_KURAR():
         and isinstance(n.func, ast.Attribute)
         and n.func.attr == "kur"
         and isinstance(n.func.value, ast.Name)
-        and n.func.value.id == "fikstur_yenileme_kapisi"
+        and n.func.value.id == "fixture_refresh_gate"
     ]
     assert cagrilar, "conftest.pytest_configure fixture_refresh_gate.kur(config) çağırmıyor — kapı hiç kurulmaz"

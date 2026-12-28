@@ -12,8 +12,8 @@ Kapı: `tools/testkit/src/pemf_testkit/frozen_recovery_rig.py` (depo dışı pak
 
 from __future__ import annotations
 
-from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 from pemf_testkit.frozen_recovery_rig import DEPO, donmus_kurtarma_kos
+from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 
 
 def test_KRITIK_donmus_EXEde_depo_DISINDA_kurtarma_ICE_AKTARILIR_ve_CALISIR_D235(tmp_path):

@@ -31,7 +31,8 @@ import re
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.setup_services_firewall_proof import (
     PS1,
     PWSH,

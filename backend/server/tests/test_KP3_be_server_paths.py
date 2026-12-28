@@ -30,7 +30,8 @@ from pemf_backend.api import api_server as api
 from pemf_backend.api import patient_router, session_router, update_router
 from pemf_backend.common import translate as ceviri
 from pemf_backend.security import audit_log, auth
-from pemf_backend.session import coil_run_tracker, session_field_log as seans_alan_kaydi
+from pemf_backend.session import coil_run_tracker
+from pemf_backend.session import session_field_log as seans_alan_kaydi
 
 
 class _Istek:

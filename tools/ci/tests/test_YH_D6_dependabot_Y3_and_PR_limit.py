@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 yaml = capraz.paket_yoksa_atla("yaml", sebep="pyyaml yok")
 

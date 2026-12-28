@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 
 import pytest
@@ -124,6 +125,38 @@ _C5_YALNIZ_YORUM = {
     "launcher/core/src/extract.rs",
 }
 
+#: C12 (istem 145): dosya adları İngilizceye çevrildi; bu dosyalarda yalnız modül / dosya ADI değişti (bugünkü yol → 2.4.2'deki yol). İzin koşullu:
+#: yorumsuz kod, adlar çevrilince 2.4.2 tabanıyla birebir (`test_KRITIK_C5_yalniz_YORUM…`).
+_C12_YALNIZ_AD = {
+    "launcher/core/Cargo.toml": "launcher/core/Cargo.toml",
+    "launcher/core/src/cache.rs": "launcher/core/src/onbellek.rs",
+    "launcher/core/src/lib.rs": "launcher/core/src/lib.rs",
+    "launcher/core/src/model_list.rs": "launcher/core/src/model_listesi.rs",
+    "launcher/core/src/platform.rs": "launcher/core/src/platform.rs",
+    "launcher/core/src/share.rs": "launcher/core/src/paylasim.rs",
+    "launcher/core/src/test_source.rs": "launcher/core/src/test_kaynak.rs",
+    "launcher/core/src/update_approval.rs": "launcher/core/src/guncelleme_onayi.rs",
+    "launcher/core/src/verify.rs": "launcher/core/src/verify.rs",
+}
+_C12_ESKI_YOL = {**_C12_YALNIZ_AD, "launcher/core/src/lang.rs": "launcher/core/src/dil.rs"}
+_C12_MODUL = {
+    "dil": "lang",
+    "kabuk": "shell",
+    "onbellek": "cache",
+    "paylasim": "share",
+    "model_listesi": "model_list",
+    "guncelleme_onayi": "update_approval",
+    "test_kaynak": "test_source",
+}
+
+
+def _c12_adlariyla(kod: str) -> str:
+    """2.4.2 kodundaki modül adları (`dil::t`, `mod dil;`, `kabuk.rs`) → C12 adları; başka hiçbir şeye dokunmaz."""
+    ad = "|".join(_C12_MODUL)
+    kod = re.sub(rf"(?<!\w)({ad})(?=::|\.rs\b)", lambda m: _C12_MODUL[m[1]], kod)
+    return re.sub(rf"\bmod ({ad});", lambda m: f"mod {_C12_MODUL[m[1]]};", kod)
+
+
 #: Ürün kodu DEĞİL: Rust testleri + başlatıcının pytest kökü (C10: `launcher/tests`).
 _TEST_KOKLERI = ("launcher/core/tests/", "launcher/tests/")
 
@@ -147,7 +180,14 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
-    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI | _C5_YALNIZ_YORUM
+    izinli = (
+        _Y433_GI3_BASLATICI
+        | _R241_BASLATICI
+        | _R242_BASLATICI
+        | _R243_BASLATICI
+        | _C5_YALNIZ_YORUM
+        | set(_C12_YALNIZ_AD)
+    )
     disarida = [s for s in degisen if not s.startswith(_TEST_KOKLERI) and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
@@ -192,19 +232,23 @@ def test_KRITIK_INC_C25_2_4_3_baslatici_degisiklikleri_KENDI_tabanindan_DAR_list
         f"2.4.2 yayın commit'i ({_R243_TABAN[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     )
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]
-    disarida = [s for s in degisen if s not in _R243_KENDI_TABANINDAN and s not in _C5_YALNIZ_YORUM]
+    izinli = set(_R243_KENDI_TABANINDAN) | _C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)
+    disarida = [s for s in degisen if s not in izinli]
     assert not disarida, (
         f"INC-C-25: 2.4.3'te başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
     )
     assert all(len(g) >= 10 for g in _R243_KENDI_TABANINDAN.values()), "gerekçesiz satır"
 
 
-@pytest.mark.parametrize("dosya", sorted(_C5_YALNIZ_YORUM))
+@pytest.mark.parametrize("dosya", sorted(_C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)))
 def test_KRITIK_C5_yalniz_YORUM_degisen_baslatici_dosyasinin_KODU_AYNI(pyt, dosya):
-    """Dar listedeki C5 izni kod değişikliğini GİZLEYEMEZ: yorumsuz metin `_R243_TABAN` (yayındaki 2.4.2) ile birebir."""
-    r = subprocess.run(["git", "show", f"{_R243_TABAN}:{dosya}"], cwd=KOK, capture_output=True, timeout=60)
-    assert r.returncode == 0, f"{_R243_TABAN[:8]}:{dosya} okunamadı (sığ klon mu?): {r.stderr[:200]!r}"
-    eski, yeni = r.stdout.decode("utf-8"), (KOK / dosya).read_text(encoding="utf-8")
+    """Dar listedeki C5 / C12 izni kod değişikliğini GİZLEYEMEZ: yorumsuz metin `_R243_TABAN` (yayındaki 2.4.2) ile birebir (C12 adlarıyla)."""
+    eski_yol = _C12_ESKI_YOL.get(dosya, dosya)
+    r = subprocess.run(["git", "show", f"{_R243_TABAN}:{eski_yol}"], cwd=KOK, capture_output=True, timeout=60)
+    assert r.returncode == 0, f"{_R243_TABAN[:8]}:{eski_yol} okunamadı (sığ klon mu?): {r.stderr[:200]!r}"
+    eski, yeni = _c12_adlariyla(r.stdout.decode("utf-8")), (KOK / dosya).read_text(encoding="utf-8")
+    if dosya.endswith(".toml"):
+        eski, yeni = (re.sub(r"(?m)^\s*#.*$", "", t) for t in (eski, yeni))
     assert pyt.rust_yorumsuz(yeni).splitlines() == pyt.rust_yorumsuz(eski).splitlines(), (
         f"{dosya}: C5 izni yalnız yorum içindi, KOD değişmiş — maddesiyle bir sonraki sürümün dar listesine yazın"
     )

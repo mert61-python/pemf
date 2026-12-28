@@ -44,6 +44,14 @@ import onnxruntime as ort
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import JSONResponse
 
+# ⚠️ ASGARİ GİRDİ KAPILARI (denetim 2026-08-17) — router ile AYNI nesne, KOPYA DEĞİL.
+# Ölçüldü: bu iki uç boş gövdeyle 200 dönüyordu — `/infer/disease` → "Conjunctivitis %53" ve
+# `low_confidence: false`; `/infer/kidney_disease` → `prob_pct 78.0, label "ckd"`. O %78 hastanın
+# verisinden değil eğitim setinin ön-olasılığından gelir (sahip bildirimi 2026-08-07).
+from pemf_backend.ai.clinical_min import AsgariGirdiYok as _AsgariGirdiYok
+from pemf_backend.ai.clinical_min import ckd_kapisi as _ckd_kapisi
+from pemf_backend.ai.clinical_min import vital_kapisi as _vital_kapisi
+
 # ⚠️ MODALİTE + SESSİZLİK KAPILARI — TEK KAYNAK `backend/server/src/pemf_backend/`, KOPYA DEĞİL.
 # Deponun kendi kuralı (`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`): "denetim ROUTER'da DEĞİL
 # burada durmalı, çünkü PEMF_AI_SERVICE_URL tanımlıyken backend/server/src/pemf_backend/api/ai_router.py HİÇ çalışmaz."
@@ -58,14 +66,6 @@ from pemf_backend.ai.image_domain import DomainMismatch as _DomainMismatch
 from pemf_backend.ai.image_domain import check as _domain_check
 from pemf_backend.ai.image_domain import denetlenir_mi as _domain_denetlenir_mi
 from pemf_backend.ai.image_domain import termal_girdi_dogrulamasi as _termal_girdi_dogrulamasi
-
-# ⚠️ ASGARİ GİRDİ KAPILARI (denetim 2026-08-17) — router ile AYNI nesne, KOPYA DEĞİL.
-# Ölçüldü: bu iki uç boş gövdeyle 200 dönüyordu — `/infer/disease` → "Conjunctivitis %53" ve
-# `low_confidence: false`; `/infer/kidney_disease` → `prob_pct 78.0, label "ckd"`. O %78 hastanın
-# verisinden değil eğitim setinin ön-olasılığından gelir (sahip bildirimi 2026-08-07).
-from pemf_backend.ai.clinical_min import AsgariGirdiYok as _AsgariGirdiYok
-from pemf_backend.ai.clinical_min import ckd_kapisi as _ckd_kapisi
-from pemf_backend.ai.clinical_min import vital_kapisi as _vital_kapisi
 
 # ⚠️ ÜST DÜZEY, `try/except` DEĞİL — BİLİNÇLİ. `docker/Dockerfile.ai` bu modülü imaja
 # kopyalamayı unutursa servis ImportError ile AÇILMAZ; fail-open bir dal olsaydı panel

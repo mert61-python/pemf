@@ -18,7 +18,9 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from tools.i18n import catalog as katalog, launcher_make, common as ortak  # noqa: E402
+from tools.i18n import catalog as katalog  # noqa: E402
+from tools.i18n import common as ortak
+from tools.i18n import launcher_make
 
 
 @pytest.mark.parametrize("yuzey", list(ortak.KATALOGLAR))
@@ -37,9 +39,12 @@ def test_K1_katalog_dosyalari_kanonik():
 def test_K1_kaynaklar_ts_her_ad_alanini_iki_dilde_iceri_alir(yuzey):
     ts = (KOK / ortak.KATALOGLAR[yuzey]["kok"] / "resources.ts").read_text(encoding="utf-8")
     for dil in ortak.DILLER:
-        for ad in ortak.katalog_dosyalari(yuzey, dil):
-            assert re.search(rf"""from\s+["']\./{dil}/{ad}\.json["']""", ts), (
-                f"{yuzey}: resources.ts {dil}/{ad}.json'u içe aktarmıyor"
+        for ad, yol in ortak.katalog_dosyalari(yuzey, dil).items():
+            # C12: anahtar kökü (`hasta`) ile dosya (`patient.json`) ayrı adlı olabilir → içe aktarılan ad doğru kök anahtara bağlı mı
+            m = re.search(rf"""import\s+(\w+)\s+from\s+["']\./{dil}/{re.escape(yol.name)}["']""", ts)
+            assert m, f"{yuzey}: resources.ts {dil}/{yol.name}'u içe aktarmıyor"
+            assert re.search(rf"(?m)^\s*{ad}: {m[1]},", ts), (
+                f"{yuzey}: resources.ts {yol.name}'u `{ad}` ad alanına bağlamıyor"
             )
 
 

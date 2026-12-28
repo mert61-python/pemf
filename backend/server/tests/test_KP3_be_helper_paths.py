@@ -162,7 +162,7 @@ def test_basliklari_okunamayan_istek_profilsiz_sayilir():
     assert istek_profili(_BozukIstek()) is None
 
 
-# ── seans_durum ───────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── session_status ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_taninmayan_numarali_ai_pro_hedefi_aynen_gosterilir():
     from pemf_backend.session.session_status import AI_PRO_ONEK, mod_etiketi
 
@@ -213,7 +213,7 @@ def test_ceviri_olmayan_gpu_imajinda_panel_adi_ham_anahtar_ve_bos_panel_kodlanma
     import pemf_backend.common as utils_paketi
     from pemf_backend.ai import panel_publish as py_
 
-    monkeypatch.delattr(utils_paketi, "ceviri", raising=False)
+    monkeypatch.delattr(utils_paketi, "translate", raising=False)
     monkeypatch.setitem(sys.modules, "pemf_backend.common.translate", None)
     kodlanan: list = []
 

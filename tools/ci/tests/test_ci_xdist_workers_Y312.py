@@ -29,7 +29,8 @@ import xml.etree.ElementTree as ET
 
 import yaml
 
-from pemf_testkit import TESTKIT_YOLU, cross as capraz, kok
+from pemf_testkit import TESTKIT_YOLU, kok
+from pemf_testkit import cross as capraz
 
 KOK = kok()
 IS_AKISI = KOK / ".github" / "workflows" / "tests.yml"

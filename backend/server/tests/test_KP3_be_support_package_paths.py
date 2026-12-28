@@ -139,9 +139,7 @@ def test_depo_koku_donmus_ve_isaretsiz_ve_sys_path(monkeypatch, tmp_path):
 
 def test_arac_dogrudan_kosu_paketi_yazar(monkeypatch, tmp_path, capsys):
     hedef = tmp_path / "paket.zip"
-    monkeypatch.setattr(
-        sys, "argv", ["support_cli.py", "--veri-dizini", str(tmp_path / "veri"), "--cikti", str(hedef)]
-    )
+    monkeypatch.setattr(sys, "argv", ["support_cli.py", "--veri-dizini", str(tmp_path / "veri"), "--cikti", str(hedef)])
     (tmp_path / "veri").mkdir()
     with pytest.raises(SystemExit) as e:
         _arac_kopyasi("__main__")

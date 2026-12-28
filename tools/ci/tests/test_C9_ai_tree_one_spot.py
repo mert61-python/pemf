@@ -205,8 +205,8 @@ def _alt_klasorler() -> set[str]:
 
 def test_KRITIK_oneri_lint_tip_ve_SUNUCU_kapsaminda_digerleri_ACIKCA_disarida():
     t = _toml.loads((KOK / "pyproject.toml").read_text(encoding="utf-8"))["tool"]
-    moduller = _alt_klasorler() - {"oneri"}
-    assert len(moduller) >= 15 and "oneri" in _alt_klasorler(), f"vakum: {sorted(moduller)}"
+    moduller = _alt_klasorler() - {"recommendation"}
+    assert len(moduller) >= 15 and "recommendation" in _alt_klasorler(), f"vakum: {sorted(moduller)}"
     lint_disi = {d for d in t["ruff"]["exclude"] if d.startswith(AI)}
     assert lint_disi == {f"{AI}/{m}" for m in moduller} | {f"{AI}/__init__.py"}, "ruff listesi ↔ AI klasörleri ayrıştı"
     rapor = {d for d in t["coverage"]["report"]["omit"] if "pemf_ai" in d}
@@ -236,8 +236,8 @@ def test_KRITIK_CI_model_paketi_eski_ADLA_acilir_bugunku_YERE_konur(tmp_path):
 
 def test_KRITIK_test_girdileri_klasoru_SEVK_EDILMEZ_git_ve_paket_ikisi_de_gormez(tmp_path):
     """Derleme makinesinde duran git dışı test girdilerinin metin dosyası ürün paketine giriyordu (PLAN-C §b K3)."""
-    from pemf_testkit.shared import each_model_weight_in_one_package_D427 as d427
     from pemf_testkit.package_contract_mirror import sozlesme_aynasi
+    from pemf_testkit.shared import each_model_weight_in_one_package_D427 as d427
 
     girdi = f"{AI}/PEMF_AI_Test_Girdileri/00_README_OKU.txt"
     r = subprocess.run(["git", "-C", str(KOK), "check-ignore", "-q", "--no-index", girdi], timeout=60)

@@ -11,8 +11,8 @@ import os
 
 import pytest
 
-from pemf_testkit import live_field_rig as ap
 from pemf_testkit import kok
+from pemf_testkit import live_field_rig as ap
 
 KOK = str(kok())
 TEK_EK = os.path.join(KOK, "backend", "server", "tests", "data", "focus_calib_one_add.json")

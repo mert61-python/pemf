@@ -1,6 +1,6 @@
 # backend/server/ — PEMF Vet sunucusu
 
-Kod `src/pemf_backend/` altında, işe göre klasörlere ayrılır. Yanında: `config/` (paketteki ayarlar), `bin/` (gömülü araçlar), `moduller/` (geliştirici modülleri), `scripts/` (servis kurulumu).
+Kod `src/pemf_backend/` altında, işe göre klasörlere ayrılır. Yanında: `config/` (paketteki ayarlar), `bin/` (gömülü araçlar), `modules/` (geliştirici modülleri), `scripts/` (servis kurulumu).
 
 | Klasör | Ne var |
 |---|---|

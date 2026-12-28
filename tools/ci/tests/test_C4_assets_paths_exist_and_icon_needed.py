@@ -100,8 +100,8 @@ def test_KARSIT_iss_cozucusu_yorumu_atlar_jokeri_ve_tirnagi_ayiklar():
 
 @pytest.mark.parametrize("ad", ["stlink", "stm32prog"])
 def test_KRITIK_yakici_girdisi_TEK_dizinde_ve_git_DISI(ad):
-    """`<ad>_paket.py hazirla` yazdığı yerden `make_base_zip` okur, yayın öncesi süit aynı yere bakar; dizin git'e giremez (lisans)."""
-    metin = (KOK / "tools" / "build" / f"{ad}_paket.py").read_text(encoding="utf-8")
+    """`<ad>_pack.py hazirla` yazdığı yerden `make_base_zip` okur, yayın öncesi süit aynı yere bakar; dizin git'e giremez (lisans)."""
+    metin = (KOK / "tools" / "build" / f"{ad}_pack.py").read_text(encoding="utf-8")
     dizinler = ["/".join(re.findall(r'"([^"]+)"', z)) for z in re.findall(r'GUII((?: / "[^"]+")+)', metin)]
     assert dizinler.count(f"assets/release/{ad}") == 2, f"okunan / yazılan öntanımlı dizin ayrıştı: {dizinler}"
     r = subprocess.run(
@@ -123,8 +123,5 @@ def test_KRITIK_agirlik_kaynagi_UC_arac_ve_URUNDE_ayni():
 
     kaynak = KOK / "assets" / "models" / "ai_models"
     assert make_model_zip.KAYNAK == model_seal.KAYNAK == kaynak
-    assert (
-        model_seal.MANIFEST == KOK / "assets" / "models" / "ai_models_sha256.json"
-        and model_seal.MANIFEST.is_file()
-    )
+    assert model_seal.MANIFEST == KOK / "assets" / "models" / "ai_models_sha256.json" and model_seal.MANIFEST.is_file()
     assert kaynak in [Path(k) for k in model_downloader._candidate_model_roots()]

@@ -42,8 +42,9 @@ MUHUR = {
 
 _WEB = KOK / "frontend" / "web"
 _YASAL_DOSYALARI = ("frontend/web/src/pages/Legal.tsx", "frontend/web/src/i18n/tr/legal.json")
-#: C6 (istem 91) taşımasından ÖNCEKİ commit'lerdeki yerleri: `git log` / `git show` geçmişi eski adla tutar.
-_YASAL_ESKI = tuple(y.replace("frontend/", "apps/", 1) for y in _YASAL_DOSYALARI)
+#: C12 ve C6 (istem 145 / 91) taşımalarından ÖNCEKİ commit'lerdeki yerleri: `git log` / `git show` geçmişi eski adla tutar.
+_YASAL_C6 = ("frontend/web/src/pages/Legal.tsx", "frontend/web/src/i18n/tr/yasal.json")
+_YASAL_ESKI = (_YASAL_C6[1], *(y.replace("frontend/", "apps/", 1) for y in _YASAL_C6))
 
 
 def _json(rel: str) -> dict:
@@ -127,14 +128,16 @@ def _yorumsuz(kaynak: str) -> str:
 
 
 def _yalniz_yorum(commit: str, yollar: tuple[str, ...]) -> bool:
-    """Commit bu dosyalarda yalnız `/* … */` yorumunu mu değiştirdi? (C8: yorumdaki backend dosya yolu; ekrandaki metin aynı)"""
-    durum = _git("show", "--name-status", "--format=", commit, "--", *yollar).stdout.split("\n")
+    """Commit bu dosyalarda yalnız `/* … */` yorumunu mu değiştirdi? (C8: yorumdaki backend dosya yolu; ekrandaki metin aynı) Bayt-eşit
+    taşınan dosya (`R100`) sayılır (C12: `yasal.json` → `legal.json` ile Legal.tsx yorumu aynı commit'te)."""
+    durum = _git("show", "-M", "--name-status", "--format=", commit, "--", *yollar).stdout.split("\n")
     satirlar = [s.split("\t") for s in durum if s.strip()]
-    if not satirlar or any(s[0] != "M" for s in satirlar):
+    if not satirlar or any(s[0] not in ("M", "R100") for s in satirlar):
         return False
     return all(
         _yorumsuz(_git("show", f"{commit}^:{yol}").stdout) == _yorumsuz(_git("show", f"{commit}:{yol}").stdout)
-        for _durum, yol in satirlar
+        for durum_, yol, *_yeni in satirlar
+        if durum_ == "M"
     )
 
 

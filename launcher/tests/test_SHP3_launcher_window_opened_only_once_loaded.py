@@ -15,8 +15,8 @@ import re
 
 import pytest
 
-from pemf_testkit import launcher_order_rig as d
 from pemf_testkit import cross as capraz
+from pemf_testkit import launcher_order_rig as d
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 

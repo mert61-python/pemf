@@ -25,7 +25,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from pemf_testkit import PLUGIN_YOLU, TESTKIT_YOLU, cross as capraz, xdist_group
+from pemf_testkit import PLUGIN_YOLU, TESTKIT_YOLU, xdist_group
+from pemf_testkit import cross as capraz
 
 
 @pytest.mark.parametrize(

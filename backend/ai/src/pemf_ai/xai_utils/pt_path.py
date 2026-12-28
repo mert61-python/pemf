@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""pt_yolu — gradient-XAI PT ikizlerinin TEK yol çözücüsü (2026-08-26, cu128 smoke dersi).
+"""pt_path — gradient-XAI PT ikizlerinin TEK yol çözücüsü (2026-08-26, cu128 smoke dersi).
 
 ÖLÇÜLDÜ: pemf_ai_service imajı minimaldir — backend/server/src/pemf_backend/ai/model_downloader imaja KOPYALANMAZ
 (Dockerfile.ai yalnız 3 kapı modülünü alır). XAI fonksiyonları PT'yi doğrudan

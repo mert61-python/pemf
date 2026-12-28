@@ -29,9 +29,14 @@ export function duzle(o: unknown, yol: string, cikti: [string, string][]): [stri
   return cikti;
 }
 
-function dizinKatalogu(dizin: string, onek: string, cikti: [string, string][]): void {
+/** C12: katalog dosyası (`settings.json`) → ad alanı (`ayarlar`); tabloda olmayan dosya kendi adını taşır. */
+const AD_ALANLARI = okuJson(path.join(KOK, "tools/i18n/namespaces.json")) as unknown as Record<"arayuz" | "site", Record<string, string>>;
+const adAlani = (yuzey: "arayuz" | "site", govde: string): string =>
+  Object.entries(AD_ALANLARI[yuzey]).find(([, dosya]) => dosya === govde)?.[0] ?? govde;
+
+function dizinKatalogu(dizin: string, yuzey: "arayuz" | "site", onek: string, cikti: [string, string][]): void {
   for (const f of fs.readdirSync(dizin).filter((x) => x.endsWith(".json")).sort()) {
-    duzle(okuJson(path.join(dizin, f)), `${onek}${f.replace(/\.json$/, "")}`, cikti);
+    duzle(okuJson(path.join(dizin, f)), `${onek}${adAlani(yuzey, f.replace(/\.json$/, ""))}`, cikti);
   }
 }
 
@@ -47,9 +52,9 @@ export const BELGELER = ["docs/RUNBOOK.md", "backend/server/modules/README.md"];
  */
 export function degerler(dil: Dil): [string, string][] {
   const cikti: [string, string][] = [];
-  dizinKatalogu(path.join(KOK, "frontend/ui/src/i18n", dil), "", cikti);
+  dizinKatalogu(path.join(KOK, "frontend/ui/src/i18n", dil), "arayuz", "", cikti);
   for (const [k, v] of duzle(okuJson(path.join(KOK, "backend/server/src/pemf_backend/i18n", `${dil}.json`)), "", [])) cikti.push([`sunucu:${k}`, v]);
-  dizinKatalogu(path.join(KOK, "frontend/web/src/i18n", dil), "web:", cikti);
+  dizinKatalogu(path.join(KOK, "frontend/web/src/i18n", dil), "site", "web:", cikti);
   if (dil === "tr") {
     for (const b of BELGELER) {
       fs.readFileSync(path.join(KOK, b), "utf-8").split(/\r?\n/).forEach((satir, i) => cikti.push([`belge:${b}:${i + 1}`, satir]));

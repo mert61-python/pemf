@@ -44,7 +44,7 @@ class _Surec:
 def ortam(monkeypatch, tmp_path):
     from pemf_backend.api import api_server
     from pemf_backend.device import estop_latch
-    from pemf_backend.modules import module_registry, module_manager
+    from pemf_backend.modules import module_manager, module_registry
     from pemf_backend.modules.module_manager import ModulYoneticisi
 
     monkeypatch.setattr(module_registry, "gorunur_mu", lambda: True)

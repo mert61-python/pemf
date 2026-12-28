@@ -14,7 +14,8 @@ import base64
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 capraz.paket_yoksa_atla("fastapi")

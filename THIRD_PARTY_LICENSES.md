@@ -3,6 +3,8 @@
 PEMF Vet, aşağıdaki açık kaynak bileşenleri içerir. Her bileşen kendi lisansı altında dağıtılır;
 telif hakları ilgili sahiplerine aittir.
 
+`licenses/…` bağlantıları kurulu ürün düzenine göredir; depoda `docs/licenses/`.
+
 ⚠️ **Bu dosya atıf (NOTICE) yükümlülüğü içindir.** Kopyleft lisansların (AGPL/GPL) kaynak açma
 yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-DECISION.md`](docs/AGPL-DECISION.md).
 
@@ -1513,7 +1515,7 @@ yazılı iznine bağlıdır); dahil edilmediğinde kart yazılımı bilgisayara 
 
 Aşağıdaki LGPL bileşenleri **değiştirilmeden**, uygulamadan **ayrı paylaşımlı kitaplık** (DLL / `.pyd`) olarak dağıtılır ve
 dinamik bağlanır; kullanıcı bunları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir. Bağlantılar dağıtılan **tam
-sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından
+sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (kurulu üründe; depoda `docs/licenses/` — LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından
 ikisi birlikte verilir). `pi-heif`in kendi kaynağı BSD-3-Clause'dur; LGPL yükümlülüğü içindeki libheif / libde265 ikililerinden
 gelir (HEVC kodlayıcı ya da GPL bileşen içermez). **Tek istisna libusb'dir:** açık lisanslı yakıcı `st-flash` / `st-info`
 ikililerine STATİK bağlıdır (ayrı DLL değildir); bu araçların (stlink, BSD-3-Clause) ve libusb'nin dağıtılan sürümlerinin tam

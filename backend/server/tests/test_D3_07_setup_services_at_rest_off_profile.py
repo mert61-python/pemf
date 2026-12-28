@@ -15,7 +15,8 @@ import json
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.D3_07_setup_services_at_rest_off_profile import durum_ucu_siniflanir
 from pemf_testkit.shared.setup_services_firewall_proof import (  # noqa: F401 — aparat
     PS1,

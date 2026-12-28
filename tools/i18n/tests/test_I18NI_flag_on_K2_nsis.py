@@ -19,7 +19,9 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-from tools.i18n import pull as cikar, scope as kapsam, launcher_make  # noqa: E402
+from tools.i18n import launcher_make
+from tools.i18n import pull as cikar  # noqa: E402
+from tools.i18n import scope as kapsam
 
 DEFTER = json.loads((KOK / "tools" / "i18n" / "scope.json").read_text(encoding="utf-8"))
 

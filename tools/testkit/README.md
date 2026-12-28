@@ -65,7 +65,7 @@ KOK = kok()
 ```
 - Ayrı süreç (`python -c …`, geçici betik) pytest ayarını görmez → kodun başına `sys.path[:0] = {cocuk_yollari()!r}` konur
   (gömülü Python `PYTHONPATH`'i yok sayar).
-- `ortak/` modülünden içe aktarılan fikstür adı testte kullanılmıyor görünebilir (F401) — pytest onu addan bulur; SİLME.
+- `shared/` modülünden içe aktarılan fikstür adı testte kullanılmıyor görünebilir (F401) — pytest onu addan bulur; SİLME.
 
 ## Kapsam (sayı bu belgede TUTULMAZ — elle yazılan sayı bayatlıyordu)
 

@@ -101,7 +101,9 @@ def test_KRITIK_eski_kart_SISTEMATIK_CRC_NACK_uyumsuz_ve_GORUNUR(cekirdek):
     assert son["uyumlu"] is False and son["kod"] == "FW-PAKET"
     assert son["mesaj"].startswith("Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz"), son
     assert "CubeIDE" not in son["mesaj"] and "python" not in son["mesaj"] and "7-ch" not in son["mesaj"]
-    assert "CRC" in cekirdek.stm_uyumsuzluk_sebebi and "stm_yak" in cekirdek.stm_uyumsuzluk_sebebi  # destek ayrıntısı
+    assert (
+        "CRC" in cekirdek.stm_uyumsuzluk_sebebi and "stm_flash_cli" in cekirdek.stm_uyumsuzluk_sebebi
+    )  # destek ayrıntısı
 
 
 @pytest.mark.parametrize("n", [1, 2])

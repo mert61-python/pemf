@@ -388,7 +388,7 @@ def _pdf_yaz(cikti: Path, baslik: str, kartlar: list[dict]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        prog="xai_batch_rapor",
+        prog="xai_batch_report",
         description="PEMF Mod-2 toplu XAI raporu (görüntü/ses CAM · RNA IG)",
     )
     ap.add_argument(

@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from pemf_testkit import temp_repo, kok, suit_testleri
+from pemf_testkit import kok, suit_testleri, temp_repo
 
 KOK = kok()
 W = KOK / ".github" / "workflows"

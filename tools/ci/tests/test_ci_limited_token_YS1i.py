@@ -138,9 +138,7 @@ def test_KRITIK_CI_pytest_adimi_KISITLI_belirtecle_ve_bash_altinda_kosar():
     ]
     adim = [a for a in is_["steps"] if "pytest @ci_parca.txt" in str(a.get("run", ""))]
     assert len(adim) == 1, adim
-    assert str(adim[0]["run"]).startswith("python tools/ci/ci_limited_token.py pytest @ci_parca.txt "), adim[0][
-        "run"
-    ]
+    assert str(adim[0]["run"]).startswith("python tools/ci/ci_limited_token.py pytest @ci_parca.txt "), adim[0]["run"]
     toplama = [a for a in is_["steps"] if "ci_junit_merge.py toplama" in str(a.get("run", ""))]
     assert (
         len(toplama) == 1

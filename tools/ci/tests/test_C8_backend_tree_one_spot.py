@@ -33,7 +33,7 @@ KLASORLER = {
     "api", "ai", "cabin", "field", "device", "session", "security",
     "database", "maintenance", "reports", "update", "network", "modules", "common",
 }  # fmt: skip
-KOK_MODULLER = {"__init__", "backend_service", "headless_core", "event_bus", "config", "kurtarma", "destek_paketi"}
+KOK_MODULLER = {"__init__", "backend_service", "headless_core", "event_bus", "config", "recovery", "support_cli"}
 
 
 def _izlenen(*yol: str) -> list[str]:
@@ -62,7 +62,8 @@ def test_KRITIK_klasor_listesi_DISKTE_pyprojectte_ve_EXE_TARIFINDE_ayni():
 
 def test_KRITIK_kaynaktan_kosarken_paket_ici_klasorler_BACKEND_SERVERda_bulunur():
     """Her okuyucu kendi yolunu kurar; biri eski kökte kalırsa hata VERMEZ, yalnız "yok" sayar (broker / tünel / modül / öntanımlı ayar)."""
-    from pemf_backend.common import translate as ceviri, package_paths
+    from pemf_backend.common import package_paths
+    from pemf_backend.common import translate as ceviri
     from pemf_backend.common.production_config_manager import ProductionConfigManager
     from pemf_backend.modules import module_registry
     from pemf_backend.network import headless_services, tunnel_manager
@@ -88,7 +89,11 @@ def test_KRITIK_kaynaktan_kosarken_paket_ici_klasorler_BACKEND_SERVERda_bulunur(
     # derlemenin okuduğu kaynak = çalışma anının okuduğu kaynak
     girdiler = {h: k for k, h in (*package_contract.ZORUNLU_GIRDILER, *package_contract.URETILEN_GIRDILER)}
     for ad, yer in package_paths.KAYNAK_DIZINI.items():
-        beklenen = "backend/ai/src/pemf_ai" if ad == package_paths.KORUMALI_PAKET else f"backend/server/{ad}"
+        beklenen = (
+            "backend/ai/src/pemf_ai"
+            if ad == package_paths.KORUMALI_PAKET
+            else f"backend/server/{'modules' if ad == 'moduller' else ad}"
+        )
         assert (KOK / yer).is_dir() and yer == beklenen
         for hedef, kaynak in girdiler.items():
             if hedef == ad or hedef.startswith(ad + "/"):
@@ -127,14 +132,45 @@ def test_KRITIK_giris_dosyasi_BETIK_olarak_kosunca_paket_klasoru_YOLDA_KALMAZ(tm
     assert [s for s in r.stdout.splitlines() if s.startswith("SONUC ")] == ["SONUC [false, [], []]"]
 
 
+#: C12: C8'de taşınan dosyalardan adı İngilizceye çevrilenler (eski ad → bugünkü ad).
+_C12_ADI = {
+    "ai_pro_hedef.py": "ai_pro_target.py",
+    "ai_rapor_ogeleri.py": "ai_report_items.py",
+    "dongu_disi_yazim.py": "off_loop_write.py",
+    "estop_mandali.py": "estop_latch.py",
+    "firmware_yakma_penceresi.py": "firmware_flash_window.py",
+    "jeton.py": "token.py",
+    "klinik_asgari.py": "clinical_min.py",
+    "kvkk_anonimlestirme.py": "kvkk_anonymization.py",
+    "mqtt_kimlik.py": "mqtt_id.py",
+    "mt_duzeltme.py": "mt_fix.py",
+    "panel_yayin.py": "panel_publish.py",
+    "profil.py": "profile.py",
+    "seans_alan_kaydi.py": "session_field_log.py",
+    "seans_durum.py": "session_status.py",
+    "sensor_kaydedici.py": "sensor_recorder.py",
+    "ses_kalitesi.py": "sound_quality.py",
+    "silme_yetkisi.py": "delete_auth.py",
+    "stm32_kimlik.py": "stm32_id.py",
+    "stm_yakma.py": "stm_flash.py",
+    "surum_uyumu.py": "version_compat.py",
+    "thdb_ai_gecmisi.py": "thdb_ai_history.py",
+    "thdb_bakim.py": "thdb_maint.py",
+    "thdb_seans.py": "thdb_session.py",
+    "thdb_sema.py": "thdb_schema.py",
+    "thdb_telemetri.py": "thdb_telemetry.py",
+    "yedek_dosyasi.py": "backup_file.py",
+}
+
+
 def test_KRITIK_TR_tabani_cevirisi_HER_eski_sunucu_dosyasini_VAR_OLAN_tek_dosyaya_goturur():
     ciftler = [(e, y) for e, y in ortak.TASINAN_ONEKLER if y.startswith("backend/server/src/pemf_backend/")]
     izlenen = set(_izlenen("backend/server/src"))
     assert len(ciftler) > 60
     assert not [c for c in ciftler if c[1] not in izlenen]
     assert len({y for _, y in ciftler}) == len(ciftler), "iki eski dosya aynı yeni dosyaya gitmez"
-    # dosya adı değişmedi: yanlış satıra kayan çift burada görünür
-    assert not [c for c in ciftler if Path(c[0]).name != Path(c[1]).name]
+    # yanlış satıra kayan çift burada görünür: ad ya aynı ya da C12 tablosundaki karşılığı
+    assert not [c for c in ciftler if _C12_ADI.get(Path(c[0]).name, Path(c[0]).name) != Path(c[1]).name]
 
 
 #: Tırnaktan hemen sonra eski paket adı + süslü ayraç / dizge sonu: f"database.{ad}" · "utils." + ad

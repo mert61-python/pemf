@@ -22,7 +22,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 _MODUL = "ai_hub/inference_human_kidney_rna"  # model VERİ adı (envanter satırı)

@@ -30,8 +30,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from pemf_testkit.script_subprocess import betik_modulu
 from pemf_testkit.fake_soak_backend import SahteBackend, kos, sahte_psutil, soak_modulu
+from pemf_testkit.script_subprocess import betik_modulu
 
 
 def _ozet(cikti: str) -> str:

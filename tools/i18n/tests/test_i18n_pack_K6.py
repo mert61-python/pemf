@@ -19,7 +19,8 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from tools.i18n import launcher_make, common as ortak  # noqa: E402
+from tools.i18n import common as ortak
+from tools.i18n import launcher_make  # noqa: E402
 
 
 def _yorumsuz_ts(s: str) -> str:

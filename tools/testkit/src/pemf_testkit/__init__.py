@@ -96,7 +96,7 @@ def suit_dosyasi(ad: str) -> Path:
 
 
 def suit_modulu(ad: str) -> ModuleType:
-    """`ad` test dosyası ayrı adla, dosyasından yüklenir (süitin topladığı kopyaya dokunmaz). Parça paylaşmak için DEĞİL → `ortak/`."""
+    """`ad` test dosyası ayrı adla, dosyasından yüklenir (süitin topladığı kopyaya dokunmaz). Parça paylaşmak için DEĞİL → `shared/`."""
     spec = importlib.util.spec_from_file_location(f"_olculen_{ad}", suit_dosyasi(f"{ad}.py"))
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)

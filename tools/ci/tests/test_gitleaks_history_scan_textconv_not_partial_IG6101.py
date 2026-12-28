@@ -34,7 +34,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, gitleaks_binary, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import gitleaks_binary, kok
 
 KOK = kok()
 _GIT = shutil.which("git")

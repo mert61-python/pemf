@@ -25,11 +25,17 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok, suit_yolu_mu
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok, suit_yolu_mu
 
 KOK = kok()
 
-from tools.i18n import auth_make, flag as bayrak, scope as kapsam, catalog as katalog, launcher_make, common as ortak, apply as uygula  # noqa: E402
+from tools.i18n import apply as uygula
+from tools.i18n import auth_make, launcher_make  # noqa: E402
+from tools.i18n import catalog as katalog
+from tools.i18n import common as ortak
+from tools.i18n import flag as bayrak
+from tools.i18n import scope as kapsam
 
 _NODE = shutil.which("node")
 _TS_VAR = any(
@@ -879,7 +885,7 @@ def test_uygula_ts_bilesen_disi_islev_i18n_t_ve_import(tmp_path):
     dosya = "frontend/ui/src/services/hata.ts"
     _yaz(tmp_path, dosya, _TS_YARDIMCI)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/error.json", "{}\n")
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/hata.json", "{}\n")
     rapor = _uctan_uca(
         tmp_path,
         dosya,
@@ -894,7 +900,7 @@ def test_uygula_ts_bilesen_disi_islev_i18n_t_ve_import(tmp_path):
     assert "useTranslation" not in sonuc and "const { t }" not in sonuc  # bileşen DEĞİL: hook eklenmez
     nedenler = {r["metin"]: r["neden"] for r in rapor["reddedilen"]}
     assert "modül düzeyi" in nedenler.get("Modül düzeyi başlık", "")
-    assert _json(tmp_path, "frontend/ui/src/i18n/tr/error.json") == {
+    assert _json(tmp_path, "frontend/ui/src/i18n/tr/hata.json") == {
         "hastaBulunamadi": "Hasta bulunamadı",
         "sunucu": "Sunucu hatası ({{n}})",
     }
@@ -903,7 +909,8 @@ def test_uygula_ts_bilesen_disi_islev_i18n_t_ve_import(tmp_path):
 @pytest.mark.parametrize("bas, beklenen", [("", 1), ("import os\n", 2)])
 def test_KRITIK_uygula_ceviri_importunu_TASINMIS_adiyla_ekler(bas, beklenen):
     """Eklenen satır eski adı (`from utils import ceviri`) yazarsa çevrilen dosya açılışta düşer."""
-    from tools.i18n import pull as cikar, apply as uygula
+    from tools.i18n import apply as uygula
+    from tools.i18n import pull as cikar
 
     dosya = "backend/server/src/pemf_backend/api/ornek.py"
     metin = bas + "def f():\n    raise HTTPException(status_code=404, detail='Hasta bulunamadı')\n"

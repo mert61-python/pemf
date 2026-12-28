@@ -22,11 +22,13 @@ import subprocess
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 
-from tools.i18n import auth_make, common as ortak  # noqa: E402
+from tools.i18n import auth_make  # noqa: E402
+from tools.i18n import common as ortak
 
 SAYFALAR = ("frontend/ui/auth-pages/reset.html", "frontend/ui/auth-pages/verified.html")
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")

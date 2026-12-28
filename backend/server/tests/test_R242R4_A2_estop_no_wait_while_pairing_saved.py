@@ -25,7 +25,8 @@ AZAMI_BEKLEME_S = 4.0
 @pytest.fixture()
 def yavas_yazim(monkeypatch):
     """`_yaz`ın ACL adımı `birak` verilene dek sürer (yavaş disk / takılan icacls); `girdi` = yazım kilidi tutuyor."""
-    from pemf_backend.security import pairing as eslesme, file_acl
+    from pemf_backend.security import file_acl
+    from pemf_backend.security import pairing as eslesme
 
     girdi, birak, bitti = threading.Event(), threading.Event(), threading.Event()
     gercek = file_acl.lock_down_file

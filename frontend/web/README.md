@@ -24,7 +24,7 @@ src/
 ├── context/
 │   ├── AuthContext.tsx  → Supabase oturumu (React context)
 │   └── AuthModal.tsx    → giriş / kayıt / şifre-sıfırlama modali
-├── lib/                 → yardımcılar: supabase (istemci), checkout, download, jeton, planPrice, os, usageStats, authErrors
+├── lib/                 → yardımcılar: supabase (istemci), checkout, download, token, planPrice, os, usageStats, authErrors
 ├── components/
 │   ├── Icons.tsx        → SVG ikon seti + Logo
 │   ├── Header.tsx / Footer.tsx

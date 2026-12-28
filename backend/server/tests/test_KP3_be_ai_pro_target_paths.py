@@ -10,7 +10,7 @@ DEĞİŞMEDİ; sürüş kararı (yeni red / kıskaç) YOK — yalnız GPU→CPU 
   listesi varsayılanı boş.
 - Gösterim: tanınmayan etiket AYNEN; konum ölçüldü (ArUco) ve kapı engel söylemiyorsa ipucu "hedef seçilemedi"; önizleme bindirmesi
   üretilemezse None (önizleme düşmez).
-- Fantom XAI modülü gerçek `inference_em_fantom` modülüdür.
+- Fantom XAI modülü gerçek `inference_em_phantom` modülüdür.
 """
 
 from __future__ import annotations

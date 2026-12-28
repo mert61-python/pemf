@@ -58,6 +58,9 @@ MUAF_ADLAR = (".env",)
 #: `frontend/ui`ye taşındı, bağlantıları Y3 (deps yayını; iki klasör orada kalkar, Y364-3) gününe dek KIRIK kalır. Yalnız bu iki dosya.
 Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}
 
+#: Y366-9: kurulu ürüne OLDUĞU GİBİ giren belgenin bağlantısı kurulum klasöründe çözülür (`licenses/`); depodaki karşılığı denetlenir.
+KURULUMDA_COZULEN = {"THIRD_PARTY_LICENSES.md": ("licenses/", "docs/licenses/")}
+
 #: Dizin haritasında bilerek izlenmeyen (yalnız geliştirme makinesinde duran) dizinin işareti.
 YEREL_ISARETI = "**YEREL**"
 
@@ -115,7 +118,9 @@ def kirik_baglantilar(kok: Path = KOK) -> list[tuple[str, str]]:
                 continue
             if Path(hedef).name.startswith(MUAF_ADLAR):
                 continue
-            if not _cozulur_mu(rel, hedef, kok) and (rel, hedef) not in Y3E_KADAR_KIRIK:
+            pakette, depoda = KURULUMDA_COZULEN.get(rel, ("", ""))
+            aranan = depoda + hedef[len(pakette) :] if pakette and hedef.startswith(pakette) else hedef
+            if not _cozulur_mu(rel, aranan, kok) and (rel, hedef) not in Y3E_KADAR_KIRIK:
                 bulgular.append((rel, hedef))
     return bulgular
 

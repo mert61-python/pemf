@@ -288,7 +288,7 @@ def _kip_ozeti(plan: dict) -> dict:
 
 
 def _set_argumani(A) -> dict:
-    """R1d: kurulumdaki kalibrasyon için eğitilmiş model seti (`veri/kal_<kimlik>/`) VARSA `model_al` argümanı; yoksa boş (düz set)."""
+    """R1d: kurulumdaki kalibrasyon için eğitilmiş model seti (`data/kal_<kimlik>/`) VARSA `model_al` argümanı; yoksa boş (düz set)."""
     ks = getattr(A, "kalibrasyon_seti", None)
     return {"kalibrasyon_seti": ks} if kalibrasyon_seti_var(ks) else {}
 

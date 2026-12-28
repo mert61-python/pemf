@@ -337,7 +337,8 @@ def test_KRITIK_TY2_model_al_TEK_YONLU_dosyasini_ister_CIFT_yonlu_cagri_ESKI_imz
 
 
 def test_KRITIK_TY2_ONERI_ac_doz_tanimiyla_beklenen_AC_ve_tavan_AC(monkeypatch, At):
-    from pemf_ai.focus import field as alan, recommend as oneri
+    from pemf_ai.focus import field as alan
+    from pemf_ai.focus import recommend as oneri
 
     monkeypatch.setattr(alan, "DOZ_TANIMI_TEK", "ac")
     m = _Model(At, [HEDEF], kip_maskesi=0x7F)

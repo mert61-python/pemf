@@ -33,9 +33,11 @@ from pemf_backend.device import (
 from pemf_backend.device import sensor_recorder as _sensor_kaydedici  # yerel telemetri kaydi (CSV)
 from pemf_backend.device import stm32_id as _stm32_kimlik  # TD1: operatör metinleri (K1 / K2) tek kaynak
 from pemf_backend.session import (
-    coil_settings as bobin_ayarlari,  # KT1b (Y402): seansın bobin başına ayar kaydı (geçmiş / PDF ile tek biçim)
     coil_run_tracker,  # audit B-2.2: coil-run (treatment-DB) tracker ayrı modülde
     session_state,  # audit B-2.2 (son kademe): aktif-seans state ayrı modülde
+)
+from pemf_backend.session import (
+    coil_settings as bobin_ayarlari,  # KT1b (Y402): seansın bobin başına ayar kaydı (geçmiş / PDF ile tek biçim)
 )
 
 _APP_VERSION = get_app_version()

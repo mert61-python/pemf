@@ -26,7 +26,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.current_sensing_rig import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
 KOK = kok()
@@ -246,7 +247,7 @@ def test_KRITIK_MQTT_isleyicisi_kaydediciyi_CAGIRIYOR():
     mesajlar her reconnect'te yeniden teslim edilir ve geçmişe SAHTE tekrar satırları yazardı.
     """
     kaynak = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py").read_text(encoding="utf-8")
-    assert "sensor_kaydedici" in kaynak, "kaydedici api_server'a import EDILMEMIS"
+    assert "sensor_recorder" in kaynak, "kaydedici api_server'a import EDILMEMIS"
     assert "_sensor_kaydedici.kaydet(" in kaynak, "kaydedici CAGRILMIYOR -> sessiz olu modul"
     i = kaynak.index("_sensor_kaydedici.kaydet(")
     onceki = kaynak[max(0, i - 400) : i]

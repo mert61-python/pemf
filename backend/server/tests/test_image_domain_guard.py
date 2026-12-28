@@ -11,7 +11,8 @@ import cv2
 import pytest
 from pemf_backend.ai import image_domain as dom
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 GIRDI = kok() / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 

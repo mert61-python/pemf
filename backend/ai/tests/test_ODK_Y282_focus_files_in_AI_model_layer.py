@@ -72,7 +72,8 @@ def test_KRITIK_Y282_manifestte_ve_BAYT_BIREBIR_yukleyici_AI_MODEL_KATMANINDAN()
 
 
 def test_KRITIK_Y282_dosya_YOKSA_SURMEZ_engel_modelYok_EYLEM_iki_dilde(monkeypatch):
-    from pemf_ai.focus import field as alan, recommend as oneri
+    from pemf_ai.focus import field as alan
+    from pemf_ai.focus import recommend as oneri
     from pemf_backend.ai import ai_pro_target as ai_pro_hedef
     from pemf_backend.common import translate as ceviri
 
@@ -99,7 +100,9 @@ def test_KRITIK_Y282_dosya_YOKSA_SURMEZ_engel_modelYok_EYLEM_iki_dilde(monkeypat
 def test_KRITIK_Y282_oneri_ONNX_yoksa_engel_modelYok(monkeypatch):
     """Öneri yolu: alan tablosu VAR, kipin ONNX'i YOK → `oner` engeli `modelYok` (istisna yukarı sızmaz)."""
     import numpy as np
-    from pemf_ai.focus import field as alan, model, recommend as oneri
+    from pemf_ai.focus import field as alan
+    from pemf_ai.focus import model
+    from pemf_ai.focus import recommend as oneri
 
     A = alan.AlanModeli(_ornek_kalibrasyon())
 
@@ -124,7 +127,7 @@ def _ornek_kalibrasyon() -> dict:
 
 def test_KRITIK_Y282_SAHADA_model_PAKETLERINDE_ve_APP_katmanina_GOMULMEZ(spec_datas):
     """Başlatıcı düzeninde `_internal/ai_models` HARİÇ (D4.27) → ODAK dosyaları vet + research MODEL PAKETLERİNDE olmalı (launcher
-    `install_root/ai_models`'a açar). Paketsiz kalırsa spec onları APP katmanına (`_internal/pemf_ai/odak/veri`) gömer — 14e39763'te ölçüldü."""
+    `install_root/ai_models`'a açar). Paketsiz kalırsa spec onları APP katmanına (`_internal/pemf_ai/focus/data`) gömer — 14e39763'te ölçüldü."""
     mmz = _mmz()
     for f in DOSYALAR:
         rel = f"ai_hub/odak/veri/{f}"

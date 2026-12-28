@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import re
 
-from tools.i18n import pull as cikar, common as ortak
+from tools.i18n import common as ortak
+from tools.i18n import pull as cikar
 
 
 def _yorumsuz(metin: str, dosya: str) -> str:

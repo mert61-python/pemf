@@ -5,7 +5,7 @@
 NEDEN: alan kalibrasyonu (TA2 V13 kazancı) değişince kimlik `5a248f7d6cc34afb → e6b7e5775c1ce306`; ODAK modelleri eğitildikleri kalibrasyonla
 eşlenir (`modelEski`, fail-closed). Yeni kalibrasyon kuruluma KK1 paketiyle AYRICA uygulanır (makineye ait, veri kökünde) — 2.4.2 kurulup
 paket uygulanmadan önce saha makinesi (LattePanda) SÜRMEYE DEVAM ETMELİ, paket uygulanınca yeni modeller seçilmeli.
-SÖZLEŞME: düz `backend/ai/src/pemf_ai/focus/data/model_*` = önceki kalibrasyonun seti (BAYT BAYT aynı) · `veri/kal_<kimlik>/` = o kalibrasyonla eğitilmiş TAM
+SÖZLEŞME: düz `backend/ai/src/pemf_ai/focus/data/model_*` = önceki kalibrasyonun seti (BAYT BAYT aynı) · `data/kal_<kimlik>/` = o kalibrasyonla eğitilmiş TAM
 set (aynı 40 model: 5 kip × 4 frekans × çift / tek yönlü; üst veri depoda, ONNX AI model katmanında aynı göreli yolda, manifest + vet /
 research model paketi + CI model listesi) · kurulumdaki kalibrasyonun seti VARSA o, yoksa düz set · kimlik denetimi AYNEN (hiçbir sete uymayan
 kalibrasyon `modelEski`). EN ALT sahte: veri kökü (geçici klasör) + sürüş kipi isteği; kalibrasyon dosyaları, alan modeli, ONNX GERÇEK."""
@@ -58,7 +58,8 @@ def _veri_koku(tmp_path, K) -> str:
 
 @pytest.fixture(autouse=True)
 def _onbellek_temiz():
-    from pemf_ai.focus import model, recommend as oneri
+    from pemf_ai.focus import model
+    from pemf_ai.focus import recommend as oneri
 
     model.model_al.cache_clear()
     oneri._SON.clear()
@@ -292,9 +293,7 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
     man = json.load(open(os.path.join(KOK, "assets", "models", "ai_models_sha256.json"), encoding="utf-8"))["dosyalar"]
     ci = {
         d["yol"]: d
-        for d in json.load(open(os.path.join(KOK, "tools", "ci", "ci_models_list.json"), encoding="utf-8"))[
-            "dosyalar"
-        ]
+        for d in json.load(open(os.path.join(KOK, "tools", "ci", "ci_models_list.json"), encoding="utf-8"))["dosyalar"]
     }
     mmz = _mmz()
     for k in _set_kokleri():

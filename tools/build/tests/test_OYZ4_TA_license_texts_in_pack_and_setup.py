@@ -29,6 +29,11 @@ TAURI_CONF = KOK / "launcher" / "app" / "tauri.conf.json"
 LISANSLAR = ("THIRD_PARTY_LICENSES.md", "licenses/GPL-3.0.txt", "licenses/LGPL-2.1.txt", "licenses/LGPL-3.0.txt")
 
 
+def _kaynak(rel: str) -> str:
+    """Paket içi ad → depodaki yer (Y366-9: metinler `docs/licenses/`)."""
+    return "docs/" + rel if rel.startswith("licenses/") else rel
+
+
 def _sahte_dist(tmp: Path) -> Path:
     d = tmp / "dist" / "PEMF_Backend"
     for alt in ("pemf_ai", "frontend/dist", "bin/mosquitto", "torch", "ai_models/ai_hub/inference_cat_organ/models"):
@@ -75,7 +80,7 @@ def test_KRITIK_runtime_paketi_lisans_metinlerini_exe_nin_YANINDA_ve_BIREBIR_tas
         assert arc in paket["app"], (
             f"{arc} uygulama paketinde (base-app.zip) YOK — LGPL ikilileri lisans metinsiz dağıtılır"
         )
-        assert paket["app"][arc] == (KOK / rel).read_bytes(), f"{arc} depodaki metinle AYNI değil"
+        assert paket["app"][arc] == (KOK / _kaynak(rel)).read_bytes(), f"{arc} depodaki metinle AYNI değil"
     # NOTICE'taki göreli bağlantılar (`licenses/LGPL-3.0.txt`) kurulu dizinde de çözülür: metinler NOTICE'la aynı dizinin altında
     assert b"](licenses/LGPL-3.0.txt)" in paket["app"]["PEMF_Backend/THIRD_PARTY_LICENSES.md"]
 
@@ -92,7 +97,7 @@ def test_KRITIK_paketleme_dogrulamasi_lisans_kapisini_RAPORLAR(paket):
 
 
 def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_path):
-    """Kaynak depoda bir lisans dosyası eksikse (ör. `licenses/` silindi) paket ÜRETİLMEZ — sessizce metinsiz paket yayınlanmasın."""
+    """Kaynak depoda bir lisans dosyası eksikse (ör. `docs/licenses/` silindi) paket ÜRETİLMEZ — sessizce metinsiz paket yayınlanmasın."""
     sahte_kok = tmp_path / "kok"
     (sahte_kok / "tools" / "build").mkdir(parents=True)
     # OF1 b: make_base_zip yakıcı modülünü (stm32prog_pack + sabit liste) da içe aktarır · OF1c: açık lisanslı st-flash (stlink_paket)
@@ -115,15 +120,15 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
         (sahte_kok / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / rel, sahte_kok / rel)
     shutil.copy2(KOK / "THIRD_PARTY_LICENSES.md", sahte_kok / "THIRD_PARTY_LICENSES.md")
-    (sahte_kok / "licenses").mkdir()
+    (sahte_kok / "docs/licenses").mkdir(parents=True)
     for ad in ("GPL-3.0.txt", "LGPL-3.0.txt"):  # LGPL-2.1 (soxr, zeroconf) EKSİK
-        shutil.copy2(KOK / "docs/licenses" / ad, sahte_kok / "licenses" / ad)
+        shutil.copy2(KOK / "docs/licenses" / ad, sahte_kok / "docs/licenses" / ad)
     cikti = tmp_path / "cikti"
     r = _paketle(sahte_kok / "tools" / "build" / "make_base_zip.py", _sahte_dist(tmp_path), cikti)
     assert r.returncode != 0, "lisans metni eksikken paketleme GEÇTİ"
     cikis = r.stdout + r.stderr
     # Eylem söyleyen ileti (çöküş izi değil): hangi dosya eksik + nasıl üretilir; zip yazımına hiç başlanmaz (geçici dosya da yok).
-    assert "lisans dosyasi yok: licenses/LGPL-2.1.txt" in cikis and "license_inventory.py" in cikis, cikis[-1500:]
+    assert "lisans dosyasi yok: docs/licenses/LGPL-2.1.txt" in cikis and "license_inventory.py" in cikis, cikis[-1500:]
     assert "Traceback" not in cikis, cikis[-1500:]
     assert sorted(p.name for p in cikti.iterdir()) == [], (
         f"çıktı dizinine dosya yazıldı: {sorted(p.name for p in cikti.iterdir())}"
@@ -142,4 +147,4 @@ def test_KRITIK_baslatici_kurucusu_lisans_metinlerini_kurulum_dizinine_koyar():
         hedefler[hedef] = p
     for rel in LISANSLAR:
         assert rel in hedefler, f"kurucu {rel} dosyasını kurulum dizinine KOYMUYOR"
-        assert hedefler[rel] == (KOK / rel).resolve(), f"{rel} depodaki dosyadan değil: {hedefler[rel]}"
+        assert hedefler[rel] == (KOK / _kaynak(rel)).resolve(), f"{rel} depodaki dosyadan değil: {hedefler[rel]}"

@@ -39,7 +39,8 @@ from pemf_backend.api import ai_router as air
 from pemf_backend.common import translate as ceviri
 from starlette.datastructures import UploadFile
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 #: Model adı `ai_hub/<modül>/<dosya>` → modülün yanındaki dosya (indirici düşünce ürünün baktığı yer).
 _MODUL_KOKU = kok() / "backend" / "ai" / "src" / "pemf_ai"

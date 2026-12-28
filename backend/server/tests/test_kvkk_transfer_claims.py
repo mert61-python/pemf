@@ -233,10 +233,8 @@ def _anonimlestirme_esigi() -> int:
     assert not sabit, f"günlük döngüde sabit eşikli eski anonimleştirme çağrısı var: {sabit}"
     dongu = _fonksiyon(api, "_daily_maintenance_loop")
     assert any(
-        isinstance(d, ast.ImportFrom) and any(a.name == "kvkk_anonimlestirme" for a in d.names) for d in ast.walk(dongu)
-    ), (
-        "günlük bakım döngüsü pemf_backend.maintenance.kvkk_anonymization'yi çağırmıyor (araç: üretimdeki eşik okunamaz)"
-    )
+        isinstance(d, ast.ImportFrom) and any(a.name == "kvkk_anonymization" for a in d.names) for d in ast.walk(dongu)
+    ), "günlük bakım döngüsü pemf_backend.maintenance.kvkk_anonymization'yi çağırmıyor (araç: üretimdeki eşik okunamaz)"
     return esik
 
 
@@ -270,7 +268,9 @@ def test_KRITIK_A07_kritik_olaylar_SURESIZ_anlatilir(metin):
     """D2.50 · A-07: yazılım kritik seans olaylarını (`KRITIK_OLAY_TURLERI` — ACİL DURDUR dahil) süresiz saklıyorsa §6 'olay' maddesi
     bunu SÖYLEMELİ (A-38). MUTASYON: kod kritik listeyi boşaltır ya da metin 'SÜRESİZ'i düşürür → KIRMIZI."""
     agac = ast.parse(
-        (KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_session.py").read_text(encoding="utf-8")
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_session.py").read_text(
+            encoding="utf-8"
+        )
     )
     turler = [
         tuple(e.value for e in d.value.elts)

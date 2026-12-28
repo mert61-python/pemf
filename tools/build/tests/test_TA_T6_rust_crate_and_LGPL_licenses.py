@@ -104,7 +104,7 @@ def test_KRITIK_LGPL_bilesenleri_TAM_SURUM_kaynak_ve_TAM_lisans_metni():
         if "LGPL" in lisans:
             assert metinler, f"{ad}: LGPL metni bağlanmamış"
         for m in metinler:
-            assert (KOK / m).is_file() and f"]({m})" in metin, m
+            assert (KOK / "docs" / m).is_file() and f"]({m})" in metin, m
     assert {"pi-heif", "soxr", "zeroconf"} <= {a.split(" ")[0] for a, *_ in u.LGPL_BILESENLERI}
 
 

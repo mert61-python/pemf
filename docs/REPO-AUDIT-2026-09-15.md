@@ -19,7 +19,7 @@
 > ⚠️ **Belgedeki TÜM backend/ön-yüz yolları taşıma öncesi adlarla yazılı.** `servers/`,
 > `services/`, `database/`, `utils/`, `controllers/` bugün `apps/backend/` altında;
 > `pf/` → `apps/ui/`, `pemf-vet-web/` → `apps/web/`. **`apps/` önekini ekleyerek okuyun**
-> (bkz. [`KLASOR-YAPISI-PLANI.md`](KLASOR-YAPISI-PLANI.md)).
+> (bkz. [`KLASOR-YAPISI-PLANI.md`](FOLDER-LAYOUT-PLAN.md)).
 
 ---
 
@@ -217,7 +217,7 @@ mekanizma açısından artık geçerli değil.
 envanteri requirements'a karşı doğruluyor — envanter bayatlarsa **test kırılır**. Yani
 "elle yenile" işi değil, kapı işi.
 **AGPL'li `ultralytics` taşıyan bir üründe** envanterin eksik kalması ticari satışta
-doğrudan risk — bkz. [`AGPL-KARARI.md`](AGPL-KARARI.md).
+doğrudan risk — bkz. [`AGPL-KARARI.md`](AGPL-DECISION.md).
 
 ---
 

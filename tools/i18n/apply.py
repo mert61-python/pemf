@@ -29,7 +29,9 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.i18n import pull as cikar, catalog as katalog, common as ortak  # noqa: E402
+from tools.i18n import catalog as katalog
+from tools.i18n import common as ortak
+from tools.i18n import pull as cikar  # noqa: E402
 
 UYGULA_TS = Path(__file__).resolve().parent / "apply_ts.cjs"
 ANAHTAR = re.compile(r"[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+")
@@ -149,7 +151,7 @@ def py_uygula(dosya: str, metin: str, islemler: list[dict]) -> tuple[str, list[d
     if duzen and not any(
         isinstance(s, ast.ImportFrom)
         and s.module == "pemf_backend.common"
-        and any(al.name == "ceviri" for al in s.names)
+        and any(al.name == "translate" for al in s.names)
         for s in agac.body
     ):
         ithal = [s for s in agac.body if isinstance(s, (ast.Import, ast.ImportFrom))]

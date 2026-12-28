@@ -163,9 +163,7 @@ def test_KRITIK_test_adimi_JUNIT_uretir_ve_atlama_kapisi_ARDINDAN_kosar():
             for i, a in enumerate(adimlar)
             if i > i_test
             and _kapsar(a, isletim)
-            and re.search(
-                r"tools/ci/ci_sqlcipher_skip_gate\.py\s+" + re.escape(junit) + r"\b", str(a.get("run", ""))
-            )
+            and re.search(r"tools/ci/ci_sqlcipher_skip_gate\.py\s+" + re.escape(junit) + r"\b", str(a.get("run", "")))
         ]
         assert kapi, f"{isletim}: test adımından SONRA '{junit}' ile sqlcipher atlama kapısı KOŞMUYOR"
         assert all(a.get("continue-on-error") is not True for _, a in kapi), (

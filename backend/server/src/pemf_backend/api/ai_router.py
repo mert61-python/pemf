@@ -13,8 +13,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from pemf_backend.ai import ai_pro_target as ai_pro_hedef  # AI Pro hedef saglayicilari (kedi | fantom | petri)
 from pemf_backend.ai import ai_pro_drive_accounting as _surus_muhasebesi  # YS2 a (B1): seans kaydının gerçek sürüşü
+from pemf_backend.ai import ai_pro_target as ai_pro_hedef  # AI Pro hedef saglayicilari (kedi | fantom | petri)
 from pemf_backend.ai.ai_client import (
     ai_service_enabled,
     delegate_infer,
@@ -81,7 +81,6 @@ from pemf_backend.ai import (
     ai_gate_text,
     reply_priority,  # R4-B.4 / TE-10: CPU-yoğun AI döngüsü ACİL DURDUR'u bekletmesin
 )
-from pemf_backend.ai.image_domain import DomainMismatch as _ImgDomainMismatch
 
 # ⚠️ ASGARİ GİRDİ KAPILARI — TEK KAYNAK `ai/clinical_min.py` (denetim 2026-08-17).
 # Bu kapılar eskiden BURADA GÖMÜLÜ koddu, dolayısıyla `:8100` (auth-muaf, backend'i atlayan
@@ -89,6 +88,7 @@ from pemf_backend.ai.image_domain import DomainMismatch as _ImgDomainMismatch
 from pemf_backend.ai.clinical_min import AsgariGirdiYok as _AsgariGirdiYok
 from pemf_backend.ai.clinical_min import ckd_kapisi as _ckd_kapisi
 from pemf_backend.ai.clinical_min import vital_kapisi as _vital_kapisi
+from pemf_backend.ai.image_domain import DomainMismatch as _ImgDomainMismatch
 from pemf_backend.ai.panel_publish import PANEL_ADLARI as _PANEL_ADLARI
 from pemf_backend.ai.panel_publish import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
 from pemf_backend.ai.panel_publish import kok_gorseli_sec as _kok_gorseli_sec
@@ -4032,8 +4032,8 @@ def calibrate_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
 # Akış: kare al (kabin kamerası, sunucuda saklanır) → 4 köşeye dokun + sol / ön cm + lens → hesapla → kaydet (lens > 2 cm farkta AÇIK onay)
 # → doğrula (plaka başka yerde, 2 köşe) → fantom ayarı. Kayıt / doğrulama / fantom ayarı DENETİM İZİNE (append-only session_events).
 # ⚠️ Seans sürerken kalibrasyon DEĞİŞTİRİLMEZ (hedefler kayar) → 409. ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8).
-from pemf_backend.cabin import cabin_calibration_pack as _kk_paket_uclari  # noqa: E402
 from pemf_backend.cabin import cabin_calibration as _kk_uclari  # noqa: E402
+from pemf_backend.cabin import cabin_calibration_pack as _kk_paket_uclari  # noqa: E402
 
 ai_router.include_router(_kk_uclari.router)
 # KK1 (istem 65, Y323): kabin kalibrasyonu DIŞA / İÇE AKTARMA (tek zip, bayt bayt + sha256 künyesi) + kabin kimliği onayı — aynı yetki.

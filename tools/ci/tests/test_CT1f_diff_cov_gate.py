@@ -141,6 +141,24 @@ def test_KRITIK_UTF8_OLMAYAN_metin_dosyasi_farki_COKERTMEZ_KU2(tmp_path):
     assert fk.degisen_satirlar(t, d) == {"paket/çalış.py": {2}, "notlar.txt": {2}}
 
 
+def test_KRITIK_ad_degisikligi_SINIRI_asilinca_da_yalniz_degisen_satir_sayilir_C12(depo):
+    """Git `diff.renameLimit`i aşan taşımada eşlemeyi bırakır (yalnız uyarı): adı değişen dosyanın her satırı "yeni" olur. Sınır 1, taşınan 3."""
+    _g(depo, "config", "diff.renameLimit", "1")
+    for ad in ("bir", "iki", "uc"):
+        (depo / "paket" / f"{ad}.py").write_text("".join(f"{ad}_{i} = {i}\n" for i in range(20)), encoding="utf-8")
+    _g(depo, "add", "-A")
+    _g(depo, "commit", "-q", "-m", "once")
+    t = _g(depo, "rev-parse", "HEAD").strip()
+    for ad, yeni in (("bir", "one"), ("iki", "two"), ("uc", "three")):
+        _g(depo, "mv", f"paket/{ad}.py", f"paket/{yeni}.py")
+        p = depo / "paket" / f"{yeni}.py"
+        p.write_text(p.read_text(encoding="utf-8").replace(f"{ad}_7 = 7", f"{ad}_7 = 70"), encoding="utf-8")
+    _g(depo, "commit", "-qam", "tasima")
+    ham = _g(depo, "diff", "--name-status", t)
+    assert "R" not in {s[:1] for s in ham.splitlines()}, f"aparat: sınır aşılmadı, sınama boş: {ham}"
+    assert fk.degisen_satirlar(t, depo) == {f"paket/{a}.py": {8} for a in ("one", "two", "three")}
+
+
 def test_rapor_argumani_ve_araliklar():
     assert fk._rapor(r"C:\a\cov.xml:C:\kok") == (Path(r"C:\a\cov.xml"), Path(r"C:\kok"))
     assert fk._rapor("frontend/ui/coverage/lcov.info:frontend/ui") == (

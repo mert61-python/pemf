@@ -4712,7 +4712,7 @@ const relColor = (r: number) => (r >= 0.6 ? colors.success : r >= 0.4 ? colors.w
  * Kedi Organ 3B Lokalizasyon — kedi fotoğrafından 10 organın 3B konumu (YOLOseg+DLC+RTMPose+PnP).
  * Backend: POST /api/ai/vision/cat_organ → organ overlay + organ tablosu (3B koordinat + güven).
  */
-// ── Yara Kapanma (Scratch) — plan: guii/scratch-entegrasyon-plani.md v3 (§5) ─────────────────
+// ── Yara Kapanma (Scratch) — plan: docs/scratch-integration-plan.md v3 (§5) ─────────────────
 // TEK girdi → ÇOKLU görsel çıktı; butonlu galeri (dikey istif DEĞİL — 6 görsel ekranı kaydırır).
 // TIF gerçekleri (plan v2 §2/11, ÖLÇÜLDÜ): tarayıcı/RN Image TIF RENDER EDEMEZ ve shrinkForUpload
 // (a) TIFF decode edemez (b) 1500px JPEG'e küçültür — µm/mm² ÖLÇÜMÜNÜ BOZAR. Bu modül shrink'i
