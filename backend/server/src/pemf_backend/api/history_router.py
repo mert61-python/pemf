@@ -22,7 +22,7 @@ from pemf_backend.database import mt_duzeltme
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.akim_olcumu import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
-from pemf_backend.session import bobin_ayarlari
+from pemf_backend.session import bobin_ayarlari, history_search
 from pemf_backend.session.seans_durum import (
     durum_etiketi,
     hedef_etiketi,
@@ -180,18 +180,30 @@ def get_pdf_gen():
 
 
 @router.get("/")
-def get_history(request: Request, limit: int = 100, cursor: int = None, db=Depends(get_db)):
+def get_history(
+    request: Request,
+    limit: int = 100,
+    cursor: int = None,
+    q: str = Query("", max_length=200, description="Hasta adı, not ya da tarih; BÜTÜN geçmişte aranır (BG8)"),
+    db=Depends(get_db),
+):
     """Seans geçmişini listele (audit B-8.2: keyset/cursor pagination).
 
     - `limit`: sayfa boyutu (varsayılan 100).
     - `cursor`: bir önceki sayfanın SON öğesinin `id`'si → ondan ESKİ seanslar (sonraki sayfa).
       Verilmezse en yeni `limit` seans döner (ilk sayfa). "Sonraki sayfa var mı" = dönen kayıt == limit.
     Geriye uyumlu: eski istemci `cursor` göndermez → eski davranış (en yeni `limit`).
-    SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profil`); bildirmeyen eski istemci süzgeçsiz."""
+    SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profil`); bildirmeyen eski istemci süzgeçsiz.
+    BG8: `q` verilirse yalnız eşleşenler — yüklenmiş sayfada değil bütün geçmişte aranır; sayfalama aynı (`cursor` = son öğenin id'si)."""
     from pemf_backend.database.profil import istek_profili
 
     try:
-        sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request))
+        if q.strip():
+            sessions = history_search.find_sessions(
+                db, q, limit=limit, before_id=cursor, profile=istek_profili(request)
+            )
+        else:
+            sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request))
         # KT1c (istem 89 · Y411): satırın başlatma türü rozeti + bobin ayarlıysa değer aralığı (detay / PDF ile aynı kaynak).
         return [bobin_ayarlari.liste_satiri(s) for s in sessions]
     except Exception as e:

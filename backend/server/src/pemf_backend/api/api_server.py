@@ -6753,7 +6753,10 @@ def sensor_konumu_canli_ekle(request: Request, govde: SensorKonumuGovde):
     db = _get_treatment_db()
     if db is None:
         raise HTTPException(status_code=503, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
-    kimlik = db.sensor_konumu_ekle(int(db_id), time.time(), **alan)
+    # BG6: sensör taşındı → o ana kadarki ölçümler ÖNCEKİ konumun satırı olarak kapanır; yeni konumun ortalaması sıfırdan başlar.
+    an = time.time()
+    _emit_minute_averages(an - 0.001)
+    kimlik = db.sensor_konumu_ekle(int(db_id), an, **alan)
     _iz.kimlikli_yaz(request, "history.sensorKonumu", scope=f"id={db_id}", item_count=1, detail={"islem": "canli"})
     return {"status": "success", "id": kimlik}
 

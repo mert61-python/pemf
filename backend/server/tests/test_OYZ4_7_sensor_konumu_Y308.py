@@ -392,7 +392,8 @@ def test_KRITIK_gecmis_EKLE_DUZELT_SIL_detayda_dilimler_CSV_de_ayni_tablo(db, mo
     sid = _seans(db)
     rid = db.start_coil_run(sid, 1, started_epoch=1000.0, frequency_hz=100, duty_percent=50, phase=0, hw_type="STM")
     db.end_coil_run(rid, 1600.0)
-    db.add_sensor_samples_batch(sid, [{"coil_id": "6", "sample_ts": 1300.0, "magnetic_field_mt": 2.2}])
+    # BG6 (2.4.4): satır 60 sn'lik ortalamadır → 1250'ye düzeltilen konumun dilimine ancak penceresi (1260–1320) içindeyse girer
+    db.add_sensor_samples_batch(sid, [{"coil_id": "6", "sample_ts": 1320.0, "magnetic_field_mt": 2.2}])
     r = h.sensor_konumu_ekle(
         sid, _istek(), sk.SensorKonumuGovde(solCm=10, onCm=20, yukseklikCm=3, notMetni="A1", zamanEpoch=1200.0), db=db
     )
