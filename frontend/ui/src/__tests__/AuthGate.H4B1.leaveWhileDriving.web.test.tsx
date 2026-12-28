@@ -142,6 +142,29 @@ it("KRİTİK: onaylanınca bobinler ÖNCE durur, sonra siteden çıkılır; tara
   expect(unloadAsked()).toBe(false);
 });
 
+it("KRİTİK (yenilenmiş sayfa): geçmişte uygulamanın eski kaydı kalmışsa o da geçilir, siteden çıkılır; geride sayfa yoksa geri tuşu serbesttir", async () => {
+  window.history.pushState({ id: "uygulama" }, "");
+  go.mockRestore();
+  await draw(base, running);
+  await back();
+  await s.testIdTikla("onay-penceresi-onay");
+  await draw(base, idle);
+  for (let i = 0; i < 6; i++) await act(async () => { jest.advanceTimersByTime(20); });
+  expect(window.history.state?.id).not.toBe("uygulama");
+  await act(async () => { jest.advanceTimersByTime(2000); });
+  expect(guarded()).toBe(false);
+});
+
+it("çıkılamadıysa ve bobinler hâlâ çalışıyor görünüyorsa koruma geri gelir", async () => {
+  await draw(base, running);
+  await back();
+  await s.testIdTikla("onay-penceresi-onay");
+  window.history.replaceState({ id: "uygulama" }, ""); // geride sayfa yoktu, bekçi kaydı tükendi
+  await act(async () => { jest.advanceTimersByTime(2000); });
+  expect(guarded()).toBe(true);
+  expect(unloadAsked()).toBe(true);
+});
+
 it("bobinler durduktan sonra soru çıkmaz", async () => {
   await draw(base, running);
   await draw(base, idle);

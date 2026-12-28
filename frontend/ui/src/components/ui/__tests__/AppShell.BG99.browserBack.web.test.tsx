@@ -90,6 +90,9 @@ const back = async () => {
   await s.bosalt();
 };
 const wait = (ms: number) => act(async () => { now += ms; jest.advanceTimersByTime(ms); });
+/** Art arda geri gidişlerin tamamı biter. */
+const settle = async () => { for (let i = 0; i < 6; i++) await act(async () => { jest.advanceTimersByTime(20); }); };
+const insideApp = () => window.history.state?.id === "uygulama";
 const guarded = () => window.history.state?.pemfBackGuard === true;
 const dialog = () => document.querySelector('[data-testid="onay-penceresi"]')?.textContent ?? null;
 const unloadAsked = () => {
@@ -122,6 +125,33 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     expect(unloadAsked()).toBe(false);
     await wait(2000); // geride sayfa yoktu, uygulama açık kaldı → koruma geri gelir
     expect(unloadAsked()).toBe(true);
+  });
+
+  // Yenilenen sayfada yönlendirici bekçi kaydının işaretini siler, kabuk yenisini ekler: geçmişte uygulamanın fazladan kaydı kalır.
+  it("KRİTİK (yenilenmiş sayfa): onaydan sonra kalan eski kayıtlar da geçilir, siteden çıkılır", async () => {
+    window.history.pushState({ id: "uygulama" }, "");
+    go.mockRestore();
+    mockLive = { snapshot: running };
+    await draw("dashboard");
+    await back();
+    await s.testIdTikla("onay-penceresi-onay");
+    await settle();
+    expect(insideApp()).toBe(false);
+  });
+
+  it("yenilenmiş sayfa, boşta: ikinci basış eski kaydı da geçer ve çıkar; geride sayfa yoksa koruma geri gelir", async () => {
+    window.history.pushState({ id: "uygulama" }, "");
+    go.mockRestore();
+    await draw("dashboard");
+    await back();
+    expect(mockToast).toHaveBeenCalledTimes(1);
+    expect(insideApp()).toBe(true);
+    await back();
+    await settle();
+    expect(insideApp()).toBe(false);
+    expect(mockToast).toHaveBeenCalledTimes(1);
+    await wait(2000);
+    expect(guarded()).toBe(true);
   });
 
   it("KRİTİK (geç gelen veri): seans ekran açıldıktan sonra başlarsa da sorulur", async () => {

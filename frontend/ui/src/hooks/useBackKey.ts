@@ -44,26 +44,37 @@ const closeOpenWindow = (): boolean => {
   return true;
 };
 
-/** Bobinler çalışırken / durumu belirsizken siteden çıkış koruması. Dönen ref basış ANINDAKİ durumu taşır: seans sonradan başlar / biter. */
-function useLeaveProtection() {
+/**
+ * Bobinler çalışırken / durumu belirsizken siteden çıkış koruması. Dönen ref basış ANINDAKİ durumu taşır: seans sonradan başlar / biter.
+ * `always`: bekçi kaydı boştayken de durur (kabuk). Geride sayfa olmadığı için çıkılamadıysa koruma süre dolunca geri gelir.
+ */
+function useLeaveProtection(always: boolean) {
   const { t } = useTranslation();
   const guardTeardown = useTeardownGuard();
   const driving = useDonanimSuruluyorYaDaBelirsiz();
   const leaving = useRef(false);
+  const guardWanted = useRef(always);
+  guardWanted.current = always || driving;
+
+  const leaveSite = useCallback((steps: number) => {
+    leaving.current = true; // çıkış istendi: tarayıcı ayrıca sormasın
+    setTimeout(() => {
+      leaving.current = false;
+      if (guardWanted.current) placeGuard();
+    }, EXIT_WINDOW_MS);
+    window.history.go(-steps);
+  }, []);
 
   /** Sorar, onaylanınca önce durdurur, sonra siteden çıkar. */
   const leaveWhileDriving = useCallback(async () => {
     const ok = await guardTeardown(t("kabuk.geri.eylemAdi"), {
       confirmWhenIdle: { title: t("guvenlik.teardown.calisiyorOlabilir"), body: t("kabuk.geri.belirsizGovde"), confirmLabel: t("guvenlik.teardown.yineDeCik") },
     });
-    if (!ok) return;
-    leaving.current = true; // sorusu soruldu, tarayıcı ikinci kez sormasın
-    setTimeout(() => { leaving.current = false; }, EXIT_WINDOW_MS); // geride sayfa yoksa çıkılmaz, koruma sürer
-    window.history.go(-2); // bekçi kaydı + sayfanın kendi kaydı
-  }, [guardTeardown, t]);
+    if (ok) leaveSite(2); // bekçi kaydı + sayfanın kendi kaydı
+  }, [guardTeardown, leaveSite, t]);
 
-  const leave = useRef({ driving, leaveWhileDriving });
-  leave.current = { driving, leaveWhileDriving };
+  const leave = useRef({ driving, leaveSite, leaveWhileDriving });
+  leave.current = { driving, leaveSite, leaveWhileDriving };
 
   // Seans hangi anda başlarsa başlasın (uyarının 2 sn'lik boşluğu dahil) bekçi beklemeden konur: dokunuştan hemen sonra eklenen kaydı
   // tarayıcı atlamaz.
@@ -76,15 +87,26 @@ function useLeaveProtection() {
     const onUnload = (event: BeforeUnloadEvent) => {
       if (leave.current.driving && !leaving.current && !backendBuMakinede()) event.preventDefault();
     };
+    // Sayfa her yenilendiğinde yönlendirici eski bekçi kaydının işaretini siler ve geçmişte uygulamanın bir kaydı fazla kalır; çıkarken
+    // onlar da geçilir. Çağıranın dinleyicisinden önce kurulur, çıkış sırasında o çalışmaz.
+    const passOldEntries = (event: PopStateEvent) => {
+      if (!leaving.current) return;
+      event.stopImmediatePropagation();
+      window.history.back();
+    };
     window.addEventListener("beforeunload", onUnload);
-    return () => window.removeEventListener("beforeunload", onUnload);
+    window.addEventListener("popstate", passOldEntries, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      window.removeEventListener("popstate", passOldEntries, true);
+    };
   }, []);
   return leave;
 }
 
 /** Kabuk çizilmeyen ekranların çıkış koruması (hiçbir şey çizmez); kabukla birlikte KURULMAZ. */
 export function LeaveGuard(): null {
-  const leave = useLeaveProtection();
+  const leave = useLeaveProtection(false);
   useEffect(() => {
     if (!inBrowser()) return undefined;
     const onPop = (event: PopStateEvent) => {
@@ -102,7 +124,7 @@ export function LeaveGuard(): null {
 export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteChange: (route: RouteKey) => void): void {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const leave = useLeaveProtection();
+  const leave = useLeaveProtection(true);
   const lastPress = useRef(0);
 
   /** Dönen değer: basış burada karşılandı mı (`false` = çıkışa bırakılır). */
@@ -142,7 +164,10 @@ export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteCh
         if (atHome && leave.current.driving) void leave.current.leaveWhileDriving();
         else {
           const before = lastPress.current;
-          now.current.press();
+          if (!now.current.press()) {
+            leave.current.leaveSite(1);
+            return;
+          }
           if (atHome && lastPress.current !== before) {
             // Uyarı göründü: bekçi süre dolana dek konmaz, bu sürede ikinci basış tarayıcıya kalır.
             timer = setTimeout(placeGuard, EXIT_WINDOW_MS);
