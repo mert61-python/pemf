@@ -472,8 +472,8 @@
    "dosya": "backend/server/src/pemf_backend/session/seans_durum.py",
    "ifade": "ceviri.t(neden_anahtari)",
    "onek": "seans.durdurmaNedeni.",
-   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku", "kart_reddetti", "cikista"],
-   "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (`session_parameters.durdurma_nedeni`, `pemf_backend.ai.ai_pro_surus_muhasebesi.NEDENLER`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (9 kod: AI Pro 3 + ACİL DURDUR kesinti 6 — `api_server.ACIL_DURDURMA_NEDENLERI`, DY-2 / SHP-21 / BG67 / BG91; INC-D-31), bilinmeyen kod etikete eklenmez"
+   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku", "kart_reddetti", "cikista", "olcum_yavas"],
+   "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (`session_parameters.durdurma_nedeni`, `pemf_backend.ai.ai_pro_surus_muhasebesi.NEDENLER`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (10 kod: AI Pro 4 + ACİL DURDUR kesinti 6 — `api_server.ACIL_DURDURMA_NEDENLERI`, DY-2 / SHP-21 / BG67 / BG91; INC-D-31), bilinmeyen kod etikete eklenmez"
   },
   {
    "yuzey": "arayuz",

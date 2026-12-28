@@ -33,6 +33,7 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 
 from pemf_backend.common import ceviri
+from pemf_backend.common.turkce_metin import arama_katla
 
 # ⚠️ SQLCipher + sqlite3 istisna demetleri TEK KAYNAKTAN. Bu adlar MODUL DUZEYIDIR ve
 # tasinan `except` dallarinda kullanilir; goturulmezse `NameError` olur ve TAM SUIT bunu
@@ -534,6 +535,30 @@ class SeansKarisimi:
             self.logger.error(f"Seans sonlandırma hatası: {e}")
             raise
 
+    #: Seansın hasta adı (ad + soyad), arama anahtarı biçiminde: Türkçe-doğru küçük harf, tek boşluk.
+    _SESSION_NAME_KEY = (
+        "pemf_arama_katla(COALESCE(sp_name.parameter_value, ts.patient_name, '') || ' ' || "
+        "COALESCE(sp_surname.parameter_value, ''))"
+    )
+
+    @staticmethod
+    def _register_name_folding(conn) -> None:
+        conn.create_function("pemf_arama_katla", 1, arama_katla)
+
+    def patients_in_sessions_named(self, name: str) -> set:
+        """Bu adla yazılmış KİMLİKLİ seansların hasta kimlikleri; defterden silinmiş hastanınki de. Okuma hatası yükselir."""
+        with self._get_connection() as conn:
+            self._register_name_folding(conn)
+            rows = conn.execute(
+                "SELECT DISTINCT pt.patient_uuid FROM treatment_sessions ts JOIN patients pt ON ts.patient_id = pt.id "
+                "LEFT JOIN session_parameters sp_name ON ts.id = sp_name.session_id AND sp_name.parameter_name = 'patient_name' "
+                "LEFT JOIN session_parameters sp_surname ON ts.id = sp_surname.session_id "
+                "AND sp_surname.parameter_name = 'patient_surname' "
+                f"WHERE COALESCE(pt.patient_uuid, '') != '' AND {self._SESSION_NAME_KEY} = ?",
+                (arama_katla(name),),
+            ).fetchall()
+        return {r[0] for r in rows}
+
     def get_session_history(
         self,
         limit: int = 100,
@@ -544,6 +569,8 @@ class SeansKarisimi:
         internal_full: bool = False,
         session_ids=None,
         profil: str = None,
+        patient_uuid: str = None,
+        unidentified_name: str = None,
     ) -> List[Dict]:
         """
         Tedavi geçmişini getir
@@ -555,6 +582,8 @@ class SeansKarisimi:
             treatment_mode: Tedavi modu filtresi
             before_id: audit B-8.2 keyset (cursor) pagination — verilirse yalnız bu id'den ESKİ
                        (daha küçük id) seanslar döner. Bir sonraki sayfa için: son öğenin id'sini geçir.
+            patient_uuid: yalnız bu hastanın seansları; `unidentified_name` de verilirse bu adla yazılmış KİMLİKSİZ eski seanslar da
+                       (hangi adın verileceğini `database/patient_identity.py` bilir)
 
         INC-D-69 (Y704): `patient_uuid` = hastanın kimliği (TE-7 bağı; kimliksiz / eski seansta None) — aynı adlı iki hayvanın seansları
         ADLA ayrılamaz. `treatment_duration` = başlatmada PLANLANAN dakika; seans ortasında süre değiştiyse None (eski plan yanıltır).
@@ -644,6 +673,15 @@ class SeansKarisimi:
                 if before_id is not None:
                     query += ' AND ts.id < ?'
                     params.append(int(before_id))
+
+                if patient_uuid is not None:
+                    owner = "pt.patient_uuid = ?"
+                    params.append(patient_uuid)
+                    if unidentified_name:
+                        self._register_name_folding(conn)
+                        owner += f" OR (COALESCE(pt.patient_uuid, '') = '' AND {self._SESSION_NAME_KEY} = ?)"
+                        params.append(arama_katla(unidentified_name))
+                    query += f' AND ({owner})'
 
                 # DENETIM P3: cagiranlar (CSV export, PDF) istenen id kumesini SQL'e HIC
                 # gecirmiyor; 10.000 satirlik tam sonucu 11 LEFT JOIN ile cekip Python'da

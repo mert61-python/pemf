@@ -160,6 +160,7 @@ DURDURMA_NEDENLERI: dict[str, str] = {
     "plaka_kaydi": "seans.durdurmaNedeni.plaka_kaydi",
     "plaka_dogrulanamadi": "seans.durdurmaNedeni.plaka_dogrulanamadi",
     "hedef_kaybi": "seans.durdurmaNedeni.hedef_kaybi",
+    "olcum_yavas": "seans.durdurmaNedeni.olcum_yavas",  # Y782
     "operator_acil": "seans.durdurmaNedeni.operator_acil",
     "kart_koptu": "seans.durdurmaNedeni.kart_koptu",
     "kart_zaman_asimi": "seans.durdurmaNedeni.kart_zaman_asimi",

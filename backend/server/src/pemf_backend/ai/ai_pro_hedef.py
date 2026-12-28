@@ -31,6 +31,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
+from pemf_backend.ai import ai_pro_measurement_time as _olcum_suresi
 from pemf_backend.common import ceviri
 
 
@@ -111,7 +112,8 @@ class KediSaglayici:
         GİRMEZ (panel sözleşmesi: kedi meta'sı BOŞ)."""
         from pemf_backend.api import ai_router as air
 
-        isaret_tazele(frame_bgr)
+        if not _olcum_suresi.short_now():  # Y782: yavaş bilgisayarda sürüş
+            isaret_tazele(frame_bgr)
         air._kedi_organ_izi.organlar = None
         air._kedi_organ_izi.duzlem = None
         sonuc = None
@@ -1120,6 +1122,10 @@ class _EmCvSaglayici:
         #: INC-B-4: seans turu sayacı — ilk tur ve her `plate_grid.SURUS_SIFIR_YOKLAMA_TUR` turda bir varsayılan kademe ÖNCE denenir
         #: (gevşek kademe yapışmaz); `odak_ayarla` sıfırlar. `_son_kademe` SIFIRLANMAZ: seans taze hazırlığın kabulüyle başlar.
         self._kademe_turu = 0
+        #: Y782: kısa ölçümde art arda ızgarası kapıdan geçmeyen ölçüm sayısı (`plate_grid.kisa_kademe_sirasi`).
+        self._kademe_kayip = 0
+        #: Y782: fantomun son bulunduğu yöntem (`phantom_detection.detect_method`) — kısa ölçüm önce onu dener.
+        self._son_yontem = ""
 
     # ── alt sınıf sözleşmesi ────────────────────────────────────────────────────────────
     def _yukleyici(self):
@@ -1305,7 +1311,10 @@ class _EmCvSaglayici:
         """Kareden hedefi bul → kedi ile AYNI 8'li tuple sözleşmesi."""
         from pemf_backend.api import ai_router as air
 
-        isaret_tazele(frame_bgr)
+        # Y782: KISA ölçümde (yavaş bilgisayarda sürüş) işaret pozu tazelenmez — kameranın oynadığını kare başına sabit sahne denetimi
+        # yine keser (`kamera_oynamis`); hat kendi kısaltmasını yapar (`_pipeline_kur`).
+        if not _olcum_suresi.short_now():
+            isaret_tazele(frame_bgr)
         cache = self._onbellek()
         pl = self._pipeline_kur(cache)
         try:
@@ -1318,6 +1327,7 @@ class _EmCvSaglayici:
         _kademe = getattr(pl, "kabul_kademesi", None)
         if _kademe is not None:
             self._son_kademe = _kademe  # R4-B.4
+        self._kademe_kayip = 0 if _kademe is not None else self._kademe_kayip + 1
 
         # Kare boyutu `pxn` (kare-oranlı hedef merkezi) için. ⚠️ SAVUNMALI okuma: boyutu
         # olmayan bir girdi lokalizasyonun TAMAMINI çökertmesin — `pxn` yalnız SUNUM alanıdır,
@@ -1325,6 +1335,8 @@ class _EmCvSaglayici:
         _boyut = getattr(frame_bgr, "shape", None)
         _kare_h, _kare_w = (int(_boyut[0]), int(_boyut[1])) if _boyut else (0, 0)
         basarili = bool(getattr(result, "success", False))
+        if basarili:
+            self._son_yontem = str((getattr(result, "phantom_detection", None) or {}).get("detect_method") or "")
         hata = (getattr(result, "error", "") or "").strip()
         # Özne (fantom/plaka) kadrajda mı? Bu ayrım operatöre NE YAPACAĞINI söyler: özne yoksa
         # yerleşim, varsa açı/ışık/işaret sorunu (kedi hattındaki `kedi_var` mandalının karşılığı).
@@ -1546,7 +1558,7 @@ class _EmCvSaglayici:
 
         try:
             # I18NI-A3.3: önizleme döngüsü istek DIŞI → cihaz dili (`arayuz_dili.json`; yoksa tr = bugünkü görünüm).
-            paneller = pl.render_panels(ctx, result, lang=ceviri.etkin_dil())
+            paneller = pl.render_panels(ctx, result, lang=ceviri.etkin_dil(), only=self.onizleme_paneli)
             return _onizleme_karesi(paneller.get(self.onizleme_paneli), ctx)
         except Exception:
             air.logger.debug("%s overlay üretilemedi", self.ad, exc_info=True)
@@ -1589,6 +1601,8 @@ class FantomSaglayici(_EmCvSaglayici):
             secili_kamera_indeksi(),
             secili_kamera_kimligi(),
         )
+        pl.kisa_olcum = _olcum_suresi.short_now()
+        pl.ayar_gudumlu_once = self._son_yontem == "kd_ayar_gudumlu"
         return pl
 
     def _ozne_yok_hatalari(self) -> tuple:
@@ -1687,7 +1701,10 @@ class PetriSaglayici(_EmCvSaglayici):
 
         # INC-B-4: seansın İLK turunda ve her SURUS_SIFIR_YOKLAMA_TUR turda bir (0, son) — ışık düzelince son kabul 0'a döner.
         pl.kademe_sirasi = None
-        if self.odak_ayari:
+        pl.kisa_olcum = _olcum_suresi.short_now()
+        if pl.kisa_olcum:
+            pl.kademe_sirasi = plate_grid.kisa_kademe_sirasi(self._son_kademe, self._kademe_kayip)
+        elif self.odak_ayari:
             sifir = self._kademe_turu % plate_grid.SURUS_SIFIR_YOKLAMA_TUR == 0
             self._kademe_turu += 1
             pl.kademe_sirasi = plate_grid.surus_kademe_sirasi(self._son_kademe, sifir_once=sifir)

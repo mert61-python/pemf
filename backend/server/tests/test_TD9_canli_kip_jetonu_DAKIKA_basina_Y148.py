@@ -55,7 +55,10 @@ class _Seg:
         self.kedi = 1
 
     def predict(self, **k):
-        return [SimpleNamespace(boxes=[0] * self.kedi, masks=None)]
+        kutu = SimpleNamespace(
+            cls=[0], conf=[0.9], xyxy=[[4, 4, 28, 40]]
+        )  # gerçek hattın alanları (numaralı bulgu listesi okur)
+        return [SimpleNamespace(boxes=[kutu] * self.kedi, masks=None)]
 
 
 @pytest.fixture()

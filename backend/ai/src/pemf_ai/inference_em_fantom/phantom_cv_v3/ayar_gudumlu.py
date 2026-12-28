@@ -46,6 +46,10 @@ ACMA_MM = 2.0
 #: GrabCut'ın çalıştığı en büyük ROI kenarı (px; hız — hocanın `_grabcut_phantom`'ı 400).
 GRABCUT_KENAR_PX = 480
 GRABCUT_YINELEME = 6
+#: Y782: KISA olcumde (yavas bilgisayar, AI Pro surusu) gövde kabaca bulunur — tümör konumu GrabCut'tan GELMEZ (küme maskesinden), gövde
+#: yalnız denetimlere (boy ±%20, koyuluk) girer. Ölçüm: `DENETIM\SURUM-244.md` DS4.
+KISA_GRABCUT_KENAR_PX = 240
+KISA_GRABCUT_YINELEME = 3
 GRABCUT_TOHUM = 0
 #: GrabCut renk uzayı: Lab, parlaklık × `PARLAKLIK_AGIRLIGI`, renk (a*, b*) × `RENK_AGIRLIGI` — krem silikon gri zeminden RENKLE (b*
 #: 7–9 ↔ 2–3, FK1 ölçümü), gölgeden PARLAKLIKLA ayrılır. FK1 taraması (31 kare): BGR → P2 5 / 12, Lab 0,5 / 3 → 11 / 12 ve P1 10 / 10.
@@ -75,7 +79,7 @@ def yerel_mm_px(harita, px, y_mm: float, olcek: float = 1.0) -> float | None:
     return mm if np.isfinite(mm) and mm > 0 else None
 
 
-def _govde(img, kume, zarf_pay_px: float, dis_pay_px: float, acma_px: float):
+def _govde(img, kume, zarf_pay_px: float, dis_pay_px: float, acma_px: float, kisa: bool = False):
     """Kümeden tohumlanan GrabCut (ROI + küçültme) → gövde maskesi (tam kare boyutu) ya da None."""
     h, w = kume.shape
     ys, xs = np.nonzero(kume)
@@ -83,7 +87,7 @@ def _govde(img, kume, zarf_pay_px: float, dis_pay_px: float, acma_px: float):
     rx0, ry0 = max(0, int(xs.min()) - pad), max(0, int(ys.min()) - pad)
     rx1, ry1 = min(w, int(xs.max()) + pad + 1), min(h, int(ys.max()) + pad + 1)
     roi = _renk_agirlikli(img[ry0:ry1, rx0:rx1])
-    s = min(1.0, GRABCUT_KENAR_PX / float(max(roi.shape[:2])))
+    s = min(1.0, (KISA_GRABCUT_KENAR_PX if kisa else GRABCUT_KENAR_PX) / float(max(roi.shape[:2])))
     roi_s = cv2.resize(roi, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
     kume_s = cv2.resize(kume[ry0:ry1, rx0:rx1], (roi_s.shape[1], roi_s.shape[0]), interpolation=cv2.INTER_NEAREST)
     if not kume_s.any():  # küçültmede küme kayboldu (çok küçük leke, çok büyük ROI) → gövde kurulamaz
@@ -97,7 +101,8 @@ def _govde(img, kume, zarf_pay_px: float, dis_pay_px: float, acma_px: float):
     bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
     cv2.setRNGSeed(GRABCUT_TOHUM)  # GrabCut'ın GMM başlangıcı OpenCV RNG'sine bağlı → aynı karede AYNI sonuç (ölçüldü: tohumsuz ±%5 boy)
     try:
-        cv2.grabCut(roi_s, gm, None, bgd, fgd, GRABCUT_YINELEME, cv2.GC_INIT_WITH_MASK)
+        yineleme = KISA_GRABCUT_YINELEME if kisa else GRABCUT_YINELEME
+        cv2.grabCut(roi_s, gm, None, bgd, fgd, yineleme, cv2.GC_INIT_WITH_MASK)
     except cv2.error:  # arka plan örneği yok (ROI'nin tamamı olası ön plan — fantom görüntü kenarında / kare küçük) → fail-closed
         return None
     on = (((gm == cv2.GC_FGD) | (gm == cv2.GC_PR_FGD)).astype(np.uint8)) * 255
@@ -117,7 +122,8 @@ def _daire(r: float) -> np.ndarray:
     return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
 
 
-def tespit(img, harita, ust_y_mm: float, boy_mm, olcek: float = 1.0, cfg: TumorDetectCfg | None = None) -> TumorDetectResult | None:
+def tespit(img, harita, ust_y_mm: float, boy_mm, olcek: float = 1.0, cfg: TumorDetectCfg | None = None,
+           kisa: bool = False) -> TumorDetectResult | None:
     """Ayar güdümlü tespit (modül belgesi). `img` düzeltilmiş kare, `harita` `DuzlemHaritasi`, `ust_y_mm` fantom üst yüzü (taban + kalınlık),
     `boy_mm` ayardaki (uzun, kısa) boy. Tümör kümesi bulunamazsa None (çağıran hocanın yoluna devam eder)."""
     cfg = cfg or TumorDetectCfg()
@@ -141,7 +147,7 @@ def tespit(img, harita, ust_y_mm: float, boy_mm, olcek: float = 1.0, cfg: TumorD
     kume = np.zeros(navy.shape, np.uint8)
     for c, _m, _d in secilen:
         kume |= c["mask"]
-    govde = _govde(img, kume, ZARF_PAYI_MM / mm_px, 0.5 * uzun / mm_px, ACMA_MM / mm_px)
+    govde = _govde(img, kume, ZARF_PAYI_MM / mm_px, 0.5 * uzun / mm_px, ACMA_MM / mm_px, kisa)
     if govde is None:
         return None
     tumorler = [r for r in (_region(c["mask"], TUMOR, "tumor") for c, _m, _d in secilen) if r is not None]

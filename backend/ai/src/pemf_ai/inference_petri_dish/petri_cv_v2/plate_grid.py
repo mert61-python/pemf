@@ -132,6 +132,23 @@ SURUS_KADEME_EN_COK = 2
 SURUS_SIFIR_YOKLAMA_TUR = 5
 
 
+#: ECC hizalamasinin en buyuk kenari (px) ve yineleme siniri.
+ECC_KENAR_PX = 700
+ECC_YINELEME = 200
+#: Y782: KISA olcumde (yavas bilgisayar, AI Pro surusu) ECC'nin kenari. 350 px gercek kenar karesinde (12_plaka_halkakenari_P) kuyuyu 2,0 mm
+#: kaydiriyordu, 500 px 0,0 mm; tek cekirdekte sure ayni (~1,0-1,1 sn). Olcum: `DENETIM\SURUM-244.md` DS4.
+KISA_ECC_KENAR_PX = 500
+KISA_ECC_YINELEME = 50
+
+
+def kisa_kademe_sirasi(son, kayip_tur: int = 0) -> tuple[int, ...]:
+    """Y782: KISA olcumde olcum basina TEK kademe — son kabul edilen; kapidan gecmezse sonraki olcum siradaki kademeyi dener
+    (`kayip_tur` = art arda gecmeyen olcum sayisi). Varsayilan yoklamasi (INC-B-4) yok: yoklama turu bosa giderse yavas bilgisayarda
+    konum 8 sn sinirina dayanir."""
+    sira = surus_kademe_sirasi(son)
+    return (sira[int(kayip_tur) % len(sira)],)
+
+
 def surus_kademe_sirasi(son, sifir_once: bool = False) -> tuple[int, ...]:
     """R4-B.4: surus sirasindaki kademe sirasi — SON KABUL edilen kademe once (isik seans boyunca cogunlukla ayni: tek izgarada kabul),
     sonra varsayilan (0; hicbiri gecmezse bugunku neden / olcu varsayilan maskeden); son kabul 0 / bilinmiyor / gecersizse 0 ve 1.
@@ -378,13 +395,14 @@ def _ransac_refine(H, spec, cands, pitch_px):
     return best
 
 
-def _ecc_refine(H, spec, region_mask, pink, roi) -> tuple[np.ndarray, bool]:
-    """Sentetik kuyucuk sablonu ile pembe maskeyi hizala (MOTION_HOMOGRAPHY)."""
+def _ecc_refine(H, spec, region_mask, pink, roi, *, kisa: bool = False) -> tuple[np.ndarray, bool]:
+    """Sentetik kuyucuk sablonu ile pembe maskeyi hizala (MOTION_HOMOGRAPHY). `kisa` (Y782): kucuk karede, daha az yinelemeyle."""
+    kenar_px, yineleme = (KISA_ECC_KENAR_PX, KISA_ECC_YINELEME) if kisa else (ECC_KENAR_PX, ECC_YINELEME)
     x0, y0, x1, y1 = roi
     target = pink[y0:y1, x0:x1].astype(np.float32) / 255.0
     if target.size == 0:
         return H, False
-    a = min(1.0, 700.0 / max(target.shape))
+    a = min(1.0, float(kenar_px) / max(target.shape))
     if a < 1:
         target = cv2.resize(target, None, fx=a, fy=a, interpolation=cv2.INTER_AREA)
     A = np.array([[a, 0, -a * x0], [0, a, -a * y0], [0, 0, 1]], np.float64)
@@ -406,7 +424,7 @@ def _ecc_refine(H, spec, region_mask, pink, roi) -> tuple[np.ndarray, bool]:
 
     W = A @ H @ np.linalg.inv(Tm)
     W = (W / W[2, 2]).astype(np.float32)
-    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, yineleme, 1e-6)
     try:
         if abs(W[2, 0]) < 1e-9 and abs(W[2, 1]) < 1e-9:     # affine baslangic
             _, Wa = cv2.findTransformECC(templ, target, W[:2].copy(),
@@ -511,7 +529,8 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
                        a1_corner: str = "auto",
                        izgara_denetimi=None,
                        pembe_esigi: tuple[int, int] = PEMBE_ESIGI,
-                       on_denetim=None) -> PlateGridResult:
+                       on_denetim=None,
+                       kisa: bool = False) -> PlateGridResult:
     """Goruntudeki cok kuyucuklu plakanin TUM kuyucuklarini dondur.
 
     Args:
@@ -524,6 +543,8 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
         pembe_esigi: besiyeri maskesinin (doygunluk, parlaklik) alt esikleri — varsayilan AYNEN; kademe `detect_plate_wells_kademeli`.
         on_denetim: (TE-6b) opsiyonel `(H_ilk, kuyu_plaka_mm) -> bool` — maskenin ILK homografisi plaka olcusune makul degilse pahali
             adim (YOLO aday + RANSAC + ECC) KOSMAZ, `plate_geometry` doner. Yalniz gevsek kademelerde verilir (maliyet suzgeci).
+        kisa: (Y782) yavas bilgisayarda AI Pro surusu — ECC yalniz sivi puani en iyi varsayimda ve kucuk karede (`KISA_ECC_KENAR_PX`);
+            YOLO adayi aranmaz (Hough + ECC kalir). Kapilar AYNEN.
     """
     if plate_type not in PLATE_SPECS:
         return PlateGridResult(False, error=f"unknown_plate_type:{plate_type}")
@@ -557,7 +578,7 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     # SESSIZ kalmaz: `yolo_candidates_failed` uyarisi + `n_yolo_candidates = 0` (makullik kapisi dogrulanmis aday ister).
     yolo_hata = None
     try:
-        cands = _yolo_candidates(image_bgr, roi, yolo, exp_r)
+        cands = [] if kisa else _yolo_candidates(image_bgr, roi, yolo, exp_r)
     except Exception as e:  # noqa: BLE001 — ipucu kaynagi; neden uyariya yazilir
         cands, yolo_hata = [], f"{type(e).__name__}: {str(e)[:160]}"
     yolo_n = len(cands)
@@ -578,8 +599,11 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     if n_inl:
         hyps.append(("ransac", H1, False))
     if use_ecc:
-        for name, Hb in list((n, Hh) for n, Hh, _ in hyps):
-            He, ok = _ecc_refine(Hb, spec, region, pink, roi)
+        taban = [(n, Hh) for n, Hh, _ in hyps]
+        if kisa:
+            taban = [max(taban, key=lambda t: _grid_score(t[1], spec, pink, roi))]
+        for name, Hb in taban:
+            He, ok = _ecc_refine(Hb, spec, region, pink, roi, kisa=kisa)
             if ok:
                 hyps.append((name + "+ecc", He, True))
     scored = [(_grid_score(Hh, spec, pink, roi), n, Hh, e) for n, Hh, e in hyps

@@ -188,7 +188,9 @@ foreach ($ad in $golgeler) {
 }
 $ek = @{}
 if ($Kip) { $ek[$Kip] = $true }
+$global:LASTEXITCODE = 0
 & $Betik @ek
+[System.IO.File]::WriteAllText($Kayit + '.cikis.txt', [string]$LASTEXITCODE)  # Y782: betiğin kendi çıkış kodu (`SahteMakine.cikis`)
 $son = [ordered]@{ ssid = $y::ApSsid; parola = $y::ApParola; durum = "$($y::Durum)" }
 [System.IO.File]::WriteAllText($Kayit + '.ap.json', ($son | ConvertTo-Json -Compress))
 exit 0
@@ -219,6 +221,7 @@ class SahteMakine:
         self.durum_dosyasi = self.pd / "PEMF_System" / "hotspot_durum.json"
         self.gunluk_yolu = self.lad / "PEMF_System" / "hotspot.log"
         self.no = 0
+        self.cikis: int | None = None  # son koşuda betiğin çıkış kodu
         self.betik = sahte_betik(tmp / "start_hotspot_sahte.ps1")
         (tmp / "sahte_winrt.cs").write_text(SAHTE_CS, encoding="utf-8")
         (tmp / "sarmal_winrt.ps1").write_text(SARMAL, encoding="utf-8-sig")
@@ -289,6 +292,8 @@ class SahteMakine:
             env=ortam,
         )
         assert r.returncode == 0, (r.returncode, r.stdout[-800:], r.stderr[-800:])
+        cikis_yolu = Path(str(kayit) + ".cikis.txt")
+        self.cikis = int(cikis_yolu.read_text(encoding="utf-8-sig")) if cikis_yolu.exists() else None
         son_yolu = Path(str(kayit) + ".ap.json")
         son = json.loads(son_yolu.read_text(encoding="utf-8-sig")) if son_yolu.exists() else {}
         gunluk = self.gunluk_yolu.read_text(encoding="utf-8-sig") if self.gunluk_yolu.exists() else ""

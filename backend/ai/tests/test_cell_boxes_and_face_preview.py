@@ -72,8 +72,8 @@ class _Cells:
 
     def predict(self, *a, save=False, **k):
         assert not save
-        boxes = [SimpleNamespace(cls=[c], xyxy=[_Tensor(b).a]) for c, b in BOXES.items()]
-        extra = [SimpleNamespace(cls=[c], xyxy=[_Tensor((500, 200, 560, 260)).a]) for c in (7, -1)]
+        boxes = [SimpleNamespace(cls=[c], conf=[0.9], xyxy=[_Tensor(b).a]) for c, b in BOXES.items()]
+        extra = [SimpleNamespace(cls=[c], conf=[0.9], xyxy=[_Tensor((500, 200, 560, 260)).a]) for c in (7, -1)]
 
         class _Boxes(list):
             pass

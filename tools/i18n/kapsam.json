@@ -8116,6 +8116,14 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "ad birden cok hastaya cozuluyor",
+     "gerekce": "iç istisna iletisi — yalnız günlüğe gider; kullanıcıya giden metin `gecmis.hata.adBirdenCokHasta`",
+     "turler": [
+      "cagri",
+      "istisna"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -10996,6 +11004,20 @@
      "gerekce": "günlük / iç etiket — geliştirici içindir (operatöre gitmez)",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "pemf_arama_katla(COALESCE(sp_name.parameter_value, ts.patient_name, '') || ' ' || COALESCE(sp_surname.parameter_value, ''))",
+     "gerekce": "SQL parçası / sütun tanımı — metin değil (DB şeması / sorgu)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "OR (COALESCE(pt.patient_uuid, '') = '' AND {{_SESSION_NAME_KEY}} = ?)",
+     "gerekce": "SQL parçası / sütun tanımı — metin değil (DB şeması / sorgu)",
+     "turler": [
+      "dizgi"
      ]
     }
    ],
@@ -17870,6 +17892,39 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DS2 (2.4.4) yeni dosya: geçmiş araması — kullanıcı metni YOK"
+  },
+  "backend/server/src/pemf_backend/ai/ai_pro_measurement_time.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y782: AI Pro konum ölçümünün süresi — kullanıcı metni yok (yalnız günlük satırı)"
+  },
+  "backend/server/src/pemf_backend/network/hotspot_opening.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y782: cihaz Wi-Fi açılış durumu kodları — kullanıcı metni yok (kodu arayüz çevirir)"
+  },
+  "backend/server/src/pemf_backend/database/patient_identity.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10g-veritabani",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS4 (2.4.4) yeni dosya: seansın hastası kimlikle bulunur — kullanıcı metni YOK"
   }
  }
 }
