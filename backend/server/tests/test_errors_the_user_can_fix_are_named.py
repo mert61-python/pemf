@@ -18,6 +18,8 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pemf_backend.common import ceviri, user_errors
 
+from pemf_testkit import capraz
+
 VISION = "landmark segmentation thermal reticulocytes em_petri kidney_ct histopath cat_organ".split()
 
 
@@ -63,7 +65,7 @@ def no_models(monkeypatch):
 @pytest.mark.parametrize("name", VISION)
 def test_missing_model_package_is_said_with_how_to_install_it(client, no_models, name, lang):
     if name == "cat_organ":  # kedi organ modülü ağırlığını kendi klasöründe arar; aynı hatayı aynı metinle verir
-        pytest.importorskip("pemf_ai.inference_cat_organ")
+        capraz.paket_yoksa_atla("pemf_ai.inference_cat_organ")
     r = client.post(
         f"/api/ai/vision/{name}", files={"file": ("a.png", _png(), "image/png")}, headers={"X-PEMF-Dil": lang}
     )
@@ -91,6 +93,7 @@ def test_the_instruction_uses_the_launchers_own_button_names():
         (FileNotFoundError("Model bulunamadı: ai_hub/x/yolo.onnx. Modeller …"), True),
         (FileNotFoundError(errno.ENOENT, "No such file", "C:/x/model.pt"), True),
         (RuntimeError("segmentasyon: YOLO model yok: C:/x/yolov8m-seg.onnx"), True),
+        (RuntimeError("pose: detector ONNX yok: C:/x/fasterrcnn.onnx"), True),
         (RuntimeError("[ONNXRuntimeError] : 3 : NO_SUCHFILE : Load model from C:/x/a.onnx failed"), True),
         (FileNotFoundError(errno.ENOENT, "No such file", "C:/x/tablo.csv"), False),
         (RuntimeError("model yok"), False),

@@ -73,8 +73,6 @@ def test_KRITIK_bulunamadi_BASARILI_bilgi_yaniti(gomulu, ileti, kod):
 @pytest.mark.parametrize(
     "hata",
     [
-        RuntimeError("segmentasyon: YOLO model yok: x.onnx"),
-        RuntimeError("pose: detector ONNX yok: y.onnx"),
         RuntimeError("PnP: opencv_solvepnp: patladi"),
         ValueError("beklenmeyen"),
     ],
@@ -82,6 +80,15 @@ def test_KRITIK_bulunamadi_BASARILI_bilgi_yaniti(gomulu, ileti, kod):
 def test_KARSIT_KANIT_gercek_ARIZA_hala_500(gomulu, hata):
     r = gomulu(hata)
     assert r.status_code == 500 and r.json()["detail"] == "Kedi organ analiz hatası", r.text[:160]
+
+
+@pytest.mark.parametrize("ileti", ["segmentasyon: YOLO model yok: x.onnx", "pose: detector ONNX yok: y.onnx"])
+def test_KARSIT_KANIT_model_YOK_bilgi_sayilmaz_CARESI_soylenir(gomulu, ileti):
+    """BG58 (2.4.4): ağırlık yoksa da HATA (bilgi yanıtı değil) — genel ileti yerine paketin nasıl kurulacağı yazılır."""
+    from pemf_backend.common import ceviri
+
+    r = gomulu(RuntimeError(ileti))
+    assert (r.status_code, r.json()["detail"]) == (503, ceviri.t("ai.hata.modelPaketiYok", dil="tr")), r.text[:160]
 
 
 def test_KRITIK_GPU_servisi_PARITE_yalniz_AI_Hub_alaniyla(monkeypatch):

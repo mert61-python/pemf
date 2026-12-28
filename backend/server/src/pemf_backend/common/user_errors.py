@@ -15,7 +15,7 @@ from pemf_backend.common import ceviri
 from pemf_backend.database.db_hatalari import causes, disk_full
 
 _WEIGHT_FILE = re.compile(r"\.(onnx|pt|pth|pkl|joblib)\b", re.IGNORECASE)
-_NOT_THERE = re.compile(r"bulunama|model yok|NO_SUCHFILE|doesn't exist", re.IGNORECASE)
+_NOT_THERE = re.compile(r"bulunama|(?:model|onnx) yok|NO_SUCHFILE|doesn't exist", re.IGNORECASE)
 
 
 class DamagedFile(ValueError):
