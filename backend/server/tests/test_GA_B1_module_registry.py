@@ -387,11 +387,27 @@ def test_KRITIK_C8_surucu_KENDI_SURECINDE_sablondaki_ESKI_adla_da_yuklenir(tmp_p
     )
     d = _modul(tmp_path, m=GECERLI, surucu=surucu)
     girdi = '{"id": 1, "islem": "durum"}\n{"id": 2, "islem": "baglan"}\n'
-    r = subprocess.run(
-        komut("modul-surucu", str(d)), input=girdi, capture_output=True, text=True, encoding="utf-8", timeout=120
-    )
-    yanit = {y["id"]: y for y in map(json.loads, r.stdout.splitlines())}
+    # Girdi iki yanıt okunana dek AÇIK kalır: kapanan girdi "ana program öldü" demektir, sürücü bobini durdurup kuyruktaki isteği
+    # beklemeden çıkar (doğru davranış; yük altında ikinci yanıt gelmeyebilirdi). Sonra kapatılır ve sürücünün KENDİSİ çıkmalıdır.
+    with open(tmp_path / "stderr.txt", "w+", encoding="utf-8") as hata:
+        p = subprocess.Popen(
+            komut("modul-surucu", str(d)), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=hata, encoding="utf-8"
+        )
+        bekci = threading.Timer(120, p.kill)
+        bekci.start()
+        try:
+            p.stdin.write(girdi)
+            p.stdin.flush()
+            cikti = p.stdout.readline() + p.stdout.readline()
+            cikti += p.communicate()[0]
+        finally:
+            bekci.cancel()
+            p.kill()
+        hata.seek(0)
+        kuyruk = hata.read()[-800:]
+    assert p.returncode == 0, f"girdi kapanınca sürücü kendiliğinden çıkmadı: {p.returncode} {kuyruk}"
+    yanit = {y["id"]: y for y in map(json.loads, cikti.splitlines())}
     assert yanit == {
         1: {"id": 1, "tamam": True, "durum": {"acik": False}},
         2: {"id": 2, "tamam": False, "hata": "kartYok"},
-    }, r.stdout + r.stderr[-800:]
+    }, cikti + kuyruk
