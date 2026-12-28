@@ -142,6 +142,32 @@ def _yalniz_yorum(commit: str, yollar: tuple[str, ...]) -> bool:
     )
 
 
+def _ebeveynden_gelir(birlesik: str, ebeveynler: list[str]) -> bool:
+    return _yorumsuz(birlesik) in {_yorumsuz(e) for e in ebeveynler}
+
+
+def _yeni_metin_getirmeyen_birlestirme(commit: str, yollar: tuple[str, ...]) -> bool:
+    """Birleştirme commit'i her yasal dosyayı ebeveynlerinden BİRİNDEN mi alıyor (yalnız yorum farkıyla)? Metin iki dalın hiçbirinde
+    olmayan bir hâle geldiyse False. Dallardaki değişikliklerin kendisi `git log`da ayrı commit olarak denetlenir."""
+    ebeveyn = _git("show", "-s", "--format=%P", commit).stdout.split()
+    if len(ebeveyn) < 2:
+        return False
+    var = {e: set(_git("ls-tree", "-r", "--name-only", e, "--", *yollar).stdout.split()) for e in (commit, *ebeveyn)}
+    return bool(var[commit]) and all(
+        _ebeveynden_gelir(
+            _git("show", f"{commit}:{yol}").stdout,
+            [_git("show", f"{e}:{y}").stdout for e in ebeveyn for y in var[e] if Path(y).suffix == Path(yol).suffix],
+        )
+        for yol in var[commit]
+    )
+
+
+def test_KARSIT_KANIT_birlestirme_ebeveynde_OLMAYAN_metni_GECIRMEZ():
+    a, b = "<p>eski</p>", "/* yol: servers/x */<p>yeni</p>"
+    assert _ebeveynden_gelir("/* yol: network/x */<p>yeni</p>", [a, b])
+    assert not _ebeveynden_gelir("<p>yeni ve eklenmiş cümle</p>", [a, b])
+
+
 def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
     """Geçmiş varken: mührün kaynak commit'i tarihle AYNI gün ve yasal metin dosyasına dokunuyor; ondan SONRA bağlayıcı TR metni değiştiren
     commit'ler yalnız bilinen BAYT-EŞİT göç (`f69b529e`, i18n — TR görünüm aynı) olabilir."""
@@ -158,10 +184,14 @@ def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
     sonra = _git("log", "--format=%h", f"{MUHUR['kaynak_commit']}..HEAD", "--", *yollar).stdout.split()
     assert not _yalniz_tasima(MUHUR["kaynak_commit"], yollar), "ölçücü kör: metni DEĞİŞTİREN commit taşıma sayılıyor"
     assert not _yalniz_yorum(MUHUR["kaynak_commit"], yollar), "ölçücü kör: metni DEĞİŞTİREN commit yorum sayılıyor"
+    assert not _yeni_metin_getirmeyen_birlestirme(MUHUR["kaynak_commit"], yollar), "ölçücü kör: düz commit birleştirme"
     bilinmeyen = [
         h
         for h in sonra
-        if not "f69b529e".startswith(h[:7]) and not _yalniz_tasima(h, yollar) and not _yalniz_yorum(h, yollar)
+        if not "f69b529e".startswith(h[:7])
+        and not _yalniz_tasima(h, yollar)
+        and not _yalniz_yorum(h, yollar)
+        and not _yeni_metin_getirmeyen_birlestirme(h, yollar)
     ]
     assert not bilinmeyen, (
         f"mühürden SONRA TR yasal metin dosyasına dokunan commit(ler): {bilinmeyen} — metin değiştiyse tarih + mühür yenilenmeli "

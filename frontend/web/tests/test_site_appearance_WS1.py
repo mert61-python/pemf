@@ -49,14 +49,14 @@ def test_yazi_tipi_kendi_sunucumuzdan_ve_lisansi_yaninda():
     for a in adresler:
         assert re.fullmatch(r"\./assets/fonts/[\w-]+\.woff2", a), a
         assert 5_000 < (_WEB / "src" / a).stat().st_size < 30_000, f"{a}: alt küme değil ya da bozuk"
-    lisans = (_WEB / "src/assets/frontend/web/src/assets/fonts/LICENSE-Roboto.txt").read_text(encoding="utf-8")
+    lisans = (_WEB / "src/assets/fonts/LICENSE-Roboto.txt").read_text(encoding="utf-8")
     assert "Apache License" in lisans and "Version 2.0" in lisans
 
 
 def test_yazi_tipi_alt_kumesinde_turkce_harfler_var():
     """Alt küme çıkarılırken bir harf düşerse tarayıcı o harfi BAŞKA yazı tipiyle çizer (gözle zor görülür)."""
     fonttools = pytest.importorskip("fontTools.ttLib")
-    for d in (_WEB / "src/assets/frontend/web/src/assets/fonts").glob("*.woff2"):
+    for d in (_WEB / "src/assets/fonts").glob("*.woff2"):
         harita = fonttools.TTFont(d).getBestCmap()
         eksik = [
             h

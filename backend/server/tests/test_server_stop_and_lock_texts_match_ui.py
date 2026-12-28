@@ -77,15 +77,15 @@ def test_lock_texts_use_the_word_of_the_ui(key):
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_start_refusal_opens_with_the_headline_of_the_ui_banner(lang):
-    headline = _ui(lang, "guvenlik", "mandal.baslik").split(" — ")[0]
+    headline = _ui(lang, "safety", "mandal.baslik").split(" — ")[0]
     assert headline in ("ACİL DURDUR KİLİTLİ", "EMERGENCY STOP LOCKED")
     assert ceviri.t("estop.mandalMesaji", dil=lang).startswith(headline + " — ")
-    assert f"'{_ui(lang, 'guvenlik', 'mandal.sifirla')}'" in ceviri.t("estop.mandalMesaji", dil=lang)
+    assert f"'{_ui(lang, 'safety', 'mandal.sifirla')}'" in ceviri.t("estop.mandalMesaji", dil=lang)
 
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_session_stop_warning_is_the_same_sentence_as_in_the_ui(lang):
-    ui = _ui(lang, "seans", "denetim.stopDogrulanamadi")
+    ui = _ui(lang, "session", "denetim.stopDogrulanamadi")
     assert "{{liste}}" in ui
     assert ceviri.t("seans.uyari.stopDogrulanamadi", dil=lang, bobinler="1, 2") == ui.replace("{{liste}}", "1, 2")
 
@@ -115,7 +115,7 @@ def test_board_watchdog_is_explained_like_in_the_ui_banner(key):
         ("tr", "cihaz kartı bilgisayardan sinyal alamadı"),
         ("en", "the device board stopped getting a signal"),
     ):
-        assert phrase in _ui(lang, "guvenlik", "mandal.neden.watchdog")
+        assert phrase in _ui(lang, "safety", "mandal.neden.watchdog")
         text = ceviri.t(key, dil=lang)
         assert (
             phrase in text.replace("Cihaz", "cihaz").replace("The device", "the device") and "watchdog" not in text

@@ -91,6 +91,10 @@ IZIN: dict[str, tuple[int | None, str]] = {
         1,
         "PAKET: albumentations requirements*.txt'te doğrudan bildirili DEĞİL (yalnız geçişli — yorum satırı); ultralytics ile aynı find_spec döngüsünde → ZORUNLU yapılmadı",
     ),
+    'frontend/web/tests/test_site_appearance_WS1.py': (
+        1,
+        "PAKET: fontTools requirements-test.txt'te bildirili DEĞİL (yalnız derleme kilidinde, matplotlib üzerinden) — CI'ın hafif ortamında yok; yayın makinesindeki süit koşar",
+    ),
     'tools/build/tests/test_D3_41_recovery_lock_same_as_ship_tree.py': (
         1,
         "ORTAM: gömülü derleme Python'u kimliği (python3XX.zip) — CI / venv'de bilinçli atlar; statik + sentetik kollar her ortamda koşar (eser değil yorumlayıcı kimliği)",

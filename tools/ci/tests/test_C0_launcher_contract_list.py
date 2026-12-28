@@ -229,6 +229,14 @@ _R243_KENDI_TABANINDAN = {
 }
 
 
+#: C12: kapalı 2.4.3 aralığında git dosyaları O GÜNKÜ adlarıyla verir; yukarıdaki satırlar bugünkü adı taşır. Yalnız kapalı aralığa uygulanır:
+#: açık dalda eski ad geri gelirse KIRMIZI kalır.
+_C12_ONCEKI_AD = {
+    "launcher/app/src/kabuk.rs": "launcher/app/src/shell.rs",
+    "launcher/app/ui/i18n_katalog.js": "launcher/app/ui/i18n_catalog.js",
+    "launcher/app/kapsam_siniflari.json": "launcher/app/coverage_classes.json",
+}
+
 #: R244 (2.4.4, istem 143): taban yayındaki 2.4.3 (`e65b5ae0`). Sürüm dosyaları ÖNCEDEN yazılı (yayın anında yeni kırmızı doğmasın).
 _R244_TABAN = "e65b5ae03643eca1a46a88fcc79c1d966bfd4486"
 _R244_KENDI_TABANINDAN = {
@@ -282,6 +290,8 @@ def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(ta
     )
     assert r.returncode == 0, f"yayın commit'i ({taban_sha[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]
+    if uc != "HEAD":
+        degisen = [_C12_ONCEKI_AD.get(s, s) for s in degisen]
     izinli = set(liste) | _C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)
     disarida = [s for s in degisen if s not in izinli]
     assert not disarida, (
