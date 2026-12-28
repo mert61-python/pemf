@@ -65,9 +65,11 @@ def _bekle(kosul, sure=5.0):
 
 def _watchdog(veri):
     import pemf_backend.event_bus as eb
+    from pemf_backend.api import api_server
 
     assert eb.publish("hardware.stm.watchdog_timeout", veri) is True
-    assert _estop_bekle()
+    # yükte STOP iş parçacığı sayımdan ÖNCE bitebilir (INC-D32: olay aynı iş parçacığında yayınlanır) — kanıt: karta giden STOP
+    assert _estop_bekle() or api_server.state.hardware.stop_all, "STOP yolu hiç başlamadı"
 
 
 def _satir(db, sid):
