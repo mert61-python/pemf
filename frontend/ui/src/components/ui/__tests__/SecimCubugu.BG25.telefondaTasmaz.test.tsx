@@ -30,6 +30,10 @@ it("KRİTİK: düğme satırı kabına sığar ve sarar; silme etiketi tek satı
   expect(onSil).toHaveBeenCalledTimes(1);
 });
 
+it("TG2a: hiçbir kayıt seçili değilken silme düğmesinin yazısı soluk değil, okunur gridir; seçilince beyaz", () => {
+  const renk = (n: number, ad: string) => { const u = ciz(n); const c = stil(u.getByText(ad)).color; u.unmount(); return c; };
+  expect([renk(0, "Seçili Hastaları Sil"), renk(1, "Seçili Hastaları Sil (1)")]).toEqual([colors.textSecondary, colors.onStop]);
+});
 it("TG2a: silinirken bekleme işareti gri zeminde görünür; düğme basılmaz", () => {
   const onSil = jest.fn();
   const u = ciz(2, onSil, true);
