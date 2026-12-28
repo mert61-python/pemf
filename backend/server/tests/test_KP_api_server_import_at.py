@@ -172,7 +172,7 @@ def test_KRITIK_simulator_ESKI_paket_adindan_da_sunulur(tmp_path):
     """2.4.3 ve öncesinin klasör adı 2.4.4 boyunca ikinci adaydır: yeni klasör yoksa ya da içi boşsa o sunulur."""
     from pemf_backend.api import api_server as a
 
-    eski = tmp_path / "dema-terapi-simülatörü" / "dist"
+    eski = tmp_path / "dema-terapi-simülatörü/dist"
     eski.mkdir(parents=True)
     (eski / "index.html").write_text("<!doctype html>", encoding="utf-8")
     (tmp_path / "dema-simulator" / "dist").mkdir(parents=True)  # index.html yok

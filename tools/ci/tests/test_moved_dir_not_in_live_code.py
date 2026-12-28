@@ -141,12 +141,6 @@ MUAF_SATIRLAR = {
         '"apps/ui/android/keystore.properties": "frontend/ui/android/keystore.properties",',
         '"pf/android/keystore.properties": "frontend/ui/android/keystore.properties",',
     ),
-    "tools/ci/tests/test_readme_all_paths_resolve_S242_6.py": (  # pakete giren README'nin (DEPS katmanı) eski yolu anması
-        '("web_static/README.md", "apps/backend/utils/paket_yollari.py"): (',
-    ),
-    "tools/ci/tests/test_readme_link_and_count_not_stale.py": (
-        'Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}',
-    ),
 }
 
 # SHP-13 KAPI (istem 136 G5-K): `frontend.yml` uygulamanın görünüm kapısını `responsive_gate.py --hedef pf` ile koşar. Dosyayı MUAF
@@ -745,7 +739,7 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     for rel, muaf in MUAF_SATIRLAR.items():
         satirlar = [s.strip() for s in (KOK / rel).read_text(encoding="utf-8").splitlines()]
         assert all(satirlar.count(m) == 1 for m in muaf), f"{rel}: muaf satır artık yok / değişti — muafiyeti sil"
-    assert sum(map(len, MUAF_SATIRLAR.values())) == 10, "satır muafiyeti şişmiş"
+    assert sum(map(len, MUAF_SATIRLAR.values())) == 8, "satır muafiyeti şişmiş"
     assert len(MUAF_DOSYALAR) <= 3, f"muafiyet listesi şişmiş: {MUAF_DOSYALAR}"
     assert CALISAN_UZANTILAR >= {".sh", ".ps1", ".py", ".yml"}, "uzantı kapsamı daraltılmış"
 
