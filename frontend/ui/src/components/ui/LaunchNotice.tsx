@@ -87,12 +87,13 @@ export function LaunchNoticeRow({ children }: { children: ReactNode }) {
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.md, marginBottom: -d.layout.gap },
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", columnGap: d.space.md, marginBottom: -d.layout.gap },
     notice: {
       flexGrow: 1,
       flexShrink: 1,
       flexBasis: d.phone ? "100%" : 400,
       minWidth: 0,
+      justifyContent: "center",
       marginBottom: d.phone ? d.space.sm : d.layout.gap,
       backgroundColor: colors.surface,
       borderWidth: 1,
