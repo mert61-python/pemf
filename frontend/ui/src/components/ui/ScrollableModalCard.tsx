@@ -184,7 +184,7 @@ const createStyles = (d: Design) =>
     sheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
     header: { paddingTop: d.space.lg, paddingHorizontal: d.phone ? d.space.lg : d.space.xl },
     titleRow: { flexDirection: "row", alignItems: "center", gap: d.space.md },
-    titleIcon: { width: 26 },
+    titleIcon: { width: d.control.icon + 7 },
     title: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
     // ⚠️ flexShrink:1 ŞART — Yoga'da çocuk varsayılanı 0'dır ve kart maxHeight'ı aşılınca gövde
     //    taşıp eylem satırını ekran dışına itiyordu (ekranB-10).

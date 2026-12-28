@@ -74,7 +74,7 @@ export function Chip({
         styles.olcu,
       ]}
     >
-      {left ?? (active && style === undefined && activeStyle === undefined ? <Check color={colors.accent} size={16} /> : null)}
+      {left ?? (active && style === undefined && activeStyle === undefined ? <Check color={colors.accent} size={styles.im.width} /> : null)}
       <Text
         style={[
           styles.metin,
@@ -115,6 +115,7 @@ const createStyles = (d: Design) =>
     varsayilanAktif: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
     varsayilanMetin: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
     varsayilanAktifMetin: { fontWeight: "600" },
+    im: { width: d.type.small + 3 },
     metin: { flexShrink: 1, fontSize: d.type.small, fontWeight: "600", textAlign: "center" },
     satir: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
   });

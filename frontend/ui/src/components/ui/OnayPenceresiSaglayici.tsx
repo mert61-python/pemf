@@ -92,7 +92,7 @@ export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
           testID="onay-penceresi-kart"
           header={
             <View style={s.header} accessibilityRole="alert" testID="onay-penceresi">
-              {tintIcon(deletes ? <Trash2 /> : ust.tehlikeli ? <TriangleAlert /> : uyari ? <Info /> : <CircleQuestionMark />, ust.tehlikeli ? colors.dangerText : colors.accent, 26)}
+              {tintIcon(deletes ? <Trash2 /> : ust.tehlikeli ? <TriangleAlert /> : uyari ? <Info /> : <CircleQuestionMark />, ust.tehlikeli ? colors.dangerText : colors.accent, s.icon.width)}
               <Text style={s.title} testID="onay-penceresi-baslik">{ust.baslik}</Text>
             </View>
           }
@@ -127,6 +127,7 @@ export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
 const createStyles = (d: Design) =>
   StyleSheet.create({
     header: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    icon: { width: d.control.icon + 7 },
     title: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
     text: { color: colors.text, fontSize: d.type.body, lineHeight: Math.round(d.type.body * 1.45) },
     actions: { flexDirection: "row", justifyContent: "flex-end", gap: d.space.md },

@@ -33,7 +33,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     // Sütunda enine uzamaz, satırda ortada durur.
     place: { flexDirection: "row", flexShrink: 1 },
-    badge: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 26, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill, flexShrink: 1 },
+    badge: { flexDirection: "row", alignItems: "center", gap: d.space.sm - 2, minHeight: d.type.small * 2, paddingHorizontal: d.space.sm + 2, paddingVertical: 2, borderRadius: radius.pill, flexShrink: 1 },
     icon: { width: d.type.small + 2 },
     label: { flexShrink: 1, fontSize: d.type.small, fontWeight: "600" },
   });

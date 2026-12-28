@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { CloseButton } from "@/components/ui/CloseButton";
 import { List, ListDivider, ListGroupHeader, ListRow, ListSkeleton } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
@@ -161,6 +162,18 @@ describe("Değer satırı · rozet · şerit", () => {
     render(<Notice text="Cihaza bağlanılamıyor" tone={tone} testID="n" action={<Text>Bağlan</Text>} />);
     expect(screen.getByTestId("n").props.accessibilityRole).toBe(role);
     expect(screen.getByText("Bağlan")).toBeTruthy();
+  });
+  it("geniş ekranda (≥ 2200) rozet, onay imi ve X de büyür", () => {
+    const sizes = () => {
+      const u = render(<><Badge label="Hazır" testID="b" /><Chip label="Kusma" active onPress={() => {}} testID="c" /><CloseButton onPress={() => {}} testID="x" /></>);
+      const icon = (id: string) => Math.max(...u.getByTestId(id).findAll((n: { props: unknown }) => typeof (n.props as { size?: number }).size === "number").map((n: { props: { size: number } }) => n.props.size));
+      const out = [flat(u.getByTestId("b").props.style).minHeight, icon("c"), icon("x")];
+      u.unmount();
+      return out;
+    };
+    expect(sizes()).toEqual([26, 16, 22]);
+    mockWindow.now = { ...desktop, width: 2560, height: 1440 };
+    expect(sizes()).toEqual([36, 21, 29]);
   });
   it("uyarı ve hata şeridindeki düğmenin kenarı şeridin rengindedir; bilgi şeridinde düğmenin kendi kenarı", () => {
     const edge = (tone: "warn" | "danger" | "info" | "good") => {
