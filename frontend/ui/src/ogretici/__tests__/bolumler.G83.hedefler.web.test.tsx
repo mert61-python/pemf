@@ -97,6 +97,7 @@ jest.mock("expo-haptics", () => ({
 import React, { act } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createRoot, type Root } from "react-dom/client";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -145,6 +146,11 @@ const tikla = async (el: Element | null) => {
   await bekle();
 };
 const id = (testID: string) => bul(testID);
+/** [İleri]: her adımın balonu okunur, basışlar arası 0,4 sn'den uzundur (kısası çift dokunuş sayılır). */
+const ileriBas = () => {
+  laterPress();
+  return tikla(id("ogretici-ileri"));
+};
 const balon = () => id("ogretici-balon-metni")?.textContent ?? null;
 
 const PROFIL_DUGMESI = { ad: () => i18n.t("kabuk.profil.degistirEtiketi") };
@@ -212,7 +218,7 @@ async function adimiYuru(a: Adim) {
     const delik = a.hedef && bul(a.hedef);
     expect(ogeler().filter((g) => delik && !g.some((el) => delik.contains(el))).map((g) => `${a.id} karartmanın altında: ${g[0].outerHTML.slice(0, 120)}`)).toEqual([]);
   }
-  if (a.beklenen !== "hedef") return tikla(id("ogretici-ileri"));
+  if (a.beklenen !== "hedef") return ileriBas();
   await tikla(bul(a.hedef!));
   if (a.tamam) await kosulda(`${a.id} ürünün işiyle tamam`, () => a.tamam!(tanitimDeposu.durum()));
 }
@@ -289,11 +295,11 @@ it("KRİTİK (DA-43 · INC-E-40 (2)): petri model paketi kurulu değilken A2 son
         await kosulda("kart soluk", () => bul(a.hedef!)?.getAttribute("aria-disabled") === "true");
         await kosulda("[İleri] çıktı", () => id("ogretici-hedef-kapali") && id("ogretici-ileri"));
         soluk += 1;
-        await tikla(id("ogretici-ileri"));
+        await ileriBas();
       } else if (a.beklenen === "hedef") {
         await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
         await tikla(bul(a.hedef!));
-      } else await tikla(id("ogretici-ileri"));
+      } else await ileriBas();
     }
   } finally {
     delete YANITLAR["/ai/hazirlik"];

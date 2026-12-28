@@ -56,24 +56,26 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AuthScreen } from "@/screens/AuthScreen";
-import { localeUpperCase } from "@/utils/localeUpperCase";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const sb = (jest.requireMock("@supabase/supabase-js") as { __auth: Record<string, jest.Mock> }).__auth;
 
 type U = ReturnType<typeof render>;
-const alan = (u: U, k: string) => u.getByPlaceholderText(T(k));
+const alan = (u: U, k: string) => u.getByLabelText(T(k));
 async function yaz(u: U, k: string, v: string) {
   await act(async () => { fireEvent.changeText(alan(u, k), v); });
 }
 async function bas(u: U, metin: string, sira = 0) {
+  laterPress();
   await act(async () => { fireEvent.press(u.getAllByText(metin)[sira]); });
 }
 async function klavyeGit(u: U, k: string) {
   await act(async () => { fireEvent(alan(u, k), "submitEditing"); });
 }
-/** Gönder düğmesi (giriş kipinde sekme ile aynı metni taşır → SONUNCUSU düğmedir). */
+/** Gönder düğmesi (ekran başlığıyla aynı metni taşır → SONUNCUSU düğmedir). */
 async function gonder(u: U, metin: string) {
+  laterPress();
   const hepsi = u.getAllByText(metin);
   await act(async () => { fireEvent.press(hepsi[hepsi.length - 1]); });
 }
@@ -137,7 +139,7 @@ describe("şifre sıfırlama", () => {
     await yaz(u, "giris.alan.eposta", "dr@klinik.com");
     await bas(u, T("giris.sifremiUnuttum"));
     expect(u.getByText(T("giris.sifirlama.baslik"))).toBeTruthy();
-    expect(u.queryByPlaceholderText(T("giris.alan.sifre"))).toBeNull();
+    expect(u.queryByLabelText(T("giris.alan.sifre"))).toBeNull();
     sb.resetPasswordForEmail.mockResolvedValueOnce({ error: { message: "Beklenmeyen hata" } });
     await gonder(u, T("giris.sifirlama.gonder"));
     expect(u.getByText("Beklenmeyen hata")).toBeTruthy();
@@ -149,14 +151,14 @@ describe("şifre sıfırlama", () => {
     await bas(u, T("giris.sifremiUnuttum"));
     await bas(u, T("giris.giriseDon"));
     expect(u.queryByText(T("giris.sifirlama.baslik"))).toBeNull();
-    expect(u.getByPlaceholderText(T("giris.alan.sifre"))).toBeTruthy();
+    expect(u.getByLabelText(T("giris.alan.sifre"))).toBeTruthy();
   });
 });
 
 describe("kayıt", () => {
   async function kayitKipi(u: U) {
-    await bas(u, T("giris.kayitOl"));
-    expect(u.getByPlaceholderText(T("giris.alan.sifreTekrar"))).toBeTruthy();
+    await bas(u, T("giris.gecis.kayitOl"));
+    expect(u.getByLabelText(T("giris.alan.sifreTekrar"))).toBeTruthy();
   }
 
   it("son alanda klavye 'Bitti': şifre kuralı → eşleşme sırayla reddedilir; geçerli kayıt KIRPILMIŞ profille gider", async () => {
@@ -201,7 +203,7 @@ describe("kayıt", () => {
     await kayitKipi(u);
     await yaz(u, "giris.alan.eposta", "ogr@uni.edu.tr");
     expect(u.getByText(T("giris.arastirmaIpucu"))).toBeTruthy();
-    expect(u.getByText(localeUpperCase(T("giris.klinik.kurumBaslik")))).toBeTruthy();
+    expect(u.getByText(T("giris.klinik.kurumBaslik"))).toBeTruthy();
     await yaz(u, "giris.alan.sifre", "Parola123");
     await yaz(u, "giris.alan.sifreTekrar", "Parola123");
     await klavyeGit(u, "giris.klinik.acilTelefon");
@@ -226,13 +228,13 @@ describe("kayıt", () => {
     await klavyeGit(u, "giris.klinik.acilTelefon");
     expect(u.getByText(T("giris.hata.sifreKurallari"))).toBeTruthy();
     expect(u.getByText(T("giris.kural.enAz8"))).toBeTruthy();
-    await bas(u, T("giris.girisYap")); // sekme
+    await bas(u, T("giris.gecis.girisYap"));
     expect(u.queryByText(T("giris.hata.sifreKurallari"))).toBeNull();
     await bas(u, T("giris.gecis.kayitOl")); // alt geçiş bağlantısı
     expect(alan(u, "giris.alan.ad").props.value).toBe("");
     expect(alan(u, "giris.klinik.ad").props.value).toBe("");
     expect(alan(u, "giris.alan.eposta").props.value).toBe("ayse@klinik.com"); // e-posta korunur
     await bas(u, T("giris.gecis.girisYap"));
-    expect(u.queryByPlaceholderText(T("giris.alan.sifreTekrar"))).toBeNull();
+    expect(u.queryByLabelText(T("giris.alan.sifreTekrar"))).toBeNull();
   });
 });

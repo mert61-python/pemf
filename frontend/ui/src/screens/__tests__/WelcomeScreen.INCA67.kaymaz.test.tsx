@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * INC-A-67 (2) — GEÇ GELEN VERİ: profil ekranı açılınca plan rozeti çizilir, abonelik yanıtı gelince kaybolur (ya da internet yok rozetine döner).
- * Araştırma kartındaki "eklenti gerektirir" notu da aynı anda kalkar. Yerleri ayrılmadığı için altlarındaki her şey ~34 px kayıyordu: o anda
- * basılan [Gösterim kipi] (48 px) ıskalanıyor, gösterim başlamıyordu. Kural: ikisinin de yeri hep durur → kartlar ve düğme kaymaz.
+ * INC-A-67 (2) — GEÇ GELEN VERİ: abonelik ve canlı durum yanıtı profil ekranı AÇIKKEN gelir. Belirip kaybolan satır kartların üstünde durunca
+ * altındaki her şey kayıyordu: o anda basılan kart / [Gösterim kipi] ıskalanıyordu. Kural: geç gelen her bilgi (süren seans, "İnternet yok")
+ * kartların ALTINDA çizilir → kartlara kadar olan bölüm yanıttan önce ve sonra BİREBİR aynıdır.
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),
@@ -26,64 +26,56 @@ jest.mock("@/hooks/useResponsive", () => ({
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   useResponsive: () => require("@/hooks/__tests__/responsiveMock").sahteMasaustu(),
 }));
-jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: { coils: [], activeTreatment: { isActive: false } }, donanimBelirsiz: false }),
-}));
+const mockIdle = { snapshot: { coils: [], stm: "online", activeTreatment: { isActive: false } }, donanimBelirsiz: false };
+let mockLive: Record<string, unknown> = mockIdle;
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockLive }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: null, setUserMode: jest.fn() }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "op@klinik.com" }, logout: jest.fn() }) }));
 let mockHak: Record<string, unknown> = {};
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => mockHak }));
 
 import React from "react";
-import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 import { render } from "@testing-library/react-native";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 
-const YER_TUTUCU = { tier: "baslangic", trialing: true, trialDaysLeft: 14, realtime: false, research: false, dogrulanamadi: false, dogrulamaNedeni: null };
+const PLACEHOLDER = { tier: "baslangic", trialing: true, trialDaysLeft: 14, realtime: false, research: false, dogrulanamadi: false, dogrulamaNedeni: null };
 type U = ReturnType<typeof render>;
-const satir = (u: U) => StyleSheet.flatten(u.getByTestId("karsilama-plan-satiri").props.style) as ViewStyle;
-/** Rozetin yüksekliği (tek satır): iç boşluk + kenarlık + yazı satırı. */
-function rozetYuksekligi(u: U, yazi: RegExp): number {
-  const r = StyleSheet.flatten(u.getByTestId("karsilama-plan-rozeti").props.style) as ViewStyle;
-  const y = StyleSheet.flatten(u.getByText(yazi).props.style) as TextStyle;
-  return 2 * (r.paddingVertical as number) + 2 * (r.borderWidth as number) + (y.lineHeight as number);
+type Node = ReturnType<U["getByTestId"]>;
+const nodes = (u: U): Node[] => u.UNSAFE_root.findAll((n: Node) => typeof n.type === "string");
+const LAST_CARD = "Araştırma Modu profili";
+/** Son karta (o da dâhil) kadar çizilen her şey: tür, yazı, stil. */
+function upToCards(u: U): string {
+  const all = nodes(u);
+  const last = all.findIndex((n) => n.props.accessibilityLabel === LAST_CARD);
+  expect(last).toBeGreaterThan(0);
+  return JSON.stringify(all.slice(0, last + 1).map((n) => [n.type, n.props.style, typeof n.props.children === "string" ? n.props.children : null]));
 }
+const indexOf = (u: U, testID: string) => nodes(u).findIndex((n) => n.props.testID === testID);
 
-it.each(["yetki", "cevrimdisiOturum"])("KRİTİK: abonelik yanıtı geç gelip rozeti kaldırınca (neden '%s') satır rozetin yerini tutar", (neden) => {
-  mockHak = YER_TUTUCU;
-  const u = render(<WelcomeScreen />);
-  const h = rozetYuksekligi(u, /14/);
-  expect(satir(u).minHeight).toBe(h);
-  mockHak = { ...YER_TUTUCU, dogrulanamadi: true, dogrulamaNedeni: neden };
-  u.rerender(<WelcomeScreen />);
-  expect(u.queryByTestId("karsilama-plan-rozeti")).toBeNull();
-  expect(satir(u).minHeight).toBe(h);
+beforeEach(() => {
+  mockLive = mockIdle;
+  mockHak = PLACEHOLDER;
 });
 
 it.each([
-  ["abonelik doğrulanamadı", { dogrulanamadi: true, dogrulamaNedeni: "yetki" }],
-  ["araştırma eklentisi varmış", { research: true }],
-])("KRİTİK: araştırma kartının \"eklenti gerektirir\" notu geç gelen yanıtla kalkınca (%s) kart kısalmaz — yeri durur", (_ad, sonuc) => {
-  mockHak = YER_TUTUCU;
+  ["internet yok", () => { mockHak = { ...PLACEHOLDER, dogrulanamadi: true, dogrulamaNedeni: "ag" }; }, "karsilama-internet-yok"],
+  ["seans sürüyor", () => {
+    mockLive = { ...mockIdle, wsConnected: true, haveRealData: true, telemetryStale: false, snapshot: { coils: [], stm: "online", activeTreatment: { isActive: true, durationSec: 1200 }, patient: { name: "Boncuk" } } };
+  }, "karsilama-seans-suruyor"],
+])("KRİTİK SIRA: ekran açıkken '%s' bilgisi gelince satır kartların ALTINDA belirir, kartlar kaymaz", (_ad, late, line) => {
   const u = render(<WelcomeScreen />);
-  const yer = () => StyleSheet.flatten(u.getByTestId("karsilama-arastirma-notu-yeri").props.style) as ViewStyle;
-  const yazi = u.getByText("Araştırma eklentisi gerektirir");
-  const not = StyleSheet.flatten(u.getByTestId("karsilama-arastirma-notu").props.style) as ViewStyle;
-  const h = 2 * (not.paddingVertical as number) + 2 * (not.borderWidth as number) + ((StyleSheet.flatten(yazi.props.style) as TextStyle).lineHeight as number);
-  expect(yer().minHeight).toBe(h);
-  mockHak = { ...YER_TUTUCU, ...sonuc };
+  const before = upToCards(u);
+  expect(indexOf(u, line)).toBe(-1);
+  late();
   u.rerender(<WelcomeScreen />);
-  expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
-  expect(yer().minHeight).toBe(h);
+  expect(upToCards(u)).toBe(before);
+  expect(indexOf(u, line)).toBeGreaterThan(nodes(u).findIndex((n) => n.props.accessibilityLabel === LAST_CARD));
 });
 
-it("internet yok rozeti ve gerçek zamanlı rozeti aynı yükseklikte — biri ötekine dönünce de kaymaz", () => {
-  mockHak = { ...YER_TUTUCU, realtime: true };
+it.each(["yetki", "cevrimdisiOturum"])("abonelik yanıtı '%s' ile dönünce hiçbir şey belirmez, hiçbir şey kaymaz", (neden) => {
   const u = render(<WelcomeScreen />);
-  const gz = StyleSheet.flatten(u.getByText("Analizler sıra beklemeden yapılır").props.style) as TextStyle;
-  const h = rozetYuksekligi(u, /14/);
-  expect(gz.lineHeight).toBe((StyleSheet.flatten(u.getByText(/14/).props.style) as TextStyle).lineHeight);
-  mockHak = { ...YER_TUTUCU, dogrulanamadi: true, dogrulamaNedeni: "ag" };
+  const before = nodes(u).length;
+  mockHak = { ...PLACEHOLDER, dogrulanamadi: true, dogrulamaNedeni: neden };
   u.rerender(<WelcomeScreen />);
-  expect(rozetYuksekligi(u, /İnternet yok/)).toBe(h);
+  expect(nodes(u).length).toBe(before);
 });

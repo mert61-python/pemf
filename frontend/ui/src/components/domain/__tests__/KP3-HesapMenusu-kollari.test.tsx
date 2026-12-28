@@ -27,6 +27,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const A = "a@klinik.com";
@@ -68,6 +69,7 @@ it("park edilmiş hesaptan çıkış: onay metni doğru; reddedilirse çıkış 
   await bas(u, T("hesap.menu.hesaptanCikEtiketi", { e: B }));
   expect(mockConfirm.mock.calls[0][1]).toBe(T("hesap.menu.cikisGovdeBaska", { eposta: B, etkin: A }));
   expect(mockAuth.hesaptanCik).not.toHaveBeenCalled();
+  laterPress();
   await bas(u, T("hesap.menu.hesaptanCikEtiketi", { e: B }));
   expect(mockAuth.hesaptanCik).toHaveBeenCalledWith(B);
   expect(u.getByText(T("hesap.menu.cikilamadi"))).toBeTruthy();

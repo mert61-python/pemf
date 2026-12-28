@@ -52,13 +52,15 @@ export interface ListRowProps {
   /** Satır başka bir sayfa açıyor. */
   chevron?: boolean;
   selected?: boolean;
+  /** Şimdi açılamaz: soluklaşmaz, yazısı ikincil renge döner. Nedeni listenin üstünde yazar. */
+  disabled?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
   testID?: string;
 }
 
 export function ListRow({
-  title, subtitle, icon, leading, meta, trailing, chevron, selected = false, onPress, accessibilityLabel, testID,
+  title, subtitle, icon, leading, meta, trailing, chevron, selected = false, disabled, onPress, accessibilityLabel, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
   const content = (
@@ -67,7 +69,7 @@ export function ListRow({
         <View style={[s.slot, selected && s.slotSelected]}>{tintIcon(icon, colors.textSecondary, s.slotIcon.width)}</View>
       ) : null)}
       <View style={s.text}>
-        <Text style={s.title}>{title}</Text>
+        <Text style={[s.title, disabled && !selected && s.titleDisabled]}>{title}</Text>
         {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
       </View>
       {meta}
@@ -81,9 +83,10 @@ export function ListRow({
         <Pressable
           style={s.main}
           onPress={onPress}
+          disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
-          accessibilityState={{ selected }}
+          accessibilityState={{ selected, disabled }}
           aria-current={selected ? "true" : undefined}
           testID={testID}
         >
@@ -152,6 +155,7 @@ const createStyles = (d: Design) =>
     slotIcon: { width: d.control.icon + 3 },
     text: { flex: 1, minWidth: 0, gap: 2 },
     title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    titleDisabled: { color: colors.textSecondary },
     subtitle: { color: colors.textSecondary, fontSize: d.type.small },
     group: {
       color: colors.textSecondary,

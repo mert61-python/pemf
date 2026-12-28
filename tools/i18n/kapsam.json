@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 73
+   "dosyaSayisi": 72
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -918,17 +918,6 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
   },
-  "frontend/ui/src/components/ui/FadeInView.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
   "frontend/ui/src/components/ui/GenisletilebilirMetin.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1666,6 +1655,13 @@
      "turler": [
       "silindi-olu-kod"
      ]
+    },
+    {
+     "metin": "Yeni şifre tekrar",
+     "gerekce": "TG2b: ölü dal silindi (sıfırlamada şifre kutusu hiç çizilmiyordu)",
+     "turler": [
+      "silindi-tasarim"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -1689,6 +1685,27 @@
       "giris.altBilgi"
      ],
      "gerekce": "TR DEĞİŞTİ — Y779 (1): giriş cümlesi hayvan sahibini de kapsar"
+    },
+    {
+     "once": "← Giriş'e dön",
+     "sonra": [
+      "giris.giriseDon"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Şifreni gir.",
+     "sonra": [
+      "giris.hata.sifreGir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 129): öteki iletiler gibi siz dili"
+    },
+    {
+     "once": "Kayıt Ol",
+     "sonra": [
+      "giris.gecis.kayitOl"
+     ],
+     "neden": "Onaylı yeni tasarım (Y786, s. 128): giriş / kayıt sekmesi kalktı, kayda alttaki bağlantıyla geçilir"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -1700,7 +1717,22 @@
    "durum": "tamam",
    "metin": 19,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Gerçek-zamanlı",
+     "gerekce": "Onaylı yeni tasarım (Y786, s. 126): açıklanmayan rozetler kalktı",
+     "turler": [
+      "silindi-tasarim"
+     ]
+    },
+    {
+     "metin": "Araştırma eklentisi gerektirir",
+     "gerekce": "Onaylı yeni tasarım (Y786, s. 126): açıklanmayan rozetler kalktı",
+     "turler": [
+      "silindi-tasarim"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "Lütfen kullanım profilinizi seçin",
@@ -1724,11 +1756,25 @@
      "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LİSTE-243-TAMAM): tıbbi tanı iddiası yok — 'akıllı teşhis' → 'yapay zekâ ön değerlendirmesi' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
     },
     {
-     "once": "Gerçek-zamanlı",
+     "once": "PEMF Sistemine Hoş Geldiniz",
      "sonra": [
-      "giris.hosGeldin.gercekZamanli"
+      "giris.hosGeldin.altBaslik"
      ],
-     "gerekce": "BG48: rozet ne işe yaradığını söyler"
+     "neden": "Onaylı yeni tasarım (Y786, s. 126): başlık karşılama sözü değil sorunun kendisi"
+    },
+    {
+     "once": "Manuel frekans kontrolü, sensör takibi, geçmiş seans analizleri ve klinik ayarlarına tam erişim sağlayın.",
+     "sonra": [
+      "giris.hosGeldin.veterinerAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 126): her profil tek cümle"
+    },
+    {
+     "once": "Kamera destekli klinik kanser araştırma analizleri: fantom tümör, petri kuyu ve böbrek (RNA · CT · patoloji · hastalık) modelleriyle detaylı sonuç kaydı.",
+     "sonra": [
+      "giris.hosGeldin.arastirmaAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 126): her profil tek cümle"
     }
    ],
    "not": ""

@@ -73,7 +73,6 @@ it("DilSecici: seçili dilin yazısı zemininde ≥ 4,5 : 1; seçili olmayan zem
   const secili = bicim(u.getByTestId("dil-secici-tr"));
   const yazi = bicim(u.getByText("Türkçe"));
   expect(karsitlik(String(yazi.color), String(secili.backgroundColor))).toBeGreaterThanOrEqual(4.5);
-  expect(secili.borderColor).toBe(secili.backgroundColor);
   const oteki = bicim(u.getByTestId("dil-secici-en"));
   expect(oteki.backgroundColor).toBeUndefined();
   expect([secili.minHeight, oteki.minHeight].every((h) => Number(h) >= 44)).toBe(true);

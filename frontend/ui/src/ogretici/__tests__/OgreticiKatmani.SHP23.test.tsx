@@ -17,13 +17,14 @@ const mockSec = jest.fn(async (_d: string) => {
 });
 const mockSecAnindaGecit: boolean[] = [];
 jest.mock("@/components/domain/DilSecimKarti", () => ({ useDilSecimi: () => ({ etkin: "tr", sec: mockSec }) }));
-jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: false }) }));
+let mockWindow: Record<string, unknown> = { isCompact: false };
+jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, StyleSheet, Text } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
@@ -33,6 +34,7 @@ import { bolumKaydet, defteriBosalt, kaydiOku, OGRETICI_KAYIT_ONEKI } from "@/og
 import { kesisir, BALON_BOSLUGU, DELIK_PAYI, type Dikdortgen } from "@/ogretici/karartma";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
+import { colors } from "@/theme/tokens";
 
 const EKRAN = { x: 0, y: 0, w: 1000, h: 800 };
 const HEDEF: Dikdortgen = { x: 400, y: 200, w: 200, h: 60 };
@@ -107,6 +109,7 @@ beforeEach(async () => {
   tanitimDeposu.kapanisiOkundu();
   mockGercek = {};
   mockBelirsiz = false;
+  mockWindow = { isCompact: false };
   mockAcil = [ACIL];
   mockNav.mockClear();
   mockSec.mockClear();
@@ -156,7 +159,8 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
     await bas(u, "ogretici-oneri-basla");
     expect(u.queryByTestId("ogretici-dil-sorusu")).not.toBeNull();
     expect(tanitimGecidiAcik()).toBe(false);
-    expect(u.queryByTestId("ogretici-karartma")).toBeNull(); // dil sorusunda karartma yok
+    expect(u.queryByTestId("ogretici-karartma")).toBeNull(); // dil sorusunda dokunuş örtüsü yok
+    expect(u.getByTestId("ogretici-dil-perdesi").props.pointerEvents).toBe("none"); // arkası yalnız kararır
     await bas(u, "ogretici-dil-en");
     expect(mockSec).toHaveBeenCalledWith("en");
     expect(mockSecAnindaGecit).toEqual([false]); // dil sunucuya GERÇEK yoldan gitti
@@ -164,6 +168,30 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
     expect(u.getByTestId("ogretici-balon-metni").props.children).toBe(i18n.t("ogretici.oneri.aciklama"));
     expect(mockNav).toHaveBeenLastCalledWith("dashboard");
     expect(u.queryByTestId("ogretici-tanitim-seridi")).not.toBeNull();
+  });
+
+  it("dil sorusu: kullanılan dil sarı ve sonda, öteki çerçeveli; adımlarda ekran KARARMAZ, öğenin çevresinden sarı çizgi geçer (tasarım s. 76–77)", async () => {
+    const u = await ciz();
+    await bas(u, "ogretici-oneri-basla");
+    const look = (id: string) => StyleSheet.flatten(u.getByTestId(id).props.style) as Record<string, unknown>;
+    expect([look("ogretici-dil-tr").backgroundColor, look("ogretici-dil-en").backgroundColor]).toEqual([colors.accent, undefined]);
+    expect(within(u.getByTestId("ogretici-dil-sorusu")).getAllByRole("button").map((b) => b.props.testID)).toEqual(["ogretici-dil-cik", "ogretici-dil-en", "ogretici-dil-tr"]);
+    await bas(u, "ogretici-dil-tr");
+    expect([u.queryByTestId("ogretici-dil-perdesi"), u.getAllByTestId("ogretici-karartma").map((p) => StyleSheet.flatten(p.props.style).backgroundColor).filter(Boolean)]).toEqual([null, []]);
+    expect(look("ogretici-vurgu")).toMatchObject({ borderColor: colors.accent, left: HEDEF.x - 7, top: HEDEF.y - 7, width: HEDEF.w + 14, height: HEDEF.h + 14 });
+  });
+
+  it("balon anlatılanı örtmesin diye dardır; çok geniş ekranda yazıyla birlikte büyür", async () => {
+    const width = (u: ReturnType<typeof render>) => (StyleSheet.flatten(u.getByTestId("ogretici-balon-yeri").props.style) as { width: number }).width;
+    const u = await ciz();
+    await act(async () => void o!.baslat("deneme"));
+    expect(width(u)).toBe(400);
+    u.unmount();
+    tanitimDeposu.kapat("kullanici");
+    mockWindow = { isCompact: false, width: 2560, height: 1440 };
+    const large = await ciz();
+    await act(async () => void o!.baslat("deneme"));
+    expect(width(large)).toBe(540);
   });
 
   it("KRİTİK: dil sorusu açıkken gerçek kart sürmeye başlarsa dil seçimi tanıtımı AÇMAZ, öğretici kapanır", async () => {

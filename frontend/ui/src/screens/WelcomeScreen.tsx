@@ -1,346 +1,177 @@
 // Author: mertaygn, cglrgrkn
-import React from "react";
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from "react-native";
+/**
+ * Karşılama — profil her açılışta sorulur (tasarım s. 126–127, 158). Üç profil eşit boyda kart; bilgisayarda yan yana, dar ekranda alt alta.
+ * Geç gelen bilgi (süren seans, "İnternet yok") kartların ALTINDA yazar: belirince kartlar kaymaz, o anda basan yanlış profile basmaz (INC-A-67).
+ */
+import { type ReactNode, useState } from "react";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useResponsive } from "@/hooks/useResponsive";
-import { Card } from "@/components/ui/Card";
-import { AuroraBackground } from "@/components/ui/AuroraBackground";
-import { FadeInView } from "@/components/ui/FadeInView";
-import { colors, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
-import { useUserMode } from "@/context/UserModeContext";
-import { useAuth } from "@/context/AuthContext";
-import { Heart, Stethoscope, FlaskConical, LogOut, Sparkles, WifiOff, Zap } from "lucide-react-native";
-import { useEntitlement } from "@/context/EntitlementContext";
-import { planRozetiMetni } from "@/config/entitlement";
-import { installedModes } from "@/services/installedProfiles";
-import { useTeardownGuard } from "@/hooks/useTeardownGuard";
-import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
-import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { ArrowRight, Heart, LogOut, Microscope, Stethoscope, UserRound, WifiOff } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+
 import { DilSecici } from "@/components/domain/DilSecici";
 import { RunningSessionStrip } from "@/components/domain/RunningSessionStrip";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
+import { Button } from "@/components/ui/Button";
+import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
+import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { IconButton } from "@/components/ui/IconButton";
+import { InfoLine } from "@/components/ui/InfoLine";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { useAuth } from "@/context/AuthContext";
+import { useEntitlement } from "@/context/EntitlementContext";
+import { type UserMode, useUserMode } from "@/context/UserModeContext";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { GosterimDugmesi } from "@/ogretici/GosterimDugmesi";
-import { useTranslation } from "react-i18next";
+import { installedModes } from "@/services/installedProfiles";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
+
+const LOGO = require("../../assets/icon.png");
+
+/** Üç kartın yan yana sığdığı en dar pencere; altında kartlar alt alta. */
+const CARDS_IN_ROW_MIN = 900;
+/** Pencerenin kartlar dışında kalan payı: üst çubuk, başlık, alt şerit, ACİL DURDUR. */
+const AROUND_CARDS = 560;
+const CARD_HEIGHT = { min: 220, max: 400 };
+
+interface Profile { mode: Exclude<UserMode, null>; icon: ReactNode; name: string; text: string; shortText: string; label: string; hint: string }
 
 export function WelcomeScreen() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const d = useDesign();
   const { setUserMode } = useUserMode();
-  // `.edu` gate KALDIRILDI — araştırma modu tüm hesaplarda görünür. (Erişim, client-kurulumu +
-  // aboneliğe göre belirlenecek; app tarafında e-posta şartı yok.)
   const { session, logout } = useAuth();
-  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi, dogrulamaNedeni, hakBekleniyor } = useEntitlement();
-  // INC-D-14 (UX-070): "İnternet yok" YALNIZ ağ hatasında — yetki reddi / çevrimdışı devralınan oturumda internet VAR olabilir; o zaman rozet
-  // hiç çizilmez (Y562 abonelik dili geri gelmez, Y58 yer tutucu hak da gösterilmez).
-  const internetYok = dogrulanamadi && dogrulamaNedeni === "ag";
-  // DA-38: ilk abonelik yanıtı gelene dek de hak bilinmiyor — "Deneme · 14 gün" / "eklenti gerektirir" bir an görünüp değişmez.
-  const hakBiliniyor = !dogrulanamadi && !hakBekleniyor;
-  // [S2 adım 7 / ekranA-13] Kendi `width < 768` eşiği yerine ortak kabuk kararı.
-  // Welcome kabuk DIŞINDA olduğu için contentWidth = pencere genişliği → anlam AYNI.
-  const { width, layout, isCompact } = useResponsive();
+  const { dogrulanamadi, dogrulamaNedeni } = useEntitlement();
+  // INC-D-14 (UX-070): "İnternet yok" YALNIZ ağ hatasında — yetki reddi / çevrimdışı devralınan oturumda internet VAR olabilir.
+  const offline = dogrulanamadi && dogrulamaNedeni === "ag";
+  const { width, height } = useResponsive();
   const insets = useSafeAreaInsets();
   const guardTeardown = useTeardownGuard();
-  const isMobile = isCompact;
-  const cardWrap = [styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet, isMobile && styles.cardWrapperStacked];
-  // Masaüstü client'ın kurduğu profiller (?profiles). null → tüm modlar (mobil / bilgi yok).
+  // Yüzen ACİL DURDUR çubuğu görünürken son satır altında kalmasın.
+  const [stopHeight, setStopHeight] = useState(0);
+  const inRow = !d.phone && width >= CARDS_IN_ROW_MIN;
+  const cardHeight = Math.min(CARD_HEIGHT.max, Math.max(CARD_HEIGHT.min, height - AROUND_CARDS));
+
+  const profiles: Profile[] = [
+    { mode: "pet_owner", icon: <Heart />, name: t("ayarlar.profil.modSahip"), text: t("giris.hosGeldin.sahipAciklama"), shortText: t("giris.hosGeldin.sahipKisa"), label: t("giris.hosGeldin.sahipProfilEtiketi"), hint: t("giris.hosGeldin.sahipIpucu") },
+    { mode: "veterinarian", icon: <Stethoscope />, name: t("ayarlar.profil.modVeteriner"), text: t("giris.hosGeldin.veterinerAciklama"), shortText: t("giris.hosGeldin.veterinerKisa"), label: t("giris.hosGeldin.veterinerProfilEtiketi"), hint: t("giris.hosGeldin.veterinerIpucu") },
+    { mode: "researcher", icon: <Microscope />, name: t("ayarlar.profil.modArastirma"), text: t("giris.hosGeldin.arastirmaAciklama"), shortText: t("giris.hosGeldin.arastirmaKisa"), label: t("giris.hosGeldin.arastirmaProfilEtiketi"), hint: t("giris.hosGeldin.arastirmaIpucu") },
+  ];
+  // Masaüstü istemcinin kurduğu profiller (?profiles). null → hepsi (mobil / bilgi yok).
   const installed = installedModes();
-  const showMode = (m: "pet_owner" | "veterinarian" | "researcher") => !installed || installed.has(m);
+  const shown = profiles.filter((p) => !installed || installed.has(p.mode));
+
+  // HASTA GÜVENLİĞİ: bu ekrana seans sürerken de gelinebilir. Çıkış, geriye kalan tek yolu (yeniden profil seçip Seans'a dönmek) da kapatır →
+  // önce onay + durdurma.
+  const signOut = async () => { if (await guardTeardown(t("kabuk.cikis.eylemAdi"))) logout(); };
 
   return (
-    <View style={styles.root}>
-      <AuroraBackground intensity={0.75} />
-      {/* [S5 adım 7 / ekranA-4] Güvenli alan: çentikli telefonda üst çubuk çentiğin altında
-          kalıyor, yatayda sol/sağ çentik kartları kırpıyordu. */}
+    <View style={s.root}>
+      <AuroraBackground />
       <ScrollView
-        contentContainerStyle={[
-          styles.container,
-          {
-            paddingTop: insets.top + spacing.lg,
-            paddingBottom: insets.bottom + spacing.xl,
-            paddingLeft: Math.max(spacing.xl, insets.left),
-            paddingRight: Math.max(spacing.xl, insets.right),
-          },
-        ]}
+        contentContainerStyle={[s.content, {
+          paddingTop: insets.top + s.edge.paddingVertical,
+          paddingBottom: insets.bottom + s.edge.paddingVertical + stopHeight,
+          paddingLeft: Math.max(s.edge.paddingHorizontal, insets.left),
+          paddingRight: Math.max(s.edge.paddingHorizontal, insets.right),
+        }]}
         bounces={false}
       >
-        {/* D1.81 · Y4 (A-58 ile tutarlı): uygulama acil durdurmadan sonra yeniden açılırsa ilk ekranda da mandal
-            durumu ve "Sıfırla" görünür. */}
-        <EstopMandalBandi />
-        {/* BG16: seans sürerken sayfa yenilenirse profil yeniden sorulur (hatırlanmaz) — süren seans burada yazar. */}
-        <RunningSessionStrip />
-        <View style={styles.topBar}>
-          <Text style={styles.topEmail} numberOfLines={1}>{session?.email ?? ""}</Text>
+        <View style={s.topBar}>
+          <Image source={LOGO} style={s.logo} resizeMode="contain" />
+          <Text style={s.brand}>PEMF Vet</Text>
           {/* Y184: dil seçici Çıkış'ın yanında (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
-          <DilSecici />
-          {/* HASTA GÜVENLİĞİ: bu ekrana seans sürerken de gelinebilir (Ayarlar → "Farklı Bir
-              Profile Geçiş Yap"). Çıkış, geriye kalan tek yolu (yeniden profil seçip Kontrol'e
-              dönmek) da kapatır → önce onay + durdurma. */}
-          <TouchableOpacity
-            style={styles.logoutBtn}
-            onPress={async () => { if (await guardTeardown(t("kabuk.cikis.eylemAdi"))) logout(); }}
-            accessibilityRole="button"
-            accessibilityLabel={t("kabuk.cikis.etiket")}
-          >
-            <LogOut size={16} color={colors.textMuted} />
-            <Text style={styles.logoutText}>{t("ortak.cikis")}</Text>
-          </TouchableOpacity>
-        </View>
-        <FadeInView style={styles.header}>
-          <Text style={styles.title}>{t("giris.hosGeldin.baslik")}</Text>
-          {/* UX-070 (Y562): ürün NE — ilk açılışta tek satır tanım. */}
-          <Text style={styles.urun} testID="karsilama-urun">{t("giris.hosGeldin.urun")}</Text>
-          <Text style={styles.subtitle}>{t("giris.hosGeldin.altBaslik")}</Text>
-          <View style={styles.planRow} testID="karsilama-plan-satiri">
-            {/* UX-070 (Y562): internetsizken "abonelik doğrulanamadı" korkutuyordu (ödeme yüzeyi uykuda) → "İnternet yok — çalışmaya
-                devam eder". Y58 özü AYNEN: hak doğrulanamadıysa yer tutucu "Başlangıç" / deneme / gerçek-zamanlı / eklenti iddiası YOK. */}
-            {hakBiliniyor || internetYok ? (
-            <View style={styles.planPill} testID="karsilama-plan-rozeti">
-              {internetYok ? <WifiOff size={13} color={colors.textMuted} /> : <Sparkles size={13} color={colors.primary} />}
-              <Text style={[styles.planPillText, internetYok && styles.internetYokText]}>
-                {internetYok ? t("giris.hosGeldin.internetYok")
-                  : trialing ? planRozetiMetni({ trialing, trialDaysLeft, tier })
-                    : t("giris.hosGeldin.plan", { plan: planRozetiMetni({ trialing, trialDaysLeft, tier }) })}
-              </Text>
+          <DilSecici short={d.phone} />
+          {inRow && session?.email ? (
+            <View style={s.account}>
+              <UserRound color={colors.textSecondary} size={s.smallIcon.width} />
+              <Text style={s.email} numberOfLines={1}>{session.email}</Text>
             </View>
-            ) : null}
-            {realtime && hakBiliniyor && (
-              <View style={styles.rtPill}>
-                <Zap size={12} color={colors.primary} />
-                <Text style={styles.rtPillText}>{t("giris.hosGeldin.gercekZamanli")}</Text>
-              </View>
-            )}
-          </View>
-        </FadeInView>
-
-        <View style={[styles.cardsContainer, { flexDirection: isMobile ? 'column' : 'row' }]}>
-          {showMode("pet_owner") && (
-          <FadeInView delay={90} style={cardWrap}>
-            <TouchableOpacity
-              onPress={() => setUserMode('pet_owner')}
-              accessibilityRole="button"
-              accessibilityLabel={t("giris.hosGeldin.sahipProfilEtiketi")}
-              accessibilityHint={t("giris.hosGeldin.sahipIpucu")}
-            >
-              <Card variant="glass" style={styles.card}>
-                <View style={[styles.iconRing, styles.ownerRing]}><Heart size={40} color={colors.primary} /></View>
-                <Text style={styles.cardTitle}>{t("ayarlar.profil.modSahip")}</Text>
-                <Text style={styles.cardDesc}>
-                  {t("giris.hosGeldin.sahipAciklama")}
-                </Text>
-              </Card>
-            </TouchableOpacity>
-          </FadeInView>
-          )}
-
-          {showMode("veterinarian") && (
-          <FadeInView delay={170} style={cardWrap}>
-            <TouchableOpacity
-              onPress={() => setUserMode('veterinarian')}
-              accessibilityRole="button"
-              accessibilityLabel={t("giris.hosGeldin.veterinerProfilEtiketi")}
-              accessibilityHint={t("giris.hosGeldin.veterinerIpucu")}
-            >
-              <Card variant="glass" style={styles.card}>
-                <View style={[styles.iconRing, styles.vetRing]}><Stethoscope size={40} color={colors.warning} /></View>
-                <Text style={styles.cardTitle}>{t("ayarlar.profil.modVeteriner")}</Text>
-                <Text style={styles.cardDesc}>
-                  {t("giris.hosGeldin.veterinerAciklama")}
-                </Text>
-              </Card>
-            </TouchableOpacity>
-          </FadeInView>
-          )}
-
-          {showMode("researcher") && (
-            <FadeInView delay={250} style={cardWrap}>
-              <TouchableOpacity
-                onPress={() => setUserMode('researcher')}
-                accessibilityRole="button"
-                accessibilityLabel={t("giris.hosGeldin.arastirmaProfilEtiketi")}
-                accessibilityHint={t("giris.hosGeldin.arastirmaIpucu")}
-              >
-                <Card variant="glass" style={styles.card}>
-                  <View style={[styles.iconRing, styles.researchRing]}><FlaskConical size={40} color={colors.violet} /></View>
-                  <Text style={styles.cardTitle}>{t("ayarlar.profil.modArastirma")}</Text>
-                  <Text style={styles.cardDesc}>
-                    {t("giris.hosGeldin.arastirmaAciklama")}
-                  </Text>
-                  {/* Y58: hak doğrulanamadıysa yer tutucu hakka dayalı "eklenti gerekir" iddiası YAZILMAZ */}
-                  <View style={styles.addonYeri} testID="karsilama-arastirma-notu-yeri">
-                    {!research && hakBiliniyor && (
-                      <View style={styles.addonNote} testID="karsilama-arastirma-notu">
-                        <Text style={styles.addonNoteText}>{t("giris.hosGeldin.arastirmaEklentisi")}</Text>
-                      </View>
-                    )}
-                  </View>
-                </Card>
-              </TouchableOpacity>
-            </FadeInView>
-          )}
+          ) : null}
+          {inRow
+            ? <Button variant="secondary" icon={<LogOut />} label={t("kabuk.cikis.baslik")} accessibilityLabel={t("kabuk.cikis.etiket")} onPress={signOut} />
+            : <IconButton label={t("kabuk.cikis.etiket")} onPress={signOut}><LogOut color={colors.textSecondary} size={s.smallIcon.width} /></IconButton>}
         </View>
-        {/* INC-A-64 (3): programı birine göstermek için — profil seçtirmeden, örnek verilerle. */}
-        <GosterimDugmesi />
+
+        <View style={[s.column, inRow && height >= CARD_HEIGHT.max + AROUND_CARDS && s.columnRoomy]}>
+          {/* D1.81 · Y4: uygulama acil durdurmadan sonra yeniden açılırsa ilk ekranda da mandal durumu ve "Kilidi aç" görünür. */}
+          <EstopMandalBandi />
+          <View style={s.heading}>
+            <Text style={s.title} accessibilityRole="header">{t("giris.hosGeldin.altBaslik")}</Text>
+            {/* UX-070 (Y562): ürün NE — ilk açılışta tek satır tanım. */}
+            <Text style={s.product} testID="karsilama-urun">{t("giris.hosGeldin.urun")}</Text>
+          </View>
+          <View style={inRow ? s.cardsInRow : s.cardsStacked}>
+            {shown.map((p) => (
+              <Pressable
+                key={p.mode}
+                style={inRow ? [s.card, { minHeight: cardHeight }] : [s.card, s.cardStacked]}
+                onPress={() => setUserMode(p.mode)}
+                accessibilityRole="button"
+                accessibilityLabel={p.label}
+                accessibilityHint={p.hint}
+              >
+                <View style={inRow ? s.iconAbove : null}>{tintIcon(p.icon, colors.accent, (inRow ? s.iconAbove : s.iconBeside).width)}</View>
+                <View style={inRow ? s.cardText : s.cardTextStacked}>
+                  <Text style={inRow ? s.cardTitle : s.cardTitleStacked}>{p.name}</Text>
+                  <Text style={inRow ? s.cardBody : s.cardBodyStacked}>{inRow ? p.text : p.shortText}</Text>
+                  {inRow ? (
+                    <View style={s.open}>
+                      <Text style={s.openText}>{t("giris.hosGeldin.ac")}</Text>
+                      <ArrowRight color={colors.accent} size={s.smallIcon.width} />
+                    </View>
+                  ) : null}
+                </View>
+              </Pressable>
+            ))}
+          </View>
+          {/* BG16: seans sürerken sayfa yenilenirse profil yeniden sorulur (hatırlanmaz) — süren seans burada yazar. Seans yoksa [Gösterim kipi]
+              (INC-A-64 (3)): programı birine göstermek için, profil seçtirmeden, örnek verilerle. */}
+          <RunningSessionStrip><GosterimDugmesi /></RunningSessionStrip>
+          {offline ? <InfoLine icon={<WifiOff />} text={t("giris.hosGeldin.internetYok")} testID="karsilama-internet-yok" /> : null}
+        </View>
       </ScrollView>
-      {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR.
-          Eskiden burada yalnız mandal bandı ("Sıfırla") vardı — ekran durduramadan mandalı kaldırabiliyordu. Görünürlük
-          kuralı kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz). */}
-      <GlobalEmergencyStop />
+      {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR. Görünürlük kuralı
+          kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, boyu bileşenin. */}
+      <GlobalEmergencyStop onYukseklik={setStopHeight} />
     </View>
   );
 }
 
-// INC-A-67 (2): plan rozeti ve araştırma kartının "eklenti gerektirir" notu abonelik yanıtıyla (geç gelen veri) görünür / kaybolur → yerleri hep
-// durur. Durmazsa altlarındaki profil kartları ve [Gösterim kipi] kayar, o anda basan ıskalar.
-const ROZET_YAZI_SATIRI = rf(18);
-const ROZET_DOLGUSU = rs(5);
-const ROZET_YUKSEKLIGI = ROZET_YAZI_SATIRI + 2 * ROZET_DOLGUSU + 2;
-const NOT_DOLGUSU = rs(4);
-const NOT_YUKSEKLIGI = ROZET_YAZI_SATIRI + 2 * NOT_DOLGUSU + 2;
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  container: {
-    flexGrow: 1,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    paddingVertical: spacing.xxl,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: spacing.xxl,
-  },
-  title: {
-    fontSize: rf(32),
-    color: colors.text,
-    fontWeight: '900',
-    textAlign: 'center',
-    marginBottom: spacing.sm,
-  },
-  // UX-070: ürün tanımı — başlığın altında, sorunun üstünde.
-  urun: {
-    fontSize: typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  subtitle: {
-    fontSize: typography.title,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  planRow: {
-    minHeight: ROZET_YUKSEKLIGI,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  planPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rs(6),
-    paddingVertical: ROZET_DOLGUSU,
-    paddingHorizontal: spacing.md,
-    borderRadius: 999,
-    backgroundColor: 'rgba(79,140,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(79,140,255,0.35)',
-  },
-  planPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
-  internetYokText: { color: colors.textMuted },
-  rtPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rs(5),
-    paddingVertical: ROZET_DOLGUSU,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 999,
-    backgroundColor: 'rgba(79,140,255,0.10)',
-    borderWidth: 1,
-    borderColor: 'rgba(79,140,255,0.30)',
-  },
-  rtPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
-  addonYeri: { minHeight: NOT_YUKSEKLIGI, alignItems: 'center' },
-  addonNote: {
-    paddingVertical: NOT_DOLGUSU,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 8,
-    backgroundColor: 'rgba(139,92,246,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(139,92,246,0.35)',
-  },
-  addonNoteText: { color: colors.violet, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
-  cardsContainer: {
-    gap: spacing.xl,
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    maxWidth: layoutMax.genis,
-    width: '100%',
-  },
-  // Sarma kararı flexBasis'te; minWidth 0 ile kart kaptan taşmaz (tablet 2+1 dizilimi).
-  cardWrapper: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: rs(280),
-    minWidth: 0,
-  },
-  cardWrapperTablet: { flexBasis: "47%", maxWidth: rs(380) },
-  // Alt alta dizilimde flexBasis YÜKSEKLİKTİR: kart 280'e kısılıp uzun metinde sonraki kartın altında kalıyordu (320 px).
-  cardWrapperStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
-  card: {
-    alignItems: 'center',
-    padding: spacing.xxl,
-    gap: spacing.lg,
-  },
-  iconRing: {
-    width: rs(84),
-    height: rs(84),
-    borderRadius: rs(24),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  ownerRing: { backgroundColor: 'rgba(79,140,255,0.12)', borderColor: 'rgba(79,140,255,0.40)' },
-  vetRing: { backgroundColor: 'rgba(245,158,11,0.12)', borderColor: 'rgba(245,158,11,0.40)' },
-  researchRing: { backgroundColor: 'rgba(139,92,246,0.12)', borderColor: 'rgba(139,92,246,0.40)' },
-  cardTitle: {
-    fontSize: typography.title,
-    fontWeight: '800',
-    color: colors.text,
-    textAlign: 'center',
-  },
-  cardDesc: {
-    fontSize: typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: rf(24),
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    alignSelf: 'stretch',
-    maxWidth: layoutMax.genis,
-    width: '100%',
-    marginBottom: spacing.lg,
-    gap: spacing.md,
-  },
-  topEmail: { color: colors.textMuted, fontSize: typography.small, flex: 1 },
-  // [S3 adım 7] Çıkış düğmesi 320 px'te 30 px yükseklikteydi; taban ölçekle küçülmeyen touch.min.
-  logoutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: touch.min,
-    gap: rs(6),
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bgAlt,
-  },
-  logoutText: { color: colors.textMuted, fontWeight: '700', fontSize: typography.small },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.background },
+    content: { flexGrow: 1 },
+    edge: { paddingVertical: d.phone ? d.space.md : d.space.xl, paddingHorizontal: d.phone ? d.layout.edge : d.space.xxl + d.space.sm },
+    topBar: { flexDirection: "row", alignItems: "center", gap: d.phone ? d.space.sm : d.space.lg },
+    logo: { width: d.phone ? 36 : d.space.xxl + d.space.sm, height: d.phone ? 36 : d.space.xxl + d.space.sm },
+    brand: { flex: 1, color: colors.text, fontSize: d.phone ? d.type.row + 1 : d.type.section, fontWeight: "700" },
+    account: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    email: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body, fontWeight: "500" },
+    smallIcon: { width: d.control.icon },
+    // Üst çubuk pencereye, içerik ortadaki sütuna oturur (tasarımda 1235 px).
+    column: { width: "100%", maxWidth: (d.layout.max * 3) / 4, alignSelf: "center", gap: d.layout.gap, paddingTop: d.phone ? d.space.lg : d.space.xl },
+    columnRoomy: { paddingTop: d.space.xxl * 2 + d.space.sm },
+    heading: { gap: d.space.sm, marginBottom: d.phone ? 0 : d.space.sm },
+    title: { color: colors.text, fontSize: d.phone ? d.type.screen + 6 : d.type.figure, fontWeight: "700", letterSpacing: -0.6 },
+    product: { color: colors.textSecondary, fontSize: d.phone ? d.type.body : d.type.section - 1 },
+    cardsInRow: { flexDirection: "row", alignItems: "stretch", gap: d.layout.gap },
+    cardsStacked: { gap: d.layout.gap },
+    card: { flex: 1, minWidth: 0, padding: d.space.xl + d.space.sm - 2, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    // Alt alta dizilimde `flex: 1` YÜKSEKLİKTİR: kart içeriğinden kısalıp uzun yazıda sonrakinin altında kalıyordu (320 px).
+    cardStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", flexDirection: "row", alignItems: "center", gap: d.space.md + 2, padding: d.space.lg, minHeight: d.space.xxl * 4 },
+    iconAbove: { width: d.space.xxl * 2, marginBottom: d.space.xl },
+    iconBeside: { width: d.space.xxl + d.space.xs + 2 },
+    cardText: { flexGrow: 1, justifyContent: "flex-end", gap: d.space.md + 2 },
+    cardTextStacked: { flex: 1, minWidth: 0, gap: d.space.xs },
+    cardTitle: { color: colors.text, fontSize: d.type.screen + 2, fontWeight: "700", letterSpacing: -0.3 },
+    cardTitleStacked: { color: colors.text, fontSize: d.type.section, fontWeight: "700" },
+    cardBody: { color: colors.textSecondary, fontSize: d.type.row, lineHeight: Math.round(d.type.row * 1.5) },
+    cardBodyStacked: { color: colors.textSecondary, fontSize: d.type.body },
+    open: { flexDirection: "row", alignItems: "center", gap: d.space.sm, marginTop: d.space.xs + 2 },
+    openText: { color: colors.accent, fontSize: d.type.row, fontWeight: "600" },
+  });
