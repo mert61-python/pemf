@@ -67,6 +67,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 
 const TAM_YANIT = {
   status: "success", n_cells: 2085, coverage_ratio: 0.47, score_mean: 0.61,
@@ -100,10 +101,10 @@ describe("UX-047 · yara kapanma terimleri + araştırma notu", () => {
     await moduluAcVeSec(u);
     fetchYaniti(TAM_YANIT);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText("%29.3"));
-    expect(u.queryByText("ORT. BOŞLUK")).not.toBeNull();
-    expect(u.queryByText("EN GENİŞ BOŞLUK")).not.toBeNull();
-    expect(u.queryByText("Boşluk alanı 1.0422 mm² · kaplama 0.47 · skor 0.61")).not.toBeNull();
+    await waitFor(() => u.getByText("Kapanma %29,3"));
+    expect(rowLabels(u, "scratch-olculer")).toEqual([
+      "Hücre sayısı · 2085", "Boşluk alanı · 1,0422 mm²", "Kaplama oranı · 0,47", "Ort. boşluk · 428 µm", "En geniş boşluk · 1278,4 µm", "Skor · 0,61",
+    ]);
     expect(u.queryAllByText(/cihaz:|cuda|coverage|Gap|gap\b/)).toHaveLength(0);
     expect(u.queryByText("Bindirme")).not.toBeNull();
     expect(u.queryAllByText(/ROI|Overlay/)).toHaveLength(0);

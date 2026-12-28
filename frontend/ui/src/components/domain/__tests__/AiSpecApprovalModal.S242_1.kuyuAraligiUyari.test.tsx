@@ -9,6 +9,7 @@ import i18n from "i18next";
 import React from "react";
 
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const SPECS = {
   organ_id: 9, duration_minutes: 5, coil_ids: [1, 2, 3, 4, 5, 6, 7], D: [0.2, 0.1, 0.3, 0, 0, 0.1, 0.2], P: [108, 0, 36, 0, 0, 72, 180],
@@ -30,7 +31,7 @@ function ac(meta: Record<string, unknown>) {
   return { u, onApprove };
 }
 const uyarilar = (u: ReturnType<typeof render>) =>
-  u.queryAllByTestId("ai-onay-kapi-uyarisi").map((n) => String([n.props.children].flat().join("")));
+  u.queryAllByTestId("ai-onay-kapi-uyarisi").map(textOf);
 
 afterEach(async () => {
   await act(async () => {

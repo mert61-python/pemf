@@ -30,6 +30,7 @@ jest.mock("@/services/apiClient", () => ({
 let mockYerel = false;
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
 
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 import { Platform } from "react-native";
@@ -107,6 +108,7 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
     mockPost.mockResolvedValueOnce({ status: "success", yol: "C:\\Users\\Public\\Desktop\\PEMF-kabin-kalibrasyonu-2026-11-27.zip" });
     const u = render(<KabinKalibrasyonPaketi onDurum={jest.fn()} />);
     expect(u.getByText(t("ai.kalibrasyon.paket.baslik"))).toBeTruthy();
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/paket/disa-aktar");
     expect(mockPost.mock.calls[0][1]).toEqual({ kaydet: true });
@@ -115,9 +117,11 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
     );
     expect(baglanti).toBeNull();
     mockPost.mockResolvedValueOnce({ status: "success" });
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
     mockPost.mockResolvedValueOnce(null);
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(u.queryByTestId("kabin-kalibrasyonu-paket-mesaj")).toBeNull(); // hata metnini apiPost / onHttpError verir
   });
@@ -126,6 +130,7 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
     jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
     mockPost.mockResolvedValueOnce({ status: "success", filename: "PEMF-kabin-kalibrasyonu-2026-11-27.zip", data_b64: "UEsDBA==" });
     const u = render(<KabinKalibrasyonPaketi onDurum={jest.fn()} />);
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(mockPost.mock.calls[0][1]).toEqual({});
     expect(baglanti!.download).toBe("PEMF-kabin-kalibrasyonu-2026-11-27.zip");
@@ -142,15 +147,18 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
     );
     baglanti = null;
     mockPost.mockResolvedValueOnce({ status: "success", filename: "b.zip", data_b64: "!!bozuk base64!!" });
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(baglanti).toBeNull(); // çözülemeyen içerik → indirme KURULMAZ
     expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));
     baglanti = null;
     mockPost.mockResolvedValueOnce({ status: "success", data_b64: "UEsDBA==" });
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(baglanti!.download).toBe("PEMF-kabin-kalibrasyonu.zip");
     baglanti = null;
     mockPost.mockResolvedValueOnce({ status: "success", filename: "a.zip" });
+    laterPress();
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-disa-aktar")));
     expect(baglanti).toBeNull();
     expect(u.getByTestId("kabin-kalibrasyonu-paket-mesaj").props.children).toBe(t("ai.kalibrasyon.paket.kaydedilemedi"));

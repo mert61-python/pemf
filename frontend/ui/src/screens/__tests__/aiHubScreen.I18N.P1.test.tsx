@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * I18N-P1 · AI Hub (AiHubScreen) iki dilde. TR görünüm göç öncesiyle BAYT BAYT aynı; EN doğru ve sade.
- * Bölüm 1: modül ızgarası (ad / açıklama), karşılama (zengin metin), erişim etiketleri, araştırma eklentisi kapısı, semptom listesi.
+ * I18N-P1 · AI Hub (AiHubScreen) iki dilde: her modülün ekran metni TR ve EN HARFİ HARFİNE; AI geçmişine giden kayıt dilden bağımsız.
+ * Bölüm 1: modül listesi (ad / açıklama), karşılama, erişim etiketleri, araştırma eklentisi kapısı, semptom listesi.
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
 let mockResearch = true;
@@ -65,11 +65,13 @@ jest.mock("expo-audio", () => ({
 }));
 
 import React from "react";
+import { TextInput } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
+import { actionButton, closeModule, field, isModuleOpen, openSection, rowLabels, scoreLabel } from "./aiHubNavigation";
 
 const depo = { setItem: async () => undefined };
 // anahtar türü katı → dinamik anahtar sınaması için gevşek çağrı (yalnız testte)
@@ -99,41 +101,28 @@ async function enYap() {
   });
 }
 
-describe("bölüm 1 — modül ızgarası ve karşılama", () => {
-  it("Türkçe: göç öncesiyle aynı başlık / karşılama / modül adı ve açıklaması", () => {
+describe("bölüm 1 — modül listesi ve karşılama", () => {
+  it("Türkçe: başlık / karşılama / modül adı ve açıklaması; açılınca geri düğmesi modülü söyler", () => {
     const u = render(<AiHubScreen />);
     expect(u.getByText("Ne değerlendirelim?")).toBeTruthy(); // K-b22 #21
-    expect(u.getByText("Nasıl çalışır?")).toBeTruthy();
-    expect(
-      u.getByText(
-        "Bir modüle dokunun, dosyayı ya da kamerayı seçin, Değerlendir'e basın. Sonuç hastanın geçmişine işlenir.",
-      ),
-    ).toBeTruthy();
-    expect(u.getByText("İlk analiz model hazırlığından dolayı biraz uzun sürebilir. Sonuçlar bir ön değerlendirmedir, kesin tanı değildir.")).toBeTruthy();
+    expect(u.getByText("Bir modüle dokunun, dosyayı ya da kamerayı seçin. Sonuçlar ön değerlendirmedir.")).toBeTruthy();
     expect(u.getByText("Yüz Ağrısı (FGS)")).toBeTruthy();
     expect(u.getByText("Yüz ifadesinden ağrı puanı")).toBeTruthy();
     expect(u.getByText("Organ 3B lokalizasyon (10 organ)")).toBeTruthy();
-    expect(u.getByLabelText("Yüz Ağrısı (FGS)").props.accessibilityHint).toBe("Açmak için dokunun");
+    fireEvent.press(u.getByRole("button", { name: "Yüz Ağrısı (FGS)" }));
+    expect(u.getByTestId("modul-geri").props.accessibilityLabel).toBe("Yüz Ağrısı (FGS) — modül listesine dön");
   });
 
-  it("İngilizce: başlık / karşılama / modül adı ve açıklaması / erişim ipucu; açınca 'Tap to close'", async () => {
+  it("İngilizce: başlık / karşılama / modül adı ve açıklaması; açılınca geri düğmesi 'back to the module list'", async () => {
     await enYap();
     const u = render(<AiHubScreen />);
     expect(u.getByText("What shall we evaluate?")).toBeTruthy();
-    expect(u.getByText("How does it work?")).toBeTruthy();
-    expect(
-      u.getByText(
-        "Tap a module → it opens right below; you can keep several open at the same time. Depending on what you need, use a photo or the live camera, audio or clinical values, then start the analysis. Each module begins with a short usage tip.",
-      ),
-    ).toBeTruthy();
-    expect(u.getByText("ℹ️ The first analysis may take a little longer while the model warms up. Results are a preliminary assessment, not a definitive diagnosis.")).toBeTruthy();
+    expect(u.getByText("Tap a module, then choose a file or the camera. Results are a preliminary assessment.")).toBeTruthy();
     expect(u.getByText("Facial Pain (FGS)")).toBeTruthy();
     expect(u.getByText("Pain score from the facial expression")).toBeTruthy();
     expect(u.getByText("3D organ localization (10 organs)")).toBeTruthy();
-    const dugme = u.getByLabelText("Facial Pain (FGS)");
-    expect(dugme.props.accessibilityHint).toBe("Tap to open");
-    fireEvent.press(dugme);
-    expect(u.getByLabelText("Facial Pain (FGS)").props.accessibilityHint).toBe("Tap to close");
+    fireEvent.press(u.getByRole("button", { name: "Facial Pain (FGS)" }));
+    expect(u.getByTestId("modul-geri").props.accessibilityLabel).toBe("Facial Pain (FGS) — back to the module list");
   });
 
   it("araştırma modu, eklenti yok: kapı etiketi ve rozet iki dilde (TR bayt bayt aynı)", async () => {
@@ -153,7 +142,7 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
 });
 
 describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinler", () => {
-  it("Türkçe: göç öncesiyle aynı başlık / ipucu / düğme / ses kartı", () => {
+  it("Türkçe: üç soru / ipucu / düğme / ses kartı", () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
     expect(u.queryByText("Yapay zekâ ile ön değerlendirme")).toBeNull(); // K-b22 #21: sayfa başlığı zaten söylüyor
@@ -163,24 +152,30 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     expect(u.getByText("İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün")).toBeTruthy();
     expect(u.getByText("Kamerayı Aç")).toBeTruthy();
     expect(u.getByText("Galeriden Seç")).toBeTruthy();
-    expect(u.getByText("Sesini Dinleyelim")).toBeTruthy();
+    expect(["yuz", "ses", "belirti"].map((b) => u.getByTestId(`pet-${b}-baslik`).props.accessibilityLabel)).toEqual(["Yüzünden ağrı var mı?", "Miyavlaması ne anlatıyor?", "Belirtileri ne olabilir?"]);
+    for (const kisa of ["Ağrı", "Ses", "Belirti"]) expect(u.getByText(kisa)).toBeTruthy();
+    openSection(u, "ses");
+    expect(u.getByText("Dostunuzun miyavını kaydedin, yapay zekâ ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.")).toBeTruthy();
     expect(u.getByText("Ses kaydedilmedi")).toBeTruthy();
     expect(u.getByText("Ses Yükle")).toBeTruthy();
     expect(u.getByText("Sesi değerlendir")).toBeTruthy();
   });
 
-  it("İngilizce: başlık / ipucu (zengin metin) / düğme / ses kartı", async () => {
+  it("İngilizce: üç soru / ipucu / düğme / ses kartı", async () => {
     mockMode = "pet_owner";
     await enYap();
     const u = render(<AiHubScreen />);
     expect(u.queryByText("AI preliminary assessment")).toBeNull();
     expect(u.getByText("Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.")).toBeTruthy();
     expect(u.getByText("For a clear result")).toBeTruthy();
-    expect(u.getByText("• Photograph your furry friend's face straight on, close up and in focus")).toBeTruthy();
+    expect(u.getByText("Photograph your furry friend's face straight on, close up and in focus")).toBeTruthy();
     expect(u.getByText("Use good lighting; eyes, ears and whiskers should be visible")).toBeTruthy();
     expect(u.getByText("Open Camera")).toBeTruthy();
     expect(u.getByText("Choose from Gallery")).toBeTruthy();
-    expect(u.getByText("Let's Listen to Their Voice")).toBeTruthy();
+    expect(["yuz", "ses", "belirti"].map((b) => u.getByTestId(`pet-${b}-baslik`).props.accessibilityLabel)).toEqual(["Any pain in the face?", "What is the meow saying?", "What could the signs mean?"]);
+    for (const kisa of ["Pain", "Sound", "Signs"]) expect(u.getByText(kisa)).toBeTruthy();
+    openSection(u, "ses");
+    expect(u.getByText("Record your furry friend's meow and let the AI interpret their mood. About 5 seconds in a quiet place is enough.")).toBeTruthy();
     expect(u.getByText("No audio recorded")).toBeTruthy();
     expect(u.getByText("Upload Audio")).toBeTruthy();
     expect(u.getByText("Evaluate sound")).toBeTruthy();
@@ -238,18 +233,17 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
   const SEMPTOM_TR = ["İştah Kaybı", "Kusma", "İshal", "Öksürük", "Solunum Güçlüğü", "Topallık", "Deri Lezyonları", "Burun Akıntısı", "Göz Akıntısı", "Halsizlik / Uyuşukluk", "Kilo Kaybı", "Hapşırma", "Dehidrasyon", "Ateş"];
   const SEMPTOM_EN = ["Loss of appetite", "Vomiting", "Diarrhea", "Coughing", "Breathing difficulty", "Lameness", "Skin lesions", "Nasal discharge", "Eye discharge", "Weakness / Lethargy", "Weight loss", "Sneezing", "Dehydration", "Fever"];
 
-  it("Türkçe: form / ipucu / semptom listesi / düğme göç öncesiyle aynı", () => {
+  it("Türkçe: form / ipucu / semptom listesi / düğme", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Hastalık"));
-    expect(u.getByText("Belirtilerden ön değerlendirme")).toBeTruthy(); // UX-055
-    for (const p of ["Yaş", "Kilo", "Nabız", "Ateş", "Süre"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
-    expect(u.getByLabelText("Kilo (kg)")).toBeTruthy();
-    expect(u.getByLabelText("Nabız (atım/dk)")).toBeTruthy();
-    expect(u.getByLabelText("Ateş (°C)")).toBeTruthy();
-    expect(u.getByLabelText("Süre (gün)")).toBeTruthy();
-    expect(
-      u.getByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir."),
-    ).toBeTruthy();
+    expect(u.getByText("Hangi belirtiler var?")).toBeTruthy(); // UX-055
+    for (const e of ["Yaş", "Kilo (kg)", "Nabız (atım/dk)", "Ateş (°C)", "Süre (gün)"]) {
+      expect(u.getByText(e)).toBeTruthy(); // görünen ad = okunan ad
+      expect(field(u, e)).toBeTruthy();
+    }
+    for (const p of ["ör. 140", "ör. 38,5", "ör. 2"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
+    for (const i of ["bilmiyorsanız boş bırakın", "En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "Yaş ve kilo hasta kaydından gelir"])
+      expect(u.getByText(i)).toBeTruthy();
     for (const s of SEMPTOM_TR) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Belirtileri değerlendir")).toBeTruthy();
   });
@@ -258,12 +252,14 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Disease"));
-    expect(u.getByText("Preliminary assessment from signs")).toBeTruthy();
-    for (const p of ["Age", "Weight", "Heart rate", "Temperature", "Duration"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
-    expect(u.getByLabelText("Weight (kg)")).toBeTruthy();
-    expect(u.getByLabelText("Heart rate (beats/min)")).toBeTruthy();
-    expect(u.getByLabelText("Temperature (°C)")).toBeTruthy();
-    expect(u.getByLabelText("Duration (days)")).toBeTruthy();
+    expect(u.getByText("Which signs are present?")).toBeTruthy();
+    for (const e of ["Age", "Weight (kg)", "Heart rate (beats/min)", "Temperature (°C)", "Duration (days)"]) {
+      expect(u.getByText(e)).toBeTruthy();
+      expect(field(u, e)).toBeTruthy();
+    }
+    for (const p of ["e.g. 140", "e.g. 38.5", "e.g. 2"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
+    for (const i of ["leave blank if you do not know", "Selecting at least 2 signs is enough", "Heart rate, temperature and weight are not required; entering them makes the assessment more distinct", "Age and weight come from the patient record"])
+      expect(u.getByText(i)).toBeTruthy();
     for (const s of SEMPTOM_EN) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Evaluate signs")).toBeTruthy();
   });
@@ -282,7 +278,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(mockShowToast).toHaveBeenLastCalledWith("Lütfen en az 2 belirti seçin.", "error");
     fireEvent.press(tr.getByText("Kusma"));
     fireEvent.press(tr.getByText("Öksürük"));
-    fireEvent.changeText(tr.getByPlaceholderText("Yaş"), "99");
+    fireEvent.changeText(field(tr, "Yaş"), "99");
     await bas(tr, "Belirtileri değerlendir");
     expect(mockShowToast).toHaveBeenLastCalledWith("Yaş geçersiz (0–40 aralığında olmalı).", "error");
     tr.unmount();
@@ -294,7 +290,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(mockShowToast).toHaveBeenLastCalledWith("Please select at least 2 signs.", "error");
     fireEvent.press(en.getByText("Vomiting"));
     fireEvent.press(en.getByText("Coughing"));
-    fireEvent.changeText(en.getByPlaceholderText("Age"), "99");
+    fireEvent.changeText(field(en, "Age"), "99");
     await bas(en, "Evaluate signs");
     expect(mockShowToast).toHaveBeenLastCalledWith("Age is invalid (must be between 0 and 40).", "error");
   });
@@ -318,11 +314,11 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await analizeGit(u, "Hastalık", ["Kusma", "Öksürük"], "Belirtileri değerlendir");
     // getByText boşlukları tek boşluğa indirger (RNTL normalizer): ham değerdeki çift boşluk burada tek görünür
     // UX-015 (B6, G5b-4a): başlıkta yüzde yerine nitel olasılık (%80 → "olası"); bilinmeyen ad AYNEN; girilmeyen yaş sürükleyende YOK
-    expect(u.getByText(/En olası: Panleukopenia · olası$/)).toBeTruthy();
-    expect(u.getByText("%80.0")).toBeTruthy(); // olasılık listesi: TR önek biçimi
+    expect(u.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
+    expect(u.getByText("En olası · olası")).toBeTruthy();
+    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Panleukopenia %80.0"]); // TR önek biçimi
     expect(u.getByText("Kararı sürükleyenler: Öksürük ↑")).toBeTruthy();
-    expect(u.getByText("TÜM OLASILIKLAR (GÜVENE GÖRE)")).toBeTruthy();
-    expect(u.getByText("ℹ️ Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.")).toBeTruthy();
+    expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
     const kayit = logCagrisi();
     expect(kayit).toHaveLength(1);
     expect(kayit[0].module).toBe("Hastalık Analizi");
@@ -339,10 +335,11 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await enYap();
     const en = render(<AiHubScreen />);
     await analizeGit(en, "Disease", ["Vomiting", "Coughing"], "Evaluate signs");
-    expect(en.getByText(/Most likely: Panleukopenia · likely$/)).toBeTruthy();
-    expect(en.getByText("80.0%")).toBeTruthy(); // EN sonek biçimi
+    expect(en.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
+    expect(en.getByText("Most likely · likely")).toBeTruthy();
+    expect(rowLabels(en, "hastalik-olasiliklar")).toEqual(["Panleukopenia 80.0%"]); // EN sonek biçimi
     expect(en.getByText("Decision drivers: Coughing ↑")).toBeTruthy();
-    expect(en.getByText("ALL PROBABILITIES (BY CONFIDENCE)")).toBeTruthy();
+    expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, the average of a healthy cat was used: /)).toBeTruthy();
     const enKayit = logCagrisi();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit.module);
@@ -361,7 +358,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
       fireEvent.press(u.getByRole("button", { name: galeri }));
     });
     await act(async () => {
-      fireEvent.press(u.getByRole("button", { name: baslat }));
+      fireEvent.press(actionButton(u, baslat));
     });
     for (let i = 0; i < 12; i++)
       await act(async () => {
@@ -374,15 +371,17 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
   };
   const logKayitlari = () => mockApiPost.mock.calls.filter((c) => c[0] === "/ai/log").map((c) => c[1] as Record<string, unknown>);
 
-  it("Türkçe: FGS modülü başlık / ipuçları / düğmeler / otonom anahtarı göç öncesiyle aynı", () => {
+  it("Türkçe: FGS modülü başlık / ipuçları / düğmeler / otonom anahtarı", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Yüz Ağrısı (FGS)"));
-    expect(u.getByText("Yüz Ağrısı Skoru (FGS)")).toBeTruthy();
+    expect(isModuleOpen(u, "Yüz Ağrısı (FGS)")).toBe(true);
+    expect(u.getByText("Yüz Ağrısı")).toBeTruthy();
     expect(u.getByText("Yüzdeki ağrı ifadesi noktalarını (kulak, göz, bıyık …) ölçer.")).toBeTruthy();
     expect(u.getByText("Fotoğraf ipuçları")).toBeTruthy();
     expect(u.getByText("Kedinin yüzünü tam karşıdan, net ve yakın çekin")).toBeTruthy();
-    expect(u.getByText("⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.")).toBeTruthy();
-    expect(u.getByText("Görüntü seçilmedi")).toBeTruthy();
+    expect(u.getByText("İyi aydınlatma — bulanık veya karanlık olmasın")).toBeTruthy();
+    expect(u.getByText("Fotoğraf seçilmedi")).toBeTruthy();
+    expect(u.getByText("Bir dosya seçin ya da kamerayı açın.")).toBeTruthy();
     for (const b of ["Galeriden Seç", "Fotoğraf Çek", "Canlı Kamera", "Değerlendir"]) expect(u.getByText(b)).toBeTruthy();
     expect(u.getByText("Otonom Biofeedback")).toBeTruthy();
     const dugme = u.getByLabelText("Otonom biofeedback");
@@ -395,11 +394,14 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Facial Pain (FGS)"));
-    expect(u.getByText("Facial Pain Score (FGS)")).toBeTruthy();
+    expect(isModuleOpen(u, "Facial Pain (FGS)")).toBe(true);
+    expect(u.getByText("Facial Pain")).toBeTruthy();
     expect(u.getByText("Measures the pain-expression points on the face (ears, eyes, whiskers …).")).toBeTruthy();
     expect(u.getByText("Photo tips")).toBeTruthy();
     expect(u.getByText("Photograph the cat's face straight on, close up and in focus")).toBeTruthy();
-    expect(u.getByText("No image selected")).toBeTruthy();
+    expect(u.getByText("Good lighting — avoid blur or darkness")).toBeTruthy();
+    expect(u.getByText("No photo selected")).toBeTruthy();
+    expect(u.getByText("Choose a file or open the camera.")).toBeTruthy();
     for (const b of ["Choose from Gallery", "Take Photo", "Live Camera", "Evaluate"]) expect(u.getByText(b)).toBeTruthy();
     expect(u.getByText("Autonomous Biofeedback")).toBeTruthy();
     expect(u.getByLabelText("Autonomous biofeedback").props.accessibilityHint).toBe(
@@ -414,13 +416,12 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
   it("FGS sonucu iki dilde; yanıt `hw_status: updated` taşısa da 'cihaz sürülüyor' iddiası ÇİZİLMEZ; AI geçmişine giden kayıt TR ile BAYT BAYT AYNI", async () => {
     const tr = render(<AiHubScreen />);
     await gorselAnaliz(tr, "Yüz Ağrısı (FGS)", "Galeriden Seç", "Değerlendir", FGS);
-    expect(tr.getByText(/Orta derece ağrı — FGS 4\/10$/)).toBeTruthy();
-    // UX-029 (B6, G5b-4a): eylem birimleri / ölçüler "Ayrıntı ▸" katında — kapalı başlar
-    expect(tr.queryByText("• Kulak Pozisyonu: 1")).toBeNull();
-    expect(tr.queryByText("AYRINTI ▸ — EYLEM BİRİMLERİ VE ÖLÇÜLER")).not.toBeNull();
-    fireEvent.press(tr.getByText("AYRINTI ▸ — EYLEM BİRİMLERİ VE ÖLÇÜLER"));
-    expect(tr.getByText("• Kulak Pozisyonu: 1")).toBeTruthy();
-    expect(tr.getByText("• Göz Kısma: 0.5")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "Orta derece ağrı" })).toBeTruthy();
+    expect(scoreLabel(tr)).toBe("FGS Skoru: 4 / 10");
+    // UX-029 (B6, G5b-4a): eylem birimleri / ölçüler "Ayrıntı" katında — kapalı başlar
+    expect(tr.queryByText("Kulak Pozisyonu")).toBeNull();
+    fireEvent.press(tr.getByText("Ayrıntı — eylem birimleri ve ölçüler"));
+    expect(rowLabels(tr, "ai-sonuc")).toEqual(expect.arrayContaining(["Kulak Pozisyonu · 1", "Göz Kısma · 0.5", "Burun Kasılması · 0"]));
     expect(tr.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
     expect(tr.queryAllByText(/15\.0 Hz/)).toHaveLength(0);
     const trKayit = logKayitlari();
@@ -432,10 +433,10 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     await enYap();
     const en = render(<AiHubScreen />);
     await gorselAnaliz(en, "Facial Pain (FGS)", "Choose from Gallery", "Evaluate", FGS);
-    expect(en.getByText(/Moderate pain — FGS 4\/10$/)).toBeTruthy();
-    fireEvent.press(en.getByText("DETAILS ▸ — ACTION UNITS AND MEASUREMENTS"));
-    expect(en.getByText("• Ear Position: 1")).toBeTruthy();
-    expect(en.getByText("• Orbital Tightening: 0.5")).toBeTruthy();
+    expect(en.getByRole("header", { name: "Moderate pain" })).toBeTruthy();
+    expect(scoreLabel(en)).toBe("FGS Score: 4 / 10");
+    fireEvent.press(en.getByText("Details — action units and measurements"));
+    expect(rowLabels(en, "ai-sonuc")).toEqual(expect.arrayContaining(["Ear Position · 1", "Orbital Tightening · 0.5", "Muzzle Tension · 0"]));
     expect(en.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
     expect(en.queryAllByText(/15\.0 Hz/)).toHaveLength(0);
     const enKayit = logKayitlari();
@@ -449,7 +450,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
       mockHastaNo += 1;
       const u = render(<AiHubScreen />);
       await gorselAnaliz(u, "Yüz Ağrısı (FGS)", "Galeriden Seç", "Değerlendir", { ...FGS, hw_status: hw });
-      expect(u.getByText(/Orta derece ağrı — FGS 4\/10$/)).toBeTruthy();
+      expect([u.queryAllByText("Orta derece ağrı").length, scoreLabel(u)]).toEqual([1, "FGS Skoru: 4 / 10"]);
       expect(u.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
       expect(u.queryAllByText(new RegExp(hw))).toHaveLength(0);
       u.unmount();
@@ -457,7 +458,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
       await enYap();
       const v = render(<AiHubScreen />);
       await gorselAnaliz(v, "Facial Pain (FGS)", "Choose from Gallery", "Evaluate", { ...FGS, hw_status: hw });
-      expect(v.getByText(/Moderate pain — FGS 4\/10$/)).toBeTruthy();
+      expect([v.queryAllByText("Moderate pain").length, scoreLabel(v)]).toEqual([1, "FGS Score: 4 / 10"]);
       expect(v.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
       v.unmount();
       await act(async () => {
@@ -473,30 +474,32 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     mockHastaNo += 1;
     const tr = render(<AiHubScreen />);
     await gorselAnaliz(tr, "Termal", "Galeriden Seç", "Değerlendir", termal);
-    // UX-028: eylem söyleyen başlık + nitel güven; ayrıntıda "Riskli" + düzey + yüzde
-    expect(tr.getByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin · model güveni yüksek$/)).toBeTruthy();
-    expect(tr.getByText("Termal Tespit: Riskli (model güveni yüksek, %95.3 — modelin kendi tahminine güveni; doğruluk değildir)")).toBeTruthy();
+    // UX-028: eylem söyleyen cümle + nitel güven; çubukta "Riskli" + yüzde
+    expect(tr.getByRole("header", { name: "Sıcaklık farkı var" })).toBeTruthy();
+    expect(tr.getByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+    expect(rowLabels(tr, "termal-olasiliklar")).toEqual(["Riskli %95", "Sağlıklı %5"]);
+    expect(tr.getByText("Yüzde, modelin kendi tahminine güvenidir; doğruluk değildir.")).toBeTruthy();
     tr.unmount();
     mockHastaNo += 1;
     const tr2 = render(<AiHubScreen />);
     await gorselAnaliz(tr2, "Segmentasyon", "Galeriden Seç", "Değerlendir", seg);
-    expect(tr2.getByText(/2 kedi tespit edildi$/)).toBeTruthy();
-    expect(tr2.getByText("Tespit Edilen Kedi: 2")).toBeTruthy();
+    expect(tr2.getByRole("header", { name: "2 kedi tespit edildi" })).toBeTruthy();
+    expect(tr2.getByText("Vücut sınırları başarıyla çıkarıldı. Segmentasyon, ölçüm ve öteki değerlendirmeler için bir ön adımdır.")).toBeTruthy();
     tr2.unmount();
     mockHastaNo += 1;
     const tr3 = render(<AiHubScreen />);
     await gorselAnaliz(tr3, "Retikülosit", "Galeriden Seç", "Değerlendir", ret);
-    expect(tr3.getByText(/Retikülosit oranı ~%10\.0$/)).toBeTruthy();
-    expect(tr3.getByText("Eritrosit: 90")).toBeTruthy();
-    expect(tr3.getByText("Noktalı Retikülosit: 6")).toBeTruthy();
-    expect(tr3.getByText("Agrege Retikülosit: 4")).toBeTruthy();
+    expect(tr3.getByText("Retikülosit oranı ~%10,0")).toBeTruthy();
+    expect(rowLabels(tr3, "ai-sonuc")).toEqual(["Eritrosit · 90", "Noktalı retikülosit · 6", "Agrege retikülosit · 4"]);
     tr3.unmount();
     await enYap();
     mockHastaNo += 1;
     const en = render(<AiHubScreen />);
     await gorselAnaliz(en, "Thermal", "Choose from Gallery", "Evaluate", termal);
-    expect(en.getByText(/Temperature difference — may be inflammation, examine the area · model confidence high$/)).toBeTruthy();
-    expect(en.getByText("Thermal Detection: At risk (model confidence high, 95.3% — the model's own confidence in its prediction; not accuracy)")).toBeTruthy();
+    expect(en.getByRole("header", { name: "Temperature difference found" })).toBeTruthy();
+    expect(en.getByText("This may be inflammation; examine the area. Model confidence: high.")).toBeTruthy();
+    expect(rowLabels(en, "termal-olasiliklar")).toEqual(["At risk 95%", "Healthy 5%"]);
+    expect(en.getByText("The percentage is the model's confidence in its own prediction; it is not accuracy.")).toBeTruthy();
     en.unmount();
     mockHastaNo += 1;
     const en2 = render(<AiHubScreen />);
@@ -511,8 +514,8 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     mockHastaNo += 1;
     const en3 = render(<AiHubScreen />);
     await gorselAnaliz(en3, "Reticulocyte", "Choose from Gallery", "Evaluate", ret);
-    expect(en3.getByText(/Reticulocyte ratio ~10\.0%$/)).toBeTruthy();
-    expect(en3.getByText("Erythrocytes: 90")).toBeTruthy();
+    expect(en3.getByText("Reticulocyte ratio ~10.0%")).toBeTruthy();
+    expect(rowLabels(en3, "ai-sonuc")).toEqual(["Erythrocytes · 90", "Punctate reticulocytes · 6", "Aggregate reticulocytes · 4"]);
   });
 });
 
@@ -524,7 +527,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
       fireEvent.press(u.getByRole("button", { name: galeri }));
     });
     await act(async () => {
-      fireEvent.press(u.getByRole("button", { name: baslat }));
+      fireEvent.press(actionButton(u, baslat));
     });
     for (let i = 0; i < 12; i++)
       await act(async () => {
@@ -540,17 +543,18 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
   };
   const logKayitlari = () => mockApiPost.mock.calls.filter((c) => c[0] === "/ai/log").map((c) => c[1] as Record<string, unknown>);
 
-  it("Türkçe: fantom modülü başlık / ipuçları / boy alanı / düğmeler göç öncesiyle aynı", () => {
+  it("Türkçe: fantom modülü başlık / ipuçları / boy alanı / düğmeler", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
-    fireEvent.press(u.getByLabelText("Fantom Tümör"));
-    expect(u.getAllByText("Fantom Tümör Analizi").length).toBeGreaterThan(0);
-    // Y369: açıklama ve modül kartı artık "PEMF bobin/E-alan" / "EM alan tahmini" demez (hocanın EM doz vekil modeli silindi).
-    expect(u.getByText("Silikon fantomdaki mavi tümör odaklarını bulur.")).toBeTruthy();
     expect(u.getByText("Fantomda tümör + 3B konum")).toBeTruthy();
     expect(u.getByText("Kuyularda kanser + 3B konum")).toBeTruthy();
     expect(u.queryByText(/EM alan tahmini/)).toBeNull();
-    expect(u.getByText("📸 Fantom fotoğraf ipuçları")).toBeTruthy();
+    fireEvent.press(u.getByLabelText("Fantom Tümör"));
+    expect(isModuleOpen(u, "Fantom Tümör")).toBe(true);
+    // Y369: açıklama ve modül kartı artık "PEMF bobin/E-alan" / "EM alan tahmini" demez (hocanın EM doz vekil modeli silindi).
+    expect(u.getByText("Silikon fantomdaki mavi tümör odaklarını bulur.")).toBeTruthy();
+    expect(u.queryByText(/EM alan tahmini/)).toBeNull();
+    expect(u.getByText("Görüntü ipuçları")).toBeTruthy();
     expect(u.getByText("Fantomu üstten, dik çekin")).toBeTruthy();
     expect(u.getByText("Yeşil bobin halkasının büyük kısmı kadrajda olsun; ölçek ondan gelir")).toBeTruthy();
     expect(u.getByText("Yalnız halka ya da kabin işareti görünmüyorsa kullanılır: yazılırsa alan mm² olarak da hesaplanır, boşsa piksel olarak verilir.")).toBeTruthy();
@@ -563,13 +567,13 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     mockMode = "researcher";
     await enYap();
     const u = render(<AiHubScreen />);
-    fireEvent.press(u.getByLabelText("Tumor Phantom"));
-    expect(u.getAllByText("Tumor Phantom Analysis").length).toBeGreaterThan(0);
-    expect(u.getByText("Finds the blue tumor foci in the silicone phantom.")).toBeTruthy();
     expect(u.getByText("Tumor + 3D position in a phantom")).toBeTruthy();
     expect(u.getByText("Cancer + 3D position in wells")).toBeTruthy();
-    expect(u.getByText("📸 Phantom photo tips")).toBeTruthy();
-    expect(u.getByText("• Photograph the phantom straight from above, sharp and well lit")).toBeTruthy();
+    fireEvent.press(u.getByLabelText("Tumor Phantom"));
+    expect(isModuleOpen(u, "Tumor Phantom")).toBe(true);
+    expect(u.getByText("Finds the blue tumor foci in the silicone phantom.")).toBeTruthy();
+    expect(u.getByText("Image tips")).toBeTruthy();
+    expect(u.getByText("Photograph the phantom from above, straight down")).toBeTruthy();
     expect(u.getByText("Most of the green coil ring should be in the frame; the scale comes from it")).toBeTruthy();
     expect(u.getByText("Phantom length (cm)")).toBeTruthy();
     expect(u.getByPlaceholderText("e.g. 20")).toBeTruthy();
@@ -584,13 +588,17 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(tr.getByText("Tümör odakları bulundu ama kabindeki konumları hesaplanamadı.")).toBeTruthy();
     expect(tr.queryByText("Her tümör için 3B konum hesaplandı.")).toBeNull();
     expect(tr.queryByText(/3B koordinat: tümör merkezinin/)).toBeNull();
-    expect(tr.getByText("Tespit edilen tümör: 2 · Ölçek: —")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "2 tümör odağı" })).toBeTruthy();
+    expect(tr.queryAllByText("Ölçek")).toHaveLength(0); // bilinmeyen ölçek satırı hiç yok
+    expect(tr.queryAllByText(/mm\/px/)).toHaveLength(0);
+    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · —", "Tümör T2 · —"]);
     tr.unmount();
     await enYap();
     const en = render(<AiHubScreen />);
     await fantomAnaliz(en, "Tumor Phantom", "Choose from Gallery", "Evaluate", konumsuz);
     expect(en.getByText("Tumor foci were found, but their positions in the cabin could not be computed.")).toBeTruthy();
-    expect(en.getByText(/Scale: —$/)).toBeTruthy();
+    expect(en.queryAllByText("Scale")).toHaveLength(0);
+    expect(en.queryAllByText(/mm\/px/)).toHaveLength(0);
   });
 
   it("DA1: konum yalnız bir bölümünde çözüldüyse sayısı söylenir", async () => {
@@ -606,15 +614,13 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     mockMode = "researcher";
     const tr = render(<AiHubScreen />);
     await fantomAnaliz(tr, "Fantom Tümör", "Galeriden Seç", "Değerlendir", FANTOM);
-    expect(tr.getByText(/2 tümör odağı bulundu$/)).toBeTruthy();
-    // getByText boşlukları tek boşluğa indirger (RNTL normalizer)
-    expect(tr.getByText("Tespit edilen tümör: 2 · Ölçek: 0.5 mm/px")).toBeTruthy();
-    // UX-043: satır başına tek satır (konum + alan aynı satırda)
-    expect(tr.getByText(/^Tümör T1\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Alan: /)).toBeTruthy();
-    expect(tr.getByText(/^Tümör 2\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Alan: /)).toBeTruthy();
+    expect(tr.getByRole("header", { name: "2 tümör odağı" })).toBeTruthy();
+    expect(tr.getByText("Ölçek 0.5 mm/px")).toBeTruthy();
+    // UX-043: tümör başına tek satır (ad + alan + konum); kimliksiz tümör sırasıyla adlanır
+    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · — · (1.0, 2.0, 3.0) mm", "Tümör T2 · — · (4.0, 5.0, 6.0) mm"]);
     // Y369: yanıt eski E_cancer / D taşısa da bölge satırında E ve D çubuğu YOK; açıklama yalnız 3B konumu söyler (nokta: yalnız 3B koordinat).
     expect(tr.getByText("Her tümör için 3B konum hesaplandı.")).toBeTruthy();
-    expect(tr.getByText("• 3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.")).toBeTruthy();
+    expect(tr.getByText("3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.")).toBeTruthy();
     expect(tr.queryByText(/E_kanser|D1–D7/)).toBeNull();
     expect(tr.queryAllByText("D1")).toHaveLength(0);
     const kopru = tr.getByLabelText("Bu tümör için AI Pro seansı: Deney (AI Pro) ekranına git");
@@ -628,10 +634,9 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     await enYap();
     const en = render(<AiHubScreen />);
     await fantomAnaliz(en, "Tumor Phantom", "Choose from Gallery", "Evaluate", FANTOM);
-    expect(en.getByText(/2 tumor foci found$/)).toBeTruthy();
-    expect(en.getByText("Detected tumors: 2 · Scale: 0.5 mm/px")).toBeTruthy();
-    expect(en.getByText(/^Tumor T1\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Area: /)).toBeTruthy();
-    expect(en.getByText(/^Tumor 2\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Area: /)).toBeTruthy();
+    expect(en.getByRole("header", { name: "2 tumor foci" })).toBeTruthy();
+    expect(en.getByText("Scale 0.5 mm/px")).toBeTruthy();
+    expect(rowLabels(en, "fantom-tumorler")).toEqual(["Tumor T1 · — · (1.0, 2.0, 3.0) mm", "Tumor T2 · — · (4.0, 5.0, 6.0) mm"]);
     expect(en.getByText("A 3D position was calculated for each tumor.")).toBeTruthy();
     expect(en.queryByText(/E_cancer|D1–D7/)).toBeNull();
     const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Experiment (AI Pro) screen");
@@ -647,7 +652,9 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     const piksel = { ...FANTOM, method: "pixel", n_tumor: 1, tumor_regions: [{ centroid_cabin_mm: [1, 2, 3], D: [] }] };
     const tr = render(<AiHubScreen />);
     await fantomAnaliz(tr, "Fantom Tümör", "Galeriden Seç", "Değerlendir", piksel);
-    expect(tr.getByText("Tespit edilen tümör: 1 · Ölçek: piksel")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "1 tümör odağı" })).toBeTruthy();
+    expect(tr.getByText("Ölçek piksel")).toBeTruthy();
+    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · — · (1.0, 2.0, 3.0) px"]);
     expect(
       tr.getByText("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır. Gerçek ölçek için fantom boyunu (cm) girip yeniden analiz edin."),
     ).toBeTruthy();
@@ -656,8 +663,8 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     await enYap();
     const en = render(<AiHubScreen />);
     await fantomAnaliz(en, "Tumor Phantom", "Choose from Gallery", "Evaluate", piksel);
-    expect(en.getByText(/1 tumor focus found$/)).toBeTruthy();
-    expect(en.getByText("Detected tumors: 1 · Scale: pixel")).toBeTruthy();
+    expect(en.getByRole("header", { name: "1 tumor focus" })).toBeTruthy();
+    expect(en.getByText("Scale pixel")).toBeTruthy();
     expect(
       en.getByText("No scale (pixel mode): coordinates are pixel differences. Enter the phantom length (cm) for the real scale and re-run the analysis."),
     ).toBeTruthy();
@@ -672,7 +679,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
       fireEvent.press(u.getByRole("button", { name: galeri }));
     });
     await act(async () => {
-      fireEvent.press(u.getByRole("button", { name: baslat }));
+      fireEvent.press(actionButton(u, baslat));
     });
     for (let i = 0; i < 12; i++)
       await act(async () => {
@@ -691,11 +698,11 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
   };
   const logKayitlari = () => mockApiPost.mock.calls.filter((c) => c[0] === "/ai/log").map((c) => c[1] as Record<string, unknown>);
 
-  it("Türkçe: petri modülü başlık / ipuçları / kip / gelişmiş ayarlar göç öncesiyle aynı", () => {
+  it("Türkçe: petri modülü başlık / ipuçları / kip / gelişmiş ayarlar", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Petri Kuyu"));
-    expect(u.getAllByText("Petri Kuyu Analizi").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Petri Kuyu")).toBe(true);
     expect(u.getByText("Kuyucukları bulur, her kuyuyu sınıflandırır.")).toBeTruthy(); // Y369
     expect(u.getByText("Petri fotoğraf ipuçları")).toBeTruthy();
     expect(u.getByText("Plakayı tam tepeden, dik ve yakın çekin — plaka karenin en az yarısını kaplasın")).toBeTruthy();
@@ -705,10 +712,10 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
     expect(u.getByText("Ölçek plakanın kuyucuk aralığından (19,3 mm) gelir. Kabin işareti (ArUco) kadrajda değilse kuyucuk konumu PLAKA çerçevesindedir ve PEMF değerleri geçersiz sayılır.")).toBeTruthy();
     const ayar = u.getByLabelText("Gelişmiş araştırma ayarları");
-    expect(ayar.props.accessibilityHint).toBe("Tespit ve denetim eşiklerini açar");
-    expect(u.getByText("▸ ⚙️ Gelişmiş (araştırma) ayarları")).toBeTruthy();
+    expect(ayar.props.accessibilityState).toMatchObject({ expanded: false });
+    expect(u.getByText("Gelişmiş (araştırma) ayarları")).toBeTruthy();
     fireEvent.press(ayar);
-    expect(u.getByLabelText("Gelişmiş araştırma ayarları").props.accessibilityHint).toBe("Ayarları kapatır");
+    expect(u.getByLabelText("Gelişmiş araştırma ayarları").props.accessibilityState).toMatchObject({ expanded: true });
     expect(u.getByText("Sağlıklı kontrol kuyucukları")).toBeTruthy();
     expect(u.getByPlaceholderText("ör. A1, D6")).toBeTruthy();
     expect(u.getByPlaceholderText("ör. B2")).toBeTruthy();
@@ -730,16 +737,16 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Well Plate"));
-    expect(u.getAllByText("Well Plate Analysis").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Well Plate")).toBe(true);
     expect(u.getByText("Finds the wells and classifies each one.")).toBeTruthy(); // Y369
     expect(u.getByText("Well plate photo tips")).toBeTruthy();
-    expect(u.getByText("• Photograph the plate from directly above, upright and close — the plate should fill at least half of the frame")).toBeTruthy();
-    expect(u.getByText("• In every experiment, photograph one known stained and one healthy control well (Advanced settings)")).toBeTruthy();
+    expect(u.getByText("Photograph the plate from directly above, upright and close — the plate should fill at least half of the frame")).toBeTruthy();
+    expect(u.getByText("In every experiment, photograph one known stained and one known healthy control well")).toBeTruthy();
     expect(u.queryByLabelText("Well plate analysis mode")).toBeNull(); // T3 · Y193
     expect(u.queryByLabelText("Single petri dishes")).toBeNull();
     const ayar = u.getByLabelText("Advanced research settings");
-    expect(ayar.props.accessibilityHint).toBe("Opens the detection and verification thresholds");
-    expect(u.getByText("▸ ⚙️ Advanced (research) settings")).toBeTruthy();
+    expect(ayar.props.accessibilityState).toMatchObject({ expanded: false });
+    expect(u.getByText("Advanced (research) settings")).toBeTruthy();
     fireEvent.press(ayar);
     expect(u.getByText("Healthy control wells")).toBeTruthy();
     expect(u.getByPlaceholderText("e.g. A1, D6")).toBeTruthy();
@@ -766,13 +773,13 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     });
     fireEvent.changeText(tr.getByLabelText("Kuyu skoru eşiği"), "abc");
     await act(async () => {
-      fireEvent.press(tr.getByRole("button", { name: "Değerlendir" }));
+      fireEvent.press(actionButton(tr, "Değerlendir"));
     });
     expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: sayı girin (ör. 0.6).", "error");
     fireEvent.changeText(tr.getByLabelText("Kuyu skoru eşiği"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
-      fireEvent.press(tr.getByRole("button", { name: "Değerlendir" }));
+      fireEvent.press(actionButton(tr, "Değerlendir"));
     });
     expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: 0 – 1 aralığında olmalı (girilen 5).", "error");
     tr.unmount();
@@ -786,13 +793,13 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     });
     fireEvent.changeText(en.getByLabelText("Well score threshold"), "abc");
     await act(async () => {
-      fireEvent.press(en.getByRole("button", { name: "Evaluate" }));
+      fireEvent.press(actionButton(en, "Evaluate"));
     });
     expect(mockShowToast).toHaveBeenLastCalledWith("Well score threshold: enter a number (e.g. 0.6).", "error");
     fireEvent.changeText(en.getByLabelText("Well score threshold"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
-      fireEvent.press(en.getByRole("button", { name: "Evaluate" }));
+      fireEvent.press(actionButton(en, "Evaluate"));
     });
     expect(mockShowToast).toHaveBeenLastCalledWith("Well score threshold: must be between 0 and 1 (entered: 5).", "error");
   });
@@ -801,12 +808,14 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     mockMode = "researcher";
     const tr = render(<AiHubScreen />);
     await petriAnaliz(tr, "Petri Kuyu", "Galeriden Seç", "Değerlendir", PETRI);
-    expect(tr.getByText(/2 kuyu · 1 kanser, 1 sağlıklı$/)).toBeTruthy();
-    expect(tr.getByText("1 kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.")).toBeTruthy(); // Y369: E / D1–D7 yok
-    expect(tr.getByText("Kuyu: 2 · Kanser: 1 · Sağlıklı: 1")).toBeTruthy();
-    expect(tr.getByText("Ölçek: 0.2 mm/px")).toBeTruthy();
-    expect(tr.getByText(/A1\s+·\s+Kanser\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Alan: .* — gerekçe: mavi alan$/)).toBeTruthy(); // UX-043
-    expect(tr.getByText(/B2\s+·\s+Sağlıklı\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Alan: /)).toBeTruthy();
+    expect(tr.getByRole("header", { name: "2 kuyu · 1 kanser, 1 sağlıklı" })).toBeTruthy();
+    expect(tr.getByText("1 kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.")).toBeTruthy(); // Y369: E / D1–D7 yok
+    for (const sayim of ["Kuyu 2", "Kanser 1", "Sağlıklı 1"]) expect(tr.getByText(sayim)).toBeTruthy();
+    expect(rowLabels(tr, "petri-plaka")).toEqual(["A1 · Kanser", "B2 · Sağlıklı"]);
+    expect(rowLabels(tr, "petri-kanserli")).toEqual(["A1 · Kanser · Gerekçe: mavi alan"]);
+    fireEvent.press(tr.getByText("Ayrıntı — kuyu konumları ve alanları"));
+    expect(tr.getByText("Ölçek 0.2 mm/px")).toBeTruthy();
+    expect(rowLabels(tr, "petri-kuyular")).toEqual(["A1 · Kanser · — · (1.0, 2.0, 3.0) mm", "B2 · Sağlıklı · — · (4.0, 5.0, 6.0) mm"]); // UX-043
     // T3 · Y193: tespit güveni arayüzden ayarlanmıyor → "conf" satırda YOK
     expect(tr.getByText(/^Bu sonuç değiştirilmiş ayarlarla üretildi: küçültme 4032×3024 → 960×720 · denetim dairesellik .* · denetim KAPALI$/)).toBeTruthy();
     expect(tr.getByLabelText("Bu kuyu için AI Pro seansı: Deney (AI Pro) ekranına git")).toBeTruthy();
@@ -820,12 +829,14 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await enYap();
     const en = render(<AiHubScreen />);
     await petriAnaliz(en, "Well Plate", "Choose from Gallery", "Evaluate", PETRI);
-    expect(en.getByText(/2 wells · 1 cancer, 1 healthy$/)).toBeTruthy();
-    expect(en.getByText("Cancer was classified in 1 well. A 3D position is listed below for each well.")).toBeTruthy();
-    expect(en.getByText("Wells: 2 · Cancer: 1 · Healthy: 1")).toBeTruthy();
-    expect(en.getByText("Scale: 0.2 mm/px")).toBeTruthy();
-    expect(en.getByText(/A1\s+·\s+Cancer\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Area: .* — reason: mavi alan$/)).toBeTruthy();
-    expect(en.getByText(/B2\s+·\s+Healthy\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Area: /)).toBeTruthy();
+    expect(en.getByRole("header", { name: "2 wells · 1 cancer, 1 healthy" })).toBeTruthy();
+    expect(en.getByText("Cancer was classified in 1 well. The 3D positions of the wells are in the details.")).toBeTruthy();
+    for (const sayim of ["Wells 2", "Cancer 1", "Healthy 1"]) expect(en.getByText(sayim)).toBeTruthy();
+    expect(rowLabels(en, "petri-plaka")).toEqual(["A1 · Cancer", "B2 · Healthy"]);
+    expect(rowLabels(en, "petri-kanserli")).toEqual(["A1 · Cancer · Reason: mavi alan"]);
+    fireEvent.press(en.getByText("Details — well positions and areas"));
+    expect(en.getByText("Scale 0.2 mm/px")).toBeTruthy();
+    expect(rowLabels(en, "petri-kuyular")).toEqual(["A1 · Cancer · — · (1.0, 2.0, 3.0) mm", "B2 · Healthy · — · (4.0, 5.0, 6.0) mm"]);
     expect(en.getByText(/^This result was produced with changed settings: downscaling 4032×3024 → 960×720 · check circularity .* · check OFF$/)).toBeTruthy();
     expect(en.getByLabelText("AI Pro session for this well: go to the Experiment (AI Pro) screen")).toBeTruthy();
     const enKayit = logKayitlari();
@@ -852,17 +863,17 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
       });
   }
 
-  it("Türkçe: RNA modülü başlık / CSV formatı / düğmeler göç öncesiyle aynı", () => {
+  it("Türkçe: RNA modülü başlık / CSV formatı / düğmeler", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Böbrek RNA"));
-    expect(u.getAllByText("Böbrek RNA Analizi (KIRC)").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Böbrek RNA")).toBe(true);
     expect(u.getByText("Gen ekspresyon tablosundan KIRC sınıflandırması.")).toBeTruthy();
     expect(u.getByText("CSV formatı")).toBeTruthy();
     expect(u.getByText("Satır = hasta, sütun = 20531 gen (eğitim sırasında)")).toBeTruthy();
     expect(u.getByText("1. sütun = hasta ID (metin)")).toBeTruthy();
     expect(u.getByText("CSV Seç")).toBeTruthy();
-    expect(u.getByText("☐ 🔍 Sürükleyen genleri göster (Integrated Gradients — en fazla 25 hasta)")).toBeTruthy();
+    expect(u.getByText("Sürükleyen genleri göster (en fazla 25 hasta)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -871,12 +882,12 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Kidney RNA"));
-    expect(u.getAllByText("Kidney RNA Analysis (KIRC)").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Kidney RNA")).toBe(true);
     expect(u.getByText("CSV format")).toBeTruthy();
-    expect(u.getByText("• Row = patient, column = 20531 genes (as in training / TCGA)")).toBeTruthy();
+    expect(u.getByText("Row = patient, column = 20531 genes (in the training order)")).toBeTruthy();
     expect(u.getByText("Column 1 = patient ID (text)")).toBeTruthy();
     expect(u.getByText("Choose CSV")).toBeTruthy();
-    expect(u.getByText("☐ 🔍 Show driver genes (Integrated Gradients — up to 25 patients)")).toBeTruthy();
+    expect(u.getByText("Show driver genes (up to 25 patients)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
@@ -889,14 +900,12 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
       fireEvent.press(tr.getByRole("button", { name: "CSV Seç" }));
     });
     await act(async () => {
-      fireEvent.press(tr.getByRole("button", { name: "Değerlendir" }));
+      fireEvent.press(actionButton(tr, "Değerlendir"));
     });
     await bos();
-    expect(tr.getByText(/1\/2 örnekte KIRC işareti$/)).toBeTruthy();
-    expect(tr.getByText("Hasta sayısı: 2")).toBeTruthy();
-    expect(tr.getByText("P1 · KIRC işareti")).toBeTruthy();
-    expect(tr.getByText("P2 · KIRC değil")).toBeTruthy();
-    expect(tr.getByText("Güven: %93.0 · KIRC olasılığı: %93.0")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "1/2 örnekte KIRC işareti" })).toBeTruthy();
+    expect(tr.getByText("Hasta sayısı 2")).toBeTruthy();
+    expect(rowLabels(tr, "rna-tablo")).toEqual(["P1 · KIRC işareti · KIRC olasılığı %93 · Güven %93", "P2 · KIRC değil · KIRC olasılığı %20 · Güven %80"]);
     expect(tr.getByText("Sürükleyen genler: VHL ↑ · EPAS1 ↓")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
@@ -912,14 +921,12 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
       fireEvent.press(en.getByRole("button", { name: "Choose CSV" }));
     });
     await act(async () => {
-      fireEvent.press(en.getByRole("button", { name: "Evaluate" }));
+      fireEvent.press(actionButton(en, "Evaluate"));
     });
     await bos();
-    expect(en.getByText(/KIRC marker in 1\/2 samples$/)).toBeTruthy();
-    expect(en.getByText("Number of patients: 2")).toBeTruthy();
-    expect(en.getByText("P1 · KIRC marker")).toBeTruthy();
-    expect(en.getByText("P2 · Not KIRC")).toBeTruthy();
-    expect(en.getByText("Confidence: 93.0% · KIRC probability: 93.0%")).toBeTruthy();
+    expect(en.getByRole("header", { name: "KIRC marker in 1/2 samples" })).toBeTruthy();
+    expect(en.getByText("Number of patients 2")).toBeTruthy();
+    expect(rowLabels(en, "rna-tablo")).toEqual(["P1 · KIRC marker · KIRC probability 93% · Confidence 93%", "P2 · Not KIRC · KIRC probability 20% · Confidence 80%"]);
     expect(en.getByText("Driver genes: VHL ↑ · EPAS1 ↓")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
@@ -931,7 +938,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     mockMode = "researcher";
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Böbrek Hastalığı"));
-    for (const e of ["LABORATUVAR / VİTAL", "BULGULAR", "Tansiyon (mmHg)", "İdrar öz.ağ.", "Kırmızı küre (mil/µL)", "Pus hücre kümesi", "Koroner arter hast.", "Değerlendir"])
+    for (const e of ["Laboratuvar / Vital", "Bulgular", "Tansiyon (mmHg)", "İdrar öz.ağ.", "Kırmızı küre (mil/µL)", "Pus hücre kümesi", "Koroner arter hast.", "Değerlendir"])
       expect(tr.getByText(e)).toBeTruthy();
     expect(tr.getAllByText("Hayır").length).toBe(5);
     expect(tr.getAllByText("Anormal").length).toBe(2);
@@ -940,7 +947,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     await enYap();
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Kidney Disease"));
-    for (const e of ["LABORATORY / VITALS", "FINDINGS", "Blood pressure (mmHg)", "Urine sp. gravity", "Red blood cells (mil/µL)", "Pus cell clumps", "Coronary artery dis.", "Evaluate"])
+    for (const e of ["Laboratory / Vitals", "Findings", "Blood pressure (mmHg)", "Urine sp. gravity", "Red blood cells (mil/µL)", "Pus cell clumps", "Coronary artery dis.", "Evaluate"])
       expect(en.getByText(e)).toBeTruthy();
     expect(en.getAllByText("No").length).toBe(5);
     expect(en.getAllByText("Abnormal").length).toBe(2);
@@ -953,7 +960,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     const doldur = async (u: ReturnType<typeof render>, modul: string, baslat: string) => {
       mockApiPost.mockImplementation(async (yol: unknown) => (yol === "/ai/disease/kidney" ? CKD : null));
       fireEvent.press(u.getByLabelText(modul));
-      const girdiler = u.getAllByPlaceholderText("—");
+      const girdiler = u.UNSAFE_getAllByType(TextInput);
       for (let i = 0; i < 6; i++) fireEvent.changeText(girdiler[i], String(i + 1));
       await act(async () => {
         fireEvent.press(u.getByText(baslat));
@@ -962,7 +969,8 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     };
     const tr = render(<AiHubScreen />);
     await doldur(tr, "Böbrek Hastalığı", "Değerlendir");
-    expect(tr.getByText(/Kronik Böbrek Hastalığı olası · %87$/)).toBeTruthy();
+    expect(tr.getByRole("header", { name: "Kronik böbrek hastalığı olası" })).toBeTruthy();
+    expect(rowLabels(tr, "ckd-olasilik")).toEqual(["CKD olasılığı %87"]);
     expect(tr.getByText(/Girilen klinik değerlere göre model %87 olasılıkla kronik böbrek hastalığına \(CKD\) işaret ediyor\./)).toBeTruthy();
     expect(tr.getByText("Model: ExtraTrees")).toBeTruthy();
     expect(tr.getByText("Kararı sürükleyenler: Kreatinin (mg/dL) ↑")).toBeTruthy();
@@ -975,7 +983,8 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
     await enYap();
     const en = render(<AiHubScreen />);
     await doldur(en, "Kidney Disease", "Evaluate");
-    expect(en.getByText(/Chronic kidney disease likely · 87%$/)).toBeTruthy();
+    expect(en.getByRole("header", { name: "Chronic kidney disease likely" })).toBeTruthy();
+    expect(rowLabels(en, "ckd-olasilik")).toEqual(["CKD probability 87%"]);
     expect(en.getByText(/According to the entered clinical values, the model indicates chronic kidney disease \(CKD\) with 87% probability\./)).toBeTruthy();
     expect(en.getByText("Model: ExtraTrees")).toBeTruthy();
     expect(en.getByText("Decision drivers: Creatinine (mg/dL) ↑")).toBeTruthy();
@@ -999,7 +1008,7 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
       fireEvent.press(u.getByRole("button", { name: yukle }));
     });
     await act(async () => {
-      fireEvent.press(u.getByRole("button", { name: baslat }));
+      fireEvent.press(actionButton(u, baslat));
     });
     for (let i = 0; i < 12; i++)
       await act(async () => {
@@ -1007,16 +1016,16 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
       });
   }
 
-  it("Türkçe: ses modülü başlık / ipuçları / düğmeler göç öncesiyle aynı", () => {
+  it("Türkçe: ses modülü başlık / ipuçları / düğmeler", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Kedi Sesi"));
-    expect(u.getAllByText("Kedi Sesi Analizi").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Kedi Sesi")).toBe(true);
     expect(u.getByText("Kedi miyavından duygu ve durum tahmini.")).toBeTruthy();
     expect(u.getByText("İpuçları")).toBeTruthy();
     expect(u.getByText("Kediye yakın, sessiz ortamda ~5 saniye kaydet")).toBeTruthy();
     expect(u.getByText("Tek miyav net olsun, arka plan gürültüsü az olsun")).toBeTruthy();
     expect(u.getByText("Ses seçilmedi")).toBeTruthy();
-    expect(u.getByText("☐Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)")).toBeTruthy();
+    expect(u.getByText("Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)")).toBeTruthy();
     expect(u.getByLabelText("Ses ısı haritası üret")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
@@ -1025,12 +1034,12 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Cat Sound"));
-    expect(u.getAllByText("Cat Sound Analysis").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Cat Sound")).toBe(true);
     expect(u.getByText("Estimates emotion and state from a cat's meow.")).toBeTruthy();
     expect(u.getByText("Tips")).toBeTruthy();
-    expect(u.getByText("• Close to the cat, in a quiet place, record for ~5 seconds")).toBeTruthy();
+    expect(u.getByText("Record for ~5 seconds, close to the cat and in a quiet place")).toBeTruthy();
     expect(u.getByText("No audio selected")).toBeTruthy();
-    expect(u.getByText("☐Generate heat map (the frequency / time band the model listened to — the analysis takes a bit longer)")).toBeTruthy();
+    expect(u.getByText("Generate heat map (the frequency / time band the model listened to — the analysis takes a bit longer)")).toBeTruthy();
     expect(u.getByLabelText("Generate sound heat map")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
@@ -1038,12 +1047,9 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
   it("ses sonucu iki dilde (sınıf adı tablodan, yüzde biçimi dile göre); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     const tr = render(<AiHubScreen />);
     await sesAnaliz(tr, "Kedi Sesi", "Ses Yükle", "Değerlendir");
-    expect(tr.getByText(/Mutlu ve Keyifli · %70$/)).toBeTruthy();
-    expect(tr.getByText("EN OLASI 3 DURUM")).toBeTruthy();
-    expect(tr.getByText("1. Mutlu")).toBeTruthy();
-    expect(tr.getByText("2. Dinlenme")).toBeTruthy();
-    expect(tr.getByText("3. Uyarı")).toBeTruthy();
-    expect(tr.getByText("%70")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "Mutlu ve Keyifli" })).toBeTruthy();
+    expect(tr.getByText("En olası 3 durum")).toBeTruthy();
+    expect(rowLabels(tr, "ses-olasiliklar")).toEqual(["Mutlu %70", "Dinlenme %20", "Uyarı %10"]);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Kedi Sesi");
@@ -1053,12 +1059,9 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
     await enYap();
     const en = render(<AiHubScreen />);
     await sesAnaliz(en, "Cat Sound", "Upload Audio", "Evaluate");
-    expect(en.getByText(/Happy and Content · 70%$/)).toBeTruthy();
-    expect(en.getByText("3 MOST LIKELY STATES")).toBeTruthy();
-    expect(en.getByText("1. Happy")).toBeTruthy();
-    expect(en.getByText("2. Resting")).toBeTruthy();
-    expect(en.getByText("3. Warning")).toBeTruthy();
-    expect(en.getByText("70%")).toBeTruthy();
+    expect(en.getByRole("header", { name: "Happy and Content" })).toBeTruthy();
+    expect(en.getByText("3 most likely states")).toBeTruthy();
+    expect(rowLabels(en, "ses-olasiliklar")).toEqual(["Happy 70%", "Resting 20%", "Warning 10%"]);
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -1107,7 +1110,7 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
       fireEvent.press(u.getByRole("button", { name: galeri }));
     });
     await act(async () => {
-      fireEvent.press(u.getByRole("button", { name: baslat }));
+      fireEvent.press(actionButton(u, baslat));
     });
     for (let i = 0; i < 12; i++)
       await act(async () => {
@@ -1115,15 +1118,15 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
       });
   }
 
-  it("Türkçe: CT modülü başlık / ipuçları / düğmeler göç öncesiyle aynı", () => {
+  it("Türkçe: CT modülü başlık / ipuçları / düğmeler", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Böbrek CT"));
-    expect(u.getAllByText("Böbrek CT Analizi").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Böbrek CT")).toBe(true);
     expect(u.getByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu bulur.")).toBeTruthy();
     expect(u.getByText("CT görüntü ipuçları")).toBeTruthy();
-    expect(u.getByText("• Kırmızı=taş, yeşil=böbrek, turuncu=kist olarak işaretlenir")).toBeTruthy();
-    expect(u.getByText("☐ 🔍 Isı haritası üret (tespit hedefli HiRes-CAM — modeli tespitlere götüren bölgeler)")).toBeTruthy();
+    expect(u.getByText("Net, tek kesitli bir böbrek CT görüntüsü seçin")).toBeTruthy();
+    expect(u.getByText("Isı haritası üret (modeli tespitlere götüren bölgeler)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -1132,26 +1135,21 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Kidney CT"));
-    expect(u.getAllByText("Kidney CT Analysis").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Kidney CT")).toBe(true);
     expect(u.getByText("Finds stones, cysts and kidney tissue in a kidney CT image.")).toBeTruthy();
     expect(u.getByText("CT image tips")).toBeTruthy();
-    expect(u.getByText("• Red = stone, green = kidney, orange = cyst")).toBeTruthy();
-    expect(u.getByText("☐ 🔍 Generate heat map (detection-targeted HiRes-CAM — the regions that led the model to the detections)")).toBeTruthy();
+    expect(u.getByText("Choose a sharp, single-slice kidney CT image")).toBeTruthy();
+    expect(u.getByText("Generate heat map (the regions that led the model to the detections)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
-  it("CT sonucu iki dilde (çoğul özet / bulgu çipi / tespit satırları / konum / yüzde); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
+  it("CT sonucu iki dilde (çoğul başlık / tespit satırları / konum / yüzde); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     mockMode = "researcher";
     const tr = render(<AiHubScreen />);
     await gorselAnaliz2(tr, "Böbrek CT", "Galeriden Seç", "Değerlendir", CT);
-    expect(tr.getByText("Görüntüde 2 böbrek dokusu, 2 kist, 1 taş tespit edildi.")).toBeTruthy();
-    expect(tr.getByText("⚠ 1 böbrek taşı + 2 kist bulgusu")).toBeTruthy();
-    expect(tr.getByText("Böbrek Taşı: 1")).toBeTruthy();
-    expect(tr.getByText("Böbrek Kisti: 2")).toBeTruthy();
-    expect(tr.getByText("Böbrek (doku): 2")).toBeTruthy();
-    expect(tr.getByText("1. Böbrek Taşı — güven %91")).toBeTruthy();
-    expect(tr.getByText("2. Böbrek (görüntüde solda) — güven %89")).toBeTruthy();
-    expect(tr.getByText("3. Böbrek (görüntüde sağda) — güven %87")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "Böbrek taşı + 2 böbrek kisti bulgusu" })).toBeTruthy();
+    expect(rowLabels(tr, "ct-tespitler")).toEqual(["Böbrek taşı · %91", "Böbrek dokusu (soldan 1.) · %89", "Böbrek dokusu (soldan 2.) · %87"]);
+    expect(tr.getByText("“Güven”, modelin o bölgeyi doğru tanıma olasılığıdır.")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek CT");
@@ -1162,14 +1160,9 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     await enYap();
     const en = render(<AiHubScreen />);
     await gorselAnaliz2(en, "Kidney CT", "Choose from Gallery", "Evaluate", CT);
-    expect(en.getByText("2 kidney tissues, 2 cysts, 1 stone detected in the image.")).toBeTruthy();
-    expect(en.getByText("⚠ Finding: 1 kidney stone + 2 cysts")).toBeTruthy();
-    expect(en.getByText("Kidney Stones: 1")).toBeTruthy();
-    expect(en.getByText("Kidney Cysts: 2")).toBeTruthy();
-    expect(en.getByText("Kidney (tissue): 2")).toBeTruthy();
-    expect(en.getByText("1. Kidney Stone — confidence 91%")).toBeTruthy();
-    expect(en.getByText("2. Kidney (on the left of the image) — confidence 89%")).toBeTruthy();
-    expect(en.getByText("3. Kidney (on the right of the image) — confidence 87%")).toBeTruthy();
+    expect(en.getByRole("header", { name: "Finding: kidney stone + 2 kidney cysts" })).toBeTruthy();
+    expect(rowLabels(en, "ct-tespitler")).toEqual(["Kidney stone · 91%", "Kidney tissue (#1 from the left) · 89%", "Kidney tissue (#2 from the left) · 87%"]);
+    expect(en.getByText("“Confidence” is the probability that the model recognizes that region correctly.")).toBeTruthy();
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -1185,47 +1178,48 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     };
     const tr = render(<AiHubScreen />);
     await gorselAnaliz2(tr, "Böbrek CT", "Galeriden Seç", "Değerlendir", bos);
-    expect(tr.getByText("Görüntüde böbrek yapısı tespit edilemedi.")).toBeTruthy();
-    // D6.23 (B-6.32): böbreği görmeyen model taş / kist YOKLUĞUNU söyleyemez — boş sonuçta yeşil "bulgu yok" yerine nötr not;
-    // yeşil rozet böbrek dokusu görülen sonuçta (aşağıda `uc`) iki dilde de durur.
+    expect(tr.getByRole("header", { name: "Böbrek dokusu bulunamadı" })).toBeTruthy();
+    // D6.23 (B-6.32): böbreği görmeyen model taş / kist YOKLUĞUNU söyleyemez — boş sonuçta "bulgu yok" yerine nötr not;
+    // "bulgu yok" böbrek dokusu görülen sonuçta (aşağıda `uc`) iki dilde de durur.
     expect(tr.getByText("Böbrek dokusu bulunamadığı için taş ve kist değerlendirilemedi — görüntünün böbrek CT kesiti olduğunu kontrol edin.")).toBeTruthy();
     expect(tr.queryByText("Taş veya kist bulgusu yok")).toBeNull();
     tr.unmount();
     mockHastaNo += 1;
     const tr2 = render(<AiHubScreen />);
     await gorselAnaliz2(tr2, "Böbrek CT", "Galeriden Seç", "Değerlendir", uc);
-    expect(tr2.getByText("2. Böbrek (soldan 2.) — güven %80")).toBeTruthy();
-    expect(tr2.getByText("Taş veya kist bulgusu yok")).toBeTruthy();
+    expect(rowLabels(tr2, "ct-tespitler")).toEqual(["Böbrek dokusu (soldan 1.) · %90", "Böbrek dokusu (soldan 2.) · %80", "Böbrek dokusu (soldan 3.) · %70", "Böbrek taşı · yok", "Böbrek kisti · yok"]);
+    expect(tr2.getByRole("header", { name: "Taş veya kist bulgusu yok" })).toBeTruthy();
     tr2.unmount();
     mockHastaNo += 1;
     await enYap();
     const en = render(<AiHubScreen />);
     await gorselAnaliz2(en, "Kidney CT", "Choose from Gallery", "Evaluate", bos);
-    expect(en.getByText("No kidney structure could be detected in the image.")).toBeTruthy();
+    expect(en.getByRole("header", { name: "No kidney tissue found" })).toBeTruthy();
     expect(en.getByText("No kidney tissue was found, so stones and cysts could not be assessed — check that the image is a kidney CT slice.")).toBeTruthy();
     expect(en.queryByText("No stone or cyst finding")).toBeNull();
     en.unmount();
     mockHastaNo += 1;
     const en2 = render(<AiHubScreen />);
     await gorselAnaliz2(en2, "Kidney CT", "Choose from Gallery", "Evaluate", uc);
-    expect(en2.getByText("2. Kidney (#2 from the left) — confidence 80%")).toBeTruthy();
-    expect(en2.getByText("No stone or cyst finding")).toBeTruthy();
+    expect(rowLabels(en2, "ct-tespitler")).toEqual(["Kidney tissue (#1 from the left) · 90%", "Kidney tissue (#2 from the left) · 80%", "Kidney tissue (#3 from the left) · 70%", "Kidney stone · none", "Kidney cyst · none"]);
+    expect(en2.getByRole("header", { name: "No stone or cyst finding" })).toBeTruthy();
   });
 
   it("Patoloji: TR + EN statik; sonuç (derece adı / yüzde / çubuklar); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     mockMode = "researcher";
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Böbrek Patoloji"));
-    expect(tr.getAllByText("Böbrek Histopatoloji Analizi").length).toBeGreaterThan(0);
+    expect(isModuleOpen(tr, "Böbrek Patoloji")).toBe(true);
+    expect(tr.getByText("Böbrek doku görüntüsünde derece sınıflandırması.")).toBeTruthy();
     expect(tr.getByText("Grade 0 = en hafif, Grade 4 = en ileri derece")).toBeTruthy();
     expect(tr.getByText("Değerlendir")).toBeTruthy();
     tr.unmount();
     mockHastaNo += 1;
     const tr2 = render(<AiHubScreen />);
     await gorselAnaliz2(tr2, "Böbrek Patoloji", "Galeriden Seç", "Değerlendir", PATOLOJI);
-    expect(tr2.getByText("Tahmin: Grade 2 · güven %60")).toBeTruthy();
-    expect(tr2.getByText("TÜM DERECELER")).toBeTruthy();
-    expect(tr2.getByText("%30")).toBeTruthy();
+    expect(tr2.getByRole("header", { name: "Grade 2" })).toBeTruthy();
+    expect(tr2.getByText("Tahmin · güven %60")).toBeTruthy();
+    expect(rowLabels(tr2, "patoloji-dereceler")).toEqual(["Grade 1 %10", "Grade 2 %60", "Grade 3 %30"]);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Böbrek Patoloji");
@@ -1235,16 +1229,17 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     await enYap();
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Kidney Pathology"));
-    expect(en.getAllByText("Kidney Histopathology Analysis").length).toBeGreaterThan(0);
+    expect(isModuleOpen(en, "Kidney Pathology")).toBe(true);
+    expect(en.getByText("Grade classification on a kidney tissue image.")).toBeTruthy();
     expect(en.getByText("Grade 0 = mildest, Grade 4 = most advanced grade")).toBeTruthy();
     expect(en.getByText("Evaluate")).toBeTruthy();
     en.unmount();
     mockHastaNo += 1;
     const en2 = render(<AiHubScreen />);
     await gorselAnaliz2(en2, "Kidney Pathology", "Choose from Gallery", "Evaluate", PATOLOJI);
-    expect(en2.getByText("Prediction: Grade 2 · confidence 60%")).toBeTruthy();
-    expect(en2.getByText("ALL GRADES")).toBeTruthy();
-    expect(en2.getByText("30%")).toBeTruthy();
+    expect(en2.getByRole("header", { name: "Grade 2" })).toBeTruthy();
+    expect(en2.getByText("Prediction · confidence 60%")).toBeTruthy();
+    expect(rowLabels(en2, "patoloji-dereceler")).toEqual(["Grade 1 10%", "Grade 2 60%", "Grade 3 30%"]);
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -1278,19 +1273,19 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await bos();
   }
 
-  it("Türkçe: scratch modülü başlık / yön / objektif / ısı haritası anahtarı göç öncesiyle aynı", () => {
+  it("Türkçe: scratch modülü başlık / yön / objektif / ısı haritası anahtarı", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Yara Kapanma (Scratch)"));
-    expect(u.getAllByText("Yara Kapanma (Scratch)").length).toBeGreaterThan(0);
+    expect(isModuleOpen(u, "Yara Kapanma (Scratch)")).toBe(true);
     expect(u.getByText("Hücreleri ayırır, yaranın ne kadar kapandığını ölçer.")).toBeTruthy();
     expect(u.getByText("Görüntü seç")).toBeTruthy();
-    expect(u.getByText("YARA YÖNÜ")).toBeTruthy();
+    expect(u.getByText("Yara yönü")).toBeTruthy();
     expect(u.getByText("Dikey")).toBeTruthy();
     expect(u.getByText("Yatay")).toBeTruthy();
-    expect(u.getByText("OBJEKTİF (KALİBRASYON)")).toBeTruthy();
-    expect(u.getByText("pixel_mm = 0.0016 mm/px — çekimde kullanılan objektifi seçin (µm/mm² doğruluğu buna bağlı).")).toBeTruthy();
-    expect(u.getByText("☐ 🔍 Isı haritası üret (bölgesel model ilgisi — hücre-düzeyi değildir)")).toBeTruthy();
+    expect(u.getByText("Objektif")).toBeTruthy();
+    expect(u.getByText("pixel_mm = 0,0016 mm/px. Çekimde kullanılan objektifi seçin; ölçülerin doğruluğu buna bağlı.")).toBeTruthy();
+    expect(u.getByText("Isı haritası üret (bölgesel model ilgisi)")).toBeTruthy();
     expect(u.getByText("Değerlendir")).toBeTruthy();
   });
 
@@ -1301,12 +1296,12 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     fireEvent.press(u.getByLabelText("Wound Closure (Scratch)"));
     expect(u.getByText("Separates the cells and measures how far the wound has closed.")).toBeTruthy();
     expect(u.getByText("Choose image")).toBeTruthy();
-    expect(u.getByText("WOUND DIRECTION")).toBeTruthy();
+    expect(u.getByText("Wound direction")).toBeTruthy();
     expect(u.getByText("Vertical")).toBeTruthy();
     expect(u.getByText("Horizontal")).toBeTruthy();
-    expect(u.getByText("OBJECTIVE (CALIBRATION)")).toBeTruthy();
-    expect(u.getByText("pixel_mm = 0.0016 mm/px — select the objective used for the capture (µm/mm² accuracy depends on it).")).toBeTruthy();
-    expect(u.getByText("☐ 🔍 Generate heat map (regional model attention — not cell-level)")).toBeTruthy();
+    expect(u.getByText("Objective")).toBeTruthy();
+    expect(u.getByText("pixel_mm = 0.0016 mm/px. Select the objective used for the capture; the accuracy of the measurements depends on it.")).toBeTruthy();
+    expect(u.getByText("Generate heat map (regional model attention)")).toBeTruthy();
     expect(u.getByText("Evaluate")).toBeTruthy();
   });
 
@@ -1315,21 +1310,18 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Yara Kapanma (Scratch)"));
     await scratchAnaliz(tr, "a.png", SCRATCH(40, 100), "Görüntü seç", "Değerlendir");
-    expect(tr.getByText("%40")).toBeTruthy();
-    expect(tr.getByText("100 µm")).toBeTruthy();
-    expect(tr.getByText("ORT. BOŞLUK")).toBeTruthy(); // UX-047
-    expect(tr.getByText("EN GENİŞ BOŞLUK")).toBeTruthy();
-    expect(tr.getByText("HÜCRE")).toBeTruthy();
-    expect(tr.getByText("Boşluk alanı 1.5 mm² · kaplama 0.5 · skor 0.9")).toBeTruthy(); // UX-047: cihaz gizli
-    expect(tr.getAllByText("Kapanma").length).toBeGreaterThan(0);
-    expect(tr.getByText("Segmentasyon")).toBeTruthy();
-    expect(tr.getByText("Orijinal")).toBeTruthy();
+    expect(tr.getByRole("header", { name: "Kapanma %40" })).toBeTruthy();
+    expect(rowLabels(tr, "scratch-olculer")).toEqual([ // UX-047: cihaz gizli
+      "Hücre sayısı · 30", "Boşluk alanı · 1,5 mm²", "Kaplama oranı · 0,5", "Ort. boşluk · 100 µm", "En geniş boşluk · 200 µm", "Skor · 0,9",
+    ]);
+    for (const g of ["Kapanma", "Segmentasyon", "Orijinal"]) expect(tr.getByRole("radio", { name: g })).toBeTruthy();
     expect(tr.getByText("Sarı bant = ilgi bölgesi (yarayı içine alır) · kırmızı = en geniş boşluk hattı · mavi = ort. boşluk hattı")).toBeTruthy();
     expect(tr.getByText("Görsel içi sayımlar ilgi bölgesi bandına aittir; toplam hücre sayısı sonuç panelindedir.")).toBeTruthy();
-    await scratchAnaliz(tr, "b.png", SCRATCH(50, 90), "a.png", "Değerlendir");
+    await scratchAnaliz(tr, "b.png", SCRATCH(50, 90), "Görüntü seç", "Değerlendir");
     fireEvent.press(tr.getByText("Karşılaştır (son iki analiz)"));
-    expect(tr.getByText("Δ +10.0 puan")).toBeTruthy();
+    expect(tr.getByText("Δ +10,0 puan")).toBeTruthy();
     expect(tr.getByText("a %40 → b %50 · ort. boşluk 100→90 µm")).toBeTruthy();
+    expect(tr.queryAllByText(/puan$/)).toHaveLength(1);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(2);
     expect(trKayit[0].module).toBe("Yara Kapanma (Scratch)");
@@ -1341,18 +1333,14 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Wound Closure (Scratch)"));
     await scratchAnaliz(en, "a.png", SCRATCH(40, 100), "Choose image", "Evaluate");
-    expect(en.getByText("40%")).toBeTruthy();
-    expect(en.getByText("100 µm")).toBeTruthy();
-    expect(en.getByText("MEAN GAP")).toBeTruthy();
-    expect(en.getByText("MAX GAP")).toBeTruthy();
-    expect(en.getByText("CELLS")).toBeTruthy();
-    expect(en.getByText("Gap area 1.5 mm² · coverage 0.5 · score 0.9")).toBeTruthy();
-    expect(en.getAllByText("Closure").length).toBeGreaterThan(0);
-    expect(en.getByText("Segmentation")).toBeTruthy();
-    expect(en.getByText("Original")).toBeTruthy();
+    expect(en.getByRole("header", { name: "Closure 40%" })).toBeTruthy();
+    expect(rowLabels(en, "scratch-olculer")).toEqual([
+      "Cell count · 30", "Gap area · 1.5 mm²", "Coverage ratio · 0.5", "Mean gap · 100 µm", "Max gap · 200 µm", "Score · 0.9",
+    ]);
+    for (const g of ["Closure", "Segmentation", "Original"]) expect(en.getByRole("radio", { name: g })).toBeTruthy();
     expect(en.getByText("Yellow band = region of interest (encloses the wound) · red = max gap line · blue = mean gap line")).toBeTruthy();
     expect(en.getByText("The counts inside the image belong to the region-of-interest band; the total cell count is in the result panel.")).toBeTruthy();
-    await scratchAnaliz(en, "b.png", SCRATCH(50, 90), "a.png", "Evaluate");
+    await scratchAnaliz(en, "b.png", SCRATCH(50, 90), "Choose image", "Evaluate");
     fireEvent.press(en.getByText("Compare (last two analyses)"));
     expect(en.getByText("Δ +10.0 pts")).toBeTruthy();
     expect(en.getByText("a 40% → b 50% · mean gap 100→90 µm")).toBeTruthy();
@@ -1373,17 +1361,18 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
       fireEvent.press(u.getByRole("button", { name: galeri }));
     });
     await act(async () => {
-      fireEvent.press(u.getByRole("button", { name: baslat }));
+      fireEvent.press(actionButton(u, baslat));
     });
     await bos();
   }
 
-  it("Kedi Organ TR + EN statik: başlık / nasıl kullanılır (iki kalın düğme adı) / düğmeler", async () => {
+  it("Kedi Organ TR + EN statik: başlık / nasıl kullanılır (iki düğme adı) / düğmeler", async () => {
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Kedi Organ"));
-    expect(tr.getAllByText("Kedi Organ Lokalizasyonu").length).toBeGreaterThan(0);
+    expect(isModuleOpen(tr, "Kedi Organ")).toBe(true);
+    expect(tr.getByText("Kedi fotoğrafından 10 organın yerini bulur.")).toBeTruthy();
     expect(tr.getByText("Nasıl kullanılır?")).toBeTruthy();
-    expect(tr.getByText("• Galeriden Seç veya Fotoğraf Çek ile tek kare analiz edin")).toBeTruthy();
+    expect(tr.getByText("Galeriden Seç ya da Fotoğraf Çek ile tek kare değerlendirin")).toBeTruthy();
     expect(tr.getByText("Canlı Kamera ile kediyi kadraja alın; organ haritası birkaç saniyede bir güncellenir")).toBeTruthy();
     expect(tr.getByText("Değerlendir")).toBeTruthy();
     tr.unmount();
@@ -1391,9 +1380,10 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await enYap();
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Feline Organ"));
-    expect(en.getAllByText("Feline Organ Localization").length).toBeGreaterThan(0);
+    expect(isModuleOpen(en, "Feline Organ")).toBe(true);
+    expect(en.getByText("Finds the position of 10 organs from a cat photo.")).toBeTruthy();
     expect(en.getByText("How to use")).toBeTruthy();
-    expect(en.getByText("• Analyze a single frame with Choose from Gallery or Take Photo")).toBeTruthy();
+    expect(en.getByText("Evaluate a single frame with Choose from Gallery or Take Photo")).toBeTruthy();
     expect(en.getByText("Frame the cat with Live Camera; the organ map updates every few seconds")).toBeTruthy();
     expect(en.getByText("Evaluate")).toBeTruthy();
   });
@@ -1401,18 +1391,17 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
   it("Kedi Organ sonucu iki dilde (çoğul başlık / organ adları / teknik satır / yüzde); AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {
     const tr = render(<AiHubScreen />);
     await organAnaliz(tr, "Kedi Organ", "Galeriden Seç", "Değerlendir", ORGAN);
-    expect(tr.getByText(/2 organ bulundu · en güvenilir: Kalp \(%80\)$/)).toBeTruthy();
-    // UX-018 (B6, G5b-4a): teknik satır + koordinatlar "Ayrıntı ▸" katında — kapalı başlar
+    expect(tr.getByRole("header", { name: "2 organ bulundu" })).toBeTruthy();
+    expect(rowLabels(tr, "organ-guvenleri")).toEqual(["Kalp %80", "Akciğer (sağ) %30"]); // en güvenilir ilk sırada
+    // UX-018 (B6, G5b-4a): teknik satır + koordinatlar "Ayrıntı" katında — kapalı başlar
     expect(tr.queryByText("Teknik: poz epnp · PnP 1.2px")).toBeNull();
-    expect(tr.queryByText("AYRINTI ▸ — KOORDİNATLAR VE TEKNİK BİLGİ")).not.toBeNull();
-    fireEvent.press(tr.getByText("AYRINTI ▸ — KOORDİNATLAR VE TEKNİK BİLGİ"));
+    fireEvent.press(tr.getByText("Ayrıntı — koordinatlar ve teknik bilgi"));
     expect(tr.getByText("Teknik: poz epnp · PnP 1.2px")).toBeTruthy();
-    expect(tr.getByText("ORGANLAR (3B KONUM · GÜVEN)")).toBeTruthy();
     // L1-7.6: konum satırı çerçeveyi + kalibrasyon durumunu söyler (fikstürde `calibrated` alanı YOK → "kalibre" iddia edilmez).
-    expect(tr.getByText("Kalp (1.0, 2.0, 3.0) cm · kabin konumu — kalibrasyon doğrulanmadı")).toBeTruthy();
-    expect(tr.getByText("Akciğer (sağ) (4.0, 5.0, 6.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)")).toBeTruthy();
-    expect(tr.getByText("%80")).toBeTruthy();
-    expect(tr.getByText("%30")).toBeTruthy();
+    expect(rowLabels(tr, "organ-konumlari")).toEqual([
+      "Kalp · (1.0, 2.0, 3.0) cm · kabin konumu — kalibrasyon doğrulanmadı",
+      "Akciğer (sağ) · (4.0, 5.0, 6.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)",
+    ]);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Kedi Organ");
@@ -1423,14 +1412,14 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await enYap();
     const en = render(<AiHubScreen />);
     await organAnaliz(en, "Feline Organ", "Choose from Gallery", "Evaluate", ORGAN);
-    expect(en.getByText(/2 organs found · most reliable: Heart \(80%\)$/)).toBeTruthy();
-    fireEvent.press(en.getByText("DETAILS ▸ — COORDINATES AND TECHNICAL INFO"));
+    expect(en.getByRole("header", { name: "2 organs found" })).toBeTruthy();
+    expect(rowLabels(en, "organ-guvenleri")).toEqual(["Heart 80%", "Lung (right) 30%"]);
+    fireEvent.press(en.getByText("Details — coordinates and technical info"));
     expect(en.getByText("Technical: pose epnp · PnP 1.2px")).toBeTruthy();
-    expect(en.getByText("ORGANS (3D POSITION · CONFIDENCE)")).toBeTruthy();
-    expect(en.getByText("Heart (1.0, 2.0, 3.0) cm · cabin position — calibration not verified")).toBeTruthy();
-    expect(en.getByText("Lung (right) (4.0, 5.0, 6.0) cm · relative to the cat's body — uncalibrated (not a cabin position)")).toBeTruthy();
-    expect(en.getByText("80%")).toBeTruthy();
-    expect(en.getByText("30%")).toBeTruthy();
+    expect(rowLabels(en, "organ-konumlari")).toEqual([
+      "Heart · (1.0, 2.0, 3.0) cm · cabin position — calibration not verified",
+      "Lung (right) · (4.0, 5.0, 6.0) cm · relative to the cat's body — uncalibrated (not a cabin position)",
+    ]);
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);
@@ -1443,7 +1432,8 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     const yok = { status: "success", n_organs: 0, organs: [], bulunamadi: "kedi_bulunamadi", image_base64: "QUJD" };
     const tr = render(<AiHubScreen />);
     await organAnaliz(tr, "Kedi Organ", "Galeriden Seç", "Değerlendir", bir);
-    expect(tr.getByText(/1 organ bulundu · en güvenilir: Kalp \(%80\)$/)).toBeTruthy();
+    expect(tr.getByRole("header", { name: "1 organ bulundu" })).toBeTruthy();
+    expect(rowLabels(tr, "organ-guvenleri")).toEqual(["Kalp %80"]);
     const trKayit = logKayitlari().slice(-1)[0];
     expect(trKayit.summary).toBe("1 organ lokalize");
     tr.unmount();
@@ -1458,7 +1448,8 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await enYap();
     const en = render(<AiHubScreen />);
     await organAnaliz(en, "Feline Organ", "Choose from Gallery", "Evaluate", bir);
-    expect(en.getByText(/1 organ found · most reliable: Heart \(80%\)$/)).toBeTruthy();
+    expect(en.getByRole("header", { name: "1 organ found" })).toBeTruthy();
+    expect(rowLabels(en, "organ-guvenleri")).toEqual(["Heart 80%"]);
     expect(logKayitlari().slice(-1)[0].summary).toBe(trKayit.summary); // kayıt özeti dilden bağımsız TR
     en.unmount();
     mockHastaNo += 1;

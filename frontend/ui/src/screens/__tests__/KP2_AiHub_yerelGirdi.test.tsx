@@ -77,6 +77,7 @@ import * as FileSystemLegacy from "expo-file-system/legacy";
 import * as Audio from "expo-audio";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { openSection } from "./aiHubNavigation";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -245,7 +246,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     expect(ImagePicker.launchCameraAsync).toHaveBeenCalledWith({ allowsEditing: false, quality: 0.8, base64: true });
     expect(ImageManipulator.manipulateAsync).not.toHaveBeenCalled();
     // Görüntü yok → "görüntü seçilmedi" yer tutucusu durur, analiz düğmesi devre dışı
-    expect(u.getByText(T("ai.ortak.goruntuSecilmedi"))).toBeTruthy();
+    expect(u.getByText(T("ai.gorsel.bos.fotograf"))).toBeTruthy();
     await bas(u, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/vision/cat_organ")).toHaveLength(0);
   });
@@ -300,6 +301,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     const u = ciz();
     await bosalt();
     if (mod === "veterinarian") await moduluAc(u, T("ai.modul.kediSesi.ad"));
+    else openSection(u, "ses");
     return u;
   }
 
@@ -323,7 +325,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     expect(u.getByText(T("ai.ses.kaydediliyor"))).toBeTruthy();
     await bas(u, T("ai.ses.durdur"));
     expect(mockKaydedici.stop).toHaveBeenCalledTimes(1);
-    expect(u.getByText("🎵 kayıt.m4a")).toBeTruthy();
+    expect(u.getByText("kayıt.m4a")).toBeTruthy();
     await bas(u, T(k.analiz));
     expect(FileSystemLegacy.readAsStringAsync).toHaveBeenCalledWith("file:///kayit-yerel.m4a", { encoding: "base64" });
     expect(parcalar(postlar("/ai/sound/cat")[0].init.body)).toEqual([["audio_base64", "U0VTNjQ="]]);
@@ -344,7 +346,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     await bas(u, T("ai.ses.kaydet"));
     await bas(u, T("ai.ses.durdur"));
     expect(u.getByText(T("ai.ses.kayitDurdurulamadi"))).toBeTruthy();
-    expect(u.queryByText("🎵 kayıt.m4a")).toBeNull();
+    expect(u.queryByText("kayıt.m4a")).toBeNull();
     expect(u.queryByText(T("ai.ses.kaydediliyor"))).toBeNull(); // kayıt kipinden çıkıldı (düğme tekrar "Kaydet")
     expect(u.getByText(T("ai.ses.kaydet"))).toBeTruthy();
   });
@@ -357,7 +359,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     const u = await kartiAc("pet_owner");
     await bas(u, T("ai.ses.sesYukle"));
     expect(DocumentPicker.getDocumentAsync).toHaveBeenCalledWith({ type: ["audio/*"], copyToCacheDirectory: true });
-    expect(u.getByText("🎵 miyav.mp3")).toBeTruthy();
+    expect(u.getByText("miyav.mp3")).toBeTruthy();
     await bas(u, T("ai.ses.sesiAnalizEt"));
     expect(FileSystemLegacy.readAsStringAsync).toHaveBeenCalledWith("file:///miyav.mp3", { encoding: "base64" });
     expect(parcalar(postlar("/ai/sound/cat")[0].init.body)).toEqual([["audio_base64", "U0VTNjQ="]]);

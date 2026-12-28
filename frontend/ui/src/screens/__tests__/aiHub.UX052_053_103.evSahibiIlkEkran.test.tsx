@@ -189,11 +189,11 @@ const galeridenSec = async (u: ReturnType<typeof render>) => {
 };
 
 describe("UX-052 — ilk ekran ev sahibinin sorusuyla açılır", () => {
-  it("KRİTİK: seçili hayvanla 'Pamuk nasıl?'; UX-078 adı burada İKİNCİ kez yazılmaz (üst çubukta — K-b22 #21)", async () => {
+  it("KRİTİK: seçili hayvanla 'Pamuk nasıl?'; ekranın menü adı burada İKİNCİ kez yazılmaz (üst çubukta — UX-078, K-b22 #21)", async () => {
     const u = ciz();
     await bosalt();
-    expect(u.getByTestId("pet-baslik").props.children).toBe("Pamuk nasıl?");
-    expect(u.queryByText(T("kabuk.menu.akilliTeshis"))).toBeNull();
+    expect(u.getByTestId("pet-baslik").props.accessibilityLabel).toBe("Pamuk nasıl?");
+    expect(u.queryByText(T("kabuk.menu.kedim"))).toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.aciklama"))).not.toBeNull();
   });
 
@@ -201,14 +201,14 @@ describe("UX-052 — ilk ekran ev sahibinin sorusuyla açılır", () => {
     mockAd = "";
     const u = ciz();
     await bosalt();
-    expect(u.getByTestId("pet-baslik").props.children).toBe("Kediniz nasıl?");
+    expect(u.getByTestId("pet-baslik").props.accessibilityLabel).toBe("Kediniz nasıl?");
     u.unmount();
     mockAd = "Pamuk";
     await act(async () => { await i18n.changeLanguage("en"); });
     try {
       const v = ciz();
       await bosalt();
-      expect(v.getByTestId("pet-baslik").props.children).toBe("How is Pamuk?");
+      expect(v.getByTestId("pet-baslik").props.accessibilityLabel).toBe("How is Pamuk?");
     } finally {
       await act(async () => { await i18n.changeLanguage("tr"); });
     }
@@ -216,7 +216,7 @@ describe("UX-052 — ilk ekran ev sahibinin sorusuyla açılır", () => {
 });
 
 describe("UX-103 — 'Kamerayı Aç' / galeri ilk görünümde", () => {
-  it("KRİTİK: yüz kartının başlığı ve iki düğme fotoğraf ipuçlarından ÖNCE; seçimin değerlendirmeyi başlattığı söylenir", async () => {
+  it("KRİTİK: yüz sorusu ve iki düğme fotoğraf ipuçlarından ÖNCE; seçimin değerlendirmeyi başlattığı söylenir", async () => {
     const u = ciz();
     await bosalt();
     const kamera = metinSirasi(u, T("ai.hayvanSahibi.kamerayiAc"));
@@ -261,9 +261,10 @@ describe("UX-053 — seçim = değerlendirme", () => {
     const u = ciz();
     await bosalt();
     await galeridenSec(u);
-    expect(u.queryByText(T("ai.ortak.analizEdiliyor"))).not.toBeNull();
+    const dugme = u.getByLabelText(`${T("ai.hayvanSahibi.yuzBaslik")} — ${T("ai.ortak.analizEdiliyor")}`);
+    expect(dugme.props.accessibilityState).toMatchObject({ disabled: true });
     saatiIlerlet();
-    fireEvent.press(u.getByText(T("ai.ortak.analizEdiliyor")));
+    fireEvent.press(dugme);
     await bosalt();
     expect(postlar("/ai/vision/landmark")).toHaveLength(1);
     await act(async () => { bitir(yanit({ status: "success", fgs_total: 0, detected: true })); });

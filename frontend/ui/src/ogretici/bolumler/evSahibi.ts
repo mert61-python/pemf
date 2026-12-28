@@ -14,8 +14,7 @@ import { bolumKaydet } from "@/ogretici/kayit";
 import { raporDugmesiEtiketi } from "@/services/raporKlasoru";
 import type { Bolum } from "@/ogretici/motor";
 
-/** Balonda simgesiz (alıntının içinde "ℹ️" okunmaz). */
-const ornekSonuc = () => i18n.t("ai.fgs.agriYokDogrulanmadi").replace("ℹ️ ", "");
+const ornekSonuc = () => i18n.t("ai.fgs.agriYokDogrulanmadi");
 /** Ürünün "sonuç yok" satırının ilk yarısı ("Yüz net görünmüyor — karşıdan çekin"). */
 const noResultLine = () => i18n.t("ai.hayvanSahibi.ozet.tespitYok").split(" — ")[0];
 

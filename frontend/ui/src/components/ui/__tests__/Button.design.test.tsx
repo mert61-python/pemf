@@ -52,6 +52,16 @@ it("KRİTİK: kapalı düğmenin nedeni yanında yazar ve ekran okuyucuya gider;
   expect(screen.getByRole("button").props.accessibilityHint).toBeUndefined();
 });
 
+it("`accessibilityHint` basınca ne olacağını okutur; kapalı düğmede yerini neden alır", () => {
+  const hint = () => screen.getByRole("button").props.accessibilityHint;
+  const u = render(<Button label="Sayımı iptal et" accessibilityHint="Seans başlamaz" />);
+  expect(hint()).toBe("Seans başlamaz");
+  u.rerender(<Button label="Sayımı iptal et" accessibilityHint="Seans başlamaz" disabled disabledReason="Seans sürüyor" />);
+  expect(hint()).toBe("Seans sürüyor");
+  u.rerender(<Button label="Sayımı iptal et" accessibilityHint="Seans başlamaz" disabled />);
+  expect(hint()).toBe("Seans başlamaz");
+});
+
 it("yüklenirken kendi rengini korur, basılmaz, meşgul olduğunu bildirir ve simge yerine gösterge döner", () => {
   const onPress = jest.fn();
   render(<Button label="Kaydet" loading onPress={onPress} icon={<Icon />} />);

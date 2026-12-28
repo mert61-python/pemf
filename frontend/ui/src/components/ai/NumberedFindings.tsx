@@ -36,7 +36,7 @@ export interface FindingRow {
   value?: string;
   /** Adın altındaki ikinci satır. */
   note?: string;
-  /** Görüntüdeki çerçevesinin rengi (`#RRGGBB`). */
+  /** Görüntüdeki çerçevesinin rengi; `#RRGGBB` değilse işaret çizilmez. */
   color?: string;
   testID?: string;
 }
@@ -48,7 +48,7 @@ export function FindingList({ rows, testID }: { rows: FindingRow[]; testID?: str
       {rows.map(({ key, labels, name, value, note, color, testID: id }) => (
         <View key={key} style={s.row} accessible accessibilityLabel={[labels.join(", "), name, value, note].filter(Boolean).join(" · ")} testID={id}>
           {labels.map((l) => <NumberBadge key={l} label={l} />)}
-          {color ? <View testID="hucre-rengi" style={[s.swatch, { backgroundColor: color }]} /> : null}
+          {color && /^#[0-9a-f]{6}$/i.test(color) ? <View testID="hucre-rengi" style={[s.swatch, { backgroundColor: color }]} /> : null}
           <View style={s.name}>
             <Text style={s.nameText}>{name}</Text>
             {note ? <Text style={s.note}>{note}</Text> : null}

@@ -61,22 +61,26 @@ function hastalikAc() {
 }
 
 describe("UX-055 — belirti kartı metinleri", () => {
-  it("başlık 'Belirtilerden ön değerlendirme'; XGBoost / semptom / 'spesifik hastalığa yönelir' YOK; ipucu boş bırakmayı söyler", () => {
+  it("başlık soru: 'Hangi belirtiler var?'; XGBoost / semptom / 'spesifik hastalığa yönelir' YOK; ipucu boş bırakmayı söyler", () => {
     const u = hastalikAc();
-    expect(u.queryByText("Belirtilerden ön değerlendirme")).not.toBeNull();
+    expect(u.queryByText("Hangi belirtiler var?")).not.toBeNull();
     expect(u.queryAllByText(/Kedi Hastalık Tahmini|\(XGBoost\)$/)).toHaveLength(0); // modül kartı açıklaması SHP-14 k'da
     expect(u.queryAllByText(/semptom/i)).toHaveLength(0);
     expect(u.queryAllByText(/spesifik hastalığa yönelir/)).toHaveLength(0);
-    expect(u.queryByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir.")).not.toBeNull();
+    for (const ipucu of ["En az 2 belirti seçmeniz yeterli", "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir", "bilmiyorsanız boş bırakın"]) {
+      expect(u.queryAllByText(ipucu)).toHaveLength(1);
+    }
   });
 
-  it("İngilizce: 'Preliminary assessment from signs' (K-4 sözlüğü, INC-B-7), 'leave it blank'", async () => {
+  it("İngilizce: 'signs' (K-4 sözlüğü, INC-B-7), 'leave … blank'", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
-    expect(u.queryByText("Preliminary assessment from signs")).not.toBeNull();
+    expect(u.queryByText(i18n.t("ai.hastalik.hangiBelirtiler"))).not.toBeNull();
+    expect(i18n.t("ai.hastalik.hangiBelirtiler")).toMatch(/\bsigns\b/i);
+    expect(u.queryAllByText(/symptom/i)).toHaveLength(0);
     expect(u.queryAllByText(/Cat Disease Prediction/)).toHaveLength(0);
-    expect(u.queryAllByText(/leave it blank/).length).toBe(1);
+    expect(u.queryAllByText(/leave (it |them )?blank/).length).toBe(1);
   });
 });
 

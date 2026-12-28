@@ -226,7 +226,7 @@
    "aciklama": "AI Pro paneli, hedef / model seçimi, onay / değerlendirme",
    "durum": "tamam",
    "metin": 231,
-   "dosyaSayisi": 13
+   "dosyaSayisi": 18
   },
   {
    "ad": "arayuz-06c-ai-etiket",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 124
+   "dosyaSayisi": 138
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1077,6 +1077,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/StepBar.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/StopLabel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1702,8 +1713,8 @@
   },
   "frontend/ui/src/services/deviceData.ts": {
    "yuzey": "arayuz",
-   "grup": "arayuz-09-yardimci",
-   "sira": 9,
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
@@ -2424,6 +2435,25 @@
      "gerekce": "TR DEĞİŞTİ — INC-E-30 (Y663, A:G5b-1b DG-3): B4 Geçmiş kabuğundan sonra menüde 'Seans Geçmişi' yok; yönlendirme gerçek yolu söyler ('Geçmiş › Seanslar'); öteki cümleler aynen — bilinçli içerik değişikliği, gerileme değil"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/utils/ageWeightText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} kg",
+     "gerekce": "birim biçimi (\"N kg\") — sayı + birim, dilden bağımsız",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/utils/kurtarmaBaski.ts": {
@@ -3656,17 +3686,6 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "frontend/ui/src/components/ui/LaunchNotice.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
   "frontend/ui/src/context/LiveDataContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
@@ -4066,17 +4085,6 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "frontend/ui/src/services/deviceData.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-05b-guvenlik-kritik",
-   "sira": 5,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
   "frontend/ui/src/services/exitStop.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
@@ -4426,14 +4434,14 @@
      ]
     },
     {
-     "metin": "{{apiBaseUrl}}/ai/log/{{kayitKimligi}}/pdf",
+     "metin": "{{apiBaseUrl}}/ai/log/{{kimlik}}/pdf",
      "gerekce": "API yolu (sunucuya giden) — metin değil (UX-104, G5b-4a: sonuç kartının Veterinere gönder'i)",
      "turler": [
       "cagri"
      ]
     },
     {
-     "metin": "PEMF_AI_{{deger1}}_{{kayitKimligi}}.pdf",
+     "metin": "PEMF_AI_{{deger1}}_{{kimlik}}.pdf",
      "gerekce": "indirilen dosya adı (veri) — dilden bağımsız (UX-104)",
      "turler": [
       "cagri"
@@ -4501,32 +4509,60 @@
      "turler": [
       "silindi-olu-kod"
      ]
+    },
+    {
+     "metin": "punctate reticulocyte",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "dizi",
+      "cagri"
+     ]
+    },
+    {
+     "metin": "aggregate reticulocyte",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "dizi",
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Sick",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Healthy",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Kidney Stone",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Kidney Cyst",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Kidney",
+     "gerekce": "sunucu modelinin sınıf kimliği (veri; bulguları türüne göre ayırır) — metin değil, ekrandaki adı katalogdan",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [
-    {
-     "once": "· model güveni %{{prob}}",
-     "sonra": [
-      "ai.termal.anormallikGuven",
-      "ai.termal.anormallikYokGuven"
-     ],
-     "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Belirgin termal anormallik yok{{deger1}}",
-     "sonra": [
-      "ai.termal.anormallikYok",
-      "ai.termal.anormallikYokGuven"
-     ],
-     "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "(Model güveni: %",
-     "sonra": [
-      "ai.termal.tespitSatiri"
-     ],
-     "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
     {
      "once": "Sarı bant = ROI (yarayı içine alır) · kırmızı = maks gap hattı · mavi = ort. gap hattı",
      "sonra": [
@@ -4552,27 +4588,6 @@
      "once": "Maks gap",
      "sonra": [
       "ai.scratch.maksGap"
-     ],
-     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Gap alanı",
-     "sonra": [
-      "ai.scratch.metrikler"
-     ],
-     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "mm² · coverage",
-     "sonra": [
-      "ai.scratch.metrikler"
-     ],
-     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "· cihaz:",
-     "sonra": [
-      "ai.scratch.metrikler"
      ],
      "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
@@ -4608,20 +4623,6 @@
      "once": "Lütfen en az 2 semptom seçin.",
      "sonra": [
       "ai.hastalik.enAz2Semptom"
-     ],
-     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Kedi Hastalık Tahmini (XGBoost)",
-     "sonra": [
-      "ai.hastalik.baslik"
-     ],
-     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "En az 2 semptom seçmeniz yeterli. Nabız, ateş ve kilo girmek zorunlu değildir — ama girerseniz tahmin belirginleşir (ör. ateş/nabız yüksekse model daha spesifik hastalığa yönelir).",
-     "sonra": [
-      "ai.hastalik.ipucu"
      ],
      "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
@@ -4717,13 +4718,6 @@
      "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
-     "once": "Teşhis Et",
-     "sonra": [
-      "ai.hayvanSahibi.teshisEt"
-     ],
-     "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
      "once": "Teşhisi Başlat",
      "sonra": [
       "ai.hastalik.teshisiBaslat"
@@ -4745,81 +4739,11 @@
      "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
-     "once": "Fantom Analizini Başlat",
-     "sonra": [
-      "ai.fantom.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Petri Analizini Başlat",
-     "sonra": [
-      "ai.petri.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "RNA Analizini Başlat",
-     "sonra": [
-      "ai.rna.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "CKD Analizini Başlat",
-     "sonra": [
-      "ai.ckd.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Ses Analizini Başlat",
-     "sonra": [
-      "ai.ses.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "CT Analizini Başlat",
-     "sonra": [
-      "ai.ct.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Patoloji Analizini Başlat",
-     "sonra": [
-      "ai.patoloji.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Organ Analizini Başlat",
-     "sonra": [
-      "ai.organ.analiziBaslat"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Analiz Et",
-     "sonra": [
-      "ai.scratch.analizEt"
-     ],
-     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
      "once": "Analiz Ediliyor...",
      "sonra": [
       "ai.ortak.analizEdiliyor"
      ],
      "gerekce": "UX-118 (istem 136B G5-AI): bekleme metni 'Değerlendiriliyor…' (karar 8 fiili) + süre beklentisi / ilerleme çubuğu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Analiz ediliyor…",
-     "sonra": [
-      "ai.scratch.analizEdiliyor"
-     ],
-     "gerekce": "UX-118 (istem 136B G5-AI): bekleme metni 'Değerlendiriliyor…' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
      "once": "Bu {{deger1}} için AI Pro seansı: Kontrol ekranına git",
@@ -4858,13 +4782,6 @@
       "ai.fgs.agriYok.baslik"
      ],
      "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — 'ağrı yok' bandı 0–1 (sunucu), başlık puanı söyler; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "En olası: {{disease}}  ·  %{{pct}}",
-     "sonra": [
-      "ai.hastalik.sonuc.enOlasi"
-     ],
-     "gerekce": "UX-015 (istem 136B G5b-4a): hastalık olasılığı başlıkta / yorumda NİTEL (guvenBandi: çok olası · olası · düşük olasılık) — yüzde kesinlik izlenimi veriyordu; 'Semptomlar' → 'Belirtiler' (K-b22 #20); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
      "once": "En olası: {{disease}} · %{{pct}}",
@@ -4966,13 +4883,6 @@
      "gerekce": "BG47: günlük dil"
     },
     {
-     "once": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
-     "sonra": [
-      "ai.fgs.hafif.nokta1"
-     ],
-     "gerekce": "DA-17: puanlar kapalı katta"
-    },
-    {
      "once": "Organlar güvenilir şekilde konumlandı. Aşağıdaki listede her organın 3B konumu (cm) ve güven düzeyi var.",
      "sonra": [
       "ai.organ.guvenilir"
@@ -4990,13 +4900,6 @@
      "once": "Dostunuzun miyavını kaydedin, yapay zeka ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
      "sonra": [
       "ai.ses.aciklama"
-     ],
-     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
-    },
-    {
-     "once": "Yapay Zeka Yorumu",
-     "sonra": [
-      "ai.ses.yorumBaslik"
      ],
      "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
     },
@@ -5028,6 +4931,1364 @@
       "ai.ckd.noktaTam"
      ],
      "gerekce": "BG57 (istem 143 DA4): sonuç kaç girilen değere dayandığını sunucunun sayımıyla söyler; '24 değer' iddiası formu yarım dolduranda yanlıştı — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "ℹ️ Bu model yüz noktalarının görünürlüğünü bildirmiyor: kulak, göz gibi bir bölge örtülüyse skor yanıltıcı olabilir — yüzün tamamen açık göründüğü bir fotoğraf kullanın.",
+     "sonra": [
+      "ai.ortak.noktaGorunurluguUyarisi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "👋 Nasıl çalışır?",
+     "sonra": [
+      "ai.hub.nasilCalisir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "→ hemen altında açılır;",
+     "sonra": [
+      "ai.hub.nasilCalisirGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 41; modüller artık sekmeyle açılıyor"
+    },
+    {
+     "once": "birden fazlasını aynı anda açık tutabilirsiniz",
+     "sonra": [
+      "ai.hub.nasilCalisirGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 41; modüller artık sekmeyle açılıyor"
+    },
+    {
+     "once": ". İhtiyaca göre",
+     "sonra": [
+      "ai.hub.nasilCalisirGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 41; modüller artık sekmeyle açılıyor"
+    },
+    {
+     "once": "fotoğraf/canlı kamera",
+     "sonra": [
+      "ai.hub.nasilCalisirGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 41; modüller artık sekmeyle açılıyor"
+    },
+    {
+     "once": "girip analizi başlatın. Her modülün başında kısa bir kullanım ipucu var.",
+     "sonra": [
+      "ai.hub.nasilCalisirGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 41; modüller artık sekmeyle açılıyor"
+    },
+    {
+     "once": "ℹ️ İlk analiz model hazırlığından dolayı biraz uzun sürebilir. Sonuçlar bir",
+     "sonra": [
+      "ai.hub.ilkAnalizNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji ve kalın yazı kalktı"
+    },
+    {
+     "once": "Kapatmak için dokunun",
+     "sonra": [
+      "ai.hub.listeyeDon"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): modül katlanmaz; telefonda listeye geri düğmesiyle dönülür"
+    },
+    {
+     "once": "📸 Net sonuç için",
+     "sonra": [
+      "ai.hayvanSahibi.netSonucIcin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "• Dostunuzun yüzünü",
+     "sonra": [
+      "ai.hayvanSahibi.ipucuYuz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
+     "sonra": [
+      "ai.hayvanSahibi.ipucuIsik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Tek kedi kadraja girsin, bulanık olmasın",
+     "sonra": [
+      "ai.hayvanSahibi.ipucuTekKedi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "Teşhis Et",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'"
+    },
+    {
+     "once": "Yapay Zeka Yorumu",
+     "sonra": [
+      "ai.ortak.sonuc"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sonuç kartının başlığı 'Sonuç'"
+    },
+    {
+     "once": "⚠️ Bu sonuç güvenilir değil — kayıtta net bir kedi sesi ayırt edilemedi. Sessiz bir ortamda, mikrofonu yaklaştırıp tekrar kaydedin.",
+     "sonra": [
+      "ai.ses.guvenilirDegil"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "⚠️ Bu yapay zeka sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
+     "sonra": [
+      "ai.ortak.tibbiSorumlulukReddi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "🔍 Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
+     "sonra": [
+      "ai.xai.isiHaritasiSaglikli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "🔍 Isı haritası — modelin baktığı bölgeler (kırmızı = karara güçlü etki)",
+     "sonra": [
+      "ai.xai.isiHaritasiGenel"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "🔍 Kararı sürükleyenler: {{metin}}",
+     "sonra": [
+      "ai.xai.kararSurukleyenler"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Kedi Hastalık Tahmini (XGBoost)",
+     "sonra": [
+      "ai.hastalik.nasilKullanilir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "En az 2 semptom seçmeniz yeterli. Nabız, ateş ve kilo girmek zorunlu değildir — ama girerseniz tahmin belirginleşir (ör. ateş/nabız yüksekse model daha spesifik hastalığa yönelir).",
+     "sonra": [
+      "ai.hastalik.ipucuBelirti",
+      "ai.hastalik.ipucuOlcum"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ipucu maddelere bölündü"
+    },
+    {
+     "once": "Aşağıda tüm olasılıklar güvene göre sıralı.",
+     "sonra": [
+      "ai.hastalik.sonuc.digerOlasiliklar"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): çubukların başlığı söyler"
+    },
+    {
+     "once": "Tüm olasılıklar (güvene göre)",
+     "sonra": [
+      "ai.hastalik.sonuc.digerOlasiliklar"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): en olası sonuç başlıkta, ötekiler çubukta"
+    },
+    {
+     "once": "⚡ Gerçek-zamanlı",
+     "sonra": [
+      "ai.gorsel.gercekZamanliRozet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "📸 Doğru FGS analizi için fotoğraf ipuçları",
+     "sonra": [
+      "ai.fgs.ipucuBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 43"
+    },
+    {
+     "once": "• Kedinin yüzünü",
+     "sonra": [
+      "ai.fgs.ipucuYuz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• İyi aydınlatma — bulanık veya karanlık olmasın",
+     "sonra": [
+      "ai.fgs.ipucuAydinlatma"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Gözler, kulaklar, burun ve bıyıklar net görünsün",
+     "sonra": [
+      "ai.fgs.ipucuYuzOgeleri"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Tek kedi, yüz kameraya dönük olsun",
+     "sonra": [
+      "ai.fgs.ipucuTekKedi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "📸 Fotoğraf ipuçları",
+     "sonra": [
+      "ai.gorsel.ipucuBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 46"
+    },
+    {
+     "once": "• Net, iyi aydınlatılmış, yakın görüntü kullanın (bulanık olmasın)",
+     "sonra": [
+      "ai.gorsel.ipucuNet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı, kısaldı"
+    },
+    {
+     "once": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.",
+     "sonra": [
+      "ai.gorsel.ipucuNet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ipucu tek cümle; yüz bulunamazsa sonuç kartı ayrıca söyler"
+    },
+    {
+     "once": "Görüntü seçilmedi",
+     "sonra": [
+      "ai.gorsel.bos.fotograf"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): boş sahne modüle göre söyler ('Fotoğraf seçilmedi' …)"
+    },
+    {
+     "once": "🖥️ Sunucu (klinik) kamerası seansı sürüyor — telefon kamerası kullanılmıyor",
+     "sonra": [
+      "ai.otonom.sunucuKamerasiNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "🔍 Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
+     "sonra": [
+      "ai.xai.isiHaritasiUret"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Hafif bulgu — FGS {{s}}/10",
+     "sonra": [
+      "ai.fgs.hafif.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor"
+    },
+    {
+     "once": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
+     "sonra": [
+      "ai.fgs.ayrintiAc"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): skorlar açılır ayrıntıda"
+    },
+    {
+     "once": "Orta derece ağrı — FGS {{s}}/10",
+     "sonra": [
+      "ai.fgs.orta.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor"
+    },
+    {
+     "once": "Şiddetli ağrı — FGS {{s}}/10",
+     "sonra": [
+      "ai.fgs.siddetli.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor"
+    },
+    {
+     "once": "Ciddi ağrı bulgusu tespit edildi. Vakit kaybetmeden veteriner hekime başvurulması önerilir.",
+     "sonra": [
+      "ai.fgs.siddetli.metin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): DA4: metni hekim okuyor, kendisine hekime git denmez"
+    },
+    {
+     "once": "· model güveni %{{prob}}",
+     "sonra": [
+      "ai.termal.modelGuveni",
+      "ai.termal.guvenNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): güven ayrı satırda, sözle"
+    },
+    {
+     "once": "Termal görüntüde olası bir sıcaklık anormalliği (iltihap/enfeksiyon odağı olabilir) tespit edildi. İlgili bölgeyi hekimle değerlendirin.",
+     "sonra": [
+      "ai.termal.anormallikMetin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 47; metni hekim okuyor"
+    },
+    {
+     "once": "Belirgin termal anormallik yok{{deger1}}",
+     "sonra": [
+      "ai.termal.anormallikYok",
+      "ai.termal.modelGuveni"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): başlık ve güven ayrı satır"
+    },
+    {
+     "once": "Vücut sınırları başarıyla çıkarıldı. Segmentasyon; ölçüm ve diğer analizler için bir ön-işleme adımıdır.",
+     "sonra": [
+      "ai.segmentasyon.basarili"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sade söz (ön-işleme → ön adım)"
+    },
+    {
+     "once": "FGS Skoru:",
+     "sonra": [
+      "ai.fgs.skoru"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki nokta kalktı"
+    },
+    {
+     "once": "• Kulak Pozisyonu:",
+     "sonra": [
+      "ai.fgs.au.kulak"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan ayrı sütunda"
+    },
+    {
+     "once": "• Göz Kısma:",
+     "sonra": [
+      "ai.fgs.au.goz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan ayrı sütunda"
+    },
+    {
+     "once": "• Burun Kasılması:",
+     "sonra": [
+      "ai.fgs.au.burun"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan ayrı sütunda"
+    },
+    {
+     "once": "• Bıyık Değişimi:",
+     "sonra": [
+      "ai.fgs.au.biyik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan ayrı sütunda"
+    },
+    {
+     "once": "• Baş Pozisyonu:",
+     "sonra": [
+      "ai.fgs.au.bas"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan ayrı sütunda"
+    },
+    {
+     "once": "← bant dışı",
+     "sonra": [
+      "ai.fgs.bantAraligiDisinda"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): satır notu biçimi"
+    },
+    {
+     "once": "Tespit Edilen Kedi:",
+     "sonra": [
+      "ai.segmentasyon.kediTespit"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı sonuç cümlesinde"
+    },
+    {
+     "once": "Termal Tespit:",
+     "sonra": [
+      "ai.termal.anormallik",
+      "ai.termal.anormallikYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tespit başlıkta"
+    },
+    {
+     "once": "(Model güveni: %",
+     "sonra": [
+      "ai.termal.modelGuveni"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): güven sözle"
+    },
+    {
+     "once": "— modelin kendi tahminine güveni; doğruluk değildir)",
+     "sonra": [
+      "ai.termal.guvenNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ayrı not cümlesi"
+    },
+    {
+     "once": "Eritrosit:",
+     "sonra": [
+      "ai.retikulosit.eritrosit"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı ayrı sütunda"
+    },
+    {
+     "once": "Noktalı Retikülosit:",
+     "sonra": [
+      "ai.retikulosit.noktali"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı ayrı sütunda"
+    },
+    {
+     "once": "Agrege Retikülosit:",
+     "sonra": [
+      "ai.retikulosit.agrege"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı ayrı sütunda"
+    },
+    {
+     "once": "Otonom Canlı Sonuç:",
+     "sonra": [
+      "ai.otonom.canliSonuc"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): başlık biçimi"
+    },
+    {
+     "once": "Hedef organ:",
+     "sonra": [
+      "ai.otonom.hedefOrgan"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): değer ayrı sütunda"
+    },
+    {
+     "once": "(konumlandırılamadı)",
+     "sonra": [
+      "ai.otonom.konumlandirilamadi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): satır notu biçimi"
+    },
+    {
+     "once": "Lokalizasyon güveni:",
+     "sonra": [
+      "ai.otonom.lokalizasyonGuveni"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): değer ayrı sütunda"
+    },
+    {
+     "once": "E-alan:",
+     "sonra": [
+      "ai.otonom.eAlan"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): değer ayrı sütunda"
+    },
+    {
+     "once": "Kalan süre:",
+     "sonra": [
+      "ai.otonom.kalanSure"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): değer ayrı sütunda"
+    },
+    {
+     "once": "⚠️ Canlı yayın durdu — gösterilen kare GÜNCEL DEĞİL",
+     "sonra": [
+      "ai.otonom.yayinDurduUyari"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "📸 Fantom fotoğraf ipuçları",
+     "sonra": [
+      "ai.fantom.ipucuUst"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ipuçları yan sütunda, başlığı modülden"
+    },
+    {
+     "once": "• Fantomu",
+     "sonra": [
+      "ai.fantom.ipucuUst"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı, kısaldı"
+    },
+    {
+     "once": ", net ve iyi aydınlatılmış çekin",
+     "sonra": [
+      "ai.fantom.ipucuUst"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı, kısaldı"
+    },
+    {
+     "once": "• Mavi tümör noktaları belirgin görünsün; fantom karede en az ~300 px olsun",
+     "sonra": [
+      "ai.fantom.ipucuGolge",
+      "ai.fantom.ipucuButun"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ipucu sade dille iki madde"
+    },
+    {
+     "once": "büyük kısmı kadrajda olsun — ölçek ondan gelir",
+     "sonra": [
+      "ai.fantom.ipucuHalka"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• Fantom boyu (cm) yalnız halka ya da kabin işareti görünmüyorsa kullanılır",
+     "sonra": [
+      "ai.fantom.ipucuBoy"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): alanın altına taşındı"
+    },
+    {
+     "once": "halka/işaret yoksa · ör. 10",
+     "sonra": [
+      "ai.fantom.boyYerTutucu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): koşulu ipucunda anlatılıyor"
+    },
+    {
+     "once": "Fantom Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "{{n}} tümör odağı bulundu",
+     "sonra": [
+      "ai.fantom.odak.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı + ad"
+    },
+    {
+     "once": "Tespit edilen tümör:",
+     "sonra": [
+      "ai.fantom.odak.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı başlıkta"
+    },
+    {
+     "once": "· Ölçek:",
+     "sonra": [
+      "ai.fantom.nokta3"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ölçek kaynağı ayrıntıda"
+    },
+    {
+     "once": "📸 Petri fotoğraf ipuçları",
+     "sonra": [
+      "ai.petri.ipucuBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "• Plakayı",
+     "sonra": [
+      "ai.petri.ipucuUst"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• Plaka kenarları kadrajda kalsın; ışık yansıması kuyucuk ortasına düşmesin",
+     "sonra": [
+      "ai.petri.ipucuKenar"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Her deneyde bilinen bir boyalı ve bir sağlıklı",
+     "sonra": [
+      "ai.petri.ipucuKontrol"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "çekin (Gelişmiş ayarlar)",
+     "sonra": [
+      "ai.petri.ipucuKontrol"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "Ayarları kapatır",
+     "sonra": [
+      "ai.petri.gelismisEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): açık / kapalı durumunu düğme bildirir"
+    },
+    {
+     "once": "Tespit ve denetim eşiklerini açar",
+     "sonra": [
+      "ai.petri.gelismisEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): açık / kapalı durumunu düğme bildirir"
+    },
+    {
+     "once": "⚙️ Gelişmiş (araştırma) ayarları",
+     "sonra": [
+      "ai.petri.gelismis"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge çiziliyor"
+    },
+    {
+     "once": "· değiştirildi",
+     "sonra": [
+      "ai.petri.gelismisDegisti"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): düğme adı tek cümle"
+    },
+    {
+     "once": "⚠️ Denetim kapalı: yanlış modüle yüklenen bir fotoğrafa da sonuç üretilir ve o sonuç yanıltıcı olur.",
+     "sonra": [
+      "ai.petri.denetimKapaliUyari"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "↺ Varsayılanlara dön",
+     "sonra": [
+      "ai.petri.varsayilanlaraDon"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ok simgesi çiziliyor"
+    },
+    {
+     "once": "Petri Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "Kuyu:",
+     "sonra": [
+      "ai.petri.sonuc.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta"
+    },
+    {
+     "once": "· Kanser:",
+     "sonra": [
+      "ai.petri.sonuc.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta"
+    },
+    {
+     "once": "· Sağlıklı:",
+     "sonra": [
+      "ai.petri.sonuc.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta"
+    },
+    {
+     "once": "Ölçek:",
+     "sonra": [
+      "ai.petri.plakaNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ölçeğin kaynağı ayrıntıdaki notta"
+    },
+    {
+     "once": "— gerekçe: {{deger1}}",
+     "sonra": [
+      "ai.petri.gerekce"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): satır notu biçimi"
+    },
+    {
+     "once": "— gerekçe: {{n_cancer_pixels}} mavi piksel (eşik ≥30)",
+     "sonra": [
+      "ai.petri.gerekceMavi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): satır notu biçimi"
+    },
+    {
+     "once": "⚙️ Bu sonuç değiştirilmiş ayarlarla üretildi: {{deger1}}",
+     "sonra": [
+      "ai.petri.etkin.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Böbrek RNA Analizi (KIRC)",
+     "sonra": [
+      "ai.rna.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "RNA-seq gen ekspresyon CSV'sinden böbrek renal clear cell karsinom (KIRC) sınıflandırması.",
+     "sonra": [
+      "ai.rna.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 100; kısaldı"
+    },
+    {
+     "once": "📄 CSV formatı",
+     "sonra": [
+      "ai.rna.csvBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "• Satır = hasta, sütun =",
+     "sonra": [
+      "ai.rna.csvSatir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "(eğitim/TCGA sırasında)",
+     "sonra": [
+      "ai.rna.csvSatir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• 1. sütun = hasta ID (metin)",
+     "sonra": [
+      "ai.rna.csvKimlik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Bir sekans laboratuvarı çıktısı — fotoğraf değil",
+     "sonra": [
+      "ai.rna.csvLab"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "🔍 Sürükleyen genleri göster (Integrated Gradients — en fazla 25 hasta)",
+     "sonra": [
+      "ai.rna.genleriGoster"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sade söz"
+    },
+    {
+     "once": "RNA Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "KIRC (böbrek berrak hücreli karsinom) en yaygın böbrek kanseri türüdür. Model, gen-ekspresyon (RNA-seq) desenine göre sınıflandırma yaptı — yüksek güven bile KESİN tanı değildir, klinik ve patolojik doğrulama gerekir.",
+     "sonra": [
+      "ai.rna.sonuc.kircVarMetin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 100; kısaldı"
+    },
+    {
+     "once": "Örnekler 'other' (KIRC değil) olarak sınıflandı. Bu bir tarama sonucudur, kesin tanının yerine geçmez.",
+     "sonra": [
+      "ai.rna.sonuc.kircYokMetin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): modelin iç sınıf adı (other) kalktı"
+    },
+    {
+     "once": "Güven = modelin o sınıfa olasılığı.",
+     "sonra": [
+      "ai.rna.guven",
+      "ai.rna.nokta2"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tablo sütunu + not"
+    },
+    {
+     "once": "Hasta sayısı:",
+     "sonra": [
+      "ai.rna.hastaSayisi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): değer ayrı sütunda"
+    },
+    {
+     "once": "Güven:",
+     "sonra": [
+      "ai.rna.guven"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sütun başlığı"
+    },
+    {
+     "once": "· KIRC olasılığı: %{{deger1}}",
+     "sonra": [
+      "ai.rna.kircOlasiligi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sütun başlığı"
+    },
+    {
+     "once": "🔍 Sürükleyen genler: {{deger1}}",
+     "sonra": [
+      "ai.rna.surukleyenGenler"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Böbrek Hastalığı Analizi (CKD)",
+     "sonra": [
+      "ai.ckd.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "Klinik değerlerden kronik böbrek hastalığı (CKD) tahmini. En az 6 alan ve Kreatinin / Üre / İdrar öz.ağ. / Albümin / Hemoglobin'den en az biri gerekir; kalan alanlar boş bırakılabilir (otomatik tamamlanır — ne kadar çok değer, o kadar isabetli). Bulgu düğmeleri tek başına yeterli değildir.",
+     "sonra": [
+      "ai.ckd.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): koşullar durum panelinde"
+    },
+    {
+     "once": "CKD Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "Kronik Böbrek Hastalığı olası · %{{pct}}",
+     "sonra": [
+      "ai.ckd.sonuc.ckdOlasi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): yüzde çubukta"
+    },
+    {
+     "once": "Sağlıklı görünüyor · %{{pct}} CKD olasılığı",
+     "sonra": [
+      "ai.ckd.sonuc.saglikli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): yüzde çubukta"
+    },
+    {
+     "once": "Kedi Sesi Analizi",
+     "sonra": [
+      "ai.ses.modulAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "Kedi miyavından duygu/durum sınıflandırması (10 sınıf). Mikrofonla kaydet ya da ses dosyası yükle.",
+     "sonra": [
+      "ai.ses.modulAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 101; kısaltıldı"
+    },
+    {
+     "once": "🎙️ İpuçları",
+     "sonra": [
+      "ai.ses.ipuclariBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "• Kediye yakın, sessiz ortamda",
+     "sonra": [
+      "ai.ses.ipucuKayit"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• Tek miyav/ses net olsun (arka plan gürültüsü az)",
+     "sonra": [
+      "ai.ses.ipucuNet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Hazır ses dosyası (mp3/wav/m4a) da yükleyebilirsin",
+     "sonra": [
+      "ai.ses.ipucuDosya"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "🔍 Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)",
+     "sonra": [
+      "ai.ses.melGoster"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Ses Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "Aşağıda modelin en olası 3 durumu güvene göre sıralı.",
+     "sonra": [
+      "ai.ses.enOlasi3"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): çubukların başlığı söyler"
+    },
+    {
+     "once": "🔍 Mel ısı haritası — modelin dinlediği bölgeler (kırmızı = karara güçlü etki)",
+     "sonra": [
+      "ai.ses.melIsiHaritasi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Böbrek Taşı",
+     "sonra": [
+      "ai.ct.sinif.tas"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 105"
+    },
+    {
+     "once": "Böbrek Kisti",
+     "sonra": [
+      "ai.ct.sinif.kist"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 105"
+    },
+    {
+     "once": "Görüntüde {{deger1}} tespit edildi.",
+     "sonra": [
+      "ai.ct.bulgu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sonuç cümlesi bulguyla başlar"
+    },
+    {
+     "once": "Görüntüde böbrek yapısı tespit edilemedi.",
+     "sonra": [
+      "ai.ct.dokuYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): kısa cümle"
+    },
+    {
+     "once": "(görüntüde solda)",
+     "sonra": [
+      "ai.ct.soldanSira"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki doku numarayla, soldan sırayla ayrılır"
+    },
+    {
+     "once": "(görüntüde sağda)",
+     "sonra": [
+      "ai.ct.soldanSira"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki doku numarayla, soldan sırayla ayrılır"
+    },
+    {
+     "once": "Böbrek CT Analizi",
+     "sonra": [
+      "ai.ct.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "🩻 CT görüntü ipuçları",
+     "sonra": [
+      "ai.ct.ipucuBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "• Net, tek kesitli bir böbrek CT görüntüsü seçin/çekin",
+     "sonra": [
+      "ai.ct.ipucuNet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Kırmızı=taş, yeşil=böbrek, turuncu=kist olarak işaretlenir",
+     "sonra": [
+      "ai.ct.ipucuKesit"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): renk anlatılmaz; bulgular numaralı ve adıyla yazılı"
+    },
+    {
+     "once": "🔍 Isı haritası üret (tespit hedefli HiRes-CAM — modeli tespitlere götüren bölgeler)",
+     "sonra": [
+      "ai.ct.isiHaritasiUret"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): yöntem adı kalktı"
+    },
+    {
+     "once": "CT Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "Analiz Sonucu",
+     "sonra": [
+      "ai.ortak.sonuc"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sonuç kartının başlığı 'Sonuç'"
+    },
+    {
+     "once": "✓ Taş veya kist bulgusu yok",
+     "sonra": [
+      "ai.ct.bulguYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Tespit sayıları",
+     "sonra": [
+      "ai.ct.bulgu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta, bulgular numaralı listede"
+    },
+    {
+     "once": "Böbrek Taşı:",
+     "sonra": [
+      "ai.ct.bulguTas"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı başlıkta"
+    },
+    {
+     "once": "Böbrek Kisti:",
+     "sonra": [
+      "ai.ct.bulguKist"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı başlıkta"
+    },
+    {
+     "once": "Böbrek (doku):",
+     "sonra": [
+      "ai.ct.dokuYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): doku numaralı listede; yoksa söylenir"
+    },
+    {
+     "once": "Tespit detayları",
+     "sonra": [
+      "ai.ct.guvenNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): bulgular numaralı listede"
+    },
+    {
+     "once": "— güven",
+     "sonra": [
+      "ai.ct.guvenNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): güven satırın sonunda yüzde"
+    },
+    {
+     "once": "“Güven”, modelin o bölgeyi doğru tanıma olasılığıdır. İki böbrek dokusunun güveni farklı olabilir (ör. %89 ve %87) — bunlar aynı böbreğin iki ölçümü değil, görüntüdeki iki ayrı böbrek bölgesidir.",
+     "sonra": [
+      "ai.ct.guvenNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 105; kısaldı"
+    },
+    {
+     "once": "🔍 Isı haritası (tespit hedefli HiRes-CAM)",
+     "sonra": [
+      "ai.ct.isiHaritasi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Böbrek Histopatoloji Analizi",
+     "sonra": [
+      "ai.patoloji.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "Böbrek doku (biyopsi) görüntüsünde derece sınıflandırması: Grade 0–4 (V22-KMC-ClassicTrio).",
+     "sonra": [
+      "ai.patoloji.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 106; model adı kalktı"
+    },
+    {
+     "once": "🔬 Doku görüntü ipuçları",
+     "sonra": [
+      "ai.patoloji.ipucuBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "• Net, tek kesitli bir histopatoloji (mikroskop) görüntüsü seçin",
+     "sonra": [
+      "ai.patoloji.ipucuNet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Grade 0 = en hafif, Grade 4 = en ileri histopatolojik derece",
+     "sonra": [
+      "ai.patoloji.ipucuDerece"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "🔍 Isı haritası üret (3-model konsensus + kararsızlık — CPU'da dakikalar sürebilir)",
+     "sonra": [
+      "ai.patoloji.isiHaritasiUret"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sade söz"
+    },
+    {
+     "once": "Patoloji Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "Tahmin:",
+     "sonra": [
+      "ai.patoloji.tahmin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): derece başlıkta"
+    },
+    {
+     "once": "· güven %",
+     "sonra": [
+      "ai.patoloji.tahmin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): derece başlıkta"
+    },
+    {
+     "once": "Tüm dereceler",
+     "sonra": [
+      "ai.patoloji.tahmin"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): dereceler çubukta, derece adıyla"
+    },
+    {
+     "once": "“Güven”, modelin görüntüyü o dereceye atama olasılığıdır. Grade 0 en hafif, Grade 4 en ileri histopatolojik derecedir; komşu dereceler (ör. 2↔3) benzer görünebilir.",
+     "sonra": [
+      "ai.patoloji.guvenNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 107; kısaldı"
+    },
+    {
+     "once": "🔍 Konsensus ısı haritası (3-model HiRes-CAM)",
+     "sonra": [
+      "ai.patoloji.konsensusEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "⚠ Model kararsızlık haritası",
+     "sonra": [
+      "ai.patoloji.kararsizlikEtiketi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "CPN hücre segmentasyonu + TScratch kapanma metrikleri (araştırma verisi — hasta kaydı değildir).",
+     "sonra": [
+      "ai.scratch.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 108; sade söz"
+    },
+    {
+     "once": "Görüntü seç (.tif / .png / .jpg)",
+     "sonra": [
+      "ai.scratch.dosyaSec"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): dosya türleri boş alanda yazıyor"
+    },
+    {
+     "once": "Objektif (kalibrasyon)",
+     "sonra": [
+      "ai.scratch.objektif"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): kısaldı"
+    },
+    {
+     "once": "mm/px — çekimde kullanılan objektifi seçin (µm/mm² doğruluğu buna bağlı).",
+     "sonra": [
+      "ai.scratch.objektifNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle"
+    },
+    {
+     "once": "🔍 Isı haritası üret (bölgesel model ilgisi — hücre-düzeyi değildir)",
+     "sonra": [
+      "ai.scratch.isiHaritasiUret"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): kısaldı"
+    },
+    {
+     "once": "Analiz ediliyor…",
+     "sonra": [
+      "ai.ortak.analizEdiliyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek bekleme sözü"
+    },
+    {
+     "once": "Analiz Et",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'"
+    },
+    {
+     "once": "⚠ Parametre değişti — sonuçlar eski ayarlara ait. Yeniden analiz edin.",
+     "sonra": [
+      "ai.scratch.parametreDegisti"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "Gap alanı",
+     "sonra": [
+      "ai.scratch.boslukAlani"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ölçüler ayrı satırda, Türkçe adla"
+    },
+    {
+     "once": "mm² · coverage",
+     "sonra": [
+      "ai.scratch.kaplama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ölçüler ayrı satırda, Türkçe adla"
+    },
+    {
+     "once": "· skor",
+     "sonra": [
+      "ai.scratch.skor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ölçüler ayrı satırda"
+    },
+    {
+     "once": "· cihaz:",
+     "sonra": [
+      "ai.scratch.olcek"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): işlemcinin adı kullanıcıya bir şey söylemiyor; ölçek kartı kaldı"
+    },
+    {
+     "once": "🔍 Isı haritası istendi ama bu yanıtta gelmedi — sunucu sürümü XAI üretmiyor olabilir (analiz sonucu geçerlidir).",
+     "sonra": [
+      "ai.scratch.xaiGelmedi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "⇄ Karşılaştır (son iki analiz)",
+     "sonra": [
+      "ai.scratch.karsilastir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ok simgesi kalktı"
+    },
+    {
+     "once": "Kedi Organ Lokalizasyonu",
+     "sonra": [
+      "ai.organ.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ekranın başlığı modülün adı (AI_MODULES), altında bir cümlelik açıklama"
+    },
+    {
+     "once": "Kedi fotoğrafından 10 organın 3B konumu (segmentasyon + poz + canonical atlas + PnP).",
+     "sonra": [
+      "ai.organ.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 54; sade söz"
+    },
+    {
+     "once": "🐾 Nasıl kullanılır?",
+     "sonra": [
+      "ai.organ.nasil"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji kalktı"
+    },
+    {
+     "once": "ile tek kare analiz edin",
+     "sonra": [
+      "ai.organ.ipucuTekKare",
+      "ai.organ.ipucuTekKareDosya"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "ile kediyi kadraja alın; organ haritası her birkaç saniyede güncellenir",
+     "sonra": [
+      "ai.organ.ipucuCanli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi ve kalın yazı kalktı"
+    },
+    {
+     "once": "• Kedinin tümü görünür, yandan/üstten net bir görüntü kullanın",
+     "sonra": [
+      "ai.organ.ipucuTum"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "• Kabinde ArUco işaretçi varsa 3B konum kabin koordinatında verilir",
+     "sonra": [
+      "ai.organ.ipucuAruco"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): madde imi kalktı"
+    },
+    {
+     "once": "🎥 Canlı mod açık — kediyi kadraja alıp sabit tutun. Organ haritası her kare analizi bitince güncellenir (3 modelli hat — makinenin hızına bağlı); büyük görüntü son analiz karesidir, canlı önizleme köşededir; barların rengi güven düzeyini gösterir.",
+     "sonra": [
+      "ai.organ.canliIpucu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji ve renk sözü kalktı"
+    },
+    {
+     "once": "Organ Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek düğme adı 'Değerlendir'; modülün adı düğmenin okunan adında"
+    },
+    {
+     "once": "⚠ Ayna belirsizliği: bu karede sağ/sol organ ayrımı güvenilir olmayabilir — farklı açıdan ikinci kare önerilir.",
+     "sonra": [
+      "ai.organ.ayna"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "⚠ Anatomik tutarlılık uyarısı: organ dizilimi beklenen anatomiyle çelişiyor — lokalizasyona temkinli yaklaşın.",
+     "sonra": [
+      "ai.organ.anatomik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
+    },
+    {
+     "once": "{{length}} organ bulundu · en güvenilir: {{bestName}} (%{{bestPct}})",
+     "sonra": [
+      "ai.organ.bulundu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): en güvenilir organ listenin ilk satırı"
+    },
+    {
+     "once": "Organlar konumlandı ama güven düşük. Daha net/yakın bir görüntüyle sonuç iyileşir. Aşağıda tüm organlar ve güven düzeyleri var.",
+     "sonra": [
+      "ai.organ.dusukGuven"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): kısaldı"
+    },
+    {
+     "once": "Renkli bar = modelin o organ konumuna güveni (yeşil ≥%60, sarı ≥%40, kırmızı düşük).",
+     "sonra": [
+      "ai.organ.koordinatNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): renk yerine yüzde yazılı"
+    },
+    {
+     "once": "Bu bir ön-lokalizasyondur, tıbbi tanı değildir.",
+     "sonra": [
+      "ai.ortak.tibbiSorumlulukReddi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): her sonuç kartının altındaki sorumluluk notu"
+    },
+    {
+     "once": "Organlar (3B konum · güven)",
+     "sonra": [
+      "ai.organ.ayrinti"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): konumlar ayrıntıda"
+    },
+    {
+     "once": "3B koordinat: kedi/kabin çerçevesinde organ merkezi (cm). “Güven”, modelin lokalizasyon kesinliğidir (yeşil ≥%60, sarı ≥%40, kırmızı düşük). Kabin ArUco kalibrasyonuyla konum kabin koordinatına oturur.",
+     "sonra": [
+      "ai.organ.koordinatNotu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): renk sözü kalktı (listede renk ayrımı yok)"
     }
    ],
    "not": ""
@@ -5066,6 +6327,15 @@
      "gerekce": "birim (Hz) — iki dilde aynı",
      "turler": [
       "jsx-metin"
+     ]
+    },
+    {
+     "metin": "sürülmedi (plan {{duty}}%)",
+     "gerekce": "bobin satırları `aipro/CoilRows.tsx`e taşındı; aynı metin orada `ai.pro.tablo.surulmediPlan` ile yazılır",
+     "turler": [
+      "sablon-parcasi",
+      "jsx-ifade",
+      "sabit"
      ]
     }
    ],
@@ -5111,6 +6381,196 @@
       "ai.pro.not.arastirmaMobil"
      ],
      "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "✓ {{hedefEtiketi}} konumlandı — güven %{{guvenYuzde}} · öneri hesaplanıyor…",
+     "sonra": [
+      "ai.pro.asamaArastirma.konumlandi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🔎 {{ozne}} aranıyor… {{ozneIpucu}}{{gecikmeIpucu}}",
+     "sonra": [
+      "ai.pro.asamaArastirma.ozneAraniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "✓ {{hedefEtiketi}} bulundu, konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
+     "sonra": [
+      "ai.pro.asamaArastirma.konumOlculemedi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🔎 {{ozne}} görünüyor, {{deger2}} aranıyor…{{gecikmeIpucu}}",
+     "sonra": [
+      "ai.pro.asamaArastirma.hedefAraniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "Önce Adım 1'de Fantom ya da Petri kartını seçin.",
+     "sonra": [
+      "ai.pro.uyari.modelSecilmediGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): seçilecek kart adıyla söylenir, adım numarası yok"
+    },
+    {
+     "once": "✓ {{organAdi}} görüldü — doğrulanıyor ({{ardisik}}/{{ARDISIK_ONAY}}) · ikinci ölçüm bekleniyor…",
+     "sonra": [
+      "ai.pro.asama.dogrulaniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "✓ {{organAdi}} konumlandı — güven %{{guvenYuzde}}{{deger3}} · öneri hesaplanıyor…",
+     "sonra": [
+      "ai.pro.asama.konumlandi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "⚠️ sınırda",
+     "sonra": [
+      "ai.pro.asama.sinirda"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🔎 Hayvan görünüyor, {{organAdi}} aranıyor… (kamerayı biraz çevirin){{gecikmeIpucu}}",
+     "sonra": [
+      "ai.pro.asama.hayvanGorunuyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🐾 Hayvan aranıyor… kamerayı hastaya doğrultun{{gecikmeIpucu}}",
+     "sonra": [
+      "ai.pro.asama.hayvanAraniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🔬 Bu ekran deney hedefini kabin kamerasıyla bulur, 7 bobin için doz önerir ve SİZ onaylamadan hiçbir bobini çalıştırmaz.",
+     "sonra": [
+      "ai.pro.not.arastirmaGiris"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle"
+    },
+    {
+     "once": "📷 Sunucu kamerasından kedi organ lokalizasyonu → alan hesabından (CST simülasyonu) doz ÖNERİSİ — sürüş kapalı, bobin sürülmez.",
+     "sonra": [
+      "ai.pro.not.kediWebOneri"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle, teknik ad ayrıntıda"
+    },
+    {
+     "once": "📷 Telefon kameranızı KEDİYE doğrultun — organ lokalizasyonu ve alan hesabından (CST simülasyonu) doz ÖNERİSİ; sürüş kapalı, bobin sürülmez.",
+     "sonra": [
+      "ai.pro.not.kediMobilOneri"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle, teknik ad ayrıntıda"
+    },
+    {
+     "once": "📷 Sunucu kamerasından canlı otonom seans: kedi organ lokalizasyonu → alan hesabı (CST simülasyonu) → 7 bobin.",
+     "sonra": [
+      "ai.pro.not.kediWebSeans"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle, teknik ad ayrıntıda"
+    },
+    {
+     "once": "📷 Telefon kameranızı KEDİYE doğrultun — organ lokalizasyonu ve alan hesabıyla (CST simülasyonu) 7 bobin per-coil sürülür.",
+     "sonra": [
+      "ai.pro.not.kediMobilSeans"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle, teknik ad ayrıntıda"
+    },
+    {
+     "once": "AI Pro durdu.",
+     "sonra": [
+      "ai.pro.kamera.durdu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "AI Pro durdu. Başlat → kamera açılır.",
+     "sonra": [
+      "ai.pro.kamera.durdu",
+      "ai.pro.kamera.baslatIpucu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): iki cümle ayrı satırda"
+    },
+    {
+     "once": "✓ Bulundu",
+     "sonra": [
+      "ai.pro.metrik.bulundu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🧠 Hedef Organ",
+     "sonra": [
+      "ai.pro.hedefOrgan"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "⏱ Süre (dk)",
+     "sonra": [
+      "ai.pro.sure"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "✓ Konumlandı",
+     "sonra": [
+      "ai.pro.yenidenKonumla.konumlandi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🎯 Yeniden Konumla",
+     "sonra": [
+      "ai.pro.yenidenKonumla.dugme"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "⏹ AI Pro'yu Durdur",
+     "sonra": [
+      "ai.pro.dugme.durdur"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🔎 Hazırlanıyor…",
+     "sonra": [
+      "ai.pro.dugme.hazirlaniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🚀 Hazırlığı Başlat",
+     "sonra": [
+      "ai.pro.dugme.hazirligiBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🔎 Analiz ve Öneri (sürüş kapalı)",
+     "sonra": [
+      "ai.pro.dugme.analizOneri"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "🚀 AI Pro Başlat ({{f}} Hz)",
+     "sonra": [
+      "ai.pro.dugme.baslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
     }
    ],
    "not": ""
@@ -5149,6 +6609,57 @@
       "ai.pro.onay.hastaSecilmedi"
      ],
      "gerekce": "UX-041 (istem 136B G5-AI): 'sahipsiz' → 'hiçbir kayda bağlanmadan' (araştırma terimi tek sözcük) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "AI Seans Önerisi — {{modelAdi}} · {{hedefAdi}}",
+     "sonra": [
+      "ai.pro.onay.baslikArastirma"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): PDF s. 89 başlığı"
+    },
+    {
+     "once": "AI Seans Önerisi",
+     "sonra": [
+      "ai.pro.onay.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): PDF s. 89 başlığı"
+    },
+    {
+     "once": ". Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
+     "sonra": [
+      "ai.pro.onay.leadDeney",
+      "ai.pro.onay.leadOtonom"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): cümle kalın parçasıyla tek anahtarda"
+    },
+    {
+     "once": "Konum (mm): x {{deger1}} · y {{deger2}} · z {{deger3}}",
+     "sonra": [
+      "ai.pro.onay.konum"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ad ile değer ayrı sütunda"
+    },
+    {
+     "once": "Otomatik seçim bu hedefe mühürlendi: seans boyunca yalnız «{{hedefAdi}}» sürülür; hedef kaybolursa sürüş durur.",
+     "sonra": [
+      "ai.pro.onay.otomatikMuhur"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): PDF s. 89 altlık metni"
+    },
+    {
+     "once": "Lokalizasyon güveni: %",
+     "sonra": [
+      "ai.pro.onay.guvenAdi",
+      "ai.pro.onay.guvenDusuk"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ad ile değer ayrı sütunda; düşük güven tek uyarı cümlesi"
+    },
+    {
+     "once": "— DÜŞÜK, konumu doğrulayın",
+     "sonra": [
+      "ai.pro.onay.guvenDusuk"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tek uyarı cümlesi"
     }
    ],
    "not": ""
@@ -5203,18 +6714,39 @@
      "gerekce": "UX-043 (istem 136B G5-AI): tespit güvenilirliği PEMF hükmünden AYRI satıra alındı; baştaki '·' ayracı düştü, metin 'Tümör tespiti: …' oldu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
     {
-     "once": "· ✔ tespit güvenilir",
-     "sonra": [
-      "ai.pro.kapi.tespitGuvenilirTik"
-     ],
-     "gerekce": "UX-043 (istem 136B G5-AI): tespit güvenilirliği PEMF hükmünden AYRI satıra alındı; baştaki '·' ayracı düştü, metin 'Tümör tespiti: …' oldu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
      "once": "· tespit güvenilir",
      "sonra": [
       "ai.pro.kapi.tespitGuvenilir"
      ],
      "gerekce": "UX-043 (istem 136B G5-AI): tespit güvenilirliği PEMF hükmünden AYRI satıra alındı; baştaki '·' ayracı düştü, metin 'Tümör tespiti: …' oldu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "✔ PEMF girdisi geçerli",
+     "sonra": [
+      "ai.pro.kapi.gecerli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge çiziliyor (✔)"
+    },
+    {
+     "once": "⛔ Sonuç bobin sürüşüne KULLANILAMAZ (kabin konumu geçerli — nedenler aşağıda)",
+     "sonra": [
+      "ai.pro.kapi.kullanilamaz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge çiziliyor (⛔); büyük harf kalktı"
+    },
+    {
+     "once": "⛔ PEMF girdisi GEÇERSİZ",
+     "sonra": [
+      "ai.pro.kapi.gecersiz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): tasarım s. 97; simge çiziliyor (⛔)"
+    },
+    {
+     "once": "· ✔ tespit güvenilir",
+     "sonra": [
+      "ai.pro.kapi.tespitGuvenilir"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): işaret yerine simge, söz ayrı satırda"
     }
    ],
    "not": ""
@@ -5252,6 +6784,39 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/domain/aipro/AiProSteps.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/aipro/ChoiceGrid.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/aipro/CoilRows.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/aipro/HedefSecici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
@@ -5260,7 +6825,15 @@
    "metin": 10,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "🎯 Hedefler (kare üstünden ya da buradan seçin)",
+     "sonra": [
+      "ai.pro.hedef.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/aipro/KalibrasyonRozeti.tsx": {
@@ -5271,7 +6844,15 @@
    "metin": 3,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "3B konum: kabin işaretiyle doğrulandı ✓",
+     "sonra": [
+      "ai.pro.kalibrasyon.dogrulandi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/aipro/ModelSecimKartlari.tsx": {
@@ -5282,7 +6863,22 @@
    "metin": 6,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "🔬 Hedef Modeli",
+     "sonra": [
+      "ai.pro.model.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    },
+    {
+     "once": "Model kurulu ✓",
+     "sonra": [
+      "ai.pro.model.kurulu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): simge metinden kalktı, sözler aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/aipro/OdakOzeti.tsx": {
@@ -5295,6 +6891,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "ODAK (istem 45) onay özeti + 24 kuyu haritası; bütün metin katalogdan"
+  },
+  "frontend/ui/src/components/domain/aipro/PreparationChecks.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/aipro/lastRun.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/aiDetail.ts": {
    "yuzey": "arayuz",
@@ -6157,6 +7775,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/waveform.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/JetonRozeti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
@@ -6730,6 +8359,32 @@
    "metin": 0,
    "kritik": false,
    "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useRecentAnalyses.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "&patient_name={{deger1}}{{deger2}}",
+     "gerekce": "sunucuya giden sorgu parametresi (&patient_name=…) — veri",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "&patient_id={{deger1}}",
+     "gerekce": "sunucuya giden sorgu parametresi (&patient_id=…) — veri",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -7604,6 +9259,17 @@
    "not": "YS1d (Y320 ESLint): Kontrol belleği yazım yardımcısı — kullanıcı metni yok"
   },
   "frontend/ui/src/utils/metinKirpma.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/numberedFindings.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -19275,6 +20941,116 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "Y782: cihaz Wi-Fi açılış durumu kodları — kullanıcı metni yok (kodu arayüz çevirir)"
+  },
+  "frontend/ui/src/components/ai/ModuleList.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/ModuleWorkspace.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/NumberedFindings.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/OptionControls.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/ProbabilityBars.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/QuestionCards.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/RecentAnalyses.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/SampleTable.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/SoundWave.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ai/WellGrid.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   }
  }
 }

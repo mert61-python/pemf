@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * ResultPanel — yapay zekâ sonucunun kabı (tasarım s. 5, 46, 47, 115): cümle → puan → ne yapılacağı → açılır ayrıntı → sorumluluk notu.
+ * ResultPanel — yapay zekâ sonucunun kabı (tasarım s. 5, 46, 47, 115): cümle → (varsa uyarı) → puan → ne yapılacağı → açılır ayrıntı → sorumluluk notu.
  * Görüntünün YANINDA durur: `<Page side={<ResultPanel … />}>`.
  *
  *   <ResultPanel title="Sonuç" headline="Hafif bulgu" score={{ value: 2, max: 10, label: "FGS Skoru" }} note="Kulak örtülüyse skor yanıltıcı olabilir."
@@ -32,6 +32,8 @@ export interface ResultPanelProps {
   title: string;
   headline: string;
   score?: ResultScore;
+  /** Puandan ÖNCE okunması gereken uyarı (puan tek başına yanıltıyorsa). */
+  caution?: ReactNode;
   /** Ne yapılacağı. */
   children?: ReactNode;
   /** Sonucu yanıltabilecek durum. */
@@ -82,7 +84,7 @@ function Remark({ icon, text, testID }: { icon: ReactNode; text: string; testID?
   );
 }
 
-export function ResultPanel({ title, headline, score, children, note, details, actions, disclaimer, testID, partIDs }: ResultPanelProps) {
+export function ResultPanel({ title, headline, score, caution, children, note, details, actions, disclaimer, testID, partIDs }: ResultPanelProps) {
   const s = useDesignStyles(createStyles);
   const [open, setOpen] = useState(false);
   return (
@@ -97,6 +99,7 @@ export function ResultPanel({ title, headline, score, children, note, details, a
       }
     >
       <Text style={s.headline} accessibilityRole="header" testID={partIDs?.headline}>{headline}</Text>
+      {caution}
       {score ? <ScoreScale {...score} /> : null}
       {children}
       {note ? <Remark icon={<Info />} text={note} /> : null}

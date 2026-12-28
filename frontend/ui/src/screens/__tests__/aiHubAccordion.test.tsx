@@ -1,18 +1,13 @@
 // Author: mertaygn, cglrgrkn
 /**
- * AI HUB AKORDEON — BİRDEN FAZLA MODÜL AYNI ANDA AÇIK KALABİLMELİ (saha bildirimi 2026-08-12).
+ * AI HUB: MODÜLLER ARASINDA GİDİP GELİRKEN SONUÇ KAYBOLMAZ (saha bildirimi 2026-08-12).
  *
- * ARIZA: Veteriner ve Araştırma modlarında ikinci bir modüle dokunulduğunda BİRİNCİNİN gövdesi
- * kapanıyor, geriye yalnız başlığı kalıyordu. Sebep: durum tek bir `activeModule` tutuyordu ve
- * her dokunuş öncekinin YERİNE geçiyordu.
+ * ARIZA: ikinci bir modüle dokunulunca BİRİNCİNİN gövdesi kapanıyor, sonucu görünmez oluyordu.
+ * NEDEN ÖNEMLİ: akış karşılaştırmalı — hekim yüz ağrısı puanıyla ses analizine birlikte bakıyor.
  *
- * NEDEN ÖNEMLİ: akış karşılaştırmalı. Hekim yüz-ağrısı skorunu ekranda tutarken ses analizini de
- * açıp iki sonuca BİRLİKTE bakmak istiyor; araştırma modunda da aynısı geçerli. Tek-açık akordeon
- * kullanıcıyı sürekli ileri-geri dokunmaya zorluyor ve önceki sonucu görünmez kılıyordu.
- *
- * Bu test DAVRANIŞI kilitler (kaynak metnini değil): iki başlığa sırayla dokunulur ve İKİSİNİN de
- * `accessibilityState.expanded` değerinin true kaldığı doğrulanır. Kapatma davranışı da sınanır —
- * "hepsi hep açık" da bir regresyon olurdu.
+ * Onaylı tasarımda (s. 41 / 111) aynı anda TEK modül açıktır; aynı bulgunun yeni düzendeki sözleşmesi: açılan modül öncekinin sonucunu
+ * SİLMEZ; ona dönmek geniş ekranda tek dokunuştur (sekmeler hep görünür), telefonda geri + satır; dönünce sonuç ve fotoğraf yerindedir,
+ * yeni istek gitmez. "Hepsi hep açık" ya da "sonuç kapanınca silinir" kırmızıdır.
  */
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
@@ -34,9 +29,10 @@ jest.mock("@/context/UserModeContext", () => ({
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
+let mockHastaNo = 0; // her sınavda yeni hasta → modül belleği boş başlar
 // Hasta seçili olmalı: `patientName` modül gövdelerine geçer.
 jest.mock("@/context/AppNavContext", () => ({
-  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
+  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaNo, name: "Test Hasta" } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }),
@@ -46,8 +42,19 @@ jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");
   return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
 });
-// Modül gövdeleri ağır (kamera/ses/dosya seçici). Konu AKORDEON DAVRANIŞI olduğu için
-// gövdeler sadeleştirilir; başlıkların `expanded` durumu gerçek bileşenden gelir.
+let mockGenis = false;
+jest.mock("@/hooks/useResponsive", () => {
+  const gercek = jest.requireActual("@/hooks/useResponsive");
+  return { ...gercek, useResponsive: () => ({ ...gercek.useResponsive(), ...(mockGenis ? { isCompact: false, width: 1440, height: 900, shellKind: "sidebar" } : {}) }) };
+});
+jest.mock("expo-image-picker", () => ({
+  MediaTypeOptions: { Images: "Images" },
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///kedi.jpg" }] })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true })),
+}));
+jest.mock("expo-image-manipulator", () => ({ SaveFormat: { JPEG: "jpeg" }, manipulateAsync: jest.fn(async (uri: string) => ({ uri, base64: "QUJD" })) }));
+jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: false, assets: [{ name: "miyav.wav", uri: "file:///miyav.wav" }] })) }));
+// Kamera / ses donanımı sahte; modüller, bellekleri ve gezinme gerçek.
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
   useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), uri: null }),
@@ -57,60 +64,87 @@ jest.mock("expo-audio", () => ({
 }));
 
 import React from "react";
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { AiHubScreen } from "@/screens/AiHubScreen"; // named export (PemfApp da böyle alıyor)
+import { actionButton, closeModule, isModuleOpen, scoreLabel } from "./aiHubNavigation";
 
-/** Başlık düğmesini erişilebilirlik etiketiyle bul.
- *
- * ⚠️ RegExp KULLANMAYIN: etiketlerde parantez var ("Yüz Ağrısı (FGS)") ve `new RegExp`
- * onu YAKALAMA GRUBU sayıp eşleşmeyi bozuyor. Etiket zaten modül adının birebir kendisi
- * (`research: true` → hiçbir modül "eklenti gerekli" ekiyle işaretlenmiyor), düz metin yeter.
- */
-function baslik(utils: ReturnType<typeof render>, ad: string) {
-  return utils.getAllByLabelText(ad)[0];
+type U = ReturnType<typeof render>;
+const YUZ = "Yüz Ağrısı (FGS)";
+const SES = "Kedi Sesi";
+const TUMU = [YUZ, "Hastalık", "Termal", "Retikülosit", SES, "Kedi Organ"];
+const cevaplar: Record<string, unknown> = {
+  "/ai/vision/landmark": { status: "success", detected: true, fgs_total: 4, image_base64: "QUJD" },
+  "/ai/sound/cat": { status: "success", top_1_class: "Happy", top_1_prob: 0.7, top_k: [{ class: "Happy", prob: 0.7 }] },
+};
+let fetchMock: jest.Mock;
+
+beforeEach(() => {
+  mockHastaNo += 1;
+  mockGenis = false;
+  fetchMock = jest.fn(async (url: string) => ({ ok: true, status: 200, json: async () => cevaplar[String(url).replace(/^.*\/api/, "")] ?? null }));
+  (global as any).fetch = fetchMock;
+});
+
+const ac = (u: U, ad: string) => fireEvent.press(u.getAllByLabelText(ad)[0]);
+async function degerlendir(u: U, sec: string) {
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: sec })); });
+  await act(async () => { fireEvent.press(actionButton(u, "Değerlendir")); });
+  for (let i = 0; i < 10; i++) await act(async () => { await Promise.resolve(); });
 }
+const agriSonucu = (u: U) => [u.queryAllByText("Orta derece ağrı").length, scoreLabel(u)];
+const sesSonucu = (u: U) => u.queryAllByText("Mutlu ve Keyifli").length;
 
-function acikMi(dugme: any): boolean {
-  return dugme.props.accessibilityState?.expanded === true;
-}
-
-describe("AI Hub akordeonu", () => {
-  it("KRITIK: ikinci modül açılınca BİRİNCİSİ KAPANMAZ", () => {
+describe("AI Hub: tek modül açık, sonuçlar yerinde", () => {
+  it("KRİTİK telefon: ikinci modülde değerlendirme birincinin sonucunu SİLMEZ; geri dönünce sonuç yeni istek olmadan yerinde", async () => {
     const u = render(<AiHubScreen />);
-
-    const a = baslik(u, "Yüz Ağrısı (FGS)");
-    const b = baslik(u, "Kedi Sesi");
-
-    expect(acikMi(a)).toBe(false);
-    expect(acikMi(b)).toBe(false);
-
-    fireEvent.press(a);
-    expect(acikMi(baslik(u, "Yüz Ağrısı (FGS)"))).toBe(true);
-
-    fireEvent.press(b);
-    // ⚠️ ASIL REGRESYON: eskiden burada birincisi false'a düşüyordu.
-    expect(acikMi(baslik(u, "Yüz Ağrısı (FGS)"))).toBe(true);
-    expect(acikMi(baslik(u, "Kedi Sesi"))).toBe(true);
+    ac(u, YUZ);
+    await degerlendir(u, "Galeriden Seç");
+    expect(agriSonucu(u)).toEqual([1, "FGS Skoru: 4 / 10"]);
+    closeModule(u);
+    ac(u, SES);
+    expect([isModuleOpen(u, YUZ), isModuleOpen(u, SES)]).toEqual([false, true]); // aynı anda TEK modül
+    expect(agriSonucu(u)).toEqual([0, null]);
+    await degerlendir(u, "Ses Yükle");
+    expect(sesSonucu(u)).toBe(1);
+    const istek = fetchMock.mock.calls.length;
+    closeModule(u);
+    ac(u, YUZ);
+    expect(agriSonucu(u)).toEqual([1, "FGS Skoru: 4 / 10"]);
+    closeModule(u);
+    ac(u, SES);
+    expect(sesSonucu(u)).toBe(1);
+    expect(fetchMock.mock.calls.length).toBe(istek);
   });
 
-  it("üçüncü modül de eklenebilir (sayı sınırı yok)", () => {
+  it("KRİTİK geniş ekran: öteki modül TEK dokunuş uzakta (sekmeler hep görünür); gidip gelince iki sonuç da yerinde", async () => {
+    mockGenis = true;
     const u = render(<AiHubScreen />);
-    for (const ad of ["Yüz Ağrısı (FGS)", "Kedi Sesi", "Retikülosit"]) {
-      fireEvent.press(baslik(u, ad));
-    }
-    for (const ad of ["Yüz Ağrısı (FGS)", "Kedi Sesi", "Retikülosit"]) {
-      expect(acikMi(baslik(u, ad))).toBe(true);
-    }
+    ac(u, YUZ);
+    const sekmeler = () => u.getAllByRole("tab").map((n) => [n.props.accessibilityLabel, !!n.props.accessibilityState?.selected]);
+    const yalniz = (ad: string) => TUMU.map((x) => [x, x === ad]);
+    expect(sekmeler()).toEqual(expect.arrayContaining(yalniz(YUZ)));
+    await degerlendir(u, "Galeriden Seç");
+    ac(u, SES);
+    expect(sekmeler()).toEqual(expect.arrayContaining(yalniz(SES)));
+    expect(agriSonucu(u)).toEqual([0, null]);
+    await degerlendir(u, "Ses Yükle");
+    const istek = fetchMock.mock.calls.length;
+    ac(u, YUZ);
+    expect(agriSonucu(u)).toEqual([1, "FGS Skoru: 4 / 10"]);
+    ac(u, SES);
+    expect(sesSonucu(u)).toBe(1);
+    expect(fetchMock.mock.calls.length).toBe(istek);
   });
 
-  it("açık bir modüle tekrar dokunmak YALNIZ onu kapatır", () => {
+  it("açık sekmeye yeniden dokunmak modülü kapatır, liste gelir; öteki modüller etkilenmez", () => {
+    mockGenis = true;
     const u = render(<AiHubScreen />);
-    fireEvent.press(baslik(u, "Yüz Ağrısı (FGS)"));
-    fireEvent.press(baslik(u, "Kedi Sesi"));
-
-    fireEvent.press(baslik(u, "Yüz Ağrısı (FGS)")); // kapat
-    expect(acikMi(baslik(u, "Yüz Ağrısı (FGS)"))).toBe(false);
-    expect(acikMi(baslik(u, "Kedi Sesi"))).toBe(true); // diğeri ETKİLENMEZ
+    ac(u, YUZ);
+    expect(u.queryAllByText("Ne değerlendirelim?")).toHaveLength(0);
+    ac(u, YUZ);
+    expect(u.getByText("Ne değerlendirelim?")).toBeTruthy();
+    expect(u.queryAllByRole("tab")).toHaveLength(0);
+    for (const ad of TUMU) expect(u.getAllByRole("button", { name: ad })).toHaveLength(1);
   });
 });

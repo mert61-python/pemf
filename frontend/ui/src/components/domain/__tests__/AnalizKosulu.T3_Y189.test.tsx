@@ -50,6 +50,7 @@ import { apiPost } from "@/services/apiClient";
 import { AiProPanel } from "../AiProPanel";
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
 import { PemfKapisiKutusu } from "../PemfKapisiKutusu";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const metin = (el: any): string => {
   const c = el.props.children;
@@ -97,7 +98,7 @@ it("KRİTİK: koşulsuz öneri ONAY penceresinde söylenir; koşulluda satır YO
   const k = render(
     <AiSpecApprovalModal visible specs={{ ...specs, kosulsuz: true } as any} meta={{}} organName="A3" onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
-  expect(metin(k.getByTestId("ai-onay-kosulsuz"))).toContain("KOŞULSUZ öneri");
+  expect(textOf(k.getByTestId("ai-onay-kosulsuz"))).toContain("KOŞULSUZ öneri");
   const c = render(<AiSpecApprovalModal visible specs={specs as any} meta={{}} organName="A3" onApprove={bos} onReject={bos} onDismiss={bos} />);
   expect(c.queryByTestId("ai-onay-kosulsuz")).toBeNull();
 });

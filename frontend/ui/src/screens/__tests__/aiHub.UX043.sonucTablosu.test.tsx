@@ -61,6 +61,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 
 const tumor = (id: string | undefined, c: number[] | null, mm2: number | null, px: number | null = 1200) => ({ tumor_id: id, centroid_cabin_mm: c, area_mm2: mm2, area_px: px });
 const FANTOM = (bolgeler: any[], reliable = true, gecerli = false) => ({
@@ -106,15 +107,15 @@ describe("UX-043 · fantom sonucu", () => {
       "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim) · Alan: konum olmadığı için mm² hesaplanmadı — piksel alanı gösteriliyor"); // K-b22 #2
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
     expect(say(u, /mm² hesaplanmadı\)/)).toBe(0);
-    expect(u.queryByText("Tümör T1   ·   Alan: 1200 px²")).not.toBeNull();
-    expect(u.queryByText("Tümör T2   ·   Alan: 800 px²")).not.toBeNull();
+    expect(rowLabels(u, "fantom-tumorler")).toEqual(["Tümör T1 · 1.200 px²", "Tümör T2 · 800 px²", "Tümör T3 · 1.200 px²"]);
   });
 
   it("karışık (birinde konum var) → ortak satır YOK, her satır kendi konumunu söyler", async () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", [-43.6, -15, -9.2], 316), tumor("T2", null, 490)]));
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
-    expect(u.queryByText("Tümör T1   ·   (-43.6, -15.0, -9.2) mm   ·   Alan: 316.0 mm²")).not.toBeNull();
-    expect(u.queryByText("Tümör T2   ·   konum çözülemedi (kabin dışı / geçersiz kesişim)   ·   Alan: 490.0 mm²")).not.toBeNull();
+    expect(rowLabels(u, "fantom-tumorler")).toEqual([
+      "Tümör T1 · 316.0 mm² · (-43.6, -15.0, -9.2) mm", "Tümör T2 · 490.0 mm² · konum çözülemedi (kabin dışı / geçersiz kesişim)",
+    ]);
   });
 
   it("'PEMF girdisi GEÇERSİZ' ile 'Tümör tespiti: güvenilir' AYRI satırlarda", async () => {
@@ -172,11 +173,11 @@ describe("K-b22 #2 · mm² yokluğunun nedeni", () => {
 });
 
 describe("UX-043 · petri sonucu", () => {
-  it("konumlu kuyular → ortak satır yok; satır 'A1 · Sağlıklı · (x, y, z) mm · Alan'; CSV sınıf + gerekçe", async () => {
+  it("konumlu kuyular → ortak satır yok; ayrıntıdaki satır 'A1 · Sağlıklı · alan · (x, y, z) mm'; CSV sınıf + gerekçe", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", [19.3, 0, 0]), kuyu("B2", "cancer", [1, 2, 3], ["delta_b", "a,b"])]));
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
-    const satirA1 = u.getAllByText(/^A1/).map((n: any) => [].concat(n.props.children).map((c: any) => (typeof c === "string" ? c : c?.props?.children ?? "")).join(""));
-    expect(satirA1).toEqual(["A1   ·   Sağlıklı   ·   (19.3, 0.0, 0.0) mm   ·   Alan: 150.0 mm²"]);
+    fireEvent.press(u.getByTestId("petri-ayrinti"));
+    expect(rowLabels(u, "petri-kuyular")).toEqual(["A1 · Sağlıklı · 150.0 mm² · (19.3, 0.0, 0.0) mm", "B2 · Kanser · 150.0 mm² · (1.0, 2.0, 3.0) mm"]);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     const [ad, csv] = mockIndir.mock.calls[0];
     expect(ad).toBe("petri-kuyular.csv");
@@ -186,7 +187,7 @@ describe("UX-043 · petri sonucu", () => {
   it("kimliksiz kuyu sıra numarasıyla; gerekçesiz kanser kuyusunda mavi piksel gerekçesi satırda", async () => {
     const mavi = { ...kuyu("X", "cancer", [1, 2, 3]), well_id: undefined, n_cancer_pixels: 42 };
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([mavi]));
-    expect(u.queryAllByText(/42/).length).toBeGreaterThan(0);
+    expect(rowLabels(u, "petri-kanserli")).toEqual([`1 · Kanser · ${i18n.t("ai.petri.gerekceMavi", { n: 42 })}`]);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     expect(mockIndir.mock.calls[0][1].split("\r\n")[1]).toBe("1,Kanser,1,2,3,150,900,");
   });
@@ -194,6 +195,8 @@ describe("UX-043 · petri sonucu", () => {
   it("hiçbir kuyuda konum yok → konum eksikliği BİR kez, satırlarda yok", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", null), kuyu("A2", "healthy", null)]));
     expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe("Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)");
+    fireEvent.press(u.getByTestId("petri-ayrinti"));
+    expect(rowLabels(u, "petri-kuyular")).toEqual(["A1 · Sağlıklı · 150.0 mm²", "A2 · Sağlıklı · 150.0 mm²"]);
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
   });
 });

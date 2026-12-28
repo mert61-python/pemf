@@ -49,6 +49,8 @@ jest.mock("expo-camera", () => {
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { textOf } from "@/components/ui/__tests__/textOf";
 import { AiProPanel } from "../AiProPanel";
 
 const IDLE = { active: false, localized: false, model: "petri" };
@@ -136,13 +138,14 @@ it("KRİTİK: onay penceresinde yeniden hesap — mühürde süre yoksa olmaz ku
   await localize();
   expect(proposed()).toEqual([20]);
   const recalc = async (dose: string) => {
+    laterPress();
     fireEvent.changeText(u.getByTestId("odak-doz-girdi"), dose);
     await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   };
   await type(u, "0,5");
   await recalc("0,55");
   expect(proposed()).toEqual([20]);
-  expect(u.getByTestId("ai-onay-hata")).toHaveTextContent(`⚠️ ${REASON}`);
+  expect(textOf(u.getByTestId("ai-onay-hata"))).toBe(REASON);
   await type(u, "30");
   await recalc("0,5");
   expect(proposed()).toEqual([20, 30]);

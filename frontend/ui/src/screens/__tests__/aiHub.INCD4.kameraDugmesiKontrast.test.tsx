@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-D-4 (Y585, D:G5-M K-d3 / K-d4 — UX-075 / 077 kalanı, B dosyaları): ev sahibi ilk ekranındaki "Kamerayı Aç" düğmesi beyaz yazıyı
- * `colors.primary` zeminde çiziyordu (≈ 3,2 : 1 — WCAG AA 4,5 : 1 altı). SÖZLEŞME: zemin `colors.primaryStrong` (≈ 5,4 : 1), yazı beyaz AYNEN.
+ * `colors.primary` zeminde çiziyordu (≈ 3,2 : 1 — WCAG AA 4,5 : 1 altı). SÖZLEŞME: ÇİZİLEN yazı ile ÇİZİLEN zemin ≥ 4,5 : 1 ve düğme
+ * ekranın asıl işidir (`colors.accent` zemin, `colors.onAccent` yazı).
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "pet_owner";
 let mockAd = "Pamuk";
@@ -59,7 +60,7 @@ jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
 jest.mock("expo-file-system/legacy", () => ({ readAsStringAsync: jest.fn(async () => "U0VTNjQ=") }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -183,10 +184,22 @@ const galeridenSec = async (u: ReturnType<typeof render>) => {
 import { StyleSheet } from "react-native";
 import { colors } from "@/theme/tokens";
 
-it("KRİTİK INC-D-4: 'Kamerayı Aç' zemini colors.primaryStrong (beyaz yazıyla AA kontrastı)", async () => {
+/** WCAG 2.x bağıl parlaklık → iki rengin kontrastı. */
+const parlaklik = (renk: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(renk.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const kontrast = (a: string, b: string) => {
+  const [koyu, acik] = [parlaklik(a), parlaklik(b)].sort((x, y) => x - y);
+  return (acik + 0.05) / (koyu + 0.05);
+};
+
+it("KRİTİK INC-D-4: 'Kamerayı Aç' yazısı zemininde AA kontrastını (4,5 : 1) geçer", async () => {
   const u = ciz();
   await bosalt();
-  const stil = StyleSheet.flatten(u.getByTestId("pet-kamera").props.style);
-  expect(stil.backgroundColor).toBe(colors.primaryStrong);
-  expect(stil.backgroundColor).not.toBe(colors.primary);
+  const zemin = StyleSheet.flatten(u.getByTestId("pet-kamera").props.style).backgroundColor as string;
+  const yazi = StyleSheet.flatten(within(u.getByTestId("pet-kamera")).getByText(T("ai.hayvanSahibi.kamerayiAc")).props.style).color as string;
+  expect([zemin, yazi]).toEqual([colors.accent, colors.onAccent]);
+  expect(kontrast(yazi, zemin)).toBeGreaterThanOrEqual(4.5);
+  expect(kontrast("#FFFFFF", "#4E9A97")).toBeLessThan(4.5); // ölçü boşa düşmesin
 });

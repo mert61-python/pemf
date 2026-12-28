@@ -48,6 +48,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { closeModule, isModuleOpen } from "./aiHubNavigation";
 
 const GELISMIS = "gelismis-moduller";
 const acikMi = (d: any): boolean => d.props.accessibilityState?.expanded === true;
@@ -64,25 +65,27 @@ describe("UX-027 — Segmentasyon 'Gelişmiş' altında katlı", () => {
     expect(u.queryAllByLabelText("Segmentasyon")).toHaveLength(0);
     const g = u.getByTestId(GELISMIS);
     expect(acikMi(g)).toBe(false);
-    expect(u.queryByText("Gelişmiş ▸")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş")).not.toBeNull();
     expect(u.getAllByLabelText("Yüz Ağrısı (FGS)").length).toBeGreaterThan(0);
     expect(u.getAllByLabelText("Kedi Organ").length).toBeGreaterThan(0);
   });
 
-  it("'Gelişmiş'e dokununca kart görünür, modül açılır; yeniden dokununca kart ve gövdesi gizlenir", () => {
+  it("'Gelişmiş'e dokununca kart görünür, modül açılır; listeye dönünce kat AÇIK kalır; yeniden dokununca kart ve açıklaması gizlenir", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByTestId(GELISMIS));
     expect(acikMi(u.getByTestId(GELISMIS))).toBe(true);
-    expect(u.queryByText("Gelişmiş ▾")).not.toBeNull();
     expect(u.getByText(/organ analizinin içinde zaten kendiliğinden çalışır/)).toBeTruthy();
     const kart = u.getAllByLabelText("Segmentasyon")[0];
-    expect(acikMi(kart)).toBe(false);
+    expect(isModuleOpen(u, "Segmentasyon")).toBe(false);
     fireEvent.press(kart);
-    expect(acikMi(u.getAllByLabelText("Segmentasyon")[0])).toBe(true);
-    expect(u.getByText("Kedi Segmentasyonu")).toBeTruthy();
+    expect(isModuleOpen(u, "Segmentasyon")).toBe(true);
+    expect(u.getByText("Kedinin vücut sınırlarını çıkarır.")).toBeTruthy();
+    closeModule(u);
+    expect(isModuleOpen(u, "Segmentasyon")).toBe(false);
+    expect(acikMi(u.getByTestId(GELISMIS))).toBe(true);
+    expect(u.queryAllByLabelText("Segmentasyon")).toHaveLength(1);
     fireEvent.press(u.getByTestId(GELISMIS));
     expect(u.queryAllByLabelText("Segmentasyon")).toHaveLength(0);
-    expect(u.queryByText("Kedi Segmentasyonu")).toBeNull();
     expect(u.queryByText(/organ analizinin içinde/)).toBeNull();
   });
 
@@ -106,7 +109,7 @@ describe("UX-027 — Segmentasyon 'Gelişmiş' altında katlı", () => {
   it("İngilizce: 'Advanced' + açıklama", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
-    expect(u.queryByText("Advanced ▸")).not.toBeNull();
+    expect(u.queryByText("Advanced")).not.toBeNull();
     fireEvent.press(u.getByTestId(GELISMIS));
     expect(u.getByText(/already runs automatically inside the organ analysis/)).toBeTruthy();
     expect(u.getAllByLabelText("Segmentation").length).toBeGreaterThan(0);

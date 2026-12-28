@@ -63,6 +63,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
+import { openSection, rowLabels } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -97,6 +98,7 @@ async function analizEt(kip: "veterinarian" | "researcher" | "pet_owner", modul:
   await ekraniCiz(s);
   if (modul === "ai.modul.segmentasyon.ad") await metneBas(s, T("ai.hub.gelismis")); // UX-027: "Gelişmiş" katında
   if (modul) await etiketeBas(s, T(modul));
+  else await openSection("ses");
   web.dosyaSiradaki = dosya;
   await metneBas(s, T(secici));
   await s.bosalt(4);
@@ -194,6 +196,7 @@ describe("UX-016 / UX-114 — güvenilmez ses", () => {
     expect(govdeMetni()).toContain(T("ai.ses.guvenilirDegil"));
     expect(govdeMetni()).not.toContain(T("ai.ses.oneri.kavga.metin"));
     expect(govdeMetni()).not.toContain(T("ai.ses.enOlasi3"));
+    expect(rowLabels("ses-olasiliklar")).toEqual([]);
     expect(kayitSayisi()).toBe(0);
   });
   it("GÜVENLİK İSTİSNASI: güvenilmez ama AĞRI sınıfı → uyarı + ağrı yorumu GÖSTERİLİR (ağrı kaçmasın); yine kayıt YOK", async () => {

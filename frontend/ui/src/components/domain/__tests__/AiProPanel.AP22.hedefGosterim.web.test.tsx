@@ -80,7 +80,7 @@ it("KRİTİK AP-22: pencere hedefi yanıtın GÖSTERİM adıyla yazar (başlık,
   const u = await oneriPenceresi();
   expect(u.getByText(/Petri Kuyu · Well C6/)).toBeTruthy();
   expect(u.getByText("Well C6")).toBeTruthy();
-  expect(metin(u.getByTestId("ai-onay-otomatik-muhur"))).toContain("«Well C6»");
+  expect(metin(u.getByTestId("ai-onay-otomatik-muhur"))).toContain("yalnız Well C6 sürülür");
   expect(u.queryByText(/Kuyu C6/)).toBeNull();
 });
 

@@ -55,11 +55,13 @@ jest.mock("expo-image-manipulator", () => ({
 
 import React from "react";
 import { StyleSheet } from "react-native";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Ban, CircleCheck } from "lucide-react-native";
 
 import { colors } from "@/theme/tokens";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 function formAlanlari(body: any): Record<string, string> {
   const cikti: Record<string, string> = {};
@@ -107,10 +109,10 @@ beforeEach(() => {
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
 });
 
-async function modulAc(etiket: string, baslik: string, dugme: string) {
+async function modulAc(etiket: string, dugme: string) {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
-  await waitFor(() => u.getByText(baslik));
+  await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
   await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
   await waitFor(() => expect(u.getByText(dugme)).toBeTruthy());
   return u;
@@ -126,37 +128,47 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
   return form;
 }
 
+/** Kutunun hükmü simgesiyle de okunur: ✔ yerine yeşil onay simgesi, ⛔ yerine yasak simgesi. */
+const simgeler = (u: ReturnType<typeof render>) => {
+  const kutu = within(u.getByTestId("pemf-kapisi"));
+  return { onay: kutu.UNSAFE_queryAllByType(CircleCheck).length, yasak: kutu.UNSAFE_queryAllByType(Ban).length };
+};
+const renk = (u: ReturnType<typeof render>, metin: string | RegExp) => StyleSheet.flatten(u.getByText(metin).props.style).color;
+
 describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () => {
-  it("KRİTİK fantom: geçerli çerçeve + güvenilir tespit AMA layout_mismatch → başlık '✔ … geçerli' DEMEZ, kullanılamaz der", async () => {
+  it("KRİTİK fantom: geçerli çerçeve + güvenilir tespit AMA layout_mismatch → başlık '… geçerli' DEMEZ, kullanılamaz der", async () => {
     mockYanit = FANTOM_ENGELLI;
-    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir");
+    const u = await modulAc("Fantom Tümör", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.getByText(/ESAS ALINMAZ/)).toBeTruthy();
-    expect(u.queryByText(/✔ PEMF girdisi geçerli/)).toBeNull();
+    expect(u.getByText(/esas alınmaz/)).toBeTruthy();
+    expect(u.queryByText(/PEMF girdisi geçerli/)).toBeNull();
     // INC-B-14 (R4a3-T1): UX-043 sonrası metin "✔ Tümör tespiti: güvenilir" — eski /✔ tespit güvenilir/ kalıbı hiçbir metinle eşleşmiyordu
-    // (iddia boşta). Tespit satırı testID ile TAM ölçülür: güvenilir tespit sürülemez sonuçta YEŞİL "✔" hükmü TAŞIMAZ, soluk renkte.
+    // (iddia boşta). Tespit satırı testID ile TAM ölçülür: güvenilir tespit sürülemez sonuçta YEŞİL hüküm TAŞIMAZ, ikincil renkte.
     const tespit = u.getByTestId("pemf-kapisi-tespit");
     expect(tespit.props.children).toBe("Tümör tespiti: güvenilir");
-    expect(StyleSheet.flatten(tespit.props.style).color).toBe(colors.textMuted);
-    expect(u.queryByText(/✔ Tümör tespiti/)).toBeNull();
-    expect(u.getByText(/⛔ Sonuç bobin sürüşüne KULLANILAMAZ/)).toBeTruthy();
+    expect(StyleSheet.flatten(tespit.props.style).color).toBe(colors.textSecondary);
+    expect(renk(u, /^Sonuç bobin sürüşüne kullanılamaz/)).toBe(colors.warn);
+    expect(simgeler(u)).toEqual({ onay: 0, yasak: 1 });
   });
 
-  it("KRİTİK petri: geçerli çerçeve AMA kontrol kuyucuğu kaçırıldı → başlık '✔ … geçerli' DEMEZ", async () => {
+  it("KRİTİK petri: geçerli çerçeve AMA kontrol kuyucuğu kaçırıldı → başlık '… geçerli' DEMEZ", async () => {
     mockYanit = PETRI_ENGELLI;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.queryByText(/✔ PEMF girdisi geçerli/)).toBeNull();
-    expect(u.getByText(/⛔ Sonuç bobin sürüşüne KULLANILAMAZ/)).toBeTruthy();
+    expect(u.queryByText(/PEMF girdisi geçerli/)).toBeNull();
+    expect(renk(u, /^Sonuç bobin sürüşüne kullanılamaz/)).toBe(colors.warn);
+    expect(simgeler(u)).toEqual({ onay: 0, yasak: 1 });
   });
 
-  it("KARŞIT: sürülebilir sonuçta başlık '✔ PEMF girdisi geçerli' aynen", async () => {
+  it("KARŞIT: sürülebilir sonuçta başlık 'PEMF girdisi geçerli' aynen", async () => {
     mockYanit = PETRI_SURULEBILIR;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByText("PEMF girdisi geçerli"));
-    expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
+    expect(renk(u, "PEMF girdisi geçerli")).toBe(colors.good);
+    expect(simgeler(u)).toEqual({ onay: 1, yasak: 0 });
+    expect(u.queryByText(/esas alınmaz/i)).toBeNull();
   });
 });

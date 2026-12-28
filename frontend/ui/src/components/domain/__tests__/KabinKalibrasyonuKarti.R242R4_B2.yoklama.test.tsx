@@ -7,6 +7,7 @@
  * bir kez dolmuş kutuya dokunmaz. Kullanıcı eylemi boş kutuyu doldurur; Kaydet / Uygula sonrası kutu SUNUCUDA KAYITLI değeri
  * gösterir. Durum METNİ (TE-14 b) her yoklamada yenilenir. Düzen `KabinKalibrasyonuKarti.TE14b…` ile aynı; sahte yalnız ağ sınırında.
  */
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, type RenderResult } from "@testing-library/react-native";
 
 jest.mock("@/services/apiClient", () => ({
@@ -141,6 +142,7 @@ it("KRİTİK INC-B-3: boy / en'e SAYI OLMAYAN metin yazılınca null gider ama o
     mockPost.mockClear();
     await yaz(e, "fantom-boy", boy);
     await yaz(e, "fantom-en", en);
+    laterPress();
     await bas(e, "fantom-kaydet");
     expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).not.toHaveProperty("olcuSil");
   }

@@ -21,7 +21,7 @@ function ornek(t: TFunction, tur: OrnekTuru): { baslik: string; govde: string; r
       return { baslik: kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), govde: kritikMetin("guvenlik.acilDurdur.teyitsizGovde"), renk: colors.danger };
     case "agriYok":
       return {
-        baslik: t("ai.fgs.agriYok.baslik", { s: 1 }), govde: t("ai.fgs.agriYok.metin"), renk: colors.success,
+        baslik: t("ai.fgs.agriYok.baslik"), govde: t("ai.fgs.agriYok.metin"), renk: colors.success,
         cekince: t("ai.ortak.noktaGorunurluguUyarisi"), // DA-39: ürün puanın altında bunu da yazar
       };
     case "yuzYok":

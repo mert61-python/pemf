@@ -30,6 +30,7 @@ export function QuestionCards<K extends string>({ items, value, onChange, label,
             onPress={() => onChange(key)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            aria-selected={selected} // tarayıcıya `accessibilityState` ulaşmaz
             accessibilityLabel={question}
             testID={id}
           >

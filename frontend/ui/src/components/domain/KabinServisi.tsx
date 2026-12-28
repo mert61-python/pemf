@@ -9,17 +9,18 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react-native";
 
+import { CloseButton } from "@/components/ui/CloseButton";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
-import { IconButton } from "@/components/ui/IconButton";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { useLiveData } from "@/context/LiveDataContext";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
 import { useResponsive } from "@/hooks/useResponsive";
 import { estopTeyitsizMi, useYerelTeyitsiz } from "@/services/acilDurdurNedenleri";
 import { useModulSuruyor } from "@/services/moduller";
-import { colors, rf, rs, spacing } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 
 const IS_WEB = Platform.OS === "web";
 
@@ -76,9 +77,13 @@ export function usePencereSurusKorumasi(visible: boolean, onKapat: () => void): 
  */
 export function PencereAcilDurdur({ acik, onYer }: { acik: boolean; onYer: (yer: number) => void }) {
   const { shellKind, isShort } = useResponsive();
+  const d = useDesign();
   if (!acik || !IS_WEB || shellKind === "sidebar") return null;
-  return <GlobalEmergencyStop compact={isShort} onYukseklik={(h) => onYer(h > 0 ? h + spacing.md : 0)} />;
+  return <GlobalEmergencyStop compact={isShort} onYukseklik={(h) => onYer(h > 0 ? h + d.space.md : 0)} />;
 }
+
+/** Kabin servisi ve kurulum sihirbazının ortak genişliği: kare ve dört ölçü kutusu yan yana sığar. */
+export const CABIN_DIALOG_WIDTH = 720;
 
 export function KabinServisi({ visible, onKapat, children }: { visible: boolean; onKapat: () => void; children: ReactNode }) {
   const { t } = useTranslation();
@@ -90,22 +95,11 @@ export function KabinServisi({ visible, onKapat, children }: { visible: boolean;
         visible={acik}
         onRequestClose={onKapat}
         onBackdropPress={onKapat}
-        maxWidth={rs(640)}
+        maxWidth={CABIN_DIALOG_WIDTH}
         testID="kabin-servisi"
         altBosluk={acilDurdurYeri}
         accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
-        contentStyle={s.icerik}
-        header={
-          <View style={s.bas}>
-            <View style={s.basMetin}>
-              <Text style={s.baslik}>{t("ai.kalibrasyon.servis.baslik")}</Text>
-              <Text style={s.kim}>{t("ai.kalibrasyon.servis.kim")}</Text>
-            </View>
-            <IconButton label={t("ortak.kapat")} onPress={onKapat} testID="kabin-servisi-kapat">
-              <X size={rs(20)} color={colors.textMuted} />
-            </IconButton>
-          </View>
-        }
+        header={<CabinDialogHeader title={t("ai.kalibrasyon.servis.baslik")} hint={t("ai.kalibrasyon.servis.kim")} onClose={onKapat} closeTestID="kabin-servisi-kapat" />}
       >
         {children}
       </ScrollableModalCard>
@@ -115,10 +109,26 @@ export function KabinServisi({ visible, onKapat, children }: { visible: boolean;
   );
 }
 
-const s = StyleSheet.create({
-  icerik: { gap: spacing.sm, paddingBottom: spacing.sm },
-  bas: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  basMetin: { flex: 1 },
-  baslik: { color: colors.text, fontSize: rf(17), fontWeight: "800" },
-  kim: { color: colors.textMuted, fontSize: rf(12) },
-});
+/** Pencere başı: ad, altında kimin işi / ne kadar sürdüğü, sağda X. */
+export function CabinDialogHeader({ title, titleTestID, hint, onClose, closeTestID }: {
+  title: string; titleTestID?: string; hint: string; onClose: () => void; closeTestID: string;
+}) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={s.header}>
+      <View style={s.headerText}>
+        <Text style={s.title} accessibilityRole="header" testID={titleTestID}>{title}</Text>
+        <Text style={s.hint}>{hint}</Text>
+      </View>
+      <CloseButton onPress={onClose} testID={closeTestID} />
+    </View>
+  );
+}
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    header: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    headerText: { flex: 1, gap: 2 },
+    title: { color: colors.text, fontSize: d.type.section, fontWeight: "700" },
+    hint: { color: colors.textSecondary, fontSize: d.type.small },
+  });

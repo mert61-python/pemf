@@ -64,6 +64,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { AiProPanel } from "../AiProPanel";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -130,7 +131,7 @@ it("KRİTİK B-3: taze konum 30 sn'de gelmezse önizleme bırakılır, öneri İ
   await act(async () => { fireEvent.press(u.getByTestId("odak-konum-tazele")); });
   await ilerle(33000, 1500);
   expect(cagrilar("/ai/pro/propose").length).toBe(oneriOnce);
-  expect(u.getByTestId("ai-onay-hata").props.children).toContain("Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı.");
+  expect(textOf(u.getByTestId("ai-onay-hata"))).toContain("Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı.");
 });
 
 it("KRİTİK B-3: 409 iletisinin SONUNA istemci saatiyle cümle EKLENMEZ (neden sunucu iletisinin başında)", async () => {
@@ -139,7 +140,7 @@ it("KRİTİK B-3: 409 iletisinin SONUNA istemci saatiyle cümle EKLENMEZ (neden 
   mockOneriRed = { durum: 409, detay: "Kuyu C6 için konum ölçümü eski (2 dakikadan önce) — X." };
   fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,7");
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
-  const m = String(u.getByTestId("ai-onay-hata").props.children);
+  const m = textOf(u.getByTestId("ai-onay-hata"));
   expect(m).toContain("Kuyu C6 için konum ölçümü eski");
   expect(m).not.toContain("pencereyi kapatıp hazırlığı yeniden başlatın, sonra yeniden hesaplayın");
 });

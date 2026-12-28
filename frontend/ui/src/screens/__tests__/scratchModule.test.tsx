@@ -63,6 +63,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 import { apiPost } from "@/services/apiClient";
 import i18n from "i18next";
 
@@ -107,9 +108,10 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     fetchYaniti(TAM_YANIT);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    await waitFor(() => u.getByText("%29.3"));
-    expect(u.getByText("2085")).toBeTruthy();               // hücre kartı
-    expect(u.getByText(/428/)).toBeTruthy();                 // ort. gap
+    await waitFor(() => u.getByText("Kapanma %29,3"));
+    expect(rowLabels(u, "scratch-olculer")).toEqual([
+      "Hücre sayısı · 2085", "Boşluk alanı · 1,0422 mm²", "Kaplama oranı · 0,47", "Ort. boşluk · 428 µm", "En geniş boşluk · 1278,4 µm", "Skor · 0,61",
+    ]);
     // varsayılan sekme: Kapanma (primary endpoint)
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("CL64");
     // butonla geçiş: Analiz → AN64, Orijinal → GIRDI64 (TIF'in tek gösterim yolu)
@@ -152,7 +154,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("XAI"));
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("XAI64"); // sahne XAI ile AÇILDI
-    fireEvent.press(u.getByText("Kapanma")); // sekme (metrik etiketi büyük harfli: "KAPANMA")
+    fireEvent.press(u.getByText("Kapanma")); // sekme
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("CL64");
     // Eski backend: XAI alanı da xai_error da yok → istenip gelmedi uyarısı
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
@@ -187,20 +189,22 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     await moduluAcVeSec(u);
     fetchYaniti({ ...TAM_YANIT, closure: { ...TAM_YANIT.closure, closure_pct: 4.3, mean_gap_um: 1053 } });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText("%4.3"));
+    await waitFor(() => u.getByText("Kapanma %4,3"));
     // Aynı-etiket yeniden-analizi kaydı GÜNCELLER (ölçüldü: kendisiyle Δ sahtesi) →
     // karşılaştırma FARKLI dosyayla yapılır.
     mockDosyaAdi = "CONTROL-24H.tif";
-    fireEvent.press(u.getByText("CONTROL-0H.tif"));
+    await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
+    fireEvent.press(u.getByText("Görüntü seç"));
     await waitFor(() => u.getByText("CONTROL-24H.tif"));
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); }); // 400ms çift-tık koruması
     fetchYaniti(TAM_YANIT);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText("%29.3"));
+    await waitFor(() => u.getByText("Kapanma %29,3"));
 
-    fireEvent.press(u.getByText(/Karşılaştır/));
-    await waitFor(() => u.getByText(/Δ \+25\.0 puan/));
-    expect(u.getByText(/1053→428 µm/)).toBeTruthy();
+    expect(u.queryByTestId("scratch-fark") === null).toBe(true); // istenince açılır
+    fireEvent.press(u.getByText(/^Karşılaştır/));
+    await waitFor(() => u.getByText("Δ +25,0 puan"));
+    expect(u.getByText("CONTROL-0H %4,3 → CONTROL-24H %29,3 · ort. boşluk 1053→428 µm")).toBeTruthy();
   });
 });
 
@@ -226,7 +230,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     expect(u.queryByText(/TIF önizlemesi tarayıcıda gösterilemez/)).toBeNull();
   });
 
-  it("KRITIK: TIF'te önce ipucu, analizden SONRA sunucu JPEG'i önizleme olur", async () => {
+  it("KRITIK: TIF'te önce ipucu, analizden SONRA sunucu JPEG'i [Orijinal] sekmesinde görünür", async () => {
     mockDosyaAdi = "CONTROL-0H.tif";
     const u = render(<Ekran />);
     await moduluAcVeSec(u);
@@ -238,8 +242,11 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     fetchYaniti({ ...TAM_YANIT, input_image_base64: "GIRDI64" });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    const on = await waitFor(() => u.getByLabelText(/Girdi görüntüsü önizlemesi: CONTROL-0H\.tif/));
-    expect(on.props.source?.uri).toBe("data:image/jpeg;base64,GIRDI64");
+    // Sahne sonucu gösterir; girdi, sunucunun JPEG'iyle [Orijinal] sekmesindedir ve seçilen dosyanın adı yazılı kalır.
+    await waitFor(() => u.getByText("Orijinal"));
+    fireEvent.press(u.getByText("Orijinal"));
+    expect(u.getByTestId("sc-stage").props).toMatchObject({ accessibilityLabel: "Orijinal", source: { uri: "data:image/jpeg;base64,GIRDI64" } });
+    expect(u.getByText("CONTROL-0H.tif")).toBeTruthy();
     expect(u.queryByText(/TIF önizlemesi tarayıcıda gösterilemez/)).toBeNull();
   });
 
@@ -249,7 +256,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     fetchYaniti(TAM_YANIT);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    await waitFor(() => u.getByText("%29.3"));
+    await waitFor(() => u.getByText("Kapanma %29,3"));
     await act(async () => { fireEvent.press(u.getByText("Analiz")); });
     // 🔴 Eski metin "yaraya dik ROI kuşağı" idi ve çizim de öyle yapılıyordu (arıza).
     expect(u.queryByText(/yaraya dik/)).toBeNull();
@@ -331,7 +338,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       durum = "hazir";
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      expect(u.queryByText(i18n.t("ai.ortak.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryAllByText(i18n.t("ai.ortak.analizEdiliyor"))).toHaveLength(2); // düğme + bekleme kutusu
       expect(u.queryByText(ipucu())).toBeNull();
     });
 
@@ -340,7 +347,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       await moduluAcVeSec(u);
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      expect(u.queryByText(i18n.t("ai.ortak.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryAllByText(i18n.t("ai.ortak.analizEdiliyor"))).toHaveLength(2); // düğme + bekleme kutusu
       expect(u.queryByText(ipucu())).toBeNull();
     });
 
@@ -352,11 +359,11 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       await moduluAcVeSec(u);
       fetchYaniti(TAM_YANIT);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      await waitFor(() => u.getByText("%29.3"));
+      await waitFor(() => u.getByText("Kapanma %29,3"));
       await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      expect(u.queryByText(i18n.t("ai.ortak.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryAllByText(i18n.t("ai.ortak.analizEdiliyor"))).toHaveLength(2); // düğme + bekleme kutusu
       expect(gecYanit).toBeDefined();
       await act(async () => { gecYanit?.({ status: "success", durum: "hazirlaniyor" }); });
       expect(u.queryByText(ipucu())).toBeNull();
@@ -399,7 +406,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       const istekler = (global.fetch as jest.Mock).mock.calls;
       expect(istekler[2][0]).toBe(istekler[0][0]);
       expect(istekler[2][1].body).toBe(istekler[0][1].body);
-      expect(u.queryByText("%29.3")).not.toBeNull();
+      expect(u.queryByText("Kapanma %29,3")).not.toBeNull();
       expect(u.queryByText(ipucu())).toBeNull();
     });
 

@@ -146,13 +146,13 @@ it("KARŞIT: kayıt isteği AĞ HATASIYLA düştü (kimlik yok) → düğme YOK,
 it("KRİTİK BG40: bilgisayarda düğme 'gönder' demez; PDF Raporlar klasörüne yazılır, dosya adı + [Klasörü aç] + nasıl gönderileceği EKRANDA kalır; yeni fotoğrafta kalkar", async () => {
   mockBuMakinede = true;
   mockHastaAdi = "";
-  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 41,
-    (y) => (y === "/ai/log/41/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf" }] : undefined));
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 43, // ayrı kayıt: aynı rapora kısa sürede ikinci basış yutulur (dosyaIndir)
+    (y) => (y === "/ai/log/43/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf" }] : undefined));
   await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu"));
   await s.bosalt(6);
-  expect(web.istekler.some((i) => i.yol === "/ai/log/41/pdf?kaydet=1")).toBe(true);
+  expect(web.istekler.some((i) => i.yol === "/ai/log/43/pdf?kaydet=1")).toBe(true);
   const kutu = () => document.querySelector('[data-testid="pet-rapor-kaydedildi"]');
-  expect(kutu()!.textContent).toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_AI_analiz_41.pdf" }));
+  expect(kutu()!.textContent).toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_AI_analiz_43.pdf" }));
   expect(ileti()).toBeNull(); // kaybolan bildirim değil, kalıcı satır
   expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
   expect(govdeMetni()).toContain(T("ai.hayvanSahibi.raporNasilGider"));
@@ -197,14 +197,14 @@ it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir
     (y) => (y === "/ai/log" ? [200, { status: "success", id: ++no }] : y === "/ai/log/delete" ? [200, { status: "success" }] : undefined));
   expect(isaret()!.getAttribute("aria-checked")).toBe("true");
   expect(postlar("/ai/log")).toHaveLength(1);
+  /** "Son analiz" satırının okuması. */
   const seritOkuma = () => web.istekler.filter((i) => i.yontem === "GET" && i.yol.startsWith("/ai/log?limit=20")).length;
-  const once = seritOkuma();
   await etiketeBas(s, T("ai.kayit.gecmiseKaydet"));
   await s.bosalt(6);
   expect(postlar("/ai/log/delete").map((i) => i.govde)).toEqual([{ id: 41, operator_email: "dr@klinik.com" }]);
   expect(isaret()!.getAttribute("aria-checked")).toBe("false");
   expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
-  expect(seritOkuma()).toBeGreaterThan(once); // "son analiz" şeridi silinen kaydı göstermeyi bırakır
+  expect(document.querySelector('[data-testid="pet-son-analiz"]')).toBeNull(); // sonuç ekrandayken "son analiz" yok
   await s.sok(); s = new Sahne();
   await ekraniCiz(s);
   await s.bosalt(6);
@@ -215,6 +215,10 @@ it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir
   expect(postlar("/ai/log")).toHaveLength(2);
   expect(postlar("/ai/log")[1].govde).toEqual(postlar("/ai/log")[0].govde); // aynı hayvan, aynı özet, aynı hekim
   expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  const once = seritOkuma();
+  await metneBas(s, T("ai.hayvanSahibi.yeniFotograf"));
+  await s.bosalt(4);
+  expect(seritOkuma()).toBe(once + 1); // sonuç kapanınca satır TAZE okunur (silinen kaydı göstermez)
 });
 
 it("DA-21 KARŞIT: yüz bulunamadı → kayıt yok, işaret de yok", async () => {

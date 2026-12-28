@@ -63,6 +63,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 
 const D7 = [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3];
 
@@ -111,6 +112,7 @@ async function analizEt(modul: "Fantom Tümör" | "Petri Kuyu", yanit: object) {
   });
   await act(async () => {});
   expect((global as any).fetch).toHaveBeenCalledTimes(1); // ARA DOĞRULAMA: gerçek akış istek attı
+  if (modul === "Petri Kuyu") fireEvent.press(u.getByTestId("petri-ayrinti")); // kuyu alanları ve konumları kapalı başlar
   return u;
 }
 
@@ -124,6 +126,8 @@ function duz(d: any): string {
 }
 
 const metin = (u: ReturnType<typeof render>) => duz(u.toJSON());
+/** Bölge / kuyu satırları ("ad · alan · konum"). Petride satırlar "Ayrıntı" katında; açılınca metin de `metin`e girer. */
+const satirlar = (u: ReturnType<typeof render>, modul: string) => rowLabels(u, modul === "Fantom Tümör" ? "fantom-tumorler" : "petri-kuyular");
 
 // Y369 (sahip 01-12 / 04-12): hocanın EM doz vekil modelleri silindi — bölge / kuyu satırında E_kanser · E_sağlıklı ve D1–D7 çubukları
 // KALKTI (backend `D: []`, `E_*: null` döner). Yanıt eski dolu alanları taşısa bile kart E / doz sayısı GÖSTERMEZ. ALAN (CV ölçümü) KALIR:
@@ -138,7 +142,7 @@ describe.each([
     expect(m).toContain("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır.");
     expect(m).toContain(olcekAlani);
     // UX-043: hiçbir bölgede mm² yokken bu BİR kez (listenin üstünde) söylenir; satırlar yalnız px²
-    expect(m).toMatch(/Alan: \d+ px²/);
+    expect(satirlar(u, modul)).toEqual([expect.stringMatching(/ · [\d.]+ px²( · |$)/)]);
     expect(m).toContain("Alan: mm² hesaplanmadı (ölçek yok)");
     expect(m).not.toMatch(/0\.0000|E_kanser|E_sağlıklı|\d mm²/);
     expect(m).not.toMatch(/D1–D7|E\) hesaplandı|hesaplanan E-alanı/);
@@ -148,7 +152,7 @@ describe.each([
     const u = await analizEt(modul, yanit(false));
     const m = metin(u);
     expect(m).toContain("3B konum");
-    expect(m).toMatch(/Alan: (33\.9|6358\.5) mm²/);
+    expect(satirlar(u, modul)).toEqual([expect.stringMatching(/ · (33\.9|6358\.5) mm² · \(/)]);
     expect(m).not.toMatch(/0\.0500|0\.0200|E_kanser|E_sağlıklı/);
     expect(u.queryAllByText("D1")).toHaveLength(0);
     expect(m).not.toMatch(/D1–D7|duty|elektrik alanı/);

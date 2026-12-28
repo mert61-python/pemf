@@ -73,6 +73,7 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import {
   alanlar, blobMetni, ekraniCiz, etiketeBas, ileti, metneBas, postlar, saatiIlerlet, Sahne, web, webKur, webSok,
 } from "./KP3_aiHubWebAparati";
+import { closeModule } from "./aiHubNavigationWeb";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -141,7 +142,7 @@ describe.each(MODULLER)("$uc · önbellek", (m) => {
   it("KRİTİK: modül kapatılıp açılınca önbellekteki görüntü nesne URL'sinden okunup modülün dosya adıyla gönderilir", async () => {
     await moduluAc(m.ad, m.kip);
     await galeridenSec(new File(["ONBELLEK"], "secilen.jpg", { type: "image/jpeg" }));
-    await etiketeBas(s, T(m.ad)); // kapat
+    await closeModule();
     expect(s.metin()).not.toContain(T(m.baslat));
     await etiketeBas(s, T(m.ad)); // yeniden aç — seçim kaybolmadı
     await metneBas(s, T(m.baslat));
@@ -156,7 +157,7 @@ describe.each(MODULLER)("$uc · önbellek", (m) => {
 it("KRİTİK: FGS önbellekteki dosya GÖRSEL DEĞİLSE analiz isteği gitmez, hata iletisi çıkar", async () => {
   await moduluAc("ai.modul.yuzAgrisi.ad", "veterinarian");
   await galeridenSec(new File(["DUZ METIN"], "not.txt", { type: "text/plain" }));
-  await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
+  await closeModule();
   await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
   await metneBas(s, T("ai.fgs.analiziBaslat"));
   expect(postlar("/ai/vision/landmark")).toHaveLength(0);
@@ -171,7 +172,7 @@ it("KRİTİK (KP-5 · 6): İngilizce arayüzde görsel olmayan önbellek dosyas�
     await i18n.changeLanguage("en");
     await moduluAc("ai.modul.yuzAgrisi.ad", "veterinarian");
     await galeridenSec(new File(["DUZ METIN"], "not.txt", { type: "text/plain" }));
-    await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
+    await closeModule();
     await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/vision/landmark")).toHaveLength(0);

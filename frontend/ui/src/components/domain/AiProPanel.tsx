@@ -2358,7 +2358,7 @@ export function AiProPanel({
       <List>
         {run.target ? <ValueRow label={t("ai.pro.sonSeans.hedef")} value={run.target} /> : null}
         {run.confidence !== null ? <ValueRow label={t("ai.pro.metrik.guven")} value={t("ai.ortak.yuzde", { deger: run.confidence })} /> : null}
-        {run.doseMt !== null ? <ValueRow label={t("ai.pro.sonSeans.doz")} value={`${ondalik(run.doseMt, 2)} mT`} /> : null}
+        {run.doseMt !== null ? <ValueRow label={t("ai.pro.sonSeans.doz")} value={t("ai.pro.onay.odak.mT", { deger: ondalik(run.doseMt, 2) })} /> : null}
         {run.position ? (
           <ValueRow
             label={t("ai.pro.sonSeans.konum")}

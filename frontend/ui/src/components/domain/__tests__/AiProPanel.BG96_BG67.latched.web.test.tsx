@@ -57,6 +57,7 @@ import React from "react";
 import i18n from "@/i18n";
 
 import { AiProPanel } from "../AiProPanel";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const WELLS = [{ id: 11, label: "Kuyu C6", pxn: [0.5, 0.5], selectable: true }, { id: 12, label: "Kuyu C7", pxn: [0.6, 0.5], selectable: true }];
 const IDLE = { active: false, localized: false, model: "petri", targetsModel: "petri", targets: WELLS };
@@ -187,7 +188,7 @@ describe("BG67 — onaylanan seans başlamadı", () => {
     mockStart = { status: 409, detail: DETAIL };
     await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });
     await settle();
-    return String(u.getByTestId("ai-onay-hata").props.children);
+    return textOf(u.getByTestId("ai-onay-hata"));
   }
 
   it("KRİTİK: cihaz kilitliyse pencere kilidin nedenini ve yapılacağı yazar", async () => {

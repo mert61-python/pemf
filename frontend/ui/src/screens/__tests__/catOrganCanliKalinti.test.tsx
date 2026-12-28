@@ -107,6 +107,6 @@ it("B1-tutarlılık: Canlıyı Durdur → statik ekran boş başlar (önceki fot
   const u = await fotoAnaliziYap();
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Canlı Kamera" })); });
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Canlıyı Durdur" })); });
-  expect(u.getByText("Görüntü seçilmedi")).toBeTruthy();
+  expect(u.getByText("Fotoğraf seçilmedi")).toBeTruthy();
   expect(u.queryByText(/10 organ bulundu/)).toBeNull();
 });

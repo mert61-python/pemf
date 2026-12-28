@@ -63,6 +63,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
+import { openSection, rowLabels } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -113,14 +114,13 @@ describe("UX-015 — hekim hastalık kartı", () => {
   it("KRİTİK: ad arayüz dilinde, başlıkta nitel olasılık (yüzde yok); liste yüzdeleri AYNEN", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.95 }, { disease: "Intestinal Parasites", probability: 0.03 }], xai: XAI });
     const g = govdeMetni();
-    expect(g).toContain(T("ai.hastalik.sonuc.enOlasi", { disease: "Gastroenterit", olasilik: T("ai.hastalik.olasilik.cokOlasi") }));
+    expect(g).toContain(`${T("ai.ortak.sonuc")}Gastroenterit${T("ai.hastalik.sonuc.enOlasi", { olasilik: T("ai.hastalik.olasilik.cokOlasi") })}`);
     expect(g).not.toContain("Gastroenteritis");
-    expect(g).toContain("1. Gastroenterit");
-    expect(g).toContain(T("ai.ortak.yuzde", { deger: "95.0" }));
+    expect(rowLabels("hastalik-olasiliklar")).toEqual([`Gastroenterit ${T("ai.ortak.yuzde", { deger: "95.0" })}`, expect.stringMatching(/ %3\.0$/)]);
   });
   it.each([[0.75, "ai.hastalik.olasilik.olasi"], [0.5, "ai.hastalik.olasilik.dusuk"]])("olasılık %s → %s", async (p, anahtar) => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: p }] });
-    expect(govdeMetni()).toContain(T("ai.hastalik.sonuc.enOlasi", { disease: "Gastroenterit", olasilik: T(anahtar) }));
+    expect(govdeMetni()).toContain(`${T("ai.ortak.sonuc")}Gastroenterit${T("ai.hastalik.sonuc.enOlasi", { olasilik: T(anahtar) })}`);
   });
   it("'N belirtiyle sınırlı tahmin' notu (seçilen belirti sayısı)", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }] });
@@ -171,6 +171,7 @@ describe("UX-055 — ev sahibi", () => {
     mockKip = "pet_owner";
     ozel = (y) => (y === "/ai/disease" ? [200, { status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: XAI }] : undefined);
     await ekraniCiz(s);
+    await openSection("belirti");
     await metneBas(s, "İştah Kaybı");
     await metneBas(s, "Kusma");
     await metneBas(s, T("ai.hastalik.teshisiBaslat"));

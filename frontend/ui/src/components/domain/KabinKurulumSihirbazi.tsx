@@ -8,14 +8,16 @@
  * (ör. alan kalibrasyonu zip'i sonra da yüklenebilir) — eksik olan adımın DURUM satırında söylenir; kabin hazır değilse kart yine söyler.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react-native";
 
-import { PencereAcilDurdur, usePencereSurusKorumasi } from "@/components/domain/KabinServisi";
-import { IconButton } from "@/components/ui/IconButton";
+import { CABIN_DIALOG_WIDTH, CabinDialogHeader, PencereAcilDurdur, usePencereSurusKorumasi } from "@/components/domain/KabinServisi";
+import { Button } from "@/components/ui/Button";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { StepBar } from "@/components/ui/StepBar";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 
 export interface KurulumAdimi {
   /** testID eki (`kabin-kurulum-adim-<anahtar>`). */
@@ -34,6 +36,7 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
   onKapat: () => void;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [i, setI] = useState(0);
   // INC-B-23 (Y660): sürüş başlarsa web'de KENDİ ACİL DURDUR'u (pencerenin üstünde), native'de pencere kapanır — bkz. KabinServisi
   const acik = usePencereSurusKorumasi(visible, onKapat);
@@ -52,62 +55,41 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
         onRequestClose={onKapat}
         // INC-B-23: perdeye dokunuş KAPATIR (yutulmuyordu — çıkış yalnız ✕ / Bitir / geri tuşuydu); çağıran durumu yeniden okur
         onBackdropPress={onKapat}
-        maxWidth={rs(640)}
+        maxWidth={CABIN_DIALOG_WIDTH}
         testID="kabin-kurulum"
         altBosluk={acilDurdurYeri}
         accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
-        contentStyle={s.icerik}
         header={
-          <View style={s.bas}>
-            <View style={s.basMetin}>
-              <Text style={s.baslik} testID="kabin-kurulum-adim-no">
-                {t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}
-              </Text>
-              <Text style={s.not}>{t("ai.kalibrasyon.kurulum.birKez")}</Text>
-            </View>
-            <IconButton label={t("ortak.kapat")} onPress={onKapat} testID="kabin-kurulum-kapat">
-              <X size={rs(20)} color={colors.textMuted} />
-            </IconButton>
-          </View>
+          <CabinDialogHeader
+            title={t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })} titleTestID="kabin-kurulum-adim-no"
+            hint={t("ai.kalibrasyon.kurulum.birKez")} onClose={onKapat} closeTestID="kabin-kurulum-kapat"
+          />
         }
         footer={
-          <View style={s.alt}>
-            <TouchableOpacity
-              style={[s.dugme, s.ikincil, sinir === 0 && s.pasif]}
-              onPress={() => setI(sinir - 1)}
-              disabled={sinir === 0}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: sinir === 0 }}
-              testID="kabin-kurulum-geri"
-            >
-              <Text style={[s.dugmeYazi, s.ikincilYazi]}>{t("ai.kalibrasyon.kurulum.geri")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={s.dugme}
+          <View style={s.footer}>
+            <Button variant="secondary" size="lg" label={t("ai.kalibrasyon.kurulum.geri")} onPress={() => setI(sinir - 1)} disabled={sinir === 0} testID="kabin-kurulum-geri" />
+            {/* Adım başına ayrı düğme: art arda [İleri] basışı çift dokunuş korumasına takılıp yutulmaz. */}
+            <Button
+              key={sinir}
+              label={son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}
               onPress={son ? onKapat : () => setI(sinir + 1)}
-              accessibilityRole="button"
               testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
-            >
-              <Text style={s.dugmeYazi}>{son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}</Text>
-            </TouchableOpacity>
+            />
           </View>
         }
       >
         {adim ? (
-          <View style={s.icerik} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
-            {/* neredeyim: biten adım ✓, şimdiki ● — INC-B-25 PUI-7 (Y660): değersiz `progressbar` rolü YOK (web'de progressbar çocukları
-                sunumsal: adım adları ekran okuyucuda okunmuyordu); "Adım n / 5" başlıkta. */}
-            <View style={s.adimlar}>
-              {adimlar.map((a, j) => (
-                <Text key={a.anahtar} style={[s.adimAdi, j === sinir && s.adimSimdi]}>
-                  {j < sinir ? `✓ ${a.baslik}` : j === sinir ? `● ${a.baslik}` : `${j + 1} ${a.baslik}`}
-                </Text>
-              ))}
-            </View>
-            <Text style={s.adimBaslik}>{adim.baslik}</Text>
-            <Text style={s.not}>{adim.aciklama}</Text>
+          <View style={s.body} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
+            {/* neredeyim — INC-B-25 PUI-7 (Y660): değersiz `progressbar` rolü YOK (web'de progressbar çocukları sunumsal: adım adları ekran
+                okuyucuda okunmuyordu); çizgi "Adım n / 5" ile şimdiki adımın adını okur. */}
+            <StepBar
+              names={adimlar.map((a) => a.baslik)} current={sinir + 1} testID="kabin-kurulum-adimlar"
+              label={`${t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}: ${adim.baslik}`}
+            />
+            <Text style={s.title} accessibilityRole="header">{adim.baslik}</Text>
+            <Text style={s.hint}>{adim.aciklama}</Text>
             {adim.durum ? (
-              <Text style={[s.durum, adim.durum.iyi ? s.iyi : s.uyari]} testID="kabin-kurulum-durum">
+              <Text style={[s.status, adim.durum.iyi ? s.good : s.warn]} testID="kabin-kurulum-durum">
                 {adim.durum.metin}
               </Text>
             ) : null}
@@ -121,30 +103,13 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
   );
 }
 
-const s = StyleSheet.create({
-  icerik: { gap: spacing.sm, paddingBottom: spacing.sm },
-  bas: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  basMetin: { flex: 1 },
-  baslik: { color: colors.text, fontSize: rf(17), fontWeight: "800" },
-  not: { color: colors.textMuted, fontSize: rf(12) },
-  adimlar: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  adimAdi: { color: colors.textMuted, fontSize: rf(12) },
-  adimSimdi: { color: colors.text, fontWeight: "800" },
-  adimBaslik: { color: colors.text, fontSize: rf(14), fontWeight: "800" },
-  durum: { fontSize: rf(12), fontWeight: "700" },
-  iyi: { color: colors.success },
-  uyari: { color: colors.warning },
-  alt: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
-  dugme: {
-    minHeight: touch.min,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
-  },
-  ikincil: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.border },
-  pasif: { opacity: 0.5 },
-  dugmeYazi: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  ikincilYazi: { color: colors.textMuted },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    body: { gap: d.space.md },
+    title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    hint: { color: colors.textSecondary, fontSize: d.type.body },
+    status: { fontSize: d.type.body, fontWeight: "500" },
+    good: { color: colors.good },
+    warn: { color: colors.warn },
+    footer: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.md },
+  });

@@ -23,26 +23,29 @@ export interface SegmentedProps<K> {
   label?: string;
   accessibilityLabel?: string;
   disabled?: boolean;
+  /** Bulunduğu kabın genişliğini doldurur; seçenekler eşit genişliktedir. */
+  block?: boolean;
   testID?: string;
 }
 
 /** Tek seçimli şerit. Sığmayan seçenek alt satıra iner, adı kesilmez. */
-export function Segmented<K extends string | number | boolean>({ items, value, onChange, label, accessibilityLabel, disabled, testID }: SegmentedProps<K>) {
+export function Segmented<K extends string | number | boolean>({ items, value, onChange, label, accessibilityLabel, disabled, block, testID }: SegmentedProps<K>) {
   const s = useDesignStyles(createStyles);
   return (
     <View style={s.group} testID={testID}>
       {label ? <Text style={s.label}>{label}</Text> : null}
-      <View style={s.bar} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel ?? label}>
+      <View style={[s.bar, block && s.stretch]} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel ?? label}>
         {items.map((item) => {
           const selected = item.key === value;
           return (
             <Pressable
               key={String(item.key)}
-              style={[s.segment, selected && s.segmentSelected]}
+              style={[s.segment, block && s.equal, selected && s.segmentSelected]}
               disabled={disabled}
               onPress={() => onChange(item.key)}
               accessibilityRole="radio"
               accessibilityState={{ selected, checked: selected, disabled: !!disabled }}
+              aria-checked={selected} // tarayıcıya `accessibilityState` ulaşmaz
               accessibilityLabel={item.accessibilityLabel ?? item.label}
               testID={item.testID}
             >
@@ -104,6 +107,8 @@ const createStyles = (d: Design) =>
       backgroundColor: colors.surface,
     },
     segment: { alignItems: "center", justifyContent: "center", minHeight: d.control.min, minWidth: d.control.min, paddingVertical: d.space.xs, paddingHorizontal: d.space.md, borderRadius: radius.control },
+    stretch: { flexGrow: 1 },
+    equal: { flexGrow: 1, flexBasis: "40%" },
     segmentSelected: { backgroundColor: colors.surfaceSelected },
     segmentText: { color: colors.textSecondary, fontSize: d.type.body - 1, fontWeight: "500", textAlign: "center" },
     segmentTextSelected: { color: colors.text, fontWeight: "600" },

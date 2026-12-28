@@ -26,19 +26,21 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
   /** Kutunun içinde sağda: parola göster, temizle. */
   right?: ReactNode;
   inputRef?: Ref<TextInput>;
+  /** Parçaların kimliği; `testID` giriş kutusunundur. */
+  partIDs?: { label?: string; hint?: string; error?: string };
 }
 
 /** Odak kutunun kenarında gösterilir; tarayıcının kendi çerçevesi üstüne ikinci bir kutu çiziyordu (genişliği 0 yapmak onu kaldırmaz). */
 const NO_BROWSER_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
 
 export function TextField({
-  label, unit, error, hint, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, ...input
+  label, unit, error, hint, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, partIDs, ...input
 }: TextFieldProps) {
   const s = useDesignStyles(createStyles);
   const [focused, setFocused] = useState(false);
   return (
     <View style={s.field}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={s.label} testID={partIDs?.label}>{label}</Text>
       <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, error ? s.boxError : null, focused && s.boxFocused]}>
         {icon ? tintIcon(icon, colors.textTertiary, s.icon.width) : null}
         <TextInput
@@ -60,9 +62,9 @@ export function TextField({
       {error ? (
         <View style={s.errorRow} accessible accessibilityRole="alert">
           <CircleAlert color={colors.dangerText} size={s.errorIcon.width} />
-          <Text style={s.error}>{error}</Text>
+          <Text style={s.error} testID={partIDs?.error}>{error}</Text>
         </View>
-      ) : hint ? <Text style={s.hint}>{hint}</Text> : null}
+      ) : hint ? <Text style={s.hint} testID={partIDs?.hint}>{hint}</Text> : null}
     </View>
   );
 }

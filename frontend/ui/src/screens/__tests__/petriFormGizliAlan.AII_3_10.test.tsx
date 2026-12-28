@@ -58,6 +58,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 function formAlanlari(body: any): Record<string, string> {
   const cikti: Record<string, string> = {};
@@ -105,10 +106,10 @@ beforeEach(() => {
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
 });
 
-async function modulAc(etiket: string, baslik: string, dugme: string) {
+async function modulAc(etiket: string, dugme: string) {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
-  await waitFor(() => u.getByText(baslik));
+  await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
   await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
   await waitFor(() => expect(u.getByText(dugme)).toBeTruthy());
   return u;
@@ -127,15 +128,15 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
 describe("K4 sondaları (uçta yeşil beklenir)", () => {
   it("SONDA eski GPU imajı (pemf_valid=false, pemf_kapisi YOK) → kutu yok, 'geçerli' uydurulmaz, kart çökmez", async () => {
     mockYanit = PETRI_KISMI_ESKI_GPU;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     await analizEt(u, "Değerlendir");
-    await waitFor(() => u.getByText(/Kuyu:/));
+    await waitFor(() => u.getByText("2 kuyu, hepsi sağlıklı"));
     expect(u.queryByTestId("pemf-kapisi")).toBeNull();
     expect(u.queryByText(/girdisi geçerli/)).toBeNull();
   });
 
   it("SONDA plaka kipinde 422 iletisi görünür; ileti tekil kipe YÖNLENDİRMEZ ve kip seçici YOK (T3 · Y193)", async () => {
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     const RED = "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları kadrajda kalsın; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.";
     (global.fetch as jest.Mock).mockImplementationOnce(async () => ({ ok: false, json: async () => ({ detail: RED }) }));
     const f1 = await analizEt(u, "Değerlendir");
@@ -148,7 +149,7 @@ describe("K4 sondaları (uçta yeşil beklenir)", () => {
 
   it("SONDA gizli alan SIZMAZ (b): plaka kipinde kontroller + A1 köşesi 'Varsayılanlara dön' sonrası (AYNI kipte) GİTMEZ", async () => {
     mockYanit = PETRI_SURULEBILIR;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyucukları"), "A1");
     fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
@@ -162,12 +163,12 @@ describe("K4 sondaları (uçta yeşil beklenir)", () => {
 
   it("SONDA gizli alan SIZMAZ (c): ekran kapatılıp açılınca eski kontrol / eşik GİTMEZ", async () => {
     mockYanit = PETRI_SURULEBILIR;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
     fireEvent.changeText(u.getByLabelText("Kuyu skoru eşiği"), "0,4");
     u.unmount();
-    const u2 = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u2 = await modulAc("Petri Kuyu", "Değerlendir");
     const f = await analizEt(u2, "Değerlendir");
     expect(f.control_cancer).toBeUndefined();
     expect(f.kuyu_skor_esigi).toBeUndefined();

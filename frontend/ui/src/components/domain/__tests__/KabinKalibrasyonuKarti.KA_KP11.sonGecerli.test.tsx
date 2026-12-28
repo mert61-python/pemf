@@ -49,7 +49,7 @@ it("KRİTİK KP11: durum geçerli + son denetim 0 / 9 'çok parlak' → SARI 'so
   expect(el.props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.durumSonGecerli"], { n: 0, toplam: 9, neden: PARLAK_TR }));
   expect(el.props.children).toContain("Son geçerli konum kullanılıyor");
   expect(el.props.children).not.toBe(doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 0, toplam: 9 }));
-  expect(renk(el)).toBe(colors.warning);
+  expect(renk(el)).toBe(colors.warn);
 });
 
 it("KARŞIT KP11: son denetim GEÇERLİ → yeşil 'konum hazır' (değişmez); konum YOK → kırmızı 'hazır değil' (değişmez)", async () => {
@@ -58,7 +58,7 @@ it("KARŞIT KP11: son denetim GEÇERLİ → yeşil 'konum hazır' (değişmez); 
   await waitFor(() =>
     expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 })),
   );
-  expect(renk(e.getByTestId("kabin-kalibrasyonu-isaret-durum"))).toBe(colors.success);
+  expect(renk(e.getByTestId("kabin-kalibrasyonu-isaret-durum"))).toBe(colors.good);
   e.unmount();
   mockGet.mockResolvedValueOnce({ ...SON_GECERSIZ, var: false, gecerli: false, kaynak: null, hataMetni: "SUNUCU: yok" });
   const e2 = render(<KabinKalibrasyonuKarti model="petri" />);
@@ -67,7 +67,7 @@ it("KARŞIT KP11: son denetim GEÇERLİ → yeşil 'konum hazır' (değişmez); 
       doldur(TR["ai.kalibrasyon.isaret.durumHazirDegil"], { n: 0, toplam: 9, eylem: PARLAK_TR }),
     ),
   );
-  expect(renk(e2.getByTestId("kabin-kalibrasyonu-isaret-durum"))).toBe(colors.danger);
+  expect(renk(e2.getByTestId("kabin-kalibrasyonu-isaret-durum"))).toBe(colors.dangerText);
 });
 
 it("KP11 EN: sarı metin İngilizce kalıpla (neden sunucunun istek dilindeki metni)", async () => {

@@ -15,15 +15,19 @@
  *  * Duty'ler yüzde olarak gösterilir (model 0-1 üretir) — hekim klinik birimde okur.
  */
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { ChevronDown, ChevronRight, Focus, Info, Play, RefreshCw, X } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
-import { IconButton } from "@/components/ui/IconButton";
-import { CheckCircle2, X, XCircle } from "lucide-react-native";
-
-import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
+import { TextField } from "@/components/ui/TextField";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { modelProfili } from "@/components/domain/aiProProfilleri";
 import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
-import { OdakOzeti, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/OdakOzeti";
+import { DetailColumns, DetailRow, OdakOzeti, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/OdakOzeti";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "i18next";
 
@@ -99,6 +103,8 @@ export function AiSpecApprovalModal({
   onKonumTazele?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const { width } = useResponsive();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   /** ODD B-2: ODAK özetindeki doz / kip / kuyu seçimi bu önerinin planından farklı → onay PASİF (onaylanan = ekranda görünen). */
@@ -150,334 +156,213 @@ export function AiSpecApprovalModal({
   const kuyuAraligiUyarilari = (meta?.kapi_uyarilari ?? []).filter(
     (u) => u?.kod === "kuyu_araligi_sapti" && typeof u.sapma === "number",
   );
-  /** UX-037: araştırmada ayrıntı satırları yalnız "Ayrıntılar ▸" açıkken; kedi önerisi AYNEN (her şey görünür). */
-  const ayrintiGorunur = !arastirma || ayrintiAcik;
-
   const kapat = () => { setRejecting(false); setReason(""); onDismiss(); };
 
+  const harita = !!specs.odak?.kuyular?.length;
+  const genisligi = harita ? WIDE_DIALOG : NARROW_DIALOG;
+  /** Geniş pencerede harita ile doz yan yana, "Yeniden hesapla" doz kutusunun yanında; dar pencerede o düğme altlıktadır (UX-085). */
+  const beside = harita && width >= WIDE_DIALOG;
+
+  const konumSatiri = arastirma && konumVar ? (
+    <DetailRow label={t("ai.pro.onay.konumMm")} value={t("ai.pro.onay.konum", { x: tr(meta!.x_mm!, 1), y: tr(meta!.y_mm!, 1), z: tr(meta!.z_mm!, 1) })} testID="ai-onay-konum" />
+  ) : null;
+  const guvenSatiri = guven !== null && !dusukGuven ? (
+    <DetailRow label={t("ai.pro.onay.guvenAdi")} value={t("ai.ortak.yuzde", { deger: Math.round(guven * 100) })} testID="ai-onay-guven" />
+  ) : null;
+  /** UX-085: kirliyken bobin değerleri SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */
+  const bobinSatirlari = (
+    <View style={kirli && s.stale} testID="ai-onay-tablo">
+      <DetailRow label={t("ai.pro.onay.dutySatiri")} value={rows.map((r) => tr(r.duty * 100, 1).replace(/[.,]0$/, "")).join(" · ")} testID="ai-onay-duty" />
+      <DetailRow label={t("ai.pro.onay.fazSatiri")} value={rows.map((r) => r.phase.toFixed(0)).join(" · ")} testID="ai-onay-faz" />
+    </View>
+  );
+  const ayrintiDugmesi = arastirma ? (
+    <View>
+      {/* UX-037: sürüşten önce DEĞERLER görünür kalır — ayrıntılar kapalıyken bobin duty / faz TEK satır (kirliyken soluk, önceki plan). */}
+      {ayrintiAcik ? null : (
+        <Text style={[s.note, kirli && s.stale]} testID="ai-onay-tablo-ozet">
+          {t("ai.pro.onay.tabloOzet", {
+            duty: rows.map((r) => (r.duty * 100).toFixed(0)).join(" · "),
+            faz: rows.map((r) => `${r.phase.toFixed(0)}°`).join(" / "),
+          })}
+        </Text>
+      )}
+      <View style={s.start}>
+        <Button
+          variant="link" icon={ayrintiAcik ? <ChevronDown /> : <ChevronRight />} expanded={ayrintiAcik} onPress={() => setAyrintiAcik((a) => !a)}
+          label={t("ai.pro.onay.ayrintilarAc")} testID="ai-onay-ayrintilar-ac"
+        />
+      </View>
+      {/* 3B konum rozeti: karar #4 (kabin işareti ZORUNLU) — işaretsiz öneri zaten üretilmez, rozet onaylayan kişiye konumun NEYE
+          dayandığını söyler. KD-3a: öneri YALNIZ lokalize karede üretilir → sabit düzlem kipinde "kabin kalibrasyonuyla ölçüldü". */}
+      {ayrintiAcik ? <KalibrasyonRozeti yontem={meta?.method} localized /> : null}
+    </View>
+  ) : null;
+
   return (
-    // [S5 adım 10 / ekranB-10] ONAY SATIRI ARTIK SABİT. Kart yüzde tabanlı maxHeight ile
-    // kaydırılamıyordu: 8 bobinli öneride ve yatay telefonda (yükseklik 360-430) "Onayla ve Başlat"
-    // kartın altında ekran DIŞINDA kalıyordu — hekim onay veremediği için seans hiç başlamıyordu.
-    // Gövde kaydırılır, eylem satırı her zaman görünür. Onay/red handler'ları DEĞİŞMEDİ.
+    // [S5 adım 10 / ekranB-10] ONAY SATIRI SABİT: gövde kaydırılır, "Onayla ve Başlat" her zaman görünür (8 bobinli öneride ve yatay telefonda
+    // kartın altında ekran DIŞINDA kalıyordu — hekim onay veremediği için seans hiç başlamıyordu).
     <ScrollableModalCard
       visible={visible}
       onRequestClose={kapat}
       onBackdropPress={kapat}
-      maxWidth={rs(520)}
+      onClose={kapat}
+      maxWidth={genisligi}
       testID="ai-onay"
       accessibilityLabel={t("ai.pro.onay.pencereEtiketi")}
-      contentStyle={s.icerik}
-      header={
-        <View style={s.head}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.title} numberOfLines={2}>
-              {arastirma ? t("ai.pro.onay.baslikArastirma", { modelAdi, hedefAdi: secimHedefi }) : t("ai.pro.onay.baslik")}
-            </Text>
-            {/* ⚠️ DÜRÜSTLÜK: fantom/petri klinik bir teşhis değil; onaylayan kişi bunu BAŞLIKTA
-                görmeli (küçük bir dipnot yeterli olmazdı). */}
-            {arastirma ? <Text style={s.altBaslik}>{t("ai.pro.onay.altBaslik")}</Text> : null}
-          </View>
-          <IconButton label={t("ortak.kapat")} onPress={kapat}>
-            <X size={rs(20)} color={colors.textMuted} />
-          </IconButton>
-        </View>
-      }
+      icon={<Focus />}
+      title={arastirma ? t("ai.pro.onay.baslikArastirma", { modelAdi, hedefAdi: secimHedefi }) : t("ai.pro.onay.baslik")}
+      contentStyle={s.body}
       footer={
-        <View>
-        {hata ? (
-          <Text testID="ai-onay-hata" style={s.hata} accessibilityRole="alert" accessibilityLiveRegion="polite">
-            {`⚠️ ${hata}`}
-          </Text>
-        ) : null}
-        {kirli && !surusKapali ? (
-          <Text testID="ai-onay-kirli" style={s.hata}>{t("ai.pro.onay.kirliOnayPasif")}</Text>
-        ) : null}
-        {konumEski && !kirli && !surusKapali ? (
-          <Text testID="ai-onay-konum-eski" style={s.hata}>{t("ai.pro.onay.konumEskiOnayPasif")}</Text>
-        ) : null}
-        {rejecting ? (
-          <View style={s.rejectBox}>
-            <Text style={s.rejectLabel}>{t("ai.pro.onay.redGerekcesiKayit")}</Text>
-            <TextInput
-              style={s.input}
-              value={reason}
-              onChangeText={setReason}
-              placeholder={t("ai.pro.onay.redOrnek")}
-              placeholderTextColor={colors.textSubtle}
-              multiline
-              accessibilityLabel={t("ai.pro.degerlendirme.redGerekcesi")}
+        <View style={s.footer}>
+          {hata ? <Notice tone="danger" text={hata} testID="ai-onay-hata" /> : null}
+          {kirli && !surusKapali ? <Text testID="ai-onay-kirli" style={s.warn}>{t("ai.pro.onay.kirliOnayPasif")}</Text> : null}
+          {konumEski && !kirli && !surusKapali ? <Text testID="ai-onay-konum-eski" style={s.warn}>{t("ai.pro.onay.konumEskiOnayPasif")}</Text> : null}
+          {rejecting ? (
+            <TextField
+              label={t("ai.pro.onay.redGerekcesiKayit")} accessibilityLabel={t("ai.pro.degerlendirme.redGerekcesi")} value={reason} onChangeText={setReason}
+              placeholder={t("ai.pro.onay.redOrnek")} multiline
+              // BG68: soluk düğmenin nedeni görünür — eskiden gerekçenin zorunlu olduğu yazmıyordu.
+              hint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")} partIDs={{ hint: "ai-onay-gerekce-zorunlu" }}
             />
-            {/* BG68: soluk düğmenin nedeni görünür — eskiden gerekçenin zorunlu olduğu yazmıyordu. */}
-            {reason.trim() ? null : <Text style={s.rejectLabel} testID="ai-onay-gerekce-zorunlu">{t("ai.pro.onay.gerekceZorunlu")}</Text>}
-            <View style={s.actions}>
-              <TouchableOpacity style={[s.btn, s.btnGhost]} onPress={() => setRejecting(false)}>
-                <Text style={s.btnGhostText}>{t("ortak.vazgec")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[s.btn, s.btnDanger, (!reason.trim() || busy) && s.btnDisabled]}
-                disabled={!reason.trim() || !!busy}
-                onPress={() => onReject(reason.trim())}
-                accessibilityRole="button"
-                accessibilityLabel={t("ai.pro.onay.rediOnayla")}
-                accessibilityHint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")}
-              >
-                <Text style={s.btnDangerText}>{t("ai.pro.onay.reddet")}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ) : (
-          <View style={s.actions}>
-            <TouchableOpacity
-              style={[s.btn, s.btnGhost]}
-              onPress={() => setRejecting(true)}
-              disabled={!!busy}
-              accessibilityRole="button"
-              accessibilityLabel={t("ai.pro.onay.oneriyiReddet")}
-            >
-              <XCircle size={rs(16)} color={colors.danger} />
-              <Text style={s.btnGhostText}>{t("ai.pro.onay.reddet")}</Text>
-            </TouchableOpacity>
-            {/* UX-085 (istem 136B G5b-3a): kirliyken "Yeniden hesapla" Onayla'nın YANINDA (eskiden gövdede, görünüm alanının dışında kalıyordu);
-                ileti tek: altlıktaki "Onay pasif: önce Yeniden hesapla'ya basın". Onay kapısı AYNEN (`onayPasif`). */}
-            {/* INC-B-17 (erken inceleme B:G5b-3a, Y650): sürüş KAPALIYKEN de (kedi, Y142) — gövdede düğme yok, seçimi
-                uygulayacak tek düğme bu; onay düğmesi aşağıda "Sürüş kapalı" PASİF kalır. */}
-            {kirli && onYenidenHesapla && secim ? (
-              <TouchableOpacity
-                style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled]}
-                onPress={() => onYenidenHesapla(secim.doz as number, secim.kip, secim.kuyuDegisti ? secim.kuyu : undefined, secim.amac)}
-                disabled={!secim.dozGecerli || !!busy}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !secim.dozGecerli || !!busy }}
-                testID="odak-yeniden-hesapla"
-              >
-                <Text style={s.btnGhostText}>{t("ai.pro.onay.odak.yenidenHesapla")}</Text>
-              </TouchableOpacity>
+          ) : null}
+          <View style={s.footerRow}>
+            {/* ⚠️ DÜRÜSTLÜK: fantom / petri klinik bir teşhis değil — onay düğmesinin yanında, kaydırınca da görünür. */}
+            {arastirma ? (
+              <View style={s.disclaimer}>
+                <Info color={colors.textSecondary} size={s.icon.width} />
+                <View style={s.disclaimerText}>
+                  <Text style={s.note}>{t("ai.pro.onay.altBaslik")}</Text>
+                  {/* Y143: otomatik seçim onay anında MÜHÜRLENDİ — onaylanan hedef seans boyunca DEĞİŞMEZ (görülen = sürülen).
+                      OTB T-5: kirliyken mühür metni gösterilmez (yeni seçim yeniden hesapla ile mühürlenir; başlık seçimi söyler). */}
+                  {meta?.otomatik_secim && !kirli ? <Text style={s.note} testID="ai-onay-otomatik-muhur">{t("ai.pro.onay.otomatikMuhur", { hedefAdi })}</Text> : null}
+                </View>
+              </View>
             ) : null}
-            {surusKapali ? (
-              // Y142: sürüş kapalıyken onay seans BAŞLATMAZ — düğme pasif ve etiketi bunu söyler (backend de 409 verir).
-              <TouchableOpacity
-                style={[s.btn, s.btnPrimary, s.btnDisabled]}
-                disabled
-                accessibilityRole="button"
-                accessibilityState={{ disabled: true }}
-                accessibilityLabel={t("ai.pro.onay.surusKapaliEtiket")}
-              >
-                <Text style={s.btnPrimaryText}>{t("ai.pro.onay.surusKapali")}</Text>
-              </TouchableOpacity>
+            {/* BG75: telefonda üç düğme (Reddet · Yeniden hesapla · Onayla) tek sıraya sığmayınca alt satıra iner, soldan kesilmez. */}
+            {rejecting ? (
+              <View style={s.actions}>
+                <Button variant="secondary" size="lg" label={t("ortak.vazgec")} onPress={() => setRejecting(false)} />
+                <Button
+                  variant="danger" size="lg" label={t("ai.pro.onay.reddet")} accessibilityLabel={t("ai.pro.onay.rediOnayla")} onPress={() => onReject(reason.trim())}
+                  accessibilityHint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")} disabled={!reason.trim() || busy}
+                />
+              </View>
             ) : (
-            <TouchableOpacity
-              style={[s.btn, s.btnPrimary, onayPasif && s.btnDisabled]}
-              onPress={onApprove}
-              disabled={onayPasif}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: onayPasif }}
-              accessibilityLabel={t("ai.pro.onay.onaylaEtiket")}
-              testID="ai-onay-onayla"
-            >
-              <CheckCircle2 size={rs(16)} color="#04121F" />
-              <Text style={s.btnPrimaryText}>{busy ? t("ai.pro.onay.baslatiliyor") : t("ai.pro.onay.onaylaBaslat")}</Text>
-            </TouchableOpacity>
+              <View style={s.actions}>
+                <Button variant="secondary" size="lg" icon={<X />} label={t("ai.pro.onay.reddet")} accessibilityLabel={t("ai.pro.onay.oneriyiReddet")} onPress={() => setRejecting(true)} disabled={busy} />
+                {/* UX-085 (istem 136B G5b-3a): kirliyken "Yeniden hesapla" Onayla'nın YANINDA (eskiden gövdede, görünüm alanının dışında kalıyordu);
+                    ileti tek: "Onay pasif: önce Yeniden hesapla'ya basın". Onay kapısı AYNEN (`onayPasif`).
+                    INC-B-17 (Y650): sürüş KAPALIYKEN de (kedi, Y142) seçimi uygulayacak tek düğme bu; onay düğmesi "Sürüş kapalı" PASİF kalır. */}
+                {!beside && kirli && onYenidenHesapla && secim ? (
+                  <Button
+                    variant="secondary" size="lg" icon={<RefreshCw />} label={t("ai.pro.onay.odak.yenidenHesapla")} disabled={!secim.dozGecerli || busy}
+                    onPress={() => onYenidenHesapla(secim.doz as number, secim.kip, secim.kuyuDegisti ? secim.kuyu : undefined, secim.amac)}
+                    testID="odak-yeniden-hesapla"
+                  />
+                ) : null}
+                {surusKapali ? (
+                  // Y142: sürüş kapalıyken onay seans BAŞLATMAZ — düğme pasif ve etiketi bunu söyler (backend de 409 verir).
+                  <Button size="lg" label={t("ai.pro.onay.surusKapali")} accessibilityLabel={t("ai.pro.onay.surusKapaliEtiket")} disabled />
+                ) : (
+                  <Button
+                    size="lg" icon={<Play />} label={busy ? t("ai.pro.onay.baslatiliyor") : t("ai.pro.onay.onaylaBaslat")} accessibilityLabel={t("ai.pro.onay.onaylaEtiket")}
+                    onPress={onApprove} loading={busy} disabled={onayPasif} testID="ai-onay-onayla"
+                  />
+                )}
+              </View>
             )}
           </View>
-        )}
         </View>
       }
     >
-          {surusKapali ? (
-            <>
-              <Text style={s.surusKapali} testID="ai-onay-surus-kapali">{surusKapali}</Text>
-              <Text style={s.lead}>
-                <Trans i18nKey="ai.pro.onay.surusKapaliLead" components={{ kalin: <Text style={s.bold} /> }} />
-              </Text>
-            </>
-          ) : (
-          <Text style={s.lead}>
-            {arastirma ? (
-              <Trans i18nKey="ai.pro.onay.leadDeney" components={{ kalin: <Text style={s.bold} /> }} />
-            ) : (
-              <Trans i18nKey="ai.pro.onay.leadOtonom" components={{ kalin: <Text style={s.bold} /> }} />
-            )}
-          </Text>
-          )}
+      {surusKapali ? <Notice tone="warn" text={surusKapali} testID="ai-onay-surus-kapali" /> : null}
+      <Text style={s.lead}>
+        {surusKapali ? (
+          <Trans i18nKey="ai.pro.onay.surusKapaliLead" components={{ kalin: <Text style={s.bold} /> }} />
+        ) : arastirma ? (
+          <Trans i18nKey="ai.pro.onay.leadDeney" components={{ kalin: <Text style={s.bold} /> }} />
+        ) : (
+          <Trans i18nKey="ai.pro.onay.leadOtonom" components={{ kalin: <Text style={s.bold} /> }} />
+        )}
+      </Text>
 
-          <View style={s.summary}>
-            {/* D2.E15: onaylanan seansın HASTASI (mühürden) — "A için onaylat, B'ye başlat" imkânsız; hekim kimi onayladığını görür. */}
-            <Meta label={arastirma ? t("hasta.sozluk.arastirma.tekilKisa") : t("hasta.sozluk.klinik.tekil")} value={specs.patient_name || t("ai.pro.onay.hastaSecilmedi")} />
-            <Meta label={hedefEtiketi} value={secimHedefi} />
-            <Meta label={t("kontrol.sinir.sure")} value={t("ai.pro.onay.sureDk", { duration_minutes: specs.duration_minutes })} />
-            <Meta label={t("ai.pro.onay.surulenBobin")} value={`${surulen}/${rows.length}`} />
-          </View>
-          {personLine ? <Text style={s.konum} testID="ai-onay-seansi-yapan">{personLine}</Text> : null}
+      <View style={s.summary}>
+        {/* D2.E15: onaylanan seansın HASTASI (mühürden) — "A için onaylat, B'ye başlat" imkânsız; hekim kimi onayladığını görür. */}
+        <Meta label={arastirma ? t("hasta.sozluk.arastirma.tekilKisa") : t("hasta.sozluk.klinik.tekil")} value={specs.patient_name || t("ai.pro.onay.hastaSecilmedi")} />
+        <Meta label={hedefEtiketi} value={secimHedefi} />
+        <Meta label={t("kontrol.sinir.sure")} value={t("ai.pro.onay.sureDk", { duration_minutes: specs.duration_minutes })} />
+        <Meta label={t("ai.pro.onay.surulenBobin")} value={`${surulen}/${rows.length}`} />
+        {specs.odak ? <Meta label={t("ai.pro.onay.odak.satir.frekans")} value={t("ai.pro.onay.odak.satir.frekansDeger", { f: specs.odak.frek_hz ?? 100 })} testID="odak-frekans" /> : null}
+      </View>
+      {personLine ? <Text style={s.note} testID="ai-onay-seansi-yapan">{personLine}</Text> : null}
 
-          {/* KONUM: araştırmada dozu belirleyen tek girdi 3B konumdur → onaylayan kişi SAYIYI görmeli
-              (kedi hattında panelde zaten metrik satırı var, modal kalabalıklaşmasın). */}
-          {/* UX-037: araştırmada konum sayısı "Ayrıntılar"da (dozu belirleyen konum, onaylayan isterse bir dokunuşla). */}
-          {arastirma && konumVar && ayrintiAcik ? (
-            <Text style={s.konum} testID="ai-onay-konum">
-              {t("ai.pro.onay.konum", { x: tr(meta!.x_mm!, 1), y: tr(meta!.y_mm!, 1), z: tr(meta!.z_mm!, 1) })}
-            </Text>
-          ) : null}
+      {/* T3 · Y189: koşulsuz öneri onaylanmadan ÖNCE açıkça söylenir (doğrulanmamış konumla sürüş). */}
+      {specs.kosulsuz === true ? <Notice tone="warn" text={t("ai.pro.onay.kosulsuz")} testID="ai-onay-kosulsuz" /> : null}
+      {kuyuAraligiUyarilari.map((u, i) => (
+        <Notice key={`kapi-uyari-${i}`} tone="warn" text={t("ai.pro.onay.kuyuAraligiUyari", { sapma: tr(100 * Number(u.sapma), 1) })} testID="ai-onay-kapi-uyarisi" />
+      ))}
+      {/* UX-037: düşük güven HER ZAMAN görünür (sessiz kalmamalı); olağan güven yüzdesi ayrıntı satırlarında. */}
+      {dusukGuven ? <Notice tone="warn" text={t("ai.pro.onay.guvenDusuk", { guven: Math.round(guven! * 100) })} testID="ai-onay-guven-dusuk" /> : null}
 
-          {/* ODAK (istem 45): faz / duty ODAK planından → doz ± konum payı, tavan, çevre / oran, petride 24 kuyu haritası + doz seçici.
-              Eski "hedefte · çevrede · oran" satırı (hoca modelinin birimsiz E'si) Y369 ile KALKTI (model silindi).
-              UX-037 / UX-086: araştırmada ÖZET kipi — tek sayı "Hedefte ≈ …" + odak satırı; hesap ayrıntısı "Ayrıntılar ▸"da. */}
-          {specs.odak ? (
-            <OdakOzeti
-              odak={specs.odak}
-              busy={busy}
-              onYenidenHesapla={onYenidenHesapla}
-              onKirli={setKirli}
-              konumEski={konumEski}
-              onKonumTazele={onKonumTazele}
-              onSecim={setSecim}
-              ayrinti={arastirma ? ayrintiAcik : undefined}
-            />
-          ) : null}
-
-          {/* 3B konum rozeti: karar #4 (kabin işareti ZORUNLU) — işaretsiz öneri zaten üretilmez,
-              rozet onaylayan kişiye konumun NEYE dayandığını söyler. */}
-          {/* KD-3a: öneri YALNIZ lokalize karede üretilir → sabit düzlem kipinde "kabin kalibrasyonuyla ölçüldü" (tezgâhta ArUco metni çıkıyordu). */}
-          {arastirma && ayrintiAcik ? <KalibrasyonRozeti yontem={meta?.method} localized /> : null}
-
-          {/* Y143: otomatik seçim onay anında MÜHÜRLENDİ — onaylanan hedef seans boyunca DEĞİŞMEZ (görülen = sürülen). */}
-          {/* OTB T-5: kirliyken mühür metni gösterilmez (yeni seçim yeniden hesapla ile mühürlenir; başlık seçimi söyler). */}
-          {arastirma && meta?.otomatik_secim && !kirli ? (
-            <Text style={s.uyari} testID="ai-onay-otomatik-muhur">
-              {t("ai.pro.onay.otomatikMuhur", { hedefAdi })}
-            </Text>
-          ) : null}
-
-          {model === "petri" ? (
-            <Text style={s.uyari}>{t("ai.pro.onay.petriSinirli")}</Text>
-          ) : null}
-
-          {/* T3 · Y189: koşulsuz öneri onaylanmadan ÖNCE açıkça söylenir (doğrulanmamış konumla sürüş). */}
-          {specs.kosulsuz === true ? (
-            <Text style={s.uyari} testID="ai-onay-kosulsuz">
-              {t("ai.pro.onay.kosulsuz")}
-            </Text>
-          ) : null}
-
-          {kuyuAraligiUyarilari.map((u, i) => (
-            <Text key={`kapi-uyari-${i}`} style={s.uyari} testID="ai-onay-kapi-uyarisi">
-              {t("ai.pro.onay.kuyuAraligiUyari", { sapma: tr(100 * Number(u.sapma), 1) })}
-            </Text>
-          ))}
-
-          {/* UX-037: düşük güven HER ZAMAN görünür (sessiz kalmamalı); olağan güven yüzdesi araştırmada Ayrıntılar'da. */}
-          {guven !== null && (dusukGuven || ayrintiGorunur) && (
-            <Text style={[s.rel, dusukGuven && s.relWarn]}>
-              {t("ai.pro.onay.guven", { guven: Math.round(guven * 100) })}
-              {dusukGuven ? t("ai.pro.onay.guvenDusuk") : ""}
-            </Text>
-          )}
-
-          {/* UX-037: sürüşten önce DEĞERLER görünür kalır — araştırmada bobin duty / faz TEK satır (kirliyken soluk, önceki plan); tam tablo
-              Ayrıntılar'da. */}
-          {arastirma ? (
-            <Text style={[s.tabloOzet, kirli && s.eski]} testID="ai-onay-tablo-ozet">
-              {t("ai.pro.onay.tabloOzet", {
-                duty: rows.map((r) => (r.duty * 100).toFixed(0)).join(" · "),
-                faz: rows.map((r) => `${r.phase.toFixed(0)}°`).join(" / "),
-              })}
-            </Text>
-          ) : null}
-          {arastirma ? (
-            <TouchableOpacity
-              onPress={() => setAyrintiAcik((a) => !a)}
-              style={s.ayrintiDugme}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: ayrintiAcik }}
-              testID="ai-onay-ayrintilar-ac"
-            >
-              <Text style={s.ayrintiYazi}>{ayrintiAcik ? t("ai.pro.onay.ayrintilarKapat") : t("ai.pro.onay.ayrintilarAc")}</Text>
-            </TouchableOpacity>
-          ) : null}
-
-          {/* [S5 adım 10] İç ScrollView → View: iç içe kaydırıcı Android'de dokunuşu çalıyordu.
-              Tablo artık tek kaydırıcının (kart gövdesi) parçası. */}
-          {/* UX-085: kirliyken tablo SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */}
-          {ayrintiGorunur ? (
-          <View style={[s.tableWrap, kirli && s.eski]} testID="ai-onay-tablo">
-            <View style={[s.tr, s.trHead]}>
-              <Text style={[s.th, s.cCoil]}>{t("ai.pro.tablo.bobin")}</Text>
-              <Text style={[s.th, s.cDuty]}>{t("kontrol.bobin.duty")}</Text>
-              <Text style={[s.th, s.cPhase]}>{t("kontrol.sinir.faz")}</Text>
-            </View>
-            {rows.map((r) => (
-              <View key={r.cid} style={s.tr}>
-                <Text style={[s.td, s.cCoil]}>{r.cid}</Text>
-                <Text style={[s.td, s.cDuty, r.duty > 0 ? s.on : s.off]}>
-                  {t("ai.ortak.yuzde", { deger: (r.duty * 100).toFixed(1) })}
-                </Text>
-                <Text style={[s.td, s.cPhase]}>{r.phase.toFixed(0)}°</Text>
-              </View>
-            ))}
-          </View>
-          ) : null}
+      {/* ODAK (istem 45): faz / duty ODAK planından → hedefte beklenen alan, tavan, çevre / oran, petride kuyu haritası + doz seçici.
+          UX-037 / UX-086: araştırmada ÖZET kipi — tek sayı + odak uyarısı; hesap ayrıntısı "Ayrıntılar"da. */}
+      {specs.odak ? (
+        <OdakOzeti
+          odak={specs.odak}
+          busy={busy}
+          onYenidenHesapla={onYenidenHesapla}
+          onKirli={setKirli}
+          konumEski={konumEski}
+          onKonumTazele={onKonumTazele}
+          onSecim={setSecim}
+          ayrinti={arastirma ? ayrintiAcik : undefined}
+          beside={beside}
+          detailToggle={ayrintiDugmesi}
+          leftRows={<>{konumSatiri}{guvenSatiri}</>}
+          rightRows={bobinSatirlari}
+        />
+      ) : (
+        <>
+          {ayrintiDugmesi}
+          {!arastirma || ayrintiAcik ? <DetailColumns beside={false} left={<>{konumSatiri}{guvenSatiri}</>} right={bobinSatirlari} /> : null}
+        </>
+      )}
+      {model === "petri" ? <Text style={s.note}>{t("ai.pro.onay.petriSinirli")}</Text> : null}
     </ScrollableModalCard>
   );
 }
 
-function Meta({ label, value }: { label: string; value: string }) {
+/** Kuyu haritalı öneri iki sütundur; ötekiler tek sütun. */
+const WIDE_DIALOG = 820;
+const NARROW_DIALOG = 600;
+
+function Meta({ label, value, testID }: { label: string; value: string; testID?: string }) {
+  const s = useDesignStyles(createStyles);
   return (
-    <View style={s.metaCell}>
-      <Text style={s.metaLabel}>{label}</Text>
+    <View style={s.meta} testID={testID}>
+      <Text style={s.note}>{label}</Text>
       <Text style={s.metaValue}>{value}</Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  // Perde/kart iskeleti ScrollableModalCard'dan gelir (mutlak maxHeight + sabit eylem satırı).
-  icerik: { gap: spacing.sm, paddingBottom: spacing.sm },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { color: colors.text, fontSize: rf(17), fontWeight: "800" },
-  // Araştırma başlığının alt satırı: "klinik teşhis değil" mesajı başlıktan AYRILMADAN durur.
-  altBaslik: { color: colors.warning, fontSize: rf(11), fontWeight: "700", marginTop: 2 },
-  konum: { color: colors.text, fontSize: rf(12), fontWeight: "700" },
-  uyari: { color: colors.warning, fontSize: rf(11), fontWeight: "700" },
-  // Y142: sürüş kapalı bildirimi — onay satırından ÖNCE, gövdenin başında (hekim ilk bunu okur).
-  surusKapali: { color: colors.warning, fontSize: rf(12), fontWeight: "800" },
-  hata: { color: colors.danger, fontSize: rf(12), fontWeight: "700", marginBottom: spacing.xs },
-  lead: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  bold: { color: colors.text, fontWeight: "800" },
-  summary: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
-  metaCell: { minWidth: rs(96), backgroundColor: colors.bgAlt, borderRadius: radius.md, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  metaLabel: { color: colors.textSubtle, fontSize: typography.small },
-  metaValue: { color: colors.text, fontSize: rf(13), fontWeight: "700" },
-  rel: { color: colors.textMuted, fontSize: rf(11) },
-  relWarn: { color: colors.warning, fontWeight: "700" },
-  // maxHeight kaldırıldı: tablo artık kart gövdesiyle birlikte kayıyor (iç içe kaydırıcı yok).
-  tableWrap: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  eski: { opacity: 0.4 }, // ODD B-2: önceki plan (yeniden hesaplanmadı)
-  tr: { flexDirection: "row", paddingVertical: rs(6), paddingHorizontal: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  trHead: { backgroundColor: colors.bgAlt },
-  th: { color: colors.textSubtle, fontSize: rf(11), fontWeight: "700" },
-  td: { color: colors.text, fontSize: rf(12) },
-  cCoil: { width: rs(56) },
-  cDuty: { flex: 1 },
-  cPhase: { width: rs(64), textAlign: "right" },
-  on: { color: colors.success, fontWeight: "700" },
-  off: { color: colors.textSubtle },
-  // UX-037: bobin değerleri tek satır + "Ayrıntılar ▸" katı (araştırma)
-  tabloOzet: { color: colors.text, fontSize: rf(12) },
-  ayrintiDugme: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start" },
-  ayrintiYazi: { color: colors.primary, fontSize: rf(12), fontWeight: "800" },
-  rejectBox: { gap: spacing.xs },
-  rejectLabel: { color: colors.textMuted, fontSize: rf(11) },
-  input: { minHeight: rs(64), backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(12), textAlignVertical: "top" },
-  // BG75: telefonda üç düğme (Reddet · Yeniden hesapla · Onayla) tek sıraya sığmıyor, «Reddet» soldan kesiliyordu → alt satıra geçer
-  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
-  // [S3] Onay/red düğmeleri: 320 px'te rs(10) dolgu ile 34 px yükseklikte kalıyordu.
-  btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
-         minHeight: touch.min, paddingVertical: rs(10), paddingHorizontal: spacing.md, borderRadius: radius.md },
-  btnPrimary: { backgroundColor: colors.cyan },
-  btnPrimaryText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  btnDanger: { backgroundColor: colors.danger },
-  btnDangerText: { color: "#fff", fontWeight: "800", fontSize: rf(13) },
-  btnGhost: { borderWidth: 1, borderColor: colors.border },
-  btnGhostText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(13) },
-  btnDisabled: { opacity: 0.5 },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    body: { gap: d.space.lg },
+    lead: { color: colors.textSecondary, fontSize: d.type.body },
+    bold: { color: colors.text, fontWeight: "700" },
+    summary: { flexDirection: "row", flexWrap: "wrap", columnGap: d.space.xl, rowGap: d.space.md, paddingBottom: d.space.lg, borderBottomWidth: 1, borderBottomColor: colors.line },
+    meta: { flexShrink: 1, gap: 2 },
+    metaValue: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    note: { color: colors.textSecondary, fontSize: d.type.small },
+    warn: { color: colors.warn, fontSize: d.type.body },
+    stale: { opacity: 0.4 }, // ODD B-2: önceki plan (yeniden hesaplanmadı)
+    start: { flexDirection: "row" },
+    icon: { width: d.type.small + 3 },
+    footer: { gap: d.space.md },
+    footerRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.md },
+    disclaimer: { flexGrow: 1, flexShrink: 1, flexBasis: 240, flexDirection: "row", gap: d.space.sm },
+    disclaimerText: { flex: 1, gap: 2 },
+    actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.sm },
+  });

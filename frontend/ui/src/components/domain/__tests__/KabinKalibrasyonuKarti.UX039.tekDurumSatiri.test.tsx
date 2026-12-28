@@ -52,7 +52,7 @@ it("UX-082: sistem hazır (9 / 9) ama dün kamera oynamış → üstte yalnız y
   expect(gorunenSatirlar(u)).toEqual(["isaret-durum"]);
   const satir = u.getByTestId("kabin-kalibrasyonu-isaret-durum");
   expect(satir.props.children).toBe("Kabin işaretleri: 9 / 9 görünüyor · konum hazır");
-  expect(StyleSheet.flatten(satir.props.style).color).toBe(colors.success);
+  expect(StyleSheet.flatten(satir.props.style).color).toBe(colors.good);
 });
 
 it("KRİTİK KARŞIT (KA KP11 AYNEN): son denetim geçersiz → tek satır SARI 'son geçerli konum', yeşil DEĞİL", async () => {
@@ -60,7 +60,7 @@ it("KRİTİK KARŞIT (KA KP11 AYNEN): son denetim geçersiz → tek satır SARI 
   expect(gorunenSatirlar(u)).toEqual(["isaret-durum"]);
   const satir = u.getByTestId("kabin-kalibrasyonu-isaret-durum");
   expect(String(satir.props.children)).toMatch(/Son geçerli konum kullanılıyor/);
-  expect(StyleSheet.flatten(satir.props.style).color).not.toBe(colors.success);
+  expect(StyleSheet.flatten(satir.props.style).color).not.toBe(colors.good);
 });
 
 it("KARŞIT UX-039: kalibrasyon geçersizken eski uyarısı çıkmaz — işaret durumu (hazır değil) kalır", async () => {

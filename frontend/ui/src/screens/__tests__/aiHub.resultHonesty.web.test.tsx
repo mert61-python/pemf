@@ -5,15 +5,15 @@
  * 2.4.4 DA4: AI ekranında sonuç kutusu ne biliyorsa onu söyler (düzenek KP3 / KP8 web süitleriyle aynı, sunucu yanıtı `fetch`te sahte).
  *  BG58 / BG89  sunucu nedeni ve yapılacağı söylediyse kutu "girdiyi ve bağlantıyı denetleyin" demez (413, 415, 422, 429, 503, 507).
  *  BG57         böbrek formu: "abc" sessizce atılmaz, sunucu hangi kutu olduğunu söyler; sonuç kaç değere dayandığını yazar.
- *  BG55         kontrol kuyucuğu yanlış sınıflandıysa başlık yeşil "0 kanser" demez.
+ *  BG55         kontrol kuyucuğu yanlış sınıflandıysa başlık "0 kanser" / "hepsi sağlıklı" demez, renk güvence vermez.
  *  BG65         elle seçilen A1 köşesi ve kontrol kuyucukları "değiştirilmiş ayarlar" satırında yazar.
- *  BG66         A1 seçenekleri dar ekranda alt satıra geçer.
+ *  BG66         A1 seçenekleri ve etiketi dar ekranda alt satıra geçer.
  *  BG71         yara açıldıysa fark yeşil yazılmaz.
  *  BG22, DS-12  hücre adının yanında görüntüdeki rengi; yüz ağrısında değerlendirilen yüzün kırpılmış hâli.
  *  BG100        ev sahibinin fotoğraf sonucunda "kesin tanı değildir".
- *  TG 19        yüz uyarısı yalnız yüz modülünde.
+ *  TG 19        yüzle ilgili öneri yalnız yüz modülünde.
  *  DA-19 #3     ısı haritası isteği konturu ister.
- *  DA-42 (AI)   büyük harfli başlıklar uygulamanın diliyle büyür (`textTransform` telefonun dilini kullanır).
+ *  DA-42 (AI)   başlıklar yazıldığı gibi görünür; stil büyütmez (`textTransform` telefonun dilini kullanır, Türkçede "I" / "İ" bozulur).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -68,6 +68,7 @@ jest.mock("expo-linear-gradient", () => {
 import { act } from "react";
 import i18n from "i18next";
 import { colors } from "@/theme/tokens";
+import { closeModule, rowLabels, scoreLabel } from "./aiHubNavigationWeb";
 import { alanlar, ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -93,8 +94,6 @@ const govde = () => document.body.textContent || "";
 const id = (testID: string) => document.querySelector(`[data-testid="${testID}"]`) as HTMLElement | null;
 const hepsi = (testID: string) => Array.from(document.querySelectorAll(`[data-testid="${testID}"]`)) as HTMLElement[];
 const kutu = () => id("analiz-hata-kutusu");
-/** react-native-web saydamlığı "rgba(1,2,3,1.00)" yazar → "rgb(1, 2, 3)". */
-const yalinRenk = (c: string) => c.replace(/\s/g, "").replace(/^rgba\((.*),1\.00\)$/, "rgb($1)").replace(/,/g, ", ");
 const rgb = (h: string) => { const n = parseInt(h.slice(1, 7), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`; };
 /** Metni TAM `metin` olan en derin eleman. */
 const metinli = (metin: string) => Array.from(document.querySelectorAll("*")).filter(
@@ -182,9 +181,10 @@ describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", ()
 });
 
 describe("BG57 — böbrek formu", () => {
-  const SIRA = ["age", "bp", "sg", "al", "su", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc"];
   async function yaz(alan: string, deger: string) {
-    const el = Array.from(document.querySelectorAll('input[placeholder="—"]'))[SIRA.indexOf(alan)] as HTMLInputElement;
+    const etiket = alan === "age" ? T("hasta.form.yasEtiketi") : T(`ai.ckd.alan.${alan}`);
+    const el = Array.from(document.querySelectorAll("input")).find((e) => e.getAttribute("aria-label") === etiket);
+    if (!el) throw new Error(`"${etiket}" kutusu yok`);
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(el, deger);
       el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -240,14 +240,20 @@ const petri = (ek: Parameters<typeof PETRI>[0]) =>
   analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", PETRI(ek));
 
 describe("BG55 — kontrol kuyucuğu yanlış sınıflandı", () => {
-  it.each(["control_cancer_missed", "control_healthy_flagged"])("%s: başlık sonucun kullanılamayacağını söyler, yeşil değil", async (kod) => {
+  it.each(["control_cancer_missed", "control_healthy_flagged"])("%s: başlık sonucun kullanılamayacağını söyler, renk güvence vermez", async (kod) => {
     await petri({ nedenler: ["pemf_gecersiz", kod] });
-    const baslik = `🧫 ${T("ai.petri.sonuc.baslikKontrolYanlis", { count: 3 })}`;
-    expect(renk(baslik)).toBe(rgb(colors.danger));
+    const baslik = T("ai.petri.sonuc.baslikKontrolYanlis", { count: 3 });
+    expect(baslik).toBe("3 kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın");
+    expect(renk(baslik)).toBe(rgb(colors.text));
     expect(govde()).toContain(T("ai.petri.sonuc.kontrolYanlisMetin"));
-    expect(govde()).not.toContain(T("ai.petri.sonuc.baslik", { count: 3, nc: 0, n_healthy: 3 }));
+    expect(govde()).not.toContain(T("ai.petri.sonuc.hepsiSaglikli", { count: 3 }));
     expect(govde()).not.toContain(T("ai.petri.sonuc.kanserYok"));
-    expect(T("ai.petri.sonuc.baslikKontrolYanlis", { count: 3 })).toBe("3 kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın");
+  });
+
+  it("KARŞIT: kontrol sorunu yoksa aynı sonuç 'hepsi sağlıklı' başlığını alır", async () => {
+    await petri({ nedenler: ["pemf_gecersiz"] });
+    expect(govde()).toContain(T("ai.petri.sonuc.hepsiSaglikli", { count: 3 }));
+    expect(govde()).toContain(T("ai.petri.sonuc.kanserYok"));
   });
 
   it("KARŞIT: başka neden (kamera eğik) başlığı değiştirmez; neden listesi hiç gelmese de çizilir", async () => {
@@ -268,18 +274,23 @@ describe("BG65 — elle yapılan seçim sonuçta yazar", () => {
 
   it("KARŞIT: köşeyi sunucu varsaydıysa / kontrol yoksa satır yok", async () => {
     await petri({ plate: { a1_secildi: false, a1_corner: "tl" }, classification: { control_healthy: [], control_cancer: [] } });
-    expect(govde()).toContain(T("ai.petri.sonuc.baslik", { count: 3, nc: 0, n_healthy: 3 }));
-    expect(govde()).not.toContain("⚙️ Bu sonuç");
+    expect(govde()).toContain(T("ai.petri.sonuc.hepsiSaglikli", { count: 3 }));
+    expect(id("petri-etkin-ayarlar")).toBeNull();
+    expect(govde()).not.toContain("değiştirilmiş ayarlarla");
   });
 });
 
-it("BG66 — A1 seçenekleri dar ekranda alt satıra geçer, etiketi satırı tek başına kaplar", async () => {
+it("BG66 — A1 seçenekleri ve etiketi dar ekranda alt satıra geçer, hiçbir seçeneğin adı kesilmez", async () => {
   await modulAc("researcher", "ai.modul.petriKuyu.ad");
   await etiketeBas(s, T("ai.petri.gelismisEtiketi"));
   const grup = document.querySelector(`[role="radiogroup"][aria-label="${T("ai.petri.a1Kose")}"]`) as HTMLElement;
   expect(getComputedStyle(grup).flexWrap).toBe("wrap");
-  expect((grup.firstElementChild as HTMLElement).style.flexBasis || getComputedStyle(grup.firstElementChild as HTMLElement).flexBasis).toBe("100%");
-  expect(grup.querySelectorAll('[role="radio"]')).toHaveLength(5);
+  expect(getComputedStyle(grup).flexShrink).toBe("1");
+  expect(grup.parentElement?.firstElementChild?.textContent).toBe(T("ai.petri.a1Kose"));
+  expect(getComputedStyle(grup.parentElement as HTMLElement).flexWrap).toBe("wrap");
+  const secenekler = Array.from(grup.querySelectorAll('[role="radio"]'));
+  expect(secenekler).toHaveLength(5);
+  for (const x of secenekler) expect(getComputedStyle(x.firstElementChild as HTMLElement).whiteSpace).not.toBe("nowrap");
 });
 
 describe("BG71 — iki yara görüntüsünün farkı", () => {
@@ -287,7 +298,7 @@ describe("BG71 — iki yara görüntüsünün farkı", () => {
     await modulAc("researcher", "ai.modul.yaraKapanma.ad");
     for (const [ad, pct] of [["0sa.tif", ilk], ["24sa.tif", son]] as const) {
       ozel = (y) => (y === "/ai/vision/scratch" ? [200, { status: "success", n_cells: 100, closure: { closure_pct: pct, mean_gap_um: 100, max_gap_um: 200, gap_area_mm2: 1 } }] : undefined);
-      const secici = Array.from(document.querySelectorAll('[role="button"]')).find((e) => [T("ai.scratch.dosyaSec"), "0sa.tif"].includes((e.textContent || "").trim())) as HTMLElement;
+      const secici = Array.from(document.querySelectorAll('[role="button"]')).find((e) => (e.textContent || "").trim() === T("ai.scratch.dosyaSec")) as HTMLElement;
       mockDosyaAdi = ad;
       await act(async () => { secici.click(); });
       await s.bosalt(4);
@@ -297,14 +308,23 @@ describe("BG71 — iki yara görüntüsünün farkı", () => {
     await metneBas(s, T("ai.scratch.karsilastir"));
   }
   it.each([
-    [20, 60, "+", "40.0", colors.success],
-    [60, 20, "", "-40.0", colors.warning],
-    [30, 30, "", "0.0", colors.textMuted],
+    [20, 60, "+", "40,0", colors.good],
+    [60, 20, "", "-40,0", colors.warn],
+    [30, 30, "", "0,0", colors.text],
   ])("%%%s → %%%s", async (ilk, son, isaret, fark, beklenen) => {
     await ikiAnaliz(ilk, son);
     const metin = T("ai.scratch.delta", { isaret, fark }).trim();
     expect(renk(metin)).toBe(rgb(beklenen));
-    expect(yalinRenk(getComputedStyle(id("scratch-fark") as HTMLElement).borderTopColor)).toBe(rgb(beklenen));
+    expect(id("scratch-fark")?.textContent).toContain(metin);
+  });
+
+  it("iki yüzde de arayüz dilinin ondalık ayracıyla, basamağı değişmeden yazar", async () => {
+    await ikiAnaliz(29.3, 61.5);
+    const satir = (p1: string, p2: string) => T("ai.scratch.karsilastirmaSatiri", { e1: "0sa", p1, e2: "24sa", p2, g1: "100", g2: "100" });
+    expect(govde()).toContain(satir("29,3", "61,5"));
+    await act(async () => { await i18n.changeLanguage("en"); });
+    expect(govde()).toContain(satir("29.3", "61.5"));
+    await act(async () => { await i18n.changeLanguage("tr"); });
   });
 });
 
@@ -315,7 +335,7 @@ describe("BG22 · DS-12 · DA-19 #3 · TG 19 — görüntü modülleri", () => {
   it("hücre adının yanında sunucunun kutu rengi; renk gelmezse / bozuksa işaret yok", async () => {
     await analizEt(...RET, { ...SAYIM, class_colors: { erythrocyte: "#0072B2", "punctate reticulocyte": "#E69F00", "aggregate reticulocyte": "red;" } });
     expect(hepsi("hucre-rengi").map((e) => getComputedStyle(e).backgroundColor)).toEqual(["rgb(0, 114, 178)", "rgb(230, 159, 0)"]);
-    expect(govde()).toContain(T("ai.retikulosit.agrege", { sayi: 1 }));
+    expect(rowLabels("ai-sonuc").filter((x) => / · \d+$/.test(x))).toEqual(["Eritrosit · 150", "Noktalı retikülosit · 5", "Agrege retikülosit · 1"]);
     ozel = (y) => (y === RET[3] ? [200, SAYIM] : undefined);
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(6);
@@ -330,7 +350,7 @@ describe("BG22 · DS-12 · DA-19 #3 · TG 19 — görüntü modülleri", () => {
     ozel = (y) => (y === "/ai/vision/landmark" ? [200, { ...FGS, face_image_base64: null }] : undefined);
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(6);
-    expect(govde()).toContain("5 / 10");
+    expect(scoreLabel()).toBe("FGS Skoru: 5 / 10");
     expect(id("degerlendirilen-yuz")).toBeNull();
   });
 
@@ -363,21 +383,27 @@ describe("BG22 · DS-12 · DA-19 #3 · TG 19 — görüntü modülleri", () => {
     expect(sonra).toMatchObject({ explain: "true", xai_gosterim: "kontur" });
   });
 
-  it("TG 19: 'yüz net tespit edilemezse' yalnız yüz ağrısı modülünde; ötekilerde yalnız bulanık fotoğraf uyarısı", async () => {
+  it("TG 19: yüzle ilgili çekim önerileri yalnız yüz ağrısı modülünde; termalde termal görüntünün önerileri", async () => {
+    const YUZ = ["ai.fgs.ipucuYuz", "ai.fgs.ipucuYuzOgeleri", "ai.fgs.ipucuTekKedi", "ai.fgs.ipucuAydinlatma"];
     await modulAc("veterinarian", "ai.modul.termal.ad");
-    expect(govde()).toContain(T("ai.gorsel.yanlisFotoGenel"));
-    expect(govde()).not.toContain(T("ai.gorsel.yanlisFoto"));
-    await etiketeBas(s, T("ai.modul.termal.ad"));
+    expect(govde()).toContain("Net, yakın ve tek hayvanlı görüntü kullanın");
+    for (const k of YUZ) expect(govde()).not.toContain(T(k));
+    expect(govde()).not.toMatch(/yüz/i);
+    await closeModule();
     await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
-    expect(govde()).toContain(T("ai.gorsel.yanlisFoto"));
+    for (const k of YUZ) expect(govde()).toContain(T(k));
+    expect(T("ai.fgs.ipucuAydinlatma")).toContain("bulanık");
   });
 });
 
-it("büyük harfli başlıklar uygulamanın diliyle büyür: Türkçede İ, İngilizcede I; stil telefonun diline bırakmaz", async () => {
+it("DA-42: form başlıkları iki dilde yazıldığı gibi görünür; stil telefonun diliyle büyütmez", async () => {
   await modulAc("researcher", "ai.modul.bobrekHastaligi.ad");
-  const baslik = metinli("LABORATUVAR / VİTAL");
-  expect(baslik).toBeTruthy();
-  expect(getComputedStyle(baslik as HTMLElement).textTransform).not.toBe("uppercase");
+  const denetle = (metin: string) => {
+    const e = metinli(metin);
+    expect(!!e).toBe(true);
+    expect(getComputedStyle(e as HTMLElement).textTransform).not.toBe("uppercase");
+  };
+  denetle("Laboratuvar / Vital");
   await act(async () => { await i18n.changeLanguage("en"); });
-  expect(metinli("LABORATORY / VITALS")).toBeTruthy();
+  denetle("Laboratory / Vitals");
 });

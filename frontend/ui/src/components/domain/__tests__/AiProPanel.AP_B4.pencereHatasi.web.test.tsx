@@ -68,6 +68,7 @@ import React from "react";
 import { apiPost } from "@/services/apiClient";
 
 import { AiProPanel } from "../AiProPanel";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -98,7 +99,7 @@ it("KRİTİK B4: 'Yeniden hesapla' reddi (dozSapmasi) pencerenin İÇİNDE, eyle
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   expect(sonOpts("/ai/pro/propose")).toMatchObject({ silent: true });
   const hata = u.getByTestId("ai-onay-hata");
-  expect(String(hata.props.children)).toContain("Dozu biraz değiştirip yeniden hesaplayın");
+  expect(textOf(hata)).toContain("Dozu biraz değiştirip yeniden hesaplayın");
   expect(u.getByTestId("odak-ozeti")).toBeTruthy(); // pencere AÇIK, önceki öneri duruyor
 });
 
@@ -110,7 +111,7 @@ it("B4 → ODD B-3: konum 2 dk'dan eskiyse pencerede 'Konumu tazele ve yeniden h
   await act(async () => { jest.advanceTimersByTime(115000); });
   fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,55"); // UX-085: "Yeniden hesapla" yalnız seçim değişince (Onayla'nın yanında)
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
-  const m = String(u.getByTestId("ai-onay-hata").props.children);
+  const m = textOf(u.getByTestId("ai-onay-hata"));
   expect(m).toContain("Kuyu C6 için konum ölçümü eski");
   expect(m).not.toContain("pencereyi kapatıp hazırlığı yeniden başlatın");
   expect(u.getByTestId("odak-konum-tazele")).toBeTruthy();
@@ -121,7 +122,7 @@ it("B4: başlatma reddi de pencerenin İÇİNDE; pencere kapatılınca hata temi
   const u = await oneriPenceresi();
   await act(async () => { fireEvent.press(u.getByLabelText("Öneriyi onayla ve seansı başlat")); });
   expect(sonOpts("/ai/pro/start")).toMatchObject({ silent: true });
-  expect(String(u.getByTestId("ai-onay-hata").props.children)).toContain("Kabin kalibrasyonu yok");
+  expect(textOf(u.getByTestId("ai-onay-hata"))).toContain("Kabin kalibrasyonu yok");
   await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); });
   expect(u.queryByTestId("ai-onay-hata")).toBeNull();
 });

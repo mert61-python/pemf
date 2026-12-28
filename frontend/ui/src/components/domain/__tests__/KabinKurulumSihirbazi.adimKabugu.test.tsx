@@ -1,5 +1,5 @@
 /**
- * Kabin kurulum sihirbazı ADIM KABUĞU (istem 136B G5b-3b, B1 İDEAL): neredeyim (✓ biten · ● şimdiki · numaralı sonraki), adım başlığı /
+ * Kabin kurulum sihirbazı ADIM KABUĞU (istem 136B G5b-3b, B1 İDEAL): neredeyim (biten · şimdiki · sıradaki), adım başlığı /
  * açıklaması / durum satırı (iyi yeşil, değilse uyarı), Geri (ilk adımda pasif) / İleri / son adımda Bitir (= kapat), her açılışta 1. adım.
  * İleri hiçbir adımda KİLİTLENMEZ (eksik, adımın durum satırında söylenir). Adım yoksa pencere çizilmez.
  */
@@ -16,19 +16,20 @@ const ADIMLAR: KurulumAdimi[] = [
   { anahtar: "c", baslik: "Üç", aciklama: "üçüncü" },
 ];
 
+const adimDurumlari = (u: ReturnType<typeof render>) =>
+  ADIMLAR.map((_, i) => ["done", "now", "next"].find((d) => u.queryByTestId(`kabin-kurulum-adimlar-${i + 1}-${d}`)));
+
 it("adım gezintisi: ilerleme işaretleri, durum renkleri, Geri / İleri / Bitir; yeniden açılınca 1. adım", () => {
   const kapat = jest.fn();
   const u = render(<KabinKurulumSihirbazi visible adimlar={ADIMLAR} onKapat={kapat} />);
-  expect(u.queryByText("● Bir")).not.toBeNull();
-  expect(u.getByText("2 İki")).toBeTruthy();
+  expect(adimDurumlari(u)).toEqual(["now", "next", "next"]);
   expect(u.getByTestId("govde-a")).toBeTruthy();
-  expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.success);
+  expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.good);
   fireEvent.press(u.getByTestId("kabin-kurulum-geri")); // ilk adımda pasif — yer değişmez
   expect(u.getByTestId("kabin-kurulum-adim-a")).toBeTruthy();
   fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
-  expect(u.queryByText("✓ Bir")).not.toBeNull();
-  expect(u.queryByText("● İki")).not.toBeNull();
-  expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.warning);
+  expect(adimDurumlari(u)).toEqual(["done", "now", "next"]);
+  expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.warn);
   fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
   expect(u.queryByTestId("kabin-kurulum-durum")).toBeNull();
   expect(u.queryByTestId("kabin-kurulum-ileri")).toBeNull();
@@ -53,6 +54,5 @@ it("adım listesi kısalırsa son adıma sınırlanır; adım yoksa pencere çiz
 it("INC-B-25 PUI-7 (erken inceleme B:G5b-3b, Y660): 'neredeyim' satırı DEĞERSİZ progressbar değil — web'de progressbar çocukları sunumsal (adım adları okunmazdı)", () => {
   const u = render(<KabinKurulumSihirbazi visible adimlar={ADIMLAR} onKapat={jest.fn()} />);
   expect(u.UNSAFE_queryAllByProps({ accessibilityRole: "progressbar" })).toHaveLength(0);
-  expect(u.getByText("● Bir")).toBeTruthy();
-  expect(u.getByText("2 İki")).toBeTruthy();
+  expect(u.getByLabelText("Kabin kurulumu · Adım 1 / 3: Bir")).toBeTruthy();
 });

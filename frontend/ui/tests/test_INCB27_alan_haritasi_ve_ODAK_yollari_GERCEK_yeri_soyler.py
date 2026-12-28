@@ -54,12 +54,12 @@ def test_INCB27_alan_haritasi_iletileri_SERVIS_basamagini_soyler(dil):
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_INCD75_harita_iletileri_surus_kipinin_MANUEL_sekmesini_soyler(dil):
     kontrol = _ui(dil, "kontrol")
-    surus_kipi = [(a, m) for a, m in kontrol["alanHaritasi"]["durum"].items() if "⚡" in m]
+    # 2.4.4 TG2b: arayüz metinlerinde simge yok → kart adıyla (katalogdan) aranır
+    kart = kontrol["surus"]["baslik"]
+    surus_kipi = [(a, m) for a, m in kontrol["alanHaritasi"]["durum"].items() if kart in m]
     assert len(surus_kipi) >= 2, surus_kipi
     for a, m in surus_kipi:
-        assert kontrol["sekme"]["manuel"] in m.split("⚡")[0], (
-            f"{dil} {a}: ⚡ Sürüş Kipi'nin sekmesi söylenmiyor: {m!r}"
-        )
+        assert kontrol["sekme"]["manuel"] in m.split(kart)[0], f"{dil} {a}: Sürüş Kipi'nin sekmesi söylenmiyor: {m!r}"
 
 
 def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmada_ve_AI_Pro_panelinde_cizilir():

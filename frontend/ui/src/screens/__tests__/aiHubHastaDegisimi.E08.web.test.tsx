@@ -49,6 +49,7 @@ import {
   aiLogGovdeleri, aparat, cihazSahteleriniKur, cihazSahteleriniSok, ciftTikKorumasiniBekle, gidenDosyaIcerikleri, gidenDosyalar,
   hastaSec, kurAiHub, metinVar, Sahne,
 } from "./aiHubAparati";
+import { openSection } from "./aiHubNavigationWeb";
 
 const SAHIP = "sahip@ev.com";
 const HASTALAR = [
@@ -81,34 +82,49 @@ afterEach(async () => {
   cihazSahteleriniSok();
 });
 
-/** Mia için üç analiz (FGS + ses + hastalık) — ekranda üç sonuç. */
+/** Üç soru sekmelidir → her birinin sonucu kendi bölümünde aranır. */
+const SONUCLAR = [["yuz", "Ağrı puanı"], ["ses", "Mutlu ve Keyifli"], ["belirti", "Gastroenterit" /* UX-015: ad arayüz dilinde */]] as const;
+async function gorunenSonuclar(): Promise<string[]> {
+  const gorunen: string[] = [];
+  for (const [bolum, metin] of SONUCLAR) {
+    await openSection(bolum);
+    if (s.metin().includes(metin)) gorunen.push(bolum);
+  }
+  return gorunen;
+}
+
+/** Mia için üç analiz (FGS + ses + hastalık) — üç bölümde üç sonuç. */
 async function miaAnalizleri() {
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR, ozel: yanitlar });
   await hastaSec(s, "Mia");
   aparat.dosyaSiradaki = MIA_FOTO;
   await s.metneTikla("Dosya seç"); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
+  await openSection("ses");
   aparat.dosyaSiradaki = MIA_SES;
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Sesi değerlendir");
+  await openSection("belirti");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
   // ARA: üç sonuç da Mia için ekranda, üç kayıt Mia'ya yazıldı
-  expect(s.metin()).toContain("Ağrı puanı");
-  expect(s.metin()).toContain("Yapay zekâ yorumu");
-  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
+  expect(await gorunenSonuclar()).toEqual(["yuz", "ses", "belirti"]);
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia", "u-mia", "u-mia"]);
 }
 
 it("KRİTİK E08: Mia → Pamuk: önceki hastanın fotoğrafı, ses dosyası ve üç sonucu ekranda KALMAZ", async () => {
   await miaAnalizleri();
+  await openSection("ses");
+  expect(s.metin()).toContain("mia.wav"); // ön koşul: dosya adı Mia'da görünür
   await hastaSec(s, "Pamuk");
-  expect(s.metin()).toContain("Evcil Hayvanım:Pamuk"); // ARA: seçim gerçekten değişti
+  expect(s.metin()).toContain("Pamuk · Kedi"); // ARA: seçim gerçekten değişti
+  expect(await gorunenSonuclar()).toEqual([]);
+  await openSection("yuz");
   expect(metinVar("Değerlendir")).toBe(false); // Mia'nın fotoğrafı yüklü değil → "Değerlendir" yok
-  expect(s.metin()).not.toContain("Ağrı puanı");
-  expect(s.metin()).not.toContain("Yapay zekâ yorumu");
+  expect(metinVar("Dosya seç")).toBe(true);
+  await openSection("ses");
+  expect(s.metin()).toContain("Ses kaydedilmedi");
   expect(s.metin()).not.toContain("mia.wav");
-  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });
 
 it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un fotoğrafı kendi dosyasıyla gider", async () => {
@@ -116,8 +132,11 @@ it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un
   await hastaSec(s, "Pamuk");
   await ciftTikKorumasiniBekle(s); // aynı düğmelere yeniden basılacak (ürünün 400 ms koruması)
   const sesOnce = gidenDosyalar("/ai/sound/cat").length;
-  if (metinVar("Sesi değerlendir")) await s.metneTikla("Sesi değerlendir"); // düğme etkinse bas — Mia'nın sesi gitmemeli
+  await openSection("ses");
+  expect(metinVar("Sesi değerlendir")).toBe(true);
+  await s.metneTikla("Sesi değerlendir"); // düğme etkinse basar — Mia'nın sesi gitmemeli
   expect(gidenDosyalar("/ai/sound/cat").slice(sesOnce)).toEqual([]);
+  await openSection("yuz");
   aparat.dosyaSiradaki = PAMUK_FOTO;
   await s.metneTikla("Dosya seç"); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
   // Dosyalar İÇERİKLE karşılaştırılır (MIA_FOTO = "MIA", PAMUK_FOTO = "PAM"): yalnız Mia'nın KENDİ analizi + Pamuk'unki.
@@ -129,10 +148,9 @@ it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un
 it("KARŞIT E08: aynı hasta yeniden seçilince (sahip değişmez) Mia'nın sonuçları KORUNUR", async () => {
   await miaAnalizleri();
   await hastaSec(s, "Mia");
-  expect(s.metin()).toContain("Ağrı puanı");
-  expect(s.metin()).toContain("Yapay zekâ yorumu");
-  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
+  expect(await gorunenSonuclar()).toEqual(["yuz", "ses", "belirti"]);
   // UX-053 / UX-103: fotoğraf KORUNUR ("Yeni Fotoğraf" görünür); sonuç dururken "Değerlendir" yok (geçmişe ikinci kayıt yazılmaz)
+  await openSection("yuz");
   expect(metinVar("Yeni Fotoğraf")).toBe(true);
   expect(metinVar("Değerlendir")).toBe(false);
 });

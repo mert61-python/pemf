@@ -107,7 +107,8 @@ export function Button({
     // kullanıcı için aynı eylem) 400ms içinde iki kez ateşlenmez; toggle butonlarda etiket
     // değiştiğinden (Başlat↔Durdur) ikinci dokunuş yine YUTULMAZ.
     const sameAction = onPress === lastFnRef.current || label === lastLabelRef.current;
-    if (!urgent && sameAction && now - lastPressRef.current < 400) return;
+    const since = now - lastPressRef.current; // saat geriye alınırsa eksi olur: düğme o süre boyunca kilitli kalmasın
+    if (!urgent && sameAction && since >= 0 && since < 400) return;
     lastPressRef.current = now;
     lastFnRef.current = onPress;
     lastLabelRef.current = label;

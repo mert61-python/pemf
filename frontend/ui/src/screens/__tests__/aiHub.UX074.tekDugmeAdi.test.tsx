@@ -44,11 +44,12 @@ jest.mock("expo-audio", () => ({
 }));
 
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, TextInput } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { actionButton, closeModule, openSection } from "./aiHubNavigation";
 import { CKD_NUMERIC } from "@/utils/ckdFields";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
@@ -62,50 +63,57 @@ afterEach(async () => {
 const ESKI = /Analizini Başlat|^Analiz Et$|^Sesi Analiz Et$|^Teşhis Et$|^Teşhisi Başlat$/;
 
 describe("UX-074 / UX-059 — tek düğme adı", () => {
-  it("veteriner: FGS · Termal · Kedi Sesi · Kedi Organ açıkken her analiz düğmesi 'Değerlendir'; eski adlar YOK; mikrofon 'Kaydı başlat'", () => {
+  it("veteriner: FGS · Termal · Kedi Sesi · Kedi Organ — her modülün tek analiz düğmesi 'Değerlendir'; eski adlar YOK; mikrofon 'Kaydı başlat'", () => {
     const u = render(<AiHubScreen />);
-    for (const ad of ["Yüz Ağrısı (FGS)", "Termal", "Kedi Sesi", "Kedi Organ"]) fireEvent.press(u.getAllByLabelText(ad)[0]);
-    expect(u.queryAllByText("Değerlendir").length).toBe(4);
-    expect(u.queryAllByText(ESKI)).toHaveLength(0);
-    expect(u.queryAllByText("Kaydı başlat").length).toBe(1);
-    expect(u.queryAllByText(/^Kaydet$/)).toHaveLength(0);
-    expect(u.queryAllByText("Galeriden Seç").length).toBeGreaterThan(0); // telefonda galeri
+    for (const ad of ["Yüz Ağrısı (FGS)", "Termal", "Kedi Sesi", "Kedi Organ"]) {
+      fireEvent.press(u.getAllByLabelText(ad)[0]);
+      expect([ad, u.queryAllByText("Değerlendir").length]).toEqual([ad, 1]);
+      expect(actionButton(u, "Değerlendir").props.accessibilityLabel).toBe(`${ad} — Değerlendir`);
+      expect(u.queryAllByText(ESKI)).toHaveLength(0);
+      expect(u.queryAllByText("Kaydı başlat").length).toBe(ad === "Kedi Sesi" ? 1 : 0);
+      expect(u.queryAllByText(/^Kaydet$/)).toHaveLength(0);
+      expect(u.queryAllByText("Galeriden Seç").length).toBe(ad === "Kedi Sesi" ? 0 : 1); // telefonda galeri
+      closeModule(u);
+    }
   });
 
   it("araştırma: fantom / petri / CT / RNA / patoloji / yara düğmeleri 'Değerlendir'", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
+    // K-b22 #19: ekran okuyucu adı modülü söyler (yedi "Değerlendir" ayırt edilemiyordu); görünen ad AYNEN
     for (const ad of ["Fantom Tümör", "Petri Kuyu", "Böbrek CT", "Böbrek RNA", "Böbrek Patoloji", "Yara Kapanma (Scratch)", "Böbrek Hastalığı"]) {
       fireEvent.press(u.getAllByLabelText(ad)[0]);
+      expect([ad, u.queryAllByText("Değerlendir").length]).toEqual([ad, 1]);
+      expect(u.getAllByLabelText(/ — Değerlendir$/).map((n) => n.props.accessibilityLabel)).toEqual([`${ad} — Değerlendir`]);
+      expect(u.queryAllByText(ESKI)).toHaveLength(0);
+      closeModule(u);
     }
-    expect(u.queryAllByText("Değerlendir").length).toBe(7);
-    expect(u.queryAllByText(ESKI)).toHaveLength(0);
-    // K-b22 #19: ekran okuyucu adı modülü söyler (yedi "Değerlendir" ayırt edilemiyordu); görünen ad AYNEN
-    const adlar = u.getAllByLabelText(/ — Değerlendir$/).map((n) => n.props.accessibilityLabel);
-    expect(new Set(adlar).size).toBe(7);
-    expect(adlar).toContain("Böbrek CT — Değerlendir");
   });
 
   it("böbrek formu: her sayı kutusunun ve bulgu düğmesinin ekran okuyucu adı var, seçili bulgu bildirilir (2.4.4)", () => {
     mockMode = "researcher";
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Böbrek Hastalığı")[0]);
-    const kutular = u.getAllByPlaceholderText("—");
+    const kutular = u.UNSAFE_getAllByType(TextInput);
     expect(kutular.map((g) => g.props.accessibilityLabel)).toEqual(CKD_NUMERIC.map((a) => T(a.label)));
     const dugme = () => u.getByLabelText("Hipertansiyon: Evet");
     expect(dugme().props.accessibilityState).toMatchObject({ selected: false });
     fireEvent.press(dugme());
     expect(dugme().props.accessibilityState).toMatchObject({ selected: true });
     expect(u.getByLabelText("Hipertansiyon: Hayır").props.accessibilityState).toMatchObject({ selected: false });
-    expect(dugme().props.accessibilityRole).toBe("button");
+    expect(dugme().props.accessibilityRole).toBe("radio"); // iki seçenekten biri
+    fireEvent.press(dugme());
+    expect(dugme().props.accessibilityState).toMatchObject({ selected: false }); // yeniden dokununca boşalır
   });
 
   it("KRİTİK (K-b22 #19): ev sahibinde fotoğraf ve ses düğmeleri de ayırt edilir; belirti düğmesinin kendi adı yeter", async () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
     await act(async () => {});
+    openSection(u, "ses");
     expect(u.queryByLabelText(`${T("ai.ses.baslik")} — ${T("ai.ses.sesiAnalizEt")}`)).not.toBeNull();
-    expect(u.queryByLabelText(/ — Belirtileri değerlendir$/)).toBeNull();
+    openSection(u, "belirti");
+    expect(u.getByRole("button", { name: "Belirtileri değerlendir" })).toBeTruthy();
   });
 
   it("web (masaüstü): galeri düğmesi 'Dosya seç' — 'Galeriden Seç' YOK", () => {
@@ -136,8 +144,11 @@ describe("UX-074 / UX-059 — tek düğme adı", () => {
   it("İngilizce: 'Evaluate' + 'Start recording'", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
-    for (const ad of ["Facial Pain (FGS)", "Cat Sound"]) fireEvent.press(u.getAllByLabelText(ad)[0]);
-    expect(u.queryAllByText("Evaluate").length).toBe(2);
-    expect(u.queryAllByText("Start recording").length).toBe(1);
+    for (const ad of ["Facial Pain (FGS)", "Cat Sound"]) {
+      fireEvent.press(u.getAllByLabelText(ad)[0]);
+      expect(u.queryAllByText("Evaluate").length).toBe(1);
+      expect(u.queryAllByText("Start recording").length).toBe(ad === "Cat Sound" ? 1 : 0);
+      closeModule(u);
+    }
   });
 });

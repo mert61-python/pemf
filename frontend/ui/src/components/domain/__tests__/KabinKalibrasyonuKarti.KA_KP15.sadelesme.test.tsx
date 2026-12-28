@@ -6,6 +6,7 @@
  * kalibre etmeden devam, elle kalibrasyon notları, paket dışa / içe aktar (web; KK1 web testi). Katlar açılınca HEPSİ erişilebilir ve eski eylemleri çağırır;
  * kilitliyken düğmeler pasif. testID'ler korunur. TR + EN. Sahte yalnız ağ sınırında. Beklenen metinler BURADA sabit.
  */
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
@@ -101,6 +102,7 @@ it("KRİTİK KP15: Örnek ayarları açılınca taban + fantom erişilir ve eski
   expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/taban")?.[1]).toEqual({ lensUzaklikCm: 36 });
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-fantom-kaydet")); });
   expect(mockPost.mock.calls.some((c) => c[0] === "/ai/pro/kalibrasyon/fantom")).toBe(true);
+  laterPress();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   expect(e.queryByTestId("kabin-kalibrasyonu-taban")).toBeNull();
 });
@@ -236,6 +238,7 @@ it("KP15 kolları: Hesapla sonucunda ölçülmeyen alanlar yazılmaz; sahne dene
   // HAZIR'da kalibrasyonun sahne denetimi yok → Gelişmiş notunda bir kez; sonucun kendi uyarısı yalnız sonucun sahne denetimi yoksa
   expect(e.getAllByText(i18n.t("ai.kalibrasyon.sahneYok")).length).toBe(1);
   sonuc = { ...BOS, sahne: { oznitelik: 10, denetim: false } };
+  laterPress();
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-hesapla")); });
   await waitFor(() => expect(e.getAllByText(i18n.t("ai.kalibrasyon.sahneYok")).length).toBe(2));
 });

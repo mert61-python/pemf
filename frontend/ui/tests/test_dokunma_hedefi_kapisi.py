@@ -71,7 +71,8 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # → touch.min (66 → 61).
 # 2026-12-28 (sürüm 2.4.4 TG2b, yeni tasarım): 61 → 45. Kabuk menüsü, profil menüsü, bildirimler, bantlar ve operatör penceresi ortak parçalara geçti.
 # 2026-12-28 (TG2b): 45 → 43. Ana Ekran'ın iş kartları ve bobin tablosu ortak parçalarda.
-KALAN_IHLAL = 43
+# 2026-12-28 (TG2c): 43 → 23. Yapay zekâ modülleri, AI Pro paneli ve kabin kalibrasyonu ortak parçalarda.
+KALAN_IHLAL = 23
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 # 2026-12-28 (TG2b): 2 → 4. Kabuk menülerinin perdesi ve kartı (`MenuPopup`), pencereninkilerle aynı iki dokunuş yutucu.
 MUAF_SAYISI = 4

@@ -65,6 +65,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
+import { openSection } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -90,6 +91,10 @@ afterEach(async () => {
 });
 
 const govdeMetni = () => document.body.textContent || "";
+/** Isı haritası üretilemedi kutusunun yazısı (kutu yoksa null). */
+const haritaHatasi = () => document.querySelector('[data-testid="xai-uretilemedi"]')?.textContent ?? null;
+/** Olasılık çubuğu satırının okunan adı ("Mide %40") — satır yoksa undefined. */
+const cubuk = (kap: string, ad: string) => Array.from(document.querySelectorAll(`[data-testid="${kap}"] [aria-label]`)).map((e) => e.getAttribute("aria-label")!).find((a) => a.includes(ad));
 /** Metni TAM olarak `m` olan eleman sayısı (D çubuğu etiketi "D1" — açıklamadaki "D1–D7" sayılmaz). */
 const tamMetinSayisi = (m: string) =>
   Array.from(document.querySelectorAll("*")).filter((e) => e.children.length === 0 && (e.textContent || "").trim() === m).length;
@@ -102,6 +107,7 @@ async function analizEt(kip: "veterinarian" | "researcher" | "pet_owner", modul:
   ozel = (y) => (y === uc ? [200, yanitlar[Math.min(n++, yanitlar.length - 1)]] : undefined);
   await ekraniCiz(s);
   if (modul) await etiketeBas(s, T(modul));
+  else await openSection("ses");
   web.dosyaSiradaki = dosya;
   await metneBas(s, T(secici));
   await s.bosalt(4);
@@ -132,7 +138,7 @@ function renk(metin: string): string {
 }
 
 
-it("Kedi Sesi: tanınmayan sınıf aynen + %0 (ekran ve kayıt), genel açıklama, ısı haritası hatası; bilgi tonu; adsız sınıf", async () => {
+it("Kedi Sesi: tanınmayan sınıf aynen + kayıtta %0 (ekranda uydurma yüzde yok), genel açıklama, ısı haritası hatası; bilgi tonu; adsız sınıf", async () => {
   await analizEt("veterinarian", "ai.modul.kediSesi.ad", "ai.ses.sesYukle", ses(), "ai.fgs.analiziBaslat", "/ai/sound/cat", [
     { status: "success", top_1_class: "YeniSinif", xai_error: "KP8 mel yok" },
     { status: "success", top_1_class: "MotherCall", top_1_prob: 0.5, top_k: [{ class: "MotherCall", prob: 0.5 }] },
@@ -140,19 +146,22 @@ it("Kedi Sesi: tanınmayan sınıf aynen + %0 (ekran ve kayıt), genel açıklam
   ], (i) => {
     const g = govdeMetni();
     if (i === 0) {
-      expect(g).toContain(T("ai.ses.baslikYuzde", { ad: "YeniSinif", pct: 0 }));
+      expect(g).toContain("YeniSinif");
+      expect(g).not.toMatch(/%\d/);
       expect(g).toContain(T("ai.ses.analizEdildi"));
-      expect(g).toContain("🔍 KP8 mel yok");
+      expect(haritaHatasi()).toBe("KP8 mel yok");
       expect(sonKayitOzeti()).toContain("%0");
     } else if (i === 1) {
       expect(g).toContain(T("ai.ses.oneri.anneCagrisi.metin"));
-    } else {
-      expect(g).toContain(T("ai.ses.baslikYuzde", { ad: "", pct: 0 }));
+      expect(cubuk("ses-olasiliklar", T("ai.ses.sinif.anneCagrisi"))).toContain("%50");
+    } else { // başlık boş kalmaz, sınıf uydurulmaz
+      expect(g).toContain(T("ai.gorsel.tamamlandi"));
+      expect(g).toContain(T("ai.ses.analizEdildi"));
     }
   });
 });
 
-it("Ev sahibi ses kartı: ağrı kırmızı, uyarı sarı, bilgi birincil; tanınmayan sınıf aynen + genel açıklama; kayıtta %0", async () => {
+it("Ev sahibi ses kartı: yalnız AĞRI uyarı renginde, uyarı ve bilgi sesi düz; tanınmayan sınıf aynen + genel açıklama; kayıtta %0", async () => {
   await analizEt("pet_owner", null, "ai.ses.sesYukle", ses(), "ai.ses.sesiAnalizEt", "/ai/sound/cat", [
     { status: "success", top_1_class: "Paining", top_1_prob: 0.9 },
     { status: "success", top_1_class: "Warning", top_1_prob: 0.8 },
@@ -162,11 +171,13 @@ it("Ev sahibi ses kartı: ağrı kırmızı, uyarı sarı, bilgi birincil; tanı
   ], (i) => {
     const g = govdeMetni();
     if (i === 0) {
-      expect(renk(T("ai.ses.oneri.agri.metin"))).toBe(hex(colors.danger));
+      expect(renk(T("ai.ses.oneri.agri.metin"))).toBe(hex(colors.warn));
     } else if (i === 1) {
-      expect(renk(T("ai.ses.oneri.uyari.baslik"))).toBe(hex(colors.warning));
+      expect(g).toContain(T("ai.ses.oneri.uyari.baslik"));
+      expect(renk(T("ai.ses.oneri.uyari.metin"))).toBe(hex(colors.text));
     } else if (i === 2) {
-      expect(renk(T("ai.ses.oneri.anneCagrisi.baslik"))).toBe(hex(colors.primary));
+      expect(g).toContain(T("ai.ses.oneri.anneCagrisi.baslik"));
+      expect(renk(T("ai.ses.oneri.anneCagrisi.metin"))).toBe(hex(colors.text));
     } else if (i === 3) {
       expect(g).toContain("BilinmeyenSes");
       expect(g).toContain(T("ai.ses.analizEdildi"));
@@ -188,7 +199,7 @@ it("Böbrek RNA: KIRC'siz sonuç olumlu, ısı haritası hatası görünür; tah
       expect(g).toContain(T("ai.rna.sonuc.kircYok"));
       expect(g).toContain(T("ai.rna.sonuc.kircYokMetin"));
       expect(g).toContain("P-KP8");
-      expect(g).toContain("🔍 KP8 lime yok");
+      expect(haritaHatasi()).toBe("KP8 lime yok");
     } else {
       expect(g).not.toContain("P-KP8");
     }
@@ -214,20 +225,22 @@ it("Termal: güven gelmezse yüzdesiz başlık (anormallik ve normal); Retikülo
     { status: "success", counts: {}, xai_error: "KP8 cam yok" },
   ]);
   const g = govdeMetni();
-  expect(g).toContain(T("ai.retikulosit.eritrosit", { sayi: "" }));
-  expect(g).toContain("🔍 KP8 cam yok");
+  expect(g).toContain(`${T("ai.retikulosit.eritrosit")}0`);
+  expect(haritaHatasi()).toBe("KP8 cam yok");
 });
 
 // UX-069 (B6, G5b-4a): organ çıkarılamadıysa kayıt YAZILMAZ (eskiden "Organ çıkarılamadı" kaydı düşüyordu)
-it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir başlıkta; 'organ çıkarılamadı' kayda YAZILMAZ", async () => {
+it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir en üstte; 'organ çıkarılamadı' kayda YAZILMAZ", async () => {
   await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [
     { status: "success", n_organs: 2, organs: [{ name: "KP8-A" }, { name: "KP8-B", reliability: 0.4 }] },
     { status: "success", bulunamadi: "organ_cikarilamadi", organs: [] },
   ], (i) => {
     const g = govdeMetni();
     if (i === 0) {
-      expect(g).toContain(T("ai.organ.bulundu", { count: 2, bestName: "KP8-B", bestPct: 40 }));
-      expect(g).toContain(T("ai.ortak.yuzde", { deger: 0 }));
+      expect(g).toContain(T("ai.organ.bulundu", { count: 2 }));
+      expect(cubuk("organ-guvenleri", "KP8-A")).toBe(`KP8-A ${T("ai.ortak.yuzde", { deger: 0 })}`);
+      expect(cubuk("organ-guvenleri", "KP8-B")).toBe(`KP8-B ${T("ai.ortak.yuzde", { deger: 40 })}`);
+      expect(g.indexOf("KP8-B")).toBeLessThan(g.indexOf("KP8-A")); // en güvenilir önce
     } else {
       expect(postlar("/ai/log")).toHaveLength(1); // yalnız ilk (başarılı) analiz
       expect(sonKayitOzeti()).not.toContain("Organ çıkarılamadı");

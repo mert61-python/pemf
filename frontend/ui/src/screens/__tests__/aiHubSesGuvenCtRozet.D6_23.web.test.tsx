@@ -50,6 +50,7 @@ jest.mock("expo-linear-gradient", () => {
 import { EN, TR } from "@/i18n/__tests__/kaynakMetni";
 import { colors } from "@/theme/tokens";
 import { aparat, cihazSahteleriniKur, cihazSahteleriniSok, hastaSec, kurAiHub, Sahne } from "./aiHubAparati";
+import { rowLabels } from "./aiHubNavigationWeb";
 
 const HEKIM = "dr.a@klinik.com";
 const HASTALAR = [{ id: "u-mia", name: "Mia", operator_email: HEKIM, species: "Kedi" }];
@@ -101,7 +102,7 @@ afterEach(async () => {
   cihazSahteleriniSok();
 });
 
-const UYARI = "⚠️ Bu sonuç güvenilir değil — kayıtta net bir kedi sesi ayırt edilemedi.";
+const UYARI = "Bu sonuç güvenilir değil — kayıtta net bir kedi sesi ayırt edilemedi.";
 const YESIL = "Taş veya kist bulgusu yok";
 const BELIRSIZ = "Böbrek dokusu bulunamadığı için taş ve kist değerlendirilemedi";
 
@@ -114,8 +115,10 @@ async function hekimSesAnalizi(guvenilir: boolean) {
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Değerlendir");
   await s.bosalt(10);
-  expect(s.metin()).toContain("EN OLASI 3 DURUM"); // ARA: hekim modülünün sonuç kutusu çizildi
+  expect(rowLabels("ses-olasiliklar").length).toBeGreaterThan(0); // ARA: hekim modülünün sonuç kutusu çizildi
 }
+
+const ctBasligi = () => document.querySelector('[data-testid="ct-bulgu"]')?.textContent;
 
 async function ctAnalizi(tas: number, bobrek: number, kist: number) {
   ctYaniti = ct(tas, bobrek, kist);
@@ -127,7 +130,7 @@ async function ctAnalizi(tas: number, bobrek: number, kist: number) {
   await s.bosalt(10);
   await s.metneTikla("Değerlendir");
   await s.bosalt(10);
-  expect(s.metin()).toContain("TESPİT SAYILARI"); // ARA: CT sonuç kutusu çizildi
+  expect(ctBasligi()).toBeTruthy(); // ARA: CT sonuç kutusu çizildi
 }
 
 test("KRİTİK B-6.31: hekim Kedi Sesi — sunucu `guvenilir: false` derse 'güvenilir değil' uyarısı GÖRÜNÜR", async () => {
@@ -140,9 +143,9 @@ test("KARŞIT B-6.31: `guvenilir: true` — uyarı YOK (gereksiz uyarı gerçek 
   expect(s.metin()).not.toContain("Bu sonuç güvenilir değil");
 });
 
-test("KRİTİK B-6.32: Böbrek CT tespitsiz (tüm sınıflar 0) — yeşil 'bulgu yok' rozeti ÇİZİLMEZ; değerlendirilemediği söylenir", async () => {
+test("KRİTİK B-6.32: Böbrek CT tespitsiz (tüm sınıflar 0) — 'bulgu yok' ÇİZİLMEZ; değerlendirilemediği söylenir", async () => {
   await ctAnalizi(0, 0, 0);
-  expect(s.metin()).toContain("Görüntüde böbrek yapısı tespit edilemedi.");
+  expect(ctBasligi()).toBe("Böbrek dokusu bulunamadı");
   expect(s.metin()).not.toContain(YESIL);
   expect(s.metin()).toContain(BELIRSIZ);
   // D67 orkestratör mutantı (nötr not "başarı" yeşiliyle çizilir) YAŞADI: değerlendirilemeyen sonuç RENGİYLE de "bulgu yok" demez.
@@ -155,24 +158,25 @@ test("KRİTİK B-6.32: Böbrek CT tespitsiz (tüm sınıflar 0) — yeşil 'bulg
     return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
   })();
   expect(window.getComputedStyle(not as HTMLElement).color).not.toBe(yesil);
+  expect(window.getComputedStyle(document.querySelector('[data-testid="ct-bulgu"]') as HTMLElement).color).not.toBe(yesil);
 });
 
-test("KARŞIT B-6.32: böbrek dokusu görüldü, taş / kist yok — yeşil 'bulgu yok' rozeti KALIR", async () => {
+test("KARŞIT B-6.32: böbrek dokusu görüldü, taş / kist yok — başlık 'bulgu yok' KALIR", async () => {
   await ctAnalizi(0, 2, 0);
   expect(s.metin()).toContain(YESIL);
   expect(s.metin()).not.toContain(BELIRSIZ);
 });
 
-test("KARŞIT B-6.32: böbrek dokusu görülmese de taş tespit edildiyse bulgu rozeti çizilir (yeşil yok, belirsiz notu yok)", async () => {
+test("KARŞIT B-6.32: böbrek dokusu görülmese de taş tespit edildiyse bulgu başlığı çizilir ('bulgu yok' yok, belirsiz notu yok)", async () => {
   await ctAnalizi(1, 0, 0);
-  expect(s.metin()).toContain("⚠ 1 böbrek taşı bulgusu");
+  expect(ctBasligi()).toBe("Böbrek taşı bulgusu");
   expect(s.metin()).not.toContain(YESIL);
   expect(s.metin()).not.toContain(BELIRSIZ);
 });
 
-test("KARŞIT B-6.32: böbrek + taş + kist birlikte — bulgu rozeti (taş önde), yeşil / belirsiz notu yok", async () => {
+test("KARŞIT B-6.32: böbrek + taş + kist birlikte — bulgu başlığı (taş önde), 'bulgu yok' / belirsiz notu yok", async () => {
   await ctAnalizi(1, 2, 1);
-  expect(s.metin()).toContain("⚠ 1 böbrek taşı + 1 kist bulgusu");
+  expect(ctBasligi()).toBe("Böbrek taşı + böbrek kisti bulgusu");
   expect(s.metin()).not.toContain(YESIL);
   expect(s.metin()).not.toContain(BELIRSIZ);
 });
@@ -202,6 +206,6 @@ test("SINIR B-6.31: `guvenilir` alanı YOK — 'güvenilir değil' uyarısı Ç�
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Değerlendir");
   await s.bosalt(10);
-  expect(s.metin()).toContain("EN OLASI 3 DURUM"); // ARA: hekim modülünün sonuç kutusu çizildi
+  expect(rowLabels("ses-olasiliklar").length).toBeGreaterThan(0); // ARA: hekim modülünün sonuç kutusu çizildi
   expect(s.metin()).not.toContain("Bu sonuç güvenilir değil");
 });

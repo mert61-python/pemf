@@ -408,7 +408,7 @@ export function AiHubScreen() {
   // BG38: ekrana dönünce, değerlendirmesi süren ya da bitip görülmemiş modül AÇIK gelir. Yukarıdaki temizlikten SONRA okunur →
   // önceki hastanın modülü yeni hastada açılmaz.
   const [aktif, setAktif] = useState<AiModule | null>(() => UCUSLU_MODULLER.find(([, anahtar]) => ucusVar(anahtar))?.[0] ?? null);
-  const [gelismisAcik, setGelismisAcik] = useState(false);
+  const [gelismisAcik, setGelismisAcik] = useState(aktif === "segmentation"); // listeye dönünce modülün satırı görünsün
   // Hasta seçilmeden dokunulan modül: hayvan seçimi onun yerinde açılır, seçilince o modül gelir.
   const [istenen, setIstenen] = useState<AiModule | null>(null);
   const oncekiIstenen = useRef<AiModule | null>(null);
@@ -1005,7 +1005,7 @@ function EvAgriSonucu({ result, ad, kayit, onKayit }: { result: AiResult; ad?: s
   const yuzYok = bant === "tespitYok";
   const veterinerGerekir = fgsVeterinerGerekir(bant);
   // D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. INC-B-34 (2) G5b4a-01:
-  // nokta görünürlüğü doğrulanmadıysa ilk satır güvence DEĞİL, nötr cümle; uyarı puanın hemen altında, soluk değil. INC-B-37 (2): öneri de
+  // nokta görünürlüğü doğrulanmadıysa ilk satır güvence DEĞİL, nötr cümle; uyarı puandan ÖNCE, soluk değil. INC-B-37 (2): öneri de
   // "Oldukça rahat görünüyor!" demez.
   const noktaDogrulanmadi = !yuzYok && !!result.nokta_gorunurlugu_dogrulanmadi;
   const guvenceNotr = noktaDogrulanmadi && bant === "agriYok";
@@ -1021,6 +1021,7 @@ function EvAgriSonucu({ result, ad, kayit, onKayit }: { result: AiResult; ad?: s
       sonuc={result}
       baslik={evBasligi(ad)}
       headline={guvenceNotr ? t("ai.fgs.agriYokDogrulanmadi") : evFgsOzeti(bant)}
+      caution={noktaDogrulanmadi ? <Text testID="pet-fgs-nokta-uyarisi" style={styles.metin}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}
       score={yuzYok ? undefined : { value: result.fgs_total!, max: 10, label: t("ai.hayvanSahibi.agriSkoru") }}
       // BG100: yüz bulunamadıysa ortada değerlendirme yok → "ön değerlendirmedir" denmez.
       cekince={yuzYok ? t("ai.hayvanSahibi.kararHekimin") : t("ai.ses.onDegerlendirmeNotu")}
@@ -1028,7 +1029,6 @@ function EvAgriSonucu({ result, ad, kayit, onKayit }: { result: AiResult; ad?: s
       onKayit={onKayit}
       eylemler={yuzYok ? null : <VeterinereGonder kayit={kayit} vurgulu={!veterinerGerekir} />}
     >
-      {noktaDogrulanmadi ? <Text testID="pet-fgs-nokta-uyarisi" style={styles.metin}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}
       <View style={veterinerGerekir ? styles.agriKutusu : null}>
         <Text testID="pet-fgs-oneri" style={veterinerGerekir ? styles.agriMetni : styles.metin}>{oneri}</Text>
       </View>
@@ -1059,7 +1059,7 @@ const catSoundAdvice = (sinif: string | undefined): { title: string; text: strin
   Angry: { title: i18n.t("ai.ses.oneri.kizgin.baslik"), text: i18n.t("ai.ses.oneri.kizgin.metin") },
   Fighting: { title: i18n.t("ai.ses.oneri.kavga.baslik"), text: i18n.t("ai.ses.oneri.kavga.metin") },
   Paining: { title: i18n.t("ai.ses.oneri.agri.baslik"), text: i18n.t("ai.ses.oneri.agri.metin") },
-} as Record<string, { title: string; text: string }>)[sinif ?? ""] ?? { title: sinif ?? "", text: i18n.t("ai.ses.analizEdildi") };
+} as Record<string, { title: string; text: string }>)[sinif ?? ""] ?? { title: sinif || i18n.t("ai.gorsel.tamamlandi"), text: i18n.t("ai.ses.analizEdildi") };
 
 /** Ses kaydının yeri: kaydederken sayaç yerine durum, ses varken dalgası, yokken boş alan. */
 function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { kaydediyor: boolean; kaynak: string | Blob | null; ad: string; bosBaslik: string; bosIpucu: string; children?: ReactNode }) {
@@ -1224,7 +1224,7 @@ function SonucPaneli({ sonuc, baslik, cekince, eylemler, onKayit, ...panel }: Om
   const { t } = useTranslation();
   const genel = useCekince();
   return (
-    <View>
+    <View testID="ai-sonuc">
       <ResultAnchor of={sonuc} />
       <ResultPanel {...panel} title={baslik ?? t("ai.ortak.sonuc")} disclaimer={cekince ?? genel} actions={<>{eylemler}<GecmisKaydi sonuc={sonuc} onDegis={onKayit} /></>} />
     </View>
@@ -1273,7 +1273,7 @@ function SonAnalizler() {
   const { selectedPatient } = useAppNav();
   const modulBul = useModulBul();
   const kayitlar = useRecentAnalyses({ patient: selectedPatient });
-  return <PatientAnalysesPanel testID="son-analizler" title={t("ai.hayvanSahibi.sonAnaliz", { ad: selectedPatient?.name ?? "" })} records={latestPerModule(kayitlar, 3)} lookup={modulBul} />;
+  return <PatientAnalysesPanel testID="son-analizler" title={t("ai.hayvanSahibi.sonAnaliz", { ad: selectedPatient?.name })} records={latestPerModule(kayitlar, 3)} lookup={modulBul} />;
 }
 
 /** Yanıt beklenirken sonucun yeri: ne beklendiği, geçen süre, ilk kullanımda modelin hazırlandığı. */
@@ -2605,6 +2605,8 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
       </SonucPaneli>
     );
   }
+  // Tanınan alan yok (sayım gelmedi): sonuç uydurulmaz ("hücre bulunamadı" denmez).
+  if (!result.counts) return <SonucPaneli sonuc={result} headline={t("ai.gorsel.tamamlandi")} />;
   // ── Retikülosit ──
   const sayi = (k: string) => Number(result.counts?.[k] || 0);
   const ret = sayi("punctate reticulocyte") + sayi("aggregate reticulocyte");
@@ -2626,6 +2628,9 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
     </SonucPaneli>
   );
 }
+
+/** Sunucunun sayısı arayüz dilinin ondalık ayracıyla, basamağı değişmeden ("29,3" / "29.3"). */
+const yerelSayi = (v: number): string => (i18n.language === "en" ? String(v) : String(v).replace(".", ","));
 
 /** Ondalık ayracı arayüz dilinde ("4,2" / "4.2"). */
 const ondalik = (v: number, basamak: number): string => (i18n.language === "en" ? v.toFixed(basamak) : v.toFixed(basamak).replace(".", ","));
@@ -3468,16 +3473,19 @@ function PetriSonucu({ result }: { result: AiResult }) {
   }
   const piksel = result.method === "pixel";
   const birim = piksel ? "px" : "mm";
-  const nc = result.n_cancer || 0;
+  const kuyular = result.wells || [];
+  // Sayı gelmezse kuyu listesinden sayılır (başlıkta boş sayı ya da "hepsi sağlıklı" çıkmasın).
+  const nWells = result.n_wells ?? kuyular.length;
+  const nc = result.n_cancer ?? kuyular.filter(kanserMi).length;
+  const saglam = result.n_healthy ?? nWells - nc;
   // UX-044: kanser eşikleri kontrol kuyucuğuyla doğrulanmadıysa (sunucu VARSAYIM `kanser_esikleri`) başlık KESİN konuşmaz.
   const dogrulanmamis = !!result.pemf_kapisi?.varsayimlar?.some((v) => v?.kod === "kanser_esikleri");
   // BG55: sonucu bilinen kontrol kuyucuğu yanlış sınıflandıysa kanser / sağlıklı sayıları bu plakada anlamsız → sayı başlıkta yazmaz.
   const kontrolYanlis = !!result.pemf_kapisi?.nedenler?.some((n) => n === "control_cancer_missed" || n === "control_healthy_flagged");
-  const sayilar = { count: result.n_wells, nc, n_healthy: result.n_healthy };
-  const baslik = kontrolYanlis ? t("ai.petri.sonuc.baslikKontrolYanlis", { count: result.n_wells })
+  const sayilar = { count: nWells, nc, n_healthy: saglam };
+  const baslik = kontrolYanlis ? t("ai.petri.sonuc.baslikKontrolYanlis", { count: nWells })
     : nc > 0 ? (dogrulanmamis ? t("ai.petri.sonuc.baslikDogrulanmamis", sayilar) : t("ai.petri.sonuc.baslik", sayilar))
       : dogrulanmamis ? t("ai.petri.sonuc.baslikKanserYokDogrulanmamis", sayilar) : t("ai.petri.sonuc.hepsiSaglikli", sayilar);
-  const kuyular = result.wells || [];
   const eksik = ortakEksikler(kuyular);
   const ad = (w: AiWell, i: number) => String(w.well_id ?? i + 1);
   const sinif = (w: AiWell) => (kanserMi(w) ? t("ai.petri.kanser") : t("kontrol.efield.saglikli"));
@@ -3509,7 +3517,7 @@ function PetriSonucu({ result }: { result: AiResult }) {
       </Text>
       <CountRow
         testID="petri-ozet"
-        items={[{ label: t("ai.petri.kuyu"), value: result.n_wells ?? "—" }, { label: t("ai.petri.kanser"), value: result.n_cancer ?? "—" }, { label: t("kontrol.efield.saglikli"), value: result.n_healthy ?? "—" }]}
+        items={[{ label: t("ai.petri.kuyu"), value: nWells }, { label: t("ai.petri.kanser"), value: nc }, { label: t("kontrol.efield.saglikli"), value: saglam }]}
       />
       {kuyular.length ? <WellGrid testID="petri-plaka" cells={kuyular.map((w, i) => ({ key: String(i), name: ad(w, i), label: sinif(w), flagged: kanserMi(w) }))} /> : null}
       {nc > 0 ? (
@@ -3668,11 +3676,13 @@ function SecilenDosya({ ad }: { ad: string }) {
 function RnaSonucu({ result }: { result: AiResult }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  const kirc = (result.predictions || []).filter((p) => p.prediction === "KIRC").length;
+  const ornekler = result.predictions || [];
+  const kirc = ornekler.filter((p) => p.prediction === "KIRC").length;
+  const n_patients = result.n_patients ?? ornekler.length;
   return (
-    <SonucPaneli sonuc={result} headline={kirc > 0 ? t("ai.rna.sonuc.kircVar", { kirc, n_patients: result.n_patients }) : t("ai.rna.sonuc.kircYok")} note={t("ai.rna.nokta2")}>
+    <SonucPaneli sonuc={result} headline={kirc > 0 ? t("ai.rna.sonuc.kircVar", { kirc, n_patients }) : t("ai.rna.sonuc.kircYok")} note={t("ai.rna.nokta2")}>
       <Text style={styles.metin}>{kirc > 0 ? t("ai.rna.sonuc.kircVarMetin") : t("ai.rna.sonuc.kircYokMetin")}</Text>
-      <CountRow items={[{ label: t("ai.rna.hastaSayisi"), value: result.n_patients ?? "—" }]} />
+      <CountRow items={[{ label: t("ai.rna.hastaSayisi"), value: n_patients }]} />
       {result.xai_error ? <BilgiNotu testID="xai-uretilemedi" metin={result.xai_error} /> : null}
     </SonucPaneli>
   );
@@ -3814,7 +3824,7 @@ function KidneyDiseaseModule() {
     >
       <Panel>
         <Section title={t("ai.ckd.laboratuvar")}>
-          <ResponsiveGrid minItemWidth={150} sutunSecenekleri={[1, 2, 3, 4, 5]}>
+          <ResponsiveGrid minItemWidth={150} sutunSecenekleri={[1, 2, 3, 5]}>
             {CKD_NUMERIC.map(({ k, label, ornek }) => (
               <TextField
                 key={k} label={t(label as never)} accessibilityLabel={t(label as never)} keyboardType="numeric"
@@ -4014,7 +4024,7 @@ function SesSonucu({ result }: { result: AiResult }) {
           <Text style={styles.metin}>{text}</Text>
           <ProbabilityBars
             testID="ses-olasiliklar" title={t("ai.ses.enOlasi3")}
-            items={(result.top_k || []).map((k, i) => ({ key: k.class, label: sesSinifAdi(k.class), value: k.prob, text: yuzdeMetni(k.prob), strong: i === 0 }))}
+            items={(result.top_k || []).map((k, i) => ({ key: k.class, label: sesSinifAdi(k.class), value: k.prob || 0, text: yuzdeMetni(k.prob || 0), strong: i === 0 }))}
           />
         </>
       )}
@@ -4149,7 +4159,7 @@ function CtSonucu({ result }: { result: AiResult }) {
       note={tespitler.length ? t("ai.ct.guvenNotu") : undefined}
     >
       {dusukGuven ? <Text style={styles.metin}>{t("ai.ct.dusukGuven")}</Text> : null}
-      {doku > 0 ? null : <Text style={styles.metin}>{t("ai.ct.bulguDegerlendirilemedi")}</Text>}
+      {doku > 0 || parcalar ? null : <Text style={styles.metin}>{t("ai.ct.bulguDegerlendirilemedi")}</Text>}
       {satirlar.length ? <FindingList testID="ct-tespitler" rows={satirlar} /> : null}
     </SonucPaneli>
   );
@@ -4255,7 +4265,7 @@ function PatolojiSonucu({ result }: { result: AiResult }) {
       <Text style={styles.ikincil}>{t("ai.patoloji.tahmin", { yuzde: yuzdeMetni(result.top_1_prob || 0) })}</Text>
       <ProbabilityBars
         testID="patoloji-dereceler"
-        items={[...(result.top_k || [])].sort((a, b) => a.class.localeCompare(b.class)).map((k) => ({ key: k.class, label: dereceAdi(k.class), value: k.prob, text: yuzdeMetni(k.prob), strong: k.class === derece }))}
+        items={[...(result.top_k || [])].sort((a, b) => a.class.localeCompare(b.class)).map((k) => ({ key: k.class, label: dereceAdi(k.class), value: k.prob || 0, text: yuzdeMetni(k.prob || 0), strong: k.class === derece }))}
       />
     </SonucPaneli>
   );
@@ -4442,18 +4452,8 @@ function ScratchModule() {
     setResult(null); setYenidenGerek(false);
   };
 
-  /**
-   * Girdi önizlemesinin kaynağı — TEK yerde türetilir.
-   *  · png/jpg/webp/bmp: yerel dosya URI'si (anında görünür)
-   *  · tif/tiff: tarayıcı render EDEMEZ → analizden sonra sunucunun JPEG'i
-   *  · seçim yok: önizleme yok
-   */
-  const onizlemeKaynagi = (() => {
-    if (!dosya) return null;
-    if (/\.(png|jpe?g|webp|bmp)$/i.test(dosya.name) && dosya.uri) return dosya.uri;
-    if (result?.input_image_base64) return `data:image/jpeg;base64,${result.input_image_base64}`;
-    return null;
-  })();
+  /** Sonuçtan önceki önizleme: png / jpg / webp / bmp hemen görünür. TIF'i tarayıcı çizemez; o, sonuçla gelen [Orijinal] sekmesinde görünür. */
+  const onizleme = dosya?.uri && /\.(png|jpe?g|webp|bmp)$/i.test(dosya.name) ? { ad: dosya.name, uri: dosya.uri } : null;
 
   const analiz = () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
@@ -4521,15 +4521,15 @@ function ScratchModule() {
           <Text style={styles.kucuk}>{t(seciliGorsel.not as never)}</Text>
           {result?.uyari ? null : <BilgiNotu metin={t("ai.scratch.goruntuIciNot")} />}
         </>
-      ) : onizlemeKaynagi ? (
+      ) : onizleme ? (
         <Image
-          testID="sc-onizleme" accessibilityLabel={t("ai.scratch.onizlemeEtiketi", { ad: dosya?.name ?? "" })} source={{ uri: onizlemeKaynagi }}
+          testID="sc-onizleme" accessibilityLabel={t("ai.scratch.onizlemeEtiketi", { ad: onizleme.ad })} source={{ uri: onizleme.uri }}
           style={[styles.xaiStage, { height: sahneH }]} resizeMode="contain"
         />
       ) : (
         <EmptyStage icon={ImageIcon} title={dosya ? dosya.name : t("ai.gorsel.bos.yara")} hint={dosya ? t("ai.scratch.tifNotu") : t("ai.gorsel.bos.yaraIpucu")} />
       )}
-      {dosya && (seciliGorsel || onizlemeKaynagi) ? <SecilenDosya ad={dosya.name} /> : null}
+      {dosya && (seciliGorsel || onizleme) ? <SecilenDosya ad={dosya.name} /> : null}
     </ModuleWorkspace>
   );
 }
@@ -4538,7 +4538,7 @@ function ScratchModule() {
 function YaraSonucu({ result, eskiAyar, kayitlar }: { result: AiResult; /** Ayar değişti, sonuç eski ayara ait. */ eskiAyar: boolean; kayitlar: ScratchKayit[] }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  const olcu = (v: number | undefined, birim = ""): string => (v == null ? "—" : `${i18n.language === "en" ? v : String(v).replace(".", ",")}${birim}`);
+  const olcu = (v: number | undefined, birim = ""): string => (v == null ? "—" : `${yerelSayi(v)}${birim}`);
   const { closure: kapanma } = result;
   const [onceki, son] = kayitlar.slice(-2);
   const uyarilar = (
@@ -4582,7 +4582,7 @@ function YaraFarki({ onceki, son }: { onceki: ScratchKayit; son: ScratchKayit })
     <View testID="scratch-fark" style={styles.dikey}>
       <Text style={[styles.kalin, fark > 0 ? styles.iyi : fark < 0 ? styles.uyari : null]}>{t("ai.scratch.delta", { isaret: fark > 0 ? "+" : "", fark: ondalik(fark, 1) })}</Text>
       <Text style={styles.kucuk}>
-        {t("ai.scratch.karsilastirmaSatiri", { e1: onceki.etiket, p1: onceki.closure_pct, e2: son.etiket, p2: son.closure_pct, g1: onceki.mean_gap_um, g2: son.mean_gap_um })}
+        {t("ai.scratch.karsilastirmaSatiri", { e1: onceki.etiket, p1: yerelSayi(onceki.closure_pct), e2: son.etiket, p2: yerelSayi(son.closure_pct), g1: yerelSayi(onceki.mean_gap_um), g2: yerelSayi(son.mean_gap_um) })}
       </Text>
     </View>
   );

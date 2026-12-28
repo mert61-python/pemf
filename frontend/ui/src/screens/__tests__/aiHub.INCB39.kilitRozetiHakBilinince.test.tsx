@@ -51,6 +51,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 const T = (a: string, p?: object) => i18n.t(a as never, p as never) as unknown as string;
 type U = ReturnType<typeof render>;
@@ -138,7 +139,8 @@ describe("INC-B-39 — kilit rozeti yalnız hak BİLİNİNCE", () => {
       expect(kilitliAd(u)).toHaveLength(0);
       expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
       await act(async () => { fireEvent.press(yalinAd(u)[0]); });
-      expect(u.queryAllByText(T("ai.fantom.baslik")).length).toBeGreaterThan(0);
+      expect(isModuleOpen(u, T("ai.modul.fantomTumor.ad"))).toBe(true);
+      expect(u.getByText(T("ai.fantom.aciklama"))).toBeTruthy();
     });
 
   it("eklentisi olana ve hakkı bilinmeyene kilit bilgisi SORULMAZ; ekran kapandıktan sonra gelen yanıt yok sayılır", async () => {

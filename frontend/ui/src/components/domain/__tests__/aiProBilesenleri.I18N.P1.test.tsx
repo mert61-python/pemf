@@ -505,24 +505,24 @@ describe("AiSpecApprovalModal", () => {
   it("TR (araştırma): göç öncesiyle aynı başlık / lead / ölçüler / açıklama satırları", () => {
     const m = metin(ciz());
     for (const s of [
-      "AI Seans Önerisi — Fantom Tümör · Tümör 1",
+      "Seans önerisi — Fantom Tümör · Tümör 1",
       "Araştırma amaçlı model tahmini",
-      "Deney seansı onaylanmadan başlamaz. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
+      "Deney seansı onaylanmadan başlamaz. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
       "Örnek",
       "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)",
       "Süre",
       "20 dk",
       "Sürülen bobin",
       "2/3",
-      "Konum (mm): x 1,5 · y 2,5 · z 3,0",
+      "Konum (mm)",
+      "x 1,5 · y 2,5 · z 3,0",
       "3B konum: kabin işaretiyle doğrulandı",
-      "Otomatik seçim bu hedefe mühürlendi: seans boyunca yalnız «Tümör 1» sürülür; hedef kaybolursa sürüş durur.",
-      "Lokalizasyon güveni: %40 — DÜŞÜK, konumu doğrulayın",
-      "%30.0",
-      "%12.5",
-      "%0.0",
-      "Bobin",
-      "Faz",
+      "Otomatik seçilen hedef mühürlendi: seans boyunca yalnız Tümör 1 sürülür; hedef kaybolursa sürüş durur.",
+      "Lokalizasyon güveni düşük (%40) — konumu doğrulayın.",
+      "Bobin duty (%)",
+      "30 · 12,5 · 0",
+      "Faz (°)",
+      "0 · 10 · 20",
     ]) {
       expect(m).toContain(s);
     }
@@ -538,24 +538,24 @@ describe("AiSpecApprovalModal", () => {
     const u = ciz();
     const m = metin(u);
     for (const s of [
-      "AI Session Recommendation — Tumor Phantom · Tümör 1",
+      "Session recommendation — Tumor Phantom · Tümör 1",
       "Model estimate for research purposes",
-      "An experiment session does not start without approval. Review the parameters below and approve, or reject with a reason.",
+      "An experiment session does not start without approval. Review the values and approve, or reject with a reason.",
       "Sample",
       "— not selected (saved without being linked to a record)",
       "Duration",
       "20 min",
       "Driven coils",
       "2/3",
-      "Position (mm): x 1.5 · y 2.5 · z 3.0",
+      "Position (mm)",
+      "x 1.5 · y 2.5 · z 3.0",
       "3D position: verified with the cabin marker",
-      "The automatic selection was sealed to this target: only «Tümör 1» is driven during the session; if the target is lost, driving stops.",
-      "Localization confidence: 40% — LOW, verify the position",
-      "30.0%",
-      "12.5%",
-      "0.0%",
-      "Coil",
-      "Phase",
+      "The automatically selected target is sealed: only Tümör 1 is driven during the session; if the target is lost, driving stops.",
+      "Localization confidence is low (40%) — verify the position.",
+      "Coil duty (%)",
+      "30 · 12.5 · 0",
+      "Phase (°)",
+      "0 · 10 · 20",
     ]) {
       expect(m).toContain(s);
     }
@@ -586,13 +586,13 @@ describe("AiSpecApprovalModal", () => {
 
   it("kedi (araştırma değil): lead 'Otonom seans' ve hasta etiketi; EN 'An autonomous session' / 'Patient'", async () => {
     let m = metin(ciz({ specs: { ...SPECS, model: "kedi", patient_name: "Tekir" }, meta: {} }));
-    expect(m).toContain("AI Seans Önerisi");
-    expect(m).toContain("Otonom seans onaylanmadan başlamaz. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.");
+    expect(m).toContain("Seans önerisi");
+    expect(m).toContain("Otonom seans onaylanmadan başlamaz. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.");
     expect(m).toContain("Hasta");
     expect(m).toContain("Tekir");
     await enYap();
     m = metin(ciz({ specs: { ...SPECS, model: "kedi", patient_name: "Tekir" }, meta: {} }));
-    expect(m).toContain("An autonomous session does not start without approval. Review the parameters below and approve, or reject with a reason.");
+    expect(m).toContain("An autonomous session does not start without approval. Review the values and approve, or reject with a reason.");
     expect(m).toContain("Patient");
   });
 

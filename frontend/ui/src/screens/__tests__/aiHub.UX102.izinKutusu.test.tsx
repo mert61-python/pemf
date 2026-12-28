@@ -60,6 +60,7 @@ import i18n from "i18next";
 import * as ImagePicker from "expo-image-picker";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { openSection } from "./aiHubNavigation";
 
 afterEach(async () => {
   mockMode = "veterinarian";
@@ -167,6 +168,7 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
     await act(async () => {});
+    await act(async () => { openSection(u, "ses"); });
     expect(u.queryByTestId("izin-nedeni-mikrofon")).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
     expect(u.queryByTestId(KUTU)).not.toBeNull();
@@ -176,6 +178,7 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
   it("ev sahibi ses kartı: retten sonra izin verilirse kayıt başlar → kutu ve neden satırı kalkar", async () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
+    openSection(u, "ses");
     await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
     expect(u.queryByTestId(KUTU)).not.toBeNull();
     mockMikrofon = true;

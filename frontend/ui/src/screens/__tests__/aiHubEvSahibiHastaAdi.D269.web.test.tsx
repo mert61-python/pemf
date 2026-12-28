@@ -45,6 +45,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import { aiLogGovdeleri, aparat, cihazSahteleriniKur, cihazSahteleriniSok, hastaSec, kurAiHub, Sahne } from "./aiHubAparati";
+import { openSection } from "./aiHubNavigationWeb";
 
 const SAHIP = "sahip@ev.com";
 const HASTALAR = [
@@ -92,6 +93,7 @@ it("KRİTİK D2.69: ev sahibi FGS analizi /ai/log'a seçili hastanın ADI ve Kİ
 
 it("KRİTİK D2.69: ev sahibi SES analizi /ai/log'a seçili hastanın ADI ve KİMLİĞİYLE yazılır", async () => {
   await evSahibiMiaIle();
+  await openSection("ses");
   aparat.dosyaSiradaki = new File([new Uint8Array([9, 9])], "mia.wav", { type: "audio/wav" });
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Sesi değerlendir");
@@ -104,6 +106,7 @@ it("KRİTİK D2.69: ev sahibi SES analizi /ai/log'a seçili hastanın ADI ve Kİ
 
 it("KRİTİK D2.69: ev sahibi HASTALIK analizi /ai/log'a seçili hastanın ADI ve KİMLİĞİYLE yazılır", async () => {
   await evSahibiMiaIle();
+  await openSection("belirti");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");

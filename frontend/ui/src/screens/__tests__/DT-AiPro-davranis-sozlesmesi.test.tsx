@@ -11,6 +11,7 @@ import React from "react";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { AiSpecApprovalModal } from "@/components/domain/AiSpecApprovalModal";
 import { T } from "./davranisAparati";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 type Oneri = {
   specs: { coil_ids: number[]; D: number[]; P: number[]; model: string } & Record<string, unknown>;
@@ -43,16 +44,12 @@ it("KRITIK akış 5 — AI Pro onay penceresi her bobinin duty / faz'ını sunuc
     }),
   );
   fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
-  // Tablo ekranda okunduğu sırayla: başlık (bobin / duty / faz), sonra her bobin satırı (bobin, duty, faz).
-  const hucreler = within(u.getByTestId("ai-onay-tablo")).getAllByText(/./).map((x) => [x.props.children].flat().join(""));
-  const satirlar = hucreler.slice(3);
-  expect(satirlar).toEqual(
-    y.specs.coil_ids.flatMap((bobin, i) => [
-      String(bobin),
-      T("ai.ortak.yuzde", { deger: (y.specs.D[i] * 100).toFixed(1) }),
-      `${y.specs.P[i].toFixed(0)}°`,
-    ]),
-  );
+  // Ayrıntı satırları bobin sırasıyla (1 → 7): duty en çok bir ondalık, faz tam derece.
+  const satirlar = within(u.getByTestId("ai-onay-tablo"));
+  const degerler = (id: string, ad: string) => textOf(satirlar.getByTestId(id)).slice(ad.length + 1).split(" · ").map((x) => Number(x.replace(",", ".")));
+  expect(y.specs.coil_ids).toEqual(y.specs.coil_ids.map((_, i) => i + 1));
+  expect(degerler("ai-onay-duty", T("ai.pro.onay.dutySatiri"))).toEqual(y.specs.D.map((d) => Number((d * 100).toFixed(1))));
+  expect(degerler("ai-onay-faz", T("ai.pro.onay.fazSatiri"))).toEqual(y.specs.P.map((p) => Number(p.toFixed(0))));
   expect(Math.max(...y.specs.D)).toBeLessThanOrEqual(0.5); // plan kuralı: duty ≤ %50
   expect(y.surusAcik).toBe(true);
   await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });

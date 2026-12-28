@@ -72,7 +72,7 @@ describe("DA-14 — kayıtlı yaş ve kilo formda hazır", () => {
   it("KRİTİK: yaş ve kilo dolu gelir (TR'de virgüllü), nabız / ateş boş; gövdeye SAYI olarak gider", async () => {
     const u = ac({ id: "h1", name: "Zeytin", age: "3", weight: "4.5" });
     expect([deger(u, "Yaş"), deger(u, "Kilo (kg)")]).toEqual(["3", "4,5"]);
-    expect(u.getByLabelText(/^Ateş/).props.value).toBe("");
+    expect(u.getByLabelText("Ateş (°C)").props.value).toBe("");
     await degerlendir(u);
     expect((mockPost.mock.calls.at(-1) as unknown[]).slice(0, 2)).toMatchObject(["/ai/disease", { age: 3, weight: 4.5 }]);
   });
@@ -87,10 +87,10 @@ describe("DA-14 — kayıtlı yaş ve kilo formda hazır", () => {
     const h = { id: "h4", name: "Fındık", age: "3" };
     const u = ac(h);
     fireEvent.changeText(u.getByLabelText("Yaş"), "5");
-    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39,2");
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), "39,2");
     u.unmount();
     const v = ac(h);
-    expect([deger(v, "Yaş"), v.getByLabelText(/^Ateş/).props.value]).toEqual(["5", "39,2"]);
+    expect([deger(v, "Yaş"), v.getByLabelText("Ateş (°C)").props.value]).toEqual(["5", "39,2"]);
   });
 
   it("EN: ondalık noktalı gelir", async () => {
@@ -110,13 +110,13 @@ describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
   it("KRİTİK: kilo kayıttan geldiyse 'kilo ~4 kg' denmez", async () => {
     const u = ac({ id: "o1", name: "Minnoş", age: "7", weight: "4.8" });
     await degerlendir(u);
-    expect(not(u)).toBe("ℹ️ Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.");
+    expect(not(u)).toContain("Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur.");
   });
 
   it("yalnız kilo eksikse yalnız kilo", async () => {
     const u = ac({ id: "o2", name: "Boncuk" });
-    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39");
-    fireEvent.changeText(u.getByLabelText(/^Nabız/), "150");
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), "39");
+    fireEvent.changeText(u.getByLabelText("Nabız (atım/dk)"), "150");
     await degerlendir(u);
     expect(not(u)).toContain("kullanıldı: kilo ~4 kg. ");
   });
@@ -124,7 +124,7 @@ describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
   it("üçü de yazıldıysa not çizilmez; ekrandan çıkıp dönünce doğru kalır", async () => {
     const h = { id: "o3", name: "Zeytin", weight: "4.5" };
     const u = ac(h);
-    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39");
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), "39");
     await degerlendir(u);
     expect(not(u)).toContain("kullanıldı: nabız ~140. ");
     u.unmount();
@@ -133,8 +133,8 @@ describe("DA-14 — ortalama notu yalnız YAZILMAYAN değerleri sayar", () => {
 
   it("KARŞIT: üç değer de yazıldıysa not yok", async () => {
     const u = ac({ id: "o4", name: "Duman", weight: "4.5" });
-    fireEvent.changeText(u.getByLabelText(/^Ateş/), "39");
-    fireEvent.changeText(u.getByLabelText(/^Nabız/), "150");
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), "39");
+    fireEvent.changeText(u.getByLabelText("Nabız (atım/dk)"), "150");
     await degerlendir(u);
     expect(u.getByText(/En olası/)).toBeTruthy();
     expect(not(u)).toBeUndefined();
@@ -155,7 +155,7 @@ it("KRİTİK (DA-21): sonuç kartında 'Geçmişe kaydet' işareti çıkar — k
 describe("BG9 — ondalık virgül", () => {
   it.each([["39,5", 39.5], ["39.5", 39.5], [" 38 ", 38]])("KRİTİK: ateş %s kabul edilir, modele %s gider", async (yazilan, giden) => {
     const u = ac({ id: `v${yazilan}`, name: "Pamuk" });
-    fireEvent.changeText(u.getByLabelText(/^Ateş/), yazilan);
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), yazilan);
     mockTost.mockClear(); mockPost.mockClear();
     await degerlendir(u);
     expect(mockTost).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe("BG9 — ondalık virgül", () => {
 
   it.each(["55", "otuz"])("KARŞIT: %s hâlâ reddedilir, istek gitmez", async (yazilan) => {
     const u = ac({ id: `r${yazilan}`, name: "Pamuk" });
-    fireEvent.changeText(u.getByLabelText(/^Ateş/), yazilan);
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), yazilan);
     mockTost.mockClear(); mockPost.mockClear();
     await degerlendir(u);
     expect(mockTost.mock.calls[0][1]).toBe("error");

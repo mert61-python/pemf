@@ -147,9 +147,9 @@ describe("Böbrek RNA (CSV)", () => {
     web.dosyaSiradaki = CSV();
     await metneBas(s, T("ai.rna.csvSec"));
     expect(web.acilanSeciciler).toEqual([{ accept: ".csv,text/csv", capture: null }]);
-    expect(s.metin()).toContain("📄 kirc_genler.csv");
+    expect(s.metin()).toContain("kirc_genler.csv");
     expect(s.metin()).toContain(T("ai.rna.baskaCsv"));
-    await metneBas(s, `☐${T("ai.rna.genleriGoster")}`);
+    await metneBas(s, T("ai.rna.genleriGoster"));
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     const a = alanlar(postlar("/ai/rna/kidney")[0].govde);
     expect((a.file as File).name).toBe("kirc_genler.csv");
@@ -174,9 +174,7 @@ describe("Böbrek RNA (CSV)", () => {
 
 // ─────────────────────────── Böbrek Hastalığı ───────────────────────────
 describe("Böbrek Hastalığı (form)", () => {
-  /** CKD_NUMERIC sırası: age bp sg al su bgr bu sc sod pot hemo pcv wc rc. */
-  const SAYI_SIRA = ["age", "bp", "sg", "al", "su", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc"];
-  const sayiAlani = (k: string) => Array.from(document.querySelectorAll('input[placeholder="—"]'))[SAYI_SIRA.indexOf(k)] as HTMLInputElement;
+  const sayiAlani = (k: string) => document.querySelector(`input[aria-label="${T(k === "age" ? "hasta.form.yasEtiketi" : `ai.ckd.alan.${k}`)}"]`) as HTMLInputElement;
   async function cekirdekDoldur() {
     for (const [k, v] of [["age", "7"], ["sg", "1,02"], ["al", "1"], ["bu", "40"], ["sc", "1,2"], ["hemo", "13"]] as const) {
       await alanaYaz(sayiAlani(k), v);
@@ -242,10 +240,8 @@ describe("Yara Kapanma (scratch)", () => {
   const blobUrl = (icerik: string) => URL.createObjectURL(new Blob([icerik], { type: "image/png" }));
   async function dosyaSecildi(uri: string, name: string) {
     belgeSec.mockResolvedValueOnce({ canceled: false, assets: [{ uri, name }] });
-    await metneBas(s, dugmeMetni());
+    await metneBas(s, T("ai.scratch.dosyaSec"));
   }
-  /** Dosya düğmesinin o anki metni (seçim yokken "Dosya seç", sonra dosya adı). */
-  let dugmeMetni = () => T("ai.scratch.dosyaSec");
 
   it("iptal → değişmez; blob: seçim analizde blob'dan ÖZGÜN adıyla gider; yeni seçim eskisini bırakır; yön/objektif/ısı haritası gider", async () => {
     ozel = (y, _g, m) =>
@@ -256,15 +252,14 @@ describe("Yara Kapanma (scratch)", () => {
     expect(belgeSec).toHaveBeenCalledTimes(1);
     expect(s.metin()).toContain(T("ai.scratch.dosyaSec"));
     const u1 = blobUrl("YARA-0");
-    dugmeMetni = () => T("ai.scratch.dosyaSec");
     await dosyaSecildi(u1, "yara_0s.png");
+    expect(s.metin()).toContain("yara_0s.png");
     const u2 = blobUrl("YARA-24");
-    dugmeMetni = () => "yara_0s.png";
     await dosyaSecildi(u2, "yara_24s.tif");
     expect(web.serbestBirakilan).toContain(u1);
     await metneBas(s, T("ai.scratch.yatay"));
     await metneBas(s, "20×");
-    await metneBas(s, `☐${T("ai.scratch.isiHaritasiUret")}`);
+    await metneBas(s, T("ai.scratch.isiHaritasiUret"));
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     const a = alanlar(postlar("/ai/vision/scratch")[0].govde);
     expect((a.file as File).name).toBe("yara_24s.tif");
@@ -277,7 +272,6 @@ describe("Yara Kapanma (scratch)", () => {
     const BASARI = { status: "success", n_cells: 120, closure: { closure_pct: 42, mean_gap_um: 300, max_gap_um: 500 }, closure_image_base64: "Q0w=" };
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/scratch" ? [200, BASARI] : undefined);
     await moduluAc("researcher", "ai.modul.yaraKapanma.ad");
-    dugmeMetni = () => T("ai.scratch.dosyaSec");
     await dosyaSecildi(blobUrl("YARA-A"), "yara_a.png");
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(s.metin()).toContain("300 µm");
@@ -289,7 +283,7 @@ describe("Yara Kapanma (scratch)", () => {
     const logOnce = postlar("/ai/log").length;
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     const secimOnce = belgeSec.mock.calls.length;
-    await metneBas(s, "yara_a.png"); // analiz sürerken dosya düğmesi
+    await metneBas(s, T("ai.scratch.dosyaSec")); // analiz sürerken dosya düğmesi
     expect(belgeSec.mock.calls.length).toBe(secimOnce);
     await metneBas(s, "40×");
     await act(async () => { d.serbest(200, { ...BASARI, closure: { closure_pct: 77, mean_gap_um: 111, max_gap_um: 222 } }); });
@@ -301,7 +295,6 @@ describe("Yara Kapanma (scratch)", () => {
   it("ağ hatası → 'istek gönderilemedi'", async () => {
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/scratch" ? { hata: new TypeError("Failed to fetch") } : undefined);
     await moduluAc("researcher", "ai.modul.yaraKapanma.ad");
-    dugmeMetni = () => T("ai.scratch.dosyaSec");
     await dosyaSecildi(blobUrl("YARA-N"), "yara_n.png");
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(ileti()).toBe(T("ortak.hata.aiGonderilemedi"));
