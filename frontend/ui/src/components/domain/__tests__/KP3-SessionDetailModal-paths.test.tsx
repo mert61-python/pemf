@@ -7,8 +7,8 @@
  * GERÇEK: SessionDetailModal + katalog.
  */
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { Rect, Polyline, Text as SvgText } from "react-native-svg";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Circle, Polyline, Text as SvgText } from "react-native-svg";
 import i18n from "i18next";
 
 const mockApiGet = jest.fn();
@@ -51,8 +51,8 @@ it("tek ölçümlü bobin NOKTA olarak, sabit sıcaklıklı seri ±1 °C eksenle
   await waitFor(() => expect(u.getByTestId("seans-sicaklik-grafigi")).toBeTruthy());
   // grafik GENİŞLİK ÖLÇÜLÜNCE çizilir (S7 · 1:1 viewBox) → ölçüm olayı verilir
   await act(async () => { fireEvent(u.getByTestId("seans-sicaklik-grafigi"), "layout", { nativeEvent: { layout: { width: 600, height: 240 } } }); });
-  const isaretler = u.UNSAFE_queryAllByType(Rect).filter((r) => r.props.width === 4 && r.props.height === 4);
-  expect(isaretler).toHaveLength(1);
+  // her serinin ucunda nokta; tek ölçümlü bobin 6'da yalnız nokta (çizgi yok)
+  expect(within(u.getByTestId("seans-sicaklik-grafigi")).UNSAFE_queryAllByType(Circle)).toHaveLength(2);
   expect(u.UNSAFE_queryAllByType(Polyline)).toHaveLength(1); // yalnız 2+ geçerli noktalı bobin 7 çizgi
   expect(u.queryByText(T("seans.detay.sensorVerisiYok"))).toBeNull();
   const eksen = u.UNSAFE_queryAllByType(SvgText).map((x) => String(([] as unknown[]).concat(x.props.children).join("")));

@@ -7,7 +7,7 @@
  * GERÇEK: SessionDetailModal, CabinSensorCard, yardımcılar, katalog; sahte yalnız apiClient.apiGet ve canlı veri bağlamı.
  */
 import React from "react";
-import { act, render, waitFor, within } from "@testing-library/react-native";
+import { act, render, waitFor, within, fireEvent } from "@testing-library/react-native";
 
 const mockApiGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({
@@ -23,6 +23,9 @@ import { CabinSensorCard, kabinSensoruAlani } from "@/components/domain/CabinSen
 import { KABIN_SENSORU_KANALI, bobinKartiVerisi, bobinOlcumAlanlari, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
+
+beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
 
 const depo = { setItem: async () => undefined };
 const seans = { id: 9, patient_name: "Plaka 1", session_date: "2026-11-19", start_time: "18:07", end_time: "18:13", duration_minutes: 6,
@@ -82,6 +85,9 @@ it("KRİTİK grafik efsanesi: kanal 6 'Kabin sensörü (MLX)', 'Bobin 6' YOK; EN
   ];
   const u = await detay([kosu(6, 1.36)], ornek);
   await waitFor(() => expect(u.getByTestId("seans-alan-bolumu")).toBeTruthy());
+  // adlar çizginin ucunda: grafik genişliği ölçülünce çizilir
+  const olc = (x: typeof u) => fireEvent(x.getByTestId("seans-alan-grafigi"), "layout", { nativeEvent: { layout: { width: 600, height: 220 } } });
+  olc(u);
   const bolum = within(u.getByTestId("seans-alan-bolumu"));
   expect(bolum.getByText("Kabin sensörü (MLX)")).toBeTruthy();
   expect(bolum.queryByText("Bobin 6")).toBeNull();
@@ -92,6 +98,7 @@ it("KRİTİK grafik efsanesi: kanal 6 'Kabin sensörü (MLX)', 'Bobin 6' YOK; EN
   });
   const e = await detay([kosu(6, 1.36)], ornek);
   await waitFor(() => expect(e.getByTestId("seans-alan-bolumu")).toBeTruthy());
+  olc(e);
   expect(within(e.getByTestId("seans-alan-bolumu")).getByText("Cabin sensor (MLX)")).toBeTruthy();
 });
 

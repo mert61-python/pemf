@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn
-"""KPI GRAFİĞİ — ekran, tam-sayı eksen düzeltmesini GERÇEKTEN kullanıyor mu (2026-09-12).
+"""KPI GRAFİĞİ — "Son 7 gün" çubukları sayıyı ÇARPITMADAN gösteriyor mu (2026-09-12; TG2e'de grafik kendi bileşenine geçti).
 
 ===============================================================================
 NE İSTENDİ
@@ -8,18 +8,19 @@ NE İSTENDİ
 Sahip: "bu grafiği daha belirgin ve tasarım olarak daha güzel hale getir."
 
 ⚠️ EN GÖZE BATAN KUSUR TASARIM DEĞİL, ANLAMDI: y ekseni "11.00 · 8.25 · 5.50 · 2.75"
-yazıyordu. Seans sayısı TAM SAYIDIR; "8,25 seans" diye bir birim yoktur.
+yazıyordu. Seans sayısı TAM SAYIDIR; "8,25 seans" diye bir birim yoktur. Yeni tasarımda (s. 60)
+eksen hiç çizilmez: tam sayı çubuğun üstünde yazar, çubuğun boyu SIFIRDAN başlar.
+
+Saf hesap `utils/__tests__/sessionReport.test.ts`te (`barHeight`), çizim `KpiDashboard.SHP9ce…` testlerinde ölçülür;
+bu kapı ikisinin BAĞINI tutar: grafik hesabı kullanmayı bırakırsa saf test yeşil kalırdı.
 
 ===============================================================================
 NEDEN BU KAPI PYTHON TARAFINDA
 ===============================================================================
 ⚠️ ÖLÇÜLDÜ (2026-09-12): aynı çıpalar önce jest tarafında düz `src.includes(...)` ile
-yazıldı ve MUTASYONDA YEŞİL KALDI — çünkü aranan ifadeler (`decimalPlaces: 0`,
-`fromZero`, `showValuesOnTopOfBars`) ekranın AÇIKLAMA YORUMLARINDA da geçiyordu. Kapı,
-kodu değil kendi yorumumu ölçüyordu. Bu deponun "yorum kapıyı kandırdı" hatasının
-ALTINCI tekrarı.
-
-`c_strip.c_soy` yorumları söküp string literallerini koruduğu için çıpa burada güvenli.
+yazıldı ve MUTASYONDA YEŞİL KALDI — çünkü aranan ifadeler ekranın AÇIKLAMA YORUMLARINDA da
+geçiyordu. Kapı, kodu değil kendi yorumumu ölçüyordu. `c_strip.c_soy` yorumları söküp string
+literallerini koruduğu için çıpa burada güvenli.
 """
 
 from __future__ import annotations
@@ -30,7 +31,8 @@ from pemf_testkit import cross as capraz
 from pemf_testkit import kok
 
 _KOK = kok()
-_PF = _KOK / "frontend" / "ui" / "src"
+_GRAFIK = "frontend/ui/src/components/domain/DailySessionsChart.tsx"
+_EKRAN = "frontend/ui/src/screens/KpiDashboardScreen.tsx"
 
 
 @pytest.fixture(autouse=True)
@@ -40,49 +42,44 @@ def _arayuz_kaynagi():
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU (D4.04 sınıfı; klasör
     taşıması yayın makinesinde bu kapıyı susturuyordu). Dosyadaki HER test bu ağacı okur.
     """
-    capraz.atla_yoksa("frontend/ui/src/screens/KpiDashboardScreen.tsx", izlenen=True)
+    capraz.atla_yoksa(_GRAFIK, izlenen=True)
 
 
-def _kod() -> str:
-    """KPI ekranını YORUMLARI SÖKÜLMÜŞ döndürür."""
+def _kod(bagil: str = _GRAFIK) -> str:
+    """Dosyayı YORUMLARI SÖKÜLMÜŞ döndürür."""
     from pemf_testkit.c_strip import c_soy
 
-    return c_soy((_PF / "screens" / "KpiDashboardScreen.tsx").read_text(encoding="utf-8"))
+    return c_soy((_KOK / bagil).read_text(encoding="utf-8"))
 
 
-def test_KRITIK_eksen_TAM_SAYI_ayari_KODDA():
-    """MUTASYON: `decimalPlaces: 0` satırını sil → KIRMIZI (sahibin gördüğü "8.25" geri gelir)."""
-    assert "decimalPlaces: 0" in _kod(), "grafik ondalikli eksene dondu -> '8,25 seans' gibi anlamsiz etiketler"
+def test_KRITIK_ondalikli_eksen_GERI_GELMEZ():
+    """MUTASYON: grafik kitaplığını (`BarChart`) geri koy → KIRMIZI (ekseni sabit 4 bölüte ayırır: "8.25 seans")."""
+    for bagil in (_GRAFIK, _EKRAN):
+        assert "chart-kit" not in _kod(bagil), f"{bagil}: grafik kitaplığı geri gelmiş -> ondalikli eksen"
 
 
-def test_KRITIK_bolut_hesabi_KULLANILIYOR():
-    """⚠️ Saf hesap kusursuz olsa bile grafik onu ÇAĞIRMIYORSA eksen yine ondalık çıkar
-    (chart-kit sabit 4 bölüte döner).
+def test_KRITIK_cubuk_boyu_SIFIR_TABANLI_hesaptan():
+    """⚠️ Taban sıfır değilse 10 ile 11 seans çok farklı görünür — grafik yanıltır.
 
-    MUTASYON: `segments={barBolumSayisi(...)}` satırını sil → KIRMIZI.
+    MUTASYON: `barHeight(...)` yerine elle boy yaz → KIRMIZI.
     """
-    assert "segments={barBolumSayisi(barData.datasets[0].data)}" in _kod(), (
-        "grafik bolut hesabini kullanmiyor -> chart-kit sabit 4 bolute doner (2.75 adimlar)"
-    )
+    assert "height: barHeight(x.count, max, s.full.height)" in _kod(), "cubuk boyu sifir tabanli hesaptan gelmiyor"
 
 
-def test_KRITIK_SIFIR_TABANI_ve_deger_etiketleri():
-    """⚠️ `fromZero` olmadan chart-kit ekseni en küçük değerden başlatabilir; 10 ile 11 seans
-    neredeyse AYNI yükseklikte görünür — grafik yanıltır.
-    ⚠️ `showValuesOnTopOfBars`, sahibin "daha belirgin" isteğinin somut karşılığıdır.
-    """
-    src = _kod()
-    assert "fromZero" in src, "sifir tabani kaldirilmis -> kucuk farklar buyuk gorunur"
-    assert "showValuesOnTopOfBars" in src, "cubuk degerleri gizlenmis -> sayi icin goz eksene gider"
+def test_KRITIK_sayi_cubugun_USTUNDE_yazili():
+    """⚠️ Eksen yok: sayı yazılmazsa çubuğun kaç seans olduğu hiçbir yerden okunamaz."""
+    assert "<Text style={s.count}>{x.count}</Text>" in _kod(), "cubuk degerleri gizlenmis"
+
+
+def test_KRITIK_ekran_grafigi_CIZIYOR():
+    assert "<DailySessionsChart days={report.days} />" in _kod(_EKRAN), "Raporlar ekrani grafigi cizmiyor"
 
 
 def test_KRITIK_kapi_YORUMLA_kandirilamaz():
-    """⚠️ KARŞIT KANIT: bu dosyanın çıpaları yorum metnini SAYMAMALI.
+    """⚠️ KARŞIT KANIT: çıpalar yorum metnini SAYMAMALI (jest tarafındaki ilk sürüm sayıyordu)."""
+    from pemf_testkit.c_strip import c_soy
 
-    `KpiDashboardScreen.tsx` kendi açıklamasında bu ifadeleri ANIYOR; yorum sökülmeseydi
-    kapı kodu silinse bile YEŞİL kalırdı (bizzat ölçüldü — jest tarafındaki ilk sürüm).
-    """
-    ham = (_PF / "screens" / "KpiDashboardScreen.tsx").read_text(encoding="utf-8")
-    assert ham.count("decimalPlaces: 0") > _kod().count("decimalPlaces: 0"), (
-        "onkosul kayboldu: aciklama yorumu artik bu ifadeyi anmiyor -> karsit kanit anlamsizlasti"
+    kod = _kod()
+    assert "barHeight(" in kod and "barHeight(" not in c_soy(
+        "// height: barHeight(x.count, max, s.full.height)\n/* barHeight( */\n"
     )

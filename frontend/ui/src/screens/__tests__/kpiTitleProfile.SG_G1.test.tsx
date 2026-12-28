@@ -1,7 +1,7 @@
 // Author: mertaygn
 /**
  * SG.G1 (sahip gözlemi 2026-10-13: "Performans Raporu … klinikle araştırma modunun alakası yok") — KPI sayıları artık profilin
- * seanslarıdır (backend `X-PEMF-Profil`), başlık da profilin dilinde. Sağlayıcısız çizimde (yalın ekran testi) veteriner metni.
+ * seanslarıdır (backend `X-PEMF-Profil`), ilk sayının adı da profilin dilinde (tasarım s. 60, 152). Sağlayıcısız çizimde veteriner metni.
  * ⚠️ DAVRANIŞSAL: GERÇEK `KpiDashboardScreen`, canlı veri `LiveDataContext` sahtesiyle.
  */
 jest.mock("@/services/apiClient", () => ({
@@ -47,20 +47,22 @@ async function baslik() {
 
 afterEach(() => { mockMod = "researcher"; mockSaglayiciYok = false; });
 
-it("KRİTİK: araştırma profilinde KPI başlığı 'Araştırma Göstergeleri' — 'Klinik' YOK", async () => {
+it("KRİTİK: araştırma profilinde 'Toplam deney' — 'Toplam seans' ve 'Klinik' YOK", async () => {
   const u = await baslik();
-  expect(u.getByText("📊 Araştırma Göstergeleri & Analitik")).toBeTruthy();
-  expect(u.queryByText(/Klinik Göstergeler/)).toBeNull();
+  expect(u.getByText("Toplam deney")).toBeTruthy();
+  expect(u.queryByText(/Toplam seans|Klinik/)).toBeNull();
 });
 
-it("veteriner profilinde başlık AYNEN", async () => {
+it("veteriner profilinde 'Toplam seans'", async () => {
   mockMod = "veterinarian";
   const u = await baslik();
-  expect(u.getByText("📊 Klinik Göstergeler & Analitik")).toBeTruthy();
+  expect(u.getByText("Toplam seans")).toBeTruthy();
+  expect(u.queryByText("Toplam deney")).toBeNull();
 });
 
 it("sağlayıcısız çizim ÇÖKMEZ (veteriner metni)", async () => {
   mockSaglayiciYok = true;
   const u = await baslik();
-  expect(u.getByText("📊 Klinik Göstergeler & Analitik")).toBeTruthy();
+  expect(u.getByText("Toplam seans")).toBeTruthy();
+  expect(u.queryByText("Toplam deney")).toBeNull();
 });

@@ -35,6 +35,7 @@ import { OperatorProvider } from "@/context/OperatorContext";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { Sahne, sahteSunucu, type Istek } from "../../context/__tests__/operatorRig";
+import { openPatientWeb } from "./patientSheetWeb";
 
 const ZATEN = "Bu hasta zaten silinmiş — liste yenilendi.";
 
@@ -94,6 +95,7 @@ describe("Y108 — olmayan hastanın silinmesi", () => {
     tekil = [404, { detail: "Hasta bulunamadı — zaten silinmiş olabilir; listeyi yenileyin." }];
     await kur();
     const once = listeOkumalari();
+    await openPatientWeb(s, "HastaT");
     await s.tikla("HastaT kaydını sil");
     await s.bosalt(10);
     expect(tostlar()).toContainEqual([ZATEN, "info"]);
@@ -103,6 +105,7 @@ describe("Y108 — olmayan hastanın silinmesi", () => {
   it("KARŞIT: sunucu 500 → 'zaten silinmiş' DENMEZ, sunucunun gerekçesi hata olarak gösterilir", async () => {
     tekil = [500, { detail: "Hasta silinemedi — kayıt duruyor; birkaç saniye sonra yeniden deneyin." }];
     await kur();
+    await openPatientWeb(s, "HastaT");
     await s.tikla("HastaT kaydını sil");
     await s.bosalt(10);
     expect(tostlar().map(([m]) => m)).not.toContain(ZATEN);
@@ -112,6 +115,7 @@ describe("Y108 — olmayan hastanın silinmesi", () => {
   it("KARŞIT: başarılı silme 'Hasta silindi.'", async () => {
     tekil = [200, { status: "success" }];
     await kur();
+    await openPatientWeb(s, "HastaT");
     await s.tikla("HastaT kaydını sil");
     await s.bosalt(10);
     expect(tostlar()).toContainEqual(["Hasta silindi.", "success"]);

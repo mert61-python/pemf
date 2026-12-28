@@ -49,7 +49,7 @@ import { OperatorProvider } from "@/context/OperatorContext";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorRig";
+import { ekranEni, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorRig";
 
 const A = "dr.a@klinik.com";
 const B = "dr.b@klinik.com";
@@ -65,7 +65,7 @@ function Mod({ children }: { children: React.ReactNode }) {
 let s: Sahne;
 let kayit: Istek[];
 let clock = Date.now(); // BG92: aynı dosyanın ikinci isteği bir saniye yok sayılır → her test kendi saatinde
-beforeEach(() => { jest.useFakeTimers({ now: (clock += 60_000) }); s = new Sahne(); mockTostlar.length = 0; });
+beforeEach(() => { jest.useFakeTimers({ now: (clock += 60_000) }); s = new Sahne(); ekranEni(1280); mockTostlar.length = 0; });
 afterEach(async () => { await s.sok(); jest.useRealTimers(); });
 
 async function kur(oturum: string, operatorler: SahteOperator[]) {
@@ -118,7 +118,7 @@ const tumuIstekleri = () =>
   kayit.filter((k) => k.yontem === "GET" && k.yol.startsWith("/history/export_csv") && !/session_ids=\d/.test(k.yol));
 
 async function csvTikla() {
-  // SHP-10 (Y550): Excel satırı "Dışa aktar ▾" menüsünde (etiket kapsamı izler: "· N seans" / "· tüm seanslar").
+  // SHP-10 (Y550): Excel satırı "Dışa aktar" menüsünde (etiket kapsamı izler: "· N seans" / "· tüm seanslar").
   if (!document.querySelector('[data-testid="gecmis-disa-aktar-menu"]')) await s.testIdTikla("gecmis-disa-aktar");
   await s.testIdTikla("gecmis-disa-csv");
   await s.bosalt(10);

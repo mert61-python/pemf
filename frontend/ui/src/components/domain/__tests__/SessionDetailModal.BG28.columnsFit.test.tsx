@@ -18,8 +18,11 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { act, render, waitFor } from "@testing-library/react-native";
 import { dilSec } from "@/i18n";
-import { layoutMax, spacing } from "@/theme/tokens";
+import { getDesign } from "@/theme/design";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
+
+beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
 
 const store = { setItem: async () => undefined };
 const run = (coil_id: number, extra: object = {}) => ({
@@ -36,7 +39,7 @@ type Node = { type: string; props: { style?: unknown; testID?: string; numberOfL
 const style = (n: Node) => StyleSheet.flatten(n.props.style as never) as Record<string, number>;
 const text = (n: Node | string): string => (typeof n === "string" ? n : (n.children ?? []).map(text).join(""));
 const cells = (row: Node) => (row.children ?? []).filter((c): c is Node => typeof c !== "string");
-const rowWidth = (row: Node) => cells(row).reduce((sum, c) => sum + style(c).width, 0);
+const rowWidth = (row: Node) => cells(row).reduce((sum, c) => sum + style(c).flexBasis, 0);
 /** Tablonun satırları: ilk satır başlık. */
 async function table(): Promise<Node[]> {
   const u = render(<SessionDetailModal visible sessionId={7} onClose={() => {}} />);
@@ -60,7 +63,8 @@ const MEASURED: Record<string, number> = {
 /** Listede olmayan kısa değer (sayı, birim): ölçülen en geniş oran 0,55 × punto ("≈12,34 mT" 59,3 px). */
 const need = (t: string, font: number) => (MEASURED[t] ?? t.length * 0.55 * 12) * (font / 12);
 const SCROLLBAR = 15; // Windows'ta içerik uzunsa pencerenin sağındaki dikey kaydırma çubuğu
-const inner = layoutMax.modal - 2 - 2 * spacing.lg - SCROLLBAR;
+const { layout, space } = getDesign({ phone: false, owner: false, large: false });
+const inner = layout.reading - 2 - 2 * space.xl - SCROLLBAR;
 
 it.each(["tr", "en"] as const)("KRİTİK (%s): tablo pencereye sığar; başlıklar ve değerler sütununda kesilmez", async (lang) => {
   await act(async () => { await dilSec(lang, store); });
@@ -69,23 +73,25 @@ it.each(["tr", "en"] as const)("KRİTİK (%s): tablo pencereye sığar; başlık
   for (const row of [header, rows[0], rows[1]]) {
     for (const c of cells(row)) {
       const s = style(c);
-      const [dot, label] = cells(c); // bobin adı: renk noktası + ad (kendi kenar boşluğuyla)
-      const taken = label ? style(dot).width + s.gap + 2 * style(label).paddingHorizontal : 0;
-      const font = style(label ?? c).fontSize;
-      const room = (s.width - 2 * s.paddingHorizontal - taken) * ((label ?? c).props.numberOfLines ?? 1);
-      expect({ text: text(c), fits: need(text(c), font) <= room }).toEqual({ text: text(c), fits: true });
+      const room = s.flexBasis - 2 * s.paddingHorizontal;
+      expect({ text: text(c), fits: need(text(c), s.fontSize) <= room, clipped: c.props.numberOfLines }).toEqual({ text: text(c), fits: true, clipped: undefined });
     }
   }
 });
 
 it("satırların sütunları başlıkla aynı hizada; kabin sensörünün adı boş saat ve süre yerine yayılıp tam görünür", async () => {
   const [header, ...rows] = await table();
-  const widths = (row: Node) => cells(row).map((c) => style(c).width);
+  // Aynı taban, aynı büyüme payı → satırlar ayrı kutu olsa da sütunlar aynı yerde başlar.
+  const widths = (row: Node) => cells(row).map((c) => {
+    const s = style(c);
+    expect([s.flexGrow, s.flexShrink, s.minWidth, s.paddingHorizontal]).toEqual([s.flexBasis, 1, 0, space.sm]);
+    return s.flexBasis;
+  });
   expect(widths(rows[0])).toEqual(widths(header));
   const cabin = rows.find((r) => r.props.testID === "seans-kabin-sensoru-satiri")!;
   const [name] = cells(cabin);
   expect(text(name)).toBe("Kabin sensörü (MLX)");
   const h = widths(header);
-  expect(widths(cabin)).toEqual([h[0] + h[1] + h[2], ...h.slice(3, 7)]);
-  expect(style(name).width).toBeGreaterThan(text(name).length * 0.6 * 12);
+  expect(widths(cabin)).toEqual([h.slice(0, 6).reduce((a, b) => a + b, 0), ...h.slice(6)]);
+  expect(style(name).flexBasis).toBeGreaterThan(text(name).length * 0.6 * 12);
 });

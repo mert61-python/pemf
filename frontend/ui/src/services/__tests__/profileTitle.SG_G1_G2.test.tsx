@@ -6,7 +6,7 @@
  * İSTEMCİ YÜZÜ: etkin profil her isteğe `X-PEMF-Profil` olarak gider (backend kayıtları ayırır — `backend/server/src/pemf_backend/database/profile.py`,
  * kapı `backend/server/tests/test_profile_split_SG_G1_G2.py`); profil seçilmeden (giriş ekranı) başlık YOK; sağlayıcı kalkınca başlık kalkar.
  * Araştırma profilinde "Klinik / dostumuz / ağrı" dili yok; veteriner metinleri AYNEN.
- * ⚠️ DAVRANIŞSAL: GERÇEK `apiClient` + GERÇEK `UserModeProvider`; KPI başlığı GERÇEK `KpiDashboardScreen` çiziminden.
+ * ⚠️ DAVRANIŞSAL: GERÇEK `apiClient` + GERÇEK `UserModeProvider`; Raporlar sözlüğü GERÇEK `profilSozlugu`ndan.
  */
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn(() => true) }));
 
@@ -63,8 +63,8 @@ describe("profile göre metin", () => {
   it("araştırmada 'Tüm Ekip' / 'Benim Örneklerim'; veteriner AYNEN 'Tüm Klinik' / 'Benim Hastalarım'", () => {
     const a = profilSozlugu({ researcher: true });
     const v = profilSozlugu({});
-    expect([a.tumKapsam, a.benimListe, a.kpiBaslik]).toEqual(["Tüm Ekip", "Benim Örneklerim", "📊 Araştırma Göstergeleri & Analitik"]);
-    expect([v.tumKapsam, v.benimListe, v.kpiBaslik]).toEqual(["Tüm Klinik", "Benim Hastalarım", "📊 Klinik Göstergeler & Analitik"]);
+    expect([a.tumKapsam, a.benimListe, a.raporToplam]).toEqual(["Tüm Ekip", "Benim Örneklerim", "Toplam deney"]);
+    expect([v.tumKapsam, v.benimListe, v.raporToplam]).toEqual(["Tüm Klinik", "Benim Hastalarım", "Toplam seans"]);
   });
 
   it("KRİTİK: araştırma sayfa başlıklarında klinik / dostumuz / ağrı dili YOK; veteriner başlıkları AYNEN", () => {

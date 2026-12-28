@@ -58,7 +58,7 @@ import { PatientScreen } from "@/screens/PatientScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
 import { eklemeKimlikIstemiMetni, kimlikIstemiMetni } from "@/utils/patientScope";
-import { aktifOperator, cipEtiketi, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorRig";
+import { aktifOperator, cipEtiketi, ekranEni, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorRig";
 
 const A = "dr.a@klinik.com";
 const B = "dr.b@klinik.com";
@@ -96,6 +96,7 @@ let kayit: Istek[];
 beforeEach(() => {
   jest.useFakeTimers();
   s = new Sahne();
+  ekranEni(0);
   ag.operatorler = 200;
   ag.gecikmeMs = 0;
   ag.operatorIstegi = 0;
@@ -183,9 +184,9 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
   it("KRİTİK (A-61, /operators 503): kimliksiz hasta ekleme isteği GİTMEZ, operatör seçmesi söylenir", async () => {
     ag.operatorler = 503;
     await kur("veterinarian", A, IKI_HEKIM, {}, ["hasta"]);
-    await s.metneTikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kayıt");
     await s.yaz("Hasta adı", "YeniKedi");
-    await s.yaz("Hayvan türü", "Kedi");
+    await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");
     expect(istekler("POST", "/patients")).toEqual([]);
     expect(mockToast.mock.calls.map((c) => c[0])).toContain(eklemeKimlikIstemiMetni());
@@ -207,6 +208,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
     // Y349: cihaz DIŞINDAN yalnız kendi kaydı; kolun konusu liste okunamayınca Kural 2'ye düşüp B'nin ve sahipsiz kaydın (S) isteğe GİRMEMESİ.
     "KRİTİK (D2.72 arayüz katmanı, %s): A seçiliyken pencere yenilemesi 503 → cihaz dışından 'Tüm Klinik → Tümünü Seç → Sil' YALNIZ A'nın kaydı",
     async (ekran) => {
+      ekranEni(ekran === "seans" ? 1280 : 0); // kapsam seçimi bilgisayarda sekme (telefonda süzgeç menüsünde)
       await kur("veterinarian", A, IKI_HEKIM, { A, B, S: "" }, [ekran]);
       await pinleSec(s, "Dr. A");
       await s.bosalt(10);
@@ -220,7 +222,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
         ? { tum: "Tüm klinik hastaları", cubuk: "hasta-secim-cubugu", yol: "/patients/delete_bulk", alan: "patient_ids", kendi: ["p0"] }
         : { tum: "Tüm klinik seansları", cubuk: "gecmis-secim-cubugu", yol: "/history/delete_bulk", alan: "session_ids", kendi: [100] };
       await s.tikla(e.tum);
-      if (ekran === "hasta") await s.metneTikla("Seç");
+      if (ekran === "hasta") await s.tikla("Seç");
       else await s.tikla("Seç: toplu seçim kipini aç veya kapat");
       await s.testIdTikla(`${e.cubuk}-tumunu`);
       await s.testIdTikla(`${e.cubuk}-sil`);
@@ -251,9 +253,9 @@ describe("B2-3.1 — KARŞIT (Kural 2): operatörsüz tek hekimli klinik kilitle
     const m = s.metin();
     for (const ad of ["HastaT", "HastaS", "SeansT", "SeansS", "OzetT", "OzetS"]) expect(m).toContain(ad);
     expect(istemSayisi()).toBe(0);
-    await s.metneTikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kayıt");
     await s.yaz("Hasta adı", "YeniKedi");
-    await s.yaz("Hayvan türü", "Kedi");
+    await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");
     expect(istekler("POST", "/patients").length).toBe(1);
   });

@@ -112,7 +112,7 @@ describe("notlar", () => {
     await metin(u, T("ayarlar.kaydet"));
     expect(mockToast).toHaveBeenLastCalledWith(T("seans.gecmis.notlarKaydedilemedi"), "error");
     await act(async () => { fireEvent.changeText(u.getByPlaceholderText(T("seans.gecmis.notPlaceholder")), "vazgeçilecek"); });
-    await metin(u, T("ayarlar.iptal"));
+    await metin(u, T("ortak.vazgec"));
     expect(u.queryByPlaceholderText(T("seans.gecmis.notPlaceholder"))).toBeNull();
     await notuDuzenle(u, 7);
     expect(u.getByPlaceholderText(T("seans.gecmis.notPlaceholder")).props.value).toBe("eski not");
@@ -170,10 +170,13 @@ describe("kart + toplu silme", () => {
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-cubugu-sil")); });
     expect(mockApiPost).not.toHaveBeenCalled();
     mockApiPost.mockResolvedValueOnce({ status: "error" });
+    const saat = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 1000); // çift basış koruması (400 ms)
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-cubugu-sil")); });
+    saat.mockRestore();
     expect(mockApiPost.mock.calls[0][0]).toBe("/history/delete_bulk");
     expect((mockApiPost.mock.calls[0][1] as { session_ids: number[] }).session_ids).toEqual([1]);
     expect(mockToast).toHaveBeenLastCalledWith(T("hasta.sil.topluBasarisizKisa"), "error");
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-cubugu-vazgec")); }); // seçim kipinde araç satırının yerinde seçim çubuğu durur
     await bas(u, T("seans.gecmis.benimEtiket"));
     expect(u.queryByText("Hasta-2")).toBeNull();
   });
@@ -182,7 +185,7 @@ describe("kart + toplu silme", () => {
 // KP-7 B (deyim ölçüsü) → SHP-10 (Y550) renkleri: tamamlandı YEŞİL · sürüyor MAVİ · yarıda kaldı / kurtarıldı (durduruldu) SARI · hata KIRMIZI —
 // yarıda kalan seans "tamamlandı" gibi yeşil GÖRÜNMEZ (KP-7 B'nin anlamı korunur).
 describe("KP-7 B · SHP-10 durum rengi", () => {
-  it("tamamlandı yeşil, sürüyor mavi; yarıda kaldı / kurtarıldı sarı; hata kırmızı", async () => {
+  it("tamamlandı yeşil, sürüyor sade (tasarım s. 5); yarıda kaldı / kurtarıldı sarı; hata kırmızı", async () => {
     const u = await ekran([
       seans(11, { session_status: "completed" }),
       seans(12, { session_status: "running" }),
@@ -190,7 +193,7 @@ describe("KP-7 B · SHP-10 durum rengi", () => {
       seans(14, { session_status: "error" }),
       seans(15, { session_status: "aborted_recovered" }),
     ]);
-    const durumlar = [11, 12, 13, 14, 15].map((id) => stil(u.getByTestId(`gecmis-durum-${id}`) as never).borderColor);
-    expect(durumlar).toEqual([colors.success, colors.primary, colors.warning, colors.danger, colors.warning]);
+    const durumlar = [11, 12, 13, 14, 15].map((id) => stil(u.getByTestId(`gecmis-durum-${id}`) as never).backgroundColor);
+    expect(durumlar).toEqual([colors.goodSoft, colors.surfaceSelected, colors.warnSoft, colors.dangerSoft, colors.warnSoft]);
   });
 });

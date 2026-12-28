@@ -1,12 +1,23 @@
 // Author: mertaygn, cglrgrkn
 import { Fragment, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TextInput, View, TouchableOpacity, ActivityIndicator } from "react-native";
-import { PlusCircle, Search, User, CheckCircle, Edit, Trash2, Activity, Check } from "lucide-react-native";
-import { Card } from "@/components/ui/Card";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Lightbulb, ListChecks, PawPrint, Plus, Trash2, Unplug } from "lucide-react-native";
+import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
+import { SpeciesIcon } from "@/components/domain/SpeciesIcon";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { colors, radius, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { List, ListGroupHeader, ListRow, ListSkeleton } from "@/components/ui/ListRow";
+import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
+import { Tabs } from "@/components/ui/Tabs";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { useSidePanel } from "@/hooks/useSidePanel";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { duzenlemePayloadu } from "@/utils/patientUpdate";
 import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
@@ -21,7 +32,7 @@ import { isDesktopHost } from "@/services/desktopSession";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { useAuth } from "@/context/AuthContext";
 import { canAccess, gecmisSekmeleri } from "@/config/access";
-import { PatientPage } from "@/components/domain/PatientPage";
+import { type HastaBilgisi, PatientPage } from "@/components/domain/PatientPage";
 import { gecmisHastaSuzgeciIste } from "@/utils/pastPatientFilter";
 import { adTekMi } from "@/utils/sessionPatient";
 import {
@@ -40,77 +51,66 @@ import { splitBySearch } from "@/utils/searchTier";
 import { useMultiPick } from "@/hooks/useMultiPick";
 import { useTapGuard } from "@/hooks/useTapGuard";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/lastResult";
-import { SelectBar } from "@/components/ui/SelectBar";
 import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
 import { adVeSahip, secilenHasta } from "@/utils/patientIdentity";
 import { deletionWording } from "@/utils/deletionWording";
 import { profilSozlugu } from "@/utils/profileTerms";
+import { speciesLabel, speciesNames, type SpeciesKey } from "@/utils/species";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 import { eslesmeDinle, eslesmeGerekliMi } from "@/services/pairingState";
 
-/** UX-115: formun bir metin kutusu — `ad` form alanı (backend sütunu), `etiket` kutunun üstündeki kalıcı etiket + erişilebilirlik adı. */
-type FormAlanAdi = "name" | "species" | "breed" | "age" | "weight" | "owner" | "vet_contact" | "owner_email";
-type FormAlani = { ad: FormAlanAdi; etiket: string; yer: string; klavye?: "numeric" | "phone-pad" | "email-address"; eposta?: boolean };
-
-const BOS_FORM: Record<"id" | FormAlanAdi, string> = {
+const BOS_FORM: Record<"id" | PatientFieldName, string> = {
   id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "",
 };
 
 /** UX-025: "Veteriner iletişim telefonu" veteriner profilinde anlamsız (kendisi) → gizli; ev sahibinde KALIR. Gizli alanın kayıtlı değeri
  *  düzenlemede korunur (değişmeyen alan gönderilmez — `duzenlemePayloadu`). */
-export function gorunurAlan(ad: FormAlanAdi, p: { veteriner: boolean }): boolean {
+export function gorunurAlan(ad: PatientFieldName, p: { veteriner: boolean }): boolean {
   return !(p.veteriner && ad === "vet_contact");
 }
 
-/** BG44: kayıt için ad ve tür yeter; öteki kutuların etiketinde "(isteğe bağlı)" yazar. */
-const isRequired = (field: FormAlanAdi): boolean => field === "name" || field === "species";
+const ondalik = (n: number): string => String(n).replace(".", String(i18n.language).startsWith("tr") ? "," : "."); // TR ondalık virgül
 
-/** UX-115: "İleri" — `i`'den SONRAKİ ilk çizili kutu (çizilmemiş / gizli alan atlanır); yoksa null (son kutu kaydeder). */
-export function sonrakiKutu<T>(kutular: (T | null | undefined)[], i: number): T | null {
-  for (let j = i + 1; j < kutular.length; j++) {
-    const k = kutular[j];
-    if (k) return k;
-  }
-  return null;
+/** "28 kg" · "4,2 kg"; sayı değilse (eski kayıt) aynen; boşsa "". */
+export function kiloMetni(kilo: string | undefined): string {
+  if (!kilo) return "";
+  const n = Number(String(kilo).replace(",", "."));
+  return i18n.t("hasta.kart.kiloDeger", { kilo: Number.isFinite(n) ? ondalik(n) : kilo });
 }
 
-/** UX-012: kayıtlı tür çip etiketlerinden birine eşitse o çip; değilse (eski serbest metin / "Diğer") "diger"; boşsa seçim yok. */
-export function turKipiBul(tur: string, secenekler: { anahtar: string; etiket: string; esler?: string[] }[]): string | null {
-  if (!tur.trim()) return null;
-  const k = tur.trim().toLocaleLowerCase("tr-TR");
-  // INC-E-25 (3) (PUI-4): etiketin İKİ DİLDEKİ eşleri de sayılır — TR'de kaydedilen "Kedi" EN arayüzde "Cat" çipiyle etkin ("Other" değil).
-  return secenekler.find((c) => [c.etiket, ...(c.esler ?? [])].some((e) => e.toLocaleLowerCase("tr-TR") === k))?.anahtar ?? "diger";
-}
-
-/** UX-012: kartta yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl"; sayı değilse (eski kayıt) aynen. */
+/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl"; sayı değilse (eski kayıt) aynen. */
 export function yasMetni(yas: string | undefined): string {
-  if (!yas) return "-";
+  if (!yas) return "";
   const n = Number(String(yas).replace(",", "."));
   if (!Number.isFinite(n) || n < 0) return yas;
   if (n > 0 && n < 1) return i18n.t("hasta.kart.yasAy", { count: Math.max(1, Math.round(n * 12)) });
-  const yazim = String(n).replace(".", String(i18n.language).startsWith("tr") ? "," : "."); // TR ondalık virgül
-  return i18n.t("hasta.kart.yasYil", { count: n, n: yazim });
+  return i18n.t("hasta.kart.yasYil", { count: n, n: ondalik(n) });
 }
 
 /** INC-E-25 (2) (E-G5H-2 / PUI-5): düzenleme formu kayıtlı yaşı KARTLA AYNI birimde açar — 1 yıldan küçük ve ay karşılığı BİREBİR geri
  *  dönen değer (`0.33` ↔ 4 ay) "4 + ay"; dönmeyen eski değer (ör. 0.4) ve 1 yaş üstü YIL kalır (kaydetmede sessizce yuvarlanmasın).
  *  Eskiden birim hep "yıl"a sıfırlanıyordu → kart "4 ay" derken form "0.33"; "ay"a basan kullanıcı yaşı ≈ 10 güne indiriyordu. */
-export function kayitliYasFormu(yas: string): { deger: string; birim: "yil" | "ay" } {
+export function kayitliYasFormu(yas: string): { deger: string; birim: AgeUnit } {
   const n = Number(String(yas).replace(",", "."));
   if (!yas || !Number.isFinite(n) || n <= 0 || n >= 1) return { deger: yas, birim: "yil" };
   const ay = Math.round(n * 12);
   return ay >= 1 && Math.round((ay / 12) * 100) / 100 === n ? { deger: String(ay), birim: "ay" } : { deger: yas, birim: "yil" };
 }
 
-/** SHP-13 f: kart başlığında adın (simge dahil) en az genişliği — üç eylem simgesiyle birlikte sığmazsa eylemler alt satıra iner. */
-export const AD_TABANI = 150;
-/** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz (eskiden tür / ırk boşken tek başına "·"). */
-export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [p.species, p.breed].filter((v) => !!v && !!String(v).trim()).join(" · ");
-
+/** Bu en ve üstünde listede bilgi sütunları (Sahip · Kilo · Yaş) durur; altında satır ad + türden ibarettir, bilgiler hastanın sayfasında. */
+export const COLUMNS_MIN = 620;
+/** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz. Tür etkin dilde ("Cat"), ırk yazıldığı gibi. */
+export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [speciesLabel(i18n.t, p.species), String(p.breed ?? "").trim()].filter(Boolean).join(" · ");
+const kayitAnahtari = (p: Patient): string => p.id || p.name || "";
 
 export function PatientScreen() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const d = useDesign();
+  const { contentWidth } = useResponsive();
+  /** Seçilen hasta / form / seçilenler listenin SAĞINDA mı (geniş ekran), yoksa kendi penceresinde / tek başına mı? */
+  const yanda = useSidePanel();
   const { showToast } = useToast();
   const {
     navigateTo, setSelectedPatient, silinenHastayiBirak, refreshSelectedPatient, selectionMark, yeniKayitIste, yeniKayitIstegiOku, yeniKayitDonusu,
@@ -172,7 +172,7 @@ export function PatientScreen() {
   const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi);
   const [saving, setSaving] = useState(false);
   // UX-012: yaş birimi (kayıt HER ZAMAN yıl, ondalık). Seçili tür çipi metinden türetilir (`turKipiBul`) — ayrı durum yok.
-  const [yasBirimi, setYasBirimi] = useState<"yil" | "ay">("yil");
+  const [yasBirimi, setYasBirimi] = useState<AgeUnit>("yil");
 
   const [form, setForm] = useState(BOS_FORM);
   // ⚠️ LOST-UPDATE SAVUNMASI (denetim 2026-08-30): düzenlemeye başlarkenki ORİJİNAL değerler.
@@ -180,25 +180,35 @@ export function PatientScreen() {
   // İki cihaz aynı hastayı farklı alanlarda düzenlerse biri diğerini SİLMEZ. Tüm-form göndermek
   // (eski davranış) B'nin bayat değerini A'nın yeni değerinin üstüne yazıyordu.
   const [editBaseline, setEditBaseline] = useState<Record<string, string>>({});
-  // UX-115: formun metin kutuları sırayla ("İleri" zinciri) — `formAlanlari` sırasıyla aynı dizin.
-  const girdiler = useRef<(TextInput | null)[]>([]);
+  /** Kutunun altında yazan hatalar (s. 17); alan değişince o alanınki kalkar. */
+  const [hatalar, setHatalar] = useState<Partial<Record<PatientFieldName, string>>>({});
+  const girdiler = useRef<Partial<Record<PatientFieldName, TextInput | null>>>({});
   // UX-040 (önerilen (b) — YENİ SÜTUN / GÖÇ YOK): araştırma ÖRNEK formu mevcut sütunlara eşlenir — Örnek adı → name · Örnek türü →
   // species · Hücre hattı / fantom kodu → breed · Grup [Deney / Kontrol] → owner · Not → vet_contact. Yaş / kilo / e-posta YOK (petri
   // kartındaki "Kilo: - kg"); kayıt tarihi sunucunun (created_at), formda girilmez.
-  const tumAlanlar: FormAlani[] = arastirmaProfili ? [
+  const turSecenegi = (anahtar: string, tur: SpeciesKey) => ({ anahtar, etiket: speciesLabel(t, speciesNames(tur)[0]), esler: speciesNames(tur), simge: <SpeciesIcon species={speciesNames(tur)[0]} /> });
+  const turSecenekleri = arastirmaProfili
+    ? [turSecenegi("petri", "petri"), turSecenegi("fantom", "phantom"), turSecenegi("doku", "tissue")]
+    : [turSecenegi("kedi", "cat"), turSecenegi("kopek", "dog")];
+  // UX-040: araştırmada Grup için hızlı seçim ("Diğer" ile başka grup adı yazılır).
+  const grupSecenekleri = [
+    { anahtar: "deney", etiket: t("hasta.form.grupDeney"), esler: [t("hasta.form.grupDeney", { lng: "tr" }), t("hasta.form.grupDeney", { lng: "en" })] },
+    { anahtar: "kontrol", etiket: t("hasta.form.grupKontrol"), esler: [t("hasta.form.grupKontrol", { lng: "tr" }), t("hasta.form.grupKontrol", { lng: "en" })] },
+  ];
+  const tumAlanlar: PatientField[] = arastirmaProfili ? [
     { ad: "name", etiket: t("hasta.form.ornekAdEtiketi"), yer: t("hasta.form.ornekAdYer") },
-    { ad: "species", etiket: t("hasta.form.ornekTurEtiketi"), yer: t("hasta.form.ornekTurYer") },
+    { ad: "species", etiket: t("hasta.form.ornekTurEtiketi"), yer: t("hasta.form.ornekTurYer"), secenekler: turSecenekleri },
     { ad: "breed", etiket: t("hasta.form.hucreHattiEtiketi"), yer: t("hasta.form.hucreHattiYer") },
-    { ad: "owner", etiket: t("hasta.form.grupEtiketi"), yer: t("hasta.form.grupYer") },
+    { ad: "owner", etiket: t("hasta.form.grupEtiketi"), yer: t("hasta.form.grupYer"), secenekler: grupSecenekleri },
     { ad: "vet_contact", etiket: t("hasta.form.notEtiketi"), yer: t("hasta.form.notYer") },
   ] : [
     // INC-E-24: ev sahibinde kalıcı ad etiketi (UX-115 ile hep ekranda) "Hayvan adı".
     { ad: "name", etiket: evSahibi ? t("hasta.form.sahip.adEtiketi") : t("hasta.form.adEtiketi"),
       yer: evSahibi ? t("hasta.form.sahip.adYer") : t("hasta.form.adYer") },
-    { ad: "species", etiket: t("hasta.form.turEtiketi"), yer: t("hasta.form.turYer") },
+    { ad: "species", etiket: t("hasta.form.turEtiketi"), yer: t("hasta.form.turYer"), secenekler: turSecenekleri },
     { ad: "breed", etiket: t("hasta.form.irkEtiketi"), yer: t("hasta.form.irkYer") },
     { ad: "age", etiket: t("hasta.form.yasEtiketi"), yer: t("hasta.form.yasYer"), klavye: "numeric" },
-    { ad: "weight", etiket: t("hasta.form.kiloEtiketi"), yer: t("hasta.form.kiloEtiketi"), klavye: "numeric" },
+    { ad: "weight", etiket: t("hasta.form.kiloEtiketi"), yer: t("hasta.form.kiloEtiketi"), klavye: "numeric", birim: "kg" },
     { ad: "owner", etiket: t("hasta.form.sahipEtiketi"), yer: t("hasta.form.sahipYer") },
     { ad: "vet_contact", etiket: t("hasta.form.vetTelEtiketi"), yer: t("hasta.form.vetTelYer"), klavye: "phone-pad" },
     { ad: "owner_email", etiket: t("hasta.form.sahipEpostaEtiketi"), yer: t("hasta.form.sahipEpostaYer"), klavye: "email-address", eposta: true },
@@ -208,37 +218,14 @@ export function PatientScreen() {
   // araştırmaya ("Örnek") ve ev sahibine ("Hayvan") sızmaz. Veteriner metinleri AYNEN. Tam anahtarlar (şablon dizgisi yok — tsc / i18n defteri).
   const FM = arastirmaProfili
     ? { ekle: t("hasta.form.arastirma.ekleBaslik"), duzenle: t("hasta.form.arastirma.duzenleBaslik"), doldurun: t("hasta.form.arastirma.doldurun"),
-        kaydedildi: t("hasta.form.arastirma.kaydedildi"), guncellendi: t("hasta.form.arastirma.guncellendi") }
+        adEksik: t("hasta.form.arastirma.adEksik"), turEksik: t("hasta.form.arastirma.turEksik"), kaydedildi: t("hasta.form.arastirma.kaydedildi"), guncellendi: t("hasta.form.arastirma.guncellendi") }
     : evSahibi
       ? { ekle: t("hasta.form.sahip.ekleBaslik"), duzenle: t("hasta.form.sahip.duzenleBaslik"), doldurun: t("hasta.form.sahip.doldurun"),
-          kaydedildi: t("hasta.form.sahip.kaydedildi"), guncellendi: t("hasta.form.sahip.guncellendi") }
+          adEksik: t("hasta.form.sahip.adEksik"), turEksik: t("hasta.form.turEksik"), kaydedildi: t("hasta.form.sahip.kaydedildi"), guncellendi: t("hasta.form.sahip.guncellendi") }
       : { ekle: t("hasta.form.ekleBaslik"), duzenle: t("hasta.form.duzenleBaslik"), doldurun: t("hasta.form.doldurun"),
-          kaydedildi: t("hasta.form.kaydedildi"), guncellendi: t("hasta.form.guncellendi") };
-  // "İleri": sonraki ÇİZİLİ kutu (`sonrakiKutu`).
-  const sonrakiKutuyaGec = (i: number) => sonrakiKutu(girdiler.current.slice(0, formAlanlari.length), i)?.focus();
-  const turSecenekleri = arastirmaProfili
-    ? [
-        { anahtar: "fantom", etiket: t("hasta.form.turFantom"), esler: [t("hasta.form.turFantom", { lng: "tr" }), t("hasta.form.turFantom", { lng: "en" })] },
-        { anahtar: "petri", etiket: t("hasta.form.turPetri"), esler: [t("hasta.form.turPetri", { lng: "tr" }), t("hasta.form.turPetri", { lng: "en" })] },
-        { anahtar: "doku", etiket: t("hasta.form.turDoku"), esler: [t("hasta.form.turDoku", { lng: "tr" }), t("hasta.form.turDoku", { lng: "en" })] },
-      ]
-    : [
-        { anahtar: "kedi", etiket: t("hasta.form.turKedi"), esler: [t("hasta.form.turKedi", { lng: "tr" }), t("hasta.form.turKedi", { lng: "en" })] },
-        { anahtar: "kopek", etiket: t("hasta.form.turKopek"), esler: [t("hasta.form.turKopek", { lng: "tr" }), t("hasta.form.turKopek", { lng: "en" })] },
-      ];
-  // UX-040: araştırmada Grup için hızlı seçim (kutu yine yazılabilir — başka grup adı).
-  const grupSecenekleri = arastirmaProfili
-    ? [
-        { anahtar: "deney", etiket: t("hasta.form.grupDeney"), esler: [t("hasta.form.grupDeney", { lng: "tr" }), t("hasta.form.grupDeney", { lng: "en" })] },
-        { anahtar: "kontrol", etiket: t("hasta.form.grupKontrol"), esler: [t("hasta.form.grupKontrol", { lng: "tr" }), t("hasta.form.grupKontrol", { lng: "en" })] },
-      ]
-    : [];
-  const turKipi = turKipiBul(form.species, turSecenekleri);
-  // INC-E-25 (3) / (9): grup çipi de tür çipiyle AYNI kural (harf duyarsız, iki dil).
-  const grupKipi = turKipiBul(form.owner, grupSecenekleri);
-  // INC-E-25 (3) (PUI-3): "Diğer" basıldığı anda seçili görünür — tür boşken etkin çip metinden türetilemez, seçim ayrı tutulur.
-  const [digerSecili, setDigerSecili] = useState(false);
-  const digerEtkin = turKipi === "diger" || (turKipi === null && digerSecili);
+          adEksik: t("hasta.form.adEksik"), turEksik: t("hasta.form.turEksik"), kaydedildi: t("hasta.form.kaydedildi"), guncellendi: t("hasta.form.guncellendi") };
+  // INC-E-25 (3) (PUI-3): "Diğer" basıldığı anda seçili görünür — alan boşken etkin çip metinden türetilemez, seçim ayrı tutulur.
+  const [digerAlan, setDigerAlan] = useState<PatientFieldName | null>(null);
 
   /** Formu kapat ve boşalt (kayıt sonrası · İptal · kilit). */
   const formuKapat = () => {
@@ -247,20 +234,22 @@ export function PatientScreen() {
     setEditingId(null);
     setForm(BOS_FORM);
     setYasBirimi("yil");
-    setDigerSecili(false);
+    setDigerAlan(null);
+    setHatalar({});
   };
   // DA-35 (K-d51): kilitte ya da operatör değişince form KAPANIR — hasta / sahip bilgisi kilitli ekranda, başka hekimin önünde kalmaz.
   // Yazılanlar kaybolmaz: AYNI kişi dönünce form bıraktığı gibi açılır. Kimlik ekrandan geç gelirse ("" → hekim) form yerinde kalır.
   const formKimligi = useRef(myEmail);
   const openForm = (): PatientFormDraft | null => (isAdding
-    ? { identity: myEmail, key: formKey.current, editingId, form, baseline: editBaseline, ageUnit: yasBirimi, otherSpecies: digerSecili } : null);
-  const openDraft = (d: PatientFormDraft) => {
-    formKey.current = d.key;
-    setEditingId(d.editingId);
-    setForm({ ...BOS_FORM, ...d.form });
-    setEditBaseline(d.baseline);
-    setYasBirimi(d.ageUnit);
-    setDigerSecili(d.otherSpecies);
+    ? { identity: myEmail, key: formKey.current, editingId, form, baseline: editBaseline, ageUnit: yasBirimi, otherSpecies: digerAlan === "species" } : null);
+  const openDraft = (taslak: PatientFormDraft) => {
+    formKey.current = taslak.key;
+    setEditingId(taslak.editingId);
+    setForm({ ...BOS_FORM, ...taslak.form });
+    setEditBaseline(taslak.baseline);
+    setYasBirimi(taslak.ageUnit);
+    setDigerAlan(taslak.otherSpecies ? "species" : null);
+    setHatalar({});
     setIsAdding(true);
   };
   // BG81: oturum istem dışı biterse o ANKİ form okunur (tanıtımın örnek formu değil).
@@ -324,11 +313,6 @@ export function PatientScreen() {
 
   const handleAddOrEditPatient = async () => {
     if (saving) return; // çift-tık koruması (mükerrer kayıt önleme)
-    if (!form.name || !form.species) {
-      showToast(FM.doldurun, "error");
-      return;
-    }
-
     // Validasyon — TR ondalık virgülünü kabul et (3,5 → 3.5).
     const ageN = Number(String(form.age).replace(",", "."));
     // UX-012: "ay" seçiliyse yıla çevrilir (4 ay → 0.33); üst sınır yıl cinsinden 50. Yaş doz / seans hesabına GİRMEZ (kayıt + rapor).
@@ -337,18 +321,23 @@ export function PatientScreen() {
     // INC-E-25 (4) (E-G5H-R1): denetim yalnız formda ÇİZİLEN alanlar için — araştırma ÖRNEK formu yaş / kilo / e-posta göstermez; kayıtlı
     // değeri geçersiz eski örnek ("2 yaş") ekranda olmayan bir kutu yüzünden hiç düzenlenemiyordu (değişmeyen gizli alan zaten gönderilmez).
     const cizili = new Set<string>(formAlanlari.map((a) => a.ad));
-    if (cizili.has("age") && form.age && (isNaN(ageN) || ageN < 0 || yasYil > 50)) {
-      showToast(t("hasta.form.yasAraligi"), "error");
-      return;
-    }
-    // BG19: 0 kg kayıt kartta ve belirti formunda "kilo girilmiş" sayılıyordu.
-    if (cizili.has("weight") && form.weight && (isNaN(weightN) || weightN <= 0 || weightN > 200)) {
-      showToast(t("hasta.form.kiloAraligi"), "error");
-      return;
-    }
-    // E-posta opsiyonel; girildiyse basit format kontrolü (rapor gönderimi için).
-    if (cizili.has("owner_email") && form.owner_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.owner_email.trim())) {
-      showToast(t("hasta.form.gecersizEposta"), "error");
+    const eksik = !form.name || !form.species;
+    const yeniHatalar: Partial<Record<PatientFieldName, string>> = {
+      ...(form.name ? null : { name: FM.adEksik }),
+      ...(form.species ? null : { species: FM.turEksik }),
+      ...(cizili.has("age") && form.age && (isNaN(ageN) || ageN < 0 || yasYil > 50) ? { age: t("hasta.form.yasAraligi") } : null),
+      // BG19: 0 kg kayıt listede ve belirti formunda "kilo girilmiş" sayılıyordu.
+      ...(cizili.has("weight") && form.weight && (isNaN(weightN) || weightN <= 0 || weightN > 200) ? { weight: t("hasta.form.kiloAraligi") } : null),
+      // E-posta opsiyonel; girildiyse basit format kontrolü (rapor gönderimi için).
+      ...(cizili.has("owner_email") && form.owner_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.owner_email.trim())
+        ? { owner_email: t("hasta.form.gecersizEposta") } : null),
+    };
+    setHatalar(yeniHatalar);
+    const ilk = formAlanlari.find((a) => yeniHatalar[a.ad]);
+    if (ilk) {
+      // Neden kutunun altında yazar. Dar ekranda o kutu görünen alanın dışında kalabilir → orada ayrıca bildirim.
+      if (!yanda) showToast(eksik ? FM.doldurun : yeniHatalar[ilk.ad]!, "error");
+      girdiler.current[ilk.ad]?.focus();
       return;
     }
 
@@ -422,7 +411,8 @@ export function PatientScreen() {
     setForm({ ...loaded, age: yasFormu.deger });
     setEditBaseline(loaded);  // orijinal snapshot → kaydetmede diff için
     setYasBirimi(yasFormu.birim);
-    setDigerSecili(false);
+    setDigerAlan(null);
+    setHatalar({});
     setEditingId(p.id ?? null);
     setIsAdding(true);
   };
@@ -477,42 +467,62 @@ export function PatientScreen() {
     }
   };
 
-  // UX-024 (Y562): karta dokununca HASTA SAYFASI (bilgi · son seanslar · son yapay zekâ sonucu · yazılı eylemler). null → kapalı.
-  const [acikHasta, setAcikHasta] = useState<Patient | null>(null);
+  // UX-024 (Y562): satıra dokununca HASTA SAYFASI (bilgi · son seanslar · son yapay zekâ sonucu · eylemler): geniş ekranda sağda, dar ekranda
+  // pencerede. null → kapalı; kendiliğinden hiçbir hasta açılmaz ("Seans başlat" bakılmamış bir hastaya gitmesin).
+  const [secilen, setAcikHasta] = useState<Patient | null>(null);
   // INC-D-69 (2) (Y103): kimlik düşünce (otomatik kilit) ya da operatör değişince açık sayfa KAPANIR — hasta / sahip adı kilitli ekranda kalmaz,
   // "Seans başlat" kimliksiz seçim kurmaz; aynı kişi geri gelince de kendiliğinden açılmaz.
   useEffect(() => { setAcikHasta(null); }, [myEmail]);
   // Ev sahibine seans / cihaz kaydı SIZMAZ: seans bölümü yalnız Geçmiş'te seanslar sekmesi olan profilde (`gecmisSekmeleri`, tek kaynak).
   const seanslarGorunur = gecmisSekmeleri(userMode).includes("seanslar");
-  /** Kartın AYNI kuralıyla dolu bilgi satırları (araştırmada Grup / Not; klinikte Sahip (ev sahibinde yok) · Kilo · Yaş). */
-  const hastaBilgileri = (p: Patient): string[] =>
+  /** Listenin sütunları ve sayfanın satırları AYNI kaynaktan (araştırmada Grup / Not; klinikte Sahip (ev sahibinde yok) · Kilo · Yaş). */
+  const sutunlar = (p: Patient): (HastaBilgisi & { genis?: boolean })[] =>
     arastirmaProfili
-      ? [p.owner ? t("hasta.kart.grup", { grup: p.owner }) : "", p.vet_contact ? t("hasta.kart.not", { not: p.vet_contact }) : ""].filter(Boolean)
+      ? [{ ad: t("hasta.form.grupEtiketi"), deger: p.owner ?? "", genis: true }, { ad: t("hasta.form.notEtiketi"), deger: p.vet_contact ?? "", genis: true }]
       : [
-          evSahibi ? "" : `${t("hasta.kart.sahip")}${p.owner || t("hasta.kart.belirtilmemis")}`,
-          p.weight ? t("hasta.kart.kilo", { kilo: p.weight }) : "",
-          p.age ? t("hasta.kart.yas", { yas: yasMetni(p.age) }) : "",
-        ].filter(Boolean);
+          // UX-058: ev sahibinin KENDİ hayvanında "Sahip: Belirtilmemiş / Demo" anlamsız — satır yalnız klinikte.
+          ...(evSahibi ? [] : [{ ad: t("hasta.kart.sahipAdi"), deger: p.owner || t("hasta.kart.belirtilmemis"), genis: true }]),
+          { ad: t("hasta.kart.kiloAdi"), deger: kiloMetni(p.weight) },
+          { ad: t("hasta.form.yasEtiketi"), deger: yasMetni(p.age) },
+        ];
+  /** Klinikte tür / ırk adın altında; ev sahibinde ve araştırmada kendi satırında (s. 81, 118). */
+  const hastaBilgileri = (p: Patient): HastaBilgisi[] =>
+    [
+      ...(evSahibi || arastirmaProfili
+        ? [
+            { ad: t("hasta.kart.turAdi"), deger: speciesLabel(t, p.species) },
+            { ad: arastirmaProfili ? t("hasta.form.hucreHattiEtiketi") : t("hasta.form.irkEtiketi"), deger: p.breed ?? "" },
+          ]
+        : []),
+      ...sutunlar(p),
+    ].filter((b) => b.deger.trim());
 
   /** UX-024: hasta sayfası YALNIZ açıkken çizilir (kapanınca sökülür) — eylemler açık hastayla, kuralları aşağıdaki işlevlerde AYNEN. */
   const hastaSayfasi = (h: Patient) => {
     const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h));
     const esleme = { id: h.id, ad: h.name, adTek: adTekMi(patients, h.name), kayitliKimlikler: patients.map((p) => p.id) };
+    /** Pencere önce kapanır (üstüne form / onay penceresi açılacak); sağ sütun yerinde kalır, silinen hastanınki kendiliğinden kapanır. */
+    const pencereyiKapat = () => { if (!yanda) setAcikHasta(null); };
     return (
       <PatientPage
+        key={kayitAnahtari(h)}
         {...esleme}
-        altBaslik={turIrk(h)}
+        yanda={yanda}
+        arastirma={arastirmaProfili}
+        tur={h.species}
+        altBaslik={evSahibi || arastirmaProfili ? "" : turIrk(h)}
         bilgiler={hastaBilgileri(h)}
-        sonAnaliz={ozet ? t("hasta.kart.sonAnaliz", { ozet }) : null}
+        sonAnaliz={ozet}
         kapsam={{ scope: etkinScope, myEmail }}
         onSeansBaslat={canAccess(userMode, "control") ? () => { setAcikHasta(null); handleStartSession(h); } : undefined}
+        onDegerlendir={() => { setAcikHasta(null); setSelectedPatient(secilenHasta(h)); navigateTo("ai"); }}
         onTumSeanslar={seanslarGorunur ? () => {
           gecmisHastaSuzgeciIste({ ...esleme, kapsam: etkinScope === "all" ? "all" : "mine" });
           setAcikHasta(null);
           navigateTo("gecmis");
         } : undefined}
-        onDuzenle={() => { setAcikHasta(null); handleEdit(h); }}
-        onSil={() => { setAcikHasta(null); void handleDelete(h.id!); }}
+        onDuzenle={() => { pencereyiKapat(); handleEdit(h); }}
+        onSil={() => { pencereyiKapat(); void handleDelete(h.id!); }}
         onClose={() => setAcikHasta(null)}
       />
     );
@@ -531,6 +541,8 @@ export function PatientScreen() {
   // ileride başka bir yerden setScope("all") çağrılırsa diye). Mantık utils/patientScope.ts'te.
   const etkinScope = effectiveScope(scope, { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
   const scopedPatients = patients.filter(p => inScope(p, etkinScope, myEmail));
+  /** Açık hastanın GÜNCEL kaydı: düzenlenince yenisi gösterilir; silinince ya da kapsam dışına çıkınca sayfa kapanır. */
+  const acikHasta = secilen && (scopedPatients.includes(secilen) ? secilen : scopedPatients.find((p) => !!p.id && p.id === secilen.id) ?? null);
   // D2.72 · Y92: silme yetkisinin bağlamı (tek kaynak `silinebilir`). Kayıtlı operatör yoksa Kural 2.
   const silmeBaglami = {
     myEmail, operatorKayitli: (op?.operators?.length ?? 0) > 0, kapsam: etkinScope, isExpert,
@@ -607,10 +619,12 @@ export function PatientScreen() {
   // veteriner-kısıtına (isExpert) tabi değildir — kendi kayıtlarını seçip silmek olağan iştir.
   // ⚠️ Seçim yalnız EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useMultiPick "hayalet seçim"):
   // kapsam/arama değişince operatörün artık göremediği kayıtlar silinmez.
-  const secim = useMultiPick<string>(filteredPatients.map((p) => p.id || p.name || ""));
+  const secim = useMultiPick<string>(filteredPatients.map(kayitAnahtari));
   // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tümünü Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
   // ⚠️ Süzülmemiş toplam (`visibleTotal`) — kimliksizken / aramada liste boş GÖRÜNÜR ama kayıt vardır (Y106 akışı sürer).
   const listeDolu = !loading && !loadError && visibleTotal > 0;
+  /** Sekmedeki sayı: liste henüz okunmadıysa ya da okunamadıysa "(0)" yazılmaz, sayı bilinmiyor. */
+  const count = (n: number) => (loadError || (loading && patients.length === 0) ? "" : ` (${n})`);
   // INC-E-25 (1) (E-G5H-1 / PUI-2): liste BOŞALINCA (tümü silindi) Seç kipi kapanır — yoksa ilk yeni kayıtta ekran kendiliğinden seçim
   // kipinde, başlıkta "Tümünü Sil" ile açılıyordu (SHP-12 d: yıkıcı düğme yalnız bilerek açılan kipte). (`loadPatients` yeniden yüklemede
   // listeyi boşaltmaz, hatada eskisini tutar → boş liste = gerçekten kayıt yok.)
@@ -629,7 +643,7 @@ export function PatientScreen() {
     // "Tümünü Sil" kısıtını böyle dolanıyordu). Backend aynı kuralı jetondan uygular (karışık seçim → 403, hiçbiri).
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
     const kimlikler = secilenler.filter((k) => {
-      const p = patients.find((x) => (x.id || x.name || "") === k);
+      const p = patients.find((x) => kayitAnahtari(x) === k);
       return !!p && silinebilir(p, silmeBaglami);
     });
     if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(!arastirmaProfili), "error"); return; }
@@ -662,209 +676,127 @@ export function PatientScreen() {
     }
   };
 
-  return (
-    <View style={styles.container}>
-      {/* SHP-12 d: sayfa başlığını kabuğun üst çubuğu yazar ("Hasta Kayıtları") — ekranın kendi "Hasta Veritabanı" başlığı İKİNCİ başlıktı,
-          kaldırıldı. SHP-13 b: düğme satırı SARAR (telefon 360'ta "Yeni Hasta Kayıt" ekran dışına taşıyordu). */}
-      <View style={styles.header}>
-        <View style={styles.headerButonlari}>
-          {/* Güvenlik/KVKK (inceleme): "Tümünü Sil" paylaşılan hasta-DB'sini yıkar → yalnız VETERİNER (isExpert).
-              Araştırma modu (PIN'li de olsa) tüm klinik kayıtlarını silememeli.
-              ⚠️ O-B.10 (A-03 · D2.11): arka uç kliniğin tamamını silmeyi YALNIZ cihazın kendisinden kabul eder (telefon, LAN,
-              tünel → 403) → düğme de yalnız cihazın kendi ekranında (`isDesktopHost` — loopback) görünür; başka yerde ölü
-              eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
-              SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
-          {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
-            <Button
-              label={t("hasta.sil.tumunuSil")}
-              icon={<Trash2 color={colors.danger} size={16} />}
-              variant="secondary"
-              onPress={handleDeleteAll}
-            />
-          )}
-          {listeDolu ? (
-            <Button
-              label={secim.secimModu ? t("hasta.liste.secimiKapat") : t("hasta.liste.sec")}
-              icon={!secim.secimModu ? <CheckCircle color={colors.primary} size={16} /> : undefined}
-              variant="secondary"
-              onPress={secim.secimModunuDegistir}
-            />
-          ) : null}
-          <Button
-            label={isAdding ? t("ayarlar.iptal") : SK.yeniKayit}
-            icon={!isAdding ? <PlusCircle color={colors.white} size={16} /> : undefined}
-            variant={isAdding ? "secondary" : "primary"}
-            onPress={isAdding ? formuKapat : () => setIsAdding(true)}
-          />
-        </View>
-      </View>
+  const secimiAc = () => { setAcikHasta(null); secim.secimModunuDegistir(); };
+  const formuAc = () => setIsAdding(true);
+  const kucuk = contentWidth < TOOLBAR_COMPACT;
+  const yanTelefon = useLandscapeList();
+  /** Kayıt hiç yok: araç satırında ekleme düğmesi durmaz, boş ekranın tek düğmesi odur (UX-079, s. 167). */
+  const kayitYok = !loading && !loadError && !!myEmail && listeBos;
+  /** Telefonda hayvan sahibi: ekleme düğmesi listenin altında, adıyla (s. 155). */
+  const altaEkle = kucuk && evSahibi;
 
-      {isAdding && (
-        <Card style={styles.formCard}>
-          <Text style={styles.formTitle}>{editingId ? FM.duzenle : FM.ekle}</Text>
-          {/* UX-115: kutunun ÜSTÜNDE kalıcı etiket (yer tutucu yazmaya başlayınca kayboluyordu); klavyede "İleri" sonraki kutuya geçer,
-              sonuncuda "Bitti" kaydeder. Alan tablosu `formAlanlari` (profile göre — UX-025 / UX-040 aynı tabloda). */}
-          <ResponsiveGrid minItemWidth={200}>
-            {formAlanlari.map((a, i) => {
-              const son = i === formAlanlari.length - 1;
-              const kutu = (
-                <TextInput
-                  ref={(r) => { girdiler.current[i] = r; }}
-                  style={styles.input}
-                  accessibilityLabel={a.etiket}
-                  accessibilityHint={isRequired(a.ad) ? undefined : t("hasta.form.istegeBagli")}
-                  placeholder={a.yer}
-                  placeholderTextColor={colors.textMuted}
-                  value={form[a.ad]}
-                  onChangeText={(v) => setForm((f) => ({ ...f, [a.ad]: v }))}
-                  keyboardType={a.klavye ?? "default"}
-                  autoCapitalize={a.eposta ? "none" : undefined}
-                  autoCorrect={a.eposta ? false : undefined}
-                  returnKeyType={son ? "done" : "next"}
-                  submitBehavior={son ? "blurAndSubmit" : "submit"}
-                  onSubmitEditing={() => (son ? handleAddOrEditPatient() : sonrakiKutuyaGec(i))}
-                />
-              );
-              return (
-                <View key={a.ad} style={styles.alan}>
-                  <Text style={styles.alanEtiketi}>
-                    {a.etiket}
-                    {isRequired(a.ad) ? null : <Text style={styles.optional}>{` (${t("hasta.form.istegeBagli")})`}</Text>}
-                  </Text>
-                  {/* UX-012: tür için hızlı seçim çipi (Kedi · Köpek · Diğer); kutu HEP yerinde (erişilebilirlik adı + eski serbest metin kayıtları),
-                      "Diğer" kutuyu boşaltıp odaklar. Etkin çip yazılı türden türetilir. */}
-                  {a.ad === "species" ? (
-                    <View style={styles.cipSatiri}>
-                      {turSecenekleri.map((c) => (
-                        <Chip
-                          key={c.anahtar}
-                          label={c.etiket}
-                          active={turKipi === c.anahtar}
-                          onPress={() => { setDigerSecili(false); setForm((f) => ({ ...f, species: c.etiket })); }}
-                          testID={`hasta-tur-${c.anahtar}`}
-                        />
-                      ))}
-                      <Chip
-                        label={t("hasta.form.turDiger")}
-                        active={digerEtkin}
-                        onPress={() => {
-                          // INC-E-25 (3) (E-G5H-5): bilinen tür (harf / dil duyarsız — etkin çiple AYNI kural) boşaltılır; serbest metin kalır.
-                          setDigerSecili(true);
-                          setForm((f) => { const k = turKipiBul(f.species, turSecenekleri); return k && k !== "diger" ? { ...f, species: "" } : f; });
-                          girdiler.current[i]?.focus(); // "Diğer": tür kutusuna yaz
-                        }}
-                        testID="hasta-tur-diger"
-                      />
-                    </View>
-                  ) : null}
-                  {a.ad === "owner" && grupSecenekleri.length ? (
-                    <View style={styles.cipSatiri}>
-                      {grupSecenekleri.map((c) => (
-                        <Chip
-                          key={c.anahtar}
-                          label={c.etiket}
-                          active={grupKipi === c.anahtar}
-                          onPress={() => setForm((f) => ({ ...f, owner: c.etiket }))}
-                          testID={`hasta-grup-${c.anahtar}`}
-                        />
-                      ))}
-                    </View>
-                  ) : null}
-                  {/* UX-012: yaş sayı + [yıl | ay] — 4 aylık yavru girilebilir; kayıt HER ZAMAN yıl (ondalık). */}
-                  {a.ad === "age" ? (
-                    <View style={styles.yasSatiri}>
-                      <View style={styles.yasKutusu}>{kutu}</View>
-                      {(["yil", "ay"] as const).map((b) => (
-                        <Chip
-                          key={b}
-                          label={b === "yil" ? t("hasta.form.yasBirimYil") : t("hasta.form.yasBirimAy")}
-                          active={yasBirimi === b}
-                          onPress={() => setYasBirimi(b)}
-                          testID={`hasta-yas-birimi-${b}`}
-                        />
-                      ))}
-                    </View>
-                  ) : kutu}
-                </View>
-              );
-            })}
-          </ResponsiveGrid>
-          <View style={styles.saveBtn}>
-            <Button label={saving ? t("hesap.operator.kaydediliyor") : editingId ? t("guncelleme.guncelle") : t("ayarlar.kaydet")} icon={<CheckCircle color={colors.white} size={16} />} onPress={handleAddOrEditPatient} disabled={saving} />
+  const form_ = isAdding ? (
+    <PatientForm
+      title={editingId ? FM.duzenle : FM.ekle}
+      fields={formAlanlari}
+      values={form}
+      errors={hatalar}
+      onChange={(ad, deger) => { setForm((f) => ({ ...f, [ad]: deger })); setHatalar((h) => ({ ...h, [ad]: undefined })); }}
+      ageUnit={yasBirimi}
+      onAgeUnit={setYasBirimi}
+      otherOpen={digerAlan}
+      onOther={setDigerAlan}
+      inputs={girdiler}
+      saving={saving}
+      submitLabel={saving ? t("hesap.operator.kaydediliyor") : editingId ? t("guncelleme.guncelle") : t("ayarlar.kaydet")}
+      onSubmit={handleAddOrEditPatient}
+      onCancel={formuKapat}
+    />
+  ) : null;
+
+  const secilenler = filteredPatients.filter((p) => secim.secilimi(kayitAnahtari(p)));
+  const sagSutun = form_ ?? (secim.secimModu ? (
+    <SelectionPanel
+      items={secilenler.map((p) => ({
+        key: kayitAnahtari(p),
+        title: p.name,
+        subtitle: [turIrk(p), evSahibi || arastirmaProfili ? "" : p.owner ?? ""].filter(Boolean).join(" · "),
+        icon: <SpeciesIcon species={p.species} />,
+      }))}
+      seciliSayi={secim.seciliSayi}
+      onSil={secilenleriSil}
+      siliniyor={siliniyor}
+      silEtiketi={deletion.selectedTitle}
+      testID="hasta-secim-cubugu"
+    />
+  ) : acikHasta ? hastaSayfasi(acikHasta) : null);
+  const listeEni = yanda && sagSutun ? contentWidth - Math.min(d.layout.side, contentWidth * 0.45) - d.layout.gap : contentWidth;
+  // Yan çevrik telefonda liste iki sütundur; sıra önce solda, sonra sağda sürer (s. 162).
+  const yarilar = yanTelefon && !groups[1].length && groups[0].length > 1
+    ? [groups[0].slice(0, Math.ceil(groups[0].length / 2)), groups[0].slice(Math.ceil(groups[0].length / 2))] : null;
+  const sutunlu = !yanTelefon && listeEni >= COLUMNS_MIN * (d.control.min / 44);
+
+  /** Sütunların sığmadığı yerde satırın ikinci satırı: hayvan sahibinde kilo / yaş, araştırmada grup, klinikte yalnız adı başka kayıtta da
+   *  geçen hastanın sahibi (iki "Boncuk" karışmasın). */
+  const darBilgi = (p: Patient): string[] =>
+    sutunlu ? []
+      : evSahibi ? [kiloMetni(p.weight), yasMetni(p.age)]
+        : arastirmaProfili ? [p.owner ?? ""]
+          : adTekMi(patients, p.name) ? [] : [p.owner ?? ""];
+
+  const satir = (p: Patient) => {
+    const anahtar = kayitAnahtari(p);
+    // Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğu.
+    const kaydeden = etkinScope === "all" && p.operator_email ? t("hasta.kart.kaydeden", { eposta: p.operator_email }) : "";
+    const bilgiler = sutunlar(p);
+    const ortak = {
+      title: p.name,
+      subtitle: [turIrk(p), ...darBilgi(p), kaydeden].filter(Boolean).join(" · ") || undefined,
+      icon: <SpeciesIcon species={p.species} />,
+      meta: sutunlu && bilgiler.some((b) => b.deger) ? (
+          <View style={s.columns} testID={`hasta-bilgi-${anahtar}`}>
+            {bilgiler.map((b) => (
+              <View key={b.ad} style={b.genis ? s.wideColumn : s.column}>
+                {b.deger ? (
+                  <>
+                    <Text style={s.columnLabel}>{b.ad}</Text>
+                    <Text style={s.columnValue} numberOfLines={2}>{b.deger}</Text>
+                  </>
+                ) : null}
+              </View>
+            ))}
           </View>
-        </Card>
-      )}
-
-      {/* Klinik-içi görünüm: hekim varsayılan kendi hastalarını görür, isterse tüm kliniğe geçer.
-          ⚠️ KVKK 2026-08-08: "Tüm Klinik" EV SAHİBİNE KAPALI. Bu ekran pet_owner'a yeni açıldı
-          (AI hasta seçimi için); hasta DB'si aynı makinede profiller arasında PAYLAŞILDIĞINDAN
-          ev sahibi sekmeye basıp kliniğin tüm hasta listesini (sahip adı/iletişim = kişisel veri)
-          görebilirdi. Ev sahibi YALNIZ kendi kayıtlarını görür — `scope` "mine"da kilitli. */}
-      {canChooseScope(myEmail, { isExpert, isResearcher }) ? (
-        <View style={styles.segment}>
-          <TouchableOpacity
-            style={[styles.segmentBtn, scope === "mine" && styles.segmentBtnActive]}
-            onPress={() => setScope("mine")}
-            accessibilityLabel={SK.benimListe.toLocaleLowerCase("tr-TR").replace(/^benim /, "Benim ")}
-          >
-            <Text style={[styles.segmentText, scope === "mine" && styles.segmentTextActive]} numberOfLines={1}>
-              {SK.benimListe}{mineCount ? ` (${mineCount})` : ""}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segmentBtn, scope === "all" && styles.segmentBtnActive]}
-            onPress={() => setScope("all")}
-            accessibilityLabel={t("hasta.liste.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk, kayitlarAd: SK.kayitlarAd })}
-          >
-            <Text style={[styles.segmentText, scope === "all" && styles.segmentTextActive]} numberOfLines={1}>
-              {SK.tumKapsam} ({patients.length})
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      <View style={styles.searchBox}>
-        <Search color={colors.textMuted} size={20} />
-        <TextInput
-          style={styles.searchInput}
-          accessibilityLabel={SK.araEtiketi}
-          placeholder={SK.araYer}
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
+        ) : undefined,
+    };
+    // key kayıt kimliği (sıra no değil) — silme / eklemede doğru DOM farkı.
+    // Seçim kipinde satırın bütünü SEÇER, sayfa açmaz (iki eylem aynı dokunuşa bindirilmez).
+    if (secim.secimModu) {
+      const secili = secim.secilimi(anahtar);
+      return (
+        <ListRow
+          key={anahtar}
+          {...ortak}
+          checked={secili}
+          selected={secili}
+          onPress={() => secim.degistir(anahtar)}
+          accessibilityLabel={t("hasta.liste.secimEtiketi", { name: p.name })}
+          testID={`hasta-secim-${anahtar}`}
         />
-      </View>
+      );
+    }
+    return (
+      <ListRow
+        key={anahtar}
+        {...ortak}
+        chevron={!isAdding}
+        selected={isAdding ? !!p.id && p.id === editingId : yanda && p === acikHasta}
+        // Sağda form açıkken satır basılmaz: form önce kaydedilir ya da kapatılır (yazılanlar sessizce kaybolmasın).
+        onPress={isAdding ? undefined : () => setAcikHasta(p)}
+        accessibilityLabel={seanslarGorunur ? t("hasta.sayfa.acEtiketi", { name: p.name }) : t("hasta.sayfa.acEtiketiSeanssiz", { name: p.name })}
+        testID={`hasta-kart-${anahtar}`}
+      />
+    );
+  };
 
-      <View style={styles.list} pointerEvents={listTaps.held ? "none" : "auto"} testID="hasta-liste">
-  {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
-  keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
-  olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
-  yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
-        {!loading && !loadError && sayacMetni ? (
-          <Text style={styles.sayac} testID="hasta-sayac">{sayacMetni}</Text>
-        ) : null}
-        {loading ? (
-          <View style={styles.stateBox}>
-            <ActivityIndicator color={colors.primary} />
-            <Text style={styles.emptyText}>{t("ayarlar.veriTasima.yukleniyor")}</Text>
-          </View>
-        ) : loadError ? (
-          <View style={styles.stateBox}>
-            <Text style={styles.emptyText}>
-              {/* INC-D-63 (Y698): eşleşmemiş / yükleme hatası iletisi profilin dilinde (ev sahibi "hayvanlarınız", araştırma "örnekler"). */}
-              {loadErrorDetail ||
-                (eslesmemis
-                  ? evSahibi ? t("hasta.liste.eslesmeGerekliSahip") : arastirmaProfili ? t("hasta.liste.eslesmeGerekliArastirma") : t("hasta.liste.eslesmeGerekli")
-                  : evSahibi ? t("hasta.liste.yuklenemediSahip") : arastirmaProfili ? t("hasta.liste.yuklenemediArastirma") : t("hasta.liste.yuklenemedi"))}
-            </Text>
-            <Button label={t("ortak.tekrarDene")} variant="secondary" onPress={loadPatients} />
-          </View>
-        ) : filteredPatients.length === 0 ? (
-          <Text style={styles.emptyText}>
-            {!myEmail ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor) : search ? t("hasta.liste.aramaBos") : SK.bosListe}
-          </Text>
-        ) : (
-          <>
+  const sayac = !loading && !loadError && sayacMetni ? <Text style={s.counter} testID="hasta-sayac">{sayacMetni}</Text> : null;
+  const suzulmus = matchedPatients.length !== visibleTotal;
+
+  return (
+    <Page side={yanda ? sagSutun : undefined} stickySide testID="hastalar">
+      {/* Dar ekranda form kendi sayfası gibidir: liste altında durmaz, alanlar en üstten başlar (s. 142). */}
+      {!yanda && form_ ? form_ : (
+        <>
+          {/* SHP-12 d: sayfa başlığını kabuğun üst çubuğu yazar; ekranın kendi başlığı yok. SHP-13 b: araç satırı SARAR. */}
           {secim.secimModu ? (
             <SelectBar
               seciliSayi={secim.seciliSayi}
@@ -876,190 +808,120 @@ export function PatientScreen() {
               siliniyor={siliniyor}
               gizliSayi={hiddenCount}
               silEtiketi={deletion.selectedTitle}
+              silPanelde={yanda}
               testID="hasta-secim-cubugu"
+            >
+              {/* Güvenlik/KVKK (inceleme): "Tümünü Sil" paylaşılan hasta-DB'sini yıkar → yalnız VETERİNER (isExpert).
+                  Araştırma modu (PIN'li de olsa) tüm klinik kayıtlarını silememeli.
+                  ⚠️ O-B.10 (A-03 · D2.11): arka uç kliniğin tamamını silmeyi YALNIZ cihazın kendisinden kabul eder (telefon, LAN,
+                  tünel → 403) → düğme de yalnız cihazın kendi ekranında (`isDesktopHost` — loopback) görünür; başka yerde ölü
+                  eylemdi. Kapı: __tests__/deleteAllVisible.OB10.{lan,tunnel,device}.web.test.tsx
+                  SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
+              {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
+                <Button label={t("hasta.sil.tumunuSil")} icon={<Trash2 />} variant="dangerOutline" onPress={handleDeleteAll} />
+              )}
+            </SelectBar>
+          ) : (
+            <ListToolbar
+              // Klinik-içi görünüm: hekim varsayılan kendi hastalarını görür, isterse tüm kliniğe geçer.
+              // ⚠️ KVKK 2026-08-08: "Tüm Klinik" EV SAHİBİNE KAPALI. Hasta DB'si aynı makinede profiller arasında PAYLAŞILDIĞINDAN
+              // ev sahibi sekmeye basıp kliniğin tüm hasta listesini (sahip adı/iletişim = kişisel veri) görebilirdi. Ev sahibi YALNIZ
+              // kendi kayıtlarını görür — `scope` "mine"da kilitli.
+              tabs={canChooseScope(myEmail, { isExpert, isResearcher }) ? (
+                <Tabs
+                  items={[
+                    {
+                      key: "mine",
+                      label: `${SK.benimListe}${count(mineCount)}`,
+                      accessibilityLabel: SK.benimListe.toLocaleLowerCase("tr-TR").replace(/^benim /, "Benim "),
+                    },
+                    {
+                      key: "all",
+                      label: `${SK.tumKapsam}${count(patients.length)}`,
+                      accessibilityLabel: t("hasta.liste.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk, kayitlarAd: SK.kayitlarAd }),
+                    },
+                  ]}
+                  value={scope}
+                  onChange={setScope}
+                />
+              ) : undefined}
+              search={<SearchField label={SK.araEtiketi} placeholder={SK.araYer} value={search} onChangeText={setSearch} />}
+              actions={
+                <>
+                  {listeDolu ? <ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={secimiAc} disabled={isAdding} /> : null}
+                  {kayitYok || altaEkle ? null : <ToolbarButton label={SK.yeniKayit} icon={<Plus />} primary onPress={formuAc} disabled={isAdding} />}
+                </>
+              }
             />
-          ) : null}
-          {groups.map((group, similar) => group.length === 0 ? null : (
-          <Fragment key={similar}>
-          {similar ? (
-            <Text style={styles.sayac} accessibilityRole="header" testID="hasta-benzer">{t("hasta.liste.benzerYazilis")}</Text>
-          ) : null}
-          <ResponsiveGrid minItemWidth={340}>
-            {group.map((p) => {
-              const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, p));
-              // Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğunu göster.
-              const kaydeden = etkinScope === "all" ? p.operator_email : null;
-              // Araştırma örneğinde yazacak hiçbir bilgi yoksa bilgi şeridi (boş koyu bant) çizilmez; klinikte Kilo / Yaş hep yazılır.
-              const hasDetails = !arastirmaProfili || !!(p.owner || p.vet_contact || kaydeden || ozet);
-              return (
-              // key olarak p.id (idx değil) — silme/eklemede doğru DOM diff.
-              <Card key={p.id || p.name} style={styles.patientCard}>
-                <View style={styles.cardHeader}>
-                  <View style={styles.headerLeft}>
-                    {secim.secimModu ? (
-                      <TouchableOpacity
-                        style={[styles.onayKutusu, secim.secilimi(p.id || p.name || "") && styles.onayKutusuSecili]}
-                        onPress={() => secim.degistir(p.id || p.name || "")}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: secim.secilimi(p.id || p.name || "") }}
-                        accessibilityLabel={t("hasta.liste.secimEtiketi", { name: p.name })}
-                        testID={`hasta-secim-${p.id || p.name}`}
-                      >
-                        {secim.secilimi(p.id || p.name || "") ? <Check color={colors.white} size={16} /> : null}
-                      </TouchableOpacity>
-                    ) : (
-                      <User color={colors.primary} size={24} />
-                    )}
-                    {/* UX-024: kartın ad / tür alanına dokununca hasta sayfası açılır (seçim kipinde SEÇER — iki eylem aynı dokunuşa bindirilmez). */}
-                    <TouchableOpacity
-                      style={styles.headerText}
-                      onPress={() => (secim.secimModu ? secim.degistir(p.id || p.name || "") : setAcikHasta(p))}
-                      accessibilityRole="button"
-                      accessibilityLabel={secim.secimModu ? t("hasta.liste.secimEtiketi", { name: p.name }) : seanslarGorunur ? t("hasta.sayfa.acEtiketi", { name: p.name }) : t("hasta.sayfa.acEtiketiSeanssiz", { name: p.name })}
-                      testID={`hasta-kart-${p.id || p.name}`}
-                    >
-                      <Text style={styles.patientName} numberOfLines={1}>{p.name}</Text>
-                      {/* SHP-12 d: tür / ırk boşken tek başına "·" yazmaz — yalnız dolu olanlar. */}
-                      {turIrk(p) ? <Text style={styles.patientSub} numberOfLines={1}>{turIrk(p)}</Text> : null}
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.actions}>
-                    {/* Seans Başlat yalnız control erişimi olan profillere (vet) — araştırma modu control'e
-                        giremez, buton effectiveRoute kapısında dashboard'a düşen çıkmaz-sokaktı (UX + tutarlılık). */}
-                    {/* a11y: ikon-only butonlarda etiket/rol YOKTU → ekran okuyucu yalnız "buton"
-                        diyordu; hangi hastaya ait olduğu da belirsizdi. Dokunma hedefi de 44pt'nin
-                        altındaydı (actionBtnIcon minWidth/minHeight ile büyütüldü). */}
-                    {canAccess(userMode, "control") && (
-                      <TouchableOpacity onPress={() => handleStartSession(p)} style={styles.actionBtnIcon}
-                        accessibilityRole="button" accessibilityLabel={t("hasta.liste.seansBaslatEtiketi", { name: p.name })}>
-                        <Activity color={colors.success} size={20} />
-                      </TouchableOpacity>
-                    )}
-                    <TouchableOpacity onPress={() => handleEdit(p)} style={styles.actionBtnIcon}
-                      accessibilityRole="button" accessibilityLabel={t("hasta.liste.duzenleEtiketi", { name: p.name })}>
-                      <Edit color={colors.primary} size={20} />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleDelete(p.id!)} style={styles.actionBtnIcon}
-                      accessibilityRole="button" accessibilityLabel={t("hasta.liste.silEtiketi", { name: p.name })}>
-                      <Trash2 color={colors.danger} size={20} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                {hasDetails ? (
-                <View style={styles.detailsRow} testID={`hasta-bilgi-${p.id || p.name}`}>
-                  {arastirmaProfili ? (
-                    <>
-                      {/* UX-040: örnek kartı "Sahip / Kilo: - kg / Yaş" yazmaz — Grup ve Not (doluysa). */}
-                      {p.owner ? <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.grup", { grup: p.owner })}</Text> : null}
-                      {p.vet_contact ? <Text style={styles.detailText} numberOfLines={2}>{t("hasta.kart.not", { not: p.vet_contact })}</Text> : null}
-                    </>
-                  ) : (
-                    <>
-                      {/* UX-058: ev sahibinin KENDİ hayvanında "Sahip: Belirtilmemiş / Demo" anlamsız — satır yalnız klinikte. */}
-                      {!evSahibi ? (
-                        <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.sahip")}<Text style={{fontWeight: "bold"}}>{p.owner || t("hasta.kart.belirtilmemis")}</Text></Text>
-                      ) : null}
-                      <Text style={styles.detailText}>{t("hasta.kart.kilo", { kilo: p.weight || "-" })}</Text>
-                      <Text style={styles.detailText}>{t("hasta.kart.yas", { yas: yasMetni(p.age) })}</Text>
-                    </>
-                  )}
-                  {kaydeden ? <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.kaydeden", { eposta: kaydeden })}</Text> : null}
-                  {/* ⚠️ Son analiz özeti — önce hasta KİMLİĞİ, bulunamazsa ADI ile eşlenir
-                      (2026-09-12 taşıması). Kimlik aynı adlı iki hayvanı AYIRIR; ad yedeği,
-                      taşımanın bilerek kimliksiz bıraktığı ESKİ kayıtlar için gereklidir. */}
-                  {ozet ? (
-                    <Text style={styles.sonAnaliz} numberOfLines={2} testID={`hasta-son-analiz-${p.id || p.name}`}>
-                      {t("hasta.kart.sonAnaliz", { ozet })}
-                    </Text>
-                  ) : null}
-                </View>
-                ) : null}
-              </Card>
-              );
-            })}
-          </ResponsiveGrid>
-          </Fragment>
-          ))}
-          </>
-        )}
+          )}
 
-        {hiddenCount > 0 && (
-          <TouchableOpacity
-            style={styles.loadMoreBtn}
-            onPress={() => setVisibleCount((n) => n + PAGE)}
-            accessibilityRole="button"
-            accessibilityLabel={t("hasta.liste.dahaFazlaEtiketi", { count: hiddenCount })}
-          >
-            <Text style={styles.loadMoreText}>{t("hasta.dahaFazla.metin", { count: hiddenCount })}</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-      {acikHasta ? hastaSayfasi(acikHasta) : null}
-    </View>
+          {suzulmus ? sayac : null}
+          <View style={s.list} pointerEvents={listTaps.held ? "none" : "auto"} testID="hasta-liste">
+            {/* [S4 adım 3] İç dikey ScrollView YOK: kabuk (AppShell) zaten tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
+            {loading ? (
+              <Panel flush><ListSkeleton rows={5} label={t("ayarlar.veriTasima.yukleniyor")} testID="hasta-yukleniyor" /></Panel>
+            ) : loadError ? (
+              <EmptyState
+                warn
+                icon={<Unplug />}
+                // INC-D-63 (Y698): eşleşmemiş / yükleme hatası iletisi profilin dilinde (ev sahibi "hayvanlarınız", araştırma "örnekler").
+                title={loadErrorDetail ||
+                  (eslesmemis
+                    ? evSahibi ? t("hasta.liste.eslesmeGerekliSahip") : arastirmaProfili ? t("hasta.liste.eslesmeGerekliArastirma") : t("hasta.liste.eslesmeGerekli")
+                    : evSahibi ? t("hasta.liste.yuklenemediSahip") : arastirmaProfili ? t("hasta.liste.yuklenemediArastirma") : t("hasta.liste.yuklenemedi"))}
+                action={<Button label={t("ortak.tekrarDene")} variant="secondary" onPress={loadPatients} />}
+              />
+            ) : filteredPatients.length === 0 ? (
+              <EmptyState
+                icon={<PawPrint />}
+                title={!myEmail ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor) : search ? t("hasta.liste.aramaBos") : SK.bosListe}
+                text={kayitYok && !search ? (evSahibi ? t("hasta.liste.bosIpucuSahip") : arastirmaProfili ? t("hasta.liste.bosIpucuArastirma") : t("hasta.liste.bosIpucu")) : undefined}
+                action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} /> : undefined}
+              />
+            ) : yarilar ? (
+              <View style={s.halves} testID="hasta-iki-sutun">
+                {yarilar.map((yari, i) => <View key={i} style={s.half}><Panel flush><List>{yari.map(satir)}</List></Panel></View>)}
+              </View>
+            ) : (
+              <Panel flush>
+                {groups.map((group, similar) => group.length === 0 ? null : (
+                  <Fragment key={similar}>
+                    {similar ? <View testID="hasta-benzer"><ListGroupHeader title={t("hasta.liste.benzerYazilis")} /></View> : null}
+                    <List>{group.map(satir)}</List>
+                  </Fragment>
+                ))}
+              </Panel>
+            )}
+
+            {hiddenCount > 0 && (
+              <Button
+                label={t("hasta.dahaFazla.metin", { count: hiddenCount })}
+                accessibilityLabel={t("hasta.liste.dahaFazlaEtiketi", { count: hiddenCount })}
+                variant="secondary"
+                onPress={() => setVisibleCount((n) => n + PAGE)}
+                block
+              />
+            )}
+            {altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} block /> : null}
+          </View>
+          {suzulmus ? null : sayac}
+          {arastirmaProfili && listeDolu ? <Notice icon={<Lightbulb />} text={t("hasta.liste.ornekIpucu")} /> : null}
+        </>
+      )}
+      {!yanda && acikHasta ? hastaSayfasi(acikHasta) : null}
+    </Page>
   );
 }
 
-const styles = StyleSheet.create({
-  // Seçim onay kutusu — `User` ikonunun YERİNE geçer (satır kaymasın). Dokunma hedefi
-  // `touch.min`den küçük olamaz: kaza SEÇİMİ yanlış kaydı silmeye götürür.
-  onayKutusu: {
-    width: touch.min,
-    height: touch.min,
-    borderRadius: rs(6),
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  onayKutusuSecili: { backgroundColor: colors.primary, borderColor: colors.primary },
-  sonAnaliz: { color: colors.primary, fontSize: typography.small, fontWeight: "600", width: "100%" },
-  container: { flex: 1, gap: spacing.lg, width: "100%", maxWidth: layoutMax.icerik, alignSelf: "center" },
-  // UX-076 (R243 E:G5-H): dokunma hedefi tabanı `touch.min` (≥ 44 px) — giriş kutuları ~39 px, kapsam sekmeleri / "daha fazla" tabansızdı.
-  loadMoreBtn: {
-    marginTop: spacing.md, paddingVertical: spacing.md, alignItems: "center", justifyContent: "center", minHeight: touch.min,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgAlt,
-  },
-  loadMoreText: { color: colors.primary, fontWeight: "700", fontSize: typography.small },
-  header: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: spacing.md },
-  headerButonlari: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm },
-  formCard: { gap: spacing.md, backgroundColor: colors.bgAlt, borderColor: colors.primarySoft, borderWidth: 1 },
-  formTitle: { color: colors.primary, fontSize: typography.subtitle, fontWeight: "700" },
-  alan: { gap: rs(4) },
-  cipSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  yasSatiri: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
-  yasKutusu: { flexGrow: 1, flexBasis: rs(120) },
-  alanEtiketi: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
-  optional: { fontWeight: "400" },
-  input: { backgroundColor: colors.bg, color: colors.text, padding: spacing.md, minHeight: touch.min, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  saveBtn: { marginTop: spacing.sm },
-  segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4) },
-  segmentBtn: { flex: 1, paddingVertical: spacing.sm, minHeight: touch.min, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
-  // INC-D-5 (UX-075 kalanı): `primary` zemin + beyaz yazı 3,2:1 → `primaryStrong` 5,4:1 (WCAG AA metin ≥ 4,5:1).
-  segmentBtnActive: { backgroundColor: colors.primaryStrong },
-  segmentText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
-  segmentTextActive: { color: colors.white },
-  searchBox: { flexDirection: "row", alignItems: "center", backgroundColor: colors.bgAlt, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, height: rs(48), minHeight: touch.min, gap: spacing.sm },
-  searchInput: { flex: 1, color: colors.text, fontSize: typography.body },
-  // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı rs(160)+güvenli alan (mobil) /
-  // rs(84) (masaüstü) veriyor. Ekranın kendi paddingBottom'ı bunun ÜSTÜNE binip sayfa sonunda
-  // ~200 px ölü alan bırakıyordu.
-  list: { gap: spacing.md },
-  patientCard: { gap: spacing.md },
-  // SHP-13 f (telefon 360: ad / ırk "Bon…" — üç eylem simgesi yer yiyordu): satır SARAR; ad bloğunun tabanı `AD_TABANI` — sığmazsa eylemler
-  // alt satıra iner (ad tam genişlik alır), geniş kartta tek satır kalır. Eskiden `flex: 1` (taban 0) adı simgelerin yanına sıkıştırıyordu.
-  cardHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
-  headerLeft: { flexGrow: 1, flexShrink: 1, flexBasis: AD_TABANI, minWidth: AD_TABANI, flexDirection: "row", alignItems: "center", gap: spacing.md },
-  // UX-024: ad / tür alanı artık dokunulabilir (hasta sayfası) → dokunma tabanı.
-  headerText: { flex: 1, minWidth: rs(0), minHeight: touch.min, justifyContent: "center" },
-  patientName: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  patientSub: { color: colors.textMuted, fontSize: typography.small, marginTop: 2 },
-  detailsRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, backgroundColor: colors.bgAlt, padding: spacing.sm, borderRadius: radius.sm },
-  detailText: { color: colors.textMuted, fontSize: typography.caption },
-  emptyText: { color: colors.textMuted, textAlign: "center", marginTop: spacing.xl },
-  sayac: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
-  stateBox: { alignItems: "center", justifyContent: "center", gap: spacing.md, marginTop: spacing.xl },
-  actions: { flexDirection: "row", gap: spacing.sm, marginLeft: "auto" },
-  // WCAG 2.5.5 / platform kılavuzu: minimum 44pt dokunma hedefi. `padding: xs` ile ~28px kalıyordu
-  // ve üç yıkıcı-yakın buton (sil / düzenle / seans başlat) yan yana duruyordu → yanlış dokunuş.
-  actionBtnIcon: { padding: spacing.xs, minWidth: touch.min, minHeight: touch.min, alignItems: "center", justifyContent: "center" }
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    list: { gap: d.space.md },
+    counter: { color: colors.textSecondary, fontSize: d.type.small },
+    halves: { flexDirection: "row", alignItems: "flex-start", gap: d.space.md },
+    half: { flex: 1, minWidth: 0 },
+    columns: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    column: { width: d.control.row + d.space.sm, gap: 2 },
+    wideColumn: { width: d.control.row * 2 + d.space.lg, gap: 2 },
+    columnLabel: { color: colors.textTertiary, fontSize: d.type.small },
+    columnValue: { color: colors.text, fontSize: d.type.body, fontWeight: "500", fontVariant: ["tabular-nums"] },
+  });

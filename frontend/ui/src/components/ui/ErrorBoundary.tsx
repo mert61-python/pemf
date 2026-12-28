@@ -134,6 +134,6 @@ const styles = StyleSheet.create({
   detail: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
   msgBox: { maxHeight: rs(160), alignSelf: "stretch", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   msg: { color: colors.textMuted, fontSize: typography.small, fontFamily: "monospace" },
-  btn: { backgroundColor: colors.primary, paddingVertical: spacing.md, paddingHorizontal: spacing.xl, borderRadius: radius.md, marginTop: spacing.sm },
-  btnText: { color: colors.white, fontSize: typography.body, fontWeight: "700" },
+  btn: { backgroundColor: colors.accent, paddingVertical: spacing.md, paddingHorizontal: spacing.xl, borderRadius: radius.md, marginTop: spacing.sm },
+  btnText: { color: colors.onAccent, fontSize: typography.body, fontWeight: "700" },
 });

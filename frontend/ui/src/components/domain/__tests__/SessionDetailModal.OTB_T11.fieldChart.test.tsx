@@ -6,7 +6,7 @@
  * GERÇEK: SessionDetailModal + katalog; sahte yalnız apiClient.apiGet (D6_24 düzeneği).
  */
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import Svg, { Polyline, Text as SvgText } from "react-native-svg";
 import i18n from "i18next";
 
@@ -55,7 +55,9 @@ it("KRİTİK T-11: MLX alanı bobin başına ÇİZİLİR (mT ekseni, en az 2 bas
   await act(async () => { fireEvent(g, "layout", { nativeEvent: { layout: { width: 600, height: 240 } } }); });
   expect(u.UNSAFE_queryAllByType(Polyline)).toHaveLength(2);
   const eksen = u.UNSAFE_queryAllByType(SvgText).map((x) => String(([] as unknown[]).concat(x.props.children).join("")));
-  expect(eksen).toEqual(expect.arrayContaining(["mT", "0,40", "1,20"])); // Y306: düzgün adım (0,2), TR ondalık virgül
+  expect(eksen).toEqual(expect.arrayContaining(["0,40", "1,20"])); // Y306: düzgün adım (0,2), TR ondalık virgül
+  expect(u.getByText(`${T("seans.detay.alanGrafigi")} (mT)`)).toBeTruthy(); // birim başlıkta
+  expect(g.props.accessibilityLabel).toBe(`${T("seans.detay.alanGrafigi")}: Bobin 1 1,18 mT, Bobin 4 0,42 mT`);
   expect(JSON.stringify(u.getByTestId("seans-alan-notu").props.children)).toMatch(/ofset/);
   // sıcaklık ölçümü yok → sıcaklık bölümü kendi "veri yok" metni (AYNEN)
   expect(u.getByText(T("seans.detay.sensorVerisiYok"))).toBeTruthy();
@@ -96,12 +98,11 @@ it("KRİTİK Y306 (tezgâh 4a): dar MLX aralığında (1,35–1,38 mT) eksen eti
   expect(sayilar).toEqual(expect.arrayContaining(["1,35", "1,36", "1,37", "1,38"]));
   expect(new Set(sayilar).size).toBe(sayilar.length); // hiçbir etiket iki kez yok
   expect(sayilar.some((s) => s.includes("."))).toBe(false);
-  // dakika ekseni (10 dk): 0 / 2 / 4 / 6 / 8 / 10 — düzensiz 0 / 2 / 5 / 7 / 10 değil
-  expect(sayilar).toEqual(expect.arrayContaining(["0", "2", "4", "6", "8", "10"]));
-  expect(sayilar).not.toContain("5");
-  expect(sayilar).not.toContain("7");
+  // zaman ekseni (10 dk, tasarım s. 38: günün saati): başlangıçtan 0 / 2 / 4 / 6 / 8 / 10 dk sonrası — düzensiz 0 / 2 / 5 / 7 / 10 değil
+  const saatler = u.UNSAFE_queryAllByType(SvgText).filter((x) => x.props.textAnchor === "middle").map((x) => String(x.props.children));
+  expect(saatler).toEqual([0, 2, 4, 6, 8, 10].map((dk) => new Date((1000 + dk * 60) * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })));
   // eksen etiketleri çizim alanının İÇİNDE (üst 20 px, alt 36 px pay): ölçek düzgün eksenin sınırlarıyla kurulur
-  const yuk = Number(u.UNSAFE_getByType(Svg).props.height);
+  const yuk = Number(within(g).UNSAFE_getByType(Svg).props.height);
   const yEtiket = u.UNSAFE_queryAllByType(SvgText).filter((x) => x.props.textAnchor === "end" && /^[0-9]/.test(String(x.props.children)));
   expect(yEtiket.length).toBeGreaterThanOrEqual(4);
   for (const x of yEtiket) {

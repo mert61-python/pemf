@@ -31,12 +31,13 @@ let mockMasaustu = true;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => mockMasaustu }));
 
 
-import { act, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 
-import { AD_TABANI, PatientScreen, turIrk } from "@/screens/PatientScreen";
+import { PatientScreen, turIrk } from "@/screens/PatientScreen";
 import { ARASTIRMA, HASTA, SAHIP, VET, ata, stil, type Dugum, type Hasta, type Kip } from "./patientScreenRig";
+import { openPatient } from "./patientSheet";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -73,32 +74,37 @@ describe("SHP-12 d · SHP-13 f · UX-058 — hasta kartı", () => {
     expect(u.getByText("Kedi")).toBeTruthy();
   });
 
-  it("KRİTİK UX-058: ev sahibinin kendi hayvanı kartında 'Sahip:' satırı YOK", async () => {
+  it("KRİTİK UX-058: ev sahibinin kendi hayvanında 'Sahip' bilgisi YOK", async () => {
     const u = await ekran([HASTA("h1", "Mia", { owner: "" })], SAHIP);
     expect(u.getByText("Mia")).toBeTruthy();
-    expect(u.queryByText(i18n.t("hasta.kart.sahip"), { exact: false })).toBeNull();
+    expect(within(u.getByTestId("hasta-bilgi-h1")).queryByText(i18n.t("hasta.kart.kiloAdi"))).not.toBeNull(); // bilgiler çizildi
+    expect(u.queryByText(i18n.t("hasta.kart.sahipAdi"))).toBeNull();
     expect(u.queryByText(i18n.t("hasta.kart.belirtilmemis"))).toBeNull();
   });
 
-  it("KARŞIT UX-058: veteriner kartında 'Sahip:' satırı KALIR (araştırma kartı UX-040'ta 'Grup:' yazar)", async () => {
+  it("KARŞIT UX-058: veterinerde 'Sahip' bilgisi KALIR (araştırmada 'Grup' yazar)", async () => {
     const u = await ekran([HASTA("h1", "Mia")], VET);
-    expect(u.queryByText(i18n.t("hasta.kart.sahip"), { exact: false })).not.toBeNull();
+    const bilgi = within(u.getByTestId("hasta-bilgi-h1"));
+    expect([bilgi.queryByText(i18n.t("hasta.kart.sahipAdi")), bilgi.queryByText("Ayşe")]).not.toContain(null);
     u.unmount();
     const a = await ekran([HASTA("h1", "Mia", { owner: "Deney" })], ARASTIRMA);
-    expect(a.queryByText(i18n.t("hasta.kart.grup", { grup: "Deney" }))).not.toBeNull();
+    const ornek = within(a.getByTestId("hasta-bilgi-h1"));
+    expect([ornek.queryByText(i18n.t("hasta.form.grupEtiketi")), ornek.queryByText("Deney")]).not.toContain(null);
+    expect(ornek.queryByText(i18n.t("hasta.kart.sahipAdi"))).toBeNull();
   });
 
-  it("KRİTİK SHP-13 f: kart başlığı SARAR — ad bloğu tabanlı (flex: 1 değil), eylemler sığmazsa alt satıra iner", async () => {
+  it("KRİTİK SHP-13 f: hastanın sayfasında başlık SARAR — ad bloğu tabanlı (flex: 1 değil), düğmeler sığmazsa alt satıra iner; listede ad KESİLMEZ", async () => {
     const u = await ekran([HASTA("h1", "Boncuk Prenses")]);
-    const ad = u.getByText("Boncuk Prenses") as unknown as Dugum;
+    expect(u.getByText("Boncuk Prenses").props.numberOfLines).toBeUndefined();
+    await openPatient(u, "Boncuk Prenses");
+    const ad = within(u.getByTestId("hasta-sayfasi")).getByText("Boncuk Prenses") as unknown as Dugum;
     const adBlogu = ata(ad, (s) => s.flexDirection === "row" && s.alignItems === "center" && s.gap !== undefined);
     expect(adBlogu).not.toBeNull();
     const sol = stil(adBlogu!);
     expect(sol.flex).toBeUndefined(); // flex: 1 (taban 0) satırı hiç sardırmıyordu
-    expect([sol.flexBasis, sol.minWidth, sol.flexGrow, sol.flexShrink]).toEqual([AD_TABANI, AD_TABANI, 1, 1]);
-    const satir = ata(adBlogu!.parent!, (s) => s.flexDirection === "row" && s.justifyContent === "space-between"); // kart başlığı
+    expect([sol.flexBasis, sol.minWidth, sol.flexGrow, sol.flexShrink]).toEqual([160, 160, 1, 1]); // simge (44) + boşluk: ada ≥ 100 px
+    const satir = ata(adBlogu!.parent!, (s) => s.flexDirection === "row" && s.flexBasis === undefined);
     expect(satir && stil(satir).flexWrap).toBe("wrap");
-    expect(AD_TABANI).toBeGreaterThanOrEqual(150); // simge (24) + boşluk: ada ≥ 110 px
   });
 });
 

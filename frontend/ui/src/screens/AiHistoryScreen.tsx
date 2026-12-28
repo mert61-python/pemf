@@ -1,116 +1,79 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState, useCallback, useMemo } from "react";
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
-import { Card } from "@/components/ui/Card";
-import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
-import { Chip as OrtakChip } from "@/components/ui/Chip";
-import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+/**
+ * Geçmiş › Yapay zekâ (tasarım s. 40, 118–121, 143): güne göre gruplu sonuçlar, sağda basılan sonucun ayrıntısı; dar ekranda ayrıntı satırın
+ * altında açılır. Hayvan sahibinin listesi günlük dilledir ve hayvana göre süzülür. Karar, silme ve kapsam kuralları `utils/patientScope`tadır.
+ */
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Cat, History, ListChecks, RefreshCw, ScanSearch, Trash2, Unplug } from "lucide-react-native";
+import i18n from "i18next";
+import { useTranslation } from "react-i18next";
+import { AnalysisDetail, type EarlierReview, type EarlierReviews, type EarlierReviewsError } from "@/components/domain/AnalysisDetail";
+import { AnalysisHistoryRow } from "@/components/domain/AnalysisHistoryRow";
+import { reviewEtiketi, type DegerlendirmeTaslagi, type ReviewStatus } from "@/components/domain/AiReviewControls";
+import { FollowChart } from "@/components/domain/FollowChart";
+import type { MenuAction } from "@/components/ui/ActionMenu";
+import { Button } from "@/components/ui/Button";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterChip, FilterMenu } from "@/components/ui/FilterMenu";
+import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
+import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
+import { Tabs } from "@/components/ui/Tabs";
+import { useAppNav } from "@/context/AppNavContext";
 import { useAuth } from "@/context/AuthContext";
-import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
-import { Brain, Check, ChevronDown, ChevronRight, RefreshCcw, Trash2, Share2 } from "lucide-react-native";
-import { useMultiPick } from "@/hooks/useMultiPick";
-import { SelectBar } from "@/components/ui/SelectBar";
-import {
-  AiReviewControls,
-  reviewEtiketi,
-  ReviewBadge,
-  type DegerlendirmeTaslagi,
-  type ReviewStatus,
-} from "@/components/domain/AiReviewControls";
-import { useUserMode } from "@/context/UserModeContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
+import { useUserMode } from "@/context/UserModeContext";
+import { useMultiPick } from "@/hooks/useMultiPick";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { useSidePanel } from "@/hooks/useSidePanel";
+import { deleteAiRecords } from "@/services/aiRecordDelete";
+import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+import { serviceConfig } from "@/services/config";
+import { isDesktopHost } from "@/services/desktopSession";
+import { downloadFileWithAuth } from "@/services/downloadFile";
+import { emitToast } from "@/services/toastBridge";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import { groupByDay, recordDateTime, recordModule, type AnalysisRecord } from "@/utils/analysisRecord";
 import {
   canChooseScope,
   deleteScope,
   effectiveScope,
-  inScope,
   kimlikDbArizaMi,
   kimlikDbOkunamiyorMetni,
   kimlikIstemiMetni,
   kimlikIstemi,
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
-import { downloadFileWithAuth } from "@/services/downloadFile";
-import { deleteAiRecords } from "@/services/aiRecordDelete";
-import { tarihSaatMetni } from "@/utils/dateFormat";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
-import i18n from "i18next";
-import { emitToast } from "@/services/toastBridge";
-import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
-import { FollowChart } from "@/components/domain/FollowChart";
-import { takipSerisiKur } from "@/utils/followSeries";
-import { kapsamda, kayitHastaAnahtari } from "@/utils/lastResult";
 import { profilSozlugu } from "@/utils/profileTerms";
 import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
-import { serviceConfig } from "@/services/config";
-import { isDesktopHost } from "@/services/desktopSession";
-import { useTranslation } from "react-i18next";
-
-/** Şifreli ai_analyses tablosundan bir kayıt (backend get_ai_log). result_detail = tam ham sonuç. */
-interface AiAnalysis {
-  id: number;
-  created_at: string;
-  mode: string;
-  module_id: string;
-  module_label: string;
-  patient_name: string;
-  /** Hastanın opak kimliği (2026-09-12 taşıması; eski kayıtlarda boş). D2.71: çip/süzme bununla — ad değil. */
-  patient_uuid?: string;
-  operator_email: string;  // analizi yapan hekim (klinik-içi "Benim/Tüm Klinik" filtresi)
-  input_type: string;
-  result_summary: string;
-  result_detail: unknown;
-  confidence: number | null;
-  // Hekim degerlendirmesi (2026-08-06): AI ciktisi ONERI, karar hekimin.
-  review_status?: ReviewStatus;
-  review_note?: string;
-  reviewed_by?: string;
-  reviewed_at?: string;
-  /** Y126: liste ucu önceki değerlendirmelerin yalnız SAYISINI taşır (metinler kayıt ayrıntısında — Y122). */
-  review_history_count?: number;
-}
-
-/** Y122: önceki bir değerlendirme (karar, metin, hekim, zaman) — `GET /api/ai/log/{id}` ayrıntısından. */
-interface OncekiDegerlendirme { status: ReviewStatus; note?: string; reviewed_by?: string; reviewed_at?: string }
+import { searchableDates, splitBySearch } from "@/utils/searchTier";
+import { kapsamda, kayitHastaAnahtari } from "@/utils/lastResult";
+import { takipSerisiKur } from "@/utils/followSeries";
 
 /** 2-F incelemesi §10 #11 (D5): önceki değerlendirmeler NEDEN yüklenemedi — eskiden hepsi "hekim seçin" diyordu (503 / ağ hatasında
  *  yanlış eylem). 428 = kimlik gerekli (Y113 gövdesiyle: kimlik veritabanı okunamıyor) · başka HTTP hatası = sunucu (503 kayıt DB'si vb.)
  *  · yanıt yok = ağ. Kapı: screens/__tests__/aiHistoryPreviousReviews.Y122.web.test.tsx */
-type OncekiHata = "hataKimlik" | "hataKimlikDb" | "hataSunucu" | "hataAg";
-const oncekiHatasi = (durum: number, detay: string, yanitVar: boolean): OncekiHata =>
+const oncekiHatasi = (durum: number, detay: string, yanitVar: boolean): EarlierReviewsError =>
   durum === 428 ? (kimlikDbArizaMi(detay) ? "hataKimlikDb" : "hataKimlik") : durum || yanitVar ? "hataSunucu" : "hataAg";
 
-/** Profil rozeti — çağrı anında katalogdan (dil değişince tazelenir); bilinmeyen profil → boş dize (çağıran ham değeri gösterir). */
-const modeEtiketi = (mode: string): string =>
-  mode === "pet_owner"
-    ? i18n.t("ai.gecmis.modEvcil")
-    : mode === "veterinarian"
-      ? i18n.t("kabuk.mod.veterinerKisa")
-      : mode === "researcher"
-        ? i18n.t("kabuk.mod.arastirmaKisa")
-        : "";
-/** Yanıt "yüz noktalarının görünürlüğü doğrulanmadı" diyor mu (D1.E09; `result_detail` modüle göre değişir, boş da olabilir). */
-const noktaDogrulanmadiMi = (ayrinti: unknown): boolean =>
-  (ayrinti as { nokta_gorunurlugu_dogrulanmadi?: unknown } | null)?.nokta_gorunurlugu_dogrulanmadi === true;
 const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend before_id keyset-pagination'a hazır)
+/** Hayvan sahibinde sekme olabilecek en çok hayvan; fazlası süzgeç menüsünde (sekmeler listenin önünü kaplamasın). */
+const OWNER_TABS_MAX = 4;
 
-function fmtDate(iso: unknown): string {
-  // YÜKSEK fix: created_at her zaman ISO string OLMAYABİLİR (backend epoch/number dönebilir). Ham `.replace`
-  // çağrısı string olmayan değerde TypeError fırlatıp TÜM sekmeyi ErrorBoundary'e düşürüyordu. Güvenli çöz:
-  if (iso == null || iso === "") return "";
-  // INC-D-3 (UX-077): uygulamanın TEK tarih biçimi (`utils/dateFormat`: TR "21.12.2026 23:22", EN dile göre) — eskiden "2026-12-21 23:22".
-  if (typeof iso === "number" || /^\d+$/.test(String(iso))) {
-    const n = Number(iso);
-    const d = new Date(n < 1e12 ? n * 1000 : n); // 10-haneli epoch = saniye → ms
-    if (!isNaN(d.getTime())) return tarihSaatMetni(d);
-  }
-  // BG7: saat dilimi eki ("Z", "+03:00") KORUNUR — atılınca UTC saat yerel saatmiş gibi yazılıyordu (onay saati 3 saat geri). Yalnız kesirli saniye düşer.
-  return tarihSaatMetni(String(iso).replace(/^(.{19})\.\d+/, "$1"));
-}
-
-export function AiHistoryScreen() {
+export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const { t } = useTranslation();
-  const [items, setItems] = useState<AiAnalysis[]>([]);
+  const s = useDesignStyles(createStyles);
+  const { contentWidth } = useResponsive();
+  const beside = useSidePanel();
+  const { navigateTo } = useAppNav();
+  const [items, setItems] = useState<AnalysisRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -121,6 +84,7 @@ export function AiHistoryScreen() {
   const [taslaklar, setTaslaklar] = useState<Record<number, DegerlendirmeTaslagi>>({});
   const [filter, setFilter] = useState<string>("__all__");
   const [hastaFiltre, setHastaFiltre] = useState<string>("__all__");
+  const [query, setQuery] = useState("");
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const { session } = useAuth();
@@ -140,7 +104,7 @@ export function AiHistoryScreen() {
   useEffect(() => { setTaslaklar({}); }, [myEmail]);
   // ⚠️ Y122 / Y126: önceki değerlendirmelerin METİNLERİ liste ucunda yok — kayıt açılınca ayrıntı ucundan (kimlikli) çekilir.
   // Önbellek YALNIZ BELLEKTE ve KİMLİĞE aittir: kimlik değişince düşer (A'nın jetonuyla çekilen metin B'ye gösterilmez).
-  const [gecmisler, setGecmisler] = useState<Record<number, OncekiDegerlendirme[] | "yukleniyor" | OncekiHata>>({});
+  const [gecmisler, setGecmisler] = useState<Record<number, EarlierReviews>>({});
   useEffect(() => { setGecmisler({}); }, [myEmail]);
   // Klinik-içi: "mine" = benim yaptığım analizler (+ sahipsiz eski), "all" = tüm klinik.
   const [scope, setScope] = useState<"mine" | "all">("mine");
@@ -167,8 +131,6 @@ export function AiHistoryScreen() {
   // Hekim değerlendirmesi (2026-08-06): hangi kaydın kararı gönderiliyor.
   const [reviewing, setReviewing] = useState<number | null>(null);
   const [silinen, setSilinen] = useState<number | null>(null);
-  // UX-104: geçmiş kaydında paylaş ÜSTTE, geri alınamaz "Bu kaydı sil" "⋯ Diğer işlemler"in içinde (aynı boyda kırmızı düğme paylaşın hemen altındaydı).
-  const [digerAcik, setDigerAcik] = useState<number | null>(null);
 
   /**
    * KVKK SİLME HAKKI (2026-08-08) — bugüne kadar AI geçmişini silmenin HİÇBİR yolu yoktu:
@@ -203,7 +165,8 @@ export function AiHistoryScreen() {
       await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(clinic));
       return;
     }
-    const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde"), i18n.t("ortak.sil"), { tehlikeli: true });
+    const kayit = [recordModule(hedef), hedef.patient_name, recordDateTime(hedef.created_at)].filter(Boolean).join(" · ");
+    const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde", { kayit }), i18n.t("ortak.sil"), { tehlikeli: true });
     if (!onay) return;
     setSilinen(id);
     const res = await apiPost<{ status?: string } | null>(
@@ -223,7 +186,7 @@ export function AiHistoryScreen() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(false);
-    const res = await apiGet<{ status: string; data: AiAnalysis[] }>(
+    const res = await apiGet<{ status: string; data: AnalysisRecord[] }>(
       `/ai/log?limit=${AI_HISTORY_LIMIT}`,
       { status: "error", data: [] }
     );
@@ -305,43 +268,13 @@ export function AiHistoryScreen() {
     // değerlendirme ESKİ hekimin adıyla imzalanıyordu (ölçüldü). Kapı: screens/__tests__/aiReview.D242.E12.web.
   }, [myEmail, kimlikYok, kimlikIste]);
 
-  // ⚠️ Y122 (S-C.4): açık kartın önceki değerlendirmeleri (sayısı > 0 ise) ayrıntı ucundan — kimlik kuralı backend'de (kayıtlı
-  // operatörlü cihazda jeton; operatörsüz klinik serbest). Başarısızsa "yüklenemedi" (sessiz boş liste YOK).
-  // Kapı: screens/__tests__/aiHistoryPreviousReviews.Y122.web.test.tsx
-  useEffect(() => {
-    if (expanded == null) return;
-    const it = items.find((x) => x.id === expanded);
-    if (!it || !((it.review_history_count ?? 0) > 0) || gecmisler[expanded] !== undefined) return;
-    const id = expanded;
-    setGecmisler((g) => ({ ...g, [id]: "yukleniyor" }));
-    // 2-F §10 #11 (D5): durum kodu ve gerekçe hatanın NEDENİNİ ayırır (428 / Y113 / sunucu / ağ) — bkz. `oncekiHatasi`.
-    let durum = 0;
-    let detay = "";
-    void apiGet<{ data?: { review_history?: OncekiDegerlendirme[] } } | null>(`/ai/log/${id}`, null, {
-      silent: true,
-      onHttpError: (s, d) => { durum = s; detay = d || ""; },
-    }).then((r) => setGecmisler((g) => ({
-      ...g,
-      [id]: Array.isArray(r?.data?.review_history) ? r!.data!.review_history! : oncekiHatasi(durum, detay, r != null),
-    })));
-  }, [expanded, items, gecmisler]);
-  // 2-F §10 #11 (D5): hata önbellekte KALICI değil — kart kapanıp açılınca yeniden denenir (503 / ağ hatası geçicidir; eylem metni
-  // "kaydı kapatıp yeniden açın" der). Başarılı liste ve uçuştaki istek kalır.
-  useEffect(() => {
-    setGecmisler((g) => {
-      const kalan = Object.fromEntries(Object.entries(g).filter(([, v]) => Array.isArray(v) || v === "yukleniyor"));
-      return Object.keys(kalan).length === Object.keys(g).length ? g : kalan;
-    });
-  }, [expanded]);
-
-
   // ORTA fix: before_id keyset ile "Daha Fazla Yükle" → 300'den fazla AI analizi olan (araştırma) kullanıcının
   // ESKİ kayıtları artık erişilebilir (eskiden ilk 300'de takılıydı; filtre çipleri de eksik üretiliyordu).
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore || items.length === 0) return;
     setLoadingMore(true);
     const beforeId = items[items.length - 1]?.id;
-    const res = await apiGet<{ status: string; data: AiAnalysis[] }>(
+    const res = await apiGet<{ status: string; data: AnalysisRecord[] }>(
       `/ai/log?limit=${AI_HISTORY_LIMIT}&before_id=${beforeId}`,
       { status: "error", data: [] }
     );
@@ -395,7 +328,7 @@ export function AiHistoryScreen() {
   }, [hastalar, hastaFiltre]);
   const seciliHastaEtiketi = hastalar.find((h) => h.anahtar === hastaFiltre)?.etiket ?? "";
 
-  const shown = useMemo(
+  const scoped = useMemo(
     () => items.filter((it) => {
       // ⚠️ DENETİM 2026-09-12: burada `inScope`un ÜÇÜNCÜ kopyası vardı (diğer ikisi
       // PatientScreen ve TreatmentHistoryScreen'deydi). Üç kopya sessizce ayrışır ve
@@ -408,6 +341,22 @@ export function AiHistoryScreen() {
     }),
     [items, filter, hastaFiltre, etkinScope, myEmail]
   );
+
+  // Kayıtlar sunucuda şifreli durur, orada aranamaz: arama yüklenmiş kayıtlardadır (eksikse boş sonuç "daha fazla yükleyin" der).
+  const operatorler = op?.operators;
+  const hekimAdi = useCallback(
+    (eposta: string) => operatorler?.find((o) => o.email.toLowerCase() === (eposta || "").toLowerCase())?.display_name || eposta,
+    [operatorler],
+  );
+  const arama = evSahibi ? "" : query.trim();
+  const { exact, similar } = useMemo(
+    () => splitBySearch(scoped, arama, (it) => [
+      it.patient_name, recordModule(it), aiOzetGosterimi(it.result_summary), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
+      ...searchableDates(String(it.created_at ?? "")), recordDateTime(it.created_at),
+    ]),
+    [scoped, arama, hekimAdi],
+  );
+  const shown = useMemo(() => [...exact, ...similar], [exact, similar]);
 
   // UX-076 (Y562): yıkıcı "Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
   // görünen kayıtlara kapanır (`useMultiPick` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
@@ -468,73 +417,196 @@ export function AiHistoryScreen() {
     [shown, hastaFiltre],
   );
 
+  const yanTelefon = useLandscapeList();
+  const dar = contentWidth < TOOLBAR_COMPACT || yanTelefon;
+  const yandaki = shown.find((x) => x.id === expanded) ?? shown[0]; // sağda hep bir ayrıntı: basılan, yoksa en yenisi
+  const openId = secim.secimModu ? null : beside ? yandaki?.id ?? null : expanded;
+  // ⚠️ Y122 (S-C.4): açık kartın önceki değerlendirmeleri (sayısı > 0 ise) ayrıntı ucundan — kimlik kuralı backend'de (kayıtlı
+  // operatörlü cihazda jeton; operatörsüz klinik serbest). Başarısızsa "yüklenemedi" (sessiz boş liste YOK).
+  // Kapı: screens/__tests__/aiGecmisiEarlierReviewler.Y122.web.test.tsx
+  useEffect(() => {
+    if (openId == null) return;
+    const it = items.find((x) => x.id === openId);
+    if (!it || !((it.review_history_count ?? 0) > 0) || gecmisler[openId] !== undefined) return;
+    const id = openId;
+    setGecmisler((g) => ({ ...g, [id]: "yukleniyor" }));
+    // 2-F §10 #11 (D5): durum kodu ve gerekçe hatanın NEDENİNİ ayırır (428 / Y113 / sunucu / ağ) — bkz. `oncekiHatasi`.
+    let durum = 0;
+    let detay = "";
+    void apiGet<{ data?: { review_history?: EarlierReview[] } } | null>(`/ai/log/${id}`, null, {
+      silent: true,
+      onHttpError: (kod, d) => { durum = kod; detay = d || ""; },
+    }).then((r) => setGecmisler((g) => ({
+      ...g,
+      [id]: Array.isArray(r?.data?.review_history) ? r!.data!.review_history! : oncekiHatasi(durum, detay, r != null),
+    })));
+  }, [openId, items, gecmisler]);
+  // 2-F §10 #11 (D5): hata önbellekte KALICI değil — kart kapanıp açılınca yeniden denenir (503 / ağ hatası geçicidir; eylem metni
+  // "kaydı kapatıp yeniden açın" der). Başarılı liste ve uçuştaki istek kalır.
+  useEffect(() => {
+    setGecmisler((g) => {
+      const kalan = Object.fromEntries(Object.entries(g).filter(([, v]) => Array.isArray(v) || v === "yukleniyor"));
+      return Object.keys(kalan).length === Object.keys(g).length ? g : kalan;
+    });
+  }, [openId]);
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <Text style={styles.count}>{(filter !== "__all__" || hastaFiltre !== "__all__") ? t("ai.gecmis.kayitSayisiFiltreli", { count: shown.length }) : t("ai.gecmis.kayitSayisi", { count: shown.length })}</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-          {/* UX-076: kayıt yokken "Seç" gösterilmez (ölü aksiyon); yıkıcı "Geçmişi Sil" yalnız Seç kipinde (aşağıda). */}
-          {items.length > 0 ? (
-            <TouchableOpacity
-              style={[styles.refreshBtn, styles.dokunmaTabani, secim.secimModu && styles.secimAcik]}
-              onPress={secim.secimModunuDegistir}
-              accessibilityRole="button"
-              accessibilityLabel={t("ai.gecmis.secimKipiEtiketi")}
-              testID="ai-secim-kipi">
-              <Text style={styles.refreshText}>{secim.secimModu ? t("hasta.liste.secimiKapat") : t("hasta.liste.sec")}</Text>
-            </TouchableOpacity>
-          ) : null}
-          {/* INC-A-12 (Y583, SHP-13 h kalanı): "Yenile" 16 px yüksekliğindeydi → dokunma hedefi ≥ 44 px. */}
-          <TouchableOpacity style={[styles.refreshBtn, styles.dokunmaTabani]} onPress={load} accessibilityRole="button" accessibilityLabel={t("ai.gecmis.yenileEtiketi")}>
-            <RefreshCcw color={colors.primary} size={16} />
-            <Text style={styles.refreshText}>{t("ai.gecmis.yenile")}</Text>
-          </TouchableOpacity>
-        </View>
+  const share = (it: AnalysisRecord) => {
+    setExpanded(it.id); // satırdaki PDF düğmesi de kaydı açar: kaydedilince "Klasörü aç" ayrıntıda durur
+    void downloadFileWithAuth(
+      withReportClinic(`${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`, reportClinic(userMode, session?.profile)), // DS-07
+      `PEMF_AI_${it.patient_name || "analiz"}_${it.id}.pdf`,
+      // ⚠️ `emitToast` (köprü) kullanılır, `useToast` DEĞİL: bu ekran sağlayıcısız da kuruluyor ve `useToast` sağlayıcı yokken FIRLATIYOR.
+      (m, tur) => { emitToast(m, tur); },
+      // UX-051: bilgisayarda ileti başka profilin ekranını ANMAZ + ayrıntıda [Klasörü aç] (telefonda paylaş penceresi AYNEN).
+      {
+        kaydedildi: (ad) => {
+          emitToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
+          setKaydedilenler((onceki) => new Set(onceki).add(it.id));
+        },
+      },
+    );
+  };
+  // 2-F §10 #11: neden ayrı — 428 kimlik istemi, Y113 arıza + çare, sunucu / ağ kendi eylemi.
+  const earlierErrorText = (hata: EarlierReviewsError) =>
+    hata === "hataSunucu"
+      ? t("ai.gecmis.oncekiYuklenemediSunucu")
+      : hata === "hataAg"
+        ? t("ai.gecmis.oncekiYuklenemediAg")
+        : kimlikIstemi(t("ai.gecmis.oncekiYuklenemedi"), hata === "hataKimlikDb");
+  const ayrinti = (it: AnalysisRecord, inline: boolean) => (
+    <AnalysisDetail
+      key={it.id}
+      record={it}
+      inline={inline}
+      identity={myEmail}
+      operator={hekimAdi(it.operator_email)}
+      menu={evSahibi || dar}
+      deleting={silinen === it.id}
+      onDelete={() => void kaydiSil(it.id)}
+      onShare={() => share(it)}
+      saved={kaydedilenler.has(it.id)}
+      reviewing={reviewing === it.id}
+      onReview={(st, nt) => submitReview(it.id, st, nt)}
+      draft={taslaklar[it.id]}
+      onDraft={(tas) => setTaslaklar((p) => ({ ...p, [it.id]: tas }))}
+      earlier={gecmisler[it.id]}
+      earlierErrorText={earlierErrorText}
+      onRetryEarlier={() => setGecmisler((g) => { const y = { ...g }; delete y[it.id]; return y; })}
+    />
+  );
+  const satirlar = (liste: AnalysisRecord[]) => (
+    <List>
+      {liste.map((it) => {
+        const open = !beside && openId === it.id;
+        return (
+          <AnalysisHistoryRow
+            key={it.id}
+            record={it}
+            owner={evSahibi}
+            checked={secim.secimModu ? secim.secilimi(it.id) : undefined}
+            expanded={beside ? undefined : open}
+            selected={beside && openId === it.id}
+            deleting={silinen === it.id}
+            onPress={() => (secim.secimModu ? secim.degistir(it.id) : setExpanded(open ? null : it.id))}
+            onPdf={() => share(it)}
+            onDelete={() => void kaydiSil(it.id)}
+          >
+            {open ? ayrinti(it, true) : null}
+          </AnalysisHistoryRow>
+        );
+      })}
+    </List>
+  );
+  const gunler = (liste: AnalysisRecord[]) =>
+    groupByDay(liste).map((g) => (
+      <View key={`${g.day}-${g.records[0].id}`} testID={`ai-gun-${g.day}`}>
+        <ListGroupHeader title={g.day} />
+        {satirlar(g.records)}
       </View>
+    ));
 
-      {canChooseScope(myEmail, roller) ? (
-        <View style={styles.segment}>
-          <TouchableOpacity style={[styles.segmentBtn, scope === "mine" && styles.segmentBtnActive]} onPress={() => setScope("mine")} accessibilityLabel={t("ai.gecmis.benimEtiket")}>
-            <Text style={[styles.segmentText, scope === "mine" && styles.segmentTextActive]} numberOfLines={1}>{t("ai.gecmis.benim")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.segmentBtn, scope === "all" && styles.segmentBtnActive]} onPress={() => setScope("all")} accessibilityLabel={t("ai.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk })}>
-            <Text style={[styles.segmentText, scope === "all" && styles.segmentTextActive]} numberOfLines={1}>{SK.tumKapsam}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
+  const kapsamlar = [
+    { key: "mine" as const, label: t("ai.gecmis.benim"), accessibilityLabel: t("ai.gecmis.benimEtiket"), testID: "ai-kapsam-mine" },
+    { key: "all" as const, label: SK.tumKapsam, accessibilityLabel: t("ai.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk }), testID: "ai-kapsam-all" },
+  ];
+  const kapsamSecilir = canChooseScope(myEmail, roller);
+  const filterLabel = (label: string) => t("ai.gecmis.filtreEtiketi", { label });
+  const hastaSecenekleri = hastalar.length > 0 ? [{ key: "__all__", label: SK.tumListeCipi }, ...hastalar.map((h) => ({ key: h.anahtar, label: h.etiket }))] : [];
+  const modulSecenekleri = modules.length > 0 ? [{ key: "__all__", label: t("ai.gecmis.tumu") }, ...modules.map((m) => ({ key: m, label: m }))] : [];
+  const secenekler = (ad: string, liste: { key: string; label: string }[], secili: string, sec: (key: string) => void): MenuAction[] =>
+    liste.map(({ key, label }, i) => ({
+      key: `${ad}-${key}`, label, accessibilityLabel: filterLabel(label), selected: secili === key, divided: i === 0, onPress: () => sec(key), testID: `ai-suzgec-${ad}-${key}`,
+    }));
+  // Hayvan sahibinde hayvanlar sekmedir (s. 121); öteki süzgeçler tek menüde, hangisi etkinse listenin üstünde çip olarak yazar.
+  const hayvanSekmeleri = evSahibi && hastalar.length <= OWNER_TABS_MAX ? hastaSecenekleri : [];
+  const modullerMenude = evSahibi || dar;
+  const suzgecler: MenuAction[] = [
+    ...(kapsamSecilir && dar ? kapsamlar.map((k) => ({ ...k, selected: scope === k.key, onPress: () => setScope(k.key) })) : []),
+    ...(hayvanSekmeleri.length > 0 ? [] : secenekler("patient", hastaSecenekleri, hastaFiltre, setHastaFiltre)),
+    ...(modullerMenude ? secenekler("module", modulSecenekleri, filter, setFilter) : []),
+  ];
+  const secKipi = { label: t("hasta.liste.sec"), accessibilityLabel: t("ai.gecmis.secimKipiEtiketi"), icon: <ListChecks />, onPress: secim.secimModunuDegistir };
+  const yenile = { label: t("ai.gecmis.yenile"), accessibilityLabel: t("ai.gecmis.yenileEtiketi"), icon: <RefreshCw />, onPress: () => void load(), testID: "ai-yenile" };
+  // UX-076: kayıt yokken "Seç" gösterilmez (ölü eylem); yıkıcı "Geçmişi Sil" yalnız Seç kipinde.
+  const aracSatiri = evSahibi ? (
+    <View style={s.ownerBar}>
+      <View style={s.ownerTabs}>
+        {sections}
+        {hayvanSekmeleri.length > 0 ? (
+          <Tabs items={hayvanSekmeleri.map((h) => ({ ...h, accessibilityLabel: filterLabel(h.label), testID: `ai-hayvan-${h.key}` }))} value={hastaFiltre} onChange={setHastaFiltre} />
+        ) : null}
+      </View>
+      <FilterMenu
+        items={[
+          ...suzgecler.map((x, i) => (i === 0 ? { ...x, divided: false } : x)),
+          ...(items.length > 0 ? [{ ...secKipi, key: "sec", divided: suzgecler.length > 0, testID: "ai-secim-kipi" }] : []),
+          { ...yenile, key: "yenile" },
+        ]}
+        more={t("ai.sonucKarti.digerIslemler")}
+        testID="ai-suzgec"
+      />
+    </View>
+  ) : (
+    <ListToolbar
+      sections={sections}
+      tabs={kapsamSecilir && !dar ? <Tabs items={kapsamlar} value={scope} onChange={setScope} /> : undefined}
+      search={<SearchField label={SK.gecmisAraYer} placeholder={SK.gecmisAraYer} value={query} onChangeText={setQuery} testID="ai-arama" />}
+      actions={
+        <>
+          {suzgecler.length > 0 ? <FilterMenu items={suzgecler.map((x, i) => (i === 0 ? { ...x, divided: false } : x))} testID="ai-suzgec" /> : null}
+          {items.length > 0 ? <ToolbarButton {...secKipi} testID="ai-secim-kipi" /> : null}
+          <ToolbarButton {...yenile} />
+        </>
+      }
+    />
+  );
+  const cipler = [
+    ...(dar && kapsamSecilir && scope === "all" ? [{ key: "scope", label: SK.tumKapsam, onRemove: () => setScope("mine") }] : []),
+    ...(hastaFiltre !== "__all__" && hayvanSekmeleri.length === 0 ? [{ key: "patient", label: seciliHastaEtiketi, onRemove: () => setHastaFiltre("__all__") }] : []),
+    ...(filter !== "__all__" && modullerMenude ? [{ key: "module", label: filter, onRemove: () => setFilter("__all__") }] : []),
+  ].filter((c) => c.label);
 
-      {/* HASTA çipleri (2026-08-07): hastaya göre süzülünce, altındaki modül çipleri ve kartlar
-          "bu hastaya hangi modül uygulandı, sonucu neydi" sorusunu doğrudan cevaplar. */}
-      {hastalar.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-          <Chip label={SK.tumListeCipi} active={hastaFiltre === "__all__"} onPress={() => setHastaFiltre("__all__")} />
-          {hastalar.map((h) => (
-            <Chip key={h.anahtar} label={h.etiket} active={hastaFiltre === h.anahtar} onPress={() => setHastaFiltre(h.anahtar)} />
-          ))}
-        </ScrollView>
-      )}
+  const hazir = !loading && !error;
+  const suzuluyor = filter !== "__all__" || hastaFiltre !== "__all__" || arama !== "";
+  const sayac = hazir && shown.length > 0 ? (
+    <Text style={s.quiet} testID="ai-sayac">{suzuluyor ? t("ai.gecmis.kayitSayisiFiltreli", { count: shown.length }) : t("ai.gecmis.kayitSayisi", { count: shown.length })}</Text>
+  ) : null;
+  const sagSutun = !beside ? undefined : secim.secimModu ? (
+    <SelectionPanel
+      items={shown.filter((x) => secim.secilimi(x.id)).map((x) => ({ key: String(x.id), title: recordModule(x), subtitle: [x.patient_name, recordDateTime(x.created_at)].filter(Boolean).join(" · ") }))}
+      seciliSayi={secim.seciliSayi}
+      onSil={() => void secilenleriSil()}
+      siliniyor={topluSiliniyor}
+      testID="ai-secim-cubugu"
+    />
+  ) : hazir && yandaki ? ayrinti(yandaki, false) : null;
 
-      {modules.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-          <Chip label={t("ai.gecmis.tumu")} active={filter === "__all__"} onPress={() => setFilter("__all__")} />
-          {modules.map((m) => (
-            <Chip key={m} label={m} active={filter === m} onPress={() => setFilter(m)} />
-          ))}
-        </ScrollView>
-      )}
-
-      {/* ⚠️ TAKİP GRAFİĞİ (sahip isteği 2026-09-12, ev sahibi önerisi #4) — YALNIZ BİR HASTA
-          SEÇİLİYKEN. "Tüm hastalar"da farklı hayvanların ölçümlerini tek eksene dizmek
-          bilgi değil GÜRÜLTÜ üretirdi (bkz. utils/followSeries.ts başlığı).
-          ⚠️ `takipSerisiKur` null dönerse hiçbir şey çizilmez: tek ölçüm "eğilim" değildir
-          ve boş bir eksen "veri mi yok, bozuk mu?" sorusunu doğurur. */}
-      {!loading && hastaFiltre !== "__all__" && takipSeri ? (
-        <FollowChart seri={takipSeri} hasta={seciliHastaEtiketi} />
-      ) : null}
-
-      {secim.secimModu && items.length > 0 ? (
-        <View style={styles.secimAlani} testID="ai-secim-alani">
+  // Araç satırı ve süzgeç çipleri iki sütunun da üstünde (s. 40): sağ ayrıntı sütunu listeyle aynı hizadan başlar. Hayvan sahibinde yalnız
+  // sekmeler var; onlar listenin üstünde kalır (s. 121).
+  const ust = (
+    <>
+      {secim.secimModu ? (
+        <View style={s.selection} testID="ai-secim-alani">
           <SelectBar
             seciliSayi={secim.seciliSayi}
             hepsiSecili={secim.hepsiSecili}
@@ -544,374 +616,99 @@ export function AiHistoryScreen() {
             onVazgec={secim.secimModunuDegistir}
             siliniyor={topluSiliniyor}
             gizliSayi={hasMore ? 1 : 0}
+            silPanelde={beside}
             testID="ai-secim-cubugu"
           />
           {/* KVKK silme hakkı (2026-08-08): kapsamın TAMAMI, yüklenmemiş sayfalar dahil — ipucu ve onay (`tumunuSil`) aynı `kapsamMetni`. */}
-          <View style={styles.tumunuSilSatiri}>
-            <Text style={styles.meta}>{t("ai.gecmis.tumunuSilIpucu", { kapsamMetni })}</Text>
-            <TouchableOpacity style={[styles.silBtn, styles.tumunuSilBtn]} onPress={tumunuSil}
-              accessibilityRole="button"
+          <View style={s.deleteAll}>
+            <Text style={s.deleteAllHint}>{t("ai.gecmis.tumunuSilIpucu", { kapsamMetni })}</Text>
+            <Button
+              label={t("ai.gecmis.gecmisiSil")}
               accessibilityLabel={kendiKapsami ? t("ai.gecmis.kendiSilEtiketi") : t("ai.gecmis.klinikSilEtiketi")}
-              testID="ai-gecmisi-sil">
-              <Trash2 color={colors.danger} size={rs(14)} />
-              <Text style={styles.silText}>{t("ai.gecmis.gecmisiSil")}</Text>
-            </TouchableOpacity>
+              icon={<Trash2 />}
+              variant="dangerOutline"
+              onPress={() => void tumunuSil()}
+              testID="ai-gecmisi-sil"
+            />
           </View>
         </View>
+      ) : aracSatiri}
+
+      {!modullerMenude && modulSecenekleri.length > 0 ? (
+        <ChipRow>
+          {modulSecenekleri.map((m) => <Chip key={m.key} label={m.label} accessibilityLabel={filterLabel(m.label)} active={filter === m.key} onPress={() => setFilter(m.key)} />)}
+        </ChipRow>
       ) : null}
+      {cipler.length > 0 ? (
+        <View style={s.chips}>
+          {cipler.map((c) => <FilterChip key={c.key} label={c.label} onRemove={c.onRemove} testID={`ai-suzgec-cipi-${c.key}`} />)}
+        </View>
+      ) : null}
+    </>
+  );
+
+  return (
+    <Page header={evSahibi ? undefined : ust} side={sagSutun} stickySide testID="gecmis-yapay-zeka">
+      {evSahibi ? ust : null}
+      {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
+      {suzuluyor ? sayac : null}
+
+      {/* ⚠️ TAKİP GRAFİĞİ (sahip isteği 2026-09-12, ev sahibi önerisi #4) — YALNIZ BİR HASTA SEÇİLİYKEN: farklı hayvanların ölçümlerini tek
+          eksene dizmek bilgi değil GÜRÜLTÜ üretirdi (bkz. utils/followSeries.ts başlığı). `takipSerisiKur` null dönerse hiçbir şey çizilmez:
+          tek ölçüm "eğilim" değildir. */}
+      {hazir && takipSeri ? <FollowChart seri={takipSeri} hasta={seciliHastaEtiketi} /> : null}
 
       {loading ? (
-        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: spacing.xxl }} />
+        <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="ai-yukleniyor" /></Panel>
       ) : error ? (
-        <Text style={styles.empty}>{t("ai.gecmis.yuklenemedi")}</Text>
+        <EmptyState warn icon={<Unplug />} title={t("ai.gecmis.yuklenemedi")} action={<Button label={t("ai.gecmis.yenile")} variant="secondary" onPress={() => void load()} />} />
       ) : shown.length === 0 ? (
-        <Text style={styles.empty}>
-          {!myEmail
-            ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
-            : filter !== "__all__"
-            ? filterEmpty
-            : t("ai.gecmis.kayitYok", { ekran: aiMenuAdi })}
-        </Text>
+        !myEmail ? (
+          <EmptyState icon={<ScanSearch />} title={kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)} />
+        ) : suzuluyor ? (
+          <EmptyState icon={<ScanSearch />} title={arama === "" ? filterEmpty : hasMore ? t("seans.gecmis.eslesmeYok") : t("hasta.liste.aramaBos")} />
+        ) : (
+          <EmptyState
+            icon={evSahibi ? <History /> : <ScanSearch />}
+            title={t("ai.gecmis.bos")}
+            text={t("ai.gecmis.kayitYok", { ekran: aiMenuAdi })}
+            action={<Button label={aiMenuAdi} icon={evSahibi ? <Cat /> : <ScanSearch />} onPress={() => navigateTo("ai")} testID="ai-gecmis-bos-ac" />}
+          />
+        )
+      ) : evSahibi ? (
+        <Panel flush testID="ai-gecmis-liste">{satirlar(shown)}</Panel>
       ) : (
-        <View style={styles.list}>
-  {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
-  keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
-  olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
-  yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
-          {shown.map((it) => {
-            const open = expanded === it.id;
-            const rows = open ? detailRows(it.result_detail) : [];
-            return (
-              <View key={it.id}>
-                <Card style={styles.card}>
-                  {/* 🔴 SAHA ARIZASI (2026-09-09): genisletme dokunusu ESKIDEN KARTIN TAMAMINI sariyordu
-                      (toggle Card'i sariyordu). "Duzelt"e basip cikan "Dogru teshis"
-                      kutusuna YAZMAK ICIN dokununca kart KAPANIYOR ve yazilan metin kayboluyordu:
-                      TextInput dokunusu web'de tiklama olarak YUKARI SIZAR ve ust Touchable'in
-                      onPress'ini tetikler (ic Touchable'lar sizmayi durdurur, TextInput DURDURMAZ).
-                      Cozum yapisal: dokunus YALNIZ BASLIK bolgesinde; govde (detay + hekim
-                      degerlendirmesi + silme) Touchable'in DISINDA. Boylece govdedeki hicbir
-                      etkilesim akordeonu kapatamaz.
-                      Kapi: pf/src/screens/__tests__/aiHistoryAccordion.test.tsx */}
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => (secim.secimModu ? secim.degistir(it.id) : setExpanded(open ? null : it.id))}
-                    {...(secim.secimModu
-                      ? {
-                          // INC-D-70 (PUI-8): seçim kipinde başlık BÜTÜNÜYLE onay kutusudur — ekran okuyucu eylemi ve seçili durumu söyler.
-                          accessibilityRole: "checkbox" as const,
-                          accessibilityState: { checked: secim.secilimi(it.id) },
-                          accessibilityLabel: t("ai.gecmis.secimEtiketi", { ad: it.module_label || it.module_id || "AI" }),
-                          testID: `ai-secim-${it.id}`,
-                        }
-                      : {
-                          accessibilityRole: "button" as const,
-                          accessibilityState: { expanded: open },
-                          accessibilityLabel: t("ai.gecmis.kayitEtiketi", { ad: it.module_label || it.module_id || "AI", acik: open ? t("ai.gecmis.acikEk") : "" }),
-                          accessibilityHint: open ? t("ai.gecmis.ayrintiKapat") : t("ai.gecmis.ayrintiAc"),
-                        })}
-                  >
-                    <View style={styles.cardHead}>
-                      {/* UX-076: seçim kipinde başlık dokunuşu SEÇER (ayrıntı açmaz — iki eylem aynı dokunuşa bindirilmez). */}
-                      {secim.secimModu ? (
-                        <View style={[styles.onayKutusu, secim.secilimi(it.id) && styles.onayKutusuSecili]}>
-                          {secim.secilimi(it.id) ? <Check color={colors.white} size={16} /> : null}
-                        </View>
-                      ) : null}
-                      <Brain color={colors.primary} size={18} />
-                      <Text style={styles.module} numberOfLines={1}>{it.module_label || it.module_id || "AI"}</Text>
-                      <ReviewBadge status={it.review_status} />
-                      {open ? <ChevronDown color={colors.textMuted} size={16} /> : <ChevronRight color={colors.textMuted} size={16} />}
-                    </View>
-
-                    {it.result_summary ? <Text style={styles.summary}>{aiOzetGosterimi(it.result_summary)}</Text> : null}
-
-                    <View style={styles.metaRow}>
-                      <Text style={styles.meta}>{fmtDate(it.created_at)}</Text>
-                      {it.patient_name ? <Text style={styles.meta} numberOfLines={1}>· {it.patient_name}</Text> : null}
-                      {it.mode ? <Text style={styles.badge}>{modeEtiketi(it.mode) || it.mode}</Text> : null}
-                    </View>
-                  </TouchableOpacity>
-
-                  {open && !secim.secimModu ? (
-                    <View style={styles.detail}>
-                      {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez — teknik satırlar ev
-                          sahibinde kalktı (TEL-4), uyarı sonuç kartındaki (AiHubScreen) metinle burada da durur. */}
-                      {evSahibi && noktaDogrulanmadiMi(it.result_detail) ? (
-                        <Text style={styles.detailLine} testID={`ai-nokta-uyarisi-${it.id}`}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text>
-                      ) : null}
-                      {/* ⚠️ ANALİZİ PAYLAŞ (sahip isteği 2026-09-12, ev sahibi önerisi #3):
-                          ev sahibi sonucu veterinerine gönderemiyordu — PDF üretimi yalnız
-                          SEANS kayıtları içindi. Ekran görüntüsü eksik (sayısal detay kaybolur)
-                          ve kayıtsızdı. Artık kaydın kendi PDF'i üretilir.
-                          ⚠️ Masaüstünde dosya MASAÜSTÜNE yazılır, telefonda paylaşım sayfası
-                          açılır — `downloadFileWithAuth` bu farkı zaten yönetiyor. */}
-                      <TouchableOpacity
-                        style={styles.paylasBtn}
-                        onPress={() =>
-                          downloadFileWithAuth(
-                            withReportClinic(`${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`, reportClinic(userMode, session?.profile)), // DS-07
-                            `PEMF_AI_${it.patient_name || "analiz"}_${it.id}.pdf`,
-                            // ⚠️ `emitToast` (köprü) kullanılır, `useToast` DEĞİL: bu ekran
-                            // sağlayıcısız da render ediliyor (mevcut akordeon testleri
-                            // öyle kuruyor) ve `useToast` sağlayıcı yokken FIRLATIYOR —
-                            // yani bir paylaşım düğmesi eklemek, ilgisiz dört testi
-                            // kırıyordu. Köprü kayıtlı değilse sessizce false döner.
-                            // `GlobalEmergencyStop` da aynı sebeple köprüyü kullanıyor.
-                            (m, tur) => { emitToast(m, tur); },
-                            // UX-051: bilgisayarda ileti başka profilin ekranını ANMAZ + kaydın yanında [Klasörü aç] (telefonda paylaş penceresi AYNEN).
-                            {
-                              kaydedildi: (ad) => {
-                                emitToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
-                                setKaydedilenler((onceki) => new Set(onceki).add(it.id));
-                              },
-                            },
-                          )
-                        }
-                        accessibilityRole="button"
-                        accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: it.module_label || it.module_id })}
-                        testID={`ai-paylas-${it.id}`}>
-                        <Share2 color={colors.primary} size={rs(14)} />
-                        <Text style={styles.paylasText}>{evSahibi ? raporDugmesiEtiketi() : t("ai.gecmis.paylas")}</Text>
-                      </TouchableOpacity>
-                      {kaydedilenler.has(it.id) ? (
-                        <TouchableOpacity
-                          style={styles.paylasBtn}
-                          onPress={() => void raporKlasorunuAc()}
-                          accessibilityRole="button"
-                          accessibilityLabel={t("seans.indir.klasoruAcEtiketi")}
-                          testID={`ai-klasoru-ac-${it.id}`}>
-                          <Text style={styles.paylasText}>{t("seans.indir.klasoruAc")}</Text>
-                        </TouchableOpacity>
-                      ) : null}
-                      {evSahibi ? null : (
-                      <>
-                      {it.input_type ? <Text style={styles.detailLine}>{t("ai.gecmis.girdiTipi", { tip: girdiAdi(it.input_type) || it.input_type })}</Text> : null}
-                      {it.confidence != null ? (
-                        <Text style={styles.detailLine}>{t("ai.gecmis.guven", { yuzde: yuzdeMetni(it.confidence) })}</Text>
-                      ) : null}
-                      {rows.length > 0 ? (
-                        <View style={styles.detailGrid}>
-                          {rows.map((r, i) => (
-                            <View key={i} style={styles.detailRow}>
-                              <Text style={styles.detailKey}>{r.label}</Text>
-                              <Text style={styles.detailValue} selectable>{r.value}</Text>
-                            </View>
-                          ))}
-                        </View>
-                      ) : (
-                        <Text style={styles.detailLine}>{t("ai.gecmis.ekDetayYok")}</Text>
-                      )}
-
-                      {/* HEKİM DEĞERLENDİRMESİ (2026-08-06): AI çıktısı öneri, klinik karar hekimin.
-                          Karar kaydın YANINA yazılır; AI sonucu değişmez. */}
-                      {/* ⚠️ B2-3.6 (2-B incelemesi): `key` = kimlik — kimlik değişince bileşen yeniden kurulur, yerel "gerekçeniz
-                          korunuyor" iletisi de (B2B-2 taslağı düşürdüğü gibi) düşer; yeni hekime ait olmayan bir hata gösterilmez. */}
-                      <AiReviewControls
-                        key={myEmail}
-                        status={it.review_status}
-                        note={it.review_note}
-                        reviewedBy={it.reviewed_by}
-                        reviewedAt={it.reviewed_at ? fmtDate(it.reviewed_at) : ""}
-                        busy={reviewing === it.id}
-                        onSubmit={(st, nt) => submitReview(it.id, st, nt)}
-                        taslak={taslaklar[it.id]}
-                        onTaslakDegis={(tas) => setTaslaklar((p) => ({ ...p, [it.id]: tas }))}
-                      />
-
-                      {/* Y122 (S-C.4): ÖNCEKİ DEĞERLENDİRMELER — karar, metin, hekim, zaman (eskiden yeniye). PDF'e GİRMEZ. */}
-                      {(it.review_history_count ?? 0) > 0 ? (
-                        <View style={styles.onceki}>
-                          <Text style={styles.detailKey}>{t("ai.gecmis.oncekiDegerlendirmeler", { adet: it.review_history_count })}</Text>
-                          {gecmisler[it.id] === undefined || gecmisler[it.id] === "yukleniyor" ? (
-                            <ActivityIndicator color={colors.primary} />
-                          ) : !Array.isArray(gecmisler[it.id]) ? (
-                            <Text style={styles.detailLine}>
-                              {/* 2-F §10 #11: neden ayrı — 428 bugünkü metin, Y113 arıza + çare, sunucu / ağ kendi eylemi. */}
-                              {gecmisler[it.id] === "hataSunucu"
-                                ? t("ai.gecmis.oncekiYuklenemediSunucu")
-                                : gecmisler[it.id] === "hataAg"
-                                  ? t("ai.gecmis.oncekiYuklenemediAg")
-                                  : kimlikIstemi(t("ai.gecmis.oncekiYuklenemedi"), gecmisler[it.id] === "hataKimlikDb")}
-                            </Text>
-                          ) : (
-                            (gecmisler[it.id] as OncekiDegerlendirme[]).map((g, i) => (
-                              <View key={i} style={styles.oncekiSatir}>
-                                <Text style={styles.detailLine}>
-                                  {reviewEtiketi(g.status) || g.status} · {g.reviewed_by || t("ai.gecmis.imzasiz")}
-                                  {g.reviewed_at ? ` · ${fmtDate(g.reviewed_at)}` : ""}
-                                </Text>
-                                {g.note ? <Text style={styles.oncekiMetin} selectable>{g.note}</Text> : null}
-                              </View>
-                            ))
-                          )}
-                        </View>
-                      ) : null}
-                      </>
-                      )}
-
-                      {/* KVKK: tek kaydı silme. Kart AÇIKKEN ve "⋯ Diğer işlemler" açılınca görünür (UX-104: paylaşın altında aynı boyda
-                          kırmızı düğme değil) — kazara dokunma riski yok; geri alınamaz silme onayı AYNEN (kaydiSil). */}
-                      <TouchableOpacity
-                        style={styles.digerBtn}
-                        onPress={() => setDigerAcik(digerAcik === it.id ? null : it.id)}
-                        accessibilityRole="button"
-                        accessibilityState={{ expanded: digerAcik === it.id }}
-                        accessibilityLabel={t("ai.sonucKarti.digerIslemler")}
-                        testID={`ai-diger-${it.id}`}>
-                        <Text style={styles.digerText}>⋯</Text>
-                      </TouchableOpacity>
-                      {digerAcik === it.id ? (
-                        <TouchableOpacity
-                          style={styles.silBtn}
-                          disabled={silinen === it.id}
-                          onPress={() => kaydiSil(it.id)}
-                          accessibilityRole="button"
-                          accessibilityLabel={t("ai.gecmis.kaydiSilEtiketi", { ad: it.module_label || it.module_id })}>
-                          <Trash2 color={colors.danger} size={rs(14)} />
-                          <Text style={styles.silText}>
-                            {silinen === it.id ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil")}
-                          </Text>
-                        </TouchableOpacity>
-                      ) : null}
-                    </View>
-                  ) : null}
-                </Card>
-              </View>
-            );
-          })}
-          {hasMore && (
-            <TouchableOpacity
-              style={{ marginTop: spacing.md, paddingVertical: spacing.md, alignItems: "center", borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }}
-              onPress={loadMore}
-              disabled={loadingMore}
-              accessibilityRole="button"
-              accessibilityLabel={t("ai.gecmis.dahaFazlaEtiket")}
-            >
-              {loadingMore ? <ActivityIndicator color={colors.primary} /> : <Text style={{ color: colors.primary, fontWeight: "700" }}>{t("seans.gecmis.dahaFazla")}</Text>}
-            </TouchableOpacity>
-          )}
-        </View>
+        <Panel flush testID="ai-gecmis-liste">
+          {gunler(exact)}
+          {similar.length > 0 ? <ListGroupHeader title={t("hasta.liste.benzerYazilis")} testID="ai-benzer" /> : null}
+          {gunler(similar)}
+        </Panel>
       )}
-    </View>
+
+      {hazir && hasMore ? (
+        <Button
+          label={t("seans.gecmis.dahaFazla")}
+          accessibilityLabel={t("ai.gecmis.dahaFazlaEtiket")}
+          variant="secondary"
+          onPress={() => void loadMore()}
+          loading={loadingMore}
+          block
+          testID="ai-daha-fazla"
+        />
+      ) : null}
+      {evSahibi && !beside && hazir && shown.length > 0 ? <Text style={s.quiet}>{t("ai.gecmis.sahipIpucu")}</Text> : null}
+      {suzuluyor ? null : sayac}
+    </Page>
   );
 }
 
-/**
- * [S3 adım 5] Yerel çip ORTAK `Chip` ilkeline devredildi. Eski gövde `paddingVertical: spacing.xs`
- * ile 320 px'te 26 px yükseklikte kalıyordu (erişilebilirlik tabanı 40). Renkler style/activeStyle
- * ile aynen taşındığı için GÖRSEL DEĞİŞİKLİK YOK; yalnız dokunma alanı büyüdü.
- */
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <OrtakChip
-      label={label}
-      active={active}
-      onPress={onPress}
-      accessibilityLabel={t("ai.gecmis.filtreEtiketi", { label })}
-      style={styles.chip}
-      activeStyle={styles.chipActive}
-      textStyle={styles.chipText}
-      activeTextStyle={styles.chipTextActive}
-    />
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg, width: "100%", maxWidth: layoutMax.icerik, alignSelf: "center" },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-  },
-  count: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
-  refreshBtn: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  dokunmaTabani: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
-  secimAcik: { backgroundColor: colors.bgAlt, borderRadius: radius.md },
-  secimAlani: { paddingHorizontal: spacing.lg, gap: spacing.sm },
-  tumunuSilSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: spacing.sm },
-  tumunuSilBtn: { marginTop: 0, paddingHorizontal: spacing.md },
-  onayKutusu: {
-    width: touch.min,
-    height: touch.min,
-    borderRadius: rs(6),
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  onayKutusuSecili: { backgroundColor: colors.primary, borderColor: colors.primary },
-  silBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
-            marginTop: spacing.sm, paddingVertical: rs(10), borderRadius: radius.md,
-            borderWidth: 1, borderColor: colors.danger, minHeight: touch.min },
-  silText: { color: colors.danger, fontWeight: "700", fontSize: rf(12) },
-  digerBtn: { alignSelf: "flex-start", minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center", marginTop: spacing.xs },
-  digerText: { color: colors.textMuted, fontWeight: "800", fontSize: rf(18) },
-  // Paylaş düğmesi silme ile AYNI ölçüde (dokunma tabanı `touch.min`), rengi birincil:
-  // yıkıcı olmayan eylem kırmızıyla aynı görünmemeli.
-  paylasBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
-               marginTop: spacing.sm, paddingVertical: rs(10), borderRadius: radius.md,
-               borderWidth: 1, borderColor: colors.primary, minHeight: touch.min },
-  paylasText: { color: colors.primary, fontWeight: "700", fontSize: rf(12) },
-  refreshText: { color: colors.primary, fontSize: typography.small, fontWeight: "700" },
-  segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4), marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-  segmentBtn: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
-  // INC-D-3 (UX-075): beyaz yazı #4F8CFF zeminde 3,2 : 1 idi → koyu birincil (≥ 5,4 : 1).
-  segmentBtnActive: { backgroundColor: colors.primaryStrong },
-  segmentText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
-  segmentTextActive: { color: colors.white },
-  chipsRow: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bgAlt,
-  },
-  chipActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  chipText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "600", maxWidth: rf(160) },
-  chipTextActive: { color: colors.primary },
-  // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı rs(160)+güvenli alan (mobil) /
-  // rs(84) (masaüstü) veriyor. Ekranın kendi paddingBottom'ı bunun ÜSTÜNE binip sayfa sonunda
-  // ~200 px ölü alan bırakıyordu.
-  list: { padding: spacing.lg, gap: spacing.md },
-  card: { padding: spacing.md, gap: spacing.xs },
-  cardHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  module: { flex: 1, color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  summary: { color: colors.text, fontSize: typography.body },
-  metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
-  meta: { color: colors.textMuted, fontSize: typography.caption },
-  badge: {
-    color: colors.primary,
-    fontSize: typography.caption,
-    fontWeight: "700",
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    overflow: "hidden",
-  },
-  detail: { marginTop: spacing.sm, gap: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
-  detailLine: { color: colors.textSubtle, fontSize: typography.small },
-  detailGrid: { marginTop: spacing.xs, gap: 2 },
-  detailRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    gap: spacing.md,
-    paddingVertical: 3,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  detailKey: { color: colors.textMuted, fontSize: typography.small, flexShrink: 0 },
-  onceki: { marginTop: spacing.sm, gap: spacing.xs },
-  oncekiSatir: { borderLeftWidth: 2, borderLeftColor: colors.border, paddingLeft: spacing.sm },
-  oncekiMetin: { color: colors.text, fontSize: typography.small },
-  detailValue: { color: colors.text, fontSize: typography.small, fontWeight: "600", flex: 1, textAlign: "right" },
-  empty: { color: colors.textMuted, fontSize: typography.body, textAlign: "center", padding: spacing.xxl, lineHeight: rf(22) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+    ownerBar: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    ownerTabs: { flex: 1, minWidth: 0, gap: d.space.sm },
+    selection: { gap: d.space.sm },
+    deleteAll: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.md },
+    deleteAllHint: { flex: 1, minWidth: 200, color: colors.textSecondary, fontSize: d.type.small },
+  });

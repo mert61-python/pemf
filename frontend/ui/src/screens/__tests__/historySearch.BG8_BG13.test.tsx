@@ -14,7 +14,7 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: je
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [] }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] } }) }));
 const mockIndir = jest.fn();
 jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
@@ -49,9 +49,10 @@ function server(url: string): unknown {
   if (url === "/history/statistics") return { total_sessions: data.length };
   const p = new URLSearchParams(url.split("?")[1]);
   const q = plain(p.get("q") ?? "");
+  const patient = p.get("patient_uuid");
   const before = p.get("cursor") ? Number(p.get("cursor")) : Infinity;
   return data
-    .filter((s) => s.id < before)
+    .filter((s) => s.id < before && (patient === null || s.patient_uuid === patient))
     .filter((s) => !q || plain(`${s.patient_name}|${s.patient_notes}`).includes(q) || String(s.session_date).split("-").reverse().join(".").includes(q))
     .slice(0, Number(p.get("limit")));
 }
@@ -163,7 +164,7 @@ it("arama silinince liste baştan kurulur: arada eksik gün kalmaz", async () =>
 
 it("'Daha fazla' her basışta sıradaki sayfayı getirir", async () => {
   const u = await open();
-  const more = async () => { await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.dahaFazlaEtiket"))); }); };
+  const more = async () => { await settle(500); await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.dahaFazlaEtiket"))); }); }; // çift basış koruması 400 ms
   await more();
   await more();
   expect(urls().filter((x) => x.includes("cursor="))).toEqual([`/history/?limit=${PAGE}&cursor=71`, `/history/?limit=${PAGE}&cursor=21`]);
@@ -173,7 +174,7 @@ it("'Daha fazla' her basışta sıradaki sayfayı getirir", async () => {
 it("KRİTİK: sıradaki sayfa okunamazsa 'Daha fazla' DURUR (liste tamamlanmış gibi görünmez); yeniden basınca kaldığı yerden gelir", async () => {
   const u = await open();
   const more = () => u.queryByLabelText(T("seans.gecmis.dahaFazlaEtiket"));
-  const press = async () => { await act(async () => { fireEvent.press(more()!); }); await settle(); };
+  const press = async () => { await settle(500); await act(async () => { fireEvent.press(more()!); }); await settle(); };
   mockApiGet.mockResolvedValueOnce(null);
   mockToast.mockClear();
   await press();
@@ -241,16 +242,49 @@ it("KRİTİK SIRA: arama açıkken 'Tekrar dene'den sonra 'Daha fazla' ARAMANIN 
   expect(urls().at(-1)).toBe(`/history/?limit=${PAGE}&q=Hasta&cursor=${lastFound}`);
 });
 
-it("hasta süzgeci bütün geçmişte: en eski seans da gelir, adı sonradan değişen hastanınki kimlikle kalır", async () => {
-  data = ALL.map((s) => (s.id === 119 ? { ...s, patient_name: "Eski Ad", patient_uuid: "h1" } : s));
-  gecmisHastaSuzgeciIste({ id: "h1", ad: "Boncuk", adTek: true, kapsam: "mine" });
+const patientFilter = (id = "h1") => gecmisHastaSuzgeciIste({ id, ad: "Boncuk", adTek: true, kapsam: "mine" });
+const more = (u: Screen) => u.queryByLabelText(T("seans.gecmis.dahaFazlaEtiket"));
+
+it("KRİTİK: hasta süzgeci bütün geçmişte kimlikle sorulur: en eski seans da, adı sonradan değişmiş ESKİ seans da gelir; adla ayrıca sorulur (kimliksiz kayıtlar)", async () => {
+  data = ALL.map((s) => (s.id === 5 ? { ...s, patient_name: "Eski Ad", patient_uuid: "h1" } : s)); // ilk sayfada yok, adı da tutmuyor
+  patientFilter();
   const u = await open();
-  expect(urls().filter((x) => x.includes("q="))).toEqual(["/history/?limit=500&q=Boncuk"]);
+  expect(urls().filter((x) => /q=|patient_uuid=/.test(x))).toEqual(["/history/?limit=500&q=Boncuk", "/history/?limit=500&patient_uuid=h1"]);
   expect(ids(u)).toHaveLength(14);
-  expect(ids(u)).toEqual(expect.arrayContaining([3, 119]));
+  expect(ids(u)).toEqual(expect.arrayContaining([3, 5]));
+  expect(more(u)).toBeNull(); // hastanın bütün seansları ekranda
   await type(u, "05.12.2026"); // süzgeçliyken arama eldeki seanslarda, beklemeden
   expect(ids(u)).toEqual([3]);
   expect(u.queryByTestId("gecmis-araniyor")).toBeNull();
+});
+
+it("KRİTİK: serbest aramada ve kimliği bilinmeyen hastada `patient_uuid` hiç gitmez (boş değer sunucuda hatadır); kimlik adreste kaçışlı", async () => {
+  const u = await open();
+  await search(u, "Boncuk");
+  u.unmount();
+  patientFilter("");
+  (await open()).unmount();
+  expect(urls().filter((x) => x.includes("patient_uuid"))).toEqual([]);
+  patientFilter("a&b c");
+  await open();
+  expect(urls().filter((x) => x.includes("patient_uuid"))).toEqual(["/history/?limit=500&patient_uuid=a%26b%20c"]);
+});
+
+it("KRİTİK: `patient_uuid` tanımayan eski sunucuda başka hastanın seansı listeye girmez; hastanın kaydı eksik olabilirse 'Daha fazla' durur", async () => {
+  data = Array.from({ length: 700 }, (_, i) => row(700 - i, i % 300 === 0 ? "Boncuk" : "Mia", { patient_uuid: i % 300 === 0 ? "h1" : "h2" }));
+  mockApiGet.mockImplementation(async (url: string) => server(url.replace(/&patient_uuid=[^&]*/, "")));
+  patientFilter();
+  const u = await open();
+  expect(ids(u)).toEqual([700, 400, 100]);
+  expect(more(u)).not.toBeNull();
+});
+
+it("KRİTİK: hastanın seansları okunamazsa söylenir, eksik liste tam gibi gösterilmez", async () => {
+  mockApiGet.mockImplementation(async (url: string) => (url.includes("patient_uuid=") ? null : server(url)));
+  patientFilter();
+  const u = await open();
+  expect(ids(u)).toEqual([]);
+  expect(u.getByText(T("seans.gecmis.yuklenemedi"))).toBeTruthy();
 });
 
 it("hasta süzgecinde bütün geçmiş ilk sayfaya sığıyorsa ikinci istek gitmez", async () => {

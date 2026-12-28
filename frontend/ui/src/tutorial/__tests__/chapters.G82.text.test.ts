@@ -112,7 +112,7 @@ const URUN_ADLARI: Record<string, () => string[]> = {
   "v1.a3h": () => [i18n.t("kontrol.hedef.dokuIyilesmesi")], "vt2.a2h": () => [i18n.t("kontrol.hedef.dokuIyilesmesi")],
   "v1.a9": () => [i18n.t("kabuk.menu.gecmis")], "vt4.a1": () => [i18n.t("kabuk.menu.gecmis")], "a1.a10": () => [i18n.t("kabuk.menu.gecmis")],
   "at1.a4": () => [i18n.t("kabuk.menu.gecmis")], "vt1.a4": () => [i18n.t("kabuk.menu.seans")],
-  "v2.a4": () => [i18n.t("hasta.form.yasBirimAy")], "v2.a5": () => [i18n.t("ayarlar.kaydet")], "a4.a5": () => [i18n.t("ayarlar.kaydet")], "st1.a4": () => [i18n.t("ayarlar.kaydet")],
+  "v2.a4": () => [i18n.t("hasta.form.yasBirimAy")], "v2.a5": () => [i18n.t("ayarlar.kaydet")], "a4.a5": () => [i18n.t("ayarlar.kaydet")], "a4.a6": () => [i18n.t("hasta.sayfa.deneyBaslat")], "st1.a4": () => [i18n.t("ayarlar.kaydet")],
   "v3.a4": () => [i18n.t("guvenlik.mandal.sifirla")], "vt4.a3": () => [i18n.t("ortak.kapat")],
   "v5.a5": () => [i18n.t("ai.fgs.ayrintiAc").split(" ▸")[0]],
   "v6.a1": () => [i18n.t("ayarlar.bolum.telefonlar")], "v6.a3": () => [i18n.t("ayarlar.eslesmisCihazlar.kaldir")],

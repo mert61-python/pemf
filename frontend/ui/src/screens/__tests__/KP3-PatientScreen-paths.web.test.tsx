@@ -40,6 +40,7 @@ import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { profilSozlugu } from "@/utils/profileTerms";
 import { Sahne, sahteSunucu, type Istek } from "../../context/__tests__/operatorRig";
+import { openPatientWeb } from "./patientSheetWeb";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const SK = () => profilSozlugu({ petOwner: false, researcher: false });
@@ -120,11 +121,11 @@ async function kaydet() { await bekleBas(() => s.metneTikla(T("ayarlar.kaydet"))
 describe("form", () => {
   it("ad/tür boş, yaş/kilo aralık dışı, e-posta biçimsiz → kayıt GİTMEZ; virgüllü ondalık noktaya çevrilir; sunucu reddi ileti", async () => {
     await kur();
-    await s.metneTikla(SK().yeniKayit);
+    await s.tikla(SK().yeniKayit);
     await kaydet();
     expect(sonTost()).toEqual([T("hasta.form.doldurun"), "error"]);
     await s.yaz(T("hasta.form.adEtiketi"), "Minnoş");
-    await s.yaz(T("hasta.form.turEtiketi"), "Kedi");
+    await s.testIdTikla("hasta-tur-kedi");
     for (const [alan, deger, ileti] of [
       ["hasta.form.yasEtiketi", "51", "hasta.form.yasAraligi"],
       ["hasta.form.kiloEtiketi", "abc", "hasta.form.kiloAraligi"],
@@ -150,6 +151,7 @@ describe("form", () => {
 
   it("düzenleme: kart değerleri forma yüklenir, YALNIZ değişen alan gider; 'İptal' formu sıfırlar", async () => {
     await kur();
+    await openPatientWeb(s, "Boncuk");
     await s.tikla(T("hasta.liste.duzenleEtiketi", { name: "Boncuk" }));
     expect((s.etiket(T("hasta.form.irkEtiketi")) as HTMLInputElement).value).toBe("Tekir");
     await s.yaz(T("hasta.form.kiloEtiketi"), "4,5");
@@ -158,9 +160,10 @@ describe("form", () => {
     expect(g).toMatchObject({ id: "p1", weight: "4.5" });
     expect(g).not.toHaveProperty("breed");
     expect(sonTost()).toEqual([T("hasta.form.guncellendi"), "success"]);
+    await openPatientWeb(s, "Boncuk");
     await s.tikla(T("hasta.liste.duzenleEtiketi", { name: "Boncuk" }));
     await bekleBas(() => s.metneTikla(T("ayarlar.iptal")));
-    await bekleBas(() => s.metneTikla(SK().yeniKayit));
+    await bekleBas(() => s.tikla(SK().yeniKayit));
     expect((s.etiket(T("hasta.form.adEtiketi")) as HTMLInputElement).value).toBe("");
   });
 });
@@ -169,8 +172,10 @@ describe("silme + seans", () => {
   it("tekil silmede onay reddi → istek YOK; 'Seans başlat' hastayı seçip Kontrol'e götürür", async () => {
     await kur();
     onay = false;
+    await openPatientWeb(s, "Boncuk");
     await s.tikla(T("hasta.liste.silEtiketi", { name: "Boncuk" }));
     expect(postlar("/patients/p1/delete")).toHaveLength(0);
+    await openPatientWeb(s, "Boncuk");
     await s.tikla(T("hasta.liste.seansBaslatEtiketi", { name: "Boncuk" }));
     expect(mockSecili).toMatchObject({ id: "p1", name: "Boncuk", species: "Kedi" });
     expect(gidilen).toEqual(["control"]);
@@ -180,7 +185,7 @@ describe("silme + seans", () => {
   it("tümünü sil başarısız → ileti", async () => {
     ozel = (yol, _g, y) => (y === "POST" && yol === "/patients/delete_all" ? [500, { status: "error" }] : undefined);
     await kur();
-    await s.metneTikla(T("hasta.liste.sec")); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
+    await s.tikla(T("hasta.liste.sec")); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
     await s.metneTikla(T("hasta.sil.tumunuSil"));
     await s.bosalt(6);
     expect(postlar("/patients/delete_all")).toHaveLength(1);
@@ -191,7 +196,7 @@ describe("silme + seans", () => {
     ozel = (yol, _g, y) => (y === "POST" && yol === "/patients/delete_bulk" ? [500, { status: "error" }] : undefined);
     await kur();
     await s.metneTikla(SK().tumKapsam + " (2)");
-    await bekleBas(() => s.metneTikla(T("hasta.liste.sec")));
+    await bekleBas(() => s.tikla(T("hasta.liste.sec")));
     await s.testIdTikla("hasta-secim-p2");
     await s.testIdTikla("hasta-secim-p1");
     onay = false;
@@ -201,7 +206,7 @@ describe("silme + seans", () => {
     await bekleBas(() => s.testIdTikla("hasta-secim-cubugu-sil"));
     expect(postlar("/patients/delete_bulk").map((k) => (k.govde as { patient_ids: string[] }).patient_ids.slice().sort())).toEqual([["p1", "p2"]]);
     expect(sonTost()).toEqual([T("hasta.sil.topluBasarisizKisa"), "error"]);
-    await bekleBas(() => s.metneTikla(T("hasta.liste.secimiKapat")));
+    await bekleBas(() => s.tikla(T("hasta.liste.secimiKapat")));
     await s.tikla(SK().benimListe.toLocaleLowerCase("tr-TR").replace(/^benim /, "Benim "));
     expect(s.metin()).not.toContain("Karabaş");
   });

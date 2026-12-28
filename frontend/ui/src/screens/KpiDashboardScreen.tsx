@@ -1,62 +1,37 @@
 // Author: mertaygn, cglrgrkn
 /**
- * KpiDashboardScreen — Python kpi_dashboard_window.py'nin React karşılığı.
- * Gerçek veriye dayalı KPI kartları — API'den ve canlı sensör verisinden.
+ * Raporlar (tasarım s. 60, 148, 167): seans sayıları tek şeritte, altında son 7 gün, bobinler ve mod dağılımı. Yalnız "ölçüm yok" yazan
+ * kart çizilmez; bilgi tek satırdır. Sayılar profilin kendi seanslarıdır (SG.G1), adları da profilin dilinde ("Toplam seans" / "Toplam deney").
  */
-import { useEffect, useState, useMemo } from "react";
-import { Text, View, StyleSheet } from "react-native";
-import { MetricCard } from "@/components/ui/MetricCard";
-import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { Card } from "@/components/ui/Card";
-import { colors, spacing, typography, rf, rs, layoutMax } from "@/theme/tokens";
-import { useLiveData } from "@/context/LiveDataContext";
-import { apiGet } from "@/services/apiClient";
-import { BarChart, PieChart } from "react-native-chart-kit";
-import { barBolumSayisi } from "@/utils/kpiChart";
-import { modEtiketi } from "@/utils/sessionValueTag";
-import { gunAyMetni } from "@/utils/dateFormat";
-import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/fieldRead";
-import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
-import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/coilVisibility";
-import { useUserMode, type UserMode } from "@/context/UserModeContext";
-import { profilSozlugu } from "@/utils/profileTerms";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
-import { injectFont } from "@/theme/fonts";
+import { Info, RefreshCw } from "lucide-react-native";
+import { CoilReadings } from "@/components/domain/CoilReadings";
+import { DailySessionsChart } from "@/components/domain/DailySessionsChart";
+import { SessionModeShares } from "@/components/domain/SessionModeShares";
+import { Button } from "@/components/ui/Button";
+import { List, ListRow, ListSkeleton } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { StatStrip } from "@/components/ui/StatStrip";
+import { ValueRow } from "@/components/ui/ValueRow";
+import { useLiveData } from "@/context/LiveDataContext";
+import { useUserMode, type UserMode } from "@/context/UserModeContext";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { ondalikMetni } from "@/i18n/lang";
+import { apiGet } from "@/services/apiClient";
+import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/coilVisibility";
+import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
+import { colors } from "@/theme/tokens";
+import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
+import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/fieldRead";
+import { profilSozlugu } from "@/utils/profileTerms";
+import { readStatistics, readSummary, type SessionReport } from "@/utils/sessionReport";
 
-/** SHP-14 d + SHP-9 b (TEK KÖK): chart-kit SVG <Text>'i `injectFont`a uğramaz (web'de Times, telefonda cihaz yazı tipi) → aile
- *  uygulamanın yazı tipi kökünden (theme/fonts.ts `FAMILY_BY_WEIGHT`, `injectFont` üzerinden) alınır; ayrı bir aile adı YAZILMAZ. */
-export function svgYaziAilesi(agirlik: "600" | "700"): string {
-  return (injectFont(Text, { style: { fontWeight: agirlik } }) as { style: { fontFamily: string } }).style.fontFamily;
-}
-
-/** chart-kit BarChart varsayılan sol eksen payı (`style.paddingRight` verilmedi). */
-const CHART_KIT_SOL_PAY = 64;
-export const CUBUK_ORANI_EN_COK = 0.78;
-/**
- * SHP-14 d (sahip 21-12 telefon turu): chart-kit i. etiketin (ve çubuğun) merkezini `P + i·dilim + 32·oran` koyar. Sabit 0,78 ile kart
- * ~358 px'ten darken son günün tarihi SVG'nin sağından taşıyordu (telefon ~300 px → "12-1…"). Oran dilime bağlanır: son etiketin sağ
- * kenarı (yarım genişlik ≈ karakter × 0,62 em + 2 px pay) kartın içinde kalır; geniş kartta 0,78 (KP-3 "kalın çubuk") aynen.
- */
-export function cubukOrani(genislik: number, etiketSayisi: number, enUzunEtiket: number, punto: number): number {
-  const dilim = (genislik - CHART_KIT_SOL_PAY) / Math.max(1, etiketSayisi);
-  const yarimEtiket = (enUzunEtiket * 0.62 * punto) / 2 + 2;
-  return Math.max(0.25, Math.min(CUBUK_ORANI_EN_COK, (dilim - yarimEtiket) / 32));
-}
-
-/**
- * INC-D-13 (G5M-PLT-5): punto 12 Inter ile "MM-DD" ≈ 37 px; telefon kartında dilim (W − 64) / n daha dar → komşu tarihler biniyordu. Her
- * k. etiket yazılır (k = komşu iki etiketin genişliği + 2 px payı sığacak en küçük adım), SON gün (bugün) her zaman; geniş kartta hepsi.
- */
-export function etiketleriSeyrelt(etiketler: string[], genislik: number, punto: number): string[] {
-  const n = etiketler.length;
-  const dilim = (genislik - CHART_KIT_SOL_PAY) / Math.max(1, n);
-  const enUzun = Math.max(0, ...etiketler.map((l) => String(l).length));
-  const gerek = enUzun * 0.62 * punto + 2;
-  const adim = dilim > 0 ? Math.max(1, Math.ceil(gerek / dilim)) : n;
-  return etiketler.map((l, i) => ((n - 1 - i) % adim === 0 ? l : ""));
-}
-
-/** Etkin profil — sağlayıcı dışında (yalın ekran testi) `null`; yalnız başlık metni için (kancanın kendisi her çizimde çağrılır). */
+/** Etkin profil — sağlayıcı dışında (yalın ekran testi) `null`; kancanın kendisi her çizimde çağrılır. */
 function useEtkinProfil(): UserMode {
   try {
     return useUserMode().userMode;
@@ -81,432 +56,147 @@ export function hesaplaBobinSayisi(ham: readonly GorunurlukGirdisi[]): number {
   return gorunurBobinler(ham).length || STM_BOBIN_SAYISI;
 }
 
-interface KpiSummary {
-  totalSessions: number;
-  completedSessions: number;
-  stoppedSessions: number;
-  avgDurationMin: number;
-  modeDistribution: Record<string, number>;
-  last7Days: { date: string; count: number }[];
-}
-
 export function KpiDashboardScreen() {
   const { t } = useTranslation();
-  const { snapshot, sensorHistory, connectionQuality } = useLiveData();
-  const instantStale = connectionQuality !== "live";
-  // SG.G1: sayılar profilin seanslarıdır (backend `X-PEMF-Profil`) → başlık da profilin dilinde ("Klinik" araştırmada yok).
-  const SK = profilSozlugu({ researcher: useEtkinProfil() === "researcher" });
-  const [kpi, setKpi] = useState<KpiSummary>({
-    totalSessions: 0,
-    completedSessions: 0,
-    stoppedSessions: 0,
-    avgDurationMin: 0,
-    modeDistribution: {},
-    last7Days: [],
-  });
-  const [loading, setLoading] = useState(true);
+  const s = useDesignStyles(createStyles);
+  const { snapshot, sensorHistory, connectionQuality, wsConnected } = useLiveData();
+  const { fontScale } = useWindowDimensions();
+  const beside = useResponsive().contentWidth >= SIDE_BY_SIDE_MIN;
+  const profile = useEtkinProfil();
+  const terms = profilSozlugu({ researcher: profile === "researcher" });
+  const [report, setReport] = useState<SessionReport | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [coilsOpen, setCoilsOpen] = useState(false);
 
+  // GEÇ GELEN VERİ: bağlantı gelince, seans başlayıp bitince ve profil değişince yeniden okunur; okunamayan yenileme eldeki sayıyı silmez.
+  const sessionRunning = snapshot.activeTreatment?.isActive === true;
   useEffect(() => {
-    let mounted = true;
-    // KPI özetini auth'lu (X-API-Key) + timeout'lu apiGet ile çek — uzaktan (tünel,
-    // PEMF_REQUIRE_AUTH=1) ham fetch 401 alıp bozuluyordu. apiGet hata/401'de null döner.
-    apiGet<KpiSummary | null>("/kpi/summary", null, { silent: true }).then((data) => {
-      if (!mounted) return;
-      if (data && typeof data.totalSessions === "number") {
-        // ŞEKİL DOĞRULAMASI: eskiden `setKpi(data)` state'i TÜMÜYLE sunucu gövdesiyle değiştiriyordu
-        // (yedek dal `...prev` kullandığı hâlde). Sunucu `last7Days` veya `modeDistribution`
-        // alanlarını göndermezse bunlar undefined kalıp `.map` / `Object.entries` çağrılarında
-        // Raporlar ekranını çökertiyordu. Varsayılanlarla birleştir + dizi/nesne tipini doğrula.
-        setKpi((prev) => ({
-          ...prev,
-          ...data,
-          modeDistribution:
-            data.modeDistribution && typeof data.modeDistribution === "object" ? data.modeDistribution : {},
-          last7Days: Array.isArray(data.last7Days) ? data.last7Days : [],
-        }));
-        setLoading(false);
-        return;
-      }
-      // Fallback: /history/statistics (alan adları farklı → hepsini dene)
-      apiGet<any>("/history/statistics", null, { silent: true }).then((s) => {
-        if (!mounted) return;
-        if (s) {
-          setKpi(prev => ({
-            ...prev,
-            totalSessions: s.total_sessions ?? 0,
-            completedSessions: s.completed_sessions ?? 0,
-            avgDurationMin: s.avg_duration_minutes ?? s.average_duration ?? 0,
-          }));
-        }
-        setLoading(false);
-      });
-    });
-    return () => { mounted = false; };
-  }, []);
+    let current = true;
+    const read = async () => {
+      const summary = readSummary(await apiGet<unknown>("/kpi/summary", null, { silent: true }));
+      if (!current) return;
+      const next = summary ?? readStatistics(await apiGet<unknown>("/history/statistics", null, { silent: true }));
+      if (!current) return;
+      setFailed(next === null); // iki kaynak da okunamadı: 0 yazılmaz
+      if (next) setReport(next);
+    };
+    void read();
+    return () => { current = false; };
+  }, [wsConnected, sessionRunning, profile, attempt]);
 
-  // Kural TEK KAYNAKTA: `gorunurBobinler` (STM 1-7 daima + ESP slotu YALNIZ ortaya çıkınca).
-  // Dashboard/Control/SensorMonitor ile aynı süzgeç — aksi hâlde aynı cihaz iki ekranda
-  // farklı bobin sayısı gösterir (2026-09-22 bulgusu: "7 / 7" vs "7 / 8").
+  const stale = connectionQuality !== "live";
   const coils = gorunurBobinler(snapshot.coils ?? []);
-  const connectedCoils = coils.filter((c) => c.connected);
-  const runningCoils = coils.filter((c) => c.running);
-  // Bkz. `hesaplaOrtSicaklik` (dosya sonunda) — ortalama, ÖLÇÜM YAPAN bobinler üzerinden alınır.
+  const connected = coils.filter((c) => c.connected);
+  const running = coils.filter((c) => c.running);
   const coilCount = hesaplaBobinSayisi(snapshot.coils ?? []);
+  const connectedText = `${connected.length} / ${coilCount}`;
 
-  // CH4 · Y154: akım sensörü KAPALIYKEN (varsayılan) bobin tablosunda "A" sütunu hiç çizilmez.
-  const akimOlcumu = akimOlcumuAcik(snapshot);
-  // TD5 · A-64: "Anlık Güç" akım güvenilir olana dek GİZLİ (eski `COIL_R = 0.5` × sahte akım² → PSU kapalıyken 6,3 W).
-  // Direnç tek kaynakta (`utils/coilPower`, 8,9 Ω); açılırsa yalnız güvenilir, ölçülmüş akım sayılır.
-  const instantPowerW = runningCoils
+  const temperature = hesaplaOrtSicaklik(connected);
+  // İNCELEME-2 i6-F-1 (D1.76 · B-1.24 · Y6): ortalama YALNIZ alanı ÖLÇÜLEN çalışan bobinlerden; ölçmeyenin 0.0'ı ortalamayı düşürürdü.
+  const fieldCoils = running.filter((c) => !c.alanDogrulanamadi && alanGosterilebilir(c, "magneticMt"));
+  const measured = temperature.olcumVar || fieldCoils.length > 0;
+  // TD5 · A-64: güç, akım güvenilir olana dek GİZLİ; açılırsa yalnız güvenilir, ölçülmüş akım sayılır.
+  const powerW = running
     .filter((c) => !c.akimGuvenilmez && alanGosterilebilir(c, "currentA"))
     .reduce((sum, c) => sum + bobinGucuW(c.currentA), 0);
-  const sicaklik = hesaplaOrtSicaklik(connectedCoils);
-  // ⚠️ İNCELEME-2 i6-F-1 (D1.76 · B-1.24 · Y6): ortalama YALNIZ alanı ÖLÇÜLEN çalışan bobinlerden (`alanGosterilebilir`).
-  // Ölçülmeyen bobinin 0.0'ı (ya da bayat değeri) ortalamaya girerse 7 bobin çalışırken yalnız bobin 6 ölçüyorsa (1,842 mT)
-  // kart "0.26 mT" diyordu (ölçüldü — D1.76'nın E-alanında düzelttiği sayının aynısı); hiçbiri ölçmezken "0.00 mT".
-  const alanOlcenler = runningCoils.filter((c) => alanGosterilebilir(c, "magneticMt"));
-  const avgMag = alanOlcenler.length > 0
-    ? alanOlcenler.reduce((s, c) => s + c.magneticMt, 0) / alanOlcenler.length
-    : null;
 
-  const completionRate = kpi.totalSessions > 0
-    ? Math.round((kpi.completedSessions / kpi.totalSessions) * 100)
-    : null;
+  const unknown = failed ? "—" : "…";
+  const rate = report && report.total > 0 ? t("ai.ortak.yuzde", { deger: Math.round((report.completed / report.total) * 100) }) : "—";
+  const stats = [
+    { label: terms.raporToplam, value: report ? String(report.total) : unknown },
+    { label: t("ana.kpi.tamamlanmaOrani"), value: report ? rate : unknown },
+    { label: t("ana.kpi.ortSure"), ...(report ? { value: String(Math.round(report.averageMinutes)), unit: t("kontrol.sinir.birimDk") } : { value: unknown }) },
+    { label: t("ana.kpi.durdurulanIptal"), value: report ? String(report.stopped ?? "—") : unknown },
+  ];
 
+  // Sayılar gelmeden "seans yok" denmez; seans var ama dağılımı bilinmiyorsa (yedek kaynak) "Veri Yok" yazar.
+  const waiting = report
+    ? <Text style={s.quiet}>{report.total > 0 ? t("ana.kpi.veriYok") : terms.raporBos}</Text>
+    : <ListSkeleton rows={2} label={t("ayarlar.veriTasima.yukleniyor")} />;
+  const unread = failed && !report; // okunamadı: nedeni üstteki uyarı söyler, boş panel çizilmez
+  const daysPanel = unread ? null : report?.days.length
+    ? <DailySessionsChart days={report.days} />
+    : <Panel title={t("ana.kpi.sonYediGun")} testID="report-days">{waiting}</Panel>;
+  const modesPanel = unread ? null : (
+    <Panel title={t("ana.kpi.modDagilimi")} testID="report-modes">
+      {report?.modes.length ? <SessionModeShares modes={report.modes} /> : waiting}
+    </Panel>
+  );
 
-  // Grafik genişliği kartın GERÇEK iç genişliğinden (onLayout) ölçülür → her telefon/
-  // yoğunluk/yön ve tek/çift-kolon gridde kart sınırına TAM oturur. Sabit Dimensions
-  // hesabı kartın kendi padding'ini kaçırıp grafiğin kutudan taşmasına yol açıyordu.
-  const [chartW, setChartW] = useState(0);
+  const readings = (
+    <CoilReadings coils={coils} history={sensorHistory} narrow={!beside || fontScale > 1.2} showCurrent={akimOlcumuAcik(snapshot)} stale={stale} />
+  );
+  const averages = measured || ANLIK_GUC_GORUNUR ? (
+    <Panel testID="report-averages">
+      <List>
+        <ValueRow
+          label={temperature.olcumVar ? t("ana.kpi.ortSicaklikBobin", { count: temperature.olcenSayisi }) : t("ana.kpi.ortSicaklik")}
+          value={temperature.olcumVar ? `${ondalikMetni(temperature.deger, 1)} °C` : t("ana.kpi.olcumYok")}
+        />
+        <ValueRow
+          label={fieldCoils.length ? t("ana.kpi.ortManyetikBobin", { count: fieldCoils.length }) : t("ana.kpi.ortManyetik")}
+          value={fieldCoils.length ? `${ondalikMetni(fieldCoils.reduce((sum, c) => sum + c.magneticMt, 0) / fieldCoils.length, 2)} mT` : t("ana.kpi.olcumYok")}
+        />
+        {ANLIK_GUC_GORUNUR ? <ValueRow label={t("ana.kpi.anlikGuc")} value={`${ondalikMetni(powerW, 1)} W`} /> : null}
+      </List>
+    </Panel>
+  ) : null;
+  const noReading = <Notice text={t("ana.kpi.olcumNotu")} icon={<Info />} testID="report-no-reading" />;
 
-  // F-3: grafik bölümünü useMemo'la → WS her tick'te ekran re-render OLSA da (anlık-durum kartları +
-  // bobin tablosu canlı-veri ister) BarChart/PieChart yalnız kpi/genişlik değişince yeniden hesaplanıp
-  // render olur (chart-kit render'ı pahalı). Aynı girdi → aynı element referansı = davranış-nötr.
-  const chartsSection = useMemo(() => {
-    /**
-     * ⚠️ SAHİP BİLDİRİMİ (2026-09-12): "bu grafiği daha belirgin ve tasarım olarak daha
-     * güzel hale getir."
-     *
-     * ÖLÇÜLEN KUSURLAR (ekran görüntüsünden):
-     *  1) Y EKSENİ ONDALIKLI: "11.00 · 8.25 · 5.50 · 2.75". Seans sayısı TAM SAYIDIR;
-     *     "8,25 seans" diye bir birim yok. (Asıl kusur bu — tasarım değil ANLAM hatası.)
-     *     → `decimalPlaces: 0` + bölüt sayısı `barBolumSayisi()` ile tepe değeri TAM BÖLER.
-     *  2) ÇUBUKLAR ÇOK İNCE (`barPercentage: 0.5`) ve koyu mor zemine yakın renkte →
-     *     11 seanslık gün bile zar zor seçiliyor. → daha kalın + DOLGU GRADYANI + parlak renk.
-     *  3) DEĞER OKUNAMIYOR: sayıyı görmek için göz eksene gidip geliyordu.
-     *     → `showValuesOnTopOfBars` ile sayı çubuğun üstünde.
-     *  4) SIFIR GÜNLER "yok" gibi duruyordu → `fromZero` ile taban ortak, kılcal çizgi kalır.
-     */
-    const chartConfig = {
-      backgroundGradientFrom: "#1e293b",
-      backgroundGradientTo: "#0f172a",
-      color: (opacity = 1) => `rgba(167, 139, 250, ${opacity})`,
-      labelColor: (opacity = 1) => `rgba(203, 213, 225, ${opacity})`,
-      strokeWidth: 2,
-      // SHP-14 d: dilime bağlı (son tarih kesilmez); etiketler aşağıda (`barData`) — oran onlardan hesaplanır.
-      barPercentage: CUBUK_ORANI_EN_COK,
-      barRadius: 5,
-      // Dolgu gradyanı: çubuk üstte parlak, altta koyu → koyu zeminde net ayrışır.
-      fillShadowGradient: "#a78bfa",
-      fillShadowGradientTo: "#6d28d9",
-      fillShadowGradientOpacity: 1,
-      fillShadowGradientToOpacity: 1,
-      // ⚠️ TAM SAYI EKSENİ: "8.25 seans" anlamsızdı.
-      decimalPlaces: 0,
-      propsForBackgroundLines: { strokeDasharray: "4 6", stroke: "#334155", strokeWidth: 1 },
-      // SHP-14 d + SHP-9 b: eksen etiketleri + çubuk üstü sayılar uygulamanın yazı tipinde (tek kök).
-      // UX-075: etiket punto tabanı 12 (rf(11) 320 px telefonda 10 idi).
-      // INC-D-13 (G5M-PLT-6): ağırlık aile ADINDA (Inter_600SemiBold) — ayrıca fontWeight verilirse web sentetik kalınlık uygular.
-      propsForLabels: { fontSize: typography.small, fontFamily: svgYaziAilesi("600") },
-      // SHP-9 (e2): çubuk üstü sayı soluk mor (chart-kit `color(0.6)`) ve tepeye biniyordu → açık renk + üstte boşluk; SIFIR günde sayı yok.
-      propsForTopLabels: { fontFamily: svgYaziAilesi("700"), fill: colors.text, dy: -4 },
-      formatTopBarValue: (v: number) => (Number(v) > 0 ? String(v) : ""),
-      useShadowColorFromDataset: false
-    };
-    // Son 7 gün bar chart verisi
-    const last7 = kpi.last7Days.slice().reverse();
-    const barData = {
-      labels: last7.length > 0
-        ? last7.map(d => {
-            // Güvenli MM-DD: backend string 'YYYY-MM-DD' bekleniyor ama sayı/epoch/ISO gelirse
-            // ham .slice(5) ya yanlış etiket ya da (sayıda) TypeError → KPI beyaz ekran veriyordu.
-            const raw: any = (d as any)?.date;
-            // SHP-9 (c): etkin dilin GÜN.AY biçimi (TR "15.12", EN "15/12") — tek kaynak `gunAyMetni`; ay-gün ("12-15") DEĞİL.
-            if (typeof raw === "number") {
-              return gunAyMetni(new Date(raw < 1e12 ? raw * 1000 : raw)) ?? "—";
-            }
-            const s = String(raw ?? "");
-            const m = s.match(/(\d{4}-\d{2}-\d{2})/);
-            const gunAy = m ? gunAyMetni(m[1]) : null;
-            return gunAy ?? (s.length >= 5 ? s.slice(5) : (s || "—"));
-          })
-        : ["—", "—", "—", "—", "—", "—", "—"],
-      // ORTA fix: ham d.count null/NaN olursa chart-kit Math.max/ölçekleme NaN → bar grafik bozulur. Sanitize.
-      datasets: [{ data: last7.length > 0 ? last7.map(d => Number(d.count) || 0) : [0, 0, 0, 0, 0, 0, 0] }]
-    };
-    chartConfig.barPercentage = cubukOrani(
-      chartW,
-      barData.labels.length,
-      Math.max(...barData.labels.map((l) => String(l).length)),
-      chartConfig.propsForLabels.fontSize,
-    );
-    barData.labels = etiketleriSeyrelt(barData.labels, chartW, chartConfig.propsForLabels.fontSize);
-    // Mod dağılımı pie verisi
-    const PIE_COLORS = ["#7c3aed", "#ec4899", "#0ea5e9", "#f59e0b", "#22c55e"];
-    const modeEntries = Object.entries(kpi.modeDistribution);
-    // INC-D-37 e3 (SHP-9 e3): tek mod varken pasta tek renk daire (bilgi yok) → tek satır "<mod> · N seans".
-    const tekMod = modeEntries.length === 1 ? modeEntries[0] : null;
-    const pieData = modeEntries.length > 0
-      ? modeEntries.map(([name, count], i) => ({
-          name: modEtiketi(t, name), population: Number(count) || 0,
-          color: PIE_COLORS[i % PIE_COLORS.length],
-          legendFontColor: "#94a3b8", legendFontSize: typography.caption
-        }))
-      : [{ name: t("ana.kpi.veriYok"), population: 1, color: "#334155", legendFontColor: "#94a3b8", legendFontSize: typography.caption }];
-    // SHP-9 (e): iki grafik yan yana tam genişlik — üç sütunlu masaüstünde üçüncü sütun boş kalmasın.
+  const notices = (
+    <>
+      {stale ? <Notice tone="warn" text={t("ana.kpi.bayatUyari")} testID="report-stale" /> : null}
+      {failed ? (
+        <Notice
+          tone="warn"
+          text={t("ana.kpi.yuklenemedi")}
+          action={<Button variant="secondary" label={t("ortak.tekrarDene")} icon={<RefreshCw />} onPress={() => setAttempt((n) => n + 1)} />}
+          testID="report-failed"
+        />
+      ) : null}
+    </>
+  );
+
+  if (!beside) {
     return (
-      <ResponsiveGrid minItemWidth={300} sutunSecenekleri={[1, 2]}>
-        <Card style={styles.chartCard}>
-          <View style={styles.chartHeader}>
-            <Text style={styles.chartTitle}>{t("ana.kpi.sonYediGun")}</Text>
-            {/* ⚠️ TOPLAM ROZETİ: hepsi sıfır olan bir grafik "veri mi yok, grafik mi bozuk?"
-                sorusunu doğuruyordu. Rozet cevabı peşinen verir. */}
-            <Text style={styles.chartToplam}>
-              {t("ana.kpi.toplamRozet", { n: barData.datasets[0].data.reduce((a, b) => a + b, 0) })}
-            </Text>
-          </View>
-          <View style={styles.chartInner} onLayout={(e) => setChartW(e.nativeEvent.layout.width)}>
-            {chartW > 0 && (
-              <BarChart
-                data={barData}
-                width={chartW}
-                height={rs(260)}
-                chartConfig={chartConfig}
-                style={styles.chart}
-                yAxisLabel=""
-                yAxisSuffix=""
-                // ⚠️ Bölüt sayısı tepe değeri TAM BÖLER → her etiket tam sayı (bkz. utils/kpiChart).
-                segments={barBolumSayisi(barData.datasets[0].data)}
-                fromZero
-                showValuesOnTopOfBars
-                withInnerLines
-              />
-            )}
-          </View>
-        </Card>
-        <Card style={styles.chartCard}>
-          <Text style={styles.chartTitle}>{t("ana.kpi.modDagilimi")}</Text>
-          <View style={styles.chartInner} onLayout={(e) => setChartW(e.nativeEvent.layout.width)}>
-            {tekMod ? (
-              <Text style={styles.tekModSatiri} testID="kpi-tek-mod">
-                {t("ana.kpi.tekModSatiri", { mod: modEtiketi(t, tekMod[0]), count: Number(tekMod[1]) || 0 })}
-              </Text>
-            ) : chartW > 0 && (
-              <>
-                {/* [S7 adım 3 / ekranC-2] Lejant chart-kit'in SVG'si İÇİNDE, x = width/2.5 sabit
-                    konumunda çiziliyordu: 300 px'lik kartta mod adları ("Yara İyileşmesi") pastanın
-                    ÜZERİNE biniyor ve kırpılıyordu. Lejant artık RN View olarak grafiğin ALTINDA,
-                    sarmalı bir satırda. */}
-                <PieChart
-                  data={pieData}
-                  width={chartW}
-                  height={rs(200)}
-                  chartConfig={chartConfig}
-                  accessor={"population"}
-                  backgroundColor={"transparent"}
-                  paddingLeft={String(Math.round(chartW / 4))}
-                  center={[0, 0]}
-                  hasLegend={false}
-                />
-                <View style={styles.pieLejant}>
-                  {pieData.map((d) => (
-                    <View key={d.name} style={styles.pieLejantOge}>
-                      <View style={[styles.pieLejantNokta, { backgroundColor: d.color }]} />
-                      <Text style={styles.pieLejantMetin} numberOfLines={1}>
-                        {d.name} ({d.population})
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </>
-            )}
-          </View>
-        </Card>
-      </ResponsiveGrid>
+      <Page testID="reports">
+        {notices}
+        <StatStrip items={stats} testID="report-stats" />
+        {daysPanel}
+        {modesPanel}
+        <Panel flush>
+          <ListRow
+            title={t("ana.kpi.bagliBobin")}
+            meta={<Text style={[s.count, stale && s.stale]}>{connectedText}</Text>}
+            accessibilityLabel={`${t("ana.kpi.bagliBobin")}: ${connectedText}`}
+            {...(coils.length ? { chevron: true, expanded: coilsOpen, onPress: () => setCoilsOpen((o) => !o) } : null)}
+            testID="report-connected"
+          />
+          {coilsOpen ? readings : null}
+        </Panel>
+        {averages ?? (coilsOpen ? noReading : null)}
+      </Page>
     );
-  }, [kpi.last7Days, kpi.modeDistribution, chartW, t]);
-
+  }
   return (
-    <View style={styles.container}>
-  {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
-  keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
-  olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
-  yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
-      <Text style={styles.sectionTitle}>{SK.kpiBaslik}</Text>
-      {/* SHP-9 (d2): dört kartlık grup sığdığında TEK sıra, değilse 2 × 2 — asla "3 + 1" (masaüstü üst sınırı 3 idi). */}
-      <ResponsiveGrid minItemWidth={220} sutunSecenekleri={[1, 2, 4]}>
-        <MetricCard
-          label={t("ayarlar.sistemBilgi.toplamSeans")}
-          value={loading ? "…" : String(kpi.totalSessions)}
-          tone={colors.primary}
-        />
-        <MetricCard
-          label={t("ana.kpi.tamamlanmaOrani")}
-          value={loading ? "…" : completionRate !== null ? t("ai.ortak.yuzde", { deger: completionRate }) : "—"}
-          tone={colors.success}
-        />
-        <MetricCard
-          label={t("ana.kpi.ortSure")}
-          value={loading ? "…" : t("ana.kpi.sureDk", { sure: Math.round(kpi.avgDurationMin) })}
-          tone={colors.violet}
-        />
-        <MetricCard
-          // INC-D-37 a2 (SHP-9 a): sunucu sayımı durdurulan + iptal (a1, D) — etiket aynı şeyi söyler.
-          label={t("ana.kpi.durdurulanIptal")}
-          value={loading ? "…" : String(kpi.stoppedSessions)}
-          tone={colors.magenta}
-        />
-      </ResponsiveGrid>
-
-      <Text style={styles.sectionTitle}>{t("ana.kpi.anlikCihaz")}</Text>
-      {instantStale && (
-        <Text style={styles.staleBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t("ana.kpi.bayatUyari")}
-        </Text>
-      )}
-      <View style={instantStale ? { opacity: 0.55 } : undefined}>
-        {/* INC-A-36 + INC-D-37 d1: "Cihaz Oranı" (Bağlı Bobin'in yüzdesi — tekrar) kalktı → TAM 4 kart, geniş ekranda tek sıra (4 + 1 değil). */}
-        <ResponsiveGrid minItemWidth={220} sutunSecenekleri={[1, 2, 4]}>
-          {ANLIK_GUC_GORUNUR ? (
-            <MetricCard label={t("ana.kpi.anlikGuc")} value={`${instantPowerW.toFixed(1)} W`} tone={colors.cyan} />
-          ) : null}
-          <MetricCard label={t("ana.bagliBobin")} value={`${connectedCoils.length} / ${coilCount}`} tone={colors.primary} />
-          <MetricCard label={t("ana.kpi.calisanBobin")} value={`${runningCoils.length} / ${coilCount}`} tone={colors.success} />
-          {/* ⚠️ DENETİM 2026-08-17: ortalama `connectedCoils.length`'e bölünüyordu ve STM bobinleri
-              (1-5) sıcaklık ÖLÇMEDİĞİ için `objectTemp: 0` ile ortalamayı seyreltiyordu — 3 bobin
-              50 °C iken kart 18,8 °C, yalnız-STM kabinde 0,0 °C ("serin" diye okunur) gösteriyordu.
-              Bu, `CoilThermalHonesty.test.tsx` ile kilitli dürüstlük değişmezinin ihlaliydi:
-              "ölçüm yokken SAHTE bir sıcaklık değeri gösterilmez". */}
-          <MetricCard
-            label={sicaklik.olcumVar ? t("ana.kpi.ortSicaklikBobin", { count: sicaklik.olcenSayisi }) : t("ana.kpi.ortSicaklik")}
-            value={sicaklik.olcumVar ? `${sicaklik.deger.toFixed(1)} °C` : t("ana.kpi.olcumYok")}
-            tone={colors.warning}
-          />
-          <MetricCard
-            label={avgMag !== null ? t("ana.kpi.ortManyetikBobin", { count: alanOlcenler.length }) : t("ana.kpi.ortManyetik")}
-            value={avgMag !== null ? `${avgMag.toFixed(2)} mT` : t("ana.kpi.olcumYok")}
-            tone={colors.cyan}
-          />
-        </ResponsiveGrid>
-      </View>
-
-      <Text style={styles.sectionTitle}>{t("ana.kpi.performansGrafikleri")}</Text>
-      {chartsSection}
-
-      {/* Per-coil instant table */}
-      {connectedCoils.length > 0 && (
-        <>
-          <Text style={styles.sectionTitle}>{t("ana.kpi.bobinDetaylari")}</Text>
-          <Card style={styles.tableCard}>
-            <View style={styles.tableHeader}>
-              <Text style={[styles.tableCell, styles.tableHead]} numberOfLines={1} adjustsFontSizeToFit>{t("ai.pro.tablo.bobin")}</Text>
-              <Text style={[styles.tableCell, styles.tableHead]} numberOfLines={1} adjustsFontSizeToFit>mT</Text>
-              <Text style={[styles.tableCell, styles.tableHead]} numberOfLines={1} adjustsFontSizeToFit>°C</Text>
-              {akimOlcumu ? (
-                <Text style={[styles.tableCell, styles.tableHead]} numberOfLines={1} adjustsFontSizeToFit>A</Text>
-              ) : null}
-              {ANLIK_GUC_GORUNUR ? (
-                <Text style={[styles.tableCell, styles.tableHead]} numberOfLines={1} adjustsFontSizeToFit>W</Text>
-              ) : null}
-              <Text style={[styles.tableCell, styles.tableHead]} numberOfLines={1} adjustsFontSizeToFit>Hz</Text>
-            </View>
-            {coils.map((c) => {
-              const pts = sensorHistory[c.id] ?? [];
-              const latest = pts[pts.length - 1];
-              const mag = latest?.magneticMt ?? c.magneticMt;
-              const temp = latest?.objectTemp ?? c.objectTemp;
-              const cur = latest?.currentA ?? c.currentA;
-              const power = bobinGucuW(cur);
-              // D1.67 · Y6 (1-D inceleme i2-F-3): bayat / hiç ölçülmemiş alan sayı olarak gösterilmez ('—'); geçmişin SON
-              // noktası da sensör sustuğundan beri bayattır — ölçüt bobinin GÜNCEL `measuredFields`'i.
-              const magVar = alanGosterilebilir(c, "magneticMt");
-              const tempVar = alanGosterilebilir(c, "objectTemp");
-              const curVar = !c.akimGuvenilmez && alanGosterilebilir(c, "currentA");
-              return (
-                <View key={c.id} style={[styles.tableRow, !c.connected && styles.tableRowOff]}>
-                  <Text style={styles.tableCell} numberOfLines={1} adjustsFontSizeToFit>{c.id}</Text>
-                  <Text style={[styles.tableCell, { color: "#22c55e" }]} numberOfLines={1} adjustsFontSizeToFit>{magVar ? mag.toFixed(2) : "—"}</Text>
-                  <Text style={[styles.tableCell, { color: tempVar && temp > 45 ? "#ef4444" : "#fb923c" }]} numberOfLines={1} adjustsFontSizeToFit>{tempVar ? temp.toFixed(1) : "—"}</Text>
-                  {akimOlcumu ? (
-                    <Text style={[styles.tableCell, { color: "#60a5fa" }]} numberOfLines={1} adjustsFontSizeToFit>{curVar ? cur.toFixed(3) : "—"}</Text>
-                  ) : null}
-                  {ANLIK_GUC_GORUNUR ? (
-                    <Text style={[styles.tableCell, { color: "#a78bfa" }]} numberOfLines={1} adjustsFontSizeToFit>{curVar && cur > 0 ? power.toFixed(2) : "—"}</Text>
-                  ) : null}
-                  <Text style={styles.tableCell} numberOfLines={1} adjustsFontSizeToFit>{c.frequencyHz > 0 ? c.frequencyHz : "—"}</Text>
-                </View>
-              );
-            })}
-          </Card>
-        </>
-      )}
-    </View>
+    <Page testID="reports">
+      {notices}
+      <StatStrip items={[...stats, { label: t("ana.kpi.bagliBobin"), value: connectedText, stale }]} testID="report-stats" />
+      <Page side={<>{modesPanel}{averages ?? noReading}</>}>
+        {daysPanel}
+        {coils.length ? <Panel title={t("ana.kpi.bobinler")} flush>{readings}</Panel> : null}
+      </Page>
+    </Page>
   );
 }
 
-const styles = StyleSheet.create({
-  // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı rs(160)+güvenli alan (mobil) /
-  // rs(84) (masaüstü) veriyor. Ekranın kendi paddingBottom'ı bunun ÜSTÜNE binip sayfa sonunda
-  // ~200 px ölü alan bırakıyordu.
-  container: { padding: spacing.md, gap: spacing.md, width: "100%", maxWidth: layoutMax.genis, alignSelf: "center" },
-  sectionTitle: { color: colors.text, fontSize: typography.subtitle, fontWeight: "700", marginTop: spacing.md },
-  staleBanner: {
-    color: "#f59e0b",
-    fontSize: typography.small,
-    fontWeight: "600",
-    backgroundColor: "#f59e0b18",
-    borderRadius: 8,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  // SHP-9 (e): aynı satırdaki iki grafik kartı hücreyi doldurur → aynı yükseklik.
-  chartCard: { padding: spacing.sm, alignItems: 'center', overflow: "hidden", flexGrow: 1 },
-  chartInner: { width: "100%", alignItems: "center" },
-  pieLejant: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: spacing.sm, justifyContent: "center" },
-  tekModSatiri: { color: colors.text, fontSize: typography.body, fontWeight: "700", textAlign: "center", paddingVertical: spacing.lg },
-  pieLejantOge: { flexDirection: "row", alignItems: "center", gap: spacing.xs, maxWidth: "100%" },
-  pieLejantNokta: { width: rs(10), height: rs(10), borderRadius: rs(5) },
-  pieLejantMetin: { color: colors.textMuted, fontSize: typography.small, flexShrink: 1 },
-  chart: { marginVertical: spacing.sm, borderRadius: 8 },
-  chartTitle: { color: colors.text, fontSize: typography.body, fontWeight: "800" },
-  chartHeader: { width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center",
-    justifyContent: "space-between", gap: spacing.xs, marginBottom: spacing.sm, paddingHorizontal: spacing.sm },
-  chartToplam: { color: colors.primary, fontSize: typography.small, fontWeight: "800" },
-  tableCard: { padding: 0, overflow: "hidden" },
-  tableHeader: {
-    flexDirection: "row",
-    backgroundColor: "#0f172a",
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-  },
-  tableRow: {
-    flexDirection: "row",
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderTopWidth: 1,
-    borderColor: "#1e293b",
-  },
-  tableRowOff: { opacity: 0.35 },
-  tableHead: { color: colors.textMuted, fontWeight: "700", fontSize: typography.small }, // UX-075: ≥ 12
-  tableCell: {
-    flex: 1,
-    minWidth: rs(34),
-    color: colors.text,
-    fontSize: rf(13),
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"] as any,
-  },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    quiet: { color: colors.textSecondary, fontSize: d.type.body },
+    count: { color: colors.text, fontSize: d.type.row, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    stale: { color: colors.textTertiary },
+  });
 
 /**
  * "Ort. Sıcaklık" — ölçüm YAPAN bobinler üzerinden ortalama.

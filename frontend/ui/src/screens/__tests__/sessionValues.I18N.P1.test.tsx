@@ -222,9 +222,10 @@ describe("kaynak kapıları: ham mod / hedef değeri ekrana BASILMAZ", () => {
     expect(k).toContain("modEtiketi(t, at.mode)");
     expect(k).not.toMatch(/\(at\.mode \|\|/);
   });
-  it("KPI mod dağılımı (pasta göstergesi adı) `modEtiketi` ile; ham anahtar etikete basılmaz", () => {
-    const k = kaynak("screens/KpiDashboardScreen.tsx");
-    expect(k).toContain("name: modEtiketi(t, name)");
+  it("KPI mod dağılımı `modEtiketi` ile; ham anahtar etikete basılmaz", () => {
+    const k = kaynak("components/domain/SessionModeShares.tsx");
+    expect(k).toContain("name: modEtiketi(t, m.mode)");
+    expect(k.match(/m\.mode\b/g)).toHaveLength(2); // ad ve satır anahtarı; ekrana basılan yalnız `name`
   });
   it("Kontrol ekranı hedef çipi paylaşılan `hedefEtiketi`yi kullanır (yerel kopya YOK)", () => {
     const k = kaynak("screens/ControlScreen.tsx");

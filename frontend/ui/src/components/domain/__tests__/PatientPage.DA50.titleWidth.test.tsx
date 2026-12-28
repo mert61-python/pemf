@@ -15,7 +15,6 @@ jest.mock("@/context/LiveDataContext", () => ({
 jest.mock("@/services/modules", () => ({ useModulSuruyor: () => false }));
 
 import { PatientPage } from "@/components/domain/PatientPage";
-import { rs } from "@/theme/tokens";
 
 it("KRİTİK: adın en az genişliği var ve satır kırılabilir", async () => {
   const noop = () => undefined;
@@ -26,8 +25,8 @@ it("KRİTİK: adın en az genişliği var ve satır kırılabilir", async () => 
   await act(async () => undefined);
   const styles: ViewStyle[] = [];
   for (let n = u.getByText("Pamuk Prenses Karamel").parent; n; n = n.parent) styles.push(StyleSheet.flatten(n.props.style) ?? {});
-  const title = styles.findIndex((s) => s.flexBasis === rs(160));
+  const title = styles.findIndex((s) => s.flexBasis === 160);
   expect(title).toBeGreaterThanOrEqual(0);
-  expect(styles[title].minWidth).toBe(rs(160));
-  expect(styles.slice(title + 1).find((s) => s.flexDirection === "row")?.flexWrap).toBe("wrap");
+  expect(styles[title].minWidth).toBe(160);
+  expect(styles.slice(title + 1).find((s) => s.flexDirection === "row" && s.flexBasis === undefined)?.flexWrap).toBe("wrap");
 });

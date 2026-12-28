@@ -206,7 +206,7 @@ describe("D5.42 — bobin tek kaynak: türetilmiş tüketiciler, çağrı noktal
 
   it("vakum değil: türetilen çizen dosyalar ve CoilSelector çağrı noktaları gerçekten bulundu", () => {
     const cizen = Object.keys(sonuc.cizenler).sort();
-    for (const beklenen of ["screens/DashboardScreen.tsx", "screens/ControlScreen.tsx", "screens/SensorMonitorScreen.tsx", "screens/KpiDashboardScreen.tsx"])
+    for (const beklenen of ["screens/DashboardScreen.tsx", "screens/ControlScreen.tsx", "screens/SensorMonitorScreen.tsx", "components/domain/CoilReadings.tsx"])
       expect(cizen).toContain(beklenen);
     expect(sonuc.selektorler.filter((s) => s.startsWith("screens/ControlScreen.tsx")).length).toBeGreaterThanOrEqual(2);
   });

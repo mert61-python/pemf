@@ -45,7 +45,7 @@ test("KRİTİK Y342: kaydet=1 başarısı RAPORLAR klasörünü ve açma yolunu 
   await downloadFileWithAuth("http://localhost:8000/api/history/export_csv", "PEMF_Gecmis.csv", toast);
   expect(String(mockFetch.mock.calls[0][0])).toContain("kaydet=1");
   expect(toastlar).toEqual([
-    ["Raporlar klasörüne kaydedildi: PEMF_Gecmis.csv — Geçmiş › Seanslar'da «Dışa aktar ▾» menüsündeki «📂 Klasörü aç» ile açın.", "success"],
+    ["Raporlar klasörüne kaydedildi: PEMF_Gecmis.csv — Geçmiş › Seanslar'da «Dışa aktar» menüsündeki «Klasörü aç» ile açın.", "success"],
   ]);
   expect(toastlar[0][0].toLowerCase()).not.toContain("masaüst");
 });
@@ -57,6 +57,6 @@ test("EN: bildirim İngilizce (Reports folder)", async () => {
   });
   await downloadFileWithAuth("http://localhost:8000/api/history/export_csv", "PEMF_Gecmis.csv", toast);
   expect(toastlar).toEqual([
-    ["Saved to the Reports folder: PEMF_Gecmis.csv — open it with “📂 Open folder” in the “Export ▾” menu under History › Sessions.", "success"],
+    ["Saved to the Reports folder: PEMF_Gecmis.csv — open it with “Open folder” in the “Export” menu under History › Sessions.", "success"],
   ]);
 });

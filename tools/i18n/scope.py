@@ -164,7 +164,7 @@ KURALLAR = [
         "arayuz-07a-seans-gecmisi",
     ),
     (
-        r"^frontend/ui/src/(screens/(AiHistoryScreen|KpiDashboardScreen)\.tsx|utils/(kpiChart|uptime)\.ts)",
+        r"^frontend/ui/src/(screens/(AiHistoryScreen|KpiDashboardScreen)\.tsx|utils/(sessionReport|uptime)\.ts)",
         "arayuz-07b-ai-gecmisi-kpi",
     ),
     (

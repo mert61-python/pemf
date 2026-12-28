@@ -13,10 +13,12 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/lazyScreens", () => {
   const { Text } = require("react-native");
   const R = require("react");
+  // Sekmeler açık ekranın araç satırındadır (`sections`).
+  const ekran = (ad: string) => () => Promise.resolve({ default: (p: { sections?: unknown }) => R.createElement(R.Fragment, null, p.sections, R.createElement(Text, null, ad)) });
   return {
     tembelEkranlar: {
-      TreatmentHistoryScreen: () => Promise.resolve({ default: () => R.createElement(Text, null, "ICERIK:seanslar") }),
-      AiHistoryScreen: () => Promise.resolve({ default: () => R.createElement(Text, null, "ICERIK:yapayZeka") }),
+      TreatmentHistoryScreen: ekran("ICERIK:seanslar"),
+      AiHistoryScreen: ekran("ICERIK:yapayZeka"),
     },
   };
 });

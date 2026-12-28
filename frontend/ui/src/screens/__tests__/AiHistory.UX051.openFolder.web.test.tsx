@@ -34,6 +34,13 @@ import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
 const kayit = { id: 7, created_at: "2026-09-09T11:53:00", mode: "pet_owner", module_id: "landmark", module_label: "Ağrı Analizi (FGS)",
   patient_name: "Mia", operator_email: "a@x.com", input_type: "image", result_summary: "özet-7" };
 
+// Ürünün `Button`'ı aynı düğmeye 400 ms içindeki ikinci basışı yutar → her okumada saat ilerler (gerçek bekleme yok).
+let clock = 0;
+beforeEach(() => {
+  clock = Date.now();
+  jest.spyOn(Date, "now").mockImplementation(() => (clock += 1000));
+});
+afterEach(() => { jest.mocked(Date.now).mockRestore(); });
 beforeEach(() => {
   mockApiGet.mockReset().mockImplementation(async (yol: string, fb: unknown) => (String(yol).startsWith("/ai/log") ? { status: "success", data: [kayit] } : fb));
   mockApiPost.mockReset().mockResolvedValue({ status: "success", yol: "C:\\Kullanici\\PEMF Vet\\Raporlar" });

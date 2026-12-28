@@ -726,7 +726,7 @@ describe("FollowChart", () => {
 
   it("TR: başlık ve dışarıda kalan notu göç öncesiyle aynı", () => {
     let m = metin(render(<FollowChart seri={SERI} hasta="Mia" />));
-    expect(m).toContain("📈 Mia · Ağrı skoru değişimi");
+    expect(m).toContain("Mia · Ağrı skoru değişimi");
     expect(m).toContain("Yalnız aynı tür analizler karşılaştırılır — 1 farklı analiz grafiğe alınmadı.");
     m = metin(render(<FollowChart seri={{ ...SERI, disaridaKalan: 3 }} hasta="Mia" />));
     expect(m).toContain("3 farklı analiz grafiğe alınmadı.");
@@ -735,7 +735,7 @@ describe("FollowChart", () => {
   it("EN: başlık; dışarıda kalan not çoğul biçimleri (1 / 3)", async () => {
     await enYap();
     let m = metin(render(<FollowChart seri={SERI} hasta="Mia" />));
-    expect(m).toContain("📈 Mia · Ağrı skoru change");
+    expect(m).toContain("Mia · Ağrı skoru change");
     expect(m).toContain("Only analyses of the same type are compared — 1 analysis of a different type was not included in the chart.");
     m = metin(render(<FollowChart seri={{ ...SERI, disaridaKalan: 3 }} hasta="Mia" />));
     expect(m).toContain("3 analyses of a different type were not included in the chart.");

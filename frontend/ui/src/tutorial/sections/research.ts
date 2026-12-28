@@ -121,7 +121,7 @@ const A4: Bolum = {
     },
     {
       id: "a4.a6", ekran: "patients", metin: () => i18n.t("ogreticiArastirma.a4.a6"), beklenen: "ileri",
-      hedef: { ad: () => i18n.t("hasta.liste.seansBaslatEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
+      hedef: { ad: () => i18n.t("hasta.sayfa.acEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
     },
   ],
 };

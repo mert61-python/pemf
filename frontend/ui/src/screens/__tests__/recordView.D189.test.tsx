@@ -61,6 +61,9 @@ import { LiveDataProvider } from "@/context/LiveDataContext";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
+
+beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
 
 const F: any = require("./__fixtures__/recordView.D189.json");
 

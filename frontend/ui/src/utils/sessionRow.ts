@@ -7,9 +7,13 @@
  */
 import i18n from "i18next";
 import type { TFunction } from "i18next";
-import { nedenliDurum } from "@/utils/sessionValueTag";
+import { bobinAyarOzeti } from "@/utils/coilSettingSpan";
+import { gecmisBaslatmaTuruOku } from "@/types/domain";
+import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/sessionValueTag";
 import { tarihSaatMetni } from "@/utils/dateFormat";
+import { measureText } from "@/utils/measureText";
 import { kisaSeansSaniyesi } from "@/utils/sessionTime";
+import { kayitYogunlugu } from "@/utils/intensityView";
 
 // Backend ham seans durumlarını (İngilizce) görüntüleme için Türkçeye çevirir.
 // NOT: Yalnızca gösterim amaçlıdır; backend ham değerleri (renk/durum mantığı) değiştirilmez.
@@ -77,4 +81,25 @@ export function seansSureMetni(
   if (typeof s.duration_minutes !== "number" || !Number.isFinite(s.duration_minutes)) return null;
   const sure = s.duration_minutes;
   return plan && sure < plan ? t("seans.gecmis.sureDkPlan", { sure, plan }) : t("seans.gecmis.sureDk", { sure });
+}
+
+/** KT1c (Y411 AYNEN): bobin ayarlı seansın değer aralığı ipucu (detay ve PDF ile aynı aralık); toplu türde gelen aralık gösterilmez. */
+export function bobinAraligiMetni(t: TFunction, session: any): string | null {
+  const aralik = gecmisBaslatmaTuruOku(session.baslatma_turu) === "bobin" ? session.bobin_ayar_araligi : null;
+  return aralik ? bobinAyarOzeti(t, aralik) : null;
+}
+
+/** SHP-10 değer özeti — BOŞ ALAN YAZILMAZ (Hedef "-", Yoğunluk "—" yok), frekans TEK yerde (bobin ayarlıysa aralık ipucunun içinde). */
+export function seansDegerOzeti(t: TFunction, session: any): string {
+  const parcalar: string[] = [];
+  const mod = modEtiketi(t, session.treatment_mode || "");
+  if (mod) parcalar.push(mod);
+  const hedef = hedefEtiketi(t, session.target_condition || "");
+  if (hedef) parcalar.push(hedef);
+  // DT-K2 (istem 100 · Y395): bobin ayarlı seansta üst satırın frekansı hiçbir bobine gitmedi → frekans yalnız aralık ipucunda (rozetin
+  // yanında); öteki seanslarda kaydın tek frekansı burada.
+  if (!bobinAraligiMetni(t, session) && Number(session.frequency_hz) > 0) parcalar.push(`${measureText(Number(session.frequency_hz))} Hz`);
+  // D1.89 · B-6.27 · UX-026: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seansta satır YOK.
+  if (kayitYogunlugu(session.intensity_mt) !== "—") parcalar.push(t("seans.gecmis.ozetSiddet", { deger: kayitYogunlugu(session.intensity_mt) }));
+  return parcalar.join(" · ");
 }

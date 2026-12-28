@@ -1,45 +1,69 @@
 // Author: mertaygn, cglrgrkn
+/**
+ * Button — uygulamanın TEK düğmesi (tasarım s. 5).
+ *
+ *   primary        sarı dolu; ekranda bir tane (Seans başlat, Kaydet)
+ *   secondary      çerçeveli (Dosya seç, İptal)
+ *   ghost          çerçevesiz (üst çubuk)
+ *   link           sarı yazı (Tümü)
+ *   danger         kırmızı dolu; yalnız geri alınamaz işin ONAYI
+ *   dangerOutline  kırmızı kenar; o işi başlatan düğme (Sil)
+ *
+ * KAPALI düğme soluklaştırılmaz: gri zeminde okunur yazı. Nedeni belliyse `disabledReason` ile yanında yazar.
+ * Simge rengi çağırandan gelmez, düğme kendi yazı rengini verir (`tintIcon`).
+ */
 import { ReactNode, useRef } from "react";
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import { colors, radius, spacing, typography, rs, rf, gradients, motion, elevation, touch } from "@/theme/tokens";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import type { Design } from "@/theme/design";
+import { colors, motion, radius } from "@/theme/tokens";
 
-type ButtonVariant = "primary" | "danger" | "success" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "link" | "danger" | "dangerOutline";
 type ButtonSize = "sm" | "md" | "lg";
 
-interface ButtonProps {
+export interface ButtonProps {
   label: string;
   /** Sesli okumada etiketten farklı ad (aynı adlı düğmeler ayrılsın); verilmezse etiket. */
   accessibilityLabel?: string;
   icon?: ReactNode;
   variant?: ButtonVariant;
+  /** sm: satır içi, her türde en küçük yükseklik · md: tasarımın yüksekliği · lg: her türde asıl düğme yüksekliği. */
   size?: ButtonSize;
   onPress?: () => void;
   disabled?: boolean;
+  /** Kapalıyken düğmenin yanında yazan neden ("Önce hasta seçin"). */
+  disabledReason?: string;
   loading?: boolean;
+  /** Bir bölümü açıp kapatan düğme: açık mı? */
+  expanded?: boolean;
+  /** Bulunduğu kabın genişliğini doldurur. */
   block?: boolean;
+  /** Satırdaki öteki `grow` düğmelerle genişliği eşit paylaşır. */
+  grow?: boolean;
+  /** Çerçeve rengi; uyarı şeridi içindeki düğmeye kendisi verir (`Notice`). */
+  edgeColor?: string;
+  testID?: string;
 }
-
-// Gradyanlı varyantlar + eşleşen renkli ışıltı.
-const GRAD: Partial<Record<ButtonVariant, [string, string]>> = {
-  primary: gradients.primary,
-  danger: gradients.danger,
-  success: gradients.success,
-};
-const GLOW: Partial<Record<ButtonVariant, "glowPrimary" | "glowDanger" | "glowSuccess">> = {
-  primary: "glowPrimary",
-  danger: "glowDanger",
-  success: "glowSuccess",
-};
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
+  primary: colors.onAccent,
+  secondary: colors.text,
+  ghost: colors.text,
+  link: colors.accent,
+  danger: colors.onStop,
+  dangerOutline: colors.dangerText,
+};
+
 export function Button({
-  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, loading, block,
+  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, edgeColor, testID,
 }: ButtonProps) {
+  const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
   const lastPressRef = useRef(0);
   const lastFnRef = useRef<typeof onPress>(undefined);
@@ -47,11 +71,13 @@ export function Button({
   const lastLabelRef = useRef<string | undefined>(undefined);
   const scale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
+  const fontScaleKey = useFontScaleKey(); // DA-50: yazı boyu uygulama açıkken büyütülünce yazı yeniden ölçülür
 
   const inactive = disabled || loading;
-  const grad = GRAD[variant];
-  const glowKey = GLOW[variant];
-  const solid = variant === "secondary" || variant === "ghost";
+  const color = disabled ? colors.textSecondary : BUTTON_TEXT_COLOR[variant];
+  const framed = variant !== "ghost" && variant !== "link";
+  const tall = size === "lg" || (size === "md" && variant === "primary");
+  const reason = disabled ? disabledReason : undefined;
 
   const springTo = (toValue: number) => {
     // #118: "hareketi azalt" açıkken bas-küçülme animasyonunu atla (statik).
@@ -65,7 +91,6 @@ export function Button({
     }).start();
   };
 
-  const fontScaleKey = useFontScaleKey();
   const handlePress = () => {
     const now = Date.now();
     // #120: çift-tık guard'ı YALNIZ AYNI eylem için (idempotent submit). onPress KİMLİĞİ değiştiyse
@@ -86,97 +111,83 @@ export function Button({
     onPress?.();
   };
 
-  return (
+  const button = (
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
+      accessibilityHint={reason}
+      accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
       disabled={inactive}
       onPress={handlePress}
       onPressIn={() => springTo(motion.pressScale)}
       onPressOut={() => springTo(1)}
+      testID={testID}
       style={[
-        styles.base,
-        SIZE[size],
-        block && styles.block,
-        grad ? { backgroundColor: grad[1] } : variant === "ghost" ? styles.ghost : styles.secondary,
-        !inactive && (glowKey ? elevation(glowKey) : variant === "secondary" ? elevation("sm") : null),
+        s.base,
+        s[variant],
+        tall && s.tall,
+        block && s.block,
+        grow && s.grow,
+        edgeColor !== undefined && { borderColor: edgeColor },
+        disabled && framed && s.disabled,
         { transform: [{ scale }] },
-        inactive && styles.disabled,
       ]}
     >
-      {grad ? (
-        <>
-          <LinearGradient
-            colors={grad}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[StyleSheet.absoluteFill, styles.fillRadius]}
-          />
-          <LinearGradient
-            colors={gradients.sheen}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={styles.sheen}
-            pointerEvents="none"
-          />
-        </>
-      ) : null}
-      <View style={styles.content}>
-        {loading ? (
-          <ActivityIndicator color={solid ? colors.text : colors.white} size="small" />
-        ) : icon ? (
-          <View style={styles.icon}>{icon}</View>
-        ) : null}
-        {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
-            ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
-        <Text
-          key={fontScaleKey}
-          style={[styles.label, LABEL[size], variant === "ghost" && styles.ghostLabel, variant === "secondary" && styles.secondaryLabel]}
-          numberOfLines={2}
-          adjustsFontSizeToFit
-          minimumFontScale={0.8}
-        >
-          {label}
-        </Text>
-      </View>
+      {loading ? <ActivityIndicator color={color} size="small" /> : icon ? <View style={s.icon}>{tintIcon(icon, color, s.iconBox.width)}</View> : null}
+      {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
+          ikinci satıra iner. Tarayıcı `adjustsFontSizeToFit` uygulamaz: orada satır sınırı yok, yoksa üçüncü satır kesilirdi. */}
+      <Text
+        key={fontScaleKey}
+        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
+        numberOfLines={Platform.OS === "web" ? undefined : 2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+      >
+        {label}
+      </Text>
     </AnimatedPressable>
+  );
+
+  if (!reason) return button;
+  return (
+    <View style={s.withReason}>
+      {button}
+      <Text style={s.reason}>{reason}</Text>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.btn,
-    overflow: Platform.OS === "web" ? "hidden" : "visible", // web: gradyan köşe kırpması; native: gölge görünür
-  },
-  fillRadius: { borderRadius: radius.btn },
-  sheen: {
-    position: "absolute",
-    top: 0, left: 0, right: 0, height: "58%",
-    borderTopLeftRadius: radius.btn,
-    borderTopRightRadius: radius.btn,
-  },
-  content: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, flexShrink: 1, minWidth: 0 },
-  // boyutlar
-  // [S3] Tabanlar ölçekle KÜÇÜLMEZ: 320 px'te rs(38)=32 / rs(46)=39 idi (44 px hedefin altı).
-  size_sm: { minHeight: touch.min, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }, // UX-076: ≥ 44 (40 idi)
-  size_md: { minHeight: Math.max(touch.min, rs(46)), paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  size_lg: { minHeight: Math.max(touch.min, rs(54)), paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
-  block: { alignSelf: "stretch", width: "100%" },
-  // solid varyantlar
-  secondary: { backgroundColor: colors.panelSoft, borderColor: colors.border, borderWidth: 1 },
-  ghost: { backgroundColor: "transparent", borderColor: colors.border, borderWidth: 1 },
-  disabled: { opacity: 0.45 },
-  icon: { alignItems: "center", justifyContent: "center" },
-  label: { color: colors.white, fontWeight: "700", flexShrink: 1, textAlign: "center" },
-  label_sm: { fontSize: typography.caption },
-  label_md: { fontSize: rf(14.5) },
-  label_lg: { fontSize: typography.subtitle },
-  ghostLabel: { color: colors.text },
-  secondaryLabel: { color: colors.text },
-});
-
-const SIZE = { sm: styles.size_sm, md: styles.size_md, lg: styles.size_lg };
-const LABEL = { sm: styles.label_sm, md: styles.label_md, lg: styles.label_lg };
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: d.space.sm,
+      minHeight: d.control.min,
+      minWidth: d.control.min,
+      paddingVertical: d.space.xs,
+      paddingHorizontal: d.space.lg,
+      borderRadius: radius.control,
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    tall: { minHeight: d.control.main, minWidth: d.control.main },
+    block: { alignSelf: "stretch", width: "100%" },
+    grow: { flex: 1 },
+    primary: { backgroundColor: colors.accent, borderColor: colors.accent },
+    secondary: { borderColor: colors.controlLine },
+    ghost: { paddingHorizontal: d.space.md },
+    link: { paddingHorizontal: d.space.sm },
+    danger: { backgroundColor: colors.stop, borderColor: colors.stop },
+    dangerOutline: { borderColor: colors.dangerLine },
+    disabled: { backgroundColor: colors.surfaceAlt, borderColor: colors.line },
+    icon: { alignItems: "center", justifyContent: "center" },
+    iconBox: { width: d.control.icon },
+    label: { fontSize: d.type.body, fontWeight: "600", flexShrink: 1, textAlign: "center" },
+    largeLabel: { fontSize: d.type.body + 1 },
+    primaryLabel: { fontSize: d.type.body + 1, fontWeight: "700" },
+    smallLabel: { fontSize: d.type.body - 1 },
+    withReason: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    reason: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
+  });

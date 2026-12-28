@@ -101,7 +101,9 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
     expect(mockApiPost).not.toHaveBeenCalled();
     await bas(u, "ai-secim-1");
     await bas(u, "ai-secim-3");
+    const saat = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 1000); // aynı düğmeye 400 ms içindeki ikinci basış yutulur (`Button`)
     await bas(u, "ai-secim-cubugu-sil");
+    saat.mockRestore();
     expect((mockOnay.mock.calls[1] as unknown[])[0]).toBe(T("ai.gecmis.silinemez"));
     expect(mockApiPost).not.toHaveBeenCalled();
   });

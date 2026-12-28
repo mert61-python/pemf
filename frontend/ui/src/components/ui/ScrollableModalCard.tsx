@@ -24,12 +24,20 @@
  * İÇİNDE (metin kutusu) başlayıp perdede bırakılınca `click` ikisinin ortak atasına — PERDEYE — gider → "perdeye dokunuldu" sanılırdı.
  * Artık kartta başlayan basış işaretlenir (`onPressIn`); perdeye düşen İLK `click` kapatmaz. Perdede başlayıp perdede biten dokunuş
  * eskisi gibi kapatır.
+ *
+ * GÖRÜNÜŞ (TG2a, tasarım s. 5 / 18): panel rengi kart, belirgin kenar, başlık + simge, dipte çizgiyle ayrılan eylem satırı. Yeni pencere
+ * `title` + `icon` + `onClose` verir, kendi başlığını çizmez; `align="auto"` telefonda alttan açılan YAPRAK, bilgisayarda ortada penceredir.
  */
-import { ReactNode, useEffect, useRef } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, radius, rs, spacing } from "@/theme/tokens";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
+import { tintIcon } from "@/components/ui/tintIcon";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 
 export interface ScrollableModalCardProps {
@@ -38,14 +46,22 @@ export interface ScrollableModalCardProps {
   onRequestClose: () => void;
   /** Perdeye dokununca (verilmezse perde dokunuşu yutulur, kapatmaz). */
   onBackdropPress?: () => void;
-  /** Kaydırma alanının ÜSTÜNDE sabit kalan başlık (başlık + kapat düğmesi). */
+  /** Standart başlık: simge + ad + (verilirse) X. */
+  title?: string;
+  icon?: ReactNode;
+  /** `danger`: silme penceresi, simge kırmızı. */
+  tone?: "accent" | "danger";
+  onClose?: () => void;
+  /** Başlıkta, X'in solunda duran düğmeler (`title` ile). */
+  actions?: ReactNode;
+  /** Kendi başlığını çizen eski pencereler için; yeni pencere `title` verir. */
   header?: ReactNode;
   /** Kaydırma alanının ALTINDA sabit kalan eylem satırı (Onayla / Vazgeç). */
   footer?: ReactNode;
   children: ReactNode;
   maxWidth?: number;
-  /** "center" (varsayılan) ya da "bottom" (alt-sayfa). */
-  align?: "center" | "bottom";
+  /** "center" (varsayılan) · "bottom" (yaprak) · "auto" (telefonda yaprak, ötekilerde ortada). */
+  align?: "center" | "bottom" | "auto";
   cardStyle?: object;
   contentStyle?: object;
   testID?: string;
@@ -53,29 +69,42 @@ export interface ScrollableModalCardProps {
   /** Ekranın altında kartın ÜSTÜNE çizilen çubuğun (pencerenin ACİL DURDUR'u) kapladığı yer: kart kısalır ve yukarı kayar, eylem satırı
    *  çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4). */
   altBosluk?: number;
+  /** Seans sürerken de açılan pencere: telefon uygulamasında kabuğun ACİL DURDUR'unu örterdi → kendi çubuğunu çizer (Y221) ve kart onun üstünde kalır. */
+  ownStop?: boolean;
 }
 
 export function ScrollableModalCard({
   visible,
   onRequestClose,
   onBackdropPress,
+  title,
+  icon,
+  tone = "accent",
+  onClose,
+  actions,
   header,
   footer,
   children,
-  maxWidth = rs(520),
+  maxWidth,
   align = "center",
   cardStyle,
   contentStyle,
   testID,
   accessibilityLabel,
-  altBosluk = 0,
+  altBosluk: reserved = 0,
+  ownStop,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
   const { height } = useResponsive();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
+  const [stopSpace, setStopSpace] = useState(0);
+  const altBosluk = reserved + stopSpace;
+  const sheet = align === "bottom" || (align === "auto" && d.phone);
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
   // cihazlarda kartı ekran dışına taşırıyordu.
-  const maxHeight = Math.max(rs(220), height - insets.top - insets.bottom - 2 * spacing.md - altBosluk);
+  const maxHeight = Math.max(MIN_HEIGHT, height - insets.top - insets.bottom - 2 * d.space.md - altBosluk);
 
   // Kartın içinde başlayan basış (metin seçmek için sürükleme dahil) — perdeye düşen ilk `click` KAPATMAZ.
   const kartBasisi = useRef(false);
@@ -91,11 +120,11 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={visible} transparent animationType={align === "bottom" ? "slide" : "fade"} onRequestClose={onRequestClose}>
-      <KeyboardAvoidingView style={styles.kav} behavior={KAV_BEHAVIOR_MODAL}>
+    <Modal visible={visible} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
+      <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
         <Pressable
-          style={[styles.backdrop, align === "bottom" ? styles.backdropBottom : styles.backdropCenter, { paddingBottom: altBosluk }]}
+          style={[s.backdrop, sheet ? s.backdropSheet : s.backdropCenter, { paddingBottom: altBosluk }]}
           onPress={onBackdropPress ? perdeBasildi : undefined}
           testID={testID ? `${testID}-perde` : undefined}
         >
@@ -108,55 +137,74 @@ export function ScrollableModalCard({
               kartBasisi.current = false;
             }}
             style={[
-              styles.card,
-              align === "bottom" ? styles.cardBottom : null,
-              { maxWidth, maxHeight, paddingBottom: align === "bottom" ? insets.bottom + spacing.md : spacing.md },
+              s.card,
+              sheet ? s.sheet : null,
+              { maxWidth: maxWidth ?? d.layout.dialog, maxHeight, paddingBottom: sheet ? insets.bottom : 0 },
               cardStyle,
             ]}
             testID={testID}
             accessibilityLabel={accessibilityLabel}
           >
-            {header ? <View style={styles.header}>{header}</View> : null}
+            {title ? (
+              <View style={[s.header, s.titleRow]}>
+                {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
+                <Text style={s.title} accessibilityRole="header">{title}</Text>
+                {actions}
+                {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
+              </View>
+            ) : null}
+            {header ? <View style={s.header}>{header}</View> : null}
             <ScrollView
               // Gövde testID'si karttan türetilir: yapısal testler "footer gövdenin DIŞINDA" iddiasını
               // bununla ölçer (within(getByTestId(`${testID}-govde`)).queryByText(...) === null).
               testID={testID ? `${testID}-govde` : undefined}
-              style={styles.body}
-              contentContainerStyle={[styles.bodyContent, contentStyle]}
+              style={s.body}
+              contentContainerStyle={[s.bodyContent, contentStyle]}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
               {children}
             </ScrollView>
-            {footer ? <View style={styles.footer}>{footer}</View> : null}
+            {footer ? <View style={s.footer}>{footer}</View> : null}
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
+      {ownStop ? <ModalEmergencyStop onHeight={setStopSpace} /> : null}
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  kav: { flex: 1 },
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: spacing.md },
-  backdropCenter: { alignItems: "center", justifyContent: "center" },
-  backdropBottom: { justifyContent: "flex-end" },
-  card: {
-    width: "100%",
-    alignSelf: "center",
-    backgroundColor: colors.panel,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    overflow: "hidden",
-  },
-  cardBottom: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  header: { paddingBottom: spacing.sm },
-  // ⚠️ flexShrink:1 ŞART — Yoga'da çocuk varsayılanı 0'dır ve kart maxHeight'ı aşılınca gövde
-  //    taşıp eylem satırını ekran dışına itiyordu (ekranB-10).
-  body: { flexShrink: 1, flexGrow: 0 },
-  bodyContent: { gap: spacing.sm, paddingBottom: spacing.sm },
-  footer: { paddingTop: spacing.sm },
-});
+/** Çok kısa pencerede bile başlık + eylem satırı sığar. */
+const MIN_HEIGHT = 240;
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    kav: { flex: 1 },
+    backdrop: { flex: 1, backgroundColor: colors.scrim, paddingHorizontal: d.space.md },
+    backdropCenter: { alignItems: "center", justifyContent: "center" },
+    backdropSheet: { justifyContent: "flex-end", paddingHorizontal: 0 },
+    card: {
+      width: "100%",
+      alignSelf: "center",
+      backgroundColor: colors.surface,
+      borderRadius: radius.panel,
+      borderWidth: 1,
+      borderColor: colors.controlLine,
+      overflow: "hidden",
+    },
+    sheet: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+    header: { paddingTop: d.space.lg, paddingHorizontal: d.phone ? d.space.lg : d.space.xl },
+    titleRow: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    titleIcon: { width: d.control.icon + 7 },
+    title: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
+    // ⚠️ flexShrink:1 ŞART — Yoga'da çocuk varsayılanı 0'dır ve kart maxHeight'ı aşılınca gövde
+    //    taşıp eylem satırını ekran dışına itiyordu (ekranB-10).
+    body: { flexShrink: 1, flexGrow: 0 },
+    bodyContent: { gap: d.space.sm, paddingVertical: d.space.lg, paddingHorizontal: d.phone ? d.space.lg : d.space.xl },
+    footer: {
+      paddingVertical: d.space.lg,
+      paddingHorizontal: d.phone ? d.space.lg : d.space.xl,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+    },
+  });

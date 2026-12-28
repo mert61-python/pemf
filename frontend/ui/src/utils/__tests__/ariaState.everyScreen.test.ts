@@ -61,7 +61,10 @@ describe("every source file", () => {
 
   it("the gate itself is not blind: it sees the app's states", () => {
     expect(states.length).toBeGreaterThan(80);
-    expect(states.some((s) => s.at.startsWith("src/screens/AiHistoryScreen.tsx"))).toBe(true); // props prepared as an object
+    expect(states.some((s) => s.at.startsWith("src/components/domain/AnalysisHistoryRow.tsx"))).toBe(true);
+    // Props prepared as an object: no screen writes them that way today; the reader must still see the first one that does.
+    const prepared = 'const row = selecting ? { accessibilityRole: "checkbox", accessibilityState: { checked: on, disabled: off } } : {};';
+    expect(statesIn(prepared, path.join(ROOT, "src/x.tsx"))).toEqual([{ line: 1, names: ["accessibilityRole", "accessibilityState"], keys: ["checked", "disabled"] }]);
   });
 
   it("each state goes through the shared rule", () => {

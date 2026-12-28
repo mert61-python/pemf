@@ -138,7 +138,7 @@ test("KRİTİK (2-F §10 #11): 503 (kayıt veritabanı) → 'hekim seçin' DENME
   await s.bosalt(10);
   const metin = s.metin();
   expect(metin).not.toMatch(/hangi hekim olduğunuzu seçin/);
-  expect(metin).toMatch(/Önceki değerlendirmeler şu an okunamıyor — cihaz kaydı veremedi; biraz sonra kaydı kapatıp yeniden açın\./);
+  expect(metin).toMatch(/Önceki değerlendirmeler şu an okunamıyor — cihaz kaydı veremedi; biraz sonra yeniden deneyin\./);
   expect(metin).not.toContain(GEREKCE);
 });
 
@@ -158,7 +158,19 @@ test("KRİTİK (2-F §10 #11): bağlantı yok (fetch reddi) → 'hekim seçin' D
   const metin = s.metin();
   expect(ayrintiCagrisi).toBe(2);
   expect(metin).not.toMatch(/hangi hekim olduğunuzu seçin/);
-  expect(metin).toMatch(/Önceki değerlendirmeler yüklenemedi — cihaza bağlanılamadı; bağlantı gelince kaydı kapatıp yeniden açın\./);
+  expect(metin).toMatch(/Önceki değerlendirmeler yüklenemedi — cihaza bağlanılamadı; bağlantı gelince yeniden deneyin\./);
+});
+
+test("okunamayınca yanındaki 'Tekrar Dene' kaydı kapatmadan yeniden dener", async () => {
+  await kur(FIKSTUR.liste.govde, (n) => (n === 1 ? [503, { detail: "Kayıt veritabanı açılamadı." }] : [FIKSTUR.ayrinti.durum, FIKSTUR.ayrinti.govde]));
+  await s.tikla("m kaydı");
+  await s.bosalt(10);
+  expect(s.metin()).toMatch(/şu an okunamıyor/);
+  await s.metneTikla("Tekrar Dene");
+  await s.bosalt(10);
+  expect(ayrintiCagrisi).toBe(2);
+  expect(s.metin()).toContain(GEREKCE);
+  expect(s.metin()).not.toMatch(/şu an okunamıyor/);
 });
 
 test("KRİTİK (2-F §10 #11): hata önbellekte KALICI değil — kart kapanıp açılınca YENİDEN denenir, düzelince metin gelir", async () => {

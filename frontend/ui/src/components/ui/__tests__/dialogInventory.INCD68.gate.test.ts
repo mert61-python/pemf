@@ -38,6 +38,9 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/domain/RecoveryCodeModal.tsx": [1, "korumali"],
   "components/ui/ImageStage.tsx": [1, "korumali"],
   "components/ui/AppShell.tsx": [3, "kendi"],
+  // TG2e: Geçmiş'in menüleri ve not penceresi seans sürerken de açılır (not yazmak, rapor almak beklemez) → kendi çubuğunu çizer.
+  "components/ui/ActionMenu.tsx": [1, "kendi"],
+  "components/domain/SessionNoteDialog.tsx": [1, "kendi"],
   "components/UpgradeModal.tsx": [1, "korumali"],
 };
 
@@ -91,7 +94,7 @@ it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d
 it("KRİTİK: 'kendi' durdurmasını çizen dosyada HER pencerenin İÇİNDE ACİL DURDUR var (kabuğun kendi çubuğu sayılmaz)", () => {
   for (const [d, [n, k]] of Object.entries(KARARLAR)) {
     if (k !== "kendi") continue;
-    const pencereler = oku(d).match(/<Modal\b[\s\S]*?<\/Modal>/g) ?? [];
-    expect([d, pencereler.length, pencereler.filter((p) => /<(?:GlobalEmergencyStop|ModalEmergencyStop)\b/.test(p)).length]).toEqual([d, n, n]);
+    const pencereler = oku(d).match(/<Modal\b[\s\S]*?<\/Modal>|<ScrollableModalCard\b[^>]*>/g) ?? [];
+    expect([d, pencereler.length, pencereler.filter((p) => /<(?:GlobalEmergencyStop|ModalEmergencyStop)\b|\sownStop\s/.test(p)).length]).toEqual([d, n, n]);
   }
 });

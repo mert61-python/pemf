@@ -1,65 +1,26 @@
 // Author: mertaygn, cglrgrkn
 import { PropsWithChildren } from "react";
-import { StyleSheet, View, ViewStyle, StyleProp } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { colors, radius, spacing, glass, gradients, elevation } from "@/theme/tokens";
-
-type CardVariant = "solid" | "glass" | "outline" | "gradient";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 interface CardProps extends PropsWithChildren {
   style?: StyleProp<ViewStyle>;
-  variant?: CardVariant;
+  /** Tasarımda tek kart türü var; `glass` yalnız Karşılama ekranı yeni parçalara geçene dek kabul edilir, görünüşü değiştirmez. */
+  variant?: "glass";
 }
 
 /**
- * Premium kart: katmanlı gölge + üst-kenar iç-ışığı (yukarıdan aydınlatılmış his).
- * variant="glass" yarı-saydam cam (aurora/renkli arka planlarda parlar),
- * "gradient" ince yüzey gradyanı, "outline" gölgesiz çerçeve.
+ * Düz kart: panel rengi + 1 px çizgi, köşe 10; gölge ve parlaklık yok (tasarım s. 5). Yeni ekranda önce `Panel` (başlık şeridi, gövde, dip) ya da
+ * çerçevesiz `Section` düşünülür: kart içinde kart kullanılmaz.
  */
-export function Card({ children, style, variant = "solid" }: CardProps) {
-  const glassy = variant === "glass";
-  const outline = variant === "outline";
-  const gradient = variant === "gradient";
-  return (
-    <View
-      style={[
-        styles.card,
-        elevation(outline ? "sm" : "md"),
-        glassy && styles.glass,
-        outline && styles.outline,
-        style,
-      ]}
-    >
-      {gradient ? (
-        <LinearGradient
-          colors={gradients.surface}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={[StyleSheet.absoluteFill, styles.fill]}
-          pointerEvents="none"
-        />
-      ) : null}
-      {children}
-    </View>
-  );
+export function Card({ children, style }: CardProps) {
+  const s = useDesignStyles(createStyles);
+  return <View style={[s.card, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.panel,
-    borderColor: colors.border,
-    borderTopColor: "rgba(255,255,255,0.09)", // üst-kenar ışığı — premium derinlik
-    borderRadius: radius.card,
-    borderWidth: 1,
-    padding: spacing.lg,
-  },
-  glass: {
-    backgroundColor: glass.bg,
-    borderColor: glass.border,
-    borderTopColor: glass.highlight,
-  },
-  outline: {
-    backgroundColor: "transparent",
-  },
-  fill: { borderRadius: radius.card },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    card: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radius.panel, padding: d.layout.pad },
+  });

@@ -134,6 +134,7 @@ async function kur(satirlar: unknown[]) {
   );
   await s.bosalt(10);
   expect(s.metin()).toContain(`#${(satirlar[0] as { id: number }).id}`); // ARA: gerçek yanıt yüklendi
+  await s.testIdTikla("ai-suzgec");
   await s.tikla("Filtre: Mia");
 }
 
@@ -146,7 +147,7 @@ function cubukDegerleri(): string[] {
 function farkEl(): HTMLElement {
   const g = grafik();
   expect(g).not.toBeNull();
-  return g!.children[1] as HTMLElement;
+  return g!.querySelector('[data-testid="takip-grafigi-fark"]') as HTMLElement;
 }
 const rgb = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
@@ -180,8 +181,8 @@ test("KRİTİK B-6.17: GÜVEN artışı yeşil 'iyiye gidiş' rengi ALMAZ (nötr
   ]);
   const f = farkEl();
   expect(f.textContent).toBe("▲ 19%");
-  expect(renk(f)).not.toBe(rgb(colors.success));
-  expect(renk(f)).toBe(rgb(colors.textMuted));
+  expect(renk(f)).not.toBe(rgb(colors.good));
+  expect(renk(f)).toBe(rgb(colors.textSecondary));
 });
 
 test("KRİTİK İG-6.134: Yara Kapanma GERÇEK (iç içe closure.closure_pct) kayıtlarından seri KURULUR; kapanma artışı YEŞİL kalır", async () => {
@@ -192,7 +193,7 @@ test("KRİTİK İG-6.134: Yara Kapanma GERÇEK (iç içe closure.closure_pct) ka
   expect(cubukDegerleri()).toEqual(["29.3%", "41.62%"]);
   const f = farkEl();
   expect(f.textContent).toBe("▲ 12.32%"); // kayan nokta artığı (12.319999999999997) gösterilmez
-  expect(renk(f)).toBe(rgb(colors.success));
+  expect(renk(f)).toBe(rgb(colors.good));
 });
 
 test("KARŞIT İG-6.134: kapanma AZALIRSA uyarı rengi (yön bilinen ölçüt)", async () => {
@@ -202,7 +203,7 @@ test("KARŞIT İG-6.134: kapanma AZALIRSA uyarı rengi (yön bilinen ölçüt)",
   ]);
   const f = farkEl();
   expect(f.textContent).toBe("▼ 12.32%");
-  expect(renk(f)).toBe(rgb(colors.warning));
+  expect(renk(f)).toBe(rgb(colors.warn));
 });
 
 test("KRİTİK İG-6.134 + B-6.17: Fantom GERÇEK (n_tumor) kayıtlarından seri KURULUR; tümör sayısı artışı YEŞİL DEĞİL", async () => {
@@ -213,8 +214,8 @@ test("KRİTİK İG-6.134 + B-6.17: Fantom GERÇEK (n_tumor) kayıtlarından seri
   expect(cubukDegerleri()).toEqual(["5", "6"]);
   const f = farkEl();
   expect(f.textContent).toBe("▲ 1");
-  expect(renk(f)).not.toBe(rgb(colors.success));
-  expect(renk(f)).toBe(rgb(colors.textMuted));
+  expect(renk(f)).not.toBe(rgb(colors.good));
+  expect(renk(f)).toBe(rgb(colors.textSecondary));
 });
 
 test("SINIR (GERÇEK takipSerisiKur): null / boş metin / mantıksal / düz (iç içe olmayan) değer ölçüm DEĞİL; sayısal metin ölçümdür", () => {
@@ -242,7 +243,7 @@ test("KARŞIT: Petri (n_wells) eskisi gibi çizilir; değişim yoksa nötr ■ 0
   expect(cubukDegerleri()).toEqual(["24", "24"]);
   const f = farkEl();
   expect(f.textContent).toBe("■ 0");
-  expect(renk(f)).toBe(rgb(colors.textMuted));
+  expect(renk(f)).toBe(rgb(colors.textSecondary));
 });
 
 // TUR 2 (çürütücü kolu): B-6.10'un KARŞITI — null ölçüm DEĞİLDİR ama GERÇEK 0 bir ölçümdür. Fantom tümör sayısının 0'a inmesi (ya da %0
@@ -255,7 +256,7 @@ test("KARŞIT B-6.10: GERÇEK 0 ölçümü seriye 0 olarak GİRER — Fantom tü
   expect(cubukDegerleri()).toEqual(["5", "0"]);
   const f = farkEl();
   expect(f.textContent).toBe("▼ 5");
-  expect(renk(f)).toBe(rgb(colors.textMuted));
+  expect(renk(f)).toBe(rgb(colors.textSecondary));
   const guven = takipSerisiKur([
     kayit(91, "21", "disease", "Hastalık Analizi", {}, 0),
     kayit(92, "22", "disease", "Hastalık Analizi", {}, 0.4),

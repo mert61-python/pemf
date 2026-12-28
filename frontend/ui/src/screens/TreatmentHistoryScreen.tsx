@@ -1,58 +1,65 @@
 // Author: mertaygn, cglrgrkn
-import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator, TextInput } from "react-native";
-import { Check, EllipsisVertical, FileText, StickyNote, Trash2, X } from "lucide-react-native";
-import { colors, spacing, typography, rs, radius, layoutMax, touch } from "@/theme/tokens";
-import { serviceConfig } from "@/services/config";
-import { apiGet, apiPost, platformConfirm, platformAlert } from "@/services/apiClient";
-import { useToast } from "@/components/ui/ToastProvider";
-import { useAppNav } from "@/context/AppNavContext";
-import { useLiveData } from "@/context/LiveDataContext";
-import { useAuth } from "@/context/AuthContext";
-import { useAcikForm } from "@/tutorial/openForm";
-import { useOperatorOptional } from "@/context/OperatorContext";
-import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { searchableDates, splitBySearch } from "@/utils/searchTier";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/pastPatientFilter";
-import { seansHastaEslesmesi } from "@/utils/sessionPatient";
-import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/sessionValueTag";
-import {
-  inScope,
-  kimlikIstemiMetni,
-  kimlikIstemi,
-  silmeKimlikIstemiMetni,
-  silinebilir,
-  silinmeyecekNotu,
-  baskaHekimSilmeMetni,
-} from "@/utils/patientScope";
-import { useUserMode } from "@/context/UserModeContext";
-import { profilSozlugu } from "@/utils/profileTerms";
-import { saatMetni, tarihMetni } from "@/utils/dateFormat";
+/**
+ * Geçmiş › Seanslar (tasarım s. 35, 37, 143): güne göre gruplu liste, sağda basılan seansın özeti. Arama bütün geçmişte (sunucuda) yapılır;
+ * dışa aktarma ekranda görüneni, seçim kipinde yalnız seçilenleri kapsar.
+ */
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal, Unplug } from "lucide-react-native";
 import i18n from "i18next";
-import type { TFunction } from "i18next";
-import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
-import { bobinAyarOzeti } from "@/utils/coilSettingSpan";
-import { seansDurumTonu, type SeansDurumTonu } from "@/utils/sessionTone";
+import { useTranslation } from "react-i18next";
+import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { SessionHistoryRow } from "@/components/domain/SessionHistoryRow";
+import { SessionNoteDialog } from "@/components/domain/SessionNoteDialog";
+import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
+import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterChip, FilterMenu } from "@/components/ui/FilterMenu";
+import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
+import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
+import { Tabs } from "@/components/ui/Tabs";
+import { useToast } from "@/components/ui/ToastProvider";
+import { canAccess } from "@/config/access";
+import { useAppNav } from "@/context/AppNavContext";
+import { useAuth } from "@/context/AuthContext";
+import { useLiveData } from "@/context/LiveDataContext";
+import { useOperatorOptional } from "@/context/OperatorContext";
+import { useUserMode } from "@/context/UserModeContext";
+import { useMultiPick } from "@/hooks/useMultiPick";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { useSidePanel } from "@/hooks/useSidePanel";
+import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
+import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
+import { backendBuMakinede } from "@/services/backendPlace";
+import { serviceConfig } from "@/services/config";
+import { downloadFileWithAuth } from "@/services/downloadFile";
+import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
+import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/pastPatientFilter";
+import { sahipYazisi } from "@/utils/patientIdentity";
+import {
+  baskaHekimSilmeMetni, inScope, kimlikIstemi, kimlikIstemiMetni, silinebilir, silinmeyecekNotu, silmeKimlikIstemiMetni,
+} from "@/utils/patientScope";
+import { profilSozlugu } from "@/utils/profileTerms";
+import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
+import { mergeSessions, seansHastaEslesmesi } from "@/utils/sessionPatient";
+import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/sessionRow";
+import { searchableDates, splitBySearch } from "@/utils/searchTier";
+import { tarihMetni } from "@/utils/dateFormat";
+
+// Durum etiketi / tarih / süre `utils/sessionRow`dedir (tek kaynak); eski içe aktaranlar için buradan yeniden dışa verilir.
+export { seansSureMetni, seansTarihi, statusEtiketi };
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
 export const zatenSilinmisSeans = (): string => i18n.t("seans.gecmis.zatenSilinmis");
-import { downloadFileWithAuth } from "@/services/downloadFile";
-import { backendBuMakinede } from "@/services/backendPlace";
-import { useMultiPick } from "@/hooks/useMultiPick";
-import { SelectBar } from "@/components/ui/SelectBar";
-import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
-import { kayitYogunlugu } from "@/utils/intensityView";
-import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
-import { useTranslation } from "react-i18next";
-import { canAccess } from "@/config/access";
-
-// Durum etiketi haritası / tarih / süre yardımcıları `utils/sessionRow` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
-// buradan yeniden dışa verilir.
-import { sahipYazisi } from "@/utils/patientIdentity";
-import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
-import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/sessionRow";
-export { seansSureMetni, seansTarihi, statusEtiketi };
 
 /** SHP-10 (Y550): GÜNE GÖRE GRUPLU LİSTE — grup başlığı yalnız gün ("21.12.2026"), satırda yalnız saat ("23:08"). Çözülemeyen tarihin
  *  ham değeri kendi grubunda (uydurulmaz), saati boş. Gruplar listenin sırasını korur (sunucu yeniden eskiye verir). */
@@ -70,8 +77,6 @@ export function gunGruplari<T extends SeansZamani>(liste: T[]): { gun: string; s
 
 /** İstem 110 R1: listede aktif seans varken yedek sessiz yenileme aralığı (canlı bitiş olayı kaçarsa — WS kopuk / başka cihaz). */
 export const GECMIS_YENILEME_MS = 30_000;
-/** INC-D-29: seans satırında ad / saat sütununun en az genişliği — uzun durum etiketi sığmazsa alt satıra iner. */
-export const GECMIS_AD_TABANI = 150;
 /** BG8: yazma bu kadar durunca arama bütün geçmişte (sunucuda) yapılır; hasta süzgecinin sunucudan istediği en çok seans. */
 export const SEARCH_DELAY_MS = 300;
 const PATIENT_PAGE = 500;
@@ -80,15 +85,15 @@ const SEARCH_MAX = 200;
 /** Sürmekte olan seans durumları (ASCII kodlar; arama süzgeci DEĞİL — aramalar `searchTier`le). */
 const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
 
-/** Aynı seans iki sayfada da gelebilir (arama + liste) → kimlikle tekil, yeniden eskiye; yeni okunan satır eskisinin yerine geçer. */
-function mergeSessions(current: any[], incoming: any[]): any[] {
-  if (incoming.length === 0) return current;
-  const byId = new Map([...current, ...incoming].map((x) => [x.id, x]));
-  return [...byId.values()].sort((a, b) => Number(b.id) - Number(a.id));
-}
+/** Seansın bobin tablosu (CSV): adresi ve dosya adı — Seans Detayı ile aynı. */
+const coilRunsCsv = (id: number | string): [string, string] => [`${serviceConfig.apiBaseUrl}/history/${id}/coil_runs.csv`, `PEMF_Session_${id}_Coils.csv`];
 
-export function TreatmentHistoryScreen() {
+/** `sections`: Geçmiş'in "Seanslar | Yapay zekâ" sekmeleri (`HistoryScreen`); araç satırının başında durur. */
+export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const { contentWidth } = useResponsive();
+  const yanda = useSidePanel();
   const { navigateTo } = useAppNav();
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): "Benim Seanslarım" filtresi AKTİF OPERATÖRE göre olmalı.
@@ -132,8 +137,12 @@ export function TreatmentHistoryScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   // Seans BOBİN-DETAYI modalı için seçili seans (null → kapalı).
   const [selectedSessionId, setSelectedSessionId] = useState<string | number | null>(null);
-  // SHP-10: "Dışa aktar ▾" menüsü (PDF · Excel · klasörler) — açık / kapalı.
+  /** Geniş ekranda sağda özeti duran seans. */
+  const [acikSeans, setAcikSeans] = useState<number | null>(null);
+  const [noteSession, setNoteSession] = useState<any>(null);
+  const closeNote = useCallback(() => setNoteSession(null), []);
   const [menuAcik, setMenuAcik] = useState(false);
+  const disaAktarDugmesi = useRef<View>(null);
   // SHP-10 (Y550 "indirme bitince ileti 'Kaydedildi — Klasörü aç'"): bilgisayarda Raporlar klasörüne yazılan son dosya → [📂 Klasörü aç].
   const [sonKayit, setSonKayit] = useState<string | null>(null);
 
@@ -171,21 +180,24 @@ export function TreatmentHistoryScreen() {
   const indir = (url: string, ad: string) => downloadFileWithAuth(url, ad, showToast, { kaydedildi });
 
   // BG8: arama BÜTÜN geçmişte. Eskiden yalnız yüklenmiş 50 satırda aranıyordu: 13 seansı olan hasta "12" görünüyor, eksik olduğu
-  // söylenmiyordu. Yazılan metin (ya da hasta süzgecinin adı) `q` ile sunucuya gider; gelenler eldeki listeye EKLENİR ve ekranda aynı
-  // kuralla süzülür (yazarken anında; `q` bilmeyen eski sunucuda da çalışır). Hasta süzgecinde olağan ilk sayfa da kalır: adı sonradan
-  // değişen hastanın eski seansı kimlikle bulunur (INC-D-69).
+  // söylenmiyordu. Yazılan metin `q` ile sunucuya gider; gelenler eldeki listeye EKLENİR ve ekranda aynı kuralla süzülür (yazarken
+  // anında; `q` bilmeyen eski sunucuda da çalışır).
+  // Hasta süzgecinde iki soru gider: kimlik (`patient_uuid`: adı sonradan değişmiş seanslar da gelir, aynı adlı başka hayvanınki gelmez) ve ad
+  // (kimliksiz eski seanslar; sahibi belirsiz olanların SAYISI söylenir, INC-D-69). Hangi satırın görüneceğine yine ekran karar verir.
   const [allLoaded, setAllLoaded] = useState(false); // bütün geçmiş zaten ekranda → sunucuya sorulmaz
   const typed = useDebouncedValue(searchQuery.trim().slice(0, SEARCH_MAX), SEARCH_DELAY_MS);
   const wanted = hastaSuzgeci?.ad ?? (allLoaded ? "" : typed); // sunucuda aranacak metin
   const searchPage = hastaSuzgeci === null && wanted !== ""; // sayfalama arama sonuçlarında mı, bütün listede mi
+  const patientId = String(hastaSuzgeci?.id ?? "").trim() || undefined; // boş kimlik sorulmaz (sunucu 422 verir)
   const [searching, setSearching] = useState(false);
   const loadSeq = useRef(0); // geç gelen eski yanıt yeni listeyi EZMEZ
   const cursor = useRef<unknown>(null);
   const page = useCallback(
-    (limit: number, q: string, after?: unknown) => {
+    (limit: number, q: string, after?: unknown, patientId?: string) => {
       const params = [`limit=${limit}`];
       if (q) params.push(`q=${encodeURIComponent(q)}`);
       if (after !== undefined) params.push(`cursor=${after}`);
+      if (patientId) params.push(`patient_uuid=${encodeURIComponent(patientId)}`);
       return apiGet<any[] | null>(`/history/?${params.join("&")}`, null);
     },
     [],
@@ -200,21 +212,27 @@ export function TreatmentHistoryScreen() {
     const first = all ? await page(PAGE_SIZE, "") : null;
     const failed = all && !Array.isArray(first);
     const complete = Array.isArray(first) && first.length < PAGE_SIZE;
-    const found = wanted && !failed && !complete ? await page(searchPage ? PAGE_SIZE : PATIENT_PAGE, wanted) : [];
+    const ask = wanted !== "" && !failed && !complete;
+    const [found, own] = await Promise.all([
+      ask ? page(searchPage ? PAGE_SIZE : PATIENT_PAGE, wanted) : [],
+      ask && patientId ? page(PATIENT_PAGE, "", undefined, patientId) : [],
+    ]);
     if (seq !== loadSeq.current) return;
     // ŞEKİL DOĞRULAMASI: `null` kontrolü tek başına yetmez — backend/proxy dizi OLMAYAN bir 2xx
     // gövdesi (ör. `{detail: ...}`, captive-portal yanıtı) dönerse `sessions.filter` TypeError
     // atıp ekranı beyaza düşürüyordu. Diziden başkasını "veri yok" say.
-    if (failed || !Array.isArray(found)) {
+    if (failed || !Array.isArray(found) || !Array.isArray(own)) {
       setLoadError(true);
       setSessions([]);
       setHasMore(false);
       setAllLoaded(false);
     } else {
-      setSessions((once) => mergeSessions(first ?? once, found));
+      setSessions((once) => mergeSessions(first ?? once, [...found, ...own]));
       const paged = first && !(searchPage && !complete) ? first : found;
       cursor.current = paged[paged.length - 1]?.id;
-      setHasMore(paged.length === PAGE_SIZE); // tam sayfa → daha fazlası olabilir
+      // Tam sayfa → daha fazlası olabilir; hastanın bütün seansları geldiyse onun yüklenecek başka kaydı yoktur.
+      const patientComplete = ask && patientId !== undefined && Math.max(own.length, found.length) < PATIENT_PAGE;
+      setHasMore(paged.length === PAGE_SIZE && !patientComplete);
       if (first) {
         setAllLoaded(complete);
         setToplamSeans(first.length === PAGE_SIZE ? null : first.length);
@@ -227,7 +245,7 @@ export function TreatmentHistoryScreen() {
     }
     setLoading(false);
     setSearching(false);
-  }, [page, searchPage, wanted]);
+  }, [page, patientId, searchPage, wanted]);
   const fetchHistory = () => load(true, false);
 
   // Açılışta ve aranan değişince. Arama silinince / hasta süzgeci kalkınca liste baştan kurulur (arada eksik günler kalmasın).
@@ -291,7 +309,7 @@ export function TreatmentHistoryScreen() {
     return true;
   });
   // BG13: önce tam eşleşenler, altında yalnız harfleri benzeyenler. PDF / Excel / seçim ekranda GÖRÜNENİ (ikisini de) kapsar.
-  const { exact, similar } = splitBySearch(visible, searchQuery, (s) => [s.patient_name, s.patient_notes, ...searchableDates(s.session_date)]);
+  const { exact, similar } = splitBySearch(visible, searchQuery, (x) => [x.patient_name, x.patient_notes, ...searchableDates(x.session_date)]);
   const filteredSessions = [...exact, ...similar];
   // GEÇ GELEN VERİ: yazılan metnin sunucu yanıtı henüz gelmedi → sayı da "eşleşme yok" da yazılmaz.
   const text = searchQuery.trim().slice(0, SEARCH_MAX);
@@ -429,10 +447,38 @@ export function TreatmentHistoryScreen() {
     }
   };
 
+  const seansPdf = (session: any) =>
+    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, clinic), `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
+
+  const seansiSil = async (session: any) => {
+    const engel = silmeEngeli(session);
+    if (engel) { showToast(engel, "error"); return; } // D2.72 · Y92
+    const kayit = [session.patient_name || SK.sahipsizKayit, sahipYazisi(t, session.patient_owner, userMode), seansTarihi(session)].filter(Boolean).join(" · "); // BG12: hangi seansın silineceği yazar
+    const ok = await platformConfirm(t("seans.gecmis.kaydiSilBaslik"), t("seans.gecmis.kaydiSilSorusu", { kayit }), t("ortak.sil"), { tehlikeli: true });
+    if (!ok) return;
+    // ⚠️ D2.43 (B-2.7): olmayan seansın silinmesi artık 404 (eskiden 'success'). "Zaten silinmiş" bir HATA değildir —
+    // başka bir cihaz/hekim az önce silmiş olabilir: söylenir ve liste yenilenir. Diğer hatalarda sunucunun gerekçesi.
+    const hata = { durum: 0, detay: "" };
+    const res = await apiPost<{ status: string }>(
+      "/history/delete",
+      { session_id: session.id },
+      { status: "error" },
+      { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } },
+    );
+    if (res.status === "success") {
+      showToast(t("seans.gecmis.seansSilindi"), "success");
+      fetchHistory();
+    } else if (hata.durum === 404) {
+      showToast(zatenSilinmisSeans(), "info");
+      fetchHistory();
+    } else {
+      showToast(hata.detay || t("seans.gecmis.silmeBasarisiz"), "error");
+    }
+  };
 
   // UX-079: süzülmemiş listede HİÇ kayıt yok (yüklendi, hata yok) → dışa aktarma / seçim düğmeleri gizli, ileti + tek düğme.
   const gecmisBos = !loading && !loadError && sessions.length === 0;
-  // INC-D-42 (E-G5H-1 Geçmiş kolu; Hastalar'daki INC-E-25 (1) ile aynı kural): liste BOŞALINCA (tümü silindi / başka cihaz sildi) Seç kipi
+  // INC-D-42 (Hastalar'daki INC-E-25 (1) ile aynı kural): liste BOŞALINCA (tümü silindi / başka cihaz sildi) Seç kipi
   // kapanır — başlıktaki Seç düğmesi boşken gizli olduğundan kip açık kalıyor, sonraki seans kartı seçim kipinde geliyordu.
   const { secimModu: secimAcik, secimModunuDegistir } = secim;
   useEffect(() => {
@@ -443,781 +489,227 @@ export function TreatmentHistoryScreen() {
   const pdfSayisi = secim.secimModu ? seciliSeanslar.length : filteredSessions.length;
   const csvSayisi = kapsamDaraltilmis ? pdfSayisi : null;
   const bilgisayarda = backendBuMakinede();
-  // INC-D-48: boşken yalnız klasör satırları (bilgisayarda) — menü düğmesi uzak istemcide boş listede hiç çizilmez.
-  const menuVar = !gecmisBos || bilgisayarda;
+  const ilkSeansYolu = gecmisBos && Boolean(myEmail) && canAccess(userMode, "control"); // ev sahibi seans ekranına giremez → yalnız ileti
+  const yanTelefon = useLandscapeList();
+  const dar = contentWidth < TOOLBAR_COMPACT || yanTelefon;
+  const yandaki = filteredSessions.find((x) => x.id === acikSeans) ?? filteredSessions[0]; // sağda hep bir özet: basılan, yoksa en yenisi
+
+  const satirEylemleri = (session: any) => ({
+    onDetails: () => setSelectedSessionId(session.id),
+    onNote: () => setNoteSession(session),
+    onPdf: () => seansPdf(session),
+  });
   const dayGroup = (g: { gun: string; seanslar: any[] }) => (
     // INC-D-70 (DG-9 / PUI-10): bilgisayar saati geri alınıp düzeltildiyse aynı gün İKİ kez gelebilir → anahtar ilk seansla tekil.
-    <View key={`${g.gun}-${g.seanslar[0].id}`} style={styles.gun} testID={`gecmis-gun-${g.gun}`}>
-      <Text style={styles.gunBaslik} accessibilityRole="header">{g.gun}</Text>
-      <View style={styles.gunKutu}>
+    <View key={`${g.gun}-${g.seanslar[0].id}`} testID={`gecmis-gun-${g.gun}`}>
+      <ListGroupHeader title={g.gun} />
+      <List>
         {g.seanslar.map((session) => (
-          <SessionRow
+          <SessionHistoryRow
             key={session.id}
             session={session}
-            kimlik={myEmail}
-            onRefresh={fetchHistory}
-            onOpenDetails={() => setSelectedSessionId(session.id)}
-            silmeEngeli={silmeEngeli(session)}
-            secimModu={secim.secimModu}
-            secili={secim.secilimi(session.id)}
-            onSecimDegistir={() => secim.degistir(session.id)}
-            indir={indir}
-            clinic={clinic}
+            checked={secim.secimModu ? secim.secilimi(session.id) : undefined}
+            selected={secim.secimModu ? secim.secilimi(session.id) : yanda && session.id === yandaki?.id}
+            onPress={() => (secim.secimModu ? secim.degistir(session.id) : yanda ? setAcikSeans(session.id) : setSelectedSessionId(session.id))}
+            onDelete={() => void seansiSil(session)}
+            {...satirEylemleri(session)}
           />
         ))}
-      </View>
+      </List>
     </View>
   );
-  const menudenSec = (eylem: () => unknown) => () => { setMenuAcik(false); void eylem(); };
+
+  const kapsamlar = [
+    { key: "mine" as const, label: t("seans.gecmis.benim"), accessibilityLabel: t("seans.gecmis.benimEtiket"), testID: "gecmis-kapsam-mine" },
+    { key: "all" as const, label: SK.tumKapsam, accessibilityLabel: t("seans.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk }), testID: "gecmis-kapsam-all" },
+  ];
+  const disaAktarilanlar: MenuAction[] = [
+    ...(gecmisBos ? [] : [
+      { key: "pdf", label: t("seans.gecmis.pdfIndir", { count: pdfSayisi }), icon: <FileText />, onPress: () => void downloadAllPdf(), disabled: pdfSayisi === 0, testID: "gecmis-disa-pdf" },
+      {
+        key: "csv", label: csvSayisi === null ? t("seans.gecmis.csvIndirTumu") : t("seans.gecmis.csvIndir", { count: csvSayisi }), icon: <Sheet />,
+        onPress: () => void downloadCsv(), disabled: csvSayisi === 0, testID: "gecmis-disa-csv",
+      },
+    ]),
+    ...(bilgisayarda ? [
+      { key: "folder", label: t("seans.indir.klasoruAc"), icon: <FolderOpen />, onPress: () => void openPemfVetFolder(), divided: !gecmisBos, accessibilityLabel: t("seans.gecmis.klasorEtiketi"), testID: "gecmis-klasor" },
+    ] : []),
+  ];
+  // INC-D-48: boşken yalnız klasör satırı (bilgisayarda; klasörlerde hasta dosyası olabilir) — uzak istemcide boş listede düğme de yok.
+  const disaAktar = disaAktarilanlar.length > 0 ? (
+    <View ref={disaAktarDugmesi} collapsable={false}>
+      <ToolbarButton
+        label={t("seans.gecmis.disaAktar")}
+        accessibilityLabel={t("seans.gecmis.disaAktarEtiketi")}
+        icon={<Download />}
+        onPress={() => setMenuAcik(true)}
+        expanded={menuAcik}
+        testID="gecmis-disa-aktar"
+      />
+      <ActionMenu visible={menuAcik} onClose={() => setMenuAcik(false)} anchor={disaAktarDugmesi} title={t("seans.gecmis.disaAktar")} items={disaAktarilanlar} testID="gecmis-disa-aktar-menu" />
+    </View>
+  ) : null;
+  const sagSutun = !yanda ? undefined : secim.secimModu ? (
+    <SelectionPanel
+      items={seciliSeanslar.map((x) => ({ key: String(x.id), title: x.patient_name || SK.sahipsizKayit, subtitle: seansTarihi(x) }))}
+      seciliSayi={secim.seciliSayi}
+      onSil={secilenleriSil}
+      siliniyor={siliniyor}
+      testID="gecmis-secim-cubugu"
+    />
+  ) : yandaki ? (
+    <SessionSummaryPanel session={yandaki} onCsv={() => indir(...coilRunsCsv(yandaki.id))} {...satirEylemleri(yandaki)} />
+  ) : null;
+  const sayac = searchPending && !loading ? (
+    <Text style={s.counter} testID="gecmis-araniyor">{t("seans.gecmis.araniyor")}</Text>
+  ) : !loading && !loadError && sayacMetni ? (
+    <Text style={s.counter} testID="gecmis-sayac">{sayacMetni}</Text>
+  ) : null;
+  const sayacUstte = searchPending || filteredSessions.length !== toplamSeans;
+
+  // Araç satırı ve süzgeç çipleri iki sütunun da üstünde (s. 35): sağ özet sütunu listeyle aynı hizadan başlar.
+  const ust = (
+    <>
+      {secim.secimModu ? (
+        /* ⚠️ `gizliSayi`: geçmiş sayfalanarak gelir; yüklenmemiş kayıt varsa "Tümünü Seç" onları KAPSAMAZ. Sunucu süzülmüş toplamı vermiyor →
+           gerçek sayı bilinmiyor; 1 vererek "daha var" bilgisi verilir (uydurma sayı yazmak daha kötü olurdu). */
+        <SelectBar
+          seciliSayi={secim.seciliSayi}
+          hepsiSecili={secim.hepsiSecili}
+          onTumunuSec={secim.tumunuSec}
+          onTemizle={secim.temizle}
+          onSil={secilenleriSil}
+          onVazgec={secim.secimModunuDegistir}
+          siliniyor={siliniyor}
+          gizliSayi={hasMore ? 1 : 0}
+          silPanelde={yanda}
+          testID="gecmis-secim-cubugu"
+        >
+          {disaAktar}
+        </SelectBar>
+      ) : (
+        <ListToolbar
+          sections={sections}
+          tabs={myEmail && !dar ? <Tabs items={kapsamlar} value={scope} onChange={setScope} /> : undefined}
+          search={<SearchField label={SK.gecmisAraYer} placeholder={SK.gecmisAraYer} value={searchQuery} onChangeText={setSearchQuery} testID="gecmis-arama" />}
+          actions={
+            <>
+              {myEmail && dar ? (
+                <FilterMenu
+                  items={kapsamlar.map((k) => ({ ...k, selected: scope === k.key, onPress: () => setScope(k.key) }))}
+                  testID="gecmis-suzgec"
+                />
+              ) : null}
+              {/* UX-079 (R243 E:G5-H): HİÇ kayıt yokken Seç / PDF / Excel ölü eylem → gizli. ⚠️ `sessions` (süzülmemiş): kapsam / arama / kimlik
+                  süzgecinde liste boş GÖRÜNÜR ama kayıt vardır (B2-3.4). */}
+              {gecmisBos ? null : (
+                <ToolbarButton label={t("hasta.liste.sec")} accessibilityLabel={t("seans.gecmis.secimKipiEtiketi")} icon={<ListChecks />} onPress={secim.secimModunuDegistir} testID="gecmis-secim-kipi" />
+              )}
+              {disaAktar}
+            </>
+          }
+        />
+      )}
+
+      {hastaSuzgeci || (dar && scope === "all" && myEmail) ? (
+        <View style={s.chips}>
+          {hastaSuzgeci ? (
+            <FilterChip
+              label={t("seans.gecmis.hastaSuzgeci", { tur: SK.tekilKisa, ad: hastaSuzgeci.ad })}
+              accessibilityLabel={t("seans.gecmis.hastaSuzgeciKaldir", { ad: hastaSuzgeci.ad })}
+              onRemove={() => setHastaSuzgeci(null)}
+              testID="gecmis-hasta-suzgeci"
+            />
+          ) : null}
+          {dar && scope === "all" && myEmail ? <FilterChip label={SK.tumKapsam} onRemove={() => setScope("mine")} testID="gecmis-kapsam-cipi" /> : null}
+        </View>
+      ) : null}
+    </>
+  );
 
   return (
-    <View style={{ width: "100%", maxWidth: layoutMax.icerik, alignSelf: "center" }}>
-  {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
-  keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
-  olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
-  yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
-      <View style={styles.headerRow}>
-        <Text style={styles.intro}>{SK.seansGecmisiGiris}</Text>
-        {/* SHP-10 (Y550): üst şeritte YALNIZ İKİ düğme — "Seç" + "Dışa aktar ▾" (PDF · Excel · klasör; iki klasör düğmesi menüye girdi,
-            SHP-13 c: tablette / yan telefonda ekran dışına taşan dört düğme yok). UX-079 (R243 E:G5-H): HİÇ kayıt yokken Seç / PDF / Excel
-            ölü eylem → gizli. ⚠️ `sessions` (süzülmemiş): kapsam / arama / kimlik süzgecinde liste boş GÖRÜNÜR ama kayıt vardır (B2-3.4).
-            INC-D-48 (R4a-7 VG-1): boşken klasör satırları KALIR (klasörlerde hasta dosyası olabilir). */}
-        <View style={styles.ustDugmeler}>
-          {gecmisBos ? null : (
-            <TouchableOpacity
-              style={[styles.btnOutline, styles.ustDugme, secim.secimModu && styles.btnOutlineAktif]}
-              onPress={secim.secimModunuDegistir}
-              accessibilityRole="button"
-              accessibilityLabel={t("seans.gecmis.secimKipiEtiketi")}
-              testID="gecmis-secim-kipi"
-            >
-              <Text style={styles.btnOutlineText}>{secim.secimModu ? t("hasta.liste.secimiKapat") : t("hasta.liste.sec")}</Text>
-            </TouchableOpacity>
-          )}
-          {menuVar ? (
-            <TouchableOpacity
-              style={[styles.btnPrimary, styles.ustDugme]}
-              onPress={() => setMenuAcik((a) => !a)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: menuAcik }}
-              accessibilityLabel={t("seans.gecmis.disaAktarEtiketi")}
-              testID="gecmis-disa-aktar"
-            >
-              <Text style={styles.btnPrimaryText}>{t("seans.gecmis.disaAktar")}</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      </View>
-
-      {menuAcik && menuVar ? (
-        <View style={styles.menu} testID="gecmis-disa-aktar-menu">
-          {gecmisBos ? null : (
-            <>
-              <MenuSatiri
-                etiket={t("seans.gecmis.pdfIndir", { count: pdfSayisi })}
-                onPress={menudenSec(downloadAllPdf)}
-                pasif={pdfSayisi === 0}
-                testID="gecmis-disa-pdf"
-              />
-              <MenuSatiri
-                etiket={csvSayisi === null ? t("seans.gecmis.csvIndirTumu") : t("seans.gecmis.csvIndir", { count: csvSayisi })}
-                onPress={menudenSec(downloadCsv)}
-                pasif={csvSayisi === 0}
-                testID="gecmis-disa-csv"
-              />
-            </>
-          )}
-          {bilgisayarda ? (
-            <MenuSatiri
-              etiket={t("seans.indir.klasoruAc")}
-              onPress={menudenSec(openPemfVetFolder)}
-              erisimEtiketi={t("seans.gecmis.klasorEtiketi")}
-              testID="gecmis-klasor"
-            />
-          ) : null}
-        </View>
-      ) : null}
-
+    <Page header={ust} side={sagSutun} stickySide testID="gecmis-seanslar">
+      {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
+      {belirsizSeans > 0 ? <Text style={s.counter} testID="gecmis-ad-belirsiz">{t("hasta.sayfa.adBelirsiz", { count: belirsizSeans })}</Text> : null}
       {sonKayit ? (
-        <View style={styles.kaydedildi} testID="gecmis-kaydedildi">
-          <Text style={styles.kaydedildiYazi} numberOfLines={2}>{t("seans.indir.raporlaraKaydedildiYalin", { ad: sonKayit })}</Text>
-          <TouchableOpacity
-            style={[styles.btnOutline, styles.ustDugme]}
-            onPress={() => void raporKlasorunuAc()}
-            accessibilityRole="button"
-            accessibilityLabel={t("seans.indir.klasoruAcEtiketi")}
-            testID="gecmis-kaydedildi-klasor"
-          >
-            <Text style={styles.btnOutlineText}>{t("seans.indir.klasoruAc")}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      {myEmail ? (
-        <View style={styles.segment}>
-          <TouchableOpacity style={[styles.segmentBtn, scope === "mine" && styles.segmentBtnActive]} onPress={() => setScope("mine")} accessibilityLabel={t("seans.gecmis.benimEtiket")}>
-            <Text style={[styles.segmentText, scope === "mine" && styles.segmentTextActive]} numberOfLines={1}>{t("seans.gecmis.benim")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.segmentBtn, scope === "all" && styles.segmentBtnActive]} onPress={() => setScope("all")} accessibilityLabel={t("seans.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk })}>
-            <Text style={[styles.segmentText, scope === "all" && styles.segmentTextActive]} numberOfLines={1}>{SK.tumKapsam}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      {hastaSuzgeci ? (
-        <TouchableOpacity
-          style={styles.suzgecCipi}
-          onPress={() => setHastaSuzgeci(null)}
-          accessibilityRole="button"
-          accessibilityLabel={t("seans.gecmis.hastaSuzgeciKaldir", { ad: hastaSuzgeci.ad })}
-          testID="gecmis-hasta-suzgeci"
-        >
-          <Text style={styles.suzgecYazi} numberOfLines={1}>{t("seans.gecmis.hastaSuzgeci", { tur: SK.tekilKisa, ad: hastaSuzgeci.ad })}</Text>
-          <X color={colors.primary} size={16} />
-        </TouchableOpacity>
-      ) : null}
-      {belirsizSeans > 0 ? <Text style={styles.sayac} testID="gecmis-ad-belirsiz">{t("hasta.sayfa.adBelirsiz", { count: belirsizSeans })}</Text> : null}
-
-      <View style={styles.searchBox}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder={SK.gecmisAraYer}
-          placeholderTextColor={colors.textMuted}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          testID="gecmis-arama"
+        <Notice
+          tone="good"
+          text={t("seans.indir.raporlaraKaydedildiYalin", { ad: sonKayit })}
+          action={
+            <Button
+              label={t("seans.indir.klasoruAc")}
+              accessibilityLabel={t("seans.indir.klasoruAcEtiketi")}
+              icon={<FolderOpen />}
+              variant="secondary"
+              onPress={() => void raporKlasorunuAc()}
+              testID="gecmis-kaydedildi-klasor"
+            />
+          }
+          testID="gecmis-kaydedildi"
         />
-      </View>
-
-      {searchPending && !loading ? (
-        <Text style={styles.sayac} testID="gecmis-araniyor">{t("seans.gecmis.araniyor")}</Text>
-      ) : !loading && !loadError && sayacMetni ? (
-        <Text style={styles.sayac} testID="gecmis-sayac">{sayacMetni}</Text>
       ) : null}
+      {sayacUstte ? sayac : null}
 
       {loading ? (
-        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: spacing.xl }} />
+        <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="gecmis-yukleniyor" /></Panel>
       ) : loadError ? (
-        <View style={{ alignItems: "center", gap: spacing.md, marginTop: spacing.xl }}>
-          <Text style={[styles.intro, { flex: undefined }]}>{t("seans.gecmis.yuklenemedi")}</Text>
-          <TouchableOpacity style={styles.btnOutline} onPress={fetchHistory}>
-            <Text style={styles.btnOutlineText}>{t("ortak.tekrarDene")}</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState warn icon={<Unplug />} title={t("seans.gecmis.yuklenemedi")} action={<Button label={t("ortak.tekrarDene")} variant="secondary" onPress={fetchHistory} />} />
       ) : filteredSessions.length === 0 ? (searchPending ? null : (
-        <View style={styles.bosDurum}>
-          <Text style={[styles.intro, { marginTop: spacing.md, flex: undefined, textAlign: "center" }]}>
-            {!myEmail
-              ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
-              : searchQuery || hastaSuzgeci
-              ? (hasMore
-                  ? t("seans.gecmis.eslesmeYok")
-                  : (searchQuery ? t("hasta.liste.aramaBos") : t("seans.gecmis.suzgecBos")))
-              : t("seans.gecmis.kayitYok")}
-          </Text>
-          {/* UX-079: ilk seans yolu — yalnız Kontrol'e girebilen profilde (ev sahibi giremez → yalnız ileti; `config/access`). */}
-          {gecmisBos && myEmail && canAccess(userMode, "control") ? (
-            <>
-              {/* INC-D-57 (Y681): araştırmada ipucu düğmeyle AYNI adı söyler ("Deney (AI Pro)") — "Seans ekranı" demez (K-5 kritik eş). */}
-              <Text style={[styles.muted, { textAlign: "center" }]}>{isResearcher ? t("seans.gecmis.bosArastirma") : t("ana.kontrolPanelinden")}</Text>
-              <TouchableOpacity
-                style={[styles.btnPrimary, styles.bosDugme]}
-                onPress={() => navigateTo("control")}
-                accessibilityRole="button"
-                testID="gecmis-bos-kontrol"
-              >
-                {/* INC-A-35 (Y647): düğme menüdeki AYNI ad — AppShell control öğesinin ifadesi (UX-072: "Seans"; araştırmada "Deney (AI Pro)") */}
-                <Text style={styles.btnPrimaryText}>{isResearcher ? t("kabuk.menu.deney") : t("kabuk.menu.seans")}</Text>
-              </TouchableOpacity>
-            </>
-          ) : null}
-        </View>
+        <EmptyState
+          icon={<History />}
+          title={!myEmail
+            ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
+            : searchQuery || hastaSuzgeci
+            ? (hasMore
+                ? t("seans.gecmis.eslesmeYok")
+                : (searchQuery ? t("hasta.liste.aramaBos") : t("seans.gecmis.suzgecBos")))
+            : t("seans.gecmis.kayitYok")}
+          // UX-079: ilk seans yolu — yalnız Kontrol'e girebilen profilde (`config/access`). INC-D-57 (Y681): araştırmada ipucu düğmeyle AYNI
+          // adı söyler ("Deney (AI Pro)") — "Seans ekranı" demez (K-5 kritik eş).
+          text={ilkSeansYolu ? (isResearcher ? t("seans.gecmis.bosArastirma") : t("ana.kontrolPanelinden")) : undefined}
+          action={ilkSeansYolu ? (
+            // INC-A-35 (Y647): düğme menüdeki AYNI ad (UX-072: "Seans"; araştırmada "Deney (AI Pro)").
+            <Button label={isResearcher ? t("kabuk.menu.deney") : t("kabuk.menu.seans")} icon={<SlidersHorizontal />} onPress={() => navigateTo("control")} testID="gecmis-bos-kontrol" />
+          ) : undefined}
+        />
       )) : (
-        <>
-          {/* ⚠️ `gizliSayi`: geçmiş sayfalanarak gelir; yüklenmemiş kayıt varsa "Tümünü Seç"
-              onları KAPSAMAZ. Sunucu toplam sayıyı vermiyor → gerçek sayı bilinmiyor; 1
-              vererek "daha var" bilgisini veriyoruz. Uydurma bir sayı yazmak daha kötü olurdu
-              (şerit "137 kayıt ekranda değil" der, oysa 3 olabilir). */}
-          {secim.secimModu ? (
-            <SelectBar
-              seciliSayi={secim.seciliSayi}
-              hepsiSecili={secim.hepsiSecili}
-              onTumunuSec={secim.tumunuSec}
-              onTemizle={secim.temizle}
-              onSil={secilenleriSil}
-              onVazgec={secim.secimModunuDegistir}
-              siliniyor={siliniyor}
-              gizliSayi={hasMore ? 1 : 0}
-              testID="gecmis-secim-cubugu"
-            />
-          ) : null}
-          {/* SHP-10 (Y550): kart ızgarası → GÜNE GÖRE GRUPLU LİSTE. Satıra dokun → var olan Seans Detayı (Mod, Hedef, Yoğunluk, notlar,
-              bobinler orada). */}
-          <View style={styles.liste}>
-            {gunGruplari(exact).map(dayGroup)}
-            {similar.length > 0 ? <Text style={styles.gunBaslik} accessibilityRole="header" testID="gecmis-benzer">{t("hasta.liste.benzerYazilis")}</Text> : null}
-            {gunGruplari(similar).map(dayGroup)}
-          </View>
-        </>
+        <Panel flush testID="gecmis-liste">
+          {gunGruplari(exact).map(dayGroup)}
+          {similar.length > 0 ? <ListGroupHeader title={t("hasta.liste.benzerYazilis")} testID="gecmis-benzer" /> : null}
+          {gunGruplari(similar).map(dayGroup)}
+        </Panel>
       )}
 
-      {hasMore && (
-        <TouchableOpacity
-          style={styles.loadMoreBtn}
-          onPress={loadMore}
-          disabled={loading || loadingMore}
-          accessibilityRole="button"
+      {hasMore ? (
+        <Button
+          label={t("seans.gecmis.dahaFazla")}
           accessibilityLabel={t("seans.gecmis.dahaFazlaEtiket")}
-        >
-          {loadingMore
-            ? <ActivityIndicator color={colors.primary} />
-            : <Text style={styles.loadMoreText}>{t("seans.gecmis.dahaFazla")}</Text>}
-        </TouchableOpacity>
-      )}
+          variant="secondary"
+          onPress={loadMore}
+          disabled={loading}
+          loading={loadingMore}
+          block
+          testID="gecmis-daha-fazla"
+        />
+      ) : null}
+      {sayacUstte ? null : sayac}
 
       <SessionDetailModal
         visible={selectedSessionId !== null}
         sessionId={selectedSessionId}
         onClose={() => setSelectedSessionId(null)}
         adsizAd={SK.sahipsizKayit}
+        subject={SK.tekil}
         bildir={showToast}
+        onPdf={seansPdf}
       />
-    </View>
+      {noteSession ? <SessionNoteDialog key={noteSession.id} session={noteSession} identity={myEmail} onClose={closeNote} onSaved={fetchHistory} /> : null}
+    </Page>
   );
 }
 
-/** SHP-10: "Dışa aktar ▾" menüsünün tek satırı — dokunma tabanı `touch.min`; sayısı 0 olan satır PASİF (ölü eylem değil, nedenini söyler). */
-function MenuSatiri({ etiket, onPress, pasif = false, erisimEtiketi, testID }: {
-  etiket: string; onPress: () => void; pasif?: boolean; erisimEtiketi?: string; testID: string;
-}) {
-  return (
-    <TouchableOpacity
-      style={[styles.menuSatiri, pasif && styles.menuSatiriPasif]}
-      onPress={onPress}
-      disabled={pasif}
-      accessibilityRole="menuitem"
-      accessibilityState={{ disabled: pasif }}
-      accessibilityLabel={erisimEtiketi ?? etiket}
-      testID={testID}
-    >
-      <Text style={styles.menuYazi}>{etiket}</Text>
-    </TouchableOpacity>
-  );
-}
-
-/** KT1c (istem 89 · Y411): geçmiş satırındaki başlatma türü rozetinin rengi (Kontrol'deki düğmelerle aynı aile: Toplu yeşil,
- *  Bobin Ayarlarıyla mor). */
-const BASLATMA_ROZETI_RENGI: Record<GecmisBaslatmaTuru, string> = {
-  toplu: colors.success,
-  bobin: colors.violet,
-  ai_pro: colors.primary,
-  otomatik: colors.cyan,
-};
-
-/** SHP-10 (Y550) durum rengi: tamamlandı yeşil · durduruldu sarı · iptal gri · acil durdurma / hata kırmızı · sürüyor mavi. */
-const DURUM_RENGI: Record<SeansDurumTonu, string> = {
-  iyi: colors.success,
-  dikkat: colors.warning,
-  gri: colors.textMuted,
-  kotu: colors.danger,
-  suruyor: colors.primary,
-};
-
-/** KT1c: rozet metni — anahtarlar DEĞİŞMEZ dizgi (i18n K-3 dinamik çağrı izni gerekmez). */
-function baslatmaRozetiMetni(t: TFunction, tur: GecmisBaslatmaTuru): string {
-  switch (tur) {
-    case "toplu": return t("seans.gecmis.rozetToplu");
-    case "bobin": return t("seans.gecmis.rozetBobin");
-    case "ai_pro": return t("seans.gecmis.rozetAiPro");
-    case "otomatik": return t("seans.gecmis.rozetOtomatik");
-  }
-}
-
-/** KT1c (Y411 AYNEN): bobin ayarlı seansın değer aralığı ipucu (detay ve PDF ile aynı aralık); toplu türde gelen aralık gösterilmez. */
-function bobinAraligiMetni(t: TFunction, session: any): string | null {
-  const aralik = gecmisBaslatmaTuruOku(session.baslatma_turu) === "bobin" ? session.bobin_ayar_araligi : null;
-  return aralik ? bobinAyarOzeti(t, aralik) : null;
-}
-
-/** SHP-10 değer özeti — BOŞ ALAN YAZILMAZ (Hedef "-", Yoğunluk "—" yok), frekans TEK yerde (bobin ayarlıysa aralık ipucunun içinde). */
-export function seansDegerOzeti(t: TFunction, session: any): string {
-  const parcalar: string[] = [];
-  const mod = modEtiketi(t, session.treatment_mode || "");
-  if (mod) parcalar.push(mod);
-  const hedef = hedefEtiketi(t, session.target_condition || "");
-  if (hedef) parcalar.push(hedef);
-  // DT-K2 (istem 100 · Y395): bobin ayarlı seansta üst satırın frekansı hiçbir bobine gitmedi → frekans yalnız aralık ipucunda (rozetin
-  // yanında); öteki seanslarda kaydın tek frekansı burada.
-  if (!bobinAraligiMetni(t, session) && Number(session.frequency_hz) > 0) parcalar.push(`${session.frequency_hz} Hz`);
-  // D1.89 · B-6.27 · UX-026: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seansta satır YOK.
-  if (kayitYogunlugu(session.intensity_mt) !== "—") parcalar.push(t("seans.gecmis.ozetSiddet", { deger: kayitYogunlugu(session.intensity_mt) }));
-  return parcalar.join(" · ");
-}
-
-function SessionRow({
-  session,
-  kimlik,
-  onRefresh,
-  onOpenDetails,
-  silmeEngeli = null,
-  secimModu = false,
-  secili = false,
-  onSecimDegistir,
-  indir,
-  clinic,
-}: {
-  session: any;
-  /** Etkin kimlik (operatör): değişince açık not düzenlemesi kapanır (DA-35). */
-  kimlik: string;
-  onRefresh: () => void;
-  onOpenDetails: () => void;
-  /** D2.72 · Y92: dolu ise bu kayıt bu kimlikle SİLİNEMEZ — tekil silme istek göndermez, metni gösterir. */
-  silmeEngeli?: string | null;
-  secimModu?: boolean;
-  secili?: boolean;
-  onSecimDegistir?: () => void;
-  indir: (url: string, ad: string) => void;
-  /** DS-07: PDF başlığına basılacak klinik / kurum adı ("" = yazılmaz). */
-  clinic: string;
-}) {
-  const { t } = useTranslation();
-  const { showToast } = useToast();
-  // ODD B-4: adı olmayan kayıt araştırmada "Sahipsiz örnek" (petri / fantom seansı "Bilinmeyen Hasta" görünüyordu).
-  const { isResearcher: arastirmaci, userMode: profil } = useUserMode();
-  const adsiz = profilSozlugu({ researcher: !!arastirmaci }).sahipsizKayit;
-  const [isEditingNotes, setIsEditingNotes] = useState(false);
-  useAcikForm(isEditingNotes); // DA-34: yazılan not tanıtımla sorulmadan silinmez
-  // SHP-10 / TEL-3: Sil ve Not "⋮" menüsünde — PDF'in hemen yanında tek dokunuşla silme (~1,3 cm) kalmadı.
-  const [digerAcik, setDigerAcik] = useState(false);
-  const [notes, setNotes] = useState(session.patient_notes || "");
-  // VERİ KAYBI: `notes` yalnız İLK render'da başlatılıyordu. Liste yenilendiğinde (aynı `key`,
-  // güncellenmiş `patient_notes`) yerel değer BAYAT kalıyor; kullanıcı kaydettiğinde başka bir
-  // operatörün aynı seansa yazdığı notu sessizce EZİYORDU. Sunucu değeri değişince (ve kullanıcı
-  // o an düzenlemiyorsa) yerel state'i tazele.
-  useEffect(() => {
-    if (!isEditingNotes) setNotes(session.patient_notes || "");
-    // isEditingNotes BİLEREK hariç: düzenleme sırasında gelen yenileme kullanıcının yazdığını silmesin.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.patient_notes]);
-  // DA-35 (K-d51): operatör değişince yarım not kapanır, kutu kayıtlı nota döner — başkasının yazdığı yeni hekimin adıyla kaydedilmez.
-  const notKimligi = useRef(kimlik);
-  useEffect(() => {
-    if (notKimligi.current === kimlik) return;
-    notKimligi.current = kimlik;
-    setIsEditingNotes(false);
-    setNotes(session.patient_notes || "");
-  }, [kimlik, session.patient_notes]);
-  const durumRengi = DURUM_RENGI[seansDurumTonu(session.session_status)];
-  // KT1c (Y411): başlatma türü (sunucu `/history/` öğesi). Eski / tanınmayan kayıtta tür null → rozet YOK.
-  const baslatmaTuru = gecmisBaslatmaTuruOku(session.baslatma_turu);
-  const ozet = seansDegerOzeti(t, session);
-  const bobinAraligi = bobinAraligiMetni(t, session);
-  const amac = surusAmaciEtiketi(t, session.odak_amac);
-  const sure = seansSureMetni(t, session);
-  const notVar = typeof session.patient_notes === "string" && session.patient_notes.trim().length > 0;
-  const ad = session.patient_name || adsiz;
-  const sahip = sahipYazisi(t, session.patient_owner, profil); // BG2: aynı adlı iki hayvanın satırları sahibiyle ayrılır (sunucu verirse)
-  const zaman = zamanGirdisi(session);
-  const saat = zaman === "" ? "" : saatMetni(zaman);
-
-  const downloadPdf = () => {
-    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, clinic), `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
-  };
-
-  const handleSaveNotes = async () => {
-    const res = await apiPost<{status: string}>("/history/update_notes", { session_id: session.id, notes }, { status: "error" });
-    if (res.status === "success") {
-      setIsEditingNotes(false);
-      showToast(t("seans.gecmis.notlarKaydedildi"), "success");
-      onRefresh();
-    } else {
-      showToast(t("seans.gecmis.notlarKaydedilemedi"), "error");
-    }
-  };
-
-  const handleDelete = async () => {
-    setDigerAcik(false);
-    if (silmeEngeli) { showToast(silmeEngeli, "error"); return; }   // D2.72 · Y92 (karar üst bileşende, tek kaynak)
-    const kayit = [ad, sahip, seansTarihi(session)].filter(Boolean).join(" · "); // BG12: hangi seansın silineceği yazar
-    const ok = await platformConfirm(t("seans.gecmis.kaydiSilBaslik"), t("seans.gecmis.kaydiSilSorusu", { kayit }), t("ortak.sil"), { tehlikeli: true });
-    if (!ok) return;
-    // ⚠️ D2.43 (B-2.7): olmayan seansın silinmesi artık 404 (eskiden 'success'). "Zaten silinmiş" bir HATA değildir —
-    // başka bir cihaz/hekim az önce silmiş olabilir: söylenir ve liste yenilenir. Diğer hatalarda sunucunun gerekçesi.
-    const hata = { durum: 0, detay: "" };
-    const res = await apiPost<{status: string}>(
-      "/history/delete",
-      { session_id: session.id },
-      { status: "error" },
-      { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } },
-    );
-    if (res.status === "success") {
-      showToast(t("seans.gecmis.seansSilindi"), "success");
-      onRefresh();
-    } else if (hata.durum === 404) {
-      showToast(zatenSilinmisSeans(), "info");
-      onRefresh();
-    } else {
-      showToast(hata.detay || t("seans.gecmis.silmeBasarisiz"), "error");
-    }
-  };
-
-  return (
-    <View style={[styles.satir, secili && styles.satirSecili]} testID={`gecmis-satir-${session.id}`}>
-      <View style={styles.row}>
-        {/* ⚠️ SEÇİM KİPİNDE SATIR DOKUNUŞU SEÇER, DETAY AÇMAZ: iki eylemi aynı dokunuşa
-            bindirmek, operatörün silmek için seçtiğini sanıp modal açmasına yol açardı. */}
-        {secimModu ? (
-          <TouchableOpacity
-            style={[styles.onayKutusu, secili && styles.onayKutusuSecili]}
-            onPress={onSecimDegistir}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: secili }}
-            accessibilityLabel={t("seans.gecmis.secimEtiketi", { ad: session.patient_name || t("seans.gecmis.kayit") })}
-            testID={`gecmis-secim-${session.id}`}
-          >
-            {secili ? <Check color={colors.white} size={16} /> : null}
-          </TouchableOpacity>
-        ) : null}
-        <TouchableOpacity
-          style={styles.titleArea}
-          onPress={secimModu ? onSecimDegistir : onOpenDetails}
-          accessibilityRole="button"
-          // INC-D-70 (PUI-9): etiket çocuk metinlerin YERİNE okunur → satırın içeriğini de söyler (yoksa her satır aynı duyulur).
-          accessibilityLabel={[
-            secimModu ? t("seans.gecmis.kaydiSec") : t("seans.gecmis.detayiAc"), ad, sahip, saat, baslatmaTuru && baslatmaRozetiMetni(t, baslatmaTuru),
-            baslatmaTuru && bobinAraligi, ozet, amac && t("ai.pro.onay.odak.amacSatiri", { amac }), notVar && t("seans.gecmis.notVar"),
-          ].filter(Boolean).join(", ")}
-          testID={`gecmis-ac-${session.id}`}
-        >
-          <View style={styles.baslikSatiri}>
-            {saat ? <Text style={styles.saat}>{saat}</Text> : null}
-            <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">{ad}</Text>
-            {sahip ? <Text style={styles.sahip} numberOfLines={1} testID={`gecmis-sahip-${session.id}`}>{sahip}</Text> : null}
-            {notVar ? (
-              <View accessible accessibilityLabel={t("seans.gecmis.notVar")} testID={`gecmis-not-isareti-${session.id}`}>
-                <StickyNote color={colors.textMuted} size={14} />
-              </View>
-            ) : null}
-          </View>
-          {/* Y411 AYNEN: başlatma rozeti + değer özeti; ikinci satır (telefonda iki satırlık öğe). */}
-          <View style={styles.baslatmaSatiri}>
-            {baslatmaTuru ? (
-              <View style={styles.baslatmaSatiri} testID={`gecmis-baslatma-${session.id}`}>
-                <View style={[styles.baslatmaRozeti, { borderColor: BASLATMA_ROZETI_RENGI[baslatmaTuru] }]}>
-                  <Text style={[styles.baslatmaRozetiMetni, { color: BASLATMA_ROZETI_RENGI[baslatmaTuru] }]} numberOfLines={1}>
-                    {baslatmaRozetiMetni(t, baslatmaTuru)}
-                  </Text>
-                </View>
-                {bobinAraligi ? <Text style={styles.ozet}>{bobinAraligi}</Text> : null}
-              </View>
-            ) : null}
-            {ozet ? <Text style={styles.ozet} testID={`gecmis-ozet-${session.id}`}>{ozet}</Text> : null}
-            {/* KA KP13 (istem 112): AI Pro sürüş amacı küçük ek ("Sürüş: Odaklı"); eski / AI Pro dışı kayıtta yok. */}
-            {amac ? (
-              <Text style={styles.ozet} numberOfLines={1} testID={`gecmis-amac-${session.id}`}>{t("ai.pro.onay.odak.amacSatiri", { amac })}</Text>
-            ) : null}
-          </View>
-        </TouchableOpacity>
-        <View style={styles.sagBlok}>
-          {sure ? <Text style={styles.sure} testID={`gecmis-sure-${session.id}`}>{sure}</Text> : null}
-          <View style={[styles.durum, { borderColor: durumRengi }]} testID={`gecmis-durum-${session.id}`}>
-            <View style={[styles.durumNokta, { backgroundColor: durumRengi }]} />
-            <Text style={[styles.durumYazi, { color: durumRengi }]}>
-              {statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)}
-            </Text>
-          </View>
-          {/* ⚠️ SAHİP BİLDİRİMİ (2026-09-12): "paylaşım seçeneği ve pdf butonu aynı işi yapıyor" — TEK düğme: masaüstünde kaydeder,
-              telefonda `Sharing.shareAsync` ile paylaşım sayfasını açar (`downloadFileWithAuth`). */}
-          {secimModu ? null : (
-            <>
-              <TouchableOpacity style={[styles.btnOutline, styles.satirDugme]} onPress={downloadPdf} accessibilityRole="button" accessibilityLabel={t("seans.gecmis.pdfEtiketi")}>
-                <FileText color={colors.primary} size={14} />
-                <Text style={styles.btnOutlineText}>PDF</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.digerBtn}
-                onPress={() => setDigerAcik((a) => !a)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: digerAcik }}
-                accessibilityLabel={t("seans.gecmis.digerIslemler", { ad })}
-                testID={`gecmis-diger-${session.id}`}
-              >
-                <EllipsisVertical color={colors.textMuted} size={18} />
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-      </View>
-      {digerAcik && !secimModu ? (
-        <View style={styles.digerMenu} testID={`gecmis-diger-menu-${session.id}`}>
-          <TouchableOpacity
-            style={[styles.btnOutline, styles.satirDugme]}
-            onPress={() => { setDigerAcik(false); setIsEditingNotes(true); }}
-            accessibilityRole="button"
-            accessibilityLabel={t("seans.gecmis.notDuzenleEtiketi", { ad })}
-            testID={`gecmis-not-${session.id}`}
-          >
-            <StickyNote color={colors.primary} size={14} />
-            <Text style={styles.btnOutlineText}>{t("seans.gecmis.notDuzenle")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.btnSil, styles.satirDugme]}
-            onPress={handleDelete}
-            accessibilityRole="button"
-            accessibilityLabel={t("seans.gecmis.kaydiSilEtiketi", { ad })}
-            testID={`gecmis-sil-${session.id}`}
-          >
-            <Trash2 color={colors.danger} size={14} />
-            <Text style={styles.btnSilText}>{t("ortak.sil")}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-      {isEditingNotes ? (
-        <View style={styles.notesContainer}>
-          <TextInput
-            style={styles.notesInput}
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            placeholder={t("seans.gecmis.notPlaceholder")}
-            placeholderTextColor={colors.textMuted}
-            testID={`gecmis-not-kutu-${session.id}`}
-          />
-          <View style={styles.notDugmeleri}>
-            <TouchableOpacity style={[styles.btnOutline, styles.satirDugme]} onPress={handleSaveNotes} accessibilityRole="button">
-              <Text style={[styles.btnOutlineText, { color: colors.success }]}>{t("ayarlar.kaydet")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.btnOutline, styles.satirDugme]}
-              onPress={() => { setIsEditingNotes(false); setNotes(session.patient_notes || ""); }}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("ayarlar.iptal")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4), marginBottom: spacing.md },
-  segmentBtn: { flex: 1, paddingVertical: spacing.sm, borderRadius: rs(6), alignItems: "center", justifyContent: "center", minHeight: touch.min },
-  segmentBtnActive: { backgroundColor: colors.primaryStrong }, // UX-075: beyaz yazı 5,4 : 1 (primary zeminde 3,2 idi)
-  segmentText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
-  segmentTextActive: { color: colors.white },
-  loadMoreBtn: {
-    alignSelf: "center",
-    marginTop: spacing.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    borderRadius: rs(10),
-    borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: touch.min,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loadMoreText: { color: colors.primary, fontWeight: "700", fontSize: typography.body },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing.md,
-    flexWrap: 'wrap',
-    gap: spacing.sm
-  },
-  ustDugmeler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  // SHP-10 KUSUR: "Seç" / "Excel/CSV İndir" yazısı düğmenin ÜSTÜNDEYDİ (`btnOutline`ta `justifyContent` yoktu) → dikey ortalı, ≥ 44 px.
-  ustDugme: { minHeight: touch.min, justifyContent: "center", alignItems: "center" },
-  menu: {
-    alignSelf: "flex-end",
-    minWidth: rs(240),
-    maxWidth: "100%",
-    marginBottom: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.panel,
-    padding: spacing.xs,
-    gap: spacing.xs,
-  },
-  menuSatiri: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.sm },
-  menuSatiriPasif: { opacity: 0.5 },
-  menuYazi: { color: colors.text, fontSize: typography.body, fontWeight: "600" },
-  kaydedildi: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.success,
-  },
-  // INC-A-79 (3): en az genişlik yoksa dar bantta 130 birime sıkışıp 3. satırı kesiliyordu (`numberOfLines={2}`); varken düğme alt satıra iner.
-  kaydedildiYazi: { color: colors.text, fontSize: typography.small, flexShrink: 1, flexGrow: 1, flexBasis: rs(180), minWidth: rs(180) },
-  suzgecCipi: {
-    alignSelf: "flex-start",
-    maxWidth: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touch.min,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  suzgecYazi: { color: colors.primary, fontSize: typography.small, fontWeight: "700", flexShrink: 1 },
-  searchBox: {
-    marginBottom: spacing.md,
-    backgroundColor: colors.bgAlt,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
-  },
-  searchInput: {
-    color: colors.text,
-    fontSize: typography.body,
-  },
-  // SHP-10 KUSUR: "27 seans" listeye yapışıktı → alt boşluk.
-  sayac: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600", marginBottom: spacing.md },
-  intro: {
-    color: colors.textMuted,
-    fontSize: typography.body,
-    flex: 1,
-    minWidth: rs(200)
-  },
-  liste: { gap: spacing.lg },
-  gun: { gap: spacing.xs },
-  gunBaslik: { color: colors.textMuted, fontSize: typography.small, fontWeight: "800" },
-  gunKutu: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.panel, overflow: "hidden" },
-  satir: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, gap: spacing.xs },
-  satirSecili: { backgroundColor: colors.bgAlt },
-  // INC-D-29 (R243 E:G5-H): telefonda ACİL DURDUR'la biten seansın uzun durum etiketi ("Acil Durduruldu (bilgisayar uykuya geçti …)")
-  // ad / saat sütununu ~0'a sıkıştırıyordu (`titleArea` flex: 1 = taban 0, sağ blok içerik genişliği). Satır SARAR: ad sütununun tabanı
-  // `GECMIS_AD_TABANI` — sığmazsa süre / durum / PDF / ⋮ bloğu alt satıra (sağa yaslı, tam genişliğe dek) iner.
-  row: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: spacing.sm
-  },
-  titleArea: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: GECMIS_AD_TABANI,
-    minWidth: GECMIS_AD_TABANI,
-    minHeight: touch.min,
-    justifyContent: "center",
-    gap: rs(2),
-  },
-  baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  saat: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
-  sagBlok: { flexShrink: 1, maxWidth: "100%", marginLeft: "auto", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: spacing.sm },
-  sure: { color: colors.text, fontSize: typography.small, fontWeight: "700" },
-  durum: { flexDirection: "row", alignItems: "center", gap: rs(6), borderWidth: 1, borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: rs(3), flexShrink: 1 },
-  durumNokta: { width: rs(8), height: rs(8), borderRadius: rs(4) },
-  durumYazi: { fontSize: typography.small, fontWeight: "800", flexShrink: 1 },
-  bosDurum: { alignItems: "center", gap: spacing.md },
-  bosDugme: { minHeight: touch.min, justifyContent: "center" },
-  sahip: { color: colors.textMuted, fontSize: typography.small, flexShrink: 1 },
-  title: {
-    color: colors.text,
-    fontSize: typography.subtitle,
-    fontWeight: "800",
-    flexShrink: 1,
-  },
-  muted: {
-    color: colors.textMuted,
-    fontSize: typography.caption,
-    marginTop: spacing.xs
-  },
-  baslatmaSatiri: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: spacing.sm
-  },
-  baslatmaRozeti: {
-    borderWidth: 1,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: rs(2)
-  },
-  baslatmaRozetiMetni: {
-    fontSize: typography.small,
-    fontWeight: "800"
-  },
-  ozet: {
-    color: colors.textMuted,
-    fontSize: typography.small,
-    flexShrink: 1
-  },
-  notesContainer: {
-    paddingTop: spacing.xs,
-    gap: spacing.xs,
-  },
-  notDugmeleri: { flexDirection: "row", gap: spacing.sm, justifyContent: "flex-end" },
-  notesInput: {
-    color: colors.text,
-    fontSize: typography.small,
-    backgroundColor: colors.bg,
-    borderRadius: 4,
-    padding: spacing.xs,
-    minHeight: rs(60),
-    textAlignVertical: 'top'
-  },
-  btnPrimary: {
-    backgroundColor: colors.primaryStrong, // UX-075: beyaz yazı 5,4 : 1 (3,2 idi)
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  btnPrimaryText: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: typography.small
-  },
-  btnOutline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 8
-  },
-  btnOutlineText: {
-    color: colors.primary,
-    fontWeight: "bold",
-    fontSize: typography.small
-  },
-  satirDugme: { minHeight: touch.min, minWidth: touch.min, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6) },
-  digerBtn: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
-  digerMenu: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm },
-  btnSil: { borderWidth: 1, borderColor: colors.danger, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: 8 },
-  btnSilText: { color: colors.danger, fontWeight: "bold", fontSize: typography.small },
-  btnOutlineAktif: { backgroundColor: colors.bgAlt },
-  // Seçim onay kutusu — dokunma hedefi `touch.min`den küçük OLAMAZ (kaza silmesi değil,
-  // kaza SEÇİMİ riski; küçük hedef yanlış kaydı seçtirir).
-  onayKutusu: {
-    width: touch.min,
-    height: touch.min,
-    borderRadius: rs(6),
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  onayKutusuSecili: { backgroundColor: colors.primary, borderColor: colors.primary }
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    counter: { color: colors.textSecondary, fontSize: d.type.small },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+  });

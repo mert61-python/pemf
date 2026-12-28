@@ -20,6 +20,9 @@ jest.mock("@/services/apiClient", () => ({
 }));
 
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
+
+beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const CH3: any = require("../../../screens/__tests__/__fixtures__/fieldFix.CH3.json");

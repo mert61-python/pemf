@@ -56,11 +56,12 @@ jest.mock("@/screens/ControlScreen", () => ({ ControlScreen: () => require("reac
 jest.mock("@/screens/DemaSimulatorScreen", () => ({ DemaSimulatorScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:simulator") }));
 jest.mock("@/screens/KpiDashboardScreen", () => ({ KpiDashboardScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:kpi") }));
 jest.mock("@/screens/SensorMonitorScreen", () => ({ SensorMonitorScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:sensors") }));
-jest.mock("@/screens/TreatmentHistoryScreen", () => ({ TreatmentHistoryScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:history") }));
+// Geçmiş'in sekmeleri açık ekranın araç satırındadır (`sections`).
+jest.mock("@/screens/TreatmentHistoryScreen", () => ({ TreatmentHistoryScreen: (p: { sections?: unknown }) => require("react").createElement(require("react").Fragment, null, p.sections, require("react").createElement(require("react-native").Text, null, "EKRAN:history")) }));
 jest.mock("@/screens/PatientScreen", () => ({ PatientScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:patients") }));
 jest.mock("@/screens/AiHubScreen", () => ({ AiHubScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:ai") }));
 jest.mock("@/screens/SettingsScreen", () => ({ SettingsScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:settings") }));
-jest.mock("@/screens/AiHistoryScreen", () => ({ AiHistoryScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:ai_history") }));
+jest.mock("@/screens/AiHistoryScreen", () => ({ AiHistoryScreen: (p: { sections?: unknown }) => require("react").createElement(require("react").Fragment, null, p.sections, require("react").createElement(require("react-native").Text, null, "EKRAN:ai_history")) }));
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";

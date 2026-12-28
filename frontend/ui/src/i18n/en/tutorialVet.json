@@ -18,7 +18,7 @@
     "a3": "Choose the species with one tap.",
     "a4": "Enter the age as a number; choose \"months\" for a kitten.",
     "a5": "Tap Save; the patient is added to the list.",
-    "a6": "This button starts a session for that patient. Tap the name to see sessions and the AI result.",
+    "a6": "Tap the patient's name to see details, recent sessions and the AI result; you start a session there too.",
     "baslik": "Adding a patient",
     "ornekAd": "Mia (sample)"
   },
@@ -32,8 +32,9 @@
   },
   "v4": {
     "a1": "All sessions are here. Type a patient name in this box to search; the sample patient is Pamuk.",
-    "a2": "Tap the row; the session details open.",
-    "a3": "Duration, coils and measurements are in this window. Close it now.",
+    "a2": "Tap the row; the session summary opens on the right.",
+    "a3": "Duration, settings and note are in this summary. For coils and measurements, tap here.",
+    "a3k": "The coil table and the temperature and field charts are in this window. Now close it.",
     "a4": "This makes the session report as a PDF. No file is created in the tour.",
     "a5": "AI results are in the same place, in the second tab. Tap it.",
     "baslik": "History and PDF"
@@ -85,7 +86,7 @@
     "a1": "Finished sessions are in History in the menu. Tap it.",
     "a2": "Tap the row; the session details open.",
     "a3": "The details window shows duration, coils and readings. Tap Close to go back to the list.",
-    "a4": "Share the PDF report by WhatsApp or e-mail. No file is created in the tour. End of this part!",
+    "a4": "Share the PDF (on phones: ⋮ menu) by WhatsApp or e-mail. The tour creates no file. End of this part!",
     "baslik": "History and sharing a PDF"
   }
 }

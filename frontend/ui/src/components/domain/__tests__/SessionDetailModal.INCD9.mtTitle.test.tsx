@@ -5,7 +5,8 @@
  * ayrımı (D1.89) okunmuyordu. Artık iki mT sütunu geniş (başlık iki satıra da sarabilir) ve VERİ hücreleri (kabin satırı dahil) başlıkla
  * AYNI genişlikte (sütun kayması yok). Ölçü: Inter ExtraBold 12 px için kaba model karakter × 0,62 × punto (G5M-PLT-1 ölçüsü 112 px —
  * model 149 px: güvenli taraf).
- * INC-D-16 (G5M-PLT-2) — "Bu seansın CSV'si" dolu düğmesi beyaz 12 px yazıyla #4F8CFF zeminde 3,2 : 1 idi; UX-075 tokenı `primaryStrong`.
+ * INC-D-16 (G5M-PLT-2) — "Bu seansın CSV'si" dolu düğmesi beyaz 12 px yazıyla #4F8CFF zeminde 3,2 : 1 idi (UX-075). TG2e: çerçeveli düğme;
+ * yazısı ana metin renginde, zemini pencerenin zemini.
  */
 const mockApiGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({
@@ -28,6 +29,9 @@ import { act, render, waitFor } from "@testing-library/react-native";
 import { dilSec } from "@/i18n";
 import { colors } from "@/theme/tokens";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
+
+beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const F: any = require("../../../screens/__tests__/__fixtures__/recordView.D189.json");
@@ -57,13 +61,12 @@ async function mtBasliklariSigar(recete: string, olculen: string) {
   for (const metin of [recete, olculen]) {
     const h = u.getByText(metin);
     const s = stil(h);
-    const ic = Number(s.width) - 2 * Number(s.paddingHorizontal ?? 0);
-    const satir = Number(h.props.numberOfLines ?? 1);
-    expect({ metin, sigar: ic * satir >= modelGenislik(metin, Number(s.fontSize)) }).toEqual({ metin, sigar: true });
+    const ic = Number(s.flexBasis) - 2 * Number(s.paddingHorizontal ?? 0);
+    expect({ metin, sigar: ic * 2 >= modelGenislik(metin, Number(s.fontSize)), kirpan: h.props.numberOfLines }).toEqual({ metin, sigar: true, kirpan: undefined });
   }
   // veri hücresi başlıkla AYNI genişlikte (sütun kayması yok)
   const olculenHucre = u.getByTestId("seans-bobin-olculen-alan-1");
-  expect(stil(olculenHucre).width).toBe(stil(u.getByText(olculen)).width);
+  for (const olcu of ["flexBasis", "flexGrow", "flexShrink", "minWidth", "paddingHorizontal"]) expect(stil(olculenHucre)[olcu]).toBe(stil(u.getByText(olculen))[olcu]);
   u.unmount();
 }
 
@@ -78,10 +81,15 @@ it("KRITIK INC-D-9: EN başlıkları da sığar ('Field strength (recorded)' / '
   await mtBasliklariSigar("Field strength (recorded)", "Field (measured)");
 });
 
-it("INC-D-16: 'Bu seansın CSV'si' dolu düğmesi UX-075 koyu birincil (primaryStrong) zeminde", async () => {
+it("INC-D-16: 'Bu seansın CSV'si' okunur: ana metin rengi pencere zemininde, karşıtlık ≥ 4,5 : 1", async () => {
   const u = await detay();
   const metin = u.getByText("Bu seansın CSV'si");
   let d: any = metin.parent;
   while (d && d.props?.accessibilityRole !== "button" && !d.props?.onPress) d = d.parent;
-  expect(stil(d).backgroundColor).toBe(colors.primaryStrong);
+  expect([stil(metin).color, stil(d).backgroundColor]).toEqual([colors.text, undefined]);
+  const parlaklik = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((k) => (k <= 0.03928 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  expect((parlaklik(colors.text) + 0.05) / (parlaklik(colors.surface) + 0.05)).toBeGreaterThanOrEqual(4.5);
 });

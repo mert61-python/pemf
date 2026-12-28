@@ -34,15 +34,17 @@ let mockMasaustu = true;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => mockMasaustu }));
 
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { TextInput } from "react-native";
 import i18n from "i18next";
 
-import { PatientScreen, gorunurAlan, sonrakiKutu, turKipiBul, yasMetni } from "@/screens/PatientScreen";
+import { sonrakiKutu, turKipiBul } from "@/components/domain/PatientForm";
+import { PatientScreen, gorunurAlan, yasMetni } from "@/screens/PatientScreen";
 import { dilSec } from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { ARASTIRMA, HASTA, SAHIP, VET, ciftTikPayi, type Hasta, type Kip } from "./patientScreenRig";
+import { openPatient } from "./patientSheet";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -110,7 +112,7 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
     }
     expect(mockApiPost).not.toHaveBeenCalled(); // ara kutu kaydetmez
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Pamuk");
-    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
     await act(async () => { fireEvent(son, "submitEditing"); });
     expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Pamuk", species: "Kedi" }), { status: "error" }, KAYIT_SECENEGI);
   });
@@ -129,6 +131,7 @@ describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () 
     liste([HASTA("h1", "Mia", { vet_contact: "0232 111" })]);
     const d = render(<PatientScreen />);
     await act(async () => {});
+    await openPatient(d, "Mia");
     fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.irkEtiketi")), "Van");
     await act(async () => { fireEvent.press(d.getByText(i18n.t("guncelleme.guncelle"))); });
@@ -150,6 +153,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
   // basan kullanıcı yaşı sessizce 0.03 yıla (≈ 10 gün) indiriyordu. Kural: ay karşılığı BİREBİR geri dönen kayıt "4 + ay" ile açılır.
   const duzenle = async (yas: string) => {
     const u = await ekran([HASTA("h1", "Mia", { age: yas })]);
+    await openPatient(u, "Mia");
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     return u;
   };
@@ -199,11 +203,12 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     await act(async () => { await dilSec("tr", depo); });
   });
 
-  it("KRİTİK: 'Kedi' çipi türü doldurur ve etkin görünür; 'Diğer' çip değerini boşaltır (kutu yazmaya açık)", async () => {
+  it("KRİTİK: 'Kedi' çipi türü doldurur ve etkin görünür; 'Diğer' çip değerini boşaltır ve boş kutu açar", async () => {
     const u = await formAc();
-    const tur = () => u.getByLabelText(i18n.t("hasta.form.turEtiketi")).props.value;
+    const kutu = () => u.queryByPlaceholderText(i18n.t("hasta.form.turYer"));
+    const tur = () => kutu()?.props.value;
     fireEvent.press(u.getByTestId("hasta-tur-kedi"));
-    expect(tur()).toBe(i18n.t("hasta.form.turKedi"));
+    expect(kutu()).toBeNull(); // hazır türde yazı kutusu yok
     expect(u.getByTestId("hasta-tur-kedi").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     fireEvent.press(u.getByTestId("hasta-tur-diger"));
     expect(tur()).toBe("");
@@ -234,7 +239,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
   it("KARŞIT: yıl biriminde '2,5' → '2.5'; '51' yıl hata; 600 ay = 50 yıl geçer", async () => {
     const u = await formAc();
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Mia");
-    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "51");
     await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
     expect(mockApiPost).not.toHaveBeenCalled();
@@ -254,6 +259,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     liste([HASTA("h1", "Mia", { age: "3" })]);
     const d = render(<PatientScreen />);
     await act(async () => {});
+    await openPatient(d, "Mia");
     fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     fireEvent.press(d.getByTestId("hasta-yas-birimi-ay"));
     fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "36");
@@ -267,17 +273,18 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
   // Doz riski (yaş / kilo seans isteğine GİRMEZ) artık başlatma gövdesinde ölçülür: ControlScreen.UX004.sessionStart.
   it("K-b42 / BG2: kart 'Seans başlat' kimlikle birlikte sahibi, yaşı (kayıttaki YIL değeri) ve kiloyu da seçime taşır", async () => {
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
+    await openPatient(u, "Yavru");
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.seansBaslatEtiketi", { name: "Yavru" })));
     expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi", owner: "Ayşe", age: "0.33", weight: "4" });
     expect(mockNavigate).toHaveBeenCalledWith("control");
   });
 
-  it("KRİTİK: kartta yaş okunur — '0.33' → '4 ay', '2.5' → '2,5 yıl'; eski serbest metin aynen; boş '-' (TR + EN)", async () => {
+  it("KRİTİK: kartta yaş okunur — '0.33' → '4 ay', '2.5' → '2,5 yıl'; eski serbest metin aynen; boş yaş yazılmaz (TR + EN)", async () => {
     expect([yasMetni("0.33"), yasMetni("2.5"), yasMetni("1"), yasMetni("0.01"), yasMetni("iki"), yasMetni(""), yasMetni(undefined)]).toEqual([
-      "4 ay", "2,5 yıl", "1 yıl", "1 ay", "iki", "-", "-",
+      "4 ay", "2,5 yıl", "1 yıl", "1 ay", "iki", "", "",
     ]);
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
-    expect(u.queryByText(i18n.t("hasta.kart.yas", { yas: "4 ay" }))).not.toBeNull(); // assert (getBy istisnası mutantı "ölçülemedi"ye düşürürdü)
+    expect(within(u.getByTestId("hasta-bilgi-h1")).queryByText("4 ay")).not.toBeNull(); // assert (getBy istisnası mutantı "ölçülemedi"ye düşürürdü)
     __bayrakTestiAyarla(true);
     await act(async () => { await dilSec("en", depo); });
     expect([yasMetni("0.33"), yasMetni("2.5"), yasMetni("1"), yasMetni("0")]).toEqual(["4 months", "2.5 years", "1 year", "0 years"]);
@@ -324,11 +331,9 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
 
   it("KRİTİK: örnek kartı 'Sahip / Kilo: - kg / Yaş' yazmaz — Grup ve Not yazar", async () => {
     const u = await ekran([HASTA("o1", "Petri-1", { species: "Petri", breed: "HeLa", owner: "Deney", vet_contact: "24 sa", age: "", weight: "" })], ARASTIRMA);
-    expect(u.getByText(i18n.t("hasta.kart.grup", { grup: "Deney" }))).toBeTruthy();
-    expect(u.getByText(i18n.t("hasta.kart.not", { not: "24 sa" }))).toBeTruthy();
-    expect(u.queryByText(i18n.t("hasta.kart.kilo", { kilo: "-" }))).toBeNull();
-    expect(u.queryByText(i18n.t("hasta.kart.yas", { yas: "-" }))).toBeNull();
-    expect(u.queryByText(i18n.t("hasta.kart.sahip"), { exact: false })).toBeNull();
+    const bilgi = within(u.getByTestId("hasta-bilgi-o1"));
+    for (const metin of [i18n.t("hasta.form.grupEtiketi"), "Deney", i18n.t("hasta.form.notEtiketi"), "24 sa"]) expect(bilgi.queryByText(metin)).not.toBeNull();
+    for (const k of ["hasta.kart.kiloAdi", "hasta.form.yasEtiketi", "hasta.kart.sahipAdi"] as const) expect([k, u.queryByText(i18n.t(k))]).toEqual([k, null]);
     expect(u.getByText("Petri · HeLa")).toBeTruthy();
   });
 
@@ -339,6 +344,7 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
     liste([HASTA("o9", "Eski", { age: "3", weight: "4" })]);
     const d = render(<PatientScreen />);
     await act(async () => {});
+    await openPatient(d, "Eski");
     fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Eski" })));
     fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.notEtiketi")), "yeni not");
     await act(async () => { fireEvent.press(d.getByText(i18n.t("guncelleme.guncelle"))); });
@@ -347,12 +353,14 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
     expect(Object.keys(govde).filter((k) => ["age", "weight", "owner_email"].includes(k))).toEqual([]);
   });
 
-  it("KARŞIT: veteriner formu / kartı AYNEN (Kilo, Yaş, Sahip var; grup çipi yok)", async () => {
+  it("KARŞIT: veteriner formunda ve satırında Kilo, Yaş, Sahip var; grup çipi yok", async () => {
     const u = await formAc(VET);
     expect(u.queryByLabelText(i18n.t("hasta.form.kiloEtiketi"))).not.toBeNull();
     expect(u.queryByTestId("hasta-grup-deney")).toBeNull();
     expect(u.queryByLabelText(i18n.t("hasta.form.notEtiketi"))).toBeNull();
-    expect(u.queryByText(i18n.t("hasta.kart.kilo", { kilo: "4" }))).not.toBeNull();
+    fireEvent.press(u.getByText(i18n.t("ayarlar.iptal")));
+    const bilgi = within(u.getByTestId("hasta-bilgi-h1"));
+    for (const metin of ["4 kg", "3 yıl", "Ayşe"]) expect([metin, bilgi.queryByText(metin) !== null]).toEqual([metin, true]);
   });
 });
 
@@ -386,6 +394,7 @@ describe("UX-110 (PatientScreen kolu) — ev sahibinin yeni hayvanı SEÇİLİ o
     liste([HASTA("h1", "Mia")]);
     const d = render(<PatientScreen />);
     await act(async () => {});
+    await openPatient(d, "Mia");
     fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.irkEtiketi")), "Van");
     mockApiPost.mockImplementationOnce(async () => ({ status: "success", patient_id: "h1" }));

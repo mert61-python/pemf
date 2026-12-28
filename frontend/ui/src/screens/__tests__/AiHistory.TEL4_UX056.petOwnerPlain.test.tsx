@@ -43,12 +43,13 @@ describe("TEL-4 / UX-056 — ev sahibinde sade AI geçmiş ayrıntısı", () => 
     expect(u.UNSAFE_queryAllByType(AiReviewControls)).toHaveLength(0);
     const json = JSON.stringify(u.toJSON());
     expect(json).not.toMatch(/fgs_bantlari|fgs bantlari/i);
-    expect(u.queryByText(T("ai.gecmis.girdiTipi", { tip: "Görüntü" }))).toBeNull();
-    expect(u.queryByText(T("ai.gecmis.guven", { yuzde: "%82" }))).toBeNull();
+    expect(u.queryByText(T("ai.gecmis.girdi"))).toBeNull();
+    expect(u.queryByText("%82")).toBeNull();
+    expect(u.queryByTestId("ai-olcumler-9")).toBeNull();
     expect(u.queryByText(T("ai.ckd.secenek.evet"))).toBeNull(); // çift olumsuz "… doğrulanmadı: Evet" satırı yok
     expect(u.queryByText(T("ai.gecmis.ekDetayYok"))).toBeNull();
     expect(u.queryByText("Belirgin ağrı işareti yok")).not.toBeNull();
-    expect(u.queryByText(/21\.12\.2026 11:53/)).not.toBeNull();
+    expect(u.queryAllByText(/21\.12\.2026 11:53/).length).toBeGreaterThan(0);
     const gonder = u.getByTestId("ai-paylas-9");
     expect(u.queryByText(T("ai.hayvanSahibi.veterinereGonder"))).not.toBeNull();
     expect(gonder.props.accessibilityLabel).toBe(T("ai.gecmis.paylasEtiketi", { ad: "Ağrı Analizi (FGS)" }));
@@ -57,19 +58,20 @@ describe("TEL-4 / UX-056 — ev sahibinde sade AI geçmiş ayrıntısı", () => 
   it("KARŞIT: veterinerde hekim değerlendirmesi ve teknik ayrıntı AYNEN; paylaş düğmesinin adı AYNEN", async () => {
     const u = await acik({ userMode: "veterinarian", isExpert: true, isResearcher: false });
     expect(u.UNSAFE_queryAllByType(AiReviewControls)).toHaveLength(1);
-    expect(u.queryByText(T("ai.gecmis.guven", { yuzde: "%82" }))).not.toBeNull();
+    expect(u.queryByText("%82")).not.toBeNull();
+    expect(u.queryByTestId("ai-olcumler-9")).not.toBeNull();
     expect(u.queryByText(T("ai.gecmis.paylas"))).not.toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.veterinereGonder"))).toBeNull();
     // UX-104 (INC-D-70 TD-6): paylaş ayrıntının ÜSTÜNDE — teknik satırlardan ve hekim değerlendirmesinden önce (962 px kaydırma kusuru)
     const json = JSON.stringify(u.toJSON());
-    const [paylas, guven, onayla] = ["ai-paylas-9", T("ai.gecmis.guven", { yuzde: "%82" }), T("ai.pro.degerlendirme.onaylaEtiket")].map((x) => json.indexOf(x));
+    const [paylas, guven, onayla] = ["ai-paylas-9", "%82", T("ai.pro.degerlendirme.onaylaEtiket")].map((x) => json.indexOf(x));
     expect(paylas).toBeGreaterThan(-1);
     expect(guven).toBeGreaterThan(paylas);
     expect(onayla).toBeGreaterThan(paylas);
   });
 
-  it.each([[0.82, "Güven: %82"], [0.004, "Güven: %1'in altında"], [0, "Güven: %0"]])("KRİTİK H4-2.3: güven %p → %p (%%1'in altı '%%0' diye yazılmaz)", async (confidence, line) => {
+  it.each([[0.82, "%82"], [0.004, "%1'in altında"], [0, "%0"]])("KRİTİK H4-2.3: güven %p → %p (%%1'in altı '%%0' diye yazılmaz)", async (confidence, line) => {
     const u = await acik({ userMode: "veterinarian", isExpert: true, isResearcher: false }, { ...KAYIT, confidence });
-    expect(u.queryByText(line)).not.toBeNull();
+    expect([u.queryByText(T("ai.pro.metrik.guven")), u.queryByText(line)]).not.toContain(null);
   });
 });

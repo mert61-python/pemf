@@ -45,6 +45,7 @@ import { platformConfirm } from "@/services/apiClient";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, pdfIndir } from "./historyScreenRig";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 
 const depo = { setItem: async () => undefined };
 
@@ -101,7 +102,7 @@ async function ekran() {
 }
 
 describe("TreatmentHistoryScreen", () => {
-  it("TR: liste, durum rozetleri, satır özeti, düğmeler (SHP-10: gün başlığı + saat, Seç + Dışa aktar ▾, satırda PDF + ⋮)", async () => {
+  it("TR: liste, durum rozetleri, satır özeti, düğmeler (SHP-10: gün başlığı + saat, Seç + Dışa aktar, satırda PDF + ⋮)", async () => {
     const u = await ekran();
     await disaAktarMenusunuAc(u);
     await digerMenusunuAc(u, 1);
@@ -117,7 +118,7 @@ describe("TreatmentHistoryScreen", () => {
       "20 dk",
       "10 Hz",
       "Benim Seanslarım",
-      "Dışa aktar ▾",
+      "Dışa aktar",
       "PDF olarak indir · 3 seans",
       "Excel olarak indir · 3 seans",
       "Not",
@@ -155,7 +156,7 @@ describe("TreatmentHistoryScreen", () => {
       "20 min",
       "10 Hz",
       "My Sessions",
-      "Export ▾",
+      "Export",
       "Download as PDF · 3 sessions",
       "Download as Excel · 3 sessions",
       "Note",
@@ -295,6 +296,8 @@ describe("TreatmentHistoryScreen", () => {
 });
 
 describe("SessionDetailModal", () => {
+  beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
+  afterAll(() => setWindow(750, 1334, 2));
   const DETAY = (ek: Record<string, unknown> = {}) => ({
     session: {
       id: 7,
@@ -323,6 +326,7 @@ describe("SessionDetailModal", () => {
     mockDetay = DETAY();
     const u = render(<SessionDetailModal visible sessionId={7} onClose={() => {}} />);
     await waitFor(() => expect(metin(u)).toContain("Tekir"));
+    expect(u.getByTestId("seans-detay-close").props.accessibilityLabel).toBe(i18n.language === "en" ? "Close" : "Kapat");
     return metin(u);
   };
 
@@ -330,7 +334,6 @@ describe("SessionDetailModal", () => {
     const m = await ac();
     for (const s of [
       "Seans Detayı",
-      "Kapat",
       "Tamamlandı",
       "Tarih",
       "Saat",
@@ -358,7 +361,7 @@ describe("SessionDetailModal", () => {
       // D6.24 (B-6.11): bayat "STM bobinleri (1-5) … sensörü içermez" notu gerçeğe indirildi (TR DEĞİŞTİ — RAPOR_C1).
       "Not: sıcaklık ve alan yalnız sensör takılı bobinlerde ölçülür; ölçülmeyen değerler boş (—) görünür.",
       "* Alan (ölçülen): ×5 düzeltildi. Eski cihaz yazılımı alanı yaklaşık 5 kat büyük ölçüyordu; özgün değer kayıtta saklıdır.",
-      "⚠️ Bu seans, sistemden çıkarılmış ESP donanımına ait satırlar içeriyor (bobin 8 dahil). Sistem 7 bobinlidir; o satırlar GEÇMİŞ kayıttır ve gerçekten uygulandıkları doğrulanmamıştır. Yeni seanslarda bu satırlar oluşmaz.",
+      "Bu seans, sistemden çıkarılmış ESP donanımına ait satırlar içeriyor (bobin 8 dahil). Sistem 7 bobinlidir; o satırlar GEÇMİŞ kayıttır ve gerçekten uygulandıkları doğrulanmamıştır. Yeni seanslarda bu satırlar oluşmaz.",
       "Sıcaklık Grafiği",
     ]) {
       expect(m).toContain(s);
@@ -370,7 +373,6 @@ describe("SessionDetailModal", () => {
     const m = await ac();
     for (const s of [
       "Session Details",
-      "Close",
       "Completed",
       "Date",
       "Time",
@@ -397,7 +399,7 @@ describe("SessionDetailModal", () => {
       "ESP (removed)",
       "Note: temperature and field are measured only on coils with a sensor attached; values that were not measured appear empty (—).",
       "* Field (measured): ×5 düzeltildi. The old device firmware measured the field about 5 times too large; the original value is kept in the record.",
-      "⚠️ This session contains rows belonging to the ESP hardware that was removed from the system (including coil 8). The system has 7 coils; those rows are HISTORICAL records and it has not been verified that they were actually applied. These rows are not created in new sessions.",
+      "This session contains rows belonging to the ESP hardware that was removed from the system (including coil 8). The system has 7 coils; those rows are HISTORICAL records and it has not been verified that they were actually applied. These rows are not created in new sessions.",
       "Temperature Chart",
     ]) {
       expect(m).toContain(s);

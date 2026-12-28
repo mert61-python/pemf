@@ -100,6 +100,7 @@ describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski k
     "KRİTİK (%s, operatörsüz cihaz): onay sahibi yazılmamış eski kayıtların da gideceğini söyler; istek oturum kimliğiyle gider",
     async (mod, kapsam) => {
       await kur(mod, "sahip@ev.com", []);
+      if (mod === "pet_owner") await s.testIdTikla("ai-suzgec"); // hayvan sahibinde "Seç" listenin "⋮" menüsünde
       if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
       await s.tikla("Kendi AI analiz geçmişimi sil");
       await s.bosalt(10);

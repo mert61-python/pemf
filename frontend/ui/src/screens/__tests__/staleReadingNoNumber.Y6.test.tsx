@@ -7,7 +7,7 @@
  * donmuş kalır (bobin 6: 45.0 °C / 1.80 mT). Panel ve Sensör ekranı `measuredFields`e bakıyordu; şu yüzeyler bakmıyordu:
  *   - KPI "Ort. Sıcaklık" (`hesaplaOrtSicaklik`, ölçüt `objectTemp > 0`) → 60 sn'dir gelmeyen 45 °C canlı ortalama;
  *   - Ana Ekran `CoilCard` → bayat "45.0 C" / "1.80 mT"; hiç sıcaklık ölçmeyen STM bobini 1 → "0.0 C" (Y6);
- *   - KPI "Bobin Detayları" tablosu → bayat / ölçülmemiş sıcaklık, alan, akım.
+ *   - Raporlar "Bobinler" tablosu → bayat / ölçülmemiş sıcaklık, alan, akım.
  * `measuredFields` YOKSA (eski backend / aparat) eski davranış korunur (bkz. `utils/fieldRead`).
  */
 jest.mock("@/services/apiClient", () => ({
@@ -37,6 +37,7 @@ import React from "react";
 import { render, waitFor } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
 import { CoilCard } from "@/components/domain/CoilCard";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen, hesaplaOrtSicaklik } from "@/screens/KpiDashboardScreen";
 
 // Backend'in D1.67 süpürgesinden sonraki bobin 6 anlık görüntüsü: sıcaklık/alan 60 sn'dir gelmiyor → liste boş,
@@ -98,6 +99,7 @@ async function kpiTablosu(coils: any[], gecmis: any = {}) {
     // CH4 · Y154: akım sensörü varsayılan KAPALI ("A" sütunu yok); bu kapının akım karşıtı yalnız bayrak AÇIKKEN geçerli.
     akimOlcumu: true,
   };
+  setWindow(1280); // bobin tablosu geniş düzende açık durur
   const u = render(<KpiDashboardScreen />);
   await waitFor(() => expect(apiGet).toHaveBeenCalled());
   return u;
@@ -107,17 +109,17 @@ it("KRİTİK KPI tablosu: bayat bobin 6 satırında 45.0 / 1.80 YOK; ölçmeyen 
   // sensorHistory'nin SON noktası da bayattır (sensör sustuğundan beri yeni nokta gelmedi).
   const u = await kpiTablosu([akimli1, bayat6], { 6: [{ t: 1, objectTemp: 45.0, magneticMt: 1.8, currentA: 0 }] });
   const metin = duz(u.toJSON());
-  const tablo = metin.slice(metin.indexOf("Bobin Detayları"));
-  expect(tablo).not.toMatch(/45\.0/);
-  expect(tablo).not.toMatch(/1\.80/);
-  expect(tablo).not.toMatch(/\b0\.0\b/); // bobin 1 sıcaklığı ölçülmüyor
-  expect(tablo).toMatch(/1\.234/); // KARŞIT (aynı satır): bobin 1'in ÖLÇÜLEN akımı görünür
+  const tablo = metin.slice(metin.indexOf("Bobinler"));
+  expect(tablo).not.toMatch(/45,0/);
+  expect(tablo).not.toMatch(/1,80/);
+  expect(tablo).not.toMatch(/\b0,0/); // bobin 1 sıcaklığı ölçülmüyor
+  expect(tablo).toMatch(/1,234 A/); // KARŞIT (aynı satır): bobin 1'in ÖLÇÜLEN akımı görünür
 });
 
 it("KARŞIT KPI tablosu: taze ölçülen bobin 6 değerleri görünür", async () => {
   const u = await kpiTablosu([taze6]);
   const metin = duz(u.toJSON());
-  const tablo = metin.slice(metin.indexOf("Bobin Detayları"));
-  expect(tablo).toMatch(/45\.0/);
-  expect(tablo).toMatch(/1\.80/);
+  const tablo = metin.slice(metin.indexOf("Bobinler"));
+  expect(tablo).toMatch(/45,0 °C/);
+  expect(tablo).toMatch(/1,80 mT/);
 });

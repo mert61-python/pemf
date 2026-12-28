@@ -110,6 +110,7 @@ describe("INC-D-69 (7) — ev sahibi ayrıntısında yüz doğrulanamadı uyarı
   it("KARŞIT: veterinerde ayrı uyarı satırı YOK (teknik ayrıntı satırı AYNEN)", async () => {
     const u = await ac({ nokta_gorunurlugu_dogrulanmadi: true });
     expect(u.queryByTestId("ai-nokta-uyarisi-9")).toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("ai-olcumler-9")); });
     expect(u.queryByText(T("ai.ckd.secenek.evet"))).not.toBeNull();
   });
 });

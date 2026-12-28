@@ -1,0 +1,68 @@
+// Author: mertaygn, cglrgrkn
+import { cloneElement, isValidElement, type ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { CircleCheck, Info, TriangleAlert } from "lucide-react-native";
+import { Button, type ButtonProps } from "@/components/ui/Button";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
+
+export type NoticeTone = "info" | "good" | "warn" | "danger";
+
+const TONES: Record<NoticeTone, { background: string; border: string; text: string; icon: string; symbol: ReactNode }> = {
+  info: { background: colors.surface, border: colors.line, text: colors.text, icon: colors.accent, symbol: <Info /> },
+  good: { background: colors.goodSoft, border: colors.good, text: colors.good, icon: colors.good, symbol: <CircleCheck /> },
+  warn: { background: colors.warnSoft, border: colors.warnLine, text: colors.warn, icon: colors.warn, symbol: <TriangleAlert /> },
+  danger: { background: colors.dangerSoft, border: colors.dangerLine, text: colors.dangerText, icon: colors.dangerText, symbol: <TriangleAlert /> },
+};
+
+export interface NoticeProps {
+  /** Ne oldu ve ne yapılacak, tek cümle. */
+  text: string;
+  tone?: NoticeTone;
+  /** Verilmezse türün simgesi. */
+  icon?: ReactNode;
+  /** Sağdaki düğme; yer daralınca alta iner. */
+  action?: ReactNode;
+  testID?: string;
+}
+
+/** Ekrandaki uyarı / bilgi şeridi (tasarım s. 5). Uyarı ve hata, belirdiği an ekran okuyucuya duyurulur. */
+export function Notice({ text, tone = "info", icon, action, testID }: NoticeProps) {
+  const s = useDesignStyles(createStyles);
+  const c = TONES[tone];
+  const urgent = tone === "warn" || tone === "danger";
+  return (
+    <View
+      style={[s.notice, { backgroundColor: c.background, borderColor: c.border }]}
+      accessibilityRole={urgent ? "alert" : undefined}
+      testID={testID}
+    >
+      <View style={s.main}>
+        {tintIcon(icon ?? c.symbol, c.icon, s.icon.width)}
+        <Text style={[s.text, { color: c.text }]}>{text}</Text>
+      </View>
+      {urgent && isValidElement<ButtonProps>(action) && action.type === Button ? cloneElement(action, { edgeColor: c.icon }) : action}
+    </View>
+  );
+}
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    notice: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      alignContent: "center",
+      gap: d.space.md,
+      minHeight: d.control.main + d.space.md,
+      paddingVertical: d.space.sm,
+      paddingHorizontal: d.space.lg,
+      borderWidth: 1,
+      borderRadius: radius.panel,
+    },
+    main: { flex: 1, minWidth: 200, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    icon: { width: d.control.icon + 3 },
+    text: { flex: 1, fontSize: d.type.body },
+  });

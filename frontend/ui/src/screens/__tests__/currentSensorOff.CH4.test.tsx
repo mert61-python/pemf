@@ -37,6 +37,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 import React from "react";
 import { render, waitFor } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
 import { SensorMonitorScreen } from "@/screens/SensorMonitorScreen";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
@@ -80,16 +81,17 @@ describe.each([
     expect(metin).not.toMatch(/1\.234/);
   });
 
-  it("KRİTİK KPI: bobin tablosunda 'A' sütunu ve akım sayısı YOK, 'Anlık Güç' yok", async () => {
+  it("KRİTİK KPI: bobin tablosunda 'Akım' sütunu ve akım sayısı YOK, 'Anlık Güç' yok", async () => {
     (apiGet as jest.Mock).mockResolvedValue({ totalSessions: 3 });
     mockSnap = snap(bayrak);
+    setWindow(1280); // bobin tablosu geniş düzende açık durur
     const u = render(<KpiDashboardScreen />);
     await waitFor(() => expect(apiGet).toHaveBeenCalled());
     const metin = duz(u.toJSON());
-    const tablo = metin.slice(metin.indexOf("Bobin Detayları"));
-    expect(tablo).toMatch(/Bobin/);
-    expect(tablo).not.toMatch(/1\.234/);
-    expect(tablo).not.toMatch(/(^|\s)A(\s|$)/);
+    const tablo = metin.slice(metin.indexOf("Bobinler"));
+    expect(tablo).toMatch(/Bobin 2/);
+    expect(tablo).not.toMatch(/1[.,]234/);
+    expect(tablo).not.toMatch(/Akım/);
     expect(metin).not.toMatch(/Anlık Güç|ANLIK GÜÇ/);
   });
 });
@@ -114,10 +116,11 @@ it("KARŞIT açık (sensör takılıp bayrak açılırsa): Sensörler + KPI akı
   expect(sensor).toMatch(/1\.234 A/);
   expect(sensor).toMatch(/Akım ölçümü yok/);
   (apiGet as jest.Mock).mockResolvedValue({ totalSessions: 3 });
+  setWindow(1280);
   const u = render(<KpiDashboardScreen />);
   await waitFor(() => expect(apiGet).toHaveBeenCalled());
   const metin = duz(u.toJSON());
-  expect(metin.slice(metin.indexOf("Bobin Detayları"))).toMatch(/1\.234/);
+  expect(metin.slice(metin.indexOf("Bobinler"))).toMatch(/1,234 A/);
 });
 
 it("tek kaynak: bayrak yalnız `true` ile açılır", () => {

@@ -1,52 +1,34 @@
 /**
- * KP-4 B1 · src/screens/KpiDashboardScreen.tsx — çubuk grafiğin renk sözleşmesi: grafik kitaplığı ızgara / eksen / etiket için renk
- * işlevini OPAKLIKLA çağırır; çubuk rengi (mor) ve etiket rengi (açık gri) verilen opaklığı uygular, opaklık verilmezse TAM opaktır
- * (koyu zeminde okunurluk — KP-3 "çubuk ince / zar zor seçiliyor" düzeltmesinin renk yarısı).
- * SAHTE: apiClient (ağ sınırı) · grafik kitaplığı (aldığı yapılandırma kaydedilir) · canlı veri / profil bağlamları (KP-3 düzeneği).
+ * KP-4 B1 · Raporlar'daki çubukların renk sözleşmesi: çubuk koyu zeminde net ayrışır (≥ 3:1), üstündeki sayı ve altındaki tarih okunur (≥ 4,5:1);
+ * ikisi de tasarım belirtecinden gelir (KP-3 "çubuk ince / zar zor seçiliyor" düzeltmesinin renk yarısı).
  */
-const mockApiGet = jest.fn();
-jest.mock("@/services/apiClient", () => ({
-  apiGet: (...a: unknown[]) => mockApiGet(...a),
-  apiPost: jest.fn(async () => null),
-  platformAlert: jest.fn(),
-  platformConfirm: jest.fn(async () => true),
-  authHeaders: jest.fn(() => ({})),
-}));
-jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://192.168.1.5:8000/api" } }));
-jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
-jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({
-    snapshot: { gateway: "online", mqtt: "online", stm: "online", coils: [], notifications: [], system: {},
-      activeTreatment: { isActive: false, mode: "Sistem Hazır", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 } },
-    wsConnected: true, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {},
-    unreadCount: 0, markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
-  }),
-}));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
-jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-const mockCubuk: { chartConfig: { color: (o?: number) => string; labelColor: (o?: number) => string } }[] = [];
-jest.mock("react-native-chart-kit", () => ({
-  BarChart: (p: (typeof mockCubuk)[number]) => { mockCubuk.push(p); return null; },
-  PieChart: () => null,
-}));
+import { StyleSheet } from "react-native";
+import { render } from "@testing-library/react-native";
+import { DailySessionsChart } from "@/components/domain/DailySessionsChart";
+import { SessionModeShares } from "@/components/domain/SessionModeShares";
+import { colors } from "@/theme/tokens";
 
-import React from "react";
-import { View } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
-import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
+const isik = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const karsitlik = (a: string, b: string): number => {
+  const [x, y] = [isik(a), isik(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+const stil = (n: { props: { style?: unknown } }) => (StyleSheet.flatten(n.props.style as never) ?? {}) as Record<string, string>;
 
-it("KRİTİK: çubuk ve etiket renkleri kitaplığın verdiği opaklığı uygular; verilmezse tam opak", async () => {
-  mockApiGet.mockImplementation(async (yol: string) => (yol === "/kpi/summary" ? {
-    totalSessions: 3, completedSessions: 3, stoppedSessions: 0, avgDurationMin: 20,
-    last7Days: [{ date: "2026-11-07", count: 3 }], modeDistribution: { Manuel: 3 },
-  } : null));
-  const u = render(<KpiDashboardScreen />);
-  await act(async () => {});
-  const kutular = u.UNSAFE_getAllByType(View).filter((v) => typeof v.props.onLayout === "function");
-  await act(async () => { for (const k of kutular) fireEvent(k, "layout", { nativeEvent: { layout: { width: 320, height: 200 } } }); });
-  const cfg = mockCubuk[mockCubuk.length - 1].chartConfig;
-  expect(cfg.color(0.3)).toBe("rgba(167, 139, 250, 0.3)");
-  expect(cfg.color()).toBe("rgba(167, 139, 250, 1)");
-  expect(cfg.labelColor(0.5)).toBe("rgba(203, 213, 225, 0.5)");
-  expect(cfg.labelColor()).toBe("rgba(203, 213, 225, 1)");
+it("KRİTİK: çubuk zeminden ≥ 3:1, sayı ve tarih ≥ 4,5:1 ayrışır; çubuk 'data' belirtecidir", () => {
+  const u = render(<DailySessionsChart days={[{ date: "2026-11-07", count: 3 }]} />);
+  const cubuk = stil(u.getByTestId("report-day-bar-0")).backgroundColor;
+  expect(cubuk).toBe(colors.data);
+  expect(karsitlik(cubuk, colors.surface)).toBeGreaterThanOrEqual(3);
+  expect(karsitlik(stil(u.getByText("3")).color, colors.surface)).toBeGreaterThanOrEqual(4.5);
+  expect(karsitlik(stil(u.getByText("07.11", { includeHiddenElements: true })).color, colors.surface)).toBeGreaterThanOrEqual(4.5);
+});
+
+it("KRİTİK: mod çubuğunun dolusu boş kısmından ≥ 3:1 ayrışır", () => {
+  const u = render(<SessionModeShares modes={[{ mode: "Manuel", count: 3, percent: 75 }, { mode: "Otomatik", count: 1, percent: 25 }]} />);
+  const dolu = u.getByTestId("report-mode-bar-0");
+  expect(karsitlik(stil(dolu).backgroundColor, stil(dolu.parent!.parent as never).backgroundColor)).toBeGreaterThanOrEqual(3);
 });

@@ -47,8 +47,10 @@ jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: async () => ({ gr
 // (kabuk, ACİL DURDUR, Toast, açılış kapısı, modallar) her test dosyasına aynı mock kopyalanır
 // hâle gelmişti — tek yerden sıfır inset veriliyor.
 // ⚠️ Çentik/inset DAVRANIŞINI ölçen testler kendi `jest.mock`'unu yazar; dosya bazlı mock BUNU EZER.
+// Web testleri (`react-native` → `react-native-web`): paketin yerel girişi orada yüklenemez (TurboModuleRegistry yok) → yalnız sıfır inset verilir.
 jest.mock("react-native-safe-area-context", () => {
-  const gercek = jest.requireActual("react-native-safe-area-context");
+  const web = !require("react-native").TurboModuleRegistry;
+  const gercek = web ? { SafeAreaProvider: ({ children }: { children?: unknown }) => children } : jest.requireActual("react-native-safe-area-context");
   return {
     ...gercek,
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),

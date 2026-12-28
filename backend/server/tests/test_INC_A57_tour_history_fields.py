@@ -24,6 +24,8 @@ DEPO = ARAYUZ / "tutorial" / "tourCard.ts"
 OKUYANLAR = (
     "screens/TreatmentHistoryScreen.tsx",
     "components/domain/SessionDetailModal.tsx",
+    "components/domain/SessionHistoryRow.tsx",
+    "components/domain/SessionSummaryPanel.tsx",
     "components/domain/PatientPage.tsx",
     "screens/DashboardScreen.tsx",
     "utils/sessionPatient.ts",

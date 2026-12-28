@@ -206,7 +206,8 @@ const METNIN_OGELERI: Record<string, () => Element[][]> = {
   "v2.a4": () => [etiketli(i18n.t("hasta.form.yasEtiketi")), kimlikli("hasta-yas-birimi-ay")],
   "v2.a6": () => [yazili(i18n.t("ogreticiVeteriner.v2.ornekAd"))],
   "v4.a1": () => [Array.from(document.querySelectorAll(`[placeholder="${i18n.t("seans.gecmis.araPlaceholder")}"]`))],
-  "v4.a3": ayrinti,
+  "v4.a3": () => [i18n.t("kontrol.sinir.sure"), i18n.t("seans.detay.mod")].map((m) => yazili(m).filter((el) => el.closest('[data-testid="gecmis-ozet-paneli"]'))),
+  "v4.a3k": () => ayrinti().slice(1), // bobinler + iki grafik; süre özette söylendi
   "vt4.a3": ayrinti,
   "v6.a2": () => [yazili(KOD)],
   "v7.a2": () => [yazili(i18n.t("kontrol.sablon.kaydedilecek"))],

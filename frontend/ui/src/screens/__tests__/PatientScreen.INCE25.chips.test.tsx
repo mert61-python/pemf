@@ -39,6 +39,7 @@ import i18n from "i18next";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { ARASTIRMA, HASTA, VET, type Kip } from "./patientScreenRig";
+import { openPatient } from "./patientSheet";
 
 async function duzenle(kip: Kip, ek: Record<string, string>) {
   mockKip = kip;
@@ -46,11 +47,13 @@ async function duzenle(kip: Kip, ek: Record<string, string>) {
   mockApiGet.mockImplementation(async (yol: string) => (yol === "/patients" ? { status: "success", data: [HASTA("h1", "Mia", ek)] } : null));
   const u = render(<PatientScreen />);
   await act(async () => {});
+  await openPatient(u, "Mia");
   fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
   return u;
 }
 const secili = (u: Awaited<ReturnType<typeof duzenle>>, id: string) => !!u.getByTestId(id).props.accessibilityState?.selected;
-const tur = (u: Awaited<ReturnType<typeof duzenle>>) => u.getByLabelText(i18n.t("hasta.form.turEtiketi")).props.value;
+/** Yazı kutusu yalnız "Diğer"de çizilir; hazır türde yoktur (undefined). */
+const tur = (u: Awaited<ReturnType<typeof duzenle>>) => u.queryByPlaceholderText(i18n.t("hasta.form.turYer"))?.props.value;
 
 afterEach(async () => {
   __bayrakTestiAyarla(null);
@@ -65,10 +68,10 @@ describe("INC-E-25 (3) — tür çipi", () => {
     expect(tur(u)).toBe("");
     expect([secili(u, "hasta-tur-kedi"), secili(u, "hasta-tur-diger")]).toEqual([false, true]);
     fireEvent.press(u.getByTestId("hasta-tur-kedi"));
-    expect([tur(u), secili(u, "hasta-tur-kedi"), secili(u, "hasta-tur-diger")]).toEqual(["Kedi", true, false]);
-    // bilinen çip "Diğer" seçimini KAPATIR: kutu sonra elle silinirse "Diğer" kendiliğinden seçili GÖRÜNMEZ
-    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "");
-    expect([secili(u, "hasta-tur-kedi"), secili(u, "hasta-tur-diger")]).toEqual([false, false]);
+    expect([tur(u), secili(u, "hasta-tur-kedi"), secili(u, "hasta-tur-diger")]).toEqual([undefined, true, false]);
+    // tür zorunlu: ikinci basış seçimi KALDIRMAZ
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
+    expect([secili(u, "hasta-tur-kedi"), secili(u, "hasta-tur-diger")]).toEqual([true, false]);
   });
 
   it("KRİTİK: dilden bağımsız — TR'de kaydedilen 'Kedi' EN arayüzde 'Cat' çipiyle etkin ('Other' DEĞİL); TR'de 'cat' → 'Kedi'", async () => {
@@ -106,7 +109,8 @@ describe("INC-E-25 (9) — araştırma grup çipleri", () => {
     expect(u.queryByText("Deney")).toBeNull();
     expect([secili(u, "hasta-grup-kontrol"), secili(u, "hasta-grup-deney")]).toEqual([true, false]);
     fireEvent.press(u.getByTestId("hasta-grup-deney"));
-    expect(u.getByLabelText(i18n.t("hasta.form.grupEtiketi")).props.value).toBe("Deney grubu");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1", owner: "Deney grubu" });
   });
 
   it("EN: 'Experimental group' / 'Control group'; TR'de kaydedilen 'Deney grubu' EN'de 'Experimental group' çipiyle etkin", async () => {

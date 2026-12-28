@@ -35,6 +35,7 @@ import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { profilSozlugu } from "@/utils/profileTerms";
 import { Sahne, sahteSunucu, type Istek } from "../../context/__tests__/operatorRig";
+import { openPatientWeb } from "./patientSheetWeb";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const SK = () => profilSozlugu({ petOwner: false, researcher: false });
@@ -121,6 +122,7 @@ it("kimliksiz eski kayıt: kart çizilir; düzenle eksik alanları boş yükler;
   ];
   await kur();
   expect(metinVar("Eski")).toBe(true);
+  await openPatientWeb(s, "Eski");
   await s.tikla(T("hasta.liste.duzenleEtiketi", { name: "Eski" }));
   expect((s.etiket(T("hasta.form.adEtiketi")) as HTMLInputElement).value).toBe("Eski");
   for (const alan of ["hasta.form.irkEtiketi", "hasta.form.yasEtiketi", "hasta.form.kiloEtiketi", "hasta.form.sahipEtiketi"]) {
@@ -128,7 +130,7 @@ it("kimliksiz eski kayıt: kart çizilir; düzenle eksik alanları boş yükler;
   }
   await bekleBas(() => s.metneTikla(T("ayarlar.iptal")));
   ozel = (yol, _g, y) => (y === "POST" && yol === "/patients/delete_bulk" ? [200, { status: "success" }] : undefined);
-  await bekleBas(() => s.metneTikla(T("hasta.liste.sec")));
+  await bekleBas(() => s.tikla(T("hasta.liste.sec")));
   await s.testIdTikla("hasta-secim-Eski");
   await bekleBas(() => s.testIdTikla("hasta-secim-cubugu-sil"));
   const giden = postlar("/patients/delete_bulk");

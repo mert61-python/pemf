@@ -6,6 +6,7 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 
+import { setActiveProfile } from "@/services/activeProfile";
 import { AiReviewControls, ReviewBadge } from "../AiReviewControls";
 
 const setup = (over: Partial<React.ComponentProps<typeof AiReviewControls>> = {}) => {
@@ -71,6 +72,18 @@ describe("AiReviewControls", () => {
     fireEvent.press(getByLabelText("AI sonucunu onayla"));
     expect(onSubmit).not.toHaveBeenCalled();
   });
+});
+
+it("araştırma profilinde red formu ve karar araştırmacının sözüyle", () => {
+  setActiveProfile("researcher");
+  try {
+    const u = setup({ status: "rejected" });
+    expect(u.getByText("Araştırmacı reddetti")).toBeTruthy();
+    fireEvent.press(u.getByLabelText("AI sonucunu reddet"));
+    expect(u.getByPlaceholderText("Örn. görüntüyle uyuşmuyor")).toBeTruthy();
+  } finally {
+    setActiveProfile(null);
+  }
 });
 
 describe("ReviewBadge", () => {

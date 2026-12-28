@@ -87,10 +87,11 @@ async function kur(mod: UserMode, oturum: string) {
   await s.bosalt(10);
 }
 
-/** Hasta çiplerinin etiketleri: "Filtre: Tüm hastalar" ile modül satırının "Filtre: Tümü" çipi ARASINDAKİ çipler (ortak Chip
- *  erişilebilirlik etiketi "Filtre: <etiket>"). */
-function hastaCipleri(): string[] {
-  const etiketler = Array.from(document.querySelectorAll('[role="button"]')).map((e) => e.getAttribute("aria-label") || "");
+/** Hasta süzgecinin seçenekleri: "Filtre: Tüm hastalar" ile modüllerin "Filtre: Tümü" seçeneği ARASINDAKİLER. Hayvan sahibinde sekme, hekimde
+ *  süzgeç menüsündedir (menü açık kalır). */
+async function hastaCipleri(): Promise<string[]> {
+  if (!document.querySelector('[aria-label^="Filtre: "]')) await s.testIdTikla("ai-suzgec");
+  const etiketler = Array.from(document.querySelectorAll('[aria-label^="Filtre: "]')).map((e) => e.getAttribute("aria-label") || "");
   const bas = etiketler.findIndex((e) => /^Filtre: Tüm (hastalar|hayvanlarım)$/.test(e)); // BG43: ev sahibinde "hayvanlarım"
   if (bas < 0) return [];
   const son = etiketler.indexOf("Filtre: Tümü", bas);
@@ -100,14 +101,14 @@ function hastaCipleri(): string[] {
 it("KRİTİK D2.71 (B-6.18 · O-B.2): ev sahibi başka hekimin hastasının ADINI çipte GÖRMEZ", async () => {
   await kur("pet_owner", "sahip@ev.com");
   expect(s.metin()).toContain("FGS 2/10"); // ARA: gerçek yanıt yüklendi, kendi kayıtları görünüyor
-  expect(hastaCipleri().length).toBeGreaterThan(0);
-  expect(hastaCipleri().some((c) => c.includes("Pamuk"))).toBe(false);
+  expect((await hastaCipleri()).length).toBeGreaterThan(0);
+  expect((await hastaCipleri()).some((c) => c.includes("Pamuk"))).toBe(false);
   expect(s.metin()).not.toContain("Pamuk");
 });
 
 it("KRİTİK D2.71 (B-6.20): aynı adlı iki hayvan AYRI çip; biri seçilince yalnız ONUN kayıtları (kimlikle süzülür)", async () => {
   await kur("pet_owner", "sahip@ev.com");
-  const mia = hastaCipleri().filter((c) => c.startsWith("Mia"));
+  const mia = (await hastaCipleri()).filter((c) => c.startsWith("Mia"));
   expect(new Set(mia).size).toBe(3); // iki kimlik + kimliksiz eski kayıt — üçü ayrı ve ayırt edilebilir
   const m1 = mia.find((c) => c.includes("4a11"));
   expect(m1).toBeDefined();
@@ -121,19 +122,21 @@ it("KRİTİK D2.71 (B-6.20): aynı adlı iki hayvan AYRI çip; biri seçilince y
 
 it("KRİTİK D2.71 (kapsam, hekim): \"Benim\" kapsamında hekim YALNIZ kendi hastasının çipini görür", async () => {
   await kur("veterinarian", "dr.b@klinik.com");
-  expect(hastaCipleri()).toEqual(["Pamuk"]);
+  expect(await hastaCipleri()).toEqual(["Pamuk"]);
   await s.tikla("Filtre: Pamuk");
   expect(s.metin()).toContain("1 kayıt (filtreli)");
 });
 
 it("KARŞIT D2.71: hekim \"Tüm Klinik\"e geçince kliniğin TÜM hastaları çipte (A-01/A-28 açık model) — aynı adlılar ayrı", async () => {
   await kur("veterinarian", "dr.b@klinik.com");
+  await s.testIdTikla("ai-suzgec");
   await s.tikla("Tüm klinik analizleri");
-  const cipler = hastaCipleri();
+  const cipler = await hastaCipleri();
   expect(cipler).toContain("Pamuk");
   expect(cipler.filter((c) => c.startsWith("Mia"))).toHaveLength(3);
   await s.tikla("Filtre: Pamuk");
+  await s.testIdTikla("ai-suzgec");
   await s.tikla("Benim analizlerim");
-  expect(hastaCipleri()).toEqual(["Pamuk"]); // seçili çip kapsamda kalıyor → süzgeç korunur
+  expect(await hastaCipleri()).toEqual(["Pamuk"]); // seçili çip kapsamda kalıyor → süzgeç korunur
   expect(s.metin()).toContain("1 kayıt (filtreli)");
 });

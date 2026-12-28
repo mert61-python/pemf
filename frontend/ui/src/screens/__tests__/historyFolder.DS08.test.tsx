@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * DS-08 (K-d43) — Seans Geçmişi › "Dışa aktar ▾" menüsünde TEK "📂 Klasörü aç": raporlar (Y342) ve seans CSV'leri (Y331) aynı üst klasörde
+ * DS-08 (K-d43) — Seans Geçmişi › "Dışa aktar" menüsünde TEK "Klasörü aç": raporlar (Y342) ve seans CSV'leri (Y331) aynı üst klasörde
  * (`~/PEMF Vet`). Yalnız sunucu bu bilgisayardayken çizilir; uzak istemciye yol söylenir. Sonuç her durumda bildirilir. Yeni kaydedilen
  * raporun yanındaki "Klasörü aç" ise doğrudan Raporlar klasörünü açar.
  */
@@ -71,7 +71,7 @@ it("menüde tek klasör satırı var; üst klasörü açtırır ve yolu söyler"
   mockYanit = { status: "success", yol: YOL };
   const u = await ekran();
   await disaAktarMenusunuAc(u);
-  expect(u.getAllByText("📂 Klasörü aç")).toHaveLength(1);
+  expect(u.getAllByText("Klasörü aç")).toHaveLength(1);
   expect(u.getByTestId("gecmis-klasor").props.accessibilityLabel).toBe("Raporların ve seans CSV dosyalarının klasörünü bu bilgisayarda aç");
   await act(async () => { fireEvent.press(u.getByTestId("gecmis-klasor")); });
   expect(mockApiPost.mock.calls).toEqual([["/history/pemf_vet_klasoru/ac", {}, null]]);
@@ -119,7 +119,7 @@ it("EN: etiket ve bildirim İngilizce", async () => {
   mockYanit = { status: "success", yol: YOL };
   const u = await ekran();
   await disaAktarMenusunuAc(u);
-  expect(u.getByText("📂 Open folder")).toBeTruthy();
+  expect(u.getByText("Open folder")).toBeTruthy();
   await klasoruAc(u);
   expect(mockToast).toHaveBeenLastCalledWith(`PEMF Vet folder opened: ${YOL}`, "success");
 });

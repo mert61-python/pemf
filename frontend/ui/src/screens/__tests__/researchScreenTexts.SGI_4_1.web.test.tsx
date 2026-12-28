@@ -95,7 +95,9 @@ async function metin(ekran: EkranAdi, mod: UserMode): Promise<string> {
   );
   await s.ilerlet(50);
   await s.bosalt(10);
-  return document.body.textContent || "";
+  if (ekran === "ai") await s.testIdTikla("ai-suzgec"); // hasta / örnek süzgeci menüde
+  // Telefonda araç düğmeleri yalnız simge: adları (aria-label) da ekranın metnidir.
+  return [document.body.textContent, ...[...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))].join("\n");
 }
 
 // [ekran, veteriner metni (AYNEN kalmalı), araştırma metni]
@@ -103,7 +105,8 @@ const BEKLENEN: [EkranAdi, string, string][] = [
   // R243 E:G5-H SHP-12 d: Hastalar ekranının kendi "… Veritabanı" başlığı kaldırıldı (kabuk başlığıyla İKİNCİ başlıktı) — ekranın profil
   // dili aşağıdaki "Yeni … Kayıt" satırıyla ölçülmeye devam eder.
   ["hasta", "Yeni Hasta Kayıt", "Yeni Örnek Kaydı"],
-  ["seans", "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar.", "Örneklerinize ait geçmiş seans kayıtları ve raporlamalar."],
+  // TG2e: ekranın giriş cümlesi kalktı → profil dili arama kutusunun adında ölçülür.
+  ["seans", "Hasta, Not veya Tarih ara...", "Örnek, not veya tarih ara..."],
   ["ai", "Tüm hastalar", "Tüm örnekler"],
 ];
 

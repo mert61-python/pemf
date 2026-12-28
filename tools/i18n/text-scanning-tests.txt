@@ -238,7 +238,7 @@ backend/server/tests/test_clamp_doc_three_way_split_D6_04.py :: backend/server/s
 backend/server/tests/test_root_anchor_free_of_depth.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/reports/pdf_report_generator.py
 backend/server/tests/test_console_window.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/hidden_process.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/security/secrets_manager.py
 backend/server/tests/test_blind_handler_classifier_stack_info_dead_path_E2313.py :: backend/server/src/pemf_backend/backend_service.py
-frontend/ui/tests/test_kpi_chart_gate.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx
+frontend/ui/tests/test_kpi_chart_gate.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/components/domain/DailySessionsChart.tsx
 backend/server/tests/test_usage_counter_skips_DEV_rows_D6_13.py :: backend/server/src/pemf_backend/network/sync_worker.py
 backend/server/tests/test_recovery_EXE_path_as_launcher_no_full_key_print_E238.py :: launcher/core/src/install.rs launcher/core/src/platform.rs
 backend/server/tests/test_recovery_code_on_same_text_change_E2_1_9.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py

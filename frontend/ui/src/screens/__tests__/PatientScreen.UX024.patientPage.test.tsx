@@ -58,10 +58,10 @@ async function ekran(kip: Kip) {
   await act(async () => {});
   return u;
 }
-const ac = async (u: Awaited<ReturnType<typeof ekran>>, id = "h1", acilmali = true) => {
+const ac = async (u: Awaited<ReturnType<typeof ekran>>, id = "h1") => {
   await act(async () => { fireEvent.press(u.getByTestId(`hasta-kart-${id}`)); });
   await act(async () => {});
-  if (acilmali) expect(u.queryByTestId("hasta-sayfasi")).not.toBeNull();
+  expect(u.queryByTestId("hasta-sayfasi")).not.toBeNull();
 };
 
 beforeEach(() => {
@@ -83,8 +83,7 @@ describe("UX-024 — hasta sayfası", () => {
     await ac(u);
     const s = within(u.getByTestId("hasta-sayfasi"));
     expect(s.getByText("Mia")).toBeTruthy();
-    expect(s.getByText(`${T("hasta.kart.sahip")}Ayşe`)).toBeTruthy();
-    expect(s.getByText(T("hasta.kart.kilo", { kilo: "4" }))).toBeTruthy();
+    for (const metin of [T("hasta.kart.sahipAdi"), "Ayşe", T("hasta.kart.kiloAdi"), "4 kg", T("hasta.form.yasEtiketi"), "3 yıl"]) expect(s.getByText(metin)).toBeTruthy();
     expect(mockApiGet).toHaveBeenCalledWith("/history/?limit=50", null, { silent: true });
     expect(s.queryByTestId("hasta-sayfasi-seans-2")).toBeNull(); // Pamuk'un seansı YOK
     expect(s.getAllByTestId(/^hasta-sayfasi-seans-/)).toHaveLength(HASTA_SAYFASI_SEANS);
@@ -127,6 +126,7 @@ describe("UX-024 — hasta sayfası", () => {
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-duzenle")); });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     expect(u.queryByDisplayValue("Mia")).not.toBeNull(); // düzenleme formu hastanın adıyla açıldı
+    await act(async () => { fireEvent.press(u.getByText(T("ayarlar.iptal"))); });
     await ac(u, "h2");
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
@@ -140,7 +140,7 @@ describe("UX-024 — hasta sayfası", () => {
     const s = within(u.getByTestId("hasta-sayfasi"));
     expect(s.queryByTestId("hasta-sayfasi-seanslar")).toBeNull();
     expect(s.queryByTestId("hasta-sayfasi-baslat")).toBeNull();
-    expect(s.queryByText(new RegExp(T("hasta.kart.sahip")))).toBeNull(); // kendi hayvanında "Sahip:" satırı yok (UX-058)
+    expect(s.queryByText(T("hasta.kart.sahipAdi"))).toBeNull(); // kendi hayvanında "Sahip" satırı yok (UX-058)
     expect(mockApiGet.mock.calls.some((c) => String(c[0]).startsWith("/history/"))).toBe(false);
   });
 
@@ -149,7 +149,7 @@ describe("UX-024 — hasta sayfası", () => {
     const u = await ekran(ARASTIRMA);
     await ac(u);
     expect(within(u.getByTestId("hasta-sayfasi")).getByText(T("hasta.sayfa.seansYokBenim"))).toBeTruthy(); // varsayılan kapsam "Benim"
-    expect(within(u.getByTestId("hasta-sayfasi")).getByText(T("hasta.kart.grup", { grup: "Ayşe" }))).toBeTruthy();
+    expect(within(u.getByTestId("hasta-sayfasi")).getByText("Ayşe")).toBeTruthy(); // Grup
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
     mockSeanslar = null;
     await ac(u);
@@ -160,12 +160,13 @@ describe("UX-024 — hasta sayfası", () => {
     mockHastalar = [HASTA("h1", "Mia"), HASTA("", "Zeytin"), HASTA("", "")];
     const u = await ekran(VET);
     await act(async () => { fireEvent.press(u.getByText(T("hasta.liste.sec"))); });
-    await ac(u, "h1", false);
+    const sec = (k: string) => act(async () => { fireEvent.press(u.getByTestId(`hasta-secim-${k}`)); });
+    await sec("h1");
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     expect(u.getByTestId("hasta-secim-h1").props.accessibilityState).toMatchObject({ checked: true });
-    await ac(u, "Zeytin", false);
+    await sec("Zeytin");
     expect(u.getByTestId("hasta-secim-Zeytin").props.accessibilityState).toMatchObject({ checked: true });
-    await ac(u, "", false);
+    await sec("");
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
   });
 
@@ -174,26 +175,23 @@ describe("UX-024 — hasta sayfası", () => {
     const v = await ekran(VET);
     await ac(v);
     const s = within(v.getByTestId("hasta-sayfasi"));
-    expect(s.getByText(`${T("hasta.kart.sahip")}${T("hasta.kart.belirtilmemis")}`)).toBeTruthy();
-    // INC-D-70 (TD-4): RNTL metni sadeleştirir (kenar + yinelenen boşluk) → satır BAŞI sözcüğüyle aranır; Yaş da ölçülür
-    const satirBasi = (k: string, d: string) => new RegExp(`^${T(k, { [d]: "" }).split(":")[0]}:`);
-    expect(s.queryByText(satirBasi("hasta.kart.kilo", "kilo"))).toBeNull();
-    expect(s.queryByText(satirBasi("hasta.kart.yas", "yas"))).toBeNull();
+    expect(s.getByText(T("hasta.kart.belirtilmemis"))).toBeTruthy();
+    const [kilo, yas, grup] = [T("hasta.kart.kiloAdi"), T("hasta.form.yasEtiketi"), T("hasta.form.grupEtiketi")];
+    expect([s.queryByText(kilo), s.queryByText(yas)]).toEqual([null, null]);
     v.unmount();
     mockHastalar = [HASTA("h1", "Mia", { weight: "4", age: "7" })];
     const w = await ekran(VET);
     await ac(w);
     const dolu = within(w.getByTestId("hasta-sayfasi"));
-    expect(dolu.queryByText(satirBasi("hasta.kart.kilo", "kilo"))).not.toBeNull(); // ölçütün kendisi satırı GÖRÜR
-    expect(dolu.queryByText(satirBasi("hasta.kart.yas", "yas"))).not.toBeNull();
+    expect([dolu.queryByText(kilo), dolu.queryByText(yas)]).not.toContain(null); // ölçütün kendisi satırı GÖRÜR
     w.unmount();
     mockHastalar = [HASTA("h1", "Mia", { owner: "", vet_contact: "", species: "", breed: "" }), HASTA("h2", "Pamuk", { vet_contact: "Kontrol grubu" })];
     const a = await ekran(ARASTIRMA);
     await ac(a);
-    expect(within(a.getByTestId("hasta-sayfasi")).queryByText(satirBasi("hasta.kart.grup", "grup"))).toBeNull();
+    expect(within(a.getByTestId("hasta-sayfasi")).queryByText(grup)).toBeNull();
     await act(async () => { fireEvent.press(a.getByTestId("hasta-sayfasi-kapat")); });
     await ac(a, "h2");
-    expect(within(a.getByTestId("hasta-sayfasi")).queryByText(T("hasta.kart.not", { not: "Kontrol grubu" }))).not.toBeNull();
+    expect(within(a.getByTestId("hasta-sayfasi")).queryByText("Kontrol grubu")).not.toBeNull(); // Not
   });
 
   it("son yapay zekâ sonucu (varsa) sayfada; sayfa kapanınca geç gelen seans yanıtı yazılmaz", async () => {
@@ -295,6 +293,62 @@ describe("INC-D-69 (2) — kimlik düşünce açık hasta sayfası KAPANIR (Y103
     await act(async () => { bitir([SEANS(1, "Mia")]); });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     expect(sayfadakiler(u)).toEqual([]);
+  });
+});
+
+describe("ilk 50 seanstan eski kayıt (hasta kimliğiyle sorulur)", () => {
+  const BASKALARI = Array.from({ length: 50 }, (_, i) => SEANS(500 - i, "Pamuk", { patient_uuid: "h9" }));
+  const ESKILER = [
+    SEANS(40, "Boncuk", { patient_uuid: "h1" }), SEANS(30, "Boncuk", { patient_uuid: "h2" }), SEANS(20, "Boncuk"), SEANS(10, "Boncuk K.", { patient_uuid: "h1" }),
+  ];
+  let adresler: string[];
+  /** Bugünkü sunucu: `q` ad / not arar, `patient_uuid` o hastanın seanslarını verir (boş değer 422). */
+  const sunucu = (kirik?: "q" | "patient_uuid") => {
+    adresler = [];
+    mockApiGet.mockImplementation(async (yol: string) => {
+      if (yol === "/patients") return { status: "success", data: mockHastalar };
+      if (!yol.startsWith("/history/")) return null;
+      adresler.push(yol);
+      const p = new URLSearchParams(yol.split("?")[1]);
+      if (p.get("patient_uuid") === "" || (kirik && p.has(kirik))) return null;
+      const hepsi = [...BASKALARI, ...ESKILER];
+      if (p.has("patient_uuid")) return hepsi.filter((x) => (x as unknown as { patient_uuid?: string }).patient_uuid === p.get("patient_uuid"));
+      return (p.has("q") ? hepsi.filter((x) => x.patient_name.includes(p.get("q")!)) : hepsi).slice(0, Number(p.get("limit")));
+    });
+  };
+  beforeEach(() => { mockHastalar = [HASTA("h1", "Boncuk"), HASTA("h2", "Boncuk", { owner: "Mehmet" })]; });
+
+  it("KRİTİK: aynı adlı iki hayvandan her biri KENDİ eski seanslarını görür; kimliksiz olan sayılır, 'daha eski kayıtlar olabilir' denmez", async () => {
+    const u = await ekran(VET);
+    sunucu();
+    await ac(u, "h1");
+    expect(sayfadakiler(u)).toEqual(["40", "10"]); // adı sonradan değişen kayıt da
+    expect(u.queryByTestId("hasta-sayfasi-ad-belirsiz")?.props.children).toBe(T("hasta.sayfa.adBelirsiz", { count: 1 }));
+    expect(u.queryByTestId("hasta-sayfasi-eskisi-olabilir")).toBeNull();
+    expect(adresler).toEqual(["/history/?limit=50", "/history/?limit=50&q=Boncuk", "/history/?limit=50&patient_uuid=h1"]);
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
+    await ac(u, "h2");
+    expect(sayfadakiler(u)).toEqual(["30"]);
+  });
+
+  it("KRİTİK: hastanın kimliği yoksa patient_uuid HİÇ gönderilmez; adıyla bulunur", async () => {
+    mockHastalar = [HASTA("", "Boncuk K.")];
+    const u = await ekran(VET);
+    sunucu();
+    await act(async () => { fireEvent.press(u.getByText("Boncuk K.")); });
+    expect(sayfadakiler(u)).toEqual(["10"]);
+    expect(adresler).toEqual(["/history/?limit=50", "/history/?limit=50&q=Boncuk%20K."]);
+  });
+
+  it.each(["q", "patient_uuid"] as const)("%s yanıtı gelmezse eksik liste gösterilmez, 'Tekrar Dene' yeniden sorar", async (kirik) => {
+    const u = await ekran(VET);
+    sunucu(kirik);
+    await ac(u, "h1");
+    expect(sayfadakiler(u)).toEqual([]);
+    expect(u.queryByText(T("hasta.sayfa.seanslarYuklenemedi"))).not.toBeNull();
+    sunucu();
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tekrar-dene")); });
+    expect(sayfadakiler(u)).toEqual(["40", "10"]);
   });
 });
 

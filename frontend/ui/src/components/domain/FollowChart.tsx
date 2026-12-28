@@ -12,8 +12,10 @@
  * Bu bileşen yalnız ÇİZER; "ne çizilir" kararı saf ve test edilebilir yerdedir.
  */
 import { StyleSheet, Text, View } from "react-native";
-import { Card } from "@/components/ui/Card";
-import { colors, radius, rs, spacing, typography } from "@/theme/tokens";
+import { Panel } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import type { TakipSerisi } from "@/utils/followSeries";
 import { useTranslation } from "react-i18next";
 
@@ -23,6 +25,7 @@ export function FollowChart({ seri, hasta, testID = "takip-grafigi" }: {
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const degerler = seri.noktalar.map((n) => n.deger);
   const enBuyuk = Math.max(...degerler);
   const enKucuk = Math.min(...degerler);
@@ -37,34 +40,33 @@ export function FollowChart({ seri, hasta, testID = "takip-grafigi" }: {
   // ⚠️ D6.22 (B-6.17): yön YALNIZ artışı "iyiye gidiş" olduğu bilinen ölçütte renklenir (yara kapanması); güven / tümör / kuyu
   // sayısında artış yeşil "iyileşme" diye boyanmaz — nötr. İG-6.134: ondalıklı ölçüm (kapanma %29.3 → %41.62) farkı kayan nokta
   // artığıyla (12.319999999999997) değil, ölçümün kendi duyarlığıyla (≤ 2 basamak) yazılır.
-  const farkRengi = fark === 0 || !seri.artisIyi ? styles.farkNotr : fark > 0 ? styles.farkArti : styles.farkEksi;
+  const farkRengi = fark === 0 || !seri.artisIyi ? s.farkNotr : fark > 0 ? s.farkArti : s.farkEksi;
   const farkBuyuklugu = Math.round(Math.abs(fark) * 100) / 100;
 
   return (
-    <Card style={styles.kart}>
-      <View style={styles.baslikSatiri} testID={testID}>
-        <Text style={styles.baslik} numberOfLines={1}>
-          {t("ai.pro.takip.baslik", { ad: hasta, baslik: seri.baslik })}
-        </Text>
-        <Text style={[styles.fark, farkRengi]}>
+    <Panel
+      title={t("ai.pro.takip.baslik", { ad: hasta, baslik: seri.baslik })}
+      action={
+        <Text style={[s.fark, farkRengi]} testID={`${testID}-fark`}>
           {fark > 0 ? "▲" : fark < 0 ? "▼" : "■"} {farkBuyuklugu}
           {seri.birim}
         </Text>
-      </View>
-
-      <View style={styles.grafik} testID={`${testID}-cubuklar`}>
+      }
+      testID={testID}
+    >
+      <View style={s.grafik} testID={`${testID}-cubuklar`}>
         {seri.noktalar.map((n, i) => (
-          <View key={`${n.t}-${i}`} style={styles.sutun}>
-            <Text style={styles.deger} numberOfLines={1}>
+          <View key={`${n.t}-${i}`} style={s.sutun}>
+            <Text style={s.deger} numberOfLines={1}>
               {n.deger}
               {seri.birim}
             </Text>
-            <View style={styles.cubukYuvasi}>
+            <View style={s.cubukYuvasi}>
               {/* Yükseklik ORANLA verilir: kap yüksekliği bilinmeden de doğru çalışır. */}
-              <View style={[styles.cubuk, { flex: Math.max(0.04, (n.deger - taban) / aralik) }]} />
+              <View style={[s.cubuk, { flex: Math.max(0.04, (n.deger - taban) / aralik) }]} />
               <View style={{ flex: Math.max(0, 1 - (n.deger - taban) / aralik) }} />
             </View>
-            <Text style={styles.tarih} numberOfLines={1}>{n.etiket}</Text>
+            <Text style={s.tarih} numberOfLines={1}>{n.etiket}</Text>
           </View>
         ))}
       </View>
@@ -72,27 +74,26 @@ export function FollowChart({ seri, hasta, testID = "takip-grafigi" }: {
       {/* ⚠️ DIŞARIDA KALANLAR SESSİZ BIRAKILMAZ: karışık modüllü geçmişte kullanıcı
           "neden 3 analiz var ama grafikte 2 nokta?" diye sormamalı. */}
       {seri.disaridaKalan > 0 ? (
-        <Text style={styles.not} testID={`${testID}-disarida`}>
+        <Text style={s.not} testID={`${testID}-disarida`}>
           {t("ai.pro.takip.disarida", { count: seri.disaridaKalan })}
         </Text>
       ) : null}
-    </Card>
+    </Panel>
   );
 }
 
-const styles = StyleSheet.create({
-  kart: { gap: spacing.sm, marginHorizontal: spacing.lg, marginBottom: spacing.md },
-  baslikSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
-  baslik: { color: colors.text, fontSize: typography.body, fontWeight: "800", flexShrink: 1 },
-  fark: { fontSize: typography.small, fontWeight: "800" },
-  farkArti: { color: colors.success },
-  farkEksi: { color: colors.warning },
-  farkNotr: { color: colors.textMuted },
-  grafik: { flexDirection: "row", alignItems: "flex-end", gap: rs(6), height: rs(140) },
-  sutun: { flex: 1, alignItems: "center", height: "100%" },
-  deger: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
-  cubukYuvasi: { flex: 1, width: "100%", flexDirection: "column-reverse", minWidth: rs(10) },
-  cubuk: { backgroundColor: colors.primary, borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
-  tarih: { color: colors.textMuted, fontSize: typography.small, marginTop: 2 },
-  not: { color: colors.textMuted, fontSize: typography.small },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    fark: { fontSize: d.type.body, fontWeight: "700", fontVariant: ["tabular-nums"] },
+    farkArti: { color: colors.good },
+    farkEksi: { color: colors.warn },
+    farkNotr: { color: colors.textSecondary },
+    // Yazı büyütülünce çubuklara yer kalır: yükseklik yazı boyundan.
+    grafik: { flexDirection: "row", alignItems: "flex-end", gap: d.space.sm, height: d.type.small * 11 },
+    sutun: { flex: 1, minWidth: 0, alignItems: "center", height: "100%" },
+    deger: { color: colors.text, fontSize: d.type.small, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    cubukYuvasi: { flex: 1, width: "100%", maxWidth: d.control.row, flexDirection: "column-reverse", marginVertical: d.space.xs },
+    cubuk: { backgroundColor: colors.data, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+    tarih: { color: colors.textSecondary, fontSize: d.type.small },
+    not: { color: colors.textSecondary, fontSize: d.type.small },
+  });

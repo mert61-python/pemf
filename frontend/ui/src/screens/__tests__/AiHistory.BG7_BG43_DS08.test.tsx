@@ -44,6 +44,11 @@ async function ekran(data: unknown[]) {
   return u;
 }
 const bas = async (u: U, id: string) => { await act(async () => { fireEvent.press(u.getByTestId(id)); }); };
+/** Hayvan sahibinde "Seç" listenin "⋮" menüsündedir. */
+const secKipi = async (u: U) => {
+  if (!u.queryByTestId("ai-secim-kipi")) await bas(u, "ai-suzgec");
+  await bas(u, "ai-secim-kipi");
+};
 const ac = async (u: U, ad: string) => {
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad, acik: "" }))); });
 };
@@ -65,7 +70,8 @@ describe("BG7 — saat yerel saattir", () => {
     ["2026-12-28 06:02:11.482913", "2026-12-28T06:02:11"],
   ])("KRİTİK: %s", async (gelen, an) => {
     const u = await ekran([kayit(1, { created_at: gelen, review_status: "approved", reviewed_by: "a@x.com", reviewed_at: gelen })]);
-    expect(u.queryByText(tarihSaatMetni(new Date(an)))).not.toBeNull();
+    const [gun, saat] = tarihSaatMetni(new Date(an)).split(" ");
+    expect([u.queryByText(gun), u.queryByText(saat)]).not.toContain(null); // günün başlığı ve satırın saati
     await ac(u, "Modül1");
     expect(u.queryAllByText(new RegExp(tarihSaatMetni(new Date(an))))).toHaveLength(2); // kaydın kendi saati + onay satırı
   });
@@ -88,9 +94,11 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
   const metinler = (u: U): string => JSON.stringify(u.toJSON()) + JSON.stringify(mockOnay.mock.calls);
   const boslat = async (u: U) => {
     // İki modül, iki hayvan: Pamuk + Modül2 süzgeci boş sonuç verir.
-    const f = (label: string) => u.getByLabelText(T("ai.gecmis.filtreEtiketi", { label }));
-    await act(async () => { fireEvent.press(f("Pamuk")); });
-    await act(async () => { fireEvent.press(f("Modül2")); });
+    for (const label of ["Pamuk", "Modül2"]) {
+      const etiket = T("ai.gecmis.filtreEtiketi", { label });
+      if (!u.queryByLabelText(etiket)) await bas(u, "ai-suzgec"); // sekme / çip olmayan süzgeç menüdedir
+      await act(async () => { fireEvent.press(u.getByLabelText(etiket)); });
+    }
   };
   const iki = [kayit(1), kayit(2, { patient_name: "Boncuk" })];
 
@@ -101,7 +109,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     expect(u.queryByText("Tüm hayvanlarım")).not.toBeNull();
     await boslat(u);
     expect(u.queryByText(T("ai.gecmis.filtreKayitYokSahip"))).not.toBeNull();
-    await bas(u, "ai-secim-kipi");
+    await secKipi(u);
     await bas(u, "ai-gecmisi-sil");
     expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni: T("ai.gecmis.kapsam.kendiSahipsizSahip") }), T("ortak.sil"), { tehlikeli: true }]);
     expect(metinler(u)).not.toMatch(/hasta|sahipsiz/i);
@@ -111,6 +119,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     mockKip = ARASTIRMA;
     mockOperators = [];
     const u = await ekran(iki);
+    await bas(u, "ai-suzgec");
     expect(u.queryByText("Tüm örnekler")).not.toBeNull();
     await boslat(u);
     expect(u.queryByText(T("ai.gecmis.filtreKayitYokArastirma"))).not.toBeNull();
@@ -123,6 +132,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
   it("KARŞIT: veterinerin metinleri aynı kalır", async () => {
     mockOperators = [];
     const u = await ekran(iki);
+    await bas(u, "ai-suzgec");
     expect(u.queryByText("Tüm hastalar")).not.toBeNull();
     await boslat(u);
     expect(u.queryByText(T("ai.gecmis.filtreKayitYok"))).not.toBeNull();
@@ -135,10 +145,10 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     mockKip = kip();
     mockOperators = [];
     const u = await ekran([kayit(2, { operator_email: "" })]);
-    await bas(u, "ai-secim-kipi");
+    await secKipi(u);
     await bas(u, "ai-secim-cubugu-tumunu");
     await bas(u, "ai-secim-cubugu-sil");
-    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-cubugu-vazgec");
     await ac(u, String(kayit(2).module_label));
     await bas(u, "ai-diger-2");
     await act(async () => { fireEvent.press(u.getByText(T("ai.gecmis.kaydiSil"))); });
@@ -162,7 +172,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     mockKip = SAHIP;
     mockOperators = [];
     const u = await ekran([kayit(1), kayit(2, { operator_email: "" })]);
-    await bas(u, "ai-secim-kipi");
+    await secKipi(u);
     await bas(u, "ai-secim-cubugu-tumunu");
     mockApiPost.mockResolvedValue({ status: "success", silinen: [1], silinemeyen: [] });
     await bas(u, "ai-secim-cubugu-sil");

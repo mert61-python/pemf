@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   },
   wrapCompact: { alignItems: "flex-end" },
   btn: {
-    backgroundColor: colors.danger,
+    backgroundColor: colors.stop,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
@@ -223,5 +223,5 @@ const styles = StyleSheet.create({
   // SHP-12 a: menü sütununda düğme sütunu DOLDURUR (aynı yükseklik + renk); dar sütunda yatay iç boşluk küçülür, metin sarar (INC-A-7).
   wrapMenuAlti: { alignItems: "stretch" },
   btnMenuAlti: { maxWidth: "100%", paddingHorizontal: spacing.md },
-  text: { color: "#fff", fontWeight: "800", fontSize: rf(15), letterSpacing: 0.4, textAlign: "center" },
+  text: { color: colors.onStop, fontWeight: "800", fontSize: rf(15), letterSpacing: 0.4, textAlign: "center" },
 });
