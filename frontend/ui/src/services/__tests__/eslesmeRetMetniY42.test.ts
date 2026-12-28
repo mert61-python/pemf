@@ -45,9 +45,13 @@ describe("Y42 — kod reddi metni", () => {
       hata: [{ durum: "hata" }],
       ulasilamiyor: [{ durum: "ulasilamiyor" }],
       gecersiz_adres: [{ durum: "gecersiz_adres" }],
+      kod_gecersiz: [{ durum: "kod_gecersiz" }],
+      cok_deneme: [{ durum: "cok_deneme" }],
+      kayit_dolu: [{ durum: "kayit_dolu" }],
+      cihaz_tamamlayamadi: [{ durum: "cihaz_tamamlayamadi" }],
     };
     const hepsi = Object.values(tumu).flat();
-    expect(hepsi).toHaveLength(8);
+    expect(hepsi).toHaveLength(12);
     for (const s of hepsi) {
       expect(eslesmeMesaji(s, { oncekiCihazaBagli: false })).toBe(eslesmeMesaji(s, { oncekiCihazaBagli: true }));
       expect(eslesmeMesaji(s, { oncekiCihazaBagli: true })).not.toMatch(/önceki cihazda kaldı/i);

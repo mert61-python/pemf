@@ -54,7 +54,7 @@ it("KRITIK: internetsiz hotspot — kod BAĞLI cihaza takas edilir, Supabase'e g
   mockExchange.mockResolvedValue(true);
   const s = await cihazaBaglan("K7M2Q9XA");
   expect(s).toEqual({ durum: "ok", url: "http://192.168.137.1:8000", deviceId: "" });
-  expect(mockExchange).toHaveBeenCalledWith("http://192.168.137.1:8000", "K7M2Q9XA");
+  expect(mockExchange).toHaveBeenCalledWith("http://192.168.137.1:8000", "K7M2Q9XA", expect.any(Function));
   expect(mockHealth).toHaveBeenCalledWith("http://192.168.137.1:8000");
   expect(mockCozKod).not.toHaveBeenCalled();
   expect(mockUpdateCfg).not.toHaveBeenCalled();

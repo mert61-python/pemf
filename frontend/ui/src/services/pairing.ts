@@ -50,7 +50,23 @@ export type EslesmeSonuc =
   /** Bağlandı ama kod token'a çevrilemedi → istekler 401 olurdu; dürüstçe bildir. */
   | { durum: "kod_reddedildi" }
   /** D3.47 · A-60: kimlikle bulundu ama erişim anahtarı alınamadı / saklı anahtar bu cihazda geçmiyor → BAĞLANILMADI. */
-  | { durum: "jeton_yok" };
+  | { durum: "jeton_yok" }
+  /** BG82: cihaz kodu tanımadı (yanlış ya da kullanılmış) ve kod başka cihazın da değil. */
+  | { durum: "kod_gecersiz" }
+  /** BG82: cihaz bu telefona ara verdi (8 yanlış kod → 60 sn). */
+  | { durum: "cok_deneme" }
+  /** BG82: kod doğruydu ama cihazın eşleşme listesi dolu. */
+  | { durum: "kayit_dolu" }
+  /** BG82: cihaz yanıt verdi ama eşleştirmeyi tamamlayamadı (5xx). */
+  | { durum: "cihaz_tamamlayamadi" };
+
+/** Cihazın takas yanıtı → neden. Uç yoksa (404 — eski sürüm) ya da yanıt yoksa neden BİLİNMEZ → `null`. */
+function deviceRejection(status: number): EslesmeSonuc | null {
+  if (status === 403) return { durum: "kod_gecersiz" };
+  if (status === 429) return { durum: "cok_deneme" };
+  if (status === 409) return { durum: "kayit_dolu" };
+  return status >= 500 ? { durum: "cihaz_tamamlayamadi" } : null;
+}
 
 /** Mesajın söylendiği an uygulamanın bağlantı durumu (Y42). */
 export type EslesmeBaglami = {
@@ -94,6 +110,14 @@ export function eslesmeMesaji(s: EslesmeSonuc, baglam: EslesmeBaglami = {}): str
         return i18n.t("ayarlar.eslestirme.sonuc.kodReddiOnceki");
       }
       return i18n.t("ayarlar.eslestirme.sonuc.kodReddi");
+    case "kod_gecersiz":
+      return i18n.t("ayarlar.eslestirme.sonuc.kodGecersiz");
+    case "cok_deneme":
+      return i18n.t("ayarlar.eslestirme.sonuc.cokDeneme");
+    case "kayit_dolu":
+      return i18n.t("ayarlar.eslestirme.sonuc.kayitDolu");
+    case "cihaz_tamamlayamadi":
+      return i18n.t("ayarlar.eslestirme.sonuc.cihazTamamlayamadi");
     case "jeton_yok":
       // A-60: "bağlanıldı" DENMEZ; eksik olan (erişim anahtarı) ve çaresi söylenir. Y42 bağlam kuralı aynı.
       if (baglam.oncekiCihazaBagli === true) {
@@ -129,12 +153,15 @@ export async function cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
  * cihaz odur (backend kodu kendi sırrıyla karşılaştırır); değilse 403 → `null` → bugünkü uzak çözümleme. NEDEN: kodla eşleştirme
  * önce Supabase'e gidiyordu → internetsiz PEMF-Gateway hotspot'unda telefon eşleşemiyordu (ölçüldü); LAN artık eşleştirmesiz
  * anahtar vermediği için bu yol ZORUNLU. Bağlantı DEĞİŞMEZ (aynı cihaz — A-52 değişmezi); tünel / genel adreste uygulanmaz.
+ *
+ * BG82: cihazın ret nedeni de döner (eskiden yutuluyor, ardından buluta sorulup "İnternetinizi kontrol edin" deniyordu).
  */
 async function bagliCihazaTakas(kod: string): Promise<EslesmeSonuc | null> {
   try {
     const taban = String(serviceConfig?.apiBaseUrl ?? "").replace(/\/api\/?$/, "");
     if (!isPrivateHost(new URL(taban).hostname)) return null;
-    if (!(await exchangeCodeForToken(taban, kod))) return null;
+    let rejection: EslesmeSonuc | null = null;
+    if (!(await exchangeCodeForToken(taban, kod, (status) => { rejection = deviceRejection(status); }))) return rejection;
     await checkHealth(taban); // kimliği sakla (yanlış-cihaz koruması); bağlantı aynı kalır
     return { durum: "ok", url: taban, deviceId: "" };
   } catch {
@@ -145,15 +172,19 @@ async function bagliCihazaTakas(kod: string): Promise<EslesmeSonuc | null> {
 async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
   const input = girdi.trim();
   if (!input) return { durum: "yok" };
+  // BG82: bağlı cihaz kodu tanımadı / ara verdi → kod BAŞKA bir cihazın olabilir, bulutta aranır; bulut da bulamazsa neden budur (internet değil).
+  let localRejection: EslesmeSonuc | null = null;
 
   try {
     const kodMu = input.length <= KOD_MAX_UZUNLUK;
     if (kodMu) {
       const yerel = await bagliCihazaTakas(input);
-      if (yerel) return yerel;
+      if (yerel && yerel.durum !== "kod_gecersiz" && yerel.durum !== "cok_deneme") return yerel;
+      localRejection = yerel;
     }
     const c = kodMu ? await uzakCihaziKodlaCoz(input) : await uzakCihaziKimlikleCoz(input);
     if (c.durum !== "bulundu") {
+      if (localRejection && (c.durum === "hata" || c.durum === "yok")) return localRejection;
       // ⚠️ DENETİM 2026-08-28 #02: `adres_yok` dalında `deviceRegistry` `device`i (dolayısıyla
       // `last_seen`i) DÖNDÜRÜYOR ama burada atılıyordu. Oysa arızayı yaşayan kişi tam da bu
       // uzak operatördür: cihazın bulut kaydı 13 gündür güncellenmediği hâlde kendisine
@@ -206,6 +237,6 @@ async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
 
     return { durum: "ok", url, deviceId };
   } catch {
-    return { durum: "hata" };
+    return localRejection ?? { durum: "hata" };
   }
 }

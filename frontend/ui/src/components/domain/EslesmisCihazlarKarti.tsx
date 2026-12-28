@@ -85,6 +85,10 @@ export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYen
 
   const kaldir = async (c: EslesmisCihaz) => {
     if (tanitimdaYapilmaz()) return;
+    // BG90: yanlış satıra dokunuş telefonu sormadan düşürüyordu; soru hangi telefon olduğunu söyler.
+    const onay = await platformConfirm(t("ayarlar.eslesmisCihazlar.kaldirBaslik"), t("ayarlar.eslesmisCihazlar.kaldirGovde", { ad: gorunenAd(c, t) }),
+      t("ayarlar.eslesmisCihazlar.kaldir"), { tehlikeli: true });
+    if (!onay) return;
     setMesgul(c.kimlik);
     const r = await apiPost<{ ok?: boolean } | null>(
       "/auth/eslesmis-cihazlar/" + encodeURIComponent(c.kimlik) + "/kaldir",

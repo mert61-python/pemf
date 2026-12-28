@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useCallback, useEffect, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, lazy, Suspense } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -14,7 +14,7 @@ import { sayfaBasligi } from "@/config/sayfaBasliklari";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
-import { AppNavProvider } from "@/context/AppNavContext";
+import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
@@ -28,6 +28,7 @@ import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { useBildirimDokunma } from "@/hooks/useBildirimDokunma";
 import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
+import { useEslesmemis } from "@/hooks/useEslesmemis";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
@@ -90,6 +91,27 @@ function SeansSonuIletisi() {
   return null;
 }
 
+/**
+ * BG90: bu telefonun eşleşmesi kaldırıldı → açık ekran (hasta adları) yerinde kalmaz; seçili hasta düşer, ekran yeniden kurulur. İki koşul
+ * birlikte ve hangi sırada gelirse gelsin (geç gelen veri): "eşleştirilmemiş" yanıtı + kapalı soket — başka cihazın yanıtı canlı bağlantıyla açık
+ * ekranı bozmaz. Reddedilen soket 30 sn'de bir yeniden açılıp kapanır → kayıp başına BİR kez.
+ */
+function PairingLossGuard({ onLost }: { onLost: () => void }) {
+  const { wsConnected, gercekWsConnected } = useLiveData();
+  const { silinenHastayiBirak } = useAppNav();
+  const unpaired = useEslesmemis();
+  const connected = gercekWsConnected ?? wsConnected;
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!unpaired) handled.current = false;
+    if (!unpaired || connected || handled.current) return;
+    handled.current = true;
+    silinenHastayiBirak?.("hepsi");
+    onLost();
+  }, [unpaired, connected, silinenHastayiBirak, onLost]);
+  return null;
+}
+
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
   const { userMode } = useUserMode();
@@ -106,6 +128,9 @@ function MainRouter() {
   const bildirimdenAcildi = useCallback((rota: RouteKey) => {
     if (rota !== "control") setIstekNesli((n) => n + 1);
   }, []);
+
+  const [pairingLosses, setPairingLosses] = useState(0);
+  const pairingLost = useCallback(() => setPairingLosses((n) => n + 1), []);
 
   if (!userMode) {
     return <WelcomeScreen />;
@@ -124,6 +149,7 @@ function MainRouter() {
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
     <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
     {canAccess(userMode, "control") ? <SeansSonuIletisi /> : null}
+    <PairingLossGuard onLost={pairingLost} />
     <OgreticiProvider route={effectiveRoute}>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <OgreticiKatmani>
@@ -134,7 +160,7 @@ function MainRouter() {
           ⚠️ Y339 (GY-B6, sahip 26-11): anahtar PROFİL + rota. Kabuktaki profil menüsü profili YERİNDE değiştirir; anahtar yalnız rota
           iken aynı rotadaki ekran yeniden KURULMUYOR, listeler yalnız kurulumda yüklendiği için önceki profilin listesi kalıyordu
           (sahip üç profilde de veteriner dilimini gördü). `X-PEMF-Profil` zaten eşzamanlı güncelleniyor (`setUserMode`). */}
-      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}:${istekNesli}`}>
+      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}:${istekNesli}:${pairingLosses}`}>
         <Suspense fallback={<View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}><ActivityIndicator size="large" color={colors.primary} /></View>}>
           {effectiveRoute === "dashboard"  ? <DashboardScreen /> : null}
           {/* Gate TEK KAYNAK: effectiveRoute yukarıda canAccess ile kapılandı → erişilemez rota buraya
